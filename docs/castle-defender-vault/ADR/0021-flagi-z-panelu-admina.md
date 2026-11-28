@@ -34,6 +34,7 @@ admina nie jest czytelny dla gracza. Klient nie jest zaufany ([[Serwer]]), a zeg
    co daje event (np. 2× łup), liczy serwer.
 10. **Teraz żadna funkcja nie ma flagi** i wszystkie działają. Flagę konkretnej funkcji dodaje się dopiero,
     gdy wprost każe to zadanie albo właścicielka. Wtedy rozważa się też sprawdzenie flagi w Edge Functions.
+    Agent, który nie ma pewności, czy zmiana ma iść za flagą, pyta właścicielkę przed kodem (reguła w `CLAUDE.md`).
 
 ## Rozważane opcje
 
