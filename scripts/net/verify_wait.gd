@@ -174,13 +174,24 @@ static func same(claimed: BattleResult, server: BattleResult, server_loot: Array
 
 ## Czy potwierdzona wygrana (`won` według serwera) odblokowuje kolejny zamek-bot przy `beaten` zdobytych.
 static func unlocks(e: Entry, won: bool, beaten: int) -> bool:
-	return e.bot and won and e.bot_idx == beaten and beaten < BotRoster.COUNT
+	return e.bot and unlocks_bot(e.bot_idx, won, beaten)
+
+
+## Ta sama reguła dla numeru zamku-bota (też zaległy wynik wyprawy z PendingFinish): tylko wygrana z kolejnym
+## zamkiem kampanii, więc drugie odblokowanie tego samego zamku nic nie daje. `bot_idx` -1: nieznany zamek.
+static func unlocks_bot(bot_idx: int, won: bool, beaten: int) -> bool:
+	return bot_idx >= 0 and won and bot_idx == beaten and beaten < BotRoster.COUNT
 
 
 ## Pasek komunikatu po potwierdzeniu: przy pierwszej wygranej z botem nazwa odblokowanego zamku
 ## (bez „Odblokowany:” z BotPicker.unlock_text), a gdy to był ostatni zamek, sam komunikat potwierdzenia.
 static func confirmed_message(e: Entry, won: bool, beaten: int) -> String:
-	if unlocks(e, won, beaten) and beaten + 1 < BotRoster.COUNT:
+	return bot_message(e.bot_idx if e.bot else -1, won, beaten)
+
+
+## Komunikat potwierdzenia dla numeru zamku-bota (`bot_idx` -1: atak na gracza albo nieznany zamek).
+static func bot_message(bot_idx: int, won: bool, beaten: int) -> String:
+	if unlocks_bot(bot_idx, won, beaten) and beaten + 1 < BotRoster.COUNT:
 		return CAPITULATION_PREFIX + BotRoster.title(beaten + 1)
 	return CONFIRMED_MESSAGE
 

@@ -22,6 +22,9 @@ var body: Dictionary = {}
 var fallen := 0
 ## Wynik wyprawy na zamek-bota (#425): wraca na serwer drogą rankingu PvE, bez okna wyniku i bez ruin.
 var bot := false
+## Numer zamku-bota tej wyprawy (#417, ADR 0021): odblokowanie wstrzymane do odpowiedzi serwera przetrwa
+## zamknięcie gry. -1: atak na gracza albo plik sprzed #417 (wtedy jak dotąd, bez odblokowania z serwera).
+var bot_idx := -1
 
 
 func is_empty() -> bool:
@@ -36,7 +39,7 @@ func blocks_start(online: bool) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "body": body.duplicate(true), "fallen": fallen, "bot": bot}
+	return {"version": VERSION, "body": body.duplicate(true), "fallen": fallen, "bot": bot, "bot_idx": bot_idx}
 
 
 ## Zaległy wynik ze słownika pliku albo pusty, gdy plik jest zły (zły wpis nie idzie na serwer).
@@ -54,6 +57,10 @@ static func from_dict(d: Dictionary) -> PendingFinish:
 	p.bot = d.get("bot", false) is bool and bool(d.get("bot", false))
 	if not p.bot:
 		p.body["destroyed"] = _ints(b.get("destroyed", []))  # zamek-bot powstaje z seeda, ruin nie ma (#99)
+	var idx: Variant = d.get("bot_idx", -1)
+	if p.bot and (idx is int or (idx is float and float(idx) == floorf(float(idx)))) \
+			and int(idx) >= 0 and int(idx) < BotRoster.COUNT:
+		p.bot_idx = int(idx)
 	var f: Variant = d.get("fallen", 0)
 	p.fallen = maxi(0, int(f)) if f is int or f is float else 0
 	return p

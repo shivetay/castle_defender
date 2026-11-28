@@ -230,3 +230,21 @@ func test_texts_fit() -> bool:
 		var text := VerifyWait.CAPITULATION_PREFIX + BotRoster.title(i)
 		assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "„%s” w pasku" % text)
 	return true
+
+
+## Zaległy wynik wyprawy z pliku (#417): ta sama reguła odblokowania i ten sam komunikat co przy odpytaniu,
+## a ponowne odblokowanie tego samego zamku nic nie daje (licznik już poszedł dalej).
+func test_unlock_rule_for_resumed_bot() -> bool:
+	assert_true(VerifyWait.unlocks_bot(2, true, 2), "wygrana z kolejnym zamkiem odblokowuje")
+	assert_true(not VerifyWait.unlocks_bot(2, true, 3), "drugi raz ten sam zamek: bez podwójnego odblokowania")
+	assert_true(not VerifyWait.unlocks_bot(2, false, 2), "przegrana według serwera")
+	assert_true(not VerifyWait.unlocks_bot(-1, true, 0), "wynik bez numeru zamku (plik sprzed #417)")
+	assert_true(not VerifyWait.unlocks_bot(BotRoster.COUNT, true, BotRoster.COUNT), "poza kampanią")
+	assert_eq(VerifyWait.bot_message(2, true, 2), VerifyWait.CAPITULATION_PREFIX + BotRoster.title(3),
+			"komunikat kapitulacji")
+	assert_eq(VerifyWait.bot_message(2, true, 3), VerifyWait.CONFIRMED_MESSAGE, "bez odblokowania: potwierdzenie")
+	var w := VerifyWait.new()
+	w.add(_body("b1"), true, 2, 0, NOW)
+	assert_eq(VerifyWait.confirmed_message(w.find("b1"), true, 2), VerifyWait.bot_message(2, true, 2),
+			"odpytanie i zaległy wynik: ten sam komunikat")
+	return true

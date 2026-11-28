@@ -2178,9 +2178,12 @@ func _pve_send(body: Dictionary) -> void:
 
 ## Wynik wyprawy w pliku zaległego wyniku (#425): po zamknięciu gry albo bez sieci wróci na serwer.
 func _keep_pve_result(body: Dictionary) -> void:
+	# numer zamku z bieżącej wyprawy albo z pliku (ponowienie zaległego wyniku), #417
+	var idx := _pve.bot_idx if _pve.bot_idx >= 0 else (_pending.bot_idx if _pending.bot else -1)
 	_pending = PendingFinish.new()
 	_pending.body = body.duplicate(true)
 	_pending.bot = true
+	_pending.bot_idx = idx
 	var err := _pending.write()
 	if err != OK:
 		push_warning("Nie udało się zapisać wyniku wyprawy: %s" % error_string(err))
@@ -2191,7 +2194,7 @@ func _keep_pve_result(body: Dictionary) -> void:
 ## ponawia tę samą treść, a odrzucony wynik pokazuje komunikat (bez łupu).
 func _on_pve_finished(error: String, finish: Dictionary = {}) -> void:
 	_pve_sending = false
-	var bot := _pve.bot_idx
+	var bot := _pve.bot_idx if _pve.bot_idx >= 0 else (_pending.bot_idx if _pending.bot else -1)
 	if _pve.on_finished(error):
 		get_tree().create_timer(AttackFinish.RETRY_S).timeout.connect(
 				func() -> void: _pve_send(_pve.retry_body()))
@@ -2223,7 +2226,21 @@ func _on_pve_finished(error: String, finish: Dictionary = {}) -> void:
 	var won := true
 	if error.is_empty() and finish.get("result") is BattleResult:
 		won = (finish["result"] as BattleResult).won
+	elif not error.is_empty() and resumed:
+		var claimed := DefenseLog.parse_result(body.get("result"))
+		won = claimed != null and claimed.won  # odrzucony: kampania jak bez serwera, z wyniku telefonu
+	var held := _pve_unlock >= 0
 	_release_pve_unlock(won)
+	if resumed and not held:
+		# #417: wygrana wstrzymana przed zamknięciem gry (numer zamku z pliku); ta sama reguła co VerifyWait,
+		# więc zamek już odblokowany drugi raz nic nie daje
+		var message := VerifyWait.bot_message(bot, won, bots_beaten)
+		if VerifyWait.unlocks_bot(bot, won, bots_beaten):
+			_unlock_bot(bot)
+			_save()
+			if error.is_empty():
+				hud.message = message
+				resumed = false  # komunikat kapitulacji zamiast „Wynik wyprawy dotarł na serwer”
 	if resumed and error.is_empty():
 		hud.message = PveReport.RESUMED_MESSAGE
 	if _pve.failed():
