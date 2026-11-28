@@ -198,3 +198,77 @@ func test_research_age_gating_generalizes() -> bool:
 	for code in TechTree.codes():
 		assert_true(TechTree.age(code) < Ages.COUNT, "%s w znanej epoce" % code)
 	return true
+
+
+func test_age_three_palette() -> bool:
+	assert_eq(Palette.AGE_III.size(), 16, "16 kolorów epoki III")
+	var unique := {}
+	for col: Color in Palette.AGE_III:
+		unique[col.to_rgba32()] = true
+	assert_eq(unique.size(), 16, "kolory epoki III się nie powtarzają")
+	for i in 4:
+		assert_eq(Palette.AGE_III[i], Palette.GRASS[i], "trawa jak w I–II")
+	assert_true(Palette.AGE_III.has(Palette.SHADOW), "cień jak w I–II")
+	assert_eq(Palette.LIMESTONE.size(), 4, "wapień: 4 odcienie")
+	assert_eq(Palette.ROOF_TILE_RED.size(), 3, "dachówka: 3 odcienie")
+	for col: Color in Palette.LIMESTONE + Palette.ROOF_TILE_RED + [Palette.AGE_III_ACCENT]:
+		assert_true(Palette.AGE_III.has(col), "rampa w palecie epoki III")
+	assert_true(Palette.AGE_III_ACCENT != Palette.ACCENT and Palette.AGE_III_ACCENT != Palette.AGE_II_ACCENT,
+			"własny akcent epoki III")
+	return true
+
+
+func _allowed_colors() -> Dictionary:
+	var allowed := {}
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III:
+		allowed[col.to_rgba32()] = true
+	return allowed
+
+
+## Dwór ma własny rysunek na każdym poziomie epoki III, z palet i powtarzalny.
+func test_manor_age_three_art() -> bool:
+	var allowed := _allowed_colors()
+	var seen := {}
+	for level in range(10, 16):
+		var a := BuildingArt.make_image(K.MANOR, level, BuildingTypes.State.INTACT)
+		var b := BuildingArt.make_image(K.MANOR, level, BuildingTypes.State.INTACT)
+		assert_eq(a.get_data(), b.get_data(), "Dwór poziom %d powtarzalny" % level)
+		seen[a.get_data()] = true
+		var has_tile := false
+		var has_lime := false
+		for y in a.get_height():
+			for x in a.get_width():
+				var c := a.get_pixel(x, y)
+				if c.a == 0.0:
+					continue
+				assert_true(allowed.has(Color(c, 1.0).to_rgba32()), "Dwór %d: kolor z palet w (%d, %d)" % [level, x, y])
+				has_tile = has_tile or Palette.ROOF_TILE_RED.has(c)
+				has_lime = has_lime or Palette.LIMESTONE.has(c)
+		if level >= 11:
+			assert_true(has_tile and has_lime, "Dwór %d z wapienia pod dachówką" % level)
+	assert_eq(seen.size(), 6, "każdy poziom III ma inny rysunek niż poprzedni i niż II.5")
+	assert_true(BuildingTextures.art_level(15, K.MANOR) == 15, "Dwór III.5 z własną teksturą w cache")
+	var textures := BuildingTextures.new()
+	var t1 := textures.draw_building(K.MANOR, 13)
+	assert_true(textures.draw_building(K.MANOR, 13) == t1, "tekstura z cache, rysowana raz")
+	assert_true(textures.flags(K.MANOR, 11).size() >= 1, "proporzec epoki III łopocze")
+	return true
+
+
+## Inne budynki na poziomach 11–15: rysunek epoki II z akcentem epoki III, z palet i powtarzalny.
+func test_other_buildings_age_three_art() -> bool:
+	var allowed := _allowed_colors()
+	for kind in BuildingTypes.count():
+		var a := BuildingArt.make_image(kind, 12, BuildingTypes.State.INTACT, 0b1010)
+		var b := BuildingArt.make_image(kind, 12, BuildingTypes.State.INTACT, 0b1010)
+		assert_eq(a.get_data(), b.get_data(), "rodzaj %d epoki III powtarzalny" % kind)
+		var bad := 0
+		for y in a.get_height():
+			for x in a.get_width():
+				var c := a.get_pixel(x, y)
+				if c.a > 0.0 and not allowed.has(Color(c, 1.0).to_rgba32()):
+					bad += 1
+		assert_eq(bad, 0, "rodzaj %d epoki III z palet" % kind)
+	assert_eq(BuildingTextures.art_level(12, K.TOWER), BuildingTextures.art_level(15, K.TOWER), "jeden rysunek epoki III")
+	assert_true(BuildingTextures.art_level(12, K.TOWER) != BuildingTextures.art_level(8, K.TOWER), "inny niż epoki II")
+	return true
