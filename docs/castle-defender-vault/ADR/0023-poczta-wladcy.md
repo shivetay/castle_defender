@@ -26,11 +26,13 @@ zaufany ([[Serwer]]). Nicki graczy nie są unikalne.
 4. **Wygasanie:** `expires_at` domyślnie po 30 dniach, najpóźniej po 365. Wiadomość wygasła albo wycofana
    (`archived_at`) znika z poczty i jej nagrody nie da się odebrać. Gracz nie usuwa wiadomości. Admin
    wycofuje wiadomość przez archiwum, nie usuwa jej. Gra pokazuje najwyżej 30 najnowszych.
-5. **Wysyłka:** tylko funkcja `public.admin_send_mail`, sprawdzająca `is_admin()`. Odbiorcy: jeden gracz,
-   lista do 50 graczy albo wszyscy (każde konto z zamkiem, także gość, istniejące w chwili wysyłki).
-   Funkcja zwraca liczbę dostarczonych i pominiętych. Admin szuka graczy po fragmencie nicku przez
-   `public.admin_find_players` (nick, epoka, ranking, data założenia, id). Gracz nie ma żadnego prawa zapisu
-   do tabeli poza `read_at`.
+5. **Wysyłka:** panel woła Edge Function `admin_mail`. Funkcja sprawdza `app_metadata.role = 'admin'`
+   użytkownika z tokenu (Supabase Auth) i dopiero wtedy jako service_role woła `public.mail_send` (wysyłka),
+   `public.mail_find_players` (gracze po fragmencie nicku albo uuid: nick, epoka, ranking, data założenia,
+   czy ma zamek), `public.mail_batches` (ostatnie wysyłki z licznikami) i `public.mail_archive` (wycofanie).
+   Te funkcje nie są dostępne dla `authenticated`. Odbiorcy: jeden gracz, lista do 50 graczy albo wszyscy
+   (każde konto z zamkiem, także gość, istniejące w chwili wysyłki). Wysyłka zwraca liczbę dostarczonych
+   i pominiętych. Gracz nie ma żadnego prawa zapisu do tabeli poza `read_at`.
 6. **Limit:** najwyżej 20 wiadomości z nagrodą na odbiorcę na dobę (`MAIL_REWARD_DAILY`). Wysyłka zbiorcza
    pomija graczy z wyczerpanym limitem i podaje ich liczbę.
 7. **Odbiór:** Edge Function `mail_claim` woła `public.claim_mail` (tylko `service_role`, id gracza
@@ -57,6 +59,9 @@ zaufany ([[Serwer]]). Nicki graczy nie są unikalne.
 - **Nagroda bez twardego limitu**: odrzucona, literówka albo przejęte konto admina zepsułyby ekonomię.
 - **Przeczytane tylko w telefonie**: odrzucona, zwój nie zgadzałby się między urządzeniami.
 - **Wysyłka zwykłym INSERT-em admina (REST)**: odrzucona, bulk i limit dobowy potrzebują jednej funkcji.
+- **RPC dla admina z `is_admin()` (security invoker)**: odrzucona w implementacji; wysyłka do wszystkich
+  z zamkiem i wyszukiwarka wymagałyby odczytu cudzych zamków i kont przez REST dla roli `authenticated`.
+  Edge Function z rolą z tokenu daje adminowi tylko te cztery operacje.
 - **Częściowy odbiór przy pełnym magazynie**: odrzucona, gracz traciłby resztę nagrody.
 
 ## Konsekwencje
@@ -65,7 +70,7 @@ zaufany ([[Serwer]]). Nicki graczy nie są unikalne.
   wszyscy z potwierdzeniem, wynik wysyłki i lista wysłanych z wycofaniem. Osobny PR, zależny od migracji gry.
 - Dane gracza: wiadomości do gracza (tytuł, treść, nagroda, czasy) kasują się z kontem (cascade przez
   `public.players`). Nowych danych o graczu nie zbieramy.
-- Admin dostaje odczyt nicku, epoki, rankingu i daty założenia graczy przez `admin_find_players`.
+- Admin dostaje odczyt nicku, epoki, rankingu i daty założenia graczy tylko przez `admin_mail` (`find`).
 - Złoto z poczty to nowe źródło złota w `ruler_gold_left` (jak sklep).
 - Migrację i `mail_claim` wgrywa się na projekt tylko za zgodą właścicielki.
 

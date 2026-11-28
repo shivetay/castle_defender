@@ -103,6 +103,10 @@ static var _atlas: ImageTexture
 static var _class_atlas: ImageTexture
 static var _menu_atlas: ImageTexture
 static var _goods_atlas: ImageTexture
+static var _scroll_atlas: ImageTexture
+
+## Zwój z czerwoną pieczęcią 5×5 (#411): nowe wiadomości w poczcie władcy, przy portrecie i na przycisku Poczta.
+const SCROLL: Array = [["lTTTl", ".TTT.", ".TaT.", ".TTT.", "lTTTl"]]
 static var _unit_atlas: ImageTexture
 
 
@@ -203,3 +207,12 @@ static func draw_good(ci: CanvasItem, pos: Vector2, good: int) -> void:
 		_goods_atlas = ImageTexture.create_from_image(make_atlas(GOODS))
 	ci.draw_texture_rect_region(_goods_atlas, Rect2(pos.floor(), Vector2(SIZE, SIZE)),
 			Rect2(good * SIZE, 0, SIZE, SIZE))
+
+
+## Rysuje zwój poczty (SCROLL) lewym górnym rogiem w `pos` na ciemnym tle SIZE+2, żeby był widoczny na każdym tle.
+static func draw_scroll(ci: CanvasItem, pos: Vector2) -> void:
+	if _scroll_atlas == null:
+		_scroll_atlas = ImageTexture.create_from_image(make_atlas(SCROLL))
+	var at := pos.floor()
+	ci.draw_rect(Rect2(at - Vector2.ONE, Vector2(SIZE + 2, SIZE + 2)), Palette.SHADOW)
+	ci.draw_texture_rect_region(_scroll_atlas, Rect2(at, Vector2(SIZE, SIZE)), Rect2(0, 0, SIZE, SIZE))
