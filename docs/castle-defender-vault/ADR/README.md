@@ -27,6 +27,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0018-porzucony-atak-rozstrzyga-serwer\|0018]] | Porzucony atak z zatwierdzonym planem rozstrzyga serwer | przyjęty | #425 |
 | [[ADR/0019-straty-armii-liczy-serwer\|0019]] | Straty armii atakującego odejmuje serwer | przyjęty | #427 |
 | [[ADR/0020-uklad-obrony-tylko-z-zamku\|0020]] | Układ obrony do ataku tylko taki, jaki ma zamek na serwerze | przyjęty | #421 |
+| [[ADR/0021-flagi-z-panelu-admina\|0021]] | Flagi ofert, eventów i funkcji z panelu admina | przyjęty | #280 |
 | [[ADR/0021-klient-czeka-na-wynik-weryfikacji\|0021]] | Klient czeka na wynik weryfikacji (enforce) | przyjęty | #417 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396).

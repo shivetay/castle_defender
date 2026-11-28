@@ -108,6 +108,9 @@ Czego nie da się sprawdzić bez telefonu (dotyk, FPS, APK), zostaje do ręczneg
 - **Najpierw zapytaj**, gdy chodzi o: decyzje projektowe gry (balans, mechaniki, kolejność etapów),
   zmianę wersji Godota, nowe addony lub zależności, zmiany w `export_presets.cfg` i ustawieniach
   wyświetlania w `project.godot`.
+- **Flagi z panelu admina** (`public.feature_flags`, ADR 0021): nowej treści ani funkcji nie chowasz za flagą
+  z własnej inicjatywy. Flagę dodajesz tylko wtedy, gdy wprost każe to zadanie albo właścicielka. Gdy nie masz
+  pewności, czy zmiana ma iść za flagą (oferta, event, funkcja do wyłączania bez APK), zapytaj przed kodem.
 - **Niejasne się grilluje.** Po przeczytaniu ticketu, przy niejasnej prośbie i przed każdą decyzją
   projektową agent uruchamia skill `grilling`: sam ustala fakty (issue, kod, vault, ADR-y), pyta
   w rundach z rekomendacją przy każdym pytaniu i nie pisze kodu przed potwierdzeniem. Przy tickecie
