@@ -69,23 +69,30 @@ const FIRST_AGE := {
 	K.MILL: 1,
 }
 ## Koszt poziomu w procentach kosztu poziomu 1, jedna ciągła krzywa przez wszystkie poziomy narastająco
-## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, więc na przejściu I.5 → II.1 nic nie
-## tanieje. Poziomy 6–10 TYMCZASOWE (decyzja właścicielki #262).
-const COST_PERCENT: Array[int] = [100, 150, 250, 400, 600, 850, 1150, 1500, 1950, 2500]
+## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, epoka III ×32 … ×76 (ADR 0022), więc
+## na przejściach I.5 → II.1 i II.5 → III.1 nic nie tanieje. Poziomy 6–15 TYMCZASOWE (decyzje właścicielki
+## #262 i #104).
+const COST_PERCENT: Array[int] = [100, 150, 250, 400, 600, 850, 1150, 1500, 1950, 2500,
+		3200, 4000, 5000, 6200, 7600]
 ## Mnożnik czasu poziomu względem poziomu 1, ta sama ciągła krzywa (Wieża 5 = 60 s × 90 = 90 min,
-## Wieża II.5 = 60 s × 420 = 7 h). Poziomy 6–10 TYMCZASOWE (decyzja właścicielki #262).
-const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420]
-## Umocnienia (wał, palisada, fosa, brama) w epoce II (poziomy 6–10) biorą połowę przyrostu krzywej
-## ponad poziom 5: 90 + (TIME_MULT − 90) / 2, czyli ×110, 135, 165, 205, 255. Czas na przejściu nie spada,
-## dalej rośnie z każdym poziomem i nigdy nie jest krótszy niż połowa krzywej. Epoka I bez zmian.
-## TYMCZASOWE (decyzja właścicielki #262, PR #384).
+## Wieża II.5 = 60 s × 420 = 7 h, Wieża III.5 = 60 s × 1350 = 22,5 h). Poziomy 6–15 TYMCZASOWE
+## (decyzje właścicielki #262 i #104).
+const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
+		550, 700, 880, 1100, 1350]
+## Umocnienia (wał, palisada, fosa, brama) od epoki II biorą mnożnik ostatniego poziomu poprzedniej epoki
+## plus FORT_TIME_PERCENT przyrostu krzywej ponad ten poziom. Epoka II: 90 + (TIME_MULT − 90) / 2, czyli
+## ×110, 135, 165, 205, 255; epoka III: 255 + (TIME_MULT − 420) / 2, czyli ×320, 395, 485, 595, 720
+## (ADR 0022). Czas na przejściu nie spada i dalej rośnie z każdym poziomem. Epoka I bez zmian.
+## TYMCZASOWE (decyzje właścicielki #262, PR #384, i #104).
 const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE]
-const FORT_AGE_II_TIME_PERCENT := 50
+const FORT_TIME_PERCENT := 50
 
 ## Dwór (poziom zamku): stoi od startu na poziomie 1, ulepszenia na poziomy 2–5, a dalej epoka II
 ## (#34): poziom 6 to przebudowa Dworu na epokę II, czyli przejście I → II, a 7–10 to poziomy 2–5
-## epoki II. Każdy poziom kosztuje i trwa więcej niż poprzedni, a przebudowa mieści się w magazynie
-## grodu bez Magazynu. Poziomy 6–10 TYMCZASOWE (decyzja właścicielki #262).
+## epoki II. Poziom 11 to przebudowa na epokę III (przejście II → III), a 12–15 to poziomy 2–5 epoki III
+## (ADR 0022). Każdy poziom kosztuje i trwa więcej niż poprzedni, a przebudowa na epokę II mieści się
+## w magazynie grodu bez Magazynu. Poziomy 6–15 TYMCZASOWE (decyzje właścicielki #262 i #104; 84 h to
+## górna granica czasu).
 const MANOR_COST: Array = [
 	[0, 0, 0, 0],
 	[300, 200, 200, 0],
@@ -97,9 +104,15 @@ const MANOR_COST: Array = [
 	[1700, 1400, 1400, 0],
 	[2200, 1800, 1800, 0],
 	[2800, 2300, 2300, 0],
+	[3500, 2900, 2900, 0],
+	[4300, 3600, 3600, 0],
+	[5300, 4400, 4400, 0],
+	[6500, 5400, 5400, 0],
+	[8000, 6600, 6600, 0],
 ]
 const MANOR_TIME_S: Array[int] = [0, 10 * 60, 3600, 4 * 3600, 12 * 3600,
-		14 * 3600, 18 * 3600, 24 * 3600, 30 * 3600, 40 * 3600]
+		14 * 3600, 18 * 3600, 24 * 3600, 30 * 3600, 40 * 3600,
+		48 * 3600, 56 * 3600, 64 * 3600, 72 * 3600, 84 * 3600]
 
 ## Odcinki wału i palisady (#371): najdłuższy odcinek stawiany jednym zleceniem i dopłata w złocie
 ## za długość 1, 2, 3 (indeks = długość − 1). Materiały i czas liczą się ×długość. TYMCZASOWE.
@@ -147,15 +160,17 @@ static func time_ms(kind: int, level: int) -> int:
 	return int(BASE_TIME_S.get(kind, 0)) * time_mult(kind, lv) * 1000
 
 
-## Mnożnik czasu poziomu `level` (narastająco) względem poziomu 1. Umocnienia w epoce II: mnożnik
-## poziomu 5 plus połowa przyrostu krzywej ponad niego (FORT_KINDS).
+## Mnożnik czasu poziomu `level` (narastająco) względem poziomu 1. Umocnienia od epoki II: mnożnik
+## umocnienia z ostatniego poziomu poprzedniej epoki plus połowa przyrostu krzywej ponad ten poziom
+## (FORT_KINDS, FORT_TIME_PERCENT).
 static func time_mult(kind: int, level: int) -> int:
 	var lv := clampi(level, 1, Ages.MAX_TOTAL_LEVEL)
 	var mult := TIME_MULT[lv - 1]
-	if FORT_KINDS.has(kind) and Ages.of_level(lv) > 0:
+	var age := Ages.of_level(lv)
+	if FORT_KINDS.has(kind) and age > 0:
+		var top_level := age * Ages.LEVELS_PER_AGE
 		@warning_ignore("integer_division")
-		var top := TIME_MULT[Ages.LEVELS_PER_AGE - 1]
-		mult = top + (mult - top) * FORT_AGE_II_TIME_PERCENT / 100
+		mult = time_mult(kind, top_level) + (mult - TIME_MULT[top_level - 1]) * FORT_TIME_PERCENT / 100
 	return mult
 
 
@@ -166,8 +181,8 @@ static func start_level(kind: int) -> int:
 
 
 ## Najwyższy poziom budynku `kind` przy Dworze na poziomie `manor_level` (oba narastająco). Budynek
-## nie może przerosnąć zamku, więc do epoki II wchodzi dopiero po przebudowie Dworu i ze swojego
-## poziomu 5. Sam Dwór nie ma tego ograniczenia.
+## nie może przerosnąć zamku, więc do kolejnej epoki wchodzi dopiero po przebudowie Dworu i ze swojego
+## poziomu 5 tej epoki. Sam Dwór nie ma tego ograniczenia.
 static func max_level(kind: int, manor_level: int) -> int:
 	if kind == BuildingTypes.Kind.MANOR:
 		return Ages.MAX_TOTAL_LEVEL

@@ -5,7 +5,7 @@ extends TestCase
 ## (koszt budowy, produkcja, tempo wytwórców) ma od #262 migracja `*_age_two_balance.sql`.
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
-const BALANCE_MIGRATION := "res://supabase/migrations/20261127120000_age_two_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 ## Najnowsza wersja `private.build_cost` (#388: Młyn).
 const MILL_MIGRATION := "res://supabase/migrations/20261127160000_mill.sql"
 const R := EconomyConfig.Res

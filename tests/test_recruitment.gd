@@ -127,7 +127,7 @@ func test_army_limit_counts_training_units() -> bool:
 	var grid: BuildGrid = c["grid"]
 	var rec := Recruitment.new()
 	var limit := Recruitment.army_limit(grid)
-	assert_eq(limit, RecruitmentConfig.ARMY_PER_MANOR_LEVEL * 5 + RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL,
+	assert_eq(limit, RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0] * 5 + RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL,
 			"Dwór 5 i Koszary 1")
 	var left := limit - 1
 	# Tarany nie mają utrzymania (#214), więc test sprawdza sam limit miejsc

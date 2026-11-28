@@ -5,8 +5,8 @@ extends TestCase
 ## drogą (#282).
 
 const MIGRATION := "res://supabase/migrations/20261124090000_resource_sanity.sql"
-## Magazyn do poziomu 10 (#262) ma najnowsza wersja `private.castle_capacity`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20261127120000_age_two_balance.sql"
+## Magazyn do poziomu 15 (#262, #104) ma najnowsza wersja `private.castle_capacity`.
+const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 const MAIN := preload("res://scripts/main.gd")
 const K := BuildingTypes.Kind
 const R := EconomyConfig.Res

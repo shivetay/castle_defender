@@ -324,7 +324,7 @@ func upgrade_hint(grid: BuildGrid, building_id: int, research: Research = null) 
 		return MESSAGES[Result.MAX_LEVEL]
 	if next > BuildConfig.max_level(kind, grid.manor_level()):
 		if Ages.is_age_step(next):
-			return "Epoka II: najpierw przebuduj Dwór" if Ages.of_level(next) == 1 else MESSAGES[Result.NEEDS_MANOR]
+			return "%s: najpierw przebuduj Dwór" % Ages.age_name(Ages.of_level(next))
 		return "Poziom %s wymaga Dworu na poziomie %s" % [Ages.short_level(next), Ages.short_level(next)]
 	var techs := missing_techs(kind, next, research)
 	if not techs.is_empty():

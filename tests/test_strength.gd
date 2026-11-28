@@ -150,8 +150,8 @@ func test_bot_defense() -> bool:
 # --- Mgła wojny i serwer (#293, ADR 0004) --------------------------------------------------------
 
 const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_strength.sql"
-## Umocnienia do poziomu 10 (#262) liczy najnowsza wersja `private.defense_strength`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20261127120000_age_two_balance.sql"
+## Umocnienia do poziomu 15 (#262, #104) liczy najnowsza wersja `private.defense_strength`.
+const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
 ## budynki na terenie z seeda 1337, oddziały ze złymi wpisami (powtórzone id, zły rodzaj, liczba ponad

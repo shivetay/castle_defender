@@ -8,18 +8,19 @@ const K := BuildingTypes.Kind
 
 
 func test_tables_have_ten_agreed_values() -> bool:
-	assert_eq(RecruitmentConfig.TRAINING_SLOTS, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as Array[int], "miejsca w kolejce")
-	assert_eq(RecruitmentConfig.TRAINING_SPEED_PERCENT, [100, 120, 140, 170, 200, 230, 260, 300, 340, 400] as Array[int],
+	# poziomy 11–15 (epoka III, #104) sprawdza test_age_three
+	assert_eq(RecruitmentConfig.TRAINING_SLOTS.slice(0, 10), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "miejsca w kolejce")
+	assert_eq(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(0, 10), [100, 120, 140, 170, 200, 230, 260, 300, 340, 400],
 			"tempo szkolenia")
-	assert_eq(BattleConfig.MOAT_SPIKE_DAMAGE, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as Array[int], "kolce w fosie")
-	assert_eq(BattleConfig.MOUND_RANGE_BONUS, [1, 1, 2, 2, 2, 2, 2, 2, 3, 3] as Array[int], "zasięg z Kopca")
+	assert_eq(BattleConfig.MOAT_SPIKE_DAMAGE.slice(0, 10), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "kolce w fosie")
+	assert_eq(BattleConfig.MOUND_RANGE_BONUS.slice(0, 10), [1, 1, 2, 2, 2, 2, 2, 2, 3, 3], "zasięg z Kopca")
 	for table: Array[int] in [RecruitmentConfig.TRAINING_SLOTS, RecruitmentConfig.TRAINING_SPEED_PERCENT,
 			BattleConfig.MOAT_SPIKE_DAMAGE, BattleConfig.MOUND_RANGE_BONUS]:
-		assert_eq(table.size(), Ages.MAX_TOTAL_LEVEL, "10 poziomów")
+		assert_eq(table.size(), Ages.MAX_TOTAL_LEVEL, "wpis na każdy poziom")
 	return true
 
 
-## Żadna premia nie spada z poziomu na poziom, także na przejściu I.5 → II.1, a ponad 10 zostaje jak 10.
+## Żadna premia nie spada z poziomu na poziom, także na przejściu I.5 → II.1, a ponad 15 zostaje jak 15.
 func test_bonuses_never_drop() -> bool:
 	for level in range(2, Ages.MAX_TOTAL_LEVEL + 1):
 		assert_true(RecruitmentConfig.training_slots(level) > RecruitmentConfig.training_slots(level - 1),
@@ -30,9 +31,9 @@ func test_bonuses_never_drop() -> bool:
 				"kolce rosną na poziomie %d" % level)
 		assert_true(BattleConfig.mound_range_bonus(level) >= BattleConfig.mound_range_bonus(level - 1),
 				"zasięg nie spada na poziomie %d" % level)
-	assert_eq(RecruitmentConfig.training_slots(99), 11, "ponad 10 jak 10")
-	assert_eq(BattleConfig.moat_spike_damage(99), 11, "ponad 10 jak 10")
-	assert_eq(BattleConfig.mound_range_bonus(99), 3, "ponad 10 jak 10")
+	assert_eq(RecruitmentConfig.training_slots(99), 16, "ponad 15 jak 15")
+	assert_eq(BattleConfig.moat_spike_damage(99), 16, "ponad 15 jak 15")
+	assert_eq(BattleConfig.mound_range_bonus(99), 4, "ponad 15 jak 15")
 	return true
 
 
