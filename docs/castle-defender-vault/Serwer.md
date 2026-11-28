@@ -47,7 +47,7 @@ Na jednym projekcie nie da się jednocześnie „swobodnie migrować” i „trz
 | Ścieżka w repo | Rola |
 | --- | --- |
 | `supabase/migrations/` | SQL: schemat, RLS, granty, RPC `private.*` |
-| `supabase/functions/` | Edge Functions (`launch_attack`, `finish_attack`, `defense_history`, …) |
+| `supabase/functions/` | Edge Functions (`launch_attack`, `finish_attack`, `defense_history`, `mail_claim` z [[ADR/0023-poczta-wladcy|ADR 0023]], …) |
 | `supabase/tests/database/` | pgTAP (RLS i sanity); CI job „Testy bazy” |
 
 Rutyna po merge feature’a, który rusza backend (na **staging**):

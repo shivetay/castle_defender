@@ -28,6 +28,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Epoka III, szkielet i przejście II → III (28.11.2026, #38 / #104): przejście przy Dworze 10 i G6 ★, poziomy 11–15 z krzywej (tymczasowe), paleta `AGE_III`, nazwy od poziomu 11 bez przebudowy, Targ nie jest budynkiem; bez flagi, z nowym `sim_version` i `min_code` od dnia migracji. Budynki z #103 i boty (#433) osobno. [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]].
 - Straty armii atakującego (28.11.2026, #427): odejmuje serwer przy zapisie zamku (`castle_army_pending` → `army_applied`), telefon trzyma poległych do rozliczenia, próg `army_losses_min_sim` dla nowych klientów. [[ADR/0019-straty-armii-liczy-serwer|ADR 0019]].
 - Sanity układu obrony (28.11.2026, #421): `defense_layouts` tylko równe `castles.data.defense`, kształt obrony (zadania oddziałów z armii, kratki na mapie, pułapki z technologią i epoką w limicie Dworu) sprawdza zapis zamku, `begin_attack` odrzuca rozjechany układ (`defense_invalid`); geometria zostaje w symulacji. [[ADR/0020-uklad-obrony-tylko-z-zamku|ADR 0020]].
+- Poczta władcy (28.11.2026, #411 / #422): wiadomości i nagrody tylko z panelu admina (jeden gracz, wybrani do 50 albo wszyscy), wiersz na odbiorcę, nagroda do 5000 na surowiec i 500 złota, 20 z nagrodą na dobę, odbiór przez serwer w całości albo wcale, wygasanie po 30 dniach. [[ADR/0023-poczta-wladcy|ADR 0023]].
 
 ## Pytania otwarte
 

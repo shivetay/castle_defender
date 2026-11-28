@@ -35,6 +35,11 @@ Pełna lista perków z notatki (cel na 1.0; w grze są tylko 4 linie powyżej):
 | Mecenas | specjalne | III | +1 miejsce na generała w rezerwie |
 | Mistrz intryg | specjalne | IV | sabotaż +10 pkt proc. skuteczności, wróg słabiej go wykrywa |
 
+## Poczta władcy
+
+- Z panelu władcy otwiera się poczta: jednokierunkowe wiadomości i nagrody od twórców ([[ADR/0023-poczta-wladcy|ADR 0023]], #411). Gracz czyta i odbiera, nie odpisuje. Mały zwój przy portrecie oznacza nowe wiadomości albo nagrody do odebrania.
+- Nagrodę (pakiet surowców) odbiera serwer w całości albo wcale (pełny magazyn). Wiadomości wygasają po 30 dniach. Poczta działa tylko online.
+
 ## Generałowie
 
 - Masz do 3 generałów (4 z perkiem Mecenas). Do bitwy wysyłasz jednego jako dowódcę ataku, a jednego ustawiasz jako komendanta obrony.
