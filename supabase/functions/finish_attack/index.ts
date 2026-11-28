@@ -3,6 +3,9 @@
 // startu; wynik zgodny z gwiazdkami; łup nie większy niż niechroniona część zapasów obrońcy z kopii
 // z chwili startu i nie większy niż capacity ocalałych jednostek; tarcza obrońcy 8 h od 30 procent.
 // Zawyżony wynik albo łup jest odrzucany. Ponowienie dla zakończonego ataku zwraca zapisany wynik.
+// #417 (ADR 0021): w trybie enforce wynik czeka na weryfikację: `200 {"status":"verifying","result":…,"loot":null}`
+// (klient odpytuje ponownym żądaniem), a po nieudanej weryfikacji `200 {"status":"failed"}`. Po wyniku workera
+// ponowienie zwraca `finished` z wynikiem i łupem z serwera. Porzucony albo wygasły atak: `410 attack_expired`.
 // Potem zapisuje zniszczone budynki obrońcy (#99, `public.record_destroyed`, migracja *_attack_ruins.sql),
 // z których obrońca odbudowuje zamek. Odrzucona lista nie cofa wyniku: obrońca ma wtedy po prostu mniej ruin.
 // Na końcu, w tle, push do obrońcy (#30, `_shared/fcm.ts`): raz na atak, błąd FCM nie zmienia odpowiedzi.
@@ -115,7 +118,11 @@ Deno.serve(async (req) => {
   if (!row) {
     return json({ error: "finish_failed" }, 500);
   }
-  if (row.status !== "finished") {
+  if (row.status === "failed") {
+    // #417: weryfikacja się nie udała (3 próby workera), skutków ataku nie będzie
+    return json({ status: "failed" });
+  }
+  if (row.status !== "finished" && row.status !== "verifying") {
     // atak porzucony albo wygasły (10 minut od startu): wyniku już się nie przyjmuje
     return json({ error: "attack_expired" }, 410);
   }
@@ -130,8 +137,13 @@ Deno.serve(async (req) => {
       console.error("record_destroyed rpc", ruinErr.code);
     }
   }
-  // push o ataku w tle, po odpowiedzi; atak na bota i ponowienie nic nie wysyłają (attack_push_claim)
+  // push o ataku w tle, po odpowiedzi; atak na bota, ponowienie i atak bez skutków (verifying) nic nie wysyłają
+  // (attack_push_claim); w enforce push idzie przy pierwszym odpytaniu po wyniku workera
   EdgeRuntime.waitUntil(notifyDefender(admin, userData.user.id, String(b.attack_id)));
+  if (row.status === "verifying") {
+    // #417: wynik z telefonu, łup dopiero z wyniku workera
+    return json({ status: "verifying", result: row.result, loot: null });
+  }
   // bez czasu tarczy obrońcy: atakujący go nie potrzebuje
   return json({ status: row.status, result: row.result, loot: row.loot });
 });
