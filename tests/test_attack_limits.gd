@@ -6,8 +6,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 ## Nowsza wersja private.food_production z Polem i spichlerzem (#35).
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
-## Stawki i limity do poziomu 10 (#262) mają najnowsze wersje funkcji.
-const BALANCE_MIGRATION := "res://supabase/migrations/20261127120000_age_two_balance.sql"
+## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
+const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
@@ -35,7 +35,7 @@ func test_server_constants_match_game() -> bool:
 	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("UPKEEP = %s" % str(UnitTypes.UPKEEP)), "utrzymanie jednostek")
 	assert_true(sql.contains("array%s" % str(UnitTypes.UPKEEP)), "tabela w private.unit_upkeep")
-	assert_true(sql.contains("ARMY_PER_MANOR_LEVEL = %d" % RecruitmentConfig.ARMY_PER_MANOR_LEVEL), "miejsca za Dwór")
+	assert_true(sql.contains("ARMY_PER_MANOR_LEVEL = %d" % RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0]), "miejsca za Dwór")
 	assert_true(sql.contains("ARMY_PER_BARRACKS_LEVEL = %d" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL),
 			"miejsca za Koszary")
 	assert_true(sql.contains("FOOD_BASE = %d" % EconomyConfig.BASE_PER_HOUR[R.FOOD]), "żywność grodu")
@@ -49,13 +49,14 @@ func test_server_constants_match_game() -> bool:
 	assert_true(sql.contains("G2 = %d procent" % int(g2[1])), "premia G2")
 	assert_true(sql.contains("MANOR = %d, FISHER = %d, BARRACKS = %d" % [K.MANOR, K.FISHER, K.BARRACKS]),
 			"rodzaje budynków")
-	assert_true(balance.contains("ARMY_PER_MANOR_LEVEL = %d" % RecruitmentConfig.ARMY_PER_MANOR_LEVEL), "Dwór epoki I")
-	assert_true(balance.contains("ARMY_PER_MANOR_LEVEL_AGE_II = %d" % RecruitmentConfig.ARMY_PER_MANOR_LEVEL_AGE_II),
-			"Dwór epoki II")
+	var per_age := RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE
+	assert_eq(per_age.size(), Ages.COUNT, "miejsca za Dwór w każdej epoce")
+	assert_true(balance.contains("ARMY_PER_MANOR_LEVEL_BY_AGE = %s" % str(per_age)), "Dwór w epokach I–III")
 	assert_true(balance.contains("ARMY_PER_BARRACKS_LEVEL = %d" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL), "Koszary")
-	assert_true(balance.contains("select coalesce((select %d * least(greatest(b.level, 1), %d) + %d * greatest(b.level - %d, 0)" % [
-			RecruitmentConfig.ARMY_PER_MANOR_LEVEL, Ages.LEVELS_PER_AGE, RecruitmentConfig.ARMY_PER_MANOR_LEVEL_AGE_II,
-			Ages.LEVELS_PER_AGE]), "wzór Dworu w private.army_limit")
+	var n := Ages.LEVELS_PER_AGE
+	assert_true(balance.contains(("select coalesce((select %d * least(greatest(b.level, 1), %d) + %d * least(greatest(b.level - %d, 0), %d)"
+			+ "\n        + %d * least(greatest(b.level - %d, 0), %d)") % [per_age[0], n, per_age[1], n, n, per_age[2], 2 * n, n]),
+			"wzór Dworu w private.army_limit")
 	assert_true(balance.contains("+ %d * coalesce((select sum(b.level)" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL),
 			"Koszary w private.army_limit")
 	assert_true(balance.contains("przycina poziom do 0..%d" % Ages.MAX_TOTAL_LEVEL), "najwyższy poziom")

@@ -1,9 +1,9 @@
 # Drzewko technologiczne
 
-131 technologii w 5 gałęziach, rozłożonych na 6 epok. Przejście epoki wymaga konkretnych technologii oraz Dworu 5 ([[Progresja budowy]], #34). Technologie kluczowe (★) to warunki przejść: I → II to O1, G1 i A7 (po jednej z Obrony, Gospodarki i Ataku); dla dalszych przejść pozostałe techy do dopięcia w drzewku.
+131 technologii w 5 gałęziach, rozłożonych na 6 epok. Przejście epoki wymaga konkretnych technologii oraz Dworu na ostatnim poziomie epoki ([[Progresja budowy]], #34). Technologie kluczowe (★) to warunki przejść: I → II to O1, G1 i A7 (po jednej z Obrony, Gospodarki i Ataku); II → III to sama G6 ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]); dla dalszych przejść pozostałe techy do dopięcia w drzewku.
 
 ## Zasady badań
-- Każda gałąź ma swój budynek badań: Atak — budynek główny, od epoki I Koszary, od V Arsenał; Obrona — budynek główny; Gospodarka — budynek główny, od epoki III Targ; Użyteczne — budynek główny, od epoki II Kaplica, od IV Szpital; Specjalne — Wieża sygnałowa, od epoki II Dom zwiadowców, od VI Sztab.
+- Każda gałąź ma swój budynek badań: Atak — budynek główny, od epoki I Koszary, od V Arsenał; Obrona — budynek główny; Gospodarka — budynek główny (w epoce III też Dwór; Targ nie jest budynkiem badań, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]); Użyteczne — budynek główny, od epoki II Kaplica, od IV Szpital; Specjalne — Wieża sygnałowa, od epoki II Dom zwiadowców, od VI Sztab.
 - Naraz trwa 1 badanie; drugie miejsce daje technologia U10 Kwatermistrzostwo.
 - Koszt i czas badań rosną jak budowa (ok. 1,6× koszt i 2× czas na każdą kolejną technologię w epoce).
 - Kolumna „Wymaga” podaje kody technologii, które trzeba zbadać wcześniej. Technologii z wyższej epoki nie da się badać przed przejściem do niej ani bez odblokowanych prerequisite / blokujących.
@@ -124,7 +124,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G4 | Kamieniarstwo | I | budynek Kamieniołom (w epoce I od #315) | G1 |
 | G5 | Młyn wodny | II | budynek Młyn (#388, [[ADR/0011-budynki-epoki-ii-od-poziomu-6\|ADR 0011]]) | G2 |
 | G6 | ★ Zaprawa wapienna | II | warunek przejścia II → III | G4 |
-| G7 | Prawo targowe | III | budynek Targ, złoto | G5 |
+| G7 | Prawo targowe | III | efekt otwarty, do ustalenia w #103 ([[ADR/0022-epoka-iii-szkielet-i-przejscie\|ADR 0022]]); nie dotyczy budynku Targ | G5 |
 | G8 | Trójpolówka | III | +25% żywności | G5 |
 | G9 | Cechy rzemieślnicze | III | budowa −10% czasu | G7 |
 | G10 | Saletra | IV | budynek Prochownia, surowiec proch | A12 |

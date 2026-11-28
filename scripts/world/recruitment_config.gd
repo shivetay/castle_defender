@@ -22,23 +22,24 @@ const CLASS_BUILDING := {
 	UnitClass.FAST: BuildingTypes.Kind.STABLE,
 }
 
-## Ile jednostek mieści kolejka szkolenia budynku na poziomach 1–10 (narastająco, 6–10 to epoka II:
-## #387, ADR 0013). TYMCZASOWE.
-const TRAINING_SLOTS: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
-## Tempo szkolenia na poziomach 1–10 w procentach tempa poziomu 1 (#387, ADR 0013). Serwer liczy je
-## tak samo w `private.train_ms`. TYMCZASOWE.
-const TRAINING_SPEED_PERCENT: Array[int] = [100, 120, 140, 170, 200, 230, 260, 300, 340, 400]
+## Ile jednostek mieści kolejka szkolenia budynku na poziomach 1–15 (narastająco, 6–10 to epoka II:
+## #387, ADR 0013; 11–15 epoka III: ADR 0022). TYMCZASOWE.
+const TRAINING_SLOTS: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+## Tempo szkolenia na poziomach 1–15 w procentach tempa poziomu 1 (#387, ADR 0013, ADR 0022). Serwer
+## liczy je tak samo w `private.train_ms`. TYMCZASOWE.
+const TRAINING_SPEED_PERCENT: Array[int] = [100, 120, 140, 170, 200, 230, 260, 300, 340, 400,
+		460, 520, 590, 660, 740]
 
 ## Czas szkolenia jednostki na poziomie 1 budynku, w sekundach (indeks = UnitTypes.Unit). TYMCZASOWE.
 const TRAIN_TIME_S: Array[int] = [20, 20, 25, 40, 30, 30, 45, 25, 50, 35, 60, 90, 15, 10, 40, 45]
 ## Limit armii (wyszkoleni i szkoleni): za każdy poziom Dworu i za każdy poziom Koszar (#89, #81).
-## Poziomy Dworu w epoce II dają ARMY_PER_MANOR_LEVEL_AGE_II (#262: 10 × 5 + 8 × 5 = do 90), Koszary
-## tyle samo na każdym poziomie. TYMCZASOWE (poziomy 6–10: decyzja właścicielki #262).
-const ARMY_PER_MANOR_LEVEL := 10
-const ARMY_PER_MANOR_LEVEL_AGE_II := 8
+## Każdy poziom Dworu daje tyle miejsc, ile wpis jego epoki (indeks = epoka): 10 w epoce I, 8 w epoce II
+## (#262) i 6 w epoce III (ADR 0022), czyli 10 × 5 + 8 × 5 + 6 × 5 = do 120. Koszary tyle samo na każdym
+## poziomie. TYMCZASOWE (poziomy 6–10: decyzja właścicielki #262, 11–15: #104).
+const ARMY_PER_MANOR_LEVEL_BY_AGE: Array[int] = [10, 8, 6]
 const ARMY_PER_BARRACKS_LEVEL := 2
 ## Garnizon Dworu (#81, decyzja właścicielki 23.11.2026): Dwór mieści tyle jednostek za każdy swój
-## poziom narastająco (Ages.bonus_level, #262), czyli 4–40. Poziomy 6–10 TYMCZASOWE.
+## poziom narastająco (Ages.bonus_level, #262), czyli 4–60. Poziomy 6–15 TYMCZASOWE.
 const GARRISON_PER_MANOR_LEVEL := 4
 ## Głód (#214): co tyle ms na zerze żywności przy ujemnym bilansie odchodzi jedna jednostka.
 ## TYMCZASOWE, decyzja balansowa właścicielki.
@@ -67,12 +68,15 @@ static func garrison_capacity(grid: BuildGrid) -> int:
 	return GARRISON_PER_MANOR_LEVEL * Ages.bonus_level(grid.manor_level())
 
 
-## Miejsca w armii, które daje Dwór na poziomie `manor_level` (narastająco): ARMY_PER_MANOR_LEVEL
-## za poziomy epoki I i ARMY_PER_MANOR_LEVEL_AGE_II za poziomy epoki II (#262).
+## Miejsca w armii, które daje Dwór na poziomie `manor_level` (narastająco): za każdy poziom
+## ARMY_PER_MANOR_LEVEL_BY_AGE jego epoki (#262, ADR 0022).
 static func manor_army(manor_level: int) -> int:
 	var lv := Ages.bonus_level(manor_level)
-	return ARMY_PER_MANOR_LEVEL * mini(lv, Ages.LEVELS_PER_AGE) \
-			+ ARMY_PER_MANOR_LEVEL_AGE_II * maxi(0, lv - Ages.LEVELS_PER_AGE)
+	var out := 0
+	for age in ARMY_PER_MANOR_LEVEL_BY_AGE.size():
+		var levels := clampi(lv - age * Ages.LEVELS_PER_AGE, 0, Ages.LEVELS_PER_AGE)
+		out += ARMY_PER_MANOR_LEVEL_BY_AGE[age] * levels
+	return out
 
 
 static func training_slots(level: int) -> int:

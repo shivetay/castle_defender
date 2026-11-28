@@ -7,14 +7,14 @@ extends RefCounted
 ## Zależności są według notatki, łącznie z jej sekcją „Zmienione zależności”
 ## (A21 ← A38, A3 ← G24, a A7 Strzemię wymaga A2 i A43).
 ## Działają już efekty, które mają w grze na co wpłynąć (PRODUCTION_BONUS, bitwa, jednostki, budynki).
-## O1, G1 i A7 są warunkami przejścia I → II (Ages.TRANSITION_TECHS, #34); G6 czeka na epokę III.
+## O1, G1 i A7 są warunkami przejścia I → II (Ages.TRANSITION_TECHS, #34), a G6 przejścia II → III (ADR 0022).
 ## Zwiad S1/S3 działa od #28 (Scouting).
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
 const BRANCH_NAMES: Array[String] = ["Atak", "Obrona", "Gospodarka", "Użyteczne", "Specjalne"]
 ## Numery epok na ekranie (indeks = epoka, 0 = epoka I).
-const AGE_NUMERALS: Array[String] = ["I", "II"]
+const AGE_NUMERALS: Array[String] = ["I", "II", "III"]
 
 ## Wiersz: [kod, nazwa, gałąź, epoka (0 = I), kluczowa ★, wymagane kody, efekt].
 ## Kolejność wierszy to kolejność kafelków na ekranie drzewka.
@@ -76,7 +76,8 @@ const DOCTRINES: Array[String] = ["A1", "A2", "G1", "G2", "O25"]
 const LEVELED_DOCTRINES: Array[String] = ["A1", "A2", "G1", "G2", "O25"]
 ## Premia każdego poziomu doktryny ponad pierwszy, w punktach procentowych (poziom 1 to efekt z TECHS).
 const DOCTRINE_LEVEL_PERCENT := 5
-## Najwyższy poziom doktryny w epoce zamku (indeks = epoka): w epoce I 3, w epoce II 5.
+## Najwyższy poziom doktryny w epoce zamku (indeks = epoka): w epoce I 3, w epoce II 5; epoka III
+## bez wpisu bierze ostatni (5), jak serwer (`private.doctrine_max_level`).
 const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5]
 
 ## Efekty, które już działają: kod → [surowiec (EconomyConfig.Res), premia do produkcji w %].

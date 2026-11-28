@@ -3,25 +3,26 @@ extends RefCounted
 ## Epoki, przejście między nimi (#34) i rok na pasku. Rok nie płynie sam: wynika z poziomu Dworu,
 ## czyli z rozwoju zamku.
 ##
-## Poziomy budynków liczą się narastająco przez epoki: poziomy 1–5 to epoka I, 6–10 to epoka II
-## (na ekranie „poziom 1/5, epoka II”). Budynek wchodzi do epoki II dopiero z poziomu 5, bo kolejny
+## Poziomy budynków liczą się narastająco przez epoki: poziomy 1–5 to epoka I, 6–10 to epoka II,
+## 11–15 to epoka III (na ekranie „poziom 1/5, epoka II”, ADR 0022). Budynek wchodzi do epoki II dopiero z poziomu 5, bo kolejny
 ## poziom po 5 to 6, czyli poziom 1 epoki II. Tak nic nie ginie przy przejściu: zamek, budynki i ich
 ## poziomy zostają, a premie rosną dalej z poziomem (`bonus_level`, #262).
 ## Epoka zamku to epoka Dworu: przebudowa Dworu z poziomu 5 na poziom 1 epoki II jest przejściem
-## I → II i wymaga technologii kluczowych z TRANSITION_TECHS.
+## I → II, a z poziomu 10 na 11 przejściem II → III; każda wymaga technologii kluczowych z TRANSITION_TECHS.
 
-const NAMES: Array[String] = ["Epoka I", "Epoka II"]
-## Liczba epok w grze (MVP: I i II).
-const COUNT := 2
+const NAMES: Array[String] = ["Epoka I", "Epoka II", "Epoka III"]
+## Liczba epok w grze: I i II, a epoka III jako szkielet (#104, ADR 0022).
+const COUNT := 3
 ## Poziomy budynku w jednej epoce.
 const LEVELS_PER_AGE := 5
 ## Najwyższy poziom narastająco (poziom 5 ostatniej epoki).
 const MAX_TOTAL_LEVEL := LEVELS_PER_AGE * COUNT
-## Rok dla poziomów Dworu 1–5 w każdej epoce. Epoka II to zamek drewniano-ziemny (1050–1200).
-const YEARS: Array = [[550, 600, 650, 700, 750], [1050, 1090, 1120, 1160, 1200]]
+## Rok dla poziomów Dworu 1–5 w każdej epoce. Epoka II to zamek drewniano-ziemny (1050–1200),
+## epoka III zamek murowany (1230–1400, ADR 0022).
+const YEARS: Array = [[550, 600, 650, 700, 750], [1050, 1090, 1120, 1160, 1200], [1230, 1270, 1310, 1350, 1400]]
 ## Technologie kluczowe (★) wymagane do przejścia z epoki `i` do `i + 1`. I → II (decyzja właścicielki,
 ## #34): trzy technologie, po jednej z Obrony, Gospodarki i Ataku: O1 Sypanie kopców, G1 Karczowanie
-## lasu i A7 Strzemię. G6 (II → III) czeka na epokę III, która jest poza MVP.
+## lasu i A7 Strzemię. II → III (ADR 0022): tylko G6 Zaprawa wapienna.
 const TRANSITION_TECHS: Array = [["O1", "G1", "A7"], ["G6"]]
 
 
@@ -45,8 +46,8 @@ static func total_level(age: int, local: int) -> int:
 	return clampi(age, 0, COUNT - 1) * LEVELS_PER_AGE + clampi(local, 1, LEVELS_PER_AGE)
 
 
-## Poziom, od którego liczą się premie budynku (produkcja, limity, wytrzymałość): poziomy epoki II
-## dokładają własne premie (#262, ADR 0009), więc to poziom narastająco, najwyżej MAX_TOTAL_LEVEL.
+## Poziom, od którego liczą się premie budynku (produkcja, limity, wytrzymałość): poziomy epok II i III
+## dokładają własne premie (#262, ADR 0009, ADR 0022), więc to poziom narastająco, najwyżej MAX_TOTAL_LEVEL.
 ## Serwer (private.castle_buildings) obcina poziom tak samo, więc limity armii zgadzają się z nim.
 static func bonus_level(level: int) -> int:
 	return clampi(level, 0, MAX_TOTAL_LEVEL)
@@ -107,7 +108,7 @@ static func label_for_manor(manor_total_level: int) -> String:
 	return label(of_level(manor_total_level), local_level(manor_total_level))
 
 
-## Krótki poziom do kolejki i list, np. „3” w epoce I i „II.2” w epoce II.
+## Krótki poziom do kolejki i list, np. „3” w epoce I, „II.2” w epoce II i „III.1” w epoce III.
 static func short_level(level: int) -> String:
 	if of_level(level) == 0:
 		return str(maxi(level, 0))

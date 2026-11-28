@@ -3147,7 +3147,7 @@ func _draw_patrol(o: DefensePlan.Order, col: Color) -> void:
 
 ## Pasek postępu 2 px nad kratkami budowanego budynku, w całych pikselach.
 ## Animacja przebudowy Dworu na nową epokę (#34): od Dworu rozchodzą się 3 pierścienie pyłu
-## w kolorach kamienia i sztandaru epoki II, w całych pikselach. Tylko wizualia, bez wpływu na grę.
+## w kolorach kamienia i sztandaru nowej epoki (II albo III), w całych pikselach. Tylko wizualia, bez wpływu na grę.
 func _draw_age_rebuild() -> void:
 	if _age_anim_start_ms < 0 or grid.manor_id() == 0:
 		return
@@ -3163,7 +3163,8 @@ func _draw_age_rebuild() -> void:
 		if grow < 0:
 			continue
 		var fade := 1.0 - float(t) / AGE_ANIM_MS
-		var col := Palette.AGE_II_ACCENT if ring == 1 else Palette.STONE[1]
+		var age := clampi(grid.age(), 1, Palette.FLAG_ACCENTS.size() - 1)
+		var col := Palette.FLAG_ACCENTS[age] if ring == 1 else (Palette.LIMESTONE[1] if age >= 2 else Palette.STONE[1])
 		var g := px_rect.grow(grow)
 		var a := Color(col, fade)
 		for x in range(g.position.x, g.end.x, 3):

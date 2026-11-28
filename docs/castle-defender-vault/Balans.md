@@ -153,6 +153,20 @@ Serwer: migracja `*_mill.sql` — parity kosztów, `mill_food_percent`, odrzut p
 Wyprawa / PvP (kontekst balansu): 20 botów na epokę (#385); dobór graczy tylko w tej samej epoce
 ([[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce|ADR 0010]] / #395).
 
+### 1.9 Epoka III (ADR 0022, tymczasowe)
+
+Decyzja 28.11.2026 (#38, #104, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]): poziomy 11–15 to III.1–III.5, krzywa ciągnie się bez spadku na przejściu. Na `main` tych liczb jeszcze nie ma; wejdą z szkieletem #104.
+
+| Poziom | Ekran | Koszt (% kosztu poz. 1) | Czas (× czas poz. 1) | Dwór Dr/Ka/Ży i czas |
+| --- | --- | --- | --- | --- |
+| 11 | III.1 | 3200 | ×550 | 3500 / 2900 / 2900, 48 h |
+| 12 | III.2 | 4000 | ×700 | 4300 / 3600 / 3600, 56 h |
+| 13 | III.3 | 5000 | ×880 | 5300 / 4400 / 4400, 64 h |
+| 14 | III.4 | 6200 | ×1100 | 6500 / 5400 / 5400, 72 h |
+| 15 | III.5 | 7600 | ×1350 | 8000 / 6600 / 6600, 84 h (górna granica) |
+
+Umocnienia: mnożnik z poziomu 10 (×255) plus połowa przyrostu krzywej ponad ten poziom. Przejście II → III: Dwór 10 i G6 ★ (tylko ta technologia). Premie poziomów 11–15 rosną w tempie 6–10; pełna tabela idzie w PR z kodem. Test pilnuje, że koszt każdego poziomu mieści się w Magazynie.
+
 ---
 
 ## 2. Krótka analiza problemów
