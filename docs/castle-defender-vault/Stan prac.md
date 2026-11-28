@@ -44,6 +44,14 @@ kamieniami milowymi.
 - UI: ikony surowców (#398), ekran tytułowy Dunholm + Discord (#397), lista wojska tylko
   szkolalne (#381).
 
+### 28.11.2026 — szkielet epoki III
+
+- **Szkielet epoki III** (#104 / [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]], gałąź
+  `feat/epoka-iii-szkielet`): poziomy 11–15 (III.1–III.5, 1230–1400 r.), przejście II → III z Dworem II.5
+  i G6, krzywa i premie do 15 (limit armii do 120), paleta `AGE_III`, Dwór z rysunkiem na każdym poziomie
+  epoki III. Migracja `age_three_balance` + pgTAP; wgranie i `min_code` w dniu wydania (za zgodą
+  właścicielki), nowy `sim_version`. Dalej #102, potem #103.
+
 Starsza chronologia (12–23.11): etapy 1–11 jak w historii git / CHANGELOG — nie powtarzana tu w całości.
 Wcześniej: backend PvP, zwiad, epoka II (mechanika #261), utrzymanie Ży (#247), generałowie (#273).
 

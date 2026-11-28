@@ -16,7 +16,7 @@ część kliencka). Ostatni z etapu 4 jest Dwór zmieniający się z epokami i g
 Etap 5 (#127) zaczyna badania z #12: 34 technologie z notatki Drzewko technologiczne z epokami,
 zależnościami, efektami i ekranem drzewka. Działają premie G1 i G2 oraz w bitwie A1, A2, A7 (konnica
 +25% szybkości), O2 i O3, a manewry wymagają A3–A6. Jednostki i budynki MVP mają swoje technologie.
-S1 i S3 działają w zwiadzie (#28), O1, G1 i A7 są warunkami przejścia do epoki II (#34), a G6 czeka na epokę III. Bazowe koszty badań są tymczasowe (notatka ich nie podaje).
+S1 i S3 działają w zwiadzie (#28), O1, G1 i A7 są warunkami przejścia do epoki II (#34), a G6 do epoki III (#104). Bazowe koszty badań są tymczasowe (notatka ich nie podaje).
 Do tego mechanizm towarów i łańcuchów produkcji z #88 (zbrojownia, przepisy wytwórców według notatki
 Klasy jednostek i produkcja) oraz 9 budynków wytwórców z #90, które produkują towary
 i wymagają zbadania swojej technologii. Doszły też budynki gospodarcze z #122: Pole lnu i Rybak,
@@ -89,7 +89,7 @@ w sekcji „Następny etap”.
   tych samych zapasów nie da się złupić dwa razy. Łup z wyprawy na bota przychodzi tą samą drogą (#282).
   Zamek spoza limitów nie wchodzi do PvP (`castle_invalid`).
   Sanity zabudowy (etap 4, migracja `building_sanity`): zapis z budynkiem wyżej niż Dwór (donżon i strażnica
-  tylko poziom 1), z poziomem spoza 0–10, z Dworem epoki II bez O1, G1 i A7 albo z nowym budynkiem bez
+  tylko poziom 1), z poziomem spoza 0–15, z Dworem epoki II bez O1, G1 i A7, z Dworem epoki III bez G6 albo z nowym budynkiem bez
   wymaganej technologii jest odrzucany, a zabudowa może urosnąć najwyżej o tyle, ile zbuduje jeden budowniczy
   na zegarze serwera. Czas sprzed zapisu na zlecenie w toku przechodzi jako kredyt (`castles.build_credit_ms`,
   najwyżej czas tego zlecenia), a tolerancja to 5 minut łącznie; pierwszy zapis liczy od założenia konta
@@ -155,6 +155,17 @@ w sekcji „Następny etap”.
   garnizon i pułapki; strefa obrony zostaje jak przy Dworze 5. Technologie epoki II są dostępne dopiero w epoce II i po swoich wymaganiach. Dwór epoki II ma dach
   z gontu na kamiennej podmurówce i błękitne proporce (każdy poziom inaczej, #81), inne budynki z poziomów epoki II kamienną podmurówkę,
   a wieża i donżon błękitny proporzec. Liczby epoki II są tymczasowe.
+- Szkielet epoki III (#104, ADR 0022): poziomy 11–15 to III.1–III.5 (karta: „poziom 1/5, epoka III”, kolejka:
+  „poz. II.5→III.1”, pasek: 1230–1400 r.). Przejście II → III to przebudowa Dworu z II.5 na III.1 z technologią
+  G6 Zaprawa wapienna (48 h, 3500/2900/2900); Dwór III.2–III.5 kosztuje do 8000/6600/6600 i trwa do 84 h.
+  Krzywa idzie dalej (koszt 3200–7600%, czas ×550–×1350), umocnienia biorą mnożnik poziomu 10 (×255) i połowę
+  przyrostu krzywej (×320 … ×720). Premie 11–15 rosną w tempie poziomów 6–10, limit armii dostaje 6 za poziom
+  Dworu w epoce III (do 120), strefa obrony zostaje jak przy Dworze 5. Paleta `AGE_III`: trawa, ciemne brązy
+  i cień jak w I–II, wapień (`LIMESTONE`), ciemnoczerwona dachówka (`ROOF_TILE_RED`) i ciemnoczerwony proporzec
+  (`AGE_III_ACCENT`). Dwór ma własny murowany rysunek na każdym poziomie epoki III, inne budynki na razie
+  rysunek epoki II z proporcem epoki III (nowe nazwy, rysunki i budynki: #103). Technologii epoki III jeszcze
+  nie ma; epoka II zostaje dostępna w III. Migracja `age_three_balance` powtarza liczby na serwerze. Liczby
+  epoki III są tymczasowe.
 
 - `scripts/gfx/pixel_canvas.gd` (`PixelCanvas`): prymitywy rysowania w rzucie z góry: dach dwuspadowy,
   jednospadowy, namiotowy i czterospadowy (stóg), pomost z desek, stos bali, komin, proporzec, obwódka
@@ -262,8 +273,7 @@ w sekcji „Następny etap”.
   7 → 8), O2 (palisady obrońcy +20% wytrzymałości) i O3 (kolce w Fosie suchej, #35). Manewry wymagają technologii: Podpalenie A3,
   Oskrzydlenie A4, Drabiny A5, Taranowanie A6 (na liście Manewr są wyszarzone z tym, czego brakuje).
   Jednostki i budynki wymagają swoich technologii już wcześniej, także O1 Kopiec, G4 Kamieniołom
-  i S2 Wieża sygnałowa (#35). O1, G1 i A7 są warunkami przejścia do epoki II (#34). Bez efektu zostaje G6,
-  przejście do epoki III, która jest poza MVP.
+  i S2 Wieża sygnałowa (#35). O1, G1 i A7 są warunkami przejścia do epoki II (#34), a G6 do epoki III (#104).
 - `scripts/world/research_config.gd` (`ResearchConfig`): koszt i czas badań. Koszt jest stały w epoce,
   drożeją tylko doktryny (`TechTree.DOCTRINES`: A1, A2, G1, G2, technologie z samą procentową premią),
   ×1,6 za każdą wcześniejszą doktrynę epoki. Czas badania też jest stały w epoce. Doktryny gospodarcze
@@ -1035,7 +1045,14 @@ klienta: stara wersja gry dolicza łup z bota sama, więc po migracji jej zapisy
 i przywrócenie zamku z serwera (łup i tak dojdzie z `loot_applied`). Fale PvE przez serwer (#288, migracja
 `pve_wave_results` i nowa Edge Function `pve_wave`) czekają na wgranie razem z wydaniem klienta: stara wersja
 gry dolicza nagrodę fali sama, więc po migracji taki zapis trafi na odrzut i przywrócenie zamku z serwera
-(bez nagrody). Wygląd Dworu w epokach III–VI dojdzie z tymi epokami (#38, #43, #46, #51).
+(bez nagrody). Wygląd Dworu w epokach IV–VI dojdzie z tymi epokami (#43, #46, #51).
+Szkielet epoki III (#104, ADR 0022) jest w kodzie: poziomy 11–15, przejście II → III z Dworem II.5 i G6, krzywa
+i premie do poziomu 15, paleta `AGE_III` i Dwór z rysunkiem na każdym poziomie epoki III. Migracja `age_three_balance`
+czeka na wgranie na projekt (tylko za zgodą właścicielki) w dniu wydania klienta z #104, a `min_code` podnosi się
+tego samego dnia; wydanie dostaje nowy `sim_version` (ADR 0008), bo umocnienia na poziomach 11–15 zmieniają bitwę.
+Bez migracji serwer odrzuci zapis z poziomem 11+ (`bad_building`). Kolejność epoki III (#38): po #104 idzie
+#102 (budynki epoki II), potem #103 (budynki i rysunki epoki III), #93, #105/#106, #39/#40/#107/#108 i #433
+(boty epoki III) przed wydaniem.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
