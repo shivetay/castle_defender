@@ -3,7 +3,7 @@
 // startu; wynik zgodny z gwiazdkami; łup nie większy niż niechroniona część zapasów obrońcy z kopii
 // z chwili startu i nie większy niż capacity ocalałych jednostek; tarcza obrońcy 8 h od 30 procent.
 // Zawyżony wynik albo łup jest odrzucany. Ponowienie dla zakończonego ataku zwraca zapisany wynik.
-// #417 (ADR 0022): w trybie enforce wynik czeka na weryfikację: `200 {"status":"verifying","result":…,"loot":null}`
+// #417 (ADR 0023): w trybie enforce wynik czeka na weryfikację: `200 {"status":"verifying","result":…,"loot":null}`
 // (klient odpytuje ponownym żądaniem), a po nieudanej weryfikacji `200 {"status":"failed"}`. Po wyniku workera
 // ponowienie zwraca `finished` z wynikiem i łupem z serwera. Porzucony albo wygasły atak: `410 attack_expired`.
 // Potem zapisuje zniszczone budynki obrońcy (#99, `public.record_destroyed`, migracja *_attack_ruins.sql),

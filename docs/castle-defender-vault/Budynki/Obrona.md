@@ -1,8 +1,8 @@
 # Budynki — obrona
 
-Kolumna „Zastępuje” pokazuje ścieżkę przebudowy. Epoki: [[Epoki]].
+Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zmiana nazwy i rysunku od poziomu 11 to ta sama budowla, bez przebudowy ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]], #104). Epoki: [[Epoki]].
 
-| Budynek | Epoka | Funkcja | Zastępuje |
+| Budynek | Epoka | Funkcja | Poprzednia nazwa |
 | --- | --- | --- | --- |
 | Wał ziemny | I | blokuje ruch, +wysokość dla łuczników | — |
 | Fosa sucha | I | spowalnia wroga o 50%; przechodnia, nie da się jej zburzyć; z O3 kolce 2–6 HP/s według poziomu (#35), w epoce II 7–11 HP/s ([[ADR/0013-premie-szkolenia-fosy-i-kopca-w-epoce-ii|ADR 0013]]) | — |
@@ -13,15 +13,15 @@ Kolumna „Zastępuje” pokazuje ścieżkę przebudowy. Epoki: [[Epoki]].
 | Kopiec (motte) | II | podwyższa wieżę: wieża albo donżon przy Kopcu +1 kratka zasięgu (od poz. 3: +2, od II.4: +3, [[ADR/0013-premie-szkolenia-fosy-i-kopca-w-epoce-ii|ADR 0013]]), strzelcy na Kopcu +1; wymaga O1 (#35) | — |
 | Wieża drewniana | II | strzały w promieniu | pomost strzelecki |
 | Częstokół | II | rani konnicę | — |
-| Mur kurtynowy | III | mocny mur kamienny | palisada |
-| Baszta czworoboczna | III | wieża na murze, kusznicy | wieża drewniana |
-| Baszta okrągła | III | brak martwego pola, odporniejsza | baszta czworoboczna |
+| Mur kurtynowy | III | mocny mur kamienny (od poz. 11, z Palisady) | Palisada (ta sama budowla) |
+| Baszta czworoboczna | III | wieża na murze, kusznicy (od poz. 11, z Wieży) | Wieża drewniana (ta sama budowla) |
+| Baszta okrągła | III | brak martwego pola, odporniejsza | — (nowy budynek, #103) |
 | Wieża grodowa | I | donżon epoki I: ostatnia linia obrony, cel ataku | — |
 | Wieża na kopcu | II | donżon epoki II na kopcu, +zasięg | wieża grodowa |
-| Donżon / stołp | III | ostatnia linia obrony, przegrana po jego zniszczeniu lub zdobyciu | wieża na kopcu |
-| Brama z broną i mostem zwodzonym | III | zamyka się podczas ataku | brama drewniana |
-| Fosa wodna | III | zatrzymuje wieże oblężnicze | fosa sucha |
-| Machikuły / hurdycje | III | smoła i kamienie pod murem | — |
+| Donżon / stołp | III | ostatnia linia obrony, przegrana po jego zniszczeniu lub zdobyciu | Wieża grodowa / Wieża na kopcu (ta sama budowla) |
+| Brama z broną i mostem zwodzonym | III | zamyka się podczas ataku | Brama drewniana (ta sama budowla) |
+| Fosa wodna | III | zatrzymuje wieże oblężnicze | — (nowa, #103) |
+| Machikuły / hurdycje | III | smoła i kamienie pod murem | — (nowe, #103) |
 | Barbakan | IV | przedbramie, pułapka dla wroga | — |
 | Mur obniżony i pogrubiony | IV | +odporność na kule | mur kurtynowy |
 | Baszta artyleryjska (rondel) | IV | pierwsze działa obronne | baszta okrągła |
@@ -34,6 +34,8 @@ Kolumna „Zastępuje” pokazuje ścieżkę przebudowy. Epoki: [[Epoki]].
 | Fort zewnętrzny (lunet) | VI | wysunięty punkt obrony | rawelin |
 | Reduta | VI | działo w zamkniętym szańcu | — |
 | Cytadela | VI | rdzeń twierdzy, odpowiednik donjonu | donjon |
+
+Wał ziemny i Fosa sucha od poziomu 11 zmieniają tylko rysunek na kamienny (bez zmiany nazwy). Pałac kasztelana i Fałszywe stanowiska są nowe (#103); szczegóły: [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]].
 
 ## Pułapki
 

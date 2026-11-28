@@ -7,10 +7,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124150000_army_research_goods_sanity.sql"
 ## Najnowsza wersja `private.tech_tree` (#388: G5 Młyn wodny w epoce II).
 const TREE_MIGRATION := "res://supabase/migrations/20261127160000_mill.sql"
-## Tempo wytwórców do poziomu 10 (#262) ma najnowsza wersja `private.goods_plan`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20261127120000_age_two_balance.sql"
-## Tempo szkolenia do poziomu 10 (#387) ma najnowsza wersja `private.train_ms`.
-const TRAIN_MIGRATION := "res://supabase/migrations/20261127170000_training_age_two.sql"
+## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
+const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 
 
 func _sql() -> String:
@@ -86,17 +84,17 @@ func test_unit_rules_match_game() -> bool:
 	return true
 
 
-## Czas szkolenia na serwerze (najnowsze `private.train_ms`, #387) to RecruitmentConfig.train_ms dla każdej
-## jednostki i poziomu 1–10 (wyższe jak 10).
+## Czas szkolenia na serwerze (najnowsze `private.train_ms`, #387, #104 w BALANCE_MIGRATION) to
+## RecruitmentConfig.train_ms dla każdej jednostki i poziomu 1–15 (wyższe jak 15).
 func test_train_time_matches_game() -> bool:
-	var sql := FileAccess.get_file_as_string(TRAIN_MIGRATION)
+	var sql := FileAccess.get_file_as_string(BALANCE_MIGRATION)
 	var times := str(RecruitmentConfig.TRAIN_TIME_S)
 	var speed := str(RecruitmentConfig.TRAINING_SPEED_PERCENT)
 	assert_true(sql.contains("TRAIN_TIME_S = " + times), "czasy w komentarzu")
 	assert_true(sql.contains("coalesce((array%s)[p_unit + 1], 0)" % times), "czasy w funkcji")
 	assert_true(sql.contains("TRAINING_SPEED_PERCENT = " + speed), "tempo w komentarzu")
 	assert_true(sql.contains("(array%s)[least(greatest(p_level, 1), %d)]" % [speed, Ages.MAX_TOTAL_LEVEL]),
-			"tempo w funkcji, poziom do 10")
+			"tempo w funkcji, poziom do 15")
 	for unit in UnitTypes.count():
 		for level in range(1, Ages.MAX_TOTAL_LEVEL + 3):
 			var pct: int = RecruitmentConfig.TRAINING_SPEED_PERCENT[clampi(level, 1, Ages.MAX_TOTAL_LEVEL) - 1]

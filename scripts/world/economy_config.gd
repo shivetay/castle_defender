@@ -13,27 +13,35 @@ const START: Array[int] = [500, 300, 300, 50]
 ## Pojemność na start, którą daje Dwór (niezależnie od poziomu). 0 oznacza brak limitu: złoto
 ## to docelowo waluta premium. Więcej mieści się dopiero po postawieniu Magazynów.
 const CAPACITY: Array[int] = [1000, 1000, 1000, 0]
-## Ile pojemności dodaje każdy Magazyn na poziomach 1–10 narastająco (drewnu, kamieniowi i żywności
-## po równo). Magazyny się sumują. Liczby tymczasowe; poziomy 6–10: decyzja właścicielki #262.
-const WAREHOUSE_CAPACITY: Array[int] = [500, 750, 1000, 1500, 2000, 2500, 3000, 3500, 4500, 6000]
+## Ile pojemności dodaje każdy Magazyn na poziomach 1–15 narastająco (drewnu, kamieniowi i żywności
+## po równo). Magazyny się sumują. Liczby tymczasowe; poziomy 6–10: decyzja właścicielki #262, 11–15
+## (epoka III, ADR 0022): tak, żeby koszt każdego poziomu mieścił się w grodzie z jednym Magazynem.
+const WAREHOUSE_CAPACITY: Array[int] = [500, 750, 1000, 1500, 2000, 2500, 3000, 3500, 4500, 6000,
+		7500, 9000, 11000, 13000, 15000]
 ## Produkcja samego grodu, niezależna od budynków. Złoto nie rośnie samo, przybywa z łupu i PvE.
 const BASE_PER_HOUR: Array[int] = [20, 20, 20, 0]
 
-## Produkcja budynków: rodzaj → [surowiec, stawki na godzinę dla poziomów 1–10 narastająco].
-## Poziomy 6–10 (epoka II) TYMCZASOWE, decyzja właścicielki #262.
+## Produkcja budynków: rodzaj → [surowiec, stawki na godzinę dla poziomów 1–15 narastająco].
+## Poziomy 6–10 (epoka II) TYMCZASOWE, decyzja właścicielki #262; 11–15 (epoka III, ADR 0022) rosną
+## dalej w tempie poziomów 6–10.
 const BUILDING_PRODUCTION := {
-	BuildingTypes.Kind.LUMBER_HUT: [Res.WOOD, [60, 90, 120, 160, 200, 240, 280, 330, 380, 440]],
+	BuildingTypes.Kind.LUMBER_HUT: [Res.WOOD, [60, 90, 120, 160, 200, 240, 280, 330, 380, 440,
+			500, 570, 640, 720, 800]],
 	## Rybak (#122): żywność, stawiany tylko przy wodzie. Stawki tymczasowe, w skali Chaty drwala.
-	BuildingTypes.Kind.FISHER: [Res.FOOD, [40, 60, 80, 110, 140, 170, 200, 230, 270, 310]],
+	BuildingTypes.Kind.FISHER: [Res.FOOD, [40, 60, 80, 110, 140, 170, 200, 230, 270, 310,
+			350, 400, 450, 510, 570]],
 	## Pole i spichlerz (#35): główne źródło żywności epoki I, w skali Chaty drwala. Kamieniołom (#35,
 	## G4): kamień. Stawki tymczasowe, do decyzji balansowej właścicielki.
-	BuildingTypes.Kind.FARM: [Res.FOOD, [60, 90, 120, 160, 200, 240, 280, 330, 380, 440]],
-	BuildingTypes.Kind.QUARRY: [Res.STONE, [40, 60, 80, 110, 140, 170, 200, 230, 270, 310]],
+	BuildingTypes.Kind.FARM: [Res.FOOD, [60, 90, 120, 160, 200, 240, 280, 330, 380, 440,
+			500, 570, 640, 720, 800]],
+	BuildingTypes.Kind.QUARRY: [Res.STONE, [40, 60, 80, 110, 140, 170, 200, 230, 270, 310,
+			350, 400, 450, 510, 570]],
 }
 
 ## Młyn (#388, ADR 0011): premia do całej produkcji żywności w punktach procentowych dla poziomów
-## 1–5 epoki II (narastająco 6–10). Liczy się jeden Młyn, ten o najwyższym poziomie. TYMCZASOWE.
-const MILL_FOOD_PERCENT: Array[int] = [4, 8, 12, 16, 20]
+## od 1 epoki II (narastająco 6–15, 11–15 to epoka III, ADR 0022). Liczy się jeden Młyn, ten o najwyższym
+## poziomie. TYMCZASOWE.
+const MILL_FOOD_PERCENT: Array[int] = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40]
 
 ## Najdłuższa nieobecność, za którą liczy się produkcję. Magazyny i tak zapełniają się
 ## wcześniej; limit chroni rachunek przed absurdalnym zegarem systemowym.
@@ -44,7 +52,8 @@ const MAX_CATCH_UP_MS := 30 * 24 * 3600 * 1000
 static func mill_food_percent(level: int) -> int:
 	if Ages.of_level(level) < 1:
 		return 0
-	return MILL_FOOD_PERCENT[Ages.local_level(level) - 1]
+	var first := BuildConfig.start_level(BuildingTypes.Kind.MILL)
+	return MILL_FOOD_PERCENT[clampi(level - first, 0, MILL_FOOD_PERCENT.size() - 1)]
 
 
 static func count() -> int:

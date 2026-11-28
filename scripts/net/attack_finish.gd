@@ -30,7 +30,7 @@ static func request(attack_id: String, result: BattleResult, squads: int, alive:
 			"destroyed": destroyed}
 
 
-## Statusy odpowiedzi (#417, ADR 0022): wynik przyjęty, wynik czeka na weryfikację na serwerze (enforce)
+## Statusy odpowiedzi (#417, ADR 0023): wynik przyjęty, wynik czeka na weryfikację na serwerze (enforce)
 ## i weryfikacja się nie udała (bez łupu).
 const FINISHED := "finished"
 const VERIFYING := "verifying"

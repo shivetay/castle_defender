@@ -47,8 +47,8 @@ func _research(codes: Array[String]) -> Research:
 
 
 func test_levels_count_through_ages() -> bool:
-	assert_eq(Ages.COUNT, 2, "MVP: epoki I i II")
-	assert_eq(Ages.MAX_TOTAL_LEVEL, 10, "5 poziomów na epokę")
+	assert_eq(Ages.COUNT, 3, "epoki I–III (III jako szkielet, #104)")
+	assert_eq(Ages.MAX_TOTAL_LEVEL, 15, "5 poziomów na epokę")
 	assert_eq(Ages.of_level(0), 0, "plac budowy w epoce I")
 	assert_eq(Ages.of_level(5), 0, "poziom 5: epoka I")
 	assert_eq(Ages.of_level(6), 1, "poziom 6: epoka II")

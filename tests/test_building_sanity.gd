@@ -4,8 +4,8 @@ extends TestCase
 ## budowniczy nie zdążyłby zbudować. Liczby czasu i reguły poziomów muszą być te same co w grze.
 
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
-## Czasy budowy poziomów 1–10 (ciągła krzywa, #262) ma najnowsza wersja `private.build_time_ms`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20261127120000_age_two_balance.sql"
+## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
+const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 ## Najnowsze tabele czasu poziomu 1 i wymaganych technologii (#388: Młyn).
 const MILL_MIGRATION := "res://supabase/migrations/20261127160000_mill.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
@@ -44,19 +44,22 @@ func test_server_time_constants_match_game() -> bool:
 	assert_eq(BuildConfig.TIME_MULT.size(), Ages.MAX_TOTAL_LEVEL, "krzywa przez wszystkie poziomy")
 	var forts := str(BuildConfig.FORT_KINDS).replace("[", "(").replace("]", ")")
 	assert_true(balance.contains("FORT_KINDS = %s" % str(BuildConfig.FORT_KINDS)), "umocnienia w komentarzu")
-	assert_true(balance.contains("FORT_AGE_II_TIME_PERCENT = %d" % BuildConfig.FORT_AGE_II_TIME_PERCENT),
+	assert_true(balance.contains("FORT_TIME_PERCENT = %d" % BuildConfig.FORT_TIME_PERCENT),
 			"połowa czasu w komentarzu")
-	assert_true(balance.contains("case when p_kind in %s and p_level > %d" % [forts, Ages.LEVELS_PER_AGE]),
-			"umocnienia epoki II w funkcji")
-	var top := BuildConfig.TIME_MULT[Ages.LEVELS_PER_AGE - 1]
-	assert_true(balance.contains("then %d + ((array%s)[p_level] - %d) * %d / 100" % [top,
-			str(BuildConfig.TIME_MULT), top, BuildConfig.FORT_AGE_II_TIME_PERCENT]),
-			"umocnienia: połowa przyrostu ponad poziom 5 w funkcji")
+	# epoka III (poziomy 11–15), potem epoka II (6–10): mnożnik umocnienia z ostatniego poziomu poprzedniej epoki
+	for age: int in [2, 1]:
+		var top_level := age * Ages.LEVELS_PER_AGE
+		assert_true(balance.contains("when p_kind in %s and p_level > %d" % [forts, top_level]),
+				"umocnienia epoki %d w funkcji" % (age + 1))
+		assert_true(balance.contains("then %d + ((array%s)[p_level] - %d) * %d / 100" % [
+				BuildConfig.time_mult(K.RAMPART, top_level), str(BuildConfig.TIME_MULT),
+				BuildConfig.TIME_MULT[top_level - 1], BuildConfig.FORT_TIME_PERCENT]),
+				"umocnienia: połowa przyrostu ponad poziom %d w funkcji" % top_level)
 	assert_true(balance.contains("MANOR_TIME_S = %s" % str(BuildConfig.MANOR_TIME_S)), "czasy Dworu")
 	assert_true(balance.contains("when p_kind = %d then (array%s)" % [K.MANOR, str(BuildConfig.MANOR_TIME_S)]),
 			"czasy Dworu w funkcji")
 	assert_eq(Ages.LEVELS_PER_AGE, 5, "5 poziomów na epokę jak w funkcji")
-	assert_true(sql.contains("MAX_TOTAL_LEVEL = %d" % Ages.MAX_TOTAL_LEVEL), "najwyższy poziom")
+	assert_true(balance.contains("MAX_TOTAL_LEVEL = %d" % Ages.MAX_TOTAL_LEVEL), "najwyższy poziom")
 	assert_true(sql.contains("BUILDERS = %d" % BuildConfig.BUILDERS), "jeden budowniczy")
 	assert_true(sql.contains("BUILDER_TIME_PERCENT = %d" % RulerPerks.BUILDER_TIME_PERCENT), "perk Budowniczy")
 	return true
@@ -74,10 +77,13 @@ func test_server_formula_matches_build_config() -> bool:
 				server = BuildConfig.MANOR_TIME_S[level - 1] * 1000
 			else:
 				var mult := BuildConfig.TIME_MULT[level - 1]
-				if BuildConfig.FORT_KINDS.has(kind) and level > Ages.LEVELS_PER_AGE:
+				# jak `case when … p_level > 10 … when … p_level > 5` w `private.build_time_ms`
+				if BuildConfig.FORT_KINDS.has(kind) and level > 2 * Ages.LEVELS_PER_AGE:
 					@warning_ignore("integer_division")
-					var top5 := BuildConfig.TIME_MULT[Ages.LEVELS_PER_AGE - 1]
-					mult = top5 + (mult - top5) * BuildConfig.FORT_AGE_II_TIME_PERCENT / 100
+					mult = 255 + (mult - 420) * BuildConfig.FORT_TIME_PERCENT / 100
+				elif BuildConfig.FORT_KINDS.has(kind) and level > Ages.LEVELS_PER_AGE:
+					@warning_ignore("integer_division")
+					mult = 90 + (mult - 90) * BuildConfig.FORT_TIME_PERCENT / 100
 				server = base[kind] * mult * 1000
 			assert_eq(server, BuildConfig.time_ms(kind, level), "czas %d poziom %d" % [kind, level])
 	return true

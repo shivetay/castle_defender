@@ -101,7 +101,7 @@ func test_food_bonus() -> bool:
 		var want := base[R.FOOD] * (100 + EconomyConfig.MILL_FOOD_PERCENT[local - 1]) / 100
 		assert_eq(rates[R.FOOD], want, "żywność przy Młynie %d/5" % local)
 		assert_eq(rates[R.WOOD], base[R.WOOD], "drewno bez zmian")
-	assert_eq(EconomyConfig.MILL_FOOD_PERCENT, [4, 8, 12, 16, 20] as Array[int], "stawki z ustaleń")
+	assert_eq(EconomyConfig.MILL_FOOD_PERCENT.slice(0, 5), [4, 8, 12, 16, 20], "stawki z ustaleń (epoka III: test_age_three)")
 	grid.place_kind(_free_cell(grid, K.MILL, true), K.MILL, 6)
 	@warning_ignore("integer_division")
 	assert_eq(Economy.rates(grid)[R.FOOD], base[R.FOOD] * 120 / 100, "drugi Młyn się nie sumuje")
@@ -137,9 +137,11 @@ func test_server_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("MILL = %d" % K.MILL), "rodzaj Młyna")
-	assert_true(sql.contains("MILL_FOOD_PERCENT = %s" % str(EconomyConfig.MILL_FOOD_PERCENT)), "stawki w komentarzu")
-	assert_true(sql.contains("(array%s)[least(m.level - 5, 5)]" % str(EconomyConfig.MILL_FOOD_PERCENT)),
-			"stawki w funkcji")
+	# stawki do poziomu 15 (#104) ma najnowsza wersja `private.mill_food_percent`
+	var balance := FileAccess.get_file_as_string("res://supabase/migrations/20261128200000_age_three_balance.sql")
+	assert_true(balance.contains("MILL_FOOD_PERCENT = %s" % str(EconomyConfig.MILL_FOOD_PERCENT)), "stawki w komentarzu")
+	assert_true(balance.contains("(array%s)[least(m.level - 5, %d)]" % [str(EconomyConfig.MILL_FOOD_PERCENT),
+			EconomyConfig.MILL_FOOD_PERCENT.size()]), "stawki w funkcji")
 	assert_true(sql.contains("START_LEVEL = %d" % BuildConfig.start_level(K.MILL)), "poziom startowy")
 	assert_true(sql.contains("case when b.kind = %d then %d else 1 end" % [K.MILL, BuildConfig.start_level(K.MILL)]),
 			"poziom startowy w funkcji")

@@ -298,7 +298,7 @@ minimum w pamięci do minuty.
 
 ---
 
-## 7. Włączenie `enforce` (#417, ADR 0022)
+## 7. Włączenie `enforce` (#417, ADR 0023)
 
 **Gdzie:** Supabase → SQL Editor, po wydaniu z #417 na Play i po kroku 6. Osobno dla PvP i botów.
 

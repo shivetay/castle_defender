@@ -17,7 +17,7 @@ select is(private.build_cost(0, 10), '{250, 0, 250, 0}'::bigint[], 'wał II.5: k
 select is(private.build_cost(5, 6), '{1000, 1000, 1000, 0}'::bigint[], 'przebudowa Dworu na epokę II');
 select is(private.build_cost(5, 7), '{1300, 1100, 1100, 0}'::bigint[], 'Dwór II.2');
 select is(private.build_cost(5, 10), '{2800, 2300, 2300, 0}'::bigint[], 'Dwór II.5');
-select is(private.build_cost(3, 99), '{3000, 1000, 1000, 0}'::bigint[], 'poziom ponad 10 jak 10');
+select is(private.build_cost(3, 99), '{9120, 3040, 3040, 0}'::bigint[], 'poziom ponad 15 jak 15 (epoka III, #104)');
 
 -- ---- czas budowy (BuildConfig.time_ms) ----
 select is(private.build_time_ms(3, 5), 5400000::bigint, 'Wieża 5 bez zmian: 90 min');
@@ -34,7 +34,7 @@ select is(private.army_limit('{"grid": {"buildings": [[1, 5, 6, 0, 0, 4, 4]]}}')
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4]]}}'), 90, 'Dwór II.5: 50 + 40');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4], [2, 18, 10, 0, 0, 3, 3]]}}'), 110,
   'Koszary II.5: 2 za każdy z 10 poziomów');
-select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 90, 'poziom Dworu przycięty do 10');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 120, 'poziom Dworu przycięty do 15 (#104)');
 select is(private.food_production('{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [2, 28, 10, 0, 0, 2, 2]]}}'), 770,
   'Rybak i Pole II.5: 20 + 310 + 440');
 select is(private.castle_capacity('{"grid": {"buildings": [[1, 25, 6, 0, 0, 2, 2]]}}'), 3500, 'Magazyn II.1: 1000 + 2500');
@@ -46,8 +46,8 @@ select is(private.consumption_max('{}', '{"grid": {"buildings": [[1, 5, 10, 30, 
   '{0, 0, 70, 0}'::bigint[], 'zużycie Stajni II.5: 7 cykli × 10 żywności');
 select is((select g.rate from private.goods_plan('{}', '{"grid": {"buildings": [[1, 5, 10, 30, 30, 4, 4], [5, 6, 10, 10, 20, 2, 2]]}}') g
     where g.good = 0), 90::bigint, 'towary II.5: Chata myśliwego 45 cykli × 2 surowe skóry');
-select is(private.defense_strength('{"grid": {"buildings": [[4, 3, 10, 31, 28, 2, 2], [5, 1, 12, 30, 30, 1, 1]]}}', null), 95,
-  'siła umocnień: Wieża II.5 (73) i palisada przycięta do 10 (22)');
+select is(private.defense_strength('{"grid": {"buildings": [[4, 3, 10, 31, 28, 2, 2], [5, 1, 12, 30, 30, 1, 1]]}}', null), 101,
+  'siła umocnień: Wieża II.5 (73) i palisada III.2 (28, epoka III #104)');
 
 -- ---- gracz nie woła funkcji serwera ----
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000262a1", "role": "authenticated"}', true);

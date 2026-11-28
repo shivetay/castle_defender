@@ -8,18 +8,19 @@ var _cache: Dictionary[int, ImageTexture] = {}
 var _used: Dictionary[int, Rect2i] = {}
 ## Cienie rzucane na trawę (#150), z tym samym kluczem co tekstura, liczone przy pierwszym użyciu.
 var _shadows: Dictionary[int, ImageTexture] = {}
-## Proporce na teksturze (#36): Vector4i(x płachty przy drzewcu, y, kierunek ±1, 0 = ACCENT / 1 = AGE_II_ACCENT),
+## Proporce na teksturze (#36): Vector4i(x płachty przy drzewcu, y, kierunek ±1, epoka koloru z Palette.FLAG_ACCENTS),
 ## wykryte raz na obrazie razem z teksturą. AmbientView rysuje na nich łopotanie.
 var _flags: Dictionary[int, Array] = {}
 
 
-## Poziom rysunku: 0–5 jak poziom w epoce I, a wszystkie poziomy epoki II (6–10) to jeden
-## rysunek 6 (#34): budynek z poziomu 5 ze znakami nowej epoki. Wyjątek to Dwór (#81): każdy
-## poziom epoki II ma własny rysunek.
+## Poziom rysunku: 0–5 jak poziom w epoce I, a wszystkie poziomy kolejnej epoki to jeden rysunek
+## jej pierwszego poziomu (#34): 6 dla epoki II (6–10) i 11 dla epoki III (11–15, #104), czyli budynek
+## z poziomu 5 ze znakami epoki. Wyjątek to Dwór (#81, #104): każdy poziom epok II i III ma własny rysunek.
 static func art_level(level: int, kind: int = -1) -> int:
-	if kind == BuildingTypes.Kind.MANOR:
-		return clampi(level, 0, BuildingTypes.MAX_LEVEL * 2)
-	return clampi(level, 0, BuildingTypes.MAX_LEVEL + 1)
+	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
+	if kind == BuildingTypes.Kind.MANOR or Ages.of_level(lv) == 0:
+		return lv
+	return Ages.total_level(Ages.of_level(lv), 1)
 
 
 ## `cells` (obrys w kratkach, BuildingArt.footprint) odróżnia budynek ze starszego zapisu w starym
@@ -88,17 +89,17 @@ static func find_flags(img: Image) -> Array[Vector4i]:
 	return found
 
 
-## 0 dla czerwieni epoki I, 1 dla błękitu epoki II, -1 dla innego koloru albo spoza obrazu.
+## Epoka koloru proporca (indeks w Palette.FLAG_ACCENTS: 0 czerwień epoki I, 1 błękit epoki II,
+## 2 ciemna czerwień epoki III) albo -1 dla innego koloru i spoza obrazu.
 static func _accent_of(img: Image, x: int, y: int, size: Vector2i) -> int:
 	if x < 0 or y < 0 or x >= size.x or y >= size.y:
 		return -1
 	var c := img.get_pixel(x, y)
 	if c.a < 1.0:
 		return -1
-	if c.is_equal_approx(Palette.ACCENT):
-		return 0
-	if c.is_equal_approx(Palette.AGE_II_ACCENT):
-		return 1
+	for i in Palette.FLAG_ACCENTS.size():
+		if c.is_equal_approx(Palette.FLAG_ACCENTS[i]):
+			return i
 	return -1
 
 

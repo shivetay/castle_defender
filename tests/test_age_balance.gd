@@ -2,14 +2,16 @@ extends TestCase
 ## Balans epok (#262, ADR 0009): każda kolejna epoka płynnie wynika z poprzedniej. Pełna armia epoki II
 ## zdobywa zamek epoki I na maksimum, a pełna armia epoki I nie zdobywa zamku tuż po przejściu (II.1).
 ## Pojedynki idą w symulacji bitwy ze stałym seedem, więc wynik jest zawsze ten sam.
-## Koszty i czasy: krzywa przez 10 poziomów nie spada na przejściu I.5 → II.1, a każdy koszt mieści
-## się w magazynie, który da się mieć przy Dworze danego poziomu.
+## Koszty i czasy: krzywa przez 15 poziomów nie spada na przejściach I.5 → II.1 i II.5 → III.1, a każdy
+## koszt mieści się w magazynie, który da się mieć przy Dworze danego poziomu.
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 ## Zamek z pełnym układem epoki I (zewnętrzny wał, 4 wieże, budynki rekrutacji): ostatni bot epoki I.
 const LAYOUT_BOT := BotRoster.COUNT_PER_AGE - 1
 const SEED := 262
+## Dwór II.5: ostatni poziom epoki II (epoka III to #104, test_age_three).
+const AGE_II_TOP := 10
 
 
 ## Pełna armia w oddziałach po SQUAD_SIZE z rodzajów `units` (po kolei, w kółko) do limitu `limit`.
@@ -56,9 +58,9 @@ func _duel(bot: BotCastle, attackers: Array, defenders: Array) -> BattleResult:
 
 
 func test_full_age_ii_army_takes_max_age_i_castle() -> bool:
-	assert_eq(_limit_at(Ages.MAX_TOTAL_LEVEL), 90, "limit przy Dworze II.5")
+	assert_eq(_limit_at(AGE_II_TOP), 90, "limit przy Dworze II.5")
 	var bot := _castle(Ages.LEVELS_PER_AGE)
-	var r := _duel(bot, _age_ii_army(_limit_at(Ages.MAX_TOTAL_LEVEL)), _age_i_army(_limit_at(Ages.LEVELS_PER_AGE)))
+	var r := _duel(bot, _age_ii_army(_limit_at(AGE_II_TOP)), _age_i_army(_limit_at(Ages.LEVELS_PER_AGE)))
 	print("    epoka II → zamek I.5: wygrana %s, zniszczenia %d%%" % [r.won, r.percent])
 	assert_true(r.won, "armia epoki II zdobywa zamek epoki I na maksimum")
 	return true
@@ -76,7 +78,7 @@ func test_full_age_i_army_loses_to_age_ii_castle() -> bool:
 
 func test_duels_are_deterministic() -> bool:
 	for level: int in [Ages.LEVELS_PER_AGE, Ages.total_level(1, 1)]:
-		var army := _age_ii_army(_limit_at(Ages.MAX_TOTAL_LEVEL))
+		var army := _age_ii_army(_limit_at(AGE_II_TOP))
 		var bot := _castle(level)
 		var a := Battle.create_squads(bot.grid, bot.objective, army, _age_i_army(50), bot.spawn, SEED)
 		var b := Battle.create_squads(_castle(level).grid, bot.objective, army, _age_i_army(50), bot.spawn, SEED)

@@ -37,6 +37,23 @@ const SHINGLE: Array[Color] = [AGE_II[9], AGE_II[10], AGE_II[11]]
 const STONE: Array[Color] = [AGE_II[12], AGE_II[13], AGE_II[14]]
 const AGE_II_ACCENT: Color = AGE_II[15]
 
+## Paleta epoki III (zamek murowany, #104, ADR 0022): 16 kolorów. Trawa, ciemne brązy drewna i ziemi
+## oraz cień są wspólne z epokami I–II (teren się nie zmienia), dochodzi rampa wapienia (mury), ciemnoczerwona
+## dachówka i ciemna czerwień proporców. Jasne drewno i jasna ziemia zostają w AGE_I.
+const AGE_III: Array[Color] = [
+	AGE_I[0], AGE_I[1], AGE_I[2], AGE_I[3],  # 0–3 trawa
+	AGE_I[4], AGE_I[5], AGE_I[6],  # 4–6 drewno i ziemia (ciemne odcienie)
+	AGE_I[14],  # 7 cień
+	Color("8a857a"), Color("aaa496"), Color("c9c2b2"), Color("e3dccb"),  # 8–11 wapień
+	Color("4e2420"), Color("6c3029"), Color("8a4231"),  # 12–14 dachówka
+	Color("a3162e"),  # 15 proporce epoki III
+]
+const LIMESTONE: Array[Color] = [AGE_III[8], AGE_III[9], AGE_III[10], AGE_III[11]]
+const ROOF_TILE_RED: Array[Color] = [AGE_III[12], AGE_III[13], AGE_III[14]]
+const AGE_III_ACCENT: Color = AGE_III[15]
+## Kolor proporców każdej epoki (indeks = epoka), do rysunku i łopotania flag (BuildingTextures.flags).
+const FLAG_ACCENTS: Array[Color] = [ACCENT, AGE_II_ACCENT, AGE_III_ACCENT]
+
 ## Ekran tytułowy (#360): zachód słońca nad grodem. Niebo od fioletu do złota, słońce, chmury,
 ## dwa pasma gór, skała pod zamkiem, dachówka wież i ciemna zieleń sosen. Kamień zamku to STONE.
 const TITLE: Array[Color] = [
