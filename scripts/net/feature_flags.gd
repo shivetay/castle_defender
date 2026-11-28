@@ -1,6 +1,6 @@
 class_name FeatureFlags
 extends RefCounted
-## Flagi z panelu admina (#280, ADR 0020): tabela `public.feature_flags` (REST, tylko odczyt, rola authenticated).
+## Flagi z panelu admina (#280, ADR 0021): tabela `public.feature_flags` (REST, tylko odczyt, rola authenticated).
 ## Flaga jest aktywna, gdy `enabled` i czas serwera jest w oknie `starts_at`..`ends_at` (oba końce włącznie,
 ## null = bez granicy). Klucz bez wiersza ma stan domyślny z przedrostka: `feature.*` włączone (funkcje gry działają,
 ## dopóki admin ich nie wyłączy), a `offer.*`, `event.*` i inne wyłączone.

@@ -708,7 +708,7 @@ w sekcji „Następny etap”.
   (Edge Function `shop_claim`, migracje `market` i `shop`), nagroda przychodzi z najbliższym zapisem zamku.
   Kolejność wdrożenia: poprawka panelu admina (bez `updated_by`), migracje `market` i `shop`, funkcja
   `shop_claim`, podniesienie `min_code`, dopiero potem klient.
-- **Flagi z panelu admina** (#280, ADR 0020): klient czyta `public.feature_flags` po połączeniu i co 15 minut
+- **Flagi z panelu admina** (#280, ADR 0021): klient czyta `public.feature_flags` po połączeniu i co 15 minut
   (`scripts/net/feature_flags.gd`, `SupabaseClient.is_feature_active`), okno od–do na czasie serwera, cache na
   telefonie. Bez wiersza `feature.*` jest włączone, `offer.*` i `event.*` wyłączone; na razie żadna funkcja
   nie ma flagi. Kolejność wdrożenia: PR panelu (bez `id` i `updated_by`, rodzaj `feature`), potem migracja

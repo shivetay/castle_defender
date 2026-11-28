@@ -1,4 +1,4 @@
--- #280 (część #269): flagi ofert, eventów i funkcji z panelu admina (ADR 0020).
+-- #280 (część #269): flagi ofert, eventów i funkcji z panelu admina (ADR 0021).
 --
 -- Tabelę założył panel `castle_defender_admin` (`20261123090000_feature_flags.sql`). Od tej migracji schemat, RLS
 -- i testy pgTAP są w repo gry, tak jak sklep (ADR 0014); panel to tylko UI na tym samym projekcie. Migracja jest
@@ -39,7 +39,7 @@ create table if not exists public.feature_flags (
 );
 
 comment on table public.feature_flags is
-  'Flagi ofert, eventów i funkcji (#280, ADR 0020). Zapis tylko admin (app_metadata.role = admin), gracz czyta.';
+  'Flagi ofert, eventów i funkcji (#280, ADR 0021). Zapis tylko admin (app_metadata.role = admin), gracz czyta.';
 
 create index if not exists feature_flags_kind_idx on public.feature_flags (kind);
 

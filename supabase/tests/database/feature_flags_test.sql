@@ -1,4 +1,4 @@
--- Testy flag z panelu admina (#280, ADR 0020, migracja `*_feature_flags.sql`), uruchamiane przez `supabase test db`.
+-- Testy flag z panelu admina (#280, ADR 0021, migracja `*_feature_flags.sql`), uruchamiane przez `supabase test db`.
 -- Kryteria: gracz (authenticated) czyta flagi bez `id` i `updated_by`, ale nic nie zmieni ani nie doda; anon nic;
 -- admin (app_metadata.role = admin) dodaje i zmienia wiersze, ale nie `key`, `kind` ani `updated_by` (ustawia je
 -- wyzwalacz), a usuwać nie może nikt. CHECK: rodzaj offer/event/feature, klucz `[a-z0-9._]` do 64 znaków, okno od ≤ do.

@@ -1,4 +1,4 @@
-# ADR 0020: Flagi ofert, eventów i funkcji z panelu admina
+# ADR 0021: Flagi ofert, eventów i funkcji z panelu admina
 
 - **Status:** przyjęty
 - **Data:** 2026-11-28

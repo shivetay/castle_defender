@@ -1,9 +1,9 @@
 extends TestCase
-## Flagi z panelu admina (#280, ADR 0020): domyślny stan z przedrostka klucza, okno czasu na zegarze serwera,
+## Flagi z panelu admina (#280, ADR 0021): domyślny stan z przedrostka klucza, okno czasu na zegarze serwera,
 ## niezaufana treść z panelu (klucze, liczba wierszy, metadata), cache w pliku i obsługa odpowiedzi w kliencie.
 
 const PATH := "user://test_feature_flags.json"
-const MIGRATION := "res://supabase/migrations/20261128160000_feature_flags.sql"
+const MIGRATION := "res://supabase/migrations/20261128170000_feature_flags.sql"
 ## 2026-11-28T12:00:00Z
 const NOON := 1_795_867_200_000
 const HOUR := 3_600_000

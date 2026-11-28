@@ -142,7 +142,7 @@ var _version: HTTPRequest
 var _version_pending := false
 ## Token push (#30) idzie osobnym połączeniem, naraz jedno żądanie.
 var _push: HTTPRequest
-## Flagi z panelu admina (#280, ADR 0020): cache z pliku, potem serwer po połączeniu i co REFRESH_S online.
+## Flagi z panelu admina (#280, ADR 0021): cache z pliku, potem serwer po połączeniu i co REFRESH_S online.
 var flags := FeatureFlags.new()
 var flags_path := FeatureFlags.PATH
 var _flags_http: HTTPRequest
