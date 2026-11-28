@@ -22,7 +22,7 @@ var body: Dictionary = {}
 var fallen := 0
 ## Wynik wyprawy na zamek-bota (#425): wraca na serwer drogą rankingu PvE, bez okna wyniku i bez ruin.
 var bot := false
-## Numer zamku-bota tej wyprawy (#417, ADR 0021): odblokowanie wstrzymane do odpowiedzi serwera przetrwa
+## Numer zamku-bota tej wyprawy (#417, ADR 0022): odblokowanie wstrzymane do odpowiedzi serwera przetrwa
 ## zamknięcie gry. -1: atak na gracza albo plik sprzed #417 (wtedy jak dotąd, bez odblokowania z serwera).
 var bot_idx := -1
 

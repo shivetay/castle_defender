@@ -1,5 +1,5 @@
 extends TestCase
-## Czekanie na wynik weryfikacji (#417, ADR 0021): odpowiedź `finish_attack` ze statusem verifying i failed,
+## Czekanie na wynik weryfikacji (#417, ADR 0022): odpowiedź `finish_attack` ze statusem verifying i failed,
 ## lista ataków w weryfikacji (najwyżej 8, 24 h, próby po 5, 10, 20, 30 s, potem co 60 s), plik, który
 ## przetrwa zamknięcie gry, porównanie wyniku serwera z wynikiem telefonu i teksty, które mieszczą się w UI.
 
@@ -68,7 +68,7 @@ func test_client_passes_status() -> bool:
 	return true
 
 
-## Próby po 5, 10, 20, 30 s, potem co 60 s (ADR 0021).
+## Próby po 5, 10, 20, 30 s, potem co 60 s (ADR 0022).
 func test_backoff() -> bool:
 	assert_eq(VerifyWait.next_delay(0), 5, "pierwsza próba po 5 s")
 	assert_eq(VerifyWait.next_delay(1), 10, "druga po 10 s")

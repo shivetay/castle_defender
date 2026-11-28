@@ -114,7 +114,7 @@ func test_bot_result_round_trip() -> bool:
 	return true
 
 
-## Numer zamku-bota (#417, ADR 0021): wstrzymane odblokowanie przetrwa zamknięcie gry. Plik bez numeru
+## Numer zamku-bota (#417, ADR 0022): wstrzymane odblokowanie przetrwa zamknięcie gry. Plik bez numeru
 ## (sprzed #417) wraca z -1 i działa jak dotąd; atak na gracza nie ma numeru, a zły numer to -1.
 func test_bot_idx_round_trip() -> bool:
 	PendingFinish.clear(TEST_PATH)

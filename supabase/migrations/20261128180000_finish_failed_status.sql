@@ -1,4 +1,4 @@
--- #417 (ADR 0021): status `failed` w `public.end_attack`.
+-- #417 (ADR 0022): status `failed` w `public.end_attack`.
 --
 -- W `enforce` ponowienie `end_attack` dla zakończonego ataku zwraca `verifying`, aż skutki z wyniku workera wejdą
 -- (`outcome_applied_at`). Gdy job skończy się `failed` (3 nieudane próby, `claim_verification`), skutki nie wchodzą
@@ -52,7 +52,7 @@ begin
 
   if a.status = 'finished' then
     -- #284: atak w weryfikacji (enforce) nie ma jeszcze skutków ani łupu
-    -- #417 (ADR 0021): job po 3 nieudanych próbach (verification = 'failed') bez skutków już nic nie da
+    -- #417 (ADR 0022): job po 3 nieudanych próbach (verification = 'failed') bez skutków już nic nie da
     return query select case
         when a.outcome_applied_at is null and a.verification = 'failed' then 'failed'::text
         when a.outcome_applied_at is null then 'verifying'::text

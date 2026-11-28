@@ -1,4 +1,4 @@
--- Testy statusu `failed` w end_attack (#417, ADR 0021), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy statusu `failed` w end_attack (#417, ADR 0022), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: w enforce koniec ataku i każde ponowienie zwracają `verifying` bez łupu; gdy worker 3 razy nie da
 -- wyniku (job `failed`, skutki nie weszły), ponowienie zwraca `failed` bez łupu; po wyniku workera ponowienie
 -- zwraca `finished` z wynikiem i łupem z serwera; stary klient bez planu w enforce dalej dostaje `finished`;

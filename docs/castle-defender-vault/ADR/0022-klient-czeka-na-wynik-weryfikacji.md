@@ -1,4 +1,4 @@
-# ADR 0021: Klient czeka na wynik weryfikacji (enforce)
+# ADR 0022: Klient czeka na wynik weryfikacji (enforce)
 
 - **Status:** przyjęty
 - **Data:** 2026-11-28

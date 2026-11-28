@@ -1,6 +1,6 @@
 class_name VerifyWait
 extends RefCounted
-## Ataki, których wynik czeka na weryfikację na serwerze (#417, ADR 0021). W trybie `enforce` serwer
+## Ataki, których wynik czeka na weryfikację na serwerze (#417, ADR 0022). W trybie `enforce` serwer
 ## (`public.end_attack`) przyjmuje wynik ze statusem `verifying` i bez łupu, a wynik i łup daje dopiero worker
 ## weryfikacji. Gra pyta o nie ponownym, idempotentnym `finish_attack` z tą samą treścią: po 5, 10, 20 i 30 s,
 ## potem co 60 s, gdy gra jest otwarta, oraz przy starcie i po powrocie z tła. Wpis znika po `finished`,

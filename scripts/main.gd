@@ -208,7 +208,7 @@ var _finish_resumed := false
 var _resume_poll_s := 0.0
 ## Co ile sekund ponawiać zaległy wynik, gdy gra jest połączona.
 const RESUME_POLL_S := 30.0
-## Ataki, których wynik czeka na weryfikację na serwerze (#417, ADR 0021): nie blokują nowych ataków.
+## Ataki, których wynik czeka na weryfikację na serwerze (#417, ADR 0022): nie blokują nowych ataków.
 var _verify := VerifyWait.new()
 ## Id ataku, o którego wynik weryfikacji pyta wysłane `finish_attack`; pusty, gdy żadne nie leci.
 var _verify_id := ""
@@ -241,7 +241,7 @@ func _ready() -> void:
 	var saved := SaveGame.load_state(SaveGame.PATH, _now_ms())
 	_pending = PendingFinish.read()
 	_verify = VerifyWait.read()
-	_verify.wake(_now_unix())  # przy starcie gry próba od razu (ADR 0021)
+	_verify.wake(_now_unix())  # przy starcie gry próba od razu (ADR 0022)
 	if saved != null:
 		world_seed = saved.world_seed
 		# zapis sprzed profilu: seed zamku zostaje seedem gracza (first_playable go nie zmieni)
@@ -603,7 +603,7 @@ func _notification(what: int) -> void:
 			_catch_up("Podczas nieobecności: ")
 			_load_defenses()
 			_maybe_check_version()
-			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0021)
+			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0022)
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			# Android potrafi zabić aplikację w tle bez ostrzeżenia, więc zapis idzie przy wyjściu
 			_tick()
@@ -1850,7 +1850,7 @@ func _finish_attack(b: Battle) -> void:
 	_pve_send(_pve.finish(result, alive))  # ranking PvE (#242): punkty doda serwer
 	_general_xp(b, false)
 	var first := won and attack_target == bots_beaten and bots_beaten < BotRoster.COUNT
-	# #417 (ADR 0021): wyprawa przez serwer odblokowuje zamek dopiero po jego odpowiedzi (w enforce po weryfikacji)
+	# #417 (ADR 0022): wyprawa przez serwer odblokowuje zamek dopiero po jego odpowiedzi (w enforce po weryfikacji)
 	var hold := first and online
 	var unlock := ""
 	if hold:
@@ -1993,7 +1993,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	var note := "Wynik ataku dotarł na serwer" if resumed else ""
 	var status := str(finish.get("status", ""))
 	if error.is_empty() and status == AttackFinish.VERIFYING:
-		# #417 (ADR 0021): wynik czeka na weryfikację; okno pokazuje łup z telefonu jako oczekujący, a złoto
+		# #417 (ADR 0022): wynik czeka na weryfikację; okno pokazuje łup z telefonu jako oczekujący, a złoto
 		# generałów i potwierdzenie przyjdą z wyniku serwera (_on_verify_finished)
 		_verify.add(body, false, -1, _finish_fallen, _now_unix())
 		_keep_verify()
@@ -2023,7 +2023,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 		net.flush()  # zapis od razu: odpowiedź serwera przynosi łup (#274)
 
 
-# --- Wynik w weryfikacji (#417, ADR 0021) -----------------------------------------------------------
+# --- Wynik w weryfikacji (#417, ADR 0022) -----------------------------------------------------------
 
 ## Lista ataków w weryfikacji do pliku (pusta lista kasuje plik); błąd zapisu tylko ostrzega.
 func _keep_verify() -> void:
@@ -2213,7 +2213,7 @@ func _on_pve_finished(error: String, finish: Dictionary = {}) -> void:
 		PendingFinish.clear()
 	var status := str(finish.get("status", ""))
 	if error.is_empty() and status == AttackFinish.VERIFYING:
-		# #417 (ADR 0021): bot odblokuje się dopiero po potwierdzeniu serwera (_on_verify_finished)
+		# #417 (ADR 0022): bot odblokuje się dopiero po potwierdzeniu serwera (_on_verify_finished)
 		if not body.is_empty():
 			_verify.add(body, true, bot if bot >= 0 else _pve_unlock, 0, _now_unix())
 			_keep_verify()
