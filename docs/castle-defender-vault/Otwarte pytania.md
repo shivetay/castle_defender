@@ -25,6 +25,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Weryfikacja ataków na zamki-boty (27.11.2026, #413): worker liczy ataki na boty z `BotRoster` i seedem z serwera, klucz `bot_verification_mode` (domyślnie `shadow`), atak online przez `launch_attack`, kolejka PvP przed botami; UX w #417. [[ADR/0016-weryfikacja-atakow-na-zamki-boty|ADR 0016]].
 - Porzucanie ataku po poznaniu seeda (28.11.2026, #425): porzucony atak z zatwierdzonym planem (PvP i bot) rozstrzyga worker i daje skutki z jego wyniku, w `shadow` i `enforce`; bez limitu porzuceń; wynik wyprawy w `PendingFinish`; straty armii na serwerze w osobnym tickecie. [[ADR/0018-porzucony-atak-rozstrzyga-serwer|ADR 0018]].
 - Flagi z panelu admina (28.11.2026, #280): `feature_flags` w repo gry, rodzaje offer/event/feature, gracz tylko czyta (bez uuid admina), okno na czasie serwera, bez wiersza `feature.*` włączone, reszta wyłączona; flaga tylko pokazuje i ukrywa, nagród nie daje; na razie żadna funkcja nie ma flagi. [[ADR/0021-flagi-z-panelu-admina|ADR 0021]].
+- Epoka III, szkielet i przejście II → III (28.11.2026, #38 / #104): przejście przy Dworze 10 i G6 ★, poziomy 11–15 z krzywej (tymczasowe), paleta `AGE_III`, nazwy od poziomu 11 bez przebudowy, Targ nie jest budynkiem; bez flagi, z nowym `sim_version` i `min_code` od dnia migracji. Budynki z #103 i boty (#433) osobno. [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]].
 - Straty armii atakującego (28.11.2026, #427): odejmuje serwer przy zapisie zamku (`castle_army_pending` → `army_applied`), telefon trzyma poległych do rozliczenia, próg `army_losses_min_sim` dla nowych klientów. [[ADR/0019-straty-armii-liczy-serwer|ADR 0019]].
 - Sanity układu obrony (28.11.2026, #421): `defense_layouts` tylko równe `castles.data.defense`, kształt obrony (zadania oddziałów z armii, kratki na mapie, pułapki z technologią i epoką w limicie Dworu) sprawdza zapis zamku, `begin_attack` odrzuca rozjechany układ (`defense_invalid`); geometria zostaje w symulacji. [[ADR/0020-uklad-obrony-tylko-z-zamku|ADR 0020]].
 
@@ -33,6 +34,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - [ ] Czy obok reklam dodać jednorazowy zakup (pakiet startowy / „wesprzyj twórcę” ze sztandarem)? Ticket sklepu: #174; model reklam: [[Model wydania]].
 - [ ] Czy ranking PvP ma sezony z resetem co kilka tygodni? (Roadmapa od 0.3 / #45.)
 - [ ] Samouczek: czy #185 wystarczy, a mini-highlight UI (#251) idzie osobno?
+- [ ] Efekt G7 Prawo targowe: Targ nie jest budynkiem ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), do ustalenia w #103.
 
 ## Braki (kod / tickety vs vault)
 
@@ -60,6 +62,6 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ### Świadomie później (po MVP / 1.0)
 
-Epoki III–VI (#93–#96, #103+), sezony i ligi, kampania PvE, osiągnięcia, i18n, zgodność ze sklepem — [[Roadmapa do 1.0]]. Pozostałe budynki epoki II z #102 (Pomost, Częstokół, Kaplica, zasięg Domu zwiadowców); Młyn (#388) już na `main`.
+Epoka III w 0.2 (#104, #103; [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), epoki IV–VI (#93–#96), sezony i ligi, kampania PvE, osiągnięcia, i18n, zgodność ze sklepem — [[Roadmapa do 1.0]]. Pozostałe budynki epoki II z #102 (Pomost, Częstokół, Kaplica, zasięg Domu zwiadowców); Młyn (#388) już na `main`.
 
 Powiązane: [[Koncept gry]], [[Plan MVP]], [[Stan prac]], [[Bugs]], [[Balans]], [[Model wydania]]
