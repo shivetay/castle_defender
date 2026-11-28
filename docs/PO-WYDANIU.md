@@ -298,6 +298,23 @@ minimum w pamięci do minuty.
 
 ---
 
+## 7. Włączenie `enforce` (#417, ADR 0021)
+
+**Gdzie:** Supabase → SQL Editor, po wydaniu z #417 na Play i po kroku 6. Osobno dla PvP i botów.
+
+Kolejność: migracja i Edge Function `finish_attack` → wydanie klienta z #417 → `min_code` do tej wersji (po 48 h) → dopiero `enforce`.
+Bez tego stary klient utknie na `verifying`.
+
+```sql
+update public.client_versions set min_code = 600, updated_at = now();  -- tu $SIM z #417
+update private.settings set value = 'enforce' where key = 'verification_mode';       -- PvP
+update private.settings set value = 'enforce' where key = 'bot_verification_mode';   -- boty
+```
+
+Zanim włączysz `enforce` dla botów, sprawdź `private.verification_health` (krok 5).
+
+---
+
 ## Rollback
 
 **Gdzie:** podane w każdym wierszu: Play Console (przeglądarka), VPS (SSH) albo SQL Editor (przeglądarka).
