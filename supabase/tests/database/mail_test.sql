@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(77);
+select plan(78);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000411f1'),  -- admin
@@ -64,6 +64,8 @@ select ok(not has_table_privilege('authenticated', 'public.mail_messages', 'DELE
 select ok(not has_column_privilege('authenticated', 'public.mail_messages', 'sent_by', 'SELECT'), 'gracz nie czyta sent_by');
 select ok(not has_column_privilege('authenticated', 'public.mail_messages', 'recipient_id', 'SELECT'),
   'gracz nie czyta recipient_id');
+select ok(not has_column_privilege('authenticated', 'public.mail_messages', 'batch_id', 'SELECT'),
+  'gracz nie czyta batch_id');
 select ok(not has_column_privilege('authenticated', 'public.mail_messages', 'claimed_at', 'UPDATE'),
   'gracz nie zmienia claimed_at');
 select ok(not has_column_privilege('authenticated', 'public.mail_messages', 'archived_at', 'UPDATE'),

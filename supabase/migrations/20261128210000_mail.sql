@@ -12,7 +12,7 @@
 --
 -- Uprawnienia:
 -- - gracz (authenticated, także konto anonimowe) czyta tylko swoje widoczne wiadomości, bez `sent_by` (uuid
---   admina) i `recipient_id`; zmienia tylko `read_at` swoich wiadomości (wyzwalacz ustawia czas serwera i nie
+--   admina), `recipient_id` i `batch_id`; zmienia tylko `read_at` swoich wiadomości (wyzwalacz ustawia czas serwera i nie
 --   pozwala cofnąć odczytu). Nie dodaje, nie usuwa i nie odbiera nagrody sam;
 -- - odbiór idzie przez Edge Function `mail_claim` i `public.claim_mail` (tylko service_role, id gracza z tokenu);
 -- - wysyłka, wyszukiwanie graczy, lista wysyłek i wycofanie idą przez Edge Function `admin_mail`, która sprawdza
@@ -97,8 +97,8 @@ alter table public.mail_messages enable row level security;
 
 revoke all on public.mail_messages from public, anon, authenticated, service_role;
 
--- gracz: SELECT kolumnowy bez `sent_by` i `recipient_id`, UPDATE tylko `read_at`
-grant select (id, batch_id, title, body, reward, created_at, expires_at, read_at, claimed_at)
+-- gracz: SELECT kolumnowy bez `sent_by`, `recipient_id`, `batch_id` i `archived_at`, UPDATE tylko `read_at`
+grant select (id, title, body, reward, created_at, expires_at, read_at, claimed_at)
   on public.mail_messages to authenticated;
 grant update (read_at) on public.mail_messages to authenticated;
 -- serwer (funkcje `mail_*` i `claim_mail` jako service_role)
