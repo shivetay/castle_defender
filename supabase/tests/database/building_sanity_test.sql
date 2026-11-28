@@ -70,7 +70,7 @@ select is(private.castle_buildings_problem(pg_temp.castle('[[1, 5, 3, 0, 0, 4, 4
   'building_over_manor', 'donżon nie ma poziomów');
 select is(private.castle_buildings_problem(pg_temp.castle('[[1, 5, 3, 0, 0, 4, 4], [5, 5, 9, 9, 9, 4, 4]]')),
   'building_over_manor', 'drugi Dwór nie podnosi pierwszego');
-select is(private.castle_buildings_problem(pg_temp.castle('[[1, 5, 11, 0, 0, 4, 4]]')), 'bad_building',
+select is(private.castle_buildings_problem(pg_temp.castle('[[1, 5, 16, 0, 0, 4, 4]]')), 'bad_building',
   'poziom spoza gry');
 select is(private.castle_buildings_problem(pg_temp.castle('[[1, 5, 6, 0, 0, 4, 4]]', '{"research": {"done": ["O1", "G1"]}}')),
   'age_locked', 'epoka II bez A7');
