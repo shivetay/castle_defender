@@ -30,14 +30,35 @@ static func request(attack_id: String, result: BattleResult, squads: int, alive:
 			"destroyed": destroyed}
 
 
-## Odpowiedź serwera: łup przyjęty przez serwer (w kolejności EconomyConfig.Res). Pusty słownik =
-## odpowiedź niepełna; łup do magazynu klient dodaje tylko z tej odpowiedzi.
+## Statusy odpowiedzi (#417, ADR 0021): wynik przyjęty, wynik czeka na weryfikację na serwerze (enforce)
+## i weryfikacja się nie udała (bez łupu).
+const FINISHED := "finished"
+const VERIFYING := "verifying"
+const FAILED := "failed"
+
+
+## Odpowiedź serwera: `{"status", "loot", "result"}`. Przy `finished` łup przyjęty przez serwer
+## (w kolejności EconomyConfig.Res) i wynik serwera (null, gdy serwer go nie podał); przy `verifying` wynik
+## z telefonu i pusty łup (łup przyjdzie po weryfikacji); przy `failed` bez łupu i wyniku. Pusty słownik =
+## odpowiedź niepełna. Sam łup do magazynu dolicza odpowiedź na zapis zamku (`loot_applied`).
 static func parse_response(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
 	var d := data as Dictionary
-	if str(d.get("status", "")) != "finished":
-		return {}
+	var status := str(d.get("status", ""))
+	var none: Array[int] = []
+	match status:
+		FAILED:
+			return {"status": FAILED, "loot": none, "result": null}
+		VERIFYING:
+			var claimed := DefenseLog.parse_result(d.get("result"))
+			if claimed == null:
+				return {}
+			return {"status": VERIFYING, "loot": none, "result": claimed}
+		FINISHED:
+			pass
+		_:
+			return {}
 	var raw: Variant = d.get("loot")
 	if not raw is Array or (raw as Array).size() != EconomyConfig.count():
 		return {}
@@ -46,7 +67,7 @@ static func parse_response(data: Variant) -> Dictionary:
 		if not (v is int or v is float):
 			return {}
 		loot.append(maxi(0, int(v)))
-	return {"status": "finished", "loot": loot}
+	return {"status": FINISHED, "loot": loot, "result": DefenseLog.parse_result(d.get("result"))}
 
 
 ## Ile razy klient wysyła wynik po błędzie sieci, zanim się podda (#240), i przerwa między próbami (s).

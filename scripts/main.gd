@@ -208,6 +208,12 @@ var _finish_resumed := false
 var _resume_poll_s := 0.0
 ## Co ile sekund ponawiać zaległy wynik, gdy gra jest połączona.
 const RESUME_POLL_S := 30.0
+## Ataki, których wynik czeka na weryfikację na serwerze (#417, ADR 0021): nie blokują nowych ataków.
+var _verify := VerifyWait.new()
+## Id ataku, o którego wynik weryfikacji pyta wysłane `finish_attack`; pusty, gdy żadne nie leci.
+var _verify_id := ""
+## Zamek-bot, którego pierwsza wygrana czeka na odpowiedź serwera, zanim się odblokuje (#417); -1: nic.
+var _pve_unlock := -1
 ## Ranking PvE (#242): wyprawa na zamek-bota zgłoszona serwerowi (start i wynik), gdy gra jest połączona.
 var _pve := PveReport.new()
 ## Wysyłany wynik wyprawy pochodzi z pliku zaległego wyniku (#425).
@@ -234,6 +240,8 @@ var _cursor_ok := true
 func _ready() -> void:
 	var saved := SaveGame.load_state(SaveGame.PATH, _now_ms())
 	_pending = PendingFinish.read()
+	_verify = VerifyWait.read()
+	_verify.wake(_now_unix())  # przy starcie gry próba od razu (ADR 0021)
 	if saved != null:
 		world_seed = saved.world_seed
 		# zapis sprzed profilu: seed zamku zostaje seedem gracza (first_playable go nie zmieni)
@@ -475,7 +483,7 @@ func _ready() -> void:
 	net.targets_found.connect(_on_targets_found)
 	net.ranking_loaded.connect(ranking_panel.set_rows)
 	net.attack_started.connect(_on_player_attack_started)
-	net.attack_finished.connect(_on_player_attack_finished)
+	net.attack_finished.connect(_on_attack_finished)
 	net.attack_launched.connect(_on_player_launched)
 	net.scout_sent.connect(_on_scout_sent)
 	net.scout_reports_loaded.connect(_on_scout_reports)
@@ -595,6 +603,7 @@ func _notification(what: int) -> void:
 			_catch_up("Podczas nieobecności: ")
 			_load_defenses()
 			_maybe_check_version()
+			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0021)
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			# Android potrafi zabić aplikację w tle bez ostrzeżenia, więc zapis idzie przy wyjściu
 			_tick()
@@ -848,6 +857,10 @@ static func _now_ms() -> int:
 	return int(Time.get_unix_time_from_system() * 1000.0)
 
 
+static func _now_unix() -> int:
+	return int(Time.get_unix_time_from_system())
+
+
 ## Dzień lokalny telefonu dla licznika odświeżeń celów (#313): zeruje się o północy.
 static func _today() -> int:
 	return TargetRefresh.local_day(_now_s(), int(Time.get_time_zone_from_system().get("bias", 0)))
@@ -890,6 +903,7 @@ func _tick() -> void:
 	var scouted := scouting.update(now, recruitment)
 	_poll_scout_reports(now)
 	_poll_resume_finish()
+	_poll_verify()
 	if scouted != null:
 		hud.message = Scouting.report_text(scouted)
 		_save()
@@ -1550,6 +1564,8 @@ func _on_player_attack_started(start: Dictionary, error: String) -> void:
 			_apply_server_bots(int(start.get("bots_beaten", -1)))
 			hud.message = AttackStart.error_message(error)
 		_pve_send(_pve.on_started(start, error))
+		if _pve.failed():
+			_release_pve_unlock(true)  # start odrzucony już po bitwie: kampania jak bez serwera
 		if _bot_waiting:
 			_on_bot_started(start)
 		return
@@ -1834,20 +1850,20 @@ func _finish_attack(b: Battle) -> void:
 	_pve_send(_pve.finish(result, alive))  # ranking PvE (#242): punkty doda serwer
 	_general_xp(b, false)
 	var first := won and attack_target == bots_beaten and bots_beaten < BotRoster.COUNT
+	# #417 (ADR 0021): wyprawa przez serwer odblokowuje zamek dopiero po jego odpowiedzi (w enforce po weryfikacji)
+	var hold := first and online
 	var unlock := ""
-	if first:
-		unlock = "Wszystkie zamki zdobyte!" if bots_beaten + 1 >= BotRoster.COUNT \
-				else BotPicker.unlock_text(bots_beaten + 1)
+	if hold:
+		unlock = VerifyWait.BOT_PENDING_NOTE
+		_pve_unlock = attack_target
+	elif first:
+		unlock = _unlock_line(bots_beaten + 1)
 	elif _pve.failed():
 		unlock = _pve.failed_message()  # serwer odrzucił start wyprawy
 	elif not online:
 		unlock = PveReport.OFFLINE_MESSAGE
-	if first:
-		bots_beaten += 1
-		if bots_beaten < BotRoster.COUNT:
-			attack_target = bots_beaten  # następna Wyprawa od razu na nowy zamek
-			for o in attack_plan.orders:
-				AttackPlanner.clear(o)  # cel i trasa dotyczyły zdobytego zamku
+	if first and not hold:
+		_unlock_bot(bots_beaten)
 	_fit_attack_target()  # licznik z serwera mógł zejść w trakcie bitwy (#386)
 	battle_view.queue_free()
 	battle_view = null
@@ -1859,6 +1875,40 @@ func _finish_attack(b: Battle) -> void:
 	hud.message = ""
 	hud.overlay = true
 	result_panel.show_result(result, got, fallen, unlock)
+	_save()
+
+
+## Linia odblokowania w oknie wyniku, gdy zdobytych jest już `beaten` zamków.
+static func _unlock_line(beaten: int) -> String:
+	return "Wszystkie zamki zdobyte!" if beaten >= BotRoster.COUNT else BotPicker.unlock_text(beaten)
+
+
+## Pierwsza wygrana z zamkiem `bot` (#26): odblokowuje kolejny, a następna Wyprawa idzie od razu na nowy zamek.
+## Nic nie robi, gdy postęp kampanii jest już inny (np. wyrównany z serwera, #386).
+func _unlock_bot(bot: int) -> void:
+	if bot != bots_beaten or bots_beaten >= BotRoster.COUNT:
+		return
+	bots_beaten += 1
+	if bots_beaten < BotRoster.COUNT:
+		attack_target = bots_beaten
+		for o in attack_plan.orders:
+			AttackPlanner.clear(o)  # cel i trasa dotyczyły zdobytego zamku
+
+
+## Odblokowanie wstrzymane do odpowiedzi serwera (#417) wchodzi teraz (`apply`) albo przepada; linia w oknie
+## wyniku pokazuje, co z niego wyszło (`line`, gdy okno jeszcze jest otwarte).
+func _release_pve_unlock(apply: bool, line: String = "") -> void:
+	if _pve_unlock < 0:
+		return
+	var bot := _pve_unlock
+	_pve_unlock = -1
+	if apply:
+		_unlock_bot(bot)
+		if line.is_empty():
+			line = _unlock_line(bots_beaten)
+	if result_panel.visible and result_panel.unlock_text == VerifyWait.BOT_PENDING_NOTE:
+		result_panel.unlock_text = line
+		result_panel.queue_redraw()
 	_save()
 
 
@@ -1908,15 +1958,15 @@ func _send_finish() -> void:
 	if net != null and net.finish_attack(_finish_body):
 		hud.message = "Wysyłam wynik ataku..."
 		return
-	_on_player_attack_finished([] as Array[int], SupabaseClient.NETWORK_ERROR)
+	_on_player_attack_finished({}, SupabaseClient.NETWORK_ERROR)
 
 
 ## Odpowiedź `finish_attack`: łup z serwera do magazynu i okno wyniku. Błąd sieci ponawia to samo
 ## żądanie (serwer zwraca zapisany wynik). Po RETRIES próbach bez sieci wynik zostaje w pliku
 ## i wraca na serwer później (#99, `_resume_finish`); odrzucony wynik jest bez łupu i znika.
-func _on_player_attack_finished(loot: Array[int], error: String) -> void:
+func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	if _pve_sending:
-		_on_pve_finished(error)
+		_on_pve_finished(error, finish)
 		return
 	if _finish_result == null:
 		return
@@ -1925,6 +1975,7 @@ func _on_player_attack_finished(loot: Array[int], error: String) -> void:
 		get_tree().create_timer(AttackFinish.RETRY_S).timeout.connect(_send_finish)
 		return
 	var r := _finish_result
+	var body := _finish_body
 	var resumed := _finish_resumed
 	_finish_result = null
 	_finish_body = {}
@@ -1940,7 +1991,20 @@ func _on_player_attack_finished(loot: Array[int], error: String) -> void:
 		PendingFinish.clear()
 	var got: Array[int] = []
 	var note := "Wynik ataku dotarł na serwer" if resumed else ""
-	if error.is_empty():
+	var status := str(finish.get("status", ""))
+	if error.is_empty() and status == AttackFinish.VERIFYING:
+		# #417 (ADR 0021): wynik czeka na weryfikację; okno pokazuje łup z telefonu jako oczekujący, a złoto
+		# generałów i potwierdzenie przyjdą z wyniku serwera (_on_verify_finished)
+		_verify.add(body, false, -1, _finish_fallen, _now_unix())
+		_keep_verify()
+		got = PveReport.shown_loot(r.loot, true)
+		note = VerifyWait.PENDING_NOTE
+	elif error.is_empty() and status == AttackFinish.FAILED:
+		r.loot.fill(0)
+		got = PveReport.shown_loot(r.loot, false)
+		note = VerifyWait.LOST_MESSAGE
+	elif error.is_empty():
+		var loot := finish["loot"] as Array[int]
 		r.loot = loot
 		# łup jest już w zamku na serwerze (#274): telefon dolicza go z odpowiedzi na najbliższy zapis
 		# (`loot_applied`), więc tu go nie dodaje; okno pokazuje łup przyjęty przez serwer
@@ -1955,8 +2019,108 @@ func _on_player_attack_finished(loot: Array[int], error: String) -> void:
 	hud.overlay = true
 	result_panel.show_result(r, got, _finish_fallen, note)
 	_save()
-	if error.is_empty():
+	if error.is_empty() and status == AttackFinish.FINISHED:
 		net.flush()  # zapis od razu: odpowiedź serwera przynosi łup (#274)
+
+
+# --- Wynik w weryfikacji (#417, ADR 0021) -----------------------------------------------------------
+
+## Lista ataków w weryfikacji do pliku (pusta lista kasuje plik); błąd zapisu tylko ostrzega.
+func _keep_verify() -> void:
+	if _verify.entries.is_empty():
+		VerifyWait.clear()
+		return
+	var err := _verify.write()
+	if err != OK:
+		push_warning("Nie udało się zapisać ataków w weryfikacji: %s" % error_string(err))
+
+
+## Czy kanał ataków i ekran są wolne na odpytanie o wynik: bez bitwy, planu ataku, startu, wysyłanego
+## wyniku, zaległego wyniku i fali w drodze, przy zamkniętej Wyprawie (start wyprawy nie trafi na zajęty kanał).
+func _attack_quiet() -> bool:
+	if battle_view != null or _attacking or _player != null or _starting or _launching or _bot_waiting:
+		return false
+	if _finish_result != null or not _pending.is_empty() or _pve_sending or not _pve.is_idle():
+		return false
+	if _wave_sending or not _wave.is_idle():
+		return false
+	if attack_panel != null and attack_panel.visible:
+		return false
+	return not (target_picker != null and target_picker.visible) and not (bot_picker != null and bot_picker.visible)
+
+
+## Odpytanie o wynik weryfikacji (#417): najstarszy atak, którego próba wypada, idzie tym samym
+## `finish_attack` (serwer jest idempotentny), po jednym naraz i tylko przy wolnym kanale ataków.
+func _poll_verify() -> void:
+	if _verify.entries.is_empty() or not _verify_id.is_empty():
+		return
+	var now := _now_unix()
+	if _verify.prune(now):
+		_keep_verify()  # po dobie wpis znika bez komunikatu
+	if net == null or not net.is_online() or net.is_attack_pending() or not _attack_quiet():
+		return
+	var e := _verify.due(now)
+	if e == null:
+		return
+	if net.finish_attack(e.body):
+		_verify_id = e.attack_id()
+
+
+## Odpowiedź `finish_attack`: odpytanie o wynik weryfikacji idzie osobno, reszta jak dotąd.
+func _on_attack_finished(finish: Dictionary, error: String) -> void:
+	if not _verify_id.is_empty():
+		_on_verify_finished(finish, error)
+		return
+	_on_player_attack_finished(finish, error)
+
+
+## Odpowiedź na odpytanie: wynik serwera (zgodny albo poprawiony), weryfikacja bez wyniku, odmowa albo
+## dalsze czekanie (verifying, brak sieci: kolejna próba według VerifyWait.next_delay).
+func _on_verify_finished(finish: Dictionary, error: String) -> void:
+	var e := _verify.find(_verify_id)
+	_verify_id = ""
+	if e == null:
+		return
+	match VerifyWait.outcome(e, finish, error):
+		VerifyWait.Outcome.WAIT:
+			_verify.retry_later(e, _now_unix())
+		VerifyWait.Outcome.LOST:
+			_verify.remove(e.attack_id())
+			hud.message = VerifyWait.LOST_MESSAGE
+		VerifyWait.Outcome.DROPPED:
+			_verify.remove(e.attack_id())
+			hud.message = AttackFinish.error_note(error)
+		VerifyWait.Outcome.CONFIRMED:
+			_verify.remove(e.attack_id())
+			_verify_confirmed(e, finish, false)
+		VerifyWait.Outcome.CORRECTED:
+			_verify.remove(e.attack_id())
+			_verify_confirmed(e, finish, true)
+	_keep_verify()
+
+
+## Wynik serwera po weryfikacji: złoto PvP dla generałów, odblokowanie bota według wyniku serwera i komunikat.
+## Inny wynik niż na telefonie otwiera okno wyniku jeszcze raz z wynikiem i łupem z serwera (gdy nic innego
+## nie jest otwarte; inaczej sam komunikat). Łup do magazynu i tak przychodzi z zapisu zamku (`loot_applied`).
+func _verify_confirmed(e: VerifyWait.Entry, finish: Dictionary, corrected: bool) -> void:
+	var loot := finish["loot"] as Array[int]
+	var server := finish.get("result") as BattleResult
+	if server == null:
+		server = e.claimed()
+	var message := VerifyWait.confirmed_message(e, server.won, bots_beaten)
+	if VerifyWait.unlocks(e, server.won, bots_beaten):
+		_unlock_bot(e.bot_idx)
+	if not e.bot:
+		generals.add_pvp_gold(loot[EconomyConfig.Res.GOLD])  # złoto z PvP na wyższe poziomy generałów (#31)
+	if corrected and not hud.overlay and not result_panel.visible:
+		server.loot = loot.duplicate()
+		hud.message = ""
+		hud.overlay = true
+		result_panel.show_result(server, loot.duplicate(), e.fallen, VerifyWait.CORRECTED_NOTE)
+	else:
+		hud.message = VerifyWait.CORRECTED_NOTE if corrected else message
+	_save()
+	net.flush()  # zapis od razu: odpowiedź na niego przynosi łup (#274)
 
 
 # --- Ranking PvE (#242) -----------------------------------------------------------------------------
@@ -2025,8 +2189,9 @@ func _keep_pve_result(body: Dictionary) -> void:
 ## Odpowiedź `finish_attack` na wynik wyprawy: przyjęty łup czeka w zamku na serwerze (#282), więc zapis
 ## idzie od razu, a łup przychodzi w odpowiedzi na niego (`loot_applied`, _on_loot_applied). Błąd sieci
 ## ponawia tę samą treść, a odrzucony wynik pokazuje komunikat (bez łupu).
-func _on_pve_finished(error: String) -> void:
+func _on_pve_finished(error: String, finish: Dictionary = {}) -> void:
 	_pve_sending = false
+	var bot := _pve.bot_idx
 	if _pve.on_finished(error):
 		get_tree().create_timer(AttackFinish.RETRY_S).timeout.connect(
 				func() -> void: _pve_send(_pve.retry_body()))
@@ -2037,10 +2202,28 @@ func _on_pve_finished(error: String) -> void:
 	if error == SupabaseClient.NETWORK_ERROR or error == ClientVersion.UPDATE_REQUIRED_ERROR:
 		_resume_poll_s = Time.get_ticks_msec() / 1000.0 + RESUME_POLL_S
 		hud.message = PveReport.QUEUED_MESSAGE
+		_release_pve_unlock(true)  # wynik poza serwerem na razie: kampania jak bez sieci (#386 wyrówna)
 		return
+	var body := _pending.body if _pending.bot else {}
 	if _pending.bot:
 		_pending = PendingFinish.new()
 		PendingFinish.clear()
+	var status := str(finish.get("status", ""))
+	if error.is_empty() and status == AttackFinish.VERIFYING:
+		# #417 (ADR 0021): bot odblokuje się dopiero po potwierdzeniu serwera (_on_verify_finished)
+		if not body.is_empty():
+			_verify.add(body, true, bot if bot >= 0 else _pve_unlock, 0, _now_unix())
+			_keep_verify()
+		_pve_unlock = -1
+		return
+	if error.is_empty() and status == AttackFinish.FAILED:
+		_release_pve_unlock(false, VerifyWait.LOST_MESSAGE)
+		hud.message = VerifyWait.LOST_MESSAGE
+		return
+	var won := true
+	if error.is_empty() and finish.get("result") is BattleResult:
+		won = (finish["result"] as BattleResult).won
+	_release_pve_unlock(won)
 	if resumed and error.is_empty():
 		hud.message = PveReport.RESUMED_MESSAGE
 	if _pve.failed():
@@ -2503,6 +2686,7 @@ func _on_new_game() -> void:
 		net.mark_new_game()
 	SaveGame.delete(SaveGame.PATH)
 	PendingFinish.clear()  # wynik ataku starego zamku nie idzie już na serwer (#99)
+	VerifyWait.clear()  # ani odpytanie o jego weryfikację (#417)
 	get_tree().reload_current_scene()
 
 

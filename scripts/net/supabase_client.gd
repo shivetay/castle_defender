@@ -24,9 +24,10 @@ signal targets_found(targets: Array[TargetSearch.Target], ok: bool, limited: boo
 ## Odpowiedź `start_attack` (#240): `start` z AttackStart.parse_response albo pusty słownik, gdy
 ## serwer odmówił; `error` to wtedy kod błędu (`edge_error`), przy sukcesie pusty tekst.
 signal attack_started(start: Dictionary, error: String)
-## Odpowiedź `finish_attack` (#240): łup przyjęty przez serwer (EconomyConfig.Res) albo pusta lista
-## i kod błędu. Błąd `NETWORK_ERROR` można ponowić tym samym żądaniem (serwer jest idempotentny).
-signal attack_finished(loot: Array[int], error: String)
+## Odpowiedź `finish_attack` (#240): `finish` z AttackFinish.parse_response (status `finished`, `verifying`
+## albo `failed`, #417) albo pusty słownik i kod błędu. Błąd `NETWORK_ERROR` można ponowić tym samym
+## żądaniem (serwer jest idempotentny).
+signal attack_finished(finish: Dictionary, error: String)
 ## Odpowiedź `launch_attack` (#28): pełne kopie zamku i obrony celu (AttackLaunch.parse_response)
 ## albo pusty słownik z kodem błędu.
 signal attack_launched(launch: Dictionary, error: String)
@@ -683,10 +684,7 @@ func handle_attack(call: int, result: int, code: int, body: String) -> void:
 			var finish := AttackFinish.parse_response(SupabaseConfig.parse_json(body)) if error.is_empty() else {}
 			if error.is_empty() and finish.is_empty():
 				error = NETWORK_ERROR  # niepełna odpowiedź: ponowienie zwróci zapisany wynik
-			var loot: Array[int] = []
-			if error.is_empty():
-				loot = finish["loot"] as Array[int]
-			attack_finished.emit(loot, error)
+			attack_finished.emit(finish if error.is_empty() else {}, error)
 		AttackCall.LAUNCH:
 			var launch := AttackLaunch.parse_response(SupabaseConfig.parse_json(body)) if error.is_empty() else {}
 			if error.is_empty() and launch.is_empty():

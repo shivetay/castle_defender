@@ -1,0 +1,263 @@
+class_name VerifyWait
+extends RefCounted
+## Ataki, których wynik czeka na weryfikację na serwerze (#417, ADR 0021). W trybie `enforce` serwer
+## (`public.end_attack`) przyjmuje wynik ze statusem `verifying` i bez łupu, a wynik i łup daje dopiero worker
+## weryfikacji. Gra pyta o nie ponownym, idempotentnym `finish_attack` z tą samą treścią: po 5, 10, 20 i 30 s,
+## potem co 60 s, gdy gra jest otwarta, oraz przy starcie i po powrocie z tła. Wpis znika po `finished`,
+## `failed`, odmowie serwera albo najpóźniej po 24 h.
+## Lista leży w osobnym pliku i, inaczej niż `PendingFinish`, nie blokuje nowych ataków. Ma tylko treść
+## `finish_attack` (id ataku, wynik i łup z telefonu, ocaleli, zniszczone budynki), numer zamku-bota, liczbę
+## poległych do okna wyniku i harmonogram prób (bez danych o graczu). Wszystkie funkcje biorą czas jawnie.
+
+const PATH := "user://attack_verify.json"
+const VERSION := 1
+## Najwięcej ataków czekających na weryfikację; przy kolejnym znika najstarszy.
+const MAX_ENTRIES := 8
+## Po tylu sekundach od dodania wpis znika bez próby (24 h).
+const TTL_S := 86400
+## Przerwy między kolejnymi próbami (s); potem LATE_DELAY_S.
+const DELAYS: Array[int] = [5, 10, 20, 30]
+const LATE_DELAY_S := 60
+
+## Dopisek w oknie wyniku, gdy wynik czeka na weryfikację (łup z telefonu jako oczekujący).
+const PENDING_NOTE := "Kronikarz spisuje bitwę: łup w drodze"
+## Linia odblokowania w oknie wyprawy, gdy pierwsza wygrana z botem czeka na serwer.
+const BOT_PENDING_NOTE := "Negocjujemy warunki kapitulacji..."
+## Pasek komunikatu: serwer potwierdził wynik z telefonu.
+const CONFIRMED_MESSAGE := "Kronikarz potwierdził: łup w skarbcu"
+## Pasek komunikatu przed nazwą zamku odblokowanego po potwierdzeniu pierwszej wygranej z botem.
+const CAPITULATION_PREFIX := "Kapitulacja podpisana: "
+## Dopisek w oknie wyniku (i w pasku), gdy serwer policzył bitwę inaczej niż telefon.
+const CORRECTED_NOTE := "Kronikarz poprawił przebieg bitwy"
+## Pasek komunikatu, gdy weryfikacja się nie udała (bez łupu).
+const LOST_MESSAGE := "Kronika zaginęła: bez łupu"
+
+## Co zrobić z odpowiedzią na próbę.
+## WAIT: dalej czeka (verifying, brak sieci), CONFIRMED: wynik serwera zgodny z telefonem,
+## CORRECTED: serwer policzył inaczej, LOST: weryfikacja się nie udała, DROPPED: serwer odrzucił wynik.
+enum Outcome { WAIT, CONFIRMED, CORRECTED, LOST, DROPPED }
+
+
+## Jeden atak w weryfikacji.
+class Entry:
+	extends RefCounted
+	## Treść `finish_attack` z bitwy (AttackFinish.request); jej wynik i łup to wynik z telefonu.
+	var body: Dictionary = {}
+	## Wyprawa na zamek-bota (odblokowanie kampanii po potwierdzeniu).
+	var bot := false
+	## Numer zamku-bota albo -1 (atak na gracza albo wynik bez znanego zamku).
+	var bot_idx := -1
+	## Polegli atakującego do okna wyniku po poprawce serwera.
+	var fallen := 0
+	## Czas dodania (s, Unix).
+	var added_unix := 0
+	## Ile prób już poszło.
+	var tries := 0
+	## Najwcześniejszy czas kolejnej próby (s, Unix).
+	var next_unix := 0
+
+	func attack_id() -> String:
+		return str(body.get("attack_id", ""))
+
+	func expired(now_unix: int) -> bool:
+		return now_unix - added_unix >= TTL_S
+
+	## Wynik z telefonu z łupem wysłanym serwerowi.
+	func claimed() -> BattleResult:
+		var r := DefenseLog.parse_result(body.get("result"))
+		if r == null:
+			return null
+		r.loot = DefenseLog.parse_loot(body.get("loot"))
+		return r
+
+	func to_dict() -> Dictionary:
+		return {"body": body.duplicate(true), "bot": bot, "bot_idx": bot_idx, "fallen": fallen,
+				"added_unix": added_unix, "tries": tries, "next_unix": next_unix}
+
+
+## Od najstarszego.
+var entries: Array[Entry] = []
+
+
+## Przerwa przed kolejną próbą po `tries` próbach: 5, 10, 20, 30 s, potem co 60 s.
+static func next_delay(tries: int) -> int:
+	var i := maxi(0, tries)
+	return DELAYS[i] if i < DELAYS.size() else LATE_DELAY_S
+
+
+## Nowy atak w weryfikacji (ten sam atak drugi raz zastępuje swój wpis). Pierwsza próba po next_delay(0).
+func add(body: Dictionary, bot: bool, bot_idx: int, fallen: int, now_unix: int) -> void:
+	var e := Entry.new()
+	e.body = body.duplicate(true)
+	e.bot = bot
+	e.bot_idx = bot_idx if bot else -1
+	e.fallen = maxi(0, fallen)
+	e.added_unix = now_unix
+	e.next_unix = now_unix + next_delay(0)
+	remove(e.attack_id())
+	entries.append(e)
+	while entries.size() > MAX_ENTRIES:
+		entries.remove_at(0)
+
+
+func find(attack_id: String) -> Entry:
+	for e in entries:
+		if e.attack_id() == attack_id:
+			return e
+	return null
+
+
+func remove(attack_id: String) -> void:
+	for i in range(entries.size() - 1, -1, -1):
+		if entries[i].attack_id() == attack_id:
+			entries.remove_at(i)
+
+
+## Usuwa wpisy starsze niż TTL_S. Zwraca, czy coś zniknęło (wtedy trzeba zapisać plik).
+func prune(now_unix: int) -> bool:
+	var before := entries.size()
+	for i in range(entries.size() - 1, -1, -1):
+		if entries[i].expired(now_unix):
+			entries.remove_at(i)
+	return entries.size() != before
+
+
+## Najstarszy wpis, którego próba już wypada; null, gdy nic nie czeka. Wygasłe znikają po drodze.
+func due(now_unix: int) -> Entry:
+	prune(now_unix)
+	for e in entries:
+		if e.next_unix <= now_unix:
+			return e
+	return null
+
+
+## Próba poszła i wynik dalej czeka (verifying albo brak sieci): następna po next_delay(tries).
+func retry_later(e: Entry, now_unix: int) -> void:
+	e.tries += 1
+	e.next_unix = now_unix + next_delay(e.tries)
+
+
+## Start gry albo powrót z tła: każdy wpis może iść od razu (po jednym naraz).
+func wake(now_unix: int) -> void:
+	for e in entries:
+		e.next_unix = mini(e.next_unix, now_unix)
+
+
+## Co zrobić z odpowiedzią `finish_attack` (`finish` z AttackFinish.parse_response, `error` z SupabaseClient).
+static func outcome(e: Entry, finish: Dictionary, error: String) -> int:
+	if error == SupabaseClient.NETWORK_ERROR or error == ClientVersion.UPDATE_REQUIRED_ERROR:
+		return Outcome.WAIT
+	if not error.is_empty() or finish.is_empty():
+		return Outcome.DROPPED
+	match str(finish.get("status", "")):
+		AttackFinish.VERIFYING:
+			return Outcome.WAIT
+		AttackFinish.FAILED:
+			return Outcome.LOST
+		AttackFinish.FINISHED:
+			var server := finish.get("result") as BattleResult
+			var loot := finish.get("loot", [] as Array[int]) as Array[int]
+			return Outcome.CONFIRMED if same(e.claimed(), server, loot) else Outcome.CORRECTED
+	return Outcome.DROPPED
+
+
+## Czy wynik serwera zgadza się z wynikiem telefonu: wygrana, procent, gwiazdki i łup. Serwer bez wyniku
+## w odpowiedzi (starsza Edge Function) porównuje sam łup.
+static func same(claimed: BattleResult, server: BattleResult, server_loot: Array[int]) -> bool:
+	if claimed == null:
+		return false
+	if server != null and (server.won != claimed.won or server.percent != claimed.percent
+			or server.stars != claimed.stars):
+		return false
+	return DefenseLog.parse_loot(server_loot) == claimed.loot
+
+
+## Czy potwierdzona wygrana (`won` według serwera) odblokowuje kolejny zamek-bot przy `beaten` zdobytych.
+static func unlocks(e: Entry, won: bool, beaten: int) -> bool:
+	return e.bot and won and e.bot_idx == beaten and beaten < BotRoster.COUNT
+
+
+## Pasek komunikatu po potwierdzeniu: przy pierwszej wygranej z botem nazwa odblokowanego zamku
+## (bez „Odblokowany:” z BotPicker.unlock_text), a gdy to był ostatni zamek, sam komunikat potwierdzenia.
+static func confirmed_message(e: Entry, won: bool, beaten: int) -> String:
+	if unlocks(e, won, beaten) and beaten + 1 < BotRoster.COUNT:
+		return CAPITULATION_PREFIX + BotRoster.title(beaten + 1)
+	return CONFIRMED_MESSAGE
+
+
+func to_dict() -> Dictionary:
+	var out: Array = []
+	for e in entries:
+		out.append(e.to_dict())
+	return {"version": VERSION, "entries": out}
+
+
+## Lista ze słownika pliku; zły wpis odpada (nie idzie na serwer), a dobre zostają.
+static func from_dict(d: Dictionary) -> VerifyWait:
+	var w := VerifyWait.new()
+	if not (d.get("version", 0) is int or d.get("version", 0) is float) or int(d.get("version", 0)) != VERSION:
+		return w
+	var raw: Variant = d.get("entries")
+	if not raw is Array:
+		return w
+	for item: Variant in raw as Array:
+		var e := _entry(item)
+		if e != null and w.find(e.attack_id()) == null and w.entries.size() < MAX_ENTRIES:
+			w.entries.append(e)
+	return w
+
+
+## Zapis do pliku; błąd tylko zwraca (gra działa dalej, lista czeka w pamięci).
+func write(path: String = PATH) -> Error:
+	return SaveGame.write(path, to_dict())
+
+
+## Odczyt jak przy zapisie gry: plik główny, a gdy go nie ma albo jest zły, pełny .tmp i kopia .bak.
+static func read(path: String = PATH) -> VerifyWait:
+	for candidate: String in [path, path + ".tmp", path + ".bak"]:
+		var data := SaveGame.read(candidate)
+		if not data.is_empty():
+			return from_dict(data)
+	return VerifyWait.new()
+
+
+static func clear(path: String = PATH) -> void:
+	SaveGame.delete(path)
+
+
+static func _entry(raw: Variant) -> Entry:
+	if not raw is Dictionary:
+		return null
+	var d := raw as Dictionary
+	var body: Variant = d.get("body")
+	if not body is Dictionary or not PendingFinish.valid_body(body as Dictionary):
+		return null
+	var bot: Variant = d.get("bot", false)
+	var nums: Array[String] = ["bot_idx", "fallen", "added_unix", "tries", "next_unix"]
+	for key in nums:
+		var v: Variant = d.get(key)
+		if not (v is int or (v is float and float(v) == floorf(float(v)))):
+			return null
+	if not bot is bool:
+		return null
+	var b := body as Dictionary
+	var e := Entry.new()
+	# po JSON-ie liczby są floatami: treść wraca z liczb całkowitych i bez nieznanych pól
+	e.body = {"attack_id": str(b["attack_id"]), "result": DefenseLog.parse_result(b["result"]).to_server(),
+			"loot": _ints(b["loot"]), "survivors": _ints(b["survivors"])}
+	e.bot = bot as bool
+	if not e.bot:
+		e.body["destroyed"] = _ints(b.get("destroyed", []))  # zamek-bot powstaje z seeda, ruin nie ma (#99)
+	e.bot_idx = clampi(int(d["bot_idx"]), -1, BotRoster.COUNT) if e.bot else -1
+	e.fallen = maxi(0, int(d["fallen"]))
+	e.added_unix = int(d["added_unix"])
+	e.tries = maxi(0, int(d["tries"]))
+	e.next_unix = int(d["next_unix"])
+	return e
+
+
+static func _ints(raw: Variant) -> Array[int]:
+	var out: Array[int] = []
+	for v: Variant in raw as Array:
+		out.append(int(v))
+	return out
