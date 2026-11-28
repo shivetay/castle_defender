@@ -29,6 +29,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0020-uklad-obrony-tylko-z-zamku\|0020]] | Układ obrony do ataku tylko taki, jaki ma zamek na serwerze | przyjęty | #421 |
 | [[ADR/0021-flagi-z-panelu-admina\|0021]] | Flagi ofert, eventów i funkcji z panelu admina | przyjęty | #280 |
 | [[ADR/0022-epoka-iii-szkielet-i-przejscie\|0022]] | Epoka III: szkielet, przejście II → III i krzywa poziomów 11–15 | przyjęty | #38, #104 |
+| [[ADR/0023-klient-czeka-na-wynik-weryfikacji\|0023]] | Klient czeka na wynik weryfikacji (enforce) | przyjęty | #417 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396).
-Przy #402 i #409 oba PR-y chciały **0012**: **0012** zostaje dla powiadomień push (#402), premie szkolenia, fosy i Kopca epoki II to **0013** (#409). Sklep w Targu (#408) to **0014**, a postęp kampanii botów (#386, #415) to **0015**. Weryfikacja botów (#423) i Obrona murów (#424) chciały **0016**: Obrona murów to **0017**.
+Przy #402 i #409 oba PR-y chciały **0012**: **0012** zostaje dla powiadomień push (#402), premie szkolenia, fosy i Kopca epoki II to **0013** (#409). Sklep w Targu (#408) to **0014**, a postęp kampanii botów (#386, #415) to **0015**. Weryfikacja botów (#423) i Obrona murów (#424) chciały **0016**: Obrona murów to **0017**. Flagi z panelu admina (#430) i czekanie klienta na wynik weryfikacji (#434) chciały **0021**, a potem z Epoką III (#435) **0022**: czekanie na wynik to **0023**. Wgrana migracja `20261128180000_finish_failed_status.sql` w komentarzach nadal mówi „ADR 0022”.
