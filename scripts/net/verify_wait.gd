@@ -8,6 +8,10 @@ extends RefCounted
 ## Lista leży w osobnym pliku i, inaczej niż `PendingFinish`, nie blokuje nowych ataków. Ma tylko treść
 ## `finish_attack` (id ataku, wynik i łup z telefonu, ocaleli, zniszczone budynki), numer zamku-bota, liczbę
 ## poległych do okna wyniku i harmonogram prób (bez danych o graczu). Wszystkie funkcje biorą czas jawnie.
+## Wpis przerwany (#431, ADR 0018): atak z planem zatwierdzonym na serwerze trafia tu przed bitwą z samym id
+## (AttackFinish.status_request), bez wyniku z telefonu. Zwykły koniec bitwy go usuwa (`settle`), a wynik idzie
+## przez PendingFinish jak dotąd. Gdy gra zgaśnie w trakcie bitwy, odpytanie o sam status mówi, co z atakiem
+## zrobił serwer: wynik workera, nieudana weryfikacja albo porzucenie bez weryfikacji (tryb off).
 
 const PATH := "user://attack_verify.json"
 const VERSION := 1
@@ -31,11 +35,16 @@ const CAPITULATION_PREFIX := "Kapitulacja podpisana: "
 const CORRECTED_NOTE := "Kronikarz poprawił przebieg bitwy"
 ## Pasek komunikatu, gdy weryfikacja się nie udała (bez łupu).
 const LOST_MESSAGE := "Kronika zaginęła: bez łupu"
+## Dopisek w oknie wyniku przerwanej bitwy, którą rozstrzygnął serwer (#431).
+const RESOLVED_NOTE := "Kronikarz dokończył bitwę pod Twoją nieobecność"
+## Pasek komunikatu, gdy przerwana bitwa przepadła bez weryfikacji (#431, tryb off).
+const ABANDONED_MESSAGE := "Bitwa przerwana: bez łupu"
 
 ## Co zrobić z odpowiedzią na próbę.
 ## WAIT: dalej czeka (verifying, brak sieci), CONFIRMED: wynik serwera zgodny z telefonem,
-## CORRECTED: serwer policzył inaczej, LOST: weryfikacja się nie udała, DROPPED: serwer odrzucił wynik.
-enum Outcome { WAIT, CONFIRMED, CORRECTED, LOST, DROPPED }
+## CORRECTED: serwer policzył inaczej, LOST: weryfikacja się nie udała, DROPPED: serwer odrzucił wynik,
+## RESOLVED: przerwaną bitwę rozstrzygnął serwer, ABANDONED: przerwana bitwa przepadła bez weryfikacji (#431).
+enum Outcome { WAIT, CONFIRMED, CORRECTED, LOST, DROPPED, RESOLVED, ABANDONED }
 
 
 ## Jeden atak w weryfikacji.
@@ -55,6 +64,8 @@ class Entry:
 	var tries := 0
 	## Najwcześniejszy czas kolejnej próby (s, Unix).
 	var next_unix := 0
+	## Bitwa przerwana (#431): treść to samo id (pytanie o status), bez wyniku z telefonu.
+	var interrupted := false
 
 	func attack_id() -> String:
 		return str(body.get("attack_id", ""))
@@ -72,7 +83,7 @@ class Entry:
 
 	func to_dict() -> Dictionary:
 		return {"body": body.duplicate(true), "bot": bot, "bot_idx": bot_idx, "fallen": fallen,
-				"added_unix": added_unix, "tries": tries, "next_unix": next_unix}
+				"added_unix": added_unix, "tries": tries, "next_unix": next_unix, "interrupted": interrupted}
 
 
 ## Od najstarszego.
@@ -94,6 +105,36 @@ func add(body: Dictionary, bot: bool, bot_idx: int, fallen: int, now_unix: int) 
 	e.fallen = maxi(0, fallen)
 	e.added_unix = now_unix
 	e.next_unix = now_unix + next_delay(0)
+	_put(e)
+
+
+## Atak z planem zatwierdzonym na serwerze tuż przed bitwą (#431): wpis przerwany z samym id. Gdy gra zgaśnie
+## w trakcie bitwy, odpytanie powie, jak atak rozstrzygnął serwer. Pusty id nic nie dodaje.
+func add_interrupted(attack_id: String, bot: bool, bot_idx: int, now_unix: int) -> void:
+	if attack_id.is_empty():
+		return
+	var e := Entry.new()
+	e.body = AttackFinish.status_request(attack_id)
+	e.interrupted = true
+	e.bot = bot
+	e.bot_idx = bot_idx if bot else -1
+	e.added_unix = now_unix
+	e.next_unix = now_unix + next_delay(0)
+	_put(e)
+
+
+## Bitwa skończyła się zwyczajnie (#431): wpis przerwany znika, bo wynik idzie przez PendingFinish. Wpisu
+## z wynikiem z telefonu nie rusza. Zwraca, czy coś zniknęło (wtedy trzeba zapisać plik).
+func settle(attack_id: String) -> bool:
+	var e := find(attack_id)
+	if e == null or not e.interrupted:
+		return false
+	remove(attack_id)
+	return true
+
+
+## Ten sam atak drugi raz zastępuje swój wpis; ponad MAX_ENTRIES znika najstarszy.
+func _put(e: Entry) -> void:
 	remove(e.attack_id())
 	entries.append(e)
 	while entries.size() > MAX_ENTRIES:
@@ -154,7 +195,11 @@ static func outcome(e: Entry, finish: Dictionary, error: String) -> int:
 			return Outcome.WAIT
 		AttackFinish.FAILED:
 			return Outcome.LOST
+		AttackFinish.ABANDONED:
+			return Outcome.ABANDONED
 		AttackFinish.FINISHED:
+			if e.interrupted:
+				return Outcome.RESOLVED
 			var server := finish.get("result") as BattleResult
 			var loot := finish.get("loot", [] as Array[int]) as Array[int]
 			return Outcome.CONFIRMED if same(e.claimed(), server, loot) else Outcome.CORRECTED
@@ -241,7 +286,14 @@ static func _entry(raw: Variant) -> Entry:
 		return null
 	var d := raw as Dictionary
 	var body: Variant = d.get("body")
-	if not body is Dictionary or not PendingFinish.valid_body(body as Dictionary):
+	# plik sprzed #431 nie ma pola: wpis z wynikiem z telefonu
+	var interrupted: Variant = d.get("interrupted", false)
+	if not interrupted is bool or not body is Dictionary:
+		return null
+	if interrupted as bool:
+		if not _status_body(body as Dictionary):
+			return null
+	elif not PendingFinish.valid_body(body as Dictionary):
 		return null
 	var bot: Variant = d.get("bot", false)
 	var nums: Array[String] = ["bot_idx", "fallen", "added_unix", "tries", "next_unix"]
@@ -253,18 +305,28 @@ static func _entry(raw: Variant) -> Entry:
 		return null
 	var b := body as Dictionary
 	var e := Entry.new()
-	# po JSON-ie liczby są floatami: treść wraca z liczb całkowitych i bez nieznanych pól
-	e.body = {"attack_id": str(b["attack_id"]), "result": DefenseLog.parse_result(b["result"]).to_server(),
-			"loot": _ints(b["loot"]), "survivors": _ints(b["survivors"])}
 	e.bot = bot as bool
-	if not e.bot:
-		e.body["destroyed"] = _ints(b.get("destroyed", []))  # zamek-bot powstaje z seeda, ruin nie ma (#99)
+	e.interrupted = interrupted as bool
+	if e.interrupted:
+		e.body = AttackFinish.status_request(str(b["attack_id"]))
+	else:
+		# po JSON-ie liczby są floatami: treść wraca z liczb całkowitych i bez nieznanych pól
+		e.body = {"attack_id": str(b["attack_id"]), "result": DefenseLog.parse_result(b["result"]).to_server(),
+				"loot": _ints(b["loot"]), "survivors": _ints(b["survivors"])}
+		if not e.bot:
+			e.body["destroyed"] = _ints(b.get("destroyed", []))  # zamek-bot powstaje z seeda, ruin nie ma (#99)
 	e.bot_idx = clampi(int(d["bot_idx"]), -1, BotRoster.COUNT) if e.bot else -1
 	e.fallen = maxi(0, int(d["fallen"]))
 	e.added_unix = int(d["added_unix"])
 	e.tries = maxi(0, int(d["tries"]))
 	e.next_unix = int(d["next_unix"])
 	return e
+
+
+## Treść wpisu przerwanego: dokładnie niepuste id ataku (bez wyniku, który poszedłby na serwer).
+static func _status_body(b: Dictionary) -> bool:
+	var id: Variant = b.get("attack_id")
+	return b.size() == 1 and id is String and not (id as String).is_empty()
 
 
 static func _ints(raw: Variant) -> Array[int]:
