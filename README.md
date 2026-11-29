@@ -190,6 +190,16 @@ w sekcji „Następny etap”.
   a także U2 Zielarstwo (I) i U3 Wiara (II, po U1). Efekty (budynki, jednostki, żelazo, ranni, morale) wejdą
   w osobnych ticketach. Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
   Migracja `iron_techs_age_three` powtarza drzewko na serwerze.
+- **Węglarz i Kopalnia rudy** (#462, liczby tymczasowe): pierwsi wytwórcy epoki III (zakładka Wytwórcy, 2×2).
+  Węglarz (po G22) robi węgiel drzewny z drewna (3 Dr → 1 węgiel, 17–25 na godzinę na III.1–III.5), a Kopalnia
+  rudy (po G23, bez wymagań terenu) żelazo z kamienia i węgla (2 Ka + 1 węgiel → 1 żelazo, 8–12 na godzinę).
+  Węgiel i żelazo to towary w zbrojowni (limit 1000, nie ma ich na pasku surowców i nie da się ich złupić);
+  brak wejścia albo pełna zbrojownia zatrzymuje produkcję, także offline. Oba stawia się od razu na poziomie
+  1/5 epoki III (narastająco 11, jak Młyn w epoce II): Węglarz za 2560/640/640, Kopalnia za 3200/1280/960
+  (Dr/Ka/Ży). Opis budynku podaje zużycie („Zużywa: 51 Dr/h”), a kolejka pisze „nowy” zamiast „poz. II.5→III.1”
+  (także przy Młynie). Węglarz jest z drewna, Kopalnia z kamienia. Rysunki w `scripts/gfx/age_iii_building_art.gd`,
+  inny na każdym poziomie i w 4 stanach. Żelaza nic jeszcze nie zużywa: Kuźnia, Płatnerz i Warsztat kuszniczy
+  wejdą w kolejnych ticketach z #93. Migracja `iron_producers` uczy serwer nowych budynków, towarów i zużycia.
 - Manewry i zadania obrony epok II–III (#106, ADR 0030, część): manewr Osłona (epoka II, A21 Ściana tarcz,
   piechota) idzie przy wskazanym oddziale tempem wolniejszego i bierze strzały wież i strzelców celujących do 2 kratek
   od niej; Fałszywy atak (epoka III, nowa A11 Pozorowany odwrót) walczy 15 s pod wskazanym odcinkiem i wraca na start,
@@ -1112,6 +1122,10 @@ Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest 
 Technologie produkcji żelaza epoki III (#461) są w kodzie, na razie bez efektów. Migrację `iron_techs_age_three`
 (nowe drzewko `private.tech_tree`) wgrywa właścicielka razem z wydaniem; bez niej serwer odrzuci zapis z nowym
 kodem jako nieznany (`bad_research`).
+Węglarz i Kopalnia rudy (#462) są w kodzie. Migrację `iron_producers` wgrywa się na projekt **przed** wydaniem
+klienta: nowy klient zapisuje 24 towary i budynki 34–35, a serwer bez migracji odrzuci taki zapis (`bad_goods`);
+starszy klient z 22 towarami po migracji działa dalej. Wydanie dostaje nowy `sim_version` (nowe rodzaje budynków
+w bitwie) i pack weryfikacji z wpisem w `private.sim_versions`.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
