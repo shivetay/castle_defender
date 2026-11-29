@@ -44,11 +44,13 @@ static func can_lean(kind: int) -> bool:
 			BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.WATCHTOWER] or has_own_art(kind))
 
 
-## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, i budynki epoki II z #102 (AgeIiBuildingArt).
+## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
+## i wytwórcy epoki III z #462 (AgeIiiBuildingArt).
 static func has_own_art(kind: int) -> bool:
 	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
-			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET]
+			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
+			BuildingTypes.Kind.ORE_MINE]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -1010,7 +1012,8 @@ static func shadow_offset(kind: int) -> Vector2i:
 ## budynku, z kamienia budowli epoki III (`level` 11–15, ADR 0026). Wzór jest deterministyczny, więc ten sam
 ## stan zawsze wygląda tak samo.
 static func _apply_state(img: Image, kind: int, state: int, mask: int, level: int = 0) -> void:
-	var stone := AgeIiiBuildingArt.draws(kind, level)
+	# Węglarz (#462) rysuje się w AgeIiiBuildingArt, ale jest z drewna: gruz z belek, nie z wapienia
+	var stone := AgeIiiBuildingArt.draws(kind, level) and kind != BuildingTypes.Kind.CHARCOAL_BURNER
 	match state:
 		BuildingTypes.State.CRACKED:
 			_draw_cracks(img, kind)
@@ -1111,7 +1114,8 @@ static func _rubble_color(kind: int, x: int, y: int, stone: bool = false) -> Col
 ## Gruz umocnienia: rumowisko dokładnie na kształcie odcinka, więc też się łączy z sąsiadami.
 ## Z palisady zostają leżące pale, z kamiennego odcinka epoki III (`level` 11–15) ciosy.
 static func _wall_rubble(img: Image, kind: int, mask: int, level: int = 0) -> void:
-	var stone := AgeIiiBuildingArt.draws(kind, level)
+	# Węglarz (#462) rysuje się w AgeIiiBuildingArt, ale jest z drewna: gruz z belek, nie z wapienia
+	var stone := AgeIiiBuildingArt.draws(kind, level) and kind != BuildingTypes.Kind.CHARCOAL_BURNER
 	var f := wall_shape(mask, wall_thickness(kind, level))
 	img.fill(Color(Palette.SHADOW, 0.0))
 	for y in CELL:

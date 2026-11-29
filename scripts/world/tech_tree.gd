@@ -3,7 +3,7 @@ extends RefCounted
 ## Drzewko technologii MVP (#12): 34 z 131 technologii z notatki, S3, G5 Młyn wodny (#388), 8 technologii perków władcy (#308,
 ## RulerPerks.LINES), O25 Wysunięte straże (#342, strefa obrony), technologie Obrony O5–O10 (#442, epoka II i III;
 ## działają O5 Hurdycje i O6 Blanki i krenelaż w bitwie, a efekty O7–O10 wejdą w ich ticketach z #103, ADR 0026)
-## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo, G23 Górnictwo rudy, A48–A51, A8 Kusza z korbą
+## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48–A51, A8 Kusza z korbą
 ## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); ich efekty wejdą w osobnych ticketach;
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
@@ -75,8 +75,8 @@ const TECHS: Array = [
 	["G4", "Kamieniarstwo", Branch.ECONOMY, 0, false, ["G1"], "budynek Kamieniołom"],
 	["G5", "Młyn wodny", Branch.ECONOMY, 1, false, ["G2"], "budynek Młyn: +4–20% żywności (#388)"],
 	["G6", "Zaprawa wapienna", Branch.ECONOMY, 1, true, ["G4"], "warunek przejścia II → III"],
-	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Węglarz: węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni (efekt wkrótce)"],
-	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy, surowiec żelazo (efekt wkrótce)"],
+	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Węglarz: węgiel drzewny z drewna (#462)"],
+	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "perk władcy: +10% produkcji, wyklucza inne perki"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "perk władcy: Gospodarny i budowa -10% czasu"],
 	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi"],

@@ -30,6 +30,8 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.TOWER: "Strzela do atakujących (strzały ze zbrojowni)",
 	BuildingTypes.Kind.FISHER: "Stawiany tylko tuż przy rzece",
 	BuildingTypes.Kind.MILL: "Więcej żywności; przy rzece, od epoki II",
+	BuildingTypes.Kind.CHARCOAL_BURNER: "Od epoki III; węgiel idzie do Kopalni rudy",
+	BuildingTypes.Kind.ORE_MINE: "Od epoki III; żelazo dla ciężkich jednostek",
 	BuildingTypes.Kind.WAREHOUSE: "Większy limit drewna, kamienia i żywności",
 	BuildingTypes.Kind.DRY_MOAT: "Rów: wróg idzie w nim 2× wolniej",
 	BuildingTypes.Kind.MOUND: "Wieża przy nim strzela dalej, strzelcy +1",
@@ -158,6 +160,9 @@ static func describe(kind: int) -> String:
 					if not goods.has(name):
 						goods.append(name)
 		parts.append("Robi: " + ", ".join(goods))
+		var usage := input_usage(kind)
+		if not usage.is_empty():
+			parts.append("Zużywa: " + usage)
 	var units := RecruitPanel.units_for(kind)
 	if not units.is_empty():
 		var names: PackedStringArray = []
@@ -167,6 +172,36 @@ static func describe(kind: int) -> String:
 	if DESCRIPTIONS.has(kind):
 		parts.append(DESCRIPTIONS[kind] as String)
 	return ". ".join(parts)
+
+
+## Zużycie wejść wytwórcy nowej epoki (#462) na jego pierwszym poziomie, np. „51 Dr/h”, żeby gracz wiedział,
+## skąd znika drewno. Wytwórcy epoki I mają małe zużycie i opis bez tej linii (pusty napis).
+static func input_usage(kind: int) -> String:
+	var producer: String = GoodsConfig.PRODUCER_KINDS.get(kind, "")
+	var level := BuildConfig.start_level(kind)
+	if producer.is_empty() or level <= 1:
+		return ""
+	var res_use: Array[int] = []
+	res_use.resize(EconomyConfig.count())
+	var goods_use: Array[int] = []
+	goods_use.resize(GoodsConfig.count())
+	for recipe in GoodsConfig.RECIPES.size():
+		var row: Array = GoodsConfig.RECIPES[recipe]
+		if row[0] != producer:
+			continue
+		var cph := GoodsConfig.cycles_per_hour(recipe, level)
+		for res: int in row[3] as Dictionary:
+			res_use[res] += int(row[3][res]) * cph
+		for good: int in row[4] as Dictionary:
+			goods_use[good] += int(row[4][good]) * cph
+	var parts: PackedStringArray = []
+	for res in res_use.size():
+		if res_use[res] > 0:
+			parts.append("%d %s/h" % [res_use[res], EconomyConfig.SHORT_NAMES[res]])
+	for good in goods_use.size():
+		if goods_use[good] > 0:
+			parts.append("%d %s/h" % [goods_use[good], GoodsConfig.NAMES[good].to_lower()])
+	return ", ".join(parts)
 
 
 ## Stan budynku w panelu: „dostępny” albo co go blokuje.
