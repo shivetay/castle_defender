@@ -95,7 +95,7 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	if mirror:
 		ln = Lean.WEST
 	if AgeIiiBuildingArt.draws(kind, level):
-		# kamienne budowle epoki III (#103, ADR 0025): własny rysunek na każdym poziomie 11–15
+		# kamienne budowle epoki III (#103, ADR 0026): własny rysunek na każdym poziomie 11–15
 		AgeIiiBuildingArt.draw(img, kind, Ages.local_level(level), mask, v, state)
 		_apply_state(img, kind, state, mask, level)
 		if has_outline(kind):
@@ -1007,7 +1007,7 @@ static func shadow_offset(kind: int) -> Vector2i:
 
 ## Cztery stany zniszczeń. Pęknięcia: ciemne rysy z hash2. Wyrwa: pęknięcia plus wyłom
 ## w sylwetce (w umocnieniach rysuje go już _wall_heights). Gruz: zostaje rumowisko na kratkach
-## budynku, z kamienia budowli epoki III (`level` 11–15, ADR 0025). Wzór jest deterministyczny, więc ten sam
+## budynku, z kamienia budowli epoki III (`level` 11–15, ADR 0026). Wzór jest deterministyczny, więc ten sam
 ## stan zawsze wygląda tak samo.
 static func _apply_state(img: Image, kind: int, state: int, mask: int, level: int = 0) -> void:
 	var stone := AgeIiiBuildingArt.draws(kind, level)

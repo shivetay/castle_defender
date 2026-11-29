@@ -70,6 +70,10 @@ signal shop_loaded(groups: Array[ShopNet.Group], ok: bool)
 signal shop_claimed(claim: Dictionary, error: String)
 ## Flagi z panelu admina (#280) przyszły z serwera (`ok`) albo pobranie się nie udało (zostają stare).
 signal flags_loaded(ok: bool)
+## Poczta władcy (#411): wiadomości ze skrzynki albo `ok` = false (brak sieci, błąd).
+signal mail_loaded(messages: Array[MailNet.Message], ok: bool)
+## Odbiór nagrody z poczty (#411): MailNet.parse_claim albo kod błędu (`error`, pusty przy sukcesie).
+signal mail_claimed(claim: Dictionary, error: String)
 
 enum State { DISABLED, CONNECTING, ONLINE, OFFLINE }
 ## Jak skończyło się żądanie do Auth.
@@ -83,6 +87,8 @@ enum AttackCall { NONE, START, FINISH, LAUNCH, REPLAY, WAVE_START, WAVE_FINISH }
 enum ScoutCall { NONE, SEND, REPORTS }
 ## Żądanie sklepu w toku (#408).
 enum ShopCall { NONE, CATALOG, CLAIM }
+## Żądanie poczty w toku (#411).
+enum MailCall { NONE, INBOX, CLAIM, READ }
 
 ## Kod błędu bez odpowiedzi serwera (brak sieci, przekroczony czas, 408, 5xx): żądanie można ponowić.
 const NETWORK_ERROR := "network"
@@ -138,6 +144,14 @@ var _scout_call: int = ScoutCall.NONE
 ## Sklep w Targu (#408) idzie osobnym połączeniem, naraz jedno żądanie.
 var _shop: HTTPRequest
 var _shop_call: int = ShopCall.NONE
+## Poczta władcy (#411) idzie osobnym połączeniem, naraz jedno żądanie; odczyty czekają w kolejce.
+var _mail: HTTPRequest
+var _mail_call: int = MailCall.NONE
+var _mail_read_queue: Array[int] = []
+## Najwcześniejsze następne pobranie skrzynki (Time.get_ticks_msec): po połączeniu od razu, potem co REFRESH_S.
+var _mail_next_ticks := 0
+## Po błędzie sieci odczyt idzie ponownie najwcześniej o tej chwili (bez ponawiania co klatkę).
+var _mail_read_after := 0
 ## Polityka wersji (#336) idzie osobnym połączeniem, naraz jedno żądanie.
 var _version: HTTPRequest
 var _version_pending := false
@@ -182,6 +196,8 @@ var _failures_castle := 0
 ## Testy: żądania synchronizacji trafiają tu zamiast do sieci (call, method, path, body).
 var fake_transport := false
 var sent_requests: Array[Dictionary] = []
+## Testy: żądania poczty (#411) poza `sent_requests`, bo skrzynka pobiera się sama po połączeniu.
+var mail_requests: Array[Dictionary] = []
 ## Testy: pobrania flag (#280) poza `sent_requests`, żeby nie mieszały się z kolejnością synchronizacji.
 var flag_requests := 0
 var _sent_save_version := 0
@@ -242,6 +258,10 @@ func _ready() -> void:
 	_shop.timeout = TIMEOUT_S
 	add_child(_shop)
 	_shop.request_completed.connect(_on_shop_completed)
+	_mail = HTTPRequest.new()
+	_mail.timeout = TIMEOUT_S
+	add_child(_mail)
+	_mail.request_completed.connect(_on_mail_completed)
 	_version = HTTPRequest.new()
 	_version.timeout = TIMEOUT_S
 	add_child(_version)
@@ -262,6 +282,11 @@ func _process(delta: float) -> void:
 	var ticks := Time.get_ticks_msec()
 	if state == State.ONLINE and not _flags_pending and ticks >= _flags_next_ticks and flags.refresh_due(ticks):
 		load_flags()
+	if state == State.ONLINE and _mail_call == MailCall.NONE:
+		if not _mail_read_queue.is_empty() and ticks >= _mail_read_after:
+			_mail_send(MailCall.READ, MailNet.READ_PATH, MailNet.read_request(_mail_read_queue[0]))
+		elif ticks >= _mail_next_ticks:
+			load_mail()
 	if _push_wait > 0.0:
 		_push_wait -= delta
 		if _push_wait <= 0.0:
@@ -678,6 +703,84 @@ func _shop_send(call: int, path: String, body: Dictionary) -> bool:
 func _on_shop_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_shop(_shop_call, result, code, body.get_string_from_utf8())
+
+
+## Skrzynka poczty władcy (#411, `public.mail_inbox`); odpowiedź w `mail_loaded`. False: brak sieci albo inne
+## żądanie poczty jeszcze trwa.
+func load_mail() -> bool:
+	var ok := _mail_send(MailCall.INBOX, MailNet.INBOX_PATH, {})
+	if ok:
+		_mail_next_ticks = Time.get_ticks_msec() + RETRY_S[3] * 1000
+	return ok
+
+
+## Odbiór nagrody z wiadomości `message_id` (#411, Edge Function `mail_claim`); odpowiedź w `mail_claimed`.
+## False: brak sieci albo inne żądanie poczty jeszcze trwa.
+func claim_mail(message_id: int) -> bool:
+	return _mail_send(MailCall.CLAIM, MailNet.CLAIM_PATH, MailNet.claim_request(message_id))
+
+
+## Oznacza wiadomość jako przeczytaną na serwerze (#411); idzie w kolejce, gdy poczta jest zajęta albo offline.
+func mark_mail_read(message_id: int) -> void:
+	if message_id > 0 and not _mail_read_queue.has(message_id):
+		_mail_read_queue.append(message_id)
+	if _mail_call == MailCall.NONE:
+		_mail_send(MailCall.READ, MailNet.READ_PATH, MailNet.read_request(_mail_read_queue[0]))
+
+
+## Czy żądanie poczty jest w drodze.
+func is_mail_pending() -> bool:
+	return _mail_call != MailCall.NONE
+
+
+## Odczyty czekające na wysłanie (testy).
+func mail_reads_waiting() -> Array[int]:
+	return _mail_read_queue.duplicate()
+
+
+## Obsługa odpowiedzi poczty (bez sieci, wołana też z testów). Odczyt zdejmuje z kolejki dopiero odpowiedź
+## serwera, a brak sieci zostawia go na później.
+func handle_mail(call: int, result: int, code: int, body: String) -> void:
+	_mail_call = MailCall.NONE
+	match call:
+		MailCall.INBOX:
+			if outcome_of(result, code) != Outcome.OK:
+				mail_loaded.emit([] as Array[MailNet.Message], false)
+				return
+			_mail_next_ticks = Time.get_ticks_msec() + MailNet.REFRESH_S * 1000
+			mail_loaded.emit(MailNet.parse_inbox(SupabaseConfig.parse_json(body)), true)
+		MailCall.CLAIM:
+			var error := edge_error(result, code, body)
+			var claim := MailNet.parse_claim(SupabaseConfig.parse_json(body)) if error.is_empty() else {}
+			if error.is_empty() and claim.is_empty():
+				error = REJECTED_ERROR
+			mail_claimed.emit(claim, error)
+		MailCall.READ:
+			if outcome_of(result, code) == Outcome.NETWORK:
+				_mail_read_after = Time.get_ticks_msec() + RETRY_S[3] * 1000
+			elif not _mail_read_queue.is_empty():
+				_mail_read_queue.remove_at(0)
+
+
+func _mail_send(call: int, path: String, body: Dictionary) -> bool:
+	if _mail_call != MailCall.NONE or not is_online() or user_id().is_empty():
+		return false
+	_mail_call = call
+	if fake_transport:
+		mail_requests.append({"call": call, "path": path, "body": body})
+		return true
+	if _mail == null:
+		_mail_call = MailCall.NONE
+		return false
+	var err := _mail.request(config.url + path, rest_headers(), HTTPClient.METHOD_POST, JSON.stringify(body))
+	if err != OK:
+		handle_mail(call, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_mail_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_mail(_mail_call, result, code, body.get_string_from_utf8())
 
 
 ## Czy treść albo funkcja `key` ma być teraz widoczna (#280): flaga z serwera lub cache, inaczej stan domyślny

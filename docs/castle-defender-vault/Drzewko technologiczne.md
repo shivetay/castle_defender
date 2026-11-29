@@ -96,7 +96,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O3 | Fosa z kolcami | I | sucha fosa rani wrogów | O2 |
 | O4 | Częstokół | II | budynek Częstokół | O3 |
 | O5 | Hurdycje | II | drewniane ganki, +1 łucznik na odcinku muru | O1 |
-| O6 | Blanki i krenelaż | III | strzelcy na murze −25% obrażeń (Mur kurtynowy jest od poziomu 11 bez technologii, [[ADR/0025-budynki-epoki-iii-kamien-od-poziomu-11\|ADR 0025]]) | G6 |
+| O6 | Blanki i krenelaż | III | strzelcy na murze −25% obrażeń (Mur kurtynowy jest od poziomu 11 bez technologii, [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11\|ADR 0026]]) | G6 |
 | O7 | Brona i most zwodzony | III | nowa brama, zamyka się podczas ataku | O6 |
 | O8 | Baszta okrągła | III | budynek Baszta okrągła | O6 |
 | O9 | Machikuły | III | smoła i kamienie pod murem | O5, O6 |

@@ -3,11 +3,13 @@ extends Node2D
 ## Władca i jego perki (#32, #308) po dotknięciu portretu w HUD-zie, na przyciemnionym zamku: gracz, zamek,
 ## perk wrodzony władcy, perk z technologii, który teraz działa, i 4 linie perków z technologiami
 ## kolejnych poziomów. Perka nie wybiera się tu z listy: odblokowuje go badanie (RulerPerks), więc wiersze
-## linii tylko pokazują stan (wybrana, zablokowana, do zbadania). Dotyk obsługuje tylko Zamknij.
+## linii tylko pokazują stan (wybrana, zablokowana, do zbadania). Dotyk obsługują Poczta (#411, ze zwojem, gdy są
+## nowe wiadomości) i Zamknij.
 
 signal closed
+signal mail_pressed
 
-enum Target { NONE = -1, CLOSE = 100 }
+enum Target { NONE = -1, CLOSE = 100, MAIL = 101 }
 
 const ROW_Y := 64
 const ROW_H := 13
@@ -15,6 +17,7 @@ const GAP := 2
 const ROW_W := 248.0
 const BUTTON_SIZE := Vector2(76, 14)
 const CLOSE_LABEL := "Zamknij"
+const MAIL_LABEL := "Poczta"
 const INNATE_LINE := "Perk władcy: %s"
 const TECH_LINE := "Perk z badań: %s"
 const NO_TECH_PERK := "brak"
@@ -28,6 +31,8 @@ var player_line := ""
 var innate_text := ""
 var research: Research
 var age := 0
+## Nowe wiadomości w poczcie (zwój na przycisku Poczta).
+var mail_news := false
 var _pressed: int = Target.NONE
 
 
@@ -52,8 +57,13 @@ static func line_rect(view: Vector2, i: int) -> Rect2:
 
 
 static func close_rect(view: Vector2) -> Rect2:
-	return Rect2(Vector2(floorf((view.x - BUTTON_SIZE.x) / 2.0),
-			ROW_Y + RulerPerks.LINES.size() * (ROW_H + GAP) + 4), BUTTON_SIZE)
+	return Rect2(Vector2(floorf(view.x / 2.0) + 2, ROW_Y + RulerPerks.LINES.size() * (ROW_H + GAP) + 4), BUTTON_SIZE)
+
+
+## Poczta (#411) na lewo od Zamknij.
+static func mail_rect(view: Vector2) -> Rect2:
+	var c := close_rect(view)
+	return Rect2(Vector2(floorf(view.x / 2.0) - 2 - BUTTON_SIZE.x, c.position.y), BUTTON_SIZE)
 
 
 ## Linia z perkiem z technologii, który działa w zamku z epoki `castle_age`.
@@ -80,12 +90,19 @@ static func row_label(r: Research, line: int) -> String:
 
 
 func target_at(p: Vector2, view: Vector2) -> int:
-	return Target.CLOSE if close_rect(view).has_point(p) else Target.NONE
+	if close_rect(view).has_point(p):
+		return Target.CLOSE
+	if mail_rect(view).has_point(p):
+		return Target.MAIL
+	return Target.NONE
 
 
 func activate(t: int) -> void:
 	if t == Target.CLOSE:
 		close()
+	elif t == Target.MAIL:
+		visible = false
+		mail_pressed.emit()
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -132,3 +149,7 @@ func _draw() -> void:
 		var label := PixelFont._fit(row_label(research, i), w - 4)
 		Hud.paint_button(self, line_rect(view, i), label, chosen == i, chosen != -1 and chosen != i)
 	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	var mail := mail_rect(view)
+	Hud.paint_button(self, mail, MAIL_LABEL, _pressed == Target.MAIL, false)
+	if mail_news:
+		PixelIcons.draw_scroll(self, mail.position + Vector2(4, 4))

@@ -1,4 +1,4 @@
-# ADR 0025: Budynki epoki III w 9 PR-ach, kamień od poziomu 11
+# ADR 0026: Budynki epoki III w 9 PR-ach, kamień od poziomu 11
 
 - **Status:** przyjęty
 - **Data:** 2026-11-29
