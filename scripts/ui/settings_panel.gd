@@ -2,7 +2,7 @@ class_name SettingsPanel
 extends Node2D
 ## Ustawienia (#177) pod ikoną zębatki w kolumnie HUD-u, na przyciemnionym zamku. Gra startuje od razu
 ## w zamku (ekran tytułowy #360 pokazuje się tylko przy uruchomieniu), a PvE jest w Strażnicy. Tu jest język (polski, angielski
-## jako zapowiedź #64), dźwięk (zapowiedź), samouczek (#251: wyłączenie z potwierdzeniem, włączenie od razu),
+## jako zapowiedź #64), dźwięk (#475: klik i powiadomienia wł./wył.), samouczek (#251: wyłączenie z potwierdzeniem, włączenie od razu),
 ## powiadomienia (#30: przełączniki Ataki i Koniec budowy na osobnym ekranie),
 ## Zacznij od nowa z potwierdzeniem, link do Discorda (#360) i wersja gry. Gra działa offline z zapisem lokalnym. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
@@ -12,6 +12,8 @@ signal new_game_requested
 signal tutorial_changed(on: bool)
 ## Gracz przełączył powiadomienia (#30): o atakach (serwer) albo o końcu budowy (telefon).
 signal push_changed(attacks: bool, build: bool)
+## Gracz włączył albo wyłączył dźwięk (#475).
+signal sound_changed(on: bool)
 
 enum Screen { SETTINGS, CONFIRM, CONFIRM_TUTORIAL, NOTIFY }
 enum Target { NONE = -1, LANGUAGE, SOUND, NEW_GAME, CLOSE, CONFIRM_YES, CONFIRM_NO, TUTORIAL, DISCORD,
@@ -33,8 +35,9 @@ const TUTORIAL_CONFIRM_TEXT := TutorialPrompt.QUESTION
 const TUTORIAL_ON := "Samouczek: wł."
 const TUTORIAL_OFF := "Samouczek: wył."
 const TUTORIAL_YES := "Tak, wyłącz"
+const SOUND_ON := "Dźwięk: wł."
+const SOUND_OFF := "Dźwięk: wył."
 const LABELS := {
-	Target.SOUND: "Dźwięk: wkrótce",
 	Target.NEW_GAME: "Zacznij od nowa",
 	Target.DISCORD: CommunityLink.LABEL,
 	Target.CLOSE: "Zamknij",
@@ -53,7 +56,6 @@ const PUSH_UNAVAILABLE := "Powiadomienia działają w grze na Androidzie"
 ## Języki do wyboru (#64). Na razie gra mówi tylko po polsku, angielski to zapowiedź.
 const LANGUAGES: Array[String] = ["polski", "English"]
 const ENGLISH_LATER := "English: wkrótce, na razie po polsku"
-const SOUND_LATER := "Dźwięk dojdzie w kolejnych wersjach"
 const OFFLINE_NOTE := "Gra offline, zapis na telefonie"
 ## Stan połączenia z serwerem (#22) według SupabaseClient.State: DISABLED, CONNECTING, ONLINE, OFFLINE.
 const NET_NOTES: Array[String] = [
@@ -67,6 +69,8 @@ var screen := Screen.SETTINGS
 var language := 0
 ## Czy samouczek jest włączony (ustawia go main.gd z profilu).
 var tutorial_on := true
+## Czy dźwięk jest włączony (#475); ustawia go main.gd z profilu.
+var sound_on := true
 ## Przełączniki powiadomień (#30); ustawia je main.gd z profilu.
 var push_attacks := true
 var push_build := true
@@ -128,6 +132,8 @@ func label(t: int) -> String:
 		return "Język: %s" % LANGUAGES[language]
 	if t == Target.TUTORIAL:
 		return TUTORIAL_ON if tutorial_on else TUTORIAL_OFF
+	if t == Target.SOUND:
+		return SOUND_ON if sound_on else SOUND_OFF
 	if t == Target.PUSH_ATTACKS:
 		return PUSH_ATTACKS_ON if push_attacks else PUSH_ATTACKS_OFF
 	if t == Target.PUSH_BUILD:
@@ -167,7 +173,8 @@ func activate(t: int) -> void:
 			if language != 0:
 				hint = ENGLISH_LATER
 		Target.SOUND:
-			hint = SOUND_LATER
+			sound_on = not sound_on
+			sound_changed.emit(sound_on)
 		Target.DISCORD:
 			hint = CommunityLink.open_discord()
 		Target.NEW_GAME:
@@ -223,6 +230,7 @@ func _input(event: InputEvent) -> void:
 	_pressed = Target.NONE
 	queue_redraw()
 	if was != Target.NONE and t == was:
+		SoundFx.click()
 		activate(was)
 
 
@@ -236,7 +244,7 @@ func _draw() -> void:
 	var rects := button_rects(view, screen)
 	var ts := targets(screen)
 	for i in rects.size():
-		Hud.paint_button(self, rects[i], label(ts[i]), _pressed == ts[i], ts[i] == Target.SOUND)
+		Hud.paint_button(self, rects[i], label(ts[i]), _pressed == ts[i], false)
 	if not hint.is_empty():
 		PixelFont.draw_centered(self, Rect2(0, rects[-1].end.y + 6, view.x, 10), hint, Palette.THATCH[2])
 	# stopka nad dolnym paskiem HUD-u, który prześwituje przez przyciemnienie

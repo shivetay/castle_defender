@@ -92,7 +92,7 @@ func test_layout_fits_the_screen() -> bool:
 			if i > 0:
 				assert_true(r.position.y > rects[i - 1].end.y, "bez nakładania")
 	for t: String in [SettingsPanel.TITLE.to_upper(), SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.ENGLISH_LATER,
-			SettingsPanel.SOUND_LATER, SettingsPanel.OFFLINE_NOTE, SettingsPanel.version_text(),
+			SettingsPanel.SOUND_ON, SettingsPanel.SOUND_OFF, SettingsPanel.OFFLINE_NOTE, SettingsPanel.version_text(),
 			CommunityLink.OPENING, CommunityLink.FAILED, SettingsPanel.NOTIFY_TITLE.to_upper(),
 			SettingsPanel.PUSH_UNAVAILABLE]:
 		assert_true(PixelFont.text_width(t) <= VIEW.x - 2 * Hud.CORNER_INSET, "„%s” mieści się na 320 px" % t)

@@ -214,6 +214,15 @@ static func write_push_switches(path: String, attacks: bool, build: bool) -> Err
 	return _write(path, {"push_attacks": attacks, "push_build": build})
 
 
+## Przełącznik Dźwięk w Ustawieniach (#475): klik i powiadomienia, domyślnie włączony. Tylko na telefonie.
+static func read_sound(path: String) -> bool:
+	return read(path).get("sound", true) != false
+
+
+static func write_sound(path: String, on: bool) -> Error:
+	return _write(path, {"sound": on})
+
+
 ## Usuwa profil (w testach).
 static func delete(path: String) -> void:
 	SaveGame.delete(path)

@@ -11,6 +11,7 @@ Logika gry w GDScript. Wejście aplikacji: `main.gd` (scena `scenes/main.tscn`).
 | `ui/` | HUD i panele (budowa, atak, obrona, badania, wojsko) |
 | `gfx/` | Proceduralne rysowanie i cache tekstur |
 | `camera/` | Pan/zoom kamery (gesty) |
+| `audio/` | Dźwięki interfejsu: klik i powiadomienie (#475) |
 | `net/` | Klient Supabase i synchronizacja PvP |
 | `server/` | Weryfikacja PvP headless (`VerifyJob`, bez sieci) |
 
