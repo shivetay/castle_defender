@@ -85,6 +85,12 @@ static func fit_plan(p: AttackPlan, count: int, units: Array[int] = []) -> void:
 		if o.squad >= 1 and o.squad <= count:
 			if o.squad <= units.size() and not AttackPlan.unit_can(o.manoeuvre, units[o.squad - 1]):
 				o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1])
+			if o.manoeuvre == AttackPlan.Manoeuvre.COVER and not escort_ok(o, count):
+				next_escort(o, count)  # Osłona (#106): osłaniany oddział zniknął z armii
+				if o.escort == 0:
+					o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1] if o.squad <= units.size() else -1)
+			if o.manoeuvre != AttackPlan.Manoeuvre.COVER:
+				o.escort = 0
 			keep.append(o)
 	p.orders = keep
 	for i in range(1, count + 1):
@@ -107,6 +113,22 @@ static func next_manoeuvre(m: int, current_age: int, research: Research = null, 
 		if AttackPlan.missing(cand, unit, current_age, research).is_empty():
 			return cand
 	return m
+
+
+## Czy osłaniany oddział Osłony `o` (#106) istnieje w armii z `squad_count` oddziałów i nie jest nią samą.
+static func escort_ok(o: AttackPlan.Order, squad_count: int) -> bool:
+	return o.escort >= 1 and o.escort <= squad_count and o.escort != o.squad
+
+
+## Następny osłaniany oddział Osłony (#106): kolejny numer po obecnym (bez siebie), po ostatnim pierwszy;
+## 0, gdy armia nie ma innego oddziału.
+static func next_escort(o: AttackPlan.Order, squad_count: int) -> void:
+	for step in range(1, squad_count + 1):
+		var cand := (o.escort + step - 1) % squad_count + 1
+		if cand != o.squad:
+			o.escort = cand
+			return
+	o.escort = 0
 
 
 ## Jednostka oddziału `squad` (od 1) albo -1.
@@ -229,7 +251,10 @@ static func retreat_text(percent: int) -> String:
 
 ## Opis rozkazu na pasku nad oddziałami: [manewr, start i odwrót].
 static func describe(o: AttackPlan.Order) -> Array[String]:
-	return [AttackPlan.MANOEUVRE_NAMES[o.manoeuvre], "Start: %s  Odwrót: %s" % [start_text(o), retreat_text(o.retreat_percent)]]
+	var name := AttackPlan.MANOEUVRE_NAMES[o.manoeuvre]
+	if o.manoeuvre == AttackPlan.Manoeuvre.COVER and o.escort > 0:
+		name = "Osłona oddziału %d" % o.escort
+	return [name, "Start: %s  Odwrót: %s" % [start_text(o), retreat_text(o.retreat_percent)]]
 
 
 ## Zasięg jednostki `unit` w kratkach, jak w bitwie (Battle.range_of): łucznicy z badaniem A2

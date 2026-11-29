@@ -18,7 +18,7 @@
 | A1 | Hartowane topory | I | wojownicy +15% obrażeń przeciw drewnu | — |
 | A2 | Łuk kompozytowy | I | łucznicy +20% zasięgu | — |
 | A3 | Pochodnie smolne | I | jednostka Podpalacz, manewr Podpalenie | — |
-| A21 | Ściana tarcz | I | jednostka Tarczownik | — |
+| A21 | Ściana tarcz | I | jednostka Tarczownik, manewr Osłona (od epoki II, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | — |
 | A4 | Taktyka oskrzydlenia | I | manewr Oskrzydlenie | A1 |
 | A5 | Drabiny oblężnicze | II | manewr Szturm z drabinami | A4 |
 | A6 | Taran okuty | II | jednostka Taran, manewr Taranowanie bramy | A1 |
@@ -103,6 +103,8 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O8 | Baszta okrągła | III | budynek Baszta okrągła | O6 |
 | O9 | Machikuły | III | smoła i kamienie pod murem | O5, O6 |
 | O10 | Fosa wodna | III | budynek Fosa wodna, zatrzymuje wieże oblężnicze | O3, O6 |
+| O26 | Odwody | III | zadanie obrony Rezerwa ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O6 |
+| O27 | Ostatnia linia | III | zadanie obrony Odwrót do donżonu ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O26 |
 | O11 | Otwory strzelnicze | IV | działa w basztach, budynek Baszta artyleryjska | A12 |
 | O12 | Barbakan | IV | budynek Barbakan | O7 |
 | O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule | O11 |

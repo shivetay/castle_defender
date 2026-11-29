@@ -190,6 +190,14 @@ w sekcji „Następny etap”.
   a także U2 Zielarstwo (I) i U3 Wiara (II, po U1). Efekty (budynki, jednostki, żelazo, ranni, morale) wejdą
   w osobnych ticketach. Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
   Migracja `iron_techs_age_three` powtarza drzewko na serwerze.
+- Manewry i zadania obrony epok II–III (#106, ADR 0030, część): manewr Osłona (epoka II, A21 Ściana tarcz,
+  piechota) idzie przy wskazanym oddziale tempem wolniejszego i bierze strzały wież i strzelców celujących do 2 kratek
+  od niej; Fałszywy atak (epoka III, nowa A11 Pozorowany odwrót) walczy 15 s pod wskazanym odcinkiem i wraca na start,
+  co liczy się jako wykonanie zadania. Zadania obrony Rezerwa (epoka III, nowa O26 Odwody: czeka przy donżonie, idzie
+  do wyłomu albo wroga na murze lub pod murem i wraca) i Odwrót do donżonu (epoka III, nowa O27 Ostatnia linia: po
+  pierwszym wyłomie albo wrogu w środku strzelcy na donżon, reszta pod niego). Liczby w `BattleConfig` (`COVER_*`,
+  `FEINT_S`, `THREAT_TICKS`) są tymczasowe. Wieża oblężnicza (#458), Wybicie wyłomu (#459) i Podkop (#460)
+  czekają na jednostki z #105.
 
 - `scripts/gfx/pixel_canvas.gd` (`PixelCanvas`): prymitywy rysowania w rzucie z góry: dach dwuspadowy,
   jednospadowy, namiotowy i czterospadowy (stóg), pomost z desek, stos bali, komin, proporzec, obwódka
@@ -1091,6 +1099,13 @@ Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_thr
 badanie epoki III od ręki). Starszy klient nie bada O5–O10, więc jego zapisy przechodzą jak dotąd. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
 `sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O7 Brona,
 O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe.
+Manewry Osłona i Fałszywy atak oraz zadania Rezerwa i Odwrót do donżonu (#106, ADR 0030) są w kodzie. Migracja
+`manoeuvres_age_three` (manewry 0..8 z kluczem `escort`, zadania obrony 0..9, A11/O26/O27 w drzewku) jest na projekcie
+`castle_defender` (29.11.2026, za zgodą właścicielki). Obecny klient ma dla manewrów 0–6 te same reguły, więc jego
+plany przechodzą jak dotąd. Zmiana bitwy wchodzi z nowym `sim_version`.
+Ta sama migracja dodaje wyzwalacz `attacks_check_plan_techs`: plan ataku z manewrem bez epoki albo technologii
+w zamku atakującego na serwerze dostaje `bad_plan` (dotąd sprawdzał to tylko klient, także dla A3–A6).
+Wieża oblężnicza, Wybicie wyłomu i Podkop (#458–#460) czekają na #105.
 Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać donżon 6 albo 11. Zmiana bitwy wchodzi z nowym
 `sim_version`.

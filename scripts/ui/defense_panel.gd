@@ -200,7 +200,7 @@ static func commander_text(p: DefensePlan, g: Generals) -> String:
 static func task_text(o: DefensePlan.Order, g: BuildGrid = null) -> String:
 	if o == null:
 		return AT_KEEP
-	if o.task == DefensePlan.Task.KEEP or o.task == DefensePlan.Task.GARRISON:
+	if o.task == DefensePlan.Task.KEEP or o.task == DefensePlan.Task.GARRISON or o.task == DefensePlan.Task.RESERVE:
 		return DefensePlan.TASK_NAMES[o.task]
 	if o.post == DefensePlan.NO_POST:
 		return "%s: dotknij mapy" % DefensePlan.TASK_NAMES[o.task]
@@ -275,6 +275,8 @@ func tap(grid: BuildGrid, cell: Vector2i) -> String:
 		return "Przy donżonie: zmień Zadanie, żeby wskazać miejsce"
 	if o != null and o.task == DefensePlan.Task.GARRISON:
 		return "Garnizon Dworu: zmień Zadanie, żeby wskazać miejsce"
+	if o != null and o.task == DefensePlan.Task.RESERVE:
+		return "Rezerwa czeka przy donżonie: zmień Zadanie, żeby wskazać miejsce"
 	if o != null and o.task == DefensePlan.Task.FIREFIGHT:
 		# Gaszenie pożarów (#35) wskazuje się Studnią: oddział czeka tuż przy niej
 		if id == 0 or grid.kinds[id] != BuildingTypes.Kind.WELL or grid.levels[id] < 1 \
@@ -373,15 +375,17 @@ func trap_describe() -> Array[String]:
 
 
 ## Zadania do wyboru dla oddziału klasy `unit_class` w epoce `current_age`, w kolejności przycisku
-## Zadanie. Reguły są w DefensePlan.task_options, z której korzysta też bitwa (#378).
-static func task_options(unit_class: int, current_age: int, has_well: bool = false) -> Array[int]:
-	return DefensePlan.task_options(unit_class, current_age, has_well)
+## Zadanie. Reguły są w DefensePlan.task_options, z której korzysta też bitwa (#378); Rezerwa i Odwrót do
+## donżonu (#106) tylko z badaniami `res`.
+static func task_options(unit_class: int, current_age: int, has_well: bool = false, res: Research = null) -> Array[int]:
+	return DefensePlan.task_options(unit_class, current_age, has_well, res)
 
 
 ## Następne zadanie oddziału: bez zadania (domyślne) pierwsze z listy, potem po kolei w kółko.
 ## Miejsce zostaje (Wypad bierze miejsce za bramą, a Gaszenie przy Studni dopiero z dotknięcia).
-static func next_task(o: DefensePlan.Order, unit_class: int = 0, current_age: int = 0, has_well: bool = false) -> int:
-	var options := task_options(unit_class, current_age, has_well)
+static func next_task(o: DefensePlan.Order, unit_class: int = 0, current_age: int = 0, has_well: bool = false,
+		res: Research = null) -> int:
+	var options := task_options(unit_class, current_age, has_well, res)
 	if o == null:
 		return options[0]
 	return options[(options.find(o.task) + 1) % options.size()]
@@ -468,7 +472,7 @@ func activate(t: int) -> void:
 			if selected_id() != 0:
 				var well := castle != null and castle.has_built(BuildingTypes.Kind.WELL)
 				var current := plan.order_for(selected_id())
-				var task := next_task(current, unit_class_of(selected), age, well)
+				var task := next_task(current, unit_class_of(selected), age, well, research)
 				var full := ""
 				if task == DefensePlan.Task.GARRISON and (recruitment == null
 						or not plan.garrison_fits(selected_id(), recruitment, castle)):
@@ -476,7 +480,7 @@ func activate(t: int) -> void:
 					full = "Garnizon pełny %s, " % garrison_text()
 					var skip := DefensePlan.Order.new()
 					skip.task = task
-					task = next_task(skip, unit_class_of(selected), age, well)
+					task = next_task(skip, unit_class_of(selected), age, well, research)
 				var o := plan.set_task(selected_id(), task)
 				if not full.is_empty():
 					changed.emit("%sOddział %d: %s" % [full, selected + 1, task_text(o, castle)])
@@ -487,7 +491,7 @@ func activate(t: int) -> void:
 				if o.task == DefensePlan.Task.SORTIE or o.task == DefensePlan.Task.FIREFIGHT:
 					o.post = DefensePlan.NO_POST  # brama albo Studnia do wskazania
 				elif castle != null and o.post != DefensePlan.NO_POST \
-						and not DefensePlan.order_allowed(castle, o, unit_class_of(selected), age):
+						and not DefensePlan.order_allowed(castle, o, unit_class_of(selected), age, research):
 					o.post = DefensePlan.NO_POST  # np. kratka muru po zmianie Obrony murów na Patrol (#399)
 				changed.emit("Oddział %d: %s" % [selected + 1, task_text(o, castle)])
 		Target.CLEAR:
