@@ -5,8 +5,8 @@ extends TestCase
 ## co w grze; test składa je z klas gry i szuka w komentarzu i w funkcji migracji.
 
 const MIGRATION := "res://supabase/migrations/20261124150000_army_research_goods_sanity.sql"
-## Najnowsza wersja `private.tech_tree` (#388: G5 Młyn wodny w epoce II).
-const TREE_MIGRATION := "res://supabase/migrations/20261127160000_mill.sql"
+## Najnowsza wersja `private.tech_tree` (#442: O5–O10) i czasy badań z epoką III.
+const TREE_MIGRATION := "res://supabase/migrations/20261129120000_defense_techs_age_three.sql"
 ## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 
@@ -67,7 +67,8 @@ func test_tech_tree_matches_game() -> bool:
 ## (tests/test_research_fixed_cost.gd); tu zostaje sprawdzenie liczby badaczy.
 func test_research_time_matches_game() -> bool:
 	var sql := _sql()
-	assert_true(sql.contains("BASE_TIME_S = %s" % str(ResearchConfig.BASE_TIME_S)), "czasy epok w komentarzu")
+	var tree := FileAccess.get_file_as_string(TREE_MIGRATION)
+	assert_true(tree.contains("BASE_TIME_S = %s" % str(ResearchConfig.BASE_TIME_S)), "czasy epok w komentarzu")
 	assert_true(sql.contains("RESEARCHERS = %d" % ResearchConfig.RESEARCHERS), "jeden badacz")
 	return true
 
