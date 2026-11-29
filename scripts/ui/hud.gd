@@ -614,6 +614,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if t != was:
 		return
+	SoundFx.click()
 	_activate(was)
 
 

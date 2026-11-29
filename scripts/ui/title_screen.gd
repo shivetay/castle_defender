@@ -86,6 +86,7 @@ func _input(event: InputEvent) -> void:
 	_pressed = Target.NONE
 	queue_redraw()
 	if was != Target.NONE and t == was:
+		SoundFx.click()
 		activate(was)
 
 

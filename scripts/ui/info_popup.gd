@@ -75,6 +75,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if not touch.pressed:
+		SoundFx.click()
 		close()
 
 

@@ -75,6 +75,7 @@ var recruit_panel: RecruitPanel
 var research_panel: ResearchPanel
 ## Ustawienia (#177) pod zębatką w kolumnie HUD-u.
 var settings_panel: SettingsPanel
+var sound: SoundFx
 ## Konto gracza w Supabase (#22); bez konfiguracji albo sieci gra działa offline.
 var net: SupabaseClient
 ## Zamek właśnie wrócił z serwera (#23); zmienna statyczna przetrwa przeładowanie sceny.
@@ -476,6 +477,12 @@ func _ready() -> void:
 	settings_panel.push_attacks = PlayerProfile.read_push_attacks(PlayerProfile.PATH)
 	settings_panel.push_build = PlayerProfile.read_push_build(PlayerProfile.PATH)
 	settings_panel.push_changed.connect(_on_push_switches)
+	# dźwięki interfejsu (#475): klik i powiadomienie, przełącznik w Ustawieniach
+	sound = SoundFx.new()
+	sound.enabled = PlayerProfile.read_sound(PlayerProfile.PATH)
+	add_child(sound)
+	settings_panel.sound_on = sound.enabled
+	settings_panel.sound_changed.connect(_on_sound_changed)
 	if identity != null:
 		hud.ruler_id = identity.ruler
 	else:
@@ -901,7 +908,8 @@ func _tick() -> void:
 		if o.kind == BuildingTypes.Kind.MANOR and Ages.is_age_step(o.level):
 			_on_new_age(now)
 	# koniec badania to zmiana trwającego kodu (poziom doktryny był zbadany już wcześniej)
-	if not researching.is_empty() and research.active != researching and research.is_done(researching):
+	var research_done := not researching.is_empty() and research.active != researching and research.is_done(researching)
+	if research_done:
 		hud.message = "Zbadano: %s" % ResearchPanel.title_of(research, researching)
 		_save()
 	if research_panel != null:
@@ -916,6 +924,9 @@ func _tick() -> void:
 	# głód na końcu, żeby „Ukończono” ani „Wyszkolono” z tej samej klatki go nie przykryły
 	if not deserted.is_empty():
 		hud.message = "Głód: z armii odeszło %d (brak żywności)" % deserted.size()
+	# jedno powiadomienie na klatkę z budową, badaniem, szkoleniem albo głodem (#475)
+	if not done.is_empty() or research_done or not trained.is_empty() or not deserted.is_empty():
+		SoundFx.notify()
 	if not trained.is_empty():
 		_save()
 	var scouted := scouting.update(now, recruitment)
@@ -924,6 +935,7 @@ func _tick() -> void:
 	_poll_verify()
 	if scouted != null:
 		hud.message = Scouting.report_text(scouted)
+		SoundFx.notify()
 		_save()
 	if target_picker != null and target_picker.visible:
 		_refresh_scout_lines()
@@ -932,6 +944,7 @@ func _tick() -> void:
 	if _has_ready_seal_house():
 		checked = seal_check.update(now, grid)
 		if checked:
+			SoundFx.notify()
 			seal_check.prune(grid)
 			if seal_check.gaps.is_empty():
 				hud.message = "Obrona szczelna"
@@ -1901,6 +1914,7 @@ func _finish_attack(b: Battle) -> void:
 	# wynik jest w oknie, więc pasek komunikatu go nie powtarza (review #194)
 	hud.message = ""
 	hud.overlay = true
+	SoundFx.notify()
 	result_panel.show_result(result, got, fallen, unlock)
 	_save()
 
@@ -2046,6 +2060,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 		note = AttackFinish.error_note(error)
 	hud.message = ""
 	hud.overlay = true
+	SoundFx.notify()
 	result_panel.show_result(r, got, _finish_fallen, note)
 	_save()
 	if error.is_empty() and status == AttackFinish.FINISHED:
@@ -2162,6 +2177,7 @@ func _verify_resolved(e: VerifyWait.Entry, finish: Dictionary) -> void:
 		server.loot = loot.duplicate()
 		hud.message = ""
 		hud.overlay = true
+		SoundFx.notify()
 		result_panel.show_result(server, loot.duplicate(), 0, VerifyWait.RESOLVED_NOTE)
 	else:
 		hud.message = message
@@ -2186,6 +2202,7 @@ func _verify_confirmed(e: VerifyWait.Entry, finish: Dictionary, corrected: bool)
 		server.loot = loot.duplicate()
 		hud.message = ""
 		hud.overlay = true
+		SoundFx.notify()
 		result_panel.show_result(server, loot.duplicate(), e.fallen, VerifyWait.CORRECTED_NOTE)
 	else:
 		hud.message = VerifyWait.CORRECTED_NOTE if corrected else message
@@ -2496,6 +2513,7 @@ func _on_defense_reports(reports: Array[DefenseLog.Report], ok: bool) -> void:
 	if newest > _noticed_s and _can_show_notice():
 		_noticed_s = newest
 		defense_notice.open(DefenseNotice.text(fresh))
+		SoundFx.notify()
 		hud.overlay = true
 	hud.queue_redraw()
 
@@ -2928,6 +2946,15 @@ func _write_push_consent(consent: int) -> void:
 	var err := PlayerProfile.write_push_consent(PlayerProfile.PATH, consent, _now_s())
 	if err != OK:
 		push_warning("Nie udało się zapisać zgody na powiadomienia: %s" % error_string(err))
+
+
+## Przełącznik Dźwięk w Ustawieniach (#475): zapisany w profilu, działa od razu.
+func _on_sound_changed(on: bool) -> void:
+	sound.enabled = on
+	var err := PlayerProfile.write_sound(PlayerProfile.PATH, on)
+	if err != OK:
+		push_warning("Nie udało się zapisać ustawienia dźwięku: %s" % error_string(err))
+	hud.message = "Dźwięk włączony" if on else "Dźwięk wyłączony"
 
 
 ## Włączenie albo wyłączenie samouczka (okno z pytaniem albo Ustawienia).

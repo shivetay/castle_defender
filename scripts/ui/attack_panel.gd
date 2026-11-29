@@ -228,6 +228,7 @@ func _input(event: InputEvent) -> void:
 		var was_row := _pressed
 		_pressed = Target.NONE
 		if hit != Target.NONE and hit == was_row:
+			SoundFx.click()
 			if picks[row] == MORE:
 				next_page()
 			else:
@@ -270,6 +271,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if t == was:
+		SoundFx.click()
 		activate(was)
 
 
