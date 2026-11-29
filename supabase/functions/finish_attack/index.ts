@@ -9,6 +9,12 @@
 // Potem zapisuje zniszczone budynki obrońcy (#99, `public.record_destroyed`, migracja *_attack_ruins.sql),
 // z których obrońca odbudowuje zamek. Odrzucona lista nie cofa wyniku: obrońca ma wtedy po prostu mniej ruin.
 // Na końcu, w tle, push do obrońcy (#30, `_shared/fcm.ts`): raz na atak, błąd FCM nie zmienia odpowiedzi.
+// #431 (ADR 0018): treść z samym `attack_id` (bez `result`) to pytanie o sam status własnego ataku
+// (`public.attack_status`, migracja *_attack_status.sql); niczego nie zapisuje w ataku. Odpowiedź:
+// `{"status":"verifying","result":null,"loot":null}`, `{"status":"finished","result":…,"loot":[…]}` (wynik i łup
+// z serwera), `{"status":"failed"}` albo `{"status":"abandoned"}`; cudzy albo nieznany atak: `404 attack_not_found`.
+// Tak telefon poznaje wynik bitwy przerwanej zamknięciem gry, którą rozstrzygnął worker. Starszy klient zawsze
+// wysyła `result`, więc dla niego nic się nie zmienia.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -79,6 +85,13 @@ Deno.serve(async (req) => {
   if (typeof b.attack_id !== "string" || !UUID.test(b.attack_id)) {
     return json({ error: "bad_attack" }, 400);
   }
+  if (b.result === undefined) {
+    // #431: sam status; reszta pól (łup, ocaleli, ruiny) należy tylko do wysłania wyniku
+    if (Object.keys(b).length !== 1) {
+      return json({ error: "unknown_field" }, 400);
+    }
+    return await status(req, supabaseUrl, serviceKey, userData.user.id, b.attack_id);
+  }
   // kształt i zakresy sprawdza end_attack; tu tylko typy i rozmiar żądania
   if (typeof b.result !== "object" || b.result === null || Array.isArray(b.result)) {
     return json({ error: "bad_result" }, 400);
@@ -147,6 +160,37 @@ Deno.serve(async (req) => {
   // bez czasu tarczy obrońcy: atakujący go nie potrzebuje
   return json({ status: row.status, result: row.result, loot: row.loot });
 });
+
+// #431: status własnego ataku bez zapisu w ataku. Push do obrońcy przy `finished` jak po zwykłym wyniku: porzucony
+// atak rozstrzygnięty przez worker nie ma innego żądania atakującego, a attack_push_claim wysyła go najwyżej raz
+// (tylko zakończony atak na gracza ze skutkami, wołany przez jego atakującego), więc ponowione odpytanie nic nie dubluje.
+async function status(req: Request, url: string, serviceKey: string, attacker: string, attack: string): Promise<Response> {
+  const admin = createClient(url, serviceKey);
+  if (await clientOutdated(req, admin)) {
+    return json({ error: "update_required" }, 426);
+  }
+  const { data, error } = await admin.rpc("attack_status", { p_attacker: attacker, p_attack: attack });
+  if (error) {
+    console.error("attack_status rpc", error.code);
+    return json({ error: "finish_failed" }, 500);
+  }
+  const row = Array.isArray(data) ? data[0] : null;
+  if (!row) {
+    return json({ error: "attack_not_found" }, ERRORS.attack_not_found);
+  }
+  switch (row.status) {
+    case "verifying":
+      return json({ status: "verifying", result: null, loot: null });
+    case "failed":
+    case "abandoned":
+      return json({ status: row.status });
+    case "finished":
+      EdgeRuntime.waitUntil(notifyDefender(admin, attacker, attack));
+      return json({ status: "finished", result: row.result, loot: row.loot });
+  }
+  console.error("attack_status unknown status");
+  return json({ error: "finish_failed" }, 500);
+}
 
 // Kod błędu z `raise exception '<kod>'`; PostgREST może dodać prefiks albo przenieść treść do details.
 function known(error: { code?: string; message?: string; details?: string }): string | null {

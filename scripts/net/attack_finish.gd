@@ -30,16 +30,26 @@ static func request(attack_id: String, result: BattleResult, squads: int, alive:
 			"destroyed": destroyed}
 
 
+## Zapytanie o sam status ataku (#431): samo id, bez wyniku. Serwer niczego nie zmienia i odpowiada statusem
+## własnego ataku: `verifying` (w toku albo czeka na worker), `finished` (wynik i łup z serwera), `failed`
+## albo `abandoned` (porzucony bez weryfikacji). Tak telefon poznaje wynik bitwy przerwanej zamknięciem gry,
+## którą rozstrzygnął worker (ADR 0018).
+static func status_request(attack_id: String) -> Dictionary:
+	return {"attack_id": attack_id}
+
+
 ## Statusy odpowiedzi (#417, ADR 0023): wynik przyjęty, wynik czeka na weryfikację na serwerze (enforce)
-## i weryfikacja się nie udała (bez łupu).
+## i weryfikacja się nie udała (bez łupu). `abandoned` tylko w odpowiedzi na sam status (#431).
 const FINISHED := "finished"
 const VERIFYING := "verifying"
 const FAILED := "failed"
+const ABANDONED := "abandoned"
 
 
 ## Odpowiedź serwera: `{"status", "loot", "result"}`. Przy `finished` łup przyjęty przez serwer
 ## (w kolejności EconomyConfig.Res) i wynik serwera (null, gdy serwer go nie podał); przy `verifying` wynik
-## z telefonu i pusty łup (łup przyjdzie po weryfikacji); przy `failed` bez łupu i wyniku. Pusty słownik =
+## z telefonu i pusty łup (łup przyjdzie po weryfikacji; w odpowiedzi na sam status jawny `"result": null`,
+## bo wyniku z telefonu nie ma, #431); przy `failed` i `abandoned` bez łupu i wyniku. Pusty słownik =
 ## odpowiedź niepełna. Sam łup do magazynu dolicza odpowiedź na zapis zamku (`loot_applied`).
 static func parse_response(data: Variant) -> Dictionary:
 	if not data is Dictionary:
@@ -48,9 +58,11 @@ static func parse_response(data: Variant) -> Dictionary:
 	var status := str(d.get("status", ""))
 	var none: Array[int] = []
 	match status:
-		FAILED:
-			return {"status": FAILED, "loot": none, "result": null}
+		FAILED, ABANDONED:
+			return {"status": status, "loot": none, "result": null}
 		VERIFYING:
+			if d.has("result") and d["result"] == null:
+				return {"status": VERIFYING, "loot": none, "result": null}
 			var claimed := DefenseLog.parse_result(d.get("result"))
 			if claimed == null:
 				return {}

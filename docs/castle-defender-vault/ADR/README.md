@@ -34,6 +34,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0025-poczta-wladcy\|0025]] | Poczta władcy: wiadomości i nagrody z panelu admina | przyjęty | #411, #422 |
 | [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11\|0026]] | Budynki epoki III w 9 PR-ach, kamień od poziomu 11 | przyjęty | #103 |
 | [[ADR/0027-donzon-rosnie-z-epoka\|0027]] | Donżon rośnie z epoką | przyjęty | #103 |
+| [[ADR/0028-raport-ataku-rozstrzygnietego-przez-serwer\|0028]] | Raport o ataku rozstrzygniętym przez serwer | przyjęty | #431 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396).
 Przy #402 i #409 oba PR-y chciały **0012**: **0012** zostaje dla powiadomień push (#402), premie szkolenia, fosy i Kopca epoki II to **0013** (#409). Sklep w Targu (#408) to **0014**, a postęp kampanii botów (#386, #415) to **0015**. Weryfikacja botów (#423) i Obrona murów (#424) chciały **0016**: Obrona murów to **0017**. Flagi z panelu admina (#430) i czekanie klienta na wynik weryfikacji (#434) chciały **0021**, a potem z Epoką III (#435) **0022**: czekanie na wynik to **0023**. Poczta władcy (#438) chciała **0023**, a potem z falami PvE (#437) **0024**: poczta to **0025**. Budynki epoki III (#439) chciały **0025**: to **0026**, a donżon z epoką (#441) to **0027**. Wgrana migracja `20261128210000_mail.sql` w komentarzach nadal mówi „ADR 0024”. Wgrana migracja `20261128180000_finish_failed_status.sql` w komentarzach nadal mówi „ADR 0022”.
