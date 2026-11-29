@@ -246,7 +246,15 @@ func test_manoeuvre_picker() -> bool:
 	var right := VIEW.x - Hud.CORNER_INSET
 	var r := Research.new()
 	for u in UnitTypes.count():
-		assert_true(AttackPanel.pick_list(u).size() <= AttackPanel.PICK_ROWS, "%d: lista mieści się" % u)
+		var all := AttackPanel.pick_list(u)
+		var seen: Array[int] = []
+		for page in AttackPanel.page_count(all.size()):
+			var rows := AttackPanel.page_rows(all, page)
+			assert_true(rows.size() <= AttackPanel.PICK_ROWS, "%d: strona %d mieści się" % [u, page])
+			for m in rows:
+				if m != AttackPanel.MORE:
+					seen.append(m)
+		assert_eq(seen, all, "%d: każdy manewr na którejś stronie" % u)
 	assert_eq(AttackPanel.pick_list(U.WAGON), [M.CONVOY] as Array[int], "Wóz: sam Tabor")
 	assert_true(not AttackPanel.pick_list(U.PEASANT).has(M.CONVOY), "inni bez Taboru")
 	for i in AttackPanel.PICK_ROWS:
