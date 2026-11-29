@@ -21,7 +21,7 @@
 --   MANOEUVRE_AGE = [0, 0, 0, 0, 1, 1, 0, 1, 2]
 --   MANOEUVRE_TECH = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11"]
 --   Badania i epoka nie cofają się w grze, więc uczciwy plan z gry zawsze przechodzi;
-, więc tu nie ma nic z bitwy. Starszy klient
+-- Bitwę liczy worker weryfikacji packiem nowego `sim_version` (ADR 0008), więc tu nie ma nic z bitwy. Starszy klient
 -- nie zna nowych manewrów, zadań ani technologii, więc jego zapisy i plany przechodzą jak dotąd. Nowych danych
 -- o graczu nie ma. Migrację wgrywa właścicielka razem z wydaniem klienta z #106.
 --
