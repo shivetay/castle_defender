@@ -1,5 +1,5 @@
 extends TestCase
-## Poczta władcy (#411, ADR 0024): skrzynka z serwera (niezaufana: tekst ze znaków fontu, długości, nagrody
+## Poczta władcy (#411, ADR 0025): skrzynka z serwera (niezaufana: tekst ze znaków fontu, długości, nagrody
 ## w granicach, najwyżej 30 wiadomości), zwój nowych wiadomości, stan wierszy i odbioru, układ panelu na ekranie
 ## 320×180, odpowiedzi w kliencie (skrzynka, odbiór, kolejka odczytów) i liczby z migracji `*_mail.sql`.
 

@@ -47,7 +47,7 @@ Na jednym projekcie nie da się jednocześnie „swobodnie migrować” i „trz
 | Ścieżka w repo | Rola |
 | --- | --- |
 | `supabase/migrations/` | SQL: schemat, RLS, granty, RPC `private.*` |
-| `supabase/functions/` | Edge Functions (`launch_attack`, `finish_attack`, `defense_history`, `mail_claim` z [[ADR/0024-poczta-wladcy|ADR 0024]], …) |
+| `supabase/functions/` | Edge Functions (`launch_attack`, `finish_attack`, `defense_history`, `mail_claim` z [[ADR/0025-poczta-wladcy|ADR 0025]], …) |
 | `supabase/tests/database/` | pgTAP (RLS i sanity); CI job „Testy bazy” |
 
 Rutyna po merge feature’a, który rusza backend (na **staging**):
@@ -80,6 +80,7 @@ Worker Godot headless + Python (`server/verifier/`): odtwarza bitwę i woła
 | Porzucone ataki | atak z zatwierdzonym planem porzucony w `shadow` / `enforce` idzie do kolejki, a wynik workera zamyka go jako `finished`; `claim_verification` sam porzuca ataki starsze niż 10 min ([[ADR/0018-porzucony-atak-rozstrzyga-serwer\|ADR 0018]]) |
 | Klient w `enforce` | telefon czeka na `finish_attack` ze statusem `verifying` / `failed` i odpytuje ponownie; bot odblokowuje się po potwierdzeniu serwera. Przed włączeniem `enforce` potrzebne są EF z #417 i wyższy `min_code` ([[ADR/0023-klient-czeka-na-wynik-weryfikacji|ADR 0023]]) |
 | `army_losses_min_sim` | próg wersji, od której straty armii odejmuje serwer (`0` = wyłączone, domyślnie); włączyć po wdrożeniu migracji i Edge Functions ([[ADR/0019-straty-armii-liczy-serwer\|ADR 0019]]) |
+| Fale PvE | nie idą do workera: wynik `won` z telefonu, nagroda raz na falę i konto (`end_wave`, #288). Ryzyko przyjęte na MVP; wariant twardy, gdy fale staną się powtarzalne, nagroda przestanie być jednorazowa albo suma nagród przekroczy 2× obecną ([[ADR/0024-fale-pve-limit-ekonomiczny\|ADR 0024]]) |
 
 Ryzyka: stagingowy worker piszący do prod; pack bez wiersza `sim_versions` → `unsupported_version`
 / ataki `failed`; wspólne hasło między projektami.

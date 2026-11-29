@@ -1,6 +1,6 @@
 class_name MailNet
 extends RefCounted
-## Poczta władcy (#411, ADR 0024): kontrakt skrzynki (`public.mail_inbox`, REST RPC), oznaczania jako przeczytane
+## Poczta władcy (#411, ADR 0025): kontrakt skrzynki (`public.mail_inbox`, REST RPC), oznaczania jako przeczytane
 ## (`public.mail_mark_read`) i odbioru nagrody (Edge Function `mail_claim`). Wiadomości pisze właścicielka w panelu
 ## admina, więc treść z serwera jest niezaufana: tekst przechodzi przez znaki fontu (nieznane jako „?”), długości
 ## i nagrody są przycinane do granic z migracji, a skrzynka ma najwyżej INBOX_MAX wiadomości. Nagrodę dopisuje
