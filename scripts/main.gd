@@ -894,7 +894,7 @@ func _tick() -> void:
 	if not deserted.is_empty():
 		_save()
 	for o in done:
-		hud.message = "Ukończono: %s, poziom %s" % [BuildingTypes.NAMES[o.kind], Ages.short_level(o.level)]
+		hud.message = "Ukończono: %s, poziom %s" % [BuildingTypes.name_of(o.kind, research, o.level), Ages.short_level(o.level)]
 		if o.kind == BuildingTypes.Kind.MANOR and Ages.is_age_step(o.level):
 			_on_new_age(now)
 	# koniec badania to zmiana trwającego kodu (poziom doktryny był zbadany już wcześniej)
@@ -3110,7 +3110,7 @@ func _refresh_card() -> void:
 				else Hud.missing_tokens(BuildConfig.segment_cost(kind, level + 1, length), economy.amounts)
 	hud.card_needs = upgrade_needs(kind, level, grid.manor_level(), pending, research)
 	hud.card_needs_ok = upgrade_needs_ok(kind, level, grid.manor_level(), pending, research)
-	hud.show_card(segment_title(BuildingTypes.name_of(kind, research), length), status, can_upgrade, pending,
+	hud.show_card(segment_title(BuildingTypes.name_of(kind, research, level), length), status, can_upgrade, pending,
 			middle_enabled)
 	queue_redraw()
 

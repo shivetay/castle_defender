@@ -139,7 +139,7 @@ static func build_plan(queue: BuildQueue, now_ms: int, research: Research = null
 		n.slot = out.size()
 		n.delay_s = delay_s
 		n.title = BUILD_TITLE
-		n.body = "%s (poz. %d)" % [BuildingTypes.name_of(o.kind, research), o.level]
+		n.body = "%s (poz. %d)" % [BuildingTypes.name_of(o.kind, research, o.level), o.level]
 		out.append(n)
 	return out
 

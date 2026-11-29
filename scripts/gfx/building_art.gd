@@ -94,6 +94,13 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	var mirror := ln == Lean.EAST
 	if mirror:
 		ln = Lean.WEST
+	if AgeIiiBuildingArt.draws(kind, level):
+		# kamienne budowle epoki III (#103, ADR 0026): własny rysunek na każdym poziomie 11–15
+		AgeIiiBuildingArt.draw(img, kind, Ages.local_level(level), mask, v, state)
+		_apply_state(img, kind, state, mask, level)
+		if has_outline(kind):
+			_outline_and_light(img)
+		return img
 	match kind:
 		BuildingTypes.Kind.RAMPART:
 			_draw_rampart(img, lv, mask, state)
@@ -223,9 +230,11 @@ static func _edge(f: PackedByteArray, mask: int, t: int, x: int, y: int) -> int:
 	return 0
 
 
-## Grubość odcinka umocnienia na ziemi w pikselach.
-static func wall_thickness(kind: int) -> int:
-	return 4 if kind == BuildingTypes.Kind.RAMPART else 2
+## Grubość odcinka umocnienia na ziemi w pikselach. Mur kurtynowy (Palisada od poziomu 11) jest gruby jak wał.
+static func wall_thickness(kind: int, level: int = 0) -> int:
+	if kind == BuildingTypes.Kind.RAMPART or AgeIiiBuildingArt.draws(kind, level):
+		return AgeIiiBuildingArt.WALL_T
+	return 2
 
 
 ## Czy piksel leży w wyrwie: bloki 2×2 wybrane przez hash2, blok w środku kratki pęka zawsze,
@@ -998,8 +1007,10 @@ static func shadow_offset(kind: int) -> Vector2i:
 
 ## Cztery stany zniszczeń. Pęknięcia: ciemne rysy z hash2. Wyrwa: pęknięcia plus wyłom
 ## w sylwetce (w umocnieniach rysuje go już _wall_heights). Gruz: zostaje rumowisko na kratkach
-## budynku. Wzór jest deterministyczny, więc ten sam stan zawsze wygląda tak samo.
-static func _apply_state(img: Image, kind: int, state: int, mask: int) -> void:
+## budynku, z kamienia budowli epoki III (`level` 11–15, ADR 0026). Wzór jest deterministyczny, więc ten sam
+## stan zawsze wygląda tak samo.
+static func _apply_state(img: Image, kind: int, state: int, mask: int, level: int = 0) -> void:
+	var stone := AgeIiiBuildingArt.draws(kind, level)
 	match state:
 		BuildingTypes.State.CRACKED:
 			_draw_cracks(img, kind)
@@ -1009,9 +1020,9 @@ static func _apply_state(img: Image, kind: int, state: int, mask: int) -> void:
 			_draw_cracks(img, kind)
 		BuildingTypes.State.RUBBLE:
 			if BuildingTypes.is_wall(kind):
-				_wall_rubble(img, kind, mask)
+				_wall_rubble(img, kind, mask, level)
 			else:
-				_building_rubble(img, kind)
+				_building_rubble(img, kind, stone)
 
 
 static func _opaque(img: Image, x: int, y: int) -> bool:
@@ -1083,9 +1094,13 @@ static func _carve_breach(img: Image, kind: int) -> void:
 				img.set_pixel(x, edge, Palette.SHADOW)
 
 
-## Barwy gruzu: ziemia dla wału, drewno z ziemią dla reszty.
-static func _rubble_color(kind: int, x: int, y: int) -> Color:
+## Barwy gruzu: wapień z ziemią dla kamienia epoki III (`stone`), ziemia dla wału, drewno z ziemią dla reszty.
+static func _rubble_color(kind: int, x: int, y: int, stone: bool = false) -> Color:
 	var h := PixelCanvas.hash2(x, y, 73 + kind)
+	if stone:
+		var rocks: Array[Color] = [Palette.LIMESTONE[0], Palette.LIMESTONE[1], Palette.LIMESTONE[2], Palette.EARTH[1],
+				Palette.SHADOW]
+		return rocks[h % rocks.size()]
 	if kind == BuildingTypes.Kind.RAMPART:
 		var earth: Array[Color] = [Palette.EARTH[0], Palette.EARTH[1], Palette.EARTH[2]]
 		return earth[h % earth.size()]
@@ -1094,16 +1109,17 @@ static func _rubble_color(kind: int, x: int, y: int) -> Color:
 
 
 ## Gruz umocnienia: rumowisko dokładnie na kształcie odcinka, więc też się łączy z sąsiadami.
-## Z palisady zostają leżące pale.
-static func _wall_rubble(img: Image, kind: int, mask: int) -> void:
-	var f := wall_shape(mask, wall_thickness(kind))
+## Z palisady zostają leżące pale, z kamiennego odcinka epoki III (`level` 11–15) ciosy.
+static func _wall_rubble(img: Image, kind: int, mask: int, level: int = 0) -> void:
+	var stone := AgeIiiBuildingArt.draws(kind, level)
+	var f := wall_shape(mask, wall_thickness(kind, level))
 	img.fill(Color(Palette.SHADOW, 0.0))
 	for y in CELL:
 		for x in CELL:
 			if not _on(f, x, y):
 				continue
-			var col := _rubble_color(kind, x, y)
-			if kind == BuildingTypes.Kind.PALISADE and PixelCanvas.hash2(x, y, 79 + kind) % 4 == 1:
+			var col := _rubble_color(kind, x, y, stone)
+			if kind == BuildingTypes.Kind.PALISADE and not stone and PixelCanvas.hash2(x, y, 79 + kind) % 4 == 1:
 				col = Palette.WOOD[1]
 			PixelCanvas.px(img, x, y, col)
 
@@ -1120,8 +1136,8 @@ static func _opaque_span(tops: PackedInt32Array) -> Vector2i:
 
 
 ## Gruz budynku wielokratkowego z góry: rumowisko na zajmowanej części kratek (gęstsze w środku,
-## na skraju rozrzucone szczątki) i kilka osmalonych belek leżących w poprzek.
-static func _building_rubble(img: Image, kind: int) -> void:
+## na skraju rozrzucone szczątki) i kilka osmalonych belek leżących w poprzek. `stone`: rumowisko z wapienia.
+static func _building_rubble(img: Image, kind: int, stone: bool = false) -> void:
 	var used := img.get_used_rect()
 	img.fill(Color(Palette.SHADOW, 0.0))
 	if not used.has_area():
@@ -1132,7 +1148,7 @@ static func _building_rubble(img: Image, kind: int) -> void:
 			var far := absi(x - int(c.x)) * 2 > used.size.x - 3 or absi(y - int(c.y)) * 2 > used.size.y - 3
 			if far and PixelCanvas.hash2(x, y, 71 + kind) % 3 != 0:
 				continue
-			img.set_pixel(x, y, _rubble_color(kind, x, y))
+			img.set_pixel(x, y, _rubble_color(kind, x, y, stone))
 	for n in 3:
 		var y := used.position.y + 1 + PixelCanvas.hash2(n, 3, 77 + kind) % maxi(1, used.size.y - 2)
 		var x0 := used.position.x + PixelCanvas.hash2(n, 4, 77 + kind) % maxi(1, used.size.x / 2)

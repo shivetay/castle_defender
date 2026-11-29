@@ -1,0 +1,266 @@
+class_name AgeIiiBuildingArt
+extends RefCounted
+## Kamienne budowle epoki III (#103, ADR 0026) w rzucie z góry, w stylu BuildingArt: światło z lewej góry,
+## kolory wyłącznie z palet (wapień i dachówka z Palette.AGE_III, ciemne drewno i trawa wspólne z I–II),
+## faktura z PixelCanvas.hash2. Od poziomu 11 rysują się tu: Wał (kamienna okładzina), Mur kurtynowy
+## (Palisada), Brama z broną, Baszta czworoboczna (Wieża), Donżon (Wieża grodowa) i Fosa sucha z kamiennym dnem.
+## Rysunek dostaje poziom w epoce (1–5, czyli narastająco 11–15). Stany zniszczeń dokłada BuildingArt._apply_state;
+## wyrwę w murach rysuje sam odcinek (jak w epoce I).
+@warning_ignore_start("integer_division")
+
+const CELL := BuildingArt.CELL
+## Grubość kamiennego odcinka (Wał i Mur kurtynowy) w pikselach: mur jest tak gruby jak wał.
+const WALL_T := 4
+const KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISADE, BuildingTypes.Kind.GATE,
+		BuildingTypes.Kind.TOWER, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.DRY_MOAT]
+
+
+## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj, z własnym rysunkiem na każdy poziom.
+static func draws(kind: int, level: int) -> bool:
+	return Ages.of_level(level) >= 2 and KINDS.has(kind)
+
+
+static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, state: int) -> void:
+	match kind:
+		BuildingTypes.Kind.RAMPART:
+			_draw_rampart(img, level, mask, state)
+		BuildingTypes.Kind.PALISADE:
+			_draw_curtain_wall(img, level, mask, state)
+		BuildingTypes.Kind.GATE:
+			_draw_gate(img, level, vertical)
+		BuildingTypes.Kind.TOWER:
+			_draw_tower(img, level)
+		BuildingTypes.Kind.KEEP:
+			_draw_keep(img, level)
+		BuildingTypes.Kind.DRY_MOAT:
+			_draw_moat(img, level)
+
+
+## Cios wapienia: jasne tło z rzadką spoiną i jaśniejszym kamieniem (hash2), stały dla położenia.
+static func _ashlar(x: int, y: int, tex_seed: int) -> Color:
+	var h := PixelCanvas.hash2(x, y, tex_seed)
+	if (x + (y >> 1) * 2) % 4 == 0:
+		return Palette.LIMESTONE[1]
+	if h % 7 == 0:
+		return Palette.LIMESTONE[3]
+	return Palette.LIMESTONE[2]
+
+
+## Wyrwa w kamiennym odcinku: połowa pikseli bloku znika, reszta to ciemne kamienie.
+static func _breach_pixel(img: Image, x: int, y: int) -> void:
+	if (x + y) % 2 == 0:
+		img.set_pixel(x, y, Color(Palette.SHADOW, 0.0))
+	else:
+		img.set_pixel(x, y, Palette.LIMESTONE[0])
+
+
+## Wał z kamienną okładziną: lica z wapienia, na koronie darń. Poziomy: 1 okładzina i darń, 2 kamienna ścieżka
+## na koronie, 3 rów wokół, 4 jasne zęby blanków od strony światła, 5 strzelnice w licu od strony cienia.
+static func _draw_rampart(img: Image, level: int, mask: int, state: int) -> void:
+	var kind := BuildingTypes.Kind.RAMPART
+	var f := BuildingArt.wall_shape(mask, WALL_T)
+	if level >= 3:
+		for y in CELL:
+			for x in CELL:
+				if BuildingArt._on(f, x, y):
+					continue
+				if BuildingArt._on_line(f, mask, WALL_T, x, y - 1) or BuildingArt._on_line(f, mask, WALL_T, x, y + 1) \
+						or BuildingArt._on_line(f, mask, WALL_T, x - 1, y) or BuildingArt._on_line(f, mask, WALL_T, x + 1, y):
+					PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[0], Palette.SHADOW))
+	for y in CELL:
+		for x in CELL:
+			if not BuildingArt._on(f, x, y):
+				continue
+			var e := BuildingArt._edge(f, mask, WALL_T, x, y)
+			var col: Color
+			if e < 0:
+				col = Palette.LIMESTONE[3] if level >= 4 and (x + y) % 2 == 0 else Palette.LIMESTONE[2]
+			elif e > 0:
+				col = Palette.SHADOW if level >= 5 and (x + y) % 3 == 0 else Palette.LIMESTONE[0]
+			else:
+				col = PixelCanvas.dither(x, y, Palette.GRASS[2], Palette.GRASS[3])
+				if level >= 2 and (x + y) % 2 == 0:
+					col = Palette.LIMESTONE[1]  # ścieżka z płyt
+			PixelCanvas.px(img, x, y, col)
+			if state == BuildingTypes.State.BREACHED and BuildingArt._breached(kind, x, y):
+				_breach_pixel(img, x, y)
+
+
+## Mur kurtynowy (Palisada od poziomu 11): gruby mur z ciosów, jasne lico od północy i zachodu.
+## Poziomy: 1 mur z ciosów, 2 ganek z desek na koronie, 3 blanki (szczeliny) od strony światła,
+## 4 kamienny cokół u stóp muru, 5 ganek pod dachówką.
+static func _draw_curtain_wall(img: Image, level: int, mask: int, state: int) -> void:
+	var kind := BuildingTypes.Kind.PALISADE
+	var f := BuildingArt.wall_shape(mask, WALL_T)
+	if level >= 4:
+		for y in CELL:
+			for x in CELL:
+				if BuildingArt._on(f, x, y):
+					continue
+				var near := BuildingArt._on_line(f, mask, WALL_T, x, y - 1) or BuildingArt._on_line(f, mask, WALL_T, x - 1, y) \
+						or BuildingArt._on_line(f, mask, WALL_T, x, y + 1) or BuildingArt._on_line(f, mask, WALL_T, x + 1, y)
+				if near:
+					PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.LIMESTONE[0], Palette.EARTH[1]))
+	for y in CELL:
+		for x in CELL:
+			if not BuildingArt._on(f, x, y):
+				continue
+			var e := BuildingArt._edge(f, mask, WALL_T, x, y)
+			var col: Color
+			if e < 0:
+				col = Palette.LIMESTONE[3]
+				if level >= 3 and (x + y) % 2 == 1:
+					col = Palette.SHADOW  # szczelina między blankami
+			elif e > 0:
+				col = Palette.LIMESTONE[0]
+			else:
+				col = _ashlar(x, y, 311)
+				if level >= 5:
+					col = Palette.ROOF_TILE_RED[1] if (x + y) % 2 == 0 else Palette.ROOF_TILE_RED[2]
+				elif level >= 2:
+					col = Palette.WOOD[2] if (x + y) % 2 == 0 else Palette.WOOD[1]
+			PixelCanvas.px(img, x, y, col)
+			if state == BuildingTypes.State.BREACHED and BuildingArt._breached(kind, x, y):
+				_breach_pixel(img, x, y)
+
+
+## Blok z ciosów w prostokącie `r`: jasny brzeg od północy i zachodu, ciemny od południa i wschodu.
+static func _stone_block(img: Image, r: Rect2i, tex_seed: int) -> void:
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var col := _ashlar(x, y, tex_seed)
+			if x == r.position.x or y == r.position.y:
+				col = Palette.LIMESTONE[3]
+			elif x == r.end.x - 1 or y == r.end.y - 1:
+				col = Palette.LIMESTONE[0]
+			PixelCanvas.px(img, x, y, col)
+
+
+## Ten sam blok we współrzędnych bramy (wzdłuż, w poprzek), dla bramy pionowej z zamienionymi osiami.
+static func _gate_block(img: Image, vertical: bool, a: int, b: int, la: int, lb: int, tex_seed: int) -> void:
+	_stone_block(img, BuildingArt._gate_rect(vertical, a, b, la, lb), tex_seed)
+
+
+## Brama z broną (3×1, Brama od poziomu 11): dwie kamienne wieżyczki bramne i przejazd z drewnianymi wrotami
+## w grubości muru. Poziomy: 1 wieżyczki i wrota, 2 żelazna brona w przejeździe, 3 most zwodzony z desek
+## przed bramą, 4 dachy z dachówki na wieżyczkach, 5 proporce epoki III na wieżyczkach.
+static func _draw_gate(img: Image, level: int, vertical: bool) -> void:
+	var length := 3 * CELL
+	var tower := 6
+	# ściany przejazdu w grubości muru i wrota: deski w poprzek, szpara pośrodku
+	for a in range(tower, length - tower):
+		BuildingArt._gate_px(img, vertical, a, 2, Palette.LIMESTONE[3])
+		BuildingArt._gate_px(img, vertical, a, 5, Palette.LIMESTONE[0])
+		for b in range(3, 5):
+			var col: Color = Palette.WOOD[2] if b == 3 else Palette.WOOD[1]
+			if a == length / 2 or a == length / 2 - 1:
+				col = Palette.SHADOW if a == length / 2 else Palette.WOOD[0]
+			BuildingArt._gate_px(img, vertical, a, b, col)
+	if level >= 2:
+		# brona: żelazna krata w poprzek przejazdu, tuż za licem muru
+		for a in range(tower, length - tower):
+			BuildingArt._gate_px(img, vertical, a, 2, Palette.SHADOW if a % 2 == 0 else Palette.LIMESTONE[0])
+	if level >= 3:
+		# most zwodzony: deski przed bramą i łańcuchy przy wieżyczkach
+		for a in range(tower, length - tower):
+			for b in range(6, CELL):
+				BuildingArt._gate_px(img, vertical, a, b, Palette.WOOD[2] if a % 2 == 0 else Palette.WOOD[1])
+		BuildingArt._gate_px(img, vertical, tower, 6, Palette.SHADOW)
+		BuildingArt._gate_px(img, vertical, length - tower - 1, 6, Palette.SHADOW)
+	for a0: int in [0, length - tower]:
+		_gate_block(img, vertical, a0, 1, tower, CELL - 2, 313 + a0)
+		if level >= 4:
+			var roof := BuildingArt._gate_rect(vertical, a0 + 1, 2, tower - 2, CELL - 4)
+			PixelCanvas.roof_hip(img, roof, Palette.ROOF_TILE_RED, Palette.LIMESTONE[0])
+		if level >= 5:
+			var r := BuildingArt._gate_rect(vertical, a0 + 2, 0, 2, 1)
+			PixelCanvas.rect(img, r, Palette.AGE_III_ACCENT)
+
+
+## Baszta czworoboczna (2×2, Wieża od poziomu 11): kamienna wieża na planie kwadratu. Poziomy: 1 mury i płyty
+## posadzki, 2 pomost z desek dla strzelców, 3 blanki na koronie, 4 dach namiotowy z dachówki,
+## 5 wyższy dach z proporcem epoki III.
+static func _draw_tower(img: Image, level: int) -> void:
+	var w := img.get_width()
+	_stone_block(img, Rect2i(1, 1, w - 2, w - 2), 317)
+	var deck_r := Rect2i(3, 3, w - 6, w - 6)
+	for y in range(deck_r.position.y, deck_r.end.y):
+		for x in range(deck_r.position.x, deck_r.end.x):
+			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.LIMESTONE[1], Palette.LIMESTONE[2]))
+	if level >= 2:
+		_planks(img, deck_r.grow(-1))
+	if level >= 3:
+		# blanki: co drugi piksel korony to szczelina
+		for i in range(1, w - 1):
+			if i % 2 == 0:
+				for p: Vector2i in [Vector2i(i, 1), Vector2i(1, i), Vector2i(i, w - 2), Vector2i(w - 2, i)]:
+					PixelCanvas.px(img, p.x, p.y, Palette.SHADOW)
+	if level >= 4:
+		var inset := 3 if level == 4 else 2
+		PixelCanvas.roof_hip(img, Rect2i(inset, inset, w - 2 * inset, w - 2 * inset), Palette.ROOF_TILE_RED,
+				Palette.LIMESTONE[0])
+	if level == 5:
+		PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 2), Palette.AGE_III_ACCENT)
+
+
+## Deski z ciemnego drewna (bez jasnego odcienia epoki I, którego nie ma w palecie epoki III).
+static func _planks(img: Image, r: Rect2i) -> void:
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var col: Color = Palette.WOOD[2] if ((y - r.position.y) >> 1) % 2 == 0 else Palette.WOOD[1]
+			if PixelCanvas.hash2(x, y, 319) % 7 == 0:
+				col = Palette.WOOD[0]
+			PixelCanvas.px(img, x, y, col)
+
+
+## Donżon (2×2, Wieża grodowa od poziomu 11): najwyższa, okrągła wieża z wapienia, cel każdego ataku.
+## Poziomy: 1 okrągły trzon z ciosów, 2 uskok muru (jaśniejszy pierścień), 3 blanki na koronie,
+## 4 dach namiotowy z dachówki, 5 wyższy dach, proporzec i sztandar epoki III.
+static func _draw_keep(img: Image, level: int) -> void:
+	var w := img.get_width()
+	var outer := Rect2i(1, 1, w - 2, w - 2)
+	for y in range(outer.position.y, outer.end.y):
+		for x in range(outer.position.x, outer.end.x):
+			var corner := (x == outer.position.x or x == outer.end.x - 1) and (y == outer.position.y or y == outer.end.y - 1)
+			if corner:
+				continue
+			var col := _ashlar(x, y, 331)
+			if x + y < outer.position.x + outer.position.y + 3:
+				col = Palette.LIMESTONE[3]
+			elif x + y > outer.end.x + outer.end.y - 5:
+				col = Palette.LIMESTONE[0]
+			PixelCanvas.px(img, x, y, col)
+	if level >= 2:
+		BuildingArt._ring(img, Rect2i(3, 3, w - 6, w - 6), Palette.LIMESTONE[1], Palette.LIMESTONE[2])
+	if level >= 3:
+		for i in range(2, w - 2, 2):
+			for p: Vector2i in [Vector2i(i, 1), Vector2i(1, i)]:
+				PixelCanvas.px(img, p.x, p.y, Palette.SHADOW)
+	if level >= 4:
+		var rs := 10 if level == 4 else 12
+		var o := (w - rs) / 2
+		PixelCanvas.roof_hip(img, Rect2i(o, o, rs, rs), Palette.ROOF_TILE_RED, Palette.LIMESTONE[0])
+	if level == 5:
+		PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 2), Palette.AGE_III_ACCENT)
+		PixelCanvas.rect(img, Rect2i(2, w / 2, 1, 3), Palette.AGE_III_ACCENT)
+
+
+## Fosa sucha z kamiennym dnem (1×1): rów przez całą kratkę, więc sąsiednie odcinki łączą się w każdym
+## kierunku. Poziomy: 1 dno z ziemi z kamieniami, 2 rzędy płyt w dnie, 3–5 coraz więcej pali (2, 4, 6).
+static func _draw_moat(img: Image, level: int) -> void:
+	var w := img.get_width()
+	for y in w:
+		for x in w:
+			var col := PixelCanvas.dither(x, y, Palette.EARTH[1], Palette.EARTH[0])
+			if PixelCanvas.hash2(x, y, 337) % 5 == 0:
+				col = Palette.LIMESTONE[0]
+			if level >= 2 and y % 4 == 1 and (x + y / 4) % 3 != 0:
+				col = Palette.LIMESTONE[1]
+			PixelCanvas.px(img, x, y, col)
+	var stakes: Array[Vector2i] = [Vector2i(2, 2), Vector2i(5, 5), Vector2i(5, 2), Vector2i(2, 6),
+			Vector2i(0, 4), Vector2i(7, 3)]
+	var n := 0 if level < 3 else (level - 2) * 2
+	for i in n:
+		var s := stakes[i]
+		PixelCanvas.px(img, s.x, s.y, Palette.LIMESTONE[3])  # okuty szpic
+		PixelCanvas.px(img, s.x, s.y + 1, Palette.WOOD[0])

@@ -166,6 +166,13 @@ w sekcji „Następny etap”.
   rysunek epoki II z proporcem epoki III (nowe nazwy, rysunki i budynki: #103). Technologii epoki III jeszcze
   nie ma; epoka II zostaje dostępna w III. Migracja `age_three_balance` powtarza liczby na serwerze. Liczby
   epoki III są tymczasowe.
+- Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
+  Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
+  (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
+  z wapienia i dachówki na każdym poziomie 11–15 i w 4 stanach zniszczeń; Mur kurtynowy jest gruby jak wał.
+  Od poziomu 11 mur, baszta i donżon są z kamienia (`BuildingTypes.is_wooden_at`): topór nie ma przeciw nim
+  premii, a Podpalacz i ogień ich nie biorą. Brama z broną zostaje drewniana. Donżon gracza stoi na poziomie 1,
+  więc jego nowy wygląd widać na razie tylko na zamkach z donżonem od poziomu 11 (pytanie otwarte w vaultcie).
 
 - `scripts/gfx/pixel_canvas.gd` (`PixelCanvas`): prymitywy rysowania w rzucie z góry: dach dwuspadowy,
   jednospadowy, namiotowy i czterospadowy (stóg), pomost z desek, stos bali, komin, proporzec, obwódka
@@ -1059,6 +1066,10 @@ tego samego dnia; wydanie dostaje nowy `sim_version` (ADR 0008), bo umocnienia n
 Bez migracji serwer odrzuci zapis z poziomem 11+ (`bad_building`). Kolejność epoki III (#38): po #104 idzie
 #102 (budynki epoki II), potem #103 (budynki i rysunki epoki III), #93, #105/#106, #39/#40/#107/#108 i #433
 (boty epoki III) przed wydaniem.
+Budynki epoki III (#103) idą w 9 PR-ach (ADR 0026). Pierwszy, kamienny wygląd i nazwy od poziomu 11 z kamieniem
+odpornym na topór i ogień, jest w kodzie (bez migracji, zmiana bitwy wchodzi z nowym `sim_version`). Dalej:
+technologie Obrony epoki III (O5–O10) z efektem O6, O7 Brona, O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna,
+Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
