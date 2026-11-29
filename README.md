@@ -184,6 +184,12 @@ w sekcji „Następny etap”.
   (`Battle.station_arrow_damage`, `BattleConfig.O5_WALL_ARROW_PERCENT` / `O6_WALL_ARROW_PERCENT`, tymczasowe).
   Efekty O7–O10 wejdą w ich ticketach. Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
   Migracja `defense_techs_age_three` powtarza drzewko, koszt i czas epoki III na serwerze.
+- Technologie produkcji żelaza epoki III (#461): w drzewku G22 Węglarstwo (III, po G1), G23 Górnictwo rudy
+  (III, po G4 i G22), A48 Kowalstwo (III, po G23), A49 Płatnerstwo i A50 Szermierka z puklerzem (III, po A48),
+  A51 Rycerstwo (III, po A49 i A22), A8 Kusza z korbą (III, po A2 i A48) i U13 Zielarnia (III, po U2 i U3),
+  a także U2 Zielarstwo (I) i U3 Wiara (II, po U1). Efekty (budynki, jednostki, żelazo, ranni, morale) wejdą
+  w osobnych ticketach. Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
+  Migracja `iron_techs_age_three` powtarza drzewko na serwerze.
 
 - `scripts/gfx/pixel_canvas.gd` (`PixelCanvas`): prymitywy rysowania w rzucie z góry: dach dwuspadowy,
   jednospadowy, namiotowy i czterospadowy (stóg), pomost z desek, stos bali, komin, proporzec, obwódka
@@ -1088,6 +1094,9 @@ O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna, Pałac kasztelana, S6 Fałsz
 Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać donżon 6 albo 11. Zmiana bitwy wchodzi z nowym
 `sim_version`.
+Technologie produkcji żelaza epoki III (#461) są w kodzie, na razie bez efektów. Migrację `iron_techs_age_three`
+(nowe drzewko `private.tech_tree`) wgrywa właścicielka razem z wydaniem; bez niej serwer odrzuci zapis z nowym
+kodem jako nieznany (`bad_research`).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).

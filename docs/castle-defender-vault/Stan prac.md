@@ -59,6 +59,11 @@ kamieniami milowymi.
   (obrońca na stanowisku od strzał 60% → 54% / 45% / 40%), O7–O10 na razie tylko w drzewku. Badania epoki III
   1600/1200/800/0 i 2 h. Migracja `defense_techs_age_three` + pgTAP; wgranie w dniu wydania (za zgodą
   właścicielki), nowy `sim_version` i pack przed APK.
+- **Technologie żelaza epoki III w drzewku** (#461, gałąź `feat/technologie-zelaza-epoki-iii`): G22 Węglarstwo,
+  G23 Górnictwo rudy, A48 Kowalstwo, A49 Płatnerstwo, A50 Szermierka z puklerzem, A51 Rycerstwo, A8 Kusza z korbą
+  (wymaga też A48) i U13 Zielarnia, z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II). Na razie bez efektów
+  („efekt wkrótce”, U2 w #108, U3 w #391), stały koszt epoki. Ekran drzewka ma 9 kolumn kafelków. Migracja
+  `iron_techs_age_three` (tylko `private.tech_tree`) + pgTAP; wgranie w dniu wydania (za zgodą właścicielki).
 
 Starsza chronologia (12–23.11): etapy 1–11 jak w historii git / CHANGELOG — nie powtarzana tu w całości.
 Wcześniej: backend PvP, zwiad, epoka II (mechanika #261), utrzymanie Ży (#247), generałowie (#273).
