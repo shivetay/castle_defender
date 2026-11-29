@@ -90,6 +90,8 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	s.world_seed = int(d["world_seed"])
 	s.grid = BuildGrid.new(TerrainMap.generate(s.world_seed))
 	s.skipped += s.grid.load_data(d.get("grid", {}) as Dictionary)
+	# stary zapis ma donżon na poziomie 1 także w epoce II: dostaje poziom epoki zamku (#103, ADR 0027)
+	s.grid.sync_keep_level()
 	s.economy = Economy.new(now_ms)
 	# pojemność z Magazynów przed odczytem zapasów, bo odczyt przycina je do pojemności
 	s.economy.refresh_capacity(s.grid)

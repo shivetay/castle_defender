@@ -3079,6 +3079,8 @@ func _refresh_card() -> void:
 	var level := grid.levels[_selected_id]
 	var pending := queue.has_order(_selected_id)
 	var status := Ages.level_status(level) if BuildingTypes.has_levels(kind) else ""
+	if kind == BuildingTypes.Kind.KEEP:
+		status = keep_status(level)
 	if pending:
 		status = "budowa %s" % Hud.format_time(queue.remaining_ms(_selected_id, _now_ms()))
 	elif ruins.is_ruined(_selected_id, _now_ms()):
@@ -3113,6 +3115,11 @@ func _refresh_card() -> void:
 	hud.show_card(segment_title(BuildingTypes.name_of(kind, research, level), length), status, can_upgrade, pending,
 			middle_enabled)
 	queue_redraw()
+
+
+## Poziom donżonu na karcie (#103, ADR 0027): numer epoki, „poziom 1 / 2 / 3”.
+static func keep_status(level: int) -> String:
+	return "poziom %d" % (Ages.of_level(level) + 1)
 
 
 ## Tytuł karty odcinka wału albo palisady (#371), np. „Palisada (3 kratki)”; pojedyncza kratka bez dopisku.

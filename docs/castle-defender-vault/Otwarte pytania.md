@@ -25,6 +25,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Weryfikacja ataków na zamki-boty (27.11.2026, #413): worker liczy ataki na boty z `BotRoster` i seedem z serwera, klucz `bot_verification_mode` (domyślnie `shadow`), atak online przez `launch_attack`, kolejka PvP przed botami; UX w #417. [[ADR/0016-weryfikacja-atakow-na-zamki-boty|ADR 0016]].
 - Porzucanie ataku po poznaniu seeda (28.11.2026, #425): porzucony atak z zatwierdzonym planem (PvP i bot) rozstrzyga worker i daje skutki z jego wyniku, w `shadow` i `enforce`; bez limitu porzuceń; wynik wyprawy w `PendingFinish`; straty armii na serwerze w osobnym tickecie. [[ADR/0018-porzucony-atak-rozstrzyga-serwer|ADR 0018]].
 - Flagi z panelu admina (28.11.2026, #280): `feature_flags` w repo gry, rodzaje offer/event/feature, gracz tylko czyta (bez uuid admina), okno na czasie serwera, bez wiersza `feature.*` włączone, reszta wyłączona; flaga tylko pokazuje i ukrywa, nagród nie daje; na razie żadna funkcja nie ma flagi. [[ADR/0021-flagi-z-panelu-admina|ADR 0021]].
+- Donżon rośnie z epoką (29.11.2026, #103): pierwszy poziom epoki (1 / 6 / 11, na karcie „poziom 1 / 2 / 3”), skok za darmo przy przebudowie Dworu na nową epokę, wytrzymałość z poziomu, nazwy Wieża grodowa / Wieża na kopcu / Donżon; serwer przyjmuje donżon nie wyższy niż epoka zamku. [[ADR/0027-donzon-rosnie-z-epoka|ADR 0027]].
 - Budynki epoki III (29.11.2026, #103): 9 PR-ów (kamienny wygląd, O5–O10 i O6, Brona, Baszta okrągła, Machikuły, Fosa wodna, Pałac kasztelana, Fałszywe stanowiska, G7); nazwy od poziomu bez O6; od poziomu 11 mur, baszta, donżon, wał i fosa z kamienia (bez premii topora i ognia), Brama z broną drewniana. [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11|ADR 0026]].
 - Epoka III, szkielet i przejście II → III (28.11.2026, #38 / #104): przejście przy Dworze 10 i G6 ★, poziomy 11–15 z krzywej (tymczasowe), paleta `AGE_III`, nazwy od poziomu 11 bez przebudowy, Targ nie jest budynkiem; bez flagi, z nowym `sim_version` i `min_code` od dnia migracji. Budynki z #103 i boty (#433) osobno. [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]].
 - Straty armii atakującego (28.11.2026, #427): odejmuje serwer przy zapisie zamku (`castle_army_pending` → `army_applied`), telefon trzyma poległych do rozliczenia, próg `army_losses_min_sim` dla nowych klientów. [[ADR/0019-straty-armii-liczy-serwer|ADR 0019]].
@@ -35,7 +36,6 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Pytania otwarte
 
-- [ ] Czy donżon gracza ma rosnąć z Dworem (dziś stoi na poziomie 1, więc nazwy i rysunku Donżonu z epoki III nie widać na zamku gracza)? #103, [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11|ADR 0026]].
 - [ ] Czy obok reklam dodać jednorazowy zakup (pakiet startowy / „wesprzyj twórcę” ze sztandarem)? Ticket sklepu: #174; model reklam: [[Model wydania]].
 - [ ] Czy ranking PvP ma sezony z resetem co kilka tygodni? (Roadmapa od 0.3 / #45.)
 - [ ] Samouczek: czy #185 wystarczy, a mini-highlight UI (#251) idzie osobno?
