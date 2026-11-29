@@ -6,7 +6,7 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261128160000_defense_sanity.sql"
 ## Najnowsza wersja `private.defense_order_ok` (#106: zadania 0..9).
-const TASKS_MIGRATION := "res://supabase/migrations/20261129150000_manoeuvres_age_three.sql"
+const TASKS_MIGRATION := "res://supabase/migrations/20261129151927_manoeuvres_age_three.sql"
 const START_ATTACK := "res://supabase/functions/start_attack/index.ts"
 
 

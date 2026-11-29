@@ -10,7 +10,7 @@ const ST := AttackPlan.Start
 const T := DefensePlan.Task
 const C := RecruitmentConfig.UnitClass
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261129150000_manoeuvres_age_three.sql"
+const MIGRATION := "res://supabase/migrations/20261129151927_manoeuvres_age_three.sql"
 
 
 ## Zamek jak w test_attack_plan: donżon w pierścieniu palisady z bramą w dolnym boku.

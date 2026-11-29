@@ -23,7 +23,7 @@
 --   Badania i epoka nie cofają się w grze, więc uczciwy plan z gry zawsze przechodzi;
 -- Bitwę liczy worker weryfikacji packiem nowego `sim_version` (ADR 0008), więc tu nie ma nic z bitwy. Starszy klient
 -- nie zna nowych manewrów, zadań ani technologii, więc jego zapisy i plany przechodzą jak dotąd. Nowych danych
--- o graczu nie ma. Migrację wgrywa właścicielka razem z wydaniem klienta z #106.
+-- o graczu nie ma. Wgrana na projekt `castle_defender` 29.11.2026 za zgodą właścicielki (wersja z historii projektu).
 --
 -- Każda funkcja to najnowsza wersja z wcześniejszych migracji z nowymi zakresami albo drzewkiem. `create or replace`
 -- zostawia uprawnienia; mimo to powtarzamy je jawnie: revoke dla wszystkich, a grant dla service_role tylko tam,

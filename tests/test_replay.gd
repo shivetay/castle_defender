@@ -11,7 +11,7 @@ const DEFENDER := "00000000-0000-0000-0000-0000000029bb"
 const UID := "00000000-0000-0000-0000-0000000029cc"
 const MIGRATION := "res://supabase/migrations/20261121224223_attack_replay.sql"
 ## Najnowsza wersja `private.check_plan` (#106: manewry 0..8 i klucz `escort`).
-const PLAN_MIGRATION := "res://supabase/migrations/20261129150000_manoeuvres_age_three.sql"
+const PLAN_MIGRATION := "res://supabase/migrations/20261129151927_manoeuvres_age_three.sql"
 const ARMY := [[U.AXE_WARRIOR, 10], [U.AXE_WARRIOR, 8], [U.RIDER, 5]]
 const SESSION_PATH := "user://test_replay_session.json"
 const SYNC_PATH := "user://test_replay_sync.json"
