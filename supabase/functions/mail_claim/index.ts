@@ -1,4 +1,4 @@
-// mail_claim (#411, ADR 0023): odbiór nagrody z poczty władcy. Id gracza idzie wyłącznie z tokenu.
+// mail_claim (#411, ADR 0024): odbiór nagrody z poczty władcy. Id gracza idzie wyłącznie z tokenu.
 // Żądanie `{"message_id": n}` woła `public.claim_mail` (wiadomość własna, widoczna, z nagrodą, nieodebrana,
 // miejsce w magazynie na całą nagrodę) i zwraca `{message_id, reward, claimed_at}`. Nagrodę dopisuje serwer do
 // zamku (`castle_loot_pending`, migracja *_mail.sql); telefon dolicza ją z odpowiedzi na najbliższy zapis zamku

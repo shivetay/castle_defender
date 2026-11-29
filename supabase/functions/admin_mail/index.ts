@@ -1,4 +1,4 @@
-// admin_mail (#411, #422, ADR 0023): poczta władcy od strony panelu admina (`castle_defender_admin`).
+// admin_mail (#411, #422, ADR 0024): poczta władcy od strony panelu admina (`castle_defender_admin`).
 // Rolę admina sprawdza serwer: użytkownik z tokenu (Supabase Auth, `auth.getUser`) musi mieć
 // `app_metadata.role = 'admin'` (gracz nie zmieni app_metadata). Dopiero wtedy funkcja woła jako service_role:
 // - `{"action": "find", "query": "bol"}` → `public.mail_find_players` (nick albo uuid, do 20 wyników);

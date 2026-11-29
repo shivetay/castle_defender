@@ -11,8 +11,9 @@ Klient sieciowy PvP (Supabase). W kliencie **tylko** klucz publishable/`anon` �
 | `supabase_session.gd` | Sesja anonimowa, tryb offline |
 | `castle_sync.gd` | Synchronizacja zamku i obrony (#23): treści żądań, rewizje, decyzja INSERT/PUSH/PULL |
 | `attack_start.gd` | Start ataku: seedy terenu i bitwy, kopie zamku i obrony celu-gracza (#166, #25) |
-| `attack_finish.gd` | Koniec ataku (#25): treść żądania `finish_attack` i łup przyjęty przez serwer |
+| `attack_finish.gd` | Koniec ataku (#25): treść żądania `finish_attack`, łup przyjęty przez serwer i statusy `verifying` / `failed` (#417) |
 | `pending_finish.gd` | Wynik ataku na gracza czekający na serwer w `user://attack_result.json` (#99): przetrwa zamknięcie gry, wraca po połączeniu |
+| `verify_wait.gd` | Ataki w weryfikacji na serwerze (#417, ADR 0023) w `user://attack_verify.json`: najwyżej 8, 24 h, odpytywanie ponownym `finish_attack` po 5, 10, 20, 30 s, potem co 60 s; porównanie wyniku serwera z telefonem; nie blokuje nowych ataków |
 | `push_notifications.gd` | Push (#30, ADR 0012): wtyczka Androida DunholdPush, kiedy pytać o zgodę, format tokenu i treść zapisu do `push_token`; plan lokalnych powiadomień o końcu budowy z kolejki (`build_plan`) |
 | `defense_log.gd` | Ostatnie obrony gracza (#99): zniszczone budynki z `attacks.destroyed` do odbudowy (`Ruins`); historia obron z Edge Function `defense_history` (#29, #328) |
 | `attack_replay.gd` | Powtórka obrony (#29): kontrakt `attack_replay`, sprawdzenie armii, seedów i wyniku z serwera |
@@ -28,4 +29,4 @@ Atak na gracza (#240): `SupabaseClient.start_attack` / `finish_attack`, cel z ko
 Sklep w Targu (#408): `scripts/net/shop_net.gd` (katalog `shop_catalog`, odbiór `shop_claim`), `SupabaseClient.load_shop` / `claim_offer`.
 
 Poczta władcy (#411): `scripts/net/mail_net.gd` (skrzynka `mail_inbox`, odczyt `mail_mark_read`, odbiór `mail_claim`), `SupabaseClient.load_mail` / `claim_mail` / `mark_mail_read`; skrzynka odświeża się po połączeniu i co 15 minut.
-Testy: `tests/test_feature_flags.gd`, `tests/test_shop.gd`, `tests/test_supabase_client.gd`, `test_player_castle.gd`, `test_castle_sync.gd`, `test_attack_start.gd`, `test_attack_finish.gd`, `test_pending_finish.gd`, `test_target_search.gd`, `test_ranking_board.gd`, `test_pve_ranking.gd`, `test_replay.gd`, `test_client_version.gd`.
+Testy: `tests/test_feature_flags.gd`, `tests/test_shop.gd`, `tests/test_supabase_client.gd`, `test_player_castle.gd`, `test_castle_sync.gd`, `test_attack_start.gd`, `test_attack_finish.gd`, `test_pending_finish.gd`, `test_verify_wait.gd`, `test_target_search.gd`, `test_ranking_board.gd`, `test_pve_ranking.gd`, `test_replay.gd`, `test_client_version.gd`, `test_mail.gd`.

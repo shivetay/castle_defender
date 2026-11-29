@@ -1,4 +1,4 @@
-# ADR 0023: Poczta władcy: wiadomości i nagrody z panelu admina
+# ADR 0024: Poczta władcy: wiadomości i nagrody z panelu admina
 
 - **Status:** przyjęty
 - **Data:** 2026-11-28

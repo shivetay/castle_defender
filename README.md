@@ -720,7 +720,7 @@ w sekcji „Następny etap”.
   (Edge Function `shop_claim`, migracje `market` i `shop`), nagroda przychodzi z najbliższym zapisem zamku.
   Kolejność wdrożenia: poprawka panelu admina (bez `updated_by`), migracje `market` i `shop`, funkcja
   `shop_claim`, podniesienie `min_code`, dopiero potem klient.
-- **Poczta władcy** (#411, #422, ADR 0023): w panelu władcy przycisk Poczta, a przy portrecie mały zwój, gdy
+- **Poczta władcy** (#411, #422, ADR 0024): w panelu władcy przycisk Poczta, a przy portrecie mały zwój, gdy
   są nowe wiadomości albo nagrody. Skrzynka (do 30 najnowszych, tylko online) pokazuje ogłoszenia i nagrody
   z panelu admina. Odbierz przyznaje serwer w całości albo wcale (`mail_claim`, „Zwolnij miejsce w magazynie”),
   a nagroda przychodzi z najbliższym zapisem zamku. Wysyłka do jednego gracza, do wybranych (do 50) albo do

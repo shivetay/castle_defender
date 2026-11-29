@@ -220,7 +220,8 @@ func test_client_start_attack() -> bool:
 func test_client_finish_attack() -> bool:
 	var c := _client()
 	var got: Array = []
-	c.attack_finished.connect(func(loot: Array[int], error: String) -> void: got.append([loot, error]))
+	c.attack_finished.connect(func(finish: Dictionary, error: String) -> void:
+		got.append([finish.get("loot", [] as Array[int]), error]))
 	_online(c)
 	var body := {"attack_id": ATTACK, "result": {"won": true, "percent": 60, "stars": [true, true, true]},
 			"loot": [600, 240, 120, 18], "survivors": [10, 10, 5]}

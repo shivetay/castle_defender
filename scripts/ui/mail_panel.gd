@@ -1,6 +1,6 @@
 class_name MailPanel
 extends Node2D
-## Poczta władcy (#411, ADR 0023) z panelu władcy, na przyciemnionym zamku. Lista: jeden wiersz na wiadomość
+## Poczta władcy (#411, ADR 0024) z panelu władcy, na przyciemnionym zamku. Lista: jeden wiersz na wiadomość
 ## (tytuł i stan: „Nowa”, „Nagroda”, „Odebrane”), przewijana przeciągnięciem po całym wierszu. Dotknięcie otwiera
 ## wiadomość: tytuł, treść, nagroda z ikonami surowców, czas do wygaśnięcia i Odbierz. Otwarcie oznacza wiadomość
 ## jako przeczytaną (serwer), a nagrodę daje dopiero serwer (`mail_claim`). Poczta działa tylko online.

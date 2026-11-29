@@ -1,4 +1,4 @@
--- #411 (i serwerowa część #422): poczta władcy, czyli wiadomości i nagrody od twórców (ADR 0023).
+-- #411 (i serwerowa część #422): poczta władcy, czyli wiadomości i nagrody od twórców (ADR 0024).
 --
 -- Kanał jest jednokierunkowy: admin (panel `castle_defender_admin`, ten sam projekt Supabase) wysyła, gracz czyta
 -- i odbiera nagrodę, nie odpisuje. Schemat, RLS i testy są w repo gry; panel to tylko UI. Ten schemat i Edge
@@ -59,7 +59,7 @@ create table public.mail_messages (
   constraint mail_messages_claim check (claimed_at is null or reward is not null)
 );
 comment on table public.mail_messages is
-  'Poczta władcy (#411, ADR 0023): wiadomość i opcjonalna nagroda od admina, wiersz na odbiorcę. Gracz czyta swoje i zmienia tylko read_at; resztę pisze serwer.';
+  'Poczta władcy (#411, ADR 0024): wiadomość i opcjonalna nagroda od admina, wiersz na odbiorcę. Gracz czyta swoje i zmienia tylko read_at; resztę pisze serwer.';
 
 create index mail_messages_recipient_idx on public.mail_messages (recipient_id, created_at desc);
 create index mail_messages_batch_idx on public.mail_messages (batch_id);

@@ -47,7 +47,7 @@ Na jednym projekcie nie da się jednocześnie „swobodnie migrować” i „trz
 | Ścieżka w repo | Rola |
 | --- | --- |
 | `supabase/migrations/` | SQL: schemat, RLS, granty, RPC `private.*` |
-| `supabase/functions/` | Edge Functions (`launch_attack`, `finish_attack`, `defense_history`, `mail_claim` z [[ADR/0023-poczta-wladcy|ADR 0023]], …) |
+| `supabase/functions/` | Edge Functions (`launch_attack`, `finish_attack`, `defense_history`, `mail_claim` z [[ADR/0024-poczta-wladcy|ADR 0024]], …) |
 | `supabase/tests/database/` | pgTAP (RLS i sanity); CI job „Testy bazy” |
 
 Rutyna po merge feature’a, który rusza backend (na **staging**):
@@ -78,6 +78,7 @@ Worker Godot headless + Python (`server/verifier/`): odtwarza bitwę i woła
 | `bot_verification_mode` | osobny klucz dla ataków na boty: `off` / `shadow` / `enforce`, domyślnie `shadow`; w `enforce` łup, PvE i `bots_beaten` idą z `verified_result` ([[ADR/0016-weryfikacja-atakow-na-zamki-boty\|ADR 0016]]) |
 | Kolejka | najpierw ataki PvP, potem boty, FIFO w grupie; przed włączeniem `enforce` dla botów właścicielka podnosi `min_code` |
 | Porzucone ataki | atak z zatwierdzonym planem porzucony w `shadow` / `enforce` idzie do kolejki, a wynik workera zamyka go jako `finished`; `claim_verification` sam porzuca ataki starsze niż 10 min ([[ADR/0018-porzucony-atak-rozstrzyga-serwer\|ADR 0018]]) |
+| Klient w `enforce` | telefon czeka na `finish_attack` ze statusem `verifying` / `failed` i odpytuje ponownie; bot odblokowuje się po potwierdzeniu serwera. Przed włączeniem `enforce` potrzebne są EF z #417 i wyższy `min_code` ([[ADR/0023-klient-czeka-na-wynik-weryfikacji|ADR 0023]]) |
 | `army_losses_min_sim` | próg wersji, od której straty armii odejmuje serwer (`0` = wyłączone, domyślnie); włączyć po wdrożeniu migracji i Edge Functions ([[ADR/0019-straty-armii-liczy-serwer\|ADR 0019]]) |
 
 Ryzyka: stagingowy worker piszący do prod; pack bez wiersza `sim_versions` → `unsupported_version`
@@ -108,6 +109,7 @@ Ryzyka: stagingowy worker piszący do prod; pack bez wiersza `sim_versions` → 
 3. Prod (gdy istnieje): te same migracje → EF → VPS pack + `sim_versions` + restart workera.
 4. Dopiero potem AAB / Play z kluczem **prod**.
 5. Progi `recommended_code` / `min_code` (z wyjątkiem z §5).
+6. Dopiero po wydaniu z #417 i podniesieniu `min_code` włącz `enforce`, osobno dla PvP i botów ([[ADR/0023-klient-czeka-na-wynik-weryfikacji|ADR 0023]]).
 
 Pułapki z ostatnich PR-ów:
 

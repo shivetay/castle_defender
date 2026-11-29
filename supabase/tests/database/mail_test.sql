@@ -1,4 +1,4 @@
--- Testy poczty władcy (#411, #422, ADR 0023, migracja `*_mail.sql`), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy poczty władcy (#411, #422, ADR 0024, migracja `*_mail.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: gracz czyta tylko swoje widoczne wiadomości (bez sent_by i recipient_id), zmienia tylko read_at
 -- swoich (czas serwera, bez cofania), nie wysyła i nie odbiera sam; obcy gracz nie widzi i nie odbiera cudzej
 -- poczty; anon nic. Wysyłka, wyszukiwanie, lista i wycofanie tylko service_role (Edge Function admin_mail):

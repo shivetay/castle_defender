@@ -37,7 +37,7 @@ Pełna lista perków z notatki (cel na 1.0; w grze są tylko 4 linie powyżej):
 
 ## Poczta władcy
 
-- Z panelu władcy otwiera się poczta: jednokierunkowe wiadomości i nagrody od twórców ([[ADR/0023-poczta-wladcy|ADR 0023]], #411). Gracz czyta i odbiera, nie odpisuje. Mały zwój przy portrecie oznacza nowe wiadomości albo nagrody do odebrania.
+- Z panelu władcy otwiera się poczta: jednokierunkowe wiadomości i nagrody od twórców ([[ADR/0024-poczta-wladcy|ADR 0024]], #411). Gracz czyta i odbiera, nie odpisuje. Mały zwój przy portrecie oznacza nowe wiadomości albo nagrody do odebrania.
 - Nagrodę (pakiet surowców) odbiera serwer w całości albo wcale (pełny magazyn). Wiadomości wygasają po 30 dniach. Poczta działa tylko online.
 
 ## Generałowie
