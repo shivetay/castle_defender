@@ -6,8 +6,8 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
-## Najnowsza wersja `private.build_cost` (#388: Młyn).
-const MILL_MIGRATION := "res://supabase/migrations/20261127160000_mill.sql"
+## Najnowsza wersja `private.build_cost` i `private.consumption_max` (#462: Węglarz i Kopalnia rudy).
+const MILL_MIGRATION := "res://supabase/migrations/20261129160000_iron_producers.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
 const R := EconomyConfig.Res
@@ -209,9 +209,10 @@ func test_spend_tables_match_game() -> bool:
 	# płatna zmiana perka z listy (#32, 50 zł) już nie rośnie od #308, ale zostaje w budżecie złota
 	assert_true(sql.contains("50 * greatest(new.ruler_perk_paid - old.ruler_perk_paid, 0)"), "płatna zmiana perka")
 	var inputs := _goods_inputs()
-	assert_true(sql.contains("GOODS_INPUTS = " + inputs), "wejścia wytwórców w komentarzu")
-	assert_true(sql.contains("'" + inputs + "'::jsonb"), "wejścia wytwórców w funkcji")
-	assert_true(_balance_sql().contains("(array%s)[b.level] / 100 * (rec.ins" % _list(GoodsConfig.LEVEL_PERCENT)),
+	var latest := FileAccess.get_file_as_string(MILL_MIGRATION)
+	assert_true(latest.contains("GOODS_INPUTS = " + inputs), "wejścia wytwórców w komentarzu")
+	assert_true(latest.contains("'" + inputs + "'::jsonb"), "wejścia wytwórców w funkcji")
+	assert_true(latest.contains("(array%s)[b.level] / 100 * (rec.ins" % _list(GoodsConfig.LEVEL_PERCENT)),
 			"tempo poziomów")
 	return true
 
