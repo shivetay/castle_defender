@@ -20,6 +20,8 @@ enum EndReason { NONE, DESTROYED, CAPTURED, ATTACKERS_DEAD, TIME_LIMIT, ATTACKER
 enum Fx { SHOT, HIT, COLLAPSE }
 ## Strzelec „wieża” w zdarzeniu SHOT (wieża nie jest jednostką).
 const FX_TOWER := -1
+## Brak zagrożenia dla Rezerwy (#106).
+const NO_THREAT := Vector2i(-1, -1)
 
 
 class Fighter:
@@ -162,6 +164,27 @@ var _sq_route: Dictionary[int, Array] = {}
 var _sq_goal: Dictionary[int, int] = {}
 ## Ostrzał: jedna kratka postoju na oddział (ustalana raz); stąd oddział strzela, bez dalszego marszu.
 var _sq_fire: Dictionary[int, Vector2i] = {}
+## Fałszywy atak (#106): tick, w którym oddział doszedł pod swój odcinek (od niego liczy się FEINT_S).
+var _sq_feint: Dictionary[int, int] = {}
+## Osłona (#106): numer osłanianego oddziału atakującego → numery oddziałów, które go osłaniają (z planu).
+var _covers: Dictionary[int, Array] = {}
+## Pierwsza jednostka każdego oddziału (klucz _squad_key), do tempa marszu Osłony (oddział ma jeden rodzaj).
+var _sq_first: Dictionary[int, Fighter] = {}
+## Żywi w oddziale (klucz _squad_key), liczeni raz na tick (_alive_in), i tick tego liczenia.
+var _sq_alive: Dictionary[int, int] = {}
+var _sq_alive_tick := -1
+## Rezerwa (#106): czy obrońca ma oddział z Rezerwą, bieżące zagrożenie (kratka, do której Rezerwa idzie;
+## NO_THREAT bez zagrożenia) i tick ostatniego szukania.
+var _has_reserve := false
+var _threat := NO_THREAT
+var _threat_tick := -1
+## Odwrót do donżonu (#106): czy obrońca ma oddział z Odwrotem, czy mury już upadły (pierwszy wyłom albo
+## atakujący wewnątrz murów; zostaje do końca bitwy), kratki wewnątrz murów (1: nieosiągalna z wejścia
+## atakującego bez przejścia przez umocnienia) i kratka pod donżonem każdego wycofanego (id jednostki).
+var _has_retreat := false
+var _walls_fallen := false
+var _inside := PackedByteArray()
+var _fallback: Dictionary[int, Vector2i] = {}
 ## Generałowie (#31): strona → generał (kopia z Generals). Generał nie stoi na siatce: dowodzi całą
 ## stroną, a jego perki działają na wszystkie jej oddziały. Strona bez wpisu walczy bez generała.
 var generals: Dictionary[int, Generals.General] = {}
@@ -252,9 +275,16 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 			b.garrison[i + 1] = true  # garnizon Dworu (#81): przy donżonie, z premią wytrzymałości
 			anchors.append(home)
 			continue
+		if o != null and o.task == DefensePlan.Task.RESERVE:
+			anchors.append(home)  # Rezerwa (#106): czeka przy donżonie, a jej miejsce wyznacza zagrożenie
+			b.defence[i + 1] = o
+			b._has_reserve = true
+			continue
 		if o == null or not b._terrain.in_bounds(o.post):
 			anchors.append(home)
 			continue
+		if o.task == DefensePlan.Task.RETREAT:
+			b._has_retreat = true
 		anchors.append(o.post)
 		b.defence[i + 1] = o
 		var points: Array = []
@@ -266,6 +296,8 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		if o.task == DefensePlan.Task.FIREFIGHT:
 			b._fire_well[i + 1] = b._beside(o.post, BuildingTypes.Kind.WELL)
 	b._spawn_squads(defenders, Side.DEFENDER, home, anchors)
+	if b._has_retreat:
+		b._mark_inside()
 	var beloved := RulerPerks.beloved_morale(b.ruler_perk(Side.DEFENDER))
 	if beloved > 0:
 		b.add_side_morale(Side.DEFENDER, beloved)  # Ukochany władca (#32, #308): +10 albo +15 morale załogi
@@ -406,6 +438,24 @@ func doctrine_percent(side: int, code: String, base: int) -> int:
 ## Krok ruchu jednostki na tick w podjednostkach: z UnitTypes, a konnica strony z A7 Strzemię
 ## +25% (#12), w całych podjednostkach w dół. Spowolnienia (kolczatka, fosa) liczą się od tej wartości.
 func step_of(f: Fighter) -> int:
+	var step_len := _base_step(f)
+	if _covers.is_empty() or f.side != Side.ATTACKER:
+		return step_len
+	# Osłona (#106): osłona i osłaniany idą tempem wolniejszego, dopóki oba oddziały walczą
+	var o := _order(f)
+	if o != null and o.manoeuvre == AttackPlan.Manoeuvre.COVER and _covering(f.squad):
+		var lead: Fighter = _sq_first.get(_squad_key(Side.ATTACKER, o.escort), null)
+		if lead != null:
+			step_len = mini(step_len, _base_step(lead))
+	for c: int in _covers.get(f.squad, []):
+		var g: Fighter = _sq_first.get(_squad_key(Side.ATTACKER, c), null)
+		if g != null and _covering(c):
+			step_len = mini(step_len, _base_step(g))
+	return step_len
+
+
+## Krok ruchu bez Osłony (#106): z UnitTypes, generała i technologii.
+func _base_step(f: Fighter) -> int:
 	var speed := UnitTypes.speed(f.unit)
 	if general_perk(f.side, Generals.Perk.FAST_MARCH):
 		speed += Generals.FAST_MARCH_SPEED  # Szybki marsz (#31): +1 szybkości
@@ -444,6 +494,10 @@ func step() -> void:
 	if winner != Winner.NONE:
 		return
 	tick += 1
+	if _has_reserve:
+		_refresh_threat(false)
+	if _has_retreat and not _walls_fallen:
+		_check_walls_fallen()
 	for f in fighters:
 		if f.alive():
 			_act(f)
@@ -618,6 +672,7 @@ func checksum() -> int:
 		h = _mix(h, f.rally.x * 256 + f.rally.y)
 		h = _mix(h, f.wall)
 		h = _mix(h, f.stun * 1024 + f.fire)
+		h = _mix(h, f.post.x * 256 + f.post.y)
 	for id: int in structures:
 		h = _mix(h, id)
 		h = _mix(h, structures[id].hp)
@@ -765,6 +820,8 @@ func _place_fighter(f: Fighter, cell: Vector2i, at: Vector2i, anchor: Vector2i, 
 	var key := _squad_key(f.side, f.squad)
 	morale[key] = BattleConfig.MORALE_START
 	squad_size[key] = int(squad_size.get(key, 0)) + 1
+	if not _sq_first.has(key):
+		_sq_first[key] = f
 
 
 ## Czy jednostka `unit` oddziału `squad` strony `side` staje na stanowisku: strzelec obrońcy z Obroną
@@ -784,9 +841,9 @@ func _wall_station(side: int, squad: int, unit: int, anchor: Vector2i) -> bool:
 		return false
 	var task: int = defence[squad].task
 	if cls == RecruitmentConfig.UnitClass.RANGED:
-		return (task == DefensePlan.Task.HOLD or task == DefensePlan.Task.WALL) and (BuildingTypes.is_wall(s.kind)
-				or s.kind == BuildingTypes.Kind.TOWER or s.kind == BuildingTypes.Kind.MOUND)
-	return task == DefensePlan.Task.WALL and BuildingTypes.is_wall(s.kind) \
+		return (task == DefensePlan.Task.HOLD or task == DefensePlan.Task.WALL or task == DefensePlan.Task.RETREAT) \
+				and (BuildingTypes.is_wall(s.kind) or s.kind == BuildingTypes.Kind.TOWER or s.kind == BuildingTypes.Kind.MOUND)
+	return (task == DefensePlan.Task.WALL or task == DefensePlan.Task.RETREAT) and BuildingTypes.is_wall(s.kind) \
 			and (cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY)
 
 
@@ -1052,6 +1109,13 @@ static func _dist2(ax: int, ay: int, bx: int, by: int) -> int:
 func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 	if f.cooldown > 0:
 		return
+	if f.side == Side.DEFENDER and not _covers.is_empty() and range_of(f) >= BattleConfig.RANGED_MIN_RANGE:
+		# Osłona (#106): strzelec obrońcy bije osłonę stojącą przy celu, jeśli ją dosięgnie
+		var shield := _shield_for(enemy)
+		var st: Structure = structures.get(f.wall, null)
+		var bonus := station_range_bonus(st.kind) if st != null else 0
+		if shield != enemy and _in_range(f, shield.x, shield.y, range_of(f) + bonus):
+			enemy = shield
 	f.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS
 	var dmg := unit_damage(f, enemy)
 	if f.side == Side.DEFENDER and range_of(f) >= BattleConfig.RANGED_MIN_RANGE \
@@ -1247,9 +1311,14 @@ func _destroy(s: Structure) -> void:
 func set_plan(p: AttackPlan) -> void:
 	plan = p
 	_sq_route.clear()
+	_covers.clear()
 	if p == null:
 		return
 	for o in p.orders:
+		if o.manoeuvre == AttackPlan.Manoeuvre.COVER and o.escort > 0 and o.escort != o.squad:
+			if not _covers.has(o.escort):
+				_covers[o.escort] = []
+			_covers[o.escort].append(o.squad)
 		var route: Array = []
 		var points: Array[Vector2i] = o.waypoints.duplicate()
 		if o.manoeuvre == AttackPlan.Manoeuvre.FLANK and points.is_empty():
@@ -1333,7 +1402,9 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 		return
 	var route: Array = _sq_route.get(key, [])
 	# Ostrzał (#314): trasa to linia marszu od punktu postoju, więc idzie po nim (_order_ranged).
-	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED and f.wp < route.size():
+	# Osłona (#106) idzie przy osłanianym, więc trasy z planu nie ma.
+	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED and o.manoeuvre != AttackPlan.Manoeuvre.COVER \
+			and f.wp < route.size():
 		var w: Vector2i = route[f.wp]
 		if absi(f.cell().x - w.x) <= 1 and absi(f.cell().y - w.y) <= 1:
 			f.wp += 1
@@ -1349,6 +1420,10 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 			_order_ladders(f, o, key)
 		AttackPlan.Manoeuvre.RAM_GATE:
 			_order_ram(f, o, key)
+		AttackPlan.Manoeuvre.COVER:
+			_order_cover(f, o, key)
+		AttackPlan.Manoeuvre.FEINT:
+			_order_feint(f, o, key)
 		_:
 			_order_assault(f, o, key)  # Szturm frontalny i Oskrzydlenie (po obejściu)
 
@@ -1753,9 +1828,292 @@ func _count_loss(f: Fighter) -> void:
 		_sq_retreat[key] = true
 
 
+# --- Osłona i Fałszywy atak (#106, ADR 0028) -----------------------------------------------------------
+
+## Żywi w oddziale `squad` strony `side` (liczeni raz na tick).
+func _alive_in(side: int, squad: int) -> int:
+	if _sq_alive_tick != tick:
+		_sq_alive.clear()
+		for g in fighters:
+			if g.alive():
+				var k := _squad_key(g.side, g.squad)
+				_sq_alive[k] = int(_sq_alive.get(k, 0)) + 1
+		_sq_alive_tick = tick
+	return int(_sq_alive.get(_squad_key(side, squad), 0))
+
+
+## Czy oddział atakującego `squad` jeszcze walczy: ma żywych, nie złamał się i nie wycofał z rozkazu.
+func _squad_fighting(squad: int) -> bool:
+	var key := _squad_key(Side.ATTACKER, squad)
+	return _alive_in(Side.ATTACKER, squad) > 0 and squad_morale(Side.ATTACKER, squad) >= BattleConfig.MORALE_ROUT \
+			and not _sq_retreat.has(key)
+
+
+## Czy oddział `squad` z Osłoną osłania: wystartował, walczy, a jego osłaniany oddział też walczy.
+func _covering(squad: int) -> bool:
+	if plan == null:
+		return false
+	var o := plan.order_for(squad)
+	return o != null and o.manoeuvre == AttackPlan.Manoeuvre.COVER and _sq_started.has(_squad_key(Side.ATTACKER, squad)) \
+			and _squad_fighting(squad) and _squad_fighting(o.escort)
+
+
+## Kogo trafia strzał wymierzony w atakującego `t`: najbliższą `t` jednostkę osłaniającego oddziału
+## (_covering) w promieniu COVER_RADIUS kratek (przy remisie niższe id), a bez niej samego `t`.
+func _shield_for(t: Fighter) -> Fighter:
+	if t.side != Side.ATTACKER:
+		return t
+	var best := t
+	var best_d := -1
+	for g in fighters:
+		if g == t or g.side != Side.ATTACKER or not g.alive() or g.retreating:
+			continue
+		var o := _order(g)
+		if o == null or o.manoeuvre != AttackPlan.Manoeuvre.COVER:
+			continue
+		var gc := g.cell()
+		var tc := t.cell()
+		if maxi(absi(gc.x - tc.x), absi(gc.y - tc.y)) > BattleConfig.COVER_RADIUS or not _covering(g.squad):
+			continue
+		var d := _dist2(g.x, g.y, t.x, t.y)
+		if best_d < 0 or d < best_d:
+			best = g
+			best_d = d
+	return best
+
+
+## Osłona (#106): idzie przy najbliższej jednostce osłanianego oddziału (najdalej COVER_FOLLOW kratek) i bije
+## wroga w zasięgu bez pościgu. Gdy osłaniany padnie albo się wycofa, oddział działa jak Szturm frontalny.
+func _order_cover(f: Fighter, o: AttackPlan.Order, key: int) -> void:
+	if not _squad_fighting(o.escort):
+		_order_assault(f, o, key)
+		return
+	if _hold(f):
+		return
+	var lead: Fighter = null
+	var lead_d := 0
+	for g in fighters:
+		if g.side == Side.ATTACKER and g.squad == o.escort and g.alive():
+			var d := _dist2(f.x, f.y, g.x, g.y)
+			if lead == null or d < lead_d:
+				lead = g
+				lead_d = d
+	var lc := lead.cell()
+	var fc := f.cell()
+	if maxi(absi(lc.x - fc.x), absi(lc.y - fc.y)) <= BattleConfig.COVER_FOLLOW:
+		return
+	_walk(f, lc, lead.x, lead.y, true)
+
+
+## Fałszywy atak (#106): oddział idzie pod wskazany odcinek (bez wskazania najbliższy wał albo palisadę),
+## stoi tam FEINT_S sekund i bije wroga w zasięgu, ale muru nie burzy. Potem wraca na start drogą, która
+## omija żywe budynki; od tej chwili zadanie jest wykonane (start „po oddziale”), a oddział nie jest
+## wycofany (#98): na starcie broni się dalej. Cel padł przed dojściem: oddział od razu wraca.
+func _order_feint(f: Fighter, o: AttackPlan.Order, key: int) -> void:
+	if _sq_feint.has(key) and tick - _sq_feint[key] >= BattleConfig.FEINT_S * BattleConfig.TICK_HZ:
+		_sq_done[key] = true
+	if _sq_done.has(key):
+		if absi(f.cell().x - f.rally.x) <= 1 and absi(f.cell().y - f.rally.y) <= 1:
+			_hold(f)
+			return
+		f.target = 0
+		_walk(f, f.rally, f.rally.x * BattleConfig.SUB + BattleConfig.SUB / 2,
+				f.rally.y * BattleConfig.SUB + BattleConfig.SUB / 2, false, _retreat_astar)
+		return
+	if _hold(f):
+		return
+	if _sq_feint.has(key):
+		return  # stoi pod murem i czeka na koniec pozoru
+	var wall := _goal(o, key, _nearest_wall(f))
+	if wall == null:
+		return  # _goal oznaczył zadanie jako wykonane: od następnego ticku powrót
+	if _touches(f.cell(), wall.rect):
+		_sq_feint[key] = tick
+		return
+	var approach := _approach(f, wall)
+	_walk(f, approach, approach.x * BattleConfig.SUB + BattleConfig.SUB / 2,
+			approach.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+
+
+# --- Rezerwa i Odwrót do donżonu (#106, ADR 0028) -------------------------------------------------------
+
+## Czy budynek `s` jest umocnieniem, którego upadek to wyłom: wał, palisada albo brama.
+static func _breach_kind(kind: int) -> bool:
+	return BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.GATE
+
+
+## Zagrożenie dla Rezerwy, szukane co THREAT_TICKS (z `force` od razu): najpierw wyłom (zawalony wał,
+## palisada albo brama) najbliżej donżonu, a bez niego atakujący najbliżej donżonu, który wszedł po drabinie
+## (jego kratka) albo stoi przy żywym wale, palisadzie lub bramie (kratka przy tym odcinku najbliżej donżonu).
+## Wóz i wycofani nie zagrażają. Bez zagrożenia NO_THREAT. Kolejność przeglądania jest stała (id).
+func _refresh_threat(force: bool) -> void:
+	if not force and _threat_tick >= 0 and tick - _threat_tick < BattleConfig.THREAT_TICKS:
+		return
+	_threat_tick = tick
+	_threat = NO_THREAT
+	var center := _objective_cell()
+	var best_d := -1
+	var ids := structures.keys()
+	ids.sort()
+	for id: int in ids:
+		var s := structures[id]
+		if s.hp > 0 or not _breach_kind(s.kind):
+			continue
+		var d := (s.rect.position - center).length_squared()
+		if best_d < 0 or d < best_d:
+			_threat = s.rect.position
+			best_d = d
+	if _threat != NO_THREAT:
+		return
+	for f in fighters:
+		if f.side != Side.ATTACKER or not f.alive() or routed(f) or f.unit == UnitTypes.Unit.WAGON:
+			continue
+		var c := f.cell()
+		if not f.climbed:
+			c = NO_THREAT
+			for id: int in ids:
+				var s := structures[id]
+				if s.hp > 0 and _breach_kind(s.kind) and s.rect.grow(1).has_point(f.cell()):
+					c = _inner_cell(s, center)
+					break
+		if c == NO_THREAT:
+			continue
+		var d := (c - center).length_squared()
+		if best_d < 0 or d < best_d:
+			_threat = c
+			best_d = d
+
+
+## Wolna kratka przy odcinku `s` najbliżej kratki `center` (od strony donżonu); bez wolnej sam odcinek.
+func _inner_cell(s: Structure, center: Vector2i) -> Vector2i:
+	var best := s.rect.position
+	var best_d := -1
+	for c in _ring(s.rect):
+		if not _free_ground(c):
+			continue
+		var d := (c - center).length_squared()
+		if best_d < 0 or d < best_d:
+			best = c
+			best_d = d
+	return best
+
+
+## Rezerwa: broni kratki zagrożenia jak Obrona odcinka, a bez zagrożenia wraca na swoje miejsce przy donżonie
+## (kratka wycofania z ustawienia, Fighter.rally).
+func _reserve_act(f: Fighter) -> void:
+	f.post = _threat if _threat != NO_THREAT else f.rally
+	_hold_section(f)
+
+
+## Kratki wewnątrz murów: wszystko, czego wejście atakującego nie osiąga marszem po lądzie bez przejścia przez
+## wał, palisadę, bramę albo wieżę (inne budynki i ruiny nie zatrzymują). Liczone raz, przed bitwą.
+func _mark_inside() -> void:
+	var size := _terrain.size
+	var outside := PackedByteArray()
+	outside.resize(size * size)
+	_inside.resize(size * size)
+	var start := _spawn
+	if not _terrain.in_bounds(start) or _fence(start):
+		return  # bez wejścia na lądzie nie ma „wewnątrz”: Odwrót wyzwala tylko wyłom
+	var queue: Array[Vector2i] = [start]
+	outside[start.y * size + start.x] = 1
+	var i := 0
+	while i < queue.size():
+		var c := queue[i]
+		i += 1
+		for d: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			var n := c + d
+			if not _terrain.in_bounds(n) or outside[n.y * size + n.x] == 1 or _fence(n):
+				continue
+			outside[n.y * size + n.x] = 1
+			queue.append(n)
+	for y in size:
+		for x in size:
+			var c := Vector2i(x, y)
+			if outside[y * size + x] == 0 and not _fence(c):
+				_inside[y * size + x] = 1
+
+
+## Czy kratka zatrzymuje marsz przy liczeniu wnętrza murów: woda, przeszkoda albo umocnienie (wał, palisada,
+## brama, wieża).
+func _fence(c: Vector2i) -> bool:
+	if not _terrain.is_walkable(c) or obstacles.has(c):
+		return true
+	var s := _structure_at(c)
+	return s != null and (_breach_kind(s.kind) or s.kind == BuildingTypes.Kind.TOWER)
+
+
+## Mury upadły (raz na bitwę): pierwszy wyłom albo atakujący (nie wycofany, nie Wóz) na kratce wewnątrz murów.
+func _check_walls_fallen() -> void:
+	for id: int in structures:
+		var s := structures[id]
+		if s.hp <= 0 and _breach_kind(s.kind):
+			_walls_fallen = true
+			return
+	if _inside.is_empty():
+		return
+	for f in fighters:
+		if f.side != Side.ATTACKER or not f.alive() or routed(f) or f.unit == UnitTypes.Unit.WAGON:
+			continue
+		var c := f.cell()
+		if _terrain.in_bounds(c) and _inside[c.y * _terrain.size + c.x] == 1:
+			_walls_fallen = true
+			return
+
+
+## Odwrót do donżonu po upadku murów: obrońca schodzi z muru, strzelec wchodzi na donżon (wolna kratka donżonu,
+## wierszami), a reszta i strzelcy bez miejsca bronią kratki tuż przy donżonie (najbliższej, ustalanej raz),
+## jak Obrona odcinka; stojąc w pasie przy donżonie blokują zdobycie.
+func _fall_back_act(f: Fighter) -> void:
+	var keep := _objective_structure()
+	if keep == null:
+		_hold_section(f)
+		return
+	if f.wall == keep.id:
+		_wall_act(f)
+		return
+	if f.wall != 0:
+		_step_down(f)
+	if range_of(f) >= BattleConfig.RANGED_MIN_RANGE and keep.kind == BuildingTypes.Kind.KEEP \
+			and _touches(f.cell(), keep.rect):
+		var slot := _keep_slot(keep)
+		if slot.x >= 0:
+			f.wall = keep.id
+			f.x = slot.x * BattleConfig.SUB + BattleConfig.SUB / 2
+			f.y = slot.y * BattleConfig.SUB + BattleConfig.SUB / 2
+			f.path.clear()
+			f.target = 0
+			return
+	if not _fallback.has(f.id):
+		_fallback[f.id] = _inner_cell(keep, f.cell())
+	f.post = _fallback[f.id]
+	_hold_section(f)
+
+
+## Pierwsza kratka donżonu (wierszami), na której nie stoi żywy obrońca jego załogi, albo (-1, -1).
+func _keep_slot(keep: Structure) -> Vector2i:
+	for y in range(keep.rect.position.y, keep.rect.end.y):
+		for x in range(keep.rect.position.x, keep.rect.end.x):
+			var c := Vector2i(x, y)
+			var taken := false
+			for g in fighters:
+				if g.alive() and g.wall == keep.id and g.cell() == c:
+					taken = true
+					break
+			if not taken:
+				return c
+	return Vector2i(-1, -1)
+
+
 # --- Zadania obrony (#20) ----------------------------------------------------------------------------
 
 func _defend(f: Fighter, o: DefensePlan.Order) -> void:
+	if o.task == DefensePlan.Task.RESERVE:
+		_reserve_act(f)
+		return
+	if o.task == DefensePlan.Task.RETREAT and _walls_fallen:
+		_fall_back_act(f)
+		return
 	if f.wall != 0:
 		_wall_act(f)
 	elif o.task == DefensePlan.Task.PATROL:
@@ -2146,6 +2504,10 @@ func _tower_act(s: Structure) -> void:
 		best = pref
 	if best == null:
 		return
+	if not _covers.is_empty():
+		var shield := _shield_for(best)  # Osłona (#106): wieża bije osłonę stojącą przy celu
+		if _dist2(cx, cy, shield.x, shield.y) <= r * r:
+			best = shield
 	@warning_ignore("integer_division")
 	s.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS * 100 / maxi(1, tower_fire_percent)
 	var dmg := BattleConfig.TOWER_ATTACK

@@ -87,7 +87,7 @@ func test_plan_round_trip_and_prune() -> bool:
 			"posterunki w kolejności oddziałów bitwy")
 	q.clear_post(a)
 	assert_eq(q.battle_posts(r.battle_ids()), [NO, Vector2i(30, 31)] as Array[Vector2i], "bez posterunku: przy donżonie")
-	assert_eq(DefensePlan.from_dict({"orders": [[0, 0, 1, 1, []], [3], "x", [4, 9, 1, 1, []]]}).orders.size(), 0,
+	assert_eq(DefensePlan.from_dict({"orders": [[0, 0, 1, 1, []], [3], "x", [4, 10, 1, 1, []]]}).orders.size(), 0,
 			"złe wpisy pominięte")
 	return true
 

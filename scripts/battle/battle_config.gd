@@ -139,6 +139,15 @@ const LADDER_CLIMB_S := 3
 const FLANK_MIN_CELLS := 6
 ## Taranowanie bramy: osłona walczy tylko z wrogami w tylu kratkach od taranu, inaczej idzie przy nim.
 const ESCORT_RADIUS := 3
+## Manewry i zadania epok II–III (#106, ADR 0028). TYMCZASOWE.
+## Osłona: wieża albo strzelec obrońcy, który celuje w atakującego do tylu kratek od żywej osłony, bije osłonę.
+const COVER_RADIUS := 2
+## Osłona idzie najdalej tyle kratek od najbliższej jednostki osłanianego oddziału (bliżej już nie podchodzi).
+const COVER_FOLLOW := 1
+## Fałszywy atak: tyle sekund walki pod wskazanym odcinkiem, zanim oddział wróci na start.
+const FEINT_S := 15
+## Rezerwa: co tyle ticków bitwa szuka zagrożenia od nowa (wyłom, wróg na murze albo pod murem).
+const THREAT_TICKS := 10
 
 ## Wieża drewniana strzela do atakujących (łucznicy na wieży). TYMCZASOWE.
 const TOWER_ATTACK := 6

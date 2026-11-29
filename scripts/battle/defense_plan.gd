@@ -23,6 +23,12 @@ extends RefCounted
 ##   ma +BattleConfig.GARRISON_HP_PERCENT wytrzymałości i nie idzie do ataku (pilnuje tego też serwer
 ##   w begin_attack). Dwór mieści RecruitmentConfig.garrison_capacity() jednostek; oddziały ponad
 ##   pojemność (w kolejności armii) stoją przy donżonie bez premii.
+## - Rezerwa (#106, ADR 0028, epoka III i O26 Odwody): bez własnej kratki. Oddział czeka przy donżonie, idzie do
+##   najbliższego zagrożenia (wyłom przed wrogiem na murze albo pod murem, Battle._refresh_threat), broni go jak
+##   Obrona odcinka i wraca, gdy zagrożenie minie;
+## - Odwrót do donżonu (#106, ADR 0028, epoka III i O27 Ostatnia linia): oddział broni posterunku jak Obrona
+##   odcinka albo Obrona murów, a po pierwszym wyłomie albo wrogu wewnątrz murów wycofuje się do donżonu: strzelcy
+##   na donżon, reszta pod niego (blokuje zdobycie).
 ## Oddział bez ustawionego zadania dostaje w bitwie zadanie domyślne według klasy (default_order,
 ## plan zatwierdzony przez właściciela): strzelcy na mur przy bramie (Obrona murów), piechota przy bramie, konnica
 ## na wypad, specjalni przy donżonie. Bez bramy i murów wszyscy stoją przy donżonie. Priorytet celów
@@ -34,16 +40,18 @@ extends RefCounted
 ## nie przejmuje cudzego zadania. Układ to same liczby całkowite, więc ten sam układ i ten sam seed
 ## dają ten sam przebieg bitwy (powtórka, weryfikacja PvP).
 
-## Nowe zadania dopisuje się na końcu: zapis trzyma numer zadania (WALL = 7, #399).
-enum Task { HOLD, PATROL, SORTIE, KEEP, FIELD, FIREFIGHT, GARRISON, WALL }
+## Nowe zadania dopisuje się na końcu: zapis trzyma numer zadania (WALL = 7, #399; RESERVE = 8 i RETREAT = 9, #106).
+enum Task { HOLD, PATROL, SORTIE, KEEP, FIELD, FIREFIGHT, GARRISON, WALL, RESERVE, RETREAT }
 ## Priorytet celów wież: najbliższy atakujący (jak dotąd), Taran, strzelcy, konnica. Wieża bierze
 ## najbliższego atakującego z wybranej grupy w swoim zasięgu, a gdy takiego nie ma, najbliższego.
 enum TowerPriority { NEAREST, RAM, RANGED, CAVALRY }
 
 const TASK_NAMES: Array[String] = ["Obrona odcinka", "Patrol", "Wypad konnicy", "Przy donżonie", "Przed murami",
-		"Gaszenie pożarów", "Garnizon Dworu", "Obrona murów"]
+		"Gaszenie pożarów", "Garnizon Dworu", "Obrona murów", "Rezerwa", "Odwrót do donżonu"]
 ## Od której epoki zadanie jest dostępne (0 = I), z notatki Manewry i zadania.
-const TASK_AGE: Array[int] = [0, 0, 1, 0, 0, 0, 0, 0]
+const TASK_AGE: Array[int] = [0, 0, 1, 0, 0, 0, 0, 0, 2, 2]
+## Technologia obrońcy, która odblokowuje zadanie (#106, ADR 0028); pusty napis: bez badań.
+const TASK_TECH: Array[String] = ["", "", "", "", "", "", "", "", "O26", "O27"]
 const TOWER_PRIORITY_NAMES: Array[String] = ["najbliższy", "taran", "strzelcy", "konnica"]
 const NO_POST := Vector2i(-1, -1)
 ## Posterunek i pułapka stoją najwyżej radius() kratek (w pionie i poziomie) od środka donżonu: obrona
@@ -106,8 +114,8 @@ func set_task(squad_id: int, task: int) -> Order:
 	if o.task != task:
 		o.route.clear()
 	o.task = task
-	if task == Task.KEEP or task == Task.GARRISON:
-		o.post = NO_POST  # przy donżonie nie ma własnego miejsca (review #184), garnizon też (#81)
+	if task == Task.KEEP or task == Task.GARRISON or task == Task.RESERVE:
+		o.post = NO_POST  # przy donżonie nie ma własnego miejsca (review #184), garnizon (#81) i Rezerwa (#106) też
 	return o
 
 
@@ -225,8 +233,10 @@ func prune(recruitment: Recruitment) -> void:
 ## ustawionego zadania dostaje zadanie domyślne swojej klasy (default_order); bez nich zostaje przy
 ## donżonie. Patrol bez punktów trasy (sam start) to jeszcze nie pętla, więc idzie do bitwy jako
 ## Obrona odcinka na swoim miejscu (review #181). Lista idzie do Battle.create_squads (kopie: bitwa
-## nie zmienia układu).
-func battle_orders(ids: Array[int], squads: Array = [], grid: BuildGrid = null, age: int = 0) -> Array[Order]:
+## nie zmienia układu). `research` to badania obrońcy: zadania z technologią (TASK_TECH, #106) bez niej przepadają
+## (bez badań nie ma żadnego takiego zadania).
+func battle_orders(ids: Array[int], squads: Array = [], grid: BuildGrid = null, age: int = 0,
+		research: Research = null) -> Array[Order]:
 	var out: Array[Order] = []
 	var garrison := battle_garrison(ids, squads, grid)
 	for i in ids.size():
@@ -238,12 +248,17 @@ func battle_orders(ids: Array[int], squads: Array = [], grid: BuildGrid = null, 
 			continue
 		var o := order_for(ids[i])
 		var cls := UnitTypes.unit_class(int((squads[i] as Array)[0])) if i < squads.size() else -1
-		if o != null and grid != null and not order_allowed(grid, o, cls, age):
+		if o != null and grid != null and not order_allowed(grid, o, cls, age, research):
 			o = null  # rozkaz spoza strefy, klasy albo epoki z zapisu spoza gry (#374, #378): jak brak rozkazu
 		if o != null and o.task == Task.WALL and o.post == NO_POST:
 			o = null  # Obrona murów bez wskazanego muru: zadanie domyślne (#399)
 		if o == null and grid != null and i < squads.size():
 			o = default_order(grid, cls, age)
+		if o != null and o.task == Task.RESERVE:
+			var rs := Order.new()  # Rezerwa (#106): bez własnej kratki, startuje przy donżonie
+			rs.task = Task.RESERVE
+			out.append(rs)
+			continue
 		if o == null or o.post == NO_POST or o.task == Task.KEEP or o.task == Task.GARRISON:
 			out.append(null)
 			continue
@@ -261,11 +276,17 @@ func battle_orders(ids: Array[int], squads: Array = [], grid: BuildGrid = null, 
 ## (station_post, #374). Zapis spoza gry (kopia zamku z serwera) może mieć dowolne zadania i kratki,
 ## a bitwa liczy się tylko z dozwolonych. Klasa -1 (nieznana: testy, podgląd) nie sprawdza zadania.
 ## Rozkaz bez własnej kratki jest dozwolony.
-static func order_allowed(grid: BuildGrid, o: Order, unit_class: int, age: int = 0) -> bool:
-	if unit_class >= 0 and not task_allowed(o.task, unit_class, age, grid.has_built(BuildingTypes.Kind.WELL)):
+static func order_allowed(grid: BuildGrid, o: Order, unit_class: int, age: int = 0, research: Research = null) -> bool:
+	if unit_class >= 0 and not task_allowed(o.task, unit_class, age, grid.has_built(BuildingTypes.Kind.WELL), research):
 		return false
-	if o.post == NO_POST or o.task == Task.KEEP or o.task == Task.GARRISON:
+	if o.task < 0 or o.task >= TASK_TECH.size():
+		return false  # numer zadania spoza gry (zapis z serwera)
+	if not TASK_TECH[o.task].is_empty() and (research == null or not research.is_done(TASK_TECH[o.task])):
+		return false  # Rezerwa i Odwrót (#106) tylko z technologią, także dla nieznanej klasy
+	if o.post == NO_POST or o.task == Task.KEEP or o.task == Task.GARRISON or o.task == Task.RESERVE:
 		return true
+	if o.task == Task.RETREAT and (post_problem(grid, o.post).is_empty() or wall_task_post(grid, o.post, unit_class)):
+		return true  # Odwrót do donżonu (#106): posterunek jak Obrona odcinka albo Obrona murów
 	if o.task == Task.FIREFIGHT and beside_id(grid, o.post, BuildingTypes.Kind.WELL) == 0:
 		return false  # Gaszenie tuż przy Studni (#379)
 	if o.task == Task.SORTIE and beside_id(grid, o.post, BuildingTypes.Kind.GATE) == 0:
@@ -286,9 +307,10 @@ static func order_allowed(grid: BuildGrid, o: Order, unit_class: int, age: int =
 ## kolejności przycisku Zadanie na ekranie Obrona: Obrona odcinka, Obrona murów (strzelcy i piechota,
 ## #399), Patrol, dla konnicy Przed murami
 ## i Wypad konnicy (od TASK_AGE), dla piechoty lekkiej Gaszenie pożarów, gdy zamek ma Studnię
-## (`has_well`, #35), Garnizon Dworu (#81), na końcu Przy donżonie. Jedno źródło reguł dla ekranu
+## (`has_well`, #35), Rezerwa i Odwrót do donżonu dla klas bojowych (od epoki III, z technologią z `research`,
+## #106), Garnizon Dworu (#81), na końcu Przy donżonie. Jedno źródło reguł dla ekranu
 ## (DefensePanel.task_options) i bitwy (order_allowed, #378).
-static func task_options(unit_class: int, age: int, has_well: bool = false) -> Array[int]:
+static func task_options(unit_class: int, age: int, has_well: bool = false, research: Research = null) -> Array[int]:
 	var out: Array[int] = [Task.HOLD]
 	if can_man_walls(unit_class):
 		out.append(Task.WALL)
@@ -299,14 +321,18 @@ static func task_options(unit_class: int, age: int, has_well: bool = false) -> A
 		out.append(Task.SORTIE)
 	if unit_class == RecruitmentConfig.UnitClass.LIGHT and has_well:
 		out.append(Task.FIREFIGHT)
+	if unit_class != RecruitmentConfig.UnitClass.SPECIAL and unit_class != UnitTypes.ENGINEERING:
+		for t: int in [Task.RESERVE, Task.RETREAT]:
+			if age >= TASK_AGE[t] and research != null and research.is_done(TASK_TECH[t]):
+				out.append(t)
 	out.append(Task.GARRISON)
 	out.append(Task.KEEP)
 	return out
 
 
 ## Czy zadanie `task` jest dostępne dla klasy `unit_class` w epoce `age` (task_options).
-static func task_allowed(task: int, unit_class: int, age: int, has_well: bool = false) -> bool:
-	return task_options(unit_class, age, has_well).has(task)
+static func task_allowed(task: int, unit_class: int, age: int, has_well: bool = false, research: Research = null) -> bool:
+	return task_options(unit_class, age, has_well, research).has(task)
 
 
 ## Czy klasa `unit_class` może dostać Obronę murów (#399, ADR 0017): strzelcy i piechota lekka i ciężka.
