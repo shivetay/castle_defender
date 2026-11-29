@@ -52,6 +52,14 @@ kamieniami milowymi.
   epoki III. Migracja `age_three_balance` + pgTAP; wgranie i `min_code` w dniu wydania (za zgodą
   właścicielki), nowy `sim_version`. Dalej #102, potem #103.
 
+### 29.11.2026 — technologie Obrony epoki III
+
+- **O5–O10 w drzewku** (#442, #103 PR 2 z 9, [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11|ADR 0026]], gałąź
+  `feat/technologie-obrony-epoki-iii`): O5 Hurdycje (II) i O6 Blanki i krenelaż (III) działają w bitwie
+  (obrońca na stanowisku od strzał 60% → 54% / 45% / 40%), O7–O10 na razie tylko w drzewku. Badania epoki III
+  1600/1200/800/0 i 2 h. Migracja `defense_techs_age_three` + pgTAP; wgranie w dniu wydania (za zgodą
+  właścicielki), nowy `sim_version` i pack przed APK.
+
 Starsza chronologia (12–23.11): etapy 1–11 jak w historii git / CHANGELOG — nie powtarzana tu w całości.
 Wcześniej: backend PvP, zwiad, epoka II (mechanika #261), utrzymanie Ży (#247), generałowie (#273).
 

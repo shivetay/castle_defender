@@ -8,6 +8,8 @@ const MIGRATION := "res://supabase/migrations/20261126065715_doctrine_levels.sql
 const ATTACK_MIGRATION := "res://supabase/migrations/20261126065756_attack_doctrine_levels.sql"
 ## Najnowsza lista doktryn z poziomami (`private.research_leveled`, od #342 z O25).
 const LEVELED_MIGRATION := "res://supabase/migrations/20261127071313_defense_reach.sql"
+## Najnowszy czas poziomów doktryn (`private.research_level_need_ms`, od #442 z epoką III).
+const TIME_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
 
 
 func _sql() -> String:
@@ -47,7 +49,8 @@ func test_constants_match_game() -> bool:
 	var ms: Array[String] = []
 	for s in ResearchConfig.BASE_TIME_S:
 		ms.append(str(s * 1000))
-	assert_true(sql.contains("sum((array[%s])[(private.tech_tree() -> c ->> 0)::integer + 1]" % ", ".join(ms)),
+	assert_true(FileAccess.get_file_as_string(TIME_MIGRATION).contains(
+			"sum((array[%s])[(private.tech_tree() -> c ->> 0)::integer + 1]" % ", ".join(ms)),
 			"czas poziomu w funkcji")
 	return true
 

@@ -11,9 +11,10 @@ extends RefCounted
 const BASE_COST: Array = [
 	[100, 50, 50, 0],
 	[400, 300, 200, 0],
+	[1600, 1200, 800, 0],
 ]
-## Czas technologii epoki w sekundach. TYMCZASOWE.
-const BASE_TIME_S: Array[int] = [60, 30 * 60]
+## Czas technologii epoki w sekundach (epoka III: 2 h, #442). TYMCZASOWE.
+const BASE_TIME_S: Array[int] = [60, 30 * 60, 2 * 60 * 60]
 ## Wzrost kosztu doktryny na każdą wcześniej rozpoczętą doktrynę tej samej epoki, w procentach (×1,6).
 const COST_STEP_PERCENT := 160
 ## Jedno badanie naraz (drugie miejsce da U10 Kwatermistrzostwo w epoce V).

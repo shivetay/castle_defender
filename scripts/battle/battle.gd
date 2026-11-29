@@ -385,7 +385,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "O2", "O3"] as Array[String]
+	return ["A1", "A2", "A7", "O2", "O3", "O5", "O6"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -1074,7 +1074,8 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	if ranged and _behind_shields(enemy):
 		dmg = dmg * BattleConfig.SHIELD_WALL_PERCENT / 100
 	if ranged and enemy.wall != 0:
-		dmg = dmg * BattleConfig.WALL_ARROW_PERCENT / 100
+		dmg = station_arrow_damage(dmg, enemy.side == Side.DEFENDER and has_tech(Side.DEFENDER, "O5"),
+				enemy.side == Side.DEFENDER and has_tech(Side.DEFENDER, "O6"))
 	if not ranged and enemy.unit == UnitTypes.Unit.GAMBESON_WARRIOR:
 		dmg = dmg * BattleConfig.GAMBESON_MELEE_PERCENT / 100
 	if _infantry(f.unit) and general_is(f.side, Generals.Kind.CHIEF):
@@ -1082,6 +1083,20 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	if ranged and general_perk(enemy.side, Generals.Perk.CAREFUL):
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): −15% od strzał
 	return morale_damage(f, _conqueror(f, dmg))
+
+
+## Obrażenia od strzał `dmg` w obrońcę na stanowisku (mur, wieża, Kopiec, donżon): WALL_ARROW_PERCENT, potem
+## O5 Hurdycje i O6 Blanki i krenelaż (#442), po kolei w liczbach całkowitych (100 → 60, 54, 45 albo 40).
+static func station_arrow_damage(dmg: int, o5: bool, o6: bool) -> int:
+	@warning_ignore("integer_division")
+	var out := dmg * BattleConfig.WALL_ARROW_PERCENT / 100
+	if o5:
+		@warning_ignore("integer_division")
+		out = out * BattleConfig.O5_WALL_ARROW_PERCENT / 100
+	if o6:
+		@warning_ignore("integer_division")
+		out = out * BattleConfig.O6_WALL_ARROW_PERCENT / 100
+	return out
 
 
 ## Wysokie morale (powyżej MORALE_HIGH): +10% obrażeń (#98), co najmniej +1, żeby premia działała

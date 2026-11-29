@@ -1,7 +1,9 @@
 class_name TechTree
 extends RefCounted
 ## Drzewko technologii MVP (#12): 34 z 131 technologii z notatki, S3, G5 Młyn wodny (#388), 8 technologii perków władcy (#308,
-## RulerPerks.LINES) i O25 Wysunięte straże (#342, strefa obrony). Technologie z notatki Drzewko technologiczne
+## RulerPerks.LINES), O25 Wysunięte straże (#342, strefa obrony) i technologie Obrony O5–O10 (#442, epoka II i III;
+## działają O5 Hurdycje i O6 Blanki i krenelaż w bitwie, a efekty O7–O10 wejdą w ich ticketach z #103, ADR 0026).
+## Technologie z notatki Drzewko technologiczne
 ## (docs/castle-defender-vault), w pięciu gałęziach, z epoką, oznaczeniem technologii kluczowej
 ## (★, warunek przejścia do następnej epoki, #34: O1, G1 i A7 dla I → II, G6 dla II → III), efektem i zależnościami.
 ## Zależności są według notatki, łącznie z jej sekcją „Zmienione zależności”
@@ -46,6 +48,12 @@ const TECHS: Array = [
 	["O25", "Wysunięte straże", Branch.DEFENSE, 0, false, [], "strefa obrony +1 kratka na poziom"],
 	["O23", "Gospodarz grodu", Branch.DEFENSE, 0, false, [], "perk władcy: budynki +10% wytrzymałości, wyklucza inne perki"],
 	["O24", "Gospodarz grodu II", Branch.DEFENSE, 1, false, ["O23"], "perk władcy: budynki +15% wytrzymałości"],
+	["O5", "Hurdycje", Branch.DEFENSE, 1, false, ["O1"], "drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał"],
+	["O6", "Blanki i krenelaż", Branch.DEFENSE, 2, false, ["G6"], "obrońcy na stanowisku -25% obrażeń od strzał"],
+	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "nowa brama, zamyka się podczas ataku (efekt wkrótce)"],
+	["O8", "Baszta okrągła", Branch.DEFENSE, 2, false, ["O6"], "budynek Baszta okrągła (efekt wkrótce)"],
+	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "smoła i kamienie pod murem (efekt wkrótce)"],
+	["O10", "Fosa wodna", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa wodna, zatrzymuje wieże oblężnicze (efekt wkrótce)"],
 	["G1", "Karczowanie lasu", Branch.ECONOMY, 0, true, [], "+20% drewna, warunek przejścia I → II"],
 	["G2", "Żarna", Branch.ECONOMY, 0, false, [], "+15% żywności"],
 	["G18", "Łowiectwo", Branch.ECONOMY, 0, false, [], "budynek Chata myśliwego"],

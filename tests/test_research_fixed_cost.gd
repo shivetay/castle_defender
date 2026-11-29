@@ -7,6 +7,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261126065622_research_fixed_cost.sql"
 ## Najnowsza lista doktryn (`private.research_doctrines`, od #342 z O25).
 const DOCTRINES_MIGRATION := "res://supabase/migrations/20261127071313_defense_reach.sql"
+## Najnowsze czasy badań (`private.research_need_ms`, `private.research_head_ms`, od #442 z epoką III).
+const TIME_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
 
 
 func _sql() -> String:
@@ -64,7 +66,7 @@ func test_server_formula_matches_game() -> bool:
 
 
 func test_server_time_matches_game() -> bool:
-	var sql := _sql()
+	var sql := FileAccess.get_file_as_string(TIME_MIGRATION)
 	assert_true(sql.contains("BASE_TIME_S = %s" % str(ResearchConfig.BASE_TIME_S)), "czasy epok w komentarzu")
 	var ms: Array[String] = []
 	for s in ResearchConfig.BASE_TIME_S:
@@ -74,4 +76,5 @@ func test_server_time_matches_game() -> bool:
 	var r := Research.new()
 	assert_eq(r.time_of("A1"), ResearchConfig.BASE_TIME_S[0] * 1000, "epoka I")
 	assert_eq(r.time_of("A46"), ResearchConfig.BASE_TIME_S[1] * 1000, "epoka II")
+	assert_eq(r.time_of("O6"), ResearchConfig.BASE_TIME_S[2] * 1000, "epoka III")
 	return true

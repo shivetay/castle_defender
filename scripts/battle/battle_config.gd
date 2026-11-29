@@ -63,6 +63,11 @@ const WALL_RANGE_BONUS := 1
 ## także piechota spod donżonu (balans: 2 łuczników nie zatrzymuje dużego szturmu). TYMCZASOWE.
 const TOWER_STATION_RANGE_BONUS := 2
 const WALL_ARROW_PERCENT := 60
+## Technologie Obrony (#442, ADR 0026): obrońca na stanowisku (ten sam warunek co WALL_ARROW_PERCENT) z O5 Hurdycje
+## dostaje 90% obrażeń od strzał, a z O6 Blanki i krenelaż 75%. Mnożą się po kolei po WALL_ARROW_PERCENT
+## (60% → ×90/100 → ×75/100, dzielenie całkowite): 60%, z O5 54%, z O6 45%, z obiema 40%. TYMCZASOWE.
+const O5_WALL_ARROW_PERCENT := 90
+const O6_WALL_ARROW_PERCENT := 75
 ## Wypad konnicy (#20): rusza, gdy atakujący podejdzie na tyle kratek do bramy, i bije wrogów najwyżej
 ## tyle kratek od niej (potem wraca za bramę). TYMCZASOWE.
 const SORTIE_TRIGGER := 2
