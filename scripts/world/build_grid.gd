@@ -313,6 +313,25 @@ func manor_spot(max_ring: int) -> Rect2i:
 	return spot_near(terrain.center(), BuildingTypes.Kind.MANOR, max_ring)
 
 
+## Poziom donżonu w epoce `age` (#103, ADR 0026): pierwszy poziom epoki, czyli 1 / 6 / 11 (na karcie „poziom 1 / 2 / 3”).
+## Donżonu się nie ulepsza: rośnie sam, gdy Dwór wchodzi w nową epokę.
+static func keep_level_for_age(age: int) -> int:
+	return Ages.total_level(clampi(age, 0, Ages.COUNT - 1), 1)
+
+
+## Ustawia donżon na poziom epoki zamku (keep_level_for_age). Wołane po ukończeniu Dworu i po wczytaniu zapisu,
+## więc stary zapis z donżonem na poziomie 1 dostaje poziom swojej epoki. True, gdy poziom się zmienił.
+func sync_keep_level() -> bool:
+	var id := keep_id()
+	if id == 0:
+		return false
+	var target := keep_level_for_age(age())
+	if levels[id] == target:
+		return false
+	levels[id] = target
+	return true
+
+
 ## Id donżonu (Wieży grodowej, #120) albo 0, gdy go nie ma.
 func keep_id() -> int:
 	for id: int in kinds:

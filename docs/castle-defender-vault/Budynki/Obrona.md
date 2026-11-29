@@ -18,7 +18,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Baszta okrągła | III | brak martwego pola, odporniejsza | — (nowy budynek, #103) |
 | Wieża grodowa | I | donżon epoki I: ostatnia linia obrony, cel ataku | — |
 | Wieża na kopcu | II | donżon epoki II na kopcu, +zasięg | wieża grodowa |
-| Donżon / stołp | III | ostatnia linia obrony, przegrana po jego zniszczeniu lub zdobyciu | Wieża grodowa / Wieża na kopcu (ta sama budowla) |
+| Donżon / stołp | III | ostatnia linia obrony, przegrana po jego zniszczeniu lub zdobyciu; rośnie z epoką (poziom 1 / 6 / 11, [[ADR/0026-donzon-rosnie-z-epoka\|ADR 0026]]) | Wieża grodowa / Wieża na kopcu (ta sama budowla) |
 | Brama z broną i mostem zwodzonym | III | zamyka się podczas ataku | Brama drewniana (ta sama budowla) |
 | Fosa wodna | III | zatrzymuje wieże oblężnicze | — (nowa, #103) |
 | Machikuły / hurdycje | III | smoła i kamienie pod murem | — (nowe, #103) |

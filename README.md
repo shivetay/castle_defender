@@ -171,8 +171,12 @@ w sekcji „Następny etap”.
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
   z wapienia i dachówki na każdym poziomie 11–15 i w 4 stanach zniszczeń; Mur kurtynowy jest gruby jak wał.
   Od poziomu 11 mur, baszta i donżon są z kamienia (`BuildingTypes.is_wooden_at`): topór nie ma przeciw nim
-  premii, a Podpalacz i ogień ich nie biorą. Brama z broną zostaje drewniana. Donżon gracza stoi na poziomie 1,
-  więc jego nowy wygląd widać na razie tylko na zamkach z donżonem od poziomu 11 (pytanie otwarte w vaultcie).
+  premii, a Podpalacz i ogień ich nie biorą. Brama z broną zostaje drewniana.
+- Donżon rośnie z epoką (#103, ADR 0026): stoi na pierwszym poziomie epoki zamku (1 / 6 / 11, na karcie „poziom
+  1 / 2 / 3”) i podnosi się sam, za darmo, gdy Dwór kończy przebudowę na nową epokę (`BuildGrid.sync_keep_level`,
+  także przy wczytaniu starego zapisu). Nazwy: Wieża grodowa, Wieża na kopcu, Donżon. Wytrzymałość w bitwie liczy
+  się z poziomu (epoka II ×4,6, III ×12,6, tymczasowe). Migracja `keep_by_age` przyjmuje donżon nie wyższy niż
+  epoka zamku i bez kosztu ani czasu budowy.
 
 - `scripts/gfx/pixel_canvas.gd` (`PixelCanvas`): prymitywy rysowania w rzucie z góry: dach dwuspadowy,
   jednospadowy, namiotowy i czterospadowy (stóg), pomost z desek, stos bali, komin, proporzec, obwódka
@@ -1064,6 +1068,9 @@ Budynki epoki III (#103) idą w 9 PR-ach (ADR 0025). Pierwszy, kamienny wygląd 
 odpornym na topór i ogień, jest w kodzie (bez migracji, zmiana bitwy wchodzi z nowym `sim_version`). Dalej:
 technologie Obrony epoki III (O5–O10) z efektem O6, O7 Brona, O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna,
 Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe.
+Donżon rosnący z epoką (ADR 0026) jest w kodzie. Migracja `keep_by_age` musi trafić na projekt (za zgodą
+właścicielki) **przed** wydaniem klienta, bo nowy klient zapisuje donżon 6 albo 11, a serwer bez niej odrzuci taki
+zapis (`building_over_manor`). Zmiana bitwy wchodzi z nowym `sim_version`.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
