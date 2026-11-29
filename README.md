@@ -177,6 +177,13 @@ w sekcji „Następny etap”.
   także przy wczytaniu starego zapisu). Nazwy: Wieża grodowa, Wieża na kopcu, Donżon. Wytrzymałość w bitwie liczy
   się z poziomu (epoka II ×4,6, III ×12,6, tymczasowe). Migracja `keep_by_age` przyjmuje donżon nie wyższy niż
   epoka zamku i bez kosztu ani czasu budowy.
+- Technologie Obrony epoki II i III (#442, #103 PR 2 z 9, ADR 0026): w drzewku O5 Hurdycje (epoka II, po O1),
+  O6 Blanki i krenelaż (III, po G6), O7 Brona i most zwodzony, O8 Baszta okrągła (III, po O6), O9 Machikuły
+  (III, po O5 i O6) i O10 Fosa wodna (III, po O3 i O6); bada je Dwór. Działają O5 i O6: obrońca na stanowisku
+  (mur, wieża, Kopiec, donżon) dostaje od strzał 60% obrażeń, z O5 54%, z O6 45%, z obiema 40%
+  (`Battle.station_arrow_damage`, `BattleConfig.O5_WALL_ARROW_PERCENT` / `O6_WALL_ARROW_PERCENT`, tymczasowe).
+  Efekty O7–O10 wejdą w ich ticketach. Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
+  Migracja `defense_techs_age_three` powtarza drzewko, koszt i czas epoki III na serwerze.
 
 - `scripts/gfx/pixel_canvas.gd` (`PixelCanvas`): prymitywy rysowania w rzucie z góry: dach dwuspadowy,
   jednospadowy, namiotowy i czterospadowy (stóg), pomost z desek, stos bali, komin, proporzec, obwódka
@@ -1071,9 +1078,13 @@ Bez migracji serwer odrzuci zapis z poziomem 11+ (`bad_building`). Kolejność e
 #102 (budynki epoki II), potem #103 (budynki i rysunki epoki III), #93, #105/#106, #39/#40/#107/#108 i #433
 (boty epoki III) przed wydaniem.
 Budynki epoki III (#103) idą w 9 PR-ach (ADR 0026). Pierwszy, kamienny wygląd i nazwy od poziomu 11 z kamieniem
-odpornym na topór i ogień, jest w kodzie (bez migracji, zmiana bitwy wchodzi z nowym `sim_version`). Dalej:
-technologie Obrony epoki III (O5–O10) z efektem O6, O7 Brona, O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna,
-Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe.
+odpornym na topór i ogień, jest w kodzie (bez migracji, zmiana bitwy wchodzi z nowym `sim_version`). Drugi,
+technologie Obrony O5–O10 (#442), też (niżej).
+Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_three` czeka na wgranie na projekt (tylko
+za zgodą właścicielki) w dniu wydania klienta z #442; bez niej serwer nie zna O5–O10 (zapis z nimi odrzuci jako
+`research_locked`) i przyjąłby badanie epoki III od ręki. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
+`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O7 Brona,
+O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe.
 Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać donżon 6 albo 11. Zmiana bitwy wchodzi z nowym
 `sim_version`.
