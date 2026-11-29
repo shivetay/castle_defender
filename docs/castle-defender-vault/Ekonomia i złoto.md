@@ -1,0 +1,117 @@
+# Ekonomia i złoto
+
+Złoto to waluta premium gry i zarazem surowiec, który zdobywa się samą grą (łup PvP, boty, fale PvE, Targ, poczta). Notatka zbiera, skąd złoto przychodzi, na co idzie i jakie zasady chronią grę przed pay-to-win. Wszystkie ceny i ilości są **wstępne**: do grillowania i do passy balansu po playteście ([[Balans]]).
+
+Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to propozycja do grillowania (skill `grilling`). Przed kodem decyzje trafiają do ADR-a (skill `adr`).
+
+## Ustalone (29.11.2026)
+
+- Gra jest free-to-play: reklamy z nagrodą, które gracz włącza sam, i **dobrowolne zakupy** w grze. Zakupy to zmiana względem [[Model wydania]], gdzie dotąd były tylko reklamy.
+- Złoto można zdobyć za darmo w ograniczonej ilości, także z **łupu PvP**, a poza tym z reklam z nagrodą i z zakupu.
+- Za złoto: skracanie czasu (budowa, badania, szkolenie), ukryte technologie, jednostki, perki i **szkolenie generałów**.
+- Technologie za złoto to **alternatywna ścieżka** (inny styl gry), a nie pay-to-win.
+
+## Jak jest dziś w kodzie
+
+- Złoto to czwarty surowiec: 50 na start, łup z PvP, nagrody za boty (`20 + 10 × bot_idx`, [[ADR/0015-postep-kampanii-botow-na-serwerze|ADR 0015]]), fale PvE (razem 125, raz na konto, [[ADR/0024-fale-pve-limit-ekonomiczny|ADR 0024]]), darmowe oferty w Targu (do 100 na ofertę, [[ADR/0014-sklep-darmowe-oferty-z-odnowieniem|ADR 0014]]) i poczta władcy (do 500, [[ADR/0025-poczta-wladcy|ADR 0025]]).
+- Złoto nie ma limitu magazynu i w MVP nie produkuje go żaden budynek.
+- Jedyny wydatek to rekrutacja i awans generałów (50 / 80 / 150, tymczasowe, [[Władca i generałowie]]). Żołnierze nie kosztują złota ([[Balans]]).
+- Serwer pilnuje pokrycia złota (`private.ruler_gold_left`): zapis zamku z większą ilością złota, niż dały źródła zapisane na serwerze, dostaje odmowę `gold_unbacked`.
+
+## Zasady: złoto nie kupuje zwycięstwa
+
+1. Złoto kupuje **czas, wygodę i wybór**, a nie surową siłę. Wszystko, co działa w bitwie, da się zdobyć bez płacenia: złotem z gry albo czekaniem.
+2. Postęp bez płacenia jest kompletny (zasada z [[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]] i [[Balans]]): przejście epoki, technologie ★, pełny limit armii i generał na poziomie 3 bez zakupów.
+3. Złotem nie przeskakuje się progów: poziomu Dworu, technologii ★, przejścia epoki, miejsc armii ponad Dwór i Koszary ani PD generałów. PD dają tylko bitwy.
+4. Ukryte technologie i jednostki za złoto są **bokiem, a nie stopniem wyżej**. Mają ten sam budżet siły co zwykła technologia albo jednostka tej epoki i wyraźny minus. Zmieniają styl gry, nie jego sufit.
+5. Płacący gracz wygrywa tempem, nie siłą. Skracanie czasu ma limity dzienne, żeby kupione tempo nie rozjechało doboru PvP w tej samej epoce ([[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce|ADR 0010]]).
+6. Kosmetyka nie zmienia statystyk.
+7. Saldo, nagrody i wydatki złota liczy serwer. Telefon tylko pokazuje i prosi.
+8. Bez losowych paczek za pieniądze: gracz zawsze wie, co kupuje.
+
+## Źródła złota
+
+| Źródło | Ilość (wstępna) | Limit | Stan |
+| --- | --- | --- | --- |
+| Start gry | 50 | raz | jest |
+| Boty z Wyprawy | `20 + 10 × bot_idx` | raz na bota | jest (#386) |
+| Fale PvE | razem 125 | raz na falę i konto | jest (#288) |
+| Darmowe oferty w Targu | do 100 na ofertę | odnowienie od 1 h | jest (#408) |
+| Poczta władcy | do 500 na wiadomość | z panelu admina | jest (#411) |
+| Łup PvP | 5 / 10 / 20 za 1 / 2 / 3 gwiazdki, mnożnik za siłę celu | dzienny limit, np. 100 | jest prosty łup; zasady niżej |
+| Kamienie milowe | np. 25 za poziom Dworu, 200 za przejście epoki | raz | propozycja |
+| Logowanie dzienne | cykl 7 dni, 10–50 dziennie | raz na dobę | propozycja ([[Roadmapa do 1.0]]) |
+| Zadania dzienne i tygodniowe | 3 × 10 dziennie, 50 tygodniowo | dzienne, tygodniowe | propozycja (0.4) |
+| Osiągnięcia | 10–100 | raz | propozycja (0.4) |
+| Reklama z nagrodą | 10 | 3 dziennie | propozycja, obok nagród z [[Model wydania]] |
+| Zakup w grze | paczki (niżej) | bez limitu ilości | propozycja |
+
+## Na co idzie złoto
+
+| Wydatek | Koszt (wstępny) | Granice |
+| --- | --- | --- |
+| Szkolenie generałów | rekrutacja 50, poziom 2: 80, poziom 3: 150, poziomy 4 i 5: np. 300 i 500 | do awansu potrzebne też PD z bitew; złoto bez PD nic nie daje |
+| Skrócenie budowy, badania, szkolenia | 1 zł za każde rozpoczęte 5 min do 1 h, potem 1 zł za 10 min; dokończenie od razu po cenie pozostałego czasu | dzienny limit, np. 24 h skróconego czasu; wymagań nie omija |
+| Ukryte technologie | badanie: złoto (np. 100–300 w epokach I–II) plus surowce | sidegrade, bez ★, nie liczy się do przejścia epoki |
+| Jednostki za złoto | odblokowanie raz za złoto; rekrutacja dalej za surowce i towary | w limicie miejsc armii, profil inny, nie silniejszy |
+| Perki | wybór albo zmiana perka dodatkowego generała (poziom 3 i 5), np. 50 | perk władcy z technologii zostaje wyborem na stałe ([[ADR/0002-perki-wladcy-z-technologii\|ADR 0002]]) |
+| Druga kolejka budowy | np. 150 za 7 dni | kolejka bez zakupu działa jak dziś |
+| Kosmetyka | sztandary, kolory dachów i murów, portrety | bez statystyk |
+
+## Ukryte technologie: alternatywna ścieżka
+
+- To osobne węzły w [[Drzewko technologiczne|drzewku]], widoczne jako zakryte, dopóki gracz ich nie odkryje. Kody do nadania przy pierwszym tickecie.
+- Każda zmienia styl gry: coś zyskujesz, coś tracisz. Bilans ma być taki, że gracz bez niej nie jest słabszy, tylko gra inaczej.
+- Nie są warunkiem przejścia epoki i nie dają dostępu do technologii z wyższej epoki.
+- Przykłady do dyskusji (nie ustalone): Tani zaciąg (I): piechota szkoli się 20% szybciej, ale ma −10% obrażeń. Wojna podjazdowa (II): konnica +15% szybkości, −10% HP. Ziemianki (I): +1 pułapka w limicie, mury −5% wytrzymałości.
+- Efekty działają w symulacji bitwy, więc każda nowa ukryta technologia to nowy `sim_version` i wpis w `tech_tree` na serwerze ([[Serwer]]).
+
+## Złoto z łupu PvP i farmienie
+
+Propozycja:
+
+- Złoto za atak przyznaje serwer z wyniku zweryfikowanego przez workera (`enforce`, [[ADR/0023-klient-czeka-na-wynik-weryfikacji|ADR 0023]]), nigdy z liczby z telefonu. Porzucony atak rozstrzyga worker jak dziś ([[ADR/0018-porzucony-atak-rozstrzyga-serwer|ADR 0018]]).
+- **Obrońca nie traci kupionego złota.** Rekomendacja: złoto za atak to nagroda z serwera za gwiazdki i siłę celu, a nie złoto zabrane z zamku obrońcy. Płacący gracz nie zostaje okradziony, a farmienie nie przelewa złota między kontami.
+- Dzienny limit złota z PvP (np. 100 na dobę czasu serwera) i osobno z botów.
+- Złoto tylko z pierwszego ataku na ten sam zamek w ciągu 24 h (dobór już nie podsuwa tego samego celu przez 24 h, [[Backend PvP]]).
+- Mniej albo zero złota za cel dużo słabszy od własnej armii (przedział siły z [[ADR/0004-sila-celu-pvp-przedzial-z-serwera|ADR 0004]]) i za zamek nieaktywny od wielu dni.
+- Konto musi mieć minimalny postęp (np. Dwór 3), żeby atak na jego zamek dawał złoto. Utrudnia to farmienie świeżymi kontami bez zbierania identyfikatorów urządzeń.
+- Odwet, Test obrony i sparing nie dają złota.
+
+## Reklamy i zakupy
+
+- Reklamy tylko z nagrodą, włączane przyciskiem, nigdy wymuszone ani pełnoekranowe ([[Model wydania]]). Złoto za reklamę to 2–3 obejrzenia dziennie. Nagrodę przyznaje serwer po weryfikacji AdMob SSV (`ad_reward`, [[Backend PvP]]).
+- Zakupy przez Google Play Billing, propozycja oferty:
+  - paczki złota w 3–4 progach (ceny w PLN do ustalenia),
+  - pierwszy zakup z bonusem (np. ×2 złota z pierwszej paczki),
+  - karta miesięczna: złoto od razu i porcja dziennie przez 30 dni, odbierana w grze,
+  - pakiet startowy „wesprzyj twórcę” ze złotem i kosmetycznym sztandarem (#174, [[Otwarte pytania]]).
+- Ceny pokazane w złocie i w walucie sklepu. Bez losowych paczek i bez sztucznych ponagleń w stylu „oferta znika za 5 min”.
+
+## Wymagania dla backendu
+
+- Saldo złota trzyma serwer. Propozycja: księga transakcji `gold_ledger` (konto, zmiana ±, źródło, id źródła, czas). Zapis tylko przez funkcje z `service_role`, gracz czyta wyłącznie własne wiersze (RLS), a saldo wynika z sumy. Do decyzji, czy księga zastępuje `private.ruler_gold_left`, czy go zasila.
+- Każdy wydatek złota idzie przez Edge Function albo RPC (np. `gold_spend`) z kluczem idempotencji. Klient nie odejmuje złota sam.
+- Zakupy: Edge Function weryfikuje token zakupu w Google Play Developer API, przyznaje złoto raz na token i obsługuje zwroty z powiadomień Google (Real-time Developer Notifications). Konto serwisowe Google tylko w sekrecie, nigdy w kliencie.
+- Reklamy: `ad_reward` z AdMob SSV i limity w `ad_rewards` (już w planie).
+- Limity dzienne liczy serwer na swoim zegarze: złoto z PvP, z reklam i skracanie czasu.
+- Analityka bilansu: dzienne sumy źródeł i wydatków złota (agregaty, bez danych osobowych) oraz alarm na konta z nienaturalnym przyrostem złota.
+- Testy pgTAP: właściciel czyta swoje transakcje, obcy gracz nie, klient nic nie zapisuje.
+- Prywatność: nowe dane to transakcje złota i zakupy; zakres i usuwanie z kontem według skilla `user-data-privacy`. Google Play Billing i nagrody za reklamy to nowe usługi, więc wymagają zgody właścicielki i opisu wysyłanych danych.
+
+## Otwarte pytania
+
+- [ ] Jedno saldo złota (z gry i kupione razem) czy dwie waluty? Rekomendacja: jedno saldo, ale łup PvP nie zabiera złota obrońcy.
+- [ ] Złoto z PvP: nagroda generowana przez serwer czy część złota obrońcy? Rekomendacja: generowana.
+- [ ] Wysokość dziennego limitu złota z PvP i z reklam.
+- [ ] Czy skracanie czasu ma dzienny limit i czy działa na przebudowę Dworu przy przejściu epoki?
+- [ ] Ile ukrytych technologii na epokę i czy da się je odkryć bez złota, np. osiągnięciem?
+- [ ] Jednostki za złoto: osobne jednostki czy warianty istniejących z innym profilem?
+- [ ] Perki za złoto: tylko generałowie czy też władca? Zmiana linii perka władcy łamie [[ADR/0002-perki-wladcy-z-technologii|ADR 0002]] (wybór na stałe).
+- [ ] Kosmetyka za złoto: [[Roadmapa do 1.0]] mówi dziś, że kosmetyki się nie kupuje. Zmieniamy?
+- [ ] Ceny paczek, karta miesięczna i bonus za pierwszy zakup.
+- [ ] Zwrot zakupu, gdy złoto jest już wydane: saldo na minus czy blokada wydatków?
+- [ ] Gdzie w UI: zakładka złota w sklepie w Targu ([[ADR/0014-sklep-darmowe-oferty-z-odnowieniem|ADR 0014]])?
+- [ ] Kiedy w roadmapie: zakupy przed zamkniętymi testami (0.1) czy później?
+
+Powiązane: [[Model wydania]], [[Balans]], [[Władca i generałowie]], [[Drzewko technologiczne]], [[Backend PvP]], [[Serwer]], [[Otwarte pytania]]

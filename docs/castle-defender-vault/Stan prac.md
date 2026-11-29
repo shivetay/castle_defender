@@ -106,6 +106,10 @@ Bugi UX: [[Bugs]].
 - 27.11: same-age PvP ([[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce|ADR 0010]]); budynki epoki II
   od poziomu 6 + Młyn ([[ADR/0011-budynki-epoki-ii-od-poziomu-6|ADR 0011]]).
 
+### 29.11.2026 — złoto i model F2P
+
+- Gra darmowa z reklamami z nagrodą i dobrowolnymi zakupami. Złoto także z łupu PvP; za złoto skracanie czasu, ukryte technologie (alternatywna ścieżka, nie pay-to-win), jednostki, perki i szkolenie generałów. Propozycja liczb i backendu do grillowania: [[Ekonomia i złoto]].
+
 ## Następne kroki
 
 1. Ops: wgrać migracje / EF Młyna i same-age na staging (jeśli jeszcze nie); pack `sim_version` +

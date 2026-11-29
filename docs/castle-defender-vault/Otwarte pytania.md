@@ -32,11 +32,12 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Klient czeka na wynik weryfikacji w `enforce` (28.11.2026, #417): `finish_attack` zwraca `verifying` i `failed`, klient odpytuje ponownie, łup z telefonu pokazuje się jako oczekujący, a bot odblokowuje się po potwierdzeniu serwera; wydanie z #417 i `min_code` przed `enforce`. [[ADR/0023-klient-czeka-na-wynik-weryfikacji|ADR 0023]].
 - Sanity układu obrony (28.11.2026, #421): `defense_layouts` tylko równe `castles.data.defense`, kształt obrony (zadania oddziałów z armii, kratki na mapie, pułapki z technologią i epoką w limicie Dworu) sprawdza zapis zamku, `begin_attack` odrzuca rozjechany układ (`defense_invalid`); geometria zostaje w symulacji. [[ADR/0020-uklad-obrony-tylko-z-zamku|ADR 0020]].
 - Wynik fal PvE z telefonu (28.11.2026, #420): serwer nie weryfikuje `won`, zostaje limit ekonomiczny z #288 (nagroda raz na falę i konto, wygrana najwcześniej 5 s po starcie); wariant twardy z workerem, gdy fale staną się powtarzalne, nagroda przestanie być jednorazowa albo suma nagród przekroczy 2× obecną. [[ADR/0024-fale-pve-limit-ekonomiczny|ADR 0024]].
+- Model F2P i złoto (29.11.2026): gra darmowa z reklamami z nagrodą i dobrowolnymi zakupami; złoto także z łupu PvP, za złoto skracanie czasu, ukryte technologie (alternatywa, nie pay-to-win), jednostki, perki i szkolenie generałów. Szczegóły i pytania: [[Ekonomia i złoto]].
 - Poczta władcy (28.11.2026, #411 / #422): wiadomości i nagrody tylko z panelu admina (jeden gracz, wybrani do 50 albo wszyscy), wiersz na odbiorcę, nagroda do 5000 na surowiec i 500 złota, 20 z nagrodą na dobę, odbiór przez serwer w całości albo wcale, wygasanie po 30 dniach. [[ADR/0025-poczta-wladcy|ADR 0025]].
 
 ## Pytania otwarte
 
-- [ ] Czy obok reklam dodać jednorazowy zakup (pakiet startowy / „wesprzyj twórcę” ze sztandarem)? Ticket sklepu: #174; model reklam: [[Model wydania]].
+- [ ] Zakupy w grze są ustalone (29.11.2026); otwarte zostają oferta (paczki, pakiet startowy / „wesprzyj twórcę”, karta miesięczna), łup złota z PvP i limity: [[Ekonomia i złoto]]. Ticket sklepu: #174.
 - [ ] Czy ranking PvP ma sezony z resetem co kilka tygodni? (Roadmapa od 0.3 / #45.)
 - [ ] Samouczek: czy #185 wystarczy, a mini-highlight UI (#251) idzie osobno?
 - [ ] Efekt G7 Prawo targowe: Targ nie jest budynkiem ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), do ustalenia w #103.
@@ -69,4 +70,4 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 Epoka III w 0.2 (#104, #103; [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), epoki IV–VI (#93–#96), sezony i ligi, kampania PvE, osiągnięcia, i18n, zgodność ze sklepem — [[Roadmapa do 1.0]]. Pozostałe budynki epoki II z #102 (Pomost, Częstokół, Kaplica, zasięg Domu zwiadowców); Młyn (#388) już na `main`.
 
-Powiązane: [[Koncept gry]], [[Plan MVP]], [[Stan prac]], [[Bugs]], [[Balans]], [[Model wydania]]
+Powiązane: [[Koncept gry]], [[Plan MVP]], [[Stan prac]], [[Bugs]], [[Balans]], [[Model wydania]], [[Ekonomia i złoto]]

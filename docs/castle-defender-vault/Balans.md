@@ -259,6 +259,8 @@ Cel: komfortowy F2P bez poczucia głodu i bez spamu taniej piechoty; wąskie gar
 
 #### Monetizacja w Opcji C (zasada)
 
+Złoto jako waluta premium (29.11.2026): [[Ekonomia i złoto]].
+
 **Zasada:** postęp bez reklam i bez sklepu jest **kompletny** (epoka II, pełna armia w limicie, generał L3 z PvP). Reklamy i sklep **przyspieszają albo upiększają** — nigdy nie są jedyną drogą przez próg (tech, Dwór 5, O1/G1/A7, miejsca armii).
 
 | Warstwa | Co dostaje F2P w wygodnym tempie | Czego nie wymaga |

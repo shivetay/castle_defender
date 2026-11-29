@@ -15,6 +15,7 @@ Asynchroniczne PvP wymaga serwera, który przechowuje zamki i układy obrony, do
 | Siła celu | `match_targets` i `defense_history` liczą siłę obrony z kopii zamku na serwerze (`private.defense_strength`, wzór jak `Strength.defense`) i oddają tylko dolną granicę przedziału o stałych granicach (krok 50 / 100 / 500), bez szumu ([[ADR/0004-sila-celu-pvp-przedzial-z-serwera\|ADR 0004]]) |
 | Wersja klienta | `public.client_versions` z progami `min_code` (blokada) i `recommended_code` (komunikat), czytane przez `client_version_policy()`; klient wysyła `X-Client-Version`, a Edge Functions i zapisy zamku odrzucają starszą wersję kodem `update_required` ([[ADR/0006-wymuszenie-aktualizacji-wersji-klienta\|ADR 0006]]) |
 | Kampania botów | `players.bots_beaten` ustawia tylko wyzwalacz po wygranej z kolejnym botem; `begin_attack` odrzuca bota powyżej postępu (`bot_locked`). Atak na bota online niesie plan, generała i `sim_version` w `start_attack` (`begin_bot_attack` zatwierdza plan w tej samej transakcji), a worker weryfikuje go kluczem `bot_verification_mode` ([[ADR/0016-weryfikacja-atakow-na-zamki-boty\|ADR 0016]]) (#413) ([[ADR/0015-postep-kampanii-botow-na-serwerze\|ADR 0015]]) |
+| Złoto | saldo i wydatki liczy serwer; propozycja: księga `gold_ledger`, wydatki przez `gold_spend`, zakupy Google Play weryfikowane w Edge Function, złoto z PvP z wyniku workera z dziennym limitem ([[Ekonomia i złoto]]) |
 | Środowiska / deploy | staging vs prod, migracje, EF, VPS verifier, kolejność „najpierw serwer” — [[Serwer]] i `docs/PO-WYDANIU.md` |
 
 ## Symulacja deterministyczna
@@ -25,4 +26,4 @@ W grze wtyczka AdMob dla Godot 4, tylko format rewarded. AdMob po obejrzeniu wyw
 
 Alternatywa: Nakama (open source serwer gier z SDK dla Godot). Ma wbudowane rankingi i matchmaking, ale trzeba go samemu hostować, więc na start jest cięższy.
 
-Powiązane: [[Stack technologiczny]], [[Serwer]], [[Koncept gry]], [[ADR/README|ADR]]
+Powiązane: [[Stack technologiczny]], [[Serwer]], [[Koncept gry]], [[Ekonomia i złoto]], [[ADR/README|ADR]]
