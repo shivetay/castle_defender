@@ -14,25 +14,31 @@ extends RefCounted
 ## Tabor (#235): jedyny manewr Wozu. Wóz nie walczy, jedzie trasą z planu i staje na jej ostatnim
 ## punkcie. Trasę trzeba zaplanować (bez punktu trasy plan jest niepoprawny), a start ma zawsze
 ## co najmniej WAGON_DELAY_S sekund opóźnienia, żeby wozy nie wjeżdżały przed wojskiem.
+##
+## Osłona i Fałszywy atak (#106, ADR 0030): Osłona idzie przy oddziale `escort` (tempem wolniejszego) i bierze
+## na siebie ostrzał wież i strzelców; Fałszywy atak walczy BattleConfig.FEINT_S sekund pod wskazanym odcinkiem,
+## a potem wraca na start, co liczy się jako wykonane zadanie. Nowe manewry są na końcu listy (zapis trzyma numer).
 
-enum Manoeuvre { FRONTAL, RANGED, FIRE, FLANK, LADDERS, RAM_GATE, CONVOY }
+enum Manoeuvre { FRONTAL, RANGED, FIRE, FLANK, LADDERS, RAM_GATE, CONVOY, COVER, FEINT }
 enum Start { NOW, AFTER_SECONDS, AFTER_SQUAD }
 
 const MANOEUVRE_NAMES: Array[String] = ["Szturm frontalny", "Ostrzał z dystansu", "Podpalenie", "Oskrzydlenie",
-		"Szturm z drabinami", "Taranowanie bramy", "Tabor"]
+		"Szturm z drabinami", "Taranowanie bramy", "Tabor", "Osłona", "Fałszywy atak"]
 ## Od której epoki manewr jest dostępny (0 = I), z notatki.
-const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0]
+const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2]
 ## Technologia, która odblokowuje manewr (#12, notatka Drzewko technologiczne); pusty napis: bez badań.
-const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", ""]
+## Osłona z A21 Ściana tarcz, Fałszywy atak z A11 Pozorowany odwrót (ADR 0030).
+const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11"]
 ## Krótki opis manewru na liście wyboru (ekran planu).
 const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze",
 		"Punkt ostrzału; marsz tylko bez wroga w zasięgu",
 		"Podpala drewniane budynki", "Obchodzi obronę bokiem", "Wchodzi na mur po drabinach",
-		"Taran bije bramę, piechota go osłania", "Wóz jedzie trasą i czeka na łup"]
+		"Taran bije bramę, piechota go osłania", "Wóz jedzie trasą i czeka na łup",
+		"Idzie przy oddziale i bierze ostrzał", "Ściąga obronę i wraca po 15 s"]
 ## Komunikat, gdy jednostka oddziału nie umie wykonać manewru (po teście na telefonie Chłopi mieli
 ## Ostrzał z dystansu).
 const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Podpalacze", "nie Taran ani Wóz",
-		"tylko piechota", "Taran lub piechota", "tylko Wóz"]
+		"tylko piechota", "Taran lub piechota", "tylko Wóz", "tylko piechota", "nie Taran ani Wóz"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,
 ## TYMCZASOWE). Dłuższe opóźnienie albo czekanie na oddział ustawia się w planie jak zwykle.
 const WAGON_DELAY_S := 20
@@ -47,8 +53,9 @@ const START_VALUE_MAX := 600
 const RETREAT_MAX := 100
 const CELL_MAX := 63
 ## Klucze rozkazu w to_server(); innych serwer nie przyjmie.
+## `escort` (#106) wysyła tylko Osłona: rozkaz bez niego przejdzie też przez starszy serwer.
 const ORDER_KEYS: Array[String] = ["squad", "manoeuvre", "target", "waypoints", "start", "start_value", "retreat",
-		"flank_left"]
+		"flank_left", "escort"]
 
 
 class Order:
@@ -65,6 +72,8 @@ class Order:
 	var retreat_percent := 0
 	## Oskrzydlenie: obejście z lewej (inaczej z prawej) patrząc od miejsca startu na cel.
 	var flank_left := true
+	## Osłona (#106): numer osłanianego oddziału; 0 bez osłony.
+	var escort := 0
 
 
 var orders: Array[Order] = []
@@ -95,7 +104,8 @@ func order_for(squad: int) -> Order:
 
 ## Czy jednostka `unit` umie wykonać manewr `m`: Ostrzał tylko z zasięgiem co najmniej
 ## BattleConfig.RANGED_MIN_RANGE, Podpalenie tylko Podpalacz (tylko on rozpala ogień), Drabiny piechota
-## lekka i ciężka, Taranowanie Taran i piechota w osłonie, Oskrzydlenie każdy poza Taranem.
+## lekka i ciężka, Taranowanie Taran i piechota w osłonie, Oskrzydlenie i Fałszywy atak każdy poza Taranem,
+## Osłona piechota lekka i ciężka (#106).
 ## Wóz umie tylko Tabor i tylko on go umie.
 static func unit_can(m: int, unit: int) -> bool:
 	if unit == UnitTypes.Unit.WAGON or m == Manoeuvre.CONVOY:
@@ -113,6 +123,10 @@ static func unit_can(m: int, unit: int) -> bool:
 			return infantry
 		Manoeuvre.RAM_GATE:
 			return infantry or unit == UnitTypes.Unit.RAM
+		Manoeuvre.COVER:
+			return infantry
+		Manoeuvre.FEINT:
+			return unit != UnitTypes.Unit.RAM
 	return true
 
 
@@ -158,6 +172,8 @@ func problem(squad_count: int, age: int, research: Research = null, units: Array
 			return tech_hint(o.manoeuvre)
 		if o.squad <= units.size() and not unit_can(o.manoeuvre, units[o.squad - 1]):
 			return "Oddział %d, %s: %s" % [o.squad, MANOEUVRE_NAMES[o.manoeuvre], UNIT_HINTS[o.manoeuvre]]
+		if o.manoeuvre == Manoeuvre.COVER and (o.escort < 1 or o.escort > squad_count or o.escort == o.squad):
+			return "Oddział %d: wskaż oddział do osłony" % o.squad
 		if o.manoeuvre == Manoeuvre.CONVOY and o.waypoints.is_empty():
 			return "Oddział %d: wyznacz trasę Wozu" % o.squad
 		if o.waypoints.size() > MAX_WAYPOINTS:
@@ -212,9 +228,12 @@ func to_dict() -> Dictionary:
 		var wps: Array = []
 		for w in o.waypoints:
 			wps.append([w.x, w.y])
-		list.append({"squad": o.squad, "manoeuvre": o.manoeuvre, "target": [o.target.x, o.target.y],
+		var d := {"squad": o.squad, "manoeuvre": o.manoeuvre, "target": [o.target.x, o.target.y],
 				"waypoints": wps, "start": o.start, "start_value": o.start_value,
-				"retreat": o.retreat_percent, "flank_left": o.flank_left})
+				"retreat": o.retreat_percent, "flank_left": o.flank_left}
+		if o.escort != 0:
+			d["escort"] = o.escort  # tylko Osłona (#106): bez klucza plan przejdzie też przez starszy serwer
+		list.append(d)
 	return {"orders": list}
 
 
@@ -246,7 +265,8 @@ static func from_server(raw: Variant, squads: int) -> AttackPlan:
 		var target := _cell(d.get("target"), true)
 		var flank: Variant = d.get("flank_left")
 		var wps: Variant = d.get("waypoints")
-		if squad < 0 or m < 0 or start_kind < 0 or start_value < 0 or retreat < 0 or target.x < -1 \
+		var escort := _int_in(d.get("escort"), 1, squads) if d.has("escort") else 0
+		if squad < 0 or m < 0 or start_kind < 0 or start_value < 0 or retreat < 0 or escort < 0 or target.x < -1 \
 				or not flank is bool or not wps is Array or (wps as Array).size() > MAX_WAYPOINTS \
 				or p.order_for(squad) != null:
 			return null
@@ -260,6 +280,7 @@ static func from_server(raw: Variant, squads: int) -> AttackPlan:
 		o.start_value = start_value
 		o.retreat_percent = retreat
 		o.flank_left = flank as bool
+		o.escort = escort
 	return p
 
 
@@ -307,4 +328,5 @@ static func from_dict(d: Dictionary) -> AttackPlan:
 		o.start_value = int(od.get("start_value", 0))
 		o.retreat_percent = int(od.get("retreat", 0))
 		o.flank_left = bool(od.get("flank_left", true))
+		o.escort = int(od.get("escort", 0))
 	return p

@@ -5,6 +5,8 @@ extends TestCase
 ## w migracji muszą być te same co w grze, a uczciwy zapis z gry musi przejść reguły.
 
 const MIGRATION := "res://supabase/migrations/20261128160000_defense_sanity.sql"
+## Najnowsza wersja `private.defense_order_ok` (#106: zadania 0..9).
+const TASKS_MIGRATION := "res://supabase/migrations/20261129151927_manoeuvres_age_three.sql"
 const START_ATTACK := "res://supabase/functions/start_attack/index.ts"
 
 
@@ -18,8 +20,9 @@ func test_server_constants_match_game() -> bool:
 	assert_true(not sql.is_empty(), "migracja jest")
 	var tasks := DefensePlan.TASK_NAMES.size()
 	assert_eq(tasks, DefensePlan.Task.size(), "nazwa dla każdego zadania")
-	assert_true(sql.contains("TASKS = %d" % tasks), "liczba zadań w komentarzu")
-	assert_true(sql.contains("private.json_int(e -> 1, 0, %d)" % (tasks - 1)), "zadania w funkcji")
+	var tasks_sql := FileAccess.get_file_as_string(TASKS_MIGRATION)
+	assert_true(tasks_sql.contains("TASKS = %d" % tasks), "liczba zadań w komentarzu")
+	assert_true(tasks_sql.contains("private.json_int(e -> 1, 0, %d)" % (tasks - 1)), "zadania w funkcji")
 	assert_true(sql.contains("MAP_SIZE = %d" % TerrainMap.SIZE), "mapa w komentarzu")
 	assert_true(sql.contains("private.json_int(p -> 0, -1, %d)" % (TerrainMap.SIZE - 1)), "mapa w funkcji")
 	assert_eq(DefensePlan.NO_POST, Vector2i(-1, -1), "NO_POST jak w funkcji")

@@ -10,6 +10,8 @@ const ATTACK := "00000000-0000-0000-0000-0000000029aa"
 const DEFENDER := "00000000-0000-0000-0000-0000000029bb"
 const UID := "00000000-0000-0000-0000-0000000029cc"
 const MIGRATION := "res://supabase/migrations/20261121224223_attack_replay.sql"
+## Najnowsza wersja `private.check_plan` (#106: manewry 0..8 i klucz `escort`).
+const PLAN_MIGRATION := "res://supabase/migrations/20261129151927_manoeuvres_age_three.sql"
 const ARMY := [[U.AXE_WARRIOR, 10], [U.AXE_WARRIOR, 8], [U.RIDER, 5]]
 const SESSION_PATH := "user://test_replay_session.json"
 const SYNC_PATH := "user://test_replay_sync.json"
@@ -162,7 +164,7 @@ func test_server_plan_is_checked() -> bool:
 	assert_true(not p.order_for(1).flank_left, "strona oskrzydlenia")
 	assert_eq(p.order_for(2).target, Vector2i(10, 11), "cel")
 	var bad: Array = [
-		{"squad": 4}, {"squad": 0}, {"squad": 1.5}, {"squad": "1"}, {"manoeuvre": 7}, {"start": 3},
+		{"squad": 4}, {"squad": 0}, {"squad": 1.5}, {"squad": "1"}, {"manoeuvre": 9}, {"start": 3},
 		{"start_value": 601}, {"retreat": 101}, {"retreat": -1}, {"flank_left": 1}, {"target": [-1, 4]},
 		{"target": [64, 1]}, {"target": [1]}, {"waypoints": [[1, 1], [2, 2], [3, 3], [4, 4]]},
 		{"waypoints": [[-1, -1]]}, {"waypoints": "x"}, {"loot": 1},
@@ -191,12 +193,15 @@ func test_server_constants_match_game() -> bool:
 	assert_eq(AttackPlan.CELL_MAX, TerrainMap.SIZE - 1, "kratki mapy")
 	assert_true(sql.contains("'start_value', 0, %d" % AttackPlan.START_VALUE_MAX), "start w check_plan")
 	assert_true(sql.contains("'retreat', 0, %d" % AttackPlan.RETREAT_MAX), "odwrót w check_plan")
-	assert_true(sql.contains("'manoeuvre', 0, %d" % (AttackPlan.MANOEUVRE_NAMES.size() - 1)), "manewry")
+	var plan_sql := FileAccess.get_file_as_string(PLAN_MIGRATION)
+	assert_true(plan_sql.contains("'manoeuvre', 0, %d" % (AttackPlan.MANOEUVRE_NAMES.size() - 1)), "manewry")
+	assert_true(plan_sql.contains("'start_value', 0, %d" % AttackPlan.START_VALUE_MAX), "start w najnowszym check_plan")
+	assert_true(plan_sql.contains("'retreat', 0, %d" % AttackPlan.RETREAT_MAX), "odwrót w najnowszym check_plan")
 	assert_true(sql.contains("'start', 0, %d" % (AttackPlan.Start.size() - 1)), "rodzaje startu")
 	assert_true(sql.contains("jsonb_array_length(e -> 'waypoints') <= %d" % AttackPlan.MAX_WAYPOINTS), "trasa")
 	assert_true(sql.contains("lo, %d)" % AttackPlan.CELL_MAX), "kratki w plan_cell")
 	for key in AttackPlan.ORDER_KEYS:
-		assert_true(sql.contains("'%s'" % key), "klucz %s" % key)
+		assert_true(plan_sql.contains("'%s'" % key), "klucz %s" % key)
 	assert_eq(AttackReplay.MAX_SQUADS, AttackPlan.MAX_SQUADS_BY_AGE[-1], "najwięcej oddziałów")
 	var fn := FileAccess.get_file_as_string("res://supabase/functions/launch_attack/index.ts")
 	assert_true(fn.contains("MAX_ORDERS = %d" % AttackReplay.MAX_SQUADS), "limit rozkazów w Edge Function")

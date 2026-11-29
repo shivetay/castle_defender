@@ -186,7 +186,7 @@ func can_launch(now_s: int) -> bool:
 ## przebieg, więc ta sama funkcja liczy bitwę u atakującego i powtórkę u obrońcy (#29).
 func create_battle() -> Battle:
 	var grid := target.grid
-	var orders := defense.battle_orders(defender_ids, target.defenders, grid, _age)
+	var orders := defense.battle_orders(defender_ids, target.defenders, grid, _age, research)
 	var b := Battle.for_castle_squads(grid, army, target.defenders, target.spawn, battle_seed, research,
 			orders, defense.tower_priority)
 	b.arm_traps(defense.battle_traps(grid, research, _age))  # tylko dozwolone (#374)

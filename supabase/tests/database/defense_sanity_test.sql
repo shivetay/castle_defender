@@ -48,8 +48,8 @@ select throws_ok($$select pg_temp.with_defense('{"orders": [[9, 0, 30, 30, []]]}
   'zadanie oddziału, którego nie ma w armii');
 select throws_ok($$select pg_temp.with_defense('{"orders": [[1, 0, 30, 30, []], [1, 1, 31, 31, []]]}')$$, 'PT422',
   'bad_defense', 'dwa zadania jednego oddziału');
-select throws_ok($$select pg_temp.with_defense('{"orders": [[1, 8, 30, 30, []]]}')$$, 'PT422', 'bad_defense',
-  'zadanie spoza listy (TASKS = 8)');
+select throws_ok($$select pg_temp.with_defense('{"orders": [[1, 10, 30, 30, []]]}')$$, 'PT422', 'bad_defense',
+  'zadanie spoza listy (TASKS = 10 od #106, migracja *_manoeuvres_age_three.sql)');
 select throws_ok($$select pg_temp.with_defense('{"orders": [[1, 0, 64, 30, []]]}')$$, 'PT422', 'bad_defense',
   'miejsce poza mapą 64×64');
 select throws_ok($$select pg_temp.with_defense('{"orders": [[1, 0, -1, 30, []]]}')$$, 'PT422', 'bad_defense',

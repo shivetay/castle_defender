@@ -4,7 +4,8 @@ extends RefCounted
 ## RulerPerks.LINES), O25 Wysunięte straże (#342, strefa obrony), technologie Obrony O5–O10 (#442, epoka II i III;
 ## działają O5 Hurdycje i O6 Blanki i krenelaż w bitwie, a efekty O7–O10 wejdą w ich ticketach z #103, ADR 0026)
 ## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo, G23 Górnictwo rudy, A48–A51, A8 Kusza z korbą
-## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); ich efekty wejdą w osobnych ticketach.
+## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); ich efekty wejdą w osobnych ticketach;
+## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
 ## (docs/castle-defender-vault), w pięciu gałęziach, z epoką, oznaczeniem technologii kluczowej
 ## (★, warunek przejścia do następnej epoki, #34: O1, G1 i A7 dla I → II, G6 dla II → III), efektem i zależnościami.
@@ -28,7 +29,7 @@ const TECHS: Array = [
 	["A3", "Pochodnie smolne", Branch.ATTACK, 0, false, ["G24"], "jednostka Podpalacz, manewr Podpalenie"],
 	["A4", "Taktyka oskrzydlenia", Branch.ATTACK, 0, false, ["A1"], "manewr Oskrzydlenie"],
 	["A7", "Strzemię", Branch.ATTACK, 0, true, ["A2", "A43"], "jednostka Jeździec, konnica +25% szybkości, warunek przejścia I → II"],
-	["A21", "Ściana tarcz", Branch.ATTACK, 0, false, ["A38"], "jednostka Tarczownik"],
+	["A21", "Ściana tarcz", Branch.ATTACK, 0, false, ["A38"], "jednostka Tarczownik, manewr Osłona (od epoki II)"],
 	["A38", "Wyroby skórzane", Branch.ATTACK, 0, false, ["G19"], "budynek Wytwórca zbroi skórzanych"],
 	["A39", "Drzewcarstwo", Branch.ATTACK, 0, false, [], "budynek Drzewcarz"],
 	["A40", "Cięciwy ze ścięgien", Branch.ATTACK, 0, false, ["G18"], "budynek Cięciwiarz"],
@@ -47,6 +48,7 @@ const TECHS: Array = [
 	["A50", "Szermierka z puklerzem", Branch.ATTACK, 2, false, ["A48"], "jednostka Puklerznik (efekt wkrótce)"],
 	["A51", "Rycerstwo", Branch.ATTACK, 2, false, ["A49", "A22"], "jednostka Rycerz konny (efekt wkrótce)"],
 	["A8", "Kusza z korbą", Branch.ATTACK, 2, false, ["A2", "A48"], "jednostka Kusznik (efekt wkrótce)"],
+	["A11", "Pozorowany odwrót", Branch.ATTACK, 2, false, ["A7"], "manewr Fałszywy atak"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "perk władcy: +10% obrażeń w ataku, wyklucza inne perki"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "perk władcy: Zdobywca i +15% łupu z PvP"],
 	["O1", "Sypanie kopców", Branch.DEFENSE, 0, true, [], "budynek Kopiec, warunek przejścia I → II"],
@@ -61,6 +63,8 @@ const TECHS: Array = [
 	["O8", "Baszta okrągła", Branch.DEFENSE, 2, false, ["O6"], "budynek Baszta okrągła (efekt wkrótce)"],
 	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "smoła i kamienie pod murem (efekt wkrótce)"],
 	["O10", "Fosa wodna", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa wodna, zatrzymuje wieże oblężnicze (efekt wkrótce)"],
+	["O26", "Odwody", Branch.DEFENSE, 2, false, ["O6"], "zadanie obrony Rezerwa"],
+	["O27", "Ostatnia linia", Branch.DEFENSE, 2, false, ["O26"], "zadanie obrony Odwrót do donżonu"],
 	["G1", "Karczowanie lasu", Branch.ECONOMY, 0, true, [], "+20% drewna, warunek przejścia I → II"],
 	["G2", "Żarna", Branch.ECONOMY, 0, false, [], "+15% żywności"],
 	["G18", "Łowiectwo", Branch.ECONOMY, 0, false, [], "budynek Chata myśliwego"],

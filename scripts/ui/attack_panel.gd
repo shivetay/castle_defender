@@ -4,8 +4,9 @@ extends Control
 ## (Manewr, Start, Odwrót, Wyczyść, Atakuj, Wróć), pasek oddziałów na dole i opis rozkazu
 ## wybranego oddziału. Dotknięcia poza przyciskami idą do mapy (cel i trasa); uchwyt końca
 ## strzałki (domyślnie donżon) przeciąga się na inny budynek bez ruszania kamery.
-## Manewr otwiera listę wszystkich manewrów: dostępne z krótkim opisem, niedostępne wyszarzone
-## z tym, czego brakuje (jednostka, epoka, badanie). Lista łapie wszystkie dotknięcia, a dotknięcie
+## Manewr otwiera listę manewrów, które jednostka oddziału umie wykonać (#106): dostępne z krótkim opisem,
+## zablokowane epoką albo badaniem wyszarzone z tym, czego brakuje. Gdy manewrów jest więcej niż PICK_ROWS,
+## ostatni wiersz „Więcej” przełącza stronę listy. Lista łapie wszystkie dotknięcia, a dotknięcie
 ## poza nią ją zamyka. Generał ataku (#31) przełącza się przyciskiem w lewym górnym rogu, pod górnym paskiem.
 
 signal attack_requested
@@ -27,6 +28,8 @@ const PICK_H := 18
 const PICK_GAP := 2
 ## Najwięcej wierszy listy manewrów (więcej nie zmieści się nad opisem rozkazu).
 const PICK_ROWS := 6
+## Wiersz „Więcej” na liście manewrów (następna strona, #106).
+const MORE := -1
 
 var planner: AttackPlanner
 ## Generałowie gracza (#31) i komendant obrony (nie dowodzi też atakiem); ustawia je main.gd.
@@ -35,8 +38,9 @@ var commander := -1
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 var _pressed := Target.NONE
-## Otwarta lista wyboru manewru.
+## Otwarta lista wyboru manewru i jej strona (od 0).
 var picking := false
+var pick_page := 0
 ## Dotknięcie zamknęło listę: jego puszczenie nie trafia już do mapy.
 var _swallow_release := false
 ## Przeciąganie uchwytu końca strzałki wybranego oddziału (nie rusza kamery).
@@ -124,15 +128,36 @@ static func capacity_text(army: Array) -> String:
 	return text
 
 
-## Manewry na liście wyboru dla jednostki oddziału `unit`: Wóz ma sam Tabor (#235), inne jednostki
-## wszystkie poza Taborem (najwyżej PICK_ROWS).
+## Manewry na liście wyboru dla jednostki oddziału `unit`: Wóz ma sam Tabor (#235), inne jednostki te
+## manewry poza Taborem, które umieją wykonać (#106; jednostka -1: wszystkie poza Taborem).
 static func pick_list(unit: int) -> Array[int]:
 	if unit == UnitTypes.Unit.WAGON:
 		return [AttackPlan.Manoeuvre.CONVOY] as Array[int]
 	var out: Array[int] = []
 	for m in AttackPlan.MANOEUVRE_NAMES.size():
-		if m != AttackPlan.Manoeuvre.CONVOY:
+		if m != AttackPlan.Manoeuvre.CONVOY and (unit < 0 or AttackPlan.unit_can(m, unit)):
 			out.append(m)
+	return out
+
+
+## Ile stron ma lista `n` manewrów: do PICK_ROWS jedna, inaczej po PICK_ROWS - 1 manewrów na stronę
+## (ostatni wiersz to „Więcej”).
+static func page_count(n: int) -> int:
+	if n <= PICK_ROWS:
+		return 1
+	@warning_ignore("integer_division")
+	return (n + PICK_ROWS - 2) / (PICK_ROWS - 1)
+
+
+## Wiersze strony `page` listy `picks`: manewry, a przy kilku stronach na końcu MORE.
+static func page_rows(picks: Array[int], page: int) -> Array[int]:
+	var pages := page_count(picks.size())
+	if pages == 1:
+		return picks.duplicate()
+	var per := PICK_ROWS - 1
+	var from := clampi(page, 0, pages - 1) * per
+	var out: Array[int] = picks.slice(from, mini(from + per, picks.size()))
+	out.append(MORE)
 	return out
 
 
@@ -150,8 +175,12 @@ static func pick_at(p: Vector2, left: float, right: float, rows: int = PICK_ROWS
 	return -1
 
 
-## Manewry na otwartej liście wybranego oddziału.
+## Wiersze otwartej listy wybranego oddziału (bieżąca strona).
 func _picks() -> Array[int]:
+	return page_rows(_all_picks(), pick_page)
+
+
+func _all_picks() -> Array[int]:
 	var o := planner.order() if planner != null else null
 	return pick_list(planner.unit_of(o.squad) if o != null else -1)
 
@@ -199,7 +228,10 @@ func _input(event: InputEvent) -> void:
 		var was_row := _pressed
 		_pressed = Target.NONE
 		if hit != Target.NONE and hit == was_row:
-			choose(picks[row])
+			if picks[row] == MORE:
+				next_page()
+			else:
+				choose(picks[row])
 		return
 	if _swallow_release and not touch.pressed:
 		_swallow_release = false
@@ -298,6 +330,7 @@ func activate(t: int) -> void:
 	match t:
 		Target.MANOEUVRE:
 			picking = not picking
+			pick_page = 0
 			hint.emit("Oddział %d: wybierz manewr" % o.squad if picking else AttackPlanner.HINT)
 		Target.START:
 			AttackPlanner.next_start(o, planner.squads.size())
@@ -318,8 +351,17 @@ func missing_for(m: int) -> String:
 	return AttackPlan.missing(m, planner.unit_of(o.squad), planner.age, planner.research)
 
 
+## Następna strona listy manewrów (wiersz „Więcej”), po ostatniej znów pierwsza.
+func next_page() -> void:
+	var pages := page_count(_all_picks().size())
+	pick_page = (pick_page + 1) % pages
+	hint.emit("Manewry: strona %d z %d" % [pick_page + 1, pages])
+	queue_redraw()
+
+
 ## Wybór manewru `m` z listy (też z testów): dostępny staje się rozkazem i zamyka listę, niedostępny
-## zostawia listę otwartą i mówi na pasku, czego brakuje.
+## zostawia listę otwartą i mówi na pasku, czego brakuje. Osłona (#106) dostaje osłaniany oddział
+## (AttackPlanner.next_escort), a jej ponowny wybór przełącza go na kolejny.
 func choose(m: int) -> void:
 	var o := planner.order()
 	if o == null or m < 0 or m >= AttackPlan.MANOEUVRE_NAMES.size():
@@ -328,9 +370,17 @@ func choose(m: int) -> void:
 	if not why.is_empty():
 		hint.emit("%s: %s" % [AttackPlan.MANOEUVRE_NAMES[m], why])
 		return
+	if m == AttackPlan.Manoeuvre.COVER:
+		if planner.squads.size() < 2:
+			hint.emit("Osłona: potrzebny drugi oddział")
+			return
+		if o.manoeuvre == m or not AttackPlanner.escort_ok(o, planner.squads.size()):
+			AttackPlanner.next_escort(o, planner.squads.size())
+	else:
+		o.escort = 0
 	o.manoeuvre = m
 	picking = false
-	changed.emit(AttackPlan.MANOEUVRE_NAMES[m])
+	changed.emit(AttackPlanner.describe(o)[0])
 
 
 func _draw() -> void:
@@ -385,6 +435,12 @@ func _draw_picker() -> void:
 	for row in picks.size():
 		var m := picks[row]
 		var r := pick_rect(content_right, content_left, row)
+		if m == MORE:
+			draw_rect(r, Palette.WOOD[2] if _pressed == Target.PICK + row else Palette.WOOD[1])
+			PixelFont.draw_text(self, r.position + Vector2(3, 1), "Więcej", Palette.INK)
+			PixelFont.draw_text(self, r.position + Vector2(3, 9), "strona %d z %d" % [pick_page + 1,
+					page_count(_all_picks().size())], Palette.THATCH[2])
+			continue
 		var why := missing_for(m)
 		var chosen := o.manoeuvre == m
 		var col: Color = Palette.WOOD[2] if chosen or _pressed == Target.PICK + row else Palette.WOOD[1]
