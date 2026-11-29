@@ -3,13 +3,15 @@
 -- skok `pve.cleared` w zapisie bez wyniku fali nie daje nagrody; fala poniżej postępu serwera nie startuje;
 -- za szybka wygrana i wynik po terminie nie dają nagrody; ponowienie zwraca zapisany wynik; limit startów;
 -- gracz nie czyta ani nie pisze przebiegów fal i nie woła funkcji fal; fale znikają z kontem.
+-- #420 (ADR 0024): `won` z telefonu jest świadomie niezweryfikowane; test pokazuje granicę przyjętego ryzyka.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(33);
+select plan(36);
 
-insert into auth.users (id) values ('00000000-0000-0000-0000-0000000288a1'), ('00000000-0000-0000-0000-0000000288b1');
+insert into auth.users (id) values ('00000000-0000-0000-0000-0000000288a1'), ('00000000-0000-0000-0000-0000000288b1'),
+  ('00000000-0000-0000-0000-0000000420c1');
 
 -- Zamek: Dwór 1, donżon, Chata drwala 1 i Koszary 1, zapasy `p_amounts`, licznik fal `p_cleared`.
 create function pg_temp.castle(p_amounts jsonb, p_cleared integer default 0) returns jsonb language sql as $$
@@ -143,6 +145,32 @@ select throws_ok($$select * from public.end_wave('00000000-0000-0000-0000-000000
 -- limit startów: 10 na 10 minut (w oknie już 4: fala po terminie ma start sprzed 11 minut)
 select pg_temp.begin(4) from generate_series(1, 6);
 select throws_ok($$select pg_temp.begin(4)$$, 'P0001', 'rate_limited', 'jedenasty start w 10 minut odrzucony');
+reset role;
+
+-- ---- granica przyjętego ryzyka (#420, ADR 0024) ----
+-- Spreparowany klient zgłasza `won=true` bez bitwy po 6 sekundach każdej fali. Serwer tego nie weryfikuje,
+-- ale całość nagród fal to najwyżej sum(PveWaves.REWARDS) raz na konto, a kolejne próby nie dają nic.
+select set_config('request.jwt.claims', '', true);
+insert into public.castles (player_id, map_seed, save_version, data)
+values ('00000000-0000-0000-0000-0000000420c1', 1, 12, pg_temp.castle('[480, 300, 280, 50]'));
+create function pg_temp.cheat_all() returns void language plpgsql as $$
+declare
+  v_id uuid;
+begin
+  for w in 0 .. 4 loop
+    select run_id into v_id from public.begin_wave('00000000-0000-0000-0000-0000000420c1', w);
+    update public.pve_wave_runs set started_at = now() - interval '6 seconds' where id = v_id;
+    perform public.end_wave('00000000-0000-0000-0000-0000000420c1', v_id, true);
+  end loop;
+end;
+$$;
+set local role service_role;
+select pg_temp.cheat_all();
+select is((select amounts from public.castle_loot_pending where player_id = '00000000-0000-0000-0000-0000000420c1'),
+  '{1250, 800, 1250, 125}'::bigint[], 'wygrane bez bitwy dają najwyżej sumę nagród fal (ADR 0024)');
+select throws_ok($$select * from public.begin_wave('00000000-0000-0000-0000-0000000420c1', 4)$$,
+  'P0001', 'wave_done', 'po wszystkich falach żadna nie startuje drugi raz');
+select is(private.pve_progress('00000000-0000-0000-0000-0000000420c1'), 5, 'postęp serwera kończy się na ostatniej fali');
 reset role;
 
 -- ---- konto ----
