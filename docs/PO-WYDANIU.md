@@ -315,6 +315,26 @@ Zanim włączysz `enforce` dla botów, sprawdź `private.verification_health` (k
 
 ---
 
+## 8. Wydanie z epoką III (#435, #439, #441)
+
+**Decyzja właścicielki (29.11.2026):** `min_code` rośnie razem z wydaniem epoki III, bo starszy klient nie zna
+poziomów 11–15, kamiennych murów (ADR 0026) ani donżonu rosnącego z epoką (ADR 0027).
+
+Stan serwera: migracje `age_three_balance` (#435) i `keep_by_age` (#441) są już na projekcie `castle_defender`.
+#439 nie ma migracji. Zostaje kolejność z kroków 3 i 6:
+
+1. Wydanie przez „Przygotuj wydanie” daje nowy `$SIM` (kod wersji).
+2. Przed APK: pack weryfikacji i wpis w `private.sim_versions` (krok 3), bo kamienne mury i donżon zmieniają bitwę.
+3. Po publikacji na Play: `recommended_code` = `$SIM` (krok 6).
+4. Po 48 h, gdy wersja jest dostępna dla wszystkich: `min_code` = `$SIM`. Nigdy wcześniej niż wersja w sklepie.
+
+```sql
+update public.client_versions set min_code = 600, updated_at = now();  -- tu $SIM wydania z epoką III
+select public.client_version_policy();
+```
+
+---
+
 ## Rollback
 
 **Gdzie:** podane w każdym wierszu: Play Console (przeglądarka), VPS (SSH) albo SQL Editor (przeglądarka).
