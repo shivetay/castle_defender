@@ -210,3 +210,19 @@ func test_texts_fit() -> bool:
 	assert_eq(VerifyWait.RESOLVED_NOTE, "Kronikarz dokończył bitwę pod Twoją nieobecność", "tekst właścicielki")
 	assert_eq(VerifyWait.ABANDONED_MESSAGE, "Bitwa przerwana: bez łupu", "tekst właścicielki")
 	return true
+
+
+## Spóźniona odpowiedź startu wyprawy (#457): bitwa poszła lokalnie, ale serwer ma atak z zatwierdzonym planem
+## i rozstrzygnie go sam, więc wpis przerwany powstaje także wtedy. Bez planu, id albo z błędem: nic.
+func test_late_bot_start() -> bool:
+	var w := VerifyWait.new()
+	var start := {"id": ID, "bot_idx": 4, "plan": [], "battle_seed": 7}
+	assert_true(w.add_late_bot(start, "", NOW), "odpowiedź z planem: wpis")
+	var e := w.find(ID)
+	assert_true(e != null and e.interrupted and e.bot and e.bot_idx == 4, "wpis przerwany z botem")
+	assert_true(not w.add_late_bot({"id": ID2, "bot_idx": 4}, "", NOW), "bez planu: serwer nie rozstrzygnie")
+	assert_true(not w.add_late_bot({"id": ID2, "bot_idx": 4, "plan": []}, AttackStart.BOT_LOCKED, NOW), "błąd startu")
+	assert_true(not w.add_late_bot({"bot_idx": 4, "plan": []}, "", NOW), "bez id")
+	assert_true(not w.add_late_bot({"id": ID2, "plan": []}, "", NOW), "bez numeru bota")
+	assert_eq(w.entries.size(), 1, "tylko jeden wpis")
+	return true

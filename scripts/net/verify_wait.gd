@@ -123,6 +123,18 @@ func add_interrupted(attack_id: String, bot: bool, bot_idx: int, now_unix: int) 
 	_put(e)
 
 
+## Spóźniona odpowiedź startu wyprawy (#457): bitwa poszła już lokalnie, ale odpowiedź z planem znaczy, że serwer
+## zatwierdził plan (`begin_bot_attack`) i rozstrzygnie porzucony atak sam (ADR 0018). Wtedy wpis przerwany, jak przy
+## zgaszonej grze. Zwraca, czy coś dodano (wtedy trzeba zapisać plik).
+func add_late_bot(start: Dictionary, error: String, now_unix: int) -> bool:
+	var id := str(start.get("id", ""))
+	var bot_idx := int(start.get("bot_idx", -1))
+	if not error.is_empty() or id.is_empty() or bot_idx < 0 or start.get("plan") == null:
+		return false
+	add_interrupted(id, true, bot_idx, now_unix)
+	return find(id) != null
+
+
 ## Bitwa skończyła się zwyczajnie (#431): wpis przerwany znika, bo wynik idzie przez PendingFinish. Wpisu
 ## z wynikiem z telefonu nie rusza. Zwraca, czy coś zniknęło (wtedy trzeba zapisać plik).
 func settle(attack_id: String) -> bool:

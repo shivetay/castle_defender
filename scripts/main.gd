@@ -1576,6 +1576,9 @@ func _on_player_target(target: TargetSearch.Target) -> void:
 func _on_player_attack_started(start: Dictionary, error: String) -> void:
 	if _bot_late:
 		_bot_late = false  # spóźniona odpowiedź startu wyprawy: bitwa poszła już bez serwera (#413)
+		# serwer i tak rozstrzygnie atak z zatwierdzonym planem (ADR 0018), więc czekamy na jego wynik (#457)
+		if _verify.add_late_bot(start, error, _now_unix()):
+			_keep_verify()
 		return
 	if _pve.state == PveReport.State.STARTING:
 		if error == AttackStart.BOT_LOCKED:
