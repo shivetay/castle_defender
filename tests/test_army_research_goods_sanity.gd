@@ -6,7 +6,7 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124150000_army_research_goods_sanity.sql"
 ## Najnowsza wersja `private.tech_tree` (#442: O5–O10) i czasy badań z epoką III.
-const TREE_MIGRATION := "res://supabase/migrations/20261129120000_defense_techs_age_three.sql"
+const TREE_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
 ## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 

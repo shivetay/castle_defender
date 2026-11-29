@@ -1080,9 +1080,9 @@ Bez migracji serwer odrzuci zapis z poziomem 11+ (`bad_building`). Kolejność e
 Budynki epoki III (#103) idą w 9 PR-ach (ADR 0026). Pierwszy, kamienny wygląd i nazwy od poziomu 11 z kamieniem
 odpornym na topór i ogień, jest w kodzie (bez migracji, zmiana bitwy wchodzi z nowym `sim_version`). Drugi,
 technologie Obrony O5–O10 (#442), też (niżej).
-Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_three` czeka na wgranie na projekt (tylko
-za zgodą właścicielki) w dniu wydania klienta z #442; bez niej serwer nie zna O5–O10 (zapis z nimi odrzuci jako
-`research_locked`) i przyjąłby badanie epoki III od ręki. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
+Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_three` jest na projekcie `castle_defender`
+(29.11.2026, za zgodą właścicielki): serwer zna O5–O10 oraz koszt i czas badań epoki III (wcześniej przyjąłby
+badanie epoki III od ręki). Starszy klient nie bada O5–O10, więc jego zapisy przechodzą jak dotąd. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
 `sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O7 Brona,
 O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe.
 Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest na projekcie `castle_defender`

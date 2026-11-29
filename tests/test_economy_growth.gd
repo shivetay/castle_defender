@@ -9,7 +9,7 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_b
 ## Najnowsza wersja `private.build_cost` (#388: Młyn).
 const MILL_MIGRATION := "res://supabase/migrations/20261127160000_mill.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
-const RESEARCH_MIGRATION := "res://supabase/migrations/20261129120000_defense_techs_age_three.sql"
+const RESEARCH_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
 const R := EconomyConfig.Res
 
 

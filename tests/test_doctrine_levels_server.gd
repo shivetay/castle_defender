@@ -9,7 +9,7 @@ const ATTACK_MIGRATION := "res://supabase/migrations/20261126065756_attack_doctr
 ## Najnowsza lista doktryn z poziomami (`private.research_leveled`, od #342 z O25).
 const LEVELED_MIGRATION := "res://supabase/migrations/20261127071313_defense_reach.sql"
 ## Najnowszy czas poziomów doktryn (`private.research_level_need_ms`, od #442 z epoką III).
-const TIME_MIGRATION := "res://supabase/migrations/20261129120000_defense_techs_age_three.sql"
+const TIME_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
 
 
 func _sql() -> String:
