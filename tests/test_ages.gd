@@ -240,6 +240,9 @@ func test_age_ii_art_uses_palettes_and_is_deterministic() -> bool:
 		unique[col.to_rgba32()] = true
 	assert_eq(unique.size(), 16, "kolory epoki II się nie powtarzają")
 	for kind in BuildingTypes.count():
+		# budynki epoki III (Węglarz, Kopalnia rudy, #462) nie mają poziomu 6, a ich paletę sprawdza test_buildings
+		if BuildConfig.start_level(kind) > 6:
+			continue
 		var a := BuildingArt.make_image(kind, 6, BuildingTypes.State.INTACT, 0b1010)
 		var b := BuildingArt.make_image(kind, 6, BuildingTypes.State.INTACT, 0b1010)
 		assert_eq(a.get_data(), b.get_data(), "rodzaj %d epoki II powtarzalny" % kind)
