@@ -108,6 +108,42 @@ async function accessToken(sa: ServiceAccount): Promise<string | null> {
   return cachedToken;
 }
 
+type PushRow = { token: string; won: boolean; percent: number };
+
+/** Wysyła pushe do podanych tokenów; martwe tokeny usuwa `push_token_drop`. Zwraca liczbę udanych wysyłek. */
+async function sendRows(admin: SupabaseClient, sa: ServiceAccount, rows: PushRow[]): Promise<number> {
+  if (rows.length === 0) {
+    return 0;
+  }
+  const bearer = await accessToken(sa);
+  if (!bearer) {
+    return 0;
+  }
+  const url = `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(sa.project_id)}/messages:send`;
+  const sent = await Promise.all(rows.map(async (row): Promise<number> => {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
+      body: JSON.stringify(attackPayload(row.token, row.won === true, Number(row.percent) || 0)),
+    });
+    if (res.ok) {
+      await res.body?.cancel();
+      return 1;
+    }
+    const text = await res.text();
+    if (isDeadToken(res.status, text)) {
+      const { error: dropErr } = await admin.rpc("push_token_drop", { p_token: row.token });
+      if (dropErr) {
+        console.error("push_token_drop rpc", dropErr.code);
+      }
+    } else {
+      console.error("fcm send", res.status);
+    }
+    return 0;
+  }));
+  return sent.reduce((a, b) => a + b, 0);
+}
+
 /**
  * Push do obrońcy po zakończonym ataku. `attack_push_claim` oznacza atak jako powiadomiony tylko raz,
  * więc ponowione `finish_attack` nic nie wyśle. Martwe tokeny usuwa `push_token_drop`. Nigdy nie rzuca.
@@ -123,36 +159,33 @@ export async function notifyDefender(admin: SupabaseClient, attacker: string, at
       console.error("attack_push_claim rpc", error.code);
       return;
     }
-    const rows = Array.isArray(data) ? data as { token: string; won: boolean; percent: number }[] : [];
-    if (rows.length === 0) {
-      return;
-    }
-    const bearer = await accessToken(sa);
-    if (!bearer) {
-      return;
-    }
-    const url = `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(sa.project_id)}/messages:send`;
-    await Promise.all(rows.map(async (row) => {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
-        body: JSON.stringify(attackPayload(row.token, row.won === true, Number(row.percent) || 0)),
-      });
-      if (res.ok) {
-        await res.body?.cancel();
-        return;
-      }
-      const text = await res.text();
-      if (isDeadToken(res.status, text)) {
-        const { error: dropErr } = await admin.rpc("push_token_drop", { p_token: row.token });
-        if (dropErr) {
-          console.error("push_token_drop rpc", dropErr.code);
-        }
-      } else {
-        console.error("fcm send", res.status);
-      }
-    }));
+    await sendRows(admin, sa, Array.isArray(data) ? data as PushRow[] : []);
   } catch (e) {
     console.error("fcm notify", e instanceof Error ? e.name : "error");
+  }
+}
+
+/**
+ * Sweep po wyniku workera (#457, ADR 0029): `attack_push_due` jednorazowo oznacza do `limit` ataków na gracza
+ * ze skutkami z ostatnich 6 h i oddaje tokeny ich obrońców. Bez konta serwisowego nic nie oznacza, żeby push
+ * nie przepadł przed ustawieniem sekretu. Zwraca liczbę ataków i udanych wysyłek. Nigdy nie rzuca.
+ */
+export async function notifyDue(admin: SupabaseClient, limit: number): Promise<{ attacks: number; sent: number }> {
+  try {
+    const sa = serviceAccount();
+    if (!sa) {
+      return { attacks: 0, sent: 0 };
+    }
+    const { data, error } = await admin.rpc("attack_push_due", { p_limit: limit });
+    if (error) {
+      console.error("attack_push_due rpc", error.code);
+      return { attacks: 0, sent: 0 };
+    }
+    const rows = Array.isArray(data) ? data as (PushRow & { attack_id: string })[] : [];
+    const attacks = new Set(rows.map((r) => r.attack_id)).size;
+    return { attacks, sent: await sendRows(admin, sa, rows) };
+  } catch (e) {
+    console.error("fcm sweep", e instanceof Error ? e.name : "error");
+    return { attacks: 0, sent: 0 };
   }
 }
