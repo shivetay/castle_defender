@@ -30,6 +30,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Klient czeka na wynik weryfikacji w `enforce` (28.11.2026, #417): `finish_attack` zwraca `verifying` i `failed`, klient odpytuje ponownie, łup z telefonu pokazuje się jako oczekujący, a bot odblokowuje się po potwierdzeniu serwera; wydanie z #417 i `min_code` przed `enforce`. [[ADR/0023-klient-czeka-na-wynik-weryfikacji|ADR 0023]].
 - Sanity układu obrony (28.11.2026, #421): `defense_layouts` tylko równe `castles.data.defense`, kształt obrony (zadania oddziałów z armii, kratki na mapie, pułapki z technologią i epoką w limicie Dworu) sprawdza zapis zamku, `begin_attack` odrzuca rozjechany układ (`defense_invalid`); geometria zostaje w symulacji. [[ADR/0020-uklad-obrony-tylko-z-zamku|ADR 0020]].
 - Wynik fal PvE z telefonu (28.11.2026, #420): serwer nie weryfikuje `won`, zostaje limit ekonomiczny z #288 (nagroda raz na falę i konto, wygrana najwcześniej 5 s po starcie); wariant twardy z workerem, gdy fale staną się powtarzalne, nagroda przestanie być jednorazowa albo suma nagród przekroczy 2× obecną. [[ADR/0024-fale-pve-limit-ekonomiczny|ADR 0024]].
+- Poczta władcy (28.11.2026, #411 / #422): wiadomości i nagrody tylko z panelu admina (jeden gracz, wybrani do 50 albo wszyscy), wiersz na odbiorcę, nagroda do 5000 na surowiec i 500 złota, 20 z nagrodą na dobę, odbiór przez serwer w całości albo wcale, wygasanie po 30 dniach. [[ADR/0025-poczta-wladcy|ADR 0025]].
 
 ## Pytania otwarte
 

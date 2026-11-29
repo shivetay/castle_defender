@@ -168,6 +168,8 @@ var ruler_id := ""
 var queue_count := 0
 ## Nowe ataki na zamek od ostatniego obejrzenia Historii (#328): czerwona kropka nad Obroną.
 var defence_alert := false
+## Nowe wiadomości albo nagrody w poczcie władcy (#411): zwój w rogu portretu.
+var mail_news := false
 ## Napis przycisku tempa, np. „Tempo ×2”.
 var speed_label := "Tempo ×1"
 ## Przycisk do podświetlenia przez mini-samouczek (#251, TutorialHints): Target, przycisk karty jako
@@ -574,6 +576,11 @@ static func portrait_rect(left: float, has_goal: bool) -> Rect2:
 	return Rect2(left, top, PortraitArt.SIZE, PortraitArt.SIZE)
 
 
+## Zwój poczty (#411) w prawym dolnym rogu portretu, w całości w jego obrysie.
+static func mail_badge_pos(portrait: Rect2) -> Vector2:
+	return portrait.end - Vector2(PixelIcons.SIZE + 1, PixelIcons.SIZE + 1)
+
+
 func shows_portrait() -> bool:
 	return not ruler_id.is_empty() and not overlay and not battle
 
@@ -689,6 +696,8 @@ func _draw() -> void:
 		draw_texture(PortraitArt.ruler_texture(ruler_id), pr.position)
 		if _pressed == Target.PORTRAIT:
 			draw_texture(PortraitArt.ruler_texture(ruler_id), pr.position, Color(Palette.SHADOW, 0.4))
+		if mail_news:
+			PixelIcons.draw_scroll(self, mail_badge_pos(pr))
 	if overlay:
 		pass
 	elif is_card_open() and not battle:
