@@ -60,6 +60,11 @@ Rutyna po merge feature’a, który rusza backend (na **staging**):
    wołać nowe RPC). Przy zmianie `_shared` wgraj wszystkie funkcje.
 6. Po wgraniu: Advisors (Security / Performance). RLS testuj w CI / lokalnie, nie „na żywo” na prod.
 
+Push po wyniku workera ([[ADR/0029-push-po-wyniku-workera|ADR 0029]]): `attack_push` wgrywa się z `--no-verify-jwt`
+(woła ją tylko `pg_cron`). Sekret (co najmniej 32 znaki) ustawia właścicielka w dwóch miejscach: `supabase secrets set PUSH_CRON_SECRET=…`
+i w Vault `select vault.create_secret('<ten sam>', 'push_cron_secret')`, a obok `select vault.create_secret('https://<ref>.supabase.co', 'project_url')`.
+Bez tych wpisów zadanie `attack_push` w cronie nic nie wysyła.
+
 Zmiany na projekcie w chmurze **tylko za zgodą właścicielki**, za każdym razem, z nazwą / refem.
 
 ---
