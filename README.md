@@ -1074,9 +1074,9 @@ Budynki epoki III (#103) idą w 9 PR-ach (ADR 0026). Pierwszy, kamienny wygląd 
 odpornym na topór i ogień, jest w kodzie (bez migracji, zmiana bitwy wchodzi z nowym `sim_version`). Dalej:
 technologie Obrony epoki III (O5–O10) z efektem O6, O7 Brona, O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna,
 Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe.
-Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` musi trafić na projekt (za zgodą
-właścicielki) **przed** wydaniem klienta, bo nowy klient zapisuje donżon 6 albo 11, a serwer bez niej odrzuci taki
-zapis (`building_over_manor`). Zmiana bitwy wchodzi z nowym `sim_version`.
+Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest na projekcie `castle_defender`
+(29.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać donżon 6 albo 11. Zmiana bitwy wchodzi z nowym
+`sim_version`.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
