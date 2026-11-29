@@ -1,4 +1,4 @@
--- Testy donżonu rosnącego z epoką (#103, ADR 0026), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy donżonu rosnącego z epoką (#103, ADR 0027), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: donżon (KEEP = 21) stoi na pierwszym poziomie epoki zamku (1 / 6 / 11, jak BuildGrid.keep_level_for_age
 -- w grze, test `tests/test_keep_by_age.gd`), nie wyżej niż epoka liczona przez serwer, a jego skok jest darmowy
 -- (bez czasu budowy i bez kosztu w bilansie). Zapis właściciela z donżonem epoki przechodzi, zawyżony donżon nie,

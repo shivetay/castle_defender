@@ -260,7 +260,7 @@ func update(now_ms: int, grid: BuildGrid, economy: Economy, research: Research =
 			if not grid.buildings.has(id):
 				continue
 			grid.levels[id] = o.level
-			# Dwór w nowej epoce: donżon rośnie razem z nią (#103, ADR 0026)
+			# Dwór w nowej epoce: donżon rośnie razem z nią (#103, ADR 0027)
 			if grid.kinds.get(id, -1) == BuildingTypes.Kind.MANOR:
 				grid.sync_keep_level()
 			# ukończony wał/palisada/brama/wieża domyka krótkie luki do bramy i wieży

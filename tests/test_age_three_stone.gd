@@ -1,5 +1,5 @@
 extends TestCase
-## Kamienne budowle epoki III (#103, PR 1, ADR 0025): od poziomu 11 Palisada to Mur kurtynowy, Wieża to
+## Kamienne budowle epoki III (#103, PR 1, ADR 0026): od poziomu 11 Palisada to Mur kurtynowy, Wieża to
 ## Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon. Wał i Fosa sucha mają tylko kamienny
 ## rysunek. Kamień (wał, mur, baszta, donżon, fosa) nie jest drewniany: topór i ogień nie mają przeciw niemu premii.
 ## Brama z broną zostaje drewniana (wrota). Rysunki z palet, 5 poziomów i 4 stany, powtarzalne.

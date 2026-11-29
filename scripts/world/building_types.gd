@@ -50,9 +50,9 @@ const AGE_III_NAMES: Dictionary[int, String] = {
 const AGE_III_SHORT_NAMES: Dictionary[int, String] = {
 	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon",
 }
-## Donżon w epoce II (od poziomu 6, ADR 0026): Wieża na kopcu. W epoce III Donżon (AGE_III_NAMES).
+## Donżon w epoce II (od poziomu 6, ADR 0027): Wieża na kopcu. W epoce III Donżon (AGE_III_NAMES).
 const KEEP_AGE_II_NAME := "Wieża na kopcu"
-## Budowle, które od poziomu 11 są z kamienia (ADR 0025): topór i ogień nie mają przeciw nim premii.
+## Budowle, które od poziomu 11 są z kamienia (ADR 0026): topór i ogień nie mają przeciw nim premii.
 ## Brama z broną zostaje drewniana, bo jej wrota są z drewna.
 const AGE_III_STONE: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.TOWER, Kind.KEEP, Kind.DRY_MOAT]
 
@@ -154,7 +154,7 @@ static func is_wooden(kind: int) -> bool:
 
 
 ## Czy budynek na poziomie `level` (narastająco) jest z drewna: jak is_wooden, ale od poziomu 11 mur,
-## baszta i donżon są z kamienia (AGE_III_STONE, ADR 0025). `level` 0 to rodzaj bez poziomu (jak is_wooden).
+## baszta i donżon są z kamienia (AGE_III_STONE, ADR 0026). `level` 0 to rodzaj bez poziomu (jak is_wooden).
 static func is_wooden_at(kind: int, level: int) -> bool:
 	if Ages.of_level(level) >= 2 and AGE_III_STONE.has(kind):
 		return false

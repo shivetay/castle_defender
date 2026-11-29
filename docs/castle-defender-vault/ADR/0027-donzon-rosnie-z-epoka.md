@@ -1,4 +1,4 @@
-# ADR 0026: Donżon rośnie z epoką
+# ADR 0027: Donżon rośnie z epoką
 
 - **Status:** przyjęty
 - **Data:** 2026-11-29
@@ -8,7 +8,7 @@
 
 Donżon (Wieża grodowa, #120) jest celem każdego ataku. Gra stawia go na poziomie 1 i nie da się go
 ulepszyć (karta ma tylko „Zamknij”). Serwer pilnuje tego wprost: `private.castle_buildings_problem` odrzucał
-donżon (rodzaj 21) wyższy niż 1. Po [[ADR/0025-budynki-epoki-iii-kamien-od-poziomu-11|ADR 0025]] nazwa i rysunek
+donżon (rodzaj 21) wyższy niż 1. Po [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11|ADR 0026]] nazwa i rysunek
 Donżonu epoki III zależą od poziomu 11+, więc na zamku gracza nie było ich widać. Wytrzymałość donżonu w bitwie
 liczy się z poziomu (`BattleConfig.building_hp`, `LEVEL_HP_PERCENT`), więc w epoce III donżon na poziomie 1
 był najsłabszym budynkiem zamku. [[Progresja budowy]] mówi: Wieża grodowa (I) → Wieża na kopcu (II) → Donżon (III).
@@ -24,7 +24,7 @@ Wywiad z właścicielką: 29.11.2026 w #103.
 4. Wytrzymałość w bitwie liczy się z poziomu tak jak u innych budynków (`LEVEL_HP_PERCENT`): epoka II ×4,6
    (poziom 6), epoka III ×12,6 (poziom 11) względem dzisiejszego donżonu. Liczby są tymczasowe.
 5. Nazwy: **Wieża grodowa** (epoka I), **Wieża na kopcu** (II), **Donżon** (III). Rysunek epoki II zostaje
-   (Wieża grodowa z proporcem epoki II), a epoki III to kamienny Donżon z ADR 0025.
+   (Wieża grodowa z proporcem epoki II), a epoki III to kamienny Donżon z ADR 0026.
 6. Stare zamki dostają przy wczytaniu donżon swojej epoki. Serwer przyjmuje donżon nie wyższy niż pierwszy
    poziom epoki zamku (`private.castle_age`) i tylko na poziomie 1, 6 albo 11. Skok donżonu nie liczy się w czasie
    budowy (`private.build_need_ms`) ani w bilansie kosztu (`private.build_paid`).

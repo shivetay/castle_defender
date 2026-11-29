@@ -164,6 +164,12 @@ var generals_panel: GeneralsPanel
 var ruler_panel: RulerPanel
 ## Sklep w Targu (#408).
 var shop_panel: ShopPanel
+## Poczta władcy (#411) z panelu władcy; ostatnia skrzynka z serwera (do zwoju przy portrecie).
+var mail_panel: MailPanel
+var _mail: Array[MailNet.Message] = []
+var _mail_loaded := false
+var _mail_reward_due := false
+const MAIL_REWARD_PREFIX := "Z poczty: "
 ## Serwer przyjął odbiór oferty: najbliższy łup z zapisu zamku to nagroda ze sklepu (komunikat).
 var _shop_reward_due := false
 const SHOP_REWARD_PREFIX := "Ze sklepu: "
@@ -442,6 +448,13 @@ func _ready() -> void:
 	ruler_panel.visible = false
 	layer.add_child(ruler_panel)
 	ruler_panel.closed.connect(_on_overlay_closed)
+	ruler_panel.mail_pressed.connect(_on_mail_pressed)
+	mail_panel = MailPanel.new()
+	mail_panel.visible = false
+	layer.add_child(mail_panel)
+	mail_panel.closed.connect(_on_overlay_closed)
+	mail_panel.claim_requested.connect(_on_mail_claim)
+	mail_panel.read_requested.connect(_on_mail_read)
 	shop_panel = ShopPanel.new()
 	shop_panel.visible = false
 	layer.add_child(shop_panel)
@@ -498,6 +511,8 @@ func _ready() -> void:
 	net.push_token_saved.connect(_on_push_token_saved)
 	net.shop_loaded.connect(shop_panel.set_groups)
 	net.shop_claimed.connect(_on_shop_claimed)
+	net.mail_loaded.connect(_on_mail_loaded)
+	net.mail_claimed.connect(_on_mail_claimed)
 	add_child(net)
 	_add_push()
 	_add_sync_loader()
@@ -2261,8 +2276,11 @@ func _on_loot_applied(delta: Array[int]) -> void:
 		text = WAVE_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
 	elif _shop_reward_due and text.begins_with(LOOT_PREFIX):
 		text = SHOP_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
+	elif _mail_reward_due and text.begins_with(LOOT_PREFIX):
+		text = MAIL_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
 	_wave_reward_due = false
 	_shop_reward_due = false
+	_mail_reward_due = false
 	if not text.is_empty():
 		hud.message = text
 	_save()
@@ -2924,9 +2942,71 @@ func _on_portrait_pressed() -> void:
 	hud.hide_card()
 	_cursor = Rect2i()
 	hud.overlay = true
+	ruler_panel.mail_news = hud.mail_news
 	ruler_panel.open(Rulers.ruler_name(identity.ruler), "Gracz: %s · Zamek: %s" % [identity.player_name,
 			identity.castle_name], Rulers.perk_text(identity.ruler), research, grid.age())
 	hud.message = "Złoto: %d" % economy.amounts[EconomyConfig.Res.GOLD]
+
+
+## Poczta z panelu władcy (#411): tylko online, skrzynka z serwera. Gdy pobranie już trwa, panel dostanie je
+## z `mail_loaded`; gdy poczta jest zajęta innym żądaniem, pokazuje ostatnią skrzynkę.
+func _on_mail_pressed() -> void:
+	_tick()
+	hud.overlay = true
+	mail_panel.open(economy)
+	hud.message = "Poczta od twórców"
+	if net == null or not net.is_online():
+		mail_panel.show_offline()
+	elif net.load_mail():
+		pass
+	elif _mail_loaded:
+		mail_panel.set_messages(_mail, true)
+	elif not net.is_mail_pending():
+		mail_panel.show_offline()
+
+
+## Skrzynka z serwera: zwój przy portrecie i lista w otwartym panelu.
+func _on_mail_loaded(messages: Array[MailNet.Message], ok: bool) -> void:
+	if ok:
+		_mail = messages
+		_mail_loaded = true
+		_update_mail_news()
+	if mail_panel.visible:
+		mail_panel.set_messages(messages, ok)
+
+
+func _update_mail_news() -> void:
+	hud.mail_news = MailNet.has_news(_mail)
+	ruler_panel.mail_news = hud.mail_news
+	hud.queue_redraw()
+
+
+## Otwarta wiadomość: odczyt idzie na serwer w tle.
+func _on_mail_read(message_id: int) -> void:
+	if net != null:
+		net.mark_mail_read(message_id)
+	_update_mail_news()
+
+
+## Odbierz w poczcie: nagrodę daje dopiero serwer (`mail_claim`).
+func _on_mail_claim(message_id: int) -> void:
+	if net == null or not net.claim_mail(message_id):
+		mail_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
+
+
+## Odpowiedź `mail_claim`: nagroda przychodzi z najbliższym zapisem zamku (loot_applied), więc zapis idzie od razu.
+func _on_mail_claimed(claim: Dictionary, error: String) -> void:
+	if not error.is_empty():
+		mail_panel.claim_failed(error)
+		_update_mail_news()
+		return
+	_tick()
+	mail_panel.claim_done(claim)
+	_update_mail_news()
+	_mail_reward_due = true
+	_save()
+	if net != null:
+		net.flush()
 
 
 ## Sklep z karty Targu (#408): tylko online, katalog z serwera.
@@ -3037,7 +3117,7 @@ func _refresh_card() -> void:
 	queue_redraw()
 
 
-## Poziom donżonu na karcie (#103, ADR 0026): numer epoki, „poziom 1 / 2 / 3”.
+## Poziom donżonu na karcie (#103, ADR 0027): numer epoki, „poziom 1 / 2 / 3”.
 static func keep_status(level: int) -> String:
 	return "poziom %d" % (Ages.of_level(level) + 1)
 

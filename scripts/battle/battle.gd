@@ -87,7 +87,7 @@ class Structure:
 	var hp := 0
 	var max_hp := 0
 	## Poziom budynku narastająco 1–15 (Kopiec, #35: od poziomu zależy premia zasięgu sąsiednich wież;
-	## od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0025).
+	## od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026).
 	var level := 0
 	## Wytrzymałość z poziomu budynku, przed premiami z badań (#12, O2 liczy się od niej).
 	var base_hp := 0
@@ -1128,7 +1128,7 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
-## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0025), Taran tylko w bramy.
+## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy.
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE:
 		return 0

@@ -1,6 +1,6 @@
 class_name AgeIiiBuildingArt
 extends RefCounted
-## Kamienne budowle epoki III (#103, ADR 0025) w rzucie z góry, w stylu BuildingArt: światło z lewej góry,
+## Kamienne budowle epoki III (#103, ADR 0026) w rzucie z góry, w stylu BuildingArt: światło z lewej góry,
 ## kolory wyłącznie z palet (wapień i dachówka z Palette.AGE_III, ciemne drewno i trawa wspólne z I–II),
 ## faktura z PixelCanvas.hash2. Od poziomu 11 rysują się tu: Wał (kamienna okładzina), Mur kurtynowy
 ## (Palisada), Brama z broną, Baszta czworoboczna (Wieża), Donżon (Wieża grodowa) i Fosa sucha z kamiennym dnem.

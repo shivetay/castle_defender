@@ -1,4 +1,4 @@
--- #103: donżon rośnie z epoką (ADR 0026). Do tej pory donżon (KEEP = 21) stał zawsze na poziomie 1, a zapis
+-- #103: donżon rośnie z epoką (ADR 0027). Do tej pory donżon (KEEP = 21) stał zawsze na poziomie 1, a zapis
 -- z wyższym był odrzucany (`building_over_manor`). Teraz (decyzje właścicielki, #103):
 -- - donżon stoi na pierwszym poziomie epoki zamku: 1 (epoka I), 6 (II) albo 11 (III); na karcie gracz widzi
 --   „poziom 1 / 2 / 3”. Gra podnosi go sama, gdy Dwór kończy przebudowę na nową epokę, i przy wczytaniu zapisu
@@ -34,7 +34,7 @@ begin
   if exists (select 1 from private.castle_levels(p_castle) b where b.kind = 32 and b.level between 1 and 5) then
     return 'bad_building';
   end if;
-  -- donżon (KEEP = 21) stoi tylko na pierwszym poziomie epoki: 1, 6 albo 11 (ADR 0026)
+  -- donżon (KEEP = 21) stoi tylko na pierwszym poziomie epoki: 1, 6 albo 11 (ADR 0027)
   if exists (select 1 from private.castle_levels(p_castle) b where b.kind = 21 and b.level not in (1, 6, 11)) then
     return 'bad_building';
   end if;
@@ -74,7 +74,7 @@ as $$
   select coalesce(sum(private.build_time_ms(n.kind, l)), 0)::bigint
   from private.castle_levels(p_new) n
   left join private.castle_levels(p_old) o on o.id = n.id and o.kind = n.kind
-  -- donżon rośnie z epoką za darmo i od razu (ADR 0026): jego poziomy nie mają czasu budowy
+  -- donżon rośnie z epoką za darmo i od razu (ADR 0027): jego poziomy nie mają czasu budowy
   cross join lateral generate_series(greatest(greatest(coalesce(o.level, 0), 0) + 1,
     case when n.kind = 32 then 6 else 1 end), least(n.level, 15)) as l
   where n.kind <> 21
@@ -90,7 +90,7 @@ as $$
   select b.id, b.kind, l::bigint, false
   from private.castle_levels(p_castle) b
   cross join lateral generate_series(case when b.kind = 32 then 6 else 1 end, least(greatest(b.level, 0), 15)) as l
-  -- donżon rośnie z epoką za darmo (ADR 0026): jego poziomy nie wchodzą do bilansu kosztu budowy
+  -- donżon rośnie z epoką za darmo (ADR 0027): jego poziomy nie wchodzą do bilansu kosztu budowy
   where b.kind <> 21
   union
   select b.id, b.kind, q.level, true

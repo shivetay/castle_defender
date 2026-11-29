@@ -1,5 +1,5 @@
 extends TestCase
-## Donżon rośnie z epoką (#103, ADR 0026): pierwszy poziom epoki (1 / 6 / 11), na karcie „poziom 1 / 2 / 3”,
+## Donżon rośnie z epoką (#103, ADR 0027): pierwszy poziom epoki (1 / 6 / 11), na karcie „poziom 1 / 2 / 3”,
 ## skok za darmo w chwili, gdy Dwór kończy przebudowę na nową epokę. Stary zapis z donżonem 1 dostaje poziom
 ## swojej epoki. Nazwy: Wieża grodowa, Wieża na kopcu, Donżon. Wytrzymałość z poziomu (BattleConfig.building_hp).
 

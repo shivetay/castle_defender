@@ -166,13 +166,13 @@ w sekcji „Następny etap”.
   rysunek epoki II z proporcem epoki III (nowe nazwy, rysunki i budynki: #103). Technologii epoki III jeszcze
   nie ma; epoka II zostaje dostępna w III. Migracja `age_three_balance` powtarza liczby na serwerze. Liczby
   epoki III są tymczasowe.
-- Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0025, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
+- Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
   z wapienia i dachówki na każdym poziomie 11–15 i w 4 stanach zniszczeń; Mur kurtynowy jest gruby jak wał.
   Od poziomu 11 mur, baszta i donżon są z kamienia (`BuildingTypes.is_wooden_at`): topór nie ma przeciw nim
   premii, a Podpalacz i ogień ich nie biorą. Brama z broną zostaje drewniana.
-- Donżon rośnie z epoką (#103, ADR 0026): stoi na pierwszym poziomie epoki zamku (1 / 6 / 11, na karcie „poziom
+- Donżon rośnie z epoką (#103, ADR 0027): stoi na pierwszym poziomie epoki zamku (1 / 6 / 11, na karcie „poziom
   1 / 2 / 3”) i podnosi się sam, za darmo, gdy Dwór kończy przebudowę na nową epokę (`BuildGrid.sync_keep_level`,
   także przy wczytaniu starego zapisu). Nazwy: Wieża grodowa, Wieża na kopcu, Donżon. Wytrzymałość w bitwie liczy
   się z poziomu (epoka II ×4,6, III ×12,6, tymczasowe). Migracja `keep_by_age` przyjmuje donżon nie wyższy niż
@@ -731,6 +731,12 @@ w sekcji „Następny etap”.
   (Edge Function `shop_claim`, migracje `market` i `shop`), nagroda przychodzi z najbliższym zapisem zamku.
   Kolejność wdrożenia: poprawka panelu admina (bez `updated_by`), migracje `market` i `shop`, funkcja
   `shop_claim`, podniesienie `min_code`, dopiero potem klient.
+- **Poczta władcy** (#411, #422, ADR 0025): w panelu władcy przycisk Poczta, a przy portrecie mały zwój, gdy
+  są nowe wiadomości albo nagrody. Skrzynka (do 30 najnowszych, tylko online) pokazuje ogłoszenia i nagrody
+  z panelu admina. Odbierz przyznaje serwer w całości albo wcale (`mail_claim`, „Zwolnij miejsce w magazynie”),
+  a nagroda przychodzi z najbliższym zapisem zamku. Wysyłka do jednego gracza, do wybranych (do 50) albo do
+  wszystkich idzie przez Edge Function `admin_mail` (rola admina z tokenu), z limitem 20 nagród na gracza
+  na dobę. Kolejność wdrożenia: migracja `mail`, funkcje `mail_claim` i `admin_mail`, potem panel i klient.
 - **Flagi z panelu admina** (#280, ADR 0021): klient czyta `public.feature_flags` po połączeniu i co 15 minut
   (`scripts/net/feature_flags.gd`, `SupabaseClient.is_feature_active`), okno od–do na czasie serwera, cache na
   telefonie. Bez wiersza `feature.*` jest włączone, `offer.*` i `event.*` wyłączone; na razie żadna funkcja
@@ -1039,7 +1045,7 @@ zamku z serwera; dlatego przy wydaniu klienta z #262 `min_code` podnosi się od 
 Życie w zamku (#36) jest w kodzie; płynność na słabszym telefonie (próg 30 FPS) i czytelność nocy
 zostają do ręcznego testu. Pozostałe budynki MVP z #35 są w kodzie (Fosa sucha, Kopiec, Pole i spichlerz, Studnia, Kamieniołom,
 Wieża sygnałowa); migracja `farm_food` jest na projekcie. Sklep w Targu z darmowymi ofertami (#408, część #174)
-jest w kodzie; panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy i reklamy zostają w #174 i #33. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, migracja `mill` czeka na wgranie na projekt przed wydaniem klienta (bez niej serwer odrzuci zapis z Młynem jako budynek bez technologii i z nieznanym G5); dalej Pomost strzelecki (#389), Częstokół (#390), Kaplica (#391) i zasięg Domu zwiadowców (#392). Donżon strzela jak wieża,
+jest w kodzie; panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy i reklamy zostają w #174 i #33. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, migracja `mill` czeka na wgranie na projekt przed wydaniem klienta (bez niej serwer odrzuci zapis z Młynem jako budynek bez technologii i z nieznanym G5); dalej Pomost strzelecki (#389), Częstokół (#390), Kaplica (#391) i zasięg Domu zwiadowców (#392). Donżon strzela jak wieża,
 gdy stoją na nim strzelcy obrońcy, i nie ma już ulepszeń; z wieży i donżonu strzelcy sięgają dalej (#232).
 Etap 11 (#133) zaczynają generałowie (#31) w kodzie. Migracje `attack_general` i `general_budget` oraz nowe wersje Edge Functions
 `launch_attack` i `attack_replay` czekają na wgranie na projekt **przed** wydaniem klienta: wdrożona
@@ -1064,11 +1070,11 @@ tego samego dnia; wydanie dostaje nowy `sim_version` (ADR 0008), bo umocnienia n
 Bez migracji serwer odrzuci zapis z poziomem 11+ (`bad_building`). Kolejność epoki III (#38): po #104 idzie
 #102 (budynki epoki II), potem #103 (budynki i rysunki epoki III), #93, #105/#106, #39/#40/#107/#108 i #433
 (boty epoki III) przed wydaniem.
-Budynki epoki III (#103) idą w 9 PR-ach (ADR 0025). Pierwszy, kamienny wygląd i nazwy od poziomu 11 z kamieniem
+Budynki epoki III (#103) idą w 9 PR-ach (ADR 0026). Pierwszy, kamienny wygląd i nazwy od poziomu 11 z kamieniem
 odpornym na topór i ogień, jest w kodzie (bez migracji, zmiana bitwy wchodzi z nowym `sim_version`). Dalej:
 technologie Obrony epoki III (O5–O10) z efektem O6, O7 Brona, O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna,
 Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe.
-Donżon rosnący z epoką (ADR 0026) jest w kodzie. Migracja `keep_by_age` musi trafić na projekt (za zgodą
+Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` musi trafić na projekt (za zgodą
 właścicielki) **przed** wydaniem klienta, bo nowy klient zapisuje donżon 6 albo 11, a serwer bez niej odrzuci taki
 zapis (`building_over_manor`). Zmiana bitwy wchodzi z nowym `sim_version`.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
