@@ -140,8 +140,9 @@ revoke all on function private.defense_order_ok(jsonb, bigint[]) from public, an
 grant execute on function private.tech_tree() to service_role;
 grant execute on function private.check_plan(jsonb, integer) to service_role;
 
--- Pusty napis, gdy każdy manewr planu `p_plan` (kształt już sprawdzony przez check_plan) jest dostępny w epoce `p_age`
--- przy badaniach `p_done` (zamek atakującego na serwerze); inaczej `bad_plan` (AttackPlan.MANOEUVRE_AGE, MANOEUVRE_TECH).
+-- Null, gdy każdy manewr planu `p_plan` jest dostępny w epoce `p_age` przy badaniach `p_done` (zamek atakującego na
+-- serwerze); inaczej `bad_plan` (AttackPlan.MANOEUVRE_AGE, MANOEUVRE_TECH). Kształtu nie sprawdza: robi to check_plan
+-- w launch_attack i begin_bot_attack, a gracz nie pisze do `attacks` sam (RLS). Wpis bez poprawnego manewru pomija.
 create or replace function private.plan_techs_problem(p_plan jsonb, p_done jsonb, p_age integer)
 returns text
 language plpgsql
@@ -159,7 +160,7 @@ begin
   for e in select value from jsonb_array_elements(p_plan) loop
     m := private.json_int(e -> 'manoeuvre', 0, 8);
     if m is null then
-      return 'bad_plan';
+      continue;  -- kształt (także manewr spoza 0..8) sprawdza check_plan; tu tylko epoka i technologia
     end if;
     if (array[0, 0, 0, 0, 1, 1, 0, 1, 2])[m + 1] > coalesce(p_age, 0) then
       return 'bad_plan';

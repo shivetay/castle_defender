@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(28);
+select plan(29);
 
 -- ---- drzewko ----
 select is(private.tech_tree() -> 'A11', '[2, ["A7"]]'::jsonb, 'A11 Pozorowany odwrót: epoka III, wymaga A7');
@@ -44,6 +44,8 @@ select is(private.plan_techs_problem('[{"manoeuvre": 7}]', '["A21"]', 0), 'bad_p
 select is(private.plan_techs_problem('[{"manoeuvre": 7}]', '["A21"]', 1), null, 'Osłona w epoce II z A21');
 select is(private.plan_techs_problem('[{"manoeuvre": 8}]', '["A7"]', 2), 'bad_plan', 'Fałszywy atak bez A11 odrzucony');
 select is(private.plan_techs_problem('[{"manoeuvre": 8}]', '["A7", "A11"]', 2), null, 'Fałszywy atak w epoce III z A11');
+select is(private.plan_techs_problem('[{"squad": 1}]', '[]', 0), null,
+  'wpis bez manewru: kształt sprawdza check_plan, nie wyzwalacz');
 select has_trigger('public', 'attacks', 'attacks_check_plan_techs', 'wyzwalacz na planie ataku');
 
 -- ---- układ obrony ----
