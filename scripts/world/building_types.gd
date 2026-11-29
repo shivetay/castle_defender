@@ -41,6 +41,18 @@ enum State { INTACT, CRACKED, BREACHED, RUBBLE }
 
 ## Chata tropicieli po zbadaniu S3 (BuildingTypes.name_of).
 const SCOUT_HOUSE_S3_NAME := "Dom zwiadowców"
+## Nazwy od poziomu 11 (epoka III, ADR 0022, #103): ta sama budowla, tylko z kamienia. Wał i Fosa sucha
+## zmieniają tylko rysunek.
+const AGE_III_NAMES: Dictionary[int, String] = {
+	Kind.PALISADE: "Mur kurtynowy", Kind.TOWER: "Baszta czworoboczna", Kind.GATE: "Brama z broną",
+	Kind.KEEP: "Donżon",
+}
+const AGE_III_SHORT_NAMES: Dictionary[int, String] = {
+	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon",
+}
+## Budowle, które od poziomu 11 są z kamienia (ADR 0025): topór i ogień nie mają przeciw nim premii.
+## Brama z broną zostaje drewniana, bo jej wrota są z drewna.
+const AGE_III_STONE: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.TOWER, Kind.KEEP, Kind.DRY_MOAT]
 
 const MAX_LEVEL := 5
 ## Najniższy procent wytrzymałości, przy którym budynek jest jeszcze w danym stanie
@@ -113,18 +125,36 @@ static func count() -> int:
 	return NAMES.size()
 
 
-## Nazwa budynku w UI z uwzględnieniem badań: Chata tropicieli (#28) po S3 staje się Domem
-## zwiadowców (#92), w którym szkolą się też Zwiadowcy. Bez `research` nazwa z NAMES.
-static func name_of(kind: int, research: Research = null) -> String:
+## Nazwa budynku w UI z uwzględnieniem badań i poziomu: Chata tropicieli (#28) po S3 staje się Domem
+## zwiadowców (#92), w którym szkolą się też Zwiadowcy, a od poziomu 11 (`level`, narastająco) mury, wieża,
+## brama i donżon mają nazwy epoki III (AGE_III_NAMES). Bez `research` i `level` nazwa z NAMES.
+static func name_of(kind: int, research: Research = null, level: int = 0) -> String:
 	if kind == Kind.SCOUT_HOUSE and research != null and research.is_done("S3"):
 		return SCOUT_HOUSE_S3_NAME
+	if Ages.of_level(level) >= 2 and AGE_III_NAMES.has(kind):
+		return AGE_III_NAMES[kind]
 	return NAMES[kind]
+
+
+## Krótka nazwa (kafelki, kolejka) z uwzględnieniem poziomu, jak name_of.
+static func short_name_of(kind: int, level: int = 0) -> String:
+	if Ages.of_level(level) >= 2 and AGE_III_SHORT_NAMES.has(kind):
+		return AGE_III_SHORT_NAMES[kind]
+	return SHORT_NAMES[kind]
 
 
 ## Czy budynek jest z drewna (epoka I: wszystko poza wałem ziemnym, polem lnu, fosą, kopcem, studnią
 ## i kamieniołomem). Topór i ogień działają mocniej na drewno (#15).
 static func is_wooden(kind: int) -> bool:
 	return not kind in [Kind.RAMPART, Kind.FLAX_FIELD, Kind.DRY_MOAT, Kind.MOUND, Kind.WELL, Kind.QUARRY]
+
+
+## Czy budynek na poziomie `level` (narastająco) jest z drewna: jak is_wooden, ale od poziomu 11 mur,
+## baszta i donżon są z kamienia (AGE_III_STONE, ADR 0025). `level` 0 to rodzaj bez poziomu (jak is_wooden).
+static func is_wooden_at(kind: int, level: int) -> bool:
+	if Ages.of_level(level) >= 2 and AGE_III_STONE.has(kind):
+		return false
+	return is_wooden(kind)
 
 
 ## Czy przez budynek da się przejść w bitwie (#35): Fosa sucha to rów, nie przeszkoda. Nie blokuje

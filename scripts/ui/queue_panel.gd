@@ -95,7 +95,7 @@ static func building_rows(q: BuildQueue, now: int) -> Array[Dictionary]:
 		var o := q.orders[i]
 		out.append({
 			"id": o.building_id,
-			"title": row_title(o.kind),
+			"title": row_title(o.kind, o.level),
 			"level": level_text(o.level),
 			"time": Hud.format_time(q.remaining_ms(o.building_id, now)),
 			"progress": q.progress_permille(o.building_id, now) if i == 0 else -1,
@@ -104,10 +104,11 @@ static func building_rows(q: BuildQueue, now: int) -> Array[Dictionary]:
 	return out
 
 
-## Nazwa budynku w wierszu: pełna, a gdy nie mieści się przed kolumną poziomu, skrócona.
-static func row_title(kind: int) -> String:
-	var name := BuildingTypes.NAMES[kind]
-	return name if PixelFont.text_width(name) <= TITLE_W else BuildingTypes.SHORT_NAMES[kind]
+## Nazwa budynku w wierszu: pełna, a gdy nie mieści się przed kolumną poziomu, skrócona. `level` to poziom,
+## do którego rośnie budynek (od 11 nazwy epoki III, BuildingTypes.name_of).
+static func row_title(kind: int, level: int = 0) -> String:
+	var name := BuildingTypes.name_of(kind, null, level)
+	return name if PixelFont.text_width(name) <= TITLE_W else BuildingTypes.short_name_of(kind, level)
 
 
 ## „nowy” dla postawienia, „poz. 1→2” dla ulepszenia, „poz. 5→II.1” dla wejścia w epokę II (#34).

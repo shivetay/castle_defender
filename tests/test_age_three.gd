@@ -255,7 +255,9 @@ func test_manor_age_three_art() -> bool:
 	return true
 
 
-## Inne budynki na poziomach 11–15: rysunek epoki II z akcentem epoki III, z palet i powtarzalny.
+## Inne budynki na poziomach 11–15: rysunek epoki II z akcentem epoki III, z palet i powtarzalny. Kamienne
+## budowle (mury, brama, baszta, donżon, wał, fosa) mają własny rysunek na każdym poziomie (#103,
+## test_age_three_stone).
 func test_other_buildings_age_three_art() -> bool:
 	var allowed := _allowed_colors()
 	for kind in BuildingTypes.count():
@@ -269,6 +271,6 @@ func test_other_buildings_age_three_art() -> bool:
 				if c.a > 0.0 and not allowed.has(Color(c, 1.0).to_rgba32()):
 					bad += 1
 		assert_eq(bad, 0, "rodzaj %d epoki III z palet" % kind)
-	assert_eq(BuildingTextures.art_level(12, K.TOWER), BuildingTextures.art_level(15, K.TOWER), "jeden rysunek epoki III")
-	assert_true(BuildingTextures.art_level(12, K.TOWER) != BuildingTextures.art_level(8, K.TOWER), "inny niż epoki II")
+	assert_eq(BuildingTextures.art_level(12, K.BARRACKS), BuildingTextures.art_level(15, K.BARRACKS), "jeden rysunek epoki III")
+	assert_true(BuildingTextures.art_level(12, K.BARRACKS) != BuildingTextures.art_level(8, K.BARRACKS), "inny niż epoki II")
 	return true

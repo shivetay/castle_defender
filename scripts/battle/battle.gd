@@ -86,7 +86,8 @@ class Structure:
 	var rect := Rect2i()
 	var hp := 0
 	var max_hp := 0
-	## Poziom budynku 1–5 (Kopiec, #35: od poziomu zależy premia zasięgu sąsiednich wież).
+	## Poziom budynku narastająco 1–15 (Kopiec, #35: od poziomu zależy premia zasięgu sąsiednich wież;
+	## od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0025).
 	var level := 0
 	## Wytrzymałość z poziomu budynku, przed premiami z badań (#12, O2 liczy się od niej).
 	var base_hp := 0
@@ -1109,8 +1110,8 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 	if f.cooldown > 0:
 		return
 	f.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS
-	var dmg := structure_damage(f.unit, s.kind)
-	if f.unit == UnitTypes.Unit.AXE_WARRIOR and BuildingTypes.is_wooden(s.kind) and has_tech(f.side, "A1"):
+	var dmg := structure_damage(f.unit, s.kind, s.level)
+	if f.unit == UnitTypes.Unit.AXE_WARRIOR and BuildingTypes.is_wooden_at(s.kind, s.level) and has_tech(f.side, "A1"):
 		@warning_ignore("integer_division")
 		dmg = dmg * doctrine_percent(f.side, "A1", BattleConfig.A1_WOOD_PERCENT) / 100
 	s.hp -= _roll(morale_damage(f, _conqueror(f, dmg)))
@@ -1120,19 +1121,19 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 		var hy := clampi(f.y, s.rect.position.y * BattleConfig.SUB, s.rect.end.y * BattleConfig.SUB - 1)
 		var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE
 		_record(Fx.SHOT if ranged else Fx.HIT, f.unit, f.x, f.y, hx, hy)
-	if f.unit == UnitTypes.Unit.FIRE_RAISER and BuildingTypes.is_wooden(s.kind):
+	if f.unit == UnitTypes.Unit.FIRE_RAISER and BuildingTypes.is_wooden_at(s.kind, s.level):
 		s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
 	if s.hp <= 0:
 		_destroy(s)
 
 
-## Obrażenia jednostki `unit` w budynek `kind` przed rozrzutem (#15): topór ×1,5 przeciw drewnu,
-## Taran tylko w bramy.
-static func structure_damage(unit: int, kind: int) -> int:
+## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
+## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0025), Taran tylko w bramy.
+static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE:
 		return 0
 	var dmg := UnitTypes.attack(unit)
-	if unit == UnitTypes.Unit.AXE_WARRIOR and BuildingTypes.is_wooden(kind):
+	if unit == UnitTypes.Unit.AXE_WARRIOR and BuildingTypes.is_wooden_at(kind, level):
 		dmg = dmg * BattleConfig.AXE_VS_WOOD_PERCENT / 100
 	return dmg
 
@@ -1155,7 +1156,7 @@ func _spread_fire(s: Structure) -> void:
 	var near := s.rect.grow(1)
 	for id: int in structures:
 		var o := structures[id]
-		if o != s and o.hp > 0 and o.burning == 0 and BuildingTypes.is_wooden(o.kind) and near.intersects(o.rect):
+		if o != s and o.hp > 0 and o.burning == 0 and BuildingTypes.is_wooden_at(o.kind, o.level) and near.intersects(o.rect):
 			o.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
 
 
@@ -1518,7 +1519,7 @@ func _order_fire(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var t: Structure = null
 	if o.target != AttackPlan.NO_TARGET:
 		t = _structure_at(o.target)
-	if t == null or t.burning > 0 or not BuildingTypes.is_wooden(t.kind):
+	if t == null or t.burning > 0 or not BuildingTypes.is_wooden_at(t.kind, t.level):
 		if o.target != AttackPlan.NO_TARGET:
 			_sq_done[key] = true  # wskazany cel płonie albo padł
 		t = _nearest_wood(f)
@@ -1541,7 +1542,7 @@ func _nearest_wood(f: Fighter) -> Structure:
 	var best_d := 0
 	for id: int in structures:
 		var s := structures[id]
-		if s.hp <= 0 or s.burning > 0 or not BuildingTypes.is_wooden(s.kind):
+		if s.hp <= 0 or s.burning > 0 or not BuildingTypes.is_wooden_at(s.kind, s.level):
 			continue
 		var c := _rect_center_sub(s.rect)
 		var d := _dist2(f.x, f.y, c.x, c.y)
