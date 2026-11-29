@@ -184,7 +184,13 @@ w sekcji „Następny etap”.
   (`Battle.station_arrow_damage`, `BattleConfig.O5_WALL_ARROW_PERCENT` / `O6_WALL_ARROW_PERCENT`, tymczasowe).
   Efekty O7–O10 wejdą w ich ticketach. Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
   Migracja `defense_techs_age_three` powtarza drzewko, koszt i czas epoki III na serwerze.
-- Manewry i zadania obrony epok II–III (#106, ADR 0028, część): manewr Osłona (epoka II, A21 Ściana tarcz,
+- Technologie produkcji żelaza epoki III (#461): w drzewku G22 Węglarstwo (III, po G1), G23 Górnictwo rudy
+  (III, po G4 i G22), A48 Kowalstwo (III, po G23), A49 Płatnerstwo i A50 Szermierka z puklerzem (III, po A48),
+  A51 Rycerstwo (III, po A49 i A22), A8 Kusza z korbą (III, po A2 i A48) i U13 Zielarnia (III, po U2 i U3),
+  a także U2 Zielarstwo (I) i U3 Wiara (II, po U1). Efekty (budynki, jednostki, żelazo, ranni, morale) wejdą
+  w osobnych ticketach. Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
+  Migracja `iron_techs_age_three` powtarza drzewko na serwerze.
+- Manewry i zadania obrony epok II–III (#106, ADR 0030, część): manewr Osłona (epoka II, A21 Ściana tarcz,
   piechota) idzie przy wskazanym oddziale tempem wolniejszego i bierze strzały wież i strzelców celujących do 2 kratek
   od niej; Fałszywy atak (epoka III, nowa A11 Pozorowany odwrót) walczy 15 s pod wskazanym odcinkiem i wraca na start,
   co liczy się jako wykonanie zadania. Zadania obrony Rezerwa (epoka III, nowa O26 Odwody: czeka przy donżonie, idzie
@@ -1093,7 +1099,7 @@ Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_thr
 badanie epoki III od ręki). Starszy klient nie bada O5–O10, więc jego zapisy przechodzą jak dotąd. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
 `sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O7 Brona,
 O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe.
-Manewry Osłona i Fałszywy atak oraz zadania Rezerwa i Odwrót do donżonu (#106, ADR 0028) są w kodzie. Migracja
+Manewry Osłona i Fałszywy atak oraz zadania Rezerwa i Odwrót do donżonu (#106, ADR 0030) są w kodzie. Migracja
 `manoeuvres_age_three` (manewry 0..8 z kluczem `escort`, zadania obrony 0..9, A11/O26/O27 w drzewku) czeka na wgranie
 na projekt (tylko za zgodą właścicielki) przed wydaniem klienta; bez niej serwer odrzuci plan z nowym manewrem
 (`bad_plan`), układ z nowym zadaniem (`bad_defense`) i badanie A11/O26/O27. Zmiana bitwy wchodzi z nowym `sim_version`.
@@ -1103,6 +1109,9 @@ Wieża oblężnicza, Wybicie wyłomu i Podkop (#458–#460) czekają na #105.
 Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać donżon 6 albo 11. Zmiana bitwy wchodzi z nowym
 `sim_version`.
+Technologie produkcji żelaza epoki III (#461) są w kodzie, na razie bez efektów. Migrację `iron_techs_age_three`
+(nowe drzewko `private.tech_tree`) wgrywa właścicielka razem z wydaniem; bez niej serwer odrzuci zapis z nowym
+kodem jako nieznany (`bad_research`).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).

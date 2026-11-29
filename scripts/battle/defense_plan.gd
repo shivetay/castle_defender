@@ -23,10 +23,10 @@ extends RefCounted
 ##   ma +BattleConfig.GARRISON_HP_PERCENT wytrzymałości i nie idzie do ataku (pilnuje tego też serwer
 ##   w begin_attack). Dwór mieści RecruitmentConfig.garrison_capacity() jednostek; oddziały ponad
 ##   pojemność (w kolejności armii) stoją przy donżonie bez premii.
-## - Rezerwa (#106, ADR 0028, epoka III i O26 Odwody): bez własnej kratki. Oddział czeka przy donżonie, idzie do
+## - Rezerwa (#106, ADR 0030, epoka III i O26 Odwody): bez własnej kratki. Oddział czeka przy donżonie, idzie do
 ##   najbliższego zagrożenia (wyłom przed wrogiem na murze albo pod murem, Battle._refresh_threat), broni go jak
 ##   Obrona odcinka i wraca, gdy zagrożenie minie;
-## - Odwrót do donżonu (#106, ADR 0028, epoka III i O27 Ostatnia linia): oddział broni posterunku jak Obrona
+## - Odwrót do donżonu (#106, ADR 0030, epoka III i O27 Ostatnia linia): oddział broni posterunku jak Obrona
 ##   odcinka albo Obrona murów, a po pierwszym wyłomie albo wrogu wewnątrz murów wycofuje się do donżonu: strzelcy
 ##   na donżon, reszta pod niego (blokuje zdobycie).
 ## Oddział bez ustawionego zadania dostaje w bitwie zadanie domyślne według klasy (default_order,
@@ -50,7 +50,7 @@ const TASK_NAMES: Array[String] = ["Obrona odcinka", "Patrol", "Wypad konnicy", 
 		"Gaszenie pożarów", "Garnizon Dworu", "Obrona murów", "Rezerwa", "Odwrót do donżonu"]
 ## Od której epoki zadanie jest dostępne (0 = I), z notatki Manewry i zadania.
 const TASK_AGE: Array[int] = [0, 0, 1, 0, 0, 0, 0, 0, 2, 2]
-## Technologia obrońcy, która odblokowuje zadanie (#106, ADR 0028); pusty napis: bez badań.
+## Technologia obrońcy, która odblokowuje zadanie (#106, ADR 0030); pusty napis: bez badań.
 const TASK_TECH: Array[String] = ["", "", "", "", "", "", "", "", "O26", "O27"]
 const TOWER_PRIORITY_NAMES: Array[String] = ["najbliższy", "taran", "strzelcy", "konnica"]
 const NO_POST := Vector2i(-1, -1)

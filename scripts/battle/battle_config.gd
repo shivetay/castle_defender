@@ -139,7 +139,7 @@ const LADDER_CLIMB_S := 3
 const FLANK_MIN_CELLS := 6
 ## Taranowanie bramy: osłona walczy tylko z wrogami w tylu kratkach od taranu, inaczej idzie przy nim.
 const ESCORT_RADIUS := 3
-## Manewry i zadania epok II–III (#106, ADR 0028). TYMCZASOWE.
+## Manewry i zadania epok II–III (#106, ADR 0030). TYMCZASOWE.
 ## Osłona: wieża albo strzelec obrońcy, który celuje w atakującego do tylu kratek od żywej osłony, bije osłonę.
 const COVER_RADIUS := 2
 ## Osłona idzie najdalej tyle kratek od najbliższej jednostki osłanianego oddziału (bliżej już nie podchodzi).

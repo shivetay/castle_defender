@@ -5,16 +5,29 @@ extends TestCase
 ## co w grze; test składa je z klas gry i szuka w komentarzu i w funkcji migracji.
 
 const MIGRATION := "res://supabase/migrations/20261124150000_army_research_goods_sanity.sql"
-## Najnowsza wersja `private.tech_tree` (#442: O5–O10) i czasy badań z epoką III.
-const TREE_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
-## Najnowsza wersja samego `private.tech_tree` (#106: A11, O26, O27).
-const TECH_TREE_MIGRATION := "res://supabase/migrations/20261129150000_manoeuvres_age_three.sql"
+## Czasy badań z epoką III (#442). Drzewko sprawdzamy w najnowszej migracji z `private.tech_tree`
+## (_latest_tree_migration), żeby kolejna wersja drzewka nie została przy starej migracji.
+const TIME_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
+const MIGRATIONS_DIR := "res://supabase/migrations"
 ## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 
 
 func _sql() -> String:
 	return FileAccess.get_file_as_string(MIGRATION)
+
+
+## Ścieżka najnowszej (po nazwie z datą) migracji, która definiuje `private.tech_tree`.
+func _latest_tree_migration() -> String:
+	var files: Array[String] = []
+	files.assign(DirAccess.get_files_at(MIGRATIONS_DIR))
+	files.sort()
+	for i in range(files.size() - 1, -1, -1):
+		var path := "%s/%s" % [MIGRATIONS_DIR, files[i]]
+		if files[i].ends_with(".sql") and FileAccess.get_file_as_string(path).contains(
+				"create or replace function private.tech_tree()"):
+			return path
+	return ""
 
 
 ## Drzewko jak `private.tech_tree`: {"kod": [epoka, ["wymagany", ...]], ...} w kolejności TechTree.TECHS.
@@ -57,7 +70,8 @@ static func _producer_kind(producer: String) -> int:
 
 
 func test_tech_tree_matches_game() -> bool:
-	var sql := FileAccess.get_file_as_string(TECH_TREE_MIGRATION)
+	var path := _latest_tree_migration()
+	var sql := FileAccess.get_file_as_string(path)
 	assert_true(not sql.is_empty(), "migracja jest")
 	var tree := _tech_tree()
 	assert_true(sql.contains("TECH_TREE = " + tree), "drzewko w komentarzu")
@@ -69,7 +83,7 @@ func test_tech_tree_matches_game() -> bool:
 ## (tests/test_research_fixed_cost.gd); tu zostaje sprawdzenie liczby badaczy.
 func test_research_time_matches_game() -> bool:
 	var sql := _sql()
-	var tree := FileAccess.get_file_as_string(TREE_MIGRATION)
+	var tree := FileAccess.get_file_as_string(TIME_MIGRATION)
 	assert_true(tree.contains("BASE_TIME_S = %s" % str(ResearchConfig.BASE_TIME_S)), "czasy epok w komentarzu")
 	assert_true(sql.contains("RESEARCHERS = %d" % ResearchConfig.RESEARCHERS), "jeden badacz")
 	return true

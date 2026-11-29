@@ -1,4 +1,4 @@
-# ADR 0028: Manewry i zadania obrony epok II–III
+# ADR 0030: Manewry i zadania obrony epok II–III
 
 - **Status:** przyjęty
 - **Data:** 2026-11-29

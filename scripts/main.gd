@@ -247,6 +247,9 @@ func _ready() -> void:
 	var saved := SaveGame.load_state(SaveGame.PATH, _now_ms())
 	_pending = PendingFinish.read()
 	_verify = VerifyWait.read()
+	# #431: gra zgasła po zapisie wyniku, ale przed usunięciem wpisu przerwanego; wynik pójdzie z PendingFinish
+	if not _pending.is_empty() and _verify.settle(str(_pending.body.get("attack_id", ""))):
+		_keep_verify()
 	_verify.wake(_now_unix())  # przy starcie gry próba od razu (ADR 0023)
 	if saved != null:
 		world_seed = saved.world_seed
@@ -1573,6 +1576,9 @@ func _on_player_target(target: TargetSearch.Target) -> void:
 func _on_player_attack_started(start: Dictionary, error: String) -> void:
 	if _bot_late:
 		_bot_late = false  # spóźniona odpowiedź startu wyprawy: bitwa poszła już bez serwera (#413)
+		# serwer i tak rozstrzygnie atak z zatwierdzonym planem (ADR 0018), więc czekamy na jego wynik (#457)
+		if _verify.add_late_bot(start, error, _now_unix()):
+			_keep_verify()
 		return
 	if _pve.state == PveReport.State.STARTING:
 		if error == AttackStart.BOT_LOCKED:
@@ -1738,6 +1744,7 @@ func _on_attack_launched() -> void:
 	_battle_army = army
 	if _player != null:
 		# seed bitwy, obrona, plan i badania z serwera (#240, #29): ta sama bitwa co powtórka u obrońcy
+		_keep_interrupted(_player.attack_id, false, -1)
 		_begin_battle(_player.create_battle())
 		return
 	if _pve_begin(army):
@@ -1769,6 +1776,8 @@ func _on_bot_started(start: Dictionary) -> void:
 		b = BotBattle.from_start(planner.bot, _battle_army, start)
 		if b == null:
 			_pve.give_up()  # odpowiedź bez danych bitwy: wynik i tak nie przejdzie weryfikacji
+		else:
+			_keep_interrupted(_pve.attack_id, true, _pve.bot_idx)
 	if b == null:
 		b = _local_bot_battle(planner.bot, _battle_army)
 	_begin_battle(b)
@@ -1862,7 +1871,10 @@ func _finish_attack(b: Battle) -> void:
 	# łup dolicza dopiero serwer (#282): okno pokazuje łup, który czeka na przyjęcie wyniku
 	var online := not _pve.is_idle() and not _pve.failed()
 	var got := PveReport.shown_loot(result.loot, online)
+	var pve_id := _pve.attack_id
 	_pve_send(_pve.finish(result, alive))  # ranking PvE (#242): punkty doda serwer
+	if _verify.settle(pve_id):
+		_keep_verify()  # #431: wynik czeka w PendingFinish, wpis przerwany już niepotrzebny
 	_general_xp(b, false)
 	var first := won and attack_target == bots_beaten and bots_beaten < BotRoster.COUNT
 	# #417 (ADR 0023): wyprawa przez serwer odblokowuje zamek dopiero po jego odpowiedzi (w enforce po weryfikacji)
@@ -1955,6 +1967,8 @@ func _finish_player_attack(b: Battle) -> void:
 	var err := _pending.write()
 	if err != OK:
 		push_warning("Nie udało się zapisać wyniku ataku: %s" % error_string(err))
+	if _verify.settle(_player.attack_id):
+		_keep_verify()  # #431: po zapisie wyniku, więc zgaszona tu gra go nie zgubi (_ready)
 	_general_xp(b, true)
 	battle_view.queue_free()
 	battle_view = null
@@ -2040,6 +2054,13 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 
 # --- Wynik w weryfikacji (#417, ADR 0023) -----------------------------------------------------------
 
+## Atak z planem zatwierdzonym na serwerze tuż przed bitwą (#431, ADR 0018): gdy gra zgaśnie w trakcie bitwy,
+## odpytanie o sam status powie, jak atak rozstrzygnął serwer.
+func _keep_interrupted(attack_id: String, bot: bool, bot_idx: int) -> void:
+	_verify.add_interrupted(attack_id, bot, bot_idx, _now_unix())
+	_keep_verify()
+
+
 ## Lista ataków w weryfikacji do pliku (pusta lista kasuje plik); błąd zapisu tylko ostrzega.
 func _keep_verify() -> void:
 	if _verify.entries.is_empty():
@@ -2086,6 +2107,10 @@ func _on_attack_finished(finish: Dictionary, error: String) -> void:
 	if not _verify_id.is_empty():
 		_on_verify_finished(finish, error)
 		return
+	if str(finish.get("status", "")) == AttackFinish.ABANDONED:
+		# #431: abandoned zwraca tylko pytanie o sam status; wysłany wynik dostałby 410 attack_expired
+		finish = {}
+		error = "attack_expired"
 	_on_player_attack_finished(finish, error)
 
 
@@ -2104,7 +2129,14 @@ func _on_verify_finished(finish: Dictionary, error: String) -> void:
 			hud.message = VerifyWait.LOST_MESSAGE
 		VerifyWait.Outcome.DROPPED:
 			_verify.remove(e.attack_id())
-			hud.message = AttackFinish.error_note(error)
+			if not e.interrupted:
+				hud.message = AttackFinish.error_note(error)  # przerwana bitwa nie wysłała wyniku do odrzucenia
+		VerifyWait.Outcome.ABANDONED:
+			_verify.remove(e.attack_id())
+			hud.message = VerifyWait.ABANDONED_MESSAGE
+		VerifyWait.Outcome.RESOLVED:
+			_verify.remove(e.attack_id())
+			_verify_resolved(e, finish)
 		VerifyWait.Outcome.CONFIRMED:
 			_verify.remove(e.attack_id())
 			_verify_confirmed(e, finish, false)
@@ -2112,6 +2144,29 @@ func _on_verify_finished(finish: Dictionary, error: String) -> void:
 			_verify.remove(e.attack_id())
 			_verify_confirmed(e, finish, true)
 	_keep_verify()
+
+
+## Przerwaną bitwę rozstrzygnął serwer (#431): okno wyniku z wynikiem i łupem z serwera, gdy nic innego nie jest
+## otwarte (inaczej sam komunikat); odblokowanie bota i złoto PvP jak po weryfikacji.
+func _verify_resolved(e: VerifyWait.Entry, finish: Dictionary) -> void:
+	var server := finish.get("result") as BattleResult
+	if server == null:
+		return  # starsza Edge Function bez wyniku: nie ma czego pokazać, łup i tak przyjdzie z zapisu zamku
+	var loot := finish["loot"] as Array[int]
+	var message := VerifyWait.confirmed_message(e, server.won, bots_beaten)
+	if VerifyWait.unlocks(e, server.won, bots_beaten):
+		_unlock_bot(e.bot_idx)
+	if not e.bot:
+		generals.add_pvp_gold(loot[EconomyConfig.Res.GOLD])  # złoto z PvP na wyższe poziomy generałów (#31)
+	if not hud.overlay and not result_panel.visible:
+		server.loot = loot.duplicate()
+		hud.message = ""
+		hud.overlay = true
+		result_panel.show_result(server, loot.duplicate(), 0, VerifyWait.RESOLVED_NOTE)
+	else:
+		hud.message = message
+	_save()
+	net.flush()  # zapis od razu: odpowiedź na niego przynosi łup (#274)
 
 
 ## Wynik serwera po weryfikacji: złoto PvP dla generałów, odblokowanie bota według wyniku serwera i komunikat.

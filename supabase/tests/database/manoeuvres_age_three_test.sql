@@ -1,4 +1,4 @@
--- Testy manewrów i zadań obrony epok II–III (#106, ADR 0028, migracja `*_manoeuvres_age_three.sql`), uruchamiane
+-- Testy manewrów i zadań obrony epok II–III (#106, ADR 0030, migracja `*_manoeuvres_age_three.sql`), uruchamiane
 -- przez `supabase test db` (pgTAP). Kryteria: plan przyjmuje Osłonę (7) i Fałszywy atak (8), klucz `escort` tylko
 -- w zakresie armii, rozkaz bez `escort` jak dotąd; układ obrony przyjmuje Rezerwę (8) i Odwrót (9), ale nie 10;
 -- drzewko zna A11, O26 i O27; właściciel zapisuje obronę z nowym zadaniem, obcy gracz cudzego zamku nie zmieni,

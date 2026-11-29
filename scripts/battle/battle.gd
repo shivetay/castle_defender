@@ -1828,7 +1828,7 @@ func _count_loss(f: Fighter) -> void:
 		_sq_retreat[key] = true
 
 
-# --- Osłona i Fałszywy atak (#106, ADR 0028) -----------------------------------------------------------
+# --- Osłona i Fałszywy atak (#106, ADR 0030) -----------------------------------------------------------
 
 ## Żywi w oddziale `squad` strony `side` (liczeni raz na tick).
 func _alive_in(side: int, squad: int) -> int:
@@ -1935,7 +1935,7 @@ func _order_feint(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 			approach.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 
 
-# --- Rezerwa i Odwrót do donżonu (#106, ADR 0028) -------------------------------------------------------
+# --- Rezerwa i Odwrót do donżonu (#106, ADR 0030) -------------------------------------------------------
 
 ## Czy budynek `s` jest umocnieniem, którego upadek to wyłom: wał, palisada albo brama.
 static func _breach_kind(kind: int) -> bool:

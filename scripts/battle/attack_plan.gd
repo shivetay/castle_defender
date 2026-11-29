@@ -15,7 +15,7 @@ extends RefCounted
 ## punkcie. Trasę trzeba zaplanować (bez punktu trasy plan jest niepoprawny), a start ma zawsze
 ## co najmniej WAGON_DELAY_S sekund opóźnienia, żeby wozy nie wjeżdżały przed wojskiem.
 ##
-## Osłona i Fałszywy atak (#106, ADR 0028): Osłona idzie przy oddziale `escort` (tempem wolniejszego) i bierze
+## Osłona i Fałszywy atak (#106, ADR 0030): Osłona idzie przy oddziale `escort` (tempem wolniejszego) i bierze
 ## na siebie ostrzał wież i strzelców; Fałszywy atak walczy BattleConfig.FEINT_S sekund pod wskazanym odcinkiem,
 ## a potem wraca na start, co liczy się jako wykonane zadanie. Nowe manewry są na końcu listy (zapis trzyma numer).
 
@@ -27,7 +27,7 @@ const MANOEUVRE_NAMES: Array[String] = ["Szturm frontalny", "Ostrzał z dystansu
 ## Od której epoki manewr jest dostępny (0 = I), z notatki.
 const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2]
 ## Technologia, która odblokowuje manewr (#12, notatka Drzewko technologiczne); pusty napis: bez badań.
-## Osłona z A21 Ściana tarcz, Fałszywy atak z A11 Pozorowany odwrót (ADR 0028).
+## Osłona z A21 Ściana tarcz, Fałszywy atak z A11 Pozorowany odwrót (ADR 0030).
 const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11"]
 ## Krótki opis manewru na liście wyboru (ekran planu).
 const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze",

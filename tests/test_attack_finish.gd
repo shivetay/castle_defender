@@ -101,7 +101,9 @@ func test_request_and_response() -> bool:
 	assert_eq((body["result"] as Dictionary)["percent"], 60, "wynik")
 	var ok := AttackFinish.parse_response(JSON.parse_string('{"status":"finished","loot":[20,5,0,0]}'))
 	assert_eq(ok["loot"], [20, 5, 0, 0] as Array[int], "łup przyjęty przez serwer")
-	assert_true(AttackFinish.parse_response({"status": "abandoned"}).is_empty(), "porzucony atak")
+	# #431: abandoned przychodzi tylko w odpowiedzi na sam status; bez łupu i wyniku
+	var gone := AttackFinish.parse_response({"status": "abandoned"})
+	assert_true(gone["result"] == null and (gone["loot"] as Array[int]).is_empty(), "porzucony atak bez łupu")
 	assert_true(AttackFinish.parse_response({"status": "finished", "loot": [1, 2]}).is_empty(), "zły łup")
 	assert_true(AttackFinish.parse_response({"error": "loot_too_high"}).is_empty(), "odrzucony łup")
 	return true

@@ -13,8 +13,8 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Oskrzydlenie | obchodzi zamek bokiem i uderza w wybrany odcinek z flanki | I |
 | Szturm z drabinami | wchodzi na mur w wybranym miejscu, omija bramę | II |
 | Taranowanie bramy | taran pod osłoną piechoty idzie na bramę | II |
-| Osłona | idzie przy wskazanym oddziale tempem wolniejszego; wieże i strzelcy celujący do 2 kratek od osłony biją osłonę (piechota, A21, [[ADR/0028-manewry-i-zadania-epok-ii-iii\|ADR 0028]]) | II |
-| Fałszywy atak | 15 s walki przy wskazanym odcinku ściąga Rezerwę, potem powrót na start, który liczy się jako wykonanie zadania (A11, [[ADR/0028-manewry-i-zadania-epok-ii-iii\|ADR 0028]]) | III |
+| Osłona | idzie przy wskazanym oddziale tempem wolniejszego; wieże i strzelcy celujący do 2 kratek od osłony biją osłonę (piechota, A21, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | II |
+| Fałszywy atak | 15 s walki przy wskazanym odcinku ściąga Rezerwę, potem powrót na start, który liczy się jako wykonanie zadania (A11, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Wieża oblężnicza | podjeżdża pod mur i wprowadza piechotę (#458, po #105) | III |
 | Wybicie wyłomu | machiny lub działa biją w jeden odcinek muru aż do wyłomu (#459, po #105) | III |
 | Podkop | górnicy (od III), a potem szybsi saperzy (od V) podkopują mur lub bastion (#460, po #105) | III |
@@ -30,8 +30,8 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Priorytet celów wież | np. najpierw taran, artyleria albo najbliższy wróg | I |
 | Gaszenie pożarów | robotnicy gaszą ogień wodą ze studni (piechota lekka przy Studni, do 8 kratek, −3 s ognia na sekundę na gaszącego, #35) | I |
 | Wypad konnicy | gdy taran dojdzie do bramy, konnica wychodzi i atakuje | II |
-| Rezerwa | czeka przy donżonie i idzie do najbliższego zagrożenia: wyłomu (pierwszeństwo), wroga na murze albo pod murem; potem wraca (O26, [[ADR/0028-manewry-i-zadania-epok-ii-iii\|ADR 0028]]) | III |
-| Odwrót do donżonu | broni posterunku, a po pierwszym wyłomie albo wrogu wewnątrz murów wycofuje się do donżonu i broni go przed zdobyciem (O27, [[ADR/0028-manewry-i-zadania-epok-ii-iii\|ADR 0028]]) | III |
+| Rezerwa | czeka przy donżonie i idzie do najbliższego zagrożenia: wyłomu (pierwszeństwo), wroga na murze albo pod murem; potem wraca (O26, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
+| Odwrót do donżonu | broni posterunku, a po pierwszym wyłomie albo wrogu wewnątrz murów wycofuje się do donżonu i broni go przed zdobyciem (O27, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Kontrminy | saperzy obrońcy niszczą podkopy | V |
 
 Powiązane: [[Koncept gry]], [[Jednostki]], [[Interfejs]]

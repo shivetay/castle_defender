@@ -1,5 +1,5 @@
 extends TestCase
-## Manewry i zadania obrony epok II–III (#106, ADR 0028): Osłona, Fałszywy atak, Rezerwa i Odwrót do donżonu.
+## Manewry i zadania obrony epok II–III (#106, ADR 0030): Osłona, Fałszywy atak, Rezerwa i Odwrót do donżonu.
 ## Reguły planu (epoka, technologia, jednostka, parametr `escort`), zachowanie w symulacji, determinizm
 ## i zgodność zakresów z migracją serwera.
 

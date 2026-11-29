@@ -23,9 +23,9 @@ func _finish(r: Research, code: String, economy: Economy) -> bool:
 
 
 ## 34 technologie MVP, S3 Dom zwiadowców (Zwiadowca, #92), 8 technologii perków władcy (#308), O25, G5
-## i technologie Obrony O5–O10 (#442).
-func test_tree_has_54_unique_technologies() -> bool:
-	assert_eq(TechTree.count(), 54, "34 technologie MVP, S3, 8 perków władcy, O25, G5 (#388), O5–O10 (#442), A11, O26 i O27 (#106)")
+## technologie Obrony O5–O10 (#442), technologie żelaza epoki III z U2 i U3 (#461) oraz A11, O26 i O27 (#106).
+func test_tree_has_64_unique_technologies() -> bool:
+	assert_eq(TechTree.count(), 64, "34 technologie MVP, S3, 8 perków władcy, O25, G5 (#388), O5–O10 (#442), 10 z #461 i 3 z #106")
 	var seen := {}
 	for code in TechTree.codes():
 		assert_true(not seen.has(code), "kod %s jest unikalny" % code)
@@ -34,7 +34,7 @@ func test_tree_has_54_unique_technologies() -> bool:
 	var sizes: Array[int] = []
 	for b in TechTree.BRANCH_NAMES.size():
 		sizes.append(TechTree.in_branch(b).size())
-	assert_eq(sizes, [22, 14, 12, 3, 3] as Array[int], "Atak 22, Obrona 14, Gospodarka 12, Użyteczne 3, Specjalne 3")
+	assert_eq(sizes, [27, 14, 14, 6, 3] as Array[int], "Atak 27, Obrona 14, Gospodarka 14, Użyteczne 6, Specjalne 3")
 	var mvp: Array[String] = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A21", "A22", "A38", "A39", "A40", "A41",
 			"A42", "A43", "A44", "A45", "A46", "A47", "O1", "O2", "O3", "G1", "G2", "G4", "G6", "G18", "G19", "G20",
 			"G21", "G24", "U1", "S1", "S2", "S3"]
@@ -55,7 +55,10 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"A61": ["A60"], "O24": ["O23"], "G26": ["G25"], "U15": ["U14"],
 		# technologie Obrony epoki II i III (#442)
 		"O5": ["O1"], "O6": ["G6"], "O7": ["O6"], "O8": ["O6"], "O9": ["O5", "O6"], "O10": ["O3", "O6"],
-		# manewry i zadania obrony epoki III (#106, ADR 0028)
+		# technologie produkcji żelaza epoki III (#461), A8 wymaga też A48 (Zmienione zależności)
+		"G22": ["G1"], "G23": ["G4", "G22"], "A48": ["G23"], "A49": ["A48"], "A50": ["A48"], "A51": ["A49", "A22"],
+		"A8": ["A2", "A48"], "U13": ["U2", "U3"], "U3": ["U1"],
+		# manewry i zadania obrony epoki III (#106, ADR 0030)
 		"A11": ["A7"], "O26": ["O6"], "O27": ["O26"],
 	}
 	for code in TechTree.codes():
@@ -63,8 +66,9 @@ func test_dependencies_and_ages_from_note() -> bool:
 		want.assign(expected.get(code, []) as Array)
 		assert_eq(TechTree.requires(code), want, "%s wymaga" % code)
 	# G4 Kamieniarstwo w epoce I (#315): kamień z własnej produkcji bez agresywnej gry.
-	var age_two: Array[String] = ["A5", "A6", "A22", "A46", "A47", "G5", "G6", "S3", "A61", "O24", "G26", "U15", "O5"]
-	var age_three: Array[String] = ["O6", "O7", "O8", "O9", "O10", "A11", "O26", "O27"]
+	var age_two: Array[String] = ["A5", "A6", "A22", "A46", "A47", "G5", "G6", "S3", "A61", "O24", "G26", "U15", "O5", "U3"]
+	var age_three: Array[String] = ["O6", "O7", "O8", "O9", "O10", "G22", "G23", "A48", "A49", "A50", "A51", "A8", "U13",
+			"A11", "O26", "O27"]
 	for code in TechTree.codes():
 		assert_eq(TechTree.age(code), 2 if age_three.has(code) else (1 if age_two.has(code) else 0), "%s: epoka" % code)
 	assert_true(TechTree.is_key("O1") and TechTree.is_key("G6"), "O1 i G6 kluczowe (★)")
