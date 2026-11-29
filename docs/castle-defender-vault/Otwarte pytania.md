@@ -35,6 +35,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Model F2P i złoto (29.11.2026): gra darmowa z reklamami z nagrodą i dobrowolnymi zakupami; złoto także z łupu PvP, za złoto skracanie czasu, ukryte technologie (alternatywa, nie pay-to-win), jednostki, perki i szkolenie generałów. Szczegóły i pytania: [[Ekonomia i złoto]].
 - Raport o ataku rozstrzygniętym przez serwer (29.11.2026, #431): porzucony atak z planem pokazuje wynik workera po odpytaniu `finish_attack` (bez pusha, push do obrońcy w #457); obrońca nie widzi ataku bez wyniku serwera w `enforce`; bez flagi, serwer przed klientem. [[ADR/0028-raport-ataku-rozstrzygnietego-przez-serwer|ADR 0028]].
 - Poczta władcy (28.11.2026, #411 / #422): wiadomości i nagrody tylko z panelu admina (jeden gracz, wybrani do 50 albo wszyscy), wiersz na odbiorcę, nagroda do 5000 na surowiec i 500 złota, 20 z nagrodą na dobę, odbiór przez serwer w całości albo wcale, wygasanie po 30 dniach. [[ADR/0025-poczta-wladcy|ADR 0025]].
+- Push o ataku rozstrzygniętym przez serwer (29.11.2026, #457): sweep `pg_cron` + `pg_net` → Edge Function `attack_push` z sekretem z Vault, okno 6 h, 100 ataków na minutę, także porzucone ataki, bez pusha do atakującego i bez flagi. [[ADR/0029-push-po-wyniku-workera|ADR 0029]].
 
 ## Pytania otwarte
 

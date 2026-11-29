@@ -400,6 +400,10 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# #457 (ADR 0029): woła ją tylko pg_cron z nagłówkiem X-Push-Secret, bez JWT gracza
+[functions.attack_push]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

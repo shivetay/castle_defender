@@ -35,6 +35,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11\|0026]] | Budynki epoki III w 9 PR-ach, kamień od poziomu 11 | przyjęty | #103 |
 | [[ADR/0027-donzon-rosnie-z-epoka\|0027]] | Donżon rośnie z epoką | przyjęty | #103 |
 | [[ADR/0028-raport-ataku-rozstrzygnietego-przez-serwer\|0028]] | Raport o ataku rozstrzygniętym przez serwer | przyjęty | #431 |
+| [[ADR/0029-push-po-wyniku-workera\|0029]] | Push o ataku po wyniku workera przez pg_cron i Edge Function | przyjęty | #457 |
 | [[ADR/0030-manewry-i-zadania-epok-ii-iii\|0030]] | Manewry i zadania obrony epok II–III | przyjęty | #106 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396).
