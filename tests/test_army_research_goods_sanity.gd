@@ -7,6 +7,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124150000_army_research_goods_sanity.sql"
 ## Najnowsza wersja `private.tech_tree` (#442: O5–O10) i czasy badań z epoką III.
 const TREE_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
+## Najnowsza wersja samego `private.tech_tree` (#106: A11, O26, O27).
+const TECH_TREE_MIGRATION := "res://supabase/migrations/20261129150000_manoeuvres_age_three.sql"
 ## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 
@@ -55,7 +57,7 @@ static func _producer_kind(producer: String) -> int:
 
 
 func test_tech_tree_matches_game() -> bool:
-	var sql := FileAccess.get_file_as_string(TREE_MIGRATION)
+	var sql := FileAccess.get_file_as_string(TECH_TREE_MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
 	var tree := _tech_tree()
 	assert_true(sql.contains("TECH_TREE = " + tree), "drzewko w komentarzu")

@@ -54,8 +54,9 @@ select is(private.castle_general('{"generals": {"roster": [{"kind": 1, "level": 
 set local role service_role;
 create temp table ok_plan (v jsonb) on commit drop;
 insert into ok_plan values ('[
-  {"squad": 1, "manoeuvre": 3, "target": [-1, -1], "waypoints": [], "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}
+  {"squad": 1, "manoeuvre": 0, "target": [-1, -1], "waypoints": [], "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}
 ]');
+-- manewr 0: od #106 serwer przyjmuje Oskrzydlenie (3) tylko z A4 w zamku atakującego (wyzwalacz attacks_check_plan_techs)
 
 create temp table started on commit drop as
   select * from public.begin_attack('00000000-0000-0000-0000-0000000031a1',

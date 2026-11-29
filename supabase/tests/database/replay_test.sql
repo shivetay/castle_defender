@@ -33,8 +33,9 @@ set local role service_role;
 create temp table ok_plan (v jsonb) on commit drop;
 insert into ok_plan values ('[
   {"squad": 1, "manoeuvre": 0, "target": [-1, -1], "waypoints": [[10, 12]], "start": 0, "start_value": 0, "retreat": 30, "flank_left": true},
-  {"squad": 2, "manoeuvre": 3, "target": [36, 30], "waypoints": [], "start": 2, "start_value": 1, "retreat": 0, "flank_left": false}
+  {"squad": 2, "manoeuvre": 0, "target": [36, 30], "waypoints": [], "start": 2, "start_value": 1, "retreat": 0, "flank_left": false}
 ]');
+-- manewr 0: od #106 serwer przyjmuje Oskrzydlenie (3) tylko z A4 w zamku atakującego (wyzwalacz attacks_check_plan_techs)
 
 create temp table started on commit drop as
   select * from public.begin_attack('00000000-0000-0000-0000-0000000029a1',
