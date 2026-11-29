@@ -44,7 +44,7 @@ Pełna lista perków z notatki (cel na 1.0; w grze są tylko 4 linie powyżej):
 
 - Masz do 3 generałów (4 z perkiem Mecenas). Do bitwy wysyłasz jednego jako dowódcę ataku, a jednego ustawiasz jako komendanta obrony.
 - Generał nie stoi na siatce i nie da się go wystawić w bitwie (decyzja z 21.11.2026, #31). Przypisany do ataku albo obrony dowodzi całą stroną, a jego perki działają na wszystkie jej oddziały. Wcześniejszy pomysł z postacią na siatce (HP 150, aura 4 kratek, −20 morale po śmierci) odpadł.
-- Generałów rekrutuje się za złoto w budynku głównym. Dostępni są tylko ci z bieżącej i wcześniejszych epok.
+- Generałów rekrutuje się i szkoli za złoto ([[Ekonomia i złoto]]); do awansu trzeba też PD z bitew, więc samo złoto go nie daje. Rekrutacja w budynku głównym. Dostępni są tylko ci z bieżącej i wcześniejszych epok.
 - Generał zdobywa doświadczenie w bitwach i ma poziomy 1–5. Na poziomie 1 ma perk główny, na poziomie 3 wybiera drugi perk, a na poziomie 5 trzeci, z puli poniżej.
 
 | Generał | Od epoki | Najlepszy w | Perk główny |
@@ -81,4 +81,4 @@ W MVP (#31) z puli epok I–II działają Szybki marsz (wszyscy +1 szybkości) i
 | Taktyk | V | manewr z warunkiem startu rusza 5 s wcześniej |
 | Sztab | VI | aura obejmuje całą siatkę, ale słabsza o połowę |
 
-Powiązane: [[Koncept gry]], [[Jednostki]], [[Manewry i zadania]], [[Drzewko technologiczne]]
+Powiązane: [[Koncept gry]], [[Jednostki]], [[Manewry i zadania]], [[Drzewko technologiczne]], [[Ekonomia i złoto]]

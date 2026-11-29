@@ -8,7 +8,7 @@ Mobilna gra 2D pixelart (Android) z asynchronicznym PvP. Gracze rozbudowują zam
 - [[Epoki]] i [[Progresja budowy]]
 - [[Drzewko technologiczne]]
 - [[Manewry i zadania]]
-- [[Model wydania]]
+- [[Model wydania]] i [[Ekonomia i złoto]] — reklamy, zakupy, złoto bez pay-to-win
 - Budynki: [[Obrona]], [[Gospodarka]], [[Załoga i administracja]], [[Zwiad i kontrwywiad]]
 - [[Jednostki]] i [[Klasy jednostek i produkcja]]
 - [[Balans]] — koszty z kodu; model epok [[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]] (#262)

@@ -2,6 +2,8 @@
 
 Gra jest darmowa, a jedyne reklamy to reklamy z nagrodą, które gracz włącza sam przyciskiem. Nie ma bannerów ani reklam pełnoekranowych pokazywanych automatycznie.
 
+Od 29.11.2026 obok reklam są też dobrowolne zakupy w grze. Kupuje się złoto, które daje czas, wygodę i alternatywne ścieżki, ale nie siłę ponad graczy niepłacących: [[Ekonomia i złoto]].
+
 | Nagroda za obejrzenie | Efekt | Limit dziennie |
 | --- | --- | --- |
 | Przyspieszenie budowy | −25% pozostałego czasu (min. −15 min) jednej budowy lub badania | 6 |
@@ -17,4 +19,4 @@ Gra jest darmowa, a jedyne reklamy to reklamy z nagrodą, które gracz włącza 
 - Nagroda jest przyznawana dopiero po potwierdzeniu obejrzenia przez serwer ([[Backend PvP]]).
 - W MVP tylko przyspieszenie budowy i surowców; nagrody PvP dochodzą razem z PvP.
 
-Powiązane: [[Progresja budowy]], [[Zwiad i kontrwywiad]]
+Powiązane: [[Progresja budowy]], [[Zwiad i kontrwywiad]], [[Ekonomia i złoto]]
