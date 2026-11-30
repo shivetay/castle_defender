@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Miejsca kolejki budowy za złoto (30.11.2026, #447): Pałac kasztelana nie jest budynkiem, Dwór od poziomu 11 to Dom kasztelana; miejsca czekające od epoki I za 100 zł, każde kolejne +25%, najwyżej 4, na stałe; serwer sprawdza `queue.extra_slots` i odejmuje ceny od pokrycia złota; kolejka badań w #527. [[ADR/0040-miejsca-kolejki-budowy-za-zloto|ADR 0040]].
 - Retencja danych ataków (30.11.2026, #484): kopie zamku, obrony i plan znikają 30 dni po ataku (`mismatch`/`failed` po 90), wiersze ataków po roku, zwiad po 7 dniach, fale PvE po 30; powtórka bez kopii to „Powtórka tej obrony wygasła”. [[ADR/0039-retencja-danych-atakow|ADR 0039]].
 - Ciężkie epoki III i ewolucja jednostek (30.11.2026, #466): Pawężnik (tarcza + kolczuga, A8) i Halabardnik (halabarda + kolczuga, A23 wymaga A8) zastępują w rekrutacji Tarczownika i Drużynnika, gdy da się je szkolić; wyszkoleni starzy zostają w armii, serwer zastąpienia nie egzekwuje. Wytyczne kolejnych ścieżek: #519. [[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]].
 - Szybszy zapis zamku (30.11.2026, #483): przy UPDATE od gracza serwer pomija sprawdzenia części zapisu, które się nie zmieniły (bilans surowców, towary, rate limit i łup liczą się zawsze); część przyjęta wcześniej zostaje do zmiany, reguła wsteczna wymaga migracji. [[ADR/0036-zapis-zamku-pomija-niezmienione-czesci|ADR 0036]].

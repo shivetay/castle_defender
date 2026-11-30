@@ -55,7 +55,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Ukryte technologie | badanie: złoto (np. 100–300 w epokach I–II) plus surowce | sidegrade, bez ★, nie liczy się do przejścia epoki |
 | Jednostki za złoto | odblokowanie raz za złoto; rekrutacja dalej za surowce i towary | w limicie miejsc armii, profil inny, nie silniejszy |
 | Perki | wybór albo zmiana perka dodatkowego generała (poziom 3 i 5), np. 50 | perk władcy z technologii zostaje wyborem na stałe ([[ADR/0002-perki-wladcy-z-technologii\|ADR 0002]]) |
-| Druga kolejka budowy | np. 150 za 7 dni | kolejka bez zakupu działa jak dziś |
+| Dodatkowe miejsca kolejki budowy | 100, potem każde +25%: 100, 125, 156, 195, 244 (TYMCZASOWE) | najwyżej 4 miejsca czekające (kolejka 4 → 8), na stałe, od epoki I; serwer odejmuje je od pokrycia złota ([[ADR/0040-miejsca-kolejki-budowy-za-zloto\|ADR 0040]]) |
 | Kosmetyka | sztandary, kolory dachów i murów, portrety | bez statystyk |
 
 ## Ukryte technologie: alternatywna ścieżka
