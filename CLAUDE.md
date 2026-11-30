@@ -15,7 +15,8 @@ uruchomienia są w `README.md`. Tu są zasady, których agent ma się trzymać.
 ## Zasady nadrzędne
 
 1. **Cała grafika powstaje w kodzie.** Nie dodawaj PNG, spritesheetów, fontów ani assetów
-   z generatorów AI. Wyjątek to `icon.svg`.
+   z generatorów AI. Wyjątek to `icon.svg`. Dźwięk to krótkie pliki audio w `assets/sfx/`
+   (ADR 0031), każdy ze źródłem i licencją w `assets/sfx/LICENSE.md`, bez próbek z generatorów AI.
 2. **Kolory biorą się wyłącznie z palet** w `scripts/gfx/palette.gd`. Nowy kolor dodajesz
    do palety epoki, a nie jako `Color(...)` wpisany w kod rysujący. Wyjątek: przezroczystość
    koloru z palety, np. `Color(Palette.SHADOW, 0.8)`.

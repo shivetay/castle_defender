@@ -811,9 +811,14 @@ w sekcji „Następny etap”.
   tło w kolorze cienia z palety), bo grafika startowa musiałaby być plikiem PNG.
 - `scripts/ui/settings_panel.gd` (`SettingsPanel`, #177): po ekranie tytułowym gra wchodzi do zamku
   (pierwsze uruchomienie zaczyna się od onboardingu z #228). Ustawienia pod zębatką na dole kolumny HUD-u: Język polski/English
-  (angielski jako zapowiedź #64), Dźwięk: wkrótce, Samouczek: wł./wył. (#251), Discord (#360), Zacznij od nowa (z potwierdzeniem; usuwa zapis
+  (angielski jako zapowiedź #64), Dźwięk: wł./wył. (#475), Samouczek: wł./wył. (#251), Discord (#360), Zacznij od nowa (z potwierdzeniem; usuwa zapis
   i przeładowuje scenę, mapa zostaje ta sama, bo seed należy do gracza) i Zamknij. Stopka: gra offline
   z zapisem na telefonie i wersja z `project.godot`. Gra nie łączy się z siecią przy starcie.
+- Dźwięk interfejsu (#475, ADR 0031, `scripts/audio/sound_fx.gd`, `SoundFx`): krótki klik przy każdym przycisku
+  i dźwięk powiadomienia przy zdarzeniach z czasu gry (koniec budowy, badania i szkolenia, głód, raport zwiadu,
+  sprawdzenie szczelności, wynik ataku, okienko o nowych atakach). Seria w odstępie poniżej 600 ms daje jeden dźwięk.
+  Próbki to pliki WAV w `assets/sfx/` z `tools/make_sfx.py` (CC0), do podmiany na nagrania. Przełącznik Dźwięk: wł./wył.
+  w Ustawieniach zostaje w profilu gracza. Gwar zamku to #476.
 - Strażnica (`BuildingTypes.Kind.WATCHTOWER`, #177): budynek PvE 2×2, czatownia na słupach z drabiną.
   Stoi od startu przy Dworze (z kratką odstępu od Dworu i donżonu), jest jedna, nie da się jej rozebrać
   i ma jeden poziom (`BuildingTypes.has_levels`, decyzja właścicielki); starsze zapisy dostają ją przy

@@ -113,6 +113,7 @@ func _input(event: InputEvent) -> void:
 	_pressed = false
 	queue_redraw()
 	if was and on:
+		SoundFx.click()
 		close()
 
 

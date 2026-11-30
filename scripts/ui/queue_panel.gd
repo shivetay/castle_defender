@@ -271,6 +271,8 @@ func _input(event: InputEvent) -> void:
 	var was := _pressed
 	_pressed = Target.NONE
 	if t == was:
+		if t != Target.NONE:
+			SoundFx.click()
 		activate(t)
 
 
