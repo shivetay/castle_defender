@@ -31,4 +31,56 @@ Skrypt stawia świeży, tymczasowy klaster (tylko gniazdo Unix), wgrywa zaślepk
 (`.github/scripts/pgtap_supabase_stub.sql`), potem po kolei migracje i uruchamia `pg_prove`.
 Nowa zależność od platformy (rola, schemat, funkcja `auth.*`) trafia do zaślepki.
 
+## Historia migracji na produkcji
+
+Projekt w chmurze: `castle_defender` (`wabeqpqrllwolhsceycd`). Przed każdym `supabase db push`
+przeczytaj tę sekcję i sprawdź `supabase migration list`. Migracje wgrane z Dashboardu albo przez MCP
+dostają inny timestamp niż plik w repo, przez co historia się rozjeżdża, a `db push` się blokuje.
+
+Stan na 2026-11-30: historia naprawiona (`supabase migration repair`, bez DDL, bez utraty danych).
+Wszystkie 60 migracji z `main` (do `20261129151927_manoeuvres_age_three`) jest wgranych i ma w
+`supabase_migrations.schema_migrations` ten sam numer co plik. Treść funkcji na produkcji porównana
+z repo: zgodna (różnią się tylko komentarze, które Dashboard obcina).
+
+### Do wykonania (schemat jest, brak wpisu w historii)
+
+| Migracja | Gałąź | Kiedy | Polecenie |
+|---|---|---|---|
+| `20261129160000_iron_producers` | `feat/weglarz-i-kopalnia-rudy` (niescalona) | zaraz po merge'u do `main` | patrz niżej |
+
+```bash
+supabase migration repair --status applied --remote=wabeqpqrllwolhsceycd --yes 20261129160000
+```
+
+Schemat tej migracji jest już na produkcji (wgrany z Dashboardu jako `20261130060912`, ten wpis
+usunięto z historii). Nie wgrywaj jej przez `db push`: to by zadziałało (`create or replace`),
+ale tylko oznaczenie jako `applied` zgadza historię bez ponownego DDL. Po wykonaniu usuń wiersz
+z tabeli.
+
+Do tego czasu **nie nadpisuj na produkcji wersją z `main`** tych funkcji z `private`: `build_cost`,
+`build_need_ms`, `build_paid`, `build_time_ms`, `castle_buildings_problem`, `castle_goods_problem`,
+`consumption_max`, `goods_amounts`, `goods_plan`, `goods_recipes`, `locked_new_building`. Na
+produkcji mają już Węglarza i Kopalnię rudy (rodzaje 34/35, 24 towary). Wersja z `main` by je
+wyłączyła i zapisy zamków z nowym klientem dostałyby `bad_building` / `bad_goods`. Nowa migracja,
+która je zmienia, musi wyjść od wersji z gałęzi.
+
+### Migracje w repo niewgrane na produkcję
+
+Brak (stan na 2026-11-30). Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany,
+dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
+
+### Pliki spoza tego repo
+
+Repo panelu admina (`castle_defender_admin`) ma `20261123090000_feature_flags.sql`
+i `20261123090100_feature_flags_search_path.sql`. Na produkcji ich wersji nie ma w historii;
+tabelę `feature_flags` prowadzi tu `20261128170000_feature_flags`. Nie uruchamiaj
+`supabase db push` z repo admina na tym projekcie.
+
+### Jak naprawiać rozjazd
+
+Gdy `supabase migration list` pokazuje wersję tylko zdalną i tylko lokalną dla tej samej nazwy:
+najpierw porównaj schemat (funkcje, tabele, polityki) z plikiem, potem
+`migration repair --status reverted <zdalna>` i `--status applied <lokalna>`. Tylko historia,
+bez DDL i za zgodą właścicielki. Na koniec `supabase db push --dry-run` ma pokazać pustą listę.
+
 Klient gry: `scripts/net/`. W kliencie tylko klucz publishable.
