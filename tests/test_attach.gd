@@ -1,7 +1,7 @@
 extends TestCase
 ## Budynek przyklejany do murów (#149): stawiany przez gracza przy wale albo palisadzie dosuwa się do
-## linii umocnień bokiem, rysuje się jako przybudówka z dachem jednospadowym (wyżej przy murze) i bez
-## szpary na styku.
+## linii umocnień bokiem i rysuje się jako przybudówka z dachem jednospadowym (wyżej przy murze).
+## Rysunek leży na swoich kratkach, bez dosuwania do muru (#511).
 
 const K := BuildingTypes.Kind
 const L := BuildingArt.Lean
@@ -107,10 +107,10 @@ func test_lean_to_art() -> bool:
 	return true
 
 
-## Na styku nie ma szpary: po przesunięciu zamalowana część budynku dotyka zamalowanej części muru,
-## z każdej strony (najwyżej o MAX_ATTACH_SHIFT px).
-func test_no_gap_at_the_seam() -> bool:
-	var t := BuildingTextures.new()
+## Budynek nie przesuwa się do muru (#511): rysuje się dokładnie na swoich kratkach, także gdy obok
+## niego stanie później palisada. Wcześniej rysunek dosuwał się do muru o kilka pikseli (#149), więc
+## palisada postawiona przy istniejącym budynku wyglądała, jakby go przyciągała.
+func test_building_stays_on_its_cells_next_to_wall() -> bool:
 	for horizontal: bool in [true, false]:
 		var grid := _grid(horizontal)
 		var taps: Array[Vector2i] = []
@@ -120,30 +120,21 @@ func test_no_gap_at_the_seam() -> bool:
 			taps.assign([o + Vector2i(9, 4), o + Vector2i(4, 4)])
 		for tap in taps:
 			var id := grid.place(grid.placement_for(tap, K.BARRACKS, true), K.BARRACKS, 1)
-			var side: Array = grid.wall_side(id)
-			var dir: Vector2i = side[0]
-			assert_true(dir != Vector2i.ZERO, "przyklejony")
-			var off := CastleView.attach_offset(grid, t, id)
-			assert_true(absi(off.x) + absi(off.y) <= CastleView.MAX_ATTACH_SHIFT, "przesunięcie w granicy")
-			var lean := CastleView.lean_of(grid, id)
-			var bu := t.used_rect(K.BARRACKS, 1, 0, 0, false, lean)
-			var b := Rect2i(CastleView.texture_origin(grid.buildings[id].position, K.BARRACKS) + bu.position + off, bu.size)
-			var wc: Vector2i = side[1]
-			var wid := grid.building_at(wc)
-			var wu := t.used_rect(K.PALISADE, 1, 0, grid.wall_mask(wid))
-			var w := Rect2i(CastleView.texture_origin(wc, K.PALISADE) + wu.position, wu.size)
-			var gap := 0
-			match dir:
-				Vector2i.UP:
-					gap = b.position.y - w.end.y
-				Vector2i.DOWN:
-					gap = w.position.y - b.end.y
-				Vector2i.LEFT:
-					gap = b.position.x - w.end.x
-				Vector2i.RIGHT:
-					gap = w.position.x - b.end.x
-			assert_true(gap <= 0, "%s: bez szpary (%d px)" % [str(dir), gap])
+			assert_true(grid.wall_side(id)[0] != Vector2i.ZERO, "przyklejony")
+			assert_eq(CastleView.draw_origin(grid, id), grid.buildings[id].position * TerrainMap.CELL,
+					"przy murze: rysunek na swoich kratkach")
 			grid.remove(id)
+	# palisada postawiona później przy stojącym budynku go nie przesuwa
+	var g := BuildGrid.new(TerrainMap.generate(WorldSeed.first_playable(1337)))
+	var f := _free_field(g)
+	var b := g.place(Rect2i(f + Vector2i(4, 4), BuildingTypes.size_of(K.BARRACKS)), K.BARRACKS, 1)
+	assert_true(b != 0, "budynek postawiony")
+	var before := CastleView.draw_origin(g, b)
+	var r := g.buildings[b]
+	for x in range(r.position.x - 1, r.end.x + 1):
+		assert_true(g.place(Rect2i(Vector2i(x, r.position.y - 1), Vector2i.ONE), K.PALISADE, 1) != 0, "palisada nad budynkiem")
+	assert_true(g.wall_side(b)[0] == Vector2i.UP, "budynek przylega do palisady")
+	assert_eq(CastleView.draw_origin(g, b), before, "palisada obok nie przesuwa budynku")
 	return true
 
 
@@ -183,7 +174,8 @@ func test_moat_does_not_stick_to_walls() -> bool:
 			for id in ids:
 				assert_true(id != 0, "fosa postawiona")
 				assert_eq(grid.wall_side(id)[0], Vector2i.ZERO, "%s: fosa bez strony muru" % BuildingTypes.NAMES[wall])
-				assert_eq(CastleView.attach_offset(grid, t, id), Vector2i.ZERO, "fosa bez przesunięcia")
+				assert_eq(CastleView.draw_origin(grid, id), grid.buildings[id].position * TerrainMap.CELL,
+						"fosa bez przesunięcia")
 				assert_eq(CastleView.lean_of(grid, id), L.NONE, "fosa nie jest przybudówką")
 				# rysunek pokrywa całą kratkę, więc sąsiednie kratki tworzą rów bez przerw
 				var used := t.used_rect(K.DRY_MOAT, 3, 0, 0, false, L.NONE, grid.cells_of(id))

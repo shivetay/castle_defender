@@ -297,8 +297,8 @@ w sekcji „Następny etap”.
   i z drogą pośrodku (pozioma na drodze północ–południe, pionowa na drodze wschód–zachód).
   Budynek stawiany przez gracza do 1 kratki od wału lub palisady dosuwa się do linii bokiem
   (`placement_candidates(..., stick)`, najwięcej kratek styku, potem najbliżej palca). Generator zamku
-  bota i wieża tego nie robią. `CastleView.attach_offset` dosuwa teksturę do muru o maks. 6 px, żeby
-  na styku nie było szpary.
+  bota i wieża tego nie robią. Rysunek budynku leży zawsze na jego kratkach (`CastleView.draw_origin`),
+  bez dosuwania do muru, więc palisada postawiona obok nie przesuwa stojącego budynku (#511).
 - `scripts/world/build_config.gd` (`BuildConfig`): koszty i czasy budowy w jednym pliku. Poziom 1:
   Wał 10 Dr 10 Ży 5 s, Palisada 20 Dr 5 Ży 10 s, Brama 60 Dr 20 Ka 20 Ży 30 s, Wieża 120 Dr 40 Ka 40 Ży 60 s,
   Chata 80 Dr 30 Ży 45 s. Poziomy 1–5 mnożą koszt ×1/×1,5/×2,5/×4/×6, a czas ×1/×3/×10/×30/×90.
