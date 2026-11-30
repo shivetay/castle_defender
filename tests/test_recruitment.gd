@@ -464,8 +464,8 @@ func test_stock_strip_layout() -> bool:
 	var cells := RecruitPanel.stock_cells(strip, RecruitPanel.unit_goods().size())
 	assert_eq(cells.size(), RecruitPanel.unit_goods().size(), "320 px: wszystkie towary jednostek na pasku")
 	for c in cells:
-		assert_true(strip.has_point(c) and c.x + RecruitPanel.STOCK_CELL_W - 3 <= strip.end.x, "komórka w pasku")
-	assert_true(PixelIcons.SIZE + 1 + PixelFont.text_width("999") + 3 <= RecruitPanel.STOCK_CELL_W, "liczba mieści się w komórce")
+		assert_true(strip.has_point(c) and c.x + RecruitPanel.STOCK_CELL_W - RecruitPanel.STOCK_GAP <= strip.end.x, "komórka w pasku")
+	assert_true(PixelIcons.SIZE + 1 + PixelFont.text_width("999") + RecruitPanel.STOCK_GAP <= RecruitPanel.STOCK_CELL_W, "liczba mieści się w komórce")
 	var n := UnitTypes.count()
 	assert_eq(RecruitPanel.target_at(strip.get_center(), VIEW, b.x, b.y, n), RecruitPanel.Target.STOCK, "dotknięcie paska")
 	assert_true(not RecruitPanel.stock_rect(VIEW, 60, 160).has_area(), "100 px treści: bez paska")

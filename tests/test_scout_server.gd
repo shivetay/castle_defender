@@ -8,6 +8,8 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
 const MIGRATION := "res://supabase/migrations/20261121104913_scouting.sql"
+## Najnowsze tabele jednostek (#466: Pawężnik i Halabardnik, ADR 0038).
+const UNITS_MIGRATION := "res://supabase/migrations/20261201140000_halberdier_pavisier.sql"
 const UID := "00000000-0000-0000-0000-00000000000a"
 const DEFENDER := "00000000-0000-0000-0000-00000000000b"
 const SESSION_PATH := "user://test_scout_server_session.json"
@@ -192,8 +194,9 @@ func test_server_constants_match_game() -> bool:
 	var classes: Array[int] = []
 	for u in UnitTypes.count():
 		classes.append(UnitTypes.unit_class(u))
-	assert_true(sql.contains("UNIT_CLASS = %s" % str(classes)), "klasy jednostek")
-	assert_true(sql.contains("array%s" % str(classes)), "tabela w private.unit_class")
+	var units_sql := FileAccess.get_file_as_string(UNITS_MIGRATION)
+	assert_true(units_sql.contains("UNIT_CLASS = %s" % str(classes)), "klasy jednostek")
+	assert_true(units_sql.contains("array%s" % str(classes)), "tabela w private.unit_class")
 	assert_true(sql.contains("DURATION_S = %s" % str(ScoutConfig.DURATION_S)), "długości zwiadu")
 	assert_true(sql.contains("array%s" % str(ScoutConfig.DURATION_S)), "długości w begin_scout")
 	assert_true(sql.contains("REVEAL_PERCENT = %s" % str(ScoutConfig.REVEAL_PERCENT)), "odsłonięcie")

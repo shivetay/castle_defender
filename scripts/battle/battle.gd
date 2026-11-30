@@ -1192,14 +1192,14 @@ func morale_damage(f: Fighter, dmg: int) -> int:
 	return dmg
 
 
-## Czy jednostka stoi za ścianą tarcz: sama jest Tarczownikiem albo ma żywego Tarczownika
-## swojej strony w promieniu 1 kratki.
+## Czy jednostka stoi za ścianą tarcz: sama jest Tarczownikiem albo Pawężnikiem (SHIELD_WALL_UNITS)
+## albo ma takiego żywego sojusznika swojej strony w promieniu 1 kratki.
 func _behind_shields(target: Fighter) -> bool:
-	if target.unit == UnitTypes.Unit.SHIELDBEARER:
+	if BattleConfig.SHIELD_WALL_UNITS.has(target.unit):
 		return true
 	var r := BattleConfig.SUB
 	for o in fighters:
-		if o.side == target.side and o.alive() and o.unit == UnitTypes.Unit.SHIELDBEARER \
+		if o.side == target.side and o.alive() and BattleConfig.SHIELD_WALL_UNITS.has(o.unit) \
 				and absi(o.x - target.x) <= r and absi(o.y - target.y) <= r:
 			return true
 	return false

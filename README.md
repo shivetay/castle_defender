@@ -237,6 +237,14 @@ w sekcji „Następny etap”.
   a wieże dalej strzelają strzałami (kara bez bełtów: #504). Rysunek w `scripts/gfx/age_iii_building_art.gd`: ława
   z kuszą i szpula cięciwy, inny na każdym poziomie i w 4 stanach. Migracja `crossbow_workshop` uczy serwer warsztatu,
   nowych przepisów Strzałmistrza i 30 towarów.
+- **Pawężnik i Halabardnik** (#466, ADR 0038, liczby tymczasowe): ciężkie jednostki epoki III z Domu drużyny.
+  Pawężnik (A8) kosztuje 20 Ży, tarczę i kolczugę, ma HP 110, atak 4 i ścianę tarcz Tarczownika (−40% strzał dla
+  siebie i sąsiadów). Halabardnik (nowa technologia A23 Halabarda, wymaga A8) kosztuje 20 Ży, halabardę i kolczugę,
+  ma HP 85, atak 15, zasięg 2 i drzewce (×2 przeciw konnicy). Kolczuga to 2 żelaza, halabarda 1, więc ciężkie III
+  zużywają 2–3 żelaza. Bez towaru nie ma rekrutacji. To ewolucje: gdy da się szkolić następcę, Tarczownika
+  i Drużynnika nie da się już szkolić (kafelek „→ Pawężnik”), a wyszkoleni zostają w armii. Ikony 5×5: pawęż
+  i halabarda. Ekran Badań ma 10 kolumn (Atak: 28 technologii), a pasek zapasu w Wojsku mieści 18 towarów.
+  Wytyczne kolejnych ścieżek ewolucji: #519. Migracja `halberdier_pavisier` uczy serwer 18 jednostek i A23.
 - Wytwórcy pracują także po wyłączeniu gry (#508): naliczanie liczy przepisy w kolejności `GoodsConfig.RECIPES`,
   więc po nieobecności żelazo z Kopalni od razu trafia do Strzałmistrza (żelazne strzały i bełty), a cały łańcuch
   zużywa nie mniej niż przy grze włączonej. Gdy żelaza brakuje, Kuźnia, Płatnerz i Warsztat kuszniczy biorą je
@@ -1210,6 +1218,9 @@ Wydanie dostaje nowy `sim_version`.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
+Pawężnik i Halabardnik (#466) są w kodzie. Migracja `halberdier_pavisier` jest na projekcie `castle_defender`
+(30.11.2026, za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 16–17
+i A23; starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (nowe jednostki w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
