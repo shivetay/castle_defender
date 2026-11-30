@@ -28,6 +28,13 @@
 -- - górna granica zużycia surowców (`private.consumption_max`): dochodzi drewno warsztatu i nowych przepisów
 --   Strzałmistrza (bez złota, ADR 0033):
 --   GOODS_INPUTS = [[9, 1, 3, {"0": 3, "1": 1}], [9, 1, 3, {"0": 2, "1": 1}], [9, 1, 2, {"0": 2, "1": 2}], [9, 1, 2, {"0": 5, "1": 1}], [11, 1, 2, {"0": 3}], [11, 3, 1, {"0": 4}], [12, 1, 3, {"0": 1}], [8, 1, 2, {"0": 1}], [8, 1, 2, {"0": 2}], [13, 1, 2, {"0": 1}], [14, 1, 3, {"0": 4}], [17, 1, 1, {"2": 10}], [34, 1, 2, {"0": 3}], [35, 1, 1, {"1": 2}], [36, 1, 1, {"0": 1}], [36, 1, 1, {"0": 3}], [38, 1, 1, {"0": 2}], [12, 11, 3, {"0": 1}], [12, 11, 3, {"0": 1}]]
+-- - bilans zużycia towarów z `*_goods_consumption.sql` (#493, ADR 0035; `private.goods_recipe_inputs`,
+--   `private.goods_balance`): nowe przepisy dopisują swoje wejścia towarów, a bilans liczy 30 towarów, więc kusza bez
+--   żelaza albo cięciwy i bełty bez żelaza albo piór dostają `goods_no_inputs`:
+--   GOODS_RECIPE_INPUTS = [{}, {}, {"0": 2}, {"3": 2}, {"5": 2}, {}, {}, {}, {}, {"14": 1}, {"1": 1, "14": 1}, {"2": 1, "4": 2}, {"1": 2}, {"1": 1}, {"1": 1, "5": 2}, {"0": 2}, {"1": 2}, {"1": 1}, {}, {}, {}, {"22": 1}, {"23": 1}, {"23": 1}, {"1": 1, "23": 2}, {"1": 1, "23": 3}, {"14": 1, "23": 1}, {"4": 2, "23": 1}, {"4": 1, "23": 1}]
+--   Bilans liczy od końca łańcucha po kolejności przepisów (wejście każdego przepisu robią tylko wcześniejsze
+--   przepisy, także dla żelaznych przepisów Strzałmistrza dopisanych na końcu). Strzały mają dwa przepisy
+--   z wejściami: najpierw kościany do wolnego zapasu kości i piór, reszta na żelazny;
 -- Produkcja surowców (`private.production_max`) się nie zmienia. Nowych danych o graczu nie ma. Migrację wgrywa się
 -- PRZED wydaniem klienta z #465: nowy klient zapisuje 30 towarów i budynek 38, a serwer bez migracji odrzuci taki
 -- zapis (`bad_goods`); starszy klient po migracji działa dalej. Wydanie dostaje nowy `sim_version` (ADR 0008), bo
@@ -35,7 +42,8 @@
 --
 -- `create or replace` zostawia uprawnienia; mimo to powtarzamy je jawnie (revoke dla wszystkich, a grant dla
 -- service_role tam, gdzie był). Liczby pilnują testy gry (`tests/test_crossbow_workshop.gd`,
--- `tests/test_building_sanity.gd`, `tests/test_army_research_goods_sanity.gd`, `tests/test_economy_growth.gd`)
+-- `tests/test_building_sanity.gd`, `tests/test_army_research_goods_sanity.gd`, `tests/test_economy_growth.gd`,
+-- `tests/test_goods_consumption.gd`)
 -- po znacznikach w komentarzach, a pgTAP `supabase/tests/database/crossbow_workshop_test.sql`.
 
 -- Koszt poziomu `p_level` (narastająco, 1..15) budynku `p_kind` (BuildConfig.cost), z Warsztatem kuszniczym.
@@ -317,6 +325,122 @@ as $$
     from generate_series(0, 3) r order by r)::bigint[]
 $$;
 
+-- Wejścia towarów każdego przepisu (GoodsConfig.RECIPES[i][4]) w kolejności `private.goods_recipes`, z kuszą
+-- (żelazo i cięciwa) oraz żelaznymi strzałami i bełtami Strzałmistrza (żelazo i pióra).
+create or replace function private.goods_recipe_inputs()
+returns jsonb
+language sql
+immutable
+set search_path = ''
+as $$
+  select '[{}, {}, {"0": 2}, {"3": 2}, {"5": 2}, {}, {}, {}, {}, {"14": 1}, {"1": 1, "14": 1}, {"2": 1, "4": 2}, {"1": 2}, {"1": 1}, {"1": 1, "5": 2}, {"0": 2}, {"1": 2}, {"1": 1}, {}, {}, {}, {"22": 1}, {"23": 1}, {"23": 1}, {"1": 1, "23": 2}, {"1": 1, "23": 3}, {"14": 1, "23": 1}, {"4": 2, "23": 1}, {"4": 1, "23": 1}]'::jsonb
+$$;
+
+-- Bilans każdego z 30 towarów między zapisami `p_old` i `p_new` przy kredycie `p_credit` (castles.goods_credit)
+-- i czasie `p_elapsed` ms (jak w `*_goods_consumption.sql`, tylko 30 towarów zamiast 28): tempo, limit kredytu i dostępna produkcja (towar × ms) jak w `private.goods_plan`
+-- oraz potrzeba (sztuki) narastająco: sam przyrost, z rekrutacją, z pułapkami i z wejściami wytwórców.
+create or replace function private.goods_balance(p_old jsonb, p_new jsonb, p_credit jsonb, p_elapsed numeric)
+returns table (good integer, rate bigint, cap bigint, avail numeric, need_inc bigint, need_units bigint,
+  need_traps bigint, need_all bigint)
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  v_n constant integer := 30;
+  v_inc bigint[] := array_fill(0::bigint, array[v_n]);
+  v_rate bigint[] := array_fill(0::bigint, array[v_n]);
+  v_cap bigint[] := array_fill(0::bigint, array[v_n]);
+  v_avail numeric[] := array_fill(0::numeric, array[v_n]);
+  v_units bigint[] := array_fill(0::bigint, array[v_n]);
+  v_traps bigint[] := array_fill(0::bigint, array[v_n]);
+  v_need bigint[];
+  v_old_army bigint[] := private.army_paid(p_old);
+  v_new_army bigint[] := private.army_paid(p_new);
+  v_old_traps bigint[] := private.trap_counts(p_old);
+  v_new_traps bigint[] := private.trap_counts(p_new);
+  v_recipes jsonb := private.goods_recipes();
+  v_inputs jsonb := private.goods_recipe_inputs();
+  v_out record;
+  v_rec record;
+  v_left bigint;
+  v_cycles bigint;
+  v_free bigint;
+  i record;
+  r record;
+  d bigint;
+begin
+  for r in select * from private.goods_plan(p_old, p_new) loop
+    v_inc[r.good + 1] := r.inc;
+    v_rate[r.good + 1] := r.rate;
+    v_cap[r.good + 1] := r.cap;
+    v_avail[r.good + 1] := coalesce(case when jsonb_typeof(p_credit -> r.good) = 'number'
+      then (p_credit ->> r.good)::numeric end, 0) + r.rate * p_elapsed;
+  end loop;
+
+  -- rekrutacja: jednostki ponad poprzedni zapis
+  for u in 0 .. private.unit_count() - 1 loop
+    d := v_new_army[u + 1] - v_old_army[u + 1];
+    if d > 0 then
+      for i in select e.key::integer as g, (e.value #>> '{}')::bigint as q from jsonb_each(private.unit_goods_cost(u)) e loop
+        v_units[i.g + 1] := v_units[i.g + 1] + d * i.q;
+      end loop;
+    end if;
+  end loop;
+  -- pułapki: ponad poprzedni zapis każdego rodzaju
+  for k in 0 .. 4 loop
+    d := v_new_traps[k + 1] - v_old_traps[k + 1];
+    if d > 0 then
+      for i in select e.key::integer as g, (e.value #>> '{}')::bigint as q from jsonb_each(private.trap_goods_cost(k)) e loop
+        v_traps[i.g + 1] := v_traps[i.g + 1] + d * i.q;
+      end loop;
+    end if;
+  end loop;
+
+  v_need := array(select v_inc[g] + v_units[g] + v_traps[g] from generate_series(1, v_n) g order by g);
+
+  -- wejścia wytwórców: wyjścia przepisów z wejściami towarów, od końca łańcucha (najpóźniejszy przepis wyjścia)
+  for v_out in
+    select o.key::integer as g, max(e.ord) as last_ord
+    from jsonb_array_elements(v_inputs) with ordinality as e(v, ord)
+    cross join lateral jsonb_object_keys(v_recipes -> (e.ord::integer - 1) -> 3) as o(key)
+    where e.v <> '{}'::jsonb
+    group by o.key
+    order by 2 desc
+  loop
+    v_left := greatest(v_need[v_out.g + 1], 0);
+    -- przepisy tego wyjścia od pierwszego: każdy poza ostatnim bierze cykle do wolnego zapasu swoich wejść
+    for v_rec in
+      select e.ord, e.v as ins, ((v_recipes -> (e.ord::integer - 1) -> 3) ->> v_out.g::text)::bigint as q
+      from jsonb_array_elements(v_inputs) with ordinality as e(v, ord)
+      where e.v <> '{}'::jsonb and (v_recipes -> (e.ord::integer - 1) -> 3) ? v_out.g::text
+      order by e.ord
+    loop
+      exit when v_left <= 0;
+      v_cycles := (v_left + v_rec.q - 1) / v_rec.q;
+      if v_rec.ord < v_out.last_ord then
+        for i in select e.key::integer as g, (e.value #>> '{}')::bigint as q from jsonb_each(v_rec.ins) e loop
+          -- wolny zapas wejścia: dostępna produkcja z tolerancją 5 minut minus jego dotychczasowa potrzeba
+          v_free := greatest(floor((v_avail[i.g + 1] + v_rate[i.g + 1] * 5 * 60 * 1000) / 3600000)::bigint
+            - v_need[i.g + 1], 0);
+          v_cycles := least(v_cycles, v_free / i.q);
+        end loop;
+      end if;
+      for i in select e.key::integer as g, (e.value #>> '{}')::bigint as q from jsonb_each(v_rec.ins) e loop
+        v_need[i.g + 1] := v_need[i.g + 1] + v_cycles * i.q;
+      end loop;
+      v_left := v_left - v_cycles * v_rec.q;
+    end loop;
+  end loop;
+
+  return query
+  select g - 1, v_rate[g], v_cap[g], v_avail[g], greatest(v_inc[g], 0), greatest(v_inc[g] + v_units[g], 0),
+    greatest(v_inc[g] + v_units[g] + v_traps[g], 0), greatest(v_need[g], 0)
+  from generate_series(1, v_n) g
+  order by g;
+end;
+$$;
+
 revoke all on function private.consumption_max(jsonb, jsonb) from public, anon, authenticated;
 revoke all on function private.build_cost(bigint, bigint) from public, anon, authenticated;
 revoke all on function private.build_time_ms(bigint, bigint) from public, anon, authenticated;
@@ -328,6 +452,8 @@ revoke all on function private.goods_recipes() from public, anon, authenticated;
 revoke all on function private.castle_goods_problem(jsonb) from public, anon, authenticated;
 revoke all on function private.goods_amounts(jsonb) from public, anon, authenticated;
 revoke all on function private.goods_plan(jsonb, jsonb) from public, anon, authenticated;
+revoke all on function private.goods_recipe_inputs() from public, anon, authenticated;
+revoke all on function private.goods_balance(jsonb, jsonb, jsonb, numeric) from public, anon, authenticated;
 -- begin_attack woła problemy stanu (przez castle_resources_problem) jako service_role
 grant execute on function private.castle_buildings_problem(jsonb) to service_role;
 grant execute on function private.castle_goods_problem(jsonb) to service_role;

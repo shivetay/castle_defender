@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(30);
+select plan(31);
 
 -- ---- koszt i czas od poziomu 11 ----
 select is(private.build_cost(37, 11), '{3520, 2240, 960, 0}'::bigint[], 'Płatnerz III.1: 3200 procent kosztu bazowego');
@@ -101,6 +101,15 @@ begin
 end;
 $$;
 
+-- Serwer ustawia zapas towarów zamku bez wyzwalaczy (jak stan zaufany), np. żelazo z poprzedniej gry (#493).
+create function pg_temp.server_goods(p_goods jsonb) returns void language plpgsql as $$
+begin
+  perform set_config('session_replication_role', 'replica', true);
+  update public.castles set data = jsonb_set(data, '{goods,amounts}', p_goods) where player_id = '00000000-0000-0000-0000-0000000a4641';
+  perform set_config('session_replication_role', 'origin', true);
+end;
+$$;
+
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000a4641'),
   ('00000000-0000-0000-0000-0000000a4642');
@@ -120,8 +129,14 @@ select throws_ok($$update public.castles set data = pg_temp.castle(pg_temp.goods
 reset role;
 select pg_temp.age_castle(interval '1 hour');
 set local role authenticated;
+select throws_ok($$update public.castles set data = pg_temp.castle(pg_temp.goods(8, 8))
+  where player_id = '00000000-0000-0000-0000-0000000a4641'$$, 'PT422', 'goods_no_inputs', '8 kolczug i 8 zbroi bez żelaza i skóry odrzucone (#493)');
+reset role;
+-- 40 żelaza i 16 skóry: kolczuga 2 żelaza i 1 skóra, zbroja płytowa 3 żelaza i 1 skóra
+select pg_temp.server_goods(to_jsonb(array[0, 16] || array_fill(0, array[21]) || array[40, 0, 0, 0, 0]));
+set local role authenticated;
 select lives_ok($$update public.castles set data = pg_temp.castle(pg_temp.goods(8, 8))
-  where player_id = '00000000-0000-0000-0000-0000000a4641'$$, '8 kolczug i 8 zbroi po godzinie przechodzi');
+  where player_id = '00000000-0000-0000-0000-0000000a4641'$$, '8 kolczug i 8 zbroi z 40 żelaza i 16 skóry po godzinie przechodzi');
 select lives_ok($$update public.castles set data = pg_temp.castle(pg_temp.goods(0, 0, 26))
   where player_id = '00000000-0000-0000-0000-0000000a4641'$$, 'zapis starszego klienta (26 towarów) przechodzi');
 select throws_ok($$update public.castles set data = jsonb_set(pg_temp.castle(pg_temp.goods(0, 0)), '{grid,buildings,1,2}', '3')

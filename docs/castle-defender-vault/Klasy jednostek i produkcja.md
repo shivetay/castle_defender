@@ -95,6 +95,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 - Poziom budynku produkcyjnego przyspiesza produkcję i odblokowuje lepszy towar (np. Łukmistrz 3 → łuk refleksyjny).
 - Wieże i strzelcy w obronie zużywają zapas strzał. Pusty magazyn strzał = obrońcy strzelają o 50% wolniej. To daje atakującemu cel dla Podpalacza i Sabotażu.
 - Konie ze Stajni wracają do magazynu, jeśli jeździec przeżyje bitwę.
+- Serwer liczy zużycie towarów przy rekrutacji, pułapkach i u wytwórców: zapis z jednostką bez towarów albo z bronią bez żelaza jest odrzucany ([[ADR/0035-serwer-liczy-dolna-granice-zuzycia-towarow|ADR 0035]]).
 - Liczby (koszty, tempo produkcji, limity) to decyzje balansowe; klient i serwer trzymają te same tablice. Stan z kodu: [[Balans]] (#262 / #384 zamknięte; jednostki bez zmian w pierwszej passie).
 
 ## Zmiany względem wcześniejszych notatek

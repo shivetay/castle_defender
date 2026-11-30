@@ -1,7 +1,7 @@
 -- Testy Warsztatu kuszniczego (#465, migracja `*_crossbow_workshop.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: warsztat (rodzaj 38, A8) kosztuje i buduje się od poziomu 11 z krzywej gry, poziomów 1–10 nie ma,
 -- wymaga A8; kusza (28) i bełty (29) są towarami zbrojowni (30 towarów, zapis starszego klienta z 22, 24, 26 albo 28
--- dalej przechodzi), a ich przyrost ogranicza tempo przepisów. Strzałmistrz (12) robi strzały z żelaznym grotem
+-- dalej przechodzi), ich przyrost ogranicza tempo przepisów, a bilans zużycia (#493) liczy ich wejścia. Strzałmistrz (12) robi strzały z żelaznym grotem
 -- i bełty dopiero od poziomu 11 (III.1). Te same liczby liczy `tests/test_crossbow_workshop.gd`. Właściciel zapisuje
 -- swój zamek z warsztatem i kuszami, obcy gracz cudzego nie zmieni, a gracz nie woła funkcji serwera. Testy biegną
 -- też na projekcie w chmurze, w transakcji, która się cofa.
@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(34);
+select plan(38);
 
 -- ---- koszt i czas od poziomu 11 ----
 select is(private.build_cost(38, 11), '{3200, 1920, 960, 0}'::bigint[], 'warsztat III.1: 3200 procent kosztu bazowego');
@@ -67,6 +67,22 @@ select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 38, 15, 0, 
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 12, 11, 0, 0, 2, 2]]}}'),
   '{75, 0, 0, 0}'::bigint[], 'Strzałmistrz III.1: 3 przepisy × 25 cykli × 1 drewno');
 
+-- ---- bilans zużycia towarów (#493, `private.goods_balance`) z nowymi przepisami ----
+select is((select array_agg(b.need_all order by b.good) filter (where b.good in (14, 23))
+    from private.goods_balance('{"grid": {"buildings": [[6, 38, 11, 0, 0, 2, 2]]}}',
+      jsonb_build_object('grid', '{"buildings": [[6, 38, 11, 0, 0, 2, 2]]}'::jsonb, 'goods',
+        jsonb_build_object('amounts', to_jsonb(array_fill(0, array[28]) || array[8, 0]))), '[]', 3600000) b),
+  '{8, 8}'::bigint[], '8 kusz: zużyte 8 cięciw i 8 żelaza');
+select is((select b.need_all from private.goods_balance('{"grid": {"buildings": [[6, 12, 11, 0, 0, 2, 2]]}}',
+      jsonb_build_object('grid', '{"buildings": [[6, 12, 11, 0, 0, 2, 2]]}'::jsonb, 'goods',
+        jsonb_build_object('amounts', to_jsonb(array_fill(0, array[29]) || 100))), '[]', 3600000) b where b.good = 23),
+  10::bigint, '100 bełtów: 10 cykli, 10 żelaza');
+select is((select array_agg(b.need_all order by b.good) filter (where b.good in (4, 23))
+    from private.goods_balance('{"grid": {"buildings": [[6, 12, 11, 0, 0, 2, 2]]}}',
+      jsonb_build_object('grid', '{"buildings": [[6, 12, 11, 0, 0, 2, 2]]}'::jsonb, 'goods',
+        jsonb_build_object('amounts', to_jsonb(array_fill(0, array[17]) || 20 || array_fill(0, array[12])))), '[]', 3600000) b),
+  '{4, 2}'::bigint[], '20 strzał bez kości: 2 cykle żelaznych, 4 pióra i 2 żelaza');
+
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
 create function pg_temp.economy_free() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -102,6 +118,15 @@ create function pg_temp.goods(p_crossbow integer, p_bolt integer, n integer defa
 $$;
 grant execute on function pg_temp.goods(integer, integer, integer) to authenticated;
 
+-- Serwer ustawia zapas towarów zamku bez wyzwalaczy (jak stan zaufany), np. żelazo z poprzedniej gry (#493).
+create function pg_temp.server_goods(p_goods jsonb) returns void language plpgsql as $$
+begin
+  perform set_config('session_replication_role', 'replica', true);
+  update public.castles set data = jsonb_set(data, '{goods,amounts}', p_goods) where player_id = '00000000-0000-0000-0000-0000000a4651';
+  perform set_config('session_replication_role', 'origin', true);
+end;
+$$;
+
 create function pg_temp.age_castle(p_ago interval) returns void language plpgsql as $$
 begin
   alter table public.castles disable trigger castles_bump_revision;
@@ -129,8 +154,15 @@ select throws_ok($$update public.castles set data = pg_temp.castle(pg_temp.goods
 reset role;
 select pg_temp.age_castle(interval '1 hour');
 set local role authenticated;
+select throws_ok($$update public.castles set data = pg_temp.castle(pg_temp.goods(8, 0))
+  where player_id = '00000000-0000-0000-0000-0000000a4651'$$, 'PT422', 'goods_no_inputs',
+  '8 kusz bez żelaza i cięciw odrzucone (#493)');
+reset role;
+-- 8 cięciw (14) i 8 żelaza (23): kusza to 1 żelazo i 1 cięciwa
+select pg_temp.server_goods(to_jsonb(array_fill(0, array[14]) || 8 || array_fill(0, array[8]) || 8 || array_fill(0, array[6])));
+set local role authenticated;
 select lives_ok($$update public.castles set data = pg_temp.castle(pg_temp.goods(8, 0))
-  where player_id = '00000000-0000-0000-0000-0000000a4651'$$, '8 kusz po godzinie przechodzi');
+  where player_id = '00000000-0000-0000-0000-0000000a4651'$$, '8 kusz po godzinie z żelaza i cięciw przechodzi');
 select lives_ok($$update public.castles set data = pg_temp.castle(pg_temp.goods(0, 0, 28))
   where player_id = '00000000-0000-0000-0000-0000000a4651'$$, 'zapis starszego klienta (28 towarów) przechodzi');
 select throws_ok($$update public.castles set data = jsonb_set(pg_temp.castle(pg_temp.goods(0, 0)), '{grid,buildings,1,2}', '3')

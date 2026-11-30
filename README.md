@@ -1183,8 +1183,13 @@ w bitwie) i pack weryfikacji z wpisem w `private.sim_versions`.
 Płatnerz (#464) jest w kodzie. Migracja `armorer` jest na projekcie `castle_defender` (30.11.2026, za zgodą
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać 28 towarów i budynek 37; starszy
 klient z 22, 24 albo 26 towarami działa dalej. Wydanie dostaje nowy `sim_version`.
+Serwer liczy zużycie towarów (#493, ADR 0035): zapis zamku z jednostkami albo pułapkami bez towarów (`unit_no_goods`,
+`trap_no_goods`) albo z towarem bez zużycia wejść, np. bronią bez żelaza (`goods_no_inputs`), dostaje PT422.
+Migracja `goods_consumption` jest na projekcie `castle_defender` (30.11.2026, za zgodą właścicielki, numer w historii
+jak w pliku); zmienia tylko serwer, więc starszy klient działa dalej.
 Warsztat kuszniczy (#465) jest w kodzie. Migrację `crossbow_workshop` wgrywa właścicielka przy wydaniu, przed
 klientem z #465 (nowy klient zapisuje 30 towarów i budynek 38); starszy klient z 22–28 towarami działa dalej.
+Bilans zużycia towarów z #493 liczy też kusze (żelazo i cięciwa) oraz żelazne strzały i bełty (żelazo i pióra).
 Wydanie dostaje nowy `sim_version`.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli

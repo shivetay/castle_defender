@@ -4,7 +4,7 @@ Asynchroniczne PvP wymaga serwera, który przechowuje zamki i układy obrony, do
 
 | Element | Rozwiązanie |
 | --- | --- |
-| Logowanie | Supabase Auth: konto anonimowe przy pierwszym uruchomieniu, potem powiązanie z Google |
+| Logowanie | Supabase Auth: konto anonimowe przy pierwszym uruchomieniu, potem powiązanie z Google; usunięte konto → start od zera ([[ADR/0034-usuniete-konto-od-zera\|ADR 0034]]) |
 | Połączenie z grą | `HTTPRequest` w Godot do REST i RPC Supabase (bez wtyczek) |
 | Dane | Postgres: `players`, `castles` (układ budynków w JSON + wersja + `map_seed`, losowy seed terenu gracza), `defense_layouts`, `attacks` (seed, rozkazy, wynik), `shields` |
 | Dobór przeciwnika | funkcja RPC w Postgres: bez tarczy, ta sama epoka ([[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce\|ADR 0010]]), ranking ±100, nie atakowany przez Ciebie w ostatnich 24 h |
