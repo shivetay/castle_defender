@@ -245,6 +245,13 @@ w sekcji „Następny etap”.
   i Drużynnika nie da się już szkolić (kafelek „→ Pawężnik”), a wyszkoleni zostają w armii. Ikony 5×5: pawęż
   i halabarda. Ekran Badań ma 10 kolumn (Atak: 28 technologii), a pasek zapasu w Wojsku mieści 18 towarów.
   Wytyczne kolejnych ścieżek ewolucji: #519. Migracja `halberdier_pavisier` uczy serwer 18 jednostek i A23.
+- **Kusznik** (#467, ADR 0039, liczby tymczasowe): strzelec epoki III ze Strzelnicy po A8. Kosztuje 15 Ży, kuszę
+  i 10 bełtów (2 żelaza pośrednio), ma HP 45, atak 16, zasięg 7, utrzymanie 2/h. Strzela co 2 s (wolne
+  przeładowanie), a bełt bije ciężkich ×1,5 zamiast ×1,25. Ściana tarcz i mury chronią przed bełtami normalnie.
+  Bez kuszy i bełtów nie ma rekrutacji. Łucznik ewoluuje w Strzelca z łukiem refleksyjnym po A47, więc Strzelnica
+  w epoce III ma 2 kafelki: Strz. refl. i Kusznik. Ikona 5×5 to kusza, a w bitwie leci krótszy bełt. Pasek zapasu
+  w Wojsku (18 komórek) przy 20 towarach jednostek pokazuje najpierw brakujące i leżące w zbrojowni.
+  Migracja `crossbowman` uczy serwer 19 jednostek.
 - Wytwórcy pracują także po wyłączeniu gry (#508): naliczanie liczy przepisy w kolejności `GoodsConfig.RECIPES`,
   więc po nieobecności żelazo z Kopalni od razu trafia do Strzałmistrza (żelazne strzały i bełty), a cały łańcuch
   zużywa nie mniej niż przy grze włączonej. Gdy żelaza brakuje, Kuźnia, Płatnerz i Warsztat kuszniczy biorą je
@@ -1221,6 +1228,9 @@ dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `si
 Pawężnik i Halabardnik (#466) są w kodzie. Migracja `halberdier_pavisier` jest na projekcie `castle_defender`
 (30.11.2026, za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 16–17
 i A23; starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (nowe jednostki w bitwie).
+Kusznik (#467) jest w kodzie. Migracja `crossbowman` **nie jest jeszcze wgrana**: musi wejść na projekt
+`castle_defender` (za zgodą właścicielki) przed klientem z #467, bo bez niej zapis zamku z jednostką 18 odpada;
+starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (Kusznik w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
