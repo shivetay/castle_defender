@@ -182,8 +182,17 @@ w sekcji „Następny etap”.
   (III, po O5 i O6) i O10 Fosa wodna (III, po O3 i O6); bada je Dwór. Działają O5 i O6: obrońca na stanowisku
   (mur, wieża, Kopiec, donżon) dostaje od strzał 60% obrażeń, z O5 54%, z O6 45%, z obiema 40%
   (`Battle.station_arrow_damage`, `BattleConfig.O5_WALL_ARROW_PERCENT` / `O6_WALL_ARROW_PERCENT`, tymczasowe).
-  Efekty O7–O10 wejdą w ich ticketach. Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
+  Efekty O7–O9 wejdą w ich ticketach (O10 niżej). Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
   Migracja `defense_techs_age_three` powtarza drzewko, koszt i czas epoki III na serwerze.
+- **Fosa wodna** (#446, #103 PR 6 z 9, ADR 0036, liczby tymczasowe): odcinek 1×1 w Umocnieniach (za Fosą suchą),
+  od III.1 po O10, ulepszany do III.5, stoi wszędzie. Taran atakującego jej nie przejedzie (jego siatka dróg ma
+  kratkę fosy zamkniętą, więc fosa przed bramą odcina go od bramy), a pozostali atakujący idą po niej wpław z 25%
+  szybkości (`BattleConfig.WATER_MOAT_SPEED_PERCENT`). Obrońca, także konnica w Wypadzie i w polu, przechodzi ją bez
+  spowolnienia (osobna siatka dróg konnicy obrońcy). Nie rani (kolce O3 są tylko w suchej), nie da się jej zburzyć,
+  nie płonie i nie liczy się do Siły celu PvP. Koszt III.1 320/640/480 (Dr/Ka/Ży), 10 s poziomu bazowego, czas
+  jak umocnienia (III.1 ok. 53 min). Rysunek z wody i wapienia ma skarpę od strony bez sąsiedniej fosy (maska
+  N/E/S/W, łączy się z fosą wodną i suchą), inny na każdym poziomie i w 4 stanach. Migracja `water_moat` uczy serwer
+  rodzaju 39.
 - Technologie produkcji żelaza epoki III (#461): w drzewku G22 Węglarstwo (III, po G1), G23 Górnictwo rudy
   (III, po G4 i G22), A48 Kowalstwo (III, po G23), A49 Płatnerstwo i A50 Szermierka z puklerzem (III, po A48),
   A51 Rycerstwo (III, po A49 i A22), A8 Kusza z korbą (III, po A2 i A48) i U13 Zielarnia (III, po U2 i U3),
@@ -1166,7 +1175,8 @@ Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_thr
 (29.11.2026, za zgodą właścicielki): serwer zna O5–O10 oraz koszt i czas badań epoki III (wcześniej przyjąłby
 badanie epoki III od ręki). Starszy klient nie bada O5–O10, więc jego zapisy przechodzą jak dotąd. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
 `sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O7 Brona,
-O8 Baszta okrągła, O9 Machikuły, O10 Fosa wodna, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe.
+O8 Baszta okrągła, O9 Machikuły, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446,
+niżej).
 Manewry Osłona i Fałszywy atak oraz zadania Rezerwa i Odwrót do donżonu (#106, ADR 0030) są w kodzie. Migracja
 `manoeuvres_age_three` (manewry 0..8 z kluczem `escort`, zadania obrony 0..9, A11/O26/O27 w drzewku) jest na projekcie
 `castle_defender` (29.11.2026, za zgodą właścicielki). Obecny klient ma dla manewrów 0–6 te same reguły, więc jego
@@ -1195,6 +1205,9 @@ Warsztat kuszniczy (#465) jest w kodzie. Migrację `crossbow_workshop` wgrywa w�
 klientem z #465 (nowy klient zapisuje 30 towarów i budynek 38); starszy klient z 22–28 towarami działa dalej.
 Bilans zużycia towarów z #493 liczy też kusze (żelazo i cięciwa) oraz żelazne strzały i bełty (żelazo i pióra).
 Wydanie dostaje nowy `sim_version`.
+Fosa wodna (#446, ADR 0036) jest w kodzie. Migrację `water_moat` wgrywa właścicielka przy wydaniu, przed klientem
+z #446 (nowy klient zapisuje budynek 39, który serwer bez migracji odrzuca: `bad_building`); starszy klient działa
+dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
