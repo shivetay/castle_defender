@@ -8,8 +8,8 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
 const MIGRATION := "res://supabase/migrations/20261121104913_scouting.sql"
-## Najnowsze tabele jednostek (#466: Pawężnik i Halabardnik, ADR 0038).
-const UNITS_MIGRATION := "res://supabase/migrations/20261201140000_halberdier_pavisier.sql"
+## Najnowsze tabele jednostek (#467: Kusznik, ADR 0039).
+const UNITS_MIGRATION := "res://supabase/migrations/20261201150000_crossbowman.sql"
 const UID := "00000000-0000-0000-0000-00000000000a"
 const DEFENDER := "00000000-0000-0000-0000-00000000000b"
 const SESSION_PATH := "user://test_scout_server_session.json"

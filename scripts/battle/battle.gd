@@ -1136,7 +1136,7 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 		var bonus := station_range_bonus(st.kind) if st != null else 0
 		if shield != enemy and _in_range(f, shield.x, shield.y, range_of(f) + bonus):
 			enemy = shield
-	f.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS
+	f.cooldown = reload_ticks(f.unit)
 	var dmg := unit_damage(f, enemy)
 	if f.side == Side.DEFENDER and range_of(f) >= BattleConfig.RANGED_MIN_RANGE \
 			and _fire_arrows_near(f.cell()):
@@ -1147,6 +1147,15 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 	f.charged = true
 	if range_of(f) >= BattleConfig.RANGED_MIN_RANGE:
 		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
+
+
+## Ticki między uderzeniami jednostki `unit`: ATTACK_COOLDOWN_TICKS, a dla wolno przeładowujących
+## (SLOW_RELOAD_UNITS, Kusznik, #467) SLOW_RELOAD_PERCENT% tego.
+func reload_ticks(unit: int) -> int:
+	if BattleConfig.SLOW_RELOAD_UNITS.has(unit):
+		@warning_ignore("integer_division")
+		return BattleConfig.ATTACK_COOLDOWN_TICKS * BattleConfig.SLOW_RELOAD_PERCENT / 100
+	return BattleConfig.ATTACK_COOLDOWN_TICKS
 
 
 ## Obrażenia uderzenia `f` w `enemy` przed rozrzutem: przewagi klas (#87) i cechy jednostek (#15, #92).
@@ -1208,7 +1217,7 @@ func _behind_shields(target: Fighter) -> bool:
 func _strike_structure(f: Fighter, s: Structure) -> void:
 	if f.cooldown > 0:
 		return
-	f.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS
+	f.cooldown = reload_ticks(f.unit)
 	var dmg := structure_damage(f.unit, s.kind, s.level)
 	if f.unit == UnitTypes.Unit.AXE_WARRIOR and BuildingTypes.is_wooden_at(s.kind, s.level) and has_tech(f.side, "A1"):
 		@warning_ignore("integer_division")
