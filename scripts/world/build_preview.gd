@@ -1,6 +1,6 @@
 class_name BuildPreview
 extends RefCounted
-## Podgląd budowy (#509, ADR 0039): dotknięcie mapy w trybie budowy pokazuje ramkę budynku bez
+## Podgląd budowy (#509, ADR 0040): dotknięcie mapy w trybie budowy pokazuje ramkę budynku bez
 ## pobierania kosztu, strzałki przesuwają ją o kratkę, a zlecenie idzie dopiero po „Buduj”.
 ## Trzyma punkt zaczepienia (dotkniętą kratkę) i liczy ramkę oraz wynik tymi samymi regułami co
 ## BuildQueue.order_build(): przyklejanie do linii umocnień, orientacja bramy, odcinek wału z 2–3 kratek.

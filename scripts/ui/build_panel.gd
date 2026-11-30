@@ -54,6 +54,8 @@ var research: Research
 var economy: Economy
 ## Perk władcy (#32): Budowniczy skraca czas budowy w opisie tak jak w kolejce.
 var ruler_perk: int = RulerPerks.Perk.NONE
+## Epoka zamku: linia „Do:” wytwórcy pokazuje jednostki tej i wcześniejszych epok (#503).
+var age := 0
 var category := 0
 var selected := BuildingTypes.Kind.RAMPART
 ## Wybrana podzakładka epoki (0 = I) w kategoriach z AGE_TAB_CATEGORIES.
@@ -201,9 +203,9 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, show
 
 # --- Teksty ------------------------------------------------------------------------------------
 
-## Co budynek daje, z danych gry: produkcja surowca, towary wytwórcy, szkolone jednostki
-## i opis z DESCRIPTIONS.
-static func describe(kind: int) -> String:
+## Co budynek daje, z danych gry: produkcja surowca, towary wytwórcy z jednostkami, do których idą
+## (do epoki `current_age`, #503), szkolone jednostki i opis z DESCRIPTIONS.
+static func describe(kind: int, current_age: int = 0) -> String:
 	var parts: PackedStringArray = []
 	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
 		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
@@ -225,6 +227,12 @@ static func describe(kind: int) -> String:
 					if not goods.has(name):
 						goods.append(name)
 		parts.append("Robi: " + ", ".join(goods))
+		var fed: PackedStringArray = []
+		for u in TechLinks.units_fed_by(kind):
+			if UnitTypes.age(u) <= current_age:
+				fed.append(UnitTypes.SHORT_NAMES[u])
+		if not fed.is_empty():
+			parts.append("Do: " + ", ".join(fed))
 		var usage := input_usage(kind)
 		if not usage.is_empty():
 			parts.append("Zużywa: " + usage)
@@ -279,7 +287,7 @@ static func state_text(kind: int, r: Research) -> String:
 ## Linie szczegółów [tekst, kolor, tekst z prawej], zawinięte do `width` px, najwyżej DETAIL_LINES:
 ## nazwa z rozmiarem i stanem, koszt z czasem, wymagana technologia, opis.
 static func detail_lines(kind: int, r: Research, e: Economy, width: int,
-		perk: int = RulerPerks.Perk.NONE) -> Array:
+		perk: int = RulerPerks.Perk.NONE, current_age: int = 0) -> Array:
 	var out: Array = []
 	var size := BuildingTypes.size_of(kind)
 	var title := "%s (%d×%d)" % [BuildingTypes.name_of(kind, r), size.x, size.y]
@@ -299,7 +307,7 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 				Palette.VALID if done else Palette.ACCENT, ""])
 	var room := DETAIL_LINES - out.size()
 	if room > 0:
-		for l in PixelFont.wrap(describe(kind), width, room):
+		for l in PixelFont.wrap(describe(kind, current_age), width, room):
 			out.append([l, Palette.THATCH[2], ""])
 	return out
 
@@ -369,7 +377,7 @@ func _draw() -> void:
 		Hud.paint_button(self, tiles[i], BuildingTypes.SHORT_NAMES[kinds[i]],
 				kinds[i] == selected or _pressed == Target.TILE + i, locked)
 	var y := float(DETAIL_Y)
-	for l: Array in detail_lines(selected, research, economy, int(content_right - content_left), ruler_perk):
+	for l: Array in detail_lines(selected, research, economy, int(content_right - content_left), ruler_perk, age):
 		var tokens: PackedStringArray = l[3] if l.size() > 3 else PackedStringArray()
 		Hud.draw_highlighted(self, Vector2(content_left, y), l[0] as String, l[1] as Color, tokens, Palette.ACCENT)
 		if not (l[2] as String).is_empty():

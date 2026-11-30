@@ -1,5 +1,5 @@
 extends TestCase
-## Podgląd budowy (#509, ADR 0039): dotknięcie pokazuje ramkę bez kosztu, strzałki przesuwają ją
+## Podgląd budowy (#509, ADR 0040): dotknięcie pokazuje ramkę bez kosztu, strzałki przesuwają ją
 ## o kratkę w granicach mapy, a sprawdzenie miejsca daje ten sam wynik co zlecenie, nic nie pobierając.
 
 const T0 := 1_700_000_000_000

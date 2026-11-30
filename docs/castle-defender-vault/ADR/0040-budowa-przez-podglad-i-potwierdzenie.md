@@ -1,4 +1,4 @@
-# ADR 0039: Budowa przez podgląd i potwierdzenie
+# ADR 0040: Budowa przez podgląd i potwierdzenie
 
 - **Status:** przyjęty
 - **Data:** 2026-11-30

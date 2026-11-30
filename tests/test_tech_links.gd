@@ -98,3 +98,41 @@ func test_tab_marks_related_branch() -> bool:
 	var done_req := ResearchPanel.link_color("A40", ["A40"] as Array[String], [] as Array[String], [] as Array[String], true)
 	assert_true(done_req != Palette.VALID, "ramka spełnionego wymagania widoczna na zielonym kafelku")
 	return true
+
+
+## Co technologia daje (#503): jednostki i budynki, które jej wymagają, liczone z danych.
+func test_units_and_buildings_of_tech() -> bool:
+	assert_true(TechLinks.units_of("A21").has(UnitTypes.Unit.SHIELDBEARER), "A21 daje Tarczownika")
+	assert_true(TechLinks.buildings_of("G18").has(BuildingTypes.Kind.HUNTER), "G18 daje Myśliwego")
+	for unit in UnitTypes.count():
+		var tech := UnitTypes.required_tech(unit)
+		if not tech.is_empty():
+			assert_true(TechLinks.units_of(tech).has(unit), "%s w units_of(%s)" % [UnitTypes.unit_name(unit), tech])
+	for kind: int in BuildConfig.REQUIRED_TECH:
+		assert_true(TechLinks.buildings_of(BuildConfig.REQUIRED_TECH[kind]).has(kind), "%s w buildings_of" % BuildingTypes.NAMES[kind])
+	assert_true(TechLinks.units_of("").is_empty(), "pusty kod nic nie daje")
+	return true
+
+
+## Do których jednostek idzie towar wytwórcy (#503): Łukmistrz robi łuki dla łuczników.
+func test_units_fed_by_producer() -> bool:
+	var bowyer := TechLinks.units_fed_by(BuildingTypes.Kind.BOWYER)
+	assert_true(bowyer.has(UnitTypes.Unit.ARCHER), "Łukmistrz → Łucznik")
+	assert_true(bowyer.has(UnitTypes.Unit.REFLEX_ARCHER), "Łukmistrz → Strzelec z łukiem refleksyjnym")
+	assert_true(not bowyer.has(UnitTypes.Unit.AXE_WARRIOR), "Topornik nie potrzebuje łuku")
+	assert_true(TechLinks.units_fed_by(BuildingTypes.Kind.MANOR).is_empty(), "Dwór nie jest wytwórcą")
+	return true
+
+
+## Szczegóły technologii mówią, co ona daje (#503).
+func test_details_show_what_tech_gives() -> bool:
+	var r := Research.new()
+	var found := false
+	for l: Array in ResearchPanel.detail_lines(r, "A21", 0, 0, 296):
+		if (l[0] as String).begins_with("Daje:") and (l[0] as String).contains("Tarczownik"):
+			found = true
+	assert_true(found, "A21: „Daje: … Tarczownik”")
+	# budynek z efektu („budynek Myśliwy”) się nie powtarza
+	assert_true(TechTree.effect("G18").contains(BuildingTypes.NAMES[BuildingTypes.Kind.HUNTER]), "efekt G18 nazywa budynek")
+	assert_true(ResearchPanel.gives_text("G18", 296).is_empty(), "G18 bez linii Daje")
+	return true

@@ -8,7 +8,7 @@ extends Node2D
 ##   Oblężenie i Wyprawa (PvE) są na karcie Strażnicy,
 ##   dotknięcie budynku otwiera kartę, a dotknięcie czasu budowy na górnym pasku otwiera Kolejkę,
 ## - budowa: Gotowe, Zmień (wraca do panelu budowy) i Anuluj (kończy stawianie bez zmiany
-##   wyboru); dotknięcie mapy pokazuje podgląd budynku (#509, ADR 0039): cztery strzałki wokół
+##   wyboru); dotknięcie mapy pokazuje podgląd budynku (#509, ADR 0040): cztery strzałki wokół
 ##   ramki przesuwają go o kratkę, a w rzędzie nad paskiem komunikatu Buduj zleca budowę i Anuluj
 ##   zamyka podgląd; przy wale i palisadzie w kolumnie długość odcinka (1–3 kratki) i orientacja
 ##   (Poziomo/Pionowo, #371),

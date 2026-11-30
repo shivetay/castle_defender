@@ -87,7 +87,7 @@ func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_
 
 
 ## Sprawdza zlecenie order_build() z tymi samymi argumentami, nic nie pobierając i niczego nie stawiając
-## (podgląd budowy, #509, ADR 0039). Ustawia blocking_trap jak order_build().
+## (podgląd budowy, #509, ADR 0040). Ustawia blocking_trap jak order_build().
 func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 		research: Research = null, length: int = 1, vertical: bool = false) -> Result:
 	placed_id = 0

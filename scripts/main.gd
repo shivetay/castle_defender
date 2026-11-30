@@ -253,7 +253,7 @@ var _selected_id := 0
 var _age_anim_start_ms := -1
 var _cursor := Rect2i()
 var _cursor_ok := true
-## Podgląd budowy w trybie budowy (#509, ADR 0039): ramka bez kosztu do Buduj; null, gdy go nie ma.
+## Podgląd budowy w trybie budowy (#509, ADR 0040): ramka bez kosztu do Buduj; null, gdy go nie ma.
 var _preview: BuildPreview
 
 
@@ -410,6 +410,7 @@ func _ready() -> void:
 	build_panel = BuildPanel.new()
 	build_panel.research = research
 	build_panel.economy = economy
+	build_panel.age = grid.age()
 	build_panel.visible = false
 	layer.add_child(build_panel)
 	build_panel.place_requested.connect(_on_place_requested)
@@ -1033,6 +1034,7 @@ func _on_new_age(now_ms: int) -> void:
 	var age := grid.age()
 	research_panel.age = age
 	recruit_panel.age = age
+	build_panel.age = age
 	_age_anim_start_ms = now_ms
 	hud.message = "%s! Budynki z poz. 5 wejdą w nową epokę" % Ages.age_name(age)
 
@@ -1069,7 +1071,7 @@ func _on_tapped(world_pos: Vector2) -> void:
 		var gap := grid.gap_near(world_pos, hud.selected_kind, GAP_TAP_TOLERANCE)
 		if gap.x >= 0:
 			cell = gap
-	# dotknięcie tylko pokazuje albo przenosi podgląd; zlecenie idzie po Buduj (#509, ADR 0039)
+	# dotknięcie tylko pokazuje albo przenosi podgląd; zlecenie idzie po Buduj (#509, ADR 0040)
 	_preview = BuildPreview.new(cell, hud.selected_kind, length, hud.segment_vertical)
 	_refresh_preview()
 
