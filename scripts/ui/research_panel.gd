@@ -9,8 +9,8 @@ extends Node2D
 ## w prawym górnym rogu. Zaznaczony kafelek jest jaśniejszy i ma kremową ramkę na zewnątrz. Technologie z późniejszej epoki
 ## są ukryte, dopóki nie zbadano ich wymagań (Research.is_visible); ukryte nie pojawiają się też
 ## w ramkach, w „Odblokowuje” ani w „Powiązane”.
-## Dotknięcie kafelka pokazuje szczegóły: nazwę, stan, efekt, koszt i czas, wymagania, co technologia
-## odblokowuje i z czym łączy się przez towary (TechLinks). Ramki na kafelkach: wymagane czerwone
+## Dotknięcie kafelka pokazuje szczegóły: nazwę, stan, efekt, koszt i czas, wymagania, jakie jednostki
+## i budynki daje (#503), co technologia odblokowuje i z czym łączy się przez towary (TechLinks). Ramki na kafelkach: wymagane czerwone
 ## (zielone, gdy zbadane), odblokowywane złote, powiązane niebieskie. Badaj rozpoczyna badanie,
 ## Zamknij wraca do mapy.
 ## Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
@@ -455,7 +455,7 @@ static func tile_text_color(state: TileState, active: bool) -> Color:
 
 
 ## Linie szczegółów technologii [tekst, kolor, tekst z prawej], zawinięte do `width` px i najwyżej
-## DETAIL_LINES. Kolejność ważności: tytuł ze stanem, efekt, koszt, wymaga, odblokowuje, powiązane,
+## DETAIL_LINES. Kolejność ważności: tytuł ze stanem, efekt, koszt, wymaga, daje, odblokowuje, powiązane,
 ## trwające badanie; czego nie da się zmieścić, wypada od końca.
 static func detail_lines(r: Research, code: String, current_age: int, now: int, width: int,
 		amounts: Array[int] = [], grid: BuildGrid = null) -> Array:
@@ -478,6 +478,9 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 	if grid != null and not Research.has_building(code, grid) and not r.is_done(code):
 		missing_building.append(BuildingTypes.NAMES[ResearchConfig.research_building(code)])
 	links.append([requires_text(code, width), Palette.INK, "", missing_building])
+	var gives := gives_text(code, width)
+	if not gives.is_empty():
+		links.append([gives, Palette.THATCH[2], ""])
 	var next := r.visible_of(TechLinks.unlocks(code), current_age)
 	if not next.is_empty():
 		links.append([codes_text("Odblokowuje: ", next, width), Palette.THATCH[2], ""])
@@ -485,10 +488,21 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 	if not linked.is_empty():
 		links.append([codes_text("Powiązane: ", linked, width), Palette.WATER[2], ""])
 	# brak miejsca: odblokowuje i powiązane w jednej linii, same kody
+	var first_link := 2 if not gives.is_empty() else 1
 	if head.size() + 1 + links.size() > DETAIL_LINES and not next.is_empty() and not linked.is_empty():
-		links.resize(1)
+		links.resize(first_link)
 		links.append([fit_text("Odblokowuje: %s; powiązane: %s" % [", ".join(PackedStringArray(next)),
 				", ".join(PackedStringArray(linked))], width), Palette.THATCH[2], ""])
+	# dalej brak miejsca: „Daje” (krótkie nazwy) dzieli linię z resztą powiązań, same kody (#503)
+	if head.size() + 1 + links.size() > DETAIL_LINES and links.size() > 2 and not gives.is_empty():
+		var rest := PackedStringArray()
+		if not next.is_empty():
+			rest.append("odbl. " + ", ".join(PackedStringArray(next)))
+		if not linked.is_empty():
+			rest.append("powiąz. " + ", ".join(PackedStringArray(linked)))
+		links.resize(1)
+		links.append([fit_text("Daje: %s; %s" % [", ".join(gives_names(code, true)), "; ".join(rest)], width),
+				Palette.THATCH[2], ""])
 	var tail: Array = []
 	if r.is_busy() and r.active != code:
 		tail.append([fit_text("Trwa: %s %s, %s" % [r.active, TechTree.tech_name(r.active),
@@ -502,6 +516,32 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 	out.append_array(links)
 	out.append_array(tail)
 	return out.slice(0, DETAIL_LINES)
+
+
+## Co technologia daje (#503): jednostki i budynki, które jej wymagają, np. „Daje: Tarczownik”.
+## Pełne nazwy, a gdy to za szerokie, krótkie (SHORT_NAMES); pusty napis, gdy nic nie daje.
+static func gives_text(code: String, max_width: int) -> String:
+	var full := gives_names(code, false)
+	if full.is_empty():
+		return ""
+	var text := "Daje: " + ", ".join(full)
+	if PixelFont.text_width(text) <= max_width:
+		return text
+	return fit_text("Daje: " + ", ".join(gives_names(code, true)), max_width)
+
+
+## Nazwy jednostek i budynków, które daje technologia `code` (pełne albo krótkie). Budynek, który
+## nazywa już efekt technologii („budynek Drzewcarz”), nie powtarza się.
+static func gives_names(code: String, short: bool) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for unit in TechLinks.units_of(code):
+		out.append(UnitTypes.SHORT_NAMES[unit] if short else UnitTypes.unit_name(unit))
+	var effect := TechTree.effect(code)
+	for kind in TechLinks.buildings_of(code):
+		if effect.contains(BuildingTypes.NAMES[kind]):
+			continue
+		out.append(BuildingTypes.SHORT_NAMES[kind] if short else BuildingTypes.NAMES[kind])
+	return out
 
 
 ## Lista kodów z nazwami („Odblokowuje: A22 Kopia rycerska”), a gdy to za szerokie, same kody.

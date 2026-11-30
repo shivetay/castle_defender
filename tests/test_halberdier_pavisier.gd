@@ -150,12 +150,17 @@ func test_evolution_replaces_old_unit_in_recruitment() -> bool:
 	assert_eq(rec.availability(U.SHIELDBEARER, grid, r, 2), Recruitment.Result.EVOLVED, "A8: Tarczownik zastąpiony")
 	assert_eq(rec.availability(U.PAVISIER, grid, r, 2), Recruitment.Result.OK, "A8: Pawężnik")
 	assert_eq(rec.availability(U.GAMBESON_WARRIOR, grid, r, 2), Recruitment.Result.OK, "bez A23 dalej Drużynnik")
-	assert_eq(RecruitPanel.visible_units(K.WARBAND_HOUSE, rec, grid, r, 2), [U.PAVISIER, U.GAMBESON_WARRIOR] as Array[int],
-			"dwa kafelki: Pawężnik na miejscu Tarczownika")
+	assert_eq(RecruitPanel.trainable_units(K.WARBAND_HOUSE, rec, grid, r, 2), [U.PAVISIER, U.GAMBESON_WARRIOR] as Array[int],
+			"dwa kafelki szkolenia: Pawężnik na miejscu Tarczownika")
+	# #503: Halabardnik bez A23 (widocznej po A8) podpowiedziany na końcu listy
+	assert_eq(RecruitPanel.visible_units(K.WARBAND_HOUSE, rec, grid, r, 2),
+			[U.PAVISIER, U.GAMBESON_WARRIOR, U.HALBERDIER] as Array[int], "Halabardnik jako podpowiedź na końcu")
 	r.done["A23"] = true
 	assert_eq(rec.availability(U.GAMBESON_WARRIOR, grid, r, 2), Recruitment.Result.EVOLVED, "A23: Drużynnik zastąpiony")
+	assert_eq(RecruitPanel.trainable_units(K.WARBAND_HOUSE, rec, grid, r, 2), [U.PAVISIER, U.HALBERDIER] as Array[int],
+			"Dom drużyny w epoce III ma 2 kafelki szkolenia")
 	assert_eq(RecruitPanel.visible_units(K.WARBAND_HOUSE, rec, grid, r, 2), [U.PAVISIER, U.HALBERDIER] as Array[int],
-			"Dom drużyny w epoce III ma 2 kafelki")
+			"po A23 bez podpowiedzi: zastąpieni nie wracają")
 	# wyszkoleni starzy zostają w armii i na liście, ale nie da się ich szkolić
 	rec.add_squad(U.SHIELDBEARER, 4)
 	assert_eq(rec.army_of(U.SHIELDBEARER), 4, "Tarczownicy zostają w armii")

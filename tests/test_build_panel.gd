@@ -215,3 +215,12 @@ func test_producer_age_tab_selection() -> bool:
 	assert_eq(panel.age_tab, 0, "zmiana kategorii wraca do epoki I")
 	panel.free()
 	return true
+
+
+## Wytwórca mówi, do których jednostek idzie jego towar (#503), tylko z epok, które gracz już zna.
+func test_producer_names_units_it_feeds() -> bool:
+	assert_true(BuildPanel.describe(K.BOWYER, 0).contains("Do: Łucznik"), "Łukmistrz w epoce I: do Łucznika")
+	assert_true(not BuildPanel.describe(K.BOWYER, 0).contains("Strz. refl."), "Strzelec z epoki II jeszcze ukryty")
+	assert_true(BuildPanel.describe(K.BOWYER, 1).contains("Strz. refl."), "w epoce II widać Strzelca")
+	assert_true(not BuildPanel.describe(K.BARRACKS, 0).contains("Do:"), "Koszary nie są wytwórcą")
+	return true
