@@ -17,7 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const ERRORS: Record<string, number> = {
   attack_not_found: 404,
-  // atak sprzed #29: bez zapisanego planu nie ma z czego liczyć
+  // atak sprzed #29 albo po retencji (#484, ADR 0039): bez planu i kopii nie ma z czego liczyć
   replay_missing: 410,
 };
 

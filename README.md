@@ -680,6 +680,11 @@ w sekcji „Następny etap”.
     anonimowe konta „Gracz” bez zamku, ataków, fal PvE, zwiadu i nagród po 7 dniach bez aktywności
     (założenie, logowanie, odświeżenie tokenu). Kaskada kasuje wiersz gracza; zapis na telefonie zostaje.
     „Zacznij od nowa” zostawia konto (ten sam gracz), a nowy zamek nadpisuje stary na serwerze.
+  - **Retencja ataków (#484, ADR 0039, migracja `attack_retention`):** pg_cron co godzinę (:41) w paczkach
+    po 5000 wierszy czyści kopie zamku i obrony oraz plan ataku 30 dni po ataku (`mismatch`/`failed`
+    po 90 dniach), usuwa ataki po 365 dniach, zwiad po 7 dniach i zakończone fale PvE po 30 dniach.
+    Ataków w trakcie, w weryfikacji i z nierozliczonymi stratami nie rusza. Powtórka bez kopii to
+    „Powtórka tej obrony wygasła”.
   - **Seed mapy (#166):** pierwszy zapis zakłada `castles` z `map_seed` (INSERT); kolejne zmieniają
     tylko `save_version` i `data`. Edge Function `start_attack` zwraca `map_seed`
     obrońcy osobno od `battle_seed`; atakujący buduje teren z `AttackStart.terrain_map`.
