@@ -298,6 +298,7 @@ Złoto jako waluta premium (29.11.2026): [[Ekonomia i złoto]].
 1. Playtest liczb epoki II na telefonie; ewentualna druga passa liczb (nadal tymczasowe).
 2. Ops przy wydaniu klienta: pack `sim_version`, `min_code` od razu — [[Serwer]].
 3. Trzymać nagrady ads i sklep w limicie zasady z § Monetizacja C; ticket #33 / #174.
-4. Pozostałe budynki #102 (Pomost, Częstokół, Kaplica) na tej samej krzywej od poziomu 6.
+4. Pozostałe budynki #102 (Częstokół, Kaplica) na tej samej krzywej od poziomu 6. Pomost strzelecki jest w epoce I i stoi
+   od poziomu 1 (30 Dr, 10 Ży, 20 s, czas jak umocnienia; [[ADR/0040-pomost-strzelecki-kratka-walu|ADR 0040]], #389).
 
 Powiązane: [[00 Start]], [[Plan MVP]], [[Bugs]], [[Model wydania]], [[Serwer]], [[ADR/README|ADR]]
