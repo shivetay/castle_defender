@@ -35,6 +35,8 @@ const UPDATE_STORE_NOTE := "Nie udało się otworzyć sklepu"
 
 ## Komunikat, gdy Rybak nie styka się z wodą (#122).
 const WATER_HINT := "%s musi stać tuż przy rzece"
+## Strzałka podglądu budowy na krawędzi mapy (#509).
+const PREVIEW_EDGE_MESSAGE := "Dalej jest już koniec mapy"
 const KEEP_NO_ROOM := "Brak miejsca na donżon: rozbierz coś obok Dworu"
 ## Stary zapis bez wolnego 4×4 na Targ (#408): Targ stanie sam, gdy miejsce się zwolni (_ensure_market).
 const MARKET_NO_ROOM := "Zrób miejsce 4×4 na Targ"
@@ -251,6 +253,8 @@ var _selected_id := 0
 var _age_anim_start_ms := -1
 var _cursor := Rect2i()
 var _cursor_ok := true
+## Podgląd budowy w trybie budowy (#509, ADR 0039): ramka bez kosztu do Buduj; null, gdy go nie ma.
+var _preview: BuildPreview
 
 
 func _ready() -> void:
@@ -331,6 +335,9 @@ func _ready() -> void:
 	hud.change_pressed.connect(_on_build_panel_opened)
 	hud.build_mode_changed.connect(_on_build_mode_changed)
 	hud.segment_changed.connect(_on_segment_changed)
+	hud.preview_moved.connect(_on_preview_moved)
+	hud.preview_confirmed.connect(_on_preview_confirmed)
+	hud.preview_discarded.connect(_on_preview_discarded)
 	hud.siege_pressed.connect(_on_siege_pressed)
 	hud.speed_pressed.connect(_on_speed_pressed)
 	hud.upgrade_pressed.connect(_on_upgrade)
@@ -638,6 +645,22 @@ func _process(_delta: float) -> void:
 			_refresh_card()
 	if _age_anim_start_ms >= 0:
 		queue_redraw()
+	_place_preview_controls()
+
+
+## Ramka podglądu budowy na ekranie dla strzałek HUD (#509): z kamery, w całych pikselach.
+## Podgląd znika, gdy gra wyszła z trybu budowy inną drogą niż jego przyciski.
+func _place_preview_controls() -> void:
+	if _preview != null and not hud.building:
+		_preview = null
+	if _preview == null or battle_view != null:
+		hud.preview_frame = Rect2()
+		return
+	var cells := _cursor  # ramka z _refresh_preview, bez liczenia położenia co klatkę
+	var to_screen := get_viewport().get_canvas_transform()
+	var a := (to_screen * Vector2(cells.position * TerrainMap.CELL)).round()
+	var b := (to_screen * Vector2(cells.end * TerrainMap.CELL)).round()
+	hud.preview_frame = Rect2(a, b - a)
 
 
 func _notification(what: int) -> void:
@@ -1046,27 +1069,76 @@ func _on_tapped(world_pos: Vector2) -> void:
 		var gap := grid.gap_near(world_pos, hud.selected_kind, GAP_TAP_TOLERANCE)
 		if gap.x >= 0:
 			cell = gap
-			id = 0
-	if id != 0:
-		hud.message = "Tu stoi %s" % BuildingTypes.NAMES[grid.kinds[id]]
+	# dotknięcie tylko pokazuje albo przenosi podgląd; zlecenie idzie po Buduj (#509, ADR 0039)
+	_preview = BuildPreview.new(cell, hud.selected_kind, length, hud.segment_vertical)
+	_refresh_preview()
+
+
+## Ramka i komunikat podglądu budowy w jego obecnym miejscu: koszt i czas, gdy budynek tu stanie,
+## albo powód, dla którego nie stanie (jak przy dawnej nieudanej próbie).
+func _refresh_preview() -> void:
+	_cursor = _preview.frame(grid)
+	var result := _preview.check(grid, economy, queue, research)
+	_cursor_ok = result == BuildQueue.Result.OK
+	if _cursor_ok:
+		hud.message = build_message(_preview.kind, grid.ruler_perk, _preview.length)
 	else:
-		var kind := hud.selected_kind
-		var result := queue.order_build(grid, economy, cell, kind, _now_ms(), research, length, hud.segment_vertical)
-		_cursor_ok = result == BuildQueue.Result.OK
-		# przy nieudanej próbie ramka ma kształt pierwszego wariantu (np. pionowej bramy)
-		_cursor = grid.buildings[queue.placed_id] if _cursor_ok else grid.placement_candidates(cell, kind, true)[0]
-		if length > 1:
-			# odcinek wału albo palisady (#371): ramka na wszystkie kratki od dotkniętej
-			_cursor = Rect2i(cell, Vector2i(1, length) if hud.segment_vertical else Vector2i(length, 1))
-		if _cursor_ok:
-			hud.message = "Budowa: %s, %s" % [BuildingTypes.NAMES[kind], Hud.format_time(queue.orders.back().duration_ms)]
-			_save()
-		elif result == BuildQueue.Result.NEEDS_TECH:
-			hud.message = _tech_hint(kind)
-		elif result == BuildQueue.Result.NO_PLACE and _lacks_water(cell, kind):
-			hud.message = WATER_HINT % BuildingTypes.NAMES[kind]
-		else:
-			hud.message = queue.message(result)
+		hud.message = _build_problem(result, _preview)
+	queue_redraw()
+
+
+## Komunikat, dlaczego budynek z podglądu `p` nie stanie z wynikiem `result`.
+func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
+	var blocker := p.blocker(grid)
+	if blocker != 0:
+		return "Tu stoi %s" % BuildingTypes.NAMES[grid.kinds[blocker]]
+	if result == BuildQueue.Result.NEEDS_TECH:
+		return _tech_hint(p.kind)
+	if result == BuildQueue.Result.NO_PLACE and _lacks_water(p.anchor, p.kind):
+		return WATER_HINT % BuildingTypes.NAMES[p.kind]
+	return queue.message(result)
+
+
+## Strzałka podglądu (#509): o kratkę w kierunku `dir`, w granicach mapy.
+func _on_preview_moved(dir: Vector2i) -> void:
+	if _preview == null:
+		return
+	_tick()
+	if _preview.move(dir, grid):
+		_refresh_preview()
+	else:
+		hud.message = PREVIEW_EDGE_MESSAGE
+
+
+## Buduj w podglądzie (#509): zlecenie w miejscu podglądu z dotychczasowymi regułami i kosztem.
+## Po udanym zleceniu podgląd znika, a ramka zostaje na placu budowy; po nieudanym zostaje podgląd.
+func _on_preview_confirmed() -> void:
+	if _preview == null:
+		return
+	_tick()
+	var p := _preview
+	var result := queue.order_build(grid, economy, p.anchor, p.kind, _now_ms(), research, p.length, p.vertical)
+	if result != BuildQueue.Result.OK:
+		_refresh_preview()
+		hud.message = _build_problem(result, p)
+		return
+	_preview = null
+	_cursor_ok = true
+	_cursor = grid.segment_rect(queue.placed_id)
+	hud.message = "Budowa: %s, %s" % [BuildingTypes.NAMES[p.kind], Hud.format_time(queue.orders.back().duration_ms)]
+	_save()
+	queue_redraw()
+
+
+## Anuluj w podglądzie (#509): zamyka podgląd, tryb budowy zostaje.
+func _on_preview_discarded() -> void:
+	_close_preview()
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length())
+
+
+func _close_preview() -> void:
+	_preview = null
+	_cursor = Rect2i()
 	queue_redraw()
 
 
@@ -1079,6 +1151,7 @@ static func _build_time(kind: int, level: int, perk: int = RulerPerks.Perk.NONE)
 func _on_build_panel_opened() -> void:
 	_tick()
 	_selected_id = 0
+	_close_preview()
 	build_panel.ruler_perk = grid.ruler_perk
 	hud.hide_card()
 	hud.overlay = true
@@ -1090,6 +1163,7 @@ func _on_build_panel_opened() -> void:
 
 ## Postaw z panelu budowy: tryb budowy z wybranym budynkiem, kolejne dotknięcia mapy go stawiają.
 func _on_place_requested(kind: int) -> void:
+	_close_preview()
 	hud.overlay = false
 	hud.selected_kind = kind
 	hud.set_building(true)
@@ -1150,7 +1224,7 @@ func _deselect() -> void:
 
 ## Zmiana długości albo orientacji odcinka (#371): koszt i czas w komunikacie, bez starej ramki.
 func _on_segment_changed() -> void:
-	_cursor = Rect2i()
+	_close_preview()
 	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length())
 	queue_redraw()
 
@@ -1159,7 +1233,7 @@ func _on_segment_changed() -> void:
 func _on_build_mode_changed(building: bool) -> void:
 	_selected_id = 0
 	hud.hide_card()
-	_cursor = Rect2i()
+	_close_preview()
 	if not building:
 		hud.message = DEFAULT_MESSAGE
 	queue_redraw()
@@ -3107,6 +3181,7 @@ func _tutorial_ui() -> TutorialHints.Ui:
 	ui.build_selected = build_panel.selected
 	ui.building = hud.building
 	ui.selected_kind = hud.selected_kind
+	ui.preview_open = _preview != null
 	ui.card_open = hud.is_card_open()
 	ui.card_recruit = hud.card_recruit and not hud.card_generals
 	ui.recruit_units = recruit_panel.units()
