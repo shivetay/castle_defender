@@ -9,7 +9,7 @@ Rekomendacja: **Godot 4 (GDScript)**, eksport na Androida, cała grafika rysowan
 | Grafika | `_draw()`, `Image.set_pixel()`, `ImageTexture` generowane przy starcie | Zero zewnętrznych assetów: każdy budynek to funkcja rysująca piksele z palety |
 | Pixelart | Viewport 320×180, skalowanie całkowite, filtr `Nearest` | Ostre piksele na każdym ekranie |
 | Mapa zamku | `TileMapLayer` z kafelkami generowanymi proceduralnie | Siatka budowy, warstwy |
-| Dźwięk | Krótkie próbki WAV w `assets/sfx/` (klik, powiadomienie; [[ADR/0031-dzwiek-z-plikow-wav\|ADR 0031]]) | Każdy plik ze źródłem i licencją |
+| Dźwięk | Krótkie próbki WAV w `assets/sfx/` (klik, powiadomienie, pętla gwaru zamku; [[ADR/0031-dzwiek-z-plikow-wav\|ADR 0031]]) | Każdy plik ze źródłem i licencją |
 | Zapis | `FileAccess` + JSON w `user://` | Prosty, offline |
 | Testy | Godot Remote Debug przez USB/Wi-Fi | Podgląd na telefonie jednym kliknięciem |
 

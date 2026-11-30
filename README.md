@@ -828,7 +828,11 @@ w sekcji „Następny etap”.
   i dźwięk powiadomienia przy zdarzeniach z czasu gry (koniec budowy, badania i szkolenia, głód, raport zwiadu,
   sprawdzenie szczelności, wynik ataku, okienko o nowych atakach). Seria w odstępie poniżej 600 ms daje jeden dźwięk.
   Próbki to pliki WAV w `assets/sfx/` z `tools/make_sfx.py` (CC0), do podmiany na nagrania. Przełącznik Dźwięk: wł./wył.
-  w Ustawieniach zostaje w profilu gracza. Gwar zamku to #476.
+  w Ustawieniach zostaje w profilu gracza.
+- Gwar zamku (#476, `SoundFx`): pętla 8 s (`assets/sfx/ambient.wav`: wiatr, pomruk tłumu, głosy, stuk kowala)
+  na szynie `Ambient`, 12 dB ciszej. Płynnie (0,5 s) wchodzi po „Graj” i milknie w bitwie, powtórce i ataku,
+  w panelach nakładkowych, gdy aplikacja jest w tle, i po wyłączeniu Dźwięku. Warstwy zależne od budynków,
+  epoki i pory dnia to osobny krok.
 - Strażnica (`BuildingTypes.Kind.WATCHTOWER`, #177): budynek PvE 2×2, czatownia na słupach z drabiną.
   Stoi od startu przy Dworze (z kratką odstępu od Dworu i donżonu), jest jedna, nie da się jej rozebrać
   i ma jeden poziom (`BuildingTypes.has_levels`, decyzja właścicielki); starsze zapisy dostają ją przy
