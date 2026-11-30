@@ -6,8 +6,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
-## Najnowsze tabele czasu poziomu 1 i wymaganych technologii (#462: Węglarz i Kopalnia rudy).
-const MILL_MIGRATION := "res://supabase/migrations/20261129160000_iron_producers.sql"
+## Najnowsze tabele czasu poziomu 1 i wymaganych technologii (#463: Kuźnia).
+const MILL_MIGRATION := "res://supabase/migrations/20261130120000_forge.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 const K := BuildingTypes.Kind

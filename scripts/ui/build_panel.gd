@@ -32,6 +32,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.MILL: "Więcej żywności; przy rzece, od epoki II",
 	BuildingTypes.Kind.CHARCOAL_BURNER: "Od epoki III; węgiel idzie do Kopalni rudy",
 	BuildingTypes.Kind.ORE_MINE: "Od epoki III; żelazo dla ciężkich jednostek",
+	BuildingTypes.Kind.FORGE: "Od epoki III; broń z żelaza, bez żelaza stoi",
 	BuildingTypes.Kind.WAREHOUSE: "Większy limit drewna, kamienia i żywności",
 	BuildingTypes.Kind.DRY_MOAT: "Rów: wróg idzie w nim 2× wolniej",
 	BuildingTypes.Kind.MOUND: "Wieża przy nim strzela dalej, strzelcy +1",

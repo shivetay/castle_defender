@@ -4,7 +4,8 @@ extends RefCounted
 ## kolory wyłącznie z palet (wapień i dachówka z Palette.AGE_III, ciemne drewno i trawa wspólne z I–II),
 ## faktura z PixelCanvas.hash2. Od poziomu 11 rysują się tu: Wał (kamienna okładzina), Mur kurtynowy
 ## (Palisada), Brama z broną, Baszta czworoboczna (Wieża), Donżon (Wieża grodowa) i Fosa sucha z kamiennym dnem.
-## Tu rysują się też wytwórcy epoki III (#462): Węglarz z mielerzem i Kopalnia rudy ze sztolnią w wapieniu.
+## Tu rysują się też wytwórcy epoki III (#462): Węglarz z mielerzem i Kopalnia rudy ze sztolnią w wapieniu,
+## oraz Kuźnia z paleniskiem i kowadłem (#463).
 ## Rysunek dostaje poziom w epoce (1–5, czyli narastająco 11–15). Stany zniszczeń dokłada BuildingArt._apply_state;
 ## wyrwę w murach rysuje sam odcinek (jak w epoce I).
 @warning_ignore_start("integer_division")
@@ -16,9 +17,10 @@ const KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISA
 		BuildingTypes.Kind.TOWER, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.DRY_MOAT]
 
 
-## Wytwórcy epoki III (#462): Węglarz i Kopalnia rudy. Stoją tylko od poziomu 11, więc rysują się tu na każdym
+## Wytwórcy epoki III (#462, #463): Węglarz, Kopalnia rudy i Kuźnia. Stoją tylko od poziomu 11, więc rysują się tu na każdym
 ## poziomie (poziom w epoce 1–5).
-const PRODUCER_KINDS: Array[int] = [BuildingTypes.Kind.CHARCOAL_BURNER, BuildingTypes.Kind.ORE_MINE]
+const PRODUCER_KINDS: Array[int] = [BuildingTypes.Kind.CHARCOAL_BURNER, BuildingTypes.Kind.ORE_MINE,
+		BuildingTypes.Kind.FORGE]
 
 
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj, z własnym rysunkiem na każdy poziom.
@@ -44,6 +46,8 @@ static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, s
 			_draw_charcoal_burner(img, level)
 		BuildingTypes.Kind.ORE_MINE:
 			_draw_ore_mine(img, level)
+		BuildingTypes.Kind.FORGE:
+			_draw_forge(img, level)
 
 
 ## Cios wapienia: jasne tło z rzadką spoiną i jaśniejszym kamieniem (hash2), stały dla położenia.
@@ -368,3 +372,48 @@ static func _draw_ore_mine(img: Image, level: int) -> void:
 	if level == 5:
 		PixelCanvas.roof_hip(img, Rect2i(1, 9, 5, 5), Palette.ROOF_TILE_RED, Palette.WOOD[0])
 		PixelCanvas.pennant(img, Vector2i(3, 9), Palette.AGE_III_ACCENT)
+
+
+## Kuźnia (2×2, #463): klepisko z kamiennym paleniskiem, w którym jarzy się żar (akcent epoki I i strzecha
+## jako płomień), i kowadło. Poziomy: 1 palenisko i kowadło na klepisku, 2 kamienna szopa kowalska pod dachem
+## z ciemnego drewna, 3 komin z dymem, 4 stojak z halabardami i mieczem, 5 dach z dachówki i proporzec epoki III.
+static func _draw_forge(img: Image, level: int) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	# klepisko przed kuźnią
+	for y in range(7, h - 1):
+		for x in range(1, w - 1):
+			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[1], Palette.EARTH[0]))
+	if level >= 2:
+		var shed := Rect2i(1, 1, 10, 7)
+		for y in range(shed.position.y, shed.end.y):
+			for x in range(shed.position.x, shed.end.x):
+				PixelCanvas.px(img, x, y, _ashlar(x, y, 359))
+		var ramp: Array[Color] = [Palette.WOOD[0], Palette.WOOD[1], Palette.WOOD[2]]
+		PixelCanvas.roof_gable(img, shed, true, Palette.ROOF_TILE_RED if level == 5 else ramp, Palette.WOOD[0], 361)
+	if level >= 3:
+		PixelCanvas.chimney(img, Vector2i(8, 2))
+		# dym znad komina: rzadkie szare piksele w prawo w górę
+		for p: Vector2i in [Vector2i(10, 2), Vector2i(10, 1), Vector2i(11, 0)]:
+			PixelCanvas.px(img, p.x, p.y, Palette.LIMESTONE[0])
+	# palenisko: krąg z kamieni, w środku żar
+	var hearth := Rect2i(2, 9, 5, 4)
+	PixelCanvas.rect(img, hearth, Palette.LIMESTONE[0])
+	PixelCanvas.rect(img, hearth.grow(-1), Palette.ACCENT)
+	PixelCanvas.px(img, hearth.position.x + 2, hearth.position.y + 1, Palette.THATCH[1])
+	PixelCanvas.px(img, hearth.position.x + 1, hearth.position.y + 2, Palette.SHADOW)
+	# kowadło: ciemna stal na pieńku
+	PixelCanvas.rect(img, Rect2i(8, 11, 4, 1), Palette.SHADOW)
+	PixelCanvas.px(img, 12, 11, Palette.STONE[0])
+	PixelCanvas.rect(img, Rect2i(9, 12, 2, 1), Palette.WOOD[1])
+	if level >= 4:
+		# stojak z bronią przy prawej krawędzi: drzewca halabard z ostrzami i miecz
+		for i in 2:
+			var x := w - 3 + i
+			PixelCanvas.rect(img, Rect2i(x, 6, 1, 7), Palette.WOOD[1])
+			PixelCanvas.px(img, x, 5, Palette.LIMESTONE[3])
+		PixelCanvas.rect(img, Rect2i(w - 4, 12, 3, 1), Palette.WOOD[0])
+		PixelCanvas.rect(img, Rect2i(w - 5, 8, 1, 4), Palette.LIMESTONE[2])
+		PixelCanvas.px(img, w - 5, 12, Palette.WOOD[0])
+	if level == 5:
+		PixelCanvas.pennant(img, Vector2i(2, 1), Palette.AGE_III_ACCENT)
