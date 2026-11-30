@@ -69,6 +69,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 | Migracja | Issue | Uwagi |
 |---|---|---|
 | `20261201090000_economy_credit_exact` | #515 | wgrać zaraz po merge'u: odblokowuje graczy z `economy_too_fast` |
+| `20261201120000_water_moat` | #446 | wgrać przed wydaniem klienta z Fosą wodną (rodzaj 39); starszy klient działa dalej |
 
 Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR),
 a po wgraniu usuń.
