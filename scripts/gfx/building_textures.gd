@@ -35,19 +35,19 @@ static func key(kind: int, level: int, state: int, mask: int, vertical: bool = f
 
 ## Klucz cache dla wariantu po sprowadzeniu parametrów do tych, od których zależy rysunek.
 static func _key_of(kind: int, level: int, state: int, mask: int, vertical: bool, lean: int, cells: Vector2i) -> int:
-	var m := mask if BuildingTypes.is_wall(kind) else 0
+	var m := mask if BuildingTypes.has_mask(kind) else 0
 	var v := vertical and kind == BuildingTypes.Kind.GATE
 	var lv := art_level(level, kind)
 	var ln := lean if BuildingArt.can_lean(kind) and lv >= 1 else 0
 	return key(kind, lv, state, m, v, ln, cells)
 
 
-## Tekstura budynku. Maska N/E/S/W liczy się tylko dla wału i palisady, `vertical` tylko dla bramy.
+## Tekstura budynku. Maska N/E/S/W liczy się tylko dla wału, palisady i Fosy wodnej (#446), `vertical` tylko dla bramy.
 ## `lean`: przybudówka przy murze (BuildingArt.Lean, #149), tylko dla rodzajów z BuildingArt.can_lean.
 ## `cells`: obrys budynku w kratkach (BuildGrid.cells_of, #340); zero to rozmiar rodzaju.
 func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTACT, mask: int = 0,
 		vertical: bool = false, lean: int = 0, cells: Vector2i = Vector2i.ZERO) -> ImageTexture:
-	var m := mask if BuildingTypes.is_wall(kind) else 0
+	var m := mask if BuildingTypes.has_mask(kind) else 0
 	var v := vertical and kind == BuildingTypes.Kind.GATE
 	var lv := art_level(level, kind)
 	var ln := lean if BuildingArt.can_lean(kind) and lv >= 1 else 0
@@ -109,6 +109,7 @@ static func _accent_of(img: Image, x: int, y: int, size: Vector2i) -> int:
 ## Razem z teksturami rysuje ich cienie (#150), żeby pierwszy widok zamku nie przycinał.
 func warm_up() -> void:
 	for kind in BuildingTypes.count():
+		# Fosa wodna (#446) stoi od poziomu 11, więc jej 16 masek nie rysuje się z góry (tylko wał i palisada)
 		var masks := 16 if BuildingTypes.is_wall(kind) else 1
 		for level in range(0, BuildingTypes.MAX_LEVEL + 1):
 			for mask in masks:

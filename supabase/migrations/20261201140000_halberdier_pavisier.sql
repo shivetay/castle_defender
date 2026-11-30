@@ -1,9 +1,9 @@
--- Ciężkie jednostki epoki III na żelazie (#466, ADR 0037): Pawężnik i Halabardnik oraz technologia A23 Halabarda.
+-- Ciężkie jednostki epoki III na żelazie (#466, ADR 0038): Pawężnik i Halabardnik oraz technologia A23 Halabarda.
 --
 -- Nowe rodzaje jednostek mają indeksy 16 (Pawężnik) i 17 (Halabardnik). Bez tej migracji zapis zamku z nimi
 -- odpada (`unit_count`, `unit_rules`), a koszt w towarach nie wchodzi do bilansu zbrojowni (ADR 0035).
 -- Ewolucja (Pawężnik zastępuje Tarczownika, Halabardnik Drużynnika) działa tylko w kliencie: serwer starszej
--- jednostki nie odrzuca, bo jest słabsza (ADR 0037). Starszy klient nie zna nowych jednostek ani A23, więc jego
+-- jednostki nie odrzuca, bo jest słabsza (ADR 0038). Starszy klient nie zna nowych jednostek ani A23, więc jego
 -- zapisy przechodzą jak dotąd. Nowych danych o graczu nie ma.
 --
 -- Każda funkcja to najnowsza wersja z wcześniejszych migracji z dopisanymi jednostkami albo drzewkiem.

@@ -6,8 +6,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
-## Najnowsze tabele czasu poziomu 1 i wymaganych technologii (#465: Warsztat kuszniczy).
-const MILL_MIGRATION := "res://supabase/migrations/20261130210000_crossbow_workshop.sql"
+## Najnowsze tabele czasu poziomu 1 i wymaganych technologii (#446: Fosa wodna).
+const MILL_MIGRATION := "res://supabase/migrations/20261201130000_water_moat.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 const K := BuildingTypes.Kind
@@ -43,13 +43,14 @@ func test_server_time_constants_match_game() -> bool:
 	assert_true(balance.contains("(array%s)[p_level]" % str(BuildConfig.TIME_MULT)), "krzywa w funkcji")
 	assert_eq(BuildConfig.TIME_MULT.size(), Ages.MAX_TOTAL_LEVEL, "krzywa przez wszystkie poziomy")
 	var forts := str(BuildConfig.FORT_KINDS).replace("[", "(").replace("]", ")")
-	assert_true(balance.contains("FORT_KINDS = %s" % str(BuildConfig.FORT_KINDS)), "umocnienia w komentarzu")
+	# lista umocnień od #446 (Fosa wodna) w najnowszej wersji `private.build_time_ms`
+	assert_true(mill.contains("FORT_KINDS = %s" % str(BuildConfig.FORT_KINDS)), "umocnienia w komentarzu")
 	assert_true(balance.contains("FORT_TIME_PERCENT = %d" % BuildConfig.FORT_TIME_PERCENT),
 			"połowa czasu w komentarzu")
 	# epoka III (poziomy 11–15), potem epoka II (6–10): mnożnik umocnienia z ostatniego poziomu poprzedniej epoki
 	for age: int in [2, 1]:
 		var top_level := age * Ages.LEVELS_PER_AGE
-		assert_true(balance.contains("when p_kind in %s and p_level > %d" % [forts, top_level]),
+		assert_true(mill.contains("when p_kind in %s and p_level > %d" % [forts, top_level]),
 				"umocnienia epoki %d w funkcji" % (age + 1))
 		assert_true(balance.contains("then %d + ((array%s)[p_level] - %d) * %d / 100" % [
 				BuildConfig.time_mult(K.RAMPART, top_level), str(BuildConfig.TIME_MULT),

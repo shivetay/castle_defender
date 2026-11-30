@@ -11,7 +11,7 @@ Tekstury generuj raz i cache’uj (`ImageTexture`); nie rysuj przez `set_pixel` 
 | `pixel_canvas.gd` | Prymitywy (`hash2`, dachy, dithering, …) |
 | `building_art.gd` | Wygląd budynków (poziomy, zniszczenia, autotiling) |
 | `mvp_building_art.gd` / `age_ii_building_art.gd` | Budynki MVP z #35 i budynki epoki II z #102 (Młyn, #388) |
-| `age_iii_building_art.gd` | Kamienne budowle epoki III (#103) oraz Węglarz, Kopalnia rudy (#462), Kuźnia (#463), Płatnerz (#464) i Warsztat kuszniczy (#465) |
+| `age_iii_building_art.gd` | Kamienne budowle epoki III (#103) oraz Węglarz, Kopalnia rudy (#462), Kuźnia (#463), Płatnerz (#464), Warsztat kuszniczy (#465) i Fosa wodna (#446) |
 | `building_textures.gd` | Cache tekstur budynków, `warm_up()` |
 | `terrain_renderer.gd` | Tekstura terenu z mapy |
 | `portrait_art.gd` | Portret władcy w okręgu do HUD-u (#228) |

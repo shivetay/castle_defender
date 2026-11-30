@@ -62,8 +62,9 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_eq(ResearchConfig.research_building(code), K.MANOR, "%s bada Dwór" % code)
 		assert_true(not TechTree.effect(code).is_empty(), "%s ma opis" % code)
 	for code in AGE_THREE:
-		if code != "O6":
+		if code != "O6" and code != "O10":
 			assert_true(TechTree.effect(code).contains("efekt wkrótce"), "%s: efekt wejdzie w swoim tickecie" % code)
+	assert_true(not TechTree.effect("O10").contains("efekt wkrótce"), "O10 ma już efekt (Fosa wodna, #446)")
 	return true
 
 

@@ -140,7 +140,7 @@ static func recruits_now(kind: int, r: Recruitment, g: BuildGrid, res: Research,
 
 
 ## Jednostki do szkolenia w budynku `kind` (wszystkie przy -1). Jednostki epoki I bez wymagań
-## (Chłop) stoją na początku listy, bo od nich zaczyna się gra. Następca z ewolucji (ADR 0037) stoi
+## (Chłop) stoją na początku listy, bo od nich zaczyna się gra. Następca z ewolucji (ADR 0038) stoi
 ## zaraz za jednostką, którą zastępuje, więc zajmuje jej miejsce na liście.
 static func units_for(kind: int) -> Array[int]:
 	var out: Array[int] = []

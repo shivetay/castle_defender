@@ -401,7 +401,7 @@ func availability(unit: int, grid: BuildGrid, research: Research, age: int) -> R
 	return Result.OK
 
 
-## Czy jednostkę `unit` zastąpił już jej następca (UnitTypes.EVOLUTIONS, ADR 0037): następca jest
+## Czy jednostkę `unit` zastąpił już jej następca (UnitTypes.EVOLUTIONS, ADR 0038): następca jest
 ## z tej albo wcześniejszej epoki i ma zbadaną technologię. Budynek jest wspólny, więc go nie sprawdza.
 static func evolved(unit: int, research: Research, age: int) -> bool:
 	var next := UnitTypes.successor(unit)

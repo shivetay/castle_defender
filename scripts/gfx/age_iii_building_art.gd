@@ -6,7 +6,7 @@ extends RefCounted
 ## (Palisada), Brama z broną, Baszta czworoboczna (Wieża), Donżon (Wieża grodowa) i Fosa sucha z kamiennym dnem.
 ## Tu rysują się też wytwórcy epoki III (#462): Węglarz z mielerzem i Kopalnia rudy ze sztolnią w wapieniu,
 ## Kuźnia z paleniskiem i kowadłem (#463), Płatnerz ze stojakami na pancerze (#464) oraz Warsztat kuszniczy
-## z ławą i kuszami (#465).
+## z ławą i kuszami (#465). Fosa wodna (#446) stoi od poziomu 11 i rysuje się tu na każdym poziomie.
 ## Rysunek dostaje poziom w epoce (1–5, czyli narastająco 11–15). Stany zniszczeń dokłada BuildingArt._apply_state;
 ## wyrwę w murach rysuje sam odcinek (jak w epoce I).
 @warning_ignore_start("integer_division")
@@ -26,7 +26,8 @@ const PRODUCER_KINDS: Array[int] = [BuildingTypes.Kind.CHARCOAL_BURNER, Building
 
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj, z własnym rysunkiem na każdy poziom.
 static func draws(kind: int, level: int) -> bool:
-	return (Ages.of_level(level) >= 2 and KINDS.has(kind)) or (level >= 1 and PRODUCER_KINDS.has(kind))
+	return (Ages.of_level(level) >= 2 and KINDS.has(kind)) \
+			or (level >= 1 and (PRODUCER_KINDS.has(kind) or kind == BuildingTypes.Kind.WATER_MOAT))
 
 
 static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, state: int) -> void:
@@ -43,6 +44,8 @@ static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, s
 			_draw_keep(img, level)
 		BuildingTypes.Kind.DRY_MOAT:
 			_draw_moat(img, level)
+		BuildingTypes.Kind.WATER_MOAT:
+			_draw_water_moat(img, level, mask)
 		BuildingTypes.Kind.CHARCOAL_BURNER:
 			_draw_charcoal_burner(img, level)
 		BuildingTypes.Kind.ORE_MINE:
@@ -283,6 +286,53 @@ static func _draw_moat(img: Image, level: int) -> void:
 		var s := stakes[i]
 		PixelCanvas.px(img, s.x, s.y, Palette.LIMESTONE[3])  # okuty szpic
 		PixelCanvas.px(img, s.x, s.y + 1, Palette.WOOD[0])
+
+
+## Fosa wodna (#446): woda z palety, a od strony bez sąsiedniej fosy (bit maski `mask` nie ustawiony) skarpa
+## grubości 2 px. Poziomy: 1 ziemna skarpa, 2 skarpa z ciosów wapienia, 3 jaśniejsze fale, 4 jasna korona skarpy,
+## 5 zatopione pale przy brzegu.
+static func _draw_water_moat(img: Image, level: int, mask: int) -> void:
+	for y in CELL:
+		for x in CELL:
+			var col := PixelCanvas.dither(x, y, Palette.WATER[1], Palette.WATER[0])
+			if level >= 3 and (x + 3 * y) % 7 == 2:
+				col = Palette.WATER[2]
+			PixelCanvas.px(img, x, y, col)
+	if level >= 5:
+		for c: Vector2i in [Vector2i(2, 2), Vector2i(5, 2), Vector2i(2, 5), Vector2i(5, 5)]:
+			PixelCanvas.px(img, c.x, c.y, Palette.WOOD[0])
+	var sides: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]
+	for bit: int in sides:
+		if mask & bit:
+			continue
+		for i in CELL:
+			for depth in 2:
+				var c := _bank_cell(bit, i, depth)
+				PixelCanvas.px(img, c.x, c.y, _bank_color(level, c.x, c.y, depth))
+
+
+## Kratka skarpy przy boku `bit`: `i` wzdłuż boku, `depth` 0 przy krawędzi kratki, 1 bliżej wody.
+static func _bank_cell(bit: int, i: int, depth: int) -> Vector2i:
+	match bit:
+		BuildingTypes.N:
+			return Vector2i(i, depth)
+		BuildingTypes.S:
+			return Vector2i(i, CELL - 1 - depth)
+		BuildingTypes.W:
+			return Vector2i(depth, i)
+	return Vector2i(CELL - 1 - depth, i)
+
+
+## Kolor skarpy fosy wodnej: ziemia na poziomie 1, od poziomu 2 ciosy wapienia (spoina co 3 px), od poziomu 4
+## jasna korona przy krawędzi kratki.
+static func _bank_color(level: int, x: int, y: int, depth: int) -> Color:
+	if level < 2:
+		return Palette.EARTH[1] if depth == 0 else Palette.EARTH[0]
+	if level >= 4 and depth == 0:
+		return Palette.LIMESTONE[3]
+	if (x + y) % 3 == 0:
+		return Palette.LIMESTONE[1]
+	return Palette.LIMESTONE[2] if depth == 0 else Palette.LIMESTONE[0]
 
 
 ## Mielerz: kopiec z ziemi o promieniu `r` wokół `at`, okopcony od dołu i z ciemnym czopem na szczycie.

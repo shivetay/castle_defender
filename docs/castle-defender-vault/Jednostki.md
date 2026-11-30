@@ -32,8 +32,8 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kusznik | strzelcy | 45 | 16 | 7 | 2 | przebija pancerz, wolno przeładowuje | A8 | Strzelnica |
-| Pawężnik | piechota | 110 | 4 | 1 | 2 | stawia pawęż, osłania kuszników; zastępuje Tarczownika ([[ADR/0037-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0037]]) | A8 | Dom drużyny |
-| Halabardnik | piechota | 85 | 15 | 2 | 3 | silny przeciw konnicy i rycerzom; zastępuje Drużynnika ([[ADR/0037-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0037]]) | A23 | Dom drużyny |
+| Pawężnik | piechota | 110 | 4 | 1 | 2 | stawia pawęż, osłania kuszników; zastępuje Tarczownika ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]]) | A8 | Dom drużyny |
+| Halabardnik | piechota | 85 | 15 | 2 | 3 | silny przeciw konnicy i rycerzom; zastępuje Drużynnika ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]]) | A23 | Dom drużyny |
 
 ## Epoka IV — Zamek późnogotycki (1400–1550)
 

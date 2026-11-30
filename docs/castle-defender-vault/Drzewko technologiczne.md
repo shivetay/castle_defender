@@ -9,7 +9,7 @@
 - Koszt i czas badań rosną jak budowa (ok. 1,6× koszt i 2× czas na każdą kolejną technologię w epoce).
 - Kolumna „Wymaga” podaje kody technologii, które trzeba zbadać wcześniej. Technologii z wyższej epoki nie da się badać przed przejściem do niej ani bez odblokowanych prerequisite / blokujących.
 - Morale (0–100) wpływa na bitwę: przy morale poniżej 30 oddział wycofuje się sam, powyżej 80 dostaje +10% obrażeń.
-- W grze (#461): G22, G23, A48–A51, A8, U13, U2 i U3 są w drzewku z epoką i wymaganiami z tej notatki, ale bez efektów (opis z dopiskiem „efekt wkrótce”); budynki, jednostki, żelazo, ranni (U2, #108) i morale (U3, #391) wejdą w osobnych ticketach. Od #462 G22 odblokowuje Węglarza, a G23 Kopalnię rudy (żelazo jako towar w zbrojowni). Od #463 A48 odblokowuje Kuźnię (miecze i halabardy z żelaza). Od #466 A8 odblokowuje Pawężnika, a A23 Halabarda (wymaga A8) jest w drzewku i odblokowuje Halabardnika; obaj zastępują w rekrutacji Tarczownika i Drużynnika ([[ADR/0037-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0037]]).
+- W grze (#461): G22, G23, A48–A51, A8, U13, U2 i U3 są w drzewku z epoką i wymaganiami z tej notatki, ale bez efektów (opis z dopiskiem „efekt wkrótce”); budynki, jednostki, żelazo, ranni (U2, #108) i morale (U3, #391) wejdą w osobnych ticketach. Od #462 G22 odblokowuje Węglarza, a G23 Kopalnię rudy (żelazo jako towar w zbrojowni). Od #463 A48 odblokowuje Kuźnię (miecze i halabardy z żelaza). Od #466 A8 odblokowuje Pawężnika, a A23 Halabarda (wymaga A8) jest w drzewku i odblokowuje Halabardnika; obaj zastępują w rekrutacji Tarczownika i Drużynnika ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]]).
 
 ## Atak (A)
 
@@ -102,7 +102,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O7 | Brona i most zwodzony | III | nowa brama, zamyka się podczas ataku | O6 |
 | O8 | Baszta okrągła | III | budynek Baszta okrągła | O6 |
 | O9 | Machikuły | III | smoła i kamienie pod murem | O5, O6 |
-| O10 | Fosa wodna | III | budynek Fosa wodna, zatrzymuje wieże oblężnicze | O3, O6 |
+| O10 | Fosa wodna | III | budynek Fosa wodna: Taran jej nie przejedzie, piechota idzie wpław ([[ADR/0037-fosa-wodna-zatrzymuje-taran\|ADR 0037]]) | O3, O6 |
 | O26 | Odwody | III | zadanie obrony Rezerwa ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O6 |
 | O27 | Ostatnia linia | III | zadanie obrony Odwrót do donżonu ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O26 |
 | O11 | Otwory strzelnicze | IV | działa w basztach, budynek Baszta artyleryjska | A12 |
