@@ -11,6 +11,9 @@ const PATH := "res://config/supabase.json"
 
 var url := ""
 var key := ""
+## Identyfikator klienta OAuth typu Web z Google Cloud (#292): publiczny, trafia do tokenu ID jako `aud`
+## i musi być na liście klientów dostawcy Google w Supabase. Pusty: logowanie Google niedostępne.
+var google_web_client_id := ""
 
 
 static func load_from(path: String = PATH) -> SupabaseConfig:
@@ -26,6 +29,8 @@ static func parse(text: String) -> SupabaseConfig:
 		var d := data as Dictionary
 		c.url = str(d.get("url", "")).strip_edges().trim_suffix("/")
 		c.key = str(d.get("publishable_key", "")).strip_edges()
+		var client_id := str(d.get("google_web_client_id", "")).strip_edges()
+		c.google_web_client_id = client_id if is_google_client_id(client_id) else ""
 	return c
 
 
@@ -38,6 +43,12 @@ func is_ready() -> bool:
 ## Dawnych kluczy JWT nie przyjmujemy, więc klucz `service_role` w tej postaci też nie przejdzie.
 static func is_client_key(k: String) -> bool:
 	return k.begins_with("sb_publishable_") and k.length() > 15
+
+
+## Publiczny identyfikator klienta OAuth (`….apps.googleusercontent.com`); sekret klienta
+## (`GOCSPX-…`) i inne teksty odpadają, nawet gdyby trafiły do pliku.
+static func is_google_client_id(id: String) -> bool:
+	return id.ends_with(".apps.googleusercontent.com") and id.length() > 27 and not id.contains(" ")
 
 
 ## JSON bez wpisów w logu przy błędzie (odpowiedzi serwera i pliki nie trafiają do logów); null, gdy zepsuty.

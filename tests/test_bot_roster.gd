@@ -148,6 +148,21 @@ func test_unlocking() -> bool:
 	return true
 
 
+## #489: na ekranie szerszym niż 320 px wybór Wyprawy od razu bierze pełną szerokość. Zmiana granic
+## przerysowuje panel (wcześniej pierwsze rysowanie szło z 320 px aż do dotknięcia „Planuj”).
+func test_picker_fits_wide_view_at_once() -> bool:
+	var picker := BotPicker.new()
+	var wide := Vector2(400, 180)
+	var b := Hud.content_bounds(wide, Rect2())
+	assert_true(picker.content_right < b.y, "domyślne granice węższe niż szeroki widok")
+	assert_true(picker.fit_bounds(wide, Rect2()), "zmiana granic zgłasza przerysowanie")
+	assert_eq(picker.content_left, b.x, "lewa granica z widoku")
+	assert_eq(picker.content_right, b.y, "prawa granica z widoku")
+	assert_true(not picker.fit_bounds(wide, Rect2()), "te same granice: bez przerysowania")
+	picker.free()
+	return true
+
+
 ## Ekran wyboru: siatka 5×4 mieści się między paskami, dotknięcia trafiają w kafelki i przyciski,
 ## a opis każdego zamku mieści się na 320 px (#312: od razu pełna lista, bez zwartego panelu).
 func test_picker_layout() -> bool:

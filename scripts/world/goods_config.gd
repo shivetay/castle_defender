@@ -6,7 +6,7 @@ extends RefCounted
 ## notatki. Epoki I–II nie zużywają metalu. Od epoki III (#462) Węglarz robi węgiel drzewny, a Kopalnia rudy
 ## żelazo; oba to towary w zbrojowni (nie surowce z paska, nie da się ich złupić). Kuźnia (#463) robi z żelaza
 ## i drewna tylko broń: miecze i halabardy, a Płatnerz (#464) z żelaza i skóry pancerze: kolczugi i zbroje płytowe.
-## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0032).
+## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
 ## i tempa są tymczasowe. Budynki wytwórców przypisuje PRODUCER_KINDS (#90).
@@ -98,7 +98,7 @@ const RECIPES: Array = [
 	## Na pełnym tempie zjada 16–24 żelaza na godzinę, czyli więcej, niż daje jedna Kopalnia (świadomie).
 	["forge", 1, 1, {R.WOOD: 1}, {G.IRON: 1}, {G.SWORD: 1}, {}],
 	["forge", 1, 1, {R.WOOD: 3}, {G.IRON: 1}, {G.HALBERD: 1}, {}],
-	## Płatnerz (#464, ADR 0032): pancerze z żelaza i skóry, bez złota, oba od pierwszego poziomu, 8–12 na godzinę
+	## Płatnerz (#464, ADR 0033): pancerze z żelaza i skóry, bez złota, oba od pierwszego poziomu, 8–12 na godzinę
 	## każdy. Na pełnym tempie zjada 40–60 żelaza na godzinę (więcej, niż daje jedna Kopalnia, świadomie).
 	["armorer", 1, 1, {}, {G.IRON: 2, G.LEATHER: 1}, {G.CHAIN_MAIL: 1}, {}],
 	["armorer", 1, 1, {}, {G.IRON: 3, G.LEATHER: 1}, {G.PLATE_ARMOR: 1}, {}],

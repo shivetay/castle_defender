@@ -24,6 +24,11 @@ build/
 /tools/android/push_plugin/.gradle/
 /tools/android/push_plugin/local.properties
 
+# Wtyczka Android DunholdGoogle (#292): wynik budowy Gradle
+/tools/android/google_plugin/build/
+/tools/android/google_plugin/.gradle/
+/tools/android/google_plugin/local.properties
+
 # Python
 __pycache__/
 

@@ -1,4 +1,4 @@
-# ADR 0032: Wytwórcy nie zużywają złota; Płatnerz robi pancerze z żelaza i skóry
+# ADR 0033: Wytwórcy nie zużywają złota; Płatnerz robi pancerze z żelaza i skóry
 
 - **Status:** przyjęty
 - **Data:** 2026-11-30

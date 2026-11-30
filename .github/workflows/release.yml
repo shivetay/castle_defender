@@ -3,10 +3,10 @@ name: Wydanie
 # Po wypchnięciu tagu vX.Y.Z: testy, debug APK i GitHub Release z opisem z CHANGELOG.md, a do tego
 # podpisany AAB do Google Play (com.shivetay.dunhold) jako artefakt, jeśli są sekrety klucza wysyłania.
 # Z tagu i ręcznie także pack weryfikacji bitew verify_<sim_version>.pck dla workera na serwerze.
-# Push na main i uruchomienie ręczne (workflow_dispatch) budują samo APK jako artefakt, bez Release.
+# Uruchomienie ręczne (workflow_dispatch) buduje APK, AAB i pack jako artefakty, bez Release.
+# Push na main nie buduje niczego: testy przy każdym pushu i PR robi ci.yml.
 on:
   push:
-    branches: [main]
     tags: ["v*.*.*"]
   workflow_dispatch:
 
@@ -62,6 +62,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
         run: bash .github/scripts/supabase_config.sh
 
       - uses: gradle/actions/setup-gradle@v4
@@ -73,6 +74,10 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: bash .github/scripts/build_push_plugin.sh
+
+      # Logowanie Google (#292): AAR bez sekretów (identyfikator klienta jest w config/supabase.json).
+      - name: Wtyczka logowania Google (AAR)
+        run: bash .github/scripts/build_google_plugin.sh
 
       - name: Eksport APK
         run: |
@@ -225,6 +230,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
         run: bash .github/scripts/supabase_config.sh
 
       - uses: gradle/actions/setup-gradle@v4
@@ -237,6 +243,10 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: bash .github/scripts/build_push_plugin.sh
+
+      - name: Wtyczka logowania Google (AAR)
+        if: steps.keys.outputs.ok == 'true'
+        run: bash .github/scripts/build_google_plugin.sh
 
       - name: Eksport AAB
         if: steps.keys.outputs.ok == 'true'

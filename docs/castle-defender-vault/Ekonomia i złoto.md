@@ -14,7 +14,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 ## Jak jest dziś w kodzie
 
 - Złoto to czwarty surowiec: 50 na start, łup z PvP, nagrody za boty (`20 + 10 × bot_idx`, [[ADR/0015-postep-kampanii-botow-na-serwerze|ADR 0015]]), fale PvE (razem 125, raz na konto, [[ADR/0024-fale-pve-limit-ekonomiczny|ADR 0024]]), darmowe oferty w Targu (do 100 na ofertę, [[ADR/0014-sklep-darmowe-oferty-z-odnowieniem|ADR 0014]]) i poczta władcy (do 500, [[ADR/0025-poczta-wladcy|ADR 0025]]).
-- Złoto nie ma limitu magazynu i w MVP nie produkuje go żaden budynek. Wytwórcy (łańcuch towarów) go nie zużywają ([[ADR/0032-wytworcy-nie-zuzywaja-zlota|ADR 0032]]).
+- Złoto nie ma limitu magazynu i w MVP nie produkuje go żaden budynek. Wytwórcy (łańcuch towarów) go nie zużywają ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]).
 - Jedyny wydatek to rekrutacja i awans generałów (50 / 80 / 150, tymczasowe, [[Władca i generałowie]]). Żołnierze nie kosztują złota ([[Balans]]).
 - Serwer pilnuje pokrycia złota (`private.ruler_gold_left`): zapis zamku z większą ilością złota, niż dały źródła zapisane na serwerze, dostaje odmowę `gold_unbacked`.
 

@@ -41,7 +41,7 @@ enum Kind {
 	ORE_MINE,
 	## Kuźnia (#463, A48): broń z żelaza (miecze, halabardy) z żelaza i drewna; od poziomu 11 jak wytwórcy wyżej.
 	FORGE,
-	## Płatnerz (#464, A49): kolczugi i zbroje płytowe z żelaza i skóry, bez złota (ADR 0032); od poziomu 11.
+	## Płatnerz (#464, A49): kolczugi i zbroje płytowe z żelaza i skóry, bez złota (ADR 0033); od poziomu 11.
 	ARMORER,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.

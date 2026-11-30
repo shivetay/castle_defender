@@ -1,5 +1,5 @@
 extends TestCase
-## Płatnerz (#464, ADR 0032): wytwórca epoki III po A49 Płatnerstwo. Robi pancerze z żelaza i skóry, bez złota:
+## Płatnerz (#464, ADR 0033): wytwórca epoki III po A49 Płatnerstwo. Robi pancerze z żelaza i skóry, bez złota:
 ## kolczugi (Pawężnik, Halabardnik, #466) i zbroje płytowe (Rycerz konny, #469). Oba towary leżą w zbrojowni,
 ## a budynek stawia się od razu na poziomie 1 epoki III (narastająco 11, jak Kuźnia, #463). Serwer zna te same
 ## liczby (migracja `*_armorer.sql`).
@@ -104,7 +104,7 @@ func test_goods() -> bool:
 	return true
 
 
-## ADR 0032: żaden wytwórca nie zużywa ani nie daje złota.
+## ADR 0033: żaden wytwórca nie zużywa ani nie daje złota.
 func test_no_producer_uses_gold() -> bool:
 	for row: Array in GoodsConfig.RECIPES:
 		assert_true(not (row[3] as Dictionary).has(R.GOLD), "%s: złoto nie jest wejściem" % row[0])
@@ -146,7 +146,7 @@ func test_no_iron_stops_armorer() -> bool:
 	assert_eq(g.amounts[G.PLATE_ARMOR], 4, "na zbroje zostało 14 żelaza")
 	assert_eq(g.amounts[G.IRON], 2, "2 żelaza za mało na zbroję")
 	assert_eq(g.amounts[G.LEATHER], 100 - 8 - 4, "1 skóra na sztukę")
-	assert_eq(e.amounts[R.GOLD], 100000, "złoto nietknięte (ADR 0032)")
+	assert_eq(e.amounts[R.GOLD], 100000, "złoto nietknięte (ADR 0033)")
 	return true
 
 

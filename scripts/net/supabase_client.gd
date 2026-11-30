@@ -70,6 +70,15 @@ signal shop_loaded(groups: Array[ShopNet.Group], ok: bool)
 signal shop_claimed(claim: Dictionary, error: String)
 ## Flagi z panelu admina (#280) przyszły z serwera (`ok`) albo pobranie się nie udało (zostają stare).
 signal flags_loaded(ok: bool)
+## Logowanie kontem Google (#292) skończyło się wynikiem `result` (GoogleAuth.Result): LINKED, gdy gość
+## jest już powiązany z Google (to samo konto), albo błąd. Konto i połączenie z serwerem się nie zmieniają.
+signal google_done(result: int)
+## Konto Google ma już innego gracza (inny zamek): klient ma jego sesję, ale czeka na decyzję gracza
+## (`accept_google_account` albo `reject_google_account`).
+signal google_conflict
+## Gracz przyjął konto Google z innym zamkiem: sesja i stan synchronizacji są już zapisane, a gra ma
+## się wczytać od nowa, żeby zamek wrócił z serwera.
+signal google_switched
 ## Poczta władcy (#411): wiadomości ze skrzynki albo `ok` = false (brak sieci, błąd).
 signal mail_loaded(messages: Array[MailNet.Message], ok: bool)
 ## Odbiór nagrody z poczty (#411): MailNet.parse_claim albo kod błędu (`error`, pusty przy sukcesie).
@@ -89,6 +98,8 @@ enum ScoutCall { NONE, SEND, REPORTS }
 enum ShopCall { NONE, CATALOG, CLAIM }
 ## Żądanie poczty w toku (#411).
 enum MailCall { NONE, INBOX, CLAIM, READ }
+## Żądanie logowania Google w toku (#292): powiązanie, logowanie innym kontem, wylogowanie odrzuconego.
+enum GoogleCall { NONE, LINK, SIGN_IN, LOGOUT }
 
 ## Kod błędu bez odpowiedzi serwera (brak sieci, przekroczony czas, 408, 5xx): żądanie można ponowić.
 const NETWORK_ERROR := "network"
@@ -165,6 +176,13 @@ var _flags_pending := false
 ## Najwcześniejsza następna próba pobrania flag (Time.get_ticks_msec), żeby błąd nie ponawiał co klatkę.
 var _flags_next_ticks := 0
 var _push_pending := false
+## Logowanie Google (#292) idzie osobnym połączeniem, żeby nie mieszać się z odświeżaniem sesji gościa.
+var _google: HTTPRequest
+var _google_call: int = GoogleCall.NONE
+var _google_token := ""
+var _google_nonce := ""
+## Sesja konta Google z innym zamkiem, czekająca na decyzję gracza (tylko w pamięci).
+var _google_pending: SupabaseSession
 ## Serwer odrzucił wersję gry: zamek nie idzie na serwer, dopóki nowe sprawdzenie tego nie zdejmie.
 var update_blocked := false
 var _castle_call: int = CastleCall.NONE
@@ -270,6 +288,10 @@ func _ready() -> void:
 	_push.timeout = TIMEOUT_S
 	add_child(_push)
 	_push.request_completed.connect(_on_push_completed)
+	_google = HTTPRequest.new()
+	_google.timeout = TIMEOUT_S
+	add_child(_google)
+	_google.request_completed.connect(_on_google_completed)
 	_flags_http = HTTPRequest.new()
 	_flags_http.timeout = TIMEOUT_S
 	add_child(_flags_http)
@@ -325,6 +347,121 @@ func connect_now() -> void:
 		_send(Call.REFRESH, REFRESH_PATH, {"refresh_token": session.refresh_token})
 	else:
 		_send(Call.SIGNUP, SIGNUP_PATH, {})
+
+
+# --- Konto Google (#292, ADR 0032) -------------------------------------------------------------
+
+## Czy konto gracza jest powiązane z logowaniem (Google), czyli nie jest już kontem gościa.
+func is_google_linked() -> bool:
+	return session != null and not session.is_anonymous
+
+
+## Wiąże konto z Google tokenem ID z wtyczki (`nonce` to surowy nonce, którego skrót dostał Google).
+## False, gdy nie ma połączenia z serwerem albo poprzednie logowanie jeszcze trwa.
+func link_google(id_token: String, nonce: String) -> bool:
+	if _google_call != GoogleCall.NONE or _google_pending != null or not is_online() or session == null:
+		return false
+	if id_token.is_empty() or nonce.is_empty():
+		return false
+	_google_token = id_token
+	_google_nonce = nonce
+	return _google_send(GoogleCall.LINK, GoogleAuth.TOKEN_PATH, GoogleAuth.link_body(id_token, nonce),
+			session.access_token)
+
+
+## Gracz przyjął konto Google z innym zamkiem: jego sesja zostaje na telefonie, a zamek tego konta
+## wróci z serwera jak po reinstalacji (CastleSync: restore_pending dla nowego konta).
+func accept_google_account() -> bool:
+	if _google_pending == null:
+		return false
+	if _pending != Call.NONE and _http != null:
+		# odświeżenie sesji gościa w toku nie może nadpisać nowej sesji
+		_http.cancel_request()
+	_pending = Call.NONE
+	session = _google_pending
+	_google_pending = null
+	if session.save(session_path) != OK:
+		push_warning("Nie udało się zapisać sesji konta na telefonie")
+	sync_state.player_id = session.user_id
+	sync_state.revision = -1
+	sync_state.force_push = false
+	sync_state.restore_pending = true
+	sync_state.save(sync_path)
+	_checked_user = ""
+	_base_revision = -1
+	_castle_hold = true  # do przeładowania nic nie idzie na serwer nowego konta
+	google_switched.emit()
+	return true
+
+
+## Gracz odrzucił konto Google z innym zamkiem: jego sesja odchodzi (wylogowanie), gość zostaje.
+func reject_google_account() -> void:
+	if _google_pending == null:
+		return
+	var token := _google_pending.access_token
+	_google_pending = null
+	_google_send(GoogleCall.LOGOUT, GoogleAuth.LOGOUT_PATH, {}, token)
+
+
+func _google_send(call: int, path: String, body: Dictionary, token: String) -> bool:
+	_google_call = call
+	if fake_transport:
+		sent_requests.append({"call": call, "path": path, "body": body, "token": token})
+		return true
+	if _google == null:
+		_google_call = GoogleCall.NONE
+		return false
+	var err := _google.request(config.url + path, headers_for(config.key, token), HTTPClient.METHOD_POST,
+			JSON.stringify(body))
+	if err != OK:
+		handle_google(call, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_google_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	handle_google(_google_call, result, code, body.get_string_from_utf8())
+
+
+## Obsługa odpowiedzi logowania Google (bez sieci, wołana też z testów). Błędy nie zmieniają stanu
+## połączenia ani sesji gościa; odpowiedzi i tokenów nie logujemy.
+func handle_google(call: int, result: int, code: int, body: String) -> void:
+	_google_call = GoogleCall.NONE
+	if call == GoogleCall.LOGOUT or call == GoogleCall.NONE:
+		return
+	var outcome := outcome_of(result, code)
+	if outcome == Outcome.NETWORK:
+		_google_finish(GoogleAuth.Result.NETWORK)
+		return
+	if outcome == Outcome.REJECTED:
+		if call == GoogleCall.LINK and GoogleAuth.identity_taken(code, body):
+			# konto Google ma już gracza: logujemy się nim, a decyzja należy do gracza
+			_google_send(GoogleCall.SIGN_IN, GoogleAuth.TOKEN_PATH,
+					GoogleAuth.sign_in_body(_google_token, _google_nonce), "")
+			return
+		_google_finish(GoogleAuth.Result.FAILED)
+		return
+	var data: Variant = SupabaseConfig.parse_json(body)
+	var s: SupabaseSession = SupabaseSession.from_auth_response(data as Dictionary, _now()) \
+			if data is Dictionary else null
+	if s == null:
+		_google_finish(GoogleAuth.Result.FAILED)
+		return
+	if call == GoogleCall.SIGN_IN and session != null and s.user_id != session.user_id:
+		_google_token = ""
+		_google_nonce = ""
+		_google_pending = s
+		google_conflict.emit()
+		return
+	session = s
+	if session.save(session_path) != OK:
+		push_warning("Nie udało się zapisać sesji konta na telefonie")
+	_google_finish(GoogleAuth.Result.LINKED)
+
+
+func _google_finish(result: int) -> void:
+	_google_token = ""
+	_google_nonce = ""
+	google_done.emit(result)
 
 
 ## Nagłówki zapytań do REST API w imieniu gracza (#23): klucz publishable i token konta.

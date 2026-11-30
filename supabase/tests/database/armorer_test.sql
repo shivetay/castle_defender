@@ -2,7 +2,7 @@
 -- Kryteria: Płatnerz (rodzaj 37, A49) kosztuje i buduje się od poziomu 11 z krzywej gry, poziomów 1–10 nie ma,
 -- wymaga A49; kolczuga (26) i zbroja płytowa (27) są towarami zbrojowni (28 towarów, zapis starszego klienta z 22,
 -- 24 albo 26 dalej przechodzi), ich przyrost ogranicza tempo przepisów, a Płatnerz nie zużywa surowców z paska
--- ani złota (ADR 0032). Te same liczby liczy `tests/test_armorer.gd`. Właściciel zapisuje swój zamek z Płatnerzem
+-- ani złota (ADR 0033). Te same liczby liczy `tests/test_armorer.gd`. Właściciel zapisuje swój zamek z Płatnerzem
 -- i pancerzami, obcy gracz cudzego
 -- nie zmieni, a gracz nie woła funkcji serwera. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
@@ -56,7 +56,7 @@ select is((select array[min(rate) filter (where good = 26), min(rate) filter (wh
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 37, 13, 0, 0, 2, 2]]}}')),
   '{10, 10}'::bigint[], 'tempo Płatnerza III.3: 10 kolczug i 10 zbroi na godzinę');
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 37, 15, 0, 0, 2, 2]]}}'),
-  '{0, 0, 0, 0}'::bigint[], 'Płatnerz nie zużywa surowców z paska ani złota (ADR 0032)');
+  '{0, 0, 0, 0}'::bigint[], 'Płatnerz nie zużywa surowców z paska ani złota (ADR 0033)');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
