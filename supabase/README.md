@@ -66,8 +66,12 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 ### Migracje w repo niewgrane na produkcję
 
-Brak (stan na 2026-11-30). Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany,
-dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
+Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR),
+a po wgraniu usuń.
+
+| Wersja | Nazwa | Issue | Uwagi |
+|---|---|---|---|
+| `20261130200000` | `goods_consumption` | #493 | tylko serwer (bilans zużycia towarów, ADR 0034); starszy klient działa dalej |
 
 ### Pliki spoza tego repo
 
