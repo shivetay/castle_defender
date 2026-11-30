@@ -234,3 +234,45 @@ func test_portrait_in_hud() -> bool:
 	var lines := MAIN.ruler_info(_identity("Bolko", "Gród Bolka"))
 	assert_eq(lines, PackedStringArray(["Gracz: Bolko", "Zamek: Gród Bolka", "Premie: brak"]), "okienko władcy")
 	return true
+
+
+## Utrata konta (#501, ADR 0034): profil traci seed, tożsamość, samouczek i datę widzianej obrony, więc
+## wraca onboarding; ustawienia telefonu (dźwięk, push) zostają.
+func test_reset_account_keeps_only_device_settings() -> bool:
+	PlayerProfile.delete(PATH)
+	PlayerProfile.write_seed(PATH, 4242)
+	PlayerProfile.write_identity(PATH, _identity("Mieszko", "Gniezno"))
+	PlayerProfile.write_tutorial(PATH, TutorialHints.State.DONE)
+	PlayerProfile.write_seen_defense(PATH, 1000)
+	PlayerProfile.write_sound(PATH, false)
+	PlayerProfile.write_push_consent(PATH, PushNotifications.Consent.DECLINED, 777)
+	PlayerProfile.write_push_switches(PATH, false, true)
+	assert_eq(PlayerProfile.reset_account(PATH), OK, "zapis profilu")
+	assert_true(not PlayerProfile.has_identity(PATH), "bez tożsamości: onboarding od nowa")
+	assert_eq(PlayerProfile.read_seed(PATH), 0, "bez seeda: nowa mapa")
+	assert_eq(PlayerProfile.read_seen_defense(PATH), 0, "bez daty widzianej obrony")
+	assert_true(not PlayerProfile.read(PATH).has("tutorial"), "samouczek od nowa")
+	assert_true(not PlayerProfile.read_sound(PATH), "dźwięk zostaje")
+	assert_eq(PlayerProfile.read_push_consent(PATH), PushNotifications.Consent.DECLINED, "zgoda push zostaje")
+	assert_eq(PlayerProfile.read_push_declined(PATH), 777, "data odmowy zostaje")
+	assert_true(not PlayerProfile.read_push_attacks(PATH) and PlayerProfile.read_push_build(PATH), "przełączniki push")
+	PlayerProfile.delete(PATH)
+	return true
+
+
+func test_reset_account_without_device_settings_deletes_profile() -> bool:
+	PlayerProfile.delete(PATH)
+	PlayerProfile.write_identity(PATH, _identity("Mieszko", "Gniezno"))
+	assert_eq(PlayerProfile.reset_account(PATH), OK, "usunięcie")
+	assert_true(not FileAccess.file_exists(PATH), "pusty profil znika")
+	return true
+
+
+## Okienko po utracie konta mieści się w szerokości okienka bez zawijania (font 8 px, 320 px).
+func test_account_lost_notice_fits() -> bool:
+	var lines := PackedStringArray(MAIN.ACCOUNT_LOST_LINES)
+	assert_eq(InfoPopup.wrapped(lines).size(), lines.size(), "bez zawijania")
+	for line: String in lines:
+		assert_true(PixelFont.text_width(line) <= InfoPopup.WIDTH - 2 * InfoPopup.PAD, line)
+	assert_true(PixelFont.text_width(MAIN.ACCOUNT_LOST_TITLE) <= InfoPopup.WIDTH - 2 * InfoPopup.PAD, "tytuł")
+	return true

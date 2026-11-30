@@ -83,6 +83,9 @@ signal google_switched
 signal mail_loaded(messages: Array[MailNet.Message], ok: bool)
 ## Odbiór nagrody z poczty (#411): MailNet.parse_claim albo kod błędu (`error`, pusty przy sukcesie).
 signal mail_claimed(claim: Dictionary, error: String)
+## Konta nie ma już na serwerze (#501, ADR 0034): sesja i stan synchronizacji są skasowane, a stary zamek
+## nie idzie już na serwer. Gra kasuje zapis i profil i zaczyna od zera na nowym koncie gościa.
+signal account_lost
 
 enum State { DISABLED, CONNECTING, ONLINE, OFFLINE }
 ## Jak skończyło się żądanie do Auth.
@@ -116,6 +119,10 @@ const REFRESH_PATH := "/auth/v1/token?grant_type=refresh_token"
 const PUSH_INTERVAL_S := 15.0
 ## Ile razy z rzędu zapis może trafić na konflikt rewizji, zanim klient poczeka na nowy zapis.
 const MAX_CONFLICTS := 3
+## Kod Postgresa w odpowiedzi PostgREST (409) przy naruszeniu klucza obcego: wiersza gracza już nie ma.
+const MISSING_PLAYER_CODE := "23503"
+## Najmniejsza przerwa (ms) między odświeżeniami sesji wymuszonymi przez odpowiedź 401.
+const FORCED_REFRESH_GAP_MS := 60000
 
 var state: int = State.DISABLED
 var config: SupabaseConfig
@@ -211,6 +218,8 @@ var _castle_hold := false
 ## Serwer odrzucił zapis zamku (#274): po odczycie zamek wraca z serwera zamiast ponawiać ten sam zapis.
 var _force_pull := false
 var _failures_castle := 0
+## Chwila (Time.get_ticks_msec) ostatniego odświeżenia sesji po 401; -1: jeszcze nie było.
+var _forced_refresh_ms := -1
 ## Testy: żądania synchronizacji trafiają tu zamiast do sieci (call, method, path, body).
 var fake_transport := false
 var sent_requests: Array[Dictionary] = []
@@ -502,10 +511,26 @@ func handle_version(result: int, code: int, body: String) -> void:
 ## Każda odpowiedź serwera przechodzi tędy: 426 to `update_required` (#336). Sygnał idzie raz,
 ## do `clear_update_block` po nowym sprawdzeniu wersji.
 func note_status(code: int) -> void:
+	if code == 401:
+		_refresh_after_unauthorized()
 	if code != ClientVersion.HTTP_UPDATE_REQUIRED or update_blocked:
 		return
 	update_blocked = true
 	update_required.emit()
+
+
+## 401 z Edge Function albo REST (#501): token wygasł albo konta już nie ma. Odświeżenie sesji to
+## rozstrzyga, bo usunięte konto nie ma już tokenu odświeżania (wtedy `_account_lost`). Najwyżej raz
+## na FORCED_REFRESH_GAP_MS, żeby trwała odmowa nie odświeżała w kółko.
+func _refresh_after_unauthorized() -> void:
+	if session == null or _pending != Call.NONE:
+		return
+	var now := Time.get_ticks_msec()
+	if _forced_refresh_ms >= 0 and now - _forced_refresh_ms < FORCED_REFRESH_GAP_MS:
+		return
+	_forced_refresh_ms = now
+	session.expires_at = 0
+	connect_now()
 
 
 func clear_update_block() -> void:
@@ -1111,6 +1136,18 @@ static func refresh_token_dead(code: int, body: String) -> bool:
 	return error is String and (error as String) == "invalid_grant"
 
 
+## Zakładanie zamku albo obrony odrzucone, bo nie ma wiersza gracza (#501): PostgREST zwraca 409 i przy
+## braku klucza obcego (`23503`), i przy duplikacie (`23505`); tylko pierwszy znaczy usunięte konto.
+static func player_missing(code: int, body: String) -> bool:
+	if code != 409:
+		return false
+	var data: Variant = SupabaseConfig.parse_json(body)
+	if not data is Dictionary:
+		return false
+	var pg_code: Variant = (data as Dictionary).get("code")
+	return pg_code is String and (pg_code as String) == MISSING_PLAYER_CODE
+
+
 ## Obsługa odpowiedzi Auth (bez sieci, wołana też z testów).
 func handle_auth(call: int, result: int, code: int, body: String) -> void:
 	_pending = Call.NONE
@@ -1134,12 +1171,9 @@ func handle_auth(call: int, result: int, code: int, body: String) -> void:
 		# oznacza utratę zamku na serwerze. Ponawiamy jak przy braku sieci.
 		outcome = Outcome.NETWORK
 	if outcome == Outcome.REJECTED and call == Call.REFRESH:
-		# Konta anonimowego nie da się odzyskać bez tokenu odświeżania: zakładamy nowe.
-		session = null
-		SupabaseSession.clear(session_path)
-		_failures += 1
-		_retry_left = 0.0
-		_set_state(State.OFFLINE)
+		# Konta anonimowego nie da się odzyskać bez tokenu odświeżania (usunięte konto też go nie ma):
+		# zaczynamy od zera na nowym koncie (ADR 0034).
+		_account_lost()
 		return
 	_failures += 1
 	_retry_left = retry_delay(_failures)
@@ -1222,6 +1256,10 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 		return
 	var outcome := outcome_of(result, code)
 	if outcome != Outcome.OK:
+		if (call == CastleCall.INSERT or call == CastleCall.DEFENSE_INSERT) and player_missing(code, body):
+			# wiersza gracza nie ma, więc żaden zapis już nie przejdzie (#501): bez pętli konfliktów
+			_account_lost()
+			return
 		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT):
 			_castle_rejected(call)
 			return
@@ -1404,10 +1442,33 @@ func _castle_rejected(call: int) -> void:
 	_castle_pump()
 
 
+## Konta nie ma już na serwerze albo nie da się go odzyskać (#501, ADR 0034). Sesja i stan synchronizacji
+## znikają z telefonu, a stary zamek nie idzie już na serwer (do końca sesji). Nowe konto gościa powstaje
+## po przerwie; gra zwykle wcześniej przeładowuje scenę (`account_lost`) i nowy klient zakłada je od razu.
+func _account_lost() -> void:
+	session = null
+	SupabaseSession.clear(session_path)
+	sync_state = CastleSync.SyncState.new()
+	SaveGame.delete(sync_path)
+	_checked_user = ""
+	_castle_hold = true
+	_castle_dirty = false
+	_defense_dirty = false
+	_force_pull = false
+	_push_wait = 0.0
+	_base_revision = -1
+	_pull_revision = -1
+	_conflicts = 0
+	_failures += 1
+	_retry_left = float(retry_delay(_failures))
+	_set_state(State.OFFLINE)
+	account_lost.emit()
+
+
 ## Błąd sieci albo odrzucone żądanie: zaległy zamek pójdzie po przerwie (jak próby połączenia).
 func _castle_failed(call: int, code: int) -> void:
 	if call == CastleCall.INSERT and code == 409:
-		# zamek już jest (np. założony z innego telefonu): czytamy go i decydujemy od nowa
+		# zamek już jest (`23505`, np. założony z innego telefonu): czytamy go i decydujemy od nowa
 		_castle_conflict()
 		return
 	if call == CastleCall.GET or call == CastleCall.INSERT or call == CastleCall.PUSH:
