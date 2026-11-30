@@ -3,8 +3,8 @@ extends RefCounted
 ## Logika zasłony ładowania przy synchronizacji z serwerem (#316), bez renderowania (rysuje ją
 ## SyncLoaderPanel). Bez zasłony gracz widział zamek z telefonu, a chwilę później, gdy serwer oddał
 ## nowszy zamek, scena przeładowywała się z innym: ekran migał.
-## STARTUP: start, na którym zamek prawie na pewno wróci z serwera (bez zapisu albo po nieudanym
-## przywróceniu); zasłona czeka na odpowiedź o zamku, brak sieci albo STARTUP_MAX_S.
+## STARTUP: każdy start z serwerem (#502); zasłona czeka na odpowiedź o zamku, brak sieci albo
+## STARTUP_MAX_S, więc gracz nie widzi zamku z telefonu, który serwer zaraz podmieni.
 ## RESTORE: zamek z serwera właśnie się wczytuje; zasłona stoi do przeładowania sceny, a w nowej
 ## scenie znika po MIN_VISIBLE_S. Każda zasłona stoi co najmniej MIN_VISIBLE_S, żeby sama nie mignęła.
 
@@ -39,10 +39,11 @@ var elapsed := 0.0
 var _done := false
 
 
-## Czy na starcie czekać na serwer: tylko gdy serwer jest skonfigurowany, a zamek prawie na pewno
-## wróci (start bez zapisu na telefonie albo nieudane przywrócenie w poprzedniej sesji).
-static func waits_at_start(net_enabled: bool, local_fresh: bool, restore_pending: bool) -> bool:
-	return net_enabled and (local_fresh or restore_pending)
+## Czy na starcie czekać na serwer: zawsze, gdy serwer jest skonfigurowany (#502). Zamek wraca nie tylko
+## po reinstalacji: serwer podbija rewizję także sam (np. łup z obrony), a zapis z telefonu mógł nie
+## dostać odpowiedzi przed zamknięciem gry. Bez sieci zasłona schodzi od razu (on_net_state).
+static func waits_at_start(net_enabled: bool) -> bool:
+	return net_enabled
 
 
 func is_visible() -> bool:

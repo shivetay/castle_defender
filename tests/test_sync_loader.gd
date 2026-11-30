@@ -40,11 +40,11 @@ func _reply_last(c: SupabaseClient, result: int, code: int, body: String) -> voi
 	c.handle_castle_rest(int(last["call"]), result, code, body)
 
 
-func test_waits_only_when_castle_may_come_back() -> bool:
-	assert_true(SyncCurtain.waits_at_start(true, true, false), "start bez zapisu czeka na serwer")
-	assert_true(SyncCurtain.waits_at_start(true, false, true), "po nieudanym przywróceniu też")
-	assert_true(not SyncCurtain.waits_at_start(true, false, false), "zwykły start rusza od razu")
-	assert_true(not SyncCurtain.waits_at_start(false, true, true), "bez serwera nie ma na co czekać")
+## #502: zamek z telefonu nie pokazuje się przed odpowiedzią serwera, także przy zwykłym starcie
+## (serwer mógł podbić rewizję, np. łupem z obrony, i zamek i tak by wrócił).
+func test_waits_at_every_start_with_server() -> bool:
+	assert_true(SyncCurtain.waits_at_start(true), "start z serwerem czeka na odpowiedź o zamku")
+	assert_true(not SyncCurtain.waits_at_start(false), "bez serwera nie ma na co czekać")
 	return true
 
 
@@ -152,6 +152,36 @@ func test_client_reports_checked_castle() -> bool:
 	_reply_last(e, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
 	assert_eq(checked_e[0], 1, "błąd odczytu też kończy czekanie")
 	_done(e)
+	return true
+
+
+## #502: zwykły start (zapis na telefonie) też dostaje odpowiedź, na którą czeka zasłona: ta sama
+## rewizja kończy czekanie, a wyższa rewizja na serwerze przywraca zamek pod zasłoną.
+func test_client_with_local_save_reports_or_restores() -> bool:
+	var same := _client(false)
+	same.sync_state.player_id = UID
+	same.sync_state.revision = 5
+	var checked: Array[int] = [0]
+	var restored: Array[int] = [0]
+	same.castle_checked.connect(func() -> void: checked[0] += 1)
+	same.castle_restored.connect(func(_s: Dictionary, _pr: Dictionary) -> void: restored[0] += 1)
+	same.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, {}, "Gracz", true)
+	_reply_last(same, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify([_row(5)]))
+	assert_eq(checked[0], 1, "ta sama rewizja: odpowiedź o zamku")
+	assert_eq(restored[0], 0, "bez przywracania")
+	_done(same)
+	var newer := _client(false)
+	newer.sync_state.player_id = UID
+	newer.sync_state.revision = 5
+	var checked_n: Array[int] = [0]
+	var restored_n: Array[int] = [0]
+	newer.castle_checked.connect(func() -> void: checked_n[0] += 1)
+	newer.castle_restored.connect(func(_s: Dictionary, _pr: Dictionary) -> void: restored_n[0] += 1)
+	newer.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, {}, "Gracz", true)
+	_reply_last(newer, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify([_row(7)]))
+	assert_eq(restored_n[0], 1, "serwer ma nowszy zamek: wraca")
+	assert_eq(checked_n[0], 0, "zasłona czeka na przeładowanie")
+	_done(newer)
 	return true
 
 

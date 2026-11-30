@@ -694,7 +694,7 @@ func _save() -> void:
 
 
 ## Zasłona ładowania (#316): po przywróceniu zamku z serwera przykrywa pierwszą chwilę nowej sceny,
-## a na starcie, na którym zamek prawie na pewno wróci, czeka na odpowiedź serwera. Ostatni węzeł
+## a na każdym starcie z serwerem czeka na odpowiedź o zamku (#502). Ostatni węzeł
 ## sceny, więc dotyk trafia do niej przed wszystkim innym.
 func _add_sync_loader() -> void:
 	var loader_layer := CanvasLayer.new()
@@ -706,8 +706,7 @@ func _add_sync_loader() -> void:
 	if _restored_from_server:
 		sync_loader.start_restore()
 		sync_loader.finish()
-	elif SyncCurtain.waits_at_start(net.state != SupabaseClient.State.DISABLED, net.local_fresh,
-			net.sync_state.restore_pending_for(net.user_id())):
+	elif SyncCurtain.waits_at_start(net.state != SupabaseClient.State.DISABLED):
 		sync_loader.start_waiting()
 		sync_loader.on_net_state(net.state)  # brak sieci mógł się okazać już przy dodaniu klienta
 
