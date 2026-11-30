@@ -18,7 +18,7 @@ static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTe
 		var kind := grid.kinds[id]
 		var sh := textures.shadow(kind, grid.levels[id], int(states.get(id, BuildingTypes.State.INTACT)),
 				grid.wall_mask(id), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id))
-		ci.draw_texture(sh, Vector2(texture_origin(grid.buildings[id].position, kind) + attach_offset(grid, textures, id)))
+		ci.draw_texture(sh, Vector2(draw_origin(grid, id)))
 	for id in grid.draw_order():
 		if hidden.has(id):
 			continue
@@ -26,40 +26,14 @@ static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTe
 		draw_wall_stubs(ci, grid, textures, id, states, hidden)
 		var tex := textures.draw_building(kind, grid.levels[id], int(states.get(id, BuildingTypes.State.INTACT)),
 				grid.wall_mask(id), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id))
-		ci.draw_texture(tex, Vector2(texture_origin(grid.buildings[id].position, kind) + attach_offset(grid, textures, id)))
+		ci.draw_texture(tex, Vector2(draw_origin(grid, id)))
 
 
-## Najdalej o tyle pikseli budynek przyklejony do muru przesuwa się w jego stronę.
-const MAX_ATTACH_SHIFT := 6
-
-
-## Przesunięcie rysunku budynku przyklejonego bokiem do wału albo palisady (#149): o tyle całych
-## pikseli, ile pustego miejsca dzieli zamalowaną część budynku od zamalowanej części muru, w stronę
-## muru (najwyżej MAX_ATTACH_SHIFT). Siatka się nie zmienia, a na styku nie ma szpary ani drugiej ściany.
-static func attach_offset(grid: BuildGrid, textures: BuildingTextures, id: int) -> Vector2i:
-	var side: Array = grid.wall_side(id)
-	var dir: Vector2i = side[0]
-	if dir == Vector2i.ZERO:
-		return Vector2i.ZERO
-	var kind := grid.kinds[id]
-	var b_used := textures.used_rect(kind, grid.levels[id], BuildingTypes.State.INTACT, 0, false, lean_of(grid, id),
-			grid.cells_of(id))
-	var b := Rect2i(texture_origin(grid.buildings[id].position, kind) + b_used.position, b_used.size)
-	var wc: Vector2i = side[1]
-	var wid := grid.building_at(wc)
-	var w_used := textures.used_rect(grid.kinds[wid], grid.levels[wid], BuildingTypes.State.INTACT, grid.wall_mask(wid))
-	var w := Rect2i(texture_origin(wc, grid.kinds[wid]) + w_used.position, w_used.size)
-	var gap := 0
-	match dir:
-		Vector2i.UP:
-			gap = b.position.y - w.end.y
-		Vector2i.DOWN:
-			gap = w.position.y - b.end.y
-		Vector2i.LEFT:
-			gap = b.position.x - w.end.x
-		Vector2i.RIGHT:
-			gap = w.position.x - b.end.x
-	return dir * clampi(gap, 0, MAX_ATTACH_SHIFT)
+## Lewy górny róg rysunku budynku `id` w pikselach mapy (cień, budynek, komin, flagi). Budynek leży
+## na swoich kratkach także przy wale albo palisadzie (#511): wcześniej dosuwał się do muru o kilka
+## pikseli (#149), więc palisada postawiona obok wyglądała, jakby przyciągała stojący budynek.
+static func draw_origin(grid: BuildGrid, id: int) -> Vector2i:
+	return texture_origin(grid.buildings[id].position, grid.kinds[id])
 
 
 ## Strona przybudówki budynku `id` (BuildingArt.Lean): od muru, do którego przylega (#149).
