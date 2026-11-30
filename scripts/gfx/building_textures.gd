@@ -109,8 +109,8 @@ static func _accent_of(img: Image, x: int, y: int, size: Vector2i) -> int:
 ## Razem z teksturami rysuje ich cienie (#150), żeby pierwszy widok zamku nie przycinał.
 func warm_up() -> void:
 	for kind in BuildingTypes.count():
-		# Fosa wodna (#446) stoi od poziomu 11, więc jej 16 masek nie rysuje się z góry (tylko wał i palisada)
-		var masks := 16 if BuildingTypes.is_wall(kind) else 1
+		# Fosa wodna (#446) stoi od poziomu 11, więc jej 16 masek nie rysuje się z góry (tylko wał, palisada i Pomost)
+		var masks := 16 if BuildingTypes.is_wall_line(kind) else 1
 		for level in range(0, BuildingTypes.MAX_LEVEL + 1):
 			for mask in masks:
 				shadow(kind, level, BuildingTypes.State.INTACT, mask)

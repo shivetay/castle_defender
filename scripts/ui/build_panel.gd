@@ -44,6 +44,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.WAREHOUSE: "Większy limit drewna, kamienia i żywności",
 	BuildingTypes.Kind.DRY_MOAT: "Rów: wróg idzie w nim 2× wolniej",
 	BuildingTypes.Kind.WATER_MOAT: "Taran nie przejedzie, piechota 4× wolniej",
+	BuildingTypes.Kind.PLATFORM: "Na wale: 2 łuczników z premią zasięgu",
 	BuildingTypes.Kind.MOUND: "Wieża przy nim strzela dalej, strzelcy +1",
 	BuildingTypes.Kind.WELL: "Woda do gaszenia pożarów (zadanie obrony)",
 	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne (wykrywanie zwiadu wkrótce)",

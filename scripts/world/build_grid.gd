@@ -48,7 +48,9 @@ func _init(map: TerrainMap) -> void:
 ## Brama (`kind` = GATE) może też stać na drodze, ale tylko w poprzek: pozioma brama na drodze
 ## biegnącej z północy na południe, pionowa na drodze ze wschodu na zachód. Brama może też stanąć
 ## na odcinkach wału i palisady (po teście na telefonie): place() je wtedy zastępuje. Tak samo wieża
-## (replaces_walls).
+## (replaces_walls). Pomost strzelecki (#389) zastępuje tylko gotowy Wał ziemny, a place() stawia go wyłącznie
+## na nim (on_rampart). Na pustej trawie can_place go przepuszcza, bo tak wczytuje się zapis, w którym
+## wału pod Pomostem już nie ma.
 func can_place(rect: Rect2i, kind: int = -1) -> bool:
 	if rect.size.x <= 0 or rect.size.y <= 0:
 		return false
@@ -63,7 +65,7 @@ func can_place(rect: Rect2i, kind: int = -1) -> bool:
 				return false
 			var occupant := cells[y * terrain.size + x]
 			if occupant != 0:
-				if replaces_walls(kind) and BuildingTypes.is_wall(kinds.get(occupant, -1)):
+				if _replaceable(kind, occupant):
 					continue
 				return false
 			if terrain.is_buildable(c):
@@ -108,10 +110,37 @@ func _is_road(c: Vector2i) -> bool:
 	return t == TerrainMap.Tile.PATH or t == TerrainMap.Tile.BRIDGE
 
 
+## Czy budynek `kind` może zastąpić budynek `occupant` stojący na jego miejscu: brama i wieża zastępują
+## odcinki wału i palisady, a Pomost strzelecki (#389, ADR 0040) tylko gotowy Wał ziemny.
+func _replaceable(kind: int, occupant: int) -> bool:
+	if not kinds.has(occupant):
+		return false
+	if kind == BuildingTypes.Kind.PLATFORM:
+		return kinds[occupant] == BuildingTypes.Kind.RAMPART and levels[occupant] >= 1
+	return replaces_walls(kind) and BuildingTypes.is_wall(kinds[occupant])
+
+
+## Czy każda kratka prostokąta to gotowy Wał ziemny (poziom ≥ 1): jedyne miejsce Pomostu strzeleckiego (#389).
+func on_rampart(rect: Rect2i) -> bool:
+	if not rect.has_area():
+		return false
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			var id := building_at(Vector2i(x, y))
+			if id == 0 or kinds[id] != BuildingTypes.Kind.RAMPART or levels[id] < 1:
+				return false
+	return true
+
+
+## Czy budynek `kind` może stanąć w prostokącie `rect` poza regułami can_place: Pomost strzelecki tylko na wale.
+func _spot_ok(rect: Rect2i, kind: int) -> bool:
+	return kind != BuildingTypes.Kind.PLATFORM or on_rampart(rect)
+
+
 ## Stawia budynek i zwraca jego id albo 0, gdy miejsce jest niedozwolone.
 ## Poziom 0 stawia plac budowy (kolejka budowy podnosi go potem do 1).
 func place(rect: Rect2i, kind: int = BuildingTypes.Kind.LUMBER_HUT, level: int = 1) -> int:
-	if not can_place(rect, kind) or trap_under(rect) >= 0:
+	if not can_place(rect, kind) or trap_under(rect) >= 0 or not _spot_ok(rect, kind):
 		return 0
 	if replaces_walls(kind):
 		for wall in walls_under(rect):
@@ -184,14 +213,16 @@ func place_kind(c: Vector2i, kind: int, level: int = 1, stick: bool = false) -> 
 
 
 ## Czy budynek `kind` może stanąć na odcinkach wału i palisady i je zastąpić: brama i wieża
-## (po teście na telefonie), bo obie stoją w linii umocnień.
+## (po teście na telefonie), bo obie stoją w linii umocnień, i Pomost strzelecki (#389), ale tylko na wale
+## (_replaceable).
 static func replaces_walls(kind: int) -> bool:
-	return kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER
+	return kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER or kind == BuildingTypes.Kind.PLATFORM
 
 
-## Czy budynek jest kotwicą linii umocnień, do której odcinki mają dochodzić bez szpary.
+## Czy budynek jest kotwicą linii umocnień, do której odcinki mają dochodzić bez szpary: brama, wieża
+## i Pomost strzelecki (#389).
 static func is_fort_anchor(kind: int) -> bool:
-	return kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER
+	return kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER or kind == BuildingTypes.Kind.PLATFORM
 
 
 ## Pierwsze miejsce, w które place_kind() postawiłby budynek dla kratki `c`, albo pusty prostokąt.
@@ -200,10 +231,11 @@ static func is_fort_anchor(kind: int) -> bool:
 func placement_for(c: Vector2i, kind: int, stick: bool = false) -> Rect2i:
 	var candidates := placement_candidates(c, kind, stick)
 	for rect in candidates:
-		if can_place(rect, kind) and trap_under(rect) < 0 and (not replaces_walls(kind) or walls_under(rect).is_empty()):
+		if can_place(rect, kind) and trap_under(rect) < 0 and (not replaces_walls(kind) or walls_under(rect).is_empty()) \
+				and _spot_ok(rect, kind):
 			return rect
 	for rect in candidates:
-		if can_place(rect, kind) and trap_under(rect) < 0:
+		if can_place(rect, kind) and trap_under(rect) < 0 and _spot_ok(rect, kind):
 			return rect
 	return Rect2i()
 
@@ -485,7 +517,8 @@ func placement_candidates(c: Vector2i, kind: int, stick: bool = false) -> Array[
 		return _wall_candidates(c, kind)
 	if kind != BuildingTypes.Kind.GATE:
 		# wieża łączy się z linią umocnień, więc staje w niej, a nie obok; Dwór i donżon stoją od startu
-		if stick and kind != BuildingTypes.Kind.TOWER and not BuildingTypes.is_unique(kind):
+		if stick and kind != BuildingTypes.Kind.TOWER and kind != BuildingTypes.Kind.PLATFORM \
+				and not BuildingTypes.is_unique(kind):
 			return _stick_candidates(c, kind, size)
 		if kind == BuildingTypes.Kind.TOWER and _is_palisade(c):
 			return _tower_on_wall_candidates(c, size)
@@ -562,7 +595,7 @@ func wall_side(id: int) -> Array:
 	if not buildings.has(id):
 		return none
 	var kind := kinds[id]
-	if BuildingTypes.is_wall(kind) or BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.GATE,
+	if BuildingTypes.is_wall_line(kind) or BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.GATE,
 			BuildingTypes.Kind.TOWER]:
 		return none
 	var r := buildings[id]
@@ -968,7 +1001,7 @@ func wall_mask(id: int) -> int:
 ## „wpust” palisady, żeby linia dochodziła do korpusu budynku bez szpary.
 func wall_stubs(id: int) -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
-	if not buildings.has(id) or BuildingTypes.is_wall(kinds[id]) or kinds[id] == BuildingTypes.Kind.GATE:
+	if not buildings.has(id) or BuildingTypes.is_wall_line(kinds[id]) or kinds[id] == BuildingTypes.Kind.GATE:
 		return out
 	var r := buildings[id]
 	var bits: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]

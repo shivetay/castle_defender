@@ -6,8 +6,10 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
-## Najnowsze tabele czasu poziomu 1 i wymaganych technologii (#446: Fosa wodna).
-const MILL_MIGRATION := "res://supabase/migrations/20261201130000_water_moat.sql"
+## Najnowsza tabela czasu poziomu 1 i lista umocnień (#389: Pomost strzelecki).
+const MILL_MIGRATION := "res://supabase/migrations/20261201160000_archer_platform.sql"
+## Najnowsza wersja `private.locked_new_building` (#446, Fosa wodna; Pomost #389 nie ma technologii).
+const TECH_MIGRATION := "res://supabase/migrations/20261201130000_water_moat.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 const K := BuildingTypes.Kind
@@ -43,7 +45,7 @@ func test_server_time_constants_match_game() -> bool:
 	assert_true(balance.contains("(array%s)[p_level]" % str(BuildConfig.TIME_MULT)), "krzywa w funkcji")
 	assert_eq(BuildConfig.TIME_MULT.size(), Ages.MAX_TOTAL_LEVEL, "krzywa przez wszystkie poziomy")
 	var forts := str(BuildConfig.FORT_KINDS).replace("[", "(").replace("]", ")")
-	# lista umocnień od #446 (Fosa wodna) w najnowszej wersji `private.build_time_ms`
+	# lista umocnień od #389 (Pomost strzelecki) w najnowszej wersji `private.build_time_ms`
 	assert_true(mill.contains("FORT_KINDS = %s" % str(BuildConfig.FORT_KINDS)), "umocnienia w komentarzu")
 	assert_true(balance.contains("FORT_TIME_PERCENT = %d" % BuildConfig.FORT_TIME_PERCENT),
 			"połowa czasu w komentarzu")
@@ -122,7 +124,7 @@ func test_required_tech_matches_game() -> bool:
 		parts.append("\"%d\": \"%s\"" % [kind, BuildConfig.REQUIRED_TECH[kind]])
 	var table := "{" + ", ".join(parts) + "}"
 	var sql := _sql()
-	var mill := FileAccess.get_file_as_string(MILL_MIGRATION)
+	var mill := FileAccess.get_file_as_string(TECH_MIGRATION)
 	assert_true(mill.contains("REQUIRED_TECH = " + table), "tabela w komentarzu")
 	assert_true(mill.contains("select ('" + table + "'::jsonb ->> n.kind::text)"), "tabela w funkcji")
 	assert_true(sql.contains("TOLERANCE = 5 minut łącznie"), "tolerancja łączna, nie na zapis")

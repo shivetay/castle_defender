@@ -9,7 +9,7 @@ extends RefCounted
 ## - brama zdobyta: padła brama albo atakujący wszedł na mur po drabinie,
 ## - połowa zamku: zniszczone co najmniej STAR_PERCENT procent budynków,
 ## - donżon: zburzony albo zdobyty (to też koniec bitwy i wygrana, #120).
-## Procent liczy budynki bez odcinków wału i palisady (jest ich wiele i zawyżałyby wynik).
+## Procent liczy budynki bez odcinków wału, palisady i Pomostów strzeleckich (#389; jest ich wiele i zawyżałyby wynik).
 ##
 ## Łup z zamku-bota, tylko po wygranej (decyzja właścicielki, review #194): skarbiec rośnie z numerem
 ## zamku, magazyn chroni PROTECTED_PERCENT, a z reszty atakujący bierze do LOOT_PERCENT, w proporcji
@@ -47,7 +47,7 @@ var stars: Array[bool] = [false, false, false]
 var loot: Array[int] = []
 var destroyed := 0
 var total := 0
-## Id zniszczonych budynków (bez wału i palisady), rosnąco: z nich obrońca-gracz odbudowuje zamek (#99, Ruins).
+## Id zniszczonych budynków (bez wału, palisady i Pomostu strzeleckiego), rosnąco: z nich obrońca-gracz odbudowuje zamek (#99, Ruins).
 var destroyed_ids: Array[int] = []
 
 
@@ -59,7 +59,7 @@ static func of(b: Battle) -> BattleResult:
 		var s: Battle.Structure = b.structures[id]
 		if s.kind == BuildingTypes.Kind.GATE and s.hp <= 0:
 			gate = true
-		if BuildingTypes.is_wall(s.kind):
+		if BuildingTypes.is_wall_line(s.kind):
 			continue
 		r.total += 1
 		if s.hp <= 0:

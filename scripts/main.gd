@@ -35,6 +35,8 @@ const UPDATE_STORE_NOTE := "Nie udało się otworzyć sklepu"
 
 ## Komunikat, gdy Rybak nie styka się z wodą (#122).
 const WATER_HINT := "%s musi stać tuż przy rzece"
+## Pomost strzelecki (#389) staje tylko na gotowym odcinku Wału ziemnego.
+const PLATFORM_HINT := "Pomost stawiasz na gotowym wale ziemnym"
 const KEEP_NO_ROOM := "Brak miejsca na donżon: rozbierz coś obok Dworu"
 ## Stary zapis bez wolnego 4×4 na Targ (#408): Targ stanie sam, gdy miejsce się zwolni (_ensure_market).
 const MARKET_NO_ROOM := "Zrób miejsce 4×4 na Targ"
@@ -1067,6 +1069,8 @@ func _on_tapped(world_pos: Vector2) -> void:
 			hud.message = _tech_hint(kind)
 		elif result == BuildQueue.Result.NO_PLACE and _lacks_water(cell, kind):
 			hud.message = WATER_HINT % BuildingTypes.NAMES[kind]
+		elif result == BuildQueue.Result.NO_PLACE and kind == BuildingTypes.Kind.PLATFORM:
+			hud.message = PLATFORM_HINT
 		else:
 			hud.message = queue.message(result)
 	queue_redraw()
