@@ -29,7 +29,7 @@ insert into public.castles (player_id, map_seed, save_version, data)
 set local role service_role;
 
 -- tabela capacity i liczba rodzajów (UnitTypes.CARRY, UnitTypes.count())
-select is(private.unit_count(), 18, '18 rodzajów jednostek (od #466 Pawężnik i Halabardnik)');
+select is(private.unit_count(), 19, '19 rodzajów jednostek (od #467 Kusznik)');
 select is(private.unit_carry(15), 50, 'Wóz unosi 50');
 select is(private.unit_carry(0), 5, 'piechota dalej 5');
 
