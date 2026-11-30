@@ -8,7 +8,7 @@ Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, obs
 | Przycisk Buduj | prawy dolny róg | lista budynków bieżącej epoki, przewijana w poziomie |
 | Przycisk Oblężenie | lewy dolny róg | startuje falę; w trakcie tylko przewijanie czasu |
 
-**Gesty:** przeciągnięcie = kamera, szczypanie = zoom, dotknięcie budynku = karta (poziom, ulepsz, przebuduj, rozbierz), przytrzymanie pustej kratki w trybie budowy = podgląd zasięgu.
+**Gesty:** przeciągnięcie = kamera, szczypanie = zoom, dotknięcie budynku = karta (poziom, ulepsz, przebuduj, rozbierz), przytrzymanie pustej kratki w trybie budowy = podgląd zasięgu. W trybie budowy dotknięcie mapy pokazuje ramkę podglądu, strzałki przesuwają ją o kratkę, a budowę zleca „Buduj” ([[ADR/0039-budowa-przez-podglad-i-potwierdzenie|ADR 0039]]).
 
 **Zasady:** czcionka pikselowa 3×5 lub 4×6 px z bitmapy w skrypcie, cele dotyku min. 48 dp, ekrany zamykane tapnięciem poza nimi.
 
