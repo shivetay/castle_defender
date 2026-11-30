@@ -6,6 +6,8 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
+## Najnowsze tabele jednostek (#466: Pawężnik i Halabardnik, ADR 0038).
+const UNITS_MIGRATION := "res://supabase/migrations/20261201140000_halberdier_pavisier.sql"
 ## Najnowsza wersja `private.build_cost` i `private.consumption_max` (#465: Warsztat kuszniczy).
 const MILL_MIGRATION := "res://supabase/migrations/20261130210000_crossbow_workshop.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #446 z Fosą wodną).
@@ -194,9 +196,10 @@ func test_research_cost_matches_game() -> bool:
 
 func test_spend_tables_match_game() -> bool:
 	var sql := _sql()
+	var units_sql := FileAccess.get_file_as_string(UNITS_MIGRATION)
 	var units := _unit_cost()
-	assert_true(sql.contains("UNIT_COST = " + units), "koszty jednostek w komentarzu")
-	assert_true(sql.contains("'" + units + "'::jsonb"), "koszty jednostek w funkcji")
+	assert_true(units_sql.contains("UNIT_COST = " + units), "koszty jednostek w komentarzu")
+	assert_true(units_sql.contains("'" + units + "'::jsonb"), "koszty jednostek w funkcji")
 	var traps := _list(TrapConfig.COST)
 	assert_true(sql.contains("TRAP_COST = " + traps), "pułapki w komentarzu")
 	assert_true(sql.contains("'" + traps + "'::jsonb"), "pułapki w funkcji")

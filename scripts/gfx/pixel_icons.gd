@@ -37,7 +37,8 @@ const CLASSES: Array = [
 ## oszczepy), łucznik (łuk ze strzałą), tarczownik (tarcza z umbem), podpalacz (płomień), tropiciel
 ## (ślady stóp), jeździec (podkowa), włócznik (włócznia z grotem), drużynnik (hełm z nosalem),
 ## strzelec z łukiem refleksyjnym (łuk z wygiętymi końcami), kopijnik (kopia z proporcem), taran
-## (belka z okuciem na kołach), kopacz (łopata), chłop (widły), zwiadowca (oko), wóz (wóz z workiem).
+## (belka z okuciem na kołach), kopacz (łopata), chłop (widły), zwiadowca (oko), wóz (wóz z workiem),
+## pawężnik (prostokątna pawęż z pasem, #466) i halabardnik (drzewce z toporem i szpicem, #466).
 const UNITS: Array = [
 	[".LLk.", "LLLk.", ".LLk.", "...k.", "...k."],
 	["L..L.", ".w..w", "..w..", ".w.w.", "w...."],
@@ -55,6 +56,8 @@ const UNITS: Array = [
 	["l.l.l", "l.l.l", "lllll", "..w..", "..w.."],
 	[".....", ".LLL.", "LLiLL", ".LLL.", "....."],
 	[".tt..", "wttww", "wwwww", ".k.k.", "....."],
+	["mmmmm", "mwwwm", "mLaLm", "mwwwm", ".mmm."],
+	["..L..", "LLwS.", "LLw..", "..w..", "..w.."],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,

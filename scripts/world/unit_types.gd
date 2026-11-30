@@ -21,6 +21,7 @@ enum Unit {
 	PEASANT,
 	SCOUT,
 	WAGON,
+	PAVISIER, HALBERDIER,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -58,26 +59,43 @@ const UNITS: Array = [
 	# ze Stajni, uprząż od Rymarza), od epoki I bez badań. Liczby TYMCZASOWE, decyzja właścicielki.
 	# To nie Wóz bojowy z epoki IV (A25, Kuźnia).
 	["Wóz", C.SPECIAL, 0, 120, 0, 0, 2, "", K.STABLE, {R.WOOD: 40}, {G.HORSE: 1, G.HARNESS: 1}],
+	# Ciężkie epoki III na żelazie (#466): statystyki z notatki Jednostki, kolczuga od Płatnerza (ADR 0033),
+	# pawęż to tarcza od Wytwórcy zbroi skórzanych, halabarda z Kuźni. Żywność TYMCZASOWA.
+	# Ewolucje Tarczownika i Drużynnika (EVOLUTIONS, ADR 0038).
+	["Pawężnik", C.HEAVY, 2, 110, 4, 1, 2, "A8", K.WARBAND_HOUSE, {R.FOOD: 20},
+			{G.SHIELD: 1, G.CHAIN_MAIL: 1}],
+	["Halabardnik", C.HEAVY, 2, 85, 15, 2, 3, "A23", K.WARBAND_HOUSE, {R.FOOD: 20},
+			{G.HALBERD: 1, G.CHAIN_MAIL: 1}],
 ]
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca) 10, taran 0, Wóz 50 (#235) (decyzja właścicielki, TYMCZASOWE).
 ## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_wagon_carry.sql`),
 ## a test pilnuje zgodności.
-const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50]
+const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
 ## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Taran jawnie 0
 ## (nie je, kosztuje drewno). Decyzja balansowa właścicielki, TYMCZASOWE.
-const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 2]
+const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 2, 1, 1]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 
+## Ewolucje (#466, ADR 0038): stara jednostka → następca. Gdy następcę da się szkolić (jego epoka
+## i technologia), starej nie da się już szkolić, a następca zajmuje jej kafelek w budynku.
+## Wyszkolone stare jednostki zostają w armii. Tylko w kliencie: serwer starszej nie odrzuca.
+## Wytyczne kolejnych ścieżek: #519.
+const EVOLUTIONS: Dictionary = {
+	Unit.SHIELDBEARER: Unit.PAVISIER,
+	Unit.GAMBESON_WARRIOR: Unit.HALBERDIER,
+}
+
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
 const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarczownik", "Podpalacz", "Tropiciel",
-		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz"]
+		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
+		"Pawężnik", "Halabard."]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -97,6 +115,8 @@ const ROLES: Array[String] = [
 	"Pospolite ruszenie: tanie, bez towarów i badań, tylko w epoce I.",
 	"Konny zwiad z większym zasięgiem niż Tropiciel. W walce słaby.",
 	"Wóz na łup: unosi 50 surowców (piechota 5). Nie walczy, jedzie trasą z planu.",
+	"Stawia pawęż: −40% obrażeń od strzał dla siebie i sąsiadów. Następca Tarczownika.",
+	"Halabarda z 2 kratek, ×2 obrażeń przeciw konnicy. Następca Drużynnika.",
 ]
 
 ## Klasy, przeciw którym jednostka zadaje więcej obrażeń (przewaga > 100%), i te, które zadają jej
@@ -143,8 +163,8 @@ static func counters_text(unit: int) -> String:
 	return ". ".join(parts) + "."
 
 
-## Jednostki z drzewcem: ×2 obrażeń przeciw konnicy (Włócznik w notatce Jednostki).
-const ANTI_CAVALRY: Array[int] = [Unit.SPEARMAN]
+## Jednostki z drzewcem: ×2 obrażeń przeciw konnicy (Włócznik i Halabardnik w notatce Jednostki).
+const ANTI_CAVALRY: Array[int] = [Unit.SPEARMAN, Unit.HALBERDIER]
 const ANTI_CAVALRY_PERCENT := 200
 
 ## Przewagi klas: [atakujący][broniący się] w procentach obrażeń (100 = bez przewagi).
@@ -170,6 +190,19 @@ static func carry(unit: int) -> int:
 ## Utrzymanie jednej jednostki w żywności na godzinę (#214).
 static func upkeep(unit: int) -> int:
 	return UPKEEP[unit] if unit >= 0 and unit < UPKEEP.size() else 0
+
+
+## Następca jednostki `unit` z EVOLUTIONS albo -1.
+static func successor(unit: int) -> int:
+	return int(EVOLUTIONS.get(unit, -1))
+
+
+## Poprzednik jednostki `unit` (ta, którą zastępuje) albo -1.
+static func predecessor(unit: int) -> int:
+	for old: int in EVOLUTIONS:
+		if int(EVOLUTIONS[old]) == unit:
+			return old
+	return -1
 
 
 static func unit_name(unit: int) -> String:

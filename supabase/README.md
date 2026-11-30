@@ -69,10 +69,11 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 | Migracja | PR | Uwagi |
 |---|---|---|
 | `20261201120000_castle_push_speed` | #520 (#483) | wgrana 30.11.2026 przez MCP, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
+| `20261201140000_halberdier_pavisier` | #522 (#466) | wgrana 30.11.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 
 ### Migracje w repo niewgrane na produkcję
 
-Brak (stan na 2026-11-30, po wgraniu `20261201130000_water_moat`). Gdy plik migracji trafi
+Brak (stan na 2026-11-30, po wgraniu `20261201140000_halberdier_pavisier`). Gdy plik migracji trafi
 na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo

@@ -24,12 +24,12 @@ extends RefCounted
 ## wtedy start_any() wybiera budynek danego rodzaju z najkrótszą kolejką.
 
 enum Result { OK, NO_BUILDING, NEEDS_TECH, WRONG_AGE, QUEUE_FULL, ARMY_FULL, NO_RESOURCES, NO_GOODS,
-		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP }
+		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP, EVOLVED }
 
 const MESSAGES: Array[String] = ["", "Brak budynku do szkolenia", "Najpierw zbadaj technologię",
 		"Wymaga późniejszej epoki", "Kolejka szkolenia pełna", "Limit armii pełny: dotknij „Wojsko … (?)”", "Brak surowców",
 		"Brak towarów", "Oddział pełny", "W oddziale jest inny rodzaj jednostek", "Tylko w epoce I",
-		"Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”"]
+		"Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”", "Zastąpiony nowszą jednostką"]
 
 ## Id „nowego oddziału” przy zleceniu szkolenia.
 const NEW_SQUAD := 0
@@ -396,7 +396,19 @@ func availability(unit: int, grid: BuildGrid, research: Research, age: int) -> R
 		return Result.NEEDS_TECH
 	if buildings_for(unit, grid).is_empty():
 		return Result.NO_BUILDING
+	if evolved(unit, research, age):
+		return Result.EVOLVED
 	return Result.OK
+
+
+## Czy jednostkę `unit` zastąpił już jej następca (UnitTypes.EVOLUTIONS, ADR 0038): następca jest
+## z tej albo wcześniejszej epoki i ma zbadaną technologię. Budynek jest wspólny, więc go nie sprawdza.
+static func evolved(unit: int, research: Research, age: int) -> bool:
+	var next := UnitTypes.successor(unit)
+	if next < 0 or UnitTypes.age(next) > age:
+		return false
+	var tech := UnitTypes.required_tech(next)
+	return tech.is_empty() or (research != null and research.is_done(tech))
 
 
 ## Brakujące towary dla jednej jednostki: towar → ile brakuje.
