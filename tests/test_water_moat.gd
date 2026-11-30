@@ -1,5 +1,5 @@
 extends TestCase
-## Fosa wodna (#446, O10, ADR 0036): odcinek 1×1 epoki III, stawiany od poziomu 11 po O10, stoi wszędzie.
+## Fosa wodna (#446, O10, ADR 0037): odcinek 1×1 epoki III, stawiany od poziomu 11 po O10, stoi wszędzie.
 ## W bitwie Taran atakującego jej nie przejedzie, reszta atakujących idzie po niej wpław (25% szybkości),
 ## a obrońca (także konnica Wypadu i w polu) przechodzi ją bez spowolnienia. Nie rani i nie da się jej zburzyć.
 ## Rysunek łączy się z sąsiednią fosą (maska N/E/S/W), 5 poziomów i 4 stany. Serwer zna te same liczby
@@ -10,7 +10,7 @@ const U := UnitTypes.Unit
 const R := EconomyConfig.Res
 const SIDE := Battle.Side
 const T0 := 1_000_000
-const MIGRATION := "res://supabase/migrations/20261201120000_water_moat.sql"
+const MIGRATION := "res://supabase/migrations/20261201130000_water_moat.sql"
 
 
 func _research(codes: Array[String]) -> Research:

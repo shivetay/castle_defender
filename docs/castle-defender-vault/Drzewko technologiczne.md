@@ -102,7 +102,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O7 | Brona i most zwodzony | III | nowa brama, zamyka się podczas ataku | O6 |
 | O8 | Baszta okrągła | III | budynek Baszta okrągła | O6 |
 | O9 | Machikuły | III | smoła i kamienie pod murem | O5, O6 |
-| O10 | Fosa wodna | III | budynek Fosa wodna: Taran jej nie przejedzie, piechota idzie wpław ([[ADR/0036-fosa-wodna-zatrzymuje-taran\|ADR 0036]]) | O3, O6 |
+| O10 | Fosa wodna | III | budynek Fosa wodna: Taran jej nie przejedzie, piechota idzie wpław ([[ADR/0037-fosa-wodna-zatrzymuje-taran\|ADR 0037]]) | O3, O6 |
 | O26 | Odwody | III | zadanie obrony Rezerwa ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O6 |
 | O27 | Ostatnia linia | III | zadanie obrony Odwrót do donżonu ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O26 |
 | O11 | Otwory strzelnicze | IV | działa w basztach, budynek Baszta artyleryjska | A12 |

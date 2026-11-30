@@ -52,7 +52,7 @@ const BASE_COST := {
 	K.ARMORER: [110, 70, 30, 0],
 	## Warsztat kuszniczy (#465): tymczasowy koszt bazowy, od poziomu 11, czyli III.1 = 3200/1920/960.
 	K.CROSSBOW_WORKSHOP: [100, 60, 30, 0],
-	## Fosa wodna (#446, ADR 0036): tymczasowy koszt bazowy, od poziomu 11, czyli III.1 = 320/640/480.
+	## Fosa wodna (#446, ADR 0037): tymczasowy koszt bazowy, od poziomu 11, czyli III.1 = 320/640/480.
 	K.WATER_MOAT: [10, 20, 15, 0],
 }
 ## Czas poziomu 1 w sekundach.

@@ -10,7 +10,7 @@ właścicielki. Skill: `.claude/skills/supabase-security/`.
 | `config.toml` | Konfiguracja lokalnego stosu Supabase CLI |
 | `migrations/` | Migracje SQL (schemat, RLS, granty) |
 | `functions/` | Edge Functions (np. `start_attack/`) |
-| `tests/database/` | Testy pgTAP: RLS (`rls_test.sql`), dobór, atak, ranking PvP (`ranking_test.sql`) i PvE (`pve_ranking_test.sql`), zwiad (`scouting_test.sql`), epoka z zamku (`castle_age_test.sql`), perk władcy (`ruler_perk_test.sql`), garnizon Dworu (`garrison_test.sql`), surowce i łup PvP na serwerze (`resource_sanity_test.sql`), zabudowa (`building_sanity_test.sql`), badania, wojsko i towary (`army_research_goods_sanity_test.sql`), bilans surowców (`economy_growth_test.sql`), fale PvE na serwerze (`pve_wave_test.sql`), weryfikacja ataków PvP przez worker (`attack_verification_test.sql`), kampania zamków-botów (`bot_campaign_test.sql`), weryfikacja ataków na zamki-boty (`bot_verification_test.sql`), porzucony atak rozstrzygany przez serwer (`abandoned_attack_test.sql`), straty armii na serwerze (`army_losses_test.sql`), układ obrony z zamku (`defense_sanity_test.sql`), status `failed` po nieudanej weryfikacji (`finish_failed_status_test.sql`), tokeny push i jeden push na atak (`push_tokens_test.sql`), flagi z panelu admina (`feature_flags_test.sql`) |
+| `tests/database/` | Testy pgTAP: RLS (`rls_test.sql`), dobór, atak, ranking PvP (`ranking_test.sql`) i PvE (`pve_ranking_test.sql`), zwiad (`scouting_test.sql`), epoka z zamku (`castle_age_test.sql`), perk władcy (`ruler_perk_test.sql`), garnizon Dworu (`garrison_test.sql`), surowce i łup PvP na serwerze (`resource_sanity_test.sql`), zabudowa (`building_sanity_test.sql`), badania, wojsko i towary (`army_research_goods_sanity_test.sql`), bilans surowców (`economy_growth_test.sql`), fale PvE na serwerze (`pve_wave_test.sql`), weryfikacja ataków PvP przez worker (`attack_verification_test.sql`), kampania zamków-botów (`bot_campaign_test.sql`), weryfikacja ataków na zamki-boty (`bot_verification_test.sql`), porzucony atak rozstrzygany przez serwer (`abandoned_attack_test.sql`), straty armii na serwerze (`army_losses_test.sql`), układ obrony z zamku (`defense_sanity_test.sql`), status `failed` po nieudanej weryfikacji (`finish_failed_status_test.sql`), tokeny push i jeden push na atak (`push_tokens_test.sql`), flagi z panelu admina (`feature_flags_test.sql`), pomijanie niezmienionych części przy zapisie zamku (`castle_push_skip_test.sql`) |
 | `seed.sql` | Dane startowe lokalne |
 
 ## Lokalnie
@@ -64,12 +64,17 @@ produkcji mają już Węglarza i Kopalnię rudy (rodzaje 34/35, 24 towary). Wers
 wyłączyła i zapisy zamków z nowym klientem dostałyby `bad_building` / `bad_goods`. Nowa migracja,
 która je zmienia, musi wyjść od wersji z gałęzi.
 
+### Wgrane z gałęzi przed merge'em
+
+| Migracja | PR | Uwagi |
+|---|---|---|
+| `20261201120000_castle_push_speed` | #520 (#483) | wgrana 30.11.2026 przez MCP, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
+
 ### Migracje w repo niewgrane na produkcję
 
 | Migracja | Issue | Uwagi |
 |---|---|---|
-| `20261201090000_economy_credit_exact` | #515 | wgrać zaraz po merge'u: odblokowuje graczy z `economy_too_fast` |
-| `20261201120000_water_moat` | #446 | wgrać przed wydaniem klienta z Fosą wodną (rodzaj 39); starszy klient działa dalej |
+| `20261201130000_water_moat` | #446 | wgrać przed wydaniem klienta z Fosą wodną (rodzaj 39); starszy klient działa dalej |
 
 Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR),
 a po wgraniu usuń.

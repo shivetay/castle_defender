@@ -131,7 +131,7 @@ var traps: Array[TrapState] = []
 ## Fosa sucha obrońcy (#35): kratka → poziom fosy. Fosa nie jest budynkiem bitwy (structures): nie
 ## blokuje drogi i nie da się jej zburzyć, tylko spowalnia atakujących, a z O3 ich rani.
 var moat: Dictionary[Vector2i, int] = {}
-## Fosa wodna obrońcy (#446, ADR 0036): kratka → poziom. Jak sucha nie jest budynkiem bitwy, ale atakujący idzie
+## Fosa wodna obrońcy (#446, ADR 0037): kratka → poziom. Jak sucha nie jest budynkiem bitwy, ale atakujący idzie
 ## po niej wpław (WATER_MOAT_SPEED_PERCENT), Taran atakującego jej nie przejedzie, a kolców O3 w niej nie ma.
 var water_moat: Dictionary[Vector2i, int] = {}
 ## Przeszkody bez wytrzymałości (#408, BuildingTypes.is_obstacle: Targ): kratki, na które nikt nie wejdzie.
@@ -147,7 +147,7 @@ var _cells: PackedInt32Array
 var _astar := AStarGrid2D.new()
 ## Drogi Tarana: tylko do bram, inne budynki i Fosa wodna (#446) są dla niego nieprzechodnie.
 var _ram_astar := AStarGrid2D.new()
-## Drogi konnicy obrońcy (Wypad #20, konnica w polu): jak drogi Tarana, ale przez własną Fosę wodną (ADR 0036).
+## Drogi konnicy obrońcy (Wypad #20, konnica w polu): jak drogi Tarana, ale przez własną Fosę wodną (ADR 0037).
 var _rider_astar := AStarGrid2D.new()
 ## Drogi wycofania (#98): każdy żywy budynek jest nieprzechodni, więc wycofany oddział omija mury
 ## i wraca przez bramy wyłomów, zamiast stać w murze.
@@ -738,7 +738,7 @@ func _setup_astar() -> void:
 				_ram_astar.set_point_solid(c, true)
 				_rider_astar.set_point_solid(c, true)
 			elif water_moat.has(c):
-				_ram_astar.set_point_solid(c, true)  # Taran nie przejedzie fosy wodnej (ADR 0036)
+				_ram_astar.set_point_solid(c, true)  # Taran nie przejedzie fosy wodnej (ADR 0037)
 	_retreat_astar.region = _astar.region
 	_retreat_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	_retreat_astar.update()

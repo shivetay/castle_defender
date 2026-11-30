@@ -1,4 +1,4 @@
--- Testy Fosy wodnej (#446, ADR 0036, migracja `*_water_moat.sql`), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy Fosy wodnej (#446, ADR 0037, migracja `*_water_moat.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: fosa wodna (rodzaj 39, O10) kosztuje i buduje się od poziomu 11 z krzywej gry, czas liczy jak umocnienia,
 -- poziomów 1–10 nie ma, wymaga O10. Te same liczby liczy `tests/test_water_moat.gd`. Właściciel zapisuje swój zamek
 -- z fosą wodną, obcy gracz cudzego nie zmieni, a gracz nie woła funkcji serwera. Testy biegną też na projekcie

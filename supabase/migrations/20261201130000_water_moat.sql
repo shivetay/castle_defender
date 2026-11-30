@@ -1,4 +1,4 @@
--- #446: Fosa wodna (O10, ADR 0036), odcinek 1×1 epoki III.
+-- #446: Fosa wodna (O10, ADR 0037), odcinek 1×1 epoki III.
 --
 -- Fosa wodna (WATER_MOAT = 39) stawia się od razu na poziomie 11 (START_LEVEL, na ekranie „poziom 1/5, epoka III”,
 -- BuildConfig.start_level, jak Warsztat kuszniczy w `*_crossbow_workshop.sql`), ulepsza do 15 i wymaga O10.

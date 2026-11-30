@@ -184,7 +184,7 @@ w sekcji „Następny etap”.
   (`Battle.station_arrow_damage`, `BattleConfig.O5_WALL_ARROW_PERCENT` / `O6_WALL_ARROW_PERCENT`, tymczasowe).
   Efekty O7–O9 wejdą w ich ticketach (O10 niżej). Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
   Migracja `defense_techs_age_three` powtarza drzewko, koszt i czas epoki III na serwerze.
-- **Fosa wodna** (#446, #103 PR 6 z 9, ADR 0036, liczby tymczasowe): odcinek 1×1 w Umocnieniach (za Fosą suchą),
+- **Fosa wodna** (#446, #103 PR 6 z 9, ADR 0037, liczby tymczasowe): odcinek 1×1 w Umocnieniach (za Fosą suchą),
   od III.1 po O10, ulepszany do III.5, stoi wszędzie. Taran atakującego jej nie przejedzie (jego siatka dróg ma
   kratkę fosy zamkniętą, więc fosa przed bramą odcina go od bramy), a pozostali atakujący idą po niej wpław z 25%
   szybkości (`BattleConfig.WATER_MOAT_SPEED_PERCENT`). Obrońca, także konnica w Wypadzie i w polu, przechodzi ją bez
@@ -679,7 +679,9 @@ w sekcji „Następny etap”.
     armia, plan ataku, tożsamość w `profile`) idzie do `castles.data`, a układ obrony (zadania, pułapki,
     priorytet wież) także do `defense_layouts`, z którego `start_attack` robi kopię. Przy połączeniu klient
     raz czyta swój zamek, potem zapisuje najwyżej co 15 s (przy wyjściu z gry od razu) z filtrem
-    `revision=eq.<znana rewizja>`; rewizję zna telefon z `user://sync.json`.
+    `revision=eq.<znana rewizja>`; rewizję zna telefon z `user://sync.json`. Serwer przy zapisie gracza
+    pomija sprawdzenia części, które się nie zmieniły (#483, ADR 0036), więc zwykły zapis co 15 s kosztuje
+    bazę ~25 ms zamiast ~190 ms (benchmark `tools/bench_castle_push.sh`).
   - **Konflikty:** zapis, który nie trafił w wiersz (ktoś zapisał w międzyczasie), czyta zamek od nowa.
     Serwer wygrywa, gdy ma nowszą rewizję niż ta, od której zaczął stan na telefonie (kopia zapasowa,
     drugi telefon); wtedy zamek wraca na telefon i scena wczytuje się od nowa. Start bez zapisu
@@ -1205,7 +1207,7 @@ Warsztat kuszniczy (#465) jest w kodzie. Migrację `crossbow_workshop` wgrywa w�
 klientem z #465 (nowy klient zapisuje 30 towarów i budynek 38); starszy klient z 22–28 towarami działa dalej.
 Bilans zużycia towarów z #493 liczy też kusze (żelazo i cięciwa) oraz żelazne strzały i bełty (żelazo i pióra).
 Wydanie dostaje nowy `sim_version`.
-Fosa wodna (#446, ADR 0036) jest w kodzie. Migrację `water_moat` wgrywa właścicielka przy wydaniu, przed klientem
+Fosa wodna (#446, ADR 0037) jest w kodzie. Migrację `water_moat` wgrywa właścicielka przy wydaniu, przed klientem
 z #446 (nowy klient zapisuje budynek 39, który serwer bez migracji odrzuca: `bad_building`); starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie

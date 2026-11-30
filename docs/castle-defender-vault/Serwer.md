@@ -50,6 +50,11 @@ Na jednym projekcie nie da się jednocześnie „swobodnie migrować” i „trz
 | `supabase/functions/` | Edge Functions (`launch_attack`, `finish_attack`, `defense_history`, `mail_claim` z [[ADR/0025-poczta-wladcy|ADR 0025]], …) |
 | `supabase/tests/database/` | pgTAP (RLS i sanity); CI job „Testy bazy” |
 
+Zapis zamku (`UPDATE castles`) pomija przy zapisie gracza sprawdzenia części `data`, które się nie zmieniły
+(zwykły zapis co 15 s zmienia tylko `economy` i `goods`), a bilans surowców, towary, rate limit i łup liczą się
+zawsze ([[ADR/0036-zapis-zamku-pomija-niezmienione-czesci|ADR 0036]]). Koszt zapisu mierzy `tools/bench_castle_push.sh`
+(lokalny klaster, porównanie wersji przez `BENCH_UNTIL`).
+
 Rutyna po merge feature’a, który rusza backend (na **staging**):
 
 1. Kod w repo — nie edytuj migracji już wgranej.

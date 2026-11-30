@@ -1,4 +1,4 @@
-# ADR 0036: Fosa wodna zatrzymuje Taran, piechota idzie wpław
+# ADR 0037: Fosa wodna zatrzymuje Taran, piechota idzie wpław
 
 - **Status:** przyjęty
 - **Data:** 2026-11-30

@@ -45,7 +45,7 @@ enum Kind {
 	ARMORER,
 	## Warsztat kuszniczy (#465, A8): kusze z drewna, żelaza i cięciwy; od poziomu 11.
 	CROSSBOW_WORKSHOP,
-	## Fosa wodna (#446, O10, ADR 0036): odcinek 1×1 od poziomu 11, przechodni jak Fosa sucha. Taran atakującego
+	## Fosa wodna (#446, O10, ADR 0037): odcinek 1×1 od poziomu 11, przechodni jak Fosa sucha. Taran atakującego
 	## jej nie przejedzie, reszta atakujących idzie wpław wolniej (Battle).
 	WATER_MOAT,
 }
@@ -184,7 +184,7 @@ static func is_wooden_at(kind: int, level: int) -> bool:
 
 ## Czy przez budynek da się przejść w bitwie (#35): Fosa sucha i Fosa wodna (#446) to rowy, nie przeszkody.
 ## Nie blokują drogi pieszym i nie da się ich zburzyć, tylko spowalniają atakujących (Battle). Fosy wodnej
-## nie przejedzie Taran atakującego (ADR 0036).
+## nie przejedzie Taran atakującego (ADR 0037).
 static func is_passable(kind: int) -> bool:
 	return kind == Kind.DRY_MOAT or kind == Kind.WATER_MOAT
 
