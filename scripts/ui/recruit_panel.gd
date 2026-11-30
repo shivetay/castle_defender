@@ -5,9 +5,10 @@ extends Node2D
 ##   rodzaju z najkrótszą kolejką,
 ## - budynku (przycisk Szkol na karcie budynku rekrutacji): tylko jednostki tego budynku.
 ## U góry stan armii, globalny limit miejsc i utrzymanie w żywności względem produkcji Ży (#214), pod spodem kafelki
-## jednostek (ikona klasy, nazwa, liczba w armii i w szkoleniu). Lista pokazuje tylko jednostki, które
+## jednostek (ikona klasy, nazwa, liczba w armii i w szkoleniu). Lista pokazuje najpierw jednostki, które
 ## da się szkolić (#376); zablokowana jednostka, którą gracz ma w armii albo w szkoleniu, zostaje
-## przygaszona. Dotknięcie kafelka pokazuje szczegóły: koszt z utrzymaniem, brakujące towary
+## przygaszona. Na końcu stoją przygaszone jednostki z bieżącej epoki, którym brakuje widocznej
+## w drzewku technologii albo budynku (#503): stan w szczegółach mówi, co zbadać lub postawić. Dotknięcie kafelka pokazuje szczegóły: koszt z utrzymaniem, brakujące towary
 ## z budynkiem, który je robi, szkolenie, a w ostatnim rzędzie wybór oddziału: Nowy albo istniejący
 ## oddział tego rodzaju z zajętymi miejscami (pełne są przygaszone).
 ## Przycisk Opis przełącza szczegóły: koszt → opis jednostki → produkcja cywilna (postawieni
@@ -123,8 +124,8 @@ func units() -> Array[int]:
 
 
 ## Jednostki z units_for(kind), które da się teraz szkolić, i zablokowane, które gracz ma w armii
-## albo w szkoleniu (#376). Bez technologii, budynku, w złej epoce i bez wojska są ukryte.
-static func visible_units(kind: int, r: Recruitment, g: BuildGrid, res: Research, current_age: int) -> Array[int]:
+## albo w szkoleniu (#376). Bez technologii, budynku, w złej epoce i bez wojska odpadają.
+static func trainable_units(kind: int, r: Recruitment, g: BuildGrid, res: Research, current_age: int) -> Array[int]:
 	var out: Array[int] = []
 	for unit: int in units_for(kind):
 		if r.availability(unit, g, res, current_age) == Recruitment.Result.OK \
@@ -133,9 +134,32 @@ static func visible_units(kind: int, r: Recruitment, g: BuildGrid, res: Research
 	return out
 
 
+## Lista Wojsko: trainable_units, a za nimi zablokowane jednostki z bieżącej epoki, którym brakuje
+## technologii widocznej w drzewku (Research.is_visible) albo budynku (#503). Jednostki z późniejszej
+## epoki i z ukrytą technologią zostają ukryte.
+static func visible_units(kind: int, r: Recruitment, g: BuildGrid, res: Research, current_age: int) -> Array[int]:
+	var out := trainable_units(kind, r, g, res, current_age)
+	for unit: int in units_for(kind):
+		if not out.has(unit) and is_hinted(unit, r, g, res, current_age):
+			out.append(unit)
+	return out
+
+
+## Czy zablokowaną jednostkę podpowiadać na liście (#503): brakuje jej tylko technologii, którą
+## gracz widzi w drzewku, albo budynku rekrutacji.
+static func is_hinted(unit: int, r: Recruitment, g: BuildGrid, res: Research, current_age: int) -> bool:
+	match r.availability(unit, g, res, current_age):
+		Recruitment.Result.NEEDS_TECH:
+			return res != null and res.is_visible(UnitTypes.required_tech(unit), current_age)
+		Recruitment.Result.NO_BUILDING:
+			var tech := UnitTypes.required_tech(unit)
+			return tech.is_empty() or (res != null and res.is_visible(tech, current_age))
+	return false
+
+
 ## Czy budynek rodzaju `kind` ma teraz kogo szkolić (karta pokazuje wtedy Szkol, #376).
 static func recruits_now(kind: int, r: Recruitment, g: BuildGrid, res: Research, current_age: int) -> bool:
-	return not visible_units(kind, r, g, res, current_age).is_empty()
+	return not trainable_units(kind, r, g, res, current_age).is_empty()
 
 
 ## Jednostki do szkolenia w budynku `kind` (wszystkie przy -1). Jednostki epoki I bez wymagań
