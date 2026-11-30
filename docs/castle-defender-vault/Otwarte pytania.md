@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Ciężkie epoki III i ewolucja jednostek (30.11.2026, #466): Pawężnik (tarcza + kolczuga, A8) i Halabardnik (halabarda + kolczuga, A23 wymaga A8) zastępują w rekrutacji Tarczownika i Drużynnika, gdy da się je szkolić; wyszkoleni starzy zostają w armii, serwer zastąpienia nie egzekwuje. Wytyczne kolejnych ścieżek: #519. [[ADR/0036-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0036]].
 - Zużycie towarów na serwerze (30.11.2026, #493): serwer liczy dolną granicę zużycia każdego towaru (przyrost, rekrutacja, pułapki, wejścia dalszych wytwórców; cięciwy najpierw ze ścięgien), z dotychczasową tolerancją i kredytem, bez poprawki starych zamków; kody `unit_no_goods`, `trap_no_goods`, `goods_no_inputs`. [[ADR/0035-serwer-liczy-dolna-granice-zuzycia-towarow|ADR 0035]].
 - Wytwórcy bez złota (30.11.2026, #464): Płatnerz robi kolczugi (2 żelaza + 1 skóra) i zbroje płytowe (3 żelaza + 1 skóra) zamiast „żelazo + złoto”; Pawężnik i Halabardnik biorą kolczugę, Rycerz konny zbroję płytową. [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]].
 - Bitwą nikt nie steruje (działa plan); klany i sojusze w późniejszych wersjach; gra darmowa z dobrowolnymi reklamami.
