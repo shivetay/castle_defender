@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Środowiska (30.11.2026, #514): prod = `wabeqpqrllwolhsceycd`, staging = `rppidrelebcsswhkupml` z kopią 1:1 bez tokenów push, cronów i prawdziwych e-maili; buildy z GitHub Environments, wersja testowa w tej samej aplikacji Play (`versionCode` × 10 + kanał), drugi worker na VPS. [[ADR/0036-osobny-projekt-supabase-dla-stagingu|ADR 0036]].
 - Zużycie towarów na serwerze (30.11.2026, #493): serwer liczy dolną granicę zużycia każdego towaru (przyrost, rekrutacja, pułapki, wejścia dalszych wytwórców; cięciwy najpierw ze ścięgien), z dotychczasową tolerancją i kredytem, bez poprawki starych zamków; kody `unit_no_goods`, `trap_no_goods`, `goods_no_inputs`. [[ADR/0035-serwer-liczy-dolna-granice-zuzycia-towarow|ADR 0035]].
 - Wytwórcy bez złota (30.11.2026, #464): Płatnerz robi kolczugi (2 żelaza + 1 skóra) i zbroje płytowe (3 żelaza + 1 skóra) zamiast „żelazo + złoto”; Pawężnik i Halabardnik biorą kolczugę, Rycerz konny zbroję płytową. [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]].
 - Bitwą nikt nie steruje (działa plan); klany i sojusze w późniejszych wersjach; gra darmowa z dobrowolnymi reklamami.
@@ -41,6 +42,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Pytania otwarte
 
+- [ ] Build stagingu i prod w tej samej aplikacji dzielą `user://session.json` i zapis zamku: przejście na ścieżkę testów (i powrót) kasuje zamek gościa według ADR 0034. Rekomendacja: pliki stagingu w `user://staging/` (`docs/SRODOWISKA.md` § 11, #514, [[ADR/0036-osobny-projekt-supabase-dla-stagingu|ADR 0036]]).
 - [ ] Zakupy w grze są ustalone (29.11.2026); otwarte zostają oferta (paczki, pakiet startowy / „wesprzyj twórcę”, karta miesięczna), łup złota z PvP i limity: [[Ekonomia i złoto]]. Ticket sklepu: #174.
 - [ ] Czy ranking PvP ma sezony z resetem co kilka tygodni? (Roadmapa od 0.3 / #45.)
 - [ ] Samouczek: czy #185 wystarczy, a mini-highlight UI (#251) idzie osobno?

@@ -39,3 +39,4 @@ __pycache__/
 
 # Packi weryfikacji (#305): budowane lokalnie albo w CI, nie trafiają do repo
 /server/verifier/packs/*.pck
+/server/verifier/staging/packs/*.pck

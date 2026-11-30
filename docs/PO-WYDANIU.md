@@ -34,6 +34,10 @@ PR, czatu ani logów.
 
 ---
 
+> **Staging (#514, ADR 0036):** migracje, Edge Functions, `sim_versions` i pack idą najpierw na staging
+> (`rppidrelebcsswhkupml`, `bash tools/staging/deploy.sh staging`), a kroki poniżej dotyczą prod. Pełny
+> przepływ, mapa kluczy i zasady Play (dwa AAB, zakaz promocji stagingu): `docs/SRODOWISKA.md`.
+
 ## 1. Wydanie w GitHubie
 
 **Gdzie:** przeglądarka (GitHub → Actions) i terminal na komputerze z repo albo na VPS (tag i `git diff`).

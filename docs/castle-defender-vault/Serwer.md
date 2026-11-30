@@ -2,9 +2,9 @@
 
 Praktyczny opis backendu Castle Defender / Dunhold: środowiska Supabase, migracje, Edge Functions,
 worker weryfikacji na VPS i kolejność wdrożenia. Szczegóły checklisty po tagu: `docs/PO-WYDANIU.md`
-w repo. Rozdział środowisk: notatka właścicielki o staging/prod (store Project).
+w repo. Rozdział środowisk i mapa kluczy: `docs/SRODOWISKA.md` ([[ADR/0036-osobny-projekt-supabase-dla-stagingu|ADR 0036]]).
 
-Stan na: 27.11.2026 (Europe/Warsaw).
+Stan na: 30.11.2026 (Europe/Warsaw).
 
 Powiązane: [[Backend PvP]], [[Stack technologiczny]], [[Model wydania]], [[ADR/README|ADR]]
 (szczególnie [[ADR/0006-wymuszenie-aktualizacji-wersji-klienta|0006]],
@@ -18,11 +18,12 @@ Powiązane: [[Backend PvP]], [[Stack technologiczny]], [[Model wydania]], [[ADR/
 | Środowisko | Projekt Supabase | Kto łączy | Migracje |
 | --- | --- | --- | --- |
 | **local** | Docker (`supabase start`) | testy pgTAP, CI lokalne | zawsze |
-| **staging** | obecny `castle_defender`, ref `wabeqpqrllwolhsceycd` (SoT; docelowo nazwa `…_staging`) | telefon / debug APK | swobodnie po merge, za zgodą właścicielki |
-| **prod** | **jeszcze nie istnieje** — nowy projekt przy starcie testerów w Play | AAB / Play | tylko przy wydaniu, po smoke na staging |
+| **staging** | `rppidrelebcsswhkupml` (darmowy), kopia 1:1 prod bez tokenów push, cronów i prawdziwych e-maili | edytor lokalnie, debug APK, AAB stagingu (test zamknięty w Play) | najpierw tutaj, po merge, za zgodą właścicielki |
+| **prod** | `castle_defender`, ref `wabeqpqrllwolhsceycd` (prawdziwi gracze) | AAB / Play (produkcja) | tylko przy wydaniu, po testach na staging |
 
-**Rekomendacja:** obecna baza zostaje stagingiem; produkcji nie promujemy z danych testowych.
-Wzorzec w org. Supabase: `guildBazaar_dev` / `guildBazaar_prod`.
+Obecna baza zostaje produkcją, a staging to nowy projekt z kopią prod
+([[ADR/0036-osobny-projekt-supabase-dla-stagingu|ADR 0036]]). Kopia i odświeżenie:
+`tools/staging/clone_prod_to_staging.sh`, wgranie zmian: `tools/staging/deploy.sh staging|prod`.
 
 Na jednym projekcie nie da się jednocześnie „swobodnie migrować” i „trzymać prawdziwych graczy”.
 
@@ -34,8 +35,11 @@ Na jednym projekcie nie da się jednocześnie „swobodnie migrować” i „trz
   (`config/supabase.example.json` w repo).
 - W kliencie **tylko** klucz publishable (`sb_publishable_…`). Nigdy `service_role` / `sb_secret_…`.
 - CI (debug APK / AAB) zapisuje ten plik ze zmiennych: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
-- Docelowo: debug APK → staging; AAB → osobne zmienne / Environment `production`. Dopóki nie ma
-  splitu, wszystkie APK z Actions wskazują to, co stoi w `vars` — trzymaj tam staging.
+- Debug APK i AAB stagingu → Environment `staging`, AAB produkcji → Environment `production`;
+  `check_supabase_env.sh` zatrzymuje build z refem drugiego środowiska, a build stagingu pokazuje „TEST”.
+  `versionCode = kod × 10 + kanał` (prod 0, staging 1), staging nigdy nie jest promowany w Play
+  ([[ADR/0036-osobny-projekt-supabase-dla-stagingu|ADR 0036]], mapa kluczy: `docs/SRODOWISKA.md` § 2).
+  Dopóki workflow nie jest przepięty (#514), wszystkie buildy z Actions biorą repozytoryjne `vars`.
 - Auth: anonimowe na start; konto Google przez token ID z Credential Manager, powiązane z kontem gościa (`link_identity`), a na nowym telefonie logowanie tym kontem przywraca zamek ([[ADR/0032-logowanie-google-przez-credential-manager|ADR 0032]]). Dostawca Google **per projekt** Supabase. Gdy konto zniknie z serwera (409 `23503` przy zakładaniu zamku albo martwy token odświeżania), telefon kasuje zamek i profil i zaczyna od zera na nowym koncie gościa ([[ADR/0034-usuniete-konto-od-zera|ADR 0034]]).
 - Flagi z panelu admina (`public.feature_flags`): klient tylko czyta, okno czasu na czasie serwera, bez wiersza
   `feature.*` włączone, reszta wyłączona; flaga nie przyznaje nagród ([[ADR/0021-flagi-z-panelu-admina|ADR 0021]]).
@@ -54,7 +58,7 @@ Rutyna po merge feature’a, który rusza backend (na **staging**):
 
 1. Kod w repo — nie edytuj migracji już wgranej.
 2. Opcjonalnie lokalnie: `supabase start` → `supabase test db`.
-3. `supabase link --project-ref wabeqpqrllwolhsceycd`
+3. `bash tools/staging/deploy.sh staging` (link, podgląd migracji, `db push`, EF); prod dopiero przy wydaniu: `deploy.sh prod` z tagu `v*`
 4. Za zgodą właścicielki, z nazwą projektu: `supabase db push`. Najpierw sekcja „Historia migracji
    na produkcji” w `supabase/README.md` (zaległe `migration repair` i migracje niewgrane).
 5. Potem EF: `supabase functions deploy … --project-ref …` (najpierw SQL, potem EF — EF może
@@ -77,7 +81,7 @@ Worker Godot headless + Python (`server/verifier/`): odtwarza bitwę i woła
 
 | Element | Uwaga |
 | --- | --- |
-| `VERIFIER_DATABASE_URL` | pooler, user `verifier.<project-ref>` — osobny `.env` / compose dla staging i prod |
+| `VERIFIER_DATABASE_URL` | pooler, user `verifier.<project-ref>`. Dwa workery: `server/verifier/` (prod) i `server/verifier/staging/` (projekt `verifier-staging`, 1 CPU / 1 GB, `check_env.sh` odmawia adresu prod) ([[ADR/0036-osobny-projekt-supabase-dla-stagingu\|ADR 0036]]) |
 | Pack | `verify_$SIM.pck` z GitHub Release na dysku hosta |
 | `private.sim_versions` | wiersz z `supported = true` **na tym samym** projekcie co worker |
 | Tryb | `shadow` (porównanie) albo `enforce` (łup/ranking z wyniku workera) |
@@ -133,10 +137,11 @@ Pułapki z ostatnich PR-ów:
 
 ```bash
 # Staging
-export STAGING_REF=wabeqpqrllwolhsceycd
-supabase link --project-ref "$STAGING_REF"
-supabase db push
-supabase functions deploy --project-ref "$STAGING_REF"
+bash tools/staging/deploy.sh staging            # rppidrelebcsswhkupml
+# Prod (tylko z tagu v*, czyste drzewo)
+bash tools/staging/deploy.sh prod               # wabeqpqrllwolhsceycd
+# Odświeżenie stagingu z prod (nadpisuje staging)
+bash tools/staging/clone_prod_to_staging.sh
 ```
 
 Lokalny klient: `config/supabase.json` → URL i publishable key ze staging.

@@ -49,6 +49,13 @@ alter role verifier login password '<generated, stored only in server/verifier/.
 Connection string: Supabase pooler with user `verifier.<project-ref>` → `VERIFIER_DATABASE_URL`.
 Rotate: run the same `alter role` with a new password and update `.env`.
 
+## Staging worker (#514, ADR 0036)
+
+A second worker for the staging project (`rppidrelebcsswhkupml`) runs from `staging/` on the same VPS:
+own Compose project `verifier-staging`, own `.env`, own `packs/`, `WORKER_ID=vps-staging-1`, limits 1 CPU
+and 1 GB, systemd unit `castle-defender-verifier-staging`. `staging/check_env.sh` (also `ExecStartPre`)
+refuses a `.env` that points at prod. Steps: `docs/SRODOWISKA.md` § 7.
+
 ## Image tag
 
 `castle-defender-verifier:4.7.2`
