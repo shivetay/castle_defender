@@ -64,6 +64,12 @@ produkcji mają już Węglarza i Kopalnię rudy (rodzaje 34/35, 24 towary). Wers
 wyłączyła i zapisy zamków z nowym klientem dostałyby `bad_building` / `bad_goods`. Nowa migracja,
 która je zmienia, musi wyjść od wersji z gałęzi.
 
+### Wgrane z gałęzi przed merge'em
+
+| Migracja | PR | Uwagi |
+|---|---|---|
+| `20261201120000_castle_push_speed` | #520 (#483) | wgrana 30.11.2026 przez MCP, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
+
 ### Migracje w repo niewgrane na produkcję
 
 | Migracja | Issue | Uwagi |
