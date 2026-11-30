@@ -72,7 +72,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 ### Migracje w repo niewgrane na produkcję
 
-Brak (stan na 2026-11-30, po wgraniu `20261201090000_economy_credit_exact`). Gdy plik migracji trafi
+Brak (stan na 2026-11-30, po wgraniu `20261201130000_water_moat`). Gdy plik migracji trafi
 na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo

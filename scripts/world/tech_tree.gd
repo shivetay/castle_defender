@@ -2,7 +2,8 @@ class_name TechTree
 extends RefCounted
 ## Drzewko technologii MVP (#12): 34 z 131 technologii z notatki, S3, G5 Młyn wodny (#388), 8 technologii perków władcy (#308,
 ## RulerPerks.LINES), O25 Wysunięte straże (#342, strefa obrony), technologie Obrony O5–O10 (#442, epoka II i III;
-## działają O5 Hurdycje i O6 Blanki i krenelaż w bitwie, a efekty O7–O10 wejdą w ich ticketach z #103, ADR 0026)
+## działają O5 Hurdycje i O6 Blanki i krenelaż w bitwie, O10 daje Fosę wodną (#446, ADR 0037), a efekty O7–O9 wejdą
+## w ich ticketach z #103, ADR 0026)
 ## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48 (Kuźnia od #463), A49 (Płatnerz od #464), A50–A51, A8 Kusza z korbą (Warsztat kuszniczy od #465)
 ## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); ich efekty wejdą w osobnych ticketach;
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
@@ -62,7 +63,7 @@ const TECHS: Array = [
 	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "nowa brama, zamyka się podczas ataku (efekt wkrótce)"],
 	["O8", "Baszta okrągła", Branch.DEFENSE, 2, false, ["O6"], "budynek Baszta okrągła (efekt wkrótce)"],
 	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "smoła i kamienie pod murem (efekt wkrótce)"],
-	["O10", "Fosa wodna", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa wodna, zatrzymuje wieże oblężnicze (efekt wkrótce)"],
+	["O10", "Fosa wodna", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa wodna: Taran jej nie przejedzie, piechota idzie wpław"],
 	["O26", "Odwody", Branch.DEFENSE, 2, false, ["O6"], "zadanie obrony Rezerwa"],
 	["O27", "Ostatnia linia", Branch.DEFENSE, 2, false, ["O26"], "zadanie obrony Odwrót do donżonu"],
 	["G1", "Karczowanie lasu", Branch.ECONOMY, 0, true, [], "+20% drewna, warunek przejścia I → II"],

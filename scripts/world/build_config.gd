@@ -52,6 +52,8 @@ const BASE_COST := {
 	K.ARMORER: [110, 70, 30, 0],
 	## Warsztat kuszniczy (#465): tymczasowy koszt bazowy, od poziomu 11, czyli III.1 = 3200/1920/960.
 	K.CROSSBOW_WORKSHOP: [100, 60, 30, 0],
+	## Fosa wodna (#446, ADR 0037): tymczasowy koszt bazowy, od poziomu 11, czyli III.1 = 320/640/480.
+	K.WATER_MOAT: [10, 20, 15, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -62,7 +64,7 @@ const BASE_TIME_S := {
 	K.KEEP: 90, K.SCOUT_HOUSE: 70, K.SEAL_HOUSE: 60, K.WAREHOUSE: 45,
 	K.DRY_MOAT: 5, K.MOUND: 60, K.FARM: 40, K.WELL: 30, K.QUARRY: 50, K.SIGNAL_TOWER: 50,
 	K.MILL: 50, K.CHARCOAL_BURNER: 45, K.ORE_MINE: 50, K.FORGE: 55, K.ARMORER: 60,
-	K.CROSSBOW_WORKSHOP: 55,
+	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -74,13 +76,14 @@ const REQUIRED_TECH := {
 	K.SCOUT_HOUSE: "S1", K.SEAL_HOUSE: "O2",
 	K.MOUND: "O1", K.QUARRY: "G4", K.SIGNAL_TOWER: "S2", K.MILL: "G5",
 	K.CHARCOAL_BURNER: "G22", K.ORE_MINE: "G23", K.FORGE: "A48", K.ARMORER: "A49",
-	K.CROSSBOW_WORKSHOP: "A8",
+	K.CROSSBOW_WORKSHOP: "A8", K.WATER_MOAT: "O10",
 }
 ## Epoka, od której budynek wchodzi do gry (#102, ADR 0011); bez wpisu epoka I. Budynek epoki II
 ## stawia się od razu na poziomie 1 tej epoki (narastająco 6), więc nie ma poziomów 1–5; budynek epoki III
 ## (#462) na poziomie 1 epoki III (narastająco 11). Gracz widzi go jako „poziom 1/5, epoka III”.
 const FIRST_AGE := {
 	K.MILL: 1, K.CHARCOAL_BURNER: 2, K.ORE_MINE: 2, K.FORGE: 2, K.ARMORER: 2, K.CROSSBOW_WORKSHOP: 2,
+	K.WATER_MOAT: 2,
 }
 ## Koszt poziomu w procentach kosztu poziomu 1, jedna ciągła krzywa przez wszystkie poziomy narastająco
 ## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, epoka III ×32 … ×76 (ADR 0022), więc
@@ -96,9 +99,10 @@ const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
 ## Umocnienia (wał, palisada, fosa, brama) od epoki II biorą mnożnik ostatniego poziomu poprzedniej epoki
 ## plus FORT_TIME_PERCENT przyrostu krzywej ponad ten poziom. Epoka II: 90 + (TIME_MULT − 90) / 2, czyli
 ## ×110, 135, 165, 205, 255; epoka III: 255 + (TIME_MULT − 420) / 2, czyli ×320, 395, 485, 595, 720
-## (ADR 0022). Czas na przejściu nie spada i dalej rośnie z każdym poziomem. Epoka I bez zmian.
+## (ADR 0022). Czas na przejściu nie spada i dalej rośnie z każdym poziomem. Epoka I bez zmian. Fosa wodna
+## (#446) stoi od poziomu 11, więc III.1 to 10 s × 320.
 ## TYMCZASOWE (decyzje właścicielki #262, PR #384, i #104).
-const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE]
+const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT]
 const FORT_TIME_PERCENT := 50
 
 ## Dwór (poziom zamku): stoi od startu na poziomie 1, ulepszenia na poziomy 2–5, a dalej epoka II
