@@ -1135,13 +1135,10 @@ Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest 
 Technologie produkcji żelaza epoki III (#461) są w kodzie, na razie bez efektów. Migrację `iron_techs_age_three`
 (nowe drzewko `private.tech_tree`) wgrywa właścicielka razem z wydaniem; bez niej serwer odrzuci zapis z nowym
 kodem jako nieznany (`bad_research`).
-Węglarz i Kopalnia rudy (#462) są w kodzie. Migrację `iron_producers` wgrywa się na projekt **przed** wydaniem
-klienta: nowy klient zapisuje 24 towary i budynki 34–35, a serwer bez migracji odrzuci taki zapis (`bad_goods`);
-starszy klient z 22 towarami po migracji działa dalej. Wydanie dostaje nowy `sim_version` (nowe rodzaje budynków
+Węglarz i Kopalnia rudy (#462) oraz Kuźnia (#463) są w kodzie. Migracje `iron_producers` i `forge` są na projekcie
+`castle_defender` (30.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać 26 towarów i budynki 34–36;
+starszy klient z 22 albo 24 towarami działa dalej. Wydanie dostaje nowy `sim_version` (nowe rodzaje budynków
 w bitwie) i pack weryfikacji z wpisem w `private.sim_versions`.
-Kuźnia (#463) jest w kodzie. Migrację `forge` wgrywa się na projekt **przed** wydaniem klienta (po `iron_producers`):
-nowy klient zapisuje 26 towarów i budynek 36, a serwer bez migracji odrzuci taki zapis (`bad_goods`); starszy klient
-z 22 albo 24 towarami po migracji działa dalej. Wydanie dostaje nowy `sim_version` (nowy rodzaj budynku w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
