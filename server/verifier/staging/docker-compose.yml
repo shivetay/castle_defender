@@ -1,0 +1,24 @@
+# Worker weryfikacji dla STAGINGU (#514, ADR 0036): drugi kontener na tym samym VPS, obok workera prod.
+# Ten sam obraz i ta sama usługa co ../docker-compose.yml, ale osobny projekt Compose, osobny .env,
+# osobne packi i limity zasobów, żeby staging nie zabierał CPU ani RAM workerowi prod.
+#   cp env.example .env && chmod 600 .env     # VERIFIER_DATABASE_URL tylko projektu staging
+#   bash check_env.sh                           # odmawia, gdy .env wskazuje prod
+#   docker compose up -d
+# Kontener nazywa się verifier-staging-verifier-1, a worker prod verifier-verifier-1 (inny projekt).
+name: verifier-staging
+
+services:
+  verifier:
+    extends:
+      file: ../docker-compose.yml
+      service: verifier
+    volumes: !override
+      # Packi stagingu osobno: staging dostaje nowe sim_version przed prod.
+      - ./packs:/app/packs:ro
+    environment:
+      WORKER_ID: ${WORKER_ID:-vps-staging-1}
+    # VPS: 2 rdzenie i 8 GB RAM. Staging najwyżej 1 rdzeń i 1 GB, worker prod bez limitu.
+    cpus: 1.0
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 256
