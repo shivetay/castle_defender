@@ -228,6 +228,10 @@ w sekcji „Następny etap”.
   a wieże dalej strzelają strzałami (kara bez bełtów: #504). Rysunek w `scripts/gfx/age_iii_building_art.gd`: ława
   z kuszą i szpula cięciwy, inny na każdym poziomie i w 4 stanach. Migracja `crossbow_workshop` uczy serwer warsztatu,
   nowych przepisów Strzałmistrza i 30 towarów.
+- Wytwórcy pracują także po wyłączeniu gry (#508): naliczanie liczy przepisy w kolejności `GoodsConfig.RECIPES`,
+  więc po nieobecności żelazo z Kopalni od razu trafia do Strzałmistrza (żelazne strzały i bełty), a cały łańcuch
+  zużywa nie mniej niż przy grze włączonej. Gdy żelaza brakuje, Kuźnia, Płatnerz i Warsztat kuszniczy biorą je
+  przed Strzałmistrzem. Serwer liczy w tej samej kolejności przepisów, więc bez migracji.
 - Manewry i zadania obrony epok II–III (#106, ADR 0030, część): manewr Osłona (epoka II, A21 Ściana tarcz,
   piechota) idzie przy wskazanym oddziale tempem wolniejszego i bierze strzały wież i strzelców celujących do 2 kratek
   od niej; Fałszywy atak (epoka III, nowa A11 Pozorowany odwrót) walczy 15 s pod wskazanym odcinkiem i wraca na start,

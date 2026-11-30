@@ -39,8 +39,8 @@ const NAMES: Array[String] = [
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
 const ARMORY_CAPACITY := 1000
 
-## Wytwórcy w kolejności liczenia: najpierw ci, którzy dają półprodukty, potem ci, którzy je zużywają,
-## więc długa nieobecność liczy się w jednym przebiegu łańcucha.
+## Wytwórcy w kolejności łańcucha (od półproduktów do ich odbiorców), np. na liście w panelu rekrutacji.
+## Goods.advance liczy w kolejności przepisów RECIPES, nie tej listy (#508).
 const PRODUCERS: Array[String] = ["hunter", "flax_field", "tannery", "bowstring", "polearm", "bowyer",
 		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine", "forge",
 		"armorer", "crossbow_workshop"]
@@ -70,6 +70,8 @@ const G := Good
 ##   wyjścia towarów {Good: ilość}, wyjścia surowców {Res: ilość}]. TYMCZASOWE liczby.
 ## Ułamki cykli w zapisie (Goods._progress) są indeksowane pozycją przepisu w tej tablicy: nowe
 ## przepisy dopisuj na końcu, a przy zmianie kolejności dopisz migrację zapisu (review PR 140).
+## Ta kolejność to też kolejność liczenia (Goods.advance, #508): wejście przepisu robią tylko wcześniejsze
+## przepisy (pilnuje test_chain_fits_server_rules), a przy braku surowca pierwszy bierze wcześniejszy przepis.
 ## Budynek wykonuje naraz wszystkie przepisy, do których ma poziom (np. Łukmistrz 3 robi
 ## też łuki refleksyjne; to jedyny próg poziomu w notatce).
 const RECIPES: Array = [
