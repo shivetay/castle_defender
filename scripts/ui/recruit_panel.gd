@@ -471,13 +471,23 @@ static func unit_goods() -> Array[int]:
 	return out
 
 
-## Zapisy zapasu towarów jednostkowych ze zbrojowni (`goods.amounts`), np. „1 Łuk”, „40 Strzały”.
+## Towary widoczne w zapasie zbrojowni: jednostkowe i półprodukty epoki III (#462), węgiel drzewny i żelazo,
+## które gracz gromadzi, zanim jakakolwiek jednostka ich użyje.
+static func stock_goods() -> Array[int]:
+	var out := unit_goods()
+	for good: int in [GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON]:
+		if not out.has(good):
+			out.append(good)
+	return out
+
+
+## Zapisy zapasu towarów ze zbrojowni (`goods.amounts`), np. „1 Łuk”, „40 Strzały”, „12 Żelazo”.
 ## Puste, gdy nic nie leży w magazynie.
 static func stock_texts(g: Goods) -> PackedStringArray:
 	var out: PackedStringArray = []
 	if g == null:
 		return out
-	for good in unit_goods():
+	for good in stock_goods():
 		if good < g.amounts.size() and g.amounts[good] > 0:
 			out.append("%d %s" % [g.amounts[good], GoodsConfig.NAMES[good]])
 	return out

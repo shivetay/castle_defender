@@ -4,6 +4,7 @@ extends RefCounted
 ## kolory wyłącznie z palet (wapień i dachówka z Palette.AGE_III, ciemne drewno i trawa wspólne z I–II),
 ## faktura z PixelCanvas.hash2. Od poziomu 11 rysują się tu: Wał (kamienna okładzina), Mur kurtynowy
 ## (Palisada), Brama z broną, Baszta czworoboczna (Wieża), Donżon (Wieża grodowa) i Fosa sucha z kamiennym dnem.
+## Tu rysują się też wytwórcy epoki III (#462): Węglarz z mielerzem i Kopalnia rudy ze sztolnią w wapieniu.
 ## Rysunek dostaje poziom w epoce (1–5, czyli narastająco 11–15). Stany zniszczeń dokłada BuildingArt._apply_state;
 ## wyrwę w murach rysuje sam odcinek (jak w epoce I).
 @warning_ignore_start("integer_division")
@@ -15,9 +16,14 @@ const KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISA
 		BuildingTypes.Kind.TOWER, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.DRY_MOAT]
 
 
+## Wytwórcy epoki III (#462): Węglarz i Kopalnia rudy. Stoją tylko od poziomu 11, więc rysują się tu na każdym
+## poziomie (poziom w epoce 1–5).
+const PRODUCER_KINDS: Array[int] = [BuildingTypes.Kind.CHARCOAL_BURNER, BuildingTypes.Kind.ORE_MINE]
+
+
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj, z własnym rysunkiem na każdy poziom.
 static func draws(kind: int, level: int) -> bool:
-	return Ages.of_level(level) >= 2 and KINDS.has(kind)
+	return (Ages.of_level(level) >= 2 and KINDS.has(kind)) or (level >= 1 and PRODUCER_KINDS.has(kind))
 
 
 static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, state: int) -> void:
@@ -34,6 +40,10 @@ static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, s
 			_draw_keep(img, level)
 		BuildingTypes.Kind.DRY_MOAT:
 			_draw_moat(img, level)
+		BuildingTypes.Kind.CHARCOAL_BURNER:
+			_draw_charcoal_burner(img, level)
+		BuildingTypes.Kind.ORE_MINE:
+			_draw_ore_mine(img, level)
 
 
 ## Cios wapienia: jasne tło z rzadką spoiną i jaśniejszym kamieniem (hash2), stały dla położenia.
@@ -264,3 +274,97 @@ static func _draw_moat(img: Image, level: int) -> void:
 		var s := stakes[i]
 		PixelCanvas.px(img, s.x, s.y, Palette.LIMESTONE[3])  # okuty szpic
 		PixelCanvas.px(img, s.x, s.y + 1, Palette.WOOD[0])
+
+
+## Mielerz: kopiec z ziemi o promieniu `r` wokół `at`, okopcony od dołu i z ciemnym czopem na szczycie.
+static func _clamp(img: Image, at: Vector2i, r: int) -> void:
+	for y in range(-r, r + 1):
+		for x in range(-r, r + 1):
+			var d := x * x + y * y
+			if d > r * r + r / 2:
+				continue
+			var col := Palette.EARTH[2] if x + y < -1 else Palette.EARTH[1]
+			if x + y > r - 1:
+				col = Palette.EARTH[0]
+			if PixelCanvas.hash2(at.x + x, at.y + y, 347) % 6 == 0:
+				col = Palette.SHADOW
+			PixelCanvas.px(img, at.x + x, at.y + y, col)
+	PixelCanvas.rect(img, Rect2i(at - Vector2i(1, 1), Vector2i(2, 2)), Palette.SHADOW)
+
+
+## Stos szczap: `n` polan z ciemnego drewna od `at` w prawo, z jaśniejszym czołem.
+static func _logs(img: Image, at: Vector2i, n: int) -> void:
+	for i in n:
+		PixelCanvas.rect(img, Rect2i(at + Vector2i(0, i * 2), Vector2i(4, 1)), Palette.WOOD[1])
+		PixelCanvas.px(img, at.x + 3, at.y + i * 2, Palette.WOOD[2])
+
+
+## Węglarz (2×2, #462): mielerz, w którym drewno tli się na węgiel drzewny, szopa i stos drewna. Poziomy:
+## 1 mielerz i stos szczap, 2 szopa z desek pod dachem z gontu z ciemnego drewna, 3 większy mielerz i dym,
+## 4 drugi, mały mielerz, 5 dach szopy z dachówki i proporzec epoki III.
+static func _draw_charcoal_burner(img: Image, level: int) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	if level >= 2:
+		var shed := Rect2i(1, 1, 7, 6)
+		_planks(img, shed)
+		var ramp: Array[Color] = [Palette.WOOD[0], Palette.WOOD[1], Palette.WOOD[2]]
+		PixelCanvas.roof_gable(img, shed, true, Palette.ROOF_TILE_RED if level == 5 else ramp, Palette.WOOD[0], 349)
+	_clamp(img, Vector2i(w - 6, h - 6), 5 if level >= 3 else 4)
+	if level >= 3:
+		# dym znad czopa: rzadkie szare piksele w górę
+		for i in 3:
+			PixelCanvas.px(img, w - 6 + i % 2, h - 9 - i * 2, Palette.LIMESTONE[0])
+	if level >= 4:
+		_clamp(img, Vector2i(4, h - 4), 2)
+	_logs(img, Vector2i(1, 8) if level >= 4 else Vector2i(1, h - 5), 2 if level >= 4 else 3)
+	if level == 5:
+		PixelCanvas.pennant(img, Vector2i(2, 1), Palette.AGE_III_ACCENT)
+
+
+## Kopalnia rudy (2×2, #462): wychodnia wapienia ze sztolnią w obudowie z belek. Poziomy: 1 skała i wejście
+## sztolni, 2 hałda rudy przy wejściu, 3 tory z podkładami ze sztolni w dół, 4 wózek z rudą na torach,
+## 5 kołowrót pod dachem z dachówki i proporzec epoki III.
+static func _draw_ore_mine(img: Image, level: int) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	# wychodnia: górna część kratek, jaśniejsza od lewej góry
+	for y in range(1, 9):
+		for x in range(1, w - 1):
+			if y == 1 and (x < 3 or x > w - 4):
+				continue
+			var col := _ashlar(x, y, 353)
+			if x + y < 5:
+				col = Palette.LIMESTONE[3]
+			elif y >= 7:
+				col = Palette.LIMESTONE[0]
+			PixelCanvas.px(img, x, y, col)
+	# grunt przed sztolnią
+	for y in range(9, h - 1):
+		for x in range(2, w - 2):
+			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[1], Palette.EARTH[0]))
+	# wejście: ciemny otwór w ramie z belek
+	var door := Rect2i(w / 2 - 2, 4, 4, 5)
+	PixelCanvas.rect(img, door, Palette.SHADOW)
+	PixelCanvas.frame(img, door.grow(1), Palette.WOOD[0])
+	PixelCanvas.rect(img, Rect2i(door.position.x - 1, door.position.y - 1, door.size.x + 2, 1), Palette.WOOD[2])
+	if level >= 2:
+		# hałda rudy: rdzawe grudy
+		for p: Vector2i in [Vector2i(w - 5, h - 5), Vector2i(w - 4, h - 5), Vector2i(w - 5, h - 4),
+				Vector2i(w - 4, h - 4), Vector2i(w - 3, h - 4), Vector2i(w - 4, h - 3)]:
+			PixelCanvas.px(img, p.x, p.y, Palette.ROOF_TILE_RED[(p.x + p.y) % 3])
+	if level >= 3:
+		for y in range(door.end.y + 1, h - 1):
+			if y % 2 == 0:
+				PixelCanvas.rect(img, Rect2i(door.position.x - 1, y, door.size.x + 2, 1), Palette.WOOD[1])
+			PixelCanvas.px(img, door.position.x, y, Palette.LIMESTONE[0])
+			PixelCanvas.px(img, door.end.x - 1, y, Palette.LIMESTONE[0])
+	if level >= 4:
+		var cart := Rect2i(door.position.x, h - 5, door.size.x, 3)
+		PixelCanvas.rect(img, cart, Palette.WOOD[2])
+		PixelCanvas.frame(img, cart, Palette.WOOD[0])
+		PixelCanvas.px(img, cart.position.x + 1, cart.position.y, Palette.ROOF_TILE_RED[1])
+		PixelCanvas.px(img, cart.position.x + 2, cart.position.y, Palette.ROOF_TILE_RED[2])
+	if level == 5:
+		PixelCanvas.roof_hip(img, Rect2i(1, 9, 5, 5), Palette.ROOF_TILE_RED, Palette.WOOD[0])
+		PixelCanvas.pennant(img, Vector2i(3, 9), Palette.AGE_III_ACCENT)

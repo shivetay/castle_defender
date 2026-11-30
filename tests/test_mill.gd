@@ -56,7 +56,8 @@ func test_definition() -> bool:
 func test_start_level() -> bool:
 	assert_eq(BuildConfig.start_level(K.MILL), 6, "Młyn od poziomu 6 (1/5 epoki II)")
 	for kind in K.size():
-		if kind != K.MILL:
+		# Węglarz i Kopalnia rudy (#462) są z epoki III: od poziomu 11 (tests/test_iron.gd)
+		if kind != K.MILL and not BuildConfig.FIRST_AGE.has(kind):
 			assert_eq(BuildConfig.start_level(kind), 1, "reszta od poziomu 1: %d" % kind)
 	return true
 

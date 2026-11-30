@@ -20,8 +20,8 @@
 | Kamieniołom | I | kamień (+40/60/80/110/140 na h w epoce I, potem 170…310; tymczasowe; wymaga G4, #35; w epoce I od #315) |
 | Młyn | II | +4/8/12/16/20% całej produkcji żywności na II.1–II.5 (jeden Młyn, najwyższy poziom; w ruinie ×75%); G5, 2×2 przy rzece, start od poziomu 6, koszt L1 120/60/20, II.1 = 1020/510/170 (tymczasowe); #388 / #396, [[ADR/0011-budynki-epoki-ii-od-poziomu-6\|ADR 0011]] |
 | Targ | I | nie jest budynkiem: wejście do sklepu z darmowymi ofertami, dostępne od startu gry; #408, [[ADR/0014-sklep-darmowe-oferty-z-odnowieniem\|ADR 0014]], [[ADR/0022-epoka-iii-szkielet-i-przejscie\|ADR 0022]] |
-| Węglarz | III | węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni |
-| Kopalnia rudy | III | żelazo, główny koszt ciężkich jednostek od epoki III |
+| Węglarz | III | węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni: 3 Dr → 1 węgiel, 17/19/21/23/25 na h na III.1–III.5; G22, 2×2, start od poziomu 11, koszt bazowy 80/20/20, III.1 = 2560/640/640 (tymczasowe); z drewna; #462 |
+| Kopalnia rudy | III | żelazo, główny koszt ciężkich jednostek od epoki III: 2 Ka + 1 węgiel → 1 żelazo, 8/9/10/11/12 na h na III.1–III.5; G23, 2×2, bez wymagań terenu, start od poziomu 11, koszt bazowy 100/40/30, III.1 = 3200/1280/960 (tymczasowe); z kamienia; węgiel i żelazo to towary w zbrojowni (limit 1000), nie surowce; #462 |
 | Kuźnia (kowal) | III | broń z żelaza, ulepszenia broni; nie robi zbroi skórzanych ani strzał |
 | Zielarnia | III | zioła i opatrunki dla Cyrulika |
 | Warsztat kuszniczy | III | kusze |

@@ -60,7 +60,7 @@ const UNITS: Array = [
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,
 ## wyprawiona skóra, kość, ścięgna, pióra, len, zbroja skórzana, przeszywanica, tarcza, mokre skóry,
 ## włócznia, oszczep, kopia, topór kamienny, cięciwa, łuk, łuk refleksyjny, strzały, siodło,
-## uprząż, smoła, koń.
+## uprząż, smoła, koń, węgiel drzewny (grudy) i żelazo (sztaba), #462.
 const GOODS: Array = [
 	["l...l", "lllll", ".lwl.", "lllll", "l...l"],
 	["wwww.", "wllww", "wlllw", "wwllw", ".wwww"],
@@ -84,6 +84,8 @@ const GOODS: Array = [
 	["l...l", ".l.l.", "..L..", ".l.l.", "l...l"],
 	["..a..", "m.a.m", "mkkkm", "mmmmm", ".mmm."],
 	[".lll.", "lilll", "ll.ll", "l..ll", "...ll"],
+	[".kk..", "kmkk.", ".kkmk", "kkmkk", ".kkk."],
+	[".....", ".LLLL", "LLLLS", "SSSSs", "....."],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),

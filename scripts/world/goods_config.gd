@@ -3,7 +3,8 @@ extends RefCounted
 ## Towary i przepisy produkcji (#88) w jednym miejscu, według notatki Klasy jednostek i produkcja
 ## (docs/castle-defender-vault). Budynek produkcyjny (wytwórca) wykonuje cykle przepisu: zużywa
 ## wejścia (surowce z EconomyConfig.Res i towary) i daje wyjścia. Wejścia są z kolumny „Z czego”
-## notatki. Epoki I–II nie zużywają metalu; żelazo dojdzie jako surowiec od epoki III (#93).
+## notatki. Epoki I–II nie zużywają metalu. Od epoki III (#462) Węglarz robi węgiel drzewny, a Kopalnia rudy
+## żelazo; oba to towary w zbrojowni (nie surowce z paska, nie da się ich złupić).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
 ## i tempa są tymczasowe. Budynki wytwórców przypisuje PRODUCER_KINDS (#90).
@@ -14,6 +15,7 @@ enum Good {
 	SPEAR, JAVELIN, LANCE, STONE_AXE,
 	BOWSTRING, BOW, REFLEX_BOW, ARROW,
 	SADDLE, HARNESS, PITCH, HORSE,
+	CHARCOAL, IRON,
 }
 
 const NAMES: Array[String] = [
@@ -22,6 +24,7 @@ const NAMES: Array[String] = [
 	"Włócznia", "Oszczep", "Kopia", "Topór kamienny",
 	"Cięciwa", "Łuk", "Łuk refleksyjny", "Strzały",
 	"Siodło", "Uprząż", "Smoła", "Koń",
+	"Węgiel drzewny", "Żelazo",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -30,12 +33,12 @@ const ARMORY_CAPACITY := 1000
 ## Wytwórcy w kolejności liczenia: najpierw ci, którzy dają półprodukty, potem ci, którzy je zużywają,
 ## więc długa nieobecność liczy się w jednym przebiegu łańcucha.
 const PRODUCERS: Array[String] = ["hunter", "flax_field", "tannery", "bowstring", "polearm", "bowyer",
-		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable"]
+		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine"]
 const PRODUCER_NAMES := {
 	"hunter": "Chata myśliwego", "flax_field": "Pole lnu", "tannery": "Garbarnia",
 	"bowstring": "Cięciwiarz", "polearm": "Drzewcarz", "bowyer": "Łukmistrz", "fletcher": "Strzałmistrz",
 	"leatherworker": "Wytwórca zbroi skórzanych", "saddler": "Rymarz", "tar_kiln": "Smolarnia",
-	"stable": "Stajnia",
+	"stable": "Stajnia", "charcoal_burner": "Węglarz", "ore_mine": "Kopalnia rudy",
 }
 ## Rodzaj budynku (BuildingTypes.Kind) → wytwórca (#90, Pole lnu #122, Stajnia #91).
 const PRODUCER_KINDS := {
@@ -44,7 +47,8 @@ const PRODUCER_KINDS := {
 	BuildingTypes.Kind.BOWSTRING: "bowstring", BuildingTypes.Kind.BOWYER: "bowyer",
 	BuildingTypes.Kind.FLETCHER: "fletcher", BuildingTypes.Kind.SADDLER: "saddler",
 	BuildingTypes.Kind.TAR_KILN: "tar_kiln", BuildingTypes.Kind.FLAX_FIELD: "flax_field",
-	BuildingTypes.Kind.STABLE: "stable",
+	BuildingTypes.Kind.STABLE: "stable", BuildingTypes.Kind.CHARCOAL_BURNER: "charcoal_burner",
+	BuildingTypes.Kind.ORE_MINE: "ore_mine",
 }
 
 const R := EconomyConfig.Res
@@ -77,6 +81,10 @@ const RECIPES: Array = [
 	["saddler", 1, 2, {}, {G.LEATHER: 1}, {G.HARNESS: 1}, {}],
 	["tar_kiln", 1, 3, {R.WOOD: 4}, {}, {G.PITCH: 1}, {}],
 	["stable", 1, 1, {R.FOOD: 10}, {}, {G.HORSE: 1}, {}],
+	## Epoka III (#462): budynki stoją od poziomu 11, więc tempo to ×8,5–12,5 (LEVEL_PERCENT): węgiel 17–25/h,
+	## żelazo 8–12/h na poziomach III.1–III.5.
+	["charcoal_burner", 1, 2, {R.WOOD: 3}, {}, {G.CHARCOAL: 1}, {}],
+	["ore_mine", 1, 1, {R.STONE: 2}, {G.CHARCOAL: 1}, {G.IRON: 1}, {}],
 ]
 ## Tempo poziomów 1–15 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–15 (epoka III, ADR 0022) dalej o 100 na poziom.
