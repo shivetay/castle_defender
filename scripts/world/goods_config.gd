@@ -5,7 +5,8 @@ extends RefCounted
 ## wejścia (surowce z EconomyConfig.Res i towary) i daje wyjścia. Wejścia są z kolumny „Z czego”
 ## notatki. Epoki I–II nie zużywają metalu. Od epoki III (#462) Węglarz robi węgiel drzewny, a Kopalnia rudy
 ## żelazo; oba to towary w zbrojowni (nie surowce z paska, nie da się ich złupić). Kuźnia (#463) robi z żelaza
-## i drewna tylko broń: miecze i halabardy (pancerze to Płatnerz).
+## i drewna tylko broń: miecze i halabardy, a Płatnerz (#464) z żelaza i skóry pancerze: kolczugi i zbroje płytowe.
+## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0032).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
 ## i tempa są tymczasowe. Budynki wytwórców przypisuje PRODUCER_KINDS (#90).
@@ -18,6 +19,7 @@ enum Good {
 	SADDLE, HARNESS, PITCH, HORSE,
 	CHARCOAL, IRON,
 	SWORD, HALBERD,
+	CHAIN_MAIL, PLATE_ARMOR,
 }
 
 const NAMES: Array[String] = [
@@ -28,6 +30,7 @@ const NAMES: Array[String] = [
 	"Siodło", "Uprząż", "Smoła", "Koń",
 	"Węgiel drzewny", "Żelazo",
 	"Miecz", "Halabarda",
+	"Kolczuga", "Zbroja płytowa",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -36,12 +39,14 @@ const ARMORY_CAPACITY := 1000
 ## Wytwórcy w kolejności liczenia: najpierw ci, którzy dają półprodukty, potem ci, którzy je zużywają,
 ## więc długa nieobecność liczy się w jednym przebiegu łańcucha.
 const PRODUCERS: Array[String] = ["hunter", "flax_field", "tannery", "bowstring", "polearm", "bowyer",
-		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine", "forge"]
+		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine", "forge",
+		"armorer"]
 const PRODUCER_NAMES := {
 	"hunter": "Chata myśliwego", "flax_field": "Pole lnu", "tannery": "Garbarnia",
 	"bowstring": "Cięciwiarz", "polearm": "Drzewcarz", "bowyer": "Łukmistrz", "fletcher": "Strzałmistrz",
 	"leatherworker": "Wytwórca zbroi skórzanych", "saddler": "Rymarz", "tar_kiln": "Smolarnia",
 	"stable": "Stajnia", "charcoal_burner": "Węglarz", "ore_mine": "Kopalnia rudy", "forge": "Kuźnia",
+	"armorer": "Płatnerz",
 }
 ## Rodzaj budynku (BuildingTypes.Kind) → wytwórca (#90, Pole lnu #122, Stajnia #91).
 const PRODUCER_KINDS := {
@@ -52,6 +57,7 @@ const PRODUCER_KINDS := {
 	BuildingTypes.Kind.TAR_KILN: "tar_kiln", BuildingTypes.Kind.FLAX_FIELD: "flax_field",
 	BuildingTypes.Kind.STABLE: "stable", BuildingTypes.Kind.CHARCOAL_BURNER: "charcoal_burner",
 	BuildingTypes.Kind.ORE_MINE: "ore_mine", BuildingTypes.Kind.FORGE: "forge",
+	BuildingTypes.Kind.ARMORER: "armorer",
 }
 
 const R := EconomyConfig.Res
@@ -92,6 +98,10 @@ const RECIPES: Array = [
 	## Na pełnym tempie zjada 16–24 żelaza na godzinę, czyli więcej, niż daje jedna Kopalnia (świadomie).
 	["forge", 1, 1, {R.WOOD: 1}, {G.IRON: 1}, {G.SWORD: 1}, {}],
 	["forge", 1, 1, {R.WOOD: 3}, {G.IRON: 1}, {G.HALBERD: 1}, {}],
+	## Płatnerz (#464, ADR 0032): pancerze z żelaza i skóry, bez złota, oba od pierwszego poziomu, 8–12 na godzinę
+	## każdy. Na pełnym tempie zjada 40–60 żelaza na godzinę (więcej, niż daje jedna Kopalnia, świadomie).
+	["armorer", 1, 1, {}, {G.IRON: 2, G.LEATHER: 1}, {G.CHAIN_MAIL: 1}, {}],
+	["armorer", 1, 1, {}, {G.IRON: 3, G.LEATHER: 1}, {G.PLATE_ARMOR: 1}, {}],
 ]
 ## Tempo poziomów 1–15 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–15 (epoka III, ADR 0022) dalej o 100 na poziom.

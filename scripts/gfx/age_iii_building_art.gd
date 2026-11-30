@@ -5,7 +5,7 @@ extends RefCounted
 ## faktura z PixelCanvas.hash2. Od poziomu 11 rysują się tu: Wał (kamienna okładzina), Mur kurtynowy
 ## (Palisada), Brama z broną, Baszta czworoboczna (Wieża), Donżon (Wieża grodowa) i Fosa sucha z kamiennym dnem.
 ## Tu rysują się też wytwórcy epoki III (#462): Węglarz z mielerzem i Kopalnia rudy ze sztolnią w wapieniu,
-## oraz Kuźnia z paleniskiem i kowadłem (#463).
+## Kuźnia z paleniskiem i kowadłem (#463) oraz Płatnerz ze stojakami na pancerze (#464).
 ## Rysunek dostaje poziom w epoce (1–5, czyli narastająco 11–15). Stany zniszczeń dokłada BuildingArt._apply_state;
 ## wyrwę w murach rysuje sam odcinek (jak w epoce I).
 @warning_ignore_start("integer_division")
@@ -17,10 +17,10 @@ const KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISA
 		BuildingTypes.Kind.TOWER, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.DRY_MOAT]
 
 
-## Wytwórcy epoki III (#462, #463): Węglarz, Kopalnia rudy i Kuźnia. Stoją tylko od poziomu 11, więc rysują się tu na każdym
+## Wytwórcy epoki III (#462, #463, #464): Węglarz, Kopalnia rudy, Kuźnia i Płatnerz. Stoją tylko od poziomu 11, więc rysują się tu na każdym
 ## poziomie (poziom w epoce 1–5).
 const PRODUCER_KINDS: Array[int] = [BuildingTypes.Kind.CHARCOAL_BURNER, BuildingTypes.Kind.ORE_MINE,
-		BuildingTypes.Kind.FORGE]
+		BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER]
 
 
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj, z własnym rysunkiem na każdy poziom.
@@ -48,6 +48,8 @@ static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, s
 			_draw_ore_mine(img, level)
 		BuildingTypes.Kind.FORGE:
 			_draw_forge(img, level)
+		BuildingTypes.Kind.ARMORER:
+			_draw_armorer(img, level)
 
 
 ## Cios wapienia: jasne tło z rzadką spoiną i jaśniejszym kamieniem (hash2), stały dla położenia.
@@ -417,3 +419,51 @@ static func _draw_forge(img: Image, level: int) -> void:
 		PixelCanvas.px(img, w - 5, 12, Palette.WOOD[0])
 	if level == 5:
 		PixelCanvas.pennant(img, Vector2i(2, 1), Palette.AGE_III_ACCENT)
+
+
+## Płatnerz (2×2, #464): klepisko ze stojakiem, na którym wisi kolczuga (plecionka z wapienia), i ławą z małym
+## kowadłem. Poziomy: 1 stojak z kolczugą i ława, 2 kamienny warsztat z prawej pod dachem z ciemnego drewna,
+## 3 komin z dymem, 4 drugi stojak ze zbroją płytową i hełmem, 5 dach z dachówki i proporzec epoki III.
+static func _draw_armorer(img: Image, level: int) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	# klepisko przed warsztatem
+	for y in range(7, h - 1):
+		for x in range(1, w - 1):
+			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[1], Palette.EARTH[0]))
+	if level >= 2:
+		var shop := Rect2i(w - 11, 1, 10, 7)
+		for y in range(shop.position.y, shop.end.y):
+			for x in range(shop.position.x, shop.end.x):
+				PixelCanvas.px(img, x, y, _ashlar(x, y, 467))
+		var ramp: Array[Color] = [Palette.WOOD[0], Palette.WOOD[1], Palette.WOOD[2]]
+		PixelCanvas.roof_gable(img, shop, true, Palette.ROOF_TILE_RED if level == 5 else ramp, Palette.WOOD[0], 469)
+	if level >= 3:
+		PixelCanvas.chimney(img, Vector2i(w - 4, 2))
+		# dym znad komina: rzadkie szare piksele w lewo w górę
+		for p: Vector2i in [Vector2i(w - 5, 1), Vector2i(w - 6, 0)]:
+			PixelCanvas.px(img, p.x, p.y, Palette.LIMESTONE[0])
+	# stojak z kolczugą: drewniany słup, głowica i plecionka z dwóch odcieni wapienia z rękawami
+	PixelCanvas.rect(img, Rect2i(3, 7, 1, 7), Palette.WOOD[1])
+	PixelCanvas.px(img, 3, 6, Palette.WOOD[2])
+	for y in range(8, 12):
+		for x in range(1, 6):
+			if (x == 1 or x == 5) and y > 9:
+				continue
+			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.LIMESTONE[1], Palette.LIMESTONE[2]))
+	# ława z małym kowadłem i młotkiem
+	PixelCanvas.rect(img, Rect2i(7, 12, 5, 1), Palette.WOOD[1])
+	PixelCanvas.px(img, 7, 13, Palette.WOOD[0])
+	PixelCanvas.px(img, 11, 13, Palette.WOOD[0])
+	PixelCanvas.rect(img, Rect2i(8, 11, 2, 1), Palette.SHADOW)
+	PixelCanvas.px(img, 11, 11, Palette.WOOD[2])
+	if level >= 4:
+		# drugi stojak: zbroja płytowa (jasny napierśnik z cieniem) i hełm
+		var x0 := w - 4
+		PixelCanvas.rect(img, Rect2i(x0 + 1, 12, 1, 2), Palette.WOOD[1])
+		PixelCanvas.rect(img, Rect2i(x0, 7, 3, 2), Palette.LIMESTONE[2])
+		PixelCanvas.px(img, x0 + 1, 8, Palette.SHADOW)
+		PixelCanvas.rect(img, Rect2i(x0 - 1, 9, 5, 3), Palette.LIMESTONE[3])
+		PixelCanvas.rect(img, Rect2i(x0 + 2, 9, 2, 3), Palette.LIMESTONE[1])
+	if level == 5:
+		PixelCanvas.pennant(img, Vector2i(w - 10, 1), Palette.AGE_III_ACCENT)
