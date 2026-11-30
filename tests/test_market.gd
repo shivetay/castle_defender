@@ -54,6 +54,25 @@ func test_new_world_places_market_deterministically() -> bool:
 	return true
 
 
+## Targ nie przylega do budynków startu (#479): między nim a Dworem, donżonem i Strażnicą jest
+## co najmniej kratka wolnego pola, na kilku seedach.
+func test_market_keeps_gap_from_buildings() -> bool:
+	for s: int in [1337, 42, 7, 2024]:
+		var grid := BuildGrid.new(TerrainMap.generate(s))
+		grid.place(grid.manor_spot(64), K.MANOR)
+		grid.place(grid.keep_spot(64), K.KEEP)
+		grid.place(grid.watchtower_spot(64), K.WATCHTOWER)
+		assert_true(grid.place_market(), "Targ stoi (seed %d)" % s)
+		var id := grid.market_id()
+		var ring := grid.buildings[id].grow(1)
+		for y in range(ring.position.y, ring.end.y):
+			for x in range(ring.position.x, ring.end.x):
+				var other := grid.building_at(Vector2i(x, y))
+				assert_true(other == 0 or other == id, "odstęp od budynku (seed %d, kratka %d,%d)" % [s, x, y])
+		assert_true(grid.buildings[grid.manor_id()].grow(8).intersects(grid.buildings[id]), "wciąż przy Dworze")
+	return true
+
+
 ## Stary zapis bez Targu: po wczytaniu Targ staje tam, gdzie stanąłby w tym samym zamku od razu.
 func test_old_save_gets_market_on_load() -> bool:
 	var old := _start_grid()
