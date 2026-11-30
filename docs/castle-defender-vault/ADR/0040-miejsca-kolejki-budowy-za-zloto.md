@@ -23,8 +23,10 @@ granicę `private.ruler_gold_left`: wszystkie wpływy minus znane wydatki, czyli
   Najwyżej 4 miejsca, więc kolejka rośnie z 4 do 8 zleceń. Cała ścieżka kosztuje 576 zł. Liczby są TYMCZASOWE.
 - Kupione miejsce zostaje na stałe. Przepada tylko z usunięciem konta, razem z zamkiem.
 - Liczba kupionych miejsc jest w zapisie zamku (`queue.extra_slots`). Serwer przyjmuje tylko 0–4, odrzuca zapis
-  z większą liczbą zleceń niż 4 + `extra_slots` i odejmuje sumę cen kupionych miejsc w `private.ruler_gold_left`.
-  Klient nie może więc wpisać sobie miejsc bez wydania złota, które ma pokryte na serwerze.
+  z większą liczbą zleceń niż 4 + `extra_slots`. Cenę nowych miejsc liczy jako wydatek złota w bilansie zapisu
+  (`private.build_flow`), a sumę cen kupionych miejsc odejmuje od górnej granicy złota (`private.castle_economy_problem`,
+  obok kosztu generałów z `private.ruler_gold_left`). Klient nie może więc wpisać sobie miejsc bez wydania złota,
+  które ma pokryte na serwerze.
 - Drugi budowniczy, czyli dwie budowy naraz, to dalej technologia U6 Drugi plac budowy, w osobnym tickecie.
   Kolejka badań z miejscami za złoto to #527.
 
