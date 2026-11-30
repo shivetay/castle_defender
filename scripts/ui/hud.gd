@@ -8,8 +8,10 @@ extends Node2D
 ##   Oblężenie i Wyprawa (PvE) są na karcie Strażnicy,
 ##   dotknięcie budynku otwiera kartę, a dotknięcie czasu budowy na górnym pasku otwiera Kolejkę,
 ## - budowa: Gotowe, Zmień (wraca do panelu budowy) i Anuluj (kończy stawianie bez zmiany
-##   wyboru); dotknięcia mapy tylko stawiają wybrany budynek, niczego nie zaznaczają; przy wale
-##   i palisadzie pod nimi długość odcinka (1–3 kratki) i orientacja (Poziomo/Pionowo, #371),
+##   wyboru); dotknięcie mapy pokazuje podgląd budynku (#509, ADR 0040): cztery strzałki wokół
+##   ramki przesuwają go o kratkę, a w rzędzie nad paskiem komunikatu Buduj zleca budowę i Anuluj
+##   zamyka podgląd; przy wale i palisadzie w kolumnie długość odcinka (1–3 kratki) i orientacja
+##   (Poziomo/Pionowo, #371),
 ## - karta budynku: stan, koszt ulepszenia oraz Ulepsz, Rozbierz (Anuluj dla zlecenia), przy budynku
 ##   rekrutacji Szkol, przy Strażnicy Oblężenie i Wyprawa, przy Komendzie umocnień Sprawdź i Domknij
 ##   (#199), i Zamknij, wyśrodkowane nad paskiem komunikatu.
@@ -21,6 +23,10 @@ signal change_pressed
 signal build_mode_changed(building: bool)
 ## Zmiana długości albo orientacji odcinka wału/palisady w trybie budowy (#371).
 signal segment_changed
+## Podgląd budowy (#509): strzałka o kratkę w kierunku `dir`, Buduj i Anuluj podglądu.
+signal preview_moved(dir: Vector2i)
+signal preview_confirmed
+signal preview_discarded
 signal siege_pressed
 signal speed_pressed
 signal upgrade_pressed
@@ -47,7 +53,7 @@ signal shop_pressed
 
 enum CardButton { UPGRADE, DEMOLISH, RECRUIT, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, SHOP }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
-enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, RESOURCE = 50, CARD = 100 }
+enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, RESOURCE = 50, CARD = 100 }
 
 const BAR_H := 12
 ## Margines treści od lewej i prawej krawędzi ekranu. Zaokrąglone narożniki telefonów ucinają
@@ -85,6 +91,15 @@ const CANCEL_LABEL := "Anuluj"
 ## Przyciski odcinka wału i palisady w trybie budowy (#371).
 const LENGTH_LABELS: Array[String] = ["1 kratka", "2 kratki", "3 kratki"]
 const HORIZONTAL_LABEL := "Poziomo"
+## Przyciski podglądu budowy (#509): zlecenie i zamknięcie podglądu.
+const CONFIRM_LABEL := "Buduj"
+const DISCARD_LABEL := "Anuluj"
+## Strzałki podglądu: cel 12×12 px logicznych (minimum z CLAUDE.md), 2 px od ramki.
+const ARROW_SIZE := 12
+const ARROW_GAP := 2
+## Kolejność celów podglądu przy szukaniu dotkniętego (strzałki, potem przyciski).
+const PREVIEW_TARGETS: Array[int] = [Target.ARROW_UP, Target.ARROW_DOWN, Target.ARROW_LEFT, Target.ARROW_RIGHT,
+		Target.CONFIRM, Target.DISCARD]
 const VERTICAL_LABEL := "Pionowo"
 const SIEGE_LABEL := "Oblężenie"
 ## Przycisk karty Dworu (#31): ekran generałów.
@@ -114,6 +129,9 @@ var selected_kind := 0
 ## albo poziomo w prawo od dotkniętej kratki). Trzyma się do wyjścia z trybu budowy.
 var segment_length := 1
 var segment_vertical := false
+## Ramka podglądu budowy na ekranie (#509), w pikselach widoku; pusta: bez podglądu, strzałek i Buduj.
+## Ustawia ją gra co klatkę z pozycji kamery.
+var preview_frame := Rect2()
 ## Karta budynku: widoczna, gdy card_title nie jest pusty.
 var card_title := ""
 ## Tekst z prawej strony karty, np. „poziom 2/5” albo „budowa 0:42”.
@@ -411,6 +429,60 @@ func set_building(on: bool) -> void:
 	build_mode_changed.emit(on)
 
 
+## Czy widać podgląd budowy ze strzałkami i Buduj (#509).
+func shows_preview() -> bool:
+	return building and not battle and not overlay and preview_frame.has_area()
+
+
+## Prostokąt celu podglądu `t` dla ramki `frame` (piksele widoku). Strzałki stoją 2 px od środka boku
+## ramki, a przy krawędzi ekranu przesuwają się do środka: w granicach treści [left, right], pod górnym
+## paskiem i nad rzędem przycisków. Buduj i Anuluj stoją na środku rzędu nad paskiem komunikatu.
+static func preview_rect(t: int, view: Vector2, left: float, right: float, frame: Rect2) -> Rect2:
+	var a := float(ARROW_SIZE)
+	if t == Target.CONFIRM or t == Target.DISCARD:
+		var mid := floorf((left + right) * 0.5)
+		var x := mid - BUTTON_SIZE.x - floorf(BUTTON_GAP * 0.5) if t == Target.CONFIRM else mid + ceilf(BUTTON_GAP * 0.5)
+		return Rect2(Vector2(x, row_y(view)), BUTTON_SIZE)
+	var c := (frame.position + frame.size * 0.5).floor()
+	var at := Vector2.ZERO
+	match t:
+		Target.ARROW_UP:
+			at = Vector2(c.x - a * 0.5, frame.position.y - ARROW_GAP - a)
+		Target.ARROW_DOWN:
+			at = Vector2(c.x - a * 0.5, frame.end.y + ARROW_GAP)
+		Target.ARROW_LEFT:
+			at = Vector2(frame.position.x - ARROW_GAP - a, c.y - a * 0.5)
+		Target.ARROW_RIGHT:
+			at = Vector2(frame.end.x + ARROW_GAP, c.y - a * 0.5)
+		_:
+			return Rect2()
+	at.x = clampf(at.x, left, maxf(left, right - a))
+	at.y = clampf(at.y, BAR_H, maxf(float(BAR_H), row_y(view) - a))
+	return Rect2(at.floor(), Vector2(a, a))
+
+
+## Cel podglądu pod punktem `p` (strzałka, Buduj albo Anuluj) albo NONE.
+static func preview_target_at(p: Vector2, view: Vector2, left: float, right: float, frame: Rect2) -> int:
+	for t in PREVIEW_TARGETS:
+		if preview_rect(t, view, left, right, frame).has_point(p):
+			return t
+	return Target.NONE
+
+
+## Kierunek strzałki podglądu (Vector2i.ZERO dla innych celów).
+static func arrow_dir(t: int) -> Vector2i:
+	match t:
+		Target.ARROW_UP:
+			return Vector2i.UP
+		Target.ARROW_DOWN:
+			return Vector2i.DOWN
+		Target.ARROW_LEFT:
+			return Vector2i.LEFT
+		Target.ARROW_RIGHT:
+			return Vector2i.RIGHT
+	return Vector2i.ZERO
+
+
 ## Czy w trybie budowy widać przyciski odcinka (wybrany wał albo palisada, #371).
 func shows_segment() -> bool:
 	return building and BuildingTypes.is_wall(selected_kind)
@@ -539,6 +611,13 @@ func _target_at(p: Vector2) -> int:
 		return Target.QUEUE
 	if shows_portrait() and portrait_rect(content_left, not goal_text.is_empty()).has_point(p):
 		return Target.PORTRAIT
+	if shows_preview():
+		# kolumna trybu budowy ma pierwszeństwo przed strzałką przesuniętą pod nią
+		var column := target_at(p, get_viewport_rect().size, content_right, building, false, false, battle, false,
+				false, false, false, shows_segment())
+		if column != Target.NONE:
+			return column
+		return preview_target_at(p, get_viewport_rect().size, content_left, content_right, preview_frame)
 	return target_at(p, get_viewport_rect().size, content_right, building, is_card_open(), card_recruit, battle, card_pve,
 			card_seal, card_plain, card_market, shows_segment())
 
@@ -653,6 +732,12 @@ func _activate(t: int) -> void:
 		change_pressed.emit()
 	elif t == Target.DONE or t == Target.CANCEL:
 		set_building(false)
+	elif t == Target.CONFIRM:
+		preview_confirmed.emit()
+	elif t == Target.DISCARD:
+		preview_discarded.emit()
+	elif arrow_dir(t) != Vector2i.ZERO:
+		preview_moved.emit(arrow_dir(t))
 	elif t == Target.LENGTH:
 		segment_length = segment_length % BuildConfig.SEGMENT_MAX + 1
 		segment_changed.emit()
@@ -704,6 +789,8 @@ func _draw() -> void:
 	elif is_card_open() and not battle:
 		_draw_card(view)
 	else:
+		if shows_preview():
+			_draw_preview(view)
 		var targets := column_targets(building, battle, shows_segment())
 		var icons := uses_icons(building, battle)
 		for i in targets.size():
@@ -722,6 +809,8 @@ func _draw() -> void:
 	if not overlay:
 		var hint := target_rect(hint_target, view, content_right, building, is_card_open(), card_recruit, battle,
 				card_pve, card_seal, card_plain, card_market, shows_segment())
+		if shows_preview() and PREVIEW_TARGETS.has(hint_target):
+			hint = preview_rect(hint_target, view, content_left, content_right, preview_frame)
 		if hint.has_area():
 			TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
 
@@ -729,6 +818,29 @@ func _draw() -> void:
 	PixelFont.draw_text(self, Vector2(content_left, view.y - BAR_H + 1), message, Palette.INK)
 	PixelFont.draw_right(self, content_right, view.y - BAR_H + 1, "%d FPS" % Engine.get_frames_per_second(),
 			Palette.WOOD[3])
+
+
+## Strzałki wokół ramki podglądu oraz Buduj i Anuluj (#509), pod kolumną przycisków.
+func _draw_preview(view: Vector2) -> void:
+	for t in PREVIEW_TARGETS:
+		var r := preview_rect(t, view, content_left, content_right, preview_frame)
+		if t == Target.CONFIRM or t == Target.DISCARD:
+			_draw_button(r, CONFIRM_LABEL if t == Target.CONFIRM else DISCARD_LABEL, _pressed == t, false)
+		else:
+			draw_rect(r, Color(Palette.SHADOW, 0.9 if _pressed == t else 0.7))
+			paint_arrow(self, r, arrow_dir(t), Palette.INK)
+
+
+## Trójkąt strzałki w kierunku `dir`, wyśrodkowany w `r`, z pasków 1 px (bez obrotu i filtrowania).
+static func paint_arrow(ci: CanvasItem, r: Rect2, dir: Vector2i, col: Color) -> void:
+	var c := r.position + (r.size * 0.5).floor()
+	for i in 4:
+		# i = 0 to czubek; pasek ma 2i+1 px w poprzek kierunku
+		var along := 2 - i
+		if dir.x == 0:
+			ci.draw_rect(Rect2(c.x - i - 1, c.y + along * dir.y - (1 if dir.y > 0 else 0), 2 * i + 2, 1), col)
+		else:
+			ci.draw_rect(Rect2(c.x + along * dir.x - (1 if dir.x > 0 else 0), c.y - i - 1, 1, 2 * i + 2), col)
 
 
 ## Kropka nowych ataków (#328): 4×4 w prawym górnym rogu przycisku `r`, nad ikoną.

@@ -67,6 +67,29 @@ func has_order(building_id: int) -> bool:
 ## `vertical`) jednym zleceniem: materiały i czas ×długość plus złoto (BuildConfig.segment_cost).
 func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_ms: int,
 		research: Research = null, length: int = 1, vertical: bool = false) -> Result:
+	var check := check_build(grid, economy, c, kind, research, length, vertical)
+	if check != Result.OK:
+		return check
+	var level := BuildConfig.start_level(kind)
+	if BuildingTypes.is_wall(kind) and length > 1:
+		return _order_segment(grid, economy, c, kind, level, now_ms, length, vertical)
+	var cost := BuildConfig.cost(kind, level)
+	if not economy.spend(cost):
+		return Result.NO_RESOURCES
+	placed_id = grid.place_kind(c, kind, 0, true)
+	if placed_id == 0:
+		# bezpiecznik: placement_for i place_kind powinny się zgadzać, ale koszt nie może przepaść
+		for res in cost.size():
+			economy.add(res, cost[res])
+		return Result.NO_PLACE
+	_append(placed_id, kind, level, cost, now_ms, grid.ruler_perk)
+	return Result.OK
+
+
+## Sprawdza zlecenie order_build() z tymi samymi argumentami, nic nie pobierając i niczego nie stawiając
+## (podgląd budowy, #509, ADR 0040). Ustawia blocking_trap jak order_build().
+func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
+		research: Research = null, length: int = 1, vertical: bool = false) -> Result:
 	placed_id = 0
 	blocking_trap = -1
 	if not BuildConfig.is_unlocked(kind, research):
@@ -78,7 +101,15 @@ func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_
 	if is_full():
 		return Result.QUEUE_FULL
 	if BuildingTypes.is_wall(kind) and length > 1:
-		return _order_segment(grid, economy, c, kind, level, now_ms, length, vertical)
+		if grid.segment_cells(c, kind, length, vertical).is_empty():
+			blocking_trap = grid.segment_trap(c, length, vertical)
+			return Result.TRAP if blocking_trap >= 0 else Result.NO_PLACE
+		var segment := BuildConfig.segment_cost(kind, level, length)
+		if not economy.can_afford(segment):
+			var materials := segment.duplicate()
+			materials[EconomyConfig.Res.GOLD] = 0
+			return Result.NO_GOLD if economy.can_afford(materials) else Result.NO_RESOURCES
+		return Result.OK
 	# gracz stawia: budynek przykleja się do pobliskiej linii umocnień (#149)
 	var rect := grid.placement_for(c, kind, true)
 	if rect == Rect2i():
@@ -89,16 +120,8 @@ func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_
 	for wall in grid.walls_under(rect):
 		if has_order(wall):
 			return Result.NO_PLACE
-	var cost := BuildConfig.cost(kind, level)
-	if not economy.spend(cost):
+	if not economy.can_afford(BuildConfig.cost(kind, level)):
 		return Result.NO_RESOURCES
-	placed_id = grid.place_kind(c, kind, 0, true)
-	if placed_id == 0:
-		# bezpiecznik: placement_for i place_kind powinny się zgadzać, ale koszt nie może przepaść
-		for res in cost.size():
-			economy.add(res, cost[res])
-		return Result.NO_PLACE
-	_append(placed_id, kind, level, cost, now_ms, grid.ruler_perk)
 	return Result.OK
 
 
