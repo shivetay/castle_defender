@@ -231,7 +231,7 @@ func test_replay_response_is_checked() -> bool:
 	assert_true(BattleReplay.from_response({}) == null, "pusta odpowiedź")
 	var no_plan := _replay_response(AttackPlan.new(), [], r)
 	assert_true(BattleReplay.from_response(no_plan) == null, "bez planu nie ma powtórki")
-	assert_eq(AttackReplay.error_message("replay_missing"), "Ta obrona nie ma powtórki", "stary atak")
+	assert_eq(AttackReplay.error_message("replay_missing"), "Powtórka tej obrony wygasła", "atak po retencji (#484)")
 	return true
 
 
