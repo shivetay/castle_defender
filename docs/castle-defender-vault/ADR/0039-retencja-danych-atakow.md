@@ -35,7 +35,8 @@ sprząta w paczkach po `p_limit` wierszy na każdy krok:
   rozliczy przy zapisie zamku atakującego.
 - **Zwiad:** wiersze `private.scout_missions` znikają 7 dni po `ends_at`.
 - **Fale PvE:** wiersze `public.pve_wave_runs` ze statusem innym niż `started` znikają 30 dni
-  od `finished_at` (albo `started_at`, gdy go brak).
+  od `finished_at`. Zakończona fala zawsze ma `finished_at` (ograniczenie `pve_wave_runs_finished`), a fala
+  `started` zostaje, aż rozstrzygnie ją `pve_wave`.
 - `private.attack_verifications` i `private.target_searches` zostają bez zmian, bo nie rosną.
 
 Powtórka bez kopii odpowiada jak dotąd `replay_missing` (410). Gra pokazuje wtedy „Powtórka tej obrony
