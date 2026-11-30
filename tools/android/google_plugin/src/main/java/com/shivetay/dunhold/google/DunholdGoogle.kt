@@ -2,7 +2,6 @@ package com.shivetay.dunhold.google
 
 import android.os.CancellationSignal
 import android.util.Log
-import androidx.core.content.ContextCompat
 import androidx.credentials.CredentialManager
 import androidx.credentials.CredentialManagerCallback
 import androidx.credentials.CustomCredential
@@ -19,6 +18,7 @@ import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
 import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
+import java.util.concurrent.Executor
 
 /**
  * Wtyczka Android v2 „DunholdGoogle” (#292, ADR 0032).
@@ -69,7 +69,8 @@ class DunholdGoogle(godot: Godot) : GodotPlugin(godot) {
                 act,
                 request,
                 CancellationSignal(),
-                ContextCompat.getMainExecutor(act),
+                // odpowiedź na wątku UI, bez androidx.core (przy compileOnly nie ma zależności przechodnich)
+                Executor { act.runOnUiThread(it) },
                 object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
                     override fun onResult(result: GetCredentialResponse) {
                         busy = false
