@@ -1,4 +1,4 @@
-# ADR 0034: Serwer liczy dolną granicę zużycia towarów
+# ADR 0035: Serwer liczy dolną granicę zużycia towarów
 
 - **Status:** przyjęty
 - **Data:** 2026-11-30
@@ -64,10 +64,11 @@ i sprawdza `potrzeba ≤ tempo × czas + kredyt` (`private.goods_balance` w wyzw
   i produkcja]]), zwrot musi wejść do bilansu. Bez tego taki zapis dostanie `goods_too_fast`.
 - Testy pgTAP, które stawiają jednostki bez towarów, wyłączają koszt towarów jednostek na czas transakcji. Zużycie
   ma własny test `supabase/tests/database/goods_consumption_test.sql`.
-- Migrację wgrywa się na projekt w chmurze osobno, za zgodą właścicielki.
+- Migracja jest na projekcie `castle_defender` od 30.11.2026 (za zgodą właścicielki). W jej komentarzach zostaje
+  „ADR 0034”, bo numer zmienił się po wgraniu.
 
 ## Dotknięte notatki
 
 - [[Klasy jednostek i produkcja]]: serwer liczy zużycie towarów przy rekrutacji, pułapkach i u wytwórców.
 - [[Otwarte pytania]]: ustalenie z #493 w sekcji „Ustalone”.
-- [[ADR/README|ADR]]: wiersz 0034.
+- [[ADR/README|ADR]]: wiersz 0035.

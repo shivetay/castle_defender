@@ -223,6 +223,25 @@ static func write_sound(path: String, on: bool) -> Error:
 	return _write(path, {"sound": on})
 
 
+## Pola profilu, które należą do telefonu, a nie do konta: zostają po utracie konta (#501).
+const DEVICE_KEYS: Array[String] = ["push_consent", "push_declined_s", "push_attacks", "push_build", "sound"]
+
+
+## Konta nie ma już na serwerze (#501, ADR 0034): profil traci seed, tożsamość, samouczek i datę
+## ostatnio widzianej obrony, więc gra startuje jak po świeżej instalacji. Ustawienia telefonu zostają.
+static func reset_account(path: String) -> Error:
+	var d := read(path)
+	var kept := {}
+	for key: String in DEVICE_KEYS:
+		if d.has(key):
+			kept[key] = d[key]
+	if kept.is_empty():
+		delete(path)
+		return OK
+	kept["version"] = VERSION
+	return SaveGame.write(path, kept)
+
+
 ## Usuwa profil (w testach).
 static func delete(path: String) -> void:
 	SaveGame.delete(path)

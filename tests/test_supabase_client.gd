@@ -99,14 +99,20 @@ func test_network_error_keeps_session_and_backs_off() -> bool:
 	return true
 
 
-## Odrzucony token odświeżania: konta anonimowego nie odzyskamy, więc od razu zakładamy nowe.
+## Odrzucony token odświeżania: konta anonimowego nie odzyskamy (usunięte konto też go nie ma), więc
+## gra zaczyna od zera (#501, ADR 0034): sygnał `account_lost`, a nowe konto powstaje po przeładowaniu
+## sceny albo po przerwie.
 func test_rejected_refresh_starts_new_account() -> bool:
 	var c := _client()
+	var lost: Array[int] = [0]
+	c.account_lost.connect(func() -> void: lost[0] += 1)
 	c.handle_auth(C.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, _auth_body("t1", 3600))
 	c.handle_auth(C.Call.REFRESH, HTTPRequest.RESULT_SUCCESS, 400,
 			JSON.stringify({"code": 400, "error_code": "refresh_token_not_found", "msg": "Invalid Refresh Token"}))
 	assert_true(c.session == null and SupabaseSession.load_from(PATH) == null, "stara sesja usunięta")
-	assert_eq(c._retry_left, 0.0, "nowe konto bez czekania")
+	assert_eq(lost[0], 1, "konto stracone: gra zaczyna od zera")
+	assert_eq(c.state, C.State.OFFLINE, "offline do nowego konta")
+	assert_true(c._retry_left > 0.0, "nowe konto zakłada klient po przeładowaniu sceny")
 	c.handle_auth(C.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 422, "{}")
 	assert_true(c._retry_left > 0.0, "odrzucone zakładanie konta czeka (np. wyłączone konta anonimowe)")
 	c.free()
@@ -182,4 +188,39 @@ func test_settings_shows_connection_state() -> bool:
 		assert_true(not PixelFont._normalize(SettingsPanel.net_note(s)).contains("?"), "znaki z fontu: %d" % s)
 	for s: int in [C.State.DISABLED, C.State.CONNECTING, C.State.ONLINE, C.State.OFFLINE]:
 		assert_true(PixelFont.text_width(SettingsPanel.net_note(s)) <= 300, "mieści się: %d" % s)
+	return true
+
+
+## Każdy kod martwego tokenu (także `user_not_found` po usunięciu konta) to utrata konta (#501).
+func test_every_dead_refresh_code_loses_account() -> bool:
+	for code: String in C.DEAD_REFRESH_CODES:
+		var c := _client()
+		var lost: Array[int] = [0]
+		c.account_lost.connect(func() -> void: lost[0] += 1)
+		c.handle_auth(C.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, _auth_body("t1", 3600))
+		c.handle_auth(C.Call.REFRESH, HTTPRequest.RESULT_SUCCESS, 403, JSON.stringify({"error_code": code}))
+		assert_eq(lost[0], 1, code)
+		assert_true(c.session == null, "sesja skasowana: " + code)
+		c.free()
+	SupabaseSession.clear(PATH)
+	return true
+
+
+## 401 z Edge Function (#501): sesja idzie do odświeżenia, które rozstrzyga, czy konto jeszcze jest.
+## Kolejne 401 w krótkim czasie nie odświeżają znowu.
+func test_unauthorized_forces_refresh_once() -> bool:
+	var c := _client()
+	c.handle_auth(C.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, _auth_body("t1", 3600))
+	var now := int(Time.get_unix_time_from_system())
+	assert_true(not c.session.needs_refresh(now), "świeża sesja")
+	c.note_status(200)
+	assert_true(not c.session.needs_refresh(now), "zwykła odpowiedź nic nie zmienia")
+	c.note_status(401)
+	assert_true(c.session.needs_refresh(now), "401: sesja do odświeżenia")
+	c.handle_auth(C.Call.REFRESH, HTTPRequest.RESULT_SUCCESS, 200, _auth_body("t2", 3600))
+	c.note_status(401)
+	assert_true(not c.session.needs_refresh(now), "drugie 401 zaraz potem nie odświeża znowu")
+	assert_eq(c.session.access_token, "t2", "konto zostaje po udanym odświeżeniu")
+	SupabaseSession.clear(PATH)
+	c.free()
 	return true

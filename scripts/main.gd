@@ -84,6 +84,8 @@ var _in_background := false
 var net: SupabaseClient
 ## Zamek właśnie wrócił z serwera (#23); zmienna statyczna przetrwa przeładowanie sceny.
 static var _restored_from_server := false
+## Konto zniknęło z serwera i gra zaczęła od zera (#501): po przeładowaniu sceny raz pokazujemy okienko.
+static var _account_lost_notice := false
 ## Zamek z serwera leży już w zapisie i scena czeka na przeładowanie: lokalny zapis by go nadpisał.
 var _restoring := false
 ## Tożsamość gracza z onboardingu (#228): imię, nazwa zamku i władca. Null, dopóki gracz jej nie poda;
@@ -503,6 +505,10 @@ func _ready() -> void:
 		hud.message = "Wybierz władcę i nazwij zamek"
 	if identity != null:
 		_ask_tutorial()
+	if _account_lost_notice:
+		_account_lost_notice = false
+		layer.move_child(info_popup, -1)  # nad onboardingiem
+		info_popup.open(ACCOUNT_LOST_TITLE, PackedStringArray(ACCOUNT_LOST_LINES))
 	hud.resource_pressed.connect(_on_resource_info)
 	recruit_panel.limit_pressed.connect(_on_army_limit_info)
 	net = SupabaseClient.new()
@@ -533,6 +539,7 @@ func _ready() -> void:
 	net.google_done.connect(_on_google_done)
 	net.google_conflict.connect(_on_google_conflict)
 	net.google_switched.connect(_on_google_switched)
+	net.account_lost.connect(_on_account_lost)
 	add_child(net)
 	_add_push()
 	_add_google()
@@ -2908,6 +2915,24 @@ func _on_account_switch_answered(yes: bool) -> void:
 		net.accept_google_account()
 	else:
 		net.reject_google_account()
+
+
+const ACCOUNT_LOST_TITLE := "Konto usunięte"
+const ACCOUNT_LOST_LINES: Array[String] = ["Twoje konto zniknęło z serwera.", "Zaczynasz od nowa."]
+
+
+## Konta nie ma już na serwerze (#501, ADR 0034): gra zaczyna od zera, jak po świeżej instalacji.
+## Klient już skasował sesję; nowy klient po przeładowaniu założy nowe konto gościa.
+func _on_account_lost() -> void:
+	_restoring = true  # stary zamek nie zapisuje się już ani nie idzie na serwer
+	SaveGame.delete(SaveGame.PATH)
+	PendingFinish.clear()
+	VerifyWait.clear()
+	var err := PlayerProfile.reset_account(PlayerProfile.PATH)
+	if err != OK:
+		push_warning("Nie udało się wyczyścić profilu gracza: %s" % error_string(err))
+	_account_lost_notice = true
+	get_tree().reload_current_scene()
 
 
 ## Gracz przyjął konto Google z innym zamkiem: gra wczytuje się od nowa, a zamek wraca z serwera

@@ -1,4 +1,4 @@
--- Testy zużycia towarów w zapisie zamku (#493, ADR 0034), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy zużycia towarów w zapisie zamku (#493, ADR 0035), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: jednostki bez towarów dostają `unit_no_goods`, towar bez zużycia wejść `goods_no_inputs`, pułapki
 -- liczą swoje towary (`trap_no_goods`); zwykła gra, także po długiej nieobecności i z towarami z zapasu,
 -- przechodzi; cięciwy biorą najpierw ścięgna, potem len; gracz nie woła nowych funkcji serwera.

@@ -500,3 +500,52 @@ func test_other_account_does_not_reuse_revision() -> bool:
 	assert_true((_last(c)["path"] as String).contains("revision=eq.2"), "zapis od rewizji nowego konta")
 	_done(c)
 	return true
+
+
+## Konta nie ma na serwerze (#501): 409 z `23503` przy zakładaniu zamku nie zapętla się, tylko kasuje
+## sesję i stan synchronizacji i daje sygnał `account_lost`; dalsze zapisy z gry nic nie wysyłają.
+func test_missing_player_on_insert_drops_account() -> bool:
+	var c := _client(3)
+	var lost: Array[int] = [0]
+	c.account_lost.connect(func() -> void: lost[0] += 1)
+	_sync(c, 1)
+	_reply(c, 200, [])
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.INSERT, "założenie zamku")
+	var sent := c.sent_requests.size()
+	_reply(c, 409, {"code": "23503", "details": "Key is not present in table \"players\".",
+			"hint": null, "message": "insert or update on table \"castles\" violates foreign key constraint"})
+	assert_eq(lost[0], 1, "sygnał utraty konta")
+	assert_eq(c.sent_requests.size(), sent, "bez ponownego odczytu i założenia")
+	assert_true(c.session == null and SupabaseSession.load_from(SESSION_PATH) == null, "sesja skasowana")
+	assert_true(not FileAccess.file_exists(SYNC_PATH), "stan synchronizacji skasowany")
+	assert_eq(c.sync_state.revision, -1, "rewizja w pamięci też od zera")
+	assert_eq(c.state, SupabaseClient.State.OFFLINE, "offline do nowego konta")
+	_sync(c, 2)
+	c.flush()
+	assert_eq(c.sent_requests.size(), sent, "stary zamek nie idzie już na serwer")
+	_done(c)
+	return true
+
+
+## Duplikat (`23505`): zamek założył inny telefon, więc zostaje ścieżka konfliktu (odczyt od nowa).
+func test_duplicate_on_insert_still_rereads() -> bool:
+	var c := _client()
+	var lost: Array[int] = [0]
+	c.account_lost.connect(func() -> void: lost[0] += 1)
+	_sync(c, 1)
+	_reply(c, 200, [])
+	_reply(c, 409, {"code": "23505", "message": "duplicate key value violates unique constraint"})
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.GET, "konflikt: ponowny odczyt")
+	assert_eq(lost[0], 0, "konto zostaje")
+	assert_true(c.session != null, "sesja zostaje")
+	_done(c)
+	return true
+
+
+func test_player_missing_reads_postgres_code() -> bool:
+	assert_true(SupabaseClient.player_missing(409, JSON.stringify({"code": "23503"})), "klucz obcy")
+	assert_true(not SupabaseClient.player_missing(409, JSON.stringify({"code": "23505"})), "duplikat")
+	assert_true(not SupabaseClient.player_missing(400, JSON.stringify({"code": "23503"})), "tylko 409")
+	assert_true(not SupabaseClient.player_missing(409, "<html>"), "bez JSON")
+	assert_true(not SupabaseClient.player_missing(409, JSON.stringify({"code": 23503})), "kod jako tekst")
+	return true

@@ -1,5 +1,5 @@
 extends TestCase
-## Zużycie towarów na serwerze (#493, ADR 0034): serwer liczy dolną granicę zużycia każdego towaru z przyrostu,
+## Zużycie towarów na serwerze (#493, ADR 0035): serwer liczy dolną granicę zużycia każdego towaru z przyrostu,
 ## rekrutacji, pułapek i wejść dalszych wytwórców. Test pilnuje, że migracja `*_goods_consumption.sql` zna te same
 ## liczby co gra (UnitTypes.goods_cost, TrapConfig.GOODS_COST, GoodsConfig.RECIPES) i że łańcuch spełnia założenia
 ## rachunku serwera (jedno wyjście przepisu z wejściami, wejścia od wcześniejszych wytwórców).
@@ -82,7 +82,7 @@ func test_chain_fits_server_rules() -> bool:
 	return true
 
 
-## Kody odrzucenia w kolejności etapów (ADR 0034).
+## Kody odrzucenia w kolejności etapów (ADR 0035).
 func test_error_codes() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(sql.contains("(array['goods_too_fast', 'unit_no_goods', 'trap_no_goods', 'goods_no_inputs'])[v_stage]"),

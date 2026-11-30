@@ -4,7 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
-- Zużycie towarów na serwerze (30.11.2026, #493): serwer liczy dolną granicę zużycia każdego towaru (przyrost, rekrutacja, pułapki, wejścia dalszych wytwórców; cięciwy najpierw ze ścięgien), z dotychczasową tolerancją i kredytem, bez poprawki starych zamków; kody `unit_no_goods`, `trap_no_goods`, `goods_no_inputs`. [[ADR/0034-serwer-liczy-dolna-granice-zuzycia-towarow|ADR 0034]].
+- Zużycie towarów na serwerze (30.11.2026, #493): serwer liczy dolną granicę zużycia każdego towaru (przyrost, rekrutacja, pułapki, wejścia dalszych wytwórców; cięciwy najpierw ze ścięgien), z dotychczasową tolerancją i kredytem, bez poprawki starych zamków; kody `unit_no_goods`, `trap_no_goods`, `goods_no_inputs`. [[ADR/0035-serwer-liczy-dolna-granice-zuzycia-towarow|ADR 0035]].
 - Wytwórcy bez złota (30.11.2026, #464): Płatnerz robi kolczugi (2 żelaza + 1 skóra) i zbroje płytowe (3 żelaza + 1 skóra) zamiast „żelazo + złoto”; Pawężnik i Halabardnik biorą kolczugę, Rycerz konny zbroję płytową. [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]].
 - Bitwą nikt nie steruje (działa plan); klany i sojusze w późniejszych wersjach; gra darmowa z dobrowolnymi reklamami.
 - **Czy każdy budynek ma 2×2?** Nie: Koszary 3×3, budynki wojska, Magazyn i pola 3×2, stare budynki w starym rozmiarze (#340, 26.11.2026, [[ADR/0005-rozmiary-budynkow|ADR 0005]]).
