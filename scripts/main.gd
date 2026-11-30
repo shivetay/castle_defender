@@ -403,6 +403,7 @@ func _ready() -> void:
 	build_panel = BuildPanel.new()
 	build_panel.research = research
 	build_panel.economy = economy
+	build_panel.age = grid.age()
 	build_panel.visible = false
 	layer.add_child(build_panel)
 	build_panel.place_requested.connect(_on_place_requested)
@@ -1010,6 +1011,7 @@ func _on_new_age(now_ms: int) -> void:
 	var age := grid.age()
 	research_panel.age = age
 	recruit_panel.age = age
+	build_panel.age = age
 	_age_anim_start_ms = now_ms
 	hud.message = "%s! Budynki z poz. 5 wejdą w nową epokę" % Ages.age_name(age)
 
