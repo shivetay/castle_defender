@@ -68,3 +68,46 @@ func test_samples_short() -> bool:
 	assert_true(c.get_length() > 0.0 and c.get_length() < 0.1, "klik krótki: %f" % c.get_length())
 	assert_true(n.get_length() > 0.0 and n.get_length() < 0.5, "powiadomienie krótkie: %f" % n.get_length())
 	return true
+
+
+## Gwar zamku (#476): w zamku przy włączonym dźwięku cel 1, w bitwie, menu i po wyłączeniu 0.
+func test_ambient_target() -> bool:
+	var s := SoundFx.new()
+	assert_eq(s.ambient_target(), 0.0, "przed wejściem do zamku cisza")
+	s.in_castle = true
+	assert_eq(s.ambient_target(), 1.0, "w zamku gwar")
+	s.enabled = false
+	assert_eq(s.ambient_target(), 0.0, "przełącznik Dźwięk wycisza też gwar")
+	s.enabled = true
+	s.in_castle = false
+	assert_eq(s.ambient_target(), 0.0, "bitwa / menu: cisza")
+	s.free()
+	return true
+
+
+## Wejście i wyciszenie są płynne: pełne przejście trwa AMBIENT_FADE_S, bez przeskoku.
+func test_ambient_fade() -> bool:
+	var half := SoundFx.AMBIENT_FADE_S / 2.0
+	assert_true(is_equal_approx(SoundFx.step_gain(0.0, 1.0, half), 0.5), "pół czasu: pół głośności")
+	assert_eq(SoundFx.step_gain(0.5, 1.0, SoundFx.AMBIENT_FADE_S), 1.0, "nie przekracza celu")
+	assert_eq(SoundFx.step_gain(0.25, 0.0, SoundFx.AMBIENT_FADE_S), 0.0, "wycisza do zera")
+	var g := 0.0
+	for i in 60:
+		g = SoundFx.step_gain(g, 1.0, 1.0 / 60.0)
+	assert_eq(g, 1.0, "po sekundzie przy 60 FPS pełna głośność")
+	return true
+
+
+## Pętla gwaru: zapętlona do przodu, kilka sekund i nie za długa (miejsce w APK), bez szwu.
+func test_ambient_loop() -> bool:
+	var a := load(SoundFx.AMBIENT_PATH) as AudioStreamWAV
+	assert_true(a != null, "próbka gwaru WAV")
+	assert_eq(a.loop_mode, AudioStreamWAV.LOOP_FORWARD, "pętla do przodu")
+	assert_true(a.get_length() >= 4.0 and a.get_length() <= 12.0, "długość pętli: %f" % a.get_length())
+	var raw := FileAccess.get_file_as_bytes(SoundFx.AMBIENT_PATH)
+	assert_true(raw.size() < 512 * 1024, "plik źródłowy poniżej 512 KB: %d" % raw.size())
+	# szew: ostatnia próbka PCM16 (koniec pliku) blisko pierwszej (zaraz po 44-bajtowym nagłówku)
+	var first := raw.decode_s16(44)
+	var last := raw.decode_s16(raw.size() - 2)
+	assert_true(absi(first - last) < 2000, "bez skoku na złączeniu pętli: %d" % absi(first - last))
+	return true
