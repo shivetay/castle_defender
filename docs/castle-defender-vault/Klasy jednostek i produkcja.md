@@ -79,7 +79,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Stajnia | I | konie | żywność | klasa szybka, Zwiadowca, Artyleria konna |
 | Węglarz | III | węgiel drzewny | drewno | Kopalnia rudy, Kuźnia, Prochownia |
 | Kopalnia rudy | III | żelazo | kamień + węgiel drzewny | Kuźnia, Płatnerz, Warsztat kuszniczy, Strzałmistrz; od IV Rusznikarnia |
-| Kuźnia (kowal) | III | broń z żelaza: miecze, topory, halabardy, piki | żelazo + drewno | lekkie od III (Puklerznik, Drab, Hajduk), Halabardnik, Pikinier, Warsztat kuszniczy |
+| Kuźnia (kowal) | III | broń z żelaza: od III miecze i halabardy (#463), topory i piki z epoką IV | żelazo + drewno | lekkie od III (Puklerznik, Drab, Hajduk), Halabardnik, Pikinier, Warsztat kuszniczy |
 | Płatnerz | III | kolczugi, zbroje płytowe; od V kirysy | żelazo + złoto | ciężkie od III: Halabardnik, Pikinier, Gwardzista, Grenadier; ciężka konnica: Rycerz konny, Husarz, Kirasjer |
 | Warsztat kuszniczy | III | kusze | drewno + żelazo + cięciwa | Kusznik, Strzelec konny |
 | Zielarnia | III | zioła, opatrunki | żywność | Cyrulik |

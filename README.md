@@ -198,8 +198,16 @@ w sekcji „Następny etap”.
   1/5 epoki III (narastająco 11, jak Młyn w epoce II): Węglarz za 2560/640/640, Kopalnia za 3200/1280/960
   (Dr/Ka/Ży). Opis budynku podaje zużycie („Zużywa: 51 Dr/h”), a kolejka pisze „nowy” zamiast „poz. II.5→III.1”
   (także przy Młynie). Węglarz jest z drewna, Kopalnia z kamienia. Rysunki w `scripts/gfx/age_iii_building_art.gd`,
-  inny na każdym poziomie i w 4 stanach. Żelaza nic jeszcze nie zużywa: Kuźnia, Płatnerz i Warsztat kuszniczy
+  inny na każdym poziomie i w 4 stanach. Żelazo zużywa Kuźnia (#463); Płatnerz i Warsztat kuszniczy
   wejdą w kolejnych ticketach z #93. Migracja `iron_producers` uczy serwer nowych budynków, towarów i zużycia.
+- **Kuźnia** (#463, liczby tymczasowe): wytwórca epoki III po A48 Kowalstwo (zakładka Wytwórcy, 2×2, z kamienia,
+  bez wymagań terenu). Robi tylko broń z żelaza: miecz (1 żelazo + 1 Dr) i halabardę (1 żelazo + 3 Dr), każdy
+  8–12 sztuk na godzinę na III.1–III.5; poziom tylko przyspiesza, oba przepisy działają od III.1. Bez żelaza albo
+  drewna produkcja stoi, pełna zbrojownia też ją zatrzymuje. Na pełnym tempie Kuźnia zjada 16–24 żelaza na godzinę,
+  więcej, niż daje jedna Kopalnia. Stawia się ją od razu na III.1 za 3200/1920/960 (Dr/Ka/Ży), 55 s poziomu bazowego.
+  Miecze i halabardy leżą w zbrojowni (z ikonami) do czasu Puklerznika (#468) i Halabardnika (#466); pancerze robi
+  Płatnerz (#464). Rysunek w `scripts/gfx/age_iii_building_art.gd`: palenisko z żarem i kowadło, inny na każdym
+  poziomie i w 4 stanach. Migracja `forge` uczy serwer Kuźni i 26 towarów.
 - Manewry i zadania obrony epok II–III (#106, ADR 0030, część): manewr Osłona (epoka II, A21 Ściana tarcz,
   piechota) idzie przy wskazanym oddziale tempem wolniejszego i bierze strzały wież i strzelców celujących do 2 kratek
   od niej; Fałszywy atak (epoka III, nowa A11 Pozorowany odwrót) walczy 15 s pod wskazanym odcinkiem i wraca na start,
@@ -1131,6 +1139,9 @@ Węglarz i Kopalnia rudy (#462) są w kodzie. Migrację `iron_producers` wgrywa 
 klienta: nowy klient zapisuje 24 towary i budynki 34–35, a serwer bez migracji odrzuci taki zapis (`bad_goods`);
 starszy klient z 22 towarami po migracji działa dalej. Wydanie dostaje nowy `sim_version` (nowe rodzaje budynków
 w bitwie) i pack weryfikacji z wpisem w `private.sim_versions`.
+Kuźnia (#463) jest w kodzie. Migrację `forge` wgrywa się na projekt **przed** wydaniem klienta (po `iron_producers`):
+nowy klient zapisuje 26 towarów i budynek 36, a serwer bez migracji odrzuci taki zapis (`bad_goods`); starszy klient
+z 22 albo 24 towarami po migracji działa dalej. Wydanie dostaje nowy `sim_version` (nowy rodzaj budynku w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
