@@ -73,7 +73,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Drzewcarz | I | włócznie, oszczepy, kopie, topory z kamiennymi głowicami | drewno + kamień | lekkie I–II (Wojownik z toporem, Oszczepnik, Włócznik), Kopijnik |
 | Cięciwiarz | I | cięciwy | ścięgna z Chaty myśliwego albo len z Pola lnu | Łukmistrz, od III Warsztat kuszniczy |
 | Łukmistrz (wytwórca łuków) | I | łuki; od poz. 3 łuki refleksyjne | drewno + cięciwa (+ skóra od poz. 3) | Łucznik, Strzelec z łukiem refleksyjnym |
-| Strzałmistrz (wytwórca strzał) | I | strzały z grotami z kości i krzemienia i lotkami z piór; od III żelazne groty i bełty; od IV kule | drewno + kość/kamień; od III żelazo | strzelcy; zapas strzał dla wież w obronie |
+| Strzałmistrz (wytwórca strzał) | I | strzały z grotami z kości i krzemienia i lotkami z piór; od III żelazne groty i bełty (od poziomu 11, #465); od IV kule | drewno + kość/kamień; od III żelazo | strzelcy; zapas strzał dla wież w obronie |
 | Rymarz | I | siodła, uprząż, bębny | skóra + drewno | wszyscy z klasy szybkiej, Zwiadowca, Dobosz |
 | Smolarnia | I | smoła | drewno | Podpalacz, Ogniomistrz, machikuły (III) |
 | Stajnia | I | konie | żywność | klasa szybka, Zwiadowca, Artyleria konna |
@@ -81,7 +81,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Kopalnia rudy | III | żelazo | kamień + węgiel drzewny | Kuźnia, Płatnerz, Warsztat kuszniczy, Strzałmistrz; od IV Rusznikarnia |
 | Kuźnia (kowal) | III | broń z żelaza: od III miecze i halabardy (#463), topory i piki z epoką IV | żelazo + drewno | lekkie od III (Puklerznik, Drab, Hajduk), Halabardnik, Pikinier, Warsztat kuszniczy |
 | Płatnerz | III | kolczugi, zbroje płytowe; od V kirysy | żelazo + skóra (bez złota, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | ciężkie od III: Halabardnik, Pikinier, Gwardzista, Grenadier; ciężka konnica: Rycerz konny, Husarz, Kirasjer |
-| Warsztat kuszniczy | III | kusze | drewno + żelazo + cięciwa | Kusznik, Strzelec konny |
+| Warsztat kuszniczy | III | kusze (#465, A8) | drewno + żelazo + cięciwa | Kusznik, Strzelec konny |
 | Zielarnia | III | zioła, opatrunki | żywność | Cyrulik |
 | Prochownia | IV | proch | węgiel drzewny + złoto (złoto do zmiany przy tickecie, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | broń palna, artyleria IV+, Ogniomistrz, Grenadier |
 | Rusznikarnia | IV | broń palna ręczna | żelazo + drewno | Hakownik, Muszkieter, Hajduk, Rajtar, Dragon, Strzelec wyborowy, Fizylier, Woltyżer |
