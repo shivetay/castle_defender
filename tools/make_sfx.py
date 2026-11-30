@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Próbki dźwięku interfejsu (#475, ADR 0031): klik przycisku i powiadomienie.
+"""Próbki dźwięku (#475, #476, ADR 0031): klik przycisku, powiadomienie i pętla gwaru zamku.
 
-Skrypt syntezuje je deterministycznie (bez losowości, sama biblioteka standardowa) i zapisuje jako
+Skrypt syntezuje je deterministycznie (szum z własnego generatora ze stałym ziarnem, sama biblioteka standardowa) i zapisuje jako
 16-bitowe WAV mono 22 050 Hz w assets/sfx/. To nasze własne próbki na licencji CC0 (assets/sfx/LICENSE.md).
 Właścicielka może je podmienić na własne nagrania pod tymi samymi nazwami plików.
 
@@ -67,6 +67,94 @@ def notify() -> list[float]:
     return out
 
 
+class _Noise:
+    """Deterministyczny szum biały [-1, 1] (LCG ze stałym ziarnem, niezależny od wersji Pythona)."""
+
+    def __init__(self, seed: int) -> None:
+        self.state = seed & 0xFFFFFFFF
+
+    def next(self) -> float:
+        self.state = (self.state * 1664525 + 1013904223) & 0xFFFFFFFF
+        return self.state / 2147483647.5 - 1.0
+
+
+AMBIENT_S = 8.0
+## Długość przenikania końca pętli w jej początek (bez szwu przy zapętleniu).
+AMBIENT_FADE_S = 0.5
+
+
+def ambient() -> list[float]:
+    """Gwar zamku (#476), pętla 8 s: wiatr, daleki pomruk tłumu, głosy i stuk kowala.
+
+    Sygnał powstaje o AMBIENT_FADE_S dłuższy, a nadmiar przenika w początek (równa moc),
+    więc ostatnia próbka przechodzi płynnie w pierwszą i pętla gra bez szwu.
+    """
+    n = int(RATE * AMBIENT_S)
+    fade = int(RATE * AMBIENT_FADE_S)
+    total = n + fade
+    out = [0.0] * total
+    noise = _Noise(476)
+    # wiatr: szum przez dwa filtry dolnoprzepustowe, z wolnym falowaniem siły
+    lp1 = lp2 = 0.0
+    # tłum: szum pasmowy 250–900 Hz, modulowany rytmem sylab kilku rozmówców
+    hp = hp_in = 0.0
+    bp = 0.0
+    for i in range(total):
+        t = i / RATE
+        w = noise.next()
+        lp1 += 0.035 * (w - lp1)
+        lp2 += 0.035 * (lp1 - lp2)
+        gust = 0.65 + 0.35 * math.sin(2.0 * math.pi * t / 4.0) * math.sin(2.0 * math.pi * t / 8.0 + 1.3)
+        wind = 2.6 * lp2 * gust
+        c = noise.next()
+        bp += 0.22 * (c - bp)
+        hp = 0.93 * (hp + bp - hp_in)
+        hp_in = bp
+        syl = 0.0
+        for rate, ph in ((3.1, 0.0), (4.3, 1.7), (2.6, 3.9), (5.2, 5.1)):
+            syl += max(0.0, math.sin(2.0 * math.pi * rate * t + ph + 0.8 * math.sin(0.9 * t + ph)))
+        out[i] = wind + 0.55 * hp * (0.35 + 0.3 * syl)
+    # pojedyncze głosy: krótkie samogłoski (ton krtaniowy przez dwa formanty) w stałych chwilach
+    voices = [(0.4, 150.0, 0.32), (1.3, 210.0, 0.22), (2.2, 125.0, 0.40), (3.6, 185.0, 0.28),
+              (4.5, 240.0, 0.18), (5.4, 140.0, 0.35), (6.6, 200.0, 0.26), (7.5, 165.0, 0.30)]
+    for start, f0, dur in voices:
+        s0 = int(start * RATE)
+        m = int(dur * RATE)
+        f1 = 500.0 + 3.0 * f0
+        f2 = 1100.0 + 4.0 * f0
+        phase = 0.0
+        for k in range(m):
+            u = k / RATE
+            f = f0 * (1.0 + 0.06 * math.sin(math.pi * u / dur))  # intonacja: ton w górę i w dół
+            phase += 2.0 * math.pi * f / RATE
+            env = math.sin(math.pi * u / dur) ** 2
+            s = 0.0
+            for h in range(1, 12):
+                fh = h * f
+                g = 1.0 / (1.0 + ((fh - f1) / 180.0) ** 2) + 0.5 / (1.0 + ((fh - f2) / 250.0) ** 2)
+                s += g * math.sin(h * phase) / h
+            out[s0 + k] += 0.05 * env * s
+    # kowal: pary uderzeń młota w kowadło, cicho, jak z drugiego końca dziedzińca
+    strikes = [0.9, 1.25, 3.0, 3.35, 5.1, 5.45, 6.9]
+    for start in strikes:
+        s0 = int(start * RATE)
+        m = int(0.6 * RATE)
+        for k in range(m):
+            u = k / RATE
+            s = 0.0
+            for freq, amp, dec in ((1870.0, 1.0, 0.12), (2960.0, 0.6, 0.08), (4130.0, 0.35, 0.05), (870.0, 0.5, 0.03)):
+                s += amp * math.sin(2.0 * math.pi * freq * u) * math.exp(-u / dec)
+            s += 0.8 * noise.next() * math.exp(-u / 0.004)
+            out[s0 + k] += 0.07 * _env(u, 0.0008, 1.0) * s
+    # przenikanie: ogon za n wchodzi w początek
+    for k in range(fade):
+        a = k / fade
+        out[k] = out[k] * math.sqrt(a) + out[n + k] * math.sqrt(1.0 - a)
+    out = out[:n]
+    peak = max(abs(s) for s in out)
+    return [0.6 * s / peak for s in out]
+
+
 def to_wav(samples: list[float]) -> bytes:
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:
@@ -77,7 +165,7 @@ def to_wav(samples: list[float]) -> bytes:
     return buf.getvalue()
 
 
-SOUNDS = {"click.wav": click, "notify.wav": notify}
+SOUNDS = {"click.wav": click, "notify.wav": notify, "ambient.wav": ambient}
 
 
 def main() -> int:
