@@ -1,0 +1,66 @@
+class_name BuildPreview
+extends RefCounted
+## Podgląd budowy (#509, ADR 0039): dotknięcie mapy w trybie budowy pokazuje ramkę budynku bez
+## pobierania kosztu, strzałki przesuwają ją o kratkę, a zlecenie idzie dopiero po „Buduj”.
+## Trzyma punkt zaczepienia (dotkniętą kratkę) i liczy ramkę oraz wynik tymi samymi regułami co
+## BuildQueue.order_build(): przyklejanie do linii umocnień, orientacja bramy, odcinek wału z 2–3 kratek.
+
+## Dotknięta kratka, od której liczy się ramka (jak `c` w order_build).
+var anchor: Vector2i
+## Rodzaj budynku (BuildingTypes.Kind).
+var kind: int
+## Odcinek wału albo palisady (#371): długość i orientacja; dla innych budynków 1.
+var length: int
+var vertical: bool
+
+
+func _init(c: Vector2i, building_kind: int, segment_length: int = 1, segment_vertical: bool = false) -> void:
+	anchor = c
+	kind = building_kind
+	length = segment_length
+	vertical = segment_vertical
+
+
+## Przesuwa podgląd o jedną kratkę w kierunku `dir`. Poza mapę nie wychodzi: wtedy `false`.
+func move(dir: Vector2i, grid: BuildGrid) -> bool:
+	if absi(dir.x) + absi(dir.y) != 1:
+		return false
+	var next := anchor + dir
+	if not grid.terrain.in_bounds(next):
+		return false
+	anchor = next
+	return true
+
+
+## Czy to odcinek wału albo palisady z kilku kratek.
+func is_segment() -> bool:
+	return BuildingTypes.is_wall(kind) and length > 1
+
+
+## Budynek pod punktem zaczepienia, który blokuje budowę (0: brak). Brama i wieża na wale albo
+## palisadzie zastępują odcinki w linii, więc umocnienie pod nimi nie jest przeszkodą.
+func blocker(grid: BuildGrid) -> int:
+	var id := grid.building_at(anchor)
+	if id != 0 and BuildGrid.replaces_walls(kind) and BuildingTypes.is_wall(grid.kinds[id]):
+		return 0
+	return id
+
+
+## Ramka podglądu w kratkach: obrys, który dostanie zlecenie, a w zablokowanym miejscu pierwszy
+## wariant położenia (np. pionowa brama), jak ramka nieudanej próby.
+func frame(grid: BuildGrid) -> Rect2i:
+	if is_segment():
+		return Rect2i(anchor, Vector2i(1, length) if vertical else Vector2i(length, 1))
+	if blocker(grid) == 0:
+		var rect := grid.placement_for(anchor, kind, true)
+		if rect != Rect2i():
+			return rect
+	return grid.placement_candidates(anchor, kind, true)[0]
+
+
+## Wynik zlecenia w tym miejscu bez pobierania kosztu (BuildQueue.check_build). Budynek pod punktem
+## zaczepienia daje NO_PLACE; jego nazwę podaje blocker().
+func check(grid: BuildGrid, economy: Economy, queue: BuildQueue, research: Research = null) -> BuildQueue.Result:
+	if blocker(grid) != 0:
+		return BuildQueue.Result.NO_PLACE
+	return queue.check_build(grid, economy, anchor, kind, research, length, vertical)
