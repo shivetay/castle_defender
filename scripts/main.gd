@@ -146,6 +146,9 @@ var _history_from_notice := false
 ## Powiadomienia push (#30, ADR 0012): wtyczka Androida, okienko zgody przy Wyprawie, token urządzenia
 ## z tej sesji (tylko w pamięci) i przełącznik Ataki, który serwer już potwierdził (-1: jeszcze nic).
 var push: PushNotifications
+## Logowanie kontem Google (#292): wtyczka Androida i nonce trwającego logowania.
+var google: GoogleSignIn
+var _google_nonce := ""
 var push_prompt: PushPrompt
 var _push_token := ""
 var _push_sent_attacks := -1
@@ -527,8 +530,12 @@ func _ready() -> void:
 	net.shop_claimed.connect(_on_shop_claimed)
 	net.mail_loaded.connect(_on_mail_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
+	net.google_done.connect(_on_google_done)
+	net.google_conflict.connect(_on_google_conflict)
+	net.google_switched.connect(_on_google_switched)
 	add_child(net)
 	_add_push()
+	_add_google()
 	_add_sync_loader()
 	_add_title_screen()
 	_add_update_panel()
@@ -2851,6 +2858,66 @@ func _on_tutorial_answered(keep: bool) -> void:
 
 
 # --- Powiadomienia push (#30, ADR 0012) ----------------------------------------------------------
+
+## Konto Google (#292, ADR 0032): przycisk w Ustawieniach, token z wtyczki idzie do Supabase Auth.
+func _add_google() -> void:
+	google = GoogleSignIn.new()
+	google.client_id = net.config.google_web_client_id if net.config != null else ""
+	add_child(google)
+	google.succeeded.connect(_on_google_token)
+	google.failed.connect(_on_google_failed)
+	settings_panel.google_available = google.is_available()
+	settings_panel.account_linked = net.is_google_linked()
+	settings_panel.google_requested.connect(_on_google_requested)
+	settings_panel.account_switch_answered.connect(_on_account_switch_answered)
+
+
+func _on_google_requested() -> void:
+	if not net.is_online():
+		settings_panel.show_google_result(GoogleAuth.Result.NETWORK, net.is_google_linked())
+		return
+	_google_nonce = GoogleAuth.new_nonce()
+	google.sign_in(GoogleAuth.hashed_nonce(_google_nonce))
+
+
+func _on_google_token(id_token: String) -> void:
+	var nonce := _google_nonce
+	_google_nonce = ""
+	if not net.link_google(id_token, nonce):
+		settings_panel.show_google_result(GoogleAuth.Result.NETWORK, net.is_google_linked())
+
+
+func _on_google_failed(result: int) -> void:
+	_google_nonce = ""
+	settings_panel.show_google_result(result, net.is_google_linked())
+
+
+func _on_google_done(result: int) -> void:
+	settings_panel.show_google_result(result, net.is_google_linked())
+
+
+func _on_google_conflict() -> void:
+	if settings_panel.visible:
+		settings_panel.ask_account_switch()
+	else:
+		net.reject_google_account()  # panel zamknięty w trakcie: bez zgody gracza nic się nie zmienia
+
+
+func _on_account_switch_answered(yes: bool) -> void:
+	if yes:
+		net.accept_google_account()
+	else:
+		net.reject_google_account()
+
+
+## Gracz przyjął konto Google z innym zamkiem: gra wczytuje się od nowa, a zamek wraca z serwera
+## (zasłona ładowania czeka na niego, jak po reinstalacji).
+func _on_google_switched() -> void:
+	_restoring = true  # stary zamek nie zapisuje się już ani nie idzie na serwer
+	if sync_loader != null:
+		sync_loader.start_restore()
+	get_tree().reload_current_scene()
+
 
 const PUSH_LATER_MESSAGE := "Powiadomienia włączysz w Ustawieniach"
 const PUSH_ON_MESSAGE := "Powiadomię Cię o atakach na zamek"
