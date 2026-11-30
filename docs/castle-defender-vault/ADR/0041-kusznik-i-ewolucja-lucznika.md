@@ -1,4 +1,4 @@
-# ADR 0039: Kusznik przebija pancerz, a Łucznik ewoluuje w Strzelca z łukiem refleksyjnym
+# ADR 0041: Kusznik przebija pancerz, a Łucznik ewoluuje w Strzelca z łukiem refleksyjnym
 
 - **Status:** przyjęty
 - **Data:** 2026-11-30

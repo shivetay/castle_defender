@@ -13,6 +13,7 @@ Dane i logika świata zamku (poza bitwą i UI). Tu żyje **ekonomia**, budowa i 
 | `building_types.gd` | Rodzaje budynków, rozmiary, stany HP → zniszczenia |
 | `build_grid.gd` | Siatka budowy, sąsiedztwo, kolejność rysowania |
 | `build_config.gd` / `build_queue.gd` | Koszty/czasy i kolejka budowy |
+| `build_preview.gd` | Podgląd budowy przed „Buduj”: ramka, strzałki o kratkę, sprawdzenie bez kosztu (#509) |
 | `economy.gd` / `economy_config.gd` | Zasoby, produkcja, magazyn |
 | `ruins.gd` | Ruiny po ataku PvP (#99): odbudowa w czasie z epoki, mniejsza produkcja w ruinie |
 | `goods.gd` / `goods_config.gd` | Towary i łańcuchy produkcji |

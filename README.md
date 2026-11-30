@@ -245,7 +245,7 @@ w sekcji „Następny etap”.
   i Drużynnika nie da się już szkolić (kafelek „→ Pawężnik”), a wyszkoleni zostają w armii. Ikony 5×5: pawęż
   i halabarda. Ekran Badań ma 10 kolumn (Atak: 28 technologii), a pasek zapasu w Wojsku mieści 18 towarów.
   Wytyczne kolejnych ścieżek ewolucji: #519. Migracja `halberdier_pavisier` uczy serwer 18 jednostek i A23.
-- **Kusznik** (#467, ADR 0039, liczby tymczasowe): strzelec epoki III ze Strzelnicy po A8. Kosztuje 15 Ży, kuszę
+- **Kusznik** (#467, ADR 0041, liczby tymczasowe): strzelec epoki III ze Strzelnicy po A8. Kosztuje 15 Ży, kuszę
   i 10 bełtów (2 żelaza pośrednio), ma HP 45, atak 16, zasięg 7, utrzymanie 2/h. Strzela co 2 s (wolne
   przeładowanie), a bełt bije ciężkich ×1,5 zamiast ×1,25. Ściana tarcz i mury chronią przed bełtami normalnie.
   Bez kuszy i bełtów nie ma rekrutacji. Łucznik ewoluuje w Strzelca z łukiem refleksyjnym po A47, więc Strzelnica
@@ -687,6 +687,11 @@ w sekcji „Następny etap”.
     anonimowe konta „Gracz” bez zamku, ataków, fal PvE, zwiadu i nagród po 7 dniach bez aktywności
     (założenie, logowanie, odświeżenie tokenu). Kaskada kasuje wiersz gracza; zapis na telefonie zostaje.
     „Zacznij od nowa” zostawia konto (ten sam gracz), a nowy zamek nadpisuje stary na serwerze.
+  - **Retencja ataków (#484, ADR 0039, migracja `attack_retention`):** pg_cron co godzinę (:41) w paczkach
+    po 5000 wierszy czyści kopie zamku i obrony oraz plan ataku 30 dni po ataku (`mismatch`/`failed`
+    po 90 dniach), usuwa ataki po 365 dniach, zwiad po 7 dniach i zakończone fale PvE po 30 dniach.
+    Ataków w trakcie, w weryfikacji i z nierozliczonymi stratami nie rusza. Powtórka bez kopii to
+    „Powtórka tej obrony wygasła”.
   - **Seed mapy (#166):** pierwszy zapis zakłada `castles` z `map_seed` (INSERT); kolejne zmieniają
     tylko `save_version` i `data`. Edge Function `start_attack` zwraca `map_seed`
     obrońcy osobno od `battle_seed`; atakujący buduje teren z `AttackStart.terrain_map`.

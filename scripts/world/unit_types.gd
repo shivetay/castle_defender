@@ -67,7 +67,7 @@ const UNITS: Array = [
 			{G.SHIELD: 1, G.CHAIN_MAIL: 1}],
 	["Halabardnik", C.HEAVY, 2, 85, 15, 2, 3, "A23", K.WARBAND_HOUSE, {R.FOOD: 20},
 			{G.HALBERD: 1, G.CHAIN_MAIL: 1}],
-	# Strzelec epoki III na żelazie (#467, ADR 0039): statystyki z notatki Jednostki, kusza z Warsztatu
+	# Strzelec epoki III na żelazie (#467, ADR 0041): statystyki z notatki Jednostki, kusza z Warsztatu
 	# kuszniczego, bełty od Strzałmistrza (2 żelaza pośrednio). Żywność TYMCZASOWA.
 	["Kusznik", C.RANGED, 2, 45, 16, 7, 2, "A8", K.ARCHERY_RANGE, {R.FOOD: 15}, {G.CROSSBOW: 1, G.BOLT: 10}],
 ]
@@ -81,7 +81,7 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
 ## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Taran jawnie 0
-## (nie je, kosztuje drewno), Kusznik 2 (#467, ADR 0039). Decyzja balansowa właścicielki, TYMCZASOWE.
+## (nie je, kosztuje drewno), Kusznik 2 (#467, ADR 0041). Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 2, 1, 1, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
@@ -90,7 +90,7 @@ const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 ## Ewolucje (#466, ADR 0038): stara jednostka → następca. Gdy następcę da się szkolić (jego epoka
 ## i technologia), starej nie da się już szkolić, a następca zajmuje jej kafelek w budynku.
 ## Wyszkolone stare jednostki zostają w armii. Tylko w kliencie: serwer starszej nie odrzuca.
-## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0039). Wytyczne kolejnych ścieżek: #519.
+## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.ARCHER: Unit.REFLEX_ARCHER,
 	Unit.SHIELDBEARER: Unit.PAVISIER,
@@ -173,7 +173,7 @@ static func counters_text(unit: int) -> String:
 const ANTI_CAVALRY: Array[int] = [Unit.SPEARMAN, Unit.HALBERDIER]
 const ANTI_CAVALRY_PERCENT := 200
 
-## Bełt przebija pancerz (#467, ADR 0039): przeciw klasie ciężkiej ARMOR_PIERCING_PERCENT zamiast
+## Bełt przebija pancerz (#467, ADR 0041): przeciw klasie ciężkiej ARMOR_PIERCING_PERCENT zamiast
 ## zwykłej przewagi strzelców (×1,25).
 const ARMOR_PIERCING: Array[int] = [Unit.CROSSBOWMAN]
 const ARMOR_PIERCING_PERCENT := 150

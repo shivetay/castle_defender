@@ -1,5 +1,5 @@
 extends TestCase
-## Kusznik epoki III (#467, ADR 0039): kusza z Warsztatu kuszniczego i bełty od Strzałmistrza, A8, Strzelnica.
+## Kusznik epoki III (#467, ADR 0041): kusza z Warsztatu kuszniczego i bełty od Strzałmistrza, A8, Strzelnica.
 ## Bez towaru nie ma rekrutacji. Strzela wolniej (co 2 s), ale bełt bije ciężkich ×1,5 zamiast ×1,25.
 ## Łucznik ewoluuje w Strzelca z łukiem refleksyjnym (A47), a Kusznik to osobny kafelek.
 ## Ten sam seed daje tę samą bitwę.
@@ -11,7 +11,7 @@ const R := EconomyConfig.Res
 const C := RecruitmentConfig.UnitClass
 const T0 := 1_000_000
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261201150000_crossbowman.sql"
+const MIGRATION := "res://supabase/migrations/20261201160000_crossbowman.sql"
 
 
 func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
@@ -121,7 +121,7 @@ func test_recruit_only_with_goods() -> bool:
 	return true
 
 
-## Ewolucja (ADR 0039): Łucznik → Strzelec z łukiem refleksyjnym od A47; Kusznik to osobny kafelek.
+## Ewolucja (ADR 0041): Łucznik → Strzelec z łukiem refleksyjnym od A47; Kusznik to osobny kafelek.
 func test_archer_evolves_and_crossbowman_is_new() -> bool:
 	var c := _castle()
 	var grid: BuildGrid = c[0]

@@ -42,6 +42,11 @@ Wszystkie 60 migracji z `main` (do `20261129151927_manoeuvres_age_three`) jest w
 `supabase_migrations.schema_migrations` ten sam numer co plik. Treść funkcji na produkcji porównana
 z repo: zgodna (różnią się tylko komentarze, które Dashboard obcina).
 
+`20261201150000_attack_retention` (#484, PR #524) wgrana przez MCP 2026-11-30, jeszcze przed merge'em,
+za zgodą właścicielki. MCP nadał jej numer `20261130222444`, który poprawiono w historii na numer pliku,
+więc `db push` po merge'u uzna ją za wgraną. Test retencji (29/29) i RLS przeszły na projekcie
+w transakcji, która się cofnęła.
+
 ### Do wykonania (schemat jest, brak wpisu w historii)
 
 | Migracja | Gałąź | Kiedy | Polecenie |
@@ -75,7 +80,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| `20261201150000_crossbowman` | #467 | Kusznik (jednostka 18). Wgrać przed klientem z #467, za zgodą właścicielki |
+| `20261201160000_crossbowman` | #529 (#467) | Kusznik (jednostka 18). Wgrać przed klientem z #467, za zgodą właścicielki |
 
 Stan na 2026-11-30. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj
 (wersja, nazwa, PR), a po wgraniu usuń.

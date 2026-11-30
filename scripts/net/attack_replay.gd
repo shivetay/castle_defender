@@ -67,7 +67,8 @@ static func _seed(v: Variant) -> int:
 static func error_message(code: String) -> String:
 	match code:
 		"replay_missing":
-			return "Ta obrona nie ma powtórki"
+			# kopie i plan znikają 30 dni po ataku (#484, ADR 0039); ten sam kod mają ataki sprzed #29
+			return "Powtórka tej obrony wygasła"
 		"attack_not_found":
 			return "Nie ma już tej obrony"
 		SupabaseClient.NETWORK_ERROR:

@@ -1,4 +1,4 @@
--- Testy Kusznika (#467, ADR 0039, migracja `*_crossbowman.sql`), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy Kusznika (#467, ADR 0041, migracja `*_crossbowman.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: serwer zna 19 rodzajów jednostek; Kusznik (18) wymaga A8, epoki III i Strzelnicy (20), zużywa kuszę (28)
 -- i 10 bełtów (29), więc bez towarów zapis odpada (`unit_no_goods`). Łucznik po A47 dalej przechodzi (ewolucja
 -- tylko w kliencie). Te same liczby liczy `tests/test_crossbowman.gd`. Właściciel zapisuje swój zamek, obcy gracz

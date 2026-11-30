@@ -1,8 +1,8 @@
--- Kusznik epoki III (#467, ADR 0039): kusza z Warsztatu kuszniczego i 10 bełtów od Strzałmistrza, A8, Strzelnica.
+-- Kusznik epoki III (#467, ADR 0041): kusza z Warsztatu kuszniczego i 10 bełtów od Strzałmistrza, A8, Strzelnica.
 --
 -- Nowy rodzaj jednostki ma indeks 18. Bez tej migracji zapis zamku z Kusznikiem odpada (`unit_count`, `unit_rules`),
 -- a kusza i bełty za niego nie wchodzą do bilansu zbrojowni (ADR 0035). Ewolucja Łucznik → Strzelec z łukiem
--- refleksyjnym (A47) działa tylko w kliencie: serwer Łucznika nie odrzuca, bo jest słabszy (ADR 0038, ADR 0039).
+-- refleksyjnym (A47) działa tylko w kliencie: serwer Łucznika nie odrzuca, bo jest słabszy (ADR 0038, ADR 0041).
 -- Drzewko technologii się nie zmienia; `private.tech_tree` jest tu powtórzone bez zmian, żeby wszystkie tabele
 -- jednostek i drzewka miały jedną najnowszą migrację. Starszy klient nie zna Kusznika, więc jego zapisy przechodzą
 -- jak dotąd. Nowych danych o graczu nie ma.
