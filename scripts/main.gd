@@ -1040,7 +1040,8 @@ func _on_new_age(now_ms: int) -> void:
 
 
 ## Dotknięcie mapy. W trybie oglądania zaznacza budynek (albo zamyka kartę), w trybie budowy
-## tylko stawia wybrany budynek i niczego nie zaznacza.
+## pokazuje albo przenosi podgląd wybranego budynku (#509, ADR 0040) i niczego nie zaznacza;
+## zlecenie idzie dopiero po Buduj.
 func _on_tapped(world_pos: Vector2) -> void:
 	if battle_view != null:
 		return  # w trakcie fali tylko tempo (#16)
