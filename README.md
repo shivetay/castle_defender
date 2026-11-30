@@ -198,7 +198,7 @@ w sekcji „Następny etap”.
   1/5 epoki III (narastająco 11, jak Młyn w epoce II): Węglarz za 2560/640/640, Kopalnia za 3200/1280/960
   (Dr/Ka/Ży). Opis budynku podaje zużycie („Zużywa: 51 Dr/h”), a kolejka pisze „nowy” zamiast „poz. II.5→III.1”
   (także przy Młynie). Węglarz jest z drewna, Kopalnia z kamienia. Rysunki w `scripts/gfx/age_iii_building_art.gd`,
-  inny na każdym poziomie i w 4 stanach. Żelazo zużywa Kuźnia (#463); Płatnerz i Warsztat kuszniczy
+  inny na każdym poziomie i w 4 stanach. Żelazo zużywają Kuźnia (#463) i Płatnerz (#464); Warsztat kuszniczy
   wejdą w kolejnych ticketach z #93. Migracja `iron_producers` uczy serwer nowych budynków, towarów i zużycia.
 - **Kuźnia** (#463, liczby tymczasowe): wytwórca epoki III po A48 Kowalstwo (zakładka Wytwórcy, 2×2, z kamienia,
   bez wymagań terenu). Robi tylko broń z żelaza: miecz (1 żelazo + 1 Dr) i halabardę (1 żelazo + 3 Dr), każdy
@@ -208,6 +208,16 @@ w sekcji „Następny etap”.
   Miecze i halabardy leżą w zbrojowni (z ikonami) do czasu Puklerznika (#468) i Halabardnika (#466); pancerze robi
   Płatnerz (#464). Rysunek w `scripts/gfx/age_iii_building_art.gd`: palenisko z żarem i kowadło, inny na każdym
   poziomie i w 4 stanach. Migracja `forge` uczy serwer Kuźni i 26 towarów.
+- **Płatnerz** (#464, ADR 0032, liczby tymczasowe): wytwórca epoki III po A49 Płatnerstwo (zakładka Wytwórcy, 2×2,
+  z kamienia, bez wymagań terenu). Robi pancerze z żelaza i skóry, bez złota: kolczugę (2 żelaza + 1 skóra) i zbroję
+  płytową (3 żelaza + 1 skóra), każdą 8–12 sztuk na godzinę na III.1–III.5; oba przepisy działają od III.1. Bez żelaza
+  albo skóry produkcja stoi, pełna zbrojownia też ją zatrzymuje. Na pełnym tempie Płatnerz zjada 40–60 żelaza na godzinę.
+  Stawia się go od razu na III.1 za 3520/2240/960 (Dr/Ka/Ży), 60 s poziomu bazowego. Kolczugi (dla Pawężnika
+  i Halabardnika, #466) i zbroje płytowe (dla Rycerza konnego, #469) leżą w zbrojowni z ikonami. Rysunek
+  w `scripts/gfx/age_iii_building_art.gd`: stojaki z kolczugą i zbroją, inny na każdym poziomie i w 4 stanach.
+  Zakładka Wytwórcy ma podzakładki epok I, II i III (kolumna przycisków po lewej): kafelki pokazują tylko wytwórców
+  wybranej epoki, a epoka II, która nie ma jeszcze własnych wytwórców, pisze „Brak wytwórców tej epoki”. Migracja
+  `armorer` uczy serwer Płatnerza i 28 towarów.
 - Manewry i zadania obrony epok II–III (#106, ADR 0030, część): manewr Osłona (epoka II, A21 Ściana tarcz,
   piechota) idzie przy wskazanym oddziale tempem wolniejszego i bierze strzały wież i strzelców celujących do 2 kratek
   od niej; Fałszywy atak (epoka III, nowa A11 Pozorowany odwrót) walczy 15 s pod wskazanym odcinkiem i wraca na start,
@@ -1143,6 +1153,9 @@ Węglarz i Kopalnia rudy (#462) oraz Kuźnia (#463) są w kodzie. Migracje `iron
 `castle_defender` (30.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać 26 towarów i budynki 34–36;
 starszy klient z 22 albo 24 towarami działa dalej. Wydanie dostaje nowy `sim_version` (nowe rodzaje budynków
 w bitwie) i pack weryfikacji z wpisem w `private.sim_versions`.
+Płatnerz (#464) jest w kodzie. Migrację `armorer` wgrywa właścicielka na projekt **przed** wydaniem klienta: nowy
+klient zapisuje 28 towarów i budynek 37, a serwer bez migracji odrzuci taki zapis (`bad_goods`); starszy klient
+z 22, 24 albo 26 towarami po migracji działa dalej.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
