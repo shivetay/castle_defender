@@ -45,6 +45,9 @@ enum Kind {
 	ARMORER,
 	## Warsztat kuszniczy (#465, A8): kusze z drewna, żelaza i cięciwy; od poziomu 11.
 	CROSSBOW_WORKSHOP,
+	## Fosa wodna (#446, O10, ADR 0036): odcinek 1×1 od poziomu 11, przechodni jak Fosa sucha. Taran atakującego
+	## jej nie przejedzie, reszta atakujących idzie wpław wolniej (Battle).
+	WATER_MOAT,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -81,14 +84,14 @@ const NAMES: Array[String] = ["Wał ziemny", "Palisada", "Brama drewniana", "Wie
 		"Strzałmistrz", "Rymarz", "Smolarnia", "Pole lnu", "Rybak", "Stajnia", "Koszary", "Dom drużyny", "Strzelnica",
 		"Wieża grodowa", "Chata tropicieli", "Strażnica", "Komenda umocnień", "Magazyn",
 		"Fosa sucha", "Kopiec", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża sygnałowa", "Młyn", "Targ",
-		"Węglarz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat kuszniczy"]
+		"Węglarz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat kuszniczy", "Fosa wodna"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chata", "Dwór",
 		"Myśliwy", "Garbarnia", "Zbrojarz", "Drzewcarz", "Cięciwy", "Łukmistrz", "Strzały", "Rymarz", "Smolarnia",
 		"Len", "Rybak", "Stajnia", "Koszary", "Drużyna", "Strzelnica", "Donżon",
 		"Tropiciele", "Strażnica", "Komenda", "Magazyn", "Fosa", "Kopiec", "Spichlerz", "Studnia", "Kamień",
 		"Sygnałowa", "Młyn", "Targ", "Węglarz", "Kopalnia",
-		"Kuźnia", "Płatnerz", "Kusze"]
+		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -98,12 +101,12 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(3, 3), Vector2i(3, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(3, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(3, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(4, 4), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
-		Vector2i(2, 2), Vector2i(2, 2)]
+		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
-## Płatnerz (#464) i Warsztat kuszniczy (#465) za Smolarnią.
-const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.DRY_MOAT, Kind.MOUND,
+## Płatnerz (#464) i Warsztat kuszniczy (#465) za Smolarnią. Fosa wodna (#446) stoi za Fosą suchą.
+const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.MOUND,
 		Kind.SEAL_HOUSE, Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL,
 		Kind.WAREHOUSE, Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER,
 		Kind.FLETCHER, Kind.SADDLER, Kind.STABLE, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE,
@@ -116,7 +119,7 @@ enum Category { DEFENSE, ECONOMY, PRODUCERS, MILITARY }
 const CATEGORY_NAMES: Array[String] = ["Umocnienia", "Gospodarka", "Wytwórcy", "Wojsko"]
 ## Rodzaje w kategoriach, w kolejności kafelków (ta sama kolejność co BUILD_BAR).
 const CATEGORIES: Array = [
-	[Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.DRY_MOAT, Kind.MOUND, Kind.SEAL_HOUSE],
+	[Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.MOUND, Kind.SEAL_HOUSE],
 	[Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL, Kind.WAREHOUSE],
 	[Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER, Kind.FLETCHER,
 			Kind.SADDLER, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER,
@@ -163,11 +166,12 @@ static func short_name_of(kind: int, level: int = 0) -> String:
 	return SHORT_NAMES[kind]
 
 
-## Czy budynek jest z drewna (wszystko poza wałem ziemnym, polem lnu, fosą, kopcem, studnią, kamieniołomem,
-## kopalnią rudy, #462, kuźnią, #463, płatnerzem, #464, i warsztatem kuszniczym, #465). Topór i ogień działają mocniej na drewno (#15).
+## Czy budynek jest z drewna (wszystko poza wałem ziemnym, polem lnu, fosą suchą i wodną, #446, kopcem, studnią,
+## kamieniołomem, kopalnią rudy, #462, kuźnią, #463, płatnerzem, #464, i warsztatem kuszniczym, #465). Topór
+## i ogień działają mocniej na drewno (#15).
 static func is_wooden(kind: int) -> bool:
 	return not kind in [Kind.RAMPART, Kind.FLAX_FIELD, Kind.DRY_MOAT, Kind.MOUND, Kind.WELL, Kind.QUARRY,
-			Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP]
+			Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.WATER_MOAT]
 
 
 ## Czy budynek na poziomie `level` (narastająco) jest z drewna: jak is_wooden, ale od poziomu 11 mur,
@@ -178,10 +182,22 @@ static func is_wooden_at(kind: int, level: int) -> bool:
 	return is_wooden(kind)
 
 
-## Czy przez budynek da się przejść w bitwie (#35): Fosa sucha to rów, nie przeszkoda. Nie blokuje
-## drogi i nie da się jej zburzyć, tylko spowalnia atakujących (Battle).
+## Czy przez budynek da się przejść w bitwie (#35): Fosa sucha i Fosa wodna (#446) to rowy, nie przeszkody.
+## Nie blokują drogi pieszym i nie da się ich zburzyć, tylko spowalniają atakujących (Battle). Fosy wodnej
+## nie przejedzie Taran atakującego (ADR 0036).
 static func is_passable(kind: int) -> bool:
-	return kind == Kind.DRY_MOAT
+	return kind == Kind.DRY_MOAT or kind == Kind.WATER_MOAT
+
+
+## Czy to fosa (sucha albo wodna). Odcinki fosy wodnej łączą się na rysunku z każdą sąsiednią fosą.
+static func is_moat(kind: int) -> bool:
+	return kind == Kind.DRY_MOAT or kind == Kind.WATER_MOAT
+
+
+## Czy rysunek odcinka zależy od maski sąsiadów N/E/S/W: wał i palisada (autotiling murów) oraz Fosa wodna
+## (#446), która ma kamienną skarpę od strony bez sąsiedniej fosy.
+static func has_mask(kind: int) -> bool:
+	return is_wall(kind) or kind == Kind.WATER_MOAT
 
 
 ## Czy budynek stoi tylko przy wodzie: Rybak (#122) i Młyn wodny (#388).

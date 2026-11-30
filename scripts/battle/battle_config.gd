@@ -156,6 +156,9 @@ const TOWER_RANGE := 6
 ## Pozostałe budynki MVP (#35, decyzje właścicielki z 20.11.2026). TYMCZASOWE.
 ## Fosa sucha: atakujący na jej kratce idzie z tylu procentami szybkości (−50%, notatka Budynki).
 const MOAT_SPEED_PERCENT := 50
+## Fosa wodna (#446, ADR 0036): atakujący idzie po niej wpław z tylu procentami szybkości (4× wolniej), na każdym
+## poziomie tak samo. Taran atakującego jej nie przejedzie. TYMCZASOWE.
+const WATER_MOAT_SPEED_PERCENT := 25
 ## O3 Fosa z kolcami: co sekundę tyle HP traci atakujący na kratce fosy, według poziomu fosy 1–15
 ## (6–10 to epoka II: #387, ADR 0013; 11–15 epoka III: ADR 0022).
 const MOAT_SPIKE_DAMAGE: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]

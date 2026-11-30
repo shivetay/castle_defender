@@ -45,9 +45,9 @@ static func can_lean(kind: int) -> bool:
 
 
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
-## i wytwórcy epoki III z #462–#465 (AgeIiiBuildingArt).
+## i wytwórcy epoki III z #462–#465 oraz Fosa wodna z #446 (AgeIiiBuildingArt).
 static func has_own_art(kind: int) -> bool:
-	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
+	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
 			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
@@ -923,11 +923,11 @@ static func _draw_site(img: Image, kind: int, mask: int) -> void:
 
 
 ## Czy budynek dostaje obrys i światło (#150). Umocnienia, brama i wieża łączą się z sąsiednimi
-## odcinkami muru, więc obrys rysowałby kreskę na styku: one go nie mają. Fosa sucha (#35) też nie,
+## odcinkami muru, więc obrys rysowałby kreskę na styku: one go nie mają. Fosa sucha (#35) i wodna (#446) też nie,
 ## bo sąsiednie odcinki fosy tworzą jeden rów.
 static func has_outline(kind: int) -> bool:
 	return not (BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER
-			or kind == BuildingTypes.Kind.DRY_MOAT)
+			or BuildingTypes.is_moat(kind))
 
 
 ## Obrys i światło z lewej góry (#150): przezroczysty piksel przy sylwetce dostaje kolor cienia,
@@ -995,8 +995,8 @@ static func shadow_image(img: Image, offset: Vector2i) -> Image:
 ## Przesunięcie cienia na południowy wschód: im wyższa budowla, tym dłuższy cień. Niskie odcinki
 ## muru, pola, studnia i kamieniołom rzucają krótki cień, wieże i donżon najdłuższy, a fosa żadnego.
 static func shadow_offset(kind: int) -> Vector2i:
-	if kind == BuildingTypes.Kind.DRY_MOAT:
-		return Vector2i.ZERO  # rów nie rzuca cienia (#35)
+	if BuildingTypes.is_moat(kind):
+		return Vector2i.ZERO  # rów nie rzuca cienia (#35, #446)
 	if BuildingTypes.is_wall(kind) or kind in [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MARKET]:
 		return Vector2i(1, 1)

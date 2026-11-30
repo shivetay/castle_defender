@@ -555,15 +555,15 @@ func _stick_candidates(c: Vector2i, kind: int, size: Vector2i) -> Array[Rect2i]:
 
 ## Bok, którym zwykły budynek `id` przylega do wału albo palisady (#149): kierunek do muru i kratka
 ## muru przy tym boku (pierwsza w stałej kolejności), z najdłuższym stykiem; [ZERO, (-1, -1)], gdy nie
-## przylega. Umocnienia, brama i wieża się nie przyklejają (łączą się w linii). Fosa też nie (#404):
+## przylega. Umocnienia, brama i wieża się nie przyklejają (łączą się w linii). Fosa sucha i wodna też nie (#404):
 ## przesunięta do muru zostawiała pasek trawy po drugiej stronie i łamała rów w rogach.
 func wall_side(id: int) -> Array:
 	var none := [Vector2i.ZERO, Vector2i(-1, -1)]
 	if not buildings.has(id):
 		return none
 	var kind := kinds[id]
-	if BuildingTypes.is_wall(kind) or kind in [BuildingTypes.Kind.GATE, BuildingTypes.Kind.TOWER,
-			BuildingTypes.Kind.DRY_MOAT]:
+	if BuildingTypes.is_wall(kind) or BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.GATE,
+			BuildingTypes.Kind.TOWER]:
 		return none
 	var r := buildings[id]
 	var best := none
@@ -939,17 +939,25 @@ func upgrade(id: int) -> bool:
 	return true
 
 
-## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków).
+## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) liczy jako
+## sąsiadów sąsiednie odcinki fosy wodnej i suchej (BuildingTypes.has_mask).
 func wall_mask(id: int) -> int:
-	if not buildings.has(id) or not BuildingTypes.is_wall(kinds[id]):
+	if not buildings.has(id) or not BuildingTypes.has_mask(kinds[id]):
 		return 0
 	var c := buildings[id].position
 	var mask := 0
 	var bits: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]
 	var dirs: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	var moat := kinds[id] == BuildingTypes.Kind.WATER_MOAT
 	for i in dirs.size():
 		var other := building_at(c + dirs[i])
-		if other == 0 or not _connects_dir(kinds[id], other, dirs[i]):
+		if other == 0:
+			continue
+		if moat:
+			if BuildingTypes.is_moat(kinds[other]):
+				mask |= bits[i]
+			continue
+		if not _connects_dir(kinds[id], other, dirs[i]):
 			continue
 		mask |= bits[i]
 	return mask

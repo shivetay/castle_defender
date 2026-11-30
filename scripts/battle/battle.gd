@@ -131,6 +131,9 @@ var traps: Array[TrapState] = []
 ## Fosa sucha obrońcy (#35): kratka → poziom fosy. Fosa nie jest budynkiem bitwy (structures): nie
 ## blokuje drogi i nie da się jej zburzyć, tylko spowalnia atakujących, a z O3 ich rani.
 var moat: Dictionary[Vector2i, int] = {}
+## Fosa wodna obrońcy (#446, ADR 0036): kratka → poziom. Jak sucha nie jest budynkiem bitwy, ale atakujący idzie
+## po niej wpław (WATER_MOAT_SPEED_PERCENT), Taran atakującego jej nie przejedzie, a kolców O3 w niej nie ma.
+var water_moat: Dictionary[Vector2i, int] = {}
 ## Przeszkody bez wytrzymałości (#408, BuildingTypes.is_obstacle: Targ): kratki, na które nikt nie wejdzie.
 ## Nie są budynkami bitwy (structures), więc nie są celem, nie da się ich zburzyć i nie wchodzą do skrótu stanu.
 var obstacles: Dictionary[Vector2i, bool] = {}
@@ -142,8 +145,10 @@ var _mounds_by: Dictionary[int, Array] = {}
 var _terrain: TerrainMap
 var _cells: PackedInt32Array
 var _astar := AStarGrid2D.new()
-## Drogi Tarana: tylko do bram, inne budynki są dla niego nieprzechodnie.
+## Drogi Tarana: tylko do bram, inne budynki i Fosa wodna (#446) są dla niego nieprzechodnie.
 var _ram_astar := AStarGrid2D.new()
+## Drogi konnicy obrońcy (Wypad #20, konnica w polu): jak drogi Tarana, ale przez własną Fosę wodną (ADR 0036).
+var _rider_astar := AStarGrid2D.new()
 ## Drogi wycofania (#98): każdy żywy budynek jest nieprzechodni, więc wycofany oddział omija mury
 ## i wraca przez bramy wyłomów, zamiast stać w murze.
 var _retreat_astar := AStarGrid2D.new()
@@ -237,10 +242,14 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		if grid.levels[id] < 1:
 			continue  # plac budowy nie broni się
 		if BuildingTypes.is_passable(grid.kinds[id]):
-			# fosa (#35) to rów: kratka jest wolna dla drogi, a fosa działa na tego, kto na niej stoi
+			# fosa (#35, #446) to rów: kratka jest wolna dla drogi, a fosa działa na tego, kto na niej stoi
+			var wet := grid.kinds[id] == BuildingTypes.Kind.WATER_MOAT
 			for y in range(grid.buildings[id].position.y, grid.buildings[id].end.y):
 				for x in range(grid.buildings[id].position.x, grid.buildings[id].end.x):
-					b.moat[Vector2i(x, y)] = grid.levels[id]
+					if wet:
+						b.water_moat[Vector2i(x, y)] = grid.levels[id]
+					else:
+						b.moat[Vector2i(x, y)] = grid.levels[id]
 					b._cells[y * grid.terrain.size + x] = 0
 			continue
 		if BuildingTypes.is_obstacle(grid.kinds[id]):
@@ -680,6 +689,9 @@ func checksum() -> int:
 	for c: Vector2i in moat:
 		h = _mix(h, c.x * 256 + c.y)
 		h = _mix(h, moat[c])
+	for c: Vector2i in water_moat:
+		h = _mix(h, c.x * 256 + c.y)
+		h = _mix(h, water_moat[c] + 64)
 	for key: int in morale:
 		h = _mix(h, key)
 		h = _mix(h, int(morale[key]))
@@ -711,17 +723,22 @@ func _setup_astar() -> void:
 				_astar.set_point_solid(c, true)
 			elif _cells[y * _terrain.size + x] != 0:
 				_astar.set_point_weight_scale(c, BattleConfig.BUILDING_PATH_WEIGHT)
-	_ram_astar.region = _astar.region
-	_ram_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
-	_ram_astar.update()
+	for g: AStarGrid2D in [_ram_astar, _rider_astar]:
+		g.region = _astar.region
+		g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+		g.update()
 	for y in _terrain.size:
 		for x in _terrain.size:
 			var c := Vector2i(x, y)
 			var id := _cells[y * _terrain.size + x]
 			if _terrain.get_tile(c) == TerrainMap.Tile.WATER or obstacles.has(c):
 				_ram_astar.set_point_solid(c, true)
+				_rider_astar.set_point_solid(c, true)
 			elif id != 0 and structures.has(id) and structures[id].kind != BuildingTypes.Kind.GATE:
 				_ram_astar.set_point_solid(c, true)
+				_rider_astar.set_point_solid(c, true)
+			elif water_moat.has(c):
+				_ram_astar.set_point_solid(c, true)  # Taran nie przejedzie fosy wodnej (ADR 0036)
 	_retreat_astar.region = _astar.region
 	_retreat_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	_retreat_astar.update()
@@ -1030,7 +1047,7 @@ func _walk(f: Fighter, goal: Vector2i, px: int, py: int, breach: bool, grid: ASt
 	elif next != goal:
 		return  # brak drogi
 	var blocker := _structure_at(next)
-	if blocker != null and f.side == Side.DEFENDER and grid == _ram_astar and blocker.kind == BuildingTypes.Kind.GATE:
+	if blocker != null and f.side == Side.DEFENDER and grid == _rider_astar and blocker.kind == BuildingTypes.Kind.GATE:
 		blocker = null  # wypad konnicy (#20): własna brama to przejście
 	if blocker != null:
 		# budynek na drodze: z sąsiedniej kratki burzy go atakujący z atakiem
@@ -1070,7 +1087,10 @@ func _move_toward(f: Fighter, tx: int, ty: int) -> void:
 	if f.side == Side.ATTACKER and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST and _in_caltrops(f.cell()):
 		@warning_ignore("integer_division")
 		step_len = maxi(1, step_len * TrapConfig.CALTROPS_SLOW_PERCENT / 100)
-	if f.side == Side.ATTACKER and moat.has(f.cell()):
+	if f.side == Side.ATTACKER and water_moat.has(f.cell()):
+		@warning_ignore("integer_division")
+		step_len = maxi(1, step_len * BattleConfig.WATER_MOAT_SPEED_PERCENT / 100)
+	elif f.side == Side.ATTACKER and moat.has(f.cell()):
 		@warning_ignore("integer_division")
 		step_len = maxi(1, step_len * BattleConfig.MOAT_SPEED_PERCENT / 100)
 	var dx := clampi(tx - f.x, -step_len, step_len)
@@ -1298,6 +1318,7 @@ func _destroy(s: Structure) -> void:
 			_cells[y * _terrain.size + x] = 0
 			_astar.set_point_weight_scale(Vector2i(x, y), BattleConfig.FREE_PATH_WEIGHT)
 			_ram_astar.set_point_solid(Vector2i(x, y), false)
+			_rider_astar.set_point_solid(Vector2i(x, y), false)
 			_retreat_astar.set_point_solid(Vector2i(x, y), false)
 	for f in fighters:
 		f.repath_in = 0  # wyłom zmienia najkrótszą drogę
@@ -2240,16 +2261,16 @@ func _sortie_act(f: Fighter) -> void:
 		if _in_range(f, enemy.x, enemy.y, range_of(f)):
 			_strike_unit(f, enemy)
 		else:
-			_walk(f, enemy.cell(), enemy.x, enemy.y, false, _ram_astar)
+			_walk(f, enemy.cell(), enemy.x, enemy.y, false, _rider_astar)
 		return
 	f.target = 0
 	_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2,
-			false, _ram_astar)
+			false, _rider_astar)
 
 
 ## Konnica przed murami: stoi na swoim miejscu (także poza murami), bije wrogów najwyżej FIELD_RADIUS
-## kratek od niego, a bez nich wraca. Jeździ drogami taranu, więc własne bramy są dla niej przejściem,
-## a mury nie.
+## kratek od niego, a bez nich wraca. Jeździ drogami konnicy obrońcy (jak taranu, ale przez własną Fosę wodną),
+## więc własne bramy są dla niej przejściem, a mury nie.
 func _field_act(f: Fighter) -> void:
 	var area := Rect2i(f.post, Vector2i.ONE).grow(BattleConfig.FIELD_RADIUS)
 	var enemy: Fighter = null
@@ -2266,11 +2287,11 @@ func _field_act(f: Fighter) -> void:
 		if _in_range(f, enemy.x, enemy.y, range_of(f)):
 			_strike_unit(f, enemy)
 		else:
-			_walk(f, enemy.cell(), enemy.x, enemy.y, false, _ram_astar)
+			_walk(f, enemy.cell(), enemy.x, enemy.y, false, _rider_astar)
 		return
 	f.target = 0
 	_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2,
-			false, _ram_astar)
+			false, _rider_astar)
 
 
 ## Czy wypad ma ruszyć: brama padła albo żywy, niewycofany atakujący jest SORTIE_TRIGGER kratek od niej.
