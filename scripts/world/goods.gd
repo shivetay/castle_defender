@@ -6,7 +6,7 @@ extends RefCounted
 ## cyklu czeka (cykl × milisekunda), jak w Economy. Rachunek jest w liczbach całkowitych, więc
 ## jest deterministyczny. Pojedynczy przepis daje to samo co klatkę i jednym skokiem; w łańcuchu
 ## jeden skok liczy najpierw cały półprodukt, a potem jego zużycie, więc po długiej nieobecności
-## dalszy wytwórca nie traci cykli, które co klatkę przepadłyby przez chwilowy brak wejścia.
+## dalszy wytwórca nie traci cykli, które co klatkę przepadłyby przez chwilowy brak wejścia (#508).
 
 const MS_PER_HOUR := 3600 * 1000
 
@@ -66,22 +66,21 @@ func fire_rate_percent() -> int:
 
 
 ## Nalicza produkcję za `ms` milisekund dla wytwórców `producers` (jak z producers()).
-## Wytwórcy liczą się w kolejności GoodsConfig.PRODUCERS. Zwraca przyrost każdego towaru.
+## Przepisy liczą się w kolejności GoodsConfig.RECIPES: wejście przepisu robią tylko wcześniejsze
+## przepisy, więc jeden przebieg liczy cały łańcuch (#508). Ta kolejność decyduje też, kto pierwszy
+## bierze brakujący surowiec (np. żelazne strzały Strzałmistrza po Kuźni). Zwraca przyrost każdego towaru.
 func advance(ms: int, producers_by_kind: Dictionary, economy: Economy) -> Array[int]:
 	var before: Array[int] = []
 	before.assign(amounts)
 	ms = clampi(ms, 0, EconomyConfig.MAX_CATCH_UP_MS)
-	for producer in GoodsConfig.PRODUCERS:
-		var levels: Array = producers_by_kind.get(producer, [])
+	for recipe in GoodsConfig.RECIPES.size():
+		var levels: Array = producers_by_kind.get(GoodsConfig.RECIPES[recipe][0], [])
 		if levels.is_empty():
 			continue
-		for recipe in GoodsConfig.RECIPES.size():
-			if GoodsConfig.RECIPES[recipe][0] != producer:
-				continue
-			var per_hour := 0
-			for level: int in levels:
-				per_hour += GoodsConfig.cycles_per_hour(recipe, level)
-			_run(recipe, ms, per_hour, economy)
+		var per_hour := 0
+		for level: int in levels:
+			per_hour += GoodsConfig.cycles_per_hour(recipe, level)
+		_run(recipe, ms, per_hour, economy)
 	var gained: Array[int] = []
 	for good in amounts.size():
 		gained.append(amounts[good] - before[good])

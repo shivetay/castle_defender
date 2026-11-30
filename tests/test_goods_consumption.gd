@@ -63,8 +63,8 @@ func test_recipe_inputs_match_game() -> bool:
 
 
 ## Serwer zakłada, że przepis z wejściami towarów ma jedno wyjście towaru i że jego wejścia robią tylko wcześniejsze
-## przepisy (kolejność GoodsConfig.RECIPES), więc liczy łańcuch od końca w jednym przebiegu. Kolejność wytwórców
-## (GoodsConfig.PRODUCERS) nie musi się z nią zgadzać: żelazne przepisy Strzałmistrza (#465) są dopisane na końcu.
+## przepisy (kolejność GoodsConfig.RECIPES), więc liczy łańcuch od końca w jednym przebiegu. W tej samej kolejności
+## liczy klient (Goods.advance, #508), więc długa nieobecność też liczy cały łańcuch w jednym przebiegu.
 func test_chain_fits_server_rules() -> bool:
 	for i in GoodsConfig.RECIPES.size():
 		var row: Array = GoodsConfig.RECIPES[i]
