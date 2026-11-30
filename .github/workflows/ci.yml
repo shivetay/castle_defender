@@ -43,7 +43,8 @@ jobs:
           path: build/logs/
           retention-days: 7
 
-  # Wtyczka Androida DunholdPush (#30, ADR 0012): sama kompilacja Kotlina do AAR, bez sekretów.
+  # Wtyczki Androida DunholdPush (#30, ADR 0012) i DunholdGoogle (#292, ADR 0032): sama kompilacja
+  # Kotlina do AAR, bez sekretów.
   # Pełny eksport APK z wtyczką robi release.yml z tagu wydania albo ręcznie.
   push-plugin:
     name: Wtyczka Android (AAR)
@@ -63,6 +64,9 @@ jobs:
 
       - name: Budowa AAR
         run: bash .github/scripts/build_push_plugin.sh
+
+      - name: Budowa AAR logowania Google
+        run: bash .github/scripts/build_google_plugin.sh
 
   pgtap:
     name: Testy bazy (pgTAP)

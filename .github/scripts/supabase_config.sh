@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Zapisuje config/supabase.json ze zmiennych repozytorium SUPABASE_URL i SUPABASE_PUBLISHABLE_KEY.
-# Klucz publishable jest publiczny z założenia (trafia do APK/AAB); klucza serwera tu nie ma.
+# Zapisuje config/supabase.json ze zmiennych repozytorium SUPABASE_URL i SUPABASE_PUBLISHABLE_KEY
+# oraz opcjonalnej GOOGLE_WEB_CLIENT_ID (#292, logowanie Google). Wszystkie są publiczne z założenia
+# (trafiają do APK/AAB); klucza serwera ani sekretu klienta OAuth tu nie ma.
 set -euo pipefail
 
 if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_PUBLISHABLE_KEY:-}" ]; then
@@ -15,5 +16,10 @@ case "$SUPABASE_URL" in
 	https://*) ;;
 	*) echo "::error::SUPABASE_URL musi zaczynać się od https://"; exit 1 ;;
 esac
-python3 -c 'import json, os; json.dump({"url": os.environ["SUPABASE_URL"], "publishable_key": os.environ["SUPABASE_PUBLISHABLE_KEY"]}, open("config/supabase.json", "w"))'
+case "${GOOGLE_WEB_CLIENT_ID:-}" in
+	"") echo "Brak GOOGLE_WEB_CLIENT_ID: gra bez logowania Google" ;;
+	*.apps.googleusercontent.com) ;;
+	*) echo "::error::GOOGLE_WEB_CLIENT_ID musi kończyć się na .apps.googleusercontent.com"; exit 1 ;;
+esac
+python3 -c 'import json, os; json.dump({"url": os.environ["SUPABASE_URL"], "publishable_key": os.environ["SUPABASE_PUBLISHABLE_KEY"], "google_web_client_id": os.environ.get("GOOGLE_WEB_CLIENT_ID", "")}, open("config/supabase.json", "w"))'
 echo "Zapisano config/supabase.json"
