@@ -22,7 +22,7 @@
 | Targ | I | nie jest budynkiem: wejście do sklepu z darmowymi ofertami, dostępne od startu gry; #408, [[ADR/0014-sklep-darmowe-oferty-z-odnowieniem\|ADR 0014]], [[ADR/0022-epoka-iii-szkielet-i-przejscie\|ADR 0022]] |
 | Węglarz | III | węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni: 3 Dr → 1 węgiel, 17/19/21/23/25 na h na III.1–III.5; G22, 2×2, start od poziomu 11, koszt bazowy 80/20/20, III.1 = 2560/640/640 (tymczasowe); z drewna; #462 |
 | Kopalnia rudy | III | żelazo, główny koszt ciężkich jednostek od epoki III: 2 Ka + 1 węgiel → 1 żelazo, 8/9/10/11/12 na h na III.1–III.5; G23, 2×2, bez wymagań terenu, start od poziomu 11, koszt bazowy 100/40/30, III.1 = 3200/1280/960 (tymczasowe); z kamienia; węgiel i żelazo to towary w zbrojowni (limit 1000), nie surowce; #462 |
-| Kuźnia (kowal) | III | broń z żelaza, ulepszenia broni; nie robi zbroi skórzanych ani strzał |
+| Kuźnia (kowal) | III | broń z żelaza: miecz (1 żelazo + 1 Dr) i halabarda (1 żelazo + 3 Dr), każdy 8/9/10/11/12 na h na III.1–III.5, poziom tylko przyspiesza; A48, 2×2, z kamienia, start od poziomu 11, koszt bazowy 100/60/30, III.1 = 3200/1920/960 (tymczasowe); nie robi pancerzy (Płatnerz), zbroi skórzanych ani strzał; topór żelazny i pika dopiero z epoką IV; #463 |
 | Zielarnia | III | zioła i opatrunki dla Cyrulika |
 | Warsztat kuszniczy | III | kusze |
 | Płatnerz | III | zbroje płytowe i kirysy |

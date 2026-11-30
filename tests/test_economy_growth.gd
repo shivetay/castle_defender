@@ -6,8 +6,8 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
-## Najnowsza wersja `private.build_cost` i `private.consumption_max` (#462: Węglarz i Kopalnia rudy).
-const MILL_MIGRATION := "res://supabase/migrations/20261129160000_iron_producers.sql"
+## Najnowsza wersja `private.build_cost` i `private.consumption_max` (#463: Kuźnia).
+const MILL_MIGRATION := "res://supabase/migrations/20261130120000_forge.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
 const R := EconomyConfig.Res

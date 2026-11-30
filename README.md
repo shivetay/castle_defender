@@ -198,8 +198,16 @@ w sekcji „Następny etap”.
   1/5 epoki III (narastająco 11, jak Młyn w epoce II): Węglarz za 2560/640/640, Kopalnia za 3200/1280/960
   (Dr/Ka/Ży). Opis budynku podaje zużycie („Zużywa: 51 Dr/h”), a kolejka pisze „nowy” zamiast „poz. II.5→III.1”
   (także przy Młynie). Węglarz jest z drewna, Kopalnia z kamienia. Rysunki w `scripts/gfx/age_iii_building_art.gd`,
-  inny na każdym poziomie i w 4 stanach. Żelaza nic jeszcze nie zużywa: Kuźnia, Płatnerz i Warsztat kuszniczy
+  inny na każdym poziomie i w 4 stanach. Żelazo zużywa Kuźnia (#463); Płatnerz i Warsztat kuszniczy
   wejdą w kolejnych ticketach z #93. Migracja `iron_producers` uczy serwer nowych budynków, towarów i zużycia.
+- **Kuźnia** (#463, liczby tymczasowe): wytwórca epoki III po A48 Kowalstwo (zakładka Wytwórcy, 2×2, z kamienia,
+  bez wymagań terenu). Robi tylko broń z żelaza: miecz (1 żelazo + 1 Dr) i halabardę (1 żelazo + 3 Dr), każdy
+  8–12 sztuk na godzinę na III.1–III.5; poziom tylko przyspiesza, oba przepisy działają od III.1. Bez żelaza albo
+  drewna produkcja stoi, pełna zbrojownia też ją zatrzymuje. Na pełnym tempie Kuźnia zjada 16–24 żelaza na godzinę,
+  więcej, niż daje jedna Kopalnia. Stawia się ją od razu na III.1 za 3200/1920/960 (Dr/Ka/Ży), 55 s poziomu bazowego.
+  Miecze i halabardy leżą w zbrojowni (z ikonami) do czasu Puklerznika (#468) i Halabardnika (#466); pancerze robi
+  Płatnerz (#464). Rysunek w `scripts/gfx/age_iii_building_art.gd`: palenisko z żarem i kowadło, inny na każdym
+  poziomie i w 4 stanach. Migracja `forge` uczy serwer Kuźni i 26 towarów.
 - Manewry i zadania obrony epok II–III (#106, ADR 0030, część): manewr Osłona (epoka II, A21 Ściana tarcz,
   piechota) idzie przy wskazanym oddziale tempem wolniejszego i bierze strzały wież i strzelców celujących do 2 kratek
   od niej; Fałszywy atak (epoka III, nowa A11 Pozorowany odwrót) walczy 15 s pod wskazanym odcinkiem i wraca na start,
@@ -1131,9 +1139,9 @@ Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest 
 Technologie produkcji żelaza epoki III (#461) są w kodzie, na razie bez efektów. Migrację `iron_techs_age_three`
 (nowe drzewko `private.tech_tree`) wgrywa właścicielka razem z wydaniem; bez niej serwer odrzuci zapis z nowym
 kodem jako nieznany (`bad_research`).
-Węglarz i Kopalnia rudy (#462) są w kodzie. Migrację `iron_producers` wgrywa się na projekt **przed** wydaniem
-klienta: nowy klient zapisuje 24 towary i budynki 34–35, a serwer bez migracji odrzuci taki zapis (`bad_goods`);
-starszy klient z 22 towarami po migracji działa dalej. Wydanie dostaje nowy `sim_version` (nowe rodzaje budynków
+Węglarz i Kopalnia rudy (#462) oraz Kuźnia (#463) są w kodzie. Migracje `iron_producers` i `forge` są na projekcie
+`castle_defender` (30.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać 26 towarów i budynki 34–36;
+starszy klient z 22 albo 24 towarami działa dalej. Wydanie dostaje nowy `sim_version` (nowe rodzaje budynków
 w bitwie) i pack weryfikacji z wpisem w `private.sim_versions`.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
