@@ -60,7 +60,7 @@ const AGE_III_NAMES: Dictionary[int, String] = {
 	Kind.PALISADE: "Mur kurtynowy", Kind.TOWER: "Baszta czworoboczna", Kind.GATE: "Brama z broną",
 	Kind.KEEP: "Donżon", Kind.MANOR: "Dom kasztelana",
 }
-## Dwór od poziomu 11 to Dom kasztelana (#447, ADR 0040): sama nazwa, rysunek zostaje.
+## Dwór od poziomu 11 to Dom kasztelana (#447, ADR 0041): sama nazwa, rysunek zostaje.
 const AGE_III_SHORT_NAMES: Dictionary[int, String] = {
 	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon", Kind.MANOR: "Kasztelania",
 }

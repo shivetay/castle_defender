@@ -2,7 +2,7 @@ class_name TutorialHints
 extends RefCounted
 ## Mini-samouczek UI (#251): przy pierwszych celach TutorialGoals (Postaw Koszary, Wyszkol 6 żołnierzy)
 ## podświetla element, w który trzeba teraz dotknąć: Buduj → zakładka Wojsko → kafelek Koszar →
-## Postaw → mapa → Gotowe, potem Wojsko → Chłop → Szkol. Krok wynika wyłącznie z bieżącego celu i stanu
+## Postaw → mapa → Buduj w podglądzie (#509) → Gotowe, potem Wojsko → Chłop → Szkol. Krok wynika wyłącznie z bieżącego celu i stanu
 ## interfejsu (Ui), więc nie trzeba go zapisywać, a po spełnieniu celu wskazanie samo przechodzi dalej.
 ## Dalsze cele mają tylko tekst na pasku celu (#185). Nic niczego nie blokuje: to tylko podpowiedź.
 ##
@@ -27,6 +27,8 @@ enum Step {
 	RECRUIT_CLOSE,
 	WAIT_BUILD,
 	WAIT_TRAIN,
+	## Buduj w podglądzie budowy (#509): po dotknięciu mapy zlecenie idzie dopiero z tego przycisku.
+	HUD_CONFIRM,
 }
 ## Gdzie leży podświetlany element.
 enum Where { NONE, HUD, BUILD_PANEL, RECRUIT_PANEL }
@@ -61,6 +63,8 @@ class Ui:
 	## Tryb stawiania na mapie i wybrany budynek.
 	var building := false
 	var selected_kind := 0
+	## Otwarty podgląd budowy z Buduj (#509).
+	var preview_open := false
 	## Karta budynku i czy ma przycisk Szkol (budynek rekrutacji).
 	var card_open := false
 	var card_recruit := false
@@ -110,7 +114,9 @@ static func _barracks_step(ui: Ui) -> int:
 		return Step.HUD_DONE if ui.building else Step.WAIT_BUILD
 	if ui.building:
 		# inny budynek w trybie stawiania: Gotowe kończy tryb i wraca do ścieżki przez Buduj
-		return Step.MAP if ui.selected_kind == BARRACKS else Step.HUD_DONE
+		if ui.selected_kind != BARRACKS:
+			return Step.HUD_DONE
+		return Step.HUD_CONFIRM if ui.preview_open else Step.MAP
 	if ui.build_open:
 		if ui.build_category != ARMY_CATEGORY:
 			return Step.BUILD_TAB
@@ -149,7 +155,7 @@ static func missing(ui: Ui) -> int:
 ## Gdzie leży element kroku.
 static func where(s: int) -> int:
 	match s:
-		Step.HUD_BUILD, Step.HUD_DONE, Step.HUD_ARMY, Step.CARD_CLOSE, Step.CARD_RECRUIT:
+		Step.HUD_BUILD, Step.HUD_DONE, Step.HUD_ARMY, Step.CARD_CLOSE, Step.CARD_RECRUIT, Step.HUD_CONFIRM:
 			return Where.HUD
 		Step.BUILD_TAB, Step.BUILD_TILE, Step.BUILD_PLACE:
 			return Where.BUILD_PANEL
@@ -165,6 +171,8 @@ static func hud_target(s: int) -> int:
 			return Hud.Target.BUILD
 		Step.HUD_DONE:
 			return Hud.Target.DONE
+		Step.HUD_CONFIRM:
+			return Hud.Target.CONFIRM
 		Step.HUD_ARMY:
 			return Hud.Target.ARMY
 		Step.CARD_CLOSE:

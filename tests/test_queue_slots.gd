@@ -1,5 +1,5 @@
 extends TestCase
-## Miejsca kolejki budowy za złoto (#447, ADR 0040): ceny 100, potem +25% w dół, najwyżej 4 miejsca,
+## Miejsca kolejki budowy za złoto (#447, ADR 0041): ceny 100, potem +25% w dół, najwyżej 4 miejsca,
 ## zakup pobiera złoto, kolejka mieści więcej zleceń, zapis i odczyt, Dwór od poziomu 11 to Dom kasztelana.
 ## Te same ceny liczy `supabase/tests/database/queue_slots_test.sql`.
 

@@ -193,7 +193,7 @@ w sekcji „Następny etap”.
   jak umocnienia (III.1 ok. 53 min). Rysunek z wody i wapienia ma skarpę od strony bez sąsiedniej fosy (maska
   N/E/S/W, łączy się z fosą wodną i suchą), inny na każdym poziomie i w 4 stanach. Migracja `water_moat` uczy serwer
   rodzaju 39.
-- **Miejsca kolejki budowy za złoto i Dom kasztelana** (#447, #103 PR 7 z 9, ADR 0040, liczby tymczasowe): przycisk
+- **Miejsca kolejki budowy za złoto i Dom kasztelana** (#447, #103 PR 7 z 9, ADR 0041, liczby tymczasowe): przycisk
   z ceną w ekranie Kolejka (zakładka Budynki) kupuje od razu jedno miejsce czekające. Pierwsze kosztuje 100 zł,
   każde kolejne 25% więcej (100, 125, 156, 195), najwyżej 4, czyli kolejka rośnie z 4 do 8 zleceń. Działa od epoki I,
   a miejsca zostają na stałe. Dalej pracuje jeden budowniczy (dwie budowy naraz da U6). Pałacu nie ma jako osobnego
@@ -1229,7 +1229,7 @@ Wydanie dostaje nowy `sim_version`.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
-Miejsca kolejki za złoto (#447, ADR 0040) są w kodzie. Migrację `queue_slots` wgrywa się na `castle_defender` PRZED
+Miejsca kolejki za złoto (#447, ADR 0041) są w kodzie. Migrację `queue_slots` wgrywa się na `castle_defender` PRZED
 klientem z #447 (za zgodą właścicielki): bez niej serwer przepuściłby miejsca bez opłaty. Starszy klient działa dalej.
 Bitwa się nie zmienia, więc `sim_version` zostaje. Kolejka badań za złoto to #527.
 Pawężnik i Halabardnik (#466) są w kodzie. Migracja `halberdier_pavisier` jest na projekcie `castle_defender`

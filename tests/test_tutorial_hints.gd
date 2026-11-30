@@ -54,6 +54,11 @@ func test_barracks_path() -> bool:
 	assert_eq(TutorialHints.step(goal, ui), S.MAP, "dotknij mapy")
 	assert_eq(TutorialHints.tip(S.MAP), TutorialHints.MAP_TIP, "podpowiedź na pasku celu")
 	assert_eq(TutorialHints.where(S.MAP), TutorialHints.Where.NONE, "bez przycisku")
+	ui.preview_open = true
+	assert_eq(TutorialHints.step(goal, ui), S.HUD_CONFIRM, "podgląd: Buduj (#509)")
+	assert_eq(TutorialHints.hud_target(S.HUD_CONFIRM), Hud.Target.CONFIRM, "przycisk Buduj")
+	assert_eq(TutorialHints.where(S.HUD_CONFIRM), TutorialHints.Where.HUD, "w HUD")
+	ui.preview_open = false
 	ui.selected_kind = K.FARM
 	assert_eq(TutorialHints.step(goal, ui), S.HUD_DONE, "inny budynek: Gotowe i od nowa")
 	ui.selected_kind = K.BARRACKS
