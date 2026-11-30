@@ -78,8 +78,10 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 ### Migracje w repo niewgrane na produkcję
 
-Brak (stan na 2026-11-30, po wgraniu `20261201140000_halberdier_pavisier`). Gdy plik migracji trafi
-na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
+- `20261201160000_archer_platform` (#389, Pomost strzelecki): czeka na zgodę właścicielki i wgranie przed wydaniem
+  klienta z Pomostem.
+
+Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo
 
