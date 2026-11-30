@@ -171,7 +171,7 @@ func test_build_plan() -> bool:
 	assert_eq([plan[0].slot, plan[0].delay_s], [0, 90], "kolejne od miejsca 0")
 	assert_eq(PushNotifications.build_plan(BuildQueue.new(), now), [] as Array[PushNotifications.BuildNotice], "pusta kolejka")
 	assert_eq(PushNotifications.build_plan(null, now), [] as Array[PushNotifications.BuildNotice], "bez kolejki")
-	assert_eq(PushNotifications.BUILD_SLOTS, 4, "jak BUILD_SLOTS we wtyczce")
+	assert_eq(PushNotifications.BUILD_SLOTS, 8, "jak BUILD_SLOTS we wtyczce (z dokupionymi miejscami, #447)")
 	var p := PushNotifications.new()
 	p.schedule_builds(PushNotifications.build_plan(q, now))  # bez wtyczki nic się nie dzieje
 	p.cancel_builds()

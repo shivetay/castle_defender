@@ -8,7 +8,8 @@ extends Node2D
 ##   budynek na mapie i zamyka ekran.
 ## - Jednostki: kolejki szkolenia pogrupowane według budynku rekrutacji (Koszary, Dom drużyny,
 ##   Strzelnica, Stajnia…): jednostka, oddział docelowy i czas; trwające szkolenie z paskiem.
-## Pusta zakładka ma krótki tekst i przycisk do Buduj albo Wojsko. Gdy wiersze się nie mieszczą,
+## Pusta zakładka ma krótki tekst i przycisk do Buduj albo Wojsko. Na zakładce Budynki przycisk z ceną
+## („+100 zł”) kupuje od razu jedno miejsce kolejki za złoto (#447, ADR 0040), dopóki są miejsca do kupienia. Gdy wiersze się nie mieszczą,
 ## Dalej przewija listę. Zamknij albo dotknięcie pustego miejsca wraca do mapy. Lista liczy się
 ## z danych co klatkę (tylko tekst i prostokąty, bez tekstur), więc czasy i paski idą na żywo.
 
@@ -19,11 +20,13 @@ signal focus_requested(building_id: int)
 ## Przycisk z pustej zakładki: Buduj albo Wojsko.
 signal build_requested
 signal army_requested
+## Zakup miejsca kolejki budowy za złoto (#447).
+signal buy_slot_requested
 ## Komunikat dla paska HUD (np. prośba o potwierdzenie anulowania).
 signal message(text: String)
 
 enum Tab { BUILDINGS, UNITS }
-enum Target { NONE = -1, CLOSE = 1, ACTION = 2, MORE = 3, TAB = 100, ROW = 200, CANCEL = 300 }
+enum Target { NONE = -1, CLOSE = 1, ACTION = 2, MORE = 3, BUY = 4, TAB = 100, ROW = 200, CANCEL = 300 }
 
 const TAB_NAMES: Array[String] = ["Budynki", "Jednostki"]
 const TAB_Y := ResearchPanel.TAB_Y
@@ -168,11 +171,17 @@ static func _kind_rank(g: BuildGrid, id: int) -> int:
 ## Tekst pod listą: zajęte miejsca w kolejce budowy albo armia względem limitu.
 static func footer_text(t: int, q: BuildQueue, r: Recruitment, g: BuildGrid) -> String:
 	if t == Tab.BUILDINGS:
-		return "Kolejka: %d/%d" % [q.orders.size(), BuildConfig.BUILDERS + BuildConfig.MAX_WAITING]
+		return "Kolejka: %d/%d" % [q.orders.size(), q.capacity()]
 	var text := "Armia: %d/%d" % [r.army_size(), Recruitment.army_limit(g)]
 	if not r.orders.is_empty():
 		text += " (+%d)" % r.orders.size()
 	return text
+
+
+## Napis na przycisku zakupu miejsca, np. „+100 zł”; pusty, gdy kupiono już wszystkie miejsca.
+static func buy_label(q: BuildQueue) -> String:
+	var price := q.next_slot_price()
+	return "" if price < 0 else "+%d zł" % price
 
 
 ## Komunikat przy pierwszym dotknięciu Anuluj, np. „Anulować Wieża? Zwrot: 120 Dr 40 Ka 40 Ży”.
@@ -217,12 +226,21 @@ static func more_rect(view: Vector2, right: float) -> Rect2:
 	return Rect2(a.position - Vector2(Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP, 0), Hud.BUTTON_SIZE)
 
 
+## Zakup miejsca (#447): na miejscu przycisku akcji, a przy pustej liście (akcja to Buduj) na miejscu Dalej,
+## które przy pustej liście się nie pokazuje.
+static func buy_rect(view: Vector2, right: float, count: int) -> Rect2:
+	return more_rect(view, right) if count == 0 else action_rect(view, right)
+
+
 ## Cel pod punktem przy `count` wierszach listy od `start`. Wiersz to ROW + indeks, Anuluj to
 ## CANCEL + indeks (tylko zakładka Budynki), Dalej tylko przy przepełnionej liście, przycisk akcji
 ## tylko przy pustej zakładce.
-static func target_at(p: Vector2, view: Vector2, left: float, right: float, t: int, count: int, start: int) -> int:
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, t: int, count: int, start: int,
+		can_buy: bool = false) -> int:
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
+	if can_buy and t == Tab.BUILDINGS and buy_rect(view, right, count).has_point(p):
+		return Target.BUY
 	if count == 0 and action_rect(view, right).has_point(p):
 		return Target.ACTION
 	if count > rows_fit(view) and more_rect(view, right).has_point(p):
@@ -267,7 +285,8 @@ func _input(event: InputEvent) -> void:
 	if touch.position.y < Hud.BAR_H or touch.position.y >= view.y - Hud.BAR_H:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, view, content_left, content_right, tab, rows().size(), first)
+	var t := target_at(touch.position, view, content_left, content_right, tab, rows().size(), first,
+			queue.next_slot_price() >= 0)
 	if touch.pressed:
 		_pressed = t
 		return
@@ -307,6 +326,8 @@ func activate(t: int) -> void:
 		first = 0
 		return
 	match t:
+		Target.BUY:
+			buy_slot_requested.emit()
 		Target.MORE:
 			first = next_first(rows().size(), rows_fit(get_viewport_rect().size if is_inside_tree() else Vector2(320, 180)), first)
 		Target.ACTION:
@@ -338,6 +359,8 @@ func _draw() -> void:
 		_draw_row(row_rect(content_left, content_right, slot), list[first + slot], first + slot)
 	if list.size() > fit:
 		Hud.paint_button(self, more_rect(view, content_right), MORE_LABEL, _pressed == Target.MORE, false)
+	if tab == Tab.BUILDINGS and queue.next_slot_price() >= 0:
+		Hud.paint_button(self, buy_rect(view, content_right, list.size()), buy_label(queue), _pressed == Target.BUY, false)
 	var foot_y := Hud.row_y(view) + 4
 	PixelFont.draw_text(self, Vector2(content_left, foot_y), footer_text(tab, queue, recruitment, grid), Palette.INK)
 	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
