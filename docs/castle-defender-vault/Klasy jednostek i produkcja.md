@@ -80,14 +80,16 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Węglarz | III | węgiel drzewny | drewno | Kopalnia rudy, Kuźnia, Prochownia |
 | Kopalnia rudy | III | żelazo | kamień + węgiel drzewny | Kuźnia, Płatnerz, Warsztat kuszniczy, Strzałmistrz; od IV Rusznikarnia |
 | Kuźnia (kowal) | III | broń z żelaza: od III miecze i halabardy (#463), topory i piki z epoką IV | żelazo + drewno | lekkie od III (Puklerznik, Drab, Hajduk), Halabardnik, Pikinier, Warsztat kuszniczy |
-| Płatnerz | III | kolczugi, zbroje płytowe; od V kirysy | żelazo + złoto | ciężkie od III: Halabardnik, Pikinier, Gwardzista, Grenadier; ciężka konnica: Rycerz konny, Husarz, Kirasjer |
+| Płatnerz | III | kolczugi, zbroje płytowe; od V kirysy | żelazo + skóra (bez złota, [[ADR/0032-wytworcy-nie-zuzywaja-zlota|ADR 0032]]) | ciężkie od III: Halabardnik, Pikinier, Gwardzista, Grenadier; ciężka konnica: Rycerz konny, Husarz, Kirasjer |
 | Warsztat kuszniczy | III | kusze | drewno + żelazo + cięciwa | Kusznik, Strzelec konny |
 | Zielarnia | III | zioła, opatrunki | żywność | Cyrulik |
-| Prochownia | IV | proch | węgiel drzewny + złoto | broń palna, artyleria IV+, Ogniomistrz, Grenadier |
+| Prochownia | IV | proch | węgiel drzewny + złoto (złoto do zmiany przy tickecie, [[ADR/0032-wytworcy-nie-zuzywaja-zlota|ADR 0032]]) | broń palna, artyleria IV+, Ogniomistrz, Grenadier |
 | Rusznikarnia | IV | broń palna ręczna | żelazo + drewno | Hakownik, Muszkieter, Hajduk, Rajtar, Dragon, Strzelec wyborowy, Fizylier, Woltyżer |
-| Odlewnia dział | V | działa, podwaja wydobycie żelaza | żelazo + kamień + złoto | artyleria V–VI |
+| Odlewnia dział | V | działa, podwaja wydobycie żelaza | żelazo + kamień + złoto (złoto do zmiany przy tickecie, [[ADR/0032-wytworcy-nie-zuzywaja-zlota|ADR 0032]]) | artyleria V–VI |
 
 ## Zasady
+
+- Wytwórcy nie zużywają ani nie dają złota ([[ADR/0032-wytworcy-nie-zuzywaja-zlota|ADR 0032]]). Złoto zostaje walutą czasu i wygody.
 
 - Towar trafia do magazynu zbrojowni (limit jak przy surowcach). Rekrutacja zużywa towar, np. Łucznik = 10 żywności + 1 łuk + 20 strzał, Tarczownik = 10 żywności + 1 tarcza + 1 skórzany pancerz.
 - Poziom budynku produkcyjnego przyspiesza produkcję i odblokowuje lepszy towar (np. Łukmistrz 3 → łuk refleksyjny).

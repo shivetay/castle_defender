@@ -25,7 +25,7 @@
 | Kuźnia (kowal) | III | broń z żelaza: miecz (1 żelazo + 1 Dr) i halabarda (1 żelazo + 3 Dr), każdy 8/9/10/11/12 na h na III.1–III.5, poziom tylko przyspiesza; A48, 2×2, z kamienia, start od poziomu 11, koszt bazowy 100/60/30, III.1 = 3200/1920/960 (tymczasowe); nie robi pancerzy (Płatnerz), zbroi skórzanych ani strzał; topór żelazny i pika dopiero z epoką IV; #463 |
 | Zielarnia | III | zioła i opatrunki dla Cyrulika |
 | Warsztat kuszniczy | III | kusze |
-| Płatnerz | III | zbroje płytowe i kirysy |
+| Płatnerz | III | pancerze z żelaza i skóry, bez złota ([[ADR/0032-wytworcy-nie-zuzywaja-zlota|ADR 0032]]): kolczuga (2 żelaza + 1 skóra) i zbroja płytowa (3 żelaza + 1 skóra), każda 8/9/10/11/12 na h na III.1–III.5, poziom tylko przyspiesza; A49, 2×2, z kamienia, start od poziomu 11, koszt bazowy 110/70/30, III.1 = 3520/2240/960 (tymczasowe); kolczuga dla Pawężnika i Halabardnika, zbroja płytowa dla Rycerza konnego; kirysy od V; #464 |
 | Prochownia | IV | proch (wybucha po trafieniu) |
 | Rusznikarnia | IV | ręczna broń palna |
 | Odlewnia dział | V | nowe działa, podwaja wydobycie żelaza |
