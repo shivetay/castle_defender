@@ -942,6 +942,22 @@ Każde wydanie:
 Lokalnie: **Project → Install Android Build Template**, w Editor Settings ustaw release keystore, potem
 **Project → Export → Android (Google Play AAB)** (odznacz *Export With Debug*).
 
+
+### Logowanie kontem Google (#292, ADR 0032)
+
+Gra wiąże konto gościa z Google tokenem ID z Credential Manager (wtyczka `DunholdGoogle`). Jednorazowo:
+
+1. **Google Cloud → APIs & Services → Credentials** (projekt powiązany z Firebase): klient OAuth typu **Web**
+   (jego identyfikator i sekret idą do Supabase) oraz klienci typu **Android** dla `com.shivetay.dunhold`
+   i `com.shivetay.dunhold.debug` z odciskami SHA-1 kluczy podpisu (Play App Signing i debug).
+2. **Supabase → Authentication → Sign In / Providers → Google**: włącz, wpisz identyfikator klienta Web
+   w *Client IDs* i jego sekret; w ustawieniach Auth włącz **Allow manual linking**.
+3. **Repozytorium → Settings → Variables**: `GOOGLE_WEB_CLIENT_ID` = identyfikator klienta Web
+   (`….apps.googleusercontent.com`, publiczny). Bez niej APK działa, a Ustawienia mówią, że logowanie
+   jest niedostępne.
+
+Supabase zapisuje w `auth.identities` e-mail i imię z konta Google; gra ich nie czyta. Polityka
+prywatności w Play musi o tym mówić.
 ## Testy
 
 Wymagają Godota 4.7.2 w PATH jako `godot`. Na Windows użyj `Godot_v4.7.2-stable_win64_console.exe` i Git Bash.
@@ -998,7 +1014,7 @@ i `CHANGELOG.md`.
 | Workflow | Kiedy | Co robi |
 |---|---|---|
 | `ci.yml` | każdy push i PR (bez budowy APK) | wersja i changelog, import, kompilacja skryptów, test dymny, testy logiki, testy bazy (pgTAP) |
-| `push-plugin.yml` | push i PR ze zmianami w `tools/android/push_plugin/` (albo ręcznie) | budowa AAR wtyczki push |
+| `push-plugin.yml` | push i PR ze zmianami w `tools/android/push_plugin/` albo `tools/android/google_plugin/` (albo ręcznie) | budowa AAR wtyczek push i logowania Google |
 | `release.yml` | tag `vX.Y.Z` | CI, debug APK, GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji i AAB |
 | `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release |
 | `prepare-release.yml` | Actions → Przygotuj wydanie → Run workflow | changelog z PR-ów, nowa wersja, PR „Wydanie X.Y.Z” |
@@ -1041,8 +1057,9 @@ backend Supabase i PvP. Jest schemat bazy z RLS (#21), klient z anonimowym konte
 `map_seed` i `start_attack` z seedem terenu (#166), onboarding z imieniem gracza, nazwą zamku i domyślnym
 władcą (#228), synchronizacja zamku z obroną z rewizjami (#23, w kodzie) i dobór przeciwnika z ekranem
 3 celów (#24, migracja `match_targets` i funkcja `find_targets` są na projekcie). Konto anonimowe przetrwa
-reinstalację tylko z sesją na telefonie, więc pełny powrót po reinstalacji czeka na decyzję: kopia
-zapasowa Androida albo logowanie (np. Google). Atak ma serwerowy start i koniec (#25): `start_attack` blokuje cel na czas ataku (tarcza, limit 10 startów na 10 minut, armia z zamku na serwerze w jego limicie miejsc i utrzymania żywności, #249), a `finish_attack` przyjmuje wynik tylko w limitach: łup najwyżej z niechronionych zapasów obrońcy i najwyżej tyle, ile uniosą ocaleli (piechota 5, konnica 10, Wóz 50, #235), tarcza obrońcy 8 h od 30% zniszczeń. Łup z zamków-botów też ogranicza capacity ocalałych. Klient atakuje gracza z ekranu 3 celów (#240): bitwa z kopii zamku i obrony z `start_attack`, łup z odpowiedzi `finish_attack`. Ranking PvP (#27) ma osobne tabele ataku i obrony w epoce gracza (Elo, punkty zmienia tylko serwer po bitwie); migracja `pvp_ranking` i funkcja `ranking` są na projekcie. Zamków-botów jest 20 na epokę I–II (#230); migrację `bot_castles_per_age` i nową wersję `start_attack` (bot_idx 0–39) wdraża właścicielka. Ranking PvE (#242) to trzeci widok tego ekranu: punkty za wygrane z zamkami-botami liczy serwer po `finish_attack`; migracja `pve_ranking` i nowa wersja Edge Function `ranking` są na projekcie, a dobór przeciwnika nadal używa wspólnego `rating` (przejście na ranking ataku i obrony to decyzja właścicielki). Wóz (#235) podnosi capacity łupu; migracja `wagon_carry` jest na projekcie. Limit armii przy starcie ataku (#249, migracja `army_limits`) jest na projekcie razem z nową wersją `start_attack`; klient wysyła tylko oddziały mieszczące się w limitach. Po ataku na gracza (#99) `finish_attack` zapisuje zniszczone budynki (`record_destroyed`, migracja `attack_ruins` i nowe `finish_attack` są na projekcie): tylko gotowe budynki z kopii zamku, bez umocnień, nie więcej niż procent zniszczeń. Obrońca po połączeniu czyta swoje obrony i widzi te budynki jako ruiny, które same się odbudowują (epoka I godzina, każda następna o godzinę dłużej); w ruinie Chata drwala i Rybak produkują 75%. Łup z ataku na gracza odejmuje obrońcy i dodaje atakującemu serwer (#274). Wynik ataku na gracza nie ginie przy zamknięciu gry przed odpowiedzią serwera ani bez sieci: czeka w pliku `user://attack_result.json` (`PendingFinish`) i wraca na serwer po połączeniu (#99). Z wcześniejszych etapów zostają:
+reinstalację tylko z sesją na telefonie, a logowanie kontem Google w Ustawieniach (#292, ADR 0032) wiąże je
+z Google: na nowym telefonie to samo konto przywraca zamek. Do działania w APK potrzebne są klienci OAuth
+w Google Cloud, dostawca Google w Supabase i zmienna repozytorium `GOOGLE_WEB_CLIENT_ID` (sekcja Google Play). Atak ma serwerowy start i koniec (#25): `start_attack` blokuje cel na czas ataku (tarcza, limit 10 startów na 10 minut, armia z zamku na serwerze w jego limicie miejsc i utrzymania żywności, #249), a `finish_attack` przyjmuje wynik tylko w limitach: łup najwyżej z niechronionych zapasów obrońcy i najwyżej tyle, ile uniosą ocaleli (piechota 5, konnica 10, Wóz 50, #235), tarcza obrońcy 8 h od 30% zniszczeń. Łup z zamków-botów też ogranicza capacity ocalałych. Klient atakuje gracza z ekranu 3 celów (#240): bitwa z kopii zamku i obrony z `start_attack`, łup z odpowiedzi `finish_attack`. Ranking PvP (#27) ma osobne tabele ataku i obrony w epoce gracza (Elo, punkty zmienia tylko serwer po bitwie); migracja `pvp_ranking` i funkcja `ranking` są na projekcie. Zamków-botów jest 20 na epokę I–II (#230); migrację `bot_castles_per_age` i nową wersję `start_attack` (bot_idx 0–39) wdraża właścicielka. Ranking PvE (#242) to trzeci widok tego ekranu: punkty za wygrane z zamkami-botami liczy serwer po `finish_attack`; migracja `pve_ranking` i nowa wersja Edge Function `ranking` są na projekcie, a dobór przeciwnika nadal używa wspólnego `rating` (przejście na ranking ataku i obrony to decyzja właścicielki). Wóz (#235) podnosi capacity łupu; migracja `wagon_carry` jest na projekcie. Limit armii przy starcie ataku (#249, migracja `army_limits`) jest na projekcie razem z nową wersją `start_attack`; klient wysyła tylko oddziały mieszczące się w limitach. Po ataku na gracza (#99) `finish_attack` zapisuje zniszczone budynki (`record_destroyed`, migracja `attack_ruins` i nowe `finish_attack` są na projekcie): tylko gotowe budynki z kopii zamku, bez umocnień, nie więcej niż procent zniszczeń. Obrońca po połączeniu czyta swoje obrony i widzi te budynki jako ruiny, które same się odbudowują (epoka I godzina, każda następna o godzinę dłużej); w ruinie Chata drwala i Rybak produkują 75%. Łup z ataku na gracza odejmuje obrońcy i dodaje atakującemu serwer (#274). Wynik ataku na gracza nie ginie przy zamknięciu gry przed odpowiedzią serwera ani bez sieci: czeka w pliku `user://attack_result.json` (`PendingFinish`) i wraca na serwer po połączeniu (#99). Z wcześniejszych etapów zostają:
 część efektów badań (#12) i ogólny wygląd (#150). Sprawdzanie szczelności obrony (#199) jest w kodzie
 (Komenda umocnień + Sprawdź / Domknij). Magazyn podnosi limit surowców ponad 1000 z Dworu.
 Zwiad z mgłą wojny (#28, etap 10) ma część kliencką: Chata tropicieli (S1, epoka I) szkoli

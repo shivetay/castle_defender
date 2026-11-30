@@ -15,6 +15,8 @@ Klient sieciowy PvP (Supabase). W kliencie **tylko** klucz publishable/`anon` �
 | `pending_finish.gd` | Wynik ataku na gracza czekający na serwer w `user://attack_result.json` (#99): przetrwa zamknięcie gry, wraca po połączeniu |
 | `verify_wait.gd` | Ataki w weryfikacji na serwerze (#417, ADR 0023) w `user://attack_verify.json`: najwyżej 8, 24 h, odpytywanie ponownym `finish_attack` po 5, 10, 20, 30 s, potem co 60 s; porównanie wyniku serwera z telefonem; nie blokuje nowych ataków. Od #431 także wpis przerwany: atak z planem zatwierdzonym na serwerze trafia tu przed bitwą z samym id, zwykły koniec bitwy go usuwa, a po zgaszonej w trakcie bitwie grze odpytanie o sam status pokazuje wynik rozstrzygnięty przez serwer |
 | `push_notifications.gd` | Push (#30, ADR 0012): wtyczka Androida DunholdPush, kiedy pytać o zgodę, format tokenu i treść zapisu do `push_token`; plan lokalnych powiadomień o końcu budowy z kolejki (`build_plan`) |
+| `google_auth.gd` | Logowanie kontem Google (#292, ADR 0032): nonce, treści żądań `grant_type=id_token` (powiązanie i logowanie), konflikt `identity_already_exists`, komunikaty |
+| `google_sign_in.gd` | Wtyczka Androida DunholdGoogle (Credential Manager): token ID Google dla `SupabaseClient.link_google` |
 | `defense_log.gd` | Ostatnie obrony gracza (#99): zniszczone budynki z `attacks.destroyed` do odbudowy (`Ruins`); historia obron z Edge Function `defense_history` (#29, #328) |
 | `attack_replay.gd` | Powtórka obrony (#29): kontrakt `attack_replay`, sprawdzenie armii, seedów i wyniku z serwera |
 | `ranking_board.gd` | Rankingi PvP (#27) i PvE (#242): odpowiedź `ranking`, wiersze tabeli |

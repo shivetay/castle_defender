@@ -7,10 +7,11 @@ const T := SettingsPanel.Target
 const S := SettingsPanel.Screen
 const K := BuildingTypes.Kind
 const MAIN := preload("res://scripts/main.gd")
+const C := preload("res://scripts/net/supabase_client.gd")
 
 
 func test_buttons_and_targets() -> bool:
-	assert_eq(SettingsPanel.targets(S.SETTINGS), [T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.DISCORD, T.NEW_GAME, T.CLOSE] as Array[int], "ustawienia")
+	assert_eq(SettingsPanel.targets(S.SETTINGS), [T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.ACCOUNT, T.DISCORD, T.NEW_GAME, T.CLOSE] as Array[int], "ustawienia")
 	assert_eq(SettingsPanel.targets(S.CONFIRM), [T.CONFIRM_YES, T.CONFIRM_NO] as Array[int], "potwierdzenie")
 	var first := SettingsPanel.button_rects(VIEW, S.SETTINGS)[0].get_center()
 	assert_eq(SettingsPanel.target_at(first, VIEW, S.SETTINGS), T.LANGUAGE, "na górze język")
@@ -80,7 +81,7 @@ func test_language_path() -> bool:
 ## Układ: cele ≥ 12×12, napisy mieszczą się na przyciskach i na 320 px, przyciski nad stopką.
 func test_layout_fits_the_screen() -> bool:
 	var m := SettingsPanel.new()
-	for s: int in [S.SETTINGS, S.CONFIRM, S.CONFIRM_TUTORIAL, S.NOTIFY]:
+	for s: int in [S.SETTINGS, S.CONFIRM, S.CONFIRM_TUTORIAL, S.NOTIFY, S.ACCOUNT, S.CONFIRM_ACCOUNT]:
 		var rects := SettingsPanel.button_rects(VIEW, s)
 		var ts := SettingsPanel.targets(s)
 		for i in rects.size():
@@ -94,7 +95,9 @@ func test_layout_fits_the_screen() -> bool:
 	for t: String in [SettingsPanel.TITLE.to_upper(), SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.ENGLISH_LATER,
 			SettingsPanel.SOUND_ON, SettingsPanel.SOUND_OFF, SettingsPanel.OFFLINE_NOTE, SettingsPanel.version_text(),
 			CommunityLink.OPENING, CommunityLink.FAILED, SettingsPanel.NOTIFY_TITLE.to_upper(),
-			SettingsPanel.PUSH_UNAVAILABLE]:
+			SettingsPanel.PUSH_UNAVAILABLE, SettingsPanel.ACCOUNT_TITLE.to_upper(), SettingsPanel.ACCOUNT_SWITCH_TEXT,
+			SettingsPanel.ACCOUNT_SWITCH_WARNING, SettingsPanel.ACCOUNT_GUEST, SettingsPanel.ACCOUNT_LINKED,
+			SettingsPanel.GOOGLE_UNAVAILABLE, SettingsPanel.GOOGLE_WAIT, SettingsPanel.footer_text(C.State.CONNECTING)]:
 		assert_true(PixelFont.text_width(t) <= VIEW.x - 2 * Hud.CORNER_INSET, "„%s” mieści się na 320 px" % t)
 	m.free()
 	return true
@@ -159,4 +162,72 @@ func test_watchtower_is_unique_and_placed_near_manor() -> bool:
 	assert_eq(MAIN.upgrade_info(K.WATCHTOWER, 1, 5, false), MAIN.WATCHTOWER_INFO, "karta bez kosztu ulepszenia")
 	assert_true(BuildingTypes.has_levels(K.BARRACKS), "inne budynki mają poziomy")
 	assert_eq(BuildQueue.new().upgrade_hint(grid, id), BuildQueue.NO_LEVELS_HINT, "komunikat bez wymogu Dworu")
+	return true
+
+
+## Konto Google (#292): ekran ze stanem konta i logowaniem, bez wylogowania.
+func test_account_screen() -> bool:
+	var m := SettingsPanel.new()
+	var asked: Array[int] = [0]
+	m.google_requested.connect(func() -> void: asked[0] += 1)
+	m.open()
+	m.activate(T.ACCOUNT)
+	assert_eq(m.screen, S.ACCOUNT, "ekran konta")
+	assert_eq(SettingsPanel.targets(S.ACCOUNT), [T.GOOGLE_SIGN_IN, T.ACCOUNT_BACK] as Array[int], "logowanie i Wróć")
+	assert_eq(m.hint, SettingsPanel.ACCOUNT_GUEST, "gość: zamek tylko na tym telefonie")
+	m.activate(T.GOOGLE_SIGN_IN)
+	assert_eq(asked[0], 0, "bez wtyczki nie pyta Google")
+	assert_eq(m.hint, SettingsPanel.GOOGLE_UNAVAILABLE, "podpowiedź o Androidzie")
+	m.google_available = true
+	m.activate(T.GOOGLE_SIGN_IN)
+	assert_eq(asked[0], 1, "z wtyczką prosi o logowanie")
+	assert_true(m.google_busy and m.hint == SettingsPanel.GOOGLE_WAIT, "czeka na Google")
+	m.activate(T.GOOGLE_SIGN_IN)
+	assert_eq(asked[0], 1, "w trakcie drugi raz nie pyta")
+	m.show_google_result(GoogleAuth.Result.CANCELED, false)
+	assert_true(not m.google_busy, "po odpowiedzi znowu można")
+	assert_eq(m.hint, GoogleAuth.message(GoogleAuth.Result.CANCELED), "komunikat")
+	m.show_google_result(GoogleAuth.Result.LINKED, true)
+	assert_eq(m.label(T.GOOGLE_SIGN_IN), SettingsPanel.GOOGLE_CHANGE, "po połączeniu: zmiana konta")
+	m.activate(T.ACCOUNT_BACK)
+	m.activate(T.ACCOUNT)
+	assert_eq(m.hint, SettingsPanel.ACCOUNT_LINKED, "połączone konto")
+	m.free()
+	return true
+
+
+## Na koncie Google jest inny zamek: pytanie, Tak wczytuje, Nie zostawia zamek z telefonu.
+func test_account_switch_question() -> bool:
+	var m := SettingsPanel.new()
+	var answers: Array[bool] = []
+	m.account_switch_answered.connect(func(yes: bool) -> void: answers.append(yes))
+	m.open()
+	m.activate(T.ACCOUNT)
+	m.google_available = true
+	m.activate(T.GOOGLE_SIGN_IN)
+	m.ask_account_switch()
+	assert_eq(m.screen, S.CONFIRM_ACCOUNT, "pytanie")
+	assert_eq(m.head(), SettingsPanel.ACCOUNT_SWITCH_TEXT, "nagłówek")
+	assert_eq(m.hint, SettingsPanel.ACCOUNT_SWITCH_WARNING, "ostrzeżenie")
+	assert_eq(m.label(T.CONFIRM_YES), SettingsPanel.ACCOUNT_SWITCH_YES, "Tak, wczytaj")
+	m.activate(T.CONFIRM_NO)
+	assert_eq(m.screen, S.ACCOUNT, "Nie wraca do konta")
+	assert_true(not m.google_busy, "można spróbować znowu")
+	m.ask_account_switch()
+	m.activate(T.CONFIRM_YES)
+	assert_eq(answers, [false, true] as Array[bool], "odpowiedzi")
+	# zamknięcie panelu przy otwartym pytaniu to „Nie”
+	m.ask_account_switch()
+	m.close()
+	assert_eq(answers, [false, true, false] as Array[bool], "zamknięcie odrzuca")
+	m.free()
+	return true
+
+
+## Stopka w jednej linii: stan sieci i wersja (#292, miejsce na ósmy przycisk).
+func test_footer_in_one_line() -> bool:
+	for s: int in [C.State.DISABLED, C.State.CONNECTING, C.State.ONLINE, C.State.OFFLINE]:
+		var t := SettingsPanel.footer_text(s)
+		assert_true(t.begins_with(SettingsPanel.net_note(s)) and t.ends_with(SettingsPanel.version_text()), "stan i wersja")
+		assert_true(PixelFont.text_width(t) <= 320 - 2 * Hud.CORNER_INSET, "„%s” mieści się" % t)
 	return true

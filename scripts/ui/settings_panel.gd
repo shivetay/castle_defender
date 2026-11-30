@@ -3,7 +3,8 @@ extends Node2D
 ## Ustawienia (#177) pod ikoną zębatki w kolumnie HUD-u, na przyciemnionym zamku. Gra startuje od razu
 ## w zamku (ekran tytułowy #360 pokazuje się tylko przy uruchomieniu), a PvE jest w Strażnicy. Tu jest język (polski, angielski
 ## jako zapowiedź #64), dźwięk (#475: klik i powiadomienia wł./wył.), samouczek (#251: wyłączenie z potwierdzeniem, włączenie od razu),
-## powiadomienia (#30: przełączniki Ataki i Koniec budowy na osobnym ekranie),
+## powiadomienia (#30: przełączniki Ataki i Koniec budowy na osobnym ekranie), konto Google (#292: logowanie
+## i pytanie, gdy na koncie Google jest inny zamek; bez wylogowania),
 ## Zacznij od nowa z potwierdzeniem, link do Discorda (#360) i wersja gry. Gra działa offline z zapisem lokalnym. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal closed
@@ -14,22 +15,26 @@ signal tutorial_changed(on: bool)
 signal push_changed(attacks: bool, build: bool)
 ## Gracz włączył albo wyłączył dźwięk (#475).
 signal sound_changed(on: bool)
+## Gracz chce zalogować się kontem Google (#292).
+signal google_requested
+## Odpowiedź na pytanie „Na tym koncie Google jest inny zamek. Wczytać go?” (#292).
+signal account_switch_answered(yes: bool)
 
-enum Screen { SETTINGS, CONFIRM, CONFIRM_TUTORIAL, NOTIFY }
+enum Screen { SETTINGS, CONFIRM, CONFIRM_TUTORIAL, NOTIFY, ACCOUNT, CONFIRM_ACCOUNT }
 enum Target { NONE = -1, LANGUAGE, SOUND, NEW_GAME, CLOSE, CONFIRM_YES, CONFIRM_NO, TUTORIAL, DISCORD,
-	NOTIFY, PUSH_ATTACKS, PUSH_BUILD, NOTIFY_BACK }
+	NOTIFY, PUSH_ATTACKS, PUSH_BUILD, NOTIFY_BACK, ACCOUNT, GOOGLE_SIGN_IN, ACCOUNT_BACK }
 
 const TITLE := "Ustawienia"
-## Przyciski 96×12 z odstępem 1 px, żeby 7 przycisków (z Discordem, #360, i Powiadomieniami, #30)
-## zmieściło się nad podpowiedzią i stopką na 180 px; to minimum 12×12 px z CLAUDE.md.
+## Przyciski 96×12 z odstępem 1 px, żeby 8 przycisków (z Discordem, #360, Powiadomieniami, #30, i Kontem
+## Google, #292) zmieściło się nad podpowiedzią i stopką na 180 px; to minimum 12×12 px z CLAUDE.md.
 const BUTTON_SIZE := Vector2(96, 12)
 const GAP := 1
-const FIRST_Y := 34
+const FIRST_Y := 33
 ## Nagłówek i kreska pod nim.
 const HEAD_Y := 20
 const RULE_Y := 31
-## Stopka (offline i wersja) zaczyna się tyle pikseli nad dolną krawędzią.
-const FOOTER_Y := 38
+## Stopka (stan sieci i wersja w jednej linii, #292) zaczyna się tyle pikseli nad dolną krawędzią.
+const FOOTER_Y := 27
 const CONFIRM_TEXT := "Zacząć od nowa? Obecny zapis zniknie."
 const TUTORIAL_CONFIRM_TEXT := TutorialPrompt.QUESTION
 const TUTORIAL_ON := "Samouczek: wł."
@@ -45,7 +50,20 @@ const LABELS := {
 	Target.CONFIRM_NO: "Nie",
 	Target.NOTIFY: "Powiadomienia",
 	Target.NOTIFY_BACK: "Wróć",
+	Target.ACCOUNT: "Konto Google",
+	Target.ACCOUNT_BACK: "Wróć",
 }
+const ACCOUNT_TITLE := "Konto Google"
+const GOOGLE_SIGN_IN := "Zaloguj Google"
+## Po połączeniu ten sam przycisk loguje innym kontem (wtedy działa pytanie o inny zamek).
+const GOOGLE_CHANGE := "Zmień konto"
+const ACCOUNT_GUEST := "Konto gościa: zamek tylko na tym telefonie"
+const ACCOUNT_LINKED := "Zamek zapisany na koncie Google"
+const GOOGLE_UNAVAILABLE := "Logowanie Google działa w grze na Androidzie"
+const GOOGLE_WAIT := "Logowanie..."
+const ACCOUNT_SWITCH_TEXT := "Na koncie Google jest inny zamek. Wczytać?"
+const ACCOUNT_SWITCH_WARNING := "Zamek z tego telefonu przepadnie"
+const ACCOUNT_SWITCH_YES := "Tak, wczytaj"
 const NOTIFY_TITLE := "Powiadomienia"
 const PUSH_ATTACKS_ON := "Ataki: wł."
 const PUSH_ATTACKS_OFF := "Ataki: wył."
@@ -76,6 +94,12 @@ var push_attacks := true
 var push_build := true
 ## Czy na urządzeniu działa push (PushNotifications.is_available); ustawia go main.gd.
 var push_available := false
+## Konto powiązane z Google (#292); ustawia go main.gd z sesji.
+var account_linked := false
+## Czy na urządzeniu działa logowanie Google (GoogleSignIn.is_available); ustawia go main.gd.
+var google_available := false
+## Logowanie Google trwa (od dotknięcia do odpowiedzi): drugi raz nie pytamy.
+var google_busy := false
 ## Krótka podpowiedź pod przyciskami (np. o języku angielskim).
 var hint := ""
 ## Stan połączenia z serwerem (SupabaseClient.State); ustawia go main.gd.
@@ -96,18 +120,49 @@ func open() -> void:
 
 
 func close() -> void:
+	if screen == Screen.CONFIRM_ACCOUNT:
+		_answer_switch(false)  # zamknięcie przy pytaniu o inny zamek to „Nie”
 	visible = false
 	closed.emit()
 
 
+## Wynik logowania Google (#292): komunikat na ekranie konta i stan konta.
+func show_google_result(result: int, linked: bool) -> void:
+	google_busy = false
+	account_linked = linked
+	hint = GoogleAuth.message(result)
+	queue_redraw()
+
+
+## Konto Google ma inny zamek: pytanie, czy go wczytać.
+func ask_account_switch() -> void:
+	screen = Screen.CONFIRM_ACCOUNT
+	hint = ACCOUNT_SWITCH_WARNING
+	_pressed = Target.NONE
+	queue_redraw()
+
+
+func _answer_switch(yes: bool) -> void:
+	screen = Screen.ACCOUNT
+	google_busy = yes
+	hint = GOOGLE_WAIT if yes else _account_note()
+	account_switch_answered.emit(yes)
+
+
+func _account_note() -> String:
+	return ACCOUNT_LINKED if account_linked else ACCOUNT_GUEST
+
+
 ## Przyciski ekranu od góry.
 static func targets(s: int) -> Array[int]:
-	if s == Screen.CONFIRM or s == Screen.CONFIRM_TUTORIAL:
+	if s == Screen.CONFIRM or s == Screen.CONFIRM_TUTORIAL or s == Screen.CONFIRM_ACCOUNT:
 		return [Target.CONFIRM_YES, Target.CONFIRM_NO] as Array[int]
 	if s == Screen.NOTIFY:
 		return [Target.PUSH_ATTACKS, Target.PUSH_BUILD, Target.NOTIFY_BACK] as Array[int]
-	return [Target.LANGUAGE, Target.SOUND, Target.TUTORIAL, Target.NOTIFY, Target.DISCORD, Target.NEW_GAME,
-			Target.CLOSE] as Array[int]
+	if s == Screen.ACCOUNT:
+		return [Target.GOOGLE_SIGN_IN, Target.ACCOUNT_BACK] as Array[int]
+	return [Target.LANGUAGE, Target.SOUND, Target.TUTORIAL, Target.NOTIFY, Target.ACCOUNT, Target.DISCORD,
+			Target.NEW_GAME, Target.CLOSE] as Array[int]
 
 
 ## Prostokąty przycisków: wyśrodkowane w poziomie, jeden pod drugim (całe piksele).
@@ -138,8 +193,12 @@ func label(t: int) -> String:
 		return PUSH_ATTACKS_ON if push_attacks else PUSH_ATTACKS_OFF
 	if t == Target.PUSH_BUILD:
 		return PUSH_BUILD_ON if push_build else PUSH_BUILD_OFF
+	if t == Target.GOOGLE_SIGN_IN:
+		return GOOGLE_CHANGE if account_linked else GOOGLE_SIGN_IN
 	if t == Target.CONFIRM_YES and screen == Screen.CONFIRM_TUTORIAL:
 		return TUTORIAL_YES
+	if t == Target.CONFIRM_YES and screen == Screen.CONFIRM_ACCOUNT:
+		return ACCOUNT_SWITCH_YES
 	return LABELS.get(t, "")
 
 
@@ -152,14 +211,23 @@ func head() -> String:
 			return TUTORIAL_CONFIRM_TEXT
 		Screen.NOTIFY:
 			return NOTIFY_TITLE.to_upper()
+		Screen.ACCOUNT:
+			return ACCOUNT_TITLE.to_upper()
+		Screen.CONFIRM_ACCOUNT:
+			return ACCOUNT_SWITCH_TEXT
 	return TITLE.to_upper()
 
 
-## Wersja gry z project.godot, np. „Wersja 0.3.0”.
 static func net_note(s: int) -> String:
 	return NET_NOTES[clampi(s, 0, NET_NOTES.size() - 1)]
 
 
+## Stopka w jednej linii: stan połączenia i wersja gry.
+static func footer_text(s: int) -> String:
+	return "%s · %s" % [net_note(s), version_text()]
+
+
+## Wersja gry z project.godot, np. „Wersja 0.3.0”.
 static func version_text() -> String:
 	return "Wersja %s" % str(ProjectSettings.get_setting("application/config/version", "?"))
 
@@ -185,15 +253,34 @@ func activate(t: int) -> void:
 			else:
 				tutorial_on = true
 				tutorial_changed.emit(true)
+		Target.ACCOUNT:
+			screen = Screen.ACCOUNT
+			hint = GOOGLE_WAIT if google_busy else _account_note()
+		Target.GOOGLE_SIGN_IN:
+			if google_busy:
+				hint = GOOGLE_WAIT
+			elif not google_available:
+				hint = GOOGLE_UNAVAILABLE
+			else:
+				google_busy = true
+				hint = GOOGLE_WAIT
+				google_requested.emit()
+		Target.ACCOUNT_BACK:
+			screen = Screen.SETTINGS
 		Target.CONFIRM_YES:
-			if screen == Screen.CONFIRM_TUTORIAL:
+			if screen == Screen.CONFIRM_ACCOUNT:
+				_answer_switch(true)
+			elif screen == Screen.CONFIRM_TUTORIAL:
 				tutorial_on = false
 				screen = Screen.SETTINGS
 				tutorial_changed.emit(false)
 			else:
 				new_game_requested.emit()
 		Target.CONFIRM_NO, Target.NOTIFY_BACK:
-			screen = Screen.SETTINGS
+			if screen == Screen.CONFIRM_ACCOUNT:
+				_answer_switch(false)
+			else:
+				screen = Screen.SETTINGS
 		Target.NOTIFY:
 			screen = Screen.NOTIFY
 			if not push_available:
@@ -248,5 +335,4 @@ func _draw() -> void:
 	if not hint.is_empty():
 		PixelFont.draw_centered(self, Rect2(0, rects[-1].end.y + 6, view.x, 10), hint, Palette.THATCH[2])
 	# stopka nad dolnym paskiem HUD-u, który prześwituje przez przyciemnienie
-	PixelFont.draw_centered(self, Rect2(0, view.y - FOOTER_Y, view.x, 10), net_note(net_state), Palette.WOOD[3])
-	PixelFont.draw_centered(self, Rect2(0, view.y - FOOTER_Y + 10, view.x, 10), version_text(), Palette.WOOD[3])
+	PixelFont.draw_centered(self, Rect2(0, view.y - FOOTER_Y, view.x, 10), footer_text(net_state), Palette.WOOD[3])

@@ -102,9 +102,10 @@ func test_backdrop_leaves_message_bar_visible() -> bool:
 		assert_eq(r.end.y, view.y - Hud.BAR_H, "tło kończy się nad dolnym paskiem")
 		var bottom: Array[Rect2] = [GeneralsPanel.close_rect(view), GeneralsPanel.back_rect(view, Generals.perks_for(2).size()),
 				RulerPanel.close_rect(view), RulerPanel.mail_rect(view), MailPanel.close_rect(view, true), MailPanel.claim_rect(view)]
-		for s: int in [SettingsPanel.Screen.SETTINGS, SettingsPanel.Screen.CONFIRM, SettingsPanel.Screen.NOTIFY]:
+		for s: int in [SettingsPanel.Screen.SETTINGS, SettingsPanel.Screen.CONFIRM, SettingsPanel.Screen.NOTIFY,
+				SettingsPanel.Screen.ACCOUNT]:
 			bottom.append_array(SettingsPanel.button_rects(view, s))
-		bottom.append(Rect2(0, view.y - SettingsPanel.FOOTER_Y, view.x, 20))  # stopka: sieć i wersja
+		bottom.append(Rect2(0, view.y - SettingsPanel.FOOTER_Y, view.x, 10))  # stopka w jednej linii (#292)
 		for b: Rect2 in bottom:
 			assert_true(r.encloses(b), "przycisk %s nad dolnym paskiem" % b)
 	return true
