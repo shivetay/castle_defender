@@ -70,10 +70,10 @@ create trigger castles_economy_free before insert on public.castles
 create trigger castles_economy_free_after after insert or update of data on public.castles
   for each row execute function pg_temp.economy_free();
 
--- Zamek epoki III: Dwór III.1, Strzelnica 1, badania do A8, oddziały `p_squads` i zapas 30 towarów z {towar: ilość}.
+-- Zamek epoki III: Dwór III.1, Strzelnica 1 (A44), badania do A8, oddziały `p_squads` i zapas 30 towarów z {towar: ilość}.
 create function pg_temp.castle(p_squads jsonb, p_goods jsonb) returns jsonb language sql as $$
   select jsonb_build_object('grid', '{"buildings": [[1, 5, 11, 30, 30, 2, 2], [2, 20, 1, 10, 10, 3, 2]]}'::jsonb,
-    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8"]}'::jsonb,
+    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A40", "A41", "A44", "G22", "G23", "A48", "A8"]}'::jsonb,
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb),
     'goods', jsonb_build_object('amounts',
