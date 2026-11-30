@@ -55,7 +55,8 @@ Rutyna po merge feature’a, który rusza backend (na **staging**):
 1. Kod w repo — nie edytuj migracji już wgranej.
 2. Opcjonalnie lokalnie: `supabase start` → `supabase test db`.
 3. `supabase link --project-ref wabeqpqrllwolhsceycd`
-4. Za zgodą właścicielki, z nazwą projektu: `supabase db push`
+4. Za zgodą właścicielki, z nazwą projektu: `supabase db push`. Najpierw sekcja „Historia migracji
+   na produkcji” w `supabase/README.md` (zaległe `migration repair` i migracje niewgrane).
 5. Potem EF: `supabase functions deploy … --project-ref …` (najpierw SQL, potem EF — EF może
    wołać nowe RPC). Przy zmianie `_shared` wgraj wszystkie funkcje.
 6. Po wgraniu: Advisors (Security / Performance). RLS testuj w CI / lokalnie, nie „na żywo” na prod.

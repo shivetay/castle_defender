@@ -77,7 +77,9 @@ git diff --name-only --diff-filter=A "$PREV" "v$V" -- supabase/migrations/
 ```
 
 Dla każdej sprawdź, czy jest już na projekcie: Dashboard → **Database → Migrations**.
-Brakujące wgrywasz w kolejności nazw (timestamp), np. Supabase CLI:
+Brakujące wgrywasz w kolejności nazw (timestamp), np. Supabase CLI. Wcześniej sprawdź sekcję
+„Historia migracji na produkcji” w `supabase/README.md`: migracja, której schemat już jest na
+produkcji, idzie przez `supabase migration repair --status applied`, nie przez `db push`.
 
 ```bash
 supabase link --project-ref wabeqpqrllwolhsceycd
