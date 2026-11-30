@@ -5,7 +5,8 @@ extends RefCounted
 ## faktura z PixelCanvas.hash2. Od poziomu 11 rysują się tu: Wał (kamienna okładzina), Mur kurtynowy
 ## (Palisada), Brama z broną, Baszta czworoboczna (Wieża), Donżon (Wieża grodowa) i Fosa sucha z kamiennym dnem.
 ## Tu rysują się też wytwórcy epoki III (#462): Węglarz z mielerzem i Kopalnia rudy ze sztolnią w wapieniu,
-## Kuźnia z paleniskiem i kowadłem (#463) oraz Płatnerz ze stojakami na pancerze (#464).
+## Kuźnia z paleniskiem i kowadłem (#463), Płatnerz ze stojakami na pancerze (#464) oraz Warsztat kuszniczy
+## z ławą i kuszami (#465).
 ## Rysunek dostaje poziom w epoce (1–5, czyli narastająco 11–15). Stany zniszczeń dokłada BuildingArt._apply_state;
 ## wyrwę w murach rysuje sam odcinek (jak w epoce I).
 @warning_ignore_start("integer_division")
@@ -17,10 +18,10 @@ const KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISA
 		BuildingTypes.Kind.TOWER, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.DRY_MOAT]
 
 
-## Wytwórcy epoki III (#462, #463, #464): Węglarz, Kopalnia rudy, Kuźnia i Płatnerz. Stoją tylko od poziomu 11, więc rysują się tu na każdym
+## Wytwórcy epoki III (#462–#465): Węglarz, Kopalnia rudy, Kuźnia, Płatnerz i Warsztat kuszniczy. Stoją tylko od poziomu 11, więc rysują się tu na każdym
 ## poziomie (poziom w epoce 1–5).
 const PRODUCER_KINDS: Array[int] = [BuildingTypes.Kind.CHARCOAL_BURNER, BuildingTypes.Kind.ORE_MINE,
-		BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER]
+		BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER, BuildingTypes.Kind.CROSSBOW_WORKSHOP]
 
 
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj, z własnym rysunkiem na każdy poziom.
@@ -50,6 +51,8 @@ static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, s
 			_draw_forge(img, level)
 		BuildingTypes.Kind.ARMORER:
 			_draw_armorer(img, level)
+		BuildingTypes.Kind.CROSSBOW_WORKSHOP:
+			_draw_crossbow_workshop(img, level)
 
 
 ## Cios wapienia: jasne tło z rzadką spoiną i jaśniejszym kamieniem (hash2), stały dla położenia.
@@ -467,3 +470,54 @@ static func _draw_armorer(img: Image, level: int) -> void:
 		PixelCanvas.rect(img, Rect2i(x0 + 2, 9, 2, 3), Palette.LIMESTONE[1])
 	if level == 5:
 		PixelCanvas.pennant(img, Vector2i(w - 10, 1), Palette.AGE_III_ACCENT)
+
+
+## Warsztat kuszniczy (2×2, #465): klepisko z ławą, na której leży kusza (drewniane łoże, stalowe łuczysko
+## z wapienia i cięciwa ze strzechy), i szpula cięciwy. Poziomy: 1 ława z kuszą i szpula, 2 kamienny warsztat
+## z lewej pod dachem z ciemnego drewna, 3 beczka z bełtami, 4 tarcza strzelecka na słupku i druga kusza
+## na ścianie, 5 dach z dachówki i proporzec epoki III.
+static func _draw_crossbow_workshop(img: Image, level: int) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	# klepisko przed warsztatem
+	for y in range(7, h - 1):
+		for x in range(1, w - 1):
+			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[0], Palette.EARTH[1]))
+	if level >= 2:
+		var shop := Rect2i(1, 1, 11, 7)
+		for y in range(shop.position.y, shop.end.y):
+			for x in range(shop.position.x, shop.end.x):
+				PixelCanvas.px(img, x, y, _ashlar(x, y, 571))
+		var ramp: Array[Color] = [Palette.WOOD[0], Palette.WOOD[1], Palette.WOOD[2]]
+		PixelCanvas.roof_gable(img, shop, true, Palette.ROOF_TILE_RED if level == 5 else ramp, Palette.WOOD[0], 573)
+		# drzwi z ciemnego drewna
+		PixelCanvas.rect(img, Rect2i(5, 5, 2, 3), Palette.WOOD[0])
+	# ława z kuszą: łoże wzdłuż ławy, łuczysko w poprzek na przodzie, cięciwa za nim
+	PixelCanvas.rect(img, Rect2i(3, 12, 8, 1), Palette.WOOD[1])
+	PixelCanvas.px(img, 3, 13, Palette.WOOD[0])
+	PixelCanvas.px(img, 10, 13, Palette.WOOD[0])
+	PixelCanvas.rect(img, Rect2i(4, 10, 5, 1), Palette.WOOD[2])
+	PixelCanvas.rect(img, Rect2i(8, 8, 1, 5), Palette.LIMESTONE[3])
+	PixelCanvas.rect(img, Rect2i(7, 9, 1, 3), Palette.THATCH[1])
+	PixelCanvas.px(img, 4, 11, Palette.WOOD[0])
+	# szpula cięciwy przy ławie
+	PixelCanvas.rect(img, Rect2i(1, 9, 2, 2), Palette.THATCH[2])
+	PixelCanvas.px(img, 1, 9, Palette.WOOD[0])
+	if level >= 3:
+		# beczka z bełtami: drewniana klepka z obręczą, w środku jasne lotki
+		var barrel := Rect2i(w - 4, 9, 3, 4)
+		PixelCanvas.rect(img, barrel, Palette.WOOD[1])
+		PixelCanvas.rect(img, Rect2i(barrel.position.x, barrel.position.y + 2, barrel.size.x, 1), Palette.SHADOW)
+		for x in range(barrel.position.x, barrel.end.x):
+			PixelCanvas.px(img, x, barrel.position.y - 1, Palette.LIMESTONE[2] if x % 2 == 0 else Palette.WOOD[2])
+	if level >= 4:
+		# tarcza strzelecka na słupku: koła z wapienia i akcentu epoki III
+		PixelCanvas.rect(img, Rect2i(w - 2, 3, 1, 4), Palette.WOOD[1])
+		PixelCanvas.rect(img, Rect2i(w - 3, 1, 3, 3), Palette.LIMESTONE[3])
+		PixelCanvas.px(img, w - 2, 2, Palette.AGE_III_ACCENT)
+		# druga kusza zawieszona na ścianie warsztatu
+		PixelCanvas.rect(img, Rect2i(2, 4, 3, 1), Palette.WOOD[2])
+		PixelCanvas.px(img, 2, 3, Palette.LIMESTONE[0])
+		PixelCanvas.px(img, 2, 5, Palette.LIMESTONE[0])
+	if level == 5:
+		PixelCanvas.pennant(img, Vector2i(9, 1), Palette.AGE_III_ACCENT)

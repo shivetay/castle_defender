@@ -175,7 +175,8 @@ func test_producer_age_tabs() -> bool:
 		assert_eq(BuildPanel.age_tab_label(age), ["I", "II", "III"][age], "napis podzakładki")
 	assert_eq(all, BuildingTypes.in_category(P).size(), "każdy wytwórca w jednej podzakładce")
 	assert_true(BuildPanel.shown_kinds(P, 0).has(K.HUNTER), "Chata myśliwego w epoce I")
-	assert_eq(BuildPanel.shown_kinds(P, 2), [K.CHARCOAL_BURNER, K.ORE_MINE, K.FORGE, K.ARMORER] as Array[int],
+	assert_eq(BuildPanel.shown_kinds(P, 2), [K.CHARCOAL_BURNER, K.ORE_MINE, K.FORGE, K.ARMORER,
+			K.CROSSBOW_WORKSHOP] as Array[int],
 			"epoka III: łańcuch żelaza")
 	var ages := BuildPanel.age_tab_rects(b.x)
 	assert_eq(ages.size(), Ages.COUNT, "przycisk na epokę")
@@ -208,6 +209,8 @@ func test_producer_age_tab_selection() -> bool:
 	panel._activate(BuildPanel.Target.AGE_TAB + 2)
 	panel._activate(BuildPanel.Target.TILE + 3)
 	assert_eq(panel.selected, K.ARMORER, "Płatnerz z podzakładki III")
+	panel._activate(BuildPanel.Target.TILE + 4)
+	assert_eq(panel.selected, K.CROSSBOW_WORKSHOP, "Warsztat kuszniczy za Płatnerzem")
 	panel._activate(BuildPanel.Target.TAB + BuildingTypes.Category.DEFENSE)
 	assert_eq(panel.age_tab, 0, "zmiana kategorii wraca do epoki I")
 	panel.free()

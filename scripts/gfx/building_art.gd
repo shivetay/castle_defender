@@ -45,12 +45,13 @@ static func can_lean(kind: int) -> bool:
 
 
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
-## i wytwórcy epoki III z #462, #463 i #464 (AgeIiiBuildingArt).
+## i wytwórcy epoki III z #462–#465 (AgeIiiBuildingArt).
 static func has_own_art(kind: int) -> bool:
 	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
 			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
-			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER]
+			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
+			BuildingTypes.Kind.CROSSBOW_WORKSHOP]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).

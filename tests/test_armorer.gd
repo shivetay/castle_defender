@@ -84,7 +84,7 @@ func test_cost_fits_warehouse() -> bool:
 func test_goods() -> bool:
 	assert_eq(G.CHAIN_MAIL, 26, "kolczuga na końcu towarów")
 	assert_eq(G.PLATE_ARMOR, 27, "zbroja płytowa na końcu towarów")
-	assert_eq(GoodsConfig.count(), 28, "28 towarów")
+	assert_true(GoodsConfig.count() >= 28, "co najmniej 28 towarów (kolejne dochodzą na końcu, #465)")
 	assert_eq(GoodsConfig.NAMES[G.CHAIN_MAIL], "Kolczuga", "nazwa kolczugi")
 	assert_eq(GoodsConfig.NAMES[G.PLATE_ARMOR], "Zbroja płytowa", "nazwa zbroi płytowej")
 	assert_eq(GoodsConfig.capacity(G.PLATE_ARMOR), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
