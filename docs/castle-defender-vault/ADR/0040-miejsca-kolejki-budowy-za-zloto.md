@@ -19,8 +19,8 @@ granicę `private.ruler_gold_left`: wszystkie wpływy minus znane wydatki, czyli
 - Pałac kasztelana nie jest osobnym budynkiem. Od poziomu 11 (epoka III) Dwór nazywa się „Dom kasztelana”.
   Zmienia się tylko nazwa, rysunek i reguły Dworu zostają.
 - Gracz dokupuje za złoto dodatkowe **miejsca czekające** w kolejce budowy, już od epoki I. Pierwsze miejsce
-  kosztuje 100 zł, a każde kolejne o 25% więcej (zaokrąglenie w dół od poprzedniej ceny): 100, 125, 156, 195, 244.
-  Najwyżej 4 miejsca, więc kolejka rośnie z 4 do 8 zleceń. Cała ścieżka kosztuje 820 zł. Liczby są TYMCZASOWE.
+  kosztuje 100 zł, a każde kolejne o 25% więcej (zaokrąglenie w dół od poprzedniej ceny): 100, 125, 156, 195.
+  Najwyżej 4 miejsca, więc kolejka rośnie z 4 do 8 zleceń. Cała ścieżka kosztuje 576 zł. Liczby są TYMCZASOWE.
 - Kupione miejsce zostaje na stałe. Przepada tylko z usunięciem konta, razem z zamkiem.
 - Liczba kupionych miejsc jest w zapisie zamku (`queue.extra_slots`). Serwer przyjmuje tylko 0–4, odrzuca zapis
   z większą liczbą zleceń niż 4 + `extra_slots` i odejmuje sumę cen kupionych miejsc w `private.ruler_gold_left`.
