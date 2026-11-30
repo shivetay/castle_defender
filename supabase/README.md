@@ -78,7 +78,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 ### Migracje w repo niewgrane na produkcję
 
-Brak (stan na 2026-11-30, po wgraniu `20261201140000_halberdier_pavisier`). Gdy plik migracji trafi
+`20261201160000_queue_slots` (#447) czeka na zgodę właścicielki. Trzeba ją wgrać przed wydaniem klienta z #447. Gdy plik migracji trafi
 na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo
