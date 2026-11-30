@@ -61,7 +61,7 @@ const UNITS: Array = [
 	["Wóz", C.SPECIAL, 0, 120, 0, 0, 2, "", K.STABLE, {R.WOOD: 40}, {G.HORSE: 1, G.HARNESS: 1}],
 	# Ciężkie epoki III na żelazie (#466): statystyki z notatki Jednostki, kolczuga od Płatnerza (ADR 0033),
 	# pawęż to tarcza od Wytwórcy zbroi skórzanych, halabarda z Kuźni. Żywność TYMCZASOWA.
-	# Ewolucje Tarczownika i Drużynnika (EVOLUTIONS, ADR 0036).
+	# Ewolucje Tarczownika i Drużynnika (EVOLUTIONS, ADR 0037).
 	["Pawężnik", C.HEAVY, 2, 110, 4, 1, 2, "A8", K.WARBAND_HOUSE, {R.FOOD: 20},
 			{G.SHIELD: 1, G.CHAIN_MAIL: 1}],
 	["Halabardnik", C.HEAVY, 2, 85, 15, 2, 3, "A23", K.WARBAND_HOUSE, {R.FOOD: 20},
@@ -83,7 +83,7 @@ const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 2, 1, 1
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 
-## Ewolucje (#466, ADR 0036): stara jednostka → następca. Gdy następcę da się szkolić (jego epoka
+## Ewolucje (#466, ADR 0037): stara jednostka → następca. Gdy następcę da się szkolić (jego epoka
 ## i technologia), starej nie da się już szkolić, a następca zajmuje jej kafelek w budynku.
 ## Wyszkolone stare jednostki zostają w armii. Tylko w kliencie: serwer starszej nie odrzuca.
 ## Wytyczne kolejnych ścieżek: #519.

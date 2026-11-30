@@ -1,5 +1,5 @@
 extends TestCase
-## Ciężkie jednostki epoki III na żelazie (#466, ADR 0036): Pawężnik (tarcza i kolczuga, A8) i Halabardnik
+## Ciężkie jednostki epoki III na żelazie (#466, ADR 0037): Pawężnik (tarcza i kolczuga, A8) i Halabardnik
 ## (halabarda i kolczuga, A23) szkolą się w Domu drużyny tylko z towarami. Jako ewolucje zastępują
 ## w rekrutacji Tarczownika i Drużynnika, gdy da się je szkolić. Pawężnik ma ścianę tarcz Tarczownika,
 ## Halabardnik drzewce Włócznika. Ten sam seed daje tę samą bitwę.
@@ -11,7 +11,7 @@ const R := EconomyConfig.Res
 const C := RecruitmentConfig.UnitClass
 const T0 := 1_000_000
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261130220000_halberdier_pavisier.sql"
+const MIGRATION := "res://supabase/migrations/20261201130000_halberdier_pavisier.sql"
 
 
 func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
@@ -129,7 +129,7 @@ func test_recruit_only_with_goods() -> bool:
 	return true
 
 
-## Ewolucja (ADR 0036): następca zastępuje starą jednostkę dopiero, gdy sam da się szkolić.
+## Ewolucja (ADR 0037): następca zastępuje starą jednostkę dopiero, gdy sam da się szkolić.
 func test_evolution_replaces_old_unit_in_recruitment() -> bool:
 	var c := _castle()
 	var grid: BuildGrid = c[0]

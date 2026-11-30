@@ -60,7 +60,7 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"A8": ["A2", "A48"], "U13": ["U2", "U3"], "U3": ["U1"],
 		# manewry i zadania obrony epoki III (#106, ADR 0030)
 		"A11": ["A7"], "O26": ["O6"], "O27": ["O26"],
-		# Halabarda (#466, ADR 0036)
+		# Halabarda (#466, ADR 0037)
 		"A23": ["A8"],
 	}
 	for code in TechTree.codes():

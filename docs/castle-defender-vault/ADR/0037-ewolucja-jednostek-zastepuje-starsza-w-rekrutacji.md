@@ -1,4 +1,4 @@
-# ADR 0036: Ewolucja jednostek zastępuje starszą w rekrutacji
+# ADR 0037: Ewolucja jednostek zastępuje starszą w rekrutacji
 
 - **Status:** przyjęty
 - **Data:** 2026-11-30

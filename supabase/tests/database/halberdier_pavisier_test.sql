@@ -1,4 +1,4 @@
--- Testy Pawężnika i Halabardnika (#466, ADR 0036, migracja `*_halberdier_pavisier.sql`), uruchamiane przez
+-- Testy Pawężnika i Halabardnika (#466, ADR 0037, migracja `*_halberdier_pavisier.sql`), uruchamiane przez
 -- `supabase test db` (pgTAP). Kryteria: serwer zna 18 rodzajów jednostek i A23 w drzewku; Pawężnik (16) wymaga A8,
 -- Halabardnik (17) A23, obaj epoki III i Domu drużyny (19); każdy zużywa kolczugę (26) i pawęż (tarcza, 8) albo
 -- halabardę (25), więc bez towarów zapis odpada (`unit_no_goods`). Tarczownik po A8 dalej przechodzi (ewolucja tylko

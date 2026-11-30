@@ -9,7 +9,7 @@
 - Koszt i czas badań rosną jak budowa (ok. 1,6× koszt i 2× czas na każdą kolejną technologię w epoce).
 - Kolumna „Wymaga” podaje kody technologii, które trzeba zbadać wcześniej. Technologii z wyższej epoki nie da się badać przed przejściem do niej ani bez odblokowanych prerequisite / blokujących.
 - Morale (0–100) wpływa na bitwę: przy morale poniżej 30 oddział wycofuje się sam, powyżej 80 dostaje +10% obrażeń.
-- W grze (#461): G22, G23, A48–A51, A8, U13, U2 i U3 są w drzewku z epoką i wymaganiami z tej notatki, ale bez efektów (opis z dopiskiem „efekt wkrótce”); budynki, jednostki, żelazo, ranni (U2, #108) i morale (U3, #391) wejdą w osobnych ticketach. Od #462 G22 odblokowuje Węglarza, a G23 Kopalnię rudy (żelazo jako towar w zbrojowni). Od #463 A48 odblokowuje Kuźnię (miecze i halabardy z żelaza). Od #466 A8 odblokowuje Pawężnika, a A23 Halabarda (wymaga A8) jest w drzewku i odblokowuje Halabardnika; obaj zastępują w rekrutacji Tarczownika i Drużynnika ([[ADR/0036-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0036]]).
+- W grze (#461): G22, G23, A48–A51, A8, U13, U2 i U3 są w drzewku z epoką i wymaganiami z tej notatki, ale bez efektów (opis z dopiskiem „efekt wkrótce”); budynki, jednostki, żelazo, ranni (U2, #108) i morale (U3, #391) wejdą w osobnych ticketach. Od #462 G22 odblokowuje Węglarza, a G23 Kopalnię rudy (żelazo jako towar w zbrojowni). Od #463 A48 odblokowuje Kuźnię (miecze i halabardy z żelaza). Od #466 A8 odblokowuje Pawężnika, a A23 Halabarda (wymaga A8) jest w drzewku i odblokowuje Halabardnika; obaj zastępują w rekrutacji Tarczownika i Drużynnika ([[ADR/0037-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0037]]).
 
 ## Atak (A)
 

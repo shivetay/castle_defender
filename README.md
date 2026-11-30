@@ -228,7 +228,7 @@ w sekcji „Następny etap”.
   a wieże dalej strzelają strzałami (kara bez bełtów: #504). Rysunek w `scripts/gfx/age_iii_building_art.gd`: ława
   z kuszą i szpula cięciwy, inny na każdym poziomie i w 4 stanach. Migracja `crossbow_workshop` uczy serwer warsztatu,
   nowych przepisów Strzałmistrza i 30 towarów.
-- **Pawężnik i Halabardnik** (#466, ADR 0036, liczby tymczasowe): ciężkie jednostki epoki III z Domu drużyny.
+- **Pawężnik i Halabardnik** (#466, ADR 0037, liczby tymczasowe): ciężkie jednostki epoki III z Domu drużyny.
   Pawężnik (A8) kosztuje 20 Ży, tarczę i kolczugę, ma HP 110, atak 4 i ścianę tarcz Tarczownika (−40% strzał dla
   siebie i sąsiadów). Halabardnik (nowa technologia A23 Halabarda, wymaga A8) kosztuje 20 Ży, halabardę i kolczugę,
   ma HP 85, atak 15, zasięg 2 i drzewce (×2 przeciw konnicy). Kolczuga to 2 żelaza, halabarda 1, więc ciężkie III
@@ -678,7 +678,9 @@ w sekcji „Następny etap”.
     armia, plan ataku, tożsamość w `profile`) idzie do `castles.data`, a układ obrony (zadania, pułapki,
     priorytet wież) także do `defense_layouts`, z którego `start_attack` robi kopię. Przy połączeniu klient
     raz czyta swój zamek, potem zapisuje najwyżej co 15 s (przy wyjściu z gry od razu) z filtrem
-    `revision=eq.<znana rewizja>`; rewizję zna telefon z `user://sync.json`.
+    `revision=eq.<znana rewizja>`; rewizję zna telefon z `user://sync.json`. Serwer przy zapisie gracza
+    pomija sprawdzenia części, które się nie zmieniły (#483, ADR 0036), więc zwykły zapis co 15 s kosztuje
+    bazę ~25 ms zamiast ~190 ms (benchmark `tools/bench_castle_push.sh`).
   - **Konflikty:** zapis, który nie trafił w wiersz (ktoś zapisał w międzyczasie), czyta zamek od nowa.
     Serwer wygrywa, gdy ma nowszą rewizję niż ta, od której zaczął stan na telefonie (kopia zapasowa,
     drugi telefon); wtedy zamek wraca na telefon i scena wczytuje się od nowa. Start bez zapisu
@@ -1204,7 +1206,7 @@ klientem z #465 (nowy klient zapisuje 30 towarów i budynek 38); starszy klient 
 Bilans zużycia towarów z #493 liczy też kusze (żelazo i cięciwa) oraz żelazne strzały i bełty (żelazo i pióra).
 Wydanie dostaje nowy `sim_version`.
 Pawężnik i Halabardnik (#466) są w kodzie. Migrację `halberdier_pavisier` wgrywa właścicielka przy wydaniu, po
-`crossbow_workshop` i przed klientem z #466: bez niej serwer odrzuci zapis z nową jednostką (`bad_army`) albo z A23
+`crossbow_workshop` i `castle_push_speed`, a przed klientem z #466: bez niej serwer odrzuci zapis z nową jednostką (`bad_army`) albo z A23
 (`bad_research`). Starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (nowe jednostki w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli

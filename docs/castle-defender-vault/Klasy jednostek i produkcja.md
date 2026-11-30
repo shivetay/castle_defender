@@ -91,7 +91,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 
 - Wytwórcy nie zużywają ani nie dają złota ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]). Złoto zostaje walutą czasu i wygody.
 
-- Ewolucja ([[ADR/0036-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0036]], #466): następca zastępuje starszą jednostkę w rekrutacji, gdy da się go szkolić (Tarczownik → Pawężnik po A8, Drużynnik → Halabardnik po A23); wyszkoleni starzy zostają w armii. Pawężnik = 20 żywności + tarcza + kolczuga, Halabardnik = 20 żywności + halabarda + kolczuga (liczby tymczasowe). Wytyczne kolejnych ścieżek: #519.
+- Ewolucja ([[ADR/0037-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0037]], #466): następca zastępuje starszą jednostkę w rekrutacji, gdy da się go szkolić (Tarczownik → Pawężnik po A8, Drużynnik → Halabardnik po A23); wyszkoleni starzy zostają w armii. Pawężnik = 20 żywności + tarcza + kolczuga, Halabardnik = 20 żywności + halabarda + kolczuga (liczby tymczasowe). Wytyczne kolejnych ścieżek: #519.
 - Towar trafia do magazynu zbrojowni (limit jak przy surowcach). Rekrutacja zużywa towar, np. Łucznik = 10 żywności + 1 łuk + 20 strzał, Tarczownik = 10 żywności + 1 tarcza + 1 skórzany pancerz.
 - Poziom budynku produkcyjnego przyspiesza produkcję i odblokowuje lepszy towar (np. Łukmistrz 3 → łuk refleksyjny).
 - Wieże i strzelcy w obronie zużywają zapas strzał. Pusty magazyn strzał = obrońcy strzelają o 50% wolniej. To daje atakującemu cel dla Podpalacza i Sabotażu.
