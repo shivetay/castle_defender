@@ -41,6 +41,8 @@ func open(beaten_count: int, target: int) -> void:
 	age_tab = BotRoster.age_of(selected)
 	visible = true
 	_pressed = Target.NONE
+	if is_inside_tree():
+		fit_bounds(get_viewport_rect().size, Hud.safe_area_in_view(get_viewport()))
 	queue_redraw()
 
 
@@ -52,9 +54,20 @@ func close() -> void:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
-	var bounds := Hud.content_bounds(get_viewport_rect().size, Hud.safe_area_in_view(get_viewport()))
+	fit_bounds(get_viewport_rect().size, Hud.safe_area_in_view(get_viewport()))
+
+
+## Granice treści z widoku `view` i strefy bezpiecznej `safe`. Zmiana przerysowuje panel (#489:
+## bez tego pierwsze rysowanie szło z 320 px i na szerszym ekranie lista była wąska). Zwraca,
+## czy granice się zmieniły.
+func fit_bounds(view: Vector2, safe: Rect2) -> bool:
+	var bounds := Hud.content_bounds(view, safe)
+	if bounds.x == content_left and bounds.y == content_right:
+		return false
 	content_left = bounds.x
 	content_right = bounds.y
+	queue_redraw()
+	return true
 
 
 ## Kafelki jednej epoki (BotRoster.COUNT_PER_AGE); kafelek `k` to zamek first_of_age(epoka) + k.
