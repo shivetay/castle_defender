@@ -997,10 +997,9 @@ i `CHANGELOG.md`.
 
 | Workflow | Kiedy | Co robi |
 |---|---|---|
-| `ci.yml` | każdy push i PR | wersja i changelog, import, kompilacja skryptów, test dymny, testy logiki, testy bazy (pgTAP), budowa AAR wtyczki push |
-| `release.yml` | push na `main` | CI i debug APK jako artefakt (Actions → Wydanie → przebieg → Artifacts) |
-| `release.yml` | tag `vX.Y.Z` | CI, debug APK, GitHub Release z opisem z changelogu (APK do pobrania na telefon) |
-| `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | samo debug APK jako artefakt, bez Release |
+| `ci.yml` | każdy push i PR (bez budowy APK) | wersja i changelog, import, kompilacja skryptów, test dymny, testy logiki, testy bazy (pgTAP), budowa AAR wtyczki push |
+| `release.yml` | tag `vX.Y.Z` | CI, debug APK, GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji i AAB |
+| `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release |
 | `prepare-release.yml` | Actions → Przygotuj wydanie → Run workflow | changelog z PR-ów, nowa wersja, PR „Wydanie X.Y.Z” |
 | `dependabot.yml` | co miesiąc | PR z aktualizacjami akcji |
 

@@ -44,7 +44,7 @@ jobs:
           retention-days: 7
 
   # Wtyczka Androida DunholdPush (#30, ADR 0012): sama kompilacja Kotlina do AAR, bez sekretów.
-  # Pełny eksport APK z wtyczką robi release.yml po pushu na main.
+  # Pełny eksport APK z wtyczką robi release.yml z tagu wydania albo ręcznie.
   push-plugin:
     name: Wtyczka Android (AAR)
     runs-on: ubuntu-24.04
