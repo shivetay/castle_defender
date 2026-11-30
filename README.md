@@ -1153,9 +1153,9 @@ Węglarz i Kopalnia rudy (#462) oraz Kuźnia (#463) są w kodzie. Migracje `iron
 `castle_defender` (30.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać 26 towarów i budynki 34–36;
 starszy klient z 22 albo 24 towarami działa dalej. Wydanie dostaje nowy `sim_version` (nowe rodzaje budynków
 w bitwie) i pack weryfikacji z wpisem w `private.sim_versions`.
-Płatnerz (#464) jest w kodzie. Migrację `armorer` wgrywa właścicielka na projekt **przed** wydaniem klienta: nowy
-klient zapisuje 28 towarów i budynek 37, a serwer bez migracji odrzuci taki zapis (`bad_goods`); starszy klient
-z 22, 24 albo 26 towarami po migracji działa dalej.
+Płatnerz (#464) jest w kodzie. Migracja `armorer` jest na projekcie `castle_defender` (30.11.2026, za zgodą
+właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać 28 towarów i budynek 37; starszy
+klient z 22, 24 albo 26 towarami działa dalej. Wydanie dostaje nowy `sim_version`.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
