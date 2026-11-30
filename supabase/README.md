@@ -72,12 +72,8 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 ### Migracje w repo niewgrane na produkcję
 
-| Migracja | Issue | Uwagi |
-|---|---|---|
-| `20261201130000_water_moat` | #446 | wgrać przed wydaniem klienta z Fosą wodną (rodzaj 39); starszy klient działa dalej |
-
-Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR),
-a po wgraniu usuń.
+Brak (stan na 2026-11-30, po wgraniu `20261201130000_water_moat`). Gdy plik migracji trafi
+na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo
 

@@ -1207,8 +1207,8 @@ Warsztat kuszniczy (#465) jest w kodzie. Migrację `crossbow_workshop` wgrywa w�
 klientem z #465 (nowy klient zapisuje 30 towarów i budynek 38); starszy klient z 22–28 towarami działa dalej.
 Bilans zużycia towarów z #493 liczy też kusze (żelazo i cięciwa) oraz żelazne strzały i bełty (żelazo i pióra).
 Wydanie dostaje nowy `sim_version`.
-Fosa wodna (#446, ADR 0037) jest w kodzie. Migrację `water_moat` wgrywa właścicielka przy wydaniu, przed klientem
-z #446 (nowy klient zapisuje budynek 39, który serwer bez migracji odrzuca: `bad_building`); starszy klient działa
+Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
+za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
