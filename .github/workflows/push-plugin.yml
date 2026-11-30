@@ -1,0 +1,45 @@
+name: Wtyczka Android
+
+# Wtyczka Androida DunholdPush (#30, ADR 0012): sama kompilacja Kotlina do AAR, bez sekretów.
+# Tylko przy zmianach w kodzie wtyczki albo w skrypcie budowy. Pełny eksport APK z wtyczką
+# robi release.yml z tagu wydania albo ręcznie.
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "tools/android/push_plugin/**"
+      - ".github/scripts/build_push_plugin.sh"
+      - ".github/workflows/push-plugin.yml"
+  pull_request:
+    paths:
+      - "tools/android/push_plugin/**"
+      - ".github/scripts/build_push_plugin.sh"
+      - ".github/workflows/push-plugin.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: push-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  push-plugin:
+    name: Wtyczka Android (AAR)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Budowa AAR
+        run: bash .github/scripts/build_push_plugin.sh
