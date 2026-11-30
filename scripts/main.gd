@@ -76,6 +76,10 @@ var research_panel: ResearchPanel
 ## Ustawienia (#177) pod zębatką w kolumnie HUD-u.
 var settings_panel: SettingsPanel
 var sound: SoundFx
+## Warstwa ekranu tytułowego, póki jest na ekranie (gwar zamku czeka na „Graj”, #476).
+var _title_layer: CanvasLayer
+## Aplikacja w tle albo bez fokusu: gwar milknie.
+var _in_background := false
 ## Konto gracza w Supabase (#22); bez konfiguracji albo sieci gra działa offline.
 var net: SupabaseClient
 ## Zamek właśnie wrócił z serwera (#23); zmienna statyczna przetrwa przeładowanie sceny.
@@ -609,6 +613,9 @@ func _process(_delta: float) -> void:
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
 	ambient.states = battle_states if own_battle else _ruin_states
+	# gwar zamku (#476) tylko na własnym zamku, bez bitwy, nakładek, ekranu tytułowego i tła
+	sound.in_castle = battle_view == null and not hud.overlay and not _in_background \
+		and not is_instance_valid(_title_layer)
 	if battle_view != null:
 		_update_battle()
 	if not queue.orders.is_empty():
@@ -624,6 +631,7 @@ func _notification(what: int) -> void:
 		return
 	match what:
 		NOTIFICATION_APPLICATION_RESUMED:
+			_in_background = false
 			_cancel_build_notices()
 			_catch_up("Podczas nieobecności: ")
 			_load_defenses()
@@ -631,12 +639,14 @@ func _notification(what: int) -> void:
 			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0023)
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			# Android potrafi zabić aplikację w tle bez ostrzeżenia, więc zapis idzie przy wyjściu
+			_in_background = what != NOTIFICATION_WM_CLOSE_REQUEST
 			_tick()
 			_save()
 			if net != null:
 				net.flush()
 			_schedule_build_notices()
 		NOTIFICATION_APPLICATION_FOCUS_IN:
+			_in_background = false
 			_cancel_build_notices()
 
 
@@ -696,6 +706,7 @@ func _add_title_screen() -> void:
 	var title_layer := CanvasLayer.new()
 	title_layer.layer = TITLE_LAYER
 	add_child(title_layer)
+	_title_layer = title_layer
 	var title := TitleScreen.new()
 	title_layer.add_child(title)
 	title.play_pressed.connect(title_layer.queue_free)
