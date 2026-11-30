@@ -31,6 +31,11 @@ create trigger castles_economy_free before insert on public.castles
 create trigger castles_economy_free_after after insert or update of data on public.castles
   for each row execute function pg_temp.economy_free();
 
+-- #493: zużycie towarów ma własny test (`goods_consumption_test.sql`). Jednostki w tym teście stoją bez towarów,
+-- więc na czas testu (transakcja się cofa) nie kosztują towarów.
+create or replace function private.unit_goods_cost(p_unit integer) returns jsonb language sql immutable
+  set search_path = '' as $$ select '{}'::jsonb $$;
+
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
   ('00000000-0000-0000-0000-0000000274a1'), ('00000000-0000-0000-0000-0000000274b1'),
