@@ -21,14 +21,18 @@ func test_every_buildable_kind_is_in_exactly_one_category() -> bool:
 
 func test_layout_fits_and_targets() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
-	var most := 0
 	for cat in BuildingTypes.CATEGORY_NAMES.size():
-		most = maxi(most, BuildingTypes.in_category(cat).size())
-	var tiles := BuildPanel.tile_rects(b.x, b.y, most)
-	for t in tiles:
-		assert_true(t.size.x >= 12 and t.size.y >= 12, "kafelek ≥ 12×12")
-		assert_true(t.end.y <= BuildPanel.DETAIL_Y, "kafelki nad szczegółami")
-		assert_true(t.end.x <= b.y, "w granicach treści")
+		for age in Ages.COUNT:
+			var kinds := BuildPanel.shown_kinds(cat, age)
+			for t in BuildPanel.tile_rects(BuildPanel.grid_left(b.x, cat), b.y, kinds.size()):
+				assert_true(t.size.x >= 12 and t.size.y >= 12, "kafelek ≥ 12×12")
+				assert_true(t.end.y <= BuildPanel.DETAIL_Y, "kafelki nad szczegółami")
+				assert_true(t.end.x <= b.y, "w granicach treści")
+			for kind in kinds:
+				assert_true(PixelFont.text_width(BuildingTypes.SHORT_NAMES[kind])
+						<= BuildPanel.tile_rects(BuildPanel.grid_left(b.x, cat), b.y, 1)[0].size.x - 2,
+						"napis „%s” mieści się" % BuildingTypes.SHORT_NAMES[kind])
+	var tiles := BuildPanel.tile_rects(b.x, b.y, 1)
 	for tab_label: String in BuildingTypes.CATEGORY_NAMES:
 		assert_true(PixelFont.text_width(tab_label) <= BuildPanel.tab_rects(b.x, b.y)[0].size.x - 2, "zakładka „%s”" % tab_label)
 	assert_true(BuildPanel.DETAIL_Y + BuildPanel.DETAIL_LINES * BuildPanel.LINE_STEP <= Hud.row_y(VIEW), "szczegóły nad przyciskami")
@@ -154,4 +158,57 @@ func test_missing_resource_tokens() -> bool:
 	assert_eq(Hud.missing_tokens(cost, [500, 300, 300, 50] as Array[int]).size(), 0, "na wszystko stać")
 	assert_eq(Hud.missing_tokens(cost, [100, 300, 10, 50] as Array[int]), PackedStringArray(["120 Dr", "40 Ży"]), "brak drewna i żywności")
 	assert_true(Hud.cost_text(cost).contains("120 Dr") and Hud.cost_text(cost).contains("40 Ży"), "fragmenty pochodzą z tekstu kosztu")
+	return true
+
+
+## Wytwórcy (#464): podzakładki epok I/II/III po lewej, kafelki tylko z budynkami wybranej epoki.
+func test_producer_age_tabs() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var P := BuildingTypes.Category.PRODUCERS
+	assert_true(BuildPanel.has_age_tabs(P), "Wytwórcy mają podzakładki epok")
+	assert_true(not BuildPanel.has_age_tabs(BuildingTypes.Category.DEFENSE), "Umocnienia bez podzakładek")
+	assert_eq(BuildPanel.shown_kinds(BuildingTypes.Category.DEFENSE, 2), BuildingTypes.in_category(BuildingTypes.Category.DEFENSE),
+			"bez podzakładek widać całą kategorię")
+	var all := 0
+	for age in Ages.COUNT:
+		all += BuildPanel.shown_kinds(P, age).size()
+		assert_eq(BuildPanel.age_tab_label(age), ["I", "II", "III"][age], "napis podzakładki")
+	assert_eq(all, BuildingTypes.in_category(P).size(), "każdy wytwórca w jednej podzakładce")
+	assert_true(BuildPanel.shown_kinds(P, 0).has(K.HUNTER), "Chata myśliwego w epoce I")
+	assert_eq(BuildPanel.shown_kinds(P, 2), [K.CHARCOAL_BURNER, K.ORE_MINE, K.FORGE, K.ARMORER] as Array[int],
+			"epoka III: łańcuch żelaza")
+	var ages := BuildPanel.age_tab_rects(b.x)
+	assert_eq(ages.size(), Ages.COUNT, "przycisk na epokę")
+	var T := BuildPanel.Target
+	for i in ages.size():
+		assert_true(ages[i].size.x >= 12 and ages[i].size.y >= 12, "podzakładka ≥ 12×12")
+		assert_true(ages[i].end.y <= BuildPanel.DETAIL_Y, "podzakładki nad szczegółami")
+		assert_eq(BuildPanel.target_at(ages[i].get_center(), VIEW, b.x, b.y, P, 0), T.AGE_TAB + i, "dotyk w podzakładkę")
+		assert_eq(BuildPanel.target_rect(T.AGE_TAB + i, VIEW, b.x, b.y, P), ages[i], "prostokąt podzakładki")
+	assert_eq(BuildPanel.target_rect(T.AGE_TAB, VIEW, b.x, b.y, BuildingTypes.Category.DEFENSE), Rect2(),
+			"bez podzakładek w Umocnieniach")
+	var tile := BuildPanel.tile_rects(BuildPanel.grid_left(b.x, P), b.y, 1)[0]
+	assert_true(tile.position.x >= ages[0].end.x, "kafelki na prawo od podzakładek")
+	assert_eq(BuildPanel.target_at(tile.get_center(), VIEW, b.x, b.y, P, 2), T.TILE, "kafelek w epoce III")
+	return true
+
+
+func test_producer_age_tab_selection() -> bool:
+	var panel := BuildPanel.new()
+	panel.select(K.FORGE)
+	assert_eq(panel.age_tab, 2, "Kuźnia otwiera podzakładkę epoki III")
+	panel._activate(BuildPanel.Target.AGE_TAB + 0)
+	assert_eq(panel.age_tab, 0, "podzakładka epoki I")
+	assert_eq(panel.selected, BuildPanel.shown_kinds(BuildingTypes.Category.PRODUCERS, 0)[0], "zaznacza pierwszego wytwórcę I")
+	var before := panel.selected
+	panel._activate(BuildPanel.Target.AGE_TAB + 1)
+	assert_eq(panel.age_tab, 1, "podzakładka epoki II")
+	if BuildPanel.shown_kinds(BuildingTypes.Category.PRODUCERS, 1).is_empty():
+		assert_eq(panel.selected, before, "pusta epoka zostawia zaznaczenie")
+	panel._activate(BuildPanel.Target.AGE_TAB + 2)
+	panel._activate(BuildPanel.Target.TILE + 3)
+	assert_eq(panel.selected, K.ARMORER, "Płatnerz z podzakładki III")
+	panel._activate(BuildPanel.Target.TAB + BuildingTypes.Category.DEFENSE)
+	assert_eq(panel.age_tab, 0, "zmiana kategorii wraca do epoki I")
+	panel.free()
 	return true

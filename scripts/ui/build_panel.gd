@@ -4,12 +4,13 @@ extends Node2D
 ## i Wojsko: u góry zakładki kategorii (Umocnienia, Gospodarka, Wytwórcy, Wojsko), pod nimi
 ## kafelki budynków, niżej szczegóły zaznaczonego: rozmiar, stan, koszt i czas budowy, wymagana
 ## technologia i co budynek daje. Postaw zamyka panel i włącza stawianie wybranego budynku na
-## mapie, Zamknij wraca do mapy. Panel sam obsługuje dotyk.
+## mapie, Zamknij wraca do mapy. Panel sam obsługuje dotyk. W zakładce Wytwórcy (#464) po lewej stoją
+## podzakładki epok I, II i III: kafelki pokazują tylko wytwórców wybranej epoki (BuildConfig.FIRST_AGE).
 
 signal place_requested(kind: int)
 signal closed
 
-enum Target { NONE = -1, CLOSE = 1, PLACE = 2, TAB = 100, TILE = 200 }
+enum Target { NONE = -1, CLOSE = 1, PLACE = 2, TAB = 100, AGE_TAB = 150, TILE = 200 }
 
 const TAB_Y := ResearchPanel.TAB_Y
 const TAB_H := ResearchPanel.TAB_H
@@ -20,6 +21,11 @@ const GAP := ResearchPanel.GAP
 const DETAIL_Y := ResearchPanel.DETAIL_Y
 const DETAIL_LINES := ResearchPanel.DETAIL_LINES
 const LINE_STEP := PixelFont.LINE + 2
+## Podzakładki epok: kolumna przycisków I/II/III na lewo od kafelków, po jednym na rząd kafelków.
+const AGE_TAB_W := 16
+const AGE_TAB_CATEGORIES: Array[int] = [BuildingTypes.Category.PRODUCERS]
+## Napis w pustej podzakładce epoki (np. epoka II nie ma jeszcze własnych wytwórców).
+const EMPTY_AGE_LABEL := "Brak wytwórców tej epoki"
 const PLACE_LABEL := "Postaw"
 const CLOSE_LABEL := "Zamknij"
 ## Opisy budynków, których działania nie da się wyczytać z danych produkcji i rekrutacji.
@@ -33,6 +39,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.CHARCOAL_BURNER: "Od epoki III; węgiel idzie do Kopalni rudy",
 	BuildingTypes.Kind.ORE_MINE: "Od epoki III; żelazo dla ciężkich jednostek",
 	BuildingTypes.Kind.FORGE: "Od epoki III; broń z żelaza, bez żelaza stoi",
+	BuildingTypes.Kind.ARMORER: "Od epoki III; pancerze z żelaza i skóry",
 	BuildingTypes.Kind.WAREHOUSE: "Większy limit drewna, kamienia i żywności",
 	BuildingTypes.Kind.DRY_MOAT: "Rów: wróg idzie w nim 2× wolniej",
 	BuildingTypes.Kind.MOUND: "Wieża przy nim strzela dalej, strzelcy +1",
@@ -47,6 +54,8 @@ var economy: Economy
 var ruler_perk: int = RulerPerks.Perk.NONE
 var category := 0
 var selected := BuildingTypes.Kind.RAMPART
+## Wybrana podzakładka epoki (0 = I) w kategoriach z AGE_TAB_CATEGORIES.
+var age_tab := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 ## Element do podświetlenia przez mini-samouczek (#251): Target (zakładka TAB + i, kafelek TILE + i) albo NONE.
@@ -59,6 +68,7 @@ func open() -> void:
 	visible = true
 	_pressed = Target.NONE
 	category = maxi(0, BuildingTypes.category(selected))
+	age_tab = age_of(selected)
 
 
 func close() -> void:
@@ -69,6 +79,7 @@ func close() -> void:
 func select(kind: int) -> void:
 	selected = kind
 	category = maxi(0, BuildingTypes.category(kind))
+	age_tab = age_of(kind)
 
 
 func _process(_delta: float) -> void:
@@ -91,6 +102,45 @@ static func tab_rects(left: float, right: float) -> Array[Rect2]:
 	return out
 
 
+## Czy kategoria `cat` ma podzakładki epok.
+static func has_age_tabs(cat: int) -> bool:
+	return AGE_TAB_CATEGORIES.has(cat)
+
+
+## Epoka, od której budynek wchodzi do gry (0 = I).
+static func age_of(kind: int) -> int:
+	return int(BuildConfig.FIRST_AGE.get(kind, 0))
+
+
+## Rodzaje na kafelkach kategorii `cat`; w kategorii z podzakładkami tylko budynki epoki `age`.
+static func shown_kinds(cat: int, age: int) -> Array[int]:
+	var all := BuildingTypes.in_category(cat)
+	if not has_age_tabs(cat):
+		return all
+	var out: Array[int] = []
+	for kind in all:
+		if age_of(kind) == age:
+			out.append(kind)
+	return out
+
+
+## Lewa krawędź kafelków: w kategorii z podzakładkami za kolumną przycisków epok.
+static func grid_left(left: float, cat: int) -> float:
+	return left + AGE_TAB_W + GAP if has_age_tabs(cat) else left
+
+
+static func age_tab_rects(left: float) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in Ages.COUNT:
+		out.append(Rect2(left, GRID_Y + i * (TILE_H + GAP), AGE_TAB_W, TILE_H))
+	return out
+
+
+## Napis podzakładki: numer epoki rzymski („I”, „II”, „III”).
+static func age_tab_label(age: int) -> String:
+	return Ages.age_name(age).trim_prefix("Epoka ")
+
+
 static func tile_rects(left: float, right: float, count: int) -> Array[Rect2]:
 	var w := floorf((right - left - (TILE_COLS - 1) * GAP) / TILE_COLS)
 	var out: Array[Rect2] = []
@@ -109,22 +159,27 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.right_corner_rect(view, right)
 
 
-## Prostokąt elementu `t` przy pokazanej kategorii `shown`; pusty, gdy go nie ma.
-static func target_rect(t: int, view: Vector2, left: float, right: float, shown: int) -> Rect2:
+## Prostokąt elementu `t` przy pokazanej kategorii `shown` i podzakładce epoki `age`; pusty, gdy go nie ma.
+static func target_rect(t: int, view: Vector2, left: float, right: float, shown: int, age: int = 0) -> Rect2:
 	if t == Target.CLOSE:
 		return close_rect(view, right)
 	if t == Target.PLACE:
 		return place_rect(view, right)
 	if t >= Target.TILE:
-		var tiles := tile_rects(left, right, BuildingTypes.in_category(shown).size())
+		var tiles := tile_rects(grid_left(left, shown), right, shown_kinds(shown, age).size())
 		return tiles[t - Target.TILE] if t - Target.TILE < tiles.size() else Rect2()
+	if t >= Target.AGE_TAB:
+		if not has_age_tabs(shown):
+			return Rect2()
+		var ages := age_tab_rects(left)
+		return ages[t - Target.AGE_TAB] if t - Target.AGE_TAB < ages.size() else Rect2()
 	if t >= Target.TAB:
 		var tabs := tab_rects(left, right)
 		return tabs[t - Target.TAB] if t - Target.TAB < tabs.size() else Rect2()
 	return Rect2()
 
 
-static func target_at(p: Vector2, view: Vector2, left: float, right: float, shown: int) -> int:
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, shown: int, age: int = 0) -> int:
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
 	if place_rect(view, right).has_point(p):
@@ -132,7 +187,11 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, show
 	var tab := Hud.hit(tab_rects(left, right), p)
 	if tab >= 0:
 		return Target.TAB + tab
-	var tile := Hud.hit(tile_rects(left, right, BuildingTypes.in_category(shown).size()), p)
+	if has_age_tabs(shown):
+		var age_hit := Hud.hit(age_tab_rects(left), p)
+		if age_hit >= 0:
+			return Target.AGE_TAB + age_hit
+	var tile := Hud.hit(tile_rects(grid_left(left, shown), right, shown_kinds(shown, age).size()), p)
 	if tile >= 0:
 		return Target.TILE + tile
 	return Target.NONE
@@ -252,7 +311,7 @@ func _input(event: InputEvent) -> void:
 	if touch == null:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, category)
+	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, category, age_tab)
 	if touch.pressed:
 		_pressed = t
 		return
@@ -265,10 +324,16 @@ func _input(event: InputEvent) -> void:
 
 func _activate(t: int) -> void:
 	if t >= Target.TILE:
-		selected = BuildingTypes.in_category(category)[t - Target.TILE]
+		selected = shown_kinds(category, age_tab)[t - Target.TILE]
+	elif t >= Target.AGE_TAB:
+		age_tab = t - Target.AGE_TAB
+		var kinds := shown_kinds(category, age_tab)
+		if not kinds.is_empty():
+			selected = kinds[0]
 	elif t >= Target.TAB:
 		category = t - Target.TAB
-		selected = BuildingTypes.in_category(category)[0]
+		age_tab = 0
+		selected = shown_kinds(category, age_tab)[0]
 	elif t == Target.PLACE:
 		if BuildConfig.is_unlocked(selected, research):
 			visible = false
@@ -285,8 +350,15 @@ func _draw() -> void:
 	var tabs := tab_rects(content_left, content_right)
 	for i in tabs.size():
 		Hud.paint_button(self, tabs[i], BuildingTypes.CATEGORY_NAMES[i], i == category or _pressed == Target.TAB + i, false)
-	var kinds := BuildingTypes.in_category(category)
-	var tiles := tile_rects(content_left, content_right, kinds.size())
+	if has_age_tabs(category):
+		var ages := age_tab_rects(content_left)
+		for i in ages.size():
+			Hud.paint_button(self, ages[i], age_tab_label(i), i == age_tab or _pressed == Target.AGE_TAB + i, false)
+	var kinds := shown_kinds(category, age_tab)
+	var left := grid_left(content_left, category)
+	if kinds.is_empty():
+		PixelFont.draw_text(self, Vector2(left, GRID_Y + 3), EMPTY_AGE_LABEL, Palette.THATCH[2])
+	var tiles := tile_rects(left, content_right, kinds.size())
 	for i in kinds.size():
 		var locked := not BuildConfig.is_unlocked(kinds[i], research)
 		Hud.paint_button(self, tiles[i], BuildingTypes.SHORT_NAMES[kinds[i]],
@@ -301,6 +373,6 @@ func _draw() -> void:
 	var can_place := BuildConfig.is_unlocked(selected, research)
 	Hud.paint_button(self, place_rect(view, content_right), PLACE_LABEL, _pressed == Target.PLACE, not can_place)
 	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
-	var hint := target_rect(hint_target, view, content_left, content_right, category)
+	var hint := target_rect(hint_target, view, content_left, content_right, category, age_tab)
 	if hint.has_area():
 		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
