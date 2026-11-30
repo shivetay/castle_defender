@@ -60,6 +60,8 @@ wojska 63 ms (było 165). Kredyty po serii zapisów są identyczne jak przed zmi
 - Zaostrzenie reguły stanu nie obejmuje już samo starych zamków przy ich następnym zapisie. Trzeba to zaplanować
   w migracji takiej reguły.
 - Nowe sprawdzenie w wyzwalaczu zapisu zamku musi podać części `data`, od których zależy, jeśli ma się pomijać.
+- `check_castle_resources` polega na kolejności wyzwalaczy BEFORE. Pilnuje jej test w `castle_push_skip_test.sql`: oba
+  wyzwalacze stanu muszą być włączone i mieć nazwy przed `castles_resources`.
 - Po wgraniu (za zgodą właścicielki) trzeba zmierzyć `UPDATE castles` na stagingu (`pg_stat_statements`).
 
 ## Dotknięte notatki

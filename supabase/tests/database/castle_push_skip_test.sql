@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(16);
+select plan(18);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000483a1');
 update public.players set rating = 0, age = 0 where id = '00000000-0000-0000-0000-0000000483a1';
@@ -54,6 +54,22 @@ $$;
 create function pg_temp.as_a() returns void language sql as $$
   select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000483a1", "role": "authenticated"}', true)
 $$;
+
+-- ---- kolejność wyzwalaczy: stan zamku sprawdzają wyzwalacze przed bilansem surowców ----
+-- `check_castle_resources` nie sprawdza stanu zamku, bo robią to wcześniej `castles_check_army` i
+-- `castles_check_buildings` (BEFORE, kolejność nazw). Usunięcie, wyłączenie albo przemianowanie ich za
+-- `castles_resources` wymaga przywrócenia sprawdzenia stanu w `check_castle_resources` (ADR 0036).
+select is((select count(*)::integer from pg_trigger t
+    where t.tgrelid = 'public.castles'::regclass and not t.tgisinternal and t.tgenabled = 'O'
+      and t.tgname in ('castles_check_army', 'castles_check_buildings')
+      and t.tgname collate "C" < 'castles_resources'
+      and (t.tgtype & 2) <> 0 and (t.tgtype & 4) <> 0 and (t.tgtype & 16) <> 0
+      and t.tgfoid in ('private.check_castle_army'::regproc, 'private.check_castle_buildings'::regproc)),
+  2, 'stan zamku sprawdzają włączone wyzwalacze BEFORE INSERT/UPDATE przed castles_resources');
+select is((select t.tgenabled::text from pg_trigger t
+    where t.tgrelid = 'public.castles'::regclass and t.tgname = 'castles_resources'
+      and t.tgfoid = 'private.check_castle_resources'::regproc and (t.tgtype & 2) <> 0),
+  'O', 'castles_resources: włączony wyzwalacz BEFORE z bilansem surowców');
 
 -- ---- INSERT: pełne sprawdzenie ----
 set local role authenticated;
