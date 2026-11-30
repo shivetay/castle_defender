@@ -20,7 +20,8 @@ func test_config_is_consistent() -> bool:
 		var producer: String = row[0]
 		assert_true(GoodsConfig.PRODUCERS.has(producer), "%s na liście wytwórców" % producer)
 		assert_true(GoodsConfig.PRODUCER_NAMES.has(producer), "%s ma nazwę" % producer)
-		assert_true(int(row[1]) >= 1 and int(row[1]) <= BuildingTypes.MAX_LEVEL, "%s: poziom 1–5" % producer)
+		# próg poziomu narastająco 1–15: Strzałmistrz robi żelazne groty i bełty od 11 (III.1, #465)
+		assert_true(int(row[1]) >= 1 and int(row[1]) <= Ages.MAX_TOTAL_LEVEL, "%s: poziom 1–15" % producer)
 		assert_true(not (row[5] as Dictionary).is_empty() or not (row[6] as Dictionary).is_empty(), "%s coś daje" % producer)
 		for good: int in (row[4] as Dictionary).keys() + (row[5] as Dictionary).keys():
 			assert_true(good >= 0 and good < GoodsConfig.count(), "%s: znany towar" % producer)

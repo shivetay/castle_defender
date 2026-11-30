@@ -40,6 +40,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.ORE_MINE: "Od epoki III; żelazo dla ciężkich jednostek",
 	BuildingTypes.Kind.FORGE: "Od epoki III; broń z żelaza, bez żelaza stoi",
 	BuildingTypes.Kind.ARMORER: "Od epoki III; pancerze z żelaza i skóry",
+	BuildingTypes.Kind.CROSSBOW_WORKSHOP: "Od epoki III; kusze z drewna, żelaza i cięciwy",
 	BuildingTypes.Kind.WAREHOUSE: "Większy limit drewna, kamienia i żywności",
 	BuildingTypes.Kind.DRY_MOAT: "Rów: wróg idzie w nim 2× wolniej",
 	BuildingTypes.Kind.MOUND: "Wieża przy nim strzela dalej, strzelcy +1",
@@ -215,8 +216,11 @@ static func describe(kind: int) -> String:
 			if row[0] == producer:
 				for good: int in row[5] as Dictionary:
 					var name := GoodsConfig.NAMES[good]
+					# ten sam towar z innego przepisu (np. strzały z żelaznym grotem, #465) już jest na liście
+					if goods.has(name):
+						continue
 					if int(row[1]) > 1:
-						name += " (poz. %d)" % int(row[1])
+						name += " (poz. %s)" % Ages.short_level(int(row[1]))
 					if not goods.has(name):
 						goods.append(name)
 		parts.append("Robi: " + ", ".join(goods))

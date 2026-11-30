@@ -3,7 +3,7 @@ extends RefCounted
 ## Drzewko technologii MVP (#12): 34 z 131 technologii z notatki, S3, G5 Młyn wodny (#388), 8 technologii perków władcy (#308,
 ## RulerPerks.LINES), O25 Wysunięte straże (#342, strefa obrony), technologie Obrony O5–O10 (#442, epoka II i III;
 ## działają O5 Hurdycje i O6 Blanki i krenelaż w bitwie, a efekty O7–O10 wejdą w ich ticketach z #103, ADR 0026)
-## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48 (Kuźnia od #463), A49 (Płatnerz od #464), A50–A51, A8 Kusza z korbą
+## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48 (Kuźnia od #463), A49 (Płatnerz od #464), A50–A51, A8 Kusza z korbą (Warsztat kuszniczy od #465)
 ## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); ich efekty wejdą w osobnych ticketach;
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
@@ -47,7 +47,7 @@ const TECHS: Array = [
 	["A49", "Płatnerstwo", Branch.ATTACK, 2, false, ["A48"], "budynek Płatnerz: kolczugi i zbroje płytowe z żelaza"],
 	["A50", "Szermierka z puklerzem", Branch.ATTACK, 2, false, ["A48"], "jednostka Puklerznik (efekt wkrótce)"],
 	["A51", "Rycerstwo", Branch.ATTACK, 2, false, ["A49", "A22"], "jednostka Rycerz konny (efekt wkrótce)"],
-	["A8", "Kusza z korbą", Branch.ATTACK, 2, false, ["A2", "A48"], "jednostka Kusznik (efekt wkrótce)"],
+	["A8", "Kusza z korbą", Branch.ATTACK, 2, false, ["A2", "A48"], "budynek Warsztat kuszniczy, jednostka Kusznik (efekt wkrótce)"],
 	["A11", "Pozorowany odwrót", Branch.ATTACK, 2, false, ["A7"], "manewr Fałszywy atak"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "perk władcy: +10% obrażeń w ataku, wyklucza inne perki"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "perk władcy: Zdobywca i +15% łupu z PvP"],

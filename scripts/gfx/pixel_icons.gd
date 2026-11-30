@@ -61,7 +61,8 @@ const UNITS: Array = [
 ## wyprawiona skóra, kość, ścięgna, pióra, len, zbroja skórzana, przeszywanica, tarcza, mokre skóry,
 ## włócznia, oszczep, kopia, topór kamienny, cięciwa, łuk, łuk refleksyjny, strzały, siodło,
 ## uprząż, smoła, koń, węgiel drzewny (grudy) i żelazo (sztaba), #462, miecz i halabarda, #463,
-## kolczuga (plecionka z rękawami) i zbroja płytowa (napierśnik z hełmem), #464.
+## kolczuga (plecionka z rękawami) i zbroja płytowa (napierśnik z hełmem), #464, kusza (łuczysko na łożu)
+## i bełty (dwa krótkie bełty z grotami), #465.
 const GOODS: Array = [
 	["l...l", "lllll", ".lwl.", "lllll", "l...l"],
 	["wwww.", "wllww", "wlllw", "wwllw", ".wwww"],
@@ -91,6 +92,8 @@ const GOODS: Array = [
 	["...SL", "..kLL", ".k...", "k....", "....."],
 	["LSLSL", "SLSLS", ".SLS.", ".LSL.", ".SLS."],
 	[".LLL.", "..S..", "LLLLL", ".LLS.", ".LSS."],
+	["SLLLS", ".tmt.", "..m..", "..m..", ".kk.."],
+	[".L.L.", ".w.w.", ".w.w.", ".w.w.", "tt.tt"],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),

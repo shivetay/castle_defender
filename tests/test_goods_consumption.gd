@@ -5,6 +5,8 @@ extends TestCase
 ## rachunku serwera (jedno wyjście przepisu z wejściami, wejścia od wcześniejszych wytwórców).
 
 const MIGRATION := "res://supabase/migrations/20261130200000_goods_consumption.sql"
+## Najnowsza wersja `private.goods_recipe_inputs` i `private.goods_balance` (#465: kusza, żelazne strzały i bełty).
+const RECIPES_MIGRATION := "res://supabase/migrations/20261130210000_crossbow_workshop.sql"
 
 
 ## {towar: ilość} jak w migracji: klucze rosnąco, np. {"6": 1, "8": 1}, pusty słownik to {}.
@@ -49,7 +51,7 @@ func test_trap_goods_match_game() -> bool:
 
 
 func test_recipe_inputs_match_game() -> bool:
-	var sql := FileAccess.get_file_as_string(MIGRATION)
+	var sql := FileAccess.get_file_as_string(RECIPES_MIGRATION)
 	var inputs: Array = []
 	for row: Array in GoodsConfig.RECIPES:
 		inputs.append(row[4])
@@ -61,7 +63,8 @@ func test_recipe_inputs_match_game() -> bool:
 
 
 ## Serwer zakłada, że przepis z wejściami towarów ma jedno wyjście towaru i że jego wejścia robią tylko wcześniejsze
-## przepisy (kolejność GoodsConfig.PRODUCERS), więc liczy łańcuch od końca w jednym przebiegu.
+## przepisy (kolejność GoodsConfig.RECIPES), więc liczy łańcuch od końca w jednym przebiegu. Kolejność wytwórców
+## (GoodsConfig.PRODUCERS) nie musi się z nią zgadzać: żelazne przepisy Strzałmistrza (#465) są dopisane na końcu.
 func test_chain_fits_server_rules() -> bool:
 	for i in GoodsConfig.RECIPES.size():
 		var row: Array = GoodsConfig.RECIPES[i]
@@ -75,10 +78,6 @@ func test_chain_fits_server_rules() -> bool:
 					assert_true(j < i, "towar %d dla przepisu %d robi wcześniejszy przepis %d" % [good, i, j])
 		var producer: String = row[0]
 		assert_true(GoodsConfig.PRODUCERS.has(producer), "wytwórca %s w kolejności" % producer)
-	for i in GoodsConfig.RECIPES.size() - 1:
-		var a: int = GoodsConfig.PRODUCERS.find(GoodsConfig.RECIPES[i][0])
-		var b: int = GoodsConfig.PRODUCERS.find(GoodsConfig.RECIPES[i + 1][0])
-		assert_true(a <= b, "przepisy %d i %d w kolejności wytwórców" % [i, i + 1])
 	return true
 
 

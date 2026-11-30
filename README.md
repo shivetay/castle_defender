@@ -198,8 +198,8 @@ w sekcji „Następny etap”.
   1/5 epoki III (narastająco 11, jak Młyn w epoce II): Węglarz za 2560/640/640, Kopalnia za 3200/1280/960
   (Dr/Ka/Ży). Opis budynku podaje zużycie („Zużywa: 51 Dr/h”), a kolejka pisze „nowy” zamiast „poz. II.5→III.1”
   (także przy Młynie). Węglarz jest z drewna, Kopalnia z kamienia. Rysunki w `scripts/gfx/age_iii_building_art.gd`,
-  inny na każdym poziomie i w 4 stanach. Żelazo zużywają Kuźnia (#463) i Płatnerz (#464); Warsztat kuszniczy
-  wejdą w kolejnych ticketach z #93. Migracja `iron_producers` uczy serwer nowych budynków, towarów i zużycia.
+  inny na każdym poziomie i w 4 stanach. Żelazo zużywają Kuźnia (#463), Płatnerz (#464), Warsztat kuszniczy
+  i Strzałmistrz od III.1 (#465). Migracja `iron_producers` uczy serwer nowych budynków, towarów i zużycia.
 - **Kuźnia** (#463, liczby tymczasowe): wytwórca epoki III po A48 Kowalstwo (zakładka Wytwórcy, 2×2, z kamienia,
   bez wymagań terenu). Robi tylko broń z żelaza: miecz (1 żelazo + 1 Dr) i halabardę (1 żelazo + 3 Dr), każdy
   8–12 sztuk na godzinę na III.1–III.5; poziom tylko przyspiesza, oba przepisy działają od III.1. Bez żelaza albo
@@ -218,6 +218,16 @@ w sekcji „Następny etap”.
   Zakładka Wytwórcy ma podzakładki epok I, II i III (kolumna przycisków po lewej): kafelki pokazują tylko wytwórców
   wybranej epoki, a epoka II, która nie ma jeszcze własnych wytwórców, pisze „Brak wytwórców tej epoki”. Migracja
   `armorer` uczy serwer Płatnerza i 28 towarów.
+- **Warsztat kuszniczy** (#465, liczby tymczasowe): wytwórca epoki III po A8 Kusza z korbą (zakładka Wytwórcy,
+  podzakładka III za Płatnerzem, 2×2, z kamienia, bez wymagań terenu). Robi kuszę z 2 Dr, 1 żelaza i 1 cięciwy,
+  8–12 sztuk na godzinę na III.1–III.5. Bez żelaza albo cięciwy produkcja stoi, pełna zbrojownia też ją zatrzymuje.
+  Stawia się go od razu na III.1 za 3200/1920/960 (Dr/Ka/Ży), 55 s poziomu bazowego. Strzałmistrz od III.1 dostaje
+  dwa przepisy obok kościanego: strzały z żelaznym grotem (1 Dr + 1 żelazo + 2 pióra → 10 strzał) i bełty
+  (1 Dr + 1 żelazo + 1 pióro → 10 bełtów), oba po ok. 25 cykli na godzinę, czyli ok. 25 żelaza na godzinę na przepis
+  (więcej, niż daje jedna Kopalnia). Kusze i bełty leżą w zbrojowni z ikonami; Kusznik ich jeszcze nie zużywa (#467),
+  a wieże dalej strzelają strzałami (kara bez bełtów: #504). Rysunek w `scripts/gfx/age_iii_building_art.gd`: ława
+  z kuszą i szpula cięciwy, inny na każdym poziomie i w 4 stanach. Migracja `crossbow_workshop` uczy serwer warsztatu,
+  nowych przepisów Strzałmistrza i 30 towarów.
 - Manewry i zadania obrony epok II–III (#106, ADR 0030, część): manewr Osłona (epoka II, A21 Ściana tarcz,
   piechota) idzie przy wskazanym oddziale tempem wolniejszego i bierze strzały wież i strzelców celujących do 2 kratek
   od niej; Fałszywy atak (epoka III, nowa A11 Pozorowany odwrót) walczy 15 s pod wskazanym odcinkiem i wraca na start,
@@ -1177,6 +1187,10 @@ Serwer liczy zużycie towarów (#493, ADR 0035): zapis zamku z jednostkami albo 
 `trap_no_goods`) albo z towarem bez zużycia wejść, np. bronią bez żelaza (`goods_no_inputs`), dostaje PT422.
 Migracja `goods_consumption` jest na projekcie `castle_defender` (30.11.2026, za zgodą właścicielki, numer w historii
 jak w pliku); zmienia tylko serwer, więc starszy klient działa dalej.
+Warsztat kuszniczy (#465) jest w kodzie. Migrację `crossbow_workshop` wgrywa właścicielka przy wydaniu, przed
+klientem z #465 (nowy klient zapisuje 30 towarów i budynek 38); starszy klient z 22–28 towarami działa dalej.
+Bilans zużycia towarów z #493 liczy też kusze (żelazo i cięciwa) oraz żelazne strzały i bełty (żelazo i pióra).
+Wydanie dostaje nowy `sim_version`.
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).

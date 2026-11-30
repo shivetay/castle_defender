@@ -51,7 +51,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[27]) || 1001)))), 'goods_over_capacity', 'zbroje ponad zbrojownię odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[26])))))), 28, 'zapas starszego klienta: 28 towarów');
+    to_jsonb(array_fill(3, array[26])))))), 30, 'zapas starszego klienta: wszystkie towary (30 od #465)');
 select is((select array[min(rate) filter (where good = 26), min(rate) filter (where good = 27)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 37, 13, 0, 0, 2, 2]]}}')),
   '{10, 10}'::bigint[], 'tempo Płatnerza III.3: 10 kolczug i 10 zbroi na godzinę');
