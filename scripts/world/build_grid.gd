@@ -355,6 +355,13 @@ func watchtower_spot(max_ring: int) -> Rect2i:
 	var id := manor_id()
 	var around := Rect2i(terrain.center(), Vector2i.ONE) if id == 0 else buildings[id]
 	var kind := BuildingTypes.Kind.WATCHTOWER
+	var spot := _clear_spot_around(around, kind, max_ring)
+	return spot if spot.has_area() else spot_around(around, kind, max_ring)
+
+
+## Pierwszy wolny prostokąt dla `kind` na pierścieniach wokół `around` (od 2. pierścienia, kolejność jak
+## w spot_around), wokół którego w pasie 1 kratki nie stoi żaden budynek. Pusty prostokąt, gdy brak.
+func _clear_spot_around(around: Rect2i, kind: int, max_ring: int) -> Rect2i:
 	for r in range(2, mini(max_ring, terrain.size) + 1):
 		var ring := around.grow(r)
 		for y in range(ring.position.y, ring.end.y):
@@ -364,7 +371,7 @@ func watchtower_spot(max_ring: int) -> Rect2i:
 				var rect := placement_for(Vector2i(x, y), kind)
 				if rect.has_area() and _clear_around(rect):
 					return rect
-	return spot_around(around, kind, max_ring)
+	return Rect2i()
 
 
 ## Id Targu (#408) albo 0, gdy go nie ma.
@@ -376,14 +383,20 @@ func market_id() -> int:
 
 
 ## Miejsce na Targ (#408): najbliższy wolny prostokąt 4×4 wokół Dworu (albo środka mapy, gdy Dworu nie ma),
-## w stałej kolejności pierścieni (spot_around), najdalej `max_ring` kratek. Pusty prostokąt, gdy brak.
-## Tak samo w nowej grze i w starym zapisie bez Targu, więc ten sam zamek dostaje zawsze to samo miejsce.
-## Kratki z pułapkami (trap_cells, #341) omija jak każdy budynek (placement_for).
+## w stałej kolejności pierścieni, najdalej `max_ring` kratek, z kratką wolnego pola dookoła (#479), żeby nie
+## przylegał do Dworu, donżonu ani Strażnicy. Gdy takiego nie ma, najbliższy wolny bez odstępu (spot_around).
+## Pusty prostokąt, gdy brak. Tak samo w nowej grze i w starym zapisie bez Targu, więc ten sam zamek dostaje
+## zawsze to samo miejsce. Kratki z pułapkami (trap_cells, #341) omija jak każdy budynek (placement_for).
 func market_spot(max_ring: int) -> Rect2i:
 	var id := manor_id()
+	var kind := BuildingTypes.Kind.MARKET
+	var around := Rect2i(terrain.center(), Vector2i.ONE) if id == 0 else buildings[id]
+	var spot := _clear_spot_around(around, kind, max_ring)
+	if spot.has_area():
+		return spot
 	if id == 0:
-		return spot_near(terrain.center(), BuildingTypes.Kind.MARKET, max_ring)
-	return spot_around(buildings[id], BuildingTypes.Kind.MARKET, max_ring)
+		return spot_near(terrain.center(), kind, max_ring)
+	return spot_around(around, kind, max_ring)
 
 
 ## Stawia brakujący Targ (#408) na market_spot: w nowej grze po Strażnicy, w starym zapisie przy wczytaniu
