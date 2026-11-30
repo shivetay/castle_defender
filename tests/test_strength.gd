@@ -152,6 +152,8 @@ func test_bot_defense() -> bool:
 const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_strength.sql"
 ## Umocnienia do poziomu 15 (#262, #104) liczy najnowsza wersja `private.defense_strength`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
+## Najnowsze tabele jednostek (#466: Pawężnik i Halabardnik, ADR 0036).
+const UNITS_MIGRATION := "res://supabase/migrations/20261130220000_halberdier_pavisier.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
 ## budynki na terenie z seeda 1337, oddziały ze złymi wpisami (powtórzone id, zły rodzaj, liczba ponad
@@ -192,8 +194,9 @@ func test_server_weights_match_game() -> bool:
 	var garrison := str(Strength.unit_powers(BattleConfig.GARRISON_HP_PERCENT))
 	var forts := str(Strength.fort_powers())
 	var traps := str(Strength.TRAP_POWER)
-	assert_true(sql.contains("UNIT_POWER = " + unit) and sql.contains("array" + unit), "siła jednostek")
-	assert_true(sql.contains("GARRISON_UNIT_POWER = " + garrison) and sql.contains("array" + garrison),
+	var units_sql := FileAccess.get_file_as_string(UNITS_MIGRATION)
+	assert_true(units_sql.contains("UNIT_POWER = " + unit) and units_sql.contains("array" + unit), "siła jednostek")
+	assert_true(units_sql.contains("GARRISON_UNIT_POWER = " + garrison) and units_sql.contains("array" + garrison),
 			"siła jednostek w garnizonie")
 	assert_true(sql.contains("TRAP_POWER = " + traps) and sql.contains("array" + traps), "siła pułapek")
 	var balance := FileAccess.get_file_as_string(BALANCE_MIGRATION)
@@ -202,9 +205,10 @@ func test_server_weights_match_game() -> bool:
 	assert_true(K.RAMPART == 0 and K.TOWER == 3 and sql.contains("between 0 and 3"), "rodzaje umocnień w SQL")
 	assert_true(balance.contains("fort_power[b.kind * %d + least(b.lv, %d)]" % [BattleConfig.LEVEL_HP_PERCENT.size(),
 			BattleConfig.LEVEL_HP_PERCENT.size()]), "poziomy w tablicy umocnień")
-	assert_true(balance.contains("array" + unit) and balance.contains("array" + garrison) and balance.contains("array" + traps),
-			"nowa wersja funkcji ma te same wagi jednostek i pułapek")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "rodzaje jednostek")
+	assert_true(units_sql.contains("array" + unit) and units_sql.contains("array" + garrison)
+			and units_sql.contains("array" + traps) and units_sql.contains("array" + forts),
+			"nowa wersja funkcji ma te same wagi jednostek, pułapek i umocnień")
+	assert_true(units_sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "rodzaje jednostek")
 	assert_true(sql.contains("between 0 and %d" % (TrapConfig.count() - 1)), "rodzaje pułapek")
 	assert_true(sql.contains("SQUAD_SIZE = %d" % RecruitmentConfig.SQUAD_SIZE), "rozmiar oddziału")
 	assert_true(sql.contains("GARRISON_TASK = %d" % T.GARRISON) and sql.contains("o.task = %d" % T.GARRISON),

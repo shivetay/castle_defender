@@ -106,6 +106,8 @@ static func defender_morale_bonus(research: Research) -> int:
 const RANGED_MIN_RANGE := 3
 ## Tarczownik: ściana tarcz, −40% obrażeń od strzał dla siebie i sąsiadów (do 1 kratki).
 const SHIELD_WALL_PERCENT := 60
+## Jednostki ze ścianą tarcz: Tarczownik i jego następca Pawężnik z pawężą (#466, ADR 0036).
+const SHIELD_WALL_UNITS: Array[int] = [UnitTypes.Unit.SHIELDBEARER, UnitTypes.Unit.PAVISIER]
 ## Drużynnik w przeszywanicy: −25% obrażeń wręcz.
 const GAMBESON_MELEE_PERCENT := 75
 ## Kopijnik: szarża, ×2 obrażeń w pierwszym uderzeniu.

@@ -13,6 +13,8 @@ const MIGRATIONS_DIR := "res://supabase/migrations"
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
 ## Najnowsze przepisy i liczba towarów (#465: kusze z Warsztatu kuszniczego, żelazne groty i bełty).
 const GOODS_MIGRATION := "res://supabase/migrations/20261130210000_crossbow_workshop.sql"
+## Najnowsze tabele jednostek (#466: Pawężnik i Halabardnik, ADR 0036).
+const UNITS_MIGRATION := "res://supabase/migrations/20261130220000_halberdier_pavisier.sql"
 
 
 func _sql() -> String:
@@ -93,9 +95,10 @@ func test_research_time_matches_game() -> bool:
 
 func test_unit_rules_match_game() -> bool:
 	var sql := _sql()
+	var units_sql := FileAccess.get_file_as_string(UNITS_MIGRATION)
 	var rules := _unit_rules()
-	assert_true(sql.contains("UNIT_RULES = " + rules), "jednostki w komentarzu")
-	assert_true(sql.contains("select '" + rules + "'::jsonb"), "jednostki w funkcji")
+	assert_true(units_sql.contains("UNIT_RULES = " + rules), "jednostki w komentarzu")
+	assert_true(units_sql.contains("select '" + rules + "'::jsonb"), "jednostki w funkcji")
 	assert_true(sql.contains("SQUAD_SIZE = %d" % RecruitmentConfig.SQUAD_SIZE), "rozmiar oddziału")
 	var era := str(UnitTypes.ERA_I_ONLY)
 	assert_true(sql.contains("ERA_I_ONLY = " + era), "jednostki tylko na epokę I w komentarzu")
@@ -106,7 +109,7 @@ func test_unit_rules_match_game() -> bool:
 ## Czas szkolenia na serwerze (najnowsze `private.train_ms`, #387, #104 w BALANCE_MIGRATION) to
 ## RecruitmentConfig.train_ms dla każdej jednostki i poziomu 1–15 (wyższe jak 15).
 func test_train_time_matches_game() -> bool:
-	var sql := FileAccess.get_file_as_string(BALANCE_MIGRATION)
+	var sql := FileAccess.get_file_as_string(UNITS_MIGRATION)
 	var times := str(RecruitmentConfig.TRAIN_TIME_S)
 	var speed := str(RecruitmentConfig.TRAINING_SPEED_PERCENT)
 	assert_true(sql.contains("TRAIN_TIME_S = " + times), "czasy w komentarzu")

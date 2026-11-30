@@ -7,6 +7,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261130200000_goods_consumption.sql"
 ## Najnowsza wersja `private.goods_recipe_inputs` i `private.goods_balance` (#465: kusza, żelazne strzały i bełty).
 const RECIPES_MIGRATION := "res://supabase/migrations/20261130210000_crossbow_workshop.sql"
+## Najnowsze tabele jednostek (#466: Pawężnik i Halabardnik, ADR 0036).
+const UNITS_MIGRATION := "res://supabase/migrations/20261130220000_halberdier_pavisier.sql"
 
 
 ## {towar: ilość} jak w migracji: klucze rosnąco, np. {"6": 1, "8": 1}, pusty słownik to {}.
@@ -27,7 +29,7 @@ static func _list(items: Array) -> String:
 
 
 func test_unit_goods_match_game() -> bool:
-	var sql := FileAccess.get_file_as_string(MIGRATION)
+	var sql := FileAccess.get_file_as_string(UNITS_MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
 	var costs: Array = []
 	for unit in UnitTypes.count():

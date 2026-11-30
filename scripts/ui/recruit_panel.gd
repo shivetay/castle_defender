@@ -49,9 +49,10 @@ const NEW_SQUAD_LABEL := "Nowy"
 const BUTTON_SIZE := Vector2(40, 12)
 const BUTTON_GAP := 3
 ## Pasek zapasu zbrojowni: 2 rzędy po linii fontu, komórka to ikona 5 px, 1 px odstępu,
-## liczba do 3 cyfr (11 px) i 3 px przerwy.
+## liczba do 3 cyfr (11 px) i 1 px przerwy: przy 320 px mieści 9 kolumn, czyli 18 towarów jednostek (#466).
 const STOCK_ROWS := 2
-const STOCK_CELL_W := 20
+const STOCK_CELL_W := 18
+const STOCK_GAP := 1
 const TRAIN_LABEL := "Szkol"
 const INFO_LABEL := "Opis"
 const COST_LABEL := "Koszt"
@@ -139,15 +140,21 @@ static func recruits_now(kind: int, r: Recruitment, g: BuildGrid, res: Research,
 
 
 ## Jednostki do szkolenia w budynku `kind` (wszystkie przy -1). Jednostki epoki I bez wymagań
-## (Chłop) stoją na początku listy, bo od nich zaczyna się gra.
+## (Chłop) stoją na początku listy, bo od nich zaczyna się gra. Następca z ewolucji (ADR 0036) stoi
+## zaraz za jednostką, którą zastępuje, więc zajmuje jej miejsce na liście.
 static func units_for(kind: int) -> Array[int]:
 	var out: Array[int] = []
 	for unit: int in UnitTypes.ERA_I_ONLY:
 		if kind < 0 or UnitTypes.building(unit) == kind:
 			out.append(unit)
 	for unit in UnitTypes.count():
-		if not UnitTypes.ERA_I_ONLY.has(unit) and (kind < 0 or UnitTypes.building(unit) == kind):
-			out.append(unit)
+		if UnitTypes.ERA_I_ONLY.has(unit) or UnitTypes.predecessor(unit) >= 0:
+			continue
+		var next := unit
+		while next >= 0:
+			if kind < 0 or UnitTypes.building(next) == kind:
+				out.append(next)
+			next = UnitTypes.successor(next)
 	return out
 
 
@@ -316,14 +323,14 @@ static func stock_strip(g: Goods, cells: int, missing: Dictionary = {}) -> Array
 ## Pozycje komórek paska zapasu (lewy górny róg linii), wierszami od lewej; zajęte kolumny stoją
 ## na środku paska (w całych pikselach).
 static func stock_cells(r: Rect2, count: int) -> Array[Vector2]:
-	var cols := int((r.size.x + 3) / STOCK_CELL_W) if r.has_area() else 0
+	var cols := int((r.size.x + STOCK_GAP) / STOCK_CELL_W) if r.has_area() else 0
 	var out: Array[Vector2] = []
 	var n := mini(count, cols * STOCK_ROWS)
 	if n == 0:
 		return out
 	@warning_ignore("integer_division")
 	var used := mini(cols, (n + STOCK_ROWS - 1) / STOCK_ROWS)
-	var x0 := r.position.x + floorf((r.size.x - (used * STOCK_CELL_W - 3)) / 2.0)
+	var x0 := r.position.x + floorf((r.size.x - (used * STOCK_CELL_W - STOCK_GAP)) / 2.0)
 	for i in n:
 		@warning_ignore("integer_division")
 		out.append(Vector2(x0 + (i % used) * STOCK_CELL_W, r.position.y + (i / used) * PixelFont.LINE))
@@ -547,6 +554,8 @@ static func state_text(r: Recruitment, unit: int, g: BuildGrid, res: Research, c
 			return TechTree.age_label(UnitTypes.age(unit))
 		Recruitment.Result.ERA_PASSED:
 			return "tylko epoka I"
+		Recruitment.Result.EVOLVED:
+			return "→ %s" % UnitTypes.SHORT_NAMES[UnitTypes.successor(unit)]
 		Recruitment.Result.NEEDS_TECH:
 			return "zbadaj %s" % UnitTypes.required_tech(unit)
 		Recruitment.Result.NO_BUILDING:
@@ -694,7 +703,7 @@ func _draw_stock(view: Vector2) -> void:
 		return
 	if _pressed == Target.STOCK:
 		draw_rect(r, Palette.WOOD[1])
-	var cols := int((r.size.x + 3) / STOCK_CELL_W)
+	var cols := int((r.size.x + STOCK_GAP) / STOCK_CELL_W)
 	var missing := Recruitment.missing_goods(selected, goods) if units().has(selected) else {}
 	var strip := stock_strip(goods, cols * STOCK_ROWS, missing)
 	var cells := stock_cells(r, strip.size())

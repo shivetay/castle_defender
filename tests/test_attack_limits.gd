@@ -8,6 +8,8 @@ const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
+## Najnowsze tabele jednostek (#466: Pawężnik i Halabardnik, ADR 0036).
+const UNITS_MIGRATION := "res://supabase/migrations/20261130220000_halberdier_pavisier.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
@@ -33,8 +35,9 @@ func _grid(manor: int) -> BuildGrid:
 func test_server_constants_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UPKEEP = %s" % str(UnitTypes.UPKEEP)), "utrzymanie jednostek")
-	assert_true(sql.contains("array%s" % str(UnitTypes.UPKEEP)), "tabela w private.unit_upkeep")
+	var units_sql := FileAccess.get_file_as_string(UNITS_MIGRATION)
+	assert_true(units_sql.contains("UPKEEP = %s" % str(UnitTypes.UPKEEP)), "utrzymanie jednostek")
+	assert_true(units_sql.contains("array%s" % str(UnitTypes.UPKEEP)), "tabela w private.unit_upkeep")
 	assert_true(sql.contains("ARMY_PER_MANOR_LEVEL = %d" % RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0]), "miejsca za Dwór")
 	assert_true(sql.contains("ARMY_PER_BARRACKS_LEVEL = %d" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL),
 			"miejsca za Koszary")
