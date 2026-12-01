@@ -86,7 +86,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| — | — | brak |
+| `20261202090000_client_errors` | #548 (#500) | niewgrana. Razem z nią wdrożyć Edge Function `client_errors` (`supabase functions deploy client_errors`); potem `get_advisors` i `client_errors_test.sql` na projekcie w transakcji, która się cofa. Po wgraniu usuń wiersz |
 
 Stan na 2026-12-01, po wgraniu `20261201235000_castle_doctrine`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 

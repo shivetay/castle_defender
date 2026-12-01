@@ -46,8 +46,8 @@ w [[ADR/0039-retencja-danych-atakow|ADR 0039]].
 ## Konsekwencje
 
 - Panel dostaje stronę `/admin/bledy` (castle_defender_admin#9) na RLS i RPC z tego repo, bez `service_role`.
-- Edge Function `client_errors` i migrację wgrywa właścicielka. Do tego czasu klient dostaje 404, a raporty wracają
-  do kolejki i z czasem odpadają.
+- Edge Function `client_errors` i migrację wgrywa właścicielka. Do tego czasu klient dostaje 404 i odrzuca paczkę
+  jak każde inne odrzucenie 4xx (bez ponawiania), więc raporty z tego okresu przepadają.
 - Bez `debug/settings/gdscript/always_track_call_stacks` stosy w wydaniu mają tylko miejsce błędu. Włączenie tej
   opcji to zmiana `project.godot` za zgodą właścicielki.
 - Formularz „Bezpieczeństwo danych” w Google Play musi wymienić dane diagnostyczne (raporty błędów).

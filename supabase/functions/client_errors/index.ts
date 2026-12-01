@@ -43,6 +43,11 @@ Deno.serve(async (req) => {
     return json({ error: "unauthorized" }, 401);
   }
 
+  // najpierw zadeklarowany rozmiar, żeby nie czytać dużej treści; potem rzeczywisty (bez nagłówka albo z fałszywym)
+  const declared = Number(req.headers.get("Content-Length") ?? "0");
+  if (Number.isFinite(declared) && declared > BODY_MAX) {
+    return json({ error: "too_large" }, 413);
+  }
   const text = await req.text();
   if (text.length > BODY_MAX) {
     return json({ error: "too_large" }, 413);
