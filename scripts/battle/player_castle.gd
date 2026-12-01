@@ -51,6 +51,8 @@ var server_losses := false
 var defender_ids: Array[int] = []
 ## Zapasy obrońcy z kopii, w kolejności EconomyConfig.Res (podstawa łupu jak na serwerze).
 var stash: Array[int] = []
+## Zbrojownia obrońcy z kopii zamku (#504): bez strzał albo bełtów jego strzelcy strzelają wolniej.
+var defender_goods: Goods
 ## Armia wysłana w `start_attack`: oddziały [rodzaj, liczba]. Bitwa idzie dokładnie z tym składem,
 ## bo serwer sprawdza ocalałych względem armii zapisanej przy starcie.
 var army: Array = []
@@ -155,6 +157,7 @@ func apply_launch(launch: Dictionary) -> bool:
 	_age = state.grid.age()
 	defender_ids = state.recruitment.battle_ids()
 	stash = stash_of(castle as Dictionary)
+	defender_goods = state.goods
 	var t := BotCastle.new()
 	t.seed_value = state.world_seed
 	t.index = -1
@@ -195,6 +198,7 @@ func create_battle() -> Battle:
 			orders, defense.tower_priority)
 	b.arm_traps(defense.battle_traps(grid, research, _age))  # tylko dozwolone (#374)
 	b.apply_research(Battle.Side.DEFENDER, research)
+	b.set_ammo(defender_goods)  # stan zbrojowni na starcie, bitwa go nie zmienia (#504)
 	b.set_plan(AttackPlan.from_dict(plan.to_dict()))  # kopia: bitwa nie zmienia zapisanego planu
 	b.apply_research(Battle.Side.ATTACKER, attacker_research)
 	b.set_general(Battle.Side.ATTACKER, attacker_general)
