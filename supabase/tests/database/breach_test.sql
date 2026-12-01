@@ -1,6 +1,6 @@
 -- Testy Wybicia wyłomu (#459, część #106, ADR 0047, migracja `*_breach.sql`), uruchamiane przez `supabase test db`
--- (pgTAP). Kryteria: `check_plan` przyjmuje manewr 9 i odrzuca 10; manewr 9 wymaga epoki III i A9 (obie wersje
--- `plan_techs_problem`); Osłona machin po A6 zostaje; serwer nie sprawdza jednostki manewru. Wyzwalacz na `attacks`
+-- (pgTAP). Kryteria: `check_plan` przyjmuje manewr 9 i odrzuca numer spoza listy; manewr 9 wymaga epoki III i A9
+-- (obie wersje `plan_techs_problem`); Osłona machin po A6 zostaje; serwer nie sprawdza jednostki manewru. Wyzwalacz na `attacks`
 -- odrzuca Wybicie wyłomu bez A9. Gracz nie woła funkcji serwera. Te same reguły liczy `tests/test_breach.gd`.
 -- Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
@@ -12,9 +12,9 @@ select plan(14);
 -- ---- kształt planu ----
 select lives_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 9, "target": [30, 30], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]', 1)$$, 'check_plan przyjmuje manewr 9');
-select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 10, "target": [30, 30], "waypoints": [],
+select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 99, "target": [30, 30], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]', 1)$$, 'P0001', 'bad_plan',
-  'check_plan odrzuca manewr 10');
+  'check_plan odrzuca manewr spoza listy');
 
 -- ---- epoka i technologia ----
 select is(private.plan_techs_problem('[{"squad": 1, "manoeuvre": 9}]', '["A9"]', 2, '[[25, 1]]'),
