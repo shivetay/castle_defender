@@ -9,8 +9,8 @@ extends RefCounted
 ## idzie przez PixelCanvas.hash2 z ticku i pozycji (ten sam przebieg daje ten sam obraz), a pozycje
 ## są w całych pikselach mapy.
 
-## Rodzaj pocisku: strzała to kreska 1 px, oszczep i garnek lecą łukiem z cieniem na ziemi.
-enum Missile { ARROW, JAVELIN, POT }
+## Rodzaj pocisku: strzała i bełt to kreski 1 px, oszczep i garnek lecą łukiem z cieniem na ziemi.
+enum Missile { ARROW, JAVELIN, POT, BOLT }
 ## Rodzaj efektu na liście.
 enum Kind { MISSILE, DUST, COLLAPSE }
 
@@ -20,8 +20,9 @@ const MAX_ITEMS := 192
 const MISSILE_PX_PER_TICK := 4
 const MISSILE_MIN_TICKS := 3
 const MISSILE_MAX_TICKS := 15
-## Długość strzały i oszczepu w pikselach.
+## Długość strzały, bełtu (krótszy, #467) i oszczepu w pikselach.
 const ARROW_LEN := 3
+const BOLT_LEN := 2
 const JAVELIN_LEN := 4
 ## Pył po uderzeniu: cząstki i czas; zawalenie: cząstki na kratkę budynku i czas.
 const DUST_PARTICLES := 6
@@ -48,6 +49,8 @@ static func missile_for(unit: int) -> int:
 			return Missile.JAVELIN
 		UnitTypes.Unit.FIRE_RAISER:
 			return Missile.POT
+		UnitTypes.Unit.CROSSBOWMAN:
+			return Missile.BOLT
 	return Missile.ARROW
 
 
@@ -110,7 +113,7 @@ static func missile_ground(item: PackedInt32Array, tick: int) -> Vector2i:
 
 ## Wysokość łuku pocisku w pikselach: parabola z wierzchołkiem w połowie drogi. Strzała leci płasko.
 static func missile_height(item: PackedInt32Array, tick: int) -> int:
-	if item[7] == Missile.ARROW:
+	if item[7] == Missile.ARROW or item[7] == Missile.BOLT:
 		return 0
 	var p := progress(item, tick)
 	var dist := maxi(absi(item[5] - item[3]), absi(item[6] - item[4]))
@@ -225,6 +228,9 @@ static func _draw_missile(ci: CanvasItem, it: PackedInt32Array, tick: int) -> vo
 	match it[7]:
 		Missile.ARROW:
 			for p in streak(g, from, to, ARROW_LEN):
+				ci.draw_rect(Rect2(p.x, p.y, 1, 1), Palette.INK)
+		Missile.BOLT:
+			for p in streak(g, from, to, BOLT_LEN):
 				ci.draw_rect(Rect2(p.x, p.y, 1, 1), Palette.INK)
 		Missile.JAVELIN:
 			ci.draw_rect(Rect2(g.x, g.y, 1, 1), Color(Palette.SHADOW, 0.6))

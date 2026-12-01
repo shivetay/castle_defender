@@ -461,8 +461,20 @@ func test_stock_strip_layout() -> bool:
 	for r in RecruitPanel.squad_rects(b.x, b.y, 5):
 		assert_true(not strip.intersects(r), "pasek pod rzędem oddziałów")
 	assert_true(strip.end.y <= VIEW.y - Hud.BAR_H, "pasek nad dolnym paskiem")
+	# 320 px mieści 9 kolumn po 2 rzędy, czyli 18 komórek. Od #467 (kusza i bełty Kusznika) towarów jednostek
+	# jest 20, więc stock_strip wybiera: najpierw brakujące wybranej jednostce, potem leżące w zbrojowni.
+	var cols := int((strip.size.x + RecruitPanel.STOCK_GAP) / RecruitPanel.STOCK_CELL_W)
+	var room := cols * RecruitPanel.STOCK_ROWS
+	assert_eq(room, 18, "320 px: 18 komórek paska")
 	var cells := RecruitPanel.stock_cells(strip, RecruitPanel.unit_goods().size())
-	assert_eq(cells.size(), RecruitPanel.unit_goods().size(), "320 px: wszystkie towary jednostek na pasku")
+	assert_eq(cells.size(), mini(room, RecruitPanel.unit_goods().size()), "320 px: pełny pasek")
+	var empty := Goods.new(0)
+	var xbow := RecruitPanel.stock_strip(empty, room, Recruitment.missing_goods(UnitTypes.Unit.CROSSBOWMAN, empty))
+	assert_eq(xbow.size(), room, "pasek pełny")
+	assert_true(xbow.has(GoodsConfig.Good.CROSSBOW) and xbow.has(GoodsConfig.Good.BOLT), "brakująca kusza i bełty na pasku")
+	var early := RecruitPanel.stock_strip(empty, room)
+	assert_true(not early.has(GoodsConfig.Good.CROSSBOW) and not early.has(GoodsConfig.Good.BOLT),
+			"bez Kusznika i bez zapasu kusza i bełty ustępują towarom epok I–II")
 	for c in cells:
 		assert_true(strip.has_point(c) and c.x + RecruitPanel.STOCK_CELL_W - RecruitPanel.STOCK_GAP <= strip.end.x, "komórka w pasku")
 	assert_true(PixelIcons.SIZE + 1 + PixelFont.text_width("999") + RecruitPanel.STOCK_GAP <= RecruitPanel.STOCK_CELL_W, "liczba mieści się w komórce")
