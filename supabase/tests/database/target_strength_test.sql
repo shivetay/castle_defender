@@ -44,7 +44,9 @@ insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000293b1', 4243, 8, '{"profile": {"castle_name": "Gród B"},
     "recruitment": {"squads": [[1, 10, 10]]}, "grid": {"buildings": [[1, 3, 3, 1, 1, 2, 2]]}}');
 insert into public.defense_layouts (player_id, save_version, data) values
-  ('00000000-0000-0000-0000-0000000293b1', 8, '{"traps": [[4, 1, 1]]}');
+  ('00000000-0000-0000-0000-0000000293b1', 8, '{"traps": [[4, 1, 1]]}')
+  -- wiersz zakłada już wyzwalacz castles_sync_defense_layout; test ustawia własny układ
+  on conflict (player_id) do update set save_version = excluded.save_version, data = excluded.data;
 insert into public.attacks (attacker_id, defender_id, map_seed, battle_seed, defense_snapshot, castle_snapshot,
   status, result, loot, finished_at)
 values ('00000000-0000-0000-0000-0000000293b1', '00000000-0000-0000-0000-0000000293a1', 1, 1, '{}', '{}',
