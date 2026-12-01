@@ -17,7 +17,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 - Złoto nie ma limitu magazynu i w MVP nie produkuje go żaden budynek. Wytwórcy (łańcuch towarów) go nie zużywają ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]).
 - Zmiana doktryny zamku S5 kosztuje 100 zł, pierwszy wybór jest darmowy ([[ADR/0047-doktryny-zamku-s5|ADR 0047]]).
 - Jedyny wydatek to rekrutacja i awans generałów (50 / 80 / 150, tymczasowe, [[Władca i generałowie]]). Żołnierze nie kosztują złota ([[Balans]]).
-- Serwer pilnuje pokrycia złota (`private.ruler_gold_left`): zapis zamku z większą ilością złota, niż dały źródła zapisane na serwerze, dostaje odmowę `gold_unbacked`.
+- Serwer pilnuje pokrycia złota (`private.ruler_gold_left`): zapis zamku z większą ilością złota, niż dały źródła zapisane na serwerze, dostaje odmowę `gold_unbacked`. Po „Zacznij od nowa” źródła liczą się od resetu zamku, a złoto sprzed niego przepada ([[ADR/0050-reset-zamku-na-serwerze|ADR 0050]]).
 
 ## Zasady: złoto nie kupuje zwycięstwa
 

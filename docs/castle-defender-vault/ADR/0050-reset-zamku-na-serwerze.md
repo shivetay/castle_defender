@@ -22,15 +22,18 @@ Zwykłe usunięcie wiersza zamku otwiera dwie luki:
 
 ## Decyzja
 
-- Gracz resetuje zamek przez RPC `public.reset_castle()` (`security definer`, ciało w `private`,
-  zawsze dla `auth.uid()`). Funkcja usuwa wiersze gracza z `castles`, `defense_layouts`,
-  `castle_loot_pending`, `castle_army_pending` i jego misje zwiadu. Potem klient zakłada zamek
-  od nowa przez INSERT, jak przy pierwszym uruchomieniu.
+- Gracz resetuje zamek przez Edge Function `castle_reset` (id gracza tylko z tokenu), która woła
+  `public.reset_castle(p_player)` (`security invoker`, tylko `service_role`) z ciałem
+  `private.reset_castle_rows` (`security definer`). Funkcja usuwa wiersze gracza z `castles`,
+  `defense_layouts`, `castle_loot_pending`, `castle_army_pending` i jego misje zwiadu. Potem klient
+  zakłada zamek od nowa przez INSERT, jak przy pierwszym uruchomieniu. Tak samo działają już odbiory
+  ze sklepu i poczty.
 - Historia ataków, tarcza, ranking PvE i poczta zostają. `players.rating` zostaje, a `players.age`
-  wraca do 0.
+  i postęp kampanii botów `players.bots_beaten` (ADR 0015) wracają do 0.
 - Nowa kolumna `players.castle_reset_at` (pisze ją tylko serwer). `ruler_gold_left` liczy zarobki
   złota od tej chwili, a bilans pierwszego zapisu liczy czas produkcji od
-  `coalesce(castle_reset_at, created_at)` (+6 h, jak dotąd). Złoto zdobyte przed resetem przepada.
+  `coalesce(castle_reset_at, created_at)` (+6 h, jak dotąd). Budżet generałów (złoto i PD z bitew) też
+  liczy się od resetu. Złoto zdobyte przed resetem przepada.
   Nagrody za fale PvE są nadal raz na konto, więc po resecie fale już wygrane nie dają nagrody.
 - Reset zapamiętuje `map_seed` w `players.reset_map_seed`. INSERT zamku po resecie musi mieć ten sam
   seed (`map_seed_changed`), więc teren się nie zmienia (#166).
