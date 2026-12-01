@@ -6,8 +6,8 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
-## Najnowsze tabele jednostek (#105: Cieśla, Drabiniarz i Kot, ADR 0044).
-const UNITS_MIGRATION := "res://supabase/migrations/20261201190000_siege_engineering.sql"
+## Najnowsze tabele jednostek (#105: Cieśla, Drabiniarz i Kot, ADR 0046).
+const UNITS_MIGRATION := "res://supabase/migrations/20261201200000_siege_engineering.sql"
 ## Najnowsza wersja `private.build_cost` i `private.consumption_max` (#465: Warsztat kuszniczy).
 const MILL_MIGRATION := "res://supabase/migrations/20261130210000_crossbow_workshop.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #389 z Pomostem strzeleckim).

@@ -1,5 +1,5 @@
--- Osłona machin (#105 PR (a), ADR 0044, decyzja właścicielki 1.12.2026): manewr Osłona (7) oddziału Tarana (11)
--- albo Kota (21) wymaga A6 Taran okuty zamiast A21 Ściana tarcz. Inne oddziały dalej potrzebują epoki II i A21.
+-- Osłona machin (#105 PR (a), ADR 0046, decyzja właścicielki 1.12.2026): manewr Osłona (7) oddziału Tarana (11)
+-- albo Kota (22) wymaga A6 Taran okuty zamiast A21 Ściana tarcz. Inne oddziały dalej potrzebują epoki II i A21.
 --
 -- `private.plan_techs_problem` dostaje armię ataku (`attacks.attacker_army`, oddziały [rodzaj, liczba] w kolejności
 -- numerów oddziałów planu), żeby znać rodzaj jednostek oddziału z rozkazem. Ten sam rachunek ma klient
@@ -13,7 +13,7 @@
 --
 --   MANOEUVRE_AGE = [0, 0, 0, 0, 1, 1, 0, 1, 2]
 --   MANOEUVRE_TECH = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11"]
---   COVER_ENGINES = [11, 21]
+--   COVER_ENGINES = [11, 22]
 --   COVER_ENGINE_TECH = "A6"
 
 -- Null, gdy każdy manewr planu `p_plan` jest dostępny w epoce `p_age` przy badaniach `p_done` (zamek atakującego na
@@ -49,7 +49,7 @@ begin
       v_unit := case when v_squad is not null and v_squad <= jsonb_array_length(p_army)
           and jsonb_typeof(p_army -> (v_squad - 1)::integer) = 'array'
         then private.json_int(p_army -> (v_squad - 1)::integer -> 0, 0, 2147483647) end;
-      if v_unit in (11, 21) then
+      if v_unit in (11, 22) then
         v_tech := 'A6';
       end if;
     end if;

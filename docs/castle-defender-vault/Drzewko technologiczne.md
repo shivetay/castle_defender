@@ -9,7 +9,7 @@
 - Koszt i czas badań rosną jak budowa (ok. 1,6× koszt i 2× czas na każdą kolejną technologię w epoce).
 - Kolumna „Wymaga” podaje kody technologii, które trzeba zbadać wcześniej. Technologii z wyższej epoki nie da się badać przed przejściem do niej ani bez odblokowanych prerequisite / blokujących.
 - Morale (0–100) wpływa na bitwę: przy morale poniżej 30 oddział wycofuje się sam, powyżej 80 dostaje +10% obrażeń.
-- W grze (#461): G22, G23, A48–A51, A8, U13, U2 i U3 są w drzewku z epoką i wymaganiami z tej notatki, ale bez efektów (opis z dopiskiem „efekt wkrótce”); budynki, jednostki, żelazo, ranni (U2, #108) i morale (U3, #391) wejdą w osobnych ticketach. Od #462 G22 odblokowuje Węglarza, a G23 Kopalnię rudy (żelazo jako towar w zbrojowni). Od #463 A48 odblokowuje Kuźnię (miecze i halabardy z żelaza). Od #466 A8 odblokowuje Pawężnika, a A23 Halabarda (wymaga A8) jest w drzewku i odblokowuje Halabardnika; obaj zastępują w rekrutacji Tarczownika i Drużynnika ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]]). Od #467 A8 odblokowuje też Kusznika, a A47 zastępuje Łucznika Strzelcem z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]]).
+- W grze (#461): G22, G23, A48–A51, A8, U13, U2 i U3 są w drzewku z epoką i wymaganiami z tej notatki, ale bez efektów (opis z dopiskiem „efekt wkrótce”); budynki, jednostki, żelazo, ranni (U2, #108) i morale (U3, #391) wejdą w osobnych ticketach. Od #462 G22 odblokowuje Węglarza, a G23 Kopalnię rudy (żelazo jako towar w zbrojowni). Od #463 A48 odblokowuje Kuźnię (miecze i halabardy z żelaza). Od #466 A8 odblokowuje Pawężnika, a A23 Halabarda (wymaga A8) jest w drzewku i odblokowuje Halabardnika; obaj zastępują w rekrutacji Tarczownika i Drużynnika ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]]). Od #467 A8 odblokowuje też Kusznika, a A47 zastępuje Łucznika Strzelcem z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]]). Od #468 A50 odblokowuje Puklerznika w Koszarach ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]]).
 
 ## Atak (A)
 
@@ -25,7 +25,7 @@
 | A7 | ★ Strzemię | I | jednostka Jeździec, konnica +25% szybkości, warunek przejścia I → II | A2 |
 | A22 | Kopia rycerska | II | jednostka Kopijnik | A7 |
 | A8 | Kusza z korbą | III | budynek Warsztat kuszniczy (#465), jednostka Kusznik | A2 |
-| A9 | Machiny przeciwwagowe | III | jednostki Mangonela i Trebusz, manewr Wybicie wyłomu ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii\|ADR 0044]]) | A6 |
+| A9 | Machiny przeciwwagowe | III | jednostki Mangonela i Trebusz, manewr Wybicie wyłomu ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]) | A6 |
 | A10 | Wieże oblężnicze | III | jednostka i manewr Wieża oblężnicza | A5 |
 | A11 | Pozorowany odwrót | III | manewr Fałszywy atak | A7 |
 | A23 | Halabarda | III | jednostka Halabardnik | A8 |

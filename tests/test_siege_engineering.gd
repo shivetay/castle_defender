@@ -1,5 +1,5 @@
 extends TestCase
-## Inżynieria epok I–II (#105 PR (a), ADR 0044): Cieśla, Drabiniarz i Kot. Cieśla w ataku stawia kładkę na fosie
+## Inżynieria epok I–II (#105 PR (a), ADR 0046): Cieśla, Drabiniarz i Kot. Cieśla w ataku stawia kładkę na fosie
 ## (bez spowolnienia i bez kolców O3), w obronie sam naprawia palisady i bramy. Drabiniarz skraca wspinanie po
 ## drabinie z 3 s do 2 s. Kot nie walczy, a Taran, Kopacz i Cieśla obok niego dostają −60% obrażeń od strzał
 ## i smoły. Osłonę mogą wykonać także Kot i Taran (#106) po A6, a Szturm z drabinami także Drabiniarz.
@@ -13,9 +13,9 @@ const R := EconomyConfig.Res
 const G := GoodsConfig.Good
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261201190000_siege_engineering.sql"
+const MIGRATION := "res://supabase/migrations/20261201200000_siege_engineering.sql"
 ## Osłona Kota i Tarana po A6 na serwerze (`private.plan_techs_problem`).
-const COVER_MIGRATION := "res://supabase/migrations/20261201200000_cover_engines.sql"
+const COVER_MIGRATION := "res://supabase/migrations/20261201210000_cover_engines.sql"
 ## Bezpieczny czas ogłuszenia: jednostka stoi przez cały test.
 const FROZEN := 1_000_000
 
@@ -88,8 +88,8 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 # --- Tabele jednostek ----------------------------------------------------------------------------------
 
 func test_units_from_note() -> bool:
-	assert_eq(UnitTypes.count(), 22, "trzy nowe jednostki na końcu listy")
-	assert_eq([U.CARPENTER, U.LADDERMAN, U.MANTLET], [19, 20, 21], "indeksy 19–21 (stare zapisy bez zmian)")
+	assert_eq(UnitTypes.count(), 23, "trzy nowe jednostki na końcu listy (za Puklerznikiem, #468)")
+	assert_eq([U.CARPENTER, U.LADDERMAN, U.MANTLET], [20, 21, 22], "indeksy 20–22 (stare zapisy bez zmian)")
 	var expected := {
 		U.CARPENTER: ["Cieśla", 0, 45, 3, 1, 3, "", {R.FOOD: 10}, {}, 1, 5],
 		U.LADDERMAN: ["Drabiniarz", 1, 50, 4, 1, 3, "A5", {R.FOOD: 10, R.WOOD: 15}, {}, 1, 5],
@@ -637,7 +637,7 @@ func test_server_migration_knows_new_units() -> bool:
 	assert_true(sql.contains("[0, \"\", %d], [1, \"A5\", %d], [1, \"A6\", %d]]" % [K.BARRACKS, K.BARRACKS, K.BARRACKS]),
 			"reguły nowych jednostek")
 	assert_true(sql.contains("[15, 0, 10, 0], [50, 0, 0, 0]]"), "koszt Drabiniarza i Kota w surowcach")
-	assert_true(sql.contains("{\"28\": 1, \"29\": 10}, {}, {}, {\"%d\": 2}]" % G.WET_HIDE), "mokre skóry Kota")
+	assert_true(sql.contains("{\"%d\": 1, \"%d\": 1}, {}, {}, {\"%d\": 2}]" % [G.SHIELD, G.SWORD, G.WET_HIDE]), "mokre skóry Kota")
 	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna nowe rodzaje")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")

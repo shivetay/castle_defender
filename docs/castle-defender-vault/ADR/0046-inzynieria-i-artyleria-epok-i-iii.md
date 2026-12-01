@@ -1,4 +1,4 @@
-# ADR 0044: Inżynieria i artyleria epok I–III: zachowanie w bitwie i utrzymanie obsługi
+# ADR 0046: Inżynieria i artyleria epok I–III: zachowanie w bitwie i utrzymanie obsługi
 
 - **Status:** przyjęty
 - **Data:** 2026-12-01
@@ -71,4 +71,4 @@ Utrzymanie w żywności miał dotąd tylko człowiek: Taran miał 0 („nie je, 
 - [[Manewry i zadania]]: Osłona także dla Kota i Tarana; naprawy Cieśli w obronie.
 - [[Drzewko technologiczne]]: A9 odblokowuje także Mangonelę.
 - [[Otwarte pytania]]: ustalenie z #105 w sekcji „Ustalone”.
-- [[ADR/README|ADR]]: wiersz 0044.
+- [[ADR/README|ADR]]: wiersz 0046.

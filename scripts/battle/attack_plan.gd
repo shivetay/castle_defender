@@ -29,7 +29,7 @@ const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2]
 ## Technologia, która odblokowuje manewr (#12, notatka Drzewko technologiczne); pusty napis: bez badań.
 ## Osłona z A21 Ściana tarcz, Fałszywy atak z A11 Pozorowany odwrót (ADR 0030).
 const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11"]
-## Osłona machin (#105, ADR 0044): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
+## Osłona machin (#105, ADR 0046): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
 const COVER_ENGINES: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET]
 const COVER_ENGINE_TECH := "A6"
 ## Krótki opis manewru na liście wyboru (ekran planu).
@@ -108,7 +108,7 @@ func order_for(squad: int) -> Order:
 ## Czy jednostka `unit` umie wykonać manewr `m`: Ostrzał tylko z zasięgiem co najmniej
 ## BattleConfig.RANGED_MIN_RANGE, Podpalenie tylko Podpalacz (tylko on rozpala ogień), Drabiny piechota
 ## lekka i ciężka oraz Drabiniarz (#105: idzie ze wspinającymi się i skraca im wspinanie), Taranowanie Taran i piechota w osłonie, Oskrzydlenie i Fałszywy atak każdy poza Taranem,
-## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0044) także Kot i Taran.
+## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Kot i Taran.
 ## Wóz umie tylko Tabor i tylko on go umie.
 static func unit_can(m: int, unit: int) -> bool:
 	if unit == UnitTypes.Unit.WAGON or m == Manoeuvre.CONVOY:
@@ -216,7 +216,7 @@ func _waits_in_cycle(squad: int) -> bool:
 
 
 ## Technologia manewru `m` dla oddziału z jednostkami `unit` (-1: nieznana jednostka): MANOEUVRE_TECH, a Osłona
-## Kota i Tarana wymaga tylko A6 Taran okuty zamiast A21 (#105, ADR 0044). Tę samą regułę ma serwer
+## Kota i Tarana wymaga tylko A6 Taran okuty zamiast A21 (#105, ADR 0046). Tę samą regułę ma serwer
 ## (`private.plan_techs_problem`, migracja `*_cover_engines.sql`).
 static func manoeuvre_tech(m: int, unit: int = -1) -> String:
 	if m == Manoeuvre.COVER and COVER_ENGINES.has(unit):

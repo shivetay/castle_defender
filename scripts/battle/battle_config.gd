@@ -159,7 +159,7 @@ const FEINT_S := 15
 ## Rezerwa: co tyle ticków bitwa szuka zagrożenia od nowa (wyłom, wróg na murze albo pod murem).
 const THREAT_TICKS := 10
 
-## Inżynieria epok I–II (#105, ADR 0044). TYMCZASOWE.
+## Inżynieria epok I–II (#105, ADR 0046). TYMCZASOWE.
 ## Cieśla atakującego na kratce fosy (suchej albo wodnej) stawia kładkę w tyle sekund. Kratka z kładką nie spowalnia
 ## atakujących, a kolce O3 na niej nie ranią. Taran dalej nie przejedzie fosy wodnej (ADR 0037).
 const BRIDGE_BUILD_S := 10

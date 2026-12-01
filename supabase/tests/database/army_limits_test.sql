@@ -21,7 +21,7 @@ update public.players set rating = 80000, age = 0 where id in (select id from li
 update public.players set age = 3 where id = '00000000-0000-0000-0000-0000000000a4';
 
 -- budynki [id, rodzaj, poziom, x, y, szer., wys.]: Dwór = 5, Rybak = 16, Koszary = 18;
--- oddziały [id, rodzaj, liczba]: topornik 0 (je 1), jeździec 6 (je 2), taran 11 (je 5, ADR 0044)
+-- oddziały [id, rodzaj, liczba]: topornik 0 (je 1), jeździec 6 (je 2), taran 11 (je 5, ADR 0046)
 insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000000a1', 21, 8, jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Szczupły'),
@@ -78,7 +78,7 @@ select is(private.food_production('{"research": {"done": "G2"}}'), 20, 'zły typ
 
 -- ---- utrzymanie jednostek (UnitTypes.UPKEEP) ----
 select is(array[private.unit_upkeep(0), private.unit_upkeep(6), private.unit_upkeep(11), private.unit_upkeep(15)],
-  array[1, 2, 5, 2], 'piechota 1, konnica 2, taran 5 (ADR 0044), Wóz 2');
+  array[1, 2, 5, 2], 'piechota 1, konnica 2, taran 5 (ADR 0046), Wóz 2');
 
 -- ---- start ataku: limit miejsc ----
 select throws_ok(
@@ -105,7 +105,7 @@ select throws_ok(
   'P0001', 'army_over_limit', '60 jednostek ponad 50 miejsc: najpierw limit miejsc');
 select throws_ok(
   $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000a4', null, 0::smallint, '[[11, 10], [11, 10], [11, 10], [11, 10], [11, 10]]', 1)$$,
-  'P0001', 'army_over_upkeep', '50 taranów mieści się w miejscach, ale je 250 Ży/h przy 20 (ADR 0044)');
+  'P0001', 'army_over_upkeep', '50 taranów mieści się w miejscach, ale je 250 Ży/h przy 20 (ADR 0046)');
 
 reset role;
 select * from finish();

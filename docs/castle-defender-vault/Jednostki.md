@@ -67,10 +67,10 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kopacz | I | 40 | 2 | 1 | 3 | zasypuje kratkę fosy w 10 s, robi przejście dla innych | — | Koszary |
 | Wóz | I | 120 | — | — | 2 | wóz na łup: unosi 50 surowców (piechota 5, konnica 10), nie walczy, w planie ataku jedzie trasą (Tabor) z opóźnieniem 20 s; koń i uprząż, utrzymanie 2 Ży/h (#235, liczby tymczasowe). To nie Wóz bojowy | — | Stajnia |
-| Cieśla | I | 45 | 3 | 1 | 3 | stawia kładkę przez fosę w 10 s (kratka bez spowolnienia i kolców, Taran dalej nie przejedzie fosy wodnej); w obronie sam naprawia palisadę i bramę do 6 kratek, 2 HP/s ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]) | — | Koszary |
-| Drabiniarz | II | 50 | 4 | 1 | 3 | niesie drabiny: do 2 kratek od niego wspinanie trwa 2 s zamiast 3 s ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]) | A5 | Koszary |
+| Cieśla | I | 45 | 3 | 1 | 3 | stawia kładkę przez fosę w 10 s (kratka bez spowolnienia i kolców, Taran dalej nie przejedzie fosy wodnej); w obronie sam naprawia palisadę i bramę do 6 kratek, 2 HP/s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | — | Koszary |
+| Drabiniarz | II | 50 | 4 | 1 | 3 | niesie drabiny: do 2 kratek od niego wspinanie trwa 2 s zamiast 3 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A5 | Koszary |
 | Taran | II | 300 | 40 (tylko bramy) | 1 | 1 | niszczy bramy | A6 | Koszary |
-| Kot (szałas oblężniczy) | II | 250 | — | — | 1 | ruchomy dach: Taran, Kopacz, Cieśla i Górnik do 1 kratki od Kota −60% obrażeń od strzał i smoły; jedzie przy taranie manewrem Osłona ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]) | A6 | Koszary |
+| Kot (szałas oblężniczy) | II | 250 | — | — | 1 | ruchomy dach: Taran, Kopacz, Cieśla i Górnik do 1 kratki od Kota −60% obrażeń od strzał i smoły; jedzie przy taranie manewrem Osłona ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A6 | Koszary |
 | Wieża oblężnicza | III | 400 | — | — | 1 | wprowadza 6 piechurów na mur | A10 | Kuźnia |
 | Górnik | III | 60 | 6 | 1 | 2 | powolny podkop pod mur (manewr Podkop) | A30 | Kuźnia |
 | Wóz bojowy | IV | 350 | 6 | 4 | 1 | ruchoma osłona dla 4 strzelców | A25 | Kuźnia |
@@ -84,7 +84,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 
 | Jednostka | Epoka | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Balista | I | 60 | 18 | 8 | 1 | ciężki bełt, przebija tarcze (ignoruje ścianę tarcz), co 2 s ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]) | A35 | Koszary |
+| Balista | I | 60 | 18 | 8 | 1 | ciężki bełt, przebija tarcze (ignoruje ścianę tarcz), co 2 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A35 | Koszary |
 | Perriera | II | 80 | 22 (obszar) | 8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Koszary |
 | Mangonela | III | 100 | 30 (obszar) | 9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Kuźnia |
 | Trebusz | III | 150 | 80 (mury) | 12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Kuźnia |
@@ -104,7 +104,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Drużynnik w przeszywanicy | II | ciężka | 110 | 11 | 1 | 2 | trzyma wyłom, −25% obrażeń wręcz | Dom drużyny | przeszywanica, zbroja skórzana i tarcza (Wytwórca zbroi skórzanych) |
 | Strzelec z łukiem refleksyjnym | II | strzelecka | 40 | 9 | 7 | 3 | dalszy i mocniejszy strzał niż Łucznik | Strzelnica | łuk refleksyjny (Łukmistrz 3), strzały |
-| Puklerznik | III | lekka | 60 | 13 | 1 | 4 | szybki szermierz, ×1,5 obrażeń przeciw strzelcom w zwarciu | Koszary | miecz (Kuźnia, żelazo), puklerz (Wytwórca zbroi skórzanych) |
+| Puklerznik | III | lekka | 60 | 13 | 1 | 4 | szybki szermierz, ×1,5 obrażeń przeciw strzelcom w zwarciu (z przewag klasy lekkiej); w grze od #468, A50 ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]]) | Koszary | miecz (Kuźnia, żelazo), puklerz: na razie drewniana tarcza (Wytwórca zbroi skórzanych), metalowy z Kuźni później (#534) |
 | Rycerz konny | III | szybka | 240 | 30 | 1 | 5 | ciężka szarża w zbroi płytowej | Stajnia | koń, siodło (Rymarz), zbroja (Płatnerz, żelazo) |
 | Cyrulik | III | specjalna | 40 | — | 2 | 3 | leczy 3 HP/s jednostki w promieniu 2 | Kaplica | zioła i opatrunki (Zielarnia) |
 | Drab | IV | lekka | 70 | 14 | 1 | 4 | tani najemnik, wspina się po drabinach o 30% szybciej | Koszary | broń (Kuźnia, żelazo) |
@@ -117,6 +117,6 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 
 Wymagane technologie nowych jednostek są do dopisania w [[Drzewko technologiczne]].
 
-Aktualne koszty rekrutacji, utrzymania i limity z kodu: [[Balans]]. Koszty, utrzymanie machin (Taran 5, Kot 4, Balista 3, Perriera 5, Mangonela 6, Trebusz 8, Wieża 10 żywności na godzinę) i zachowanie inżynierii i artylerii epok I–III: [[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]. Machiny kosztują też złoto na dobę: [[ADR/0045-utrzymanie-machin-w-zlocie|ADR 0045]]. Machiny w garnizonie nie walczą.
+Aktualne koszty rekrutacji, utrzymania i limity z kodu: [[Balans]]. Koszty, utrzymanie machin (Taran 5, Kot 4, Balista 3, Perriera 5, Mangonela 6, Trebusz 8, Wieża 10 żywności na godzinę) i zachowanie inżynierii i artylerii epok I–III: [[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]. Machiny kosztują też złoto na dobę: [[ADR/0045-utrzymanie-machin-w-zlocie|ADR 0045]]. Machiny w garnizonie nie walczą.
 
 Powiązane: [[Klasy jednostek i produkcja]], [[Epoki]], [[Załoga i administracja]], [[Gospodarka]], [[Balans]]

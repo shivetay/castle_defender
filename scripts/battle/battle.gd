@@ -134,7 +134,7 @@ var moat: Dictionary[Vector2i, int] = {}
 ## Fosa wodna obrońcy (#446, ADR 0037): kratka → poziom. Jak sucha nie jest budynkiem bitwy, ale atakujący idzie
 ## po niej wpław (WATER_MOAT_SPEED_PERCENT), Taran atakującego jej nie przejedzie, a kolców O3 w niej nie ma.
 var water_moat: Dictionary[Vector2i, int] = {}
-## Kładki Cieśli (#105, ADR 0044): kratki fosy (suchej albo wodnej), na których atakujący już nie zwalnia, a kolce O3
+## Kładki Cieśli (#105, ADR 0046): kratki fosy (suchej albo wodnej), na których atakujący już nie zwalnia, a kolce O3
 ## nie ranią. Postęp budowy: kratka → ile ticków już pracowano (raz na tick, ilu by Cieśli nie było) i tick
 ## ostatniej pracy. Wszystko wchodzi do skrótu stanu.
 var bridges: Dictionary[Vector2i, bool] = {}
@@ -975,7 +975,7 @@ func _act(f: Fighter) -> void:
 				false, _retreat_astar)
 		return
 	if f.unit == UnitTypes.Unit.CARPENTER:
-		# Cieśla (#105, ADR 0044): w ataku kładka na fosie, w obronie naprawy, bez zadania w planie
+		# Cieśla (#105, ADR 0046): w ataku kładka na fosie, w obronie naprawy, bez zadania w planie
 		if f.side == Side.ATTACKER and _build_bridge(f):
 			return
 		if f.side == Side.DEFENDER and _repair_act(f):
@@ -1202,7 +1202,7 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	if ranged and _behind_shields(enemy):
 		dmg = dmg * BattleConfig.SHIELD_WALL_PERCENT / 100
 	if ranged:
-		dmg = mantlet_damage(enemy, dmg)  # Kot (#105, ADR 0044)
+		dmg = mantlet_damage(enemy, dmg)  # Kot (#105, ADR 0046)
 	if ranged and enemy.wall != 0:
 		dmg = station_arrow_damage(dmg, enemy.side == Side.DEFENDER and has_tech(Side.DEFENDER, "O5"),
 				enemy.side == Side.DEFENDER and has_tech(Side.DEFENDER, "O6"))
@@ -1743,7 +1743,7 @@ func _order_ladders(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 
 
 ## Ile ticków wspina się po drabinie `f`: LADDER_CLIMB_S, a z żywym Drabiniarzem swojej strony najwyżej
-## LADDERMAN_RADIUS kratek od niej LADDER_CLIMB_FAST_S (#105, ADR 0044).
+## LADDERMAN_RADIUS kratek od niej LADDER_CLIMB_FAST_S (#105, ADR 0046).
 func climb_ticks(f: Fighter) -> int:
 	var r := BattleConfig.LADDERMAN_RADIUS * BattleConfig.SUB
 	for g in fighters:
@@ -1962,7 +1962,7 @@ func _shield_for(t: Fighter) -> Fighter:
 
 ## Osłona (#106): idzie przy najbliższej jednostce osłanianego oddziału (najdalej COVER_FOLLOW kratek) i bije
 ## wroga w zasięgu bez pościgu. Gdy osłaniany padnie albo się wycofa, oddział działa jak Szturm frontalny.
-## Taran w Osłonie (#105, ADR 0044) nie walczy z jednostkami i jedzie drogami Tarana, a bez osłanianego bije bramę.
+## Taran w Osłonie (#105, ADR 0046) nie walczy z jednostkami i jedzie drogami Tarana, a bez osłanianego bije bramę.
 func _order_cover(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var ram := f.unit == UnitTypes.Unit.RAM
 	if not _squad_fighting(o.escort):
@@ -2191,7 +2191,7 @@ func _keep_slot(keep: Structure) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-# --- Inżynieria (#105, ADR 0044) ----------------------------------------------------------------------
+# --- Inżynieria (#105, ADR 0046) ----------------------------------------------------------------------
 
 ## Kładka: Cieśla atakującego na kratce fosy (suchej albo wodnej) bez kładki stoi i ją buduje; po BRIDGE_BUILD_S
 ## sekundach pracy kratka ma kładkę. Kilku Cieśli na jednej kratce nie buduje szybciej (praca liczy się raz na tick).
@@ -2254,7 +2254,7 @@ func repair_target(f: Fighter) -> Structure:
 
 
 ## Obrażenia `dmg` od strzał albo smoły w `t`: Taran, Kopacz i Cieśla (MANTLET_UNITS) atakującego najwyżej
-## MANTLET_RADIUS kratek od żywego Kota swojej strony dostają MANTLET_PERCENT% (Kot, #105, ADR 0044).
+## MANTLET_RADIUS kratek od żywego Kota swojej strony dostają MANTLET_PERCENT% (Kot, #105, ADR 0046).
 func mantlet_damage(t: Fighter, dmg: int) -> int:
 	if t.side != Side.ATTACKER or not BattleConfig.MANTLET_UNITS.has(t.unit):
 		return dmg

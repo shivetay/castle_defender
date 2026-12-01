@@ -6,7 +6,7 @@
 
 ## Kontekst
 
-Machiny oblężnicze (#105, [[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]) mają liczną obsługę. Właścicielka
+Machiny oblężnicze (#105, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) mają liczną obsługę. Właścicielka
 chce, żeby oprócz żywności kosztowały złoto za każdy dzień. Dziś złoto nie ma stałych kosztów: żołnierze go nie
 kosztują, a serwer pilnuje pokrycia salda (`private.ruler_gold_left`, odmowa `gold_unbacked`,
 [[Ekonomia i złoto]]). Klient nie jest zaufany, więc koszt liczony tylko w kliencie oszust by pominął.

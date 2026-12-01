@@ -258,7 +258,12 @@ w sekcji „Następny etap”.
   w epoce III ma 2 kafelki: Strz. refl. i Kusznik. Ikona 5×5 to kusza, a w bitwie leci krótszy bełt. Pasek zapasu
   w Wojsku (18 komórek) przy 20 towarach jednostek pokazuje najpierw brakujące i leżące w zbrojowni.
   Migracja `crossbowman` uczy serwer 19 jednostek.
-- **Cieśla, Drabiniarz i Kot** (#105 PR (a), ADR 0044, liczby tymczasowe): inżynieria z Koszar. Cieśla (epoka I,
+- **Puklerznik** (#468, ADR 0044, liczby tymczasowe): lekka piechota epoki III z Koszar po A50. Kosztuje 15 Ży,
+  miecz z Kuźni i drewnianą tarczę od Wytwórcy zbroi skórzanych (1 żelazo pośrednio), ma HP 60, atak 13, szybkość 4
+  (najszybsza piechota), utrzymanie 1/h. Bez własnej mechaniki: przeciw strzelcom bije ×1,5 jak cała klasa lekka.
+  Nikogo nie zastępuje, więc epoka III ma już jednostkę lekką. Ikona 5×5 to puklerz z umbem i miecz. Metalowy
+  puklerz z Kuźni w późniejszej epoce: #534. Migracja `buckler_swordsman` uczy serwer 20 jednostek.
+- **Cieśla, Drabiniarz i Kot** (#105 PR (a), ADR 0046, liczby tymczasowe): inżynieria z Koszar. Cieśla (epoka I,
   10 Ży, HP 45, atak 3) w ataku stawia w 10 s kładkę na kratce fosy suchej albo wodnej: tam atakujący już nie zwalniają,
   a kolce O3 nie ranią (Taran dalej nie przejedzie fosy wodnej). W obronie sam, bez zadania, naprawia najbliższą
   uszkodzoną palisadę albo bramę do 6 kratek, 2 HP/s, najwyżej do pełnej wytrzymałości. Drabiniarz (epoka II, A5,
@@ -268,7 +273,7 @@ w sekcji „Następny etap”.
   −60% obrażeń od strzał, wież i smoły. Osłonę mogą wykonać także Kot i Taran, już po A6 (piechota dalej po A21).
   Utrzymanie: Cieśla i Drabiniarz 1, Kot 4, Taran 5 Ży/h (było 0). Widok wszystkich jednostek w Wojsku ma zakładki
   osiągniętych epok I, II i III (domyślnie bieżąca), każda z jednostkami swojej epoki. Migracja `siege_engineering`
-  uczy serwer 22 jednostek, a `cover_engines` Osłony Kota i Tarana po A6.
+  uczy serwer 23 jednostek, a `cover_engines` Osłony Kota i Tarana po A6.
 - Wytwórcy pracują także po wyłączeniu gry (#508): naliczanie liczy przepisy w kolejności `GoodsConfig.RECIPES`,
   więc po nieobecności żelazo z Kopalni od razu trafia do Strzałmistrza (żelazne strzały i bełty), a cały łańcuch
   zużywa nie mniej niż przy grze włączonej. Gdy żelaza brakuje, Kuźnia, Płatnerz i Warsztat kuszniczy biorą je
@@ -1266,8 +1271,11 @@ Pawężnik i Halabardnik (#466) są w kodzie. Migracja `halberdier_pavisier` jes
 i A23; starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (nowe jednostki w bitwie).
 Kusznik (#467) jest w kodzie. Migracja `crossbowman` jest na projekcie `castle_defender` (1.12.2026, za zgodą
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 18; starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (Kusznik w bitwie).
+Puklerznik (#468) jest w kodzie. Migracja `buckler_swordsman` jest na projekcie `castle_defender` (1.12.2026, za zgodą
+właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 19; starszy klient działa dalej.
+Wydanie dostaje nowy `sim_version` (Puklerznik w bitwie).
 Cieśla, Drabiniarz i Kot (#105 PR (a)) są w kodzie. Migracje `siege_engineering` i `cover_engines` czekają na wgranie na projekt
-`castle_defender` przed wydaniem klienta (za zgodą właścicielki): bez nich serwer odrzuci zapis z jednostkami 19–21,
+`castle_defender` przed wydaniem klienta (za zgodą właścicielki): bez nich serwer odrzuci zapis z jednostkami 20–22,
 Taran przy starcie ataku dalej nie zajmie żywności, a plan z Osłoną Kota bez A21 dostanie `bad_plan`. Wydanie dostaje nowy `sim_version` (kładki, naprawy, drabiny i Kot w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli

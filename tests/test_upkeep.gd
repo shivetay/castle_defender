@@ -52,7 +52,7 @@ func test_every_unit_has_upkeep() -> bool:
 	assert_eq(UnitTypes.UPKEEP.size(), UnitTypes.count(), "wpis dla każdej jednostki")
 	for unit in UnitTypes.count():
 		assert_true(UnitTypes.upkeep(unit) >= 0, "%s: nieujemne" % UnitTypes.unit_name(unit))
-	assert_eq(UnitTypes.upkeep(U.RAM), 5, "Taran je 5 Ży/h: machiny potrzebują obsługi (#105, ADR 0044)")
+	assert_eq(UnitTypes.upkeep(U.RAM), 5, "Taran je 5 Ży/h: machiny potrzebują obsługi (#105, ADR 0046)")
 	assert_true(UnitTypes.upkeep(U.RIDER) > UnitTypes.upkeep(U.AXE_WARRIOR), "konny je więcej niż pieszy")
 	return true
 

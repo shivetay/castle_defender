@@ -217,7 +217,7 @@ func test_icon_texts_and_bolt_missile() -> bool:
 func test_server_migration_knows_crossbowman() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	# 19 rodzajów w tej migracji; od #105 (inżynieria) najnowsza liczba jest w *_siege_engineering.sql
+	# 19 rodzajów w tej migracji; od #468 (Puklerznik) i #105 (inżynieria) najnowsza liczba jest w *_siege_engineering.sql
 	assert_true(sql.contains("UNIT_COUNT = 19"), "liczba jednostek w komentarzu")
 	assert_true(sql.contains("as $$ select 19 $$"), "liczba w private.unit_count")
 	assert_true(sql.contains("[2, \"A8\", %d]]" % K.ARCHERY_RANGE), "reguła Kusznika")
