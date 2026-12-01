@@ -4,13 +4,13 @@ Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, obs
 
 | Element | Miejsce | Zawartość |
 | --- | --- | --- |
-| Pasek surowców | góra, 12 px | ikony 5×5 px rysowane kodem + liczby, epoka i rok („III · 1287”) |
+| Pasek surowców | góra, 12 px | ikony 7×7 px z obrysem rysowane kodem + liczby, epoka i rok („III · 1287”) |
 | Przycisk Buduj | prawy dolny róg | lista budynków bieżącej epoki, przewijana w poziomie |
 | Przycisk Oblężenie | lewy dolny róg | startuje falę; w trakcie tylko przewijanie czasu |
 
 **Gesty:** przeciągnięcie = kamera, szczypanie = zoom, dotknięcie budynku = karta (poziom, ulepsz, przebuduj, rozbierz), przytrzymanie pustej kratki w trybie budowy = podgląd zasięgu. W trybie budowy dotknięcie mapy pokazuje ramkę podglądu, strzałki przesuwają ją o kratkę, a budowę zleca „Buduj” ([[ADR/0040-budowa-przez-podglad-i-potwierdzenie|ADR 0040]]).
 
-**Zasady:** czcionka pikselowa 3×5 lub 4×6 px z bitmapy w skrypcie, cele dotyku min. 48 dp, ekrany zamykane tapnięciem poza nimi.
+**Zasady:** czcionka pikselowa z samymi wielkimi literami 3–5×6 px w linii 8 px, zapisana w skrypcie (#488), cele dotyku min. 48 dp, ekrany zamykane tapnięciem poza nimi.
 
 **Ekrany PvP** (każdy korzysta z tego samego widoku zamku, zmienia się tylko nakładka):
 

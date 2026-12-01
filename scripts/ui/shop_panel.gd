@@ -318,8 +318,8 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 	draw_rect(r, Color(Palette.WOOD[0], 0.9))
 	draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Palette.WOOD[2])
 	PixelFont.draw_text(self, r.position + Vector2(3, 1), PixelFont._fit(o.name, int(r.size.x) - 6), Palette.INK)
-	PixelIcons.draw_resource(self, r.position + Vector2(3, 10 + PixelFont.CAP_TOP), o.resource)
-	PixelFont.draw_text(self, r.position + Vector2(3 + PixelIcons.SIZE + 2, 10), "+%d" % o.amount, Palette.THATCH[2])
+	PixelIcons.draw_resource(self, r.position + Vector2(3, 10 + PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
+	PixelFont.draw_text(self, r.position + Vector2(3 + PixelIcons.RES_SIZE + 2, 10), "+%d" % o.amount, Palette.THATCH[2])
 	var button := button_rect(r)
 	Hud.paint_button(self, button, button_label(state, o, now_ms), _pressed == Target.CARD + o.id,
 			state != CardState.READY)
