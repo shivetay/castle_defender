@@ -2764,7 +2764,7 @@ func _on_queue_cancel(id: int) -> void:
 	queue_redraw()
 
 
-## Zakup miejsca kolejki za złoto (#447, ADR 0041): od razu, cena stoi na przycisku.
+## Zakup miejsca kolejki za złoto (#447, ADR 0042): od razu, cena stoi na przycisku.
 func _on_queue_buy_slot() -> void:
 	_tick()
 	var price := queue.next_slot_price()

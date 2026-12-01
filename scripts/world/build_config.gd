@@ -140,7 +140,7 @@ const SEGMENT_GOLD: Array[int] = [0, 2, 5]
 ## Kolejka budowy: jeden budowniczy, a za nim do 3 czekających zleceń.
 const BUILDERS := 1
 const MAX_WAITING := 3
-## Dodatkowe miejsca czekające za złoto (#447, ADR 0041), od epoki I, na stałe: pierwsze za SLOT_GOLD_FIRST,
+## Dodatkowe miejsca czekające za złoto (#447, ADR 0042), od epoki I, na stałe: pierwsze za SLOT_GOLD_FIRST,
 ## każde kolejne o SLOT_GOLD_PERCENT procent poprzedniej ceny (w dół), czyli 100, 125, 156, 195 (razem 576).
 ## Serwer liczy te same ceny (`private.queue_slots_gold`). TYMCZASOWE.
 const MAX_EXTRA_SLOTS := 4

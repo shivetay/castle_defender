@@ -9,7 +9,7 @@ extends Node2D
 ## - Jednostki: kolejki szkolenia pogrupowane według budynku rekrutacji (Koszary, Dom drużyny,
 ##   Strzelnica, Stajnia…): jednostka, oddział docelowy i czas; trwające szkolenie z paskiem.
 ## Pusta zakładka ma krótki tekst i przycisk do Buduj albo Wojsko. Na zakładce Budynki przycisk z ceną
-## („+100 zł”) kupuje od razu jedno miejsce kolejki za złoto (#447, ADR 0041), dopóki są miejsca do kupienia. Gdy wiersze się nie mieszczą,
+## („+100 zł”) kupuje od razu jedno miejsce kolejki za złoto (#447, ADR 0042), dopóki są miejsca do kupienia. Gdy wiersze się nie mieszczą,
 ## Dalej przewija listę. Zamknij albo dotknięcie pustego miejsca wraca do mapy. Lista liczy się
 ## z danych co klatkę (tylko tekst i prostokąty, bez tekstur), więc czasy i paski idą na żywo.
 

@@ -1,7 +1,7 @@
 class_name BuildQueue
 extends RefCounted
 ## Kolejka budowy: jeden budowniczy pracuje nad pierwszym zleceniem, a do MAX_WAITING czeka, plus miejsca
-## dokupione za złoto (`extra_slots`, #447, ADR 0041).
+## dokupione za złoto (`extra_slots`, #447, ADR 0042).
 ## Koszt pobiera się przy zleceniu, a anulowanie oddaje go w całości. Nowy budynek od razu
 ## zajmuje kratki jako plac budowy (poziom 0). Zlecenia kończą się kolejno w czasie zegarowym,
 ## więc budowa idzie dalej, gdy gra jest w tle, a po powrocie nadrabia wszystko po kolei.
@@ -65,7 +65,7 @@ func next_slot_price() -> int:
 	return BuildConfig.slot_price(extra_slots)
 
 
-## Kupuje jedno miejsce czekające za złoto (#447, ADR 0041): całą cenę albo nic.
+## Kupuje jedno miejsce czekające za złoto (#447, ADR 0042): całą cenę albo nic.
 func buy_slot(economy: Economy) -> Result:
 	var price := next_slot_price()
 	if price < 0:

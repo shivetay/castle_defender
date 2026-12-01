@@ -152,8 +152,8 @@ func test_bot_defense() -> bool:
 const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_strength.sql"
 ## Umocnienia do poziomu 15 (#262, #104) liczy najnowsza wersja `private.defense_strength`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
-## Najnowsze tabele jednostek (#466: Pawężnik i Halabardnik, ADR 0038).
-const UNITS_MIGRATION := "res://supabase/migrations/20261201140000_halberdier_pavisier.sql"
+## Najnowsze tabele jednostek (#467: Kusznik, ADR 0041).
+const UNITS_MIGRATION := "res://supabase/migrations/20261201160000_crossbowman.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
 ## budynki na terenie z seeda 1337, oddziały ze złymi wpisami (powtórzone id, zły rodzaj, liczba ponad

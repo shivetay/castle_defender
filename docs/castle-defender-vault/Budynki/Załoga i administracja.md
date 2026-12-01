@@ -12,6 +12,6 @@
 | Arsenał | V | strzelcy z bronią palną, kanonierzy, Strzelec wyborowy |
 | Sztab / kwatera komendanta | VI | aktywne rozkazy w czasie oblężenia |
 
-Pałacu kasztelana nie ma jako osobnego budynku. Od poziomu 11 Dwór nazywa się Dom kasztelana, a dodatkowe miejsca w kolejce budowy gracz kupuje za złoto od epoki I ([[ADR/0041-miejsca-kolejki-budowy-za-zloto|ADR 0041]], [[Ekonomia i złoto]]).
+Pałacu kasztelana nie ma jako osobnego budynku. Od poziomu 11 Dwór nazywa się Dom kasztelana, a dodatkowe miejsca w kolejce budowy gracz kupuje za złoto od epoki I ([[ADR/0042-miejsca-kolejki-budowy-za-zloto|ADR 0042]], [[Ekonomia i złoto]]).
 
 Powiązane: [[Obrona]], [[Epoki]]

@@ -108,6 +108,9 @@ const RANGED_MIN_RANGE := 3
 const SHIELD_WALL_PERCENT := 60
 ## Jednostki ze ścianą tarcz: Tarczownik i jego następca Pawężnik z pawężą (#466, ADR 0038).
 const SHIELD_WALL_UNITS: Array[int] = [UnitTypes.Unit.SHIELDBEARER, UnitTypes.Unit.PAVISIER]
+## Wolne przeładowanie (#467, ADR 0041): te jednostki uderzają co SLOW_RELOAD_PERCENT% ATTACK_COOLDOWN_TICKS.
+const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN]
+const SLOW_RELOAD_PERCENT := 200
 ## Drużynnik w przeszywanicy: −25% obrażeń wręcz.
 const GAMBESON_MELEE_PERCENT := 75
 ## Kopijnik: szarża, ×2 obrażeń w pierwszym uderzeniu.

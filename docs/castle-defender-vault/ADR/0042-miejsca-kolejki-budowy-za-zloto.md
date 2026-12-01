@@ -1,4 +1,4 @@
-# ADR 0041: Dodatkowe miejsca kolejki budowy za złoto, Dwór epoki III to Dom kasztelana
+# ADR 0042: Dodatkowe miejsca kolejki budowy za złoto, Dwór epoki III to Dom kasztelana
 
 - **Status:** przyjęty
 - **Data:** 2026-11-30

@@ -22,6 +22,7 @@ enum Unit {
 	SCOUT,
 	WAGON,
 	PAVISIER, HALBERDIER,
+	CROSSBOWMAN,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -66,19 +67,22 @@ const UNITS: Array = [
 			{G.SHIELD: 1, G.CHAIN_MAIL: 1}],
 	["Halabardnik", C.HEAVY, 2, 85, 15, 2, 3, "A23", K.WARBAND_HOUSE, {R.FOOD: 20},
 			{G.HALBERD: 1, G.CHAIN_MAIL: 1}],
+	# Strzelec epoki III na żelazie (#467, ADR 0041): statystyki z notatki Jednostki, kusza z Warsztatu
+	# kuszniczego, bełty od Strzałmistrza (2 żelaza pośrednio). Żywność TYMCZASOWA.
+	["Kusznik", C.RANGED, 2, 45, 16, 7, 2, "A8", K.ARCHERY_RANGE, {R.FOOD: 15}, {G.CROSSBOW: 1, G.BOLT: 10}],
 ]
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca) 10, taran 0, Wóz 50 (#235) (decyzja właścicielki, TYMCZASOWE).
 ## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_wagon_carry.sql`),
 ## a test pilnuje zgodności.
-const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5]
+const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
 ## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Taran jawnie 0
-## (nie je, kosztuje drewno). Decyzja balansowa właścicielki, TYMCZASOWE.
-const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 2, 1, 1]
+## (nie je, kosztuje drewno), Kusznik 2 (#467, ADR 0041). Decyzja balansowa właścicielki, TYMCZASOWE.
+const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 2, 1, 1, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -86,8 +90,9 @@ const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 ## Ewolucje (#466, ADR 0038): stara jednostka → następca. Gdy następcę da się szkolić (jego epoka
 ## i technologia), starej nie da się już szkolić, a następca zajmuje jej kafelek w budynku.
 ## Wyszkolone stare jednostki zostają w armii. Tylko w kliencie: serwer starszej nie odrzuca.
-## Wytyczne kolejnych ścieżek: #519.
+## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
+	Unit.ARCHER: Unit.REFLEX_ARCHER,
 	Unit.SHIELDBEARER: Unit.PAVISIER,
 	Unit.GAMBESON_WARRIOR: Unit.HALBERDIER,
 }
@@ -95,7 +100,7 @@ const EVOLUTIONS: Dictionary = {
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
 const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarczownik", "Podpalacz", "Tropiciel",
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
-		"Pawężnik", "Halabard."]
+		"Pawężnik", "Halabard.", "Kusznik"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -117,6 +122,7 @@ const ROLES: Array[String] = [
 	"Wóz na łup: unosi 50 surowców (piechota 5). Nie walczy, jedzie trasą z planu.",
 	"Stawia pawęż: −40% obrażeń od strzał dla siebie i sąsiadów. Następca Tarczownika.",
 	"Halabarda z 2 kratek, ×2 obrażeń przeciw konnicy. Następca Drużynnika.",
+	"Kusza z 7 kratek: bełt przebija pancerz ciężkich, ale przeładowanie trwa 2 s. Kryj go Pawężnikiem.",
 ]
 
 ## Klasy, przeciw którym jednostka zadaje więcej obrażeń (przewaga > 100%), i te, które zadają jej
@@ -166,6 +172,11 @@ static func counters_text(unit: int) -> String:
 ## Jednostki z drzewcem: ×2 obrażeń przeciw konnicy (Włócznik i Halabardnik w notatce Jednostki).
 const ANTI_CAVALRY: Array[int] = [Unit.SPEARMAN, Unit.HALBERDIER]
 const ANTI_CAVALRY_PERCENT := 200
+
+## Bełt przebija pancerz (#467, ADR 0041): przeciw klasie ciężkiej ARMOR_PIERCING_PERCENT zamiast
+## zwykłej przewagi strzelców (×1,25).
+const ARMOR_PIERCING: Array[int] = [Unit.CROSSBOWMAN]
+const ARMOR_PIERCING_PERCENT := 150
 
 ## Przewagi klas: [atakujący][broniący się] w procentach obrażeń (100 = bez przewagi).
 ## Kolejność jak RecruitmentConfig.UnitClass: lekka, ciężka, strzelecka, szybka, specjalna.
@@ -258,6 +269,8 @@ static func advantage_percent(attacker: int, defender: int) -> int:
 	var percent := 100
 	if a != ENGINEERING and d != ENGINEERING:
 		percent = int((ADVANTAGE[a] as Array)[d])
+	if ARMOR_PIERCING.has(attacker) and d == C.HEAVY:
+		percent = ARMOR_PIERCING_PERCENT
 	if ANTI_CAVALRY.has(attacker) and d == C.FAST:
 		@warning_ignore("integer_division")
 		percent = percent * ANTI_CAVALRY_PERCENT / 100

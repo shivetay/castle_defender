@@ -1,4 +1,4 @@
--- #447: dodatkowe miejsca kolejki budowy za złoto (ADR 0041).
+-- #447: dodatkowe miejsca kolejki budowy za złoto (ADR 0042).
 --
 -- Gracz kupuje za złoto miejsca czekające w kolejce budowy (BuildQueue.extra_slots, w zapisie `queue.extra_slots`).
 -- Pierwsze kosztuje 100 zł, każde kolejne 125% poprzedniej ceny w dół, najwyżej 4 miejsca:
@@ -88,7 +88,7 @@ begin
       and (p_castle -> 'research' -> 'done') @> '["G6"]'::jsonb) then
     return 'age_locked';
   end if;
-  -- miejsca kolejki za złoto (#447, ADR 0041): 0..MAX_EXTRA_SLOTS, a zleceń najwyżej BUILDERS + MAX_WAITING + miejsca
+  -- miejsca kolejki za złoto (#447, ADR 0042): 0..MAX_EXTRA_SLOTS, a zleceń najwyżej BUILDERS + MAX_WAITING + miejsca
   if p_castle -> 'queue' ? 'extra_slots'
       and private.json_int(p_castle -> 'queue' -> 'extra_slots', 0, 4) is null then
     return 'bad_queue';

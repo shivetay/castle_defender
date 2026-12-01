@@ -1,5 +1,5 @@
 extends TestCase
-## Miejsca kolejki budowy za złoto (#447, ADR 0041): ceny 100, potem +25% w dół, najwyżej 4 miejsca,
+## Miejsca kolejki budowy za złoto (#447, ADR 0042): ceny 100, potem +25% w dół, najwyżej 4 miejsca,
 ## zakup pobiera złoto, kolejka mieści więcej zleceń, zapis i odczyt, Dwór od poziomu 11 to Dom kasztelana.
 ## Te same ceny liczy `supabase/tests/database/queue_slots_test.sql`.
 
@@ -109,7 +109,7 @@ func test_manor_named_castellan_house_in_age_three() -> bool:
 
 
 func test_server_prices_match_game() -> bool:
-	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261201160000_queue_slots.sql")
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261201170000_queue_slots.sql")
 	var prices: Array[int] = []
 	var sums: Array[int] = [0]
 	for owned in BuildConfig.MAX_EXTRA_SLOTS:

@@ -1,4 +1,4 @@
--- Testy miejsc kolejki budowy za złoto (#447, ADR 0041, migracja `*_queue_slots.sql`), uruchamiane przez
+-- Testy miejsc kolejki budowy za złoto (#447, ADR 0042, migracja `*_queue_slots.sql`), uruchamiane przez
 -- `supabase test db` (pgTAP). Kryteria: ceny 100, 125, 156, 195 (razem 576, jak `tests/test_queue_slots.gd`),
 -- `queue.extra_slots` tylko 0..4, zleceń najwyżej 4 + miejsca, zakup bez wydania złota odrzucony, złoto z pokryciem
 -- pomniejszonym o kupione miejsca. Właściciel kupuje miejsce w swoim zamku, obcy gracz cudzego nie zmieni, a gracz
