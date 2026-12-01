@@ -14,8 +14,8 @@ description: >
    title. When the reference is ambiguous, ask which issue.
 2. **Grill.** Call the Skill tool with "grilling". Continue only once its frontier is empty, the
    owner confirmed, the "Ustalenia" comment is on the issue and the ADRs are written.
-3. **Branch** from the current `origin/main` with a descriptive name (`feat/...`, `fix/...`;
-   rules in `CLAUDE.md`). A session that came with a random branch name works on the descriptive one.
+3. **Branch** from the current `origin/main`, or from the unmerged branch the work builds on, with a
+   descriptive name (`feat/...`, `fix/...`; rules in `CLAUDE.md`). A session that came with a random branch name works on the descriptive one.
 4. **Build test-first** at the seams agreed in the grilling: call the Skill tool with "tdd".
    A decision that surfaces mid-build (a new mechanic, a number nobody settled) stops the build:
    grill that one question, then continue.
