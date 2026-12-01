@@ -1,7 +1,7 @@
 -- Testy manewru Wieża oblężnicza (#458, część #106, ADR 0049, migracja `*_siege_tower_manoeuvre.sql`), uruchamiane
 -- przez `supabase test db` (pgTAP). Kryteria: `check_plan` przyjmuje manewr 10 z `escort` (oddział z Wieżą) i odrzuca
--- 11 oraz `escort` spoza armii; manewr 10 wymaga epoki III i A10 (obie wersje `plan_techs_problem`); Wybicie wyłomu
--- po A9 i Osłona machin po A6 zostają; serwer nie sprawdza jednostki manewru ani oddziału Wieży. Wyzwalacz na `attacks`
+-- nieznany manewr (99; 11 to od #460 Podkop) oraz `escort` spoza armii; manewr 10 wymaga epoki III i A10 (obie
+-- wersje `plan_techs_problem`); Wybicie wyłomu po A9 i Osłona machin po A6 zostają; serwer nie sprawdza jednostki manewru ani oddziału Wieży. Wyzwalacz na `attacks`
 -- odrzuca Wieżę oblężniczą bez A10. Gracz nie woła funkcji serwera. Te same reguły liczy
 -- `tests/test_siege_tower_manoeuvre.gd`. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
@@ -15,9 +15,9 @@ select lives_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 0, "targ
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}, {"squad": 2, "manoeuvre": 10,
     "target": [-1, -1], "waypoints": [], "start": 0, "start_value": 0, "retreat": 0, "flank_left": true,
     "escort": 1}]', 2)$$, 'check_plan przyjmuje manewr 10 z oddziałem Wieży');
-select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 11, "target": [30, 30], "waypoints": [],
+select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 99, "target": [30, 30], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]', 1)$$, 'P0001', 'bad_plan',
-  'check_plan odrzuca manewr 11');
+  'check_plan odrzuca nieznany manewr 99');
 select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 10, "target": [-1, -1], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true, "escort": 3}]', 2)$$, 'P0001', 'bad_plan',
   'check_plan odrzuca oddział Wieży spoza armii');

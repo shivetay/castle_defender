@@ -16,8 +16,8 @@ const SPAWN := Vector2i(32, 60)
 const MIGRATION := "res://supabase/migrations/20261201200000_siege_engineering.sql"
 ## Osłona Kota i Tarana po A6 na serwerze (`private.plan_techs_problem`).
 const COVER_MIGRATION := "res://supabase/migrations/20261201210000_cover_engines.sql"
-## Najnowsze `private.plan_techs_problem` z Osłoną machin (#458: tabele manewrów 0..10).
-const PLAN_MIGRATION := "res://supabase/migrations/20261202111000_siege_tower_manoeuvre.sql"
+## Najnowsze `private.plan_techs_problem` z Osłoną machin (#460: tabele manewrów 0..11).
+const PLAN_MIGRATION := "res://supabase/migrations/20261202112000_mining.sql"
 ## Bezpieczny czas ogłuszenia: jednostka stoi przez cały test.
 const FROZEN := 1_000_000
 

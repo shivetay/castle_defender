@@ -28,6 +28,8 @@ const SETTLE_FRAMES := 20
 const DOT := 2
 ## Pomost strzelecki (#389): o tyle pikseli w bok rysuje się każdy z dwóch strzelców na jego kratce.
 const PLATFORM_DOT_SHIFT := 1
+## Podkop (#460): najwięcej tyle pikseli ziemi pod kopanym odcinkiem.
+const MINE_HEAP_PX := 4
 
 var battle: Battle
 var running := true
@@ -86,6 +88,7 @@ func _draw() -> void:
 	if battle == null:
 		return
 	effects.draw(self, battle, fx_tick)
+	draw_mines(self, battle)
 	var on_platform: Dictionary[int, int] = {}
 	for f in battle.fighters:
 		if f.alive() and f.aboard == 0:  # jadących w Wieży oblężniczej (#458) nie widać
@@ -100,6 +103,21 @@ func _draw() -> void:
 	var origins := layout(squads, _rows, _free)
 	for i in squads.size():
 		draw_squad(self, squads[i], sides[i], origins[i])
+
+
+## Podkop (#460): pod odcinkiem, pod którym kopią Górnicy, rośnie kupka ziemi, od 1 do MINE_HEAP_PX pikseli w dolnym
+## wierszu pierwszej kratki odcinka, w miarę postępu kopania. Tylko wygląd z Battle.mine_work.
+static func draw_mines(ci: CanvasItem, b: Battle) -> void:
+	var limit := BattleConfig.MINE_S * BattleConfig.TICK_HZ
+	for id: int in b.mine_work:
+		var s: Battle.Structure = b.structures.get(id, null)
+		if s == null or s.hp <= 0:
+			continue
+		@warning_ignore("integer_division")
+		var n := 1 + mini(b.mine_work[id], limit - 1) * MINE_HEAP_PX / limit
+		var at := s.rect.position * TerrainMap.CELL + Vector2i(1, TerrainMap.CELL - 1)
+		for i in n:
+			ci.draw_rect(Rect2(at.x + i * 2, at.y, 1, 1), Palette.EARTH[3])
 
 
 ## Przesunięcie kropki strzelca na Pomoście strzeleckim (#389): dwaj strzelcy stoją w tej samej kratce, więc

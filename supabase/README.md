@@ -89,13 +89,14 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 | `20261202090000_client_errors` | #548 (#500) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, po `castle_doctrine`, numer w historii poprawiony na numer pliku (MCP nadał `20261201123824`). Edge Function `client_errors` wdrożona tego samego dnia (wersja 1, `verify_jwt` włączone, kod zgodny z plikiem). Doradcy: przy nowej tabeli tylko ostrzeżenie o kontach anonimowych (jak przy każdej tabeli; polityka wymaga admina) i nieużyte indeksy pustej tabeli. Sprawdzenia na projekcie w transakcji, która się cofnęła: zapis z serwera i wycięcie JWT/e-maila, limit 100 na godzinę, epoka z `players`, gracz i anon bez dostępu (`42501` na tabeli, zapisie, grupach i czyszczeniu), admin czyta wiersze i grupy, kaskada po usunięciu konta, zadanie pg_cron o :17. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261202110000_breach` | #545 (#459, #106) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, po `bot_castles_age_three`, numer w historii poprawiony na numer pliku (MCP nadał `20261201130150`). Na projekcie w transakcji, która się cofnęła: manewr 9 przechodzi, 10 → `bad_plan`, epoka III i A9 wymagane, Osłona Kota i Tarana z A6 zostaje, anon i authenticated bez wykonania. Doradcy bez nowych uwag. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261202111000_siege_tower_manoeuvre` | #549 (#458, #106) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, po `breach`, numer w historii poprawiony na numer pliku. Sprawdzona razem z `mining` (transakcja z rollbackiem, doradcy bez nowych uwag). Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
+| `20261202112000_mining` | #550 (#460, #106) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, po `siege_tower_manoeuvre`, numer w historii poprawiony na numer pliku. Na projekcie w transakcji, która się cofnęła: manewry 0..11 i `escort` przechodzą, 12 → `bad_plan`, A10 i A30 wymagane, epoka III, Osłona z A6 zostaje, gracze bez wykonania, wyzwalacz `attacks_check_plan_techs` jest. Doradcy bez nowych uwag. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 
 ### Migracje w repo niewgrane na produkcję
 
 | Migracja | PR | Uwagi |
 |---|---|---|
 
-Stan na 2026-12-01, po wgraniu `20261202111000_siege_tower_manoeuvre`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
+Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo
 
