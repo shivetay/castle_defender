@@ -41,6 +41,8 @@ const LEVEL_HP_PERCENT: Array[int] = [100, 150, 220, 320, 450, 560, 680, 810, 95
 ## Mnożnik wytrzymałości rodzaju w procentach (domyślnie 100). TYMCZASOWE.
 const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.RAMPART: 150,
+	## Pomost strzelecki (#389, ADR 0043): wytrzymałość jak wał, który zastępuje.
+	BuildingTypes.Kind.PLATFORM: 150,
 	BuildingTypes.Kind.GATE: 200,
 	BuildingTypes.Kind.TOWER: 250,
 	BuildingTypes.Kind.MANOR: 400,
@@ -58,6 +60,9 @@ const HOLD_RADIUS := 4
 ## Stanowisko na murze (#20): strzelec na wale albo palisadzie ma +1 kratkę zasięgu i dostaje 60%
 ## obrażeń od strzał (−40%), a wręcz dosięgnie go tylko atakujący po drabinie. TYMCZASOWE.
 const WALL_RANGE_BONUS := 1
+## Pomost strzelecki (#389, ADR 0043): tylu strzelców staje na jego kratce (na wale i palisadzie 1), na każdym
+## poziomie tak samo. Mają premię zasięgu i osłonę jak na wale.
+const PLATFORM_SLOTS := 2
 ## Strzelec na wieży drewnianej albo na donżonie (#232) ma +2 kratki zasięgu (wyżej niż mur) i ochronę
 ## przed strzałami jak na murze. Wręcz na wieży dosięgnie go tylko atakujący po drabinie, a na donżonie
 ## także piechota spod donżonu (balans: 2 łuczników nie zatrzymuje dużego szturmu). TYMCZASOWE.

@@ -54,6 +54,8 @@ const BASE_COST := {
 	K.CROSSBOW_WORKSHOP: [100, 60, 30, 0],
 	## Fosa wodna (#446, ADR 0037): tymczasowy koszt bazowy, od poziomu 11, czyli III.1 = 320/640/480.
 	K.WATER_MOAT: [10, 20, 15, 0],
+	## Pomost strzelecki (#389, ADR 0043): koszt tymczasowy (decyzja właścicielki); płaci się ponad wał, który zastępuje.
+	K.PLATFORM: [30, 0, 10, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -64,7 +66,7 @@ const BASE_TIME_S := {
 	K.KEEP: 90, K.SCOUT_HOUSE: 70, K.SEAL_HOUSE: 60, K.WAREHOUSE: 45,
 	K.DRY_MOAT: 5, K.MOUND: 60, K.FARM: 40, K.WELL: 30, K.QUARRY: 50, K.SIGNAL_TOWER: 50,
 	K.MILL: 50, K.CHARCOAL_BURNER: 45, K.ORE_MINE: 50, K.FORGE: 55, K.ARMORER: 60,
-	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10,
+	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10, K.PLATFORM: 20,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -100,9 +102,9 @@ const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
 ## plus FORT_TIME_PERCENT przyrostu krzywej ponad ten poziom. Epoka II: 90 + (TIME_MULT − 90) / 2, czyli
 ## ×110, 135, 165, 205, 255; epoka III: 255 + (TIME_MULT − 420) / 2, czyli ×320, 395, 485, 595, 720
 ## (ADR 0022). Czas na przejściu nie spada i dalej rośnie z każdym poziomem. Epoka I bez zmian. Fosa wodna
-## (#446) stoi od poziomu 11, więc III.1 to 10 s × 320.
+## (#446) stoi od poziomu 11, więc III.1 to 10 s × 320. Pomost strzelecki (#389) liczy czas jak umocnienia.
 ## TYMCZASOWE (decyzje właścicielki #262, PR #384, i #104).
-const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT]
+const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM]
 const FORT_TIME_PERCENT := 50
 
 ## Dwór (poziom zamku): stoi od startu na poziomie 1, ulepszenia na poziomy 2–5, a dalej epoka II

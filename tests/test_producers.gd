@@ -101,14 +101,15 @@ func test_bar_labels_fit_buttons() -> bool:
 
 func test_bar_slots_map_to_kinds() -> bool:
 	assert_eq(BuildingTypes.bar_kind(0), K.RAMPART, "pierwsze miejsce: wał")
-	assert_eq(BuildingTypes.bar_kind(4), K.DRY_MOAT, "za wieżą fosa i Kopiec (#35)")
-	assert_eq(BuildingTypes.bar_kind(5), K.WATER_MOAT, "za Fosą suchą Fosa wodna (#446)")
-	assert_eq(BuildingTypes.bar_kind(7), K.SEAL_HOUSE, "Komenda umocnień w Umocnieniach (#199)")
-	assert_eq(BuildingTypes.bar_kind(8), K.LUMBER_HUT, "potem gospodarka od chaty drwala")
-	assert_eq(BuildingTypes.bar_kind(10), K.FISHER, "za Polem budynki gospodarcze (#122)")
-	assert_eq(BuildingTypes.bar_kind(11), K.MILL, "za Rybakiem Młyn (#388)")
-	assert_eq(BuildingTypes.bar_kind(15), K.WAREHOUSE, "Magazyn na końcu gospodarki")
-	assert_eq(BuildingTypes.bar_kind(16), K.HUNTER, "potem pierwszy wytwórca")
+	assert_eq(BuildingTypes.bar_kind(4), K.PLATFORM, "za wieżą Pomost strzelecki (#389)")
+	assert_eq(BuildingTypes.bar_kind(5), K.DRY_MOAT, "za Pomostem fosa i Kopiec (#35)")
+	assert_eq(BuildingTypes.bar_kind(6), K.WATER_MOAT, "za Fosą suchą Fosa wodna (#446)")
+	assert_eq(BuildingTypes.bar_kind(8), K.SEAL_HOUSE, "Komenda umocnień w Umocnieniach (#199)")
+	assert_eq(BuildingTypes.bar_kind(9), K.LUMBER_HUT, "potem gospodarka od chaty drwala")
+	assert_eq(BuildingTypes.bar_kind(11), K.FISHER, "za Polem budynki gospodarcze (#122)")
+	assert_eq(BuildingTypes.bar_kind(12), K.MILL, "za Rybakiem Młyn (#388)")
+	assert_eq(BuildingTypes.bar_kind(16), K.WAREHOUSE, "Magazyn na końcu gospodarki")
+	assert_eq(BuildingTypes.bar_kind(17), K.HUNTER, "potem pierwszy wytwórca")
 	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 1), K.SIGNAL_TOWER, "ostatnia: Wieża sygnałowa (#35)")
 	var seen := {}
 	for kind in BuildingTypes.BUILD_BAR:

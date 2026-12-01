@@ -354,7 +354,7 @@ func _fortify() -> void:
 	var mounds := general_is(Side.DEFENDER, Generals.Kind.MOUND_BUILDER)
 	for id: int in structures:
 		var st := structures[id]
-		if not (BuildingTypes.is_wall(st.kind) or st.kind == BuildingTypes.Kind.MOUND):
+		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND):
 			continue
 		st.max_hp = st.base_hp
 		if st.kind == BuildingTypes.Kind.PALISADE and has_tech(Side.DEFENDER, "O2"):
@@ -778,8 +778,9 @@ func _spawn_squads(squads: Array, side: int, at: Vector2i, anchors: Array[Vector
 	var taken: Dictionary[Vector2i, bool] = {}
 	var rally_n := 0
 	# stanowiska na murze (#20): kratki linii wału i palisady od miejsca oddziału, w stałej kolejności;
-	# na wieży i donżonie (#232) kratki budynku
+	# na wieży i donżonie (#232) kratki budynku; na kratce Pomostu strzeleckiego (#389) PLATFORM_SLOTS strzelców
 	var wall_cells: Dictionary[Vector2i, Array] = {}
+	var wall_used: Dictionary[Vector2i, int] = {}
 	for k in units.size():
 		var unit := units[k]
 		var f := Fighter.new()
@@ -796,13 +797,17 @@ func _spawn_squads(squads: Array, side: int, at: Vector2i, anchors: Array[Vector
 		if _wall_station(side, f.squad, f.unit, station):
 			if not wall_cells.has(station):
 				wall_cells[station] = _wall_line(station)
+			var ranged := UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.RANGED
 			var free_wall := Vector2i(-1, -1)
 			for c: Vector2i in wall_cells[station]:
-				if not taken.has(c):
+				var slots := _station_slots(c, ranged)
+				if int(wall_used.get(c, 0)) < slots:
 					free_wall = c
 					break
 			if free_wall.x >= 0:
 				# na murze: kratka muru jest stanowiskiem, bez szukania wolnej trawy
+				# na Pomoście dwaj strzelcy stoją w środku tej samej kratki (obok siebie rysuje ich BattleView)
+				wall_used[free_wall] = int(wall_used.get(free_wall, 0)) + 1
 				taken[free_wall] = true
 				f.wall = _cells[free_wall.y * _terrain.size + free_wall.x]
 				_place_fighter(f, free_wall, at, station, rally_n)
@@ -859,9 +864,18 @@ func _wall_station(side: int, squad: int, unit: int, anchor: Vector2i) -> bool:
 	var task: int = defence[squad].task
 	if cls == RecruitmentConfig.UnitClass.RANGED:
 		return (task == DefensePlan.Task.HOLD or task == DefensePlan.Task.WALL or task == DefensePlan.Task.RETREAT) \
-				and (BuildingTypes.is_wall(s.kind) or s.kind == BuildingTypes.Kind.TOWER or s.kind == BuildingTypes.Kind.MOUND)
+				and (BuildingTypes.is_wall_line(s.kind) or s.kind == BuildingTypes.Kind.TOWER or s.kind == BuildingTypes.Kind.MOUND)
 	return (task == DefensePlan.Task.WALL or task == DefensePlan.Task.RETREAT) and BuildingTypes.is_wall(s.kind) \
 			and (cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY)
+
+
+## Ilu obrońców staje na kratce `c` linii muru: na Pomoście strzeleckim (#389, ADR 0043) PLATFORM_SLOTS
+## strzelców i żadna piechota (`ranged` false), na innych stanowiskach jeden.
+func _station_slots(c: Vector2i, ranged: bool) -> int:
+	var s := _structure_at(c)
+	if s == null or s.kind != BuildingTypes.Kind.PLATFORM:
+		return 1
+	return BattleConfig.PLATFORM_SLOTS if ranged else 0
 
 
 ## Czy strzelec obrońcy z oddziału przy donżonie (bez zadania albo z zadaniem Przy donżonie, miejsce
@@ -877,7 +891,8 @@ func _keep_station(side: int, squad: int, unit: int, anchor: Vector2i, home: Vec
 
 
 ## Kratki stanowisk od `start`: na wieży, donżonie i Kopcu kratki budynku wierszami (#232, #35), na murze linia
-## wału i palisady połączona z `start` (bokami), od `start` wszerz, sąsiedzi w stałej kolejności N, E, S, W.
+## wału, palisady i Pomostów strzeleckich (#389) połączona z `start` (bokami), od `start` wszerz, sąsiedzi
+## w stałej kolejności N, E, S, W.
 func _wall_line(start: Vector2i) -> Array:
 	var st := _structure_at(start)
 	if st != null and (st.kind == BuildingTypes.Kind.TOWER or st.kind == BuildingTypes.Kind.KEEP \
@@ -899,7 +914,7 @@ func _wall_line(start: Vector2i) -> Array:
 				continue
 			seen[n] = true
 			var s := _structure_at(n)
-			if s != null and BuildingTypes.is_wall(s.kind):
+			if s != null and BuildingTypes.is_wall_line(s.kind):
 				out.append(n)
 	return out
 
@@ -1710,7 +1725,7 @@ func _nearest_wall(f: Fighter) -> Structure:
 	var best_d := 0
 	for id: int in structures:
 		var s := structures[id]
-		if s.hp <= 0 or not BuildingTypes.is_wall(s.kind):
+		if s.hp <= 0 or not BuildingTypes.is_wall_line(s.kind):
 			continue
 		var c := _rect_center_sub(s.rect)
 		var d := _dist2(f.x, f.y, c.x, c.y)
@@ -1967,9 +1982,9 @@ func _order_feint(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 
 # --- Rezerwa i Odwrót do donżonu (#106, ADR 0030) -------------------------------------------------------
 
-## Czy budynek `s` jest umocnieniem, którego upadek to wyłom: wał, palisada albo brama.
+## Czy budynek `s` jest umocnieniem, którego upadek to wyłom: wał, palisada, Pomost strzelecki (#389) albo brama.
 static func _breach_kind(kind: int) -> bool:
-	return BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.GATE
+	return BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE
 
 
 ## Zagrożenie dla Rezerwy, szukane co THREAT_TICKS (z `force` od razu): najpierw wyłom (zawalony wał,

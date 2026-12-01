@@ -267,8 +267,10 @@ func test_server_knows_water_moat() -> bool:
 	assert_true(sql.contains("when b.kind in (%d, %d, %d, %d, %d, %d) then 11" % kinds), "bilans kosztu od 11")
 	assert_true(sql.contains("when n.kind in (%d, %d, %d, %d, %d, %d) then 11" % kinds), "czas budowy od 11")
 	assert_true(sql.contains("\"%d\": \"O10\"" % K.WATER_MOAT), "fosa wymaga O10 na serwerze")
+	# lista umocnień z tej migracji: bez rodzajów dopisanych później (Pomost strzelecki #389 ma własną migrację)
 	var forts: Array[String] = []
 	for kind: int in BuildConfig.FORT_KINDS:
-		forts.append(str(kind))
+		if kind <= K.WATER_MOAT:
+			forts.append(str(kind))
 	assert_true(sql.contains("p_kind in (%s) and p_level > 10" % ", ".join(forts)), "czas jak umocnienia")
 	return true

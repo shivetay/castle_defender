@@ -150,8 +150,8 @@ func test_bot_defense() -> bool:
 # --- Mgła wojny i serwer (#293, ADR 0004) --------------------------------------------------------
 
 const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_strength.sql"
-## Umocnienia do poziomu 15 (#262, #104) liczy najnowsza wersja `private.defense_strength`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
+## Najnowsza wersja `private.defense_strength` z umocnieniami (#389: Pomost strzelecki, ADR 0043).
+const FORTS_MIGRATION := "res://supabase/migrations/20261201180000_archer_platform.sql"
 ## Najnowsze tabele jednostek (#467: Kusznik, ADR 0041).
 const UNITS_MIGRATION := "res://supabase/migrations/20261201160000_crossbowman.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
@@ -199,14 +199,16 @@ func test_server_weights_match_game() -> bool:
 	assert_true(units_sql.contains("GARRISON_UNIT_POWER = " + garrison) and units_sql.contains("array" + garrison),
 			"siła jednostek w garnizonie")
 	assert_true(sql.contains("TRAP_POWER = " + traps) and sql.contains("array" + traps), "siła pułapek")
-	var balance := FileAccess.get_file_as_string(BALANCE_MIGRATION)
-	assert_true(balance.contains("FORT_POWER = " + forts) and balance.contains("array" + forts), "siła umocnień")
-	assert_eq(Strength.FORTS, [K.RAMPART, K.PALISADE, K.GATE, K.TOWER] as Array[int], "umocnienia 0..3 jak w SQL")
-	assert_true(K.RAMPART == 0 and K.TOWER == 3 and sql.contains("between 0 and 3"), "rodzaje umocnień w SQL")
-	assert_true(balance.contains("fort_power[b.kind * %d + least(b.lv, %d)]" % [BattleConfig.LEVEL_HP_PERCENT.size(),
-			BattleConfig.LEVEL_HP_PERCENT.size()]), "poziomy w tablicy umocnień")
-	assert_true(units_sql.contains("array" + unit) and units_sql.contains("array" + garrison)
-			and units_sql.contains("array" + traps) and units_sql.contains("array" + forts),
+	var forts_sql := FileAccess.get_file_as_string(FORTS_MIGRATION)
+	assert_true(forts_sql.contains("FORT_POWER = " + forts) and forts_sql.contains("array" + forts), "siła umocnień")
+	assert_eq(Strength.FORTS, [K.RAMPART, K.PALISADE, K.GATE, K.TOWER, K.PLATFORM] as Array[int],
+			"umocnienia 0..3 i Pomost 40 jak w SQL")
+	assert_true(K.RAMPART == 0 and K.TOWER == 3 and K.PLATFORM == 40
+			and forts_sql.contains("(b.kind between 0 and 3 or b.kind = 40)"), "rodzaje umocnień w SQL")
+	assert_true(forts_sql.contains("fort_power[(case when b.kind = 40 then 4 else b.kind end) * %d + least(b.lv, %d)]" % [
+			BattleConfig.LEVEL_HP_PERCENT.size(), BattleConfig.LEVEL_HP_PERCENT.size()]), "poziomy w tablicy umocnień")
+	assert_true(forts_sql.contains("array" + unit) and forts_sql.contains("array" + garrison)
+			and forts_sql.contains("array" + traps) and forts_sql.contains("array" + forts),
 			"nowa wersja funkcji ma te same wagi jednostek, pułapek i umocnień")
 	assert_true(units_sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "rodzaje jednostek")
 	assert_true(sql.contains("between 0 and %d" % (TrapConfig.count() - 1)), "rodzaje pułapek")

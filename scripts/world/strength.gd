@@ -25,8 +25,9 @@ const TRAP_POWER: Array[int] = [6, 4, 4, 4, 7]
 
 ## Umocnienia liczone do siły obrony. Każdy odcinek ma (wytrzymałość na swoim poziomie) / FORT_HP_DIVISOR,
 ## a wieża dodatkowo TOWER_ATTACK_WEIGHT × BattleConfig.TOWER_ATTACK (strzela). Dwór i donżon to cele
-## ataku, nie obrona, więc ich tu nie ma. TYMCZASOWE.
-const FORTS: Array[int] = [K.RAMPART, K.PALISADE, K.GATE, K.TOWER]
+## ataku, nie obrona, więc ich tu nie ma. Pomost strzelecki (#389) liczy się jak wał (ta sama wytrzymałość),
+## dopisany na końcu, bo serwer trzyma wagi w jednej tablicy po kolei. TYMCZASOWE.
+const FORTS: Array[int] = [K.RAMPART, K.PALISADE, K.GATE, K.TOWER, K.PLATFORM]
 const FORT_HP_DIVISOR := 50
 const TOWER_ATTACK_WEIGHT := 3
 

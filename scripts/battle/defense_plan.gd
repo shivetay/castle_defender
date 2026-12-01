@@ -482,21 +482,21 @@ static func wall_post(grid: BuildGrid, cell: Vector2i) -> bool:
 	return id != 0 and BuildingTypes.is_wall(grid.kinds[id]) and grid.levels[id] >= 1
 
 
-## Czy kratka `cell` to stanowisko strzelców: mur (wall_post), gotowa wieża drewniana (#232) albo Kopiec
-## (#35) w strefie obrony. Na donżonie strzelcy stają sami, gdy oddział stoi przy donżonie.
+## Czy kratka `cell` to stanowisko strzelców: mur (wall_post), gotowa wieża drewniana (#232), Kopiec (#35)
+## albo Pomost strzelecki (#389) w strefie obrony. Na donżonie strzelcy stają sami, gdy oddział stoi przy donżonie.
 static func station_post(grid: BuildGrid, cell: Vector2i) -> bool:
 	if wall_post(grid, cell):
 		return true
 	if not grid.terrain.in_bounds(cell) or not zone(grid).has_point(cell):
 		return false
 	var id := grid.building_at(cell)
-	return id != 0 and (grid.kinds[id] == BuildingTypes.Kind.TOWER or grid.kinds[id] == BuildingTypes.Kind.MOUND) \
-			and grid.levels[id] >= 1
+	return id != 0 and (grid.kinds[id] == BuildingTypes.Kind.TOWER or grid.kinds[id] == BuildingTypes.Kind.MOUND \
+			or grid.kinds[id] == BuildingTypes.Kind.PLATFORM) and grid.levels[id] >= 1
 
 
-## Czy budynek rodzaju `kind` to odcinek obrony (wał, palisada, brama, wieża).
+## Czy budynek rodzaju `kind` to odcinek obrony (wał, palisada, Pomost strzelecki, brama, wieża).
 static func is_section(kind: int) -> bool:
-	return BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER
+	return BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER
 
 
 ## Kratka obrony odcinka `id`: wolna kratka strefy stykająca się z budynkiem bokiem (nie po skosie),
