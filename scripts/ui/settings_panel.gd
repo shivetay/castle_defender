@@ -38,6 +38,15 @@ const RULE_Y := 31
 ## Stopka (stan sieci i wersja w jednej linii, #292) zaczyna się tyle pikseli nad dolną krawędzią.
 const FOOTER_Y := 27
 const CONFIRM_TEXT := "Zacząć od nowa? Obecny zapis zniknie."
+## „Zacznij od nowa” (#560, ADR 0050): co przepada razem z zamkiem i odpowiedzi serwera na reset.
+const RESET_WARNING := "Złoto, wojsko i postęp przepadną"
+const RESET_WAIT := "Zaczynam od nowa..."
+const RESET_OFFLINE := "Bez sieci nie zaczniesz od nowa"
+const RESET_BUSY := "Trwa zapis zamku, spróbuj za chwilę"
+const RESET_ATTACK := "Trwa atak, spróbuj za chwilę"
+const RESET_LIMIT := "Od nowa najwyżej raz na 10 minut"
+const RESET_UPDATE := "Zaktualizuj grę w sklepie"
+const RESET_FAILED := "Serwer odmówił, spróbuj później"
 const TUTORIAL_CONFIRM_TEXT := TutorialPrompt.QUESTION
 const TUTORIAL_ON := "Samouczek: wł."
 const TUTORIAL_OFF := "Samouczek: wył."
@@ -108,6 +117,8 @@ var google_available := false
 var error_reports := true
 ## Logowanie Google trwa (od dotknięcia do odpowiedzi): drugi raz nie pytamy.
 var google_busy := false
+## Reset zamku na serwerze trwa (#560): drugi raz nie wysyłamy, a okno nie znika.
+var reset_busy := false
 ## Krótka podpowiedź pod przyciskami (np. o języku angielskim).
 var hint := ""
 ## Stan połączenia z serwerem (SupabaseClient.State); ustawia go main.gd.
@@ -128,6 +139,8 @@ func open() -> void:
 
 
 func close() -> void:
+	if reset_busy:
+		return  # reset zamku czeka na odpowiedź serwera (#560); po niej gra się przeładuje albo pokaże błąd
 	if screen == Screen.CONFIRM_ACCOUNT:
 		_answer_switch(false)  # zamknięcie przy pytaniu o inny zamek to „Nie”
 	visible = false
@@ -155,6 +168,34 @@ func _answer_switch(yes: bool) -> void:
 	google_busy = yes
 	hint = GOOGLE_WAIT if yes else _account_note()
 	account_switch_answered.emit(yes)
+
+
+## Reset zamku poszedł na serwer (#560): okno potwierdzenia czeka na odpowiedź.
+func show_reset_wait() -> void:
+	reset_busy = true
+	hint = RESET_WAIT
+	queue_redraw()
+
+
+## Reset się nie udał albo nie mógł ruszyć (#560): komunikat pod przyciskami, zapis gry zostaje.
+func show_reset_error(message: String) -> void:
+	reset_busy = false
+	hint = message
+	queue_redraw()
+
+
+## Komunikat dla kodu błędu z `castle_reset` (SupabaseClient.edge_error).
+static func reset_message(error: String) -> String:
+	match error:
+		SupabaseClient.NETWORK_ERROR:
+			return RESET_OFFLINE
+		"attack_in_progress":
+			return RESET_ATTACK
+		"reset_rate_limited":
+			return RESET_LIMIT
+		"update_required":
+			return RESET_UPDATE
+	return RESET_FAILED
 
 
 func _account_note() -> String:
@@ -257,6 +298,7 @@ func activate(t: int) -> void:
 			hint = CommunityLink.open_discord()
 		Target.NEW_GAME:
 			screen = Screen.CONFIRM
+			hint = RESET_WARNING
 		Target.TUTORIAL:
 			if tutorial_on:
 				screen = Screen.CONFIRM_TUTORIAL
@@ -288,10 +330,15 @@ func activate(t: int) -> void:
 				tutorial_on = false
 				screen = Screen.SETTINGS
 				tutorial_changed.emit(false)
+			elif reset_busy:
+				hint = RESET_WAIT
 			else:
+				hint = RESET_WARNING
 				new_game_requested.emit()
 		Target.CONFIRM_NO, Target.NOTIFY_BACK:
-			if screen == Screen.CONFIRM_ACCOUNT:
+			if screen == Screen.CONFIRM and reset_busy:
+				hint = RESET_WAIT  # odpowiedź serwera i tak przyjdzie; okno zostaje do niej
+			elif screen == Screen.CONFIRM_ACCOUNT:
 				_answer_switch(false)
 			else:
 				screen = Screen.SETTINGS
