@@ -355,7 +355,7 @@ func _draw_field(view: Vector2, f: int) -> void:
 	PixelFont.draw_text(self, at, text, Palette.INK)
 	if active:
 		var caret_x := at.x + PixelFont.text_width(text) + (1.0 if text.is_empty() else 2.0)
-		draw_rect(Rect2(caret_x, at.y + PixelFont.CAP_TOP, 1, 5), Palette.THATCH[2])
+		draw_rect(Rect2(caret_x, at.y + PixelFont.CAP_TOP, 1, PixelFont.CAP_H), Palette.THATCH[2])
 
 
 ## Ekran wyboru władcy: rząd portretów (puste miejsca szare), ramka na dotkniętym, pod spodem jego

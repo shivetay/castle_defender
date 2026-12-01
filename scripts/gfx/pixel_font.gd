@@ -1,75 +1,80 @@
 class_name PixelFont
 extends RefCounted
 ## Font pikselowy zdefiniowany w kodzie (bez plików fontów). Wielkie litery 3–5 px szerokości
-## i 5 px wysokości z polskimi znakami. Glify są lekkie (#327): zaokrąglone narożniki cyfr i krótkie
-## belki środkowe, żeby tekst nie wyglądał na gruby. Linia ma 8 px: wiersze 0–1 to akcenty (Ć, Ó, Ż...),
-## 2–6 litera, 7 ogonek (Ą, Ę) albo przecinek. Małe litery rysuje się jako wielkie.
+## i 6 px wysokości z polskimi znakami (#488). Glify są lekkie (#327) i otwarte, żeby tekst nie wyglądał
+## na gruby: zaokrąglone narożniki cyfr, krótkie belki środkowe, 8 różne od 0 i B. Linia ma 8 px: wiersz 0
+## to akcenty (kreska Ć, Ó... jako pozioma para pikseli, kropka Ż jako jeden piksel), 1–6 litera,
+## 7 ogonek (Ą, Ę) albo przecinek. Małe litery rysuje się jako wielkie.
 ## Atlas glifów powstaje raz dla każdego koloru z palety i jest trzymany w cache.
 ## Skróty surowców (EconomyConfig.SHORT_NAMES: Dr, Ka, Ży, Zł) jako osobne słowo rysują się
 ## ikoną z paska surowców (PixelIcons), np. „120 Dr” to liczba i ikona drewna.
 
 const LINE := 8
-const CAP_TOP := 2
+## Pierwszy wiersz litery w linii i wysokość litery; BASELINE to ostatni wiersz litery.
+const CAP_TOP := 1
+const CAP_H := 6
+const BASELINE := CAP_TOP + CAP_H - 1
 const CELL_W := 6
 
-## Glif: wiersze od góry litery (5 wierszy, opcjonalnie 6. pod linią bazową), '#' = piksel.
+## Glif: wiersze od góry litery (6 wierszy, opcjonalnie 7. pod linią bazową), '#' = piksel.
+## Litery i cyfry mają 6 px wysokości (#488): przy kresce 1 px są lżejsze i bardziej otwarte niż 5 px.
 const GLYPHS := {
-	"A": [".##.", "#..#", "####", "#..#", "#..#"],
-	"B": ["###.", "#..#", "##..", "#..#", "###."],
-	"C": [".###", "#...", "#...", "#...", ".###"],
-	"D": ["###.", "#..#", "#..#", "#..#", "###."],
-	"E": ["####", "#...", "##..", "#...", "####"],
-	"F": ["####", "#...", "###.", "#...", "#..."],
-	"G": [".##.", "#...", "#.##", "#..#", ".##."],
-	"H": ["#..#", "#..#", "####", "#..#", "#..#"],
-	"I": ["###", ".#.", ".#.", ".#.", "###"],
-	"J": ["..##", "...#", "...#", "#..#", ".##."],
-	"K": ["#..#", "#.#.", "##..", "#.#.", "#..#"],
-	"L": ["#...", "#...", "#...", "#...", "####"],
-	"Ł": ["#...", "#.#.", "##..", "#...", "####"],
-	"M": ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
-	"N": ["#..#", "##.#", "#.##", "#..#", "#..#"],
-	"O": [".##.", "#..#", "#..#", "#..#", ".##."],
-	"P": ["###.", "#..#", "###.", "#...", "#..."],
-	"Q": [".##.", "#..#", "#..#", "#.#.", ".#.#"],
-	"R": ["###.", "#..#", "###.", "#.#.", "#..#"],
-	"S": [".###", "#...", ".##.", "...#", "##.."],
-	"T": ["###", ".#.", ".#.", ".#.", ".#."],
-	"U": ["#..#", "#..#", "#..#", "#..#", ".##."],
-	"V": ["#...#", "#...#", ".#.#.", ".#.#.", "..#.."],
-	"W": ["#...#", "#...#", "#.#.#", "#.#.#", ".#.#."],
-	"X": ["#..#", "#..#", ".##.", "#..#", "#..#"],
-	"Y": ["#.#", "#.#", ".#.", ".#.", ".#."],
-	"Z": ["####", "...#", ".##.", "#...", "####"],
-	"0": [".#.", "#.#", "#.#", "#.#", ".#."],
-	"1": [".#.", "##.", ".#.", ".#.", ".#."],
-	"2": ["##.", "..#", ".#.", "#..", "###"],
-	"3": ["##.", "..#", ".##", "..#", "##."],
-	"4": ["#.#", "#.#", "###", "..#", "..#"],
-	"5": ["###", "#..", "##.", "..#", "##."],
-	"6": [".##", "#..", "###", "#.#", ".#."],
-	"7": ["###", "..#", "..#", ".#.", ".#."],
-	"8": [".#.", "#.#", "###", "#.#", ".#."],
-	"9": [".#.", "#.#", "###", "..#", "##."],
-	" ": ["..", "..", "..", "..", ".."],
-	".": [".", ".", ".", ".", "#"],
-	",": [".", ".", ".", ".", "#", "#"],
-	":": [".", "#", ".", "#", "."],
-	";": [".", "#", ".", "#", "#"],
-	"-": ["...", "...", "###", "...", "..."],
-	"+": ["...", ".#.", "###", ".#.", "..."],
-	"/": ["..#", "..#", ".#.", "#..", "#.."],
-	"×": ["...", "#.#", ".#.", "#.#", "..."],
-	"·": [".", ".", "#", ".", "."],
-	"%": ["#.#", "..#", ".#.", "#..", "#.#"],
-	"(": [".#", "#.", "#.", "#.", ".#"],
-	")": ["#.", ".#", ".#", ".#", "#."],
-	"!": ["#", "#", "#", ".", "#"],
-	"?": ["###", "..#", ".##", "...", ".#."],
-	"'": ["#", "#", ".", ".", "."],
-	"\"": ["#.#", "#.#", "...", "...", "..."],
-	"<": ["..#", ".#.", "#..", ".#.", "..#"],
-	">": ["#..", ".#.", "..#", ".#.", "#.."],
+	"A": [".##.", "#..#", "#..#", "####", "#..#", "#..#"],
+	"B": ["###.", "#..#", "###.", "#..#", "#..#", "###."],
+	"C": [".##.", "#..#", "#...", "#...", "#..#", ".##."],
+	"D": ["###.", "#..#", "#..#", "#..#", "#..#", "###."],
+	"E": ["####", "#...", "###.", "#...", "#...", "####"],
+	"F": ["####", "#...", "###.", "#...", "#...", "#..."],
+	"G": [".##.", "#..#", "#...", "#.##", "#..#", ".###"],
+	"H": ["#..#", "#..#", "####", "#..#", "#..#", "#..#"],
+	"I": ["###", ".#.", ".#.", ".#.", ".#.", "###"],
+	"J": ["...#", "...#", "...#", "...#", "#..#", ".##."],
+	"K": ["#..#", "#.#.", "##..", "#.#.", "#..#", "#..#"],
+	"L": ["#...", "#...", "#...", "#...", "#...", "####"],
+	"Ł": ["#...", "#...", "#.#.", "##..", "#...", "####"],
+	"M": ["#...#", "##.##", "#.#.#", "#...#", "#...#", "#...#"],
+	"N": ["#..#", "##.#", "#.##", "#..#", "#..#", "#..#"],
+	"O": [".##.", "#..#", "#..#", "#..#", "#..#", ".##."],
+	"P": ["###.", "#..#", "#..#", "###.", "#...", "#..."],
+	"Q": [".##.", "#..#", "#..#", "#..#", "#.#.", ".#.#"],
+	"R": ["###.", "#..#", "#..#", "###.", "#.#.", "#..#"],
+	"S": [".###", "#...", ".##.", "...#", "...#", "###."],
+	"T": ["###", ".#.", ".#.", ".#.", ".#.", ".#."],
+	"U": ["#..#", "#..#", "#..#", "#..#", "#..#", ".##."],
+	"V": ["#...#", "#...#", "#...#", ".#.#.", ".#.#.", "..#.."],
+	"W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", ".#.#."],
+	"X": ["#..#", "#..#", ".##.", ".##.", "#..#", "#..#"],
+	"Y": ["#.#", "#.#", "#.#", ".#.", ".#.", ".#."],
+	"Z": ["####", "...#", "..#.", ".#..", "#...", "####"],
+	"0": [".#.", "#.#", "#.#", "#.#", "#.#", ".#."],
+	"1": [".#.", "##.", ".#.", ".#.", ".#.", ".#."],
+	"2": ["##.", "..#", "..#", ".#.", "#..", "###"],
+	"3": ["##.", "..#", ".#.", "..#", "..#", "##."],
+	"4": ["#.#", "#.#", "#.#", "###", "..#", "..#"],
+	"5": ["###", "#..", "##.", "..#", "..#", "##."],
+	"6": [".##", "#..", "##.", "#.#", "#.#", ".#."],
+	"7": ["###", "..#", "..#", ".#.", ".#.", ".#."],
+	"8": [".#.", "#.#", ".#.", "#.#", "#.#", ".#."],
+	"9": [".#.", "#.#", "#.#", ".##", "..#", "##."],
+	" ": ["..", "..", "..", "..", "..", ".."],
+	".": [".", ".", ".", ".", ".", "#"],
+	",": [".", ".", ".", ".", ".", "#", "#"],
+	":": [".", ".", "#", ".", "#", "."],
+	";": [".", ".", "#", ".", "#", "#"],
+	"-": ["...", "...", "...", "###", "...", "..."],
+	"+": ["...", "...", ".#.", "###", ".#.", "..."],
+	"/": ["..#", "..#", ".#.", ".#.", "#..", "#.."],
+	"×": ["...", "...", "#.#", ".#.", "#.#", "..."],
+	"·": [".", ".", ".", "#", ".", "."],
+	"%": ["#.#", "..#", ".#.", ".#.", "#..", "#.#"],
+	"(": [".#", "#.", "#.", "#.", "#.", ".#"],
+	")": ["#.", ".#", ".#", ".#", ".#", "#."],
+	"!": ["#", "#", "#", "#", ".", "#"],
+	"?": ["##.", "..#", "..#", ".#.", "...", ".#."],
+	"'": ["#", "#", ".", ".", ".", "."],
+	"\"": ["#.#", "#.#", "...", "...", "...", "..."],
+	"<": ["...", "..#", ".#.", "#..", ".#.", "..#"],
+	">": ["...", "#..", ".#.", "..#", ".#.", "#.."],
 }
 ## Polskie litery: litera bazowa i znak diakrytyczny (kreska, kropka albo ogonek).
 const ACCENTED := {
@@ -100,7 +105,12 @@ static func glyph_width(ch: String) -> int:
 
 ## Szerokość tokenu z `tokens`: glifu albo ikony surowca.
 static func token_width(tok: String) -> int:
-	return PixelIcons.SIZE if tok.begins_with(ICON_MARK) else glyph_width(tok)
+	return PixelIcons.RES_SIZE if tok.begins_with(ICON_MARK) else glyph_width(tok)
+
+
+## Górna krawędź ikony o wysokości `size` w linii tekstu: dół ikony na linii bazowej liter.
+static func icon_top(size: int) -> int:
+	return BASELINE - size + 1
 
 
 ## Tekst jako tokeny do rysowania: wielkie litery fontu, a skrót surowca będący osobnym słowem
@@ -137,14 +147,23 @@ static func _is_letter(ch: String) -> bool:
 
 
 ## Rysuje tekst na CanvasItem. `pos` to lewy górny róg linii (8 px wysokości).
-static func draw_text(ci: CanvasItem, pos: Vector2, text: String, col: Color) -> void:
-	var atlas := _atlas(col)
+## `shadow` dokłada cień 1 px w dół (Palette.SHADOW) pod literami: tylko dla tekstu leżącego wprost
+## na grafice (ekran tytułowy, #488), nie na ciemnych panelach.
+static func draw_text(ci: CanvasItem, pos: Vector2, text: String, col: Color, shadow: bool = false) -> void:
 	var x := floorf(pos.x)
 	var y := floorf(pos.y)
+	if shadow:
+		_draw_glyphs(ci, x, y + 1, text, _atlas(Palette.SHADOW), false)
+	_draw_glyphs(ci, x, y, text, _atlas(col), true)
+
+
+## Glify tekstu z `atlas`; ikony surowców tylko przy `icons` (cień ich nie ma).
+static func _draw_glyphs(ci: CanvasItem, x: float, y: float, text: String, atlas: ImageTexture, icons: bool) -> void:
 	for tok in tokens(text):
 		var w := token_width(tok)
 		if tok.begins_with(ICON_MARK):
-			PixelIcons.draw_resource(ci, Vector2(x, y + CAP_TOP), tok.substr(1).to_int())
+			if icons:
+				PixelIcons.draw_resource(ci, Vector2(x, y + icon_top(PixelIcons.RES_SIZE)), tok.substr(1).to_int())
 		else:
 			var src := Rect2(_index[tok] * CELL_W, 0, w, LINE)
 			ci.draw_texture_rect_region(atlas, Rect2(x, y, w, LINE), src)
@@ -188,15 +207,15 @@ static func _fit(text: String, max_width: int, force_dots: bool = false) -> Stri
 
 
 ## Tekst wyśrodkowany w poziomie i w pionie w prostokącie.
-static func draw_centered(ci: CanvasItem, r: Rect2, text: String, col: Color) -> void:
+static func draw_centered(ci: CanvasItem, r: Rect2, text: String, col: Color, shadow: bool = false) -> void:
 	var x := r.position.x + floorf((r.size.x - text_width(text)) / 2.0)
 	var y := r.position.y + floorf((r.size.y - LINE) / 2.0)
-	draw_text(ci, Vector2(x, y), text, col)
+	draw_text(ci, Vector2(x, y), text, col, shadow)
 
 
 ## Tekst wyrównany do prawej krawędzi `right_x`.
-static func draw_right(ci: CanvasItem, right_x: float, y: float, text: String, col: Color) -> void:
-	draw_text(ci, Vector2(right_x - text_width(text), y), text, col)
+static func draw_right(ci: CanvasItem, right_x: float, y: float, text: String, col: Color, shadow: bool = false) -> void:
+	draw_text(ci, Vector2(right_x - text_width(text), y), text, col, shadow)
 
 
 ## Rysuje tekst do obrazu (np. do testów albo tekstur).
@@ -204,9 +223,9 @@ static func render(img: Image, pos: Vector2i, text: String, col: Color) -> void:
 	var x := pos.x
 	for tok in tokens(text):
 		if tok.begins_with(ICON_MARK):
-			var s := PixelIcons.SIZE
-			img.blend_rect(PixelIcons.make_atlas(), Rect2i(tok.substr(1).to_int() * s, 0, s, s),
-					Vector2i(x, pos.y + CAP_TOP))
+			var s := PixelIcons.RES_SIZE
+			img.blend_rect(PixelIcons.make_atlas(PixelIcons.RESOURCES, s), Rect2i(tok.substr(1).to_int() * s, 0, s, s),
+					Vector2i(x, pos.y + icon_top(s)))
 		else:
 			_blit_glyph(img, Vector2i(x, pos.y), tok, col)
 		x += token_width(tok) + 1
@@ -235,16 +254,15 @@ static func _blit_glyph(img: Image, at: Vector2i, ch: String, col: Color) -> voi
 				PixelCanvas.px(img, at.x + rx, at.y + CAP_TOP + ry, col)
 	if not ACCENTED.has(ch):
 		return
-	var w := glyph_width(ch)
+	var mid := glyph_width(ch) >> 1
 	match ACCENTED[ch][1]:
 		"acute":
-			PixelCanvas.px(img, at.x + (w >> 1) + 1, at.y, col)
-			PixelCanvas.px(img, at.x + (w >> 1), at.y + 1, col)
+			PixelCanvas.px(img, at.x + mid, at.y, col)
+			PixelCanvas.px(img, at.x + mid + 1, at.y, col)
 		"dot":
-			PixelCanvas.px(img, at.x + (w >> 1), at.y + 1, col)
-			PixelCanvas.px(img, at.x + (w >> 1) - 1, at.y + 1, col)
+			PixelCanvas.px(img, at.x + mid, at.y, col)
 		"ogonek":
-			PixelCanvas.px(img, at.x + w - 1, at.y + LINE - 1, col)
+			PixelCanvas.px(img, at.x + glyph_width(ch) - 1, at.y + LINE - 1, col)
 
 
 ## Atlas wszystkich glifów w danym kolorze: komórki CELL_W×LINE w jednym rzędzie.

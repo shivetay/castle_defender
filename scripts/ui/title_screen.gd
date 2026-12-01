@@ -102,5 +102,5 @@ func _draw() -> void:
 	for i in rects.size():
 		Hud.paint_button(self, rects[i], label(ts[i]), _pressed == ts[i], false)
 	if not hint.is_empty():
-		PixelFont.draw_centered(self, Rect2(0, rects[0].position.y - 11, view.x, 10), hint, Palette.INK)
-	PixelFont.draw_right(self, view.x - Hud.CORNER_INSET, view.y - 10, SettingsPanel.version_text(), Palette.WOOD[3])
+		PixelFont.draw_centered(self, Rect2(0, rects[0].position.y - 11, view.x, 10), hint, Palette.INK, true)
+	PixelFont.draw_right(self, view.x - Hud.CORNER_INSET, view.y - 10, SettingsPanel.version_text(), Palette.WOOD[3], true)
