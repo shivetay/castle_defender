@@ -11,6 +11,22 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.8.1] - 2026-12-01
+
+### Dodane
+
+- Manewr Podkop: górnicy podkopują mur aż do wyłomu (#568)
+
+### Zmienione
+
+- Praca z AI: stos gałęzi scala się od góry (#569)
+
+### Naprawione
+
+- Atak na gracza znowu się zaczyna zamiast „Brak połączenia z serwerem” (#563)
+- „Zacznij od nowa” działa na rozbudowanym zamku (#566)
+- Atak na gracza nie przepada, gdy telefon zejdzie do tła po zapisie zamku (#567)
+
 ## [0.8.0] - 2026-12-01
 
 ### Dodane
