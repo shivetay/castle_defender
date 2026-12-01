@@ -80,7 +80,7 @@ func test_bot_roster_seeds_match_database_rows() -> bool:
 const BOT_MIGRATIONS: Array[String] = [
 	"res://supabase/migrations/20261118050444_init_pvp_schema.sql",
 	"res://supabase/migrations/20261127130000_bot_castles_per_age.sql",
-	"res://supabase/migrations/20261202090000_bot_castles_age_three.sql",
+	"res://supabase/migrations/20261202100000_bot_castles_age_three.sql",
 ]
 
 

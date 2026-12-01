@@ -5,7 +5,7 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261127180000_bot_campaign.sql"
 const EDGE := "res://supabase/functions/start_attack/index.ts"
 ## #433: epoka III podnosi licznik do 60 (BotRoster.COUNT); pierwsza migracja zostaje przy 40.
-const AGE_THREE_MIGRATION := "res://supabase/migrations/20261202090000_bot_castles_age_three.sql"
+const AGE_THREE_MIGRATION := "res://supabase/migrations/20261202100000_bot_castles_age_three.sql"
 const FIRST_COUNT := 40
 const UID := "00000000-0000-0000-0000-0000000386b1"
 const SESSION_PATH := "user://test_bot_campaign_session.json"
