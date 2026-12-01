@@ -10,7 +10,7 @@ właścicielki. Skill: `.claude/skills/supabase-security/`.
 | `config.toml` | Konfiguracja lokalnego stosu Supabase CLI |
 | `migrations/` | Migracje SQL (schemat, RLS, granty) |
 | `functions/` | Edge Functions (np. `start_attack/`) |
-| `tests/database/` | Testy pgTAP: RLS (`rls_test.sql`), dobór, atak, ranking PvP (`ranking_test.sql`) i PvE (`pve_ranking_test.sql`), zwiad (`scouting_test.sql`), epoka z zamku (`castle_age_test.sql`), perk władcy (`ruler_perk_test.sql`), garnizon Dworu (`garrison_test.sql`), surowce i łup PvP na serwerze (`resource_sanity_test.sql`), zabudowa (`building_sanity_test.sql`), badania, wojsko i towary (`army_research_goods_sanity_test.sql`), bilans surowców (`economy_growth_test.sql`), fale PvE na serwerze (`pve_wave_test.sql`), weryfikacja ataków PvP przez worker (`attack_verification_test.sql`), kampania zamków-botów (`bot_campaign_test.sql`), weryfikacja ataków na zamki-boty (`bot_verification_test.sql`), porzucony atak rozstrzygany przez serwer (`abandoned_attack_test.sql`), straty armii na serwerze (`army_losses_test.sql`), układ obrony z zamku (`defense_sanity_test.sql`), status `failed` po nieudanej weryfikacji (`finish_failed_status_test.sql`), tokeny push i jeden push na atak (`push_tokens_test.sql`), flagi z panelu admina (`feature_flags_test.sql`), pomijanie niezmienionych części przy zapisie zamku (`castle_push_skip_test.sql`), raporty błędów z gry (`client_errors_test.sql`) |
+| `tests/database/` | Testy pgTAP: RLS (`rls_test.sql`), dobór, atak, ranking PvP (`ranking_test.sql`) i PvE (`pve_ranking_test.sql`), zwiad (`scouting_test.sql`), epoka z zamku (`castle_age_test.sql`), perk władcy (`ruler_perk_test.sql`), garnizon Dworu (`garrison_test.sql`), surowce i łup PvP na serwerze (`resource_sanity_test.sql`), zabudowa (`building_sanity_test.sql`), badania, wojsko i towary (`army_research_goods_sanity_test.sql`), bilans surowców (`economy_growth_test.sql`), fale PvE na serwerze (`pve_wave_test.sql`), weryfikacja ataków PvP przez worker (`attack_verification_test.sql`), kampania zamków-botów (`bot_campaign_test.sql`), weryfikacja ataków na zamki-boty (`bot_verification_test.sql`), porzucony atak rozstrzygany przez serwer (`abandoned_attack_test.sql`), straty armii na serwerze (`army_losses_test.sql`), układ obrony z zamku (`defense_sanity_test.sql`), sprawdzanie obrony przy starcie ataku jako `service_role` (`defense_service_role_test.sql`), status `failed` po nieudanej weryfikacji (`finish_failed_status_test.sql`), tokeny push i jeden push na atak (`push_tokens_test.sql`), flagi z panelu admina (`feature_flags_test.sql`), pomijanie niezmienionych części przy zapisie zamku (`castle_push_skip_test.sql`), raporty błędów z gry (`client_errors_test.sql`) |
 | `seed.sql` | Dane startowe lokalne |
 
 ## Lokalnie
@@ -46,6 +46,10 @@ z repo: zgodna (różnią się tylko komentarze, które Dashboard obcina).
 za zgodą właścicielki. MCP nadał jej numer `20261130222444`, który poprawiono w historii na numer pliku,
 więc `db push` po merge'u uzna ją za wgraną. Test retencji (29/29) i RLS przeszły na projekcie
 w transakcji, która się cofnęła.
+
+`20261202120000_castle_reset` (#560, PR #566) wgrana przez MCP 2026-12-01, przed merge'em, za zgodą
+właścicielki, razem z Edge Function `castle_reset` (`verify_jwt = true`). Numer w historii poprawiono na numer
+pliku. Test resetu (28/28) przeszedł na projekcie w transakcji, która się cofnęła; doradcy bez nowych uwag.
 
 ### Do wykonania (schemat jest, brak wpisu w historii)
 

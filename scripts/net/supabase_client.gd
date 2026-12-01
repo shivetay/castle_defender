@@ -89,6 +89,8 @@ signal mail_claimed(claim: Dictionary, error: String)
 ## Konta nie ma już na serwerze (#501, ADR 0034): sesja i stan synchronizacji są skasowane, a stary zamek
 ## nie idzie już na serwer. Gra kasuje zapis i profil i zaczyna od zera na nowym koncie gościa.
 signal account_lost
+## Odpowiedź serwera na reset zamku (#560, Edge Function `castle_reset`): pusty `error` to sukces.
+signal castle_reset_done(error: String)
 
 enum State { DISABLED, CONNECTING, ONLINE, OFFLINE }
 ## Jak skończyło się żądanie do Auth.
@@ -111,6 +113,8 @@ enum GoogleCall { NONE, LINK, SIGN_IN, LOGOUT }
 const NETWORK_ERROR := "network"
 ## Serwer odrzucił żądanie, ale nie podał znanego kodu.
 const REJECTED_ERROR := "rejected"
+## Start ataku: serwer odpowiedział błędem 5xx (#561). Sieć działa, więc gracz nie dostaje „brak połączenia”.
+const SERVER_ERROR := "server_error"
 
 ## Przerwy między kolejnymi próbami połączenia (s); ostatnia się powtarza.
 const RETRY_S: Array[int] = [5, 15, 30, 60, 120, 300]
@@ -173,6 +177,12 @@ var _mail_read_queue: Array[int] = []
 var _mail_next_ticks := 0
 ## Po błędzie sieci odczyt idzie ponownie najwcześniej o tej chwili (bez ponawiania co klatkę).
 var _mail_read_after := 0
+## Reset zamku (#560) idzie osobnym połączeniem, naraz jedno żądanie. Na jego czas synchronizacja zamku stoi.
+var _reset: HTTPRequest
+var _reset_pending := false
+var _hold_before_reset := false
+## Testy: żądania resetu zamku poza `sent_requests`.
+var reset_requests: Array[Dictionary] = []
 ## Polityka wersji (#336) idzie osobnym połączeniem, naraz jedno żądanie.
 var _version: HTTPRequest
 var _version_pending := false
@@ -302,6 +312,10 @@ func _ready() -> void:
 	_mail.timeout = TIMEOUT_S
 	add_child(_mail)
 	_mail.request_completed.connect(_on_mail_completed)
+	_reset = HTTPRequest.new()
+	_reset.timeout = TIMEOUT_S
+	add_child(_reset)
+	_reset.request_completed.connect(_on_reset_completed)
 	_version = HTTPRequest.new()
 	_version.timeout = TIMEOUT_S
 	add_child(_version)
@@ -1065,6 +1079,8 @@ func handle_attack(call: int, result: int, code: int, body: String) -> void:
 	var error := edge_error(result, code, body)
 	match call:
 		AttackCall.START:
+			if error == NETWORK_ERROR and result == HTTPRequest.RESULT_SUCCESS and code >= 500:
+				error = SERVER_ERROR  # #561: odpowiedź przyszła, ale serwer nie zaczął ataku
 			var start := AttackStart.parse_response(SupabaseConfig.parse_json(body)) if error.is_empty() else {}
 			if error.is_empty() and start.is_empty():
 				error = REJECTED_ERROR  # niepełna odpowiedź: nie ma czego atakować
@@ -1125,6 +1141,63 @@ func confirm_restore() -> void:
 func restore_failed() -> void:
 	_pull_revision = -1
 	_castle_hold = true
+
+
+## Czy „Zacznij od nowa” musi najpierw usunąć zamek na serwerze (#560, ADR 0050): telefon ma konto, więc
+## zamek mógł już trafić na serwer. Bez konta (serwer wyłączony albo konto jeszcze nie powstało) reset jest lokalny.
+func needs_server_reset() -> bool:
+	return state != State.DISABLED and not user_id().is_empty()
+
+
+## Usuwa zamek gracza na serwerze (#560); odpowiedź w `castle_reset_done`. False: brak sieci, reset już trwa
+## albo właśnie idzie zapis zamku (stary zamek mógłby wrócić na serwer po resecie). Do odpowiedzi zamek
+## nie idzie na serwer.
+func reset_castle() -> bool:
+	if _reset_pending or not is_online() or user_id().is_empty() or _castle_call != CastleCall.NONE:
+		return false
+	_reset_pending = true
+	_hold_before_reset = _castle_hold
+	_castle_hold = true
+	if fake_transport:
+		reset_requests.append({"path": CastleSync.RESET_PATH, "body": {}})
+		return true
+	if _reset == null:
+		handle_reset(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+		return true
+	var err := _reset.request(config.url + CastleSync.RESET_PATH, rest_headers(), HTTPClient.METHOD_POST, "{}")
+	if err != OK:
+		handle_reset(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+## Czy reset zamku jest w drodze.
+func is_reset_pending() -> bool:
+	return _reset_pending
+
+
+## Odpowiedź na reset (bez sieci, wołana też z testów). Po sukcesie na serwerze nie ma zamku tego konta, więc
+## stan synchronizacji zaczyna od zera: po przeładowaniu sceny świeży zamek idzie przez INSERT, bez `force_push`.
+## Po odmowie synchronizacja wraca do stanu sprzed resetu.
+func handle_reset(result: int, code: int, body: String) -> void:
+	_reset_pending = false
+	var error := edge_error(result, code, body)
+	if error.is_empty():
+		sync_state = CastleSync.SyncState.new()
+		sync_state.player_id = user_id()
+		sync_state.save(sync_path)
+		_castle_dirty = false
+		_defense_dirty = false
+		_force_pull = false
+		_base_revision = -1
+	else:
+		_castle_hold = _hold_before_reset
+		_castle_pump()
+	castle_reset_done.emit(error)
+
+
+func _on_reset_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_reset(result, code, body.get_string_from_utf8())
 
 
 ## „Zacznij od nowa” (#23): następny zapis nadpisuje zamek na serwerze, a nie przywraca starego.
