@@ -65,6 +65,12 @@ const STOCK_LABEL := "Zapas"
 const STOCK_TITLE := "Zbrojownia"
 const STOCK_STATE := "zapas"
 const STOCK_EMPTY := "Pusto. Wyprodukuj broń i zbroję u wytwórców (Buduj)."
+## Ostrzeżenia przy zerowym zapasie amunicji (#504): obrońca strzela wtedy 2× wolniej.
+const NO_ARROWS_WARNING := "Brak strzał: wieże i łucznicy 2× wolniej"
+const NO_BOLTS_WARNING := "Brak bełtów: kusznicy 2× wolniej"
+## Od tej epoki (indeks Ages, III) zbrojownia ostrzega też o bełtach Kusznika.
+const BOLT_AGE := 2
+const NO_AMMO_WARNING := "Brak strzał i bełtów: ostrzał 2× wolniej"
 const CLOSE_LABEL := "Zamknij"
 ## Zakładki epok w widoku wszystkich jednostek (#105): po jednej na każdą osiągniętą epokę, przy prawej krawędzi
 ## wiersza tytułu, każda ERA_TAB_W×12 px (cel dotyku ≥ 12×12).
@@ -564,9 +570,28 @@ static func stock_texts(g: Goods) -> PackedStringArray:
 	return out
 
 
-## Linie zapasu zbrojowni [tekst, kolor, ""] pod tytułem trybu; podpowiedź, gdy pusto.
-static func stock_lines(g: Goods, width: int, room: int) -> Array:
+## Ostrzeżenie o braku amunicji obrońcy (#504) albo "": strzały zawsze, bełty od epoki III (`bolts`).
+static func ammo_warning(g: Goods, bolts: bool) -> String:
+	if g == null:
+		return ""
+	var no_arrows := g.fire_rate_percent() < 100
+	var no_bolts := bolts and g.bolt_fire_rate_percent() < 100
+	if no_arrows and no_bolts:
+		return NO_AMMO_WARNING
+	if no_arrows:
+		return NO_ARROWS_WARNING
+	return NO_BOLTS_WARNING if no_bolts else ""
+
+
+## Linie zapasu zbrojowni [tekst, kolor, ""] pod tytułem trybu; podpowiedź, gdy pusto. Pierwsza linia to
+## ostrzeżenie o braku amunicji (#504), gdy jest; bełty liczą się od epoki III (`bolts`).
+static func stock_lines(g: Goods, width: int, room: int, bolts: bool = false) -> Array:
 	var out: Array = []
+	var warning := ammo_warning(g, bolts)
+	if not warning.is_empty() and room > 1:
+		for l in PixelFont.wrap(warning, width, 1):
+			out.append([l, Palette.ACCENT, ""])
+		room -= out.size()
 	var texts := stock_texts(g)
 	if texts.is_empty():
 		for l in PixelFont.wrap(STOCK_EMPTY, width, room):
@@ -832,7 +857,7 @@ func _draw_details() -> void:
 		lines.append_array(civilian_lines(grid, width, DETAIL_LINES - 1))
 	elif detail_mode == DetailMode.STOCK:
 		lines = detail_lines(STOCK_TITLE, STOCK_STATE, "", "", Palette.INK, width).slice(0, 1)
-		lines.append_array(stock_lines(goods, width, DETAIL_LINES - 1))
+		lines.append_array(stock_lines(goods, width, DETAIL_LINES - 1, age >= BOLT_AGE))
 	var y := float(DETAIL_Y)
 	var res_cost: Array[int] = []
 	res_cost.resize(EconomyConfig.count())

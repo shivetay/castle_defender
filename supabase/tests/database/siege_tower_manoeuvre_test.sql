@@ -1,4 +1,4 @@
--- Testy manewru Wieża oblężnicza (#458, część #106, ADR 0048, migracja `*_siege_tower_manoeuvre.sql`), uruchamiane
+-- Testy manewru Wieża oblężnicza (#458, część #106, ADR 0049, migracja `*_siege_tower_manoeuvre.sql`), uruchamiane
 -- przez `supabase test db` (pgTAP). Kryteria: `check_plan` przyjmuje manewr 10 z `escort` (oddział z Wieżą) i odrzuca
 -- 11 oraz `escort` spoza armii; manewr 10 wymaga epoki III i A10 (obie wersje `plan_techs_problem`); Wybicie wyłomu
 -- po A9 i Osłona machin po A6 zostają; serwer nie sprawdza jednostki manewru ani oddziału Wieży. Wyzwalacz na `attacks`

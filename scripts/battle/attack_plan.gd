@@ -19,10 +19,10 @@ extends RefCounted
 ## na siebie ostrzał wież i strzelców; Fałszywy atak walczy BattleConfig.FEINT_S sekund pod wskazanym odcinkiem,
 ## a potem wraca na start, co liczy się jako wykonane zadanie. Nowe manewry są na końcu listy (zapis trzyma numer).
 ##
-## Wybicie wyłomu (#459, ADR 0048): Perriera, Mangonela i Trebusz podchodzą na pełny zasięg od wskazanego odcinka
+## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela i Trebusz podchodzą na pełny zasięg od wskazanego odcinka
 ## wału, palisady, Pomostu albo bramy i biją tylko go; upadek odcinka to wykonane zadanie. Cel jest obowiązkowy.
 ##
-## Wieża oblężnicza (#458, ADR 0048): piechota lekka i ciężka jedzie w Wieży z oddziału `escort` (do
+## Wieża oblężnicza (#458, ADR 0049): piechota lekka i ciężka jedzie w Wieży z oddziału `escort` (do
 ## BattleConfig.SIEGE_TOWER_SEATS na Wieżę, nie do trafienia), reszta idzie obok; przy murze wysiada za mur.
 
 enum Manoeuvre { FRONTAL, RANGED, FIRE, FLANK, LADDERS, RAM_GATE, CONVOY, COVER, FEINT, BREACH, SIEGE }
@@ -35,12 +35,12 @@ const MANOEUVRE_NAMES: Array[String] = ["Szturm frontalny", "Ostrzał z dystansu
 const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2, 2, 2]
 ## Technologia, która odblokowuje manewr (#12, notatka Drzewko technologiczne); pusty napis: bez badań.
 ## Osłona z A21 Ściana tarcz, Fałszywy atak z A11 Pozorowany odwrót (ADR 0030), Wybicie wyłomu z A9 Machiny
-## przeciwwagowe, Wieża oblężnicza z A10 Wieże oblężnicze (ADR 0048).
+## przeciwwagowe, Wieża oblężnicza z A10 Wieże oblężnicze (ADR 0049).
 const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11", "A9", "A10"]
 ## Osłona machin (#105, ADR 0046): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
 const COVER_ENGINES: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET]
 const COVER_ENGINE_TECH := "A6"
-## Wybicie wyłomu (#459, ADR 0048): machiny, które je wykonują.
+## Wybicie wyłomu (#459, ADR 0049): machiny, które je wykonują.
 const BREACH_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET]
 ## Krótki opis manewru na liście wyboru (ekran planu).
 const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze",
@@ -123,7 +123,7 @@ func order_for(squad: int) -> Order:
 ## artylerii i Wieży oblężniczej (#105: machiny nie wracają po 15 s), Taranowanie Taran i piechota w osłonie,
 ## Oskrzydlenie każdy poza Taranem,
 ## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Kot i Taran, Wybicie wyłomu Perriera, Mangonela
-## i Trebusz (#459, ADR 0048; Balista strzela jak zwykły strzelec), Wieża oblężnicza piechota lekka i ciężka (#458).
+## i Trebusz (#459, ADR 0049; Balista strzela jak zwykły strzelec), Wieża oblężnicza piechota lekka i ciężka (#458).
 ## Wóz umie tylko Tabor i tylko on go umie.
 static func unit_can(m: int, unit: int) -> bool:
 	if unit == UnitTypes.Unit.WAGON or m == Manoeuvre.CONVOY:

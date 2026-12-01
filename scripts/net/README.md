@@ -23,6 +23,7 @@ Klient sieciowy PvP (Supabase). W kliencie **tylko** klucz publishable/`anon` �
 | `pve_report.gd` | Wyprawa na zamek-bota w rankingu PvE (#242): start i wynik na serwerze, kolejność odpowiedzi, ponowienia |
 | `wave_report.gd` | Fala PvE na serwerze (#288, `pve_wave`): start i wynik, kolejność odpowiedzi, ponowienia; nagrodę daje tylko serwer |
 | `target_search.gd` | Dobór przeciwnika (#24): odpowiedź `find_targets`, czyszczenie danych, uzupełnianie botami do 3 celów |
+| `error_reports.gd`, `error_logger.gd` | Raporty błędów z gry (#500, ADR 0048): `ErrorLogger` (podpięty przez `OS.add_logger`, Mutex) zbiera błędy skryptów, silnika i shaderów do kolejki `ErrorReports` (deduplikacja z licznikiem, 50 wpisów, paczki po 20, czyszczenie JWT/e-maili/ścieżek); paczki do Edge Function `client_errors` wysyła `SupabaseClient` co 60 s i przy `flush()` |
 | `feature_flags.gd` | Flagi z panelu admina (#280, ADR 0021): `public.feature_flags` tylko do odczytu, okno na czasie serwera (nagłówek `Date`), cache `user://feature_flags.json`, domyślnie `feature.*` włączone, reszta wyłączona; `SupabaseClient.is_feature_active(key)` |
 | `client_version.gd` | Wymuszenie aktualizacji (#336): kod wersji, polityka `client_version_policy` z serwera i z `user://version_policy.json`, komunikat raz na 24 h, blokada; nagłówek `X-Client-Version` w każdym zapytaniu |
 
@@ -31,4 +32,4 @@ Atak na gracza (#240): `SupabaseClient.start_attack` / `finish_attack`, cel z ko
 Sklep w Targu (#408): `scripts/net/shop_net.gd` (katalog `shop_catalog`, odbiór `shop_claim`), `SupabaseClient.load_shop` / `claim_offer`.
 
 Poczta władcy (#411): `scripts/net/mail_net.gd` (skrzynka `mail_inbox`, odczyt `mail_mark_read`, odbiór `mail_claim`), `SupabaseClient.load_mail` / `claim_mail` / `mark_mail_read`; skrzynka odświeża się po połączeniu i co 15 minut.
-Testy: `tests/test_feature_flags.gd`, `tests/test_shop.gd`, `tests/test_supabase_client.gd`, `test_player_castle.gd`, `test_castle_sync.gd`, `test_attack_start.gd`, `test_attack_finish.gd`, `test_pending_finish.gd`, `test_verify_wait.gd`, `test_verify_interrupted.gd`, `test_target_search.gd`, `test_ranking_board.gd`, `test_pve_ranking.gd`, `test_replay.gd`, `test_client_version.gd`, `test_mail.gd`.
+Testy: `tests/test_feature_flags.gd`, `tests/test_error_reports.gd`, `tests/test_shop.gd`, `tests/test_supabase_client.gd`, `test_player_castle.gd`, `test_castle_sync.gd`, `test_attack_start.gd`, `test_attack_finish.gd`, `test_pending_finish.gd`, `test_verify_wait.gd`, `test_verify_interrupted.gd`, `test_target_search.gd`, `test_ranking_board.gd`, `test_pve_ranking.gd`, `test_replay.gd`, `test_client_version.gd`, `test_mail.gd`.

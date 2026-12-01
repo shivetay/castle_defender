@@ -1,4 +1,4 @@
--- Wieża oblężnicza (#458, część #106, ADR 0048): manewr ataku 10 Wieża oblężnicza (epoka III, A10 Wieże oblężnicze).
+-- Wieża oblężnicza (#458, część #106, ADR 0049): manewr ataku 10 Wieża oblężnicza (epoka III, A10 Wieże oblężnicze).
 --
 -- Gra dostaje (AttackPlan): MANOEUVRES = 11, więc `private.check_plan` przyjmuje manewry 0..10 (reszta reguł planu bez
 -- zmian, `escort` 1..n jak w Osłonie: numer oddziału z Wieżą), a `private.plan_techs_problem` (obie wersje: z armią
@@ -14,7 +14,7 @@
 -- zmianą (ADR 0008). Starszy klient nie zna manewru 10, więc jego plany przechodzą jak dotąd. Nowych danych o graczu
 -- nie ma. Na projekt w chmurze wgrywa ją właścicielka, przed wydaniem klienta z nowym manewrem.
 --
--- Funkcje to najnowsze wersje (z `20261202000000_breach.sql`) z nowym zakresem i tabelami. Wyzwalacz
+-- Funkcje to najnowsze wersje (z `20261202110000_breach.sql`) z nowym zakresem i tabelami. Wyzwalacz
 -- `attacks_check_plan_techs` się nie zmienia (woła wersję z armią). Uprawnienia powtarzamy jawnie: revoke dla
 -- wszystkich, grant tylko dla service_role. Liczby pilnują testy gry (`tests/test_siege_tower_manoeuvre.gd`,
 -- `tests/test_breach.gd`, `tests/test_manoeuvres_age_three.gd`, `tests/test_replay.gd`,

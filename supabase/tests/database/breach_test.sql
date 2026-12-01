@@ -1,4 +1,4 @@
--- Testy Wybicia wyłomu (#459, część #106, ADR 0048, migracja `*_breach.sql`), uruchamiane przez `supabase test db`
+-- Testy Wybicia wyłomu (#459, część #106, ADR 0049, migracja `*_breach.sql`), uruchamiane przez `supabase test db`
 -- (pgTAP). Kryteria: `check_plan` przyjmuje manewr 9 i odrzuca numer spoza listy; manewr 9 wymaga epoki III i A9
 -- (obie wersje `plan_techs_problem`); Osłona machin po A6 zostaje; serwer nie sprawdza jednostki manewru. Wyzwalacz na `attacks`
 -- odrzuca Wybicie wyłomu bez A9. Gracz nie woła funkcji serwera. Te same reguły liczy `tests/test_breach.gd`.

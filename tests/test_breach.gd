@@ -1,5 +1,5 @@
 extends TestCase
-## Wybicie wyłomu (#459, część #106, ADR 0048): Perriera, Mangonela i Trebusz podchodzą na pełny zasięg od wskazanego
+## Wybicie wyłomu (#459, część #106, ADR 0049): Perriera, Mangonela i Trebusz podchodzą na pełny zasięg od wskazanego
 ## odcinka muru albo bramy i biją tylko go, także gdy inny mur stoi bliżej. Upadek odcinka to wykonane zadanie (start
 ## „po oddziale”), a potem machiny wybierają cele jak bez rozkazu. Inna jednostka z tym manewrem i cel bez odcinka muru
 ## walczą jak w Szturmie frontalnym. Ten sam seed daje tę samą bitwę, a serwer zna te same zakresy i tabele
@@ -12,7 +12,7 @@ const ST := AttackPlan.Start
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 ## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#458: manewry 0..10, Wybicie wyłomu z #459 zostaje).
-const MIGRATION := "res://supabase/migrations/20261202001000_siege_tower_manoeuvre.sql"
+const MIGRATION := "res://supabase/migrations/20261202111000_siege_tower_manoeuvre.sql"
 
 
 ## Zamek: donżon w pierścieniu palisady z bramą w dolnym boku. Zwraca [grid, keep, gate, ring].

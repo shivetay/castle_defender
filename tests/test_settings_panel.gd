@@ -173,7 +173,8 @@ func test_account_screen() -> bool:
 	m.open()
 	m.activate(T.ACCOUNT)
 	assert_eq(m.screen, S.ACCOUNT, "ekran konta")
-	assert_eq(SettingsPanel.targets(S.ACCOUNT), [T.GOOGLE_SIGN_IN, T.ACCOUNT_BACK] as Array[int], "logowanie i Wróć")
+	assert_eq(SettingsPanel.targets(S.ACCOUNT), [T.GOOGLE_SIGN_IN, T.ERROR_REPORTS, T.ACCOUNT_BACK] as Array[int],
+			"logowanie, raporty błędów i Wróć")
 	assert_eq(m.hint, SettingsPanel.ACCOUNT_GUEST, "gość: zamek tylko na tym telefonie")
 	m.activate(T.GOOGLE_SIGN_IN)
 	assert_eq(asked[0], 0, "bez wtyczki nie pyta Google")
