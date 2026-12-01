@@ -1,4 +1,4 @@
--- Wybicie wyłomu (#459, część #106, ADR 0047): manewr ataku 9 Wybicie wyłomu (epoka III, A9 Machiny przeciwwagowe).
+-- Wybicie wyłomu (#459, część #106, ADR 0048): manewr ataku 9 Wybicie wyłomu (epoka III, A9 Machiny przeciwwagowe).
 --
 -- Gra dostaje (AttackPlan): MANOEUVRES = 10, więc `private.check_plan` przyjmuje manewry 0..9 (reszta reguł planu bez
 -- zmian), a `private.plan_techs_problem` (obie wersje: z armią ataku i bez niej) zna epokę i technologię nowego manewru.

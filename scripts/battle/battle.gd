@@ -2093,7 +2093,7 @@ func _order_feint(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 			approach.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 
 
-## Wybicie wyłomu (#459, ADR 0047): Perriera, Mangonela i Trebusz idą na swoją kratkę postoju (jak w Ostrzale: od strony
+## Wybicie wyłomu (#459, ADR 0048): Perriera, Mangonela i Trebusz idą na swoją kratkę postoju (jak w Ostrzale: od strony
 ## wejścia, na pełny zasięg od odcinka) i biją tylko wskazany odcinek wału, palisady, Pomostu albo bramę, także Mangonela,
 ## bez strzałów w jednostki (obszar 3×3 Perriery i Mangoneli zostaje). Upadek odcinka to wykonane zadanie, a potem machiny
 ## wybierają cele jak bez rozkazu. Bez odcinka muru na celu albo dla innej jednostki (np. zmieniony klient): Szturm

@@ -15,9 +15,9 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Taranowanie bramy | taran pod osłoną piechoty idzie na bramę | II |
 | Osłona | idzie przy wskazanym oddziale tempem wolniejszego; wieże i strzelcy celujący do 2 kratek od osłony biją osłonę (piechota z A21, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]; Kot i Taran z samym A6, bez A21, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]) | II |
 | Fałszywy atak | 15 s walki przy wskazanym odcinku ściąga Rezerwę, potem powrót na start, który liczy się jako wykonanie zadania (A11, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
-| Wieża oblężnicza | piechota lekka i ciężka wskazuje oddział z Wieżą (`escort`); do 6 piechurów jedzie w środku nietrafialnych, reszta obok jak Osłona; Wieża przy murze wysadza 1 piechura na sekundę za mur, a padnięta po drodze wysadza ich do Szturmu z drabinami; fosa wodna ją zatrzymuje (A10, TYMCZASOWE, #458, [[ADR/0047-manewry-oblezenia-epoki-iii\|ADR 0047]]) | III |
-| Wybicie wyłomu | Perriera, Mangonela i Trebusz podchodzą na pełny zasięg od wskazanego odcinka wału, palisady, Pomostu albo bramy i biją tylko go; upadek odcinka to wykonane zadanie, potem zwykły wybór celów (A9, #459, [[ADR/0047-manewry-oblezenia-epoki-iii\|ADR 0047]]) | III |
-| Podkop | Górnik kopie pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po 60 górniko-sekundach odcinek wali się w wyłom; od V szybsi saperzy (A30, TYMCZASOWE, #460, [[ADR/0047-manewry-oblezenia-epoki-iii\|ADR 0047]]) | III |
+| Wieża oblężnicza | piechota lekka i ciężka wskazuje oddział z Wieżą (`escort`); do 6 piechurów jedzie w środku nietrafialnych, reszta obok jak Osłona; Wieża przy murze wysadza 1 piechura na sekundę za mur, a padnięta po drodze wysadza ich do Szturmu z drabinami; fosa wodna ją zatrzymuje (A10, TYMCZASOWE, #458, [[ADR/0048-manewry-oblezenia-epoki-iii\|ADR 0048]]) | III |
+| Wybicie wyłomu | Perriera, Mangonela i Trebusz podchodzą na pełny zasięg od wskazanego odcinka wału, palisady, Pomostu albo bramy i biją tylko go; upadek odcinka to wykonane zadanie, potem zwykły wybór celów (A9, #459, [[ADR/0048-manewry-oblezenia-epoki-iii\|ADR 0048]]) | III |
+| Podkop | Górnik kopie pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po 60 górniko-sekundach odcinek wali się w wyłom; od V szybsi saperzy (A30, TYMCZASOWE, #460, [[ADR/0048-manewry-oblezenia-epoki-iii\|ADR 0048]]) | III |
 | Bombardowanie | haubice ostrzeliwują wnętrze twierdzy | VI |
 
 ## Zadania obrony

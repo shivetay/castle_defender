@@ -1,4 +1,4 @@
-# ADR 0047: Manewry oblężenia epoki III: Wybicie wyłomu, Wieża oblężnicza i Podkop
+# ADR 0048: Manewry oblężenia epoki III: Wybicie wyłomu, Wieża oblężnicza i Podkop
 
 - **Status:** przyjęty
 - **Data:** 2026-12-01
