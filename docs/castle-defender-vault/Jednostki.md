@@ -104,7 +104,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Drużynnik w przeszywanicy | II | ciężka | 110 | 11 | 1 | 2 | trzyma wyłom, −25% obrażeń wręcz | Dom drużyny | przeszywanica, zbroja skórzana i tarcza (Wytwórca zbroi skórzanych) |
 | Strzelec z łukiem refleksyjnym | II | strzelecka | 40 | 9 | 7 | 3 | dalszy i mocniejszy strzał niż Łucznik | Strzelnica | łuk refleksyjny (Łukmistrz 3), strzały |
-| Puklerznik | III | lekka | 60 | 13 | 1 | 4 | szybki szermierz, ×1,5 obrażeń przeciw strzelcom w zwarciu | Koszary | miecz (Kuźnia, żelazo), puklerz (Wytwórca zbroi skórzanych) |
+| Puklerznik | III | lekka | 60 | 13 | 1 | 4 | szybki szermierz, ×1,5 obrażeń przeciw strzelcom w zwarciu (z przewag klasy lekkiej); w grze od #468, A50 ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]]) | Koszary | miecz (Kuźnia, żelazo), puklerz: na razie drewniana tarcza (Wytwórca zbroi skórzanych), metalowy z Kuźni później (#534) |
 | Rycerz konny | III | szybka | 240 | 30 | 1 | 5 | ciężka szarża w zbroi płytowej | Stajnia | koń, siodło (Rymarz), zbroja (Płatnerz, żelazo) |
 | Cyrulik | III | specjalna | 40 | — | 2 | 3 | leczy 3 HP/s jednostki w promieniu 2 | Kaplica | zioła i opatrunki (Zielarnia) |
 | Drab | IV | lekka | 70 | 14 | 1 | 4 | tani najemnik, wspina się po drabinach o 30% szybciej | Koszary | broń (Kuźnia, żelazo) |

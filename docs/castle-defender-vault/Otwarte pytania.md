@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Puklerznik (1.12.2026, #468): lekka epoki III w Koszarach po A50, miecz z Kuźni + drewniana Tarcza od Wytwórcy zbroi skórzanych + 15 żywności, HP 60, atak 13, szybkość 4, bez własnej mechaniki i bez ewolucji. Metalowy puklerz z Kuźni później (#534). [[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]].
 - Miejsca kolejki budowy za złoto (30.11.2026, #447): Pałac kasztelana nie jest budynkiem, Dwór od poziomu 11 to Dom kasztelana; miejsca czekające od epoki I za 100 zł, każde kolejne +25%, najwyżej 4, na stałe; serwer sprawdza `queue.extra_slots` i odejmuje ceny od pokrycia złota; kolejka badań w #527. [[ADR/0042-miejsca-kolejki-budowy-za-zloto|ADR 0042]].
 - Kusznik i ewolucja Łucznika (30.11.2026, #467): Kusznik (kusza + 10 bełtów + 15 żywności, A8, utrzymanie 2/h) strzela co 2 s, a bełt bije ciężkich ×1,5; ściana tarcz i mury działają normalnie. Łucznik → Strzelec z łukiem refleksyjnym po A47, Kusznik to osobny kafelek. [[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]].
 - Retencja danych ataków (30.11.2026, #484): kopie zamku, obrony i plan znikają 30 dni po ataku (`mismatch`/`failed` po 90), wiersze ataków po roku, zwiad po 7 dniach, fale PvE po 30; powtórka bez kopii to „Powtórka tej obrony wygasła”. [[ADR/0039-retencja-danych-atakow|ADR 0039]].
