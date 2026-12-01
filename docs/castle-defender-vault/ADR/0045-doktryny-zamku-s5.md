@@ -59,11 +59,19 @@ Fakty z kodu:
 ## Konsekwencje
 
 - Klient: `TechTree` zna S5, `CastleDoctrine` trzyma wybór i premie, a zapis zamku dostaje pole
-  `doctrine` (numer doktryny albo brak). `Battle` stosuje Rycerską po stronie atakującego i Murów po stronie
-  obrońcy, a panel badań ma okno wyboru.
-- Serwer: drzewko zna S5, wyzwalacz przy zapisie zamku sprawdza doktrynę, opłatę i blokadę (kolumny
-  `doctrine_changed_at` i `doctrine_paid` zmienia tylko on), atak zapisuje doktrynę atakującego, a łup
-  i nagrody liczą Kupiecką. Migrację wgrywa się przed wydaniem klienta.
+  `doctrine` (numer doktryny albo brak) i `doctrine_at` (szacunek blokady na telefonie, serwer go nie czyta).
+  `Battle` stosuje Rycerską po stronie atakującego i Murów po stronie obrońcy, a panel badań ma okno wyboru.
+  Na kafelku S5 mieści się tylko skrót doktryny (Ryc, Mur, Kup); pełna nazwa jest w szczegółach i w oknie.
+  Blokadę telefon liczy z `doctrine_changed_at` i `doctrine_paid` z odpowiedzi na zapis zamku (późniejsza z chwil
+  serwera i telefonu).
+- Serwer (migracja `20261201200000_castle_doctrine.sql`): drzewko zna S5, wyzwalacz `castles_check_doctrine`
+  przy zapisie zamku sprawdza doktrynę, opłatę i blokadę (kolumny `doctrine_changed_at` i `doctrine_paid`
+  zmienia tylko on). Pierwszy wybór ustawia `doctrine_changed_at` bez opłaty, a blokada działa tylko po płatnej
+  zmianie. Zmiana bez pokrycia albo w blokadzie wraca do poprzedniej doktryny, a przy zbadanym S5 doktryny nie da
+  się zdjąć. Opłata jest wydatkiem w bilansie zapisu (`check_castle_resources`) i zmniejsza budżet złota
+  (`ruler_gold_left`, `checked_generals`). Atak zapisuje doktrynę atakującego (`attacks.attacker_doctrine`,
+  `launch_attack`, `begin_bot_attack`, `attack_replay`, job workera), a `end_attack`, `attack_loot` i `end_wave`
+  liczą Kupiecką. Migrację wgrywa się przed wydaniem klienta.
 - Dane gracza: numer doktryny, chwila ostatniej zmiany i liczba płatnych zmian. Wszystko kasuje się z kontem.
 - Dalej: #538 (S13), ewentualnie doktryna w zwiadzie.
 

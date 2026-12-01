@@ -263,6 +263,14 @@ w sekcji „Następny etap”.
   (najszybsza piechota), utrzymanie 1/h. Bez własnej mechaniki: przeciw strzelcom bije ×1,5 jak cała klasa lekka.
   Nikogo nie zastępuje, więc epoka III ma już jednostkę lekką. Ikona 5×5 to puklerz z umbem i miecz. Metalowy
   puklerz z Kuźni w późniejszej epoce: #534. Migracja `buckler_swordsman` uczy serwer 20 jednostek.
+- **Doktryny zamku** (#107, ADR 0045, liczby tymczasowe): S5 Doktryna (epoka III, Specjalne, wymaga S3, bada Dom
+  zwiadowców) daje jedną aktywną doktrynę. Rycerska: konnica atakującego +20% szybkości (razem z A7) i obrażeń.
+  Murów: wał, mur, pomost, baszta i strażnica obrońcy +15% wytrzymałości (razem z Gospodarzem grodu, brama bez
+  premii), w PvP i falach PvE. Kupiecka: +15% łupu z gracza (razem z Łupieżcą) i +10% złota z zamków-botów i fal.
+  Zbadany kafelek S5 ma skrót aktywnej doktryny i otwiera okno 3 doktryn: pierwszy wybór darmowy, każda zmiana
+  100 zł i blokada 8 h. Wszystko pilnuje serwer (migracja `castle_doctrine`, kolumny `doctrine_changed_at`
+  i `doctrine_paid`). Symulacja się zmienia, więc wydanie potrzebuje nowego packa weryfikacji. Druga doktryna
+  z S13: #538.
 - Wytwórcy pracują także po wyłączeniu gry (#508): naliczanie liczy przepisy w kolejności `GoodsConfig.RECIPES`,
   więc po nieobecności żelazo z Kopalni od razu trafia do Strzałmistrza (żelazne strzały i bełty), a cały łańcuch
   zużywa nie mniej niż przy grze włączonej. Gdy żelaza brakuje, Kuźnia, Płatnerz i Warsztat kuszniczy biorą je
