@@ -1324,11 +1324,11 @@ Wydanie dostaje nowy `sim_version` (artyleria w bitwie).
 Wieża oblężnicza i Górnik (#105 PR (c)) są w kodzie. Migracja `siege_tower_miner` jest na projekcie `castle_defender`
 (wgrana 1.12.2026 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 27–28
 i badania A10 i A30. Wydanie dostaje nowy `sim_version` (Wieża i Górnik w bitwie).
-Wybicie wyłomu (#459) jest w kodzie. Migracja `breach` czeka na wgranie na projekt `castle_defender` (robi to
-właścicielka, przed wydaniem klienta z manewrem 9, inaczej jego plan dostanie `bad_plan`). Wydanie dostaje nowy
+Wybicie wyłomu (#459) jest w kodzie. Migracja `breach` jest na projekcie `castle_defender` (wgrana 1.12.2026 za zgodą
+właścicielki, numer w historii jak w pliku), więc serwer przyjmuje plan z manewrem 9. Wydanie dostaje nowy
 `sim_version` (Wybicie wyłomu w bitwie).
-Wieża oblężnicza (#458) jest w kodzie. Migracja `siege_tower_manoeuvre` czeka na wgranie na projekt `castle_defender`
-(po `breach`, przed wydaniem klienta z manewrem 10). Wydanie dostaje nowy `sim_version` (Wieża oblężnicza w bitwie).
+Wieża oblężnicza (#458) jest w kodzie. Migracja `siege_tower_manoeuvre` jest na projekcie `castle_defender`
+(wgrana 1.12.2026 po `breach` za zgodą właścicielki), więc serwer przyjmuje plan z manewrem 10. Wydanie dostaje nowy `sim_version` (Wieża oblężnicza w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
