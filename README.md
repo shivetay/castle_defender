@@ -1293,9 +1293,9 @@ jednostki 20–22, a Osłona Kota i Tarana działa po A6. Taran od wgrania zajmu
 Artyleria (#105 PR (b)) jest w kodzie. Migracja `artillery` jest na projekcie `castle_defender` (wgrana 1.12.2026 za zgodą
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 23–26 i badania A35, A36 i A9.
 Wydanie dostaje nowy `sim_version` (artyleria w bitwie).
-Wieża oblężnicza i Górnik (#105 PR (c)) są w kodzie. Migracja `siege_tower_miner` czeka na wgranie na projekt
-`castle_defender` przed wydaniem klienta (za zgodą właścicielki): bez niej serwer odrzuci zapis z jednostkami 27–28
-i z badaniami A10 i A30. Wydanie dostaje nowy `sim_version` (Wieża i Górnik w bitwie).
+Wieża oblężnicza i Górnik (#105 PR (c)) są w kodzie. Migracja `siege_tower_miner` jest na projekcie `castle_defender`
+(wgrana 1.12.2026 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 27–28
+i badania A10 i A30. Wydanie dostaje nowy `sim_version` (Wieża i Górnik w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
