@@ -629,7 +629,7 @@ w sekcji „Następny etap”.
     włącza je próg `army_losses_min_sim` po wdrożeniu serwera (`docs/PO-WYDANIU.md`, krok 3.3). Do ataku idzie
     tylko obrona z zamku na serwerze (#421, ADR 0020, migracja `defense_sanity`): `defense_layouts` równe
     `castles.data.defense`, kształt obrony sprawdza zapis zamku, a rozjechany układ daje `defense_invalid`. Wiersz `defense_layouts` zapisuje serwer razem z zamkiem
-    (ADR 0050, migracja `defense_layout_from_castle`), więc zejście telefonu do tła przed drugim żądaniem nie zdejmuje gracza z celów. Karty Wyprawy pokazują tylko odblokowane boty. W epoce I trudność
+    (ADR 0051, migracja `defense_layout_from_castle`), więc zejście telefonu do tła przed drugim żądaniem nie zdejmuje gracza z celów. Karty Wyprawy pokazują tylko odblokowane boty. W epoce I trudność
     rośnie z rangą: poziom budynków 1–5 (co 4 zamki), do 4 wież, budynki rekrutacji (Koszary od 4.,
     Strzelnica od 7., Dom drużyny od 10., Stajnia od 13.), gród na wale zamiast palisady w zamkach 2, 4, 6,
     8 i 10, zewnętrzny wał od 11. i załoga z coraz większej liczby klas (od 4 Chłopów do 74 obrońców). Epoka II
@@ -745,7 +745,13 @@ w sekcji „Następny etap”.
   - **Czyszczenie gości (migracja `purge_inactive_guests`):** pg_cron raz na dobę (03:23 UTC) usuwa
     anonimowe konta „Gracz” bez zamku, ataków, fal PvE, zwiadu i nagród po 7 dniach bez aktywności
     (założenie, logowanie, odświeżenie tokenu). Kaskada kasuje wiersz gracza; zapis na telefonie zostaje.
-    „Zacznij od nowa” zostawia konto (ten sam gracz), a nowy zamek nadpisuje stary na serwerze.
+    „Zacznij od nowa” zostawia konto (ten sam gracz): serwer usuwa stary zamek, a gra zakłada nowy (niżej).
+  - **Reset zamku (#560, ADR 0050, migracja `castle_reset`, Edge Function `castle_reset`):** „Zacznij od nowa”
+    na koncie z sesją najpierw woła `public.reset_castle` (usuwa zamek, obronę, łup czekający i zwiad gracza,
+    zeruje epokę i kampanię botów, ranking zostaje; najwyżej raz na 10 minut, nie w trakcie ataku ani jego
+    weryfikacji). Zapis na telefonie znika dopiero po zgodzie serwera, a nowy zamek idzie przez INSERT z tym samym
+    seedem. Pokrycie złota, budżet generałów i czas pierwszego zapisu liczą się od resetu. Bez sieci „od nowa”
+    na koncie nie ruszy. Kolejność wdrożenia: migracja i funkcja na projekcie przed wydaniem klienta.
   - **Retencja ataków (#484, ADR 0039, migracja `attack_retention`):** pg_cron co godzinę (:41) w paczkach
     po 5000 wierszy czyści kopie zamku i obrony oraz plan ataku 30 dni po ataku (`mismatch`/`failed`
     po 90 dniach), usuwa ataki po 365 dniach, zwiad po 7 dniach i zakończone fale PvE po 30 dniach.
@@ -951,8 +957,8 @@ w sekcji „Następny etap”.
   tło w kolorze cienia z palety), bo grafika startowa musiałaby być plikiem PNG.
 - `scripts/ui/settings_panel.gd` (`SettingsPanel`, #177): po ekranie tytułowym gra wchodzi do zamku
   (pierwsze uruchomienie zaczyna się od onboardingu z #228). Ustawienia pod zębatką na dole kolumny HUD-u: Język polski/English
-  (angielski jako zapowiedź #64), Dźwięk: wł./wył. (#475), Samouczek: wł./wył. (#251), Discord (#360), Zacznij od nowa (z potwierdzeniem; usuwa zapis
-  i przeładowuje scenę, mapa zostaje ta sama, bo seed należy do gracza) i Zamknij. Stopka: gra offline
+  (angielski jako zapowiedź #64), Dźwięk: wł./wył. (#475), Samouczek: wł./wył. (#251), Discord (#360), Zacznij od nowa (z potwierdzeniem; na koncie
+  najpierw reset zamku na serwerze, #560, potem usuwa zapis i przeładowuje scenę, mapa zostaje ta sama, bo seed należy do gracza) i Zamknij. Stopka: gra offline
   z zapisem na telefonie i wersja z `project.godot`. Gra nie łączy się z siecią przy starcie.
 - Dźwięk interfejsu (#475, ADR 0031, `scripts/audio/sound_fx.gd`, `SoundFx`): krótki klik przy każdym przycisku
   i dźwięk powiadomienia przy zdarzeniach z czasu gry (koniec budowy, badania i szkolenia, głód, raport zwiadu,

@@ -1,4 +1,4 @@
-# ADR 0050: Obronę do ataku zapisuje serwer razem z zamkiem
+# ADR 0051: Obronę do ataku zapisuje serwer razem z zamkiem
 
 - **Status:** przyjęty
 - **Data:** 2026-12-01

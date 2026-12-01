@@ -1,6 +1,6 @@
 # ADR 0020: Układ obrony do ataku tylko taki, jaki ma zamek na serwerze
 
-- **Status:** przyjęty, zapis `defense_layouts` uzupełnia [[ADR/0050-obrona-do-ataku-zapisuje-serwer-z-zamkiem|ADR 0050]]
+- **Status:** przyjęty, zapis `defense_layouts` uzupełnia [[ADR/0051-obrona-do-ataku-zapisuje-serwer-z-zamkiem|ADR 0051]]
 - **Data:** 2026-11-28
 - **Issue:** #421
 

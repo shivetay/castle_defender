@@ -566,6 +566,7 @@ func _ready() -> void:
 	net.google_conflict.connect(_on_google_conflict)
 	net.google_switched.connect(_on_google_switched)
 	net.account_lost.connect(_on_account_lost)
+	net.castle_reset_done.connect(_on_castle_reset_done)
 	add_child(net)
 	_add_push()
 	_add_google()
@@ -2923,12 +2924,34 @@ func _on_settings_opened() -> void:
 	queue_redraw()
 
 
-## Zacznij od nowa (potwierdzone w ustawieniach): usuwa zapis i przeładowuje scenę. Mapa zostaje
-## ta sama, bo seed należy do gracza (PlayerProfile).
+## Zacznij od nowa (potwierdzone w ustawieniach). Gdy telefon ma konto, najpierw serwer usuwa zamek
+## (#560, ADR 0050), a zapis znika dopiero po jego zgodzie; bez sieci albo po odmowie zapis zostaje. Mapa zostaje
+## ta sama, bo seed należy do gracza (PlayerProfile), a serwer pilnuje go przy zakładaniu nowego zamku.
 func _on_new_game() -> void:
-	# nowa gra nadpisuje zamek na serwerze, a nie przywraca starego (#23)
+	if net != null and net.needs_server_reset():
+		if not net.is_online():
+			settings_panel.show_reset_error(SettingsPanel.RESET_OFFLINE)
+		elif net.reset_castle():
+			settings_panel.show_reset_wait()
+		else:
+			settings_panel.show_reset_error(SettingsPanel.RESET_BUSY)
+		return
+	# bez konta: nowa gra nadpisze zamek na serwerze, jeśli konto powstanie później (#23)
 	if net != null:
 		net.mark_new_game()
+	_start_over()
+
+
+## Odpowiedź serwera na reset zamku (#560): zgoda zaczyna grę od nowa, odmowa zostawia zapis z komunikatem.
+func _on_castle_reset_done(error: String) -> void:
+	if not error.is_empty():
+		settings_panel.show_reset_error(SettingsPanel.reset_message(error))
+		return
+	_start_over()
+
+
+## Usuwa zapis gry i przeładowuje scenę; świeży zamek pójdzie na serwer przez INSERT.
+func _start_over() -> void:
 	SaveGame.delete(SaveGame.PATH)
 	PendingFinish.clear()  # wynik ataku starego zamku nie idzie już na serwer (#99)
 	VerifyWait.clear()  # ani odpytanie o jego weryfikację (#417)

@@ -1,4 +1,4 @@
--- Układ obrony do ataku zapisuje serwer razem z zamkiem (ADR 0020, poprawka po `defense_invalid` z 1.12.2026).
+-- Układ obrony do ataku zapisuje serwer razem z zamkiem (ADR 0051, ADR 0020, poprawka po `defense_invalid` z 1.12.2026).
 --
 -- Klient wysyła zamek i obronę dwoma żądaniami po kolei (SupabaseClient: PATCH `castles`, po odpowiedzi PATCH
 -- `defense_layouts`). Przy zejściu gry do tła (`main.gd`, NOTIFICATION_APPLICATION_PAUSED → `net.flush()`) zamek
