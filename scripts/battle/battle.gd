@@ -205,6 +205,10 @@ var generals: Dictionary[int, Generals.General] = {}
 ## w create_squads, atakujący przez set_ruler_perk. Perki ataku działają tylko u atakującego, a obrony
 ## tylko u obrońcy.
 var ruler_perks: Dictionary[int, int] = {}
+## Doktryny zamków (#107, CastleDoctrine.Doctrine): strona → doktryna. Obrońca dostaje ją z siatki zamku
+## (BuildGrid.doctrine) w create_squads, atakujący przez set_doctrine. Rycerska działa tylko u atakującego,
+## a Murów tylko u obrońcy.
+var doctrines: Dictionary[int, int] = {}
 var _spawn := Vector2i.ZERO
 ## Zdarzenie: [tick, Fx, jednostka albo FX_TOWER, x0, y0, x1, y1]. SHOT i HIT w podjednostkach
 ## (HIT: x1, y1 to punkt trafienia), COLLAPSE w kratkach (pozycja i rozmiar budynku).
@@ -246,6 +250,9 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 	if RulerPerks.is_known(grid.ruler_perk):
 		b.ruler_perks[Side.DEFENDER] = grid.ruler_perk
 	var steward := RulerPerks.steward_hp_percent(b.ruler_perk(Side.DEFENDER))
+	if CastleDoctrine.is_known(grid.doctrine):
+		b.doctrines[Side.DEFENDER] = grid.doctrine
+	var walls := b.doctrine(Side.DEFENDER) == CastleDoctrine.Doctrine.WALLS
 	for id: int in grid.buildings:
 		if grid.levels[id] < 1:
 			continue  # plac budowy nie broni się
@@ -276,6 +283,9 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		if steward != 100:
 			@warning_ignore("integer_division")
 			s.max_hp = s.max_hp * steward / 100  # Gospodarz grodu (#32, #308): +10% albo +15%
+		if walls and CastleDoctrine.walls_bonus(s.kind):
+			@warning_ignore("integer_division")
+			s.max_hp = s.max_hp * CastleDoctrine.WALLS_HP_PERCENT / 100  # doktryna Murów (#107): +15%
 		s.base_hp = s.max_hp
 		s.hp = s.max_hp
 		b.structures[id] = s
@@ -400,6 +410,34 @@ func set_ruler_perk(side: int, perk: int) -> void:
 	ruler_perks[side] = perk
 
 
+## Doktryna zamku atakującego (#107, CastleDoctrine.Doctrine; z serwera przy ataku). Wołać po create
+## i przed pierwszym krokiem; drugie wywołanie nic nie zmienia. Doktrynę obrońcy bitwa bierze sama z siatki
+## zamku (create_squads), więc tu liczy się tylko strona ataku.
+func set_doctrine(side: int, d: int) -> void:
+	if side != Side.ATTACKER or not CastleDoctrine.is_known(d) or doctrines.has(side):
+		return
+	doctrines[side] = d
+
+
+## Doktryna strony `side` (CastleDoctrine.Doctrine).
+func doctrine(side: int) -> int:
+	return int(doctrines.get(side, CastleDoctrine.Doctrine.NONE))
+
+
+## Czy jednostka `f` to konnica atakującego z doktryną Rycerską (#107).
+func _knightly(f: Fighter) -> bool:
+	return f.side == Side.ATTACKER and doctrine(Side.ATTACKER) == CastleDoctrine.Doctrine.KNIGHTLY \
+			and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST
+
+
+## Rycerska (#107): obrażenia konnicy atakującego +20%, w jednostki i w budynki.
+func _knightly_damage(f: Fighter, dmg: int) -> int:
+	if _knightly(f):
+		@warning_ignore("integer_division")
+		return dmg * CastleDoctrine.KNIGHTLY_DAMAGE_PERCENT / 100
+	return dmg
+
+
 ## Czy władca strony `side` ma stan perka `perk`.
 func ruler_perk_is(side: int, perk: int) -> bool:
 	return ruler_perk(side) == perk
@@ -481,6 +519,10 @@ func _base_step(f: Fighter) -> int:
 	if UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST and has_tech(f.side, "A7"):
 		@warning_ignore("integer_division")
 		step_len = step_len * BattleConfig.A7_CAVALRY_SPEED_PERCENT / 100
+	if _knightly(f):
+		# Rycerska (#107): konnica atakującego +20% szybkości, razem z A7 (125% × 120%)
+		@warning_ignore("integer_division")
+		step_len = step_len * CastleDoctrine.KNIGHTLY_SPEED_PERCENT / 100
 	if f.side == Side.ATTACKER and general_is(Side.ATTACKER, Generals.Kind.HUNTSMAN):
 		var o := _order(f)
 		if o != null and o.manoeuvre == AttackPlan.Manoeuvre.FLANK:
@@ -1229,7 +1271,7 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 		dmg = dmg * Generals.CHIEF_DAMAGE_PERCENT / 100  # Wódz drużyny (#31): piechota +10%
 	if ranged and general_perk(enemy.side, Generals.Perk.CAREFUL):
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): −15% od strzał
-	return morale_damage(f, _conqueror(f, dmg))
+	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
 ## Obrażenia od strzał `dmg` w obrońcę na stanowisku (mur, wieża, Kopiec, donżon): WALL_ARROW_PERCENT, potem
@@ -1279,7 +1321,7 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 	if f.unit == UnitTypes.Unit.AXE_WARRIOR and BuildingTypes.is_wooden_at(s.kind, s.level) and has_tech(f.side, "A1"):
 		@warning_ignore("integer_division")
 		dmg = dmg * doctrine_percent(f.side, "A1", BattleConfig.A1_WOOD_PERCENT) / 100
-	s.hp -= _roll(morale_damage(f, _conqueror(f, dmg)))
+	s.hp -= _roll(morale_damage(f, _conqueror(f, _knightly_damage(f, dmg))))
 	f.charged = true  # szarża to pierwsze uderzenie w ogóle, także w umocnienie
 	if record_fx:
 		var hx := clampi(f.x, s.rect.position.x * BattleConfig.SUB, s.rect.end.x * BattleConfig.SUB - 1)

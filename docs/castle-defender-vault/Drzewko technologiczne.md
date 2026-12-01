@@ -206,6 +206,6 @@ Technologia spoza notatki ([[ADR/0007-strefa-obrony-z-dworu-i-technologii|ADR 00
 | S12 | Telegraf optyczny | VI | zwiad +30% zasięgu, wynik od razu | S9 |
 | S13 | Sztab generalny | VI | druga aktywna doktryna | S5, S11 |
 
-**Doktryny (S5).** Rycerska: konnica +20% obrażeń i szybkości. Murów: mury i baszty +15% wytrzymałości. Kupiecka: +15% łupu i +10% produkcji złota.
+**Doktryny (S5, [[ADR/0047-doktryny-zamku-s5|ADR 0047]]).** Rycerska: konnica atakującego +20% obrażeń i szybkości. Murów: mury i baszty +15% wytrzymałości. Kupiecka: +15% łupu z PvP i +10% złota z nagród za boty i fale PvE. Pierwszy wybór jest darmowy, zmiana kosztuje 100 zł i blokuje kolejną na 8 h. S13 to #538.
 
 Powiązane: [[Progresja budowy]], [[Jednostki]], [[Manewry i zadania]], [[Model wydania]]

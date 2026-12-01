@@ -101,21 +101,26 @@ func loot_percent() -> int:
 
 
 ## Liczy łup z zamku `i`: z niechronionej części skarbca LOOT_PERCENT × loot_percent(), więc przegrana
-## nic nie daje; `repeat` (zamek był już zdobyty) daje REPEAT_PERCENT tego.
-func compute_loot(i: int, repeat: bool) -> void:
+## nic nie daje; `repeat` (zamek był już zdobyty) daje REPEAT_PERCENT tego. `doctrine`: doktryna zamku
+## atakującego (#107); Kupiecka daje +10% złota (CastleDoctrine.reward_gold, jak `end_attack`).
+func compute_loot(i: int, repeat: bool, doctrine: int = CastleDoctrine.Doctrine.NONE) -> void:
 	_loot_from(stash(i), repeat)
+	var gold := EconomyConfig.Res.GOLD
+	loot[gold] = CastleDoctrine.reward_gold(loot[gold], doctrine)
 
 
 ## Łup z zamku gracza (#25): `amounts` to jego zapasy (z kopii zamku z `start_attack`), w kolejności
 ## EconomyConfig.Res. Bez zniżki za powtórkę (ten sam cel raz na 24 godziny pilnuje serwer).
 ## `ruler_perk`: perk władcy atakującego (#32); Łupieżca daje +15% (RulerPerks.pvp_loot, jak `end_attack`).
-func compute_player_loot(amounts: Array, ruler_perk: int = RulerPerks.Perk.NONE) -> void:
+## `doctrine`: doktryna zamku atakującego (#107); Kupiecka daje kolejne +15% (CastleDoctrine.pvp_loot).
+func compute_player_loot(amounts: Array, ruler_perk: int = RulerPerks.Perk.NONE,
+		doctrine: int = CastleDoctrine.Doctrine.NONE) -> void:
 	var s: Array[int] = []
 	for res in EconomyConfig.count():
 		s.append(clampi(int(amounts[res]), 0, 10000000) if res < amounts.size() else 0)
 	_loot_from(s, false)
 	for res in loot.size():
-		loot[res] = RulerPerks.pvp_loot(loot[res], ruler_perk)
+		loot[res] = CastleDoctrine.pvp_loot(RulerPerks.pvp_loot(loot[res], ruler_perk), doctrine)
 
 
 func _loot_from(s: Array[int], repeat: bool) -> void:
