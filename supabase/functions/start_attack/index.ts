@@ -219,6 +219,8 @@ Deno.serve(async (req) => {
       payload.techs = row.techs ?? [];
       payload.general = row.general ?? null;
       payload.ruler_perk = row.ruler_perk ?? -1;
+      // #107: doktryna zamku atakującego (Rycerska w bitwie, Kupiecka w łupie liczy serwer)
+      payload.doctrine = row.doctrine ?? -1;
       // #427 (ADR 0019): straty armii odejmie serwer przy zapisie zamku
       payload.server_losses = row.server_losses === true;
     }

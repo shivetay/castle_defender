@@ -90,6 +90,8 @@ Deno.serve(async (req) => {
     techs: row.techs ?? [],
     general: row.general ?? null,
     ruler_perk: row.ruler_perk ?? -1,
+    // #107: doktryna zamku atakującego z chwili zatwierdzenia planu
+    doctrine: row.doctrine ?? -1,
     result: row.result ?? {},
     loot: row.loot ?? [0, 0, 0, 0],
     finished_at: row.finished_at,

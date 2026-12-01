@@ -7,14 +7,15 @@ extends RefCounted
 
 
 ## Bitwa z botem `bot` armią `army` ([rodzaj, liczba]): zamek z BotRoster, plan (kopia: bitwa nie zmienia
-## zapisanego planu), badania, generał i perk władcy atakującego.
+## zapisanego planu), badania, generał, perk władcy i doktryna zamku atakującego (#107).
 static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPlan, research: Research,
-		general: Generals.General, ruler_perk: int) -> Battle:
+		general: Generals.General, ruler_perk: int, doctrine: int = CastleDoctrine.Doctrine.NONE) -> Battle:
 	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, bot.spawn, battle_seed)
 	b.set_plan(AttackPlan.from_dict(plan.to_dict()))
 	b.apply_research(Battle.Side.ATTACKER, research)  # A1 topory i A2 łuki atakującego (#12)
 	b.set_general(Battle.Side.ATTACKER, general)  # generał ataku (#31)
 	b.set_ruler_perk(Battle.Side.ATTACKER, ruler_perk)  # Zdobywca (#32)
+	b.set_doctrine(Battle.Side.ATTACKER, doctrine)  # Rycerska (#107)
 	return b
 
 
@@ -28,7 +29,8 @@ static func from_start(bot: BotCastle, army: Array, start: Dictionary) -> Battle
 		return null
 	var techs: Array[String] = AttackLaunch.parse_techs(start.get("techs"))
 	return create(bot, army, int(start.get("battle_seed", 0)), plan, AttackLaunch.research_of(techs),
-			Generals.general_from(start.get("general")), PlayerCastle.ruler_perk_from(start.get("ruler_perk")))
+			Generals.general_from(start.get("general")), PlayerCastle.ruler_perk_from(start.get("ruler_perk")),
+			PlayerCastle.doctrine_from(start.get("doctrine")))
 
 
 ## Seed bitwy bez sieci (jak przed #413): z seeda zamku i numeru celu.

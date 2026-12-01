@@ -80,16 +80,17 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 | `20261201180000_archer_platform` | #531 (#389) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261201190000_buckler_swordsman` | #536 (#468) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. pgTAP na projekcie w transakcji, która się cofnęła: 21/21 (tabele, reguły armii, bilans towarów, brak uprawnień gracza); zapisu zamku przez gracza nie da się tam uruchomić (rola MCP nie ustawi `session_replication_role`), sprawdza go lokalny pgTAP. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261201230000_siege_tower_miner` | #542 (#105 c) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, po `artillery`, numer w historii poprawiony na numer pliku (MCP nadał `20261201110627`). Ciała funkcji jak w pliku (w nagłówku bez linii znaczników). Odczyt na projekcie w transakcji, która się cofnęła: 29 jednostek, utrzymanie Wieży 10 i Górnika 1, reguły 27–28, A10 i A30 w drzewku, siła obrony Wieży 0, Górnika 9 na jednostkę, brak uprawnień gracza. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
+| `20261201235000_castle_doctrine` | #543 (#107) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, po `siege_tower_miner`, numer w historii poprawiony na numer pliku (MCP nadał `20261201112545`). Treść 13 funkcji zgodna z plikiem (md5 `prosrc`). Odczyt na projekcie w transakcji, która się cofnęła: wyzwalacz `castles_check_doctrine` przed `castles_resources`, kolumny `castles.doctrine_changed_at` / `doctrine_paid` i `attacks.attacker_doctrine`, S5 i A10 w drzewku, `castle_doctrine` 2 przy S5, -1 bez S5 i spoza 0..2; brak uprawnień gracza: 0/4 kolumn zamku do zapisu, 0/26 wywołań nowych i zmienionych funkcji (anon, authenticated), asercje bez danych z `castle_doctrine_test.sql` 10/10. Scenariuszy z zapisem zamku nie uruchomiono (na projekcie nie ma pgTAP), sprawdza je lokalny pgTAP. Doradcy bez nowych uwag. Edge Functions launch_attack, start_attack i attack_replay wdrożone 1.12.2026 przez MCP za zgodą właścicielki (wersje 10, 14 i 7; verify_jwt bez zmian, kod zgodny z plikami). Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 
 ### Migracje w repo niewgrane na produkcję
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| `20261201231000_breach` | #459 (#106) | Wybicie wyłomu: `check_plan` 0..9, `plan_techs_problem` z epoką III i A9. Wgrywa właścicielka przed wydaniem klienta z manewrem 9; po wgraniu usuń wiersz |
-| `20261201232000_siege_tower_manoeuvre` | #458 (#106) | Wieża oblężnicza: `check_plan` 0..10, `plan_techs_problem` z A10 dla manewru 10. Wgrywa właścicielka po `breach`, przed wydaniem klienta z manewrem 10; po wgraniu usuń wiersz |
+| `20261202000000_breach` | #459 (#106) | Wybicie wyłomu: `check_plan` 0..9, `plan_techs_problem` z epoką III i A9. Wgrywa właścicielka przed wydaniem klienta z manewrem 9; po wgraniu usuń wiersz |
+| `20261202001000_siege_tower_manoeuvre` | #458 (#106) | Wieża oblężnicza: `check_plan` 0..10, `plan_techs_problem` z A10 dla manewru 10. Wgrywa właścicielka po `breach`, przed wydaniem klienta z manewrem 10; po wgraniu usuń wiersz |
 | `20261202002000_mining` | #460 (#106) | Podkop: `check_plan` 0..11, `plan_techs_problem` z A30 dla manewru 11. Wgrywa właścicielka po `siege_tower_manoeuvre`, przed wydaniem klienta z manewrem 11; po wgraniu usuń wiersz |
 
-Stan na 2026-12-01, po wgraniu `20261201230000_siege_tower_miner`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
+Stan na 2026-12-01, po wgraniu `20261201235000_castle_doctrine`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo
 

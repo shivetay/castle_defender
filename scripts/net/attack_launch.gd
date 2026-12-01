@@ -11,7 +11,8 @@ extends RefCounted
 ## więc stary serwer nie odrzuci żądania), a serwer bierze jego poziom i perk z zamku atakującego na
 ## serwerze i oddaje go w odpowiedzi (`general`: {kind, level, perk} albo null).
 ## Perk władcy atakującego (#32): żądanie go nie niesie; serwer bierze go z zamku atakującego na serwerze
-## i oddaje w odpowiedzi (`ruler_perk`: numer RulerPerks.Perk albo -1).
+## i oddaje w odpowiedzi (`ruler_perk`: numer RulerPerks.Perk albo -1). Tak samo doktrynę zamku (#107,
+## `doctrine`: numer CastleDoctrine.Doctrine albo -1).
 ## Wersja symulacji (#354, ADR 0008): żądanie niesie `sim_version` z project.godot, a worker weryfikacji
 ## liczy atak packiem tej wersji. Wersję bez packa serwer odrzuca kodem `unsupported_version`.
 
@@ -74,4 +75,4 @@ static func parse_response(data: Variant) -> Dictionary:
 	return {"id": str(d.get("id", "")), "castle": castle as Dictionary,
 			"defense": defense as Dictionary if defense is Dictionary else {},
 			"plan": d.get("plan"), "techs": parse_techs(d.get("techs")), "general": d.get("general"),
-			"ruler_perk": d.get("ruler_perk"), "server_losses": d.get("server_losses") == true}
+			"ruler_perk": d.get("ruler_perk"), "doctrine": d.get("doctrine"), "server_losses": d.get("server_losses") == true}

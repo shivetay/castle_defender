@@ -65,6 +65,7 @@ static func parse_response(data: Variant) -> Dictionary:
 				out["techs"] = AttackLaunch.parse_techs(d.get("techs"))
 				out["general"] = d.get("general")
 				out["ruler_perk"] = d.get("ruler_perk")
+				out["doctrine"] = d.get("doctrine")  # doktryna zamku atakującego (#107)
 				# #427: straty armii odejmie serwer (bez pola: starszy serwer, telefon odejmuje sam)
 				out["server_losses"] = d.get("server_losses") == true
 	var defender: Variant = d.get("defender_id")

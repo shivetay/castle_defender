@@ -196,9 +196,9 @@ const AREA_UNIT_PERCENT := 50
 const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET]
 
 ## Wieża oblężnicza (#105 PR (c), ADR 0046): bez ataku jedzie pod najbliższy odcinek muru (albo wskazany w rozkazie)
-## i tam stoi, przyjmując ostrzał. W obronie stoi. Jeździ drogami Tarana: nie przejedzie fosy wodnej (ADR 0047).
+## i tam stoi, przyjmując ostrzał. W obronie stoi. Jeździ drogami Tarana: nie przejedzie fosy wodnej (ADR 0048).
 const SIEGE_TOWERS: Array[int] = [UnitTypes.Unit.SIEGE_TOWER]
-## Manewr Wieża oblężnicza (#458, ADR 0047), TYMCZASOWE: w każdej Wieży jedzie najwyżej tylu piechurów (nie do trafienia),
+## Manewr Wieża oblężnicza (#458, ADR 0048), TYMCZASOWE: w każdej Wieży jedzie najwyżej tylu piechurów (nie do trafienia),
 ## a przy murze wysiada z niej za mur jeden co tyle sekund.
 const SIEGE_TOWER_SEATS := 6
 const SIEGE_TOWER_UNLOAD_S := 1
