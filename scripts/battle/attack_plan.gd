@@ -21,19 +21,22 @@ extends RefCounted
 ##
 ## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela i Trebusz podchodzą na pełny zasięg od wskazanego odcinka
 ## wału, palisady, Pomostu albo bramy i biją tylko go; upadek odcinka to wykonane zadanie. Cel jest obowiązkowy.
+##
+## Wieża oblężnicza (#458, ADR 0049): piechota lekka i ciężka jedzie w Wieży z oddziału `escort` (do
+## BattleConfig.SIEGE_TOWER_SEATS na Wieżę, nie do trafienia), reszta idzie obok; przy murze wysiada za mur.
 
-enum Manoeuvre { FRONTAL, RANGED, FIRE, FLANK, LADDERS, RAM_GATE, CONVOY, COVER, FEINT, BREACH }
+enum Manoeuvre { FRONTAL, RANGED, FIRE, FLANK, LADDERS, RAM_GATE, CONVOY, COVER, FEINT, BREACH, SIEGE }
 enum Start { NOW, AFTER_SECONDS, AFTER_SQUAD }
 
 const MANOEUVRE_NAMES: Array[String] = ["Szturm frontalny", "Ostrzał z dystansu", "Podpalenie", "Oskrzydlenie",
 		"Szturm z drabinami", "Taranowanie bramy", "Tabor", "Osłona", "Fałszywy atak",
-		"Wybicie wyłomu"]
+		"Wybicie wyłomu", "Wieża oblężnicza"]
 ## Od której epoki manewr jest dostępny (0 = I), z notatki.
-const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2, 2]
+const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2, 2, 2]
 ## Technologia, która odblokowuje manewr (#12, notatka Drzewko technologiczne); pusty napis: bez badań.
 ## Osłona z A21 Ściana tarcz, Fałszywy atak z A11 Pozorowany odwrót (ADR 0030), Wybicie wyłomu z A9 Machiny
-## przeciwwagowe (ADR 0049).
-const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11", "A9"]
+## przeciwwagowe, Wieża oblężnicza z A10 Wieże oblężnicze (ADR 0049).
+const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11", "A9", "A10"]
 ## Osłona machin (#105, ADR 0046): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
 const COVER_ENGINES: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET]
 const COVER_ENGINE_TECH := "A6"
@@ -45,12 +48,12 @@ const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze"
 		"Podpala drewniane budynki", "Obchodzi obronę bokiem", "Wchodzi na mur po drabinach",
 		"Taran bije bramę, piechota go osłania", "Wóz jedzie trasą i czeka na łup",
 		"Idzie przy oddziale i bierze ostrzał", "Ściąga obronę i wraca po 15 s",
-		"Machiny biją wskazany mur aż do wyłomu"]
+		"Machiny biją wskazany mur aż do wyłomu", "Piechota jedzie w Wieży i wchodzi na mur"]
 ## Komunikat, gdy jednostka oddziału nie umie wykonać manewru (po teście na telefonie Chłopi mieli
 ## Ostrzał z dystansu).
 const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Podpalacze", "nie Taran ani Wóz",
 		"piechota lub Drabiniarz", "Taran lub piechota", "tylko Wóz", "piechota, Kot lub Taran",
-		"nie Taran, Wóz, artyleria ani Wieża", "tylko machiny bez Balisty"]
+		"nie Taran, Wóz, artyleria ani Wieża", "tylko machiny bez Balisty", "tylko piechota"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,
 ## TYMCZASOWE). Dłuższe opóźnienie albo czekanie na oddział ustawia się w planie jak zwykle.
 const WAGON_DELAY_S := 20
@@ -84,7 +87,7 @@ class Order:
 	var retreat_percent := 0
 	## Oskrzydlenie: obejście z lewej (inaczej z prawej) patrząc od miejsca startu na cel.
 	var flank_left := true
-	## Osłona (#106): numer osłanianego oddziału; 0 bez osłony.
+	## Osłona (#106): numer osłanianego oddziału; Wieża oblężnicza (#458): numer oddziału z Wieżą; 0 bez niego.
 	var escort := 0
 
 
@@ -120,7 +123,7 @@ func order_for(squad: int) -> Order:
 ## artylerii i Wieży oblężniczej (#105: machiny nie wracają po 15 s), Taranowanie Taran i piechota w osłonie,
 ## Oskrzydlenie każdy poza Taranem,
 ## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Kot i Taran, Wybicie wyłomu Perriera, Mangonela
-## i Trebusz (#459, ADR 0049; Balista strzela jak zwykły strzelec).
+## i Trebusz (#459, ADR 0049; Balista strzela jak zwykły strzelec), Wieża oblężnicza piechota lekka i ciężka (#458).
 ## Wóz umie tylko Tabor i tylko on go umie.
 static func unit_can(m: int, unit: int) -> bool:
 	if unit == UnitTypes.Unit.WAGON or m == Manoeuvre.CONVOY:
@@ -145,7 +148,20 @@ static func unit_can(m: int, unit: int) -> bool:
 					and not BattleConfig.SIEGE_TOWERS.has(unit)
 		Manoeuvre.BREACH:
 			return BREACH_UNITS.has(unit)
+		Manoeuvre.SIEGE:
+			return infantry
 	return true
+
+
+## Czy manewr `m` wskazuje inny oddział parametrem `escort`: Osłona (#106) i Wieża oblężnicza (#458).
+static func uses_escort(m: int) -> bool:
+	return m == Manoeuvre.COVER or m == Manoeuvre.SIEGE
+
+
+## Czy oddział z jednostkami `unit` (-1: nieznana) może być oddziałem `escort` manewru `m`: Wieża oblężnicza
+## wskazuje tylko oddział z Wieżą, Osłona każdy.
+static func escort_fits(m: int, unit: int) -> bool:
+	return m != Manoeuvre.SIEGE or unit < 0 or BattleConfig.SIEGE_TOWERS.has(unit)
 
 
 ## Manewr nowego rozkazu dla jednostki `unit`: Tabor dla Wozu, inaczej Szturm frontalny.
@@ -194,6 +210,9 @@ func problem(squad_count: int, age: int, research: Research = null, units: Array
 			return "Oddział %d, %s: %s" % [o.squad, MANOEUVRE_NAMES[o.manoeuvre], UNIT_HINTS[o.manoeuvre]]
 		if o.manoeuvre == Manoeuvre.COVER and (o.escort < 1 or o.escort > squad_count or o.escort == o.squad):
 			return "Oddział %d: wskaż oddział do osłony" % o.squad
+		if o.manoeuvre == Manoeuvre.SIEGE and (o.escort < 1 or o.escort > squad_count or o.escort == o.squad \
+				or (o.escort <= units.size() and not escort_fits(o.manoeuvre, units[o.escort - 1]))):
+			return "Oddział %d: wskaż oddział z Wieżą oblężniczą" % o.squad
 		# Wybicie wyłomu (#459): rodzaju budynku na kratce plan nie sprawdza, bo poza zwiadem gracz go nie zna
 		# (#28); bitwa bez odcinka muru na celu prowadzi oddział jak Szturm frontalny.
 		if o.manoeuvre == Manoeuvre.BREACH and o.target == NO_TARGET:

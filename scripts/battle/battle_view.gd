@@ -88,7 +88,7 @@ func _draw() -> void:
 	effects.draw(self, battle, fx_tick)
 	var on_platform: Dictionary[int, int] = {}
 	for f in battle.fighters:
-		if f.alive():
+		if f.alive() and f.aboard == 0:  # jadących w Wieży oblężniczej (#458) nie widać
 			var p := dot_origin(f.x, f.y) + platform_offset(battle, f, on_platform)
 			draw_rect(Rect2(p.x, p.y, DOT, DOT), side_color(f.side))
 	var squads: Array[Dictionary] = []

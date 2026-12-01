@@ -100,7 +100,7 @@ func test_units_and_techs_from_note() -> bool:
 	assert_eq([TechTree.age("A30"), TechTree.requires("A30")], [2, ["A6"] as Array[String]], "A30: III, wymaga A6")
 	assert_eq(TechTree.tech_name("A10"), "Wieże oblężnicze", "nazwa A10")
 	assert_eq(TechTree.tech_name("A30"), "Sztuka minierska", "nazwa A30")
-	assert_eq(TechTree.effect("A10"), "jednostka Wieża oblężnicza, manewr Wieża oblężnicza (wkrótce)", "opis A10")
+	assert_eq(TechTree.effect("A10"), "jednostka Wieża oblężnicza, manewr Wieża oblężnicza", "opis A10 (#458)")
 	assert_eq(TechTree.effect("A30"), "jednostka Górnik, manewr Podkop (wkrótce)", "opis A30")
 	assert_true(TechTree.in_branch(TechTree.Branch.ATTACK).size() <= 3 * ResearchPanel.TILE_COLS, "Atak mieści się w 3 rzędach")
 	return true
@@ -140,7 +140,7 @@ func test_icons_texts_and_manoeuvres() -> bool:
 			for ch in row:
 				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "kolor ikony z palety")
 	assert_true(str(PixelIcons.UNITS[U.SIEGE_TOWER]) != str(PixelIcons.UNITS[U.MINER]), "dwie różne ikony")
-	# Wieża: tylko Szturm frontalny i Oskrzydlenie (swój manewr dostanie w #458)
+	# Wieża: tylko Szturm frontalny i Oskrzydlenie (manewr Wieża oblężnicza #458 to rozkaz piechoty)
 	for m in AttackPlan.MANOEUVRE_NAMES.size():
 		assert_eq(AttackPlan.unit_can(m, U.SIEGE_TOWER), m == M.FRONTAL or m == M.FLANK,
 				"Wieża: %s" % AttackPlan.MANOEUVRE_NAMES[m])

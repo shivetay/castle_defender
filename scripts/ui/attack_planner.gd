@@ -85,11 +85,11 @@ static func fit_plan(p: AttackPlan, count: int, units: Array[int] = []) -> void:
 		if o.squad >= 1 and o.squad <= count:
 			if o.squad <= units.size() and not AttackPlan.unit_can(o.manoeuvre, units[o.squad - 1]):
 				o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1])
-			if o.manoeuvre == AttackPlan.Manoeuvre.COVER and not escort_ok(o, count):
-				next_escort(o, count)  # Osłona (#106): osłaniany oddział zniknął z armii
+			if AttackPlan.uses_escort(o.manoeuvre) and not escort_ok(o, count, units):
+				next_escort(o, count, units)  # Osłona (#106), Wieża oblężnicza (#458): wskazany oddział zniknął z armii
 				if o.escort == 0:
 					o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1] if o.squad <= units.size() else -1)
-			if o.manoeuvre != AttackPlan.Manoeuvre.COVER:
+			if not AttackPlan.uses_escort(o.manoeuvre):
 				o.escort = 0
 			keep.append(o)
 	p.orders = keep
@@ -115,17 +115,20 @@ static func next_manoeuvre(m: int, current_age: int, research: Research = null, 
 	return m
 
 
-## Czy osłaniany oddział Osłony `o` (#106) istnieje w armii z `squad_count` oddziałów i nie jest nią samą.
-static func escort_ok(o: AttackPlan.Order, squad_count: int) -> bool:
-	return o.escort >= 1 and o.escort <= squad_count and o.escort != o.squad
+## Czy oddział `escort` rozkazu `o` (osłaniany w Osłonie #106, z Wieżą w Wieży oblężniczej #458) istnieje w armii
+## z `squad_count` oddziałów i nie jest nim samym, a z `units` (rodzaje jednostek oddziałów) pasuje do manewru
+## (AttackPlan.escort_fits).
+static func escort_ok(o: AttackPlan.Order, squad_count: int, units: Array[int] = []) -> bool:
+	return o.escort >= 1 and o.escort <= squad_count and o.escort != o.squad \
+			and (o.escort > units.size() or AttackPlan.escort_fits(o.manoeuvre, units[o.escort - 1]))
 
 
-## Następny osłaniany oddział Osłony (#106): kolejny numer po obecnym (bez siebie), po ostatnim pierwszy;
-## 0, gdy armia nie ma innego oddziału.
-static func next_escort(o: AttackPlan.Order, squad_count: int) -> void:
+## Następny oddział `escort` rozkazu `o`: kolejny numer po obecnym (bez siebie, z `units` tylko pasujący do manewru,
+## np. z Wieżą), po ostatnim pierwszy; 0, gdy armia nie ma takiego oddziału.
+static func next_escort(o: AttackPlan.Order, squad_count: int, units: Array[int] = []) -> void:
 	for step in range(1, squad_count + 1):
 		var cand := (o.escort + step - 1) % squad_count + 1
-		if cand != o.squad:
+		if cand != o.squad and (cand > units.size() or AttackPlan.escort_fits(o.manoeuvre, units[cand - 1])):
 			o.escort = cand
 			return
 	o.escort = 0
@@ -254,6 +257,8 @@ static func describe(o: AttackPlan.Order) -> Array[String]:
 	var name := AttackPlan.MANOEUVRE_NAMES[o.manoeuvre]
 	if o.manoeuvre == AttackPlan.Manoeuvre.COVER and o.escort > 0:
 		name = "Osłona oddziału %d" % o.escort
+	elif o.manoeuvre == AttackPlan.Manoeuvre.SIEGE and o.escort > 0:
+		name = "Wieża oddziału %d" % o.escort
 	return [name, "Start: %s  Odwrót: %s" % [start_text(o), retreat_text(o.retreat_percent)]]
 
 

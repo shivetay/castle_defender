@@ -56,7 +56,7 @@ const TECHS: Array = [
 	["A23", "Halabarda", Branch.ATTACK, 2, false, ["A8"], "jednostka Halabardnik (zastępuje Drużynnika)"],
 	["A11", "Pozorowany odwrót", Branch.ATTACK, 2, false, ["A7"], "manewr Fałszywy atak"],
 	["A9", "Machiny przeciwwagowe", Branch.ATTACK, 2, false, ["A6"], "jednostki Mangonela i Trebusz, manewr Wybicie wyłomu"],
-	["A10", "Wieże oblężnicze", Branch.ATTACK, 2, false, ["A5"], "jednostka Wieża oblężnicza, manewr Wieża oblężnicza (wkrótce)"],
+	["A10", "Wieże oblężnicze", Branch.ATTACK, 2, false, ["A5"], "jednostka Wieża oblężnicza, manewr Wieża oblężnicza"],
 	["A30", "Sztuka minierska", Branch.ATTACK, 2, false, ["A6"], "jednostka Górnik, manewr Podkop (wkrótce)"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "perk władcy: +10% obrażeń w ataku, wyklucza inne perki"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "perk władcy: Zdobywca i +15% łupu z PvP"],

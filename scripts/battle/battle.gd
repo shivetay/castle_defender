@@ -61,6 +61,10 @@ class Fighter:
 	var wp := 0
 	var climb := 0
 	var climbed := false
+	## Manewr Wieża oblężnicza (#458, ADR 0049): id Wieży, w której jednostka jedzie (0: nie jedzie; w środku nikt jej
+	## nie trafi), i czy wysiadła z rozbitej Wieży (wtedy idzie jak w Szturmie z drabinami).
+	var aboard := 0
+	var bailed := false
 
 	func cell() -> Vector2i:
 		@warning_ignore("integer_division")
@@ -180,6 +184,8 @@ var _sq_goal: Dictionary[int, int] = {}
 var _sq_fire: Dictionary[int, Vector2i] = {}
 ## Fałszywy atak (#106): tick, w którym oddział doszedł pod swój odcinek (od niego liczy się FEINT_S).
 var _sq_feint: Dictionary[int, int] = {}
+## Wieża oblężnicza (#458): id Wieży → tick, od którego może z niej wysiąść następny piechur (od dotknięcia muru).
+var _tower_next: Dictionary[int, int] = {}
 ## Osłona (#106): numer osłanianego oddziału atakującego → numery oddziałów, które go osłaniają (z planu).
 var _covers: Dictionary[int, Array] = {}
 ## Pierwsza jednostka każdego oddziału (klucz _squad_key), do tempa marszu Osłony (oddział ma jeden rodzaj).
@@ -732,6 +738,8 @@ func checksum() -> int:
 		h = _mix(h, 1 if f.charged else 0)
 		h = _mix(h, f.wp * 2 + (1 if f.climbed else 0))
 		h = _mix(h, f.climb)
+		if f.aboard != 0 or f.bailed:
+			h = _mix(h, f.aboard * 2 + (1 if f.bailed else 0))  # tylko przy Wieży (#458): stare sumy bez zmian
 		# kratka wycofania (review #180): dwie bitwy z różnym rozstawieniem obrońców różnią się już na starcie
 		h = _mix(h, f.rally.x * 256 + f.rally.y)
 		h = _mix(h, f.wall)
@@ -1004,6 +1012,9 @@ func _act(f: Fighter) -> void:
 	if f.stun > 0:
 		f.stun -= 1  # w wilczym dole (#100): ani kroku, ani ciosu
 		return
+	if f.aboard != 0:
+		_ride(f)  # w Wieży oblężniczej (#458): jedzie z nią, także przy złamanym morale, aż wysiądzie
+		return
 	if routed(f):
 		# wycofanie (#98): bez walki na swoją kratkę wycofania, drogą omijającą żywe budynki
 		f.target = 0
@@ -1088,7 +1099,7 @@ func _enemy_for(f: Fighter) -> Fighter:
 	var rider := f.unit == UnitTypes.Unit.RIDER
 	var reach_walls := f.climbed or range_of(f) >= BattleConfig.RANGED_MIN_RANGE
 	for o in fighters:
-		if o.side == f.side or not o.alive():
+		if o.side == f.side or not o.alive() or o.aboard != 0:
 			continue
 		# obrońcę na murze i wieży (#20) wręcz dosięgnie tylko ten, kto wszedł po drabinie; załogę donżonu
 		# bije też piechota spod donżonu, bo wchodzi się do niego bez drabiny (balans, #232)
@@ -1558,8 +1569,8 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 		return
 	var route: Array = _sq_route.get(key, [])
 	# Ostrzał (#314): trasa to linia marszu od punktu postoju, więc idzie po nim (_order_ranged).
-	# Osłona (#106) idzie przy osłanianym, więc trasy z planu nie ma.
-	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED and o.manoeuvre != AttackPlan.Manoeuvre.COVER \
+	# Osłona (#106) idzie przy osłanianym, a Wieża oblężnicza (#458) przy Wieży, więc trasy z planu nie ma.
+	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED and not AttackPlan.uses_escort(o.manoeuvre) \
 			and f.wp < route.size():
 		var w: Vector2i = route[f.wp]
 		if absi(f.cell().x - w.x) <= 1 and absi(f.cell().y - w.y) <= 1:
@@ -1582,6 +1593,8 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 			_order_feint(f, o, key)
 		AttackPlan.Manoeuvre.BREACH:
 			_order_breach(f, o, key)
+		AttackPlan.Manoeuvre.SIEGE:
+			_order_siege(f, o, key)
 		_:
 			_order_assault(f, o, key)  # Szturm frontalny i Oskrzydlenie (po obejściu)
 
@@ -2408,15 +2421,16 @@ func mantlet_damage(t: Fighter, dmg: int) -> int:
 # --- Wieża oblężnicza (#105 PR (c), ADR 0046) --------------------------------------------------------
 
 ## Wieża oblężnicza atakującego nie walczy: jedzie pod odcinek muru `wall` (wskazany w rozkazie) albo pod najbliższy
-## żywy wał, palisadę, Pomost lub bramę, staje przy nim i tam przyjmuje ostrzał. Bez muru stoi. Wprowadzanie piechoty
-## na mur to manewr z #458.
+## żywy wał, palisadę, Pomost lub bramę, staje przy nim i tam przyjmuje ostrzał. Bez muru stoi. Jedzie drogami Tarana
+## (#458, ADR 0049): fosy wodnej nie przejedzie, więc za nią stoi. Piechotę na mur wprowadza manewr Wieża oblężnicza.
 func _siege_tower_act(f: Fighter, wall: Structure) -> void:
 	f.target = 0
 	var w := wall if wall != null and wall.hp > 0 else siege_tower_wall(f)
 	if w == null or _touches(f.cell(), w.rect):
 		return
 	var a := _approach(f, w)
-	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false,
+			_ram_astar)
 
 
 ## Najbliższy żywy odcinek muru albo brama (_breach_kind) dla Wieży `f` (przy remisie pierwszy w kolejności budynków).
@@ -2433,6 +2447,125 @@ func siege_tower_wall(f: Fighter) -> Structure:
 			best = s
 			best_d = d
 	return best
+
+
+# --- Manewr Wieża oblężnicza (#458, ADR 0049) -------------------------------------------------------
+
+## Wieża oblężnicza (manewr piechoty): oddział idzie przy Wieży z oddziału `escort` jak Osłona (bije wroga w zasięgu
+## bez pościgu), a kto stanie przy Wieży, która jeszcze nie dotknęła muru, wsiada, póki są miejsca
+## (SIEGE_TOWER_SEATS na Wieżę). Gdy Wieża dotknie muru, piechota z niej wysiada za mur (_unload), a ci, którzy szli
+## obok, podchodzą do Wieży i wysiadają po nich, tym samym tempem. Bez żywej Wieży w oddziale `escort` (także od
+## startu) i po wyjściu z rozbitej Wieży oddział idzie jak w Szturmie z drabinami; inna jednostka niż piechota (np.
+## zmieniony klient) jak w Szturmie frontalnym. Po wejściu na mur walczy jak bez rozkazu.
+func _order_siege(f: Fighter, o: AttackPlan.Order, key: int) -> void:
+	if not _infantry(f.unit):
+		_order_assault(f, o, key)
+		return
+	if f.climbed:
+		_default_act(f)
+		return
+	var tower := _nearest_tower(f, o.escort)
+	if f.bailed or tower == null:
+		_order_ladders(f, o, key)
+		return
+	var tc := tower.cell()
+	var fc := f.cell()
+	var near := maxi(absi(tc.x - fc.x), absi(tc.y - fc.y)) <= BattleConfig.COVER_FOLLOW
+	var wall := tower_wall(tower)
+	if near and wall == null and riders(tower) < BattleConfig.SIEGE_TOWER_SEATS:
+		f.aboard = tower.id
+		f.target = 0
+		f.x = tower.x
+		f.y = tower.y
+		f.path.clear()
+		return
+	if near and wall != null and riders(tower) == 0 and _unload(f, tower, wall):
+		return
+	if _hold(f) or near:
+		return
+	_walk(f, tc, tower.x, tower.y, true)
+
+
+## Piechur w Wieży oblężniczej: jedzie z nią (stoi na jej miejscu), a przy murze czeka na swoją kolej i wysiada.
+## Gdy Wieża padnie, wysiada na jej kratce i dalej idzie jak w Szturmie z drabinami.
+func _ride(f: Fighter) -> void:
+	f.target = 0
+	var tower: Fighter = null
+	for g in fighters:
+		if g.id == f.aboard:
+			tower = g
+			break
+	if tower == null or not tower.alive():
+		f.aboard = 0
+		f.bailed = true
+		f.path.clear()
+		if tower != null:
+			f.x = tower.x
+			f.y = tower.y
+		return
+	f.x = tower.x
+	f.y = tower.y
+	var wall := tower_wall(tower)
+	if wall != null:
+		_unload(f, tower, wall)
+
+
+## Wysiadanie z Wieży `tower` przy murze `wall`: pierwszy raz SIEGE_TOWER_UNLOAD_S po dotknięciu muru, potem jeden
+## piechur co tyle sekund (kto pierwszy w kolejności jednostek; ci z Wieży przed tymi, którzy szli obok). `f` schodzi
+## za mur jak po drabinie (_landing od strony Wieży), a zadanie oddziału jest wykonane. True, gdy wysiadł. Bez wolnej
+## kratki za murem nikt nie wysiada.
+func _unload(f: Fighter, tower: Fighter, wall: Structure) -> bool:
+	var wait := BattleConfig.SIEGE_TOWER_UNLOAD_S * BattleConfig.TICK_HZ
+	if not _tower_next.has(tower.id):
+		_tower_next[tower.id] = tick + wait
+	if tick < _tower_next[tower.id]:
+		return false
+	var land := _landing(tower, wall)
+	if land.x < 0:
+		return false
+	f.aboard = 0
+	f.x = land.x * BattleConfig.SUB + BattleConfig.SUB / 2
+	f.y = land.y * BattleConfig.SUB + BattleConfig.SUB / 2
+	f.climbed = true
+	f.path.clear()
+	_sq_done[_squad_key(f.side, f.squad)] = true
+	_tower_next[tower.id] = tick + wait
+	return true
+
+
+## Najbliższa `f` żywa Wieża oblężnicza z oddziału atakującego `squad` (przy remisie pierwsza) albo null.
+func _nearest_tower(f: Fighter, squad: int) -> Fighter:
+	var best: Fighter = null
+	var best_d := 0
+	for g in fighters:
+		if g.side != Side.ATTACKER or g.squad != squad or not g.alive() or not BattleConfig.SIEGE_TOWERS.has(g.unit):
+			continue
+		var d := _dist2(f.x, f.y, g.x, g.y)
+		if best == null or d < best_d:
+			best = g
+			best_d = d
+	return best
+
+
+## Żywy odcinek muru albo brama (_breach_kind), którego dotyka Wieża `tower` (także po skosie; kratki sąsiednie
+## wierszami od góry), albo null.
+func tower_wall(tower: Fighter) -> Structure:
+	var c := tower.cell()
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var s := _structure_at(c + Vector2i(dx, dy))
+			if s != null and _breach_kind(s.kind):
+				return s
+	return null
+
+
+## Ilu żywych piechurów jedzie w Wieży `tower`.
+func riders(tower: Fighter) -> int:
+	var n := 0
+	for g in fighters:
+		if g.aboard == tower.id and g.alive():
+			n += 1
+	return n
 
 
 # --- Artyleria (#105 PR (b), ADR 0046) ---------------------------------------------------------------
@@ -2525,7 +2658,7 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 		if s.hp <= 0:
 			_destroy(s)
 	for o in fighters:
-		if o.side == f.side or not o.alive() or not area.has_point(o.cell()):
+		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue
 		@warning_ignore("integer_division")
 		var dmg := UnitTypes.damage(f.unit, o.unit) * BattleConfig.AREA_UNIT_PERCENT / 100
@@ -2658,7 +2791,7 @@ func _sortie_act(f: Fighter) -> void:
 	var enemy: Fighter = null
 	var best_d := 0
 	for o in fighters:
-		if o.side == f.side or not o.alive() or not area.has_point(o.cell()):
+		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
 		if enemy == null or d < best_d:
@@ -2684,7 +2817,7 @@ func _field_act(f: Fighter) -> void:
 	var enemy: Fighter = null
 	var best_d := 0
 	for o in fighters:
-		if o.side == f.side or not o.alive() or not area.has_point(o.cell()):
+		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
 		if enemy == null or d < best_d:
@@ -2816,20 +2949,20 @@ func _traps_act() -> void:
 				if t.fired and tick <= t.until and tick % BattleConfig.TICK_HZ == 0:
 					var r := Rect2i(t.cell, Vector2i.ONE).grow(1)
 					for f in fighters:
-						if f.side == Side.ATTACKER and f.alive() and r.has_point(f.cell()):
+						if f.side == Side.ATTACKER and f.alive() and f.aboard == 0 and r.has_point(f.cell()):
 							_hurt(f, TrapConfig.CALTROPS_DAMAGE_PER_S)
 			TrapConfig.Kind.LOGS:
 				if not t.fired and _attacker_on(t.area) != null:
 					t.fired = true
 					for f in fighters:
-						if f.side == Side.ATTACKER and f.alive() and t.area.has(f.cell()):
+						if f.side == Side.ATTACKER and f.alive() and f.aboard == 0 and t.area.has(f.cell()):
 							_hurt(f, TrapConfig.LOGS_DAMAGE)
 					_trap_fx(t.cell)
 			TrapConfig.Kind.FIRE_ARROWS:
 				if not t.fired:
 					var near := Rect2i(t.cell, Vector2i.ONE).grow(TrapConfig.FIRE_ARROWS_TRIGGER)
 					for f in fighters:
-						if f.side == Side.ATTACKER and f.alive() and near.has_point(f.cell()):
+						if f.side == Side.ATTACKER and f.alive() and f.aboard == 0 and near.has_point(f.cell()):
 							t.fired = true
 							t.until = tick + TrapConfig.FIRE_ARROWS_S * BattleConfig.TICK_HZ
 							_trap_fx(t.cell)  # rozpalony kosz (review #186)
@@ -2838,7 +2971,7 @@ func _traps_act() -> void:
 				if not t.fired and _attacker_on(t.area) != null:
 					t.fired = true
 					for f in fighters:
-						if f.side == Side.ATTACKER and f.alive() and t.area.has(f.cell()):
+						if f.side == Side.ATTACKER and f.alive() and f.aboard == 0 and t.area.has(f.cell()):
 							_hurt(f, mantlet_damage(f, TrapConfig.PITCH_DAMAGE))
 							_ignite(f)
 					_trap_fx(t.cell)
@@ -2849,10 +2982,11 @@ func _traps_act() -> void:
 				_hurt(f, TrapConfig.UNIT_FIRE_DAMAGE_PER_S)
 
 
-## Pierwszy żywy atakujący (w kolejności jednostek) na którejś z kratek `cells` albo null.
+## Pierwszy żywy atakujący (w kolejności jednostek, bez jadących w Wieży oblężniczej) na którejś z kratek `cells`
+## albo null.
 func _attacker_on(cells: Array[Vector2i]) -> Fighter:
 	for f in fighters:
-		if f.side == Side.ATTACKER and f.alive() and cells.has(f.cell()):
+		if f.side == Side.ATTACKER and f.alive() and f.aboard == 0 and cells.has(f.cell()):
 			return f
 	return null
 
@@ -2918,7 +3052,7 @@ func _tower_act(s: Structure) -> void:
 	var pref: Fighter = null
 	var pref_d := 0
 	for f in fighters:
-		if f.side != Side.ATTACKER or not f.alive():
+		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0:
 			continue
 		var d := _dist2(cx, cy, f.x, f.y)
 		if d > r * r:
@@ -2989,7 +3123,7 @@ func _link_mounds() -> void:
 ## BattleConfig.moat_spike_damage(poziom fosy) punktów, w stałej kolejności jednostek.
 func _moat_spikes() -> void:
 	for f in fighters:
-		if f.side != Side.ATTACKER or not f.alive():
+		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0:
 			continue
 		var c := f.cell()
 		if moat.has(c) and not bridges.has(c):  # na kładce Cieśli (#105) kolce nie ranią
@@ -3066,8 +3200,8 @@ func _update_capture() -> void:
 	var holders := 0
 	for f in fighters:
 		# wycofany atakujący nie zdobywa; wycofany obrońca broni celu tylko osaczony na swojej kratce (#16)
-		if not f.alive() or not zone.has_point(f.cell()):
-			continue
+		if not f.alive() or f.aboard != 0 or not zone.has_point(f.cell()):
+			continue  # jadący w Wieży oblężniczej (#458) celu nie trzymają
 		if routed(f) and not (f.side == Side.DEFENDER and cornered(f)):
 			continue
 		if f.side == Side.DEFENDER:

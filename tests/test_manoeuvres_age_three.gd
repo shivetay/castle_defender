@@ -11,8 +11,8 @@ const T := DefensePlan.Task
 const C := RecruitmentConfig.UnitClass
 const SPAWN := Vector2i(32, 60)
 const MIGRATION := "res://supabase/migrations/20261129151927_manoeuvres_age_three.sql"
-## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#459: manewry 0..9).
-const PLAN_MIGRATION := "res://supabase/migrations/20261202110000_breach.sql"
+## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#458: manewry 0..10).
+const PLAN_MIGRATION := "res://supabase/migrations/20261202111000_siege_tower_manoeuvre.sql"
 
 
 ## Zamek jak w test_attack_plan: donżon w pierścieniu palisady z bramą w dolnym boku.
@@ -144,8 +144,11 @@ func test_picker_lists_doable_manoeuvres_in_pages() -> bool:
 	var first := AttackPanel.page_rows(jav, 0)
 	assert_eq(first.size(), AttackPanel.PICK_ROWS, "pełna pierwsza strona")
 	assert_eq(first[-1], AttackPanel.MORE, "ostatni wiersz: Więcej")
-	assert_eq(AttackPanel.page_rows(AttackPanel.pick_list(U.AXE_WARRIOR), 0), AttackPanel.pick_list(U.AXE_WARRIOR),
-			"6 manewrów: jedna strona bez Więcej")
+	# Topornik od #458 (Wieża oblężnicza) ma 7 manewrów, więc jedną stronę sprawdza Jeździec
+	var rider := AttackPanel.pick_list(U.RIDER)
+	assert_true(rider.size() <= AttackPanel.PICK_ROWS, "Jeździec mieści się na jednej stronie")
+	assert_eq(AttackPanel.page_rows(rider, 0), rider, "jedna strona bez Więcej")
+	assert_eq(AttackPanel.page_count(AttackPanel.pick_list(U.AXE_WARRIOR).size()), 2, "Topornik: dwie strony")
 	# wybór Osłony: osłaniany oddział i przełączanie ponownym wyborem
 	var planner := AttackPlanner.new()
 	planner.plan = AttackPlan.new()
