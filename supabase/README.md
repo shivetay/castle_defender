@@ -47,6 +47,10 @@ za zgodą właścicielki. MCP nadał jej numer `20261130222444`, który poprawio
 więc `db push` po merge'u uzna ją za wgraną. Test retencji (29/29) i RLS przeszły na projekcie
 w transakcji, która się cofnęła.
 
+`20261202120000_castle_reset` (#560, PR #566) wgrana przez MCP 2026-12-01, przed merge'em, za zgodą
+właścicielki, razem z Edge Function `castle_reset` (`verify_jwt = true`). Numer w historii poprawiono na numer
+pliku. Test resetu (28/28) przeszedł na projekcie w transakcji, która się cofnęła; doradcy bez nowych uwag.
+
 ### Do wykonania (schemat jest, brak wpisu w historii)
 
 | Migracja | Gałąź | Kiedy | Polecenie |
@@ -90,7 +94,6 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| `20261202120000_castle_reset` | #566 | Reset zamku przy „Zacznij od nowa” (#560, ADR 0050). Razem z Edge Function `castle_reset` (najpierw SQL, potem funkcja), przed wydaniem klienta |
 
 Stan na 2026-12-01, po wgraniu `20261202111000_siege_tower_manoeuvre`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
