@@ -739,7 +739,7 @@ func _draw_stock(view: Vector2) -> void:
 			col = Palette.ACCENT
 		elif amount <= 0:
 			col = Palette.WOOD[2]
-		PixelIcons.draw_good(self, cells[i] + Vector2(0, PixelFont.CAP_TOP), good)
+		PixelIcons.draw_good(self, cells[i] + Vector2(0, PixelFont.icon_top(PixelIcons.SIZE)), good)
 		PixelFont.draw_text(self, cells[i] + Vector2(PixelIcons.SIZE + 1, 0), stock_count_text(amount), col)
 
 
