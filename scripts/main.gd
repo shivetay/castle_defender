@@ -80,6 +80,8 @@ var research_panel: ResearchPanel
 ## Ustawienia (#177) pod zębatką w kolumnie HUD-u.
 var settings_panel: SettingsPanel
 var sound: SoundFx
+## Raporty błędów z gry (#500, ADR 0048): logger Godota z kolejką; paczki wysyła `net`.
+var error_logger: ErrorLogger
 ## Warstwa ekranu tytułowego, póki jest na ekranie (gwar zamku czeka na „Graj”, #476).
 var _title_layer: CanvasLayer
 ## Aplikacja w tle albo bez fokusu: gwar milknie.
@@ -262,6 +264,10 @@ var _preview: BuildPreview
 
 
 func _ready() -> void:
+	# najpierw logger (#500), żeby złapał też błędy ze startu gry
+	error_logger = ErrorLogger.new()
+	error_logger.set_enabled(PlayerProfile.read_error_reports(PlayerProfile.PATH))
+	OS.add_logger(error_logger)
 	var saved := SaveGame.load_state(SaveGame.PATH, _now_ms())
 	_pending = PendingFinish.read()
 	_verify = VerifyWait.read()
@@ -508,6 +514,8 @@ func _ready() -> void:
 	add_child(sound)
 	settings_panel.sound_on = sound.enabled
 	settings_panel.sound_changed.connect(_on_sound_changed)
+	settings_panel.error_reports = error_logger.is_enabled()
+	settings_panel.error_reports_changed.connect(_on_error_reports_changed)
 	if identity != null:
 		hud.ruler_id = identity.ruler
 	else:
@@ -528,6 +536,7 @@ func _ready() -> void:
 	hud.resource_pressed.connect(_on_resource_info)
 	recruit_panel.limit_pressed.connect(_on_army_limit_info)
 	net = SupabaseClient.new()
+	net.error_logger = error_logger
 	# start bez zapisu (reinstalacja): zamek z serwera ma pierwszeństwo przed nowym (#23)
 	net.local_fresh = saved == null
 	net.state_changed.connect(_on_net_state)
@@ -3159,6 +3168,20 @@ func _on_sound_changed(on: bool) -> void:
 	if err != OK:
 		push_warning("Nie udało się zapisać ustawienia dźwięku: %s" % error_string(err))
 	hud.message = "Dźwięk włączony" if on else "Dźwięk wyłączony"
+
+
+## Przełącznik Raporty błędów w Ustawieniach (#500): zapisany w profilu; wyłączenie od razu czyści kolejkę.
+func _on_error_reports_changed(on: bool) -> void:
+	error_logger.set_enabled(on)
+	var err := PlayerProfile.write_error_reports(PlayerProfile.PATH, on)
+	if err != OK:
+		push_warning("Nie udało się zapisać ustawienia raportów błędów: %s" % error_string(err))
+	hud.message = "Raporty błędów włączone" if on else "Raporty błędów wyłączone"
+
+
+func _exit_tree() -> void:
+	if error_logger != null:
+		OS.remove_logger(error_logger)
 
 
 ## Włączenie albo wyłączenie samouczka (okno z pytaniem albo Ustawienia).

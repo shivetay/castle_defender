@@ -186,6 +186,16 @@ var _flags_pending := false
 ## Najwcześniejsza następna próba pobrania flag (Time.get_ticks_msec), żeby błąd nie ponawiał co klatkę.
 var _flags_next_ticks := 0
 var _push_pending := false
+## Raporty błędów z gry (#500, ADR 0048): kolejka w loggerze (ustawia go main.gd), paczka idzie osobnym połączeniem
+## najwyżej co ErrorReports.SEND_INTERVAL_S i od razu przy `flush()`. Naraz jedna paczka.
+var error_logger: ErrorLogger
+var _errors_http: HTTPRequest
+var _errors_batch: Array[ErrorReports.Entry] = []
+var _errors_pending := false
+## Najwcześniejsza następna paczka (Time.get_ticks_msec): pierwsza po SEND_INTERVAL_S od startu.
+var _errors_next_ticks := ErrorReports.SEND_INTERVAL_S * 1000
+## Testy: paczki raportów błędów poza `sent_requests`.
+var error_requests: Array[Dictionary] = []
 ## Logowanie Google (#292) idzie osobnym połączeniem, żeby nie mieszać się z odświeżaniem sesji gościa.
 var _google: HTTPRequest
 var _google_call: int = GoogleCall.NONE
@@ -308,6 +318,10 @@ func _ready() -> void:
 	_flags_http.timeout = TIMEOUT_S
 	add_child(_flags_http)
 	_flags_http.request_completed.connect(_on_flags_completed)
+	_errors_http = HTTPRequest.new()
+	_errors_http.timeout = TIMEOUT_S
+	add_child(_errors_http)
+	_errors_http.request_completed.connect(_on_errors_completed)
 	session = SupabaseSession.load_from(session_path)
 	connect_now()
 
@@ -316,6 +330,8 @@ func _process(delta: float) -> void:
 	var ticks := Time.get_ticks_msec()
 	if state == State.ONLINE and not _flags_pending and ticks >= _flags_next_ticks and flags.refresh_due(ticks):
 		load_flags()
+	if ticks >= _errors_next_ticks:
+		send_errors()
 	if state == State.ONLINE and _mail_call == MailCall.NONE:
 		if not _mail_read_queue.is_empty() and ticks >= _mail_read_after:
 			_mail_send(MailCall.READ, MailNet.READ_PATH, MailNet.read_request(_mail_read_queue[0]))
@@ -990,6 +1006,55 @@ func _on_flags_completed(result: int, code: int, headers: PackedStringArray, bod
 	handle_flags(result, code, headers, body.get_string_from_utf8())
 
 
+## Wysyła paczkę raportów błędów (#500, Edge Function `client_errors`); odpowiedź w `handle_errors`. False: brak
+## loggera, sieci albo sesji, pusta kolejka albo poprzednia paczka jeszcze idzie. Paczka bez sieci czeka w kolejce.
+func send_errors() -> bool:
+	_errors_next_ticks = Time.get_ticks_msec() + ErrorReports.SEND_INTERVAL_S * 1000
+	if error_logger == null or _errors_pending or not is_online() or user_id().is_empty() \
+			or error_logger.pending() == 0:
+		return false
+	_errors_batch = error_logger.take_batch()
+	var body := ErrorReports.request(_errors_batch, ErrorReports.game_version(), ErrorReports.platform())
+	if (body["errors"] as Array).is_empty():
+		_errors_batch.clear()  # wszystko wycięte przy czyszczeniu
+		return false
+	_errors_pending = true
+	if fake_transport:
+		error_requests.append({"path": ErrorReports.PATH, "body": body})
+		return true
+	if _errors_http == null:
+		handle_errors(HTTPRequest.RESULT_CANT_CONNECT, 0)
+		return false
+	# błąd z samego wysłania nie może wrócić do kolejki jako kolejny raport
+	error_logger.muted = true
+	var err := _errors_http.request(config.url + ErrorReports.PATH, rest_headers(), HTTPClient.METHOD_POST,
+			JSON.stringify(body))
+	error_logger.muted = false
+	if err != OK:
+		handle_errors(HTTPRequest.RESULT_CANT_CONNECT, 0)
+	return true
+
+
+## Odpowiedź na paczkę raportów (bez sieci, wołana też z testów). Brak sieci, 401 albo błąd serwera: paczka wraca do
+## kolejki. Odrzucenie (4xx): paczka przepada, żeby zła treść nie wracała w kółko. Treści nie logujemy.
+func handle_errors(result: int, code: int) -> void:
+	_errors_pending = false
+	var batch := _errors_batch
+	_errors_batch = []
+	if error_logger != null and (outcome_of(result, code) == Outcome.NETWORK or code == 401):
+		error_logger.restore(batch)
+
+
+func _on_errors_completed(result: int, code: int, _headers: PackedStringArray, _body: PackedByteArray) -> void:
+	note_status(code)
+	if error_logger != null:
+		error_logger.muted = true
+		handle_errors(result, code)
+		error_logger.muted = false
+	else:
+		handle_errors(result, code)
+
+
 func is_attack_pending() -> bool:
 	return _attack_call != AttackCall.NONE
 
@@ -1043,6 +1108,7 @@ func handle_attack(call: int, result: int, code: int, body: String) -> void:
 func flush() -> void:
 	_push_wait = 0.0
 	_castle_pump()
+	send_errors()
 
 
 ## Zamek z `castle_restored` leży już w zapisie na telefonie: od teraz telefon zna rewizję serwera.
