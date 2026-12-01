@@ -11,6 +11,59 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.8.0] - 2026-12-01
+
+### Dodane
+
+- Dźwięk: klik przycisków i powiadomienia (#478)
+- Węglarz i Kopalnia rudy: węgiel drzewny i żelazo (#480)
+- Gwar zamku po wejściu do gry (#485)
+- Kuźnia: miecze i halabardy z żelaza (#486)
+- Logowanie kontem Google w Ustawieniach (#496)
+- Płatnerz: kolczugi i zbroje płytowe z żelaza i skóry (#497)
+- Warsztat kuszniczy: kusze, a Strzałmistrz robi żelazne groty i bełty (#507)
+- Fosa wodna (O10): Taran jej nie przejedzie, atakujący idą wpław (#521)
+- Pawężnik i Halabardnik: ciężkie jednostki epoki III na żelazie (#522)
+- Wojsko, badania i budowa pokazują, co odblokowuje jednostki (#523)
+- Retencja ataków: stare kopie zamków, powtórki i zwiad znikają same (#524)
+- Przesuwanie budynku strzałkami przed potwierdzeniem budowy (#528)
+- Kusznik: strzelec epoki III z kuszą i bełtami (#529)
+- Dodatkowe miejsca w kolejce budowy za złoto, Dom kasztelana w epoce III (#530)
+- Pomost strzelecki: 2 łuczników na kratce wału (#531)
+- Puklerznik: lekka piechota epoki III z mieczem i puklerzem (#536)
+- Cieśla, Drabiniarz i Kot: kładki, naprawy i drabiny (#537)
+- Artyleria oblężnicza: Balista, Perriera, Mangonela i Trebusz (#539)
+- Wieża oblężnicza i Górnik w armii epoki III (#542)
+- Doktryny zamku: Rycerska, Murów i Kupiecka z technologii S5 (#543)
+- Raporty błędów z gry dla panelu admina (#548)
+- Wyprawa: 20 zamków-botów epoki III (#546)
+- Brak strzał i bełtów spowalnia ostrzał obrońcy (−50%) (#547)
+- Manewr Wybicie wyłomu: machiny biją jeden odcinek muru aż do wyłomu (#545)
+- Manewr Wieża oblężnicza: piechota wjeżdża na mur w wieży (#549)
+
+### Zmienione
+
+- Historia migracji na produkcji: zaległy repair i lista niewgranych (#492)
+- CI: APK tylko z wydania albo ręcznie (#494)
+- CI: wtyczka Android budowana tylko przy jej zmianach (#495)
+- Szybszy zapis zamku na serwerze (#520)
+- Targ: otwarte stragany w kształcie L (#526)
+- Testy tylko dla tego, czego dotyka zmiana (#532)
+- CI pomija testy przy zmianach tylko w dokumentacji (.md) (#533)
+- Praca z AI: powiązane funkcje odbijane od istniejącej gałęzi (#541)
+- Praca z AI: PR odbitej gałęzi idzie do gałęzi bazowej (#551)
+
+### Naprawione
+
+- Wyprawa: lista zamków od razu na pełną szerokość (#498)
+- Usunięte konto: gra zaczyna od zera zamiast zapętlać zapis zamku (#505)
+- Serwer liczy zużycie towarów przy rekrutacji, pułapkach i u wytwórców (#506)
+- Zamek pokazuje się dopiero po odpowiedzi serwera (#510)
+- Wytwórcy pracują także po wyłączeniu gry (#512)
+- Budynek nie przesuwa się do postawionej obok palisady (#513)
+- Zapis zamku nie odpada jako zbyt szybki przyrost surowców po kilku minutach gry (#517)
+- Czytelniejszy font i ikony z cieniowaniem (#540)
+
 ## [0.7.0] - 2026-11-30
 
 ### Dodane
