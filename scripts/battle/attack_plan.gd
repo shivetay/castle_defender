@@ -29,6 +29,9 @@ const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2]
 ## Technologia, która odblokowuje manewr (#12, notatka Drzewko technologiczne); pusty napis: bez badań.
 ## Osłona z A21 Ściana tarcz, Fałszywy atak z A11 Pozorowany odwrót (ADR 0030).
 const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11"]
+## Osłona machin (#105, ADR 0046): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
+const COVER_ENGINES: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET]
+const COVER_ENGINE_TECH := "A6"
 ## Krótki opis manewru na liście wyboru (ekran planu).
 const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze",
 		"Punkt ostrzału; marsz tylko bez wroga w zasięgu",
@@ -38,7 +41,7 @@ const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze"
 ## Komunikat, gdy jednostka oddziału nie umie wykonać manewru (po teście na telefonie Chłopi mieli
 ## Ostrzał z dystansu).
 const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Podpalacze", "nie Taran ani Wóz",
-		"tylko piechota", "Taran lub piechota", "tylko Wóz", "tylko piechota", "nie Taran ani Wóz"]
+		"piechota lub Drabiniarz", "Taran lub piechota", "tylko Wóz", "piechota, Kot lub Taran", "nie Taran ani Wóz"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,
 ## TYMCZASOWE). Dłuższe opóźnienie albo czekanie na oddział ustawia się w planie jak zwykle.
 const WAGON_DELAY_S := 20
@@ -104,8 +107,8 @@ func order_for(squad: int) -> Order:
 
 ## Czy jednostka `unit` umie wykonać manewr `m`: Ostrzał tylko z zasięgiem co najmniej
 ## BattleConfig.RANGED_MIN_RANGE, Podpalenie tylko Podpalacz (tylko on rozpala ogień), Drabiny piechota
-## lekka i ciężka, Taranowanie Taran i piechota w osłonie, Oskrzydlenie i Fałszywy atak każdy poza Taranem,
-## Osłona piechota lekka i ciężka (#106).
+## lekka i ciężka oraz Drabiniarz (#105: idzie ze wspinającymi się i skraca im wspinanie), Taranowanie Taran i piechota w osłonie, Oskrzydlenie i Fałszywy atak każdy poza Taranem,
+## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Kot i Taran.
 ## Wóz umie tylko Tabor i tylko on go umie.
 static func unit_can(m: int, unit: int) -> bool:
 	if unit == UnitTypes.Unit.WAGON or m == Manoeuvre.CONVOY:
@@ -120,11 +123,11 @@ static func unit_can(m: int, unit: int) -> bool:
 		Manoeuvre.FLANK:
 			return unit != UnitTypes.Unit.RAM
 		Manoeuvre.LADDERS:
-			return infantry
+			return infantry or unit == UnitTypes.Unit.LADDERMAN
 		Manoeuvre.RAM_GATE:
 			return infantry or unit == UnitTypes.Unit.RAM
 		Manoeuvre.COVER:
-			return infantry
+			return infantry or unit == UnitTypes.Unit.MANTLET or unit == UnitTypes.Unit.RAM
 		Manoeuvre.FEINT:
 			return unit != UnitTypes.Unit.RAM
 	return true
@@ -148,8 +151,9 @@ static func missing(m: int, unit: int, age: int, research: Research = null) -> S
 	var parts: PackedStringArray = []
 	if MANOEUVRE_AGE[m] > age:
 		parts.append("epoka %s" % ["I", "II", "III", "IV", "V", "VI"][clampi(MANOEUVRE_AGE[m], 0, 5)])
-	if research != null and not manoeuvre_unlocked(m, research):
-		parts.append("%s %s" % [MANOEUVRE_TECH[m], TechTree.tech_name(MANOEUVRE_TECH[m])])
+	if research != null and not manoeuvre_unlocked(m, research, unit):
+		var tech := manoeuvre_tech(m, unit)
+		parts.append("%s %s" % [tech, TechTree.tech_name(tech)])
 	return ", ".join(parts)
 
 
@@ -168,8 +172,9 @@ func problem(squad_count: int, age: int, research: Research = null, units: Array
 			return "Nieznany manewr"
 		if MANOEUVRE_AGE[o.manoeuvre] > age:
 			return "%s: wymaga późniejszej epoki" % MANOEUVRE_NAMES[o.manoeuvre]
-		if research != null and not manoeuvre_unlocked(o.manoeuvre, research):
-			return tech_hint(o.manoeuvre)
+		var unit := units[o.squad - 1] if o.squad >= 1 and o.squad <= units.size() else -1
+		if research != null and not manoeuvre_unlocked(o.manoeuvre, research, unit):
+			return tech_hint(o.manoeuvre, unit)
 		if o.squad <= units.size() and not unit_can(o.manoeuvre, units[o.squad - 1]):
 			return "Oddział %d, %s: %s" % [o.squad, MANOEUVRE_NAMES[o.manoeuvre], UNIT_HINTS[o.manoeuvre]]
 		if o.manoeuvre == Manoeuvre.COVER and (o.escort < 1 or o.escort > squad_count or o.escort == o.squad):
@@ -210,15 +215,24 @@ func _waits_in_cycle(squad: int) -> bool:
 	return false
 
 
-## Czy manewr `m` jest odblokowany badaniami `research` (manewr bez technologii zawsze).
-static func manoeuvre_unlocked(m: int, research: Research) -> bool:
-	var tech := MANOEUVRE_TECH[m]
+## Technologia manewru `m` dla oddziału z jednostkami `unit` (-1: nieznana jednostka): MANOEUVRE_TECH, a Osłona
+## Kota i Tarana wymaga tylko A6 Taran okuty zamiast A21 (#105, ADR 0046). Tę samą regułę ma serwer
+## (`private.plan_techs_problem`, migracja `*_cover_engines.sql`).
+static func manoeuvre_tech(m: int, unit: int = -1) -> String:
+	if m == Manoeuvre.COVER and COVER_ENGINES.has(unit):
+		return COVER_ENGINE_TECH
+	return MANOEUVRE_TECH[m]
+
+
+## Czy manewr `m` jest odblokowany badaniami `research` (manewr bez technologii zawsze) dla jednostek `unit`.
+static func manoeuvre_unlocked(m: int, research: Research, unit: int = -1) -> bool:
+	var tech := manoeuvre_tech(m, unit)
 	return tech.is_empty() or (research != null and research.is_done(tech))
 
 
 ## Komunikat o brakującej technologii manewru, np. „Oskrzydlenie: zbadaj A4 Taktyka oskrzydlenia”.
-static func tech_hint(m: int) -> String:
-	var tech := MANOEUVRE_TECH[m]
+static func tech_hint(m: int, unit: int = -1) -> String:
+	var tech := manoeuvre_tech(m, unit)
 	return "%s: zbadaj %s %s" % [MANOEUVRE_NAMES[m], tech, TechTree.tech_name(tech)]
 
 

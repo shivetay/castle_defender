@@ -129,10 +129,12 @@ func test_army_limit_counts_training_units() -> bool:
 	var limit := Recruitment.army_limit(grid)
 	assert_eq(limit, RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0] * 5 + RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL,
 			"Dwór 5 i Koszary 1")
+	# Rybak daje żywność na całą armię (#214), więc test sprawdza sam limit miejsc (od #105 każda jednostka je)
+	grid.place_kind(_free_cell(grid, K.FISHER), K.FISHER, 5)
+	assert_true(Recruitment.upkeep_limit(grid, c["r"]) >= limit, "żywności na całą armię")
 	var left := limit - 1
-	# Tarany nie mają utrzymania (#214), więc test sprawdza sam limit miejsc
 	while left > 0:
-		rec.add_squad(U.RAM, mini(left, RecruitmentConfig.SQUAD_SIZE))
+		rec.add_squad(U.PEASANT, mini(left, RecruitmentConfig.SQUAD_SIZE))
 		left -= RecruitmentConfig.SQUAD_SIZE
 	assert_eq(rec.start(U.ARCHER, c["range_a"], Recruitment.NEW_SQUAD, grid, c["e"], c["goods"], c["r"], 0, T0), Recruitment.Result.OK, "ostatnie miejsce")
 	assert_eq(rec.start(U.ARCHER, c["range_a"], Recruitment.NEW_SQUAD, grid, c["e"], c["goods"], c["r"], 0, T0), Recruitment.Result.ARMY_FULL,
@@ -178,34 +180,55 @@ func test_save_round_trip_and_migration() -> bool:
 func test_panel_modes_and_layout() -> bool:
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "globalnie wszystkie jednostki")
 	assert_eq(RecruitPanel.units_for(K.BARRACKS), [U.PEASANT, U.AXE_WARRIOR, U.JAVELINEER, U.SPEARMAN, U.RAM, U.DIGGER,
-			U.BUCKLER_SWORDSMAN] as Array[int],
-			"Koszary: lekka piechota i inżynieria")
+			U.BUCKLER_SWORDSMAN, U.CARPENTER, U.LADDERMAN, U.MANTLET] as Array[int],
+			"Koszary: lekka piechota i inżynieria (Puklerznik #468; Cieśla, Drabiniarz i Kot, #105)")
 	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.WAGON] as Array[int], "Stajnia: konnica i Wóz")
 	assert_true(not RecruitPanel.recruits(K.MANOR), "Dwór nie szkoli")
 	assert_true(RecruitPanel.recruits(K.TAR_KILN), "Smolarnia szkoli Podpalacza")
 	var b := Hud.content_bounds(VIEW, Rect2())
-	var tiles := RecruitPanel.tile_rects(b.x, b.y, UnitTypes.count())
-	for i in tiles.size():
-		assert_true(tiles[i].size.y >= 12 and tiles[i].size.x >= 12, "kafelek ≥ 12×12")
-		assert_true(tiles[i].end.y <= RecruitPanel.DETAIL_Y, "kafelki nad szczegółami")
-		var unit := RecruitPanel.units_for(-1)[i]
-		var name_w := PixelFont.text_width(UnitTypes.SHORT_NAMES[unit])
-		# 4 kolumny widoku globalnego (#235): „+szkoleni” chowa się, gdy się nie mieści (stan jest w szczegółach)
-		var count := RecruitPanel.tile_count_text(99, 9, name_w, int(tiles[i].size.x) - 11)
-		assert_true(9 + name_w + 2 + PixelFont.text_width(count) <= tiles[i].size.x - 2,
-				"„%s” mieści się na kafelku" % UnitTypes.SHORT_NAMES[unit])
+	# widok wszystkich jednostek ma zakładki epok (#105): każda epoka mieści się w 3 kolumnach i MAX_ROWS rzędach
+	var all_units := RecruitPanel.units_for(-1)
+	var per_era := 0
+	for era in RecruitPanel.era_count(5):
+		var list := RecruitPanel.of_era(all_units, era)
+		per_era += list.size()
+		var tiles := RecruitPanel.tile_rects(b.x, b.y, list.size())
+		assert_eq(RecruitPanel.tile_cols(list.size()), RecruitPanel.TILE_COLS, "epoka %d: 3 kolumny" % (era + 1))
+		for i in tiles.size():
+			assert_true(tiles[i].size.y >= 12 and tiles[i].size.x >= 12, "kafelek ≥ 12×12")
+			assert_true(tiles[i].end.y <= RecruitPanel.DETAIL_Y, "kafelki nad szczegółami")
+			var name_w := PixelFont.text_width(UnitTypes.SHORT_NAMES[list[i]])
+			var count := RecruitPanel.tile_count_text(99, 9, name_w, int(tiles[i].size.x) - 11)
+			assert_true(9 + name_w + 2 + PixelFont.text_width(count) <= tiles[i].size.x - 2,
+					"„%s” mieści się na kafelku" % UnitTypes.SHORT_NAMES[list[i]])
+	assert_eq(per_era, UnitTypes.count(), "każda jednostka jest w zakładce swojej epoki")
+	assert_eq(RecruitPanel.era_count(0), 1, "epoka I: jedna zakładka")
+	assert_eq(RecruitPanel.era_count(1), 2, "epoka II: zakładki I i II")
+	assert_eq(RecruitPanel.era_count(5), 3, "zakładki tylko do epoki III (dalej nie ma jednostek)")
+	var eras := RecruitPanel.era_rects(b.y, 3)
+	var limit := RecruitPanel.limit_rect(b.x, b.y)
+	for i in eras.size():
+		var r := eras[i]
+		assert_true(r.size.x >= 12 and r.size.y >= 12, "zakładka %d ≥ 12×12" % (i + 1))
+		assert_true(r.position.x >= b.x and r.end.x <= b.y, "zakładka w obszarze treści, z dala od krawędzi")
+		assert_true(r.end.y <= RecruitPanel.GRID_Y and not r.intersects(limit), "zakładka nad kafelkami, obok licznika")
+		assert_true(PixelFont.text_width(RecruitPanel.ERA_LABELS[i]) + 2 <= r.size.x, "napis zakładki się mieści")
+		assert_eq(RecruitPanel.target_at(r.get_center(), VIEW, b.x, b.y, 3, 0, 3), RecruitPanel.Target.ERA + i, "dotyk zakładki")
+	var strength := RecruitPanel.strength_pos(b.x, eras[0].position.x - RecruitPanel.GAP, "Siła 9999", "")
+	assert_true(strength.x >= 0, "siła mieści się przed zakładkami")
+	var tiles := RecruitPanel.tile_rects(b.x, b.y, RecruitPanel.of_era(all_units, 0).size())
 	var three := RecruitPanel.tile_rects(b.x, b.y, 3)
 	for unit in UnitTypes.count():
 		assert_true(9 + PixelFont.text_width(UnitTypes.SHORT_NAMES[unit] + " 99+9") <= three[0].size.x,
 				"„%s 99+9” mieści się na kafelku budynku" % UnitTypes.SHORT_NAMES[unit])
-	assert_eq(RecruitPanel.tile_cols(UnitTypes.count()), 4, "widok globalny z Wozem: 4 kolumny")
+	assert_eq(RecruitPanel.tile_cols(20), 4, "ponad 15 kafelków: 4 kolumny")
 	assert_eq(RecruitPanel.tile_cols(3), 3, "budynek: 3 kolumny")
 	assert_eq(RecruitPanel.tile_count_text(5, 2, 20, 60), "5+2", "szeroki kafelek: ze szkolonymi")
 	assert_eq(RecruitPanel.tile_count_text(5, 2, 55, 60), "5", "wąski: sami wyszkoleni")
 	assert_true(RecruitPanel.DETAIL_Y + RecruitPanel.DETAIL_LINES * (PixelFont.LINE + 2) <= Hud.row_y(VIEW),
 			"szczegóły nad przyciskami")
 	var T := RecruitPanel.Target
-	var n := UnitTypes.count()
+	var n := tiles.size()
 	assert_eq(RecruitPanel.target_at(tiles[n - 1].get_center(), VIEW, b.x, b.y, n), T.TILE + n - 1, "ostatni kafelek")
 	assert_eq(RecruitPanel.target_at(RecruitPanel.train_rect(VIEW, b.y).get_center(), VIEW, b.x, b.y, n), T.TRAIN, "Szkol")
 	return true

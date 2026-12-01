@@ -8,8 +8,8 @@ const C := RecruitmentConfig.UnitClass
 
 
 func test_mvp_units_and_their_classes() -> bool:
-	assert_eq(UnitTypes.count(), 20,
-			"13 jednostek MVP (Plan MVP), Chłop epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468)")
+	assert_eq(UnitTypes.count(), 23,
+			"13 jednostek MVP (Plan MVP), Chłop epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105)")
 	var expected := {
 		U.AXE_WARRIOR: C.LIGHT, U.JAVELINEER: C.LIGHT, U.SPEARMAN: C.LIGHT,
 		U.SHIELDBEARER: C.HEAVY, U.GAMBESON_WARRIOR: C.HEAVY,
@@ -19,6 +19,7 @@ func test_mvp_units_and_their_classes() -> bool:
 		U.RAM: UnitTypes.ENGINEERING, U.DIGGER: UnitTypes.ENGINEERING,
 		U.PEASANT: C.LIGHT,
 		U.PAVISIER: C.HEAVY, U.HALBERDIER: C.HEAVY, U.CROSSBOWMAN: C.RANGED, U.BUCKLER_SWORDSMAN: C.LIGHT,
+		U.CARPENTER: UnitTypes.ENGINEERING, U.LADDERMAN: UnitTypes.ENGINEERING, U.MANTLET: UnitTypes.ENGINEERING,
 	}
 	for unit: int in expected:
 		assert_eq(UnitTypes.unit_class(unit), expected[unit], "%s: klasa z notatki" % UnitTypes.unit_name(unit))

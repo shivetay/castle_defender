@@ -46,7 +46,8 @@ const CLASSES: Array = [
 ## strzelec z łukiem refleksyjnym (łuk z wygiętymi końcami), kopijnik (kopia z proporcem), taran
 ## (belka z okuciem na kołach), kopacz (łopata), chłop (widły), zwiadowca (oko), wóz (wóz z workiem),
 ## pawężnik (prostokątna pawęż z pasem, #466), halabardnik (drzewce z toporem i szpicem, #466)
-## kusznik (kusza z łęczyskiem w poprzek łoża, #467) i puklerznik (okrągły puklerz z umbem i miecz, #468).
+## kusznik (kusza z łęczyskiem w poprzek łoża, #467), puklerznik (okrągły puklerz z umbem i miecz, #468),
+## cieśla (młotek), drabiniarz (drabina) i kot (daszek z mokrych skór na kołach), #105.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -68,6 +69,9 @@ const UNITS: Array = [
 	["..f..", "fElE.", "Eew..", "..w..", "..m.."],
 	["fEwEe", "f.l.e", ".iwi.", "..w..", "..k.."],
 	["...f.", ".l.E.", "lfmE.", ".mkkk", "...w."],
+	[".fEe.", ".fEEe", "..l..", "..w..", "..m.."],
+	["l...m", "lwwwm", "l...m", "lwwwm", "l...m"],
+	[".....", "..T..", ".Tty.", "lwwwm", "k.k.k"],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,

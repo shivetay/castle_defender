@@ -24,6 +24,7 @@ enum Unit {
 	PAVISIER, HALBERDIER,
 	CROSSBOWMAN,
 	BUCKLER_SWORDSMAN,
+	CARPENTER, LADDERMAN, MANTLET,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -74,19 +75,27 @@ const UNITS: Array = [
 	# Lekka epoki III (#468, ADR 0044): statystyki z notatki Jednostki, miecz z Kuźni (1 żelazo), puklerz to na razie
 	# drewniana Tarcza od Wytwórcy zbroi skórzanych (metalowy później, #534). Nikogo nie zastępuje. Żywność TYMCZASOWA.
 	["Puklerznik", C.LIGHT, 2, 60, 13, 1, 4, "A50", K.BARRACKS, {R.FOOD: 15}, {G.SWORD: 1, G.SHIELD: 1}],
+	# Inżynieria epok I–II (#105, ADR 0046): statystyki z notatki Jednostki, koszty TYMCZASOWE, bez nowych towarów.
+	# Cieśla stawia kładki na fosie i naprawia palisady w obronie, Drabiniarz skraca wspinanie po drabinach,
+	# Kot (bez ataku) osłania machiny i kopaczy przed strzałami i smołą (BattleConfig).
+	["Cieśla", ENGINEERING, 0, 45, 3, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {}],
+	["Drabiniarz", ENGINEERING, 1, 50, 4, 1, 3, "A5", K.BARRACKS, {R.FOOD: 10, R.WOOD: 15}, {}],
+	["Kot", ENGINEERING, 1, 250, 0, 0, 1, "A6", K.BARRACKS, {R.WOOD: 50}, {G.WET_HIDE: 2}],
 ]
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
-## konnica (Jeździec, Kopijnik, Zwiadowca) 10, taran 0, Wóz 50 (#235) (decyzja właścicielki, TYMCZASOWE).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_wagon_carry.sql`),
+## konnica (Jeździec, Kopijnik, Zwiadowca) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
+## (decyzja właścicielki, TYMCZASOWE, ADR 0046).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_siege_engineering.sql`),
 ## a test pilnuje zgodności.
-const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5]
+const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
-## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Taran jawnie 0
-## (nie je, kosztuje drewno), Kusznik 2 (#467, ADR 0041). Decyzja balansowa właścicielki, TYMCZASOWE.
-const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 2, 1, 1, 2, 1]
+## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Kusznik 2 (#467, ADR 0041).
+## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1.
+## Decyzja balansowa właścicielki, TYMCZASOWE.
+const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -104,7 +113,7 @@ const EVOLUTIONS: Dictionary = {
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
 const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarczownik", "Podpalacz", "Tropiciel",
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
-		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik"]
+		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -128,6 +137,9 @@ const ROLES: Array[String] = [
 	"Halabarda z 2 kratek, ×2 obrażeń przeciw konnicy. Następca Drużynnika.",
 	"Kusza z 7 kratek: bełt przebija pancerz ciężkich, ale przeładowanie trwa 2 s. Kryj go Pawężnikiem.",
 	"Szybki szermierz z mieczem i puklerzem. Dopada strzelców (×1,5 wręcz).",
+	"Stawia kładkę na fosie w 10 s. W obronie sam naprawia palisady i bramy.",
+	"Przy nim wspinanie po drabinie trwa 2 s zamiast 3 s.",
+	"Nie walczy. Taran, Kopacz i Cieśla obok niego: −60% obrażeń od strzał i smoły.",
 ]
 
 ## Klasy, przeciw którym jednostka zadaje więcej obrażeń (przewaga > 100%), i te, które zadają jej
