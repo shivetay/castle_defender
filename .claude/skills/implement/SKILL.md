@@ -30,7 +30,8 @@ description: >
 7. **Review your own diff**: security first with the `security-review` skill (and `/security-review`
    when the diff touches `supabase/`, network code, saves, login, CI or `export_presets.cfg`), then
    correctness, determinism, tests and style.
-8. **Ship**: small Polish commits, push, PR to `main` from `.github/pull_request_template.md` with a
+8. **Ship**: small Polish commits, push, PR to `main` (to the parent branch when step 3 branched off an
+   unmerged branch; retarget to `main` once the parent is merged) from `.github/pull_request_template.md` with a
    Polish player-facing title. `Closes #N` only when the merge fully closes the issue. Subscribe to
    the PR and work every review comment and CI failure with new commits on the same branch.
 

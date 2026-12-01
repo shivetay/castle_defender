@@ -117,6 +117,7 @@ Czego nie da się sprawdzić bez telefonu (dotyk, FPS, APK), zostaje do ręczneg
 - Commity po polsku, w trybie rozkazującym lub z prefiksem etapu, np. `Etap 2: generator terenu 64×64`.
 - Małe, logiczne commity.
 - **PR-y agent tworzy sam:** po wypchnięciu skończonej, zweryfikowanej zmiany otwiera PR do `main`
+  (albo do gałęzi bazowej, gdy odbił od niescalonej gałęzi, patrz niżej)
   z opisem (co, dlaczego, jak sprawdzone, czego nie dało się sprawdzić) i linkiem do issue
   (`Closes #N` tylko wtedy, gdy merge faktycznie domyka issue). Gdy gałąź zależy od innej
   niescalonej gałęzi, pisze to w opisie.
@@ -134,6 +135,11 @@ Czego nie da się sprawdzić bez telefonu (dotyk, FPS, APK), zostaje do ręczneg
   od tej gałęzi, a nie od `main`. Nie kopiujesz jej kodu do osobnej gałęzi, bo dubluje to kod
   i rodzi konflikty. W opisie PR podajesz gałąź (i PR), od której zależy. Od `main` odbijasz
   tylko zmiany niezależne.
+- **PR odbitej gałęzi idzie do gałęzi, od której ją odbiłeś.** Base takiego PR to gałąź bazowa,
+  a nie `main`, więc diff pokazuje tylko nową zmianę, a merge trafia najpierw do gałęzi bazowej.
+  Zmiany z gałęzi bazowej (także z `main`) wciągasz do odbitej merge'em, nie rebase'em. Gdy gałąź
+  bazowa trafi na `main`, przestawiasz base PR na `main` (GitHub robi to sam, gdy gałąź bazowa
+  zostanie usunięta po merge'u).
 - **Merge do `main` robi wyłącznie właściciel.** Agent nie merguje, nie pushuje na `main`
   i nie zamyka issues, których kod nie trafił jeszcze na `main`.
 - **Najpierw zapytaj**, gdy chodzi o: decyzje projektowe gry (balans, mechaniki, kolejność etapów),
