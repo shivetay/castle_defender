@@ -4,14 +4,15 @@ extends RefCounted
 ## w pierścieniu palisady albo wału (BotRoster.inner_wall_of) z bramą od strony drogi, wieże, budynki gospodarcze i rekrutacji poza
 ## pierścieniem, od siły 10 zewnętrzny wał, oraz załoga. `strength` (siła konstrukcji 0–19,
 ## BotRoster.structure_of) wybiera wszystko z BotRoster; BotRoster.generate podmienia załogę na
-## załogę zamku z listy (epoka II). Ten sam seed i siła dają zawsze ten sam zamek. Liczby TYMCZASOWE.
+## załogę zamku z listy (epoki II–III), a w epoce III podaje też poziom budynków (11–15) i Fosę wodną
+## przed bramą (#433). Ten sam seed i siła dają zawsze ten sam zamek. Liczby TYMCZASOWE.
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 
 var seed_value := 0
 var strength := 0
-## Numer zamku na liście BotRoster (0–39).
+## Numer zamku na liście BotRoster (0–59).
 var index := 0
 var grid: BuildGrid
 ## Id donżonu: cel ataku.
@@ -29,7 +30,9 @@ static func seed_for(world_seed: int, index: int) -> int:
 	return PixelCanvas.hash2(world_seed, index, 0xb07) & 0x7fffffff
 
 
-static func generate(seed_value: int, strength: int = 0) -> BotCastle:
+## `level` < 1: poziom z siły (BotRoster.level_of). `water_moat`: Fosa wodna w przejściu zewnętrznego wału
+## na wprost bramy (Taran jej nie przejedzie, ADR 0037).
+static func generate(seed_value: int, strength: int = 0, level: int = 0, water_moat: bool = false) -> BotCastle:
 	var bot := BotCastle.new()
 	bot.seed_value = seed_value
 	bot.strength = maxi(0, strength)
@@ -37,7 +40,8 @@ static func generate(seed_value: int, strength: int = 0) -> BotCastle:
 	var terrain := AttackStart.terrain_map(seed_value)
 	var grid := BuildGrid.new(terrain)
 	bot.grid = grid
-	var level := BotRoster.level_of(bot.strength)
+	if level < 1:
+		level = BotRoster.level_of(bot.strength)
 	var manor := grid.place(grid.manor_spot(WorldSeed.MANOR_MAX_RING), K.MANOR, level)
 	bot.objective = grid.place(grid.keep_spot(WorldSeed.KEEP_MAX_RING), K.KEEP, level)
 	bot.spawn = edge_road(terrain)
@@ -48,7 +52,12 @@ static func generate(seed_value: int, strength: int = 0) -> BotCastle:
 	var gx := _place_ring(grid, ring, level, bot.spawn, BotRoster.inner_wall_of(bot.strength), true)
 	if bot.strength >= BotRoster.OUTER_WALL_FROM:
 		# zewnętrzny wał 2 kratki dalej, z przejściem na wprost bramy
-		_place_ring(grid, ring.grow(2), level, bot.spawn, K.RAMPART, false, gx)
+		var outer := ring.grow(2)
+		_place_ring(grid, outer, level, bot.spawn, K.RAMPART, false, gx)
+		if water_moat:
+			var gate_y := outer.position.y if bot.spawn.y < outer.get_center().y else outer.end.y - 1
+			for x in range(gx, gx + 3):
+				grid.place_on_any_ground(Rect2i(x, gate_y, 1, 1), K.WATER_MOAT, level)
 	for i in BotRoster.towers_of(bot.strength):
 		grid.place(grid.spot_around(ring, K.TOWER, 3), K.TOWER, level)
 	var kinds: Array[int] = [K.LUMBER_HUT, K.HUNTER, K.LUMBER_HUT]
