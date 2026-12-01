@@ -86,7 +86,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| — | — | brak |
+| `20261202090000_bot_castles_age_three` | #546 | 20 zamków-botów epoki III, `bots_beaten` 0–60; razem z nową `start_attack` (`bot_idx` 0–59) i packiem weryfikacji przed APK |
 
 Stan na 2026-12-01, po wgraniu `20261201235000_castle_doctrine`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
