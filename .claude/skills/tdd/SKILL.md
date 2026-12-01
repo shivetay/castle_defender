@@ -18,7 +18,8 @@ One slice at a time: one failing test at an agreed seam, the least code that tur
 - Run one file: `godot --headless --path . --script res://tests/run_tests.gd -- test_<nazwa>`.
   At the end run only what the diff touches (table "Zakres" in `CLAUDE.md`): import, compile,
   smoke and the test files of the changed classes; the full `run_checks.sh` only for shared code
-  (`project.godot`, test runner, base classes, CI scripts). CI runs everything anyway.
+  (`project.godot`, test runner, base classes, CI scripts). CI runs everything on any change
+  outside `*.md`.
 - Copy the structure of a nearby test (`test_pixel_canvas.gd` is the minimal one).
 
 ## Seams

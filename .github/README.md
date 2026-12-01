@@ -6,7 +6,7 @@ CI/CD i szablony PR.
 
 | Ścieżka | Rola |
 |---|---|
-| `workflows/ci.yml` | Push/PR: wersja, import, kompilacja, smoke, testy logiki; osobny job z testami pgTAP bazy |
+| `workflows/ci.yml` | Push/PR: wersja, import, kompilacja, smoke, testy logiki; osobny job z testami pgTAP bazy. Pomija push/PR zmieniające tylko `*.md` |
 | `workflows/release.yml` | APK / GitHub Release przy `main` i tagach `v*` |
 | `workflows/prepare-release.yml` | Ręczne przygotowanie PR-a wydania |
 | `scripts/run_checks.sh` | Lokalny odpowiednik CI |
@@ -18,4 +18,4 @@ CI/CD i szablony PR.
 Przed zgłoszeniem „gotowe” lokalnie uruchamiasz tylko to, czego dotyka zmiana (tabela „Zakres”
 w `CLAUDE.md`): sama dokumentacja nie wymaga testów, przy zmianie w `supabase/` wystarcza
 `bash .github/scripts/run_pgtap.sh`, a `bash .github/scripts/run_checks.sh` puszczasz przy zmianie
-wspólnego kodu albo tych skryptów. CI zawsze liczy całość.
+wspólnego kodu albo tych skryptów. CI liczy całość przy każdej zmianie poza `*.md`.

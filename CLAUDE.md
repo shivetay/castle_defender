@@ -69,7 +69,8 @@ instaluje `bash .github/scripts/install_godot.sh`.
 
 Lokalnie nie puszczasz całości z nawyku. Uruchamiasz tylko kroki i testy, na które diff
 (`git diff --name-only origin/main...`) może wpłynąć. Pełny zestaw i tak przechodzi w CI na każdym
-pushu, więc CI jest siatką bezpieczeństwa, a nie powodem, by lokalnie liczyć wszystko.
+pushu, który zmienia coś poza `*.md` (`paths-ignore` w `ci.yml`), więc CI jest siatką bezpieczeństwa,
+a nie powodem, by lokalnie liczyć wszystko.
 
 | Diff dotyka | Co uruchomić |
 |---|---|
