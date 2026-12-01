@@ -23,7 +23,7 @@
 -- Funkcje strażników to najnowsze wersje (`check_castle_buildings` i `check_castle_army`
 -- z `20261201120000_castle_push_speed.sql`, `check_castle_resources`, `ruler_gold_left` i `checked_generals`
 -- z `20261201235000_castle_doctrine.sql`) ze zmianą tylko w punkcie startu i filtrach czasu. Uprawnienia
--- funkcji `create or replace` zostają jak były.
+-- powtarzamy jawnie na końcu (jak w tamtych migracjach).
 --
 -- Dane gracza: dwie kolumny w `players` (czas resetu, seed terenu), które gracz czyta tylko u siebie (RLS)
 -- i które kasują się z kontem. pgTAP: `supabase/tests/database/castle_reset_test.sql`.
@@ -583,3 +583,11 @@ begin
   return new;
 end;
 $$;
+
+-- Uprawnienia jak w poprzednich wersjach: revoke dla wszystkich, grant tylko dla service_role tam, gdzie był.
+revoke all on function private.ruler_gold_left(uuid, jsonb, integer) from public, anon, authenticated;
+grant execute on function private.ruler_gold_left(uuid, jsonb, integer) to service_role;
+revoke all on function private.checked_generals(uuid, jsonb) from public, anon, authenticated;
+revoke all on function private.check_castle_buildings() from public, anon, authenticated;
+revoke all on function private.check_castle_army() from public, anon, authenticated;
+revoke all on function private.check_castle_resources() from public, anon, authenticated;

@@ -90,6 +90,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
+| `20261202120000_castle_reset` | #566 | Reset zamku przy „Zacznij od nowa” (#560, ADR 0050). Razem z Edge Function `castle_reset` (najpierw SQL, potem funkcja), przed wydaniem klienta |
 
 Stan na 2026-12-01, po wgraniu `20261202111000_siege_tower_manoeuvre`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
