@@ -101,7 +101,7 @@ func test_units_and_techs_from_note() -> bool:
 	assert_eq(TechTree.tech_name("A10"), "Wieże oblężnicze", "nazwa A10")
 	assert_eq(TechTree.tech_name("A30"), "Sztuka minierska", "nazwa A30")
 	assert_eq(TechTree.effect("A10"), "jednostka Wieża oblężnicza, manewr Wieża oblężnicza", "opis A10 (#458)")
-	assert_eq(TechTree.effect("A30"), "jednostka Górnik, manewr Podkop (wkrótce)", "opis A30")
+	assert_eq(TechTree.effect("A30"), "jednostka Górnik, manewr Podkop", "opis A30 (#460)")
 	assert_true(TechTree.in_branch(TechTree.Branch.ATTACK).size() <= 3 * ResearchPanel.TILE_COLS, "Atak mieści się w 3 rzędach")
 	return true
 
@@ -144,9 +144,11 @@ func test_icons_texts_and_manoeuvres() -> bool:
 	for m in AttackPlan.MANOEUVRE_NAMES.size():
 		assert_eq(AttackPlan.unit_can(m, U.SIEGE_TOWER), m == M.FRONTAL or m == M.FLANK,
 				"Wieża: %s" % AttackPlan.MANOEUVRE_NAMES[m])
-	# Górnik jak Kopacz (lekka inżynieria wręcz)
+	# Górnik jak Kopacz (lekka inżynieria wręcz), a do tego Podkop (#460), którego Kopacz nie umie
 	for m in AttackPlan.MANOEUVRE_NAMES.size():
-		assert_eq(AttackPlan.unit_can(m, U.MINER), AttackPlan.unit_can(m, U.DIGGER), "Górnik jak Kopacz: %s" % AttackPlan.MANOEUVRE_NAMES[m])
+		assert_eq(AttackPlan.unit_can(m, U.MINER), AttackPlan.unit_can(m, U.DIGGER) or m == M.MINE,
+				"Górnik jak Kopacz: %s" % AttackPlan.MANOEUVRE_NAMES[m])
+	assert_true(not AttackPlan.unit_can(M.MINE, U.DIGGER), "Kopacz bez Podkopu")
 	return true
 
 

@@ -202,6 +202,9 @@ const SIEGE_TOWERS: Array[int] = [UnitTypes.Unit.SIEGE_TOWER]
 ## a przy murze wysiada z niej za mur jeden co tyle sekund.
 const SIEGE_TOWER_SEATS := 6
 const SIEGE_TOWER_UNLOAD_S := 1
+## Manewr Podkop (#460, ADR 0047), TYMCZASOWE: odcinek muru wali się w wyłom po tylu górniko-sekundach kopania (każdy
+## żywy Górnik przy odcinku dodaje sekundę na sekundę; liczone w tickach).
+const MINE_S := 60
 
 ## Wieża drewniana strzela do atakujących (łucznicy na wieży). TYMCZASOWE.
 const TOWER_ATTACK := 6
