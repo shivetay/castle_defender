@@ -42,7 +42,7 @@ const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze"
 ## Ostrzał z dystansu).
 const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Podpalacze", "nie Taran ani Wóz",
 		"piechota lub Drabiniarz", "Taran lub piechota", "tylko Wóz", "piechota, Kot lub Taran",
-		"nie Taran, Wóz ani artyleria"]
+		"nie Taran, Wóz, artyleria ani Wieża"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,
 ## TYMCZASOWE). Dłuższe opóźnienie albo czekanie na oddział ustawia się w planie jak zwykle.
 const WAGON_DELAY_S := 20
@@ -109,7 +109,8 @@ func order_for(squad: int) -> Order:
 ## Czy jednostka `unit` umie wykonać manewr `m`: Ostrzał tylko z zasięgiem co najmniej
 ## BattleConfig.RANGED_MIN_RANGE, Podpalenie tylko Podpalacz (tylko on rozpala ogień), Drabiny piechota
 ## lekka i ciężka oraz Drabiniarz (#105: idzie ze wspinającymi się i skraca im wspinanie), Fałszywy atak bez
-## artylerii (#105 PR (b): machiny nie wracają po 15 s), Taranowanie Taran i piechota w osłonie, Oskrzydlenie i Fałszywy atak każdy poza Taranem,
+## artylerii i Wieży oblężniczej (#105: machiny nie wracają po 15 s), Taranowanie Taran i piechota w osłonie,
+## Oskrzydlenie każdy poza Taranem,
 ## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Kot i Taran.
 ## Wóz umie tylko Tabor i tylko on go umie.
 static func unit_can(m: int, unit: int) -> bool:
@@ -131,7 +132,8 @@ static func unit_can(m: int, unit: int) -> bool:
 		Manoeuvre.COVER:
 			return infantry or unit == UnitTypes.Unit.MANTLET or unit == UnitTypes.Unit.RAM
 		Manoeuvre.FEINT:
-			return unit != UnitTypes.Unit.RAM and not BattleConfig.ARTILLERY.has(unit)
+			return unit != UnitTypes.Unit.RAM and not BattleConfig.ARTILLERY.has(unit) \
+					and not BattleConfig.SIEGE_TOWERS.has(unit)
 	return true
 
 

@@ -152,9 +152,9 @@ func test_bot_defense() -> bool:
 const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_strength.sql"
 ## Najnowsza wersja `private.defense_strength` z umocnieniami (#389: Pomost strzelecki, ADR 0043; od #468 z Puklerznikiem,
 ## od #105 z inżynierią).
-const FORTS_MIGRATION := "res://supabase/migrations/20261201220000_artillery.sql"
-## Najnowsze tabele jednostek (#105: artyleria, ADR 0046).
-const UNITS_MIGRATION := "res://supabase/migrations/20261201220000_artillery.sql"
+const FORTS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
+## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
+const UNITS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
 ## budynki na terenie z seeda 1337, oddziały ze złymi wpisami (powtórzone id, zły rodzaj, liczba ponad

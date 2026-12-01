@@ -281,6 +281,12 @@ w sekcji „Następny etap”.
   i bramy (80) co 6 s, nigdy jednostek. W obronie artyleria nie walczy (siła 0). Utrzymanie 3, 5, 6 i 8 Ży/h, łup 0.
   Nowe technologie A35 Balista, A36 Machina naciągowa i A9 Machiny przeciwwagowe; ekran Badań ma 11 kolumn (Atak:
   31 technologii). Ikony 5×5 i kamień w locie z palety. Migracja `artillery` uczy serwer 27 jednostek i 3 technologii.
+- **Wieża oblężnicza i Górnik** (#105 PR (c), ADR 0046, liczby tymczasowe), ostatnia część #105, z Kuźni w epoce III.
+  Wieża oblężnicza (A10 Wieże oblężnicze, 150 Dr i 2 mokre skóry, HP 400, utrzymanie 10) nie walczy: jedzie pod
+  najbliższy odcinek muru (albo wskazany w rozkazie), staje przy nim i przyjmuje ostrzał; w obronie stoi (siła 0).
+  Wprowadzanie piechoty na mur to manewr z #458. Górnik (A30 Sztuka minierska, 15 Ży, HP 60, atak 6, utrzymanie 1)
+  bije wręcz, broni zamku i jest osłaniany przez Kota; Podkop to #460. Ekran Badań: Atak ma 33 technologie (11 × 3).
+  Migracja `siege_tower_miner` uczy serwer 29 jednostek oraz A10 i A30.
 - Wytwórcy pracują także po wyłączeniu gry (#508): naliczanie liczy przepisy w kolejności `GoodsConfig.RECIPES`,
   więc po nieobecności żelazo z Kopalni od razu trafia do Strzałmistrza (żelazne strzały i bełty), a cały łańcuch
   zużywa nie mniej niż przy grze włączonej. Gdy żelaza brakuje, Kuźnia, Płatnerz i Warsztat kuszniczy biorą je
@@ -292,7 +298,7 @@ w sekcji „Następny etap”.
   do wyłomu albo wroga na murze lub pod murem i wraca) i Odwrót do donżonu (epoka III, nowa O27 Ostatnia linia: po
   pierwszym wyłomie albo wrogu w środku strzelcy na donżon, reszta pod niego). Liczby w `BattleConfig` (`COVER_*`,
   `FEINT_S`, `THREAT_TICKS`) są tymczasowe. Wieża oblężnicza (#458), Wybicie wyłomu (#459) i Podkop (#460)
-  czekają na jednostki z #105.
+  mają już jednostki z #105 (Wieża oblężnicza, Trebusz, Górnik) i mogą ruszyć.
 
 - `scripts/gfx/pixel_canvas.gd` (`PixelCanvas`): prymitywy rysowania w rzucie z góry: dach dwuspadowy,
   jednospadowy, namiotowy i czterospadowy (stóg), pomost z desek, stos bali, komin, proporzec, obwódka
@@ -1244,7 +1250,7 @@ Manewry Osłona i Fałszywy atak oraz zadania Rezerwa i Odwrót do donżonu (#10
 plany przechodzą jak dotąd. Zmiana bitwy wchodzi z nowym `sim_version`.
 Ta sama migracja dodaje wyzwalacz `attacks_check_plan_techs`: plan ataku z manewrem bez epoki albo technologii
 w zamku atakującego na serwerze dostaje `bad_plan` (dotąd sprawdzał to tylko klient, także dla A3–A6).
-Wieża oblężnicza, Wybicie wyłomu i Podkop (#458–#460) czekają na #105.
+Wieża oblężnicza, Wybicie wyłomu i Podkop (#458–#460) mogą ruszyć po scaleniu #105 (wszystkie jednostki są w kodzie).
 Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać donżon 6 albo 11. Zmiana bitwy wchodzi z nowym
 `sim_version`.
@@ -1287,6 +1293,9 @@ jednostki 20–22, a Osłona Kota i Tarana działa po A6. Taran od wgrania zajmu
 Artyleria (#105 PR (b)) jest w kodzie. Migracja `artillery` jest na projekcie `castle_defender` (wgrana 1.12.2026 za zgodą
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 23–26 i badania A35, A36 i A9.
 Wydanie dostaje nowy `sim_version` (artyleria w bitwie).
+Wieża oblężnicza i Górnik (#105 PR (c)) są w kodzie. Migracja `siege_tower_miner` jest na projekcie `castle_defender`
+(wgrana 1.12.2026 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 27–28
+i badania A10 i A30. Wydanie dostaje nowy `sim_version` (Wieża i Górnik w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).

@@ -172,10 +172,11 @@ const REPAIR_KINDS: Array[int] = [BuildingTypes.Kind.PALISADE, BuildingTypes.Kin
 const LADDERMAN_RADIUS := 2
 const LADDER_CLIMB_FAST_S := 2
 ## Kot: jednostki z MANTLET_UNITS najwyżej MANTLET_RADIUS kratek od żywego Kota swojej strony (atakującego) dostają
-## MANTLET_PERCENT% obrażeń od strzał (strzelcy, wieże) i od smoły (−60%). Górnik dojdzie tu z #105 (c).
+## MANTLET_PERCENT% obrażeń od strzał (strzelcy, wieże) i od smoły (−60%), także Górnik (#105 PR (c)).
 const MANTLET_RADIUS := 1
 const MANTLET_PERCENT := 40
-const MANTLET_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.DIGGER, UnitTypes.Unit.CARPENTER]
+const MANTLET_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.DIGGER, UnitTypes.Unit.CARPENTER,
+		UnitTypes.Unit.MINER]
 
 ## Artyleria epok I–III (#105 PR (b), ADR 0046). W obronie stoi bez walki (siła obrony 0).
 const ARTILLERY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
@@ -193,6 +194,10 @@ const AREA_RADIUS := 1
 const AREA_UNIT_PERCENT := 50
 ## Trebusz bije tylko mury, palisady i bramy (Battle._breach_kind), a jednostek nie.
 const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET]
+
+## Wieża oblężnicza (#105 PR (c), ADR 0046): bez ataku jedzie pod najbliższy odcinek muru (albo wskazany w rozkazie)
+## i tam stoi, przyjmując ostrzał. W obronie stoi. Wprowadzanie piechoty na mur to manewr z #458.
+const SIEGE_TOWERS: Array[int] = [UnitTypes.Unit.SIEGE_TOWER]
 
 ## Wieża drewniana strzela do atakujących (łucznicy na wieży). TYMCZASOWE.
 const TOWER_ATTACK := 6
