@@ -81,7 +81,11 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 ### Migracje w repo niewgrane na produkcję
 
-Brak (stan na 2026-12-01, po wgraniu `20261201180000_archer_platform`). Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
+| Migracja | PR | Uwagi |
+|---|---|---|
+| `20261201190000_siege_engineering` | #105 (a) | Cieśla, Drabiniarz i Kot (jednostki 19–21), Taran je 5 Ży/h. Wgrać przed wydaniem klienta, za zgodą właścicielki; potem usunąć wiersz |
+
+Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo
 
