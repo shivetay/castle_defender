@@ -274,6 +274,13 @@ w sekcji „Następny etap”.
   Utrzymanie: Cieśla i Drabiniarz 1, Kot 4, Taran 5 Ży/h (było 0). Widok wszystkich jednostek w Wojsku ma zakładki
   osiągniętych epok I, II i III (domyślnie bieżąca), każda z jednostkami swojej epoki. Migracja `siege_engineering`
   uczy serwer 23 jednostek, a `cover_engines` Osłony Kota i Tarana po A6.
+- **Artyleria** (#105 PR (b), ADR 0046, liczby tymczasowe): Balista (epoka I, A35, Koszary, 40 Dr i cięciwa) strzela
+  bełtem z 8 kratek co 2 s i przebija ścianę tarcz. Perriera (epoka II, A36, Koszary, 60 Dr) bije najpierw palisady
+  i drewno, obszar 3×3 (jednostki 50%), co 3 s. Mangonela (epoka III, A9, Kuźnia, 80 Dr i 10 żelaza) bije budynki
+  wewnątrz murów, obszar 3×3, co 4 s. Trebusz (epoka III, A9, Kuźnia, 120 Dr i 20 żelaza) bije tylko mury, palisady
+  i bramy (80) co 6 s, nigdy jednostek. W obronie artyleria nie walczy (siła 0). Utrzymanie 3, 5, 6 i 8 Ży/h, łup 0.
+  Nowe technologie A35 Balista, A36 Machina naciągowa i A9 Machiny przeciwwagowe; ekran Badań ma 11 kolumn (Atak:
+  31 technologii). Ikony 5×5 i kamień w locie z palety. Migracja `artillery` uczy serwer 27 jednostek i 3 technologii.
 - Wytwórcy pracują także po wyłączeniu gry (#508): naliczanie liczy przepisy w kolejności `GoodsConfig.RECIPES`,
   więc po nieobecności żelazo z Kopalni od razu trafia do Strzałmistrza (żelazne strzały i bełty), a cały łańcuch
   zużywa nie mniej niż przy grze włączonej. Gdy żelaza brakuje, Kuźnia, Płatnerz i Warsztat kuszniczy biorą je
@@ -1277,6 +1284,9 @@ Wydanie dostaje nowy `sim_version` (Puklerznik w bitwie).
 Cieśla, Drabiniarz i Kot (#105 PR (a)) są w kodzie. Migracje `siege_engineering` i `cover_engines` czekają na wgranie na projekt
 `castle_defender` przed wydaniem klienta (za zgodą właścicielki): bez nich serwer odrzuci zapis z jednostkami 20–22,
 Taran przy starcie ataku dalej nie zajmie żywności, a plan z Osłoną Kota bez A21 dostanie `bad_plan`. Wydanie dostaje nowy `sim_version` (kładki, naprawy, drabiny i Kot w bitwie).
+Artyleria (#105 PR (b)) jest w kodzie. Migracja `artillery` czeka na wgranie na projekt `castle_defender` przed wydaniem
+klienta (za zgodą właścicielki): bez niej serwer odrzuci zapis z jednostkami 23–26 i z badaniami A35, A36 i A9.
+Wydanie dostaje nowy `sim_version` (artyleria w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
