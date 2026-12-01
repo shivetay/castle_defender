@@ -1260,9 +1260,9 @@ Pawężnik i Halabardnik (#466) są w kodzie. Migracja `halberdier_pavisier` jes
 i A23; starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (nowe jednostki w bitwie).
 Kusznik (#467) jest w kodzie. Migracja `crossbowman` jest na projekcie `castle_defender` (1.12.2026, za zgodą
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 18; starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (Kusznik w bitwie).
-Puklerznik (#468) jest w kodzie. Migracji `buckler_swordsman` NIE ma jeszcze na projekcie `castle_defender`: wgrywa
-się ją za zgodą właścicielki przed wydaniem klienta z #468 (bez niej zapis zamku z jednostką 19 odpada); starszy
-klient działa po niej dalej. Wydanie dostaje nowy `sim_version` (Puklerznik w bitwie).
+Puklerznik (#468) jest w kodzie. Migracja `buckler_swordsman` jest na projekcie `castle_defender` (1.12.2026, za zgodą
+właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 19; starszy klient działa dalej.
+Wydanie dostaje nowy `sim_version` (Puklerznik w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
