@@ -1233,9 +1233,8 @@ dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `si
 Pawężnik i Halabardnik (#466) są w kodzie. Migracja `halberdier_pavisier` jest na projekcie `castle_defender`
 (30.11.2026, za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 16–17
 i A23; starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (nowe jednostki w bitwie).
-Kusznik (#467) jest w kodzie. Migracja `crossbowman` **nie jest jeszcze wgrana**: musi wejść na projekt
-`castle_defender` (za zgodą właścicielki) przed klientem z #467, bo bez niej zapis zamku z jednostką 18 odpada;
-starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (Kusznik w bitwie).
+Kusznik (#467) jest w kodzie. Migracja `crossbowman` jest na projekcie `castle_defender` (1.12.2026, za zgodą
+właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 18; starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (Kusznik w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
