@@ -129,6 +129,11 @@ Czego nie da się sprawdzić bez telefonu (dotyk, FPS, APK), zostaje do ręczneg
   `ci/apk-przy-pushu-na-main`. Losowe nazwy, takie jak `claude/serene-edison-5gql30`, są zakazane.
   Jeśli sesja dostała taką gałąź, utwórz od aktualnego `main` gałąź opisową, pracuj na niej
   i tam pushuj. Jedna gałąź to jedna spójna zmiana (etap, poprawka, zmiana CI).
+- **Powiązane funkcje odbijasz od istniejącej gałęzi.** Gdy nowa zmiana korzysta z kodu
+  niescalonej gałęzi (swojej albo cudzej) albo dotyka tych samych plików, tworzysz nową gałąź
+  od tej gałęzi, a nie od `main`. Nie kopiujesz jej kodu do osobnej gałęzi, bo dubluje to kod
+  i rodzi konflikty. W opisie PR podajesz gałąź (i PR), od której zależy. Od `main` odbijasz
+  tylko zmiany niezależne.
 - **Merge do `main` robi wyłącznie właściciel.** Agent nie merguje, nie pushuje na `main`
   i nie zamyka issues, których kod nie trafił jeszcze na `main`.
 - **Najpierw zapytaj**, gdy chodzi o: decyzje projektowe gry (balans, mechaniki, kolejność etapów),

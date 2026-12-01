@@ -1287,11 +1287,11 @@ właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywa�
 Puklerznik (#468) jest w kodzie. Migracja `buckler_swordsman` jest na projekcie `castle_defender` (1.12.2026, za zgodą
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 19; starszy klient działa dalej.
 Wydanie dostaje nowy `sim_version` (Puklerznik w bitwie).
-Cieśla, Drabiniarz i Kot (#105 PR (a)) są w kodzie. Migracje `siege_engineering` i `cover_engines` czekają na wgranie na projekt
-`castle_defender` przed wydaniem klienta (za zgodą właścicielki): bez nich serwer odrzuci zapis z jednostkami 20–22,
-Taran przy starcie ataku dalej nie zajmie żywności, a plan z Osłoną Kota bez A21 dostanie `bad_plan`. Wydanie dostaje nowy `sim_version` (kładki, naprawy, drabiny i Kot w bitwie).
-Artyleria (#105 PR (b)) jest w kodzie. Migracja `artillery` czeka na wgranie na projekt `castle_defender` przed wydaniem
-klienta (za zgodą właścicielki): bez niej serwer odrzuci zapis z jednostkami 23–26 i z badaniami A35, A36 i A9.
+Cieśla, Drabiniarz i Kot (#105 PR (a)) są w kodzie. Migracje `siege_engineering` i `cover_engines` są na projekcie
+`castle_defender` (wgrane 1.12.2026 za zgodą właścicielki, numery w historii jak w plikach), więc nowy klient może zapisywać
+jednostki 20–22, a Osłona Kota i Tarana działa po A6. Taran od wgrania zajmuje 5 Ży/h także u starszego klienta. Wydanie dostaje nowy `sim_version` (kładki, naprawy, drabiny i Kot w bitwie).
+Artyleria (#105 PR (b)) jest w kodzie. Migracja `artillery` jest na projekcie `castle_defender` (wgrana 1.12.2026 za zgodą
+właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 23–26 i badania A35, A36 i A9.
 Wydanie dostaje nowy `sim_version` (artyleria w bitwie).
 Wieża oblężnicza i Górnik (#105 PR (c)) są w kodzie. Migracja `siege_tower_miner` czeka na wgranie na projekt
 `castle_defender` przed wydaniem klienta (za zgodą właścicielki): bez niej serwer odrzuci zapis z jednostkami 27–28

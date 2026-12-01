@@ -70,7 +70,7 @@ supabase test db
 2. Kolory wyłącznie z palet; determinizm przez seed / `PixelCanvas.hash2()`.
 3. Piksele całkowite; zoom tylko 0,5×/1×/2×/4×.
 4. Klient niezaufany: wynik/łup/ranking z serwera; w kliencie tylko klucz publishable.
-5. Jedna spójna zmiana na gałąź; PR po polsku; merge do `main` robi właściciel.
+5. Jedna spójna zmiana na gałąź; powiązaną zmianę odbijasz od niescalonej gałęzi, na której się opiera; PR po polsku; merge do `main` robi właściciel.
 6. Przed „gotowe”: tylko kroki i testy dotknięte zmianą (tabela „Zakres” w `CLAUDE.md`); sama
    dokumentacja (`*.md`) nie wymaga testów. Całość (`run_checks.sh`) przy zmianie wspólnego kodu,
    CI liczy ją przy każdej zmianie poza `*.md`. Nie ufaj samemu exit code Godota przy błędach w logu.

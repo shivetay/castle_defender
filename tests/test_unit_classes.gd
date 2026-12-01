@@ -101,7 +101,7 @@ func test_advantages_change_the_result_deterministically() -> bool:
 func test_class_icons() -> bool:
 	assert_eq(PixelIcons.CLASSES.size(), RecruitmentConfig.CLASS_NAMES.size(), "ikona dla każdej klasy")
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.UI:
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.UI:
 		allowed[col.to_rgba32()] = true
 	var atlas := PixelIcons.make_atlas(PixelIcons.CLASSES)
 	var seen := {}
@@ -121,8 +121,8 @@ func test_class_icons() -> bool:
 	return true
 
 
-## Pasek planu ataku/obrony to drewniane kafelki (WOOD[1]): bez ciemnego tła tarcza ciężkiej
-## (też WOOD[1]) zostawia prawie samo umbo i „znika”. Badge jak na Wojsku trzyma klasy czytelne.
+## Pasek planu ataku/obrony to drewniane kafelki (WOOD[1]): brązowa tarcza ciężkiej zlewa się z nimi.
+## Badge jak na Wojsku trzyma klasy czytelne; od #488 tarcza ma też jasny brzeg i stalowe umbo.
 func test_class_badges_readable_on_wood_tile() -> bool:
 	var atlas := PixelIcons.make_atlas(PixelIcons.CLASSES)
 	var badged := {}
@@ -135,7 +135,7 @@ func test_class_badges_readable_on_wood_tile() -> bool:
 			var c := heavy_icon.get_pixel(x, y)
 			if c.a > 0.0 and c != Palette.WOOD[1]:
 				heavy_bare += 1
-	assert_true(heavy_bare < 5, "ciężka bez tła: prawie niewidoczna na WOOD[1]")
+	assert_true(heavy_bare >= 10, "ciężka bez tła: cieniowanie odcina tarczę od WOOD[1]")
 	for i in PixelIcons.CLASSES.size():
 		var icon := atlas.get_region(Rect2i(i * PixelIcons.SIZE, 0, PixelIcons.SIZE, PixelIcons.SIZE))
 		var badge := Image.create(pad, pad, false, Image.FORMAT_RGBA8)

@@ -573,7 +573,7 @@ static func resource_layout(amounts: Array[int], left: int) -> Array[int]:
 	var x := left
 	for label in resource_labels(amounts):
 		xs.append(x)
-		x += PixelIcons.SIZE + ICON_GAP + PixelFont.text_width(label) + RESOURCE_GAP
+		x += PixelIcons.RES_SIZE + ICON_GAP + PixelFont.text_width(label) + RESOURCE_GAP
 	xs.append(x - RESOURCE_GAP)
 	return xs
 
@@ -903,14 +903,14 @@ func _draw_card(view: Vector2) -> void:
 		_draw_button(rects[i], label, _pressed == Target.CARD + button, disabled)
 
 
-## Ikona 5×5 na wysokości wielkich liter, obok liczba. Pełny magazyn świeci kolorem strzechy.
+## Ikona 7×7 dołem na linii bazowej liter, obok liczba. Pełny magazyn świeci kolorem strzechy.
 func _draw_resources() -> void:
 	var labels := resource_labels(economy.amounts)
 	var xs := resource_layout(economy.amounts, int(content_left))
 	for res in labels.size():
-		PixelIcons.draw_resource(self, Vector2(xs[res], 1 + PixelFont.CAP_TOP), res)
+		PixelIcons.draw_resource(self, Vector2(xs[res], 1 + PixelFont.icon_top(PixelIcons.RES_SIZE)), res)
 		var col: Color = Palette.THATCH[2] if economy.is_full(res) else Palette.INK
-		PixelFont.draw_text(self, Vector2(xs[res] + PixelIcons.SIZE + ICON_GAP, 1), labels[res], col)
+		PixelFont.draw_text(self, Vector2(xs[res] + PixelIcons.RES_SIZE + ICON_GAP, 1), labels[res], col)
 
 
 func _draw_button(r: Rect2, label: String, active: bool, disabled: bool) -> void:
