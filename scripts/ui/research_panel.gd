@@ -25,8 +25,8 @@ enum TileState { DONE, ACTIVE, AVAILABLE, LOCKED, PERK_LOCKED }
 const TAB_Y := Hud.BAR_H + 3
 const TAB_H := 14
 const GRID_Y := TAB_Y + TAB_H + 4
-## 10 kolumn po 3 rzędy: najdłuższa gałąź (Atak, 28 kafelków od #466) mieści się nad szczegółami.
-const TILE_COLS := 10
+## 11 kolumn po 3 rzędy: najdłuższa gałąź (Atak, 31 kafelków od artylerii #105) mieści się nad szczegółami.
+const TILE_COLS := 11
 const TILE_H := 14
 const GAP := 3
 const DETAIL_Y := GRID_Y + 3 * (TILE_H + GAP) + 2

@@ -177,6 +177,23 @@ const MANTLET_RADIUS := 1
 const MANTLET_PERCENT := 40
 const MANTLET_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.DIGGER, UnitTypes.Unit.CARPENTER]
 
+## Artyleria epok I–III (#105 PR (b), ADR 0046). W obronie stoi bez walki (siła obrony 0).
+const ARTILLERY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
+		UnitTypes.Unit.TREBUCHET]
+## Przeładowanie w sekundach (zamiast uderzenia co sekundę): Balista 2, Perriera 3, Mangonela 4, Trebusz 6.
+const RELOAD_S := {
+	UnitTypes.Unit.BALLISTA: 2, UnitTypes.Unit.PERRIER: 3, UnitTypes.Unit.MANGONEL: 4, UnitTypes.Unit.TREBUCHET: 6,
+}
+## Balista przebija ścianę tarcz: jej strzał nie dostaje SHIELD_WALL_PERCENT.
+const SHIELD_PIERCING: Array[int] = [UnitTypes.Unit.BALLISTA]
+## Obszar 3×3 (promień 1 kratki wokół kratki trafienia): budynki w nim dostają pełne obrażenia, a wrogie
+## jednostki AREA_UNIT_PERCENT%.
+const AREA_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL]
+const AREA_RADIUS := 1
+const AREA_UNIT_PERCENT := 50
+## Trebusz bije tylko mury, palisady i bramy (Battle._breach_kind), a jednostek nie.
+const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET]
+
 ## Wieża drewniana strzela do atakujących (łucznicy na wieży). TYMCZASOWE.
 const TOWER_ATTACK := 6
 const TOWER_RANGE := 6

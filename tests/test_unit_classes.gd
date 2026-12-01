@@ -8,8 +8,8 @@ const C := RecruitmentConfig.UnitClass
 
 
 func test_mvp_units_and_their_classes() -> bool:
-	assert_eq(UnitTypes.count(), 23,
-			"13 jednostek MVP (Plan MVP), Chłop epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105)")
+	assert_eq(UnitTypes.count(), 27,
+			"13 jednostek MVP (Plan MVP), Chłop epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria (#105)")
 	var expected := {
 		U.AXE_WARRIOR: C.LIGHT, U.JAVELINEER: C.LIGHT, U.SPEARMAN: C.LIGHT,
 		U.SHIELDBEARER: C.HEAVY, U.GAMBESON_WARRIOR: C.HEAVY,
@@ -20,6 +20,8 @@ func test_mvp_units_and_their_classes() -> bool:
 		U.PEASANT: C.LIGHT,
 		U.PAVISIER: C.HEAVY, U.HALBERDIER: C.HEAVY, U.CROSSBOWMAN: C.RANGED, U.BUCKLER_SWORDSMAN: C.LIGHT,
 		U.CARPENTER: UnitTypes.ENGINEERING, U.LADDERMAN: UnitTypes.ENGINEERING, U.MANTLET: UnitTypes.ENGINEERING,
+		U.BALLISTA: UnitTypes.ENGINEERING, U.PERRIER: UnitTypes.ENGINEERING, U.MANGONEL: UnitTypes.ENGINEERING,
+		U.TREBUCHET: UnitTypes.ENGINEERING,
 	}
 	for unit: int in expected:
 		assert_eq(UnitTypes.unit_class(unit), expected[unit], "%s: klasa z notatki" % UnitTypes.unit_name(unit))
@@ -51,7 +53,10 @@ func test_technologies_match_the_tree() -> bool:
 		assert_true(TechTree.has(tech), "%s: technologia %s w drzewku" % [UnitTypes.unit_name(unit), tech])
 		assert_true(TechTree.age(tech) <= UnitTypes.age(unit), "%s: technologia nie z późniejszej epoki" % UnitTypes.unit_name(unit))
 		if tech != "S1":
-			assert_true(TechTree.effect(tech).contains("jednostka " + UnitTypes.unit_name(unit)),
+			var effect := TechTree.effect(tech)
+			# „jednostka X” albo „jednostki X i Y” (A9: Mangonela i Trebusz, #105)
+			assert_true(effect.contains("jednostka " + UnitTypes.unit_name(unit))
+					or (effect.begins_with("jednostki ") and effect.get_slice(",", 0).contains(UnitTypes.unit_name(unit))),
 					"%s: %s odblokowuje tę jednostkę" % [UnitTypes.unit_name(unit), tech])
 	return true
 

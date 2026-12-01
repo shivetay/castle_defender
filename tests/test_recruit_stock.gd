@@ -13,8 +13,9 @@ func test_unit_goods_are_equipment_from_unit_costs() -> bool:
 			"łuk, strzały i zbroja skórzana z kosztów")
 	assert_true(list.has(G.STONE_AXE) and list.has(G.HORSE) and list.has(G.SADDLE),
 			"topór, koń i siodło")
-	assert_true(not list.has(G.FLAX) and not list.has(G.LEATHER) and not list.has(G.BOWSTRING),
+	assert_true(not list.has(G.FLAX) and not list.has(G.LEATHER) and not list.has(G.SINEW),
 			"półprodukty poza kosztami jednostek nie wchodzą")
+	assert_true(list.has(G.BOWSTRING) and list.has(G.IRON), "cięciwa Balisty i żelazo Mangoneli i Trebusza (#105)")
 	assert_true(list.has(G.HARNESS), "uprząż to koszt Wozu (#235)")
 	var prev := -1
 	for good in list:
