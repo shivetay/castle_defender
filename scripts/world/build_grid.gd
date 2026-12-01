@@ -26,6 +26,10 @@ var ruler_perk: int = RulerPerks.Perk.NONE
 ## (DefensePlan.radius). Jak perk władcy liczy się z badań: ustawiają go SaveGame.from_dict
 ## i BuildQueue.update po ukończeniu badania; nie trafia do zapisu.
 var reach_level: int = 0
+## Aktywna doktryna zamku (#107, CastleDoctrine.Doctrine): bitwa w obronie bierze z niej Murów
+## (Battle.create_squads). Ustawiają ją SaveGame.from_dict (tylko przy zbadanym S5) i wybór w panelu badań;
+## sama siatka jej nie zapisuje (zapis ma pole `doctrine`).
+var doctrine: int = CastleDoctrine.Doctrine.NONE
 ## Kratki z pułapkami obrony (#341, DefensePlan.mark_traps): kratka → rodzaj (TrapConfig.Kind).
 ## Budynek nie staje na pułapce (placement_for, place), ale can_place ich nie zna, więc luka
 ## w umocnieniach z pułapką zostaje luką (Sprawdź szczelność). Ustawia je main przed każdą zmianą

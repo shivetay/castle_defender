@@ -17,7 +17,7 @@ const MIGRATION := "res://supabase/migrations/20261201200000_siege_engineering.s
 ## Osłona Kota i Tarana po A6 na serwerze (`private.plan_techs_problem`).
 const COVER_MIGRATION := "res://supabase/migrations/20261201210000_cover_engines.sql"
 ## Najnowsze `private.plan_techs_problem` z Osłoną machin (#458: tabele manewrów 0..10).
-const PLAN_MIGRATION := "res://supabase/migrations/20261201232000_siege_tower_manoeuvre.sql"
+const PLAN_MIGRATION := "res://supabase/migrations/20261202001000_siege_tower_manoeuvre.sql"
 ## Bezpieczny czas ogłuszenia: jednostka stoi przez cały test.
 const FROZEN := 1_000_000
 

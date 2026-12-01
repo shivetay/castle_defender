@@ -10,7 +10,8 @@ extends RefCounted
 ## Zapisuje się tylko to, czego nie da się odtworzyć: seed terenu, budynki, surowce, towary, kolejkę, badania, armię,
 ## plany ataku, ustawienia obrony, sprawdzanie szczelności z Komendy umocnień, zwiad, generałów, perk władcy
 ## i dzienny licznik płatnych odświeżeń celów (#313; wpis `refresh` opcjonalny, bez podbicia wersji:
-## brak wpisu to licznik od zera, a starsza gra go pomija).
+## brak wpisu to licznik od zera, a starsza gra go pomija). Tak samo opcjonalne są doktryna zamku
+## (#107, `doctrine` i `doctrine_at`, CastleDoctrine): brak pola to brak doktryny.
 
 const FORMAT_VERSION := 12
 const PATH := "user://castle.json"
@@ -45,6 +46,8 @@ class State:
 	var generals := Generals.new()
 	## Płatne odświeżenia celów Wyprawy (#313).
 	var target_refresh := TargetRefresh.new()
+	## Doktryna zamku z S5 (#107); jej numer ma też siatka (grid.doctrine) dla bitwy.
+	var doctrine := CastleDoctrine.new()
 	var grid: BuildGrid
 	var economy: Economy
 	var queue: BuildQueue
@@ -60,8 +63,9 @@ static func to_dict(world_seed: int, grid: BuildGrid, economy: Economy, queue: B
 		research: Research = null, goods: Goods = null, recruitment: Recruitment = null, pve_cleared: int = 0,
 		attack_plan: AttackPlan = null, bots_beaten: int = 0, defense: DefensePlan = null,
 		attack_target: int = 0, seal: SealCheck = null, scouting: Scouting = null,
-		generals: Generals = null, target_refresh: TargetRefresh = null) -> Dictionary:
-	return {
+		generals: Generals = null, target_refresh: TargetRefresh = null,
+		doctrine: CastleDoctrine = null) -> Dictionary:
+	var out := {
 		"version": FORMAT_VERSION,
 		"world_seed": world_seed,
 		"grid": grid.save_data(),
@@ -79,6 +83,9 @@ static func to_dict(world_seed: int, grid: BuildGrid, economy: Economy, queue: B
 		"generals": generals.save_data() if generals != null else {},
 		"refresh": target_refresh.save_data() if target_refresh != null else {},
 	}
+	if doctrine != null:
+		doctrine.save_into(out)
+	return out
 
 
 ## Stan gry ze słownika zapisu (po migracji) albo null, gdy zapis jest nieczytelny.
@@ -105,6 +112,9 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	s.grid.ruler_perk = RulerPerks.from_research(s.research, s.grid.age())
 	# zasięg strefy obrony z O25 Wysunięte straże (#342)
 	s.grid.reach_level = DefensePlan.reach_level(s.research)
+	# doktryna zamku (#107): tylko przy zbadanym S5, jak serwer (`private.castle_doctrine`)
+	s.doctrine = CastleDoctrine.load_from(d, s.research)
+	s.grid.doctrine = s.doctrine.active
 	s.goods = Goods.new(s.economy.last_update_ms)
 	s.goods.load_data(d.get("goods", {}) as Dictionary)
 	s.recruitment = Recruitment.new()

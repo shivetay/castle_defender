@@ -8,6 +8,7 @@
 // #31: żądanie może nieść rodzaj generała ataku (`general`, liczba 0..2). Poziom i perk serwer bierze
 // z zamku atakującego na serwerze (`private.castle_general`) i oddaje w odpowiedzi.
 // #32: perk władcy atakującego serwer bierze z zamku atakującego na serwerze (`ruler_perk` w odpowiedzi).
+// #107: tak samo doktrynę zamku atakującego (`doctrine`: CastleDoctrine.Doctrine albo -1).
 // #354 (ADR 0008): żądanie niesie `sim_version` (kod wersji gry, MAJOR*10000 + MINOR*100 + PATCH), którym
 // worker weryfikacji wybiera pack. Wersja bez packa (`private.sim_versions`) to 409 `unsupported_version`;
 // brak pola (starszy klient) oznacza najnowszą wspieraną wersję.
@@ -131,6 +132,7 @@ Deno.serve(async (req) => {
     techs: row.techs ?? [],
     general: row.general ?? null,
     ruler_perk: row.ruler_perk ?? -1,
+    doctrine: row.doctrine ?? -1,
     // #427 (ADR 0019): straty armii odejmie serwer przy zapisie zamku (telefon nie odejmuje ich na stałe)
     server_losses: row.server_losses === true,
   });

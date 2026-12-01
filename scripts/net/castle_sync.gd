@@ -24,7 +24,8 @@ const SELECT_OWN := "map_seed,save_version,revision,data"
 ## Odpowiedź na zapis zamku: nowa rewizja i łup PvP, który serwer scalił z zapasami (#274).
 ## Najwięcej wpisów rozliczenia strat w jednej odpowiedzi (#427): kilka ataków po 8 oddziałów.
 const MAX_ARMY_APPLIED := 64
-const SELECT_PUSH := "revision,loot_applied,army_applied"
+## Doktryna zamku (#107): liczba płatnych zmian i chwila ostatniej zmiany według zegara serwera (blokada 8 h).
+const SELECT_PUSH := "revision,loot_applied,army_applied,doctrine_paid,doctrine_changed_at"
 ## Kod HTTP, którym serwer odrzuca zapis zamku spoza limitów surowców (#274, SQLSTATE PT422 w wyzwalaczu
 ## `castles_resources`). Telefon przywraca wtedy zamek z serwera, zamiast ponawiać ten sam zapis.
 const REJECTED_HTTP := 422
@@ -185,6 +186,18 @@ static func army_from_rows(rows: Variant) -> Array:
 
 static func _whole(v: Variant) -> bool:
 	return v is int or (v is float and float(v) == floorf(float(v)))
+
+
+## Stan zmian doktryny zamku po tym zapisie (#107, `castles.doctrine_paid` i `doctrine_changed_at`):
+## [płatne zmiany, chwila ostatniej zmiany w unix s albo 0] albo pusta tablica, gdy odpowiedź ich nie ma.
+static func doctrine_from_rows(rows: Variant) -> Array[int]:
+	var row := first_row(rows)
+	var paid: Variant = row.get("doctrine_paid")
+	if not _whole(paid) or int(paid) < 0:
+		return []
+	var at: Variant = row.get("doctrine_changed_at")
+	var at_s := DefenseLog.parse_timestamp(at as String) if at is String else 0
+	return [int(paid), maxi(0, at_s)]
 
 
 ## Łup PvP, który serwer scalił z zapasami przy tym zapisie (#274, `castles.loot_applied`), w kolejności
