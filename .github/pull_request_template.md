@@ -4,8 +4,8 @@
 
 ## Jak sprawdzone
 
-- [ ] `bash .github/scripts/run_checks.sh` zielone
-<!-- Testy, zrzuty, pomiary. Czego nie dało się sprawdzić (telefon, APK, projekt w chmurze). -->
+- [ ] Uruchomione kroki dotknięte zmianą (tabela „Zakres” w `CLAUDE.md`) zielone
+<!-- Co uruchomiono, a co pominięto i dlaczego (np. „tylko dokumentacja, bez testów”). Testy, zrzuty, pomiary. Czego nie dało się sprawdzić (telefon, APK, projekt w chmurze). -->
 
 ## Bezpieczeństwo
 

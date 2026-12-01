@@ -63,7 +63,31 @@ uruchomienia są w `README.md`. Tu są zasady, których agent ma się trzymać.
 ## Weryfikacja przed zgłoszeniem „gotowe”
 
 Całość uruchamia `bash .github/scripts/run_checks.sh` (to samo robi CI). Godota w kontenerze
-instaluje `bash .github/scripts/install_godot.sh`. Kroki:
+instaluje `bash .github/scripts/install_godot.sh`.
+
+### Zakres: tylko to, czego dotyka zmiana
+
+Lokalnie nie puszczasz całości z nawyku. Uruchamiasz tylko kroki i testy, na które diff
+(`git diff --name-only origin/main...`) może wpłynąć. Pełny zestaw i tak przechodzi w CI na każdym
+pushu, więc CI jest siatką bezpieczeństwa, a nie powodem, by lokalnie liczyć wszystko.
+
+| Diff dotyka | Co uruchomić |
+|---|---|
+| Tylko `*.md`, `docs/` (vault, ADR-y), `.claude/skills/`, `.cursor/`, komentarze w `.github/` | Nic. Testy nie są potrzebne |
+| `CHANGELOG.md`, wersji w `project.godot` lub presecie | Krok 1 (`tools/version.py check`) |
+| `tools/*.py` | Testy narzędzi: `python3 -m unittest discover -s tools -p "test_*.py"` (bez Godota) |
+| `scripts/`, `scenes/` (GDScript, sceny) | Kroki 2–4, a z kroku 5 tylko testy dotkniętych klas: `run_tests.gd -- test_<a> test_<b>` |
+| `tests/test_<nazwa>.gd` | Kroki 2–3 i ten jeden plik testów |
+| `scripts/battle/`, `server/verifier/` (symulacja, weryfikacja) | Jak wyżej plus pack weryfikacji: `build_verify_pack.sh --check build/verifier` |
+| `supabase/` | `bash .github/scripts/run_pgtap.sh`, testy Godota tylko przy zmianie w `scripts/net/` |
+| `project.godot`, `export_presets.cfg`, `.github/scripts/`, `.github/workflows/`, `tests/run_tests.gd`, `tests/test_case.gd`, `tests/check_compile.gd`, klasy bazowe (`PixelCanvas`, `Palette`, `Economy`, `SaveGame`) | Całość: `run_checks.sh` |
+
+Testy dotkniętych klas znajdujesz po nazwie: `grep -rlE "NazwaKlasy|nazwa_pliku" tests/` dla każdej
+zmienionej klasy (`class_name`) albo pliku. Gdy wyników jest bardzo dużo albo nie masz pewności, co
+zależy od zmiany, puść całość. W podsumowaniu i w PR piszesz, co uruchomiłeś, a co pominąłeś i dlaczego
+(np. „tylko dokumentacja, bez testów”).
+
+### Kroki pełnej weryfikacji
 
 1. `python3 tools/version.py check`: wersja zgodna w projekcie, presecie i changelogu.
 2. `godot --headless --path . --import` (rejestruje `class_name`).

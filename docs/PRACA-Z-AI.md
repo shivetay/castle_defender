@@ -12,8 +12,9 @@ skille w `.claude/skills/`. Tu jest tylko odpowiedź na pytanie „od czego zacz
 2. **Ustalenia** trafiają do komentarza w issue. Decyzje trudne do odwrócenia albo zmieniające
    projekt gry dostają ADR (`adr`) w `docs/castle-defender-vault/ADR/`, a skill aktualizuje
    dotknięte notatki vaultu.
-3. **Kod test-first** (`tdd`) na uzgodnionych szwach testowych, potem `run_checks.sh`,
-   review bezpieczeństwa (`security-review`) i PR, który agent obserwuje do merge'a.
+3. **Kod test-first** (`tdd`) na uzgodnionych szwach testowych, potem tylko testy dotknięte zmianą
+   (tabela „Zakres” w `CLAUDE.md`; sama dokumentacja bez testów), review bezpieczeństwa
+   (`security-review`) i PR, który agent obserwuje do merge'a.
 
 ## Większy pomysł: rozmowa → specyfikacja → tickety
 
