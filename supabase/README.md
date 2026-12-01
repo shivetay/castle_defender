@@ -85,7 +85,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| — | — | brak |
+| `20261201231000_breach` | #459 (#106) | Wybicie wyłomu: `check_plan` 0..9, `plan_techs_problem` z epoką III i A9. Wgrywa właścicielka przed wydaniem klienta z manewrem 9; po wgraniu usuń wiersz |
 
 Stan na 2026-12-01, po wgraniu `20261201230000_siege_tower_miner`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 

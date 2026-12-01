@@ -287,6 +287,11 @@ w sekcji „Następny etap”.
   Wprowadzanie piechoty na mur to manewr z #458. Górnik (A30 Sztuka minierska, 15 Ży, HP 60, atak 6, utrzymanie 1)
   bije wręcz, broni zamku i jest osłaniany przez Kota; Podkop to #460. Ekran Badań: Atak ma 33 technologie (11 × 3).
   Migracja `siege_tower_miner` uczy serwer 29 jednostek oraz A10 i A30.
+- **Wybicie wyłomu** (#459, część #106, ADR 0047): manewr 9 epoki III po A9 dla Perriery, Mangoneli i Trebusza (bez
+  Balisty), z obowiązkowym celem. Machiny podchodzą na pełny zasięg od wskazanego odcinka wału, palisady, Pomostu albo
+  bramy i biją tylko go (także Mangonela, obszar 3×3 zostaje). Upadek odcinka to wykonane zadanie („start po oddziale”),
+  potem machiny same wybierają cele. Inna jednostka albo cel bez odcinka muru: Szturm frontalny. Migracja `breach`
+  uczy serwer manewrów 0..9 (epoka III, A9).
 - Wytwórcy pracują także po wyłączeniu gry (#508): naliczanie liczy przepisy w kolejności `GoodsConfig.RECIPES`,
   więc po nieobecności żelazo z Kopalni od razu trafia do Strzałmistrza (żelazne strzały i bełty), a cały łańcuch
   zużywa nie mniej niż przy grze włączonej. Gdy żelaza brakuje, Kuźnia, Płatnerz i Warsztat kuszniczy biorą je
@@ -1296,6 +1301,9 @@ Wydanie dostaje nowy `sim_version` (artyleria w bitwie).
 Wieża oblężnicza i Górnik (#105 PR (c)) są w kodzie. Migracja `siege_tower_miner` jest na projekcie `castle_defender`
 (wgrana 1.12.2026 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 27–28
 i badania A10 i A30. Wydanie dostaje nowy `sim_version` (Wieża i Górnik w bitwie).
+Wybicie wyłomu (#459) jest w kodzie. Migracja `breach` czeka na wgranie na projekt `castle_defender` (robi to
+właścicielka, przed wydaniem klienta z manewrem 9, inaczej jego plan dostanie `bad_plan`). Wydanie dostaje nowy
+`sim_version` (Wybicie wyłomu w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
