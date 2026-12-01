@@ -128,7 +128,7 @@ func test_tower_shoots_and_needs_arrows() -> bool:
 	var c := _castle(false, true)
 	var full := Battle.create(c[0], c[1], {U.DIGGER: 6}, {}, SPAWN, 5)
 	var empty := Battle.create(c[0], c[1], {U.DIGGER: 6}, {}, SPAWN, 5)
-	empty.tower_fire_percent = GoodsConfig.NO_ARROWS_FIRE_PERCENT
+	empty.arrow_fire_percent = GoodsConfig.NO_ARROWS_FIRE_PERCENT
 	var towers := 0
 	for id: int in full.structures:
 		towers += int(full.structures[id].kind == K.TOWER)

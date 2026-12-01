@@ -116,6 +116,10 @@ const SHIELD_WALL_UNITS: Array[int] = [UnitTypes.Unit.SHIELDBEARER, UnitTypes.Un
 ## Wolne przeładowanie (#467, ADR 0041): te jednostki uderzają co SLOW_RELOAD_PERCENT% ATTACK_COOLDOWN_TICKS.
 const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN]
 const SLOW_RELOAD_PERCENT := 200
+## Strzelcy obrońcy, którzy strzelają strzałami ze zbrojowni: bez strzał przeładowują 2× dłużej (#504).
+const ARROW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_ARCHER]
+## Strzelcy obrońcy na bełtach ze zbrojowni: bez bełtów przeładowują 2× dłużej (#504).
+const BOLT_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN]
 ## Drużynnik w przeszywanicy: −25% obrażeń wręcz.
 const GAMBESON_MELEE_PERCENT := 75
 ## Kopijnik: szarża, ×2 obrażeń w pierwszym uderzeniu.
@@ -196,13 +200,13 @@ const AREA_UNIT_PERCENT := 50
 const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET]
 
 ## Wieża oblężnicza (#105 PR (c), ADR 0046): bez ataku jedzie pod najbliższy odcinek muru (albo wskazany w rozkazie)
-## i tam stoi, przyjmując ostrzał. W obronie stoi. Jeździ drogami Tarana: nie przejedzie fosy wodnej (ADR 0048).
+## i tam stoi, przyjmując ostrzał. W obronie stoi. Jeździ drogami Tarana: nie przejedzie fosy wodnej (ADR 0049).
 const SIEGE_TOWERS: Array[int] = [UnitTypes.Unit.SIEGE_TOWER]
-## Manewr Wieża oblężnicza (#458, ADR 0048), TYMCZASOWE: w każdej Wieży jedzie najwyżej tylu piechurów (nie do trafienia),
+## Manewr Wieża oblężnicza (#458, ADR 0049), TYMCZASOWE: w każdej Wieży jedzie najwyżej tylu piechurów (nie do trafienia),
 ## a przy murze wysiada z niej za mur jeden co tyle sekund.
 const SIEGE_TOWER_SEATS := 6
 const SIEGE_TOWER_UNLOAD_S := 1
-## Manewr Podkop (#460, ADR 0048), TYMCZASOWE: odcinek muru wali się w wyłom po tylu górniko-sekundach kopania (każdy
+## Manewr Podkop (#460, ADR 0049), TYMCZASOWE: odcinek muru wali się w wyłom po tylu górniko-sekundach kopania (każdy
 ## żywy Górnik przy odcinku dodaje sekundę na sekundę; liczone w tickach).
 const MINE_S := 60
 

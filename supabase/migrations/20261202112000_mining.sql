@@ -1,27 +1,29 @@
--- Wybicie wyłomu (#459, część #106, ADR 0048): manewr ataku 9 Wybicie wyłomu (epoka III, A9 Machiny przeciwwagowe).
+-- Podkop (#460, część #106, ADR 0049): manewr ataku 11 Podkop (epoka III, A30 Sztuka minierska).
 --
--- Gra dostaje (AttackPlan): MANOEUVRES = 10, więc `private.check_plan` przyjmuje manewry 0..9 (reszta reguł planu bez
+-- Gra dostaje (AttackPlan): MANOEUVRES = 12, więc `private.check_plan` przyjmuje manewry 0..11 (reszta reguł planu bez
 -- zmian), a `private.plan_techs_problem` (obie wersje: z armią ataku i bez niej) zna epokę i technologię nowego manewru.
 -- Osłona Kota i Tarana po A6 (`*_cover_engines.sql`) zostaje. Tabele gry:
---   MANOEUVRE_AGE = [0, 0, 0, 0, 1, 1, 0, 1, 2, 2]
---   MANOEUVRE_TECH = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11", "A9"]
+--   MANOEUVRE_AGE = [0, 0, 0, 0, 1, 1, 0, 1, 2, 2, 2, 2]
+--   MANOEUVRE_TECH = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11", "A9", "A10", "A30"]
 --   COVER_ENGINES = [11, 22]
 --   COVER_ENGINE_TECH = "A6"
--- Serwer nie sprawdza, czy manewr wykonuje Perriera, Mangonela albo Trebusz: symulacja (klient, worker weryfikacji)
--- prowadzi inną jednostkę z tym manewrem jak w Szturmie frontalnym, więc taki plan niczego nie daje. Rodzaju budynku
--- na kratce celu też nie sprawdza (cel bez odcinka muru: Szturm frontalny). Bitwę liczy worker packiem `sim_version`
--- wydania z tą zmianą (ADR 0008). Starszy klient nie zna manewru 9, więc jego plany przechodzą jak dotąd. Nowych
--- danych o graczu nie ma. Na projekt w chmurze wgrywa ją właścicielka, przed wydaniem klienta z nowym manewrem.
+-- Serwer nie sprawdza, czy manewr wykonuje Górnik: symulacja (klient, worker weryfikacji) prowadzi inną jednostkę
+-- z tym manewrem jak w Szturmie frontalnym, więc taki plan niczego nie daje. Rodzaju budynku na kratce celu też nie
+-- sprawdza (cel bez odcinka wału, palisady ani Pomostu, także brama: Szturm frontalny). Bitwę liczy worker packiem
+-- `sim_version` wydania z tą zmianą (ADR 0008). Starszy klient nie zna manewru 11, więc jego plany przechodzą jak
+-- dotąd. Nowych danych o graczu nie ma. Na projekt w chmurze wgrywa ją właścicielka, przed wydaniem klienta z nowym
+-- manewrem, po `20261202110000_breach.sql` i `20261202111000_siege_tower_manoeuvre.sql`.
 --
--- Funkcje to najnowsze wersje (`check_plan` z `20261129151927_manoeuvres_age_three.sql`, `plan_techs_problem`
--- z `20261201210000_cover_engines.sql`) z nowym zakresem i tabelami. Wyzwalacz `attacks_check_plan_techs` się nie
--- zmienia (woła wersję z armią). Uprawnienia powtarzamy jawnie: revoke dla wszystkich, grant tylko dla service_role.
--- Liczby pilnują testy gry (`tests/test_breach.gd`, `tests/test_manoeuvres_age_three.gd`, `tests/test_replay.gd`,
--- `tests/test_siege_engineering.gd`) po znacznikach, a pgTAP `supabase/tests/database/breach_test.sql`.
+-- Funkcje to najnowsze wersje (z `20261202111000_siege_tower_manoeuvre.sql`) z nowym zakresem i tabelami. Wyzwalacz
+-- `attacks_check_plan_techs` się nie zmienia (woła wersję z armią). Uprawnienia powtarzamy jawnie: revoke dla
+-- wszystkich, grant tylko dla service_role. Liczby pilnują testy gry (`tests/test_mining.gd`,
+-- `tests/test_siege_tower_manoeuvre.gd`, `tests/test_breach.gd`, `tests/test_manoeuvres_age_three.gd`,
+-- `tests/test_replay.gd`, `tests/test_siege_engineering.gd`) po znacznikach, a pgTAP
+-- `supabase/tests/database/mining_test.sql`.
 
 -- Plan z klienta: tablica rozkazów, po jednym na oddział armii ze startu (oddziały 1..n bez powtórek),
 -- same liczby całkowite w zakresach gry (AttackPlan w grze: START_VALUE_MAX = 600, RETREAT_MAX = 100,
--- CELL_MAX = 63, manewry 0..9, start 0..2, do 3 punktów trasy, `escort` 1..n tylko gdy jest). Klucze spoza listy,
+-- CELL_MAX = 63, manewry 0..11, start 0..2, do 3 punktów trasy, `escort` 1..n tylko gdy jest). Klucze spoza listy,
 -- złe typy i za duże wartości → `bad_plan`. Zwraca plan bez zmian (tylko sprawdza).
 create or replace function private.check_plan(p_plan jsonb, p_squads integer)
 returns jsonb
@@ -50,7 +52,7 @@ begin
       end if;
     end loop;
     if not (private.json_int(e -> 'squad', 1, p_squads) is not null
-        and private.json_int(e -> 'manoeuvre', 0, 9) is not null
+        and private.json_int(e -> 'manoeuvre', 0, 11) is not null
         and private.json_int(e -> 'start', 0, 2) is not null
         and private.json_int(e -> 'start_value', 0, 600) is not null
         and private.json_int(e -> 'retreat', 0, 100) is not null
@@ -98,14 +100,14 @@ begin
     return null;
   end if;
   for e in select value from jsonb_array_elements(p_plan) loop
-    m := private.json_int(e -> 'manoeuvre', 0, 9);
+    m := private.json_int(e -> 'manoeuvre', 0, 11);
     if m is null then
-      continue;  -- kształt (także manewr spoza 0..9) sprawdza check_plan; tu tylko epoka i technologia
+      continue;  -- kształt (także manewr spoza 0..11) sprawdza check_plan; tu tylko epoka i technologia
     end if;
-    if (array[0, 0, 0, 0, 1, 1, 0, 1, 2, 2])[m + 1] > coalesce(p_age, 0) then
+    if (array[0, 0, 0, 0, 1, 1, 0, 1, 2, 2, 2, 2])[m + 1] > coalesce(p_age, 0) then
       return 'bad_plan';
     end if;
-    v_tech := (array['', '', 'A3', 'A4', 'A5', 'A6', '', 'A21', 'A11', 'A9'])[m + 1];
+    v_tech := (array['', '', 'A3', 'A4', 'A5', 'A6', '', 'A21', 'A11', 'A9', 'A10', 'A30'])[m + 1];
     if m = 7 and jsonb_typeof(p_army) = 'array' then
       v_squad := private.json_int(e -> 'squad', 1, 2147483647);
       v_unit := case when v_squad is not null and v_squad <= jsonb_array_length(p_army)

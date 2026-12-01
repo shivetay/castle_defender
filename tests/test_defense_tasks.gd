@@ -353,7 +353,7 @@ func test_keep_shoots_with_ranged_garrison() -> bool:
 	var cooldowns: Array[int] = []
 	for percent: int in [100, GoodsConfig.NO_ARROWS_FIRE_PERCENT]:
 		var b := Battle.for_castle_squads(grid, [[U.AXE_WARRIOR, 1]], [[U.ARCHER, 1]], spawn, 5)
-		b.tower_fire_percent = percent
+		b.arrow_fire_percent = percent
 		var keep := b.structures[b.objective]
 		_put(b, _side(b, Battle.Side.ATTACKER)[0], keep.rect.position + Vector2i(-2, 0))
 		keep.cooldown = 0

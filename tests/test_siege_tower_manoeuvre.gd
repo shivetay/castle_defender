@@ -1,5 +1,5 @@
 extends TestCase
-## Manewr Wieża oblężnicza (#458, część #106, ADR 0048): piechota lekka i ciężka wskazuje parametrem `escort` oddział
+## Manewr Wieża oblężnicza (#458, część #106, ADR 0049): piechota lekka i ciężka wskazuje parametrem `escort` oddział
 ## z Wieżą. Do SIEGE_TOWER_SEATS piechurów jedzie w Wieży i nikt ich nie trafi, reszta idzie obok. Gdy Wieża dotknie
 ## muru, wysiada z niej jeden piechur co SIEGE_TOWER_UNLOAD_S za mur, jak po drabinie, i zadanie jest wykonane. Gdy
 ## Wieża padnie, jadący wysiadają na jej kratce i idą jak w Szturmie z drabinami. Fosa wodna zatrzymuje Wieżę jak
@@ -12,7 +12,7 @@ const M := AttackPlan.Manoeuvre
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 ## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#460: manewry 0..11, Wieża oblężnicza z #458 zostaje).
-const MIGRATION := "res://supabase/migrations/20261202002000_mining.sql"
+const MIGRATION := "res://supabase/migrations/20261202112000_mining.sql"
 const FROZEN := 1_000_000
 
 

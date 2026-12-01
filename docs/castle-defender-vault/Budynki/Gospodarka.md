@@ -14,7 +14,7 @@
 | Rymarz | I | siodła, uprząż, bębny |
 | Cięciwiarz | I | cięciwy ze ścięgien lub lnu dla łuków i kusz |
 | Łukmistrz (wytwórca łuków) | I | łuki, od poz. 3 łuki refleksyjne |
-| Strzałmistrz (wytwórca strzał) | I | strzały, od epoki III bełty; zapas dla wież; od poziomu 11 (III.1) obok kościanych strzał: strzały z żelaznym grotem (1 Dr + 1 żelazo + 2 pióra → 10) i bełty (1 Dr + 1 żelazo + 1 pióro → 10), po 3 cykle/h bazowo (tymczasowe); #465 |
+| Strzałmistrz (wytwórca strzał) | I | strzały, od epoki III bełty; zapas dla wież i strzelców obrońcy: przy zerowym zapasie na starcie bitwy wieże, donżon i łucznicy (bez strzał) albo Kusznicy (bez bełtów) strzelają 2× wolniej, bitwa towaru nie zużywa (#504); od poziomu 11 (III.1) obok kościanych strzał: strzały z żelaznym grotem (1 Dr + 1 żelazo + 2 pióra → 10) i bełty (1 Dr + 1 żelazo + 1 pióro → 10), po 3 cykle/h bazowo (tymczasowe); #465 |
 | Smolarnia | I | smoła dla Podpalacza i machikuł |
 | Studnia | I | gasi pożary (zadanie obrony Gaszenie pożarów, #35), warunek długiego oblężenia |
 | Kamieniołom | I | kamień (+40/60/80/110/140 na h w epoce I, potem 170…310; tymczasowe; wymaga G4, #35; w epoce I od #315) |

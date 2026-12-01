@@ -80,6 +80,8 @@ var research_panel: ResearchPanel
 ## Ustawienia (#177) pod zębatką w kolumnie HUD-u.
 var settings_panel: SettingsPanel
 var sound: SoundFx
+## Raporty błędów z gry (#500, ADR 0048): logger Godota z kolejką; paczki wysyła `net`.
+var error_logger: ErrorLogger
 ## Warstwa ekranu tytułowego, póki jest na ekranie (gwar zamku czeka na „Graj”, #476).
 var _title_layer: CanvasLayer
 ## Aplikacja w tle albo bez fokusu: gwar milknie.
@@ -262,6 +264,10 @@ var _preview: BuildPreview
 
 
 func _ready() -> void:
+	# najpierw logger (#500), żeby złapał też błędy ze startu gry
+	error_logger = ErrorLogger.new()
+	error_logger.set_enabled(PlayerProfile.read_error_reports(PlayerProfile.PATH))
+	OS.add_logger(error_logger)
 	var saved := SaveGame.load_state(SaveGame.PATH, _now_ms())
 	_pending = PendingFinish.read()
 	_verify = VerifyWait.read()
@@ -508,6 +514,8 @@ func _ready() -> void:
 	add_child(sound)
 	settings_panel.sound_on = sound.enabled
 	settings_panel.sound_changed.connect(_on_sound_changed)
+	settings_panel.error_reports = error_logger.is_enabled()
+	settings_panel.error_reports_changed.connect(_on_error_reports_changed)
 	if identity != null:
 		hud.ruler_id = identity.ruler
 	else:
@@ -528,6 +536,7 @@ func _ready() -> void:
 	hud.resource_pressed.connect(_on_resource_info)
 	recruit_panel.limit_pressed.connect(_on_army_limit_info)
 	net = SupabaseClient.new()
+	net.error_logger = error_logger
 	# start bez zapisu (reinstalacja): zamek z serwera ma pierwszeństwo przed nowym (#23)
 	net.local_fresh = saved == null
 	net.state_changed.connect(_on_net_state)
@@ -590,6 +599,7 @@ func _start_battle_preview() -> void:
 	view.battle.add_side_morale(Battle.Side.DEFENDER, BattleConfig.defender_morale_bonus(research))
 	view.battle.apply_research(Battle.Side.DEFENDER, research)
 	view.battle.set_general(Battle.Side.DEFENDER, defense.commander_general(generals))
+	view.battle.set_ammo(goods)  # jak w fali PvE: zbrojownia gracza (#504)
 	add_child(view)
 	hud.message = "Podgląd bitwy"
 
@@ -1274,6 +1284,7 @@ func _on_siege_pressed() -> void:
 	b.arm_traps(defense.battle_traps(grid, research, grid.age()))  # pułapki działają raz na bitwę, a w układzie zostają (odnawiają się, #100)
 	b.apply_research(Battle.Side.DEFENDER, research)  # A2 łuki i O2 palisady obrońcy (#12)
 	b.set_general(Battle.Side.DEFENDER, defense.commander_general(generals))  # komendant obrony (#31)
+	b.set_ammo(goods)  # bez strzał i bełtów w zbrojowni ostrzał wolniejszy (#504)
 	battle_view = BattleView.new()
 	battle_view.battle = b
 	battle_view.states_changed.connect(_on_battle_states)
@@ -3159,6 +3170,20 @@ func _on_sound_changed(on: bool) -> void:
 	if err != OK:
 		push_warning("Nie udało się zapisać ustawienia dźwięku: %s" % error_string(err))
 	hud.message = "Dźwięk włączony" if on else "Dźwięk wyłączony"
+
+
+## Przełącznik Raporty błędów w Ustawieniach (#500): zapisany w profilu; wyłączenie od razu czyści kolejkę.
+func _on_error_reports_changed(on: bool) -> void:
+	error_logger.set_enabled(on)
+	var err := PlayerProfile.write_error_reports(PlayerProfile.PATH, on)
+	if err != OK:
+		push_warning("Nie udało się zapisać ustawienia raportów błędów: %s" % error_string(err))
+	hud.message = "Raporty błędów włączone" if on else "Raporty błędów wyłączone"
+
+
+func _exit_tree() -> void:
+	if error_logger != null:
+		OS.remove_logger(error_logger)
 
 
 ## Włączenie albo wyłączenie samouczka (okno z pytaniem albo Ustawienia).
