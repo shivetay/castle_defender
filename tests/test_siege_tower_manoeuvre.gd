@@ -11,7 +11,8 @@ const K := BuildingTypes.Kind
 const M := AttackPlan.Manoeuvre
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261202111000_siege_tower_manoeuvre.sql"
+## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#460: manewry 0..11, Wieża oblężnicza z #458 zostaje).
+const MIGRATION := "res://supabase/migrations/20261202112000_mining.sql"
 const FROZEN := 1_000_000
 
 
@@ -375,7 +376,7 @@ func test_server_migration_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
 	var last := AttackPlan.MANOEUVRE_NAMES.size() - 1
-	assert_eq(last, M.SIEGE, "Wieża oblężnicza to ostatni manewr")
+	assert_true(last >= M.SIEGE and M.SIEGE == 10, "Wieża oblężnicza ma numer 10 w zakresie serwera")
 	assert_true(sql.contains("private.json_int(e -> 'manoeuvre', 0, %d) is not null" % last), "zakres w check_plan")
 	assert_true(sql.contains("m := private.json_int(e -> 'manoeuvre', 0, %d);" % last), "zakres w plan_techs_problem")
 	assert_true(sql.contains("MANOEUVRE_AGE = %s" % str(AttackPlan.MANOEUVRE_AGE)), "epoki w komentarzu")

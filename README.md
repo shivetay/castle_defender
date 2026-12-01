@@ -307,6 +307,13 @@ w sekcji „Następny etap”.
   a dalej idą jak w Szturmie z drabinami (tak samo oddział bez żywej Wieży). Wieża jeździ drogami Tarana, więc fosa
   wodna ją zatrzymuje. Inna jednostka: Szturm frontalny. Liczby TYMCZASOWE. Migracja `siege_tower_manoeuvre` uczy
   serwer manewrów 0..10 (epoka III, A10).
+- **Podkop** (#460, ostatnia część #106, ADR 0049): manewr 11 epoki III po A30 tylko dla Górnika, z obowiązkowym celem.
+  Górnicy idą pod wskazany odcinek wału, palisady albo Pomostu (bez bramy) od zewnątrz murów i kopią, stojąc przy nim,
+  bez walki (chroni ich tylko Kot). Po 60 górniko-sekundach (3 Górników: 20 s, TYMCZASOWE) odcinek wali się w wyłom,
+  co budzi Rezerwę i Odwrót do donżonu i jest wykonanym zadaniem; potem Górnicy walczą jak bez rozkazu. Naprawy Cieśli
+  nie cofają podkopu, fosa wodna go nie blokuje, a pod kopanym odcinkiem rośnie kupka ziemi. Inna jednostka, brama
+  albo cel bez muru: Szturm frontalny. Migracja `mining` uczy serwer manewrów 0..11 (epoka III, A30). Tym #106 jest
+  skończone: są wszystkie manewry i zadania do epoki III.
 - Wytwórcy pracują także po wyłączeniu gry (#508): naliczanie liczy przepisy w kolejności `GoodsConfig.RECIPES`,
   więc po nieobecności żelazo z Kopalni od razu trafia do Strzałmistrza (żelazne strzały i bełty), a cały łańcuch
   zużywa nie mniej niż przy grze włączonej. Gdy żelaza brakuje, Kuźnia, Płatnerz i Warsztat kuszniczy biorą je
@@ -1278,7 +1285,8 @@ Manewry Osłona i Fałszywy atak oraz zadania Rezerwa i Odwrót do donżonu (#10
 plany przechodzą jak dotąd. Zmiana bitwy wchodzi z nowym `sim_version`.
 Ta sama migracja dodaje wyzwalacz `attacks_check_plan_techs`: plan ataku z manewrem bez epoki albo technologii
 w zamku atakującego na serwerze dostaje `bad_plan` (dotąd sprawdzał to tylko klient, także dla A3–A6).
-Wieża oblężnicza, Wybicie wyłomu i Podkop (#458–#460) mogą ruszyć po scaleniu #105 (wszystkie jednostki są w kodzie).
+Wieża oblężnicza, Wybicie wyłomu i Podkop (#458–#460) są w kodzie (trzy PR-y gałąź za gałęzią), więc #106 jest
+skończone: wszystkie manewry i zadania obrony do epoki III.
 Donżon rosnący z epoką (ADR 0027) jest w kodzie. Migracja `keep_by_age` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki), więc nowy klient może zapisywać donżon 6 albo 11. Zmiana bitwy wchodzi z nowym
 `sim_version`.
@@ -1328,7 +1336,11 @@ Wybicie wyłomu (#459) jest w kodzie. Migracja `breach` jest na projekcie `castl
 właścicielki, numer w historii jak w pliku), więc serwer przyjmuje plan z manewrem 9. Wydanie dostaje nowy
 `sim_version` (Wybicie wyłomu w bitwie).
 Wieża oblężnicza (#458) jest w kodzie. Migracja `siege_tower_manoeuvre` jest na projekcie `castle_defender`
-(wgrana 1.12.2026 po `breach` za zgodą właścicielki), więc serwer przyjmuje plan z manewrem 10. Wydanie dostaje nowy `sim_version` (Wieża oblężnicza w bitwie).
+(wgrana 1.12.2026 po `breach` za zgodą właścicielki), więc serwer przyjmuje plan z manewrem 10. Wydanie dostaje nowy
+`sim_version` (Wieża oblężnicza w bitwie).
+Podkop (#460) jest w kodzie. Migracja `mining` jest na projekcie `castle_defender` (wgrana 1.12.2026 po
+`siege_tower_manoeuvre` za zgodą właścicielki), więc serwer przyjmuje plan z manewrem 11. Wydanie dostaje nowy
+`sim_version` (Podkop w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).

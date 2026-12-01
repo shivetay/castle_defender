@@ -186,6 +186,8 @@ var _sq_fire: Dictionary[int, Vector2i] = {}
 var _sq_feint: Dictionary[int, int] = {}
 ## Wieża oblężnicza (#458): id Wieży → tick, od którego może z niej wysiąść następny piechur (od dotknięcia muru).
 var _tower_next: Dictionary[int, int] = {}
+## Podkop (#460): id odcinka muru → ile ticków górnicy już pod nim kopią (suma po górnikach; Cieśla tego nie cofa).
+var mine_work: Dictionary[int, int] = {}
 ## Osłona (#106): numer osłanianego oddziału atakującego → numery oddziałów, które go osłaniają (z planu).
 var _covers: Dictionary[int, Array] = {}
 ## Pierwsza jednostka każdego oddziału (klucz _squad_key), do tempa marszu Osłony (oddział ma jeden rodzaj).
@@ -760,6 +762,9 @@ func checksum() -> int:
 	for c: Vector2i in _bridge_work:
 		h = _mix(h, c.x * 256 + c.y + 131072)
 		h = _mix(h, _bridge_work[c])
+	for id: int in mine_work:
+		h = _mix(h, id + 262144)  # tylko przy Podkopie (#460): stare sumy bez zmian
+		h = _mix(h, mine_work[id])
 	for key: int in morale:
 		h = _mix(h, key)
 		h = _mix(h, int(morale[key]))
@@ -1595,6 +1600,8 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 			_order_breach(f, o, key)
 		AttackPlan.Manoeuvre.SIEGE:
 			_order_siege(f, o, key)
+		AttackPlan.Manoeuvre.MINE:
+			_order_mine(f, o, key)
 		_:
 			_order_assault(f, o, key)  # Szturm frontalny i Oskrzydlenie (po obejściu)
 
@@ -2168,6 +2175,71 @@ func breach_segment(o: AttackPlan.Order, key: int) -> Structure:
 		_sq_goal[key] = s.id
 	var id := _sq_goal[key]
 	if not structures.has(id) or not _breach_kind(structures[id].kind):
+		return null
+	return structures[id]
+
+
+# --- Podkop (#460, ADR 0049) ----------------------------------------------------------------------------
+
+## Podkop: Górnicy idą pod wskazany odcinek wału, palisady albo Pomostu (bez bramy) i kopią, stojąc przy nim. Przy
+## kopaniu nie walczą (są odsłonięci, chroni ich tylko Kot), a w drodze biją wroga w zasięgu bez pościgu. Każdy żywy
+## Górnik przy odcinku dodaje tick kopania na tick; po MINE_S górniko-sekundach odcinek wali się w wyłom (_destroy,
+## co uruchamia Rezerwę i Odwrót), a zadanie jest wykonane. Po upadku odcinka (także z innej przyczyny) Górnicy walczą
+## jak bez rozkazu. Bez odcinka muru na celu albo dla innej jednostki niż Górnik (np. zmieniony klient): Szturm
+## frontalny.
+func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
+	var seg := mine_segment(o, key) if f.unit == UnitTypes.Unit.MINER else null
+	if seg == null:
+		_order_assault(f, o, key)
+		return
+	if seg.hp <= 0:
+		_sq_done[key] = true
+		_default_act(f)
+		return
+	if _touches(f.cell(), seg.rect):
+		f.target = 0
+		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) + 1
+		if mine_work[seg.id] >= BattleConfig.MINE_S * BattleConfig.TICK_HZ:
+			_destroy(seg)
+			_sq_done[key] = true
+		return
+	if _hold(f):
+		return
+	var a := _mine_spot(f, seg)
+	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+
+
+## Kratka, z której Górnik `f` kopie pod odcinkiem `seg`: wolna, przy odcinku, od zewnątrz murów (poza _inside),
+## najbliższa jemu; bez takiej jak przy drabinie (_approach). Bez tego Górnik szedł na kratkę za palisadą, bliższą
+## w linii prostej, i stał przed murem.
+func _mine_spot(f: Fighter, seg: Structure) -> Vector2i:
+	if not _inside_ready:
+		_mark_inside()
+		_inside_ready = true
+	var best := Vector2i(-1, -1)
+	var best_d := -1
+	var here := f.cell()
+	for c in _ring(seg.rect):
+		if not _free_ground(c) or (not _inside.is_empty() and _inside[c.y * _terrain.size + c.x] == 1):
+			continue
+		var d := (c - here).length_squared()
+		if best_d < 0 or d < best_d:
+			best = c
+			best_d = d
+	return best if best_d >= 0 else _approach(f, seg)
+
+
+## Odcinek Podkopu oddziału (klucz `key`): wał, palisada albo Pomost (BuildingTypes.is_wall_line, bez bramy) na kratce
+## celu, ustalony raz, także po upadku (hp 0). Null, gdy na celu nie ma odcinka muru (wtedy cel ustala Szturm
+## frontalny).
+func mine_segment(o: AttackPlan.Order, key: int) -> Structure:
+	if not _sq_goal.has(key):
+		var s := _structure_at(o.target) if o.target != AttackPlan.NO_TARGET else null
+		if s == null or not BuildingTypes.is_wall_line(s.kind):
+			return null
+		_sq_goal[key] = s.id
+	var id := _sq_goal[key]
+	if not structures.has(id) or not BuildingTypes.is_wall_line(structures[id].kind):
 		return null
 	return structures[id]
 
