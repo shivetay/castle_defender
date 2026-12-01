@@ -28,7 +28,7 @@ func test_unit_goods_are_equipment_from_unit_costs() -> bool:
 func test_stock_texts_from_goods_amounts() -> bool:
 	var goods := Goods.new()
 	assert_eq(RecruitPanel.stock_texts(goods).size(), 0, "pusto")
-	assert_true(RecruitPanel.stock_lines(goods, 240, 3)[0][0].begins_with("Pusto."),
+	assert_true(RecruitPanel.stock_lines(goods, 240, 3)[1][0].begins_with("Pusto."),
 			"podpowiedź bez zapasu")
 	goods.amounts[G.BOW] = 2
 	goods.amounts[G.ARROW] = 40

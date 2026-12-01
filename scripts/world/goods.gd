@@ -60,9 +60,14 @@ func take(cost: Dictionary) -> bool:
 	return true
 
 
-## Tempo strzelania wież i strzelców w procentach: pusta zbrojownia strzał to −50% (#88).
+## Tempo strzelania wież i łuczników obrońcy w procentach: pusta zbrojownia strzał to −50% (#88, #504).
 func fire_rate_percent() -> int:
 	return 100 if amounts[GoodsConfig.Good.ARROW] > 0 else GoodsConfig.NO_ARROWS_FIRE_PERCENT
+
+
+## Tempo strzelania Kuszników obrońcy w procentach: bez bełtów w zbrojowni −50% (#504).
+func bolt_fire_rate_percent() -> int:
+	return 100 if amounts[GoodsConfig.Good.BOLT] > 0 else GoodsConfig.NO_ARROWS_FIRE_PERCENT
 
 
 ## Nalicza produkcję za `ms` milisekund dla wytwórców `producers` (jak z producers()).

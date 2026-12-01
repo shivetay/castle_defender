@@ -4,7 +4,7 @@ extends Node2D
 ## w zamku (ekran tytułowy #360 pokazuje się tylko przy uruchomieniu), a PvE jest w Strażnicy. Tu jest język (polski, angielski
 ## jako zapowiedź #64), dźwięk (#475: klik i powiadomienia wł./wył.), samouczek (#251: wyłączenie z potwierdzeniem, włączenie od razu),
 ## powiadomienia (#30: przełączniki Ataki i Koniec budowy na osobnym ekranie), konto Google (#292: logowanie
-## i pytanie, gdy na koncie Google jest inny zamek; bez wylogowania),
+## i pytanie, gdy na koncie Google jest inny zamek; bez wylogowania; tam też przełącznik raportów błędów, #500),
 ## Zacznij od nowa z potwierdzeniem, link do Discorda (#360) i wersja gry. Gra działa offline z zapisem lokalnym. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal closed
@@ -17,12 +17,14 @@ signal push_changed(attacks: bool, build: bool)
 signal sound_changed(on: bool)
 ## Gracz chce zalogować się kontem Google (#292).
 signal google_requested
+## Gracz włączył albo wyłączył raporty błędów (#500, ekran Konto).
+signal error_reports_changed(on: bool)
 ## Odpowiedź na pytanie „Na tym koncie Google jest inny zamek. Wczytać go?” (#292).
 signal account_switch_answered(yes: bool)
 
 enum Screen { SETTINGS, CONFIRM, CONFIRM_TUTORIAL, NOTIFY, ACCOUNT, CONFIRM_ACCOUNT }
 enum Target { NONE = -1, LANGUAGE, SOUND, NEW_GAME, CLOSE, CONFIRM_YES, CONFIRM_NO, TUTORIAL, DISCORD,
-	NOTIFY, PUSH_ATTACKS, PUSH_BUILD, NOTIFY_BACK, ACCOUNT, GOOGLE_SIGN_IN, ACCOUNT_BACK }
+	NOTIFY, PUSH_ATTACKS, PUSH_BUILD, NOTIFY_BACK, ACCOUNT, GOOGLE_SIGN_IN, ACCOUNT_BACK, ERROR_REPORTS }
 
 const TITLE := "Ustawienia"
 ## Przyciski 96×12 z odstępem 1 px, żeby 8 przycisków (z Discordem, #360, Powiadomieniami, #30, i Kontem
@@ -64,6 +66,10 @@ const GOOGLE_WAIT := "Logowanie..."
 const ACCOUNT_SWITCH_TEXT := "Na koncie Google jest inny zamek. Wczytać?"
 const ACCOUNT_SWITCH_WARNING := "Zamek z tego telefonu przepadnie"
 const ACCOUNT_SWITCH_YES := "Tak, wczytaj"
+## Raporty błędów (#500, ADR 0048) na ekranie konta, bo to ustawienie danych gracza.
+const ERROR_REPORTS_ON := "Raporty błędów: wł."
+const ERROR_REPORTS_OFF := "Raporty błędów: wył."
+const ERROR_REPORTS_NOTE := "Błędy gry bez danych osobowych"
 const NOTIFY_TITLE := "Powiadomienia"
 const PUSH_ATTACKS_ON := "Ataki: wł."
 const PUSH_ATTACKS_OFF := "Ataki: wył."
@@ -98,6 +104,8 @@ var push_available := false
 var account_linked := false
 ## Czy na urządzeniu działa logowanie Google (GoogleSignIn.is_available); ustawia go main.gd.
 var google_available := false
+## Czy gra wysyła raporty błędów (#500); ustawia go main.gd z profilu.
+var error_reports := true
 ## Logowanie Google trwa (od dotknięcia do odpowiedzi): drugi raz nie pytamy.
 var google_busy := false
 ## Krótka podpowiedź pod przyciskami (np. o języku angielskim).
@@ -160,7 +168,7 @@ static func targets(s: int) -> Array[int]:
 	if s == Screen.NOTIFY:
 		return [Target.PUSH_ATTACKS, Target.PUSH_BUILD, Target.NOTIFY_BACK] as Array[int]
 	if s == Screen.ACCOUNT:
-		return [Target.GOOGLE_SIGN_IN, Target.ACCOUNT_BACK] as Array[int]
+		return [Target.GOOGLE_SIGN_IN, Target.ERROR_REPORTS, Target.ACCOUNT_BACK] as Array[int]
 	return [Target.LANGUAGE, Target.SOUND, Target.TUTORIAL, Target.NOTIFY, Target.ACCOUNT, Target.DISCORD,
 			Target.NEW_GAME, Target.CLOSE] as Array[int]
 
@@ -193,6 +201,8 @@ func label(t: int) -> String:
 		return PUSH_ATTACKS_ON if push_attacks else PUSH_ATTACKS_OFF
 	if t == Target.PUSH_BUILD:
 		return PUSH_BUILD_ON if push_build else PUSH_BUILD_OFF
+	if t == Target.ERROR_REPORTS:
+		return ERROR_REPORTS_ON if error_reports else ERROR_REPORTS_OFF
 	if t == Target.GOOGLE_SIGN_IN:
 		return GOOGLE_CHANGE if account_linked else GOOGLE_SIGN_IN
 	if t == Target.CONFIRM_YES and screen == Screen.CONFIRM_TUTORIAL:
@@ -265,6 +275,10 @@ func activate(t: int) -> void:
 				google_busy = true
 				hint = GOOGLE_WAIT
 				google_requested.emit()
+		Target.ERROR_REPORTS:
+			error_reports = not error_reports
+			hint = ERROR_REPORTS_NOTE
+			error_reports_changed.emit(error_reports)
 		Target.ACCOUNT_BACK:
 			screen = Screen.SETTINGS
 		Target.CONFIRM_YES:

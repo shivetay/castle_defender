@@ -110,8 +110,11 @@ var squad_size: Dictionary[int, int] = {}
 var fighters: Array[Fighter] = []
 var structures: Dictionary[int, Structure] = {}
 var objective := 0
-## Ile procent tempa strzelania mają wieże (zbrojownia bez strzał: 50%, #88).
-var tower_fire_percent := 100
+## Ile procent tempa strzelania mają wieże, donżon i łucznicy obrońcy (zbrojownia bez strzał: 50%, #88,
+## #504). Ustawia je set_ammo() ze stanu zbrojowni obrońcy na starcie; bitwa strzał nie zużywa.
+var arrow_fire_percent := 100
+## Ile procent tempa strzelania mają Kusznicy obrońcy (zbrojownia bez bełtów: 50%, #504).
+var bolt_fire_percent := 100
 ## Zbadane technologie stron (#12; klucz Side → {kod: true}), które działają w bitwie: A1 Hartowane
 ## topory, A2 Łuk kompozytowy, A7 Strzemię, O2 Zaostrzone pale, O3 Fosa z kolcami. Ustawia je
 ## apply_research() przed startem.
@@ -1225,7 +1228,7 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 		var bonus := station_range_bonus(st.kind) if st != null else 0
 		if shield != enemy and _in_range(f, shield.x, shield.y, range_of(f) + bonus):
 			enemy = shield
-	f.cooldown = reload_ticks(f.unit)
+	f.cooldown = reload_of(f)
 	if BattleConfig.AREA_UNITS.has(f.unit):
 		_area_hit(f, enemy.cell())  # Perriera i Mangonela (#105): obszar 3×3 wokół celu
 		return
@@ -1239,6 +1242,28 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 	f.charged = true
 	if range_of(f) >= BattleConfig.RANGED_MIN_RANGE:
 		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
+
+
+## Amunicja obrońcy ze zbrojowni na starcie bitwy (#504): bez strzał wieże, donżon i łucznicy, a bez
+## bełtów Kusznicy strzelają NO_ARROWS_FIRE_PERCENT% tempa. Null (zamek-bot) zostawia pełne tempo.
+func set_ammo(goods: Goods) -> void:
+	arrow_fire_percent = goods.fire_rate_percent() if goods != null else 100
+	bolt_fire_percent = goods.bolt_fire_rate_percent() if goods != null else 100
+
+
+## Ticki między uderzeniami wojownika `f`: reload_ticks(), a dla strzelca obrońcy bez amunicji w zbrojowni
+## odpowiednio dłużej (arrow_fire_percent / bolt_fire_percent, #504). Atakujący płaci amunicję przy rekrutacji.
+func reload_of(f: Fighter) -> int:
+	var ticks := reload_ticks(f.unit)
+	if f.side != Side.DEFENDER:
+		return ticks
+	var percent := 100
+	if BattleConfig.ARROW_UNITS.has(f.unit):
+		percent = arrow_fire_percent
+	elif BattleConfig.BOLT_UNITS.has(f.unit):
+		percent = bolt_fire_percent
+	@warning_ignore("integer_division")
+	return ticks * 100 / maxi(1, percent)
 
 
 ## Ticki między uderzeniami jednostki `unit`: ATTACK_COOLDOWN_TICKS, a dla wolno przeładowujących
@@ -1313,7 +1338,7 @@ func _behind_shields(target: Fighter) -> bool:
 func _strike_structure(f: Fighter, s: Structure) -> void:
 	if f.cooldown > 0:
 		return
-	f.cooldown = reload_ticks(f.unit)
+	f.cooldown = reload_of(f)
 	if BattleConfig.AREA_UNITS.has(f.unit):
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
 		return
@@ -2093,7 +2118,7 @@ func _order_feint(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 			approach.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 
 
-## Wybicie wyłomu (#459, ADR 0048): Perriera, Mangonela i Trebusz idą na swoją kratkę postoju (jak w Ostrzale: od strony
+## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela i Trebusz idą na swoją kratkę postoju (jak w Ostrzale: od strony
 ## wejścia, na pełny zasięg od odcinka) i biją tylko wskazany odcinek wału, palisady, Pomostu albo bramę, także Mangonela,
 ## bez strzałów w jednostki (obszar 3×3 Perriery i Mangoneli zostaje). Upadek odcinka to wykonane zadanie, a potem machiny
 ## wybierają cele jak bez rozkazu. Bez odcinka muru na celu albo dla innej jednostki (np. zmieniony klient): Szturm
@@ -2913,7 +2938,7 @@ func _tower_act(s: Structure) -> void:
 		if _dist2(cx, cy, shield.x, shield.y) <= r * r:
 			best = shield
 	@warning_ignore("integer_division")
-	s.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS * 100 / maxi(1, tower_fire_percent)
+	s.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS * 100 / maxi(1, arrow_fire_percent)
 	var dmg := BattleConfig.TOWER_ATTACK
 	if _fire_arrows_near(s.rect.get_center()):
 		@warning_ignore("integer_division")
