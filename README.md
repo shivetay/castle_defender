@@ -823,6 +823,14 @@ w sekcji „Następny etap”.
   1/5 epoki II (narastająco 6) za 1020 Dr, 510 Ka i 170 Ży, więc wymaga Dworu w epoce II i Magazynu.
   Daje +4/8/12/16/20% całej produkcji żywności (liczy się jeden Młyn, ruina 75% premii). Grafika
   w `scripts/gfx/age_ii_building_art.gd` w palecie epoki II.
+- **Pomost strzelecki** (#389, ADR 0043, liczby tymczasowe): kratka 1×1 epoki I w Umocnieniach (za Wieżą), bez
+  technologii. Stawia się go tylko na gotowym odcinku Wału ziemnego, który znika (koszt wału nie wraca); gdzie indziej
+  HUD mówi „Pomost stawiasz na gotowym wale ziemnym”. To odcinek linii muru: blokuje drogę, łączy się z wałem,
+  palisadą, bramą i wieżą, a jego zawalenie to wyłom. Sam nie strzela; na jego kratce stoi 2 strzelców (na wale 1)
+  z +1 zasięgu i 60% obrażeń od strzał, w Obronie odcinka i Obronie murów, a piechota z Obroną murów na nim nie
+  staje. Poziom daje wytrzymałość jak wał (do 15), siła celu PvP jak wał. Koszt 30 Dr i 10 Ży, 20 s, czas jak
+  umocnienia. Rysunek: wał z maską sąsiadów i drewniany pomost, 5 poziomów i 4 stany. Wieża drewniana zostaje
+  w epoce I bez przebudowy z Pomostu. Migracja `archer_platform` uczy serwer rodzaju 40 (koszt, czas, siła).
 - **Targ i sklep** (#408, ADR 0014): Targ (4×4) stoi od startu przy Dworze, jeden, bez poziomów, rozbiórki
   i produkcji; stary zapis dostaje go przy wczytaniu, a bez wolnego 4×4 HUD prosi „Zrób miejsce 4×4 na Targ”
   i Targ staje sam po zwolnieniu miejsca. W bitwie jest przeszkodą bez wytrzymałości (nie cel). Karta Targu
@@ -1171,7 +1179,9 @@ zamku z serwera; dlatego przy wydaniu klienta z #262 `min_code` podnosi się od 
 Życie w zamku (#36) jest w kodzie; płynność na słabszym telefonie (próg 30 FPS) i czytelność nocy
 zostają do ręcznego testu. Pozostałe budynki MVP z #35 są w kodzie (Fosa sucha, Kopiec, Pole i spichlerz, Studnia, Kamieniołom,
 Wieża sygnałowa); migracja `farm_food` jest na projekcie. Sklep w Targu z darmowymi ofertami (#408, część #174)
-jest w kodzie; panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy i reklamy zostają w #174 i #33. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, migracja `mill` czeka na wgranie na projekt przed wydaniem klienta (bez niej serwer odrzuci zapis z Młynem jako budynek bez technologii i z nieznanym G5); dalej Pomost strzelecki (#389), Częstokół (#390), Kaplica (#391) i zasięg Domu zwiadowców (#392). Donżon strzela jak wieża,
+jest w kodzie; panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy i reklamy zostają w #174 i #33. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, migracja `mill` czeka na wgranie na projekt przed wydaniem klienta (bez niej serwer odrzuci zapis z Młynem jako budynek bez technologii i z nieznanym G5); Pomost strzelecki (#389) jest w kodzie, a migracja `archer_platform` jest na projekcie `castle_defender`
+(01.12.2026, za zgodą właścicielki, numer w historii jak w pliku); dalej Częstokół (#390), Kaplica (#391) i zasięg
+Domu zwiadowców (#392). Donżon strzela jak wieża,
 gdy stoją na nim strzelcy obrońcy, i nie ma już ulepszeń; z wieży i donżonu strzelcy sięgają dalej (#232).
 Etap 11 (#133) zaczynają generałowie (#31) w kodzie. Migracje `attack_general` i `general_budget` oraz nowe wersje Edge Functions
 `launch_attack` i `attack_replay` czekają na wgranie na projekt **przed** wydaniem klienta: wdrożona

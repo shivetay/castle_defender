@@ -26,7 +26,7 @@ static func image_size(kind: int, vertical: bool = false, cells: Vector2i = Vect
 ## Obrys rysunku w kratkach: `cells`, gdy podany, a bez niego rozmiar rodzaju. Umocnienia i brama
 ## zawsze mają rozmiar rodzaju (ich rysunek łączy się z sąsiadami).
 static func footprint(kind: int, cells: Vector2i = Vector2i.ZERO) -> Vector2i:
-	if cells.x <= 0 or cells.y <= 0 or BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.GATE:
+	if cells.x <= 0 or cells.y <= 0 or BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE:
 		return BuildingTypes.size_of(kind)
 	return cells
 
@@ -39,7 +39,7 @@ enum Lean { NONE, NORTH, EAST, SOUTH, WEST }
 ## Czy rodzaj rysuje się jako przybudówka, gdy przylega do muru: chata drwala i warsztaty (Dwór,
 ## donżon, wieża, brama, pole lnu, umocnienia i budynki z #35 mają własny kształt).
 static func can_lean(kind: int) -> bool:
-	return not (BuildingTypes.is_wall(kind) or kind in [
+	return not (BuildingTypes.is_wall_line(kind) or kind in [
 			BuildingTypes.Kind.GATE, BuildingTypes.Kind.TOWER, BuildingTypes.Kind.MANOR, BuildingTypes.Kind.KEEP,
 			BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.WATCHTOWER] or has_own_art(kind))
 
@@ -107,6 +107,8 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	match kind:
 		BuildingTypes.Kind.RAMPART:
 			_draw_rampart(img, lv, mask, state)
+		BuildingTypes.Kind.PLATFORM:
+			_draw_platform(img, lv, mask, state)
 		BuildingTypes.Kind.PALISADE:
 			_draw_palisade(img, lv, mask, state)
 		BuildingTypes.Kind.GATE:
@@ -235,7 +237,7 @@ static func _edge(f: PackedByteArray, mask: int, t: int, x: int, y: int) -> int:
 
 ## Grubość odcinka umocnienia na ziemi w pikselach. Mur kurtynowy (Palisada od poziomu 11) jest gruby jak wał.
 static func wall_thickness(kind: int, level: int = 0) -> int:
-	if kind == BuildingTypes.Kind.RAMPART or AgeIiiBuildingArt.draws(kind, level):
+	if kind == BuildingTypes.Kind.RAMPART or kind == BuildingTypes.Kind.PLATFORM or AgeIiiBuildingArt.draws(kind, level):
 		return AgeIiiBuildingArt.WALL_T
 	return 2
 
@@ -293,6 +295,37 @@ static func _draw_rampart(img: Image, level: int, mask: int, state: int) -> void
 			PixelCanvas.px(img, x, y, col)
 			if state == BuildingTypes.State.BREACHED and _breached(kind, x, y):
 				_breach_pixel(img, kind, x, y)
+
+
+## Pomost strzelecki (#389, ADR 0043) z góry: wał ziemny z maską sąsiadów (nasyp jak wał do poziomu 3), a na
+## jego koronie drewniany pomost z desek w poprzek. Rysunek ma 5 poziomów epoki I, a dalej poziom 5 (zostaje
+## drewniany). Poziomy: 1 wąski pomost z desek, 2 pomost na całą koronę, 3 słupki w rogach, 4 balustrada
+## dookoła, 5 proporzec na słupku.
+static func _draw_platform(img: Image, level: int, mask: int, state: int) -> void:
+	_draw_rampart(img, mini(level, 3), mask, state)
+	var deck := Rect2i(2, 2, 4, 4) if level == 1 else Rect2i(1, 1, 6, 6)
+	for y in range(deck.position.y, deck.end.y):
+		for x in range(deck.position.x, deck.end.x):
+			# deski w poprzek: jasna krawędź od północy, szpara co drugą deskę
+			var col := Palette.WOOD[3] if y == deck.position.y else (Palette.WOOD[2] if y % 2 == 0 else Palette.WOOD[1])
+			if x == deck.end.x - 1 or y == deck.end.y - 1:
+				col = Palette.WOOD[0]
+			PixelCanvas.px(img, x, y, col)
+	if level >= 4:
+		# balustrada: belka po obwodzie pomostu, jasna od północy i zachodu
+		for i in range(deck.position.x, deck.end.x):
+			PixelCanvas.px(img, i, deck.position.y, Palette.WOOD[3])
+			PixelCanvas.px(img, i, deck.end.y - 1, Palette.WOOD[0])
+		for i in range(deck.position.y, deck.end.y):
+			PixelCanvas.px(img, deck.position.x, i, Palette.WOOD[3])
+			PixelCanvas.px(img, deck.end.x - 1, i, Palette.WOOD[0])
+	if level >= 3:
+		for c: Vector2i in [deck.position, Vector2i(deck.end.x - 1, deck.position.y),
+				Vector2i(deck.position.x, deck.end.y - 1), deck.end - Vector2i.ONE]:
+			PixelCanvas.px(img, c.x, c.y, Palette.EARTH[0])  # wierzch słupka
+	if level >= 5:
+		PixelCanvas.px(img, deck.end.x - 2, deck.position.y, Palette.ACCENT)
+		PixelCanvas.px(img, deck.end.x - 3, deck.position.y, Palette.ACCENT)
 
 
 ## Palisada z góry: wierzchy pali 2 px grubości, jasna strona od północy albo zachodu.
@@ -926,7 +959,7 @@ static func _draw_site(img: Image, kind: int, mask: int) -> void:
 ## odcinkami muru, więc obrys rysowałby kreskę na styku: one go nie mają. Fosa sucha (#35) i wodna (#446) też nie,
 ## bo sąsiednie odcinki fosy tworzą jeden rów.
 static func has_outline(kind: int) -> bool:
-	return not (BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER
+	return not (BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER
 			or BuildingTypes.is_moat(kind))
 
 
@@ -997,7 +1030,7 @@ static func shadow_image(img: Image, offset: Vector2i) -> Image:
 static func shadow_offset(kind: int) -> Vector2i:
 	if BuildingTypes.is_moat(kind):
 		return Vector2i.ZERO  # rów nie rzuca cienia (#35, #446)
-	if BuildingTypes.is_wall(kind) or kind in [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM,
+	if BuildingTypes.is_wall_line(kind) or kind in [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MARKET]:
 		return Vector2i(1, 1)
 	if kind in [BuildingTypes.Kind.TOWER, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.WATCHTOWER,
@@ -1023,7 +1056,8 @@ static func _apply_state(img: Image, kind: int, state: int, mask: int, level: in
 				_carve_breach(img, kind)
 			_draw_cracks(img, kind)
 		BuildingTypes.State.RUBBLE:
-			if BuildingTypes.is_wall(kind):
+			# Pomost strzelecki (#389) leży w linii wału, więc jego gruz też łączy się z sąsiadami
+			if BuildingTypes.is_wall_line(kind):
 				_wall_rubble(img, kind, mask, level)
 			else:
 				_building_rubble(img, kind, stone)

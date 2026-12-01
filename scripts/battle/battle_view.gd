@@ -26,6 +26,8 @@ const ROW := BAR_H + BADGE + BAR_H + 1
 const SETTLE_FRAMES := 20
 ## Kropka jednostki: 2×2 px w kolorze strony.
 const DOT := 2
+## Pomost strzelecki (#389): o tyle pikseli w bok rysuje się każdy z dwóch strzelców na jego kratce.
+const PLATFORM_DOT_SHIFT := 1
 
 var battle: Battle
 var running := true
@@ -84,9 +86,10 @@ func _draw() -> void:
 	if battle == null:
 		return
 	effects.draw(self, battle, fx_tick)
+	var on_platform: Dictionary[int, int] = {}
 	for f in battle.fighters:
 		if f.alive():
-			var p := dot_origin(f.x, f.y)
+			var p := dot_origin(f.x, f.y) + platform_offset(battle, f, on_platform)
 			draw_rect(Rect2(p.x, p.y, DOT, DOT), side_color(f.side))
 	var squads: Array[Dictionary] = []
 	var sides: Array[int] = []
@@ -97,6 +100,18 @@ func _draw() -> void:
 	var origins := layout(squads, _rows, _free)
 	for i in squads.size():
 		draw_squad(self, squads[i], sides[i], origins[i])
+
+
+## Przesunięcie kropki strzelca na Pomoście strzeleckim (#389): dwaj strzelcy stoją w tej samej kratce, więc
+## pierwszy (w kolejności bitwy) rysuje się o PLATFORM_DOT_SHIFT px w lewo, drugi w prawo. `seen` liczy już
+## narysowanych na danym Pomoście. Tylko wygląd: symulacja trzyma obu w środku kratki.
+static func platform_offset(b: Battle, f: Battle.Fighter, seen: Dictionary[int, int]) -> Vector2i:
+	var s: Battle.Structure = b.structures.get(f.wall, null)
+	if s == null or s.kind != BuildingTypes.Kind.PLATFORM:
+		return Vector2i.ZERO
+	var n := int(seen.get(f.wall, 0))
+	seen[f.wall] = n + 1
+	return Vector2i(PLATFORM_DOT_SHIFT if n % 2 == 1 else -PLATFORM_DOT_SHIFT, 0)
 
 
 ## Lewy górny róg kropki jednostki w pozycji (`x`, `y`) w podjednostkach (całe piksele).

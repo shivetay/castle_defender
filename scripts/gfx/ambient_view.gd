@@ -269,7 +269,7 @@ static func patrol_paths(g: BuildGrid) -> Array[Array]:
 	var walls: Dictionary[Vector2i, bool] = {}
 	var order: Array[Vector2i] = []
 	for id in g.draw_order():
-		if BuildingTypes.is_wall(g.kinds[id]) and g.levels[id] >= 1:
+		if BuildingTypes.is_wall_line(g.kinds[id]) and g.levels[id] >= 1:
 			walls[g.buildings[id].position] = true
 			order.append(g.buildings[id].position)
 	var seen: Dictionary[Vector2i, bool] = {}

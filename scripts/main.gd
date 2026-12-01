@@ -35,6 +35,8 @@ const UPDATE_STORE_NOTE := "Nie udało się otworzyć sklepu"
 
 ## Komunikat, gdy Rybak nie styka się z wodą (#122).
 const WATER_HINT := "%s musi stać tuż przy rzece"
+## Pomost strzelecki (#389) staje tylko na gotowym odcinku Wału ziemnego.
+const PLATFORM_HINT := "Pomost stawiasz na gotowym wale ziemnym"
 ## Strzałka podglądu budowy na krawędzi mapy (#509).
 const PREVIEW_EDGE_MESSAGE := "Dalej jest już koniec mapy"
 const KEEP_NO_ROOM := "Brak miejsca na donżon: rozbierz coś obok Dworu"
@@ -1100,6 +1102,8 @@ func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 		return _tech_hint(p.kind)
 	if result == BuildQueue.Result.NO_PLACE and _lacks_water(p.anchor, p.kind):
 		return WATER_HINT % BuildingTypes.NAMES[p.kind]
+	if result == BuildQueue.Result.NO_PLACE and p.kind == BuildingTypes.Kind.PLATFORM:
+		return PLATFORM_HINT
 	return queue.message(result)
 
 
