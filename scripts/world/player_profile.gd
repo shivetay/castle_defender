@@ -223,8 +223,18 @@ static func write_sound(path: String, on: bool) -> Error:
 	return _write(path, {"sound": on})
 
 
+## Przełącznik „Raporty błędów” (#500, ADR 0048): domyślnie włączony.
+static func read_error_reports(path: String) -> bool:
+	return read(path).get("error_reports", true) != false
+
+
+static func write_error_reports(path: String, on: bool) -> Error:
+	return _write(path, {"error_reports": on})
+
+
 ## Pola profilu, które należą do telefonu, a nie do konta: zostają po utracie konta (#501).
-const DEVICE_KEYS: Array[String] = ["push_consent", "push_declined_s", "push_attacks", "push_build", "sound"]
+const DEVICE_KEYS: Array[String] = ["push_consent", "push_declined_s", "push_attacks", "push_build", "sound",
+		"error_reports"]
 
 
 ## Konta nie ma już na serwerze (#501, ADR 0034): profil traci seed, tożsamość, samouczek i datę

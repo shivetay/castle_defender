@@ -1067,6 +1067,11 @@ Gra wiąże konto gościa z Google tokenem ID z Credential Manager (wtyczka `Dun
 
 Supabase zapisuje w `auth.identities` e-mail i imię z konta Google; gra ich nie czyta. Polityka
 prywatności w Play musi o tym mówić.
+
+Raporty błędów z gry (#500, ADR 0048) wysyłają do Supabase komunikat i stos błędu, wersję gry, platformę
+i id konta. W formularzu „Bezpieczeństwo danych” w Play zaznacz *Informacje o aplikacji i jej działaniu →
+Dzienniki awarii / Diagnostyka*: zbierane, nieudostępniane, w celu *Funkcjonalność aplikacji*, z możliwością
+wyłączenia w grze. Przed wydaniem wgraj migrację `*_client_errors.sql` i funkcję `client_errors`.
 ## Testy
 
 Wymagają Godota 4.7.2 w PATH jako `godot`. Na Windows użyj `Godot_v4.7.2-stable_win64_console.exe` i Git Bash.
