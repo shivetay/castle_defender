@@ -1,4 +1,4 @@
-# ADR 0040: Pomost strzelecki: kratka wału z dwoma stanowiskami, bez przebudowy w Wieżę
+# ADR 0043: Pomost strzelecki: kratka wału z dwoma stanowiskami, bez przebudowy w Wieżę
 
 - **Status:** przyjęty
 - **Data:** 2026-11-30
@@ -55,7 +55,7 @@ Grillowanie #389 z 30.11.2026, właścicielka: „wszystko tak”.
   `on_rampart`, `replaces_walls`, `is_fort_anchor`), `BuildConfig`, `BattleConfig` (`PLATFORM_SLOTS`, wytrzymałość),
   `Battle` (`_station_slots`, `_wall_line`, `_wall_station`, `_breach_kind`), `DefensePlan` (`station_post`,
   `is_section`), `BattleResult`, `BattleView.platform_offset`, `Strength.FORTS`, `BuildingArt._draw_platform`.
-- Serwer: migracja `20261201160000_archer_platform.sql` (koszt, czas, siła umocnień) i pgTAP `archer_platform_test.sql`.
+- Serwer: migracja `20261201180000_archer_platform.sql` (koszt, czas, siła umocnień) i pgTAP `archer_platform_test.sql`.
   Położenia budynków serwer nie sprawdza (jak dotąd), więc spreparowany zapis z Pomostem bez wału daje najwyżej tyle,
   co uczciwy Pomost na wale. Wgranie na projekt po merge i za wyraźną zgodą właścicielki. Wydanie dostaje nowy
   `sim_version`, bo w bitwie stoi nowy rodzaj budynku.

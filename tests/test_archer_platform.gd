@@ -1,5 +1,5 @@
 extends TestCase
-## Pomost strzelecki (#389, ADR 0040): kratka 1×1 epoki I stawiana tylko na gotowym odcinku Wału ziemnego,
+## Pomost strzelecki (#389, ADR 0043): kratka 1×1 epoki I stawiana tylko na gotowym odcinku Wału ziemnego,
 ## który zastępuje (koszt wału nie wraca). Jest odcinkiem linii muru (blokuje drogę, łączy się z wałem,
 ## palisadą, bramą i wieżą), sam nie strzela, a na jego kratce staje 2 strzelców (na wale 1) z premią
 ## zasięgu wału. Piechota z Obroną murów na nim nie staje. Poziom daje tylko wytrzymałość (jak wał).
@@ -11,7 +11,7 @@ const T := DefensePlan.Task
 const C := RecruitmentConfig.UnitClass
 const SIDE := Battle.Side
 const T0 := 1_000_000
-const MIGRATION := "res://supabase/migrations/20261201160000_archer_platform.sql"
+const MIGRATION := "res://supabase/migrations/20261201180000_archer_platform.sql"
 
 
 func _rich() -> Economy:

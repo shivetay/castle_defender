@@ -48,7 +48,7 @@ enum Kind {
 	## Fosa wodna (#446, O10, ADR 0037): odcinek 1×1 od poziomu 11, przechodni jak Fosa sucha. Taran atakującego
 	## jej nie przejedzie, reszta atakujących idzie wpław wolniej (Battle).
 	WATER_MOAT,
-	## Pomost strzelecki (#389, ADR 0040): kratka 1×1 epoki I stawiana tylko na gotowym Wale ziemnym, który
+	## Pomost strzelecki (#389, ADR 0043): kratka 1×1 epoki I stawiana tylko na gotowym Wale ziemnym, który
 	## zastępuje. Odcinek linii muru (is_wall_line) z 2 stanowiskami strzelców; sam nie strzela.
 	PLATFORM,
 }
@@ -61,10 +61,11 @@ const SCOUT_HOUSE_S3_NAME := "Dom zwiadowców"
 ## zmieniają tylko rysunek.
 const AGE_III_NAMES: Dictionary[int, String] = {
 	Kind.PALISADE: "Mur kurtynowy", Kind.TOWER: "Baszta czworoboczna", Kind.GATE: "Brama z broną",
-	Kind.KEEP: "Donżon",
+	Kind.KEEP: "Donżon", Kind.MANOR: "Dom kasztelana",
 }
+## Dwór od poziomu 11 to Dom kasztelana (#447, ADR 0042): sama nazwa, rysunek zostaje.
 const AGE_III_SHORT_NAMES: Dictionary[int, String] = {
-	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon",
+	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon", Kind.MANOR: "Kasztelania",
 }
 ## Donżon w epoce II (od poziomu 6, ADR 0027): Wieża na kopcu. W epoce III Donżon (AGE_III_NAMES).
 const KEEP_AGE_II_NAME := "Wieża na kopcu"
@@ -174,7 +175,7 @@ static func short_name_of(kind: int, level: int = 0) -> String:
 
 ## Czy budynek jest z drewna (wszystko poza wałem ziemnym, polem lnu, fosą suchą i wodną, #446, kopcem, studnią,
 ## kamieniołomem, kopalnią rudy, #462, kuźnią, #463, płatnerzem, #464, i warsztatem kuszniczym, #465). Topór
-## i ogień działają mocniej na drewno (#15). Pomost strzelecki (#389, ADR 0040) stoi na wale i ma jego
+## i ogień działają mocniej na drewno (#15). Pomost strzelecki (#389, ADR 0043) stoi na wale i ma jego
 ## reguły: nie płonie, topór nie ma premii.
 static func is_wooden(kind: int) -> bool:
 	return not kind in [Kind.RAMPART, Kind.FLAX_FIELD, Kind.DRY_MOAT, Kind.MOUND, Kind.WELL, Kind.QUARRY,

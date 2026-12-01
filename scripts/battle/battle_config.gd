@@ -41,7 +41,7 @@ const LEVEL_HP_PERCENT: Array[int] = [100, 150, 220, 320, 450, 560, 680, 810, 95
 ## Mnożnik wytrzymałości rodzaju w procentach (domyślnie 100). TYMCZASOWE.
 const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.RAMPART: 150,
-	## Pomost strzelecki (#389, ADR 0040): wytrzymałość jak wał, który zastępuje.
+	## Pomost strzelecki (#389, ADR 0043): wytrzymałość jak wał, który zastępuje.
 	BuildingTypes.Kind.PLATFORM: 150,
 	BuildingTypes.Kind.GATE: 200,
 	BuildingTypes.Kind.TOWER: 250,
@@ -60,7 +60,7 @@ const HOLD_RADIUS := 4
 ## Stanowisko na murze (#20): strzelec na wale albo palisadzie ma +1 kratkę zasięgu i dostaje 60%
 ## obrażeń od strzał (−40%), a wręcz dosięgnie go tylko atakujący po drabinie. TYMCZASOWE.
 const WALL_RANGE_BONUS := 1
-## Pomost strzelecki (#389, ADR 0040): tylu strzelców staje na jego kratce (na wale i palisadzie 1), na każdym
+## Pomost strzelecki (#389, ADR 0043): tylu strzelców staje na jego kratce (na wale i palisadzie 1), na każdym
 ## poziomie tak samo. Mają premię zasięgu i osłonę jak na wale.
 const PLATFORM_SLOTS := 2
 ## Strzelec na wieży drewnianej albo na donżonie (#232) ma +2 kratki zasięgu (wyżej niż mur) i ochronę
@@ -113,6 +113,9 @@ const RANGED_MIN_RANGE := 3
 const SHIELD_WALL_PERCENT := 60
 ## Jednostki ze ścianą tarcz: Tarczownik i jego następca Pawężnik z pawężą (#466, ADR 0038).
 const SHIELD_WALL_UNITS: Array[int] = [UnitTypes.Unit.SHIELDBEARER, UnitTypes.Unit.PAVISIER]
+## Wolne przeładowanie (#467, ADR 0041): te jednostki uderzają co SLOW_RELOAD_PERCENT% ATTACK_COOLDOWN_TICKS.
+const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN]
+const SLOW_RELOAD_PERCENT := 200
 ## Drużynnik w przeszywanicy: −25% obrażeń wręcz.
 const GAMBESON_MELEE_PERCENT := 75
 ## Kopijnik: szarża, ×2 obrażeń w pierwszym uderzeniu.

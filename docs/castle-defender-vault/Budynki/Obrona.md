@@ -9,9 +9,9 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Palisada | I | prosty mur, płonie od ognia | — |
 | Brama drewniana | I | wejście, słaby punkt | — |
 | Komenda umocnień | I | Sprawdź szczelność pierścienia (~1 min), czerwone luki, Domknij wskazaną lukę; wymaga O2 | — |
-| Pomost strzelecki | I | kratka 1×1 tylko na gotowym Wale ziemnym, który zastępuje; odcinek linii muru z 2 stanowiskami strzelców (+1 zasięgu jak z wału), sam nie strzela, piechota na nim nie staje; poziom daje wytrzymałość jak wał, bez technologii ([[ADR/0040-pomost-strzelecki-kratka-walu\|ADR 0040]], #389) | — |
+| Pomost strzelecki | I | kratka 1×1 tylko na gotowym Wale ziemnym, który zastępuje; odcinek linii muru z 2 stanowiskami strzelców (+1 zasięgu jak z wału), sam nie strzela, piechota na nim nie staje; poziom daje wytrzymałość jak wał, bez technologii ([[ADR/0043-pomost-strzelecki-kratka-walu\|ADR 0043]], #389) | — |
 | Kopiec (motte) | II | podwyższa wieżę: wieża albo donżon przy Kopcu +1 kratka zasięgu (od poz. 3: +2, od II.4: +3, [[ADR/0013-premie-szkolenia-fosy-i-kopca-w-epoce-ii|ADR 0013]]), strzelcy na Kopcu +1; wymaga O1 (#35) | — |
-| Wieża drewniana | I | strzały w promieniu; bez przebudowy z Pomostu strzeleckiego ([[ADR/0040-pomost-strzelecki-kratka-walu\|ADR 0040]]) | — |
+| Wieża drewniana | I | strzały w promieniu; bez przebudowy z Pomostu strzeleckiego ([[ADR/0043-pomost-strzelecki-kratka-walu\|ADR 0043]]) | — |
 | Częstokół | II | rani konnicę | — |
 | Mur kurtynowy | III | mocny mur kamienny (od poz. 11, z Palisady) | Palisada (ta sama budowla) |
 | Baszta czworoboczna | III | wieża na murze, kusznicy (od poz. 11, z Wieży) | Wieża drewniana (ta sama budowla) |

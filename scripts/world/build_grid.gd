@@ -111,7 +111,7 @@ func _is_road(c: Vector2i) -> bool:
 
 
 ## Czy budynek `kind` może zastąpić budynek `occupant` stojący na jego miejscu: brama i wieża zastępują
-## odcinki wału i palisady, a Pomost strzelecki (#389, ADR 0040) tylko gotowy Wał ziemny.
+## odcinki wału i palisady, a Pomost strzelecki (#389, ADR 0043) tylko gotowy Wał ziemny.
 func _replaceable(kind: int, occupant: int) -> bool:
 	if not kinds.has(occupant):
 		return false

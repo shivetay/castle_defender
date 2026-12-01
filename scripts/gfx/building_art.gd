@@ -297,7 +297,7 @@ static func _draw_rampart(img: Image, level: int, mask: int, state: int) -> void
 				_breach_pixel(img, kind, x, y)
 
 
-## Pomost strzelecki (#389, ADR 0040) z góry: wał ziemny z maską sąsiadów (nasyp jak wał do poziomu 3), a na
+## Pomost strzelecki (#389, ADR 0043) z góry: wał ziemny z maską sąsiadów (nasyp jak wał do poziomu 3), a na
 ## jego koronie drewniany pomost z desek w poprzek. Rysunek ma 5 poziomów epoki I, a dalej poziom 5 (zostaje
 ## drewniany). Poziomy: 1 wąski pomost z desek, 2 pomost na całą koronę, 3 słupki w rogach, 4 balustrada
 ## dookoła, 5 proporzec na słupku.

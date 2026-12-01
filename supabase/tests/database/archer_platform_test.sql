@@ -1,4 +1,4 @@
--- Testy Pomostu strzeleckiego (#389, ADR 0040, migracja `*_archer_platform.sql`), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy Pomostu strzeleckiego (#389, ADR 0043, migracja `*_archer_platform.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: Pomost (rodzaj 40) kosztuje i buduje się od poziomu 1 z krzywej gry, czas liczy jak umocnienia, a do siły
 -- obrony wchodzi jak wał. Te same liczby liczy `tests/test_archer_platform.gd`. Właściciel zapisuje swój zamek
 -- z Pomostem, obcy gracz cudzego nie zmieni, a gracz nie woła funkcji serwera. Testy biegną też na projekcie

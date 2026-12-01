@@ -1,4 +1,4 @@
--- #389: Pomost strzelecki (ADR 0040), kratka 1×1 epoki I na Wale ziemnym.
+-- #389: Pomost strzelecki (ADR 0043), kratka 1×1 epoki I na Wale ziemnym.
 --
 -- Pomost strzelecki (PLATFORM = 40) stawia się od poziomu 1, bez technologii, i ulepsza do 15 jak wał. Gracz stawia go
 -- na gotowym odcinku Wału ziemnego, który znika (koszt wału nie wraca). W bitwie to odcinek linii muru z dwoma
@@ -11,7 +11,7 @@
 -- - czas poziomu 1 (`private.build_time_ms`, wersja z `*_water_moat.sql`); Pomost liczy czas jak umocnienia:
 --   BASE_TIME_S = [5, 10, 30, 60, 45, 0, 40, 50, 60, 50, 40, 60, 50, 60, 45, 30, 40, 60, 60, 75, 70, 90, 70, 0, 60, 45, 5, 60, 40, 30, 50, 50, 50, 0, 45, 50, 55, 60, 55, 10, 20]
 --   FORT_KINDS = [0, 1, 26, 2, 39, 40]
--- - siła umocnień (`private.defense_strength`, wersja z `*_halberdier_pavisier.sql`), wagi wału, palisady, bramy,
+-- - siła umocnień (`private.defense_strength`, wersja z `*_crossbowman.sql`), wagi wału, palisady, bramy,
 --   wieży i Pomostu (Strength.FORTS) po 15 poziomów; Pomost jak wał:
 --   FORT_POWER = [3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 2, 3, 4, 6, 9, 11, 13, 16, 19, 22, 25, 28, 32, 36, 40, 4, 6, 8, 12, 18, 22, 27, 32, 38, 44, 50, 57, 64, 72, 80, 23, 25, 29, 34, 40, 46, 52, 58, 65, 73, 81, 89, 98, 108, 118, 3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60]
 -- Technologii (`private.locked_new_building`) ani poziomu startowego (`private.build_paid`, `private.build_need_ms`,
@@ -72,7 +72,7 @@ as $$
   end
 $$;
 
--- Siła obrony zamku (Strength.defense) jak w `*_halberdier_pavisier.sql`, z Pomostem strzeleckim w umocnieniach.
+-- Siła obrony zamku (Strength.defense) jak w `*_crossbowman.sql`, z Pomostem strzeleckim w umocnieniach.
 create or replace function private.defense_strength(p_castle jsonb, p_layout jsonb)
 returns integer
 language plpgsql
@@ -80,8 +80,8 @@ immutable
 set search_path = ''
 as $$
 declare
-  unit_power constant integer[] := array[11, 8, 7, 11, 5, 0, 15, 11, 16, 8, 25, 50, 5, 6, 4, 0, 13, 16];
-  garrison_power constant integer[] := array[12, 9, 7, 13, 6, 0, 16, 12, 18, 9, 27, 56, 5, 7, 5, 0, 15, 17];
+  unit_power constant integer[] := array[11, 8, 7, 11, 5, 0, 15, 11, 16, 8, 25, 50, 5, 6, 4, 0, 13, 16, 12];
+  garrison_power constant integer[] := array[12, 9, 7, 13, 6, 0, 16, 12, 18, 9, 27, 56, 5, 7, 5, 0, 15, 17, 13];
   trap_power constant integer[] := array[6, 4, 4, 4, 7];
   fort_power constant integer[] := array[3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 2, 3, 4, 6, 9, 11, 13, 16, 19, 22, 25, 28, 32, 36, 40, 4, 6, 8, 12, 18, 22, 27, 32, 38, 44, 50, 57, 64, 72, 80, 23, 25, 29, 34, 40, 46, 52, 58, 65, 73, 81, 89, 98, 108, 118, 3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60];
   castle jsonb := case when jsonb_typeof(p_castle) = 'object' then p_castle else '{}'::jsonb end;
@@ -119,7 +119,7 @@ begin
         then castle -> 'recruitment' -> 'squads' else '[]'::jsonb end) with ordinality as e(v, ord)
       where case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 3 else false end
         and private.json_trunc_int(e.v -> 0) > 0
-        and private.json_trunc_int(e.v -> 1) between 0 and 17
+        and private.json_trunc_int(e.v -> 1) between 0 and 18
         and private.json_trunc_int(e.v -> 2) is not null
       order by private.json_trunc_int(e.v -> 0), e.ord
     ) s

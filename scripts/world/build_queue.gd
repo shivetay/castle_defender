@@ -1,19 +1,22 @@
 class_name BuildQueue
 extends RefCounted
-## Kolejka budowy: jeden budowniczy pracuje nad pierwszym zleceniem, a do MAX_WAITING czeka.
+## Kolejka budowy: jeden budowniczy pracuje nad pierwszym zleceniem, a do MAX_WAITING czeka, plus miejsca
+## dokupione za złoto (`extra_slots`, #447, ADR 0042).
 ## Koszt pobiera się przy zleceniu, a anulowanie oddaje go w całości. Nowy budynek od razu
 ## zajmuje kratki jako plac budowy (poziom 0). Zlecenia kończą się kolejno w czasie zegarowym,
 ## więc budowa idzie dalej, gdy gra jest w tle, a po powrocie nadrabia wszystko po kolei.
 ## Ekonomia liczy się odcinkami: ukończona chata produkuje więcej dopiero od chwili ukończenia.
 
 ## NO_GOLD (#371): materiały są, ale brakuje złota na dopłatę do odcinka 2 albo 3 kratek.
+## SLOTS_MAX i NO_GOLD_SLOT: zakup miejsca kolejki (#447) po limicie albo bez złota.
 enum Result { OK, QUEUE_FULL, NO_RESOURCES, MAX_LEVEL, NEEDS_MANOR, ALREADY_QUEUED, NO_PLACE, NOT_FOUND, NEEDS_TECH, TRAP,
-		NO_GOLD }
+		NO_GOLD, SLOTS_MAX, NO_GOLD_SLOT }
 
 ## Komunikaty dla gracza (indeks = Result).
 const MESSAGES: Array[String] = ["", "Kolejka budowy pełna", "Brak surowców", "Najwyższy poziom",
 		"Najpierw ulepsz Dwór", "Ten budynek już czeka w kolejce", "Tu nie można budować", "Brak budynku",
-		"Najpierw zbadaj technologię", "Tu stoi pułapka", "Za mało złota na dłuższy odcinek"]
+		"Najpierw zbadaj technologię", "Tu stoi pułapka", "Za mało złota na dłuższy odcinek",
+		"Kolejka ma już wszystkie miejsca", "Za mało złota na miejsce w kolejce"]
 
 
 class Order:
@@ -40,14 +43,39 @@ class Order:
 
 ## Zlecenia w kolejności wykonania. Pierwsze jest w budowie.
 var orders: Array[Order] = []
+## Miejsca czekające dokupione za złoto (0..BuildConfig.MAX_EXTRA_SLOTS, #447). Zostają na stałe.
+var extra_slots := 0
 ## Id budynku postawionego przez ostatnie udane order_build().
 var placed_id := 0
 ## Rodzaj pułapki (TrapConfig.Kind), przez którą ostatnie order_build() zwróciło TRAP (#341), inaczej -1.
 var blocking_trap := -1
 
 
+## Ile zleceń mieści kolejka: budowniczy, czekające i dokupione miejsca.
+func capacity() -> int:
+	return BuildConfig.BUILDERS + BuildConfig.MAX_WAITING + extra_slots
+
+
 func is_full() -> bool:
-	return orders.size() >= BuildConfig.BUILDERS + BuildConfig.MAX_WAITING
+	return orders.size() >= capacity()
+
+
+## Cena następnego miejsca kolejki albo -1, gdy kupiono już wszystkie.
+func next_slot_price() -> int:
+	return BuildConfig.slot_price(extra_slots)
+
+
+## Kupuje jedno miejsce czekające za złoto (#447, ADR 0042): całą cenę albo nic.
+func buy_slot(economy: Economy) -> Result:
+	var price := next_slot_price()
+	if price < 0:
+		return Result.SLOTS_MAX
+	var cost: Array[int] = [0, 0, 0, 0]
+	cost[EconomyConfig.Res.GOLD] = price
+	if not economy.spend(cost):
+		return Result.NO_GOLD_SLOT
+	extra_slots += 1
+	return Result.OK
 
 
 func order_for(building_id: int) -> Order:
@@ -67,6 +95,29 @@ func has_order(building_id: int) -> bool:
 ## `vertical`) jednym zleceniem: materiały i czas ×długość plus złoto (BuildConfig.segment_cost).
 func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_ms: int,
 		research: Research = null, length: int = 1, vertical: bool = false) -> Result:
+	var check := check_build(grid, economy, c, kind, research, length, vertical)
+	if check != Result.OK:
+		return check
+	var level := BuildConfig.start_level(kind)
+	if BuildingTypes.is_wall(kind) and length > 1:
+		return _order_segment(grid, economy, c, kind, level, now_ms, length, vertical)
+	var cost := BuildConfig.cost(kind, level)
+	if not economy.spend(cost):
+		return Result.NO_RESOURCES
+	placed_id = grid.place_kind(c, kind, 0, true)
+	if placed_id == 0:
+		# bezpiecznik: placement_for i place_kind powinny się zgadzać, ale koszt nie może przepaść
+		for res in cost.size():
+			economy.add(res, cost[res])
+		return Result.NO_PLACE
+	_append(placed_id, kind, level, cost, now_ms, grid.ruler_perk)
+	return Result.OK
+
+
+## Sprawdza zlecenie order_build() z tymi samymi argumentami, nic nie pobierając i niczego nie stawiając
+## (podgląd budowy, #509, ADR 0040). Ustawia blocking_trap jak order_build().
+func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
+		research: Research = null, length: int = 1, vertical: bool = false) -> Result:
 	placed_id = 0
 	blocking_trap = -1
 	if not BuildConfig.is_unlocked(kind, research):
@@ -78,7 +129,15 @@ func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_
 	if is_full():
 		return Result.QUEUE_FULL
 	if BuildingTypes.is_wall(kind) and length > 1:
-		return _order_segment(grid, economy, c, kind, level, now_ms, length, vertical)
+		if grid.segment_cells(c, kind, length, vertical).is_empty():
+			blocking_trap = grid.segment_trap(c, length, vertical)
+			return Result.TRAP if blocking_trap >= 0 else Result.NO_PLACE
+		var segment := BuildConfig.segment_cost(kind, level, length)
+		if not economy.can_afford(segment):
+			var materials := segment.duplicate()
+			materials[EconomyConfig.Res.GOLD] = 0
+			return Result.NO_GOLD if economy.can_afford(materials) else Result.NO_RESOURCES
+		return Result.OK
 	# gracz stawia: budynek przykleja się do pobliskiej linii umocnień (#149)
 	var rect := grid.placement_for(c, kind, true)
 	if rect == Rect2i():
@@ -89,16 +148,8 @@ func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_
 	for wall in grid.walls_under(rect):
 		if has_order(wall):
 			return Result.NO_PLACE
-	var cost := BuildConfig.cost(kind, level)
-	if not economy.spend(cost):
+	if not economy.can_afford(BuildConfig.cost(kind, level)):
 		return Result.NO_RESOURCES
-	placed_id = grid.place_kind(c, kind, 0, true)
-	if placed_id == 0:
-		# bezpiecznik: placement_for i place_kind powinny się zgadzać, ale koszt nie może przepaść
-		for res in cost.size():
-			economy.add(res, cost[res])
-		return Result.NO_PLACE
-	_append(placed_id, kind, level, cost, now_ms, grid.ruler_perk)
 	return Result.OK
 
 
@@ -360,7 +411,7 @@ func progress_permille(building_id: int, now_ms: int) -> int:
 
 
 ## Stan do zapisu: zlecenia w kolejności, każde z kosztem, czasem i początkiem pracy, tak jak
-## zostały zlecone (późniejsza zmiana BuildConfig nie zmienia obiecanych zleceń).
+## zostały zlecone (późniejsza zmiana BuildConfig nie zmienia obiecanych zleceń), i dokupione miejsca.
 func save_data() -> Dictionary:
 	var list: Array = []
 	for o in orders:
@@ -369,13 +420,15 @@ func save_data() -> Dictionary:
 		if not o.extra_ids.is_empty():
 			entry["extra_ids"] = o.extra_ids.duplicate()
 		list.append(entry)
-	return {"orders": list}
+	return {"orders": list, "extra_slots": extra_slots}
 
 
 ## Wczytuje zlecenia z save_data(). Zlecenie budynku, którego nie ma w siatce, jest pomijane.
 ## Pierwsze zlecenie zawsze ma początek pracy, a kolejne czekają. Zwraca liczbę pominiętych.
 func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 	orders.clear()
+	# miejsca przed zleceniami: od nich zależy, ile zleceń się zmieści
+	extra_slots = clampi(int(d.get("extra_slots", 0)), 0, BuildConfig.MAX_EXTRA_SLOTS)
 	var skipped := 0
 	for entry: Variant in d.get("orders", []) as Array:
 		var e := entry as Dictionary

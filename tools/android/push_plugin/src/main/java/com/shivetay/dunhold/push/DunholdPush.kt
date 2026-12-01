@@ -38,7 +38,7 @@ class DunholdPush(godot: Godot) : GodotPlugin(godot) {
         const val CHANNEL_ATTACKS = "attacks"
         const val CHANNEL_BUILD = "build"
         /** Najwięcej zaplanowanych powiadomień o budowie (kolejka: 1 w budowie + 3 czekające). */
-        const val BUILD_SLOTS = 4
+        const val BUILD_SLOTS = 8
     }
 
     private var initialized = false
@@ -134,7 +134,7 @@ class DunholdPush(godot: Godot) : GodotPlugin(godot) {
     }
 
     /**
-     * Lokalne powiadomienie o końcu budowy w miejscu `slot` (0..3) za `delaySeconds` sekund.
+     * Lokalne powiadomienie o końcu budowy w miejscu `slot` (0..7) za `delaySeconds` sekund.
      * To samo miejsce zastępuje wcześniejsze. Nie wymaga Firebase ani serwera.
      */
     @UsedByGodot

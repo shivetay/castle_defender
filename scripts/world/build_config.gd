@@ -54,7 +54,7 @@ const BASE_COST := {
 	K.CROSSBOW_WORKSHOP: [100, 60, 30, 0],
 	## Fosa wodna (#446, ADR 0037): tymczasowy koszt bazowy, od poziomu 11, czyli III.1 = 320/640/480.
 	K.WATER_MOAT: [10, 20, 15, 0],
-	## Pomost strzelecki (#389, ADR 0040): koszt tymczasowy (decyzja właścicielki); płaci się ponad wał, który zastępuje.
+	## Pomost strzelecki (#389, ADR 0043): koszt tymczasowy (decyzja właścicielki); płaci się ponad wał, który zastępuje.
 	K.PLATFORM: [30, 0, 10, 0],
 }
 ## Czas poziomu 1 w sekundach.
@@ -142,6 +142,31 @@ const SEGMENT_GOLD: Array[int] = [0, 2, 5]
 ## Kolejka budowy: jeden budowniczy, a za nim do 3 czekających zleceń.
 const BUILDERS := 1
 const MAX_WAITING := 3
+## Dodatkowe miejsca czekające za złoto (#447, ADR 0042), od epoki I, na stałe: pierwsze za SLOT_GOLD_FIRST,
+## każde kolejne o SLOT_GOLD_PERCENT procent poprzedniej ceny (w dół), czyli 100, 125, 156, 195 (razem 576).
+## Serwer liczy te same ceny (`private.queue_slots_gold`). TYMCZASOWE.
+const MAX_EXTRA_SLOTS := 4
+const SLOT_GOLD_FIRST := 100
+const SLOT_GOLD_PERCENT := 125
+
+
+## Cena następnego miejsca kolejki, gdy gracz ma już `owned` dokupionych; -1 po limicie.
+static func slot_price(owned: int) -> int:
+	if owned < 0 or owned >= MAX_EXTRA_SLOTS:
+		return -1
+	var price := SLOT_GOLD_FIRST
+	for i in owned:
+		@warning_ignore("integer_division")
+		price = price * SLOT_GOLD_PERCENT / 100
+	return price
+
+
+## Złoto wydane na `count` dokupionych miejsc kolejki (suma cen od pierwszego).
+static func slots_gold_total(count: int) -> int:
+	var total := 0
+	for i in clampi(count, 0, MAX_EXTRA_SLOTS):
+		total += slot_price(i)
+	return total
 
 
 ## Koszt doprowadzenia budynku `kind` do poziomu `level` (z poziomu niższego o 1). Poziom liczy się
