@@ -2,8 +2,9 @@ extends TestCase
 ## Inżynieria epok I–II (#105 PR (a), ADR 0044): Cieśla, Drabiniarz i Kot. Cieśla w ataku stawia kładkę na fosie
 ## (bez spowolnienia i bez kolców O3), w obronie sam naprawia palisady i bramy. Drabiniarz skraca wspinanie po
 ## drabinie z 3 s do 2 s. Kot nie walczy, a Taran, Kopacz i Cieśla obok niego dostają −60% obrażeń od strzał
-## i smoły. Osłonę mogą wykonać także Kot i Taran (#106). Taran je 5 Ży/h. Ten sam seed daje tę samą bitwę,
-## a serwer zna te same tabele (migracja `*_siege_engineering.sql`).
+## i smoły. Osłonę mogą wykonać także Kot i Taran (#106) po A6, a Szturm z drabinami także Drabiniarz.
+## Taran je 5 Ży/h. Ten sam seed daje tę samą bitwę, a serwer zna te same tabele (migracje `*_siege_engineering.sql`
+## i `*_cover_engines.sql`). Wojsko ma w widoku wszystkich jednostek zakładki epok.
 
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
@@ -13,6 +14,8 @@ const G := GoodsConfig.Good
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 const MIGRATION := "res://supabase/migrations/20261201190000_siege_engineering.sql"
+## Osłona Kota i Tarana po A6 na serwerze (`private.plan_techs_problem`).
+const COVER_MIGRATION := "res://supabase/migrations/20261201200000_cover_engines.sql"
 ## Bezpieczny czas ogłuszenia: jednostka stoi przez cały test.
 const FROZEN := 1_000_000
 
@@ -456,8 +459,82 @@ func test_cover_allowed_for_mantlet_and_ram() -> bool:
 	assert_eq(p.problem(2, 1, research, [U.RAM, U.MANTLET] as Array[int]), "", "Kot osłania Taran")
 	assert_true(p.problem(2, 1, research, [U.RAM, U.CARPENTER] as Array[int]).contains(AttackPlan.UNIT_HINTS[M.COVER]),
 			"Cieśla nie osłania")
-	assert_eq(p.problem(2, 1, _research(["A1", "A6"]), [U.RAM, U.MANTLET] as Array[int]), AttackPlan.tech_hint(M.COVER),
-			"Osłona dalej wymaga A21")
+	# decyzja właścicielki: Osłona Kota i Tarana wymaga tylko A6, inne oddziały dalej A21
+	var no_a21 := _research(["A1", "A6"])
+	assert_eq(p.problem(2, 1, no_a21, [U.RAM, U.MANTLET] as Array[int]), "", "Kot osłania Taran po A6, bez A21")
+	var q := AttackPlan.new()  # sama Osłona, bez Taranowania (to też wymaga A6 i epoki II)
+	q.add(2, M.COVER).escort = 1
+	assert_eq(q.problem(2, 1, _research(["A1"]), [U.RAM, U.MANTLET] as Array[int]), AttackPlan.tech_hint(M.COVER, U.MANTLET),
+			"Kot bez A6 nie")
+	assert_true(AttackPlan.tech_hint(M.COVER, U.MANTLET).contains("A6"), "podpowiedź: zbadaj A6")
+	assert_eq(p.problem(2, 1, no_a21, [U.RAM, U.AXE_WARRIOR] as Array[int]), AttackPlan.tech_hint(M.COVER),
+			"piechota w Osłonie dalej wymaga A21")
+	assert_eq(q.problem(2, 0, research, [U.RAM, U.MANTLET] as Array[int]),
+			"%s: wymaga późniejszej epoki" % AttackPlan.MANOEUVRE_NAMES[M.COVER], "Osłona dalej od epoki II")
+	assert_eq(AttackPlan.manoeuvre_tech(M.COVER, U.RAM), "A6", "Taran: A6")
+	assert_eq(AttackPlan.manoeuvre_tech(M.COVER), "A21", "bez znanej jednostki A21")
+	assert_eq(AttackPlan.missing(M.COVER, U.MANTLET, 1, no_a21), "", "lista manewrów Kota: Osłona dostępna")
+	assert_true(AttackPlan.missing(M.COVER, U.MANTLET, 1, _research([])).contains("A6"), "Kot bez A6: brak A6")
+	return true
+
+
+## Drabiniarz umie Szturm z drabinami (decyzja właścicielki): idzie ze wspinającymi się, sam też wchodzi po 2 s.
+func test_ladderman_can_climb_with_ladders() -> bool:
+	assert_true(AttackPlan.unit_can(M.LADDERS, U.LADDERMAN), "Drabiniarz: Szturm z drabinami")
+	assert_true(not AttackPlan.unit_can(M.LADDERS, U.CARPENTER) and not AttackPlan.unit_can(M.LADDERS, U.MANTLET),
+			"Cieśla i Kot nie")
+	assert_true(AttackPanel.pick_list(U.LADDERMAN).has(M.LADDERS), "na liście manewrów Drabiniarza")
+	var c := _castle()
+	var ring: Rect2i = c[3]
+	var wall_cell := Vector2i(ring.position.x + 1, ring.end.y - 1)
+	var p := AttackPlan.new()
+	p.add(1, M.LADDERS, wall_cell)
+	p.add(2, M.LADDERS, wall_cell)
+	var b := _battle(c, [[U.AXE_WARRIOR, 1], [U.LADDERMAN, 1]], [])
+	b.set_plan(p)
+	var axe := _squad(b, SIDE.ATTACKER, 1)[0]
+	var lad := _squad(b, SIDE.ATTACKER, 2)[0]
+	_put(axe, wall_cell + Vector2i.DOWN)
+	_put(lad, wall_cell + Vector2i(1, 1))
+	var axe_at := -1
+	var lad_at := -1
+	for i in BattleConfig.TICK_HZ * 5:
+		b.step()
+		if axe.climbed and axe_at < 0:
+			axe_at = b.tick
+		if lad.climbed and lad_at < 0:
+			lad_at = b.tick
+	assert_eq(axe_at, BattleConfig.LADDER_CLIMB_FAST_S * BattleConfig.TICK_HZ, "topornik przy Drabiniarzu po 2 s")
+	assert_eq(lad_at, BattleConfig.LADDER_CLIMB_FAST_S * BattleConfig.TICK_HZ, "Drabiniarz też wchodzi po 2 s")
+	return true
+
+
+## Wojsko, widok wszystkich jednostek: zakładki osiągniętych epok, domyślnie bieżąca, każda z jednostkami swojej epoki.
+func test_army_screen_era_tabs() -> bool:
+	var panel := RecruitPanel.new()
+	panel.grid = BuildGrid.new(TerrainMap.generate(1337))
+	panel.grid.place_kind(_free_cell(panel.grid, K.MANOR), K.MANOR, 6)
+	var barracks := panel.grid.place_kind(_free_cell(panel.grid, K.BARRACKS), K.BARRACKS, 1)
+	panel.recruitment = Recruitment.new()
+	panel.research = _research(["A5", "A6"])
+	panel.economy = Economy.new(0)
+	panel.goods = Goods.new(0)
+	panel.age = 1
+	panel.open(0)
+	assert_eq(panel.era_tab, 1, "domyślnie zakładka bieżącej epoki")
+	var era_two := panel.units()
+	assert_true(era_two.has(U.LADDERMAN) and era_two.has(U.MANTLET), "epoka II: Drabiniarz i Kot")
+	for u in era_two:
+		assert_eq(UnitTypes.age(u), 1, "%s z epoki II" % UnitTypes.unit_name(u))
+	assert_true(era_two.has(panel.selected), "wybrana jednostka z zakładki")
+	panel._activate(RecruitPanel.Target.ERA)
+	assert_eq(panel.era_tab, 0, "zakładka I")
+	var era_one := panel.units()
+	assert_true(era_one.has(U.CARPENTER) and not era_one.has(U.LADDERMAN), "epoka I: Cieśla, bez Drabiniarza")
+	assert_true(era_one.has(panel.selected), "wybór przechodzi na zakładkę I")
+	panel.open(barracks)
+	assert_true(panel.units().has(U.CARPENTER) and panel.units().has(U.MANTLET), "budynek: bez zakładek, wszystkie epoki")
+	panel.free()
 	return true
 
 
@@ -564,4 +641,17 @@ func test_server_migration_knows_new_units() -> bool:
 	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna nowe rodzaje")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")
+	var cover := FileAccess.get_file_as_string(COVER_MIGRATION)
+	assert_true(cover.contains("MANOEUVRE_AGE = %s" % str(AttackPlan.MANOEUVRE_AGE))
+			and cover.contains("array%s" % str(AttackPlan.MANOEUVRE_AGE)), "epoki manewrów")
+	assert_true(cover.contains("MANOEUVRE_TECH = %s" % JSON.stringify(AttackPlan.MANOEUVRE_TECH).replace(",", ", ")),
+			"technologie manewrów")
+	assert_true(cover.contains("COVER_ENGINES = %s" % str(AttackPlan.COVER_ENGINES))
+			and cover.contains("v_unit in (%d, %d)" % [AttackPlan.COVER_ENGINES[0], AttackPlan.COVER_ENGINES[1]]),
+			"Osłona machin: Taran i Kot")
+	assert_true(cover.contains("COVER_ENGINE_TECH = \"%s\"" % AttackPlan.COVER_ENGINE_TECH)
+			and cover.contains("v_tech := '%s'" % AttackPlan.COVER_ENGINE_TECH), "Osłona machin po A6")
+	assert_true(cover.contains("(array[%d" % AttackPlan.MANOEUVRE_AGE[0]) and cover.contains("new.attacker_army"),
+			"wyzwalacz bierze armię ataku")
+	assert_true(not cover.contains("to anon") and not cover.contains("to authenticated;"), "bez uprawnień dla klienta")
 	return true
