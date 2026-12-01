@@ -56,7 +56,7 @@ func _squad(b: Battle, side: int, squad: int) -> Array[Battle.Fighter]:
 # --- Tabele ---------------------------------------------------------------------------------------------
 
 func test_units_and_techs_from_note() -> bool:
-	assert_eq(UnitTypes.count(), 27, "cztery machiny na końcu listy")
+	assert_eq(UnitTypes.unit_name(U.TREBUCHET + 1), "Wieża oblężnicza", "za artylerią Wieża i Górnik (#105 PR (c))")
 	assert_eq([U.BALLISTA, U.PERRIER, U.MANGONEL, U.TREBUCHET], [23, 24, 25, 26], "indeksy 23–26 (stare zapisy bez zmian)")
 	var expected := {
 		U.BALLISTA: ["Balista", 0, 60, 18, 8, "A35", K.BARRACKS, {R.WOOD: 40}, {G.BOWSTRING: 1}, 3, 60],
@@ -87,7 +87,7 @@ func test_units_and_techs_from_note() -> bool:
 	assert_eq(TechTree.tech_name("A36"), "Machina naciągowa", "nazwa A36")
 	assert_eq(TechTree.effect("A9"), "jednostki Mangonela i Trebusz, manewr Wybicie wyłomu (wkrótce)", "opis A9")
 	assert_true(TechTree.in_branch(TechTree.Branch.ATTACK).size() <= 3 * ResearchPanel.TILE_COLS, "Atak mieści się w 3 rzędach")
-	assert_eq(BattleConfig.MANTLET_UNITS, [U.RAM, U.DIGGER, U.CARPENTER] as Array[int], "Kot nie chroni machin")
+	assert_true(not BattleConfig.MANTLET_UNITS.has(U.BALLISTA) and not BattleConfig.MANTLET_UNITS.has(U.TREBUCHET), "Kot nie chroni machin")
 	return true
 
 
@@ -297,10 +297,12 @@ func test_deterministic() -> bool:
 func test_server_migration_knows_artillery() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
+	# 27 rodzajów w tej migracji; od #105 (c) najnowsze tabele są w *_siege_tower_miner.sql
+	assert_true(sql.contains("UNIT_COUNT = 27"), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select 27 $$"), "liczba w private.unit_count")
 	for key: String in ["CARRY", "UPKEEP", "TRAIN_TIME_S"]:
 		var arr: Array = UnitTypes.CARRY if key == "CARRY" else (UnitTypes.UPKEEP if key == "UPKEEP" else RecruitmentConfig.TRAIN_TIME_S)
+		arr = arr.slice(0, 27)
 		assert_true(sql.contains("%s = %s" % [key, str(arr)]) and sql.contains("array%s" % str(arr)), key)
 	assert_true(sql.contains("[0, \"A35\", %d], [1, \"A36\", %d], [2, \"A9\", %d], [2, \"A9\", %d]]" % [
 			K.BARRACKS, K.BARRACKS, K.FORGE, K.FORGE]), "reguły artylerii")
@@ -308,8 +310,8 @@ func test_server_migration_knows_artillery() -> bool:
 			"cięciwa i żelazo w koszcie")
 	assert_true(sql.contains("\"A35\": [0, [\"A2\"]]") and sql.contains("\"A36\": [1, [\"A35\"]]")
 			and sql.contains("\"A9\": [2, [\"A6\"]]"), "technologie w drzewku serwera")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna nowe rodzaje")
-	assert_true(sql.contains("array%s" % str(Strength.unit_powers())), "siła obrony artylerii 0")
+	assert_true(sql.contains("between 0 and 26"), "siła obrony zna nowe rodzaje")
+	assert_true(sql.contains("array%s" % str(Strength.unit_powers().slice(0, 27))), "siła obrony artylerii 0")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")
 	return true

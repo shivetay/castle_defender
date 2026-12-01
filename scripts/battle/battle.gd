@@ -545,13 +545,13 @@ func _record(kind: int, who: int, x0: int, y0: int, x1: int, y1: int) -> void:
 		_fx.append(PackedInt32Array([tick, kind, who, x0, y0, x1, y1]))
 
 
-## Jednostki strony, które jeszcze walczą: żywe i niewycofane. Wóz (#235) i Kot (#105) nie walczą, więc gdy
-## z armii zostały same wozy i koty, atak się kończy, zamiast czekać na limit czasu.
+## Jednostki strony, które jeszcze walczą: żywe i niewycofane. Wóz (#235), Kot i Wieża oblężnicza (#105) nie walczą,
+## więc gdy z armii zostały same wozy, koty i wieże, atak się kończy, zamiast czekać na limit czasu.
 func fighting_count(side: int) -> int:
 	var n := 0
 	for f in fighters:
 		if f.side == side and f.alive() and not routed(f) and f.unit != UnitTypes.Unit.WAGON \
-				and f.unit != UnitTypes.Unit.MANTLET:
+				and f.unit != UnitTypes.Unit.MANTLET and not BattleConfig.SIEGE_TOWERS.has(f.unit):
 			n += 1
 	return n
 
@@ -977,8 +977,8 @@ func _act(f: Fighter) -> void:
 		_walk(f, f.rally, f.rally.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.rally.y * BattleConfig.SUB + BattleConfig.SUB / 2,
 				false, _retreat_astar)
 		return
-	if f.side == Side.DEFENDER and BattleConfig.ARTILLERY.has(f.unit):
-		f.target = 0  # artyleria w obronie nie walczy (#105, ADR 0046)
+	if f.side == Side.DEFENDER and (BattleConfig.ARTILLERY.has(f.unit) or BattleConfig.SIEGE_TOWERS.has(f.unit)):
+		f.target = 0  # artyleria i Wieża oblężnicza w obronie nie walczą (#105, ADR 0046)
 		return
 	if f.unit == UnitTypes.Unit.CARPENTER:
 		# Cieśla (#105, ADR 0046): w ataku kładka na fosie, w obronie naprawy, bez zadania w planie
@@ -1011,6 +1011,9 @@ func _default_act(f: Fighter) -> void:
 		return
 	if f.side == Side.ATTACKER and _aims(f.unit):
 		_artillery_act(f, null)
+		return
+	if f.side == Side.ATTACKER and BattleConfig.SIEGE_TOWERS.has(f.unit):
+		_siege_tower_act(f, null)
 		return
 	var enemy := _enemy_for(f)
 	if enemy != null:
@@ -1594,6 +1597,9 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	if _aims(f.unit):
 		_artillery_act(f, t)
+		return
+	if BattleConfig.SIEGE_TOWERS.has(f.unit):
+		_siege_tower_act(f, t if _breach_kind(t.kind) else null)
 		return
 	var enemy := _enemy_for(f)
 	if enemy != null:
@@ -2287,6 +2293,36 @@ func mantlet_damage(t: Fighter, dmg: int) -> int:
 			@warning_ignore("integer_division")
 			return dmg * BattleConfig.MANTLET_PERCENT / 100
 	return dmg
+
+
+# --- Wieża oblężnicza (#105 PR (c), ADR 0046) --------------------------------------------------------
+
+## Wieża oblężnicza atakującego nie walczy: jedzie pod odcinek muru `wall` (wskazany w rozkazie) albo pod najbliższy
+## żywy wał, palisadę, Pomost lub bramę, staje przy nim i tam przyjmuje ostrzał. Bez muru stoi. Wprowadzanie piechoty
+## na mur to manewr z #458.
+func _siege_tower_act(f: Fighter, wall: Structure) -> void:
+	f.target = 0
+	var w := wall if wall != null and wall.hp > 0 else siege_tower_wall(f)
+	if w == null or _touches(f.cell(), w.rect):
+		return
+	var a := _approach(f, w)
+	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+
+
+## Najbliższy żywy odcinek muru albo brama (_breach_kind) dla Wieży `f` (przy remisie pierwszy w kolejności budynków).
+func siege_tower_wall(f: Fighter) -> Structure:
+	var best: Structure = null
+	var best_d := 0
+	for id: int in structures:
+		var s := structures[id]
+		if s.hp <= 0 or not _breach_kind(s.kind):
+			continue
+		var c := _rect_center_sub(s.rect)
+		var d := _dist2(f.x, f.y, c.x, c.y)
+		if best == null or d < best_d:
+			best = s
+			best_d = d
+	return best
 
 
 # --- Artyleria (#105 PR (b), ADR 0046) ---------------------------------------------------------------

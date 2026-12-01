@@ -26,6 +26,7 @@ enum Unit {
 	BUCKLER_SWORDSMAN,
 	CARPENTER, LADDERMAN, MANTLET,
 	BALLISTA, PERRIER, MANGONEL, TREBUCHET,
+	SIEGE_TOWER, MINER,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -88,6 +89,10 @@ const UNITS: Array = [
 	["Perriera", ENGINEERING, 1, 80, 22, 8, 1, "A36", K.BARRACKS, {R.WOOD: 60}, {}],
 	["Mangonela", ENGINEERING, 2, 100, 30, 9, 1, "A9", K.FORGE, {R.WOOD: 80}, {G.IRON: 10}],
 	["Trebusz", ENGINEERING, 2, 150, 80, 12, 1, "A9", K.FORGE, {R.WOOD: 120}, {G.IRON: 20}],
+	# Wieża oblężnicza i Górnik (#105 PR (c), ADR 0046): statystyki z notatki Jednostki, koszty TYMCZASOWE. Wieża bez ataku
+	# jedzie pod mur i przyjmuje ostrzał (wprowadzanie piechoty na mur: #458), Górnik bije wręcz (Podkop: #460).
+	["Wieża oblężnicza", ENGINEERING, 2, 400, 0, 0, 1, "A10", K.FORGE, {R.WOOD: 150}, {G.WET_HIDE: 2}],
+	["Górnik", ENGINEERING, 2, 60, 6, 1, 2, "A30", K.FORGE, {R.FOOD: 15}, {}],
 ]
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
@@ -95,14 +100,14 @@ const UNITS: Array = [
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046).
 ## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_siege_engineering.sql`),
 ## a test pilnuje zgodności.
-const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0]
+const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
 ## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Kusznik 2 (#467, ADR 0041).
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
-## Perriera 5, Mangonela 6, Trebusz 8. Decyzja balansowa właścicielki, TYMCZASOWE.
-const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4, 3, 5, 6, 8]
+## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Decyzja balansowa właścicielki, TYMCZASOWE.
+const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -121,7 +126,7 @@ const EVOLUTIONS: Dictionary = {
 const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarczownik", "Podpalacz", "Tropiciel",
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
-		"Mangonela", "Trebusz"]
+		"Mangonela", "Trebusz", "Wieża obl.", "Górnik"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -152,6 +157,8 @@ const ROLES: Array[String] = [
 	"Machina naciągowa: najpierw palisady i drewno, obszar 3×3 (jednostki 50%), co 3 s.",
 	"Bije budynki wewnątrz murów z 9 kratek, obszar 3×3 (jednostki 50%), co 4 s.",
 	"Kamień 80 z 12 kratek co 6 s. Bije tylko mury, palisady i bramy.",
+	"Nie walczy. Jedzie pod mur i przyjmuje ostrzał (wejście na mur wkrótce).",
+	"Bije wręcz jak lekka piechota (podkop wkrótce). Kot osłania go przed strzałami.",
 ]
 
 ## Klasy, przeciw którym jednostka zadaje więcej obrażeń (przewaga > 100%), i te, które zadają jej
