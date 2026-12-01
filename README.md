@@ -258,6 +258,15 @@ w sekcji „Następny etap”.
   w epoce III ma 2 kafelki: Strz. refl. i Kusznik. Ikona 5×5 to kusza, a w bitwie leci krótszy bełt. Pasek zapasu
   w Wojsku (18 komórek) przy 20 towarach jednostek pokazuje najpierw brakujące i leżące w zbrojowni.
   Migracja `crossbowman` uczy serwer 19 jednostek.
+- **Cieśla, Drabiniarz i Kot** (#105 PR (a), ADR 0044, liczby tymczasowe): inżynieria z Koszar. Cieśla (epoka I,
+  10 Ży, HP 45, atak 3) w ataku stawia w 10 s kładkę na kratce fosy suchej albo wodnej: tam atakujący już nie zwalniają,
+  a kolce O3 nie ranią (Taran dalej nie przejedzie fosy wodnej). W obronie sam, bez zadania, naprawia najbliższą
+  uszkodzoną palisadę albo bramę do 6 kratek, 2 HP/s, najwyżej do pełnej wytrzymałości. Drabiniarz (epoka II, A5,
+  10 Ży i 15 Dr, HP 50, atak 4) do 2 kratek od wspinającego się skraca wspinanie po drabinie z 3 s do 2 s. Kot
+  (epoka II, A6, 50 Dr i 2 mokre skóry, HP 250) nie walczy: Taran, Kopacz i Cieśla do 1 kratki od niego dostają
+  −60% obrażeń od strzał, wież i smoły. Osłonę (A21) mogą wykonać także Kot i Taran. Utrzymanie: Cieśla
+  i Drabiniarz 1, Kot 4, Taran 5 Ży/h (było 0). Widok wszystkich jednostek w Wojsku ma przy ponad 20 kafelkach
+  5 kolumn (długie nazwy chowają się, zostaje ikona). Migracja `siege_engineering` uczy serwer 22 jednostek.
 - Wytwórcy pracują także po wyłączeniu gry (#508): naliczanie liczy przepisy w kolejności `GoodsConfig.RECIPES`,
   więc po nieobecności żelazo z Kopalni od razu trafia do Strzałmistrza (żelazne strzały i bełty), a cały łańcuch
   zużywa nie mniej niż przy grze włączonej. Gdy żelaza brakuje, Kuźnia, Płatnerz i Warsztat kuszniczy biorą je
@@ -1255,6 +1264,9 @@ Pawężnik i Halabardnik (#466) są w kodzie. Migracja `halberdier_pavisier` jes
 i A23; starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (nowe jednostki w bitwie).
 Kusznik (#467) jest w kodzie. Migracja `crossbowman` jest na projekcie `castle_defender` (1.12.2026, za zgodą
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 18; starszy klient działa dalej. Wydanie dostaje nowy `sim_version` (Kusznik w bitwie).
+Cieśla, Drabiniarz i Kot (#105 PR (a)) są w kodzie. Migracja `siege_engineering` czeka na wgranie na projekt
+`castle_defender` przed wydaniem klienta (za zgodą właścicielki): bez niej serwer odrzuci zapis z jednostkami 19–21,
+a Taran przy starcie ataku dalej nie zajmie żywności. Wydanie dostaje nowy `sim_version` (kładki, naprawy, drabiny i Kot w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).
