@@ -99,6 +99,8 @@ Przebudowa L6 wymaga techów **O1 + G1 + A7** (`Ages.TRANSITION_TECHS`). Mieści
 
 Badania (`ResearchConfig`): baza epoki I **100/50/50/0**, 60 s; epoka II **400/300/200/0**, 30 min; koszt stały w epoce, a ×1,6 kosztu tylko dla doktryn (A1, A2, G1, G2: sama procentowa premia) za każdą wcześniejszą doktrynę epoki; czas stały w epoce. Doktryny A1, A2, G1 i G2 mają poziomy (A1 115 → 120 → 125% obrażeń toporów w drewno, A2 120 → 125 → 130% zasięgu łuków, w całych kratkach w dół): +5 pkt proc. premii za poziom, najwyżej 3 w epoce I i 5 w epoce II, każdy poziom kosztuje jak kolejna doktryna epoki. G5 Młyn wodny: epoka II, wymaga G2.
 
+Doktryny zamku S5 ([[ADR/0045-doktryny-zamku-s5|ADR 0045]], tymczasowe): Rycerska ×1,20 szybkości i obrażeń konnicy atakującego, Murów ×1,15 wytrzymałości murów i baszt, Kupiecka ×1,15 łupu z PvP i ×1,10 złota z botów i fal PvE; zmiana 100 zł, blokada 8 h.
+
 ### 1.5 Generałowie
 
 | Akcja | Koszt | PD |
