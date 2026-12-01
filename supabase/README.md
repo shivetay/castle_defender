@@ -87,6 +87,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 | `20261201200000_siege_engineering` | #537 (#105 a) | Cieśla, Drabiniarz i Kot (jednostki 20–22), Taran je 5 Ży/h. Wgrać przed wydaniem klienta, za zgodą właścicielki; potem usunąć wiersz |
 | `20261201210000_cover_engines` | #537 (#105 a) | Osłona Kota i Tarana po A6 (`plan_techs_problem` z armią ataku). Wgrać razem z `siege_engineering`; potem usunąć wiersz |
 | `20261201220000_artillery` | PR (b) #105 | Balista, Perriera, Mangonela i Trebusz (jednostki 23–26), A35, A36 i A9. Wgrać przed wydaniem klienta z artylerią, za zgodą właścicielki; potem usunąć wiersz |
+| `20261201230000_siege_tower_miner` | PR (c) #105 | Wieża oblężnicza i Górnik (jednostki 27–28), A10 i A30. Wgrać przed wydaniem klienta, za zgodą właścicielki; potem usunąć wiersz |
 
 Stan na 2026-12-01, po wgraniu `20261201190000_buckler_swordsman`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
