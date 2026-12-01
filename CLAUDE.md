@@ -140,6 +140,12 @@ Czego nie da się sprawdzić bez telefonu (dotyk, FPS, APK), zostaje do ręczneg
   Zmiany z gałęzi bazowej (także z `main`) wciągasz do odbitej merge'em, nie rebase'em. Gdy gałąź
   bazowa trafi na `main`, przestawiasz base PR na `main` (GitHub robi to sam, gdy gałąź bazowa
   zostanie usunięta po merge'u).
+- **Stos gałęzi scala się od góry.** Najpierw PR odbitej gałęzi idzie do bazowej, dopiero potem
+  bazowa do `main`. Odwrotnie squash bazowej do `main` gubi to, co później trafi do bazowej
+  (tak zgubił się Podkop, #559). W opisie PR bazowej agent pisze, które odbite PR-y czekają na nią
+  i że trzeba je scalić wcześniej. Gdy bazowa trafiła na `main` przed odbitą, agent przestawia
+  base odbitego PR na `main` i wciąga `main` merge'em, a gdy odbity PR już się scalił do bazowej,
+  zakłada od niej gałąź z merge'em `main` i nowy PR do `main`.
 - **Merge do `main` robi wyłącznie właściciel.** Agent nie merguje, nie pushuje na `main`
   i nie zamyka issues, których kod nie trafił jeszcze na `main`.
 - **Najpierw zapytaj**, gdy chodzi o: decyzje projektowe gry (balans, mechaniki, kolejność etapów),
