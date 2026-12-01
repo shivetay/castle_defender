@@ -1,7 +1,9 @@
 class_name PixelIcons
 extends RefCounted
-## Ikony surowców, towarów i klas jednostek 5×5 zapisane w kodzie jako wzory znaków (bez plików graficznych).
-## Surowce w kolejności EconomyConfig.Res: drewno (dwa bale), kamień, żywność (jabłko), złoto (moneta).
+## Ikony surowców, towarów i klas jednostek zapisane w kodzie jako wzory znaków (bez plików graficznych).
+## Surowce mają 7×7 z obrysem WOOD[0] (#488), w kolejności EconomyConfig.Res: drewno (dwa bale),
+## kamień, żywność (jabłko), złoto (moneta). Towary, klasy i jednostki mają 5×5 z cieniowaniem:
+## jasna strona u góry z lewej, ciemna u dołu z prawej, stal w szarościach STONE.
 ## Klasy (#87) w kolejności RecruitmentConfig.UnitClass: lekka (topór), ciężka (tarcza z umbem),
 ## strzelecka (łuk ze strzałą), szybka (podkowa), specjalna (płomień).
 ## Jednostki (#309) mają własne ikony (UNITS), żeby jednostki tej samej klasy (Chłop, Topornik,
@@ -9,28 +11,33 @@ extends RefCounted
 ## Atlas wszystkich ikon powstaje raz, przy pierwszym użyciu, i jest trzymany w cache.
 
 const SIZE := 5
+## Rozmiar ikon surowców (w tekście i na pasku surowców).
+const RES_SIZE := 7
 
 ## Legenda wzorów: znak → kolor palety. '.' to przezroczystość.
 const LEGEND := {
 	"k": Palette.WOOD[0], "m": Palette.WOOD[1], "w": Palette.WOOD[2], "l": Palette.WOOD[3],
 	"s": Palette.WATER[0], "S": Palette.WATER[1], "L": Palette.WATER[2],
-	"a": Palette.ACCENT, "g": Palette.GRASS[3], "t": Palette.THATCH[1], "T": Palette.THATCH[2],
+	"a": Palette.ACCENT, "g": Palette.GRASS[3], "G": Palette.GRASS[1],
+	"t": Palette.THATCH[1], "T": Palette.THATCH[2], "y": Palette.THATCH[0],
+	"e": Palette.STONE[0], "E": Palette.STONE[1], "f": Palette.STONE[2],
+	"r": Palette.ROOF_TILE_RED[1], "R": Palette.ROOF_TILE_RED[2],
 	"i": Palette.INK,
 }
 
 const RESOURCES: Array = [
-	["wwwl.", "mmmw.", ".wwwl", ".mmmw", "....."],
-	["..LL.", ".LiLS", "LLLSS", "LSSSs", ".sss."],
-	["..mg.", ".aaa.", "aiaaa", "aaaaa", ".aaa."],
-	[".TTT.", "TiTTt", "TTTTt", "TTTtt", ".ttt."],
+	["kkkkkk.", "Twwwwmk", "lmmmmmk", "kkkkkkk", ".Twwwwk", ".lmmmmk", ".kkkkkk"],
+	["...kkk.", ".kkfEEk", "kfEEEek", "kEEEeek", "kEEeeek", ".keeeek", "..kkkk."],
+	["...mg..", ".kkmkk.", "kaiaaak", "kaaaaak", "kaaaaRk", ".kaaRk.", "..kkk.."],
+	["..kkk..", ".kTTtk.", "kTiTttk", "kTTttyk", "kTttyyk", ".ktyyk.", "..kkk.."],
 ]
 
 const CLASSES: Array = [
-	["TT.k.", "TTTk.", "TT.k.", "...k.", "...k."],
-	[".mmm.", "mmmmm", "mmamm", "mmmmm", ".mmm."],
-	["..wT.", ".w.T.", "wlllT", ".w.T.", "..wT."],
-	["ll.ll", "l...l", "l...l", "ll.ll", ".lll."],
-	["..a..", ".aa..", ".aTa.", "aaTaa", ".aaa."],
+	[".fEm.", "fEEm.", ".Eew.", "...w.", "...k."],
+	[".lww.", "lwwwm", "wwfem", "wwwmk", ".mkk."],
+	["..lt.", ".l.t.", "fwmmt", ".w.t.", "..mt."],
+	["fE.Ee", "f...e", "f...e", "fE.Ee", ".Eee."],
+	["..a..", ".aa.a", ".aTa.", "aTTta", ".rar."],
 ]
 
 ## Ikony jednostek 5×5 w kolejności UnitTypes.Unit (#309): topornik (topór), oszczepnik (dwa
@@ -41,26 +48,26 @@ const CLASSES: Array = [
 ## pawężnik (prostokątna pawęż z pasem, #466), halabardnik (drzewce z toporem i szpicem, #466)
 ## kusznik (kusza z łęczyskiem w poprzek łoża, #467) i puklerznik (okrągły puklerz z umbem i miecz, #468).
 const UNITS: Array = [
-	[".LLk.", "LLLk.", ".LLk.", "...k.", "...k."],
-	["L..L.", ".w..w", "..w..", ".w.w.", "w...."],
-	["..wT.", ".w.T.", "wlllT", ".w.T.", "..wT."],
-	[".mmm.", "mmmmm", "mmamm", "mmmmm", ".mmm."],
-	["..a..", ".aa..", ".aTa.", "aaTaa", ".aaa."],
+	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
+	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
+	["..lt.", ".l.t.", "fwmmt", ".w.t.", "..mt."],
+	[".lww.", "lwwwm", "wwfem", "wwwmk", ".mkk."],
+	["..a..", ".aa.a", ".aTa.", "aTTta", ".rar."],
 	["ii...", "ii.ii", "...ii", "ii...", "ii..."],
-	["ll.ll", "l...l", "l...l", "ll.ll", ".lll."],
-	["..L..", ".LLL.", "..w..", "..w..", "..w.."],
-	[".LLL.", "LLLLL", "LLsLL", "L.s.L", "L...L"],
-	["TT.T.", "..TT.", "lllla", "..TT.", "TT.T."],
-	["....L", "aaaw.", "aaw..", ".w...", "w...."],
-	[".....", "wwwwL", "mmmmL", ".k.k.", "....."],
-	["..w..", "..w..", ".LLL.", ".LLL.", "..L.."],
-	["l.l.l", "l.l.l", "lllll", "..w..", "..w.."],
-	[".....", ".LLL.", "LLiLL", ".LLL.", "....."],
-	[".tt..", "wttww", "wwwww", ".k.k.", "....."],
-	["mmmmm", "mwwwm", "mLaLm", "mwwwm", ".mmm."],
-	["..L..", "LLwS.", "LLw..", "..w..", "..w.."],
-	["LLwLL", "L.w.L", ".iwi.", "..w..", "..k.."],
-	["...L.", ".m.L.", "mamL.", ".mkkk", "...w."],
+	["fE.Ee", "f...e", "f...e", "fE.Ee", ".Eee."],
+	["..f..", ".fEe.", "..l..", "..w..", "..m.."],
+	[".fEE.", "fEEEe", "fEeEe", "E.e.e", "E...e"],
+	["Tt.t.", "..Tt.", "mwwlf", "..ty.", "ty.y."],
+	["....f", "aaal.", "rRw..", ".w...", "m...."],
+	[".....", "lwwwf", "mmmme", ".k.k.", "....."],
+	["..l..", "..w..", ".fEe.", ".Eee.", "..e.."],
+	["f.E.e", "f.E.e", "fEEEe", "..l..", "..m.."],
+	[".....", ".iii.", "iLkLi", ".iii.", "....."],
+	[".Tt..", "ltyww", "wwwwm", ".k.k.", "....."],
+	["lwawm", "lwawm", "laaam", "wwamk", ".mmk."],
+	["..f..", "fElE.", "Eew..", "..w..", "..m.."],
+	["fEwEe", "f.l.e", ".iwi.", "..w..", "..k.."],
+	["...f.", ".l.E.", "lfmE.", ".mkkk", "...w."],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,
@@ -70,36 +77,36 @@ const UNITS: Array = [
 ## kolczuga (plecionka z rękawami) i zbroja płytowa (napierśnik z hełmem), #464, kusza (łuczysko na łożu)
 ## i bełty (dwa krótkie bełty z grotami), #465.
 const GOODS: Array = [
-	["l...l", "lllll", ".lwl.", "lllll", "l...l"],
-	["wwww.", "wllww", "wlllw", "wwllw", ".wwww"],
-	["ii...", "iii..", "..i..", "..iii", "...ii"],
-	["tt...", "..t..", ".t...", "..t..", "...tt"],
-	["...ii", "..iii", ".iii.", ".ii..", "w...."],
-	["T.T.T", ".g.g.", ".ggg.", "..g..", "..g.."],
-	["ww.ww", "wwwww", ".wkw.", ".www.", ".www."],
-	["TT.TT", "TTTTT", ".TtT.", ".tTt.", ".TtT."],
-	[".www.", "wwwww", "wwLww", "wwwww", ".www."],
-	["S...S", "SSSSS", ".SLS.", "SSSSS", "S...S"],
-	["...LL", "...LL", "..w..", ".w...", "w...."],
-	["..L.L", ".w.w.", "w.w..", ".t...", "t...."],
-	["..L..", "..waa", "..wa.", "..w..", "..w.."],
-	[".LLw.", "LLLw.", ".LLw.", "...w.", "...w."],
-	[".TTT.", "T...T", "T.T.T", "T...T", ".TTT."],
-	["..wi.", ".w.i.", "w..i.", ".w.i.", "..wi."],
-	[".TTi.", "T..i.", "T..i.", "T..i.", ".TTi."],
-	["L.L.L", "w.w.w", "w.w.w", "w.w.w", "a.a.a"],
-	["l...l", "lllll", ".lll.", ".k.k.", ".k.k."],
-	["l...l", ".l.l.", "..L..", ".l.l.", "l...l"],
-	["..a..", "m.a.m", "mkkkm", "mmmmm", ".mmm."],
-	[".lll.", "lilll", "ll.ll", "l..ll", "...ll"],
-	[".kk..", "kmkk.", ".kkmk", "kkmkk", ".kkk."],
-	[".....", ".LLLL", "LLLLS", "SSSSs", "....."],
-	["....L", "...L.", ".SL..", ".mS..", "m...."],
-	["...SL", "..kLL", ".k...", "k....", "....."],
-	["LSLSL", "SLSLS", ".SLS.", ".LSL.", ".SLS."],
-	[".LLL.", "..S..", "LLLLL", ".LLS.", ".LSS."],
-	["SLLLS", ".tmt.", "..m..", "..m..", ".kk.."],
-	[".L.L.", ".w.w.", ".w.w.", ".w.w.", "tt.tt"],
+	["l...m", "lllwm", ".lwm.", "lwwwm", "l...m"],
+	["lwww.", "lllwm", "wllwm", "wwwwm", ".mmmm"],
+	["iE...", "iiE..", "..i..", "..iiE", "...Ei"],
+	["Tt...", "..T..", ".t...", "..T..", "...tT"],
+	["...if", "..iif", ".iiE.", ".iE..", "w...."],
+	["T.t.T", ".g.g.", ".gGg.", "..g..", "..G.."],
+	["lw.wm", "lwwwm", ".lkm.", ".lwm.", ".wwm."],
+	["TT.Tt", "TTTTt", ".TtT.", ".tTt.", ".TtT."],
+	[".lwm.", "lwwwm", "lwfem", "wwwmk", ".mmk."],
+	["L...S", "LLLSs", ".LSs.", "LSSSs", "L...s"],
+	["...fE", "...Ee", "..l..", ".w...", "m...."],
+	["..f.f", ".l.l.", "w.w..", ".t...", "t...."],
+	["..f..", "..laa", "..wR.", "..w..", "..m.."],
+	[".fEw.", "fEEw.", ".Eew.", "...w.", "...m."],
+	[".TTt.", "T...t", "T.T.t", "T...t", ".ttt."],
+	["..li.", ".l.i.", "w..i.", ".w.i.", "..mi."],
+	[".TTi.", "T..i.", "T..i.", "t..i.", ".tti."],
+	["f.f.f", "l.l.l", "w.w.w", "m.m.m", "a.a.a"],
+	["l...w", "llwwm", ".lwm.", ".k.k.", ".f.f."],
+	["l...m", ".l.m.", "..f..", ".w.m.", "w...m"],
+	["..a..", "l.T.m", "lkkkm", "lwwwm", ".wmm."],
+	[".lwm.", "liwwm", "lw.wm", "l..wm", "...wm"],
+	[".ek..", "kmkk.", ".kkek", "kkmkk", ".kkk."],
+	[".....", ".ffEE", "fEEEe", "Eeeek", "....."],
+	["....f", "...fe", ".kf..", ".mk..", "w...."],
+	["...ef", "..kEf", ".m...", "w....", "....."],
+	["fEfEE", "EfEEe", ".EeE.", ".eEe.", ".EeE."],
+	[".fEE.", "..e..", "fEEEe", ".fEe.", ".Eee."],
+	["fEEEe", ".tlt.", "..w..", "..w..", ".mk.."],
+	[".f.f.", ".l.l.", ".w.w.", ".m.m.", "tT.tT"],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),
@@ -126,8 +133,11 @@ const SCROLL: Array = [["lTTTl", ".TTT.", ".TaT.", ".TTT.", "lTTTl"]]
 static var _unit_atlas: ImageTexture
 
 
-## Obraz atlasu: ikony obok siebie, każda w kratce SIZE×SIZE (domyślnie surowce).
-static func make_atlas(icons: Array = RESOURCES, size: int = SIZE) -> Image:
+## Obraz atlasu: ikony obok siebie, każda w kratce size×size (domyślnie surowce 7×7).
+## `size` 0 bierze rozmiar z długości pierwszego wiersza.
+static func make_atlas(icons: Array = RESOURCES, size: int = 0) -> Image:
+	if size <= 0:
+		size = ((icons[0] as Array)[0] as String).length()
 	var img := Image.create(size * icons.size(), size, false, Image.FORMAT_RGBA8)
 	for i in icons.size():
 		var rows: Array = icons[i]
@@ -146,10 +156,10 @@ static func atlas() -> ImageTexture:
 	return _atlas
 
 
-## Rysuje ikonę surowca `res` lewym górnym rogiem w `pos` (całe piksele).
+## Rysuje ikonę surowca `res` (RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos` (całe piksele).
 static func draw_resource(ci: CanvasItem, pos: Vector2, res: int) -> void:
-	ci.draw_texture_rect_region(atlas(), Rect2(pos.floor(), Vector2(SIZE, SIZE)),
-			Rect2(res * SIZE, 0, SIZE, SIZE))
+	ci.draw_texture_rect_region(atlas(), Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
+			Rect2(res * RES_SIZE, 0, RES_SIZE, RES_SIZE))
 
 
 ## Rysuje ikonę klasy jednostki `unit_class` (RecruitmentConfig.UnitClass) lewym górnym rogiem w `pos`.
