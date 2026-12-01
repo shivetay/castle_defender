@@ -147,14 +147,23 @@ static func _is_letter(ch: String) -> bool:
 
 
 ## Rysuje tekst na CanvasItem. `pos` to lewy górny róg linii (8 px wysokości).
-static func draw_text(ci: CanvasItem, pos: Vector2, text: String, col: Color) -> void:
-	var atlas := _atlas(col)
+## `shadow` dokłada cień 1 px w dół (Palette.SHADOW) pod literami: tylko dla tekstu leżącego wprost
+## na grafice (ekran tytułowy, #488), nie na ciemnych panelach.
+static func draw_text(ci: CanvasItem, pos: Vector2, text: String, col: Color, shadow: bool = false) -> void:
 	var x := floorf(pos.x)
 	var y := floorf(pos.y)
+	if shadow:
+		_draw_glyphs(ci, x, y + 1, text, _atlas(Palette.SHADOW), false)
+	_draw_glyphs(ci, x, y, text, _atlas(col), true)
+
+
+## Glify tekstu z `atlas`; ikony surowców tylko przy `icons` (cień ich nie ma).
+static func _draw_glyphs(ci: CanvasItem, x: float, y: float, text: String, atlas: ImageTexture, icons: bool) -> void:
 	for tok in tokens(text):
 		var w := token_width(tok)
 		if tok.begins_with(ICON_MARK):
-			PixelIcons.draw_resource(ci, Vector2(x, y + icon_top(PixelIcons.RES_SIZE)), tok.substr(1).to_int())
+			if icons:
+				PixelIcons.draw_resource(ci, Vector2(x, y + icon_top(PixelIcons.RES_SIZE)), tok.substr(1).to_int())
 		else:
 			var src := Rect2(_index[tok] * CELL_W, 0, w, LINE)
 			ci.draw_texture_rect_region(atlas, Rect2(x, y, w, LINE), src)
@@ -198,15 +207,15 @@ static func _fit(text: String, max_width: int, force_dots: bool = false) -> Stri
 
 
 ## Tekst wyśrodkowany w poziomie i w pionie w prostokącie.
-static func draw_centered(ci: CanvasItem, r: Rect2, text: String, col: Color) -> void:
+static func draw_centered(ci: CanvasItem, r: Rect2, text: String, col: Color, shadow: bool = false) -> void:
 	var x := r.position.x + floorf((r.size.x - text_width(text)) / 2.0)
 	var y := r.position.y + floorf((r.size.y - LINE) / 2.0)
-	draw_text(ci, Vector2(x, y), text, col)
+	draw_text(ci, Vector2(x, y), text, col, shadow)
 
 
 ## Tekst wyrównany do prawej krawędzi `right_x`.
-static func draw_right(ci: CanvasItem, right_x: float, y: float, text: String, col: Color) -> void:
-	draw_text(ci, Vector2(right_x - text_width(text), y), text, col)
+static func draw_right(ci: CanvasItem, right_x: float, y: float, text: String, col: Color, shadow: bool = false) -> void:
+	draw_text(ci, Vector2(right_x - text_width(text), y), text, col, shadow)
 
 
 ## Rysuje tekst do obrazu (np. do testów albo tekstur).
