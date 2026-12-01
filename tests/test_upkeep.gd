@@ -52,7 +52,7 @@ func test_every_unit_has_upkeep() -> bool:
 	assert_eq(UnitTypes.UPKEEP.size(), UnitTypes.count(), "wpis dla każdej jednostki")
 	for unit in UnitTypes.count():
 		assert_true(UnitTypes.upkeep(unit) >= 0, "%s: nieujemne" % UnitTypes.unit_name(unit))
-	assert_eq(UnitTypes.upkeep(U.RAM), 0, "Taran jawnie bez żywności")
+	assert_eq(UnitTypes.upkeep(U.RAM), 5, "Taran je 5 Ży/h: machiny potrzebują obsługi (#105, ADR 0046)")
 	assert_true(UnitTypes.upkeep(U.RIDER) > UnitTypes.upkeep(U.AXE_WARRIOR), "konny je więcej niż pieszy")
 	return true
 
@@ -98,7 +98,7 @@ func test_recruit_at_upkeep_limit() -> bool:
 	assert_eq(rec.orders.size(), orders, "nic nie doszło do kolejki")
 	assert_eq(e.amounts[R.FOOD], food, "koszt nie zszedł")
 	(c["r"] as Research).done["A6"] = true
-	assert_eq(_train(rec, c, U.RAM, 1), Recruitment.Result.OK, "Taran (epoka II) nie je, więc przechodzi")
+	assert_eq(_train(rec, c, U.RAM, 1), Recruitment.Result.NO_UPKEEP, "Taran (epoka II) je, więc też nie przechodzi (#105)")
 	return true
 
 
@@ -174,15 +174,17 @@ func test_production_drop_blocks_recruitment() -> bool:
 func test_army_and_upkeep_limits_are_independent() -> bool:
 	var small := _castle(1)
 	var grid: BuildGrid = small["grid"]
+	# od #105 każda jednostka je (Taran 5), więc wolną żywność daje Rybak
+	grid.place_kind(_free_cell(grid, K.FISHER, true), K.FISHER, 5)
 	var rec := Recruitment.new()
 	var places := Recruitment.army_limit(grid)
-	assert_true(places * UnitTypes.upkeep(U.RAM) < Recruitment.upkeep_limit(grid, small["r"]), "Taran nie zjada żywności")
+	assert_true(places * UnitTypes.upkeep(U.PEASANT) < Recruitment.upkeep_limit(grid, small["r"]), "chłopi mieszczą się w żywności")
 	var left := places
 	while left > 0:
 		var n := mini(left, RecruitmentConfig.SQUAD_SIZE)
-		rec.add_squad(U.RAM, n)
+		rec.add_squad(U.PEASANT, n)
 		left -= n
-	assert_eq(rec.upkeep_used(), 0, "Tarany bez utrzymania")
+	assert_eq(rec.upkeep_used(), places * UnitTypes.upkeep(U.PEASANT), "utrzymanie poniżej produkcji")
 	assert_eq(_train(rec, small), Recruitment.Result.ARMY_FULL, "miejsca pełne mimo żywności")
 	var big := _castle(5)
 	var rec2 := Recruitment.new()
@@ -263,7 +265,6 @@ func test_starvation_makes_units_desert() -> bool:
 	rec.add_squad(U.AXE_WARRIOR, 10)
 	rec.add_squad(U.PEASANT, 10)
 	var young := rec.add_squad(U.PEASANT, 10)
-	rec.add_squad(U.RAM, 3)
 	var over := rec.army_upkeep() - gross
 	assert_true(over > 0, "armia je więcej, niż zamek produkuje")
 	var e := Economy.new(T0)
@@ -272,7 +273,6 @@ func test_starvation_makes_units_desert() -> bool:
 	var gone := rec.starve(e, grid, r)
 	assert_eq(gone.size(), mini(3, over), "jedna jednostka na każdą godzinę głodu")
 	assert_eq(rec.squad(young).count, 10 - gone.size(), "odchodzą najmłodsi")
-	assert_eq(rec.army_of(U.RAM), 3, "Taran nie je, więc nie odchodzi")
 	e.update(T0 + 100 * RecruitmentConfig.DESERT_MS, Economy.net_rates(grid, r, rec.army_upkeep()))
 	rec.starve(e, grid, r)
 	assert_eq(rec.army_upkeep(), gross, "odchodzą tylko do granicy produkcji")

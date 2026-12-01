@@ -15,7 +15,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 
 - Złoto to czwarty surowiec: 50 na start, łup z PvP, nagrody za boty (`20 + 10 × bot_idx`, [[ADR/0015-postep-kampanii-botow-na-serwerze|ADR 0015]]), fale PvE (razem 125, raz na konto, [[ADR/0024-fale-pve-limit-ekonomiczny|ADR 0024]]), darmowe oferty w Targu (do 100 na ofertę, [[ADR/0014-sklep-darmowe-oferty-z-odnowieniem|ADR 0014]]) i poczta władcy (do 500, [[ADR/0025-poczta-wladcy|ADR 0025]]).
 - Złoto nie ma limitu magazynu i w MVP nie produkuje go żaden budynek. Wytwórcy (łańcuch towarów) go nie zużywają ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]).
-- Zmiana doktryny zamku S5 kosztuje 100 zł, pierwszy wybór jest darmowy ([[ADR/0045-doktryny-zamku-s5|ADR 0045]]).
+- Zmiana doktryny zamku S5 kosztuje 100 zł, pierwszy wybór jest darmowy ([[ADR/0047-doktryny-zamku-s5|ADR 0047]]).
 - Jedyny wydatek to rekrutacja i awans generałów (50 / 80 / 150, tymczasowe, [[Władca i generałowie]]). Żołnierze nie kosztują złota ([[Balans]]).
 - Serwer pilnuje pokrycia złota (`private.ruler_gold_left`): zapis zamku z większą ilością złota, niż dały źródła zapisane na serwerze, dostaje odmowę `gold_unbacked`.
 
@@ -57,6 +57,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Jednostki za złoto | odblokowanie raz za złoto; rekrutacja dalej za surowce i towary | w limicie miejsc armii, profil inny, nie silniejszy |
 | Perki | wybór albo zmiana perka dodatkowego generała (poziom 3 i 5), np. 50 | perk władcy z technologii zostaje wyborem na stałe ([[ADR/0002-perki-wladcy-z-technologii\|ADR 0002]]) |
 | Dodatkowe miejsca kolejki budowy | 100, potem każde +25%: 100, 125, 156, 195, razem 576 (TYMCZASOWE) | najwyżej 4 miejsca czekające (kolejka 4 → 8), na stałe, od epoki I; serwer odejmuje je od pokrycia złota ([[ADR/0042-miejsca-kolejki-budowy-za-zloto\|ADR 0042]]) |
+| Utrzymanie machin | małe 1 zł na dobę (Taran, Kot, Balista, Perriera), duże 3 zł (Mangonela, Trebusz, Wieża oblężnicza) | liczy serwer przy zapisie zamku; bez długu: nieopłacona machina nie idzie do ataku ([[ADR/0045-utrzymanie-machin-w-zlocie\|ADR 0045]], #535) |
 | Kosmetyka | sztandary, kolory dachów i murów, portrety | bez statystyk |
 
 ## Ukryte technologie: alternatywna ścieżka

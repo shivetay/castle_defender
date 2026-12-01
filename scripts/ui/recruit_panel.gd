@@ -21,7 +21,7 @@ signal closed
 ## Dotknięto licznika armii w tytule (okienko z limitem, InfoText.army).
 signal limit_pressed
 
-enum Target { NONE = -1, CLOSE = 1, TRAIN = 2, INFO = 3, LIMIT = 4, STOCK = 5, TILE = 200, SQUAD = 300 }
+enum Target { NONE = -1, CLOSE = 1, TRAIN = 2, INFO = 3, LIMIT = 4, STOCK = 5, TILE = 200, SQUAD = 300, ERA = 400 }
 ## Tryb szczegółów pod kafelkami: koszt, opis, produkcja cywilna albo zapas zbrojowni.
 enum DetailMode { COST, INFO, PRODUCTION, STOCK }
 
@@ -66,6 +66,10 @@ const STOCK_TITLE := "Zbrojownia"
 const STOCK_STATE := "zapas"
 const STOCK_EMPTY := "Pusto. Wyprodukuj broń i zbroję u wytwórców (Buduj)."
 const CLOSE_LABEL := "Zamknij"
+## Zakładki epok w widoku wszystkich jednostek (#105): po jednej na każdą osiągniętą epokę, przy prawej krawędzi
+## wiersza tytułu, każda ERA_TAB_W×12 px (cel dotyku ≥ 12×12).
+const ERA_LABELS: Array[String] = ["I", "II", "III", "IV", "V", "VI"]
+const ERA_TAB_W := 14
 ## Napis zamiast kafelków, gdy nie da się szkolić żadnej jednostki (#376).
 const EMPTY_TEXT := "Brak jednostek do szkolenia. Zbadaj technologię lub postaw budynek."
 
@@ -91,6 +95,8 @@ var content_right := 320.0 - Hud.CORNER_INSET
 var hint_target: int = Target.NONE
 
 var _pressed: int = Target.NONE
+## Wybrana zakładka epoki w widoku wszystkich jednostek (0 = epoka I); przy otwarciu bieżąca epoka.
+var era_tab := 0
 
 
 ## Otwiera ekran: `id` = 0 dla widoku globalnego, inaczej budynek rekrutacji.
@@ -100,6 +106,7 @@ func open(id: int = 0) -> void:
 	visible = true
 	_pressed = Target.NONE
 	detail_mode = DetailMode.COST
+	era_tab = era_count(age) - 1
 	var list := units()
 	if not list.has(selected) and not list.is_empty():
 		selected = list[0]
@@ -118,10 +125,40 @@ func close() -> void:
 
 
 ## Jednostki widoczne w bieżącym trybie, w kolejności units_for (Chłop i inne ERA_I_ONLY na początku).
+## W widoku wszystkich jednostek tylko jednostki epoki z wybranej zakładki (#105).
 func units() -> Array[int]:
-	if recruitment == null:
-		return units_for(building_kind)
-	return visible_units(building_kind, recruitment, grid, research, age)
+	var list := units_for(building_kind) if recruitment == null \
+			else visible_units(building_kind, recruitment, grid, research, age)
+	if building_kind >= 0:
+		return list
+	return of_era(list, clampi(era_tab, 0, era_count(age) - 1))
+
+
+## Jednostki z `list` z epoki `era` (UnitTypes.age), w tej samej kolejności.
+static func of_era(list: Array[int], era: int) -> Array[int]:
+	var out: Array[int] = []
+	for unit in list:
+		if UnitTypes.age(unit) == era:
+			out.append(unit)
+	return out
+
+
+## Ile zakładek epok ma widok wszystkich jednostek w epoce `current_age`: każda osiągnięta epoka, w której są
+## jednostki (co najmniej jedna zakładka).
+static func era_count(current_age: int) -> int:
+	var top := 0
+	for unit in UnitTypes.count():
+		top = maxi(top, UnitTypes.age(unit))
+	return clampi(current_age, 0, top) + 1
+
+
+## Zakładki epok przy prawej krawędzi wiersza tytułu, od epoki I.
+static func era_rects(right: float, count: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var x := right - count * ERA_TAB_W - (count - 1) * GAP
+	for i in count:
+		out.append(Rect2(x + i * (ERA_TAB_W + GAP), TITLE_Y - 2, ERA_TAB_W, 12))
+	return out
 
 
 ## Jednostki z units_for(kind), które da się teraz szkolić, i zablokowane, które gracz ma w armii
@@ -551,9 +588,13 @@ static func hint_rect(t: int, view: Vector2, left: float, right: float, count: i
 	return Rect2()
 
 
-static func target_at(p: Vector2, view: Vector2, left: float, right: float, count: int, squad_count: int = 0) -> int:
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, count: int, squad_count: int = 0,
+		eras: int = 0) -> int:
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
+	var era := Hud.hit(era_rects(right, eras), p) if eras > 0 else -1
+	if era >= 0:
+		return Target.ERA + era
 	if limit_rect(left, right).has_point(p):
 		return Target.LIMIT
 	if info_rect(view, left).has_point(p):
@@ -635,7 +676,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, units().size(),
-			squad_options(recruitment, selected).size())
+			squad_options(recruitment, selected).size(), era_count(age) if building_kind < 0 else 0)
 	if touch.pressed:
 		_pressed = t
 		return
@@ -647,7 +688,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _activate(t: int) -> void:
-	if t >= Target.SQUAD:
+	if t >= Target.ERA:
+		era_tab = t - Target.ERA
+		var list := units()
+		if not list.is_empty() and not list.has(selected):
+			select(list[0])
+	elif t >= Target.SQUAD:
 		var sq: int = squad_options(recruitment, selected)[t - Target.SQUAD]
 		if sq == Recruitment.NEW_SQUAD or recruitment.free_in_squad(sq) > 0:
 			target_squad = sq
@@ -685,10 +731,17 @@ func _draw() -> void:
 	var full := limit_warning(recruitment, grid, research)
 	PixelFont.draw_text(self, Vector2(content_left, TITLE_Y), title_text(recruitment, grid, research),
 			Palette.ACCENT if full else Palette.INK)
-	var mode := BuildingTypes.name_of(building_kind, research) if building_kind >= 0 else "wszystkie jednostki"
-	PixelFont.draw_right(self, content_right, TITLE_Y, mode, Palette.THATCH[2])
+	var mode := BuildingTypes.name_of(building_kind, research) if building_kind >= 0 else ""
+	var right := content_right
+	if building_kind >= 0:
+		PixelFont.draw_right(self, content_right, TITLE_Y, mode, Palette.THATCH[2])
+	else:
+		var tabs := era_rects(content_right, era_count(age))
+		for i in tabs.size():
+			Hud.paint_button(self, tabs[i], ERA_LABELS[i], _pressed == Target.ERA + i or i == era_tab, false)
+		right = tabs[0].position.x - GAP
 	var strength := strength_text(recruitment)
-	var at := strength_pos(content_left, content_right, strength, mode)
+	var at := strength_pos(content_left, right, strength, mode)
 	if at.x >= 0:
 		PixelFont.draw_text(self, at, strength, Palette.INK)
 	var list := units()
@@ -739,7 +792,7 @@ func _draw_stock(view: Vector2) -> void:
 			col = Palette.ACCENT
 		elif amount <= 0:
 			col = Palette.WOOD[2]
-		PixelIcons.draw_good(self, cells[i] + Vector2(0, PixelFont.CAP_TOP), good)
+		PixelIcons.draw_good(self, cells[i] + Vector2(0, PixelFont.icon_top(PixelIcons.SIZE)), good)
 		PixelFont.draw_text(self, cells[i] + Vector2(PixelIcons.SIZE + 1, 0), stock_count_text(amount), col)
 
 

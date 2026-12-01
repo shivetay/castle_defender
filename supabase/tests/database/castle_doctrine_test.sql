@@ -1,4 +1,4 @@
--- Testy doktryn zamku z S5 Doktryna (#107, ADR 0045, migracja `*_castle_doctrine.sql`), uruchamiane przez
+-- Testy doktryn zamku z S5 Doktryna (#107, ADR 0047, migracja `*_castle_doctrine.sql`), uruchamiane przez
 -- `supabase test db` (pgTAP). Kryteria: doktryna tylko przy zbadanym S5; pierwszy wybór darmowy i bez blokady;
 -- każda zmiana 100 zł (wydatek w bilansie zapisu i w budżecie złota), potem blokada 8 h według zegara serwera;
 -- zmiana bez pokrycia albo w blokadzie wraca do poprzedniej doktryny, a doktryny z S5 nie da się zdjąć; gracz nie

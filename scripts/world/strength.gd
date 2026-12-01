@@ -42,6 +42,13 @@ static func unit_power(unit: int, hp_percent: int = 100) -> int:
 	return (hp + ATTACK_WEIGHT * UnitTypes.attack(unit)) / UNIT_DIVISOR
 
 
+## Siła jednostki w obronie zamku: jak unit_power, ale artyleria w garnizonie nie walczy (#105, ADR 0046), więc 0.
+static func defense_power(unit: int, hp_percent: int = 100) -> int:
+	if BattleConfig.ARTILLERY.has(unit):
+		return 0
+	return unit_power(unit, hp_percent)
+
+
 ## Siła armii: suma sił wyszkolonych jednostek ze wszystkich oddziałów (bez tych w szkoleniu).
 static func army(r: Recruitment) -> int:
 	if r == null:
@@ -60,7 +67,7 @@ static func crew(r: Recruitment, plan: DefensePlan) -> int:
 	var total := 0
 	for s in r.squads:
 		var hp_percent := BattleConfig.GARRISON_HP_PERCENT if plan != null and plan.in_garrison(s.id) else 100
-		total += s.count * unit_power(s.unit, hp_percent)
+		total += s.count * defense_power(s.unit, hp_percent)
 	return total
 
 
@@ -112,7 +119,7 @@ static func bot_defense(bot: BotCastle) -> int:
 		return 0
 	var total := forts(bot.grid)
 	for d: Array in bot.defenders:
-		total += int(d[1]) * unit_power(int(d[0]))
+		total += int(d[1]) * defense_power(int(d[0]))
 	return total
 
 
@@ -154,7 +161,7 @@ static func range_text(value: int) -> String:
 static func unit_powers(hp_percent: int = 100) -> Array[int]:
 	var out: Array[int] = []
 	for u in UnitTypes.count():
-		out.append(unit_power(u, hp_percent))
+		out.append(defense_power(u, hp_percent))
 	return out
 
 

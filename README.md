@@ -263,7 +263,25 @@ w sekcji „Następny etap”.
   (najszybsza piechota), utrzymanie 1/h. Bez własnej mechaniki: przeciw strzelcom bije ×1,5 jak cała klasa lekka.
   Nikogo nie zastępuje, więc epoka III ma już jednostkę lekką. Ikona 5×5 to puklerz z umbem i miecz. Metalowy
   puklerz z Kuźni w późniejszej epoce: #534. Migracja `buckler_swordsman` uczy serwer 20 jednostek.
-- **Doktryny zamku** (#107, ADR 0045, liczby tymczasowe): S5 Doktryna (epoka III, Specjalne, wymaga S3, bada Dom
+- **Cieśla, Drabiniarz i Kot** (#105 PR (a), ADR 0046, liczby tymczasowe): inżynieria z Koszar. Cieśla (epoka I,
+  10 Ży, HP 45, atak 3) w ataku stawia w 10 s kładkę na kratce fosy suchej albo wodnej: tam atakujący już nie zwalniają,
+  a kolce O3 nie ranią (Taran dalej nie przejedzie fosy wodnej). W obronie sam, bez zadania, naprawia najbliższą
+  uszkodzoną palisadę albo bramę do 6 kratek, 2 HP/s, najwyżej do pełnej wytrzymałości. Drabiniarz (epoka II, A5,
+  10 Ży i 15 Dr, HP 50, atak 4) do 2 kratek od wspinającego się skraca wspinanie po drabinie z 3 s do 2 s i sam umie
+  Szturm z drabinami, więc idzie ze wspinającymi się. Kot
+  (epoka II, A6, 50 Dr i 2 mokre skóry, HP 250) nie walczy: Taran, Kopacz i Cieśla do 1 kratki od niego dostają
+  −60% obrażeń od strzał, wież i smoły. Osłonę mogą wykonać także Kot i Taran, już po A6 (piechota dalej po A21).
+  Utrzymanie: Cieśla i Drabiniarz 1, Kot 4, Taran 5 Ży/h (było 0). Widok wszystkich jednostek w Wojsku ma zakładki
+  osiągniętych epok I, II i III (domyślnie bieżąca), każda z jednostkami swojej epoki. Migracja `siege_engineering`
+  uczy serwer 23 jednostek, a `cover_engines` Osłony Kota i Tarana po A6.
+- **Artyleria** (#105 PR (b), ADR 0046, liczby tymczasowe): Balista (epoka I, A35, Koszary, 40 Dr i cięciwa) strzela
+  bełtem z 8 kratek co 2 s i przebija ścianę tarcz. Perriera (epoka II, A36, Koszary, 60 Dr) bije najpierw palisady
+  i drewno, obszar 3×3 (jednostki 50%), co 3 s. Mangonela (epoka III, A9, Kuźnia, 80 Dr i 10 żelaza) bije budynki
+  wewnątrz murów, obszar 3×3, co 4 s. Trebusz (epoka III, A9, Kuźnia, 120 Dr i 20 żelaza) bije tylko mury, palisady
+  i bramy (80) co 6 s, nigdy jednostek. W obronie artyleria nie walczy (siła 0). Utrzymanie 3, 5, 6 i 8 Ży/h, łup 0.
+  Nowe technologie A35 Balista, A36 Machina naciągowa i A9 Machiny przeciwwagowe; ekran Badań ma 11 kolumn (Atak:
+  31 technologii). Ikony 5×5 i kamień w locie z palety. Migracja `artillery` uczy serwer 27 jednostek i 3 technologii.
+- **Doktryny zamku** (#107, ADR 0047, liczby tymczasowe): S5 Doktryna (epoka III, Specjalne, wymaga S3, bada Dom
   zwiadowców) daje jedną aktywną doktrynę. Rycerska: konnica atakującego +20% szybkości (razem z A7) i obrażeń.
   Murów: wał, mur, pomost, baszta i strażnica obrońcy +15% wytrzymałości (razem z Gospodarzem grodu, brama bez
   premii), w PvP i falach PvE. Kupiecka: +15% łupu z gracza (razem z Łupieżcą) i +10% złota z zamków-botów i fal.
@@ -1271,6 +1289,12 @@ właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywa�
 Puklerznik (#468) jest w kodzie. Migracja `buckler_swordsman` jest na projekcie `castle_defender` (1.12.2026, za zgodą
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 19; starszy klient działa dalej.
 Wydanie dostaje nowy `sim_version` (Puklerznik w bitwie).
+Cieśla, Drabiniarz i Kot (#105 PR (a)) są w kodzie. Migracje `siege_engineering` i `cover_engines` są na projekcie
+`castle_defender` (wgrane 1.12.2026 za zgodą właścicielki, numery w historii jak w plikach), więc nowy klient może zapisywać
+jednostki 20–22, a Osłona Kota i Tarana działa po A6. Taran od wgrania zajmuje 5 Ży/h także u starszego klienta. Wydanie dostaje nowy `sim_version` (kładki, naprawy, drabiny i Kot w bitwie).
+Artyleria (#105 PR (b)) jest w kodzie. Migracja `artillery` jest na projekcie `castle_defender` (wgrana 1.12.2026 za zgodą
+właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 23–26 i badania A35, A36 i A9.
+Wydanie dostaje nowy `sim_version` (artyleria w bitwie).
 Weryfikacja ataków PvP przez worker (#284, #304): migracja `attack_verification` jest na projekcie w trybie
 `shadow` (skutki ataku jak dotąd, worker tylko porównuje). Worker na VPS (`server/verifier/`) czeka na hasło roli
 `verifier` i pack `verify_501.pck` (#305).

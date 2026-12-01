@@ -8,8 +8,8 @@ const C := RecruitmentConfig.UnitClass
 
 
 func test_mvp_units_and_their_classes() -> bool:
-	assert_eq(UnitTypes.count(), 20,
-			"13 jednostek MVP (Plan MVP), Chłop epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468)")
+	assert_eq(UnitTypes.count(), 27,
+			"13 jednostek MVP (Plan MVP), Chłop epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria (#105)")
 	var expected := {
 		U.AXE_WARRIOR: C.LIGHT, U.JAVELINEER: C.LIGHT, U.SPEARMAN: C.LIGHT,
 		U.SHIELDBEARER: C.HEAVY, U.GAMBESON_WARRIOR: C.HEAVY,
@@ -19,6 +19,9 @@ func test_mvp_units_and_their_classes() -> bool:
 		U.RAM: UnitTypes.ENGINEERING, U.DIGGER: UnitTypes.ENGINEERING,
 		U.PEASANT: C.LIGHT,
 		U.PAVISIER: C.HEAVY, U.HALBERDIER: C.HEAVY, U.CROSSBOWMAN: C.RANGED, U.BUCKLER_SWORDSMAN: C.LIGHT,
+		U.CARPENTER: UnitTypes.ENGINEERING, U.LADDERMAN: UnitTypes.ENGINEERING, U.MANTLET: UnitTypes.ENGINEERING,
+		U.BALLISTA: UnitTypes.ENGINEERING, U.PERRIER: UnitTypes.ENGINEERING, U.MANGONEL: UnitTypes.ENGINEERING,
+		U.TREBUCHET: UnitTypes.ENGINEERING,
 	}
 	for unit: int in expected:
 		assert_eq(UnitTypes.unit_class(unit), expected[unit], "%s: klasa z notatki" % UnitTypes.unit_name(unit))
@@ -50,7 +53,10 @@ func test_technologies_match_the_tree() -> bool:
 		assert_true(TechTree.has(tech), "%s: technologia %s w drzewku" % [UnitTypes.unit_name(unit), tech])
 		assert_true(TechTree.age(tech) <= UnitTypes.age(unit), "%s: technologia nie z późniejszej epoki" % UnitTypes.unit_name(unit))
 		if tech != "S1":
-			assert_true(TechTree.effect(tech).contains("jednostka " + UnitTypes.unit_name(unit)),
+			var effect := TechTree.effect(tech)
+			# „jednostka X” albo „jednostki X i Y” (A9: Mangonela i Trebusz, #105)
+			assert_true(effect.contains("jednostka " + UnitTypes.unit_name(unit))
+					or (effect.begins_with("jednostki ") and effect.get_slice(",", 0).contains(UnitTypes.unit_name(unit))),
 					"%s: %s odblokowuje tę jednostkę" % [UnitTypes.unit_name(unit), tech])
 	return true
 
@@ -95,7 +101,7 @@ func test_advantages_change_the_result_deterministically() -> bool:
 func test_class_icons() -> bool:
 	assert_eq(PixelIcons.CLASSES.size(), RecruitmentConfig.CLASS_NAMES.size(), "ikona dla każdej klasy")
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.UI:
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.UI:
 		allowed[col.to_rgba32()] = true
 	var atlas := PixelIcons.make_atlas(PixelIcons.CLASSES)
 	var seen := {}
@@ -115,8 +121,8 @@ func test_class_icons() -> bool:
 	return true
 
 
-## Pasek planu ataku/obrony to drewniane kafelki (WOOD[1]): bez ciemnego tła tarcza ciężkiej
-## (też WOOD[1]) zostawia prawie samo umbo i „znika”. Badge jak na Wojsku trzyma klasy czytelne.
+## Pasek planu ataku/obrony to drewniane kafelki (WOOD[1]): brązowa tarcza ciężkiej zlewa się z nimi.
+## Badge jak na Wojsku trzyma klasy czytelne; od #488 tarcza ma też jasny brzeg i stalowe umbo.
 func test_class_badges_readable_on_wood_tile() -> bool:
 	var atlas := PixelIcons.make_atlas(PixelIcons.CLASSES)
 	var badged := {}
@@ -129,7 +135,7 @@ func test_class_badges_readable_on_wood_tile() -> bool:
 			var c := heavy_icon.get_pixel(x, y)
 			if c.a > 0.0 and c != Palette.WOOD[1]:
 				heavy_bare += 1
-	assert_true(heavy_bare < 5, "ciężka bez tła: prawie niewidoczna na WOOD[1]")
+	assert_true(heavy_bare >= 10, "ciężka bez tła: cieniowanie odcina tarczę od WOOD[1]")
 	for i in PixelIcons.CLASSES.size():
 		var icon := atlas.get_region(Rect2i(i * PixelIcons.SIZE, 0, PixelIcons.SIZE, PixelIcons.SIZE))
 		var badge := Image.create(pad, pad, false, Image.FORMAT_RGBA8)

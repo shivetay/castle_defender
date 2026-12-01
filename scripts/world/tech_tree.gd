@@ -15,7 +15,7 @@ extends RefCounted
 ## (A21 ← A38, A3 ← G24, a A7 Strzemię wymaga A2 i A43).
 ## Działają już efekty, które mają w grze na co wpłynąć (PRODUCTION_BONUS, bitwa, jednostki, budynki).
 ## O1, G1 i A7 są warunkami przejścia I → II (Ages.TRANSITION_TECHS, #34), a G6 przejścia II → III (ADR 0022).
-## Zwiad S1/S3 działa od #28 (Scouting). S5 Doktryna (#107, ADR 0045) daje wybór doktryny zamku (CastleDoctrine);
+## Zwiad S1/S3 działa od #28 (Scouting). S5 Doktryna (#107, ADR 0047) daje wybór doktryny zamku (CastleDoctrine);
 ## to zwykła technologia epoki III, nie jedna z DOCTRINES.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
@@ -41,11 +41,13 @@ const TECHS: Array = [
 	["A43", "Rymarstwo", Branch.ATTACK, 0, false, ["G19"], "budynek Rymarz (siodła, uprząż)"],
 	["A44", "Ćwiczenia strzeleckie", Branch.ATTACK, 0, false, ["A41"], "budynek Strzelnica (rekrutacja strzelców)"],
 	["A45", "Drużyna", Branch.ATTACK, 0, false, ["A38"], "budynek Dom drużyny (rekrutacja ciężkich)"],
-	["A5", "Drabiny oblężnicze", Branch.ATTACK, 1, false, ["A4"], "manewr Szturm z drabinami"],
-	["A6", "Taran okuty", Branch.ATTACK, 1, false, ["A1"], "jednostka Taran, manewr Taranowanie bramy"],
+	["A35", "Balista", Branch.ATTACK, 0, false, ["A2"], "jednostka Balista"],
+	["A5", "Drabiny oblężnicze", Branch.ATTACK, 1, false, ["A4"], "manewr Szturm z drabinami, jednostka Drabiniarz"],
+	["A6", "Taran okuty", Branch.ATTACK, 1, false, ["A1"], "jednostka Taran, manewr Taranowanie bramy, jednostka Kot"],
 	["A22", "Kopia rycerska", Branch.ATTACK, 1, false, ["A7"], "jednostka Kopijnik"],
 	["A46", "Przeszywanica", Branch.ATTACK, 1, false, ["A45"], "jednostka Drużynnik w przeszywanicy"],
 	["A47", "Łuk refleksyjny", Branch.ATTACK, 1, false, ["A2"], "jednostka Strzelec z łukiem refleksyjnym (zastępuje Łucznika)"],
+	["A36", "Machina naciągowa", Branch.ATTACK, 1, false, ["A35"], "jednostka Perriera"],
 	["A48", "Kowalstwo", Branch.ATTACK, 2, false, ["G23"], "budynek Kuźnia: miecze i halabardy z żelaza"],
 	["A49", "Płatnerstwo", Branch.ATTACK, 2, false, ["A48"], "budynek Płatnerz: kolczugi i zbroje płytowe z żelaza"],
 	["A50", "Szermierka z puklerzem", Branch.ATTACK, 2, false, ["A48"], "jednostka Puklerznik"],
@@ -53,6 +55,7 @@ const TECHS: Array = [
 	["A8", "Kusza z korbą", Branch.ATTACK, 2, false, ["A2", "A48"], "budynek Warsztat kuszniczy, jednostka Pawężnik (zastępuje Tarczownika), jednostka Kusznik"],
 	["A23", "Halabarda", Branch.ATTACK, 2, false, ["A8"], "jednostka Halabardnik (zastępuje Drużynnika)"],
 	["A11", "Pozorowany odwrót", Branch.ATTACK, 2, false, ["A7"], "manewr Fałszywy atak"],
+	["A9", "Machiny przeciwwagowe", Branch.ATTACK, 2, false, ["A6"], "jednostki Mangonela i Trebusz, manewr Wybicie wyłomu (wkrótce)"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "perk władcy: +10% obrażeń w ataku, wyklucza inne perki"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "perk władcy: Zdobywca i +15% łupu z PvP"],
 	["O1", "Sypanie kopców", Branch.DEFENSE, 0, true, [], "budynek Kopiec, warunek przejścia I → II"],

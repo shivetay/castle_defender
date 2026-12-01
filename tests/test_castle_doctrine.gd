@@ -1,5 +1,5 @@
 extends TestCase
-## Doktryny zamku z S5 Doktryna (#107, ADR 0045): technologia, wybór (pierwszy darmowy, potem 100 zł i blokada 8 h),
+## Doktryny zamku z S5 Doktryna (#107, ADR 0047): technologia, wybór (pierwszy darmowy, potem 100 zł i blokada 8 h),
 ## zapis zamku, efekty w bitwie (Rycerska u atakującego, Murów u obrońcy, razem z A7 i Gospodarzem grodu),
 ## łup i nagrody Kupieckiej, determinizm, ten sam przebieg w powtórce, okno w panelu badań i zgodność liczb
 ## z migracją serwera.
@@ -11,7 +11,7 @@ const R := CastleDoctrine.Result
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 const T0 := 1_800_000_000
-const MIGRATION := "res://supabase/migrations/20261201200000_castle_doctrine.sql"
+const MIGRATION := "res://supabase/migrations/20261201230000_castle_doctrine.sql"
 const REPLAY := preload("res://tests/test_replay.gd")
 
 

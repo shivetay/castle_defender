@@ -1,6 +1,6 @@
 class_name CastleDoctrine
 extends RefCounted
-## Doktryna zamku z technologii S5 Doktryna (#107, ADR 0045). Po zbadaniu S5 zamek ma naraz jedną
+## Doktryna zamku z technologii S5 Doktryna (#107, ADR 0047). Po zbadaniu S5 zamek ma naraz jedną
 ## aktywną doktrynę:
 ## - Rycerska: konnica (klasa FAST) atakującego ×1,20 szybkości i ×1,20 obrażeń, razem z A7 Strzemię;
 ## - Murów: odcinki linii murów (wał, palisada / mur kurtynowy, pomost strzelecki), baszty i strażnice

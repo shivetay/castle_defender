@@ -79,10 +79,15 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 | `20261201160000_crossbowman` | #529 (#467) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261201180000_archer_platform` | #531 (#389) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261201190000_buckler_swordsman` | #536 (#468) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. pgTAP na projekcie w transakcji, która się cofnęła: 21/21 (tabele, reguły armii, bilans towarów, brak uprawnień gracza); zapisu zamku przez gracza nie da się tam uruchomić (rola MCP nie ustawi `session_replication_role`), sprawdza go lokalny pgTAP. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
+| `20261201220000_artillery` | #539 (#105 b) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, po `cover_engines`, numer w historii poprawiony na numer pliku (MCP nadał `20261201095405`). Logika jak w pliku. Odczyt na projekcie w transakcji, która się cofnęła: 27 jednostek, utrzymanie, reguły i towary artylerii, A35/A36/A9 w drzewku, siła obrony artylerii 0, brak uprawnień gracza. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 
 ### Migracje w repo niewgrane na produkcję
 
-Brak (stan na 2026-12-01, po wgraniu `20261201190000_buckler_swordsman`). Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
+| Migracja | PR | Uwagi |
+|---|---|---|
+| — | — | brak |
+
+Stan na 2026-12-01, po wgraniu `20261201220000_artillery`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo
 

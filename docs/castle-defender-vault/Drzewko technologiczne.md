@@ -25,7 +25,7 @@
 | A7 | ★ Strzemię | I | jednostka Jeździec, konnica +25% szybkości, warunek przejścia I → II | A2 |
 | A22 | Kopia rycerska | II | jednostka Kopijnik | A7 |
 | A8 | Kusza z korbą | III | budynek Warsztat kuszniczy (#465), jednostka Kusznik | A2 |
-| A9 | Machiny przeciwwagowe | III | jednostka Trebusz, manewr Wybicie wyłomu | A6 |
+| A9 | Machiny przeciwwagowe | III | jednostki Mangonela i Trebusz, manewr Wybicie wyłomu ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]) | A6 |
 | A10 | Wieże oblężnicze | III | jednostka i manewr Wieża oblężnicza | A5 |
 | A11 | Pozorowany odwrót | III | manewr Fałszywy atak | A7 |
 | A23 | Halabarda | III | jednostka Halabardnik | A8 |
@@ -206,6 +206,6 @@ Technologia spoza notatki ([[ADR/0007-strefa-obrony-z-dworu-i-technologii|ADR 00
 | S12 | Telegraf optyczny | VI | zwiad +30% zasięgu, wynik od razu | S9 |
 | S13 | Sztab generalny | VI | druga aktywna doktryna | S5, S11 |
 
-**Doktryny (S5, [[ADR/0045-doktryny-zamku-s5|ADR 0045]]).** Rycerska: konnica atakującego +20% obrażeń i szybkości. Murów: mury i baszty +15% wytrzymałości. Kupiecka: +15% łupu z PvP i +10% złota z nagród za boty i fale PvE. Pierwszy wybór jest darmowy, zmiana kosztuje 100 zł i blokuje kolejną na 8 h. S13 to #538.
+**Doktryny (S5, [[ADR/0047-doktryny-zamku-s5|ADR 0047]]).** Rycerska: konnica atakującego +20% obrażeń i szybkości. Murów: mury i baszty +15% wytrzymałości. Kupiecka: +15% łupu z PvP i +10% złota z nagród za boty i fale PvE. Pierwszy wybór jest darmowy, zmiana kosztuje 100 zł i blokuje kolejną na 8 h. S13 to #538.
 
 Powiązane: [[Progresja budowy]], [[Jednostki]], [[Manewry i zadania]], [[Model wydania]]

@@ -1,4 +1,4 @@
-# ADR 0045: Doktryny zamku z technologii S5
+# ADR 0047: Doktryny zamku z technologii S5
 
 - **Status:** przyjęty
 - **Data:** 2026-12-01
@@ -35,7 +35,8 @@ Fakty z kodu:
      oraz +10% złota z nagród za boty i fale PvE.
 4. Pierwszy wybór doktryny jest darmowy. Każda kolejna zmiana kosztuje **100 zł** (liczba tymczasowa,
    do [[Balans]]). Po zmianie następna jest możliwa dopiero po **8 h** według zegara serwera. Pierwszy
-   wybór blokady nie uruchamia.
+   wybór blokady nie uruchamia. Wybranej doktryny nie da się zdjąć: zapis bez doktryny wraca do poprzedniej
+   (decyzja właścicielki po review, bo zdjęcie i ponowny wybór dawałyby darmową zmianę).
 5. Serwer jest źródłem prawdy. Doktrynę w zapisie zamku przyjmuje tylko z zbadanym S5. Zmianę przyjmuje
    tylko z pokryciem 100 zł w budżecie złota i poza blokadą 8 h. Doktrynę atakującego zapisuje przy starcie
    ataku, a doktrynę obrońcy bierze z jego zamku na serwerze. Nagrody za boty i fale PvE z Kupiecką liczy
@@ -64,7 +65,7 @@ Fakty z kodu:
   Na kafelku S5 mieści się tylko skrót doktryny (Ryc, Mur, Kup); pełna nazwa jest w szczegółach i w oknie.
   Blokadę telefon liczy z `doctrine_changed_at` i `doctrine_paid` z odpowiedzi na zapis zamku (późniejsza z chwil
   serwera i telefonu).
-- Serwer (migracja `20261201200000_castle_doctrine.sql`): drzewko zna S5, wyzwalacz `castles_check_doctrine`
+- Serwer (migracja `20261201230000_castle_doctrine.sql`): drzewko zna S5, wyzwalacz `castles_check_doctrine`
   przy zapisie zamku sprawdza doktrynę, opłatę i blokadę (kolumny `doctrine_changed_at` i `doctrine_paid`
   zmienia tylko on). Pierwszy wybór ustawia `doctrine_changed_at` bez opłaty, a blokada działa tylko po płatnej
   zmianie. Zmiana bez pokrycia albo w blokadzie wraca do poprzedniej doktryny, a przy zbadanym S5 doktryny nie da

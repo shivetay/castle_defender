@@ -180,11 +180,12 @@ func test_icon_and_texts() -> bool:
 func test_server_migration_knows_buckler_swordsman() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
+	# 20 rodzajów w tej migracji; od #105 (inżynieria) najnowsza liczba jest w *_siege_engineering.sql
+	assert_true(sql.contains("UNIT_COUNT = 20"), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select 20 $$"), "liczba w private.unit_count")
 	assert_true(sql.contains("[2, \"A50\", %d]]" % K.BARRACKS), "reguła Puklerznika")
 	assert_true(sql.contains("{\"%d\": 1, \"%d\": 1}]" % [G.SHIELD, G.SWORD]), "miecz i tarcza w koszcie")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "rodzaje jednostek w sile obrony")
+	assert_true(sql.contains("between 0 and 19"), "rodzaje jednostek w sile obrony (od #105 w *_siege_engineering.sql)")
 	assert_true(not sql.contains("service_role') to anon") and not sql.contains("to authenticated;"),
 			"bez uprawnień dla klienta")
 	return true

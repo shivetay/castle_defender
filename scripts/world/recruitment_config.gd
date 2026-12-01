@@ -31,7 +31,10 @@ const TRAINING_SPEED_PERCENT: Array[int] = [100, 120, 140, 170, 200, 230, 260, 3
 		460, 520, 590, 660, 740]
 
 ## Czas szkolenia jednostki na poziomie 1 budynku, w sekundach (indeks = UnitTypes.Unit). TYMCZASOWE.
-const TRAIN_TIME_S: Array[int] = [20, 20, 25, 40, 30, 30, 45, 25, 50, 35, 60, 90, 15, 10, 40, 45, 50, 60, 45, 30]
+## Cieśla 20, Drabiniarz 25 i Kot 75 (#105, ADR 0046) też TYMCZASOWE, a artyleria (Balista 60, Perriera 80, Mangonela
+## 100, Trebusz 120) też.
+const TRAIN_TIME_S: Array[int] = [20, 20, 25, 40, 30, 30, 45, 25, 50, 35, 60, 90, 15, 10, 40, 45, 50, 60, 45, 30, 20, 25, 75,
+		60, 80, 100, 120]
 ## Limit armii (wyszkoleni i szkoleni): za każdy poziom Dworu i za każdy poziom Koszar (#89, #81).
 ## Każdy poziom Dworu daje tyle miejsc, ile wpis jego epoki (indeks = epoka): 10 w epoce I, 8 w epoce II
 ## (#262) i 6 w epoce III (ADR 0022), czyli 10 × 5 + 8 × 5 + 6 × 5 = do 120. Koszary tyle samo na każdym

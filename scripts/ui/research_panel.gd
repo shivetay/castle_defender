@@ -13,7 +13,7 @@ extends Node2D
 ## i budynki daje (#503), co technologia odblokowuje i z czym łączy się przez towary (TechLinks). Ramki na kafelkach: wymagane czerwone
 ## (zielone, gdy zbadane), odblokowywane złote, powiązane niebieskie. Badaj rozpoczyna badanie,
 ## Zamknij wraca do mapy.
-## Zbadany kafelek S5 Doktryna (#107, ADR 0045) pokazuje skrót aktywnej doktryny i otwiera okno wyboru:
+## Zbadany kafelek S5 Doktryna (#107, ADR 0047) pokazuje skrót aktywnej doktryny i otwiera okno wyboru:
 ## 3 przyciski z nazwą, efektem i ceną („Darmowy wybór”, „100 zł”) albo czasem do końca blokady zmiany.
 ## Okno otwiera też Wybierz w miejscu Badaj, a zamyka Zamknij albo dotknięcie poza nim.
 ## Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
@@ -30,8 +30,8 @@ enum TileState { DONE, ACTIVE, AVAILABLE, LOCKED, PERK_LOCKED }
 const TAB_Y := Hud.BAR_H + 3
 const TAB_H := 14
 const GRID_Y := TAB_Y + TAB_H + 4
-## 10 kolumn po 3 rzędy: najdłuższa gałąź (Atak, 28 kafelków od #466) mieści się nad szczegółami.
-const TILE_COLS := 10
+## 11 kolumn po 3 rzędy: najdłuższa gałąź (Atak, 31 kafelków od artylerii #105) mieści się nad szczegółami.
+const TILE_COLS := 11
 const TILE_H := 14
 const GAP := 3
 const DETAIL_Y := GRID_Y + 3 * (TILE_H + GAP) + 2

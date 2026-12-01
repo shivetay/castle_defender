@@ -174,7 +174,7 @@ var scouting := Scouting.new()
 var generals := Generals.new()
 ## Płatne odświeżenia celów Wyprawy (#313): dzienny licznik ceny.
 var target_refresh := TargetRefresh.new()
-## Doktryna zamku z S5 (#107, ADR 0045); jej numer ma też siatka (grid.doctrine) dla bitwy w obronie.
+## Doktryna zamku z S5 (#107, ADR 0047); jej numer ma też siatka (grid.doctrine) dla bitwy w obronie.
 var doctrine := CastleDoctrine.new()
 var generals_panel: GeneralsPanel
 var ruler_panel: RulerPanel
@@ -3358,7 +3358,7 @@ func _on_research_requested(code: String) -> void:
 		hud.message = Research.MESSAGES[result]
 
 
-## Wybór doktryny zamku w panelu badań (#107, ADR 0045): pierwszy darmowy, potem 100 zł i blokada 8 h.
+## Wybór doktryny zamku w panelu badań (#107, ADR 0047): pierwszy darmowy, potem 100 zł i blokada 8 h.
 ## Telefon odejmuje opłatę od razu, a serwer przyjmuje zmianę tylko z pokryciem i poza blokadą.
 func _on_doctrine_requested(target: int) -> void:
 	_tick()

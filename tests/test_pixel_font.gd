@@ -67,7 +67,7 @@ func _ink(ch: String) -> int:
 	return n
 
 
-## #327: lżejsze glify przy tych samych szerokościach, więc układ paneli się nie zmienia.
+## #327, #488: lżejsze, otwarte glify 6 px przy tych samych szerokościach, więc układ paneli się nie zmienia.
 func test_glyphs_are_light_and_keep_widths() -> bool:
 	var widths := {"0": 3, "1": 3, "2": 3, "3": 3, "5": 3, "6": 3, "8": 3, "9": 3,
 			"B": 4, "E": 4, "G": 4, "S": 4, "W": 5, "M": 5, "I": 3, "O": 4}
@@ -75,7 +75,7 @@ func test_glyphs_are_light_and_keep_widths() -> bool:
 		assert_eq(PixelFont.glyph_width(ch), int(widths[ch]), "„%s” ma tę samą szerokość" % ch)
 	for ch: String in PixelFont.GLYPHS:
 		var rows: Array = PixelFont.GLYPHS[ch]
-		assert_true(rows.size() == 5 or rows.size() == 6, "„%s” ma 5 wierszy (+ogonek)" % ch)
+		assert_true(rows.size() == PixelFont.CAP_H or rows.size() == PixelFont.CAP_H + 1, "„%s” ma 6 wierszy (+ogonek)" % ch)
 		for row: String in rows:
 			assert_eq(row.length(), (rows[0] as String).length(), "„%s”: równe wiersze" % ch)
 	for d in ["0", "3", "6", "8", "9"]:
@@ -83,10 +83,11 @@ func test_glyphs_are_light_and_keep_widths() -> bool:
 		var top: String = PixelFont.GLYPHS[d][0]
 		assert_true(top[0] == "." or top[2] == ".", "cyfra „%s” ma zaokrąglony górny róg" % d)
 	assert_true(PixelFont.GLYPHS["1"] != PixelFont.GLYPHS["I"], "1 różni się od I")
-	assert_eq(PixelFont.GLYPHS["1"][4], ".#.", "1 bez dolnej belki")
+	assert_eq(PixelFont.GLYPHS["1"][PixelFont.CAP_H - 1], ".#.", "1 bez dolnej belki")
 	assert_true(PixelFont.GLYPHS["5"] != PixelFont.GLYPHS["S"], "5 różni się od S")
-	for ch in ["B", "E"]:
-		assert_eq(PixelFont.GLYPHS[ch][2], "##..", "„%s” ma krótszą środkową belkę" % ch)
+	assert_eq(PixelFont.GLYPHS["E"][2], "###.", "E ma krótszą środkową belkę")
+	assert_true(PixelFont.GLYPHS["8"][2] != PixelFont.GLYPHS["0"][2], "8 ma przewężenie, którego nie ma 0")
+	assert_true(PixelFont.glyph_width("B") != PixelFont.glyph_width("8"), "B szersze od 8")
 	return true
 
 
@@ -95,7 +96,7 @@ func test_resource_short_names_become_icons() -> bool:
 	var toks := PixelFont.tokens("120 Dr 40 Ka, 5 Ży/h +2 Zł")
 	for res in EconomyConfig.count():
 		assert_true(toks.has(PixelFont.ICON_MARK + str(res)), "ikona surowca %d" % res)
-	assert_eq(PixelFont.text_width("5 Dr"), PixelFont.text_width("5 ") + 1 + PixelIcons.SIZE, "ikona ma szerokość 5 px")
+	assert_eq(PixelFont.text_width("5 Dr"), PixelFont.text_width("5 ") + 1 + PixelIcons.RES_SIZE, "ikona ma szerokość 7 px")
 	for t in ["Drewno", "Kamień", "Złoto", "Kara"]:
 		assert_true(not "".join(PixelFont.tokens(t)).contains(PixelFont.ICON_MARK), "„%s” bez ikony" % t)
 	var a := Image.create(40, 8, false, Image.FORMAT_RGBA8)
@@ -103,4 +104,33 @@ func test_resource_short_names_become_icons() -> bool:
 	PixelFont.render(a, Vector2i.ZERO, "9 Ka", Palette.INK)
 	PixelFont.render(b, Vector2i.ZERO, "9 KA", Palette.INK)
 	assert_true(a.get_data() != b.get_data(), "„Ka” to ikona, „KA” litery")
+	return true
+
+
+## Rzędy linii 8 px z zapalonym pikselem po narysowaniu `text`.
+func _lit_rows(text: String) -> Array[int]:
+	var img := Image.create(PixelFont.text_width(text) + 1, PixelFont.LINE, false, Image.FORMAT_RGBA8)
+	PixelFont.render(img, Vector2i.ZERO, text, Palette.INK)
+	var out: Array[int] = []
+	for y in PixelFont.LINE:
+		for x in img.get_width():
+			if img.get_pixel(x, y).a > 0.0:
+				out.append(y)
+				break
+	return out
+
+
+## #488: litery i cyfry mają 6 px (rzędy 1–6), akcent w rzędzie 0, ogonek w 7. Ikona surowca 7×7 stoi
+## dołem na tej samej linii bazowej co litery.
+func test_caps_are_six_px_with_accents_in_line() -> bool:
+	assert_eq(_lit_rows("HAMBURG 0123456789"), [1, 2, 3, 4, 5, 6] as Array[int], "litery i cyfry w rzędach 1–6")
+	assert_eq(_lit_rows("ÓŚĆŃŹŻ")[0], 0, "kreska i kropka w rzędzie 0")
+	assert_eq(_lit_rows("ĄĘ")[-1], PixelFont.LINE - 1, "ogonek w rzędzie 7")
+	var dot := Image.create(4, 8, false, Image.FORMAT_RGBA8)
+	var acute := Image.create(4, 8, false, Image.FORMAT_RGBA8)
+	PixelFont.render(dot, Vector2i.ZERO, "Ż", Palette.INK)
+	PixelFont.render(acute, Vector2i.ZERO, "Ź", Palette.INK)
+	assert_true(dot.get_data() != acute.get_data(), "Ż różni się od Ź")
+	assert_eq(PixelFont.icon_top(PixelIcons.RES_SIZE) + PixelIcons.RES_SIZE - 1, PixelFont.BASELINE, "ikona na linii bazowej")
+	assert_eq(PixelFont.icon_top(PixelIcons.SIZE) + PixelIcons.SIZE - 1, PixelFont.BASELINE, "ikona 5×5 też")
 	return true
