@@ -427,6 +427,7 @@ func _ready() -> void:
 	queue_panel.focus_requested.connect(_on_queue_focus)
 	queue_panel.build_requested.connect(_on_build_panel_opened)
 	queue_panel.army_requested.connect(_on_army_opened.bind(0))
+	queue_panel.buy_slot_requested.connect(_on_queue_buy_slot)
 	queue_panel.message.connect(func(text: String) -> void: hud.message = text)
 
 	research_panel = ResearchPanel.new()
@@ -2759,6 +2760,19 @@ func _on_queue_cancel(id: int) -> void:
 	hud.message = "Anulowano: %s, surowce wróciły" % title
 	if grid.market_id() == 0:
 		_ensure_market()
+	_save()
+	queue_redraw()
+
+
+## Zakup miejsca kolejki za złoto (#447, ADR 0042): od razu, cena stoi na przycisku.
+func _on_queue_buy_slot() -> void:
+	_tick()
+	var price := queue.next_slot_price()
+	var result := queue.buy_slot(economy)
+	if result != BuildQueue.Result.OK:
+		hud.message = queue.message(result)
+		return
+	hud.message = "Nowe miejsce w kolejce za %d zł, kolejka %d" % [price, queue.capacity()]
 	_save()
 	queue_redraw()
 

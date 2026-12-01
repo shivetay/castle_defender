@@ -58,10 +58,11 @@ const SCOUT_HOUSE_S3_NAME := "Dom zwiadowców"
 ## zmieniają tylko rysunek.
 const AGE_III_NAMES: Dictionary[int, String] = {
 	Kind.PALISADE: "Mur kurtynowy", Kind.TOWER: "Baszta czworoboczna", Kind.GATE: "Brama z broną",
-	Kind.KEEP: "Donżon",
+	Kind.KEEP: "Donżon", Kind.MANOR: "Dom kasztelana",
 }
+## Dwór od poziomu 11 to Dom kasztelana (#447, ADR 0042): sama nazwa, rysunek zostaje.
 const AGE_III_SHORT_NAMES: Dictionary[int, String] = {
-	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon",
+	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon", Kind.MANOR: "Kasztelania",
 }
 ## Donżon w epoce II (od poziomu 6, ADR 0027): Wieża na kopcu. W epoce III Donżon (AGE_III_NAMES).
 const KEEP_AGE_II_NAME := "Wieża na kopcu"
