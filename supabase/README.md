@@ -77,12 +77,11 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 | `20261201140000_halberdier_pavisier` | #522 (#466) | wgrana 30.11.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261201170000_queue_slots` | #530 (#447) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku (MCP nadał `20261201073621`). Treść 5 funkcji zgodna z plikiem (md5), pgTAP 22/22 na projekcie w transakcji, która się cofnęła. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261201160000_crossbowman` | #529 (#467) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
+| `20261201180000_archer_platform` | #531 (#389) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 
 ### Migracje w repo niewgrane na produkcję
 
-- `20261201180000_archer_platform` (#389, Pomost strzelecki): czeka na wgranie przed wydaniem klienta z Pomostem.
-
-Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
+Brak (stan na 2026-12-01, po wgraniu `20261201180000_archer_platform`). Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo
 
