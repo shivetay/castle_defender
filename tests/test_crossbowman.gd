@@ -217,8 +217,9 @@ func test_icon_texts_and_bolt_missile() -> bool:
 func test_server_migration_knows_crossbowman() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
+	# 19 rodzajów w tej migracji; od #468 (Puklerznik) najnowsza liczba jest w *_buckler_swordsman.sql
+	assert_true(sql.contains("UNIT_COUNT = 19"), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select 19 $$"), "liczba w private.unit_count")
 	assert_true(sql.contains("[2, \"A8\", %d]]" % K.ARCHERY_RANGE), "reguła Kusznika")
 	assert_true(sql.contains("{\"%d\": 1, \"%d\": 10}]" % [G.CROSSBOW, G.BOLT]), "kusza i bełty w koszcie")
 	assert_true(not sql.contains("service_role') to anon") and not sql.contains("to authenticated;"),
