@@ -15,7 +15,8 @@ extends RefCounted
 ## (A21 ← A38, A3 ← G24, a A7 Strzemię wymaga A2 i A43).
 ## Działają już efekty, które mają w grze na co wpłynąć (PRODUCTION_BONUS, bitwa, jednostki, budynki).
 ## O1, G1 i A7 są warunkami przejścia I → II (Ages.TRANSITION_TECHS, #34), a G6 przejścia II → III (ADR 0022).
-## Zwiad S1/S3 działa od #28 (Scouting).
+## Zwiad S1/S3 działa od #28 (Scouting). S5 Doktryna (#107, ADR 0045) daje wybór doktryny zamku (CastleDoctrine);
+## to zwykła technologia epoki III, nie jedna z DOCTRINES.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -91,6 +92,7 @@ const TECHS: Array = [
 	["S1", "Tropiciele", Branch.SPECIAL, 0, false, [], "budynek Chata tropicieli, jednostka Tropiciel, zwiad odsłania 20% zamku przeciwnika"],
 	["S2", "Ogniska sygnałowe", Branch.SPECIAL, 0, false, [], "budynek Wieża sygnałowa"],
 	["S3", "Dom zwiadowców", Branch.SPECIAL, 1, false, ["S1"], "Chata tropicieli staje się Domem zwiadowców, jednostka Zwiadowca, zwiad +10% zasięgu i szansy"],
+	["S5", "Doktryna", Branch.SPECIAL, 2, false, ["S3"], "doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka"],
 ]
 
 ## Doktryny: technologie, których cały efekt to premia liczbowa (procent ataku, zasięgu, produkcji albo

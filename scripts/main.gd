@@ -174,6 +174,8 @@ var scouting := Scouting.new()
 var generals := Generals.new()
 ## Płatne odświeżenia celów Wyprawy (#313): dzienny licznik ceny.
 var target_refresh := TargetRefresh.new()
+## Doktryna zamku z S5 (#107, ADR 0045); jej numer ma też siatka (grid.doctrine) dla bitwy w obronie.
+var doctrine := CastleDoctrine.new()
 var generals_panel: GeneralsPanel
 var ruler_panel: RulerPanel
 ## Sklep w Targu (#408).
@@ -286,6 +288,7 @@ func _ready() -> void:
 		scouting = saved.scouting
 		generals = saved.generals
 		target_refresh = saved.target_refresh
+		doctrine = saved.doctrine
 		terrain = grid.terrain
 	else:
 		world_seed = WorldSeed.for_new_game()
@@ -440,6 +443,8 @@ func _ready() -> void:
 	research_panel.visible = false
 	layer.add_child(research_panel)
 	research_panel.research_requested.connect(_on_research_requested)
+	research_panel.doctrine = doctrine
+	research_panel.doctrine_requested.connect(_on_doctrine_requested)
 	research_panel.closed.connect(_on_overlay_closed)
 	hud.army_pressed.connect(_on_army_opened.bind(0))
 	hud.recruit_pressed.connect(_on_recruit_pressed)
@@ -539,6 +544,7 @@ func _ready() -> void:
 	net.replay_loaded.connect(_on_replay_loaded)
 	net.loot_applied.connect(_on_loot_applied)
 	net.army_applied.connect(_on_army_applied)
+	net.doctrine_synced.connect(doctrine.apply_server)
 	net.wave_started.connect(_on_wave_started)
 	net.wave_finished.connect(_on_wave_finished)
 	net.castle_rejected.connect(_on_castle_rejected)
@@ -713,7 +719,7 @@ func _save() -> void:
 	defense.prune(recruitment)
 	var save := SaveGame.to_dict(world_seed, grid, economy, queue, research, goods, recruitment,
 			pve_cleared, attack_plan, bots_beaten, defense, attack_target, seal_check, scouting, generals,
-			target_refresh)
+			target_refresh, doctrine)
 	var err := SaveGame.write(SaveGame.PATH, save)
 	if err != OK:
 		push_warning("Nie udało się zapisać gry: %s" % error_string(err))
@@ -1348,7 +1354,7 @@ func _update_battle() -> void:
 	# literał `[]` w trójargumentowym `if` jest nietypowany i nie da się go przypisać do Array[int]
 	var reward: Array[int] = []
 	if won and _wave.online():
-		reward = PveWaves.reward(_battle_wave)
+		reward = PveWaves.reward(_battle_wave, grid.doctrine)
 	_wave_send(_wave.finish(won))
 	if won:
 		pve_cleared = maxi(pve_cleared, _battle_wave + 1)
@@ -1880,7 +1886,8 @@ func _on_attack_launched() -> void:
 ## Bitwa z botem bez serwera (brak sieci, odmowa albo brak odpowiedzi): plan i badania z telefonu, lokalny seed.
 func _local_bot_battle(bot: BotCastle, army: Array) -> Battle:
 	return BotBattle.create(bot, army, BotBattle.local_seed(bot, attack_target),
-			AttackPlan.from_dict(attack_plan.to_dict()), research, generals.attack_general(), grid.ruler_perk)
+			AttackPlan.from_dict(attack_plan.to_dict()), research, generals.attack_general(), grid.ruler_perk,
+			grid.doctrine)
 
 
 ## Odpowiedź startu wyprawy (#413): bitwa z danych serwera, a gdy start nie przeszedł, bez serwera. Gracz,
@@ -1985,7 +1992,7 @@ func _finish_attack(b: Battle) -> void:
 	var fallen := _apply_losses(_pve.state == PveReport.State.STARTED and _pve.server_losses, _pve.attack_id, alive)
 	var won := b.winner == Battle.Winner.ATTACKER
 	var result := BattleResult.of(b)
-	result.compute_loot(attack_target, BotRoster.is_beaten(attack_target, bots_beaten))
+	result.compute_loot(attack_target, BotRoster.is_beaten(attack_target, bots_beaten), grid.doctrine)
 	result.limit_to_capacity(BattleResult.carry_capacity(army, alive))  # łup unoszą ocaleli (#25)
 	# łup dolicza dopiero serwer (#282): okno pokazuje łup, który czeka na przyjęcie wyniku
 	var online := not _pve.is_idle() and not _pve.failed()
@@ -3349,6 +3356,23 @@ func _on_research_requested(code: String) -> void:
 		_save()
 	else:
 		hud.message = Research.MESSAGES[result]
+
+
+## Wybór doktryny zamku w panelu badań (#107, ADR 0045): pierwszy darmowy, potem 100 zł i blokada 8 h.
+## Telefon odejmuje opłatę od razu, a serwer przyjmuje zmianę tylko z pokryciem i poza blokadą.
+func _on_doctrine_requested(target: int) -> void:
+	_tick()
+	var now := _now_s()
+	var price := doctrine.price()
+	var result := doctrine.choose(target, research, economy, now)
+	hud.message = CastleDoctrine.message(result, target, doctrine.cooldown_left_s(now))
+	if result != CastleDoctrine.Result.OK:
+		return
+	grid.doctrine = doctrine.active
+	if price > 0:
+		hud.message += " za %d zł" % price
+	_save()
+	queue_redraw()
 
 
 func _refresh_card() -> void:

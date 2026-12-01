@@ -36,9 +36,11 @@ static func squads(wave: int) -> Array:
 	return (WAVES[clampi(wave, 0, COUNT - 1)] as Array).duplicate(true)
 
 
-static func reward(wave: int) -> Array[int]:
+## `doctrine`: doktryna zamku (#107); Kupiecka daje +10% złota (CastleDoctrine.reward_gold, jak `end_wave`).
+static func reward(wave: int, doctrine: int = CastleDoctrine.Doctrine.NONE) -> Array[int]:
 	var out: Array[int] = []
 	out.assign(REWARDS[clampi(wave, 0, COUNT - 1)] as Array)
+	out[EconomyConfig.Res.GOLD] = CastleDoctrine.reward_gold(out[EconomyConfig.Res.GOLD], doctrine)
 	return out
 
 
