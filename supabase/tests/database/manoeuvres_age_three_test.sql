@@ -23,8 +23,9 @@ select lives_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 8, "targ
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true},
     {"squad": 2, "manoeuvre": 7, "target": [-1, -1], "waypoints": [], "start": 0, "start_value": 0, "retreat": 0,
     "flank_left": true, "escort": 1}]', 2)$$, 'Fałszywy atak i Osłona z escort');
-select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 9, "target": [-1, -1], "waypoints": [],
-    "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]', 2)$$, 'P0001', 'bad_plan', 'manewr 9 odrzucony');
+-- manewr spoza zakresu (od #459 górną granicę pilnuje `breach_test.sql` i kolejne migracje manewrów)
+select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 99, "target": [-1, -1], "waypoints": [],
+    "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]', 2)$$, 'P0001', 'bad_plan', 'manewr 99 odrzucony');
 select throws_ok($$select private.check_plan('[{"squad": 2, "manoeuvre": 7, "target": [-1, -1], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true, "escort": 3}]', 2)$$, 'P0001', 'bad_plan',
   'escort spoza armii odrzucony');
