@@ -11,7 +11,7 @@ const R := CastleDoctrine.Result
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 const T0 := 1_800_000_000
-const MIGRATION := "res://supabase/migrations/20261201230000_castle_doctrine.sql"
+const MIGRATION := "res://supabase/migrations/20261201235000_castle_doctrine.sql"
 const REPLAY := preload("res://tests/test_replay.gd")
 
 

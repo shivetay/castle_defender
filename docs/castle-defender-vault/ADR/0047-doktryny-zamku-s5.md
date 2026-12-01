@@ -65,7 +65,7 @@ Fakty z kodu:
   Na kafelku S5 mieści się tylko skrót doktryny (Ryc, Mur, Kup); pełna nazwa jest w szczegółach i w oknie.
   Blokadę telefon liczy z `doctrine_changed_at` i `doctrine_paid` z odpowiedzi na zapis zamku (późniejsza z chwil
   serwera i telefonu).
-- Serwer (migracja `20261201230000_castle_doctrine.sql`): drzewko zna S5, wyzwalacz `castles_check_doctrine`
+- Serwer (migracja `20261201235000_castle_doctrine.sql`): drzewko zna S5, wyzwalacz `castles_check_doctrine`
   przy zapisie zamku sprawdza doktrynę, opłatę i blokadę (kolumny `doctrine_changed_at` i `doctrine_paid`
   zmienia tylko on). Pierwszy wybór ustawia `doctrine_changed_at` bez opłaty, a blokada działa tylko po płatnej
   zmianie. Zmiana bez pokrycia albo w blokadzie wraca do poprzedniej doktryny, a przy zbadanym S5 doktryny nie da
