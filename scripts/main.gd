@@ -599,6 +599,7 @@ func _start_battle_preview() -> void:
 	view.battle.add_side_morale(Battle.Side.DEFENDER, BattleConfig.defender_morale_bonus(research))
 	view.battle.apply_research(Battle.Side.DEFENDER, research)
 	view.battle.set_general(Battle.Side.DEFENDER, defense.commander_general(generals))
+	view.battle.set_ammo(goods)  # jak w fali PvE: zbrojownia gracza (#504)
 	add_child(view)
 	hud.message = "Podgląd bitwy"
 
@@ -1283,6 +1284,7 @@ func _on_siege_pressed() -> void:
 	b.arm_traps(defense.battle_traps(grid, research, grid.age()))  # pułapki działają raz na bitwę, a w układzie zostają (odnawiają się, #100)
 	b.apply_research(Battle.Side.DEFENDER, research)  # A2 łuki i O2 palisady obrońcy (#12)
 	b.set_general(Battle.Side.DEFENDER, defense.commander_general(generals))  # komendant obrony (#31)
+	b.set_ammo(goods)  # bez strzał i bełtów w zbrojowni ostrzał wolniejszy (#504)
 	battle_view = BattleView.new()
 	battle_view.battle = b
 	battle_view.states_changed.connect(_on_battle_states)
