@@ -188,7 +188,7 @@ func test_unlocking() -> bool:
 	assert_true(BotRoster.is_unlocked(3, 3) and not BotRoster.is_unlocked(4, 3), "po 3 zdobytych: czwarty")
 	assert_true(BotRoster.is_beaten(2, 3) and not BotRoster.is_beaten(3, 3), "zdobyte to te przed celem")
 	assert_true(not BotRoster.is_unlocked(20, 19) and BotRoster.is_unlocked(20, 20), "epoka II po 20 zamkach")
-	assert_eq(BotRoster.last_unlocked(55), BotRoster.COUNT - 1, "więcej zdobyć niż zamków: ostatni")
+	assert_eq(BotRoster.last_unlocked(75), BotRoster.COUNT - 1, "więcej zdobyć niż zamków: ostatni")
 	assert_true(BotRoster.is_unlocked(BotRoster.COUNT - 1, BotRoster.COUNT), "po wszystkich dalej można atakować")
 	return true
 
