@@ -177,7 +177,8 @@ func test_save_round_trip_and_migration() -> bool:
 
 func test_panel_modes_and_layout() -> bool:
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "globalnie wszystkie jednostki")
-	assert_eq(RecruitPanel.units_for(K.BARRACKS), [U.PEASANT, U.AXE_WARRIOR, U.JAVELINEER, U.SPEARMAN, U.RAM, U.DIGGER] as Array[int],
+	assert_eq(RecruitPanel.units_for(K.BARRACKS), [U.PEASANT, U.AXE_WARRIOR, U.JAVELINEER, U.SPEARMAN, U.RAM, U.DIGGER,
+			U.BUCKLER_SWORDSMAN] as Array[int],
 			"Koszary: lekka piechota i inżynieria")
 	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.WAGON] as Array[int], "Stajnia: konnica i Wóz")
 	assert_true(not RecruitPanel.recruits(K.MANOR), "Dwór nie szkoli")

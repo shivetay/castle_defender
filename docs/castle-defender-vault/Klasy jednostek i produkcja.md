@@ -93,6 +93,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 
 - Ewolucja ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]], #466): następca zastępuje starszą jednostkę w rekrutacji, gdy da się go szkolić (Tarczownik → Pawężnik po A8, Drużynnik → Halabardnik po A23); wyszkoleni starzy zostają w armii. Pawężnik = 20 żywności + tarcza + kolczuga, Halabardnik = 20 żywności + halabarda + kolczuga (liczby tymczasowe). Wytyczne kolejnych ścieżek: #519.
 - Kusznik ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]], #467) = 15 żywności + kusza + 10 bełtów (2 żelaza pośrednio, liczby tymczasowe), utrzymanie 2/h. Łucznik → Strzelec z łukiem refleksyjnym po A47; Kusznik to osobny kafelek, więc Strzelnica w epoce III ma 2 kafelki.
+- Puklerznik ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]], #468) = 15 żywności + miecz z Kuźni + tarcza od Wytwórcy zbroi skórzanych (1 żelazo pośrednio, liczby tymczasowe), utrzymanie 1/h, A50, Koszary. Nowy kafelek bez ewolucji. Metalowy puklerz z Kuźni w późniejszej epoce: #534.
 - Towar trafia do magazynu zbrojowni (limit jak przy surowcach). Rekrutacja zużywa towar, np. Łucznik = 10 żywności + 1 łuk + 20 strzał, Tarczownik = 10 żywności + 1 tarcza + 1 skórzany pancerz.
 - Poziom budynku produkcyjnego przyspiesza produkcję i odblokowuje lepszy towar (np. Łukmistrz 3 → łuk refleksyjny).
 - Wieże i strzelcy w obronie zużywają zapas strzał. Pusty magazyn strzał = obrońcy strzelają o 50% wolniej. To daje atakującemu cel dla Podpalacza i Sabotażu.

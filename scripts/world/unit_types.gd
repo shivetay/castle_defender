@@ -23,6 +23,7 @@ enum Unit {
 	WAGON,
 	PAVISIER, HALBERDIER,
 	CROSSBOWMAN,
+	BUCKLER_SWORDSMAN,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -70,19 +71,22 @@ const UNITS: Array = [
 	# Strzelec epoki III na żelazie (#467, ADR 0041): statystyki z notatki Jednostki, kusza z Warsztatu
 	# kuszniczego, bełty od Strzałmistrza (2 żelaza pośrednio). Żywność TYMCZASOWA.
 	["Kusznik", C.RANGED, 2, 45, 16, 7, 2, "A8", K.ARCHERY_RANGE, {R.FOOD: 15}, {G.CROSSBOW: 1, G.BOLT: 10}],
+	# Lekka epoki III (#468, ADR 0044): statystyki z notatki Jednostki, miecz z Kuźni (1 żelazo), puklerz to na razie
+	# drewniana Tarcza od Wytwórcy zbroi skórzanych (metalowy później, #534). Nikogo nie zastępuje. Żywność TYMCZASOWA.
+	["Puklerznik", C.LIGHT, 2, 60, 13, 1, 4, "A50", K.BARRACKS, {R.FOOD: 15}, {G.SWORD: 1, G.SHIELD: 1}],
 ]
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca) 10, taran 0, Wóz 50 (#235) (decyzja właścicielki, TYMCZASOWE).
 ## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_wagon_carry.sql`),
 ## a test pilnuje zgodności.
-const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5]
+const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
 ## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Taran jawnie 0
 ## (nie je, kosztuje drewno), Kusznik 2 (#467, ADR 0041). Decyzja balansowa właścicielki, TYMCZASOWE.
-const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 2, 1, 1, 2]
+const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 2, 1, 1, 2, 1]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -100,7 +104,7 @@ const EVOLUTIONS: Dictionary = {
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
 const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarczownik", "Podpalacz", "Tropiciel",
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
-		"Pawężnik", "Halabard.", "Kusznik"]
+		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -123,6 +127,7 @@ const ROLES: Array[String] = [
 	"Stawia pawęż: −40% obrażeń od strzał dla siebie i sąsiadów. Następca Tarczownika.",
 	"Halabarda z 2 kratek, ×2 obrażeń przeciw konnicy. Następca Drużynnika.",
 	"Kusza z 7 kratek: bełt przebija pancerz ciężkich, ale przeładowanie trwa 2 s. Kryj go Pawężnikiem.",
+	"Szybki szermierz z mieczem i puklerzem. Dopada strzelców (×1,5 wręcz).",
 ]
 
 ## Klasy, przeciw którym jednostka zadaje więcej obrażeń (przewaga > 100%), i te, które zadają jej
