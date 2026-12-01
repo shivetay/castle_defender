@@ -47,7 +47,9 @@ const CLASSES: Array = [
 ## (belka z okuciem na kołach), kopacz (łopata), chłop (widły), zwiadowca (oko), wóz (wóz z workiem),
 ## pawężnik (prostokątna pawęż z pasem, #466), halabardnik (drzewce z toporem i szpicem, #466)
 ## kusznik (kusza z łęczyskiem w poprzek łoża, #467), puklerznik (okrągły puklerz z umbem i miecz, #468),
-## cieśla (młotek), drabiniarz (drabina) i kot (daszek z mokrych skór na kołach), #105.
+## cieśla (młotek), drabiniarz (drabina) i kot (daszek z mokrych skór na kołach), #105, a artyleria (#105 PR (b)):
+## balista (łuk na łożu z bełtem), perriera (ramię z procą), mangonela (ramię z łyżką na ramie) i trebusz
+## (wysokie ramię z przeciwwagą).
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -72,6 +74,10 @@ const UNITS: Array = [
 	[".fEe.", ".fEEe", "..l..", "..w..", "..m.."],
 	["l...m", "lwwwm", "l...m", "lwwwm", "l...m"],
 	[".....", "..T..", ".Tty.", "lwwwm", "k.k.k"],
+	["l...m", ".lfw.", "lwfwm", "..f..", ".k.k."],
+	["....E", "...l.", "..w..", ".lwm.", "k...k"],
+	["Ee...", ".l...", "..w..", "lwwwm", "k...k"],
+	["E....", ".l...", "..wf.", "lwwEm", "k...k"],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,

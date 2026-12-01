@@ -10,7 +10,7 @@ extends RefCounted
 ## są w całych pikselach mapy.
 
 ## Rodzaj pocisku: strzała i bełt to kreski 1 px, oszczep i garnek lecą łukiem z cieniem na ziemi.
-enum Missile { ARROW, JAVELIN, POT, BOLT }
+enum Missile { ARROW, JAVELIN, POT, BOLT, STONE }
 ## Rodzaj efektu na liście.
 enum Kind { MISSILE, DUST, COLLAPSE }
 
@@ -49,8 +49,10 @@ static func missile_for(unit: int) -> int:
 			return Missile.JAVELIN
 		UnitTypes.Unit.FIRE_RAISER:
 			return Missile.POT
-		UnitTypes.Unit.CROSSBOWMAN:
+		UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.BALLISTA:
 			return Missile.BOLT
+		UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET:
+			return Missile.STONE
 	return Missile.ARROW
 
 
@@ -236,6 +238,12 @@ static func _draw_missile(ci: CanvasItem, it: PackedInt32Array, tick: int) -> vo
 			ci.draw_rect(Rect2(g.x, g.y, 1, 1), Color(Palette.SHADOW, 0.6))
 			for p in streak(g - lift, from, to, JAVELIN_LEN):
 				ci.draw_rect(Rect2(p.x, p.y, 1, 1), Palette.WOOD[3])
+		Missile.STONE:
+			# kamień z machiny (#105): szara bryła 2×2 łukiem, cień na ziemi
+			ci.draw_rect(Rect2(g.x, g.y, 2, 1), Color(Palette.SHADOW, 0.6))
+			var rock := g - lift - Vector2i(0, 1)
+			ci.draw_rect(Rect2(rock.x, rock.y, 2, 2), Palette.STONE[1])
+			ci.draw_rect(Rect2(rock.x, rock.y, 1, 1), Palette.STONE[2])
 		Missile.POT:
 			ci.draw_rect(Rect2(g.x, g.y, 2, 1), Color(Palette.SHADOW, 0.6))
 			var top := g - lift - Vector2i(0, 1)

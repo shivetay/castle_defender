@@ -88,7 +88,7 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 # --- Tabele jednostek ----------------------------------------------------------------------------------
 
 func test_units_from_note() -> bool:
-	assert_eq(UnitTypes.count(), 23, "trzy nowe jednostki na końcu listy (za Puklerznikiem, #468)")
+	assert_eq(UnitTypes.unit_name(U.MANTLET + 1), "Balista", "za Kotem artyleria (#105 PR (b))")
 	assert_eq([U.CARPENTER, U.LADDERMAN, U.MANTLET], [20, 21, 22], "indeksy 20–22 (stare zapisy bez zmian)")
 	var expected := {
 		U.CARPENTER: ["Cieśla", 0, 45, 3, 1, 3, "", {R.FOOD: 10}, {}, 1, 5],
@@ -626,19 +626,20 @@ func test_deterministic() -> bool:
 func test_server_migration_knows_new_units() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
-	assert_true(sql.contains("CARRY = %s" % str(UnitTypes.CARRY)) and sql.contains("array%s" % str(UnitTypes.CARRY)),
+	# 23 rodzaje w tej migracji; od #105 (b) (artyleria) najnowsze tabele są w *_artillery.sql
+	assert_true(sql.contains("UNIT_COUNT = 23"), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select 23 $$"), "liczba w private.unit_count")
+	assert_true(sql.contains("CARRY = %s" % str(UnitTypes.CARRY.slice(0, 23))) and sql.contains("array%s" % str(UnitTypes.CARRY.slice(0, 23))),
 			"udźwig")
-	assert_true(sql.contains("UPKEEP = %s" % str(UnitTypes.UPKEEP)) and sql.contains("array%s" % str(UnitTypes.UPKEEP)),
+	assert_true(sql.contains("UPKEEP = %s" % str(UnitTypes.UPKEEP.slice(0, 23))) and sql.contains("array%s" % str(UnitTypes.UPKEEP.slice(0, 23))),
 			"utrzymanie (Taran 5)")
-	assert_true(sql.contains("TRAIN_TIME_S = %s" % str(RecruitmentConfig.TRAIN_TIME_S))
-			and sql.contains("array%s" % str(RecruitmentConfig.TRAIN_TIME_S)), "czasy szkolenia")
+	assert_true(sql.contains("TRAIN_TIME_S = %s" % str(RecruitmentConfig.TRAIN_TIME_S.slice(0, 23)))
+			and sql.contains("array%s" % str(RecruitmentConfig.TRAIN_TIME_S.slice(0, 23))), "czasy szkolenia")
 	assert_true(sql.contains("[0, \"\", %d], [1, \"A5\", %d], [1, \"A6\", %d]]" % [K.BARRACKS, K.BARRACKS, K.BARRACKS]),
 			"reguły nowych jednostek")
 	assert_true(sql.contains("[15, 0, 10, 0], [50, 0, 0, 0]]"), "koszt Drabiniarza i Kota w surowcach")
 	assert_true(sql.contains("{\"%d\": 1, \"%d\": 1}, {}, {}, {\"%d\": 2}]" % [G.SHIELD, G.SWORD, G.WET_HIDE]), "mokre skóry Kota")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna nowe rodzaje")
+	assert_true(sql.contains("between 0 and 22"), "siła obrony zna nowe rodzaje")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")
 	var cover := FileAccess.get_file_as_string(COVER_MIGRATION)
