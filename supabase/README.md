@@ -83,7 +83,8 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| `20261201190000_siege_engineering` | #105 (a) | Cieśla, Drabiniarz i Kot (jednostki 19–21), Taran je 5 Ży/h. Wgrać przed wydaniem klienta, za zgodą właścicielki; potem usunąć wiersz |
+| `20261201190000_siege_engineering` | #537 (#105 a) | Cieśla, Drabiniarz i Kot (jednostki 19–21), Taran je 5 Ży/h. Wgrać przed wydaniem klienta, za zgodą właścicielki; potem usunąć wiersz |
+| `20261201200000_cover_engines` | #537 (#105 a) | Osłona Kota i Tarana po A6 (`plan_techs_problem` z armią ataku). Wgrać razem z `siege_engineering`; potem usunąć wiersz |
 
 Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 

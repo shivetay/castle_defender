@@ -5,8 +5,8 @@
 -- i Drabiniarza 1, Kota 4, Tarana 5; udźwig ludzi 5, machin 0. Liczby TYMCZASOWE (ADR 0044). Bez tej migracji zapis zamku
 -- z nowymi jednostkami odpada (`unit_count`, `unit_rules`), a Taran dalej nie zajmuje żywności przy starcie ataku.
 -- Zachowanie w bitwie (kładki, naprawy, drabiny, osłona Kota, Osłona dla Kota i Tarana) liczy na serwerze ten sam kod
--- GDScript bitwy, więc serwer zna tu tylko tabele jednostek. Manewr Osłona dalej wymaga epoki II i A21
--- (`private.plan_techs_problem` bez zmian); jednostek manewrów serwer nie sprawdzał i nie sprawdza.
+-- GDScript bitwy, więc serwer zna tu tylko tabele jednostek. Osłonę Kota i Tarana po A6 (bez A21) sprawdza
+-- `private.plan_techs_problem` z `20261201200000_cover_engines.sql`; innych jednostek manewrów serwer nie sprawdza.
 -- Drzewko technologii się nie zmienia; `private.tech_tree` jest powtórzone bez zmian, żeby wszystkie tabele jednostek
 -- i drzewka miały jedną najnowszą migrację. Starszy klient nie zna nowych jednostek, więc jego zapisy przechodzą
 -- jak dotąd (poza Taranem, który od teraz je). Nowych danych o graczu nie ma.
