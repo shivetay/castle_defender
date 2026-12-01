@@ -2112,7 +2112,7 @@ func breach_segment(o: AttackPlan.Order, key: int) -> Structure:
 	return structures[id]
 
 
-# --- Podkop (#460, ADR 0047) ----------------------------------------------------------------------------
+# --- Podkop (#460, ADR 0048) ----------------------------------------------------------------------------
 
 ## Podkop: Górnicy idą pod wskazany odcinek wału, palisady albo Pomostu (bez bramy) i kopią, stojąc przy nim. Przy
 ## kopaniu nie walczą (są odsłonięci, chroni ich tylko Kot), a w drodze biją wroga w zasięgu bez pościgu. Każdy żywy

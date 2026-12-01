@@ -299,7 +299,7 @@ w sekcji „Następny etap”.
   a dalej idą jak w Szturmie z drabinami (tak samo oddział bez żywej Wieży). Wieża jeździ drogami Tarana, więc fosa
   wodna ją zatrzymuje. Inna jednostka: Szturm frontalny. Liczby TYMCZASOWE. Migracja `siege_tower_manoeuvre` uczy
   serwer manewrów 0..10 (epoka III, A10).
-- **Podkop** (#460, ostatnia część #106, ADR 0047): manewr 11 epoki III po A30 tylko dla Górnika, z obowiązkowym celem.
+- **Podkop** (#460, ostatnia część #106, ADR 0048): manewr 11 epoki III po A30 tylko dla Górnika, z obowiązkowym celem.
   Górnicy idą pod wskazany odcinek wału, palisady albo Pomostu (bez bramy) od zewnątrz murów i kopią, stojąc przy nim,
   bez walki (chroni ich tylko Kot). Po 60 górniko-sekundach (3 Górników: 20 s, TYMCZASOWE) odcinek wali się w wyłom,
   co budzi Rezerwę i Odwrót do donżonu i jest wykonanym zadaniem; potem Górnicy walczą jak bez rozkazu. Naprawy Cieśli

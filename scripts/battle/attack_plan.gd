@@ -25,7 +25,7 @@ extends RefCounted
 ## Wieża oblężnicza (#458, ADR 0047): piechota lekka i ciężka jedzie w Wieży z oddziału `escort` (do
 ## BattleConfig.SIEGE_TOWER_SEATS na Wieżę, nie do trafienia), reszta idzie obok; przy murze wysiada za mur.
 ##
-## Podkop (#460, ADR 0047): Górnicy kopią pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po
+## Podkop (#460, ADR 0048): Górnicy kopią pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po
 ## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom. Cel jest obowiązkowy.
 
 enum Manoeuvre { FRONTAL, RANGED, FIRE, FLANK, LADDERS, RAM_GATE, CONVOY, COVER, FEINT, BREACH, SIEGE, MINE }

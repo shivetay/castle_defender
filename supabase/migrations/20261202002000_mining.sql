@@ -1,4 +1,4 @@
--- Podkop (#460, część #106, ADR 0047): manewr ataku 11 Podkop (epoka III, A30 Sztuka minierska).
+-- Podkop (#460, część #106, ADR 0048): manewr ataku 11 Podkop (epoka III, A30 Sztuka minierska).
 --
 -- Gra dostaje (AttackPlan): MANOEUVRES = 12, więc `private.check_plan` przyjmuje manewry 0..11 (reszta reguł planu bez
 -- zmian), a `private.plan_techs_problem` (obie wersje: z armią ataku i bez niej) zna epokę i technologię nowego manewru.
@@ -12,9 +12,9 @@
 -- sprawdza (cel bez odcinka wału, palisady ani Pomostu, także brama: Szturm frontalny). Bitwę liczy worker packiem
 -- `sim_version` wydania z tą zmianą (ADR 0008). Starszy klient nie zna manewru 11, więc jego plany przechodzą jak
 -- dotąd. Nowych danych o graczu nie ma. Na projekt w chmurze wgrywa ją właścicielka, przed wydaniem klienta z nowym
--- manewrem, po `20261201231000_breach.sql` i `20261201232000_siege_tower_manoeuvre.sql`.
+-- manewrem, po `20261202000000_breach.sql` i `20261202001000_siege_tower_manoeuvre.sql`.
 --
--- Funkcje to najnowsze wersje (z `20261201232000_siege_tower_manoeuvre.sql`) z nowym zakresem i tabelami. Wyzwalacz
+-- Funkcje to najnowsze wersje (z `20261202001000_siege_tower_manoeuvre.sql`) z nowym zakresem i tabelami. Wyzwalacz
 -- `attacks_check_plan_techs` się nie zmienia (woła wersję z armią). Uprawnienia powtarzamy jawnie: revoke dla
 -- wszystkich, grant tylko dla service_role. Liczby pilnują testy gry (`tests/test_mining.gd`,
 -- `tests/test_siege_tower_manoeuvre.gd`, `tests/test_breach.gd`, `tests/test_manoeuvres_age_three.gd`,

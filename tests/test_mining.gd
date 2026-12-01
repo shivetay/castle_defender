@@ -1,5 +1,5 @@
 extends TestCase
-## Podkop (#460, ostatnia część #106, ADR 0047): tylko Górnik, cel obowiązkowy. Górnicy idą pod wskazany odcinek wału,
+## Podkop (#460, ostatnia część #106, ADR 0048): tylko Górnik, cel obowiązkowy. Górnicy idą pod wskazany odcinek wału,
 ## palisady albo Pomostu (bez bramy) i kopią, stojąc przy nim; każdy żywy Górnik dodaje sekundę kopania na sekundę, a po
 ## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom, co jest wykonanym zadaniem i budzi Rezerwę oraz
 ## Odwrót. Martwy Górnik nie kopie. Inna jednostka i brama jako cel walczą jak w Szturmie frontalnym. Ten sam seed daje
@@ -13,7 +13,7 @@ const ST := AttackPlan.Start
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 ## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#460: manewry 0..11).
-const MIGRATION := "res://supabase/migrations/20261201233000_mining.sql"
+const MIGRATION := "res://supabase/migrations/20261202002000_mining.sql"
 
 
 ## Zamek: donżon w pierścieniu palisady z bramą w dolnym boku. Zwraca [grid, keep, gate, ring].

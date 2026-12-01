@@ -1,4 +1,4 @@
--- Testy manewru Podkop (#460, część #106, ADR 0047, migracja `*_mining.sql`), uruchamiane przez `supabase test db`
+-- Testy manewru Podkop (#460, część #106, ADR 0048, migracja `*_mining.sql`), uruchamiane przez `supabase test db`
 -- (pgTAP). Kryteria: `check_plan` przyjmuje manewr 11 i odrzuca 12; manewr 11 wymaga epoki III i A30 (obie wersje
 -- `plan_techs_problem`); Wybicie wyłomu po A9, Wieża oblężnicza po A10 i Osłona machin po A6 zostają; serwer nie
 -- sprawdza jednostki manewru. Wyzwalacz na `attacks` odrzuca Podkop bez A30. Gracz nie woła funkcji serwera. Te same
