@@ -590,6 +590,7 @@ func _start_battle_preview() -> void:
 	view.battle.add_side_morale(Battle.Side.DEFENDER, BattleConfig.defender_morale_bonus(research))
 	view.battle.apply_research(Battle.Side.DEFENDER, research)
 	view.battle.set_general(Battle.Side.DEFENDER, defense.commander_general(generals))
+	view.battle.set_ammo(goods)  # jak w fali PvE: zbrojownia gracza (#504)
 	add_child(view)
 	hud.message = "Podgląd bitwy"
 
