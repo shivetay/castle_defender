@@ -159,6 +159,24 @@ const FEINT_S := 15
 ## Rezerwa: co tyle ticków bitwa szuka zagrożenia od nowa (wyłom, wróg na murze albo pod murem).
 const THREAT_TICKS := 10
 
+## Inżynieria epok I–II (#105, ADR 0044). TYMCZASOWE.
+## Cieśla atakującego na kratce fosy (suchej albo wodnej) stawia kładkę w tyle sekund. Kratka z kładką nie spowalnia
+## atakujących, a kolce O3 na niej nie ranią. Taran dalej nie przejedzie fosy wodnej (ADR 0037).
+const BRIDGE_BUILD_S := 10
+## Cieśla obrońcy sam (bez zadania) naprawia najbliższą uszkodzoną palisadę albo bramę najwyżej tyle kratek od siebie,
+## tyle punktów na sekundę, do pełnej wytrzymałości. Zburzonego budynku nie podnosi.
+const REPAIR_RADIUS := 6
+const REPAIR_HP_PER_S := 2
+const REPAIR_KINDS: Array[int] = [BuildingTypes.Kind.PALISADE, BuildingTypes.Kind.GATE]
+## Drabiniarz atakującego najwyżej tyle kratek od wspinającej się jednostki skraca wspinanie do LADDER_CLIMB_FAST_S.
+const LADDERMAN_RADIUS := 2
+const LADDER_CLIMB_FAST_S := 2
+## Kot: jednostki z MANTLET_UNITS najwyżej MANTLET_RADIUS kratek od żywego Kota swojej strony (atakującego) dostają
+## MANTLET_PERCENT% obrażeń od strzał (strzelcy, wieże) i od smoły (−60%). Górnik dojdzie tu z #105 (c).
+const MANTLET_RADIUS := 1
+const MANTLET_PERCENT := 40
+const MANTLET_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.DIGGER, UnitTypes.Unit.CARPENTER]
+
 ## Wieża drewniana strzela do atakujących (łucznicy na wieży). TYMCZASOWE.
 const TOWER_ATTACK := 6
 const TOWER_RANGE := 6

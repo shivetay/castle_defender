@@ -214,9 +214,18 @@ static func tile_rects(left: float, right: float, count: int) -> Array[Rect2]:
 
 
 ## Kolumny kafelków: TILE_COLS, a gdy tyle kolumn nie mieści `count` jednostek w MAX_ROWS rzędach
-## (widok globalny z Wozem, #235), o jedną więcej.
+## (widok globalny z Wozem, #235), o jedną więcej. Ponad 20 jednostek (epoka III ze starymi oddziałami w armii,
+## od inżynierii #105) jeszcze o jedną: wtedy długie nazwy chowają się (tile_shows_name).
 static func tile_cols(count: int) -> int:
-	return TILE_COLS if count <= TILE_COLS * MAX_ROWS else TILE_COLS + 1
+	if count <= TILE_COLS * MAX_ROWS:
+		return TILE_COLS
+	return TILE_COLS + 1 if count <= (TILE_COLS + 1) * MAX_ROWS else TILE_COLS + 2
+
+
+## Czy krótka nazwa `unit_name` mieści się na kafelku szerokości `w` obok ikony i licznika `count`. Gdy nie,
+## kafelek pokazuje samą ikonę i licznik, a pełną nazwę widać w szczegółach pod kafelkami (#105).
+static func tile_shows_name(unit_name: String, count: String, w: float) -> bool:
+	return 9 + PixelFont.text_width(unit_name) + 2 + PixelFont.text_width(count) <= w - 2
 
 
 ## Licznik na kafelku: wyszkoleni i „+szkoleni”, ale bez „+szkoleni”, gdy z nazwą nie zmieści się
@@ -750,9 +759,10 @@ func _draw_tile(r: Rect2, unit: int, active: bool) -> void:
 	var icon_y := r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)
 	PixelIcons.draw_unit_badge(self, Vector2(r.position.x + 2, icon_y), unit)
 	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
-	PixelFont.draw_text(self, Vector2(r.position.x + 9, text_y), UnitTypes.SHORT_NAMES[unit], col)
 	var count := tile_count_text(recruitment.army_of(unit), recruitment.in_training(unit),
 			PixelFont.text_width(UnitTypes.SHORT_NAMES[unit]), int(r.size.x) - 11)
+	if tile_shows_name(UnitTypes.SHORT_NAMES[unit], count, r.size.x):
+		PixelFont.draw_text(self, Vector2(r.position.x + 9, text_y), UnitTypes.SHORT_NAMES[unit], col)
 	PixelFont.draw_right(self, r.end.x - 2, text_y, count, Palette.VALID if available else col)
 
 

@@ -39,7 +39,8 @@ const CLASSES: Array = [
 ## strzelec z łukiem refleksyjnym (łuk z wygiętymi końcami), kopijnik (kopia z proporcem), taran
 ## (belka z okuciem na kołach), kopacz (łopata), chłop (widły), zwiadowca (oko), wóz (wóz z workiem),
 ## pawężnik (prostokątna pawęż z pasem, #466), halabardnik (drzewce z toporem i szpicem, #466)
-## i kusznik (kusza z łęczyskiem w poprzek łoża, #467).
+## kusznik (kusza z łęczyskiem w poprzek łoża, #467), cieśla (młotek), drabiniarz (drabina) i kot (daszek
+## z mokrych skór na kołach), #105.
 const UNITS: Array = [
 	[".LLk.", "LLLk.", ".LLk.", "...k.", "...k."],
 	["L..L.", ".w..w", "..w..", ".w.w.", "w...."],
@@ -60,6 +61,9 @@ const UNITS: Array = [
 	["mmmmm", "mwwwm", "mLaLm", "mwwwm", ".mmm."],
 	["..L..", "LLwS.", "LLw..", "..w..", "..w.."],
 	["LLwLL", "L.w.L", ".iwi.", "..w..", "..k.."],
+	[".LLL.", ".LLLL", "..w..", "..w..", "..k.."],
+	["w...w", "wwwww", "w...w", "wwwww", "w...w"],
+	[".....", "..m..", ".mmm.", "mwwwm", "k.k.k"],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,

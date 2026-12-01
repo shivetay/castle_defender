@@ -129,10 +129,12 @@ func test_army_limit_counts_training_units() -> bool:
 	var limit := Recruitment.army_limit(grid)
 	assert_eq(limit, RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0] * 5 + RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL,
 			"Dwór 5 i Koszary 1")
+	# Rybak daje żywność na całą armię (#214), więc test sprawdza sam limit miejsc (od #105 każda jednostka je)
+	grid.place_kind(_free_cell(grid, K.FISHER), K.FISHER, 5)
+	assert_true(Recruitment.upkeep_limit(grid, c["r"]) >= limit, "żywności na całą armię")
 	var left := limit - 1
-	# Tarany nie mają utrzymania (#214), więc test sprawdza sam limit miejsc
 	while left > 0:
-		rec.add_squad(U.RAM, mini(left, RecruitmentConfig.SQUAD_SIZE))
+		rec.add_squad(U.PEASANT, mini(left, RecruitmentConfig.SQUAD_SIZE))
 		left -= RecruitmentConfig.SQUAD_SIZE
 	assert_eq(rec.start(U.ARCHER, c["range_a"], Recruitment.NEW_SQUAD, grid, c["e"], c["goods"], c["r"], 0, T0), Recruitment.Result.OK, "ostatnie miejsce")
 	assert_eq(rec.start(U.ARCHER, c["range_a"], Recruitment.NEW_SQUAD, grid, c["e"], c["goods"], c["r"], 0, T0), Recruitment.Result.ARMY_FULL,
@@ -177,8 +179,8 @@ func test_save_round_trip_and_migration() -> bool:
 
 func test_panel_modes_and_layout() -> bool:
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "globalnie wszystkie jednostki")
-	assert_eq(RecruitPanel.units_for(K.BARRACKS), [U.PEASANT, U.AXE_WARRIOR, U.JAVELINEER, U.SPEARMAN, U.RAM, U.DIGGER] as Array[int],
-			"Koszary: lekka piechota i inżynieria")
+	assert_eq(RecruitPanel.units_for(K.BARRACKS), [U.PEASANT, U.AXE_WARRIOR, U.JAVELINEER, U.SPEARMAN, U.RAM, U.DIGGER,
+			U.CARPENTER, U.LADDERMAN, U.MANTLET] as Array[int], "Koszary: lekka piechota i inżynieria (Cieśla, Drabiniarz i Kot, #105)")
 	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.WAGON] as Array[int], "Stajnia: konnica i Wóz")
 	assert_true(not RecruitPanel.recruits(K.MANOR), "Dwór nie szkoli")
 	assert_true(RecruitPanel.recruits(K.TAR_KILN), "Smolarnia szkoli Podpalacza")
@@ -191,13 +193,22 @@ func test_panel_modes_and_layout() -> bool:
 		var name_w := PixelFont.text_width(UnitTypes.SHORT_NAMES[unit])
 		# 4 kolumny widoku globalnego (#235): „+szkoleni” chowa się, gdy się nie mieści (stan jest w szczegółach)
 		var count := RecruitPanel.tile_count_text(99, 9, name_w, int(tiles[i].size.x) - 11)
-		assert_true(9 + name_w + 2 + PixelFont.text_width(count) <= tiles[i].size.x - 2,
-				"„%s” mieści się na kafelku" % UnitTypes.SHORT_NAMES[unit])
+		# 5 kolumn (ponad 20 jednostek, #105): długa nazwa chowa się, zostaje ikona i licznik
+		assert_true(RecruitPanel.tile_shows_name(UnitTypes.SHORT_NAMES[unit], count, tiles[i].size.x)
+				or RecruitPanel.tile_cols(tiles.size()) == 5, "„%s” mieści się na kafelku" % UnitTypes.SHORT_NAMES[unit])
+		assert_true(9 + PixelFont.text_width(count) <= tiles[i].size.x - 2, "ikona i licznik zawsze się mieszczą")
+	var four := RecruitPanel.tile_rects(b.x, b.y, 20)
+	for unit in UnitTypes.count():
+		var name_w := PixelFont.text_width(UnitTypes.SHORT_NAMES[unit])
+		var count := RecruitPanel.tile_count_text(99, 9, name_w, int(four[0].size.x) - 11)
+		assert_true(RecruitPanel.tile_shows_name(UnitTypes.SHORT_NAMES[unit], count, four[0].size.x),
+				"„%s” mieści się na kafelku przy 4 kolumnach" % UnitTypes.SHORT_NAMES[unit])
 	var three := RecruitPanel.tile_rects(b.x, b.y, 3)
 	for unit in UnitTypes.count():
 		assert_true(9 + PixelFont.text_width(UnitTypes.SHORT_NAMES[unit] + " 99+9") <= three[0].size.x,
 				"„%s 99+9” mieści się na kafelku budynku" % UnitTypes.SHORT_NAMES[unit])
-	assert_eq(RecruitPanel.tile_cols(UnitTypes.count()), 4, "widok globalny z Wozem: 4 kolumny")
+	assert_eq(RecruitPanel.tile_cols(20), 4, "widok globalny z Wozem: 4 kolumny")
+	assert_eq(RecruitPanel.tile_cols(UnitTypes.count()), 5, "ponad 20 jednostek (#105): 5 kolumn")
 	assert_eq(RecruitPanel.tile_cols(3), 3, "budynek: 3 kolumny")
 	assert_eq(RecruitPanel.tile_count_text(5, 2, 20, 60), "5+2", "szeroki kafelek: ze szkolonymi")
 	assert_eq(RecruitPanel.tile_count_text(5, 2, 55, 60), "5", "wąski: sami wyszkoleni")

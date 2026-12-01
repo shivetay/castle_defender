@@ -8,8 +8,8 @@ const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
-## Najnowsze tabele jednostek (#467: Kusznik, ADR 0041).
-const UNITS_MIGRATION := "res://supabase/migrations/20261201160000_crossbowman.sql"
+## Najnowsze tabele jednostek (#105: Cieśla, Drabiniarz i Kot, ADR 0044).
+const UNITS_MIGRATION := "res://supabase/migrations/20261201190000_siege_engineering.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
@@ -115,10 +115,11 @@ func test_save_layout_read_by_server() -> bool:
 func test_fit_attack_slot_limit() -> bool:
 	var grid := _grid(2)
 	assert_eq(Recruitment.army_limit(grid), 20, "Dwór 2: 20 miejsc")
-	var army: Array = [[U.RAM, 10], [U.RAM, 10], [U.RAM, 5]]
-	assert_eq(Recruitment.fit_attack(army, grid, Research.new()), [[U.RAM, 10], [U.RAM, 10]],
-			"taran nie je, ale zajmuje miejsce: trzeci oddział zostaje")
-	assert_eq(Recruitment.fit_attack([[U.RAM, 10], [U.RAM, 10]], grid, Research.new()).size(), 2,
+	# Chłopi jedzą 1 Ży/h: 20 mieści się w 20 Ży/h, więc blokuje dopiero limit miejsc (od #105 Taran je 5)
+	var army: Array = [[U.PEASANT, 10], [U.PEASANT, 10], [U.PEASANT, 5]]
+	assert_eq(Recruitment.fit_attack(army, grid, Research.new()), [[U.PEASANT, 10], [U.PEASANT, 10]],
+			"trzeci oddział przekroczyłby 20 miejsc i zostaje")
+	assert_eq(Recruitment.fit_attack([[U.PEASANT, 10], [U.PEASANT, 10]], grid, Research.new()).size(), 2,
 			"równo w limicie przechodzi")
 	return true
 
