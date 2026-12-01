@@ -111,6 +111,8 @@ enum GoogleCall { NONE, LINK, SIGN_IN, LOGOUT }
 const NETWORK_ERROR := "network"
 ## Serwer odrzucił żądanie, ale nie podał znanego kodu.
 const REJECTED_ERROR := "rejected"
+## Start ataku: serwer odpowiedział błędem 5xx (#561). Sieć działa, więc gracz nie dostaje „brak połączenia”.
+const SERVER_ERROR := "server_error"
 
 ## Przerwy między kolejnymi próbami połączenia (s); ostatnia się powtarza.
 const RETRY_S: Array[int] = [5, 15, 30, 60, 120, 300]
@@ -1065,6 +1067,8 @@ func handle_attack(call: int, result: int, code: int, body: String) -> void:
 	var error := edge_error(result, code, body)
 	match call:
 		AttackCall.START:
+			if error == NETWORK_ERROR and result == HTTPRequest.RESULT_SUCCESS and code >= 500:
+				error = SERVER_ERROR  # #561: odpowiedź przyszła, ale serwer nie zaczął ataku
 			var start := AttackStart.parse_response(SupabaseConfig.parse_json(body)) if error.is_empty() else {}
 			if error.is_empty() and start.is_empty():
 				error = REJECTED_ERROR  # niepełna odpowiedź: nie ma czego atakować
