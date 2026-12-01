@@ -213,6 +213,17 @@ func test_client_start_attack() -> bool:
 	c.start_attack(DEFENDER, ARMY)
 	c.handle_attack(SupabaseClient.AttackCall.START, HTTPRequest.RESULT_SUCCESS, 200, '{"id":"x"}')
 	assert_eq(got[3][1], SupabaseClient.REJECTED_ERROR, "niepełna odpowiedź to odmowa")
+	# #561: błąd serwera (np. 500 z `start_attack`) to nie brak sieci
+	c.start_attack(DEFENDER, ARMY)
+	c.handle_attack(SupabaseClient.AttackCall.START, HTTPRequest.RESULT_SUCCESS, 500, '{"error":"start_failed"}')
+	assert_eq(got[4][1], SupabaseClient.SERVER_ERROR, "5xx to błąd serwera")
+	assert_true((got[4][0] as Dictionary).is_empty(), "bez kopii po błędzie serwera")
+	c.start_attack(DEFENDER, ARMY)
+	c.handle_attack(SupabaseClient.AttackCall.START, HTTPRequest.RESULT_SUCCESS, 503, "")
+	assert_eq(got[5][1], SupabaseClient.SERVER_ERROR, "5xx bez treści to też błąd serwera")
+	c.start_attack(DEFENDER, ARMY)
+	c.handle_attack(SupabaseClient.AttackCall.START, HTTPRequest.RESULT_SUCCESS, 408, "")
+	assert_eq(got[6][1], SupabaseClient.NETWORK_ERROR, "przekroczony czas to dalej brak połączenia")
 	c.free()
 	return true
 

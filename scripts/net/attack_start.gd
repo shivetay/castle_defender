@@ -133,4 +133,5 @@ static func error_message(code: String) -> String:
 			return "Najpierw zdobądź poprzedni zamek z siecią"
 		SupabaseClient.NETWORK_ERROR:
 			return "Brak połączenia z serwerem. Spróbuj później"
+	# SupabaseClient.SERVER_ERROR (5xx, #561), REJECTED_ERROR i nieznane kody
 	return "Serwer nie przyjął ataku. Spróbuj później"
