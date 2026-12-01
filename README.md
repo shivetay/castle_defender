@@ -1236,8 +1236,9 @@ Wydanie dostaje nowy `sim_version`.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
-Miejsca kolejki za złoto (#447, ADR 0042) są w kodzie. Migrację `queue_slots` wgrywa się na `castle_defender` PRZED
-klientem z #447 (za zgodą właścicielki): bez niej serwer przepuściłby miejsca bez opłaty. Starszy klient działa dalej.
+Miejsca kolejki za złoto (#447, ADR 0042) są w kodzie. Migracja `queue_slots` jest na projekcie `castle_defender`
+(1.12.2026, za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać `queue.extra_slots`;
+starszy klient działa dalej.
 Bitwa się nie zmienia, więc `sim_version` zostaje. Kolejka badań za złoto to #527.
 Pawężnik i Halabardnik (#466) są w kodzie. Migracja `halberdier_pavisier` jest na projekcie `castle_defender`
 (30.11.2026, za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 16–17
