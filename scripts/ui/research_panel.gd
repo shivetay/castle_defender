@@ -13,12 +13,17 @@ extends Node2D
 ## i budynki daje (#503), co technologia odblokowuje i z czym łączy się przez towary (TechLinks). Ramki na kafelkach: wymagane czerwone
 ## (zielone, gdy zbadane), odblokowywane złote, powiązane niebieskie. Badaj rozpoczyna badanie,
 ## Zamknij wraca do mapy.
+## Zbadany kafelek S5 Doktryna (#107, ADR 0047) pokazuje skrót aktywnej doktryny i otwiera okno wyboru:
+## 3 przyciski z nazwą, efektem i ceną („Darmowy wybór”, „100 zł”) albo czasem do końca blokady zmiany.
+## Okno otwiera też Wybierz w miejscu Badaj, a zamyka Zamknij albo dotknięcie poza nim.
 ## Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal research_requested(code: String)
+## Wybór doktryny zamku (#107, CastleDoctrine.Doctrine) z okna S5.
+signal doctrine_requested(doctrine: int)
 signal closed
 
-enum Target { NONE = -1, CLOSE = 1, START = 2, TAB = 100, TILE = 200 }
+enum Target { NONE = -1, CLOSE = 1, START = 2, TAB = 100, TILE = 200, DOCTRINE = 300 }
 ## Stan kafelka technologii (#356), od niego zależy wygląd.
 enum TileState { DONE, ACTIVE, AVAILABLE, LOCKED, PERK_LOCKED }
 
@@ -37,6 +42,11 @@ const START_LABEL := "Badaj"
 ## Przycisk startu dla kolejnego poziomu zbadanej doktryny.
 const LEVEL_UP_LABEL := "Ulepsz"
 const CLOSE_LABEL := "Zamknij"
+## Przycisk w miejscu Badaj przy zbadanym S5: otwiera okno doktryn.
+const PICK_LABEL := "Wybierz"
+## Przyciski doktryn (#107): nazwa, efekt w 2 liniach i cena albo blokada, obok siebie w miejscu szczegółów.
+const PICK_LINES := 4
+const PICK_H := PICK_LINES * PixelFont.LINE + 4
 ## Ramka zaznaczonego kafelka (#356), inna niż kolory ramek powiązań.
 const SELECTION_COLOR := Palette.INK
 ## Ptaszek zbadanej technologii (lewy górny róg) i kłódka perka wykluczonego przez innego władcę
@@ -52,6 +62,10 @@ var age := 0
 var grid: BuildGrid
 ## Czas do liczenia pozostałego czasu badania (ustawia gra co klatkę).
 var now_ms := 0
+## Doktryna zamku (#107) do okna wyboru przy S5; null: bez okna.
+var doctrine: CastleDoctrine
+## Czy okno wyboru doktryny jest otwarte.
+var picker := false
 var branch := 0
 var selected := ""
 var content_left := float(Hud.CORNER_INSET)
@@ -63,12 +77,14 @@ var _pressed: int = Target.NONE
 func open() -> void:
 	visible = true
 	_pressed = Target.NONE
+	picker = false
 	if selected.is_empty() or not _is_shown(selected):
 		select(shown_codes(branch)[0])
 
 
 func close() -> void:
 	visible = false
+	picker = false
 	closed.emit()
 
 
@@ -132,7 +148,22 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.right_corner_rect(view, right)
 
 
-static func target_at(p: Vector2, view: Vector2, left: float, right: float, tile_count: int) -> int:
+## Przyciski 3 doktryn (#107) obok siebie w miejscu szczegółów.
+static func picker_rects(left: float, right: float) -> Array[Rect2]:
+	var n := CastleDoctrine.count()
+	var w := floorf((right - left - (n - 1) * GAP) / n)
+	var out: Array[Rect2] = []
+	for i in n:
+		out.append(Rect2(left + i * (w + GAP), DETAIL_Y, w, PICK_H))
+	return out
+
+
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, tile_count: int,
+		with_picker: bool = false) -> int:
+	if with_picker:
+		var pick := Hud.hit(picker_rects(left, right), p)
+		if pick >= 0:
+			return Target.DOCTRINE + pick
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
 	if start_rect(view, right).has_point(p):
@@ -280,7 +311,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right,
-			shown_codes(branch).size())
+			shown_codes(branch).size(), picker)
 	if touch.pressed:
 		_pressed = t
 		return
@@ -292,16 +323,64 @@ func _input(event: InputEvent) -> void:
 
 
 func _activate(t: int) -> void:
+	if t >= Target.DOCTRINE:
+		var d := t - Target.DOCTRINE
+		if can_pick(d):
+			picker = false
+			doctrine_requested.emit(d)
+		return
+	if t == Target.CLOSE and picker:
+		picker = false
+		return
+	picker = false
 	if t >= Target.TILE:
 		select(shown_codes(branch)[t - Target.TILE])
+		picker = can_open_picker()
 	elif t >= Target.TAB:
 		branch = t - Target.TAB
 		select(shown_codes(branch)[0])
 	elif t == Target.START:
-		if not selected.is_empty():
+		if can_open_picker():
+			picker = true
+		elif not selected.is_empty():
 			research_requested.emit(selected)
 	elif t == Target.CLOSE:
 		close()
+
+
+## Czy zaznaczony kafelek otwiera okno doktryn (#107): zbadane S5.
+func can_open_picker() -> bool:
+	return doctrine != null and research != null and selected == CastleDoctrine.TECH \
+			and research.is_done(CastleDoctrine.TECH)
+
+
+## Czy doktrynę `d` da się teraz wybrać (przycisk w oknie jest aktywny).
+func can_pick(d: int) -> bool:
+	return doctrine != null and doctrine.check(d, research, economy, _now_s()) == CastleDoctrine.Result.OK
+
+
+func _now_s() -> int:
+	@warning_ignore("integer_division")
+	return now_ms / 1000
+
+
+## Dolna linia przycisku doktryny `d`: aktywna, cena wyboru albo czas do końca blokady zmiany.
+static func pick_status(state: CastleDoctrine, d: int, now_s: int) -> String:
+	if state.active == d:
+		return "aktywna"
+	if state.price() == 0:
+		return "Darmowy wybór"
+	var left := state.cooldown_left_s(now_s)
+	if left > 0:
+		return "za %s" % Hud.format_time(left * 1000)
+	return "%d zł" % state.price()
+
+
+## Linia szczegółów zbadanego S5 (#107): aktywna doktryna albo zachęta do wyboru.
+static func doctrine_text(state: CastleDoctrine) -> String:
+	if CastleDoctrine.is_known(state.active):
+		return "Doktryna: %s, zmiana %d zł" % [CastleDoctrine.doctrine_name(state.active), CastleDoctrine.CHANGE_GOLD]
+	return "Doktryna: brak, pierwszy wybór darmowy"
 
 
 # --- Rysowanie ---------------------------------------------------------------------------------
@@ -326,10 +405,16 @@ func _draw() -> void:
 	for i in codes.size():
 		var frame := link_color(codes[i], reqs, next, linked, research.is_done(codes[i]))
 		_draw_tile(tiles[i], codes[i], codes[i] == selected or _pressed == Target.TILE + i, frame)
-	_draw_details()
+	if picker and can_open_picker():
+		_draw_picker()
+	else:
+		_draw_details()
 	var can_start := research.check(selected, age, grid) == Research.Result.OK \
 			and economy != null and economy.can_afford(research.cost_of(selected))
 	var label := LEVEL_UP_LABEL if research.is_level_up(selected) else START_LABEL
+	if can_open_picker():
+		label = PICK_LABEL
+		can_start = true
 	Hud.paint_button(self, start_rect(view, content_right), label, _pressed == Target.START, not can_start)
 	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
 
@@ -352,7 +437,11 @@ func _draw_tile(r: Rect2, code: String, active: bool, frame: Color) -> void:
 			draw_rect(Rect2(r.position.x + 1 + 3 * i, r.end.y - 3, 2, 2), Palette.VALID)
 	elif state == TileState.PERK_LOCKED:
 		_draw_mark(Vector2(r.end.x - 4, r.end.y - 5), LOCK_MARK, Palette.LOCKED[1])
-	PixelFont.draw_centered(self, r, code, col)
+	var label := code
+	if code == CastleDoctrine.TECH and state == TileState.DONE and doctrine != null \
+			and CastleDoctrine.is_known(doctrine.active):
+		label = CastleDoctrine.SHORT_NAMES[doctrine.active]  # aktywna doktryna (#107)
+	PixelFont.draw_centered(self, r, label, col)
 	if TechTree.is_key(code):
 		draw_rect(Rect2(r.end.x - 3, r.position.y + 1, 2, 2), Palette.ACCENT)
 	if frame.a > 0.0:
@@ -458,7 +547,7 @@ static func tile_text_color(state: TileState, active: bool) -> Color:
 ## DETAIL_LINES. Kolejność ważności: tytuł ze stanem, efekt, koszt, wymaga, daje, odblokowuje, powiązane,
 ## trwające badanie; czego nie da się zmieścić, wypada od końca.
 static func detail_lines(r: Research, code: String, current_age: int, now: int, width: int,
-		amounts: Array[int] = [], grid: BuildGrid = null) -> Array:
+		amounts: Array[int] = [], grid: BuildGrid = null, doctrine_state: CastleDoctrine = null) -> Array:
 	var head: Array = []
 	var title := title_of(r, code)
 	if TechTree.is_key(code):
@@ -469,6 +558,8 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 	var bonus := level_text(r, code, current_age)
 	if not bonus.is_empty():
 		head.append([fit_text(bonus, width), Palette.VALID, ""])
+	if code == CastleDoctrine.TECH and r.is_done(code) and doctrine_state != null:
+		head.append([fit_text(doctrine_text(doctrine_state), width), Palette.VALID, ""])
 	if can_research_more(r, code, current_age):
 		head.append([fit_text("%s, %s, %s" % [TechTree.age_label(TechTree.age(code)), Hud.cost_text(r.cost_of(code)),
 				Hud.format_time(r.time_of(code))], width), Palette.INK, "", Hud.missing_tokens(r.cost_of(code), amounts)])
@@ -561,9 +652,32 @@ func _draw_details() -> void:
 		return
 	var y := float(DETAIL_Y)
 	var amounts: Array[int] = economy.amounts if economy != null else [] as Array[int]
-	for l: Array in detail_lines(research, selected, age, now_ms, int(content_right - content_left), amounts, grid):
+	for l: Array in detail_lines(research, selected, age, now_ms, int(content_right - content_left), amounts, grid,
+			doctrine):
 		var tokens: PackedStringArray = l[3] if l.size() > 3 else PackedStringArray()
 		Hud.draw_highlighted(self, Vector2(content_left, y), l[0] as String, l[1] as Color, tokens, Palette.ACCENT)
 		if not (l[2] as String).is_empty():
 			PixelFont.draw_right(self, content_right, y, l[2] as String, Palette.THATCH[2])
 		y += LINE_STEP
+
+
+## Okno doktryn (#107) w miejscu szczegółów: 3 przyciski z nazwą, efektem i ceną albo blokadą.
+func _draw_picker() -> void:
+	var rects := picker_rects(content_left, content_right)
+	draw_rect(Rect2(content_left, DETAIL_Y - 1, content_right - content_left, PICK_H + 2), Palette.SHADOW)
+	var now_s := _now_s()
+	for d in rects.size():
+		var r := rects[d]
+		var enabled := can_pick(d)
+		Hud.paint_button(self, r, "", _pressed == Target.DOCTRINE + d, not enabled)
+		var text_w := int(r.size.x) - 4
+		var x := r.position.x + 2
+		var y := r.position.y + 2
+		var name_col: Color = Palette.VALID if doctrine.active == d else Palette.INK
+		PixelFont.draw_text(self, Vector2(x, y), fit_text(CastleDoctrine.doctrine_name(d), text_w), name_col)
+		var lines := PixelFont.wrap(CastleDoctrine.effect(d), text_w, PICK_LINES - 2)
+		for i in lines.size():
+			PixelFont.draw_text(self, Vector2(x, y + (i + 1) * PixelFont.LINE), lines[i],
+					Palette.WOOD[3] if not enabled else Palette.INK)
+		PixelFont.draw_text(self, Vector2(x, y + (PICK_LINES - 1) * PixelFont.LINE),
+				fit_text(pick_status(doctrine, d, now_s), text_w), Palette.THATCH[2])

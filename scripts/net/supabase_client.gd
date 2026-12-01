@@ -51,6 +51,9 @@ signal loot_applied(delta: Array[int])
 ## Serwer odjął poległych przy zapisie zamku (#427, CastleSync.army_from_rows): rozliczenie dla
 ## Recruitment.settle_losses.
 signal army_applied(applied: Array)
+## Stan zmian doktryny zamku po zapisie (#107, CastleSync.doctrine_from_rows): płatne zmiany i chwila
+## ostatniej zmiany według zegara serwera (unix s, 0 bez niej), do blokady zmiany (CastleDoctrine.apply_server).
+signal doctrine_synced(paid: int, at_s: int)
 ## Odpowiedź na start fali PvE (#288, WaveReport.parse_start; pusty słownik przy błędzie).
 signal wave_started(start: Dictionary, error: String)
 ## Odpowiedź na koniec fali PvE (#288): nagroda, którą serwer dopisał do zamku (zera przy przegranej).
@@ -1293,6 +1296,9 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			var applied := CastleSync.army_from_rows(rows)
 			if not applied.is_empty():
 				army_applied.emit(applied)
+			var doctrine := CastleSync.doctrine_from_rows(rows)
+			if not doctrine.is_empty():
+				doctrine_synced.emit(doctrine[0], doctrine[1])
 			_castle_send(CastleCall.DEFENSE_PATCH, HTTPClient.METHOD_PATCH, CastleSync.defense_path(user_id()),
 					CastleSync.update_body(_sent_save_version, _sent_defense), true)
 		CastleCall.DEFENSE_PATCH:

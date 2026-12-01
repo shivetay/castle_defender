@@ -287,7 +287,15 @@ w sekcji „Następny etap”.
   Wprowadzanie piechoty na mur to manewr z #458. Górnik (A30 Sztuka minierska, 15 Ży, HP 60, atak 6, utrzymanie 1)
   bije wręcz, broni zamku i jest osłaniany przez Kota; Podkop to #460. Ekran Badań: Atak ma 33 technologie (11 × 3).
   Migracja `siege_tower_miner` uczy serwer 29 jednostek oraz A10 i A30.
-- **Wybicie wyłomu** (#459, część #106, ADR 0047): manewr 9 epoki III po A9 dla Perriery, Mangoneli i Trebusza (bez
+- **Doktryny zamku** (#107, ADR 0047, liczby tymczasowe): S5 Doktryna (epoka III, Specjalne, wymaga S3, bada Dom
+  zwiadowców) daje jedną aktywną doktrynę. Rycerska: konnica atakującego +20% szybkości (razem z A7) i obrażeń.
+  Murów: wał, mur, pomost, baszta i strażnica obrońcy +15% wytrzymałości (razem z Gospodarzem grodu, brama bez
+  premii), w PvP i falach PvE. Kupiecka: +15% łupu z gracza (razem z Łupieżcą) i +10% złota z zamków-botów i fal.
+  Zbadany kafelek S5 ma skrót aktywnej doktryny i otwiera okno 3 doktryn: pierwszy wybór darmowy, każda zmiana
+  100 zł i blokada 8 h. Wszystko pilnuje serwer (migracja `castle_doctrine`, kolumny `doctrine_changed_at`
+  i `doctrine_paid`). Symulacja się zmienia, więc wydanie potrzebuje nowego packa weryfikacji. Druga doktryna
+  z S13: #538.
+- **Wybicie wyłomu** (#459, część #106, ADR 0048): manewr 9 epoki III po A9 dla Perriery, Mangoneli i Trebusza (bez
   Balisty), z obowiązkowym celem. Machiny podchodzą na pełny zasięg od wskazanego odcinka wału, palisady, Pomostu albo
   bramy i biją tylko go (także Mangonela, obszar 3×3 zostaje). Upadek odcinka to wykonane zadanie („start po oddziale”),
   potem machiny same wybierają cele. Inna jednostka albo cel bez odcinka muru: Szturm frontalny. Migracja `breach`
