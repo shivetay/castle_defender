@@ -88,7 +88,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| — | — | brak |
+| `20261202110000_breach` | #459 (#106) | Wybicie wyłomu: `check_plan` 0..9, `plan_techs_problem` z epoką III i A9. Wgrywa właścicielka przed wydaniem klienta z manewrem 9; po wgraniu usuń wiersz |
 
 Stan na 2026-12-01, po wgraniu `20261202100000_bot_castles_age_three`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 

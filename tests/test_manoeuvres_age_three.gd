@@ -11,6 +11,8 @@ const T := DefensePlan.Task
 const C := RecruitmentConfig.UnitClass
 const SPAWN := Vector2i(32, 60)
 const MIGRATION := "res://supabase/migrations/20261129151927_manoeuvres_age_three.sql"
+## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#459: manewry 0..9).
+const PLAN_MIGRATION := "res://supabase/migrations/20261202110000_breach.sql"
 
 
 ## Zamek jak w test_attack_plan: donżon w pierścieniu palisady z bramą w dolnym boku.
@@ -441,23 +443,24 @@ func test_new_tasks_are_deterministic() -> bool:
 
 func test_server_ranges_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
-	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("'manoeuvre', 0, %d" % (AttackPlan.MANOEUVRE_NAMES.size() - 1)), "manewry w check_plan")
-	assert_true(sql.contains("'escort'"), "klucz escort")
-	assert_true(sql.contains("private.json_int(e -> 'escort', 1, p_squads)"), "escort w zakresie armii")
+	var plan_sql := FileAccess.get_file_as_string(PLAN_MIGRATION)
+	assert_true(not sql.is_empty() and not plan_sql.is_empty(), "migracje są")
+	assert_true(plan_sql.contains("'manoeuvre', 0, %d" % (AttackPlan.MANOEUVRE_NAMES.size() - 1)), "manewry w check_plan")
+	assert_true(plan_sql.contains("'escort'"), "klucz escort")
+	assert_true(plan_sql.contains("private.json_int(e -> 'escort', 1, p_squads)"), "escort w zakresie armii")
 	for key in AttackPlan.ORDER_KEYS:
-		assert_true(sql.contains("'%s'" % key), "klucz %s" % key)
+		assert_true(plan_sql.contains("'%s'" % key), "klucz %s" % key)
 	var tasks := DefensePlan.TASK_NAMES.size()
 	assert_true(sql.contains("TASKS = %d" % tasks), "liczba zadań w komentarzu")
 	assert_true(sql.contains("private.json_int(e -> 1, 0, %d)" % (tasks - 1)), "zadania w funkcji")
 	assert_true(sql.contains("\"A11\": [2, [\"A7\"]]"), "A11 w drzewku serwera")
 	# manewr tylko z epoką i technologią z zamku atakującego (review bezpieczeństwa #106)
-	assert_true(sql.contains("MANOEUVRE_AGE = %s" % str(AttackPlan.MANOEUVRE_AGE)), "epoki manewrów w komentarzu")
-	assert_true(sql.contains("(array%s)[m + 1] > coalesce(p_age, 0)" % str(AttackPlan.MANOEUVRE_AGE)), "epoki w funkcji")
-	assert_true(sql.contains("MANOEUVRE_TECH = %s" % str(AttackPlan.MANOEUVRE_TECH)), "technologie w komentarzu")
+	assert_true(plan_sql.contains("MANOEUVRE_AGE = %s" % str(AttackPlan.MANOEUVRE_AGE)), "epoki manewrów w komentarzu")
+	assert_true(plan_sql.contains("(array%s)[m + 1] > coalesce(p_age, 0)" % str(AttackPlan.MANOEUVRE_AGE)), "epoki w funkcji")
+	assert_true(plan_sql.contains("MANOEUVRE_TECH = %s" % str(AttackPlan.MANOEUVRE_TECH)), "technologie w komentarzu")
 	var techs := str(AttackPlan.MANOEUVRE_TECH).replace("\"", "'")
-	assert_true(sql.contains("v_tech := (array%s)[m + 1]" % techs), "technologie w funkcji")
-	assert_true(sql.contains("private.json_int(e -> 'manoeuvre', 0, %d)" % (AttackPlan.MANOEUVRE_NAMES.size() - 1)),
+	assert_true(plan_sql.contains("v_tech := (array%s)[m + 1]" % techs), "technologie w funkcji")
+	assert_true(plan_sql.contains("private.json_int(e -> 'manoeuvre', 0, %d)" % (AttackPlan.MANOEUVRE_NAMES.size() - 1)),
 			"zakres manewrów w sprawdzeniu technologii")
 	assert_true(sql.contains("\"O26\": [2, [\"O6\"]]") and sql.contains("\"O27\": [2, [\"O26\"]]"), "O26 i O27 w drzewku serwera")
 	return true

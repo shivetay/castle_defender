@@ -1580,6 +1580,8 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 			_order_cover(f, o, key)
 		AttackPlan.Manoeuvre.FEINT:
 			_order_feint(f, o, key)
+		AttackPlan.Manoeuvre.BREACH:
+			_order_breach(f, o, key)
 		_:
 			_order_assault(f, o, key)  # Szturm frontalny i Oskrzydlenie (po obejściu)
 
@@ -2114,6 +2116,47 @@ func _order_feint(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var approach := _approach(f, wall)
 	_walk(f, approach, approach.x * BattleConfig.SUB + BattleConfig.SUB / 2,
 			approach.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+
+
+## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela i Trebusz idą na swoją kratkę postoju (jak w Ostrzale: od strony
+## wejścia, na pełny zasięg od odcinka) i biją tylko wskazany odcinek wału, palisady, Pomostu albo bramę, także Mangonela,
+## bez strzałów w jednostki (obszar 3×3 Perriery i Mangoneli zostaje). Upadek odcinka to wykonane zadanie, a potem machiny
+## wybierają cele jak bez rozkazu. Bez odcinka muru na celu albo dla innej jednostki (np. zmieniony klient): Szturm
+## frontalny.
+func _order_breach(f: Fighter, o: AttackPlan.Order, key: int) -> void:
+	var seg := breach_segment(o, key)
+	if seg == null or not _aims(f.unit):
+		_order_assault(f, o, key)
+		return
+	if seg.hp <= 0:
+		_sq_done[key] = true
+		_artillery_act(f, null)
+		return
+	f.target = 0
+	var r := maxi(1, range_of(f))
+	if _rect_in_range(f, seg.rect, r):
+		_strike_structure(f, seg)
+		return
+	var hold := _fire_hold_cell(key, seg, r)
+	if f.cell() != hold:
+		_walk(f, hold, hold.x * BattleConfig.SUB + BattleConfig.SUB / 2, hold.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+		return
+	var a := _approach(f, seg)  # z postoju odcinka nie widać: podchodzi bliżej
+	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+
+
+## Odcinek Wybicia wyłomu oddziału (klucz `key`): budynek z umocnień (_breach_kind) na kratce celu, ustalony raz,
+## także po upadku (hp 0). Null, gdy na celu nie ma odcinka muru ani bramy (wtedy cel ustala Szturm frontalny).
+func breach_segment(o: AttackPlan.Order, key: int) -> Structure:
+	if not _sq_goal.has(key):
+		var s := _structure_at(o.target) if o.target != AttackPlan.NO_TARGET else null
+		if s == null or not _breach_kind(s.kind):
+			return null
+		_sq_goal[key] = s.id
+	var id := _sq_goal[key]
+	if not structures.has(id) or not _breach_kind(structures[id].kind):
+		return null
+	return structures[id]
 
 
 # --- Rezerwa i Odwrót do donżonu (#106, ADR 0030) -------------------------------------------------------
