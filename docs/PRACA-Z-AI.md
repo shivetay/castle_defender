@@ -15,6 +15,8 @@ skille w `.claude/skills/`. Tu jest tylko odpowiedź na pytanie „od czego zacz
 3. **Kod test-first** (`tdd`) na uzgodnionych szwach testowych, potem tylko testy dotknięte zmianą
    (tabela „Zakres” w `CLAUDE.md`; sama dokumentacja bez testów), review bezpieczeństwa
    (`security-review`) i PR, który agent obserwuje do merge'a.
+4. **Stos gałęzi** (PR odbity od niescalonej gałęzi) scalasz od góry: najpierw odbity PR do gałęzi
+   bazowej, potem bazową do `main`. Odwrotna kolejność gubi zmiany (#559). Zasady są w `CLAUDE.md`.
 
 ## Większy pomysł: rozmowa → specyfikacja → tickety
 
