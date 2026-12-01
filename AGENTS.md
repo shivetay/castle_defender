@@ -73,4 +73,4 @@ supabase test db
 5. Jedna spójna zmiana na gałąź; PR po polsku; merge do `main` robi właściciel.
 6. Przed „gotowe”: tylko kroki i testy dotknięte zmianą (tabela „Zakres” w `CLAUDE.md`); sama
    dokumentacja (`*.md`) nie wymaga testów. Całość (`run_checks.sh`) przy zmianie wspólnego kodu,
-   CI liczy ją zawsze. Nie ufaj samemu exit code Godota przy błędach w logu.
+   CI liczy ją przy każdej zmianie poza `*.md`. Nie ufaj samemu exit code Godota przy błędach w logu.
