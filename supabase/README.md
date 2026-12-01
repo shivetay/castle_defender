@@ -79,16 +79,17 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 | `20261201160000_crossbowman` | #529 (#467) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261201180000_archer_platform` | #531 (#389) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261201190000_buckler_swordsman` | #536 (#468) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. pgTAP na projekcie w transakcji, która się cofnęła: 21/21 (tabele, reguły armii, bilans towarów, brak uprawnień gracza); zapisu zamku przez gracza nie da się tam uruchomić (rola MCP nie ustawi `session_replication_role`), sprawdza go lokalny pgTAP. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
+| `20261201200000_siege_engineering` | #537 (#105 a) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku (MCP nadał `20261201092026`). Treść funkcji jak w pliku, w kilku ciałach funkcji bez komentarzy `--`. `defense_strength` nadpisała potem `artillery` (#539). Odczyt na projekcie w transakcji, która się cofnęła: 23 jednostki, Taran 5 Ży/h, reguły 20–22, brak uprawnień gracza. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
+| `20261201210000_cover_engines` | #537 (#105 a) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, zaraz po `siege_engineering`, numer w historii poprawiony na numer pliku (MCP nadał `20261201092357`). Logika jak w pliku, w `plan_techs_problem` bez komentarza w pętli. Odczyt na projekcie: Osłona Kota z A6 przechodzi, piechota bez A21 dostaje `bad_plan`, gracz nie wywoła funkcji. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
+| `20261201220000_artillery` | #539 (#105 b) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, po `cover_engines`, numer w historii poprawiony na numer pliku (MCP nadał `20261201095405`). Logika jak w pliku. Odczyt na projekcie w transakcji, która się cofnęła: 27 jednostek, utrzymanie, reguły i towary artylerii, A35/A36/A9 w drzewku, siła obrony artylerii 0, brak uprawnień gracza. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 
 ### Migracje w repo niewgrane na produkcję
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| `20261201200000_siege_engineering` | #537 (#105 a) | Cieśla, Drabiniarz i Kot (jednostki 20–22), Taran je 5 Ży/h. Wgrać przed wydaniem klienta, za zgodą właścicielki; potem usunąć wiersz |
-| `20261201210000_cover_engines` | #537 (#105 a) | Osłona Kota i Tarana po A6 (`plan_techs_problem` z armią ataku). Wgrać razem z `siege_engineering`; potem usunąć wiersz |
-| `20261201220000_artillery` | PR (b) #105 | Balista, Perriera, Mangonela i Trebusz (jednostki 23–26), A35, A36 i A9. Wgrać przed wydaniem klienta z artylerią, za zgodą właścicielki; potem usunąć wiersz |
+| — | — | brak |
 
-Stan na 2026-12-01, po wgraniu `20261201190000_buckler_swordsman`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
+Stan na 2026-12-01, po wgraniu `20261201220000_artillery`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo
 
