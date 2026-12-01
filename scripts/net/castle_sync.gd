@@ -20,6 +20,8 @@ extends RefCounted
 const CASTLES_PATH := "/rest/v1/castles"
 const DEFENSE_PATH := "/rest/v1/defense_layouts"
 const PLAYERS_PATH := "/rest/v1/players"
+## Reset zamku przy „Zacznij od nowa” (#560, ADR 0050): Edge Function usuwa zamek, a gra zakłada go od nowa.
+const RESET_PATH := "/functions/v1/castle_reset"
 const SELECT_OWN := "map_seed,save_version,revision,data"
 ## Odpowiedź na zapis zamku: nowa rewizja i łup PvP, który serwer scalił z zapasami (#274).
 ## Najwięcej wpisów rozliczenia strat w jednej odpowiedzi (#427): kilka ataków po 8 oddziałów.
