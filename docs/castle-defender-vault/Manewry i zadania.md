@@ -11,9 +11,9 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Ostrzał z dystansu | idzie na punkt postoju (na planie obszar 3×3) i ostrzeliwuje cel; linią marszu od postoju rusza tylko bez celu w zasięgu (#314) | I |
 | Podpalenie | celuje w drewniane budowle | I |
 | Oskrzydlenie | obchodzi zamek bokiem i uderza w wybrany odcinek z flanki | I |
-| Szturm z drabinami | wchodzi na mur w wybranym miejscu, omija bramę | II |
+| Szturm z drabinami | wchodzi na mur w wybranym miejscu, omija bramę (piechota i Drabiniarz, który idzie ze wspinającymi się, [[ADR/0044-inzynieria-i-artyleria-epok-i-iii\|ADR 0044]]) | II |
 | Taranowanie bramy | taran pod osłoną piechoty idzie na bramę | II |
-| Osłona | idzie przy wskazanym oddziale tempem wolniejszego; wieże i strzelcy celujący do 2 kratek od osłony biją osłonę (piechota, A21, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]; także Kot i Taran z A6, [[ADR/0044-inzynieria-i-artyleria-epok-i-iii\|ADR 0044]]) | II |
+| Osłona | idzie przy wskazanym oddziale tempem wolniejszego; wieże i strzelcy celujący do 2 kratek od osłony biją osłonę (piechota z A21, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]; Kot i Taran z samym A6, bez A21, [[ADR/0044-inzynieria-i-artyleria-epok-i-iii\|ADR 0044]]) | II |
 | Fałszywy atak | 15 s walki przy wskazanym odcinku ściąga Rezerwę, potem powrót na start, który liczy się jako wykonanie zadania (A11, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Wieża oblężnicza | podjeżdża pod mur i wprowadza piechotę (#458, po #105) | III |
 | Wybicie wyłomu | machiny lub działa biją w jeden odcinek muru aż do wyłomu (#459, po #105) | III |
@@ -32,7 +32,7 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Wypad konnicy | gdy taran dojdzie do bramy, konnica wychodzi i atakuje | II |
 | Rezerwa | czeka przy donżonie i idzie do najbliższego zagrożenia: wyłomu (pierwszeństwo), wroga na murze albo pod murem; potem wraca (O26, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Odwrót do donżonu | broni posterunku, a po pierwszym wyłomie albo wrogu wewnątrz murów wycofuje się do donżonu i broni go przed zdobyciem (O27, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
-| Naprawy cieśli | Cieśla w garnizonie bez zadania naprawia najbliższą palisadę albo bramę do 6 kratek, 2 HP/s ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii\|ADR 0044]]) | I |
+| Naprawy cieśli | Cieśla obrońcy sam, przy każdym zadaniu, naprawia najbliższą uszkodzoną palisadę albo bramę do 6 kratek od miejsca, w którym stoi, 2 HP/s ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii\|ADR 0044]]) | I |
 | Kontrminy | saperzy obrońcy niszczą podkopy | V |
 
 Powiązane: [[Koncept gry]], [[Jednostki]], [[Interfejs]]
