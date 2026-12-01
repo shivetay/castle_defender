@@ -33,7 +33,9 @@ powtarza worker weryfikacji packiem `sim_version` ([[ADR/0008-wersja-symulacji-a
   piechurzy wysiadają na jej kratce i działają jak Szturm z drabinami na najbliższy mur (tak samo oddział bez żywej
   Wieży). Fosa wodna (O10) zatrzymuje Wieżę tak jak Taran ([[ADR/0037-fosa-wodna-zatrzymuje-taran|ADR 0037]]).
 - **Podkop (A30):** tylko Górnik. Cel jest obowiązkowy: odcinek wału, palisady albo Pomostu, bez bramy. Odcinek wali
-  się w wyłom po 60 górniko-sekundach kopania przy nim (TYMCZASOWE). Górnicy są odsłonięci, chroni ich tylko Kot.
+  się w wyłom po 60 górniko-sekundach kopania przy nim (TYMCZASOWE). Górnicy są odsłonięci, chroni ich tylko Kot:
+  przy kopaniu nie walczą, a w drodze biją wroga w zasięgu bez pościgu. Kopią od zewnątrz murów (kratka przy odcinku
+  poza wnętrzem zamku), a po upadku odcinka walczą jak bez rozkazu (#460).
   Cieśla obrońcy nie cofa podkopu. Fosa wodna nie blokuje. Wyłom uruchamia Rezerwę i Odwrót do donżonu.
 - **Niepasujący manewr:** oddział, którego jednostka nie umie manewru (np. plan ze zmienionego klienta), albo rozkaz
   bez właściwego celu na mapie walczy w symulacji jak w Szturmie frontalnym. Ekran planu wymaga wskazania celu, ale nie
