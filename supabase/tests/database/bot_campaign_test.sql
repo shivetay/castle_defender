@@ -1,13 +1,13 @@
 -- Testy kampanii zamków-botów na serwerze (#386, ADR 0015), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: nowy gracz atakuje tylko bota 0, `begin_attack` odrzuca zamek powyżej `players.bots_beaten`
 -- kodem `bot_locked`, wygrana z kolejnym botem podbija licznik o 1, a przegrana, wygrana ze zdobytym już
--- botem i ponowiony koniec ataku nic nie zmieniają; licznik kończy się na 40; klient nie zmieni swojego
+-- botem i ponowiony koniec ataku nic nie zmieniają; licznik kończy się na 60 (#433); klient nie zmieni swojego
 -- ani cudzego postępu.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(25);
 
 -- Gracze testu są w epoce 9 (bez prawdziwych graczy), bo testy biegną też na projekcie w chmurze,
 -- w transakcji, która się cofa. A = 386a1 gra kampanię, B = 386b1 to obcy gracz.
@@ -113,7 +113,7 @@ select is((select bots_beaten from public.players where id = '00000000-0000-0000
 select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386b1'),
   0::smallint, 'postęp B bez zmian');
 
--- ---- koniec kampanii: najwyżej 40 ----
+-- ---- koniec epoki II: 40 ----
 reset role;
 update public.players set bots_beaten = 39 where id = '00000000-0000-0000-0000-0000000386a1';
 -- limit 10 startów na 10 minut: starsze ataki testu nie liczą się do limitu
@@ -123,7 +123,20 @@ set local role service_role;
 select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 39::smallint, true), 'finished',
   'A wygrywa z ostatnim botem');
 select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
-  40::smallint, 'wszystkie 40 zamków zdobyte');
+  40::smallint, 'epoki I–II zdobyte: 40 zamków');
+
+-- ---- epoka III (#433): zamek 41 po 40 zdobytych, koniec kampanii na 60 ----
+select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 40::smallint, true), 'finished',
+  'A atakuje i zdobywa pierwszy zamek epoki III');
+reset role;
+update public.players set bots_beaten = 59 where id = '00000000-0000-0000-0000-0000000386a1';
+update public.attacks set started_at = now() - interval '1 hour'
+where attacker_id = '00000000-0000-0000-0000-0000000386a1';
+set local role service_role;
+select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 59::smallint, true), 'finished',
+  'A wygrywa z ostatnim botem epoki III');
+select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
+  60::smallint, 'wszystkie 60 zamków zdobyte');
 reset role;
 
 select * from finish();
