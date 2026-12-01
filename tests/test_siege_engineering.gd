@@ -16,6 +16,8 @@ const SPAWN := Vector2i(32, 60)
 const MIGRATION := "res://supabase/migrations/20261201200000_siege_engineering.sql"
 ## Osłona Kota i Tarana po A6 na serwerze (`private.plan_techs_problem`).
 const COVER_MIGRATION := "res://supabase/migrations/20261201210000_cover_engines.sql"
+## Najnowsze `private.plan_techs_problem` z Osłoną machin (#459: tabele manewrów 0..9).
+const PLAN_MIGRATION := "res://supabase/migrations/20261201231000_breach.sql"
 ## Bezpieczny czas ogłuszenia: jednostka stoi przez cały test.
 const FROZEN := 1_000_000
 
@@ -642,7 +644,8 @@ func test_server_migration_knows_new_units() -> bool:
 	assert_true(sql.contains("between 0 and 22"), "siła obrony zna nowe rodzaje")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")
-	var cover := FileAccess.get_file_as_string(COVER_MIGRATION)
+	var cover := FileAccess.get_file_as_string(PLAN_MIGRATION)
+	var trigger := FileAccess.get_file_as_string(COVER_MIGRATION)
 	assert_true(cover.contains("MANOEUVRE_AGE = %s" % str(AttackPlan.MANOEUVRE_AGE))
 			and cover.contains("array%s" % str(AttackPlan.MANOEUVRE_AGE)), "epoki manewrów")
 	assert_true(cover.contains("MANOEUVRE_TECH = %s" % JSON.stringify(AttackPlan.MANOEUVRE_TECH).replace(",", ", ")),
@@ -652,7 +655,7 @@ func test_server_migration_knows_new_units() -> bool:
 			"Osłona machin: Taran i Kot")
 	assert_true(cover.contains("COVER_ENGINE_TECH = \"%s\"" % AttackPlan.COVER_ENGINE_TECH)
 			and cover.contains("v_tech := '%s'" % AttackPlan.COVER_ENGINE_TECH), "Osłona machin po A6")
-	assert_true(cover.contains("(array[%d" % AttackPlan.MANOEUVRE_AGE[0]) and cover.contains("new.attacker_army"),
+	assert_true(cover.contains("(array[%d" % AttackPlan.MANOEUVRE_AGE[0]) and trigger.contains("new.attacker_army"),
 			"wyzwalacz bierze armię ataku")
 	assert_true(not cover.contains("to anon") and not cover.contains("to authenticated;"), "bez uprawnień dla klienta")
 	return true

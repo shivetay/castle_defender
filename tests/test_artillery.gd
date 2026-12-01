@@ -85,7 +85,7 @@ func test_units_and_techs_from_note() -> bool:
 	assert_eq([TechTree.age("A36"), TechTree.requires("A36")], [1, ["A35"] as Array[String]], "A36: II, wymaga A35")
 	assert_eq([TechTree.age("A9"), TechTree.requires("A9")], [2, ["A6"] as Array[String]], "A9: III, wymaga A6")
 	assert_eq(TechTree.tech_name("A36"), "Machina naciągowa", "nazwa A36")
-	assert_eq(TechTree.effect("A9"), "jednostki Mangonela i Trebusz, manewr Wybicie wyłomu (wkrótce)", "opis A9")
+	assert_eq(TechTree.effect("A9"), "jednostki Mangonela i Trebusz, manewr Wybicie wyłomu", "opis A9")
 	assert_true(TechTree.in_branch(TechTree.Branch.ATTACK).size() <= 3 * ResearchPanel.TILE_COLS, "Atak mieści się w 3 rzędach")
 	assert_true(not BattleConfig.MANTLET_UNITS.has(U.BALLISTA) and not BattleConfig.MANTLET_UNITS.has(U.TREBUCHET), "Kot nie chroni machin")
 	return true
