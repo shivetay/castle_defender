@@ -67,10 +67,10 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kopacz | I | 40 | 2 | 1 | 3 | zasypuje kratkę fosy w 10 s, robi przejście dla innych | — | Koszary |
 | Wóz | I | 120 | — | — | 2 | wóz na łup: unosi 50 surowców (piechota 5, konnica 10), nie walczy, w planie ataku jedzie trasą (Tabor) z opóźnieniem 20 s; koń i uprząż, utrzymanie 2 Ży/h (#235, liczby tymczasowe). To nie Wóz bojowy | — | Stajnia |
-| Cieśla | I | 45 | 3 | 1 | 3 | stawia kładkę przez fosę; w obronie naprawia palisadę i bramę | — | Koszary |
-| Drabiniarz | II | 50 | 4 | 1 | 3 | niesie drabiny; bez niego Szturm z drabinami jest o 50% wolniejszy | A5 | Koszary |
+| Cieśla | I | 45 | 3 | 1 | 3 | stawia kładkę przez fosę w 10 s (kratka bez spowolnienia i kolców, Taran dalej nie przejedzie fosy wodnej); w obronie sam naprawia palisadę i bramę do 6 kratek, 2 HP/s ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]) | — | Koszary |
+| Drabiniarz | II | 50 | 4 | 1 | 3 | niesie drabiny: do 2 kratek od niego wspinanie trwa 2 s zamiast 3 s ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]) | A5 | Koszary |
 | Taran | II | 300 | 40 (tylko bramy) | 1 | 1 | niszczy bramy | A6 | Koszary |
-| Kot (szałas oblężniczy) | II | 250 | — | — | 1 | ruchomy dach nad taranem i kopaczami, −60% obrażeń od strzał i smoły | A6 | Koszary |
+| Kot (szałas oblężniczy) | II | 250 | — | — | 1 | ruchomy dach: Taran, Kopacz, Cieśla i Górnik do 1 kratki od Kota −60% obrażeń od strzał i smoły; jedzie przy taranie manewrem Osłona ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]) | A6 | Koszary |
 | Wieża oblężnicza | III | 400 | — | — | 1 | wprowadza 6 piechurów na mur | A10 | Kuźnia |
 | Górnik | III | 60 | 6 | 1 | 2 | powolny podkop pod mur (manewr Podkop) | A30 | Kuźnia |
 | Wóz bojowy | IV | 350 | 6 | 4 | 1 | ruchoma osłona dla 4 strzelców | A25 | Kuźnia |
@@ -84,10 +84,10 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 
 | Jednostka | Epoka | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Balista | I | 60 | 18 | 8 | 1 | ciężki bełt, przebija tarcze | A35 | Koszary |
-| Perriera | II | 80 | 22 (obszar) | 8 | 1 | machina naciągowa, kamienie na palisadę | A36 | Koszary |
-| Mangonela | III | 100 | 30 (obszar) | 9 | 1 | ostrzał wnętrza zamku | A9 | Kuźnia |
-| Trebusz | III | 150 | 80 (mury) | 12 | 1 | wybija wyłomy | A9 | Kuźnia |
+| Balista | I | 60 | 18 | 8 | 1 | ciężki bełt, przebija tarcze (ignoruje ścianę tarcz), co 2 s ([[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]) | A35 | Koszary |
+| Perriera | II | 80 | 22 (obszar) | 8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Koszary |
+| Mangonela | III | 100 | 30 (obszar) | 9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Kuźnia |
+| Trebusz | III | 150 | 80 (mury) | 12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Kuźnia |
 | Taraśnica | IV | 90 | 30 | 9 | 2 | lekkie działo polowe | A13 | Prochownia |
 | Kolubryna | IV | 120 | 45 | 13 | 2 | daleki ostrzał | A14 | Prochownia |
 | Bombarda | IV | 200 | 120 (mury) | 10 | 1 | kruszy wysokie mury | A13 | Prochownia |
@@ -117,6 +117,6 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 
 Wymagane technologie nowych jednostek są do dopisania w [[Drzewko technologiczne]].
 
-Aktualne koszty rekrutacji, utrzymania i limity z kodu: [[Balans]].
+Aktualne koszty rekrutacji, utrzymania i limity z kodu: [[Balans]]. Koszty, utrzymanie machin (Taran 5, Kot 4, Balista 3, Perriera 5, Mangonela 6, Trebusz 8, Wieża 10 żywności na godzinę) i zachowanie inżynierii i artylerii epok I–III: [[ADR/0044-inzynieria-i-artyleria-epok-i-iii|ADR 0044]]. Machiny kosztują też złoto na dobę: [[ADR/0045-utrzymanie-machin-w-zlocie|ADR 0045]]. Machiny w garnizonie nie walczą.
 
 Powiązane: [[Klasy jednostek i produkcja]], [[Epoki]], [[Załoga i administracja]], [[Gospodarka]], [[Balans]]
