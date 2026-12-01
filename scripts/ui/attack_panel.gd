@@ -363,7 +363,8 @@ func next_page() -> void:
 
 ## Wybór manewru `m` z listy (też z testów): dostępny staje się rozkazem i zamyka listę, niedostępny
 ## zostawia listę otwartą i mówi na pasku, czego brakuje. Osłona (#106) dostaje osłaniany oddział
-## (AttackPlanner.next_escort), a jej ponowny wybór przełącza go na kolejny.
+## (AttackPlanner.next_escort), a jej ponowny wybór przełącza go na kolejny; tak samo Wieża oblężnicza (#458)
+## oddział z Wieżą.
 func choose(m: int) -> void:
 	var o := planner.order()
 	if o == null or m < 0 or m >= AttackPlan.MANOEUVRE_NAMES.size():
@@ -372,12 +373,19 @@ func choose(m: int) -> void:
 	if not why.is_empty():
 		hint.emit("%s: %s" % [AttackPlan.MANOEUVRE_NAMES[m], why])
 		return
-	if m == AttackPlan.Manoeuvre.COVER:
-		if planner.squads.size() < 2:
-			hint.emit("Osłona: potrzebny drugi oddział")
+	if AttackPlan.uses_escort(m):
+		var units := AttackPlanner.unit_list(planner.squads)
+		var was := o.manoeuvre
+		var was_escort := o.escort
+		o.manoeuvre = m
+		if was == m or not AttackPlanner.escort_ok(o, planner.squads.size(), units):
+			AttackPlanner.next_escort(o, planner.squads.size(), units)
+		if o.escort == 0:
+			o.manoeuvre = was  # rozkaz bez zmian
+			o.escort = was_escort
+			hint.emit("Osłona: potrzebny drugi oddział" if m == AttackPlan.Manoeuvre.COVER \
+					else "Wieża oblężnicza: potrzebny oddział z Wieżą")
 			return
-		if o.manoeuvre == m or not AttackPlanner.escort_ok(o, planner.squads.size()):
-			AttackPlanner.next_escort(o, planner.squads.size())
 	else:
 		o.escort = 0
 	o.manoeuvre = m
