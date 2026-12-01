@@ -34,7 +34,9 @@ select t.id, 4270, 8, jsonb_build_object(
 from test_ids t;
 -- #421: obrona do ataku ta sama co w zamku
 insert into public.defense_layouts (player_id, save_version, data)
-select c.player_id, 8, c.data -> 'defense' from public.castles c where c.player_id in (select id from test_ids);
+select c.player_id, 8, c.data -> 'defense' from public.castles c where c.player_id in (select id from test_ids)
+  -- wiersz zakłada już wyzwalacz castles_sync_defense_layout; test ustawia własny układ
+  on conflict (player_id) do update set save_version = excluded.save_version, data = excluded.data;
 
 create temp table plan_ok (v jsonb) on commit drop;
 insert into plan_ok values ('[{"squad": 1, "manoeuvre": 0, "target": [-1, -1], "waypoints": [], "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]');

@@ -43,7 +43,9 @@ insert into public.castles (player_id, map_seed, save_version, data)
 update public.castles set data = data || '{"defense": {"traps": [[0, 4, 1]]}}'
 where player_id = '00000000-0000-0000-0000-0000000000d1';
 insert into public.defense_layouts (player_id, save_version, data)
-  values ('00000000-0000-0000-0000-0000000000d1', 8, '{"traps": [[0, 4, 1]]}');
+  values ('00000000-0000-0000-0000-0000000000d1', 8, '{"traps": [[0, 4, 1]]}')
+  -- wiersz zakłada już wyzwalacz castles_sync_defense_layout; test ustawia własny układ
+  on conflict (player_id) do update set save_version = excluded.save_version, data = excluded.data;
 insert into public.shields (player_id, until)
   values ('00000000-0000-0000-0000-0000000000d3', now() + interval '1 hour');
 

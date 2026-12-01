@@ -27,7 +27,9 @@ select t.id, 4210, 8, jsonb_build_object(
     "traps": [[0, 25, 25, 0], [1, 26, 25, 1]], "tower_priority": 2, "commander": 1}'::jsonb)
 from test_ids t;
 insert into public.defense_layouts (player_id, save_version, data)
-select c.player_id, 8, c.data -> 'defense' from public.castles c where c.player_id in (select id from test_ids);
+select c.player_id, 8, c.data -> 'defense' from public.castles c where c.player_id in (select id from test_ids)
+  -- wiersz zakłada już wyzwalacz castles_sync_defense_layout; test ustawia własny układ
+  on conflict (player_id) do update set save_version = excluded.save_version, data = excluded.data;
 
 create function pg_temp.with_defense(d jsonb) returns text language plpgsql as $$
 begin

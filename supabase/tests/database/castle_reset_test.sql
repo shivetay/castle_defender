@@ -49,7 +49,9 @@ insert into public.castles (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-0000000560a1', 4242, 12, pg_temp.castle('[849, 1000, 18, 18]')),
     ('00000000-0000-0000-0000-0000000560b1', 4343, 12, pg_temp.castle('[500, 300, 300, 50]'));
 insert into public.defense_layouts (player_id, save_version, data)
-  values ('00000000-0000-0000-0000-0000000560a1', 12, '{}'), ('00000000-0000-0000-0000-0000000560b1', 12, '{}');
+  values ('00000000-0000-0000-0000-0000000560a1', 12, '{}'), ('00000000-0000-0000-0000-0000000560b1', 12, '{}')
+  -- wiersz zakłada już wyzwalacz castles_sync_defense_layout; test ustawia własny układ
+  on conflict (player_id) do update set save_version = excluded.save_version, data = excluded.data;
 insert into public.castle_loot_pending (player_id, amounts) values ('00000000-0000-0000-0000-0000000560a1', '{10, 0, 0, 0}');
 insert into private.scout_missions (attacker_id, defender_id, duration, trackers, scouts, ends_at, outcome, percent,
     returned)
@@ -124,8 +126,10 @@ select throws_ok($$insert into public.castles (player_id, map_seed, save_version
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data)
     values ('00000000-0000-0000-0000-0000000560a1', 4242, 12, pg_temp.start_castle('[500, 300, 300, 50]'))$$,
   'startowy zamek po resecie przechodzi strażników');
-select lives_ok($$insert into public.defense_layouts (player_id, save_version, data)
-    values ('00000000-0000-0000-0000-0000000560a1', 12, '{}')$$, 'obrona po resecie zakłada się od nowa');
+-- wiersz obrony zakłada zapis zamku (castles_sync_defense_layout); klient najpierw robi PATCH i trafia w niego
+select isnt_empty($$update public.defense_layouts set save_version = 12, data = '{}'
+    where player_id = '00000000-0000-0000-0000-0000000560a1' returning player_id$$,
+  'obrona po resecie zakłada się od nowa');
 -- obcy gracz nie widzi kolumn resetu innego konta
 select pg_temp.as_player('00000000-0000-0000-0000-0000000560b1');
 select is((select count(*)::int from public.players where id = '00000000-0000-0000-0000-0000000560a1'), 0,

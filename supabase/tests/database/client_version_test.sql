@@ -32,7 +32,9 @@ insert into auth.users (id) values ('00000000-0000-0000-0000-0000000336a1');
 insert into public.castles (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-0000000336a1', 3361, 8, '{"grid": "a"}');
 insert into public.defense_layouts (player_id, save_version, data)
-  values ('00000000-0000-0000-0000-0000000336a1', 8, '{"traps": []}');
+  values ('00000000-0000-0000-0000-0000000336a1', 8, '{"traps": []}')
+  -- wiersz zakłada już wyzwalacz castles_sync_defense_layout; test ustawia własny układ
+  on conflict (player_id) do update set save_version = excluded.save_version, data = excluded.data;
 
 -- ---- polityka ----
 select is(public.client_version_policy() ->> 'min_code', '0', 'startowe minimum nikogo nie blokuje');

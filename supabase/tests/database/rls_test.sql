@@ -47,7 +47,9 @@ select ok(
 insert into public.castles (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-00000000000b', 4242, 8, '{"grid": "b"}');
 insert into public.defense_layouts (player_id, save_version, data)
-  values ('00000000-0000-0000-0000-00000000000b', 8, '{"traps": []}');
+  values ('00000000-0000-0000-0000-00000000000b', 8, '{"traps": []}')
+  -- wiersz zakłada już wyzwalacz castles_sync_defense_layout; test ustawia własny układ
+  on conflict (player_id) do update set save_version = excluded.save_version, data = excluded.data;
 insert into public.attacks (attacker_id, defender_id, map_seed, battle_seed, defense_snapshot, castle_snapshot)
   values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', 4242, 7,
     '{"traps": ["wilczy_dol"]}', '{"grid": "b"}');
@@ -91,15 +93,17 @@ select throws_ok(
   '42501', null, 'A nie usunie zamku (nowa gra z tym samym seedem)');
 
 -- obrona
-select is_empty($$select 1 from public.defense_layouts$$, 'A nie widzi obrony B');
+select is_empty($$select 1 from public.defense_layouts where player_id <> '00000000-0000-0000-0000-00000000000a'$$,
+  'A nie widzi obrony B');
 select is_empty(
   $$update public.defense_layouts set data = '{}'
     where player_id = '00000000-0000-0000-0000-00000000000b' returning player_id$$,
   'A nie zmieni obrony B');
+-- wiersz obrony A zakłada serwer razem z zamkiem (wyzwalacz castles_sync_defense_layout)
 select lives_ok(
-  $$insert into public.defense_layouts (player_id, save_version, data)
-    values ('00000000-0000-0000-0000-00000000000a', 8, '{}')$$,
-  'A zakłada własną obronę (#421: równą obronie z zamku, tu bez obrony)');
+  $$update public.defense_layouts set save_version = 8, data = '{}'
+    where player_id = '00000000-0000-0000-0000-00000000000a'$$,
+  'A zapisuje własną obronę (#421: równą obronie z zamku, tu bez obrony)');
 
 -- konto: ranking i epoka tylko z serwera
 select is((select count(*)::int from public.players), 1, 'A widzi tylko swoje konto');

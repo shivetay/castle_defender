@@ -65,7 +65,9 @@ insert into public.castles (player_id, map_seed, save_version, data) values
 -- obrona B: oddział 1 (łucznicy, klasa 2) trzyma 11,11; oddział 2 patroluje 21,19 → 30,30; pułapki
 insert into public.defense_layouts (player_id, save_version, data) values
   ('00000000-0000-0000-0000-000000005c02', 10, '{"orders": [[1, 0, 11, 11, []], [2, 1, 21, 19, [[30, 30]]]],
-    "traps": [[0, 12, 12, 0], [1, 25, 25, 0]], "tower_priority": 0}');
+    "traps": [[0, 12, 12, 0], [1, 25, 25, 0]], "tower_priority": 0}')
+  -- wiersz zakłada już wyzwalacz castles_sync_defense_layout; test ustawia własny układ
+  on conflict (player_id) do update set save_version = excluded.save_version, data = excluded.data;
 -- #383: zwiad tylko w tej samej epoce; A ma Dwór 6 (epoka II), więc cele też są w epoce II (G zostaje w epoce 3)
 update public.players set age = 1 where id in (select id from scout_ids)
   and id <> '00000000-0000-0000-0000-000000005c07';

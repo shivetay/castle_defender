@@ -15,6 +15,8 @@ insert into auth.users (id) values
 insert into public.castles (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-00000000d501', 5010, 8,
     '{"research": {"done": ["O2"]}, "defense": {"traps": [[1, 20, 20, 0]]}}');
+-- wiersz zakłada już wyzwalacz castles_sync_defense_layout; test zakłada go od nowa ze starym układem (rewizja 0)
+delete from public.defense_layouts where player_id = '00000000-0000-0000-0000-00000000d501';
 insert into public.defense_layouts (player_id, save_version, data)
   values ('00000000-0000-0000-0000-00000000d501', 8, '{"traps": []}');
 
