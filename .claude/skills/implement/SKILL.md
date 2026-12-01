@@ -19,8 +19,12 @@ description: >
 4. **Build test-first** at the seams agreed in the grilling: call the Skill tool with "tdd".
    A decision that surfaces mid-build (a new mechanic, a number nobody settled) stops the build:
    grill that one question, then continue.
-5. **Check** with `bash .github/scripts/run_checks.sh` (Godot via `bash .github/scripts/install_godot.sh`).
-   Read the log, not the exit code. When Godot cannot run, say so in the summary and in the PR.
+5. **Check** only what the diff touches, per the "Zakres" table in `CLAUDE.md`: a docs-only diff
+   (`*.md`, vault, skills) needs no tests; GDScript needs import, compile, smoke and the test files
+   of the changed classes (`run_tests.gd -- test_<a> test_<b>`); shared code needs the full
+   `bash .github/scripts/run_checks.sh` (Godot via `bash .github/scripts/install_godot.sh`).
+   Read the log, not the exit code. When Godot cannot run, say so in the summary and in the PR,
+   and list in the PR what ran and what was skipped.
 6. **Update docs**: `README.md` "Stan" / "Następny etap" after a stage; ADRs and vault through the
    `adr` skill; the affected folder's `README.md` when a key file appears.
 7. **Review your own diff**: security first with the `security-review` skill (and `/security-review`

@@ -71,4 +71,6 @@ supabase test db
 3. Piksele całkowite; zoom tylko 0,5×/1×/2×/4×.
 4. Klient niezaufany: wynik/łup/ranking z serwera; w kliencie tylko klucz publishable.
 5. Jedna spójna zmiana na gałąź; PR po polsku; merge do `main` robi właściciel.
-6. Przed „gotowe”: `run_checks.sh` (nie ufaj samemu exit code Godota przy błędach w logu).
+6. Przed „gotowe”: tylko kroki i testy dotknięte zmianą (tabela „Zakres” w `CLAUDE.md`); sama
+   dokumentacja (`*.md`) nie wymaga testów. Całość (`run_checks.sh`) przy zmianie wspólnego kodu,
+   CI liczy ją zawsze. Nie ufaj samemu exit code Godota przy błędach w logu.

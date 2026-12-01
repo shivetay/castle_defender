@@ -15,5 +15,7 @@ CI/CD i szablony PR.
 | `scripts/install_godot.sh` | Pobranie Godota 4.7.2 + weryfikacja SHA-512 |
 | `pull_request_template.md` | Szablon opisu PR (w tym sekcja Bezpieczeństwo) |
 
-Przed zgłoszeniem „gotowe”: `bash .github/scripts/run_checks.sh`, a przy zmianie w `supabase/` także
-`bash .github/scripts/run_pgtap.sh`.
+Przed zgłoszeniem „gotowe” lokalnie uruchamiasz tylko to, czego dotyka zmiana (tabela „Zakres”
+w `CLAUDE.md`): sama dokumentacja nie wymaga testów, przy zmianie w `supabase/` wystarcza
+`bash .github/scripts/run_pgtap.sh`, a `bash .github/scripts/run_checks.sh` puszczasz przy zmianie
+wspólnego kodu albo tych skryptów. CI zawsze liczy całość.

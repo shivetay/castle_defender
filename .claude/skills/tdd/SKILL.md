@@ -16,7 +16,9 @@ One slice at a time: one failing test at an agreed seam, the least code that tur
   `return true`; a method that crashes halfway returns null and counts as failed.
 - Assertions: `assert_eq(actual, expected, label)`, `assert_true(value, label)`; labels in Polish.
 - Run one file: `godot --headless --path . --script res://tests/run_tests.gd -- test_<nazwa>`.
-  Run everything at the end: `bash .github/scripts/run_checks.sh`.
+  At the end run only what the diff touches (table "Zakres" in `CLAUDE.md`): import, compile,
+  smoke and the test files of the changed classes; the full `run_checks.sh` only for shared code
+  (`project.godot`, test runner, base classes, CI scripts). CI runs everything anyway.
 - Copy the structure of a nearby test (`test_pixel_canvas.gd` is the minimal one).
 
 ## Seams

@@ -19,5 +19,9 @@ godot --headless --path . --script res://tests/run_tests.gd
 bash .github/scripts/run_checks.sh
 ```
 
+Lokalnie uruchamiaj tylko pliki testów dotknięte zmianą, np.
+`godot --headless --path . --script res://tests/run_tests.gd -- test_battle test_economy`.
+Które kroki i kiedy całość: tabela „Zakres” w `CLAUDE.md`. Zmiana samej dokumentacji nie wymaga testów.
+
 Wzór nowego testu: skopiuj `test_pixel_canvas.gd`. Godot kończy się kodem 0 nawet po `SCRIPT ERROR` —
 sprawdzaj log (robi to `run_checks.sh`).
