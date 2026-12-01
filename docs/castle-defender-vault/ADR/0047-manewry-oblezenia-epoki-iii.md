@@ -29,9 +29,9 @@ powtarza worker weryfikacji packiem `sim_version` ([[ADR/0008-wersja-symulacji-a
   oddziału z Wieżą (ten sam klucz co w Osłonie). Sama Wieża jedzie jak dotąd: Szturm frontalny albo Oskrzydlenie.
 - **Wieża oblężnicza, zasady (TYMCZASOWE):** w środku jedzie do 6 piechurów na Wieżę i nie można ich trafić, reszta
   idzie obok jak Osłona. Gdy Wieża dotknie muru, wysiada 1 piechur na sekundę za mur, jak po drabinie, i zadanie jest
-  wykonane. Gdy Wieża padnie po drodze, piechurzy wysiadają na jej kratce i działają jak Szturm z drabinami na
-  najbliższy mur. Fosa wodna (O10) zatrzymuje Wieżę tak jak Taran
-  ([[ADR/0037-fosa-wodna-zatrzymuje-taran|ADR 0037]]).
+  wykonane; idący obok wchodzą przez Wieżę po jadących, tym samym tempem (#458). Gdy Wieża padnie po drodze,
+  piechurzy wysiadają na jej kratce i działają jak Szturm z drabinami na najbliższy mur (tak samo oddział bez żywej
+  Wieży). Fosa wodna (O10) zatrzymuje Wieżę tak jak Taran ([[ADR/0037-fosa-wodna-zatrzymuje-taran|ADR 0037]]).
 - **Podkop (A30):** tylko Górnik. Cel jest obowiązkowy: odcinek wału, palisady albo Pomostu, bez bramy. Odcinek wali
   się w wyłom po 60 górniko-sekundach kopania przy nim (TYMCZASOWE). Górnicy są odsłonięci, chroni ich tylko Kot.
   Cieśla obrońcy nie cofa podkopu. Fosa wodna nie blokuje. Wyłom uruchamia Rezerwę i Odwrót do donżonu.
