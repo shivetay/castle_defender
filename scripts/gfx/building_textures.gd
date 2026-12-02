@@ -17,9 +17,12 @@ var _flags: Dictionary[int, Array] = {}
 ## jej pierwszego poziomu (#34): 6 dla epoki II (6–10) i 11 dla epoki III (11–15, #104), czyli budynek
 ## z poziomu 5 ze znakami epoki. Wyjątki mają własny rysunek na każdym poziomie: Dwór (#81, #104) w epokach II
 ## i III oraz kamienne budowle epoki III (#103, AgeIiiBuildingArt: mury, brama, baszta, donżon, wał i fosa).
+## Młyn i Kaplica (#436) mają własny rysunek na każdym poziomie epoki II, a w epoce III jeden.
 static func art_level(level: int, kind: int = -1) -> int:
 	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
-	if kind == BuildingTypes.Kind.MANOR or Ages.of_level(lv) == 0 or AgeIiiBuildingArt.draws(kind, lv):
+	var age := Ages.of_level(lv)
+	if kind == BuildingTypes.Kind.MANOR or age == 0 or AgeIiiBuildingArt.draws(kind, lv) \
+			or (age == 1 and AgeIiBuildingArt.draws_levels(kind)):
 		return lv
 	return Ages.total_level(Ages.of_level(lv), 1)
 

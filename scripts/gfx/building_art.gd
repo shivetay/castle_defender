@@ -145,7 +145,11 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		BuildingTypes.Kind.SIGNAL_TOWER:
 			MvpBuildingArt.draw_signal_tower(img, lv)
 		BuildingTypes.Kind.MILL:
-			AgeIiBuildingArt.draw_mill(img, Ages.local_level(level))
+			# w epoce III Młyn z poziomu II.5 z proporcem epoki III (#436)
+			if age >= 2:
+				AgeIiBuildingArt.draw_mill(img, BuildingTypes.MAX_LEVEL, Palette.FLAG_ACCENTS[age])
+			else:
+				AgeIiBuildingArt.draw_mill(img, Ages.local_level(level))
 		BuildingTypes.Kind.MARKET:
 			MvpBuildingArt.draw_market(img)
 		BuildingTypes.Kind.CHAPEL:

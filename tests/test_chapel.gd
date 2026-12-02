@@ -181,6 +181,28 @@ func test_art_each_level_and_state() -> bool:
 	return true
 
 
+## Regresja #436: cache tekstur nie zwija poziomów epoki II do II.1, a epoka III ma jeden rysunek.
+func test_cache_art_per_level() -> bool:
+	var textures := BuildingTextures.new()
+	var age_ii := {}
+	for local in range(1, 6):
+		age_ii[textures.draw_building(K.CHAPEL, Ages.total_level(1, local)).get_image().get_data()] = true
+	assert_eq(age_ii.size(), 5, "Kaplica: II.1–II.5 to 5 różnych tekstur")
+	var age_iii := {}
+	for local in range(1, 6):
+		age_iii[textures.draw_building(K.CHAPEL, Ages.total_level(2, local)).get_image().get_data()] = true
+	assert_eq(age_iii.size(), 1, "Kaplica: jeden rysunek epoki III")
+	# Kaplica w epoce III to Kaplica z II.5 (#391): proporzec epoki II ma we własnym rysunku
+	var first_iii := textures.draw_building(K.CHAPEL, Ages.total_level(2, 1)).get_image().get_data()
+	assert_eq(first_iii, textures.draw_building(K.CHAPEL, Ages.total_level(1, 5)).get_image().get_data(),
+			"Kaplica: epoka III jak II.5")
+	var again := BuildingTextures.new()
+	for level in range(Ages.total_level(1, 1), Ages.MAX_TOTAL_LEVEL + 1):
+		assert_eq(again.draw_building(K.CHAPEL, level).get_image().get_data(),
+				textures.draw_building(K.CHAPEL, level).get_image().get_data(), "Kaplica: poziom %d deterministyczny" % level)
+	return true
+
+
 func test_server_knows_chapel() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
