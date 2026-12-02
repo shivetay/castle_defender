@@ -194,30 +194,43 @@ func test_arrows_around_frame() -> bool:
 	return true
 
 
-## Przy krawędzi ekranu strzałki przesuwają się do środka, między górny pasek a rząd przycisków.
+## Przy krawędzi ekranu strzałki przesuwają się do środka, między górny pasek a rząd przycisków,
+## i nie wchodzą na Buduj i Anuluj przy lewej krawędzi (#661).
 func test_arrows_stay_on_screen() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
-	for frame: Rect2 in [Rect2(-40, -40, 16, 16), Rect2(310, 170, 16, 16), Rect2(0, 0, 8, 8), Rect2(300, 150, 24, 24)]:
+	var ok := Hud.preview_rect(Hud.Target.CONFIRM, VIEW, b.x, b.y, Rect2())
+	var no := Hud.preview_rect(Hud.Target.DISCARD, VIEW, b.x, b.y, Rect2())
+	for frame: Rect2 in [Rect2(-40, -40, 16, 16), Rect2(310, 170, 16, 16), Rect2(0, 0, 8, 8), Rect2(300, 150, 24, 24),
+			Rect2(-10, 170, 16, 16), Rect2(20, 130, 16, 16), Rect2(30, 110, 24, 24)]:
 		for t: int in [Hud.Target.ARROW_UP, Hud.Target.ARROW_DOWN, Hud.Target.ARROW_LEFT, Hud.Target.ARROW_RIGHT]:
 			var r := Hud.preview_rect(t, VIEW, b.x, b.y, frame)
 			assert_true(r.position.x >= b.x and r.end.x <= b.y, "strzałka %d w poziomie na ekranie (%s)" % [t, frame])
 			assert_true(r.position.y >= Hud.BAR_H and r.end.y <= Hud.row_y(VIEW), "strzałka %d nad rzędem przycisków (%s)" % [t, frame])
+			assert_true(not r.intersects(ok) and not r.intersects(no), "strzałka %d obok Buduj i Anuluj (%s)" % [t, frame])
 			assert_eq(r.position, r.position.floor(), "całe piksele")
 	return true
 
 
-## Buduj i Anuluj podglądu w rzędzie nad paskiem komunikatu, z dala od krawędzi.
+## #661: Buduj i Anuluj podglądu pionowo przy lewej granicy treści (lewy kciuk), Anuluj w rzędzie nad
+## paskiem komunikatu, Buduj nad nim.
 func test_confirm_buttons() -> bool:
-	var b := Hud.content_bounds(VIEW, Rect2())
-	var frame := Rect2(140, 70, 16, 16)
-	var ok := Hud.preview_rect(Hud.Target.CONFIRM, VIEW, b.x, b.y, frame)
-	var no := Hud.preview_rect(Hud.Target.DISCARD, VIEW, b.x, b.y, frame)
-	for r: Rect2 in [ok, no]:
-		assert_eq(r.size, Hud.BUTTON_SIZE, "zwykły przycisk")
-		assert_eq(r.position.y, Hud.row_y(VIEW), "w rzędzie nad paskiem komunikatu")
-		assert_true(r.position.x >= b.x and r.end.x <= b.y, "w granicach treści")
-	assert_true(not ok.intersects(no), "bez nakładania")
-	assert_eq(Hud.preview_target_at(ok.get_center(), VIEW, b.x, b.y, frame), Hud.Target.CONFIRM, "Buduj")
-	assert_eq(Hud.preview_target_at(no.get_center(), VIEW, b.x, b.y, frame), Hud.Target.DISCARD, "Anuluj")
+	for view: Vector2 in [VIEW, Vector2(400, 180)]:
+		var b := Hud.content_bounds(view, Rect2())
+		var frame := Rect2(140, 70, 16, 16)
+		var ok := Hud.preview_rect(Hud.Target.CONFIRM, view, b.x, b.y, frame)
+		var no := Hud.preview_rect(Hud.Target.DISCARD, view, b.x, b.y, frame)
+		for r: Rect2 in [ok, no]:
+			assert_eq(r.size, Hud.BUTTON_SIZE, "zwykły przycisk")
+			assert_eq(r.position.x, b.x, "przy lewej granicy treści")
+			assert_true(r.position.y > view.y / 2.0, "w dolnej połowie ekranu")
+		assert_eq(no.position.y, Hud.row_y(view), "Anuluj w rzędzie nad paskiem komunikatu")
+		assert_eq(ok.end.y + Hud.BUTTON_GAP, no.position.y, "Buduj tuż nad Anuluj")
+		assert_true(not ok.intersects(no), "bez nakładania")
+		for has_goal: bool in [false, true]:
+			assert_true(not ok.intersects(Hud.portrait_rect(b.x, has_goal)), "pod portretem władcy")
+		assert_eq(Hud.preview_target_at(ok.get_center(), view, b.x, b.y, frame), Hud.Target.CONFIRM, "Buduj")
+		assert_eq(Hud.preview_target_at(no.get_center(), view, b.x, b.y, frame), Hud.Target.DISCARD, "Anuluj")
+		for i in Hud.column_targets(true, false, true).size():
+			assert_true(not ok.intersects(Hud.column_rect(b.y, i)), "z dala od kolumny trybu budowy")
 	assert_true(PixelFont.text_width(Hud.CONFIRM_LABEL) <= Hud.BUTTON_SIZE.x - 2, "napis Buduj mieści się")
 	return true

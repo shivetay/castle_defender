@@ -103,13 +103,13 @@ func test_layout_fits_the_screen() -> bool:
 	return true
 
 
-## Kolumna HUD-u bez Oblężenia i Ataku, na dole zębatka Ustawień.
-func test_settings_button_in_hud_column() -> bool:
+## Kolumna HUD-u bez Oblężenia i Ataku, a zębatka Ustawień osobno w prawym dolnym rogu (#661).
+func test_settings_button_in_hud_corner() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	var targets := Hud.column_targets(false)
 	assert_true(not targets.has(Hud.Target.SIEGE) and not targets.has(Hud.Target.ATTACK), "PvE poza kolumną")
-	assert_eq(targets[-1], Hud.Target.SETTINGS, "Ustawienia na dole kolumny")
-	var r := Hud.column_rect(b.y, targets.size() - 1, true)
+	assert_true(not targets.has(Hud.Target.SETTINGS), "Ustawienia poza kolumną")
+	var r := Hud.settings_rect(VIEW, b.y)
 	assert_eq(Hud.target_at(r.get_center(), VIEW, b.x, b.y, false, false), Hud.Target.SETTINGS, "dotknięcie zębatki")
 	assert_eq(Hud.column_label(Hud.Target.SETTINGS), "Ustawienia", "dymek z nazwą")
 	return true
