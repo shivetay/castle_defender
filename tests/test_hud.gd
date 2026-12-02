@@ -109,3 +109,78 @@ func test_backdrop_leaves_message_bar_visible() -> bool:
 		for b: Rect2 in bottom:
 			assert_true(r.encloses(b), "przycisk %s nad dolnym paskiem" % b)
 	return true
+
+
+## Rozbiórka z potwierdzeniem (#573): pierwsze dotknięcie Rozbierz tylko pyta, drugie rozbiera.
+func test_demolish_needs_second_tap() -> bool:
+	var hud := Hud.new()
+	var log: Array[String] = []
+	hud.demolish_pressed.connect(func() -> void: log.append("rozbierz"))
+	hud.demolish_armed.connect(func() -> void: log.append("pytanie"))
+	hud.show_card("Wieża", "", true, false, true)
+	var demolish := T.CARD + Hud.CardButton.DEMOLISH
+	hud._activate(demolish)
+	assert_eq(log, ["pytanie"] as Array[String], "pierwsze dotknięcie tylko pyta")
+	assert_true(hud.demolish_confirm, "przycisk czeka na potwierdzenie")
+	hud._activate(demolish)
+	assert_eq(log, ["pytanie", "rozbierz"] as Array[String], "drugie dotknięcie rozbiera")
+	assert_true(not hud.demolish_confirm, "po rozbiórce bez potwierdzenia")
+	hud.free()
+	return true
+
+
+## Każda inna akcja odwołuje czekającą rozbiórkę i budynek zostaje (#573).
+func test_other_actions_cancel_demolish() -> bool:
+	var hud := Hud.new()
+	var demolished := [0]
+	hud.demolish_pressed.connect(func() -> void: demolished[0] += 1)
+	var demolish := T.CARD + Hud.CardButton.DEMOLISH
+	for other: int in [T.CARD + Hud.CardButton.CLOSE, T.CARD + Hud.CardButton.UPGRADE, T.QUEUE, T.SETTINGS]:
+		hud.show_card("Wieża", "", true, false, true)
+		hud._activate(demolish)
+		hud._activate(other)
+		assert_true(not hud.demolish_confirm, "cel %d odwołuje" % other)
+		hud.show_card("Wieża", "", true, false, true)
+		hud._activate(demolish)
+		assert_eq(demolished[0], 0, "po odwołaniu znów tylko pytanie (cel %d)" % other)
+		hud.cancel_demolish()
+	hud._activate(demolish)
+	hud.hide_card()
+	assert_true(not hud.demolish_confirm, "zamknięcie karty odwołuje")
+	hud.show_card("Wieża", "", true, false, true)
+	hud._activate(demolish)
+	hud.cancel_demolish()
+	hud._activate(demolish)
+	assert_eq(demolished[0], 0, "dotknięcie mapy (cancel_demolish) odwołuje")
+	hud.free()
+	return true
+
+
+## Anuluj budynku w kolejce zwraca surowce, więc działa od razu, bez pytania (#573, poza zakresem).
+func test_queue_cancel_skips_confirmation() -> bool:
+	var hud := Hud.new()
+	var pressed := [0]
+	hud.demolish_pressed.connect(func() -> void: pressed[0] += 1)
+	hud.show_card("Wieża", "", false, true, true)
+	hud._activate(T.CARD + Hud.CardButton.DEMOLISH)
+	assert_eq(pressed[0], 1, "Anuluj od razu")
+	assert_true(not hud.demolish_confirm, "bez czekania")
+	hud.free()
+	return true
+
+
+## Pytanie i napis mieszczą się w pasku i na przycisku (#573).
+func test_demolish_confirm_text_fits() -> bool:
+	const K := BuildingTypes.Kind
+	assert_eq(Hud.demolish_confirm_text(K.TOWER, 1, 1), "Rozebrać %s? Surowce nie wrócą" % BuildingTypes.SHORT_NAMES[K.TOWER],
+			"pojedynczy budynek")
+	assert_true(Hud.demolish_confirm_text(K.PALISADE, 1, 3).contains("odcinek (3 kratki)"), "odcinek")
+	for kind in BuildingTypes.SHORT_NAMES.size():
+		for level: int in [1, 15]:
+			var msg := Hud.demolish_confirm_text(kind, level, 1)
+			assert_true(PixelFont.text_width(msg) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % msg)
+	for cells in range(2, BuildConfig.SEGMENT_MAX + 1):
+		var seg := Hud.demolish_confirm_text(K.RAMPART, 1, cells)
+		assert_true(PixelFont.text_width(seg) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % seg)
+	assert_true(PixelFont.text_width(Hud.DEMOLISH_CONFIRM_LABEL) <= Hud.BUTTON_SIZE.x - 2, "„Na pewno” na przycisku")
+	return true
