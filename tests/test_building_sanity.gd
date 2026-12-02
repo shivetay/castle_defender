@@ -5,7 +5,7 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 ## Najnowsza tabela czasu poziomu 1 i lista umocnień (#391: Kapliczka).
 const MILL_MIGRATION := "res://supabase/migrations/20261202180000_chapel.sql"
 ## Najnowsza wersja `private.locked_new_building` (#391, Kapliczka z U1, Kaplica z U3).
@@ -49,10 +49,10 @@ func test_server_time_constants_match_game() -> bool:
 	assert_true(mill.contains("FORT_KINDS = %s" % str(BuildConfig.FORT_KINDS)), "umocnienia w komentarzu")
 	assert_true(balance.contains("FORT_TIME_PERCENT = %d" % BuildConfig.FORT_TIME_PERCENT),
 			"połowa czasu w komentarzu")
-	# epoka III (poziomy 11–15), potem epoka II (6–10): mnożnik umocnienia z ostatniego poziomu poprzedniej epoki
-	for age: int in [2, 1]:
+	# epoka IV (poziomy 16–20, #607), III (11–15), potem II (6–10): mnożnik umocnienia z ostatniego poziomu poprzedniej epoki
+	for age: int in [3, 2, 1]:
 		var top_level := age * Ages.LEVELS_PER_AGE
-		assert_true(mill.contains("when p_kind in %s and p_level > %d" % [forts, top_level]),
+		assert_true(balance.contains("when p_kind in %s and p_level > %d" % [forts, top_level]),
 				"umocnienia epoki %d w funkcji" % (age + 1))
 		assert_true(balance.contains("then %d + ((array%s)[p_level] - %d) * %d / 100" % [
 				BuildConfig.time_mult(K.RAMPART, top_level), str(BuildConfig.TIME_MULT),

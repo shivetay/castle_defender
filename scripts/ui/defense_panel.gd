@@ -180,12 +180,10 @@ static func strength_text(r: Recruitment, p: DefensePlan, g: BuildGrid) -> Strin
 	return "Siła obrony %d" % Strength.defense(r, p, g)
 
 
-## Pole wskaźnika siły obrony: na prawo od przycisku komendanta, na wysokości jego środka, z 2 px
-## marginesu tła wokół tekstu.
+## Pole wskaźnika siły obrony (#604): w lewym górnym rogu pod przyciskiem komendanta, z ikoną tarczy,
+## w tym samym miejscu co siła ataku (AttackPanel.badge_rect).
 static func strength_rect(left: float, text: String) -> Rect2:
-	var b := AttackPanel.general_rect(left)
-	return Rect2(b.end.x + 3, b.position.y + floorf((b.size.y - PixelFont.LINE) / 2.0) - 2,
-			PixelFont.text_width(text) + 4, PixelFont.LINE + 3)
+	return AttackPanel.badge_rect(left, text)
 
 
 ## Opis komendanta: „Komendant: brak” albo „Komendant: Wódz drużyny, poz. 2”.
@@ -506,9 +504,7 @@ func _draw() -> void:
 		return
 	var view := get_viewport_rect().size
 	var strength := strength_text(recruitment, plan, castle)
-	var sr := strength_rect(content_left, strength)
-	draw_rect(sr, Color(Palette.SHADOW, 0.8))
-	PixelFont.draw_text(self, sr.position + Vector2(2, 2), strength, Palette.INK)
+	AttackPanel.draw_badge(self, strength_rect(content_left, strength), AttackPanel.DEFENCE_ICON, strength)
 	var col := column(trap_mode)
 	var labels := column_labels(trap_mode)
 	for i in col.size():

@@ -83,6 +83,11 @@ static func _lean_dir(lean: int) -> Vector2i:
 	return Vector2i.ZERO
 
 
+## Najwyższy poziom, który ma własny rysunek budynku (poza Dworem): III.5. Poziomy epoki IV rysują się
+## jak III.5, dopóki #610 nie da im własnych rysunków.
+const LAST_DRAWN_LEVEL := 15
+
+
 static func make_image(kind: int, level: int, state: int, mask: int = 0, vertical: bool = false,
 		lean: int = Lean.NONE, cells: Vector2i = Vector2i.ZERO) -> Image:
 	var v := vertical and kind == BuildingTypes.Kind.GATE
@@ -91,6 +96,9 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	if level <= 0:
 		_draw_site(img, kind, mask)
 		return img
+	# epoka IV (#607, ADR 0060): do rysunków z #610 budynki od poziomu 16 wyglądają jak na III.5; Dwór ma własny rysunek
+	if kind != BuildingTypes.Kind.MANOR:
+		level = mini(level, LAST_DRAWN_LEVEL)
 	var lv := clampi(level, 1, BuildingTypes.MAX_LEVEL)
 	# epoka II (#34) i III (#104): budynek z poziomu 5 epoki I, a na nim znaki epoki (Dwór ma własny rysunek)
 	var age := Ages.of_level(level)
@@ -120,7 +128,9 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		BuildingTypes.Kind.LUMBER_HUT:
 			_draw_hut(img, lv, ln)
 		BuildingTypes.Kind.MANOR:
-			if age >= 2:
+			if age >= 3:
+				_draw_manor_age_iv(img, Ages.local_level(level))
+			elif age >= 2:
 				_draw_manor_age_iii(img, Ages.local_level(level))
 			elif age == 1:
 				_draw_manor_age_ii(img, Ages.local_level(level))
@@ -621,6 +631,60 @@ static func _draw_manor_age_iii(img: Image, level: int) -> void:
 		PixelCanvas.roof_hip(img, west.grow(-1), Palette.ROOF_TILE_RED, Palette.AGE_III_ACCENT)
 
 
+## Dwór epoki IV (#607, ADR 0060): zamek późnogotycki, niższy i grubszy niż w epoce III. Chłodny szary kamień
+## pod łupkowym dachem, ceglane proporce. Mur od frontu ma 4 rzędy ciosów zamiast 3, a wieżyczki są przysadziste
+## i mają strzelnice na działa. Poziomy: 1 kamienny dwór z kominem i proporcem, 2 dłuższy korpus i okna,
+## 3 ganek pod łupkiem i ceglane tarcze pana, 4 przysadzista wieżyczka w północno-wschodnim rogu i drugi proporzec,
+## 5 druga wieżyczka od zachodu, blanki i strzelnice w murze.
+static func _draw_manor_age_iv(img: Image, level: int) -> void:
+	var body := Rect2i(2, 3, 12, 7) if level < 2 else Rect2i(1, 2, 14, 8)
+	PixelCanvas.roof_gable(img, body, true, Palette.SLATE, Palette.GREY_STONE[0], 19)
+	PixelCanvas.chimney(img, chimney_at(body))
+	# gruby mur od frontu: szare ciosy w 4 rzędach, ciemniejsza spoina na zakładkę, najniżej cokół
+	for x in range(body.position.x, body.end.x):
+		for y in range(body.end.y, body.end.y + 4):
+			var col := Palette.GREY_STONE[2]
+			if y == body.end.y + 3:
+				col = Palette.GREY_STONE[0]
+			elif (x + (y - body.end.y) * 2) % 4 == 0:
+				col = Palette.GREY_STONE[1]
+			elif PixelCanvas.hash2(x, y, 607) % 5 == 0:
+				col = Palette.GREY_STONE[3]
+			PixelCanvas.px(img, x, y, col)
+	if level >= 5:
+		# blanki nad murem i strzelnice na działa w drugim rzędzie
+		for x in range(body.position.x, body.end.x, 2):
+			PixelCanvas.px(img, x, body.end.y, Palette.GREY_STONE[3])
+		for x: int in [body.position.x + 1, body.end.x - 2]:
+			PixelCanvas.px(img, x, body.end.y + 2, Palette.SHADOW)
+	if level >= 2:
+		# okna w murze
+		for x: int in [body.position.x + 3, body.end.x - 4]:
+			PixelCanvas.px(img, x, body.end.y + 1, Palette.SHADOW)
+	if level >= 3:
+		PixelCanvas.roof_gable(img, Rect2i(6, body.end.y, 4, 3), false, Palette.SLATE, Palette.GREY_STONE[0], 20)
+		for x: int in [3, 11]:
+			PixelCanvas.rect(img, Rect2i(x, body.end.y + 1, 2, 2), Palette.AGE_IV_ACCENT)
+	else:
+		PixelCanvas.px(img, 7, body.end.y + 2, Palette.WOOD[0])
+		PixelCanvas.px(img, 8, body.end.y + 2, Palette.WOOD[0])
+	@warning_ignore("integer_division")
+	var ridge_y := body.position.y + body.size.y / 2
+	PixelCanvas.pennant(img, Vector2i(body.position.x + 1, ridge_y), Palette.AGE_IV_ACCENT)
+	if level >= 4:
+		PixelCanvas.pennant(img, Vector2i(body.end.x - 9, ridge_y), Palette.AGE_IV_ACCENT)
+		# przysadzista wieżyczka w północno-wschodnim rogu: szeroki trzon, niski dach z łupku, strzelnica
+		var turret := Rect2i(body.end.x - 6, 0, 6, 5)
+		_ring(img, turret, Palette.GREY_STONE[0], Palette.GREY_STONE[2])
+		PixelCanvas.roof_hip(img, turret.grow(-1), Palette.SLATE, Palette.AGE_IV_ACCENT)
+		PixelCanvas.px(img, turret.end.x - 1, turret.end.y - 2, Palette.SHADOW)
+	if level >= 5:
+		var west := Rect2i(0, 0, 6, 5)
+		_ring(img, west, Palette.GREY_STONE[0], Palette.GREY_STONE[2])
+		PixelCanvas.roof_hip(img, west.grow(-1), Palette.SLATE, Palette.AGE_IV_ACCENT)
+		PixelCanvas.px(img, west.position.x, west.end.y - 2, Palette.SHADOW)
+
+
 ## Znaki epoki II (#34) na budynku z poziomu 5: kamienna podmurówka pod sylwetką budynków z obrysem
 ## (dolny piksel każdej kolumny) i proporzec epoki (`accent`) na wieży. W epoce III (#104) ten sam znak
 ## z ciemnoczerwonym proporcem; pełne rysunki budynków epoki III są w #103. Wał, palisada, brama i fosa
@@ -1017,6 +1081,9 @@ static func _lighter_map() -> Dictionary:
 		[Palette.LIMESTONE[0], Palette.LIMESTONE[1]], [Palette.LIMESTONE[1], Palette.LIMESTONE[2]],
 		[Palette.LIMESTONE[2], Palette.LIMESTONE[3]],
 		[Palette.ROOF_TILE_RED[0], Palette.ROOF_TILE_RED[1]], [Palette.ROOF_TILE_RED[1], Palette.ROOF_TILE_RED[2]],
+		[Palette.GREY_STONE[0], Palette.GREY_STONE[1]], [Palette.GREY_STONE[1], Palette.GREY_STONE[2]],
+		[Palette.GREY_STONE[2], Palette.GREY_STONE[3]],
+		[Palette.SLATE[0], Palette.SLATE[1]], [Palette.SLATE[1], Palette.SLATE[2]],
 		[Palette.SHADOW, Palette.WOOD[0]],
 	]
 	var out := {}

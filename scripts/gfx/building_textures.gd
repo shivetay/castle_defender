@@ -20,6 +20,8 @@ var _flags: Dictionary[int, Array] = {}
 ## Młyn i Kaplica (#436) mają własny rysunek na każdym poziomie epoki II, a w epoce III jeden.
 static func art_level(level: int, kind: int = -1) -> int:
 	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
+	if kind != BuildingTypes.Kind.MANOR:
+		lv = mini(lv, BuildingArt.LAST_DRAWN_LEVEL)
 	var age := Ages.of_level(lv)
 	if kind == BuildingTypes.Kind.MANOR or age == 0 or AgeIiiBuildingArt.draws(kind, lv) \
 			or (age == 1 and AgeIiBuildingArt.draws_levels(kind)):
@@ -32,7 +34,7 @@ static func art_level(level: int, kind: int = -1) -> int:
 static func key(kind: int, level: int, state: int, mask: int, vertical: bool = false, lean: int = 0,
 		cells: Vector2i = Vector2i.ZERO) -> int:
 	var c := BuildingArt.footprint(kind, cells)
-	var k := ((((kind * 16 + level) * 4 + state) * 16 + mask) * 2 + (1 if vertical else 0)) * 5 + lean
+	var k := ((((kind * (Ages.MAX_TOTAL_LEVEL + 1) + level) * 4 + state) * 16 + mask) * 2 + (1 if vertical else 0)) * 5 + lean
 	return (k * 8 + c.x) * 8 + c.y
 
 

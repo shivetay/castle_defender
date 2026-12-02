@@ -270,7 +270,12 @@ func test_server_migration_matches_game() -> bool:
 	var forts := str(BuildConfig.FORT_KINDS)
 	assert_true(sql.contains("FORT_KINDS = " + forts), "umocnienia w komentarzu")
 	assert_true(sql.contains("p_kind in (%s)" % forts.substr(1, forts.length() - 2)), "umocnienia w funkcji")
-	var powers := str(Strength.fort_powers().slice(0, (Strength.FORTS.find(K.PLATFORM) + 1) * Ages.MAX_TOTAL_LEVEL))
+	# migracja z epoki III: 15 poziomów na rodzaj (poziomy 16–20 doszły w *_age_four_balance.sql, #607)
+	var all := Strength.fort_powers()
+	var old: Array[int] = []
+	for i in Strength.FORTS.find(K.PLATFORM) + 1:
+		old.append_array(all.slice(i * Ages.MAX_TOTAL_LEVEL, i * Ages.MAX_TOTAL_LEVEL + 15))
+	var powers := str(old)
 	assert_true(sql.contains("FORT_POWER = " + powers) and sql.contains("array" + powers), "siła umocnień")
 	assert_true(sql.contains("b.kind = %d then %d" % [K.PLATFORM, Strength.FORTS.find(K.PLATFORM)]),
 			"Pomost w tablicy siły za wieżą")

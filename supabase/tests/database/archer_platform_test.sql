@@ -25,8 +25,8 @@ select is(private.defense_strength('{"grid": {"buildings": [[7, 40, 4, 0, 0, 1, 
   'Pomost poziom 4: 9 jak wał');
 select is(private.defense_strength('{"grid": {"buildings": [[7, 0, 4, 0, 0, 1, 1]]}}', null), 9, 'wał poziom 4 bez zmian');
 select is(private.defense_strength('{"grid": {"buildings": [[7, 40, 0, 0, 0, 1, 1]]}}', null), 0, 'plac budowy Pomostu: 0');
-select is(private.defense_strength('{"grid": {"buildings": [[7, 40, 99, 0, 0, 1, 1], [8, 3, 1, 2, 2, 2, 2]]}}', null), 83,
-  'Pomost ponad 15 jak 15 (60) i wieża poziom 1 (23) bez zmian');
+select is(private.defense_strength('{"grid": {"buildings": [[7, 40, 99, 0, 0, 1, 1], [8, 3, 1, 2, 2, 2, 2]]}}', null), 117,
+  'Pomost ponad 20 jak 20 (94, #607) i wieża poziom 1 (23) bez zmian');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.

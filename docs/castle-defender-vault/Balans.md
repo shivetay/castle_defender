@@ -171,6 +171,20 @@ Decyzja 28.11.2026 (#38, #104, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 002
 
 Umocnienia: mnożnik z poziomu 10 (×255) plus połowa przyrostu krzywej ponad ten poziom. Przejście II → III: Dwór 10 i G6 ★ (tylko ta technologia). Premie poziomów 11–15 rosną w tempie 6–10; pełna tabela idzie w PR z kodem. Test pilnuje, że koszt każdego poziomu mieści się w Magazynie.
 
+### 1.10 Epoka IV (ADR 0060, tymczasowe)
+
+Decyzja 02.12.2026 (#43, #607, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]): poziomy 16–20 to IV.1–IV.5, krzywa ciągnie się bez spadku na przejściu.
+
+| Poziom | Ekran | Koszt (% kosztu poz. 1) | Czas (× czas poz. 1) | Dwór Dr/Ka/Ży i czas |
+| --- | --- | --- | --- | --- |
+| 16 | IV.1 | 9300 | ×1650 | 9800 / 8100 / 8100, 84 h |
+| 17 | IV.2 | 11300 | ×2000 | 12000 / 9900 / 9900, 84 h |
+| 18 | IV.3 | 13700 | ×2400 | 14600 / 12000 / 12000, 84 h |
+| 19 | IV.4 | 16500 | ×2900 | 17700 / 14600 / 14600, 84 h |
+| 20 | IV.5 | 19800 | ×3500 | 21400 / 17600 / 17600, 84 h (górna granica) |
+
+Umocnienia: mnożnik z poziomu 15 (×720) plus połowa przyrostu krzywej ponad ten poziom (×870 … ×1795). Przejście III → IV: Dwór 15 i A12 ★ (tylko ta technologia). Premie 16–20 rosną w tempie 11–15 (Magazyn 17500 … 29500, wytrzymałość 2210 … 3150%, tempo szkolenia 820 … 1200%). Limit armii: 5 miejsc za poziom Dworu IV (najwyżej 145). Badania epoki IV: 6400 / 4800 / 3200, 4 h. Doktryny do poziomu 5.
+
 ---
 
 ## 2. Krótka analiza problemów

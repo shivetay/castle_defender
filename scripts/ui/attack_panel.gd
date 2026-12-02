@@ -9,6 +9,7 @@ extends Control
 ## ostatni wiersz „Więcej” przełącza stronę listy. Lista łapie wszystkie dotknięcia, a dotknięcie
 ## poza nią ją zamyka. Generał ataku (#31) przełącza się przyciskiem w lewym górnym rogu, pod górnym paskiem.
 ## Obok niego napis o zwiadzie na ten cel (#576), np. „Zwiad: odsłonięte 35% zamku” albo „Bez zwiadu: zamek we mgle”.
+## Pod nim wskaźnik siły ataku z ikoną hełmu (#604), jak siła obrony z tarczą na ekranie Obrona.
 
 signal attack_requested
 signal back_requested
@@ -21,6 +22,10 @@ enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL
 const COLUMN: Array[int] = [Target.MANOEUVRE, Target.START, Target.RETREAT, Target.CLEAR, Target.ATTACK, Target.BACK]
 const LABELS: Array[String] = ["Manewr", "Start", "Odwrót", "Wyczyść", "Atakuj", "Wróć"]
 const GENERAL_LABEL := "Generał"
+## Ikony wskaźników siły pod przyciskiem generała (#604): indeksy PixelIcons.MENU, czyli hełm Wojska
+## i tarcza Obrony z głównej kolumny HUD-u (Hud.menu_icon).
+const ARMY_ICON := 2
+const DEFENCE_ICON := 3
 const SQUAD_TILE := Vector2(44, 16)
 ## Pasek opisu rozkazu nad oddziałami.
 const INFO_H := 10
@@ -93,6 +98,43 @@ static func scout_rect(left: float, right: float) -> Rect2:
 	var g := general_rect(left)
 	var x := g.end.x + 4
 	return Rect2(x, g.position.y + 3, right - Hud.BUTTON_SIZE.x - Hud.BUTTON_GAP - x, INFO_H)
+
+
+## Wskaźnik siły (#604) w lewym górnym rogu, pod przyciskiem generała (ten sam na Ataku i Obronie):
+## ikona z HUD-u i napis, z 2 px marginesu tła wokół.
+static func badge_rect(left: float, text: String) -> Rect2:
+	var g := general_rect(left)
+	return Rect2(g.position.x, g.end.y + 2, PixelIcons.MENU_SIZE + 4 + PixelFont.text_width(text) + 2,
+			maxi(PixelFont.LINE, PixelIcons.MENU_SIZE) + 4)
+
+
+## Lewy górny róg napisu wskaźnika `r`: za ikoną.
+static func badge_text_pos(r: Rect2) -> Vector2:
+	return r.position + Vector2(PixelIcons.MENU_SIZE + 4, 2)
+
+
+## Rysuje wskaźnik siły: tło, ikonę `icon` (indeks PixelIcons.MENU) i napis.
+static func draw_badge(ci: CanvasItem, r: Rect2, icon: int, text: String) -> void:
+	ci.draw_rect(r, Color(Palette.SHADOW, 0.8))
+	PixelIcons.draw_menu(ci, r.position + Vector2(2, 2), icon)
+	PixelFont.draw_text(ci, badge_text_pos(r), text, Palette.INK)
+
+
+## Siła ataku (#604): suma sił oddziałów planu [rodzaj, liczba] (Strength.unit_power, jak siła armii).
+static func strength(squads: Array) -> int:
+	var total := 0
+	for sq: Array in squads:
+		total += int(sq[1]) * Strength.unit_power(int(sq[0]))
+	return total
+
+
+static func strength_text(squads: Array) -> String:
+	return "Siła ataku %d" % strength(squads)
+
+
+## Pole wskaźnika siły ataku: pod przyciskiem Generał.
+static func strength_rect(left: float, text: String) -> Rect2:
+	return badge_rect(left, text)
 
 
 ## Napis przycisku generała ataku: krótka nazwa wybranego albo „Generał”.
@@ -411,6 +453,8 @@ func _draw() -> void:
 		Hud.paint_button(self, Hud.column_rect(content_right, i), LABELS[i], _pressed == COLUMN[i], false)
 	if not picking:
 		Hud.paint_button(self, general_rect(content_left), general_label(generals), _pressed == Target.GENERAL, false)
+		var strength_label := strength_text(planner.squads)
+		draw_badge(self, strength_rect(content_left, strength_label), ARMY_ICON, strength_label)
 		if not scout_note.is_empty():
 			var sr := scout_rect(content_left, content_right)
 			draw_rect(Rect2(sr.position, Vector2(mini(PixelFont.text_width(scout_note) + 4, int(sr.size.x)), sr.size.y)),

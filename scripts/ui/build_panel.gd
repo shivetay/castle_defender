@@ -25,6 +25,8 @@ const LINE_STEP := PixelFont.LINE + 2
 ## Podzakładki epok: kolumna przycisków I/II/III na lewo od kafelków, po jednym na rząd kafelków,
 ## tylko dla epok, które gracz osiągnął.
 const AGE_TAB_W := 16
+## Najniższa podzakładka epoki: cel dotyku co najmniej 12 px.
+const AGE_TAB_MIN_H := 12
 const AGE_TAB_CATEGORIES: Array[int] = [BuildingTypes.Category.PRODUCERS]
 ## Napis w pustej podzakładce epoki (np. epoka II nie ma jeszcze własnych wytwórców).
 const EMPTY_AGE_LABEL := "Brak wytwórców tej epoki"
@@ -143,11 +145,21 @@ static func grid_left(left: float, cat: int, player_age: int = Ages.COUNT - 1) -
 	return left + AGE_TAB_W + GAP if has_age_tabs(cat, player_age) else left
 
 
-## Podzakładki osiągniętych epok: I … `player_age`.
+## Podzakładki osiągniętych epok: I … `player_age`, jedna pod drugą nad szczegółami. Gdy nie mieszczą się
+## w wysokości kafelka z odstępem GAP (cztery epoki, #607), są niższe, z odstępem 1 px, ale nie niższe niż
+## AGE_TAB_MIN_H (cel dotyku 12×12).
 static func age_tab_rects(left: float, player_age: int = Ages.COUNT - 1) -> Array[Rect2]:
+	var n := clampi(player_age, 0, Ages.COUNT - 1) + 1
+	var h := TILE_H
+	var gap := GAP
+	var room := DETAIL_Y - 2 - GRID_Y
+	if n * h + (n - 1) * gap > room:
+		gap = 1
+		@warning_ignore("integer_division")
+		h = maxi(AGE_TAB_MIN_H, (room - (n - 1) * gap) / n)
 	var out: Array[Rect2] = []
-	for i in clampi(player_age, 0, Ages.COUNT - 1) + 1:
-		out.append(Rect2(left, GRID_Y + i * (TILE_H + GAP), AGE_TAB_W, TILE_H))
+	for i in n:
+		out.append(Rect2(left, GRID_Y + i * (h + gap), AGE_TAB_W, h))
 	return out
 
 
