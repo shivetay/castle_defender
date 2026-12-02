@@ -1,6 +1,6 @@
 # ADR 0038: Ewolucja jednostek zastępuje starszą w rekrutacji
 
-- **Status:** przyjęty
+- **Status:** zastąpiony przez [[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]] (stara jednostka zostaje do szkolenia)
 - **Data:** 2026-11-30
 - **Issue:** #466
 

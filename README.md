@@ -289,15 +289,15 @@ w sekcji „Następny etap”.
   Pawężnik (A8) kosztuje 20 Ży, tarczę i kolczugę, ma HP 110, atak 4 i ścianę tarcz Tarczownika (−40% strzał dla
   siebie i sąsiadów). Halabardnik (nowa technologia A23 Halabarda, wymaga A8) kosztuje 20 Ży, halabardę i kolczugę,
   ma HP 85, atak 15, zasięg 2 i drzewce (×2 przeciw konnicy). Kolczuga to 2 żelaza, halabarda 1, więc ciężkie III
-  zużywają 2–3 żelaza. Bez towaru nie ma rekrutacji. To ewolucje: gdy da się szkolić następcę, Tarczownika
-  i Drużynnika nie da się już szkolić (kafelek „→ Pawężnik”), a wyszkoleni zostają w armii. Ikony 5×5: pawęż
+  zużywają 2–3 żelaza. Bez towaru nie ma rekrutacji. To ewolucje: następca stoi na liście za Tarczownikiem
+  i Drużynnikiem, których da się dalej szkolić (#663, ADR 0062), więc Dom drużyny w epoce III ma 4 kafelki. Ikony 5×5: pawęż
   i halabarda. Ekran Badań ma 10 kolumn (Atak: 28 technologii), a pasek zapasu w Wojsku mieści 18 towarów.
   Wytyczne kolejnych ścieżek ewolucji: #519. Migracja `halberdier_pavisier` uczy serwer 18 jednostek i A23.
 - **Kusznik** (#467, ADR 0041, liczby tymczasowe): strzelec epoki III ze Strzelnicy po A8. Kosztuje 15 Ży, kuszę
   i 10 bełtów (2 żelaza pośrednio), ma HP 45, atak 16, zasięg 7, utrzymanie 2/h. Strzela co 2 s (wolne
   przeładowanie), a bełt bije ciężkich ×1,5 zamiast ×1,25. Ściana tarcz i mury chronią przed bełtami normalnie.
-  Bez kuszy i bełtów nie ma rekrutacji. Łucznik ewoluuje w Strzelca z łukiem refleksyjnym po A47, więc Strzelnica
-  w epoce III ma 2 kafelki: Strz. refl. i Kusznik. Ikona 5×5 to kusza, a w bitwie leci krótszy bełt. Pasek zapasu
+  Bez kuszy i bełtów nie ma rekrutacji. Po A47 Strzelec z łukiem refleksyjnym staje obok Łucznika (Łucznika da się
+  dalej szkolić, ADR 0062), więc Strzelnica w epoce III ma 3 kafelki: Łucznik, Strz. refl. i Kusznik. Ikona 5×5 to kusza, a w bitwie leci krótszy bełt. Pasek zapasu
   w Wojsku (18 komórek) przy 20 towarach jednostek pokazuje najpierw brakujące i leżące w zbrojowni.
   Migracja `crossbowman` uczy serwer 19 jednostek.
 - **Puklerznik** (#468, ADR 0044, liczby tymczasowe): lekka piechota epoki III z Koszar po A50. Kosztuje 15 Ży,

@@ -1,7 +1,7 @@
 extends TestCase
 ## Kusznik epoki III (#467, ADR 0041): kusza z Warsztatu kuszniczego i bełty od Strzałmistrza, A8, Strzelnica.
 ## Bez towaru nie ma rekrutacji. Strzela wolniej (co 2 s), ale bełt bije ciężkich ×1,5 zamiast ×1,25.
-## Łucznik ewoluuje w Strzelca z łukiem refleksyjnym (A47), a Kusznik to osobny kafelek.
+## Strzelec z łukiem refleksyjnym (A47) to następca Łucznika (obaj do szkolenia, ADR 0062), a Kusznik to osobny kafelek.
 ## Ten sam seed daje tę samą bitwę.
 
 const U := UnitTypes.Unit
@@ -121,7 +121,7 @@ func test_recruit_only_with_goods() -> bool:
 	return true
 
 
-## Ewolucja (ADR 0041): Łucznik → Strzelec z łukiem refleksyjnym od A47; Kusznik to osobny kafelek.
+## Ewolucja (ADR 0041, ADR 0062): Strzelec z łukiem refleksyjnym od A47 obok Łucznika; Kusznik to osobny kafelek.
 func test_archer_evolves_and_crossbowman_is_new() -> bool:
 	var c := _castle()
 	var grid: BuildGrid = c[0]
@@ -133,15 +133,15 @@ func test_archer_evolves_and_crossbowman_is_new() -> bool:
 	assert_eq(rec.availability(U.ARCHER, grid, r, 1), Recruitment.Result.OK, "bez A47 dalej Łucznik")
 	r = _research(["A47"])
 	assert_eq(rec.availability(U.ARCHER, grid, r, 0), Recruitment.Result.OK, "epoka I: Strz. refl. jeszcze nie")
-	assert_eq(rec.availability(U.ARCHER, grid, r, 1), Recruitment.Result.EVOLVED, "A47 w epoce II: Łucznik zastąpiony")
-	assert_eq(RecruitPanel.trainable_units(K.ARCHERY_RANGE, rec, grid, r, 1), [U.REFLEX_ARCHER] as Array[int],
-			"epoka II z A47: jeden kafelek")
+	assert_eq(rec.availability(U.ARCHER, grid, r, 1), Recruitment.Result.OK, "A47 w epoce II: Łucznik dalej do szkolenia")
+	assert_eq(RecruitPanel.trainable_units(K.ARCHERY_RANGE, rec, grid, r, 1), [U.ARCHER, U.REFLEX_ARCHER] as Array[int],
+			"epoka II z A47: Łucznik i Strz. refl.")
 	r = _research(["A47", "A8"])
-	assert_eq(RecruitPanel.trainable_units(K.ARCHERY_RANGE, rec, grid, r, 2), [U.REFLEX_ARCHER, U.CROSSBOWMAN] as Array[int],
-			"epoka III: Strz. refl. i Kusznik")
+	assert_eq(RecruitPanel.trainable_units(K.ARCHERY_RANGE, rec, grid, r, 2),
+			[U.ARCHER, U.REFLEX_ARCHER, U.CROSSBOWMAN] as Array[int], "epoka III: Łucznik, Strz. refl. i Kusznik")
 	assert_eq(RecruitPanel.units_for(K.ARCHERY_RANGE), [U.ARCHER, U.REFLEX_ARCHER, U.CROSSBOWMAN] as Array[int],
 			"kolejność w Strzelnicy")
-	assert_eq(RecruitPanel.state_text(rec, U.ARCHER, grid, r, 2), "→ Strz. refl.", "stan wskazuje następcę")
+	assert_eq(RecruitPanel.state_text(rec, U.ARCHER, grid, r, 2), "w armii 0", "zwykły stan, bez wskazania następcy")
 	rec.add_squad(U.ARCHER, 3)
 	assert_eq(rec.army_of(U.ARCHER), 3, "wyszkoleni Łucznicy zostają w armii")
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "lista globalna ma każdą jednostkę raz")

@@ -16,7 +16,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Oszczepnik | piechota | 45 | 8 | 3 | 3 | rzuca oszczepami przed starciem wręcz | — | Koszary |
 | Tarczownik | piechota | 90 | 5 | 1 | 2 | ściana tarcz, −40% obrażeń od strzał dla siebie i sąsiadów | A21 | Dom drużyny |
 | Procarz | strzelcy | 30 | 5 | 5 | 3 | tani ostrzał | — | Strzelnica |
-| Łucznik | strzelcy | 35 | 7 | 6 | 3 | ostrzał z dystansu; od A47 zastępuje go Strzelec z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]]) | — | Strzelnica |
+| Łucznik | strzelcy | 35 | 7 | 6 | 3 | ostrzał z dystansu; od A47 obok niego Strzelec z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]], [[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]) | — | Strzelnica |
 | Podpalacz | specjalne | 35 | 4 + ogień | 3 | 3 | podpala drewniane budowle | A3 | Smolarnia |
 | Tropiciel | specjalne | 25 | — | — | 5 | zwiad przed atakiem | S1 | osobny budynek zwiadu (do ustalenia; nie Wieża sygnałowa) |
 | Jeździec | konnica | 90 | 12 | 1 | 6 | szybki, omija wolne cele | A7 | Stajnia |
@@ -34,8 +34,8 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kusznik | strzelcy | 45 | 16 | 7 | 2 | przebija pancerz (×1,5 przeciw ciężkiej), przeładowuje 2 s; nowa jednostka obok Strzelca z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]]) | A8 | Strzelnica |
-| Pawężnik | piechota | 110 | 4 | 1 | 2 | stawia pawęż, osłania kuszników; zastępuje Tarczownika ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]]) | A8 | Dom drużyny |
-| Halabardnik | piechota | 85 | 15 | 2 | 3 | silny przeciw konnicy i rycerzom; zastępuje Drużynnika ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]]) | A23 | Dom drużyny |
+| Pawężnik | piechota | 110 | 4 | 1 | 2 | stawia pawęż, osłania kuszników; następca Tarczownika, który zostaje do szkolenia ([[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]) | A8 | Dom drużyny |
+| Halabardnik | piechota | 85 | 15 | 2 | 3 | silny przeciw konnicy i rycerzom; następca Drużynnika, który zostaje do szkolenia ([[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]) | A23 | Dom drużyny |
 
 ## Epoka IV — Zamek późnogotycki (1400–1550)
 

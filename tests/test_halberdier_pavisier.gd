@@ -1,7 +1,7 @@
 extends TestCase
 ## Ciężkie jednostki epoki III na żelazie (#466, ADR 0038): Pawężnik (tarcza i kolczuga, A8) i Halabardnik
-## (halabarda i kolczuga, A23) szkolą się w Domu drużyny tylko z towarami. Jako ewolucje zastępują
-## w rekrutacji Tarczownika i Drużynnika, gdy da się je szkolić. Pawężnik ma ścianę tarcz Tarczownika,
+## (halabarda i kolczuga, A23) szkolą się w Domu drużyny tylko z towarami. Jako ewolucje stoją na liście
+## za Tarczownikiem i Drużynnikiem, których da się dalej szkolić (#663, ADR 0062). Pawężnik ma ścianę tarcz Tarczownika,
 ## Halabardnik drzewce Włócznika. Ten sam seed daje tę samą bitwę.
 
 const U := UnitTypes.Unit
@@ -129,8 +129,8 @@ func test_recruit_only_with_goods() -> bool:
 	return true
 
 
-## Ewolucja (ADR 0038): następca zastępuje starą jednostkę dopiero, gdy sam da się szkolić.
-func test_evolution_replaces_old_unit_in_recruitment() -> bool:
+## Ewolucja (ADR 0038, ADR 0062): następca stoi obok starej jednostki, a starą da się dalej szkolić (#663).
+func test_evolution_keeps_old_unit_trainable() -> bool:
 	var c := _castle()
 	var grid: BuildGrid = c[0]
 	var rec := Recruitment.new()
@@ -139,41 +139,31 @@ func test_evolution_replaces_old_unit_in_recruitment() -> bool:
 	assert_eq(UnitTypes.successor(U.GAMBESON_WARRIOR), U.HALBERDIER, "Drużynnik → Halabardnik")
 	assert_eq(UnitTypes.predecessor(U.HALBERDIER), U.GAMBESON_WARRIOR, "poprzednik Halabardnika")
 	assert_eq(UnitTypes.successor(U.PAVISIER), -1, "Pawężnik bez następcy")
-	# epoka III bez A8 i A23: dalej stare jednostki
+	# epoka III bez A8 i A23: stare jednostki
 	var r := _research(base)
-	assert_eq(rec.availability(U.SHIELDBEARER, grid, r, 2), Recruitment.Result.OK, "bez A8 dalej Tarczownik")
-	assert_eq(rec.availability(U.GAMBESON_WARRIOR, grid, r, 2), Recruitment.Result.OK, "bez A23 dalej Drużynnik")
-	# A8 w epoce II nie zastępuje (Pawężnik jest z epoki III)
+	assert_eq(rec.availability(U.SHIELDBEARER, grid, r, 2), Recruitment.Result.OK, "bez A8 Tarczownik")
+	assert_eq(rec.availability(U.GAMBESON_WARRIOR, grid, r, 2), Recruitment.Result.OK, "bez A23 Drużynnik")
+	# epoka III z A8: Pawężnik obok Tarczownika
 	r = _research(["A21", "A46", "A8"])
-	assert_eq(rec.availability(U.SHIELDBEARER, grid, r, 1), Recruitment.Result.OK, "epoka II: Tarczownik")
-	# epoka III z A8: Pawężnik zamiast Tarczownika, Drużynnik do A23
-	assert_eq(rec.availability(U.SHIELDBEARER, grid, r, 2), Recruitment.Result.EVOLVED, "A8: Tarczownik zastąpiony")
+	assert_eq(rec.availability(U.SHIELDBEARER, grid, r, 2), Recruitment.Result.OK, "A8: Tarczownik dalej do szkolenia")
 	assert_eq(rec.availability(U.PAVISIER, grid, r, 2), Recruitment.Result.OK, "A8: Pawężnik")
-	assert_eq(rec.availability(U.GAMBESON_WARRIOR, grid, r, 2), Recruitment.Result.OK, "bez A23 dalej Drużynnik")
-	assert_eq(RecruitPanel.trainable_units(K.WARBAND_HOUSE, rec, grid, r, 2), [U.PAVISIER, U.GAMBESON_WARRIOR] as Array[int],
-			"dwa kafelki szkolenia: Pawężnik na miejscu Tarczownika")
+	assert_eq(RecruitPanel.trainable_units(K.WARBAND_HOUSE, rec, grid, r, 2),
+			[U.SHIELDBEARER, U.PAVISIER, U.GAMBESON_WARRIOR] as Array[int], "Pawężnik zaraz za Tarczownikiem")
 	# #503: Halabardnik bez A23 (widocznej po A8) podpowiedziany na końcu listy
 	assert_eq(RecruitPanel.visible_units(K.WARBAND_HOUSE, rec, grid, r, 2),
-			[U.PAVISIER, U.GAMBESON_WARRIOR, U.HALBERDIER] as Array[int], "Halabardnik jako podpowiedź na końcu")
+			[U.SHIELDBEARER, U.PAVISIER, U.GAMBESON_WARRIOR, U.HALBERDIER] as Array[int], "Halabardnik jako podpowiedź na końcu")
 	r.done["A23"] = true
-	assert_eq(rec.availability(U.GAMBESON_WARRIOR, grid, r, 2), Recruitment.Result.EVOLVED, "A23: Drużynnik zastąpiony")
-	assert_eq(RecruitPanel.trainable_units(K.WARBAND_HOUSE, rec, grid, r, 2), [U.PAVISIER, U.HALBERDIER] as Array[int],
-			"Dom drużyny w epoce III ma 2 kafelki szkolenia")
-	assert_eq(RecruitPanel.visible_units(K.WARBAND_HOUSE, rec, grid, r, 2), [U.PAVISIER, U.HALBERDIER] as Array[int],
-			"po A23 bez podpowiedzi: zastąpieni nie wracają")
-	# wyszkoleni starzy zostają w armii i na liście, ale nie da się ich szkolić
-	rec.add_squad(U.SHIELDBEARER, 4)
-	assert_eq(rec.army_of(U.SHIELDBEARER), 4, "Tarczownicy zostają w armii")
-	assert_eq(RecruitPanel.visible_units(K.WARBAND_HOUSE, rec, grid, r, 2),
-			[U.SHIELDBEARER, U.PAVISIER, U.HALBERDIER] as Array[int], "Tarczownik widoczny, bo jest w armii")
+	assert_eq(rec.availability(U.GAMBESON_WARRIOR, grid, r, 2), Recruitment.Result.OK, "A23: Drużynnik dalej do szkolenia")
+	assert_eq(RecruitPanel.trainable_units(K.WARBAND_HOUSE, rec, grid, r, 2),
+			[U.SHIELDBEARER, U.PAVISIER, U.GAMBESON_WARRIOR, U.HALBERDIER] as Array[int], "Dom drużyny w epoce III ma 4 kafelki")
 	var e := Economy.new(T0)
 	e.amounts[R.FOOD] = 1000
 	var goods := Goods.new(T0)
 	for good: int in UnitTypes.goods_cost(U.SHIELDBEARER):
 		goods.amounts[good] = 10
 	assert_eq(rec.start(U.SHIELDBEARER, c[1], Recruitment.NEW_SQUAD, grid, e, goods, r, 2, T0),
-			Recruitment.Result.EVOLVED, "start zastąpionej odmawia")
-	assert_eq(RecruitPanel.state_text(rec, U.SHIELDBEARER, grid, r, 2), "→ Pawężnik", "stan wskazuje następcę")
+			Recruitment.Result.OK, "start starszej jednostki po A8 działa")
+	assert_eq(RecruitPanel.state_text(rec, U.SHIELDBEARER, grid, r, 2), "w armii 0", "zwykły stan, bez wskazania następcy")
 	assert_eq(Recruitment.MESSAGES.size(), Recruitment.Result.size(), "komunikat dla każdego wyniku")
 	# następca stoi zaraz za poprzednikiem na liście budynku
 	var order := RecruitPanel.units_for(K.WARBAND_HOUSE)

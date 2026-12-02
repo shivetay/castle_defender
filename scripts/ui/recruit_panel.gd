@@ -208,7 +208,7 @@ static func recruits_now(kind: int, r: Recruitment, g: BuildGrid, res: Research,
 
 ## Jednostki do szkolenia w budynku `kind` (wszystkie przy -1). Jednostki epoki I bez wymagań
 ## (Chłop) stoją na początku listy, bo od nich zaczyna się gra. Następca z ewolucji (ADR 0038) stoi
-## zaraz za jednostką, którą zastępuje, więc zajmuje jej miejsce na liście.
+## zaraz za starszą jednostką, a starszą da się dalej szkolić (#663, ADR 0062).
 static func units_for(kind: int) -> Array[int]:
 	var out: Array[int] = []
 	for unit: int in UnitTypes.ERA_I_ONLY:
@@ -644,8 +644,6 @@ static func state_text(r: Recruitment, unit: int, g: BuildGrid, res: Research, c
 			return TechTree.age_label(UnitTypes.age(unit))
 		Recruitment.Result.ERA_PASSED:
 			return "tylko epoka I"
-		Recruitment.Result.EVOLVED:
-			return "→ %s" % UnitTypes.SHORT_NAMES[UnitTypes.successor(unit)]
 		Recruitment.Result.NEEDS_TECH:
 			return "zbadaj %s" % UnitTypes.required_tech(unit)
 		Recruitment.Result.NO_BUILDING:
