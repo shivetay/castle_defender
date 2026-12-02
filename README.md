@@ -1327,9 +1327,8 @@ Wydanie dostaje nowy `sim_version`.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
-Baszta okrągła (#444) jest w kodzie. Migrację `round_tower` wgrywa właścicielka przed wydaniem klienta z #444 (nowy
-klient zapisuje budynek 41; bez migracji serwer liczyłby mu koszt i czas 0, bez wymogu O8 i bez siły umocnień).
-Starszy klient działa dalej. Baszta zmienia bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
+Baszta okrągła (#444) jest w kodzie. Migracja `round_tower` jest na projekcie `castle_defender` (2.12.2026, za zgodą
+właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 41. Starszy klient działa dalej. Baszta zmienia bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
 Miejsca kolejki za złoto (#447, ADR 0042) są w kodzie. Migracja `queue_slots` jest na projekcie `castle_defender`
 (1.12.2026, za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać `queue.extra_slots`;
 starszy klient działa dalej.
