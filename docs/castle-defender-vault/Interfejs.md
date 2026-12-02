@@ -5,7 +5,7 @@ Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, obs
 | Element | Miejsce | Zawartość |
 | --- | --- | --- |
 | Pasek surowców | góra, 12 px | ikony 7×7 px z obrysem rysowane kodem + liczby, epoka i rok („III · 1287”) |
-| Przycisk Buduj | prawy dolny róg | lista budynków bieżącej epoki, przewijana w poziomie |
+| Przycisk Buduj | lewy dolny róg, nad paskiem komunikatu (#570, pod lewym kciukiem) | otwiera panel budowy; reszta przycisków trybów w kolumnie przy prawej krawędzi |
 | Przycisk Oblężenie | lewy dolny róg | startuje falę; w trakcie tylko przewijanie czasu |
 
 **Gesty:** przeciągnięcie = kamera, szczypanie = zoom, dotknięcie budynku = karta (poziom, ulepsz, przebuduj, rozbierz), przytrzymanie pustej kratki w trybie budowy = podgląd zasięgu. W trybie budowy dotknięcie mapy pokazuje ramkę podglądu, strzałki przesuwają ją o kratkę, a budowę zleca „Buduj” ([[ADR/0040-budowa-przez-podglad-i-potwierdzenie|ADR 0040]]).

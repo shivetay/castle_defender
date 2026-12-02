@@ -99,9 +99,9 @@ func test_seal_card_buttons() -> bool:
 	assert_eq(Hud.card_buttons(false, false, true), [
 			Hud.CardButton.UPGRADE, Hud.CardButton.DEMOLISH, Hud.CardButton.CHECK, Hud.CardButton.SEAL,
 			Hud.CardButton.CLOSE] as Array[int], "kolejność")
-	assert_eq(Hud.target_at(card[2].get_center(), VIEW, b.y, false, true, false, false, false, true),
+	assert_eq(Hud.target_at(card[2].get_center(), VIEW, b.x, b.y, false, true, false, false, false, true),
 			Hud.Target.CARD + Hud.CardButton.CHECK, "Sprawdź")
-	assert_eq(Hud.target_at(card[3].get_center(), VIEW, b.y, false, true, false, false, false, true),
+	assert_eq(Hud.target_at(card[3].get_center(), VIEW, b.x, b.y, false, true, false, false, false, true),
 			Hud.Target.CARD + Hud.CardButton.SEAL, "Domknij")
 	for button in Hud.card_buttons(false, false, true):
 		assert_true(PixelFont.text_width(Hud.card_label(button)) <= Hud.BUTTON_SIZE.x - 2,
