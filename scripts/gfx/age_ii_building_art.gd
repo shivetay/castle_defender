@@ -7,10 +7,17 @@ extends RefCounted
 @warning_ignore_start("integer_division")
 
 
+## Rodzaje z osobnym rysunkiem na każdym poziomie epoki II (#436): Młyn (#388) i Kaplica (#391).
+## Cache tekstur (BuildingTextures.art_level) nie zwija ich poziomów II.1–II.5 do jednego rysunku.
+static func draws_levels(kind: int) -> bool:
+	return kind == BuildingTypes.Kind.MILL or kind == BuildingTypes.Kind.CHAPEL
+
+
 ## Młyn wodny (2×2, #388): izba pod gontem i koło łopatkowe przy prawym boku, od strony rzeki.
 ## Poziomy: 1 drewniana izba z małym kołem, 2 dach z gontu na całej izbie, 3 kamienna podmurówka,
-## 4 większe koło i worki mąki przed wejściem, 5 proporzec epoki II na kalenicy.
-static func draw_mill(img: Image, level: int) -> void:
+## 4 większe koło i worki mąki przed wejściem, 5 proporzec epoki II na kalenicy. `level` to poziom w epoce II
+## (1–5; w epoce III rysunek poziomu 5). `accent`: kolor proporca epoki (Palette.FLAG_ACCENTS).
+static func draw_mill(img: Image, level: int, accent: Color = Palette.AGE_II_ACCENT) -> void:
 	var size := img.get_size()
 	var body := Rect2i(1, 3, size.x - 7, size.y - 5)
 	if level >= 3:
@@ -33,7 +40,7 @@ static func draw_mill(img: Image, level: int) -> void:
 			PixelCanvas.rect(img, Rect2i(o, Vector2i(2, 1)), Palette.THATCH[2])
 			PixelCanvas.px(img, o.x, o.y, Palette.THATCH[1])
 	if level == 5:
-		PixelCanvas.pennant(img, Vector2i(body.position.x + 1, body.position.y), Palette.AGE_II_ACCENT)
+		PixelCanvas.pennant(img, Vector2i(body.position.x + 1, body.position.y), accent)
 
 
 ## Koło łopatkowe o promieniu `r` wokół `at`: obręcz z drewna, piasta i szprychy w krzyż.

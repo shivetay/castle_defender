@@ -133,6 +133,26 @@ func test_art_levels() -> bool:
 	return true
 
 
+## Regresja #436: cache tekstur nie zwija poziomów epoki II do II.1, a epoka III ma jeden rysunek.
+func test_cache_art_per_level() -> bool:
+	var textures := BuildingTextures.new()
+	var age_ii := {}
+	for local in range(1, 6):
+		age_ii[textures.draw_building(K.MILL, Ages.total_level(1, local)).get_image().get_data()] = true
+	assert_eq(age_ii.size(), 5, "Młyn: II.1–II.5 to 5 różnych tekstur")
+	var age_iii := {}
+	for local in range(1, 6):
+		age_iii[textures.draw_building(K.MILL, Ages.total_level(2, local)).get_image().get_data()] = true
+	assert_eq(age_iii.size(), 1, "Młyn: jeden rysunek epoki III")
+	var first_iii := textures.draw_building(K.MILL, Ages.total_level(2, 1)).get_image().get_data()
+	assert_true(not age_ii.has(first_iii), "Młyn: epoka III inna niż każdy poziom epoki II")
+	var again := BuildingTextures.new()
+	for level in range(Ages.total_level(1, 1), Ages.MAX_TOTAL_LEVEL + 1):
+		assert_eq(again.draw_building(K.MILL, level).get_image().get_data(),
+				textures.draw_building(K.MILL, level).get_image().get_data(), "Młyn: poziom %d deterministyczny" % level)
+	return true
+
+
 ## Liczby serwera (migracja `*_mill.sql`) to liczby gry.
 func test_server_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
