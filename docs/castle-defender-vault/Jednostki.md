@@ -39,7 +39,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hakownik | strzelcy | 45 | 24 | 5 | 2 | pierwsza broń palna, wolny | A12 | Strzelnica |
+| Hakownik | strzelcy | 45 | 24 | 5 | 2 | pierwsza broń palna, wolny | A55 (Rusznikarstwo, wymaga A12) | Strzelnica |
 | Pikinier | piechota | 90 | 12 | 2 | 2 | zatrzymuje szarże konnicy | A24 | Dom drużyny |
 
 ## Epoka V — Fortyfikacja bastionowa (1550–1700)
