@@ -1,6 +1,6 @@
 class_name Hud
 extends Node2D
-## Interfejs nad mapą (nie przesuwa się z kamerą), obsługiwany jednym kciukiem w poziomie.
+## Interfejs nad mapą (nie przesuwa się z kamerą), w poziomie, pod dwa kciuki: Buduj z lewej, reszta z prawej (#570).
 ## U góry: surowce z ikonami, a z prawej czas budowy (gdy kolejka pracuje) oraz epoka i rok.
 ## U dołu pasek komunikatu z FPS. Przyciski trybów stoją w kolumnie przy prawej krawędzi, od góry
 ## (po teście na telefonie: mniejsze i nie zasłaniają środka mapy):
