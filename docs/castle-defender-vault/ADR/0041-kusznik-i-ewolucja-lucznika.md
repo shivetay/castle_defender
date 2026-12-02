@@ -1,6 +1,6 @@
 # ADR 0041: Kusznik przebija pancerz, a Łucznik ewoluuje w Strzelca z łukiem refleksyjnym
 
-- **Status:** przyjęty
+- **Status:** przyjęty; blokadę Łucznika po A47 zastępuje [[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]
 - **Data:** 2026-11-30
 - **Issue:** #467
 

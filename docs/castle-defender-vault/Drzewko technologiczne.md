@@ -73,7 +73,7 @@ Technologie odblokowują budynki rekrutacji i wytwórców z [[Klasy jednostek i 
 | A44 | Ćwiczenia strzeleckie | I | budynek Strzelnica (rekrutacja strzelców) | A41 |
 | A45 | Drużyna | I | budynek Dom drużyny (rekrutacja ciężkich) | A38 |
 | A46 | Przeszywanica | II | jednostka Drużynnik w przeszywanicy | A45 |
-| A47 | Łuk refleksyjny | II | jednostka Strzelec z łukiem refleksyjnym (zastępuje Łucznika), Łukmistrz poz. 3 robi łuki refleksyjne | A2 |
+| A47 | Łuk refleksyjny | II | jednostka Strzelec z łukiem refleksyjnym (następca Łucznika, [[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]), Łukmistrz poz. 3 robi łuki refleksyjne | A2 |
 | A48 | Kowalstwo | III | budynek Kuźnia (broń z żelaza) | G23 |
 | A49 | Płatnerstwo | III | budynek Płatnerz (kolczugi, zbroje płytowe) | A48 |
 | A50 | Szermierka z puklerzem | III | jednostka Puklerznik | A48 |
