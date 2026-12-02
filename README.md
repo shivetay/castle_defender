@@ -227,7 +227,7 @@ w sekcji „Następny etap”.
   (60 Dr, 40 Ka, 10 Ży, 40 s). Od poziomu 6 (II.1) to murowana Kaplica; przebudowa wymaga U3 Wiara i Dworu w epoce
   II (karta: „Wymaga: U3 Wiara”). Załoga dostaje na start bitwy +1 morale za poziom (najwyżej +10, liczy się jedna,
   najwyższa), a U3 osobno +10 (`BattleConfig.defender_morale_bonus`); obrona przed falą i w PvP, nie przy ataku.
-  Rysunki w `scripts/gfx/age_ii_building_art.gd`. Migracja `chapel` (jeszcze niewgrana) uczy serwer rodzaju 42
+  Rysunki w `scripts/gfx/age_ii_building_art.gd`. Migracja `chapel` (wgrana na `castle_defender` 2.12.2026) uczy serwer rodzaju 42
   (koszt, czas, U1, U3 dla poziomu 6+).
 - **Węglarz i Kopalnia rudy** (#462, liczby tymczasowe): pierwsi wytwórcy epoki III (zakładka Wytwórcy, 2×2).
   Węglarz (po G22) robi węgiel drzewny z drewna (3 Dr → 1 węgiel, 17–25 na godzinę na III.1–III.5), a Kopalnia
