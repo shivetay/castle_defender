@@ -1,8 +1,8 @@
 class_name ResultPanel
 extends Node2D
 ## Okno wyniku ataku (#99) na środku ekranu: tytuł, 3 cele jako skrzyżowane miecze (#580; zdobyte złote,
-## brakujące ciemne), procent zniszczeń, czy atak szedł ze zwiadem (#576), które cele spełniono, łup (np. „50 Dr 50 Ka”), polegli i odblokowany
-## zamek. Dalej zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
+## brakujące ciemne), procent zniszczeń, czy atak szedł ze zwiadem (#576), które cele spełniono, łup (np. „50 Dr 50 Ka”), polegli,
+## ranni, którzy wrócili do oddziałów (#108), i odblokowany zamek. Dalej zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 ## Raport obrony (#29, po powtórce): ten sam układ z perspektywy obrońcy, czyli miecze atakującego,
 ## stracony łup z serwera i przycisk Do obrony, który od razu otwiera ustawienia obrony.
 @warning_ignore_start("integer_division")
@@ -31,6 +31,8 @@ var result: BattleResult
 ## Łup, który faktycznie wszedł do magazynu (po limicie).
 var got: Array[int] = []
 var fallen := 0
+## Ranni, którzy po bitwie wrócili do oddziałów (#108, U2 Zielarstwo); 0: bez linii.
+var healed := 0
 ## Np. „Odblokowany: 2. Bobrowa Wola”; pusty, gdy nic się nie odblokowało.
 var unlock_text := ""
 ## Raport obrony (#29): tytuł i łup z perspektywy obrońcy, przycisk Do obrony.
@@ -41,10 +43,12 @@ var scout_text := ""
 var _pressed := false
 
 
-func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String, scout: String = "") -> void:
+func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String, scout: String = "",
+		healed_count: int = 0) -> void:
 	result = r
 	got = gained
 	fallen = fallen_count
+	healed = healed_count
 	unlock_text = unlock
 	scout_text = scout
 	defender = false
@@ -83,7 +87,7 @@ static func title(r: BattleResult, as_defender: bool) -> String:
 ## Linie pod mieczami: [tekst, kolor]. U obrońcy (`as_defender`) cele atakującego są złe (akcent),
 ## a łup to to, co stracił.
 static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String,
-		as_defender: bool = false, scout: String = "") -> Array:
+		as_defender: bool = false, scout: String = "", healed_count: int = 0) -> Array:
 	var out: Array = [["Zniszczenia: %d%%" % r.percent, Palette.INK]]
 	if not scout.is_empty():
 		out.append([scout, Palette.THATCH[2]])
@@ -96,6 +100,8 @@ static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock
 			Palette.THATCH[2]])
 	if fallen_count > 0:
 		out.append(["Polegli: %d" % fallen_count, Palette.ACCENT])
+	if healed_count > 0:
+		out.append(["Ranni wrócili: %d" % healed_count, Palette.VALID])
 	if not unlock.is_empty():
 		out.append([unlock, Palette.INK])
 	return out
@@ -144,7 +150,7 @@ func _draw() -> void:
 	for i in 3:
 		_draw_swords(Vector2i(x0 + i * (SWORDS_W + SWORDS_GAP), int(p.position.y) + ICON_Y), result.stars[i])
 	var y := p.position.y + 30
-	for line: Array in lines(result, got, fallen, unlock_text, defender, scout_text):
+	for line: Array in lines(result, got, fallen, unlock_text, defender, scout_text, healed):
 		PixelFont.draw_centered(self, Rect2(p.position.x, y, p.size.x, 10), line[0] as String, line[1] as Color)
 		y += PixelFont.LINE + 2
 	Hud.paint_button(self, close_rect(view), DEFENSE_LABEL if defender else CLOSE_LABEL, _pressed, false)

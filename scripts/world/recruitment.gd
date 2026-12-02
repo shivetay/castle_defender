@@ -159,6 +159,34 @@ func apply_losses(ids: Array[int], alive: Array[int]) -> int:
 	return fallen
 
 
+## Ranni po bitwie (#108, ADR 0058): ocalali `alive` (jak dla apply_losses) powiększeni w każdym oddziale
+## o rannych, którzy wracają, czyli wounded_back(polegli oddziału, `percent`). Liczy się przed stratami, bo
+## potrzebuje liczebności oddziałów z chwili bitwy. Nieznany oddział zostaje bez zmian. Zwiad tego nie woła.
+func with_wounded(ids: Array[int], alive: Array[int], percent: int) -> Array[int]:
+	var out: Array[int] = alive.duplicate()
+	for i in mini(ids.size(), alive.size()):
+		var s := squad(ids[i])
+		if s == null:
+			continue
+		var left := clampi(alive[i], 0, s.count)
+		out[i] = left + wounded_back(s.count - left, percent)
+	return out
+
+
+## Ilu z `fallen` poległych w jednym oddziale wraca po bitwie przy `percent` (zaokrąglone w dół, jak serwer).
+static func wounded_back(fallen: int, percent: int) -> int:
+	@warning_ignore("integer_division")
+	return maxi(0, fallen) * clampi(percent, 0, 100) / 100
+
+
+## Ilu rannych wróciło: różnica między ocalałymi po leczeniu (`healed`) a z bitwy (`alive`).
+static func returned(alive: Array[int], healed: Array[int]) -> int:
+	var n := 0
+	for i in mini(alive.size(), healed.size()):
+		n += maxi(0, healed[i] - alive[i])
+	return n
+
+
 ## Straty po bitwie, które odejmie serwer (#427, ADR 0019): jak apply_losses, a polegli czekają w `held`
 ## na rozliczenie z odpowiedzi na zapis zamku (settle_losses). Zwraca, ilu poległo.
 func apply_losses_held(attack_id: String, ids: Array[int], alive: Array[int], now_ms: int) -> int:
