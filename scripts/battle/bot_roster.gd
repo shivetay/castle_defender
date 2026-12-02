@@ -206,6 +206,24 @@ static func is_unlocked(i: int, beaten: int) -> bool:
 	return i >= 0 and i <= last_unlocked(beaten)
 
 
+## Najwyższy zamek, który gracz w epoce `player_age` widzi i może wybrać (#562, ADR 0052): odblokowany
+## i nie z wyższej epoki niż gracza.
+static func last_visible(beaten: int, player_age: int) -> int:
+	return mini(last_unlocked(beaten), first_of_age(player_age) + COUNT_PER_AGE - 1)
+
+
+## Czy kampania czeka na przejście do następnej epoki: następny cel jest z epoki wyższej niż gracza.
+static func waits_for_age(beaten: int, player_age: int) -> bool:
+	return beaten >= 0 and beaten < COUNT and age_of(beaten) > player_age
+
+
+## Komunikat, gdy kampania czeka na epokę, np. „Kolejne zamki od epoki II”; inaczej pusty.
+static func wait_text(beaten: int, player_age: int) -> String:
+	if not waits_for_age(beaten, player_age):
+		return ""
+	return "Kolejne zamki od epoki " + age_name(age_of(beaten))
+
+
 static func is_beaten(i: int, beaten: int) -> bool:
 	return i < beaten
 

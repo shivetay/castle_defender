@@ -273,9 +273,9 @@ func test_panel_texts() -> bool:
 
 func test_hud_research_button() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
-	var research := Hud.column_rect(b.y, 1, true)
-	assert_eq(Hud.target_at(research.get_center(), VIEW, b.y, false, false), Hud.Target.RESEARCH, "oglądanie: Badania pod Buduj")
-	assert_true(Hud.target_at(research.get_center(), VIEW, b.y, true, false) != Hud.Target.RESEARCH, "w trybie budowy nie")
+	var research := Hud.column_rect(b.y, Hud.column_targets(false).find(Hud.Target.RESEARCH), true)
+	assert_eq(Hud.target_at(research.get_center(), VIEW, b.x, b.y, false, false), Hud.Target.RESEARCH, "oglądanie: Badania w kolumnie")
+	assert_true(Hud.target_at(research.get_center(), VIEW, b.x, b.y, true, false) != Hud.Target.RESEARCH, "w trybie budowy nie")
 	assert_true(not Hud.research_rect(VIEW, b.y).intersects(Hud.right_corner_rect(VIEW, b.y)), "Badaj obok Zamknij")
 	return true
 
@@ -389,7 +389,8 @@ func test_research_needs_branch_building() -> bool:
 	return true
 
 
-## Technologie z późniejszej epoki widać dopiero po zbadaniu ich wymagań; z bieżącej epoki zawsze.
+## Technologie z późniejszej epoki są ukryte do przejścia, także po zbadaniu wymagań (#562, ADR 0052);
+## z bieżącej i wcześniejszych epok widać wszystkie.
 func test_later_age_hidden_until_requirements_done() -> bool:
 	var r := Research.new()
 	assert_true(r.is_visible("A1", 0), "epoka I zawsze widoczna")
@@ -399,13 +400,30 @@ func test_later_age_hidden_until_requirements_done() -> bool:
 	var attack := TechTree.in_branch(TechTree.Branch.ATTACK)
 	assert_true(r.visible_of(attack, 0).size() < attack.size(), "w Ataku część kafelków ukryta")
 	r.done["A1"] = true
-	assert_true(r.is_visible("A6", 0), "A6 widoczna po A1 (badać dalej nie można: epoka II)")
-	assert_eq(r.check("A6", 0), Research.Result.WRONG_AGE, "widoczna, ale zablokowana epoką")
-	assert_true(not r.is_visible("A5", 0), "A5 wymaga A4, nadal ukryta")
+	assert_true(not r.is_visible("A6", 0), "A6 nadal ukryta w epoce I po zbadaniu A1 (#562)")
 	assert_true(r.is_visible("A5", 1), "w epoce II widać całe drzewko epoki II")
-	assert_true(r.is_visible("G6", 1) and not Research.new().is_visible("G6", 0), "G6 bez G4 ukryte w epoce I")
+	assert_true(r.is_visible("G6", 1) and not Research.new().is_visible("G6", 0), "G6 ukryte w epoce I")
 	for b in TechTree.BRANCH_NAMES.size():
 		assert_true(Research.new().visible_of(TechTree.in_branch(b), 0).size() > 0, "każda gałąź ma kafelek na starcie")
+	return true
+
+
+## #562: Młyn wodny (G5, epoka II) nie wyskakuje w epoce I po zbadaniu G2; epoka I widzi I, II widzi
+## I–II, III widzi I–III, a zbadana technologia zostaje widoczna.
+func test_visibility_follows_player_age() -> bool:
+	var r := Research.new()
+	r.done["G2"] = true
+	assert_true(not r.is_visible("G5", 0), "G5 ukryty w epoce I mimo G2")
+	assert_true(r.is_visible("G5", 1), "G5 widoczny w epoce II")
+	for age in Ages.COUNT:
+		for b in TechTree.BRANCH_NAMES.size():
+			for code in TechTree.in_branch(b):
+				assert_eq(Research.new().is_visible(code, age), TechTree.age(code) <= age,
+						"%s w epoce %d" % [code, age])
+	var done := Research.new()
+	done.done["G5"] = true
+	assert_true(done.is_visible("G5", 0), "zbadana zostaje widoczna")
+	assert_eq(r.visible_of(TechLinks.unlocks("G2"), 0).has("G5"), false, "„Odblokowuje” bez G5 w epoce I")
 	return true
 
 

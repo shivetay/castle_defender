@@ -54,6 +54,8 @@ var targets: Array[TargetSearch.Target] = []
 var selected := 0
 var search: int = Search.OFFLINE
 var beaten := 0
+## Epoka gracza: boty na kartach tylko do niej (#562, ADR 0052).
+var age: int = BotRoster.AGES - 1
 ## Zwiad (#28): długość wybrana przyciskiem obok Zwiadu, czy da się go wysłać na wybrany cel
 ## i dwie linie stanu pod kartami (ustawia main). Przycisk czasu widać dopiero po kliknięciu
 ## Zwiad (#317).
@@ -74,10 +76,12 @@ var _refreshing := false
 var _search_before: int = Search.OFFLINE
 
 
-## Otwiera ekran z 3 botami; `online`: trwa szukanie graczy, wynik da `set_players`.
-func open(beaten_count: int, online: bool) -> void:
+## Otwiera ekran z 3 botami do epoki gracza `current_age` (#562); `online`: trwa szukanie graczy,
+## wynik da `set_players`.
+func open(beaten_count: int, online: bool, current_age: int = BotRoster.AGES - 1) -> void:
 	beaten = beaten_count
-	targets = TargetSearch.fill([] as Array[TargetSearch.Target], beaten)
+	age = current_age
+	targets = TargetSearch.fill([] as Array[TargetSearch.Target], beaten, age)
 	search = Search.SEARCHING if online else Search.OFFLINE
 	selected = 0
 	scout_time_open = false
@@ -100,7 +104,7 @@ func set_players(players: Array[TargetSearch.Target], ok: bool, limited: bool = 
 			return
 	search = Search.DONE if ok else (Search.LIMITED if limited else Search.FAILED)
 	if ok:
-		targets = TargetSearch.fill(players, beaten)
+		targets = TargetSearch.fill(players, beaten, age)
 		selected = 0
 	queue_redraw()
 

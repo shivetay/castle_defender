@@ -1429,7 +1429,7 @@ func _on_attack_pressed() -> void:
 	_cursor = Rect2i()
 	# bez tożsamości zamek nie jest na serwerze (#23), więc gracz i tak nie szuka przeciwników
 	var online := net != null and identity != null and net.is_online()
-	target_picker.open(bots_beaten, online)
+	target_picker.open(bots_beaten, online, grid.age())
 	_maybe_ask_push()
 	if online and not net.find_targets():
 		target_picker.set_players([] as Array[TargetSearch.Target], false)
@@ -1675,8 +1675,10 @@ func _on_scout_reports(rows: Array[Dictionary], ok: bool) -> void:
 ## Boty (ekran 3 celów): pełna lista zamków-botów, 20 na epokę (#26, #230).
 func _open_bot_list() -> void:
 	target_picker.visible = false
-	bot_picker.open(bots_beaten, attack_target)
-	hud.message = "Zdobyte: %d z %d zamków" % [mini(bots_beaten, BotRoster.COUNT), BotRoster.COUNT]
+	bot_picker.open(bots_beaten, attack_target, grid.age())
+	var wait := BotRoster.wait_text(bots_beaten, grid.age())
+	hud.message = wait if not wait.is_empty() \
+			else "Zdobyte: %d z %d zamków" % [mini(bots_beaten, BotRoster.COUNT), BotRoster.COUNT]
 	queue_redraw()
 
 

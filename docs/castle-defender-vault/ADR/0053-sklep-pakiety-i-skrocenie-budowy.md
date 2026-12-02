@@ -1,4 +1,4 @@
-# ADR 0052: Sklep: pakiet „wóz” i skrócenie budowy, rozszerzenie ADR 0014
+# ADR 0053: Sklep: pakiet „wóz” i skrócenie budowy, rozszerzenie ADR 0014
 
 - **Status:** przyjęty
 - **Data:** 2026-12-02

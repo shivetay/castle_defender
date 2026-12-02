@@ -914,7 +914,7 @@ w sekcji „Następny etap”.
   (Edge Function `shop_claim`, migracje `market` i `shop`), nagroda przychodzi z najbliższym zapisem zamku.
   Kolejność wdrożenia: poprawka panelu admina (bez `updated_by`), migracje `market` i `shop`, funkcja
   `shop_claim`, podniesienie `min_code`, dopiero potem klient.
-- **Pakiety i skrócenie budowy w sklepie** (#577, ADR 0052): oferta ma typ. Pakiet („wóz”, ikona wozu) daje
+- **Pakiety i skrócenie budowy w sklepie** (#577, ADR 0053): oferta ma typ. Pakiet („wóz”, ikona wozu) daje
   kilka surowców naraz (co najmniej 2; złoto do 100, inne do 2000) i przechodzi tylko, gdy w magazynie zmieszczą
   się wszystkie. Skrócenie budowy (ikona klepsydry, 5–240 min, nie dłużej niż odnowienie oferty) od razu
   przyspiesza zlecenie w toku; nadmiar przepada, a bez budowy karta pokazuje „Brak budowy”. Minuty przyznaje
@@ -963,8 +963,8 @@ w sekcji „Następny etap”.
   i FPS. Przyciski trybów stoją w kolumnie przy prawej krawędzi, od góry (48×16 px, po teście na
   telefonie mniejsze niż dawne 56×22). W trybie oglądania kolumna jest wąska (#150): przyciski 18×16
   z ikoną na ciemnym okienku, nazwa w dymku po lewej, póki palec trzyma przycisk, a liczba zleceń
-  Kolejki w czerwonej plakietce. Pasek celu sięga do samej kolumny. Tryb oglądania: Buduj, Badania, Wojsko, Obrona, Kolejka,
-  Ustawienia (Oblężenie i Wyprawa są na karcie Strażnicy); dotknięcie budynku otwiera kartę (poziom albo czas budowy, koszt i czas ulepszenia łamane na linie oraz „Wymaga:” z poziomem Dworu dla następnego poziomu, na zielono albo czerwono;
+  Kolejki w czerwonej plakietce. Pasek celu sięga do samej kolumny. Tryb oglądania: Badania, Wojsko, Obrona, Kolejka,
+  Ustawienia, a Buduj stoi osobno w lewym dolnym rogu, pod lewym kciukiem (#570) (Oblężenie i Wyprawa są na karcie Strażnicy); dotknięcie budynku otwiera kartę (poziom albo czas budowy, koszt i czas ulepszenia łamane na linie oraz „Wymaga:” z poziomem Dworu dla następnego poziomu, na zielono albo czerwono;
   Ulepsz, Rozbierz lub Anuluj, Zamknij). Dotknięcie surowca na górnym pasku otwiera okienko z informacją
   (`InfoPopup`, treść z `InfoText`): zapas i magazyn, produkcja na godzinę z rozbiciem na gród, budynki
   i badania, kiedy magazyn się zapełni i jak zdobyć więcej. Na ekranie Wojsko dotknięcie licznika

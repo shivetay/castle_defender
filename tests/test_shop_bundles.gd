@@ -1,5 +1,5 @@
 extends TestCase
-## Sklep w Targu (#577, ADR 0052): pakiet zasobów („wóz”) i skrócenie budowy. Katalog i odbiór z serwera
+## Sklep w Targu (#577, ADR 0053): pakiet zasobów („wóz”) i skrócenie budowy. Katalog i odbiór z serwera
 ## (niezaufane: pola typu, granice), stan kart (magazyn „wszystko albo nic”, „Brak budowy”), skrócenie zlecenia
 ## w toku bez przenoszenia nadmiaru na następne i liczby z migracji `*_shop_bundles_speedup.sql`.
 

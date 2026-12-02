@@ -1,7 +1,7 @@
 class_name BotPicker
 extends Node2D
 ## Wybór celu Wyprawy (#26, #230): siatka 5×4 z 20 zamkami-botami jednej epoki, epokę zmieniają
-## zakładki I / II obok tytułu (otwiera się na epoce wybranego celu). Kafelek: numer w epoce, zdobyty
+## zakładki obok tytułu, tylko do epoki gracza (#562, ADR 0052; otwiera się na epoce wybranego celu). Kafelek: numer w epoce, zdobyty
 ## na zielono ze znaczkiem, dostępny jasno, zablokowany przygaszony. Pod siatką nazwa, trudność w epoce,
 ## epoka i załoga. Planuj otwiera plan ataku na wybranym zamku (#312),
 ## Wróć wraca do ekranu 3 celów. Kolejny zamek odblokowuje się po zdobyciu poprzedniego; zdobyte
@@ -29,15 +29,19 @@ var beaten := 0
 var selected := 0
 ## Epoka pokazana w siatce.
 var age_tab := 0
+## Epoka gracza: zakładki i zamki tylko do niej (#562).
+var player_age: int = BotRoster.AGES - 1
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 
 var _pressed: int = Target.NONE
 
 
-func open(beaten_count: int, target: int) -> void:
+func open(beaten_count: int, target: int, current_age: int = BotRoster.AGES - 1) -> void:
 	beaten = beaten_count
-	selected = target if BotRoster.is_unlocked(target, beaten) else BotRoster.last_unlocked(beaten)
+	player_age = clampi(current_age, 0, BotRoster.AGES - 1)
+	var last := BotRoster.last_visible(beaten, player_age)
+	selected = target if target >= 0 and target <= last else last
 	age_tab = BotRoster.age_of(selected)
 	visible = true
 	_pressed = Target.NONE
@@ -81,11 +85,12 @@ static func tile_rects(left: float, right: float) -> Array[Rect2]:
 	return out
 
 
-## Zakładki epok na wysokości tytułu, wyrównane do prawej krawędzi treści.
-static func tab_rects(right: float) -> Array[Rect2]:
+## Zakładki epok I … `player_age` na wysokości tytułu, wyrównane do prawej krawędzi treści.
+static func tab_rects(right: float, player_age: int = BotRoster.AGES - 1) -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for age in BotRoster.AGES:
-		var x := right - (BotRoster.AGES - age) * (TAB_W + GAP) + GAP
+	var n := clampi(player_age, 0, BotRoster.AGES - 1) + 1
+	for age in n:
+		var x := right - (n - age) * (TAB_W + GAP) + GAP
 		out.append(Rect2(x, Hud.BAR_H + 1, TAB_W, TAB_H))
 	return out
 
@@ -98,12 +103,12 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.right_corner_rect(view, right)
 
 
-static func target_at(p: Vector2, view: Vector2, left: float, right: float) -> int:
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, player_age: int = BotRoster.AGES - 1) -> int:
 	if plan_rect(view, right).has_point(p):
 		return Target.PLAN
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
-	var tabs := tab_rects(right)
+	var tabs := tab_rects(right, player_age)
 	for age in tabs.size():
 		if tabs[age].has_point(p):
 			return Target.TAB + age
@@ -124,8 +129,9 @@ static func unlock_text(i: int) -> String:
 
 
 ## Linie opisu zamku `i`: [tekst, kolor]. Nazwa z numerem, trudność z epoką i stanem, załoga
-## (zawinięta do `width` px, najwyżej 2 wiersze).
-static func detail_lines(i: int, beaten_count: int, width: int) -> Array:
+## (zawinięta do `width` px, najwyżej 2 wiersze). Gdy kampania czeka na epokę gracza `player_age`
+## (#562), ostatni wiersz mówi, od której epoki są kolejne zamki.
+static func detail_lines(i: int, beaten_count: int, width: int, player_age: int = BotRoster.AGES - 1) -> Array:
 	var state := "zdobyty" if BotRoster.is_beaten(i, beaten_count) else "cel"
 	if not BotRoster.is_unlocked(i, beaten_count):
 		state = "zablokowany"
@@ -138,6 +144,9 @@ static func detail_lines(i: int, beaten_count: int, width: int) -> Array:
 		out.append([line, Palette.WOOD[3]])
 	if not BotRoster.is_unlocked(i, beaten_count):
 		out[-1] = [LOCKED_TEXT, Palette.ACCENT]
+	var wait := BotRoster.wait_text(beaten_count, player_age)
+	if not wait.is_empty():
+		out[-1] = [wait, Palette.ACCENT]
 	return out
 
 
@@ -179,7 +188,7 @@ func _input(event: InputEvent) -> void:
 	if touch.position.y < Hud.BAR_H or touch.position.y >= view.y - Hud.BAR_H:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, view, content_left, content_right)
+	var t := target_at(touch.position, view, content_left, content_right, player_age)
 	if touch.pressed:
 		_pressed = t
 		queue_redraw()
@@ -198,7 +207,7 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 	draw_rect(Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H), Color(Palette.SHADOW, 0.92))
 	PixelFont.draw_text(self, Vector2(content_left, Hud.BAR_H + 2), TITLE, Palette.THATCH[2])
-	var tabs := tab_rects(content_right)
+	var tabs := tab_rects(content_right, player_age)
 	for age in tabs.size():
 		Hud.paint_button(self, tabs[age], BotRoster.age_name(age), age == age_tab or _pressed == Target.TAB + age, false)
 		if age == age_tab:
@@ -208,7 +217,7 @@ func _draw() -> void:
 	for k in tiles.size():
 		_draw_tile(tiles[k], first + k, Target.TILE + k)
 	var y := DETAIL_Y
-	for line: Array in detail_lines(selected, beaten, int(content_right - content_left)):
+	for line: Array in detail_lines(selected, beaten, int(content_right - content_left), player_age):
 		PixelFont.draw_text(self, Vector2(content_left, y), line[0] as String, line[1] as Color)
 		y += PixelFont.LINE + 1
 	Hud.paint_button(self, plan_rect(view, content_right), PLAN_LABEL,

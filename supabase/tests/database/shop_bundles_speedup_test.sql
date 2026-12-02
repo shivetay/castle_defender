@@ -1,4 +1,4 @@
--- Testy pakietów i skrócenia budowy w sklepie (#577, ADR 0052, migracja `*_shop_bundles_speedup.sql`), pgTAP.
+-- Testy pakietów i skrócenia budowy w sklepie (#577, ADR 0053, migracja `*_shop_bundles_speedup.sql`), pgTAP.
 -- Kryteria: CHECK pilnuje pól typu (pakiet: 4 ilości, co najmniej 2 > 0, złoto do 100, inne do 2000; skrócenie:
 -- 5..240 minut i nie dłużej niż odnowienie); gracz widzi typ w katalogu i nie dotyka premii czasu budowy. Odbiór
 -- pakietu: magazyn wszystko albo nic (storage_full bez części nagrody), złoto w private.ruler_gold_left. Odbiór

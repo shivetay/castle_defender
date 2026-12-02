@@ -3,7 +3,7 @@ extends RefCounted
 ## Sklep w Targu (#408, ADR 0014): kontrakt katalogu (`public.shop_catalog`, REST RPC) i odbioru (Edge Function
 ## `shop_claim`). Oferty układa właścicielka w panelu admina, więc treść z serwera jest niezaufana: nazwy przechodzą
 ## przez znaki fontu, liczby są przycinane do granic z migracji, a grupa ma najwyżej MAX_OFFERS ofert.
-## Oferta ma typ (#577, ADR 0052): jeden surowiec, pakiet („wóz”: kilka surowców naraz) albo skrócenie budowy
+## Oferta ma typ (#577, ADR 0053): jeden surowiec, pakiet („wóz”: kilka surowców naraz) albo skrócenie budowy
 ## zlecenia w toku. Wiersz nieznanego typu jest pomijany, więc nowy typ z serwera nie psuje starszego klienta.
 ## Czas odnowienia liczy serwer: odliczanie bierze różnicę `next_available_at - server_now` z tej samej odpowiedzi,
 ## więc zegar telefonu nic nie zmienia. Nagrodę dopisuje serwer do zamku (`castle_loot_pending` → `loot_applied`).

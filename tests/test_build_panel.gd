@@ -196,6 +196,7 @@ func test_producer_age_tabs() -> bool:
 
 func test_producer_age_tab_selection() -> bool:
 	var panel := BuildPanel.new()
+	panel.age = 2
 	panel.select(K.FORGE)
 	assert_eq(panel.age_tab, 2, "Kuźnia otwiera podzakładkę epoki III")
 	panel._activate(BuildPanel.Target.AGE_TAB + 0)
@@ -223,4 +224,43 @@ func test_producer_names_units_it_feeds() -> bool:
 	assert_true(not BuildPanel.describe(K.BOWYER, 0).contains("Strz. refl."), "Strzelec z epoki II jeszcze ukryty")
 	assert_true(BuildPanel.describe(K.BOWYER, 1).contains("Strz. refl."), "w epoce II widać Strzelca")
 	assert_true(not BuildPanel.describe(K.BARRACKS, 0).contains("Do:"), "Koszary nie są wytwórcą")
+	return true
+
+
+## #562 (ADR 0052): panel budowy pokazuje budynki i podzakładki epok tylko do epoki gracza; w epoce I
+## nie ma Młyna, Fosy wodnej, Baszty okrągłej ani kolumny podzakładek.
+func test_hides_buildings_of_higher_ages() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var C := BuildingTypes.Category
+	var eco0 := BuildPanel.shown_kinds(C.ECONOMY, 0, 0)
+	assert_true(not eco0.has(K.MILL), "epoka I: bez Młyna")
+	assert_true(eco0.has(K.FISHER), "epoka I: Rybak jest")
+	assert_true(BuildPanel.shown_kinds(C.ECONOMY, 0, 1).has(K.MILL), "epoka II: Młyn")
+	var def1 := BuildPanel.shown_kinds(C.DEFENSE, 0, 1)
+	assert_true(not def1.has(K.WATER_MOAT) and not def1.has(K.ROUND_TOWER), "epoka II: bez budynków epoki III")
+	assert_true(BuildPanel.shown_kinds(C.DEFENSE, 0, 2).has(K.ROUND_TOWER), "epoka III: Baszta okrągła")
+	for player_age in Ages.COUNT:
+		for cat in BuildingTypes.CATEGORY_NAMES.size():
+			for tab in player_age + 1:
+				for kind in BuildPanel.shown_kinds(cat, tab, player_age):
+					assert_true(BuildPanel.age_of(kind) <= player_age, "%s nie z wyższej epoki" % BuildingTypes.NAMES[kind])
+	var P := C.PRODUCERS
+	assert_true(not BuildPanel.has_age_tabs(P, 0), "epoka I: bez podzakładek")
+	assert_eq(BuildPanel.grid_left(b.x, P, 0), b.x, "epoka I: kafelki od lewej krawędzi")
+	assert_eq(BuildPanel.shown_kinds(P, 0, 0), BuildPanel.shown_kinds(P, 0), "epoka I: wytwórcy epoki I")
+	assert_eq(BuildPanel.target_rect(BuildPanel.Target.AGE_TAB, VIEW, b.x, b.y, P, 0, 0), Rect2(), "bez prostokąta podzakładki")
+	assert_true(BuildPanel.has_age_tabs(P, 1), "epoka II: podzakładki")
+	assert_eq(BuildPanel.age_tab_rects(b.x, 1).size(), 2, "epoka II: I i II")
+	assert_eq(BuildPanel.age_tab_rects(b.x, 2).size(), 3, "epoka III: I, II i III")
+	var panel := BuildPanel.new()
+	panel.select(K.MILL)
+	assert_eq(panel.category, C.ECONOMY, "Młyn w epoce I: kategoria Gospodarka")
+	assert_true(panel.selected != K.MILL, "Młyn w epoce I niewybieralny")
+	panel.select(K.FORGE)
+	assert_eq(panel.age_tab, 0, "Kuźnia w epoce I: bez podzakładki III")
+	assert_eq(BuildPanel.age_of(panel.selected), 0, "zaznaczony wytwórca epoki I")
+	panel.age = 1
+	panel.select(K.MILL)
+	assert_eq(panel.selected, K.MILL, "epoka II: Młyn wybieralny")
+	panel.free()
 	return true

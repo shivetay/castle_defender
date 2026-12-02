@@ -1,12 +1,12 @@
 # Interfejs
 
-Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, obsługa jednym kciukiem.
+Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, telefon trzymany oburącz: lewy kciuk buduje, prawy obsługuje resztę (#570).
 
 | Element | Miejsce | Zawartość |
 | --- | --- | --- |
 | Pasek surowców | góra, 12 px | ikony 7×7 px z obrysem rysowane kodem + liczby, epoka i rok („III · 1287”) |
-| Przycisk Buduj | prawy dolny róg | lista budynków bieżącej epoki, przewijana w poziomie |
-| Przycisk Oblężenie | lewy dolny róg | startuje falę; w trakcie tylko przewijanie czasu |
+| Przycisk Buduj | lewy dolny róg, nad paskiem komunikatu (#570, pod lewym kciukiem) | otwiera panel budowy z budynkami do bieżącej epoki, bez wyższych epok ([[ADR/0052-widocznosc-tresci-do-epoki-gracza\|ADR 0052]]); reszta przycisków trybów w kolumnie przy prawej krawędzi |
+| Kolumna przycisków trybów | prawa krawędź, od góry | Badania, Wojsko, Obrona, Kolejka, Ustawienia; Oblężenie i Wyprawa są na karcie Strażnicy (#177), w bitwie tylko przewijanie czasu |
 
 **Gesty:** przeciągnięcie = kamera, szczypanie = zoom, dotknięcie budynku = karta (poziom, ulepsz, przebuduj, rozbierz), przytrzymanie pustej kratki w trybie budowy = podgląd zasięgu. W trybie budowy dotknięcie mapy pokazuje ramkę podglądu, strzałki przesuwają ją o kratkę, a budowę zleca „Buduj” ([[ADR/0040-budowa-przez-podglad-i-potwierdzenie|ADR 0040]]).
 

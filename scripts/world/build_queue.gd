@@ -270,7 +270,7 @@ func cancel(grid: BuildGrid, economy: Economy, building_id: int, now_ms: int) ->
 	return true
 
 
-## Skrócenie budowy ze sklepu (#577, ADR 0052): koniec zlecenia w toku wcześniej o `ms`, ale najwcześniej
+## Skrócenie budowy ze sklepu (#577, ADR 0053): koniec zlecenia w toku wcześniej o `ms`, ale najwcześniej
 ## w `now_ms`, więc nadmiar nie przechodzi na następne zlecenie. False: nic się nie buduje.
 func speed_up(ms: int, now_ms: int) -> bool:
 	if orders.is_empty() or orders[0].start_ms < 0 or ms <= 0:

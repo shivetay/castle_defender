@@ -1,4 +1,4 @@
--- #577: pakiety zasobów („wóz”) i skrócenie budowy w sklepie w Targu (ADR 0052, rozszerza ADR 0014).
+-- #577: pakiety zasobów („wóz”) i skrócenie budowy w sklepie w Targu (ADR 0053, rozszerza ADR 0014).
 --
 -- Oferta ma typ (`shop_offers.kind`, ShopNet.Kind): 0 jeden surowiec (jak dotąd: `resource`, `amount`), 1 pakiet
 -- (`bundle`: ilości drewna, kamienia, żywności i złota w kolejności EconomyConfig.Res), 2 skrócenie budowy
