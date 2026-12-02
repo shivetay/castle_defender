@@ -2,7 +2,7 @@ class_name RulerPanel
 extends Node2D
 ## Władca (#32, #308, #658) po dotknięciu portretu w HUD-zie, na przyciemnionym zamku: imię i portret władcy
 ## (2×), gracz i zamek, perk wrodzony (tylko gdy władca go ma) i perk z badań, który teraz działa: jego nazwa
-## i opis premii albo podpowiedź, gdy perka jeszcze nie ma. Perka nie wybiera się tu: odblokowuje go badanie
+## i opis premii (bez perka nic). Perka nie wybiera się tu: odblokowuje go badanie
 ## (RulerPerks), a linie i zamianę widać w Badaniach. Dotyk obsługują Poczta (#411) ze zwojem w prawym górnym
 ## rogu (z czerwoną kropką, gdy są nowe wiadomości) i Zamknij z X w prawym dolnym rogu.
 
@@ -22,7 +22,6 @@ const PORTRAIT_SCALE := 2
 const PORTRAIT_Y := 22
 const TEXT_W := 248
 const LINE_H := 8
-const HINT_LINE := "Zbadaj 1 linię w Badaniach, na stałe"
 
 var ruler_id := Rulers.DEFAULT
 var ruler_name := ""
@@ -80,14 +79,14 @@ static func tech_name(r: Research, castle_age: int) -> String:
 	return RulerPerks.NAMES[p] if RulerPerks.is_known(p) else ""
 
 
-## Opis premii perka z technologii albo podpowiedź, gdy jeszcze go nie ma.
+## Opis premii perka z technologii; pusty, gdy perka jeszcze nie ma.
 static func effect_line(r: Research, castle_age: int) -> String:
 	var p := RulerPerks.from_research(r, castle_age)
-	return RulerPerks.DESC[p] if RulerPerks.is_known(p) else HINT_LINE
+	return RulerPerks.DESC[p] if RulerPerks.is_known(p) else ""
 
 
-## Linie pod portretem: [tekst, kolor]. Gracz i zamek, perk wrodzony (gdy jest), nazwa perka z badań (gdy jest)
-## i jego opis albo podpowiedź.
+## Linie pod portretem: [tekst, kolor]. Gracz i zamek, perk wrodzony (gdy jest) oraz nazwa i opis perka z badań
+## (gdy jest).
 static func info_lines(line: String, innate: String, r: Research, castle_age: int) -> Array[Array]:
 	var out: Array[Array] = [[line, Palette.THATCH[2]]]
 	if not innate.is_empty():
@@ -95,7 +94,7 @@ static func info_lines(line: String, innate: String, r: Research, castle_age: in
 	var tech := tech_name(r, castle_age)
 	if not tech.is_empty():
 		out.append([tech, Palette.THATCH[2]])
-	out.append([effect_line(r, castle_age), Palette.WOOD[3]])
+		out.append([effect_line(r, castle_age), Palette.WOOD[3]])
 	return out
 
 

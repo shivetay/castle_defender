@@ -376,8 +376,7 @@ func test_panel_fits_screen() -> bool:
 	assert_eq(RulerPanel.tech_name(r, 1), "Łupieżca", "perk z badań: sama nazwa")
 	assert_eq(RulerPanel.effect_line(r, 1), "+10% obrażeń, +15% łupu z PvP", "efekt perka")
 	assert_eq(RulerPanel.tech_name(Research.new(), 1), "", "bez perka bez nazwy")
-	assert_eq(RulerPanel.effect_line(Research.new(), 1), RulerPanel.HINT_LINE, "bez perka podpowiedź")
-	assert_true(PixelFont.text_width(RulerPanel.HINT_LINE) <= RulerPanel.TEXT_W, "podpowiedź mieści się")
+	assert_eq(RulerPanel.effect_line(Research.new(), 1), "", "bez perka bez opisu")
 	for view: Vector2 in [Vector2(320, 180), Vector2(400, 180)]:
 		var close := RulerPanel.close_rect(view)
 		var mail := RulerPanel.mail_rect(view)
@@ -397,12 +396,12 @@ func test_panel_fits_screen() -> bool:
 	return true
 
 
-## #658: panel bez listy perków i bez „Perk władcy: brak premii” / „Perk z badań: brak”: przed odkryciem tylko
-## podpowiedź, po odkryciu nazwa i opis premii; perk wrodzony tylko, gdy władca go ma.
+## #658: panel bez listy perków, bez „Perk władcy: brak premii” / „Perk z badań: brak” i bez podpowiedzi
+## „Zbadaj 1 linię”: przed odkryciem tylko gracz i zamek, po odkryciu nazwa i opis premii; perk wrodzony tylko,
+## gdy władca go ma.
 func test_panel_info_lines() -> bool:
 	var none := RulerPanel.info_lines("Gracz: A · Zamek: B", "", Research.new(), 1)
-	assert_eq(none.size(), 2, "gracz i podpowiedź")
-	assert_eq(str(none[1][0]), RulerPanel.HINT_LINE, "podpowiedź")
+	assert_eq(none.size(), 1, "tylko gracz i zamek")
 	var r := Research.new()
 	r.done["A60"] = true
 	var known := RulerPanel.info_lines("Gracz: A · Zamek: B", "", r, 1)
