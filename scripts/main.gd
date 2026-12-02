@@ -3361,7 +3361,7 @@ func _on_shop_pressed() -> void:
 	hud.hide_card()
 	_cursor = Rect2i()
 	hud.overlay = true
-	shop_panel.open(economy)
+	shop_panel.open(economy, queue)
 	if net == null or not net.load_shop():
 		shop_panel.show_offline()
 	hud.message = "Targ: darmowe oferty"
@@ -3373,8 +3373,9 @@ func _on_shop_claim(offer_id: int) -> void:
 		shop_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
 
-## Odpowiedź `shop_claim`: odliczanie na karcie, a nagroda przychodzi z najbliższym zapisem zamku (loot_applied),
-## więc zapis idzie od razu.
+## Odpowiedź `shop_claim`: odliczanie na karcie, a surowce przychodzą z najbliższym zapisem zamku (loot_applied),
+## więc zapis idzie od razu. Skrócenie budowy (#577) gra stosuje od razu do zlecenia w toku; serwer dolicza te
+## minuty do czasu budowy przy tym samym zapisie (`private.castle_build_bonus`).
 func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 	if not error.is_empty():
 		shop_panel.claim_failed(error)
@@ -3383,7 +3384,12 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 		return
 	_tick()
 	shop_panel.claim_done(claim, _now_ms())
-	_shop_reward_due = true
+	if int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.BUILD:
+		queue.speed_up(int(claim.get("build_minutes", 0)) * 60000, _now_ms())
+		hud.message = "Sklep: " + ShopNet.reward_text(claim)
+		_tick()  # ukończenie budowy nadpisuje komunikat
+	else:
+		_shop_reward_due = true
 	_save()
 	if net != null:
 		net.flush()

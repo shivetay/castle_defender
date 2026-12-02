@@ -29,7 +29,7 @@ Klient sieciowy PvP (Supabase). W kliencie **tylko** klucz publishable/`anon` �
 
 Backend: `supabase/` (migracje, RLS, Edge Functions). Skille: `supabase-security`, `pvp-anti-cheat`, `user-data-privacy`.
 Atak na gracza (#240): `SupabaseClient.start_attack` / `finish_attack`, cel z kopii w `scripts/battle/player_castle.gd`.
-Sklep w Targu (#408): `scripts/net/shop_net.gd` (katalog `shop_catalog`, odbiór `shop_claim`), `SupabaseClient.load_shop` / `claim_offer`.
+Sklep w Targu (#408, #577): `scripts/net/shop_net.gd` (katalog `shop_catalog`, odbiór `shop_claim`; typy ofert: surowiec, pakiet, skrócenie budowy), `SupabaseClient.load_shop` / `claim_offer`.
 
 Poczta władcy (#411): `scripts/net/mail_net.gd` (skrzynka `mail_inbox`, odczyt `mail_mark_read`, odbiór `mail_claim`), `SupabaseClient.load_mail` / `claim_mail` / `mark_mail_read`; skrzynka odświeża się po połączeniu i co 15 minut.
-Testy: `tests/test_feature_flags.gd`, `tests/test_error_reports.gd`, `tests/test_shop.gd`, `tests/test_supabase_client.gd`, `test_player_castle.gd`, `test_castle_sync.gd`, `test_castle_reset.gd`, `test_attack_start.gd`, `test_attack_finish.gd`, `test_pending_finish.gd`, `test_verify_wait.gd`, `test_verify_interrupted.gd`, `test_target_search.gd`, `test_ranking_board.gd`, `test_pve_ranking.gd`, `test_replay.gd`, `test_client_version.gd`, `test_mail.gd`.
+Testy: `tests/test_feature_flags.gd`, `tests/test_error_reports.gd`, `tests/test_shop.gd`, `tests/test_shop_bundles.gd`, `tests/test_supabase_client.gd`, `test_player_castle.gd`, `test_castle_sync.gd`, `test_castle_reset.gd`, `test_attack_start.gd`, `test_attack_finish.gd`, `test_pending_finish.gd`, `test_verify_wait.gd`, `test_verify_interrupted.gd`, `test_target_search.gd`, `test_ranking_board.gd`, `test_pve_ranking.gd`, `test_replay.gd`, `test_client_version.gd`, `test_mail.gd`.

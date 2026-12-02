@@ -3,6 +3,8 @@ extends Node2D
 ## Sklep w Targu (#408) na przyciemnionym zamku: grupy ofert jedna pod drugą, w każdej do 3 kart (nazwa, ikona
 ## surowca, ilość i Odbierz). Po odbiorze karta odlicza odnowienie („2 h 15 min”), a gdy według telefonu surowiec
 ## nie zmieści się w magazynie, przycisk jest wyszarzony z napisem „Magazyn pełny” (rozstrzyga i tak serwer).
+## Pakiet (#577) ma w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
+## surowiec. Skrócenie budowy ma ikonę klepsydry, a bez zlecenia w toku przycisk „Brak budowy”.
 ## Sklep działa tylko online: bez sieci albo przy błędzie pokazuje „Brak połączenia”. Grupy przewija się
 ## przeciągnięciem palca, po całej grupie, więc rysunek zostaje w całych pikselach.
 
@@ -10,11 +12,14 @@ signal closed
 signal claim_requested(offer_id: int)
 
 enum Target { NONE = -1, CLOSE = 100, CARD = 1000 }
-enum CardState { READY, COOLDOWN, FULL, BUSY }
+enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD }
 
 const TITLE := "Targ"
 const CLAIM_LABEL := "Odbierz"
 const CLOSE_LABEL := "Zamknij"
+const NO_BUILD_LABEL := "Brak budowy"
+## Ikona Kolejki w PixelIcons.MENU (klepsydra) na karcie skrócenia budowy.
+const HOURGLASS_ICON := 4
 const LOADING := "Wczytywanie ofert..."
 const EMPTY := "Brak ofert, zajrzyj później"
 const LIST_TOP := 18
@@ -32,6 +37,8 @@ const CLOSE_SIZE := Vector2(76, 14)
 const DRAG_STEP := 22
 
 var economy: Economy
+## Kolejka budowy zamku: skrócenie budowy działa tylko przy zleceniu w toku.
+var queue: BuildQueue
 var groups: Array[ShopNet.Group] = []
 var loading := false
 var offline := false
@@ -47,8 +54,9 @@ var _dragged := false
 var _tick_left := 0.0
 
 
-func open(castle_economy: Economy) -> void:
+func open(castle_economy: Economy, castle_queue: BuildQueue = null) -> void:
 	economy = castle_economy
+	queue = castle_queue
 	groups = []
 	loading = true
 	offline = false
@@ -89,7 +97,7 @@ func claim_done(claim: Dictionary, now_ms: int) -> void:
 	if o != null:
 		var wait := int(claim.get("wait_ms", 0))
 		o.ready_at_ms = now_ms + wait if wait > 0 else 0
-	status = "Odebrano: +%d %s" % [int(claim.get("amount", 0)), EconomyConfig.SHORT_NAMES[clampi(int(claim.get("resource", 0)), 0, 3)]]
+	status = "Odebrano: " + ShopNet.reward_text(claim)
 	queue_redraw()
 
 
@@ -110,15 +118,24 @@ static func find_offer(list: Array[ShopNet.Group], offer_id: int) -> ShopNet.Off
 	return null
 
 
-## Stan karty: czeka na serwer, odnawia się, nie zmieści się w magazynie (według telefonu) albo do odbioru.
-static func card_state(o: ShopNet.Offer, now_ms: int, amounts: Array[int], caps: Array[int], pending: int) -> int:
+## Stan karty: czeka na serwer, odnawia się, nie zmieści się w magazynie (według telefonu; pakiet: choć jeden
+## surowiec), skrócenie bez zlecenia w toku (`building` = false) albo do odbioru.
+static func card_state(o: ShopNet.Offer, now_ms: int, amounts: Array[int], caps: Array[int], pending: int,
+		building: bool = true) -> int:
 	if pending != 0 and o.id == pending:
 		return CardState.BUSY
 	if o.ready_at_ms > now_ms:
 		return CardState.COOLDOWN
-	if EconomyConfig.is_capped(o.resource) and o.resource < amounts.size() and o.resource < caps.size() \
-			and amounts[o.resource] + o.amount > caps[o.resource]:
-		return CardState.FULL
+	if o.kind == ShopNet.Kind.BUILD:
+		return CardState.READY if building else CardState.NO_BUILD
+	var gains: Array[int] = o.bundle
+	if o.kind == ShopNet.Kind.RESOURCE:
+		gains = [0, 0, 0, 0] as Array[int]
+		gains[clampi(o.resource, 0, 3)] = o.amount
+	for res in gains.size():
+		if gains[res] > 0 and EconomyConfig.is_capped(res) and res < amounts.size() and res < caps.size() \
+				and amounts[res] + gains[res] > caps[res]:
+			return CardState.FULL
 	return CardState.READY
 
 
@@ -131,6 +148,8 @@ static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 			return ShopNet.STORAGE_FULL
 		CardState.BUSY:
 			return "..."
+		CardState.NO_BUILD:
+			return NO_BUILD_LABEL
 	return CLAIM_LABEL
 
 
@@ -198,9 +217,9 @@ func activate(t: int) -> void:
 	if o == null:
 		return
 	var now := _now_ms()
-	var st := card_state(o, now, _amounts(), _caps(), pending_offer)
-	if st == CardState.FULL:
-		status = ShopNet.STORAGE_FULL
+	var st := card_state(o, now, _amounts(), _caps(), pending_offer, _building())
+	if st == CardState.FULL or st == CardState.NO_BUILD:
+		status = ShopNet.STORAGE_FULL if st == CardState.FULL else ShopNet.NO_BUILD_TEXT
 		queue_redraw()
 		return
 	if st != CardState.READY:
@@ -291,6 +310,7 @@ func _draw_groups(view: Vector2) -> void:
 	var caps := _caps()
 	var left := cards_left(view)
 	var shown := visible_groups(view.y)
+	var building := _building()
 	for row in shown:
 		var gi := first + row
 		if gi >= groups.size():
@@ -299,7 +319,7 @@ func _draw_groups(view: Vector2) -> void:
 		var top := LIST_TOP + row * GROUP_H
 		PixelFont.draw_text(self, Vector2(left, top + 1), PixelFont._fit(g.name, CARD_W * 2), Palette.THATCH[2])
 		for i in g.offers.size():
-			_draw_card(card_rect(view, row, i), g.offers[i], card_state(g.offers[i], now, amounts, caps, pending_offer), now)
+			_draw_card(card_rect(view, row, i), g.offers[i], card_state(g.offers[i], now, amounts, caps, pending_offer, building), now)
 	# strzałki przewijania, gdy są grupy poza widokiem
 	if first > 0:
 		_arrow(Vector2(view.x - left - 5, 8), true)
@@ -317,9 +337,29 @@ func _arrow(at: Vector2, up: bool) -> void:
 func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 	draw_rect(r, Color(Palette.WOOD[0], 0.9))
 	draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Palette.WOOD[2])
-	PixelFont.draw_text(self, r.position + Vector2(3, 1), PixelFont._fit(o.name, int(r.size.x) - 6), Palette.INK)
-	PixelIcons.draw_resource(self, r.position + Vector2(3, 10 + PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
-	PixelFont.draw_text(self, r.position + Vector2(3 + PixelIcons.RES_SIZE + 2, 10), "+%d" % o.amount, Palette.THATCH[2])
+	var inner := int(r.size.x) - 6
+	var row := r.position + Vector2(3, 10)
+	match o.kind:
+		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD:
+			# ikona typu w prawym górnym rogu, nazwa obok niej
+			var corner := r.position + Vector2(r.size.x - 3 - PixelIcons.MENU_SIZE, 1)
+			if o.kind == ShopNet.Kind.BUNDLE:
+				PixelIcons.draw_wagon(self, corner)
+			else:
+				PixelIcons.draw_menu(self, corner, HOURGLASS_ICON)
+			var top := inner - PixelIcons.MENU_SIZE - 2
+			var lines := ShopNet.bundle_lines(o.bundle, inner, top) if o.kind == ShopNet.Kind.BUNDLE \
+					else PackedStringArray([ShopNet.build_text(o.build_minutes)])
+			# pakiet w dwóch wierszach zajmuje miejsce nazwy (ikona wozu zostaje)
+			if lines.size() == 2:
+				PixelFont.draw_text(self, r.position + Vector2(3, 1), PixelFont._fit(lines[0], top), Palette.THATCH[2])
+			else:
+				PixelFont.draw_text(self, r.position + Vector2(3, 1), PixelFont._fit(o.name, top), Palette.INK)
+			PixelFont.draw_text(self, row, PixelFont._fit(lines[lines.size() - 1], inner), Palette.THATCH[2])
+		_:
+			PixelFont.draw_text(self, r.position + Vector2(3, 1), PixelFont._fit(o.name, inner), Palette.INK)
+			PixelIcons.draw_resource(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
+			PixelFont.draw_text(self, row + Vector2(PixelIcons.RES_SIZE + 2, 0), "+%d" % o.amount, Palette.THATCH[2])
 	var button := button_rect(r)
 	Hud.paint_button(self, button, button_label(state, o, now_ms), _pressed == Target.CARD + o.id,
 			state != CardState.READY)
@@ -331,6 +371,11 @@ func _view() -> Vector2:
 
 func _amounts() -> Array[int]:
 	return economy.amounts if economy != null else [] as Array[int]
+
+
+## Czy w kolejce coś się buduje (bez kolejki, np. w testach: tak; rozstrzyga i tak serwer).
+func _building() -> bool:
+	return queue == null or not queue.orders.is_empty()
 
 
 func _caps() -> Array[int]:

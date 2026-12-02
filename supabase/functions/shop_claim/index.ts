@@ -1,9 +1,11 @@
-// shop_claim (#408): odbiór darmowej oferty sklepu w Targu. Id gracza idzie wyłącznie z tokenu.
+// shop_claim (#408, #577): odbiór darmowej oferty sklepu w Targu. Id gracza idzie wyłącznie z tokenu.
 // Żądanie `{"offer_id": n}` woła `public.claim_offer` (oferta i grupa widoczne, odnowienie od ostatniego
-// odbioru na zegarze serwera, miejsce w magazynie) i zwraca `{offer_id, resource, amount, claimed_at,
-// next_available_at}`. Nagrodę dopisuje serwer do zamku (`castle_loot_pending`, migracja *_shop.sql);
-// telefon dolicza ją z odpowiedzi na najbliższy zapis zamku (`loot_applied`). Ponowienie przed końcem
-// odnowienia kończy się `cooldown` bez drugiej nagrody.
+// odbioru na zegarze serwera, miejsce w magazynie, przy skróceniu budowy zlecenie w kolejce) i zwraca
+// `{offer_id, kind, resource, amount, bundle, build_minutes, claimed_at, next_available_at}`. Surowce dopisuje
+// serwer do zamku (`castle_loot_pending`, migracja *_shop.sql); telefon dolicza je z odpowiedzi na najbliższy
+// zapis zamku (`loot_applied`). Skrócenie budowy (kind 2) czeka w `private.castle_build_bonus` na najbliższy
+// zapis zamku (migracja *_shop_bundles_speedup.sql). Ponowienie przed końcem odnowienia kończy się `cooldown`
+// bez drugiej nagrody.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -19,6 +21,7 @@ const ALLOWED_KEYS = new Set(["offer_id"]);
 const ERRORS: Record<string, number> = {
   cooldown: 409,
   storage_full: 409,
+  no_build: 409,
   no_castle: 409,
   offer_unavailable: 404,
   player_not_found: 404,
@@ -85,8 +88,11 @@ Deno.serve(async (req) => {
   }
   return json({
     offer_id: row.offer_id,
+    kind: row.kind,
     resource: row.resource,
     amount: row.amount,
+    bundle: row.bundle,
+    build_minutes: row.build_minutes,
     claimed_at: row.claimed_at,
     next_available_at: row.next_available_at,
   });

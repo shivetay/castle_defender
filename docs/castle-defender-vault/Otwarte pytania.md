@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Sklep: pakiet „wóz” i skrócenie budowy (02.12.2026, #577): pakiet z ilościami surowców i złota, skrócenie tylko zlecenia w toku (pierwszego w kolejce), 5–240 min i nie więcej niż odnowienie, nadmiar przepada; badania i rekrutacja poza zakresem, bez flagi. [[ADR/0053-sklep-pakiety-i-skrocenie-budowy|ADR 0053]].
 - Widoczność treści do epoki gracza (02.12.2026, #562): technologie, budynki w panelu budowy, podzakładki epok i boty tylko do epoki gracza; zbadane i postawione zostają; kampania botów czeka na przejście; tylko klient. [[ADR/0052-widocznosc-tresci-do-epoki-gracza|ADR 0052]].
 - „Zacznij od nowa” na koncie z zamkiem na serwerze (01.12.2026, #560): serwer usuwa zamek (Edge Function `castle_reset`), gra zakłada nowy przez INSERT z tym samym seedem; złoto i budżet generałów liczą się od resetu, epoka i kampania botów od zera, ranking zostaje; raz na 10 minut, nie w trakcie ataku ani jego weryfikacji; bez sieci nie ruszy. [[ADR/0050-reset-zamku-na-serwerze|ADR 0050]].
 - Obrona do ataku z zapisu zamku (01.12.2026, błąd `defense_invalid`): po każdym zapisie `castles.data` wyzwalacz ustawia `defense_layouts` na obronę z zamku w tej samej transakcji; drugie żądanie klienta zostaje dla starych APK. [[ADR/0051-obrona-do-ataku-zapisuje-serwer-z-zamkiem|ADR 0051]].
@@ -54,7 +55,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Pytania otwarte
 
-- [ ] Zakupy w grze są ustalone (29.11.2026); otwarte zostają oferta (paczki, pakiet startowy / „wesprzyj twórcę”, karta miesięczna), łup złota z PvP i limity: [[Ekonomia i złoto]]. Ticket sklepu: #174.
+- [ ] Zakupy w grze są ustalone (29.11.2026); pakiet „wóz” i skrócenie budowy ustalone w [[ADR/0053-sklep-pakiety-i-skrocenie-budowy|ADR 0053]] (02.12.2026); otwarte zostają pakiet startowy / „wesprzyj twórcę”, karta miesięczna, łup złota z PvP i limity: [[Ekonomia i złoto]]. Ticket sklepu: #174.
 - [ ] Czy ranking PvP ma sezony z resetem co kilka tygodni? (Roadmapa od 0.3 / #45.)
 - [ ] Samouczek: czy #185 wystarczy, a mini-highlight UI (#251) idzie osobno?
 - [ ] Efekt G7 Prawo targowe: Targ nie jest budynkiem ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), do ustalenia w #103.

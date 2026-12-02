@@ -60,7 +60,7 @@ epoki III dającym złoto.
   pilnuje tylko, żeby potem się nie przesuwał.
 - Panel admina (PR 2 w `castle_defender_admin`) zależy od tego schematu; nazw kolumn i funkcji nie zmienia
   się bez zmiany w panelu.
-- Zakupy Google Play, reklamy z nagrodą (#33), zestawy wielu surowców, kosmetyki, cena oferty i wóz
+- Zestawy wielu surowców (pakiet „wóz”) są w [[ADR/0053-sklep-pakiety-i-skrocenie-budowy|ADR 0053]]. Zakupy Google Play, reklamy z nagrodą (#33), kosmetyki, cena oferty i wóz
   sprzedawcy (#268) zostają na później.
 
 ## Dotknięte notatki
