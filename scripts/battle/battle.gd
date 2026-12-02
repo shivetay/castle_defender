@@ -100,6 +100,8 @@ class Structure:
 	var cooldown := 0
 	## Ile ticków budynek jeszcze płonie (Podpalacz).
 	var burning := 0
+	## Brona tej bramy już opadła (O7, #443): drugi upadek burzy bramę.
+	var portcullis := false
 
 
 var tick := 0
@@ -497,7 +499,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "O2", "O3", "O5", "O6"] as Array[String]
+	return ["A1", "A2", "A7", "O2", "O3", "O5", "O6", "O7"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -766,6 +768,8 @@ func checksum() -> int:
 		h = _mix(h, id)
 		h = _mix(h, structures[id].hp)
 		h = _mix(h, structures[id].burning)
+		if structures[id].portcullis:
+			h = _mix(h, 7)  # tylko z O7 (#443): stare sumy bez zmian
 	for c: Vector2i in moat:
 		h = _mix(h, c.x * 256 + c.y)
 		h = _mix(h, moat[c])
@@ -1480,6 +1484,8 @@ func _roll(base: int) -> int:
 
 
 func _destroy(s: Structure) -> void:
+	if _drop_portcullis(s):
+		return
 	s.hp = 0
 	s.burning = 0
 	_record(Fx.COLLAPSE, s.kind, s.rect.position.x, s.rect.position.y, s.rect.size.x, s.rect.size.y)
@@ -1492,6 +1498,20 @@ func _destroy(s: Structure) -> void:
 			_retreat_astar.set_point_solid(Vector2i(x, y), false)
 	for f in fighters:
 		f.repath_in = 0  # wyłom zmienia najkrótszą drogę
+
+
+## O7 Brona i most zwodzony (#443, ADR 0057): Brama z broną obrońcy (od O7_MIN_GATE_LEVEL) przy pierwszym upadku
+## w bitwie opuszcza bronę zamiast paść: wraca z O7_PORTCULLIS_HP_PERCENT% max HP, ogień na niej gaśnie, a droga przez
+## nią zostaje zamknięta. Zwraca true, gdy brona opadła (wtedy brama nie pada).
+func _drop_portcullis(s: Structure) -> bool:
+	if s.kind != BuildingTypes.Kind.GATE or s.portcullis or s.level < BattleConfig.O7_MIN_GATE_LEVEL \
+			or not has_tech(Side.DEFENDER, "O7"):
+		return false
+	s.portcullis = true
+	s.burning = 0
+	@warning_ignore("integer_division")
+	s.hp = maxi(1, s.max_hp * BattleConfig.O7_PORTCULLIS_HP_PERCENT / 100)
+	return true
 
 
 # --- Plan ataku (#18) --------------------------------------------------------------------------------
