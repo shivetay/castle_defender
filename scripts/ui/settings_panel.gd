@@ -177,6 +177,14 @@ func open() -> void:
 	queue_redraw()
 
 
+## Ustawienia od razu na ekranie Konto Google (ikona Google na ekranie tytułowym, #657).
+func open_account() -> void:
+	open()
+	screen = Screen.ACCOUNT
+	hint = GOOGLE_WAIT if google_busy else _account_note()
+	queue_redraw()
+
+
 func close() -> void:
 	if reset_busy:
 		return  # reset zamku czeka na odpowiedź serwera (#560); po niej gra się przeładuje albo pokaże błąd
