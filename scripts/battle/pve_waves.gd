@@ -37,10 +37,13 @@ static func squads(wave: int) -> Array:
 
 
 ## `doctrine`: doktryna zamku (#107); Kupiecka daje +10% złota (CastleDoctrine.reward_gold, jak `end_wave`).
-static func reward(wave: int, doctrine: int = CastleDoctrine.Doctrine.NONE) -> Array[int]:
+## `ruler_perk`: perk władcy; Kupiec (#39) daje +10% złota przed doktryną (RulerPerks.reward_gold).
+static func reward(wave: int, doctrine: int = CastleDoctrine.Doctrine.NONE,
+		ruler_perk: int = RulerPerks.Perk.NONE) -> Array[int]:
 	var out: Array[int] = []
 	out.assign(REWARDS[clampi(wave, 0, COUNT - 1)] as Array)
-	out[EconomyConfig.Res.GOLD] = CastleDoctrine.reward_gold(out[EconomyConfig.Res.GOLD], doctrine)
+	var gold := EconomyConfig.Res.GOLD
+	out[gold] = CastleDoctrine.reward_gold(RulerPerks.reward_gold(out[gold], ruler_perk), doctrine)
 	return out
 
 

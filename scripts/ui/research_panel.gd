@@ -30,8 +30,8 @@ enum TileState { DONE, ACTIVE, AVAILABLE, LOCKED, PERK_LOCKED }
 const TAB_Y := Hud.BAR_H + 3
 const TAB_H := 14
 const GRID_Y := TAB_Y + TAB_H + 4
-## 11 kolumn po 3 rzędy: najdłuższa gałąź (Atak, 33 kafelki od Wieży oblężniczej i Górnika #105) mieści się nad szczegółami.
-const TILE_COLS := 11
+## 12 kolumn po 3 rzędy: najdłuższa gałąź (Atak, 35 kafelków od perków władcy epoki III #39) mieści się nad szczegółami.
+const TILE_COLS := 12
 const TILE_H := 14
 const GAP := 3
 const DETAIL_Y := GRID_Y + 3 * (TILE_H + GAP) + 2

@@ -110,15 +110,21 @@ func doctrine_step(tech_age: int) -> int:
 
 
 ## Koszt rozpoczęcia technologii `code` przy obecnym stanie badań: stały w epoce, a dla doktryny
-## rośnie z każdą wcześniejszą doktryną tej epoki.
+## rośnie z każdą wcześniejszą doktryną tej epoki. Technologia z TechTree.COST_FACTOR (S14, #39) kosztuje
+## wielokrotność, a silniejszy perk władcy przy zamianie dokłada opłatę w złocie (RulerPerks.swap_gold).
 func cost_of(code: String) -> Array[int]:
 	var a := TechTree.age(code)
-	return ResearchConfig.cost(a, doctrine_step(a) if TechTree.is_doctrine(code) else 0)
+	var out := ResearchConfig.cost(a, doctrine_step(a) if TechTree.is_doctrine(code) else 0)
+	var factor := TechTree.cost_factor(code)
+	for res in out.size():
+		out[res] *= factor
+	out[EconomyConfig.Res.GOLD] += RulerPerks.swap_gold(code, done)
+	return out
 
 
-## Czas badania technologii `code`: stały w jej epoce.
+## Czas badania technologii `code`: stały w jej epoce, razy TechTree.COST_FACTOR (S14, #39).
 func time_of(code: String) -> int:
-	return ResearchConfig.time_ms(TechTree.age(code))
+	return ResearchConfig.time_ms(TechTree.age(code)) * TechTree.cost_factor(code)
 
 
 ## Czy technologię można teraz zacząć badać w epoce `current_age` (bez sprawdzania surowców).

@@ -1,4 +1,4 @@
-# ADR 0054: Generałowie: 3 na epokę, generał ze sklepu za złoto, imię i portret
+# ADR 0055: Generałowie: 3 na epokę, generał ze sklepu za złoto, imię i portret
 
 - **Status:** przyjęty
 - **Data:** 2026-12-02

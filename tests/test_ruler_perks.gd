@@ -41,7 +41,7 @@ func _first(b: Battle, side: int, squad: int = 1) -> Battle.Fighter:
 
 
 func test_lines_are_technologies() -> bool:
-	assert_eq(RulerPerks.count(), 8, "8 stanów perka: 4 linie po 2 poziomy")
+	assert_eq(RulerPerks.count(), 14, "14 stanów perka: 4 linie po 3 poziomy i 2 perki zamiany (#39)")
 	assert_eq(RulerPerks.SLOTS, 1, "1 miejsce na perk z technologii")
 	assert_eq(RulerPerks.LINE_NAMES, ["Zdobywca", "Gospodarz grodu", "Gospodarny", "Ukochany władca"] as Array[String],
 			"linie")
@@ -57,11 +57,13 @@ func test_lines_are_technologies() -> bool:
 			assert_eq(RulerPerks.line_of(code), line, "%s w linii %d" % [code, line])
 			assert_eq(RulerPerks.line_of_perk(int(RulerPerks.LINE_PERKS[line][level])), line, "stan w linii")
 		assert_eq(TechTree.requires(codes[0] as String), [] as Array[String], "poziom 1 bez wymagań")
-		assert_eq(TechTree.requires(codes[1] as String), [codes[0] as String] as Array[String], "poziom 2 wymaga 1")
+		for level in range(1, codes.size()):
+			assert_eq(TechTree.requires(codes[level] as String), [codes[level - 1] as String] as Array[String],
+					"poziom %d wymaga poprzedniego" % (level + 1))
 	assert_eq(RulerPerks.line_of("A1"), -1, "zwykła technologia")
-	assert_eq(RulerPerks.tech_codes().size(), 8, "8 technologii perków")
+	assert_eq(RulerPerks.tech_codes().size(), 14, "12 technologii linii i 2 perki zamiany")
 	for p in RulerPerks.count():
-		assert_true(RulerPerks.line_of_perk(p) >= 0, "każdy stan w linii")
+		assert_true(RulerPerks.line_of_perk(p) >= 0 or RulerPerks.SWAP_PERKS.has(p), "każdy stan w linii albo zamiany")
 	return true
 
 
@@ -369,16 +371,16 @@ func test_panel_fits_screen() -> bool:
 	var r := Research.new()
 	r.done["A60"] = true
 	r.done["A61"] = true
-	for line in RulerPerks.LINES.size():
+	for line in RulerPanel.row_count():
 		var rect := RulerPanel.line_rect(view, line)
 		assert_true(rect.size.y >= 12, "wiersz co najmniej 12 px")
 		assert_true(rect.position.x >= 16 and rect.end.x <= view.x - 16, "wiersz z dala od krawędzi")
 		for research: Research in [Research.new(), r]:
 			var label := RulerPanel.row_label(research, line)
 			assert_true(PixelFont.text_width(label) <= int(RulerPanel.ROW_W) - 4, "„%s” mieści się" % label)
-	assert_eq(RulerPanel.row_label(r, 0), "Zdobywca A60 > A61: wybrana", "wybrana linia")
-	assert_eq(RulerPanel.row_label(r, 2), "Gospodarny G25 > G26: zablokowana", "inna linia zablokowana")
-	assert_eq(RulerPanel.row_label(Research.new(), 3), "Ukochany władca U14 > U15", "przed wyborem")
+	assert_eq(RulerPanel.row_label(r, 0), "Zdobywca A60 > A61 > A62: wybrana", "wybrana linia")
+	assert_eq(RulerPanel.row_label(r, 2), "Gospodarny G25 > G26 > G27: zablokowana", "inna linia zablokowana")
+	assert_eq(RulerPanel.row_label(Research.new(), 3), "Ukochany władca U14 > U15 > U16", "przed wyborem")
 	for p in RulerPerks.count():
 		for line: String in [RulerPanel.TECH_LINE % RulerPerks.NAMES[p], RulerPerks.DESC[p]]:
 			assert_true(PixelFont.text_width(line) <= int(RulerPanel.ROW_W), "„%s” mieści się" % line)
@@ -394,20 +396,27 @@ func test_panel_fits_screen() -> bool:
 	return true
 
 
-## Serwer (migracja *_ruler_perk_research.sql) liczy perk z badań tymi samymi liczbami co gra.
+## Serwer (migracja *_ruler_perk_research.sql) liczy perk z badań tymi samymi liczbami co gra (poziomy 1 i 2;
+## epokę III sprawdza tests/test_ruler_perks_age_three.gd).
 func test_server_constants_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("CONQUEROR = %d, LOOTER = %d, STEWARD = %d, THRIFTY = %d, BUILDER = %d, BELOVED = %d, STEWARD_2 = %d,\n-- BELOVED_2 = %d" % [
 			P.CONQUEROR, P.LOOTER, P.STEWARD, P.THRIFTY, P.BUILDER, P.BELOVED, P.STEWARD_2, P.BELOVED_2]), "numery stanów")
-	assert_true(sql.contains("LINES = %s" % JSON.stringify(RulerPerks.LINES).replace(",", ", ")), "linie w komentarzu")
-	assert_true(sql.contains("LINE_PERKS = %s" % str(RulerPerks.LINE_PERKS)), "stany linii w komentarzu")
+	# ta migracja zna poziomy 1 i 2; poziom 3 i perki zamiany są w *_ruler_perks_age_three.sql (#39)
+	var two_lines: Array = []
+	var two_perks: Array = []
+	for line in RulerPerks.LINES.size():
+		two_lines.append((RulerPerks.LINES[line] as Array).slice(0, 2))
+		two_perks.append((RulerPerks.LINE_PERKS[line] as Array).slice(0, 2))
+	assert_true(sql.contains("LINES = %s" % JSON.stringify(two_lines).replace(",", ", ")), "linie w komentarzu")
+	assert_true(sql.contains("LINE_PERKS = %s" % str(two_perks)), "stany linii w komentarzu")
 	var values: Array[String] = []
 	for line in RulerPerks.LINES.size():
 		values.append("('%s', '%s', %d, %d)" % [RulerPerks.LINES[line][0], RulerPerks.LINES[line][1],
 				RulerPerks.LINE_PERKS[line][0], RulerPerks.LINE_PERKS[line][1]])
 	assert_true(sql.contains("(values %s)" % ", ".join(values)), "linie w funkcji")
-	assert_true(sql.contains("check (attacker_ruler_perk between -1 and %d)" % (RulerPerks.count() - 1)), "zakres stanów")
+	assert_true(sql.contains("check (attacker_ruler_perk between -1 and %d)" % P.BELOVED_2), "zakres stanów poziomu 2")
 	assert_true(sql.contains("THRIFTY = %d, BUILDER = %d, THRIFTY_PRODUCTION_BONUS = %d" % [P.THRIFTY, P.BUILDER,
 			RulerPerks.THRIFTY_PRODUCTION_BONUS]), "Gospodarny w komentarzu")
 	assert_eq(sql.count("in (%d, %d)" % [P.THRIFTY, P.BUILDER]), 3, "Gospodarny w produkcji i limicie żywności")

@@ -16,6 +16,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 - Złoto to czwarty surowiec: 50 na start, łup z PvP, nagrody za boty (`20 + 10 × bot_idx`, [[ADR/0015-postep-kampanii-botow-na-serwerze|ADR 0015]]), fale PvE (razem 125, raz na konto, [[ADR/0024-fale-pve-limit-ekonomiczny|ADR 0024]]), darmowe oferty w Targu (do 100 na ofertę, [[ADR/0014-sklep-darmowe-oferty-z-odnowieniem|ADR 0014]]) i poczta władcy (do 500, [[ADR/0025-poczta-wladcy|ADR 0025]]).
 - Złoto nie ma limitu magazynu i w MVP nie produkuje go żaden budynek. Wytwórcy (łańcuch towarów) go nie zużywają ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]).
 - Zmiana doktryny zamku S5 kosztuje 100 zł, pierwszy wybór jest darmowy ([[ADR/0047-doktryny-zamku-s5|ADR 0047]]).
+- Zamiana perka władcy z linii na perk z S14 (A63 albo O29) kosztuje 500 zł raz; bez perka z linii jest darmowa ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]]).
 - Jedyny wydatek to rekrutacja i awans generałów (50 / 80 / 150, tymczasowe, [[Władca i generałowie]]). Żołnierze nie kosztują złota ([[Balans]]).
 - Serwer pilnuje pokrycia złota (`private.ruler_gold_left`): zapis zamku z większą ilością złota, niż dały źródła zapisane na serwerze, dostaje odmowę `gold_unbacked`. Po „Zacznij od nowa” źródła liczą się od resetu zamku, a złoto sprzed niego przepada ([[ADR/0050-reset-zamku-na-serwerze|ADR 0050]]).
 
@@ -52,12 +53,13 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Wydatek | Koszt (wstępny) | Granice |
 | --- | --- | --- |
 | Szkolenie generałów | rekrutacja 50, poziom 2: 80, poziom 3: 150, poziomy 4 i 5: np. 300 i 500 | do awansu potrzebne też PD z bitew; złoto bez PD nic nie daje |
-| Generał ze sklepu | 1 na epokę, cena w złocie z panelu admina | działa jak zwykły generał i zajmuje miejsce w limicie 3 ([[ADR/0054-generalowie-plan-epok-i-general-ze-sklepu\|ADR 0054]]) |
+| Generał ze sklepu | 1 na epokę, cena w złocie z panelu admina | działa jak zwykły generał i zajmuje miejsce w limicie 3 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu\|ADR 0055]]) |
 | Skrócenie budowy, badania, szkolenia | 1 zł za każde rozpoczęte 5 min do 1 h, potem 1 zł za 10 min; dokończenie od razu po cenie pozostałego czasu | dzienny limit, np. 24 h skróconego czasu; wymagań nie omija |
 | Ukryte technologie | badanie: złoto (np. 100–300 w epokach I–II) plus surowce | sidegrade, bez ★, nie liczy się do przejścia epoki |
 | Jednostki za złoto | odblokowanie raz za złoto; rekrutacja dalej za surowce i towary | w limicie miejsc armii, profil inny, nie silniejszy |
 | Perki | wybór albo zmiana perka dodatkowego generała (poziom 3 i 5), np. 50 | perk władcy z technologii zostaje wyborem na stałe ([[ADR/0002-perki-wladcy-z-technologii\|ADR 0002]]) |
 | Dodatkowe miejsca kolejki budowy | 100, potem każde +25%: 100, 125, 156, 195, razem 576 (TYMCZASOWE) | najwyżej 4 miejsca czekające (kolejka 4 → 8), na stałe, od epoki I; serwer odejmuje je od pokrycia złota ([[ADR/0042-miejsca-kolejki-budowy-za-zloto\|ADR 0042]]) |
+| Zamiana perka władcy | 500 zł, raz (TYMCZASOWE) | tylko z S14 (koszt ×3), na A63 albo O29; serwer odejmuje ją od pokrycia złota ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana\|ADR 0054]]) |
 | Utrzymanie machin | małe 1 zł na dobę (Taran, Kot, Balista, Perriera), duże 3 zł (Mangonela, Trebusz, Wieża oblężnicza) | liczy serwer przy zapisie zamku; bez długu: nieopłacona machina nie idzie do ataku ([[ADR/0045-utrzymanie-machin-w-zlocie\|ADR 0045]], #535) |
 | Kosmetyka | sztandary, kolory dachów i murów, portrety | bez statystyk |
 
@@ -110,7 +112,7 @@ Propozycja:
 - [ ] Czy skracanie czasu ma dzienny limit i czy działa na przebudowę Dworu przy przejściu epoki?
 - [ ] Ile ukrytych technologii na epokę i czy da się je odkryć bez złota, np. osiągnięciem?
 - [ ] Jednostki za złoto: osobne jednostki czy warianty istniejących z innym profilem?
-- [ ] Perki za złoto: tylko generałowie czy też władca? Zmiana linii perka władcy łamie [[ADR/0002-perki-wladcy-z-technologii|ADR 0002]] (wybór na stałe).
+- [x] Perki za złoto: władca raz, przez zamianę na perk z S14 za 500 zł ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]]); linii nie da się zmienić.
 - [ ] Kosmetyka za złoto: [[Roadmapa do 1.0]] mówi dziś, że kosmetyki się nie kupuje. Zmieniamy?
 - [ ] Ceny paczek, karta miesięczna i bonus za pierwszy zakup.
 - [ ] Zwrot zakupu, gdy złoto jest już wydane: saldo na minus czy blokada wydatków?
