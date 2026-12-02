@@ -16,7 +16,8 @@ extends RefCounted
 ## Działają już efekty, które mają w grze na co wpłynąć (PRODUCTION_BONUS, bitwa, jednostki, budynki).
 ## O1, G1 i A7 są warunkami przejścia I → II (Ages.TRANSITION_TECHS, #34), a G6 przejścia II → III (ADR 0022).
 ## Zwiad S1/S3 działa od #28 (Scouting). S5 Doktryna (#107, ADR 0047) daje wybór doktryny zamku (CastleDoctrine);
-## to zwykła technologia epoki III, nie jedna z DOCTRINES.
+## to zwykła technologia epoki III, nie jedna z DOCTRINES. Perki władcy epoki III (#39, ADR 0054): poziom 3 linii
+## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -60,12 +61,16 @@ const TECHS: Array = [
 	["A30", "Sztuka minierska", Branch.ATTACK, 2, false, ["A6"], "jednostka Górnik, manewr Podkop"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "perk władcy: +10% obrażeń w ataku, wyklucza inne perki"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "perk władcy: Zdobywca i +15% łupu z PvP"],
+	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "perk władcy: Łupieżca i machiny +15% HP w ataku"],
+	["A63", "Wódz-uzdrowiciel", Branch.ATTACK, 2, false, ["S14"], "perk władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana perka za 500 zł"],
 	["O1", "Sypanie kopców", Branch.DEFENSE, 0, true, [], "budynek Kopiec, warunek przejścia I → II"],
 	["O2", "Zaostrzone pale", Branch.DEFENSE, 0, false, [], "palisada +20% wytrzymałości, budynek Komenda umocnień"],
 	["O3", "Fosa z kolcami", Branch.DEFENSE, 0, false, ["O2"], "sucha fosa rani wrogów"],
 	["O25", "Wysunięte straże", Branch.DEFENSE, 0, false, [], "strefa obrony +1 kratka na poziom"],
 	["O23", "Gospodarz grodu", Branch.DEFENSE, 0, false, [], "perk władcy: budynki +10% wytrzymałości, wyklucza inne perki"],
 	["O24", "Gospodarz grodu II", Branch.DEFENSE, 1, false, ["O23"], "perk władcy: budynki +15% wytrzymałości"],
+	["O28", "Gospodarz grodu III", Branch.DEFENSE, 2, false, ["O24"], "perk władcy: budynki +20% wytrzymałości"],
+	["O29", "Pan na zamku", Branch.DEFENSE, 2, false, ["S14"], "perk władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana perka za 500 zł"],
 	["O5", "Hurdycje", Branch.DEFENSE, 1, false, ["O1"], "drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał"],
 	["O6", "Blanki i krenelaż", Branch.DEFENSE, 2, false, ["G6"], "obrońcy na stanowisku -25% obrażeń od strzał"],
 	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "nowa brama, zamyka się podczas ataku (efekt wkrótce)"],
@@ -88,16 +93,19 @@ const TECHS: Array = [
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "perk władcy: +10% produkcji, wyklucza inne perki"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "perk władcy: Gospodarny i budowa -10% czasu"],
+	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "perk władcy: Budowniczy i +10% złota z botów i fal PvE"],
 	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi"],
 	["U2", "Zielarstwo", Branch.UTILITY, 0, false, [], "10% rannych wraca do służby po bitwie (efekt wkrótce)"],
 	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "budynek Kaplica, +10 morale (efekt wkrótce)"],
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik (efekt wkrótce)"],
 	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "perk władcy: +10 morale załogi, wyklucza inne perki"],
 	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "perk władcy: +15 morale załogi"],
+	["U16", "Ukochany władca III", Branch.UTILITY, 2, false, ["U15"], "perk władcy: +20 morale załogi"],
 	["S1", "Tropiciele", Branch.SPECIAL, 0, false, [], "budynek Chata tropicieli, jednostka Tropiciel, zwiad odsłania 20% zamku przeciwnika"],
 	["S2", "Ogniska sygnałowe", Branch.SPECIAL, 0, false, [], "budynek Wieża sygnałowa"],
 	["S3", "Dom zwiadowców", Branch.SPECIAL, 1, false, ["S1"], "Chata tropicieli staje się Domem zwiadowców, jednostka Zwiadowca, zwiad +10% zasięgu i szansy"],
 	["S5", "Doktryna", Branch.SPECIAL, 2, false, ["S3"], "doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka"],
+	["S14", "Kancelaria władcy", Branch.SPECIAL, 2, false, ["S5"], "pozwala zamienić perk władcy na silniejszy: A63 albo O29"],
 ]
 
 ## Doktryny: technologie, których cały efekt to premia liczbowa (procent ataku, zasięgu, produkcji albo
@@ -113,6 +121,10 @@ const DOCTRINE_LEVEL_PERCENT := 5
 ## Najwyższy poziom doktryny w epoce zamku (indeks = epoka): w epoce I 3, w epoce II 5; epoka III
 ## bez wpisu bierze ostatni (5), jak serwer (`private.doctrine_max_level`).
 const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5]
+
+## Technologie droższe od zwykłych w swojej epoce (#39, ADR 0054): kod → mnożnik kosztu i czasu.
+## S14 Kancelaria władcy kosztuje i trwa 3 razy dłużej niż zwykła technologia epoki III.
+const COST_FACTOR := {"S14": 3}
 
 ## Efekty, które już działają: kod → [surowiec (EconomyConfig.Res), premia do produkcji w %].
 const PRODUCTION_BONUS := {
@@ -174,6 +186,11 @@ static func requires(code: String) -> Array[String]:
 	if row.size() > 0:
 		out.assign(row[5] as Array)
 	return out
+
+
+## Mnożnik kosztu i czasu technologii (COST_FACTOR); zwykła technologia ma 1.
+static func cost_factor(code: String) -> int:
+	return int(COST_FACTOR.get(code, 1))
 
 
 ## Efekt technologii słowami, jak w notatce.

@@ -419,6 +419,10 @@ func set_ruler_perk(side: int, perk: int) -> void:
 	if side != Side.ATTACKER or not RulerPerks.is_known(perk) or ruler_perks.has(side):
 		return
 	ruler_perks[side] = perk
+	# Oblegający (#39): machiny stoją już na polu, więc dostają nową pełną wytrzymałość
+	for f in fighters:
+		if f.side == side and f.alive() and RulerPerks.attacker_hp_percent(f.unit, perk) != 100:
+			f.hp = max_hp_of(f)
 
 
 ## Doktryna zamku atakującego (#107, CastleDoctrine.Doctrine; z serwera przy ataku). Wołać po create
@@ -457,6 +461,15 @@ func ruler_perk_is(side: int, perk: int) -> bool:
 ## Stan perka władcy strony `side` (RulerPerks.Perk).
 func ruler_perk(side: int) -> int:
 	return int(ruler_perks.get(side, RulerPerks.Perk.NONE))
+
+
+## Wódz-uzdrowiciel (#39): każda żywa jednostka atakującego odzyskuje część wytrzymałości, do pełnej,
+## w stałej kolejności jednostek.
+func _heal_attackers() -> void:
+	for f in fighters:
+		if f.side == Side.ATTACKER and f.alive():
+			var full := max_hp_of(f)
+			f.hp = mini(full, f.hp + RulerPerks.heal_amount(full))
 
 
 ## Zdobywca (#32, oba poziomy linii): +10% obrażeń wszystkich oddziałów atakującego, w jednostki i w budynki.
@@ -576,6 +589,8 @@ func step() -> void:
 		_traps_act()
 	if not moat.is_empty() and tick % BattleConfig.TICK_HZ == 0 and has_tech(Side.DEFENDER, "O3"):
 		_moat_spikes()
+	if tick % (RulerPerks.HEALER_EVERY_S * BattleConfig.TICK_HZ) == 0 and RulerPerks.heals(ruler_perk(Side.ATTACKER)):
+		_heal_attackers()
 	for id: int in structures:
 		var s := structures[id]
 		if s.hp > 0 and (BuildingTypes.is_tower(s.kind) \
@@ -829,12 +844,16 @@ func _setup_astar() -> void:
 ## sąsiednie posterunki nie stawiają ludzi na sobie. Z jednym punktem wynik jest taki jak dawniej.
 ## Jednostka z posterunku dostaje kratkę wycofania przy `at` (pod donżonem), reszta wycofuje się tam,
 ## gdzie stanęła.
-## Pełna wytrzymałość jednostki: z rodzaju, a w garnizonie Dworu (#81) z premią.
+## Pełna wytrzymałość jednostki: z rodzaju, a w garnizonie Dworu (#81) z premią. Machiny atakującego
+## z Oblegającym (#39) mają +15%.
 func max_hp_of(f: Fighter) -> int:
 	var hp := UnitTypes.hp(f.unit)
 	if f.side == Side.DEFENDER and garrison.has(f.squad):
 		@warning_ignore("integer_division")
 		hp = hp * BattleConfig.GARRISON_HP_PERCENT / 100
+	if f.side == Side.ATTACKER:
+		@warning_ignore("integer_division")
+		hp = hp * RulerPerks.attacker_hp_percent(f.unit, ruler_perk(Side.ATTACKER)) / 100
 	return hp
 
 
