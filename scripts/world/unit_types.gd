@@ -112,9 +112,8 @@ const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 
-## Ewolucje (#466, ADR 0038): stara jednostka → następca. Gdy następcę da się szkolić (jego epoka
-## i technologia), starej nie da się już szkolić, a następca zajmuje jej kafelek w budynku.
-## Wyszkolone stare jednostki zostają w armii. Tylko w kliencie: serwer starszej nie odrzuca.
+## Ewolucje (#466, ADR 0038): stara jednostka → następca. Następca stoi na liście budynku zaraz
+## za starą jednostką, a starą da się dalej szkolić, także po odblokowaniu następcy (#663, ADR 0062).
 ## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.ARCHER: Unit.REFLEX_ARCHER,

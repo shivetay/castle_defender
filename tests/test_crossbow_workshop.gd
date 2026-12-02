@@ -66,7 +66,7 @@ func test_building() -> bool:
 	assert_true(BuildingTypes.has_levels(K.CROSSBOW_WORKSHOP), "ulepsza się")
 	assert_eq(BuildConfig.required_tech(K.CROSSBOW_WORKSHOP), "A8", "warsztat po A8")
 	assert_true(TechTree.effect("A8").begins_with("budynek Warsztat kuszniczy"), "A8 odblokowuje warsztat")
-	assert_eq(TechTree.effect("A8"), "budynek Warsztat kuszniczy, jednostka Pawężnik (zastępuje Tarczownika), jednostka Kusznik",
+	assert_eq(TechTree.effect("A8"), "budynek Warsztat kuszniczy, jednostka Pawężnik (następca Tarczownika), jednostka Kusznik",
 			"opis A8 (Pawężnik od #466, Kusznik od #467)")
 	assert_eq(BuildConfig.BASE_COST[K.CROSSBOW_WORKSHOP], [100, 60, 30, 0], "koszt bazowy")
 	assert_eq(BuildConfig.cost(K.CROSSBOW_WORKSHOP, 11), [3200, 1920, 960, 0] as Array[int], "koszt III.1")
