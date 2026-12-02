@@ -578,7 +578,7 @@ func step() -> void:
 		_moat_spikes()
 	for id: int in structures:
 		var s := structures[id]
-		if s.hp > 0 and (s.kind == BuildingTypes.Kind.TOWER \
+		if s.hp > 0 and (BuildingTypes.is_tower(s.kind) \
 				or (s.kind == BuildingTypes.Kind.KEEP and keep_manned(s))):
 			_tower_act(s)
 		if s.hp > 0 and s.burning > 0:
@@ -937,7 +937,7 @@ func _wall_station(side: int, squad: int, unit: int, anchor: Vector2i) -> bool:
 	var task: int = defence[squad].task
 	if cls == RecruitmentConfig.UnitClass.RANGED:
 		return (task == DefensePlan.Task.HOLD or task == DefensePlan.Task.WALL or task == DefensePlan.Task.RETREAT) \
-				and (BuildingTypes.is_wall_line(s.kind) or s.kind == BuildingTypes.Kind.TOWER or s.kind == BuildingTypes.Kind.MOUND)
+				and (BuildingTypes.is_wall_line(s.kind) or BuildingTypes.is_tower(s.kind) or s.kind == BuildingTypes.Kind.MOUND)
 	return (task == DefensePlan.Task.WALL or task == DefensePlan.Task.RETREAT) and BuildingTypes.is_wall(s.kind) \
 			and (cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY)
 
@@ -968,7 +968,7 @@ func _keep_station(side: int, squad: int, unit: int, anchor: Vector2i, home: Vec
 ## w stałej kolejności N, E, S, W.
 func _wall_line(start: Vector2i) -> Array:
 	var st := _structure_at(start)
-	if st != null and (st.kind == BuildingTypes.Kind.TOWER or st.kind == BuildingTypes.Kind.KEEP \
+	if st != null and (BuildingTypes.is_tower(st.kind) or st.kind == BuildingTypes.Kind.KEEP \
 			or st.kind == BuildingTypes.Kind.MOUND):
 		var cells: Array = []
 		for y in range(st.rect.position.y, st.rect.end.y):
@@ -2349,7 +2349,7 @@ func _fence(c: Vector2i) -> bool:
 	if not _terrain.is_walkable(c) or obstacles.has(c):
 		return true
 	var s := _structure_at(c)
-	return s != null and (_breach_kind(s.kind) or s.kind == BuildingTypes.Kind.TOWER)
+	return s != null and (_breach_kind(s.kind) or BuildingTypes.is_tower(s.kind))
 
 
 ## Mury upadły (raz na bitwę): pierwszy wyłom albo atakujący (nie wycofany, nie Wóz) na kratce wewnątrz murów.
@@ -2810,7 +2810,7 @@ func _on_keep(f: Fighter) -> bool:
 ## Dodatkowy zasięg strzelca na stanowisku z budynku `kind`: z wieży i donżonu dalej niż z muru (#232).
 ## Kopiec (#35, decyzja właścicielki) daje tyle co mur: +1.
 static func station_range_bonus(kind: int) -> int:
-	if kind == BuildingTypes.Kind.TOWER or kind == BuildingTypes.Kind.KEEP:
+	if BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.KEEP:
 		return BattleConfig.TOWER_STATION_RANGE_BONUS
 	return BattleConfig.WALL_RANGE_BONUS
 
@@ -3118,11 +3118,15 @@ func _tower_act(s: Structure) -> void:
 	var cx := (s.rect.position.x * 2 + s.rect.size.x) * BattleConfig.SUB / 2
 	var cy := (s.rect.position.y * 2 + s.rect.size.y) * BattleConfig.SUB / 2
 	var r := tower_range(s) * BattleConfig.SUB
-	# najbliższy w zasięgu, a z priorytetem (#20) najbliższy z wybranej grupy, jeśli jest
+	# najbliższy w zasięgu, a z priorytetem (#20) najbliższy z wybranej grupy, jeśli jest; Baszta okrągła (#444)
+	# bez celu z priorytetu bierze najbliższego wroga pod murem (brak martwego pola)
+	var flank := s.kind == BuildingTypes.Kind.ROUND_TOWER
 	var best: Fighter = null
 	var best_d := 0
 	var pref: Fighter = null
 	var pref_d := 0
+	var foot: Fighter = null
+	var foot_d := 0
 	for f in fighters:
 		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0:
 			continue
@@ -3135,8 +3139,13 @@ func _tower_act(s: Structure) -> void:
 		if _tower_prefers(f) and (pref == null or d < pref_d):
 			pref = f
 			pref_d = d
+		if flank and (foot == null or d < foot_d) and under_wall(f):
+			foot = f
+			foot_d = d
 	if pref != null:
 		best = pref
+	elif foot != null:
+		best = foot
 	if best == null:
 		return
 	if not _covers.is_empty():
@@ -3158,7 +3167,22 @@ func _tower_act(s: Structure) -> void:
 	_record(Fx.SHOT, FX_TOWER, cx, cy, best.x, best.y)
 
 
-## Zasięg strzału wieży drewnianej albo obsadzonego donżonu w kratkach: TOWER_RANGE plus premia
+## Czy atakujący `f` stoi pod murem (#444): jego kratka styka się bokiem albo po skosie z żywym odcinkiem muru,
+## bramą albo basztą. Tak stoją górnicy, piechota przy drabinie i Wieży oblężniczej oraz Taran przy bramie.
+## Tych najpierw bije Baszta okrągła (ogień flankujący).
+func under_wall(f: Fighter) -> bool:
+	var c := f.cell()
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			if dx == 0 and dy == 0:
+				continue
+			var st := _structure_at(c + Vector2i(dx, dy))
+			if st != null and (_breach_kind(st.kind) or BuildingTypes.is_tower(st.kind)):
+				return true
+	return false
+
+
+## Zasięg strzału baszty (is_tower) albo obsadzonego donżonu w kratkach: TOWER_RANGE plus premia
 ## od żywego Kopca, który styka się z nią bokiem (#35). Z kilku Kopców liczy się najwyższa premia.
 func tower_range(s: Structure) -> int:
 	var bonus := 0
@@ -3180,7 +3204,7 @@ static func touches_side(a: Rect2i, b: Rect2i) -> bool:
 func _link_mounds() -> void:
 	for id: int in structures:
 		var s := structures[id]
-		if s.kind != BuildingTypes.Kind.TOWER and s.kind != BuildingTypes.Kind.KEEP:
+		if not BuildingTypes.is_tower(s.kind) and s.kind != BuildingTypes.Kind.KEEP:
 			continue
 		var near: Array = []
 		for mid: int in structures:

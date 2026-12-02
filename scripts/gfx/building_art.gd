@@ -40,18 +40,19 @@ enum Lean { NONE, NORTH, EAST, SOUTH, WEST }
 ## donżon, wieża, brama, pole lnu, umocnienia i budynki z #35 mają własny kształt).
 static func can_lean(kind: int) -> bool:
 	return not (BuildingTypes.is_wall_line(kind) or kind in [
-			BuildingTypes.Kind.GATE, BuildingTypes.Kind.TOWER, BuildingTypes.Kind.MANOR, BuildingTypes.Kind.KEEP,
+			BuildingTypes.Kind.GATE, BuildingTypes.Kind.TOWER, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.MANOR,
+			BuildingTypes.Kind.KEEP,
 			BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.WATCHTOWER] or has_own_art(kind))
 
 
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
-## i wytwórcy epoki III z #462–#465 oraz Fosa wodna z #446 (AgeIiiBuildingArt).
+## i wytwórcy epoki III z #462–#465 oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
 static func has_own_art(kind: int) -> bool:
 	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
 			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
-			BuildingTypes.Kind.CROSSBOW_WORKSHOP]
+			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -955,11 +956,11 @@ static func _draw_site(img: Image, kind: int, mask: int) -> void:
 		PixelCanvas.log_pile(img, Rect2i(lot.position.x + 2, lot.end.y - 4, 4, 2))
 
 
-## Czy budynek dostaje obrys i światło (#150). Umocnienia, brama i wieża łączą się z sąsiednimi
+## Czy budynek dostaje obrys i światło (#150). Umocnienia, brama i baszty (is_tower) łączą się z sąsiednimi
 ## odcinkami muru, więc obrys rysowałby kreskę na styku: one go nie mają. Fosa sucha (#35) i wodna (#446) też nie,
 ## bo sąsiednie odcinki fosy tworzą jeden rów.
 static func has_outline(kind: int) -> bool:
-	return not (BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER
+	return not (BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind)
 			or BuildingTypes.is_moat(kind))
 
 
@@ -1033,7 +1034,7 @@ static func shadow_offset(kind: int) -> Vector2i:
 	if BuildingTypes.is_wall_line(kind) or kind in [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MARKET]:
 		return Vector2i(1, 1)
-	if kind in [BuildingTypes.Kind.TOWER, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.WATCHTOWER,
+	if BuildingTypes.is_tower(kind) or kind in [BuildingTypes.Kind.KEEP, BuildingTypes.Kind.WATCHTOWER,
 			BuildingTypes.Kind.SIGNAL_TOWER]:
 		return Vector2i(3, 3)
 	return Vector2i(2, 2)

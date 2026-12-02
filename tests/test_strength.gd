@@ -151,8 +151,8 @@ func test_bot_defense() -> bool:
 
 const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_strength.sql"
 ## Najnowsza wersja `private.defense_strength` z umocnieniami (#389: Pomost strzelecki, ADR 0043; od #468 z Puklerznikiem,
-## od #105 z inżynierią).
-const FORTS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
+## od #105 z inżynierią, od #444 z Basztą okrągłą).
+const FORTS_MIGRATION := "res://supabase/migrations/20261202130000_round_tower.sql"
 ## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
 const UNITS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
@@ -202,11 +202,11 @@ func test_server_weights_match_game() -> bool:
 	assert_true(sql.contains("TRAP_POWER = " + traps) and sql.contains("array" + traps), "siła pułapek")
 	var forts_sql := FileAccess.get_file_as_string(FORTS_MIGRATION)
 	assert_true(forts_sql.contains("FORT_POWER = " + forts) and forts_sql.contains("array" + forts), "siła umocnień")
-	assert_eq(Strength.FORTS, [K.RAMPART, K.PALISADE, K.GATE, K.TOWER, K.PLATFORM] as Array[int],
-			"umocnienia 0..3 i Pomost 40 jak w SQL")
-	assert_true(K.RAMPART == 0 and K.TOWER == 3 and K.PLATFORM == 40
-			and forts_sql.contains("(b.kind between 0 and 3 or b.kind = 40)"), "rodzaje umocnień w SQL")
-	assert_true(forts_sql.contains("fort_power[(case when b.kind = 40 then 4 else b.kind end) * %d + least(b.lv, %d)]" % [
+	assert_eq(Strength.FORTS, [K.RAMPART, K.PALISADE, K.GATE, K.TOWER, K.PLATFORM, K.ROUND_TOWER] as Array[int],
+			"umocnienia 0..3, Pomost 40 i Baszta okrągła 41 jak w SQL")
+	assert_true(K.RAMPART == 0 and K.TOWER == 3 and K.PLATFORM == 40 and K.ROUND_TOWER == 41
+			and forts_sql.contains("(b.kind between 0 and 3 or b.kind in (40, 41))"), "rodzaje umocnień w SQL")
+	assert_true(forts_sql.contains("fort_power[(case when b.kind = 40 then 4 when b.kind = 41 then 5 else b.kind end) * %d + least(b.lv, %d)]" % [
 			BattleConfig.LEVEL_HP_PERCENT.size(), BattleConfig.LEVEL_HP_PERCENT.size()]), "poziomy w tablicy umocnień")
 	assert_true(forts_sql.contains("array" + unit) and forts_sql.contains("array" + garrison)
 			and forts_sql.contains("array" + traps) and forts_sql.contains("array" + forts),
