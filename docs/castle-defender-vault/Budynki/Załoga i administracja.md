@@ -7,7 +7,7 @@
 | Dom drużyny | I | rekrutacja piechoty ciężkiej |
 | Strzelnica | I | rekrutacja strzelców (od V broń palna w Arsenale) |
 | Stajnia (przeniesiona z II) | I | konie, rekrutacja konnicy, wypad konnicy |
-| Kaplica | II | morale, od epoki III Cyrulik |
+| Kapliczka (od poziomu 6 Kaplica) | I | morale załogi +1 za poziom (najwyżej +10), 1×1, po U1; Kaplica po U3 ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]], #391); od epoki III Cyrulik |
 | Szpital | IV | leczenie załogi |
 | Arsenał | V | strzelcy z bronią palną, kanonierzy, Strzelec wyborowy |
 | Sztab / kwatera komendanta | VI | aktywne rozkazy w czasie oblężenia |

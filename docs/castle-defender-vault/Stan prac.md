@@ -73,6 +73,13 @@ kamieniami milowymi.
   od serwera (#427) leczenie liczy serwer (procent z zamku przy starcie ataku). Migracja `wounded_return` + pgTAP;
   wgranie w dniu wydania (za zgodą właścicielki). U7, U11 i G17 osobno.
 
+### 02.12.2026 — Kapliczka i Kaplica
+
+- **Kapliczka / Kaplica** (#391, [[ADR/0059-kapliczka-i-kaplica-morale-zalogi|ADR 0059]], gałąź
+  `feat/kaplica-morale-zalogi`): kratka 1×1 po U1, od poziomu 6 (po U3) Kaplica. Załoga dostaje na start bitwy
+  +1 morale za poziom (najwyżej +10), U3 osobno +10. Migracja `chapel` + pgTAP; wgranie przed wydaniem (za zgodą
+  właścicielki), nowy `sim_version`.
+
 Starsza chronologia (12–23.11): etapy 1–11 jak w historii git / CHANGELOG — nie powtarzana tu w całości.
 Wcześniej: backend PvP, zwiad, epoka II (mechanika #261), utrzymanie Ży (#247), generałowie (#273).
 

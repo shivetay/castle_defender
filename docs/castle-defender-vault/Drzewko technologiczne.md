@@ -9,7 +9,7 @@
 - Koszt i czas badań rosną jak budowa (ok. 1,6× koszt i 2× czas na każdą kolejną technologię w epoce).
 - Kolumna „Wymaga” podaje kody technologii, które trzeba zbadać wcześniej. Technologii z wyższej epoki nie da się badać przed przejściem do niej ani bez odblokowanych prerequisite / blokujących. Technologia z wyższej epoki jest w grze ukryta do przejścia, także po zbadaniu wymagań; zbadana zostaje widoczna ([[ADR/0052-widocznosc-tresci-do-epoki-gracza|ADR 0052]], #562).
 - Morale (0–100) wpływa na bitwę: przy morale poniżej 30 oddział wycofuje się sam, powyżej 80 dostaje +10% obrażeń.
-- W grze (#461): G22, G23, A48–A51, A8, U13, U2 i U3 są w drzewku z epoką i wymaganiami z tej notatki, ale bez efektów (opis z dopiskiem „efekt wkrótce”); budynki, jednostki, żelazo i morale (U3, #391) wejdą w osobnych ticketach. Od #108 U2 działa: po ataku (bot, PvP) i obronie przed falą 10% poległych wraca do swojego oddziału, w dół osobno w każdym oddziale, bez zwiadu; przy stratach od serwera leczenie liczy serwer ([[ADR/0058-ranni-po-bitwie-zielarstwo|ADR 0058]]). Od #462 G22 odblokowuje Węglarza, a G23 Kopalnię rudy (żelazo jako towar w zbrojowni). Od #463 A48 odblokowuje Kuźnię (miecze i halabardy z żelaza). Od #466 A8 odblokowuje Pawężnika, a A23 Halabarda (wymaga A8) jest w drzewku i odblokowuje Halabardnika; obaj zastępują w rekrutacji Tarczownika i Drużynnika ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]]). Od #467 A8 odblokowuje też Kusznika, a A47 zastępuje Łucznika Strzelcem z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]]). Od #468 A50 odblokowuje Puklerznika w Koszarach ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]]).
+- W grze (#461): G22, G23, A48–A51, A8, U13, U2 i U3 są w drzewku z epoką i wymaganiami z tej notatki, ale bez efektów (opis z dopiskiem „efekt wkrótce”); budynki, jednostki i żelazo wejdą w osobnych ticketach. Od #391 U3 działa: +10 morale załogi i przebudowa Kapliczki (U1) na Kaplicę ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi|ADR 0059]]). Od #108 U2 działa: po ataku (bot, PvP) i obronie przed falą 10% poległych wraca do swojego oddziału, w dół osobno w każdym oddziale, bez zwiadu; przy stratach od serwera leczenie liczy serwer ([[ADR/0058-ranni-po-bitwie-zielarstwo|ADR 0058]]). Od #462 G22 odblokowuje Węglarza, a G23 Kopalnię rudy (żelazo jako towar w zbrojowni). Od #463 A48 odblokowuje Kuźnię (miecze i halabardy z żelaza). Od #466 A8 odblokowuje Pawężnika, a A23 Halabarda (wymaga A8) jest w drzewku i odblokowuje Halabardnika; obaj zastępują w rekrutacji Tarczownika i Drużynnika ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]]). Od #467 A8 odblokowuje też Kusznika, a A47 zastępuje Łucznika Strzelcem z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]]). Od #468 A50 odblokowuje Puklerznika w Koszarach ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]]).
 
 ## Atak (A)
 
@@ -151,10 +151,10 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 
 | Kod | Technologia | Epoka | Efekt | Wymaga |
 | --- | --- | --- | --- | --- |
-| U1 | Wiec grodowy | I | +5 morale załogi | — |
+| U1 | Wiec grodowy | I | +5 morale załogi, budynek Kapliczka ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]]) | — |
 | U2 | Zielarstwo | I | 10% rannych wraca do służby po bitwie (w dół, per oddział, [[ADR/0058-ranni-po-bitwie-zielarstwo|ADR 0058]]) | — |
 | U13 | Zielarnia | III | budynek Zielarnia, jednostka Cyrulik | U2, U3 |
-| U3 | Wiara | II | budynek Kaplica, +10 morale | U1 |
+| U3 | Wiara | II | +10 morale załogi, Kapliczka staje się Kaplicą ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]]) | U1 |
 | U4 | Rogi bojowe | II | zadania obrony reagują 20% szybciej | U1 |
 | U5 | Kodeks rycerski | III | morale załogi nie spada poniżej 40 | U3 |
 | U6 | Drugi plac budowy | III | 2 budowy jednocześnie | U4 |
