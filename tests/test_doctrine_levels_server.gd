@@ -9,7 +9,7 @@ const ATTACK_MIGRATION := "res://supabase/migrations/20261126065756_attack_doctr
 ## Najnowsza lista doktryn z poziomami (`private.research_leveled`, od #342 z O25).
 const LEVELED_MIGRATION := "res://supabase/migrations/20261127071313_defense_reach.sql"
 ## Najnowszy czas poziomów doktryn (`private.research_level_need_ms`, od #442 z epoką III).
-const TIME_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
+const TIME_MIGRATION := "res://supabase/migrations/20261202170000_age_four_balance.sql"
 
 
 func _sql() -> String:
@@ -35,10 +35,12 @@ func test_constants_match_game() -> bool:
 		for n in range(2, TechTree.max_level_any(code) + 1):
 			assert_true(attack.contains("'%s:%d'" % [code, n]), "%s:%d w ograniczeniu kolumny" % [code, n])
 	assert_true(attack.contains("cardinality(attacker_techs) <= %d" % (3 + 2)), "najwyżej 3 kody i 2 poziomy")
-	assert_true(sql.contains("DOCTRINE_MAX_LEVEL = %s" % str(TechTree.DOCTRINE_MAX_LEVEL)), "limity epok w komentarzu")
-	assert_eq(TechTree.DOCTRINE_MAX_LEVEL.size(), 2, "dwie epoki, jak least(..., 1) w funkcji")
-	assert_true(sql.contains("select (array[%d, %d])[least(" % [TechTree.DOCTRINE_MAX_LEVEL[0], TechTree.DOCTRINE_MAX_LEVEL[1]]),
-			"limity epok w funkcji")
+	# najnowsza wersja `private.doctrine_max_level` (#607): wpis na każdą epokę
+	var latest := FileAccess.get_file_as_string(TIME_MIGRATION)
+	assert_true(latest.contains("DOCTRINE_MAX_LEVEL = %s" % str(TechTree.DOCTRINE_MAX_LEVEL)), "limity epok w komentarzu")
+	assert_eq(TechTree.DOCTRINE_MAX_LEVEL.size(), Ages.COUNT, "wpis na epokę, jak least(..., COUNT - 1) w funkcji")
+	assert_true(latest.contains("select (array%s)[least(greatest(coalesce(p_age, 0), 0), %d) + 1]" % [
+			str(TechTree.DOCTRINE_MAX_LEVEL), Ages.COUNT - 1]), "limity epok w funkcji")
 	assert_true(sql.contains("least(greatest((p_castle -> 'research' -> 'levels' ->> p_code)::numeric::integer, 1), %d)"
 			% TechTree.DOCTRINE_MAX_LEVEL.max()), "najwyższy poziom w tech_level")
 	var step := TechTree.DOCTRINE_LEVEL_PERCENT

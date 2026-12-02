@@ -90,22 +90,25 @@ const FIRST_AGE := {
 	K.WATER_MOAT: 2, K.ROUND_TOWER: 2,
 }
 ## Koszt poziomu w procentach kosztu poziomu 1, jedna ciągła krzywa przez wszystkie poziomy narastająco
-## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, epoka III ×32 … ×76 (ADR 0022), więc
-## na przejściach I.5 → II.1 i II.5 → III.1 nic nie tanieje. Poziomy 6–15 TYMCZASOWE (decyzje właścicielki
-## #262 i #104).
+## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, epoka III ×32 … ×76 (ADR 0022), epoka IV ×93 … ×198
+## (ADR 0057), więc na żadnym przejściu epok nic nie tanieje. Poziomy 6–20 TYMCZASOWE (decyzje właścicielki
+## #262, #104 i #607).
 const COST_PERCENT: Array[int] = [100, 150, 250, 400, 600, 850, 1150, 1500, 1950, 2500,
-		3200, 4000, 5000, 6200, 7600]
+		3200, 4000, 5000, 6200, 7600,
+		9300, 11300, 13700, 16500, 19800]
 ## Mnożnik czasu poziomu względem poziomu 1, ta sama ciągła krzywa (Wieża 5 = 60 s × 90 = 90 min,
-## Wieża II.5 = 60 s × 420 = 7 h, Wieża III.5 = 60 s × 1350 = 22,5 h). Poziomy 6–15 TYMCZASOWE
-## (decyzje właścicielki #262 i #104).
+## Wieża II.5 = 60 s × 420 = 7 h, Wieża III.5 = 60 s × 1350 = 22,5 h, Wieża IV.5 = 60 s × 3500 = 58 h).
+## Poziomy 6–20 TYMCZASOWE (decyzje właścicielki #262, #104 i #607).
 const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
-		550, 700, 880, 1100, 1350]
+		550, 700, 880, 1100, 1350,
+		1650, 2000, 2400, 2900, 3500]
 ## Umocnienia (wał, palisada, fosa, brama) od epoki II biorą mnożnik ostatniego poziomu poprzedniej epoki
 ## plus FORT_TIME_PERCENT przyrostu krzywej ponad ten poziom. Epoka II: 90 + (TIME_MULT − 90) / 2, czyli
 ## ×110, 135, 165, 205, 255; epoka III: 255 + (TIME_MULT − 420) / 2, czyli ×320, 395, 485, 595, 720
 ## (ADR 0022). Czas na przejściu nie spada i dalej rośnie z każdym poziomem. Epoka I bez zmian. Fosa wodna
 ## (#446) stoi od poziomu 11, więc III.1 to 10 s × 320. Pomost strzelecki (#389) liczy czas jak umocnienia.
-## TYMCZASOWE (decyzje właścicielki #262, PR #384, i #104).
+## TYMCZASOWE (decyzje właścicielki #262, PR #384, #104 i #607). Epoka IV: 720 + (TIME_MULT − 1350) / 2, czyli
+## ×870, 1045, 1245, 1495, 1795 (ADR 0057).
 const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM]
 const FORT_TIME_PERCENT := 50
 
@@ -113,7 +116,8 @@ const FORT_TIME_PERCENT := 50
 ## (#34): poziom 6 to przebudowa Dworu na epokę II, czyli przejście I → II, a 7–10 to poziomy 2–5
 ## epoki II. Poziom 11 to przebudowa na epokę III (przejście II → III), a 12–15 to poziomy 2–5 epoki III
 ## (ADR 0022). Każdy poziom kosztuje i trwa więcej niż poprzedni, a przebudowa na epokę II mieści się
-## w magazynie grodu bez Magazynu. Poziomy 6–15 TYMCZASOWE (decyzje właścicielki #262 i #104; 84 h to
+## w magazynie grodu bez Magazynu. Poziom 16 to przebudowa na epokę IV (przejście III → IV), 17–20 to
+## poziomy 2–5 epoki IV, każdy po 84 h (ADR 0057). Poziomy 6–20 TYMCZASOWE (decyzje właścicielki #262, #104 i #607; 84 h to
 ## górna granica czasu).
 const MANOR_COST: Array = [
 	[0, 0, 0, 0],
@@ -131,10 +135,16 @@ const MANOR_COST: Array = [
 	[5300, 4400, 4400, 0],
 	[6500, 5400, 5400, 0],
 	[8000, 6600, 6600, 0],
+	[9800, 8100, 8100, 0],
+	[12000, 9900, 9900, 0],
+	[14600, 12000, 12000, 0],
+	[17700, 14600, 14600, 0],
+	[21400, 17600, 17600, 0],
 ]
 const MANOR_TIME_S: Array[int] = [0, 10 * 60, 3600, 4 * 3600, 12 * 3600,
 		14 * 3600, 18 * 3600, 24 * 3600, 30 * 3600, 40 * 3600,
-		48 * 3600, 56 * 3600, 64 * 3600, 72 * 3600, 84 * 3600]
+		48 * 3600, 56 * 3600, 64 * 3600, 72 * 3600, 84 * 3600,
+		84 * 3600, 84 * 3600, 84 * 3600, 84 * 3600, 84 * 3600]
 
 ## Odcinki wału i palisady (#371): najdłuższy odcinek stawiany jednym zleceniem i dopłata w złocie
 ## za długość 1, 2, 3 (indeks = długość − 1). Materiały i czas liczą się ×długość. TYMCZASOWE.

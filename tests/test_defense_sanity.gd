@@ -39,7 +39,7 @@ func test_server_constants_match_game() -> bool:
 	assert_true(sql.contains("LIMIT_PER_MANOR_LEVEL = %d" % TrapConfig.LIMIT_PER_MANOR_LEVEL), "limit w komentarzu")
 	assert_true(sql.contains("select %d * least(greatest(" % TrapConfig.LIMIT_PER_MANOR_LEVEL), "limit w funkcji")
 	# Dwór do poziomu 15 (#104): najnowsza wersja `private.trap_limit`
-	var balance := FileAccess.get_file_as_string("res://supabase/migrations/20261128200000_age_three_balance.sql")
+	var balance := FileAccess.get_file_as_string("res://supabase/migrations/20261202170000_age_four_balance.sql")
 	assert_true(balance.contains("select %d * least(greatest(" % TrapConfig.LIMIT_PER_MANOR_LEVEL)
 			and balance.contains("1), %d)" % Ages.MAX_TOTAL_LEVEL), "Dwór do poziomu 15 w funkcji")
 	var priorities := DefensePlan.TOWER_PRIORITY_NAMES.size()

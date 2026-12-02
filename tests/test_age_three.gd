@@ -35,19 +35,17 @@ func _manor_grid(level: int) -> BuildGrid:
 
 
 func test_levels_11_to_15_are_age_three() -> bool:
-	assert_eq(Ages.COUNT, 3, "epoki I–III")
-	assert_eq(Ages.MAX_TOTAL_LEVEL, 15, "5 poziomów na epokę, 3 epoki")
+	assert_true(Ages.COUNT >= 3, "epoka III jest w grze (IV od #607)")
 	assert_eq(Ages.of_level(10), 1, "poziom 10: epoka II")
 	assert_eq(Ages.of_level(11), 2, "poziom 11: epoka III")
 	assert_eq(Ages.of_level(15), 2, "poziom 15: epoka III")
-	assert_eq(Ages.of_level(99), 2, "ponad 15 jak epoka III")
+	assert_eq(Ages.of_level(16), 3, "poziom 16: już epoka IV (#607)")
 	for local in range(1, Ages.LEVELS_PER_AGE + 1):
 		var level := Ages.total_level(2, local)
 		assert_eq(level, 10 + local, "III.%d = %d" % [local, 10 + local])
 		assert_eq(Ages.local_level(level), local, "poziom %d w epoce III" % level)
 	assert_true(Ages.is_age_step(11) and not Ages.is_age_step(10) and not Ages.is_age_step(12), "10 → 11 zmienia epokę")
 	assert_eq(Ages.bonus_level(15), 15, "premie do poziomu 15")
-	assert_eq(Ages.bonus_level(99), 15, "najwyżej 15")
 	assert_eq(Ages.short_level(11), "III.1", "krótki poziom epoki III")
 	assert_eq(Ages.level_status(11), "poziom 1/5, epoka III", "karta epoki III")
 	assert_eq(Ages.level_status(15), "poziom 5/5, epoka III", "karta III.5")
@@ -86,7 +84,8 @@ func test_transition_needs_manor_10_and_g6() -> bool:
 	assert_eq(Ages.transition_missing(10, no_g6), PackedStringArray(["G6 Zaprawa wapienna"]), "Dwór II.5 bez G6")
 	assert_eq(Ages.transition_missing(9, _research(ALL_KEYS)), PackedStringArray(["Dwór poz. 5"]), "Dwór II.4 z G6")
 	assert_true(Ages.can_advance(10, _research(ALL_KEYS)), "Dwór II.5 i G6: można przejść")
-	assert_eq(Ages.transition_missing(15, _research(ALL_KEYS)), PackedStringArray(["Ostatnia epoka"]), "III to ostatnia epoka")
+	assert_eq(Ages.transition_missing(15, _research(ALL_KEYS)), PackedStringArray(["A12 Proch strzelniczy"]),
+			"z III dalej do IV przez A12 (#607)")
 	var grid := _manor_grid(10)
 	var q := BuildQueue.new()
 	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, no_g6), BuildQueue.Result.NEEDS_TECH,
@@ -107,13 +106,13 @@ func test_transition_needs_manor_10_and_g6() -> bool:
 func test_buildings_follow_manor_into_age_three() -> bool:
 	assert_eq(BuildConfig.max_level(K.TOWER, 10), 10, "przy Dworze II.5 wieża najwyżej II.5")
 	assert_eq(BuildConfig.max_level(K.TOWER, 11), 11, "przy Dworze III.1 wieża do III.1")
-	assert_eq(BuildConfig.max_level(K.MANOR, 1), 15, "Dwór do III.5")
+	assert_eq(BuildConfig.max_level(K.MANOR, 1), Ages.MAX_TOTAL_LEVEL, "Dwór do ostatniego poziomu gry")
 	return true
 
 
 func test_age_three_curve() -> bool:
-	assert_eq(BuildConfig.COST_PERCENT.slice(10), [3200, 4000, 5000, 6200, 7600], "koszt 11–15")
-	assert_eq(BuildConfig.TIME_MULT.slice(10), [550, 700, 880, 1100, 1350], "czas 11–15")
+	assert_eq(BuildConfig.COST_PERCENT.slice(10, 15), [3200, 4000, 5000, 6200, 7600], "koszt 11–15")
+	assert_eq(BuildConfig.TIME_MULT.slice(10, 15), [550, 700, 880, 1100, 1350], "czas 11–15")
 	assert_eq(BuildConfig.cost(K.TOWER, 11), [3840, 1280, 1280, 0] as Array[int], "wieża III.1: ×32")
 	assert_eq(BuildConfig.time_ms(K.TOWER, 15), 60 * 1350 * 1000, "wieża III.5: ×1350")
 	# umocnienia: mnożnik poziomu 10 (255) plus połowa przyrostu krzywej ponad poziom 10 (420)
@@ -148,18 +147,18 @@ func test_nothing_cheaper_or_shorter_on_10_to_11() -> bool:
 ## Premie poziomów 11–15 (ADR 0022): tabela z PR, każda ma 15 wartości i nic nie spada.
 func test_age_three_bonus_tables() -> bool:
 	var prod: Dictionary = EconomyConfig.BUILDING_PRODUCTION
-	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(10), [500, 570, 640, 720, 800], "Chata drwala 11–15")
-	assert_eq((prod[K.FARM][1] as Array).slice(10), [500, 570, 640, 720, 800], "Pole 11–15")
-	assert_eq((prod[K.FISHER][1] as Array).slice(10), [350, 400, 450, 510, 570], "Rybak 11–15")
-	assert_eq((prod[K.QUARRY][1] as Array).slice(10), [350, 400, 450, 510, 570], "Kamieniołom 11–15")
-	assert_eq(EconomyConfig.WAREHOUSE_CAPACITY.slice(10), [7500, 9000, 11000, 13000, 15000], "Magazyn 11–15")
-	assert_eq(GoodsConfig.LEVEL_PERCENT.slice(10), [850, 950, 1050, 1150, 1250], "tempo wytwórców 11–15")
-	assert_eq(BattleConfig.LEVEL_HP_PERCENT.slice(10), [1260, 1430, 1610, 1800, 2000], "wytrzymałość 11–15")
-	assert_eq(RecruitmentConfig.TRAINING_SLOTS.slice(10), [12, 13, 14, 15, 16], "kolejka szkolenia 11–15")
-	assert_eq(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(10), [460, 520, 590, 660, 740], "tempo szkolenia 11–15")
-	assert_eq(BattleConfig.MOAT_SPIKE_DAMAGE.slice(10), [12, 13, 14, 15, 16], "kolce w fosie 11–15")
-	assert_eq(BattleConfig.MOUND_RANGE_BONUS.slice(10), [3, 3, 3, 4, 4], "zasięg z Kopca 11–15")
-	assert_eq(EconomyConfig.MILL_FOOD_PERCENT.slice(5), [24, 28, 32, 36, 40], "Młyn III.1–III.5")
+	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(10, 15), [500, 570, 640, 720, 800], "Chata drwala 11–15")
+	assert_eq((prod[K.FARM][1] as Array).slice(10, 15), [500, 570, 640, 720, 800], "Pole 11–15")
+	assert_eq((prod[K.FISHER][1] as Array).slice(10, 15), [350, 400, 450, 510, 570], "Rybak 11–15")
+	assert_eq((prod[K.QUARRY][1] as Array).slice(10, 15), [350, 400, 450, 510, 570], "Kamieniołom 11–15")
+	assert_eq(EconomyConfig.WAREHOUSE_CAPACITY.slice(10, 15), [7500, 9000, 11000, 13000, 15000], "Magazyn 11–15")
+	assert_eq(GoodsConfig.LEVEL_PERCENT.slice(10, 15), [850, 950, 1050, 1150, 1250], "tempo wytwórców 11–15")
+	assert_eq(BattleConfig.LEVEL_HP_PERCENT.slice(10, 15), [1260, 1430, 1610, 1800, 2000], "wytrzymałość 11–15")
+	assert_eq(RecruitmentConfig.TRAINING_SLOTS.slice(10, 15), [12, 13, 14, 15, 16], "kolejka szkolenia 11–15")
+	assert_eq(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(10, 15), [460, 520, 590, 660, 740], "tempo szkolenia 11–15")
+	assert_eq(BattleConfig.MOAT_SPIKE_DAMAGE.slice(10, 15), [12, 13, 14, 15, 16], "kolce w fosie 11–15")
+	assert_eq(BattleConfig.MOUND_RANGE_BONUS.slice(10, 15), [3, 3, 3, 4, 4], "zasięg z Kopca 11–15")
+	assert_eq(EconomyConfig.MILL_FOOD_PERCENT.slice(5, 10), [24, 28, 32, 36, 40], "Młyn III.1–III.5")
 	var tables: Array = [prod[K.LUMBER_HUT][1], prod[K.FARM][1], prod[K.FISHER][1], prod[K.QUARRY][1],
 			EconomyConfig.WAREHOUSE_CAPACITY, GoodsConfig.LEVEL_PERCENT, BattleConfig.LEVEL_HP_PERCENT,
 			RecruitmentConfig.TRAINING_SLOTS, RecruitmentConfig.TRAINING_SPEED_PERCENT,
@@ -177,11 +176,11 @@ func test_age_three_bonus_tables() -> bool:
 ## Limit armii: Dwór daje 10 za poziomy epoki I, 8 za epokę II i 6 za epokę III (najwyżej 120);
 ## garnizon i pułapki rosną dalej z poziomem Dworu (4 i 2 na poziom).
 func test_age_three_army_garrison_and_traps() -> bool:
-	assert_eq(RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE, [10, 8, 6] as Array[int], "miejsca za poziom w epoce")
+	assert_eq(RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE.slice(0, 3), [10, 8, 6] as Array[int], "miejsca za poziom w epokach I–III")
 	assert_eq(RecruitmentConfig.manor_army(10), 90, "Dwór II.5: 90")
 	assert_eq(RecruitmentConfig.manor_army(11), 96, "Dwór III.1: 90 + 6")
 	assert_eq(RecruitmentConfig.manor_army(15), 120, "Dwór III.5: 120")
-	assert_eq(RecruitmentConfig.manor_army(99), 120, "ponad 15 jak 15")
+	assert_eq(RecruitmentConfig.manor_army(15), 120, "Dwór III.5: 120")
 	assert_eq(Recruitment.army_limit(_manor_grid(15)), 120, "limit przy samym Dworze III.5")
 	assert_eq(RecruitmentConfig.garrison_capacity(_manor_grid(15)), 60, "garnizon III.5")
 	assert_eq(TrapConfig.limit(15), 30, "pułapki III.5")

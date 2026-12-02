@@ -139,7 +139,7 @@ func test_server_matches_game() -> bool:
 	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("MILL = %d" % K.MILL), "rodzaj Młyna")
 	# stawki do poziomu 15 (#104) ma najnowsza wersja `private.mill_food_percent`
-	var balance := FileAccess.get_file_as_string("res://supabase/migrations/20261128200000_age_three_balance.sql")
+	var balance := FileAccess.get_file_as_string("res://supabase/migrations/20261202170000_age_four_balance.sql")
 	assert_true(balance.contains("MILL_FOOD_PERCENT = %s" % str(EconomyConfig.MILL_FOOD_PERCENT)), "stawki w komentarzu")
 	assert_true(balance.contains("(array%s)[least(m.level - 5, %d)]" % [str(EconomyConfig.MILL_FOOD_PERCENT),
 			EconomyConfig.MILL_FOOD_PERCENT.size()]), "stawki w funkcji")

@@ -7,10 +7,10 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124150000_army_research_goods_sanity.sql"
 ## Czasy badań z epoką III (#442). Drzewko sprawdzamy w najnowszej migracji z `private.tech_tree`
 ## (_latest_tree_migration), żeby kolejna wersja drzewka nie została przy starej migracji.
-const TIME_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
+const TIME_MIGRATION := "res://supabase/migrations/20261202170000_age_four_balance.sql"
 const MIGRATIONS_DIR := "res://supabase/migrations"
 ## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20261202170000_age_four_balance.sql"
 ## Najnowsze przepisy i liczba towarów (#465: kusze z Warsztatu kuszniczego, żelazne groty i bełty).
 const GOODS_MIGRATION := "res://supabase/migrations/20261130210000_crossbow_workshop.sql"
 ## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
@@ -114,9 +114,11 @@ func test_train_time_matches_game() -> bool:
 	var speed := str(RecruitmentConfig.TRAINING_SPEED_PERCENT)
 	assert_true(sql.contains("TRAIN_TIME_S = " + times), "czasy w komentarzu")
 	assert_true(sql.contains("coalesce((array%s)[p_unit + 1], 0)" % times), "czasy w funkcji")
-	assert_true(sql.contains("TRAINING_SPEED_PERCENT = " + speed), "tempo w komentarzu")
-	assert_true(sql.contains("(array%s)[least(greatest(p_level, 1), %d)]" % [speed, Ages.MAX_TOTAL_LEVEL]),
-			"tempo w funkcji, poziom do 15")
+	# tempo poziomów 1–20: najnowsze `private.train_ms` z *_age_four_balance.sql (#607)
+	var balance := FileAccess.get_file_as_string(BALANCE_MIGRATION)
+	assert_true(balance.contains("TRAINING_SPEED_PERCENT = " + speed), "tempo w komentarzu")
+	assert_true(balance.contains("(array%s)[least(greatest(p_level, 1), %d)]" % [speed, Ages.MAX_TOTAL_LEVEL]),
+			"tempo w funkcji, poziom do 20")
 	for unit in UnitTypes.count():
 		for level in range(1, Ages.MAX_TOTAL_LEVEL + 3):
 			var pct: int = RecruitmentConfig.TRAINING_SPEED_PERCENT[clampi(level, 1, Ages.MAX_TOTAL_LEVEL) - 1]
