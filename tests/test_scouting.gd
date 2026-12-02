@@ -395,3 +395,83 @@ func test_mission_survives_restore_from_server() -> bool:
 	var rep := st.scouting.update(T0 + ScoutConfig.duration_ms(1), st.recruitment)
 	assert_eq(st.recruitment.army_of(U.TRACKER), rep.returned, "ocaleli wracają do odtworzonej armii")
 	return true
+
+
+## Czytelny znacznik zwiadu (#576): stan zwiadu na cel z kluczem (bez zwiadu, w drodze, raport z danymi,
+## raport bez danych), napis na karcie celu, na ekranie planu i w oknie wyniku. Misja w drodze ma
+## pierwszeństwo przed starym raportem, a raport na inny cel nie liczy się dla tego celu.
+func test_scout_marks_per_target() -> bool:
+	var s := Scouting.new()
+	assert_eq(s.mark_for("bot:2"), Scouting.Mark.NONE, "bez zwiadu")
+	var rep := Scouting.Report.new()
+	rep.target_key = "bot:2"
+	rep.outcome = O.SUCCESS
+	rep.percent = 35
+	s.reports.append(rep)
+	var dud := Scouting.Report.new()
+	dud.target_key = "gracz:x"
+	dud.outcome = O.ESCAPED
+	s.reports.append(dud)
+	assert_eq(s.mark_for("bot:2"), Scouting.Mark.INTEL, "raport z danymi")
+	assert_eq(s.mark_for("gracz:x"), Scouting.Mark.NO_INTEL, "raport bez danych")
+	assert_eq(s.mark_for("bot:3"), Scouting.Mark.NONE, "raport na inny cel się nie liczy")
+	var c := _castle()
+	_send(s, c, "bot:2", 0)
+	assert_eq(s.mark_for("bot:2"), Scouting.Mark.BUSY, "misja w drodze przed starym raportem")
+	assert_eq(s.mark_for("gracz:x"), Scouting.Mark.NO_INTEL, "misja na inny cel nie zmienia znacznika")
+	assert_eq(Scouting.card_text(Scouting.Mark.NONE, 0), "Bez zwiadu", "karta: bez zwiadu")
+	assert_eq(Scouting.card_text(Scouting.Mark.BUSY, 0), "Zwiad w drodze", "karta: w drodze")
+	assert_eq(Scouting.card_text(Scouting.Mark.INTEL, 35), "Zwiad: 35% zamku", "karta: z danymi")
+	assert_eq(Scouting.card_text(Scouting.Mark.NO_INTEL, 0), "Zwiad: bez danych", "karta: bez danych")
+	return true
+
+
+func test_scout_plan_and_result_notes() -> bool:
+	var area := ScoutIntel.new()
+	area.region = Rect2i(10, 10, 4, 3)
+	var fog := ScoutIntel.new()
+	var rep := Scouting.Report.new()
+	rep.outcome = O.PARTIAL
+	rep.percent = 20
+	var dud := Scouting.Report.new()
+	dud.outcome = O.FAILED
+	assert_eq(Scouting.plan_note(fog, null), "Bez zwiadu: zamek we mgle", "plan bez zwiadu")
+	assert_eq(Scouting.plan_note(fog, dud), "Zwiad bez danych: zamek we mgle", "plan po nieudanym zwiadzie")
+	assert_eq(Scouting.plan_note(area, rep), "Zwiad: odsłonięte 20% zamku", "plan z danymi")
+	assert_eq(Scouting.plan_note(area, null), "Zwiad: odsłonięty fragment zamku", "intel bez raportu")
+	assert_eq(Scouting.result_note(fog, null), "Atak bez zwiadu", "wynik bez zwiadu")
+	assert_eq(Scouting.result_note(fog, dud), "Atak bez zwiadu", "wynik po zwiadzie bez danych")
+	assert_eq(Scouting.result_note(area, rep), "Atak ze zwiadem (20%)", "wynik ze zwiadem")
+	assert_eq(Scouting.result_note(area, null), "Atak ze zwiadem", "wynik ze zwiadem bez raportu")
+	# napisy mieszczą się w oknie wyniku i obok przycisku Generał na ekranie planu
+	var plan_w := int(AttackPanel.scout_rect(Hud.CORNER_INSET, 320 - Hud.CORNER_INSET).size.x)
+	assert_true(plan_w > 0, "miejsce na napis obok Generała")
+	for p in [0, 100]:
+		rep.percent = p
+		var note := Scouting.plan_note(area, rep if p > 0 else null)
+		assert_true(PixelFont.text_width(note) + 4 <= plan_w, "„%s” mieści się na ekranie planu" % note)
+		assert_true(PixelFont.text_width(Scouting.result_note(area, rep)) <= int(ResultPanel.SIZE.x) - 8,
+				"napis wyniku mieści się w oknie")
+	assert_true(PixelFont.text_width(Scouting.plan_note(fog, dud)) + 4 <= plan_w, "napis mgły mieści się")
+	return true
+
+
+## Okno wyniku (#576): linia o zwiadzie zaraz pod zniszczeniami, a bez niej (raport obrony) układ bez zmian;
+## z najdłuższym zestawem linii okno wciąż mieści przycisk Dalej.
+func test_result_panel_scout_line() -> bool:
+	var r := BattleResult.new()
+	r.stars = [true, false, false]
+	var loot: Array[int] = []
+	loot.resize(EconomyConfig.count())
+	loot.fill(0)
+	var plain := ResultPanel.lines(r, loot, 0, "")
+	var area := ScoutIntel.new()
+	area.region = Rect2i(1, 1, 2, 2)
+	var with := ResultPanel.lines(r, loot, 0, "", false, Scouting.result_note(area, null))
+	assert_eq(with.size(), plain.size() + 1, "jedna linia więcej")
+	assert_eq(with[1][0], "Atak ze zwiadem", "zwiad pod zniszczeniami")
+	var full := ResultPanel.lines(r, loot, 3, "Odblokowany: 2. Bobrowa Wola", false, "Atak ze zwiadem (100%)")
+	var view := Vector2(320, 180)
+	var bottom := ResultPanel.panel_rect(view).position.y + 30 + full.size() * (PixelFont.LINE + 2)
+	assert_true(bottom <= ResultPanel.close_rect(view).position.y, "linie nad przyciskiem Dalej")
+	return true

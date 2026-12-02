@@ -203,6 +203,8 @@ var _attacking := false
 ## Atak na gracza (#240): cel z kopii z serwera (null przy zamku-bocie), czekanie na `start_attack`
 ## i wynik czekający na przyjęcie przez `finish_attack` (treść żądania, wynik, polegli, próby).
 var _player: PlayerCastle
+## Linia okna wyniku o zwiadzie (#576, Scouting.result_note), ustalona przy otwarciu planu.
+var _attack_scout_note := ""
 var _starting := false
 ## Zatwierdzenie planu na gracza czeka na `launch_attack` (#28).
 var _launching := false
@@ -1523,6 +1525,10 @@ func _on_targets_found(players: Array[TargetSearch.Target], ok: bool, limited: b
 
 
 func _refresh_scout_lines() -> void:
+	var marks := scout_marks(target_picker.targets, scouting)
+	if marks != target_picker.scout_marks:
+		target_picker.scout_marks = marks
+		target_picker.queue_redraw()
 	var t := target_picker.selected_target()
 	if t == null:
 		target_picker.scout_lines = []
@@ -1538,6 +1544,15 @@ func _refresh_scout_lines() -> void:
 		target_picker.scout_lines = lines
 		target_picker.scout_enabled = enabled
 		target_picker.queue_redraw()
+
+
+## Stan zwiadu na kartach celów (#576): klucz celu → (Scouting.Mark, procent zamku z raportu).
+static func scout_marks(targets: Array[TargetSearch.Target], s: Scouting) -> Dictionary[String, Vector2i]:
+	var out: Dictionary[String, Vector2i] = {}
+	for t in targets:
+		var rep := s.report_for(t.key())
+		out[t.key()] = Vector2i(s.mark_for(t.key()), rep.percent if rep != null else 0)
+	return out
 
 
 ## Dwie linie stanu zwiadu (#28) dla celu `t`: co wiadomo (misja w drodze, raport albo nic) i co
@@ -1776,7 +1791,12 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	var army := player.army if player != null else _attack_army()
 	bot_picker.visible = false
 	target_picker.visible = false
-	planner.open(bot, attack_plan, army, grid.age(), _scout_intel(bot, player, army))
+	var intel := _scout_intel(bot, player, army)
+	planner.open(bot, attack_plan, army, grid.age(), intel)
+	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
+	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
+	attack_panel.scout_note = Scouting.plan_note(intel, rep)
+	_attack_scout_note = Scouting.result_note(intel, rep)
 	attack_panel.generals = generals
 	attack_panel.commander = defense.commander
 	generals.set_attack(generals.attack_kind, defense.commander)
@@ -2051,7 +2071,7 @@ func _finish_attack(b: Battle) -> void:
 	hud.message = ""
 	hud.overlay = true
 	SoundFx.notify()
-	result_panel.show_result(result, got, fallen, unlock)
+	result_panel.show_result(result, got, fallen, unlock, _attack_scout_note)
 	_save()
 
 
@@ -2197,7 +2217,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	hud.message = ""
 	hud.overlay = true
 	SoundFx.notify()
-	result_panel.show_result(r, got, _finish_fallen, note)
+	result_panel.show_result(r, got, _finish_fallen, note, _attack_scout_note)
 	_save()
 	if error.is_empty() and status == AttackFinish.FINISHED:
 		net.flush()  # zapis od razu: odpowiedź serwera przynosi łup (#274)

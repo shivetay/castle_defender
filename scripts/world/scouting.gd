@@ -14,6 +14,8 @@ extends RefCounted
 ## Stan (misja i raporty) jest w zapisie gry (SaveGame, klucz "scout").
 
 enum Result { OK, NO_BUILDING, NO_TECH, NO_SCOUTS, BUSY, NO_RESOURCES, BAD_TARGET }
+## Stan zwiadu na jeden cel (#576): bez zwiadu, misja w drodze, raport z danymi, raport bez danych.
+enum Mark { NONE, BUSY, INTEL, NO_INTEL }
 
 const MESSAGES: Array[String] = ["", "Najpierw zbuduj Chatę tropicieli", "Najpierw zbadaj S1 Tropiciele",
 		"Brak zwiadowców: wyszkol Tropiciela", "Zwiadowcy są już w drodze", "Brak surowców na zwiad",
@@ -94,6 +96,47 @@ func report_for(target_key: String) -> Report:
 		if r.target_key == target_key:
 			return r
 	return null
+
+
+## Stan zwiadu na cel `target_key` (#576). Misja w drodze ma pierwszeństwo przed starszym raportem.
+func mark_for(target_key: String) -> int:
+	if mission != null and mission.target_key == target_key:
+		return Mark.BUSY
+	var rep := report_for(target_key)
+	if rep == null:
+		return Mark.NONE
+	return Mark.INTEL if rep.has_intel() else Mark.NO_INTEL
+
+
+## Krótki napis stanu zwiadu na karcie celu (#576), `percent` tylko przy raporcie z danymi.
+static func card_text(mark: int, percent: int) -> String:
+	match mark:
+		Mark.BUSY:
+			return "Zwiad w drodze"
+		Mark.INTEL:
+			return "Zwiad: %d%% zamku" % percent
+		Mark.NO_INTEL:
+			return "Zwiad: bez danych"
+	return "Bez zwiadu"
+
+
+## Napis na ekranie planu (#576): co odsłonił zwiad (`intel`) według raportu `rep` na ten cel (może
+## być null). O mgle decyduje intel, bo to on rysuje odsłonięty fragment; raport podaje tylko procent.
+static func plan_note(intel: ScoutIntel, rep: Report) -> String:
+	if intel == null or intel.is_empty():
+		return "Zwiad bez danych: zamek we mgle" if rep != null else "Bez zwiadu: zamek we mgle"
+	if rep != null and rep.has_intel():
+		return "Zwiad: odsłonięte %d%% zamku" % rep.percent
+	return "Zwiad: odsłonięty fragment zamku"
+
+
+## Linia okna wyniku (#576): czy atak szedł ze zwiadem, z tych samych danych co plan_note.
+static func result_note(intel: ScoutIntel, rep: Report) -> String:
+	if intel == null or intel.is_empty():
+		return "Atak bez zwiadu"
+	if rep != null and rep.has_intel():
+		return "Atak ze zwiadem (%d%%)" % rep.percent
+	return "Atak ze zwiadem"
 
 
 ## Gotowa Chata tropicieli (poziom ≥ 1).
