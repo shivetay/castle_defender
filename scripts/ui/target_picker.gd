@@ -138,6 +138,11 @@ func is_refreshing() -> bool:
 	return _refreshing
 
 
+## Planuj (#490) działa na każdym wybranym celu: bot to atak PvE, gracz to atak PvP (#240).
+func plan_enabled() -> bool:
+	return selected_target() != null
+
+
 ## Nowe da się nacisnąć w sieci, ze złotem na cenę i gdy nic się nie szuka.
 func refresh_enabled() -> bool:
 	return refresh_online and refresh_affordable and search != Search.SEARCHING
@@ -343,9 +348,7 @@ func _draw() -> void:
 	var cards := card_rects(content_left, content_right)
 	for i in mini(cards.size(), targets.size()):
 		_draw_card(cards[i], targets[i], i)
-	var target := selected_target()
-	Hud.paint_button(self, plan_rect(view, content_right), PLAN_LABEL, _pressed == Target.PLAN,
-			target == null or not target.is_bot)
+	Hud.paint_button(self, plan_rect(view, content_right), PLAN_LABEL, _pressed == Target.PLAN, not plan_enabled())
 	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
 	Hud.paint_button(self, bots_rect(view, content_left), BOTS_LABEL, _pressed == Target.BOTS, false)
 	if scout_time_open:
