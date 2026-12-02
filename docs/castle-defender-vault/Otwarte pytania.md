@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Generałowie (02.12.2026, #589): 3 na epokę + 1 w sklepie na epokę za złoto z gry (nowy typ oferty, cena z panelu admina, bez flagi), sklepowy działa jak zwykły i zajmuje miejsce w limicie 3; imię neutralne, specjalizacja, bonus i portret, portret w bitwie cały czas pod przyciskiem tempa. [[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]].
 - Sklep: pakiet „wóz” i skrócenie budowy (02.12.2026, #577): pakiet z ilościami surowców i złota, skrócenie tylko zlecenia w toku (pierwszego w kolejce), 5–240 min i nie więcej niż odnowienie, nadmiar przepada; badania i rekrutacja poza zakresem, bez flagi. [[ADR/0053-sklep-pakiety-i-skrocenie-budowy|ADR 0053]].
 - Widoczność treści do epoki gracza (02.12.2026, #562): technologie, budynki w panelu budowy, podzakładki epok i boty tylko do epoki gracza; zbadane i postawione zostają; kampania botów czeka na przejście; tylko klient. [[ADR/0052-widocznosc-tresci-do-epoki-gracza|ADR 0052]].
 - „Zacznij od nowa” na koncie z zamkiem na serwerze (01.12.2026, #560): serwer usuwa zamek (Edge Function `castle_reset`), gra zakłada nowy przez INSERT z tym samym seedem; złoto i budżet generałów liczą się od resetu, epoka i kampania botów od zera, ranking zostaje; raz na 10 minut, nie w trakcie ataku ani jego weryfikacji; bez sieci nie ruszy. [[ADR/0050-reset-zamku-na-serwerze|ADR 0050]].

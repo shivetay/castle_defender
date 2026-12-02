@@ -49,20 +49,34 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Generałów rekrutuje się i szkoli za złoto ([[Ekonomia i złoto]]); do awansu trzeba też PD z bitew, więc samo złoto go nie daje. Rekrutacja w budynku głównym. Dostępni są tylko ci z bieżącej i wcześniejszych epok.
 - Generał zdobywa doświadczenie w bitwach i ma poziomy 1–5. Na poziomie 1 ma perk główny, na poziomie 3 wybiera drugi perk, a na poziomie 5 trzeci, z puli poniżej.
 
-| Generał | Od epoki | Najlepszy w | Perk główny |
-| --- | --- | --- | --- |
-| Wódz drużyny | I | atak | piechota +10% obrażeń, +10 morale w aurze |
-| Łowczy | I | atak, zwiad | zwiad +20%, Oskrzydlenie 20% szybciej |
-| Mistrz konnicy | II | atak | szarża konnicy +15% obrażeń |
-| Budowniczy kopców | I (w MVP; było II) | obrona | wał, palisada i kopiec +15% wytrzymałości |
-| Mistrz oblężniczy | III | atak | artyleria +20% obrażeń przeciw murom |
-| Kasztelan | III | obrona | mury +10% wytrzymałości, morale załogi nie spada poniżej 50 |
-| Puszkarz | IV | atak, obrona | artyleria i działa w basztach +15% zasięgu |
-| Hetman taboru | IV | atak | strzelcy za wozem bojowym +20% obrażeń |
-| Inżynier fortyfikacji | V | atak, obrona | inżynieria 30% szybciej, Kontrminy 2× skuteczniejsze |
-| Pułkownik jazdy | V | atak | husarze, rajtarzy i dragoni +15% obrażeń w szarży |
-| Marszałek | VI | atak | +1 oddział w planie, manewry 10% szybciej |
-| Komendant twierdzy | VI | obrona | bastiony, kazamaty i reduty +15% obrażeń |
+Plan na 1.0 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]], #589): w każdej epoce 3 generałów (atak, obrona, trzeci mieszany albo od zwiadu) i 1 w sklepie (🛒). Każdy ma stałe, neutralne imię (bez narodowości), specjalizację, bonus i portret 22×22 px rysowany w kodzie. Portret widać przy wyborze dowódcy ataku, przy komendancie obrony, w panelu, w raporcie i w bitwie przez cały czas, pod przyciskiem tempa. Generała ze sklepu kupuje się na razie za złoto z gry (nowy typ oferty sklepu, cena z panelu admina, bez flagi). Działa jak zwykły: ta sama siła, awans i miejsce w limicie 3. Imiona i bonusy to propozycje (TYMCZASOWE); obecnych 3 generałów można dopasować do planu.
+
+| Epoka | Generał | Imię | Specjalizacja | Perk główny |
+| --- | --- | --- | --- | --- |
+| I | Wódz drużyny | Aren | atak | piechota +10% obrażeń, +10 morale |
+| I | Łowczy | Borr | atak, zwiad | zwiad +20%, Oskrzydlenie 20% szybciej |
+| I | Budowniczy kopców (w MVP od I; było II) | Cael | obrona | wał, palisada i kopiec +15% wytrzymałości |
+| I 🛒 | Wieszcz | Dain | morale | +15 morale na start, straty zabierają 20% mniej morale |
+| II | Mistrz konnicy | Evar | atak | szarża konnicy +15% obrażeń |
+| II | Mistrz taranów | Fenn | atak | taran i Kot +20% obrażeń przeciw bramom |
+| II | Strażnik motte | Garr | obrona | wieża na kopcu i fosa +15% wytrzymałości, strzelcy na wieży +10% obrażeń |
+| II 🛒 | Rycerz najemny | Hale | atak | ciężka piechota +10% życia |
+| III | Mistrz oblężniczy | Iven | atak | artyleria +20% obrażeń przeciw murom |
+| III | Kasztelan | Joren | obrona | mury +10% wytrzymałości, morale załogi nie spada poniżej 50 |
+| III | Mistrz kuszników | Kael | atak, obrona | kusznicy +15% obrażeń |
+| III 🛒 | Komtur | Lorn | atak, obrona | ciężka piechota +10% życia, +10 morale |
+| IV | Puszkarz | Merin | atak, obrona | artyleria i działa w basztach +15% zasięgu |
+| IV | Hetman taboru | Nevan | atak | strzelcy za wozem bojowym +20% obrażeń |
+| IV | Starosta barbakanu | Orin | obrona | barbakan i brama +20% wytrzymałości |
+| IV 🛒 | Kondotier | Pell | atak | wszystkie oddziały +1 szybkości, +5% obrażeń |
+| V | Inżynier fortyfikacji | Quen | atak, obrona | inżynieria 30% szybciej, Kontrminy 2× skuteczniejsze |
+| V | Pułkownik jazdy | Rhen | atak | husarze, rajtarzy i dragoni +15% obrażeń w szarży |
+| V | Obrońca bastionu | Sarn | obrona | bastiony i raweliny +15% wytrzymałości |
+| V 🛒 | Rotmistrz najemny | Tarn | atak | lekka jazda +20% szybkości |
+| VI | Marszałek | Ulven | atak | +1 oddział w planie, manewry 10% szybciej |
+| VI | Komendant twierdzy | Varo | obrona | bastiony, kazamaty i reduty +15% obrażeń |
+| VI | Generał artylerii | Wend | atak, obrona | artyleria polowa i haubice +15% obrażeń |
+| VI 🛒 | Pułkownik gwardii | Yorr | atak | piechota liniowa +15% obrażeń, morale nie spada poniżej 40 |
 
 **Pula perków dodatkowych (poziom 3 i 5)**
 
