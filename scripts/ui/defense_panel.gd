@@ -58,7 +58,7 @@ var research: Research
 var recruitment: Recruitment
 var economy: Economy
 var goods: Goods
-## Oddziały załogi [rodzaj, liczba] (Recruitment.battle_squads()) i ich id z rekrutacji.
+## Oddziały załogi [rodzaj, liczba] (Recruitment.defense_squads(), #648) i ich id z rekrutacji.
 var squads: Array = []
 var ids: Array[int] = []
 ## Wybrany oddział (indeks w `squads`) i pierwszy oddział widoczny na pasku.

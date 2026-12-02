@@ -40,6 +40,9 @@ const PLATFORM_HINT := "Pomost stawiasz na gotowym wale ziemnym"
 ## Strzałka podglądu budowy na krawędzi mapy (#509).
 const PREVIEW_EDGE_MESSAGE := "Dalej jest już koniec mapy"
 const KEEP_NO_ROOM := "Brak miejsca na donżon: rozbierz coś obok Dworu"
+## #648: zwiad nie idzie do ataku, a zwiad, Wóz, Kopacz, Podpalacz i machiny nie bronią zamku.
+const NO_ATTACKERS := "Zwiad nie atakuje: wyszkol wojsko"
+const NO_DEFENDERS := "Zwiad i machiny nie bronią: wyszkol wojsko"
 ## Stary zapis bez wolnego 4×4 na Targ (#408): Targ stanie sam, gdy miejsce się zwolni (_ensure_market).
 const MARKET_NO_ROOM := "Zrób miejsce 4×4 na Targ"
 
@@ -596,14 +599,14 @@ func _ready() -> void:
 ## atakujący przykładowa armia z drogi przy krawędzi mapy. Seed bitwy stały, więc podgląd
 ## przebiega zawsze tak samo.
 func _start_battle_preview() -> void:
-	var defenders := recruitment.battle_squads()
+	var defenders := recruitment.defense_squads()
 	if defenders.is_empty():
 		defenders = [[UnitTypes.Unit.SHIELDBEARER, 6], [UnitTypes.Unit.ARCHER, 8]]
 	var attackers := [[UnitTypes.Unit.AXE_WARRIOR, 10], [UnitTypes.Unit.JAVELINEER, 8],
 			[UnitTypes.Unit.RIDER, 4], [UnitTypes.Unit.FIRE_RAISER, 3]]
 	var view := BattleView.new()
 	view.battle = Battle.create_squads(grid, grid.keep_id(), attackers, defenders, _edge_road(), world_seed,
-			defense.battle_orders(recruitment.battle_ids(), recruitment.battle_squads(), grid, grid.age(), research))
+			defense.battle_orders(recruitment.defense_ids(), recruitment.defense_squads(), grid, grid.age(), research))
 	view.battle.tower_priority = defense.tower_priority
 	view.battle.arm_traps(defense.battle_traps(grid, research, grid.age()))
 	view.battle.add_side_morale(Battle.Side.DEFENDER, BattleConfig.defender_morale_bonus(research, grid))
@@ -1284,7 +1287,7 @@ func _on_build_mode_changed(building: bool) -> void:
 ## Oblężenie (#16): startuje kolejną falę samouczka na zamku gracza.
 func _on_siege_pressed() -> void:
 	_tick()
-	var problem := siege_problem(pve_cleared, recruitment.battle_squads().size(), grid.keep_id())
+	var problem := siege_problem(pve_cleared, recruitment.defense_squads().size(), grid.keep_id())
 	if not problem.is_empty():
 		hud.message = problem
 		return
@@ -1293,11 +1296,11 @@ func _on_siege_pressed() -> void:
 	hud.set_building(false)
 	_cursor = Rect2i()
 	_battle_wave = pve_cleared
-	_battle_ids = recruitment.battle_ids()
+	_battle_ids = recruitment.defense_ids()
 	_wave_begin(_battle_wave)
-	var b := Battle.for_castle_squads(grid, PveWaves.squads(_battle_wave), recruitment.battle_squads(), _edge_road(),
+	var b := Battle.for_castle_squads(grid, PveWaves.squads(_battle_wave), recruitment.defense_squads(), _edge_road(),
 			PveWaves.battle_seed(world_seed, _battle_wave), research,
-			defense.battle_orders(_battle_ids, recruitment.battle_squads(), grid, grid.age(), research),
+			defense.battle_orders(_battle_ids, recruitment.defense_squads(), grid, grid.age(), research),
 			defense.tower_priority)
 	b.arm_traps(defense.battle_traps(grid, research, grid.age()))  # pułapki działają raz na bitwę, a w układzie zostają (odnawiają się, #100)
 	b.apply_research(Battle.Side.DEFENDER, research)  # A2 łuki i O2 palisady obrońcy (#12)
@@ -1411,14 +1414,16 @@ func _update_battle() -> void:
 ## zamku (#249, ten sam warunek sprawdza serwer przy starcie ataku na gracza).
 ## Komunikat, gdy do ataku nie ma kogo wysłać: bez wojska albo cała armia w garnizonie Dworu (#81).
 func _no_army_message() -> String:
-	if not recruitment.battle_squads().is_empty():
+	if not recruitment.attack_squads().is_empty():
 		return "Całe wojsko w garnizonie Dworu: zmień w Obronie"
+	if not recruitment.battle_squads().is_empty():
+		return NO_ATTACKERS  # sam zwiad (#648)
 	return "Najpierw wyszkol wojsko: Koszary i Wojsko"
 
 
 ## Garnizon Dworu (#81) zostaje w zamku.
 func _attack_army() -> Array:
-	var army := recruitment.battle_squads(defense.garrison_ids())
+	var army := recruitment.attack_squads(defense.garrison_ids())
 	return Recruitment.fit_attack(army.slice(0, AttackPlan.max_squads(grid.age())), grid, research)
 
 
@@ -1811,7 +1816,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	attack_panel.visible = true
 	hud.overlay = true
 	camera.look_at_world(Vector2(bot.grid.buildings[bot.objective].get_center() * TerrainMap.CELL))
-	var all := recruitment.battle_squads(defense.garrison_ids()).size()
+	var all := recruitment.attack_squads(defense.garrison_ids()).size()
 	var by_age := mini(all, AttackPlan.max_squads(grid.age()))
 	if all <= army.size():
 		hud.message = AttackPlanner.HINT
@@ -1916,7 +1921,7 @@ func _on_attack_launched() -> void:
 		return
 	if _player == null and _bot_waiting:
 		return  # bitwa z botem czeka już na start na serwerze (#413)
-	_battle_ids = recruitment.battle_ids(defense.garrison_ids()).slice(0, army.size())
+	_battle_ids = recruitment.attack_ids(defense.garrison_ids()).slice(0, army.size())
 	_battle_army = army
 	if _player != null:
 		# seed bitwy, obrona, plan i badania z serwera (#240, #29): ta sama bitwa co powtórka u obrońcy
@@ -2606,9 +2611,9 @@ func _on_castle_rejected() -> void:
 ## Obrona: własny zamek w trybie edycji, z posterunkami załogi. Bez wojska tryb się nie otwiera.
 func _on_defence_pressed() -> void:
 	_tick()
-	var army := recruitment.battle_squads()
+	var army := recruitment.defense_squads()
 	if army.is_empty():
-		hud.message = _no_army_message()
+		hud.message = NO_DEFENDERS if not recruitment.battle_squads().is_empty() else _no_army_message()
 		return
 	if grid.keep_id() == 0:
 		hud.message = KEEP_NO_ROOM
@@ -2620,7 +2625,7 @@ func _on_defence_pressed() -> void:
 	defense.prune(recruitment)
 	defense_panel.generals = generals
 	defense_panel.recruitment = recruitment
-	defense_panel.open(defense, army, recruitment.battle_ids(), grid, grid.age())
+	defense_panel.open(defense, army, recruitment.defense_ids(), grid, grid.age())
 	hud.overlay = true
 	camera.look_at_world(Vector2(DefensePlan.keep_center(grid) * TerrainMap.CELL))
 	hud.message = DefensePanel.HINT

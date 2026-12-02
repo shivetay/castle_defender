@@ -239,6 +239,25 @@ static func upkeep(unit: int) -> int:
 	return UPKEEP[unit] if unit >= 0 and unit < UPKEEP.size() else 0
 
 
+## Jednostki tylko do zwiadu (#648): nie idą do ataku ani do obrony (ScoutConfig.SCOUT_UNITS).
+const SCOUT_ONLY: Array[int] = [Unit.TRACKER, Unit.SCOUT]
+## Jednostki, które nie bronią zamku (#648): zwiad, Wóz, Kopacz i Podpalacz mają zadania tylko w ataku,
+## a Taran, Kot, artyleria i Wieża oblężnicza w obronie nie walczą (ADR 0046). Cieśla, Drabiniarz
+## i Górnik bronią się jak lekka piechota, więc ich tu nie ma.
+const NOT_IN_DEFENSE: Array[int] = [Unit.TRACKER, Unit.SCOUT, Unit.WAGON, Unit.DIGGER, Unit.FIRE_RAISER,
+		Unit.RAM, Unit.MANTLET, Unit.BALLISTA, Unit.PERRIER, Unit.MANGONEL, Unit.TREBUCHET, Unit.SIEGE_TOWER]
+
+
+## Czy oddział jednostki `unit` idzie do ataku i dostaje rozkaz w planie (#648). Zły rodzaj: nie.
+static func in_attack(unit: int) -> bool:
+	return unit >= 0 and unit < UNITS.size() and not SCOUT_ONLY.has(unit)
+
+
+## Czy oddział jednostki `unit` broni zamku i jest na ekranie Obrona (#648). Zły rodzaj: nie.
+static func in_defense(unit: int) -> bool:
+	return unit >= 0 and unit < UNITS.size() and not NOT_IN_DEFENSE.has(unit)
+
+
 ## Następca jednostki `unit` z EVOLUTIONS albo -1.
 static func successor(unit: int) -> int:
 	return int(EVOLUTIONS.get(unit, -1))
