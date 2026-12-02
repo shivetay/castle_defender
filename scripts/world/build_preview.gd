@@ -32,6 +32,13 @@ func move(dir: Vector2i, grid: BuildGrid) -> bool:
 	return true
 
 
+## Zmienia długość i orientację odcinka w tym samym punkcie zaczepienia (#575): ramka od razu
+## przyjmuje nowy kształt, bez ponownego dotknięcia mapy. Inne budynki zostają przy jednej kratce.
+func reshape(segment_length: int, segment_vertical: bool) -> void:
+	length = clampi(segment_length, 1, BuildConfig.SEGMENT_MAX) if BuildingTypes.is_wall(kind) else 1
+	vertical = segment_vertical
+
+
 ## Czy to odcinek wału albo palisady z kilku kratek.
 func is_segment() -> bool:
 	return BuildingTypes.is_wall(kind) and length > 1

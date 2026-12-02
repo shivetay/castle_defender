@@ -134,6 +134,32 @@ func test_segment_frame() -> bool:
 	return true
 
 
+## Zmiana długości albo orientacji odcinka (#575) przebudowuje otwarty podgląd w tym samym miejscu,
+## bez ponownego dotknięcia mapy: ramka od razu ma nowy kształt.
+func test_reshape_keeps_anchor() -> bool:
+	var grid := _grid()
+	var c := grid.terrain.center()
+	var p := BuildPreview.new(c, K.RAMPART)
+	assert_eq(p.frame(grid), Rect2i(c, Vector2i.ONE), "1 kratka")
+	for n in [2, 3]:
+		p.reshape(n, false)
+		assert_eq(p.frame(grid), Rect2i(c, Vector2i(n, 1)), "%d kratki poziomo" % n)
+		p.reshape(n, true)
+		assert_eq(p.frame(grid), Rect2i(c, Vector2i(1, n)), "%d kratki pionowo" % n)
+	p.reshape(1, true)
+	assert_eq(p.frame(grid), Rect2i(c, Vector2i.ONE), "z powrotem 1 kratka")
+	assert_eq(p.anchor, c, "punkt zaczepienia bez zmian")
+	return true
+
+
+## Budynek, który nie jest wałem ani palisadą, zostaje przy jednej kratce.
+func test_reshape_ignored_for_other_kinds() -> bool:
+	var p := BuildPreview.new(Vector2i(10, 12), K.TOWER)
+	p.reshape(3, true)
+	assert_eq(p.length, 1, "wieża nie ma odcinków")
+	return true
+
+
 func test_same_input_same_preview() -> bool:
 	var a := BuildPreview.new(Vector2i(10, 12), K.TOWER)
 	var b := BuildPreview.new(Vector2i(10, 12), K.TOWER)
