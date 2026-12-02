@@ -2,11 +2,12 @@ class_name TechTree
 extends RefCounted
 ## Drzewko technologii MVP (#12): 34 z 131 technologii z notatki, S3, G5 Młyn wodny (#388), 8 technologii perków władcy (#308,
 ## RulerPerks.LINES), O25 Wysunięte straże (#342, strefa obrony), technologie Obrony O5–O10 (#442, epoka II i III;
-## działają O5 Hurdycje i O6 Blanki i krenelaż w bitwie, O8 daje Basztę okrągłą (#444), O10 Fosę wodną (#446, ADR 0037),
-## a efekty O7 i O9 wejdą w ich ticketach z #103, ADR 0026)
+## działają O5 Hurdycje, O6 Blanki i krenelaż i O7 Brona (#443, ADR 0057) w bitwie, O8 daje Basztę okrągłą (#444),
+## O10 Fosę wodną (#446, ADR 0037), a efekt O9 wejdzie w jego tickecie z #103, ADR 0026)
 ## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48 (Kuźnia od #463), A49 (Płatnerz od #464), A50–A51, A8 Kusza z korbą (Warsztat kuszniczy od #465, Pawężnik od #466)
 ## i A23 Halabarda (Halabardnik, #466)
-## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); ich efekty wejdą w osobnych ticketach;
+## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); efekt U13 wejdzie w osobnym tickecie,
+## U2 działa od #108 (ranni po bitwie, WOUNDED_PERCENT), a U3 od #391 (+10 morale, Kaplica, ADR 0059);
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
 ## (docs/castle-defender-vault), w pięciu gałęziach, z epoką, oznaczeniem technologii kluczowej
@@ -15,7 +16,7 @@ extends RefCounted
 ## (A21 ← A38, A3 ← G24, a A7 Strzemię wymaga A2 i A43).
 ## Działają już efekty, które mają w grze na co wpłynąć (PRODUCTION_BONUS, bitwa, jednostki, budynki).
 ## O1, G1 i A7 są warunkami przejścia I → II (Ages.TRANSITION_TECHS, #34), a G6 przejścia II → III (ADR 0022)
-## i A12 Proch strzelniczy przejścia III → IV (#607, ADR 0057).
+## i A12 Proch strzelniczy przejścia III → IV (#607, ADR 0060).
 ## Zwiad S1/S3 działa od #28 (Scouting). S5 Doktryna (#107, ADR 0047) daje wybór doktryny zamku (CastleDoctrine);
 ## to zwykła technologia epoki III, nie jedna z DOCTRINES. Perki władcy epoki III (#39, ADR 0054): poziom 3 linii
 ## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
@@ -75,7 +76,7 @@ const TECHS: Array = [
 	["O29", "Pan na zamku", Branch.DEFENSE, 2, false, ["S14"], "perk władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana perka za 500 zł"],
 	["O5", "Hurdycje", Branch.DEFENSE, 1, false, ["O1"], "drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał"],
 	["O6", "Blanki i krenelaż", Branch.DEFENSE, 2, false, ["G6"], "obrońcy na stanowisku -25% obrażeń od strzał"],
-	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "nowa brama, zamyka się podczas ataku (efekt wkrótce)"],
+	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "Brama z broną: po wyłamaniu opada brona (+50% HP), raz"],
 	["O8", "Baszta okrągła", Branch.DEFENSE, 2, false, ["O6"], "budynek Baszta okrągła: odporniejsza, najpierw bije wroga pod murem"],
 	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "smoła i kamienie pod murem (efekt wkrótce)"],
 	["O10", "Fosa wodna", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa wodna: Taran jej nie przejedzie, piechota idzie wpław"],
@@ -96,9 +97,9 @@ const TECHS: Array = [
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "perk władcy: +10% produkcji, wyklucza inne perki"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "perk władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "perk władcy: Budowniczy i +10% złota z botów i fal PvE"],
-	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi"],
-	["U2", "Zielarstwo", Branch.UTILITY, 0, false, [], "10% rannych wraca do służby po bitwie (efekt wkrótce)"],
-	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "budynek Kaplica, +10 morale (efekt wkrótce)"],
+	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi, budynek Kapliczka"],
+	["U2", "Zielarstwo", Branch.UTILITY, 0, false, [], "10% rannych wraca do służby po bitwie"],
+	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "+10 morale załogi, Kapliczka staje się Kaplicą"],
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik (efekt wkrótce)"],
 	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "perk władcy: +10 morale załogi, wyklucza inne perki"],
 	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "perk władcy: +15 morale załogi"],
@@ -133,6 +134,11 @@ const PRODUCTION_BONUS := {
 	"G1": [EconomyConfig.Res.WOOD, 20],
 	"G2": [EconomyConfig.Res.FOOD, 15],
 }
+
+## Ranni po bitwie (#108, ADR 0058): kod → procent poległych, którzy wracają do swojego oddziału (zaokrąglony
+## w dół osobno w każdym oddziale, Recruitment.with_wounded). Gdy gracz ma kilka takich technologii, liczy się
+## najwyższy procent (Research.wounded_percent), bez sumowania. Serwer ma tę samą tabelę (private.wounded_percent).
+const WOUNDED_PERCENT := {"U2": 10}
 
 static var _rows: Dictionary = {}
 

@@ -1,8 +1,8 @@
--- #607: szkielet epoki IV (ADR 0057). Serwer powtarza liczby gry dla poziomów 16–20 (epoka IV, IV.1–IV.5)
+-- #607: szkielet epoki IV (ADR 0060). Serwer powtarza liczby gry dla poziomów 16–20 (epoka IV, IV.1–IV.5)
 -- i przejście III → IV.
 --
 -- Do tej pory poziomy kończyły się na 15 (`*_age_three_balance.sql`): funkcje przycinały poziom do 15, a zapis
--- z poziomem ponad 15 był odrzucany (`bad_building`). Teraz (decyzje właścicielki, #43, #607, ADR 0057):
+-- z poziomem ponad 15 był odrzucany (`bad_building`). Teraz (decyzje właścicielki, #43, #607, ADR 0060):
 -- - epoka zamku (`private.castle_age`): 3 (epoka IV) przy Dworze 16+ i zbadanych O1, G1, A7, G6 oraz
 --   TRANSITION_TECHS III → IV = ["A12"] (A12 Proch strzelniczy, technologia epoki III wymagająca A9); zapis z Dworem 16+
 --   bez A12 jest odrzucany (`private.castle_buildings_problem`, kod `age_locked`), a poziom ponad MAX_TOTAL_LEVEL = 20
@@ -44,7 +44,7 @@
 --
 -- Zgodność ze starszym klientem: starszy klient nie zbuduje poziomu 16 (jego gra kończy się na 15), więc jego
 -- zapisy przechodzą jak dotąd. Wyższe premie są dla niego tylko hojniejsze. Migrację wgrywa się razem z wydaniem
--- klienta z #607 i podniesieniem `min_code` (ADR 0057, docs/PO-WYDANIU.md). Nowych danych o graczu nie ma.
+-- klienta z #607 i podniesieniem `min_code` (ADR 0060, docs/PO-WYDANIU.md). Nowych danych o graczu nie ma.
 --
 -- Każda funkcja to najnowsza wersja z wcześniejszych migracji z nowymi tablicami i górną granicą 20.
 -- `create or replace` zostawia uprawnienia; mimo to powtarzamy je jawnie: revoke dla wszystkich, a grant dla
@@ -160,7 +160,7 @@ begin
       and (p_castle -> 'research' -> 'done') @> '["G6"]'::jsonb) then
     return 'age_locked';
   end if;
-  -- TRANSITION_TECHS III → IV = ["A12"] (ADR 0057)
+  -- TRANSITION_TECHS III → IV = ["A12"] (ADR 0060)
   if v_manor >= 16 and not (jsonb_typeof(p_castle -> 'research' -> 'done') = 'array'
       and (p_castle -> 'research' -> 'done') @> '["A12"]'::jsonb) then
     return 'age_locked';
@@ -299,7 +299,7 @@ begin
       ('[[0, 0, 0, 0], [300, 200, 200, 0], [500, 350, 350, 0], [750, 550, 550, 0], [1000, 800, 800, 0], [1000, 1000, 1000, 0], [1300, 1100, 1100, 0], [1700, 1400, 1400, 0], [2200, 1800, 1800, 0], [2800, 2300, 2300, 0], [3500, 2900, 2900, 0], [4300, 3600, 3600, 0], [5300, 4400, 4400, 0], [6500, 5400, 5400, 0], [8000, 6600, 6600, 0], [9800, 8100, 8100, 0], [12000, 9900, 9900, 0], [14600, 12000, 12000, 0], [17700, 14600, 14600, 0], [21400, 17600, 17600, 0]]'::jsonb
         -> (v_lv - 1))) e);
   end if;
-  v_base := '{"0": [10, 0, 10, 0], "1": [20, 0, 5, 0], "2": [60, 20, 20, 0], "3": [120, 40, 40, 0], "4": [80, 0, 30, 0], "6": [60, 0, 20, 0], "7": [80, 20, 20, 0], "8": [100, 20, 30, 0], "9": [80, 20, 20, 0], "10": [60, 0, 20, 0], "11": [100, 0, 30, 0], "12": [80, 10, 20, 0], "13": [90, 0, 30, 0], "14": [60, 40, 10, 0], "15": [30, 0, 20, 0], "16": [70, 0, 10, 0], "17": [100, 20, 40, 0], "18": [100, 20, 40, 0], "19": [140, 30, 40, 0], "20": [120, 10, 40, 0], "21": [150, 60, 40, 0], "22": [120, 20, 40, 10], "24": [100, 40, 30, 0], "25": [100, 40, 0, 0], "26": [5, 0, 15, 0], "27": [60, 40, 40, 0], "28": [60, 0, 20, 0], "29": [40, 30, 10, 0], "30": [100, 0, 30, 0], "31": [100, 20, 30, 0], "32": [120, 60, 20, 0], "34": [80, 20, 20, 0], "35": [100, 40, 30, 0], "36": [100, 60, 30, 0], "37": [110, 70, 30, 0], "38": [100, 60, 30, 0], "39": [10, 20, 15, 0], "40": [30, 0, 10, 0], "41": [130, 60, 40, 0]}'::jsonb
+  v_base := '{"0": [10, 0, 10, 0], "1": [20, 0, 5, 0], "2": [60, 20, 20, 0], "3": [120, 40, 40, 0], "4": [80, 0, 30, 0], "6": [60, 0, 20, 0], "7": [80, 20, 20, 0], "8": [100, 20, 30, 0], "9": [80, 20, 20, 0], "10": [60, 0, 20, 0], "11": [100, 0, 30, 0], "12": [80, 10, 20, 0], "13": [90, 0, 30, 0], "14": [60, 40, 10, 0], "15": [30, 0, 20, 0], "16": [70, 0, 10, 0], "17": [100, 20, 40, 0], "18": [100, 20, 40, 0], "19": [140, 30, 40, 0], "20": [120, 10, 40, 0], "21": [150, 60, 40, 0], "22": [120, 20, 40, 10], "24": [100, 40, 30, 0], "25": [100, 40, 0, 0], "26": [5, 0, 15, 0], "27": [60, 40, 40, 0], "28": [60, 0, 20, 0], "29": [40, 30, 10, 0], "30": [100, 0, 30, 0], "31": [100, 20, 30, 0], "32": [120, 60, 20, 0], "34": [80, 20, 20, 0], "35": [100, 40, 30, 0], "36": [100, 60, 30, 0], "37": [110, 70, 30, 0], "38": [100, 60, 30, 0], "39": [10, 20, 15, 0], "40": [30, 0, 10, 0], "41": [130, 60, 40, 0], "42": [60, 40, 10, 0]}'::jsonb
     -> p_kind::text;
   if v_base is null then
     return array[0, 0, 0, 0]::bigint[];
@@ -363,7 +363,7 @@ as $$
   select case
     when p_level < 1 or p_level > 20 then 0::bigint
     when p_kind = 5 then (array[0, 600, 3600, 14400, 43200, 50400, 64800, 86400, 108000, 144000, 172800, 201600, 230400, 259200, 302400, 302400, 302400, 302400, 302400, 302400])[p_level]::bigint * 1000
-    else coalesce((array[5, 10, 30, 60, 45, 0, 40, 50, 60, 50, 40, 60, 50, 60, 45, 30, 40, 60, 60, 75, 70, 90, 70, 0, 60, 45, 5, 60, 40, 30, 50, 50, 50, 0, 45, 50, 55, 60, 55, 10, 20, 60])[p_kind + 1], 0)::bigint
+    else coalesce((array[5, 10, 30, 60, 45, 0, 40, 50, 60, 50, 40, 60, 50, 60, 45, 30, 40, 60, 60, 75, 70, 90, 70, 0, 60, 45, 5, 60, 40, 30, 50, 50, 50, 0, 45, 50, 55, 60, 55, 10, 20, 60, 40])[p_kind + 1], 0)::bigint
       * case when p_kind in (0, 1, 26, 2, 39, 40) and p_level > 15
           then 720 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500])[p_level] - 1350) * 50 / 100
         when p_kind in (0, 1, 26, 2, 39, 40) and p_level > 10

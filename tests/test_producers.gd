@@ -111,7 +111,8 @@ func test_bar_slots_map_to_kinds() -> bool:
 	assert_eq(BuildingTypes.bar_kind(13), K.MILL, "za Rybakiem Młyn (#388)")
 	assert_eq(BuildingTypes.bar_kind(17), K.WAREHOUSE, "Magazyn na końcu gospodarki")
 	assert_eq(BuildingTypes.bar_kind(18), K.HUNTER, "potem pierwszy wytwórca")
-	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 1), K.SIGNAL_TOWER, "ostatnia: Wieża sygnałowa (#35)")
+	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 2), K.SIGNAL_TOWER, "przedostatnia: Wieża sygnałowa (#35)")
+	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 1), K.CHAPEL, "ostatnia: Kapliczka (#391)")
 	var seen := {}
 	for kind in BuildingTypes.BUILD_BAR:
 		seen[kind] = true

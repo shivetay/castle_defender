@@ -92,6 +92,16 @@ func production_percent(res: int) -> int:
 	return percent
 
 
+## Procent poległych, którzy po bitwie wracają do oddziału (#108, TechTree.WOUNDED_PERCENT): najwyższy
+## ze zbadanych technologii, bez sumowania; 0 bez żadnej.
+func wounded_percent() -> int:
+	var best := 0
+	for code: String in TechTree.WOUNDED_PERCENT:
+		if is_done(code):
+			best = maxi(best, int(TechTree.WOUNDED_PERCENT[code]))
+	return best
+
+
 ## Chwila końca trwającego badania (unix, ms); -1, gdy nic się nie bada.
 func finish_ms() -> int:
 	return start_ms + duration_ms if is_busy() else -1

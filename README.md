@@ -166,7 +166,7 @@ w sekcji „Następny etap”.
   rysunek epoki II z proporcem epoki III (nowe nazwy, rysunki i budynki: #103). Technologii epoki III jeszcze
   nie ma; epoka II zostaje dostępna w III. Migracja `age_three_balance` powtarza liczby na serwerze. Liczby
   epoki III są tymczasowe.
-- Szkielet epoki IV (#607, ADR 0057): poziomy 16–20 to IV.1–IV.5 (karta: „poziom 1/5, epoka IV”, kolejka:
+- Szkielet epoki IV (#607, ADR 0060): poziomy 16–20 to IV.1–IV.5 (karta: „poziom 1/5, epoka IV”, kolejka:
   „poz. III.5→IV.1”, pasek: 1430–1550 r.). Przejście III → IV to przebudowa Dworu z III.5 na IV.1 z technologią
   A12 ★ Proch strzelniczy (nowa technologia epoki III po A9; 84 h, 9800/8100/8100); Dwór IV.2–IV.5 kosztuje
   do 21400/17600/17600 i każdy poziom trwa 84 h. Krzywa idzie dalej (koszt 9300–19800%, czas ×1650–×3500),
@@ -193,8 +193,13 @@ w sekcji „Następny etap”.
   (III, po O5 i O6) i O10 Fosa wodna (III, po O3 i O6); bada je Dwór. Działają O5 i O6: obrońca na stanowisku
   (mur, wieża, Kopiec, donżon) dostaje od strzał 60% obrażeń, z O5 54%, z O6 45%, z obiema 40%
   (`Battle.station_arrow_damage`, `BattleConfig.O5_WALL_ARROW_PERCENT` / `O6_WALL_ARROW_PERCENT`, tymczasowe).
-  Efekty O7 i O9 wejdą w ich ticketach (O8 i O10 niżej). Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
+  Efekt O9 wejdzie w jego tickecie (O7, O8 i O10 niżej). Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
   Migracja `defense_techs_age_three` powtarza drzewko, koszt i czas epoki III na serwerze.
+- **Brona** (#443, #103 PR 3 z 9, ADR 0057, liczby tymczasowe): Brama z broną (Brama od poziomu 11) obrońcy z O7 przy
+  pierwszym wyłamaniu w bitwie (cios, ogień, machina) nie pada, tylko opada brona i brama wraca z 50% max HP
+  (`BattleConfig.O7_PORTCULLIS_HP_PERCENT`); ogień na niej gaśnie, a drugi upadek ją burzy. Konnica obrońcy dalej
+  przez nią wyjeżdża, naprawa podnosi ją do pełna. W bitwie w przejeździe widać opuszczoną kratę
+  (`BattleView.draw_portcullis`). Bez migracji, zmiana bitwy wchodzi z nowym `sim_version`.
 - **Fosa wodna** (#446, #103 PR 6 z 9, ADR 0037, liczby tymczasowe): odcinek 1×1 w Umocnieniach (za Fosą suchą),
   od III.1 po O10, ulepszany do III.5, stoi wszędzie. Taran atakującego jej nie przejedzie (jego siatka dróg ma
   kratkę fosy zamkniętą, więc fosa przed bramą odcina go od bramy), a pozostali atakujący idą po niej wpław z 25%
@@ -222,9 +227,19 @@ w sekcji „Następny etap”.
 - Technologie produkcji żelaza epoki III (#461): w drzewku G22 Węglarstwo (III, po G1), G23 Górnictwo rudy
   (III, po G4 i G22), A48 Kowalstwo (III, po G23), A49 Płatnerstwo i A50 Szermierka z puklerzem (III, po A48),
   A51 Rycerstwo (III, po A49 i A22), A8 Kusza z korbą (III, po A2 i A48) i U13 Zielarnia (III, po U2 i U3),
-  a także U2 Zielarstwo (I) i U3 Wiara (II, po U1). Efekty (budynki, jednostki, żelazo, ranni, morale) wejdą
-  w osobnych ticketach. Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
+  a także U2 Zielarstwo (I) i U3 Wiara (II, po U1). Efekty (budynki, jednostki, żelazo, morale) wejdą
+  w osobnych ticketach. U2 działa od #108 (niżej). Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
   Migracja `iron_techs_age_three` powtarza drzewko na serwerze.
+- **Ranni po bitwie** (#108, ADR 0058): z U2 Zielarstwo po ataku (bot, PvP) i obronie przed falą 10% poległych
+  wraca do swojego oddziału, zaokrąglone w dół osobno w każdym oddziale (4 polegli → 0, 10 → 1). Zwiad nie leczy.
+  Okno wyniku ataku pokazuje „Ranni wrócili: N”. Przy stratach od serwera (#427) leczenie liczy serwer z procentu
+  zapisanego przy starcie ataku (`attacks.attacker_wounded_pct`, migracja `wounded_return`, jeszcze niewgrana).
+- **Kapliczka i Kaplica** (#391, ADR 0059, liczby tymczasowe): kratka 1×1 w zakładce Wojsko po U1 Wiec grodowy
+  (60 Dr, 40 Ka, 10 Ży, 40 s). Od poziomu 6 (II.1) to murowana Kaplica; przebudowa wymaga U3 Wiara i Dworu w epoce
+  II (karta: „Wymaga: U3 Wiara”). Załoga dostaje na start bitwy +1 morale za poziom (najwyżej +10, liczy się jedna,
+  najwyższa), a U3 osobno +10 (`BattleConfig.defender_morale_bonus`); obrona przed falą i w PvP, nie przy ataku.
+  Rysunki w `scripts/gfx/age_ii_building_art.gd`. Migracja `chapel` (wgrana na `castle_defender` 2.12.2026) uczy serwer rodzaju 42
+  (koszt, czas, U1, U3 dla poziomu 6+).
 - **Węglarz i Kopalnia rudy** (#462, liczby tymczasowe): pierwsi wytwórcy epoki III (zakładka Wytwórcy, 2×2).
   Węglarz (po G22) robi węgiel drzewny z drewna (3 Dr → 1 węgiel, 17–25 na godzinę na III.1–III.5), a Kopalnia
   rudy (po G23, bez wymagań terenu) żelazo z kamienia i węgla (2 Ka + 1 węgiel → 1 żelazo, 8–12 na godzinę).
@@ -612,8 +627,8 @@ w sekcji „Następny etap”.
   oddziałowi 80 / początkowa liczebność, więc oddział łamie się po stracie ponad połowy ludzi.
   Poniżej 30 oddział sam się wycofuje na swoją kratkę startową i już nie walczy; gdy wycofają się
   wszyscy atakujący, bitwa kończy się wygraną obrońcy (`ATTACKERS_ROUTED`). Powyżej 80 oddział
-  zadaje +10% obrażeń (co najmniej +1). Wycofani omijają żywe budynki. U1 Wiec grodowy daje załodze +5
-  (`Battle.for_castle(..., research)` dolicza to samo),
+  zadaje +10% obrażeń (co najmniej +1). Wycofani omijają żywe budynki. U1 Wiec grodowy daje załodze +5,
+  U3 Wiara +10, a Kapliczka / Kaplica +1 za poziom (#391; `Battle.for_castle(..., research)` dolicza to samo),
   a `add_squad_morale` jest gotowe na śmierć generała (−20, #31/#32). W widoku bitwy nad ikoną
   oddziału jest złoty pasek morale (czerwony poniżej progu). Start i strata za poległego są tymczasowe.
 - Plan ataku i manewry (#18, `scripts/battle/attack_plan.gd`, notatka Manewry i zadania): każdy oddział
@@ -1226,7 +1241,7 @@ władcą (#228), synchronizacja zamku z obroną z rewizjami (#23, w kodzie) i do
 3 celów (#24, migracja `match_targets` i funkcja `find_targets` są na projekcie). Konto anonimowe przetrwa
 reinstalację tylko z sesją na telefonie, a logowanie kontem Google w Ustawieniach (#292, ADR 0032) wiąże je
 z Google: na nowym telefonie to samo konto przywraca zamek. Do działania w APK potrzebne są klienci OAuth
-w Google Cloud, dostawca Google w Supabase i zmienna repozytorium `GOOGLE_WEB_CLIENT_ID` (sekcja Google Play). Atak ma serwerowy start i koniec (#25): `start_attack` blokuje cel na czas ataku (tarcza, limit 10 startów na 10 minut, armia z zamku na serwerze w jego limicie miejsc i utrzymania żywności, #249), a `finish_attack` przyjmuje wynik tylko w limitach: łup najwyżej z niechronionych zapasów obrońcy i najwyżej tyle, ile uniosą ocaleli (piechota 5, konnica 10, Wóz 50, #235), tarcza obrońcy 8 h od 30% zniszczeń. Łup z zamków-botów też ogranicza capacity ocalałych. Klient atakuje gracza z ekranu 3 celów (#240): bitwa z kopii zamku i obrony z `start_attack`, łup z odpowiedzi `finish_attack`. Ranking PvP (#27) ma osobne tabele ataku i obrony w epoce gracza (Elo, punkty zmienia tylko serwer po bitwie); migracja `pvp_ranking` i funkcja `ranking` są na projekcie. Zamków-botów jest 20 na epokę I–III (#230, #433), a epoka IV (szkielet #607, ADR 0057) czeka na boty z #608; migracje `bot_castles_per_age` i `bot_castles_age_three` oraz nową wersję `start_attack` (bot_idx 0–59) wdraża właścicielka. Ranking PvE (#242) to trzeci widok tego ekranu: punkty za wygrane z zamkami-botami liczy serwer po `finish_attack`; migracja `pve_ranking` i nowa wersja Edge Function `ranking` są na projekcie, a dobór przeciwnika nadal używa wspólnego `rating` (przejście na ranking ataku i obrony to decyzja właścicielki). Wóz (#235) podnosi capacity łupu; migracja `wagon_carry` jest na projekcie. Limit armii przy starcie ataku (#249, migracja `army_limits`) jest na projekcie razem z nową wersją `start_attack`; klient wysyła tylko oddziały mieszczące się w limitach. Po ataku na gracza (#99) `finish_attack` zapisuje zniszczone budynki (`record_destroyed`, migracja `attack_ruins` i nowe `finish_attack` są na projekcie): tylko gotowe budynki z kopii zamku, bez umocnień, nie więcej niż procent zniszczeń. Obrońca po połączeniu czyta swoje obrony i widzi te budynki jako ruiny, które same się odbudowują (epoka I godzina, każda następna o godzinę dłużej); w ruinie Chata drwala i Rybak produkują 75%. Łup z ataku na gracza odejmuje obrońcy i dodaje atakującemu serwer (#274). Wynik ataku na gracza nie ginie przy zamknięciu gry przed odpowiedzią serwera ani bez sieci: czeka w pliku `user://attack_result.json` (`PendingFinish`) i wraca na serwer po połączeniu (#99). Z wcześniejszych etapów zostają:
+w Google Cloud, dostawca Google w Supabase i zmienna repozytorium `GOOGLE_WEB_CLIENT_ID` (sekcja Google Play). Atak ma serwerowy start i koniec (#25): `start_attack` blokuje cel na czas ataku (tarcza, limit 10 startów na 10 minut, armia z zamku na serwerze w jego limicie miejsc i utrzymania żywności, #249), a `finish_attack` przyjmuje wynik tylko w limitach: łup najwyżej z niechronionych zapasów obrońcy i najwyżej tyle, ile uniosą ocaleli (piechota 5, konnica 10, Wóz 50, #235), tarcza obrońcy 8 h od 30% zniszczeń. Łup z zamków-botów też ogranicza capacity ocalałych. Klient atakuje gracza z ekranu 3 celów (#240): bitwa z kopii zamku i obrony z `start_attack`, łup z odpowiedzi `finish_attack`. Ranking PvP (#27) ma osobne tabele ataku i obrony w epoce gracza (Elo, punkty zmienia tylko serwer po bitwie); migracja `pvp_ranking` i funkcja `ranking` są na projekcie. Zamków-botów jest 20 na epokę I–III (#230, #433), a epoka IV (szkielet #607, ADR 0060) czeka na boty z #608; migracje `bot_castles_per_age` i `bot_castles_age_three` oraz nową wersję `start_attack` (bot_idx 0–59) wdraża właścicielka. Ranking PvE (#242) to trzeci widok tego ekranu: punkty za wygrane z zamkami-botami liczy serwer po `finish_attack`; migracja `pve_ranking` i nowa wersja Edge Function `ranking` są na projekcie, a dobór przeciwnika nadal używa wspólnego `rating` (przejście na ranking ataku i obrony to decyzja właścicielki). Wóz (#235) podnosi capacity łupu; migracja `wagon_carry` jest na projekcie. Limit armii przy starcie ataku (#249, migracja `army_limits`) jest na projekcie razem z nową wersją `start_attack`; klient wysyła tylko oddziały mieszczące się w limitach. Po ataku na gracza (#99) `finish_attack` zapisuje zniszczone budynki (`record_destroyed`, migracja `attack_ruins` i nowe `finish_attack` są na projekcie): tylko gotowe budynki z kopii zamku, bez umocnień, nie więcej niż procent zniszczeń. Obrońca po połączeniu czyta swoje obrony i widzi te budynki jako ruiny, które same się odbudowują (epoka I godzina, każda następna o godzinę dłużej); w ruinie Chata drwala i Rybak produkują 75%. Łup z ataku na gracza odejmuje obrońcy i dodaje atakującemu serwer (#274). Wynik ataku na gracza nie ginie przy zamknięciu gry przed odpowiedzią serwera ani bez sieci: czeka w pliku `user://attack_result.json` (`PendingFinish`) i wraca na serwer po połączeniu (#99). Z wcześniejszych etapów zostają:
 część efektów badań (#12) i ogólny wygląd (#150). Sprawdzanie szczelności obrony (#199) jest w kodzie
 (Komenda umocnień + Sprawdź / Domknij). Magazyn podnosi limit surowców ponad 1000 z Dworu.
 Zwiad z mgłą wojny (#28, etap 10) ma część kliencką: Chata tropicieli (S1, epoka I) szkoli
@@ -1310,9 +1325,10 @@ technologie Obrony O5–O10 (#442), też (niżej).
 Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_three` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki): serwer zna O5–O10 oraz koszt i czas badań epoki III (wcześniej przyjąłby
 badanie epoki III od ręki). Starszy klient nie bada O5–O10, więc jego zapisy przechodzą jak dotąd. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
-`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O7 Brona,
-O9 Machikuły, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446, i O8 Baszta
+`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O9 Machikuły, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446, i O8 Baszta
 okrągła, #444, niżej).
+O7 Brona (#443, ADR 0057) jest w kodzie: bez migracji, zmiana bitwy wchodzi z nowym `sim_version` i packiem weryfikacji
+przed APK.
 Manewry Osłona i Fałszywy atak oraz zadania Rezerwa i Odwrót do donżonu (#106, ADR 0030) są w kodzie. Migracja
 `manoeuvres_age_three` (manewry 0..8 z kluczem `escort`, zadania obrony 0..9, A11/O26/O27 w drzewku) jest na projekcie
 `castle_defender` (29.11.2026, za zgodą właścicielki). Obecny klient ma dla manewrów 0–6 te same reguły, więc jego

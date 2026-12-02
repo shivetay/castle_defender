@@ -51,7 +51,7 @@ const AGE_III: Array[Color] = [
 const LIMESTONE: Array[Color] = [AGE_III[8], AGE_III[9], AGE_III[10], AGE_III[11]]
 const ROOF_TILE_RED: Array[Color] = [AGE_III[12], AGE_III[13], AGE_III[14]]
 const AGE_III_ACCENT: Color = AGE_III[15]
-## Paleta epoki IV (zamek późnogotycki, #607, ADR 0057): 16 kolorów. Trawa, ciemne brązy drewna i ziemi
+## Paleta epoki IV (zamek późnogotycki, #607, ADR 0060): 16 kolorów. Trawa, ciemne brązy drewna i ziemi
 ## oraz cień są wspólne z epokami I–III (teren się nie zmienia), dochodzi chłodny szary kamień (niższe,
 ## grubsze mury), łupkowe dachy i ceglana czerwień proporców.
 const AGE_IV: Array[Color] = [

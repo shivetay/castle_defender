@@ -22,7 +22,7 @@ Zamek z góry pod kątem 3/4 (top-down z widoczną przednią ścianą murów). T
 7. Atmosfera: pora dnia (tint), deszcz, śnieg, mgła o świcie.
 
 ## Proceduralny wygląd bez assetów
-- Paleta 12–16 kolorów na epokę: I brązy i zieleń, III szarości wapienia i ciemnoczerwona dachówka (`AGE_III`: trawa, ziemia i cień jak w I–II, wapienna rampa 4 odcienie, dachówka 3, ciemnoczerwony akcent na chorągiewkach; [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), IV chłodny szary kamień i łupek (`AGE_IV`: trawa, ziemia i cień jak w I–III, szary kamień 4 odcienie, łupek 3, ceglany akcent; [[ADR/0057-epoka-iv-szkielet-i-przejscie|ADR 0057]]), VI ceglana czerwień i piaskowiec.
+- Paleta 12–16 kolorów na epokę: I brązy i zieleń, III szarości wapienia i ciemnoczerwona dachówka (`AGE_III`: trawa, ziemia i cień jak w I–II, wapienna rampa 4 odcienie, dachówka 3, ciemnoczerwony akcent na chorągiewkach; [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), IV chłodny szary kamień i łupek (`AGE_IV`: trawa, ziemia i cień jak w I–III, szary kamień 4 odcienie, łupek 3, ceglany akcent; [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]), VI ceglana czerwień i piaskowiec.
 - Faktura kamienia: szum z ziarnem `hash(x, y)`, stały dla kratki, bez powtarzalnego wzoru.
 - 4 stany zniszczenia: cały, pęknięcia, wyrwa w blankach, gruz.
 - Przebudowa widoczna: zamek ewoluuje w miejscu — ciągłość wyglądu i bonusów, bez kasowania postępu ([[Progresja budowy]]).

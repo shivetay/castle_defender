@@ -58,6 +58,8 @@ const BASE_COST := {
 	K.PLATFORM: [30, 0, 10, 0],
 	## Baszta okrągła (#444): tymczasowy koszt bazowy, od poziomu 11, czyli III.1 = 4160/1920/1280.
 	K.ROUND_TOWER: [130, 60, 40, 0],
+	## Kapliczka (#391, ADR 0059): koszt tymczasowy (decyzja właścicielki); Kaplica II.1 = 510/340/85.
+	K.CHAPEL: [60, 40, 10, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -69,6 +71,7 @@ const BASE_TIME_S := {
 	K.DRY_MOAT: 5, K.MOUND: 60, K.FARM: 40, K.WELL: 30, K.QUARRY: 50, K.SIGNAL_TOWER: 50,
 	K.MILL: 50, K.CHARCOAL_BURNER: 45, K.ORE_MINE: 50, K.FORGE: 55, K.ARMORER: 60,
 	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10, K.PLATFORM: 20, K.ROUND_TOWER: 60,
+	K.CHAPEL: 40,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -80,8 +83,10 @@ const REQUIRED_TECH := {
 	K.SCOUT_HOUSE: "S1", K.SEAL_HOUSE: "O2",
 	K.MOUND: "O1", K.QUARRY: "G4", K.SIGNAL_TOWER: "S2", K.MILL: "G5",
 	K.CHARCOAL_BURNER: "G22", K.ORE_MINE: "G23", K.FORGE: "A48", K.ARMORER: "A49",
-	K.CROSSBOW_WORKSHOP: "A8", K.WATER_MOAT: "O10", K.ROUND_TOWER: "O8",
+	K.CROSSBOW_WORKSHOP: "A8", K.WATER_MOAT: "O10", K.ROUND_TOWER: "O8", K.CHAPEL: "U1",
 }
+## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
+const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
 ## Epoka, od której budynek wchodzi do gry (#102, ADR 0011); bez wpisu epoka I. Budynek epoki II
 ## stawia się od razu na poziomie 1 tej epoki (narastająco 6), więc nie ma poziomów 1–5; budynek epoki III
 ## (#462) na poziomie 1 epoki III (narastająco 11). Gracz widzi go jako „poziom 1/5, epoka III”.
@@ -91,7 +96,7 @@ const FIRST_AGE := {
 }
 ## Koszt poziomu w procentach kosztu poziomu 1, jedna ciągła krzywa przez wszystkie poziomy narastająco
 ## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, epoka III ×32 … ×76 (ADR 0022), epoka IV ×93 … ×198
-## (ADR 0057), więc na żadnym przejściu epok nic nie tanieje. Poziomy 6–20 TYMCZASOWE (decyzje właścicielki
+## (ADR 0060), więc na żadnym przejściu epok nic nie tanieje. Poziomy 6–20 TYMCZASOWE (decyzje właścicielki
 ## #262, #104 i #607).
 const COST_PERCENT: Array[int] = [100, 150, 250, 400, 600, 850, 1150, 1500, 1950, 2500,
 		3200, 4000, 5000, 6200, 7600,
@@ -108,7 +113,7 @@ const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
 ## (ADR 0022). Czas na przejściu nie spada i dalej rośnie z każdym poziomem. Epoka I bez zmian. Fosa wodna
 ## (#446) stoi od poziomu 11, więc III.1 to 10 s × 320. Pomost strzelecki (#389) liczy czas jak umocnienia.
 ## TYMCZASOWE (decyzje właścicielki #262, PR #384, #104 i #607). Epoka IV: 720 + (TIME_MULT − 1350) / 2, czyli
-## ×870, 1045, 1245, 1495, 1795 (ADR 0057).
+## ×870, 1045, 1245, 1495, 1795 (ADR 0060).
 const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM]
 const FORT_TIME_PERCENT := 50
 
@@ -117,7 +122,7 @@ const FORT_TIME_PERCENT := 50
 ## epoki II. Poziom 11 to przebudowa na epokę III (przejście II → III), a 12–15 to poziomy 2–5 epoki III
 ## (ADR 0022). Każdy poziom kosztuje i trwa więcej niż poprzedni, a przebudowa na epokę II mieści się
 ## w magazynie grodu bez Magazynu. Poziom 16 to przebudowa na epokę IV (przejście III → IV), 17–20 to
-## poziomy 2–5 epoki IV, każdy po 84 h (ADR 0057). Poziomy 6–20 TYMCZASOWE (decyzje właścicielki #262, #104 i #607; 84 h to
+## poziomy 2–5 epoki IV, każdy po 84 h (ADR 0060). Poziomy 6–20 TYMCZASOWE (decyzje właścicielki #262, #104 i #607; 84 h to
 ## górna granica czasu).
 const MANOR_COST: Array = [
 	[0, 0, 0, 0],
@@ -248,11 +253,14 @@ static func max_level(kind: int, manor_level: int) -> int:
 	return clampi(manor_level, 1, Ages.MAX_TOTAL_LEVEL)
 
 
-## Technologie wymagane do zbudowania poziomu `level` już stojącego budynku. Tylko przebudowa Dworu
-## na nową epokę ich wymaga (technologie kluczowe przejścia, Ages.TRANSITION_TECHS).
+## Technologie wymagane do zbudowania poziomu `level` już stojącego budynku: przebudowa Dworu na nową
+## epokę (technologie kluczowe przejścia, Ages.TRANSITION_TECHS) i przebudowa Kapliczki na Kaplicę
+## (poziom 6, U3 Wiara, #391).
 static func level_techs(kind: int, level: int) -> Array[String]:
 	if kind == BuildingTypes.Kind.MANOR and Ages.is_age_step(level):
 		return Ages.transition_techs(Ages.of_level(level) - 1)
+	if kind == BuildingTypes.Kind.CHAPEL and level == Ages.total_level(1, 1):
+		return CHAPEL_LEVEL_TECHS.duplicate()
 	var none: Array[String] = []
 	return none
 

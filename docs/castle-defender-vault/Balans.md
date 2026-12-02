@@ -171,9 +171,9 @@ Decyzja 28.11.2026 (#38, #104, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 002
 
 Umocnienia: mnożnik z poziomu 10 (×255) plus połowa przyrostu krzywej ponad ten poziom. Przejście II → III: Dwór 10 i G6 ★ (tylko ta technologia). Premie poziomów 11–15 rosną w tempie 6–10; pełna tabela idzie w PR z kodem. Test pilnuje, że koszt każdego poziomu mieści się w Magazynie.
 
-### 1.10 Epoka IV (ADR 0057, tymczasowe)
+### 1.10 Epoka IV (ADR 0060, tymczasowe)
 
-Decyzja 02.12.2026 (#43, #607, [[ADR/0057-epoka-iv-szkielet-i-przejscie|ADR 0057]]): poziomy 16–20 to IV.1–IV.5, krzywa ciągnie się bez spadku na przejściu.
+Decyzja 02.12.2026 (#43, #607, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]): poziomy 16–20 to IV.1–IV.5, krzywa ciągnie się bez spadku na przejściu.
 
 | Poziom | Ekran | Koszt (% kosztu poz. 1) | Czas (× czas poz. 1) | Dwór Dr/Ka/Ży i czas |
 | --- | --- | --- | --- | --- |

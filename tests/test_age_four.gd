@@ -1,14 +1,14 @@
 extends TestCase
-## Szkielet epoki IV (#607, ADR 0057): poziomy 16–20 narastająco (IV.1–IV.5), przejście III → IV
+## Szkielet epoki IV (#607, ADR 0060): poziomy 16–20 narastająco (IV.1–IV.5), przejście III → IV
 ## przy Dworze III.5 i technologii A12 Proch strzelniczy, krzywa kosztu i czasu do poziomu 20, premie 16–20,
-## paleta AGE_IV i Dwór z własnym rysunkiem na każdym poziomie epoki IV. Liczby TYMCZASOWE (ADR 0057).
+## paleta AGE_IV i Dwór z własnym rysunkiem na każdym poziomie epoki IV. Liczby TYMCZASOWE (ADR 0060).
 
 const HOUR := 3600 * 1000
 const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
 ## Technologie przejść I → II, II → III i III → IV.
 const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12"]
-const MIGRATION := "res://supabase/migrations/20261202170000_age_four_balance.sql"
+const MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 
 
 func _grid() -> BuildGrid:
@@ -123,7 +123,7 @@ func test_buildings_follow_manor_into_age_four() -> bool:
 	return true
 
 
-## Krzywa 16–20 (ADR 0057), TYMCZASOWA.
+## Krzywa 16–20 (ADR 0060), TYMCZASOWA.
 func test_age_four_curve() -> bool:
 	assert_eq(BuildConfig.COST_PERCENT.slice(15), [9300, 11300, 13700, 16500, 19800], "koszt 16–20")
 	assert_eq(BuildConfig.TIME_MULT.slice(15), [1650, 2000, 2400, 2900, 3500], "czas 16–20")
@@ -150,7 +150,7 @@ func test_nothing_cheaper_or_shorter_on_15_to_16() -> bool:
 	return true
 
 
-## Premie poziomów 16–20 rosną w tempie 11–15 (ADR 0057): każda tabela ma 20 wartości i nic nie spada.
+## Premie poziomów 16–20 rosną w tempie 11–15 (ADR 0060): każda tabela ma 20 wartości i nic nie spada.
 func test_age_four_bonus_tables() -> bool:
 	var prod: Dictionary = EconomyConfig.BUILDING_PRODUCTION
 	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(15), [890, 980, 1080, 1180, 1290], "Chata drwala 16–20")

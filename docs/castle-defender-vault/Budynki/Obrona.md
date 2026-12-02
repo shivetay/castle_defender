@@ -19,7 +19,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Wieża grodowa | I | donżon epoki I: ostatnia linia obrony, cel ataku | — |
 | Wieża na kopcu | II | donżon epoki II na kopcu, +zasięg | wieża grodowa |
 | Donżon / stołp | III | ostatnia linia obrony, przegrana po jego zniszczeniu lub zdobyciu; rośnie z epoką (poziom 1 / 6 / 11, [[ADR/0027-donzon-rosnie-z-epoka\|ADR 0027]]) | Wieża grodowa / Wieża na kopcu (ta sama budowla) |
-| Brama z broną i mostem zwodzonym | III | zamyka się podczas ataku | Brama drewniana (ta sama budowla) |
+| Brama z broną i mostem zwodzonym | III | z O7 po wyłamaniu opada brona: brama wraca z 50% HP, raz na bitwę ([[ADR/0057-brona-opada-po-wylamaniu-bramy\|ADR 0057]]) | Brama drewniana (ta sama budowla) |
 | Fosa wodna | III | odcinek 1×1 od III.1, wymaga O10; Taran (a później wieże oblężnicze) jej nie przejedzie, reszta atakujących idzie wpław 4× wolniej, obrońca bez spowolnienia; stoi wszędzie, nie rani i nie da się jej zburzyć ([[ADR/0037-fosa-wodna-zatrzymuje-taran\|ADR 0037]]) | — (nowa, #446) |
 | Machikuły / hurdycje | III | smoła i kamienie pod murem | — (nowe, #103) |
 | Barbakan | IV | przedbramie, pułapka dla wroga | — |

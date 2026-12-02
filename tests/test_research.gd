@@ -70,7 +70,7 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"S5": ["S3"],
 		# perki władcy epoki III (#39, ADR 0054): poziom 3 wymaga poziomu 2, perki zamiany wymagają S14
 		"A62": ["A61"], "O28": ["O24"], "G27": ["G26"], "U16": ["U15"], "S14": ["S5"], "A63": ["S14"], "O29": ["S14"],
-		# A12 Proch strzelniczy (#607, ADR 0057): przejście III → IV
+		# A12 Proch strzelniczy (#607, ADR 0060): przejście III → IV
 		"A12": ["A9"],
 	}
 	for code in TechTree.codes():

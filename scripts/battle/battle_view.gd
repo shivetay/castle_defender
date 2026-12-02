@@ -30,6 +30,8 @@ const DOT := 2
 const PLATFORM_DOT_SHIFT := 1
 ## Podkop (#460): najwięcej tyle pikseli ziemi pod kopanym odcinkiem.
 const MINE_HEAP_PX := 4
+## Szerokość wieżyczki Bramy z broną (AgeIiiBuildingArt._draw_gate): brona zamyka przejazd między wieżyczkami.
+const PORTCULLIS_INSET := 6
 
 var battle: Battle
 var running := true
@@ -89,6 +91,7 @@ func _draw() -> void:
 		return
 	effects.draw(self, battle, fx_tick)
 	draw_mines(self, battle)
+	draw_portcullis(self, battle)
 	var on_platform: Dictionary[int, int] = {}
 	for f in battle.fighters:
 		if f.alive() and f.aboard == 0:  # jadących w Wieży oblężniczej (#458) nie widać
@@ -103,6 +106,23 @@ func _draw() -> void:
 	var origins := layout(squads, _rows, _free)
 	for i in squads.size():
 		draw_squad(self, squads[i], sides[i], origins[i])
+
+
+## O7 Brona (#443, ADR 0057): na bramie, której brona opadła, w przejeździe między wieżyczkami rysuje się opuszczona
+## żelazna krata (pręty co 2 px i poprzeczka), w każdym stanie zniszczeń. Tylko wygląd z Battle.Structure.portcullis.
+static func draw_portcullis(ci: CanvasItem, b: Battle) -> void:
+	for id: int in b.structures:
+		var s: Battle.Structure = b.structures[id]
+		if not s.portcullis or s.hp <= 0:
+			continue
+		var vertical := s.rect.size.y > s.rect.size.x
+		var at := s.rect.position * TerrainMap.CELL
+		var length := maxi(s.rect.size.x, s.rect.size.y) * TerrainMap.CELL
+		for a in range(PORTCULLIS_INSET, length - PORTCULLIS_INSET):
+			for across in range(2, 6):
+				var col: Color = Palette.SHADOW if a % 2 == 0 or across == 4 else Palette.LIMESTONE[3]
+				var p := at + (Vector2i(across, a) if vertical else Vector2i(a, across))
+				ci.draw_rect(Rect2(p.x, p.y, 1, 1), col)
 
 
 ## Podkop (#460): pod odcinkiem, pod którym kopią Górnicy, rośnie kupka ziemi, od 1 do MINE_HEAP_PX pikseli w dolnym

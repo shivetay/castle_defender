@@ -1,4 +1,4 @@
-# ADR 0057: Epoka IV: szkielet, przejście III → IV i krzywa poziomów 16–20
+# ADR 0060: Epoka IV: szkielet, przejście III → IV i krzywa poziomów 16–20
 
 - **Status:** przyjęty
 - **Data:** 2026-12-02

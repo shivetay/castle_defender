@@ -1,4 +1,4 @@
--- Testy szkieletu epoki IV (#607, ADR 0057), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy szkieletu epoki IV (#607, ADR 0060), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: serwer liczy poziomy 16–20 tymi samymi liczbami co gra (koszt i czas z ciągłej krzywej, umocnienia
 -- z połową przyrostu ponad poziom 15, Dwór z tabeli, Magazyn, tempo szkolenia, Młyn, limit armii i pułapek,
 -- badania epoki IV i najwyższy poziom doktryn; te same wartości liczą testy gry `tests/test_age_four.gd`),

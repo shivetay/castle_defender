@@ -10,12 +10,12 @@
 | VI. Twierdza napoleońska | 1700–1815 | artyleria polowa, kolumny piechoty, haubice | forty zewnętrzne, kazamaty, glacis, droga kryta |
 
 ## Przejście epoki (zasady)
-- Wejście w kolejną epokę: konkretne technologie **oraz** Dwór na ostatnim poziomie epoki. I → II: Dwór 5, O1 Sypanie kopców, G1 Karczowanie lasu, A7 Strzemię (decyzja właścicielki 21.11.2026). Ticket: #34. II → III: Dwór 10 (II.5) i G6 Zaprawa wapienna, tylko ta (decyzja 28.11.2026, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]], #38, #104). III → IV: Dwór 15 (III.5) i A12 Proch strzelniczy, tylko ta (decyzja 02.12.2026, [[ADR/0057-epoka-iv-szkielet-i-przejscie|ADR 0057]], #43, #607).
+- Wejście w kolejną epokę: konkretne technologie **oraz** Dwór na ostatnim poziomie epoki. I → II: Dwór 5, O1 Sypanie kopców, G1 Karczowanie lasu, A7 Strzemię (decyzja właścicielki 21.11.2026). Ticket: #34. II → III: Dwór 10 (II.5) i G6 Zaprawa wapienna, tylko ta (decyzja 28.11.2026, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]], #38, #104). III → IV: Dwór 15 (III.5) i A12 Proch strzelniczy, tylko ta (decyzja 02.12.2026, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]], #43, #607).
 - Technologie następnej epoki dopiero po odblokowaniu prerequisite / blokujących.
-- Budynki: max poziom w bieżącej epoce → poziomy idą dalej narastająco (epoka III: 11–15, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]; epoka IV: 16–20, [[ADR/0057-epoka-iv-szkielet-i-przejscie|ADR 0057]]), z zachowaniem bonusów. Premie liczą się z poziomu narastająco do 10 (w epoce III do 15) ([[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]]).
+- Budynki: max poziom w bieżącej epoce → poziomy idą dalej narastająco (epoka III: 11–15, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]; epoka IV: 16–20, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]), z zachowaniem bonusów. Premie liczą się z poziomu narastająco do 10 (w epoce III do 15) ([[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]]).
 - Budynek, którego nie było w poprzedniej epoce (np. Młyn), stawia się od razu na poziomie narastającym 6 ([[ADR/0011-budynki-epoki-ii-od-poziomu-6|ADR 0011]]).
 - Lata na pasku epoki III (III.1–III.5): 1230, 1270, 1310, 1350, 1400 ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]).
-- Lata na pasku epoki IV (IV.1–IV.5): 1430, 1460, 1490, 1520, 1550 ([[ADR/0057-epoka-iv-szkielet-i-przejscie|ADR 0057]]).
+- Lata na pasku epoki IV (IV.1–IV.5): 1430, 1460, 1490, 1520, 1550 ([[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]).
 - Dobór PvP, zwiad i atak tylko w tej samej epoce ([[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce|ADR 0010]]).
 - Nie niszczymy postępu — kontynuacja i ulepszanie ([[Progresja budowy]]). Liczby: [[Balans]].
 

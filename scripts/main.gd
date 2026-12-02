@@ -125,6 +125,8 @@ var _ruin_states: Dictionary = {}
 var _battle_wave := -1
 ## Oddziały armii w kolejności oddziałów bitwy, do rozliczenia strat po fali (#164).
 var _battle_ids: Array[int] = []
+## Ranni, którzy wrócili po ostatnim _apply_losses (#108).
+var _healed := 0
 ## Skład ataku (oddziały [rodzaj, liczba]) z chwili startu bitwy, do capacity łupu (#25).
 var _battle_army: Array = []
 ## Atak na zamek-cel (#17): zapisany plan, ile zamków gracz już zdobył, ekran planu i zamek-cel.
@@ -225,6 +227,8 @@ var _player_army: Array = []
 var _finish_body: Dictionary = {}
 var _finish_result: BattleResult
 var _finish_fallen := 0
+## Ranni, którzy wrócili po ataku na gracza (#108); po wznowieniu wyniku z pliku 0 (bez linii w oknie).
+var _finish_healed := 0
 var _finish_tries := 0
 ## Wynik ataku na gracza czekający na serwer, także po zamknięciu gry (#99, `PendingFinish`).
 var _pending := PendingFinish.new()
@@ -602,7 +606,7 @@ func _start_battle_preview() -> void:
 			defense.battle_orders(recruitment.battle_ids(), recruitment.battle_squads(), grid, grid.age(), research))
 	view.battle.tower_priority = defense.tower_priority
 	view.battle.arm_traps(defense.battle_traps(grid, research, grid.age()))
-	view.battle.add_side_morale(Battle.Side.DEFENDER, BattleConfig.defender_morale_bonus(research))
+	view.battle.add_side_morale(Battle.Side.DEFENDER, BattleConfig.defender_morale_bonus(research, grid))
 	view.battle.apply_research(Battle.Side.DEFENDER, research)
 	view.battle.set_general(Battle.Side.DEFENDER, defense.commander_general(generals))
 	view.battle.set_ammo(goods)  # jak w fali PvE: zbrojownia gracza (#504)
@@ -1370,8 +1374,9 @@ func _update_battle() -> void:
 	if _attacking:
 		_finish_attack(b)
 		return
-	# polegli znikają z armii, ocalali (także wycofani) wracają do swoich oddziałów (#164)
-	var fallen := recruitment.apply_losses(_battle_ids, b.survivors(Battle.Side.DEFENDER))
+	# polegli znikają z armii, ocalali (także wycofani) wracają do swoich oddziałów (#164), a z nimi ranni (#108)
+	var alive := recruitment.with_wounded(_battle_ids, b.survivors(Battle.Side.DEFENDER), research.wounded_percent())
+	var fallen := recruitment.apply_losses(_battle_ids, alive)
 	var won := b.winner == Battle.Winner.DEFENDER
 	# Nagrodę dopisuje tylko serwer (#288): komunikat pokazuje tę, która czeka na przyjęcie wyniku, a do
 	# magazynu wchodzi z odpowiedzi na najbliższy zapis (`loot_applied`). Fala bez sieci odblokowuje
@@ -1655,6 +1660,7 @@ func _resume_finish() -> void:
 	_finish_result = r
 	_finish_body = _pending.body
 	_finish_fallen = _pending.fallen
+	_finish_healed = 0
 	_finish_tries = 0
 	_finish_resumed = true
 	_send_finish()
@@ -2073,7 +2079,7 @@ func _finish_attack(b: Battle) -> void:
 	hud.message = ""
 	hud.overlay = true
 	SoundFx.notify()
-	result_panel.show_result(result, got, fallen, unlock, _attack_scout_note)
+	result_panel.show_result(result, got, fallen, unlock, _attack_scout_note, _healed)
 	_save()
 
 
@@ -2112,10 +2118,14 @@ func _release_pve_unlock(apply: bool, line: String = "") -> void:
 
 
 ## Straty po bitwie (#164): przy `server_losses` (#427, ADR 0019) polegli czekają na rozliczenie z serwera.
+## Ranni wracają do oddziałów przed stratami (#108, ADR 0058), więc w `held` czekają polegli po leczeniu, tak jak
+## policzy serwer; ilu wróciło, zostaje w `_healed`. `alive` (ocalali z bitwy) idzie do serwera bez zmian.
 func _apply_losses(server: bool, attack_id: String, alive: Array[int]) -> int:
+	var back := recruitment.with_wounded(_battle_ids, alive, research.wounded_percent())
+	_healed = Recruitment.returned(alive, back)
 	if server and not attack_id.is_empty():
-		return recruitment.apply_losses_held(attack_id, _battle_ids, alive, _now_ms())
-	return recruitment.apply_losses(_battle_ids, alive)
+		return recruitment.apply_losses_held(attack_id, _battle_ids, back, _now_ms())
+	return recruitment.apply_losses(_battle_ids, back)
 
 
 ## Serwer odjął poległych przy zapisie zamku (#427, CastleSync.army_from_rows).
@@ -2131,6 +2141,7 @@ func _finish_player_attack(b: Battle) -> void:
 	_finish_result = _player.result_of(b)
 	_finish_body = _player.finish_request(b, _finish_result)
 	_finish_fallen = _apply_losses(_player.server_losses, _player.attack_id, alive)
+	_finish_healed = _healed
 	_finish_tries = 0
 	_finish_resumed = false
 	# wynik czeka w pliku, dopóki serwer nie odpowie: zamknięcie gry go nie gubi (#99)
@@ -2219,7 +2230,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	hud.message = ""
 	hud.overlay = true
 	SoundFx.notify()
-	result_panel.show_result(r, got, _finish_fallen, note, _attack_scout_note)
+	result_panel.show_result(r, got, _finish_fallen, note, _attack_scout_note, _finish_healed)
 	_save()
 	if error.is_empty() and status == AttackFinish.FINISHED:
 		net.flush()  # zapis od razu: odpowiedź serwera przynosi łup (#274)
@@ -3585,7 +3596,8 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 ## Linia karty z wymaganiami następnego poziomu (po teście na telefonie), np. „Wymaga: Dwór poz. 3
 ## (masz 2)”; pusta, gdy budynek nie ma następnego poziomu albo jest w budowie. Dwór wymaga tylko
 ## surowców, a przebudowa Dworu na nową epokę (#34) technologii kluczowych. Inne budynki wymagają
-## Dworu co najmniej na poziomie, do którego rosną (poziomy epoki II: „II.1”).
+## Dworu co najmniej na poziomie, do którego rosną (poziomy epoki II: „II.1”), a Kapliczka na Kaplicę
+## także U3 Wiara (#391).
 static func upgrade_needs(kind: int, level: int, manor_level: int, pending: bool,
 		research: Research = null) -> String:
 	if pending or not BuildingTypes.has_levels(kind) or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
@@ -3602,6 +3614,10 @@ static func upgrade_needs(kind: int, level: int, manor_level: int, pending: bool
 		for code in missing:
 			names.append("%s %s" % [code, TechTree.tech_name(code)])
 		return "Wymaga: %s" % ", ".join(names)
+	# przebudowa Kapliczki na Kaplicę (#391): najpierw brakująca technologia (U3 Wiara)
+	var lacking := BuildQueue.missing_techs(kind, level + 1, research)
+	if not lacking.is_empty():
+		return "Wymaga: %s %s" % [lacking[0], TechTree.tech_name(lacking[0])]
 	return "Wymaga: Dwór poz. %s (masz %s)" % [Ages.short_level(level + 1), Ages.short_level(manor_level)]
 
 
