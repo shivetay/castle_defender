@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Widoczność treści do epoki gracza (02.12.2026, #562): technologie, budynki w panelu budowy, podzakładki epok i boty tylko do epoki gracza; zbadane i postawione zostają; kampania botów czeka na przejście; tylko klient. [[ADR/0052-widocznosc-tresci-do-epoki-gracza|ADR 0052]].
 - „Zacznij od nowa” na koncie z zamkiem na serwerze (01.12.2026, #560): serwer usuwa zamek (Edge Function `castle_reset`), gra zakłada nowy przez INSERT z tym samym seedem; złoto i budżet generałów liczą się od resetu, epoka i kampania botów od zera, ranking zostaje; raz na 10 minut, nie w trakcie ataku ani jego weryfikacji; bez sieci nie ruszy. [[ADR/0050-reset-zamku-na-serwerze|ADR 0050]].
 - Obrona do ataku z zapisu zamku (01.12.2026, błąd `defense_invalid`): po każdym zapisie `castles.data` wyzwalacz ustawia `defense_layouts` na obronę z zamku w tej samej transakcji; drugie żądanie klienta zostaje dla starych APK. [[ADR/0051-obrona-do-ataku-zapisuje-serwer-z-zamkiem|ADR 0051]].
 - Puklerznik (1.12.2026, #468): lekka epoki III w Koszarach po A50, miecz z Kuźni + drewniana Tarcza od Wytwórcy zbroi skórzanych + 15 żywności, HP 60, atak 13, szybkość 4, bez własnej mechaniki i bez ewolucji. Metalowy puklerz z Kuźni później (#534). [[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]].
