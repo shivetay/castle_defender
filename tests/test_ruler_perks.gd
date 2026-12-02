@@ -367,32 +367,50 @@ func test_pvp_perks_match_in_replay() -> bool:
 
 
 func test_panel_fits_screen() -> bool:
-	var view := Vector2(320, 180)
 	var r := Research.new()
 	r.done["A60"] = true
 	r.done["A61"] = true
-	for line in RulerPanel.row_count():
-		var rect := RulerPanel.line_rect(view, line)
-		assert_true(rect.size.y >= 12, "wiersz co najmniej 12 px")
-		assert_true(rect.position.x >= 16 and rect.end.x <= view.x - 16, "wiersz z dala od krawędzi")
-		for research: Research in [Research.new(), r]:
-			var label := RulerPanel.row_label(research, line)
-			assert_true(PixelFont.text_width(label) <= int(RulerPanel.ROW_W) - 4, "„%s” mieści się" % label)
-	assert_eq(RulerPanel.row_label(r, 0), "Zdobywca A60 > A61 > A62: wybrana", "wybrana linia")
-	assert_eq(RulerPanel.row_label(r, 2), "Gospodarny G25 > G26 > G27: zablokowana", "inna linia zablokowana")
-	assert_eq(RulerPanel.row_label(Research.new(), 3), "Ukochany władca U14 > U15 > U16", "przed wyborem")
 	for p in RulerPerks.count():
-		for line: String in [RulerPanel.TECH_LINE % RulerPerks.NAMES[p], RulerPerks.DESC[p]]:
-			assert_true(PixelFont.text_width(line) <= int(RulerPanel.ROW_W), "„%s” mieści się" % line)
-	assert_eq(RulerPanel.tech_line(r, 1), RulerPanel.TECH_LINE % "Łupieżca", "perk z badań")
+		for line: String in [RulerPerks.NAMES[p], RulerPerks.DESC[p]]:
+			assert_true(PixelFont.text_width(line) <= RulerPanel.TEXT_W, "„%s” mieści się" % line)
+	assert_eq(RulerPanel.tech_name(r, 1), "Łupieżca", "perk z badań: sama nazwa")
 	assert_eq(RulerPanel.effect_line(r, 1), "+10% obrażeń, +15% łupu z PvP", "efekt perka")
-	assert_eq(RulerPanel.tech_line(Research.new(), 1), RulerPanel.TECH_LINE % RulerPanel.NO_TECH_PERK, "bez perka")
-	assert_eq(RulerPanel.effect_line(Research.new(), 1), RulerPanel.HINT_LINE, "bez perka podpowiedź")
-	assert_true(PixelFont.text_width(RulerPanel.HINT_LINE) <= int(RulerPanel.ROW_W), "podpowiedź mieści się")
-	assert_true(PixelFont.text_width(RulerPanel.INNATE_LINE % Rulers.NO_PERKS) <= int(RulerPanel.ROW_W), "perk wrodzony")
-	var close := RulerPanel.close_rect(view)
-	assert_true(close.end.y <= view.y - 12, "Zamknij z dala od dolnej krawędzi")
-	assert_true(close.size.y >= 12, "Zamknij co najmniej 12 px")
+	assert_eq(RulerPanel.tech_name(Research.new(), 1), "", "bez perka bez nazwy")
+	assert_eq(RulerPanel.effect_line(Research.new(), 1), "", "bez perka bez opisu")
+	for view: Vector2 in [Vector2(320, 180), Vector2(400, 180)]:
+		var close := RulerPanel.close_rect(view)
+		var mail := RulerPanel.mail_rect(view)
+		for b: Rect2 in [close, mail]:
+			assert_true(b.size.x >= 12 and b.size.y >= 12, "przycisk co najmniej 12×12")
+			assert_true(b.end.x <= view.x - 12 and b.position.y >= 6, "przycisk z dala od krawędzi")
+		assert_true(close.end.y <= view.y - 12, "Zamknij z dala od dolnej krawędzi")
+		assert_true(Hud.backdrop_rect(view).encloses(close), "Zamknij nad dolnym paskiem")
+		assert_true(mail.end.y < view.y / 2.0 and close.position.y > view.y / 2.0, "Poczta u góry, Zamknij na dole")
+		var portrait := RulerPanel.portrait_rect(view)
+		assert_eq(portrait.size, Vector2(PortraitArt.SIZE * 2, PortraitArt.SIZE * 2), "portret 2×")
+		assert_eq(portrait.position, portrait.position.floor(), "portret w całych pikselach")
+		assert_true(not portrait.intersects(mail), "portret nie zasłania Poczty")
+		var lines := RulerPanel.info_lines("Gracz", "Perk", r, 1).size()
+		var bottom := RulerPanel.text_top(view) + lines * RulerPanel.LINE_H
+		assert_true(bottom <= close.position.y, "tekst nad Zamknij")
+	return true
+
+
+## #658: panel bez listy perków, bez „Perk władcy: brak premii” / „Perk z badań: brak” i bez podpowiedzi
+## „Zbadaj 1 linię”: przed odkryciem tylko gracz i zamek, po odkryciu nazwa i opis premii; perk wrodzony tylko,
+## gdy władca go ma.
+func test_panel_info_lines() -> bool:
+	var none := RulerPanel.info_lines("Gracz: A · Zamek: B", "", Research.new(), 1)
+	assert_eq(none.size(), 1, "tylko gracz i zamek")
+	var r := Research.new()
+	r.done["A60"] = true
+	var known := RulerPanel.info_lines("Gracz: A · Zamek: B", "", r, 1)
+	assert_eq(known.size(), 3, "gracz, nazwa i opis")
+	assert_eq(str(known[1][0]), "Zdobywca", "nazwa perka")
+	assert_eq(str(known[2][0]), RulerPerks.DESC[RulerPerks.from_research(r, 1)], "opis premii")
+	assert_eq(RulerPanel.info_lines("G", "Wrodzony", r, 1).size(), 4, "perk wrodzony, gdy jest")
+	for entry: Array in known:
+		assert_true(not str(entry[0]).containsn("brak"), "bez „brak”")
 	return true
 
 

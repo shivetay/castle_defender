@@ -1,50 +1,45 @@
 class_name RulerPanel
 extends Node2D
-## Władca i jego perki (#32, #308) po dotknięciu portretu w HUD-zie, na przyciemnionym zamku: gracz, zamek,
-## perk wrodzony władcy, perk z technologii, który teraz działa, 4 linie perków z technologiami
-## kolejnych poziomów i wiersz zamiany perka (#39: S14 > A63 / O29, za 500 zł przy perku z linii). Perka
-## nie wybiera się tu z listy: odblokowuje go badanie (RulerPerks), więc wiersze
-## linii tylko pokazują stan (wybrana, zablokowana, do zbadania). Dotyk obsługują Poczta (#411, ze zwojem, gdy są
-## nowe wiadomości) i Zamknij.
+## Władca (#32, #308, #658) po dotknięciu portretu w HUD-zie, na przyciemnionym zamku: imię i portret władcy
+## (2×), gracz i zamek, perk wrodzony (tylko gdy władca go ma) i perk z badań, który teraz działa: jego nazwa
+## i opis premii (bez perka nic). Perka nie wybiera się tu: odblokowuje go badanie
+## (RulerPerks), a linie i zamianę widać w Badaniach. Dotyk obsługują Poczta (#411) ze zwojem w prawym górnym
+## rogu (z czerwoną kropką, gdy są nowe wiadomości) i Zamknij z X w prawym dolnym rogu.
 
 signal closed
 signal mail_pressed
 
 enum Target { NONE = -1, CLOSE = 100, MAIL = 101 }
 
-const ROW_Y := 64
-const ROW_H := 13
-const GAP := 2
-const ROW_W := 248.0
-const BUTTON_SIZE := Vector2(76, 14)
-const CLOSE_LABEL := "Zamknij"
-const MAIL_LABEL := "Poczta"
-const INNATE_LINE := "Perk władcy: %s"
-const TECH_LINE := "Perk z badań: %s"
-const NO_TECH_PERK := "brak"
-const HINT_LINE := "Zbadaj 1 linię w Badaniach, na stałe"
-const CHOSEN := "wybrana"
-const LOCKED := "zablokowana"
-const SWAPPED := "zamieniona"
-## Wiersz zamiany perka (#39): technologia S14 i perki zamiany.
-const SWAP_NAME := "Zamiana"
-const SWAP_PRICE := "%d zł"
+## Przyciski-ikony w rogach: cel dotyku 14×14 px, co najmniej 12 px od krawędzi ekranu.
+const ICON_BUTTON := Vector2(14, 14)
+const EDGE := 12
+## Odstęp Zamknij od dolnego paska HUD-u.
+const BAR_GAP := 4
+const TOP := 6
+## Portret władcy w skali 2× pod imieniem.
+const PORTRAIT_SCALE := 2
+const PORTRAIT_Y := 22
+const TEXT_W := 248
+const LINE_H := 8
 
+var ruler_id := Rulers.DEFAULT
 var ruler_name := ""
 var player_line := ""
-## Perk wrodzony władcy jednym tekstem (Rulers.perk_text).
+## Perk wrodzony władcy (Rulers.innate_perk); pusty, gdy władca go nie ma.
 var innate_text := ""
 var research: Research
 var age := 0
-## Nowe wiadomości w poczcie (zwój na przycisku Poczta).
+## Nowe wiadomości w poczcie (czerwona kropka na zwoju).
 var mail_news := false
 var _pressed: int = Target.NONE
 
 
-func open(name: String, line: String, innate: String, castle_research: Research, castle_age: int) -> void:
-	ruler_name = name
+func open(id: String, line: String, castle_research: Research, castle_age: int) -> void:
+	ruler_id = id
+	ruler_name = Rulers.ruler_name(id)
 	player_line = line
-	innate_text = innate
+	innate_text = Rulers.innate_perk(id)
 	research = castle_research
 	age = castle_age
 	visible = true
@@ -57,74 +52,50 @@ func close() -> void:
 	closed.emit()
 
 
-static func line_rect(view: Vector2, i: int) -> Rect2:
-	return Rect2(Vector2(floorf((view.x - ROW_W) / 2.0), ROW_Y + i * (ROW_H + GAP)), Vector2(ROW_W, ROW_H))
-
-
-static func close_rect(view: Vector2) -> Rect2:
-	return Rect2(Vector2(floorf(view.x / 2.0) + 2, ROW_Y + row_count() * (ROW_H + GAP) + 4), BUTTON_SIZE)
-
-
-## Wiersze: 4 linie i wiersz zamiany.
-static func row_count() -> int:
-	return RulerPerks.LINES.size() + 1
-
-
-## Poczta (#411) na lewo od Zamknij.
+## Poczta (#411, #658): zwój w prawym górnym rogu.
 static func mail_rect(view: Vector2) -> Rect2:
-	var c := close_rect(view)
-	return Rect2(Vector2(floorf(view.x / 2.0) - 2 - BUTTON_SIZE.x, c.position.y), BUTTON_SIZE)
+	return Rect2(Vector2(view.x - EDGE - ICON_BUTTON.x, TOP), ICON_BUTTON)
 
 
-## Linia z perkiem z technologii, który działa w zamku z epoki `castle_age`.
-static func tech_line(r: Research, castle_age: int) -> String:
+## Zamknij (#658): X w prawym dolnym rogu, nad dolnym paskiem HUD-u.
+static func close_rect(view: Vector2) -> Rect2:
+	var bottom := Hud.backdrop_rect(view).end.y - BAR_GAP
+	return Rect2(Vector2(view.x - EDGE - ICON_BUTTON.x, bottom - ICON_BUTTON.y), ICON_BUTTON)
+
+
+static func portrait_rect(view: Vector2) -> Rect2:
+	var side := PortraitArt.SIZE * PORTRAIT_SCALE
+	return Rect2(floorf(view.x / 2.0) - float(side) / 2.0, PORTRAIT_Y, side, side)
+
+
+## Pierwsza linia tekstu pod portretem.
+static func text_top(view: Vector2) -> float:
+	return portrait_rect(view).end.y + 4
+
+
+## Nazwa perka z technologii, który działa w zamku z epoki `castle_age`; pusta, gdy perka jeszcze nie ma.
+static func tech_name(r: Research, castle_age: int) -> String:
 	var p := RulerPerks.from_research(r, castle_age)
-	return TECH_LINE % (RulerPerks.NAMES[p] if RulerPerks.is_known(p) else NO_TECH_PERK)
+	return RulerPerks.NAMES[p] if RulerPerks.is_known(p) else ""
 
 
-## Efekt perka z technologii albo podpowiedź, gdy jeszcze go nie ma.
+## Opis premii perka z technologii; pusty, gdy perka jeszcze nie ma.
 static func effect_line(r: Research, castle_age: int) -> String:
 	var p := RulerPerks.from_research(r, castle_age)
-	return RulerPerks.DESC[p] if RulerPerks.is_known(p) else HINT_LINE
+	return RulerPerks.DESC[p] if RulerPerks.is_known(p) else ""
 
 
-## Napis wiersza `line`: nazwa linii, kody technologii poziomów i stan, np. „Zdobywca A60 > A61 > A62: wybrana”.
-## Wiersz za liniami (line = LINES.size()) to zamiana perka: „Zamiana S14 > A63 / O29” z wybranym perkiem
-## albo ceną zamiany, gdy zamek ma już perk z linii.
-static func row_label(r: Research, line: int) -> String:
-	var done: Dictionary = r.done if r != null else {}
-	var active := r.active if r != null else ""
-	var chosen := RulerPerks.chosen_line(done, active)
-	var swap := RulerPerks.chosen_swap(done, active)
-	if line >= RulerPerks.LINES.size():
-		var swap_text := "%s %s > %s" % [SWAP_NAME, RulerPerks.SWAP_TECH, " / ".join(RulerPerks.SWAP_CODES)]
-		if swap >= 0:
-			return "%s: %s" % [swap_text, RulerPerks.SWAP_CODES[swap]]
-		if chosen != -1:
-			return "%s: %s" % [swap_text, SWAP_PRICE % RulerPerks.SWAP_GOLD]
-		return swap_text
-	var text := "%s %s" % [RulerPerks.LINE_NAMES[line], " > ".join(RulerPerks.LINES[line] as Array)]
-	if chosen == line:
-		return "%s: %s" % [text, SWAPPED if swap != -1 else CHOSEN]
-	if chosen != -1 or swap != -1:
-		return "%s: %s" % [text, LOCKED]
-	return text
-
-
-## Czy wiersz `line` to wybrana linia albo wybrany perk zamiany (podświetlony).
-static func row_chosen(r: Research, line: int) -> bool:
-	var swap := RulerPerks.chosen_swap(r.done, r.active)
-	if line >= RulerPerks.LINES.size():
-		return swap >= 0
-	return swap == -1 and RulerPerks.chosen_line(r.done, r.active) == line
-
-
-## Czy wiersz `line` jest zablokowany (przyciemniony): inna linia albo zamiana zamiast linii.
-static func row_locked(r: Research, line: int) -> bool:
-	if line >= RulerPerks.LINES.size():
-		return RulerPerks.chosen_swap(r.done, r.active) == -2
-	return not row_chosen(r, line) and (RulerPerks.chosen_line(r.done, r.active) != -1
-			or RulerPerks.chosen_swap(r.done, r.active) != -1)
+## Linie pod portretem: [tekst, kolor]. Gracz i zamek, perk wrodzony (gdy jest) oraz nazwa i opis perka z badań
+## (gdy jest).
+static func info_lines(line: String, innate: String, r: Research, castle_age: int) -> Array[Array]:
+	var out: Array[Array] = [[line, Palette.THATCH[2]]]
+	if not innate.is_empty():
+		out.append([innate, Palette.INK])
+	var tech := tech_name(r, castle_age)
+	if not tech.is_empty():
+		out.append([tech, Palette.THATCH[2]])
+		out.append([effect_line(r, castle_age), Palette.WOOD[3]])
+	return out
 
 
 func target_at(p: Vector2, view: Vector2) -> int:
@@ -174,20 +145,29 @@ func _draw() -> void:
 	if research == null:
 		return
 	var view := get_viewport_rect().size
-	var w := int(ROW_W)
-	var left := floorf((view.x - ROW_W) / 2.0)
 	draw_rect(Hud.backdrop_rect(view), Color(Palette.SHADOW, 0.85))
 	PixelFont.draw_centered(self, Rect2(0, 8, view.x, 10), ruler_name.to_upper(), Palette.THATCH[2])
 	draw_rect(Rect2(floorf(view.x / 2.0) - 30, 19, 60, 1), Palette.WOOD[2])
-	PixelFont.draw_text(self, Vector2(left, 22), PixelFont._fit(player_line, w), Palette.THATCH[2])
-	PixelFont.draw_text(self, Vector2(left, 30), PixelFont._fit(INNATE_LINE % innate_text, w), Palette.INK)
-	PixelFont.draw_text(self, Vector2(left, 38), PixelFont._fit(tech_line(research, age), w), Palette.INK)
-	PixelFont.draw_text(self, Vector2(left, 46), PixelFont._fit(effect_line(research, age), w), Palette.WOOD[3])
-	for i in row_count():
-		var label := PixelFont._fit(row_label(research, i), w - 4)
-		Hud.paint_button(self, line_rect(view, i), label, row_chosen(research, i), row_locked(research, i))
-	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	draw_texture_rect(PortraitArt.ruler_texture(ruler_id), portrait_rect(view), false)
+	var y := text_top(view)
+	for entry: Array in info_lines(player_line, innate_text, research, age):
+		var text := PixelFont._fit(str(entry[0]), TEXT_W)
+		var col: Color = entry[1]
+		PixelFont.draw_centered(self, Rect2(0, y, view.x, LINE_H), text, col)
+		y += LINE_H
 	var mail := mail_rect(view)
-	Hud.paint_button(self, mail, MAIL_LABEL, _pressed == Target.MAIL, false)
+	Hud.paint_button(self, mail, "", _pressed == Target.MAIL, false)
+	PixelIcons.draw_scroll(self, mail.position + ((ICON_BUTTON - Vector2.ONE * PixelIcons.SIZE) / 2.0).floor())
 	if mail_news:
-		PixelIcons.draw_scroll(self, mail.position + Vector2(4, 4))
+		draw_rect(Rect2(mail.end.x - 4, mail.position.y + 1, 3, 3), Palette.ACCENT)
+	var close_r := close_rect(view)
+	Hud.paint_button(self, close_r, "", _pressed == Target.CLOSE, false)
+	_draw_cross(close_r)
+
+
+## Pikselowy X 7×7 na środku przycisku Zamknij.
+func _draw_cross(r: Rect2) -> void:
+	var at := (r.position + (r.size - Vector2(7, 7)) / 2.0).floor()
+	for i in 7:
+		draw_rect(Rect2(at + Vector2(i, i), Vector2.ONE), Palette.INK)
+		draw_rect(Rect2(at + Vector2(6 - i, i), Vector2.ONE), Palette.INK)
