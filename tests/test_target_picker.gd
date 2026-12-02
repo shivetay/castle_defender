@@ -51,8 +51,8 @@ func test_card_text_fits() -> bool:
 	var player := _player(TargetSearch.MAX_RATING)
 	assert_true(TargetPicker.CARD_H >= 2 * TargetPicker.PAD + PortraitArt.SIZE, "portret w karcie")
 	for t: TargetSearch.Target in [player, TargetSearch.bot_target(19), TargetSearch.bot_target(0)]:
-		var lines := TargetPicker.card_lines(t, w)
-		assert_eq(lines.size(), 3, "imię, siła i nazwa zamku")
+		var lines := TargetPicker.card_lines(t, w, Vector2i(Scouting.Mark.INTEL, 100))
+		assert_eq(lines.size(), 4, "imię, siła, nazwa zamku i zwiad")
 		for line: Array in lines:
 			var at := line[0] as Vector2
 			var text := line[1] as String
@@ -62,6 +62,29 @@ func test_card_text_fits() -> bool:
 		var castle := lines[2][1] as String
 		assert_true(castle == t.castle_name or castle.ends_with("..."), "nazwa zamku na karcie")
 	assert_true(TargetPicker.card_lines(player, w)[0][1] == "Władysław123", "pełne imię gracza")
+	for m in Scouting.Mark.size():
+		var line: Array = TargetPicker.card_lines(player, w, Vector2i(m, 100))[3]
+		assert_eq(line[1], Scouting.card_text(m, 100), "zwiad na karcie bez skracania")
+		assert_true((line[0] as Vector2).x + PixelFont.text_width(line[1] as String) <= w, "zwiad mieści się")
+	return true
+
+
+## Znacznik zwiadu na karcie (#576): każda karta mówi wprost, czy był zwiad na ten cel; stan bierze
+## z `scout_marks` po kluczu celu, a cel bez wpisu ma „Bez zwiadu”.
+func test_card_scout_mark() -> bool:
+	var w := int(TargetPicker.card_width(LEFT, RIGHT))
+	var bot := TargetSearch.bot_target(2)
+	var picker := TargetPicker.new()
+	assert_eq(picker.scout_mark(bot), Vector2i(Scouting.Mark.NONE, 0), "bez wpisu: bez zwiadu")
+	picker.scout_marks[bot.key()] = Vector2i(Scouting.Mark.INTEL, 35)
+	assert_eq(picker.scout_mark(bot), Vector2i(Scouting.Mark.INTEL, 35), "wpis po kluczu celu")
+	assert_eq(TargetPicker.card_lines(bot, w, picker.scout_mark(bot))[3][1], "Zwiad: 35% zamku", "napis na karcie")
+	assert_eq(TargetPicker.card_lines(bot, w)[3][1], "Bez zwiadu", "domyślnie bez zwiadu")
+	var colors := {}
+	for m in Scouting.Mark.size():
+		colors[TargetPicker.card_lines(bot, w, Vector2i(m, 10))[3][2]] = true
+	assert_eq(colors.size(), Scouting.Mark.size(), "każdy stan ma inny kolor")
+	picker.free()
 	return true
 
 

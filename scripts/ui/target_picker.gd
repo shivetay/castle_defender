@@ -1,7 +1,8 @@
 class_name TargetPicker
 extends Node2D
 ## Wybór celu ataku (#24), pierwszy ekran Wyprawy ze Strażnicy: zawsze 3 karty celów. Karta ma
-## tylko portret władcy, imię gracza, nazwę zamku i siłę obrony (#310) jako przedział, np. „Siła 200-250”
+## tylko portret władcy, imię gracza, nazwę zamku, siłę obrony (#310) i stan zwiadu na ten cel (#576),
+## np. „Zwiad: 35% zamku” albo „Bez zwiadu”. Siła jest przedziałem, np. „Siła 200-250”
 ## (mgła wojny, #293): bot liczy ją w kliencie (Strength.bot_defense), gracza liczy serwer, a „?” znaczy,
 ## że serwer jej nie podał. Graczy dobiera serwer (TargetSearch, `find_targets`);
 ## puste miejsca, a bez sieci wszystkie trzy, zajmują zamki-boty. Boty otwiera dotychczasową listę
@@ -41,12 +42,16 @@ const STRENGTH_LABEL := "Siła"
 const UNKNOWN_STRENGTH_TEXT := "Siła ?"
 const CARD_Y := Hud.BAR_H + 12
 const CARD_GAP := 4
-## Portret, a pod nim nazwa zamku.
-const CARD_H := 38
+## Portret, pod nim nazwa zamku i stan zwiadu (#576).
+const CARD_H := 46
 ## Odstęp treści od brzegu karty.
 const PAD := 2
 ## Wiersz nazwy zamku, pod portretem.
 const CASTLE_Y := PAD + PortraitArt.SIZE + 3
+## Wiersz stanu zwiadu (#576), pod nazwą zamku.
+const MARK_Y := CASTLE_Y + PixelFont.LINE + 1
+## Kolor stanu zwiadu na karcie, po Scouting.Mark: bez zwiadu, w drodze, z danymi, bez danych.
+const MARK_COLORS: Array[Color] = [Palette.WOOD[3], Palette.THATCH[2], Palette.VALID, Palette.ACCENT]
 ## Pierwsza linia stanu zwiadu (#28) pod kartami.
 const SCOUT_Y := CARD_Y + CARD_H + 3
 
@@ -63,6 +68,8 @@ var scout_duration := 1
 var scout_enabled := false
 var scout_time_open := false
 var scout_lines: Array[String] = []
+## Stan zwiadu na kartach (#576, ustawia main): klucz celu → (Scouting.Mark, procent zamku).
+var scout_marks: Dictionary[String, Vector2i] = {}
 ## Nowe (#313): cena następnego odświeżenia, czy gracz jest w sieci i czy stać go na nie (ustawia main).
 var refresh_cost := TargetRefresh.BASE_COST
 var refresh_online := false
@@ -231,14 +238,21 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, time
 
 ## Linie tekstu karty [pozycja względem karty, tekst, kolor], przycięte do szerokości karty:
 ## imię i siła obok portretu, nazwa zamku pod nim.
-static func card_lines(t: TargetSearch.Target, w: int) -> Array:
+static func card_lines(t: TargetSearch.Target, w: int, mark: Vector2i = Vector2i(Scouting.Mark.NONE, 0)) -> Array:
 	var side_x := PAD + PortraitArt.SIZE + 2
 	var side := w - side_x - PAD
+	var m := clampi(mark.x, 0, MARK_COLORS.size() - 1)
 	return [
 		[Vector2(side_x, 3), fit(t.player_name, side), Palette.INK],
 		[Vector2(side_x, 13), fit(strength_text(t), side), Palette.THATCH[2]],
 		[Vector2(PAD, CASTLE_Y), fit(t.castle_name, w - 2 * PAD), Palette.THATCH[2]],
+		[Vector2(PAD, MARK_Y), fit(Scouting.card_text(m, mark.y), w - 2 * PAD), MARK_COLORS[m]],
 	]
+
+
+## Stan zwiadu na cel `t` (#576): (Scouting.Mark, procent); cel bez wpisu jest bez zwiadu.
+func scout_mark(t: TargetSearch.Target) -> Vector2i:
+	return scout_marks.get(t.key(), Vector2i(Scouting.Mark.NONE, 0)) as Vector2i
 
 
 ## Napis siły na karcie jako przedział, np. „Siła 200-250”, albo „Siła ?”, gdy jej nie znamy.
@@ -352,7 +366,7 @@ func _draw_card(r: Rect2, t: TargetSearch.Target, i: int) -> void:
 	draw_rect(r, ResearchPanel.tile_color(false, active))
 	var o := r.position
 	draw_texture(PortraitArt.ruler_texture(t.ruler), o + Vector2(PAD, PAD))
-	for line: Array in card_lines(t, int(r.size.x)):
+	for line: Array in card_lines(t, int(r.size.x), scout_mark(t)):
 		PixelFont.draw_text(self, o + (line[0] as Vector2), line[1] as String, line[2] as Color)
 	if t.is_bot:
 		# znacznik zamku-bota w prawym górnym rogu (epoka II jak na liście botów: czerwony)
