@@ -101,6 +101,8 @@ Badania (`ResearchConfig`): baza epoki I **100/50/50/0**, 60 s; epoka II **400/3
 
 Doktryny zamku S5 ([[ADR/0047-doktryny-zamku-s5|ADR 0047]], tymczasowe): Rycerska ×1,20 szybkości i obrażeń konnicy atakującego, Murów ×1,15 wytrzymałości murów i baszt, Kupiecka ×1,15 łupu z PvP i ×1,10 złota z botów i fal PvE; zmiana 100 zł, blokada 8 h.
 
+Perki władcy epoki III ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]], tymczasowe): Oblegający machiny ataku ×1,15 HP, Gospodarz grodu III ×1,20 wytrzymałości budynków, Kupiec ×1,10 złota z botów i fal PvE (przed Kupiecką), Ukochany władca III +20 morale załogi; S14 Kancelaria władcy ×3 kosztu i czasu technologii epoki III (4800/3600/2400, 6 h); perki zamiany Wódz-uzdrowiciel (+10% obrażeń, 1% HP co 2 s) i Pan na zamku (×1,15 wytrzymałości, +15 morale); zamiana 500 zł.
+
 ### 1.5 Generałowie
 
 | Akcja | Koszt | PD |

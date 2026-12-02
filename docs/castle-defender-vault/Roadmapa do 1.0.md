@@ -5,9 +5,9 @@ Wersja 1.0 to pełna gra na Google Play: wszystkie 6 epok, cała zawartość z t
 | Wersja | Nowa epoka | Co dochodzi |
 | --- | --- | --- |
 | 0.1 MVP | I–II | zakres z planu MVP, zamknięte testy (np. 50–100 osób) |
-| 0.2 | III | żelazo z Kopalni rudy dla ciężkich jednostek, jednostki, budynki i technologie epoki III, 2. miejsce na perk władcy, generałowie III, Odwet, Test obrony |
+| 0.2 | III | żelazo z Kopalni rudy dla ciężkich jednostek, jednostki, budynki i technologie epoki III, poziom 3 perków władcy i ich zamiana ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]]), generałowie III, Odwet, Test obrony |
 | 0.3 | IV | proch, pierwsza broń palna i artyleria, wszystkie nagrody za reklamy, sezony rankingu |
-| 0.4 | V | bastiony, Odlewnia podwaja żelazo, 3. miejsce na perk, kampania PvE, zadania dzienne, osiągnięcia |
+| 0.4 | V | bastiony, Odlewnia podwaja żelazo, kampania PvE, zadania dzienne, osiągnięcia |
 | 0.5 | VI | pełna lista jednostek i technologii, tryb Kronika, pogoda, weryfikacja bitew na serwerze, otwarta beta |
 | 1.0 | — | premiera: balans, onboarding, wydarzenia tygodniowe, sparingi, angielska wersja, zgodność ze sklepem |
 
@@ -15,7 +15,7 @@ Wersja 1.0 to pełna gra na Google Play: wszystkie 6 epok, cała zawartość z t
 
 | Obszar | Zawartość |
 | --- | --- |
-| Zawartość | wszystkie epoki I–VI, 63 jednostki w 5 klasach na epokę, 101 technologii, 12 generałów z poziomami 1–5, 19 perków władcy i 3 miejsca, wszystkie manewry i zadania obrony |
+| Zawartość | wszystkie epoki I–VI, 63 jednostki w 5 klasach na epokę, 101 technologii, 12 generałów z poziomami 1–5, perki władcy z technologii (1 miejsce, linie z poziomami i zamiana), wszystkie manewry i zadania obrony |
 | Nowe funkcje PvP | **Odwet:** raz na 24 h możesz zaatakować gracza, który Cię napadł, mimo jego tarczy. **Test obrony:** wysyłasz na własny zamek bota z gotowym planem ataku i sprawdzasz obronę bez strat. **Sparing:** bitwa ze znajomym bez łupu i bez utraty rankingu |
 | Ranking | sezony co 4 tygodnie, 6 lig (od Drewnianej do Cesarskiej), nagrody kosmetyczne za ligę, miękki reset na koniec sezonu |
 | PvE | kampania z 4 lokacjami (wzgórze, wyspa, zakole rzeki, przełęcz), po 6 oblężeń na lokację, bez państw i nazw historycznych |

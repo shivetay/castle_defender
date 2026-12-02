@@ -4,14 +4,16 @@ Gracz jest władcą zamku i ma własne perki. Do tego dowodzą generałowie: jed
 
 ## Perki władcy
 
-- Perków nie wybiera się z listy ([[ADR/0002-perki-wladcy-z-technologii|ADR 0002]], #308). Władca ma 0–1 perk wrodzony (osobna pula, dojdzie z nowymi władcami; Kasztelan nie ma żadnego) i 1 miejsce na perk z technologii.
+- Perków nie wybiera się z listy ([[ADR/0002-perki-wladcy-z-technologii|ADR 0002]], #308). Władca ma 0–1 perk wrodzony (osobna pula, dojdzie z nowymi władcami; Kasztelan nie ma żadnego) i 1 miejsce na perk z technologii. Kolejnych miejsc nie będzie ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]], #39).
 - Perki z technologii to linie z poziomami, po jednej technologii na poziom: Zdobywca → Łupieżca (A60, A61), Gospodarz grodu (O23, O24: 10 → 15% wytrzymałości), Gospodarny → Budowniczy (G25, G26), Ukochany władca (U14, U15: 10 → 15 morale). Poziom 1 jest w epoce I, poziom 2 w epoce II i wymaga poziomu 1. Łupieżca i Budowniczy dokładają swój efekt do poziomu 1.
-- Pierwsza technologia perkowa wybiera linię na stałe i blokuje pozostałe linie we wszystkich epokach. Okno 24 h i opłata za zmianę znikają. Serwer liczy perk z badań w zapisie zamku (jedna linia, poziom 2 od epoki II).
-- Miejsca na perki: 1 na start, 2. po przejściu do epoki III, 3. po przejściu do epoki V (później).
+- Poziom 3 jest w epoce III i wymaga poziomu 2 (ADR 0054): Oblegający (A62: Łupieżca i machiny atakującego +15% HP), Gospodarz grodu III (O28: budynki +20%), Kupiec (G27: Budowniczy i +10% złota z botów i fal PvE), Ukochany władca III (U16: +20 morale załogi).
+- Zamiana perka (ADR 0054): S14 Kancelaria władcy (epoka III, wymaga S5, koszt i czas ×3) odblokowuje dwa silniejsze perki zamiany, Wódz-uzdrowiciel (A63: +10% obrażeń w ataku, co 2 s oddziały ataku odzyskują 1% HP) i Pan na zamku (O29: budynki +15% i +15 morale załogi). Perk zamiany zastępuje perk z linii na stałe, a zamiana kosztuje 500 zł (bez perka z linii jest darmowa). Po zamianie wszystkie linie i drugi perk zamiany są zablokowane.
+- Pierwsza technologia perkowa wybiera linię na stałe i blokuje pozostałe linie we wszystkich epokach. Okno 24 h i opłata za zmianę znikają. Serwer liczy perk z badań w zapisie zamku (jedna linia, poziom 2 od epoki II, poziom 3 i perk zamiany od epoki III) i pilnuje opłaty za zamianę.
+- Miejsca na perki: jedno. Wcześniejszy plan (2. miejsce w epoce III, 3. w epoce V) zastąpiły poziom 3 i zamiana (ADR 0054).
 - Perki władcy działają na cały zamek: w ataku, w obronie i w gospodarce.
 - Wcześniej (#32): wybór 1 z 6 perków z portretu władcy, zmiana darmowa raz na 24 h, potem 50 zł; zastąpione przez ADR 0002. Utracone perki z listy: #349.
 
-Pełna lista perków z notatki (cel na 1.0; w grze są tylko 4 linie powyżej):
+Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z poziomami 1–3 i 2 perki zamiany):
 
 | Perk | Kategoria | Od epoki | Efekt |
 | --- | --- | --- | --- |

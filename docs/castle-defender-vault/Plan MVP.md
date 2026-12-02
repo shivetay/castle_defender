@@ -13,7 +13,7 @@ Pierwsza grywalna wersja obejmuje epoki I i II z okrojoną zawartością, pełn�
 | Manewry ataku | 6: Szturm frontalny, Ostrzał z dystansu, Podpalenie, Oskrzydlenie, Szturm z drabinami, Taranowanie bramy | Osłona i manewry epok III–VI |
 | Zadania obrony | 5: Obrona odcinka, Patrol, Priorytet celów wież, Gaszenie pożarów, Wypad konnicy | Rezerwa, Odwrót do donjonu, Kontrminy |
 | Generałowie | 3: Wódz drużyny, Łowczy (atak), Budowniczy kopców (obrona); poziomy 1–3, jeden perk dodatkowy | pozostałe 9, poziomy 4–5 |
-| Perki władcy | 1 miejsce na perk z technologii, 4 linie po 2 poziomy: Zdobywca → Łupieżca, Gospodarz grodu, Gospodarny → Budowniczy, Ukochany władca ([[ADR/0002-perki-wladcy-z-technologii\|ADR 0002]]) | miejsca 2 i 3, pozostałe 13 perków |
+| Perki władcy | 1 miejsce na perk z technologii, 4 linie po 2 poziomy: Zdobywca → Łupieżca, Gospodarz grodu, Gospodarny → Budowniczy, Ukochany władca ([[ADR/0002-perki-wladcy-z-technologii\|ADR 0002]]); epoka III: poziom 3 i zamiana przez S14 ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana\|ADR 0054]]) | pozostałe perki z notatki |
 | Surowce | drewno, kamień, żywność, złoto (z łupu i PvE) | proch, żelazo |
 | PvP | dobór **tej samej epoki** ([[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce\|ADR 0010]]), zwiad, plan ataku, bitwa bez sterowania, łup, tarcza, ranking, powtórka, 20 botów/epoka (#385), `sim_version` (#382) | sezony rankingu; verifier w trybie `enforce` |
 | PvE | samouczek: 5 fal oblężenia | kampania z lokacjami |

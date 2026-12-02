@@ -165,9 +165,11 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | U11 | Chirurgia polowa | VI | 50% rannych wraca | U7 |
 | U12 | Ordre de bataille | VI | +1 oddział w planie ataku | U9 |
 
-## Perki władcy (A60–A61, O23–O24, G25–G26, U14–U15)
+## Perki władcy (A60–A63, O23–O29, G25–G27, U14–U16, S14)
 
 Technologie perków władcy ([[ADR/0002-perki-wladcy-z-technologii|ADR 0002]], #308). Każda linia to jeden perk z poziomami; pierwsza zbadana technologia perkowa wybiera linię na stałe i blokuje pozostałe linie we wszystkich epokach. Koszt i czas jak inne technologie epoki. Opis linii: [[Władca i generałowie]].
+
+W epoce III ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]], #39) każda linia ma poziom 3, a S14 Kancelaria władcy (koszt i czas ×3) odblokowuje dwa silniejsze perki zamiany. Perk zamiany zastępuje perk z linii na stałe; zamiana kosztuje 500 zł, a bez perka z linii jest darmowa.
 
 | Kod | Technologia | Gałąź | Epoka | Efekt | Wymaga |
 | --- | --- | --- | --- | --- | --- |
@@ -179,6 +181,13 @@ Technologie perków władcy ([[ADR/0002-perki-wladcy-z-technologii|ADR 0002]], #
 | G26 | Budowniczy | Gospodarka | II | perk władcy: Gospodarny i budowa −10% czasu | G25 |
 | U14 | Ukochany władca | Użyteczne | I | perk władcy: +10 morale załogi | — |
 | U15 | Ukochany władca II | Użyteczne | II | perk władcy: +15 morale załogi | U14 |
+| A62 | Oblegający | Atak | III | perk władcy: Łupieżca i machiny +15% HP w ataku | A61 |
+| O28 | Gospodarz grodu III | Obrona | III | perk władcy: budynki +20% wytrzymałości | O24 |
+| G27 | Kupiec | Gospodarka | III | perk władcy: Budowniczy i +10% złota z botów i fal PvE | G26 |
+| U16 | Ukochany władca III | Użyteczne | III | perk władcy: +20 morale załogi | U15 |
+| S14 | Kancelaria władcy | Specjalne | III | zamiana perka władcy na A63 albo O29; koszt i czas ×3 | S5 |
+| A63 | Wódz-uzdrowiciel | Atak | III | perk zamiany: +10% obrażeń w ataku, co 2 s oddziały ataku +1% HP | S14 |
+| O29 | Pan na zamku | Obrona | III | perk zamiany: budynki +15% wytrzymałości i +15 morale załogi | S14 |
 
 ## Strefa obrony (O25)
 
