@@ -35,8 +35,8 @@ func test_column_buttons_stack_on_the_right() -> bool:
 				assert_true(r.end.y <= view.y - Hud.BAR_H, "nad paskiem komunikatu")
 				if i > 0:
 					assert_true(r.position.y > Hud.column_rect(b.y, i - 1, Hud.uses_icons(building)).end.y, "od góry, bez nakładania")
-	assert_eq(Hud.column_targets(false), [T.RESEARCH, T.ARMY, T.DEFENCE, T.QUEUE, T.SETTINGS] as Array[int],
-			"oglądanie: kolejność, bez Buduj (#570)")
+	assert_eq(Hud.column_targets(false), [T.BUILD, T.RESEARCH, T.ARMY, T.DEFENCE, T.QUEUE] as Array[int],
+			"oglądanie: Buduj na górze, bez Ustawień (#661)")
 	assert_eq(Hud.column_targets(true), [T.DONE, T.CHANGE, T.CANCEL] as Array[int], "budowa: Gotowe, Zmień i Anuluj")
 	return true
 
@@ -48,12 +48,12 @@ func test_targets_follow_mode() -> bool:
 	var second := Hud.column_rect(b.y, 1, true).get_center()
 	var third := Hud.column_rect(b.y, 2, true).get_center()
 	var fourth := Hud.column_rect(b.y, 3, true).get_center()
-	assert_eq(Hud.target_at(first, VIEW, b.x, b.y, false, false), T.RESEARCH, "oglądanie: Badania na górze")
-	assert_eq(Hud.target_at(second, VIEW, b.x, b.y, false, false), T.ARMY, "oglądanie: Wojsko")
-	assert_eq(Hud.target_at(third, VIEW, b.x, b.y, false, false), T.DEFENCE, "oglądanie: Obrona (#19)")
-	assert_eq(Hud.target_at(fourth, VIEW, b.x, b.y, false, false), T.QUEUE, "oglądanie: Kolejka")
-	assert_eq(Hud.target_at(Hud.column_rect(b.y, 4, true).get_center(), VIEW, b.x, b.y, false, false), T.SETTINGS,
-			"oglądanie: Ustawienia")
+	assert_eq(Hud.target_at(first, VIEW, b.x, b.y, false, false), T.BUILD, "oglądanie: Buduj na górze (#661)")
+	assert_eq(Hud.target_at(second, VIEW, b.x, b.y, false, false), T.RESEARCH, "oglądanie: Badania")
+	assert_eq(Hud.target_at(third, VIEW, b.x, b.y, false, false), T.ARMY, "oglądanie: Wojsko")
+	assert_eq(Hud.target_at(fourth, VIEW, b.x, b.y, false, false), T.DEFENCE, "oglądanie: Obrona (#19)")
+	assert_eq(Hud.target_at(Hud.column_rect(b.y, 4, true).get_center(), VIEW, b.x, b.y, false, false), T.QUEUE,
+			"oglądanie: Kolejka")
 	assert_eq(Hud.target_at(first, VIEW, b.x, b.y, true, false), T.DONE, "budowa: w tym samym miejscu Gotowe")
 	assert_eq(Hud.target_at(second, VIEW, b.x, b.y, true, false), T.CHANGE, "budowa: Zmień")
 	assert_eq(Hud.target_at(third, VIEW, b.x, b.y, true, false), T.CANCEL, "budowa: Anuluj")
@@ -65,38 +65,34 @@ func test_targets_follow_mode() -> bool:
 	return true
 
 
-## #570: Buduj stoi w lewym dolnym rogu (lewy kciuk), nad paskiem komunikatu, i działa tylko przy
+## #661: Ustawienia stoją w prawym dolnym rogu, nad paskiem komunikatu, i działają tylko przy
 ## oglądaniu zamku: nie przy karcie, w trybie budowy ani w bitwie.
-func test_build_button_bottom_left() -> bool:
+func test_settings_button_bottom_right() -> bool:
 	for view: Vector2 in [VIEW, WIDE]:
 		var b := _bounds(view)
-		var r := Hud.build_rect(view, b.x)
-		assert_eq(r.position.x, b.x, "przy lewej granicy treści")
+		var r := Hud.settings_rect(view, b.y)
+		assert_eq(r.end.x, b.y, "przy prawej granicy treści")
 		assert_eq(r.size, Hud.ICON_BUTTON_SIZE, "ikona jak w kolumnie")
 		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel ≥ 12×12 px")
 		assert_eq(r.end.y, view.y - Hud.BAR_H - 4, "nad paskiem komunikatu, w rzędzie przycisków")
-		assert_true(r.position.x < view.x / 4.0 and r.position.y > view.y / 2.0, "lewy dolny róg")
-		assert_eq(Hud.target_rect(T.BUILD, view, b.x, b.y, false, false), r, "ramka samouczka na tym samym miejscu")
-		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false), T.BUILD, "oglądanie: Buduj")
-		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, true, false), T.NONE, "w trybie budowy go nie ma")
-		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, true), T.NONE, "przy karcie go nie ma")
-		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false, false, true), T.NONE, "w bitwie go nie ma")
-		assert_true(not Hud.target_rect(T.BUILD, view, b.x, b.y, false, true).has_area(), "przy karcie bez ramki")
+		assert_true(r.position.x > view.x * 0.75 and r.position.y > view.y / 2.0, "prawy dolny róg")
+		assert_eq(Hud.target_rect(T.SETTINGS, view, b.x, b.y, false, false), r, "ramka samouczka na tym samym miejscu")
+		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false), T.SETTINGS, "oglądanie: Ustawienia")
+		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, true, false), T.NONE, "w trybie budowy ich nie ma")
+		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, true), T.NONE, "przy karcie ich nie ma")
+		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false, false, true), T.NONE, "w bitwie ich nie ma")
+		assert_true(not Hud.target_rect(T.SETTINGS, view, b.x, b.y, false, true).has_area(), "przy karcie bez ramki")
 		for i in Hud.column_targets(false).size():
-			assert_true(not r.intersects(Hud.column_rect(b.y, i, true)), "z dala od kolumny")
-		for has_goal: bool in [false, true]:
-			assert_true(not r.intersects(Hud.portrait_rect(b.x, has_goal)), "pod portretem, bez nakładania")
-		# podgląd budowy ma swoje Buduj na środku rzędu; lewy róg i tak znika w trybie budowy
-		assert_true(not r.intersects(Hud.preview_rect(T.CONFIRM, view, b.x, b.y, Rect2(100, 60, 16, 16))),
-				"z dala od Buduj podglądu")
+			assert_true(not r.intersects(Hud.column_rect(b.y, i, true)), "pod kolumną, bez nakładania")
+		assert_eq(Hud.target_rect(T.BUILD, view, b.x, b.y, false, false), Hud.column_rect(b.y, 0, true), "Buduj na górze kolumny")
 	# każdy przycisk trybu oglądania ma swoją ikonę, bez względu na miejsce
-	var icons: Array[int] = [Hud.menu_icon(T.BUILD)]
+	var icons: Array[int] = [Hud.menu_icon(T.SETTINGS)]
 	for t in Hud.column_targets(false):
 		icons.append(Hud.menu_icon(t))
 	for i in icons.size():
 		assert_true(icons[i] >= 0 and icons[i] < PixelIcons.MENU.size(), "ikona istnieje")
 		assert_eq(icons.find(icons[i]), i, "każda ikona inna")
-	assert_eq(Hud.menu_icon(T.BUILD), 0, "Buduj ma tę samą ikonę co przed #570")
+	assert_eq(Hud.menu_icon(T.BUILD), 0, "Buduj ma tę samą ikonę co przed #661")
 	return true
 
 
@@ -115,7 +111,7 @@ func test_icon_column_is_narrow() -> bool:
 	var b := _bounds(VIEW)
 	assert_true(Hud.ICON_BUTTON_SIZE.x >= 12 and Hud.ICON_BUTTON_SIZE.y >= 12, "cel ≥ 12×12 px")
 	assert_true(Hud.ICON_BUTTON_SIZE.x < Hud.BUTTON_SIZE.x / 2, "kolumna węższa niż połowa dawnej")
-	assert_eq(PixelIcons.MENU.size(), Hud.column_targets(false).size() + 1, "ikona dla każdego przycisku i Buduj")
+	assert_eq(PixelIcons.MENU.size(), Hud.column_targets(false).size() + 1, "ikona dla każdego przycisku i Ustawień")
 	for icon: Array in PixelIcons.MENU:
 		assert_eq(icon.size(), PixelIcons.MENU_SIZE, "7 wierszy")
 		for row: String in icon:

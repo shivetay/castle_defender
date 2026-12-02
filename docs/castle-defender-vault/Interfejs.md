@@ -1,14 +1,14 @@
 # Interfejs
 
-Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, telefon trzymany oburącz: lewy kciuk buduje, prawy obsługuje resztę (#570).
+Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, telefon trzymany oburącz: prawy kciuk obsługuje przyciski trybów, a lewy zatwierdza albo anuluje podgląd budowy (#661).
 
 | Element | Miejsce | Zawartość |
 | --- | --- | --- |
 | Pasek surowców | góra, 12 px | ikony 7×7 px z obrysem rysowane kodem + liczby, epoka i rok („III · 1287”) |
-| Przycisk Buduj | lewy dolny róg, nad paskiem komunikatu (#570, pod lewym kciukiem) | otwiera panel budowy z budynkami do bieżącej epoki, bez wyższych epok ([[ADR/0052-widocznosc-tresci-do-epoki-gracza\|ADR 0052]]); reszta przycisków trybów w kolumnie przy prawej krawędzi |
-| Kolumna przycisków trybów | prawa krawędź, od góry | Badania, Wojsko, Obrona, Kolejka, Ustawienia; Oblężenie i Wyprawa są na karcie Strażnicy (#177), w bitwie tylko przewijanie czasu |
+| Kolumna przycisków trybów | prawa krawędź, od góry | Buduj (młotek, otwiera panel budowy z budynkami do bieżącej epoki, bez wyższych epok, [[ADR/0052-widocznosc-tresci-do-epoki-gracza\|ADR 0052]]), Badania, Wojsko, Obrona, Kolejka; Oblężenie i Wyprawa są na karcie Strażnicy (#177), w bitwie tylko przewijanie czasu |
+| Przycisk Ustawienia | prawy dolny róg, nad paskiem komunikatu (#661) | zębatka, osobno od kolumny trybów; tylko przy oglądaniu zamku |
 
-**Gesty:** przeciągnięcie = kamera, szczypanie = zoom, dotknięcie budynku = karta (poziom, ulepsz, przebuduj, rozbierz), przytrzymanie pustej kratki w trybie budowy = podgląd zasięgu. W trybie budowy dotknięcie mapy pokazuje ramkę podglądu, strzałki przesuwają ją o kratkę, a budowę zleca „Buduj” ([[ADR/0040-budowa-przez-podglad-i-potwierdzenie|ADR 0040]]).
+**Gesty:** przeciągnięcie = kamera, szczypanie = zoom, dotknięcie budynku = karta (poziom, ulepsz, przebuduj, rozbierz), przytrzymanie pustej kratki w trybie budowy = podgląd zasięgu. W trybie budowy dotknięcie mapy pokazuje ramkę podglądu, strzałki przesuwają ją o kratkę, a budowę zleca „Buduj” przy lewej krawędzi, nad „Anuluj” (#661) ([[ADR/0040-budowa-przez-podglad-i-potwierdzenie|ADR 0040]]).
 
 **Zasady:** czcionka pikselowa z samymi wielkimi literami 3–5×6 px w linii 8 px, zapisana w skrypcie (#488), cele dotyku min. 48 dp, ekrany zamykane tapnięciem poza nimi.
 

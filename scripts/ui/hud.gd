@@ -1,17 +1,18 @@
 class_name Hud
 extends Node2D
-## Interfejs nad mapą (nie przesuwa się z kamerą), w poziomie, pod dwa kciuki: Buduj z lewej, reszta z prawej (#570).
+## Interfejs nad mapą (nie przesuwa się z kamerą), w poziomie, pod dwa kciuki: przyciski trybów z prawej,
+## a Buduj i Anuluj podglądu budowy z lewej (#661).
 ## U góry: surowce z ikonami, a z prawej czas budowy (gdy kolejka pracuje) oraz epoka i rok.
 ## U dołu pasek komunikatu z FPS. Przyciski trybów stoją w kolumnie przy prawej krawędzi, od góry
 ## (po teście na telefonie: mniejsze i nie zasłaniają środka mapy):
-## - oglądanie: Badania, Wojsko, Obrona, Kolejka (z liczbą zleceń, #163), Ustawienia (#177), a Buduj
-##   stoi osobno w lewym dolnym rogu, pod lewym kciukiem przy grze oburącz (#570);
+## - oglądanie: Buduj, Badania, Wojsko, Obrona, Kolejka (z liczbą zleceń, #163), a Ustawienia (#177)
+##   stoją osobno w prawym dolnym rogu, nad paskiem komunikatu (#661);
 ##   Oblężenie i Wyprawa (PvE) są na karcie Strażnicy,
 ##   dotknięcie budynku otwiera kartę, a dotknięcie czasu budowy na górnym pasku otwiera Kolejkę,
 ## - budowa: Gotowe, Zmień (wraca do panelu budowy) i Anuluj (kończy stawianie bez zmiany
 ##   wyboru); dotknięcie mapy pokazuje podgląd budynku (#509, ADR 0040): cztery strzałki wokół
-##   ramki przesuwają go o kratkę, a w rzędzie nad paskiem komunikatu Buduj zleca budowę i Anuluj
-##   zamyka podgląd; przy wale i palisadzie w kolumnie długość odcinka (1–3 kratki) i orientacja
+##   ramki przesuwają go o kratkę, a przy lewej krawędzi nad paskiem komunikatu Buduj zleca budowę
+##   i Anuluj pod nim zamyka podgląd (#661); przy wale i palisadzie w kolumnie długość odcinka (1–3 kratki) i orientacja
 ##   (Poziomo/Pionowo, #371),
 ## - karta budynku: stan, koszt ulepszenia oraz Ulepsz, Rozbierz (Anuluj dla zlecenia), przy budynku
 ##   rekrutacji Szkol, przy Strażnicy Oblężenie i Wyprawa, przy Komendzie umocnień Sprawdź i Domknij
@@ -284,18 +285,18 @@ static func column_targets(is_building: bool, in_battle: bool = false, segment: 
 	if is_building:
 		return [Target.DONE, Target.CHANGE, Target.CANCEL] as Array[int]
 	# Oblężenie i Atak (PvE) są na karcie Strażnicy (#177), PvP dostanie osobny budynek;
-	# Buduj stoi osobno w lewym dolnym rogu (build_rect, #570)
-	return [Target.RESEARCH, Target.ARMY, Target.DEFENCE, Target.QUEUE, Target.SETTINGS] as Array[int]
+	# Ustawienia stoją osobno w prawym dolnym rogu (settings_rect, #661)
+	return [Target.BUILD, Target.RESEARCH, Target.ARMY, Target.DEFENCE, Target.QUEUE] as Array[int]
 
 
-## Buduj przy oglądaniu zamku (#570): ikona przy lewej granicy treści, w rzędzie nad paskiem
-## komunikatu, czyli w strefie lewego kciuka przy trzymaniu telefonu oburącz.
-static func build_rect(view: Vector2, left: float) -> Rect2:
-	return Rect2(Vector2(left, row_y(view)), ICON_BUTTON_SIZE)
+## Ustawienia przy oglądaniu zamku (#661): ikona przy prawej granicy treści, w rzędzie nad paskiem
+## komunikatu, z dala od przycisków trybów u góry kolumny.
+static func settings_rect(view: Vector2, right: float) -> Rect2:
+	return Rect2(Vector2(right - ICON_BUTTON_SIZE.x, row_y(view)), ICON_BUTTON_SIZE)
 
 
-## Czy widać Buduj w lewym dolnym rogu: tylko przy oglądaniu zamku, bez karty budynku i poza bitwą.
-static func shows_build(is_building: bool, card_open: bool, in_battle: bool) -> bool:
+## Czy widać Ustawienia w prawym dolnym rogu: tylko przy oglądaniu zamku, bez karty budynku i poza bitwą.
+static func shows_settings(is_building: bool, card_open: bool, in_battle: bool) -> bool:
 	return not is_building and not card_open and not in_battle
 
 
@@ -420,8 +421,8 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_b
 		var i := hit(card_rects(view, recruit_card, pve_card, seal_card, plain_card, market_card), p)
 		return Target.CARD + card_button(i, recruit_card, pve_card, seal_card, plain_card, market_card) if i >= 0 \
 				else Target.NONE
-	if shows_build(is_building, false, in_battle) and build_rect(view, left).has_point(p):
-		return Target.BUILD
+	if shows_settings(is_building, false, in_battle) and settings_rect(view, right).has_point(p):
+		return Target.SETTINGS
 	var targets := column_targets(is_building, in_battle, segment)
 	var icons := uses_icons(is_building, in_battle)
 	for i in targets.size():
@@ -489,13 +490,15 @@ func shows_preview() -> bool:
 
 ## Prostokąt celu podglądu `t` dla ramki `frame` (piksele widoku). Strzałki stoją 2 px od środka boku
 ## ramki, a przy krawędzi ekranu przesuwają się do środka: w granicach treści [left, right], pod górnym
-## paskiem i nad rzędem przycisków. Buduj i Anuluj stoją na środku rzędu nad paskiem komunikatu.
+## paskiem i nad rzędem przycisków, a nad przyciskami Buduj i Anuluj podnoszą się ponad nie. Buduj
+## i Anuluj stoją pionowo przy lewej granicy treści (#661): Anuluj w rzędzie nad paskiem komunikatu,
+## Buduj tuż nad nim.
 static func preview_rect(t: int, view: Vector2, left: float, right: float, frame: Rect2) -> Rect2:
 	var a := float(ARROW_SIZE)
+	var discard_y := row_y(view)
+	var confirm_y := discard_y - BUTTON_SIZE.y - BUTTON_GAP
 	if t == Target.CONFIRM or t == Target.DISCARD:
-		var mid := floorf((left + right) * 0.5)
-		var x := mid - BUTTON_SIZE.x - floorf(BUTTON_GAP * 0.5) if t == Target.CONFIRM else mid + ceilf(BUTTON_GAP * 0.5)
-		return Rect2(Vector2(x, row_y(view)), BUTTON_SIZE)
+		return Rect2(Vector2(left, confirm_y if t == Target.CONFIRM else discard_y), BUTTON_SIZE)
 	var c := (frame.position + frame.size * 0.5).floor()
 	var at := Vector2.ZERO
 	match t:
@@ -511,6 +514,9 @@ static func preview_rect(t: int, view: Vector2, left: float, right: float, frame
 			return Rect2()
 	at.x = clampf(at.x, left, maxf(left, right - a))
 	at.y = clampf(at.y, BAR_H, maxf(float(BAR_H), row_y(view) - a))
+	# nad kolumną Buduj/Anuluj strzałka staje ponad nią, żeby nie zasłaniać przycisków
+	if at.x < left + BUTTON_SIZE.x:
+		at.y = maxf(float(BAR_H), minf(at.y, confirm_y - a))
 	return Rect2(at.floor(), Vector2(a, a))
 
 
@@ -675,7 +681,7 @@ func _target_at(p: Vector2) -> int:
 			card_seal, card_plain, card_market, shows_segment())
 
 
-## Prostokąt przycisku `t` (kolumna w danym trybie, Buduj w lewym dolnym rogu albo karta,
+## Prostokąt przycisku `t` (kolumna w danym trybie, Ustawienia w prawym dolnym rogu albo karta,
 ## CARD + CardButton); pusty, gdy go teraz nie widać.
 static func target_rect(t: int, view: Vector2, left: float, right: float, is_building: bool, card_open: bool,
 		recruit_card: bool = false, in_battle: bool = false, pve_card: bool = false,
@@ -687,8 +693,8 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, is_bui
 			return Rect2()
 		var i := card_buttons(recruit_card, pve_card, seal_card, plain_card, market_card).find(t - Target.CARD)
 		return card_rects(view, recruit_card, pve_card, seal_card, plain_card, market_card)[i] if i >= 0 else Rect2()
-	if t == Target.BUILD:
-		return build_rect(view, left) if shows_build(is_building, false, in_battle) else Rect2()
+	if t == Target.SETTINGS:
+		return settings_rect(view, right) if shows_settings(is_building, false, in_battle) else Rect2()
 	var i := column_targets(is_building, in_battle, segment).find(t)
 	return column_rect(right, i, uses_icons(is_building, in_battle)) if i >= 0 else Rect2()
 
@@ -853,9 +859,9 @@ func _draw() -> void:
 	else:
 		if shows_preview():
 			_draw_preview(view)
-		if shows_build(building, false, battle):
-			_draw_icon_button(build_rect(view, content_left), menu_icon(Target.BUILD), BUILD_LABEL,
-					_pressed == Target.BUILD, 0, true)
+		if shows_settings(building, false, battle):
+			_draw_icon_button(settings_rect(view, content_right), menu_icon(Target.SETTINGS), column_label(Target.SETTINGS),
+					_pressed == Target.SETTINGS, 0)
 		var targets := column_targets(building, battle, shows_segment())
 		var icons := uses_icons(building, battle)
 		for i in targets.size():
@@ -885,7 +891,7 @@ func _draw() -> void:
 			Palette.WOOD[3])
 
 
-## Strzałki wokół ramki podglądu oraz Buduj i Anuluj (#509), pod kolumną przycisków.
+## Strzałki wokół ramki podglądu oraz Buduj i Anuluj (#509) przy lewej krawędzi (#661).
 func _draw_preview(view: Vector2) -> void:
 	for t in PREVIEW_TARGETS:
 		var r := preview_rect(t, view, content_left, content_right, preview_frame)
@@ -988,9 +994,8 @@ func _draw_button(r: Rect2, label: String, active: bool, disabled: bool) -> void
 
 
 ## Przycisk z ikoną: deska jak w paint_button, ikona pośrodku, liczba zleceń w czerwonej plakietce
-## przy lewym dolnym rogu. Wciśnięty pokazuje swoją nazwę w dymku po lewej, a przy `tip_right`
-## (Buduj przy lewej krawędzi, #570) po prawej, żeby dymek nie wychodził poza ekran.
-func _draw_icon_button(r: Rect2, icon: int, label: String, active: bool, count: int, tip_right: bool = false) -> void:
+## przy lewym dolnym rogu. Wciśnięty pokazuje swoją nazwę w dymku po lewej.
+func _draw_icon_button(r: Rect2, icon: int, label: String, active: bool, count: int) -> void:
 	paint_button(self, r, "", active, false)
 	var at := r.position + ((r.size - Vector2(PixelIcons.MENU_SIZE, PixelIcons.MENU_SIZE)) / 2.0).floor()
 	# ciemne okienko pod ikoną, żeby drewniane ikony odcinały się od deski
@@ -1006,8 +1011,7 @@ func _draw_icon_button(r: Rect2, icon: int, label: String, active: bool, count: 
 		PixelFont.draw_text(self, badge.position + Vector2(1, 0), n, Palette.INK)
 	if active:
 		var w := PixelFont.text_width(label) + 6
-		var tip_x := r.end.x + BUTTON_GAP if tip_right else r.position.x - w - BUTTON_GAP
-		var tip := Rect2(tip_x, r.position.y, w, r.size.y)
+		var tip := Rect2(r.position.x - w - BUTTON_GAP, r.position.y, w, r.size.y)
 		draw_rect(tip, Color(Palette.SHADOW, 0.85))
 		PixelFont.draw_centered(self, tip, label, Palette.INK)
 
