@@ -223,6 +223,12 @@ w sekcji „Następny etap”.
   wraca do swojego oddziału, zaokrąglone w dół osobno w każdym oddziale (4 polegli → 0, 10 → 1). Zwiad nie leczy.
   Okno wyniku ataku pokazuje „Ranni wrócili: N”. Przy stratach od serwera (#427) leczenie liczy serwer z procentu
   zapisanego przy starcie ataku (`attacks.attacker_wounded_pct`, migracja `wounded_return`, jeszcze niewgrana).
+- **Kapliczka i Kaplica** (#391, ADR 0059, liczby tymczasowe): kratka 1×1 w zakładce Wojsko po U1 Wiec grodowy
+  (60 Dr, 40 Ka, 10 Ży, 40 s). Od poziomu 6 (II.1) to murowana Kaplica; przebudowa wymaga U3 Wiara i Dworu w epoce
+  II (karta: „Wymaga: U3 Wiara”). Załoga dostaje na start bitwy +1 morale za poziom (najwyżej +10, liczy się jedna,
+  najwyższa), a U3 osobno +10 (`BattleConfig.defender_morale_bonus`); obrona przed falą i w PvP, nie przy ataku.
+  Rysunki w `scripts/gfx/age_ii_building_art.gd`. Migracja `chapel` (wgrana na `castle_defender` 2.12.2026) uczy serwer rodzaju 42
+  (koszt, czas, U1, U3 dla poziomu 6+).
 - **Węglarz i Kopalnia rudy** (#462, liczby tymczasowe): pierwsi wytwórcy epoki III (zakładka Wytwórcy, 2×2).
   Węglarz (po G22) robi węgiel drzewny z drewna (3 Dr → 1 węgiel, 17–25 na godzinę na III.1–III.5), a Kopalnia
   rudy (po G23, bez wymagań terenu) żelazo z kamienia i węgla (2 Ka + 1 węgiel → 1 żelazo, 8–12 na godzinę).
@@ -610,8 +616,8 @@ w sekcji „Następny etap”.
   oddziałowi 80 / początkowa liczebność, więc oddział łamie się po stracie ponad połowy ludzi.
   Poniżej 30 oddział sam się wycofuje na swoją kratkę startową i już nie walczy; gdy wycofają się
   wszyscy atakujący, bitwa kończy się wygraną obrońcy (`ATTACKERS_ROUTED`). Powyżej 80 oddział
-  zadaje +10% obrażeń (co najmniej +1). Wycofani omijają żywe budynki. U1 Wiec grodowy daje załodze +5
-  (`Battle.for_castle(..., research)` dolicza to samo),
+  zadaje +10% obrażeń (co najmniej +1). Wycofani omijają żywe budynki. U1 Wiec grodowy daje załodze +5,
+  U3 Wiara +10, a Kapliczka / Kaplica +1 za poziom (#391; `Battle.for_castle(..., research)` dolicza to samo),
   a `add_squad_morale` jest gotowe na śmierć generała (−20, #31/#32). W widoku bitwy nad ikoną
   oddziału jest złoty pasek morale (czerwony poniżej progu). Start i strata za poległego są tymczasowe.
 - Plan ataku i manewry (#18, `scripts/battle/attack_plan.gd`, notatka Manewry i zadania): każdy oddział

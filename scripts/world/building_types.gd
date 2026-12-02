@@ -54,6 +54,9 @@ enum Kind {
 	## Baszta okrągła (#444, O8): baszta 2×2 z kamienia od poziomu 11, stoi w linii muru jak Baszta czworoboczna
 	## (is_tower). Odporniejsza, a w swoim zasięgu najpierw bije wrogów pod murem (brak martwego pola, Battle).
 	ROUND_TOWER,
+	## Kapliczka (#391, U1, ADR 0059): kratka 1×1 epoki I, od poziomu 6 (po U3 Wiara) Kaplica. Daje załodze
+	## morale na start bitwy (BattleConfig.chapel_morale); liczy się jedna, na najwyższym poziomie.
+	CHAPEL,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -70,6 +73,8 @@ const AGE_III_NAMES: Dictionary[int, String] = {
 const AGE_III_SHORT_NAMES: Dictionary[int, String] = {
 	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon", Kind.MANOR: "Kasztelania",
 }
+## Kapliczka od poziomu 6 (epoka II, #391, ADR 0059) to murowana Kaplica.
+const CHAPEL_AGE_II_NAME := "Kaplica"
 ## Donżon w epoce II (od poziomu 6, ADR 0027): Wieża na kopcu. W epoce III Donżon (AGE_III_NAMES).
 const KEEP_AGE_II_NAME := "Wieża na kopcu"
 ## Budowle, które od poziomu 11 są z kamienia (ADR 0026): topór i ogień nie mają przeciw nim premii.
@@ -92,14 +97,14 @@ const NAMES: Array[String] = ["Wał ziemny", "Palisada", "Brama drewniana", "Wie
 		"Wieża grodowa", "Chata tropicieli", "Strażnica", "Komenda umocnień", "Magazyn",
 		"Fosa sucha", "Kopiec", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża sygnałowa", "Młyn", "Targ",
 		"Węglarz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat kuszniczy", "Fosa wodna",
-		"Pomost strzelecki", "Baszta okrągła"]
+		"Pomost strzelecki", "Baszta okrągła", "Kapliczka"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chata", "Dwór",
 		"Myśliwy", "Garbarnia", "Zbrojarz", "Drzewcarz", "Cięciwy", "Łukmistrz", "Strzały", "Rymarz", "Smolarnia",
 		"Len", "Rybak", "Stajnia", "Koszary", "Drużyna", "Strzelnica", "Donżon",
 		"Tropiciele", "Strażnica", "Komenda", "Magazyn", "Fosa", "Kopiec", "Spichlerz", "Studnia", "Kamień",
 		"Sygnałowa", "Młyn", "Targ", "Węglarz", "Kopalnia",
-		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna", "Pomost", "Okrągła"]
+		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna", "Pomost", "Okrągła", "Kapliczka"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -109,18 +114,18 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(3, 3), Vector2i(3, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(3, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(3, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(4, 4), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
-		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2)]
+		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
 ## Płatnerz (#464) i Warsztat kuszniczy (#465) za Smolarnią. Fosa wodna (#446) stoi za Fosą suchą, a Pomost
-## strzelecki (#389) i Baszta okrągła (#444) za Wieżą.
+## strzelecki (#389) i Baszta okrągła (#444) za Wieżą. Kapliczka (#391) na końcu, za Wieżą sygnałową.
 const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.MOUND,
 		Kind.SEAL_HOUSE, Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL,
 		Kind.WAREHOUSE, Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER,
 		Kind.FLETCHER, Kind.SADDLER, Kind.STABLE, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE,
 		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.BARRACKS, Kind.WARBAND_HOUSE,
-		Kind.ARCHERY_RANGE, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER]
+		Kind.ARCHERY_RANGE, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER, Kind.CHAPEL]
 
 
 ## Kategorie w panelu budowy (po teście na telefonie): zakładki zamiast jednego długiego paska.
@@ -134,7 +139,7 @@ const CATEGORIES: Array = [
 	[Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER, Kind.FLETCHER,
 			Kind.SADDLER, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER,
 			Kind.CROSSBOW_WORKSHOP],
-	[Kind.BARRACKS, Kind.WARBAND_HOUSE, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER],
+	[Kind.BARRACKS, Kind.WARBAND_HOUSE, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER, Kind.CHAPEL],
 ]
 
 
@@ -166,6 +171,8 @@ static func name_of(kind: int, research: Research = null, level: int = 0) -> Str
 		return AGE_III_NAMES[kind]
 	if kind == Kind.KEEP and Ages.of_level(level) == 1:
 		return KEEP_AGE_II_NAME
+	if kind == Kind.CHAPEL and Ages.of_level(level) >= 1:
+		return CHAPEL_AGE_II_NAME
 	return NAMES[kind]
 
 
@@ -173,6 +180,8 @@ static func name_of(kind: int, research: Research = null, level: int = 0) -> Str
 static func short_name_of(kind: int, level: int = 0) -> String:
 	if Ages.of_level(level) >= 2 and AGE_III_SHORT_NAMES.has(kind):
 		return AGE_III_SHORT_NAMES[kind]
+	if kind == Kind.CHAPEL and Ages.of_level(level) >= 1:
+		return CHAPEL_AGE_II_NAME
 	return SHORT_NAMES[kind]
 
 
@@ -187,9 +196,12 @@ static func is_wooden(kind: int) -> bool:
 
 
 ## Czy budynek na poziomie `level` (narastająco) jest z drewna: jak is_wooden, ale od poziomu 11 mur,
-## baszta i donżon są z kamienia (AGE_III_STONE, ADR 0026). `level` 0 to rodzaj bez poziomu (jak is_wooden).
+## baszta i donżon są z kamienia (AGE_III_STONE, ADR 0026). Kapliczka (#391) od poziomu 6 to murowana Kaplica.
+## `level` 0 to rodzaj bez poziomu (jak is_wooden).
 static func is_wooden_at(kind: int, level: int) -> bool:
 	if Ages.of_level(level) >= 2 and AGE_III_STONE.has(kind):
+		return false
+	if kind == Kind.CHAPEL and Ages.of_level(level) >= 1:
 		return false
 	return is_wooden(kind)
 

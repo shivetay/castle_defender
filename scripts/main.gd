@@ -606,7 +606,7 @@ func _start_battle_preview() -> void:
 			defense.battle_orders(recruitment.battle_ids(), recruitment.battle_squads(), grid, grid.age(), research))
 	view.battle.tower_priority = defense.tower_priority
 	view.battle.arm_traps(defense.battle_traps(grid, research, grid.age()))
-	view.battle.add_side_morale(Battle.Side.DEFENDER, BattleConfig.defender_morale_bonus(research))
+	view.battle.add_side_morale(Battle.Side.DEFENDER, BattleConfig.defender_morale_bonus(research, grid))
 	view.battle.apply_research(Battle.Side.DEFENDER, research)
 	view.battle.set_general(Battle.Side.DEFENDER, defense.commander_general(generals))
 	view.battle.set_ammo(goods)  # jak w fali PvE: zbrojownia gracza (#504)
@@ -3596,7 +3596,8 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 ## Linia karty z wymaganiami następnego poziomu (po teście na telefonie), np. „Wymaga: Dwór poz. 3
 ## (masz 2)”; pusta, gdy budynek nie ma następnego poziomu albo jest w budowie. Dwór wymaga tylko
 ## surowców, a przebudowa Dworu na nową epokę (#34) technologii kluczowych. Inne budynki wymagają
-## Dworu co najmniej na poziomie, do którego rosną (poziomy epoki II: „II.1”).
+## Dworu co najmniej na poziomie, do którego rosną (poziomy epoki II: „II.1”), a Kapliczka na Kaplicę
+## także U3 Wiara (#391).
 static func upgrade_needs(kind: int, level: int, manor_level: int, pending: bool,
 		research: Research = null) -> String:
 	if pending or not BuildingTypes.has_levels(kind) or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
@@ -3613,6 +3614,10 @@ static func upgrade_needs(kind: int, level: int, manor_level: int, pending: bool
 		for code in missing:
 			names.append("%s %s" % [code, TechTree.tech_name(code)])
 		return "Wymaga: %s" % ", ".join(names)
+	# przebudowa Kapliczki na Kaplicę (#391): najpierw brakująca technologia (U3 Wiara)
+	var lacking := BuildQueue.missing_techs(kind, level + 1, research)
+	if not lacking.is_empty():
+		return "Wymaga: %s %s" % [lacking[0], TechTree.tech_name(lacking[0])]
 	return "Wymaga: Dwór poz. %s (masz %s)" % [Ages.short_level(level + 1), Ages.short_level(manor_level)]
 
 

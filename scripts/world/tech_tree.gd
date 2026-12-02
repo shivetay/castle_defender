@@ -6,8 +6,8 @@ extends RefCounted
 ## O10 Fosę wodną (#446, ADR 0037), a efekt O9 wejdzie w jego tickecie z #103, ADR 0026)
 ## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48 (Kuźnia od #463), A49 (Płatnerz od #464), A50–A51, A8 Kusza z korbą (Warsztat kuszniczy od #465, Pawężnik od #466)
 ## i A23 Halabarda (Halabardnik, #466)
-## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); efekty U3 i U13 wejdą w osobnych ticketach,
-## U2 działa od #108 (ranni po bitwie, WOUNDED_PERCENT);
+## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); efekt U13 wejdzie w osobnym tickecie,
+## U2 działa od #108 (ranni po bitwie, WOUNDED_PERCENT), a U3 od #391 (+10 morale, Kaplica, ADR 0059);
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
 ## (docs/castle-defender-vault), w pięciu gałęziach, z epoką, oznaczeniem technologii kluczowej
@@ -95,9 +95,9 @@ const TECHS: Array = [
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "perk władcy: +10% produkcji, wyklucza inne perki"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "perk władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "perk władcy: Budowniczy i +10% złota z botów i fal PvE"],
-	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi"],
+	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi, budynek Kapliczka"],
 	["U2", "Zielarstwo", Branch.UTILITY, 0, false, [], "10% rannych wraca do służby po bitwie"],
-	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "budynek Kaplica, +10 morale (efekt wkrótce)"],
+	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "+10 morale załogi, Kapliczka staje się Kaplicą"],
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik (efekt wkrótce)"],
 	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "perk władcy: +10 morale załogi, wyklucza inne perki"],
 	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "perk władcy: +15 morale załogi"],

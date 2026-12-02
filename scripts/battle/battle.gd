@@ -346,12 +346,12 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 
 
 ## Bitwa o donżon zamku z `grid` (#120): cel to Wieża grodowa.
-## `research` obrońcy daje premie morale załogi (U1 Wiec grodowy, #98); każda bitwa z gry ma iść
+## `research` obrońcy i Kapliczka z `grid` dają premie morale załogi (U1, U3, #98, #391); każda bitwa z gry ma iść
 ## przez tę fabrykę, żeby premii nie zgubić.
 static func for_castle(grid: BuildGrid, attackers: Dictionary, defenders: Dictionary, spawn: Vector2i,
 		seed_value: int, research: Research = null) -> Battle:
 	var b := create(grid, grid.keep_id(), attackers, defenders, spawn, seed_value)
-	b.add_side_morale(Side.DEFENDER, BattleConfig.defender_morale_bonus(research))
+	b.add_side_morale(Side.DEFENDER, BattleConfig.defender_morale_bonus(research, grid))
 	return b
 
 
@@ -362,7 +362,7 @@ static func for_castle_squads(grid: BuildGrid, attackers: Array, defenders: Arra
 		tower_priority: int = DefensePlan.TowerPriority.NEAREST) -> Battle:
 	var b := create_squads(grid, grid.keep_id(), attackers, defenders, spawn, seed_value, defender_orders)
 	b.tower_priority = tower_priority
-	b.add_side_morale(Side.DEFENDER, BattleConfig.defender_morale_bonus(research))
+	b.add_side_morale(Side.DEFENDER, BattleConfig.defender_morale_bonus(research, grid))
 	return b
 
 
