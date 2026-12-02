@@ -30,8 +30,8 @@
 -- Funkcje to najnowsze wersje z wcześniejszych migracji z dopisanymi perkami: `private.tech_tree` i `public.end_attack`,
 -- `private.attack_loot`, `public.end_wave` z `*_castle_doctrine.sql`, `private.research_spend` z `*_doctrine_levels.sql`,
 -- `private.research_need_ms` i `private.research_head_ms` z `*_defense_techs_age_three.sql`, `private.food_production`
--- i `private.production_max` z `*_age_three_balance.sql`, `private.check_castle_resources`, `private.ruler_gold_left`
--- i `private.checked_generals` z `*_castle_reset.sql`. Migrację wgrywa się PRZED wydaniem klienta z #39. Nowe dane
+-- i `private.production_max` z `*_age_three_balance.sql`, `private.check_castle_resources`
+-- i `private.checked_generals` z `*_castle_reset.sql`, `private.ruler_gold_left` z `*_shop_bundles_speedup.sql`. Migrację wgrywa się PRZED wydaniem klienta z #39. Nowe dane
 -- o graczu: stan zamiany perka (0–2) w `castles`; kasuje się z kontem i przy resecie zamku (wiersz `castles`).
 -- Liczby pilnuje test gry `tests/test_ruler_perks_age_three.gd` (po znacznikach), drzewko
 -- `tests/test_army_research_goods_sanity.gd`, a pgTAP `supabase/tests/database/ruler_perks_age_three_test.sql`.
@@ -633,7 +633,7 @@ create trigger castles_check_ruler_swap
   before insert or update of data on public.castles
   for each row execute function private.check_castle_ruler_swap();
 
--- Górna granica złota (jak w `*_castle_reset.sql`) z opłaconą zamianą perka.
+-- Górna granica złota (jak w `*_shop_bundles_speedup.sql`, ze złotem ze sklepu) z opłaconą zamianą perka.
 create or replace function private.ruler_gold_left(p_player uuid, p_generals jsonb, p_paid integer)
 returns bigint
 language sql
@@ -648,8 +648,10 @@ as $$
           and r.finished_at >= private.castle_epoch(p_player)), 0)
     + coalesce((select sum(coalesce(a.loot[4], 0)) from public.attacks a
         where a.attacker_id = p_player and a.status = 'finished' and a.finished_at >= private.castle_epoch(p_player)), 0)
-    + coalesce((select sum(c.amount) from public.shop_claims c
-        where c.player_id = p_player and c.resource = 3 and c.claimed_at >= private.castle_epoch(p_player)), 0)
+    -- sklep: oferta złota (kind 0, resource 3) i złoto z pakietu (kind 1, bundle[4]), #577
+    + coalesce((select sum(case when c.kind = 1 then coalesce(c.bundle[4], 0)
+          when c.resource = 3 then c.amount else 0 end) from public.shop_claims c
+        where c.player_id = p_player and c.claimed_at >= private.castle_epoch(p_player)), 0)
     + coalesce((select sum(m.reward[4]) from public.mail_messages m
         where m.recipient_id = p_player and m.claimed_at >= private.castle_epoch(p_player)), 0)
     - coalesce((select sum(50
