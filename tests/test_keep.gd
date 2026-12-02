@@ -154,7 +154,7 @@ func test_keep_card_has_only_close() -> bool:
 	var card := Hud.card_rects(view, false, false, false, true)
 	assert_eq(card.size(), 1, "jeden przycisk")
 	var b := Hud.content_bounds(view, Rect2())
-	assert_eq(Hud.target_at(card[0].get_center(), view, b.y, false, true, false, false, false, false, true),
+	assert_eq(Hud.target_at(card[0].get_center(), view, b.x, b.y, false, true, false, false, false, false, true),
 			Hud.Target.CARD + Hud.CardButton.CLOSE, "dotyk: Zamknij")
 	assert_true(card[0].size.x >= 12 and card[0].size.y >= 12, "cel dotyku co najmniej 12×12")
 	assert_eq(MAIN.upgrade_info(K.KEEP, 1, 5, false), MAIN.KEEP_INFO, "karta bez kosztu ulepszenia")
