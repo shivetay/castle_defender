@@ -134,7 +134,11 @@ const MENU: Array = [
 	["..i.i..", ".iiiii.", "iii.iii", "ii...ii", "iii.iii", ".iiiii.", "..i.i.."],
 ]
 
+## Wóz z workami 7×7 (#577): pakiet zasobów w sklepie w Targu (worki, skrzynia wozu, dwa koła).
+const WAGON: Array = ["..Tt...", ".TTtTt.", "lwwwwwm", "mwwwwwk", ".kkkkk.", "kik.kik", ".k...k."]
+
 static var _atlas: ImageTexture
+static var _wagon_atlas: ImageTexture
 static var _class_atlas: ImageTexture
 static var _menu_atlas: ImageTexture
 static var _goods_atlas: ImageTexture
@@ -235,6 +239,14 @@ static func draw_menu(ci: CanvasItem, pos: Vector2, i: int) -> void:
 		_menu_atlas = ImageTexture.create_from_image(make_atlas(MENU, MENU_SIZE))
 	ci.draw_texture_rect_region(_menu_atlas, Rect2(pos.floor(), Vector2(MENU_SIZE, MENU_SIZE)),
 			Rect2(i * MENU_SIZE, 0, MENU_SIZE, MENU_SIZE))
+
+
+## Rysuje wóz z workami (WAGON, MENU_SIZE×MENU_SIZE) lewym górnym rogiem w `pos`.
+static func draw_wagon(ci: CanvasItem, pos: Vector2) -> void:
+	if _wagon_atlas == null:
+		_wagon_atlas = ImageTexture.create_from_image(make_atlas([WAGON], MENU_SIZE))
+	ci.draw_texture_rect_region(_wagon_atlas, Rect2(pos.floor(), Vector2(MENU_SIZE, MENU_SIZE)),
+			Rect2(0, 0, MENU_SIZE, MENU_SIZE))
 
 
 ## Rysuje ikonę towaru `good` (GoodsConfig.Good) lewym górnym rogiem w `pos`.

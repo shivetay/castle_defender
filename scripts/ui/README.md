@@ -25,7 +25,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `onboarding_panel.gd` | Pierwsze uruchomienie: imię gracza, nazwa zamku, domyślny władca (#228) |
 | `tutorial_hints.gd` / `tutorial_prompt.gd` | Mini-samouczek: podświetlenie kolejnego dotknięcia i pytanie o wyłączenie (#251) |
 | `sync_curtain.gd` / `sync_loader_panel.gd` | Zasłona ładowania przy synchronizacji z serwerem: każdy start z serwerem i przywracanie zamku, bez migania (#316, #502) |
-| `shop_panel.gd` | Sklep w Targu (#408): grupy darmowych ofert, Odbierz, odliczanie, Magazyn pełny, Brak połączenia |
+| `shop_panel.gd` | Sklep w Targu (#408, #577): grupy darmowych ofert (surowiec, pakiet „wóz”, skrócenie budowy), Odbierz, odliczanie, Magazyn pełny, Brak budowy, Brak połączenia |
 | `mail_panel.gd` | Poczta władcy (#411): lista wiadomości, wiadomość z nagrodą i Odbierz, Poczta wymaga połączenia |
 | `ruler_panel.gd` | Panel władcy z portretu: perk władcy, koszt zmiany (#32) |
 | `update_panel.gd` | Okno aktualizacji (#336): komunikat o nowej wersji (Aktualizuj / Później) albo ekran blokady (Aktualizuj / Sprawdź ponownie) |

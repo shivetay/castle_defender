@@ -270,6 +270,16 @@ func cancel(grid: BuildGrid, economy: Economy, building_id: int, now_ms: int) ->
 	return true
 
 
+## Skrócenie budowy ze sklepu (#577, ADR 0052): koniec zlecenia w toku wcześniej o `ms`, ale najwcześniej
+## w `now_ms`, więc nadmiar nie przechodzi na następne zlecenie. False: nic się nie buduje.
+func speed_up(ms: int, now_ms: int) -> bool:
+	if orders.is_empty() or orders[0].start_ms < 0 or ms <= 0:
+		return false
+	var head := orders[0]
+	head.start_ms -= clampi(head.finish_ms() - now_ms, 0, ms)
+	return true
+
+
 ## Kończy wszystkie zlecenia, których czas minął do `now_ms`, po kolei: następne zaczyna się
 ## w chwili ukończenia poprzedniego. Badanie (`research`) kończy się w tym samym porządku czasu.
 ## Przed każdym ukończeniem ekonomia nalicza produkcję po starych stawkach, więc nowy budynek

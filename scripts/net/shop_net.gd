@@ -3,6 +3,8 @@ extends RefCounted
 ## Sklep w Targu (#408, ADR 0014): kontrakt katalogu (`public.shop_catalog`, REST RPC) i odbioru (Edge Function
 ## `shop_claim`). Oferty układa właścicielka w panelu admina, więc treść z serwera jest niezaufana: nazwy przechodzą
 ## przez znaki fontu, liczby są przycinane do granic z migracji, a grupa ma najwyżej MAX_OFFERS ofert.
+## Oferta ma typ (#577, ADR 0052): jeden surowiec, pakiet („wóz”: kilka surowców naraz) albo skrócenie budowy
+## zlecenia w toku. Wiersz nieznanego typu jest pomijany, więc nowy typ z serwera nie psuje starszego klienta.
 ## Czas odnowienia liczy serwer: odliczanie bierze różnicę `next_available_at - server_now` z tej samej odpowiedzi,
 ## więc zegar telefonu nic nie zmienia. Nagrodę dopisuje serwer do zamku (`castle_loot_pending` → `loot_applied`).
 
@@ -15,6 +17,14 @@ const GOLD_MAX := 100
 const RES_MAX := 2000
 ## Najwięcej grup w panelu (zapas na wypadek błędu panelu admina, a nie reguła sklepu).
 const MAX_GROUPS := 20
+## Pakiet (#577, `*_shop_bundles_speedup.sql`): BUNDLE_MIN_PARTS = 2 surowce większe od 0. Skrócenie budowy:
+## BUILD_MIN = 5 .. BUILD_MAX = 240 minut.
+const BUNDLE_MIN_PARTS := 2
+const BUILD_MIN := 5
+const BUILD_MAX := 240
+const BUNDLE_NAME := "Wóz z zapasami"
+const BUILD_NAME := "Skrócenie budowy"
+const NO_BUILD_TEXT := "Nic się nie buduje"
 ## Odnowienie najdłużej 30 dni (COOLDOWN_MAX = 43200 minut).
 const MAX_WAIT_MS := 43200 * 60 * 1000
 
@@ -26,9 +36,14 @@ const ERROR_TEXT := {
 	"cooldown": "Oferta się odnawia",
 	"offer_unavailable": "Oferta już niedostępna",
 	"no_castle": "Zamek jeszcze nie na serwerze",
+	"no_build": NO_BUILD_TEXT,
 	"update_required": "Zaktualizuj grę",
 	"network": NO_CONNECTION,
 }
+
+
+## Typ oferty jak `shop_offers.kind` w bazie.
+enum Kind { RESOURCE, BUNDLE, BUILD }
 
 
 class Offer:
@@ -36,9 +51,14 @@ class Offer:
 	var id := 0
 	var slot := 1
 	var name := ""
-	## EconomyConfig.Res
+	var kind: int = Kind.RESOURCE
+	## EconomyConfig.Res (tylko Kind.RESOURCE)
 	var resource := 0
 	var amount := 0
+	## Ilości w kolejności EconomyConfig.Res (tylko Kind.BUNDLE)
+	var bundle: Array[int] = []
+	## Minuty skrócenia budowy (tylko Kind.BUILD)
+	var build_minutes := 0
 	## Chwila (ms na zegarze `now_ms` z parse_catalog), od której oferta znowu jest do odbioru; 0: teraz.
 	var ready_at_ms := 0
 
@@ -85,24 +105,136 @@ static func parse_catalog(rows: Variant, now_ms: int) -> Array[Group]:
 	return out
 
 
-## Oferta z wiersza katalogu albo null (złe id, surowiec albo ilość).
+## Oferta z wiersza katalogu albo null (złe id, typ albo pola typu).
 static func offer_from(r: Dictionary, now_ms: int) -> Offer:
 	var id := _int(r.get("offer_id"), -1)
-	var res := _int(r.get("resource"), -1)
-	var amount := _int(r.get("amount"), 0)
-	if id <= 0 or res < 0 or res >= EconomyConfig.count() or amount <= 0:
+	if id <= 0:
 		return null
 	var o := Offer.new()
 	o.id = id
+	if not _reward_into(o, r):
+		return null
 	o.slot = clampi(_int(r.get("slot"), 1), 1, MAX_OFFERS)
-	o.resource = res
-	o.amount = mini(amount, GOLD_MAX if res == EconomyConfig.Res.GOLD else RES_MAX)
 	o.name = safe_text(str(r.get("name", "")))
 	if o.name.is_empty():
-		o.name = EconomyConfig.NAMES[res]
+		o.name = default_name(o)
 	var wait := wait_ms(r.get("next_available_at"), r.get("server_now"))
 	o.ready_at_ms = now_ms + wait if wait > 0 else 0
 	return o
+
+
+## Pola nagrody z wiersza katalogu albo odpowiedzi odbioru (typ, surowiec i ilość, pakiet, minuty), przycięte do
+## granic z migracji. False: zły typ albo pola.
+static func _reward_into(o: Offer, r: Dictionary) -> bool:
+	o.kind = _int(r.get("kind"), Kind.RESOURCE)
+	match o.kind:
+		Kind.RESOURCE:
+			var res := _int(r.get("resource"), -1)
+			var amount := _int(r.get("amount"), 0)
+			if res < 0 or res >= EconomyConfig.count() or amount <= 0:
+				return false
+			o.resource = res
+			o.amount = mini(amount, _max_amount(res))
+			return true
+		Kind.BUNDLE:
+			o.bundle = bundle_from(r.get("bundle"))
+			return not o.bundle.is_empty()
+		Kind.BUILD:
+			var minutes := _int(r.get("build_minutes"), 0)
+			if minutes < BUILD_MIN:
+				return false
+			o.build_minutes = mini(minutes, BUILD_MAX)
+			return true
+	return false
+
+
+## Ilości pakietu (4, przycięte do granic) albo pusta tablica, gdy pakiet jest zły albo ma mniej niż
+## BUNDLE_MIN_PARTS surowców.
+static func bundle_from(v: Variant) -> Array[int]:
+	var out: Array[int] = []
+	if not v is Array or (v as Array).size() != EconomyConfig.count():
+		return out
+	var parts := 0
+	for i in EconomyConfig.count():
+		var n := clampi(_int((v as Array)[i], -1), -1, _max_amount(i))
+		if n < 0:
+			out.clear()
+			return out
+		if n > 0:
+			parts += 1
+		out.append(n)
+	if parts < BUNDLE_MIN_PARTS:
+		out.clear()
+	return out
+
+
+static func _max_amount(res: int) -> int:
+	return GOLD_MAX if res == EconomyConfig.Res.GOLD else RES_MAX
+
+
+## Nazwa oferty, gdy panel admina jej nie podał (albo została pusta po czyszczeniu).
+static func default_name(o: Offer) -> String:
+	match o.kind:
+		Kind.BUNDLE:
+			return BUNDLE_NAME
+		Kind.BUILD:
+			return BUILD_NAME
+	return EconomyConfig.NAMES[o.resource]
+
+
+## Zawartość pakietu na karcie („300 Dr 200 Ka 200 Ży”; skróty surowców rysują się jako ikony): jeden wiersz
+## najwyżej `max_width` px, najpierw z dokładnymi liczbami, potem z tysiącami jako „2k”, „1,5k”. Gdy i to się nie
+## mieści, dwa wiersze ze skrótami (pierwszy najwyżej `first_width` px, rysowany zamiast nazwy oferty).
+static func bundle_lines(bundle: Array[int], max_width: int, first_width: int) -> PackedStringArray:
+	for compact_numbers: bool in [false, true]:
+		var text := " ".join(_bundle_parts(bundle, compact_numbers))
+		if PixelFont.text_width(text) <= max_width:
+			return PackedStringArray([text])
+	var parts := _bundle_parts(bundle, true)
+	@warning_ignore("integer_division")
+	var half := (parts.size() + 1) / 2
+	return PackedStringArray([" ".join(parts.slice(0, half)), " ".join(parts.slice(half))]) \
+			if PixelFont.text_width(" ".join(parts.slice(0, half))) <= first_width \
+			else PackedStringArray([" ".join(parts.slice(0, half - 1)), " ".join(parts.slice(half - 1))])
+
+
+static func _bundle_parts(bundle: Array[int], compact_numbers: bool) -> PackedStringArray:
+	var parts: PackedStringArray = []
+	for i in bundle.size():
+		if bundle[i] > 0:
+			parts.append("%s %s" % [compact(bundle[i]) if compact_numbers else str(bundle[i]), EconomyConfig.SHORT_NAMES[i]])
+	return parts
+
+
+## Liczba w skrócie: do 999 bez zmian, tysiące jako „2k” albo „1,5k” (setki w dół).
+static func compact(n: int) -> String:
+	if n < 1000:
+		return str(n)
+	@warning_ignore("integer_division")
+	var thousands := n / 1000
+	@warning_ignore("integer_division")
+	var hundreds := (n % 1000) / 100
+	return "%dk" % thousands if hundreds == 0 else "%d,%dk" % [thousands, hundreds]
+
+
+## Skrócenie budowy na karcie: „-30 min”, „-1 h 30 min”.
+static func build_text(minutes: int) -> String:
+	return "-" + countdown(minutes * 60000)
+
+
+## Nagroda odbioru dla gracza: „+300 Dr +200 Ka”, „-30 min budowy”.
+static func reward_text(claim: Dictionary) -> String:
+	match int(claim.get("kind", Kind.RESOURCE)):
+		Kind.BUNDLE:
+			var parts: PackedStringArray = []
+			var bundle: Array[int] = claim.get("bundle", [] as Array[int])
+			for i in bundle.size():
+				if bundle[i] > 0:
+					parts.append("+%d %s" % [bundle[i], EconomyConfig.SHORT_NAMES[i]])
+			return " ".join(parts)
+		Kind.BUILD:
+			return build_text(int(claim.get("build_minutes", 0))) + " budowy"
+	return "+%d %s" % [int(claim.get("amount", 0)), EconomyConfig.SHORT_NAMES[clampi(int(claim.get("resource", 0)), 0, 3)]]
 
 
 ## Czas do końca odnowienia (ms) z dwóch czasów serwera; 0, gdy oferta jest do odbioru albo czasy są złe.
@@ -146,18 +278,18 @@ static func iso_ms(text: String) -> int:
 	return ms
 
 
-## Odpowiedź `shop_claim`: {offer_id, resource, amount, wait_ms} albo pusty słownik, gdy zła.
+## Odpowiedź `shop_claim`: {offer_id, kind, resource, amount, bundle, build_minutes, wait_ms} albo pusty słownik,
+## gdy zła.
 static func parse_claim(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
 	var d := data as Dictionary
 	var id := _int(d.get("offer_id"), -1)
-	var res := _int(d.get("resource"), -1)
-	var amount := _int(d.get("amount"), 0)
-	if id <= 0 or res < 0 or res >= EconomyConfig.count() or amount <= 0:
+	var o := Offer.new()
+	if id <= 0 or not _reward_into(o, d):
 		return {}
-	return {"offer_id": id, "resource": res, "amount": mini(amount, GOLD_MAX if res == EconomyConfig.Res.GOLD else RES_MAX),
-			"wait_ms": wait_ms(d.get("next_available_at"), d.get("claimed_at"))}
+	return {"offer_id": id, "kind": o.kind, "resource": o.resource, "amount": o.amount, "bundle": o.bundle,
+			"build_minutes": o.build_minutes, "wait_ms": wait_ms(d.get("next_available_at"), d.get("claimed_at"))}
 
 
 ## Tekst błędu odbioru dla gracza.
