@@ -91,6 +91,8 @@ signal mail_claimed(claim: Dictionary, error: String)
 signal account_lost
 ## Odpowiedź serwera na reset zamku (#560, Edge Function `castle_reset`): pusty `error` to sukces.
 signal castle_reset_done(error: String)
+## Odpowiedź na zgłoszenie błędu (#452): wynik BugReport.Result.
+signal bug_report_sent(result: int)
 
 enum State { DISABLED, CONNECTING, ONLINE, OFFLINE }
 ## Jak skończyło się żądanie do Auth.
@@ -206,6 +208,11 @@ var _errors_pending := false
 var _errors_next_ticks := ErrorReports.SEND_INTERVAL_S * 1000
 ## Testy: paczki raportów błędów poza `sent_requests`.
 var error_requests: Array[Dictionary] = []
+## Zgłoszenie błędu od gracza (#452, ADR 0056) idzie osobnym połączeniem, naraz jedno.
+var _bug_http: HTTPRequest
+var _bug_pending := false
+## Testy: zgłoszenia błędów poza `sent_requests`.
+var bug_requests: Array[Dictionary] = []
 ## Logowanie Google (#292) idzie osobnym połączeniem, żeby nie mieszać się z odświeżaniem sesji gościa.
 var _google: HTTPRequest
 var _google_call: int = GoogleCall.NONE
@@ -336,6 +343,10 @@ func _ready() -> void:
 	_errors_http.timeout = TIMEOUT_S
 	add_child(_errors_http)
 	_errors_http.request_completed.connect(_on_errors_completed)
+	_bug_http = HTTPRequest.new()
+	_bug_http.timeout = TIMEOUT_S
+	add_child(_bug_http)
+	_bug_http.request_completed.connect(_on_bug_report_completed)
 	session = SupabaseSession.load_from(session_path)
 	connect_now()
 
@@ -1067,6 +1078,40 @@ func _on_errors_completed(result: int, code: int, _headers: PackedStringArray, _
 		error_logger.muted = false
 	else:
 		handle_errors(result, code)
+
+
+## Wysyła zgłoszenie błędu (#452, ciało z BugReport.request); wynik w `bug_report_sent`. False: brak sieci albo
+## sesji, albo poprzednie zgłoszenie jeszcze idzie. Bez sieci nic nie czeka w kolejce.
+func send_bug_report(body: Dictionary) -> bool:
+	if _bug_pending or not is_online() or user_id().is_empty():
+		return false
+	_bug_pending = true
+	if fake_transport:
+		bug_requests.append({"path": BugReport.PATH, "body": body})
+		return true
+	if _bug_http == null:
+		handle_bug_report(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+		return true
+	var err := _bug_http.request(config.url + BugReport.PATH, rest_headers(), HTTPClient.METHOD_POST,
+			JSON.stringify(body))
+	if err != OK:
+		handle_bug_report(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func is_bug_report_pending() -> bool:
+	return _bug_pending
+
+
+## Odpowiedź na zgłoszenie (bez sieci, wołana też z testów). Treści nie logujemy.
+func handle_bug_report(result: int, code: int, body: String) -> void:
+	_bug_pending = false
+	bug_report_sent.emit(BugReport.result_of(result, code, body))
+
+
+func _on_bug_report_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_bug_report(result, code, body.get_string_from_utf8())
 
 
 func is_attack_pending() -> bool:
