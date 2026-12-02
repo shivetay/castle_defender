@@ -8,6 +8,7 @@ extends Control
 ## zablokowane epoką albo badaniem wyszarzone z tym, czego brakuje. Gdy manewrów jest więcej niż PICK_ROWS,
 ## ostatni wiersz „Więcej” przełącza stronę listy. Lista łapie wszystkie dotknięcia, a dotknięcie
 ## poza nią ją zamyka. Generał ataku (#31) przełącza się przyciskiem w lewym górnym rogu, pod górnym paskiem.
+## Obok niego napis o zwiadzie na ten cel (#576), np. „Zwiad: odsłonięte 35% zamku” albo „Bez zwiadu: zamek we mgle”.
 
 signal attack_requested
 signal back_requested
@@ -35,6 +36,8 @@ var planner: AttackPlanner
 ## Generałowie gracza (#31) i komendant obrony (nie dowodzi też atakiem); ustawia je main.gd.
 var generals: Generals
 var commander := -1
+## Napis o zwiadzie na cel planu (#576, Scouting.plan_note; ustawia main); pusty: bez napisu.
+var scout_note := ""
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 var _pressed := Target.NONE
@@ -83,6 +86,13 @@ static func info_rect(view: Vector2, left: float, right: float) -> Rect2:
 ## Przycisk generała (#31): lewy górny róg pod górnym paskiem (ten sam na ekranie Obrona).
 static func general_rect(left: float) -> Rect2:
 	return Rect2(Vector2(left, Hud.BAR_H + 4), Hud.BUTTON_SIZE)
+
+
+## Pasek napisu o zwiadzie (#576): na prawo od Generała, do kolumny przycisków.
+static func scout_rect(left: float, right: float) -> Rect2:
+	var g := general_rect(left)
+	var x := g.end.x + 4
+	return Rect2(x, g.position.y + 3, right - Hud.BUTTON_SIZE.x - Hud.BUTTON_GAP - x, INFO_H)
 
 
 ## Napis przycisku generała ataku: krótka nazwa wybranego albo „Generał”.
@@ -401,6 +411,11 @@ func _draw() -> void:
 		Hud.paint_button(self, Hud.column_rect(content_right, i), LABELS[i], _pressed == COLUMN[i], false)
 	if not picking:
 		Hud.paint_button(self, general_rect(content_left), general_label(generals), _pressed == Target.GENERAL, false)
+		if not scout_note.is_empty():
+			var sr := scout_rect(content_left, content_right)
+			draw_rect(Rect2(sr.position, Vector2(mini(PixelFont.text_width(scout_note) + 4, int(sr.size.x)), sr.size.y)),
+					Color(Palette.SHADOW, 0.8))
+			PixelFont.draw_text(self, sr.position + Vector2(2, 1), scout_note, Palette.THATCH[2])
 	var o := planner.order()
 	if o != null:
 		var info := info_rect(view, content_left, content_right)

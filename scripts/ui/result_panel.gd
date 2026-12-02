@@ -1,7 +1,7 @@
 class_name ResultPanel
 extends Node2D
 ## Okno wyniku ataku (#99) na środku ekranu: tytuł, 3 cele jako skrzyżowane miecze (#580; zdobyte złote,
-## brakujące ciemne), procent zniszczeń, które cele spełniono, łup (np. „50 Dr 50 Ka”), polegli i odblokowany
+## brakujące ciemne), procent zniszczeń, czy atak szedł ze zwiadem (#576), które cele spełniono, łup (np. „50 Dr 50 Ka”), polegli i odblokowany
 ## zamek. Dalej zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 ## Raport obrony (#29, po powtórce): ten sam układ z perspektywy obrońcy, czyli miecze atakującego,
 ## stracony łup z serwera i przycisk Do obrony, który od razu otwiera ustawienia obrony.
@@ -35,15 +35,18 @@ var fallen := 0
 var unlock_text := ""
 ## Raport obrony (#29): tytuł i łup z perspektywy obrońcy, przycisk Do obrony.
 var defender := false
+## Np. „Atak ze zwiadem (35%)” (#576, Scouting.result_note); pusty: bez linii (raport obrony, poprawka wyniku).
+var scout_text := ""
 
 var _pressed := false
 
 
-func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String) -> void:
+func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String, scout: String = "") -> void:
 	result = r
 	got = gained
 	fallen = fallen_count
 	unlock_text = unlock
+	scout_text = scout
 	defender = false
 	visible = true
 	_pressed = false
@@ -80,8 +83,10 @@ static func title(r: BattleResult, as_defender: bool) -> String:
 ## Linie pod mieczami: [tekst, kolor]. U obrońcy (`as_defender`) cele atakującego są złe (akcent),
 ## a łup to to, co stracił.
 static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String,
-		as_defender: bool = false) -> Array:
+		as_defender: bool = false, scout: String = "") -> Array:
 	var out: Array = [["Zniszczenia: %d%%" % r.percent, Palette.INK]]
+	if not scout.is_empty():
+		out.append([scout, Palette.THATCH[2]])
 	for i in BattleResult.STAR_NAMES.size():
 		var ok: bool = r.stars[i]
 		var good := Palette.ACCENT if as_defender else Palette.VALID
@@ -139,7 +144,7 @@ func _draw() -> void:
 	for i in 3:
 		_draw_swords(Vector2i(x0 + i * (SWORDS_W + SWORDS_GAP), int(p.position.y) + ICON_Y), result.stars[i])
 	var y := p.position.y + 30
-	for line: Array in lines(result, got, fallen, unlock_text, defender):
+	for line: Array in lines(result, got, fallen, unlock_text, defender, scout_text):
 		PixelFont.draw_centered(self, Rect2(p.position.x, y, p.size.x, 10), line[0] as String, line[1] as Color)
 		y += PixelFont.LINE + 2
 	Hud.paint_button(self, close_rect(view), DEFENSE_LABEL if defender else CLOSE_LABEL, _pressed, false)
