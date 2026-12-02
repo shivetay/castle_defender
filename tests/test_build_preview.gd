@@ -157,6 +157,7 @@ func test_reshape_ignored_for_other_kinds() -> bool:
 	var p := BuildPreview.new(Vector2i(10, 12), K.TOWER)
 	p.reshape(3, true)
 	assert_eq(p.length, 1, "wieża nie ma odcinków")
+	assert_true(not p.vertical, "ani orientacji odcinka")
 	return true
 
 
