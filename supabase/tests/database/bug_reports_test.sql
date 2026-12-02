@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(41);
+select plan(42);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000452a1'),  -- gracz A
@@ -87,6 +87,8 @@ insert into public.bug_reports (category, description, game_version, platform, l
 select throws_ok($$insert into public.bug_reports (player_id, description, game_version, platform, language, mode)
   values ('00000000-0000-0000-0000-0000000452b1', 'Cudzy wpis w grze', '1', 'X', 'pl', 'menu')$$,
   '42501', null, 'gracz nie ustawia player_id');
+select throws_ok($$insert into public.bug_reports (description, game_version, platform, language, mode)
+  values ('krótko', '1', 'X', 'pl', 'menu')$$, 'P0001', 'bad_description', 'zapis prosto do tabeli też wymaga 10 znaków');
 select throws_ok($$insert into public.bug_reports (status, description, game_version, platform, language, mode)
   values ('resolved', 'Od razu rozwiązane', '1', 'X', 'pl', 'menu')$$, '42501', null, 'gracz nie ustawia statusu');
 reset role;

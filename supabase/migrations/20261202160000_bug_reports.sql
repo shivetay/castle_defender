@@ -88,6 +88,10 @@ begin
   if v_player is null then
     raise exception 'not_authenticated' using errcode = '42501';
   end if;
+  -- DESCRIPTION_MIN = 10 także przy zapisie prosto do tabeli (bez RPC)
+  if char_length(btrim(coalesce(new.description, ''))) < 10 then
+    raise exception 'bad_description' using errcode = 'P0001';
+  end if;
   -- blokada wiersza gracza: dwa równoległe zgłoszenia nie przekroczą limitu
   select p.nickname, p.age into v_nick, v_age from public.players p where p.id = v_player for update;
   if not found then
