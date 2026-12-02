@@ -139,7 +139,7 @@ static func tile_rects(left: float, right: float, count: int) -> Array[Rect2]:
 	return out
 
 
-## Badaj w miejscu przycisku Badania, Zamknij w miejscu Buduj (ten sam kciuk otwiera i zamyka).
+## Badaj i Zamknij w prawym dolnym rogu, pod prawym kciukiem, który otworzył Badania z kolumny.
 static func start_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.research_rect(view, right)
 

@@ -35,8 +35,8 @@ func test_column_buttons_stack_on_the_right() -> bool:
 				assert_true(r.end.y <= view.y - Hud.BAR_H, "nad paskiem komunikatu")
 				if i > 0:
 					assert_true(r.position.y > Hud.column_rect(b.y, i - 1, Hud.uses_icons(building)).end.y, "od góry, bez nakładania")
-	assert_eq(Hud.column_targets(false), [T.BUILD, T.RESEARCH, T.ARMY, T.DEFENCE, T.QUEUE, T.SETTINGS] as Array[int],
-			"oglądanie: kolejność")
+	assert_eq(Hud.column_targets(false), [T.RESEARCH, T.ARMY, T.DEFENCE, T.QUEUE, T.SETTINGS] as Array[int],
+			"oglądanie: kolejność, bez Buduj (#570)")
 	assert_eq(Hud.column_targets(true), [T.DONE, T.CHANGE, T.CANCEL] as Array[int], "budowa: Gotowe, Zmień i Anuluj")
 	return true
 
@@ -48,19 +48,55 @@ func test_targets_follow_mode() -> bool:
 	var second := Hud.column_rect(b.y, 1, true).get_center()
 	var third := Hud.column_rect(b.y, 2, true).get_center()
 	var fourth := Hud.column_rect(b.y, 3, true).get_center()
-	assert_eq(Hud.target_at(first, VIEW, b.y, false, false), T.BUILD, "oglądanie: Buduj na górze")
-	assert_eq(Hud.target_at(second, VIEW, b.y, false, false), T.RESEARCH, "oglądanie: Badania")
-	assert_eq(Hud.target_at(third, VIEW, b.y, false, false), T.ARMY, "oglądanie: Wojsko")
-	assert_eq(Hud.target_at(fourth, VIEW, b.y, false, false), T.DEFENCE, "oglądanie: Obrona (#19)")
-	assert_eq(Hud.target_at(Hud.column_rect(b.y, 4, true).get_center(), VIEW, b.y, false, false), T.QUEUE, "oglądanie: Kolejka")
-	assert_eq(Hud.target_at(first, VIEW, b.y, true, false), T.DONE, "budowa: w tym samym miejscu Gotowe")
-	assert_eq(Hud.target_at(second, VIEW, b.y, true, false), T.CHANGE, "budowa: Zmień")
-	assert_eq(Hud.target_at(third, VIEW, b.y, true, false), T.CANCEL, "budowa: Anuluj")
-	assert_eq(Hud.target_at(fourth, VIEW, b.y, true, false), T.NONE, "budowa: tylko trzy przyciski")
-	assert_eq(Hud.target_at(Vector2(160, 90), VIEW, b.y, true, false), T.NONE, "mapa to nie przycisk")
+	assert_eq(Hud.target_at(first, VIEW, b.x, b.y, false, false), T.RESEARCH, "oglądanie: Badania na górze")
+	assert_eq(Hud.target_at(second, VIEW, b.x, b.y, false, false), T.ARMY, "oglądanie: Wojsko")
+	assert_eq(Hud.target_at(third, VIEW, b.x, b.y, false, false), T.DEFENCE, "oglądanie: Obrona (#19)")
+	assert_eq(Hud.target_at(fourth, VIEW, b.x, b.y, false, false), T.QUEUE, "oglądanie: Kolejka")
+	assert_eq(Hud.target_at(Hud.column_rect(b.y, 4, true).get_center(), VIEW, b.x, b.y, false, false), T.SETTINGS,
+			"oglądanie: Ustawienia")
+	assert_eq(Hud.target_at(first, VIEW, b.x, b.y, true, false), T.DONE, "budowa: w tym samym miejscu Gotowe")
+	assert_eq(Hud.target_at(second, VIEW, b.x, b.y, true, false), T.CHANGE, "budowa: Zmień")
+	assert_eq(Hud.target_at(third, VIEW, b.x, b.y, true, false), T.CANCEL, "budowa: Anuluj")
+	assert_eq(Hud.target_at(fourth, VIEW, b.x, b.y, true, false), T.NONE, "budowa: tylko trzy przyciski")
+	assert_eq(Hud.target_at(Vector2(160, 90), VIEW, b.x, b.y, true, false), T.NONE, "mapa to nie przycisk")
 	var card := Hud.card_rects(VIEW)
-	assert_eq(Hud.target_at(card[1].get_center(), VIEW, b.y, false, true), T.CARD + 1, "karta: środkowy przycisk")
-	assert_eq(Hud.target_at(first, VIEW, b.y, false, true), T.NONE, "przy otwartej karcie kolumna nie działa")
+	assert_eq(Hud.target_at(card[1].get_center(), VIEW, b.x, b.y, false, true), T.CARD + 1, "karta: środkowy przycisk")
+	assert_eq(Hud.target_at(first, VIEW, b.x, b.y, false, true), T.NONE, "przy otwartej karcie kolumna nie działa")
+	return true
+
+
+## #570: Buduj stoi w lewym dolnym rogu (lewy kciuk), nad paskiem komunikatu, i działa tylko przy
+## oglądaniu zamku: nie przy karcie, w trybie budowy ani w bitwie.
+func test_build_button_bottom_left() -> bool:
+	for view: Vector2 in [VIEW, WIDE]:
+		var b := _bounds(view)
+		var r := Hud.build_rect(view, b.x)
+		assert_eq(r.position.x, b.x, "przy lewej granicy treści")
+		assert_eq(r.size, Hud.ICON_BUTTON_SIZE, "ikona jak w kolumnie")
+		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel ≥ 12×12 px")
+		assert_eq(r.end.y, view.y - Hud.BAR_H - 4, "nad paskiem komunikatu, w rzędzie przycisków")
+		assert_true(r.position.x < view.x / 4.0 and r.position.y > view.y / 2.0, "lewy dolny róg")
+		assert_eq(Hud.target_rect(T.BUILD, view, b.x, b.y, false, false), r, "ramka samouczka na tym samym miejscu")
+		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false), T.BUILD, "oglądanie: Buduj")
+		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, true, false), T.NONE, "w trybie budowy go nie ma")
+		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, true), T.NONE, "przy karcie go nie ma")
+		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false, false, true), T.NONE, "w bitwie go nie ma")
+		assert_true(not Hud.target_rect(T.BUILD, view, b.x, b.y, false, true).has_area(), "przy karcie bez ramki")
+		for i in Hud.column_targets(false).size():
+			assert_true(not r.intersects(Hud.column_rect(b.y, i, true)), "z dala od kolumny")
+		for has_goal: bool in [false, true]:
+			assert_true(not r.intersects(Hud.portrait_rect(b.x, has_goal)), "pod portretem, bez nakładania")
+		# podgląd budowy ma swoje Buduj na środku rzędu; lewy róg i tak znika w trybie budowy
+		assert_true(not r.intersects(Hud.preview_rect(T.CONFIRM, view, b.x, b.y, Rect2(100, 60, 16, 16))),
+				"z dala od Buduj podglądu")
+	# każdy przycisk trybu oglądania ma swoją ikonę, bez względu na miejsce
+	var icons: Array[int] = [Hud.menu_icon(T.BUILD)]
+	for t in Hud.column_targets(false):
+		icons.append(Hud.menu_icon(t))
+	for i in icons.size():
+		assert_true(icons[i] >= 0 and icons[i] < PixelIcons.MENU.size(), "ikona istnieje")
+		assert_eq(icons.find(icons[i]), i, "każda ikona inna")
+	assert_eq(Hud.menu_icon(T.BUILD), 0, "Buduj ma tę samą ikonę co przed #570")
 	return true
 
 
@@ -79,7 +115,7 @@ func test_icon_column_is_narrow() -> bool:
 	var b := _bounds(VIEW)
 	assert_true(Hud.ICON_BUTTON_SIZE.x >= 12 and Hud.ICON_BUTTON_SIZE.y >= 12, "cel ≥ 12×12 px")
 	assert_true(Hud.ICON_BUTTON_SIZE.x < Hud.BUTTON_SIZE.x / 2, "kolumna węższa niż połowa dawnej")
-	assert_eq(PixelIcons.MENU.size(), Hud.column_targets(false).size(), "ikona dla każdego przycisku")
+	assert_eq(PixelIcons.MENU.size(), Hud.column_targets(false).size() + 1, "ikona dla każdego przycisku i Buduj")
 	for icon: Array in PixelIcons.MENU:
 		assert_eq(icon.size(), PixelIcons.MENU_SIZE, "7 wierszy")
 		for row: String in icon:
@@ -87,7 +123,7 @@ func test_icon_column_is_narrow() -> bool:
 	assert_true(Hud.uses_icons(false) and not Hud.uses_icons(true) and not Hud.uses_icons(false, true),
 			"ikony tylko przy oglądaniu zamku")
 	assert_eq(Hud.goal_rect(b.x, b.y).end.x, b.y - Hud.ICON_BUTTON_SIZE.x - Hud.BUTTON_GAP, "pasek celu do kolumny")
-	assert_eq(Hud.target_at(Vector2(b.y - Hud.ICON_BUTTON_SIZE.x - 2, Hud.column_rect(b.y, 0).get_center().y), VIEW, b.y, false, false),
+	assert_eq(Hud.target_at(Vector2(b.y - Hud.ICON_BUTTON_SIZE.x - 2, Hud.column_rect(b.y, 0).get_center().y), VIEW, b.x, b.y, false, false),
 			T.NONE, "obok wąskiego przycisku jest już mapa")
 	return true
 
@@ -108,4 +144,79 @@ func test_backdrop_leaves_message_bar_visible() -> bool:
 		bottom.append(Rect2(0, view.y - SettingsPanel.FOOTER_Y, view.x, 10))  # stopka w jednej linii (#292)
 		for b: Rect2 in bottom:
 			assert_true(r.encloses(b), "przycisk %s nad dolnym paskiem" % b)
+	return true
+
+
+## Rozbiórka z potwierdzeniem (#573): pierwsze dotknięcie Rozbierz tylko pyta, drugie rozbiera.
+func test_demolish_needs_second_tap() -> bool:
+	var hud := Hud.new()
+	var log: Array[String] = []
+	hud.demolish_pressed.connect(func() -> void: log.append("rozbierz"))
+	hud.demolish_armed.connect(func() -> void: log.append("pytanie"))
+	hud.show_card("Wieża", "", true, false, true)
+	var demolish := T.CARD + Hud.CardButton.DEMOLISH
+	hud._activate(demolish)
+	assert_eq(log, ["pytanie"] as Array[String], "pierwsze dotknięcie tylko pyta")
+	assert_true(hud.demolish_confirm, "przycisk czeka na potwierdzenie")
+	hud._activate(demolish)
+	assert_eq(log, ["pytanie", "rozbierz"] as Array[String], "drugie dotknięcie rozbiera")
+	assert_true(not hud.demolish_confirm, "po rozbiórce bez potwierdzenia")
+	hud.free()
+	return true
+
+
+## Każda inna akcja odwołuje czekającą rozbiórkę i budynek zostaje (#573).
+func test_other_actions_cancel_demolish() -> bool:
+	var hud := Hud.new()
+	var demolished := [0]
+	hud.demolish_pressed.connect(func() -> void: demolished[0] += 1)
+	var demolish := T.CARD + Hud.CardButton.DEMOLISH
+	for other: int in [T.CARD + Hud.CardButton.CLOSE, T.CARD + Hud.CardButton.UPGRADE, T.QUEUE, T.SETTINGS]:
+		hud.show_card("Wieża", "", true, false, true)
+		hud._activate(demolish)
+		hud._activate(other)
+		assert_true(not hud.demolish_confirm, "cel %d odwołuje" % other)
+		hud.show_card("Wieża", "", true, false, true)
+		hud._activate(demolish)
+		assert_eq(demolished[0], 0, "po odwołaniu znów tylko pytanie (cel %d)" % other)
+		hud.cancel_demolish()
+	hud._activate(demolish)
+	hud.hide_card()
+	assert_true(not hud.demolish_confirm, "zamknięcie karty odwołuje")
+	hud.show_card("Wieża", "", true, false, true)
+	hud._activate(demolish)
+	hud.cancel_demolish()
+	hud._activate(demolish)
+	assert_eq(demolished[0], 0, "dotknięcie mapy (cancel_demolish) odwołuje")
+	hud.free()
+	return true
+
+
+## Anuluj budynku w kolejce zwraca surowce, więc działa od razu, bez pytania (#573, poza zakresem).
+func test_queue_cancel_skips_confirmation() -> bool:
+	var hud := Hud.new()
+	var pressed := [0]
+	hud.demolish_pressed.connect(func() -> void: pressed[0] += 1)
+	hud.show_card("Wieża", "", false, true, true)
+	hud._activate(T.CARD + Hud.CardButton.DEMOLISH)
+	assert_eq(pressed[0], 1, "Anuluj od razu")
+	assert_true(not hud.demolish_confirm, "bez czekania")
+	hud.free()
+	return true
+
+
+## Pytanie i napis mieszczą się w pasku i na przycisku (#573).
+func test_demolish_confirm_text_fits() -> bool:
+	const K := BuildingTypes.Kind
+	assert_eq(Hud.demolish_confirm_text(K.TOWER, 1, 1), "Rozebrać %s? Surowce nie wrócą" % BuildingTypes.SHORT_NAMES[K.TOWER],
+			"pojedynczy budynek")
+	assert_true(Hud.demolish_confirm_text(K.PALISADE, 1, 3).contains("odcinek (3 kratki)"), "odcinek")
+	for kind in BuildingTypes.SHORT_NAMES.size():
+		for level: int in [1, 15]:
+			var msg := Hud.demolish_confirm_text(kind, level, 1)
+			assert_true(PixelFont.text_width(msg) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % msg)
+	for cells in range(2, BuildConfig.SEGMENT_MAX + 1):
+		var seg := Hud.demolish_confirm_text(K.RAMPART, 1, cells)
+		assert_true(PixelFont.text_width(seg) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % seg)
+	assert_true(PixelFont.text_width(Hud.DEMOLISH_CONFIRM_LABEL) <= Hud.BUTTON_SIZE.x - 2, "„Na pewno” na przycisku")
 	return true

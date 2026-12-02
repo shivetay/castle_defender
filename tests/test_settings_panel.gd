@@ -110,7 +110,7 @@ func test_settings_button_in_hud_column() -> bool:
 	assert_true(not targets.has(Hud.Target.SIEGE) and not targets.has(Hud.Target.ATTACK), "PvE poza kolumną")
 	assert_eq(targets[-1], Hud.Target.SETTINGS, "Ustawienia na dole kolumny")
 	var r := Hud.column_rect(b.y, targets.size() - 1, true)
-	assert_eq(Hud.target_at(r.get_center(), VIEW, b.y, false, false), Hud.Target.SETTINGS, "dotknięcie zębatki")
+	assert_eq(Hud.target_at(r.get_center(), VIEW, b.x, b.y, false, false), Hud.Target.SETTINGS, "dotknięcie zębatki")
 	assert_eq(Hud.column_label(Hud.Target.SETTINGS), "Ustawienia", "dymek z nazwą")
 	return true
 
@@ -121,13 +121,13 @@ func test_watchtower_card() -> bool:
 	var card := Hud.card_rects(VIEW, false, true)
 	assert_eq(card.size(), 4, "4 przyciski")
 	assert_true(card[0].position.x >= b.x and card[-1].end.x <= b.y, "karta mieści się na 320 px")
-	assert_eq(Hud.target_at(card[0].get_center(), VIEW, b.y, false, true, false, false, true),
+	assert_eq(Hud.target_at(card[0].get_center(), VIEW, b.x, b.y, false, true, false, false, true),
 			Hud.Target.CARD + Hud.CardButton.SIEGE, "pierwszy: Oblężenie")
-	assert_eq(Hud.target_at(card[1].get_center(), VIEW, b.y, false, true, false, false, true),
+	assert_eq(Hud.target_at(card[1].get_center(), VIEW, b.x, b.y, false, true, false, false, true),
 			Hud.Target.CARD + Hud.CardButton.ATTACK, "drugi: Wyprawa")
-	assert_eq(Hud.target_at(card[2].get_center(), VIEW, b.y, false, true, false, false, true),
+	assert_eq(Hud.target_at(card[2].get_center(), VIEW, b.x, b.y, false, true, false, false, true),
 			Hud.Target.CARD + Hud.CardButton.RANKING, "trzeci: Ranking")
-	assert_eq(Hud.target_at(card[3].get_center(), VIEW, b.y, false, true, false, false, true),
+	assert_eq(Hud.target_at(card[3].get_center(), VIEW, b.x, b.y, false, true, false, false, true),
 			Hud.Target.CARD + Hud.CardButton.CLOSE, "czwarty: Zamknij")
 	assert_true(PixelFont.text_width(MAIN.WATCHTOWER_INFO) <= int(card[-1].end.x - card[0].position.x),
 			"opis mieści się na karcie")

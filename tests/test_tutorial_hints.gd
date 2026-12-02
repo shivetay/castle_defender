@@ -150,11 +150,11 @@ func test_no_hint_on_other_screens() -> bool:
 func test_hint_rects_on_screen() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	var rects: Array[Rect2] = [
-		Hud.target_rect(Hud.Target.BUILD, VIEW, b.y, false, false),
-		Hud.target_rect(Hud.Target.ARMY, VIEW, b.y, false, false),
-		Hud.target_rect(Hud.Target.DONE, VIEW, b.y, true, false),
-		Hud.target_rect(Hud.Target.CARD + Hud.CardButton.RECRUIT, VIEW, b.y, false, true, true),
-		Hud.target_rect(Hud.Target.CARD + Hud.CardButton.CLOSE, VIEW, b.y, false, true),
+		Hud.target_rect(Hud.Target.BUILD, VIEW, b.x, b.y, false, false),
+		Hud.target_rect(Hud.Target.ARMY, VIEW, b.x, b.y, false, false),
+		Hud.target_rect(Hud.Target.DONE, VIEW, b.x, b.y, true, false),
+		Hud.target_rect(Hud.Target.CARD + Hud.CardButton.RECRUIT, VIEW, b.x, b.y, false, true, true),
+		Hud.target_rect(Hud.Target.CARD + Hud.CardButton.CLOSE, VIEW, b.x, b.y, false, true),
 		BuildPanel.target_rect(TutorialHints.build_target(S.BUILD_TAB), VIEW, b.x, b.y, 0),
 		BuildPanel.target_rect(TutorialHints.build_target(S.BUILD_TILE), VIEW, b.x, b.y, TutorialHints.ARMY_CATEGORY),
 		BuildPanel.target_rect(TutorialHints.build_target(S.BUILD_PLACE), VIEW, b.x, b.y, TutorialHints.ARMY_CATEGORY),
@@ -170,14 +170,14 @@ func test_hint_rects_on_screen() -> bool:
 		assert_true(g.position.x >= 0 and g.position.y >= 0 and g.end.x <= VIEW.x and g.end.y <= VIEW.y,
 				"ramka na ekranie: %s" % r)
 	# wskazanie trafia w ten sam przycisk, który obsługuje dotyk
-	assert_eq(Hud.target_at(rects[0].get_center(), VIEW, b.y, false, false), Hud.Target.BUILD, "Buduj")
-	assert_eq(Hud.target_at(rects[3].get_center(), VIEW, b.y, false, true, true),
+	assert_eq(Hud.target_at(rects[0].get_center(), VIEW, b.x, b.y, false, false), Hud.Target.BUILD, "Buduj")
+	assert_eq(Hud.target_at(rects[3].get_center(), VIEW, b.x, b.y, false, true, true),
 			Hud.Target.CARD + Hud.CardButton.RECRUIT, "Szkol na karcie")
 	assert_eq(BuildPanel.target_at(rects[6].get_center(), VIEW, b.x, b.y, TutorialHints.ARMY_CATEGORY),
 			TutorialHints.build_target(S.BUILD_TILE), "kafelek Koszar")
 	assert_eq(RecruitPanel.target_at(rects[-1].get_center(), VIEW, b.x, b.y, units.size()), RecruitPanel.Target.TRAIN,
 			"Szkol")
-	assert_true(not Hud.target_rect(Hud.Target.BUILD, VIEW, b.y, true, false).has_area(),
+	assert_true(not Hud.target_rect(Hud.Target.BUILD, VIEW, b.x, b.y, true, false).has_area(),
 			"w trybie budowy nie ma Buduj")
 	return true
 

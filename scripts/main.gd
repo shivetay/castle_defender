@@ -353,6 +353,7 @@ func _ready() -> void:
 	hud.speed_pressed.connect(_on_speed_pressed)
 	hud.upgrade_pressed.connect(_on_upgrade)
 	hud.demolish_pressed.connect(_on_middle_button)
+	hud.demolish_armed.connect(_on_demolish_armed)
 	hud.card_closed.connect(_deselect)
 	hud.research_pressed.connect(_on_research_opened)
 	hud.attack_pressed.connect(_on_attack_pressed)
@@ -1073,6 +1074,8 @@ func _on_tapped(world_pos: Vector2) -> void:
 		_on_defence_changed(defense_panel.tap(grid, Vector2i((world_pos / TerrainMap.CELL).floor())))
 		return
 	_tick()
+	# dotknięcie mapy odwołuje czekającą rozbiórkę (#573)
+	hud.cancel_demolish()
 	var cell := Vector2i((world_pos / TerrainMap.CELL).floor())
 	var id := grid.building_at(cell)
 	if not hud.building:
@@ -1234,6 +1237,7 @@ func _tech_hint(kind: int) -> String:
 
 
 func _select(id: int) -> void:
+	hud.cancel_demolish()
 	_selected_id = id
 	_cursor = Rect2i()
 	_refresh_card()
@@ -3630,6 +3634,16 @@ func _on_seal_pressed() -> void:
 	else:
 		hud.message = queue.message(result)
 	_refresh_card()
+	queue_redraw()
+
+
+## Pierwsze dotknięcie Rozbierz (#573): pytanie na pasku, budynek zostaje do drugiego dotknięcia.
+func _on_demolish_armed() -> void:
+	if not grid.buildings.has(_selected_id):
+		hud.cancel_demolish()
+		return
+	hud.message = Hud.demolish_confirm_text(grid.kinds[_selected_id], grid.levels[_selected_id],
+			grid.segment_ids(_selected_id).size())
 	queue_redraw()
 
 

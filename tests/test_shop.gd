@@ -156,7 +156,7 @@ func test_market_card_has_shop_button() -> bool:
 	assert_eq(Hud.card_label(Hud.CardButton.SHOP), "Sklep", "napis")
 	var view := Vector2(320, 180)
 	var rects := Hud.card_rects(view, false, false, false, false, true)
-	var t := Hud.target_at(rects[0].get_center(), view, 300, false, true, false, false, false, false, false, true)
+	var t := Hud.target_at(rects[0].get_center(), view, Hud.CORNER_INSET, 300, false, true, false, false, false, false, false, true)
 	assert_eq(t, Hud.Target.CARD + Hud.CardButton.SHOP, "dotknięcie Sklepu")
 	return true
 
