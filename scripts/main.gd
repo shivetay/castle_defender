@@ -1251,8 +1251,13 @@ func _deselect() -> void:
 	queue_redraw()
 
 
-## Zmiana długości albo orientacji odcinka (#371): koszt i czas w komunikacie, bez starej ramki.
+## Zmiana długości albo orientacji odcinka (#371): otwarty podgląd od razu przyjmuje nowy kształt
+## w tym samym miejscu (#575); bez podglądu sam koszt i czas w komunikacie.
 func _on_segment_changed() -> void:
+	if _preview != null and _preview.kind == hud.selected_kind:
+		_preview.reshape(hud.build_length(), hud.segment_vertical)
+		_refresh_preview()
+		return
 	_close_preview()
 	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length())
 	queue_redraw()
