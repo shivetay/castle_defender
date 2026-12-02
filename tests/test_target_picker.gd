@@ -152,6 +152,22 @@ func test_flow_bots_then_players() -> bool:
 	return true
 
 
+## Planuj (#490): aktywny na każdym wybranym celu, także na graczu (atak PvP, #240),
+## szary tylko bez celu.
+func test_plan_enabled_for_players() -> bool:
+	var p := TargetPicker.new()
+	p.open(2, true)
+	assert_true(p.plan_enabled(), "bot: aktywny")
+	p.set_players([_player()] as Array[TargetSearch.Target], true)
+	assert_true(not p.selected_target().is_bot, "wybrany gracz")
+	assert_true(p.plan_enabled(), "gracz: aktywny (#490)")
+	p.selected = 5
+	assert_true(p.selected_target() == null, "brak celu")
+	assert_true(not p.plan_enabled(), "bez celu szary")
+	p.free()
+	return true
+
+
 ## Przycisk „Nowe” (#313): nad Botami, z dala od Planuj i od innych przycisków, z ceną w napisie,
 ## także przy odsłoniętym czasie zwiadu.
 func test_refresh_button_layout() -> bool:
