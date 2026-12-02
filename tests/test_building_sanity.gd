@@ -6,10 +6,10 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
-## Najnowsza tabela czasu poziomu 1 i lista umocnień (#444: Baszta okrągła).
-const MILL_MIGRATION := "res://supabase/migrations/20261202130000_round_tower.sql"
-## Najnowsza wersja `private.locked_new_building` (#444, Baszta okrągła z O8).
-const TECH_MIGRATION := "res://supabase/migrations/20261202130000_round_tower.sql"
+## Najnowsza tabela czasu poziomu 1 i lista umocnień (#391: Kapliczka).
+const MILL_MIGRATION := "res://supabase/migrations/20261202180000_chapel.sql"
+## Najnowsza wersja `private.locked_new_building` (#391, Kapliczka z U1, Kaplica z U3).
+const TECH_MIGRATION := "res://supabase/migrations/20261202180000_chapel.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 const K := BuildingTypes.Kind

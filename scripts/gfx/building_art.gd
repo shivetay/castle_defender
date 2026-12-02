@@ -47,12 +47,13 @@ static func can_lean(kind: int) -> bool:
 
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
 ## i wytwórcy epoki III z #462–#465 oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
+## Kapliczka i Kaplica (#391) też rysują się w AgeIiBuildingArt.
 static func has_own_art(kind: int) -> bool:
 	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
 			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
-			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER]
+			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -147,15 +148,23 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 			AgeIiBuildingArt.draw_mill(img, Ages.local_level(level))
 		BuildingTypes.Kind.MARKET:
 			MvpBuildingArt.draw_market(img)
+		BuildingTypes.Kind.CHAPEL:
+			# Kapliczka w epoce I, od poziomu 6 Kaplica (#391); w epoce III Kaplica z poziomu II.5
+			if age >= 1:
+				AgeIiBuildingArt.draw_chapel(img, Ages.local_level(level) if age == 1 else BuildingTypes.MAX_LEVEL)
+			else:
+				AgeIiBuildingArt.draw_wayside_shrine(img, lv)
 		_:
 			_draw_workshop(img, kind, lv, ln, mirror)
 	if mirror:
 		img.flip_x()
 		if _mono_roof_when_leaning(kind, lv):
 			_relight_mirrored(img)
-	if age > 0 and kind != BuildingTypes.Kind.MANOR:
+	# Kaplica (#391) ma znaki epoki we własnym rysunku (proporzec), a jej kratka 1×1 nie zmieści podmurówki
+	if age > 0 and kind != BuildingTypes.Kind.MANOR and kind != BuildingTypes.Kind.CHAPEL:
 		_age_ii_marks(img, kind, Palette.FLAG_ACCENTS[age])
-	_apply_state(img, kind, state, mask)
+	# poziom tylko dla Kaplicy (#391, gruz z kamienia); reszta jak dotąd, bez zmian w gruzie umocnień
+	_apply_state(img, kind, state, mask, level if kind == BuildingTypes.Kind.CHAPEL else 0)
 	if has_outline(kind):
 		_outline_and_light(img)
 	return img
@@ -1049,6 +1058,8 @@ static func shadow_offset(kind: int) -> Vector2i:
 static func _apply_state(img: Image, kind: int, state: int, mask: int, level: int = 0) -> void:
 	# Węglarz (#462) rysuje się w AgeIiiBuildingArt, ale jest z drewna: gruz z belek, nie z wapienia
 	var stone := AgeIiiBuildingArt.draws(kind, level) and kind != BuildingTypes.Kind.CHARCOAL_BURNER
+	# murowana Kaplica (#391) od poziomu 6
+	stone = stone or (kind == BuildingTypes.Kind.CHAPEL and Ages.of_level(level) >= 1)
 	match state:
 		BuildingTypes.State.CRACKED:
 			_draw_cracks(img, kind)

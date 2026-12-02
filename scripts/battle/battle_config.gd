@@ -102,14 +102,36 @@ const MORALE_SQUAD_LOSS := 80
 const MORALE_GENERAL_DEATH := -20
 ## U1 Wiec grodowy: +5 morale załogi.
 const MORALE_U1_DEFENDERS := 5
+## U3 Wiara (#391, ADR 0059): +10 morale załogi.
+const MORALE_U3_DEFENDERS := 10
+## Kapliczka / Kaplica (#391, ADR 0059): +1 morale załogi za każdy poziom narastająco (Kapliczka I.1–I.5
+## +1…+5, Kaplica II.1–II.5 +6…+10), najwyżej CHAPEL_MORALE_MAX. TYMCZASOWE.
+const CHAPEL_MORALE_PER_LEVEL := 1
+const CHAPEL_MORALE_MAX := 10
 
 
-## Premia morale załogi z badań (#98): na razie U1 Wiec grodowy. Perki władcy (Ukochany władca)
-## i Kaplica dojdą z #31, #32 i epoką II.
-static func defender_morale_bonus(research: Research) -> int:
+## Premia morale załogi na start bitwy (#98): U1 Wiec grodowy, U3 Wiara i Kapliczka albo Kaplica z zamku
+## `grid` (#391). Perki władcy (Ukochany władca) dolicza osobno Battle.create_squads.
+static func defender_morale_bonus(research: Research, grid: BuildGrid = null) -> int:
+	var bonus := chapel_morale(grid)
 	if research != null and research.is_done("U1"):
-		return MORALE_U1_DEFENDERS
-	return 0
+		bonus += MORALE_U1_DEFENDERS
+	if research != null and research.is_done("U3"):
+		bonus += MORALE_U3_DEFENDERS
+	return bonus
+
+
+## Morale załogi z Kapliczki albo Kaplicy (#391): liczy się jedna, na najwyższym ukończonym poziomie
+## (plac budowy, poziom 0, nic nie daje). Ruiny po ataku PvP (Ruins) nie zmieniają premii, bo bitwa
+## na serwerze idzie na kopii zamku bez ruin.
+static func chapel_morale(grid: BuildGrid) -> int:
+	if grid == null:
+		return 0
+	var best := 0
+	for id: int in grid.buildings:
+		if grid.kinds[id] == BuildingTypes.Kind.CHAPEL:
+			best = maxi(best, int(grid.levels.get(id, 0)))
+	return mini(best * CHAPEL_MORALE_PER_LEVEL, CHAPEL_MORALE_MAX)
 
 
 ## Cechy jednostek z notatki Jednostki (#15, #92), w procentach otrzymywanych albo zadawanych obrażeń.
