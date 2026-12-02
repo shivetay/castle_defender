@@ -42,6 +42,9 @@ Na jednym projekcie nie da się jednocześnie „swobodnie migrować” i „trz
 - Raporty błędów z gry (`public.client_errors`): logger Godota, domyślnie włączone z przełącznikiem w Ustawieniach,
   zapis przez Edge Function `client_errors` (100 wierszy na gracza na godzinę), odczyt tylko admin, 30 dni
   ([[ADR/0048-raporty-bledow-z-gry|ADR 0048]]).
+- Zgłoszenia błędów od graczy (`public.bug_reports`): formularz „Zgłoś błąd” w Ustawieniach (ekran Konto), RPC
+  `submit_bug_report` z graczem z tokenu, 3 na godzinę i 10 na dobę, odczyt i status tylko admin, zamknięte znikają
+  po 90 dniach ([[ADR/0056-zgloszenia-bledow-od-graczy|ADR 0056]]).
 
 ---
 
