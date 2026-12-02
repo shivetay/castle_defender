@@ -206,3 +206,25 @@ func test_client_find_targets() -> bool:
 	SaveGame.delete(SYNC_PATH)
 	c.free()
 	return true
+
+
+## #562 (ADR 0052): cele-boty tylko do epoki gracza; kampania czeka na przejście, gdy następny cel
+## jest z wyższej epoki.
+func test_bots_only_up_to_player_age() -> bool:
+	var per := BotRoster.COUNT_PER_AGE
+	assert_eq(TargetSearch.bot_indices(per, 3, 0), [per - 1, per - 2, per - 3] as Array[int],
+			"epoka I po zdobyciu całej epoki I: bez bota epoki II")
+	assert_eq(TargetSearch.bot_indices(per, 3, 1), [per, per - 1, per - 2] as Array[int], "epoka II: cel z epoki II")
+	assert_eq(TargetSearch.bot_indices(99, 3, 1), [2 * per - 1, 2 * per - 2, 2 * per - 3] as Array[int],
+			"epoka II: bez epoki III")
+	assert_eq(TargetSearch.bot_indices(99, 3, 2), [59, 58, 57] as Array[int], "epoka III: wszystkie")
+	assert_eq(TargetSearch.bot_indices(5, 3, 0), [5, 4, 3] as Array[int], "w trakcie epoki I bez zmian")
+	for t in TargetSearch.fill([] as Array[TargetSearch.Target], 99, 0):
+		assert_eq(BotRoster.age_of(t.bot_idx), 0, "lista celów epoki I: same boty epoki I")
+	assert_true(BotRoster.waits_for_age(per, 0), "kampania czeka na epokę II")
+	assert_eq(BotRoster.wait_text(per, 0), "Kolejne zamki od epoki II", "komunikat")
+	assert_true(not BotRoster.waits_for_age(per, 1), "w epoce II nie czeka")
+	assert_true(not BotRoster.waits_for_age(5, 0), "w trakcie epoki I nie czeka")
+	assert_true(not BotRoster.waits_for_age(BotRoster.COUNT, 2), "wszystkie zdobyte: nie czeka")
+	assert_eq(BotRoster.wait_text(5, 0), "", "bez komunikatu")
+	return true

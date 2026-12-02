@@ -152,20 +152,21 @@ static func bot_target(i: int) -> Target:
 
 ## Numery zamków-botów na `n` wolnych miejsc: najpierw bieżący cel kampanii, potem zdobyte od
 ## najmłodszego. Tylko odblokowane zamki, bo zablokowane odrzuca serwer (#386, ADR 0015), więc nowy
-## gracz dostaje mniej niż `n` numerów. Ten sam postęp daje zawsze te same boty.
-static func bot_indices(beaten: int, n: int) -> Array[int]:
+## gracz dostaje mniej niż `n` numerów, i tylko do epoki gracza `player_age` (#562, ADR 0052). Ten sam
+## postęp i epoka dają zawsze te same boty.
+static func bot_indices(beaten: int, n: int, player_age: int = BotRoster.AGES - 1) -> Array[int]:
 	var out: Array[int] = []
-	for i in range(BotRoster.last_unlocked(beaten), -1, -1):
+	for i in range(BotRoster.last_visible(beaten, player_age), -1, -1):
 		if out.size() >= n:
 			break
 		out.append(i)
 	return out
 
 
-## Lista dokładnie COUNT celów: gracze z serwera (najwyżej COUNT), a resztę uzupełniają boty.
-static func fill(players: Array[Target], beaten: int) -> Array[Target]:
+## Lista celów: gracze z serwera (najwyżej COUNT), a resztę uzupełniają boty do epoki `player_age`.
+static func fill(players: Array[Target], beaten: int, player_age: int = BotRoster.AGES - 1) -> Array[Target]:
 	var out: Array[Target] = players.slice(0, COUNT)
-	for i in bot_indices(beaten, COUNT - out.size()):
+	for i in bot_indices(beaten, COUNT - out.size(), player_age):
 		out.append(bot_target(i))
 	return out
 

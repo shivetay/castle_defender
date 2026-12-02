@@ -7,7 +7,7 @@ extends Node2D
 ## budynku badań gałęzi z #165 albo późniejsza epoka) jest ciemna i płaska z przygaszonym napisem;
 ## wykluczona perkiem innego władcy ma dodatkowo kłódkę. Technologia kluczowa ★ ma czerwony znacznik
 ## w prawym górnym rogu. Zaznaczony kafelek jest jaśniejszy i ma kremową ramkę na zewnątrz. Technologie z późniejszej epoki
-## są ukryte, dopóki nie zbadano ich wymagań (Research.is_visible); ukryte nie pojawiają się też
+## są ukryte do przejścia, także po zbadaniu wymagań (Research.is_visible, #562); ukryte nie pojawiają się też
 ## w ramkach, w „Odblokowuje” ani w „Powiązane”.
 ## Dotknięcie kafelka pokazuje szczegóły: nazwę, stan, efekt, koszt i czas, wymagania, jakie jednostki
 ## i budynki daje (#503), co technologia odblokowuje i z czym łączy się przez towary (TechLinks). Ramki na kafelkach: wymagane czerwone

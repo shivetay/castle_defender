@@ -379,3 +379,32 @@ func test_wall_on_road_and_outer_gap() -> bool:
 		assert_true(bot.grid.building_at(c) == 0 or bot.grid.kinds[bot.grid.building_at(c)] != K.RAMPART,
 				"przejście w zewnętrznym wale %d" % i)
 	return true
+
+
+## #562 (ADR 0052): wybór zamku ma zakładki tylko do epoki gracza i nie zaznacza bota z wyższej epoki;
+## gdy kampania czeka na epokę, opis to mówi.
+func test_picker_hides_higher_ages() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	for age in BotRoster.AGES:
+		var tabs := BotPicker.tab_rects(b.y, age)
+		assert_eq(tabs.size(), age + 1, "epoka %d: zakładki I…%s" % [age, BotRoster.age_name(age)])
+		assert_eq(tabs[-1].end.x, BotPicker.tab_rects(b.y)[-1].end.x, "wyrównane do prawej")
+		assert_eq(BotPicker.target_at(tabs[-1].get_center(), VIEW, b.x, b.y, age), BotPicker.Target.TAB + age,
+				"dotyk w ostatnią zakładkę")
+	var per := BotRoster.COUNT_PER_AGE
+	var picker := BotPicker.new()
+	picker.open(per, per, 0)
+	assert_eq(picker.selected, per - 1, "epoka I: cel z epoki II zamieniony na ostatni zamek epoki I")
+	assert_eq(picker.age_tab, 0, "zakładka epoki I")
+	picker.open(per, per, 1)
+	assert_eq(picker.selected, per, "epoka II: cel z epoki II")
+	picker.open(3, 2, 0)
+	assert_eq(picker.selected, 2, "w trakcie epoki I bez zmian")
+	picker.free()
+	var width := int(b.y - b.x)
+	var lines := BotPicker.detail_lines(per - 1, per, width, 0)
+	assert_eq(lines[-1][0], "Kolejne zamki od epoki II", "opis: kampania czeka na epokę II")
+	assert_true(PixelFont.text_width(lines[-1][0] as String) <= width, "komunikat mieści się")
+	assert_true(BotPicker.detail_lines(per - 1, per, width, 1)[-1][0] != "Kolejne zamki od epoki II",
+			"w epoce II bez komunikatu")
+	return true
