@@ -15,7 +15,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Częstokół | II | rani konnicę | — |
 | Mur kurtynowy | III | mocny mur kamienny (od poz. 11, z Palisady) | Palisada (ta sama budowla) |
 | Baszta czworoboczna | III | wieża na murze, kusznicy (od poz. 11, z Wieży) | Wieża drewniana (ta sama budowla) |
-| Baszta okrągła | III | brak martwego pola, odporniejsza | — (nowy budynek, #103) |
+| Baszta okrągła | III | brak martwego pola (najpierw bije wroga pod murem), odporniejsza (×300% wytrzymałości), od poz. 11 po O8 | — (nowy budynek, #444) |
 | Wieża grodowa | I | donżon epoki I: ostatnia linia obrony, cel ataku | — |
 | Wieża na kopcu | II | donżon epoki II na kopcu, +zasięg | wieża grodowa |
 | Donżon / stołp | III | ostatnia linia obrony, przegrana po jego zniszczeniu lub zdobyciu; rośnie z epoką (poziom 1 / 6 / 11, [[ADR/0027-donzon-rosnie-z-epoka\|ADR 0027]]) | Wieża grodowa / Wieża na kopcu (ta sama budowla) |

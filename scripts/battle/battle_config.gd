@@ -45,6 +45,8 @@ const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.PLATFORM: 150,
 	BuildingTypes.Kind.GATE: 200,
 	BuildingTypes.Kind.TOWER: 250,
+	## Baszta okrągła (#444): odporniejsza od czworobocznej. TYMCZASOWE.
+	BuildingTypes.Kind.ROUND_TOWER: 300,
 	BuildingTypes.Kind.MANOR: 400,
 	BuildingTypes.Kind.KEEP: 600,
 	## Kopiec (#35): usypana ziemia, trudna do rozkopania.

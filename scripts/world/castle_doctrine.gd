@@ -165,7 +165,7 @@ static func message(r: Result, target: int, left_s: int = 0) -> String:
 
 ## Czy budynek `kind` dostaje premię doktryny Murów: odcinek linii murów, baszta albo strażnica.
 static func walls_bonus(kind: int) -> bool:
-	return BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.TOWER \
+	return BuildingTypes.is_wall_line(kind) or BuildingTypes.is_tower(kind) \
 			or kind == BuildingTypes.Kind.WATCHTOWER
 
 

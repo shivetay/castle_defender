@@ -71,8 +71,8 @@ func test_building() -> bool:
 	assert_eq(K.PLATFORM, 40, "numer rodzaju jak w migracji")
 	assert_eq(BuildingTypes.size_of(K.PLATFORM), Vector2i(1, 1), "kratka 1×1")
 	assert_eq(BuildingTypes.category(K.PLATFORM), BuildingTypes.Category.DEFENSE, "w Umocnieniach")
-	assert_eq(BuildingTypes.BUILD_BAR.find(K.PLATFORM), BuildingTypes.BUILD_BAR.find(K.TOWER) + 1,
-			"na pasku budowy za Wieżą")
+	assert_eq(BuildingTypes.BUILD_BAR.find(K.PLATFORM), BuildingTypes.BUILD_BAR.find(K.ROUND_TOWER) + 1,
+			"na pasku budowy za basztami (Wieża, Baszta okrągła #444)")
 	assert_eq(BuildConfig.start_level(K.PLATFORM), 1, "od epoki I")
 	assert_eq(BuildConfig.required_tech(K.PLATFORM), "", "bez technologii")
 	assert_true(BuildingTypes.has_levels(K.PLATFORM), "ulepsza się")
@@ -261,15 +261,16 @@ func test_server_migration_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest w projekcie")
 	assert_true(sql.contains("\"%d\": %s" % [K.PLATFORM, str(BuildConfig.BASE_COST[K.PLATFORM])]), "koszt Pomostu")
+	# tabele z tej migracji: bez rodzajów dopisanych później (Baszta okrągła #444 ma własną migrację)
 	var times: Array[int] = []
-	for kind in BuildingTypes.count():
+	for kind in K.PLATFORM + 1:
 		times.append(int(BuildConfig.BASE_TIME_S.get(kind, 0)))
 	assert_true(sql.contains("BASE_TIME_S = " + str(times)), "czasy w komentarzu")
 	assert_true(sql.contains("array" + str(times)), "czasy w funkcji")
 	var forts := str(BuildConfig.FORT_KINDS)
 	assert_true(sql.contains("FORT_KINDS = " + forts), "umocnienia w komentarzu")
 	assert_true(sql.contains("p_kind in (%s)" % forts.substr(1, forts.length() - 2)), "umocnienia w funkcji")
-	var powers := str(Strength.fort_powers())
+	var powers := str(Strength.fort_powers().slice(0, (Strength.FORTS.find(K.PLATFORM) + 1) * Ages.MAX_TOTAL_LEVEL))
 	assert_true(sql.contains("FORT_POWER = " + powers) and sql.contains("array" + powers), "siła umocnień")
 	assert_true(sql.contains("b.kind = %d then %d" % [K.PLATFORM, Strength.FORTS.find(K.PLATFORM)]),
 			"Pomost w tablicy siły za wieżą")

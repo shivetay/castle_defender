@@ -6,7 +6,8 @@ extends RefCounted
 ## (Palisada), Brama z broną, Baszta czworoboczna (Wieża), Donżon (Wieża grodowa) i Fosa sucha z kamiennym dnem.
 ## Tu rysują się też wytwórcy epoki III (#462): Węglarz z mielerzem i Kopalnia rudy ze sztolnią w wapieniu,
 ## Kuźnia z paleniskiem i kowadłem (#463), Płatnerz ze stojakami na pancerze (#464) oraz Warsztat kuszniczy
-## z ławą i kuszami (#465). Fosa wodna (#446) stoi od poziomu 11 i rysuje się tu na każdym poziomie.
+## z ławą i kuszami (#465). Fosa wodna (#446) i Baszta okrągła (#444) stoją od poziomu 11 i rysują się tu na każdym
+## poziomie.
 ## Rysunek dostaje poziom w epoce (1–5, czyli narastająco 11–15). Stany zniszczeń dokłada BuildingArt._apply_state;
 ## wyrwę w murach rysuje sam odcinek (jak w epoce I).
 @warning_ignore_start("integer_division")
@@ -27,7 +28,8 @@ const PRODUCER_KINDS: Array[int] = [BuildingTypes.Kind.CHARCOAL_BURNER, Building
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj, z własnym rysunkiem na każdy poziom.
 static func draws(kind: int, level: int) -> bool:
 	return (Ages.of_level(level) >= 2 and KINDS.has(kind)) \
-			or (level >= 1 and (PRODUCER_KINDS.has(kind) or kind == BuildingTypes.Kind.WATER_MOAT))
+			or (level >= 1 and (PRODUCER_KINDS.has(kind) or kind == BuildingTypes.Kind.WATER_MOAT
+					or kind == BuildingTypes.Kind.ROUND_TOWER))
 
 
 static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, state: int) -> void:
@@ -40,6 +42,8 @@ static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, s
 			_draw_gate(img, level, vertical)
 		BuildingTypes.Kind.TOWER:
 			_draw_tower(img, level)
+		BuildingTypes.Kind.ROUND_TOWER:
+			_draw_round_tower(img, level)
 		BuildingTypes.Kind.KEEP:
 			_draw_keep(img, level)
 		BuildingTypes.Kind.DRY_MOAT:
@@ -221,6 +225,44 @@ static func _draw_tower(img: Image, level: int) -> void:
 		var inset := 3 if level == 4 else 2
 		PixelCanvas.roof_hip(img, Rect2i(inset, inset, w - 2 * inset, w - 2 * inset), Palette.ROOF_TILE_RED,
 				Palette.LIMESTONE[0])
+	if level == 5:
+		PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 2), Palette.AGE_III_ACCENT)
+
+
+## Baszta okrągła (#444, 2×2, od poziomu 11): niska, szeroka baszta z ciosów wapienia na planie koła, z pomostem
+## w środku. Obwód jasny od lewej góry, ciemny od prawego dołu. Poziomy: 1 okrągły trzon i kamienny pomost,
+## 2 pomost z desek, 3 blanki na obwodzie, 4 stożkowy dach z dachówki, 5 szerszy dach i proporzec epoki III.
+static func _draw_round_tower(img: Image, level: int) -> void:
+	var w := img.get_width()
+	# odległości od środka w połówkach piksela (jak roof_hip), porównywane w kwadracie, bez ułamków
+	var outer := (w - 2) * (w - 2)
+	var rim := (w - 6) * (w - 6)
+	var deck := (w - 8) * (w - 8)
+	var roof := (w - 8) * (w - 8) if level == 4 else (w - 6) * (w - 6)
+	for y in w:
+		for x in w:
+			var dx := 2 * x + 1 - w
+			var dy := 2 * y + 1 - w
+			var d := dx * dx + dy * dy
+			if d > outer:
+				continue
+			var col := _ashlar(x, y, 347)
+			if d > rim:
+				col = Palette.LIMESTONE[3] if dx + dy < 0 else Palette.LIMESTONE[0]
+				if level >= 3 and (x + y) % 2 == 0:
+					col = Palette.SHADOW  # szczelina między blankami
+			elif d <= deck:
+				col = PixelCanvas.dither(x, y, Palette.LIMESTONE[1], Palette.LIMESTONE[2])
+				if level >= 2:
+					col = Palette.WOOD[2] if (y >> 1) % 2 == 0 else Palette.WOOD[1]
+			if level >= 4 and d <= roof:
+				# stożek: jasna połać od lewej góry, ciemna od prawego dołu, rzędy dachówek co drugi piksel
+				col = Palette.ROOF_TILE_RED[2] if dx + dy < 0 else Palette.ROOF_TILE_RED[1]
+				if (x + y) % 4 == 0:
+					col = Palette.ROOF_TILE_RED[0]
+				if absi(dx) <= 1 and absi(dy) <= 1:
+					col = Palette.LIMESTONE[0]
+			PixelCanvas.px(img, x, y, col)
 	if level == 5:
 		PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 2), Palette.AGE_III_ACCENT)
 

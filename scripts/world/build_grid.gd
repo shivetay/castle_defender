@@ -220,13 +220,13 @@ func place_kind(c: Vector2i, kind: int, level: int = 1, stick: bool = false) -> 
 ## (po teście na telefonie), bo obie stoją w linii umocnień, i Pomost strzelecki (#389), ale tylko na wale
 ## (_replaceable).
 static func replaces_walls(kind: int) -> bool:
-	return kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER or kind == BuildingTypes.Kind.PLATFORM
+	return kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.PLATFORM
 
 
 ## Czy budynek jest kotwicą linii umocnień, do której odcinki mają dochodzić bez szpary: brama, wieża
 ## i Pomost strzelecki (#389).
 static func is_fort_anchor(kind: int) -> bool:
-	return kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.TOWER or kind == BuildingTypes.Kind.PLATFORM
+	return kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.PLATFORM
 
 
 ## Pierwsze miejsce, w które place_kind() postawiłby budynek dla kratki `c`, albo pusty prostokąt.
@@ -521,10 +521,10 @@ func placement_candidates(c: Vector2i, kind: int, stick: bool = false) -> Array[
 		return _wall_candidates(c, kind)
 	if kind != BuildingTypes.Kind.GATE:
 		# wieża łączy się z linią umocnień, więc staje w niej, a nie obok; Dwór i donżon stoją od startu
-		if stick and kind != BuildingTypes.Kind.TOWER and kind != BuildingTypes.Kind.PLATFORM \
+		if stick and not BuildingTypes.is_tower(kind) and kind != BuildingTypes.Kind.PLATFORM \
 				and not BuildingTypes.is_unique(kind):
 			return _stick_candidates(c, kind, size)
-		if kind == BuildingTypes.Kind.TOWER and _is_palisade(c):
+		if BuildingTypes.is_tower(kind) and _is_palisade(c):
 			return _tower_on_wall_candidates(c, size)
 		return [Rect2i(c, size)] as Array[Rect2i]
 	var axis := road_axis(c)
@@ -599,8 +599,8 @@ func wall_side(id: int) -> Array:
 	if not buildings.has(id):
 		return none
 	var kind := kinds[id]
-	if BuildingTypes.is_wall_line(kind) or BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.GATE,
-			BuildingTypes.Kind.TOWER]:
+	if BuildingTypes.is_wall_line(kind) or BuildingTypes.is_moat(kind) or BuildingTypes.is_tower(kind) \
+			or kind == BuildingTypes.Kind.GATE:
 		return none
 	var r := buildings[id]
 	var best := none
@@ -901,7 +901,7 @@ func _anchor_dir_ok(other_id: int, d: Vector2i) -> bool:
 ## Czy uszczelnianie pustych kratek w kierunku `toward` do kotwicy domknęłoby równoległą
 ## kratkę przy boku wieży (pętla 1×1 obok już podłączonego odcinka).
 func _seal_hits_parallel_tower(empties: Array[Vector2i], toward: Vector2i, anchor_id: int) -> bool:
-	if kinds[anchor_id] != BuildingTypes.Kind.TOWER:
+	if not BuildingTypes.is_tower(kinds[anchor_id]):
 		return false
 	for cell in empties:
 		if _parallel_tower_seal(cell, toward, anchor_id):
@@ -912,7 +912,7 @@ func _seal_hits_parallel_tower(empties: Array[Vector2i], toward: Vector2i, ancho
 ## Kratka `c` na prostej do wieży `tower_id` (kierunek `toward_tower`) leży równolegle do
 ## odcinka, który już styka się z tą wieżą — auto-fill zrobiłby małą pętlę przy wieży.
 func _parallel_tower_seal(c: Vector2i, toward_tower: Vector2i, tower_id: int) -> bool:
-	if not buildings.has(tower_id) or kinds[tower_id] != BuildingTypes.Kind.TOWER:
+	if not buildings.has(tower_id) or not BuildingTypes.is_tower(kinds[tower_id]):
 		return false
 	var side := Vector2i(toward_tower.y, -toward_tower.x)
 	for s: Vector2i in [side, -side]:
@@ -931,7 +931,7 @@ func _parallel_tower_seal(c: Vector2i, toward_tower: Vector2i, tower_id: int) ->
 func _tower_parallel_spur(c: Vector2i) -> bool:
 	for d: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 		var other := building_at(c + d)
-		if other == 0 or kinds[other] != BuildingTypes.Kind.TOWER:
+		if other == 0 or not BuildingTypes.is_tower(kinds[other]):
 			continue
 		if _parallel_tower_seal(c, d, other):
 			return true
