@@ -148,3 +148,22 @@ func test_panel_layout() -> bool:
 	for line: Array in lines:
 		assert_true(PixelFont.text_width(line[0] as String) <= p.size.x - 8, "„%s” mieści się" % line[0])
 	return true
+
+
+## Cele w oknie wyniku to skrzyżowane miecze, nie gwiazdki (#580): wzór ma stały rozmiar, mieści się
+## między tytułem a liniami, a dwa miecze są lustrzanym odbiciem (krzyżują się na środku).
+func test_panel_swords() -> bool:
+	var consts: Dictionary = (ResultPanel as Script).get_script_constant_map()
+	assert_true(not consts.has("STAR"), "bez wzoru gwiazdki")
+	assert_eq(ResultPanel.SWORDS.size(), ResultPanel.SWORDS_H, "wysokość wzoru")
+	assert_true(ResultPanel.ICON_Y + ResultPanel.SWORDS_H <= 30, "miecze nad liniami tekstu")
+	assert_true(ResultPanel.ICON_Y >= 5 + PixelFont.LINE, "miecze pod tytułem")
+	var mid := ResultPanel.SWORDS_W / 2
+	for row: String in ResultPanel.SWORDS:
+		assert_eq(row.length(), ResultPanel.SWORDS_W, "szerokość wiersza")
+		assert_eq(row, row.reverse(), "drugi miecz to lustro pierwszego")
+	assert_eq(ResultPanel.SWORDS[ResultPanel.SWORDS_H / 2][mid], "#", "ostrza krzyżują się na środku")
+	assert_eq(ResultPanel.SWORDS[0][0], "#", "czubek ostrza w rogu")
+	var p := ResultPanel.panel_rect(VIEW)
+	assert_true(3 * ResultPanel.SWORDS_W + 2 * ResultPanel.SWORDS_GAP <= p.size.x - 8, "3 ikony w oknie")
+	return true
