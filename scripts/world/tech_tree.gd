@@ -6,7 +6,8 @@ extends RefCounted
 ## a efekty O7 i O9 wejdą w ich ticketach z #103, ADR 0026)
 ## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48 (Kuźnia od #463), A49 (Płatnerz od #464), A50–A51, A8 Kusza z korbą (Warsztat kuszniczy od #465, Pawężnik od #466)
 ## i A23 Halabarda (Halabardnik, #466)
-## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); ich efekty wejdą w osobnych ticketach;
+## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); efekty U3 i U13 wejdą w osobnych ticketach,
+## U2 działa od #108 (ranni po bitwie, WOUNDED_PERCENT);
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
 ## (docs/castle-defender-vault), w pięciu gałęziach, z epoką, oznaczeniem technologii kluczowej
@@ -95,7 +96,7 @@ const TECHS: Array = [
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "perk władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "perk władcy: Budowniczy i +10% złota z botów i fal PvE"],
 	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi"],
-	["U2", "Zielarstwo", Branch.UTILITY, 0, false, [], "10% rannych wraca do służby po bitwie (efekt wkrótce)"],
+	["U2", "Zielarstwo", Branch.UTILITY, 0, false, [], "10% rannych wraca do służby po bitwie"],
 	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "budynek Kaplica, +10 morale (efekt wkrótce)"],
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik (efekt wkrótce)"],
 	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "perk władcy: +10 morale załogi, wyklucza inne perki"],
@@ -131,6 +132,11 @@ const PRODUCTION_BONUS := {
 	"G1": [EconomyConfig.Res.WOOD, 20],
 	"G2": [EconomyConfig.Res.FOOD, 15],
 }
+
+## Ranni po bitwie (#108, ADR 0056): kod → procent poległych, którzy wracają do swojego oddziału (zaokrąglony
+## w dół osobno w każdym oddziale, Recruitment.with_wounded). Gdy gracz ma kilka takich technologii, liczy się
+## najwyższy procent (Research.wounded_percent), bez sumowania. Serwer ma tę samą tabelę (private.wounded_percent).
+const WOUNDED_PERCENT := {"U2": 10}
 
 static var _rows: Dictionary = {}
 
