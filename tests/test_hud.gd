@@ -220,3 +220,32 @@ func test_demolish_confirm_text_fits() -> bool:
 		assert_true(PixelFont.text_width(seg) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % seg)
 	assert_true(PixelFont.text_width(Hud.DEMOLISH_CONFIRM_LABEL) <= Hud.BUTTON_SIZE.x - 2, "„Na pewno” na przycisku")
 	return true
+
+
+## Strefa bezpieczna jest we współrzędnych pulpitu. Okno na drugim monitorze (na prawo od głównego)
+## nie może wypchnąć treści HUD-u poza widok: przelicza się ją względem okna.
+func test_safe_area_on_second_monitor_stays_in_view() -> bool:
+	var scale := Transform2D.IDENTITY.scaled(Vector2(4, 4))
+	var window := Rect2i(1920, 0, 1280, 720)
+	var safe := Hud.safe_area_to_view(Rect2i(1920, 0, 1920, 1040), window, scale)
+	assert_eq(safe, Rect2(0, 0, 320, 180), "strefa przycięta do okna, w pikselach widoku")
+	var b := Hud.content_bounds(VIEW, safe)
+	assert_eq(b, _bounds(VIEW), "granice jak bez strefy bezpiecznej")
+	return true
+
+
+## Wcięcie (notch) z lewej strony okna zostaje uwzględnione po przeliczeniu.
+func test_safe_area_inset_relative_to_window() -> bool:
+	var scale := Transform2D.IDENTITY.scaled(Vector2(4, 4))
+	var window := Rect2i(100, 50, 1280, 720)
+	var safe := Hud.safe_area_to_view(Rect2i(100 + 80, 50, 1200, 720), window, scale)
+	assert_eq(safe, Rect2(20, 0, 300, 180), "wcięcie 80 px okna to 20 px widoku")
+	assert_eq(Hud.content_bounds(VIEW, safe).x, 20.0, "lewa granica za wcięciem")
+	return true
+
+
+## Strefa rozłączna z oknem (np. inny monitor) jest ignorowana.
+func test_safe_area_outside_window_is_ignored() -> bool:
+	var safe := Hud.safe_area_to_view(Rect2i(-1920, 0, 1920, 1080), Rect2i(0, 0, 1280, 720), Transform2D.IDENTITY)
+	assert_true(not safe.has_area(), "brak części wspólnej z oknem")
+	return true

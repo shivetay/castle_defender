@@ -229,10 +229,22 @@ static func content_bounds(view: Vector2, safe: Rect2) -> Vector2:
 ## Strefa bezpieczna ekranu przeliczona na piksele widoku `viewport` (pusta, gdy system jej nie
 ## podaje). Używają jej HUD i ekrany na całą mapę, żeby przyciski stały w tych samych miejscach.
 static func safe_area_in_view(viewport: Viewport) -> Rect2:
-	var safe := Rect2(DisplayServer.get_display_safe_area())
-	if not safe.has_area():
+	var window := Rect2i(DisplayServer.window_get_position(), DisplayServer.window_get_size())
+	return safe_area_to_view(DisplayServer.get_display_safe_area(), window, viewport.get_final_transform())
+
+
+## Strefa bezpieczna `safe` (współrzędne pulpitu) w pikselach widoku: przycięta do okna `window`
+## (też współrzędne pulpitu) i przesunięta do jego lewego górnego rogu, potem przez odwrotność
+## `xform` widoku. Bez tego okno na drugim monitorze wypychało treść HUD-u poza widok.
+## Pusta, gdy system strefy nie podaje albo nie ma ona części wspólnej z oknem.
+static func safe_area_to_view(safe: Rect2i, window: Rect2i, xform: Transform2D) -> Rect2:
+	if not safe.has_area() or not window.has_area():
 		return Rect2()
-	return viewport.get_final_transform().affine_inverse() * safe
+	var inside := safe.intersection(window)
+	if not inside.has_area():
+		return Rect2()
+	inside.position -= window.position
+	return xform.affine_inverse() * Rect2(inside)
 
 
 ## Górna krawędź rzędu przycisków nad paskiem komunikatu.
