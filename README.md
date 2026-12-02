@@ -914,6 +914,13 @@ w sekcji „Następny etap”.
   (Edge Function `shop_claim`, migracje `market` i `shop`), nagroda przychodzi z najbliższym zapisem zamku.
   Kolejność wdrożenia: poprawka panelu admina (bez `updated_by`), migracje `market` i `shop`, funkcja
   `shop_claim`, podniesienie `min_code`, dopiero potem klient.
+- **Pakiety i skrócenie budowy w sklepie** (#577, ADR 0052): oferta ma typ. Pakiet („wóz”, ikona wozu) daje
+  kilka surowców naraz (co najmniej 2; złoto do 100, inne do 2000) i przechodzi tylko, gdy w magazynie zmieszczą
+  się wszystkie. Skrócenie budowy (ikona klepsydry, 5–240 min, nie dłużej niż odnowienie oferty) od razu
+  przyspiesza zlecenie w toku; nadmiar przepada, a bez budowy karta pokazuje „Brak budowy”. Minuty przyznaje
+  serwer (`private.castle_build_bonus`, doliczane do kredytu czasu budowy przy najbliższym zapisie zamku).
+  Kolejność wdrożenia: migracja `shop_bundles_speedup`, nowa wersja `shop_claim`, panel admina z nowymi typami;
+  `min_code` bez zmian, bo starszy klient pomija oferty nowych typów.
 - **Poczta władcy** (#411, #422, ADR 0025): w panelu władcy przycisk Poczta, a przy portrecie mały zwój, gdy
   są nowe wiadomości albo nagrody. Skrzynka (do 30 najnowszych, tylko online) pokazuje ogłoszenia i nagrody
   z panelu admina. Odbierz przyznaje serwer w całości albo wcale (`mail_claim`, „Zwolnij miejsce w magazynie”),
@@ -1259,7 +1266,7 @@ zamku z serwera; dlatego przy wydaniu klienta z #262 `min_code` podnosi się od 
 Życie w zamku (#36) jest w kodzie; płynność na słabszym telefonie (próg 30 FPS) i czytelność nocy
 zostają do ręcznego testu. Pozostałe budynki MVP z #35 są w kodzie (Fosa sucha, Kopiec, Pole i spichlerz, Studnia, Kamieniołom,
 Wieża sygnałowa); migracja `farm_food` jest na projekcie. Sklep w Targu z darmowymi ofertami (#408, część #174)
-jest w kodzie; panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy i reklamy zostają w #174 i #33. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, migracja `mill` czeka na wgranie na projekt przed wydaniem klienta (bez niej serwer odrzuci zapis z Młynem jako budynek bez technologii i z nieznanym G5); Pomost strzelecki (#389) jest w kodzie, a migracja `archer_platform` jest na projekcie `castle_defender`
+jest w kodzie, razem z pakietami „wóz” i skróceniem budowy (#577; migracja `shop_bundles_speedup` i nowa `shop_claim` czekają na wgranie); panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy i reklamy zostają w #174 i #33. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, migracja `mill` czeka na wgranie na projekt przed wydaniem klienta (bez niej serwer odrzuci zapis z Młynem jako budynek bez technologii i z nieznanym G5); Pomost strzelecki (#389) jest w kodzie, a migracja `archer_platform` jest na projekcie `castle_defender`
 (01.12.2026, za zgodą właścicielki, numer w historii jak w pliku); dalej Częstokół (#390), Kaplica (#391) i zasięg
 Domu zwiadowców (#392). Donżon strzela jak wieża,
 gdy stoją na nim strzelcy obrońcy, i nie ma już ulepszeń; z wieży i donżonu strzelcy sięgają dalej (#232).
