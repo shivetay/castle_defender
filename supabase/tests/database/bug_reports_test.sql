@@ -181,6 +181,8 @@ update public.bug_reports set status = 'accepted', status_changed_at = now() - i
 select private.purge_closed_bug_reports();
 select is(pg_temp.rows_of('00000000-0000-0000-0000-0000000452a1'), 2,
   'zamknięte po 90 dniach znika, otwarte i przyjęte zostają');
+-- usunięcie konta robi serwer, nie gracz: bez tokenu (inaczej na projekcie łapie je wymuszenie wersji klienta)
+select set_config('request.jwt.claims', '', true);
 delete from auth.users where id = '00000000-0000-0000-0000-0000000452a1';
 select is(pg_temp.rows_of('00000000-0000-0000-0000-0000000452a1'), 0, 'usunięcie konta kasuje zgłoszenia');
 
