@@ -2,8 +2,8 @@ class_name TechTree
 extends RefCounted
 ## Drzewko technologii MVP (#12): 34 z 131 technologii z notatki, S3, G5 Młyn wodny (#388), 8 technologii perków władcy (#308,
 ## RulerPerks.LINES), O25 Wysunięte straże (#342, strefa obrony), technologie Obrony O5–O10 (#442, epoka II i III;
-## działają O5 Hurdycje i O6 Blanki i krenelaż w bitwie, O8 daje Basztę okrągłą (#444), O10 Fosę wodną (#446, ADR 0037),
-## a efekty O7 i O9 wejdą w ich ticketach z #103, ADR 0026)
+## działają O5 Hurdycje, O6 Blanki i krenelaż i O7 Brona (#443, ADR 0057) w bitwie, O8 daje Basztę okrągłą (#444),
+## O10 Fosę wodną (#446, ADR 0037), a efekt O9 wejdzie w jego tickecie z #103, ADR 0026)
 ## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48 (Kuźnia od #463), A49 (Płatnerz od #464), A50–A51, A8 Kusza z korbą (Warsztat kuszniczy od #465, Pawężnik od #466)
 ## i A23 Halabarda (Halabardnik, #466)
 ## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); efekty U3 i U13 wejdą w osobnych ticketach,
@@ -74,7 +74,7 @@ const TECHS: Array = [
 	["O29", "Pan na zamku", Branch.DEFENSE, 2, false, ["S14"], "perk władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana perka za 500 zł"],
 	["O5", "Hurdycje", Branch.DEFENSE, 1, false, ["O1"], "drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał"],
 	["O6", "Blanki i krenelaż", Branch.DEFENSE, 2, false, ["G6"], "obrońcy na stanowisku -25% obrażeń od strzał"],
-	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "nowa brama, zamyka się podczas ataku (efekt wkrótce)"],
+	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "Brama z broną: po wyłamaniu opada brona (+50% HP), raz"],
 	["O8", "Baszta okrągła", Branch.DEFENSE, 2, false, ["O6"], "budynek Baszta okrągła: odporniejsza, najpierw bije wroga pod murem"],
 	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "smoła i kamienie pod murem (efekt wkrótce)"],
 	["O10", "Fosa wodna", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa wodna: Taran jej nie przejedzie, piechota idzie wpław"],
@@ -133,7 +133,7 @@ const PRODUCTION_BONUS := {
 	"G2": [EconomyConfig.Res.FOOD, 15],
 }
 
-## Ranni po bitwie (#108, ADR 0057): kod → procent poległych, którzy wracają do swojego oddziału (zaokrąglony
+## Ranni po bitwie (#108, ADR 0058): kod → procent poległych, którzy wracają do swojego oddziału (zaokrąglony
 ## w dół osobno w każdym oddziale, Recruitment.with_wounded). Gdy gracz ma kilka takich technologii, liczy się
 ## najwyższy procent (Research.wounded_percent), bez sumowania. Serwer ma tę samą tabelę (private.wounded_percent).
 const WOUNDED_PERCENT := {"U2": 10}

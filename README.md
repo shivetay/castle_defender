@@ -182,8 +182,13 @@ w sekcji „Następny etap”.
   (III, po O5 i O6) i O10 Fosa wodna (III, po O3 i O6); bada je Dwór. Działają O5 i O6: obrońca na stanowisku
   (mur, wieża, Kopiec, donżon) dostaje od strzał 60% obrażeń, z O5 54%, z O6 45%, z obiema 40%
   (`Battle.station_arrow_damage`, `BattleConfig.O5_WALL_ARROW_PERCENT` / `O6_WALL_ARROW_PERCENT`, tymczasowe).
-  Efekty O7 i O9 wejdą w ich ticketach (O8 i O10 niżej). Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
+  Efekt O9 wejdzie w jego tickecie (O7, O8 i O10 niżej). Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
   Migracja `defense_techs_age_three` powtarza drzewko, koszt i czas epoki III na serwerze.
+- **Brona** (#443, #103 PR 3 z 9, ADR 0057, liczby tymczasowe): Brama z broną (Brama od poziomu 11) obrońcy z O7 przy
+  pierwszym wyłamaniu w bitwie (cios, ogień, machina) nie pada, tylko opada brona i brama wraca z 50% max HP
+  (`BattleConfig.O7_PORTCULLIS_HP_PERCENT`); ogień na niej gaśnie, a drugi upadek ją burzy. Konnica obrońcy dalej
+  przez nią wyjeżdża, naprawa podnosi ją do pełna. W bitwie w przejeździe widać opuszczoną kratę
+  (`BattleView.draw_portcullis`). Bez migracji, zmiana bitwy wchodzi z nowym `sim_version`.
 - **Fosa wodna** (#446, #103 PR 6 z 9, ADR 0037, liczby tymczasowe): odcinek 1×1 w Umocnieniach (za Fosą suchą),
   od III.1 po O10, ulepszany do III.5, stoi wszędzie. Taran atakującego jej nie przejedzie (jego siatka dróg ma
   kratkę fosy zamkniętą, więc fosa przed bramą odcina go od bramy), a pozostali atakujący idą po niej wpław z 25%
@@ -214,7 +219,7 @@ w sekcji „Następny etap”.
   a także U2 Zielarstwo (I) i U3 Wiara (II, po U1). Efekty (budynki, jednostki, żelazo, morale) wejdą
   w osobnych ticketach. U2 działa od #108 (niżej). Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
   Migracja `iron_techs_age_three` powtarza drzewko na serwerze.
-- **Ranni po bitwie** (#108, ADR 0057): z U2 Zielarstwo po ataku (bot, PvP) i obronie przed falą 10% poległych
+- **Ranni po bitwie** (#108, ADR 0058): z U2 Zielarstwo po ataku (bot, PvP) i obronie przed falą 10% poległych
   wraca do swojego oddziału, zaokrąglone w dół osobno w każdym oddziale (4 polegli → 0, 10 → 1). Zwiad nie leczy.
   Okno wyniku ataku pokazuje „Ranni wrócili: N”. Przy stratach od serwera (#427) leczenie liczy serwer z procentu
   zapisanego przy starcie ataku (`attacks.attacker_wounded_pct`, migracja `wounded_return`, jeszcze niewgrana).
@@ -1303,9 +1308,10 @@ technologie Obrony O5–O10 (#442), też (niżej).
 Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_three` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki): serwer zna O5–O10 oraz koszt i czas badań epoki III (wcześniej przyjąłby
 badanie epoki III od ręki). Starszy klient nie bada O5–O10, więc jego zapisy przechodzą jak dotąd. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
-`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O7 Brona,
-O9 Machikuły, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446, i O8 Baszta
+`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O9 Machikuły, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446, i O8 Baszta
 okrągła, #444, niżej).
+O7 Brona (#443, ADR 0057) jest w kodzie: bez migracji, zmiana bitwy wchodzi z nowym `sim_version` i packiem weryfikacji
+przed APK.
 Manewry Osłona i Fałszywy atak oraz zadania Rezerwa i Odwrót do donżonu (#106, ADR 0030) są w kodzie. Migracja
 `manoeuvres_age_three` (manewry 0..8 z kluczem `escort`, zadania obrony 0..9, A11/O26/O27 w drzewku) jest na projekcie
 `castle_defender` (29.11.2026, za zgodą właścicielki). Obecny klient ma dla manewrów 0–6 te same reguły, więc jego

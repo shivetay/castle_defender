@@ -1,5 +1,5 @@
 extends TestCase
-## Ranni po bitwie (#108, ADR 0057): U2 Zielarstwo zwraca do oddziału 10% poległych, zaokrąglone w dół osobno
+## Ranni po bitwie (#108, ADR 0058): U2 Zielarstwo zwraca do oddziału 10% poległych, zaokrąglone w dół osobno
 ## w każdym oddziale. Działa po ataku (bot, PvP) i po obronie przed falą, przy stratach od serwera (#427) `held`
 ## to polegli po leczeniu; zwiad nie leczy. Liczby z tabeli w grze i w migracji serwera muszą się zgadzać.
 

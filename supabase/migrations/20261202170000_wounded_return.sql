@@ -1,4 +1,4 @@
--- #108 (ADR 0057): ranni po bitwie. U2 Zielarstwo zwraca do oddziału 10% poległych atakującego, zaokrąglone w dół
+-- #108 (ADR 0058): ranni po bitwie. U2 Zielarstwo zwraca do oddziału 10% poległych atakującego, zaokrąglone w dół
 -- osobno w każdym oddziale. Telefon, który sam odejmuje straty, leczy sam (Recruitment.with_wounded); przy stratach
 -- od serwera (#427, ADR 0019) serwer musi zapisać w `castle_army_pending` poległych już po leczeniu, inaczej
 -- odjąłby więcej niż telefon trzyma w `held`.
@@ -27,7 +27,7 @@ as $$
   where w.code = any (coalesce(private.research_codes(p_castle), '{}'::text[]));
 $$;
 comment on function private.wounded_percent(jsonb) is
-  'Procent poległych, którzy po bitwie wracają do oddziału (#108, ADR 0057): najwyższy ze zbadanych technologii.';
+  'Procent poległych, którzy po bitwie wracają do oddziału (#108, ADR 0058): najwyższy ze zbadanych technologii.';
 revoke all on function private.wounded_percent(jsonb) from public, anon, authenticated;
 grant execute on function private.wounded_percent(jsonb) to service_role;
 
@@ -36,7 +36,7 @@ grant execute on function private.wounded_percent(jsonb) to service_role;
 alter table public.attacks
   add column attacker_wounded_pct smallint not null default 0 check (attacker_wounded_pct between 0 and 100);
 comment on column public.attacks.attacker_wounded_pct is
-  'Procent poległych atakującego, którzy wracają do oddziału (#108, ADR 0057); z kopii zamku na serwerze przy starcie.';
+  'Procent poległych atakującego, którzy wracają do oddziału (#108, ADR 0058); z kopii zamku na serwerze przy starcie.';
 
 create function private.attacks_attacker_wounded()
 returns trigger
@@ -51,7 +51,7 @@ begin
 end;
 $$;
 comment on function private.attacks_attacker_wounded() is
-  'Przy starcie ataku zapisuje procent rannych atakującego z jego zamku na serwerze (#108, ADR 0057).';
+  'Przy starcie ataku zapisuje procent rannych atakującego z jego zamku na serwerze (#108, ADR 0058).';
 revoke all on function private.attacks_attacker_wounded() from public, anon, authenticated, service_role;
 
 create trigger attacks_attacker_wounded

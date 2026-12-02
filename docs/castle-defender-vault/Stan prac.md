@@ -67,7 +67,7 @@ kamieniami milowymi.
 
 ### 02.12.2026 — ranni po bitwie
 
-- **U2 Zielarstwo działa** (#108, część, [[ADR/0057-ranni-po-bitwie-zielarstwo|ADR 0057]], gałąź
+- **U2 Zielarstwo działa** (#108, część, [[ADR/0058-ranni-po-bitwie-zielarstwo|ADR 0058]], gałąź
   `feat/ranni-po-bitwie-zielarstwo`): po ataku (bot, PvP) i obronie przed falą 10% poległych wraca do swojego
   oddziału, w dół osobno w każdym oddziale; zwiad bez leczenia. Okno wyniku: „Ranni wrócili: N”. Przy stratach
   od serwera (#427) leczenie liczy serwer (procent z zamku przy starcie ataku). Migracja `wounded_return` + pgTAP;

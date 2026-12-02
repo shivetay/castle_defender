@@ -2118,7 +2118,7 @@ func _release_pve_unlock(apply: bool, line: String = "") -> void:
 
 
 ## Straty po bitwie (#164): przy `server_losses` (#427, ADR 0019) polegli czekają na rozliczenie z serwera.
-## Ranni wracają do oddziałów przed stratami (#108, ADR 0057), więc w `held` czekają polegli po leczeniu, tak jak
+## Ranni wracają do oddziałów przed stratami (#108, ADR 0058), więc w `held` czekają polegli po leczeniu, tak jak
 ## policzy serwer; ilu wróciło, zostaje w `_healed`. `alive` (ocalali z bitwy) idzie do serwera bez zmian.
 func _apply_losses(server: bool, attack_id: String, alive: Array[int]) -> int:
 	var back := recruitment.with_wounded(_battle_ids, alive, research.wounded_percent())

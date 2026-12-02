@@ -1,4 +1,4 @@
-# ADR 0057: Ranni po bitwie (U2 Zielarstwo)
+# ADR 0058: Ranni po bitwie (U2 Zielarstwo)
 
 - **Status:** przyjęty
 - **Data:** 2026-12-02
