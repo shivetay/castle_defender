@@ -96,6 +96,11 @@ Potem:
 
 **Gdzie:** komputer z repo i Supabase CLI. Nie VPS.
 
+Po merge'u na `main` robi to CI (`.github/workflows/deploy-functions.yml`, sekret `SUPABASE_ACCESS_TOKEN`):
+wdraża zmienione funkcje, ale tylko gdy wszystkie migracje z repo są już na projekcie. Jeśli job padł z komunikatem
+o brakujących migracjach, po `db push` uruchom go ponownie (Actions → „Wdrożenie funkcji Edge” → Run workflow,
+opcja „wszystkie”). Ręczne kroki niżej zostają na wypadek awarii CI.
+
 Zmienione funkcje od poprzedniego tagu:
 
 ```bash
