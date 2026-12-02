@@ -65,6 +65,14 @@ kamieniami milowymi.
   („efekt wkrótce”, U2 w #108, U3 w #391), stały koszt epoki. Ekran drzewka ma 9 kolumn kafelków. Migracja
   `iron_techs_age_three` (tylko `private.tech_tree`) + pgTAP; wgranie w dniu wydania (za zgodą właścicielki).
 
+### 02.12.2026 — ranni po bitwie
+
+- **U2 Zielarstwo działa** (#108, część, [[ADR/0056-ranni-po-bitwie-zielarstwo|ADR 0056]], gałąź
+  `feat/ranni-po-bitwie-zielarstwo`): po ataku (bot, PvP) i obronie przed falą 10% poległych wraca do swojego
+  oddziału, w dół osobno w każdym oddziale; zwiad bez leczenia. Okno wyniku: „Ranni wrócili: N”. Przy stratach
+  od serwera (#427) leczenie liczy serwer (procent z zamku przy starcie ataku). Migracja `wounded_return` + pgTAP;
+  wgranie w dniu wydania (za zgodą właścicielki). U7, U11 i G17 osobno.
+
 Starsza chronologia (12–23.11): etapy 1–11 jak w historii git / CHANGELOG — nie powtarzana tu w całości.
 Wcześniej: backend PvP, zwiad, epoka II (mechanika #261), utrzymanie Ży (#247), generałowie (#273).
 
