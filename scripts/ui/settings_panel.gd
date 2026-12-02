@@ -147,11 +147,11 @@ func close() -> void:
 	closed.emit()
 
 
-## Wynik logowania Google (#292): komunikat na ekranie konta i stan konta.
-func show_google_result(result: int, linked: bool) -> void:
+## Wynik logowania Google (#292): komunikat na ekranie konta (z kodem błędu z wtyczki) i stan konta.
+func show_google_result(result: int, linked: bool, detail: String = "") -> void:
 	google_busy = false
 	account_linked = linked
-	hint = GoogleAuth.message(result)
+	hint = GoogleAuth.message_with_detail(result, detail)
 	queue_redraw()
 
 

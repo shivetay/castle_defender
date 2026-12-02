@@ -29,7 +29,8 @@ const MESSAGES := {
 	Result.UNAVAILABLE: "Logowanie Google niedostępne",
 	Result.FAILED: "Nie udało się zalogować, spróbuj później",
 }
-## Kody błędów z wtyczki Androida (DunholdGoogle.kt).
+## Kody błędów z wtyczki Androida (DunholdGoogle.kt). Wtyczka wysyła `kod|szczegół`, np.
+## `canceled|TYPE_USER_CANCELED 16`: typ wyjątku Credential Manager i numer statusu Usług Google Play.
 const PLUGIN_ERRORS := {
 	"canceled": Result.CANCELED,
 	"no_credential": Result.NO_ACCOUNT,
@@ -69,8 +70,39 @@ static func identity_taken(code: int, body: String) -> bool:
 	return error_code is String and (error_code as String) == IDENTITY_TAKEN
 
 
-static func result_from_plugin(code: String) -> int:
-	return int(PLUGIN_ERRORS.get(code, Result.FAILED))
+## Najdłuższy szczegół błędu z wtyczki (do raportu błędów).
+const DETAIL_MAX := 48
+## Najdłuższy kod w komunikacie na ekranie (komunikat ma jedną linię na 320 px).
+const SHORT_MAX := 12
+
+
+static func result_from_plugin(raw: String) -> int:
+	return int(PLUGIN_ERRORS.get(raw.get_slice("|", 0), Result.FAILED))
+
+
+## Szczegół błędu z wtyczki (część po `|`), tylko litery, cyfry, `_` i spacje: bez danych konta.
+static func detail_from_plugin(raw: String) -> String:
+	if not raw.contains("|"):
+		return ""
+	var r := RegEx.new()
+	r.compile("[^A-Za-z0-9_ ]")
+	return r.sub(raw.get_slice("|", 1), "", true).strip_edges().left(DETAIL_MAX)
+
+
+## Krótki kod na ekran: numer statusu Usług Google Play, a bez niego typ wyjątku bez przedrostka `TYPE_`.
+static func short_detail(detail: String) -> String:
+	var parts := detail.split(" ", false)
+	if parts.is_empty():
+		return ""
+	if parts.size() > 1 and parts[-1].is_valid_int():
+		return parts[-1]
+	return parts[0].trim_prefix("TYPE_").left(SHORT_MAX)
+
+
+## Komunikat dla gracza z kodem błędu w nawiasie (gdy wtyczka go podała), np. „Logowanie anulowane (16)”.
+static func message_with_detail(result: int, detail: String) -> String:
+	var code := short_detail(detail)
+	return message(result) if code.is_empty() else "%s (%s)" % [message(result), code]
 
 
 static func message(result: int) -> String:

@@ -3029,9 +3029,13 @@ func _on_google_token(id_token: String) -> void:
 		settings_panel.show_google_result(GoogleAuth.Result.NETWORK, net.is_google_linked())
 
 
-func _on_google_failed(result: int) -> void:
+## Błąd z wtyczki: kod na ekranie i szczegół w raporcie błędów (#500), bo „anulowanie” zgłaszają też błędy
+## konfiguracji klienta OAuth. Szczegół to tylko typ wyjątku i numer statusu, bez danych konta.
+func _on_google_failed(result: int, detail: String) -> void:
 	_google_nonce = ""
-	settings_panel.show_google_result(result, net.is_google_linked())
+	if not detail.is_empty():
+		push_error("Logowanie Google nieudane: %s" % detail)
+	settings_panel.show_google_result(result, net.is_google_linked(), detail)
 
 
 func _on_google_done(result: int) -> void:

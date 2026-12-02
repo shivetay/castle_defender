@@ -28,13 +28,18 @@ import java.util.concurrent.Executor
  *   wtyczka go nie zapisuje i nie loguje.
  * - `nonce` to skrót SHA-256 nonce z gry: Google wpisuje go do tokenu, a Supabase sprawdza go
  *   z surowym nonce, więc token z innego logowania nie przejdzie.
- * - Błąd idzie sygnałem `sign_in_failed` z krótkim kodem (GoogleAuth.PLUGIN_ERRORS w grze):
- *   `canceled`, `no_credential`, `network`, `unavailable` albo `error`. Treści wyjątków nie logujemy.
+ * - Błąd idzie sygnałem `sign_in_failed` jako `kod|szczegół`. Kod (GoogleAuth.PLUGIN_ERRORS w grze) to
+ *   `canceled`, `no_credential`, `network`, `unavailable` albo `error`. Szczegół to typ wyjątku
+ *   Credential Manager i numer statusu Usług Google Play z treści wyjątku (np. `TYPE_USER_CANCELED 16`),
+ *   bo „anulowanie” zgłaszają też błędy konfiguracji klienta OAuth. Samej treści wyjątków nie
+ *   przekazujemy ani nie logujemy (może mieć dane konta).
  */
 class DunholdGoogle(godot: Godot) : GodotPlugin(godot) {
 
     companion object {
         private const val TAG = "DunholdGoogle"
+        /** Numer statusu Usług Google Play w treści wyjątku, np. „[16] Account reauth failed.”. */
+        private val STATUS = Regex("\\[(\\d{1,6})]")
     }
 
     private var busy = false
@@ -89,12 +94,14 @@ class DunholdGoogle(godot: Godot) : GodotPlugin(godot) {
                             }
                         }
                         Log.w(TAG, "sign_in_failed: unexpected credential")
-                        emitSignal("sign_in_failed", "error")
+                        emitSignal("sign_in_failed", "error|unexpected_credential")
                     }
 
                     override fun onError(e: GetCredentialException) {
                         busy = false
-                        emitSignal("sign_in_failed", errorCode(e))
+                        val detail = errorDetail(e)
+                        Log.w(TAG, "sign_in_failed: $detail")
+                        emitSignal("sign_in_failed", errorCode(e) + "|" + detail)
                     }
                 },
             )
@@ -106,5 +113,12 @@ class DunholdGoogle(godot: Godot) : GodotPlugin(godot) {
         is NoCredentialException -> "no_credential"
         is GetCredentialProviderConfigurationException, is GetCredentialUnsupportedException -> "unavailable"
         else -> if (e.type.contains("NETWORK", ignoreCase = true)) "network" else "error"
+    }
+
+    /** Typ wyjątku (ostatni człon `e.type`) i numer statusu `[N]` z treści; tylko litery, cyfry i `_`. */
+    private fun errorDetail(e: GetCredentialException): String {
+        val type = e.type.substringAfterLast('.').filter { it.isLetterOrDigit() || it == '_' }.take(48)
+        val status = STATUS.find(e.errorMessage?.toString() ?: "")?.groupValues?.get(1) ?: ""
+        return if (status.isEmpty()) type else "$type $status"
     }
 }

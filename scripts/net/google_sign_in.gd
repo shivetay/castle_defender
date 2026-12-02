@@ -9,8 +9,9 @@ extends Node
 
 ## Google oddał token ID (z nonce z `sign_in`).
 signal succeeded(id_token: String)
-## Logowanie się nie udało: wynik dla gracza (GoogleAuth.Result).
-signal failed(result: int)
+## Logowanie się nie udało: wynik dla gracza (GoogleAuth.Result) i szczegół z wtyczki
+## (GoogleAuth.detail_from_plugin, pusty, gdy wtyczki nie ma).
+signal failed(result: int, detail: String)
 
 const SINGLETON := "DunholdGoogle"
 
@@ -32,7 +33,7 @@ func is_available() -> bool:
 ## Prosi Google o token ID; `hashed_nonce` to GoogleAuth.hashed_nonce surowego nonce.
 func sign_in(hashed_nonce: String) -> void:
 	if not is_available():
-		failed.emit(GoogleAuth.Result.UNAVAILABLE)
+		failed.emit(GoogleAuth.Result.UNAVAILABLE, "")
 		return
 	_plugin.call("sign_in", client_id, hashed_nonce)
 
@@ -41,5 +42,5 @@ func _on_succeeded(id_token: String) -> void:
 	succeeded.emit(id_token)
 
 
-func _on_failed(code: String) -> void:
-	failed.emit(GoogleAuth.result_from_plugin(code))
+func _on_failed(raw: String) -> void:
+	failed.emit(GoogleAuth.result_from_plugin(raw), GoogleAuth.detail_from_plugin(raw))
