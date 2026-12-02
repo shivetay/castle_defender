@@ -27,7 +27,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `sync_curtain.gd` / `sync_loader_panel.gd` | Zasłona ładowania przy synchronizacji z serwerem: każdy start z serwerem i przywracanie zamku, bez migania (#316, #502) |
 | `shop_panel.gd` | Sklep w Targu (#408, #577): grupy darmowych ofert (surowiec, pakiet „wóz”, skrócenie budowy), Odbierz, odliczanie, Magazyn pełny, Brak budowy, Brak połączenia |
 | `mail_panel.gd` | Poczta władcy (#411): lista wiadomości, wiadomość z nagrodą i Odbierz, Poczta wymaga połączenia |
-| `ruler_panel.gd` | Panel władcy z portretu: perk władcy, koszt zmiany (#32) |
+| `ruler_panel.gd` | Panel władcy z portretu: portret, perk z badań albo podpowiedź, Poczta i Zamknij w rogach (#32, #658) |
 | `update_panel.gd` | Okno aktualizacji (#336): komunikat o nowej wersji (Aktualizuj / Później) albo ekran blokady (Aktualizuj / Sprawdź ponownie) |
 
 Orkiestracja trybów: `scripts/main.gd`. Ikony/rysunki UI: `scripts/gfx/pixel_icons.gd`, `pixel_font.gd`.

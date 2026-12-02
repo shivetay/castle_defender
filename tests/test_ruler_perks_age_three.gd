@@ -258,26 +258,10 @@ func test_new_perks_are_deterministic() -> bool:
 	return true
 
 
-## Panel władcy: wiersz zamiany pokazuje cenę przy perku z linii i wybrany perk po zamianie.
-func test_panel_swap_row() -> bool:
-	var view := Vector2(320, 180)
-	var swap_row := RulerPerks.LINES.size()
-	assert_eq(RulerPanel.row_count(), 5, "4 linie i zamiana")
-	assert_eq(RulerPanel.row_label(Research.new(), swap_row), "Zamiana S14 > A63 / O29", "przed wyborem")
-	var line := _research(["A60"])
-	assert_eq(RulerPanel.row_label(line, swap_row), "Zamiana S14 > A63 / O29: 500 zł", "cena zamiany")
-	line.done["A63"] = true
-	assert_eq(RulerPanel.row_label(line, swap_row), "Zamiana S14 > A63 / O29: A63", "po zamianie")
-	assert_eq(RulerPanel.row_label(line, 0), "Zdobywca A60 > A61 > A62: zamieniona", "linia zamieniona")
-	assert_eq(RulerPanel.row_label(line, 1), "Gospodarz grodu O23 > O24 > O28: zablokowana", "inna linia")
-	assert_true(RulerPanel.row_chosen(line, swap_row) and not RulerPanel.row_chosen(line, 0), "podświetlona zamiana")
-	assert_true(RulerPanel.row_locked(line, 0), "zamieniona linia przyciemniona")
-	assert_eq(RulerPanel.tech_line(line, 2), RulerPanel.TECH_LINE % "Wódz-uzdrowiciel", "działa perk zamiany")
-	var close := RulerPanel.close_rect(view)
-	assert_true(close.end.y <= view.y - 12, "Zamknij z dala od dolnej krawędzi")
-	for i in RulerPanel.row_count():
-		var rect := RulerPanel.line_rect(view, i)
-		assert_true(rect.end.y < close.position.y, "wiersz %d nad Zamknij" % i)
+## Panel władcy (#658): bez wierszy linii i zamiany, ale perk zamiany działa i panel pokazuje jego nazwę.
+func test_panel_swap_perk() -> bool:
+	var line := _research(["A60", "A63"])
+	assert_eq(RulerPanel.tech_name(line, 2), "Wódz-uzdrowiciel", "działa perk zamiany")
 	return true
 
 

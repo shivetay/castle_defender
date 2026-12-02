@@ -3340,8 +3340,8 @@ func _on_portrait_pressed() -> void:
 	_cursor = Rect2i()
 	hud.overlay = true
 	ruler_panel.mail_news = hud.mail_news
-	ruler_panel.open(Rulers.ruler_name(identity.ruler), "Gracz: %s · Zamek: %s" % [identity.player_name,
-			identity.castle_name], Rulers.perk_text(identity.ruler), research, grid.age())
+	ruler_panel.open(identity.ruler, "Gracz: %s · Zamek: %s" % [identity.player_name, identity.castle_name],
+			research, grid.age())
 	hud.message = "Złoto: %d" % economy.amounts[EconomyConfig.Res.GOLD]
 
 
