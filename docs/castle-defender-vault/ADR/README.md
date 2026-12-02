@@ -62,6 +62,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0053-sklep-pakiety-i-skrocenie-budowy\|0053]] | Sklep: pakiet „wóz” i skrócenie budowy, rozszerzenie ADR 0014 | przyjęty | #577 |
 | [[ADR/0054-perki-wladcy-epoki-iii-i-zamiana\|0054]] | Perki władcy epoki III i zamiana perka zamiast kolejnych miejsc | przyjęty | #39 |
 | [[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu\|0055]] | Generałowie: 3 na epokę, generał ze sklepu za złoto, imię i portret | przyjęty | #589 |
+| [[ADR/0056-zgloszenia-bledow-od-graczy\|0056]] | Zgłoszenia błędów od graczy: formularz w Ustawieniach, limit i statusy w panelu | przyjęty | #452 |
 | [[ADR/0057-brona-opada-po-wylamaniu-bramy\|0057]] | O7 Brona: po wyłamaniu Bramy z broną opada brona | przyjęty | #443 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396).

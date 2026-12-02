@@ -519,6 +519,7 @@ func _ready() -> void:
 	settings_panel.sound_changed.connect(_on_sound_changed)
 	settings_panel.error_reports = error_logger.is_enabled()
 	settings_panel.error_reports_changed.connect(_on_error_reports_changed)
+	settings_panel.bug_report_submitted.connect(_on_bug_report_submitted)
 	if identity != null:
 		hud.ruler_id = identity.ruler
 	else:
@@ -570,6 +571,7 @@ func _ready() -> void:
 	net.google_switched.connect(_on_google_switched)
 	net.account_lost.connect(_on_account_lost)
 	net.castle_reset_done.connect(_on_castle_reset_done)
+	net.bug_report_sent.connect(settings_panel.show_bug_result)
 	add_child(net)
 	_add_push()
 	_add_google()
@@ -3237,6 +3239,15 @@ func _on_error_reports_changed(on: bool) -> void:
 	if err != OK:
 		push_warning("Nie udało się zapisać ustawienia raportów błędów: %s" % error_string(err))
 	hud.message = "Raporty błędów włączone" if on else "Raporty błędów wyłączone"
+
+
+## Zgłoszenie błędu z Ustawień (#452, ADR 0056): opis i kategoria z formularza, kontekst (wersja, platforma, język,
+## tryb) z gry. Bez sieci nic nie czeka w kolejce, a gracz dostaje komunikat. Treści nie logujemy.
+func _on_bug_report_submitted(description: String, category: String) -> void:
+	var mode := BugReport.MODE_BATTLE if battle_view != null else BugReport.MODE_BUILD
+	var body := BugReport.request(description, category, BugReport.language_code(settings_panel.language), mode)
+	if net == null or not net.send_bug_report(body):
+		settings_panel.show_bug_result(BugReport.Result.OFFLINE)
 
 
 func _exit_tree() -> void:

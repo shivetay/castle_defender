@@ -4,7 +4,8 @@ extends Node2D
 ## w zamku (ekran tytułowy #360 pokazuje się tylko przy uruchomieniu), a PvE jest w Strażnicy. Tu jest język (polski, angielski
 ## jako zapowiedź #64), dźwięk (#475: klik i powiadomienia wł./wył.), samouczek (#251: wyłączenie z potwierdzeniem, włączenie od razu),
 ## powiadomienia (#30: przełączniki Ataki i Koniec budowy na osobnym ekranie), konto Google (#292: logowanie
-## i pytanie, gdy na koncie Google jest inny zamek; bez wylogowania; tam też przełącznik raportów błędów, #500),
+## i pytanie, gdy na koncie Google jest inny zamek; bez wylogowania; tam też przełącznik raportów błędów, #500,
+## i „Zgłoś błąd”, #452: formularz z kategorią i opisem wpisywanym klawiaturą systemową jak w onboardingu),
 ## Zacznij od nowa z potwierdzeniem, link do Discorda (#360) i wersja gry. Gra działa offline z zapisem lokalnym. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal closed
@@ -19,12 +20,15 @@ signal sound_changed(on: bool)
 signal google_requested
 ## Gracz włączył albo wyłączył raporty błędów (#500, ekran Konto).
 signal error_reports_changed(on: bool)
+## Gracz wysyła zgłoszenie błędu (#452): opis po BugReport.clean_description i kategoria (BugReport.CATEGORIES).
+signal bug_report_submitted(description: String, category: String)
 ## Odpowiedź na pytanie „Na tym koncie Google jest inny zamek. Wczytać go?” (#292).
 signal account_switch_answered(yes: bool)
 
-enum Screen { SETTINGS, CONFIRM, CONFIRM_TUTORIAL, NOTIFY, ACCOUNT, CONFIRM_ACCOUNT }
+enum Screen { SETTINGS, CONFIRM, CONFIRM_TUTORIAL, NOTIFY, ACCOUNT, CONFIRM_ACCOUNT, BUG_REPORT }
 enum Target { NONE = -1, LANGUAGE, SOUND, NEW_GAME, CLOSE, CONFIRM_YES, CONFIRM_NO, TUTORIAL, DISCORD,
-	NOTIFY, PUSH_ATTACKS, PUSH_BUILD, NOTIFY_BACK, ACCOUNT, GOOGLE_SIGN_IN, ACCOUNT_BACK, ERROR_REPORTS }
+	NOTIFY, PUSH_ATTACKS, PUSH_BUILD, NOTIFY_BACK, ACCOUNT, GOOGLE_SIGN_IN, ACCOUNT_BACK, ERROR_REPORTS,
+	BUG_REPORT, BUG_CATEGORY, BUG_FIELD, BUG_SEND, BUG_BACK }
 
 const TITLE := "Ustawienia"
 ## Przyciski 96×12 z odstępem 1 px, żeby 8 przycisków (z Discordem, #360, Powiadomieniami, #30, i Kontem
@@ -63,6 +67,9 @@ const LABELS := {
 	Target.NOTIFY_BACK: "Wróć",
 	Target.ACCOUNT: "Konto Google",
 	Target.ACCOUNT_BACK: "Wróć",
+	Target.BUG_REPORT: "Zgłoś błąd",
+	Target.BUG_SEND: "Wyślij",
+	Target.BUG_BACK: "Wróć",
 }
 const ACCOUNT_TITLE := "Konto Google"
 const GOOGLE_SIGN_IN := "Zaloguj Google"
@@ -79,6 +86,19 @@ const ACCOUNT_SWITCH_YES := "Tak, wczytaj"
 const ERROR_REPORTS_ON := "Raporty błędów: wł."
 const ERROR_REPORTS_OFF := "Raporty błędów: wył."
 const ERROR_REPORTS_NOTE := "Błędy gry bez danych osobowych"
+## Zgłoszenie błędu (#452, ADR 0056). Na głównym ekranie dziewiąty przycisk nie mieści się nad podpowiedzią
+## i stopką, więc wejście jest na ekranie Konto, obok raportów błędów.
+const BUG_TITLE := "Zgłoś błąd"
+const BUG_CATEGORY := "Rodzaj: %s"
+const BUG_PLACEHOLDER := "Dotknij, by opisać błąd"
+const BUG_PRIVACY := "Nie wpisuj danych osobowych"
+const BUG_WAIT := "Wysyłanie..."
+## Pole opisu: 240×40 px pod przyciskiem rodzaju, 4 linie fontu 8 px; widać ostatnie linie tekstu.
+const BUG_FIELD_SIZE := Vector2(240, 40)
+const BUG_FIELD_Y := 47
+const BUG_FIELD_LINES := 4
+const BUG_LINE_H := 9
+const BUG_SEND_Y := 91
 const NOTIFY_TITLE := "Powiadomienia"
 const PUSH_ATTACKS_ON := "Ataki: wł."
 const PUSH_ATTACKS_OFF := "Ataki: wył."
@@ -117,6 +137,12 @@ var google_available := false
 var error_reports := true
 ## Logowanie Google trwa (od dotknięcia do odpowiedzi): drugi raz nie pytamy.
 var google_busy := false
+## Zgłoszenie błędu (#452): wpisany opis, kategoria i czy zgłoszenie jest w drodze.
+var bug_text := ""
+var bug_category: String = BugReport.CATEGORIES[0]
+var bug_busy := false
+## Klawiatura idzie do pola opisu.
+var bug_focused := false
 ## Reset zamku na serwerze trwa (#560): drugi raz nie wysyłamy, a okno nie znika.
 var reset_busy := false
 ## Krótka podpowiedź pod przyciskami (np. o języku angielskim).
@@ -128,6 +154,19 @@ var net_state := 0:
 		queue_redraw()
 
 var _pressed: int = Target.NONE
+var _input_box: LineEdit
+
+
+func _ready() -> void:
+	# ukryta kontrolka tylko odbiera tekst z klawiatury systemowej; tekst rysuje PixelFont (jak OnboardingPanel)
+	_input_box = LineEdit.new()
+	_input_box.modulate.a = 0.0
+	_input_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_input_box.context_menu_enabled = false
+	_input_box.max_length = BugReport.DESCRIPTION_MAX
+	_input_box.text_changed.connect(_on_bug_text_changed)
+	_input_box.text_submitted.connect(func(_t: String) -> void: focus_bug_field(false))
+	add_child(_input_box)
 
 
 func open() -> void:
@@ -143,6 +182,7 @@ func close() -> void:
 		return  # reset zamku czeka na odpowiedź serwera (#560); po niej gra się przeładuje albo pokaże błąd
 	if screen == Screen.CONFIRM_ACCOUNT:
 		_answer_switch(false)  # zamknięcie przy pytaniu o inny zamek to „Nie”
+	focus_bug_field(false)
 	visible = false
 	closed.emit()
 
@@ -198,6 +238,73 @@ static func reset_message(error: String) -> String:
 	return RESET_FAILED
 
 
+## Wynik zgłoszenia błędu (#452, BugReport.Result). Po wysłaniu formularz się czyści i wraca na ekran Konto.
+func show_bug_result(result: int) -> void:
+	bug_busy = false
+	hint = BugReport.message(result)
+	if result == BugReport.Result.OK:
+		bug_text = ""
+		bug_category = BugReport.CATEGORIES[0]
+		focus_bug_field(false)
+		screen = Screen.ACCOUNT
+	queue_redraw()
+
+
+## Pole opisu zgłoszenia na ekranie o rozmiarze `view`.
+static func bug_field_rect(view: Vector2) -> Rect2:
+	return Rect2(Vector2(floorf((view.x - BUG_FIELD_SIZE.x) / 2.0), BUG_FIELD_Y), BUG_FIELD_SIZE)
+
+
+## Linie opisu widoczne w polu: ostatnie BUG_FIELD_LINES po zawinięciu.
+static func bug_lines(text: String) -> PackedStringArray:
+	var lines := PixelFont.wrap(text, int(BUG_FIELD_SIZE.x) - 6)
+	return lines.slice(maxi(lines.size() - BUG_FIELD_LINES, 0))
+
+
+## Licznik znaków pod polem, np. „12/500”.
+static func bug_counter(text: String) -> String:
+	return "%d/%d" % [BugReport.clean_description(text).length(), BugReport.DESCRIPTION_MAX]
+
+
+## Przenosi klawiaturę do pola opisu albo ją chowa.
+func focus_bug_field(on: bool) -> void:
+	bug_focused = on
+	queue_redraw()
+	if _input_box == null or not is_inside_tree():
+		return
+	if not on:
+		if _input_box.has_focus():
+			_input_box.release_focus()
+			DisplayServer.virtual_keyboard_hide()
+		return
+	_input_box.text = bug_text
+	_input_box.caret_column = bug_text.length()
+	var r := bug_field_rect(get_viewport_rect().size)
+	_input_box.position = r.position
+	_input_box.size = r.size
+	_input_box.grab_focus()
+	_input_box.edit()
+
+
+func _on_bug_text_changed(text: String) -> void:
+	if not bug_focused:
+		return
+	bug_text = text.left(BugReport.DESCRIPTION_MAX)
+	queue_redraw()
+
+
+func _send_bug_report() -> void:
+	if bug_busy:
+		hint = BUG_WAIT
+	elif not BugReport.is_valid(bug_text):
+		hint = BugReport.message(BugReport.Result.TOO_SHORT)
+	else:
+		focus_bug_field(false)
+		bug_busy = true
+		hint = BUG_WAIT
+		bug_report_submitted.emit(BugReport.clean_description(bug_text), bug_category)
+
+
 func _account_note() -> String:
 	return ACCOUNT_LINKED if account_linked else ACCOUNT_GUEST
 
@@ -209,7 +316,9 @@ static func targets(s: int) -> Array[int]:
 	if s == Screen.NOTIFY:
 		return [Target.PUSH_ATTACKS, Target.PUSH_BUILD, Target.NOTIFY_BACK] as Array[int]
 	if s == Screen.ACCOUNT:
-		return [Target.GOOGLE_SIGN_IN, Target.ERROR_REPORTS, Target.ACCOUNT_BACK] as Array[int]
+		return [Target.GOOGLE_SIGN_IN, Target.ERROR_REPORTS, Target.BUG_REPORT, Target.ACCOUNT_BACK] as Array[int]
+	if s == Screen.BUG_REPORT:
+		return [Target.BUG_CATEGORY, Target.BUG_FIELD, Target.BUG_SEND, Target.BUG_BACK] as Array[int]
 	return [Target.LANGUAGE, Target.SOUND, Target.TUTORIAL, Target.NOTIFY, Target.ACCOUNT, Target.DISCORD,
 			Target.NEW_GAME, Target.CLOSE] as Array[int]
 
@@ -218,6 +327,13 @@ static func targets(s: int) -> Array[int]:
 static func button_rects(view: Vector2, s: int) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var x := floorf((view.x - BUTTON_SIZE.x) / 2.0)
+	if s == Screen.BUG_REPORT:
+		# rodzaj, pole opisu, Wyślij i Wróć
+		out.append(Rect2(Vector2(x, FIRST_Y), BUTTON_SIZE))
+		out.append(bug_field_rect(view))
+		out.append(Rect2(Vector2(x, BUG_SEND_Y), BUTTON_SIZE))
+		out.append(Rect2(Vector2(x, BUG_SEND_Y + BUTTON_SIZE.y + GAP), BUTTON_SIZE))
+		return out
 	for i in targets(s).size():
 		out.append(Rect2(Vector2(x, FIRST_Y + i * (BUTTON_SIZE.y + GAP)), BUTTON_SIZE))
 	return out
@@ -246,6 +362,8 @@ func label(t: int) -> String:
 		return ERROR_REPORTS_ON if error_reports else ERROR_REPORTS_OFF
 	if t == Target.GOOGLE_SIGN_IN:
 		return GOOGLE_CHANGE if account_linked else GOOGLE_SIGN_IN
+	if t == Target.BUG_CATEGORY:
+		return BUG_CATEGORY % BugReport.category_label(bug_category)
 	if t == Target.CONFIRM_YES and screen == Screen.CONFIRM_TUTORIAL:
 		return TUTORIAL_YES
 	if t == Target.CONFIRM_YES and screen == Screen.CONFIRM_ACCOUNT:
@@ -266,6 +384,8 @@ func head() -> String:
 			return ACCOUNT_TITLE.to_upper()
 		Screen.CONFIRM_ACCOUNT:
 			return ACCOUNT_SWITCH_TEXT
+		Screen.BUG_REPORT:
+			return BUG_TITLE.to_upper()
 	return TITLE.to_upper()
 
 
@@ -286,6 +406,8 @@ static func version_text() -> String:
 ## Wynik dotknięcia przycisku `t`: przełącza ekrany albo wysyła sygnał do gry.
 func activate(t: int) -> void:
 	hint = ""
+	if t != Target.BUG_FIELD:
+		focus_bug_field(false)
 	match t:
 		Target.LANGUAGE:
 			language = (language + 1) % LANGUAGES.size()
@@ -323,6 +445,20 @@ func activate(t: int) -> void:
 			error_reports_changed.emit(error_reports)
 		Target.ACCOUNT_BACK:
 			screen = Screen.SETTINGS
+		Target.BUG_REPORT:
+			screen = Screen.BUG_REPORT
+			hint = BUG_WAIT if bug_busy else BUG_PRIVACY
+		Target.BUG_CATEGORY:
+			bug_category = BugReport.next_category(bug_category)
+			hint = BUG_PRIVACY
+		Target.BUG_FIELD:
+			hint = BUG_PRIVACY
+			focus_bug_field(true)
+		Target.BUG_SEND:
+			_send_bug_report()
+		Target.BUG_BACK:
+			screen = Screen.ACCOUNT
+			hint = _account_note()
 		Target.CONFIRM_YES:
 			if screen == Screen.CONFIRM_ACCOUNT:
 				_answer_switch(true)
@@ -392,8 +528,29 @@ func _draw() -> void:
 	var rects := button_rects(view, screen)
 	var ts := targets(screen)
 	for i in rects.size():
-		Hud.paint_button(self, rects[i], label(ts[i]), _pressed == ts[i], false)
+		if ts[i] == Target.BUG_FIELD:
+			_draw_bug_field(rects[i])
+		else:
+			Hud.paint_button(self, rects[i], label(ts[i]), _pressed == ts[i], false)
 	if not hint.is_empty():
 		PixelFont.draw_centered(self, Rect2(0, rects[-1].end.y + 6, view.x, 10), hint, Palette.THATCH[2])
 	# stopka nad dolnym paskiem HUD-u, który prześwituje przez przyciemnienie
 	PixelFont.draw_centered(self, Rect2(0, view.y - FOOTER_Y, view.x, 10), footer_text(net_state), Palette.WOOD[3])
+
+
+## Pole opisu zgłoszenia: ramka, ostatnie linie tekstu (albo podpowiedź) i licznik znaków pod spodem.
+func _draw_bug_field(r: Rect2) -> void:
+	draw_rect(r, Palette.WOOD[0])
+	# obwódka 1 px z pełnych prostokątów (jak pola w OnboardingPanel)
+	var edge: Color = Palette.THATCH[2] if bug_focused else Palette.WOOD[2]
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), edge)
+	draw_rect(Rect2(r.position + Vector2(0, r.size.y - 1), Vector2(r.size.x, 1)), edge)
+	draw_rect(Rect2(r.position, Vector2(1, r.size.y)), edge)
+	draw_rect(Rect2(r.position + Vector2(r.size.x - 1, 0), Vector2(1, r.size.y)), edge)
+	if bug_text.strip_edges().is_empty() and not bug_focused:
+		PixelFont.draw_text(self, r.position + Vector2(3, 3), BUG_PLACEHOLDER, Palette.WOOD[2])
+	else:
+		var lines := bug_lines(bug_text)
+		for i in lines.size():
+			PixelFont.draw_text(self, r.position + Vector2(3, 3 + i * BUG_LINE_H), lines[i], Palette.INK)
+	PixelFont.draw_right(self, r.end.x, r.end.y + 1, bug_counter(bug_text), Palette.WOOD[3])
