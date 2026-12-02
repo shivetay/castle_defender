@@ -31,6 +31,8 @@ signal siege_pressed
 signal speed_pressed
 signal upgrade_pressed
 signal demolish_pressed
+## Pierwsze dotknięcie Rozbierz (#573): gra pokazuje pytanie, rozbiórka czeka na drugie dotknięcie.
+signal demolish_armed
 signal card_closed
 signal research_pressed
 signal army_pressed
@@ -88,6 +90,8 @@ const RANKING_LABEL := "Ranking"
 const SHOP_LABEL := "Sklep"
 const ARMY_LABEL := "Wojsko"
 const CANCEL_LABEL := "Anuluj"
+## Rozbierz po pierwszym dotknięciu (#573), jak „Na pewno” przy anulowaniu w kolejce.
+const DEMOLISH_CONFIRM_LABEL := "Na pewno"
 ## Przyciski odcinka wału i palisady w trybie budowy (#371).
 const LENGTH_LABELS: Array[String] = ["1 kratka", "2 kratki", "3 kratki"]
 const HORIZONTAL_LABEL := "Poziomo"
@@ -147,6 +151,8 @@ var card_needs_ok := true
 ## Środkowy przycisk: Rozbierz, a dla budynku w kolejce Anuluj.
 var card_cancel := false
 var card_middle_enabled := true
+## Rozbierz czeka na potwierdzenie (#573): drugie dotknięcie rozbiera, każda inna akcja odwołuje.
+var demolish_confirm := false
 ## Karta budynku rekrutacji (z przyciskiem Szkol).
 var card_recruit := false
 ## Karta Dworu (#31): przycisk rekrutacji to Generałowie (z card_recruit).
@@ -408,10 +414,25 @@ func show_card(title: String, status: String, can_upgrade: bool, cancel: bool, m
 	card_can_upgrade = can_upgrade
 	card_cancel = cancel
 	card_middle_enabled = middle_enabled
+	if cancel or not middle_enabled:
+		demolish_confirm = false
 
 
 func hide_card() -> void:
 	card_title = ""
+	demolish_confirm = false
+
+
+## Odwołuje czekającą rozbiórkę (#573), np. po zaznaczeniu innego budynku.
+func cancel_demolish() -> void:
+	demolish_confirm = false
+
+
+## Pytanie na pasku przy pierwszym dotknięciu Rozbierz (#573); `cells` > 1 to odcinek wału lub palisady.
+static func demolish_confirm_text(kind: int, level: int, cells: int) -> String:
+	if cells > 1:
+		return "Rozebrać cały odcinek (%d kratki)? Surowce nie wrócą" % cells
+	return "Rozebrać %s? Surowce nie wrócą" % BuildingTypes.short_name_of(kind, level)
 
 
 func is_card_open() -> bool:
@@ -698,6 +719,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _activate(t: int) -> void:
+	var confirmed := demolish_confirm and t == Target.CARD + CardButton.DEMOLISH
+	demolish_confirm = false
 	if t >= Target.RESOURCE and t < Target.CARD:
 		resource_pressed.emit(t - Target.RESOURCE)
 	elif t >= Target.CARD:
@@ -705,7 +728,12 @@ func _activate(t: int) -> void:
 			CardButton.UPGRADE:
 				upgrade_pressed.emit()
 			CardButton.DEMOLISH:
-				demolish_pressed.emit()
+				# Anuluj budynku w kolejce i nieaktywny przycisk bez potwierdzenia (gra sama odpowiada)
+				if confirmed or card_cancel or not card_middle_enabled:
+					demolish_pressed.emit()
+				else:
+					demolish_confirm = true
+					demolish_armed.emit()
 			CardButton.RECRUIT:
 				recruit_pressed.emit()
 			CardButton.CLOSE:
@@ -894,6 +922,9 @@ func _draw_card(view: Vector2) -> void:
 	for i in rects.size():
 		var button := buttons[i]
 		var label := CANCEL_LABEL if button == CardButton.DEMOLISH and card_cancel else card_label(button)
+		var confirming := button == CardButton.DEMOLISH and demolish_confirm
+		if confirming:
+			label = DEMOLISH_CONFIRM_LABEL
 		if button == CardButton.RECRUIT and card_generals:
 			label = GENERALS_LABEL
 		var disabled := (button == CardButton.UPGRADE and not card_can_upgrade) \
@@ -901,6 +932,8 @@ func _draw_card(view: Vector2) -> void:
 				or (button == CardButton.CHECK and card_check_disabled) \
 				or (button == CardButton.SEAL and card_seal_disabled)
 		_draw_button(rects[i], label, _pressed == Target.CARD + button, disabled)
+		if confirming:
+			CastleView.draw_frame(self, Rect2i(rects[i]), Palette.ACCENT)
 
 
 ## Ikona 7×7 dołem na linii bazowej liter, obok liczba. Pełny magazyn świeci kolorem strzechy.
