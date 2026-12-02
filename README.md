@@ -182,7 +182,7 @@ w sekcji „Następny etap”.
   (III, po O5 i O6) i O10 Fosa wodna (III, po O3 i O6); bada je Dwór. Działają O5 i O6: obrońca na stanowisku
   (mur, wieża, Kopiec, donżon) dostaje od strzał 60% obrażeń, z O5 54%, z O6 45%, z obiema 40%
   (`Battle.station_arrow_damage`, `BattleConfig.O5_WALL_ARROW_PERCENT` / `O6_WALL_ARROW_PERCENT`, tymczasowe).
-  Efekty O7–O9 wejdą w ich ticketach (O10 niżej). Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
+  Efekty O7 i O9 wejdą w ich ticketach (O8 i O10 niżej). Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
   Migracja `defense_techs_age_three` powtarza drzewko, koszt i czas epoki III na serwerze.
 - **Fosa wodna** (#446, #103 PR 6 z 9, ADR 0037, liczby tymczasowe): odcinek 1×1 w Umocnieniach (za Fosą suchą),
   od III.1 po O10, ulepszany do III.5, stoi wszędzie. Taran atakującego jej nie przejedzie (jego siatka dróg ma
@@ -193,6 +193,15 @@ w sekcji „Następny etap”.
   jak umocnienia (III.1 ok. 53 min). Rysunek z wody i wapienia ma skarpę od strony bez sąsiedniej fosy (maska
   N/E/S/W, łączy się z fosą wodną i suchą), inny na każdym poziomie i w 4 stanach. Migracja `water_moat` uczy serwer
   rodzaju 39.
+- **Baszta okrągła** (#444, #103 PR 4 z 9, liczby tymczasowe): baszta 2×2 w Umocnieniach (za Wieżą), od III.1 po O8,
+  ulepszana do III.5. Stoi w linii muru jak Baszta czworoboczna (`BuildingTypes.is_tower`: zastępuje odcinki muru,
+  łączy się z nimi, stanowiska strzelców +2 zasięgu, Kopiec, doktryna Murów), jest z kamienia i ma wytrzymałość ×300%
+  (czworoboczna ×250%). Strzela jak czworoboczna (6 obrażeń, zasięg 6), ale bez martwego pola: bez celu z priorytetu
+  gracza bierze najpierw najbliższego wroga pod murem, czyli na kratce stykającej się bokiem albo po skosie z żywym
+  murem, bramą albo basztą (`Battle.under_wall`: górnicy, piechota przy drabinie i Wieży oblężniczej, Taran). Koszt
+  III.1 4160/1920/1280 (Dr/Ka/Ży), czas jak Baszta (III.1 9 h 10 min, III.5 22,5 h). Liczy się do Siły celu PvP.
+  Rysunek z wapienia na planie koła, z pomostem, blankami i stożkowym dachem, inny na każdym poziomie i w 4 stanach.
+  Migracja `round_tower` uczy serwer rodzaju 41 (koszt, czas, O8, poziomy od 11, siła umocnień).
 - **Miejsca kolejki budowy za złoto i Dom kasztelana** (#447, #103 PR 7 z 9, ADR 0042, liczby tymczasowe): przycisk
   z ceną w ekranie Kolejka (zakładka Budynki) kupuje od razu jedno miejsce czekające. Pierwsze kosztuje 100 zł,
   każde kolejne 25% więcej (100, 125, 156, 195), najwyżej 4, czyli kolejka rośnie z 4 do 8 zleceń. Działa od epoki I,
@@ -1284,8 +1293,8 @@ Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_thr
 (29.11.2026, za zgodą właścicielki): serwer zna O5–O10 oraz koszt i czas badań epoki III (wcześniej przyjąłby
 badanie epoki III od ręki). Starszy klient nie bada O5–O10, więc jego zapisy przechodzą jak dotąd. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
 `sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O7 Brona,
-O8 Baszta okrągła, O9 Machikuły, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446,
-niżej).
+O9 Machikuły, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446, i O8 Baszta
+okrągła, #444, niżej).
 Manewry Osłona i Fałszywy atak oraz zadania Rezerwa i Odwrót do donżonu (#106, ADR 0030) są w kodzie. Migracja
 `manoeuvres_age_three` (manewry 0..8 z kluczem `escort`, zadania obrony 0..9, A11/O26/O27 w drzewku) jest na projekcie
 `castle_defender` (29.11.2026, za zgodą właścicielki). Obecny klient ma dla manewrów 0–6 te same reguły, więc jego
@@ -1318,6 +1327,9 @@ Wydanie dostaje nowy `sim_version`.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
+Baszta okrągła (#444) jest w kodzie. Migrację `round_tower` wgrywa właścicielka przed wydaniem klienta z #444 (nowy
+klient zapisuje budynek 41; bez migracji serwer liczyłby mu koszt i czas 0, bez wymogu O8 i bez siły umocnień).
+Starszy klient działa dalej. Baszta zmienia bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
 Miejsca kolejki za złoto (#447, ADR 0042) są w kodzie. Migracja `queue_slots` jest na projekcie `castle_defender`
 (1.12.2026, za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać `queue.extra_slots`;
 starszy klient działa dalej.
