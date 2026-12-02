@@ -1,9 +1,9 @@
 class_name ResultPanel
 extends Node2D
-## Okno wyniku ataku (#99) na środku ekranu: tytuł, 3 gwiazdki (zdobyte złote, brakujące ciemne),
-## procent zniszczeń, które warunki gwiazdek spełniono, łup (np. „50 Dr 50 Ka”), polegli i odblokowany
+## Okno wyniku ataku (#99) na środku ekranu: tytuł, 3 cele jako skrzyżowane miecze (#580; zdobyte złote,
+## brakujące ciemne), procent zniszczeń, które cele spełniono, łup (np. „50 Dr 50 Ka”), polegli i odblokowany
 ## zamek. Dalej zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
-## Raport obrony (#29, po powtórce): ten sam układ z perspektywy obrońcy, czyli gwiazdki atakującego,
+## Raport obrony (#29, po powtórce): ten sam układ z perspektywy obrońcy, czyli miecze atakującego,
 ## stracony łup z serwera i przycisk Do obrony, który od razu otwiera ustawienia obrony.
 @warning_ignore_start("integer_division")
 
@@ -17,11 +17,15 @@ const CLOSE_LABEL := "Dalej"
 const DEFENSE_WIN_TITLE := "Wróg zdobył zamek"
 const DEFENSE_LOSS_TITLE := "Obrona udana"
 const DEFENSE_LABEL := "Do obrony"
-## Gwiazdka 9×7: '#' to piksel gwiazdki.
-const STAR: Array[String] = ["....#....", "...###...", "#########", ".#######.", "..#####..", ".###.###.",
-		"##.....##"]
-const STAR_W := 9
-const STAR_GAP := 6
+## Skrzyżowane miecze 9×9 za każdy cel (#580): ostrza od górnych rogów krzyżują się na środku, niżej
+## jelce, rękojeści i głowice w dolnych rogach. '#' to piksel miecza.
+const SWORDS: Array[String] = ["#.......#", ".#.....#.", "..#...#..", "...#.#...", "....#....", ".#.#.#.#.",
+		"..#...#..", ".#.#.#.#.", "#.......#"]
+const SWORDS_W := 9
+const SWORDS_H := 9
+const SWORDS_GAP := 6
+## Odstęp mieczy od górnej krawędzi okna (pod tytułem, nad liniami od y + 30).
+const ICON_Y := 18
 
 var result: BattleResult
 ## Łup, który faktycznie wszedł do magazynu (po limicie).
@@ -73,7 +77,7 @@ static func title(r: BattleResult, as_defender: bool) -> String:
 	return WIN_TITLE if r.won else LOSS_TITLE
 
 
-## Linie pod gwiazdkami: [tekst, kolor]. U obrońcy (`as_defender`) gwiazdki atakującego są złe (akcent),
+## Linie pod mieczami: [tekst, kolor]. U obrońcy (`as_defender`) cele atakującego są złe (akcent),
 ## a łup to to, co stracił.
 static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String,
 		as_defender: bool = false) -> Array:
@@ -130,10 +134,10 @@ func _draw() -> void:
 	var good := result.won != defender
 	PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 5, p.size.x, 10),
 			title(result, defender), Palette.THATCH[2] if good else Palette.ACCENT)
-	var stars_w := 3 * STAR_W + 2 * STAR_GAP
-	var x0 := int(p.get_center().x) - stars_w / 2
+	var icons_w := 3 * SWORDS_W + 2 * SWORDS_GAP
+	var x0 := int(p.get_center().x) - icons_w / 2
 	for i in 3:
-		_draw_star(Vector2i(x0 + i * (STAR_W + STAR_GAP), int(p.position.y) + 18), result.stars[i])
+		_draw_swords(Vector2i(x0 + i * (SWORDS_W + SWORDS_GAP), int(p.position.y) + ICON_Y), result.stars[i])
 	var y := p.position.y + 30
 	for line: Array in lines(result, got, fallen, unlock_text, defender):
 		PixelFont.draw_centered(self, Rect2(p.position.x, y, p.size.x, 10), line[0] as String, line[1] as Color)
@@ -141,9 +145,9 @@ func _draw() -> void:
 	Hud.paint_button(self, close_rect(view), DEFENSE_LABEL if defender else CLOSE_LABEL, _pressed, false)
 
 
-func _draw_star(at: Vector2i, on: bool) -> void:
+func _draw_swords(at: Vector2i, on: bool) -> void:
 	var col: Color = Palette.THATCH[2] if on else Palette.WOOD[0]
-	for y in STAR.size():
-		for x in STAR_W:
-			if STAR[y][x] == "#":
+	for y in SWORDS_H:
+		for x in SWORDS_W:
+			if SWORDS[y][x] == "#":
 				draw_rect(Rect2(at.x + x, at.y + y, 1, 1), col)
