@@ -155,7 +155,7 @@ func apply_launch(launch: Dictionary) -> bool:
 	server_losses = launch.get("server_losses") == true
 	defender_generals = state.generals
 	_age = state.grid.age()
-	defender_ids = state.recruitment.battle_ids()
+	defender_ids = state.recruitment.defense_ids()
 	stash = stash_of(castle as Dictionary)
 	defender_goods = state.goods
 	var t := BotCastle.new()
@@ -164,7 +164,7 @@ func apply_launch(launch: Dictionary) -> bool:
 	t.grid = state.grid
 	t.objective = state.grid.keep_id()
 	t.spawn = BotCastle.edge_road(state.grid.terrain)
-	t.defenders = state.recruitment.battle_squads()
+	t.defenders = state.recruitment.defense_squads()
 	target = t
 	return true
 

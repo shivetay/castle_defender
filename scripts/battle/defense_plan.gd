@@ -157,7 +157,7 @@ func garrison_fits(squad_id: int, recruitment: Recruitment, grid: BuildGrid) -> 
 	return garrison_units(recruitment) + need <= RecruitmentConfig.garrison_capacity(grid)
 
 
-## Oddziały z `ids` (Recruitment.battle_ids()) i `squads` ([rodzaj, liczba] w tej samej kolejności),
+## Oddziały z `ids` (Recruitment.defense_ids()) i `squads` ([rodzaj, liczba] w tej samej kolejności),
 ## które w bitwie są garnizonem z premią (#81): z zadaniem Garnizon Dworu, w kolejności armii, dopóki
 ## suma ich jednostek mieści się w pojemności Dworu. Przycina zapis spoza gry (kopia zamku z serwera),
 ## więc garnizon nigdy nie jest większy niż Dwór. Bez `grid` (testy, podgląd) nikt nie ma premii.
@@ -221,15 +221,18 @@ func next_commander(generals: Generals, attack_kind: int = -1) -> int:
 	return commander
 
 
-## Usuwa zadania oddziałów, których nie ma już w armii (rozwiązane po stratach, #164).
+## Usuwa zadania oddziałów, których nie ma już w armii (rozwiązane po stratach, #164), i oddziałów,
+## które nie bronią zamku (#648, UnitTypes.in_defense): dawny Garnizon Dworu Tarana trzymałby go w domu
+## przy ataku, a na ekranie Obrona nie da się go już zmienić.
 func prune(recruitment: Recruitment) -> void:
 	for id: int in orders.keys():
-		if recruitment.squad(id) == null:
+		var s := recruitment.squad(id)
+		if s == null or not UnitTypes.in_defense(s.unit):
 			orders.erase(id)
 
 
-## Zadania oddziałów bitwy w kolejności `ids` (Recruitment.battle_ids()); null to oddział przy
-## donżonie, a zadanie Garnizon Dworu (bez miejsca) to garnizon z premią (battle_garrison, #81). Z `squads` (Recruitment.battle_squads(), ta sama kolejność) i `grid` oddział bez
+## Zadania oddziałów bitwy w kolejności `ids` (Recruitment.defense_ids()); null to oddział przy
+## donżonie, a zadanie Garnizon Dworu (bez miejsca) to garnizon z premią (battle_garrison, #81). Z `squads` (Recruitment.defense_squads(), ta sama kolejność) i `grid` oddział bez
 ## ustawionego zadania dostaje zadanie domyślne swojej klasy (default_order); bez nich zostaje przy
 ## donżonie. Patrol bez punktów trasy (sam start) to jeszcze nie pętla, więc idzie do bitwy jako
 ## Obrona odcinka na swoim miejscu (review #181). Lista idzie do Battle.create_squads (kopie: bitwa

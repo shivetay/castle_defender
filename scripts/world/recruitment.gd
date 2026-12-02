@@ -143,6 +143,50 @@ func battle_ids(skip: Array[int] = []) -> Array[int]:
 	return out
 
 
+## Oddziały ataku (#648): battle_squads(skip) bez jednostek spoza ataku (UnitTypes.in_attack, zwiad).
+## `skip` to garnizon Dworu (#81). Kolejność i id jak w attack_ids(skip).
+func attack_squads(skip: Array[int] = []) -> Array:
+	var out: Array = []
+	for s in _context_squads(skip, true):
+		out.append([s.unit, s.count])
+	return out
+
+
+## Id oddziałów z attack_squads(skip), w tej samej kolejności.
+func attack_ids(skip: Array[int] = []) -> Array[int]:
+	var out: Array[int] = []
+	for s in _context_squads(skip, true):
+		out.append(s.id)
+	return out
+
+
+## Oddziały obrony (#648): battle_squads() bez jednostek, które nie bronią zamku (UnitTypes.in_defense).
+## Tę listę dostaje ekran Obrona, fala PvE i obrona w ataku PvP, także na serwerze (weryfikator).
+func defense_squads() -> Array:
+	var out: Array = []
+	for s in _context_squads([], false):
+		out.append([s.unit, s.count])
+	return out
+
+
+## Id oddziałów z defense_squads(), w tej samej kolejności.
+func defense_ids() -> Array[int]:
+	var out: Array[int] = []
+	for s in _context_squads([], false):
+		out.append(s.id)
+	return out
+
+
+func _context_squads(skip: Array[int], attack: bool) -> Array[Squad]:
+	var out: Array[Squad] = []
+	for s in squads:
+		if s.count <= 0 or skip.has(s.id):
+			continue
+		if UnitTypes.in_attack(s.unit) if attack else UnitTypes.in_defense(s.unit):
+			out.append(s)
+	return out
+
+
 ## Straty po bitwie (#164): oddział `ids[i]` zostaje z `alive[i]` jednostkami. Polegli znikają
 ## z armii razem ze swoim wyposażeniem (Jeździec z koniem), ocalali zostają w oddziale ze swoim.
 ## Pusty oddział bez nikogo w szkoleniu znika. Zwraca, ilu poległo.
