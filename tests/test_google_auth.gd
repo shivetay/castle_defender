@@ -82,6 +82,26 @@ func test_plugin_errors_and_messages() -> bool:
 	return true
 
 
+## Wtyczka wysyła `kod|szczegół`: wynik z kodu, szczegół oczyszczony, krótki kod w komunikacie (#292).
+func test_plugin_error_detail() -> bool:
+	assert_eq(GoogleAuth.result_from_plugin("canceled|TYPE_USER_CANCELED 16"), R.CANCELED, "kod przed |")
+	assert_eq(GoogleAuth.detail_from_plugin("canceled|TYPE_USER_CANCELED 16"), "TYPE_USER_CANCELED 16", "szczegół")
+	assert_eq(GoogleAuth.detail_from_plugin("canceled"), "", "stara wtyczka bez szczegółu")
+	assert_eq(GoogleAuth.detail_from_plugin("error|a@b.pl <x>"), "abpl x", "tylko litery, cyfry, _ i spacje")
+	assert_eq(GoogleAuth.detail_from_plugin("error|" + "A".repeat(100)).length(), GoogleAuth.DETAIL_MAX, "limit")
+	assert_eq(GoogleAuth.short_detail("TYPE_USER_CANCELED 16"), "16", "numer statusu Usług Google Play")
+	assert_eq(GoogleAuth.short_detail("TYPE_USER_CANCELED"), "USER_CANCELE", "typ bez TYPE_, przycięty")
+	assert_eq(GoogleAuth.short_detail(""), "", "bez szczegółu")
+	assert_eq(GoogleAuth.message_with_detail(R.CANCELED, "TYPE_USER_CANCELED 28444"),
+			"Logowanie anulowane (28444)", "komunikat z kodem")
+	assert_eq(GoogleAuth.message_with_detail(R.CANCELED, ""), "Logowanie anulowane", "bez kodu jak dotąd")
+	var worst := "W".repeat(GoogleAuth.SHORT_MAX)
+	for r: int in R.values():
+		var text := GoogleAuth.message_with_detail(r, worst)
+		assert_true(PixelFont.text_width(text) <= 320 - 2 * Hud.CORNER_INSET, "„%s” mieści się na 320 px" % text)
+	return true
+
+
 func test_web_client_id_from_config() -> bool:
 	var c := SupabaseConfig.parse(JSON.stringify({"url": URL, "publishable_key": KEY,
 			"google_web_client_id": " 123-abc.apps.googleusercontent.com "}))

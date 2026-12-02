@@ -188,6 +188,8 @@ func test_account_screen() -> bool:
 	m.show_google_result(GoogleAuth.Result.CANCELED, false)
 	assert_true(not m.google_busy, "po odpowiedzi znowu można")
 	assert_eq(m.hint, GoogleAuth.message(GoogleAuth.Result.CANCELED), "komunikat")
+	m.show_google_result(GoogleAuth.Result.CANCELED, false, "TYPE_USER_CANCELED 16")
+	assert_eq(m.hint, "Logowanie anulowane (16)", "komunikat z kodem błędu z wtyczki")
 	m.show_google_result(GoogleAuth.Result.LINKED, true)
 	assert_eq(m.label(T.GOOGLE_SIGN_IN), SettingsPanel.GOOGLE_CHANGE, "po połączeniu: zmiana konta")
 	m.activate(T.ACCOUNT_BACK)
