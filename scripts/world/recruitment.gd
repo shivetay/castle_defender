@@ -159,7 +159,7 @@ func apply_losses(ids: Array[int], alive: Array[int]) -> int:
 	return fallen
 
 
-## Ranni po bitwie (#108, ADR 0056): ocalali `alive` (jak dla apply_losses) powiększeni w każdym oddziale
+## Ranni po bitwie (#108, ADR 0057): ocalali `alive` (jak dla apply_losses) powiększeni w każdym oddziale
 ## o rannych, którzy wracają, czyli wounded_back(polegli oddziału, `percent`). Liczy się przed stratami, bo
 ## potrzebuje liczebności oddziałów z chwili bitwy. Nieznany oddział zostaje bez zmian. Zwiad tego nie woła.
 func with_wounded(ids: Array[int], alive: Array[int], percent: int) -> Array[int]:

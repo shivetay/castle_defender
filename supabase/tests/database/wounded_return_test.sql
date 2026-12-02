@@ -1,4 +1,4 @@
--- Testy rannych po bitwie (#108, ADR 0056), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy rannych po bitwie (#108, ADR 0057), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: procent z tabeli technologii (U2: 10, bez U2: 0, zły zapis badań: 0) trafia przy starcie ataku do
 -- `attacks.attacker_wounded_pct` z kopii zamku na serwerze; przy stratach od serwera (#427) w castle_army_pending
 -- czekają polegli po leczeniu, zaokrąglonym w dół osobno w każdym oddziale (shadow: z wyniku telefonu, enforce:

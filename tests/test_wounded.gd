@@ -1,11 +1,11 @@
 extends TestCase
-## Ranni po bitwie (#108, ADR 0056): U2 Zielarstwo zwraca do oddziału 10% poległych, zaokrąglone w dół osobno
+## Ranni po bitwie (#108, ADR 0057): U2 Zielarstwo zwraca do oddziału 10% poległych, zaokrąglone w dół osobno
 ## w każdym oddziale. Działa po ataku (bot, PvP) i po obronie przed falą, przy stratach od serwera (#427) `held`
 ## to polegli po leczeniu; zwiad nie leczy. Liczby z tabeli w grze i w migracji serwera muszą się zgadzać.
 
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
-const MIGRATION := "res://supabase/migrations/20261202160000_wounded_return.sql"
+const MIGRATION := "res://supabase/migrations/20261202170000_wounded_return.sql"
 const ATTACK := "00000000-0000-0000-0000-0000000108a1"
 const T0 := 1_700_000_000_000
 const VIEW := Vector2(320, 180)

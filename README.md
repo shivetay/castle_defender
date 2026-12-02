@@ -214,7 +214,7 @@ w sekcji „Następny etap”.
   a także U2 Zielarstwo (I) i U3 Wiara (II, po U1). Efekty (budynki, jednostki, żelazo, morale) wejdą
   w osobnych ticketach. U2 działa od #108 (niżej). Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
   Migracja `iron_techs_age_three` powtarza drzewko na serwerze.
-- **Ranni po bitwie** (#108, ADR 0056): z U2 Zielarstwo po ataku (bot, PvP) i obronie przed falą 10% poległych
+- **Ranni po bitwie** (#108, ADR 0057): z U2 Zielarstwo po ataku (bot, PvP) i obronie przed falą 10% poległych
   wraca do swojego oddziału, zaokrąglone w dół osobno w każdym oddziale (4 polegli → 0, 10 → 1). Zwiad nie leczy.
   Okno wyniku ataku pokazuje „Ranni wrócili: N”. Przy stratach od serwera (#427) leczenie liczy serwer z procentu
   zapisanego przy starcie ataku (`attacks.attacker_wounded_pct`, migracja `wounded_return`, jeszcze niewgrana).

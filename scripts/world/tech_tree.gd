@@ -133,7 +133,7 @@ const PRODUCTION_BONUS := {
 	"G2": [EconomyConfig.Res.FOOD, 15],
 }
 
-## Ranni po bitwie (#108, ADR 0056): kod → procent poległych, którzy wracają do swojego oddziału (zaokrąglony
+## Ranni po bitwie (#108, ADR 0057): kod → procent poległych, którzy wracają do swojego oddziału (zaokrąglony
 ## w dół osobno w każdym oddziale, Recruitment.with_wounded). Gdy gracz ma kilka takich technologii, liczy się
 ## najwyższy procent (Research.wounded_percent), bez sumowania. Serwer ma tę samą tabelę (private.wounded_percent).
 const WOUNDED_PERCENT := {"U2": 10}

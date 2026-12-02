@@ -24,6 +24,7 @@ Klient sieciowy PvP (Supabase). W kliencie **tylko** klucz publishable/`anon` �
 | `wave_report.gd` | Fala PvE na serwerze (#288, `pve_wave`): start i wynik, kolejność odpowiedzi, ponowienia; nagrodę daje tylko serwer |
 | `target_search.gd` | Dobór przeciwnika (#24): odpowiedź `find_targets`, czyszczenie danych, uzupełnianie botami do 3 celów |
 | `error_reports.gd`, `error_logger.gd` | Raporty błędów z gry (#500, ADR 0048): `ErrorLogger` (podpięty przez `OS.add_logger`, Mutex) zbiera błędy skryptów, silnika i shaderów do kolejki `ErrorReports` (deduplikacja z licznikiem, 50 wpisów, paczki po 20, czyszczenie JWT/e-maili/ścieżek); paczki do Edge Function `client_errors` wysyła `SupabaseClient` co 60 s i przy `flush()` |
+| `bug_report.gd` | Zgłoszenia błędów od graczy (#452, ADR 0056): kontrakt RPC `submit_bug_report` (opis 10–500 znaków, kategoria, wersja, platforma, język, tryb), wynik odpowiedzi (limit `rate_limited`, brak sieci, odmowa) i komunikaty formularza w Ustawieniach; wysyłkę robi `SupabaseClient.send_bug_report`, bez kolejki |
 | `feature_flags.gd` | Flagi z panelu admina (#280, ADR 0021): `public.feature_flags` tylko do odczytu, okno na czasie serwera (nagłówek `Date`), cache `user://feature_flags.json`, domyślnie `feature.*` włączone, reszta wyłączona; `SupabaseClient.is_feature_active(key)` |
 | `client_version.gd` | Wymuszenie aktualizacji (#336): kod wersji, polityka `client_version_policy` z serwera i z `user://version_policy.json`, komunikat raz na 24 h, blokada; nagłówek `X-Client-Version` w każdym zapytaniu |
 

@@ -1,4 +1,4 @@
-# ADR 0056: Ranni po bitwie (U2 Zielarstwo)
+# ADR 0057: Ranni po bitwie (U2 Zielarstwo)
 
 - **Status:** przyjęty
 - **Data:** 2026-12-02
@@ -49,7 +49,7 @@ więcej poległych, niż telefon trzyma w `held`, i różnica zniknęłaby z odd
 
 - Gra: `TechTree.WOUNDED_PERCENT`, `Research.wounded_percent`, `Recruitment.with_wounded` / `wounded_back` /
   `returned`; `main.gd` leczy przed stratami po ataku i fali; okno wyniku pokazuje rannych.
-- Serwer: migracja `20261202160000_wounded_return.sql` (kolumna `attacks.attacker_wounded_pct` bez grantu dla
+- Serwer: migracja `20261202170000_wounded_return.sql` (kolumna `attacks.attacker_wounded_pct` bez grantu dla
   klienta, `private.wounded_percent`, nowe ciało `private.attacks_army_losses`). Brak nowych danych osobowych:
   jedna liczba z badań gracza, kasowana z atakiem.
 - Gdy badanie U2 skończy się w trakcie bitwy, telefon (badania z końca bitwy) i serwer (badania ze startu) mogą
