@@ -8,5 +8,10 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    # gradle/actions v6+ ma zamknięty komponent cache na osobnej licencji (Terms of Use Gradle).
+    # Zostajemy na v5 (MIT); zmiana wymaga zgody właścicielki.
+    ignore:
+      - dependency-name: "gradle/actions"
+        versions: [">= 6"]
     commit-message:
       prefix: "CI"
