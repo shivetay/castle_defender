@@ -97,6 +97,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
+| `20261202180000_chapel` | #391 | Kapliczka (rodzaj 42, U1) i Kaplica (poziom 6+, U3); wgrać przed wydaniem klienta z #391, za zgodą właścicielki |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
