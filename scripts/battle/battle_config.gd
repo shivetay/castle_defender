@@ -75,6 +75,10 @@ const WALL_ARROW_PERCENT := 60
 ## (60% → ×90/100 → ×75/100, dzielenie całkowite): 60%, z O5 54%, z O6 45%, z obiema 40%. TYMCZASOWE.
 const O5_WALL_ARROW_PERCENT := 90
 const O6_WALL_ARROW_PERCENT := 75
+## O7 Brona i most zwodzony (#443, ADR 0057): Brama obrońcy od tego poziomu (Brama z broną), która pierwszy raz w bitwie
+## spada do 0 HP, nie pada, tylko opada brona i brama wraca z tylu procent swojego max HP. Raz na bitwę. TYMCZASOWE.
+const O7_MIN_GATE_LEVEL := 11
+const O7_PORTCULLIS_HP_PERCENT := 50
 ## Wypad konnicy (#20): rusza, gdy atakujący podejdzie na tyle kratek do bramy, i bije wrogów najwyżej
 ## tyle kratek od niej (potem wraca za bramę). TYMCZASOWE.
 const SORTIE_TRIGGER := 2

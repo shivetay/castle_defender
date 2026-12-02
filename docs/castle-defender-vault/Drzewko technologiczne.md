@@ -99,7 +99,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O4 | Częstokół | II | budynek Częstokół | O3 |
 | O5 | Hurdycje | II | drewniane ganki: obrońca na stanowisku (mur, wieża, Kopiec, donżon) −10% obrażeń od strzał (60% → 54%, #442) | O1 |
 | O6 | Blanki i krenelaż | III | obrońca na stanowisku −25% obrażeń od strzał; mnoży się po O5 (60% → 45%, z O5 40%, #442; Mur kurtynowy jest od poziomu 11 bez technologii, [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11\|ADR 0026]]) | G6 |
-| O7 | Brona i most zwodzony | III | nowa brama, zamyka się podczas ataku | O6 |
+| O7 | Brona i most zwodzony | III | Brama z broną: po wyłamaniu opada brona (+50% HP), raz ([[ADR/0057-brona-opada-po-wylamaniu-bramy\|ADR 0057]]) | O6 |
 | O8 | Baszta okrągła | III | budynek Baszta okrągła (#444): odporniejsza, najpierw bije wroga pod murem | O6 |
 | O9 | Machikuły | III | smoła i kamienie pod murem | O5, O6 |
 | O10 | Fosa wodna | III | budynek Fosa wodna: Taran jej nie przejedzie, piechota idzie wpław ([[ADR/0037-fosa-wodna-zatrzymuje-taran\|ADR 0037]]) | O3, O6 |
