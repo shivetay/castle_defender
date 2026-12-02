@@ -3,6 +3,7 @@
 - **Status:** przyjęty
 - **Data:** 2026-11-26
 - **Issue:** #308
+- **Zmieniony przez:** [[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]] (poziom 3 w epoce III i zamiana perka; bez kolejnych miejsc)
 
 ## Kontekst
 

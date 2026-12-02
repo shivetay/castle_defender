@@ -102,11 +102,13 @@ func loot_percent() -> int:
 
 ## Liczy łup z zamku `i`: z niechronionej części skarbca LOOT_PERCENT × loot_percent(), więc przegrana
 ## nic nie daje; `repeat` (zamek był już zdobyty) daje REPEAT_PERCENT tego. `doctrine`: doktryna zamku
-## atakującego (#107); Kupiecka daje +10% złota (CastleDoctrine.reward_gold, jak `end_attack`).
-func compute_loot(i: int, repeat: bool, doctrine: int = CastleDoctrine.Doctrine.NONE) -> void:
+## atakującego (#107); Kupiecka daje +10% złota (CastleDoctrine.reward_gold, jak `end_attack`). `ruler_perk`:
+## perk władcy atakującego; Kupiec (#39) daje +10% złota przed doktryną (RulerPerks.reward_gold).
+func compute_loot(i: int, repeat: bool, doctrine: int = CastleDoctrine.Doctrine.NONE,
+		ruler_perk: int = RulerPerks.Perk.NONE) -> void:
 	_loot_from(stash(i), repeat)
 	var gold := EconomyConfig.Res.GOLD
-	loot[gold] = CastleDoctrine.reward_gold(loot[gold], doctrine)
+	loot[gold] = CastleDoctrine.reward_gold(RulerPerks.reward_gold(loot[gold], ruler_perk), doctrine)
 
 
 ## Łup z zamku gracza (#25): `amounts` to jego zapasy (z kopii zamku z `start_attack`), w kolejności

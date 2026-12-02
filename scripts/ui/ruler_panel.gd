@@ -1,8 +1,9 @@
 class_name RulerPanel
 extends Node2D
 ## Władca i jego perki (#32, #308) po dotknięciu portretu w HUD-zie, na przyciemnionym zamku: gracz, zamek,
-## perk wrodzony władcy, perk z technologii, który teraz działa, i 4 linie perków z technologiami
-## kolejnych poziomów. Perka nie wybiera się tu z listy: odblokowuje go badanie (RulerPerks), więc wiersze
+## perk wrodzony władcy, perk z technologii, który teraz działa, 4 linie perków z technologiami
+## kolejnych poziomów i wiersz zamiany perka (#39: S14 > A63 / O29, za 500 zł przy perku z linii). Perka
+## nie wybiera się tu z listy: odblokowuje go badanie (RulerPerks), więc wiersze
 ## linii tylko pokazują stan (wybrana, zablokowana, do zbadania). Dotyk obsługują Poczta (#411, ze zwojem, gdy są
 ## nowe wiadomości) i Zamknij.
 
@@ -24,6 +25,10 @@ const NO_TECH_PERK := "brak"
 const HINT_LINE := "Zbadaj 1 linię w Badaniach, na stałe"
 const CHOSEN := "wybrana"
 const LOCKED := "zablokowana"
+const SWAPPED := "zamieniona"
+## Wiersz zamiany perka (#39): technologia S14 i perki zamiany.
+const SWAP_NAME := "Zamiana"
+const SWAP_PRICE := "%d zł"
 
 var ruler_name := ""
 var player_line := ""
@@ -57,7 +62,12 @@ static func line_rect(view: Vector2, i: int) -> Rect2:
 
 
 static func close_rect(view: Vector2) -> Rect2:
-	return Rect2(Vector2(floorf(view.x / 2.0) + 2, ROW_Y + RulerPerks.LINES.size() * (ROW_H + GAP) + 4), BUTTON_SIZE)
+	return Rect2(Vector2(floorf(view.x / 2.0) + 2, ROW_Y + row_count() * (ROW_H + GAP) + 4), BUTTON_SIZE)
+
+
+## Wiersze: 4 linie i wiersz zamiany.
+static func row_count() -> int:
+	return RulerPerks.LINES.size() + 1
 
 
 ## Poczta (#411) na lewo od Zamknij.
@@ -78,15 +88,43 @@ static func effect_line(r: Research, castle_age: int) -> String:
 	return RulerPerks.DESC[p] if RulerPerks.is_known(p) else HINT_LINE
 
 
-## Napis wiersza linii `line`: nazwa, kody technologii poziomów i stan, np. „Zdobywca A60 > A61: wybrana”.
+## Napis wiersza `line`: nazwa linii, kody technologii poziomów i stan, np. „Zdobywca A60 > A61 > A62: wybrana”.
+## Wiersz za liniami (line = LINES.size()) to zamiana perka: „Zamiana S14 > A63 / O29” z wybranym perkiem
+## albo ceną zamiany, gdy zamek ma już perk z linii.
 static func row_label(r: Research, line: int) -> String:
+	var done: Dictionary = r.done if r != null else {}
+	var active := r.active if r != null else ""
+	var chosen := RulerPerks.chosen_line(done, active)
+	var swap := RulerPerks.chosen_swap(done, active)
+	if line >= RulerPerks.LINES.size():
+		var swap_text := "%s %s > %s" % [SWAP_NAME, RulerPerks.SWAP_TECH, " / ".join(RulerPerks.SWAP_CODES)]
+		if swap >= 0:
+			return "%s: %s" % [swap_text, RulerPerks.SWAP_CODES[swap]]
+		if chosen != -1:
+			return "%s: %s" % [swap_text, SWAP_PRICE % RulerPerks.SWAP_GOLD]
+		return swap_text
 	var text := "%s %s" % [RulerPerks.LINE_NAMES[line], " > ".join(RulerPerks.LINES[line] as Array)]
-	var chosen := RulerPerks.chosen_line(r.done, r.active) if r != null else -1
 	if chosen == line:
-		return "%s: %s" % [text, CHOSEN]
-	if chosen != -1:
+		return "%s: %s" % [text, SWAPPED if swap != -1 else CHOSEN]
+	if chosen != -1 or swap != -1:
 		return "%s: %s" % [text, LOCKED]
 	return text
+
+
+## Czy wiersz `line` to wybrana linia albo wybrany perk zamiany (podświetlony).
+static func row_chosen(r: Research, line: int) -> bool:
+	var swap := RulerPerks.chosen_swap(r.done, r.active)
+	if line >= RulerPerks.LINES.size():
+		return swap >= 0
+	return swap == -1 and RulerPerks.chosen_line(r.done, r.active) == line
+
+
+## Czy wiersz `line` jest zablokowany (przyciemniony): inna linia albo zamiana zamiast linii.
+static func row_locked(r: Research, line: int) -> bool:
+	if line >= RulerPerks.LINES.size():
+		return RulerPerks.chosen_swap(r.done, r.active) == -2
+	return not row_chosen(r, line) and (RulerPerks.chosen_line(r.done, r.active) != -1
+			or RulerPerks.chosen_swap(r.done, r.active) != -1)
 
 
 func target_at(p: Vector2, view: Vector2) -> int:
@@ -145,10 +183,9 @@ func _draw() -> void:
 	PixelFont.draw_text(self, Vector2(left, 30), PixelFont._fit(INNATE_LINE % innate_text, w), Palette.INK)
 	PixelFont.draw_text(self, Vector2(left, 38), PixelFont._fit(tech_line(research, age), w), Palette.INK)
 	PixelFont.draw_text(self, Vector2(left, 46), PixelFont._fit(effect_line(research, age), w), Palette.WOOD[3])
-	var chosen := RulerPerks.chosen_line(research.done, research.active)
-	for i in RulerPerks.LINES.size():
+	for i in row_count():
 		var label := PixelFont._fit(row_label(research, i), w - 4)
-		Hud.paint_button(self, line_rect(view, i), label, chosen == i, chosen != -1 and chosen != i)
+		Hud.paint_button(self, line_rect(view, i), label, row_chosen(research, i), row_locked(research, i))
 	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == Target.CLOSE, false)
 	var mail := mail_rect(view)
 	Hud.paint_button(self, mail, MAIL_LABEL, _pressed == Target.MAIL, false)

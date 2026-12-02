@@ -1370,7 +1370,7 @@ func _update_battle() -> void:
 	# literał `[]` w trójargumentowym `if` jest nietypowany i nie da się go przypisać do Array[int]
 	var reward: Array[int] = []
 	if won and _wave.online():
-		reward = PveWaves.reward(_battle_wave, grid.doctrine)
+		reward = PveWaves.reward(_battle_wave, grid.doctrine, grid.ruler_perk)
 	_wave_send(_wave.finish(won))
 	if won:
 		pve_cleared = maxi(pve_cleared, _battle_wave + 1)
@@ -2010,7 +2010,7 @@ func _finish_attack(b: Battle) -> void:
 	var fallen := _apply_losses(_pve.state == PveReport.State.STARTED and _pve.server_losses, _pve.attack_id, alive)
 	var won := b.winner == Battle.Winner.ATTACKER
 	var result := BattleResult.of(b)
-	result.compute_loot(attack_target, BotRoster.is_beaten(attack_target, bots_beaten), grid.doctrine)
+	result.compute_loot(attack_target, BotRoster.is_beaten(attack_target, bots_beaten), grid.doctrine, grid.ruler_perk)
 	result.limit_to_capacity(BattleResult.carry_capacity(army, alive))  # łup unoszą ocaleli (#25)
 	# łup dolicza dopiero serwer (#282): okno pokazuje łup, który czeka na przyjęcie wyniku
 	var online := not _pve.is_idle() and not _pve.failed()
