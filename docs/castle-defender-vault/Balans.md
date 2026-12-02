@@ -281,6 +281,7 @@ Złoto jako waluta premium (29.11.2026): [[Ekonomia i złoto]].
 | Sklep (#174) | Propozycja pod C | Soft-lock? |
 | --- | --- | --- |
 | Darmowe oferty w Targu (#408) | jeden surowiec na ofertę: złoto do 100, inne do 2000, odnowienie od 1 h, grupy po 3 z panelu admina; pełny magazyn blokuje odbiór ([[ADR/0014-sklep-darmowe-oferty-z-odnowieniem\|ADR 0014]]) | **nie** — dodatek, bez progów |
+| Pakiet „wóz” i skrócenie budowy (#577) | pakiet: ilości drewna, kamienia, żywności i złota, co najmniej dwie > 0, złoto ≤ 100, reszta ≤ 2000, magazyn wszystko albo nic; skrócenie: 5–240 min w zleceniu w toku, nie więcej niż odnowienie, tylko budowa ([[ADR/0052-sklep-pakiety-i-skrocenie-budowy\|ADR 0052]]) | **nie** — dodatek, bez progów |
 | Pakiet startowy / „wesprzyj twórcę” | złoto startowe + kosmetyczny sztandar / flaga (nie mnożnik obrażeń) | **nie** |
 | Wygoda | np. +1 miejsce w kolejce budowy **albo** jeden jednorazowy −50% czasu na wybrane zlecenie / dzień (limit serwerowy) | **nie** — kolejka 1+3 działa bez zakupu |
 | Kosmetyka | skóry Dworu / baner rankingu / portret | **nie** |
