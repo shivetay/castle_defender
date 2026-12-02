@@ -7,7 +7,7 @@ const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 ## Nowsza wersja private.food_production z Polem i spichlerzem (#35).
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
-const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 ## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
 const UNITS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
 const K := BuildingTypes.Kind

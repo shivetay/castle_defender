@@ -152,7 +152,7 @@ func test_bot_defense() -> bool:
 const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_strength.sql"
 ## Najnowsza wersja `private.defense_strength` z umocnieniami (#389: Pomost strzelecki, ADR 0043; od #468 z Puklerznikiem,
 ## od #105 z inżynierią, od #444 z Basztą okrągłą).
-const FORTS_MIGRATION := "res://supabase/migrations/20261202130000_round_tower.sql"
+const FORTS_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 ## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
 const UNITS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"

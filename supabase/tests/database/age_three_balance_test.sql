@@ -19,7 +19,7 @@ select is(private.build_cost(0, 11), '{320, 0, 320, 0}'::bigint[], 'wał III.1: 
 select is(private.build_cost(5, 11), '{3500, 2900, 2900, 0}'::bigint[], 'przebudowa Dworu na epokę III');
 select is(private.build_cost(5, 13), '{5300, 4400, 4400, 0}'::bigint[], 'Dwór III.3');
 select is(private.build_cost(5, 15), '{8000, 6600, 6600, 0}'::bigint[], 'Dwór III.5');
-select is(private.build_cost(3, 99), '{9120, 3040, 3040, 0}'::bigint[], 'poziom ponad 15 jak 15');
+select is(private.build_cost(3, 99), '{23760, 7920, 7920, 0}'::bigint[], 'poziom ponad 20 jak 20 (epoka IV, #607)');
 
 -- ---- czas budowy (BuildConfig.time_ms) ----
 select is(private.build_time_ms(3, 10), 25200000::bigint, 'Wieża II.5 bez zmian: 7 h');
@@ -32,14 +32,14 @@ select is(private.build_time_ms(1, 13), 4850000::bigint, 'palisada III.3: ×485'
 select is(private.build_time_ms(26, 15), 3600000::bigint, 'fosa III.5: ×720');
 select is(private.build_time_ms(5, 11), 172800000::bigint, 'przebudowa Dworu na III: 48 h');
 select is(private.build_time_ms(5, 15), 302400000::bigint, 'Dwór III.5: 84 h');
-select is(private.build_time_ms(3, 16), 0::bigint, 'poziomu 16 nie ma');
+select is(private.build_time_ms(3, 21), 0::bigint, 'poziomu 21 nie ma (epoka IV, #607)');
 
 -- ---- premie poziomów 11–15 ----
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4]]}}'), 96, 'Dwór III.1: 90 + 6');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4]]}}'), 120, 'Dwór III.5: 90 + 30');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4], [2, 18, 15, 0, 0, 3, 3]]}}'), 150,
   'Koszary III.5: 2 za każdy z 15 poziomów');
-select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 120, 'poziom Dworu przycięty do 15');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 145, 'poziom Dworu przycięty do 20 (#607)');
 select is(private.food_production('{"grid": {"buildings": [[1, 16, 15, 0, 0, 2, 2], [2, 28, 15, 0, 0, 2, 2]]}}'), 1390,
   'Rybak i Pole III.5: 20 + 570 + 800');
 select is(private.castle_capacity('{"grid": {"buildings": [[1, 25, 11, 0, 0, 2, 2]]}}'), 8500, 'Magazyn III.1: 1000 + 7500');
@@ -55,11 +55,11 @@ select is(private.mill_food_percent(10), 20, 'Młyn II.5 bez zmian: +20');
 select is(private.mill_food_percent(11), 24, 'Młyn III.1: +24');
 select is(private.mill_food_percent(15), 40, 'Młyn III.5: +40');
 select is(private.train_ms(0, 15), 2702::bigint, 'Koszary III.5: 740 procent tempa');
-select is(private.train_ms(0, 99), 2702::bigint, 'poziom ponad 15 jak 15');
+select is(private.train_ms(0, 99), 1666::bigint, 'poziom ponad 20 jak 20 (epoka IV, #607)');
 select is(private.trap_limit('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4]]}}'), 30::bigint, 'pułapki przy Dworze III.5');
-select is(private.trap_limit('{"grid": {"buildings": [[1, 5, 99, 0, 0, 4, 4]]}}'), 30::bigint, 'pułapki: Dwór najwyżej 15');
-select is(private.defense_strength('{"grid": {"buildings": [[4, 3, 15, 31, 28, 2, 2], [5, 1, 20, 30, 30, 1, 1]]}}', null), 158,
-  'siła umocnień: Wieża III.5 (118) i palisada przycięta do 15 (40)');
+select is(private.trap_limit('{"grid": {"buildings": [[1, 5, 99, 0, 0, 4, 4]]}}'), 40::bigint, 'pułapki: Dwór najwyżej 20 (#607)');
+select is(private.defense_strength('{"grid": {"buildings": [[4, 3, 15, 31, 28, 2, 2], [5, 1, 99, 30, 30, 1, 1]]}}', null), 181,
+  'siła umocnień: Wieża III.5 (118) i palisada przycięta do 20 (63, #607)');
 select is((select sum(x.level)::integer from private.build_paid(
     '{"grid": {"buildings": [[1, 1, 11, 0, 0, 1, 1]]}, "queue": {"orders": [{"building_id": 1, "level": 12}]}}') x
     where x.queued), 12, 'zlecenie poziomu 12 w kolejce jest opłacone');
@@ -83,8 +83,8 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 3
   null, 'Dwór i Wieża III.5 z G6');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2], [2, 3, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6"]}}'),
   'building_over_manor', 'Wieża III.1 przy Dworze II.5');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6"]}}'),
-  'bad_building', 'poziomu 16 nie ma');
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 21, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12"]}}'),
+  'bad_building', 'poziomu 21 nie ma (epoka IV, #607)');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.

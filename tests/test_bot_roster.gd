@@ -101,7 +101,7 @@ func test_age_three_castles() -> bool:
 			assert_eq(bot.grid.levels[id], BotRoster.building_level(i), "%d: każdy budynek na poziomie zamku" % i)
 		var kinds := _kinds(bot)
 		assert_eq(kinds.has(K.WATER_MOAT), k >= BotRoster.WATER_MOAT_FROM_RANK, "%d: fosa wodna od rangi 10" % i)
-	assert_eq(BotRoster.building_level(BotRoster.COUNT - 1), Ages.MAX_TOTAL_LEVEL, "ostatni zamek na poziomie 15")
+	assert_eq(BotRoster.building_level(BotRoster.COUNT - 1), 15, "ostatni zamek na poziomie III.5 (boty epoki IV: #608)")
 	var keep := BotRoster.generate(first)
 	assert_eq(BuildingTypes.name_of(K.KEEP, null, keep.grid.levels[keep.objective]), "Donżon", "cel to Donżon")
 	assert_true(not BuildingTypes.is_wooden_at(K.PALISADE, BotRoster.building_level(first)), "Mur kurtynowy z kamienia")

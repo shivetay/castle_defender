@@ -20,7 +20,7 @@ select is(private.train_ms(0, 8), 6666::bigint, 'Koszary II.3: 300 procent');
 select is(private.train_ms(0, 9), 5882::bigint, 'Koszary II.4: 340 procent');
 select is(private.train_ms(0, 10), 5000::bigint, 'Koszary II.5: 400 procent');
 select is(private.train_ms(11, 10), 22500::bigint, 'jednostka 90 s na poziomie II.5');
-select is(private.train_ms(0, 99), 2702::bigint, 'poziom ponad 15 jak 15 (epoka III, #104)');
+select is(private.train_ms(0, 99), 1666::bigint, 'poziom ponad 20 jak 20 (epoka IV, #607)');
 
 -- ---- gracz nie woła funkcji serwera ----
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000387a1", "role": "authenticated"}', true);

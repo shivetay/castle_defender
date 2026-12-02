@@ -31,9 +31,9 @@ func test_bonuses_never_drop() -> bool:
 				"kolce rosną na poziomie %d" % level)
 		assert_true(BattleConfig.mound_range_bonus(level) >= BattleConfig.mound_range_bonus(level - 1),
 				"zasięg nie spada na poziomie %d" % level)
-	assert_eq(RecruitmentConfig.training_slots(99), 16, "ponad 15 jak 15")
-	assert_eq(BattleConfig.moat_spike_damage(99), 16, "ponad 15 jak 15")
-	assert_eq(BattleConfig.mound_range_bonus(99), 4, "ponad 15 jak 15")
+	assert_eq(RecruitmentConfig.training_slots(99), 21, "ponad 20 jak 20")
+	assert_eq(BattleConfig.moat_spike_damage(99), 21, "ponad 20 jak 20")
+	assert_eq(BattleConfig.mound_range_bonus(99), 5, "ponad 20 jak 20")
 	return true
 
 

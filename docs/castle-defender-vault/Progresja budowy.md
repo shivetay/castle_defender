@@ -1,16 +1,16 @@
 # Progresja budowy
 
-Poziomy są narastające: epoka I to poziomy 1–5, II 6–10, III 11–15 (Dwór i budynki). Przejście do kolejnej epoki wymaga Dworu na ostatnim poziomie epoki (I → II: 5, II → III: 10) oraz konkretnych technologii (I → II: **trzy**, po jednej z Obrony, Gospodarki i Ataku; II → III: **G6**, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]). Ticket: #34, #38.
+Poziomy są narastające: epoka I to poziomy 1–5, II 6–10, III 11–15, IV 16–20 (Dwór i budynki, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]). Przejście do kolejnej epoki wymaga Dworu na ostatnim poziomie epoki (I → II: 5, II → III: 10, III → IV: 15) oraz konkretnych technologii (I → II: **trzy**, po jednej z Obrony, Gospodarki i Ataku; II → III: **G6**, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]; III → IV: **A12**, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]). Ticket: #34, #38.
 
 ## Zasada projektowa
 **Nie niszczymy postępu.** Gracz kontynuuje to, co już ma, i ulepsza, żeby być silniejszym. Przejście epoki nie kasuje zamku, budynków ani zebranych bonusów.
 
 ## Zasady
 - Poziom zamku = poziom Dworu (siedziba władcy, administracja, garnizon). Dwór zmienia nazwę i wygląd z epoką: Dwór grodowy (I–II) → Dom kasztelana (III–IV) → Dom komendanta (V–VI).
-- Osobno stoi **donżon**, ostatnia linia obrony i cel każdego ataku: Wieża grodowa (I) → Wieża na kopcu (II) → Donżon (III–V) → Cytadela (VI). Jego upadek albo zdobycie kończy bitwę zwycięstwem atakującego. Donżonu się nie ulepsza: stoi na pierwszym poziomie epoki (1 / 6 / 11, na karcie „poziom 1 / 2 / 3”) i rośnie sam, za darmo, gdy Dwór kończy przebudowę na nową epokę ([[ADR/0027-donzon-rosnie-z-epoka|ADR 0027]]).
+- Osobno stoi **donżon**, ostatnia linia obrony i cel każdego ataku: Wieża grodowa (I) → Wieża na kopcu (II) → Donżon (III–V) → Cytadela (VI). Jego upadek albo zdobycie kończy bitwę zwycięstwem atakującego. Donżonu się nie ulepsza: stoi na pierwszym poziomie epoki (1 / 6 / 11 / 16, na karcie „poziom 1 / 2 / 3 / 4”, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]) i rośnie sam, za darmo, gdy Dwór kończy przebudowę na nową epokę ([[ADR/0027-donzon-rosnie-z-epoka|ADR 0027]]).
 - Każdy budynek ma poziomy narastające (w epoce III 11–15) i nie może mieć wyższego poziomu niż zamek. Wyjątek: budynek, który pojawia się dopiero w epoce II (pierwszy: Młyn), stawia się od razu na poziomie narastającym 6 i ulepsza do 10 ([[ADR/0011-budynki-epoki-ii-od-poziomu-6|ADR 0011]], #102).
 - Każdy poziom zmienia wygląd budynku (wyższa wieża, więcej okien, lepszy materiał) i daje premię: wytrzymałość, zasięg, produkcja albo nowa jednostka.
-- Koszt i czas to **jedna ciągła krzywa przez poziomy narastająco** (`BuildConfig`, [[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]], #262): koszt 100 / 150 / 250 / 400 / 600% kosztu poziomu 1 w epoce I i dalej 850 / 1150 / 1500 / 1950 / 2500% w epoce II; czas ×1 / 3 / 10 / 30 / 90 i dalej ×130 / 180 / 240 / 320 / 420. Na przejściu epoki nic nie tanieje. Umocnienia (wał, palisada, fosa, brama) w epoce II biorą połowę przyrostu krzywej ponad poziom 5 (×110, 135, 165, 205, 255). Epoka III (poziomy 11–15, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]): koszt 3200 / 4000 / 5000 / 6200 / 7600%, czas ×550 / 700 / 880 / 1100 / 1350. Liczby epoki II i III są tymczasowe; szczegóły: [[Balans]].
+- Koszt i czas to **jedna ciągła krzywa przez poziomy narastająco** (`BuildConfig`, [[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]], #262): koszt 100 / 150 / 250 / 400 / 600% kosztu poziomu 1 w epoce I i dalej 850 / 1150 / 1500 / 1950 / 2500% w epoce II; czas ×1 / 3 / 10 / 30 / 90 i dalej ×130 / 180 / 240 / 320 / 420. Na przejściu epoki nic nie tanieje. Umocnienia (wał, palisada, fosa, brama) w epoce II biorą połowę przyrostu krzywej ponad poziom 5 (×110, 135, 165, 205, 255). Epoka III (poziomy 11–15, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]): koszt 3200 / 4000 / 5000 / 6200 / 7600%, czas ×550 / 700 / 880 / 1100 / 1350. Epoka IV (poziomy 16–20, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]): koszt 9300 / 11300 / 13700 / 16500 / 19800%, czas ×1650 / 2000 / 2400 / 2900 / 3500. Liczby epok II–IV są tymczasowe; szczegóły: [[Balans]].
 - Rozmiar mówi o roli budynku: Koszary 3×3; Dom drużyny, Strzelnica, Stajnia, Magazyn, Pole lnu, Pole i spichlerz i Kamieniołom 3×2; reszta 2×2, umocnienia i fosa 1×1, brama 3×1. Budynek postawiony wcześniej zostaje w starym rozmiarze ([[ADR/0005-rozmiary-budynkow|ADR 0005]], #340).
 - Technologie są w 5 gałęziach drzewka. Przejście epoki opiera się na konkretnych techach kluczowych ★ (I → II: O1, G1, A7). Pełna lista: [[Drzewko technologiczne]].
 
@@ -73,17 +73,18 @@ Chata drwala 45 s. Dwór ma własną tabelę.
 | I. Gród | 30 s – 1 min 30 s | 45 min – 2 h 15 min | Dwór 5: 12 h |
 | II. Zamek drewniano-ziemny | 1 h 5 min – 3 h 15 min | 3 h 30 min – 10 h 30 min | przebudowa 14 h, II.5: 40 h |
 | III (poz. 11–15) | — | ×550 … ×1350 czasu poziomu 1 | Dwór 11–15: 48 h – 84 h ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]) |
+| IV (poz. 16–20) | — | ×1650 … ×3500 czasu poziomu 1 | Dwór 16–20: po 84 h ([[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]) |
 | IV–VI | przedłużenie krzywej, do ustalenia | — | — |
 
 ## Wymagania przejścia
 
-Warunki wspólne dla każdego przejścia: **Dwór na ostatnim poziomie epoki** (I → II: 5; II → III: 10) + konkretne technologie kluczowe ★ (I → II: **trzy**, po jednej z Obrony, Gospodarki i Ataku). Dawne wymagania „rozbuduj wskazane budynki do X” nie obowiązują — budynki idą własną ścieżką max → lvl 1 w nowej epoce.
+Warunki wspólne dla każdego przejścia: **Dwór na ostatnim poziomie epoki** (I → II: 5; II → III: 10; III → IV: 15) + konkretne technologie kluczowe ★ (I → II: **trzy**, po jednej z Obrony, Gospodarki i Ataku). Dawne wymagania „rozbuduj wskazane budynki do X” nie obowiązują — budynki idą własną ścieżką max → lvl 1 w nowej epoce.
 
 | Przejście | Dwór | Technologie | Uwagi |
 | --- | --- | --- | --- |
 | I → II | 5 | O1 ★ Sypanie kopców + G1 ★ Karczowanie lasu + A7 ★ Strzemię (Obrona, Gospodarka, Atak) | MVP / #34 |
 | II → III | 10 (II.5) | G6 ★ Zaprawa wapienna (tylko ta) | [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]], #38 / #104 |
-| III → IV | 5 | A12 ★ Proch strzelniczy + druga tech (do dopięcia) | poza MVP |
+| III → IV | 15 (III.5) | A12 ★ Proch strzelniczy (tylko ta) | [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]], #43 / #607 |
 | IV → V | 5 | O14 ★ Szkoła włoska + druga tech (do dopięcia) | poza MVP |
 | V → VI | 5 | O19 ★ System fortów zewnętrznych + druga tech (do dopięcia) | poza MVP |
 

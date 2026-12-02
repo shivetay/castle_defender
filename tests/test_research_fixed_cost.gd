@@ -8,7 +8,7 @@ const MIGRATION := "res://supabase/migrations/20261126065622_research_fixed_cost
 ## Najnowsza lista doktryn (`private.research_doctrines`, od #342 z O25).
 const DOCTRINES_MIGRATION := "res://supabase/migrations/20261127071313_defense_reach.sql"
 ## Najnowsze czasy badań (`private.research_need_ms`, `private.research_head_ms`, od #442 z epoką III).
-const TIME_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
+const TIME_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 
 
 func _sql() -> String:

@@ -5,7 +5,7 @@ extends TestCase
 ## (koszt budowy, produkcja, tempo wytwórców) ma od #262 migracja `*_age_two_balance.sql`.
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
-const BALANCE_MIGRATION := "res://supabase/migrations/20261128200000_age_three_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 ## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
 const UNITS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
 ## Najnowsza wersja `private.build_cost` i `private.consumption_max` (#465: Warsztat kuszniczy).
@@ -13,7 +13,7 @@ const MILL_MIGRATION := "res://supabase/migrations/20261130210000_crossbow_works
 ## Najnowszy koszt budowy (`private.build_cost`, od #444 z Basztą okrągłą).
 const BUILD_MIGRATION := "res://supabase/migrations/20261202180000_chapel.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
-const RESEARCH_MIGRATION := "res://supabase/migrations/20261129121058_defense_techs_age_three.sql"
+const RESEARCH_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 const R := EconomyConfig.Res
 
 
@@ -186,9 +186,9 @@ func test_research_cost_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(RESEARCH_MIGRATION)
 	assert_true(sql.contains("RESEARCH_BASE_COST = %s" % _list(ResearchConfig.BASE_COST)), "koszty epok w komentarzu")
 	assert_true(sql.contains("COST_STEP_PERCENT = %d" % ResearchConfig.COST_STEP_PERCENT), "wzrost w komentarzu")
-	assert_eq(ResearchConfig.BASE_COST.size(), 3, "trzy epoki, jak w funkcji")
-	assert_true(sql.contains("case when p_age >= 2 then array%s when p_age >= 1 then array%s else array%s end" % [
-			_list(ResearchConfig.BASE_COST[2] as Array), _list(ResearchConfig.BASE_COST[1] as Array),
+	assert_eq(ResearchConfig.BASE_COST.size(), 4, "cztery epoki, jak w funkcji")
+	assert_true(sql.contains("case when p_age >= 3 then array%s when p_age >= 2 then array%s when p_age >= 1 then array%s else array%s end" % [
+			_list(ResearchConfig.BASE_COST[3] as Array), _list(ResearchConfig.BASE_COST[2] as Array), _list(ResearchConfig.BASE_COST[1] as Array),
 			_list(ResearchConfig.BASE_COST[0] as Array)]), "koszty epok w funkcji")
 	assert_true(sql.contains("v_out[i] * %d / 100" % ResearchConfig.COST_STEP_PERCENT), "wzrost w funkcji")
 	return true
@@ -217,7 +217,8 @@ func test_spend_tables_match_game() -> bool:
 	var latest := FileAccess.get_file_as_string(MILL_MIGRATION)
 	assert_true(latest.contains("GOODS_INPUTS = " + inputs), "wejścia wytwórców w komentarzu")
 	assert_true(latest.contains("'" + inputs + "'::jsonb"), "wejścia wytwórców w funkcji")
-	assert_true(latest.contains("(array%s)[b.level] / 100 * (rec.ins" % _list(GoodsConfig.LEVEL_PERCENT)),
+	# tempo poziomów 1–20 w najnowszym `private.consumption_max` (#607)
+	assert_true(_balance_sql().contains("(array%s)[b.level] / 100 * (rec.ins" % _list(GoodsConfig.LEVEL_PERCENT)),
 			"tempo poziomów")
 	return true
 
