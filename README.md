@@ -177,6 +177,13 @@ w sekcji „Następny etap”.
   poziomie epoki IV, inne budynki od poziomu 16 wyglądają jak na III.5 (rysunki: #610). Migracja
   `age_four_balance` powtarza liczby na serwerze (wgrywa właścicielka). Botów epoki IV jeszcze nie ma (#608).
   Liczby epoki IV są tymczasowe.
+- Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
+  A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
+  ze zwykłym kosztem i czasem epoki IV. Efektów jeszcze nie mają: Rusznikarnia to #620, Pikinier i Hakownik
+  (wymaga A55) #622, Drab #623, Strzelec konny #624, a Ogniomistrz #625. Migracja `age_four_unit_techs`
+  podmienia drzewko na serwerze (wgrywa właścicielka). Drzewko badań ma od epoki II podzakładki epok jak
+  ekran budowy: kolumna I … epoka gracza na lewo od kafelków, a gałąź pokazuje technologie wybranej epoki
+  (pusta: „Brak technologii tej epoki”); otwiera się na epoce gracza.
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek

@@ -102,7 +102,10 @@ func test_units_and_techs_from_note() -> bool:
 	assert_eq(TechTree.tech_name("A30"), "Sztuka minierska", "nazwa A30")
 	assert_eq(TechTree.effect("A10"), "jednostka Wieża oblężnicza, manewr Wieża oblężnicza", "opis A10 (#458)")
 	assert_eq(TechTree.effect("A30"), "jednostka Górnik, manewr Podkop", "opis A30 (#460)")
-	assert_true(TechTree.in_branch(TechTree.Branch.ATTACK).size() <= 3 * ResearchPanel.TILE_COLS, "Atak mieści się w 3 rzędach")
+	# podzakładki epok (#619): kafelki Ataku to technologie jednej epoki
+	for a in Ages.COUNT:
+		assert_true(ResearchPanel.codes_in(TechTree.Branch.ATTACK, a, Ages.COUNT - 1).size() <= 3 * ResearchPanel.TILE_COLS,
+				"Atak epoki %d mieści się w 3 rzędach" % (a + 1))
 	return true
 
 
