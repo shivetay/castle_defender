@@ -95,14 +95,14 @@ func test_cost_and_research_building() -> bool:
 	return true
 
 
-## Gałęzie z nowymi kafelkami mieszczą się w siatce ekranu drzewka (3 rzędy po ResearchPanel.TILE_COLS),
-## a opisy nowych technologii w dwóch liniach szczegółów.
+## Gałęzie z nowymi kafelkami mieszczą się w siatce ekranu drzewka (3 rzędy po ResearchPanel.TILE_COLS
+## w podzakładce epoki III, #619), a opisy nowych technologii w dwóch liniach szczegółów.
 func test_branches_fit_panel() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	for branch in TechTree.BRANCH_NAMES.size():
-		var codes := TechTree.in_branch(branch)
+		var codes := ResearchPanel.codes_in(branch, 2, 2)
 		assert_true(codes.size() <= 3 * ResearchPanel.TILE_COLS, "%s mieści się w 3 rzędach" % TechTree.BRANCH_NAMES[branch])
-		var tiles := ResearchPanel.tile_rects(b.x, b.y, codes.size())
+		var tiles := ResearchPanel.tile_rects(ResearchPanel.grid_left(b.x, 2), b.y, codes.size())
 		for i in tiles.size():
 			assert_true(tiles[i].size.x >= 12 and tiles[i].size.y >= 12, "kafelek %s ≥ 12×12" % codes[i])
 			assert_true(tiles[i].end.x <= b.y and tiles[i].end.y <= ResearchPanel.DETAIL_Y, "kafelek %s na ekranie" % codes[i])

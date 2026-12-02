@@ -16,6 +16,9 @@ extends Node2D
 ## Zbadany kafelek S5 Doktryna (#107, ADR 0047) pokazuje skrót aktywnej doktryny i otwiera okno wyboru:
 ## 3 przyciski z nazwą, efektem i ceną („Darmowy wybór”, „100 zł”) albo czasem do końca blokady zmiany.
 ## Okno otwiera też Wybierz w miejscu Badaj, a zamyka Zamknij albo dotknięcie poza nim.
+## Od epoki II (#619) na lewo od kafelków stoi kolumna podzakładek epok I … epoka gracza, jak na ekranie budowy
+## (BuildPanel.age_tab_rects, #562): kafelki gałęzi pokazują tylko technologie wybranej epoki, więc gałąź mieści się
+## w 3 rzędach także z technologiami epoki IV. Pusta epoka gałęzi ma napis EMPTY_AGE_LABEL.
 ## Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal research_requested(code: String)
@@ -23,14 +26,15 @@ signal research_requested(code: String)
 signal doctrine_requested(doctrine: int)
 signal closed
 
-enum Target { NONE = -1, CLOSE = 1, START = 2, TAB = 100, TILE = 200, DOCTRINE = 300 }
+enum Target { NONE = -1, CLOSE = 1, START = 2, TAB = 100, AGE_TAB = 150, TILE = 200, DOCTRINE = 300 }
 ## Stan kafelka technologii (#356), od niego zależy wygląd.
 enum TileState { DONE, ACTIVE, AVAILABLE, LOCKED, PERK_LOCKED }
 
 const TAB_Y := Hud.BAR_H + 3
 const TAB_H := 14
 const GRID_Y := TAB_Y + TAB_H + 4
-## 12 kolumn po 3 rzędy: najdłuższa gałąź (Atak, 35 kafelków od perków władcy epoki III #39) mieści się nad szczegółami.
+## 12 kolumn po 3 rzędy: najdłuższa gałąź jednej epoki (Atak epoki I, 17 kafelków z perkiem władcy) mieści się
+## nad szczegółami; od epoki II kafelki stoją za kolumną podzakładek epok (#619).
 const TILE_COLS := 12
 const TILE_H := 14
 const GAP := 3
@@ -42,6 +46,8 @@ const START_LABEL := "Badaj"
 ## Przycisk startu dla kolejnego poziomu zbadanej doktryny.
 const LEVEL_UP_LABEL := "Ulepsz"
 const CLOSE_LABEL := "Zamknij"
+## Napis w podzakładce epoki bez technologii tej gałęzi (np. Specjalne w epoce IV).
+const EMPTY_AGE_LABEL := "Brak technologii tej epoki"
 ## Przycisk w miejscu Badaj przy zbadanym S5: otwiera okno doktryn.
 const PICK_LABEL := "Wybierz"
 ## Przyciski doktryn (#107): nazwa, efekt w 2 liniach i cena albo blokada, obok siebie w miejscu szczegółów.
@@ -67,6 +73,8 @@ var doctrine: CastleDoctrine
 ## Czy okno wyboru doktryny jest otwarte.
 var picker := false
 var branch := 0
+## Wybrana podzakładka epoki (0 = I); bez podzakładek (epoka I) 0.
+var age_tab := 0
 var selected := ""
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
@@ -79,7 +87,8 @@ func open() -> void:
 	_pressed = Target.NONE
 	picker = false
 	if selected.is_empty() or not _is_shown(selected):
-		select(shown_codes(branch)[0])
+		age_tab = age if has_age_tabs(age) else 0
+		_select_first()
 
 
 func close() -> void:
@@ -91,12 +100,48 @@ func close() -> void:
 func select(code: String) -> void:
 	selected = code
 	branch = TechTree.branch(code)
+	age_tab = TechTree.age(code) if has_age_tabs(age) else 0
 
 
-## Kafelki gałęzi `b` widoczne w tej chwili (bez badań: całe drzewko, jak w testach układu).
+## Zaznacza pierwszą technologię gałęzi w wybranej podzakładce epoki; w pustej nic.
+func _select_first() -> void:
+	var codes := shown_codes(branch)
+	if codes.is_empty():
+		selected = ""
+	else:
+		select(codes[0])
+
+
+## Kafelki gałęzi `b` widoczne w tej chwili: technologie wybranej podzakładki epoki (od epoki II), bez ukrytych.
 func shown_codes(b: int) -> Array[String]:
-	var codes := TechTree.in_branch(b)
+	var codes := codes_in(b, age_tab, age)
 	return research.visible_of(codes, age) if research != null else codes
+
+
+## Czy drzewko gracza w epoce `player_age` ma podzakładki epok: dopiero od epoki II, jak budowa (#562).
+static func has_age_tabs(player_age: int) -> bool:
+	return player_age >= 1
+
+
+## Technologie gałęzi `b` na kafelkach u gracza w epoce `player_age`: z podzakładkami tylko epoki `tab_age`,
+## bez nich wszystkie do epoki gracza (ukryte po zbadaniu odsiewa dalej Research.visible_of).
+static func codes_in(b: int, tab_age: int, player_age: int) -> Array[String]:
+	var tabs := has_age_tabs(player_age)
+	var out: Array[String] = []
+	for code in TechTree.in_branch(b):
+		if (tabs and TechTree.age(code) == tab_age) or (not tabs and TechTree.age(code) <= player_age):
+			out.append(code)
+	return out
+
+
+## Lewa krawędź kafelków: od epoki II za kolumną podzakładek epok.
+static func grid_left(left: float, player_age: int) -> float:
+	return left + BuildPanel.AGE_TAB_W + GAP if has_age_tabs(player_age) else left
+
+
+## Podzakładki osiągniętych epok w tym samym miejscu i rozmiarze co na ekranie budowy.
+static func age_tab_rects(left: float, player_age: int) -> Array[Rect2]:
+	return BuildPanel.age_tab_rects(left, player_age)
 
 
 func _is_shown(code: String) -> bool:
@@ -159,7 +204,7 @@ static func picker_rects(left: float, right: float) -> Array[Rect2]:
 
 
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, tile_count: int,
-		with_picker: bool = false) -> int:
+		with_picker: bool = false, player_age: int = 0) -> int:
 	if with_picker:
 		var pick := Hud.hit(picker_rects(left, right), p)
 		if pick >= 0:
@@ -171,7 +216,11 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, tile
 	var tab := Hud.hit(tab_rects(left, right), p)
 	if tab >= 0:
 		return Target.TAB + tab
-	var tile := Hud.hit(tile_rects(left, right, tile_count), p)
+	if has_age_tabs(player_age):
+		var age_hit := Hud.hit(age_tab_rects(left, player_age), p)
+		if age_hit >= 0:
+			return Target.AGE_TAB + age_hit
+	var tile := Hud.hit(tile_rects(grid_left(left, player_age), right, tile_count), p)
 	if tile >= 0:
 		return Target.TILE + tile
 	return Target.NONE
@@ -311,7 +360,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right,
-			shown_codes(branch).size(), picker)
+			shown_codes(branch).size(), picker, age)
 	if touch.pressed:
 		_pressed = t
 		return
@@ -336,9 +385,12 @@ func _activate(t: int) -> void:
 	if t >= Target.TILE:
 		select(shown_codes(branch)[t - Target.TILE])
 		picker = can_open_picker()
+	elif t >= Target.AGE_TAB:
+		age_tab = t - Target.AGE_TAB
+		_select_first()
 	elif t >= Target.TAB:
 		branch = t - Target.TAB
-		select(shown_codes(branch)[0])
+		_select_first()
 	elif t == Target.START:
 		if can_open_picker():
 			picker = true
@@ -346,6 +398,14 @@ func _activate(t: int) -> void:
 			research_requested.emit(selected)
 	elif t == Target.CLOSE:
 		close()
+
+
+## Widoczne technologie odblokowywane (`unlocks`) albo powiązane przez towary z `code`; bez zaznaczenia
+## (pusta podzakładka epoki, #619) żadnych, więc zakładki nie dostają znaczników.
+func links_of(code: String, unlocks: bool) -> Array[String]:
+	if code.is_empty():
+		return [] as Array[String]
+	return _shown_of(TechLinks.unlocks(code) if unlocks else TechLinks.related(code))
 
 
 ## Czy zaznaczony kafelek otwiera okno doktryn (#107): zbadane S5.
@@ -391,8 +451,8 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 	draw_rect(Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H), Color(Palette.SHADOW, 0.92))
 	var reqs := TechTree.requires(selected)
-	var next := _shown_of(TechLinks.unlocks(selected))
-	var linked := _shown_of(TechLinks.related(selected))
+	var next := links_of(selected, true)
+	var linked := links_of(selected, false)
 	var tabs := tab_rects(content_left, content_right)
 	for i in tabs.size():
 		Hud.paint_button(self, tabs[i], TechTree.BRANCH_NAMES[i], i == branch or _pressed == Target.TAB + i, false)
@@ -400,8 +460,18 @@ func _draw() -> void:
 		if i != branch and mark.a > 0.0:
 			# powiązanie w innej gałęzi: pasek w kolorze ramki na dole zakładki (review #157)
 			draw_rect(Rect2(tabs[i].position.x + 2, tabs[i].end.y - 3, tabs[i].size.x - 4, 2), mark)
+	if has_age_tabs(age):
+		var ages := age_tab_rects(content_left, age)
+		for i in ages.size():
+			Hud.paint_button(self, ages[i], BuildPanel.age_tab_label(i), i == age_tab or _pressed == Target.AGE_TAB + i, false)
+			var age_mark := tab_marker(branch, reqs, next, linked, i)
+			if i != age_tab and age_mark.a > 0.0:
+				draw_rect(Rect2(ages[i].position.x + 2, ages[i].end.y - 3, ages[i].size.x - 4, 2), age_mark)
 	var codes := shown_codes(branch)
-	var tiles := tile_rects(content_left, content_right, codes.size())
+	var left := grid_left(content_left, age)
+	if codes.is_empty():
+		PixelFont.draw_text(self, Vector2(left, GRID_Y + 3), EMPTY_AGE_LABEL, Palette.THATCH[2])
+	var tiles := tile_rects(left, content_right, codes.size())
 	for i in codes.size():
 		var frame := link_color(codes[i], reqs, next, linked, research.is_done(codes[i]))
 		_draw_tile(tiles[i], codes[i], codes[i] == selected or _pressed == Target.TILE + i, frame)
@@ -409,7 +479,7 @@ func _draw() -> void:
 		_draw_picker()
 	else:
 		_draw_details()
-	var can_start := research.check(selected, age, grid) == Research.Result.OK \
+	var can_start := not selected.is_empty() and research.check(selected, age, grid) == Research.Result.OK \
 			and economy != null and economy.can_afford(research.cost_of(selected))
 	var label := LEVEL_UP_LABEL if research.is_level_up(selected) else START_LABEL
 	if can_open_picker():
@@ -501,10 +571,14 @@ static func link_color(code: String, reqs: Array[String], next: Array[String], l
 
 
 ## Znacznik zakładki gałęzi `i`, w której leży coś powiązanego z zaznaczoną technologią (ramki
-## widać tylko w bieżącej zakładce): kolor najważniejszego powiązania albo przezroczysty.
-static func tab_marker(i: int, reqs: Array[String], next: Array[String], linked: Array[String]) -> Color:
+## widać tylko w bieżącej zakładce): kolor najważniejszego powiązania albo przezroczysty. Z `only_age` tylko technologie
+## tej epoki: znacznik podzakładki epoki w bieżącej gałęzi (#619).
+static func tab_marker(i: int, reqs: Array[String], next: Array[String], linked: Array[String],
+		only_age: int = -1) -> Color:
 	var best := Color(0, 0, 0, 0)
 	for code in TechTree.in_branch(i):
+		if only_age >= 0 and TechTree.age(code) != only_age:
+			continue
 		if reqs.has(code):
 			return Palette.ACCENT
 		if next.has(code):

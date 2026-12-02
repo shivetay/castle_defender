@@ -86,7 +86,10 @@ func test_units_and_techs_from_note() -> bool:
 	assert_eq([TechTree.age("A9"), TechTree.requires("A9")], [2, ["A6"] as Array[String]], "A9: III, wymaga A6")
 	assert_eq(TechTree.tech_name("A36"), "Machina naciągowa", "nazwa A36")
 	assert_eq(TechTree.effect("A9"), "jednostki Mangonela i Trebusz, manewr Wybicie wyłomu", "opis A9")
-	assert_true(TechTree.in_branch(TechTree.Branch.ATTACK).size() <= 3 * ResearchPanel.TILE_COLS, "Atak mieści się w 3 rzędach")
+	# podzakładki epok (#619): kafelki Ataku to technologie jednej epoki
+	for a in Ages.COUNT:
+		assert_true(ResearchPanel.codes_in(TechTree.Branch.ATTACK, a, Ages.COUNT - 1).size() <= 3 * ResearchPanel.TILE_COLS,
+				"Atak epoki %d mieści się w 3 rzędach" % (a + 1))
 	assert_true(not BattleConfig.MANTLET_UNITS.has(U.BALLISTA) and not BattleConfig.MANTLET_UNITS.has(U.TREBUCHET), "Kot nie chroni machin")
 	return true
 

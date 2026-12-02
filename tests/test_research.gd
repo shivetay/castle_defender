@@ -238,14 +238,17 @@ func test_panel_layout_fits_screen() -> bool:
 		assert_true(PixelFont.text_width(TechTree.BRANCH_NAMES[i]) <= tabs[i].size.x - 2, "nazwa gałęzi mieści się")
 	assert_true(tabs[-1].end.x <= b.y, "zakładki w granicach treści")
 	var row := Hud.row_y(VIEW)
-	for branch in TechTree.BRANCH_NAMES.size():
-		var codes := TechTree.in_branch(branch)
-		var tiles := ResearchPanel.tile_rects(b.x, b.y, codes.size())
-		for i in tiles.size():
-			assert_true(tiles[i].size.y >= 12 and tiles[i].size.x >= 12, "kafelek ≥ 12×12")
-			assert_true(tiles[i].end.x <= b.y, "kafelek w granicach treści")
-			assert_true(tiles[i].end.y <= ResearchPanel.DETAIL_Y, "kafelki nad szczegółami")
-			assert_true(PixelFont.text_width(codes[i]) <= tiles[i].size.x - 2, "kod %s mieści się" % codes[i])
+	# kafelki gałęzi w podzakładce epoki (#619), za kolumną epok; w epoce I bez niej
+	for player_age: int in [0, Ages.COUNT - 1]:
+		for branch in TechTree.BRANCH_NAMES.size():
+			for tab in player_age + 1:
+				var codes := ResearchPanel.codes_in(branch, tab, player_age)
+				var tiles := ResearchPanel.tile_rects(ResearchPanel.grid_left(b.x, player_age), b.y, codes.size())
+				for i in tiles.size():
+					assert_true(tiles[i].size.y >= 12 and tiles[i].size.x >= 12, "kafelek ≥ 12×12")
+					assert_true(tiles[i].end.x <= b.y, "kafelek w granicach treści")
+					assert_true(tiles[i].end.y <= ResearchPanel.DETAIL_Y, "kafelki nad szczegółami")
+					assert_true(PixelFont.text_width(codes[i]) <= tiles[i].size.x - 2, "kod %s mieści się" % codes[i])
 	assert_true(ResearchPanel.DETAIL_Y + ResearchPanel.DETAIL_LINES * (PixelFont.LINE + 2) <= row,
 			"linie szczegółów nad przyciskami")
 	assert_true(not ResearchPanel.start_rect(VIEW, b.y).intersects(ResearchPanel.close_rect(VIEW, b.y)), "Badaj i Zamknij osobno")
