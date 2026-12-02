@@ -22,6 +22,8 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 
 ## Zadania obrony
 
+Zadania obrony dostają tylko oddziały, które bronią zamku. Zwiad, Wóz, Kopacz, Podpalacz, Taran, Kot, artyleria i Wieża oblężnicza nie są na ekranie Obrona i nie stają do bitwy obronnej ([[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]]).
+
 | Zadanie | Co robi załoga | Od epoki |
 | --- | --- | --- |
 | Obrona odcinka | trzyma wskazany fragment muru | I |

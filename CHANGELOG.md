@@ -11,6 +11,39 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.9.0] - 2026-12-02
+
+### Dodane
+
+- Baszta okrągła: nowa baszta bez martwego pola (O8) (#579)
+- Ukryj treści epok wyższych niż epoka gracza (#583)
+- Sklep: pakiet zasobów „wóz” i skrócenie budowy (#585)
+- Perki władcy epoki III i zamiana perka za 500 zł (#587)
+- Zgłoś błąd: formularz w grze i zgłoszenia w panelu admina (#605)
+- Brona: wyłamana Brama z broną opada kratą i wraca z połową HP (#645)
+- Zielarstwo: 10% rannych wraca do oddziału po bitwie (#646)
+- Kapliczka i Kaplica: morale załogi z wiary (#647)
+- Epoka IV: przejście z Dworu III.5 z prochem, poziomy 16–20 i Dwór z kamienia (#649)
+
+### Zmienione
+
+- Przycisk Buduj w lewym dolnym rogu, pod lewym kciukiem (#582)
+- Edge Functions wdrażane automatycznie po merge'u (#584)
+- Plan generałów na epoki i generał ze sklepu (ADR 0055) (#591)
+- CI: wtyczka Android budowana z gradle/actions v5 (bez licencji v6) (#602)
+
+### Naprawione
+
+- Logowanie Google: kod błędu zamiast samego „anulowano” (#578)
+- Potwierdzenie przed rozbiórką budynku (#581)
+- Okno wyniku: skrzyżowane miecze zamiast gwiazdek (#588)
+- Budowa: podgląd odcinka muru zmienia się od razu przy długości i kierunku (#590)
+- Widoczny zwiad na kartach celów, w planie i w wyniku (#603)
+- Siła obrony i ataku z ikoną w lewym górnym rogu (#650)
+- Wyprawa: Planuj aktywny na karcie gracza (#652)
+- Młyn i Kaplica mają rysunek każdego poziomu epoki II (#651)
+- Jednostki specjalne tylko w ataku, obronie albo zwiadzie, gdzie mają zadanie (#654)
+
 ## [0.8.1] - 2026-12-01
 
 ### Dodane

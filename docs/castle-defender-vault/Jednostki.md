@@ -4,6 +4,8 @@
 
 Przewagi: piechota z włóczniami, halabardami i pikami jest silna przeciw konnicy; konnica przeciw strzelcom i artylerii; strzelcy przeciw zwykłej piechocie; artyleria przeciw murom i budynkom; inżynieria otwiera drogę (fosy, bramy, mury). HP = wytrzymałość, Atak = obrażenia na uderzenie lub strzał, Zasięg w kratkach siatki, Szybkość 1–6. Kolumna „Wymaga” to kod z [[Drzewko technologiczne]], manewry w [[Manewry i zadania]].
 
+Jednostki specjalne działają tylko we własnym kontekście ([[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]]): Tropiciel i Zwiadowca chodzą tylko na zwiad, nie atakują i nie bronią. Wóz, Kopacz, Podpalacz, Taran, Kot, artyleria i Wieża oblężnicza idą do ataku, ale nie bronią zamku. Cieśla, Drabiniarz i Górnik atakują i bronią się jak lekka piechota. W Wojsku widać wszystkich.
+
 Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szybka, specjalna), a rekrutacja zużywa towary z budynków produkcyjnych: [[Klasy jednostek i produkcja]].
 
 ## Epoka I — Gród (ok. 500–1050)
