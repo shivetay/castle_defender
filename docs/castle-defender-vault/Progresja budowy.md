@@ -19,6 +19,29 @@ Poziomy są narastające: epoka I to poziomy 1–5, II 6–10, III 11–15 (Dwó
 - Po przejściu epoki progresja tego budynku idzie dalej narastająco (II.1 to poziom 6, III.1 to poziom 11) i nie zaczyna się od **poziomu 1**.
 - Bonusy zdobyte w poprzedniej epoce **zostają** — nowa epoka dokłada kolejne ulepszenia, nie zeruje starych. Premie (produkcja, Magazyn, limit armii, wytrzymałość) liczą się z poziomu narastająco do 10 i rosną dalej w epoce II ([[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]]).
 
+## Skok epoki a budowa od zera (koszt)
+
+Skok epoki budynku (I.5 → II.1, II.5 → III.1) to zwykły następny poziom na tej samej kratce, bez burzenia,
+przestawiania i bez akcji „Przebuduj / Zastępuje” (#104). Budynki wcześniejszych epok można stawiać dalej
+po awansie zamku. Porównanie kosztu z krzywej `BuildConfig` (w % kosztu i krotnościach czasu poziomu 1 tego
+samego budynku; czas dla zwykłych budynków, umocnienia mają łagodniejszą krzywą czasu):
+
+| Droga do poziomu | Skok z max poprzedniej epoki | Nowy budynek tego samego rodzaju od zera |
+| --- | --- | --- |
+| II.1 (poziom 6) | koszt 850%, czas ×130 | koszt 2350% (poziomy 1–6), czas ×264 |
+| III.1 (poziom 11) | koszt 3200%, czas ×550 | koszt 12650% (poziomy 1–11), czas ×1974 |
+
+- **Skok jest zawsze tańszy** niż dojście nowym budynkiem tego samego rodzaju od zera: koszt skoku to
+  ok. 36% (II.1) i 25% (III.1) sumy. Krzywa jest ciągła ([[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]]),
+  więc na przejściu nic nie tanieje i nie ma „skoku w dół”, który kusiłby burzeniem.
+- **Budowa od zera w nowej epoce** to postawienie rodzaju, który dopiero tam się pojawia: stawia się go od razu
+  na pierwszym poziomie epoki (`BuildConfig.start_level`: 6 albo 11, [[ADR/0011-budynki-epoki-ii-od-poziomu-6|ADR 0011]])
+  i płaci tylko ten poziom, czyli ten sam procent krzywej co skok (850% albo 3200% kosztu poziomu 1 swojego
+  rodzaju). Tu koszty upgrade i budowy od zera są zbliżone z założenia.
+- Nowy budynek starszego rodzaju ma sens, gdy gracz chce **kolejną** sztukę (np. drugą wieżę), a nie zamiennik
+  istniejącej: płaci wtedy całą drogę od poziomu 1 i nie może przerosnąć Dworu.
+- Liczby epok II i III są tymczasowe; zmiana krzywej zmienia tabelę, ale nie zasadę (skok ≤ suma od zera).
+
 ## Technologie a epoka
 - Technologie następnej epoki są dostępne dopiero po odblokowaniu wcześniejszych technologii blokujących / wymaganych (prerequisites w kolumnie „Wymaga” oraz techy kluczowe przejścia).
 - Nie da się badać techów z wyższej epoki przed spełnieniem warunków przejścia.
