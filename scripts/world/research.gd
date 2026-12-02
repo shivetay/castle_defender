@@ -66,10 +66,11 @@ func missing(code: String) -> Array[String]:
 	return out
 
 
-## Czy technologię widać na ekranie drzewka w epoce `current_age`: z bieżącej i wcześniejszych epok
-## zawsze, a z późniejszej dopiero, gdy zbadano wszystko, czego wymaga (decyzja właścicielki, #12).
+## Czy technologię widać na ekranie drzewka w epoce `current_age`: tylko z bieżącej i wcześniejszych
+## epok, a z późniejszej dopiero po przejściu, także gdy zbadano jej wymagania (#562, ADR 0052;
+## wcześniej #12). Zbadana technologia zostaje widoczna.
 func is_visible(code: String, current_age: int) -> bool:
-	return TechTree.has(code) and (TechTree.age(code) <= current_age or missing(code).is_empty())
+	return TechTree.has(code) and (TechTree.age(code) <= current_age or is_done(code))
 
 
 ## Widoczne kody z listy `codes` (is_visible), w tej samej kolejności.
