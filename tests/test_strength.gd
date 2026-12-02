@@ -125,9 +125,34 @@ func test_labels_fit_on_screens() -> bool:
 	assert_eq(text, "Siła obrony 22", "napis siły obrony")
 	var r := DefensePanel.strength_rect(left, "Siła obrony 99999")
 	var cmd := AttackPanel.general_rect(left)
-	assert_true(r.position.x > cmd.end.x, "obok przycisku komendanta")
-	assert_true(r.position.y >= Hud.BAR_H, "pod górnym paskiem")
+	# #604: wskaźnik z ikoną tarczy w lewym górnym rogu, pod przyciskiem komendanta
+	assert_eq(r.position.x, cmd.position.x, "w lewym górnym rogu, równo z przyciskiem komendanta")
+	assert_true(r.position.y >= cmd.end.y, "pod przyciskiem komendanta")
+	assert_true(r.size.y >= PixelIcons.MENU_SIZE + 2, "mieści ikonę tarczy")
 	assert_true(r.end.x < right - Hud.BUTTON_SIZE.x, "nie wchodzi na kolumnę przycisków")
+	assert_eq(AttackPanel.badge_text_pos(r).x - r.position.x, float(PixelIcons.MENU_SIZE + 4), "napis za ikoną")
+	return true
+
+
+## Siła ataku (#604): suma sił oddziałów w planie, pod przyciskiem Generał, z ikoną hełmu Wojska.
+func test_attack_strength_under_general() -> bool:
+	var left := float(Hud.CORNER_INSET)
+	var right := 320.0 - Hud.CORNER_INSET
+	var squads: Array = [[U.AXE_WARRIOR, 2], [U.LANCER, 1], [U.TRACKER, 3]]
+	assert_eq(AttackPanel.strength(squads), 2 * 11 + 25, "Topornik ×2 + Kopijnik, Tropiciel nie walczy")
+	assert_eq(AttackPanel.strength([]), 0, "pusty plan")
+	assert_eq(AttackPanel.strength_text(squads), "Siła ataku 47", "napis siły ataku")
+	assert_eq(AttackPanel.strength(squads), AttackPanel.strength(squads.duplicate(true)), "te same dane, ta sama siła")
+	var r := AttackPanel.strength_rect(left, "Siła ataku 99999")
+	var gen := AttackPanel.general_rect(left)
+	assert_eq(r.position.x, gen.position.x, "w lewym górnym rogu")
+	assert_true(r.position.y >= gen.end.y, "pod przyciskiem Generał")
+	assert_true(r.end.x < right - Hud.BUTTON_SIZE.x, "nie wchodzi na kolumnę przycisków")
+	assert_true(not r.intersects(AttackPanel.scout_rect(left, right)), "nie zasłania napisu o zwiadu")
+	assert_eq(AttackPanel.strength_rect(left, "x"), DefensePanel.strength_rect(left, "x"),
+			"to samo miejsce na Ataku i Obronie")
+	assert_eq(AttackPanel.ARMY_ICON, Hud.menu_icon(Hud.Target.ARMY), "ikona Wojska z HUD-u")
+	assert_eq(AttackPanel.DEFENCE_ICON, Hud.menu_icon(Hud.Target.DEFENCE), "ikona Obrony (tarcza) z HUD-u")
 	return true
 
 
