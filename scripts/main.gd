@@ -3866,7 +3866,7 @@ func _draw_age_rebuild() -> void:
 			continue
 		var fade := 1.0 - float(t) / AGE_ANIM_MS
 		var age := clampi(grid.age(), 1, Palette.FLAG_ACCENTS.size() - 1)
-		var col := Palette.FLAG_ACCENTS[age] if ring == 1 else (Palette.LIMESTONE[1] if age >= 2 else Palette.STONE[1])
+		var col := Palette.FLAG_ACCENTS[age] if ring == 1 else (Palette.GREY_STONE[1] if age >= 3 else Palette.LIMESTONE[1] if age >= 2 else Palette.STONE[1])
 		var g := px_rect.grow(grow)
 		var a := Color(col, fade)
 		for x in range(g.position.x, g.end.x, 3):

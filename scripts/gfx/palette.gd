@@ -51,8 +51,22 @@ const AGE_III: Array[Color] = [
 const LIMESTONE: Array[Color] = [AGE_III[8], AGE_III[9], AGE_III[10], AGE_III[11]]
 const ROOF_TILE_RED: Array[Color] = [AGE_III[12], AGE_III[13], AGE_III[14]]
 const AGE_III_ACCENT: Color = AGE_III[15]
+## Paleta epoki IV (zamek późnogotycki, #607, ADR 0057): 16 kolorów. Trawa, ciemne brązy drewna i ziemi
+## oraz cień są wspólne z epokami I–III (teren się nie zmienia), dochodzi chłodny szary kamień (niższe,
+## grubsze mury), łupkowe dachy i ceglana czerwień proporców.
+const AGE_IV: Array[Color] = [
+	AGE_I[0], AGE_I[1], AGE_I[2], AGE_I[3],  # 0–3 trawa
+	AGE_I[4], AGE_I[5], AGE_I[6],  # 4–6 drewno i ziemia (ciemne odcienie)
+	AGE_I[14],  # 7 cień
+	Color("626a72"), Color("80888f"), Color("a0a6ab"), Color("c3c7c9"),  # 8–11 szary kamień
+	Color("2c3340"), Color("3f4857"), Color("56606f"),  # 12–14 łupek
+	Color("b5402a"),  # 15 proporce epoki IV (cegła)
+]
+const GREY_STONE: Array[Color] = [AGE_IV[8], AGE_IV[9], AGE_IV[10], AGE_IV[11]]
+const SLATE: Array[Color] = [AGE_IV[12], AGE_IV[13], AGE_IV[14]]
+const AGE_IV_ACCENT: Color = AGE_IV[15]
 ## Kolor proporców każdej epoki (indeks = epoka), do rysunku i łopotania flag (BuildingTextures.flags).
-const FLAG_ACCENTS: Array[Color] = [ACCENT, AGE_II_ACCENT, AGE_III_ACCENT]
+const FLAG_ACCENTS: Array[Color] = [ACCENT, AGE_II_ACCENT, AGE_III_ACCENT, AGE_IV_ACCENT]
 
 ## Ekran tytułowy (#360): zachód słońca nad grodem. Niebo od fioletu do złota, słońce, chmury,
 ## dwa pasma gór, skała pod zamkiem, dachówka wież i ciemna zieleń sosen. Kamień zamku to STONE.
