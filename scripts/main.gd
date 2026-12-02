@@ -778,8 +778,19 @@ func _add_title_screen() -> void:
 	_title_layer = title_layer
 	var title := TitleScreen.new()
 	title_layer.add_child(title)
+	title.account_linked = net != null and net.is_google_linked()
 	title.play_pressed.connect(title_layer.queue_free)
+	title.account_pressed.connect(_on_title_account)
 	title.open()
+
+
+## Ikona Google na ekranie tytułowym (#657): ekran znika, a Ustawienia otwierają się na Koncie Google,
+## gdzie działa logowanie i pytanie o inny zamek na koncie.
+func _on_title_account() -> void:
+	if is_instance_valid(_title_layer):
+		_title_layer.queue_free()
+	_on_settings_opened()
+	settings_panel.open_account()
 
 
 ## Stan sieci w Ustawieniach; po ONLINE zaległy zamek idzie na serwer od razu (#23).

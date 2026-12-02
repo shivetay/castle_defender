@@ -102,3 +102,9 @@ const LOCKED: Array[Color] = [UI[4], UI[5]]
 ## Strony bitwy (#15): obrońca niebieski z UI, atakujący czerwony jak sztandary.
 const SIDE_DEFENDER: Color = UI[2]
 const SIDE_ATTACKER: Color = ACCENT
+
+## Kolory marek na ikonach logowania i społeczności (#657): litera „G” Google (niebieski, czerwony,
+## żółty, zielony) i „blurple” Discorda. Tylko do BrandIcons, nie do świata gry.
+const BRAND: Array[Color] = [Color("4285f4"), Color("ea4335"), Color("fbbc05"), Color("34a853"), Color("5865f2")]
+const GOOGLE_COLORS: Array[Color] = [BRAND[0], BRAND[1], BRAND[2], BRAND[3]]
+const DISCORD_BLURPLE: Color = BRAND[4]
