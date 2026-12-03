@@ -18,7 +18,8 @@ signal changed(message: String)
 ## Sam komunikat dla paska, bez zmiany planu (bez zapisu gry).
 signal hint(message: String)
 
-enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, SQUAD = 100, PICK = 200 }
+## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
+enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, PANEL = 40, SQUAD = 100, PICK = 200 }
 const COLUMN: Array[int] = [Target.MANOEUVRE, Target.START, Target.RETREAT, Target.CLEAR, Target.ATTACK, Target.BACK]
 const LABELS: Array[String] = ["Manewr", "Start", "Odwrót", "Wyczyść", "Atakuj", "Wróć"]
 const GENERAL_LABEL := "Generał"
@@ -30,10 +31,21 @@ const SQUAD_TILE := Vector2(44, 16)
 ## Pasek opisu rozkazu nad oddziałami.
 const INFO_H := 10
 ## Wiersz listy manewrów: nazwa i pod nią opis albo powód, dlaczego niedostępny.
-const PICK_H := 18
-const PICK_GAP := 2
-## Najwięcej wierszy listy manewrów (więcej nie zmieści się nad opisem rozkazu).
-const PICK_ROWS := 6
+const PICK_H := 19
+const PICK_GAP := 1
+## Najwięcej wierszy listy manewrów (więcej nie zmieści się w panelu nad dolnym panelem, #673).
+const PICK_ROWS := 5
+## Dolny panel w ramce epoki (#673, też na ekranie Obrona): opis rozkazu i kafelki oddziałów. Ramka wystaje
+## PANEL_OUT px poza treść, a nad opisem zostaje PANEL_TOP px.
+const PANEL_OUT := 4
+const PANEL_TOP := 2
+## Napis kafelka oddziału: wcięcie znaku klasy od lewej ramki i znacznika od prawej.
+const TILE_IN := 4
+## Panel listy manewrów (#673): wstęga z oddziałem, wiersze od PICK_Y pod górą panelu, napisy z PICK_IN.
+const PICK_Y := 9
+const PICK_IN := 4
+const PICK_TITLE := "Manewry"
+const MORE_LABEL := "Więcej"
 ## Wiersz „Więcej” na liście manewrów (następna strona, #106).
 const MORE := -1
 
@@ -86,6 +98,30 @@ static func squad_rect(view: Vector2, left: float, i: int) -> Rect2:
 
 static func info_rect(view: Vector2, left: float, right: float) -> Rect2:
 	return Rect2(left, Hud.row_y(view) - INFO_H - 2, right - left, INFO_H)
+
+
+## Dolny panel (#673): od opisu nad kafelkami do paska komunikatu, na całą szerokość treści.
+static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
+	var top := info_rect(view, left, right).position.y - PixelUi.PANEL_BORDER - PANEL_TOP
+	return Rect2(left - PANEL_OUT, top, right - left + 2 * PANEL_OUT, view.y - Hud.BAR_H - top)
+
+
+## Kafelek oddziału w ramce epoki (#673, Atak i Obrona): znak klasy, napis `label` wyśrodkowany obok
+## i zielony znacznik po prawej, gdy `marked` (np. oddział ma zadanie z miejscem).
+static func draw_squad_tile(ci: CanvasItem, r: Rect2, unit: int, label: String, active: bool, marked: bool = false) -> void:
+	PixelUi.frame(ci, r, PixelUi.theme_age, active)
+	var mark_x := r.position.x + TILE_IN
+	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
+	if PixelIcons.unit_region(unit).has_area():
+		PixelIcons.draw_unit_badge(ci, Vector2(mark_x, r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)), unit)
+	else:
+		PixelFont.draw_text(ci, Vector2(mark_x, text_y), UnitTypes.SHORT_NAMES[unit].left(1), Palette.INK)
+	var text_left := mark_x + PixelIcons.SIZE + 1
+	var text_right := r.end.x - TILE_IN - 3
+	var x := maxf(text_left, text_left + floorf((text_right - text_left - PixelFont.text_width(label)) / 2.0))
+	PixelFont.draw_text(ci, Vector2(x, text_y), label, Palette.INK)
+	if marked:
+		ci.draw_rect(Rect2(r.end.x - TILE_IN - 2, r.position.y + floorf((r.size.y - 2) / 2.0), 2, 2), Palette.VALID)
 
 
 ## Przycisk generała (#31): lewy górny róg pod górnym paskiem (ten sam na ekranie Obrona).
@@ -152,16 +188,27 @@ static func general_message(g: Generals) -> String:
 	return "Generał ataku: %s" % Generals.label(gen) if gen != null else "Atak bez generała"
 
 
-## Wiersz `i` listy manewrów: od lewej granicy treści do kolumny przycisków, od górnego paska.
+## Panel listy manewrów (#673): od górnego paska (z miejscem na wstęgę) do kolumny przycisków, w wysokości
+## `rows` wierszy (najwyżej PICK_ROWS).
+static func picker_box(left: float, right: float, rows: int = PICK_ROWS) -> Rect2:
+	var top := float(Hud.BAR_H + PixelUi.RIBBON_RISE + 1)
+	var w := right - Hud.BUTTON_SIZE.x - Hud.BUTTON_GAP - left + PANEL_OUT
+	var n := clampi(rows, 1, PICK_ROWS)
+	var h := PICK_Y + n * PICK_H + (n - 1) * PICK_GAP + PixelUi.PANEL_BORDER + 1
+	return Rect2(left - PANEL_OUT, top, w, h)
+
+
+## Wiersz `i` listy manewrów w panelu listy: od lewej granicy treści do prawej ramki panelu.
 static func pick_rect(right: float, left: float, i: int) -> Rect2:
-	var w := right - Hud.BUTTON_SIZE.x - Hud.BUTTON_GAP - left
-	return Rect2(left, Hud.BAR_H + 2 + i * (PICK_H + PICK_GAP), w, PICK_H)
+	var box := picker_box(left, right)
+	var w := box.end.x - PixelUi.PANEL_BORDER - 1 - left
+	return Rect2(left, box.position.y + PICK_Y + i * (PICK_H + PICK_GAP), w, PICK_H)
 
 
-## Pasek capacity łupu nad opisem rozkazu (#235).
+## Pasek capacity łupu nad dolnym panelem (#235, #673).
 static func capacity_rect(view: Vector2, left: float, right: float) -> Rect2:
-	var info := info_rect(view, left, right)
-	return Rect2(left, info.position.y - INFO_H - 1, right - left, INFO_H)
+	var top := panel_rect(view, left, right).position.y
+	return Rect2(left, top - INFO_H - 2, right - left, INFO_H)
 
 
 ## Pasek capacity jest widoczny tylko przy zamkniętej liście manewrów: jej ostatni wiersz zajmuje
@@ -247,6 +294,8 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 			return Target.SQUAD + i
 	if general_rect(left).has_point(p):
 		return Target.GENERAL
+	if panel_rect(view, left, right).has_point(p):
+		return Target.PANEL
 	return Target.NONE
 
 
@@ -269,8 +318,8 @@ func _input(event: InputEvent) -> void:
 			_finish_end_drag(touch.position)
 		return
 	var picks := _picks()
-	if picking and list_rect(content_left, content_right, picks.size()).has_point(touch.position):
-		# w obrębie listy (z lukami między wierszami): wiersz wybiera manewr, luka nic nie robi
+	if picking and picker_box(content_left, content_right, picks.size()).has_point(touch.position):
+		# w panelu listy (z lukami między wierszami): wiersz wybiera manewr, reszta panelu nic nie robi
 		get_viewport().set_input_as_handled()
 		var row := pick_at(touch.position, content_left, content_right, picks.size())
 		var hit := Target.PICK + row if row >= 0 else Target.NONE
@@ -322,7 +371,7 @@ func _input(event: InputEvent) -> void:
 	if was == Target.NONE:
 		return
 	get_viewport().set_input_as_handled()
-	if t == was:
+	if t == was and was != Target.PANEL:
 		SoundFx.click()
 		activate(was)
 
@@ -461,9 +510,9 @@ func _draw() -> void:
 					Color(Palette.SHADOW, PixelUi.DIM_BAR))
 			PixelFont.draw_text(self, sr.position + Vector2(2, 1), scout_note, Palette.THATCH[2])
 	var o := planner.order()
+	PixelUi.panel(self, panel_rect(view, content_left, content_right), PixelUi.theme_age)
 	if o != null:
 		var info := info_rect(view, content_left, content_right)
-		draw_rect(info, Color(Palette.SHADOW, PixelUi.DIM_BAR))
 		var text := AttackPlanner.describe(o)
 		PixelFont.draw_text(self, info.position + Vector2(2, 1), "%d. %s" % [o.squad, text[0]], Palette.INK)
 		PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1, text[1], Palette.THATCH[2])
@@ -474,17 +523,8 @@ func _draw() -> void:
 		PixelFont.draw_text(self, cap.position + Vector2(2, 1), cap_text, Palette.THATCH[2])
 	for i in planner.squads.size():
 		var sq: Array = planner.squads[i]
-		var r := squad_rect(view, content_left, i)
-		Hud.paint_button(self, r, "", _pressed == Target.SQUAD + i or planner.selected == i + 1, false)
-		if planner.selected == i + 1:
-			CastleView.draw_frame(self, Rect2i(r), Palette.INK)
-		var unit := int(sq[0])
-		var at := r.position + Vector2(3, 5)
-		if PixelIcons.unit_region(unit).has_area():
-			PixelIcons.draw_unit_badge(self, at, unit)
-		else:
-			PixelFont.draw_text(self, at - Vector2(0, 2), UnitTypes.SHORT_NAMES[unit].left(1), Palette.INK)
-		PixelFont.draw_text(self, r.position + Vector2(10, 3), "%d×%d" % [i + 1, int(sq[1])], Palette.INK)
+		draw_squad_tile(self, squad_rect(view, content_left, i), int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
+				_pressed == Target.SQUAD + i or planner.selected == i + 1)
 	if picking:
 		_draw_picker()
 
@@ -496,27 +536,59 @@ static func reason_line(m: int, unit: int, why: String) -> String:
 	return ("Wymaga: " if unit_ok else "Niedostępne: ") + why
 
 
+## Napis wstęgi listy manewrów: „Manewry: 1. Topornik”.
+static func picker_title(squad: int, unit: int) -> String:
+	return "%s: %d. %s" % [PICK_TITLE, squad, UnitTypes.SHORT_NAMES[unit]] if unit >= 0 else PICK_TITLE
+
+
+## Lista manewrów w panelu ze wstęgą (#673): każdy manewr w ramce epoki z nazwą i opisem; wybrany
+## wciśnięty z ptaszkiem, zablokowany ciemny z kłódką i czerwonym „Wymaga: …”, Więcej z numerem strony.
 func _draw_picker() -> void:
 	var o := planner.order()
 	if o == null:
 		return
+	var theme := PixelUi.theme_age
 	var picks := _picks()
+	var box := picker_box(content_left, content_right, picks.size())
+	var unit := planner.unit_of(o.squad)
+	PixelUi.panel(self, box, theme)
+	PixelUi.ribbon(self, box, picker_title(o.squad, unit), theme)
+	var pages := page_count(_all_picks().size())
 	for row in picks.size():
 		var m := picks[row]
 		var r := pick_rect(content_right, content_left, row)
+		var pressed := _pressed == Target.PICK + row
+		var at := r.position + Vector2(PICK_IN, 2)
 		if m == MORE:
-			draw_rect(r, Palette.WOOD[2] if _pressed == Target.PICK + row else Palette.WOOD[1])
-			PixelFont.draw_text(self, r.position + Vector2(3, 1), "Więcej", Palette.INK)
-			PixelFont.draw_text(self, r.position + Vector2(3, 9), "strona %d z %d" % [pick_page + 1,
-					page_count(_all_picks().size())], Palette.THATCH[2])
+			PixelUi.frame(self, r, theme, pressed)
+			PixelFont.draw_text(self, at, MORE_LABEL, Palette.INK)
+			PixelFont.draw_text(self, at + Vector2(0, PixelFont.LINE), "strona %d z %d" % [pick_page + 1, pages],
+					Palette.THATCH[2])
 			continue
 		var why := missing_for(m)
 		var chosen := o.manoeuvre == m
-		var col: Color = Palette.WOOD[2] if chosen or _pressed == Target.PICK + row else Palette.WOOD[1]
-		draw_rect(r, col if why.is_empty() else Color(Palette.SHADOW, PixelUi.DIM_PRESSED))
-		if chosen:
-			CastleView.draw_frame(self, Rect2i(r), Palette.INK)
-		var name_col: Color = Palette.INK if why.is_empty() else Palette.WOOD[2]
-		PixelFont.draw_text(self, r.position + Vector2(3, 1), AttackPlan.MANOEUVRE_NAMES[m], name_col)
-		var line := AttackPlan.MANOEUVRE_DESC[m] if why.is_empty() else reason_line(m, planner.unit_of(o.squad), why)
-		PixelFont.draw_text(self, r.position + Vector2(3, 9), line, Palette.THATCH[2] if why.is_empty() else Palette.ACCENT)
+		var locked := not why.is_empty()
+		PixelUi.frame(self, r, theme, chosen or pressed, locked and not pressed)
+		var mark_x := r.end.x - PICK_IN - PixelIcons.RES_SIZE
+		var mark_y := r.position.y + floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)
+		if locked:
+			PixelIcons.draw_lock(self, Vector2(mark_x, mark_y))
+		elif chosen:
+			_draw_check(Vector2(mark_x, mark_y + 1))
+		var text_w := int(mark_x - at.x) - 2
+		PixelFont.draw_text(self, at, ResearchPanel.fit_text(AttackPlan.MANOEUVRE_NAMES[m], text_w),
+				Palette.WOOD[2] if locked else Palette.INK)
+		var line := AttackPlan.MANOEUVRE_DESC[m] if not locked else reason_line(m, unit, why)
+		PixelFont.draw_text(self, at + Vector2(0, PixelFont.LINE), ResearchPanel.fit_text(line, text_w),
+				Palette.ACCENT if locked else Palette.THATCH[2])
+
+
+## Ptaszek wybranego manewru: 7×5 px w kolorze VALID.
+const CHECK_ROWS: Array[String] = ["......X", ".....X.", "X...X..", ".X.X...", "..X...."]
+
+
+func _draw_check(at: Vector2) -> void:
+	for y in CHECK_ROWS.size():
+		for x in CHECK_ROWS[y].length():
+			if CHECK_ROWS[y][x] == "X":
+				draw_rect(Rect2(at.x + x, at.y + y, 1, 1), Palette.VALID)

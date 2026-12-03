@@ -44,12 +44,8 @@ const WALL_HINT := "Obrona murów: dotknij wału lub palisady"
 const WALL_HINT_RANGED := "Obrona murów: dotknij muru, wieży lub kopca"
 const SQUAD_TILE := AttackPanel.SQUAD_TILE
 const INFO_H := AttackPanel.INFO_H
-## Dolny panel w ramce epoki (#673): opis i kafelki oddziałów albo pułapek. Ramka wystaje PANEL_OUT px
-## poza treść, a nad opisem zostaje PANEL_TOP px.
-const PANEL_OUT := 4
-const PANEL_TOP := 2
-## Napis kafelka: wcięcie od lewej ramki (znak pułapki albo kłódka) i odstęp nazwy od niego.
-const TILE_IN := 4
+## Napis kafelka pułapki: wcięcie od lewej ramki (znak pułapki albo kłódka), jak w kafelku oddziału.
+const TILE_IN := AttackPanel.TILE_IN
 ## Odstępy w linii opisu pułapki: nazwa, rząd kosztu i stan po prawej.
 const TRAP_GAP := 6
 
@@ -138,10 +134,9 @@ static func tile_rect(view: Vector2, left: float, slot: int) -> Rect2:
 	return AttackPanel.squad_rect(view, left, slot)
 
 
-## Dolny panel (#673): od opisu nad kafelkami do paska komunikatu, na całą szerokość treści.
+## Dolny panel (#673): ten sam co na ekranie Atak.
 static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
-	var top := AttackPanel.info_rect(view, left, right).position.y - PixelUi.PANEL_BORDER - PANEL_TOP
-	return Rect2(left - PANEL_OUT, top, right - left + 2 * PANEL_OUT, view.y - Hud.BAR_H - top)
+	return AttackPanel.panel_rect(view, left, right)
 
 
 ## Cel pod punktem: przycisk kolumny, Dalej, oddział (SQUAD + indeks) albo NONE.
@@ -592,22 +587,8 @@ func _draw_traps_bar(view: Vector2) -> void:
 		PixelFont.draw_text(self, Vector2(name_x, text_y), name, Palette.WOOD[2] if locked and not active else Palette.INK)
 
 
-## Kafelek oddziału w ramce epoki: znak klasy, numer×liczba wyśrodkowane obok, zielony znacznik zadania.
+## Kafelek oddziału w ramce epoki (AttackPanel.draw_squad_tile) ze znacznikiem zadania z miejscem.
 func _draw_tile(r: Rect2, i: int) -> void:
 	var sq: Array = squads[i]
-	PixelUi.frame(self, r, PixelUi.theme_age, _pressed == Target.SQUAD + i or selected == i)
-	var unit := int(sq[0])
-	var mark_x := r.position.x + TILE_IN
-	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
-	if PixelIcons.unit_region(unit).has_area():
-		PixelIcons.draw_unit_badge(self, Vector2(mark_x, r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)), unit)
-	else:
-		PixelFont.draw_text(self, Vector2(mark_x, text_y), UnitTypes.SHORT_NAMES[unit].left(1), Palette.INK)
-	var label := "%d×%d" % [i + 1, int(sq[1])]
-	var name_left := mark_x + PixelIcons.SIZE + 1
-	var name_right := r.end.x - TILE_IN - 3
-	PixelFont.draw_text(self, Vector2(maxf(name_left, name_left + floorf((name_right - name_left - PixelFont.text_width(label)) / 2.0)),
-			text_y), label, Palette.INK)
-	if plan.post_for(ids[i]) != DefensePlan.NO_POST:
-		# znacznik: oddział ma zadanie z miejscem
-		draw_rect(Rect2(r.end.x - TILE_IN - 2, r.position.y + floorf((r.size.y - 2) / 2.0), 2, 2), Palette.VALID)
+	AttackPanel.draw_squad_tile(self, r, int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
+			_pressed == Target.SQUAD + i or selected == i, plan.post_for(ids[i]) != DefensePlan.NO_POST)
