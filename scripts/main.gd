@@ -138,6 +138,13 @@ var bots_beaten := 0
 ## Cel Wyprawy: numer zamku-bota na liście BotRoster (#26) i ekran wyboru zamku.
 var attack_target := 0
 var bot_picker: BotPicker
+## Skład wyprawy (#653, #659, ADR 0063): wybór gracza z zapisu i ekran wyboru po „Planuj”.
+var attack_pick := AttackPick.new()
+var army_picker: ArmyPicker
+## Cel czekający na wybór składu: zamek-bot (numer) albo gracz; `_pick_from_list`: Planuj z listy botów.
+var _pick_bot := -1
+var _pick_player: TargetSearch.Target = null
+var _pick_from_list := false
 ## Wybór 3 celów Wyprawy (#24): gracze z serwera i zamki-boty.
 var target_picker: TargetPicker
 ## Rankingi z karty Strażnicy: PvP ataku i obrony (#27) oraz PvE (#242), tabele z serwera.
@@ -298,6 +305,7 @@ func _ready() -> void:
 		attack_plan = saved.attack_plan
 		bots_beaten = saved.bots_beaten
 		attack_target = saved.attack_target
+		attack_pick = saved.attack_pick
 		defense = saved.defense
 		seal_check = saved.seal
 		scouting = saved.scouting
@@ -382,18 +390,24 @@ func _ready() -> void:
 	bot_picker = BotPicker.new()
 	bot_picker.visible = false
 	layer.add_child(bot_picker)
-	bot_picker.target_chosen.connect(_open_attack)
+	bot_picker.target_chosen.connect(func(index: int) -> void: _pick_army(index, null, true))
 	bot_picker.closed.connect(_on_bot_list_closed)
 	target_picker = TargetPicker.new()
 	target_picker.visible = false
 	layer.add_child(target_picker)
-	target_picker.bot_chosen.connect(_open_attack)
-	target_picker.player_chosen.connect(_on_player_target)
+	target_picker.bot_chosen.connect(func(index: int) -> void: _pick_army(index, null, false))
+	target_picker.player_chosen.connect(func(target: TargetSearch.Target) -> void: _pick_army(-1, target, false))
 	target_picker.bots_pressed.connect(_open_bot_list)
 	target_picker.closed.connect(_on_overlay_closed)
 	target_picker.scout_requested.connect(_on_scout_requested)
 	target_picker.scout_changed.connect(_refresh_scout_lines)
 	target_picker.refresh_requested.connect(_on_targets_refresh)
+	army_picker = ArmyPicker.new()
+	army_picker.visible = false
+	layer.add_child(army_picker)
+	army_picker.confirmed.connect(_on_army_picked)
+	army_picker.closed.connect(_on_army_pick_closed)
+	army_picker.hint.connect(func(message: String) -> void: hud.message = message)
 	ranking_panel = RankingPanel.new()
 	ranking_panel.visible = false
 	layer.add_child(ranking_panel)
@@ -742,7 +756,7 @@ func _save() -> void:
 	defense.prune(recruitment)
 	var save := SaveGame.to_dict(world_seed, grid, economy, queue, research, goods, recruitment,
 			pve_cleared, attack_plan, bots_beaten, defense, attack_target, seal_check, scouting, generals,
-			target_refresh, doctrine)
+			target_refresh, doctrine, attack_pick)
 	var err := SaveGame.write(SaveGame.PATH, save)
 	if err != OK:
 		push_warning("Nie udało się zapisać gry: %s" % error_string(err))
@@ -1420,9 +1434,8 @@ func _update_battle() -> void:
 
 # --- Atak na zamek-cel (#17) -----------------------------------------------------------------------
 
-## Oddziały armii, które idą do ataku: pierwsze tyle, ile mieści plan w bieżącej epoce.
-## Armia ataku: oddziały w limicie epoki, a z nich tyle, ile mieści się w limicie miejsc i utrzymania
-## zamku (#249, ten sam warunek sprawdza serwer przy starcie ataku na gracza).
+## Armia ataku: skład wybrany przez gracza w limicie epoki, miejsc i utrzymania zamku (#249, ADR 0063;
+## te same limity sprawdza serwer przy starcie ataku na gracza).
 ## Komunikat, gdy do ataku nie ma kogo wysłać: bez wojska albo cała armia w garnizonie Dworu (#81).
 func _no_army_message() -> String:
 	if not recruitment.attack_squads().is_empty():
@@ -1432,10 +1445,52 @@ func _no_army_message() -> String:
 	return "Najpierw wyszkol wojsko: Koszary i Wojsko"
 
 
-## Garnizon Dworu (#81) zostaje w zamku.
+## Garnizon Dworu (#81) zostaje w zamku, a skład wybiera gracz (#653, #659, ADR 0063).
 func _attack_army() -> Array:
-	var army := recruitment.attack_squads(defense.garrison_ids())
-	return Recruitment.fit_attack(army.slice(0, AttackPlan.max_squads(grid.age())), grid, research)
+	return AttackPick.squads_of(recruitment, _attack_ids())
+
+
+## Id oddziałów ataku w kolejności oddziałów bitwy: wybór gracza w limitach epoki, miejsc i utrzymania.
+func _attack_ids() -> Array[int]:
+	return attack_pick.resolve(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
+
+
+## Planuj na ekranie celów: najpierw Skład wyprawy, potem plan (bot `index`) albo start ataku na gracza `player`.
+func _pick_army(index: int, player: TargetSearch.Target, from_list: bool) -> void:
+	if _starting:
+		return
+	_tick()
+	var available := recruitment.attack_ids(defense.garrison_ids())
+	if available.is_empty():
+		hud.message = _no_army_message()
+		return
+	_pick_bot = index
+	_pick_player = player
+	_pick_from_list = from_list
+	target_picker.visible = false
+	bot_picker.visible = false
+	army_picker.open(recruitment, available, _attack_ids(), AttackPick.caps(grid, research))
+
+
+## Dalej na Składzie wyprawy: wybór idzie do zapisu, a potem plan albo start ataku na gracza.
+func _on_army_picked(ids: Array[int]) -> void:
+	attack_pick.choose(ids, army_picker.ids)
+	_save()
+	if _pick_player != null:
+		target_picker.visible = true  # odpowiedź startu sprawdza, czy gracz nie wyszedł z Wyprawy
+		_on_player_target(_pick_player)
+	else:
+		_open_attack(_pick_bot)
+
+
+## Wróć ze Składu wyprawy: z powrotem do ekranu, z którego gracz wybrał cel.
+func _on_army_pick_closed() -> void:
+	if _pick_from_list:
+		bot_picker.visible = true
+	else:
+		target_picker.visible = true
+	hud.message = "Wybierz cel ataku"
+	queue_redraw()
 
 
 ## Zamek-bot wybrany jako cel Wyprawy (z pamięci, gdy plan pokazuje już ten zamek).
@@ -1827,14 +1882,12 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	attack_panel.visible = true
 	hud.overlay = true
 	camera.look_at_world(Vector2(bot.grid.buildings[bot.objective].get_center() * TerrainMap.CELL))
+	# skład wybrał gracz na ekranie Skład wyprawy (#653, ADR 0063); pasek mówi, ilu zostaje w domu
 	var all := recruitment.attack_squads(defense.garrison_ids()).size()
-	var by_age := mini(all, AttackPlan.max_squads(grid.age()))
 	if all <= army.size():
 		hud.message = AttackPlanner.HINT
-	elif army.size() < by_age:
-		hud.message = "W ataku %d z %d oddziałów (limit armii)" % [army.size(), all]
 	else:
-		hud.message = "W ataku %d z %d oddziałów (limit epoki)" % [army.size(), all]
+		hud.message = "W ataku %d z %d oddziałów" % [army.size(), all]
 	queue_redraw()
 
 
@@ -1932,7 +1985,7 @@ func _on_attack_launched() -> void:
 		return
 	if _player == null and _bot_waiting:
 		return  # bitwa z botem czeka już na start na serwerze (#413)
-	_battle_ids = recruitment.attack_ids(defense.garrison_ids()).slice(0, army.size())
+	_battle_ids = _attack_ids()
 	_battle_army = army
 	if _player != null:
 		# seed bitwy, obrona, plan i badania z serwera (#240, #29): ta sama bitwa co powtórka u obrońcy
@@ -2282,7 +2335,8 @@ func _attack_quiet() -> bool:
 		return false
 	if attack_panel != null and attack_panel.visible:
 		return false
-	return not (target_picker != null and target_picker.visible) and not (bot_picker != null and bot_picker.visible)
+	return not (target_picker != null and target_picker.visible) and not (bot_picker != null and bot_picker.visible) \
+			and not (army_picker != null and army_picker.visible)
 
 
 ## Odpytanie o wynik weryfikacji (#417): najstarszy atak, którego próba wypada, idzie tym samym
