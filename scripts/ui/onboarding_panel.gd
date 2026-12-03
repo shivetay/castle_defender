@@ -317,13 +317,13 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, view), Color(Palette.SHADOW, 0.9))
+	PixelUi.dim(self, Rect2(Vector2.ZERO, view), PixelUi.DIM_PANEL)
 	if screen == Screen.RULER:
 		_draw_rulers(view)
 		return
 	PixelFont.draw_centered(self, Rect2(0, 14, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
 	PixelFont.draw_centered(self, Rect2(0, 25, view.x, 10), SUBTITLE, Palette.WOOD[3])
-	draw_rect(Rect2(floorf(view.x / 2.0) - 30, 38, 60, 1), Palette.WOOD[2])
+	PixelUi.divider(self, floorf(view.x / 2.0), 38)
 	for f: int in [Field.PLAYER, Field.CASTLE]:
 		_draw_field(view, f)
 	var line := ruler_line_rect(view, ruler)
@@ -363,7 +363,7 @@ func _draw_field(view: Vector2, f: int) -> void:
 func _draw_rulers(view: Vector2) -> void:
 	PixelFont.draw_centered(self, Rect2(0, 14, view.x, 10), RULER_TITLE.to_upper(), Palette.THATCH[2])
 	PixelFont.draw_centered(self, Rect2(0, 25, view.x, 10), RULER_SUBTITLE, Palette.WOOD[3])
-	draw_rect(Rect2(floorf(view.x / 2.0) - 30, 38, 60, 1), Palette.WOOD[2])
+	PixelUi.divider(self, floorf(view.x / 2.0), 38)
 	for slot in Rulers.SLOTS:
 		var r := slot_rect(view, slot)
 		var id := Rulers.at_slot(slot)

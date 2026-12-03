@@ -72,7 +72,7 @@ const BUTTON_SIZE := Vector2(48, 16)
 const BUTTON_GAP := 3
 ## Główna kolumna (tryb oglądania, #150): przyciski z ikoną zamiast napisu, żeby nie zasłaniały mapy.
 ## Nazwa pojawia się w dymku obok, póki palec trzyma przycisk.
-const ICON_BUTTON_SIZE := Vector2(18, 16)
+const ICON_BUTTON_SIZE := Vector2(20, 20)
 ## Miejsce na FPS z prawej strony paska komunikatu (do testów wydajności na telefonie).
 const FPS_WIDTH := 40
 ## Najszerszy komunikat, który mieści się w dolnym pasku obok FPS na ekranie 320 px.
@@ -148,6 +148,9 @@ var card_can_upgrade := true
 var card_info := ""
 ## Fragmenty card_info na czerwono (brakujące surowce na ulepszenie).
 var card_info_missing: PackedStringArray = []
+## Co budynek daje (#673), nad card_info: pozycje [OUTPUT_RES albo OUTPUT_GOOD, surowiec albo towar, napis],
+## np. [OUTPUT_RES, Res.WOOD, "+60/h"]; pusta: bez rzędu „Daje:”.
+var card_output: Array = []
 ## Linia „Wymaga: …” karty (wymagania następnego poziomu) i czy są spełnione; pusta: bez linii.
 var card_needs := ""
 var card_needs_ok := true
@@ -178,6 +181,8 @@ var queue_text := ""
 var research_text := ""
 ## Epoka i rok w prawym górnym rogu, np. „Epoka I · 550 r.”.
 var age_text := ""
+## Epoka gracza (0 = I): materiał ramek i przycisków (PixelUi.frame_ramp, ADR 0063).
+var age := 0
 ## Lewa i prawa granica treści w pikselach widoku (z marginesem narożników i wycięć).
 var content_left := float(CORNER_INSET)
 var content_right := 320.0 - CORNER_INSET
@@ -271,6 +276,16 @@ static func column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 	return Rect2(Vector2(right - sz.x, BAR_H + 4 + i * (sz.y + BUTTON_GAP)), sz)
 
 
+## Przycisk `i` kolumny trybów HUD-u: przyciski z ikoną i z napisem mają ten sam skok
+## (ICON_BUTTON_SIZE.y + BUTTON_GAP), a przycisk z napisem stoi pośrodku swojego miejsca, więc po wejściu
+## w tryb budowy Gotowe, Zmień i Anuluj są w tych samych wierszach co ikony (#673). Ekrany Ataku i Obrony
+## mają własne kolumny z napisami i używają column_rect.
+static func mode_column_rect(right: float, i: int, icons: bool = false) -> Rect2:
+	var sz := ICON_BUTTON_SIZE if icons else BUTTON_SIZE
+	var top := BAR_H + 4 + i * (ICON_BUTTON_SIZE.y + BUTTON_GAP) + floorf((ICON_BUTTON_SIZE.y - sz.y) / 2.0)
+	return Rect2(Vector2(right - sz.x, top), sz)
+
+
 ## Czy kolumna w tym trybie ma przyciski z ikonami (oglądanie zamku) zamiast napisów.
 static func uses_icons(is_building: bool, in_battle: bool = false) -> bool:
 	return not is_building and not in_battle
@@ -293,7 +308,7 @@ static func column_targets(is_building: bool, in_battle: bool = false, segment: 
 ## Ustawienia przy oglądaniu zamku (#661): ikona przy prawej granicy treści, w rzędzie nad paskiem
 ## komunikatu, z dala od przycisków trybów u góry kolumny.
 static func settings_rect(view: Vector2, right: float) -> Rect2:
-	return Rect2(Vector2(right - ICON_BUTTON_SIZE.x, row_y(view)), ICON_BUTTON_SIZE)
+	return Rect2(Vector2(right - ICON_BUTTON_SIZE.x, view.y - BAR_H - ICON_BUTTON_SIZE.y - 4), ICON_BUTTON_SIZE)
 
 
 ## Czy widać Ustawienia w prawym dolnym rogu: tylko przy oglądaniu zamku, bez karty budynku i poza bitwą.
@@ -363,6 +378,44 @@ static func card_rects(view: Vector2, recruit: bool = false, pve: bool = false, 
 const CARD_MIN_W := 200
 
 
+## Rząd „Daje:” na karcie (#673): ikona surowca 7×7 albo towaru 5×5, za nią napis.
+const OUTPUT_RES := 0
+const OUTPUT_GOOD := 1
+const OUTPUT_LABEL := "Daje:"
+## Odstęp ikony od napisu i między pozycjami rzędu „Daje:”.
+const OUTPUT_ICON_GAP := 2
+const OUTPUT_GAP := 6
+
+
+static func output_icon_size(item: Array) -> int:
+	return PixelIcons.RES_SIZE if int(item[0]) == OUTPUT_RES else PixelIcons.SIZE
+
+
+## Szerokość pozycji rzędu „Daje:”: ikona, odstęp i napis.
+static func output_item_width(item: Array) -> int:
+	return output_icon_size(item) + OUTPUT_ICON_GAP + PixelFont.text_width(item[2] as String)
+
+
+## Pozycje `output` rozłożone w rzędy szerokości `width`, za napisem OUTPUT_LABEL (kolejne rzędy z tym samym
+## wcięciem): tablica rzędów, każdy to tablica pozycji. Pusta, gdy budynek nic nie daje.
+static func card_output_rows(output: Array, width: int) -> Array:
+	var rows: Array = []
+	var indent := PixelFont.text_width(OUTPUT_LABEL) + OUTPUT_GAP
+	var row: Array = []
+	var x := indent
+	for item: Array in output:
+		var w := output_item_width(item)
+		if not row.is_empty() and x + w > width:
+			rows.append(row)
+			row = []
+			x = indent
+		row.append(item)
+		x += w + OUTPUT_GAP
+	if not row.is_empty():
+		rows.append(row)
+	return rows
+
+
 ## Linie opisu karty: `info` złamane na szerokość `width`, a pod nim linie `needs` (card_needs_lines).
 ## Koszt „120 Dr” nie rozrywa się między liniami: liczba i skrót surowca łamią się razem.
 static func card_lines(info: String, needs: String, width: int) -> PackedStringArray:
@@ -427,7 +480,7 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_b
 	var targets := column_targets(is_building, in_battle, segment)
 	var icons := uses_icons(is_building, in_battle)
 	for i in targets.size():
-		if column_rect(right, i, icons).has_point(p):
+		if mode_column_rect(right, i, icons).has_point(p):
 			return targets[i]
 	return Target.NONE
 
@@ -576,6 +629,11 @@ static func format_time(ms: int) -> String:
 
 
 ## Koszt jako tekst, np. „120 Dr 40 Ka 40 Ży” (pomija zera).
+## Czas budowy z klepsydrą przed nim (#673), np. „⧗7:30”; PixelFont rysuje znak jako ikonę.
+static func time_text(ms: int) -> String:
+	return PixelFont.TIME_MARK + format_time(ms)
+
+
 static func cost_text(cost: Array[int]) -> String:
 	var parts: PackedStringArray = []
 	for res in cost.size():
@@ -697,7 +755,7 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, is_bui
 	if t == Target.SETTINGS:
 		return settings_rect(view, right) if shows_settings(is_building, false, in_battle) else Rect2()
 	var i := column_targets(is_building, in_battle, segment).find(t)
-	return column_rect(right, i, uses_icons(is_building, in_battle)) if i >= 0 else Rect2()
+	return mode_column_rect(right, i, uses_icons(is_building, in_battle)) if i >= 0 else Rect2()
 
 
 ## Napis w prawym górnym rogu jako cel dotyku, który otwiera Kolejkę (#163): od lewego brzegu tekstu
@@ -880,6 +938,6 @@ static func backdrop_rect(view: Vector2) -> Rect2:
 	return Rect2(0, 0, view.x, view.y - BAR_H)
 
 
-## Przycisk z desek (nakładka na PixelUi.button dla paneli, które jeszcze nie przeszły na zestaw).
+## Przycisk paneli i okienek w ramce epoki motywu (PixelUi.framed_button, PixelUi.theme_age, #673).
 static func paint_button(ci: CanvasItem, r: Rect2, label: String, active: bool, disabled: bool) -> void:
-	PixelUi.button(ci, r, label, active, disabled)
+	PixelUi.framed_button(ci, r, label, PixelUi.theme_age, active, disabled)

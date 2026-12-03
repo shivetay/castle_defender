@@ -92,7 +92,7 @@ const DUSK_TINT: Color = DAYLIGHT[3]
 
 ## Kolory interfejsu, wspólne dla wszystkich epok.
 const UI: Array[Color] = [Color("f2e8cf"), Color("9bd06a"), Color("7fb0e0"), Color("dca67c"), Color("6e6b66"),
-		Color("8f8b84")]
+		Color("8f8b84"), Color("e08a3c")]
 const INK: Color = UI[0]
 const VALID: Color = UI[1]
 ## Skóra na portretach władców (#228); cień skóry to WOOD[3].
@@ -102,6 +102,8 @@ const LOCKED: Array[Color] = [UI[4], UI[5]]
 ## Strony bitwy (#15): obrońca niebieski z UI, atakujący czerwony jak sztandary.
 const SIDE_DEFENDER: Color = UI[2]
 const SIDE_ATTACKER: Color = ACCENT
+## Pułapki na mapie planu (#673): pomarańcz, żeby nie myliły się z czerwonym zablokowanym miejscem.
+const TRAP: Color = UI[6]
 
 ## Kolory marek na ikonach logowania i społeczności (#657): litera „G” Google (niebieski, czerwony,
 ## żółty, zielony) i „blurple” Discorda. Tylko do BrandIcons, nie do świata gry.

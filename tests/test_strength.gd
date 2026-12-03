@@ -134,7 +134,7 @@ func test_labels_fit_on_screens() -> bool:
 	return true
 
 
-## Siła ataku (#604): suma sił oddziałów w planie, pod przyciskiem Generał, z ikoną hełmu Wojska.
+## Siła ataku (#604): suma sił oddziałów w planie, na karcie generała (#673) pod jego imieniem, z ikoną hełmu Wojska.
 func test_attack_strength_under_general() -> bool:
 	var left := float(Hud.CORNER_INSET)
 	var right := 320.0 - Hud.CORNER_INSET
@@ -143,14 +143,13 @@ func test_attack_strength_under_general() -> bool:
 	assert_eq(AttackPanel.strength([]), 0, "pusty plan")
 	assert_eq(AttackPanel.strength_text(squads), "Siła ataku 47", "napis siły ataku")
 	assert_eq(AttackPanel.strength(squads), AttackPanel.strength(squads.duplicate(true)), "te same dane, ta sama siła")
-	var r := AttackPanel.strength_rect(left, "Siła ataku 99999")
-	var gen := AttackPanel.general_rect(left)
-	assert_eq(r.position.x, gen.position.x, "w lewym górnym rogu")
-	assert_true(r.position.y >= gen.end.y, "pod przyciskiem Generał")
-	assert_true(r.end.x < right - Hud.BUTTON_SIZE.x, "nie wchodzi na kolumnę przycisków")
-	assert_true(not r.intersects(AttackPanel.scout_rect(left, right)), "nie zasłania napisu o zwiadu")
-	assert_eq(AttackPanel.strength_rect(left, "x"), DefensePanel.strength_rect(left, "x"),
-			"to samo miejsce na Ataku i Obronie")
+	var card := AttackPanel.card_rect(left)
+	var line := AttackPanel.card_line(left, 1)
+	assert_true(line.y > AttackPanel.card_line(left, 0).y, "pod imieniem generała")
+	assert_true(card.has_point(line), "na karcie")
+	assert_true(card.end.x < right - Hud.BUTTON_SIZE.x, "karta nie wchodzi na kolumnę przycisków")
+	assert_true(PixelFont.text_width(AttackPanel.strength_text([[U.LANCER, 999]])) + AttackPanel.CARD_ICON_W
+			<= AttackPanel.card_text_w(left), "napis siły mieści się na karcie")
 	assert_eq(AttackPanel.ARMY_ICON, Hud.menu_icon(Hud.Target.ARMY), "ikona Wojska z HUD-u")
 	assert_eq(AttackPanel.DEFENCE_ICON, Hud.menu_icon(Hud.Target.DEFENCE), "ikona Obrony (tarcza) z HUD-u")
 	return true

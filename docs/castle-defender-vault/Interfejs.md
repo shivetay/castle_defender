@@ -5,12 +5,12 @@ Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, tel
 | Element | Miejsce | Zawartość |
 | --- | --- | --- |
 | Pasek surowców | góra, 12 px | ikony 7×7 px z obrysem rysowane kodem + liczby, epoka i rok („III · 1287”) |
-| Kolumna przycisków trybów | prawa krawędź, od góry | Buduj (młotek, otwiera panel budowy z budynkami do bieżącej epoki, bez wyższych epok, [[ADR/0052-widocznosc-tresci-do-epoki-gracza\|ADR 0052]]), Badania, Wojsko, Obrona, Kolejka; Oblężenie i Wyprawa są na karcie Strażnicy (#177), w bitwie tylko przewijanie czasu |
+| Kolumna przycisków trybów | prawa krawędź, od góry; przyciski 20×20 z ikonami 12×12 w ramce epoki, przyciski trybu budowy w tych samych wierszach (#673) | Buduj (młotek, otwiera panel budowy z budynkami do bieżącej epoki, bez wyższych epok, [[ADR/0052-widocznosc-tresci-do-epoki-gracza\|ADR 0052]]), Badania, Wojsko, Obrona, Kolejka; Oblężenie i Wyprawa są na karcie Strażnicy (#177), w bitwie tylko przewijanie czasu |
 | Przycisk Ustawienia | prawy dolny róg, nad paskiem komunikatu (#661) | zębatka, osobno od kolumny trybów; tylko przy oglądaniu zamku |
 
 **Gesty:** przeciągnięcie = kamera, szczypanie = zoom, dotknięcie budynku = karta (poziom, ulepsz, przebuduj, rozbierz), przytrzymanie pustej kratki w trybie budowy = podgląd zasięgu. W trybie budowy dotknięcie mapy pokazuje ramkę podglądu, strzałki przesuwają ją o kratkę, a budowę zleca „Buduj” przy lewej krawędzi, nad „Anuluj” (#661) ([[ADR/0040-budowa-przez-podglad-i-potwierdzenie|ADR 0040]]).
 
-**Wygląd:** ramki, przyciski i karty rysuje wspólny zestaw UI z tokenami; materiał ramki zależy od epoki (I drewno i strzecha, II gont, III wapień i dachówka, IV szary kamień i łupek), a kolory tekstu i statusów są wspólne; ikony z obrysem, 3–4 tonami i światłem z lewej góry; każda widoczna zmiana ma najpierw makietę ([[ADR/0063-pixel-ui-kit-i-ramki-epok|ADR 0063]], skill `pixel-ui-design`).
+**Wygląd:** ramki, przyciski i karty rysuje wspólny zestaw UI z tokenami (karta budynku: panel w ramce, nazwa na wstędze w kolorze proporców epoki, #673); materiał ramki zależy od epoki (I drewno i strzecha, II gont, III wapień i dachówka, IV szary kamień i łupek), a kolory tekstu i statusów są wspólne; ikony z obrysem, 3–4 tonami i światłem z lewej góry; każda widoczna zmiana ma najpierw makietę ([[ADR/0063-pixel-ui-kit-i-ramki-epok|ADR 0063]], skill `pixel-ui-design`). Przebieg zmian i decyzji ekran po ekranie: [[Przebudowa UI]].
 
 **Zasady:** czcionka pikselowa z samymi wielkimi literami 3–5×6 px w linii 8 px, zapisana w skrypcie (#488), cele dotyku min. 48 dp, ekrany zamykane tapnięciem poza nimi.
 
@@ -21,7 +21,7 @@ Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, tel
 | Ustawienia obrony | widok własnego zamku w trybie edycji: przeciągasz załogę i pułapki, rysujesz strefy patroli, ustawiasz priorytety wież |
 | Wybór celu | 3 karty przeciwników: portret władcy, imię, nazwa zamku, siła jako przedział, np. „Siła 200-250” (bot z klienta, gracz z serwera; #310, #293, [[ADR/0004-sila-celu-pvp-przedzial-z-serwera\|ADR 0004]]) |
 | Zwiad | animacja zwiadowcy, potem mapa z mgłą wojny i odsłoniętym obszarem |
-| Planowanie ataku | siatka ze strefami rozstawienia; dolny pasek z oddziałami; dotknięcie oddziału otwiera listę manewrów i ich parametry (cel, trasa, start, odwrót); strzałki pokazują plan |
+| Planowanie ataku | siatka ze strefami rozstawienia; karta generała w lewym górnym rogu (ramka portretu, siła, zwiad, łup); dolny panel z opisem wybranego oddziału i kafelkami oddziałów ze znacznikiem stanu rozkazu; dotknięcie oddziału otwiera listę manewrów i ich parametry (cel, trasa, start, odwrót); strzałki z grotem i numerem pokazują plan; Atakuj wyróżniony kolorem epoki (#673) |
 | Bitwa | widok na żywo bez sterowania, przewijanie czasu ×2 i ×4 |
 | Raport i powtórka | wynik, 3 cele jako skrzyżowane miecze (#580), łup; obrońca może obejrzeć powtórkę i od razu poprawić obronę; historia obron (okno po połączeniu z liczbą ataków, przycisk Historia, czerwona kropka nad Obroną, tarcze zamiast gwiazdek) [[ADR/0003-historia-obron-z-nickiem-i-sila-napastnika\|ADR 0003]]; wiersz z przedziałem siły obrony zamku napastnika („Obr. 200-250”, [[ADR/0004-sila-celu-pvp-przedzial-z-serwera\|ADR 0004]]) |
 

@@ -127,9 +127,9 @@ func _draw() -> void:
 	if mode == Mode.HIDDEN:
 		return
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.SHADOW if mode == Mode.HARD else Color(Palette.SHADOW, 0.85))
+	PixelUi.dim(self, Rect2(Vector2.ZERO, view), 1.0 if mode == Mode.HARD else PixelUi.DIM_PANEL)
 	PixelFont.draw_centered(self, Rect2(0, TITLE_Y, view.x, 10), TITLES[mode] as String, Palette.THATCH[2])
-	draw_rect(Rect2(floorf(view.x / 2.0) - 30, TITLE_Y + 12, 60, 1), Palette.WOOD[2])
+	PixelUi.divider(self, floorf(view.x / 2.0), TITLE_Y + 12)
 	var lines := lines_for(mode)
 	for i in lines.size():
 		PixelFont.draw_centered(self, Rect2(0, TEXT_Y + i * PixelFont.LINE, view.x, 10), lines[i], Palette.INK)
