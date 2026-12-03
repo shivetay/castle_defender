@@ -278,7 +278,7 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := _view()
-	draw_rect(Hud.backdrop_rect(view), Color(Palette.SHADOW, 0.85))
+	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
 	var m := _opened()
 	if m != null:
 		_draw_message(view, m)

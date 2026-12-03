@@ -7,7 +7,7 @@ extends Node2D
 ## mapie, Zamknij wraca do mapy. Panel sam obsługuje dotyk. W zakładce Wytwórcy (#464) po lewej stoją
 ## podzakładki epok: kafelki pokazują tylko wytwórców wybranej epoki (BuildConfig.FIRST_AGE). Budynki
 ## i podzakładki epok wyższych niż epoka gracza są ukryte (#562, ADR 0052); w epoce I bez podzakładek.
-## Budynek, który da się postawić od kilku epok (#664, ADR 0064), ma w dolnym rzędzie przełącznik „Od epoki”:
+## Budynek, który da się postawić od kilku epok (#664, ADR 0064), ma w dolnym rzędzie przełącznik epok I–IV:
 ## nazwa, kafelek, koszt i czas idą za wybraną epoką, a Postaw przekazuje ją do trybu budowy.
 
 signal place_requested(kind: int, age: int)
@@ -24,6 +24,16 @@ const GAP := ResearchPanel.GAP
 const DETAIL_Y := ResearchPanel.DETAIL_Y
 const DETAIL_LINES := ResearchPanel.DETAIL_LINES
 const LINE_STEP := PixelFont.LINE + 2
+## Ramki paneli (#673): o tyle wychodzą poza treść; dół panelu kafelków, góra panelu szczegółów, wcięcie tekstu
+## szczegółów od treści i pierwsza linia pod wstęgą.
+const PANEL_OUT := 4
+const GRID_BOTTOM := DETAIL_Y + 1
+const DETAIL_TOP := GRID_BOTTOM + 6
+const TEXT_IN := 3
+const BODY_Y := 13
+## Kłódka zablokowanego kafelka: odstęp od lewej krawędzi i miejsce, które zajmuje przed napisem.
+const LOCK_IN := 3
+const LOCK_W := LOCK_IN + PixelIcons.RES_SIZE + 1
 ## Podzakładki epok: kolumna przycisków I/II/III na lewo od kafelków, po jednym na rząd kafelków,
 ## tylko dla epok, które gracz osiągnął.
 const AGE_TAB_W := 16
@@ -33,8 +43,7 @@ const AGE_TAB_CATEGORIES: Array[int] = [BuildingTypes.Category.PRODUCERS]
 ## Napis w pustej podzakładce epoki (np. epoka II nie ma jeszcze własnych wytwórców).
 const EMPTY_AGE_LABEL := "Brak wytwórców tej epoki"
 const PLACE_LABEL := "Postaw"
-## Przełącznik epoki nowego budynku (#664): napis przed przyciskami I/II/III/IV w dolnym rzędzie i ich szerokość.
-const BUILD_AGE_LABEL := "Od epoki"
+## Szerokość przycisku przełącznika epoki nowego budynku (#664, I/II/III/IV w dolnym rzędzie, bez napisu przed nim).
 const BUILD_AGE_W := 18
 const CLOSE_LABEL := "Zamknij"
 ## Opisy budynków, których działania nie da się wyczytać z danych produkcji i rekrutacji.
@@ -204,23 +213,38 @@ static func tile_rects(left: float, right: float, count: int) -> Array[Rect2]:
 	return out
 
 
-static func place_rect(view: Vector2, right: float) -> Rect2:
-	return Hud.research_rect(view, right)
+## Panel kafelków pod zakładkami (#673): od dołu zakładek do szczegółów, z ramką PANEL_OUT px poza treścią.
+static func grid_box(left: float, right: float) -> Rect2:
+	return Rect2(left - PANEL_OUT, TAB_Y + TAB_H, right - left + 2 * PANEL_OUT, GRID_BOTTOM - TAB_Y - TAB_H)
 
 
+## Panel szczegółów z nazwą budynku na wstędze: od DETAIL_TOP do dolnego paska, z Postaw i Zamknij w środku.
+static func detail_box(view: Vector2, left: float, right: float) -> Rect2:
+	return Rect2(left - PANEL_OUT, DETAIL_TOP, right - left + 2 * PANEL_OUT, view.y - Hud.BAR_H - DETAIL_TOP)
+
+
+## Postaw i Zamknij w prawym dolnym rogu panelu szczegółów, 2 px nad jego dolną ramką.
 static func close_rect(view: Vector2, right: float) -> Rect2:
-	return Hud.right_corner_rect(view, right)
+	var y := view.y - Hud.BAR_H - PixelUi.PANEL_BORDER - 2 - Hud.BUTTON_SIZE.y
+	return Rect2(Vector2(right - TEXT_IN - Hud.BUTTON_SIZE.x, y), Hud.BUTTON_SIZE)
 
 
-## Przyciski przełącznika epoki nowego budynku (#664) w dolnym rzędzie, za napisem BUILD_AGE_LABEL od lewej
-## granicy treści; po jednym na `count` epok. Przy jednej epoce przełącznika nie ma (pusta tablica).
-static func build_age_rects(view: Vector2, left: float, _right: float, count: int) -> Array[Rect2]:
+static func place_rect(view: Vector2, right: float) -> Rect2:
+	var r := close_rect(view, right)
+	return Rect2(r.position - Vector2(Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP, 0), r.size)
+
+
+## Przyciski przełącznika epoki nowego budynku (#664) w dolnym rzędzie panelu szczegółów, od lewego
+## marginesu tekstu; po jednym na `count` epok. Przy jednej epoce przełącznika nie ma (pusta tablica).
+static func build_age_rects(view: Vector2, left: float, right: float, count: int) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	if count <= 1:
 		return out
-	var x := left + PixelFont.text_width(BUILD_AGE_LABEL) + 4
+	# w rzędzie Postaw i Zamknij, w ramce panelu szczegółów (#673)
+	var x := left + TEXT_IN
+	var y := close_rect(view, right).position.y
 	for i in count:
-		out.append(Rect2(x + i * (BUILD_AGE_W + GAP), Hud.row_y(view), BUILD_AGE_W, Hud.BUTTON_SIZE.y))
+		out.append(Rect2(x + i * (BUILD_AGE_W + GAP), y, BUILD_AGE_W, Hud.BUTTON_SIZE.y))
 	return out
 
 
@@ -372,7 +396,7 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 	out.append([ResearchPanel.fit_text(title, width - PixelFont.text_width(state) - 6), Palette.INK, state])
 	var cost := BuildConfig.new_cost(kind, lv)
 	var missing := Hud.missing_tokens(cost, e.amounts) if e != null else PackedStringArray()
-	var cost_line := "Koszt: %s, %s" % [Hud.cost_text(cost), Hud.format_time(
+	var cost_line := "Koszt: %s, %s" % [Hud.cost_text(cost), Hud.time_text(
 			RulerPerks.build_time_ms(BuildConfig.new_time_ms(kind, lv), perk))]
 	for l in PixelFont.wrap(cost_line, width, 2):
 		# brakujące surowce na czerwono (4. pole: fragmenty do wyróżnienia)
@@ -441,14 +465,16 @@ func _activate(t: int) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H), Color(Palette.SHADOW, 0.92))
+	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
+	var theme := PixelUi.theme_age
+	PixelUi.panel(self, grid_box(content_left, content_right), theme)
 	var tabs := tab_rects(content_left, content_right)
 	for i in tabs.size():
-		Hud.paint_button(self, tabs[i], BuildingTypes.CATEGORY_NAMES[i], i == category or _pressed == Target.TAB + i, false)
+		PixelUi.tab(self, tabs[i], BuildingTypes.CATEGORY_NAMES[i], theme, i == category, _pressed == Target.TAB + i)
 	if has_age_tabs(category, age):
-		var ages := age_tab_rects(content_left, age)
-		for i in ages.size():
-			Hud.paint_button(self, ages[i], age_tab_label(i), i == age_tab or _pressed == Target.AGE_TAB + i, false)
+		var age_tabs := age_tab_rects(content_left, age)
+		for i in age_tabs.size():
+			PixelUi.framed_button(self, age_tabs[i], age_tab_label(i), theme, i == age_tab or _pressed == Target.AGE_TAB + i, false)
 	var kinds := shown_kinds(category, age_tab, age)
 	var left := grid_left(content_left, category, age)
 	if kinds.is_empty():
@@ -456,23 +482,39 @@ func _draw() -> void:
 	var tiles := tile_rects(left, content_right, kinds.size())
 	for i in kinds.size():
 		var locked := not BuildConfig.is_unlocked(kinds[i], research)
+		var on := kinds[i] == selected or _pressed == Target.TILE + i
 		var tile_age := build_age if kinds[i] == selected else default_age(kinds[i])
-		Hud.paint_button(self, tiles[i], tile_label(kinds[i], BuildConfig.age_start_level(kinds[i], tile_age)),
-				kinds[i] == selected or _pressed == Target.TILE + i, locked)
-	var y := float(DETAIL_Y)
-	for l: Array in detail_lines(selected, research, economy, int(content_right - content_left), ruler_perk, age,
-			BuildConfig.age_start_level(selected, build_age)):
+		var label := tile_label(kinds[i], BuildConfig.age_start_level(kinds[i], tile_age))
+		if not locked:
+			PixelUi.framed_button(self, tiles[i], label, theme, on, false)
+			continue
+		# zablokowany: kłódka przy lewej krawędzi, napis wyśrodkowany w reszcie kafelka
+		var r := tiles[i]
+		PixelUi.frame(self, r, theme, on, not on)
+		PixelIcons.draw_lock(self, r.position + Vector2(LOCK_IN, floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)))
+		var text := Rect2(r.position.x + LOCK_W, r.position.y, r.size.x - LOCK_W, r.size.y)
+		PixelFont.draw_centered(self, text, label, Palette.INK if on else Palette.WOOD[2], on)
+	var box := detail_box(view, content_left, content_right)
+	PixelUi.panel(self, box, theme)
+	var x := content_left + TEXT_IN
+	var lines := detail_lines(selected, research, economy, int(content_right - content_left) - 2 * TEXT_IN, ruler_perk, age,
+			BuildConfig.age_start_level(selected, build_age))
+	var y := box.position.y + BODY_Y
+	for i in lines.size():
+		var l: Array = lines[i]
+		if i == 0:
+			PixelUi.ribbon(self, box, l[0] as String, theme)
+			PixelFont.draw_right(self, content_right - TEXT_IN, box.position.y + 4, l[2] as String, Palette.THATCH[2], true)
+			continue
 		var tokens: PackedStringArray = l[3] if l.size() > 3 else PackedStringArray()
-		Hud.draw_highlighted(self, Vector2(content_left, y), l[0] as String, l[1] as Color, tokens, Palette.ACCENT)
+		Hud.draw_highlighted(self, Vector2(x, y), l[0] as String, l[1] as Color, tokens, Palette.ACCENT)
 		if not (l[2] as String).is_empty():
-			PixelFont.draw_right(self, content_right, y, l[2] as String, Palette.THATCH[2])
+			PixelFont.draw_right(self, content_right - TEXT_IN, y, l[2] as String, Palette.THATCH[2])
 		y += LINE_STEP
 	var ages := build_ages(selected)
 	var age_rects := build_age_rects(view, content_left, content_right, ages.size())
-	if not age_rects.is_empty():
-		PixelFont.draw_text(self, Vector2(content_left, age_rects[0].position.y + 4), BUILD_AGE_LABEL, Palette.THATCH[2])
 	for i in age_rects.size():
-		Hud.paint_button(self, age_rects[i], age_tab_label(ages[i]),
+		PixelUi.framed_button(self, age_rects[i], age_tab_label(ages[i]), theme,
 				ages[i] == build_age or _pressed == Target.BUILD_AGE + i, false)
 	var can_place := BuildConfig.is_unlocked(selected, research)
 	Hud.paint_button(self, place_rect(view, content_right), PLACE_LABEL, _pressed == Target.PLACE, not can_place)

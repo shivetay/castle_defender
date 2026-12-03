@@ -278,6 +278,16 @@ func test_hud_age_button() -> bool:
 		assert_true(PixelFont.text_width(Hud.age_label(age)) <= Hud.BUTTON_SIZE.x - 2, "napis %s mieści się" % Hud.age_label(age))
 	var r := Hud.target_rect(T.AGE, VIEW, b.x, b.y, true, false, false, false, false, false, false, false, true, true)
 	assert_true(r.has_area() and r.end.y <= Hud.row_y(VIEW), "przycisk nad dolnym rzędem")
+	# kolumna trybu budowy (#673): pierwsze wiersze w miejscach ikon, dodatkowe ciasno pod nimi, bez nakładania
+	assert_eq(Hud.column_targets(false).size(), Hud.ICON_ROWS, "wiersze ikon przy oglądaniu zamku")
+	var full := Hud.column_targets(true, false, true, true)
+	for i in full.size():
+		var row := Hud.mode_column_rect(b.y, i)
+		assert_true(row.end.y <= Hud.row_y(VIEW), "wiersz %d nad dolnym rzędem" % i)
+		if i > 0:
+			assert_true(row.position.y >= Hud.mode_column_rect(b.y, i - 1).end.y + Hud.BUTTON_GAP, "wiersz %d pod poprzednim" % i)
+		if i < Hud.ICON_ROWS:
+			assert_eq(row.get_center().y, Hud.mode_column_rect(b.y, i, true).get_center().y, "wiersz %d w miejscu ikony" % i)
 	assert_eq(Hud.target_at(r.get_center(), VIEW, b.x, b.y, true, false, false, false, false, false, false, false, true, true),
 			T.AGE, "dotknięcie")
 	var hud := Hud.new()

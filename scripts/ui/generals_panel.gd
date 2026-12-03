@@ -171,12 +171,12 @@ func _draw() -> void:
 	if generals == null:
 		return
 	var view := get_viewport_rect().size
-	draw_rect(Hud.backdrop_rect(view), Color(Palette.SHADOW, 0.85))
+	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
 	if screen == Screen.PERKS:
 		_draw_perks(view)
 		return
 	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
-	draw_rect(Rect2(floorf(view.x / 2.0) - 30, 33, 60, 1), Palette.WOOD[2])
+	PixelUi.divider(self, floorf(view.x / 2.0), 33)
 	var text_w := int(view.x - LEFT * 2 - BUTTON_SIZE.x - GAP)
 	for k in Generals.count():
 		var y := ROW_Y + k * ROW_H
