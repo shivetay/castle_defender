@@ -10,10 +10,10 @@ extends Node2D
 signal closed
 
 ## Szerokość okna i wysokość przy najdłuższym raporcie (MAX_LINES linii); krótszy raport daje niższe okno (#673).
-const SIZE := Vector2(240, 146)
+const SIZE := Vector2(240, 150)
 const MAX_LINES := 9
 ## Pierwsza linia raportu, odstęp między liniami i odstęp ostatniej linii od przycisku.
-const LINES_Y := 30
+const LINES_Y := 34
 const LINE_STEP := PixelFont.LINE + 2
 const BUTTON_GAP := 4
 const BUTTON := Vector2(64, 16)
@@ -30,8 +30,10 @@ const SWORDS: Array[String] = ["#.......#", ".#.....#.", "..#...#..", "...#.#...
 const SWORDS_W := 9
 const SWORDS_H := 9
 const SWORDS_GAP := 6
-## Odstęp mieczy od górnej krawędzi okna (pod tytułem, nad liniami od y + 30).
-const ICON_Y := 18
+## Odstęp tytułu od górnej krawędzi okna (pod ramką, #673).
+const TITLE_Y := 9
+## Odstęp mieczy od górnej krawędzi okna (pod tytułem, nad liniami od LINES_Y).
+const ICON_Y := 22
 
 var result: BattleResult
 ## Łup, który faktycznie wszedł do magazynu (po limicie).
@@ -151,7 +153,7 @@ func _draw() -> void:
 	PixelUi.popup(self, view, p)
 	var good := result.won != defender
 	# miecz po stronie atakującego, tarcza po stronie obrońcy (#673)
-	PixelUi.title_with_icons(self, Rect2(p.position.x, p.position.y + 5, p.size.x, 10), title(result, defender),
+	PixelUi.title_with_icons(self, Rect2(p.position.x, p.position.y + TITLE_Y, p.size.x, 10), title(result, defender),
 			Palette.THATCH[2] if good else Palette.ACCENT, PixelIcons.BATTLE_SHIELD if defender else PixelIcons.BATTLE_SWORD)
 	var icons_w := 3 * SWORDS_W + 2 * SWORDS_GAP
 	var x0 := int(p.get_center().x) - icons_w / 2

@@ -472,6 +472,6 @@ func test_result_panel_scout_line() -> bool:
 	assert_eq(with[1][0], "Atak ze zwiadem", "zwiad pod zniszczeniami")
 	var full := ResultPanel.lines(r, loot, 3, "Odblokowany: 2. Bobrowa Wola", false, "Atak ze zwiadem (100%)")
 	var view := Vector2(320, 180)
-	var bottom := ResultPanel.panel_rect(view).position.y + 30 + full.size() * (PixelFont.LINE + 2)
+	var bottom := ResultPanel.panel_rect(view).position.y + ResultPanel.LINES_Y + full.size() * ResultPanel.LINE_STEP
 	assert_true(bottom <= ResultPanel.close_rect(view).position.y, "linie nad przyciskiem Dalej")
 	return true
