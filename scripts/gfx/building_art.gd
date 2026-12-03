@@ -189,10 +189,11 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	# poziom tylko dla Kaplicy (#391, gruz z kamienia); reszta jak dotąd, bez zmian w gruzie umocnień
 	_apply_state(img, kind, state, mask, level if kind == BuildingTypes.Kind.CHAPEL else 0)
 	if has_outline(kind):
-		# budynki rysowane od nowa w #667 mają chłodny obrys budynków, reszta (MVP, Dwory epok II–IV) dawny cień
-		var new_art := not has_own_art(kind) and not (kind == BuildingTypes.Kind.MANOR and age > 0) \
-				and kind != BuildingTypes.Kind.FLAX_FIELD
-		_outline_and_light(img, Palette.BUILDING_OUTLINE if new_art else Palette.SHADOW)
+		# budynki rysowane od nowa w #667 (epoka I z MVP i polem lnu) mają chłodny obrys budynków, reszta
+		# (Młyn, Targ, Kaplica, Dwory epok II–IV) dawny cień
+		var old_art := (kind == BuildingTypes.Kind.MANOR and age > 0) or kind in [BuildingTypes.Kind.MILL,
+				BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHAPEL]
+		_outline_and_light(img, Palette.SHADOW if old_art else Palette.BUILDING_OUTLINE)
 	return img
 
 
@@ -267,25 +268,28 @@ static func _breach_pixel(img: Image, kind: int, x: int, y: int) -> void:
 	if (x + y) % 2 == 0:
 		img.set_pixel(x, y, Color(Palette.SHADOW, 0.0))
 	else:
-		img.set_pixel(x, y, Palette.EARTH[0] if kind == BuildingTypes.Kind.RAMPART else Palette.TIMBER[0])
+		img.set_pixel(x, y, Palette.YARD[0] if kind == BuildingTypes.Kind.RAMPART else Palette.TIMBER[0])
 
 
-## Wał ziemny z góry: nasyp z jasnym zboczem od północy i zachodu, ciemnym od południa i wschodu.
-## Poziomy: 1 goła ziemia, 2 darń na koronie, 3 z suchą fosą wokół, 4 z palikami na koronie,
-## 5 z płotem na koronie.
+## Wał ziemny z góry (#667): nasyp z jasnym zboczem od północy i zachodu, ciemnym od południa i wschodu, a pod
+## odcinkiem odsłoniętym od południa 1 px ciemnego lica nasypu. Darń z rampy podłoża (Palette.TERRAIN_GRASS), ziemia
+## z rampy podwórza (Palette.YARD). Lico i fosa liczą się z kształtu linii z ramionami sąsiadów (_on_line), więc
+## 16 wariantów autotilingu łączy się bez szpar. Poziomy: 1 goła ziemia, 2 darń na koronie, 3 z suchą fosą wokół,
+## 4 z palikami na koronie, 5 z płotem na koronie.
 static func _draw_rampart(img: Image, level: int, mask: int, state: int) -> void:
 	var kind := BuildingTypes.Kind.RAMPART
 	var t := wall_thickness(kind)
 	var f := wall_shape(mask, t)
-	if level >= 3:
-		# sucha fosa: piksel ziemi stykający się z wałem (także z ramieniem sąsiada)
-		for y in CELL:
-			for x in CELL:
-				if _on(f, x, y):
-					continue
-				if _on_line(f, mask, t, x, y - 1) or _on_line(f, mask, t, x, y + 1) \
-						or _on_line(f, mask, t, x - 1, y) or _on_line(f, mask, t, x + 1, y):
-					PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[0], Palette.SHADOW))
+	for y in CELL:
+		for x in CELL:
+			if _on(f, x, y):
+				continue
+			if _on_line(f, mask, t, x, y - 1):
+				# lico nasypu od południa
+				PixelCanvas.px(img, x, y, Palette.YARD[0] if (x >> 1) % 2 == 0 else Palette.TERRAIN_PATH[1])
+			elif level >= 3 and (_on_line(f, mask, t, x, y + 1) or _on_line(f, mask, t, x - 1, y) \
+					or _on_line(f, mask, t, x + 1, y) or _on_line(f, mask, t, x, y - 2)):
+				PixelCanvas.px(img, x, y, Palette.TERRAIN_PATH[0])  # sucha fosa przy wale (od południa za licem)
 	var grass := level >= 2
 	for y in CELL:
 		for x in CELL:
@@ -294,14 +298,14 @@ static func _draw_rampart(img: Image, level: int, mask: int, state: int) -> void
 			var e := _edge(f, mask, t, x, y)
 			var col: Color
 			if e < 0:
-				col = Palette.GRASS[3] if grass else Palette.EARTH[3]
+				col = Palette.TERRAIN_GRASS[6] if grass else Palette.YARD[2]
 			elif e > 0:
-				col = Palette.EARTH[1]
+				col = Palette.TERRAIN_GRASS[2] if grass else Palette.YARD[0]
 			else:
-				col = PixelCanvas.dither(x, y, Palette.GRASS[2], Palette.GRASS[3]) if grass \
-						else PixelCanvas.dither(x, y, Palette.EARTH[3], Palette.EARTH[2])
+				col = MvpBuildingArt._clump(Palette.TERRAIN_GRASS, 4, x, y, 401, 4) if grass \
+						else MvpBuildingArt._clump(Palette.YARD, 1, x, y, 403, 4)
 				if level == 4 and (x + y) % 3 == 0:
-					col = Palette.TIMBER[2]  # paliki na koronie
+					col = Palette.TIMBER[3]  # paliki na koronie
 				elif level == 5:
 					col = Palette.TIMBER[3] if (x + y) % 3 == 0 else Palette.TIMBER[1]  # płot
 			PixelCanvas.px(img, x, y, col)
@@ -884,9 +888,16 @@ static func _parts(shape: int, e: Rect2i) -> Array[Array]:
 	return [[e, R.GABLE_EW]]
 
 
-## Czy budynek ma podwórze z ubitej ziemi (#667): wytwórcy z rekwizytem epoki I i stajnia, od poziomu 1.
+## Budynki z własnym rysunkiem (has_own_art), które stoją na podwórzu (#667): Studnia i Kamieniołom z ciosami.
+const YARD_OWN_ART: Array[int] = [BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY]
+
+
+## Czy budynek ma podwórze z ubitej ziemi (#667): wytwórcy z rekwizytem epoki I i stajnia, od poziomu 1, a z budynków
+## MVP Studnia i Kamieniołom (YARD_OWN_ART).
 ## Dwór, wieże, gospodarka, wojsko poza stajnią i kamienne budowle epoki III podwórza nie mają.
 static func has_yard(kind: int, level: int) -> bool:
+	if level >= 1 and kind in YARD_OWN_ART:
+		return true
 	if level <= 0 or has_own_art(kind) or AgeIiiBuildingArt.draws(kind, level):
 		return false
 	return BuildingTypes.category(kind) == BuildingTypes.Category.PRODUCERS or kind == BuildingTypes.Kind.STABLE
@@ -899,9 +910,16 @@ static func yard_image(kind: int, level: int, cells: Vector2i = Vector2i.ZERO) -
 	var sz := image_size(kind, false, cells)
 	var img := Image.create(sz.x, sz.y, false, Image.FORMAT_RGBA8)
 	if has_yard(kind, mini(level, LAST_DRAWN_LEVEL)):
-		var top := sz.y / 2 - 2
-		HouseKit.yard(img, Rect2i(0, top, sz.x, sz.y - top), 61 + kind)
+		HouseKit.yard(img, yard_rect(kind, sz), 61 + kind)
 	return img
+
+
+## Prostokąt podwórza w obrazie `sz`: przednia część kratek, a wokół Studni całe kratki.
+static func yard_rect(kind: int, sz: Vector2i) -> Rect2i:
+	if kind == BuildingTypes.Kind.WELL:
+		return Rect2i(Vector2i.ZERO, sz)
+	var top := sz.y / 2 - 2
+	return Rect2i(0, top, sz.x, sz.y - top)
 
 
 ## Warsztat (2×2; Koszary 3×3, reszta wojska i Magazyn 3×2, #340). Dach i jego faktura według kategorii
@@ -1140,37 +1158,26 @@ static func _draw_watchtower(img: Image) -> void:
 			PixelCanvas.px(img, 8, y, Palette.TIMBER[3])
 
 
-## Pole lnu (3×2, #122, #340): zaorana ziemia z rzędami lnu. Poziomy: 1 mała grządka z siewkami,
-## 2 całe pole w zielonych rzędach, 3 len kwitnie na niebiesko, 4 snopki na skraju pola,
-## 5 strach na wróble z czerwoną chustą.
+## Pole lnu (3×2, #122, #340): zaorana ziemia z rzędami lnu (#667: bruzdy z ubitej ziemi, len z rampy podłoża, żeby
+## pole nie odcinało się od trawy). Poziomy: 1 mała grządka z siewkami, 2 całe pole w zielonych rzędach, 3 len kwitnie
+## na szaroniebiesko, 4 snopki na skraju pola, 5 strach na wróble z czerwoną chustą.
 static func _draw_flax_field(img: Image, level: int) -> void:
 	var size := img.get_size()
 	var field := Rect2i(1, 1, size.x - 2, size.y - 2) if level >= 2 else Rect2i(3, 4, 8, 7)
-	for y in range(field.position.y, field.end.y):
+	var crop: Array[Color] = [Palette.TERRAIN_GRASS[3], Palette.TERRAIN_GRASS[5], Palette.TERRAIN_GRASS[6]]
+	MvpBuildingArt._field(img, field, crop, 3, 19)
+	for y in range(field.position.y, field.end.y, 3):
 		for x in range(field.position.x, field.end.x):
-			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[2], Palette.EARTH[1]))
-	# rzędy roślin co 3 piksele
-	for y in range(field.position.y + 1, field.end.y, 3):
-		for x in range(field.position.x, field.end.x):
-			if (x + y) % 2 != 0 and level >= 2:
-				continue
-			if level == 1 and x % 2 != 0:
-				continue
-			PixelCanvas.px(img, x, y, Palette.GRASS[3])
-			if level >= 2:
-				PixelCanvas.px(img, x, y + 1, Palette.GRASS[2])
-			if level >= 3 and PixelCanvas.hash2(x, y, 19) % 3 == 0:
-				PixelCanvas.px(img, x, y, Palette.WATER[2])  # niebieski kwiat lnu
+			if level == 1 and (x >> 1) % 2 != 0:
+				PixelCanvas.px(img, x, y, Palette.YARD[0])  # siewki co kilka pikseli
+			elif level >= 3 and PixelCanvas.hash2(x >> 1, y, 21) % 3 == 0:
+				PixelCanvas.px(img, x, y, Palette.TERRAIN_WATER[4])  # kwiat lnu
 	if level >= 4:
 		for sx: int in [2, 5]:
-			PixelCanvas.rect(img, Rect2i(sx, 2, 2, 2), Palette.THATCH[1])
-			PixelCanvas.px(img, sx, 2, Palette.THATCH[2])
+			MvpBuildingArt._sheaf(img, Vector2i(sx, 2))
 	if level == 5:
-		# strach na wróble z góry: krzyż z kapeluszem i chustą
-		var sx := size.x - 6
-		PixelCanvas.rect(img, Rect2i(sx, 5, 5, 1), Palette.WOOD[1])
-		PixelCanvas.rect(img, Rect2i(sx + 1, 4, 3, 3), Palette.THATCH[2])
-		PixelCanvas.rect(img, Rect2i(sx + 2, 7, 1, 2), Palette.ACCENT)
+		# strach na wróble z góry: kapelusz ze słomy, ramiona z żerdzi i chusta
+		HouseKit.stamp(img, Vector2i(size.x - 7, 4), ["..34.", "bb33b", "..AA.", "..b..", "..a.."] as Array[String])
 
 
 # --- Plac budowy -----------------------------------------------------------------------------
@@ -1263,7 +1270,8 @@ static func _lighter_map() -> Dictionary:
 		[Palette.BUILDING_OUTLINE, Palette.TIMBER[0]],
 		[Palette.PLASTER[0], Palette.PLASTER[1]], [Palette.HIDE[0], Palette.HIDE[1]],
 	]
-	for ramp: Array[Color] in [Palette.TIMBER, Palette.ROOF_THATCH, Palette.ROOF_SHINGLE, Palette.ROOF_MANOR, Palette.MASONRY]:
+	for ramp: Array[Color] in [Palette.TIMBER, Palette.ROOF_THATCH, Palette.ROOF_SHINGLE, Palette.ROOF_MANOR, Palette.MASONRY,
+			Palette.YARD, Palette.TERRAIN_GRASS]:
 		for i in ramp.size() - 1:
 			pairs.append([ramp[i], ramp[i + 1]])
 	var out := {}
@@ -1403,7 +1411,7 @@ static func _rubble_color(kind: int, x: int, y: int, stone: bool = false) -> Col
 				Palette.SHADOW]
 		return rocks[h % rocks.size()]
 	if kind == BuildingTypes.Kind.RAMPART:
-		var earth: Array[Color] = [Palette.EARTH[0], Palette.EARTH[1], Palette.EARTH[2]]
+		var earth: Array[Color] = [Palette.YARD[0], Palette.YARD[1], Palette.YARD[2]]
 		return earth[h % earth.size()]
 	var debris: Array[Color] = [Palette.TIMBER[0], Palette.TIMBER[1], Palette.TIMBER[2], Palette.EARTH[1], Palette.BUILDING_OUTLINE]
 	return debris[h % debris.size()]

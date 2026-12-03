@@ -219,7 +219,7 @@ func test_age_three_palette() -> bool:
 
 func _allowed_colors() -> Dictionary:
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.BUILDING:
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.BUILDING + Palette.TERRAIN:
 		allowed[col.to_rgba32()] = true
 	return allowed
 
