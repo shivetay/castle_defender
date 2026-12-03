@@ -1505,6 +1505,14 @@ func _attack_front() -> int:
 	return attack_pick.front(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
 
 
+## Ile oddziałów armii `army` ma plan ataku (#691): 1. fala. Przy graczu `player` fale z serwera, a bez nich (starszy
+## serwer) cała armia walczy od razu, więc plan dotyczy całej armii.
+func _plan_front(army: Array, player: PlayerCastle) -> int:
+	if player != null:
+		return mini(player.waves.x, army.size()) if player.waves.x > 0 else army.size()
+	return clampi(_attack_front(), mini(1, army.size()), army.size())
+
+
 ## Fale ataku do bitwy bez serwera (#691): Vector2i(1. fala, limit epoki) albo ZERO bez rezerw.
 func _attack_waves(army: Array) -> Vector2i:
 	var front := _attack_front()
@@ -1533,12 +1541,13 @@ func _pick_army(index: int, player: TargetSearch.Target, from_list: bool) -> voi
 	_pick_from_list = from_list
 	target_picker.visible = false
 	bot_picker.visible = false
-	army_picker.open(recruitment, available, _attack_ids(), AttackPick.caps(grid, research))
+	var caps := AttackPick.caps(grid, research)
+	army_picker.open(recruitment, available, attack_pick.resolve_waves(recruitment, defense.garrison_ids(), caps), caps)
 
 
-## Dalej na Składzie wyprawy: wybór idzie do zapisu, a potem plan albo start ataku na gracza.
-func _on_army_picked(ids: Array[int]) -> void:
-	attack_pick.choose([ids, [] as Array[int]], army_picker.ids)
+## Dalej na Składzie wyprawy: fale (#691) idą do zapisu, a potem plan albo start ataku na gracza.
+func _on_army_picked(w: Array) -> void:
+	attack_pick.choose(w, army_picker.ids)
 	_save()
 	if _pick_player != null:
 		target_picker.visible = true  # odpowiedź startu sprawdza, czy gracz nie wyszedł z Wyprawy
@@ -1935,7 +1944,10 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	bot_picker.visible = false
 	target_picker.visible = false
 	var intel := _scout_intel(bot, player, army)
-	planner.open(bot, attack_plan, army, grid.age(), intel)
+	# plan i kafelki tylko dla 1. fali, a panel mówi, ile oddziałów czeka w rezerwie (#691)
+	var front := _plan_front(army, player)
+	planner.open(bot, attack_plan, army.slice(0, front), grid.age(), intel)
+	attack_panel.reserves = army.size() - front
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
 	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
 	attack_panel.scout_note = Scouting.plan_short(intel, rep)
@@ -2024,8 +2036,7 @@ func _on_battle_states(states: Dictionary) -> void:
 func _on_attack_launched() -> void:
 	var army := _attack_army()
 	# plan tylko dla 1. fali (#691): rezerwy dostają rozkazy w bitwie
-	var front := _player.waves.x if _player != null and _player.waves.x > 0 else _attack_front()
-	var problem := attack_plan.problem(mini(front, army.size()), grid.age(), research, AttackPlanner.unit_list(army))
+	var problem := attack_plan.problem(_plan_front(army, _player), grid.age(), research, AttackPlanner.unit_list(army))
 	if army.is_empty():
 		problem = _no_army_message()
 	if problem.is_empty() and _player != null:

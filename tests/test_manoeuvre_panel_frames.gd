@@ -74,3 +74,21 @@ func test_squad_tile_label_fits() -> bool:
 	assert_eq(DefensePanel.TILE_IN, AttackPanel.TILE_IN, "Obrona i Atak: ten sam kafelek")
 	assert_eq(DefensePanel.panel_rect(VIEW, 12, 308), AttackPanel.panel_rect(VIEW, 12, 308), "i ten sam dolny panel")
 	return true
+
+
+## „Rezerwa: M oddz.” (#691) w wierszu kafelków 1. fali: w epokach I–II pełny napis obok kafelków, w III bez „oddz.”,
+## zawsze w ramce panelu i za kafelkami.
+func test_reserve_line_fits() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var inner := AttackPanel.panel_rect(VIEW, b.x, b.y).grow(-PixelUi.PANEL_BORDER)
+	for age in 3:
+		var tiles := AttackPlan.max_squads(age)
+		var m := tiles
+		var text := AttackPanel.reserve_fit(VIEW, b.x, b.y, tiles, m)
+		assert_eq(text, AttackPanel.reserve_text(m) if age < 2 else "Rezerwa: %d" % m, "epoka %d: napis" % age)
+		var r := AttackPanel.reserve_rect(VIEW, b.y, text)
+		assert_true(r.position.x > AttackPanel.squad_rect(VIEW, b.x, tiles - 1).end.x, "epoka %d: za kafelkami" % age)
+		assert_true(inner.encloses(r), "epoka %d: w ramce panelu" % age)
+	assert_eq(AttackPanel.reserve_fit(VIEW, b.x, b.y, 6, 6), "Rez. 6", "epoka IV: skrót")
+	assert_eq(AttackPanel.reserve_text(2), "Rezerwa: 2 oddz.", "napis")
+	return true

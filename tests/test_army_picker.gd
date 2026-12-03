@@ -1,6 +1,6 @@
 extends TestCase
-## Ekran Skład wyprawy (#653, #659, ADR 0063): zaznaczanie oddziałów w limitach, licznik, strony listy
-## i cele dotyku. Bez rysowania: sama logika panelu i układ w 320×180.
+## Ekran Skład wyprawy (#653, #659, ADR 0063) w dwóch falach (#691, ADR 0070): oddziały do fal w limitach, zakładki
+## fal, licznik, strony listy i cele dotyku. Bez rysowania: sama logika panelu i układ w 320×180.
 
 const U := UnitTypes.Unit
 const VIEW := Vector2(320, 180)
@@ -8,7 +8,7 @@ const LEFT := float(Hud.CORNER_INSET)
 const RIGHT := 320.0 - Hud.CORNER_INSET
 
 
-func _picker(rec: Recruitment, selected: Array[int], caps: Array[int]) -> ArmyPicker:
+func _picker(rec: Recruitment, selected: Array, caps: Array[int]) -> ArmyPicker:
 	var p := ArmyPicker.new()
 	p.open(rec, rec.attack_ids(), selected, caps)
 	return p
@@ -19,15 +19,56 @@ func test_toggle_respects_limits() -> bool:
 	var a := rec.add_squad(U.AXE_WARRIOR, 10)
 	var b := rec.add_squad(U.AXE_WARRIOR, 5)
 	var ballista := rec.add_squad(U.BALLISTA, 1)
-	var p := _picker(rec, [a, b] as Array[int], [2, 30, 30] as Array[int])
-	assert_eq(p.toggle(ballista), AttackPick.limit_message(AttackPick.Limit.AGE), "trzeci oddział ponad limit epoki")
-	assert_eq(p.picked, [a, b] as Array[int], "wybór bez zmian")
+	var p := _picker(rec, [[a, b], []], [2, 30, 30] as Array[int])
+	assert_eq(p.toggle(ballista), AttackPick.limit_message(AttackPick.Limit.AGE), "trzeci oddział ponad limit fali")
+	assert_eq(p.waves, [[a, b], []], "wybór bez zmian")
 	assert_eq(p.toggle(a), "", "odznaczenie zawsze przechodzi")
 	assert_eq(p.toggle(ballista), "", "teraz balista się mieści")
-	assert_eq(p.picked, [b, ballista] as Array[int], "w kolejności zamku")
+	assert_eq(p.waves, [[b, ballista], []], "w kolejności dotknięć")
+	assert_eq(p.order_of(ballista), 2, "balista wchodzi druga")
 	p.toggle(b)
 	p.toggle(ballista)
-	assert_true(not p.can_confirm(), "bez oddziałów Dalej nieaktywne")
+	assert_true(not p.can_confirm(), "bez oddziałów 1. fali Dalej nieaktywne")
+	p.free()
+	return true
+
+
+## Dotknięcie w drugiej fali: wolny oddział idzie na jej koniec, oddział z 1. fali przechodzi, a własny wypada.
+func test_toggle_moves_between_waves() -> bool:
+	var rec := Recruitment.new()
+	var a := rec.add_squad(U.AXE_WARRIOR, 10)
+	var b := rec.add_squad(U.ARCHER, 5)
+	var c := rec.add_squad(U.AXE_WARRIOR, 5)
+	var p := _picker(rec, [[a, b], []], [2, 30, 30] as Array[int])
+	p.active = 1
+	assert_eq(p.toggle(c), "", "wolny do 2. fali")
+	assert_eq(p.toggle(a), "", "z 1. fali do 2.")
+	assert_eq(p.waves, [[b], [c, a]], "kolejność wejścia w fali")
+	assert_eq(p.wave_of(a), 1, "a w 2. fali")
+	assert_eq(p.toggle(b), AttackPick.limit_message(AttackPick.Limit.AGE), "3. oddział ponad limit 2. fali")
+	assert_eq(p.toggle(c), "", "własny wypada")
+	assert_eq(p.waves, [[b], [a]], "c wolny")
+	assert_eq(p.wave_of(c), -1, "c nie idzie")
+	assert_eq(p.order_of(c), 0, "bez kolejności")
+	assert_true(p.can_confirm(), "1. fala niepusta")
+	p.free()
+	return true
+
+
+## Zakładki fal: dotyk przełącza aktywną falę, a Dalej oddaje obie fale.
+func test_tabs_switch_and_confirm() -> bool:
+	var rec := Recruitment.new()
+	var a := rec.add_squad(U.AXE_WARRIOR, 10)
+	var b := rec.add_squad(U.ARCHER, 5)
+	var p := _picker(rec, [[a], [b]], [3, 30, 30] as Array[int])
+	var got: Array = []
+	p.confirmed.connect(func(w: Array) -> void: got.append_array(w))
+	p._activate(ArmyPicker.Target.TAB + 1)
+	assert_eq(p.active, 1, "2. fala aktywna")
+	p._activate(ArmyPicker.Target.TAB)
+	assert_eq(p.active, 0, "1. fala aktywna")
+	p._activate(ArmyPicker.Target.NEXT)
+	assert_eq(got, [[a], [b]], "obie fale")
 	p.free()
 	return true
 
@@ -35,10 +76,35 @@ func test_toggle_respects_limits() -> bool:
 func test_counter_fits_and_counts() -> bool:
 	var rec := Recruitment.new()
 	var a := rec.add_squad(U.AXE_WARRIOR, 10)
-	rec.add_squad(U.BALLISTA, 1)
-	var text := ArmyPicker.counter_text(rec, [a] as Array[int], [8, 999, 999] as Array[int])
-	assert_eq(text, "Oddziały 1/8, jedn. 10/999, Ży 10/999", "oddziały, jednostki i żywność")
+	var b := rec.add_squad(U.BALLISTA, 1)
+	var text := ArmyPicker.counter_text(rec, [[a], [b]], [8, 999, 999] as Array[int])
+	assert_eq(text, "Razem: jedn. 11/999, Ży 13/999", "jednostki i żywność obu fal")
 	assert_true(PixelFont.text_width(text) <= int(RIGHT - LEFT), "licznik mieści się w 320 px")
+	for t: String in [ArmyPicker.HINT, ArmyPicker.EMPTY_HINT]:
+		assert_true(PixelFont.text_width(t) <= int(RIGHT - LEFT), "podpowiedź mieści się: %s" % t)
+	return true
+
+
+## Zakładki „Fala N L/L” przy najwyższym limicie epoki: cel dotyku co najmniej 12×12, bez nakładania na tytuł
+## i na siebie, nad listą, w granicach treści.
+func test_tabs_layout() -> bool:
+	var limit := 8
+	var title_end := LEFT + PixelFont.text_width(ArmyPicker.TITLE)
+	var first := ArmyPicker.tab_rect(0, RIGHT, limit)
+	var second := ArmyPicker.tab_rect(1, RIGHT, limit)
+	for r: Rect2 in [first, second]:
+		assert_true(r.size.x >= 12 and r.size.y >= 12, "zakładka co najmniej 12×12")
+		assert_true(r.position.x > title_end, "zakładka za tytułem")
+		assert_true(r.end.y + PixelUi.TAB_JOIN <= ArmyPicker.row_rect(LEFT, RIGHT, 0).position.y, "nad listą")
+		assert_true(PixelFont.text_width(ArmyPicker.tab_label(1, limit, limit)) <= int(r.size.x) - 2, "napis się mieści")
+	assert_true(first.end.x <= second.position.x, "zakładki obok siebie")
+	assert_true(second.end.x <= RIGHT, "w granicach treści")
+	assert_eq(ArmyPicker.target_at(second.get_center(), VIEW, LEFT, RIGHT, 0, 1, limit), ArmyPicker.Target.TAB + 1,
+			"dotyk w 2. falę")
+	var row := ArmyPicker.row_rect(LEFT, RIGHT, 0)
+	var box := ArmyPicker.box_rect(row)
+	assert_true(row.encloses(box), "kwadrat fali w wierszu")
+	assert_true(PixelFont.text_width(ArmyPicker.order_text(16)) < row.size.x / 4, "kolejność wąska")
 	return true
 
 

@@ -66,6 +66,8 @@ var generals: Generals
 var commander := -1
 ## Linia zwiadu na karcie generała (#576, #673: Scouting.plan_short; ustawia main); pusty: bez linii.
 var scout_note := ""
+## Oddziały w rezerwie za 1. falą (#691, ADR 0070): plan ich nie ma, panel pokazuje „Rezerwa: M oddz.”.
+var reserves := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 var _pressed := Target.NONE
@@ -105,6 +107,27 @@ func _process(_delta: float) -> void:
 
 static func squad_rect(view: Vector2, left: float, i: int) -> Rect2:
 	return Rect2(Vector2(left + i * (SQUAD_TILE.x + Hud.BUTTON_GAP), Hud.row_y(view)), SQUAD_TILE)
+
+
+## Napis rezerwy za 1. falą (#691): „Rezerwa: M oddz.”.
+static func reserve_text(m: int) -> String:
+	return "Rezerwa: %d oddz." % m
+
+
+## Napis rezerwy, który mieści się za kafelkami `tiles` oddziałów 1. fali: pełny, bez „oddz.” (epoka III) albo
+## skrót „Rez. M”, gdy kafelków jest dużo (epoki IV–VI).
+static func reserve_fit(view: Vector2, left: float, right: float, tiles: int, m: int) -> String:
+	var from := squad_rect(view, left, tiles).position.x
+	for text: String in [reserve_text(m), "Rezerwa: %d" % m]:
+		if from + PixelFont.text_width(text) <= right:
+			return text
+	return "Rez. %d" % m
+
+
+## Miejsce napisu `text` rezerwy w wierszu kafelków, dosunięte do prawej krawędzi treści.
+static func reserve_rect(view: Vector2, right: float, text: String) -> Rect2:
+	var w := PixelFont.text_width(text)
+	return Rect2(right - w, Hud.row_y(view) + floorf((SQUAD_TILE.y - PixelFont.LINE) / 2.0), w, PixelFont.LINE)
 
 
 static func info_rect(view: Vector2, left: float, right: float) -> Rect2:
@@ -592,6 +615,9 @@ func _draw() -> void:
 		draw_squad_tile(self, squad_rect(view, content_left, i), int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
 				_pressed == Target.SQUAD + i or planner.selected == i + 1, state != 0,
 				Palette.VALID if state > 0 else Palette.ACCENT)
+	if reserves > 0:
+		var text := reserve_fit(view, content_left, content_right, planner.squads.size(), reserves)
+		PixelFont.draw_text(self, reserve_rect(view, content_right, text).position, text, Palette.THATCH[2])
 	if picking:
 		_draw_picker()
 
