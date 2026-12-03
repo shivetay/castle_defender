@@ -267,6 +267,14 @@ static func screen_backdrop(ci: CanvasItem, r: Rect2) -> void:
 	ci.draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), Color(lit, DIM))
 
 
+## Listwa przez całą szerokość treści od `left` do `right` na wysokości `y`: jasna linia epoki i cień pod nią,
+## dzieli panel na części (kafelki i szczegóły w Wojsku, #673).
+static func divider_line(ci: CanvasItem, left: float, right: float, y: float) -> void:
+	var lit: Color = frame_ramp(theme_age)[2]
+	ci.draw_rect(Rect2(left, y, right - left, 1), lit)
+	ci.draw_rect(Rect2(left, y + 1, right - left, 1), Palette.SHADOW)
+
+
 ## Separator pod tytułem ekranu: listwa epoki z cieniem i nitami na końcach, wyśrodkowana na `center_x`.
 static func divider(ci: CanvasItem, center_x: float, y: float) -> void:
 	var c := frame_ramp(theme_age)
