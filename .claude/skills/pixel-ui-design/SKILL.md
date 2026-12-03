@@ -18,7 +18,7 @@ event-driven HUDs) live in `game-ui-ux`; Control-node API in `godot-ui-control`.
 ## Steps
 
 1. **Read the decisions.** `docs/castle-defender-vault/Interfejs.md` and the UI ADRs it links
-   (`ADR/0063-pixel-ui-kit-i-ramki-epok.md` and later). Done when you know where the element
+   (`ADR/0065-pixel-ui-kit-i-ramki-epok.md` and later). Done when you know where the element
    lives (top bar, right column, corner, card, full-screen panel) and which thumb reaches it.
 2. **Find the kit and the pattern.** Read [patterns.md](patterns.md): the `PixelUi` primitives,
    `PixelIcons` families, `PlanMarks` map markers and the screen patterns already built (bottom
@@ -80,7 +80,7 @@ kit; a second value for the same role is a bug.
 
 ### Frames by age
 
-Frames, buttons and card borders take their material from the player's age (ADR 0063): age I
+Frames, buttons and card borders take their material from the player's age (ADR 0065): age I
 wood and thatch, age II wood with shingle, age III limestone with red tile, age IV grey stone
 with slate. Pick the ramp through one function of the age (like `Palette.FLAG_ACCENTS`), never by
 `if age == …` scattered over panels. Text colour (`INK`) and status colours (`VALID`, `ACCENT`)

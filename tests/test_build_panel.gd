@@ -323,6 +323,16 @@ func test_framed_panels_hold_their_content() -> bool:
 	assert_true(not place.intersects(close), "przyciski osobno")
 	var body_end := detail.position.y + BuildPanel.BODY_Y + (BuildPanel.DETAIL_LINES - 2) * BuildPanel.LINE_STEP + PixelFont.LINE
 	assert_true(body_end <= place.position.y, "linie opisu nad przyciskami")
+	# przełącznik „Od epoki” (#664) w rzędzie Postaw i Zamknij, w ramce, obok nich
+	var ages := BuildPanel.build_age_rects(VIEW, b.x, b.y, Ages.COUNT)
+	assert_eq(ages.size(), Ages.COUNT, "przycisk na każdą epokę")
+	assert_true(BuildPanel.build_age_rects(VIEW, b.x, b.y, 1).is_empty(), "jedna epoka: bez przełącznika")
+	for r in ages:
+		assert_true(inner.encloses(r), "przycisk epoki w ramce szczegółów")
+		assert_eq(r.position.y, place.position.y, "w rzędzie Postaw")
+		assert_true(r.end.x < place.position.x, "obok Postaw")
+	assert_true(ages[0].position.x >= b.x + BuildPanel.TEXT_IN + PixelFont.text_width(BuildPanel.BUILD_AGE_LABEL),
+			"za napisem „Od epoki”")
 	return true
 
 

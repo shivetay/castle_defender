@@ -1,6 +1,6 @@
 class_name PixelUi
 extends RefCounted
-## Wspólny zestaw rysowania interfejsu (ADR 0063, skill `pixel-ui-design`): tokeny i prymitywy, z których
+## Wspólny zestaw rysowania interfejsu (ADR 0065, skill `pixel-ui-design`): tokeny i prymitywy, z których
 ## HUD i panele składają przyciski, plakietki, dymki i tła. Panel nie rysuje własnej ramki ani przycisku
 ## obok zestawu. Funkcje są statyczne i bez stanu: dostają CanvasItem i prostokąt w całych pikselach.
 ## Kolory wyłącznie z Palette; przezroczystość tylko przez tokeny DIM_*.
@@ -54,7 +54,7 @@ const TAB_DROP := 2
 const BAR_EDGE := 2
 
 
-## Materiał ramek w epoce `age` (ADR 0063): [ciemny, wypełnienie, jasna listwa, nit]. I drewno ze strzechą,
+## Materiał ramek w epoce `age` (ADR 0065): [ciemny, wypełnienie, jasna listwa, nit]. I drewno ze strzechą,
 ## II gont z kamieniem, III dachówka z wapieniem, IV łupek z szarym kamieniem. Tekst i statusy mają
 ## te same kolory w każdej epoce.
 static func frame_ramp(age: int) -> Array[Color]:

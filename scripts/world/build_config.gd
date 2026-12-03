@@ -236,10 +236,72 @@ static func time_mult(kind: int, level: int) -> int:
 	return mult
 
 
-## Poziom, na który stawia się nowy budynek `kind` (narastająco): 1, a dla budynku epoki II 6
-## (FIRST_AGE, ADR 0011). Serwer liczy koszt i czas budowy od tego samego poziomu.
+## Najniższy poziom, na który stawia się nowy budynek `kind` (narastająco): 1, a dla budynku epoki II 6
+## (FIRST_AGE, ADR 0011). Gracz może postawić go też od wyższej epoki (age_start_level, ADR 0064). Serwer
+## liczy koszt i czas budowy od tego samego poziomu.
 static func start_level(kind: int) -> int:
 	return Ages.total_level(int(FIRST_AGE.get(kind, 0)), 1)
+
+
+## Poziom startowy nowego budynku `kind` postawionego od epoki `age` (#664, ADR 0064): pierwszy poziom tej
+## epoki (1, 6, 11, 16), ale nie niżej niż start rodzaju (start_level). Budynek bez poziomów stoi zawsze
+## na start_level.
+static func age_start_level(kind: int, age: int) -> int:
+	if not BuildingTypes.has_levels(kind):
+		return start_level(kind)
+	return maxi(start_level(kind), Ages.total_level(clampi(age, 0, Ages.COUNT - 1), 1))
+
+
+## Epoki, od których gracz może postawić nowy budynek `kind` przy Dworze `manor_level` i badaniach
+## `research` (#664, ADR 0064): od epoki rodzaju (FIRST_AGE) do epoki Dworu, bez epok, dla których brakuje
+## technologii poziomów od startu rodzaju do pierwszego poziomu epoki (level_techs, np. U3 dla Kaplicy).
+## Budynek bez poziomów ma tylko epokę rodzaju. Pusta: budynek jeszcze nie wchodzi do gry.
+static func build_ages(kind: int, manor_level: int, research: Research) -> Array[int]:
+	var first := int(FIRST_AGE.get(kind, 0))
+	var top := Ages.of_level(clampi(manor_level, 1, Ages.MAX_TOTAL_LEVEL))
+	var out: Array[int] = []
+	if not BuildingTypes.has_levels(kind):
+		if first <= top:
+			out.append(first)
+		return out
+	for age in range(first, top + 1):
+		if new_techs_done(kind, age_start_level(kind, age), research):
+			out.append(age)
+	return out
+
+
+## Czy `research` ma technologie wszystkich poziomów nowego budynku `kind` od start_level do `level`
+## (level_techs). Bez technologii poziomów zawsze true.
+static func new_techs_done(kind: int, level: int, research: Research) -> bool:
+	for lv in range(start_level(kind), level + 1):
+		for code in level_techs(kind, lv):
+			if research == null or not research.is_done(code):
+				return false
+	return true
+
+
+## Koszt nowego budynku `kind` postawionego od razu na poziomie `level` (#664, ADR 0064): suma kosztów
+## poziomów od start_level do `level`, płacona jednym zleceniem. Odcinek wału albo palisady z `length`
+## kratek (#371): suma ×długość plus dopłata w złocie (SEGMENT_GOLD).
+static func new_cost(kind: int, level: int, length: int = 1) -> Array[int]:
+	var out: Array[int] = [0, 0, 0, 0]
+	for lv in range(start_level(kind), maxi(level, start_level(kind)) + 1):
+		var c := cost(kind, lv)
+		for res in c.size():
+			out[res] += c[res]
+	var n := clampi(length, 1, SEGMENT_MAX)
+	for res in out.size():
+		out[res] *= n
+	out[EconomyConfig.Res.GOLD] += SEGMENT_GOLD[n - 1]
+	return out
+
+
+## Czas budowy nowego budynku `kind` od razu na poziomie `level` (ms): suma czasów poziomów od start_level.
+static func new_time_ms(kind: int, level: int) -> int:
+	var total := 0
+	for lv in range(start_level(kind), maxi(level, start_level(kind)) + 1):
+		total += time_ms(kind, lv)
+	return total
 
 
 ## Najwyższy poziom budynku `kind` przy Dworze na poziomie `manor_level` (oba narastająco). Budynek

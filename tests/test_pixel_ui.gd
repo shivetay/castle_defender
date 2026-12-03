@@ -1,5 +1,5 @@
 extends TestCase
-## Zestaw UI (ADR 0063): tokeny przyciemnień i układ plakietki, kropki alertu i ikony w przycisku.
+## Zestaw UI (ADR 0065): tokeny przyciemnień i układ plakietki, kropki alertu i ikony w przycisku.
 
 
 ## Tokeny rosną od najlżejszego do najciemniejszego, więc każda rola ma inne przyciemnienie.
@@ -38,7 +38,7 @@ func test_alert_and_icon_inside_owner() -> bool:
 	return true
 
 
-## Każda epoka ma własny materiał ramek (ADR 0063), a epoka spoza zakresu bierze najbliższą.
+## Każda epoka ma własny materiał ramek (ADR 0065), a epoka spoza zakresu bierze najbliższą.
 func test_frame_ramp_per_age() -> bool:
 	var seen: Array = []
 	for age in Ages.COUNT:

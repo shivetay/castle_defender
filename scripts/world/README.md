@@ -22,6 +22,7 @@ Dane i logika świata zamku (poza bitwą i UI). Tu żyje **ekonomia**, budowa i 
 | `tech_tree.gd` / `tech_links.gd` | Drzewko i zależności technologii |
 | `ages.gd` | Epoki |
 | `recruitment.gd` / `recruitment_config.gd` | Kolejki szkolenia, limity armii |
+| `attack_pick.gd` | Skład wyprawy wybrany przez gracza: limity, kolejność zamku, zapis (#653, #659, ADR 0063) |
 | `unit_types.gd` | Klasy jednostek, statystyki, koszty |
 | `scouting.gd` / `scout_config.gd` | Zwiad (#28): misja z Chaty tropicieli, wynik z seeda, raporty |
 | `target_refresh.gd` | Płatne odświeżenie celów Wyprawy (#313): cena 5, 5, 7, 9…, licznik dzienny do północy |

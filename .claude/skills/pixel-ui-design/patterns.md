@@ -49,7 +49,7 @@ Adding an icon or family:
    the top-left (rules in `SKILL.md`). Order of entries follows the game enum (`TrapConfig`,
    `UnitTypes.Unit`), so the index is the enum value.
 2. A colour that is not in `LEGEND` goes into `Palette` first (`Palette.UI` + a named const, ADR
-   0063 allows at most 2 new UI colours; `TRAP` used one), then gets a free `LEGEND` char.
+   0065 allows at most 2 new UI colours; `TRAP` used one), then gets a free `LEGEND` char.
 3. Add `_x_atlas` + `draw_x` next to the existing ones; never `set_pixel` in `_draw`.
 4. Test: count equals the enum count, every row has the size, every char is in `LEGEND`
    (`test_plan_marks.test_trap_icons_and_color` is the template).

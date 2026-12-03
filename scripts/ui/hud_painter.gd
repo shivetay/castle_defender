@@ -1,6 +1,6 @@
 class_name HudPainter
 extends RefCounted
-## Wygląd HUD-u (ADR 0063, #673): rysuje stan Hud zestawem PixelUi w ramkach epoki gracza (Hud.age). Układ (prostokąty), stan i dotyk zostają
+## Wygląd HUD-u (ADR 0065, #673): rysuje stan Hud zestawem PixelUi w ramkach epoki gracza (Hud.age). Układ (prostokąty), stan i dotyk zostają
 ## w Hud, więc zmiana wyglądu dotyka tylko tego pliku i PixelUi. Bez stanu; wołany z Hud._draw().
 
 
@@ -72,7 +72,7 @@ static func _portrait(hud: Hud, active: bool) -> void:
 ## Kolumna przycisków trybu przy prawej krawędzi: z ikonami przy oglądaniu zamku, z napisami w budowie
 ## i w bitwie; plakietka zleceń przy Kolejce i kropka nowych ataków przy Obronie.
 static func _column(hud: Hud, pressed: int) -> void:
-	var targets := Hud.column_targets(hud.building, hud.battle, hud.shows_segment())
+	var targets := Hud.column_targets(hud.building, hud.battle, hud.shows_segment(), hud.shows_age_switch())
 	var icons := Hud.uses_icons(hud.building, hud.battle)
 	for i in targets.size():
 		var t := targets[i]
@@ -80,6 +80,8 @@ static func _column(hud: Hud, pressed: int) -> void:
 		var label := hud.speed_label if t == Hud.Target.SPEED else Hud.column_label(t)
 		if t == Hud.Target.LENGTH or t == Hud.Target.ORIENT:
 			label = Hud.segment_label(t, hud.segment_length, hud.segment_vertical)
+		if t == Hud.Target.AGE:
+			label = Hud.age_label(hud.build_age)
 		if t == Hud.Target.QUEUE:
 			label = Hud.queue_label(hud.queue_count)
 		if icons:
@@ -162,7 +164,8 @@ static func _output(hud: Hud, at: Vector2, rows: Array) -> void:
 ## Ramka mini-samouczka (#251) wokół przycisku do dotknięcia.
 static func _hint(hud: Hud, view: Vector2) -> void:
 	var hint := Hud.target_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.building, hud.is_card_open(),
-			hud.card_recruit, hud.battle, hud.card_pve, hud.card_seal, hud.card_plain, hud.card_market, hud.shows_segment())
+			hud.card_recruit, hud.battle, hud.card_pve, hud.card_seal, hud.card_plain, hud.card_market, hud.shows_segment(),
+			hud.shows_age_switch())
 	if hud.shows_preview() and Hud.PREVIEW_TARGETS.has(hud.hint_target):
 		hint = Hud.preview_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.preview_frame)
 	if hint.has_area():

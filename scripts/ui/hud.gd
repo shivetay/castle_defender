@@ -19,13 +19,15 @@ extends Node2D
 ##   (#199), i Zamknij, wyśrodkowane nad paskiem komunikatu.
 ## Dotknięcia przycisków nie trafiają do kamery. Gdy otwarty jest ekran
 ## na całą mapę (np. drzewko badań, `overlay`), HUD rysuje tylko górny i dolny pasek.
-## Tu są układ (prostokąty), stan i dotyk; wygląd rysuje HudPainter zestawem PixelUi (ADR 0063).
+## Tu są układ (prostokąty), stan i dotyk; wygląd rysuje HudPainter zestawem PixelUi (ADR 0065).
 
 signal build_pressed
 signal change_pressed
 signal build_mode_changed(building: bool)
 ## Zmiana długości albo orientacji odcinka wału/palisady w trybie budowy (#371).
 signal segment_changed
+## Zmiana epoki, od której staje nowy budynek w trybie budowy (#664, ADR 0064).
+signal build_age_changed
 ## Podgląd budowy (#509): strzałka o kratkę w kierunku `dir`, Buduj i Anuluj podglądu.
 signal preview_moved(dir: Vector2i)
 signal preview_confirmed
@@ -58,7 +60,7 @@ signal shop_pressed
 
 enum CardButton { UPGRADE, DEMOLISH, RECRUIT, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, SHOP }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
-enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, RESOURCE = 50, CARD = 100 }
+enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, RESOURCE = 50, CARD = 100 }
 
 const BAR_H := 12
 ## Margines treści od lewej i prawej krawędzi ekranu. Zaokrąglone narożniki telefonów ucinają
@@ -136,6 +138,10 @@ var selected_kind := 0
 ## albo poziomo w prawo od dotkniętej kratki). Trzyma się do wyjścia z trybu budowy.
 var segment_length := 1
 var segment_vertical := false
+## Epoki, od których można postawić wybrany budynek (BuildConfig.build_ages, #664, ADR 0064), i wybrana z nich.
+## Ustawia je gra; przy więcej niż jednej epoce kolumna trybu budowy ma przycisk epoki, który je przełącza.
+var build_ages: Array[int] = []
+var build_age := -1
 ## Ramka podglądu budowy na ekranie (#509), w pikselach widoku; pusta: bez podglądu, strzałek i Buduj.
 ## Ustawia ją gra co klatkę z pozycji kamery.
 var preview_frame := Rect2()
@@ -181,7 +187,7 @@ var queue_text := ""
 var research_text := ""
 ## Epoka i rok w prawym górnym rogu, np. „Epoka I · 550 r.”.
 var age_text := ""
-## Epoka gracza (0 = I): materiał ramek i przycisków (PixelUi.frame_ramp, ADR 0063).
+## Epoka gracza (0 = I): materiał ramek i przycisków (PixelUi.frame_ramp, ADR 0065).
 var age := 0
 ## Lewa i prawa granica treści w pikselach widoku (z marginesem narożników i wycięć).
 var content_left := float(CORNER_INSET)
@@ -271,6 +277,11 @@ static func research_rect(view: Vector2, right: float) -> Rect2:
 
 ## Przycisk `i` kolumny przy prawej krawędzi, licząc od góry (pod górnym paskiem).
 ## `icons`: wąski przycisk z ikoną (główna kolumna, uses_icons).
+## Wiersze ikon kolumny przy oglądaniu zamku (Buduj, Badania, Wojsko, Obrona, Kolejka): tyle przycisków
+## z napisem stoi w tych samych wierszach co ikony.
+const ICON_ROWS := 5
+
+
 static func column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 	var sz := ICON_BUTTON_SIZE if icons else BUTTON_SIZE
 	return Rect2(Vector2(right - sz.x, BAR_H + 4 + i * (sz.y + BUTTON_GAP)), sz)
@@ -279,9 +290,13 @@ static func column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 ## Przycisk `i` kolumny trybów HUD-u: przyciski z ikoną i z napisem mają ten sam skok
 ## (ICON_BUTTON_SIZE.y + BUTTON_GAP), a przycisk z napisem stoi pośrodku swojego miejsca, więc po wejściu
 ## w tryb budowy Gotowe, Zmień i Anuluj są w tych samych wierszach co ikony (#673). Ekrany Ataku i Obrony
-## mają własne kolumny z napisami i używają column_rect.
+## mają własne kolumny z napisami i używają column_rect. Przyciski z napisem poza wierszami ikon (np. Epoka
+## przy odcinku wału, #664) stoją ciasno, BUTTON_GAP pod poprzednim, żeby zmieścić się nad dolnym rzędem.
 static func mode_column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 	var sz := ICON_BUTTON_SIZE if icons else BUTTON_SIZE
+	if not icons and i >= ICON_ROWS:
+		var prev := mode_column_rect(right, i - 1)
+		return Rect2(Vector2(right - sz.x, prev.end.y + BUTTON_GAP), sz)
 	var top := BAR_H + 4 + i * (ICON_BUTTON_SIZE.y + BUTTON_GAP) + floorf((ICON_BUTTON_SIZE.y - sz.y) / 2.0)
 	return Rect2(Vector2(right - sz.x, top), sz)
 
@@ -292,14 +307,19 @@ static func uses_icons(is_building: bool, in_battle: bool = false) -> bool:
 
 
 ## Przyciski kolumny w danym trybie, od góry.
-## Przy stawianiu wału albo palisady (`segment`, #371) pod nimi długość i orientacja odcinka.
-static func column_targets(is_building: bool, in_battle: bool = false, segment: bool = false) -> Array[int]:
+## Przy stawianiu wału albo palisady (`segment`, #371) pod nimi długość i orientacja odcinka, a gdy budynek
+## można postawić od kilku epok (`age_switch`, #664), na końcu przycisk epoki.
+static func column_targets(is_building: bool, in_battle: bool = false, segment: bool = false,
+		age_switch: bool = false) -> Array[int]:
 	if in_battle:
 		return [Target.SPEED] as Array[int]
-	if is_building and segment:
-		return [Target.DONE, Target.CHANGE, Target.CANCEL, Target.LENGTH, Target.ORIENT] as Array[int]
 	if is_building:
-		return [Target.DONE, Target.CHANGE, Target.CANCEL] as Array[int]
+		var out: Array[int] = [Target.DONE, Target.CHANGE, Target.CANCEL]
+		if segment:
+			out.append_array([Target.LENGTH, Target.ORIENT])
+		if age_switch:
+			out.append(Target.AGE)
+		return out
 	# Oblężenie i Atak (PvE) są na karcie Strażnicy (#177), PvP dostanie osobny budynek;
 	# Ustawienia stoją osobno w prawym dolnym rogu (settings_rect, #661)
 	return [Target.BUILD, Target.RESEARCH, Target.ARMY, Target.DEFENCE, Target.QUEUE] as Array[int]
@@ -470,14 +490,15 @@ static func card_button(i: int, recruit: bool, pve: bool = false, seal: bool = f
 ## Cel pod punktem `p` w danym stanie interfejsu. Przyciski karty to CARD + CardButton.
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_building: bool, card_open: bool,
 		recruit_card: bool = false, in_battle: bool = false, pve_card: bool = false,
-		seal_card: bool = false, plain_card: bool = false, market_card: bool = false, segment: bool = false) -> int:
+		seal_card: bool = false, plain_card: bool = false, market_card: bool = false, segment: bool = false,
+		age_switch: bool = false) -> int:
 	if card_open and not in_battle:
 		var i := hit(card_rects(view, recruit_card, pve_card, seal_card, plain_card, market_card), p)
 		return Target.CARD + card_button(i, recruit_card, pve_card, seal_card, plain_card, market_card) if i >= 0 \
 				else Target.NONE
 	if shows_settings(is_building, false, in_battle) and settings_rect(view, right).has_point(p):
 		return Target.SETTINGS
-	var targets := column_targets(is_building, in_battle, segment)
+	var targets := column_targets(is_building, in_battle, segment, age_switch)
 	var icons := uses_icons(is_building, in_battle)
 	for i in targets.size():
 		if mode_column_rect(right, i, icons).has_point(p):
@@ -599,6 +620,23 @@ static func arrow_dir(t: int) -> Vector2i:
 ## Czy w trybie budowy widać przyciski odcinka (wybrany wał albo palisada, #371).
 func shows_segment() -> bool:
 	return building and BuildingTypes.is_wall(selected_kind)
+
+
+## Czy w trybie budowy widać przycisk epoki (#664): budynek staje od więcej niż jednej epoki.
+func shows_age_switch() -> bool:
+	return building and build_ages.size() > 1
+
+
+## Następna epoka z build_ages po wybranej (po ostatniej pierwsza).
+func next_build_age() -> void:
+	if build_ages.is_empty():
+		return
+	build_age = build_ages[(build_ages.find(build_age) + 1) % build_ages.size()]
+
+
+## Napis przycisku epoki, np. „Epoka III”.
+static func age_label(age: int) -> String:
+	return Ages.age_name(age)
 
 
 ## Długość odcinka do zlecenia: wybrana dla wału i palisady, 1 dla innych budynków.
@@ -732,19 +770,20 @@ func _target_at(p: Vector2) -> int:
 	if shows_preview():
 		# kolumna trybu budowy ma pierwszeństwo przed strzałką przesuniętą pod nią
 		var column := target_at(p, get_viewport_rect().size, content_left, content_right, building, false, false, battle, false,
-				false, false, false, shows_segment())
+				false, false, false, shows_segment(), shows_age_switch())
 		if column != Target.NONE:
 			return column
 		return preview_target_at(p, get_viewport_rect().size, content_left, content_right, preview_frame)
 	return target_at(p, get_viewport_rect().size, content_left, content_right, building, is_card_open(), card_recruit, battle, card_pve,
-			card_seal, card_plain, card_market, shows_segment())
+			card_seal, card_plain, card_market, shows_segment(), shows_age_switch())
 
 
 ## Prostokąt przycisku `t` (kolumna w danym trybie, Ustawienia w prawym dolnym rogu albo karta,
 ## CARD + CardButton); pusty, gdy go teraz nie widać.
 static func target_rect(t: int, view: Vector2, left: float, right: float, is_building: bool, card_open: bool,
 		recruit_card: bool = false, in_battle: bool = false, pve_card: bool = false,
-		seal_card: bool = false, plain_card: bool = false, market_card: bool = false, segment: bool = false) -> Rect2:
+		seal_card: bool = false, plain_card: bool = false, market_card: bool = false, segment: bool = false,
+		age_switch: bool = false) -> Rect2:
 	if t == Target.NONE:
 		return Rect2()
 	if card_open and not in_battle:
@@ -754,7 +793,7 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, is_bui
 		return card_rects(view, recruit_card, pve_card, seal_card, plain_card, market_card)[i] if i >= 0 else Rect2()
 	if t == Target.SETTINGS:
 		return settings_rect(view, right) if shows_settings(is_building, false, in_battle) else Rect2()
-	var i := column_targets(is_building, in_battle, segment).find(t)
+	var i := column_targets(is_building, in_battle, segment, age_switch).find(t)
 	return mode_column_rect(right, i, uses_icons(is_building, in_battle)) if i >= 0 else Rect2()
 
 
@@ -871,6 +910,9 @@ func _activate(t: int) -> void:
 	elif t == Target.ORIENT:
 		segment_vertical = not segment_vertical
 		segment_changed.emit()
+	elif t == Target.AGE:
+		next_build_age()
+		build_age_changed.emit()
 	elif t == Target.SIEGE:
 		siege_pressed.emit()
 	elif t == Target.RESEARCH:

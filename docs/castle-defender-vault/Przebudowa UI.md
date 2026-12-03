@@ -2,7 +2,7 @@
 
 Przebieg przebudowy HUD-u i ekranów w pixel arcie z ramkami zależnymi od epoki: co zmieniało się
 w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady stoją w
-[[ADR/0063-pixel-ui-kit-i-ramki-epok|ADR 0063]] i w [[Interfejs]], a sposób pracy agenta w skillu
+[[ADR/0065-pixel-ui-kit-i-ramki-epok|ADR 0065]] i w [[Interfejs]], a sposób pracy agenta w skillu
 `pixel-ui-design` (`.claude/skills/pixel-ui-design/`, wzorce w `patterns.md`).
 
 ## Jak pracowaliśmy
@@ -19,7 +19,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 
 | PR | Gałąź | Base | Co |
 | --- | --- | --- | --- |
-| #674 | `docs/skill-pixel-ui-design` | `main` | skill `pixel-ui-design` i ADR 0063 |
+| #674 | `docs/skill-pixel-ui-design` | `main` | skill `pixel-ui-design` i ADR 0065 |
 | #675 | `refactor/hud-pixel-ui-kit` | #674 | zestaw `PixelUi` i `HudPainter` bez zmian wyglądu |
 | #677 | `feat/hud-ramki-epok-i-ikony` | #675 | HUD w ramkach epoki, ikony 12×12, karta budynku ze wstęgą |
 | #678 | `feat/panele-i-okienka-w-ramkach-epok` | #677 | panele i okienka: przyciski, wstęgi, tła, okienka bitwy |
@@ -55,7 +55,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
     się z numerami oddziałów;
   - pułapki mają ikony 6×6 w nowym kolorze `Palette.TRAP` (pomarańcz, żeby nie myliły się
     z czerwonym zablokowanym miejscem). To pierwszy z dwóch nowych kolorów, na które pozwala
-    ADR 0063;
+    ADR 0065;
   - strefy mają przerywaną ramkę;
   - po uwadze „strzałki są za grube” kreska ma 1 px z obrysem, a grot 4 px.
 - **Plan ataku** (#693):
@@ -75,4 +75,4 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 - Pozostałe ekrany spoza stosu (np. Wybór celu, Raport) przechodzą na zestaw w osobnych krokach,
   według skilla `pixel-ui-design`.
 
-Powiązane: [[Interfejs]], [[ADR/0063-pixel-ui-kit-i-ramki-epok|ADR 0063]]
+Powiązane: [[Interfejs]], [[ADR/0065-pixel-ui-kit-i-ramki-epok|ADR 0065]]

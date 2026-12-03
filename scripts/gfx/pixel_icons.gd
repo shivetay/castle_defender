@@ -146,7 +146,7 @@ const MENU: Array = [
 	["..i.i..", ".iiiii.", "iii.iii", "ii...ii", "iii.iii", ".iiiii.", "..i.i.."],
 ]
 
-## Ikony 12×12 kolumny HUD-u w ramkach epok (#673, ADR 0063), w kolejności MENU: Buduj (młotek), Badania
+## Ikony 12×12 kolumny HUD-u w ramkach epok (#673, ADR 0065), w kolejności MENU: Buduj (młotek), Badania
 ## (otwarta księga), Wojsko (hełm z nosalem), Obrona (tarcza z krzyżem), Kolejka (klepsydra), Ustawienia
 ## (zębatka). Obrys SHADOW albo WOOD[0], 3–4 tony na materiał, światło z lewej góry.
 const HUD_MENU_SIZE := 12

@@ -138,6 +138,13 @@ var bots_beaten := 0
 ## Cel Wyprawy: numer zamku-bota na liście BotRoster (#26) i ekran wyboru zamku.
 var attack_target := 0
 var bot_picker: BotPicker
+## Skład wyprawy (#653, #659, ADR 0063): wybór gracza z zapisu i ekran wyboru po „Planuj”.
+var attack_pick := AttackPick.new()
+var army_picker: ArmyPicker
+## Cel czekający na wybór składu: zamek-bot (numer) albo gracz; `_pick_from_list`: Planuj z listy botów.
+var _pick_bot := -1
+var _pick_player: TargetSearch.Target = null
+var _pick_from_list := false
 ## Wybór 3 celów Wyprawy (#24): gracze z serwera i zamki-boty.
 var target_picker: TargetPicker
 ## Rankingi z karty Strażnicy: PvP ataku i obrony (#27) oraz PvE (#242), tabele z serwera.
@@ -298,6 +305,7 @@ func _ready() -> void:
 		attack_plan = saved.attack_plan
 		bots_beaten = saved.bots_beaten
 		attack_target = saved.attack_target
+		attack_pick = saved.attack_pick
 		defense = saved.defense
 		seal_check = saved.seal
 		scouting = saved.scouting
@@ -358,6 +366,7 @@ func _ready() -> void:
 	hud.preview_moved.connect(_on_preview_moved)
 	hud.preview_confirmed.connect(_on_preview_confirmed)
 	hud.preview_discarded.connect(_on_preview_discarded)
+	hud.build_age_changed.connect(_on_build_age_changed)
 	hud.siege_pressed.connect(_on_siege_pressed)
 	hud.speed_pressed.connect(_on_speed_pressed)
 	hud.upgrade_pressed.connect(_on_upgrade)
@@ -382,18 +391,24 @@ func _ready() -> void:
 	bot_picker = BotPicker.new()
 	bot_picker.visible = false
 	layer.add_child(bot_picker)
-	bot_picker.target_chosen.connect(_open_attack)
+	bot_picker.target_chosen.connect(func(index: int) -> void: _pick_army(index, null, true))
 	bot_picker.closed.connect(_on_bot_list_closed)
 	target_picker = TargetPicker.new()
 	target_picker.visible = false
 	layer.add_child(target_picker)
-	target_picker.bot_chosen.connect(_open_attack)
-	target_picker.player_chosen.connect(_on_player_target)
+	target_picker.bot_chosen.connect(func(index: int) -> void: _pick_army(index, null, false))
+	target_picker.player_chosen.connect(func(target: TargetSearch.Target) -> void: _pick_army(-1, target, false))
 	target_picker.bots_pressed.connect(_open_bot_list)
 	target_picker.closed.connect(_on_overlay_closed)
 	target_picker.scout_requested.connect(_on_scout_requested)
 	target_picker.scout_changed.connect(_refresh_scout_lines)
 	target_picker.refresh_requested.connect(_on_targets_refresh)
+	army_picker = ArmyPicker.new()
+	army_picker.visible = false
+	layer.add_child(army_picker)
+	army_picker.confirmed.connect(_on_army_picked)
+	army_picker.closed.connect(_on_army_pick_closed)
+	army_picker.hint.connect(func(message: String) -> void: hud.message = message)
 	ranking_panel = RankingPanel.new()
 	ranking_panel.visible = false
 	layer.add_child(ranking_panel)
@@ -742,7 +757,7 @@ func _save() -> void:
 	defense.prune(recruitment)
 	var save := SaveGame.to_dict(world_seed, grid, economy, queue, research, goods, recruitment,
 			pve_cleared, attack_plan, bots_beaten, defense, attack_target, seal_check, scouting, generals,
-			target_refresh, doctrine)
+			target_refresh, doctrine, attack_pick)
 	var err := SaveGame.write(SaveGame.PATH, save)
 	if err != OK:
 		push_warning("Nie udało się zapisać gry: %s" % error_string(err))
@@ -1120,7 +1135,7 @@ func _on_tapped(world_pos: Vector2) -> void:
 		if gap.x >= 0:
 			cell = gap
 	# dotknięcie tylko pokazuje albo przenosi podgląd; zlecenie idzie po Buduj (#509, ADR 0040)
-	_preview = BuildPreview.new(cell, hud.selected_kind, length, hud.segment_vertical)
+	_preview = BuildPreview.new(cell, hud.selected_kind, length, hud.segment_vertical, hud.build_age)
 	_refresh_preview()
 
 
@@ -1131,7 +1146,8 @@ func _refresh_preview() -> void:
 	var result := _preview.check(grid, economy, queue, research)
 	_cursor_ok = result == BuildQueue.Result.OK
 	if _cursor_ok:
-		hud.message = build_message(_preview.kind, grid.ruler_perk, _preview.length)
+		hud.message = build_message(_preview.kind, grid.ruler_perk, _preview.length,
+				BuildQueue.new_level(_preview.kind, _preview.age))
 	else:
 		hud.message = _build_problem(result, _preview)
 	queue_redraw()
@@ -1142,6 +1158,14 @@ func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 	var blocker := p.blocker(grid)
 	if blocker != 0:
 		return "Tu stoi %s" % BuildingTypes.NAMES[grid.kinds[blocker]]
+	if result == BuildQueue.Result.NEEDS_TECH and BuildConfig.is_unlocked(p.kind, research):
+		# technologia poziomu po drodze do epoki budowy (#664), np. U3 dla Kaplicy
+		var level := BuildQueue.new_level(p.kind, p.age)
+		var techs: PackedStringArray = []
+		for lv in range(BuildConfig.start_level(p.kind), level + 1):
+			for code in BuildQueue.missing_techs(p.kind, lv, research):
+				techs.append(code)
+		return "%s wymaga technologii %s" % [BuildingTypes.name_of(p.kind, research, level), ", ".join(techs)]
 	if result == BuildQueue.Result.NEEDS_TECH:
 		return _tech_hint(p.kind)
 	if result == BuildQueue.Result.NO_PLACE and _lacks_water(p.anchor, p.kind):
@@ -1169,7 +1193,7 @@ func _on_preview_confirmed() -> void:
 		return
 	_tick()
 	var p := _preview
-	var result := queue.order_build(grid, economy, p.anchor, p.kind, _now_ms(), research, p.length, p.vertical)
+	var result := queue.order_build(grid, economy, p.anchor, p.kind, _now_ms(), research, p.length, p.vertical, p.age)
 	if result != BuildQueue.Result.OK:
 		_refresh_preview()
 		hud.message = _build_problem(result, p)
@@ -1177,7 +1201,8 @@ func _on_preview_confirmed() -> void:
 	_preview = null
 	_cursor_ok = true
 	_cursor = grid.segment_rect(queue.placed_id)
-	hud.message = "Budowa: %s, %s" % [BuildingTypes.NAMES[p.kind], Hud.format_time(queue.orders.back().duration_ms)]
+	hud.message = "Budowa: %s, %s" % [BuildingTypes.name_of(p.kind, research, queue.orders.back().level),
+			Hud.format_time(queue.orders.back().duration_ms)]
 	_save()
 	queue_redraw()
 
@@ -1185,7 +1210,7 @@ func _on_preview_confirmed() -> void:
 ## Anuluj w podglądzie (#509): zamyka podgląd, tryb budowy zostaje.
 func _on_preview_discarded() -> void:
 	_close_preview()
-	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length())
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
 
 
 func _close_preview() -> void:
@@ -1205,6 +1230,7 @@ func _on_build_panel_opened() -> void:
 	_selected_id = 0
 	_close_preview()
 	build_panel.ruler_perk = grid.ruler_perk
+	build_panel.manor_level = grid.manor_level()
 	hud.hide_card()
 	hud.overlay = true
 	build_panel.select(hud.selected_kind)
@@ -1213,13 +1239,32 @@ func _on_build_panel_opened() -> void:
 	queue_redraw()
 
 
-## Postaw z panelu budowy: tryb budowy z wybranym budynkiem, kolejne dotknięcia mapy go stawiają.
-func _on_place_requested(kind: int) -> void:
+## Postaw z panelu budowy: tryb budowy z wybranym budynkiem od epoki `age` (#664), kolejne dotknięcia mapy
+## go stawiają. Gdy budynek staje od kilku epok, kolumna ma przycisk epoki (Hud.build_ages).
+func _on_place_requested(kind: int, age: int = -1) -> void:
 	_close_preview()
 	hud.overlay = false
 	hud.selected_kind = kind
+	hud.build_ages = BuildConfig.build_ages(kind, grid.manor_level(), research)
+	hud.build_age = age
 	hud.set_building(true)
-	hud.message = build_message(kind, grid.ruler_perk, hud.build_length())
+	hud.message = build_message(kind, grid.ruler_perk, hud.build_length(), _build_level())
+	queue_redraw()
+
+
+## Poziom startowy budynku wybranego w trybie budowy z epoki z przełącznika (#664).
+func _build_level() -> int:
+	return BuildQueue.new_level(hud.selected_kind, hud.build_age)
+
+
+## Przycisk epoki w trybie budowy (#664): otwarty podgląd od razu sprawdza nową epokę w tym samym miejscu;
+## bez podglądu sam koszt i czas w komunikacie.
+func _on_build_age_changed() -> void:
+	if _preview != null and _preview.kind == hud.selected_kind:
+		_preview.age = hud.build_age
+		_refresh_preview()
+		return
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
 	queue_redraw()
 
 
@@ -1227,22 +1272,24 @@ func _on_place_requested(kind: int) -> void:
 ## budynku z jego kosztem w komunikacie; otwarty przez Buduj wraca do oglądania (review #160).
 func _on_build_panel_closed() -> void:
 	hud.overlay = false
-	hud.message = closed_message(hud.building, hud.selected_kind, grid.ruler_perk, hud.build_length())
+	hud.message = closed_message(hud.building, hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
 	queue_redraw()
 
 
 ## Komunikat trybu budowy: nazwa, koszt i czas wybranego budynku (z perkiem władcy `perk`). Odcinek
-## wału albo palisady z `length` kratek (#371) ma koszt z dopłatą w złocie i czas ×długość.
-static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1) -> String:
-	var level := BuildConfig.start_level(kind)
+## wału albo palisady z `length` kratek (#371) ma koszt z dopłatą w złocie i czas ×długość. `level`: poziom
+## startowy z wybranej epoki (#664, ADR 0064), z nazwą tej epoki i sumą kosztów i czasów; 0 to start rodzaju.
+static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1, level: int = 0) -> String:
+	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var n := length if BuildingTypes.is_wall(kind) else 1
-	return "%s: %s, %s" % [BuildingTypes.NAMES[kind], Hud.cost_text(BuildConfig.segment_cost(kind, level, n)),
-			Hud.format_time(_build_time(kind, level, perk) * n)]
+	return "%s: %s, %s" % [BuildingTypes.name_of(kind, null, lv), Hud.cost_text(BuildConfig.new_cost(kind, lv, n)),
+			Hud.format_time(RulerPerks.build_time_ms(BuildConfig.new_time_ms(kind, lv), perk) * n)]
 
 
 ## Komunikat po zamknięciu panelu budowy bez Postaw.
-static func closed_message(building: bool, kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1) -> String:
-	return build_message(kind, perk, length) if building else DEFAULT_MESSAGE
+static func closed_message(building: bool, kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1,
+		level: int = 0) -> String:
+	return build_message(kind, perk, length, level) if building else DEFAULT_MESSAGE
 
 
 ## Czy Rybak albo Młyn nie staje tylko przez brak wody: ten sam prostokąt bez warunku wody byłby wolny
@@ -1283,7 +1330,7 @@ func _on_segment_changed() -> void:
 		_refresh_preview()
 		return
 	_close_preview()
-	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length())
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
 	queue_redraw()
 
 
@@ -1293,6 +1340,8 @@ func _on_build_mode_changed(building: bool) -> void:
 	hud.hide_card()
 	_close_preview()
 	if not building:
+		hud.build_ages.clear()
+		hud.build_age = -1
 		hud.message = DEFAULT_MESSAGE
 	queue_redraw()
 
@@ -1422,9 +1471,8 @@ func _update_battle() -> void:
 
 # --- Atak na zamek-cel (#17) -----------------------------------------------------------------------
 
-## Oddziały armii, które idą do ataku: pierwsze tyle, ile mieści plan w bieżącej epoce.
-## Armia ataku: oddziały w limicie epoki, a z nich tyle, ile mieści się w limicie miejsc i utrzymania
-## zamku (#249, ten sam warunek sprawdza serwer przy starcie ataku na gracza).
+## Armia ataku: skład wybrany przez gracza w limicie epoki, miejsc i utrzymania zamku (#249, ADR 0063;
+## te same limity sprawdza serwer przy starcie ataku na gracza).
 ## Komunikat, gdy do ataku nie ma kogo wysłać: bez wojska albo cała armia w garnizonie Dworu (#81).
 func _no_army_message() -> String:
 	if not recruitment.attack_squads().is_empty():
@@ -1434,10 +1482,52 @@ func _no_army_message() -> String:
 	return "Najpierw wyszkol wojsko: Koszary i Wojsko"
 
 
-## Garnizon Dworu (#81) zostaje w zamku.
+## Garnizon Dworu (#81) zostaje w zamku, a skład wybiera gracz (#653, #659, ADR 0063).
 func _attack_army() -> Array:
-	var army := recruitment.attack_squads(defense.garrison_ids())
-	return Recruitment.fit_attack(army.slice(0, AttackPlan.max_squads(grid.age())), grid, research)
+	return AttackPick.squads_of(recruitment, _attack_ids())
+
+
+## Id oddziałów ataku w kolejności oddziałów bitwy: wybór gracza w limitach epoki, miejsc i utrzymania.
+func _attack_ids() -> Array[int]:
+	return attack_pick.resolve(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
+
+
+## Planuj na ekranie celów: najpierw Skład wyprawy, potem plan (bot `index`) albo start ataku na gracza `player`.
+func _pick_army(index: int, player: TargetSearch.Target, from_list: bool) -> void:
+	if _starting:
+		return
+	_tick()
+	var available := recruitment.attack_ids(defense.garrison_ids())
+	if available.is_empty():
+		hud.message = _no_army_message()
+		return
+	_pick_bot = index
+	_pick_player = player
+	_pick_from_list = from_list
+	target_picker.visible = false
+	bot_picker.visible = false
+	army_picker.open(recruitment, available, _attack_ids(), AttackPick.caps(grid, research))
+
+
+## Dalej na Składzie wyprawy: wybór idzie do zapisu, a potem plan albo start ataku na gracza.
+func _on_army_picked(ids: Array[int]) -> void:
+	attack_pick.choose(ids, army_picker.ids)
+	_save()
+	if _pick_player != null:
+		target_picker.visible = true  # odpowiedź startu sprawdza, czy gracz nie wyszedł z Wyprawy
+		_on_player_target(_pick_player)
+	else:
+		_open_attack(_pick_bot)
+
+
+## Wróć ze Składu wyprawy: z powrotem do ekranu, z którego gracz wybrał cel.
+func _on_army_pick_closed() -> void:
+	if _pick_from_list:
+		bot_picker.visible = true
+	else:
+		target_picker.visible = true
+	hud.message = "Wybierz cel ataku"
+	queue_redraw()
 
 
 ## Zamek-bot wybrany jako cel Wyprawy (z pamięci, gdy plan pokazuje już ten zamek).
@@ -1829,14 +1919,12 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	attack_panel.visible = true
 	hud.overlay = true
 	camera.look_at_world(Vector2(bot.grid.buildings[bot.objective].get_center() * TerrainMap.CELL))
+	# skład wybrał gracz na ekranie Skład wyprawy (#653, ADR 0063); pasek mówi, ilu zostaje w domu
 	var all := recruitment.attack_squads(defense.garrison_ids()).size()
-	var by_age := mini(all, AttackPlan.max_squads(grid.age()))
 	if all <= army.size():
 		hud.message = AttackPlanner.HINT
-	elif army.size() < by_age:
-		hud.message = "W ataku %d z %d oddziałów (limit armii)" % [army.size(), all]
 	else:
-		hud.message = "W ataku %d z %d oddziałów (limit epoki)" % [army.size(), all]
+		hud.message = "W ataku %d z %d oddziałów" % [army.size(), all]
 	queue_redraw()
 
 
@@ -1934,7 +2022,7 @@ func _on_attack_launched() -> void:
 		return
 	if _player == null and _bot_waiting:
 		return  # bitwa z botem czeka już na start na serwerze (#413)
-	_battle_ids = recruitment.attack_ids(defense.garrison_ids()).slice(0, army.size())
+	_battle_ids = _attack_ids()
 	_battle_army = army
 	if _player != null:
 		# seed bitwy, obrona, plan i badania z serwera (#240, #29): ta sama bitwa co powtórka u obrońcy
@@ -2284,7 +2372,8 @@ func _attack_quiet() -> bool:
 		return false
 	if attack_panel != null and attack_panel.visible:
 		return false
-	return not (target_picker != null and target_picker.visible) and not (bot_picker != null and bot_picker.visible)
+	return not (target_picker != null and target_picker.visible) and not (bot_picker != null and bot_picker.visible) \
+			and not (army_picker != null and army_picker.visible)
 
 
 ## Odpytanie o wynik weryfikacji (#417): najstarszy atak, którego próba wypada, idzie tym samym

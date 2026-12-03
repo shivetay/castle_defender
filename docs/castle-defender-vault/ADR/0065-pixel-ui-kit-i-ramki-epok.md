@@ -1,4 +1,4 @@
-# ADR 0063: Wspólny zestaw UI w pixel arcie i ramki zależne od epoki
+# ADR 0065: Wspólny zestaw UI w pixel arcie i ramki zależne od epoki
 
 - **Status:** przyjęty
 - **Data:** 2026-12-03
