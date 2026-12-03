@@ -302,6 +302,14 @@ static func framed_arrow_button(ci: CanvasItem, r: Rect2, dir: Vector2i, age: in
 	arrow(ci, Rect2(r.position + (Vector2(0, 1) if active else Vector2.ZERO), r.size), dir, Palette.INK)
 
 
+## Krzyżyk Zamknij 7×7 w INK na środku przycisku `r` (okienka w ramkach epoki, #658, #673).
+static func close_cross(ci: CanvasItem, r: Rect2) -> void:
+	var at := (r.position + (r.size - Vector2(7, 7)) / 2.0).floor()
+	for i in 7:
+		ci.draw_rect(Rect2(at + Vector2(i, i), Vector2.ONE), Palette.INK)
+		ci.draw_rect(Rect2(at + Vector2(6 - i, i), Vector2.ONE), Palette.INK)
+
+
 ## Znaczek z wierszy pikseli („X” zapalony, np. ResearchPanel.CHECK_MARK) lewym górnym rogiem w `at`.
 static func mark(ci: CanvasItem, at: Vector2, rows: Array[String], col: Color) -> void:
 	for y in rows.size():

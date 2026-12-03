@@ -1,39 +1,55 @@
 class_name ResultPanel
 extends Node2D
-## Okno wyniku ataku (#99) na środku ekranu: tytuł, 3 cele jako skrzyżowane miecze (#580; zdobyte złote,
-## brakujące ciemne), procent zniszczeń, czy atak szedł ze zwiadem (#576), które cele spełniono, łup (np. „50 Dr 50 Ka”), polegli,
-## ranni, którzy wrócili do oddziałów (#108), i odblokowany zamek. Dalej zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
-## Raport obrony (#29, po powtórce): ten sam układ z perspektywy obrońcy, czyli miecze atakującego,
-## stracony łup z serwera i przycisk Do obrony, który od razu otwiera ustawienia obrony.
+## Okno wyniku ataku (#99) na środku ekranu, w ramce epoki (#673): wstęga z tytułem i mieczem, pod nią
+## Zwycięstwo albo Porażka, pasek zniszczeń, 3 cele jako kafelki (spełniony jasny z ptaszkiem, brakujący
+## ciemny), a pod listwą wiersze: zwiad (#576), łup (np. „50 Dr 50 Ka” z ikonami), polegli i ranni, którzy
+## wrócili do oddziałów (#108), w jednym wierszu, i odblokowany zamek. Puste wiersze znikają, okno się skraca.
+## Dalej zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
+## Raport obrony (#29, po powtórce): ten sam układ z perspektywy obrońcy, czyli tarcza na wstędze, cele
+## atakującego z czerwonym znakiem, czerwony pasek, stracony łup z serwera i przycisk Do obrony, który od razu
+## otwiera ustawienia obrony.
 @warning_ignore_start("integer_division")
 
 signal closed
 
-## Szerokość okna i wysokość przy najdłuższym raporcie (MAX_LINES linii); krótszy raport daje niższe okno (#673).
-const SIZE := Vector2(240, 150)
-const MAX_LINES := 9
-## Pierwsza linia raportu, odstęp między liniami i odstęp ostatniej linii od przycisku.
-const LINES_Y := 34
-const LINE_STEP := PixelFont.LINE + 2
+## Szerokość okna i wysokość przy najdłuższym raporcie (MAX_LINES wierszy); krótszy raport daje niższe okno (#673).
+const SIZE := Vector2(256, 144)
+const MAX_LINES := 4
+## Margines treści od krawędzi okna.
+const PAD := 8
+## Linia Zwycięstwo/Porażka pod wstęgą.
+const RESULT_Y := 8
+## Pasek zniszczeń na całą szerokość treści.
+const BAR_Y := 19
+const BAR_H := 12
+## Kafelki celów: 3 obok siebie, ikona miecza nad nazwą celu.
+const GOALS_Y := 35
+const GOAL_H := 24
+const GOAL_GAP := 4
+## Listwa nad wierszami, pierwszy wiersz i odstęp wierszy (ikona 12 px i 1 px przerwy).
+const RULE_Y := 62
+const LINES_Y := 66
+const LINE_STEP := PixelIcons.HUD_MENU_SIZE + 1
+## Tekst wiersza zaczyna się za kolumną ikon.
+const TEXT_X := PixelIcons.HUD_MENU_SIZE + 2
+## Najszerszy tekst wiersza.
+const TEXT_W := int(SIZE.x) - 2 * PAD - TEXT_X
+## Odstęp Poległych od Rannych w jednym wierszu.
+const PART_GAP := 8
 const BUTTON_GAP := 4
 const BUTTON := Vector2(64, 16)
+const BOTTOM_PAD := 6
 const WIN_TITLE := "Zamek zdobyty!"
 const LOSS_TITLE := "Atak odparty"
 const CLOSE_LABEL := "Dalej"
 const DEFENSE_WIN_TITLE := "Wróg zdobył zamek"
 const DEFENSE_LOSS_TITLE := "Obrona udana"
 const DEFENSE_LABEL := "Do obrony"
-## Skrzyżowane miecze 9×9 za każdy cel (#580): ostrza od górnych rogów krzyżują się na środku, niżej
-## jelce, rękojeści i głowice w dolnych rogach. '#' to piksel miecza.
-const SWORDS: Array[String] = ["#.......#", ".#.....#.", "..#...#..", "...#.#...", "....#....", ".#.#.#.#.",
-		"..#...#..", ".#.#.#.#.", "#.......#"]
-const SWORDS_W := 9
-const SWORDS_H := 9
-const SWORDS_GAP := 6
-## Odstęp tytułu od górnej krawędzi okna (pod ramką, #673).
-const TITLE_Y := 9
-## Odstęp mieczy od górnej krawędzi okna (pod tytułem, nad liniami od LINES_Y).
-const ICON_Y := 22
+## Linia pod wstęgą: wynik z perspektywy gracza (atakującego albo obrońcy).
+const GOOD_TEXT := "Zwycięstwo"
+const BAD_TEXT := "Porażka"
+## Początek linii odblokowania (BotPicker.unlock_text) i koniec kampanii: wiersz z ikoną mapy kampanii.
+const UNLOCK_PREFIXES: Array[String] = ["Odblokowany", "Wszystkie zamki"]
 
 var result: BattleResult
 ## Łup, który faktycznie wszedł do magazynu (po limicie).
@@ -76,15 +92,15 @@ func close() -> void:
 	closed.emit()
 
 
-## Okno dopasowane do `count` linii raportu: przycisk tuż pod ostatnią linią, bez pustego pasa.
+## Okno dopasowane do `count` wierszy raportu: przycisk tuż pod ostatnim wierszem, bez pustego pasa.
 static func panel_rect(view: Vector2, count: int = MAX_LINES) -> Rect2:
-	var size := Vector2(SIZE.x, LINES_Y + clampi(count, 1, MAX_LINES) * LINE_STEP + BUTTON_GAP + BUTTON.y + 6)
+	var size := Vector2(SIZE.x, LINES_Y + clampi(count, 1, MAX_LINES) * LINE_STEP + BUTTON_GAP + BUTTON.y + BOTTOM_PAD)
 	return Rect2(((view - size) / 2.0).floor(), size)
 
 
 static func close_rect(view: Vector2, count: int = MAX_LINES) -> Rect2:
 	var p := panel_rect(view, count)
-	return Rect2(Vector2(floorf(p.get_center().x - BUTTON.x / 2.0), p.end.y - BUTTON.y - 6), BUTTON)
+	return Rect2(Vector2(floorf(p.get_center().x - BUTTON.x / 2.0), p.end.y - BUTTON.y - BOTTOM_PAD), BUTTON)
 
 
 ## Tytuł okna: wynik dla atakującego albo (`as_defender`) dla obrońcy.
@@ -94,27 +110,77 @@ static func title(r: BattleResult, as_defender: bool) -> String:
 	return WIN_TITLE if r.won else LOSS_TITLE
 
 
-## Linie pod mieczami: [tekst, kolor]. U obrońcy (`as_defender`) cele atakującego są złe (akcent),
-## a łup to to, co stracił.
+## Czy bitwa poszła dobrze dla gracza: atakujący wygrał albo obrońca się obronił.
+static func good_for(r: BattleResult, as_defender: bool) -> bool:
+	return r.won != as_defender
+
+
+## Pasek zniszczeń w oknie `p`, na całą szerokość treści.
+static func bar_rect(p: Rect2) -> Rect2:
+	return Rect2(p.position.x + PAD, p.position.y + BAR_Y, p.size.x - 2 * PAD, BAR_H)
+
+
+## Wypełnienie paska przy `percent` zniszczeń, wewnątrz ramki.
+static func bar_fill(bar: Rect2, percent: int) -> Rect2:
+	var inner := bar.grow(-2)
+	return Rect2(inner.position, Vector2(floorf(inner.size.x * clampi(percent, 0, 100) / 100.0), inner.size.y))
+
+
+static func destruction_text(r: BattleResult) -> String:
+	return "Zniszczenia: %d%%" % r.percent
+
+
+## Kafelek celu `i` (0..2) w oknie `p`; trzy kafelki stoją na środku.
+static func goal_rect(p: Rect2, i: int) -> Rect2:
+	var w := floorf((p.size.x - 2 * PAD - 2 * GOAL_GAP) / 3.0)
+	var x0 := floorf(p.get_center().x - (3 * w + 2 * GOAL_GAP) / 2.0)
+	return Rect2(x0 + i * (w + GOAL_GAP), p.position.y + GOALS_Y, w, GOAL_H)
+
+
+## Wiersze pod listwą: [ikona (PixelIcons.ACTION albo -1), [[tekst, kolor], ...]]. U obrońcy (`as_defender`)
+## łup to to, co stracił; polegli i ranni stoją w jednym wierszu; puste wiersze znikają.
 static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String,
 		as_defender: bool = false, scout: String = "", healed_count: int = 0) -> Array:
-	var out: Array = [["Zniszczenia: %d%%" % r.percent, Palette.INK]]
+	var out: Array = []
 	if not scout.is_empty():
-		out.append([scout, Palette.THATCH[2]])
-	for i in BattleResult.STAR_NAMES.size():
-		var ok: bool = r.stars[i]
-		var good := Palette.ACCENT if as_defender else Palette.VALID
-		out.append([("+ " if ok else "- ") + BattleResult.STAR_NAMES[i], good if ok else Palette.WOOD[3]])
+		out.append([PixelIcons.ACTION_SCOUT, [[scout, Palette.THATCH[2]]]])
 	var loot := Hud.cost_text(gained)
-	out.append([("Stracony łup: " if as_defender else "Łup: ") + (loot if not loot.is_empty() else "brak"),
-			Palette.THATCH[2]])
+	out.append([-1, [[("Stracony łup: " if as_defender else "Łup: ") + (loot if not loot.is_empty() else "brak"),
+			Palette.THATCH[2]]]])
+	var losses: Array = []
 	if fallen_count > 0:
-		out.append(["Polegli: %d" % fallen_count, Palette.ACCENT])
+		losses.append(["Polegli: %d" % fallen_count, Palette.ACCENT])
 	if healed_count > 0:
-		out.append(["Ranni wrócili: %d" % healed_count, Palette.VALID])
+		losses.append(["Ranni wrócili: %d" % healed_count, Palette.VALID])
+	if not losses.is_empty():
+		out.append([-1, losses])
 	if not unlock.is_empty():
-		out.append([unlock, Palette.INK])
+		out.append([PixelIcons.ACTION_MAP if not as_defender and is_unlock(unlock) else -1, [[unlock, Palette.INK]]])
 	return out
+
+
+## Czy linia to odblokowany zamek albo koniec kampanii (a nie np. notka kronikarza).
+static func is_unlock(text: String) -> bool:
+	for prefix in UNLOCK_PREFIXES:
+		if text.begins_with(prefix):
+			return true
+	return false
+
+
+## Cały tekst wiersza (części z odstępem PART_GAP liczonym jako spacje przy pomiarze).
+static func line_text(line: Array) -> String:
+	var parts: PackedStringArray = []
+	for part: Array in line[1] as Array:
+		parts.append(part[0] as String)
+	return "  ".join(parts)
+
+
+## Szerokość wiersza w pikselach (bez kolumny ikon).
+static func line_width(line: Array) -> int:
+	var w := 0
+	for part: Array in line[1] as Array:
+		w += (PART_GAP if w > 0 else 0) + PixelFont.text_width(part[0] as String)
+	return w
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -148,31 +214,54 @@ func _draw() -> void:
 	if result == null:
 		return
 	var view := get_viewport_rect().size
+	var age := PixelUi.theme_age
 	var report := lines(result, got, fallen, unlock_text, defender, scout_text, healed)
 	var p := panel_rect(view, report.size())
-	PixelUi.popup(self, view, p)
-	var good := result.won != defender
 	# miecz po stronie atakującego, tarcza po stronie obrońcy (#673)
-	PixelUi.title_with_icons(self, Rect2(p.position.x, p.position.y + TITLE_Y, p.size.x, 10), title(result, defender),
-			Palette.THATCH[2] if good else Palette.ACCENT, PixelIcons.BATTLE_SHIELD if defender else PixelIcons.BATTLE_SWORD)
-	var icons_w := 3 * SWORDS_W + 2 * SWORDS_GAP
-	var x0 := int(p.get_center().x) - icons_w / 2
+	PixelUi.popup(self, view, p, title(result, defender),
+			PixelIcons.BATTLE_SHIELD if defender else PixelIcons.BATTLE_SWORD)
+	var good := good_for(result, defender)
+	PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + RESULT_Y, p.size.x, PixelFont.LINE),
+			GOOD_TEXT if good else BAD_TEXT, Palette.THATCH[2] if good else Palette.ACCENT, true)
+	_draw_bar(p, age)
 	for i in 3:
-		_draw_swords(Vector2i(x0 + i * (SWORDS_W + SWORDS_GAP), int(p.position.y) + ICON_Y), result.stars[i])
+		_draw_goal(goal_rect(p, i), i, result.stars[i], age)
+	PixelUi.divider_line(self, p.position.x + PAD, p.end.x - PAD, p.position.y + RULE_Y)
 	var y := p.position.y + LINES_Y
 	for line: Array in report:
-		PixelFont.draw_centered(self, Rect2(p.position.x, y, p.size.x, PixelFont.LINE), line[0] as String, line[1] as Color)
+		var icon := int(line[0])
+		if icon >= 0:
+			PixelIcons.draw_action(self, Vector2(p.position.x + PAD, y), icon)
+		var x := p.position.x + PAD + TEXT_X
+		for part: Array in line[1] as Array:
+			PixelFont.draw_text(self, Vector2(x, y + 2), part[0] as String, part[1] as Color)
+			x += PixelFont.text_width(part[0] as String) + PART_GAP
 		y += LINE_STEP
-	Hud.paint_button(self, close_rect(view, report.size()), DEFENSE_LABEL if defender else CLOSE_LABEL, _pressed, false)
+	PixelUi.accent_button(self, close_rect(view, report.size()), DEFENSE_LABEL if defender else CLOSE_LABEL, age, _pressed)
 
 
 func _line_count() -> int:
 	return MAX_LINES if result == null else lines(result, got, fallen, unlock_text, defender, scout_text, healed).size()
 
 
-func _draw_swords(at: Vector2i, on: bool) -> void:
-	var col: Color = Palette.THATCH[2] if on else Palette.WOOD[0]
-	for y in SWORDS_H:
-		for x in SWORDS_W:
-			if SWORDS[y][x] == "#":
-				draw_rect(Rect2(at.x + x, at.y + y, 1, 1), col)
+## Pasek zniszczeń: wklęsła ramka, wypełnienie w kolorze proporca (u obrońcy czerwone) i procent na środku.
+func _draw_bar(p: Rect2, age: int) -> void:
+	var bar := bar_rect(p)
+	PixelUi.frame(self, bar, age, true)
+	var fill: Color = Palette.ACCENT if defender else Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)]
+	draw_rect(bar_fill(bar, result.percent), fill)
+	PixelFont.draw_centered(self, bar, destruction_text(result), Palette.INK, true)
+
+
+## Kafelek celu: spełniony jasny z ptaszkiem w rogu (u obrońcy czerwony znak, bo to cel wroga), brakujący
+## ciemny z przygaszonym mieczem.
+func _draw_goal(r: Rect2, i: int, met: bool, age: int) -> void:
+	PixelUi.frame(self, r, age, false, not met)
+	var at := Vector2(floorf(r.get_center().x - PixelIcons.HUD_MENU_SIZE / 2.0), r.position.y + 2)
+	PixelIcons.draw_battle(self, at, PixelIcons.BATTLE_SWORD,
+			Color.WHITE if met else Color(1, 1, 1, PixelUi.ICON_DISABLED_ALPHA))
+	PixelFont.draw_centered(self, Rect2(r.position.x, r.position.y + 14, r.size.x, PixelFont.LINE),
+			BattleResult.STAR_NAMES[i], Palette.INK if met else Palette.WOOD[2])
+	if met:
+		PixelUi.mark(self, Vector2(r.end.x - 6, r.position.y + 2), ResearchPanel.CHECK_MARK,
+				Palette.ACCENT if defender else Palette.VALID)

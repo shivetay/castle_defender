@@ -229,7 +229,4 @@ func _draw_lines(box: Rect2, lines: Array[Array], top: float) -> void:
 
 ## Pikselowy X 7×7 na środku przycisku Zamknij.
 func _draw_cross(r: Rect2) -> void:
-	var at := (r.position + (r.size - Vector2(7, 7)) / 2.0).floor()
-	for i in 7:
-		draw_rect(Rect2(at + Vector2(i, i), Vector2.ONE), Palette.INK)
-		draw_rect(Rect2(at + Vector2(6 - i, i), Vector2.ONE), Palette.INK)
+	PixelUi.close_cross(self, r)

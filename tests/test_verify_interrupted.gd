@@ -204,7 +204,7 @@ func test_resolved_unlock() -> bool:
 
 ## Teksty mieszczą się w oknie wyniku i w pasku komunikatu.
 func test_texts_fit() -> bool:
-	assert_true(PixelFont.text_width(VerifyWait.RESOLVED_NOTE) <= ResultPanel.SIZE.x - 8, "dopisek w oknie wyniku")
+	assert_true(PixelFont.text_width(VerifyWait.RESOLVED_NOTE) <= ResultPanel.TEXT_W, "dopisek w oknie wyniku")
 	for text: String in [VerifyWait.ABANDONED_MESSAGE, VerifyWait.LOST_MESSAGE]:
 		assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "„%s” w pasku" % text)
 	assert_eq(VerifyWait.RESOLVED_NOTE, "Kronikarz dokończył bitwę pod Twoją nieobecność", "tekst właścicielki")
