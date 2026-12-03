@@ -23,6 +23,8 @@ const DIM_TINT := 0.4
 const DIM_PANEL := 0.92
 ## Przyciemnienie mapy za wyskakującym okienkiem.
 const DIM_BACKDROP := 0.6
+## Ikona na nieaktywnym przycisku akcji (przezroczystość ikony, nie przyciemnienie tła).
+const ICON_DISABLED_ALPHA := 0.4
 
 ## Odstęp dymka od przycisku.
 const TIP_GAP := 3
@@ -101,6 +103,51 @@ static func accent_button(ci: CanvasItem, r: Rect2, label: String, age: int, act
 	PixelFont.draw_centered(ci, r, label, Palette.INK)
 
 
+## Przycisk akcji 48×16 z ikoną 12×12 (PixelIcons.ACTION) zamiast napisu (#673): `accent` to główna akcja
+## ekranu w kolorze proporca; wciśnięty pokazuje `label` w dymku po lewej, nieaktywny przygasza ikonę.
+static func action_button(ci: CanvasItem, r: Rect2, icon: int, label: String, age: int, active: bool,
+		disabled: bool, accent: bool = false) -> void:
+	frame(ci, r, age, active, disabled)
+	if accent and not disabled:
+		ci.draw_rect(r.grow(-2), Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)])
+	# bez przesunięcia wciśniętego: 12 px ikony w 16 px przycisku dotknęłoby dolnej listwy
+	var at := icon_pos(r, PixelIcons.HUD_MENU_SIZE)
+	PixelIcons.draw_action(ci, at, icon, Color(1, 1, 1, ICON_DISABLED_ALPHA) if disabled else Color.WHITE)
+	if active:
+		framed_tooltip_left(ci, r, label, age)
+
+
+## Przycisk z napisem, kosztem i ikoną surowca 7×7 za nim (np. „Losuj 5” i moneta, #673), całość na środku;
+## `short` (brakuje surowca) rysuje sam koszt w ACCENT, jak w rzędzie „masz/trzeba”. Gdy całość się nie mieści,
+## napis znika i zostaje koszt z ikoną (jak towary bez nazw w rzędzie kosztu).
+static func cost_button(ci: CanvasItem, r: Rect2, label: String, cost: int, res: int, age: int, active: bool,
+		disabled: bool, short: bool) -> void:
+	frame(ci, r, age, active, disabled)
+	label = cost_button_label(label, cost, r.size.x)
+	var x := floorf(r.get_center().x - cost_button_width(label, cost) / 2.0)
+	var y := floorf(r.get_center().y - PixelFont.LINE / 2.0) + (1.0 if active else 0.0)
+	var col: Color = Palette.WOOD[2] if disabled else Palette.INK
+	var head := label + " " if not label.is_empty() else ""
+	PixelFont.draw_text(ci, Vector2(x, y), head, col)
+	x += PixelFont.text_width(head)
+	PixelFont.draw_text(ci, Vector2(x, y), str(cost), Palette.ACCENT if short else col)
+	x += PixelFont.text_width(str(cost)) + COST_ICON_GAP
+	PixelIcons.draw_resource(ci, Vector2(x, floorf(r.get_center().y - PixelIcons.RES_SIZE / 2.0) + (1.0 if active else 0.0)), res)
+
+
+const COST_ICON_GAP := 2
+
+
+static func cost_button_width(label: String, cost: int) -> int:
+	var text := (label + " " if not label.is_empty() else "") + str(cost)
+	return PixelFont.text_width(text) + COST_ICON_GAP + PixelIcons.RES_SIZE
+
+
+## Napis przycisku z kosztem w szerokości `width` (2 px powietrza z każdej strony) albo pusty, gdy się nie mieści.
+static func cost_button_label(label: String, cost: int, width: float) -> String:
+	return label if cost_button_width(label, cost) + 4 <= width else ""
+
+
 ## Przycisk z ikoną 12×12 (PixelIcons.HUD_MENU) w ramce epoki; liczba w plakietce przy lewym dolnym rogu,
 ## a wciśnięty pokazuje `label` w dymku po lewej.
 static func framed_icon_button(ci: CanvasItem, r: Rect2, icon: int, label: String, age: int, active: bool,
@@ -146,13 +193,17 @@ static func tab(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool,
 
 
 ## Panel (karta, okienko) w ramce epoki: obrys, jasna i ciemna listwa, ciemne wnętrze DIM_PANEL,
-## nity w czterech rogach.
-static func panel(ci: CanvasItem, r: Rect2, age: int) -> void:
+## nity w czterech rogach. `active` (wybrana karta, np. cel Wyprawy): obrys INK i jasne wnętrze
+## w kolorze wypełnienia ramki, więc tekst na niej rysuje się w INK.
+static func panel(ci: CanvasItem, r: Rect2, age: int, active: bool = false) -> void:
 	var c := frame_ramp(age)
-	ci.draw_rect(r, Palette.SHADOW)
+	ci.draw_rect(r, Palette.INK if active else Palette.SHADOW)
 	ci.draw_rect(r.grow(-1), c[2])
 	ci.draw_rect(r.grow(-2), c[0])
-	dim(ci, r.grow(-PANEL_BORDER), DIM_PANEL)
+	if active:
+		ci.draw_rect(r.grow(-PANEL_BORDER), c[1])
+	else:
+		dim(ci, r.grow(-PANEL_BORDER), DIM_PANEL)
 	for p: Vector2 in [r.position + Vector2(1, 1), Vector2(r.end.x - 2, r.position.y + 1),
 			Vector2(r.position.x + 1, r.end.y - 2), r.end - Vector2(2, 2)]:
 		ci.draw_rect(Rect2(p, Vector2.ONE), c[3])
@@ -249,6 +300,22 @@ static func screen_bar(ci: CanvasItem, r: Rect2, top: bool, age: int) -> void:
 static func framed_arrow_button(ci: CanvasItem, r: Rect2, dir: Vector2i, age: int, active: bool) -> void:
 	frame(ci, r, age, active)
 	arrow(ci, Rect2(r.position + (Vector2(0, 1) if active else Vector2.ZERO), r.size), dir, Palette.INK)
+
+
+## Krzyżyk Zamknij 7×7 w INK na środku przycisku `r` (okienka w ramkach epoki, #658, #673).
+static func close_cross(ci: CanvasItem, r: Rect2) -> void:
+	var at := (r.position + (r.size - Vector2(7, 7)) / 2.0).floor()
+	for i in 7:
+		ci.draw_rect(Rect2(at + Vector2(i, i), Vector2.ONE), Palette.INK)
+		ci.draw_rect(Rect2(at + Vector2(6 - i, i), Vector2.ONE), Palette.INK)
+
+
+## Znaczek z wierszy pikseli („X” zapalony, np. ResearchPanel.CHECK_MARK) lewym górnym rogiem w `at`.
+static func mark(ci: CanvasItem, at: Vector2, rows: Array[String], col: Color) -> void:
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == "X":
+				ci.draw_rect(Rect2(at.x + x, at.y + y, 1, 1), col)
 
 
 ## Prostokąt przyciemnienia `alpha` (token DIM_*).

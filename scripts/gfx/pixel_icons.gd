@@ -165,14 +165,80 @@ const HUD_MENU: Array = [
 	 "xEEe....eeex", "xxEee..eeexx", "..xeeeeeex..", ".xexeeeexex.", "..x.xeex.x..", "....xxxx...."],
 ]
 
-## Ikony 12×12 okienek bitwy (#673): miecz (atak) i tarcza (obrona), w stylu HUD_MENU.
+## Ikony 12×12 okienek bitwy (#673): miecz (atak) i tarcza (obrona), w stylu HUD_MENU, oraz korona na wstędze
+## pierwszego uruchomienia (wybór władcy i nazwy): złota, z obrysem SHADOW i klejnotami na obręczy.
 const BATTLE_SWORD := 0
 const BATTLE_SHIELD := 1
+const BATTLE_CROWN := 2
 const BATTLE: Array = [
 	[".........xx.", "........xfix", ".......xfEex", "......xfEex.", ".....xfEex..", ".x..xfEex...",
 	 ".xlxfEex....", "..xlwex.....", "..xmlx......", ".xmxxlx.....", "xTx..xx.....", ".x.........."],
 	[".xxxxxxxxxx.", "xfEEEEEEEEex", "xElwwaawwmex", "xElwwaawwmex", "xEaaaaaaaaex", "xEwwwaawwmex",
 	 ".xEwwaawmex.", ".xEwwaawmex.", "..xEwaamex..", "...xEaaex...", "....xeex....", ".....xx....."],
+	["............", ".x...xx...x.", "xTx.xTtx.xtx", "xTx.xTtx.xtx", "xTTxTTTtxTtx", "xTTTTTTTTTtx",
+	 "xTTTTTTTTTtx", "xyyyyyyyyyyx", "xTaTTLLTTatx", "xyyyyyyyyyyx", ".xxxxxxxxxx.", "............"],
+]
+
+## Ikony 12×12 przycisków akcji (#673), w stylu HUD_MENU, zamiast napisu na przycisku 48×16: Zwiad (oko),
+## Planuj (tarcza z mieczem za nią, jak w okienkach bitwy), Wróć (strzała łucznicza grotem w lewo: stalowy grot,
+## jasne drzewce w obrysie, czerwone lotki), Kampania (zwój mapy z rolkami po bokach: zielone pola,
+## niebieska rzeka i czerwony krzyżyk celu).
+const ACTION_SCOUT := 0
+const ACTION_PLAN := 1
+const ACTION_BACK := 2
+const ACTION_MAP := 3
+const ACTION: Array = [
+	["............", "............", "...xxxxxx...", ".xxiLLLLixx.", "xiiLSSSSsiix", "xiLSSxxSSsix",
+	 "xiLSSxiSSsix", "xiisSSSSsiix", ".xxisssssxx.", "...xxxxxx...", "............", "............"],
+	[".........xx.", "........xfix", "..xxxxxxxxex", "..xfEaaEexx.", "..xEwaawmx..", ".xxaaaaaax..",
+	 ".xxEwaawmx..", "..xxwaamx...", "..xmxaax....", ".xmxxxx.....", "xTx..xx.....", ".x.........."],
+	["............", "............", "...x........", "..xfx....xx.", ".xfEexxxxaax", "xfEeeTTTTaax",
+	 "xEeeettttaax", ".xEeexxxxaax", "..xex....xx.", "...x........", "............", "............"],
+	["............", ".kk......kk.", "kTykkkkkkyTk", "kTyGGTTTLyTk", "kTyGgTTLTyTk", "kTyTTTLTTyTk",
+	 "kTyTTLaTayTk", "kTyTLTTaTyTk", "kTyLTTaTayTk", "kTykkkkkkyTk", ".kk......kk.", "............"],
+]
+
+## Ikony 12×12 Ustawień (#673), w stylu HUD_MENU (róg z obrysem SHADOW, żeby odcinał się od drewna), w kolejności SETTINGS_*: dźwięk wł. (róg z falami), dźwięk
+## wył. (róg z czerwonym krzyżykiem), samouczek (zwój z „?”), powiadomienia (dzwon), konto Google (kształt „G”)
+## i Discord (kształt pada), oba w INK bez kolorów marek (paleta), Zacznij od nowa (odwrócona klepsydra), zgłoś
+## błąd (zwój z czerwonym „!”) i raporty błędów (zwój z wierszami).
+const SETTINGS_SOUND_ON := 0
+const SETTINGS_SOUND_OFF := 1
+const SETTINGS_TUTORIAL := 2
+const SETTINGS_NOTIFY := 3
+const SETTINGS_GOOGLE := 4
+const SETTINGS_DISCORD := 5
+const SETTINGS_RESET := 6
+const SETTINGS_BUG := 7
+const SETTINGS_REPORTS := 8
+const SETTINGS: Array = [
+	["............", "..........i.", "......xxx..i", "xx..xxTTix.i", "xTxxTTTiTxi.", ".xTTTTTTtx.i",
+	 "..xxTTtttx.i", "....xxtttx.i", "......xxx.i.", "..........i.", "............", "............"],
+	["............", "............", "......xxx...", "xx..xxTTix..", "xTxxTTTiTx..", ".xTTTTTTtx..",
+	 "..xxTTtttx..", "....xxtttx..", "......xxxa.a", "..........a.", ".........a.a", "............"],
+	["............", ".kkkkkkkkkk.", "kTkTTTTTTTyk", "kTkTkkkkTTyk", ".kkTTTTkTTk.", "..kTTTkkTTk.",
+	 "..kTTTkTTTk.", "..kTTTTTTTk.", "..kTTTkTTTk.", ".kkkkkkkkkkk", "kTTTTTTTTTyk", ".kkkkkkkkkk."],
+	[".....kk.....", "....kTtk....", "...kTTtyk...", "..kTTttyyk..", "..kTTttyyk..", "..kTttttyk..",
+	 ".kTTttttyyk.", ".kTTttttyyk.", "kTTTtttttyyk", "kkkkkkkkkkkk", ".....kyk....", "......k....."],
+	["............", "....xxxx....", "..xxiiiixx..", ".xiixxxxiix.", ".xix....xx..", "xiix.xxxxxx.",
+	 "xiix.xiiiix.", ".xix.xxxiix.", ".xiixxxxiix.", "..xxiiiixx..", "....xxxx....", "............"],
+	["............", "..xx....xx..", ".xiixxxxiix.", ".xiiiiiiiix.", "xiiiiiiiiiix", "xiixxiixxiix",
+	 "xiixxiixxiix", "xiiiiiiiiiix", "xiiixiixiiix", ".xiix..xiix.", "..xx....xx..", "............"],
+	["kkkkkkkkkkkk", "kwwwwwwwwwmk", ".xLTTTTttsx.", ".xL..Tt..sx.", "..xL..t.sx..", "...xL.tsx...",
+	 "...xLTtsx...", "..xLTTTtsx..", ".xLTTTTTtsx.", ".xLiLLLLLsx.", "kwwwwwwwwwmk", "kllllllllllk"],
+	["............", ".kkkkkkkkkk.", "kTkTTTTTTTyk", "kTkTTaaTTTyk", ".kkTTaaTTTk.", "..kTTaaTTTk.",
+	 "..kTTaaTTTk.", "..kTTTTTTTk.", "..kTTaaTTTk.", ".kkkkkkkkkkk", "kTTTTTTTTTyk", ".kkkkkkkkkk."],
+	["............", ".kkkkkkkkkk.", "kTkTTTTTTTyk", "kTkTkkkkkTyk", ".kkTTTTTTTk.", "..kTkkkkkTk.",
+	 "..kTTTTTTTk.", "..kTkkkkTTk.", "..kTTTTTTTk.", ".kkkkkkkkkkk", "kTTTTTTTTTyk", ".kkkkkkkkkk."],
+]
+
+## Flagi języków 10×8 (#673) w kolejności SettingsPanel.LANGUAGES: Polska (biel i czerwień), angielski
+## (uproszczony Union Jack z WATER, INK i ACCENT).
+const FLAG_W := 10
+const FLAG_H := 8
+const FLAGS: Array = [
+	["xxxxxxxxxx", "xiiiiiiiix", "xiiiiiiiix", "xiiiiiiiix", "xaaaaaaaax", "xaaaaaaaax", "xaaaaaaaax", "xxxxxxxxxx"],
+	["xxxxxxxxxx", "xaSSiaiSax", "xSaSiaiaSx", "xiiiiaiiix", "xaaaaaaaax", "xSaSiaiaSx", "xaSSiaiSax", "xxxxxxxxxx"],
 ]
 
 ## Ikony sklepu w Targu 12×12 (#673), w stylu HUD_MENU: obrys SHADOW, 3–4 tony materiału, światło z lewej
@@ -236,6 +302,9 @@ const LOCK: Array = [["..xxx..", ".xE.ex.", ".xE.ex.", "xxxxxxx", "xTTTtyx", "xT
 static var _lock_atlas: ImageTexture
 static var _trap_atlas: ImageTexture
 static var _shop_atlas: ImageTexture
+static var _action_atlas: ImageTexture
+static var _settings_atlas: ImageTexture
+static var _flag_atlas: ImageTexture
 
 
 ## Obraz atlasu: ikony obok siebie, każda w kratce size×size (domyślnie surowce 7×7).
@@ -338,12 +407,52 @@ static func draw_hud_menu(ci: CanvasItem, pos: Vector2, i: int) -> void:
 			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
 
 
-## Rysuje ikonę `i` z BATTLE (12×12, BATTLE_SWORD albo BATTLE_SHIELD) lewym górnym rogiem w `pos`.
-static func draw_battle(ci: CanvasItem, pos: Vector2, i: int) -> void:
+## Rysuje ikonę `i` z BATTLE (12×12, BATTLE_SWORD albo BATTLE_SHIELD) lewym górnym rogiem w `pos`;
+## `modulate` przygasza ją (np. niespełniony cel w raporcie, #673).
+static func draw_battle(ci: CanvasItem, pos: Vector2, i: int, modulate: Color = Color.WHITE) -> void:
 	if _battle_atlas == null:
 		_battle_atlas = ImageTexture.create_from_image(make_atlas(BATTLE, HUD_MENU_SIZE))
 	ci.draw_texture_rect_region(_battle_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
+			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE), modulate)
+
+
+## Rysuje ikonę `i` z ACTION (12×12, ACTION_*) lewym górnym rogiem w `pos`; `modulate` przygasza ją na
+## nieaktywnym przycisku.
+static func draw_action(ci: CanvasItem, pos: Vector2, i: int, modulate: Color = Color.WHITE) -> void:
+	if _action_atlas == null:
+		_action_atlas = ImageTexture.create_from_image(make_atlas(ACTION, HUD_MENU_SIZE))
+	ci.draw_texture_rect_region(_action_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
+			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE), modulate)
+
+
+## Rysuje ikonę `i` z SETTINGS (12×12, SETTINGS_*) lewym górnym rogiem w `pos`.
+static func draw_settings(ci: CanvasItem, pos: Vector2, i: int) -> void:
+	if _settings_atlas == null:
+		_settings_atlas = ImageTexture.create_from_image(make_atlas(SETTINGS, HUD_MENU_SIZE))
+	ci.draw_texture_rect_region(_settings_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
 			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
+
+
+## Rysuje flagę języka `i` (FLAG_W×FLAG_H) lewym górnym rogiem w `pos`; `modulate` przygasza niewybraną.
+static func draw_flag(ci: CanvasItem, pos: Vector2, i: int, modulate: Color = Color.WHITE) -> void:
+	if _flag_atlas == null:
+		_flag_atlas = ImageTexture.create_from_image(_make_flag_atlas())
+	ci.draw_texture_rect_region(_flag_atlas, Rect2(pos.floor(), Vector2(FLAG_W, FLAG_H)),
+			Rect2(i * FLAG_W, 0, FLAG_W, FLAG_H), modulate)
+
+
+## Atlas flag: make_atlas zakłada kwadratowe kratki, a flaga ma FLAG_W×FLAG_H.
+static func _make_flag_atlas() -> Image:
+	var img := Image.create(FLAG_W * FLAGS.size(), FLAG_H, false, Image.FORMAT_RGBA8)
+	for i in FLAGS.size():
+		var rows: Array = FLAGS[i]
+		for y in FLAG_H:
+			var row: String = rows[y]
+			for x in FLAG_W:
+				var ch := row[x]
+				if ch != ".":
+					img.set_pixel(i * FLAG_W + x, y, LEGEND[ch] as Color)
+	return img
 
 
 ## Indeks ikony sklepu o kluczu `key` albo -1 (pusty albo nieznany klucz: karta rysuje ikonę domyślną).

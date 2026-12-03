@@ -5,12 +5,12 @@ extends Node2D
 ## np. „Zwiad: 35% zamku” albo „Bez zwiadu”. Siła jest przedziałem, np. „Siła 200-250”
 ## (mgła wojny, #293): bot liczy ją w kliencie (Strength.bot_defense), gracza liczy serwer, a „?” znaczy,
 ## że serwer jej nie podał. Graczy dobiera serwer (TargetSearch, `find_targets`);
-## puste miejsca, a bez sieci wszystkie trzy, zajmują zamki-boty. Boty otwiera dotychczasową listę
+## puste miejsca, a bez sieci wszystkie trzy, zajmują zamki-boty. Kampania otwiera dotychczasową listę
 ## 20 zamków-botów (BotPicker), Planuj plan ataku na wybranym celu, a Wróć wraca do mapy.
 ## Planuj na karcie gracza zaczyna atak na serwerze (`start_attack`, #240) i otwiera plan na kopii
 ## jego zamku. Zwiad (#28): pierwsze kliknięcie Zwiad odsłania przycisk czasu (2, 10 albo 30 min,
 ## #317), kolejne wysyła Tropicieli na wybrany cel; pod kartami są stan i koszt zwiadu, które
-## podaje main (scout_lines). Nowe (#313) losuje inne cele za złoto (cena i dostępność od main,
+## podaje main (scout_lines). Losuj (#313) losuje inne cele za złoto (cena i dostępność od main,
 ## TargetRefresh); nieudane szukanie zostawia poprzednią listę. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal bot_chosen(index: int)
@@ -21,7 +21,7 @@ signal closed
 signal scout_requested(target: TargetSearch.Target, duration: int)
 ## Zmienił się wybrany cel albo długość zwiadu: main odświeża scout_lines.
 signal scout_changed
-## Nowe (#313): gracz chce innych celów za złoto; main sprawdza złoto i woła begin_refresh.
+## Losuj (#313): gracz chce innych celów za złoto; main sprawdza złoto i woła begin_refresh.
 signal refresh_requested
 
 enum Target { NONE = -1, PLAN = 1, CLOSE = 2, BOTS = 3, SCOUT = 4, SCOUT_TIME = 5, REFRESH = 6, CARD = 100 }
@@ -34,22 +34,33 @@ const SEARCH_TEXTS: Array[String] = ["Bez sieci: boty", "Szukam graczy...", "", 
 const NO_PLAYERS_TEXT := "Brak graczy: boty"
 const PLAN_LABEL := "Planuj"
 const CLOSE_LABEL := "Wróć"
-const BOTS_LABEL := "Boty"
+## Kampania (#673, dawniej „Boty”): lista 20 zamków PvE do zdobywania po kolei; na przycisku ikona mapy.
+const BOTS_LABEL := "Kampania"
+## Zwiad, Planuj i Wróć mają ikony (PixelIcons.ACTION); napis pokazuje dymek pod palcem.
 const SCOUT_LABEL := "Zwiad"
-const REFRESH_LABEL := "Nowe"
+## Losuj (#673, dawniej „Nowe”): inne cele za złoto; koszt stoi przy monecie.
+const REFRESH_LABEL := "Losuj"
 ## Siła obrony celu (#310) jako przedział (#293); „?”, gdy serwer jej nie podał.
 const STRENGTH_LABEL := "Siła"
 const UNKNOWN_STRENGTH_TEXT := "Siła ?"
-const CARD_Y := Hud.BAR_H + 12
+## Górna krawędź wstęgi z tytułem (#673), tuż pod górnym paskiem.
+const TITLE_Y := Hud.BAR_H + 1
+const CARD_Y := Hud.BAR_H + 15
 const CARD_GAP := 4
-## Portret, pod nim nazwa zamku i stan zwiadu (#576).
-const CARD_H := 46
-## Odstęp treści od brzegu karty.
-const PAD := 2
-## Wiersz nazwy zamku, pod portretem.
-const CASTLE_Y := PAD + PortraitArt.SIZE + 3
+## Odstęp treści od brzegu karty: ramka panelu i 1 px powietrza.
+const PAD := PixelUi.PANEL_BORDER + 1
+## Tarcza herbowa pod portretem (#673, jak w widoku władcy): portret w ramce tarczy, z marginesem u góry;
+## węższa tarcza zostawia miejsce na pełne imię gracza obok.
+const CREST_SIZE := Vector2(PortraitArt.SIZE + 6, 32)
+const PORTRAIT_INSET := Vector2(3, 4)
+## Imię i siła na prawo od tarczy.
+const SIDE_X := PAD + int(CREST_SIZE.x) + 3
+## Wiersz nazwy zamku, pod tarczą.
+const CASTLE_Y := PAD + int(CREST_SIZE.y) + 2
 ## Wiersz stanu zwiadu (#576), pod nazwą zamku.
 const MARK_Y := CASTLE_Y + PixelFont.LINE + 1
+## Tarcza, pod nią nazwa zamku i stan zwiadu (#576).
+const CARD_H := MARK_Y + PixelFont.LINE + PAD
 ## Kolor stanu zwiadu na karcie, po Scouting.Mark: bez zwiadu, w drodze, z danymi, bez danych.
 const MARK_COLORS: Array[Color] = [Palette.WOOD[3], Palette.THATCH[2], Palette.VALID, Palette.ACCENT]
 ## Pierwsza linia stanu zwiadu (#28) pod kartami.
@@ -70,7 +81,7 @@ var scout_time_open := false
 var scout_lines: Array[String] = []
 ## Stan zwiadu na kartach (#576, ustawia main): klucz celu → (Scouting.Mark, procent zamku).
 var scout_marks: Dictionary[String, Vector2i] = {}
-## Nowe (#313): cena następnego odświeżenia, czy gracz jest w sieci i czy stać go na nie (ustawia main).
+## Losuj (#313): cena następnego odświeżenia, czy gracz jest w sieci i czy stać go na nie (ustawia main).
 var refresh_cost := TargetRefresh.BASE_COST
 var refresh_online := false
 var refresh_affordable := false
@@ -124,7 +135,7 @@ func begin_refresh() -> void:
 	queue_redraw()
 
 
-## Przerywa płatne odświeżenie (Wróć, Boty albo Planuj w trakcie): stara lista i stan wracają,
+## Przerywa płatne odświeżenie (Wróć, Kampania albo Planuj w trakcie): stara lista i stan wracają,
 ## a spóźniona odpowiedź serwera jest pomijana, więc nic nie kosztuje.
 func cancel_refresh() -> void:
 	if not _refreshing:
@@ -143,7 +154,7 @@ func plan_enabled() -> bool:
 	return selected_target() != null
 
 
-## Nowe da się nacisnąć w sieci, ze złotem na cenę i gdy nic się nie szuka.
+## Losuj da się nacisnąć w sieci, ze złotem na cenę i gdy nic się nie szuka.
 func refresh_enabled() -> bool:
 	return refresh_online and refresh_affordable and search != Search.SEARCHING
 
@@ -192,6 +203,27 @@ static func card_rects(left: float, right: float) -> Array[Rect2]:
 	return out
 
 
+## Owner wstęgi z tytułem: szerokość treści, wstęga wyśrodkowana nad nią.
+static func title_owner(left: float, right: float) -> Rect2:
+	return Rect2(left, TITLE_Y + PixelUi.RIBBON_RISE, right - left, 0)
+
+
+## Tarcza herbowa w karcie `card`; portret stoi na niej (portrait_pos).
+static func crest_rect(card: Rect2) -> Rect2:
+	return Rect2(card.position + Vector2(PAD, PAD), CREST_SIZE)
+
+
+static func portrait_pos(card: Rect2) -> Vector2:
+	return crest_rect(card).position + PORTRAIT_INSET
+
+
+## Stan szukania graczy: po prawej, w rzędzie Losuj (u góry nie mieści się obok wstęgi). Zwraca
+## prawy brzeg i wysokość wiersza tekstu.
+static func status_pos(view: Vector2, right: float) -> Vector2:
+	var r := refresh_rect(view, Hud.CORNER_INSET)
+	return Vector2(right, floorf(r.get_center().y - PixelFont.LINE / 2.0))
+
+
 static func plan_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.research_rect(view, right)
 
@@ -200,7 +232,7 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.right_corner_rect(view, right)
 
 
-## Boty: w lewym dolnym rogu treści, z dala od Planuj.
+## Kampania: w lewym dolnym rogu treści, z dala od Planuj.
 static func bots_rect(view: Vector2, left: float) -> Rect2:
 	return Rect2(Vector2(left, Hud.row_y(view)), Hud.BUTTON_SIZE)
 
@@ -242,14 +274,13 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, time
 
 
 ## Linie tekstu karty [pozycja względem karty, tekst, kolor], przycięte do szerokości karty:
-## imię i siła obok portretu, nazwa zamku pod nim.
+## imię i siła obok tarczy z portretem, nazwa zamku pod nią.
 static func card_lines(t: TargetSearch.Target, w: int, mark: Vector2i = Vector2i(Scouting.Mark.NONE, 0)) -> Array:
-	var side_x := PAD + PortraitArt.SIZE + 2
-	var side := w - side_x - PAD
+	var side := w - SIDE_X - PAD
 	var m := clampi(mark.x, 0, MARK_COLORS.size() - 1)
 	return [
-		[Vector2(side_x, 3), fit(t.player_name, side), Palette.INK],
-		[Vector2(side_x, 13), fit(strength_text(t), side), Palette.THATCH[2]],
+		[Vector2(SIDE_X, PAD + 4), fit(t.player_name, side), Palette.INK],
+		[Vector2(SIDE_X, PAD + 14), fit(strength_text(t), side), Palette.THATCH[2]],
 		[Vector2(PAD, CASTLE_Y), fit(t.castle_name, w - 2 * PAD), Palette.THATCH[2]],
 		[Vector2(PAD, MARK_Y), fit(Scouting.card_text(m, mark.y), w - 2 * PAD), MARK_COLORS[m]],
 	]
@@ -340,40 +371,50 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
+	var age := PixelUi.theme_age
 	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
-	PixelFont.draw_text(self, Vector2(content_left, Hud.BAR_H + 2), TITLE, Palette.THATCH[2])
-	var status := status_text()
-	if not status.is_empty():
-		PixelFont.draw_right(self, content_right, Hud.BAR_H + 2, status, Palette.WOOD[3])
+	PixelUi.ribbon(self, title_owner(content_left, content_right), TITLE, age, true)
 	var cards := card_rects(content_left, content_right)
 	for i in mini(cards.size(), targets.size()):
 		_draw_card(cards[i], targets[i], i)
-	Hud.paint_button(self, plan_rect(view, content_right), PLAN_LABEL, _pressed == Target.PLAN, not plan_enabled())
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
-	Hud.paint_button(self, bots_rect(view, content_left), BOTS_LABEL, _pressed == Target.BOTS, false)
+	PixelUi.action_button(self, bots_rect(view, content_left), PixelIcons.ACTION_MAP, BOTS_LABEL, age,
+			_pressed == Target.BOTS, false)
 	if scout_time_open:
 		Hud.paint_button(self, scout_time_rect(view, content_left), ScoutConfig.DURATION_LABELS[scout_duration],
 				_pressed == Target.SCOUT_TIME, false)
-	Hud.paint_button(self, scout_rect(view, content_left, scout_time_open), SCOUT_LABEL,
-			_pressed == Target.SCOUT, not scout_enabled)
-	Hud.paint_button(self, refresh_rect(view, content_left), refresh_label(refresh_cost),
-			_pressed == Target.REFRESH, not refresh_enabled())
+	PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT, SCOUT_LABEL,
+			age, _pressed == Target.SCOUT, not scout_enabled)
+	PixelUi.cost_button(self, refresh_rect(view, content_left), REFRESH_LABEL, refresh_cost, EconomyConfig.Res.GOLD,
+			age, _pressed == Target.REFRESH, not refresh_enabled(), refresh_online and not refresh_affordable)
+	var status := status_text()
+	if not status.is_empty():
+		var at := status_pos(view, content_right)
+		PixelFont.draw_right(self, at.x, at.y, status, Palette.WOOD[3])
 	var w := int(content_right - content_left)
 	for i in mini(scout_lines.size(), 2):
 		PixelFont.draw_text(self, Vector2(content_left, SCOUT_Y + i * (PixelFont.LINE + 1)), fit(scout_lines[i], w),
 				Palette.THATCH[2] if i == 0 else Palette.THATCH[1])
+	# Planuj i Wróć na końcu: dymek wciśniętego przycisku idzie w lewo nad sąsiada
+	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, PLAN_LABEL, age,
+			_pressed == Target.PLAN, not plan_enabled(), true)
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, age,
+			_pressed == Target.CLOSE, false)
 
 
+## Karta celu w ramce epoki (#673): wybrana (albo wciśnięta) jasna z tekstem w INK; stany zwiadu
+## z danymi i bez danych zostają w swoich kolorach.
 func _draw_card(r: Rect2, t: TargetSearch.Target, i: int) -> void:
 	var active := i == selected or _pressed == Target.CARD + i
-	draw_rect(r, ResearchPanel.tile_color(false, active))
+	PixelUi.panel(self, r, PixelUi.theme_age, active)
+	PixelUi.crest(self, crest_rect(r), PixelUi.theme_age)
+	draw_texture(PortraitArt.ruler_texture(t.ruler), portrait_pos(r))
 	var o := r.position
-	draw_texture(PortraitArt.ruler_texture(t.ruler), o + Vector2(PAD, PAD))
 	for line: Array in card_lines(t, int(r.size.x), scout_mark(t)):
-		PixelFont.draw_text(self, o + (line[0] as Vector2), line[1] as String, line[2] as Color)
+		var col := line[2] as Color
+		if active and col != Palette.VALID and col != Palette.ACCENT:
+			col = Palette.INK
+		PixelFont.draw_text(self, o + (line[0] as Vector2), line[1] as String, col)
 	if t.is_bot:
 		# znacznik zamku-bota w prawym górnym rogu (epoka II jak na liście botów: czerwony)
-		draw_rect(Rect2(r.end.x - 4, r.position.y + 2, 2, 2),
+		draw_rect(Rect2(r.end.x - PAD - 2, r.position.y + PAD, 2, 2),
 				Palette.ACCENT if t.age >= 1 else Palette.WOOD[3])
-	if i == selected:
-		CastleView.draw_frame(self, Rect2i(r), Palette.INK)

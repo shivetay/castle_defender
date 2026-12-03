@@ -456,7 +456,7 @@ func test_scout_plan_and_result_notes() -> bool:
 	return true
 
 
-## Okno wyniku (#576): linia o zwiadzie zaraz pod zniszczeniami, a bez niej (raport obrony) układ bez zmian;
+## Okno wyniku (#576): wiersz o zwiadzie z okiem na górze (#673), a bez niego (raport obrony) układ bez zmian;
 ## z najdłuższym zestawem linii okno wciąż mieści przycisk Dalej.
 func test_result_panel_scout_line() -> bool:
 	var r := BattleResult.new()
@@ -469,7 +469,8 @@ func test_result_panel_scout_line() -> bool:
 	area.region = Rect2i(1, 1, 2, 2)
 	var with := ResultPanel.lines(r, loot, 0, "", false, Scouting.result_note(area, null))
 	assert_eq(with.size(), plain.size() + 1, "jedna linia więcej")
-	assert_eq(with[1][0], "Atak ze zwiadem", "zwiad pod zniszczeniami")
+	assert_eq(ResultPanel.line_text(with[0]), "Atak ze zwiadem", "zwiad pierwszym wierszem")
+	assert_eq(int(with[0][0]), PixelIcons.ACTION_SCOUT, "z ikoną zwiadu")
 	var full := ResultPanel.lines(r, loot, 3, "Odblokowany: 2. Bobrowa Wola", false, "Atak ze zwiadem (100%)")
 	var view := Vector2(320, 180)
 	var bottom := ResultPanel.panel_rect(view).position.y + ResultPanel.LINES_Y + full.size() * ResultPanel.LINE_STEP

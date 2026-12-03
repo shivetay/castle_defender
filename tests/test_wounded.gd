@@ -99,7 +99,7 @@ func test_scouting_without_healing() -> bool:
 	return true
 
 
-## Okno wyniku: linia o rannych tylko, gdy ktoś wrócił; najdłuższy zestaw linii mieści się nad przyciskiem.
+## Okno wyniku: ranni tylko, gdy ktoś wrócił, w wierszu poległych (#673); najdłuższy zestaw linii mieści się nad przyciskiem.
 func test_result_panel_line() -> bool:
 	var r := BattleResult.new()
 	r.percent = 100
@@ -108,8 +108,10 @@ func test_result_panel_line() -> bool:
 	var got: Array[int] = [9999, 9999, 9999, 999]
 	var plain := ResultPanel.lines(r, got, 9, "")
 	var with := ResultPanel.lines(r, got, 9, "", false, "", 1)
-	assert_eq(with.size(), plain.size() + 1, "jedna linia więcej")
-	assert_eq(with[with.size() - 1][0], "Ranni wrócili: 1", "linia o rannych")
+	assert_eq(with.size(), plain.size(), "ranni w wierszu poległych")
+	assert_eq(ResultPanel.line_text(with[with.size() - 1]), "Polegli: 9  Ranni wrócili: 1", "ranni za poległymi")
+	assert_eq(ResultPanel.lines(r, got, 0, "", false, "", 1).size(), ResultPanel.lines(r, got, 0, "").size() + 1,
+			"sami ranni: własny wiersz")
 	assert_eq(ResultPanel.lines(r, got, 9, "", false, "", 0).size(), plain.size(), "bez rannych bez linii")
 	var full := ResultPanel.lines(r, got, 99, "Odblokowany: 20. %s" % BotRoster.NAMES[19], false,
 			"Atak ze zwiadem (100%)", 99)
@@ -117,7 +119,7 @@ func test_result_panel_line() -> bool:
 	var bottom := p.position.y + ResultPanel.LINES_Y + full.size() * ResultPanel.LINE_STEP
 	assert_true(bottom <= ResultPanel.close_rect(VIEW).position.y, "linie nad przyciskiem (%d)" % int(bottom))
 	for line: Array in full:
-		assert_true(PixelFont.text_width(line[0] as String) <= p.size.x - 8, "„%s” mieści się" % line[0])
+		assert_true(ResultPanel.line_width(line) <= ResultPanel.TEXT_W, "„%s” mieści się" % ResultPanel.line_text(line))
 	return true
 
 

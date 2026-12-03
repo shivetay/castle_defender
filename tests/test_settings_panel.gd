@@ -78,27 +78,59 @@ func test_language_path() -> bool:
 	return true
 
 
-## Układ: cele ≥ 12×12, napisy mieszczą się na przyciskach i na 320 px, przyciski nad stopką.
+## Układ (#673): okienko w ramce epoki nad stopką, cele ≥ 12×12 w okienku, bez nakładania, nazwy mieszczą się
+## obok ikony i lampki, Zamknij i Wróć w górnych rogach obok wstęgi.
 func test_layout_fits_the_screen() -> bool:
 	var m := SettingsPanel.new()
-	for s: int in [S.SETTINGS, S.CONFIRM, S.CONFIRM_TUTORIAL, S.NOTIFY, S.ACCOUNT, S.CONFIRM_ACCOUNT]:
+	for s: int in [S.SETTINGS, S.CONFIRM, S.CONFIRM_TUTORIAL, S.NOTIFY, S.ACCOUNT, S.CONFIRM_ACCOUNT, S.BUG_REPORT]:
+		m.screen = s
+		var box := SettingsPanel.confirm_rect(VIEW) if SettingsPanel.is_confirm(s) else SettingsPanel.box_rect(VIEW, s)
+		assert_true(box.position.y - PixelUi.RIBBON_RISE >= 0 and box.end.y + 2 <= VIEW.y - SettingsPanel.FOOTER_Y,
+				"okienko %d nad stopką" % s)
+		assert_true(box.position.x >= Hud.CORNER_INSET and box.end.x <= VIEW.x - Hud.CORNER_INSET, "okienko %d w poziomie" % s)
+		var inner := box.grow(-PixelUi.PANEL_BORDER)
+		var ribbon := PixelUi.ribbon_rect(box, SettingsPanel.title_of(s), true)
 		var rects := SettingsPanel.button_rects(VIEW, s)
 		var ts := SettingsPanel.targets(s)
+		var hint := SettingsPanel.hint_rect(VIEW, s)
+		assert_true(inner.encloses(hint), "podpowiedź w okienku %d" % s)
 		for i in rects.size():
 			var r := rects[i]
 			assert_true(r.size.x >= 12 and r.size.y >= 12, "cel ≥ 12×12")
-			assert_true(r.position.x >= Hud.CORNER_INSET and r.end.x <= VIEW.x - Hud.CORNER_INSET, "w poziomie na ekranie")
-			assert_true(r.end.y + 16 < VIEW.y - SettingsPanel.FOOTER_Y, "nad podpowiedzią i stopką")
-			assert_true(PixelFont.text_width(m.label(ts[i])) <= r.size.x - 2, "„%s” mieści się" % m.label(ts[i]))
-			if i > 0:
-				assert_true(r.position.y > rects[i - 1].end.y, "bez nakładania")
+			assert_true(inner.encloses(r), "%d: przycisk %d w ramce okienka" % [s, ts[i]])
+			assert_true(not r.intersects(ribbon), "%d: przycisk %d obok wstęgi" % [s, ts[i]])
+			assert_true(not r.intersects(hint), "%d: przycisk %d nad podpowiedzią" % [s, ts[i]])
+			for j in range(i + 1, rects.size()):
+				assert_true(not r.intersects(rects[j]), "%d: przyciski %d i %d osobno" % [s, ts[i], ts[j]])
+			if SettingsPanel.CORNER_TARGETS.has(ts[i]) or ts[i] == T.BUG_FIELD:
+				continue
+			var text_w := PixelFont.text_width(m.button_name(ts[i]))
+			var room := r.size.x - SettingsPanel.NAME_X - 4
+			if m.toggle_state(ts[i]) >= 0:
+				room -= SettingsPanel.LAMP + 3
+			if ts[i] == T.LANGUAGE:
+				room = SettingsPanel.flag_pos(r, 0).x - 3 - r.position.x - SettingsPanel.ICON_X - 3
+			assert_true(text_w <= room, "„%s” mieści się" % m.button_name(ts[i]))
+	var main := SettingsPanel.box_rect(VIEW, S.SETTINGS)
+	var close := SettingsPanel.target_rect(VIEW, S.SETTINGS, T.CLOSE)
+	assert_true(close.end.x >= main.end.x - PixelUi.PANEL_BORDER - SettingsPanel.CORNER_INSET, "Zamknij w prawym rogu")
+	var back := SettingsPanel.target_rect(VIEW, S.NOTIFY, T.NOTIFY_BACK)
+	assert_eq(back.position.x, SettingsPanel.box_rect(VIEW, S.NOTIFY).position.x + PixelUi.PANEL_BORDER + SettingsPanel.CORNER_INSET,
+			"Wróć w lewym rogu")
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.NEW_GAME), Vector2i(1, 3), "Zacznij od nowa osobno na dole drugiej kolumny")
 	for t: String in [SettingsPanel.TITLE.to_upper(), SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.ENGLISH_LATER,
 			SettingsPanel.SOUND_ON, SettingsPanel.SOUND_OFF, SettingsPanel.OFFLINE_NOTE, SettingsPanel.version_text(),
 			CommunityLink.OPENING, CommunityLink.FAILED, SettingsPanel.NOTIFY_TITLE.to_upper(),
 			SettingsPanel.PUSH_UNAVAILABLE, SettingsPanel.ACCOUNT_TITLE.to_upper(), SettingsPanel.ACCOUNT_SWITCH_TEXT,
 			SettingsPanel.ACCOUNT_SWITCH_WARNING, SettingsPanel.ACCOUNT_GUEST, SettingsPanel.ACCOUNT_LINKED,
 			SettingsPanel.GOOGLE_UNAVAILABLE, SettingsPanel.GOOGLE_WAIT, SettingsPanel.footer_text(C.State.CONNECTING)]:
-		assert_true(PixelFont.text_width(t) <= VIEW.x - 2 * Hud.CORNER_INSET, "„%s” mieści się na 320 px" % t)
+		assert_true(PixelFont.text_width(t) <= SettingsPanel.WIDTH - 2 * PixelUi.PANEL_BORDER - 4, "„%s” mieści się w okienku" % t)
+	for t: String in [SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.ACCOUNT_SWITCH_TEXT,
+			SettingsPanel.ACCOUNT_SWITCH_WARNING, SettingsPanel.RESET_WARNING, SettingsPanel.RESET_WAIT, SettingsPanel.RESET_OFFLINE,
+			SettingsPanel.RESET_BUSY, SettingsPanel.RESET_ATTACK, SettingsPanel.RESET_LIMIT, SettingsPanel.RESET_UPDATE,
+			SettingsPanel.RESET_FAILED]:
+		assert_true(PixelFont.text_width(t) <= SettingsPanel.CONFIRM_WIDTH - 2 * PixelUi.PANEL_BORDER - 4,
+				"„%s” mieści się w okienku potwierdzenia" % t)
 	m.free()
 	return true
 
@@ -234,4 +266,29 @@ func test_footer_in_one_line() -> bool:
 		var t := SettingsPanel.footer_text(s)
 		assert_true(t.begins_with(SettingsPanel.net_note(s)) and t.ends_with(SettingsPanel.version_text()), "stan i wersja")
 		assert_true(PixelFont.text_width(t) <= 320 - 2 * Hud.CORNER_INSET, "„%s” mieści się" % t)
+	return true
+
+
+## Ikony Ustawień i flagi języków (#673): wzory w rozmiarze, znaki z LEGEND, flaga na każdy język.
+func test_settings_icons_and_flags() -> bool:
+	assert_eq(PixelIcons.SETTINGS.size(), PixelIcons.SETTINGS_REPORTS + 1, "ikona na każdą stałą")
+	for icon: Array in PixelIcons.SETTINGS:
+		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
+		for row: String in icon:
+			assert_eq(row.length(), PixelIcons.HUD_MENU_SIZE, "12 pikseli")
+			for ch in row:
+				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w LEGEND" % ch)
+	assert_eq(PixelIcons.FLAGS.size(), SettingsPanel.LANGUAGES.size(), "flaga na język")
+	for flag: Array in PixelIcons.FLAGS:
+		assert_eq(flag.size(), PixelIcons.FLAG_H, "wysokość flagi")
+		for row: String in flag:
+			assert_eq(row.length(), PixelIcons.FLAG_W, "szerokość flagi")
+			for ch in row:
+				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w LEGEND" % ch)
+	var m := SettingsPanel.new()
+	assert_eq(m.icon_of(T.SOUND), PixelIcons.SETTINGS_SOUND_ON, "dźwięk wł.: róg z falami")
+	m.activate(T.SOUND)
+	assert_eq(m.icon_of(T.SOUND), PixelIcons.SETTINGS_SOUND_OFF, "dźwięk wył.: róg z krzyżykiem")
+	assert_eq(m.toggle_state(T.SOUND), 0, "lampka zgaszona")
+	m.free()
 	return true
