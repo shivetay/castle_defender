@@ -245,3 +245,104 @@ func test_glint_buckets_cover_water_once() -> bool:
 	assert_eq(seen, water, "każda kratka wody raz")
 	view.free()
 	return true
+
+
+## Droga z epoką zamku (#667): nawierzchnia ścieżki zależy od epoki, a trawa (poza kratkami przy drodze,
+## gdzie wklęsły narożnik bierze wypełnienie drogi) i woda są w każdej epoce identyczne.
+func test_road_surface_follows_age() -> bool:
+	var map := TerrainMap.generate(1337)
+	var imgs: Array[Image] = []
+	for age in Ages.COUNT:
+		imgs.append(TerrainRenderer.render(map, age))
+	assert_eq(imgs[0].get_data(), TerrainRenderer.render(map).get_data(), "bez epoki rysuje epokę I")
+	for age in range(1, Ages.COUNT):
+		var path_diff := 0
+		var same_diff := 0
+		for y in map.size:
+			for x in map.size:
+				var c := Vector2i(x, y)
+				var t := map.get_tile(c)
+				var rect := Rect2i(c * TerrainMap.CELL, Vector2i.ONE * TerrainMap.CELL)
+				var a := imgs[0].get_region(rect).get_data()
+				var b := imgs[age].get_region(rect).get_data()
+				if t == TerrainMap.Tile.PATH and a != b:
+					path_diff += 1
+				elif (t == TerrainMap.Tile.WATER or (t == TerrainMap.Tile.GRASS and not _next_to_road(map, c))) and a != b:
+					same_diff += 1
+		assert_true(path_diff > 40, "epoka %d: kratki drogi inne niż w epoce I (%d)" % [age + 1, path_diff])
+		assert_eq(same_diff, 0, "epoka %d: trawa i woda bez zmian" % [age + 1])
+	assert_true(imgs[2].get_data() != imgs[3].get_data(), "bruk i płyty to różne nawierzchnie")
+	return true
+
+
+## Ta sama mapa i epoka dają te same piksele, każdy pełny i z palety: podłoże Palette.TERRAIN (z nawierzchniami
+## dróg), kamień i drewno budynków. Środek kratki drogi ma kolor z rampy swojej epoki.
+func test_road_render_per_age_is_deterministic_and_from_palette() -> bool:
+	var map := TerrainMap.generate(42)
+	var allowed := {}
+	var sources: Array[Color] = []
+	sources.append_array(Palette.TERRAIN)
+	sources.append_array(Palette.TIMBER)
+	sources.append_array(Palette.MASONRY)
+	sources.append(Palette.BUILDING_OUTLINE)
+	for col: Color in sources:
+		allowed[col.to_rgba32()] = true
+	var ramps: Array = [_colors([Palette.TERRAIN_PATH, Palette.MASONRY]),
+			_colors([Palette.TERRAIN_GRAVEL]),
+			_colors([Palette.TERRAIN_COBBLE, Palette.TERRAIN_PATH]),
+			_colors([Palette.TERRAIN_SLAB, Palette.TERRAIN_PATH])]
+	for age in range(1, Ages.COUNT):
+		var a := TerrainRenderer.render(map, age)
+		assert_eq(a.get_data(), TerrainRenderer.render(TerrainMap.generate(42), age).get_data(), "epoka %d: ten sam obraz" % [age + 1])
+		var outside := 0
+		for y in a.get_height():
+			for x in a.get_width():
+				var col := a.get_pixel(x, y)
+				if col.a < 1.0 or not allowed.has(col.to_rgba32()):
+					outside += 1
+		assert_eq(outside, 0, "epoka %d: piksele spoza palety albo dziury" % [age + 1])
+		var ramp: Array = ramps[age]
+		for y in map.size:
+			for x in map.size:
+				var c := Vector2i(x, y)
+				if map.get_tile(c) != TerrainMap.Tile.PATH:
+					continue
+				var col := a.get_pixelv(c * TerrainMap.CELL + Vector2i(4, 4))
+				assert_true(ramp.has(col), "epoka %d, kratka %s: kolor %s spoza rampy" % [age + 1, c, col.to_html()])
+	return true
+
+
+## Most: epoki I–II z desek (TIMBER), III–IV kamienny z balustradą (kamień budynków i płyty).
+func test_bridge_turns_to_stone_in_age_iii() -> bool:
+	var map := TerrainMap.generate(7)
+	var bridge := Vector2i(-1, -1)
+	for i in map.tiles.size():
+		if map.tiles[i] == TerrainMap.Tile.BRIDGE:
+			bridge = Vector2i(i % map.size, i / map.size)
+			break
+	var rect := Rect2i(bridge * TerrainMap.CELL, Vector2i.ONE * TerrainMap.CELL)
+	var wood := TerrainRenderer.render(map, 0).get_region(rect)
+	assert_eq(TerrainRenderer.render(map, 1).get_region(rect).get_data(), wood.get_data(), "epoka II: ten sam drewniany most")
+	var stone_cols := _colors([Palette.MASONRY, Palette.TERRAIN_SLAB, Palette.TERRAIN_PATH])
+	for age in [2, 3]:
+		var stone := TerrainRenderer.render(map, age).get_region(rect)
+		assert_true(stone.get_data() != wood.get_data(), "epoka %d: most inny niż drewniany" % [age + 1])
+		for y in TerrainMap.CELL:
+			for x in TerrainMap.CELL:
+				assert_true(stone_cols.has(stone.get_pixel(x, y)), "epoka %d: most z kamienia" % [age + 1])
+	return true
+
+
+## Mapa celu ataku rysuje drogę w epoce obrońcy: epoka Dworu celu, nie gracza.
+func test_attack_target_terrain_uses_defender_age() -> bool:
+	assert_eq(AttackPlanner.terrain_age(BotCastle.generate(5, 0, 1)), 0, "Dwór poziomu 1: epoka I")
+	assert_eq(AttackPlanner.terrain_age(BotCastle.generate(5, 0, 12)), 2, "Dwór poziomu 12: epoka III")
+	return true
+
+
+static func _next_to_road(map: TerrainMap, c: Vector2i) -> bool:
+	for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var n := c + d
+		if map.in_bounds(n) and (map.get_tile(n) == TerrainMap.Tile.PATH or map.get_tile(n) == TerrainMap.Tile.BRIDGE):
+			return true
+	return false

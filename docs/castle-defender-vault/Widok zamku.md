@@ -14,6 +14,7 @@ Zamek z góry pod kątem 3/4 (top-down z widoczną przednią ścianą murów). T
 
 ## Warstwy renderowania (od dołu)
 1. Teren: wzgórze (4 wysokości trawy z osobnych ramp `Palette.TERRAIN`, plamy 2–3 px i źdźbła, poszarpane pierścienie z cieniem stoku i jasną krawędzią), ścieżki z koleinami i kamykami, rzeka z głębszym środkiem, błotnym brzegiem i trzciną, zaokrąglone narożniki, most z ciemnych desek. Jeden obraz z mapy, ten sam we własnym zamku, w planie ataku i w bitwie ([[ADR/0068-mroczniejsze-podloze-i-siatka-w-trybie-budowy|ADR 0068]]).
+   - Nawierzchnia dróg i most według epoki Dworu: I ubita ziemia, II żwir z koleinami, III bruk z kamienia polnego, IV kamienne płyty; most drewniany w epokach I–II, kamienny z balustradą w III–IV. Teren rysuje się od nowa raz przy zmianie epoki, a mapa celu ataku pokazuje drogi w epoce obrońcy ([[ADR/0069-droga-i-most-z-epoka-zamku|ADR 0069]]).
    - Siatka budowy: krzyżyki na rogach kratek trawy, osobna tekstura nad terenem i pod budynkami, widoczna tylko w trybie budowy (bez bitwy, planu ataku i cudzego zamku) ([[ADR/0068-mroczniejsze-podloze-i-siatka-w-trybie-budowy|ADR 0068]]).
 2. Ziemia: wały, fosy, glacis jako gradienty z ditheringiem 2×2.
 3. Mury: autotiling 16 wariantów (N/E/S/W), osobno blanki i ściana.
