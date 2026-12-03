@@ -144,3 +144,20 @@ func test_popups_fit_their_text() -> bool:
 	assert_eq(DefenseNotice.panel_rect(view).size, DefenseNotice.SIZE, "domyślnie najwyższe okienko")
 	assert_true(InfoPopup.PAD >= PixelUi.PANEL_BORDER + 6, "tekst informacji z dala od ramki")
 	return true
+
+
+## Klepsydra przy czasie (#673): znak TIME_MARK to jeden token o szerokości ikony 7×7, wzór ze znaków legendy.
+func test_hourglass_in_text() -> bool:
+	var text := Hud.time_text(450000)
+	assert_eq(text, PixelFont.TIME_MARK + Hud.format_time(450000), "klepsydra przed czasem")
+	var toks := PixelFont.tokens(text)
+	assert_eq(toks[0], PixelFont.TIME_MARK, "jeden token klepsydry")
+	assert_eq(PixelFont.token_width(toks[0]), PixelIcons.RES_SIZE, "szerokość ikony")
+	assert_eq(PixelFont.text_width(text), PixelIcons.RES_SIZE + 1 + PixelFont.text_width(Hud.format_time(450000)), "szerokość tekstu")
+	var rows: Array = PixelIcons.HOURGLASS[0]
+	assert_eq(rows.size(), PixelIcons.RES_SIZE, "7 wierszy")
+	for row: String in rows:
+		assert_eq(row.length(), PixelIcons.RES_SIZE, "7 kolumn")
+		for ch in row:
+			assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w legendzie" % ch)
+	return true

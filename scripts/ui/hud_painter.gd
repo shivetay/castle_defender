@@ -108,14 +108,16 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 	var buttons := Hud.card_buttons(hud.card_recruit, hud.card_pve, hud.card_seal, hud.card_plain, hud.card_market)
 	var width := int(maxf(rects[-1].end.x - rects[0].position.x + 8, Hud.CARD_MIN_W)) - 8
 	var lines := Hud.card_lines(hud.card_info, hud.card_needs, width)
-	var panel := Hud.card_panel(view, lines.size(), hud.card_recruit, hud.card_pve, hud.card_seal, hud.card_plain,
-			hud.card_market)
+	var rows := Hud.card_output_rows(hud.card_output, width)
+	var panel := Hud.card_panel(view, rows.size() + lines.size(), hud.card_recruit, hud.card_pve, hud.card_seal,
+			hud.card_plain, hud.card_market)
 	PixelUi.panel(hud, panel, hud.age)
 	PixelUi.ribbon(hud, panel, hud.card_title, hud.age)
 	PixelFont.draw_right(hud, panel.end.x - 5, panel.position.y + 4, hud.card_status, Palette.THATCH[2], true)
+	_output(hud, panel.position + Vector2(5, 13), rows)
 	var needs_from := lines.size() - Hud.card_needs_lines(hud.card_needs, width).size()
 	for i in lines.size():
-		var at := panel.position + Vector2(5, 13 + i * PixelFont.LINE)
+		var at := panel.position + Vector2(5, 13 + (rows.size() + i) * PixelFont.LINE)
 		if i >= needs_from:
 			PixelFont.draw_text(hud, at, lines[i], Palette.VALID if hud.card_needs_ok else Palette.ACCENT)
 		else:
@@ -135,6 +137,26 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 		PixelUi.framed_button(hud, rects[i], label, hud.age, pressed == Hud.Target.CARD + button, disabled)
 		if confirming:
 			CastleView.draw_frame(hud, Rect2i(rects[i]), Palette.ACCENT)
+
+
+## Rząd „Daje:” karty (#673): napis w kolorze strzechy, potem ikony surowców i towarów z napisami.
+static func _output(hud: Hud, at: Vector2, rows: Array) -> void:
+	if rows.is_empty():
+		return
+	PixelFont.draw_text(hud, at, Hud.OUTPUT_LABEL, Palette.THATCH[2])
+	var indent := PixelFont.text_width(Hud.OUTPUT_LABEL) + Hud.OUTPUT_GAP
+	for r in rows.size():
+		var x := at.x + indent
+		var y := at.y + r * PixelFont.LINE
+		for item: Array in rows[r]:
+			var s := Hud.output_icon_size(item)
+			var icon_at := Vector2(x, y + PixelFont.icon_top(s))
+			if int(item[0]) == Hud.OUTPUT_RES:
+				PixelIcons.draw_resource(hud, icon_at, int(item[1]))
+			else:
+				PixelIcons.draw_good(hud, icon_at, int(item[1]))
+			PixelFont.draw_text(hud, Vector2(x + s + Hud.OUTPUT_ICON_GAP, y), item[2] as String, Palette.INK)
+			x += Hud.output_item_width(item) + Hud.OUTPUT_GAP
 
 
 ## Ramka mini-samouczka (#251) wokół przycisku do dotknięcia.

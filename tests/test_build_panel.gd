@@ -264,3 +264,34 @@ func test_hides_buildings_of_higher_ages() -> bool:
 	assert_eq(panel.selected, K.MILL, "epoka II: Młyn wybieralny")
 	panel.free()
 	return true
+
+
+## Rząd „Daje:” karty budynku (#673): surowiec na godzinę z ikoną, towary wytwórcy z ikonami, nic przed
+## ukończeniem; rzędy mieszczą się w karcie, a karta z nimi zostaje pod paskiem celu.
+func test_card_output_row() -> bool:
+	var main: GDScript = load("res://scripts/main.gd")
+	assert_eq(main.card_output(K.LUMBER_HUT, 0), [], "w budowie nic")
+	var wood: Array = main.card_output(K.LUMBER_HUT, 1)
+	assert_eq(wood, [[Hud.OUTPUT_RES, EconomyConfig.Res.WOOD, "+%d/h" % int(
+			(EconomyConfig.BUILDING_PRODUCTION[K.LUMBER_HUT] as Array)[1][0])]], "drwal: drewno na godzinę")
+	var hunter: Array = main.card_output(K.HUNTER, 1)
+	assert_true(not hunter.is_empty(), "myśliwy coś robi")
+	for item: Array in hunter:
+		assert_eq(item[0], Hud.OUTPUT_GOOD, "towar")
+		assert_eq(item[2], GoodsConfig.NAMES[int(item[1])], "nazwa towaru")
+	assert_eq(main.card_output(K.RAMPART, 1), [], "wał nic nie daje")
+	var width := Hud.CARD_MIN_W - 8
+	var view := Vector2(320, 180)
+	for kind in BuildingTypes.count():
+		for level in range(1, BuildingTypes.MAX_LEVEL):
+			var rows := Hud.card_output_rows(main.card_output(kind, level), width)
+			var indent := PixelFont.text_width(Hud.OUTPUT_LABEL) + Hud.OUTPUT_GAP
+			for row: Array in rows:
+				var w := indent - Hud.OUTPUT_GAP
+				for item: Array in row:
+					w += Hud.OUTPUT_GAP + Hud.output_item_width(item)
+				assert_true(w <= width or row.size() == 1, "%d/%d: rząd mieści się" % [kind, level])
+			var lines := Hud.card_lines(main.upgrade_info(kind, level, 1, false), main.upgrade_needs(kind, level, 1, false), width)
+			var panel := Hud.card_panel(view, rows.size() + lines.size())
+			assert_true(panel.position.y > Hud.BAR_H + 10, "%d/%d: karta z rzędem pod paskiem celu" % [kind, level])
+	return true

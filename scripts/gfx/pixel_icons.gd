@@ -178,6 +178,10 @@ static var _scroll_atlas: ImageTexture
 ## Zwój z czerwoną pieczęcią 5×5 (#411): nowe wiadomości w poczcie władcy, przy portrecie i na przycisku Poczta.
 const SCROLL: Array = [["lTTTl", ".TTT.", ".TaT.", ".TTT.", "lTTTl"]]
 static var _unit_atlas: ImageTexture
+## Klepsydra 7×7 (#673) przy czasie budowy w tekście (PixelFont.TIME_MARK): drewniane denka, piasek u góry
+## i usypany u dołu, strużka w szyjce.
+const HOURGLASS: Array = [["kwwwwwk", ".kTTTk.", "..kTk..", "...T...", "..kLk..", ".kLTLk.", "kwwwwwk"]]
+static var _hourglass_atlas: ImageTexture
 
 
 ## Obraz atlasu: ikony obok siebie, każda w kratce size×size (domyślnie surowce 7×7).
@@ -313,3 +317,11 @@ static func draw_scroll(ci: CanvasItem, pos: Vector2) -> void:
 	var at := pos.floor()
 	ci.draw_rect(Rect2(at - Vector2.ONE, Vector2(SIZE + 2, SIZE + 2)), Palette.SHADOW)
 	ci.draw_texture_rect_region(_scroll_atlas, Rect2(at, Vector2(SIZE, SIZE)), Rect2(0, 0, SIZE, SIZE))
+
+
+## Rysuje klepsydrę (HOURGLASS, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
+static func draw_hourglass(ci: CanvasItem, pos: Vector2) -> void:
+	if _hourglass_atlas == null:
+		_hourglass_atlas = ImageTexture.create_from_image(make_atlas(HOURGLASS, RES_SIZE))
+	ci.draw_texture_rect_region(_hourglass_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
+			Rect2(0, 0, RES_SIZE, RES_SIZE))

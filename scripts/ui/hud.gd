@@ -148,6 +148,9 @@ var card_can_upgrade := true
 var card_info := ""
 ## Fragmenty card_info na czerwono (brakujące surowce na ulepszenie).
 var card_info_missing: PackedStringArray = []
+## Co budynek daje (#673), nad card_info: pozycje [OUTPUT_RES albo OUTPUT_GOOD, surowiec albo towar, napis],
+## np. [OUTPUT_RES, Res.WOOD, "+60/h"]; pusta: bez rzędu „Daje:”.
+var card_output: Array = []
 ## Linia „Wymaga: …” karty (wymagania następnego poziomu) i czy są spełnione; pusta: bez linii.
 var card_needs := ""
 var card_needs_ok := true
@@ -375,6 +378,44 @@ static func card_rects(view: Vector2, recruit: bool = false, pve: bool = false, 
 const CARD_MIN_W := 200
 
 
+## Rząd „Daje:” na karcie (#673): ikona surowca 7×7 albo towaru 5×5, za nią napis.
+const OUTPUT_RES := 0
+const OUTPUT_GOOD := 1
+const OUTPUT_LABEL := "Daje:"
+## Odstęp ikony od napisu i między pozycjami rzędu „Daje:”.
+const OUTPUT_ICON_GAP := 2
+const OUTPUT_GAP := 6
+
+
+static func output_icon_size(item: Array) -> int:
+	return PixelIcons.RES_SIZE if int(item[0]) == OUTPUT_RES else PixelIcons.SIZE
+
+
+## Szerokość pozycji rzędu „Daje:”: ikona, odstęp i napis.
+static func output_item_width(item: Array) -> int:
+	return output_icon_size(item) + OUTPUT_ICON_GAP + PixelFont.text_width(item[2] as String)
+
+
+## Pozycje `output` rozłożone w rzędy szerokości `width`, za napisem OUTPUT_LABEL (kolejne rzędy z tym samym
+## wcięciem): tablica rzędów, każdy to tablica pozycji. Pusta, gdy budynek nic nie daje.
+static func card_output_rows(output: Array, width: int) -> Array:
+	var rows: Array = []
+	var indent := PixelFont.text_width(OUTPUT_LABEL) + OUTPUT_GAP
+	var row: Array = []
+	var x := indent
+	for item: Array in output:
+		var w := output_item_width(item)
+		if not row.is_empty() and x + w > width:
+			rows.append(row)
+			row = []
+			x = indent
+		row.append(item)
+		x += w + OUTPUT_GAP
+	if not row.is_empty():
+		rows.append(row)
+	return rows
+
+
 ## Linie opisu karty: `info` złamane na szerokość `width`, a pod nim linie `needs` (card_needs_lines).
 ## Koszt „120 Dr” nie rozrywa się między liniami: liczba i skrót surowca łamią się razem.
 static func card_lines(info: String, needs: String, width: int) -> PackedStringArray:
@@ -588,6 +629,11 @@ static func format_time(ms: int) -> String:
 
 
 ## Koszt jako tekst, np. „120 Dr 40 Ka 40 Ży” (pomija zera).
+## Czas budowy z klepsydrą przed nim (#673), np. „⧗7:30”; PixelFont rysuje znak jako ikonę.
+static func time_text(ms: int) -> String:
+	return PixelFont.TIME_MARK + format_time(ms)
+
+
 static func cost_text(cost: Array[int]) -> String:
 	var parts: PackedStringArray = []
 	for res in cost.size():

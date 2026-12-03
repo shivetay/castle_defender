@@ -3533,6 +3533,7 @@ func _refresh_card() -> void:
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
 	var length := grid.segment_ids(_selected_id).size()
 	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length)
+	hud.card_output = card_output(kind, level, research)
 	if hud.card_seal and not pending:
 		hud.card_info = seal_card_info(seal_check, _now_ms())
 		hud.card_info_missing = PackedStringArray()
@@ -3548,6 +3549,35 @@ func _refresh_card() -> void:
 	hud.show_card(segment_title(BuildingTypes.name_of(kind, research, level), length), status, can_upgrade, pending,
 			middle_enabled)
 	queue_redraw()
+
+
+## Co budynek daje na swoim poziomie `level` (#673), do rzędu „Daje:” karty: surowiec na godzinę (z bonusem
+## badań) z ikoną surowca albo towary wytwórcy z ikonami. Przed ukończeniem (poziom 0) nic.
+static func card_output(kind: int, level: int, research: Research = null) -> Array:
+	var out: Array = []
+	if level < 1:
+		return out
+	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
+		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
+		var res := int(prod[0])
+		var per_level: Array = prod[1]
+		var amount := int(per_level[clampi(level, 1, per_level.size()) - 1])
+		if research != null:
+			@warning_ignore("integer_division")
+			amount = amount * research.production_percent(res) / 100
+		out.append([Hud.OUTPUT_RES, res, "+%d/h" % amount])
+	var producer: String = GoodsConfig.PRODUCER_KINDS.get(kind, "")
+	if producer.is_empty():
+		return out
+	var seen: Array[int] = []
+	for row: Array in GoodsConfig.RECIPES:
+		if row[0] != producer or int(row[1]) > level:
+			continue
+		for good: int in row[5] as Dictionary:
+			if not seen.has(good):
+				seen.append(good)
+				out.append([Hud.OUTPUT_GOOD, good, GoodsConfig.NAMES[good]])
+	return out
 
 
 ## Poziom donżonu na karcie (#103, ADR 0027): numer epoki, „poziom 1 / 2 / 3”.
@@ -3608,7 +3638,7 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 	if Ages.is_age_step(level + 1):
 		verb = "Przebuduj" if kind == BuildingTypes.Kind.MANOR else Ages.age_name(Ages.of_level(level + 1))
 	return "%s: %s, %s%s" % [verb, Hud.cost_text(BuildConfig.segment_cost(kind, level + 1, length)),
-			Hud.format_time(_build_time(kind, level + 1, perk) * length), BuildQueue.capacity_gain_text(kind, level + 1)]
+			Hud.time_text(_build_time(kind, level + 1, perk) * length), BuildQueue.capacity_gain_text(kind, level + 1)]
 
 
 ## Linia karty z wymaganiami następnego poziomu (po teście na telefonie), np. „Wymaga: Dwór poz. 3
