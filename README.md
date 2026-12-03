@@ -960,6 +960,11 @@ w sekcji „Następny etap”.
   serwer (`private.castle_build_bonus`, doliczane do kredytu czasu budowy przy najbliższym zapisie zamku).
   Kolejność wdrożenia: migracja `shop_bundles_speedup`, nowa wersja `shop_claim`, panel admina z nowymi typami;
   `min_code` bez zmian, bo starszy klient pomija oferty nowych typów.
+- **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
+  zboża, skrzynia skarbu, skrzynka, dzban, flakon, tobołek, kłoda drewna, blok kamienia). Admin wybiera
+  opcjonalną ikonę grupy (przed nazwą na wstędze) i oferty (w rogu karty); bez ikony karta wygląda jak dotąd.
+  Kolejność wdrożenia: migracja `shop_icons`, potem panel admina z wyborem ikony (podgląd z
+  `tools/shop_icons.json`); `min_code` bez zmian, bo klient pomija nieznany klucz i brak kolumn.
 - **Poczta władcy** (#411, #422, ADR 0025): w panelu władcy przycisk Poczta, a przy portrecie mały zwój, gdy
   są nowe wiadomości albo nagrody. Skrzynka (do 30 najnowszych, tylko online) pokazuje ogłoszenia i nagrody
   z panelu admina. Odbierz przyznaje serwer w całości albo wcale (`mail_claim`, „Zwolnij miejsce w magazynie”),

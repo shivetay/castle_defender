@@ -14,5 +14,6 @@ Narzędzia CLI projektu (Python, Bash), używane lokalnie i w CI.
 | `bench_castle_push.sh` + `.sql` | Benchmark zapisu zamku (#483, ADR 0036): świeży klaster Postgres 16 z migracjami, zwykły zapis, budowa i wojsko na zamku ~4 KB; średni czas, kredyty i najdroższe funkcje. Ręcznie, poza CI; `BENCH_UNTIL=<znacznik>` porównuje ze starszą wersją migracji |
 | `android/push_plugin/` | Wtyczka Android v2 DunholdPush (#30, Kotlin): Firebase z wpisów manifestu, zgoda `POST_NOTIFICATIONS`, token FCM, lokalne powiadomienia o końcu budowy (`BuildAlarmReceiver`). Budowa: `bash .github/scripts/build_push_plugin.sh` (`.gdignore`, Godot jej nie importuje) |
 | `android/google_plugin/` | Wtyczka Android v2 DunholdGoogle (#292, ADR 0032, Kotlin): logowanie kontem Google przez Credential Manager, token ID do gry. Budowa: `bash .github/scripts/build_google_plugin.sh` (`.gdignore`, Godot jej nie importuje) |
+| `export_shop_icons.gd` + `shop_icons.json` | Eksport ikon sklepu (#673, ADR 0066) dla panelu admina: `godot --headless --path . --script res://tools/export_shop_icons.gd` po zmianie `PixelIcons.SHOP_ICONS`; panel kopiuje JSON, a `tests/test_shop_icons.gd` pilnuje, że jest aktualny |
 
 Wersji i tagów `v*` nie podbijaj ręcznie bez prośby właściciela. Szczegóły: `README.md` (sekcja Wersje).

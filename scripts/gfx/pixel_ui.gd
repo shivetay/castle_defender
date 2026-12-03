@@ -201,23 +201,27 @@ static func crest(ci: CanvasItem, r: Rect2, age: int) -> void:
 
 
 ## Wstęga z tytułem w kolorze proporców epoki, wysunięta nad górną krawędź panelu `owner`: przy jego lewym
-## rogu (karta budynku) albo wyśrodkowana (`centered`, okienka). Z `icon` (PixelIcons.BATTLE) przed tytułem
-## stoi ikona 12×12, wystająca 1 px nad wstęgę.
-static func ribbon_rect(owner: Rect2, title: String, centered: bool = false, icon: int = -1) -> Rect2:
-	var w := PixelFont.text_width(title) + 12 + (RIBBON_ICON_W if icon >= 0 else 0)
+## rogu (karta budynku) albo wyśrodkowana (`centered`, okienka). Z `icon` (PixelIcons.BATTLE) albo `shop_icon`
+## (PixelIcons.SHOP_ICONS, grupy sklepu) przed tytułem stoi ikona 12×12, wystająca 1 px nad wstęgę.
+static func ribbon_rect(owner: Rect2, title: String, centered: bool = false, icon: int = -1,
+		shop_icon: int = -1) -> Rect2:
+	var w := PixelFont.text_width(title) + 12 + (RIBBON_ICON_W if icon >= 0 or shop_icon >= 0 else 0)
 	var x := floorf(owner.position.x + (owner.size.x - w) / 2.0) if centered else owner.position.x + 6
 	return Rect2(x, owner.position.y - RIBBON_RISE, w, RIBBON_H)
 
 
 static func ribbon(ci: CanvasItem, owner: Rect2, title: String, age: int, centered: bool = false,
-		icon: int = -1) -> void:
-	var r := ribbon_rect(owner, title, centered, icon)
+		icon: int = -1, shop_icon: int = -1) -> void:
+	var r := ribbon_rect(owner, title, centered, icon, shop_icon)
 	ci.draw_rect(r, Palette.SHADOW)
 	ci.draw_rect(r.grow(-1), Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)])
 	ci.draw_rect(Rect2(r.position.x + 1, r.end.y - 2, r.size.x - 2, 1), Color(Palette.SHADOW, DIM))
 	var text_x := 6.0
 	if icon >= 0:
 		PixelIcons.draw_battle(ci, r.position + Vector2(3, -1), icon)
+		text_x += RIBBON_ICON_W
+	elif shop_icon >= 0:
+		PixelIcons.draw_shop(ci, r.position + Vector2(3, -1), shop_icon)
 		text_x += RIBBON_ICON_W
 	PixelFont.draw_text(ci, r.position + Vector2(text_x, 1), title, Palette.INK, true)
 

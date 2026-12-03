@@ -175,6 +175,43 @@ const BATTLE: Array = [
 	 ".xEwwaawmex.", ".xEwwaawmex.", "..xEwaamex..", "...xEaaex...", "....xeex....", ".....xx....."],
 ]
 
+## Ikony sklepu w Targu 12×12 (#673), w stylu HUD_MENU: obrys SHADOW, 3–4 tony materiału, światło z lewej
+## góry, jasny błysk INK. Kolejność jak SHOP_ICON_KEYS; klucz zapisuje panel admina w kolumnie `icon` grup
+## i ofert (migracja shop_icons, CHECK na tę samą listę).
+const SHOP_ICON_KEYS: Array[String] = ["coins", "purse", "grain_sack", "treasure_chest", "crate", "jug", "flask", "bundle", "log", "stone_block"]
+const SHOP_ICONS: Array = [
+	# stos monet
+	["............", "............", "..xxxxx.....", ".xTiTTtx....", ".xyyyyyx....", ".xTTTttxxxx.",
+	 ".xyyyyyxTitx", ".xTTTttxTyyx", ".xyyyyyxTytx", ".xTTttyxtyyx", ".xyyyyyxxxx.", "..xxxxx....."],
+	# sakiewka
+	["....xx.xx...", "...xlwxwmx..", "....xTtTx...", "...xwlwwmx..", "..xlwwwwwmx.", ".xlwiwwwwmmx",
+	 ".xlwwwTwwmmx", ".xwwwwwwwmmx", ".xwwwwwwmmkx", "..xwwmmmmkx.", "...xxxxxxx..", "............"],
+	# worek zboża
+	[".....xx.....", "....xTtx....", "...xxyyxx...", "...xTTttx...", "..xTiTtttx..", ".xTTTTttttx.",
+	 ".xTTwwwttyx.", ".xTTwttwtyx.", ".xTTTwwttyx.", ".xTTtttttyx.", "..xtttttyx..", "...xxxxxx..."],
+	# skrzynia skarbu
+	["............", "..xxxxxxxx..", ".xlwwTTwwmx.", "xlwwwTTwwwmx", "xTTTTTTTttyx", "xlwwxTtxwwmx",
+	 "xwwwxtyxwwmx", "xwwwwxxwwwmx", "xTtwwwwwwtyx", "xmmmmmmmmmkx", "xxxxxxxxxxxx", "............"],
+	# skrzynka
+	["............", "xxxxxxxxxxxx", "xlllllllllmx", "xlkkkkkkkkmx", "xlwlwwwwkwmx", "xlwwlwwkwwmx",
+	 "xlwwwlkwwwmx", "xlwwwklwwwmx", "xlwwkwwlwwmx", "xlkkkkkkkkmx", "xmmmmmmmmmkx", "xxxxxxxxxxxx"],
+	# dzban
+	["....xxxx....", "...xooRRx...", "....xoRx....", "...xooRRxx..", "..xoooRRRxx.", ".xoiooRRRxRx",
+	 ".xoooRRRRxRx", ".xooRRRRRxx.", ".xoRRRRRrx..", "..xRRRRrrx..", "...xxxxxx...", "............"],
+	# flakon
+	[".....xx.....", "....xwmx....", "....xxxx....", ".....xLx....", "....xLSx....", "...xLiSSx...",
+	 "..xLiLSSsx..", ".xLLLSSSssx.", ".xLSSSSSssx.", ".xSSSSSsssx.", "..xSsssssx..", "...xxxxxx..."],
+	# tobołek
+	["...xx..xx...", "..xRax.xax..", "...xaaxax...", "....xaax....", "..xxRRaaxx..", ".xRRRaaaarx.",
+	 "xRRiRaaaaarx", "xRRaaaaaarrx", "xRaaaTaaarrx", "xaaaaaaarrrx", ".xarrrrrrrx.", "..xxxxxxxx.."],
+	# kłoda drewna
+	["............", "............", "..xxxxxxxx..", ".xlllllllxx.", "xllwwwwwxTTx", "xlwwmwwwxtTx",
+	 "xwwwwwmwxyTx", "xwmwwwwwxttx", "xmmmmmmmmxxx", ".xxxxxxxxx..", "............", "............"],
+	# blok kamienia
+	["............", "............", "...xxxxxxxx.", "..xfffffffex", ".xfffffffeex", "xxxxxxxxxeex",
+	 "xfEEEEEEexex", "xEEeEEEEexex", "xEEEEEeEexex", "xEEEEEEEexx.", "xeeeeeeeex..", "xxxxxxxxxx.."],
+]
+
 ## Wóz z workami 7×7 (#577): pakiet zasobów w sklepie w Targu (worki, skrzynia wozu, dwa koła).
 const WAGON: Array = ["..Tt...", ".TTtTt.", "lwwwwwm", "mwwwwwk", ".kkkkk.", "kik.kik", ".k...k."]
 
@@ -198,6 +235,7 @@ static var _hourglass_atlas: ImageTexture
 const LOCK: Array = [["..xxx..", ".xE.ex.", ".xE.ex.", "xxxxxxx", "xTTTtyx", "xTtxtyx", "xxxxxxx"]]
 static var _lock_atlas: ImageTexture
 static var _trap_atlas: ImageTexture
+static var _shop_atlas: ImageTexture
 
 
 ## Obraz atlasu: ikony obok siebie, każda w kratce size×size (domyślnie surowce 7×7).
@@ -305,6 +343,42 @@ static func draw_battle(ci: CanvasItem, pos: Vector2, i: int) -> void:
 	if _battle_atlas == null:
 		_battle_atlas = ImageTexture.create_from_image(make_atlas(BATTLE, HUD_MENU_SIZE))
 	ci.draw_texture_rect_region(_battle_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
+			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
+
+
+## Indeks ikony sklepu o kluczu `key` albo -1 (pusty albo nieznany klucz: karta rysuje ikonę domyślną).
+static func shop_icon_index(key: String) -> int:
+	return SHOP_ICON_KEYS.find(key)
+
+
+## Zestaw ikon sklepu dla panelu admina (#673, ADR 0066): rozmiar, klucze w kolejności, kolory użytych znaków
+## (#rrggbb z Palette) i wzory. `tools/export_shop_icons.gd` zapisuje go do `tools/shop_icons.json`, który panel
+## kopiuje; test_shop_icons pilnuje, że plik jest aktualny.
+static func shop_icons_export() -> Dictionary:
+	var colors := {}
+	var icons := {}
+	for i in SHOP_ICONS.size():
+		var rows: Array = SHOP_ICONS[i]
+		for row: String in rows:
+			for ch in row:
+				if ch != ".":
+					colors[ch] = "#" + (LEGEND[ch] as Color).to_html(false)
+		icons[SHOP_ICON_KEYS[i]] = rows.duplicate()
+	var sorted := {}
+	var chars := colors.keys()
+	chars.sort()
+	for ch: String in chars:
+		sorted[ch] = colors[ch]
+	return {"size": HUD_MENU_SIZE, "keys": SHOP_ICON_KEYS.duplicate(), "colors": sorted, "icons": icons}
+
+
+## Rysuje ikonę sklepu `i` (SHOP_ICONS, 12×12) lewym górnym rogiem w `pos`.
+static func draw_shop(ci: CanvasItem, pos: Vector2, i: int) -> void:
+	if i < 0 or i >= SHOP_ICONS.size():
+		return
+	if _shop_atlas == null:
+		_shop_atlas = ImageTexture.create_from_image(make_atlas(SHOP_ICONS, HUD_MENU_SIZE))
+	ci.draw_texture_rect_region(_shop_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
 			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
 
 

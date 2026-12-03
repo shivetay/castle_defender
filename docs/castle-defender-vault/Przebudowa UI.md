@@ -32,7 +32,8 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #688 | `feat/mapa-planu-czytelna` | #687 | znaczniki planu na mapie (`PlanMarks`) |
 | #693 | `feat/atak-w-ramkach-epok` | #688 | plan ataku: karta generała, Atakuj, stan rozkazów |
 | #695 | `feat/wladca-w-ramkach-epok` | `main` | widok władcy jako okienko w ramce epoki (po scaleniu stosu) |
-| — | `feat/sklep-w-ramkach-epok` | #695 | sklep w Targu: wstęgi, karty w ramkach, Odbierz w kolorze proporców |
+| #696 | `feat/sklep-w-ramkach-epok` | #695 | sklep w Targu: wstęgi, karty w ramkach, Odbierz w kolorze proporców |
+| — | `feat/ikony-sklepu` | #696 | zestaw 10 ikon sklepu 12×12, kolumny `icon`, ikony grup i ofert ([[ADR/0066-ikony-sklepu-z-panelu-admina\|ADR 0066]]) |
 
 ## Decyzje po kolei
 
@@ -75,8 +76,9 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 - **Sklep** (po widoku władcy): ekran na całą mapę zostaje, „Targ” na wstędze u góry, każda grupa to rząd
   do 3 kart w ramce epoki (`panel`) z nazwą grupy na wstędze; Odbierz to `accent_button`, odliczanie,
   „Magazyn pełny” i „Brak budowy” to wyszarzony przycisk, strzałki przewijania z `PixelUi.arrow`. Nadal
-  trzy grupy naraz. Następne kroki: zestaw ikon sklepu 12×12 (kolumny `icon` w grupach i ofertach) i wybór
-  ikony w panelu admina (ustalenia w #673).
+  trzy grupy naraz. Potem zestaw 10 ikon sklepu 12×12 w `PixelIcons.SHOP_ICONS` (technika z referencji
+  właścicielki, bez kopiowania pikseli): ikona grupy przed nazwą na wstędze, ikona oferty w rogu karty,
+  wybierane w panelu admina z podglądem z `tools/shop_icons.json` ([[ADR/0066-ikony-sklepu-z-panelu-admina|ADR 0066]]).
 
 ## Otwarte
 

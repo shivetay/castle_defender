@@ -205,6 +205,21 @@ static func button_rect(card: Rect2) -> Rect2:
 	return Rect2(card.position + Vector2(CARD_PAD, CARD_H - CARD_PAD - BUTTON_H + 1), Vector2(CARD_TEXT_W, BUTTON_H))
 
 
+## Ikona oferty z panelu admina (12×12): prawy górny róg karty, od wiersza nazwy.
+static func shop_icon_pos(card: Rect2) -> Vector2:
+	return card.position + Vector2(card.size.x - CARD_PAD - PixelIcons.HUD_MENU_SIZE, NAME_Y - 1)
+
+
+## Szerokość nazwy oferty obok ikony w rogu (ikona z panelu 12×12, wóz albo klepsydra 7×7, przy samym surowcu
+## bez ikony cała szerokość).
+static func name_width(o: ShopNet.Offer) -> int:
+	if o.icon >= 0:
+		return CARD_TEXT_W - PixelIcons.HUD_MENU_SIZE - 2
+	if o.kind == ShopNet.Kind.BUNDLE or o.kind == ShopNet.Kind.BUILD:
+		return CARD_TEXT_W - PixelIcons.MENU_SIZE - 2
+	return CARD_TEXT_W
+
+
 ## Wstęga „Targ”: wyśrodkowana u góry ekranu.
 static func title_owner(view: Vector2) -> Rect2:
 	return Rect2(0, TITLE_Y + PixelUi.RIBBON_RISE, view.x, 0)
@@ -347,7 +362,7 @@ func _draw_groups(view: Vector2) -> void:
 		var g := groups[gi]
 		for i in g.offers.size():
 			_draw_card(card_rect(view, row, i), g.offers[i], card_state(g.offers[i], now, amounts, caps, pending_offer, building), now)
-		PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age)
+		PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age, false, -1, g.icon)
 	# strzałki przewijania, gdy są grupy poza widokiem
 	if first > 0:
 		PixelUi.arrow(self, arrow_up_rect(view), Vector2i.UP, Palette.INK)
@@ -359,15 +374,18 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 	PixelUi.panel(self, r, PixelUi.theme_age)
 	var name_at := r.position + Vector2(CARD_PAD, NAME_Y)
 	var row := r.position + Vector2(CARD_PAD, AMOUNT_Y)
+	if o.icon >= 0:
+		# ikona z panelu admina (#673) w prawym górnym rogu zamiast ikony typu
+		PixelIcons.draw_shop(self, shop_icon_pos(r), o.icon)
 	match o.kind:
 		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD:
 			# ikona typu w prawym górnym rogu, nazwa obok niej
 			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)
-			if o.kind == ShopNet.Kind.BUNDLE:
+			if o.icon < 0 and o.kind == ShopNet.Kind.BUNDLE:
 				PixelIcons.draw_wagon(self, corner)
-			else:
+			elif o.icon < 0:
 				PixelIcons.draw_menu(self, corner, HOURGLASS_ICON)
-			var top := CARD_TEXT_W - PixelIcons.MENU_SIZE - 2
+			var top := name_width(o)
 			var lines := ShopNet.bundle_lines(o.bundle, CARD_TEXT_W, top) if o.kind == ShopNet.Kind.BUNDLE \
 					else PackedStringArray([ShopNet.build_text(o.build_minutes)])
 			# pakiet w dwóch wierszach zajmuje miejsce nazwy (ikona wozu zostaje)
@@ -377,7 +395,7 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 				PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, top), Palette.INK)
 			PixelFont.draw_text(self, row, PixelFont._fit(lines[lines.size() - 1], CARD_TEXT_W), Palette.THATCH[2])
 		_:
-			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, CARD_TEXT_W), Palette.INK)
+			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_width(o)), Palette.INK)
 			PixelIcons.draw_resource(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
 			PixelFont.draw_text(self, row + Vector2(PixelIcons.RES_SIZE + 2, 0), "+%d" % o.amount, Palette.THATCH[2])
 	var button := button_rect(r)
