@@ -69,6 +69,7 @@ cieniami (jak ekran tytułowy, #704). Grillowanie z makietami (komentarz w #667,
   (`BuildingArt.YARD_OWN_ART`); pola, kopiec, wieża sygnałowa i umocnienia go nie mają.
 - Wał ma 1 px ciemnego lica nasypu od południa i suchą fosę liczone z kształtu linii z sąsiadami, więc 16 wariantów
   autotilingu dalej łączy się bez szpar.
+- Budynki epok II–IV przeszły na własne mroczniejsze rampy epok w [[ADR/0071-mroczniejsze-budynki-epok-ii-iv|ADR 0071]].
 
 ## Dotknięte notatki
 
