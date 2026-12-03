@@ -93,6 +93,14 @@ static func framed_button(ci: CanvasItem, r: Rect2, label: String, age: int, act
 	PixelFont.draw_centered(ci, r, label, Palette.WOOD[2] if disabled else Palette.INK)
 
 
+## Główny przycisk ekranu (#673, np. Atakuj): ramka epoki wypełniona kolorem proporca epoki.
+static func accent_button(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool) -> void:
+	frame(ci, r, age, active)
+	var fill: Color = Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)]
+	ci.draw_rect(r.grow(-2), fill)
+	PixelFont.draw_centered(ci, r, label, Palette.INK)
+
+
 ## Przycisk z ikoną 12×12 (PixelIcons.HUD_MENU) w ramce epoki; liczba w plakietce przy lewym dolnym rogu,
 ## a wciśnięty pokazuje `label` w dymku po lewej.
 static func framed_icon_button(ci: CanvasItem, r: Rect2, icon: int, label: String, age: int, active: bool,
