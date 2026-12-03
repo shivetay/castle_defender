@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Skład wyprawy (03.12.2026, #653, #659): limity oddziałów epoki, miejsc i utrzymania zostają, a gracz po „Planuj” wybiera, które oddziały idą (ekran Skład wyprawy, wybór w zapisie); serwer przypisuje wpis armii najpierw oddziałowi tego rodzaju i liczby. [[ADR/0063-gracz-wybiera-sklad-wyprawy|ADR 0063]].
 - Jednostki specjalne w kontekście (02.12.2026, #648): zwiad (Tropiciel, Zwiadowca) nie atakuje i nie broni, a serwer odrzuca go w armii ataku (`bad_army`); Wóz, Kopacz, Podpalacz, Taran, Kot, artyleria i Wieża tylko w ataku; Cieśla, Drabiniarz i Górnik także w obronie; Wojsko pokazuje wszystkich. [[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]].
 - Starsze jednostki nadal do szkolenia (02.12.2026, #663): po odblokowaniu następcy (A47, A8, A23) Łucznika, Tarczownika i Drużynnika da się dalej szkolić; `EVOLUTIONS` ustala tylko kolejność; Chłop zostaje tylko na epokę I. [[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]].
 - Szkielet epoki IV (02.12.2026, #607): poziomy 16–20 (IV.1–IV.5, lata 1430–1550), przejście III → IV przy Dworze 15 i A12 Proch strzelniczy, krzywa i premie 16–20 (tymczasowe), Dwór po 84 h, badania IV 6400/4800/3200 i 4 h, armia 5 za poziom Dworu IV, doktryny do 5, paleta `AGE_IV`, bez flagi; boty IV (#608) przed wydaniem 0.3. [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]

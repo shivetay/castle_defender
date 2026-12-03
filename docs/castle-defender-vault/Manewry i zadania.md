@@ -2,6 +2,8 @@
 
 Bitwą nikt nie steruje. Plan ataku i obrona składają się z zapisanych zadań, które oddziały wykonują same.
 
+Kto idzie do ataku, wybiera gracz przed planem na ekranie Skład wyprawy, w limitach oddziałów epoki, miejsc i utrzymania; wybór zostaje w zapisie ([[ADR/0063-gracz-wybiera-sklad-wyprawy|ADR 0063]]).
+
 ## Manewry ataku
 Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s / po zadaniu innego oddziału), odwrót (np. przy 50% strat).
 
