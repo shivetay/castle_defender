@@ -8,7 +8,7 @@ var _cache: Dictionary[int, ImageTexture] = {}
 var _used: Dictionary[int, Rect2i] = {}
 ## Cienie rzucane na trawę (#150), z tym samym kluczem co tekstura, liczone przy pierwszym użyciu.
 var _shadows: Dictionary[int, ImageTexture] = {}
-## Proporce na teksturze (#36): Vector4i(x płachty przy drzewcu, y, kierunek ±1, epoka koloru z Palette.FLAG_ACCENTS),
+## Proporce na teksturze (#36): Vector4i(x płachty przy drzewcu, y, kierunek ±1, epoka koloru z Palette.BUILDING_FLAGS),
 ## wykryte raz na obrazie razem z teksturą. AmbientView rysuje na nich łopotanie.
 var _flags: Dictionary[int, Array] = {}
 ## Podwórza z ubitej ziemi (#667, BuildingArt.yard_image) pod cieniem, z kluczem całego budynku; null to brak podwórza.
@@ -20,11 +20,15 @@ var _grounds: Dictionary[int, ImageTexture] = {}
 ## z poziomu 5 ze znakami epoki. Wyjątki mają własny rysunek na każdym poziomie: Dwór (#81, #104) w epokach II
 ## i III oraz kamienne budowle epoki III (#103, AgeIiiBuildingArt: mury, brama, baszta, donżon, wał i fosa).
 ## Młyn i Kaplica (#436) mają własny rysunek na każdym poziomie epoki II, a w epoce III jeden. Budowle epoki IV
-## (#620, AgeIvBuildingArt) mają własny rysunek na każdym poziomie 16–20.
+## (#620, AgeIvBuildingArt) mają własny rysunek na każdym poziomie 16–20, a pozostałe budynki jeden rysunek epoki IV
+## (poziom 16: układ III.5 w chłodnym kamieniu pod łupkiem, #667).
 static func art_level(level: int, kind: int = -1) -> int:
 	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
 	if AgeIvBuildingArt.draws(kind, lv):
 		return lv
+	# epoka IV (#667, ADR 0071): jeden rysunek na całą epokę, układ III.5 w materiałach epoki IV (Dwór ma własny)
+	if kind != BuildingTypes.Kind.MANOR and Ages.of_level(lv) >= 3:
+		return Ages.total_level(3, 1)
 	if kind != BuildingTypes.Kind.MANOR:
 		lv = mini(lv, BuildingArt.LAST_DRAWN_LEVEL)
 	var age := Ages.of_level(lv)
@@ -100,16 +104,16 @@ static func find_flags(img: Image) -> Array[Vector4i]:
 	return found
 
 
-## Epoka koloru proporca (indeks w Palette.FLAG_ACCENTS: 0 czerwień epoki I, 1 błękit epoki II,
-## 2 ciemna czerwień epoki III) albo -1 dla innego koloru i spoza obrazu.
+## Epoka koloru proporca (indeks w Palette.BUILDING_FLAGS: 0 czerwień epoki I, 1 błękit epoki II,
+## 2 przygaszona czerwień epoki III, 3 cegła epoki IV) albo -1 dla innego koloru i spoza obrazu.
 static func _accent_of(img: Image, x: int, y: int, size: Vector2i) -> int:
 	if x < 0 or y < 0 or x >= size.x or y >= size.y:
 		return -1
 	var c := img.get_pixel(x, y)
 	if c.a < 1.0:
 		return -1
-	for i in Palette.FLAG_ACCENTS.size():
-		if c.is_equal_approx(Palette.FLAG_ACCENTS[i]):
+	for i in Palette.BUILDING_FLAGS.size():
+		if c.is_equal_approx(Palette.BUILDING_FLAGS[i]):
 			return i
 	return -1
 

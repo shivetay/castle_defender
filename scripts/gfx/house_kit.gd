@@ -10,8 +10,9 @@ extends RefCounted
 ## Kształt dachu: dwuspadowy z kalenicą wschód–zachód albo północ–południe, czterospadowy (Dwór)
 ## i jednospadowy z kalenicą od strony muru (przybudówka, dobudówka).
 enum Roof { GABLE_EW, GABLE_NS, HIP, MONO_N, MONO_S, MONO_W, MONO_E }
-## Faktura połaci: strzecha (smugi w dół połaci), gont (rzędy z przesuniętymi stykami), deski (szwy w dół połaci).
-enum Tex { THATCH, SHINGLE, BOARD }
+## Faktura połaci: strzecha (smugi w dół połaci), gont (rzędy z przesuniętymi stykami), deski (szwy w dół połaci),
+## dachówka (rzędy 2 px z rowkami co 2 px, epoka III) i łupek (rzędy 3 px z przesuniętymi stykami, epoka IV).
+enum Tex { THATCH, SHINGLE, BOARD, TILE, SLATE }
 
 
 ## Dach w prostokącie `r` w rampie 4 tonów (ciemny → jasny). Kalenica jest najjaśniejsza, najniższy rząd
@@ -119,6 +120,13 @@ static func _texture(base: int, i: int, j: int, x: int, y: int, tex: int, slope_
 		Tex.BOARD:
 			if along % 3 == 0:
 				return maxi(base - 1, 0)
+		Tex.TILE:
+			if down % 2 == 1 or ((along >> 1) % 2 == 1 and down % 4 < 2):
+				return maxi(base - 1, 0)
+		Tex.SLATE:
+			var row := down / 3
+			if down % 3 == 2 or (along + row * 2) % 5 == 0:
+				return maxi(base - 1, 0)
 	return base
 
 
@@ -206,15 +214,55 @@ static func yard(img: Image, r: Rect2i, tex_seed: int) -> void:
 
 
 ## Mała mapa znaków (rekwizyt) od lewego górnego rogu `at`; kropka to piksel pusty. Legenda w _ink.
-## `accent`: kolor znaku „A” (proporce, tarcze; zwykle Palette.ACCENT).
-static func stamp(img: Image, at: Vector2i, rows: Array[String], accent: Color = Palette.ACCENT) -> void:
+## `accent`: kolor znaku „A” (proporce, tarcze; zwykle Palette.ACCENT). `alt`: rampa 4 tonów dla znaków 5–8
+## (kamień albo dach epoki, #667, ADR 0071).
+static func stamp(img: Image, at: Vector2i, rows: Array[String], accent: Color = Palette.ACCENT,
+		alt: Array[Color] = Palette.MASONRY) -> void:
 	for j in rows.size():
 		var row := rows[j]
 		for i in row.length():
 			var ch := row[i]
 			if ch == ".":
 				continue
-			PixelCanvas.px(img, at.x + i, at.y + j, accent if ch == "A" else _ink(ch))
+			var col := accent if ch == "A" else _ink(ch)
+			if ch >= "5" and ch <= "8":
+				col = alt[ch.unicode_at(0) - "5".unicode_at(0)]
+			PixelCanvas.px(img, at.x + i, at.y + j, col)
+
+
+## Cios kamienia z rampy 4 tonów `ramp` (#667, ADR 0071): rzędy 2 px na zakładkę z ciemniejszą spoiną co 4 px,
+## rzadki jaśniejszy kamień z hash2 w blokach 2×1. Kolor stały dla położenia.
+static func ashlar(x: int, y: int, ramp: Array[Color], tex_seed: int) -> Color:
+	if (x + (y >> 1) * 2) % 4 == 0:
+		return ramp[1]
+	if PixelCanvas.hash2(x >> 1, y, tex_seed) % 6 == 0:
+		return ramp[3]
+	return ramp[2]
+
+
+## Blok z ciosów w `r`: jasny brzeg od północy i zachodu, ciemny od południa i wschodu, w środku ciosy.
+static func stone_block(img: Image, r: Rect2i, ramp: Array[Color], tex_seed: int) -> void:
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var col := ashlar(x, y, ramp, tex_seed)
+			if x == r.end.x - 1 or y == r.end.y - 1:
+				col = ramp[0]
+			elif x == r.position.x or y == r.position.y:
+				col = ramp[3]
+			PixelCanvas.px(img, x, y, col)
+
+
+## Ściana z ciosów od frontu (`rows` rzędów pod okapem od (x, y), szerokość `w`): górny rząd w cieniu okapu,
+## niżej ciosy z rampy `ramp`, a najniższy rząd to cokół w cieniu.
+static func stone_front(img: Image, x: int, y: int, w: int, rows: int, ramp: Array[Color], tex_seed: int) -> void:
+	for j in rows:
+		for i in w:
+			var col := ashlar(x + i, y + j, ramp, tex_seed)
+			if j == 0:
+				col = ramp[0]
+			elif j == rows - 1 and rows > 2:
+				col = ramp[1]
+			PixelCanvas.px(img, x + i, y + j, col)
 
 
 ## Legenda map znaków: O obrys, a–d drewno, 1–4 strzecha, s–v gont, k–n kamień, p q tynk, h j skóra
