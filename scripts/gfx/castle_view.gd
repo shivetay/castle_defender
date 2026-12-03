@@ -5,13 +5,20 @@ extends RefCounted
 
 
 ## Rysuje wszystkie budynki `grid` na `ci` (w pikselach mapy), z tekstur z `textures`.
-## Najpierw cienie wszystkich budynków (#150), żeby żaden cień nie padał na sąsiedni budynek.
+## Najpierw podwórza (#667), potem cienie wszystkich budynków (#150), żeby żaden cień nie padał na sąsiedni
+## budynek, a cień padał na podwórze.
 ## `states` (id → BuildingTypes.State) to stan zniszczeń w trwającej bitwie (BattleView.states_of);
 ## budynek spoza słownika jest cały. Bez tego zburzony odcinek muru wyglądał w bitwie na cały,
 ## a jednostki przechodziły przez wyłom, którego nie było widać.
 ## `hidden` (id → true) to budynki pominięte, np. zakryte mgłą w planie ataku (#28).
 static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTextures,
 		states: Dictionary = {}, hidden: Dictionary = {}) -> void:
+	for id in grid.draw_order():
+		if hidden.has(id):
+			continue
+		var yard := textures.ground(grid.kinds[id], grid.levels[id], lean_of(grid, id), grid.cells_of(id))
+		if yard != null:
+			ci.draw_texture(yard, Vector2(draw_origin(grid, id)))
 	for id in grid.draw_order():
 		if hidden.has(id):
 			continue

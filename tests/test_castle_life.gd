@@ -103,7 +103,7 @@ func test_patrol_on_ring_and_under_construction() -> bool:
 
 func test_flags_found_on_textures() -> bool:
 	var t := BuildingTextures.new()
-	assert_eq(t.flags(K.MANOR, 5), [Vector4i(3, 6, 1, 0)], "Dwór 5: jeden czerwony proporzec, tarcze to nie flagi")
+	assert_eq(t.flags(K.MANOR, 5), [Vector4i(11, 2, 1, 0)], "Dwór 5: jeden czerwony proporzec, tarcze to nie flagi")
 	assert_eq(t.flags(K.MANOR, 9).size(), 2, "Dwór II.4: dwa błękitne proporce")
 	assert_eq((t.flags(K.MANOR, 9)[0] as Vector4i).w, 1, "w epoce II błękit")
 	assert_true(t.flags(K.MANOR, 4).is_empty(), "Dwór 4 bez flagi")

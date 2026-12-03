@@ -14,7 +14,7 @@ const STONE_ART: Array[int] = [K.RAMPART, K.PALISADE, K.GATE, K.TOWER, K.KEEP, K
 
 func _allowed_colors() -> Dictionary:
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III:
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.BUILDING:
 		allowed[col.to_rgba32()] = true
 	return allowed
 

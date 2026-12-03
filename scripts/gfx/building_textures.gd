@@ -11,6 +11,8 @@ var _shadows: Dictionary[int, ImageTexture] = {}
 ## Proporce na teksturze (#36): Vector4i(x płachty przy drzewcu, y, kierunek ±1, epoka koloru z Palette.FLAG_ACCENTS),
 ## wykryte raz na obrazie razem z teksturą. AmbientView rysuje na nich łopotanie.
 var _flags: Dictionary[int, Array] = {}
+## Podwórza z ubitej ziemi (#667, BuildingArt.yard_image) pod cieniem, z kluczem całego budynku; null to brak podwórza.
+var _grounds: Dictionary[int, ImageTexture] = {}
 
 
 ## Poziom rysunku: 0–5 jak poziom w epoce I, a wszystkie poziomy kolejnej epoki to jeden rysunek
@@ -111,12 +113,13 @@ static func _accent_of(img: Image, x: int, y: int, size: Vector2i) -> int:
 
 ## Rysuje z góry wszystkie całe (nieuszkodzone) warianty i place budowy (poziom 0), także przybudówki
 ## przy murze (#149), żeby budowanie nie przycinało gry.
-## Razem z teksturami rysuje ich cienie (#150), żeby pierwszy widok zamku nie przycinał.
+## Razem z teksturami rysuje ich cienie (#150) i podwórza (#667), żeby pierwszy widok zamku nie przycinał.
 func warm_up() -> void:
 	for kind in BuildingTypes.count():
 		# Fosa wodna (#446) stoi od poziomu 11, więc jej 16 masek nie rysuje się z góry (tylko wał, palisada i Pomost)
 		var masks := 16 if BuildingTypes.is_wall_line(kind) else 1
 		for level in range(0, BuildingTypes.MAX_LEVEL + 1):
+			ground(kind, level)
 			for mask in masks:
 				shadow(kind, level, BuildingTypes.State.INTACT, mask)
 			if kind == BuildingTypes.Kind.GATE:
@@ -124,6 +127,21 @@ func warm_up() -> void:
 			if BuildingArt.can_lean(kind) and level >= 1:
 				for lean in range(BuildingArt.Lean.NORTH, BuildingArt.Lean.WEST + 1):
 					shadow(kind, level, BuildingTypes.State.INTACT, 0, false, lean)
+
+
+## Podwórze budynku (#667): osobna warstwa ziemi pod cieniem i budynkiem, więc nie zmienia sylwetki, obrysu,
+## cienia ani stanów zniszczeń. Null, gdy budynek podwórza nie ma (BuildingArt.has_yard). Zależy tylko od rodzaju,
+## poziomu rysunku i obrysu w kratkach: zburzony budynek zostawia swoje podwórze.
+func ground(kind: int, level: int, lean: int = 0, cells: Vector2i = Vector2i.ZERO) -> ImageTexture:
+	var k := _key_of(kind, level, BuildingTypes.State.INTACT, 0, false, lean, cells)
+	if _grounds.has(k):
+		return _grounds[k]
+	var tex: ImageTexture = null
+	var lv := art_level(level, kind)
+	if BuildingArt.has_yard(kind, lv):
+		tex = ImageTexture.create_from_image(BuildingArt.yard_image(kind, lv, BuildingArt.footprint(kind, cells)))
+	_grounds[k] = tex
+	return tex
 
 
 func cached_count() -> int:
