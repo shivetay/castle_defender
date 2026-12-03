@@ -11,6 +11,29 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.10.0] - 2026-12-03
+
+### Dodane
+
+- Technologie jednostek epoki IV i podzakładki epok w drzewku badań (#656)
+- Kasztelan: prostszy panel z portretem, Poczta i Zamknij w rogach (#668)
+- HUD: młotek w kolumnie, Ustawienia w rogu, Buduj i Anuluj po lewej (#669)
+- Starsze jednostki nadal do szkolenia po odblokowaniu nowszych (#670)
+- Ekran tytułowy: ikony Google i Discord pod „Graj” (#671)
+- Widok władcy w ramce epoki: wstęga z imieniem i portret na tarczy herbowej (#695)
+- Ekran powitalny: oblężenie grodu nocą, z ruchomym niebem i ogniem (#704)
+
+### Zmienione
+
+- Skill do projektowania HUD-u w pixel arcie i ramki interfejsu z epoki (#674)
+- Zmiany wizualne bez testów logiki (#705)
+
+### Naprawione
+
+- HUD widoczny, gdy gra stoi na drugim monitorze (#660)
+- Wybór składu wyprawy przed atakiem: drugi oddział i balista do bitwy (#676)
+- Nowe budynki można stawiać od poziomu epoki zamku (#685)
+
 ## [0.9.0] - 2026-12-02
 
 ### Dodane
