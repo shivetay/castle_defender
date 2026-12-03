@@ -52,7 +52,11 @@ const PANEL_OUT := 4
 const REQ_LABEL := "Koszt:"
 const REQ_GAP := 6
 ## Kłódka zamiast licznika na kafelku jednostki, której nie da się szkolić (#673).
-const LOCK_IN := 2
+const LOCK_IN := 3
+## Licznik na kafelku jednostki: odstęp od prawej krawędzi, z dala od ciemnej listwy ramki (#673).
+const COUNT_IN := 4
+## Początek miejsca na nazwę na kafelku jednostki: za ikoną klasy (2 px odstępu, ikona 5 px, 2 px przerwy).
+const TILE_NAME_IN := 9
 ## Wcięcie tekstu szczegółów od granicy treści, z dala od ramki panelu (#673).
 const TEXT_IN := 3
 const NEW_SQUAD_LABEL := "Nowy"
@@ -867,20 +871,25 @@ func _draw_stock(view: Vector2) -> void:
 func _draw_tile(r: Rect2, unit: int, active: bool) -> void:
 	var available := recruitment.availability(unit, grid, research, age) == Recruitment.Result.OK
 	PixelUi.frame(self, r, PixelUi.theme_age, active, not available and not active)
-	var down := 1.0 if active else 0.0
 	var col: Color = Palette.INK if available or active else Palette.WOOD[2]
-	var icon_y := r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0) + down
+	var icon_y := r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)
 	PixelIcons.draw_unit_badge(self, Vector2(r.position.x + 2, icon_y), unit)
-	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0) + down
-	PixelFont.draw_text(self, Vector2(r.position.x + 9, text_y), UnitTypes.SHORT_NAMES[unit], col, available or active)
+	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
+	var name: String = UnitTypes.SHORT_NAMES[unit]
 	var army := recruitment.army_of(unit)
 	var training := recruitment.in_training(unit)
+	# nazwa wyśrodkowana między ikoną klasy a licznikiem albo kłódką (#673)
+	var name_left := r.position.x + TILE_NAME_IN
+	var name_right := r.end.x - LOCK_IN - PixelIcons.RES_SIZE - 1
 	if not available and army + training == 0:
-		var lock_y := r.position.y + floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0) + down
+		var lock_y := r.position.y + floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)
 		PixelIcons.draw_lock(self, Vector2(r.end.x - LOCK_IN - PixelIcons.RES_SIZE, lock_y))
-		return
-	var count := tile_count_text(army, training, PixelFont.text_width(UnitTypes.SHORT_NAMES[unit]), int(r.size.x) - 11)
-	PixelFont.draw_right(self, r.end.x - 2, text_y, count, Palette.VALID if available else col)
+	else:
+		var count := tile_count_text(army, training, PixelFont.text_width(name), int(r.size.x) - TILE_NAME_IN - COUNT_IN)
+		PixelFont.draw_right(self, r.end.x - COUNT_IN, text_y, count, Palette.VALID if available else col)
+		name_right = r.end.x - COUNT_IN - PixelFont.text_width(count) - 1
+	var name_x := maxf(name_left, name_left + floorf((name_right - name_left - PixelFont.text_width(name)) / 2.0))
+	PixelFont.draw_text(self, Vector2(name_x, text_y), name, col)
 
 
 func _draw_details() -> void:

@@ -86,12 +86,11 @@ static func frame(ci: CanvasItem, r: Rect2, age: int, active: bool = false, disa
 	ci.draw_rect(Rect2(inner.position, Vector2.ONE), c[3])
 
 
-## Przycisk w ramce epoki: napis z cieniem, wciśnięty przesuwa treść o 1 px w dół, nieaktywny ma
-## ciemne wypełnienie i przygaszony napis bez cienia.
+## Przycisk w ramce epoki: napis bez cienia, zawsze na środku (#673: cień i przesunięcie wciśniętego obciążały go
+## w dół). Wciśnięty albo wybrany ma zamienione listwy i ciemne tło, nieaktywny ciemne tło i przygaszony napis.
 static func framed_button(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool, disabled: bool) -> void:
 	frame(ci, r, age, active, disabled)
-	var at := r if not active else Rect2(r.position + Vector2(0, 1), r.size)
-	PixelFont.draw_centered(ci, at, label, Palette.WOOD[2] if disabled else Palette.INK, not disabled)
+	PixelFont.draw_centered(ci, r, label, Palette.WOOD[2] if disabled else Palette.INK)
 
 
 ## Przycisk z ikoną 12×12 (PixelIcons.HUD_MENU) w ramce epoki; liczba w plakietce przy lewym dolnym rogu,
@@ -135,7 +134,7 @@ static func tab(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool,
 		ci.draw_rect(Rect2(at.position.x + 1, at.position.y + 1, at.size.x - 2, 1), c[1])
 	if pressed:
 		at.position.y += 1
-	PixelFont.draw_centered(ci, at, label, Palette.INK if active else Palette.WOOD[3], active)
+	PixelFont.draw_centered(ci, at, label, Palette.INK if active else Palette.WOOD[3])
 
 
 ## Panel (karta, okienko) w ramce epoki: obrys, jasna i ciemna listwa, ciemne wnętrze DIM_PANEL,

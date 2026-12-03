@@ -432,9 +432,8 @@ func _draw() -> void:
 		# zablokowany: kłódka przy lewej krawędzi, napis wyśrodkowany w reszcie kafelka
 		var r := tiles[i]
 		PixelUi.frame(self, r, theme, on, not on)
-		var down := 1.0 if on else 0.0
-		PixelIcons.draw_lock(self, r.position + Vector2(LOCK_IN, floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0) + down))
-		var text := Rect2(r.position.x + LOCK_W, r.position.y + down, r.size.x - LOCK_W, r.size.y)
+		PixelIcons.draw_lock(self, r.position + Vector2(LOCK_IN, floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)))
+		var text := Rect2(r.position.x + LOCK_W, r.position.y, r.size.x - LOCK_W, r.size.y)
 		PixelFont.draw_centered(self, text, BuildingTypes.SHORT_NAMES[kinds[i]], Palette.INK if on else Palette.WOOD[2], on)
 	var box := detail_box(view, content_left, content_right)
 	PixelUi.panel(self, box, theme)
