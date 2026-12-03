@@ -39,9 +39,32 @@ func test_layout_fits_screen() -> bool:
 	assert_eq(TargetPicker.target_at((buttons[0] as Rect2).get_center(), VIEW, LEFT, RIGHT), T.BOTS, "Boty")
 	assert_eq(TargetPicker.target_at((buttons[1] as Rect2).get_center(), VIEW, LEFT, RIGHT), T.PLAN, "Planuj")
 	assert_eq(TargetPicker.target_at((buttons[2] as Rect2).get_center(), VIEW, LEFT, RIGHT), T.CLOSE, "Wróć")
-	var title_w := PixelFont.text_width(TargetPicker.TITLE)
+	var ribbon := PixelUi.ribbon_rect(TargetPicker.title_owner(LEFT, RIGHT), TargetPicker.TITLE, true)
+	assert_true(ribbon.position.x >= LEFT and ribbon.end.x <= RIGHT, "wstęga z tytułem w treści")
+	assert_true(ribbon.position.y >= Hud.BAR_H and ribbon.end.y <= TargetPicker.CARD_Y, "wstęga nad kartami")
+	var refresh := TargetPicker.refresh_rect(VIEW, LEFT)
+	var at := TargetPicker.status_pos(VIEW, RIGHT)
 	for s in TargetPicker.SEARCH_TEXTS + [TargetPicker.NO_PLAYERS_TEXT]:
-		assert_true(title_w + 6 + PixelFont.text_width(s) <= RIGHT - LEFT, "tytuł i stan mieszczą się: " + s)
+		var text := Rect2(at.x - PixelFont.text_width(s), at.y, PixelFont.text_width(s), PixelFont.LINE)
+		assert_true(text.position.x > refresh.end.x + 3, "stan obok Nowe: " + s)
+		assert_true(text.position.y >= refresh.position.y and text.end.y <= refresh.end.y, "stan w rzędzie Nowe: " + s)
+	return true
+
+
+## Karta w ramce epoki (#673): tarcza z portretem w środku ramki, tekst obok niej i pod nią.
+func test_card_frame_and_crest() -> bool:
+	var card := TargetPicker.card_rects(LEFT, RIGHT)[0]
+	var inner := card.grow(-PixelUi.PANEL_BORDER)
+	var crest := TargetPicker.crest_rect(card)
+	assert_true(inner.encloses(crest), "tarcza w ramce karty")
+	var portrait := Rect2(TargetPicker.portrait_pos(card), Vector2(PortraitArt.SIZE, PortraitArt.SIZE))
+	assert_true(crest.encloses(portrait), "portret na tarczy")
+	var w := int(card.size.x)
+	for line: Array in TargetPicker.card_lines(_player(), w):
+		var at := card.position + (line[0] as Vector2)
+		var box := Rect2(at, Vector2(PixelFont.text_width(line[1] as String), PixelFont.LINE))
+		assert_true(inner.encloses(box), "„%s” w ramce" % line[1])
+		assert_true(not box.intersects(crest), "„%s” obok tarczy" % line[1])
 	return true
 
 
@@ -183,8 +206,12 @@ func test_refresh_button_layout() -> bool:
 	for open: bool in [false, true]:
 		assert_eq(TargetPicker.target_at(r.get_center(), VIEW, LEFT, RIGHT, open), T.REFRESH, "dotyk Nowe")
 	for n in [0, 5, 50]:
-		var label := TargetPicker.refresh_label(TargetRefresh.cost_for(n))
-		assert_true(PixelFont.text_width(label) + 4 <= Hud.BUTTON_SIZE.x, "„%s” mieści się" % label)
+		var cost := TargetRefresh.cost_for(n)
+		var label := PixelUi.cost_button_label(TargetPicker.REFRESH_LABEL, cost, Hud.BUTTON_SIZE.x)
+		assert_true(PixelUi.cost_button_width(label, cost) + 4 <= Hud.BUTTON_SIZE.x,
+				"„%s” z monetą mieści się" % TargetPicker.refresh_label(cost))
+	assert_eq(PixelUi.cost_button_label(TargetPicker.REFRESH_LABEL, TargetRefresh.cost_for(0), Hud.BUTTON_SIZE.x),
+			TargetPicker.REFRESH_LABEL, "pierwsze losowanie z napisem")
 	return true
 
 
@@ -232,4 +259,21 @@ func test_refresh_flow() -> bool:
 	p.open(0, true)
 	assert_true(not p.is_refreshing(), "ponowne otwarcie kasuje odświeżanie")
 	p.free()
+	return true
+
+
+## Ikony przycisków akcji (#673): Zwiad, Planuj, Wróć i Kampania mają ikony 12×12 z LEGEND i mieszczą się
+## w przycisku z ramką; nazwa w dymku.
+func test_action_icons() -> bool:
+	assert_eq(PixelIcons.ACTION.size(), 4, "cztery ikony akcji")
+	for icon: Array in PixelIcons.ACTION:
+		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
+		for row: String in icon:
+			assert_eq(row.length(), PixelIcons.HUD_MENU_SIZE, "12 pikseli w wierszu")
+			for ch in row:
+				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w LEGEND" % ch)
+	var r := TargetPicker.plan_rect(VIEW, RIGHT)
+	var at := PixelUi.icon_pos(r, PixelIcons.HUD_MENU_SIZE)
+	assert_true(r.grow(-2).encloses(Rect2(at, Vector2.ONE * PixelIcons.HUD_MENU_SIZE)), "ikona w ramce")
+	assert_eq(BotPicker.TITLE, TargetPicker.BOTS_LABEL, "wstęga listy jak przycisk")
 	return true

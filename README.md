@@ -697,7 +697,7 @@ w sekcji „Następny etap”.
     (załoga i umocnienia, `Strength.bot_defense`), u gracza „Siła ?”, dopóki serwer jej nie poda (#293).
     Szacowanego łupu karta już nie pokazuje. Graczy dobiera serwer; brakujące karty, a bez sieci wszystkie,
     zajmują boty: bieżący cel kampanii, potem zdobyte zamki, a nowy gracz dostaje kolejne z listy.
-    Boty otwiera pełną listę zamków epoki (niżej), Planuj plan ataku na bocie. Planuj na karcie gracza
+    Kampania (dawniej Boty) otwiera pełną listę zamków epoki (niżej), Planuj plan ataku na bocie. Planuj na karcie gracza
     (#240, `scripts/battle/player_castle.gd`) zaczyna atak na serwerze (`start_attack`) i otwiera plan
     na kopii jego zamku i obrony z chwili startu; bitwa idzie z seedem z serwera, a łup trafia do magazynu
     dopiero z odpowiedzi `finish_attack` (przy odrzuceniu albo braku sieci po 4 próbach wynik jest bez łupu).
@@ -960,6 +960,11 @@ w sekcji „Następny etap”.
   serwer (`private.castle_build_bonus`, doliczane do kredytu czasu budowy przy najbliższym zapisie zamku).
   Kolejność wdrożenia: migracja `shop_bundles_speedup`, nowa wersja `shop_claim`, panel admina z nowymi typami;
   `min_code` bez zmian, bo starszy klient pomija oferty nowych typów.
+- **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
+  zboża, skrzynia skarbu, skrzynka, dzban, flakon, tobołek, kłoda drewna, blok kamienia). Admin wybiera
+  opcjonalną ikonę grupy (przed nazwą na wstędze) i oferty (w rogu karty); bez ikony karta wygląda jak dotąd.
+  Kolejność wdrożenia: migracja `shop_icons`, potem panel admina z wyborem ikony (podgląd z
+  `tools/shop_icons.json`); `min_code` bez zmian, bo klient pomija nieznany klucz i brak kolumn.
 - **Poczta władcy** (#411, #422, ADR 0025): w panelu władcy przycisk Poczta, a przy portrecie mały zwój, gdy
   są nowe wiadomości albo nagrody. Skrzynka (do 30 najnowszych, tylko online) pokazuje ogłoszenia i nagrody
   z panelu admina. Odbierz przyznaje serwer w całości albo wcale (`mail_claim`, „Zwolnij miejsce w magazynie”),

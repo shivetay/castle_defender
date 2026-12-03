@@ -1620,7 +1620,7 @@ func _on_targets_refresh() -> void:
 ## Wynik szukania celów. Przy płatnym odświeżeniu (#313) udane szukanie pobiera złoto, a nieudane
 ## (albo złoto, które w międzyczasie zniknęło) zostawia starą listę bez opłaty.
 func _on_targets_found(players: Array[TargetSearch.Target], ok: bool, limited: bool) -> void:
-	# panel ukryty w trakcie odświeżenia (Boty, Planuj): odpowiedź przepada bez opłaty
+	# panel ukryty w trakcie odświeżenia (Kampania, Planuj): odpowiedź przepada bez opłaty
 	if target_picker.is_refreshing() and not target_picker.visible:
 		target_picker.cancel_refresh()
 		return
@@ -1808,7 +1808,7 @@ func _on_scout_reports(rows: Array[Dictionary], ok: bool) -> void:
 			_refresh_scout_lines()
 
 
-## Boty (ekran 3 celów): pełna lista zamków-botów, 20 na epokę (#26, #230).
+## Kampania (ekran 3 celów): pełna lista zamków-botów, 20 na epokę (#26, #230).
 func _open_bot_list() -> void:
 	target_picker.visible = false
 	bot_picker.open(bots_beaten, attack_target, grid.age())

@@ -130,11 +130,11 @@ func test_defender_castle_is_intact_after_battle() -> bool:
 	return true
 
 
-## Okno wyniku mieści się na 320×180, a linie mieszczą się w oknie.
+## Okno wyniku mieści się na 320×180, a wiersze mieszczą się w oknie (#673: pasek, kafelki celów, wiersze).
 func test_panel_layout() -> bool:
 	var p := ResultPanel.panel_rect(VIEW)
 	assert_true(p.position.x >= Hud.CORNER_INSET and p.end.x <= VIEW.x - Hud.CORNER_INSET, "okno w poziomie")
-	assert_true(p.position.y >= 0 and p.end.y <= VIEW.y, "okno w pionie")
+	assert_true(p.position.y - PixelUi.RIBBON_RISE >= 0 and p.end.y <= VIEW.y, "okno ze wstęgą w pionie")
 	var c := ResultPanel.close_rect(VIEW)
 	assert_true(p.encloses(c) and c.size.x >= 12 and c.size.y >= 12, "Dalej w oknie, cel ≥ 12×12")
 	var r := BattleResult.new()
@@ -142,28 +142,62 @@ func test_panel_layout() -> bool:
 	r.stars = [true, true, true]
 	r.won = true
 	var got: Array[int] = [9999, 9999, 9999, 999]
-	var lines := ResultPanel.lines(r, got, 99, "Odblokowany: 20. %s" % BotRoster.NAMES[19])
-	var bottom := p.position.y + 30 + lines.size() * (PixelFont.LINE + 2)
-	assert_true(bottom <= c.position.y, "linie nad przyciskiem (%d)" % int(bottom))
+	var lines := ResultPanel.lines(r, got, 99, "Odblokowany: 20. %s" % BotRoster.NAMES[19], false,
+			"Atak ze zwiadem (100%)", 99)
+	assert_eq(lines.size(), ResultPanel.MAX_LINES, "najdłuższy raport: zwiad, łup, straty, odblokowanie")
+	var bottom := p.position.y + ResultPanel.LINES_Y + lines.size() * ResultPanel.LINE_STEP
+	assert_true(bottom <= c.position.y, "wiersze nad przyciskiem (%d)" % int(bottom))
 	for line: Array in lines:
-		assert_true(PixelFont.text_width(line[0] as String) <= p.size.x - 8, "„%s” mieści się" % line[0])
+		assert_true(ResultPanel.line_width(line) <= ResultPanel.TEXT_W, "„%s” mieści się" % ResultPanel.line_text(line))
 	return true
 
 
-## Cele w oknie wyniku to skrzyżowane miecze, nie gwiazdki (#580): wzór ma stały rozmiar, mieści się
-## między tytułem a liniami, a dwa miecze są lustrzanym odbiciem (krzyżują się na środku).
-func test_panel_swords() -> bool:
-	var consts: Dictionary = (ResultPanel as Script).get_script_constant_map()
-	assert_true(not consts.has("STAR"), "bez wzoru gwiazdki")
-	assert_eq(ResultPanel.SWORDS.size(), ResultPanel.SWORDS_H, "wysokość wzoru")
-	assert_true(ResultPanel.ICON_Y + ResultPanel.SWORDS_H <= ResultPanel.LINES_Y, "miecze nad liniami tekstu")
-	assert_true(ResultPanel.ICON_Y >= ResultPanel.TITLE_Y + PixelFont.LINE, "miecze pod tytułem")
-	var mid := ResultPanel.SWORDS_W / 2
-	for row: String in ResultPanel.SWORDS:
-		assert_eq(row.length(), ResultPanel.SWORDS_W, "szerokość wiersza")
-		assert_eq(row, row.reverse(), "drugi miecz to lustro pierwszego")
-	assert_eq(ResultPanel.SWORDS[ResultPanel.SWORDS_H / 2][mid], "#", "ostrza krzyżują się na środku")
-	assert_eq(ResultPanel.SWORDS[0][0], "#", "czubek ostrza w rogu")
-	var p := ResultPanel.panel_rect(VIEW)
-	assert_true(3 * ResultPanel.SWORDS_W + 2 * ResultPanel.SWORDS_GAP <= p.size.x - 8, "3 ikony w oknie")
+## Pasek zniszczeń i 3 kafelki celów stoją między wstęgą a listwą, w oknie i bez nakładania (#673).
+func test_panel_bar_and_goals() -> bool:
+	var p := ResultPanel.panel_rect(VIEW, 1)
+	var bar := ResultPanel.bar_rect(p)
+	assert_true(p.encloses(bar), "pasek w oknie")
+	assert_true(bar.position.y >= p.position.y + ResultPanel.RESULT_Y + PixelFont.LINE, "pasek pod linią wyniku")
+	var r := BattleResult.new()
+	r.percent = 100
+	assert_true(PixelFont.text_width(ResultPanel.destruction_text(r)) <= bar.size.x - 4, "procent w pasku")
+	assert_eq(ResultPanel.bar_fill(bar, 0).size.x, 0.0, "0%: pusty pasek")
+	assert_eq(ResultPanel.bar_fill(bar, 100).size.x, bar.size.x - 4, "100%: pełny pasek w ramce")
+	assert_true(ResultPanel.bar_fill(bar, 50).size.x < ResultPanel.bar_fill(bar, 51).size.x + 1, "rośnie z procentem")
+	var prev := Rect2()
+	for i in 3:
+		var g := ResultPanel.goal_rect(p, i)
+		assert_true(p.encloses(g), "kafelek %d w oknie" % i)
+		assert_true(g.position.y >= bar.end.y, "kafelek %d pod paskiem" % i)
+		assert_true(g.end.y <= p.position.y + ResultPanel.RULE_Y, "kafelek %d nad listwą" % i)
+		assert_true(PixelFont.text_width(BattleResult.STAR_NAMES[i]) <= g.size.x - 4, "nazwa celu %d w kafelku" % i)
+		if i > 0:
+			assert_true(g.position.x > prev.end.x, "kafelki %d i %d się nie stykają" % [i - 1, i])
+		prev = g
+	assert_true(ResultPanel.RULE_Y + 2 <= ResultPanel.LINES_Y, "listwa nad wierszami")
+	assert_true(not ((ResultPanel as Script).get_script_constant_map() as Dictionary).has("SWORDS"),
+			"bez skrzyżowanych mieczy (#580), cele to kafelki")
+	return true
+
+
+## Wiersze raportu: łup zawsze, puste wiersze znikają, polegli i ranni w jednym wierszu, ikona mapy tylko przy
+## odblokowanym zamku.
+func test_panel_rows() -> bool:
+	var r := BattleResult.new()
+	var none: Array[int] = [0, 0, 0, 0]
+	var short := ResultPanel.lines(r, none, 0, "")
+	assert_eq(short.size(), 1, "sam łup")
+	assert_eq(ResultPanel.line_text(short[0]), "Łup: brak", "pusty łup")
+	var both := ResultPanel.lines(r, none, 4, "", false, "", 2)
+	assert_eq(both.size(), 2, "polegli i ranni w jednym wierszu")
+	assert_eq(ResultPanel.line_text(both[1]), "Polegli: 4  Ranni wrócili: 2", "dwie części")
+	assert_eq(((both[1][1] as Array)[0] as Array)[1], Palette.ACCENT, "polegli na czerwono")
+	assert_eq(((both[1][1] as Array)[1] as Array)[1], Palette.VALID, "ranni na zielono")
+	var unlock := ResultPanel.lines(r, none, 0, BotPicker.unlock_text(3))
+	assert_eq(int(unlock[1][0]), PixelIcons.ACTION_MAP, "odblokowanie z mapą kampanii")
+	var note := ResultPanel.lines(r, none, 0, VerifyWait.BOT_PENDING_NOTE)
+	assert_eq(int(note[1][0]), -1, "notka kronikarza bez mapy")
+	assert_eq(int(ResultPanel.lines(r, none, 0, BotPicker.unlock_text(3), true)[1][0]), -1, "u obrońcy bez mapy")
+	r.won = true
+	assert_true(ResultPanel.good_for(r, false) and not ResultPanel.good_for(r, true), "wygrana atakującego")
 	return true

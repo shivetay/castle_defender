@@ -220,27 +220,33 @@ func test_picker_layout() -> bool:
 		var t := tabs[age]
 		assert_true(t.size.x >= 12 and t.size.y >= 12, "zakładka ≥ 12×12")
 		assert_true(t.end.x <= b.y and t.end.y <= BotPicker.GRID_Y, "zakładka nad siatką")
-		assert_true(t.position.x > b.x + PixelFont.text_width(BotPicker.TITLE), "zakładka obok tytułu")
+		var box := BotPicker.panel_rect(VIEW, b.x, b.y)
+		assert_true(not t.intersects(PixelUi.ribbon_rect(box, BotPicker.TITLE, true)), "zakładka obok wstęgi")
+		assert_eq(t.end.y, box.position.y, "zakładka stoi na panelu")
+		assert_true(t.end.x <= box.end.x - PixelUi.PANEL_BORDER, "zakładka przed rogiem panelu")
 		assert_eq(BotPicker.target_at(t.get_center(), VIEW, b.x, b.y), BotPicker.Target.TAB + age, "zakładka %d" % age)
 	for age in tabs.size() - 1:
 		assert_true(tabs[age].end.x < tabs[age + 1].position.x, "zakładki osobno")
 	assert_true(BotPicker.target_at(tabs[-1].get_center(), VIEW, b.x, b.y) < BotPicker.Target.TILE, "zakładki przed kafelkami")
+	var inner := BotPicker.panel_rect(VIEW, b.x, b.y).grow(-PixelUi.PANEL_BORDER)
+	var title := PixelUi.ribbon_rect(BotPicker.panel_rect(VIEW, b.x, b.y), BotPicker.TITLE, true)
 	for r in tiles:
 		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel ≥ 12×12")
-		assert_true(r.position.x >= b.x and r.end.x <= b.y, "w poziomie")
-	assert_true(tiles[-1].end.y < BotPicker.DETAIL_Y, "siatka nad opisem")
+		assert_true(inner.encloses(r), "kafelek w ramce panelu")
+		assert_true(r.position.y >= title.end.y, "kafelek pod wstęgą")
+	assert_true(tiles[-1].end.y < BotPicker.RULE_Y and BotPicker.RULE_Y + 2 <= BotPicker.DETAIL_Y, "siatka, listwa, opis")
 	assert_eq(BotPicker.target_at(tiles[7].get_center(), VIEW, b.x, b.y),
 			BotPicker.Target.TILE + 7, "kafelek 8")
 	assert_eq(BotPicker.target_at(BotPicker.plan_rect(VIEW, b.y).get_center(), VIEW, b.x, b.y),
 			BotPicker.Target.PLAN, "Planuj")
 	assert_eq(BotPicker.target_at(BotPicker.close_rect(VIEW, b.y).get_center(), VIEW, b.x, b.y),
 			BotPicker.Target.CLOSE, "Wróć")
-	var width := int(b.y - b.x)
+	var width := BotPicker.detail_width(b.x, b.y)
 	for i in BotRoster.COUNT:
 		var lines := BotPicker.detail_lines(i, 3, width)
 		assert_true(lines.size() <= 4, "%d: najwyżej 4 linie" % i)
-		var bottom := BotPicker.DETAIL_Y + lines.size() * (PixelFont.LINE + 1)
-		assert_true(bottom <= BotPicker.plan_rect(VIEW, b.y).position.y, "%d: opis nad przyciskami" % i)
+		var bottom := BotPicker.DETAIL_Y + lines.size() * (PixelFont.LINE + 1) - 1
+		assert_true(bottom <= inner.end.y, "%d: opis w ramce panelu" % i)
 		for line: Array in lines:
 			assert_true(PixelFont.text_width(line[0] as String) <= width, "„%s” mieści się" % line[0])
 	assert_eq((BotPicker.detail_lines(9, 3, width)[-1] as Array)[0], BotPicker.LOCKED_TEXT, "zablokowany ma podpowiedź")

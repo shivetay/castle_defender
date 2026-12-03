@@ -1,27 +1,34 @@
 class_name RulerPanel
 extends Node2D
-## Władca (#32, #308, #658) po dotknięciu portretu w HUD-zie, na przyciemnionym zamku: imię i portret władcy
-## (2×), gracz i zamek, perk wrodzony (tylko gdy władca go ma) i perk z badań, który teraz działa: jego nazwa
-## i opis premii (bez perka nic). Perka nie wybiera się tu: odblokowuje go badanie
-## (RulerPerks), a linie i zamianę widać w Badaniach. Dotyk obsługują Poczta (#411) ze zwojem w prawym górnym
-## rogu (z czerwoną kropką, gdy są nowe wiadomości) i Zamknij z X w prawym dolnym rogu.
+## Władca (#32, #308, #658) po dotknięciu portretu w HUD-zie: okienko w ramce epoki jak InfoPopup (#673),
+## na wstędze imię władcy, pod nią portret (2×) na tarczy herbowej, gracz i zamek, perk wrodzony (tylko gdy władca go ma),
+## a pod listwą perk z badań, który teraz działa: jego nazwa i opis premii (bez perka nic). Perka nie wybiera
+## się tu: odblokowuje go badanie (RulerPerks), a linie i zamianę widać w Badaniach. Dotyk obsługują Poczta
+## (#411) ze zwojem w lewym górnym rogu okienka (z kropką alertu, gdy są nowe wiadomości) i Zamknij z X
+## w prawym górnym rogu okienka.
 
 signal closed
 signal mail_pressed
 
 enum Target { NONE = -1, CLOSE = 100, MAIL = 101 }
 
-## Przyciski-ikony w rogach: cel dotyku 14×14 px, co najmniej 12 px od krawędzi ekranu.
+## Przyciski-ikony w górnych rogach okienka (#673): cel dotyku 14×14 px, ICON_INSET px od wewnętrznej
+## krawędzi ramki.
 const ICON_BUTTON := Vector2(14, 14)
-const EDGE := 12
-## Odstęp Zamknij od dolnego paska HUD-u.
-const BAR_GAP := 4
-const TOP := 6
-## Portret władcy w skali 2× pod imieniem.
+const ICON_INSET := 2
+## Okienko jak InfoPopup (#673): ta sama szerokość i margines treści od ramki.
+const WIDTH := InfoPopup.WIDTH
+const PAD := InfoPopup.PAD
+const TEXT_W := WIDTH - 2 * PAD
+## Portret władcy w skali 2× na tarczy herbowej (PixelUi.crest): PORTRAIT_INSET px od jej górnej krawędzi
+## i boków, a pod portretem ostro zakończony dół tarczy.
 const PORTRAIT_SCALE := 2
-const PORTRAIT_Y := 22
-const TEXT_W := 248
-const LINE_H := 8
+const PORTRAIT_INSET := 4
+const CREST_SIZE := Vector2(PortraitArt.SIZE * PORTRAIT_SCALE + 2 * PORTRAIT_INSET, 64)
+## Odstęp tekstu od ramki portretu i odstępy wokół listwy nad perkiem z badań.
+const GAP := 4
+const RULE_GAP := 3
+const LINE_H := PixelFont.LINE
 
 var ruler_id := Rulers.DEFAULT
 var ruler_name := ""
@@ -52,25 +59,52 @@ func close() -> void:
 	closed.emit()
 
 
-## Poczta (#411, #658): zwój w prawym górnym rogu.
-static func mail_rect(view: Vector2) -> Rect2:
-	return Rect2(Vector2(view.x - EDGE - ICON_BUTTON.x, TOP), ICON_BUTTON)
+## Poczta (#411, #658): zwój w lewym górnym rogu okienka `box`.
+static func mail_rect(box: Rect2) -> Rect2:
+	var inner := box.grow(-PixelUi.PANEL_BORDER - ICON_INSET)
+	return Rect2(inner.position, ICON_BUTTON)
 
 
-## Zamknij (#658): X w prawym dolnym rogu, nad dolnym paskiem HUD-u.
-static func close_rect(view: Vector2) -> Rect2:
-	var bottom := Hud.backdrop_rect(view).end.y - BAR_GAP
-	return Rect2(Vector2(view.x - EDGE - ICON_BUTTON.x, bottom - ICON_BUTTON.y), ICON_BUTTON)
+## Zamknij (#658): X w prawym górnym rogu okienka `box`.
+static func close_rect(box: Rect2) -> Rect2:
+	var inner := box.grow(-PixelUi.PANEL_BORDER - ICON_INSET)
+	return Rect2(Vector2(inner.end.x - ICON_BUTTON.x, inner.position.y), ICON_BUTTON)
 
 
-static func portrait_rect(view: Vector2) -> Rect2:
-	var side := PortraitArt.SIZE * PORTRAIT_SCALE
-	return Rect2(floorf(view.x / 2.0) - float(side) / 2.0, PORTRAIT_Y, side, side)
+## Okienko z `head` liniami pod portretem i `perk` liniami perka z badań (0, gdy perka nie ma), wyśrodkowane
+## nad dolnym paskiem HUD-u.
+static func box_rect(view: Vector2, head: int, perk: int) -> Rect2:
+	var h := PAD + int(CREST_SIZE.y) + GAP + head * LINE_H + PAD
+	if perk > 0:
+		h += 2 * RULE_GAP + 2 + perk * LINE_H
+	var area := Hud.backdrop_rect(view)
+	return Rect2(floorf((view.x - WIDTH) / 2.0), floorf(area.position.y + (area.size.y - h) / 2.0), WIDTH, h)
+
+
+## Tarcza herbowa u góry okienka `box`, pod wstęgą z imieniem.
+static func crest_rect(box: Rect2) -> Rect2:
+	return Rect2(floorf(box.get_center().x - CREST_SIZE.x / 2.0), box.position.y + PAD, CREST_SIZE.x, CREST_SIZE.y)
+
+
+## Portret 2× w górnej, prostej części tarczy.
+static func portrait_rect(box: Rect2) -> Rect2:
+	var side := float(PortraitArt.SIZE * PORTRAIT_SCALE)
+	return Rect2(crest_rect(box).position + Vector2(PORTRAIT_INSET, PORTRAIT_INSET), Vector2(side, side))
 
 
 ## Pierwsza linia tekstu pod portretem.
-static func text_top(view: Vector2) -> float:
-	return portrait_rect(view).end.y + 4
+static func text_top(box: Rect2) -> float:
+	return crest_rect(box).end.y + GAP
+
+
+## Wysokość listwy nad perkiem z badań (pod `head` liniami).
+static func rule_y(box: Rect2, head: int) -> float:
+	return text_top(box) + head * LINE_H + RULE_GAP
+
+
+## Pierwsza linia perka z badań.
+static func perk_top(box: Rect2, head: int) -> float:
+	return rule_y(box, head) + 2 + RULE_GAP
 
 
 ## Nazwa perka z technologii, który działa w zamku z epoki `castle_age`; pusta, gdy perka jeszcze nie ma.
@@ -85,12 +119,17 @@ static func effect_line(r: Research, castle_age: int) -> String:
 	return RulerPerks.DESC[p] if RulerPerks.is_known(p) else ""
 
 
-## Linie pod portretem: [tekst, kolor]. Gracz i zamek, perk wrodzony (gdy jest) oraz nazwa i opis perka z badań
-## (gdy jest).
-static func info_lines(line: String, innate: String, r: Research, castle_age: int) -> Array[Array]:
+## Linie pod portretem: [tekst, kolor]. Gracz i zamek oraz perk wrodzony (gdy władca go ma).
+static func head_lines(line: String, innate: String) -> Array[Array]:
 	var out: Array[Array] = [[line, Palette.THATCH[2]]]
 	if not innate.is_empty():
 		out.append([innate, Palette.INK])
+	return out
+
+
+## Linie pod listwą: nazwa i opis premii perka z badań; puste, gdy perka jeszcze nie ma.
+static func perk_lines(r: Research, castle_age: int) -> Array[Array]:
+	var out: Array[Array] = []
 	var tech := tech_name(r, castle_age)
 	if not tech.is_empty():
 		out.append([tech, Palette.THATCH[2]])
@@ -98,10 +137,23 @@ static func info_lines(line: String, innate: String, r: Research, castle_age: in
 	return out
 
 
+## Wszystkie linie okienka po kolei: head_lines, a pod nimi perk_lines.
+static func info_lines(line: String, innate: String, r: Research, castle_age: int) -> Array[Array]:
+	var out := head_lines(line, innate)
+	out.append_array(perk_lines(r, castle_age))
+	return out
+
+
+## Okienko dla obecnych linii władcy na ekranie `view`.
+func box_for(view: Vector2) -> Rect2:
+	return box_rect(view, head_lines(player_line, innate_text).size(), perk_lines(research, age).size())
+
+
 func target_at(p: Vector2, view: Vector2) -> int:
-	if close_rect(view).has_point(p):
+	var box := box_for(view)
+	if close_rect(box).has_point(p):
 		return Target.CLOSE
-	if mail_rect(view).has_point(p):
+	if mail_rect(box).has_point(p):
 		return Target.MAIL
 	return Target.NONE
 
@@ -145,29 +197,36 @@ func _draw() -> void:
 	if research == null:
 		return
 	var view := get_viewport_rect().size
-	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
-	PixelFont.draw_centered(self, Rect2(0, 8, view.x, 10), ruler_name.to_upper(), Palette.THATCH[2])
-	PixelUi.divider(self, floorf(view.x / 2.0), 19)
-	draw_texture_rect(PortraitArt.ruler_texture(ruler_id), portrait_rect(view), false)
-	var y := text_top(view)
-	for entry: Array in info_lines(player_line, innate_text, research, age):
-		var text := PixelFont._fit(str(entry[0]), TEXT_W)
-		var col: Color = entry[1]
-		PixelFont.draw_centered(self, Rect2(0, y, view.x, LINE_H), text, col)
-		y += LINE_H
-	var mail := mail_rect(view)
+	var head := head_lines(player_line, innate_text)
+	var perk := perk_lines(research, age)
+	var box := box_rect(view, head.size(), perk.size())
+	PixelUi.popup(self, view, box, ruler_name)
+	PixelUi.crest(self, crest_rect(box), PixelUi.theme_age)
+	draw_texture_rect(PortraitArt.ruler_texture(ruler_id), portrait_rect(box), false)
+	_draw_lines(box, head, text_top(box))
+	if not perk.is_empty():
+		var inner := box.grow(-PAD)
+		PixelUi.divider_line(self, inner.position.x, inner.end.x, rule_y(box, head.size()))
+		_draw_lines(box, perk, perk_top(box, head.size()))
+	var mail := mail_rect(box)
 	Hud.paint_button(self, mail, "", _pressed == Target.MAIL, false)
-	PixelIcons.draw_scroll(self, mail.position + ((ICON_BUTTON - Vector2.ONE * PixelIcons.SIZE) / 2.0).floor())
+	PixelIcons.draw_scroll(self, PixelUi.icon_pos(mail, PixelIcons.SIZE))
 	if mail_news:
-		draw_rect(Rect2(mail.end.x - 4, mail.position.y + 1, 3, 3), Palette.ACCENT)
-	var close_r := close_rect(view)
+		PixelUi.alert_dot(self, mail)
+	var close_r := close_rect(box)
 	Hud.paint_button(self, close_r, "", _pressed == Target.CLOSE, false)
 	_draw_cross(close_r)
 
 
+func _draw_lines(box: Rect2, lines: Array[Array], top: float) -> void:
+	var y := top
+	for entry: Array in lines:
+		var col: Color = entry[1]
+		PixelFont.draw_centered(self, Rect2(box.position.x, y, box.size.x, LINE_H), PixelFont._fit(str(entry[0]), TEXT_W),
+				col)
+		y += LINE_H
+
+
 ## Pikselowy X 7×7 na środku przycisku Zamknij.
 func _draw_cross(r: Rect2) -> void:
-	var at := (r.position + (r.size - Vector2(7, 7)) / 2.0).floor()
-	for i in 7:
-		draw_rect(Rect2(at + Vector2(i, i), Vector2.ONE), Palette.INK)
-		draw_rect(Rect2(at + Vector2(6 - i, i), Vector2.ONE), Palette.INK)
+	PixelUi.close_cross(self, r)

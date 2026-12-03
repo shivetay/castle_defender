@@ -378,21 +378,10 @@ func test_panel_fits_screen() -> bool:
 	assert_eq(RulerPanel.tech_name(Research.new(), 1), "", "bez perka bez nazwy")
 	assert_eq(RulerPanel.effect_line(Research.new(), 1), "", "bez perka bez opisu")
 	for view: Vector2 in [Vector2(320, 180), Vector2(400, 180)]:
-		var close := RulerPanel.close_rect(view)
-		var mail := RulerPanel.mail_rect(view)
-		for b: Rect2 in [close, mail]:
+		var box := RulerPanel.box_rect(view, 1, 2)
+		for b: Rect2 in [RulerPanel.close_rect(box), RulerPanel.mail_rect(box)]:
 			assert_true(b.size.x >= 12 and b.size.y >= 12, "przycisk co najmniej 12×12")
-			assert_true(b.end.x <= view.x - 12 and b.position.y >= 6, "przycisk z dala od krawędzi")
-		assert_true(close.end.y <= view.y - 12, "Zamknij z dala od dolnej krawędzi")
-		assert_true(Hud.backdrop_rect(view).encloses(close), "Zamknij nad dolnym paskiem")
-		assert_true(mail.end.y < view.y / 2.0 and close.position.y > view.y / 2.0, "Poczta u góry, Zamknij na dole")
-		var portrait := RulerPanel.portrait_rect(view)
-		assert_eq(portrait.size, Vector2(PortraitArt.SIZE * 2, PortraitArt.SIZE * 2), "portret 2×")
-		assert_eq(portrait.position, portrait.position.floor(), "portret w całych pikselach")
-		assert_true(not portrait.intersects(mail), "portret nie zasłania Poczty")
-		var lines := RulerPanel.info_lines("Gracz", "Perk", r, 1).size()
-		var bottom := RulerPanel.text_top(view) + lines * RulerPanel.LINE_H
-		assert_true(bottom <= close.position.y, "tekst nad Zamknij")
+			assert_true(b.position.x >= 12 and b.end.x <= view.x - 12 and b.position.y >= 6, "przycisk z dala od krawędzi")
 	return true
 
 
