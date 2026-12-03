@@ -80,6 +80,11 @@ oddziałów. Bitwa trwa 180 s (`BattleConfig.TIME_LIMIT_S`), a strzały obrońcy
 - Ryzyko dominacji ataku ograniczają pułap 2 fal, wejście z punktu startu, stały czas bitwy, straty rezerw
   i utrzymanie. Liczby koryguje się po pomiarze.
 - Trzecia fala i planowanie osobno dla każdej fali to osobne decyzje.
+- Doprecyzowanie przy wdrożeniu (#691): rezerwa, która nie weszła na pole, nie unosi łupu (`Battle.carriers`),
+  a worker weryfikacji oddaje `fielded`, więc serwer liczy łup tylko z oddziałów, które walczyły. Plan z rozkazem
+  dla rezerwy (oddział, eskorta albo „po oddziale” spoza 1. fali) serwer odrzuca. Fale wymagają `sim_version`
+  ≥ 1001 (wydanie ≥ 0.10.1). Napis rezerwy na ekranie planu skraca się, gdy kafelków jest dużo
+  („Rezerwa: M” w epoce III, „Rez. M” od IV).
 
 ## Dotknięte notatki
 
