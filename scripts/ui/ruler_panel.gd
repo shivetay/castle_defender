@@ -145,9 +145,9 @@ func _draw() -> void:
 	if research == null:
 		return
 	var view := get_viewport_rect().size
-	draw_rect(Hud.backdrop_rect(view), Color(Palette.SHADOW, 0.85))
+	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
 	PixelFont.draw_centered(self, Rect2(0, 8, view.x, 10), ruler_name.to_upper(), Palette.THATCH[2])
-	draw_rect(Rect2(floorf(view.x / 2.0) - 30, 19, 60, 1), Palette.WOOD[2])
+	PixelUi.divider(self, floorf(view.x / 2.0), 19)
 	draw_texture_rect(PortraitArt.ruler_texture(ruler_id), portrait_rect(view), false)
 	var y := text_top(view)
 	for entry: Array in info_lines(player_line, innate_text, research, age):

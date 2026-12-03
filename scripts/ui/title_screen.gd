@@ -126,7 +126,7 @@ func _draw() -> void:
 	if account_linked:
 		var g := rects[1]
 		var mark := Rect2(g.end.x - 6, g.position.y - 1, 7, 7)
-		draw_rect(mark, Color(Palette.SHADOW, 0.85))
+		draw_rect(mark, Color(Palette.SHADOW, PixelUi.DIM_CARD))
 		BrandIcons.draw(self, mark.position + Vector2(1, 1), BrandIcons.Icon.CHECK)
 	if not hint.is_empty():
 		PixelFont.draw_centered(self, Rect2(0, rects[0].position.y - 11, view.x, 10), hint, Palette.INK, true)

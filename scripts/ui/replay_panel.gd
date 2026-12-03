@@ -190,11 +190,8 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, view), Color(Palette.SHADOW, 0.6))
 	var p := panel_rect(view)
-	draw_rect(p, Color(Palette.SHADOW, 0.95))
-	CastleView.draw_frame(self, Rect2i(p), Palette.WOOD[2])
-	PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 5, p.size.x, 10), TITLE, Palette.THATCH[2])
+	PixelUi.popup(self, view, p, TITLE, PixelIcons.BATTLE_SHIELD)
 	var status := status_text(state, reports.size())
 	if not status.is_empty():
 		PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 50, p.size.x, 10), status, Palette.INK)

@@ -1052,6 +1052,7 @@ func _tick() -> void:
 	hud.research_text = "" if not research.is_busy() else "Bad. %s" % Hud.format_time(research.remaining_ms(now))
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
 	hud.age = Ages.of_level(grid.manor_level())
+	PixelUi.theme_age = hud.age
 	if not queue.orders.is_empty():
 		hud.queue_text = Hud.format_time(queue.remaining_ms(queue.orders[0].building_id, now))
 		if queue.orders.size() > 1:
@@ -1820,7 +1821,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	planner.open(bot, attack_plan, army, grid.age(), intel)
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
 	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
-	attack_panel.scout_note = Scouting.plan_note(intel, rep)
+	attack_panel.scout_note = Scouting.plan_short(intel, rep)
 	_attack_scout_note = Scouting.result_note(intel, rep)
 	attack_panel.generals = generals
 	attack_panel.commander = defense.commander
@@ -3532,6 +3533,7 @@ func _refresh_card() -> void:
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
 	var length := grid.segment_ids(_selected_id).size()
 	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length)
+	hud.card_output = card_output(kind, level, research)
 	if hud.card_seal and not pending:
 		hud.card_info = seal_card_info(seal_check, _now_ms())
 		hud.card_info_missing = PackedStringArray()
@@ -3547,6 +3549,35 @@ func _refresh_card() -> void:
 	hud.show_card(segment_title(BuildingTypes.name_of(kind, research, level), length), status, can_upgrade, pending,
 			middle_enabled)
 	queue_redraw()
+
+
+## Co budynek daje na swoim poziomie `level` (#673), do rzędu „Daje:” karty: surowiec na godzinę (z bonusem
+## badań) z ikoną surowca albo towary wytwórcy z ikonami. Przed ukończeniem (poziom 0) nic.
+static func card_output(kind: int, level: int, research: Research = null) -> Array:
+	var out: Array = []
+	if level < 1:
+		return out
+	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
+		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
+		var res := int(prod[0])
+		var per_level: Array = prod[1]
+		var amount := int(per_level[clampi(level, 1, per_level.size()) - 1])
+		if research != null:
+			@warning_ignore("integer_division")
+			amount = amount * research.production_percent(res) / 100
+		out.append([Hud.OUTPUT_RES, res, "+%d/h" % amount])
+	var producer: String = GoodsConfig.PRODUCER_KINDS.get(kind, "")
+	if producer.is_empty():
+		return out
+	var seen: Array[int] = []
+	for row: Array in GoodsConfig.RECIPES:
+		if row[0] != producer or int(row[1]) > level:
+			continue
+		for good: int in row[5] as Dictionary:
+			if not seen.has(good):
+				seen.append(good)
+				out.append([Hud.OUTPUT_GOOD, good, GoodsConfig.NAMES[good]])
+	return out
 
 
 ## Poziom donżonu na karcie (#103, ADR 0027): numer epoki, „poziom 1 / 2 / 3”.
@@ -3607,7 +3638,7 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 	if Ages.is_age_step(level + 1):
 		verb = "Przebuduj" if kind == BuildingTypes.Kind.MANOR else Ages.age_name(Ages.of_level(level + 1))
 	return "%s: %s, %s%s" % [verb, Hud.cost_text(BuildConfig.segment_cost(kind, level + 1, length)),
-			Hud.format_time(_build_time(kind, level + 1, perk) * length), BuildQueue.capacity_gain_text(kind, level + 1)]
+			Hud.time_text(_build_time(kind, level + 1, perk) * length), BuildQueue.capacity_gain_text(kind, level + 1)]
 
 
 ## Linia karty z wymaganiami następnego poziomu (po teście na telefonie), np. „Wymaga: Dwór poz. 3
@@ -3819,65 +3850,9 @@ func _has_ready_seal_house() -> bool:
 	return false
 
 
-## Tryb edycji obrony: strefa wokół donżonu, trasy patroli (zamknięta pętla z punktami) i znaczniki
-## miejsc oddziałów (ikona klasy w ramce; wybrany oddział w ramce koloru tuszu, miejsce zastawione
-## budynkiem na czerwono).
+## Tryb edycji obrony (#673): strefa, patrole, miejsca oddziałów i pułapki rysuje PlanMarks.defence.
 func _draw_defence() -> void:
-	var zone := DefensePlan.zone(grid)
-	var px := Rect2i(zone.position * TerrainMap.CELL, zone.size * TerrainMap.CELL)
-	draw_rect(Rect2(px), Color(Palette.VALID, 0.12))
-	CastleView.draw_frame(self, px, Palette.VALID)
-	for i in defense_panel.ids.size():
-		var o := defense.order_for(defense_panel.ids[i])
-		if o != null and o.task == DefensePlan.Task.PATROL and o.post != DefensePlan.NO_POST:
-			_draw_patrol(o, Palette.INK if i == defense_panel.selected else Color(Palette.THATCH[1], 0.8))
-	# wybrany oddział na końcu, żeby jego znacznik był na wierzchu (domyślne miejsca bywają wspólne)
-	var order: Array[int] = []
-	for i in defense_panel.ids.size():
-		if i != defense_panel.selected:
-			order.append(i)
-	if defense_panel.selected < defense_panel.ids.size():
-		order.append(defense_panel.selected)
-	for i in order:
-		var o := defense.order_for(defense_panel.ids[i])
-		var unit := int((defense_panel.squads[i] as Array)[0])
-		var cls := UnitTypes.unit_class(unit)
-		var post := defense.post_for(defense_panel.ids[i])
-		# oddział bez zadania: miejsce zadania domyślnego jego klasy, w przygaszonej ramce (#20)
-		var fallback := o == null
-		if fallback:
-			var d := DefensePlan.default_order(grid, cls, grid.age())
-			post = d.post if d != null else DefensePlan.NO_POST
-		if post == DefensePlan.NO_POST:
-			continue
-		var at := post * TerrainMap.CELL
-		var blocked := not DefensePlan.post_problem(grid, post).is_empty() and not DefensePlan.station_post(grid, post)
-		var col: Color = Palette.INK if i == defense_panel.selected else Palette.THATCH[1]
-		if fallback and i != defense_panel.selected:
-			col = Palette.WOOD[0]
-		draw_rect(Rect2(at.x, at.y, TerrainMap.CELL, TerrainMap.CELL), Color(Palette.SHADOW, 0.7))
-		CastleView.draw_frame(self, Rect2i(at, Vector2i.ONE * TerrainMap.CELL), Palette.ACCENT if blocked else col)
-		PixelIcons.draw_unit(self, Vector2(at + Vector2i(2, 2)), unit)
-	# pułapki (#100): znak rodzaju na ciemnym polu w czerwonej ramce
-	for t in defense.traps:
-		var tp := t.cell * TerrainMap.CELL
-		draw_rect(Rect2(tp.x, tp.y, TerrainMap.CELL, TerrainMap.CELL), Color(Palette.SHADOW, 0.7))
-		CastleView.draw_frame(self, Rect2i(tp, Vector2i.ONE * TerrainMap.CELL), Palette.ACCENT)
-		PixelFont.draw_centered(self, Rect2(tp, Vector2.ONE * TerrainMap.CELL), TrapConfig.GLYPHS[t.kind], Palette.THATCH[2])
-
-
-## Trasa patrolu: odcinki 1 px między punktami (z powrotem do pierwszego) i znaczniki 3×3 px punktów.
-func _draw_patrol(o: DefensePlan.Order, col: Color) -> void:
-	var points := o.patrol_points()
-	if points.size() > 1:
-		for k in points.size():
-			var a := AttackPlanner.cell_center_px(points[k])
-			var b := AttackPlanner.cell_center_px(points[(k + 1) % points.size()])
-			for p in AttackPlanner.line_pixels(a, b):
-				draw_rect(Rect2(p.x, p.y, 1, 1), col)
-	for p in o.route:
-		var c := AttackPlanner.cell_center_px(p)
-		draw_rect(Rect2(c.x - 1, c.y - 1, 3, 3), col)
+	PlanMarks.defence(self, grid, defense, defense_panel.squads, defense_panel.ids, defense_panel.selected)
 
 
 ## Pasek postępu 2 px nad kratkami budowanego budynku, w całych pikselach.

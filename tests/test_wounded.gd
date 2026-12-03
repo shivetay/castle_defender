@@ -114,7 +114,7 @@ func test_result_panel_line() -> bool:
 	var full := ResultPanel.lines(r, got, 99, "Odblokowany: 20. %s" % BotRoster.NAMES[19], false,
 			"Atak ze zwiadem (100%)", 99)
 	var p := ResultPanel.panel_rect(VIEW)
-	var bottom := p.position.y + 30 + full.size() * (PixelFont.LINE + 2)
+	var bottom := p.position.y + ResultPanel.LINES_Y + full.size() * ResultPanel.LINE_STEP
 	assert_true(bottom <= ResultPanel.close_rect(VIEW).position.y, "linie nad przyciskiem (%d)" % int(bottom))
 	for line: Array in full:
 		assert_true(PixelFont.text_width(line[0] as String) <= p.size.x - 8, "„%s” mieści się" % line[0])
