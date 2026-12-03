@@ -605,12 +605,12 @@ static func unit_goods() -> Array[int]:
 
 ## Towary widoczne w zapasie zbrojowni: jednostkowe i towary epoki III, które gracz gromadzi, zanim jakakolwiek
 ## jednostka ich użyje: węgiel drzewny i żelazo (#462), broń z Kuźni (#463), pancerze z Płatnerza (#464)
-## oraz kusze i bełty (#465).
+## oraz kusze i bełty (#465), a z epoki IV hakownice z Rusznikarni (#620).
 static func stock_goods() -> Array[int]:
 	var out := unit_goods()
 	for good: int in [GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON, GoodsConfig.Good.SWORD,
 			GoodsConfig.Good.HALBERD, GoodsConfig.Good.CHAIN_MAIL, GoodsConfig.Good.PLATE_ARMOR,
-			GoodsConfig.Good.CROSSBOW, GoodsConfig.Good.BOLT]:
+			GoodsConfig.Good.CROSSBOW, GoodsConfig.Good.BOLT, GoodsConfig.Good.ARQUEBUS]:
 		if not out.has(good):
 			out.append(good)
 	return out

@@ -47,13 +47,14 @@ static func can_lean(kind: int) -> bool:
 
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
 ## i wytwórcy epoki III z #462–#465 oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
-## Kapliczka i Kaplica (#391) też rysują się w AgeIiBuildingArt.
+## Kapliczka i Kaplica (#391) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) w AgeIvBuildingArt.
 static func has_own_art(kind: int) -> bool:
 	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
 			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
-			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL]
+			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
+			BuildingTypes.Kind.GUNSMITH]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -95,6 +96,12 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	var img := Image.create(sz.x, sz.y, false, Image.FORMAT_RGBA8)
 	if level <= 0:
 		_draw_site(img, kind, mask)
+		return img
+	if AgeIvBuildingArt.draws(kind, level):
+		# budowle epoki IV (#620): własny rysunek na każdym poziomie 16–20, bez przycięcia do III.5
+		AgeIvBuildingArt.draw(img, kind, Ages.local_level(level))
+		_apply_state(img, kind, state, mask, level)
+		_outline_and_light(img)
 		return img
 	# epoka IV (#607, ADR 0060): do rysunków z #610 budynki od poziomu 16 wyglądają jak na III.5; Dwór ma własny rysunek
 	if kind != BuildingTypes.Kind.MANOR:

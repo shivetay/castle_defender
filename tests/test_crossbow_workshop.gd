@@ -88,7 +88,7 @@ func test_cost_fits_warehouse() -> bool:
 func test_goods() -> bool:
 	assert_eq(G.CROSSBOW, 28, "kusza na końcu towarów")
 	assert_eq(G.BOLT, 29, "bełty na końcu towarów")
-	assert_eq(GoodsConfig.count(), 30, "30 towarów")
+	assert_eq(GoodsConfig.NAMES.size(), GoodsConfig.count(), "nazwa każdego towaru (hakownica od #620 za bełtami)")
 	assert_eq(GoodsConfig.NAMES[G.CROSSBOW], "Kusza", "nazwa kuszy")
 	assert_eq(GoodsConfig.NAMES[G.BOLT], "Bełty", "nazwa bełtów")
 	assert_eq(GoodsConfig.capacity(G.BOLT), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
@@ -113,7 +113,8 @@ func test_recipes() -> bool:
 	var crossbow := _recipe("crossbow_workshop", G.CROSSBOW, G.IRON)
 	var iron_arrow := _recipe("fletcher", G.ARROW, G.IRON)
 	var bolt := _recipe("fletcher", G.BOLT, G.IRON)
-	assert_eq([crossbow, iron_arrow, bolt], [n - 3, n - 2, n - 1], "trzy nowe przepisy na końcu")
+	# za nimi tylko hakownica Rusznikarni (#620)
+	assert_eq([crossbow, iron_arrow, bolt], [n - 4, n - 3, n - 2], "trzy nowe przepisy na końcu (przed Rusznikarnią)")
 	assert_eq(GoodsConfig.RECIPES[crossbow],
 			["crossbow_workshop", 1, 1, {R.WOOD: 2}, {G.IRON: 1, G.BOWSTRING: 1}, {G.CROSSBOW: 1}, {}], "kusza")
 	assert_eq(GoodsConfig.RECIPES[iron_arrow],

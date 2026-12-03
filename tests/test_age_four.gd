@@ -263,7 +263,8 @@ func test_manor_age_four_art() -> bool:
 ## Inne budynki na poziomach 16–20 wyglądają jak na III.5, dopóki #610 nie da im rysunków epoki IV.
 func test_other_buildings_keep_age_three_art() -> bool:
 	for kind in BuildingTypes.count():
-		if kind == K.MANOR:
+		# Dwór i budowle epoki IV (Rusznikarnia, #620, AgeIvBuildingArt) mają własny rysunek na każdym poziomie
+		if kind == K.MANOR or AgeIvBuildingArt.draws(kind, 16):
 			continue
 		var iii := BuildingArt.make_image(kind, 15, BuildingTypes.State.INTACT, 0b1010)
 		for level in range(16, 21):
