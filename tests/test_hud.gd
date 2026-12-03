@@ -29,12 +29,12 @@ func test_column_buttons_stack_on_the_right() -> bool:
 		for building: bool in [false, true]:
 			var n := Hud.column_targets(building).size()
 			for i in n:
-				var r := Hud.column_rect(b.y, i, Hud.uses_icons(building))
+				var r := Hud.mode_column_rect(b.y, i, Hud.uses_icons(building))
 				assert_eq(r.end.x, b.y, "przy prawej granicy treści")
 				assert_true(r.position.y >= Hud.BAR_H, "pod górnym paskiem")
 				assert_true(r.end.y <= view.y - Hud.BAR_H, "nad paskiem komunikatu")
 				if i > 0:
-					assert_true(r.position.y > Hud.column_rect(b.y, i - 1, Hud.uses_icons(building)).end.y, "od góry, bez nakładania")
+					assert_true(r.position.y > Hud.mode_column_rect(b.y, i - 1, Hud.uses_icons(building)).end.y, "od góry, bez nakładania")
 	assert_eq(Hud.column_targets(false), [T.BUILD, T.RESEARCH, T.ARMY, T.DEFENCE, T.QUEUE] as Array[int],
 			"oglądanie: Buduj na górze, bez Ustawień (#661)")
 	assert_eq(Hud.column_targets(true), [T.DONE, T.CHANGE, T.CANCEL] as Array[int], "budowa: Gotowe, Zmień i Anuluj")
@@ -44,15 +44,15 @@ func test_column_buttons_stack_on_the_right() -> bool:
 func test_targets_follow_mode() -> bool:
 	var b := _bounds(VIEW)
 	# środki wąskich przycisków z ikonami leżą też na szerokich przyciskach trybu budowy
-	var first := Hud.column_rect(b.y, 0, true).get_center()
-	var second := Hud.column_rect(b.y, 1, true).get_center()
-	var third := Hud.column_rect(b.y, 2, true).get_center()
-	var fourth := Hud.column_rect(b.y, 3, true).get_center()
+	var first := Hud.mode_column_rect(b.y, 0, true).get_center()
+	var second := Hud.mode_column_rect(b.y, 1, true).get_center()
+	var third := Hud.mode_column_rect(b.y, 2, true).get_center()
+	var fourth := Hud.mode_column_rect(b.y, 3, true).get_center()
 	assert_eq(Hud.target_at(first, VIEW, b.x, b.y, false, false), T.BUILD, "oglądanie: Buduj na górze (#661)")
 	assert_eq(Hud.target_at(second, VIEW, b.x, b.y, false, false), T.RESEARCH, "oglądanie: Badania")
 	assert_eq(Hud.target_at(third, VIEW, b.x, b.y, false, false), T.ARMY, "oglądanie: Wojsko")
 	assert_eq(Hud.target_at(fourth, VIEW, b.x, b.y, false, false), T.DEFENCE, "oglądanie: Obrona (#19)")
-	assert_eq(Hud.target_at(Hud.column_rect(b.y, 4, true).get_center(), VIEW, b.x, b.y, false, false), T.QUEUE,
+	assert_eq(Hud.target_at(Hud.mode_column_rect(b.y, 4, true).get_center(), VIEW, b.x, b.y, false, false), T.QUEUE,
 			"oglądanie: Kolejka")
 	assert_eq(Hud.target_at(first, VIEW, b.x, b.y, true, false), T.DONE, "budowa: w tym samym miejscu Gotowe")
 	assert_eq(Hud.target_at(second, VIEW, b.x, b.y, true, false), T.CHANGE, "budowa: Zmień")
@@ -62,6 +62,17 @@ func test_targets_follow_mode() -> bool:
 	var card := Hud.card_rects(VIEW)
 	assert_eq(Hud.target_at(card[1].get_center(), VIEW, b.x, b.y, false, true), T.CARD + 1, "karta: środkowy przycisk")
 	assert_eq(Hud.target_at(first, VIEW, b.x, b.y, false, true), T.NONE, "przy otwartej karcie kolumna nie działa")
+	return true
+
+
+## #673: po wejściu w tryb budowy przyciski z napisem stoją w tych samych wierszach co ikony oglądania.
+func test_build_column_aligned_with_icons() -> bool:
+	var b := _bounds(VIEW)
+	for i in Hud.column_targets(true, false, true).size():
+		var icon := Hud.mode_column_rect(b.y, i, true)
+		var text := Hud.mode_column_rect(b.y, i, false)
+		assert_true(absf(icon.get_center().y - text.get_center().y) <= 1.0, "wiersz %d: ten sam środek" % i)
+		assert_true(text.end.y <= VIEW.y - Hud.BAR_H, "wiersz %d nad paskiem komunikatu" % i)
 	return true
 
 
@@ -76,7 +87,7 @@ func test_settings_button_bottom_right() -> bool:
 		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel ≥ 12×12 px")
 		assert_eq(r.end.y, view.y - Hud.BAR_H - 4, "nad paskiem komunikatu, w rzędzie przycisków")
 		assert_true(r.position.x > view.x * 0.75 and r.position.y > view.y / 2.0, "prawy dolny róg")
-		var last := Hud.column_rect(b.y, Hud.column_targets(false).size() - 1, true)
+		var last := Hud.mode_column_rect(b.y, Hud.column_targets(false).size() - 1, true)
 		assert_true(last.end.y < r.position.y, "pod kolumną trybów, bez nakładania (#673)")
 		assert_eq(Hud.target_rect(T.SETTINGS, view, b.x, b.y, false, false), r, "ramka samouczka na tym samym miejscu")
 		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false), T.SETTINGS, "oglądanie: Ustawienia")
@@ -85,8 +96,8 @@ func test_settings_button_bottom_right() -> bool:
 		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false, false, true), T.NONE, "w bitwie ich nie ma")
 		assert_true(not Hud.target_rect(T.SETTINGS, view, b.x, b.y, false, true).has_area(), "przy karcie bez ramki")
 		for i in Hud.column_targets(false).size():
-			assert_true(not r.intersects(Hud.column_rect(b.y, i, true)), "pod kolumną, bez nakładania")
-		assert_eq(Hud.target_rect(T.BUILD, view, b.x, b.y, false, false), Hud.column_rect(b.y, 0, true), "Buduj na górze kolumny")
+			assert_true(not r.intersects(Hud.mode_column_rect(b.y, i, true)), "pod kolumną, bez nakładania")
+		assert_eq(Hud.target_rect(T.BUILD, view, b.x, b.y, false, false), Hud.mode_column_rect(b.y, 0, true), "Buduj na górze kolumny")
 	# każdy przycisk trybu oglądania ma swoją ikonę, bez względu na miejsce
 	var icons: Array[int] = [Hud.menu_icon(T.SETTINGS)]
 	for t in Hud.column_targets(false):
@@ -121,7 +132,7 @@ func test_icon_column_is_narrow() -> bool:
 	assert_true(Hud.uses_icons(false) and not Hud.uses_icons(true) and not Hud.uses_icons(false, true),
 			"ikony tylko przy oglądaniu zamku")
 	assert_eq(Hud.goal_rect(b.x, b.y).end.x, b.y - Hud.ICON_BUTTON_SIZE.x - Hud.BUTTON_GAP, "pasek celu do kolumny")
-	assert_eq(Hud.target_at(Vector2(b.y - Hud.ICON_BUTTON_SIZE.x - 2, Hud.column_rect(b.y, 0).get_center().y), VIEW, b.x, b.y, false, false),
+	assert_eq(Hud.target_at(Vector2(b.y - Hud.ICON_BUTTON_SIZE.x - 2, Hud.mode_column_rect(b.y, 0).get_center().y), VIEW, b.x, b.y, false, false),
 			T.NONE, "obok wąskiego przycisku jest już mapa")
 	return true
 

@@ -187,7 +187,7 @@ func test_hud_segment_buttons() -> bool:
 	assert_eq(Hud.column_targets(true), [T.DONE, T.CHANGE, T.CANCEL] as Array[int], "inne budynki bez zmian")
 	var view := Vector2(320, 180)
 	for i in 5:
-		var r := Hud.column_rect(view.x - Hud.CORNER_INSET, i)
+		var r := Hud.mode_column_rect(view.x - Hud.CORNER_INSET, i)
 		assert_true(r.end.y <= view.y - Hud.BAR_H, "przycisk %d nad paskiem komunikatu" % i)
 		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku co najmniej 12×12")
 	for label: String in Hud.LENGTH_LABELS + [Hud.HORIZONTAL_LABEL, Hud.VERTICAL_LABEL]:

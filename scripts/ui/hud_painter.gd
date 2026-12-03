@@ -76,7 +76,7 @@ static func _column(hud: Hud, pressed: int) -> void:
 	var icons := Hud.uses_icons(hud.building, hud.battle)
 	for i in targets.size():
 		var t := targets[i]
-		var r := Hud.column_rect(hud.content_right, i, icons)
+		var r := Hud.mode_column_rect(hud.content_right, i, icons)
 		var label := hud.speed_label if t == Hud.Target.SPEED else Hud.column_label(t)
 		if t == Hud.Target.LENGTH or t == Hud.Target.ORIENT:
 			label = Hud.segment_label(t, hud.segment_length, hud.segment_vertical)

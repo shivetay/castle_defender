@@ -268,9 +268,16 @@ static func research_rect(view: Vector2, right: float) -> Rect2:
 
 ## Przycisk `i` kolumny przy prawej krawędzi, licząc od góry (pod górnym paskiem).
 ## `icons`: wąski przycisk z ikoną (główna kolumna, uses_icons).
-## Oba rodzaje mają ten sam skok (ICON_BUTTON_SIZE.y + BUTTON_GAP), a przycisk z napisem stoi pośrodku swojego
-## miejsca, więc przy zmianie trybu kciuk trafia w ten sam wiersz (#673).
 static func column_rect(right: float, i: int, icons: bool = false) -> Rect2:
+	var sz := ICON_BUTTON_SIZE if icons else BUTTON_SIZE
+	return Rect2(Vector2(right - sz.x, BAR_H + 4 + i * (sz.y + BUTTON_GAP)), sz)
+
+
+## Przycisk `i` kolumny trybów HUD-u: przyciski z ikoną i z napisem mają ten sam skok
+## (ICON_BUTTON_SIZE.y + BUTTON_GAP), a przycisk z napisem stoi pośrodku swojego miejsca, więc po wejściu
+## w tryb budowy Gotowe, Zmień i Anuluj są w tych samych wierszach co ikony (#673). Ekrany Ataku i Obrony
+## mają własne kolumny z napisami i używają column_rect.
+static func mode_column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 	var sz := ICON_BUTTON_SIZE if icons else BUTTON_SIZE
 	var top := BAR_H + 4 + i * (ICON_BUTTON_SIZE.y + BUTTON_GAP) + floorf((ICON_BUTTON_SIZE.y - sz.y) / 2.0)
 	return Rect2(Vector2(right - sz.x, top), sz)
@@ -432,7 +439,7 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_b
 	var targets := column_targets(is_building, in_battle, segment)
 	var icons := uses_icons(is_building, in_battle)
 	for i in targets.size():
-		if column_rect(right, i, icons).has_point(p):
+		if mode_column_rect(right, i, icons).has_point(p):
 			return targets[i]
 	return Target.NONE
 
@@ -702,7 +709,7 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, is_bui
 	if t == Target.SETTINGS:
 		return settings_rect(view, right) if shows_settings(is_building, false, in_battle) else Rect2()
 	var i := column_targets(is_building, in_battle, segment).find(t)
-	return column_rect(right, i, uses_icons(is_building, in_battle)) if i >= 0 else Rect2()
+	return mode_column_rect(right, i, uses_icons(is_building, in_battle)) if i >= 0 else Rect2()
 
 
 ## Napis w prawym górnym rogu jako cel dotyku, który otwiera Kolejkę (#163): od lewego brzegu tekstu
