@@ -177,7 +177,8 @@ const BATTLE: Array = [
 
 ## Ikony 12×12 przycisków akcji (#673), w stylu HUD_MENU, zamiast napisu na przycisku 48×16: Zwiad (oko),
 ## Planuj (tarcza z mieczem za nią, jak w okienkach bitwy), Wróć (strzała łucznicza grotem w lewo: stalowy grot,
-## jasne drzewce w obrysie, czerwone lotki), Kampania (złożona mapa z trasą i celem).
+## jasne drzewce w obrysie, czerwone lotki), Kampania (zwój mapy z rolkami po bokach: zielone pola,
+## niebieska rzeka i czerwony krzyżyk celu).
 const ACTION_SCOUT := 0
 const ACTION_PLAN := 1
 const ACTION_BACK := 2
@@ -189,8 +190,8 @@ const ACTION: Array = [
 	 ".xxEwaawmx..", "..xxwaamx...", "..xmxaax....", ".xmxxxx.....", "xTx..xx.....", ".x.........."],
 	["............", "............", "...x........", "..xfx....xx.", ".xfEexxxxaax", "xfEeeTTTTaax",
 	 "xEeeettttaax", ".xEeexxxxaax", "..xex....xx.", "...x........", "............", "............"],
-	["............", "kkkkkkkkkkkk", "kTTTtyTtaTak", "kTTTtyTtyaTk", "kTTTtyTtaTak", "kTTTtyTtaTTk",
-	 "kTTTtaatyTTk", "kTTatyTtyTTk", "kTaTtyTtyTTk", "kTTTtyTtyTTk", "kkkkkkkkkkkk", "............"],
+	["............", ".kk......kk.", "kTykkkkkkyTk", "kTyGGTTTLyTk", "kTyGgTTLTyTk", "kTyTTTLTTyTk",
+	 "kTyTTLaTayTk", "kTyTLTTaTyTk", "kTyLTTaTayTk", "kTykkkkkkyTk", ".kk......kk.", "............"],
 ]
 
 ## Ikony sklepu w Targu 12×12 (#673), w stylu HUD_MENU: obrys SHADOW, 3–4 tony materiału, światło z lewej
