@@ -7,7 +7,7 @@ extends Node2D
 ## mapie, Zamknij wraca do mapy. Panel sam obsługuje dotyk. W zakładce Wytwórcy (#464) po lewej stoją
 ## podzakładki epok: kafelki pokazują tylko wytwórców wybranej epoki (BuildConfig.FIRST_AGE). Budynki
 ## i podzakładki epok wyższych niż epoka gracza są ukryte (#562, ADR 0052); w epoce I bez podzakładek.
-## Budynek, który da się postawić od kilku epok (#664, ADR 0064), ma w dolnym rzędzie przełącznik „Od epoki”:
+## Budynek, który da się postawić od kilku epok (#664, ADR 0064), ma w dolnym rzędzie przełącznik epok I–IV:
 ## nazwa, kafelek, koszt i czas idą za wybraną epoką, a Postaw przekazuje ją do trybu budowy.
 
 signal place_requested(kind: int, age: int)
@@ -43,8 +43,7 @@ const AGE_TAB_CATEGORIES: Array[int] = [BuildingTypes.Category.PRODUCERS]
 ## Napis w pustej podzakładce epoki (np. epoka II nie ma jeszcze własnych wytwórców).
 const EMPTY_AGE_LABEL := "Brak wytwórców tej epoki"
 const PLACE_LABEL := "Postaw"
-## Przełącznik epoki nowego budynku (#664): napis przed przyciskami I/II/III/IV w dolnym rzędzie i ich szerokość.
-const BUILD_AGE_LABEL := "Od epoki"
+## Szerokość przycisku przełącznika epoki nowego budynku (#664, I/II/III/IV w dolnym rzędzie, bez napisu przed nim).
 const BUILD_AGE_W := 18
 const CLOSE_LABEL := "Zamknij"
 ## Opisy budynków, których działania nie da się wyczytać z danych produkcji i rekrutacji.
@@ -235,14 +234,14 @@ static func place_rect(view: Vector2, right: float) -> Rect2:
 	return Rect2(r.position - Vector2(Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP, 0), r.size)
 
 
-## Przyciski przełącznika epoki nowego budynku (#664) w dolnym rzędzie panelu szczegółów, za napisem
-## BUILD_AGE_LABEL od lewego marginesu tekstu; po jednym na `count` epok. Przy jednej epoce przełącznika nie ma (pusta tablica).
+## Przyciski przełącznika epoki nowego budynku (#664) w dolnym rzędzie panelu szczegółów, od lewego
+## marginesu tekstu; po jednym na `count` epok. Przy jednej epoce przełącznika nie ma (pusta tablica).
 static func build_age_rects(view: Vector2, left: float, right: float, count: int) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	if count <= 1:
 		return out
 	# w rzędzie Postaw i Zamknij, w ramce panelu szczegółów (#673)
-	var x := left + TEXT_IN + PixelFont.text_width(BUILD_AGE_LABEL) + 4
+	var x := left + TEXT_IN
 	var y := close_rect(view, right).position.y
 	for i in count:
 		out.append(Rect2(x + i * (BUILD_AGE_W + GAP), y, BUILD_AGE_W, Hud.BUTTON_SIZE.y))
@@ -514,8 +513,6 @@ func _draw() -> void:
 		y += LINE_STEP
 	var ages := build_ages(selected)
 	var age_rects := build_age_rects(view, content_left, content_right, ages.size())
-	if not age_rects.is_empty():
-		PixelFont.draw_text(self, Vector2(x, age_rects[0].position.y + 4), BUILD_AGE_LABEL, Palette.THATCH[2])
 	for i in age_rects.size():
 		PixelUi.framed_button(self, age_rects[i], age_tab_label(ages[i]), theme,
 				ages[i] == build_age or _pressed == Target.BUILD_AGE + i, false)

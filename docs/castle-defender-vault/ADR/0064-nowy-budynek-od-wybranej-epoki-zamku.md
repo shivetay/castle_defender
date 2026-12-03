@@ -19,7 +19,7 @@ ale zlecenie w kolejce na placu budowy tylko jako swój poziom.
 ## Decyzja
 
 1. **Przełącznik epoki:** każdy nowy budynek z poziomami (`BuildingTypes.has_levels`) ma na karcie budowy
-   (`BuildPanel`, dolny rząd „Od epoki” z przyciskami I–IV) i w trybie budowy z podglądem
+   (`BuildPanel`, dolny rząd z przyciskami I–IV) i w trybie budowy z podglądem
    ([[ADR/0040-budowa-przez-podglad-i-potwierdzenie|ADR 0040]], przycisk „Epoka N” w kolumnie) wybór epoki: od epoki rodzaju
    (`FIRST_AGE`) do epoki Dworu (`Ages.of_level(manor_level)`). Domyślnie epoka zamku. Nazwa, krótka nazwa na
    kafelku, koszt i czas idą za wybraną epoką. Jeden schemat dla wszystkich budynków. Przy jednej dostępnej epoce
