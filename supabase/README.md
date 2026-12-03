@@ -99,6 +99,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
+| `20261203190000_gunsmith` | #713 (#620) | Rusznikarnia (rodzaj 43) i hakownice (31 towarów). Wgrać przed wydaniem klienta z #620, bo bez niej serwer odrzuci jego zapis (`bad_goods`); starszy klient po migracji działa dalej |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
