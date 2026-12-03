@@ -268,6 +268,9 @@ var _wave_sending := false
 var _wave_reward_due := false
 
 var _terrain_tex: ImageTexture
+## Siatka budowy (#667): krzyżyki na rogach kratek trawy, raz z terenu; widoczna tylko w trybie budowy.
+var _grid_tex: ImageTexture
+var _grid_shown := false
 ## Dym z kominów i błyski na wodzie (#150), mieszkańcy, straż, proporce i pora dnia (#36), nad budynkami.
 var ambient: AmbientView
 var _selected_id := 0
@@ -331,6 +334,7 @@ func _ready() -> void:
 	var market_missing := not grid.place_market()
 	var keep_missing := grid.keep_id() == 0
 	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain))
+	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain))
 	textures.warm_up()
 	ambient = AmbientView.new()
 	ambient.setup(grid, textures)
@@ -694,6 +698,14 @@ func _process(_delta: float) -> void:
 	if _age_anim_start_ms >= 0:
 		queue_redraw()
 	_place_preview_controls()
+	if _shows_build_grid() != _grid_shown:
+		_grid_shown = not _grid_shown
+		queue_redraw()
+
+
+## Siatka budowy nad terenem, pod budynkami: tryb budowy bez bitwy, nakładki i mapy celu.
+func _shows_build_grid() -> bool:
+	return hud.shows_build_grid() and not planner.visible
 
 
 ## Ramka podglądu budowy na ekranie dla strzałek HUD (#509): z kamery, w całych pikselach.
@@ -3888,6 +3900,8 @@ func _refresh_ruins(now: int) -> void:
 
 func _draw() -> void:
 	draw_texture(_terrain_tex, Vector2.ZERO)
+	if _grid_shown:
+		draw_texture(_grid_tex, Vector2.ZERO)
 	# w bitwie stany z bitwy; poza nią ruiny po ataku PvP (#99)
 	CastleView.draw_buildings(self, grid, textures, battle_states if battle_view != null and not _on_target_map() else _ruin_states)
 	if not queue.orders.is_empty():
