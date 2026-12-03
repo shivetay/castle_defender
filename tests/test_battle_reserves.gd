@@ -289,3 +289,60 @@ func test_reserves_are_deterministic() -> bool:
 	assert_eq(a.checksum(), b.checksum(), "ten sam seed, ta sama suma")
 	assert_eq(a.survivors(Battle.Side.ATTACKER), b.survivors(Battle.Side.ATTACKER), "ci sami ocaleli")
 	return true
+
+
+func _wire(p: AttackPlan) -> Variant:
+	return JSON.parse_string(JSON.stringify(p.to_server()))
+
+
+func test_waves_from_server_fields() -> bool:
+	assert_eq(AttackPlan.waves_from(null, null, 3), Vector2i.ZERO, "bez pól: atak bez fal (stary serwer)")
+	assert_eq(AttackPlan.waves_from(3, 3, 6), Vector2i(3, 3), "3 + 3 przy limicie 3")
+	assert_eq(AttackPlan.waves_from(2.0, 3.0, 5), Vector2i(2, 3), "liczby z JSON")
+	assert_eq(AttackPlan.waves_from(3, 3, 3), Vector2i(3, 3), "bez rezerw też poprawne")
+	assert_eq(AttackPlan.waves_from(4, 3, 6), Vector2i(-1, -1), "1. fala ponad limit")
+	assert_eq(AttackPlan.waves_from(2, 3, 6), Vector2i(-1, -1), "2. fala ponad limit")
+	assert_eq(AttackPlan.waves_from(3, 3, 7), Vector2i(-1, -1), "armia ponad pułap fal")
+	assert_eq(AttackPlan.waves_from(4, 4, 3), Vector2i(-1, -1), "1. fala większa niż armia")
+	assert_eq(AttackPlan.waves_from(3, null, 3), Vector2i(-1, -1), "brak limitu przy fali")
+	assert_eq(AttackPlan.waves_from(0, 3, 3), Vector2i(-1, -1), "pusta 1. fala")
+	assert_eq(AttackPlan.waves_from(3, 9, 3), Vector2i(-1, -1), "limit ponad epokę VI")
+	assert_eq(AttackPlan.waves_from("3", 3, 3), Vector2i(-1, -1), "napis zamiast liczby")
+	assert_eq(AttackPlan.plan_squads(6, Vector2i(3, 3)), 3, "plan tylko dla 1. fali")
+	assert_eq(AttackPlan.plan_squads(3, Vector2i.ZERO), 3, "bez fal plan dla całej armii")
+	return true
+
+
+func test_plan_from_server_only_for_front() -> bool:
+	var p := AttackPlan.new()
+	p.add(1, M.FRONTAL)
+	p.add(2, M.RANGED, Vector2i(30, 25))
+	assert_true(AttackPlan.from_server(_wire(p), 2) != null, "plan 1. fali")
+	p.add(3, M.FLANK)
+	assert_true(AttackPlan.from_server(_wire(p), 2) == null, "rozkaz dla rezerwy")
+	var wait := AttackPlan.new()
+	wait.add(1, M.FRONTAL)
+	var o := wait.add(2, M.FRONTAL)
+	o.start = AttackPlan.Start.AFTER_SQUAD
+	o.start_value = 3
+	assert_true(AttackPlan.from_server(_wire(wait), 3) != null, "czeka na oddział 1. fali")
+	assert_true(AttackPlan.from_server(_wire(wait), 2) == null, "czeka na rezerwę")
+	o.start_value = 0
+	assert_true(AttackPlan.from_server(_wire(wait), 2) == null, "czeka na oddział 0")
+	var cover := AttackPlan.new()
+	cover.add(1, M.COVER).escort = 3
+	assert_true(AttackPlan.from_server(_wire(cover), 2) == null, "osłona rezerwy")
+	return true
+
+
+func test_plan_problem_only_for_front() -> bool:
+	var units: Array[int] = [U.AXE_WARRIOR, U.ARCHER, U.WAGON]
+	var p := AttackPlan.new()
+	p.add(1, M.FRONTAL)
+	assert_eq(p.problem(2, 0, null, units), "", "Wóz w rezerwie nie potrzebuje trasy")
+	assert_true(not p.problem(3, 0, null, units).is_empty(), "Wóz w 1. fali potrzebuje trasy")
+	var o := p.add(2, M.FRONTAL)
+	o.start = AttackPlan.Start.AFTER_SQUAD
+	o.start_value = 3
+	assert_true(not p.problem(2, 0, null, units).is_empty(), "start po rezerwie")
+	return true

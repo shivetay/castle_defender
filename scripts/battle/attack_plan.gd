@@ -103,6 +103,29 @@ static func max_squads(age: int) -> int:
 	return MAX_SQUADS_BY_AGE[clampi(age, 0, MAX_SQUADS_BY_AGE.size() - 1)]
 
 
+## Fale ataku z odpowiedzi serwera albo joba workera (#691, ADR 0070): Vector2i(front, limit), czyli liczba
+## oddziałów 1. fali i limit oddziałów epoki atakującego, dla armii z `squads` oddziałów. Bez obu pól (stary serwer
+## albo atak sprzed fal) Vector2i.ZERO: bitwa bez rezerw, jak dotąd. Vector2i(-1, -1), gdy pola są złe albo armia
+## łamie limity fal (1. fala 1..limit i nie większa niż armia, 2. fala do limitu), jak Battle.set_waves.
+static func waves_from(front_raw: Variant, limit_raw: Variant, squads: int) -> Vector2i:
+	if front_raw == null and limit_raw == null:
+		return Vector2i.ZERO
+	var bad := Vector2i(-1, -1)
+	var lim := _int_in(limit_raw, 1, MAX_SQUADS_BY_AGE[-1])
+	if lim < 1:
+		return bad
+	var front := _int_in(front_raw, 1, lim)
+	if front < 1 or squads < front or squads > front + (BattleConfig.ATTACK_WAVES - 1) * lim:
+		return bad
+	return Vector2i(front, lim)
+
+
+## Ile oddziałów armii z `squads` oddziałów ma plan ataku przy falach `waves` (waves_from): tylko 1. fala (#691),
+## a bez fal cała armia.
+static func plan_squads(squads: int, waves: Vector2i) -> int:
+	return waves.x if waves.x > 0 else squads
+
+
 ## Dodaje (albo zastępuje) rozkaz oddziału `squad` i go zwraca, żeby ustawić resztę parametrów.
 func add(squad: int, manoeuvre: int, target: Vector2i = NO_TARGET) -> Order:
 	var o := order_for(squad)
@@ -196,7 +219,8 @@ static func missing(m: int, unit: int, age: int, research: Research = null) -> S
 	return ", ".join(parts)
 
 
-## Pusty napis, gdy plan jest poprawny dla armii z `squad_count` oddziałów w epoce `age`;
+## Pusty napis, gdy plan jest poprawny dla armii z `squad_count` oddziałów w epoce `age` (z falami ataku, #691:
+## oddziałów 1. fali; rozkazy rezerw wyprowadza bitwa, więc rozkaz, osłona albo start po rezerwie to błąd);
 ## inaczej powód po polsku (dla ekranu planu, #17).
 ## Z `research` (badania atakującego) sprawdza też technologie manewrów (#12); bez badań je pomija.
 ## Z `units` (rodzaj jednostek każdego oddziału, od oddziału 1) sprawdza też, czy oddział umie
@@ -240,7 +264,7 @@ func problem(squad_count: int, age: int, research: Research = null, units: Array
 				return "Start: wskaż inny oddział"
 			if _waits_in_cycle(o.squad):
 				return "Start: oddziały czekają na siebie nawzajem"
-	for i in units.size():
+	for i in mini(units.size(), squad_count):  # rezerwy (#691) za 1. falą dostają rozkaz w bitwie
 		if units[i] == UnitTypes.Unit.WAGON and order_for(i + 1) == null:
 			return "Oddział %d: wyznacz trasę Wozu" % (i + 1)
 	return ""
@@ -306,6 +330,7 @@ func to_server() -> Array:
 
 ## Plan z serwera (#29): rozkazy zapisane przy zatwierdzeniu, które przyszły z klienta atakującego, więc
 ## sprawdzone jak w `private.check_plan`: tablica 1..`squads` rozkazów, oddziały 1..`squads` bez powtórek,
+## osłona i start po oddziale tylko w 1..`squads` (z falami ataku `squads` to 1. fala, plan_squads, #691),
 ## liczby całkowite w zakresach gry, bez obcych kluczy. Null, gdy coś się nie zgadza (bez wyjątków
 ## i bez częściowego planu: powtórka z innego planu wyglądałaby inaczej niż bitwa atakującego).
 static func from_server(raw: Variant, squads: int) -> AttackPlan:
@@ -328,8 +353,10 @@ static func from_server(raw: Variant, squads: int) -> AttackPlan:
 		var flank: Variant = d.get("flank_left")
 		var wps: Variant = d.get("waypoints")
 		var escort := _int_in(d.get("escort"), 1, squads) if d.has("escort") else 0
+		# start po oddziale tylko po oddziale planu (#691: nie po rezerwie, która jest poza planem)
+		var waits := start_kind == Start.AFTER_SQUAD and (start_value < 1 or start_value > squads)
 		if squad < 0 or m < 0 or start_kind < 0 or start_value < 0 or retreat < 0 or escort < 0 or target.x < -1 \
-				or not flank is bool or not wps is Array or (wps as Array).size() > MAX_WAYPOINTS \
+				or waits or not flank is bool or not wps is Array or (wps as Array).size() > MAX_WAYPOINTS \
 				or p.order_for(squad) != null:
 			return null
 		var o := p.add(squad, m, target)
