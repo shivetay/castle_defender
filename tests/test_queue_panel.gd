@@ -48,9 +48,11 @@ func test_building_rows_follow_queue() -> bool:
 	assert_eq(int(rows[1]["progress"]), -1, "czekające bez paska")
 	assert_eq(rows[1]["time"], Hud.format_time(q.remaining_ms(hut, half)), "czas czekającego po pierwszym")
 	assert_eq(QueuePanel.footer_text(QueuePanel.Tab.BUILDINGS, q, Recruitment.new(), grid), "Kolejka: 2/4", "zajęte miejsca")
-	assert_eq(QueuePanel.confirm_text(q, tower), "Anulować Wieża? Zwrot: %s" % Hud.cost_text(BuildConfig.cost(K.TOWER, 1)),
-			"potwierdzenie podaje zwrot")
-	# najdroższe zlecenia każdego budynku mieszczą się w pasku komunikatu
+	assert_eq(QueuePanel.confirm_question(q, tower), "Anulować Wieża?", "pytanie w okienku")
+	assert_eq(QueuePanel.refund_text(q, tower), "Zwrot: %s" % Hud.cost_text(BuildConfig.cost(K.TOWER, 1)),
+			"okienko podaje zwrot")
+	var inner := int(QueuePanel.CONFIRM_SIZE.x) - 2 * PixelUi.PANEL_BORDER - 4
+	# najdroższe zlecenia każdego budynku mieszczą się w okienku anulowania
 	for kind in BuildingTypes.NAMES.size():
 		for level in range(1, BuildingTypes.MAX_LEVEL + 1):
 			var o := BuildQueue.Order.new()
@@ -60,12 +62,14 @@ func test_building_rows_follow_queue() -> bool:
 			o.building_id = 999
 			var probe := BuildQueue.new()
 			probe.orders.append(o)
-			assert_true(PixelFont.text_width(QueuePanel.confirm_text(probe, 999)) <= Hud.MESSAGE_MAX_WIDTH,
-					"%s poz. %d: pytanie mieści się w pasku" % [BuildingTypes.NAMES[kind], level])
+			assert_true(PixelFont.text_width(QueuePanel.confirm_question(probe, 999)) <= inner
+					and PixelFont.text_width(QueuePanel.refund_text(probe, 999)) <= inner,
+					"%s poz. %d: pytanie i zwrot mieszczą się w okienku" % [BuildingTypes.NAMES[kind], level])
 	return true
 
 
-## Anuluj prosi o drugie dotknięcie; po nim zlecenie znika, koszt wraca, a kolejne rusza.
+## Anuluj otwiera okienko; Nie (albo dotknięcie obok) je zamyka, Tak anuluje: zlecenie znika, koszt wraca,
+## a kolejne rusza.
 func test_cancel_needs_confirmation() -> bool:
 	var grid := _grid()
 	var e := _rich_economy()
@@ -81,24 +85,26 @@ func test_cancel_needs_confirmation() -> bool:
 	panel.grid = grid
 	panel.now_ms = T0 + 1000
 	panel.open()
-	var asked: Array[String] = []
 	var cancelled: Array[int] = []
-	panel.message.connect(func(t: String) -> void: asked.append(t))
 	panel.cancel_requested.connect(func(id: int) -> void:
 		cancelled.append(id)
 		q.cancel(grid, e, id, T0 + 1000))
 	panel.activate(QueuePanel.Target.CANCEL + 0)
 	assert_eq(cancelled.size(), 0, "pierwsze dotknięcie tylko pyta")
-	assert_true(asked.size() == 1 and asked[0].begins_with("Anulować Wieża?"), "komunikat z pytaniem")
-	assert_eq(panel.confirm_id, tower, "czeka na potwierdzenie")
-	panel.activate(QueuePanel.Target.TAB + 1)
-	assert_eq(panel.confirm_id, 0, "inny przycisk kasuje pytanie")
+	assert_eq(panel.confirm_id, tower, "okienko czeka na Tak")
+	var b := Hud.content_bounds(VIEW, Rect2())
+	assert_eq(QueuePanel.target_at(QueuePanel.close_rect(VIEW, b.y).get_center(), VIEW, b.x, b.y, 0, 2, 0, true, true),
+			QueuePanel.Target.NO, "przy okienku reszta ekranu to Nie")
+	assert_eq(QueuePanel.target_at(QueuePanel.confirm_button_rect(VIEW, true).get_center(), VIEW, b.x, b.y, 0, 2, 0,
+			true, true), QueuePanel.Target.YES, "Tak w okienku")
+	panel.activate(QueuePanel.Target.NO)
+	assert_true(panel.confirm_id == 0 and cancelled.is_empty(), "Nie zamyka okienko bez anulowania")
 	panel.tab = QueuePanel.Tab.BUILDINGS
 	e.amounts[0] = 0
 	var wood := e.amounts[0]
 	panel.activate(QueuePanel.Target.CANCEL + 0)
-	panel.activate(QueuePanel.Target.CANCEL + 0)
-	assert_eq(cancelled, [tower] as Array[int], "drugie dotknięcie anuluje")
+	panel.activate(QueuePanel.Target.YES)
+	assert_eq(cancelled, [tower] as Array[int], "Tak anuluje")
 	assert_true(not grid.buildings.has(tower), "plac budowy znika")
 	assert_true(e.amounts[0] > wood, "koszt wraca")
 	assert_eq(q.orders[0].building_id, hut, "kolejne zlecenie przechodzi do pracy")
@@ -149,31 +155,48 @@ func test_empty_tabs_and_layout() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	var fit := QueuePanel.rows_fit(VIEW)
 	assert_true(fit >= 7, "lista mieści co najmniej 7 wierszy (jest %d)" % fit)
-	var last := QueuePanel.row_rect(b.x, b.y, fit - 1)
-	assert_true(last.end.y < Hud.row_y(VIEW), "ostatni wiersz nad rzędem przycisków")
-	assert_true(QueuePanel.cancel_rect(last).size.y >= 12 and QueuePanel.cancel_rect(last).size.x >= 12,
-			"Anuluj co najmniej 12×12 px (review #183)")
-	for label: String in [QueuePanel.CANCEL_LABEL, QueuePanel.CONFIRM_LABEL]:
-		assert_true(PixelFont.text_width(label) <= QueuePanel.CANCEL_W - 2, "„%s” mieści się" % label)
-	for label: String in QueuePanel.ACTION_LABELS + [QueuePanel.CLOSE_LABEL, QueuePanel.MORE_LABEL, Hud.queue_label(12)]:
-		assert_true(PixelFont.text_width(label) <= Hud.BUTTON_SIZE.x - 2, "„%s” mieści się na przycisku" % label)
+	var box := QueuePanel.panel_rect(VIEW, b.x, b.y)
+	var last := QueuePanel.row_rect(b.x, b.y, fit - 1, true)
+	assert_true(box.grow(-PixelUi.PANEL_BORDER).encloses(last), "ostatni wiersz w panelu")
+	assert_true(box.end.y < Hud.row_y(VIEW), "panel nad rzędem przycisków")
+	var cancel := QueuePanel.cancel_rect(last)
+	assert_true(cancel.size.y >= 12 and cancel.size.x >= 12 and last.encloses(cancel), "Anuluj ≥ 12×12 w wierszu")
+	for r: Rect2 in [QueuePanel.up_rect(b.y), QueuePanel.down_rect(VIEW, b.y)]:
+		assert_true(box.grow(-PixelUi.PANEL_BORDER).encloses(r) and not r.intersects(last), "strzałka w panelu obok wierszy")
+	assert_true(QueuePanel.row_rect(b.x, b.y, 0).size.x > last.size.x, "bez przewijania wiersz na całą szerokość")
+	var action := QueuePanel.action_rect(VIEW, b.x, b.y)
+	assert_true(box.encloses(action), "Buduj w panelu")
+	for label: String in QueuePanel.ACTION_LABELS:
+		assert_true(PixelFont.text_width(label) <= QueuePanel.ACTION_SIZE.x - 4, "„%s” mieści się" % label)
+	for text: String in QueuePanel.EMPTY_TEXTS:
+		assert_true(PixelFont.text_width(text) <= box.size.x - 8, "„%s” mieści się" % text)
+	assert_true(PixelFont.text_width(Hud.queue_label(12)) <= Hud.BUTTON_SIZE.x - 2, "przycisk HUD z licznikiem")
 	var tabs := QueuePanel.tab_rects(b.x, b.y)
 	assert_true(tabs[1].end.x <= b.y, "zakładki w granicy treści")
-	assert_true(PixelFont.text_width("Jednostki (24)") <= tabs[1].size.x - 4, "zakładka z licznikiem mieści się")
+	var badge_w := PixelFont.text_width(PixelUi.badge_text(24)) + 2
+	assert_true(PixelFont.text_width("Jednostki") + 2 * (badge_w + 5) <= tabs[1].size.x, "zakładka z plakietką mieści się")
 	for kind in BuildingTypes.NAMES.size():
 		assert_true(PixelFont.text_width(QueuePanel.row_title(kind)) <= QueuePanel.TITLE_W,
 				"%s mieści się przed kolumną poziomu" % BuildingTypes.NAMES[kind])
 	for unit in UnitTypes.count():
 		assert_true(PixelFont.text_width(UnitTypes.SHORT_NAMES[unit]) <= QueuePanel.TITLE_W, "jednostka mieści się")
 	assert_eq(QueuePanel.row_title(K.LEATHERWORKER), "Zbrojarz", "za długa nazwa: skrót")
-	assert_true(QueuePanel.SECOND_X + PixelFont.text_width("poz. 4→5") + PixelFont.text_width("czeka 1:30:00") + QueuePanel.CANCEL_W + 12 <= b.y - b.x,
-			"poziom, czas i Anuluj w jednym wierszu")
+	assert_true(3 + QueuePanel.SECOND_X + PixelFont.text_width("poz. II.5→III.1") + 4
+			+ PixelFont.text_width(PixelFont.TIME_MARK + "1:30:00") + 4 + QueuePanel.CANCEL_SIZE.x + 1 <= last.size.x,
+			"poziom, czas i Anuluj w jednym wierszu (także przewijanym)")
+	for t: String in [QueuePanel.YES_LABEL, QueuePanel.NO_LABEL]:
+		assert_true(PixelFont.text_width(t) <= QueuePanel.CONFIRM_BUTTON.x - 4, "„%s” w okienku" % t)
+	var c := QueuePanel.confirm_rect(VIEW)
+	for yes: bool in [true, false]:
+		assert_true(c.grow(-PixelUi.PANEL_BORDER).encloses(QueuePanel.confirm_button_rect(VIEW, yes)), "Tak/Nie w okienku")
+	assert_true(not QueuePanel.confirm_button_rect(VIEW, true).intersects(QueuePanel.confirm_button_rect(VIEW, false)),
+			"Tak obok Nie")
 	# cele dotyku
 	var q := BuildQueue.new()
-	assert_eq(QueuePanel.target_at(QueuePanel.action_rect(VIEW, b.y).get_center(), VIEW, b.x, b.y, 0, 0, 0),
-			QueuePanel.Target.ACTION, "pusta zakładka: Buduj")
-	assert_eq(QueuePanel.target_at(QueuePanel.action_rect(VIEW, b.y).get_center(), VIEW, b.x, b.y, 0, 3, 0),
-			QueuePanel.Target.NONE, "z wierszami przycisku akcji nie ma")
+	assert_eq(QueuePanel.target_at(action.get_center(), VIEW, b.x, b.y, 0, 0, 0), QueuePanel.Target.ACTION,
+			"pusta zakładka: Buduj")
+	assert_eq(QueuePanel.target_at(action.get_center(), VIEW, b.x, b.y, 0, 3, 0), QueuePanel.Target.NONE,
+			"z wierszami przycisku akcji nie ma")
 	var r1 := QueuePanel.row_rect(b.x, b.y, 1)
 	assert_eq(QueuePanel.target_at(r1.position + Vector2(5, 5), VIEW, b.x, b.y, 0, 3, 0), QueuePanel.Target.ROW + 1, "wiersz")
 	assert_eq(QueuePanel.target_at(QueuePanel.cancel_rect(r1).get_center(), VIEW, b.x, b.y, 0, 3, 0),
@@ -182,15 +205,15 @@ func test_empty_tabs_and_layout() -> bool:
 			QueuePanel.Target.ROW + 1, "na zakładce Jednostki bez Anuluj")
 	assert_eq(QueuePanel.target_at(QueuePanel.row_rect(b.x, b.y, 5).get_center(), VIEW, b.x, b.y, 0, 3, 0),
 			QueuePanel.Target.NONE, "pod listą pusto (zamyka ekran)")
-	assert_eq(QueuePanel.target_at(QueuePanel.more_rect(VIEW, b.y).get_center(), VIEW, b.x, b.y, 1, fit + 2, 0),
-			QueuePanel.Target.MORE, "Dalej przy przepełnionej liście")
-	assert_eq(QueuePanel.next_first(fit + 2, fit, 0), fit, "Dalej: następna strona")
-	assert_eq(QueuePanel.next_first(fit + 2, fit, fit), 0, "i znów pierwsza")
-	assert_eq(QueuePanel.target_at(r1.get_center(), VIEW, b.x, b.y, 1, fit + 2, fit), QueuePanel.Target.ROW + fit + 1,
-			"wiersz na drugiej stronie")
-	assert_true(not QueuePanel.more_rect(VIEW, b.y).intersects(QueuePanel.action_rect(VIEW, b.y)), "Dalej obok akcji")
-	assert_true(PixelFont.text_width(QueuePanel.footer_text(1, q, Recruitment.new(), _grid()) + " (+24)")
-			< QueuePanel.more_rect(VIEW, b.y).position.x - b.x, "stopka nie wchodzi pod Dalej")
+	assert_eq(QueuePanel.target_at(QueuePanel.down_rect(VIEW, b.y).get_center(), VIEW, b.x, b.y, 1, fit + 2, 0),
+			QueuePanel.Target.DOWN, "strzałka w dół przy przepełnionej liście")
+	assert_eq(QueuePanel.target_at(QueuePanel.up_rect(b.y).get_center(), VIEW, b.x, b.y, 1, fit, 0),
+			QueuePanel.Target.ROW, "bez przepełnienia bez strzałek: wiersz na całą szerokość")
+	assert_eq(QueuePanel.max_first(fit + 2, fit), 2, "przewijanie do ostatniego wiersza")
+	assert_eq(QueuePanel.max_first(3, fit), 0, "krótka lista bez przewijania")
+	var rs := QueuePanel.row_rect(b.x, b.y, 1, true)
+	assert_eq(QueuePanel.target_at(rs.get_center(), VIEW, b.x, b.y, 1, fit + 2, 2), QueuePanel.Target.ROW + 3,
+			"wiersz po przewinięciu")
 	# pusta zakładka i przyciski HUD
 	assert_eq(Hud.queue_label(0), "Kolejka", "bez zleceń sama nazwa")
 	assert_eq(Hud.queue_label(3), "Kolejka 3", "z licznikiem")
@@ -229,5 +252,20 @@ func test_tabs_open_and_switch() -> bool:
 	panel.recruitment.orders.clear()
 	panel.activate(QueuePanel.Target.ACTION)
 	assert_eq(events[-1], "wojsko", "pusta zakładka Jednostki: Wojsko")
+	panel.tab = QueuePanel.Tab.BUILDINGS
+	var fit := QueuePanel.rows_fit(VIEW)
+	for i in fit + 1:
+		var o := BuildQueue.Order.new()
+		o.building_id = 500 + i
+		panel.queue.orders.append(o)
+	panel.first = 0
+	panel.activate(QueuePanel.Target.DOWN)
+	panel.activate(QueuePanel.Target.DOWN)
+	panel.activate(QueuePanel.Target.DOWN)
+	assert_eq(panel.first, QueuePanel.max_first(panel.queue.orders.size(), fit), "w dół do końca listy")
+	panel.activate(QueuePanel.Target.UP)
+	panel.activate(QueuePanel.Target.UP)
+	panel.activate(QueuePanel.Target.UP)
+	assert_eq(panel.first, 0, "w górę do początku")
 	panel.free()
 	return true

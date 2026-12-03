@@ -39,6 +39,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #700 | `feat/ranking-w-ramkach-epok` | #699 | Ranking: panel z zakładkami, wiersze w ramkach z tarczą, medale |
 | #701 | `feat/raport-w-ramkach-epok` | #700 | Raport bitwy: pasek zniszczeń, kafelki celów, wiersze z ikonami |
 | #702 | `feat/pierwsze-uruchomienie-w-ramkach-epok` | #701 | Pierwsze uruchomienie: władcy na kafelkach z herbem, pola w ramkach |
+| — | `feat/kolejka-w-ramkach-epok` | #702 | Kolejka: lista w panelu z zakładkami, Anuluj w okienku, miejsca kolejki |
 
 ## Decyzje po kolei
 
@@ -134,10 +135,19 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - na ekranie nazw pola w wklęsłych ramkach (aktywne ze złotą obwódką i kursorem), obok tarcza z wybranym władcą;
   - linię „Władca: … · zmień” zastąpiło Wróć (strzała) w lewym górnym rogu okienka; błąd walidacji stoi na czerwono nad Zacznij.
 
+- **Kolejka** (po Pierwszym uruchomieniu):
+  - lista w panelu epoki pod zakładkami Budynki i Jednostki (`PixelUi.tab`), liczba zleceń w czerwonej plakietce za nazwą;
+  - zlecenie to ramka epoki: trwające jasne z paskiem postępu 2 px w kolorze proporców, czekające ciemne z klepsydrą przed czasem;
+  - Anuluj to czerwony krzyżyk 16×12 przy wierszu; otwiera okienko z pytaniem, zwrotem kosztu z ikonami i Tak/Nie (zamiast drugiego dotknięcia i komunikatu w pasku);
+  - grupy szkolenia mają złoty nagłówek z listwą;
+  - w stopce młotek i kwadraciki miejsc kolejki (zajęte złote, wolne ciemne), zakup miejsca to `cost_button` „+1” z ceną i monetą, na Jednostkach miecz i stan armii;
+  - Zamknij to strzała Wróć, Dalej zastąpiły strzałki z paskiem przewijania; pusta zakładka ma napis i Buduj/Wojsko na środku panelu;
+  - `PixelFont` ma glif „→” (wcześniej „?”), np. „poz. 1→2” i opisy technologii.
+
 ## Otwarte
 
 - Portret generała w karcie Ataku (miejsce 24×32 czeka).
-- Glify fontu: brak „Ń” i strzałki „→” w `PixelFont`.
+- Glify fontu: brak „Ń” w `PixelFont`.
 - Do sprawdzenia na telefonie: czytelność kreski 1 px przy oddaleniu 0,5×, trafianie w kartę
   generała i w kafelki dolnego panelu.
 - Pozostałe ekrany spoza stosu (np. Raport) przechodzą na zestaw w osobnych krokach,
