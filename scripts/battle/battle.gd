@@ -769,6 +769,24 @@ func survivors(side: int) -> Array[int]:
 	return out
 
 
+## Ocaleli po stronie `side`, którzy unoszą łup (BattleResult.carry_capacity): jak survivors, ale rezerwa, która nie
+## weszła do bitwy (#691, ADR 0070), ma 0, więc nie dokłada capacity łupu. Strat dalej nie ma (survivors).
+func carriers(side: int) -> Array[int]:
+	var out := survivors(side)
+	if side == Side.ATTACKER:
+		for sq: int in _waiting:
+			if sq <= out.size():
+				out[sq - 1] = 0
+	return out
+
+
+## Ile oddziałów armii atakującego (`squads`, w kolejności armii) weszło na pole: rezerwy wchodzą po kolei, więc
+## to te przed rezerwami, które czekają (#691). Ten sam licznik worker oddaje serwerowi (`fielded`), a serwer liczy
+## capacity łupu tylko z nich (`private.attack_loot`).
+func fielded(squads: int) -> int:
+	return maxi(0, squads - _waiting.size())
+
+
 ## Suma kontrolna stanu bitwy (do testów determinizmu i późniejszej weryfikacji na serwerze).
 func checksum() -> int:
 	var h := tick * 31 + winner + 7 + end_reason * 131 + capture_ticks

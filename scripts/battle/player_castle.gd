@@ -226,7 +226,7 @@ static func doctrine_from(v: Variant) -> int:
 func result_of(b: Battle) -> BattleResult:
 	var r := BattleResult.of(b)
 	r.compute_player_loot(stash, attacker_ruler_perk, attacker_doctrine)
-	r.limit_to_capacity(BattleResult.carry_capacity(army, b.survivors(Battle.Side.ATTACKER)))
+	r.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)))  # rezerwy spoza bitwy nie (#691)
 	return r
 
 

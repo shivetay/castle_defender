@@ -168,6 +168,31 @@ func test_unentered_reserves_have_no_losses() -> bool:
 	return true
 
 
+func test_unentered_reserves_carry_no_loot() -> bool:
+	var army := [[U.AXE_WARRIOR, 5], [U.ARCHER, 5], [U.RIDER, 5], [U.WAGON, 2], [U.WAGON, 2]]
+	var b := _battle(army)
+	b.set_waves(3, 3)
+	b.run(BattleConfig.TICK_HZ * 2)
+	var alive := b.survivors(Battle.Side.ATTACKER)
+	var carry := b.carriers(Battle.Side.ATTACKER)
+	assert_eq(alive.slice(3), [2, 2], "rezerwy liczą się do ocalałych bez strat")
+	assert_eq(carry.slice(0, 3), alive.slice(0, 3), "1. fala unosi łup jak dotąd")
+	assert_eq(carry.slice(3), [0, 0], "rezerwa, która nie weszła, nie unosi łupu")
+	assert_eq(b.fielded(army.size()), 3, "na polu były 3 oddziały")
+	assert_eq(BattleResult.carry_capacity(army, carry), BattleResult.carry_capacity(army.slice(0, 3), alive.slice(0, 3)),
+			"capacity łupu jak bez rezerw, gdy rezerwy nie weszły")
+	_kill_squad(b, 1)
+	for i in ENTRY_TICKS + 2:
+		b.step()
+	assert_eq(b.fielded(army.size()), 4, "Wóz z rezerwy wszedł")
+	assert_eq(b.carriers(Battle.Side.ATTACKER)[3], 2, "rezerwa na polu unosi łup")
+	var plain := _battle(army.slice(0, 3))
+	plain.run(BattleConfig.TICK_HZ)
+	assert_eq(plain.carriers(Battle.Side.ATTACKER), plain.survivors(Battle.Side.ATTACKER), "bez fal bez zmian")
+	assert_eq(plain.fielded(3), 3, "bez fal cała armia na polu")
+	return true
+
+
 func test_reserve_inherits_order_by_unit_type() -> bool:
 	var b := _battle(_six())
 	var p := AttackPlan.new()

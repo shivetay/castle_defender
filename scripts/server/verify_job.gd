@@ -12,7 +12,7 @@ const _DUMMY_RESULT := {"won": false, "percent": 0, "stars": [false, false, fals
 const _DUMMY_FINISHED_AT := "1970-01-01T00:00:00Z"
 
 
-## Przelicza job. Sukces: won, percent, stars, destroyed_ids, survivors, ticks, checksum, sim_version.
+## Przelicza job. Sukces: won, percent, stars, destroyed_ids, survivors, fielded, ticks, checksum, sim_version.
 ## Błąd: {error: kod} — bez wyjątków przy złych danych.
 static func verify(job: Dictionary) -> Dictionary:
 	if job.is_empty():
@@ -74,6 +74,8 @@ static func _run(b: Battle, squads: int, sim: int) -> Dictionary:
 		"stars": result.stars.duplicate(),
 		"destroyed_ids": result.destroyed_ids.duplicate(),
 		"survivors": survivors,
+		# #691: ile oddziałów armii weszło na pole; rezerwa, która nie weszła, nie unosi łupu (private.attack_loot)
+		"fielded": b.fielded(squads),
 		"ticks": b.tick,
 		"checksum": b.checksum(),
 		"sim_version": sim,

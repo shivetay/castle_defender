@@ -58,6 +58,7 @@ func test_same_job_same_checksum() -> bool:
 	assert_eq(a.get("destroyed_ids"), b.get("destroyed_ids"), "te same zniszczenia")
 	assert_eq(a.get("survivors"), b.get("survivors"), "ci sami ocaleli")
 	assert_eq(a.get("ticks"), b.get("ticks"), "ten sam czas")
+	assert_eq(a.get("fielded"), REPLAY.ARMY.size(), "bez fal cała armia na polu (#691)")
 	assert_eq(a.get("sim_version"), VerifyJob.project_sim_version(), "sim_version z projektu")
 	return true
 

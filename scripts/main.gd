@@ -2163,7 +2163,8 @@ func _finish_attack(b: Battle) -> void:
 	var won := b.winner == Battle.Winner.ATTACKER
 	var result := BattleResult.of(b)
 	result.compute_loot(attack_target, BotRoster.is_beaten(attack_target, bots_beaten), grid.doctrine, grid.ruler_perk)
-	result.limit_to_capacity(BattleResult.carry_capacity(army, alive))  # łup unoszą ocaleli (#25)
+	# łup unoszą ocaleli (#25), bez rezerw, które nie weszły (#691)
+	result.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)))
 	# łup dolicza dopiero serwer (#282): okno pokazuje łup, który czeka na przyjęcie wyniku
 	var online := not _pve.is_idle() and not _pve.failed()
 	var got := PveReport.shown_loot(result.loot, online)
