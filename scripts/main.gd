@@ -1502,7 +1502,7 @@ func _attack_army() -> Array:
 
 ## Ile oddziałów armii ataku (_attack_army) idzie w 1. fali (#691, ADR 0070); reszta to rezerwy.
 func _attack_front() -> int:
-	return _attack_army().size()
+	return attack_pick.front(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
 
 
 ## Fale ataku do bitwy bez serwera (#691): Vector2i(1. fala, limit epoki) albo ZERO bez rezerw.
@@ -1513,7 +1513,8 @@ func _attack_waves(army: Array) -> Vector2i:
 	return Vector2i(front, AttackPlan.max_squads(grid.age()))
 
 
-## Id oddziałów ataku w kolejności oddziałów bitwy: wybór gracza w limitach epoki, miejsc i utrzymania.
+## Id oddziałów ataku w kolejności wejścia do bitwy (1. fala, potem rezerwy, #691): wybór gracza w limitach epoki,
+## miejsc i utrzymania.
 func _attack_ids() -> Array[int]:
 	return attack_pick.resolve(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
 
@@ -1537,7 +1538,7 @@ func _pick_army(index: int, player: TargetSearch.Target, from_list: bool) -> voi
 
 ## Dalej na Składzie wyprawy: wybór idzie do zapisu, a potem plan albo start ataku na gracza.
 func _on_army_picked(ids: Array[int]) -> void:
-	attack_pick.choose(ids, army_picker.ids)
+	attack_pick.choose([ids, [] as Array[int]], army_picker.ids)
 	_save()
 	if _pick_player != null:
 		target_picker.visible = true  # odpowiedź startu sprawdza, czy gracz nie wyszedł z Wyprawy
