@@ -138,3 +138,22 @@ func test_bot_battle_with_reserves_matches_worker() -> bool:
 			CastleDoctrine.Doctrine.NONE, Vector2i(3, 3))
 	assert_eq(local.front, 3, "bitwa bez serwera też z falami")
 	return true
+
+
+## Liczby z migracji fal i Edge Function są te same co w grze (znaczniki w komentarzach SQL).
+func test_server_constants_match_game() -> bool:
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261203210000_attack_waves.sql")
+	assert_true(not sql.is_empty(), "migracja jest")
+	assert_true(sql.contains("ATTACK_WAVES = %d" % BattleConfig.ATTACK_WAVES), "pułap fal")
+	assert_true(sql.contains("MAX_SQUADS_BY_AGE = %s" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok")
+	assert_true(sql.contains("(array%s)" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok w begin_attack")
+	assert_true(sql.contains("between 1 and %d" % AttackPlan.MAX_SQUADS_BY_AGE[-1]), "zakres kolumn fal")
+	# wersja symulacji z rezerwami: pierwsze wydanie po 0.10.0 (starszy pack liczyłby całą armię naraz)
+	assert_true(sql.contains("WAVES_SIM_VERSION = 1001") and sql.contains("sim_version < 1001"), "wersja symulacji")
+	assert_true(VerifyJob.project_sim_version() >= 1000, "gra nie starsza niż 0.10.0")
+	var fn := FileAccess.get_file_as_string("res://supabase/functions/start_attack/index.ts")
+	assert_true(fn.contains("\"front\"") and fn.contains("p_front: front"), "start_attack przyjmuje front")
+	assert_true(fn.contains("army.length > %d" % AttackReplay.MAX_SQUADS), "Edge Function: armia do 2 × 8 oddziałów")
+	var replay := FileAccess.get_file_as_string("res://supabase/functions/attack_replay/index.ts")
+	assert_true(replay.contains("squad_limit: row.squad_limit"), "powtórka oddaje fale")
+	return true

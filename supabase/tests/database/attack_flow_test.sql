@@ -200,7 +200,7 @@ select is(
 create temp table y (attack_id uuid, map_seed bigint, battle_seed bigint, castle jsonb, defense jsonb)
   on commit drop;
 update public.players set age = 0 where id = '00000000-0000-0000-0000-0000000000d4';
-insert into y select * from public.begin_attack('00000000-0000-0000-0000-0000000000c2',
+insert into y select attack_id, map_seed, battle_seed, castle, defense from public.begin_attack('00000000-0000-0000-0000-0000000000c2',
   '00000000-0000-0000-0000-0000000000d4', null, '[[0, 10]]', 9);
 update public.attacks set launched_at = now() where id = (select attack_id from y);
 select is(
