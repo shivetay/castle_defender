@@ -9,6 +9,8 @@ extends Node2D
 ## i podzakładki epok wyższych niż epoka gracza są ukryte (#562, ADR 0052); w epoce I bez podzakładek.
 ## Budynek, który da się postawić od kilku epok (#664, ADR 0064), ma w dolnym rzędzie przełącznik epok I–IV:
 ## nazwa, kafelek, koszt i czas idą za wybraną epoką, a Postaw przekazuje ją do trybu budowy.
+## Opis zaznaczonego budynku zaczyna się od liczby już stojących na mapie (#672, „Zbudowane: N”), poza
+## elementami linii umocnień (UNCOUNTED_KINDS).
 
 signal place_requested(kind: int, age: int)
 signal closed
@@ -46,6 +48,9 @@ const PLACE_LABEL := "Postaw"
 ## Szerokość przycisku przełącznika epoki nowego budynku (#664, I/II/III/IV w dolnym rzędzie, bez napisu przed nim).
 const BUILD_AGE_W := 18
 const CLOSE_LABEL := "Zamknij"
+## Elementy linii umocnień bez licznika zbudowanych (#672, decyzja właścicielki): stawia się ich dużo kratka po kratce.
+const UNCOUNTED_KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISADE, BuildingTypes.Kind.GATE,
+		BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.PLATFORM]
 ## Opisy budynków, których działania nie da się wyczytać z danych produkcji i rekrutacji.
 const DESCRIPTIONS := {
 	BuildingTypes.Kind.RAMPART: "Umocnienie z ziemi, łączy się z palisadą",
@@ -90,6 +95,8 @@ var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 ## Element do podświetlenia przez mini-samouczek (#251): Target (zakładka TAB + i, kafelek TILE + i) albo NONE.
 var hint_target: int = Target.NONE
+## Rodzaje budynków zamku (BuildGrid.kinds: id → rodzaj) do licznika zbudowanych (#672); ustawia main przy otwarciu.
+var built_kinds: Dictionary[int, int] = {}
 
 var _pressed: int = Target.NONE
 
@@ -383,11 +390,26 @@ static func tile_label(kind: int, level: int) -> String:
 	return BuildingTypes.short_name_of(kind, level)
 
 
+## Liczba budynków rodzaju `kind` w `kinds` (BuildGrid.kinds), z placami budowy i ruinami (#672).
+static func built_count(kinds: Dictionary[int, int], kind: int) -> int:
+	var n := 0
+	for k: int in kinds.values():
+		if k == kind:
+			n += 1
+	return n
+
+
+## Czy szczegóły `kind` pokazują licznik zbudowanych: nie dla elementów linii umocnień (#672).
+static func shows_count(kind: int) -> bool:
+	return not UNCOUNTED_KINDS.has(kind)
+
+
 ## Linie szczegółów [tekst, kolor, tekst z prawej], zawinięte do `width` px, najwyżej DETAIL_LINES:
 ## nazwa z rozmiarem i stanem, koszt z czasem, wymagana technologia, opis. `level`: poziom startowy
 ## z wybranej epoki (#664); nazwa, koszt i czas (suma poziomów od startu rodzaju) idą za nim. 0: start rodzaju.
+## `built`: liczba już zbudowanych na początku opisu (#672, „Zbudowane: N”); −1 bez licznika.
 static func detail_lines(kind: int, r: Research, e: Economy, width: int,
-		perk: int = RulerPerks.Perk.NONE, current_age: int = 0, level: int = 0) -> Array:
+		perk: int = RulerPerks.Perk.NONE, current_age: int = 0, level: int = 0, built: int = -1) -> Array:
 	var out: Array = []
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var size := BuildingTypes.size_of(kind)
@@ -408,7 +430,10 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 				Palette.VALID if done else Palette.ACCENT, ""])
 	var room := DETAIL_LINES - out.size()
 	if room > 0:
-		for l in PixelFont.wrap(describe(kind, current_age), width, room):
+		var text := describe(kind, current_age)
+		if built >= 0:
+			text = "Zbudowane: %d" % built + (". " + text if not text.is_empty() else "")
+		for l in PixelFont.wrap(text, width, room):
 			out.append([l, Palette.THATCH[2], ""])
 	return out
 
@@ -498,7 +523,8 @@ func _draw() -> void:
 	PixelUi.panel(self, box, theme)
 	var x := content_left + TEXT_IN
 	var lines := detail_lines(selected, research, economy, int(content_right - content_left) - 2 * TEXT_IN, ruler_perk, age,
-			BuildConfig.age_start_level(selected, build_age))
+			BuildConfig.age_start_level(selected, build_age),
+			built_count(built_kinds, selected) if shows_count(selected) else -1)
 	var y := box.position.y + BODY_Y
 	for i in lines.size():
 		var l: Array = lines[i]
