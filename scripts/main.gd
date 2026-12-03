@@ -366,6 +366,7 @@ func _ready() -> void:
 	hud.preview_moved.connect(_on_preview_moved)
 	hud.preview_confirmed.connect(_on_preview_confirmed)
 	hud.preview_discarded.connect(_on_preview_discarded)
+	hud.build_age_changed.connect(_on_build_age_changed)
 	hud.siege_pressed.connect(_on_siege_pressed)
 	hud.speed_pressed.connect(_on_speed_pressed)
 	hud.upgrade_pressed.connect(_on_upgrade)
@@ -1132,7 +1133,7 @@ func _on_tapped(world_pos: Vector2) -> void:
 		if gap.x >= 0:
 			cell = gap
 	# dotknięcie tylko pokazuje albo przenosi podgląd; zlecenie idzie po Buduj (#509, ADR 0040)
-	_preview = BuildPreview.new(cell, hud.selected_kind, length, hud.segment_vertical)
+	_preview = BuildPreview.new(cell, hud.selected_kind, length, hud.segment_vertical, hud.build_age)
 	_refresh_preview()
 
 
@@ -1143,7 +1144,8 @@ func _refresh_preview() -> void:
 	var result := _preview.check(grid, economy, queue, research)
 	_cursor_ok = result == BuildQueue.Result.OK
 	if _cursor_ok:
-		hud.message = build_message(_preview.kind, grid.ruler_perk, _preview.length)
+		hud.message = build_message(_preview.kind, grid.ruler_perk, _preview.length,
+				BuildQueue.new_level(_preview.kind, _preview.age))
 	else:
 		hud.message = _build_problem(result, _preview)
 	queue_redraw()
@@ -1154,6 +1156,14 @@ func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 	var blocker := p.blocker(grid)
 	if blocker != 0:
 		return "Tu stoi %s" % BuildingTypes.NAMES[grid.kinds[blocker]]
+	if result == BuildQueue.Result.NEEDS_TECH and BuildConfig.is_unlocked(p.kind, research):
+		# technologia poziomu po drodze do epoki budowy (#664), np. U3 dla Kaplicy
+		var level := BuildQueue.new_level(p.kind, p.age)
+		var techs: PackedStringArray = []
+		for lv in range(BuildConfig.start_level(p.kind), level + 1):
+			for code in BuildQueue.missing_techs(p.kind, lv, research):
+				techs.append(code)
+		return "%s wymaga technologii %s" % [BuildingTypes.name_of(p.kind, research, level), ", ".join(techs)]
 	if result == BuildQueue.Result.NEEDS_TECH:
 		return _tech_hint(p.kind)
 	if result == BuildQueue.Result.NO_PLACE and _lacks_water(p.anchor, p.kind):
@@ -1181,7 +1191,7 @@ func _on_preview_confirmed() -> void:
 		return
 	_tick()
 	var p := _preview
-	var result := queue.order_build(grid, economy, p.anchor, p.kind, _now_ms(), research, p.length, p.vertical)
+	var result := queue.order_build(grid, economy, p.anchor, p.kind, _now_ms(), research, p.length, p.vertical, p.age)
 	if result != BuildQueue.Result.OK:
 		_refresh_preview()
 		hud.message = _build_problem(result, p)
@@ -1189,7 +1199,8 @@ func _on_preview_confirmed() -> void:
 	_preview = null
 	_cursor_ok = true
 	_cursor = grid.segment_rect(queue.placed_id)
-	hud.message = "Budowa: %s, %s" % [BuildingTypes.NAMES[p.kind], Hud.format_time(queue.orders.back().duration_ms)]
+	hud.message = "Budowa: %s, %s" % [BuildingTypes.name_of(p.kind, research, queue.orders.back().level),
+			Hud.format_time(queue.orders.back().duration_ms)]
 	_save()
 	queue_redraw()
 
@@ -1197,7 +1208,7 @@ func _on_preview_confirmed() -> void:
 ## Anuluj w podglądzie (#509): zamyka podgląd, tryb budowy zostaje.
 func _on_preview_discarded() -> void:
 	_close_preview()
-	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length())
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
 
 
 func _close_preview() -> void:
@@ -1217,6 +1228,7 @@ func _on_build_panel_opened() -> void:
 	_selected_id = 0
 	_close_preview()
 	build_panel.ruler_perk = grid.ruler_perk
+	build_panel.manor_level = grid.manor_level()
 	hud.hide_card()
 	hud.overlay = true
 	build_panel.select(hud.selected_kind)
@@ -1225,13 +1237,32 @@ func _on_build_panel_opened() -> void:
 	queue_redraw()
 
 
-## Postaw z panelu budowy: tryb budowy z wybranym budynkiem, kolejne dotknięcia mapy go stawiają.
-func _on_place_requested(kind: int) -> void:
+## Postaw z panelu budowy: tryb budowy z wybranym budynkiem od epoki `age` (#664), kolejne dotknięcia mapy
+## go stawiają. Gdy budynek staje od kilku epok, kolumna ma przycisk epoki (Hud.build_ages).
+func _on_place_requested(kind: int, age: int = -1) -> void:
 	_close_preview()
 	hud.overlay = false
 	hud.selected_kind = kind
+	hud.build_ages = BuildConfig.build_ages(kind, grid.manor_level(), research)
+	hud.build_age = age
 	hud.set_building(true)
-	hud.message = build_message(kind, grid.ruler_perk, hud.build_length())
+	hud.message = build_message(kind, grid.ruler_perk, hud.build_length(), _build_level())
+	queue_redraw()
+
+
+## Poziom startowy budynku wybranego w trybie budowy z epoki z przełącznika (#664).
+func _build_level() -> int:
+	return BuildQueue.new_level(hud.selected_kind, hud.build_age)
+
+
+## Przycisk epoki w trybie budowy (#664): otwarty podgląd od razu sprawdza nową epokę w tym samym miejscu;
+## bez podglądu sam koszt i czas w komunikacie.
+func _on_build_age_changed() -> void:
+	if _preview != null and _preview.kind == hud.selected_kind:
+		_preview.age = hud.build_age
+		_refresh_preview()
+		return
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
 	queue_redraw()
 
 
@@ -1239,22 +1270,24 @@ func _on_place_requested(kind: int) -> void:
 ## budynku z jego kosztem w komunikacie; otwarty przez Buduj wraca do oglądania (review #160).
 func _on_build_panel_closed() -> void:
 	hud.overlay = false
-	hud.message = closed_message(hud.building, hud.selected_kind, grid.ruler_perk, hud.build_length())
+	hud.message = closed_message(hud.building, hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
 	queue_redraw()
 
 
 ## Komunikat trybu budowy: nazwa, koszt i czas wybranego budynku (z perkiem władcy `perk`). Odcinek
-## wału albo palisady z `length` kratek (#371) ma koszt z dopłatą w złocie i czas ×długość.
-static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1) -> String:
-	var level := BuildConfig.start_level(kind)
+## wału albo palisady z `length` kratek (#371) ma koszt z dopłatą w złocie i czas ×długość. `level`: poziom
+## startowy z wybranej epoki (#664, ADR 0064), z nazwą tej epoki i sumą kosztów i czasów; 0 to start rodzaju.
+static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1, level: int = 0) -> String:
+	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var n := length if BuildingTypes.is_wall(kind) else 1
-	return "%s: %s, %s" % [BuildingTypes.NAMES[kind], Hud.cost_text(BuildConfig.segment_cost(kind, level, n)),
-			Hud.format_time(_build_time(kind, level, perk) * n)]
+	return "%s: %s, %s" % [BuildingTypes.name_of(kind, null, lv), Hud.cost_text(BuildConfig.new_cost(kind, lv, n)),
+			Hud.format_time(RulerPerks.build_time_ms(BuildConfig.new_time_ms(kind, lv), perk) * n)]
 
 
 ## Komunikat po zamknięciu panelu budowy bez Postaw.
-static func closed_message(building: bool, kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1) -> String:
-	return build_message(kind, perk, length) if building else DEFAULT_MESSAGE
+static func closed_message(building: bool, kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1,
+		level: int = 0) -> String:
+	return build_message(kind, perk, length, level) if building else DEFAULT_MESSAGE
 
 
 ## Czy Rybak albo Młyn nie staje tylko przez brak wody: ten sam prostokąt bez warunku wody byłby wolny
@@ -1295,7 +1328,7 @@ func _on_segment_changed() -> void:
 		_refresh_preview()
 		return
 	_close_preview()
-	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length())
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
 	queue_redraw()
 
 
@@ -1305,6 +1338,8 @@ func _on_build_mode_changed(building: bool) -> void:
 	hud.hide_card()
 	_close_preview()
 	if not building:
+		hud.build_ages.clear()
+		hud.build_age = -1
 		hud.message = DEFAULT_MESSAGE
 	queue_redraw()
 
