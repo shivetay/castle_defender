@@ -36,7 +36,8 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #697 | `feat/ikony-sklepu` | #696 | zestaw 10 ikon sklepu 12×12, kolumny `icon`, ikony grup i ofert ([[ADR/0066-ikony-sklepu-z-panelu-admina\|ADR 0066]]) |
 | #698 | `feat/wyprawa-w-ramkach-epok` | #697 | Wyprawa: karty celów, Kampania i przyciski z ikonami |
 | #699 | `feat/ustawienia-w-ramkach-epok` | #698 | Ustawienia: okienko z ikonami, flagi języków, potwierdzenia jako okienka |
-| — | `feat/ranking-w-ramkach-epok` | #699 | Ranking: panel z zakładkami, wiersze w ramkach z tarczą, medale |
+| #700 | `feat/ranking-w-ramkach-epok` | #699 | Ranking: panel z zakładkami, wiersze w ramkach z tarczą, medale |
+| — | `feat/raport-w-ramkach-epok` | #700 | Raport bitwy: pasek zniszczeń, kafelki celów, wiersze z ikonami |
 
 ## Decyzje po kolei
 
@@ -116,6 +117,14 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - miejsca 1–3 mają kolory medali (`THATCH[2]`, `STONE[2]`, `WOOD[3]`);
   - przewijanie: strzałki 12×12 z paskiem między nimi, przeciąganie działa jak wcześniej;
   - stan wczytywania i pusty ranking stoją na środku listy.
+
+- **Raport bitwy** (po Rankingu, okno wyniku ataku i raport obrony):
+  - tytuł na wyśrodkowanej wstędze z mieczem (atak) albo tarczą (obrona), pod nią „Zwycięstwo” złotem albo „Porażka” na czerwono z perspektywy gracza;
+  - zniszczenia to pasek w wklęsłej ramce na całą szerokość, wypełniony kolorem proporców (u obrońcy `ACCENT`), z procentem na środku;
+  - 3 cele to kafelki obok siebie z mieczem i nazwą: spełniony jasny z ptaszkiem w rogu (u obrońcy czerwonym), brakujący ciemny i przygaszony; zastępują skrzyżowane miecze (#580) i linie „+/-”;
+  - pod listwą wiersze: zwiad z okiem, łup z ikonami surowców, polegli (czerwono) i ranni (zielono) w jednym wierszu, odblokowany zamek z mapą Kampanii; puste wiersze znikają i okno się skraca;
+  - Dalej i Do obrony to `accent_button`;
+  - w epoce I proporzec jest czerwony, więc pasek ataku i obrony ma ten sam kolor; różni je wstęga i linia wyniku.
 
 ## Otwarte
 

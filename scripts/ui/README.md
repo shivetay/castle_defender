@@ -18,7 +18,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `target_picker.gd` | Wyprawa: 3 karty celów w ramkach epoki z portretem na tarczy herbowej, gracze z serwera i boty (#24, #673) |
 | `bot_picker.gd` | Pełna lista 20 zamków-botów w panelu epoki z zakładkami epok (#26, #673); Planuj otwiera Skład wyprawy, potem plan (#312, #653) |
 | `army_picker.gd` | Skład wyprawy: gracz zaznacza oddziały do ataku w limitach (#653, #659, ADR 0063) |
-| `result_panel.gd` | Podsumowanie bitwy; po powtórce raport obrony (#29) |
+| `result_panel.gd` | Podsumowanie bitwy w ramce epoki (pasek zniszczeń, kafelki celów, #673); po powtórce raport obrony (#29) |
 | `replay_panel.gd` | Historia obron: 10 ostatnich obron z serwera z nickiem i siłą napastnika, strony i tarcze (#29, #328) |
 | `push_prompt.gd` | Okienko zgody na powiadomienia przy Wyprawie: Tak / Nie teraz (#30) |
 | `defense_notice.gd` | Okienko o nowych atakach po połączeniu: Historia / OK (#328) |

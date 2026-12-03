@@ -403,12 +403,13 @@ static func draw_hud_menu(ci: CanvasItem, pos: Vector2, i: int) -> void:
 			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
 
 
-## Rysuje ikonę `i` z BATTLE (12×12, BATTLE_SWORD albo BATTLE_SHIELD) lewym górnym rogiem w `pos`.
-static func draw_battle(ci: CanvasItem, pos: Vector2, i: int) -> void:
+## Rysuje ikonę `i` z BATTLE (12×12, BATTLE_SWORD albo BATTLE_SHIELD) lewym górnym rogiem w `pos`;
+## `modulate` przygasza ją (np. niespełniony cel w raporcie, #673).
+static func draw_battle(ci: CanvasItem, pos: Vector2, i: int, modulate: Color = Color.WHITE) -> void:
 	if _battle_atlas == null:
 		_battle_atlas = ImageTexture.create_from_image(make_atlas(BATTLE, HUD_MENU_SIZE))
 	ci.draw_texture_rect_region(_battle_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
-			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
+			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE), modulate)
 
 
 ## Rysuje ikonę `i` z ACTION (12×12, ACTION_*) lewym górnym rogiem w `pos`; `modulate` przygasza ją na

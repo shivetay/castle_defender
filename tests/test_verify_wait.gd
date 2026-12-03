@@ -221,7 +221,7 @@ func test_unlock_after_server() -> bool:
 
 ## Teksty mieszczą się w pasku komunikatu (320 px, font 8 px) i w linii okna wyniku.
 func test_texts_fit() -> bool:
-	var line := ResultPanel.SIZE.x - 8
+	var line := ResultPanel.TEXT_W
 	for text: String in [VerifyWait.PENDING_NOTE, VerifyWait.BOT_PENDING_NOTE, VerifyWait.CORRECTED_NOTE]:
 		assert_true(PixelFont.text_width(text) <= line, "„%s” w oknie wyniku" % text)
 	for text: String in [VerifyWait.CONFIRMED_MESSAGE, VerifyWait.LOST_MESSAGE, VerifyWait.CORRECTED_NOTE]:
