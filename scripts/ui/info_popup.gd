@@ -7,9 +7,9 @@ extends Control
 signal closed
 
 ## Szerokość okienka w pikselach logicznych (mieści się między zaokrąglonymi rogami ekranu 320 px).
-const WIDTH := 260
-## Margines tekstu od krawędzi okienka w ramce (PixelUi.PANEL_PAD, #673).
-const PAD := PixelUi.PANEL_PAD
+const WIDTH := 266
+## Margines tekstu od krawędzi okienka: ramka PixelUi (3 px) i 7 px wolnego miejsca do liter (#673).
+const PAD := PixelUi.PANEL_BORDER + PixelUi.PANEL_PAD
 const HINT := "Dotknij, aby zamknąć"
 
 var title := ""

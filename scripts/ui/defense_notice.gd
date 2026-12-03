@@ -8,7 +8,12 @@ extends Node2D
 signal history_requested
 signal closed
 
-const SIZE := Vector2(220, 68)
+## Szerokość okienka i wysokość przy najdłuższym tekście (MAX_LINES); niższy tekst daje niższe okienko.
+const SIZE := Vector2(220, 66)
+const MAX_LINES := 3
+## Pierwsza linia tekstu pod wstęgą i odstęp tekstu od przycisków.
+const TEXT_Y := 14
+const TEXT_GAP := 6
 const BUTTON := Vector2(64, 16)
 const TITLE := "Atak na zamek"
 const HISTORY_LABEL := "Historia"
@@ -60,25 +65,27 @@ static func _plural(n: int, one: String, few: String, many: String) -> String:
 	return many
 
 
-static func panel_rect(view: Vector2) -> Rect2:
-	return Rect2(((view - SIZE) / 2.0).floor(), SIZE)
+## Okienko dopasowane do `count` linii tekstu (#673): bez pustego pasa między tekstem a przyciskami.
+static func panel_rect(view: Vector2, count: int = MAX_LINES) -> Rect2:
+	var size := Vector2(SIZE.x, TEXT_Y + clampi(count, 1, MAX_LINES) * PixelFont.LINE + TEXT_GAP + BUTTON.y + 6)
+	return Rect2(((view - size) / 2.0).floor(), size)
 
 
-static func history_rect(view: Vector2) -> Rect2:
-	var p := panel_rect(view)
+static func history_rect(view: Vector2, count: int = MAX_LINES) -> Rect2:
+	var p := panel_rect(view, count)
 	return Rect2(Vector2(floorf(p.get_center().x) - BUTTON.x - 4, p.end.y - BUTTON.y - 6), BUTTON)
 
 
-static func ok_rect(view: Vector2) -> Rect2:
-	var p := panel_rect(view)
+static func ok_rect(view: Vector2, count: int = MAX_LINES) -> Rect2:
+	var p := panel_rect(view, count)
 	return Rect2(Vector2(floorf(p.get_center().x) + 4, p.end.y - BUTTON.y - 6), BUTTON)
 
 
 ## Cel pod punktem: HISTORY, OK albo -1.
-static func target_at(p: Vector2, view: Vector2) -> int:
-	if history_rect(view).has_point(p):
+static func target_at(p: Vector2, view: Vector2, count: int = MAX_LINES) -> int:
+	if history_rect(view, count).has_point(p):
 		return HISTORY
-	if ok_rect(view).has_point(p):
+	if ok_rect(view, count).has_point(p):
 		return OK
 	return -1
 
@@ -93,7 +100,7 @@ func _input(event: InputEvent) -> void:
 	if touch == null:
 		return
 	get_viewport().set_input_as_handled()
-	var on := target_at(touch.position, get_viewport_rect().size)
+	var on := target_at(touch.position, get_viewport_rect().size, lines.size())
 	if touch.pressed:
 		_pressed = on
 		queue_redraw()
@@ -108,10 +115,11 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	var p := panel_rect(view)
+	var count := lines.size()
+	var p := panel_rect(view, count)
 	PixelUi.popup(self, view, p, TITLE, PixelIcons.BATTLE_SHIELD)
-	for i in mini(lines.size(), 3):
-		PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 15 + i * PixelFont.LINE, p.size.x, 10), lines[i],
-				Palette.INK)
-	Hud.paint_button(self, history_rect(view), HISTORY_LABEL, _pressed == HISTORY, false)
-	Hud.paint_button(self, ok_rect(view), OK_LABEL, _pressed == OK, false)
+	for i in mini(count, MAX_LINES):
+		PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + TEXT_Y + i * PixelFont.LINE, p.size.x,
+				PixelFont.LINE), lines[i], Palette.INK)
+	Hud.paint_button(self, history_rect(view, count), HISTORY_LABEL, _pressed == HISTORY, false)
+	Hud.paint_button(self, ok_rect(view, count), OK_LABEL, _pressed == OK, false)

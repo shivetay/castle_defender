@@ -119,3 +119,28 @@ func test_battle_icons_and_ribbon_icon() -> bool:
 	assert_eq(with_icon.size.x, plain.size.x + PixelUi.RIBBON_ICON_W, "miejsce na ikonę")
 	assert_true(absf(with_icon.get_center().x - box.get_center().x) <= 1.0, "nadal wyśrodkowana")
 	return true
+
+
+## Okienka bitwy dopasowują wysokość do tekstu (#673): krótki raport nie zostawia pustego pasa nad przyciskiem,
+## najdłuższy nadal mieści się w oknie. Tekst okienka informacji stoi z dala od ramki.
+func test_popups_fit_their_text() -> bool:
+	var view := Vector2(320, 180)
+	for n: int in [1, 5, ResultPanel.MAX_LINES]:
+		var p := ResultPanel.panel_rect(view, n)
+		var last := p.position.y + ResultPanel.LINES_Y + n * ResultPanel.LINE_STEP
+		var button := ResultPanel.close_rect(view, n)
+		assert_true(last <= button.position.y, "%d linii nad przyciskiem" % n)
+		assert_true(button.position.y - last <= ResultPanel.BUTTON_GAP, "%d linii: bez pustego pasa" % n)
+		assert_true(p.end.y <= view.y - Hud.BAR_H, "%d linii: okno nad paskiem" % n)
+	assert_eq(ResultPanel.panel_rect(view).size, ResultPanel.SIZE, "domyślnie najwyższe okno")
+	for n in DefenseNotice.MAX_LINES:
+		var count := n + 1
+		var p := DefenseNotice.panel_rect(view, count)
+		var last := p.position.y + DefenseNotice.TEXT_Y + count * PixelFont.LINE
+		var gap := DefenseNotice.ok_rect(view, count).position.y - last
+		assert_eq(gap, float(DefenseNotice.TEXT_GAP), "%d linii: stały odstęp od przycisków" % count)
+		assert_eq(DefenseNotice.target_at(DefenseNotice.ok_rect(view, count).get_center(), view, count),
+				DefenseNotice.OK, "%d linii: trafienie OK" % count)
+	assert_eq(DefenseNotice.panel_rect(view).size, DefenseNotice.SIZE, "domyślnie najwyższe okienko")
+	assert_true(InfoPopup.PAD >= PixelUi.PANEL_BORDER + 6, "tekst informacji z dala od ramki")
+	return true
