@@ -123,6 +123,24 @@ const HIDE: Array[Color] = [BUILDING[27], BUILDING[26]]
 ## Okno od dołu (ciemniejszy żar) do góry (jasne światło); [0] to żar paleniska.
 const WINDOW_GLOW: Array[Color] = [BUILDING[28], BUILDING[29], BUILDING[30]]
 
+## Podłoże zamku (#667, ADR 0068): ciemniejsza, oliwkowa i chłodniejsza trawa, ciemna ziemia ścieżek
+## i chłodna woda. Tylko dla TerrainRenderer i animacji wody; GRASS, EARTH i WATER zostają przy AGE_I,
+## bo korzystają z nich ikony, budynki i panele. Kamyki biorą kamień z MASONRY, most drewno z TIMBER.
+const TERRAIN: Array[Color] = [
+	Color("243020"), Color("2d3a24"), Color("35452a"), Color("3e5030"), Color("485b37"),
+	Color("53683f"), Color("62764a"),  # 0–6 trawa od cienia do źdźbła
+	Color("2b2119"), Color("3a2d20"), Color("4a3a29"), Color("5b4832"),  # 7–10 ubita ziemia ścieżki
+	Color("141f29"), Color("1a2a36"), Color("233846"), Color("2f4a58"), Color("56747c"),  # 11–15 woda
+	Color("8c7346"), Color("7a4038"),  # 16–17 stonowane kwiatki
+]
+## Trawa wysokości h: baza [1 + h], ciemny ton [h], jasny [2 + h]; [0] to cień stoku.
+const TERRAIN_GRASS: Array[Color] = [TERRAIN[0], TERRAIN[1], TERRAIN[2], TERRAIN[3], TERRAIN[4], TERRAIN[5],
+		TERRAIN[6]]
+const TERRAIN_PATH: Array[Color] = [TERRAIN[7], TERRAIN[8], TERRAIN[9], TERRAIN[10]]
+## Woda od głębi (0) przez pas przy brzegu (2) do refleksu (4).
+const TERRAIN_WATER: Array[Color] = [TERRAIN[11], TERRAIN[12], TERRAIN[13], TERRAIN[14], TERRAIN[15]]
+const TERRAIN_FLOWER: Array[Color] = [TERRAIN[16], TERRAIN[17]]
+
 ## Pora dnia (#36): mnożnik koloru świata (CanvasModulate), nie kolor do rysowania. Noc, świt,
 ## dzień i zmierzch. Noc jest jasna na tyle, żeby budynki i jednostki dało się rozpoznać na telefonie.
 const DAYLIGHT: Array[Color] = [Color("aab0d8"), Color("ecd0b6"), Color("ffffff"), Color("ecc2a0")]

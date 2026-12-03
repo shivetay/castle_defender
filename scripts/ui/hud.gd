@@ -558,6 +558,16 @@ func set_building(on: bool) -> void:
 	build_mode_changed.emit(on)
 
 
+## Czy widać siatkę budowy (#667, ADR 0068): tylko w trybie budowy na własnym zamku, bez bitwy
+## i bez nakładki na całą mapę. Plan ataku i podgląd cudzego zamku rysuje AttackPlanner bez siatki.
+static func build_grid_visible(is_building: bool, in_battle: bool, has_overlay: bool) -> bool:
+	return is_building and not in_battle and not has_overlay
+
+
+func shows_build_grid() -> bool:
+	return build_grid_visible(building, battle, overlay)
+
+
 ## Czy widać podgląd budowy ze strzałkami i Buduj (#509).
 func shows_preview() -> bool:
 	return building and not battle and not overlay and preview_frame.has_area()
