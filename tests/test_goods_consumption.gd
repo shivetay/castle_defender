@@ -6,7 +6,7 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261130200000_goods_consumption.sql"
 ## Najnowsza wersja `private.goods_recipe_inputs` i `private.goods_balance` (#465: kusza, żelazne strzały i bełty).
-const RECIPES_MIGRATION := "res://supabase/migrations/20261130210000_crossbow_workshop.sql"
+const RECIPES_MIGRATION := "res://supabase/migrations/20261203190000_gunsmith.sql"
 ## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
 const UNITS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
 

@@ -13,10 +13,11 @@ Zamek z góry pod kątem 3/4 (top-down z widoczną przednią ścianą murów). T
 - Atakujący odtwarza teren obrońcy z jego seeda, więc oba widoki są identyczne. Seed terenu jest osobny od seeda bitwy. Ticket: #97.
 
 ## Warstwy renderowania (od dołu)
-1. Teren: wzgórze z szumu (3–4 odcienie trawy), ścieżki, rzeka.
+1. Teren: wzgórze (4 wysokości trawy z osobnych ramp `Palette.TERRAIN`, plamy 2–3 px i źdźbła, poszarpane pierścienie z cieniem stoku i jasną krawędzią), ścieżki z koleinami i kamykami, rzeka z głębszym środkiem, błotnym brzegiem i trzciną, zaokrąglone narożniki, most z ciemnych desek. Jeden obraz z mapy, ten sam we własnym zamku, w planie ataku i w bitwie ([[ADR/0068-mroczniejsze-podloze-i-siatka-w-trybie-budowy|ADR 0068]]).
+   - Siatka budowy: krzyżyki na rogach kratek trawy, osobna tekstura nad terenem i pod budynkami, widoczna tylko w trybie budowy (bez bitwy, planu ataku i cudzego zamku) ([[ADR/0068-mroczniejsze-podloze-i-siatka-w-trybie-budowy|ADR 0068]]).
 2. Ziemia: wały, fosy, glacis jako gradienty z ditheringiem 2×2.
 3. Mury: autotiling 16 wariantów (N/E/S/W), osobno blanki i ściana.
-4. Budynki: `draw_building(typ, poziom, stan)` z prymitywów (ściana, dach, okna co 3 px, belki, flaga).
+4. Budynki: `draw_building(typ, poziom, stan)` z prymitywów (ściana, dach, okna co 3 px, belki, flaga). Pod budynkami wytwórców i stajni leży podwórze z ubitej ziemi, osobną warstwą pod cieniem ([[ADR/0067-czytelne-budynki-z-gory-i-mroczna-paleta|ADR 0067]]).
 5. Jednostki: ludziki 3×5 px, kolor tułowia = frakcja, 2 klatki chodu.
 6. Efekty: dym, strzały (linia 1 px), kule z cieniem, pył, ogień z cząsteczek.
 7. Atmosfera: pora dnia (tint), deszcz, śnieg, mgła o świcie.
@@ -24,6 +25,7 @@ Zamek z góry pod kątem 3/4 (top-down z widoczną przednią ścianą murów). T
 ## Proceduralny wygląd bez assetów
 - Paleta 12–16 kolorów na epokę: I brązy i zieleń, III szarości wapienia i ciemnoczerwona dachówka (`AGE_III`: trawa, ziemia i cień jak w I–II, wapienna rampa 4 odcienie, dachówka 3, ciemnoczerwony akcent na chorągiewkach; [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), IV chłodny szary kamień i łupek (`AGE_IV`: trawa, ziemia i cień jak w I–III, szary kamień 4 odcienie, łupek 3, ceglany akcent; [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]), VI ceglana czerwień i piaskowiec.
 - Faktura kamienia: szum z ziarnem `hash(x, y)`, stały dla kratki, bez powtarzalnego wzoru.
+- Budynki epoki I w kodzie: rzut z góry w obrysie kratek (nic nie wychodzi na sąsiadów), osobne mroczniejsze rampy `Palette.BUILDING` z chłodnym, prawie czarnym obrysem; dach według rodzaju (gospodarka strzecha, wytwórcy ciemny gont, wojsko ciemne deski, Dwór najjaśniejszy gont czterospadowy z flagą), pas fasady 2 px z drzwiami i oknami w kolorach ognia, szczyt nad drzwiami tylko w domach, własna bryła i rekwizyt każdego warsztatu. Każdy wygląd sprawdza się też nocą (`NIGHT_TINT`) ([[ADR/0067-czytelne-budynki-z-gory-i-mroczna-paleta|ADR 0067]]).
 - 4 stany zniszczenia: cały, pęknięcia, wyrwa w blankach, gruz.
 - Przebudowa widoczna: zamek ewoluuje w miejscu — ciągłość wyglądu i bonusów, bez kasowania postępu ([[Progresja budowy]]).
 - Życie w zamku: mieszkańcy, kowal, łopocząca flaga, patrole na murach.

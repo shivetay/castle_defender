@@ -106,7 +106,8 @@ func _draw() -> void:
 	_draw_smoke()
 
 
-## Błysk: krótka jasna kreska, która przez 3 tyknięcia przesuwa się po kratce wody.
+## Błysk: krótka jasna kreska, która przez 3 tyknięcia przesuwa się po kratce wody, w kolorach
+## refleksów podłoża (Palette.TERRAIN_WATER, #667).
 func _draw_glints() -> void:
 	var cell := TerrainMap.CELL
 	for phase in 3:
@@ -115,9 +116,9 @@ func _draw_glints() -> void:
 		for g: Vector3i in bucket:
 			var h := g.z
 			var at := Vector2i(g.x, g.y) * cell + Vector2i(1 + h % 3 + phase, 2 + (h / 3) % 4)
-			draw_rect(Rect2(at.x, at.y, 3 - absi(phase - 1), 1), Palette.WATER[2])
+			draw_rect(Rect2(at.x, at.y, 3 - absi(phase - 1), 1), Palette.TERRAIN_WATER[3])
 			if phase == 1:
-				draw_rect(Rect2(at.x + 1, at.y, 1, 1), Palette.THATCH[2])
+				draw_rect(Rect2(at.x + 1, at.y, 1, 1), Palette.TERRAIN_WATER[4])
 
 
 ## Dym: kłęby z komina (prawa trzecia część dachu) unoszą się, dryfują na boki i bledną.

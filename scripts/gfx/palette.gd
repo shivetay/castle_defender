@@ -96,6 +96,51 @@ const FIRE: Array[Color] = [TITLE[21], TITLE[22], TITLE[23], TITLE[24], TITLE[25
 const TITLE_FOREST: Array[Color] = [TITLE[26], TITLE[27], TITLE[28]]
 const TITLE_SMOKE: Color = TITLE[29]
 
+## Budynki epoki I w rzucie z góry (#667, ADR 0067): mroczniejsze, mniej nasycone rampy tylko dla budynków.
+## Teren (GRASS, EARTH, WATER) i ramki HUD-u (WOOD, THATCH, ADR 0065) zostają przy AGE_I. Obrys jest chłodny,
+## prawie czarny, a okna świecą kolorami ognia z ekranu tytułowego (FIRE) w wersji dziennej.
+const BUILDING: Array[Color] = [
+	Color("1b1620"),  # 0 obrys
+	Color("2e2226"), Color("44302b"), Color("5e4334"), Color("7b5b42"),  # 1–4 ciemne drewno (deski wojska)
+	Color("524330"), Color("6e5838"), Color("8c7346"), Color("a68d58"),  # 5–8 strzecha
+	Color("342e37"), Color("4a4049"), Color("5e5257"), Color("766767"),  # 9–12 ciemny gont (wytwórcy), rozjaśniony pod noc
+	Color("5f5650"), Color("7f746a"), Color("a0927f"), Color("c2b39a"),  # 13–16 jasny gont Dworu
+	Color("6a6252"), Color("8a806c"),  # 17–18 tynk
+	Color("3f3227"), Color("54432f"), Color("6a563c"),  # 19–21 ubita ziemia podwórza
+	Color("3b3a45"), Color("57565f"), Color("75737a"), Color("94909a"),  # 22–25 kamień (kominy, palenisko)
+	Color("a8765a"), Color("7a5a52"),  # 26–27 skóra (jasna, ciemna)
+	FIRE[1], FIRE[2], FIRE[3],  # 28–30 żar i światło okien
+]
+const BUILDING_OUTLINE: Color = BUILDING[0]
+const TIMBER: Array[Color] = [BUILDING[1], BUILDING[2], BUILDING[3], BUILDING[4]]
+const ROOF_THATCH: Array[Color] = [BUILDING[5], BUILDING[6], BUILDING[7], BUILDING[8]]
+const ROOF_SHINGLE: Array[Color] = [BUILDING[9], BUILDING[10], BUILDING[11], BUILDING[12]]
+const ROOF_MANOR: Array[Color] = [BUILDING[13], BUILDING[14], BUILDING[15], BUILDING[16]]
+const PLASTER: Array[Color] = [BUILDING[17], BUILDING[18]]
+const YARD: Array[Color] = [BUILDING[19], BUILDING[20], BUILDING[21]]
+const MASONRY: Array[Color] = [BUILDING[22], BUILDING[23], BUILDING[24], BUILDING[25]]
+const HIDE: Array[Color] = [BUILDING[27], BUILDING[26]]
+## Okno od dołu (ciemniejszy żar) do góry (jasne światło); [0] to żar paleniska.
+const WINDOW_GLOW: Array[Color] = [BUILDING[28], BUILDING[29], BUILDING[30]]
+
+## Podłoże zamku (#667, ADR 0068): ciemniejsza, oliwkowa i chłodniejsza trawa, ciemna ziemia ścieżek
+## i chłodna woda. Tylko dla TerrainRenderer i animacji wody; GRASS, EARTH i WATER zostają przy AGE_I,
+## bo korzystają z nich ikony, budynki i panele. Kamyki biorą kamień z MASONRY, most drewno z TIMBER.
+const TERRAIN: Array[Color] = [
+	Color("243020"), Color("2d3a24"), Color("35452a"), Color("3e5030"), Color("485b37"),
+	Color("53683f"), Color("62764a"),  # 0–6 trawa od cienia do źdźbła
+	Color("2b2119"), Color("3a2d20"), Color("4a3a29"), Color("5b4832"),  # 7–10 ubita ziemia ścieżki
+	Color("141f29"), Color("1a2a36"), Color("233846"), Color("2f4a58"), Color("56747c"),  # 11–15 woda
+	Color("8c7346"), Color("7a4038"),  # 16–17 stonowane kwiatki
+]
+## Trawa wysokości h: baza [1 + h], ciemny ton [h], jasny [2 + h]; [0] to cień stoku.
+const TERRAIN_GRASS: Array[Color] = [TERRAIN[0], TERRAIN[1], TERRAIN[2], TERRAIN[3], TERRAIN[4], TERRAIN[5],
+		TERRAIN[6]]
+const TERRAIN_PATH: Array[Color] = [TERRAIN[7], TERRAIN[8], TERRAIN[9], TERRAIN[10]]
+## Woda od głębi (0) przez pas przy brzegu (2) do refleksu (4).
+const TERRAIN_WATER: Array[Color] = [TERRAIN[11], TERRAIN[12], TERRAIN[13], TERRAIN[14], TERRAIN[15]]
+const TERRAIN_FLOWER: Array[Color] = [TERRAIN[16], TERRAIN[17]]
+
 ## Pora dnia (#36): mnożnik koloru świata (CanvasModulate), nie kolor do rysowania. Noc, świt,
 ## dzień i zmierzch. Noc jest jasna na tyle, żeby budynki i jednostki dało się rozpoznać na telefonie.
 const DAYLIGHT: Array[Color] = [Color("aab0d8"), Color("ecd0b6"), Color("ffffff"), Color("ecc2a0")]

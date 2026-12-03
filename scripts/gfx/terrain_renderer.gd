@@ -1,19 +1,37 @@
 class_name TerrainRenderer
 extends RefCounted
-## Rysuje TerrainMap do jednego obrazu (kratka 8×8 px). Kafelki bazowe powstają raz, a potem
-## kopiuje się je przez blit_rect. Piksel po pikselu liczone są tylko kratki na styku wysokości
-## (płynne, poszarpane przejście zamiast schodków), krawędzie ścieżek i wody oraz drobne ozdoby,
-## dzięki czemu mapa 512×512 px generuje się bez widocznego przycięcia.
+## Rysuje TerrainMap do jednego obrazu (kratka 8×8 px) w kolorach podłoża Palette.TERRAIN (#667, ADR 0068).
+## Kafelki bazowe (trawa każdej wysokości, ścieżka wzdłuż osi, płytka i głęboka woda) powstają raz,
+## a potem kopiuje się je przez blit_rect. Piksel po pikselu liczone są tylko kratki na styku wysokości
+## (poszarpane przejście z cieniem stoku i jasną krawędzią), brzegi ścieżek i wody, mosty oraz drobne
+## ozdoby, dzięki czemu mapa 512×512 px generuje się bez widocznego przycięcia.
+## Siatkę budowy (krzyżyki na rogach kratek trawy) rysuje osobno build_grid, jako warstwę nad terenem.
 @warning_ignore_start("integer_division")
 
 const VARIANTS := 8
-## Co która kratka trawy (z 100) dostaje ozdobę: kępkę, kwiatki, kamień albo krzak.
+## Kafelki gęstych płatów ciemniejszej trawy (na rzadkich obszarach z seeda), po VARIANTS zwykłych.
+const PATCH_VARIANTS := 4
+const TILES_PER_LEVEL := VARIANTS + PATCH_VARIANTS
+## Liczba wysokości trawy (odcieni): progi TerrainMap.LEVELS dzielą teren na 4 poziomy.
+const LEVELS := 4
+## Bloki 2×2 px na bok kratki: poziom trawy na zboczu liczy się na blok, żeby przejście szło grudkami.
+const BLOCKS := 4
+## Co która kratka trawy (z 100) dostaje ozdobę: kępkę, kwiatki, kamienie, krzak albo suchą łatę.
 const DECOR_TUFT := 10
 const DECOR_FLOWERS := 15
 const DECOR_STONE := 18
 const DECOR_BUSH := 21
+const DECOR_DRY := 24
+## Krycie krzyżyków siatki budowy: najciemniejsza trawa położona na teren, więc krzyżyk jest zawsze
+## o ton ciemniejszy od trawy pod nim, także na zboczach.
+const GRID_ALPHA := 0.6
 
-enum Decor { NONE, TUFT, FLOWERS, STONE, BUSH }
+## Ile pikseli brzegu ścieżki zarasta trawą, według hasha odcinka (0, 1 albo 2).
+const EATEN: Array[int] = [0, 1, 1, 2]
+
+enum Decor { NONE, TUFT, FLOWERS, STONE, BUSH, DRY }
+## Kierunek kolein ścieżki: brak (zakręt, skrzyżowanie), wzdłuż x albo wzdłuż y.
+enum Axis { NONE, ALONG_X, ALONG_Y }
 
 
 static func render(map: TerrainMap) -> Image:
@@ -21,57 +39,100 @@ static func render(map: TerrainMap) -> Image:
 	var img := Image.create(map.size * cell, map.size * cell, false, Image.FORMAT_RGBA8)
 	var grass: Array[Image] = []
 	var grass_px: Array[PackedColorArray] = []
-	for shade in Palette.GRASS.size():
-		for v in VARIANTS:
-			var tile := _grass_tile(shade, v)
+	var grass_rgba := PackedInt32Array()
+	for level in LEVELS:
+		for v in TILES_PER_LEVEL:
+			var tile := _grass_tile(level, v)
 			grass.append(tile)
 			var px := PackedColorArray()
 			for y in cell:
 				for x in cell:
 					px.append(tile.get_pixel(x, y))
 			grass_px.append(px)
+			grass_rgba.append_array(tile.get_data().to_int32_array())
 	var paths: Array[Image] = []
+	for axis in 3:
+		for v in VARIANTS:
+			paths.append(_path_tile(axis, v))
 	var waters: Array[Image] = []
 	for v in VARIANTS:
-		paths.append(_path_tile(v))
-		waters.append(_noise_tile(Palette.WATER[1], Palette.WATER[2], 40 + v, 9))
+		waters.append(_water_tile(v))
 	var src := Rect2i(0, 0, cell, cell)
-	var jitter := _slope_jitter(map)
+	var slopes: Array[Vector2i] = []
 	for y in map.size:
 		for x in map.size:
 			var c := Vector2i(x, y)
 			var v := _variant(map, c)
 			var at := c * cell
-			match map.get_tile(c):
+			match map.tiles[y * map.size + x]:
 				TerrainMap.Tile.GRASS:
 					if _on_slope(map, c):
-						_draw_slope(img, map, c, grass_px, jitter)
+						slopes.append(c)
 					else:
-						img.blit_rect(grass[map.get_height(c) * VARIANTS + v], src, at)
+						img.blit_rect(grass[_grass_index(map, c, map.get_height(c))], src, at)
 				TerrainMap.Tile.PATH:
-					img.blit_rect(paths[v], src, at)
+					img.blit_rect(paths[_path_axis(map, c) * VARIANTS + v], src, at)
 				TerrainMap.Tile.WATER:
 					img.blit_rect(waters[v], src, at)
 				TerrainMap.Tile.BRIDGE:
 					_draw_bridge(img, map, c)
+	_draw_slopes(img, map, slopes, grass_rgba, _levels(map, slopes, _slope_jitter(map)))
 	for y in map.size:
 		for x in map.size:
-			_draw_edges(img, map, Vector2i(x, y))
+			_draw_edges(img, map, Vector2i(x, y), grass_px)
 	for y in map.size:
 		for x in map.size:
 			_draw_decor(img, map, Vector2i(x, y))
 	return img
 
 
+## Siatka budowy (#667, ADR 0068): przezroczysty obraz wielkości mapy z krzyżykiem na każdym rogu kratek
+## (piksel rogu i po 1 px w każdą stronę). Piksel krzyżyka stoi tylko na kratce trawy, bo tylko na niej
+## wolno budować. Powstaje raz z mapy; gra pokazuje ją wyłącznie w trybie budowy (Hud.build_grid_visible).
+static func build_grid(map: TerrainMap) -> Image:
+	var cell := TerrainMap.CELL
+	var img := Image.create(map.size * cell, map.size * cell, false, Image.FORMAT_RGBA8)
+	var col := Color(Palette.TERRAIN_GRASS[0], GRID_ALPHA)
+	var last := map.size * cell - 1
+	for cy in map.size + 1:
+		for cx in map.size + 1:
+			var q := Vector2i(cx, cy) * cell
+			for d: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var p := q + d
+				if p.x < 0 or p.y < 0 or p.x > last or p.y > last:
+					continue
+				if map.get_tile(Vector2i(p.x / cell, p.y / cell)) == TerrainMap.Tile.GRASS:
+					img.set_pixelv(p, col)
+	return img
+
+
+## Czy piksel (lx, ly) w kratce leży na krzyżyku siatki budowy (róg kratki albo 1 px obok rogu).
+static func is_grid_pixel(lx: int, ly: int) -> bool:
+	var last := TerrainMap.CELL - 1
+	var corner_x := lx == 0 or lx == 1 or lx == last
+	var corner_y := ly == 0 or ly == 1 or ly == last
+	return (lx == 0 and corner_y) or (ly == 0 and corner_x)
+
+
 static func _variant(map: TerrainMap, c: Vector2i) -> int:
 	return PixelCanvas.hash2(c.x, c.y, map.world_seed + 11) % VARIANTS
+
+
+## Indeks kafelka trawy kratki `c` na wysokości `level`: zwykły wariant albo gęsty płat. Płaty to
+## suma dwóch przesuniętych siatek bloków 2×2 kratek z seeda, więc mają nieregularne kształty.
+static func _grass_index(map: TerrainMap, c: Vector2i, level: int) -> int:
+	var s := map.world_seed
+	var v := _variant(map, c)
+	var patch := PixelCanvas.hash2(c.x >> 1, c.y >> 1, s + 13) % 11 == 0 \
+			or PixelCanvas.hash2((c.x + 1) >> 1, (c.y + 1) >> 1, s + 14) % 11 == 0
+	return level * TILES_PER_LEVEL + (VARIANTS + v % PATCH_VARIANTS if patch else v)
 
 
 ## Ozdoba kratki trawy (stała dla seeda). Tylko na kratkach otoczonych trawą, żeby nie wchodziła
 ## na brzegi ścieżek i wody.
 static func decor_at(map: TerrainMap, c: Vector2i) -> int:
 	var roll := PixelCanvas.hash2(c.x, c.y, map.world_seed + 77) % 100
-	if roll >= DECOR_BUSH or not _grass_all_around(map, c):
+	if roll >= DECOR_DRY or not _grass_all_around(map, c):
 		return Decor.NONE
 	if roll < DECOR_TUFT:
 		return Decor.TUFT
@@ -79,7 +140,9 @@ static func decor_at(map: TerrainMap, c: Vector2i) -> int:
 		return Decor.FLOWERS
 	if roll < DECOR_STONE:
 		return Decor.STONE
-	return Decor.BUSH
+	if roll < DECOR_BUSH:
+		return Decor.BUSH
+	return Decor.DRY
 
 
 ## Kratka trawy, której 4 sąsiedzi (w granicach mapy) też są trawą.
@@ -93,54 +156,93 @@ static func _grass_all_around(map: TerrainMap, c: Vector2i) -> bool:
 			and (c.y == 0 or map.tiles[i - n] == g) and (c.y == n - 1 or map.tiles[i + n] == g)
 
 
-## Trawa: odcień bazowy z ziarnem jaśniejszych i ciemniejszych pikseli oraz kilkoma źdźbłami
-## (jasny piksel nad ciemnym), które łamią równy szum.
-static func _grass_tile(shade: int, variant: int) -> Image:
+## Trawa wysokości `level`: baza z plamami 3×3 ciemniejszego tonu (co trzeci róg plamy odpada z hasha,
+## więc plama jest nieregularna i nie myli się z krzyżykiem siatki budowy, a przy krawędzi kafelka
+## zostają z niej co najmniej 2 px) i dwoma źdźbłami (jasny piksel nad ciemnym). Warianty od VARIANTS
+## to gęste płaty z większą liczbą plam.
+static func _grass_tile(level: int, variant: int) -> Image:
 	var cell := TerrainMap.CELL
 	var tile := Image.create(cell, cell, false, Image.FORMAT_RGBA8)
-	var top := Palette.GRASS.size() - 1
-	var s0 := 20 + shade * VARIANTS + variant
-	for y in cell:
-		for x in cell:
-			var grain := PixelCanvas.hash2(x, y, s0) % 9
-			var s := shade
-			if grain == 0:
-				s = mini(shade + 1, top)
-			elif grain == 8:
-				s = maxi(shade - 1, 0)
-			tile.set_pixel(x, y, Palette.GRASS[s])
+	var base: Color = Palette.TERRAIN_GRASS[1 + level]
+	var dark: Color = Palette.TERRAIN_GRASS[level]
+	var light: Color = Palette.TERRAIN_GRASS[2 + level]
+	tile.fill(base)
+	var dense := variant >= VARIANTS
+	var s0 := 20 + level * TILES_PER_LEVEL + variant
+	var blobs := 4 if dense else variant % 3
+	for b in blobs:
+		var h := PixelCanvas.hash2(b, variant, s0)
+		var at := Vector2i(h % 8 - 1, (h / 8) % 8 - 1)
+		for y in 3:
+			for x in 3:
+				var corner := (x != 1) and (y != 1)
+				if corner and PixelCanvas.hash2(x, y, h) % 3 == 0:
+					continue
+				var p := at + Vector2i(x, y)
+				if p.x >= 0 and p.y >= 0 and p.x < cell and p.y < cell:
+					tile.set_pixelv(p, dark)
 	for i in 2:
-		var h := PixelCanvas.hash2(i, variant, 90 + shade)
-		var bx := h % cell
-		var by := 1 + (h / cell) % (cell - 1)
-		tile.set_pixel(bx, by - 1, Palette.GRASS[mini(shade + 1, top)])
-		tile.set_pixel(bx, by, Palette.GRASS[maxi(shade - 1, 0)])
+		var h := PixelCanvas.hash2(i, variant, 90 + level)
+		var p := Vector2i(h % cell, 1 + (h / cell) % (cell - 1))
+		tile.set_pixelv(p + Vector2i.UP, light)
+		tile.set_pixelv(p, dark)
 	return tile
 
 
-## Ścieżka: ubita ziemia z jaśniejszymi grudkami i pojedynczymi ciemnymi kamyczkami.
-static func _path_tile(variant: int) -> Image:
+## Ścieżka: ciemna ubita ziemia w grudkach 2×2, koleiny wzdłuż osi drogi (przerywane co 2 px)
+## i kamyk z kamienia budynków (jasny z lewej, ciemny z prawej) w co drugim wariancie.
+static func _path_tile(axis: int, variant: int) -> Image:
 	var cell := TerrainMap.CELL
 	var tile := Image.create(cell, cell, false, Image.FORMAT_RGBA8)
+	var earth := Palette.TERRAIN_PATH
 	for y in cell:
 		for x in cell:
-			var h := PixelCanvas.hash2(x, y, 30 + variant) % 11
-			var col: Color = Palette.EARTH[2]
-			if h < 3:
-				col = Palette.EARTH[3]
-			elif h == 10:
-				col = Palette.EARTH[1]
+			var h := PixelCanvas.hash2((x + variant) >> 1, (y + variant / 2) >> 1, 30 + variant) % 9
+			var col: Color = earth[2]
+			if h == 0:
+				col = earth[3]
+			elif h <= 2:
+				col = earth[1]
 			tile.set_pixel(x, y, col)
+	if axis != Axis.NONE:
+		for rut: int in [2, 5]:
+			for i in cell:
+				if PixelCanvas.hash2(i >> 1, rut, 40 + variant) % 4 == 0:
+					continue
+				tile.set_pixelv(Vector2i(i, rut) if axis == Axis.ALONG_X else Vector2i(rut, i), earth[0])
+	if variant % 2 == 0:
+		var h := PixelCanvas.hash2(variant, axis, 41)
+		var p := Vector2i(1 + h % 5, 1 + (h / 5) % 6)
+		tile.set_pixelv(p, Palette.MASONRY[2])
+		tile.set_pixelv(p + Vector2i.RIGHT, Palette.MASONRY[0])
 	return tile
 
 
-## Kafelek dwukolorowy: `accent` pojawia się średnio w co `rarity`-tym pikselu.
-static func _noise_tile(base: Color, accent: Color, tile_seed: int, rarity: int) -> Image:
+## Oś kolein ścieżki `c`: wzdłuż x, gdy droga biegnie tylko w bok, wzdłuż y, gdy tylko w pionie;
+## na zakręcie i skrzyżowaniu bez kolein.
+static func _path_axis(map: TerrainMap, c: Vector2i) -> int:
+	var horiz := _is_road(map, c + Vector2i.LEFT) or _is_road(map, c + Vector2i.RIGHT)
+	var vert := _is_road(map, c + Vector2i.UP) or _is_road(map, c + Vector2i.DOWN)
+	if horiz and not vert:
+		return Axis.ALONG_X
+	if vert and not horiz:
+		return Axis.ALONG_Y
+	return Axis.NONE
+
+
+## Woda: głęboka toń z refleksami w kreskach 2 px. Jaśniejszy pas przy brzegu dokłada _draw_edges,
+## więc środek rzeki zostaje najciemniejszy. Najjaśniejszy refleks tylko w jednym wariancie.
+static func _water_tile(variant: int) -> Image:
 	var cell := TerrainMap.CELL
 	var tile := Image.create(cell, cell, false, Image.FORMAT_RGBA8)
-	for y in cell:
-		for x in cell:
-			tile.set_pixel(x, y, accent if PixelCanvas.hash2(x, y, tile_seed) % rarity == 0 else base)
+	var w := Palette.TERRAIN_WATER
+	tile.fill(w[0])
+	for k in 1 + variant % 2:
+		var h := PixelCanvas.hash2(k, variant, 50)
+		var p := Vector2i(h % (cell - 2), 2 + (h / cell) % (cell - 4))
+		var col: Color = w[4] if variant == 0 and k == 0 else (w[3] if k == 0 else w[2])
+		tile.set_pixelv(p, col)
+		tile.set_pixelv(p + Vector2i.RIGHT, col)
 	return tile
 
 
@@ -155,43 +257,111 @@ static func _on_slope(map: TerrainMap, c: Vector2i) -> bool:
 	return false
 
 
-## Zbocze: wysokość w pikselu to interpolacja dwuliniowa wysokości środków kratek plus szum
-## (drobny i w blokach 2×2), więc granica odcieni jest miękka i poszarpana, a nie schodkowa.
-## Kolor bierze się z kafelka trawy wybranego odcienia, więc ziarno pasuje do sąsiednich kratek.
-static func _draw_slope(img: Image, map: TerrainMap, c: Vector2i, grass: Array[PackedColorArray],
-		jitter: PackedInt32Array) -> void:
-	var cell := TerrainMap.CELL
-	var top := Palette.GRASS.size() - 1
-	var v := _variant(map, c)
-	# wysokości 3×3 kratek wokół: piksel interpoluje między środkami czterech z nich
-	var hs := PackedInt32Array()
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
-			hs.append(_height(map, c.x + dx, c.y + dy))
-	for y in cell:
-		var wy := c.y * cell + y
-		# współrzędne w 1/16 kratki względem środków kratek
-		var w := y * 2 + 1 - cell
-		var iy := 0 if w < 0 else 1
+## Poziomy trawy w blokach 2×2 px całej mapy (4×4 bloki na kratkę): wysokość kratki (powiększenie
+## mapy wysokości, natywnie), a w kratkach zbocza interpolacja dwuliniowa wysokości środków kratek
+## plus szum w tych samych blokach, więc granica odcieni jest poszarpana grudkami 2 px, a nie schodkowa.
+## Ten sam wzór daje w kratkach bez zbocza dokładnie ich wysokość, więc na styku nie ma szwów.
+static func _levels(map: TerrainMap, slopes: Array[Vector2i], jitter: PackedInt32Array) -> PackedByteArray:
+	var width := map.size * BLOCKS
+	var top := LEVELS - 1
+	var heights := Image.create_from_data(map.size, map.size, false, Image.FORMAT_L8, map.heights)
+	heights.resize(width, width, Image.INTERPOLATE_NEAREST)
+	var out := heights.get_data()
+	# wagi interpolacji zależą tylko od bloku w kratce: indeks lewej górnej z 4 kratek i 4 wagi (w 1/256)
+	var corner := PackedInt32Array()
+	var weights := PackedInt32Array()
+	for by in BLOCKS:
+		var w := by * 4 - 6
 		var fy := w + 16 if w < 0 else w
-		for x in cell:
-			var wx := c.x * cell + x
-			var u := x * 2 + 1 - cell
-			var ix := 0 if u < 0 else 1
+		for bx in BLOCKS:
+			var u := bx * 4 - 6
 			var fx := u + 16 if u < 0 else u
-			var i := iy * 3 + ix
-			var h := (hs[i] * (16 - fx) + hs[i + 1] * fx) * (16 - fy) + (hs[i + 3] * (16 - fx) + hs[i + 4] * fx) * fy
-			var level := clampi((h + 128 + jitter[(wy & 31) * 32 + (wx & 31)]) >> 8, 0, top)
-			img.set_pixel(wx, wy, grass[level * VARIANTS + v][y * cell + x])
+			corner.append((0 if w < 0 else 3) + (0 if u < 0 else 1))
+			weights.append_array([(16 - fx) * (16 - fy), fx * (16 - fy), (16 - fx) * fy, fx * fy])
+	var hs := PackedInt32Array()
+	hs.resize(9)
+	for c in slopes:
+		# wysokości 3×3 kratek wokół: blok interpoluje między środkami czterech z nich
+		var k := 0
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				hs[k] = _height(map, c.x + dx, c.y + dy)
+				k += 1
+		var j := 0
+		for by in BLOCKS:
+			var gy := c.y * BLOCKS + by
+			var row := gy * width
+			var jrow := (gy & 15) * 16
+			for bx in BLOCKS:
+				var gx := c.x * BLOCKS + bx
+				var i := corner[j]
+				var q := j * 4
+				var h := hs[i] * weights[q] + hs[i + 1] * weights[q + 1] + hs[i + 3] * weights[q + 2] + hs[i + 4] * weights[q + 3]
+				out[row + gx] = clampi((h + 128 + jitter[jrow + (gx & 15)]) >> 8, 0, top)
+				j += 1
+	return out
 
 
-## Szum progu na zboczach: 32×32 wartości, drobny piksel plus bloki 2×2 (z seeda mapy).
+## Zbocza: kolor z kafelka trawy poziomu bloku. Niższy piksel, nad którym od zachodu, północy
+## albo z ukosa (2 px) leży wyższy, dostaje cień stoku, a wyższy piksel z niższym od wschodu albo
+## południa jasną krawędź. Bloki mają 2×2 px, więc sąsiedzi piksela to sąsiednie bloki (ukos 2 px to
+## zawsze blok z lewej u góry). Poza mapą sąsiad liczy się jak blok brzegowy. Piksele idą jako RGBA
+## w jednej tablicy liczb (bez set_pixel), bo zboczy jest kilkaset kratek.
+static func _draw_slopes(img: Image, map: TerrainMap, slopes: Array[Vector2i], grass: PackedInt32Array,
+		levels: PackedByteArray) -> void:
+	var cell := TerrainMap.CELL
+	var width := map.size * cell
+	var bw := map.size * BLOCKS
+	var last := bw - 1
+	var g := Palette.TERRAIN_GRASS
+	var shade := PackedInt32Array()
+	for col in g:
+		shade.append(_rgba(col))
+	var bright := g.size() - 1
+	var level_tiles := TILES_PER_LEVEL * cell * cell
+	var px := img.get_data().to_int32_array()
+	for c in slopes:
+		var tile := _grass_index(map, c, 0) * cell * cell
+		for by in BLOCKS:
+			var gy := c.y * BLOCKS + by
+			var row := gy * bw
+			var up := row - bw if gy > 0 else row
+			var down := row + bw if gy < last else row
+			for bx in BLOCKS:
+				var gx := c.x * BLOCKS + bx
+				var left := gx - 1 if gx > 0 else gx
+				var right := gx + 1 if gx < last else gx
+				var level := levels[row + gx]
+				var l := levels[row + left] > level
+				var u := levels[up + gx] > level
+				var ul := levels[up + left] > level
+				var r := levels[row + right] < level
+				var d := levels[down + gx] < level
+				var dark := shade[maxi(level - 1, 0)]
+				var lit := shade[mini(level + 3, bright)]
+				var t := tile + level * level_tiles + by * 2 * cell + bx * 2
+				var p := (gy * 2) * width + gx * 2
+				px[p] = dark if l or u or ul else grass[t]
+				px[p + 1] = dark if u or ul else (lit if r else grass[t + 1])
+				px[p + width] = dark if l or ul else (lit if d else grass[t + cell])
+				px[p + width + 1] = dark if ul else (lit if r or d else grass[t + cell + 1])
+	img.set_data(width, width, false, Image.FORMAT_RGBA8, px.to_byte_array())
+
+
+## Kolor jako liczba RGBA8 w kolejności bajtów obrazu (do tablicy pikseli w _draw_slopes).
+static func _rgba(col: Color) -> int:
+	var b := PackedByteArray([col.r8, col.g8, col.b8, col.a8])
+	return b.to_int32_array()[0]
+
+
+## Szum progu na zboczach: 16×16 wartości, po jednej na blok 2×2 px (z seeda mapy). Zakres mniejszy
+## niż pół poziomu (±112 z 256), więc płaski teren zostaje dokładnie na swojej wysokości.
 static func _slope_jitter(map: TerrainMap) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var s := map.world_seed
-	for y in 32:
-		for x in 32:
-			out.append(PixelCanvas.hash2(x >> 1, y >> 1, s + 5) % 96 + PixelCanvas.hash2(x, y, s + 6) % 64 - 80)
+	for y in 16:
+		for x in 16:
+			out.append(PixelCanvas.hash2(x, y, s + 5) % 224 - 112)
 	return out
 
 
@@ -199,157 +369,198 @@ static func _height(map: TerrainMap, x: int, y: int) -> int:
 	return map.get_height(Vector2i(clampi(x, 0, map.size - 1), clampi(y, 0, map.size - 1)))
 
 
-## Most: deski w poprzek drogi i ciemniejsze poręcze wzdłuż niej.
+## Most z ciemnych desek budynków: deski w poprzek drogi ze szczelinami co 3 px i najciemniejsze
+## poręcze wzdłuż niej.
 static func _draw_bridge(img: Image, map: TerrainMap, c: Vector2i) -> void:
 	var cell := TerrainMap.CELL
 	var along_x := _is_road(map, c + Vector2i.LEFT) or _is_road(map, c + Vector2i.RIGHT)
+	var wood := Palette.TIMBER
 	for y in cell:
 		for x in cell:
 			var across := y if along_x else x
 			var plank := x if along_x else y
-			var col: Color = Palette.WOOD[2]
+			var col: Color = wood[2]
 			if across == 0 or across == cell - 1:
-				col = Palette.WOOD[0]
+				col = wood[0]
 			elif plank % 3 == 0:
-				col = Palette.WOOD[1]
+				col = wood[1]
+			elif across == 1:
+				col = wood[3]
 			img.set_pixel(c.x * cell + x, c.y * cell + y, col)
 
 
-## Krawędzie: brzeg przy wodzie z trzciną po stronie trawy i poszarpany skraj ścieżki,
-## z zaokrąglonymi narożnikami.
-static func _draw_edges(img: Image, map: TerrainMap, c: Vector2i) -> void:
+## Krawędzie: woda z jaśniejszym pasem przy brzegu, trawa przy wodzie z błotnym brzegiem i trzciną,
+## poszarpany skraj ścieżki z trawą i zaokrąglone narożniki (wypukłe i wklęsłe). Każda kratka
+## zmienia tylko swoje piksele, a poszarpanie idzie odcinkami po 2 px.
+static func _draw_edges(img: Image, map: TerrainMap, c: Vector2i, grass: Array[PackedColorArray]) -> void:
 	if _grass_all_around(map, c):
 		return
 	var tile := map.get_tile(c)
 	var cell := TerrainMap.CELL
 	var o := c * cell
 	var s := map.world_seed
+	var water := Palette.TERRAIN_WATER
+	var earth := Palette.TERRAIN_PATH
 	for dir: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 		var n := c + dir
 		if not map.in_bounds(n):
 			continue
 		var other := map.get_tile(n)
-		if tile == TerrainMap.Tile.WATER and other != TerrainMap.Tile.WATER and other != TerrainMap.Tile.BRIDGE:
+		var land := other == TerrainMap.Tile.GRASS or other == TerrainMap.Tile.PATH
+		if tile == TerrainMap.Tile.WATER and land:
 			for i in cell:
-				img.set_pixelv(o + _edge_pixel(dir, i, 0), Palette.EARTH[1])
-				img.set_pixelv(o + _edge_pixel(dir, i, 1), Palette.WATER[0])
-				var p := o + _edge_pixel(dir, i, 2)
-				if PixelCanvas.hash2(p.x, p.y, s + 8) % 3 == 0:
-					img.set_pixelv(p, Palette.WATER[0])
+				var h := _segment(o + _edge_pixel(dir, i, 0), dir, s + 8)
+				img.set_pixelv(o + _edge_pixel(dir, i, 0), water[2])
+				img.set_pixelv(o + _edge_pixel(dir, i, 1), water[2] if h % 3 == 0 else water[1])
+				if h % 2 == 0:
+					img.set_pixelv(o + _edge_pixel(dir, i, 2), water[1])
 		elif tile == TerrainMap.Tile.GRASS and other == TerrainMap.Tile.WATER:
+			for i in cell:
+				var p := o + _edge_pixel(dir, i, 0)
+				var h := _segment(p, dir, s + 10)
+				img.set_pixelv(p, earth[0] if h % 3 == 0 else earth[1])
+				if h % 2 == 0:
+					img.set_pixelv(o + _edge_pixel(dir, i, 1), earth[1])
 			_draw_reeds(img, map, c, dir)
 		elif tile == TerrainMap.Tile.PATH and other == TerrainMap.Tile.GRASS:
+			var under := grass[_grass_index(map, n, map.get_height(n))]
 			for i in cell:
-				for depth in 2:
+				# ile pikseli brzegu ścieżki zarasta trawą: 0, 1 albo 2, stałe na odcinku 2 px
+				var eaten: int = EATEN[_segment(o + _edge_pixel(dir, i, 0), dir, s + 9) % 4]
+				for depth in eaten:
 					var p := o + _edge_pixel(dir, i, depth)
-					var h := PixelCanvas.hash2(p.x, p.y, s + 9) % 4
-					if (depth == 0 and h != 0) or (depth == 1 and h == 0):
-						img.set_pixelv(p, _grass_under(map, n, p))
-	if tile == TerrainMap.Tile.PATH or tile == TerrainMap.Tile.WATER:
-		_round_corners(img, map, c)
+					img.set_pixelv(p, under[(p.y & 7) * cell + (p.x & 7)])
+		elif tile == TerrainMap.Tile.GRASS and other == TerrainMap.Tile.PATH:
+			for i in cell:
+				var p := o + _edge_pixel(dir, i, 0)
+				if _segment(p, dir, s + 15) % 4 == 0:
+					img.set_pixelv(p, earth[1])
+	_round_corners(img, map, c, grass)
 
 
-## Narożnik ścieżki albo wody, przy którym oba boczne sąsiady to trawa, dostaje trójkąt trawy 3 px.
-static func _round_corners(img: Image, map: TerrainMap, c: Vector2i) -> void:
+## Hash odcinka 2 px wzdłuż krawędzi `dir` zawierającego piksel `p`, żeby poszarpanie szło
+## grudkami, a nie szumem 1 px.
+static func _segment(p: Vector2i, dir: Vector2i, s: int) -> int:
+	if dir.y != 0:
+		return PixelCanvas.hash2(p.x >> 1, p.y, s)
+	return PixelCanvas.hash2(p.x, p.y >> 1, s)
+
+
+## Zaokrąglone narożniki. Wypukły: narożnik ścieżki albo wody, przy którym oba boczne sąsiady to trawa,
+## dostaje trójkąt trawy 3 px (przy wodzie z błotem za nim). Wklęsły: narożnik trawy, przy którym oba
+## boczne sąsiady to ścieżka albo oba woda, dostaje trójkąt ziemi albo wody (przy wodzie z błotem).
+## Schodki rzeki i ścieżek wychodzą przez to łagodne.
+static func _round_corners(img: Image, map: TerrainMap, c: Vector2i, grass: Array[PackedColorArray]) -> void:
+	var tile := map.get_tile(c)
+	if tile == TerrainMap.Tile.BRIDGE:
+		return
 	var cell := TerrainMap.CELL
 	var last := cell - 1
+	var mud: Color = Palette.TERRAIN_PATH[1]
 	for corner: Vector2i in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
 		var hn := c + Vector2i(corner.x, 0)
 		var vn := c + Vector2i(0, corner.y)
 		if not (map.in_bounds(hn) and map.in_bounds(vn)):
 			continue
-		if map.get_tile(hn) != TerrainMap.Tile.GRASS or map.get_tile(vn) != TerrainMap.Tile.GRASS:
+		var side := map.get_tile(hn)
+		if map.get_tile(vn) != side:
 			continue
 		var cx := 0 if corner.x < 0 else last
 		var cy := 0 if corner.y < 0 else last
 		var sx := 1 if corner.x < 0 else -1
 		var sy := 1 if corner.y < 0 else -1
-		for k: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
-			var p := c * cell + Vector2i(cx + k.x * sx, cy + k.y * sy)
-			img.set_pixelv(p, _grass_under(map, hn, p))
-		if map.get_tile(c) == TerrainMap.Tile.WATER:
+		var fill: Color
+		var rim := false
+		if tile != TerrainMap.Tile.GRASS and side == TerrainMap.Tile.GRASS:
+			rim = tile == TerrainMap.Tile.WATER
+			var under := grass[_grass_index(map, hn, map.get_height(hn))]
+			for k: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+				var p := c * cell + Vector2i(cx + k.x * sx, cy + k.y * sy)
+				img.set_pixelv(p, under[(p.y & 7) * cell + (p.x & 7)])
+		elif tile == TerrainMap.Tile.GRASS and side == TerrainMap.Tile.PATH:
+			fill = Palette.TERRAIN_PATH[2]
+		elif tile == TerrainMap.Tile.GRASS and side == TerrainMap.Tile.WATER:
+			fill = Palette.TERRAIN_WATER[2]
+			rim = true
+		else:
+			continue
+		if tile == TerrainMap.Tile.GRASS:
+			for k: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+				img.set_pixelv(c * cell + Vector2i(cx + k.x * sx, cy + k.y * sy), fill)
+		if rim:
 			for k: Vector2i in [Vector2i(2, 0), Vector2i(1, 1), Vector2i(0, 2)]:
-				img.set_pixelv(c * cell + Vector2i(cx + k.x * sx, cy + k.y * sy), Palette.EARTH[1])
+				img.set_pixelv(c * cell + Vector2i(cx + k.x * sx, cy + k.y * sy), mud)
 
 
-## Kolor trawy kratki `n` w pikselu `p` (z jej kafelka), żeby wstawki pasowały do sąsiada.
-static func _grass_under(map: TerrainMap, n: Vector2i, p: Vector2i) -> Color:
-	var shade := map.get_height(n)
-	var grain := PixelCanvas.hash2(p.x & 7, p.y & 7, 20 + shade * VARIANTS + _variant(map, n)) % 9
-	if grain == 0:
-		shade = mini(shade + 1, Palette.GRASS.size() - 1)
-	elif grain == 8:
-		shade = maxi(shade - 1, 0)
-	return Palette.GRASS[shade]
-
-
-## Trzcina na trawie przy wodzie: co kilka pikseli dwupikselowe źdźbło z jasnym czubkiem.
+## Trzcina na trawie przy wodzie, za błotnym brzegiem: co kilka pikseli źdźbło 2 px w pionie
+## (ciemna nasada, jasny czubek). Nie wychodzi poza kratkę.
 static func _draw_reeds(img: Image, map: TerrainMap, c: Vector2i, dir: Vector2i) -> void:
 	var cell := TerrainMap.CELL
 	var o := c * cell
-	for i in cell:
-		var p := o + _edge_pixel(dir, i, 0)
-		var h := PixelCanvas.hash2(p.x, p.y, map.world_seed + 12) % 5
-		if h == 0:
-			img.set_pixelv(p, Palette.GRASS[0])
-			if p.y > 0:
-				img.set_pixel(p.x, p.y - 1, Palette.GRASS[3])
-		elif h == 1:
-			img.set_pixelv(p, Palette.GRASS[0])
+	var g := Palette.TERRAIN_GRASS
+	var tip: Color = g[mini(map.get_height(c) + 3, g.size() - 1)]
+	for i in range(1, cell - 1):
+		var p := o + _edge_pixel(dir, i, 2)
+		if PixelCanvas.hash2(p.x, p.y, map.world_seed + 12) % 5 != 0:
+			continue
+		if p.y - 1 < o.y:
+			continue
+		img.set_pixelv(p, g[0])
+		img.set_pixel(p.x, p.y - 1, tip)
 
 
-## Ozdoby na trawie w stałym miejscu kratki (z seeda). Mieszczą się w kratce.
+## Ozdoby na trawie w stałym miejscu kratki (z seeda). Mieszczą się w kratce (najwyżej 5×5 px).
 static func _draw_decor(img: Image, map: TerrainMap, c: Vector2i) -> void:
 	var kind := decor_at(map, c)
 	if kind == Decor.NONE:
 		return
-	var cell := TerrainMap.CELL
 	var h := PixelCanvas.hash2(c.x, c.y, map.world_seed + 78)
-	var o := c * cell
-	var shade := map.get_height(c)
-	var top := Palette.GRASS.size() - 1
-	var light: Color = Palette.GRASS[mini(shade + 1, top)]
-	var dark: Color = Palette.GRASS[maxi(shade - 1, 0)]
+	var o := c * TerrainMap.CELL + Vector2i(1 + h % 3, 1 + (h / 3) % 3)
+	var level := map.get_height(c)
+	var g := Palette.TERRAIN_GRASS
+	var dark: Color = g[level]
+	var base: Color = g[level + 1]
+	var light: Color = g[level + 2]
+	var bright: Color = g[mini(level + 3, g.size() - 1)]
 	match kind:
 		Decor.TUFT:
-			# kępka: trzy źdźbła w kształcie V nad ciemną nasadą
-			var p := o + Vector2i(1 + h % 5, 2 + (h / 5) % 5)
-			img.set_pixelv(p, dark)
-			img.set_pixelv(p + Vector2i(-1, -1), light)
-			img.set_pixelv(p + Vector2i(1, -1), light)
-			img.set_pixelv(p + Vector2i(0, -1), dark)
-			img.set_pixelv(p + Vector2i(0, -2), light)
+			# kępa: jasne źdźbła nad ciemną nasadą 3 px
+			_put(img, o, [[0, 0, light], [2, 0, light], [1, 1, light], [0, 2, dark], [1, 2, dark], [2, 2, dark]])
 		Decor.FLOWERS:
-			# kwiatki: 3 kropki czerwone albo żółte z ciemną łodyżką pod spodem
-			var col: Color = Palette.ACCENT if h % 2 == 0 else Palette.THATCH[2]
-			for k in 3:
+			# dwa stonowane kwiatki z ciemną łodyżką pod spodem
+			for k in 2:
 				var hk := PixelCanvas.hash2(k, h, 3)
-				var p := o + Vector2i(1 + hk % 6, 1 + (hk / 6) % 5)
-				img.set_pixelv(p, col)
-				img.set_pixelv(p + Vector2i(0, 1), dark)
+				var col: Color = Palette.TERRAIN_FLOWER[hk % 2]
+				var p := Vector2i(hk % 4, (hk / 4) % 3)
+				_put(img, o, [[p.x, p.y, col], [p.x, p.y + 1, dark]])
 		Decor.STONE:
-			# kamień 3×2 z jasnym wierzchem i cieniem z prawej u dołu
-			var p := o + Vector2i(1 + h % 4, 3 + (h / 4) % 3)
-			for x in 3:
-				img.set_pixelv(p + Vector2i(x, 0), Palette.EARTH[3] if x < 2 else Palette.EARTH[2])
-				img.set_pixelv(p + Vector2i(x, 1), Palette.EARTH[1])
-			img.set_pixelv(p + Vector2i(3, 1), Palette.GRASS[0])
+			# skupisko: kamień 2×2 z kamienia budynków (światło z lewej góry) i mniejszy obok
+			var m := Palette.MASONRY
+			_put(img, o, [[0, 0, m[2]], [1, 0, m[1]], [0, 1, m[1]], [1, 1, m[0]], [2, 1, Palette.BUILDING_OUTLINE],
+					[1, 2, Palette.BUILDING_OUTLINE], [3, 2, m[1]], [3, 3, Palette.BUILDING_OUTLINE]])
 		Decor.BUSH:
-			# krzak 6×5: ciemna kępa z jaśniejszymi liśćmi od lewej góry i cieniem u dołu
-			var p := o + Vector2i(h % 2, 1 + (h / 2) % 2)
-			for y in 5:
-				for x in 6:
-					var corner := (x == 0 or x == 5) and (y == 0 or y == 4)
-					if corner:
+			# krzak 5×5: obrys z lewej góry o ton ciemniejszy, z prawej dołu obrys budynków
+			var out := Palette.BUILDING_OUTLINE
+			_put(img, o, [[1, 0, dark], [2, 0, dark], [3, 0, dark],
+					[0, 1, dark], [1, 1, bright], [2, 1, light], [3, 1, light], [4, 1, out],
+					[0, 2, dark], [1, 2, light], [2, 2, light], [3, 2, base], [4, 2, out],
+					[0, 3, dark], [1, 3, base], [2, 3, base], [3, 3, dark], [4, 3, out],
+					[1, 4, out], [2, 4, out], [3, 4, out]])
+		Decor.DRY:
+			# sucha łata ubitej ziemi 4×2 z jaśniejszym środkiem; rogi odpadają z hasha
+			var e := Palette.TERRAIN_PATH
+			for y in 2:
+				for x in 4:
+					var corner := (x == 0 or x == 3)
+					if corner and PixelCanvas.hash2(x, y, h) % 2 == 0:
 						continue
-					var col: Color = Palette.GRASS[0]
-					if y == 4:
-						col = Palette.SHADOW if x > 1 else Palette.GRASS[0]
-					elif x + y <= 3 and PixelCanvas.hash2(x, y, h) % 3 != 0:
-						col = Palette.GRASS[2]
-					elif PixelCanvas.hash2(x, y, h + 1) % 4 == 0:
-						col = Palette.GRASS[1]
-					img.set_pixelv(p + Vector2i(x, y), col)
+					_put(img, o, [[x, y, e[2] if (x == 1 or x == 2) and y == 0 else e[1]]])
+
+
+## Wstawia piksele [dx, dy, kolor] względem `o`.
+static func _put(img: Image, o: Vector2i, pixels: Array) -> void:
+	for it: Array in pixels:
+		img.set_pixel(o.x + int(it[0]), o.y + int(it[1]), it[2] as Color)
 
 
 ## Piksel przy krawędzi kratki od strony `dir`: `i` wzdłuż krawędzi, `depth` w głąb kratki.
