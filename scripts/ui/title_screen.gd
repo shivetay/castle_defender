@@ -14,8 +14,8 @@ enum Target { NONE = -1, PLAY, GOOGLE, DISCORD }
 
 const PLAY_LABEL := "Graj"
 const BUTTON_SIZE := Vector2(80, 14)
-## Ikony pod „Graj” mają rozmiar przycisków z ikoną w HUD.
-const ICON_SIZE := Hud.ICON_BUTTON_SIZE
+## Ikony Google i Discord pod „Graj” (#657): własny rozmiar, niezależny od kolumny HUD-u (#673).
+const ICON_SIZE := Vector2(18, 16)
 const GAP := 8
 const ROW_GAP := 4
 ## Górna krawędź „Graj” tyle pikseli nad dolną krawędzią; rząd ikon kończy się 14 px nad nią

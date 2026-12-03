@@ -5,12 +5,12 @@ Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, tel
 | Element | Miejsce | Zawartość |
 | --- | --- | --- |
 | Pasek surowców | góra, 12 px | ikony 7×7 px z obrysem rysowane kodem + liczby, epoka i rok („III · 1287”) |
-| Kolumna przycisków trybów | prawa krawędź, od góry | Buduj (młotek, otwiera panel budowy z budynkami do bieżącej epoki, bez wyższych epok, [[ADR/0052-widocznosc-tresci-do-epoki-gracza\|ADR 0052]]), Badania, Wojsko, Obrona, Kolejka; Oblężenie i Wyprawa są na karcie Strażnicy (#177), w bitwie tylko przewijanie czasu |
+| Kolumna przycisków trybów | prawa krawędź, od góry; przyciski 20×20 z ikonami 12×12 w ramce epoki, przyciski trybu budowy w tych samych wierszach (#673) | Buduj (młotek, otwiera panel budowy z budynkami do bieżącej epoki, bez wyższych epok, [[ADR/0052-widocznosc-tresci-do-epoki-gracza\|ADR 0052]]), Badania, Wojsko, Obrona, Kolejka; Oblężenie i Wyprawa są na karcie Strażnicy (#177), w bitwie tylko przewijanie czasu |
 | Przycisk Ustawienia | prawy dolny róg, nad paskiem komunikatu (#661) | zębatka, osobno od kolumny trybów; tylko przy oglądaniu zamku |
 
 **Gesty:** przeciągnięcie = kamera, szczypanie = zoom, dotknięcie budynku = karta (poziom, ulepsz, przebuduj, rozbierz), przytrzymanie pustej kratki w trybie budowy = podgląd zasięgu. W trybie budowy dotknięcie mapy pokazuje ramkę podglądu, strzałki przesuwają ją o kratkę, a budowę zleca „Buduj” przy lewej krawędzi, nad „Anuluj” (#661) ([[ADR/0040-budowa-przez-podglad-i-potwierdzenie|ADR 0040]]).
 
-**Wygląd:** ramki, przyciski i karty rysuje wspólny zestaw UI z tokenami; materiał ramki zależy od epoki (I drewno i strzecha, II gont, III wapień i dachówka, IV szary kamień i łupek), a kolory tekstu i statusów są wspólne; ikony z obrysem, 3–4 tonami i światłem z lewej góry; każda widoczna zmiana ma najpierw makietę ([[ADR/0063-pixel-ui-kit-i-ramki-epok|ADR 0063]], skill `pixel-ui-design`).
+**Wygląd:** ramki, przyciski i karty rysuje wspólny zestaw UI z tokenami (karta budynku: panel w ramce, nazwa na wstędze w kolorze proporców epoki, #673); materiał ramki zależy od epoki (I drewno i strzecha, II gont, III wapień i dachówka, IV szary kamień i łupek), a kolory tekstu i statusów są wspólne; ikony z obrysem, 3–4 tonami i światłem z lewej góry; każda widoczna zmiana ma najpierw makietę ([[ADR/0063-pixel-ui-kit-i-ramki-epok|ADR 0063]], skill `pixel-ui-design`).
 
 **Zasady:** czcionka pikselowa z samymi wielkimi literami 3–5×6 px w linii 8 px, zapisana w skrypcie (#488), cele dotyku min. 48 dp, ekrany zamykane tapnięciem poza nimi.
 

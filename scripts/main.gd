@@ -1051,6 +1051,7 @@ func _tick() -> void:
 	_refresh_tutorial()
 	hud.research_text = "" if not research.is_busy() else "Bad. %s" % Hud.format_time(research.remaining_ms(now))
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
+	hud.age = Ages.of_level(grid.manor_level())
 	if not queue.orders.is_empty():
 		hud.queue_text = Hud.format_time(queue.remaining_ms(queue.orders[0].building_id, now))
 		if queue.orders.size() > 1:

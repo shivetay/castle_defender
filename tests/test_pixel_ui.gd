@@ -36,3 +36,49 @@ func test_alert_and_icon_inside_owner() -> bool:
 	assert_true(owner.encloses(Rect2(at, Vector2(PixelIcons.MENU_SIZE, PixelIcons.MENU_SIZE))), "ikona w przycisku")
 	assert_eq(Hud.alert_rect(owner), dot, "Hud.alert_rect to nakładka na zestaw")
 	return true
+
+
+## Każda epoka ma własny materiał ramek (ADR 0063), a epoka spoza zakresu bierze najbliższą.
+func test_frame_ramp_per_age() -> bool:
+	var seen: Array = []
+	for age in Ages.COUNT:
+		var c := PixelUi.frame_ramp(age)
+		assert_eq(c.size(), 4, "ciemny, wypełnienie, listwa, nit")
+		assert_true(not seen.has(c[1]), "epoka %d ma inne wypełnienie" % age)
+		seen.append(c[1])
+	assert_eq(PixelUi.frame_ramp(-1), PixelUi.frame_ramp(0), "poniżej I to I")
+	assert_eq(PixelUi.frame_ramp(99), PixelUi.frame_ramp(Ages.COUNT - 1), "powyżej ostatniej to ostatnia")
+	return true
+
+
+## Ikony 12×12 kolumny HUD-u: tyle samo co ikon menu, wzory 12×12 ze znaków legendy.
+func test_hud_menu_icons_are_12px() -> bool:
+	assert_eq(PixelIcons.HUD_MENU.size(), PixelIcons.MENU.size(), "ikona dla każdego przycisku menu")
+	for icon: Array in PixelIcons.HUD_MENU:
+		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
+		for row: String in icon:
+			assert_eq(row.length(), PixelIcons.HUD_MENU_SIZE, "12 kolumn")
+			for ch in row:
+				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w legendzie" % ch)
+	var img := PixelIcons.make_atlas(PixelIcons.HUD_MENU, PixelIcons.HUD_MENU_SIZE)
+	assert_eq(img.get_size(), Vector2i(PixelIcons.HUD_MENU_SIZE * PixelIcons.HUD_MENU.size(), PixelIcons.HUD_MENU_SIZE),
+			"atlas w jednym rzędzie")
+	return true
+
+
+## Ikona 12×12 mieści się w przycisku kolumny razem z ramką i przesunięciem po wciśnięciu.
+func test_icon_fits_framed_button() -> bool:
+	var owner := Rect2(Vector2(288, 16), Hud.ICON_BUTTON_SIZE)
+	var at := PixelUi.icon_pos(owner, PixelIcons.HUD_MENU_SIZE)
+	var icon := Rect2(at + Vector2(0, 1), Vector2(PixelIcons.HUD_MENU_SIZE, PixelIcons.HUD_MENU_SIZE))
+	assert_true(owner.grow(-2).encloses(icon), "ikona wewnątrz ramki także wciśnięta")
+	return true
+
+
+## Wstęga z tytułem karty zaczyna się w panelu i wystaje ponad niego o RIBBON_RISE.
+func test_ribbon_sits_on_panel_edge() -> bool:
+	var panel := Rect2(60, 100, 200, 60)
+	var r := PixelUi.ribbon_rect(panel, "Tartak poz. 2")
+	assert_eq(r.position.y, panel.position.y - PixelUi.RIBBON_RISE, "wysunięta nad panel")
+	assert_true(r.position.x > panel.position.x and r.end.x < panel.end.x, "w poziomie w panelu")
+	return true

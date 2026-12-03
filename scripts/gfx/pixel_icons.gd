@@ -22,7 +22,7 @@ const LEGEND := {
 	"t": Palette.THATCH[1], "T": Palette.THATCH[2], "y": Palette.THATCH[0],
 	"e": Palette.STONE[0], "E": Palette.STONE[1], "f": Palette.STONE[2],
 	"r": Palette.ROOF_TILE_RED[1], "R": Palette.ROOF_TILE_RED[2],
-	"i": Palette.INK,
+	"i": Palette.INK, "x": Palette.SHADOW,
 }
 
 const RESOURCES: Array = [
@@ -134,6 +134,25 @@ const MENU: Array = [
 	["..i.i..", ".iiiii.", "iii.iii", "ii...ii", "iii.iii", ".iiiii.", "..i.i.."],
 ]
 
+## Ikony 12×12 kolumny HUD-u w ramkach epok (#673, ADR 0063), w kolejności MENU: Buduj (młotek), Badania
+## (otwarta księga), Wojsko (hełm z nosalem), Obrona (tarcza z krzyżem), Kolejka (klepsydra), Ustawienia
+## (zębatka). Obrys SHADOW albo WOOD[0], 3–4 tony na materiał, światło z lewej góry.
+const HUD_MENU_SIZE := 12
+const HUD_MENU: Array = [
+	["............", ".xxxxxxxx...", "xffEEEEEex..", "xfEEEEEeeex.", "xEeeeeeeex..", ".xxxxlmxx...",
+	 ".....lmk....", ".....lmk....", ".....lmk....", ".....lmk....", "....klmmk...", ".....kkk...."],
+	["............", ".kkkk..kkkk.", "kTTTTkkTTTtk", "kTwwTtkTwwtk", "kTTTTtkTTTtk", "kTwwTtkTwwtk",
+	 "kTTTTtkTTttk", "kTwwTtkTwttk", "kTTTttkTtttk", "kmmmmmwmmmmk", ".kkkkkkkkkk.", "............"],
+	[".....xx.....", "....xfEx....", "...xfiEex...", "..xfEEEeex..", "..xfEEEeex..", ".xfEEEEeeex.",
+	 ".xraaaaaarx.", ".xEx.Ee.xEx.", ".xEx.Ee.xex.", ".xx..Ee..xx.", ".....xx.....", "............"],
+	[".xxxxxxxxxx.", "xfEEEEEEEEex", "xElwwaawwmex", "xElwwaawwmex", "xEaaaaaaaaex", "xEwwwaawwmex",
+	 ".xEwwaawmex.", ".xEwwaawmex.", "..xEwaamex..", "...xEaaex...", "....xeex....", ".....xx....."],
+	["kllllllllllk", "kwwwwwwwwwmk", ".xLiLLLLLsx.", ".xLTTTTTtsx.", "..xLTTTtsx..", "...xLTtsx...",
+	 "...xL.tsx...", "..xL..t.sx..", ".xL..Tt..sx.", ".xLTTTTttsx.", "kwwwwwwwwwmk", "kkkkkkkkkkkk"],
+	["....xffx....", "..x.xEEx.x..", ".xfxfEEexex.", "..xEEeeeex..", "xxfEe..eeexx", "xfEe....eeex",
+	 "xEEe....eeex", "xxEee..eeexx", "..xeeeeeex..", ".xexeeeexex.", "..x.xeex.x..", "....xxxx...."],
+]
+
 ## Wóz z workami 7×7 (#577): pakiet zasobów w sklepie w Targu (worki, skrzynia wozu, dwa koła).
 const WAGON: Array = ["..Tt...", ".TTtTt.", "lwwwwwm", "mwwwwwk", ".kkkkk.", "kik.kik", ".k...k."]
 
@@ -141,6 +160,7 @@ static var _atlas: ImageTexture
 static var _wagon_atlas: ImageTexture
 static var _class_atlas: ImageTexture
 static var _menu_atlas: ImageTexture
+static var _hud_menu_atlas: ImageTexture
 static var _goods_atlas: ImageTexture
 static var _scroll_atlas: ImageTexture
 
@@ -239,6 +259,14 @@ static func draw_menu(ci: CanvasItem, pos: Vector2, i: int) -> void:
 		_menu_atlas = ImageTexture.create_from_image(make_atlas(MENU, MENU_SIZE))
 	ci.draw_texture_rect_region(_menu_atlas, Rect2(pos.floor(), Vector2(MENU_SIZE, MENU_SIZE)),
 			Rect2(i * MENU_SIZE, 0, MENU_SIZE, MENU_SIZE))
+
+
+## Rysuje ikonę `i` z HUD_MENU (12×12) lewym górnym rogiem w `pos`.
+static func draw_hud_menu(ci: CanvasItem, pos: Vector2, i: int) -> void:
+	if _hud_menu_atlas == null:
+		_hud_menu_atlas = ImageTexture.create_from_image(make_atlas(HUD_MENU, HUD_MENU_SIZE))
+	ci.draw_texture_rect_region(_hud_menu_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
+			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
 
 
 ## Rysuje wóz z workami (WAGON, MENU_SIZE×MENU_SIZE) lewym górnym rogiem w `pos`.

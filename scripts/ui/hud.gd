@@ -72,7 +72,7 @@ const BUTTON_SIZE := Vector2(48, 16)
 const BUTTON_GAP := 3
 ## Główna kolumna (tryb oglądania, #150): przyciski z ikoną zamiast napisu, żeby nie zasłaniały mapy.
 ## Nazwa pojawia się w dymku obok, póki palec trzyma przycisk.
-const ICON_BUTTON_SIZE := Vector2(18, 16)
+const ICON_BUTTON_SIZE := Vector2(20, 20)
 ## Miejsce na FPS z prawej strony paska komunikatu (do testów wydajności na telefonie).
 const FPS_WIDTH := 40
 ## Najszerszy komunikat, który mieści się w dolnym pasku obok FPS na ekranie 320 px.
@@ -178,6 +178,8 @@ var queue_text := ""
 var research_text := ""
 ## Epoka i rok w prawym górnym rogu, np. „Epoka I · 550 r.”.
 var age_text := ""
+## Epoka gracza (0 = I): materiał ramek i przycisków (PixelUi.frame_ramp, ADR 0063).
+var age := 0
 ## Lewa i prawa granica treści w pikselach widoku (z marginesem narożników i wycięć).
 var content_left := float(CORNER_INSET)
 var content_right := 320.0 - CORNER_INSET
@@ -266,9 +268,12 @@ static func research_rect(view: Vector2, right: float) -> Rect2:
 
 ## Przycisk `i` kolumny przy prawej krawędzi, licząc od góry (pod górnym paskiem).
 ## `icons`: wąski przycisk z ikoną (główna kolumna, uses_icons).
+## Oba rodzaje mają ten sam skok (ICON_BUTTON_SIZE.y + BUTTON_GAP), a przycisk z napisem stoi pośrodku swojego
+## miejsca, więc przy zmianie trybu kciuk trafia w ten sam wiersz (#673).
 static func column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 	var sz := ICON_BUTTON_SIZE if icons else BUTTON_SIZE
-	return Rect2(Vector2(right - sz.x, BAR_H + 4 + i * (sz.y + BUTTON_GAP)), sz)
+	var top := BAR_H + 4 + i * (ICON_BUTTON_SIZE.y + BUTTON_GAP) + floorf((ICON_BUTTON_SIZE.y - sz.y) / 2.0)
+	return Rect2(Vector2(right - sz.x, top), sz)
 
 
 ## Czy kolumna w tym trybie ma przyciski z ikonami (oglądanie zamku) zamiast napisów.
@@ -293,7 +298,7 @@ static func column_targets(is_building: bool, in_battle: bool = false, segment: 
 ## Ustawienia przy oglądaniu zamku (#661): ikona przy prawej granicy treści, w rzędzie nad paskiem
 ## komunikatu, z dala od przycisków trybów u góry kolumny.
 static func settings_rect(view: Vector2, right: float) -> Rect2:
-	return Rect2(Vector2(right - ICON_BUTTON_SIZE.x, row_y(view)), ICON_BUTTON_SIZE)
+	return Rect2(Vector2(right - ICON_BUTTON_SIZE.x, view.y - BAR_H - ICON_BUTTON_SIZE.y - 4), ICON_BUTTON_SIZE)
 
 
 ## Czy widać Ustawienia w prawym dolnym rogu: tylko przy oglądaniu zamku, bez karty budynku i poza bitwą.

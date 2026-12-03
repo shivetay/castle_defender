@@ -76,6 +76,8 @@ func test_settings_button_bottom_right() -> bool:
 		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel ≥ 12×12 px")
 		assert_eq(r.end.y, view.y - Hud.BAR_H - 4, "nad paskiem komunikatu, w rzędzie przycisków")
 		assert_true(r.position.x > view.x * 0.75 and r.position.y > view.y / 2.0, "prawy dolny róg")
+		var last := Hud.column_rect(b.y, Hud.column_targets(false).size() - 1, true)
+		assert_true(last.end.y < r.position.y, "pod kolumną trybów, bez nakładania (#673)")
 		assert_eq(Hud.target_rect(T.SETTINGS, view, b.x, b.y, false, false), r, "ramka samouczka na tym samym miejscu")
 		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false), T.SETTINGS, "oglądanie: Ustawienia")
 		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, true, false), T.NONE, "w trybie budowy ich nie ma")

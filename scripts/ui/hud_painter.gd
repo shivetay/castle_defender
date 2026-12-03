@@ -1,17 +1,17 @@
 class_name HudPainter
 extends RefCounted
-## Wygląd HUD-u (ADR 0063): rysuje stan Hud zestawem PixelUi. Układ (prostokąty), stan i dotyk zostają
+## Wygląd HUD-u (ADR 0063, #673): rysuje stan Hud zestawem PixelUi w ramkach epoki gracza (Hud.age). Układ (prostokąty), stan i dotyk zostają
 ## w Hud, więc zmiana wyglądu dotyka tylko tego pliku i PixelUi. Bez stanu; wołany z Hud._draw().
 
 
 static func paint(hud: Hud) -> void:
 	var view := hud.get_viewport_rect().size
 	var pressed := hud.pressed_target()
-	PixelUi.dim(hud, Rect2(0, 0, view.x, Hud.BAR_H), PixelUi.DIM_BAR)
+	PixelUi.screen_bar(hud, Rect2(0, 0, view.x, Hud.BAR_H), true, hud.age)
 	if hud.economy != null:
 		_resources(hud)
 	PixelFont.draw_right(hud, hud.content_right, 1, Hud.top_right_text(hud.queue_text, hud.age_text, hud.research_text),
-			Palette.INK)
+			Palette.INK, true)
 
 	if not hud.goal_text.is_empty() and not hud.overlay and not hud.battle:
 		_goal(hud)
@@ -25,15 +25,15 @@ static func paint(hud: Hud) -> void:
 		if hud.shows_preview():
 			_preview(hud, view, pressed)
 		if Hud.shows_settings(hud.building, false, hud.battle):
-			PixelUi.icon_button(hud, Hud.settings_rect(view, hud.content_right), Hud.menu_icon(Hud.Target.SETTINGS),
-					Hud.column_label(Hud.Target.SETTINGS), pressed == Hud.Target.SETTINGS, 0)
+			PixelUi.framed_icon_button(hud, Hud.settings_rect(view, hud.content_right), Hud.menu_icon(Hud.Target.SETTINGS),
+					Hud.column_label(Hud.Target.SETTINGS), hud.age, pressed == Hud.Target.SETTINGS, 0)
 		_column(hud, pressed)
 	if not hud.overlay:
 		_hint(hud, view)
 
-	PixelUi.dim(hud, Rect2(0, view.y - Hud.BAR_H, view.x, Hud.BAR_H), PixelUi.DIM_LIGHT)
-	PixelFont.draw_text(hud, Vector2(hud.content_left, view.y - Hud.BAR_H + 1), hud.message, Palette.INK)
-	PixelFont.draw_right(hud, hud.content_right, view.y - Hud.BAR_H + 1, "%d FPS" % Engine.get_frames_per_second(),
+	PixelUi.screen_bar(hud, Rect2(0, view.y - Hud.BAR_H, view.x, Hud.BAR_H), false, hud.age)
+	PixelFont.draw_text(hud, Vector2(hud.content_left, view.y - Hud.BAR_H + 2), hud.message, Palette.INK, true)
+	PixelFont.draw_right(hud, hud.content_right, view.y - Hud.BAR_H + 2, "%d FPS" % Engine.get_frames_per_second(),
 			Palette.WOOD[3])
 
 
@@ -45,17 +45,17 @@ static func _resources(hud: Hud) -> void:
 	for res in labels.size():
 		PixelIcons.draw_resource(hud, Vector2(xs[res], 1 + PixelFont.icon_top(PixelIcons.RES_SIZE)), res)
 		var col: Color = Palette.THATCH[2] if hud.economy.is_full(res) else Palette.INK
-		PixelFont.draw_text(hud, Vector2(xs[res] + PixelIcons.RES_SIZE + Hud.ICON_GAP, 1), labels[res], col)
+		PixelFont.draw_text(hud, Vector2(xs[res] + PixelIcons.RES_SIZE + Hud.ICON_GAP, 1), labels[res], col, true)
 
 
 ## Pasek celu samouczka (#185): „Cel:” w kolorze strzechy, opis przycięty do szerokości paska.
 static func _goal(hud: Hud) -> void:
 	var r := Hud.goal_rect(hud.content_left, hud.content_right, Hud.uses_icons(hud.building, hud.battle))
 	PixelUi.dim(hud, r, PixelUi.DIM)
-	PixelFont.draw_text(hud, r.position + Vector2(2, 1), Hud.GOAL_PREFIX, Palette.THATCH[2])
+	PixelFont.draw_text(hud, r.position + Vector2(2, 1), Hud.GOAL_PREFIX, Palette.THATCH[2], true)
 	var prefix_w := PixelFont.text_width(Hud.GOAL_PREFIX)
 	PixelFont.draw_text(hud, r.position + Vector2(3 + prefix_w + 2, 1),
-			ResearchPanel.fit_text(hud.goal_text, int(r.size.x) - prefix_w - 8), Palette.INK)
+			ResearchPanel.fit_text(hud.goal_text, int(r.size.x) - prefix_w - 8), Palette.INK, true)
 
 
 ## Portret władcy (#228), przyciemniony pod palcem, ze zwojem nowej poczty (#411).
@@ -83,10 +83,10 @@ static func _column(hud: Hud, pressed: int) -> void:
 		if t == Hud.Target.QUEUE:
 			label = Hud.queue_label(hud.queue_count)
 		if icons:
-			PixelUi.icon_button(hud, r, Hud.menu_icon(t), label, pressed == t,
+			PixelUi.framed_icon_button(hud, r, Hud.menu_icon(t), label, hud.age, pressed == t,
 					hud.queue_count if t == Hud.Target.QUEUE else 0)
 		else:
-			PixelUi.button(hud, r, label, pressed == t, false)
+			PixelUi.framed_button(hud, r, label, hud.age, pressed == t, false)
 		if t == Hud.Target.DEFENCE and hud.defence_alert:
 			PixelUi.alert_dot(hud, r)
 
@@ -96,9 +96,10 @@ static func _preview(hud: Hud, view: Vector2, pressed: int) -> void:
 	for t in Hud.PREVIEW_TARGETS:
 		var r := Hud.preview_rect(t, view, hud.content_left, hud.content_right, hud.preview_frame)
 		if t == Hud.Target.CONFIRM or t == Hud.Target.DISCARD:
-			PixelUi.button(hud, r, Hud.CONFIRM_LABEL if t == Hud.Target.CONFIRM else Hud.DISCARD_LABEL, pressed == t, false)
+			PixelUi.framed_button(hud, r, Hud.CONFIRM_LABEL if t == Hud.Target.CONFIRM else Hud.DISCARD_LABEL, hud.age,
+					pressed == t, false)
 		else:
-			PixelUi.arrow_button(hud, r, Hud.arrow_dir(t), pressed == t)
+			PixelUi.framed_arrow_button(hud, r, Hud.arrow_dir(t), hud.age, pressed == t)
 
 
 ## Karta budynku: tytuł i stan, opis z brakującymi surowcami na czerwono, „Wymaga: …”, rząd przycisków.
@@ -109,12 +110,12 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 	var lines := Hud.card_lines(hud.card_info, hud.card_needs, width)
 	var panel := Hud.card_panel(view, lines.size(), hud.card_recruit, hud.card_pve, hud.card_seal, hud.card_plain,
 			hud.card_market)
-	PixelUi.dim(hud, panel, PixelUi.DIM_CARD)
-	PixelFont.draw_text(hud, panel.position + Vector2(4, 3), hud.card_title, Palette.INK)
-	PixelFont.draw_right(hud, panel.end.x - 4, panel.position.y + 3, hud.card_status, Palette.THATCH[2])
+	PixelUi.panel(hud, panel, hud.age)
+	PixelUi.ribbon(hud, panel, hud.card_title, hud.age)
+	PixelFont.draw_right(hud, panel.end.x - 5, panel.position.y + 4, hud.card_status, Palette.THATCH[2], true)
 	var needs_from := lines.size() - Hud.card_needs_lines(hud.card_needs, width).size()
 	for i in lines.size():
-		var at := panel.position + Vector2(4, 13 + i * PixelFont.LINE)
+		var at := panel.position + Vector2(5, 13 + i * PixelFont.LINE)
 		if i >= needs_from:
 			PixelFont.draw_text(hud, at, lines[i], Palette.VALID if hud.card_needs_ok else Palette.ACCENT)
 		else:
@@ -131,7 +132,7 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 				or (button == Hud.CardButton.DEMOLISH and not hud.card_middle_enabled) \
 				or (button == Hud.CardButton.CHECK and hud.card_check_disabled) \
 				or (button == Hud.CardButton.SEAL and hud.card_seal_disabled)
-		PixelUi.button(hud, rects[i], label, pressed == Hud.Target.CARD + button, disabled)
+		PixelUi.framed_button(hud, rects[i], label, hud.age, pressed == Hud.Target.CARD + button, disabled)
 		if confirming:
 			CastleView.draw_frame(hud, Rect2i(rects[i]), Palette.ACCENT)
 
