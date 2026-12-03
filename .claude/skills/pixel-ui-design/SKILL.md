@@ -20,21 +20,27 @@ event-driven HUDs) live in `game-ui-ux`; Control-node API in `godot-ui-control`.
 1. **Read the decisions.** `docs/castle-defender-vault/Interfejs.md` and the UI ADRs it links
    (`ADR/0063-pixel-ui-kit-i-ramki-epok.md` and later). Done when you know where the element
    lives (top bar, right column, corner, card, full-screen panel) and which thumb reaches it.
-2. **Find the kit.** Draw with `PixelUi` (`scripts/gfx/pixel_ui.gd`): `framed_button`,
-   `framed_icon_button`, `panel`, `ribbon`, `popup`, `screen_backdrop`, `divider`, `count_badge`,
-   `alert_dot`, and the `DIM_*` tokens. Panels without their own age field take the material from
-   `PixelUi.theme_age`; `Hud.paint_button` is the panels' shortcut to `framed_button`. Add a new
-   primitive to the kit instead of drawing a one-off frame in a panel. Done when your element calls
-   the kit for every frame, button, badge and backdrop.
-3. **Mock it up before code** for any visible change. Render a 320×180 mock-up at 4× with
-   nearest-neighbour from `Palette` colours (a short Python/PIL script in the scratchpad, never
-   committed) and show it to the owner over the real castle screenshot or terrain colours. Done
-   when the owner accepted the mock-up; the mock-up is not an asset and never enters `assets/`.
+2. **Find the kit and the pattern.** Read [patterns.md](patterns.md): the `PixelUi` primitives,
+   `PixelIcons` families, `PlanMarks` map markers and the screen patterns already built (bottom
+   panel, squad tile, picker, cost row "masz/trzeba", corner card, main action). Done when your
+   element calls the kit for every frame, button, badge and backdrop, and reuses an existing
+   pattern or adds a new primitive to the kit instead of a one-off in a panel.
+3. **Grill and mock up before code** for any visible change (skill `grilling`): ask in a round
+   with a recommendation per question (layout, what stays, branch base), then build the change on
+   its branch and show the owner a real render (screenshot recipe in patterns.md), or a 320×180
+   PIL mock-up from `Palette` colours for a new idea that has no code yet. Mock-ups and captures
+   live in the scratchpad, never in the repo. Done when the owner accepted the picture.
 4. **Build it** following the reference below. Done when every rule in "Review checklist" holds.
 5. **Prove the layout in tests.** Layout is static functions returning `Rect2` (see
-   `Hud.column_rect`, `Hud.card_rects`); test that rects fit in 320×180, stay inside the safe
-   content bounds, keep ≥12×12 px targets and do not overlap. Done when `test_<ui class>.gd`
-   covers the new rects.
+   `Hud.column_rect`, `AttackPanel.card_rect`); test that rects fit in 320×180, stay inside the safe
+   content bounds and their panel's `grow(-PixelUi.PANEL_BORDER)`, keep ≥12×12 px targets, do not
+   overlap, that every label variant fits (`PixelFont.text_width`) and that panel taps do not
+   reach the map. Done when `tests/test_<screen>_frames.gd` (or `test_<class>.gd`) covers the new
+   rects and texts.
+6. **Ship one screen per branch** in the #673 stack: branch from the screen it builds on, PR into
+   that branch, note the dependency in both PR bodies; record the decision in
+   `docs/castle-defender-vault/Przebudowa UI.md`. Done when the PR is open, watched, and the note
+   has the new step.
 
 ## Reference
 
@@ -59,7 +65,8 @@ the *technique*, never the pixels:
 |---|---|---|
 | Inline in text, resource bar | 7×7 | fits the 8 px line; outline + 3 tones max |
 | Unit, class, good badges | 5×5 | silhouette + 2 tones; never the only cue |
-| Menu and card buttons | per ADR 0063 | bigger icons get the full 4-tone ramp |
+| Map traps | 6×6 | fits an 8 px cell with a 1 px frame |
+| HUD column buttons | 12×12 in a 20×20 button | full 4-tone ramp |
 
 Draw icon patterns as strings in `PixelIcons` (legend → palette colour), bake once into an atlas
 `ImageTexture` and blit regions. Never `set_pixel` per frame.
@@ -93,6 +100,10 @@ stay the same in every age so meaning never changes.
   row of buttons. The card anchors to the bottom centre and leaves the tapped building visible.
 - **Badge**: count or alert dot in `ACCENT` with a 1 px dark outline, at the top-right of the
   owner element, capped at `9+`.
+- **Main action**: one per screen (`PixelUi.accent_button`, flag colour of the age), set apart
+  from the other buttons by a gap, never only by colour.
+- **Placeholder**: art that does not exist yet (general portrait) gets an empty disabled `frame` of
+  its final size, so the layout does not move when the art arrives.
 - **Backdrop**: `Color(Palette.SHADOW, <token>)` over the map; the bottom message bar stays visible.
 
 ### Readability
@@ -115,4 +126,5 @@ stay the same in every age so meaning never changes.
 - [ ] Every target ≥12×12 px, inside content bounds, away from the screen edge.
 - [ ] Every button has distinct normal, pressed and disabled looks.
 - [ ] Textures baked once and cached; `_draw` only blits and draws rects.
+- [ ] Map strokes 1 px with outline; traps orange (`TRAP`), blocked red (`ACCENT`).
 - [ ] Layout rects tested; mock-up accepted by the owner for visible changes.

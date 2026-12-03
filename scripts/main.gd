@@ -1821,7 +1821,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	planner.open(bot, attack_plan, army, grid.age(), intel)
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
 	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
-	attack_panel.scout_note = Scouting.plan_note(intel, rep)
+	attack_panel.scout_note = Scouting.plan_short(intel, rep)
 	_attack_scout_note = Scouting.result_note(intel, rep)
 	attack_panel.generals = generals
 	attack_panel.commander = defense.commander
