@@ -24,7 +24,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `defense_notice.gd` | Okienko o nowych atakach po połączeniu: Historia / OK (#328) |
 | `info_popup.gd` / `info_text.gd` | Karty info i teksty |
 | `settings_panel.gd` | Ustawienia w okienku epoki z ikonami: język (flagi), dźwięk, samouczek, powiadomienia, konto Google, Discord, Zacznij od nowa; potwierdzenia jako okienka (#177, #673) |
-| `onboarding_panel.gd` | Pierwsze uruchomienie: imię gracza, nazwa zamku, domyślny władca (#228) |
+| `onboarding_panel.gd` | Pierwsze uruchomienie: imię gracza, nazwa zamku, domyślny władca (#228) (okienko w ramce epoki, #673) |
 | `tutorial_hints.gd` / `tutorial_prompt.gd` | Mini-samouczek: podświetlenie kolejnego dotknięcia i pytanie o wyłączenie (#251) |
 | `sync_curtain.gd` / `sync_loader_panel.gd` | Zasłona ładowania przy synchronizacji z serwerem: każdy start z serwerem i przywracanie zamku, bez migania (#316, #502) |
 | `shop_panel.gd` | Sklep w Targu (#408, #577, #673): „Targ” na wstędze, grupy jako rzędy kart w ramce epoki z nazwą na wstędze; darmowe oferty (surowiec, pakiet „wóz”, skrócenie budowy) z opcjonalną ikoną z panelu admina (ADR 0066), Odbierz, odliczanie, Magazyn pełny, Brak budowy, Brak połączenia |

@@ -104,9 +104,9 @@ func test_theme_age_defaults_to_first_age() -> bool:
 	return true
 
 
-## Ikony bitwy 12×12 (#673): miecz i tarcza ze znaków legendy; wstęga z ikoną robi na nią miejsce.
+## Ikony bitwy 12×12 (#673): miecz, tarcza i korona ze znaków legendy; wstęga z ikoną robi na nią miejsce.
 func test_battle_icons_and_ribbon_icon() -> bool:
-	assert_eq(PixelIcons.BATTLE.size(), 2, "miecz i tarcza")
+	assert_eq(PixelIcons.BATTLE.size(), 3, "miecz, tarcza i korona")
 	for icon: Array in PixelIcons.BATTLE:
 		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
 		for row: String in icon:

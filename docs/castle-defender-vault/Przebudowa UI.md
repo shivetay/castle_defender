@@ -37,7 +37,8 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #698 | `feat/wyprawa-w-ramkach-epok` | #697 | Wyprawa: karty celów, Kampania i przyciski z ikonami |
 | #699 | `feat/ustawienia-w-ramkach-epok` | #698 | Ustawienia: okienko z ikonami, flagi języków, potwierdzenia jako okienka |
 | #700 | `feat/ranking-w-ramkach-epok` | #699 | Ranking: panel z zakładkami, wiersze w ramkach z tarczą, medale |
-| — | `feat/raport-w-ramkach-epok` | #700 | Raport bitwy: pasek zniszczeń, kafelki celów, wiersze z ikonami |
+| #701 | `feat/raport-w-ramkach-epok` | #700 | Raport bitwy: pasek zniszczeń, kafelki celów, wiersze z ikonami |
+| — | `feat/pierwsze-uruchomienie-w-ramkach-epok` | #701 | Pierwsze uruchomienie: władcy na kafelkach z herbem, pola w ramkach |
 
 ## Decyzje po kolei
 
@@ -125,6 +126,13 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - pod listwą wiersze: zwiad z okiem, łup z ikonami surowców, polegli (czerwono) i ranni (zielono) w jednym wierszu, odblokowany zamek z mapą Kampanii; puste wiersze znikają i okno się skraca;
   - Dalej i Do obrony to `accent_button`;
   - w epoce I proporzec jest czerwony, więc pasek ataku i obrony ma ten sam kolor; różni je wstęga i linia wyniku.
+
+- **Pierwsze uruchomienie** (po Raporcie, wybór władcy i nazwy):
+  - oba ekrany to okienko 240×102 na przyciemnionym zamku, tytuł na wstędze z koroną (`PixelIcons.BATTLE_CROWN`); Wybierz i Zacznij stoją w tym samym miejscu i są `accent_button` (Wybierz bez władcy jest ciemny);
+  - władcy na kafelkach w panelu epoki z tarczą herbową i portretem, puste miejsca to ciemne kafelki z kłódką, zaznaczony kafelek jest jasny;
+  - pod listwą imię władcy złotem i premie, a przed dotknięciem podpowiedź „Dotknij portretu…” (podtytuł ekranu władcy zniknął);
+  - na ekranie nazw pola w wklęsłych ramkach (aktywne ze złotą obwódką i kursorem), obok tarcza z wybranym władcą;
+  - linię „Władca: … · zmień” zastąpiło Wróć (strzała) w lewym górnym rogu okienka; błąd walidacji stoi na czerwono nad Zacznij.
 
 ## Otwarte
 
