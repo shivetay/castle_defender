@@ -78,6 +78,7 @@ a nie powodem, by lokalnie liczyć wszystko.
 | `CHANGELOG.md`, wersji w `project.godot` lub presecie | Krok 1 (`tools/version.py check`) |
 | `tools/*.py` | Testy narzędzi: `python3 -m unittest discover -s tools -p "test_*.py"` (bez Godota) |
 | `scripts/`, `scenes/` (GDScript, sceny) | Kroki 2–4, a z kroku 5 tylko testy dotkniętych klas: `run_tests.gd -- test_<a> test_<b>` |
+| Tylko wygląd: rysowanie i układ ekranu w `scripts/ui/`, ikony i glify w `scripts/gfx/` (bez zmian logiki gry) | Kroki 2–4 i zrzut ekranu z Godota. Testów logiki (krok 5) nie puszczasz, także przy zmianie w `PixelUi`, `PixelIcons` czy `PixelFont`; całość sprawdza CI |
 | `tests/test_<nazwa>.gd` | Kroki 2–3 i ten jeden plik testów |
 | `scripts/battle/`, `server/verifier/` (symulacja, weryfikacja) | Jak wyżej plus pack weryfikacji: `build_verify_pack.sh --check build/verifier` |
 | `supabase/` | `bash .github/scripts/run_pgtap.sh`, testy Godota tylko przy zmianie w `scripts/net/` |
@@ -87,6 +88,12 @@ Testy dotkniętych klas znajdujesz po nazwie: `grep -rlE "NazwaKlasy|nazwa_pliku
 zmienionej klasy (`class_name`) albo pliku. Gdy wyników jest bardzo dużo albo nie masz pewności, co
 zależy od zmiany, puść całość. W podsumowaniu i w PR piszesz, co uruchomiłeś, a co pominąłeś i dlaczego
 (np. „tylko dokumentacja, bez testów”).
+
+Zmiana wizualna nie uruchamia całego zestawu testów logiki, bo przebudowa ekranów (#673) idzie wieloma małymi
+PR-ami i pełny zestaw przy każdym kosztuje kilka minut. Testy w `tests/`, które sprawdzają układ ekranu
+(prostokąty, mieszczenie się tekstu), poprawiasz razem ze zmianą, ale ich nie puszczasz; czerwone wyjdą w CI
+i poprawiasz je kolejnym commitem. Gdy zmiana dotyka też danych, stanu albo sygnałów (np. nowe pole w zapisie,
+inna kolejność zleceń), to nie jest już zmiana wizualna i obowiązuje wiersz `scripts/`.
 
 ### Kroki pełnej weryfikacji
 
