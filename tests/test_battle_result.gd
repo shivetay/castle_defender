@@ -156,8 +156,8 @@ func test_panel_swords() -> bool:
 	var consts: Dictionary = (ResultPanel as Script).get_script_constant_map()
 	assert_true(not consts.has("STAR"), "bez wzoru gwiazdki")
 	assert_eq(ResultPanel.SWORDS.size(), ResultPanel.SWORDS_H, "wysokość wzoru")
-	assert_true(ResultPanel.ICON_Y + ResultPanel.SWORDS_H <= 30, "miecze nad liniami tekstu")
-	assert_true(ResultPanel.ICON_Y >= 5 + PixelFont.LINE, "miecze pod tytułem")
+	assert_true(ResultPanel.ICON_Y + ResultPanel.SWORDS_H <= ResultPanel.LINES_Y, "miecze nad liniami tekstu")
+	assert_true(ResultPanel.ICON_Y >= ResultPanel.TITLE_Y + PixelFont.LINE, "miecze pod tytułem")
 	var mid := ResultPanel.SWORDS_W / 2
 	for row: String in ResultPanel.SWORDS:
 		assert_eq(row.length(), ResultPanel.SWORDS_W, "szerokość wiersza")
