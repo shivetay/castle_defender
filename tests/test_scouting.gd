@@ -435,24 +435,24 @@ func test_scout_plan_and_result_notes() -> bool:
 	rep.percent = 20
 	var dud := Scouting.Report.new()
 	dud.outcome = O.FAILED
-	assert_eq(Scouting.plan_note(fog, null), "Bez zwiadu: zamek we mgle", "plan bez zwiadu")
-	assert_eq(Scouting.plan_note(fog, dud), "Zwiad bez danych: zamek we mgle", "plan po nieudanym zwiadzie")
-	assert_eq(Scouting.plan_note(area, rep), "Zwiad: odsłonięte 20% zamku", "plan z danymi")
-	assert_eq(Scouting.plan_note(area, null), "Zwiad: odsłonięty fragment zamku", "intel bez raportu")
+	assert_eq(Scouting.plan_short(fog, null), "Bez zwiadu", "plan bez zwiadu")
+	assert_eq(Scouting.plan_short(fog, dud), "Zwiad nieudany", "plan po nieudanym zwiadzie")
+	assert_eq(Scouting.plan_short(area, rep), "Zwiad 20%", "plan z danymi")
+	assert_eq(Scouting.plan_short(area, null), "Zwiad: część", "intel bez raportu")
 	assert_eq(Scouting.result_note(fog, null), "Atak bez zwiadu", "wynik bez zwiadu")
 	assert_eq(Scouting.result_note(fog, dud), "Atak bez zwiadu", "wynik po zwiadzie bez danych")
 	assert_eq(Scouting.result_note(area, rep), "Atak ze zwiadem (20%)", "wynik ze zwiadem")
 	assert_eq(Scouting.result_note(area, null), "Atak ze zwiadem", "wynik ze zwiadem bez raportu")
-	# napisy mieszczą się w oknie wyniku i obok przycisku Generał na ekranie planu
-	var plan_w := int(AttackPanel.scout_rect(Hud.CORNER_INSET, 320 - Hud.CORNER_INSET).size.x)
-	assert_true(plan_w > 0, "miejsce na napis obok Generała")
+	# napisy mieszczą się w oknie wyniku i na karcie generała na ekranie planu (#673)
+	var plan_w := AttackPanel.card_text_w(Hud.CORNER_INSET) - AttackPanel.CARD_ICON_W
+	assert_true(plan_w > 0, "miejsce na napis na karcie")
 	for p in [0, 100]:
 		rep.percent = p
-		var note := Scouting.plan_note(area, rep if p > 0 else null)
-		assert_true(PixelFont.text_width(note) + 4 <= plan_w, "„%s” mieści się na ekranie planu" % note)
+		var note := Scouting.plan_short(area, rep if p > 0 else null)
+		assert_true(PixelFont.text_width(note) <= plan_w, "„%s” mieści się na karcie" % note)
 		assert_true(PixelFont.text_width(Scouting.result_note(area, rep)) <= int(ResultPanel.SIZE.x) - 8,
 				"napis wyniku mieści się w oknie")
-	assert_true(PixelFont.text_width(Scouting.plan_note(fog, dud)) + 4 <= plan_w, "napis mgły mieści się")
+	assert_true(PixelFont.text_width(Scouting.plan_short(fog, dud)) <= plan_w, "napis mgły mieści się")
 	return true
 
 

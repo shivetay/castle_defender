@@ -264,3 +264,80 @@ func test_hides_buildings_of_higher_ages() -> bool:
 	assert_eq(panel.selected, K.MILL, "epoka II: Młyn wybieralny")
 	panel.free()
 	return true
+
+
+## Rząd „Daje:” karty budynku (#673): surowiec na godzinę z ikoną, towary wytwórcy z ikonami, nic przed
+## ukończeniem; rzędy mieszczą się w karcie, a karta z nimi zostaje pod paskiem celu.
+func test_card_output_row() -> bool:
+	var main: GDScript = load("res://scripts/main.gd")
+	assert_eq(main.card_output(K.LUMBER_HUT, 0), [], "w budowie nic")
+	var wood: Array = main.card_output(K.LUMBER_HUT, 1)
+	assert_eq(wood, [[Hud.OUTPUT_RES, EconomyConfig.Res.WOOD, "+%d/h" % int(
+			(EconomyConfig.BUILDING_PRODUCTION[K.LUMBER_HUT] as Array)[1][0])]], "drwal: drewno na godzinę")
+	var hunter: Array = main.card_output(K.HUNTER, 1)
+	assert_true(not hunter.is_empty(), "myśliwy coś robi")
+	for item: Array in hunter:
+		assert_eq(item[0], Hud.OUTPUT_GOOD, "towar")
+		assert_eq(item[2], GoodsConfig.NAMES[int(item[1])], "nazwa towaru")
+	assert_eq(main.card_output(K.RAMPART, 1), [], "wał nic nie daje")
+	var width := Hud.CARD_MIN_W - 8
+	var view := Vector2(320, 180)
+	for kind in BuildingTypes.count():
+		for level in range(1, BuildingTypes.MAX_LEVEL):
+			var rows := Hud.card_output_rows(main.card_output(kind, level), width)
+			var indent := PixelFont.text_width(Hud.OUTPUT_LABEL) + Hud.OUTPUT_GAP
+			for row: Array in rows:
+				var w := indent - Hud.OUTPUT_GAP
+				for item: Array in row:
+					w += Hud.OUTPUT_GAP + Hud.output_item_width(item)
+				assert_true(w <= width or row.size() == 1, "%d/%d: rząd mieści się" % [kind, level])
+			var lines := Hud.card_lines(main.upgrade_info(kind, level, 1, false), main.upgrade_needs(kind, level, 1, false), width)
+			var panel := Hud.card_panel(view, rows.size() + lines.size())
+			assert_true(panel.position.y > Hud.BAR_H + 10, "%d/%d: karta z rzędem pod paskiem celu" % [kind, level])
+	return true
+
+
+## Panel budowy w ramkach epoki (#673): kafelki w panelu pod zakładkami, szczegóły w drugim panelu ze wstęgą
+## nad nim, Postaw i Zamknij w środku ramki, a linie opisu nad przyciskami.
+func test_framed_panels_hold_their_content() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var grid := BuildPanel.grid_box(b.x, b.y)
+	var detail := BuildPanel.detail_box(VIEW, b.x, b.y)
+	var inner_grid := grid.grow(-PixelUi.PANEL_BORDER)
+	for t in BuildPanel.tab_rects(b.x, b.y):
+		assert_eq(t.end.y, grid.position.y, "zakładka stoi na panelu kafelków")
+	for cat in BuildingTypes.CATEGORY_NAMES.size():
+		for age in Ages.COUNT:
+			var kinds := BuildPanel.shown_kinds(cat, age)
+			for t in BuildPanel.tile_rects(BuildPanel.grid_left(b.x, cat), b.y, kinds.size()):
+				assert_true(inner_grid.encloses(t), "kafelek w ramce panelu")
+			if BuildPanel.has_age_tabs(cat):
+				for t in BuildPanel.age_tab_rects(b.x):
+					assert_true(inner_grid.encloses(t), "podzakładka epoki w ramce panelu")
+	assert_true(PixelUi.ribbon_rect(detail, "Chata myśliwego (2×2)").position.y > grid.end.y, "wstęga pod panelem kafelków")
+	assert_true(detail.end.y <= VIEW.y - Hud.BAR_H, "szczegóły nad dolnym paskiem")
+	var inner := detail.grow(-PixelUi.PANEL_BORDER)
+	var place := BuildPanel.place_rect(VIEW, b.y)
+	var close := BuildPanel.close_rect(VIEW, b.y)
+	assert_true(inner.encloses(place) and inner.encloses(close), "Postaw i Zamknij w ramce")
+	assert_true(not place.intersects(close), "przyciski osobno")
+	var body_end := detail.position.y + BuildPanel.BODY_Y + (BuildPanel.DETAIL_LINES - 2) * BuildPanel.LINE_STEP + PixelFont.LINE
+	assert_true(body_end <= place.position.y, "linie opisu nad przyciskami")
+	return true
+
+
+## Kłódka zablokowanego kafelka (#673): 7×7 ze znaków legendy i z miejscem na napis obok.
+func test_lock_icon_and_tile_room() -> bool:
+	assert_eq(PixelIcons.LOCK.size(), 1, "jedna kłódka")
+	var rows: Array = PixelIcons.LOCK[0]
+	assert_eq(rows.size(), PixelIcons.RES_SIZE, "7 wierszy")
+	for row: String in rows:
+		assert_eq(row.length(), PixelIcons.RES_SIZE, "7 kolumn")
+		for ch in row:
+			assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w legendzie" % ch)
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var w := BuildPanel.tile_rects(BuildPanel.grid_left(b.x, BuildingTypes.Category.PRODUCERS), b.y, 1)[0].size.x
+	for kind in BuildingTypes.BUILD_BAR:
+		assert_true(PixelFont.text_width(BuildingTypes.SHORT_NAMES[kind]) <= w - BuildPanel.LOCK_W - 1,
+				"„%s” mieści się obok kłódki" % BuildingTypes.SHORT_NAMES[kind])
+	return true

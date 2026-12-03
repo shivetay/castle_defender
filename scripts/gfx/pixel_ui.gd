@@ -47,6 +47,9 @@ const RIBBON_RISE := 5
 const RIBBON_ICON_W := 14
 ## Wewnętrzny margines tekstu w panelu w ramce (ramka PANEL_BORDER i 4 px światła).
 const PANEL_PAD := 7
+## Zakładki (tab): aktywna wchodzi TAB_JOIN px w ramkę panelu, nieaktywna jest niższa o TAB_DROP px.
+const TAB_JOIN := 2
+const TAB_DROP := 2
 ## Jasna i ciemna listwa paska u góry i u dołu ekranu.
 const BAR_EDGE := 2
 
@@ -83,12 +86,19 @@ static func frame(ci: CanvasItem, r: Rect2, age: int, active: bool = false, disa
 	ci.draw_rect(Rect2(inner.position, Vector2.ONE), c[3])
 
 
-## Przycisk w ramce epoki: napis z cieniem, wciśnięty przesuwa treść o 1 px w dół, nieaktywny ma
-## ciemne wypełnienie i przygaszony napis bez cienia.
+## Przycisk w ramce epoki: napis bez cienia, zawsze na środku (#673: cień i przesunięcie wciśniętego obciążały go
+## w dół). Wciśnięty albo wybrany ma zamienione listwy i ciemne tło, nieaktywny ciemne tło i przygaszony napis.
 static func framed_button(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool, disabled: bool) -> void:
 	frame(ci, r, age, active, disabled)
-	var at := r if not active else Rect2(r.position + Vector2(0, 1), r.size)
-	PixelFont.draw_centered(ci, at, label, Palette.WOOD[2] if disabled else Palette.INK, not disabled)
+	PixelFont.draw_centered(ci, r, label, Palette.WOOD[2] if disabled else Palette.INK)
+
+
+## Główny przycisk ekranu (#673, np. Atakuj): ramka epoki wypełniona kolorem proporca epoki.
+static func accent_button(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool) -> void:
+	frame(ci, r, age, active)
+	var fill: Color = Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)]
+	ci.draw_rect(r.grow(-2), fill)
+	PixelFont.draw_centered(ci, r, label, Palette.INK)
 
 
 ## Przycisk z ikoną 12×12 (PixelIcons.HUD_MENU) w ramce epoki; liczba w plakietce przy lewym dolnym rogu,
@@ -110,6 +120,29 @@ static func framed_tooltip_left(ci: CanvasItem, owner: Rect2, label: String, age
 	var tip := Rect2(owner.position.x - w - TIP_GAP, owner.position.y + 2, w, owner.size.y - 4)
 	frame(ci, tip, age)
 	PixelFont.draw_centered(ci, tip, label, Palette.INK, true)
+
+
+## Zakładka nad panelem: aktywna jasna, o TAB_JOIN px dłuższa w dół, przykrywa górną ramkę panelu pod nią;
+## nieaktywna niższa o TAB_DROP px, ciemna, z przygaszonym napisem. Wciśnięta przesuwa napis o 1 px.
+static func tab(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool, pressed: bool) -> void:
+	var c := frame_ramp(age)
+	var at := r
+	if active:
+		var t := Rect2(r.position, r.size + Vector2(0, TAB_JOIN))
+		ci.draw_rect(t, Palette.SHADOW)
+		var inner := Rect2(t.position + Vector2.ONE, t.size - Vector2(2, 1))
+		ci.draw_rect(inner, c[1])
+		ci.draw_rect(Rect2(inner.position, Vector2(inner.size.x, 1)), c[2])
+		ci.draw_rect(Rect2(inner.position, Vector2(1, inner.size.y)), c[2])
+		ci.draw_rect(Rect2(inner.end.x - 1, inner.position.y, 1, inner.size.y), c[0])
+		ci.draw_rect(Rect2(inner.position, Vector2.ONE), c[3])
+	else:
+		at = Rect2(r.position + Vector2(0, TAB_DROP), r.size - Vector2(0, TAB_DROP))
+		frame(ci, at, age, false, true)
+		ci.draw_rect(Rect2(at.position.x + 1, at.position.y + 1, at.size.x - 2, 1), c[1])
+	if pressed:
+		at.position.y += 1
+	PixelFont.draw_centered(ci, at, label, Palette.INK if active else Palette.WOOD[3])
 
 
 ## Panel (karta, okienko) w ramce epoki: obrys, jasna i ciemna listwa, ciemne wnętrze DIM_PANEL,
@@ -239,6 +272,14 @@ static func screen_backdrop(ci: CanvasItem, r: Rect2) -> void:
 	dim(ci, r, DIM_PANEL)
 	var lit: Color = frame_ramp(theme_age)[2]
 	ci.draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), Color(lit, DIM))
+
+
+## Listwa przez całą szerokość treści od `left` do `right` na wysokości `y`: jasna linia epoki i cień pod nią,
+## dzieli panel na części (kafelki i szczegóły w Wojsku, #673).
+static func divider_line(ci: CanvasItem, left: float, right: float, y: float) -> void:
+	var lit: Color = frame_ramp(theme_age)[2]
+	ci.draw_rect(Rect2(left, y, right - left, 1), lit)
+	ci.draw_rect(Rect2(left, y + 1, right - left, 1), Palette.SHADOW)
 
 
 ## Separator pod tytułem ekranu: listwa epoki z cieniem i nitami na końcach, wyśrodkowana na `center_x`.

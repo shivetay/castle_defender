@@ -88,6 +88,8 @@ static var _index: Dictionary[String, int] = {}
 
 ## Początek tokenu ikony surowca w `tokens` (po nim numer surowca); żaden glif go nie używa.
 const ICON_MARK := "@"
+## Znak klepsydry (#673): w tekście rysuje się ikoną PixelIcons.HOURGLASS 7×7, np. Hud.time_text przed czasem budowy.
+const TIME_MARK := "⧗"
 
 
 ## Szerokość tekstu w pikselach (odstęp 1 px między znakami, bez odstępu na końcu).
@@ -105,7 +107,7 @@ static func glyph_width(ch: String) -> int:
 
 ## Szerokość tokenu z `tokens`: glifu albo ikony surowca.
 static func token_width(tok: String) -> int:
-	return PixelIcons.RES_SIZE if tok.begins_with(ICON_MARK) else glyph_width(tok)
+	return PixelIcons.RES_SIZE if tok.begins_with(ICON_MARK) or tok == TIME_MARK else glyph_width(tok)
 
 
 ## Górna krawędź ikony o wysokości `size` w linii tekstu: dół ikony na linii bazowej liter.
@@ -119,6 +121,10 @@ static func tokens(text: String) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var i := 0
 	while i < text.length():
+		if text[i] == TIME_MARK:
+			out.append(TIME_MARK)
+			i += 1
+			continue
 		var res := _resource_at(text, i)
 		if res >= 0:
 			out.append(ICON_MARK + str(res))
@@ -161,7 +167,10 @@ static func draw_text(ci: CanvasItem, pos: Vector2, text: String, col: Color, sh
 static func _draw_glyphs(ci: CanvasItem, x: float, y: float, text: String, atlas: ImageTexture, icons: bool) -> void:
 	for tok in tokens(text):
 		var w := token_width(tok)
-		if tok.begins_with(ICON_MARK):
+		if tok == TIME_MARK:
+			if icons:
+				PixelIcons.draw_hourglass(ci, Vector2(x, y + icon_top(PixelIcons.RES_SIZE)))
+		elif tok.begins_with(ICON_MARK):
 			if icons:
 				PixelIcons.draw_resource(ci, Vector2(x, y + icon_top(PixelIcons.RES_SIZE)), tok.substr(1).to_int())
 		else:
@@ -222,7 +231,10 @@ static func draw_right(ci: CanvasItem, right_x: float, y: float, text: String, c
 static func render(img: Image, pos: Vector2i, text: String, col: Color) -> void:
 	var x := pos.x
 	for tok in tokens(text):
-		if tok.begins_with(ICON_MARK):
+		if tok == TIME_MARK:
+			var hs := PixelIcons.RES_SIZE
+			img.blend_rect(PixelIcons.make_atlas(PixelIcons.HOURGLASS, hs), Rect2i(0, 0, hs, hs), Vector2i(x, pos.y + icon_top(hs)))
+		elif tok.begins_with(ICON_MARK):
 			var s := PixelIcons.RES_SIZE
 			img.blend_rect(PixelIcons.make_atlas(PixelIcons.RESOURCES, s), Rect2i(tok.substr(1).to_int() * s, 0, s, s),
 					Vector2i(x, pos.y + icon_top(s)))

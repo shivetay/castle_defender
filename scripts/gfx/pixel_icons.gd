@@ -22,8 +22,20 @@ const LEGEND := {
 	"t": Palette.THATCH[1], "T": Palette.THATCH[2], "y": Palette.THATCH[0],
 	"e": Palette.STONE[0], "E": Palette.STONE[1], "f": Palette.STONE[2],
 	"r": Palette.ROOF_TILE_RED[1], "R": Palette.ROOF_TILE_RED[2],
-	"i": Palette.INK, "x": Palette.SHADOW,
+	"i": Palette.INK, "x": Palette.SHADOW, "o": Palette.TRAP,
 }
+
+## Pułapki 6×6 na mapie planu (#673) w kolejności TrapConfig: wilczy dół (kołki w jamie), kolczatka
+## (dwie kolczatki), zrzucane kłody (stos bali), płonące strzały (strzała z ogniem), wrząca smoła (kocioł
+## z parą). Mieszczą się w kratce 8×8 w ramce 1 px.
+const TRAP_SIZE := 6
+const TRAPS: Array = [
+	["l.l.l.", "l.l.l.", "kkkkkk", "kxxxxk", "kxxxxk", ".kkkk."],
+	["f...f.", ".E.E..", "..f...", ".E.E.f", "f...E.", "....f."],
+	["kmmmmw", "llllll", "kmmmmw", "llllll", "kmmmmw", "llllll"],
+	["....oT", "...aoa", "..l.a.", ".l....", "l.....", "......"],
+	["t..t..", ".t..t.", "kxxxxk", "kmmmmk", ".kmmk.", "..kk.."],
+]
 
 const RESOURCES: Array = [
 	["kkkkkk.", "Twwwwmk", "lmmmmmk", "kkkkkkk", ".Twwwwk", ".lmmmmk", ".kkkkkk"],
@@ -178,6 +190,14 @@ static var _scroll_atlas: ImageTexture
 ## Zwój z czerwoną pieczęcią 5×5 (#411): nowe wiadomości w poczcie władcy, przy portrecie i na przycisku Poczta.
 const SCROLL: Array = [["lTTTl", ".TTT.", ".TaT.", ".TTT.", "lTTTl"]]
 static var _unit_atlas: ImageTexture
+## Klepsydra 7×7 (#673) przy czasie budowy w tekście (PixelFont.TIME_MARK): drewniane denka, piasek u góry
+## i usypany u dołu, strużka w szyjce.
+const HOURGLASS: Array = [["kwwwwwk", ".kTTTk.", "..kTk..", "...T...", "..kLk..", ".kLTLk.", "kwwwwwk"]]
+static var _hourglass_atlas: ImageTexture
+## Kłódka 7×7 (#673): zablokowany budynek w panelu budowy, stan nie tylko kolorem. Żelazny kabłąk, mosiężny korpus.
+const LOCK: Array = [["..xxx..", ".xE.ex.", ".xE.ex.", "xxxxxxx", "xTTTtyx", "xTtxtyx", "xxxxxxx"]]
+static var _lock_atlas: ImageTexture
+static var _trap_atlas: ImageTexture
 
 
 ## Obraz atlasu: ikony obok siebie, każda w kratce size×size (domyślnie surowce 7×7).
@@ -313,3 +333,29 @@ static func draw_scroll(ci: CanvasItem, pos: Vector2) -> void:
 	var at := pos.floor()
 	ci.draw_rect(Rect2(at - Vector2.ONE, Vector2(SIZE + 2, SIZE + 2)), Palette.SHADOW)
 	ci.draw_texture_rect_region(_scroll_atlas, Rect2(at, Vector2(SIZE, SIZE)), Rect2(0, 0, SIZE, SIZE))
+
+
+## Rysuje klepsydrę (HOURGLASS, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
+## Ikona pułapki `kind` 6×6 (#673) z lewym górnym rogiem w `pos`.
+static func draw_trap(ci: CanvasItem, pos: Vector2, kind: int) -> void:
+	if kind < 0 or kind >= TRAPS.size():
+		return
+	if _trap_atlas == null:
+		_trap_atlas = ImageTexture.create_from_image(make_atlas(TRAPS, TRAP_SIZE))
+	ci.draw_texture_rect_region(_trap_atlas, Rect2(pos.floor(), Vector2(TRAP_SIZE, TRAP_SIZE)),
+			Rect2(kind * TRAP_SIZE, 0, TRAP_SIZE, TRAP_SIZE))
+
+
+static func draw_hourglass(ci: CanvasItem, pos: Vector2) -> void:
+	if _hourglass_atlas == null:
+		_hourglass_atlas = ImageTexture.create_from_image(make_atlas(HOURGLASS, RES_SIZE))
+	ci.draw_texture_rect_region(_hourglass_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
+			Rect2(0, 0, RES_SIZE, RES_SIZE))
+
+
+## Rysuje kłódkę (LOCK, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
+static func draw_lock(ci: CanvasItem, pos: Vector2) -> void:
+	if _lock_atlas == null:
+		_lock_atlas = ImageTexture.create_from_image(make_atlas(LOCK, RES_SIZE))
+	ci.draw_texture_rect_region(_lock_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
+			Rect2(0, 0, RES_SIZE, RES_SIZE))

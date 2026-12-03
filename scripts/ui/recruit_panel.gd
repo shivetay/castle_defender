@@ -33,17 +33,32 @@ const GAP := 2
 ## Odstęp między rzędami kafelków (1 px, żeby szczegóły miały 4 linie).
 const ROW_GAP := 1
 const MAX_ROWS := 5
-const DETAIL_Y := GRID_Y + MAX_ROWS * (TILE_H + ROW_GAP) + 1
+## Szczegóły pod kafelkami i listwą (#673): 4 px przerwy na listwę oddzielającą je od kafelków.
+const DETAIL_Y := GRID_Y + MAX_ROWS * (TILE_H + ROW_GAP) + 4
 ## Linie szczegółów między kafelkami a rzędem oddziałów: nazwa i stan, koszt, braki (do 2 linii).
 const DETAIL_LINES := 4
 ## Braki towarów (albo szkolenie) dostają najwyżej tyle linii.
 const EXTRA_LINES := 2
-const LINE_STEP := PixelFont.LINE + 2
+## Linie szczegółów co 9 px (#673), żeby kafelki, szczegóły i oddziały zmieściły się w jednym panelu w ramce.
+const LINE_STEP := PixelFont.LINE + 1
 ## Rząd wyboru oddziału na pełnej szerokości treści, tuż nad przyciskami Szkol i Zamknij (review #156:
 ## w rzędzie przycisków na wąskim ekranie mieściły się tylko dwa miejsca).
 const SQUAD_Y := DETAIL_Y + DETAIL_LINES * LINE_STEP
 const SQUAD_W := 40
 const SQUAD_H := 12
+## Panel w ramce epoki wokół kafelków, szczegółów i oddziałów (#673) wychodzi o PANEL_OUT px poza treść.
+const PANEL_OUT := 4
+## Rząd kosztu (#673): „Koszt:”, potem ikona i „masz/trzeba” każdego surowca i towaru, przerwa REQ_GAP.
+const REQ_LABEL := "Koszt:"
+const REQ_GAP := 6
+## Kłódka zamiast licznika na kafelku jednostki, której nie da się szkolić (#673).
+const LOCK_IN := 3
+## Licznik na kafelku jednostki: odstęp od prawej krawędzi, z dala od ciemnej listwy ramki (#673).
+const COUNT_IN := 4
+## Początek miejsca na nazwę na kafelku jednostki: za ikoną klasy (2 px odstępu, ikona 5 px, 2 px przerwy).
+const TILE_NAME_IN := 9
+## Wcięcie tekstu szczegółów od granicy treści, z dala od ramki panelu (#673).
+const TEXT_IN := 3
 const NEW_SQUAD_LABEL := "Nowy"
 ## Dolne przyciski (Koszt/Opis, Szkol, Zamknij): mniejsze niż Hud.BUTTON_SIZE, żeby między nimi
 ## zmieścił się pasek zapasu; wciąż ponad minimum 12×12 px z CLAUDE.md.
@@ -270,6 +285,49 @@ static func tile_count_text(army: int, training: int, name_w: int, room: int) ->
 	return full if name_w + 2 + PixelFont.text_width(full) <= room else count
 
 
+## Panel w ramce epoki: od kafelków (z ramką nad nimi) do rzędu oddziałów, nad paskiem zapasu i przyciskami.
+static func panel_rect(left: float, right: float) -> Rect2:
+	var top := GRID_Y - PixelUi.PANEL_BORDER
+	return Rect2(left - PANEL_OUT, top, right - left + 2 * PANEL_OUT, SQUAD_Y + SQUAD_H + 1 + PixelUi.PANEL_BORDER - top)
+
+
+## Pozycje rzędu kosztu: [czy surowiec, surowiec albo towar, masz, trzeba], najpierw surowce, potem towary.
+static func requirement_items(unit: int, e: Economy, g: Goods) -> Array:
+	var out: Array = []
+	var res_cost := UnitTypes.resource_cost(unit)
+	for res: int in res_cost:
+		out.append([true, res, e.amounts[res] if e != null and res < e.amounts.size() else 0, int(res_cost[res])])
+	var goods_cost := UnitTypes.goods_cost(unit)
+	for good: int in goods_cost:
+		out.append([false, good, g.amounts[good] if g != null and good < g.amounts.size() else 0, int(goods_cost[good])])
+	return out
+
+
+## Napis pozycji kosztu: „masz/trzeba”, przy towarze z nazwą („0/1 Włócznia”), gdy `named`; surowiec ma tylko ikonę.
+static func requirement_text(item: Array, named: bool = true) -> String:
+	var text := "%d/%d" % [int(item[2]), int(item[3])]
+	return text if item[0] or not named else "%s %s" % [text, GoodsConfig.NAMES[int(item[1])]]
+
+
+static func requirement_width(item: Array, named: bool = true) -> int:
+	var icon := PixelIcons.RES_SIZE if item[0] else PixelIcons.SIZE
+	return icon + 1 + PixelFont.text_width(requirement_text(item, named))
+
+
+## Szerokość rzędu kosztu z napisem REQ_LABEL.
+static func requirement_row_width(items: Array, named: bool) -> int:
+	var w := PixelFont.text_width(REQ_LABEL)
+	for item: Array in items:
+		w += REQ_GAP + requirement_width(item, named)
+	return w
+
+
+## Czy rząd kosztu mieści nazwy towarów w `width` px; inaczej towary mają same ikony i liczby (nazwy braków
+## i tak stoją w linii „Brak:”).
+static func requirement_named(items: Array, width: int) -> bool:
+	return requirement_row_width(items, true) <= width
+
+
 ## Miejsca w rzędzie wyboru oddziału na całej szerokości treści: pierwsze to Nowy, dalej istniejące
 ## oddziały.
 static func squad_rects(left: float, right: float, count: int) -> Array[Rect2]:
@@ -284,7 +342,7 @@ static func squad_rects(left: float, right: float, count: int) -> Array[Rect2]:
 ## pierwszą linię, gdy się mieszczą; inaczej stan idzie do drugiej. Koszt i braki zawijają się
 ## po słowach, a całość mieści się w DETAIL_LINES.
 static func detail_lines(name: String, state: String, cost: String, extra: String, extra_col: Color,
-		width: int) -> Array:
+		width: int, max_lines: int = DETAIL_LINES) -> Array:
 	var out: Array = []
 	if PixelFont.text_width(name) + 6 + PixelFont.text_width(state) <= width:
 		out.append([name, Palette.INK, state])
@@ -292,13 +350,13 @@ static func detail_lines(name: String, state: String, cost: String, extra: Strin
 		for l in PixelFont.wrap(name, width, 1):
 			out.append([l, Palette.INK, ""])
 		out.append([PixelFont.wrap(state, width, 1)[0] if not state.is_empty() else "", Palette.THATCH[2], ""])
-	var room := DETAIL_LINES - out.size()
+	var room := max_lines - out.size()
 	var extra_lines := PixelFont.wrap(extra, width) if not extra.is_empty() else PackedStringArray()
 	# braki mają pierwszeństwo (do EXTRA_LINES linii), koszt dostaje resztę, ale co najmniej jedną
 	var cost_room := maxi(1, room - mini(extra_lines.size(), EXTRA_LINES))
 	for l in PixelFont.wrap(cost, width, cost_room):
 		out.append([l, Palette.INK, ""])
-	room = mini(DETAIL_LINES - out.size(), EXTRA_LINES)
+	room = mini(max_lines - out.size(), EXTRA_LINES)
 	if room > 0 and not extra.is_empty():
 		for l in PixelFont.wrap(extra, width, room):
 			out.append([l, extra_col, ""])
@@ -761,12 +819,15 @@ func _draw() -> void:
 	else:
 		var tabs := era_rects(content_right, era_count(age))
 		for i in tabs.size():
-			Hud.paint_button(self, tabs[i], ERA_LABELS[i], _pressed == Target.ERA + i or i == era_tab, false)
+			PixelUi.framed_button(self, tabs[i], ERA_LABELS[i], PixelUi.theme_age, _pressed == Target.ERA + i or i == era_tab,
+					false)
 		right = tabs[0].position.x - GAP
 	var strength := strength_text(recruitment)
 	var at := strength_pos(content_left, right, strength, mode)
 	if at.x >= 0:
 		PixelFont.draw_text(self, at, strength, Palette.INK)
+	PixelUi.panel(self, panel_rect(content_left, content_right), PixelUi.theme_age)
+	PixelUi.divider_line(self, content_left, content_right, DETAIL_Y - 3)
 	var list := units()
 	var tiles := tile_rects(content_left, content_right, list.size())
 	for i in list.size():
@@ -819,23 +880,37 @@ func _draw_stock(view: Vector2) -> void:
 		PixelFont.draw_text(self, cells[i] + Vector2(PixelIcons.SIZE + 1, 0), stock_count_text(amount), col)
 
 
+## Kafelek jednostki w ramce epoki (#673): ikona klasy, nazwa i licznik; jednostka, której nie da się szkolić,
+## ma kłódkę zamiast pustego licznika.
 func _draw_tile(r: Rect2, unit: int, active: bool) -> void:
-	draw_rect(r, Palette.WOOD[2] if active else Palette.WOOD[1])
 	var available := recruitment.availability(unit, grid, research, age) == Recruitment.Result.OK
-	var col: Color = Palette.INK if available else Palette.WOOD[0]
+	PixelUi.frame(self, r, PixelUi.theme_age, active, not available and not active)
+	var col: Color = Palette.INK if available or active else Palette.WOOD[2]
 	var icon_y := r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)
 	PixelIcons.draw_unit_badge(self, Vector2(r.position.x + 2, icon_y), unit)
 	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
-	PixelFont.draw_text(self, Vector2(r.position.x + 9, text_y), UnitTypes.SHORT_NAMES[unit], col)
-	var count := tile_count_text(recruitment.army_of(unit), recruitment.in_training(unit),
-			PixelFont.text_width(UnitTypes.SHORT_NAMES[unit]), int(r.size.x) - 11)
-	PixelFont.draw_right(self, r.end.x - 2, text_y, count, Palette.VALID if available else col)
+	var name: String = UnitTypes.SHORT_NAMES[unit]
+	var army := recruitment.army_of(unit)
+	var training := recruitment.in_training(unit)
+	# nazwa wyśrodkowana między ikoną klasy a licznikiem albo kłódką (#673)
+	var name_left := r.position.x + TILE_NAME_IN
+	var name_right := r.end.x - LOCK_IN - PixelIcons.RES_SIZE - 1
+	if not available and army + training == 0:
+		var lock_y := r.position.y + floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)
+		PixelIcons.draw_lock(self, Vector2(r.end.x - LOCK_IN - PixelIcons.RES_SIZE, lock_y))
+	else:
+		var count := tile_count_text(army, training, PixelFont.text_width(name), int(r.size.x) - TILE_NAME_IN - COUNT_IN)
+		PixelFont.draw_right(self, r.end.x - COUNT_IN, text_y, count, Palette.VALID if available else col)
+		name_right = r.end.x - COUNT_IN - PixelFont.text_width(count) - 1
+	var name_x := maxf(name_left, name_left + floorf((name_right - name_left - PixelFont.text_width(name)) / 2.0))
+	PixelFont.draw_text(self, Vector2(name_x, text_y), name, col)
 
 
 func _draw_details() -> void:
-	var width := int(content_right - content_left)
-	var cost := "Koszt: %s, %s, utrzym. %d Ży/h" % [cost_text(selected),
-			Hud.format_time(RecruitmentConfig.train_ms(selected, 1)), UnitTypes.upkeep(selected)]
+	var left := content_left + TEXT_IN
+	var right := content_right - TEXT_IN
+	var width := int(right - left)
+	var cost := "%s, utrzym. %d Ży/h" % [Hud.time_text(RecruitmentConfig.train_ms(selected, 1)), UnitTypes.upkeep(selected)]
 	var extra := missing_text(selected, goods)
 	var extra_col: Color = Palette.ACCENT
 	var queued := recruitment.orders.size()
@@ -846,32 +921,73 @@ func _draw_details() -> void:
 		if building_id != 0:
 			extra += ", koniec za %s" % Hud.format_time(recruitment.remaining_ms(building_id, now_ms))
 		extra_col = Palette.WOOD[3]
-	var lines := detail_lines(UnitTypes.unit_name(selected), state_text(recruitment, selected, grid, research, age),
-			cost, extra, extra_col, width)
+	var state := state_text(recruitment, selected, grid, research, age)
+	# w trybie kosztu jedna linia idzie na rząd kosztu z ikonami (#673)
+	var lines := detail_lines(UnitTypes.unit_name(selected), state, cost, extra, extra_col, width, DETAIL_LINES - 1)
+	var req_at := 1 if (lines[0][2] as String) == state else 2
 	if detail_mode == DetailMode.INFO:
 		lines = lines.slice(0, 1) + info_lines(selected, width, DETAIL_LINES - 1)
+		req_at = -1
 	elif detail_mode == DetailMode.PRODUCTION:
 		lines = detail_lines(PROD_TITLE, PROD_STATE, "", "", Palette.INK, width).slice(0, 1)
 		lines.append_array(civilian_lines(grid, width, DETAIL_LINES - 1))
+		req_at = -1
 	elif detail_mode == DetailMode.STOCK:
 		lines = detail_lines(STOCK_TITLE, STOCK_STATE, "", "", Palette.INK, width).slice(0, 1)
 		lines.append_array(stock_lines(goods, width, DETAIL_LINES - 1, age >= BOLT_AGE))
+		req_at = -1
 	var y := float(DETAIL_Y)
-	var res_cost: Array[int] = []
-	res_cost.resize(EconomyConfig.count())
-	var unit_cost := UnitTypes.resource_cost(selected)
-	for res: int in unit_cost:
-		res_cost[res] = int(unit_cost[res])
-	var missing_res := Hud.missing_tokens(res_cost, economy.amounts) if economy != null else PackedStringArray()
-	if detail_mode != DetailMode.COST:
-		missing_res = PackedStringArray()
-	for l: Array in lines:
-		Hud.draw_highlighted(self, Vector2(content_left, y), l[0] as String, l[1] as Color, missing_res, Palette.ACCENT)
+	for i in lines.size():
+		if i == req_at:
+			_draw_requirements(Vector2(left, y), right)
+			y += LINE_STEP
+		var l: Array = lines[i]
+		PixelFont.draw_text(self, Vector2(left, y), l[0] as String, l[1] as Color)
 		if not (l[2] as String).is_empty():
-			PixelFont.draw_right(self, content_right, y, l[2] as String, Palette.THATCH[2])
+			PixelFont.draw_right(self, right, y, l[2] as String, Palette.THATCH[2])
 		y += LINE_STEP
 	if units().has(selected):
 		_draw_squads()
+
+
+## Rząd kosztu (#673): „Koszt:”, potem ikona surowca albo towaru i „masz/trzeba”, zielone, gdy starcza,
+## czerwone, gdy brakuje (słowo „Brak:” pod spodem mówi to samo bez koloru).
+func _draw_requirements(at: Vector2, right: float) -> void:
+	draw_requirements(self, at, right, requirement_items(selected, economy, goods))
+
+
+## Rząd kosztu z pozycji `items` (requirement_items) od `at` do `right`; za pozycjami opcjonalny `suffix`
+## (np. czas z klepsydrą) w kolorze treści. Wspólny dla Wojska i Badań (#673).
+static func draw_requirements(ci: CanvasItem, at: Vector2, right: float, items: Array, suffix: String = "") -> void:
+	PixelFont.draw_text(ci, at, REQ_LABEL, Palette.THATCH[2])
+	var x := at.x + PixelFont.text_width(REQ_LABEL) + REQ_GAP
+	var room := int(right - at.x) - (REQ_GAP + PixelFont.text_width(suffix) if not suffix.is_empty() else 0)
+	var named := requirement_named(items, room)
+	for item: Array in items:
+		var w := requirement_width(item, named)
+		if x + w > right:
+			break
+		var size := PixelIcons.RES_SIZE if item[0] else PixelIcons.SIZE
+		var icon_at := Vector2(x, at.y + PixelFont.icon_top(size))
+		if item[0]:
+			PixelIcons.draw_resource(ci, icon_at, int(item[1]))
+		else:
+			PixelIcons.draw_good(ci, icon_at, int(item[1]))
+		var ok := int(item[2]) >= int(item[3])
+		PixelFont.draw_text(ci, Vector2(x + size + 1, at.y), requirement_text(item, named),
+				Palette.VALID if ok else Palette.ACCENT)
+		x += w + REQ_GAP
+	if not suffix.is_empty() and x + PixelFont.text_width(suffix) <= right:
+		PixelFont.draw_text(ci, Vector2(x, at.y), suffix, Palette.INK)
+
+
+## Pozycje rzędu kosztu z kosztu w surowcach `cost` (Economy, np. Research.cost_of) i zapasu `amounts`.
+static func resource_items(cost: Array[int], amounts: Array[int]) -> Array:
+	var out: Array = []
+	for res in cost.size():
+		if cost[res] > 0:
+			out.append([true, res, amounts[res] if res < amounts.size() else 0, cost[res]])
+	return out
 
 
 ## Rząd wyboru oddziału: Nowy i oddziały wybranej jednostki; pełne są przygaszone.
@@ -881,5 +997,5 @@ func _draw_squads() -> void:
 	for i in rects.size():
 		var sq := options[i]
 		var full := sq != Recruitment.NEW_SQUAD and recruitment.free_in_squad(sq) <= 0
-		Hud.paint_button(self, rects[i], squad_label(recruitment, selected, sq),
+		PixelUi.framed_button(self, rects[i], squad_label(recruitment, selected, sq), PixelUi.theme_age,
 				sq == target_squad or _pressed == Target.SQUAD + i, full)
