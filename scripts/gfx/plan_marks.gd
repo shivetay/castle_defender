@@ -9,7 +9,7 @@ const OUTLINE := Palette.SHADOW
 ## Kreska przerywana: DASH px rysowane, DASH px przerwy.
 const DASH := 2
 ## Grot trasy: długość od czubka (w pikselach) i mała strzałka kierunku patrolu.
-const HEAD := 6
+const HEAD := 4
 const CHEVRON := 3
 ## Połowa przekątnej rombu punktu trasy ataku (romb 5×5).
 const DIAMOND := 2
@@ -135,7 +135,7 @@ static func zone(ci: CanvasItem, cells: Rect2i, col: Color, fill: float) -> void
 
 # --- Trasy i patrole ----------------------------------------------------------------------------
 
-## Trasa ataku przez środki kratek `cells` (od startu do celu): kreska 2 px z obrysem, romby punktów
+## Trasa ataku przez środki kratek `cells` (od startu do celu): kreska 1 px z obrysem, romby punktów
 ## trasy `waypoints`, grot przy celu i plakietka z numerem oddziału `squad` przy starcie.
 static func route(ci: CanvasItem, cells: Array[Vector2i], waypoints: Array[Vector2i], squad: int, col: Color) -> void:
 	if cells.size() < 2:
@@ -143,10 +143,10 @@ static func route(ci: CanvasItem, cells: Array[Vector2i], waypoints: Array[Vecto
 	var pts: Array[Vector2i] = []
 	for c in cells:
 		pts.append(AttackPlanner.cell_center_px(c))
-	stroke(ci, pts, col, 2)
+	stroke(ci, pts, col, 1)
 	for w in waypoints:
 		diamond(ci, AttackPlanner.cell_center_px(w), col)
-	# czubek grotu na środku celu, kierunek z ostatniego odcinka (kreska 2 px: grot przesunięty o pół)
+	# czubek grotu na środku celu, kierunek z ostatniego odcinka
 	var tip := pts[-1]
 	head(ci, tip, direction8(pts[-2], tip), col)
 	badge(ci, pts[0], str(squad), col)
