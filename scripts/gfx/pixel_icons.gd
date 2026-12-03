@@ -99,7 +99,7 @@ const UNITS: Array = [
 ## włócznia, oszczep, kopia, topór kamienny, cięciwa, łuk, łuk refleksyjny, strzały, siodło,
 ## uprząż, smoła, koń, węgiel drzewny (grudy) i żelazo (sztaba), #462, miecz i halabarda, #463,
 ## kolczuga (plecionka z rękawami) i zbroja płytowa (napierśnik z hełmem), #464, kusza (łuczysko na łożu)
-## i bełty (dwa krótkie bełty z grotami), #465.
+## i bełty (dwa krótkie bełty z grotami), #465, oraz hakownica (ukośna lufa na drewnianym łożu z hakiem), #620.
 const GOODS: Array = [
 	["l...m", "lllwm", ".lwm.", "lwwwm", "l...m"],
 	["lwww.", "lllwm", "wllwm", "wwwwm", ".mmmm"],
@@ -131,6 +131,7 @@ const GOODS: Array = [
 	[".fEE.", "..e..", "fEEEe", ".fEe.", ".Eee."],
 	["fEEEe", ".tlt.", "..w..", "..w..", ".mk.."],
 	[".f.f.", ".l.l.", ".w.w.", ".m.m.", "tT.tT"],
+	["....f", "...E.", "..E..", ".wme.", "wm..."],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),

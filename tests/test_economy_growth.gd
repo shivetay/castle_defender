@@ -9,9 +9,9 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_ba
 ## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
 const UNITS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
 ## Najnowsza wersja `private.build_cost` i `private.consumption_max` (#465: Warsztat kuszniczy).
-const MILL_MIGRATION := "res://supabase/migrations/20261130210000_crossbow_workshop.sql"
+const MILL_MIGRATION := "res://supabase/migrations/20261203190000_gunsmith.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #444 z Basztą okrągłą).
-const BUILD_MIGRATION := "res://supabase/migrations/20261202180000_chapel.sql"
+const BUILD_MIGRATION := "res://supabase/migrations/20261203190000_gunsmith.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 const R := EconomyConfig.Res

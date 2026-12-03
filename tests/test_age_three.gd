@@ -260,6 +260,9 @@ func test_manor_age_three_art() -> bool:
 func test_other_buildings_age_three_art() -> bool:
 	var allowed := _allowed_colors()
 	for kind in BuildingTypes.count():
+		# budynek epoki IV (Rusznikarnia, #620) nie stoi na poziomie 12
+		if BuildConfig.start_level(kind) > 12:
+			continue
 		var a := BuildingArt.make_image(kind, 12, BuildingTypes.State.INTACT, 0b1010)
 		var b := BuildingArt.make_image(kind, 12, BuildingTypes.State.INTACT, 0b1010)
 		assert_eq(a.get_data(), b.get_data(), "rodzaj %d epoki III powtarzalny" % kind)

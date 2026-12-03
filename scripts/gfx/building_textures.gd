@@ -19,9 +19,12 @@ var _grounds: Dictionary[int, ImageTexture] = {}
 ## jej pierwszego poziomu (#34): 6 dla epoki II (6–10) i 11 dla epoki III (11–15, #104), czyli budynek
 ## z poziomu 5 ze znakami epoki. Wyjątki mają własny rysunek na każdym poziomie: Dwór (#81, #104) w epokach II
 ## i III oraz kamienne budowle epoki III (#103, AgeIiiBuildingArt: mury, brama, baszta, donżon, wał i fosa).
-## Młyn i Kaplica (#436) mają własny rysunek na każdym poziomie epoki II, a w epoce III jeden.
+## Młyn i Kaplica (#436) mają własny rysunek na każdym poziomie epoki II, a w epoce III jeden. Budowle epoki IV
+## (#620, AgeIvBuildingArt) mają własny rysunek na każdym poziomie 16–20.
 static func art_level(level: int, kind: int = -1) -> int:
 	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
+	if AgeIvBuildingArt.draws(kind, lv):
+		return lv
 	if kind != BuildingTypes.Kind.MANOR:
 		lv = mini(lv, BuildingArt.LAST_DRAWN_LEVEL)
 	var age := Ages.of_level(lv)
