@@ -5,12 +5,12 @@ extends Node2D
 ## np. „Zwiad: 35% zamku” albo „Bez zwiadu”. Siła jest przedziałem, np. „Siła 200-250”
 ## (mgła wojny, #293): bot liczy ją w kliencie (Strength.bot_defense), gracza liczy serwer, a „?” znaczy,
 ## że serwer jej nie podał. Graczy dobiera serwer (TargetSearch, `find_targets`);
-## puste miejsca, a bez sieci wszystkie trzy, zajmują zamki-boty. Boty otwiera dotychczasową listę
+## puste miejsca, a bez sieci wszystkie trzy, zajmują zamki-boty. Kampania otwiera dotychczasową listę
 ## 20 zamków-botów (BotPicker), Planuj plan ataku na wybranym celu, a Wróć wraca do mapy.
 ## Planuj na karcie gracza zaczyna atak na serwerze (`start_attack`, #240) i otwiera plan na kopii
 ## jego zamku. Zwiad (#28): pierwsze kliknięcie Zwiad odsłania przycisk czasu (2, 10 albo 30 min,
 ## #317), kolejne wysyła Tropicieli na wybrany cel; pod kartami są stan i koszt zwiadu, które
-## podaje main (scout_lines). Nowe (#313) losuje inne cele za złoto (cena i dostępność od main,
+## podaje main (scout_lines). Losuj (#313) losuje inne cele za złoto (cena i dostępność od main,
 ## TargetRefresh); nieudane szukanie zostawia poprzednią listę. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal bot_chosen(index: int)
@@ -21,7 +21,7 @@ signal closed
 signal scout_requested(target: TargetSearch.Target, duration: int)
 ## Zmienił się wybrany cel albo długość zwiadu: main odświeża scout_lines.
 signal scout_changed
-## Nowe (#313): gracz chce innych celów za złoto; main sprawdza złoto i woła begin_refresh.
+## Losuj (#313): gracz chce innych celów za złoto; main sprawdza złoto i woła begin_refresh.
 signal refresh_requested
 
 enum Target { NONE = -1, PLAN = 1, CLOSE = 2, BOTS = 3, SCOUT = 4, SCOUT_TIME = 5, REFRESH = 6, CARD = 100 }
@@ -34,9 +34,12 @@ const SEARCH_TEXTS: Array[String] = ["Bez sieci: boty", "Szukam graczy...", "", 
 const NO_PLAYERS_TEXT := "Brak graczy: boty"
 const PLAN_LABEL := "Planuj"
 const CLOSE_LABEL := "Wróć"
-const BOTS_LABEL := "Boty"
+## Kampania (#673, dawniej „Boty”): lista 20 zamków PvE do zdobywania po kolei; na przycisku ikona mapy.
+const BOTS_LABEL := "Kampania"
+## Zwiad, Planuj i Wróć mają ikony (PixelIcons.ACTION); napis pokazuje dymek pod palcem.
 const SCOUT_LABEL := "Zwiad"
-const REFRESH_LABEL := "Nowe"
+## Losuj (#673, dawniej „Nowe”): inne cele za złoto; koszt stoi przy monecie.
+const REFRESH_LABEL := "Losuj"
 ## Siła obrony celu (#310) jako przedział (#293); „?”, gdy serwer jej nie podał.
 const STRENGTH_LABEL := "Siła"
 const UNKNOWN_STRENGTH_TEXT := "Siła ?"
@@ -78,7 +81,7 @@ var scout_time_open := false
 var scout_lines: Array[String] = []
 ## Stan zwiadu na kartach (#576, ustawia main): klucz celu → (Scouting.Mark, procent zamku).
 var scout_marks: Dictionary[String, Vector2i] = {}
-## Nowe (#313): cena następnego odświeżenia, czy gracz jest w sieci i czy stać go na nie (ustawia main).
+## Losuj (#313): cena następnego odświeżenia, czy gracz jest w sieci i czy stać go na nie (ustawia main).
 var refresh_cost := TargetRefresh.BASE_COST
 var refresh_online := false
 var refresh_affordable := false
@@ -132,7 +135,7 @@ func begin_refresh() -> void:
 	queue_redraw()
 
 
-## Przerywa płatne odświeżenie (Wróć, Boty albo Planuj w trakcie): stara lista i stan wracają,
+## Przerywa płatne odświeżenie (Wróć, Kampania albo Planuj w trakcie): stara lista i stan wracają,
 ## a spóźniona odpowiedź serwera jest pomijana, więc nic nie kosztuje.
 func cancel_refresh() -> void:
 	if not _refreshing:
@@ -151,7 +154,7 @@ func plan_enabled() -> bool:
 	return selected_target() != null
 
 
-## Nowe da się nacisnąć w sieci, ze złotem na cenę i gdy nic się nie szuka.
+## Losuj da się nacisnąć w sieci, ze złotem na cenę i gdy nic się nie szuka.
 func refresh_enabled() -> bool:
 	return refresh_online and refresh_affordable and search != Search.SEARCHING
 
@@ -214,7 +217,7 @@ static func portrait_pos(card: Rect2) -> Vector2:
 	return crest_rect(card).position + PORTRAIT_INSET
 
 
-## Stan szukania graczy: po prawej, w rzędzie Nowe (u góry nie mieści się obok wstęgi). Zwraca
+## Stan szukania graczy: po prawej, w rzędzie Losuj (u góry nie mieści się obok wstęgi). Zwraca
 ## prawy brzeg i wysokość wiersza tekstu.
 static func status_pos(view: Vector2, right: float) -> Vector2:
 	var r := refresh_rect(view, Hud.CORNER_INSET)
@@ -229,7 +232,7 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.right_corner_rect(view, right)
 
 
-## Boty: w lewym dolnym rogu treści, z dala od Planuj.
+## Kampania: w lewym dolnym rogu treści, z dala od Planuj.
 static func bots_rect(view: Vector2, left: float) -> Rect2:
 	return Rect2(Vector2(left, Hud.row_y(view)), Hud.BUTTON_SIZE)
 
@@ -374,20 +377,15 @@ func _draw() -> void:
 	var cards := card_rects(content_left, content_right)
 	for i in mini(cards.size(), targets.size()):
 		_draw_card(cards[i], targets[i], i)
-	var plan := plan_rect(view, content_right)
-	if plan_enabled():
-		PixelUi.accent_button(self, plan, PLAN_LABEL, age, _pressed == Target.PLAN)
-	else:
-		Hud.paint_button(self, plan, PLAN_LABEL, false, true)
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
-	Hud.paint_button(self, bots_rect(view, content_left), BOTS_LABEL, _pressed == Target.BOTS, false)
+	PixelUi.action_button(self, bots_rect(view, content_left), PixelIcons.ACTION_MAP, BOTS_LABEL, age,
+			_pressed == Target.BOTS, false)
 	if scout_time_open:
 		Hud.paint_button(self, scout_time_rect(view, content_left), ScoutConfig.DURATION_LABELS[scout_duration],
 				_pressed == Target.SCOUT_TIME, false)
-	Hud.paint_button(self, scout_rect(view, content_left, scout_time_open), SCOUT_LABEL,
-			_pressed == Target.SCOUT, not scout_enabled)
-	Hud.paint_button(self, refresh_rect(view, content_left), refresh_label(refresh_cost),
-			_pressed == Target.REFRESH, not refresh_enabled())
+	PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT, SCOUT_LABEL,
+			age, _pressed == Target.SCOUT, not scout_enabled)
+	PixelUi.cost_button(self, refresh_rect(view, content_left), REFRESH_LABEL, refresh_cost, EconomyConfig.Res.GOLD,
+			age, _pressed == Target.REFRESH, not refresh_enabled(), refresh_online and not refresh_affordable)
 	var status := status_text()
 	if not status.is_empty():
 		var at := status_pos(view, content_right)
@@ -396,6 +394,11 @@ func _draw() -> void:
 	for i in mini(scout_lines.size(), 2):
 		PixelFont.draw_text(self, Vector2(content_left, SCOUT_Y + i * (PixelFont.LINE + 1)), fit(scout_lines[i], w),
 				Palette.THATCH[2] if i == 0 else Palette.THATCH[1])
+	# Planuj i Wróć na końcu: dymek wciśniętego przycisku idzie w lewo nad sąsiada
+	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, PLAN_LABEL, age,
+			_pressed == Target.PLAN, not plan_enabled(), true)
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, age,
+			_pressed == Target.CLOSE, false)
 
 
 ## Karta celu w ramce epoki (#673): wybrana (albo wciśnięta) jasna z tekstem w INK; stany zwiadu

@@ -23,6 +23,8 @@ const DIM_TINT := 0.4
 const DIM_PANEL := 0.92
 ## Przyciemnienie mapy za wyskakującym okienkiem.
 const DIM_BACKDROP := 0.6
+## Ikona na nieaktywnym przycisku akcji (przezroczystość ikony, nie przyciemnienie tła).
+const ICON_DISABLED_ALPHA := 0.4
 
 ## Odstęp dymka od przycisku.
 const TIP_GAP := 3
@@ -99,6 +101,51 @@ static func accent_button(ci: CanvasItem, r: Rect2, label: String, age: int, act
 	var fill: Color = Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)]
 	ci.draw_rect(r.grow(-2), fill)
 	PixelFont.draw_centered(ci, r, label, Palette.INK)
+
+
+## Przycisk akcji 48×16 z ikoną 12×12 (PixelIcons.ACTION) zamiast napisu (#673): `accent` to główna akcja
+## ekranu w kolorze proporca; wciśnięty pokazuje `label` w dymku po lewej, nieaktywny przygasza ikonę.
+static func action_button(ci: CanvasItem, r: Rect2, icon: int, label: String, age: int, active: bool,
+		disabled: bool, accent: bool = false) -> void:
+	frame(ci, r, age, active, disabled)
+	if accent and not disabled:
+		ci.draw_rect(r.grow(-2), Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)])
+	# bez przesunięcia wciśniętego: 12 px ikony w 16 px przycisku dotknęłoby dolnej listwy
+	var at := icon_pos(r, PixelIcons.HUD_MENU_SIZE)
+	PixelIcons.draw_action(ci, at, icon, Color(1, 1, 1, ICON_DISABLED_ALPHA) if disabled else Color.WHITE)
+	if active:
+		framed_tooltip_left(ci, r, label, age)
+
+
+## Przycisk z napisem, kosztem i ikoną surowca 7×7 za nim (np. „Losuj 5” i moneta, #673), całość na środku;
+## `short` (brakuje surowca) rysuje sam koszt w ACCENT, jak w rzędzie „masz/trzeba”. Gdy całość się nie mieści,
+## napis znika i zostaje koszt z ikoną (jak towary bez nazw w rzędzie kosztu).
+static func cost_button(ci: CanvasItem, r: Rect2, label: String, cost: int, res: int, age: int, active: bool,
+		disabled: bool, short: bool) -> void:
+	frame(ci, r, age, active, disabled)
+	label = cost_button_label(label, cost, r.size.x)
+	var x := floorf(r.get_center().x - cost_button_width(label, cost) / 2.0)
+	var y := floorf(r.get_center().y - PixelFont.LINE / 2.0) + (1.0 if active else 0.0)
+	var col: Color = Palette.WOOD[2] if disabled else Palette.INK
+	var head := label + " " if not label.is_empty() else ""
+	PixelFont.draw_text(ci, Vector2(x, y), head, col)
+	x += PixelFont.text_width(head)
+	PixelFont.draw_text(ci, Vector2(x, y), str(cost), Palette.ACCENT if short else col)
+	x += PixelFont.text_width(str(cost)) + COST_ICON_GAP
+	PixelIcons.draw_resource(ci, Vector2(x, floorf(r.get_center().y - PixelIcons.RES_SIZE / 2.0) + (1.0 if active else 0.0)), res)
+
+
+const COST_ICON_GAP := 2
+
+
+static func cost_button_width(label: String, cost: int) -> int:
+	var text := (label + " " if not label.is_empty() else "") + str(cost)
+	return PixelFont.text_width(text) + COST_ICON_GAP + PixelIcons.RES_SIZE
+
+
+## Napis przycisku z kosztem w szerokości `width` (2 px powietrza z każdej strony) albo pusty, gdy się nie mieści.
+static func cost_button_label(label: String, cost: int, width: float) -> String:
+	return label if cost_button_width(label, cost) + 4 <= width else ""
 
 
 ## Przycisk z ikoną 12×12 (PixelIcons.HUD_MENU) w ramce epoki; liczba w plakietce przy lewym dolnym rogu,

@@ -12,7 +12,8 @@ signal closed
 
 enum Target { NONE = -1, PLAN = 1, CLOSE = 2, TAB = 50, TILE = 100 }
 
-const TITLE := "Wyprawa: wybierz zamek"
+## Kampania (#673): ten sam napis co na przycisku ekranu celów.
+const TITLE := "Kampania"
 const COLS := 5
 const TAB_W := 18
 const TAB_H := 12
@@ -243,12 +244,9 @@ func _draw() -> void:
 	for line: Array in detail_lines(selected, beaten, detail_width(content_left, content_right), player_age):
 		PixelFont.draw_text(self, Vector2(x, y), line[0] as String, line[1] as Color)
 		y += PixelFont.LINE + 1
-	var plan := plan_rect(view, content_right)
-	if BotRoster.is_unlocked(selected, beaten):
-		PixelUi.accent_button(self, plan, PLAN_LABEL, age, _pressed == Target.PLAN)
-	else:
-		Hud.paint_button(self, plan, PLAN_LABEL, false, true)
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL,
+	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, PLAN_LABEL, age,
+			_pressed == Target.PLAN, not BotRoster.is_unlocked(selected, beaten), true)
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, age,
 			_pressed == Target.CLOSE, false)
 
 

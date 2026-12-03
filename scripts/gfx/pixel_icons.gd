@@ -175,6 +175,24 @@ const BATTLE: Array = [
 	 ".xEwwaawmex.", ".xEwwaawmex.", "..xEwaamex..", "...xEaaex...", "....xeex....", ".....xx....."],
 ]
 
+## Ikony 12×12 przycisków akcji (#673), w stylu HUD_MENU, zamiast napisu na przycisku 48×16: Zwiad (oko),
+## Planuj (tarcza z mieczem za nią, jak w okienkach bitwy), Wróć (strzała łucznicza grotem w lewo: stalowy grot,
+## jasne drzewce w obrysie, czerwone lotki), Kampania (złożona mapa z trasą i celem).
+const ACTION_SCOUT := 0
+const ACTION_PLAN := 1
+const ACTION_BACK := 2
+const ACTION_MAP := 3
+const ACTION: Array = [
+	["............", "............", "...xxxxxx...", ".xxiLLLLixx.", "xiiLSSSSsiix", "xiLSSxxSSsix",
+	 "xiLSSxiSSsix", "xiisSSSSsiix", ".xxisssssxx.", "...xxxxxx...", "............", "............"],
+	[".........xx.", "........xfix", "..xxxxxxxxex", "..xfEaaEexx.", "..xEwaawmx..", ".xxaaaaaax..",
+	 ".xxEwaawmx..", "..xxwaamx...", "..xmxaax....", ".xmxxxx.....", "xTx..xx.....", ".x.........."],
+	["............", "............", "...x........", "..xfx....xx.", ".xfEexxxxaax", "xfEeeTTTTaax",
+	 "xEeeettttaax", ".xEeexxxxaax", "..xex....xx.", "...x........", "............", "............"],
+	["............", "kkkkkkkkkkkk", "kTTTtyTtaTak", "kTTTtyTtyaTk", "kTTTtyTtaTak", "kTTTtyTtaTTk",
+	 "kTTTtaatyTTk", "kTTatyTtyTTk", "kTaTtyTtyTTk", "kTTTtyTtyTTk", "kkkkkkkkkkkk", "............"],
+]
+
 ## Ikony sklepu w Targu 12×12 (#673), w stylu HUD_MENU: obrys SHADOW, 3–4 tony materiału, światło z lewej
 ## góry, jasny błysk INK. Kolejność jak SHOP_ICON_KEYS; klucz zapisuje panel admina w kolumnie `icon` grup
 ## i ofert (migracja shop_icons, CHECK na tę samą listę).
@@ -236,6 +254,7 @@ const LOCK: Array = [["..xxx..", ".xE.ex.", ".xE.ex.", "xxxxxxx", "xTTTtyx", "xT
 static var _lock_atlas: ImageTexture
 static var _trap_atlas: ImageTexture
 static var _shop_atlas: ImageTexture
+static var _action_atlas: ImageTexture
 
 
 ## Obraz atlasu: ikony obok siebie, każda w kratce size×size (domyślnie surowce 7×7).
@@ -344,6 +363,15 @@ static func draw_battle(ci: CanvasItem, pos: Vector2, i: int) -> void:
 		_battle_atlas = ImageTexture.create_from_image(make_atlas(BATTLE, HUD_MENU_SIZE))
 	ci.draw_texture_rect_region(_battle_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
 			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
+
+
+## Rysuje ikonę `i` z ACTION (12×12, ACTION_*) lewym górnym rogiem w `pos`; `modulate` przygasza ją na
+## nieaktywnym przycisku.
+static func draw_action(ci: CanvasItem, pos: Vector2, i: int, modulate: Color = Color.WHITE) -> void:
+	if _action_atlas == null:
+		_action_atlas = ImageTexture.create_from_image(make_atlas(ACTION, HUD_MENU_SIZE))
+	ci.draw_texture_rect_region(_action_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
+			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE), modulate)
 
 
 ## Indeks ikony sklepu o kluczu `key` albo -1 (pusty albo nieznany klucz: karta rysuje ikonę domyślną).

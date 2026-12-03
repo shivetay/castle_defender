@@ -14,6 +14,8 @@ their own age field; `main.gd` sets it with `Hud.age`).
 | Bare frame | `frame(ci, r, age, active, disabled)` | also an empty placeholder (portrait frame on the attack card) |
 | Text button | `framed_button` | label centred, no shadow; `Hud.paint_button` is a wrapper |
 | Main action (Atakuj) | `accent_button` | fill `Palette.FLAG_ACCENTS[age]`, `INK` label; one per screen |
+| Action button (icon instead of label) | `action_button(ci, r, icon, label, age, active, disabled, accent)` | 48×16 with 12×12 `PixelIcons.ACTION` (Zwiad, Planuj, Wróć), tooltip while pressed, `accent` for the main action |
+| Button with cost | `cost_button(ci, r, label, res, age, active, disabled, short)` | label + 7×7 resource icon (Losuj 5 + coin), `short` = number in `ACCENT` |
 | Icon button + tooltip | `framed_icon_button`, `framed_tooltip_left` | HUD column, 20×20 with 12×12 icon |
 | Arrow button | `framed_arrow_button` | build preview nudges |
 | Tab on a panel | `tab` | active joins the panel by `TAB_JOIN`, inactive sits `TAB_DROP` lower |
@@ -42,6 +44,7 @@ atlas `ImageTexture` (`make_atlas(icons, size)`, cached in a static var) and bli
 | `GOODS` | 7×7 | `draw_good` |
 | `MENU` | 7×7 | `draw_menu` (inline strength icons, `AttackPanel.ARMY_ICON`) |
 | `HUD_MENU` | 12×12 | `draw_hud_menu` (right column) |
+| `ACTION` | 12×12 | `draw_action` (button icons: scout eye, plan shield+sword, back arrow) |
 | `BATTLE`, `WAGON`, `SCROLL`, `HOURGLASS`, `LOCK` | 5–7 | one `draw_*` each |
 | `TRAPS` | 6×6 | `draw_trap` (map, fits an 8 px cell with a 1 px frame) |
 

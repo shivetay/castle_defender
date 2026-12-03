@@ -206,8 +206,12 @@ func test_refresh_button_layout() -> bool:
 	for open: bool in [false, true]:
 		assert_eq(TargetPicker.target_at(r.get_center(), VIEW, LEFT, RIGHT, open), T.REFRESH, "dotyk Nowe")
 	for n in [0, 5, 50]:
-		var label := TargetPicker.refresh_label(TargetRefresh.cost_for(n))
-		assert_true(PixelFont.text_width(label) + 4 <= Hud.BUTTON_SIZE.x, "„%s” mieści się" % label)
+		var cost := TargetRefresh.cost_for(n)
+		var label := PixelUi.cost_button_label(TargetPicker.REFRESH_LABEL, cost, Hud.BUTTON_SIZE.x)
+		assert_true(PixelUi.cost_button_width(label, cost) + 4 <= Hud.BUTTON_SIZE.x,
+				"„%s” z monetą mieści się" % TargetPicker.refresh_label(cost))
+	assert_eq(PixelUi.cost_button_label(TargetPicker.REFRESH_LABEL, TargetRefresh.cost_for(0), Hud.BUTTON_SIZE.x),
+			TargetPicker.REFRESH_LABEL, "pierwsze losowanie z napisem")
 	return true
 
 
@@ -255,4 +259,21 @@ func test_refresh_flow() -> bool:
 	p.open(0, true)
 	assert_true(not p.is_refreshing(), "ponowne otwarcie kasuje odświeżanie")
 	p.free()
+	return true
+
+
+## Ikony przycisków akcji (#673): Zwiad, Planuj, Wróć i Kampania mają ikony 12×12 z LEGEND i mieszczą się
+## w przycisku z ramką; nazwa w dymku.
+func test_action_icons() -> bool:
+	assert_eq(PixelIcons.ACTION.size(), 4, "cztery ikony akcji")
+	for icon: Array in PixelIcons.ACTION:
+		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
+		for row: String in icon:
+			assert_eq(row.length(), PixelIcons.HUD_MENU_SIZE, "12 pikseli w wierszu")
+			for ch in row:
+				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w LEGEND" % ch)
+	var r := TargetPicker.plan_rect(VIEW, RIGHT)
+	var at := PixelUi.icon_pos(r, PixelIcons.HUD_MENU_SIZE)
+	assert_true(r.grow(-2).encloses(Rect2(at, Vector2.ONE * PixelIcons.HUD_MENU_SIZE)), "ikona w ramce")
+	assert_eq(BotPicker.TITLE, TargetPicker.BOTS_LABEL, "wstęga listy jak przycisk")
 	return true

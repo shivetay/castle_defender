@@ -85,7 +85,12 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - tytuł na wyśrodkowanej wstędze;
   - karty celów to panele epoki, a wybrana jest jasna z obrysem `INK` i tekstem w `INK` (`PixelUi.panel(..., active)`);
   - portret stoi na małej tarczy herbowej, jak w widoku władcy;
-  - stan szukania („Bez sieci: boty”) przeszedł z góry do rzędu Nowe po prawej, bo obok wyśrodkowanej wstęgi się nie mieścił;
+  - stan szukania („Bez sieci: boty”) przeszedł z góry do rzędu Losuj po prawej, bo obok wyśrodkowanej wstęgi się nie mieścił;
+  - przyciski: „Nowe” to „Losuj 5” z monetą (`PixelUi.cost_button`, koszt na czerwono, gdy brakuje złota), „Boty” to
+    „Kampania” z ikoną mapy (wstęga listy zamków też „Kampania”), a Zwiad (oko), Planuj (tarcza z mieczem) i Wróć
+    (strzała z grotem i lotkami, po uwadze „bardziej średniowieczna”) mają ikony
+    12×12 `PixelIcons.ACTION` zamiast napisu i dymek z nazwą pod palcem (`PixelUi.action_button`), rozmiar 48×16 bez zmian.
+    Ikonę Wróć dostają kolejne ekrany w swoich krokach;
   - Planuj to `accent_button`;
   - siatka 20 zamków-botów i opis zamku są w jednym panelu ze wstęgą, rozdzielone listwą;
   - zakładki epok (`PixelUi.tab`) stoją na prawym rogu panelu. Wyższych epok nadal nie widać (ADR 0052), więc kłódek na zakładkach nie ma;
