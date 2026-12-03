@@ -4,20 +4,18 @@ extends Node2D
 ## na wstędze imię władcy, pod nią portret (2×) na tarczy herbowej, gracz i zamek, perk wrodzony (tylko gdy władca go ma),
 ## a pod listwą perk z badań, który teraz działa: jego nazwa i opis premii (bez perka nic). Perka nie wybiera
 ## się tu: odblokowuje go badanie (RulerPerks), a linie i zamianę widać w Badaniach. Dotyk obsługują Poczta
-## (#411) ze zwojem w prawym górnym rogu (z kropką alertu, gdy są nowe wiadomości) i Zamknij z X w prawym
-## dolnym rogu.
+## (#411) ze zwojem w lewym górnym rogu okienka (z kropką alertu, gdy są nowe wiadomości) i Zamknij z X
+## w prawym górnym rogu okienka.
 
 signal closed
 signal mail_pressed
 
 enum Target { NONE = -1, CLOSE = 100, MAIL = 101 }
 
-## Przyciski-ikony w rogach: cel dotyku 14×14 px, co najmniej 12 px od krawędzi ekranu.
+## Przyciski-ikony w górnych rogach okienka (#673): cel dotyku 14×14 px, ICON_INSET px od wewnętrznej
+## krawędzi ramki.
 const ICON_BUTTON := Vector2(14, 14)
-const EDGE := 12
-## Odstęp Zamknij od dolnego paska HUD-u.
-const BAR_GAP := 4
-const TOP := 6
+const ICON_INSET := 2
 ## Okienko jak InfoPopup (#673): ta sama szerokość i margines treści od ramki.
 const WIDTH := InfoPopup.WIDTH
 const PAD := InfoPopup.PAD
@@ -61,15 +59,16 @@ func close() -> void:
 	closed.emit()
 
 
-## Poczta (#411, #658): zwój w prawym górnym rogu.
-static func mail_rect(view: Vector2) -> Rect2:
-	return Rect2(Vector2(view.x - EDGE - ICON_BUTTON.x, TOP), ICON_BUTTON)
+## Poczta (#411, #658): zwój w lewym górnym rogu okienka `box`.
+static func mail_rect(box: Rect2) -> Rect2:
+	var inner := box.grow(-PixelUi.PANEL_BORDER - ICON_INSET)
+	return Rect2(inner.position, ICON_BUTTON)
 
 
-## Zamknij (#658): X w prawym dolnym rogu, nad dolnym paskiem HUD-u.
-static func close_rect(view: Vector2) -> Rect2:
-	var bottom := Hud.backdrop_rect(view).end.y - BAR_GAP
-	return Rect2(Vector2(view.x - EDGE - ICON_BUTTON.x, bottom - ICON_BUTTON.y), ICON_BUTTON)
+## Zamknij (#658): X w prawym górnym rogu okienka `box`.
+static func close_rect(box: Rect2) -> Rect2:
+	var inner := box.grow(-PixelUi.PANEL_BORDER - ICON_INSET)
+	return Rect2(Vector2(inner.end.x - ICON_BUTTON.x, inner.position.y), ICON_BUTTON)
 
 
 ## Okienko z `head` liniami pod portretem i `perk` liniami perka z badań (0, gdy perka nie ma), wyśrodkowane
@@ -145,10 +144,16 @@ static func info_lines(line: String, innate: String, r: Research, castle_age: in
 	return out
 
 
+## Okienko dla obecnych linii władcy na ekranie `view`.
+func box_for(view: Vector2) -> Rect2:
+	return box_rect(view, head_lines(player_line, innate_text).size(), perk_lines(research, age).size())
+
+
 func target_at(p: Vector2, view: Vector2) -> int:
-	if close_rect(view).has_point(p):
+	var box := box_for(view)
+	if close_rect(box).has_point(p):
 		return Target.CLOSE
-	if mail_rect(view).has_point(p):
+	if mail_rect(box).has_point(p):
 		return Target.MAIL
 	return Target.NONE
 
@@ -203,12 +208,12 @@ func _draw() -> void:
 		var inner := box.grow(-PAD)
 		PixelUi.divider_line(self, inner.position.x, inner.end.x, rule_y(box, head.size()))
 		_draw_lines(box, perk, perk_top(box, head.size()))
-	var mail := mail_rect(view)
+	var mail := mail_rect(box)
 	Hud.paint_button(self, mail, "", _pressed == Target.MAIL, false)
 	PixelIcons.draw_scroll(self, PixelUi.icon_pos(mail, PixelIcons.SIZE))
 	if mail_news:
 		PixelUi.alert_dot(self, mail)
-	var close_r := close_rect(view)
+	var close_r := close_rect(box)
 	Hud.paint_button(self, close_r, "", _pressed == Target.CLOSE, false)
 	_draw_cross(close_r)
 

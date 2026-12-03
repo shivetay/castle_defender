@@ -69,7 +69,8 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 - **Widok władcy** (po scaleniu stosu): okienko jak pozostałe (`PixelUi.popup`, szerokość
   `InfoPopup`), na wstędze imię władcy w kolorze proporców epoki, portret 2× na tarczy herbowej (`PixelUi.crest`: materiał epoki, pole w kolorze proporców), pod nim
   gracz i zamek oraz perk wrodzony, a perk z badań (nazwa i opis) pod listwą `divider_line`; bez perka
-  okienko się skraca. Poczta i Zamknij zostają w rogach ekranu (#658), nowa poczta to `alert_dot`.
+  okienko się skraca. Poczta (lewy) i Zamknij (prawy) stoją w górnych rogach okienka, obok wstęgi (zmiana względem
+  #658: ikony w okienku, nie w rogach ekranu); nowa poczta to `alert_dot`.
 
 ## Otwarte
 

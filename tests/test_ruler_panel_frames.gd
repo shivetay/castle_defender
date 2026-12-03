@@ -1,6 +1,6 @@
 extends TestCase
 ## Widok władcy jako okienko w ramce epoki (#673): okienko, ramka portretu i linie mieszczą się w ekranie
-## i w ramce, a Poczta i Zamknij w rogach nie nachodzą na okienko.
+## i w ramce, a Poczta i Zamknij stoją w górnych rogach okienka, obok wstęgi i tarczy.
 
 const VIEWS: Array[Vector2] = [Vector2(320, 180), Vector2(400, 180)]
 
@@ -21,8 +21,15 @@ func test_box_fits_screen_and_keeps_corners_free() -> bool:
 				assert_eq(box.position, box.position.floor(), "okienko w całych pikselach")
 				assert_true(Hud.backdrop_rect(view).encloses(box), "okienko nad dolnym paskiem")
 				assert_true(ribbon.position.y >= 0, "wstęga w ekranie")
-				for b: Rect2 in [RulerPanel.mail_rect(view), RulerPanel.close_rect(view)]:
-					assert_true(not b.intersects(box) and not b.intersects(ribbon), "przycisk w rogu poza okienkiem")
+				var mail := RulerPanel.mail_rect(box)
+				var close := RulerPanel.close_rect(box)
+				assert_true(mail.position.x < close.position.x and not mail.intersects(close), "Poczta z lewej, Zamknij z prawej")
+				for b: Rect2 in [mail, close]:
+					assert_eq(b.position, b.position.floor(), "przycisk w całych pikselach")
+					assert_true(b.size.x >= 12 and b.size.y >= 12, "przycisk co najmniej 12×12")
+					assert_true(box.grow(-PixelUi.PANEL_BORDER).encloses(b), "przycisk w okienku")
+					assert_true(not b.intersects(ribbon), "przycisk obok wstęgi")
+					assert_true(not b.intersects(RulerPanel.crest_rect(box)), "przycisk obok tarczy")
 	return true
 
 
