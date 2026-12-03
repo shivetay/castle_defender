@@ -40,7 +40,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #701 | `feat/raport-w-ramkach-epok` | #700 | Raport bitwy: pasek zniszczeń, kafelki celów, wiersze z ikonami |
 | #702 | `feat/pierwsze-uruchomienie-w-ramkach-epok` | #701 | Pierwsze uruchomienie: władcy na kafelkach z herbem, pola w ramkach |
 | #703 | `feat/kolejka-w-ramkach-epok` | #702 | Kolejka: lista w panelu z zakładkami, Anuluj w okienku, miejsca kolejki |
-| — | `feat/wybor-armii-w-ramkach-epok` | #703 | Wybór armii: kafelki oddziałów w 2 kolumnach, limity z ikonami |
+| #706 | `feat/wybor-armii-w-ramkach-epok` | #703 | Wybór armii: kafelki oddziałów w 2 kolumnach, limity z ikonami |
 
 ## Decyzje po kolei
 
