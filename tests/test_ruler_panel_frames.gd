@@ -32,11 +32,14 @@ func test_portrait_and_lines_inside_frame() -> bool:
 			for perk: int in [0, 2]:
 				var box := RulerPanel.box_rect(view, head, perk)
 				var inner := box.grow(-PixelUi.PANEL_BORDER)
-				var frame := RulerPanel.portrait_frame_rect(box)
+				var frame := RulerPanel.crest_rect(box)
 				var portrait := RulerPanel.portrait_rect(box)
+				assert_true(frame.encloses(portrait), "portret na tarczy")
+				var mid := int(portrait.end.y - frame.position.y) - 1
+				assert_true(PixelUi.crest_half(frame, mid) * 2 >= 3 * PixelUi.PANEL_BORDER, "tarcza pod portretem")
 				assert_eq(portrait.size, Vector2(PortraitArt.SIZE * 2, PortraitArt.SIZE * 2), "portret 2×")
-				assert_eq(frame.position, frame.position.floor(), "ramka portretu w całych pikselach")
-				assert_true(inner.encloses(frame), "ramka portretu w okienku")
+				assert_eq(frame.position, frame.position.floor(), "tarcza w całych pikselach")
+				assert_true(inner.encloses(frame), "tarcza w okienku")
 				var ribbon := PixelUi.ribbon_rect(box, Rulers.ruler_name(Rulers.DEFAULT), true)
 				assert_true(frame.position.y >= ribbon.end.y, "portret pod wstęgą")
 				var last: float = RulerPanel.text_top(box) + head * RulerPanel.LINE_H
@@ -56,4 +59,17 @@ func test_lines_split_head_and_perk() -> bool:
 	for entry: Array in RulerPanel.info_lines("Gracz: Bolesław · Zamek: Wawel", "", r, 1):
 		assert_true(PixelFont.text_width(str(entry[0])) <= RulerPanel.TEXT_W, "„%s” mieści się" % entry[0])
 	assert_true(RulerPanel.TEXT_W + 2 * RulerPanel.PAD <= RulerPanel.WIDTH, "tekst w ramce okienka")
+	return true
+
+
+func test_crest_shape_narrows_to_point() -> bool:
+	var r := Rect2(0, 0, RulerPanel.CREST_SIZE.x, RulerPanel.CREST_SIZE.y)
+	var half := int(r.size.x / 2.0)
+	assert_eq(PixelUi.crest_half(r, 0), half, "prosta góra tarczy")
+	var last := half
+	for y in int(r.size.y):
+		var h := PixelUi.crest_half(r, y)
+		assert_true(h <= last, "tarcza nie rozszerza się w dół (wiersz %d)" % y)
+		last = h
+	assert_true(PixelUi.crest_half(r, int(r.size.y) - 1) <= 1, "ostrze na dole")
 	return true

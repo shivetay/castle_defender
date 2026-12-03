@@ -158,6 +158,48 @@ static func panel(ci: CanvasItem, r: Rect2, age: int) -> void:
 		ci.draw_rect(Rect2(p, Vector2.ONE), c[3])
 
 
+## Tarcza herbowa (widok władcy, #673): prosta góra i boki, od CREST_SHOULDER wysokości dół zwęża się
+## łukiem do ostrza. Obrys SHADOW, jasna i ciemna listwa materiału epoki, pole w kolorze proporców epoki
+## z jaśniejszym pasem na lewym brzegu (światło z lewej góry) i nity w górnych rogach.
+const CREST_SHOULDER := 0.5
+
+
+## Połowa szerokości tarczy `r` w wierszu `y` (od 0 u góry), w całych pikselach.
+static func crest_half(r: Rect2, y: int) -> int:
+	var half := r.size.x / 2.0
+	var straight := floorf(r.size.y * CREST_SHOULDER)
+	if y < straight:
+		return int(half)
+	var t := (y - straight + 1.0) / (r.size.y - straight)
+	return maxi(0, int(floorf(half * (1.0 - t * t))))
+
+
+static func _crest_rows(ci: CanvasItem, r: Rect2, col: Color) -> void:
+	var cx := floorf(r.get_center().x)
+	for y in int(r.size.y):
+		var half := crest_half(r, y)
+		if half > 0:
+			ci.draw_rect(Rect2(cx - half, r.position.y + y, 2 * half, 1), col)
+
+
+static func crest(ci: CanvasItem, r: Rect2, age: int) -> void:
+	var c := frame_ramp(age)
+	var field: Color = Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)]
+	_crest_rows(ci, r, Palette.SHADOW)
+	_crest_rows(ci, r.grow(-1), c[2])
+	_crest_rows(ci, r.grow(-2), c[0])
+	var inner := r.grow(-3)
+	_crest_rows(ci, inner, field)
+	var cx := floorf(inner.get_center().x)
+	for y in int(inner.size.y):
+		var half := crest_half(inner, y)
+		if half > 1:
+			ci.draw_rect(Rect2(cx - half, inner.position.y + y, 1, 1), Color(Palette.INK, DIM_TINT))
+			ci.draw_rect(Rect2(cx + half - 1, inner.position.y + y, 1, 1), Color(Palette.SHADOW, DIM_TINT))
+	for p: Vector2 in [r.position + Vector2(1, 1), Vector2(r.end.x - 2, r.position.y + 1)]:
+		ci.draw_rect(Rect2(p, Vector2.ONE), c[3])
+
+
 ## Wstęga z tytułem w kolorze proporców epoki, wysunięta nad górną krawędź panelu `owner`: przy jego lewym
 ## rogu (karta budynku) albo wyśrodkowana (`centered`, okienka). Z `icon` (PixelIcons.BATTLE) przed tytułem
 ## stoi ikona 12×12, wystająca 1 px nad wstęgę.

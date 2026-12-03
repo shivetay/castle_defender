@@ -1,7 +1,7 @@
 class_name RulerPanel
 extends Node2D
 ## Władca (#32, #308, #658) po dotknięciu portretu w HUD-zie: okienko w ramce epoki jak InfoPopup (#673),
-## na wstędze imię władcy, pod nią portret (2×) w ramce, gracz i zamek, perk wrodzony (tylko gdy władca go ma),
+## na wstędze imię władcy, pod nią portret (2×) na tarczy herbowej, gracz i zamek, perk wrodzony (tylko gdy władca go ma),
 ## a pod listwą perk z badań, który teraz działa: jego nazwa i opis premii (bez perka nic). Perka nie wybiera
 ## się tu: odblokowuje go badanie (RulerPerks), a linie i zamianę widać w Badaniach. Dotyk obsługują Poczta
 ## (#411) ze zwojem w prawym górnym rogu (z kropką alertu, gdy są nowe wiadomości) i Zamknij z X w prawym
@@ -22,9 +22,11 @@ const TOP := 6
 const WIDTH := InfoPopup.WIDTH
 const PAD := InfoPopup.PAD
 const TEXT_W := WIDTH - 2 * PAD
-## Portret władcy w skali 2× w ramce epoki (PixelUi.frame) o PORTRAIT_FRAME px szerszej z każdej strony.
+## Portret władcy w skali 2× na tarczy herbowej (PixelUi.crest): PORTRAIT_INSET px od jej górnej krawędzi
+## i boków, a pod portretem ostro zakończony dół tarczy.
 const PORTRAIT_SCALE := 2
-const PORTRAIT_FRAME := 2
+const PORTRAIT_INSET := 4
+const CREST_SIZE := Vector2(PortraitArt.SIZE * PORTRAIT_SCALE + 2 * PORTRAIT_INSET, 64)
 ## Odstęp tekstu od ramki portretu i odstępy wokół listwy nad perkiem z badań.
 const GAP := 4
 const RULE_GAP := 3
@@ -73,30 +75,27 @@ static func close_rect(view: Vector2) -> Rect2:
 ## Okienko z `head` liniami pod portretem i `perk` liniami perka z badań (0, gdy perka nie ma), wyśrodkowane
 ## nad dolnym paskiem HUD-u.
 static func box_rect(view: Vector2, head: int, perk: int) -> Rect2:
-	var h := PAD + portrait_frame_side() + GAP + head * LINE_H + PAD
+	var h := PAD + int(CREST_SIZE.y) + GAP + head * LINE_H + PAD
 	if perk > 0:
 		h += 2 * RULE_GAP + 2 + perk * LINE_H
 	var area := Hud.backdrop_rect(view)
 	return Rect2(floorf((view.x - WIDTH) / 2.0), floorf(area.position.y + (area.size.y - h) / 2.0), WIDTH, h)
 
 
-static func portrait_frame_side() -> int:
-	return PortraitArt.SIZE * PORTRAIT_SCALE + 2 * PORTRAIT_FRAME
+## Tarcza herbowa u góry okienka `box`, pod wstęgą z imieniem.
+static func crest_rect(box: Rect2) -> Rect2:
+	return Rect2(floorf(box.get_center().x - CREST_SIZE.x / 2.0), box.position.y + PAD, CREST_SIZE.x, CREST_SIZE.y)
 
 
-## Ramka portretu u góry okienka `box`, pod wstęgą z imieniem.
-static func portrait_frame_rect(box: Rect2) -> Rect2:
-	var side := float(portrait_frame_side())
-	return Rect2(floorf(box.get_center().x - side / 2.0), box.position.y + PAD, side, side)
-
-
+## Portret 2× w górnej, prostej części tarczy.
 static func portrait_rect(box: Rect2) -> Rect2:
-	return portrait_frame_rect(box).grow(-PORTRAIT_FRAME)
+	var side := float(PortraitArt.SIZE * PORTRAIT_SCALE)
+	return Rect2(crest_rect(box).position + Vector2(PORTRAIT_INSET, PORTRAIT_INSET), Vector2(side, side))
 
 
 ## Pierwsza linia tekstu pod portretem.
 static func text_top(box: Rect2) -> float:
-	return portrait_frame_rect(box).end.y + GAP
+	return crest_rect(box).end.y + GAP
 
 
 ## Wysokość listwy nad perkiem z badań (pod `head` liniami).
@@ -197,7 +196,7 @@ func _draw() -> void:
 	var perk := perk_lines(research, age)
 	var box := box_rect(view, head.size(), perk.size())
 	PixelUi.popup(self, view, box, ruler_name)
-	PixelUi.frame(self, portrait_frame_rect(box), PixelUi.theme_age)
+	PixelUi.crest(self, crest_rect(box), PixelUi.theme_age)
 	draw_texture_rect(PortraitArt.ruler_texture(ruler_id), portrait_rect(box), false)
 	_draw_lines(box, head, text_top(box))
 	if not perk.is_empty():

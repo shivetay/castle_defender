@@ -23,6 +23,7 @@ their own age field; `main.gd` sets it with `Hud.age`).
 | Full-screen panel | `screen_backdrop`, `screen_bar` | bottom message bar stays visible |
 | Counts and alerts | `count_badge` (`9+`), `alert_dot` | top-right of the owner |
 | Separator | `divider`, `divider_line` | |
+| Coat of arms | `crest(ci, r, age)`, `crest_half` | heater shield, age material, flag-colour field; ruler portrait sits on it |
 | Dim | `dim(ci, r, DIM_*)` | one `DIM_*` token per role; a new alpha for an old role is a bug |
 
 New primitive → add it here with a token, then use it from every panel that needs it.

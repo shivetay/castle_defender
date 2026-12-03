@@ -67,7 +67,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - kafelek oddziału ma znacznik: zielony, gdy rozkaz jest gotowy, czerwony przy problemie;
   - opis wybranego oddziału podaje jednostkę („1. Topornik: Szturm frontalny”).
 - **Widok władcy** (po scaleniu stosu): okienko jak pozostałe (`PixelUi.popup`, szerokość
-  `InfoPopup`), na wstędze imię władcy w kolorze proporców epoki, portret 2× w ramce epoki, pod nim
+  `InfoPopup`), na wstędze imię władcy w kolorze proporców epoki, portret 2× na tarczy herbowej (`PixelUi.crest`: materiał epoki, pole w kolorze proporców), pod nim
   gracz i zamek oraz perk wrodzony, a perk z badań (nazwa i opis) pod listwą `divider_line`; bez perka
   okienko się skraca. Poczta i Zamknij zostają w rogach ekranu (#658), nowa poczta to `alert_dot`.
 
