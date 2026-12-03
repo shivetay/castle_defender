@@ -99,7 +99,7 @@ static func building_rows(q: BuildQueue, now: int) -> Array[Dictionary]:
 		out.append({
 			"id": o.building_id,
 			"title": row_title(o.kind, o.level),
-			"level": level_text(o.level, o.kind),
+			"level": level_text(o.level, o.kind, o.new_building),
 			"time": Hud.format_time(q.remaining_ms(o.building_id, now)),
 			"progress": q.progress_permille(o.building_id, now) if i == 0 else -1,
 			"waiting": i > 0,
@@ -116,10 +116,11 @@ static func row_title(kind: int, level: int = 0) -> String:
 
 ## „nowy” dla postawienia, „poz. 1→2” dla ulepszenia, „poz. 5→II.1” dla wejścia w epokę II (#34).
 ## Budynek nowej epoki (`kind`, np. Młyn albo Węglarz, #462) stawia się od razu na jej pierwszym poziomie,
-## więc to też „nowy”, a nie „poz. II.5→III.1”.
-static func level_text(level: int, kind: int = -1) -> String:
+## więc to też „nowy”, a nie „poz. II.5→III.1”. Tak samo nowy budynek postawiony od wyższej epoki
+## (`new_building`, #664, np. Mur kurtynowy od razu na 11).
+static func level_text(level: int, kind: int = -1, new_building: bool = false) -> String:
 	var first := BuildConfig.start_level(kind) if kind >= 0 else 1
-	return "nowy" if level <= first else "poz. %s→%s" % [Ages.short_level(level - 1), Ages.short_level(level)]
+	return "nowy" if new_building or level <= first else "poz. %s→%s" % [Ages.short_level(level - 1), Ages.short_level(level)]
 
 
 ## Wiersze zakładki Jednostki: nagłówek grupy {header: true, title} i zlecenia {title, squad, time,

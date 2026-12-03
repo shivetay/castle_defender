@@ -26,8 +26,11 @@ class Order:
 	## i anulują razem z `building_id`. Pusta dla zwykłego zlecenia.
 	var extra_ids: Array[int] = []
 	var kind := 0
-	## Poziom po ukończeniu (1 = postawienie nowego budynku).
+	## Poziom po ukończeniu (1 = postawienie nowego budynku; nowy budynek od wybranej epoki, #664, od razu np. 11).
 	var level := 1
+	## Postawienie nowego budynku (plac budowy, poziom 0 w siatce), a nie ulepszenie. Nie trafia do zapisu:
+	## load_data odtwarza je z poziomu 0 w siatce, więc stare zapisy działają bez zmian.
+	var new_building := false
 	var cost: Array[int] = []
 	var duration_ms := 0
 	## Początek pracy (unix, ms) albo -1, gdy zlecenie czeka.
@@ -92,16 +95,18 @@ func has_order(building_id: int) -> bool:
 ## Zleca postawienie budynku `kind` na kratce `c`: pobiera koszt i stawia plac budowy.
 ## Budynek z wymaganą technologią (BuildConfig.REQUIRED_TECH) wymaga jej zbadania w `research`.
 ## Wał i palisada z `length` 2 albo 3 (#371) to odcinek tylu kratek od `c` w prawo (albo w dół przy
-## `vertical`) jednym zleceniem: materiały i czas ×długość plus złoto (BuildConfig.segment_cost).
+## `vertical`) jednym zleceniem: materiały i czas ×długość plus złoto (BuildConfig.new_cost).
+## `age` (#664, ADR 0064): epoka, od której staje budynek, czyli od razu na pierwszym poziomie tej epoki
+## (BuildConfig.age_start_level), za sumę kosztów i czasów poziomów od startu rodzaju; -1 to start rodzaju.
 func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_ms: int,
-		research: Research = null, length: int = 1, vertical: bool = false) -> Result:
-	var check := check_build(grid, economy, c, kind, research, length, vertical)
+		research: Research = null, length: int = 1, vertical: bool = false, age: int = -1) -> Result:
+	var check := check_build(grid, economy, c, kind, research, length, vertical, age)
 	if check != Result.OK:
 		return check
-	var level := BuildConfig.start_level(kind)
+	var level := new_level(kind, age)
 	if BuildingTypes.is_wall(kind) and length > 1:
 		return _order_segment(grid, economy, c, kind, level, now_ms, length, vertical)
-	var cost := BuildConfig.cost(kind, level)
+	var cost := BuildConfig.new_cost(kind, level)
 	if not economy.spend(cost):
 		return Result.NO_RESOURCES
 	placed_id = grid.place_kind(c, kind, 0, true)
@@ -110,29 +115,37 @@ func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_
 		for res in cost.size():
 			economy.add(res, cost[res])
 		return Result.NO_PLACE
-	_append(placed_id, kind, level, cost, now_ms, grid.ruler_perk)
+	_append(placed_id, kind, level, cost, now_ms, grid.ruler_perk, true)
 	return Result.OK
+
+
+## Poziom, na który staje nowy budynek `kind` od epoki `age` (-1: start rodzaju, BuildConfig.start_level).
+static func new_level(kind: int, age: int = -1) -> int:
+	return BuildConfig.start_level(kind) if age < 0 else BuildConfig.age_start_level(kind, age)
 
 
 ## Sprawdza zlecenie order_build() z tymi samymi argumentami, nic nie pobierając i niczego nie stawiając
 ## (podgląd budowy, #509, ADR 0040). Ustawia blocking_trap jak order_build().
 func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
-		research: Research = null, length: int = 1, vertical: bool = false) -> Result:
+		research: Research = null, length: int = 1, vertical: bool = false, age: int = -1) -> Result:
 	placed_id = 0
 	blocking_trap = -1
 	if not BuildConfig.is_unlocked(kind, research):
 		return Result.NEEDS_TECH
-	# budynek epoki II (ADR 0011) stawia się od razu na poziomie 6, więc wymaga Dworu w tej epoce
-	var level := BuildConfig.start_level(kind)
+	# budynek epoki II (ADR 0011) albo od wybranej epoki (ADR 0064) stoi od razu na jej pierwszym poziomie,
+	# więc wymaga Dworu w tej epoce i technologii wszystkich poziomów po drodze (Kaplica: U3)
+	var level := new_level(kind, age)
 	if level > BuildConfig.max_level(kind, grid.manor_level()):
 		return Result.NEEDS_MANOR
+	if not BuildConfig.new_techs_done(kind, level, research):
+		return Result.NEEDS_TECH
 	if is_full():
 		return Result.QUEUE_FULL
 	if BuildingTypes.is_wall(kind) and length > 1:
 		if grid.segment_cells(c, kind, length, vertical).is_empty():
 			blocking_trap = grid.segment_trap(c, length, vertical)
 			return Result.TRAP if blocking_trap >= 0 else Result.NO_PLACE
-		var segment := BuildConfig.segment_cost(kind, level, length)
+		var segment := BuildConfig.new_cost(kind, level, length)
 		if not economy.can_afford(segment):
 			var materials := segment.duplicate()
 			materials[EconomyConfig.Res.GOLD] = 0
@@ -148,7 +161,7 @@ func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 	for wall in grid.walls_under(rect):
 		if has_order(wall):
 			return Result.NO_PLACE
-	if not economy.can_afford(BuildConfig.cost(kind, level)):
+	if not economy.can_afford(BuildConfig.new_cost(kind, level)):
 		return Result.NO_RESOURCES
 	return Result.OK
 
@@ -161,7 +174,7 @@ func _order_segment(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, l
 	if cells.is_empty():
 		blocking_trap = grid.segment_trap(c, length, vertical)
 		return Result.TRAP if blocking_trap >= 0 else Result.NO_PLACE
-	var cost := BuildConfig.segment_cost(kind, level, length)
+	var cost := BuildConfig.new_cost(kind, level, length)
 	if not economy.can_afford(cost):
 		var materials := cost.duplicate()
 		materials[EconomyConfig.Res.GOLD] = 0
@@ -180,7 +193,7 @@ func _order_segment(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, l
 		ids.append(id)
 	grid.link_segment(ids)
 	placed_id = ids[0]
-	_append(placed_id, kind, level, cost, now_ms, grid.ruler_perk)
+	_append(placed_id, kind, level, cost, now_ms, grid.ruler_perk, true)
 	var o: Order = orders.back()
 	o.extra_ids.assign(ids.slice(1))
 	o.duration_ms *= ids.size()
@@ -236,23 +249,26 @@ static func missing_techs(kind: int, level: int, research: Research) -> Array[St
 	return out
 
 
-## Czas zlecenia z BuildConfig.time_ms; perk władcy Budowniczy (#32) skraca go o 10% w chwili zlecenia,
+## Czas zlecenia z BuildConfig.time_ms, a dla nowego budynku (`fresh`) suma poziomów od startu rodzaju
+## (BuildConfig.new_time_ms, #664); perk władcy Budowniczy (#32) skraca cały czas o 10% w chwili zlecenia,
 ## więc zmiana perka nie przelicza budów, które już czekają w kolejce.
 func _append(building_id: int, kind: int, level: int, cost: Array[int], now_ms: int,
-		perk: int = RulerPerks.Perk.NONE) -> void:
+		perk: int = RulerPerks.Perk.NONE, fresh: bool = false) -> void:
 	var o := Order.new()
 	o.building_id = building_id
 	o.kind = kind
 	o.level = level
 	o.cost = cost
-	o.duration_ms = RulerPerks.build_time_ms(BuildConfig.time_ms(kind, level), perk)
+	o.new_building = fresh
+	var base := BuildConfig.new_time_ms(kind, level) if fresh else BuildConfig.time_ms(kind, level)
+	o.duration_ms = RulerPerks.build_time_ms(base, perk)
 	if orders.is_empty():
 		o.start_ms = now_ms
 	orders.append(o)
 
 
 ## Anuluje zlecenie budynku i oddaje cały koszt (do pojemności magazynu, której nic nie
-## przekracza). Plac budowy nowego budynku znika.
+## przekracza). Plac budowy nowego budynku (poziom 0, także postawionego od wyższej epoki, #664) znika.
 ## Gdy anulowano zlecenie w budowie, budowniczy od razu bierze następne.
 func cancel(grid: BuildGrid, economy: Economy, building_id: int, now_ms: int) -> bool:
 	var o := order_for(building_id)
@@ -263,7 +279,7 @@ func cancel(grid: BuildGrid, economy: Economy, building_id: int, now_ms: int) ->
 	for res in o.cost.size():
 		economy.add(res, o.cost[res])
 	for id: int in [o.building_id] + o.extra_ids:
-		if o.level == 1 and grid.levels.get(id, -1) == 0:
+		if grid.levels.get(id, -1) == 0:
 			grid.remove(id)
 	if was_active and not orders.is_empty():
 		orders[0].start_ms = now_ms
@@ -449,6 +465,7 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 		o.building_id = int(e["building_id"])
 		o.kind = grid.kinds[o.building_id]
 		o.level = clampi(int(e.get("level", 1)), 1, Ages.MAX_TOTAL_LEVEL)
+		o.new_building = int(grid.levels.get(o.building_id, -1)) == 0
 		# kratki odcinka (#371): tylko kratki tego samego odcinka wału albo palisady (BuildGrid.segments),
 		# bez powtórzeń i bez głównej; serwer liczy je według tych samych zasad (private.segment_orders)
 		var members := grid.segment_ids(o.building_id)
