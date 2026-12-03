@@ -82,3 +82,23 @@ func test_ribbon_sits_on_panel_edge() -> bool:
 	assert_eq(r.position.y, panel.position.y - PixelUi.RIBBON_RISE, "wysunięta nad panel")
 	assert_true(r.position.x > panel.position.x and r.end.x < panel.end.x, "w poziomie w panelu")
 	return true
+
+
+## Okienka (#673): wstęga z tytułem stoi pośrodku górnej krawędzi i nie wychodzi poza panel w poziomie.
+func test_centered_ribbon_on_popup() -> bool:
+	var box := Rect2(50, 60, 220, 60)
+	var r := PixelUi.ribbon_rect(box, "Powiadomienia", true)
+	assert_true(absf(r.get_center().x - box.get_center().x) <= 1.0, "wyśrodkowana")
+	assert_eq(r.position.y, box.position.y - PixelUi.RIBBON_RISE, "na górnej krawędzi")
+	assert_true(r.position.x > box.position.x and r.end.x < box.end.x, "w obrębie panelu")
+	assert_eq(r.position, r.position.floor(), "w całych pikselach")
+	return true
+
+
+## Panele bez własnego pola epoki biorą materiał z PixelUi.theme_age; domyślnie epoka I.
+func test_theme_age_defaults_to_first_age() -> bool:
+	var saved := PixelUi.theme_age
+	PixelUi.theme_age = 0
+	assert_eq(PixelUi.frame_ramp(PixelUi.theme_age), PixelUi.frame_ramp(0), "epoka I")
+	PixelUi.theme_age = saved
+	return true

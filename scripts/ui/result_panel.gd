@@ -138,10 +138,8 @@ func _draw() -> void:
 	if result == null:
 		return
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, view), Color(Palette.SHADOW, 0.6))
 	var p := panel_rect(view)
-	draw_rect(p, Color(Palette.SHADOW, 0.95))
-	CastleView.draw_frame(self, Rect2i(p), Palette.WOOD[2])
+	PixelUi.popup(self, view, p)
 	var good := result.won != defender
 	PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 5, p.size.x, 10),
 			title(result, defender), Palette.THATCH[2] if good else Palette.ACCENT)

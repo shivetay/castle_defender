@@ -33,4 +33,5 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 
 Orkiestracja trybów: `scripts/main.gd`. Ikony/rysunki UI: `scripts/gfx/pixel_icons.gd`, `pixel_font.gd`.
 Wspólny zestaw rysowania UI (przyciski, plakietki, dymki, przyciemnienia jako tokeny): `scripts/gfx/pixel_ui.gd`;
-nowe panele rysują przez niego, a `Hud.paint_button` to nakładka dla paneli, które jeszcze nie przeszły (skill `pixel-ui-design`).
+panele i okienka rysują przez niego (`PixelUi.popup`, `screen_backdrop`, `divider`, przyciski przez `Hud.paint_button`)
+w ramkach epoki `PixelUi.theme_age` (skill `pixel-ui-design`).

@@ -449,7 +449,7 @@ func _draw() -> void:
 	if research == null:
 		return
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H), Color(Palette.SHADOW, 0.92))
+	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
 	var reqs := TechTree.requires(selected)
 	var next := links_of(selected, true)
 	var linked := links_of(selected, false)

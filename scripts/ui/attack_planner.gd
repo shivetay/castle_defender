@@ -462,14 +462,14 @@ func _draw_intel() -> void:
 				draw_rect(Rect2(p.x, p.y, 1, 1), Palette.ACCENT)
 	for e: Array in intel.squads:
 		var at := (e[1] as Vector2i) * TerrainMap.CELL
-		draw_rect(Rect2(at.x, at.y, TerrainMap.CELL, TerrainMap.CELL), Color(Palette.SHADOW, 0.7))
+		draw_rect(Rect2(at.x, at.y, TerrainMap.CELL, TerrainMap.CELL), Color(Palette.SHADOW, PixelUi.DIM))
 		CastleView.draw_frame(self, Rect2i(at, Vector2i.ONE * TerrainMap.CELL), Palette.ACCENT)
 		var cls := int(e[0])
 		if PixelIcons.class_region(cls).has_area():
 			PixelIcons.draw_class(self, Vector2(at + Vector2i(2, 2)), cls)
 	for e: Array in intel.traps:
 		var tp := (e[1] as Vector2i) * TerrainMap.CELL
-		draw_rect(Rect2(tp.x, tp.y, TerrainMap.CELL, TerrainMap.CELL), Color(Palette.SHADOW, 0.7))
+		draw_rect(Rect2(tp.x, tp.y, TerrainMap.CELL, TerrainMap.CELL), Color(Palette.SHADOW, PixelUi.DIM))
 		CastleView.draw_frame(self, Rect2i(tp, Vector2i.ONE * TerrainMap.CELL), Palette.ACCENT)
 		PixelFont.draw_centered(self, Rect2(tp, Vector2.ONE * TerrainMap.CELL), TrapConfig.GLYPHS[int(e[0])],
 				Palette.THATCH[2])
@@ -496,5 +496,5 @@ func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 		var c := cell_center_px(w)
 		draw_rect(Rect2(c.x - 1, c.y - 1, 3, 3), col)
 	var end := cell_center_px(cells[-1])
-	draw_rect(Rect2(end.x - 2, end.y - 2, 5, 5), Color(Palette.SHADOW, 0.6))
+	draw_rect(Rect2(end.x - 2, end.y - 2, 5, 5), Color(Palette.SHADOW, PixelUi.DIM_LIGHT))
 	draw_rect(Rect2(end.x - 1, end.y - 1, 3, 3), col)

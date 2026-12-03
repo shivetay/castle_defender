@@ -7,29 +7,37 @@ extends RefCounted
 
 ## Przyciemnienia tła (Color(Palette.SHADOW, DIM_*)), od najlżejszego. Każda rola ma jeden token;
 ## nowa wartość dla istniejącej roli to błąd.
-## Pasek komunikatu u dołu ekranu.
+## Znacznik końca trasy na planie ataku.
 const DIM_LIGHT := 0.6
-## Pasek celu samouczka, okienko pod ikoną przycisku, strzałka podglądu w spoczynku.
+## Pasek celu samouczka i podświetlenia pól na mapie planu ataku.
 const DIM := 0.7
 ## Górny pasek surowców.
 const DIM_BAR := 0.8
-## Karta budynku i dymek z nazwą przycisku.
+## Znak na ekranie tytułowym.
 const DIM_CARD := 0.85
-## Wciśnięta strzałka podglądu.
+## Zablokowany kafel rozkazu na ekranie Ataku.
 const DIM_PRESSED := 0.9
 ## Przyciemnienie portretu pod palcem.
 const DIM_TINT := 0.4
-## Wnętrze panelu i karty w ramce.
+## Wnętrze panelu i karty w ramce oraz tło ekranów na całą mapę.
 const DIM_PANEL := 0.92
+## Przyciemnienie mapy za wyskakującym okienkiem.
+const DIM_BACKDROP := 0.6
 
-## Margines okienka pod ikoną (z każdej strony) i odstęp dymka od przycisku.
-const WELL_PAD := 2
+## Odstęp dymka od przycisku.
 const TIP_GAP := 3
 ## Kropka nowych ataków (#328).
 const ALERT_SIZE := 4
 ## Plakietka z liczbą: wysokość i największa liczba pokazywana wprost (wyżej „9+”, review #191).
 const BADGE_H := 9
 const BADGE_MAX := 9
+## Szerokość separatora pod tytułem ekranu.
+const DIVIDER_W := 60
+
+## Epoka, której materiał biorą panele i okienka bez własnego pola epoki (ustawia ją main.gd razem z
+## Hud.age, jak SoundFx.current). To ustawienie wyglądu, nie stan gry: nie wpływa na symulację ani zapis.
+static var theme_age := 0
+
 ## Grubość ramki panelu i karty: obrys, jasna listwa, ciemna listwa.
 const PANEL_BORDER := 3
 ## Wysokość wstęgi z tytułem karty i jej wysunięcie nad górną krawędź panelu.
@@ -113,13 +121,16 @@ static func panel(ci: CanvasItem, r: Rect2, age: int) -> void:
 		ci.draw_rect(Rect2(p, Vector2.ONE), c[3])
 
 
-## Wstęga z tytułem w kolorze proporców epoki, wysunięta nad górną krawędź panelu `owner` przy jego lewym rogu.
-static func ribbon_rect(owner: Rect2, title: String) -> Rect2:
-	return Rect2(owner.position.x + 6, owner.position.y - RIBBON_RISE, PixelFont.text_width(title) + 12, RIBBON_H)
+## Wstęga z tytułem w kolorze proporców epoki, wysunięta nad górną krawędź panelu `owner`: przy jego lewym
+## rogu (karta budynku) albo wyśrodkowana (`centered`, okienka).
+static func ribbon_rect(owner: Rect2, title: String, centered: bool = false) -> Rect2:
+	var w := PixelFont.text_width(title) + 12
+	var x := floorf(owner.position.x + (owner.size.x - w) / 2.0) if centered else owner.position.x + 6
+	return Rect2(x, owner.position.y - RIBBON_RISE, w, RIBBON_H)
 
 
-static func ribbon(ci: CanvasItem, owner: Rect2, title: String, age: int) -> void:
-	var r := ribbon_rect(owner, title)
+static func ribbon(ci: CanvasItem, owner: Rect2, title: String, age: int, centered: bool = false) -> void:
+	var r := ribbon_rect(owner, title, centered)
 	ci.draw_rect(r, Palette.SHADOW)
 	ci.draw_rect(r.grow(-1), Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)])
 	ci.draw_rect(Rect2(r.position.x + 1, r.end.y - 2, r.size.x - 2, 1), Color(Palette.SHADOW, DIM))
@@ -146,37 +157,9 @@ static func dim(ci: CanvasItem, r: Rect2, alpha: float) -> void:
 	ci.draw_rect(r, Color(Palette.SHADOW, alpha))
 
 
-## Przycisk z desek: jaśniejszy, gdy wciśnięty; wyszarzony napis, gdy nieaktywny.
-static func button(ci: CanvasItem, r: Rect2, label: String, active: bool, disabled: bool) -> void:
-	ci.draw_rect(r, Palette.WOOD[2] if active else Palette.WOOD[1])
-	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Palette.WOOD[3])
-	ci.draw_rect(Rect2(r.position + Vector2(0, r.size.y - 1), Vector2(r.size.x, 1)), Palette.WOOD[0])
-	var col: Color = Palette.WOOD[0] if disabled else Palette.INK
-	PixelFont.draw_centered(ci, r, label, col)
-
-
 ## Lewy górny róg ikony `size`×`size` wyśrodkowanej w `r`.
 static func icon_pos(r: Rect2, size: int) -> Vector2:
 	return r.position + ((r.size - Vector2(size, size)) / 2.0).floor()
-
-
-## Ciemne okienko pod ikoną `size`×`size` z lewym górnym rogiem w `at`, żeby drewniane ikony
-## odcinały się od deski.
-static func well(ci: CanvasItem, at: Vector2, size: int) -> void:
-	dim(ci, Rect2(at - Vector2(WELL_PAD, WELL_PAD), Vector2(size + 2 * WELL_PAD, size + 2 * WELL_PAD)), DIM)
-
-
-## Przycisk z ikoną menu (PixelIcons.MENU): deska jak w button, ikona pośrodku na okienku, liczba
-## w plakietce przy lewym dolnym rogu. Wciśnięty pokazuje `label` w dymku po lewej.
-static func icon_button(ci: CanvasItem, r: Rect2, icon: int, label: String, active: bool, count: int) -> void:
-	button(ci, r, "", active, false)
-	var at := icon_pos(r, PixelIcons.MENU_SIZE)
-	well(ci, at, PixelIcons.MENU_SIZE)
-	PixelIcons.draw_menu(ci, at, icon)
-	if count > 0:
-		count_badge(ci, r, count)
-	if active:
-		tooltip_left(ci, r, label)
 
 
 ## Tekst plakietki: liczba albo „9+”, żeby plakietka nie rosła w lewo nad mapę.
@@ -209,14 +192,6 @@ static func alert_dot(ci: CanvasItem, owner: Rect2) -> void:
 	ci.draw_rect(r, Palette.ACCENT)
 
 
-## Dymek z napisem `label` po lewej stronie przycisku `owner`, tej samej wysokości.
-static func tooltip_left(ci: CanvasItem, owner: Rect2, label: String) -> void:
-	var w := PixelFont.text_width(label) + 6
-	var tip := Rect2(owner.position.x - w - TIP_GAP, owner.position.y, w, owner.size.y)
-	dim(ci, tip, DIM_CARD)
-	PixelFont.draw_centered(ci, tip, label, Palette.INK)
-
-
 ## Trójkąt strzałki w kierunku `dir`, wyśrodkowany w `r`, z pasków 1 px (bez obrotu i filtrowania).
 static func arrow(ci: CanvasItem, r: Rect2, dir: Vector2i, col: Color) -> void:
 	var c := r.position + (r.size * 0.5).floor()
@@ -229,7 +204,28 @@ static func arrow(ci: CanvasItem, r: Rect2, dir: Vector2i, col: Color) -> void:
 			ci.draw_rect(Rect2(c.x + along * dir.x - (1 if dir.x > 0 else 0), c.y - i - 1, 1, 2 * i + 2), col)
 
 
-## Przycisk-strzałka: przyciemnione pole (mocniej, gdy wciśnięte) i strzałka w kolorze tekstu.
-static func arrow_button(ci: CanvasItem, r: Rect2, dir: Vector2i, active: bool) -> void:
-	dim(ci, r, DIM_PRESSED if active else DIM)
-	arrow(ci, r, dir, Palette.INK)
+## Wyskakujące okienko: przyciemniona mapa i panel `box` w ramce epoki motywu, a z `title` wyśrodkowana
+## wstęga z tytułem na górnej krawędzi.
+static func popup(ci: CanvasItem, view: Vector2, box: Rect2, title: String = "") -> void:
+	dim(ci, Rect2(Vector2.ZERO, view), DIM_BACKDROP)
+	panel(ci, box, theme_age)
+	if not title.is_empty():
+		ribbon(ci, box, title, theme_age, true)
+
+
+## Tło ekranu na całą mapę (Badania, Wojsko, Kolejka, Ustawienia…): przyciemnienie DIM_PANEL i przygaszona
+## listwa epoki u dołu, nad paskiem komunikatu.
+static func screen_backdrop(ci: CanvasItem, r: Rect2) -> void:
+	dim(ci, r, DIM_PANEL)
+	var lit: Color = frame_ramp(theme_age)[2]
+	ci.draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), Color(lit, DIM))
+
+
+## Separator pod tytułem ekranu: listwa epoki z cieniem i nitami na końcach, wyśrodkowana na `center_x`.
+static func divider(ci: CanvasItem, center_x: float, y: float) -> void:
+	var c := frame_ramp(theme_age)
+	var x := floorf(center_x - DIVIDER_W / 2.0)
+	ci.draw_rect(Rect2(x, y, DIVIDER_W, 1), c[2])
+	ci.draw_rect(Rect2(x, y + 1, DIVIDER_W, 1), Palette.SHADOW)
+	ci.draw_rect(Rect2(x - 2, y, 1, 1), c[3])
+	ci.draw_rect(Rect2(x + DIVIDER_W + 1, y, 1, 1), c[3])

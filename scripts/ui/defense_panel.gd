@@ -516,7 +516,7 @@ func _draw() -> void:
 			_pressed == Target.COMMANDER, false)
 	if not squads.is_empty():
 		var info := AttackPanel.info_rect(view, content_left, content_right)
-		draw_rect(info, Color(Palette.SHADOW, 0.8))
+		draw_rect(info, Color(Palette.SHADOW, PixelUi.DIM_BAR))
 		var text := describe(selected)
 		PixelFont.draw_text(self, info.position + Vector2(2, 1), text[0], Palette.INK)
 		PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1, text[1], Palette.THATCH[2])
@@ -531,7 +531,7 @@ func _draw() -> void:
 ## Pasek pułapek: opis wybranej i kafelek każdego rodzaju (zablokowane przygaszone).
 func _draw_traps_bar(view: Vector2) -> void:
 	var info := AttackPanel.info_rect(view, content_left, content_right)
-	draw_rect(info, Color(Palette.SHADOW, 0.8))
+	draw_rect(info, Color(Palette.SHADOW, PixelUi.DIM_BAR))
 	var text := trap_describe()
 	var right_w := PixelFont.text_width(text[1]) + 6
 	PixelFont.draw_text(self, info.position + Vector2(2, 1), ResearchPanel.fit_text(text[0], int(info.size.x - right_w - 4)),

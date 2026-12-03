@@ -285,7 +285,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var view := _view()
-	draw_rect(Hud.backdrop_rect(view), Color(Palette.SHADOW, 0.85))
+	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
 	PixelFont.draw_centered(self, Rect2(0, 5, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
 	draw_rect(Rect2(floorf(view.x / 2.0) - 20, 15, 40, 1), Palette.WOOD[2])
 	var list := Rect2(0, LIST_TOP, view.x, list_bottom(view) - LIST_TOP)

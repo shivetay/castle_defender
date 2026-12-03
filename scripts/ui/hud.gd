@@ -892,6 +892,6 @@ static func backdrop_rect(view: Vector2) -> Rect2:
 	return Rect2(0, 0, view.x, view.y - BAR_H)
 
 
-## Przycisk z desek (nakładka na PixelUi.button dla paneli, które jeszcze nie przeszły na zestaw).
+## Przycisk paneli i okienek w ramce epoki motywu (PixelUi.framed_button, PixelUi.theme_age, #673).
 static func paint_button(ci: CanvasItem, r: Rect2, label: String, active: bool, disabled: bool) -> void:
-	PixelUi.button(ci, r, label, active, disabled)
+	PixelUi.framed_button(ci, r, label, PixelUi.theme_age, active, disabled)

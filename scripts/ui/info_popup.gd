@@ -81,11 +81,8 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, view), Color(Palette.SHADOW, 0.5))
 	var r := box_rect(view, lines.size())
-	draw_rect(r, Color(Palette.SHADOW, 0.95))
-	CastleView.draw_frame(self, Rect2i(r), Palette.WOOD[2])
-	PixelFont.draw_text(self, r.position + Vector2(PAD, PAD), title, Palette.INK)
+	PixelUi.popup(self, view, r, title)
 	for i in lines.size():
 		PixelFont.draw_text(self, r.position + Vector2(PAD, PAD + 10 + i * PixelFont.LINE), lines[i], Palette.WOOD[3])
 	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),

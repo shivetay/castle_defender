@@ -115,7 +115,7 @@ static func badge_text_pos(r: Rect2) -> Vector2:
 
 ## Rysuje wskaźnik siły: tło, ikonę `icon` (indeks PixelIcons.MENU) i napis.
 static func draw_badge(ci: CanvasItem, r: Rect2, icon: int, text: String) -> void:
-	ci.draw_rect(r, Color(Palette.SHADOW, 0.8))
+	ci.draw_rect(r, Color(Palette.SHADOW, PixelUi.DIM_BAR))
 	PixelIcons.draw_menu(ci, r.position + Vector2(2, 2), icon)
 	PixelFont.draw_text(ci, badge_text_pos(r), text, Palette.INK)
 
@@ -458,19 +458,19 @@ func _draw() -> void:
 		if not scout_note.is_empty():
 			var sr := scout_rect(content_left, content_right)
 			draw_rect(Rect2(sr.position, Vector2(mini(PixelFont.text_width(scout_note) + 4, int(sr.size.x)), sr.size.y)),
-					Color(Palette.SHADOW, 0.8))
+					Color(Palette.SHADOW, PixelUi.DIM_BAR))
 			PixelFont.draw_text(self, sr.position + Vector2(2, 1), scout_note, Palette.THATCH[2])
 	var o := planner.order()
 	if o != null:
 		var info := info_rect(view, content_left, content_right)
-		draw_rect(info, Color(Palette.SHADOW, 0.8))
+		draw_rect(info, Color(Palette.SHADOW, PixelUi.DIM_BAR))
 		var text := AttackPlanner.describe(o)
 		PixelFont.draw_text(self, info.position + Vector2(2, 1), "%d. %s" % [o.squad, text[0]], Palette.INK)
 		PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1, text[1], Palette.THATCH[2])
 	if capacity_visible():
 		var cap := capacity_rect(view, content_left, content_right)
 		var cap_text := capacity_text(planner.squads)
-		draw_rect(Rect2(cap.position, Vector2(PixelFont.text_width(cap_text) + 4, cap.size.y)), Color(Palette.SHADOW, 0.8))
+		draw_rect(Rect2(cap.position, Vector2(PixelFont.text_width(cap_text) + 4, cap.size.y)), Color(Palette.SHADOW, PixelUi.DIM_BAR))
 		PixelFont.draw_text(self, cap.position + Vector2(2, 1), cap_text, Palette.THATCH[2])
 	for i in planner.squads.size():
 		var sq: Array = planner.squads[i]
@@ -513,7 +513,7 @@ func _draw_picker() -> void:
 		var why := missing_for(m)
 		var chosen := o.manoeuvre == m
 		var col: Color = Palette.WOOD[2] if chosen or _pressed == Target.PICK + row else Palette.WOOD[1]
-		draw_rect(r, col if why.is_empty() else Color(Palette.SHADOW, 0.9))
+		draw_rect(r, col if why.is_empty() else Color(Palette.SHADOW, PixelUi.DIM_PRESSED))
 		if chosen:
 			CastleView.draw_frame(self, Rect2i(r), Palette.INK)
 		var name_col: Color = Palette.INK if why.is_empty() else Palette.WOOD[2]

@@ -344,7 +344,7 @@ func _draw() -> void:
 	if queue == null or recruitment == null:
 		return
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H), Color(Palette.SHADOW, 0.92))
+	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
 	var tabs := tab_rects(content_left, content_right)
 	var counts: Array[int] = [queue.orders.size(), recruitment.orders.size()]
 	for i in tabs.size():

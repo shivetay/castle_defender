@@ -20,10 +20,12 @@ event-driven HUDs) live in `game-ui-ux`; Control-node API in `godot-ui-control`.
 1. **Read the decisions.** `docs/castle-defender-vault/Interfejs.md` and the UI ADRs it links
    (`ADR/0063-pixel-ui-kit-i-ramki-epok.md` and later). Done when you know where the element
    lives (top bar, right column, corner, card, full-screen panel) and which thumb reaches it.
-2. **Find the kit.** Draw with the shared UI functions (`PixelUi` once it exists, until then
-   `Hud.paint_button`, `Hud.backdrop_rect`, `CastleView.draw_frame`). Add a new primitive to the
-   kit instead of drawing a one-off frame in a panel. Done when your element calls the kit for
-   every frame, button, badge and backdrop.
+2. **Find the kit.** Draw with `PixelUi` (`scripts/gfx/pixel_ui.gd`): `framed_button`,
+   `framed_icon_button`, `panel`, `ribbon`, `popup`, `screen_backdrop`, `divider`, `count_badge`,
+   `alert_dot`, and the `DIM_*` tokens. Panels without their own age field take the material from
+   `PixelUi.theme_age`; `Hud.paint_button` is the panels' shortcut to `framed_button`. Add a new
+   primitive to the kit instead of drawing a one-off frame in a panel. Done when your element calls
+   the kit for every frame, button, badge and backdrop.
 3. **Mock it up before code** for any visible change. Render a 320×180 mock-up at 4× with
    nearest-neighbour from `Palette` colours (a short Python/PIL script in the scratchpad, never
    committed) and show it to the owner over the real castle screenshot or terrain colours. Done
