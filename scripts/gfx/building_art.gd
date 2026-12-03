@@ -87,8 +87,8 @@ static func _lean_dir(lean: int) -> Vector2i:
 	return Vector2i.ZERO
 
 
-## Najwyższy poziom, który ma własny rysunek budynku (poza Dworem): III.5. Poziomy epoki IV rysują się
-## jak III.5, dopóki #610 nie da im własnych rysunków.
+## Najwyższy poziom, który ma własny układ rysunku (poza Dworem): III.5. Poziomy epoki IV mają układ III.5, ale
+## w materiałach epoki IV (#667, ADR 0071): chłodny kamień, łupek i ceglane proporce; jeden rysunek na całą epokę.
 const LAST_DRAWN_LEVEL := 15
 
 
@@ -106,12 +106,13 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		_apply_state(img, kind, state, mask, level)
 		_outline_and_light(img)
 		return img
-	# epoka IV (#607, ADR 0060): do rysunków z #610 budynki od poziomu 16 wyglądają jak na III.5; Dwór ma własny rysunek
+	# epoka materiałów (#667, ADR 0071) liczy się przed przycięciem: w epoce IV układ III.5 w materiałach epoki IV
+	var age := Ages.of_level(level)
+	var state_level := level
 	if kind != BuildingTypes.Kind.MANOR:
 		level = mini(level, LAST_DRAWN_LEVEL)
 	var lv := clampi(level, 1, BuildingTypes.MAX_LEVEL)
 	# epoka II (#34) i III (#104): budynek z poziomu 5 epoki I, a na nim znaki epoki (Dwór ma własny rysunek)
-	var age := Ages.of_level(level)
 	var ln := lean if can_lean(kind) else Lean.NONE
 	# przy murze z prawej: rysunek jak przy murze z lewej, odbity w poziomie
 	var mirror := ln == Lean.EAST
@@ -119,8 +120,8 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		ln = Lean.WEST
 	if AgeIiiBuildingArt.draws(kind, level):
 		# kamienne budowle epoki III (#103, ADR 0026): własny rysunek na każdym poziomie 11–15
-		AgeIiiBuildingArt.draw(img, kind, Ages.local_level(level), mask, v, state)
-		_apply_state(img, kind, state, mask, level)
+		AgeIiiBuildingArt.draw(img, kind, Ages.local_level(level), mask, v, state, age)
+		_apply_state(img, kind, state, mask, state_level)
 		if has_outline(kind):
 			_outline_and_light(img)
 		return img
@@ -138,12 +139,8 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		BuildingTypes.Kind.LUMBER_HUT:
 			_draw_hut(img, lv, ln, mirror)
 		BuildingTypes.Kind.MANOR:
-			if age >= 3:
-				_draw_manor_age_iv(img, Ages.local_level(level))
-			elif age >= 2:
-				_draw_manor_age_iii(img, Ages.local_level(level))
-			elif age == 1:
-				_draw_manor_age_ii(img, Ages.local_level(level))
+			if age >= 1:
+				_draw_manor_age(img, Ages.local_level(level), age)
 			else:
 				_draw_manor(img, lv)
 		BuildingTypes.Kind.FLAX_FIELD:
@@ -167,15 +164,15 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		BuildingTypes.Kind.MILL:
 			# w epoce III Młyn z poziomu II.5 z proporcem epoki III (#436)
 			if age >= 2:
-				AgeIiBuildingArt.draw_mill(img, BuildingTypes.MAX_LEVEL, Palette.FLAG_ACCENTS[age])
+				AgeIiBuildingArt.draw_mill(img, BuildingTypes.MAX_LEVEL, age_flag(age))
 			else:
 				AgeIiBuildingArt.draw_mill(img, Ages.local_level(level))
 		BuildingTypes.Kind.MARKET:
-			MvpBuildingArt.draw_market(img)
+			MvpBuildingArt.draw_market(img, age_flag(age))
 		BuildingTypes.Kind.CHAPEL:
-			# Kapliczka w epoce I, od poziomu 6 Kaplica (#391); w epoce III Kaplica z poziomu II.5
+			# Kapliczka w epoce I, od poziomu 6 Kaplica (#391); w epoce III Kaplica z poziomu II.5 (z proporcem epoki II)
 			if age >= 1:
-				AgeIiBuildingArt.draw_chapel(img, Ages.local_level(level) if age == 1 else BuildingTypes.MAX_LEVEL)
+				AgeIiBuildingArt.draw_chapel(img, Ages.local_level(level) if age == 1 else BuildingTypes.MAX_LEVEL, age_flag(1))
 			else:
 				AgeIiBuildingArt.draw_wayside_shrine(img, lv)
 		_:
@@ -185,15 +182,56 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		img.flip_x()
 	# Kaplica (#391) ma znaki epoki we własnym rysunku (proporzec), a jej kratka 1×1 nie zmieści podmurówki
 	if age > 0 and kind != BuildingTypes.Kind.MANOR and kind != BuildingTypes.Kind.CHAPEL:
-		_age_ii_marks(img, kind, Palette.FLAG_ACCENTS[age])
+		_age_ii_marks(img, kind, age)
 	# poziom tylko dla Kaplicy (#391, gruz z kamienia); reszta jak dotąd, bez zmian w gruzie umocnień
-	_apply_state(img, kind, state, mask, level if kind == BuildingTypes.Kind.CHAPEL else 0)
+	_apply_state(img, kind, state, mask, state_level if kind == BuildingTypes.Kind.CHAPEL else 0)
 	if has_outline(kind):
-		# budynki rysowane od nowa w #667 mają chłodny obrys budynków, reszta (MVP, Dwory epok II–IV) dawny cień
-		var new_art := not has_own_art(kind) and not (kind == BuildingTypes.Kind.MANOR and age > 0) \
-				and kind != BuildingTypes.Kind.FLAX_FIELD
-		_outline_and_light(img, Palette.BUILDING_OUTLINE if new_art else Palette.SHADOW)
+		_outline_and_light(img)
 	return img
+
+
+# --- Materiały epok (#667, ADR 0071) ---------------------------------------------------------
+
+## Kamień budowli epoki `age`: II ciemny kamień podmurówki, III lekko szary wapień, IV chłodny ciemny kamień;
+## w epoce I kamień budynków (MASONRY). Rampy 4 tonów (ciemny → jasny).
+static func age_stone(age: int) -> Array[Color]:
+	match age:
+		1:
+			return Palette.STONE_DARK
+		2:
+			return Palette.LIMESTONE_DARK
+		3:
+			return Palette.STONE_COLD
+	return Palette.MASONRY
+
+
+## Dach budowli typowych dla epoki `age`: II gont, III ciemna dachówka, IV łupek; w epoce I strzecha.
+static func age_roof(age: int) -> Array[Color]:
+	match age:
+		1:
+			return Palette.ROOF_GONT
+		2:
+			return Palette.ROOF_TILE_DARK
+		3:
+			return Palette.ROOF_SLATE
+	return Palette.ROOF_THATCH
+
+
+## Faktura dachu epoki (HouseKit.Tex): gont, dachówka albo łupek; w epoce I strzecha.
+static func age_roof_tex(age: int) -> int:
+	match age:
+		1:
+			return HouseKit.Tex.SHINGLE
+		2:
+			return HouseKit.Tex.TILE
+		3:
+			return HouseKit.Tex.SLATE
+	return HouseKit.Tex.THATCH
+
+
+## Kolor proporców na budynkach epoki `age` (Palette.BUILDING_FLAGS; w epoce III przygaszony).
+static func age_flag(age: int) -> Color:
+	return Palette.BUILDING_FLAGS[clampi(age, 0, Palette.BUILDING_FLAGS.size() - 1)]
 
 
 # --- Autotiling umocnień -------------------------------------------------------------------
@@ -267,25 +305,28 @@ static func _breach_pixel(img: Image, kind: int, x: int, y: int) -> void:
 	if (x + y) % 2 == 0:
 		img.set_pixel(x, y, Color(Palette.SHADOW, 0.0))
 	else:
-		img.set_pixel(x, y, Palette.EARTH[0] if kind == BuildingTypes.Kind.RAMPART else Palette.TIMBER[0])
+		img.set_pixel(x, y, Palette.YARD[0] if kind == BuildingTypes.Kind.RAMPART else Palette.TIMBER[0])
 
 
-## Wał ziemny z góry: nasyp z jasnym zboczem od północy i zachodu, ciemnym od południa i wschodu.
-## Poziomy: 1 goła ziemia, 2 darń na koronie, 3 z suchą fosą wokół, 4 z palikami na koronie,
-## 5 z płotem na koronie.
+## Wał ziemny z góry (#667): nasyp z jasnym zboczem od północy i zachodu, ciemnym od południa i wschodu, a pod
+## odcinkiem odsłoniętym od południa 1 px ciemnego lica nasypu. Darń z rampy podłoża (Palette.TERRAIN_GRASS), ziemia
+## z rampy podwórza (Palette.YARD). Lico i fosa liczą się z kształtu linii z ramionami sąsiadów (_on_line), więc
+## 16 wariantów autotilingu łączy się bez szpar. Poziomy: 1 goła ziemia, 2 darń na koronie, 3 z suchą fosą wokół,
+## 4 z palikami na koronie, 5 z płotem na koronie.
 static func _draw_rampart(img: Image, level: int, mask: int, state: int) -> void:
 	var kind := BuildingTypes.Kind.RAMPART
 	var t := wall_thickness(kind)
 	var f := wall_shape(mask, t)
-	if level >= 3:
-		# sucha fosa: piksel ziemi stykający się z wałem (także z ramieniem sąsiada)
-		for y in CELL:
-			for x in CELL:
-				if _on(f, x, y):
-					continue
-				if _on_line(f, mask, t, x, y - 1) or _on_line(f, mask, t, x, y + 1) \
-						or _on_line(f, mask, t, x - 1, y) or _on_line(f, mask, t, x + 1, y):
-					PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[0], Palette.SHADOW))
+	for y in CELL:
+		for x in CELL:
+			if _on(f, x, y):
+				continue
+			if _on_line(f, mask, t, x, y - 1):
+				# lico nasypu od południa
+				PixelCanvas.px(img, x, y, Palette.YARD[0] if (x >> 1) % 2 == 0 else Palette.TERRAIN_PATH[1])
+			elif level >= 3 and (_on_line(f, mask, t, x, y + 1) or _on_line(f, mask, t, x - 1, y) \
+					or _on_line(f, mask, t, x + 1, y) or _on_line(f, mask, t, x, y - 2)):
+				PixelCanvas.px(img, x, y, Palette.TERRAIN_PATH[0])  # sucha fosa przy wale (od południa za licem)
 	var grass := level >= 2
 	for y in CELL:
 		for x in CELL:
@@ -294,14 +335,14 @@ static func _draw_rampart(img: Image, level: int, mask: int, state: int) -> void
 			var e := _edge(f, mask, t, x, y)
 			var col: Color
 			if e < 0:
-				col = Palette.GRASS[3] if grass else Palette.EARTH[3]
+				col = Palette.TERRAIN_GRASS[6] if grass else Palette.YARD[2]
 			elif e > 0:
-				col = Palette.EARTH[1]
+				col = Palette.TERRAIN_GRASS[2] if grass else Palette.YARD[0]
 			else:
-				col = PixelCanvas.dither(x, y, Palette.GRASS[2], Palette.GRASS[3]) if grass \
-						else PixelCanvas.dither(x, y, Palette.EARTH[3], Palette.EARTH[2])
+				col = MvpBuildingArt._clump(Palette.TERRAIN_GRASS, 4, x, y, 401, 4) if grass \
+						else MvpBuildingArt._clump(Palette.YARD, 1, x, y, 403, 4)
 				if level == 4 and (x + y) % 3 == 0:
-					col = Palette.TIMBER[2]  # paliki na koronie
+					col = Palette.TIMBER[3]  # paliki na koronie
 				elif level == 5:
 					col = Palette.TIMBER[3] if (x + y) % 3 == 0 else Palette.TIMBER[1]  # płot
 			PixelCanvas.px(img, x, y, col)
@@ -667,158 +708,88 @@ static func _draw_manor(img: Image, level: int) -> void:
 			PixelCanvas.rect(img, Rect2i(x, body.end.y + 2, 2, 2), Palette.ACCENT)
 
 
-## Dwór epoki II (#34, #81): dach z gontu na kamiennej podmurówce, a każdy poziom wygląda inaczej.
-## Poziomy: 1 mniejszy dwór z kominem i jednym proporcem, 2 dłuższy korpus, 3 daszek nad wejściem
-## i tarcze pana pod okapem, 4 drugi proporzec i kamienne narożniki, 5 kamienna wieżyczka w rogu
-## i drugi komin.
-static func _draw_manor_age_ii(img: Image, level: int) -> void:
-	var body := Rect2i(2, 2, 12, 9) if level < 2 else Rect2i(1, 1, 14, 10)
-	PixelCanvas.roof_gable(img, body, true, Palette.SHINGLE, Palette.WOOD[0], 15)
-	PixelCanvas.chimney(img, chimney_at(body))
-	if level >= 5:
-		PixelCanvas.chimney(img, Vector2i(body.position.x + 5, chimney_at(body).y))
-	for x in range(body.position.x, body.end.x):
-		for y in range(body.end.y, body.end.y + 2):
-			PixelCanvas.px(img, x, y, Palette.STONE[2] if (x + y * 3) % 4 == 0 else Palette.STONE[1])
-		PixelCanvas.px(img, x, body.end.y + 1, Palette.STONE[0] if x % 3 == 0 else Palette.STONE[1])
-	if level >= 4:
-		# kamienne narożniki: ciosy na rogach korpusu
-		for x: int in [body.position.x, body.end.x - 1]:
-			for y in range(body.position.y + 1, body.end.y, 2):
-				PixelCanvas.px(img, x, y, Palette.STONE[2])
-	if level >= 3:
-		PixelCanvas.roof_gable(img, Rect2i(6, body.end.y, 4, 3), false, Palette.SHINGLE, Palette.WOOD[1], 16)
-		for x: int in [3, 11]:
-			PixelCanvas.rect(img, Rect2i(x, body.end.y, 2, 2), Palette.AGE_II_ACCENT)
-	@warning_ignore("integer_division")
-	var ridge_y := body.position.y + body.size.y / 2
-	PixelCanvas.pennant(img, Vector2i(body.position.x + 1, ridge_y), Palette.AGE_II_ACCENT)
-	if level >= 4:
-		PixelCanvas.pennant(img, Vector2i(body.end.x - 5, ridge_y), Palette.AGE_II_ACCENT)
-	if level >= 5:
-		# wieżyczka w północno-wschodnim rogu: kamienny trzon z dachem namiotowym z gontu
-		var turret := Rect2i(body.end.x - 5, 0, 5, 5)
-		_ring(img, turret, Palette.STONE[0], Palette.STONE[2])
-		PixelCanvas.roof_hip(img, turret.grow(-1), Palette.SHINGLE, Palette.AGE_II_ACCENT)
-
-
-## Dwór epoki III (#104, ADR 0022): murowany z wapienia pod ciemnoczerwoną dachówką, z ciemnoczerwonymi
-## proporcami. Każdy poziom wygląda inaczej. Poziomy: 1 murowany dwór z kominem i proporcem, 2 dłuższy
-## korpus i okna w murze, 3 ganek pod dachówką i tarcze pana pod okapem, 4 wieżyczka w północno-wschodnim
-## rogu i drugi proporzec, 5 druga wieżyczka od zachodu i blanki na murze.
-static func _draw_manor_age_iii(img: Image, level: int) -> void:
-	var body := Rect2i(2, 3, 12, 8) if level < 2 else Rect2i(1, 2, 14, 9)
-	PixelCanvas.roof_gable(img, body, true, Palette.ROOF_TILE_RED, Palette.LIMESTONE[0], 17)
-	PixelCanvas.chimney(img, chimney_at(body))
-	# mur od frontu: wapienne ciosy, ciemniejsza spoina co drugi rząd, najniżej cokół
-	for x in range(body.position.x, body.end.x):
-		for y in range(body.end.y, body.end.y + 3):
-			var col := Palette.LIMESTONE[2]
-			if y == body.end.y + 2:
-				col = Palette.LIMESTONE[0]
-			elif (x + (y - body.end.y) * 2) % 4 == 0:
-				col = Palette.LIMESTONE[1]
-			elif PixelCanvas.hash2(x, y, 104) % 5 == 0:
-				col = Palette.LIMESTONE[3]
-			PixelCanvas.px(img, x, y, col)
-	if level >= 5:
-		# blanki: co drugi piksel nad murem jasny ząb
-		for x in range(body.position.x, body.end.x, 2):
-			PixelCanvas.px(img, x, body.end.y, Palette.LIMESTONE[3])
-	if level >= 2:
-		# okna w murze
-		for x: int in [body.position.x + 2, body.end.x - 3]:
-			PixelCanvas.px(img, x, body.end.y + 1, Palette.SHADOW)
-	if level >= 3:
-		PixelCanvas.roof_gable(img, Rect2i(6, body.end.y, 4, 3), false, Palette.ROOF_TILE_RED, Palette.LIMESTONE[0], 18)
-		for x: int in [3, 11]:
-			PixelCanvas.rect(img, Rect2i(x, body.end.y, 2, 2), Palette.AGE_III_ACCENT)
+## Dwór epok II–IV (#34, #81, #104, #607; #667, ADR 0071): czterospadowy dach w materiale epoki (II gont, III ciemna
+## dachówka, IV łupek) nad ścianą od frontu (II drewno na kamiennej podmurówce, III 3 rzędy wapienia, IV 4 rzędy
+## chłodnego kamienia: niższy, grubszy zamek), z drzwiami, świecącymi oknami i proporcami epoki. Bez podwórza.
+## Poziomy w epoce: 1 dwór z kominem i proporcem, 2 dłuższy korpus i drugie okno, 3 ganek pod dachem epoki i tarcze pana
+## przy wejściu, 4 wieżyczka w północno-wschodnim rogu i drugi proporzec, 5 druga wieżyczka od zachodu i blanki nad
+## frontem. W epoce IV wieżyczki są przysadziste, ze strzelnicą na działa.
+static func _draw_manor_age(img: Image, level: int, age: int) -> void:
+	var stone := age_stone(age)
+	var roof := age_roof(age)
+	var tex := age_roof_tex(age)
+	var flag := age_flag(age)
+	var rows := age + 1  # rzędy ściany od frontu: II 2 (+ podmurówka), III 3, IV 4
+	var h := 9 - (rows - 2)
+	var body := Rect2i(2, 2, 12, h) if level < 2 else Rect2i(1, 1, 14, h + 1)
+	HouseKit.roof(img, body, HouseKit.Roof.HIP, roof, tex, false, 13 + age)
+	var fx := body.position.x + 1
+	var fw := body.size.x - 2
+	if age == 1:
+		# drewniana ściana na podmurówce z ciosów
+		HouseKit.facade(img, fx, body.end.y, fw, [] as Array[int], [] as Array[int], HouseKit.house_wall())
+		HouseKit.stone_front(img, fx, body.end.y + 2, fw, 1, stone, 80)
+		PixelCanvas.rect(img, Rect2i(fx, body.end.y + 2, fw, 1), stone[1])
+		rows = 3
 	else:
-		PixelCanvas.px(img, 7, body.end.y + 1, Palette.WOOD[0])
-		PixelCanvas.px(img, 8, body.end.y + 1, Palette.WOOD[0])
-	@warning_ignore("integer_division")
-	var ridge_y := body.position.y + body.size.y / 2
-	PixelCanvas.pennant(img, Vector2i(body.position.x + 1, ridge_y), Palette.AGE_III_ACCENT)
-	if level >= 4:
-		PixelCanvas.pennant(img, Vector2i(body.end.x - 9, ridge_y), Palette.AGE_III_ACCENT)
-		# wieżyczka w północno-wschodnim rogu: wapienny trzon z dachem namiotowym z dachówki
-		var turret := Rect2i(body.end.x - 5, 0, 5, 5)
-		_ring(img, turret, Palette.LIMESTONE[0], Palette.LIMESTONE[2])
-		PixelCanvas.roof_hip(img, turret.grow(-1), Palette.ROOF_TILE_RED, Palette.AGE_III_ACCENT)
-	if level >= 5:
-		var west := Rect2i(0, 0, 5, 5)
-		_ring(img, west, Palette.LIMESTONE[0], Palette.LIMESTONE[2])
-		PixelCanvas.roof_hip(img, west.grow(-1), Palette.ROOF_TILE_RED, Palette.AGE_III_ACCENT)
-
-
-## Dwór epoki IV (#607, ADR 0060): zamek późnogotycki, niższy i grubszy niż w epoce III. Chłodny szary kamień
-## pod łupkowym dachem, ceglane proporce. Mur od frontu ma 4 rzędy ciosów zamiast 3, a wieżyczki są przysadziste
-## i mają strzelnice na działa. Poziomy: 1 kamienny dwór z kominem i proporcem, 2 dłuższy korpus i okna,
-## 3 ganek pod łupkiem i ceglane tarcze pana, 4 przysadzista wieżyczka w północno-wschodnim rogu i drugi proporzec,
-## 5 druga wieżyczka od zachodu, blanki i strzelnice w murze.
-static func _draw_manor_age_iv(img: Image, level: int) -> void:
-	var body := Rect2i(2, 3, 12, 7) if level < 2 else Rect2i(1, 2, 14, 8)
-	PixelCanvas.roof_gable(img, body, true, Palette.SLATE, Palette.GREY_STONE[0], 19)
-	PixelCanvas.chimney(img, chimney_at(body))
-	# gruby mur od frontu: szare ciosy w 4 rzędach, ciemniejsza spoina na zakładkę, najniżej cokół
-	for x in range(body.position.x, body.end.x):
-		for y in range(body.end.y, body.end.y + 4):
-			var col := Palette.GREY_STONE[2]
-			if y == body.end.y + 3:
-				col = Palette.GREY_STONE[0]
-			elif (x + (y - body.end.y) * 2) % 4 == 0:
-				col = Palette.GREY_STONE[1]
-			elif PixelCanvas.hash2(x, y, 607) % 5 == 0:
-				col = Palette.GREY_STONE[3]
-			PixelCanvas.px(img, x, y, col)
-	if level >= 5:
-		# blanki nad murem i strzelnice na działa w drugim rzędzie
-		for x in range(body.position.x, body.end.x, 2):
-			PixelCanvas.px(img, x, body.end.y, Palette.GREY_STONE[3])
-		for x: int in [body.position.x + 1, body.end.x - 2]:
-			PixelCanvas.px(img, x, body.end.y + 2, Palette.SHADOW)
+		HouseKit.stone_front(img, fx, body.end.y, fw, rows, stone, 80 + age)
+	var front_y := body.end.y
+	var cx := body.position.x + body.size.x / 2 - 1
+	PixelCanvas.rect(img, Rect2i(cx, front_y + rows - 2, 2, 2), Palette.TIMBER[0])  # drzwi
+	var windows: Array[int] = [fx + 2]
 	if level >= 2:
-		# okna w murze
-		for x: int in [body.position.x + 3, body.end.x - 4]:
-			PixelCanvas.px(img, x, body.end.y + 1, Palette.SHADOW)
-	if level >= 3:
-		PixelCanvas.roof_gable(img, Rect2i(6, body.end.y, 4, 3), false, Palette.SLATE, Palette.GREY_STONE[0], 20)
-		for x: int in [3, 11]:
-			PixelCanvas.rect(img, Rect2i(x, body.end.y + 1, 2, 2), Palette.AGE_IV_ACCENT)
-	else:
-		PixelCanvas.px(img, 7, body.end.y + 2, Palette.WOOD[0])
-		PixelCanvas.px(img, 8, body.end.y + 2, Palette.WOOD[0])
-	@warning_ignore("integer_division")
-	var ridge_y := body.position.y + body.size.y / 2
-	PixelCanvas.pennant(img, Vector2i(body.position.x + 1, ridge_y), Palette.AGE_IV_ACCENT)
-	if level >= 4:
-		PixelCanvas.pennant(img, Vector2i(body.end.x - 9, ridge_y), Palette.AGE_IV_ACCENT)
-		# przysadzista wieżyczka w północno-wschodnim rogu: szeroki trzon, niski dach z łupku, strzelnica
-		var turret := Rect2i(body.end.x - 6, 0, 6, 5)
-		_ring(img, turret, Palette.GREY_STONE[0], Palette.GREY_STONE[2])
-		PixelCanvas.roof_hip(img, turret.grow(-1), Palette.SLATE, Palette.AGE_IV_ACCENT)
-		PixelCanvas.px(img, turret.end.x - 1, turret.end.y - 2, Palette.SHADOW)
+		windows = [fx + 3, fx + fw - 4]
+	for x in windows:
+		PixelCanvas.px(img, x, front_y + 1, Palette.WINDOW_GLOW[2])
+		if rows > 2:
+			PixelCanvas.px(img, x, front_y + 2, Palette.WINDOW_GLOW[1])
+	HouseKit.chimney(img, chimney_at(body))
 	if level >= 5:
-		var west := Rect2i(0, 0, 6, 5)
-		_ring(img, west, Palette.GREY_STONE[0], Palette.GREY_STONE[2])
-		PixelCanvas.roof_hip(img, west.grow(-1), Palette.SLATE, Palette.AGE_IV_ACCENT)
-		PixelCanvas.px(img, west.position.x, west.end.y - 2, Palette.SHADOW)
+		# blanki nad frontem: co drugi piksel jasny ząb
+		for x in range(fx, fx + fw, 2):
+			PixelCanvas.px(img, x, front_y, stone[3])
+	if level >= 3:
+		var porch := Rect2i(cx - 2, front_y - 2, 6, 4)
+		HouseKit.roof(img, porch, HouseKit.Roof.GABLE_NS, roof, tex, false, 16 + age)
+		for x: int in [fx, fx + fw - 2]:
+			PixelCanvas.rect(img, Rect2i(x, front_y + rows - 2, 2, 2), flag)  # tarcze pana
+	var ridge_y := body.position.y + body.size.y / 2
+	PixelCanvas.pennant(img, Vector2i(body.position.x + 1, ridge_y - 1), flag)
+	var tw := 6 if age >= 3 else 5
+	if level >= 4:
+		# 1 px przerwy od pierwszego proporca, żeby oba łopotały osobno (BuildingTextures.find_flags)
+		PixelCanvas.pennant(img, Vector2i(maxi(body.position.x + 5, body.end.x - tw - 5), ridge_y - 1), flag)
+		_turret(img, Rect2i(body.end.x - tw, 0, tw, 5), age)
+	if level >= 5:
+		_turret(img, Rect2i(0, 0, tw, 5), age)
 
 
-## Znaki epoki II (#34) na budynku z poziomu 5: kamienna podmurówka pod sylwetką budynków z obrysem
-## (dolny piksel każdej kolumny) i proporzec epoki (`accent`) na wieży. W epoce III (#104) ten sam znak
-## z ciemnoczerwonym proporcem; pełne rysunki budynków epoki III są w #103. Wał, palisada, brama i fosa
-## łączą się z sąsiadami, więc zostają bez zmian.
-static func _age_ii_marks(img: Image, kind: int, accent: Color) -> void:
+## Wieżyczka Dworu z góry: kamienny trzon (koło ze ściętymi rogami) i dach namiotowy epoki ze szczytem w kolorze
+## proporców; w epoce IV ze strzelnicą na działa od południa.
+static func _turret(img: Image, r: Rect2i, age: int) -> void:
+	var stone := age_stone(age)
+	_ring(img, r, stone[0], stone[2])
+	var roof := age_roof(age)
+	PixelCanvas.roof_hip(img, r.grow(-1), [roof[1], roof[2], roof[3]], age_flag(age))
+	if age >= 3:
+		PixelCanvas.px(img, r.end.x - 2, r.end.y - 1, Palette.BUILDING_OUTLINE)
+
+
+## Znaki epoki (#34, #104; #667, ADR 0071) na budynku z poziomu 5 epoki I: kamienna podmurówka w kamieniu epoki
+## (age_stone) pod sylwetką budynków z obrysem (dolny piksel każdej kolumny) i proporzec epoki (age_flag) na wieży.
+## Warsztaty epoki I zostają przy dachu według rodzaju. Wał, palisada, brama i fosa łączą się z sąsiadami, więc
+## zostają bez zmian.
+static func _age_ii_marks(img: Image, kind: int, age: int) -> void:
 	if kind == BuildingTypes.Kind.TOWER or kind == BuildingTypes.Kind.KEEP:
-		PixelCanvas.pennant(img, Vector2i(2, 1), accent)
+		PixelCanvas.pennant(img, Vector2i(2, 1), age_flag(age))
 		return
 	if not has_outline(kind):
 		return
+	var stone := age_stone(age)
 	for x in img.get_width():
 		for y in range(img.get_height() - 1, -1, -1):
 			if _opaque(img, x, y):
-				PixelCanvas.px(img, x, y, Palette.STONE[0] if x % 3 == 0 else Palette.STONE[1])
+				PixelCanvas.px(img, x, y, stone[0] if x % 3 == 0 else stone[1])
 				break
 
 
@@ -884,9 +855,18 @@ static func _parts(shape: int, e: Rect2i) -> Array[Array]:
 	return [[e, R.GABLE_EW]]
 
 
-## Czy budynek ma podwórze z ubitej ziemi (#667): wytwórcy z rekwizytem epoki I i stajnia, od poziomu 1.
+## Budynki z własnym rysunkiem (has_own_art), które stoją na podwórzu (#667): Studnia i Kamieniołom z ciosami.
+## Od #667 (ADR 0071) także Młyn ze stosem worków i Rusznikarnia z hakownicami; wytwórcy epoki III przez PRODUCER_KINDS.
+const YARD_OWN_ART: Array[int] = [BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MILL,
+		BuildingTypes.Kind.GUNSMITH]
+
+
+## Czy budynek ma podwórze z ubitej ziemi (#667): wytwórcy z rekwizytem epoki I i stajnia, od poziomu 1, a z budynków
+## MVP Studnia i Kamieniołom (YARD_OWN_ART).
 ## Dwór, wieże, gospodarka, wojsko poza stajnią i kamienne budowle epoki III podwórza nie mają.
 static func has_yard(kind: int, level: int) -> bool:
+	if level >= 1 and (kind in YARD_OWN_ART or AgeIiiBuildingArt.PRODUCER_KINDS.has(kind)):
+		return true
 	if level <= 0 or has_own_art(kind) or AgeIiiBuildingArt.draws(kind, level):
 		return false
 	return BuildingTypes.category(kind) == BuildingTypes.Category.PRODUCERS or kind == BuildingTypes.Kind.STABLE
@@ -899,9 +879,16 @@ static func yard_image(kind: int, level: int, cells: Vector2i = Vector2i.ZERO) -
 	var sz := image_size(kind, false, cells)
 	var img := Image.create(sz.x, sz.y, false, Image.FORMAT_RGBA8)
 	if has_yard(kind, mini(level, LAST_DRAWN_LEVEL)):
-		var top := sz.y / 2 - 2
-		HouseKit.yard(img, Rect2i(0, top, sz.x, sz.y - top), 61 + kind)
+		HouseKit.yard(img, yard_rect(kind, sz), 61 + kind)
 	return img
+
+
+## Prostokąt podwórza w obrazie `sz`: przednia część kratek, a wokół Studni całe kratki.
+static func yard_rect(kind: int, sz: Vector2i) -> Rect2i:
+	if kind == BuildingTypes.Kind.WELL:
+		return Rect2i(Vector2i.ZERO, sz)
+	var top := sz.y / 2 - 2
+	return Rect2i(0, top, sz.x, sz.y - top)
 
 
 ## Warsztat (2×2; Koszary 3×3, reszta wojska i Magazyn 3×2, #340). Dach i jego faktura według kategorii
@@ -1140,37 +1127,26 @@ static func _draw_watchtower(img: Image) -> void:
 			PixelCanvas.px(img, 8, y, Palette.TIMBER[3])
 
 
-## Pole lnu (3×2, #122, #340): zaorana ziemia z rzędami lnu. Poziomy: 1 mała grządka z siewkami,
-## 2 całe pole w zielonych rzędach, 3 len kwitnie na niebiesko, 4 snopki na skraju pola,
-## 5 strach na wróble z czerwoną chustą.
+## Pole lnu (3×2, #122, #340): zaorana ziemia z rzędami lnu (#667: bruzdy z ubitej ziemi, len z rampy podłoża, żeby
+## pole nie odcinało się od trawy). Poziomy: 1 mała grządka z siewkami, 2 całe pole w zielonych rzędach, 3 len kwitnie
+## na szaroniebiesko, 4 snopki na skraju pola, 5 strach na wróble z czerwoną chustą.
 static func _draw_flax_field(img: Image, level: int) -> void:
 	var size := img.get_size()
 	var field := Rect2i(1, 1, size.x - 2, size.y - 2) if level >= 2 else Rect2i(3, 4, 8, 7)
-	for y in range(field.position.y, field.end.y):
+	var crop: Array[Color] = [Palette.TERRAIN_GRASS[3], Palette.TERRAIN_GRASS[5], Palette.TERRAIN_GRASS[6]]
+	MvpBuildingArt._field(img, field, crop, 3, 19)
+	for y in range(field.position.y, field.end.y, 3):
 		for x in range(field.position.x, field.end.x):
-			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[2], Palette.EARTH[1]))
-	# rzędy roślin co 3 piksele
-	for y in range(field.position.y + 1, field.end.y, 3):
-		for x in range(field.position.x, field.end.x):
-			if (x + y) % 2 != 0 and level >= 2:
-				continue
-			if level == 1 and x % 2 != 0:
-				continue
-			PixelCanvas.px(img, x, y, Palette.GRASS[3])
-			if level >= 2:
-				PixelCanvas.px(img, x, y + 1, Palette.GRASS[2])
-			if level >= 3 and PixelCanvas.hash2(x, y, 19) % 3 == 0:
-				PixelCanvas.px(img, x, y, Palette.WATER[2])  # niebieski kwiat lnu
+			if level == 1 and (x >> 1) % 2 != 0:
+				PixelCanvas.px(img, x, y, Palette.YARD[0])  # siewki co kilka pikseli
+			elif level >= 3 and PixelCanvas.hash2(x >> 1, y, 21) % 3 == 0:
+				PixelCanvas.px(img, x, y, Palette.TERRAIN_WATER[4])  # kwiat lnu
 	if level >= 4:
 		for sx: int in [2, 5]:
-			PixelCanvas.rect(img, Rect2i(sx, 2, 2, 2), Palette.THATCH[1])
-			PixelCanvas.px(img, sx, 2, Palette.THATCH[2])
+			MvpBuildingArt._sheaf(img, Vector2i(sx, 2))
 	if level == 5:
-		# strach na wróble z góry: krzyż z kapeluszem i chustą
-		var sx := size.x - 6
-		PixelCanvas.rect(img, Rect2i(sx, 5, 5, 1), Palette.WOOD[1])
-		PixelCanvas.rect(img, Rect2i(sx + 1, 4, 3, 3), Palette.THATCH[2])
-		PixelCanvas.rect(img, Rect2i(sx + 2, 7, 1, 2), Palette.ACCENT)
+		# strach na wróble z góry: kapelusz ze słomy, ramiona z żerdzi i chusta
+		HouseKit.stamp(img, Vector2i(size.x - 7, 4), ["..34.", "bb33b", "..AA.", "..b..", "..a.."] as Array[String])
 
 
 # --- Plac budowy -----------------------------------------------------------------------------
@@ -1216,10 +1192,10 @@ static func has_outline(kind: int) -> bool:
 
 
 ## Obrys i światło z lewej góry (#150): przezroczysty piksel przy sylwetce dostaje kolor `outline`
-## (budynki epoki I od #667: Palette.BUILDING_OUTLINE, pozostałe cień),
+## (od #667 wszystkie budynki: Palette.BUILDING_OUTLINE),
 ## a piksel sylwetki odsłonięty od lewej albo od góry rozjaśnia się o stopień w swojej rampie.
 ## Działa na kopii kanału alfa, więc obrys nie liczy się jako sylwetka przy rozjaśnianiu.
-static func _outline_and_light(img: Image, outline: Color = Palette.SHADOW) -> void:
+static func _outline_and_light(img: Image, outline: Color = Palette.BUILDING_OUTLINE) -> void:
 	var w := img.get_width()
 	var h := img.get_height()
 	var data := img.get_data()
@@ -1263,7 +1239,9 @@ static func _lighter_map() -> Dictionary:
 		[Palette.BUILDING_OUTLINE, Palette.TIMBER[0]],
 		[Palette.PLASTER[0], Palette.PLASTER[1]], [Palette.HIDE[0], Palette.HIDE[1]],
 	]
-	for ramp: Array[Color] in [Palette.TIMBER, Palette.ROOF_THATCH, Palette.ROOF_SHINGLE, Palette.ROOF_MANOR, Palette.MASONRY]:
+	for ramp: Array[Color] in [Palette.TIMBER, Palette.ROOF_THATCH, Palette.ROOF_SHINGLE, Palette.ROOF_MANOR, Palette.MASONRY,
+			Palette.YARD, Palette.TERRAIN_GRASS, Palette.ROOF_GONT, Palette.STONE_DARK, Palette.LIMESTONE_DARK,
+			Palette.ROOF_TILE_DARK, Palette.STONE_COLD, Palette.ROOF_SLATE]:
 		for i in ramp.size() - 1:
 			pairs.append([ramp[i], ramp[i + 1]])
 	var out := {}
@@ -1323,7 +1301,7 @@ static func _apply_state(img: Image, kind: int, state: int, mask: int, level: in
 			if BuildingTypes.is_wall_line(kind):
 				_wall_rubble(img, kind, mask, level)
 			else:
-				_building_rubble(img, kind, stone)
+				_building_rubble(img, kind, stone, Ages.of_level(level))
 
 
 static func _opaque(img: Image, x: int, y: int) -> bool:
@@ -1395,15 +1373,16 @@ static func _carve_breach(img: Image, kind: int) -> void:
 				img.set_pixel(x, edge, Palette.SHADOW)
 
 
-## Barwy gruzu: wapień z ziemią dla kamienia epoki III (`stone`), ziemia dla wału, drewno z ziemią dla reszty.
-static func _rubble_color(kind: int, x: int, y: int, stone: bool = false) -> Color:
+## Barwy gruzu: kamień epoki `age` (age_stone) z ziemią dla kamiennych budowli (`stone`), ziemia dla wału, drewno z ziemią
+## dla reszty.
+static func _rubble_color(kind: int, x: int, y: int, stone: bool = false, age: int = 2) -> Color:
 	var h := PixelCanvas.hash2(x, y, 73 + kind)
 	if stone:
-		var rocks: Array[Color] = [Palette.LIMESTONE[0], Palette.LIMESTONE[1], Palette.LIMESTONE[2], Palette.EARTH[1],
-				Palette.SHADOW]
+		var ramp := age_stone(maxi(age, 1))
+		var rocks: Array[Color] = [ramp[0], ramp[1], ramp[2], Palette.YARD[1], Palette.BUILDING_OUTLINE]
 		return rocks[h % rocks.size()]
 	if kind == BuildingTypes.Kind.RAMPART:
-		var earth: Array[Color] = [Palette.EARTH[0], Palette.EARTH[1], Palette.EARTH[2]]
+		var earth: Array[Color] = [Palette.YARD[0], Palette.YARD[1], Palette.YARD[2]]
 		return earth[h % earth.size()]
 	var debris: Array[Color] = [Palette.TIMBER[0], Palette.TIMBER[1], Palette.TIMBER[2], Palette.EARTH[1], Palette.BUILDING_OUTLINE]
 	return debris[h % debris.size()]
@@ -1420,7 +1399,7 @@ static func _wall_rubble(img: Image, kind: int, mask: int, level: int = 0) -> vo
 		for x in CELL:
 			if not _on(f, x, y):
 				continue
-			var col := _rubble_color(kind, x, y, stone)
+			var col := _rubble_color(kind, x, y, stone, Ages.of_level(level))
 			if kind == BuildingTypes.Kind.PALISADE and not stone and PixelCanvas.hash2(x, y, 79 + kind) % 4 == 1:
 				col = Palette.TIMBER[1]
 			PixelCanvas.px(img, x, y, col)
@@ -1439,7 +1418,7 @@ static func _opaque_span(tops: PackedInt32Array) -> Vector2i:
 
 ## Gruz budynku wielokratkowego z góry: rumowisko na zajmowanej części kratek (gęstsze w środku,
 ## na skraju rozrzucone szczątki) i kilka osmalonych belek leżących w poprzek. `stone`: rumowisko z wapienia.
-static func _building_rubble(img: Image, kind: int, stone: bool = false) -> void:
+static func _building_rubble(img: Image, kind: int, stone: bool = false, age: int = 2) -> void:
 	var used := img.get_used_rect()
 	img.fill(Color(Palette.SHADOW, 0.0))
 	if not used.has_area():
@@ -1450,7 +1429,7 @@ static func _building_rubble(img: Image, kind: int, stone: bool = false) -> void
 			var far := absi(x - int(c.x)) * 2 > used.size.x - 3 or absi(y - int(c.y)) * 2 > used.size.y - 3
 			if far and PixelCanvas.hash2(x, y, 71 + kind) % 3 != 0:
 				continue
-			img.set_pixel(x, y, _rubble_color(kind, x, y, stone))
+			img.set_pixel(x, y, _rubble_color(kind, x, y, stone, age))
 	for n in 3:
 		var y := used.position.y + 1 + PixelCanvas.hash2(n, 3, 77 + kind) % maxi(1, used.size.y - 2)
 		var x0 := used.position.x + PixelCanvas.hash2(n, 4, 77 + kind) % maxi(1, used.size.x / 2)
