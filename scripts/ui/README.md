@@ -15,19 +15,19 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `recruit_panel.gd` | Ekran Wojsko / rekrutacja |
 | `attack_panel.gd` / `attack_planner.gd` | Atak i plan manewrów |
 | `defense_panel.gd` | Ustawienia obrony |
-| `target_picker.gd` | Wyprawa: 3 karty celów, gracze z serwera i boty (#24) |
-| `bot_picker.gd` | Pełna lista 20 zamków-botów (#26); Planuj otwiera Skład wyprawy, potem plan (#312, #653) |
+| `target_picker.gd` | Wyprawa: 3 karty celów w ramkach epoki z portretem na tarczy herbowej, gracze z serwera i boty (#24, #673) |
+| `bot_picker.gd` | Pełna lista 20 zamków-botów w panelu epoki z zakładkami epok (#26, #673); Planuj otwiera Skład wyprawy, potem plan (#312, #653) |
 | `army_picker.gd` | Skład wyprawy: gracz zaznacza oddziały do ataku w limitach (#653, #659, ADR 0063) |
-| `result_panel.gd` | Podsumowanie bitwy; po powtórce raport obrony (#29) |
+| `result_panel.gd` | Podsumowanie bitwy w ramce epoki (pasek zniszczeń, kafelki celów, #673); po powtórce raport obrony (#29) |
 | `replay_panel.gd` | Historia obron: 10 ostatnich obron z serwera z nickiem i siłą napastnika, strony i tarcze (#29, #328) |
 | `push_prompt.gd` | Okienko zgody na powiadomienia przy Wyprawie: Tak / Nie teraz (#30) |
 | `defense_notice.gd` | Okienko o nowych atakach po połączeniu: Historia / OK (#328) |
 | `info_popup.gd` / `info_text.gd` | Karty info i teksty |
-| `settings_panel.gd` | Ustawienia (m.in. tryb offline) |
-| `onboarding_panel.gd` | Pierwsze uruchomienie: imię gracza, nazwa zamku, domyślny władca (#228) |
+| `settings_panel.gd` | Ustawienia w okienku epoki z ikonami: język (flagi), dźwięk, samouczek, powiadomienia, konto Google, Discord, Zacznij od nowa; potwierdzenia jako okienka (#177, #673) |
+| `onboarding_panel.gd` | Pierwsze uruchomienie: imię gracza, nazwa zamku, domyślny władca (#228) (okienko w ramce epoki, #673) |
 | `tutorial_hints.gd` / `tutorial_prompt.gd` | Mini-samouczek: podświetlenie kolejnego dotknięcia i pytanie o wyłączenie (#251) |
 | `sync_curtain.gd` / `sync_loader_panel.gd` | Zasłona ładowania przy synchronizacji z serwerem: każdy start z serwerem i przywracanie zamku, bez migania (#316, #502) |
-| `shop_panel.gd` | Sklep w Targu (#408, #577): grupy darmowych ofert (surowiec, pakiet „wóz”, skrócenie budowy), Odbierz, odliczanie, Magazyn pełny, Brak budowy, Brak połączenia |
+| `shop_panel.gd` | Sklep w Targu (#408, #577, #673): „Targ” na wstędze, grupy jako rzędy kart w ramce epoki z nazwą na wstędze; darmowe oferty (surowiec, pakiet „wóz”, skrócenie budowy) z opcjonalną ikoną z panelu admina (ADR 0066), Odbierz, odliczanie, Magazyn pełny, Brak budowy, Brak połączenia |
 | `mail_panel.gd` | Poczta władcy (#411): lista wiadomości, wiadomość z nagrodą i Odbierz, Poczta wymaga połączenia |
 | `ruler_panel.gd` | Widok władcy z portretu: okienko w ramce epoki ze wstęgą z imieniem, portret na tarczy herbowej, perk z badań pod listwą, Poczta i Zamknij w górnych rogach okienka (#32, #658, #673) |
 | `update_panel.gd` | Okno aktualizacji (#336): komunikat o nowej wersji (Aktualizuj / Później) albo ekran blokady (Aktualizuj / Sprawdź ponownie) |

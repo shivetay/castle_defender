@@ -7,6 +7,8 @@ extends Node2D
 ## i łapie każdy dotyk, a zamek nie idzie na serwer (main.gd). Tekst wpisuje się klawiaturą
 ## systemową: dotknięcie pola daje fokus ukrytej kontrolce LineEdit, która odbiera klawiaturę
 ## ekranową Androida, a tekst rysuje PixelFont. Zacznij sprawdza obie nazwy (PlayerProfile).
+## Oba ekrany to okienko w ramce epoki (#673): wstęga z koroną, władcy na kafelkach z herbem (puste z kłódką),
+## pola w wklęsłych ramkach, Wybierz i Zacznij w kolorze proporców, a Wróć (strzała w rogu) wraca do władcy.
 
 signal finished(identity: PlayerProfile.Identity)
 
@@ -18,28 +20,39 @@ enum Target { NONE = -1, PLAYER, CASTLE, START, CHOOSE, CHANGE_RULER, SLOT = 10 
 const TITLE := "Witaj, władco"
 const SUBTITLE := "Nazwij siebie i swój gród"
 const RULER_TITLE := "Wybierz władcę"
-const RULER_SUBTITLE := "Dotknij portretu, by zobaczyć premie"
+## Podpowiedź w miejscu opisu, zanim gracz dotknie portretu.
+const RULER_HINT := "Dotknij portretu, by zobaczyć premie"
 const CHOOSE_LABEL := "Wybierz"
 ## Zapis profilu się nie udał (np. brak miejsca): gracz zostaje na panelu i może spróbować znowu.
 const SAVE_ERROR := "Nie udało się zapisać, spróbuj znowu"
-## Miejsca władców: portrety PortraitArt.SIZE w rzędzie, wyśrodkowane.
-const SLOT_GAP := 10
-const SLOT_Y := 44
-const INFO_Y := 72
 const FIELD_LABELS := {Field.PLAYER: "Imię", Field.CASTLE: "Zamek"}
 const PLACEHOLDER := "dotknij, by wpisać"
 const START_LABEL := "Zacznij"
-## Linia z władcą na ekranie nazw; dotknięcie wraca do wyboru władcy.
-const RULER_LINE := "Władca: %s · zmień"
 
-## Pola: etykieta po lewej, ramka z tekstem po prawej; całość wyśrodkowana (całe piksele).
+## Okienko na środku ekranu, ta sama wielkość na obu ekranach (Wybierz i Zacznij w tym samym miejscu).
+const BOX_SIZE := Vector2(240, 102)
+## Kafelek władcy: panel epoki z tarczą herbową i portretem (jak karty Wyprawy).
+const SLOT_SIZE := Vector2(PortraitArt.SIZE + 12, 38)
+const SLOT_GAP := 6
+const SLOT_Y := 10
+const CREST_INSET := Vector2(PixelUi.PANEL_BORDER, PixelUi.PANEL_BORDER)
+const CREST_SIZE := SLOT_SIZE - 2 * CREST_INSET
+const PORTRAIT_INSET := Vector2(3, 4)
+## Listwa pod kafelkami i opis zaznaczonego władcy (imię, premie) pod nią.
+const RULE_Y := 52
+const INFO_Y := 56
+## Wróć w lewym górnym rogu ekranu nazw (jak podekrany Ustawień).
+const CORNER_SIZE := Vector2(16, 16)
+const CORNER_INSET := 2
+const SUBTITLE_Y := 9
+## Ekran nazw: tarcza z wybranym władcą po lewej, obok etykiety i pola.
 const LABEL_W := 32
 const FIELD_SIZE := Vector2(120, 14)
-const FIELD_Y: Array[int] = [44, 62]
-const RULER_Y := 82
-const HINT_Y := 94
+const FIELD_Y: Array[int] = [24, 42]
+const ROW_GAP := 8
+const HINT_Y := 64
 const BUTTON_SIZE := Vector2(96, 16)
-const BUTTON_Y := 108
+const BUTTON_Y := 80
 
 var screen := Screen.RULER
 ## Dotknięte miejsce władcy (-1, gdy jeszcze żadne) i wybrany władca.
@@ -93,29 +106,48 @@ func show_error(text: String) -> void:
 	queue_redraw()
 
 
+## Okienko obu ekranów, na środku widoku.
+static func box_rect(view: Vector2) -> Rect2:
+	return Rect2(((view - BOX_SIZE) / 2.0).floor(), BOX_SIZE)
+
+
+## Lewy brzeg rzędu tarcza + etykieta + pole na ekranie nazw (rząd wyśrodkowany w okienku).
+static func _row_x(view: Vector2) -> float:
+	var w := CREST_SIZE.x + ROW_GAP + LABEL_W + FIELD_SIZE.x
+	return floorf(box_rect(view).get_center().x - w / 2.0)
+
+
 ## Ramka pola `f` na ekranie o rozmiarze `view`.
 static func field_rect(view: Vector2, f: int) -> Rect2:
-	var x := floorf((view.x - LABEL_W - FIELD_SIZE.x) / 2.0) + LABEL_W
-	return Rect2(Vector2(x, FIELD_Y[f]), FIELD_SIZE)
+	var x := _row_x(view) + CREST_SIZE.x + ROW_GAP + LABEL_W
+	return Rect2(Vector2(x, box_rect(view).position.y + FIELD_Y[f]), FIELD_SIZE)
+
+
+## Tarcza z wybranym władcą na ekranie nazw, na wysokości obu pól.
+static func names_crest_rect(view: Vector2) -> Rect2:
+	return Rect2(Vector2(_row_x(view), box_rect(view).position.y + FIELD_Y[0]), CREST_SIZE)
 
 
 static func button_rect(view: Vector2) -> Rect2:
-	return Rect2(Vector2(floorf((view.x - BUTTON_SIZE.x) / 2.0), BUTTON_Y), BUTTON_SIZE)
+	var box := box_rect(view)
+	return Rect2(Vector2(floorf(box.get_center().x - BUTTON_SIZE.x / 2.0), box.position.y + BUTTON_Y), BUTTON_SIZE)
 
 
+## Kafelek miejsca `slot` (Rulers.SLOTS w rzędzie, wyśrodkowane w okienku).
 static func slot_rect(view: Vector2, slot: int) -> Rect2:
-	var span := Rulers.SLOTS * PortraitArt.SIZE + (Rulers.SLOTS - 1) * SLOT_GAP
-	var x := floorf((view.x - span) / 2.0) + slot * (PortraitArt.SIZE + SLOT_GAP)
-	return Rect2(Vector2(x, SLOT_Y), Vector2(PortraitArt.SIZE, PortraitArt.SIZE))
+	var box := box_rect(view)
+	var span := Rulers.SLOTS * SLOT_SIZE.x + (Rulers.SLOTS - 1) * SLOT_GAP
+	var x := floorf(box.get_center().x - span / 2.0) + slot * (SLOT_SIZE.x + SLOT_GAP)
+	return Rect2(Vector2(x, box.position.y + SLOT_Y), SLOT_SIZE)
 
 
-## Linia z władcą na ekranie nazw: dotknięcie wraca do wyboru władcy (cel 12 px wysokości).
-static func ruler_line_rect(view: Vector2, ruler_id: String) -> Rect2:
-	var w := PixelFont.text_width(RULER_LINE % Rulers.ruler_name(ruler_id)) + 8
-	return Rect2(Vector2(floorf((view.x - w) / 2.0), RULER_Y - 1), Vector2(w, 12))
+## Wróć w lewym górnym rogu okienka (ekran nazw): wraca do wyboru władcy.
+static func back_rect(view: Vector2) -> Rect2:
+	var inner := box_rect(view).grow(-PixelUi.PANEL_BORDER - CORNER_INSET)
+	return Rect2(inner.position, CORNER_SIZE)
 
 
-static func target_at(p: Vector2, view: Vector2, s: int = Screen.NAMES, ruler_id: String = Rulers.DEFAULT) -> int:
+static func target_at(p: Vector2, view: Vector2, s: int = Screen.NAMES) -> int:
 	if s == Screen.RULER:
 		for slot in Rulers.SLOTS:
 			if slot_rect(view, slot).has_point(p):
@@ -123,7 +155,7 @@ static func target_at(p: Vector2, view: Vector2, s: int = Screen.NAMES, ruler_id
 		if button_rect(view).has_point(p):
 			return Target.CHOOSE
 		return Target.NONE
-	if ruler_line_rect(view, ruler_id).has_point(p):
+	if back_rect(view).has_point(p):
 		return Target.CHANGE_RULER
 	if field_rect(view, Field.PLAYER).has_point(p):
 		return Target.PLAYER
@@ -193,10 +225,10 @@ func choose() -> bool:
 	return true
 
 
-## Nazwa i linie informacji o zaznaczonym miejscu (puste, gdy nic nie zaznaczono).
+## Nazwa i linie informacji o zaznaczonym miejscu; przed dotknięciem sama podpowiedź RULER_HINT.
 func slot_info() -> PackedStringArray:
 	if selected_slot < 0:
-		return PackedStringArray()
+		return PackedStringArray([RULER_HINT])
 	var id := Rulers.at_slot(selected_slot)
 	if id.is_empty():
 		return PackedStringArray([Rulers.LOCKED_NAME, Rulers.LOCKED_INFO])
@@ -299,7 +331,7 @@ func _input(event: InputEvent) -> void:
 	if touch == null:
 		return  # klawiatura idzie dalej, do ukrytego LineEdit
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, get_viewport_rect().size, screen, ruler)
+	var t := target_at(touch.position, get_viewport_rect().size, screen)
 	if touch.pressed:
 		_pressed = t
 		queue_redraw()
@@ -317,36 +349,36 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	PixelUi.dim(self, Rect2(Vector2.ZERO, view), PixelUi.DIM_PANEL)
+	var box := box_rect(view)
+	var age := PixelUi.theme_age
+	PixelUi.popup(self, view, box, RULER_TITLE if screen == Screen.RULER else TITLE, PixelIcons.BATTLE_CROWN)
 	if screen == Screen.RULER:
-		_draw_rulers(view)
+		_draw_rulers(view, box, age)
 		return
-	PixelFont.draw_centered(self, Rect2(0, 14, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
-	PixelFont.draw_centered(self, Rect2(0, 25, view.x, 10), SUBTITLE, Palette.WOOD[3])
-	PixelUi.divider(self, floorf(view.x / 2.0), 38)
+	var back := back_rect(view)
+	PixelUi.frame(self, back, age, _pressed == Target.CHANGE_RULER)
+	PixelIcons.draw_action(self, PixelUi.icon_pos(back, PixelIcons.HUD_MENU_SIZE), PixelIcons.ACTION_BACK)
+	PixelFont.draw_centered(self, Rect2(box.position.x, box.position.y + SUBTITLE_Y, box.size.x, PixelFont.LINE),
+			SUBTITLE, Palette.WOOD[3])
+	var crest := names_crest_rect(view)
+	PixelUi.crest(self, crest, age)
+	draw_texture(PortraitArt.ruler_texture(ruler), crest.position + PORTRAIT_INSET)
 	for f: int in [Field.PLAYER, Field.CASTLE]:
-		_draw_field(view, f)
-	var line := ruler_line_rect(view, ruler)
-	if _pressed == Target.CHANGE_RULER:
-		draw_rect(line, Palette.WOOD[1])
-	PixelFont.draw_centered(self, Rect2(0, RULER_Y, view.x, 10),
-			RULER_LINE % Rulers.ruler_name(ruler), Palette.WOOD[3])
+		_draw_field(view, f, age)
 	if not hint.is_empty():
-		PixelFont.draw_centered(self, Rect2(0, HINT_Y, view.x, 10), hint, Palette.ACCENT)
-	Hud.paint_button(self, button_rect(view), START_LABEL, _pressed == Target.START, false)
+		PixelFont.draw_centered(self, Rect2(box.position.x, box.position.y + HINT_Y, box.size.x, PixelFont.LINE),
+				hint, Palette.ACCENT)
+	PixelUi.accent_button(self, button_rect(view), START_LABEL, age, _pressed == Target.START)
 
 
-func _draw_field(view: Vector2, f: int) -> void:
+## Pole w wklęsłej ramce epoki (jak Zgłoś błąd w Ustawieniach); pole z klawiaturą ma złotą obwódkę i kursor.
+func _draw_field(view: Vector2, f: int, age: int) -> void:
 	var r := field_rect(view, f)
 	PixelFont.draw_text(self, Vector2(r.position.x - LABEL_W, r.position.y + 3), FIELD_LABELS[f], Palette.INK)
 	var active := focused == f
-	draw_rect(r, Palette.WOOD[0])
-	# obwódka 1 px z pełnych prostokątów (draw_rect bez wypełnienia rysuje linie w połowie piksela)
-	var edge: Color = Palette.THATCH[2] if active else Palette.WOOD[2]
-	draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), edge)
-	draw_rect(Rect2(r.position + Vector2(0, r.size.y - 1), Vector2(r.size.x, 1)), edge)
-	draw_rect(Rect2(r.position, Vector2(1, r.size.y)), edge)
-	draw_rect(Rect2(r.position + Vector2(r.size.x - 1, 0), Vector2(1, r.size.y)), edge)
+	PixelUi.frame(self, r, age, true)
+	if active:
+		CastleView.draw_frame(self, Rect2i(r), Palette.THATCH[2])
 	var text := field_text(f)
 	var at := Vector2(r.position.x + 3, r.position.y + 3)
 	if text.is_empty() and not active:
@@ -358,26 +390,34 @@ func _draw_field(view: Vector2, f: int) -> void:
 		draw_rect(Rect2(caret_x, at.y + PixelFont.CAP_TOP, 1, PixelFont.CAP_H), Palette.THATCH[2])
 
 
-## Ekran wyboru władcy: rząd portretów (puste miejsca szare), ramka na dotkniętym, pod spodem jego
-## premie i Wybierz (wyszarzone na pustym miejscu albo przed dotknięciem).
-func _draw_rulers(view: Vector2) -> void:
-	PixelFont.draw_centered(self, Rect2(0, 14, view.x, 10), RULER_TITLE.to_upper(), Palette.THATCH[2])
-	PixelFont.draw_centered(self, Rect2(0, 25, view.x, 10), RULER_SUBTITLE, Palette.WOOD[3])
-	PixelUi.divider(self, floorf(view.x / 2.0), 38)
+## Ekran wyboru władcy: kafelki z herbem i portretem (puste ciemne z kłódką), zaznaczony kafelek jasny,
+## pod listwą imię i premie (albo podpowiedź) i Wybierz (nieaktywne bez władcy).
+func _draw_rulers(view: Vector2, box: Rect2, age: int) -> void:
 	for slot in Rulers.SLOTS:
 		var r := slot_rect(view, slot)
 		var id := Rulers.at_slot(slot)
-		var tex := PortraitArt.locked_texture() if id.is_empty() else PortraitArt.ruler_texture(id)
-		draw_texture(tex, r.position)
-		if slot == selected_slot:
-			var f := r.grow(2)
-			for edge: Rect2 in [Rect2(f.position, Vector2(f.size.x, 1)),
-					Rect2(f.position + Vector2(0, f.size.y - 1), Vector2(f.size.x, 1)),
-					Rect2(f.position, Vector2(1, f.size.y)),
-					Rect2(f.position + Vector2(f.size.x - 1, 0), Vector2(1, f.size.y))]:
-				draw_rect(edge, Palette.THATCH[2])
+		var chosen := slot == selected_slot or _pressed == Target.SLOT + slot
+		if id.is_empty():
+			if chosen:
+				PixelUi.panel(self, r, age, true)
+			else:
+				PixelUi.frame(self, r, age, false, true)
+			PixelIcons.draw_lock(self, PixelUi.icon_pos(r, PixelIcons.RES_SIZE))
+			continue
+		PixelUi.panel(self, r, age, chosen)
+		PixelUi.crest(self, Rect2(r.position + CREST_INSET, CREST_SIZE), age)
+		draw_texture(PortraitArt.ruler_texture(id), r.position + CREST_INSET + PORTRAIT_INSET)
+	PixelUi.divider_line(self, box.position.x + 8, box.end.x - 8, box.position.y + RULE_Y)
 	var info := slot_info()
+	var locked := selected_slot >= 0 and Rulers.at_slot(selected_slot).is_empty()
 	for i in info.size():
-		var col: Color = Palette.THATCH[2] if i == 0 else Palette.INK
-		PixelFont.draw_centered(self, Rect2(0, INFO_Y + i * 10, view.x, 10), info[i], col)
-	Hud.paint_button(self, button_rect(view), CHOOSE_LABEL, _pressed == Target.CHOOSE, not can_choose())
+		var col: Color = Palette.WOOD[3] if selected_slot < 0 else (Palette.THATCH[2] if i == 0 else Palette.INK)
+		if locked:
+			col = Palette.WOOD[3] if i == 0 else Palette.WOOD[2]
+		PixelFont.draw_centered(self, Rect2(box.position.x, box.position.y + INFO_Y + i * 10, box.size.x,
+				PixelFont.LINE), info[i], col)
+	var button := button_rect(view)
+	if can_choose():
+		PixelUi.accent_button(self, button, CHOOSE_LABEL, age, _pressed == Target.CHOOSE)
+	else:
+		PixelUi.framed_button(self, button, CHOOSE_LABEL, age, false, true)

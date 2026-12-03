@@ -17,7 +17,7 @@ Tekstury generuj raz i cache’uj (`ImageTexture`); nie rysuj przez `set_pixel` 
 | `portrait_art.gd` | Portret władcy w okręgu do HUD-u (#228) |
 | `castle_view.gd` | Widok zamku na mapie |
 | `ambient_view.gd` | Dym, błyski wody (niska częstotliwość) |
-| `pixel_font.gd` / `pixel_icons.gd` | Font 8 px i ikony UI (skróty surowców w tekście rysują się ikonami) |
+| `pixel_font.gd` / `pixel_icons.gd` | Font 8 px i ikony UI (skróty surowców w tekście rysują się ikonami; ikony sklepu 12×12 `SHOP_ICONS` z eksportem dla panelu admina do `tools/shop_icons.json`, ADR 0066) |
 | `smith_icon.gd` | Animowany kowal przy kowadle 22×16 (3 klatki) na zasłonie ładowania (#316) |
 | `brand_icons.gd` | Ikony 9×9 Google i Discord (kolory z `Palette.BRAND`) pod „Graj” na ekranie tytułowym (#657) |
 

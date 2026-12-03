@@ -1,7 +1,8 @@
 class_name ShopPanel
 extends Node2D
-## Sklep w Targu (#408) na przyciemnionym zamku: grupy ofert jedna pod drugą, w każdej do 3 kart (nazwa, ikona
-## surowca, ilość i Odbierz). Po odbiorze karta odlicza odnowienie („2 h 15 min”), a gdy według telefonu surowiec
+## Sklep w Targu (#408) na przyciemnionym zamku, w ramkach epoki (#673): „Targ” na wstędze u góry, grupy ofert
+## jedna pod drugą, każda jako rząd do 3 kart w ramce epoki z nazwą grupy na wstędze (nazwa oferty, ikona
+## surowca, ilość i Odbierz jako główny przycisk w kolorze proporców). Po odbiorze karta odlicza odnowienie („2 h 15 min”), a gdy według telefonu surowiec
 ## nie zmieści się w magazynie, przycisk jest wyszarzony z napisem „Magazyn pełny” (rozstrzyga i tak serwer).
 ## Pakiet (#577) ma w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
 ## surowiec. Skrócenie budowy ma ikonę klepsydry, a bez zlecenia w toku przycisk „Brak budowy”.
@@ -22,15 +23,21 @@ const NO_BUILD_LABEL := "Brak budowy"
 const HOURGLASS_ICON := 4
 const LOADING := "Wczytywanie ofert..."
 const EMPTY := "Brak ofert, zajrzyj później"
-const LIST_TOP := 18
-## Nagłówek grupy (nazwa) i rząd kart pod nim.
-const HEADER_H := 10
-const CARD_H := 32
-const GROUP_GAP := 2
-const GROUP_H := HEADER_H + CARD_H + GROUP_GAP
+## Wstęga „Targ” u góry ekranu (górna krawędź) i początek listy (górna krawędź wstęgi pierwszej grupy).
+const TITLE_Y := 2
+const LIST_TOP := 15
+## Rząd kart grupy: wstęga z nazwą wystaje PixelUi.RIBBON_RISE px nad karty, między grupami GROUP_GAP px.
+const CARD_H := 38
+const GROUP_GAP := 3
+const GROUP_H := PixelUi.RIBBON_RISE + CARD_H + GROUP_GAP
 const CARD_W := 94
 const CARD_GAP := 4
-## Przycisk na karcie: 88×12 px, ponad minimum 12×12 z CLAUDE.md.
+## Treść karty: od ramki PixelUi.PANEL_BORDER i 1 px światła; nazwa pod wstęgą grupy, ilość pod nazwą.
+const CARD_PAD := PixelUi.PANEL_BORDER + 1
+const CARD_TEXT_W := CARD_W - 2 * CARD_PAD
+const NAME_Y := 7
+const AMOUNT_Y := 15
+## Przycisk na karcie: 86×12 px, ponad minimum 12×12 z CLAUDE.md.
 const BUTTON_H := 12
 const CLOSE_SIZE := Vector2(76, 14)
 ## Przeciągnięcie o tyle pikseli przewija o jedną grupę.
@@ -164,10 +171,10 @@ static func close_rect(view: Vector2) -> Rect2:
 	return Rect2(Vector2(floorf((view.x - CLOSE_SIZE.x) / 2.0), bottom - CLOSE_SIZE.y - 2), CLOSE_SIZE)
 
 
-## Ile grup mieści się w liście naraz (co najmniej 1).
+## Ile grup mieści się w liście naraz (co najmniej 1); ostatnia grupa nie potrzebuje odstępu pod sobą.
 static func visible_groups(view_h: float) -> int:
 	var v := Vector2(320, view_h)
-	return maxi(1, int((list_bottom(v) - LIST_TOP) / GROUP_H))
+	return maxi(1, int((list_bottom(v) - LIST_TOP + GROUP_GAP) / GROUP_H))
 
 
 ## Najdalsza pierwsza grupa przy `count` grupach.
@@ -176,17 +183,56 @@ static func max_first(count: int, view_h: float) -> int:
 
 
 static func cards_left(view: Vector2) -> float:
-	return floorf((view.x - (ShopNet.MAX_OFFERS * CARD_W + (ShopNet.MAX_OFFERS - 1) * CARD_GAP)) / 2.0)
+	return floorf((view.x - row_width()) / 2.0)
+
+
+static func row_width() -> float:
+	return ShopNet.MAX_OFFERS * CARD_W + (ShopNet.MAX_OFFERS - 1) * CARD_GAP
+
+
+## Rząd kart `row`-tej widocznej grupy (bez wstęgi nad nim).
+static func row_rect(view: Vector2, row: int) -> Rect2:
+	return Rect2(Vector2(cards_left(view), LIST_TOP + row * GROUP_H + PixelUi.RIBBON_RISE), Vector2(row_width(), CARD_H))
 
 
 ## Karta `slot_index` (0..2) w `row`-tej widocznej grupie.
 static func card_rect(view: Vector2, row: int, slot_index: int) -> Rect2:
-	return Rect2(Vector2(cards_left(view) + slot_index * (CARD_W + CARD_GAP), LIST_TOP + row * GROUP_H + HEADER_H),
-			Vector2(CARD_W, CARD_H))
+	var r := row_rect(view, row)
+	return Rect2(r.position + Vector2(slot_index * (CARD_W + CARD_GAP), 0), Vector2(CARD_W, CARD_H))
 
 
 static func button_rect(card: Rect2) -> Rect2:
-	return Rect2(card.position + Vector2(3, CARD_H - BUTTON_H - 1), Vector2(card.size.x - 6, BUTTON_H))
+	return Rect2(card.position + Vector2(CARD_PAD, CARD_H - CARD_PAD - BUTTON_H + 1), Vector2(CARD_TEXT_W, BUTTON_H))
+
+
+## Ikona oferty z panelu admina (12×12): prawy górny róg karty, od wiersza nazwy.
+static func shop_icon_pos(card: Rect2) -> Vector2:
+	return card.position + Vector2(card.size.x - CARD_PAD - PixelIcons.HUD_MENU_SIZE, NAME_Y - 1)
+
+
+## Szerokość nazwy oferty obok ikony w rogu (ikona z panelu 12×12, wóz albo klepsydra 7×7, przy samym surowcu
+## bez ikony cała szerokość).
+static func name_width(o: ShopNet.Offer) -> int:
+	if o.icon >= 0:
+		return CARD_TEXT_W - PixelIcons.HUD_MENU_SIZE - 2
+	if o.kind == ShopNet.Kind.BUNDLE or o.kind == ShopNet.Kind.BUILD:
+		return CARD_TEXT_W - PixelIcons.MENU_SIZE - 2
+	return CARD_TEXT_W
+
+
+## Wstęga „Targ”: wyśrodkowana u góry ekranu.
+static func title_owner(view: Vector2) -> Rect2:
+	return Rect2(0, TITLE_Y + PixelUi.RIBBON_RISE, view.x, 0)
+
+
+## Strzałki przewijania: w górę obok wstęgi „Targ”, w dół obok Zamknij, przy prawym brzegu kart.
+static func arrow_up_rect(view: Vector2) -> Rect2:
+	return Rect2(Vector2(cards_left(view) + row_width() - 12, TITLE_Y), Vector2(12, PixelUi.RIBBON_H))
+
+
+static func arrow_down_rect(view: Vector2) -> Rect2:
+	var c := close_rect(view)
+	return Rect2(Vector2(cards_left(view) + row_width() - 12, c.position.y + 1), Vector2(12, 12))
 
 
 ## Cel dotyku: przycisk karty (CARD + id oferty) albo Zamknij.
@@ -286,8 +332,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var view := _view()
 	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
-	PixelFont.draw_centered(self, Rect2(0, 5, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
-	draw_rect(Rect2(floorf(view.x / 2.0) - 20, 15, 40, 1), Palette.WOOD[2])
+	PixelUi.ribbon(self, title_owner(view), TITLE, PixelUi.theme_age, true)
 	var list := Rect2(0, LIST_TOP, view.x, list_bottom(view) - LIST_TOP)
 	if offline:
 		PixelFont.draw_centered(self, list, ShopNet.NO_CONNECTION, Palette.ACCENT)
@@ -308,7 +353,6 @@ func _draw_groups(view: Vector2) -> void:
 	var now := _now_ms()
 	var amounts := _amounts()
 	var caps := _caps()
-	var left := cards_left(view)
 	var shown := visible_groups(view.y)
 	var building := _building()
 	for row in shown:
@@ -316,53 +360,51 @@ func _draw_groups(view: Vector2) -> void:
 		if gi >= groups.size():
 			break
 		var g := groups[gi]
-		var top := LIST_TOP + row * GROUP_H
-		PixelFont.draw_text(self, Vector2(left, top + 1), PixelFont._fit(g.name, CARD_W * 2), Palette.THATCH[2])
 		for i in g.offers.size():
 			_draw_card(card_rect(view, row, i), g.offers[i], card_state(g.offers[i], now, amounts, caps, pending_offer, building), now)
+		PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age, false, -1, g.icon)
 	# strzałki przewijania, gdy są grupy poza widokiem
 	if first > 0:
-		_arrow(Vector2(view.x - left - 5, 8), true)
+		PixelUi.arrow(self, arrow_up_rect(view), Vector2i.UP, Palette.INK)
 	if first < max_first(groups.size(), view.y):
-		_arrow(Vector2(view.x - left - 5, close_rect(view).position.y + 4), false)
-
-
-## Trójkąt 5×3 px w górę albo w dół (więcej grup nad albo pod listą).
-func _arrow(at: Vector2, up: bool) -> void:
-	for i in 3:
-		var y := at.y + (2 - i if up else i)
-		draw_rect(Rect2(at.x + i, y, 5 - 2 * i, 1), Palette.INK)
+		PixelUi.arrow(self, arrow_down_rect(view), Vector2i.DOWN, Palette.INK)
 
 
 func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
-	draw_rect(r, Color(Palette.WOOD[0], 0.9))
-	draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Palette.WOOD[2])
-	var inner := int(r.size.x) - 6
-	var row := r.position + Vector2(3, 10)
+	PixelUi.panel(self, r, PixelUi.theme_age)
+	var name_at := r.position + Vector2(CARD_PAD, NAME_Y)
+	var row := r.position + Vector2(CARD_PAD, AMOUNT_Y)
+	if o.icon >= 0:
+		# ikona z panelu admina (#673) w prawym górnym rogu zamiast ikony typu
+		PixelIcons.draw_shop(self, shop_icon_pos(r), o.icon)
 	match o.kind:
 		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD:
 			# ikona typu w prawym górnym rogu, nazwa obok niej
-			var corner := r.position + Vector2(r.size.x - 3 - PixelIcons.MENU_SIZE, 1)
-			if o.kind == ShopNet.Kind.BUNDLE:
+			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)
+			if o.icon < 0 and o.kind == ShopNet.Kind.BUNDLE:
 				PixelIcons.draw_wagon(self, corner)
-			else:
+			elif o.icon < 0:
 				PixelIcons.draw_menu(self, corner, HOURGLASS_ICON)
-			var top := inner - PixelIcons.MENU_SIZE - 2
-			var lines := ShopNet.bundle_lines(o.bundle, inner, top) if o.kind == ShopNet.Kind.BUNDLE \
+			var top := name_width(o)
+			var lines := ShopNet.bundle_lines(o.bundle, CARD_TEXT_W, top) if o.kind == ShopNet.Kind.BUNDLE \
 					else PackedStringArray([ShopNet.build_text(o.build_minutes)])
 			# pakiet w dwóch wierszach zajmuje miejsce nazwy (ikona wozu zostaje)
 			if lines.size() == 2:
-				PixelFont.draw_text(self, r.position + Vector2(3, 1), PixelFont._fit(lines[0], top), Palette.THATCH[2])
+				PixelFont.draw_text(self, name_at, PixelFont._fit(lines[0], top), Palette.THATCH[2])
 			else:
-				PixelFont.draw_text(self, r.position + Vector2(3, 1), PixelFont._fit(o.name, top), Palette.INK)
-			PixelFont.draw_text(self, row, PixelFont._fit(lines[lines.size() - 1], inner), Palette.THATCH[2])
+				PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, top), Palette.INK)
+			PixelFont.draw_text(self, row, PixelFont._fit(lines[lines.size() - 1], CARD_TEXT_W), Palette.THATCH[2])
 		_:
-			PixelFont.draw_text(self, r.position + Vector2(3, 1), PixelFont._fit(o.name, inner), Palette.INK)
+			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_width(o)), Palette.INK)
 			PixelIcons.draw_resource(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
 			PixelFont.draw_text(self, row + Vector2(PixelIcons.RES_SIZE + 2, 0), "+%d" % o.amount, Palette.THATCH[2])
 	var button := button_rect(r)
-	Hud.paint_button(self, button, button_label(state, o, now_ms), _pressed == Target.CARD + o.id,
-			state != CardState.READY)
+	var label := button_label(state, o, now_ms)
+	var pressed := _pressed == Target.CARD + o.id
+	if state == CardState.READY:
+		PixelUi.accent_button(self, button, label, PixelUi.theme_age, pressed)
+	else:
+		Hud.paint_button(self, button, label, pressed, true)
 
 
 func _view() -> Vector2:

@@ -66,7 +66,7 @@ func test_claim_response_kinds() -> bool:
 
 
 func test_bundle_text_fits_card() -> bool:
-	var width := ShopPanel.CARD_W - 6
+	var width := ShopPanel.CARD_TEXT_W
 	var top := width - PixelIcons.MENU_SIZE - 2
 	assert_eq(ShopNet.bundle_lines([300, 200, 200, 0] as Array[int], width, top),
 			PackedStringArray(["300 Dr 200 Ka 200 Ży"]), "przykład z ticketu w jednym wierszu")

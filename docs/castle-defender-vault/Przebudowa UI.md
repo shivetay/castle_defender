@@ -31,7 +31,14 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #687 | `feat/manewry-w-ramkach-epok` | #686 | Manewry: lista w panelu ze wstęgą, dolny panel Ataku |
 | #688 | `feat/mapa-planu-czytelna` | #687 | znaczniki planu na mapie (`PlanMarks`) |
 | #693 | `feat/atak-w-ramkach-epok` | #688 | plan ataku: karta generała, Atakuj, stan rozkazów |
-| — | `feat/wladca-w-ramkach-epok` | `main` | widok władcy jako okienko w ramce epoki (po scaleniu stosu) |
+| #695 | `feat/wladca-w-ramkach-epok` | `main` | widok władcy jako okienko w ramce epoki (po scaleniu stosu) |
+| #696 | `feat/sklep-w-ramkach-epok` | #695 | sklep w Targu: wstęgi, karty w ramkach, Odbierz w kolorze proporców |
+| #697 | `feat/ikony-sklepu` | #696 | zestaw 10 ikon sklepu 12×12, kolumny `icon`, ikony grup i ofert ([[ADR/0066-ikony-sklepu-z-panelu-admina\|ADR 0066]]) |
+| #698 | `feat/wyprawa-w-ramkach-epok` | #697 | Wyprawa: karty celów, Kampania i przyciski z ikonami |
+| #699 | `feat/ustawienia-w-ramkach-epok` | #698 | Ustawienia: okienko z ikonami, flagi języków, potwierdzenia jako okienka |
+| #700 | `feat/ranking-w-ramkach-epok` | #699 | Ranking: panel z zakładkami, wiersze w ramkach z tarczą, medale |
+| #701 | `feat/raport-w-ramkach-epok` | #700 | Raport bitwy: pasek zniszczeń, kafelki celów, wiersze z ikonami |
+| — | `feat/pierwsze-uruchomienie-w-ramkach-epok` | #701 | Pierwsze uruchomienie: władcy na kafelkach z herbem, pola w ramkach |
 
 ## Decyzje po kolei
 
@@ -71,6 +78,61 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   gracz i zamek oraz perk wrodzony, a perk z badań (nazwa i opis) pod listwą `divider_line`; bez perka
   okienko się skraca. Poczta (lewy) i Zamknij (prawy) stoją w górnych rogach okienka, obok wstęgi (zmiana względem
   #658: ikony w okienku, nie w rogach ekranu); nowa poczta to `alert_dot`.
+- **Sklep** (po widoku władcy): ekran na całą mapę zostaje, „Targ” na wstędze u góry, każda grupa to rząd
+  do 3 kart w ramce epoki (`panel`) z nazwą grupy na wstędze; Odbierz to `accent_button`, odliczanie,
+  „Magazyn pełny” i „Brak budowy” to wyszarzony przycisk, strzałki przewijania z `PixelUi.arrow`. Nadal
+  trzy grupy naraz. Potem zestaw 10 ikon sklepu 12×12 w `PixelIcons.SHOP_ICONS` (technika z referencji
+  właścicielki, bez kopiowania pikseli): ikona grupy przed nazwą na wstędze, ikona oferty w rogu karty,
+  wybierane w panelu admina z podglądem z `tools/shop_icons.json` ([[ADR/0066-ikony-sklepu-z-panelu-admina|ADR 0066]]).
+
+- **Wyprawa** (po sklepie):
+  - tytuł na wyśrodkowanej wstędze;
+  - karty celów to panele epoki, a wybrana jest jasna z obrysem `INK` i tekstem w `INK` (`PixelUi.panel(..., active)`);
+  - portret stoi na małej tarczy herbowej, jak w widoku władcy;
+  - stan szukania („Bez sieci: boty”) przeszedł z góry do rzędu Losuj po prawej, bo obok wyśrodkowanej wstęgi się nie mieścił;
+  - przyciski: „Nowe” to „Losuj 5” z monetą (`PixelUi.cost_button`, koszt na czerwono, gdy brakuje złota), „Boty” to
+    „Kampania” z ikoną mapy (wstęga listy zamków też „Kampania”), a Zwiad (oko), Planuj (tarcza z mieczem) i Wróć
+    (strzała z grotem i lotkami, po uwadze „bardziej średniowieczna”) mają ikony
+    12×12 `PixelIcons.ACTION` zamiast napisu i dymek z nazwą pod palcem (`PixelUi.action_button`), rozmiar 48×16 bez zmian.
+    Ikonę Wróć dostają kolejne ekrany w swoich krokach;
+  - Planuj to `accent_button`;
+  - siatka 20 zamków-botów i opis zamku są w jednym panelu ze wstęgą, rozdzielone listwą;
+  - zakładki epok (`PixelUi.tab`) stoją na prawym rogu panelu. Wyższych epok nadal nie widać (ADR 0052), więc kłódek na zakładkach nie ma;
+  - zdobyty zamek ma ptaszek (`PixelUi.mark`), a zablokowany jest ciemny z kłódką.
+
+- **Ustawienia** (po Wyprawie):
+  - okienko w ramce epoki (`PixelUi.panel` z wstęgą), Zamknij (X, `PixelUi.close_cross`) w prawym górnym rogu,
+    a na podekranach (Powiadomienia, Konto Google, Zgłoś błąd) Wróć jako strzała w lewym;
+  - główny ekran ma dwie kolumny przycisków 120×16 z ikoną 12×12 (`PixelIcons.SETTINGS`), a Zacznij od nowa stoi
+    osobno na dole drugiej kolumny, z czerwonym napisem;
+  - przełączniki mają lampkę zamiast „wł./wył.”, a dźwięk zmienia też ikonę (róg z falami albo z krzyżykiem);
+  - Język to flagi PL i EN (`PixelIcons.FLAGS`), wybrana jest w obrysie;
+  - Google („G”) i Discord (pad) mają kształt logo w `INK`, bez kolorów marek (tylko paleta);
+  - Zacznij od nowa, wyłączenie samouczka i pytanie o inny zamek na koncie Google to okienka nad Ustawieniami.
+
+- **Ranking** (po Ustawieniach):
+  - lista w panelu epoki;
+  - tytuł („Ranking PvP: Epoka I”) stoi na wstędze przy lewym rogu panelu, bo wyśrodkowana nachodziłaby na zakładki;
+  - Atak, Obrona i PvE to zakładki `PixelUi.tab` na prawym rogu panelu, a na dole zostaje tylko Wróć (strzała);
+  - wiersz to ramka epoki z portretem na tarczy herbowej, a własny wiersz ma kolor proporców i tekst w `INK`;
+  - miejsca 1–3 mają kolory medali (`THATCH[2]`, `STONE[2]`, `WOOD[3]`);
+  - przewijanie: strzałki 12×12 z paskiem między nimi, przeciąganie działa jak wcześniej;
+  - stan wczytywania i pusty ranking stoją na środku listy.
+
+- **Raport bitwy** (po Rankingu, okno wyniku ataku i raport obrony):
+  - tytuł na wyśrodkowanej wstędze z mieczem (atak) albo tarczą (obrona), pod nią „Zwycięstwo” złotem albo „Porażka” na czerwono z perspektywy gracza;
+  - zniszczenia to pasek w wklęsłej ramce na całą szerokość, wypełniony kolorem proporców (u obrońcy `ACCENT`), z procentem na środku;
+  - 3 cele to kafelki obok siebie z mieczem i nazwą: spełniony jasny z ptaszkiem w rogu (u obrońcy czerwonym), brakujący ciemny i przygaszony; zastępują skrzyżowane miecze (#580) i linie „+/-”;
+  - pod listwą wiersze: zwiad z okiem, łup z ikonami surowców, polegli (czerwono) i ranni (zielono) w jednym wierszu, odblokowany zamek z mapą Kampanii; puste wiersze znikają i okno się skraca;
+  - Dalej i Do obrony to `accent_button`;
+  - w epoce I proporzec jest czerwony, więc pasek ataku i obrony ma ten sam kolor; różni je wstęga i linia wyniku.
+
+- **Pierwsze uruchomienie** (po Raporcie, wybór władcy i nazwy):
+  - oba ekrany to okienko 240×102 na przyciemnionym zamku, tytuł na wstędze z koroną (`PixelIcons.BATTLE_CROWN`); Wybierz i Zacznij stoją w tym samym miejscu i są `accent_button` (Wybierz bez władcy jest ciemny);
+  - władcy na kafelkach w panelu epoki z tarczą herbową i portretem, puste miejsca to ciemne kafelki z kłódką, zaznaczony kafelek jest jasny;
+  - pod listwą imię władcy złotem i premie, a przed dotknięciem podpowiedź „Dotknij portretu…” (podtytuł ekranu władcy zniknął);
+  - na ekranie nazw pola w wklęsłych ramkach (aktywne ze złotą obwódką i kursorem), obok tarcza z wybranym władcą;
+  - linię „Władca: … · zmień” zastąpiło Wróć (strzała) w lewym górnym rogu okienka; błąd walidacji stoi na czerwono nad Zacznij.
 
 ## Otwarte
 
@@ -78,7 +140,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 - Glify fontu: brak „Ń” i strzałki „→” w `PixelFont`.
 - Do sprawdzenia na telefonie: czytelność kreski 1 px przy oddaleniu 0,5×, trafianie w kartę
   generała i w kafelki dolnego panelu.
-- Pozostałe ekrany spoza stosu (np. Wybór celu, Raport) przechodzą na zestaw w osobnych krokach,
+- Pozostałe ekrany spoza stosu (np. Raport) przechodzą na zestaw w osobnych krokach,
   według skilla `pixel-ui-design`.
 
 Powiązane: [[Interfejs]], [[ADR/0065-pixel-ui-kit-i-ramki-epok|ADR 0065]]
