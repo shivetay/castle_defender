@@ -377,9 +377,7 @@ func _draw() -> void:
 		_draw_intel()
 	else:
 		CastleView.draw_buildings(self, bot.grid, textures, states)
-	var zone := zone_rect(bot.spawn, bot.grid.terrain.size)
-	draw_rect(Rect2(zone.position * TerrainMap.CELL, zone.size * TerrainMap.CELL), Color(Palette.VALID, 0.25))
-	CastleView.draw_frame(self, Rect2i(zone.position * TerrainMap.CELL, zone.size * TerrainMap.CELL), Palette.VALID)
+	PlanMarks.zone(self, zone_rect(bot.spawn, bot.grid.terrain.size), Palette.VALID, 0.15)
 	if plan == null or not show_plan:
 		return
 	# najpierw pozostałe oddziały, na wierzchu wybrany
@@ -447,19 +445,17 @@ static func target_frame(grid: BuildGrid, scout: ScoutIntel, cell: Vector2i) -> 
 	return r
 
 
-## Odsłonięty przez zwiad fragment (#28) w ramce, z oddziałami załogi, patrolami i pułapkami
-## (jak na ekranie obrony).
+## Odsłonięty przez zwiad fragment (#28) w przerywanej ramce, z oddziałami załogi, patrolami i pułapkami
+## wroga (#673: patrol czerwoną pętlą z kierunkiem, pułapki z ikoną jak na ekranie obrony).
 func _draw_intel() -> void:
 	if intel.is_empty():
 		return
-	CastleView.draw_frame(self, Rect2i(intel.region.position * TerrainMap.CELL, intel.region.size * TerrainMap.CELL),
+	PlanMarks.dashed_frame(self, Rect2i(intel.region.position * TerrainMap.CELL, intel.region.size * TerrainMap.CELL),
 			Palette.THATCH[2])
 	for points: Array in intel.patrols:
-		for k in points.size():
-			var a := cell_center_px(points[k] as Vector2i)
-			var b := cell_center_px(points[(k + 1) % points.size()] as Vector2i)
-			for p in line_pixels(a, b):
-				draw_rect(Rect2(p.x, p.y, 1, 1), Palette.ACCENT)
+		var cells: Array[Vector2i] = []
+		cells.assign(points)
+		PlanMarks.patrol(self, cells, Palette.ACCENT)
 	for e: Array in intel.squads:
 		var at := (e[1] as Vector2i) * TerrainMap.CELL
 		draw_rect(Rect2(at.x, at.y, TerrainMap.CELL, TerrainMap.CELL), Color(Palette.SHADOW, PixelUi.DIM))
@@ -468,13 +464,10 @@ func _draw_intel() -> void:
 		if PixelIcons.class_region(cls).has_area():
 			PixelIcons.draw_class(self, Vector2(at + Vector2i(2, 2)), cls)
 	for e: Array in intel.traps:
-		var tp := (e[1] as Vector2i) * TerrainMap.CELL
-		draw_rect(Rect2(tp.x, tp.y, TerrainMap.CELL, TerrainMap.CELL), Color(Palette.SHADOW, PixelUi.DIM))
-		CastleView.draw_frame(self, Rect2i(tp, Vector2i.ONE * TerrainMap.CELL), Palette.ACCENT)
-		PixelFont.draw_centered(self, Rect2(tp, Vector2.ONE * TerrainMap.CELL), TrapConfig.GLYPHS[int(e[0])],
-				Palette.THATCH[2])
+		PlanMarks.trap(self, e[1] as Vector2i, int(e[0]))
 
 
+## Trasa oddziału (#673): kreska z obrysem, romby punktów trasy, grot przy celu, numer oddziału przy starcie.
 func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 	var preview := drag_end_cell if o.squad == selected else AttackPlan.NO_TARGET
 	var unit := unit_of(o.squad)
@@ -482,19 +475,7 @@ func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 	var cells := arrow_cells(o, bot, preview, hold, unit_range(unit, research) if unit >= 0 else 0)
 	if hold != AttackPlan.NO_TARGET:
 		# Ostrzał (#314): obszar postoju łuczników, jasna zieleń
-		var area := hold_rect(hold, bot.grid.terrain.size)
-		var px := Rect2i(area.position * TerrainMap.CELL, area.size * TerrainMap.CELL)
-		draw_rect(Rect2(px), Color(Palette.VALID, 0.35))
-		CastleView.draw_frame(self, px, Palette.VALID)
+		PlanMarks.zone(self, hold_rect(hold, bot.grid.terrain.size), Palette.VALID, 0.35)
 		if cells.size() < 2:
 			return
-	for i in range(1, cells.size()):
-		# kreska 2 px, żeby nie rwała się przy oddaleniu 0,5×
-		for p in line_pixels(cell_center_px(cells[i - 1]), cell_center_px(cells[i])):
-			draw_rect(Rect2(p.x, p.y, 2, 2), col)
-	for w in o.waypoints:
-		var c := cell_center_px(w)
-		draw_rect(Rect2(c.x - 1, c.y - 1, 3, 3), col)
-	var end := cell_center_px(cells[-1])
-	draw_rect(Rect2(end.x - 2, end.y - 2, 5, 5), Color(Palette.SHADOW, PixelUi.DIM_LIGHT))
-	draw_rect(Rect2(end.x - 1, end.y - 1, 3, 3), col)
+	PlanMarks.route(self, cells, o.waypoints, o.squad, col)

@@ -85,14 +85,14 @@ func test_wagon_raises_loot_capacity() -> bool:
 	assert_eq(BattleResult.army_capacity(army), 150, "szacunek w planie: wszyscy wracają")
 	assert_eq(BattleResult.wagon_capacity(army), 100, "udział wozów")
 	assert_eq(BattleResult.wagon_capacity([[U.AXE_WARRIOR, 10]]), 0, "bez wozów")
-	assert_eq(AttackPanel.capacity_text(army), "Unosi łupu: 150 (wozy +100)", "tekst planu")
-	assert_eq(AttackPanel.capacity_text([[U.AXE_WARRIOR, 10]]), "Unosi łupu: 50", "bez wozów bez dopisku")
+	assert_eq(AttackPanel.card_loot(army), "Łup 150 (+100)", "tekst planu: wszyscy, w nawiasie wozy")
+	assert_eq(AttackPanel.card_loot([[U.AXE_WARRIOR, 10]]), "Łup 50", "bez wozów bez dopisku")
 	var r := BattleResult.new()
 	r.loot = [100, 100, 100, 0] as Array[int]
 	r.limit_to_capacity(BattleResult.carry_capacity(army, [10, 2] as Array[int]))
 	assert_eq(r.loot, [50, 50, 50, 0] as Array[int], "łup przycięty do capacity z wozami")
-	assert_true(PixelFont.text_width(AttackPanel.capacity_text([[U.AXE_WARRIOR, 10], [U.WAGON, 10], [U.WAGON, 10]]))
-			< 200, "tekst mieści się obok kolumny")
+	assert_true(PixelFont.text_width(AttackPanel.card_loot([[U.AXE_WARRIOR, 10], [U.WAGON, 10], [U.WAGON, 10]]))
+			+ AttackPanel.CARD_ICON_W <= AttackPanel.card_text_w(Hud.CORNER_INSET), "tekst mieści się na karcie")
 	return true
 
 

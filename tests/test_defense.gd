@@ -231,7 +231,8 @@ func test_squad_bar_fits_and_pages() -> bool:
 	assert_eq(DefensePanel.next_first(8, fit, 5), 0, "po ostatniej znów pierwsza")
 	var more := DefensePanel.tile_rect(VIEW, b.x, 5).get_center()
 	assert_eq(DefensePanel.target_at(more, VIEW, b.x, b.y, 8, 0), DefensePanel.Target.MORE, "kafelek Dalej")
-	assert_eq(DefensePanel.target_at(more, VIEW, b.x, b.y, 8, 5), DefensePanel.Target.NONE, "za ostatnim oddziałem pusto")
+	# za ostatnim oddziałem nie ma kafelka, ale dotknięcie zostaje w dolnym panelu i nie idzie do mapy (#673)
+	assert_eq(DefensePanel.target_at(more, VIEW, b.x, b.y, 8, 5), DefensePanel.Target.PANEL, "za ostatnim oddziałem: panel")
 	assert_eq(DefensePanel.target_at(DefensePanel.tile_rect(VIEW, b.x, 1).get_center(), VIEW, b.x, b.y, 8, 5),
 			DefensePanel.Target.SQUAD + 6, "kafelek na drugiej stronie")
 	assert_eq(DefensePanel.target_at(Hud.column_rect(b.y, DefensePanel.COLUMN.size() - 1).get_center(), VIEW, b.x, b.y, 8, 0),

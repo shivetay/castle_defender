@@ -271,7 +271,8 @@ func test_manoeuvre_picker() -> bool:
 				var why := AttackPanel.reason_line(m, u, AttackPlan.missing(m, u, age, r))
 				assert_true(PixelFont.text_width(why) <= row.size.x - 4, "%d/%d/%d: „%s” mieści się" % [m, u, age, why])
 	var list := AttackPanel.list_rect(left, right)
-	var gap := Vector2(list.get_center().x, AttackPanel.pick_rect(right, left, 0).end.y + 1)
+	# pierwszy piksel luki PICK_GAP pod wierszem 0 (end.y jest już poza wierszem)
+	var gap := Vector2(list.get_center().x, AttackPanel.pick_rect(right, left, 0).end.y)
 	assert_true(list.has_point(gap) and AttackPanel.pick_at(gap, left, right) < 0, "luka między wierszami należy do listy")
 	assert_eq(AttackPanel.reason_line(M.RANGED, U.PEASANT, "tylko strzelcy"), "Niedostępne: tylko strzelcy",
 			"niezdolność jednostki")
