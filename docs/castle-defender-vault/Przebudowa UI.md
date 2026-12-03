@@ -31,6 +31,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #687 | `feat/manewry-w-ramkach-epok` | #686 | Manewry: lista w panelu ze wstęgą, dolny panel Ataku |
 | #688 | `feat/mapa-planu-czytelna` | #687 | znaczniki planu na mapie (`PlanMarks`) |
 | #693 | `feat/atak-w-ramkach-epok` | #688 | plan ataku: karta generała, Atakuj, stan rozkazów |
+| — | `feat/wladca-w-ramkach-epok` | `main` | widok władcy jako okienko w ramce epoki (po scaleniu stosu) |
 
 ## Decyzje po kolei
 
@@ -65,6 +66,10 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
     rozkazu;
   - kafelek oddziału ma znacznik: zielony, gdy rozkaz jest gotowy, czerwony przy problemie;
   - opis wybranego oddziału podaje jednostkę („1. Topornik: Szturm frontalny”).
+- **Widok władcy** (po scaleniu stosu): okienko jak pozostałe (`PixelUi.popup`, szerokość
+  `InfoPopup`), na wstędze imię władcy w kolorze proporców epoki, portret 2× w ramce epoki, pod nim
+  gracz i zamek oraz perk wrodzony, a perk z badań (nazwa i opis) pod listwą `divider_line`; bez perka
+  okienko się skraca. Poczta i Zamknij zostają w rogach ekranu (#658), nowa poczta to `alert_dot`.
 
 ## Otwarte
 

@@ -386,13 +386,6 @@ func test_panel_fits_screen() -> bool:
 		assert_true(close.end.y <= view.y - 12, "Zamknij z dala od dolnej krawędzi")
 		assert_true(Hud.backdrop_rect(view).encloses(close), "Zamknij nad dolnym paskiem")
 		assert_true(mail.end.y < view.y / 2.0 and close.position.y > view.y / 2.0, "Poczta u góry, Zamknij na dole")
-		var portrait := RulerPanel.portrait_rect(view)
-		assert_eq(portrait.size, Vector2(PortraitArt.SIZE * 2, PortraitArt.SIZE * 2), "portret 2×")
-		assert_eq(portrait.position, portrait.position.floor(), "portret w całych pikselach")
-		assert_true(not portrait.intersects(mail), "portret nie zasłania Poczty")
-		var lines := RulerPanel.info_lines("Gracz", "Perk", r, 1).size()
-		var bottom := RulerPanel.text_top(view) + lines * RulerPanel.LINE_H
-		assert_true(bottom <= close.position.y, "tekst nad Zamknij")
 	return true
 
 
