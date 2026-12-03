@@ -146,13 +146,17 @@ static func tab(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool,
 
 
 ## Panel (karta, okienko) w ramce epoki: obrys, jasna i ciemna listwa, ciemne wnętrze DIM_PANEL,
-## nity w czterech rogach.
-static func panel(ci: CanvasItem, r: Rect2, age: int) -> void:
+## nity w czterech rogach. `active` (wybrana karta, np. cel Wyprawy): obrys INK i jasne wnętrze
+## w kolorze wypełnienia ramki, więc tekst na niej rysuje się w INK.
+static func panel(ci: CanvasItem, r: Rect2, age: int, active: bool = false) -> void:
 	var c := frame_ramp(age)
-	ci.draw_rect(r, Palette.SHADOW)
+	ci.draw_rect(r, Palette.INK if active else Palette.SHADOW)
 	ci.draw_rect(r.grow(-1), c[2])
 	ci.draw_rect(r.grow(-2), c[0])
-	dim(ci, r.grow(-PANEL_BORDER), DIM_PANEL)
+	if active:
+		ci.draw_rect(r.grow(-PANEL_BORDER), c[1])
+	else:
+		dim(ci, r.grow(-PANEL_BORDER), DIM_PANEL)
 	for p: Vector2 in [r.position + Vector2(1, 1), Vector2(r.end.x - 2, r.position.y + 1),
 			Vector2(r.position.x + 1, r.end.y - 2), r.end - Vector2(2, 2)]:
 		ci.draw_rect(Rect2(p, Vector2.ONE), c[3])
@@ -249,6 +253,14 @@ static func screen_bar(ci: CanvasItem, r: Rect2, top: bool, age: int) -> void:
 static func framed_arrow_button(ci: CanvasItem, r: Rect2, dir: Vector2i, age: int, active: bool) -> void:
 	frame(ci, r, age, active)
 	arrow(ci, Rect2(r.position + (Vector2(0, 1) if active else Vector2.ZERO), r.size), dir, Palette.INK)
+
+
+## Znaczek z wierszy pikseli („X” zapalony, np. ResearchPanel.CHECK_MARK) lewym górnym rogiem w `at`.
+static func mark(ci: CanvasItem, at: Vector2, rows: Array[String], col: Color) -> void:
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == "X":
+				ci.draw_rect(Rect2(at.x + x, at.y + y, 1, 1), col)
 
 
 ## Prostokąt przyciemnienia `alpha` (token DIM_*).

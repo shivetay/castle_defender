@@ -39,9 +39,32 @@ func test_layout_fits_screen() -> bool:
 	assert_eq(TargetPicker.target_at((buttons[0] as Rect2).get_center(), VIEW, LEFT, RIGHT), T.BOTS, "Boty")
 	assert_eq(TargetPicker.target_at((buttons[1] as Rect2).get_center(), VIEW, LEFT, RIGHT), T.PLAN, "Planuj")
 	assert_eq(TargetPicker.target_at((buttons[2] as Rect2).get_center(), VIEW, LEFT, RIGHT), T.CLOSE, "Wróć")
-	var title_w := PixelFont.text_width(TargetPicker.TITLE)
+	var ribbon := PixelUi.ribbon_rect(TargetPicker.title_owner(LEFT, RIGHT), TargetPicker.TITLE, true)
+	assert_true(ribbon.position.x >= LEFT and ribbon.end.x <= RIGHT, "wstęga z tytułem w treści")
+	assert_true(ribbon.position.y >= Hud.BAR_H and ribbon.end.y <= TargetPicker.CARD_Y, "wstęga nad kartami")
+	var refresh := TargetPicker.refresh_rect(VIEW, LEFT)
+	var at := TargetPicker.status_pos(VIEW, RIGHT)
 	for s in TargetPicker.SEARCH_TEXTS + [TargetPicker.NO_PLAYERS_TEXT]:
-		assert_true(title_w + 6 + PixelFont.text_width(s) <= RIGHT - LEFT, "tytuł i stan mieszczą się: " + s)
+		var text := Rect2(at.x - PixelFont.text_width(s), at.y, PixelFont.text_width(s), PixelFont.LINE)
+		assert_true(text.position.x > refresh.end.x + 3, "stan obok Nowe: " + s)
+		assert_true(text.position.y >= refresh.position.y and text.end.y <= refresh.end.y, "stan w rzędzie Nowe: " + s)
+	return true
+
+
+## Karta w ramce epoki (#673): tarcza z portretem w środku ramki, tekst obok niej i pod nią.
+func test_card_frame_and_crest() -> bool:
+	var card := TargetPicker.card_rects(LEFT, RIGHT)[0]
+	var inner := card.grow(-PixelUi.PANEL_BORDER)
+	var crest := TargetPicker.crest_rect(card)
+	assert_true(inner.encloses(crest), "tarcza w ramce karty")
+	var portrait := Rect2(TargetPicker.portrait_pos(card), Vector2(PortraitArt.SIZE, PortraitArt.SIZE))
+	assert_true(crest.encloses(portrait), "portret na tarczy")
+	var w := int(card.size.x)
+	for line: Array in TargetPicker.card_lines(_player(), w):
+		var at := card.position + (line[0] as Vector2)
+		var box := Rect2(at, Vector2(PixelFont.text_width(line[1] as String), PixelFont.LINE))
+		assert_true(inner.encloses(box), "„%s” w ramce" % line[1])
+		assert_true(not box.intersects(crest), "„%s” obok tarczy" % line[1])
 	return true
 
 

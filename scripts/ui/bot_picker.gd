@@ -1,8 +1,8 @@
 class_name BotPicker
 extends Node2D
-## Wybór celu Wyprawy (#26, #230): siatka 5×4 z 20 zamkami-botami jednej epoki, epokę zmieniają
-## zakładki obok tytułu, tylko do epoki gracza (#562, ADR 0052; otwiera się na epoce wybranego celu). Kafelek: numer w epoce, zdobyty
-## na zielono ze znaczkiem, dostępny jasno, zablokowany przygaszony. Pod siatką nazwa, trudność w epoce,
+## Wybór celu Wyprawy (#26, #230): siatka 5×4 z 20 zamkami-botami jednej epoki w panelu epoki z tytułem
+## na wstędze (#673), epokę zmieniają zakładki nad prawym rogiem panelu, tylko do epoki gracza (#562, ADR 0052; otwiera się na epoce wybranego celu). Kafelek: numer w epoce, zdobyty
+## z ptaszkiem w lewym górnym rogu, dostępny jasno, zablokowany przygaszony z kłódką. Pod siatką, za listwą, nazwa, trudność w epoce,
 ## epoka i załoga. Planuj otwiera plan ataku na wybranym zamku (#312),
 ## Wróć wraca do ekranu 3 celów. Kolejny zamek odblokowuje się po zdobyciu poprzedniego; zdobyte
 ## można atakować znowu. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
@@ -18,8 +18,16 @@ const TAB_W := 18
 const TAB_H := 12
 const TILE_H := 14
 const GAP := 3
-const GRID_Y := Hud.BAR_H + 14
-const DETAIL_Y := GRID_Y + 4 * (TILE_H + GAP) + 2
+## Górna krawędź panelu: zakładki stoją na niej, wstęga z tytułem wystaje nad nią.
+const PANEL_TOP := Hud.BAR_H + 15
+## Kafelki od ramki panelu o 2 px, a opis o PixelUi.PANEL_PAD.
+const TILE_INSET := PixelUi.PANEL_BORDER + 2
+const GRID_Y := PANEL_TOP + PixelUi.RIBBON_H - PixelUi.RIBBON_RISE + 3
+## Listwa między siatką a opisem.
+const RULE_Y := GRID_Y + 4 * (TILE_H + GAP) - GAP + 2
+const DETAIL_Y := RULE_Y + 4
+## Ptaszek zdobytego (lewy górny róg kafelka, jak w Badaniach).
+const CHECK_MARK := ResearchPanel.CHECK_MARK
 const PLAN_LABEL := "Planuj"
 const CLOSE_LABEL := "Wróć"
 const LOCKED_TEXT := "Zablokowany: najpierw zdobądź poprzedni"
@@ -76,22 +84,34 @@ func fit_bounds(view: Vector2, safe: Rect2) -> bool:
 
 ## Kafelki jednej epoki (BotRoster.COUNT_PER_AGE); kafelek `k` to zamek first_of_age(epoka) + k.
 static func tile_rects(left: float, right: float) -> Array[Rect2]:
-	var w := floorf((right - left - (COLS - 1) * GAP) / COLS)
+	var x0 := left + TILE_INSET
+	var w := floorf((right - left - 2 * TILE_INSET - (COLS - 1) * GAP) / COLS)
 	var out: Array[Rect2] = []
 	for i in BotRoster.COUNT_PER_AGE:
 		@warning_ignore("integer_division")
 		var row := i / COLS
-		out.append(Rect2(left + (i % COLS) * (w + GAP), GRID_Y + row * (TILE_H + GAP), w, TILE_H))
+		out.append(Rect2(x0 + (i % COLS) * (w + GAP), GRID_Y + row * (TILE_H + GAP), w, TILE_H))
 	return out
 
 
-## Zakładki epok I … `player_age` na wysokości tytułu, wyrównane do prawej krawędzi treści.
+## Panel siatki i opisu: od PANEL_TOP do 3 px nad przyciskami, na szerokość treści.
+static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
+	return Rect2(left, PANEL_TOP, right - left, Hud.row_y(view) - 3 - PANEL_TOP)
+
+
+## Szerokość opisu zamku w panelu.
+static func detail_width(left: float, right: float) -> int:
+	return int(right - left) - 2 * PixelUi.PANEL_PAD
+
+
+## Zakładki epok I … `player_age` na górnej krawędzi panelu, wyrównane do jego prawego rogu
+## (od rogu odsunięte o PANEL_BORDER, żeby nie przykrywały nitu).
 static func tab_rects(right: float, player_age: int = BotRoster.AGES - 1) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var n := clampi(player_age, 0, BotRoster.AGES - 1) + 1
 	for age in n:
-		var x := right - (n - age) * (TAB_W + GAP) + GAP
-		out.append(Rect2(x, Hud.BAR_H + 1, TAB_W, TAB_H))
+		var x := right - PixelUi.PANEL_BORDER - (n - age) * (TAB_W + GAP) + GAP
+		out.append(Rect2(x, PANEL_TOP - TAB_H, TAB_W, TAB_H))
 	return out
 
 
@@ -205,34 +225,43 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
+	var age := PixelUi.theme_age
 	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
-	PixelFont.draw_text(self, Vector2(content_left, Hud.BAR_H + 2), TITLE, Palette.THATCH[2])
+	var box := panel_rect(view, content_left, content_right)
+	PixelUi.panel(self, box, age)
 	var tabs := tab_rects(content_right, player_age)
-	for age in tabs.size():
-		Hud.paint_button(self, tabs[age], BotRoster.age_name(age), age == age_tab or _pressed == Target.TAB + age, false)
-		if age == age_tab:
-			CastleView.draw_frame(self, Rect2i(tabs[age]), Palette.INK)
+	for a in tabs.size():
+		PixelUi.tab(self, tabs[a], BotRoster.age_name(a), age, a == age_tab, _pressed == Target.TAB + a)
+	PixelUi.ribbon(self, box, TITLE, age, true)
 	var tiles := tile_rects(content_left, content_right)
 	var first := BotRoster.first_of_age(age_tab)
 	for k in tiles.size():
 		_draw_tile(tiles[k], first + k, Target.TILE + k)
+	PixelUi.divider_line(self, box.position.x + PixelUi.PANEL_BORDER, box.end.x - PixelUi.PANEL_BORDER, RULE_Y)
 	var y := DETAIL_Y
-	for line: Array in detail_lines(selected, beaten, int(content_right - content_left), player_age):
-		PixelFont.draw_text(self, Vector2(content_left, y), line[0] as String, line[1] as Color)
+	var x := content_left + PixelUi.PANEL_PAD
+	for line: Array in detail_lines(selected, beaten, detail_width(content_left, content_right), player_age):
+		PixelFont.draw_text(self, Vector2(x, y), line[0] as String, line[1] as Color)
 		y += PixelFont.LINE + 1
-	Hud.paint_button(self, plan_rect(view, content_right), PLAN_LABEL,
-			_pressed == Target.PLAN, not BotRoster.is_unlocked(selected, beaten))
+	var plan := plan_rect(view, content_right)
+	if BotRoster.is_unlocked(selected, beaten):
+		PixelUi.accent_button(self, plan, PLAN_LABEL, age, _pressed == Target.PLAN)
+	else:
+		Hud.paint_button(self, plan, PLAN_LABEL, false, true)
 	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL,
 			_pressed == Target.CLOSE, false)
 
 
+## Kafelek zamku w ramce epoki (#673): wybrany wciśnięty z obrysem INK, zdobyty z ptaszkiem, zablokowany
+## ciemny z przygaszonym numerem i kłódką w prawym dolnym rogu.
 func _draw_tile(r: Rect2, i: int, target: int) -> void:
-	var done := BotRoster.is_beaten(i, beaten)
+	var unlocked := BotRoster.is_unlocked(i, beaten)
 	var active := i == selected or _pressed == target
-	draw_rect(r, ResearchPanel.tile_color(done, active))
-	var col: Color = Palette.INK if BotRoster.is_unlocked(i, beaten) else Palette.WOOD[0]
-	if done:
-		draw_rect(Rect2(r.position.x + 1, r.position.y + 1, 2, 2), Palette.VALID)
-	PixelFont.draw_centered(self, r, str(BotRoster.rank_of(i) + 1), col)
+	PixelUi.frame(self, r, PixelUi.theme_age, active, not unlocked and not active)
 	if i == selected:
 		CastleView.draw_frame(self, Rect2i(r), Palette.INK)
+	if BotRoster.is_beaten(i, beaten):
+		PixelUi.mark(self, r.position + Vector2(2, 2), CHECK_MARK, Palette.VALID)
+	PixelFont.draw_centered(self, r, str(BotRoster.rank_of(i) + 1), Palette.INK if unlocked else Palette.WOOD[2])
+	if not unlocked:
+		PixelIcons.draw_lock(self, Vector2(r.end.x - PixelIcons.RES_SIZE - 2, r.position.y + 3))

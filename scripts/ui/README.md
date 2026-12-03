@@ -15,8 +15,8 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `recruit_panel.gd` | Ekran Wojsko / rekrutacja |
 | `attack_panel.gd` / `attack_planner.gd` | Atak i plan manewrów |
 | `defense_panel.gd` | Ustawienia obrony |
-| `target_picker.gd` | Wyprawa: 3 karty celów, gracze z serwera i boty (#24) |
-| `bot_picker.gd` | Pełna lista 20 zamków-botów (#26); Planuj otwiera Skład wyprawy, potem plan (#312, #653) |
+| `target_picker.gd` | Wyprawa: 3 karty celów w ramkach epoki z portretem na tarczy herbowej, gracze z serwera i boty (#24, #673) |
+| `bot_picker.gd` | Pełna lista 20 zamków-botów w panelu epoki z zakładkami epok (#26, #673); Planuj otwiera Skład wyprawy, potem plan (#312, #653) |
 | `army_picker.gd` | Skład wyprawy: gracz zaznacza oddziały do ataku w limitach (#653, #659, ADR 0063) |
 | `result_panel.gd` | Podsumowanie bitwy; po powtórce raport obrony (#29) |
 | `replay_panel.gd` | Historia obron: 10 ostatnich obron z serwera z nickiem i siłą napastnika, strony i tarcze (#29, #328) |

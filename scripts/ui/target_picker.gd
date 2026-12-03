@@ -40,16 +40,24 @@ const REFRESH_LABEL := "Nowe"
 ## Siła obrony celu (#310) jako przedział (#293); „?”, gdy serwer jej nie podał.
 const STRENGTH_LABEL := "Siła"
 const UNKNOWN_STRENGTH_TEXT := "Siła ?"
-const CARD_Y := Hud.BAR_H + 12
+## Górna krawędź wstęgi z tytułem (#673), tuż pod górnym paskiem.
+const TITLE_Y := Hud.BAR_H + 1
+const CARD_Y := Hud.BAR_H + 15
 const CARD_GAP := 4
-## Portret, pod nim nazwa zamku i stan zwiadu (#576).
-const CARD_H := 46
-## Odstęp treści od brzegu karty.
-const PAD := 2
-## Wiersz nazwy zamku, pod portretem.
-const CASTLE_Y := PAD + PortraitArt.SIZE + 3
+## Odstęp treści od brzegu karty: ramka panelu i 1 px powietrza.
+const PAD := PixelUi.PANEL_BORDER + 1
+## Tarcza herbowa pod portretem (#673, jak w widoku władcy): portret w ramce tarczy, z marginesem u góry;
+## węższa tarcza zostawia miejsce na pełne imię gracza obok.
+const CREST_SIZE := Vector2(PortraitArt.SIZE + 6, 32)
+const PORTRAIT_INSET := Vector2(3, 4)
+## Imię i siła na prawo od tarczy.
+const SIDE_X := PAD + int(CREST_SIZE.x) + 3
+## Wiersz nazwy zamku, pod tarczą.
+const CASTLE_Y := PAD + int(CREST_SIZE.y) + 2
 ## Wiersz stanu zwiadu (#576), pod nazwą zamku.
 const MARK_Y := CASTLE_Y + PixelFont.LINE + 1
+## Tarcza, pod nią nazwa zamku i stan zwiadu (#576).
+const CARD_H := MARK_Y + PixelFont.LINE + PAD
 ## Kolor stanu zwiadu na karcie, po Scouting.Mark: bez zwiadu, w drodze, z danymi, bez danych.
 const MARK_COLORS: Array[Color] = [Palette.WOOD[3], Palette.THATCH[2], Palette.VALID, Palette.ACCENT]
 ## Pierwsza linia stanu zwiadu (#28) pod kartami.
@@ -192,6 +200,27 @@ static func card_rects(left: float, right: float) -> Array[Rect2]:
 	return out
 
 
+## Owner wstęgi z tytułem: szerokość treści, wstęga wyśrodkowana nad nią.
+static func title_owner(left: float, right: float) -> Rect2:
+	return Rect2(left, TITLE_Y + PixelUi.RIBBON_RISE, right - left, 0)
+
+
+## Tarcza herbowa w karcie `card`; portret stoi na niej (portrait_pos).
+static func crest_rect(card: Rect2) -> Rect2:
+	return Rect2(card.position + Vector2(PAD, PAD), CREST_SIZE)
+
+
+static func portrait_pos(card: Rect2) -> Vector2:
+	return crest_rect(card).position + PORTRAIT_INSET
+
+
+## Stan szukania graczy: po prawej, w rzędzie Nowe (u góry nie mieści się obok wstęgi). Zwraca
+## prawy brzeg i wysokość wiersza tekstu.
+static func status_pos(view: Vector2, right: float) -> Vector2:
+	var r := refresh_rect(view, Hud.CORNER_INSET)
+	return Vector2(right, floorf(r.get_center().y - PixelFont.LINE / 2.0))
+
+
 static func plan_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.research_rect(view, right)
 
@@ -242,14 +271,13 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, time
 
 
 ## Linie tekstu karty [pozycja względem karty, tekst, kolor], przycięte do szerokości karty:
-## imię i siła obok portretu, nazwa zamku pod nim.
+## imię i siła obok tarczy z portretem, nazwa zamku pod nią.
 static func card_lines(t: TargetSearch.Target, w: int, mark: Vector2i = Vector2i(Scouting.Mark.NONE, 0)) -> Array:
-	var side_x := PAD + PortraitArt.SIZE + 2
-	var side := w - side_x - PAD
+	var side := w - SIDE_X - PAD
 	var m := clampi(mark.x, 0, MARK_COLORS.size() - 1)
 	return [
-		[Vector2(side_x, 3), fit(t.player_name, side), Palette.INK],
-		[Vector2(side_x, 13), fit(strength_text(t), side), Palette.THATCH[2]],
+		[Vector2(SIDE_X, PAD + 4), fit(t.player_name, side), Palette.INK],
+		[Vector2(SIDE_X, PAD + 14), fit(strength_text(t), side), Palette.THATCH[2]],
 		[Vector2(PAD, CASTLE_Y), fit(t.castle_name, w - 2 * PAD), Palette.THATCH[2]],
 		[Vector2(PAD, MARK_Y), fit(Scouting.card_text(m, mark.y), w - 2 * PAD), MARK_COLORS[m]],
 	]
@@ -340,15 +368,17 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
+	var age := PixelUi.theme_age
 	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
-	PixelFont.draw_text(self, Vector2(content_left, Hud.BAR_H + 2), TITLE, Palette.THATCH[2])
-	var status := status_text()
-	if not status.is_empty():
-		PixelFont.draw_right(self, content_right, Hud.BAR_H + 2, status, Palette.WOOD[3])
+	PixelUi.ribbon(self, title_owner(content_left, content_right), TITLE, age, true)
 	var cards := card_rects(content_left, content_right)
 	for i in mini(cards.size(), targets.size()):
 		_draw_card(cards[i], targets[i], i)
-	Hud.paint_button(self, plan_rect(view, content_right), PLAN_LABEL, _pressed == Target.PLAN, not plan_enabled())
+	var plan := plan_rect(view, content_right)
+	if plan_enabled():
+		PixelUi.accent_button(self, plan, PLAN_LABEL, age, _pressed == Target.PLAN)
+	else:
+		Hud.paint_button(self, plan, PLAN_LABEL, false, true)
 	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
 	Hud.paint_button(self, bots_rect(view, content_left), BOTS_LABEL, _pressed == Target.BOTS, false)
 	if scout_time_open:
@@ -358,22 +388,30 @@ func _draw() -> void:
 			_pressed == Target.SCOUT, not scout_enabled)
 	Hud.paint_button(self, refresh_rect(view, content_left), refresh_label(refresh_cost),
 			_pressed == Target.REFRESH, not refresh_enabled())
+	var status := status_text()
+	if not status.is_empty():
+		var at := status_pos(view, content_right)
+		PixelFont.draw_right(self, at.x, at.y, status, Palette.WOOD[3])
 	var w := int(content_right - content_left)
 	for i in mini(scout_lines.size(), 2):
 		PixelFont.draw_text(self, Vector2(content_left, SCOUT_Y + i * (PixelFont.LINE + 1)), fit(scout_lines[i], w),
 				Palette.THATCH[2] if i == 0 else Palette.THATCH[1])
 
 
+## Karta celu w ramce epoki (#673): wybrana (albo wciśnięta) jasna z tekstem w INK; stany zwiadu
+## z danymi i bez danych zostają w swoich kolorach.
 func _draw_card(r: Rect2, t: TargetSearch.Target, i: int) -> void:
 	var active := i == selected or _pressed == Target.CARD + i
-	draw_rect(r, ResearchPanel.tile_color(false, active))
+	PixelUi.panel(self, r, PixelUi.theme_age, active)
+	PixelUi.crest(self, crest_rect(r), PixelUi.theme_age)
+	draw_texture(PortraitArt.ruler_texture(t.ruler), portrait_pos(r))
 	var o := r.position
-	draw_texture(PortraitArt.ruler_texture(t.ruler), o + Vector2(PAD, PAD))
 	for line: Array in card_lines(t, int(r.size.x), scout_mark(t)):
-		PixelFont.draw_text(self, o + (line[0] as Vector2), line[1] as String, line[2] as Color)
+		var col := line[2] as Color
+		if active and col != Palette.VALID and col != Palette.ACCENT:
+			col = Palette.INK
+		PixelFont.draw_text(self, o + (line[0] as Vector2), line[1] as String, col)
 	if t.is_bot:
 		# znacznik zamku-bota w prawym górnym rogu (epoka II jak na liście botów: czerwony)
-		draw_rect(Rect2(r.end.x - 4, r.position.y + 2, 2, 2),
+		draw_rect(Rect2(r.end.x - PAD - 2, r.position.y + PAD, 2, 2),
 				Palette.ACCENT if t.age >= 1 else Palette.WOOD[3])
-	if i == selected:
-		CastleView.draw_frame(self, Rect2i(r), Palette.INK)

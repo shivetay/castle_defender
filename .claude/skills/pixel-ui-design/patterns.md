@@ -17,7 +17,8 @@ their own age field; `main.gd` sets it with `Hud.age`).
 | Icon button + tooltip | `framed_icon_button`, `framed_tooltip_left` | HUD column, 20×20 with 12×12 icon |
 | Arrow button | `framed_arrow_button` | build preview nudges |
 | Tab on a panel | `tab` | active joins the panel by `TAB_JOIN`, inactive sits `TAB_DROP` lower |
-| Panel / card body | `panel(ci, r, age)` | border `PANEL_BORDER` (3 px), text inset `PANEL_PAD` |
+| Panel / card body | `panel(ci, r, age, active)` | border `PANEL_BORDER` (3 px), text inset `PANEL_PAD`; `active` = chosen card (light fill, `INK` outline and text) |
+| Pixel mark | `mark(ci, at, rows, col)` | 3-row string marks (`ResearchPanel.CHECK_MARK`), e.g. tick on a beaten bot castle |
 | Title | `ribbon(ci, owner, title, age, centered, icon)` | rises `RIBBON_RISE` above the panel; measure with `ribbon_rect` |
 | Popup | `popup(ci, view, box, title, icon)` | backdrop + panel + ribbon |
 | Full-screen panel | `screen_backdrop`, `screen_bar` | bottom message bar stays visible |

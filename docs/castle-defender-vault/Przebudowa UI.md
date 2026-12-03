@@ -33,7 +33,8 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #693 | `feat/atak-w-ramkach-epok` | #688 | plan ataku: karta generała, Atakuj, stan rozkazów |
 | #695 | `feat/wladca-w-ramkach-epok` | `main` | widok władcy jako okienko w ramce epoki (po scaleniu stosu) |
 | #696 | `feat/sklep-w-ramkach-epok` | #695 | sklep w Targu: wstęgi, karty w ramkach, Odbierz w kolorze proporców |
-| — | `feat/ikony-sklepu` | #696 | zestaw 10 ikon sklepu 12×12, kolumny `icon`, ikony grup i ofert ([[ADR/0066-ikony-sklepu-z-panelu-admina\|ADR 0066]]) |
+| #697 | `feat/ikony-sklepu` | #696 | zestaw 10 ikon sklepu 12×12, kolumny `icon`, ikony grup i ofert ([[ADR/0066-ikony-sklepu-z-panelu-admina\|ADR 0066]]) |
+| — | `feat/wyprawa-w-ramkach-epok` | #697 | Wyprawa: karty celów i siatka zamków-botów w ramkach epoki |
 
 ## Decyzje po kolei
 
@@ -80,13 +81,23 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   właścicielki, bez kopiowania pikseli): ikona grupy przed nazwą na wstędze, ikona oferty w rogu karty,
   wybierane w panelu admina z podglądem z `tools/shop_icons.json` ([[ADR/0066-ikony-sklepu-z-panelu-admina|ADR 0066]]).
 
+- **Wyprawa** (po sklepie):
+  - tytuł na wyśrodkowanej wstędze;
+  - karty celów to panele epoki, a wybrana jest jasna z obrysem `INK` i tekstem w `INK` (`PixelUi.panel(..., active)`);
+  - portret stoi na małej tarczy herbowej, jak w widoku władcy;
+  - stan szukania („Bez sieci: boty”) przeszedł z góry do rzędu Nowe po prawej, bo obok wyśrodkowanej wstęgi się nie mieścił;
+  - Planuj to `accent_button`;
+  - siatka 20 zamków-botów i opis zamku są w jednym panelu ze wstęgą, rozdzielone listwą;
+  - zakładki epok (`PixelUi.tab`) stoją na prawym rogu panelu. Wyższych epok nadal nie widać (ADR 0052), więc kłódek na zakładkach nie ma;
+  - zdobyty zamek ma ptaszek (`PixelUi.mark`), a zablokowany jest ciemny z kłódką.
+
 ## Otwarte
 
 - Portret generała w karcie Ataku (miejsce 24×32 czeka).
 - Glify fontu: brak „Ń” i strzałki „→” w `PixelFont`.
 - Do sprawdzenia na telefonie: czytelność kreski 1 px przy oddaleniu 0,5×, trafianie w kartę
   generała i w kafelki dolnego panelu.
-- Pozostałe ekrany spoza stosu (np. Wybór celu, Raport) przechodzą na zestaw w osobnych krokach,
+- Pozostałe ekrany spoza stosu (np. Ranking, Raport) przechodzą na zestaw w osobnych krokach,
   według skilla `pixel-ui-design`.
 
 Powiązane: [[Interfejs]], [[ADR/0065-pixel-ui-kit-i-ramki-epok|ADR 0065]]
