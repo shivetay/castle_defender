@@ -4,7 +4,8 @@ extends Node2D
 ## w tym czasie wczytuje się i łączy z serwerem pod spodem. „Graj” go zamyka. Pod nim dwie ikony (#657):
 ## Google zamyka ekran i otwiera Konto Google w Ustawieniach, Discord otwiera link do społeczności.
 ## Przeładowanie sceny (nowa gra, zamek z serwera) go nie pokazuje ponownie.
-## Dopóki stoi, łapie każdy dotyk. Grafikę rysuje TitleArt raz dla rozmiaru ekranu.
+## Dopóki stoi, łapie każdy dotyk. Warstwy grafiki TitleArt powstają raz dla rozmiaru ekranu,
+## a scena jest ruchoma (chmury, pioruny, ogień, pociski): co ANIM_STEP_MS rysuje się nowa klatka.
 
 signal play_pressed
 ## Gracz dotknął ikony Google: ekran się zamknął, main.gd otwiera ekran konta w Ustawieniach (#657).
@@ -21,6 +22,8 @@ const ROW_GAP := 4
 ## Górna krawędź „Graj” tyle pikseli nad dolną krawędzią; rząd ikon kończy się 14 px nad nią
 ## (z dala od gestów systemowych i od wersji gry w prawym dolnym rogu).
 const BUTTONS_FROM_BOTTOM := 48
+## Krok animacji: nowa klatka co tyle ms (30 kl./s wystarcza na ogień i chmury, oszczędza baterię).
+const ANIM_STEP_MS := 33
 
 ## Czy ekran tytułowy był już w tym uruchomieniu gry (statyczne, przeżywa przeładowanie sceny).
 static var shown_this_run := false
@@ -30,8 +33,10 @@ var hint := ""
 var account_linked := false
 
 var _pressed: int = Target.NONE
-var _texture: ImageTexture
+var _textures := {}
 var _texture_size := Vector2i.ZERO
+var _elapsed := 0.0
+var _frame := -1
 
 
 static func targets() -> Array[int]:
@@ -68,6 +73,16 @@ static func label(t: int) -> String:
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(queue_redraw)
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_elapsed += delta
+	var frame := int(_elapsed * 1000.0) / ANIM_STEP_MS
+	if frame != _frame:
+		_frame = frame
+		queue_redraw()
 
 
 func open() -> void:
@@ -113,10 +128,13 @@ func _input(event: InputEvent) -> void:
 func _draw() -> void:
 	var view := get_viewport_rect().size
 	var size := Vector2i(int(view.x), int(view.y))
-	if _texture == null or size != _texture_size:
+	if _textures.is_empty() or size != _texture_size:
 		_texture_size = size
-		_texture = ImageTexture.create_from_image(TitleArt.make_image(size))
-	draw_texture(_texture, Vector2.ZERO)
+		_textures.clear()
+		var layers := TitleArt.make_layers(size)
+		for key: String in layers:
+			_textures[key] = ImageTexture.create_from_image(layers[key] as Image)
+	TitleArt.paint(CanvasSink.new(self, _textures), size, maxi(_frame, 0) * ANIM_STEP_MS)
 	var rects := button_rects(view)
 	var ts := targets()
 	Hud.paint_button(self, rects[0], label(ts[0]), _pressed == ts[0], false)
@@ -138,3 +156,19 @@ func _draw_icon(r: Rect2, icon: int, active: bool) -> void:
 	Hud.paint_button(self, r, "", active, false)
 	var at := r.position + ((r.size - Vector2(BrandIcons.SIZE, BrandIcons.SIZE)) / 2.0).floor()
 	BrandIcons.draw(self, at, icon)
+
+
+## Rysowanie klatki TitleArt na tym węźle: warstwy jako tekstury, prostokąty przez draw_rect.
+class CanvasSink extends TitleArt.Sink:
+	var canvas: CanvasItem
+	var textures: Dictionary
+
+	func _init(ci: CanvasItem, by_key: Dictionary) -> void:
+		canvas = ci
+		textures = by_key
+
+	func blit(key: String, at: Vector2i) -> void:
+		canvas.draw_texture(textures[key] as Texture2D, Vector2(at))
+
+	func fill(r: Rect2i, col: Color) -> void:
+		canvas.draw_rect(Rect2(r), col)

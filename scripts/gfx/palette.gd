@@ -68,19 +68,33 @@ const AGE_IV_ACCENT: Color = AGE_IV[15]
 ## Kolor proporców każdej epoki (indeks = epoka), do rysunku i łopotania flag (BuildingTextures.flags).
 const FLAG_ACCENTS: Array[Color] = [ACCENT, AGE_II_ACCENT, AGE_III_ACCENT, AGE_IV_ACCENT]
 
-## Ekran tytułowy (#360): zachód słońca nad grodem. Niebo od fioletu do złota, słońce, chmury,
-## dwa pasma gór, skała pod zamkiem, dachówka wież i ciemna zieleń sosen. Kamień zamku to STONE.
+## Ekran tytułowy: oblężenie grodu burzową nocą. Granatowe niebo z łuną pożarów nad horyzontem,
+## ciężkie chmury (i ich wersja w świetle błyskawicy), sylwetki gór, nocny kamień zamku w świetle
+## ognia, ciemna dachówka, ogień od żaru do białego środka, ciemna zieleń lasu i dym.
 const TITLE: Array[Color] = [
-	Color("4a3a6e"), Color("7a4a7e"), Color("c25a78"), Color("e8804a"), Color("f4b860"),  # 0–4 niebo
-	Color("fce49a"), Color("f6c4a0"),  # 5 słońce, 6 chmury
-	Color("a8688a"), Color("c88898"),  # 7–8 dalekie góry (cień, światło)
-	Color("6e4466"), Color("8a5878"),  # 9–10 bliższe góry
-	Color("3a2440"), Color("5a3858"),  # 11–12 skała i sylwetki sosen pod słońce
-	Color("d8643a"), Color("f08c4a"),  # 13–14 dachówka
-	Color("1f3f34"),  # 15 ciemna zieleń sosen
+	Color("0b0a18"), Color("151329"), Color("211c3a"), Color("352649"), Color("4f2c4a"),  # 0–4 niebo, na dole łuna
+	Color("1d1a30"), Color("2c2846"), Color("433d63"),  # 5–7 chmury (spód, środek, brzeg)
+	Color("6f6f9e"), Color("a9b4e0"),  # 8–9 chmury w świetle błyskawicy
+	Color("8ec4f2"), Color("eef6ff"),  # 10–11 błyskawica (poświata, rdzeń)
+	Color("100e1e"), Color("0a0914"),  # 12–13 dalekie i bliskie sylwetki gór
+	Color("26242f"), Color("3b3846"), Color("565265"),  # 14–16 kamień nocą (cień, środek, światło)
+	Color("7a5a52"), Color("a8765a"),  # 17–18 kamień w świetle ognia
+	Color("3e1620"), Color("662433"),  # 19–20 dachówka nocą
+	Color("5e1408"), Color("b8341a"), Color("ee7422"), Color("fcc24a"), Color("fff2b8"),  # 21–25 ogień
+	Color("0d1614"), Color("16241f"), Color("223529"),  # 26–28 las nocą
+	Color("2a2236"),  # 29 dym
 ]
 const TITLE_SKY: Array[Color] = [TITLE[0], TITLE[1], TITLE[2], TITLE[3], TITLE[4]]
-const ROOF_TILE: Array[Color] = [TITLE[13], TITLE[14]]
+const TITLE_CLOUD: Array[Color] = [TITLE[5], TITLE[6], TITLE[7]]
+const TITLE_CLOUD_LIT: Array[Color] = [TITLE[6], TITLE[8], TITLE[9]]
+const TITLE_BOLT: Array[Color] = [TITLE[10], TITLE[11]]
+const TITLE_RIDGE: Array[Color] = [TITLE[12], TITLE[13]]
+const TITLE_STONE: Array[Color] = [TITLE[14], TITLE[15], TITLE[16], TITLE[17], TITLE[18]]
+const ROOF_TILE: Array[Color] = [TITLE[19], TITLE[20]]
+## Płomień od żaru (0) do białego środka (4): koksowniki, pochodnie, pożary i pociski.
+const FIRE: Array[Color] = [TITLE[21], TITLE[22], TITLE[23], TITLE[24], TITLE[25]]
+const TITLE_FOREST: Array[Color] = [TITLE[26], TITLE[27], TITLE[28]]
+const TITLE_SMOKE: Color = TITLE[29]
 
 ## Pora dnia (#36): mnożnik koloru świata (CanvasModulate), nie kolor do rysowania. Noc, świt,
 ## dzień i zmierzch. Noc jest jasna na tyle, żeby budynki i jednostki dało się rozpoznać na telefonie.

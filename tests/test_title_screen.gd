@@ -5,31 +5,168 @@ extends TestCase
 
 const VIEW := Vector2(320, 180)
 const WIDE := Vector2(400, 180)
+const TALL := Vector2(320, 210)
 const T := TitleScreen.Target
 
 
-## Wszystkie piksele z palet: epoki I i II, ekranu tytułowego i UI (zasada 2 z CLAUDE.md).
+## Wszystkie piksele z palet: epoki I i II, ekranu tytułowego i UI (zasada 2 z CLAUDE.md), w każdej
+## warstwie i w klatkach z piorunem i pociskami.
 func test_art_uses_only_palette_colors() -> bool:
 	var allowed := {}
 	for c: Color in Palette.AGE_I + Palette.AGE_II + Palette.TITLE + Palette.UI:
 		allowed[c.to_rgba32()] = true
-	var img := TitleArt.make_image(Vector2i(VIEW))
+	var size := Vector2i(VIEW)
+	var layers := TitleArt.make_layers(size)
+	var images: Array[Image] = []
+	for key: String in layers:
+		images.append(layers[key] as Image)
+	for t: int in [0, _first_bolt(), 1200, 3300]:
+		images.append(TitleArt.make_frame(size, t, layers))
 	var bad := 0
-	for y in img.get_height():
-		for x in img.get_width():
-			if not allowed.has(img.get_pixel(x, y).to_rgba32()):
-				bad += 1
+	for img: Image in images:
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a != 0.0 and not allowed.has(c.to_rgba32()):
+					bad += 1
 	assert_eq(bad, 0, "piksele spoza palety")
 	return true
 
 
 func test_art_is_deterministic() -> bool:
-	for v: Vector2 in [VIEW, WIDE]:
+	for v: Vector2 in [VIEW, WIDE, TALL]:
 		var a := TitleArt.make_image(Vector2i(v))
 		var b := TitleArt.make_image(Vector2i(v))
 		assert_eq(a.get_size(), Vector2i(v), "rozmiar ekranu")
 		assert_true(a.get_data() == b.get_data(), "ten sam rozmiar, te same piksele")
+		var layers := TitleArt.make_layers(Vector2i(v))
+		for t: int in [450, _first_bolt()]:
+			var f1 := TitleArt.make_frame(Vector2i(v), t, layers)
+			var f2 := TitleArt.make_frame(Vector2i(v), t, TitleArt.make_layers(Vector2i(v)))
+			assert_true(f1.get_data() == f2.get_data(), "ten sam czas, ta sama klatka")
 	return true
+
+
+## Ekran żyje: klatki w różnych chwilach się różnią, płomienie mają różne klatki, a chmury płyną
+## w całych pikselach, dalekie wolniej od bliskich.
+func test_scene_is_animated() -> bool:
+	var size := Vector2i(VIEW)
+	var layers := TitleArt.make_layers(size)
+	assert_true(TitleArt.make_frame(size, 0, layers).get_data() != TitleArt.make_frame(size, 300, layers).get_data(),
+			"klatki się zmieniają")
+	for f in TitleArt.FLAME_FRAMES:
+		var a := TitleArt.make_flame(TitleArt.BRAZIER_FLAME, f, 1)
+		var b := TitleArt.make_flame(TitleArt.BRAZIER_FLAME, (f + 1) % TitleArt.FLAME_FRAMES, 1)
+		assert_true(a.get_data() != b.get_data(), "płomień się rusza")
+		assert_true(not a.is_invisible(), "płomień nie jest pusty")
+	assert_true(TitleArt.flame_frame(0, 0) != TitleArt.flame_frame(0, TitleArt.FLAME_MS), "klatka płomienia z czasem")
+	for layer in TitleArt.CLOUD_LAYERS:
+		assert_eq(TitleArt.cloud_offset(layer, 0), 0, "chmury startują od zera")
+		var later := TitleArt.cloud_offset(layer, 10000)
+		assert_eq(later, TitleArt.CLOUD_SPEED[layer] * 10, "chmury płyną ze stałą prędkością")
+		assert_true(TitleArt.cloud_offset(layer, 10_000_000) < TitleArt.CLOUD_W, "przesunięcie się zawija")
+	assert_true(TitleArt.CLOUD_SPEED[0] < TitleArt.CLOUD_SPEED[2], "paralaksa: dalekie wolniej")
+	return true
+
+
+## Burza: piorun bije w ciągu pierwszych kilkunastu sekund, krótko, i nie przy każdym okresie.
+func test_lightning_strikes_now_and_then() -> bool:
+	var bolt := 0
+	var lit := 0
+	var steps := 0
+	for t in range(0, 60000, 10):
+		steps += 1
+		match TitleArt.flash(t):
+			TitleArt.Flash.BOLT:
+				bolt += 1
+			TitleArt.Flash.LIT:
+				lit += 1
+	assert_true(_first_bolt() >= 0 and _first_bolt() < 15000, "pierwszy piorun w ciągu 15 s")
+	assert_true(bolt > 0 and lit > 0, "piorun i rozświetlone chmury")
+	assert_true(bolt + lit < steps / 20, "błysk to krótka chwila")
+	for v: Vector2 in [VIEW, WIDE]:
+		var at := TitleArt.bolt_at(Vector2i(v), _first_bolt())
+		assert_true(at.x >= 0 and at.x + 32 <= int(v.x), "piorun na ekranie")
+	return true
+
+
+## Pociski lecą łukiem z boku ekranu i kończą lot na jednym z pożarów zamku.
+func test_shots_land_on_fires() -> bool:
+	var size := Vector2i(VIEW)
+	var fires := TitleArt.blazes(size)
+	var flights := 0
+	var was_flying: Array[bool] = [false, false, false]
+	var last: Array[Vector2i] = [TitleArt.NO_SHOT, TitleArt.NO_SHOT, TitleArt.NO_SHOT]
+	for t in range(0, 40000, 10):
+		for k in TitleArt.SHOTS:
+			var p := TitleArt.shot_position(size, k, t)
+			if p == TitleArt.NO_SHOT and was_flying[k]:
+				flights += 1
+				var near := false
+				for f: Vector2i in fires:
+					near = near or (absi(last[k].x - f.x) <= 3 and absi(last[k].y - f.y) <= 4)
+				assert_true(near, "pocisk spada na pożar")
+			was_flying[k] = p != TitleArt.NO_SHOT
+			last[k] = p
+	assert_true(flights >= 6, "pociski lecą co kilka sekund")
+	return true
+
+
+## Oblegający stoją u stóp skały po obu stronach, na ekranie i z dala od przycisków; są wśród nich
+## pochodnie i sztandary, a żołnierze przestępują z nogi na nogę.
+func test_attackers_at_the_foot() -> bool:
+	for v: Vector2 in [VIEW, WIDE, TALL]:
+		var size := Vector2i(v)
+		var troops := TitleArt.attackers(size)
+		var rects := TitleScreen.button_rects(v)
+		var left := 0
+		var kinds := {}
+		for a: Vector3i in troops:
+			var r := Rect2(a.x - TitleArt.SOLDIER.x / 2, a.y - TitleArt.SOLDIER.y, TitleArt.SOLDIER.x, TitleArt.SOLDIER.y)
+			assert_true(r.position.x >= 0 and r.end.x <= v.x and r.end.y <= v.y, "żołnierz na ekranie")
+			assert_true(r.position.y > v.y - 50, "u stóp skały")
+			for b: Rect2 in rects:
+				assert_true(not r.grow(2).intersects(b), "z dala od przycisków")
+			left += 1 if a.x < int(v.x) / 2 else 0
+			kinds[a.z / 2] = true
+		assert_true(left > 0 and left < troops.size(), "oddziały z obu stron")
+		assert_eq(kinds.size(), TitleArt.TROOPERS, "włócznie, pochodnie i sztandary")
+	assert_true(TitleArt.make_soldier(0, true, 0).get_data() != TitleArt.make_soldier(0, true, 1).get_data(), "krok")
+	return true
+
+
+## Katapulta strzela: ramię naciągnięte z płonącym kamieniem, wyrzut tuż przed startem pocisku toru 0,
+## który zaczyna lot z łyżki uniesionego ramienia. Katapulta mieści się na ekranie, z dala od przycisków.
+func test_catapult_fires_shot_zero() -> bool:
+	var size := Vector2i(VIEW)
+	var at := TitleArt.catapult_at(size)
+	var r := Rect2(Vector2(at), Vector2(TitleArt.CATAPULT))
+	assert_true(r.position.x >= 0 and r.end.y <= VIEW.y, "katapulta na ekranie")
+	for b: Rect2 in TitleScreen.button_rects(VIEW):
+		assert_true(not r.intersects(b), "z dala od przycisków")
+	for f in TitleArt.ARM_FRAMES - 1:
+		assert_true(TitleArt.make_catapult(f).get_data() != TitleArt.make_catapult(f + 1).get_data(), "ramię się rusza")
+	var launches := 0
+	var loaded_seen := false
+	for t in range(10, 30000, 10):
+		loaded_seen = loaded_seen or (TitleArt.catapult_loaded(t) and TitleArt.catapult_frame(t) == 0)
+		var now := TitleArt.shot_position(size, 0, t)
+		var before := TitleArt.shot_position(size, 0, t - 10)
+		if now != TitleArt.NO_SHOT and before == TitleArt.NO_SHOT:
+			launches += 1
+			assert_eq(TitleArt.catapult_frame(t), TitleArt.ARM_FRAMES - 1, "ramię w górze przy wyrzucie")
+			assert_eq(TitleArt.catapult_frame(t - TitleArt.SWING_MS - 20), 0, "przed wyrzutem naciągnięte")
+			assert_true(not TitleArt.catapult_loaded(t), "łyżka pusta po wyrzucie")
+			assert_true(now.distance_to(at + Vector2i(15, 2)) < 14.0, "pocisk startuje z katapulty")
+	assert_true(launches >= 4 and loaded_seen, "katapulta strzela co kilka sekund")
+	return true
+
+
+static func _first_bolt() -> int:
+	for t in range(0, 60000, 10):
+		if TitleArt.flash(t) == TitleArt.Flash.BOLT:
+			return t
+	return -1
 
 
 func test_layout_fits_the_screen() -> bool:
