@@ -19,6 +19,7 @@ extends Node2D
 ##   (#199), i Zamknij, wyśrodkowane nad paskiem komunikatu.
 ## Dotknięcia przycisków nie trafiają do kamery. Gdy otwarty jest ekran
 ## na całą mapę (np. drzewko badań, `overlay`), HUD rysuje tylko górny i dolny pasek.
+## Tu są układ (prostokąty), stan i dotyk; wygląd rysuje HudPainter zestawem PixelUi (ADR 0063).
 
 signal build_pressed
 signal change_pressed
@@ -833,90 +834,17 @@ func _activate(t: int) -> void:
 # --- Rysowanie ---------------------------------------------------------------------------------
 
 func _draw() -> void:
-	var view := get_viewport_rect().size
-	draw_rect(Rect2(0, 0, view.x, BAR_H), Color(Palette.SHADOW, 0.8))
-	if economy != null:
-		_draw_resources()
-	PixelFont.draw_right(self, content_right, 1, top_right_text(queue_text, age_text, research_text), Palette.INK)
-
-	if not goal_text.is_empty() and not overlay and not battle:
-		var r := goal_rect(content_left, content_right, uses_icons(building, battle))
-		draw_rect(r, Color(Palette.SHADOW, 0.7))
-		PixelFont.draw_text(self, r.position + Vector2(2, 1), GOAL_PREFIX, Palette.THATCH[2])
-		PixelFont.draw_text(self, r.position + Vector2(3 + PixelFont.text_width(GOAL_PREFIX) + 2, 1),
-				ResearchPanel.fit_text(goal_text, int(r.size.x) - PixelFont.text_width(GOAL_PREFIX) - 8), Palette.INK)
-	if shows_portrait():
-		var pr := portrait_rect(content_left, not goal_text.is_empty())
-		draw_texture(PortraitArt.ruler_texture(ruler_id), pr.position)
-		if _pressed == Target.PORTRAIT:
-			draw_texture(PortraitArt.ruler_texture(ruler_id), pr.position, Color(Palette.SHADOW, 0.4))
-		if mail_news:
-			PixelIcons.draw_scroll(self, mail_badge_pos(pr))
-	if overlay:
-		pass
-	elif is_card_open() and not battle:
-		_draw_card(view)
-	else:
-		if shows_preview():
-			_draw_preview(view)
-		if shows_settings(building, false, battle):
-			_draw_icon_button(settings_rect(view, content_right), menu_icon(Target.SETTINGS), column_label(Target.SETTINGS),
-					_pressed == Target.SETTINGS, 0)
-		var targets := column_targets(building, battle, shows_segment())
-		var icons := uses_icons(building, battle)
-		for i in targets.size():
-			var label := speed_label if targets[i] == Target.SPEED else column_label(targets[i])
-			if targets[i] == Target.LENGTH or targets[i] == Target.ORIENT:
-				label = segment_label(targets[i], segment_length, segment_vertical)
-			if targets[i] == Target.QUEUE:
-				label = queue_label(queue_count)
-			if icons:
-				_draw_icon_button(column_rect(content_right, i, true), menu_icon(targets[i]), label, _pressed == targets[i],
-						queue_count if targets[i] == Target.QUEUE else 0)
-			else:
-				_draw_button(column_rect(content_right, i), label, _pressed == targets[i], false)
-			if targets[i] == Target.DEFENCE and defence_alert:
-				draw_rect(alert_rect(column_rect(content_right, i, icons)), Palette.ACCENT)
-	if not overlay:
-		var hint := target_rect(hint_target, view, content_left, content_right, building, is_card_open(), card_recruit, battle,
-				card_pve, card_seal, card_plain, card_market, shows_segment())
-		if shows_preview() and PREVIEW_TARGETS.has(hint_target):
-			hint = preview_rect(hint_target, view, content_left, content_right, preview_frame)
-		if hint.has_area():
-			TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
-
-	draw_rect(Rect2(0, view.y - BAR_H, view.x, BAR_H), Color(Palette.SHADOW, 0.6))
-	PixelFont.draw_text(self, Vector2(content_left, view.y - BAR_H + 1), message, Palette.INK)
-	PixelFont.draw_right(self, content_right, view.y - BAR_H + 1, "%d FPS" % Engine.get_frames_per_second(),
-			Palette.WOOD[3])
+	HudPainter.paint(self)
 
 
-## Strzałki wokół ramki podglądu oraz Buduj i Anuluj (#509) przy lewej krawędzi (#661).
-func _draw_preview(view: Vector2) -> void:
-	for t in PREVIEW_TARGETS:
-		var r := preview_rect(t, view, content_left, content_right, preview_frame)
-		if t == Target.CONFIRM or t == Target.DISCARD:
-			_draw_button(r, CONFIRM_LABEL if t == Target.CONFIRM else DISCARD_LABEL, _pressed == t, false)
-		else:
-			draw_rect(r, Color(Palette.SHADOW, 0.9 if _pressed == t else 0.7))
-			paint_arrow(self, r, arrow_dir(t), Palette.INK)
+## Cel pod palcem (do rysowania stanu wciśnięcia w HudPainter); NONE, gdy nic nie jest wciśnięte.
+func pressed_target() -> int:
+	return _pressed
 
 
-## Trójkąt strzałki w kierunku `dir`, wyśrodkowany w `r`, z pasków 1 px (bez obrotu i filtrowania).
-static func paint_arrow(ci: CanvasItem, r: Rect2, dir: Vector2i, col: Color) -> void:
-	var c := r.position + (r.size * 0.5).floor()
-	for i in 4:
-		# i = 0 to czubek; pasek ma 2i+1 px w poprzek kierunku
-		var along := 2 - i
-		if dir.x == 0:
-			ci.draw_rect(Rect2(c.x - i - 1, c.y + along * dir.y - (1 if dir.y > 0 else 0), 2 * i + 2, 1), col)
-		else:
-			ci.draw_rect(Rect2(c.x + along * dir.x - (1 if dir.x > 0 else 0), c.y - i - 1, 1, 2 * i + 2), col)
-
-
-## Kropka nowych ataków (#328): 4×4 w prawym górnym rogu przycisku `r`, nad ikoną.
+## Kropka nowych ataków (#328) w prawym górnym rogu przycisku `r` (PixelUi.alert_rect).
 static func alert_rect(r: Rect2) -> Rect2:
-	return Rect2(r.end.x - 5, r.position.y + 1, 4, 4)
+	return PixelUi.alert_rect(r)
 
 
 static func column_label(t: int) -> String:
@@ -946,86 +874,12 @@ static func column_label(t: int) -> String:
 	return ""
 
 
-func _draw_card(view: Vector2) -> void:
-	var rects := card_rects(view, card_recruit, card_pve, card_seal, card_plain, card_market)
-	var buttons := card_buttons(card_recruit, card_pve, card_seal, card_plain, card_market)
-	var width := int(maxf(rects[-1].end.x - rects[0].position.x + 8, CARD_MIN_W)) - 8
-	var lines := card_lines(card_info, card_needs, width)
-	var panel := card_panel(view, lines.size(), card_recruit, card_pve, card_seal, card_plain, card_market)
-	draw_rect(panel, Color(Palette.SHADOW, 0.85))
-	PixelFont.draw_text(self, panel.position + Vector2(4, 3), card_title, Palette.INK)
-	PixelFont.draw_right(self, panel.end.x - 4, panel.position.y + 3, card_status, Palette.THATCH[2])
-	var needs_from := lines.size() - card_needs_lines(card_needs, width).size()
-	for i in lines.size():
-		var at := panel.position + Vector2(4, 13 + i * PixelFont.LINE)
-		if i >= needs_from:
-			PixelFont.draw_text(self, at, lines[i], Palette.VALID if card_needs_ok else Palette.ACCENT)
-		else:
-			draw_highlighted(self, at, lines[i], Palette.WOOD[3], card_info_missing, Palette.ACCENT)
-	for i in rects.size():
-		var button := buttons[i]
-		var label := CANCEL_LABEL if button == CardButton.DEMOLISH and card_cancel else card_label(button)
-		var confirming := button == CardButton.DEMOLISH and demolish_confirm
-		if confirming:
-			label = DEMOLISH_CONFIRM_LABEL
-		if button == CardButton.RECRUIT and card_generals:
-			label = GENERALS_LABEL
-		var disabled := (button == CardButton.UPGRADE and not card_can_upgrade) \
-				or (button == CardButton.DEMOLISH and not card_middle_enabled) \
-				or (button == CardButton.CHECK and card_check_disabled) \
-				or (button == CardButton.SEAL and card_seal_disabled)
-		_draw_button(rects[i], label, _pressed == Target.CARD + button, disabled)
-		if confirming:
-			CastleView.draw_frame(self, Rect2i(rects[i]), Palette.ACCENT)
-
-
-## Ikona 7×7 dołem na linii bazowej liter, obok liczba. Pełny magazyn świeci kolorem strzechy.
-func _draw_resources() -> void:
-	var labels := resource_labels(economy.amounts)
-	var xs := resource_layout(economy.amounts, int(content_left))
-	for res in labels.size():
-		PixelIcons.draw_resource(self, Vector2(xs[res], 1 + PixelFont.icon_top(PixelIcons.RES_SIZE)), res)
-		var col: Color = Palette.THATCH[2] if economy.is_full(res) else Palette.INK
-		PixelFont.draw_text(self, Vector2(xs[res] + PixelIcons.RES_SIZE + ICON_GAP, 1), labels[res], col)
-
-
-func _draw_button(r: Rect2, label: String, active: bool, disabled: bool) -> void:
-	paint_button(self, r, label, active, disabled)
-
-
-## Przycisk z ikoną: deska jak w paint_button, ikona pośrodku, liczba zleceń w czerwonej plakietce
-## przy lewym dolnym rogu. Wciśnięty pokazuje swoją nazwę w dymku po lewej.
-func _draw_icon_button(r: Rect2, icon: int, label: String, active: bool, count: int) -> void:
-	paint_button(self, r, "", active, false)
-	var at := r.position + ((r.size - Vector2(PixelIcons.MENU_SIZE, PixelIcons.MENU_SIZE)) / 2.0).floor()
-	# ciemne okienko pod ikoną, żeby drewniane ikony odcinały się od deski
-	draw_rect(Rect2(at - Vector2(2, 2), Vector2(PixelIcons.MENU_SIZE + 4, PixelIcons.MENU_SIZE + 4)),
-			Color(Palette.SHADOW, 0.7))
-	PixelIcons.draw_menu(self, at, icon)
-	if count > 0:
-		# najwyżej „9+”, żeby plakietka nie rosła w lewo nad mapę (review #191)
-		var n := str(count) if count <= 9 else "9+"
-		var w := PixelFont.text_width(n) + 2
-		var badge := Rect2(r.position.x - w + 3, r.end.y - 8, w, 9)
-		draw_rect(badge, Palette.ACCENT)
-		PixelFont.draw_text(self, badge.position + Vector2(1, 0), n, Palette.INK)
-	if active:
-		var w := PixelFont.text_width(label) + 6
-		var tip := Rect2(r.position.x - w - BUTTON_GAP, r.position.y, w, r.size.y)
-		draw_rect(tip, Color(Palette.SHADOW, 0.85))
-		PixelFont.draw_centered(self, tip, label, Palette.INK)
-
-
 ## Tło ekranu przyciemniającego zamek (Generałowie, Władca, Ustawienia): cały widok bez dolnego paska,
 ## żeby komunikat HUD-u był widoczny także pod otwartym ekranem (#318).
 static func backdrop_rect(view: Vector2) -> Rect2:
 	return Rect2(0, 0, view.x, view.y - BAR_H)
 
 
-## Przycisk z desek: jaśniejszy, gdy wciśnięty; wyszarzony napis, gdy nieaktywny.
+## Przycisk z desek (nakładka na PixelUi.button dla paneli, które jeszcze nie przeszły na zestaw).
 static func paint_button(ci: CanvasItem, r: Rect2, label: String, active: bool, disabled: bool) -> void:
-	ci.draw_rect(r, Palette.WOOD[2] if active else Palette.WOOD[1])
-	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Palette.WOOD[3])
-	ci.draw_rect(Rect2(r.position + Vector2(0, r.size.y - 1), Vector2(r.size.x, 1)), Palette.WOOD[0])
-	var col: Color = Palette.WOOD[0] if disabled else Palette.INK
-	PixelFont.draw_centered(ci, r, label, col)
+	PixelUi.button(ci, r, label, active, disabled)
