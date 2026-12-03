@@ -24,6 +24,8 @@ their own age field; `main.gd` sets it with `Hud.age`).
 | Pixel mark | `mark(ci, at, rows, col)` | 3-row string marks (`ResearchPanel.CHECK_MARK`), e.g. tick on a beaten bot castle |
 | Title | `ribbon(ci, owner, title, age, centered, icon)` | rises `RIBBON_RISE` above the panel; measure with `ribbon_rect` |
 | Popup | `popup(ci, view, box, title, icon)` | backdrop + panel + ribbon |
+| Progress bar | `frame(ci, bar, age, true)` + fill rect | sunken frame, fill `FLAG_ACCENTS[age]` (or `ACCENT` for a loss), centred text with shadow (`ResultPanel` destruction bar) |
+| State tile | `frame(ci, r, age, false, not met)` + `mark` | met = light frame with a `CHECK_MARK` in the top-right corner, unmet = dark frame and icon at `ICON_DISABLED_ALPHA` (report goals) |
 | Full-screen panel | `screen_backdrop`, `screen_bar` | bottom message bar stays visible |
 | Counts and alerts | `count_badge` (`9+`), `alert_dot` | top-right of the owner |
 | Separator | `divider`, `divider_line` | |

@@ -44,12 +44,16 @@ func test_names_fit_on_screen() -> bool:
 	var inner := int(OnboardingPanel.FIELD_SIZE.x) - 6
 	assert_true(PixelFont.text_width("W".repeat(PlayerProfile.NAME_MAX)) <= inner, "najszersze imię w polu")
 	assert_true(PixelFont.text_width("M".repeat(PlayerProfile.CASTLE_MAX)) <= inner, "najszersza nazwa w polu")
-	var lines: Array[String] = [OnboardingPanel.SUBTITLE, OnboardingPanel.PLACEHOLDER,
-			OnboardingPanel.RULER_LINE % Rulers.ruler_name(Rulers.DEFAULT),
+	var lines: Array[String] = [OnboardingPanel.SUBTITLE,
 			PlayerProfile.error_text("Zamek", E.TOO_LONG, 3, PlayerProfile.CASTLE_MAX),
-			PlayerProfile.error_text("Zamek", E.BAD_CHAR, 3, PlayerProfile.CASTLE_MAX)]
+			PlayerProfile.error_text("Zamek", E.BAD_CHAR, 3, PlayerProfile.CASTLE_MAX), OnboardingPanel.SAVE_ERROR]
+	var box := OnboardingPanel.box_rect(VIEW)
 	for line in lines:
-		assert_true(PixelFont.text_width(line) <= int(VIEW.x) - 32, "mieści się: %s" % line)
+		assert_true(PixelFont.text_width(line) <= int(box.size.x) - 16, "mieści się w okienku: %s" % line)
+	assert_true(PixelFont.text_width(OnboardingPanel.PLACEHOLDER) <= inner, "podpowiedź w polu")
+	var back := OnboardingPanel.back_rect(VIEW)
+	var sub_w := PixelFont.text_width(OnboardingPanel.SUBTITLE)
+	assert_true(back.end.x < floorf(box.get_center().x - sub_w / 2.0), "podtytuł nie wchodzi na Wróć")
 	return true
 
 
@@ -106,9 +110,18 @@ func test_panel_layout() -> bool:
 	assert_eq(OnboardingPanel.target_at(castle.get_center(), VIEW), T.CASTLE, "pole zamku")
 	assert_eq(OnboardingPanel.target_at(start.get_center(), VIEW), T.START, "Zacznij")
 	assert_eq(OnboardingPanel.target_at(Vector2(4, 4), VIEW), T.NONE, "tło")
-	var line := OnboardingPanel.ruler_line_rect(VIEW, Rulers.DEFAULT)
-	assert_true(line.size.y >= 12 and not line.intersects(castle) and not line.intersects(start), "linia władcy osobno")
-	assert_eq(OnboardingPanel.target_at(line.get_center(), VIEW), T.CHANGE_RULER, "zmiana władcy")
+	var box := OnboardingPanel.box_rect(VIEW)
+	var back := OnboardingPanel.back_rect(VIEW)
+	var crest := OnboardingPanel.names_crest_rect(VIEW)
+	for r: Rect2 in [player, castle, start, back, crest]:
+		assert_true(box.grow(-PixelUi.PANEL_BORDER).encloses(r), "w okienku: %s" % r)
+	assert_true(box.position.y - PixelUi.RIBBON_RISE >= 0, "wstęga na ekranie")
+	assert_true(back.size.x >= 12 and back.size.y >= 12 and not back.intersects(player), "Wróć osobno, ≥ 12×12")
+	assert_true(not crest.intersects(player) and not crest.intersects(castle), "tarcza obok pól")
+	assert_true(crest.end.x + OnboardingPanel.LABEL_W <= player.position.x, "etykieta między tarczą a polem")
+	assert_true(castle.end.y <= box.position.y + OnboardingPanel.HINT_Y, "błąd pod polami")
+	assert_true(box.position.y + OnboardingPanel.HINT_Y + PixelFont.LINE <= start.position.y, "błąd nad Zacznij")
+	assert_eq(OnboardingPanel.target_at(back.get_center(), VIEW), T.CHANGE_RULER, "Wróć do władcy")
 	return true
 
 
@@ -125,12 +138,18 @@ func test_ruler_screen_layout() -> bool:
 		assert_true(r.position.x >= 16 and r.end.x <= VIEW.x - 16, "miejsce %d z dala od krawędzi" % slot)
 		assert_eq(r.position, r.position.floor(), "całe piksele")
 		assert_true(not r.intersects(prev), "miejsca nie zachodzą na siebie")
+		assert_true(OnboardingPanel.box_rect(VIEW).grow(-PixelUi.PANEL_BORDER).encloses(r), "kafelek %d w okienku" % slot)
+		assert_true(r.end.y <= OnboardingPanel.box_rect(VIEW).position.y + OnboardingPanel.RULE_Y, "nad listwą")
 		assert_eq(OnboardingPanel.target_at(r.get_center(), VIEW, S.RULER), T.SLOT + slot, "dotyk miejsca %d" % slot)
 		prev = r
+	assert_eq(OnboardingPanel.CREST_SIZE, Vector2(PortraitArt.SIZE + 6, 32), "tarcza jak na kartach Wyprawy")
+	assert_eq(OnboardingPanel.target_at(OnboardingPanel.back_rect(VIEW).get_center(), VIEW, S.RULER), T.NONE,
+			"na ekranie władcy nie ma Wróć")
 	assert_eq(OnboardingPanel.target_at(OnboardingPanel.button_rect(VIEW).get_center(), VIEW, S.RULER), T.CHOOSE,
 			"Wybierz")
-	assert_eq(OnboardingPanel.target_at(OnboardingPanel.field_rect(VIEW, F.PLAYER).get_center(), VIEW, S.RULER),
-			T.NONE, "pola nazw są dopiero na drugim ekranie")
+	for f: int in [F.PLAYER, F.CASTLE]:
+		var hit := OnboardingPanel.target_at(OnboardingPanel.field_rect(VIEW, f).get_center(), VIEW, S.RULER)
+		assert_true(hit != T.PLAYER and hit != T.CASTLE, "pola nazw są dopiero na drugim ekranie")
 	var locked := PortraitArt.locked_image()
 	assert_eq(locked.get_pixel(0, 0).a, 0.0, "puste miejsce też w kole")
 	assert_eq(locked.get_pixel(1, PortraitArt.SIZE / 2), Palette.LOCKED[0], "szare tło")
@@ -138,13 +157,14 @@ func test_ruler_screen_layout() -> bool:
 
 
 ## Najpierw wybór władcy: dotknięcie pokazuje premie, puste miejsce nie da się wybrać, Wybierz
-## przechodzi do nazw, a linia władcy wraca do wyboru.
+## przechodzi do nazw, a Wróć w rogu wraca do wyboru.
 func test_ruler_choice() -> bool:
 	var S := OnboardingPanel.Screen
 	var p := OnboardingPanel.new()
 	p.open()
 	assert_eq(p.screen, S.RULER, "start od wyboru władcy")
-	assert_true(p.slot_info().is_empty() and not p.can_choose(), "przed dotknięciem bez info i bez Wybierz")
+	assert_eq(p.slot_info(), PackedStringArray([OnboardingPanel.RULER_HINT]), "przed dotknięciem podpowiedź")
+	assert_true(not p.can_choose(), "przed dotknięciem bez Wybierz")
 	assert_true(not p.choose(), "nic nie zaznaczono")
 	p.activate(T.SLOT + 2)
 	assert_eq(p.slot_info(), PackedStringArray([Rulers.LOCKED_NAME, Rulers.LOCKED_INFO]), "puste miejsce: zapowiedź")
@@ -156,8 +176,8 @@ func test_ruler_choice() -> bool:
 	assert_eq(p.ruler, Rulers.DEFAULT, "wybrany Kasztelan")
 	p.activate(T.CHANGE_RULER)
 	assert_eq(p.screen, S.RULER, "powrót do wyboru władcy")
-	for line: String in [OnboardingPanel.RULER_SUBTITLE, Rulers.LOCKED_INFO, Rulers.NO_PERKS]:
-		assert_true(PixelFont.text_width(line) <= int(VIEW.x) - 32, "mieści się: %s" % line)
+	for line: String in [OnboardingPanel.RULER_HINT, Rulers.LOCKED_INFO, Rulers.NO_PERKS]:
+		assert_true(PixelFont.text_width(line) <= int(OnboardingPanel.BOX_SIZE.x) - 16, "mieści się: %s" % line)
 	p.free()
 	return true
 
