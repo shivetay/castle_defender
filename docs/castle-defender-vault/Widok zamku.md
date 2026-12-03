@@ -13,7 +13,8 @@ Zamek z góry pod kątem 3/4 (top-down z widoczną przednią ścianą murów). T
 - Atakujący odtwarza teren obrońcy z jego seeda, więc oba widoki są identyczne. Seed terenu jest osobny od seeda bitwy. Ticket: #97.
 
 ## Warstwy renderowania (od dołu)
-1. Teren: wzgórze z szumu (3–4 odcienie trawy), ścieżki, rzeka.
+1. Teren: wzgórze (4 wysokości trawy z osobnych ramp `Palette.TERRAIN`, plamy 2–3 px i źdźbła, poszarpane pierścienie z cieniem stoku i jasną krawędzią), ścieżki z koleinami i kamykami, rzeka z głębszym środkiem, błotnym brzegiem i trzciną, zaokrąglone narożniki, most z ciemnych desek. Jeden obraz z mapy, ten sam we własnym zamku, w planie ataku i w bitwie ([[ADR/0068-mroczniejsze-podloze-i-siatka-w-trybie-budowy|ADR 0068]]).
+   - Siatka budowy: krzyżyki na rogach kratek trawy, osobna tekstura nad terenem i pod budynkami, widoczna tylko w trybie budowy (bez bitwy, planu ataku i cudzego zamku) ([[ADR/0068-mroczniejsze-podloze-i-siatka-w-trybie-budowy|ADR 0068]]).
 2. Ziemia: wały, fosy, glacis jako gradienty z ditheringiem 2×2.
 3. Mury: autotiling 16 wariantów (N/E/S/W), osobno blanki i ściana.
 4. Budynki: `draw_building(typ, poziom, stan)` z prymitywów (ściana, dach, okna co 3 px, belki, flaga). Pod budynkami wytwórców i stajni leży podwórze z ubitej ziemi, osobną warstwą pod cieniem ([[ADR/0067-czytelne-budynki-z-gory-i-mroczna-paleta|ADR 0067]]).
