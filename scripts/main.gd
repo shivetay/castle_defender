@@ -1254,6 +1254,7 @@ func _on_build_panel_opened() -> void:
 	_close_preview()
 	build_panel.ruler_perk = grid.ruler_perk
 	build_panel.manor_level = grid.manor_level()
+	build_panel.built_kinds = grid.kinds
 	hud.hide_card()
 	hud.overlay = true
 	build_panel.select(hud.selected_kind)

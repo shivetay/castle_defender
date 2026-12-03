@@ -21,7 +21,7 @@ extends RefCounted
 ## to zwykła technologia epoki III, nie jedna z DOCTRINES. Perki władcy epoki III (#39, ADR 0054): poziom 3 linii
 ## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
 ## Technologie jednostek epoki IV (#619): A24 Pika, A52 Zaciąg drabów, A53 Strzelcy konni, A54 Ogniomistrzostwo
-## i A55 Rusznikarstwo, na razie bez efektów (jednostki i Rusznikarnia w #620, #622–#625).
+## i A55 Rusznikarstwo, na razie bez efektów (jednostki w #622–#625); A55 stawia Rusznikarnię (#620).
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -68,7 +68,7 @@ const TECHS: Array = [
 	["A52", "Zaciąg drabów", Branch.ATTACK, 3, false, ["A48"], "jednostka Drab (efekt wkrótce)"],
 	["A53", "Strzelcy konni", Branch.ATTACK, 3, false, ["A8", "A7"], "jednostka Strzelec konny (efekt wkrótce)"],
 	["A54", "Ogniomistrzostwo", Branch.ATTACK, 3, false, ["A12", "A3"], "jednostka Ogniomistrz (efekt wkrótce)"],
-	["A55", "Rusznikarstwo", Branch.ATTACK, 3, false, ["A12", "A48"], "budynek Rusznikarnia, Hakownik wymaga tej technologii (efekt wkrótce)"],
+	["A55", "Rusznikarstwo", Branch.ATTACK, 3, false, ["A12", "A48"], "budynek Rusznikarnia, jednostka Hakownik (wkrótce)"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "perk władcy: +10% obrażeń w ataku, wyklucza inne perki"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "perk władcy: Zdobywca i +15% łupu z PvP"],
 	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "perk władcy: Łupieżca i machiny +15% HP w ataku"],

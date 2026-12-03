@@ -219,7 +219,7 @@ func test_age_three_palette() -> bool:
 
 func _allowed_colors() -> Dictionary:
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.BUILDING:
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN:
 		allowed[col.to_rgba32()] = true
 	return allowed
 
@@ -241,8 +241,8 @@ func test_manor_age_three_art() -> bool:
 				if c.a == 0.0:
 					continue
 				assert_true(allowed.has(Color(c, 1.0).to_rgba32()), "Dwór %d: kolor z palet w (%d, %d)" % [level, x, y])
-				has_tile = has_tile or Palette.ROOF_TILE_RED.has(c)
-				has_lime = has_lime or Palette.LIMESTONE.has(c)
+				has_tile = has_tile or Palette.ROOF_TILE_DARK.has(c)
+				has_lime = has_lime or Palette.LIMESTONE_DARK.has(c)
 		if level >= 11:
 			assert_true(has_tile and has_lime, "Dwór %d z wapienia pod dachówką" % level)
 	assert_eq(seen.size(), 6, "każdy poziom III ma inny rysunek niż poprzedni i niż II.5")
@@ -260,6 +260,9 @@ func test_manor_age_three_art() -> bool:
 func test_other_buildings_age_three_art() -> bool:
 	var allowed := _allowed_colors()
 	for kind in BuildingTypes.count():
+		# budynek epoki IV (Rusznikarnia, #620) nie stoi na poziomie 12
+		if BuildConfig.start_level(kind) > 12:
+			continue
 		var a := BuildingArt.make_image(kind, 12, BuildingTypes.State.INTACT, 0b1010)
 		var b := BuildingArt.make_image(kind, 12, BuildingTypes.State.INTACT, 0b1010)
 		assert_eq(a.get_data(), b.get_data(), "rodzaj %d epoki III powtarzalny" % kind)

@@ -27,7 +27,7 @@
 | Warsztat kuszniczy | III | kusze: 2 Dr + 1 żelazo + 1 cięciwa → 1 kusza, 8/9/10/11/12 na h na III.1–III.5, bez żelaza albo cięciwy stoi; A8, 2×2, z kamienia, start od poziomu 11, koszt bazowy 100/60/30, III.1 = 3200/1920/960, 55 s (tymczasowe); zużycie bełtów przez Kusznika #467; #465 |
 | Płatnerz | III | pancerze z żelaza i skóry, bez złota ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]): kolczuga (2 żelaza + 1 skóra) i zbroja płytowa (3 żelaza + 1 skóra), każda 8/9/10/11/12 na h na III.1–III.5, poziom tylko przyspiesza; A49, 2×2, z kamienia, start od poziomu 11, koszt bazowy 110/70/30, III.1 = 3520/2240/960 (tymczasowe); kolczuga dla Pawężnika i Halabardnika, zbroja płytowa dla Rycerza konnego; kirysy od V; #464 |
 | Prochownia | IV | proch (wybucha po trafieniu) |
-| Rusznikarnia | IV | ręczna broń palna |
+| Rusznikarnia | IV | ręczna broń palna z żelaza i drewna, bez złota ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]): hakownica (2 żelaza + 1 drewno), 13/14/15/16/17 na h na IV.1–IV.5, poziom tylko przyspiesza; A55, 2×2, z kamienia, start od poziomu 16, koszt bazowy 120/80/30, czas 65 s, IV.1 = 11160/7440/2790 (tymczasowe); hakownica dla Hakownika (#622); #620 |
 | Odlewnia dział | V | nowe działa, podwaja wydobycie żelaza |
 | Magazyn kazamatowy | VI | bezpieczne zapasy podczas ostrzału |
 
