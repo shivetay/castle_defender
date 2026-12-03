@@ -7,7 +7,7 @@ extends Node2D
 ## i łapie każdy dotyk, a zamek nie idzie na serwer (main.gd). Tekst wpisuje się klawiaturą
 ## systemową: dotknięcie pola daje fokus ukrytej kontrolce LineEdit, która odbiera klawiaturę
 ## ekranową Androida, a tekst rysuje PixelFont. Zacznij sprawdza obie nazwy (PlayerProfile).
-## Oba ekrany to okienko w ramce epoki (#673): wstęga z tarczą, władcy na kafelkach z herbem (puste z kłódką),
+## Oba ekrany to okienko w ramce epoki (#673): wstęga z koroną, władcy na kafelkach z herbem (puste z kłódką),
 ## pola w wklęsłych ramkach, Wybierz i Zacznij w kolorze proporców, a Wróć (strzała w rogu) wraca do władcy.
 
 signal finished(identity: PlayerProfile.Identity)
@@ -351,7 +351,7 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 	var box := box_rect(view)
 	var age := PixelUi.theme_age
-	PixelUi.popup(self, view, box, RULER_TITLE if screen == Screen.RULER else TITLE, PixelIcons.BATTLE_SHIELD)
+	PixelUi.popup(self, view, box, RULER_TITLE if screen == Screen.RULER else TITLE, PixelIcons.BATTLE_CROWN)
 	if screen == Screen.RULER:
 		_draw_rulers(view, box, age)
 		return

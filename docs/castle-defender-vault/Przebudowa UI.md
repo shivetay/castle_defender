@@ -128,7 +128,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - w epoce I proporzec jest czerwony, więc pasek ataku i obrony ma ten sam kolor; różni je wstęga i linia wyniku.
 
 - **Pierwsze uruchomienie** (po Raporcie, wybór władcy i nazwy):
-  - oba ekrany to okienko 240×102 na przyciemnionym zamku, tytuł na wstędze z tarczą; Wybierz i Zacznij stoją w tym samym miejscu i są `accent_button` (Wybierz bez władcy jest ciemny);
+  - oba ekrany to okienko 240×102 na przyciemnionym zamku, tytuł na wstędze z koroną (`PixelIcons.BATTLE_CROWN`); Wybierz i Zacznij stoją w tym samym miejscu i są `accent_button` (Wybierz bez władcy jest ciemny);
   - władcy na kafelkach w panelu epoki z tarczą herbową i portretem, puste miejsca to ciemne kafelki z kłódką, zaznaczony kafelek jest jasny;
   - pod listwą imię władcy złotem i premie, a przed dotknięciem podpowiedź „Dotknij portretu…” (podtytuł ekranu władcy zniknął);
   - na ekranie nazw pola w wklęsłych ramkach (aktywne ze złotą obwódką i kursorem), obok tarcza z wybranym władcą;
