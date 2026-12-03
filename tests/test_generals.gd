@@ -285,9 +285,9 @@ func test_commander_choice_skips_attack_general() -> bool:
 	var b := Hud.content_bounds(view, Rect2())
 	assert_eq(DefensePanel.target_at(AttackPanel.general_rect(b.x).get_center(), view, b.x, b.y, 3, 0),
 			DefensePanel.Target.COMMANDER, "przycisk komendanta w lewym górnym rogu")
-	assert_eq(AttackPanel.target_at(AttackPanel.general_rect(b.x).get_center(), view, b.x, b.y, 3),
-			AttackPanel.Target.GENERAL, "przycisk generała ataku")
-	for label: String in [DefensePanel.COMMANDER_LABEL, AttackPanel.GENERAL_LABEL] + Generals.SHORT_NAMES:
+	assert_eq(AttackPanel.target_at(AttackPanel.portrait_rect(b.x).get_center(), view, b.x, b.y, 3),
+			AttackPanel.Target.GENERAL, "karta generała ataku")
+	for label: String in [DefensePanel.COMMANDER_LABEL] + Generals.SHORT_NAMES:
 		assert_true(PixelFont.text_width(label) <= Hud.BUTTON_SIZE.x - 2, "„%s” mieści się na przycisku" % label)
 	return true
 
