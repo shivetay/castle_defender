@@ -57,6 +57,19 @@ cieniami (jak ekran tytułowy, #704). Grillowanie z makietami (komentarz w #667,
   rysunków 2×2 ma nową wartość.
 - Dalej: podłoże (trawa, ziemia) i epoki II–IV w kolejnych PR-ach w #667.
 
+## Uzupełnienie: pozostałe budynki epoki I (#667, krok 4)
+
+- Budynki MVP epoki I (pole i spichlerz, studnia, kamieniołom, wieża sygnałowa, kopiec, fosa sucha), pole lnu i wał
+  ziemny rysują się w tym samym stylu: rampy `Palette.BUILDING`, chłodny obrys `BUILDING_OUTLINE`, dach według
+  rodzaju (spichlerz i daszek studni strzecha, wieża sygnałowa deski wojska) i fasada 2 px tam, gdzie jest bryła.
+- Trawę na kopcu, wale i w rzędach upraw biorą z rampy podłoża `Palette.TERRAIN_GRASS` ([[ADR/0068-mroczniejsze-podloze-i-siatka-w-trybie-budowy|ADR 0068]]),
+  ziemię pól i nasypu z `YARD` i `TERRAIN_PATH`, wodę studni z `TERRAIN_WATER`, a kamień studni i kamieniołomu
+  z `MASONRY`. Dawna trawa `GRASS` zostaje tylko w ikonach.
+- Studnia i kamieniołom (budynki gospodarcze z rekwizytem: koryto, ciosy) stoją na podwórzu z ubitej ziemi
+  (`BuildingArt.YARD_OWN_ART`); pola, kopiec, wieża sygnałowa i umocnienia go nie mają.
+- Wał ma 1 px ciemnego lica nasypu od południa i suchą fosę liczone z kształtu linii z sąsiadami, więc 16 wariantów
+  autotilingu dalej łączy się bez szpar.
+
 ## Dotknięte notatki
 
 - [[Widok zamku]]: rzut z góry w obrysie kratek, rampy budynków, fasada, szczyt, podwórze i sprawdzanie nocą.
