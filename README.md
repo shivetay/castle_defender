@@ -960,6 +960,16 @@ w sekcji „Następny etap”.
   serwer (`private.castle_build_bonus`, doliczane do kredytu czasu budowy przy najbliższym zapisie zamku).
   Kolejność wdrożenia: migracja `shop_bundles_speedup`, nowa wersja `shop_claim`, panel admina z nowymi typami;
   `min_code` bez zmian, bo starszy klient pomija oferty nowych typów.
+- **Budynki epoki I z góry** (#667, ADR 0067, pilot): mroczniejsze rampy tylko dla budynków (`Palette.BUILDING`,
+  chłodny obrys), dach według rodzaju (gospodarka strzecha, wytwórcy ciemny gont, wojsko deski, Dwór jasny gont
+  czterospadowy), pas fasady 2 px z drzwiami i świecącymi oknami, szczyt nad drzwiami w domach, własna bryła
+  i rekwizyt każdego warsztatu oraz podwórze z ubitej ziemi pod wytwórcami i stajnią. Rysunek dalej mieści się
+  w kratkach. Epoki II–IV i podłoże przejdą na nowy wygląd w kolejnych PR-ach.
+- **Podłoże zamku** (#667, ADR 0068): ciemniejsza, oliwkowa trawa z osobnych ramp `Palette.TERRAIN` w plamach
+  2–3 px ze źdźbłami, poszarpane pierścienie wysokości z cieniem stoku, ścieżki z koleinami i kamykami, rzeka
+  z głębszym środkiem, błotnym brzegiem i trzciną, zaokrąglone zakręty, most z ciemnych desek. Ten sam teren
+  we własnym zamku, w planie ataku i w bitwie. W trybie budowy na trawie widać siatkę: delikatne krzyżyki
+  na rogach kratek, pod budynkami.
 - **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
   zboża, skrzynia skarbu, skrzynka, dzban, flakon, tobołek, kłoda drewna, blok kamienia). Admin wybiera
   opcjonalną ikonę grupy (przed nazwą na wstędze) i oferty (w rogu karty); bez ikony karta wygląda jak dotąd.

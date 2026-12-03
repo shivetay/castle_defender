@@ -4,6 +4,9 @@ extends RefCounted
 ## oddaje cień rzucany na południowy wschód (BuildingTextures.shadow). Obraz ma dokładnie rozmiar
 ## kratek budynku (8 px na kratkę) i rysuje się w rect.position * 8, więc nic nie zasłania sąsiadów.
 ## Światło pada z lewej góry: połacie od północy i zachodu są jasne, od południa i wschodu ciemne.
+## Od #667 (ADR 0067) domy epoki I mają mroczniejsze rampy (Palette.BUILDING), dach według rodzaju, pas fasady
+## 2 px z drzwiami i świecącymi oknami, szczyt nad drzwiami i własny rekwizyt; prymitywy są w HouseKit.
+## Podwórze z ubitej ziemi to osobna warstwa pod cieniem (yard_image, BuildingTextures.ground).
 ##
 ## Wał i palisada to odcinki 1×1 z autotilingiem: środek plus ramię do każdego sąsiada z maski
 ## N/E/S/W (16 wariantów). Ramiona dochodzą do krawędzi kratki, więc sąsiednie odcinki
@@ -126,7 +129,7 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		BuildingTypes.Kind.TOWER:
 			_draw_tower(img, lv)
 		BuildingTypes.Kind.LUMBER_HUT:
-			_draw_hut(img, lv, ln)
+			_draw_hut(img, lv, ln, mirror)
 		BuildingTypes.Kind.MANOR:
 			if age >= 3:
 				_draw_manor_age_iv(img, Ages.local_level(level))
@@ -171,41 +174,19 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		_:
 			_draw_workshop(img, kind, lv, ln, mirror)
 	if mirror:
+		# połacie narysowano już z odwróconym światłem (HouseKit.roof, `flip`), więc po odbiciu jasne są od zachodu
 		img.flip_x()
-		if _mono_roof_when_leaning(kind, lv):
-			_relight_mirrored(img)
 	# Kaplica (#391) ma znaki epoki we własnym rysunku (proporzec), a jej kratka 1×1 nie zmieści podmurówki
 	if age > 0 and kind != BuildingTypes.Kind.MANOR and kind != BuildingTypes.Kind.CHAPEL:
 		_age_ii_marks(img, kind, Palette.FLAG_ACCENTS[age])
 	# poziom tylko dla Kaplicy (#391, gruz z kamienia); reszta jak dotąd, bez zmian w gruzie umocnień
 	_apply_state(img, kind, state, mask, level if kind == BuildingTypes.Kind.CHAPEL else 0)
 	if has_outline(kind):
-		_outline_and_light(img)
+		# budynki rysowane od nowa w #667 mają chłodny obrys budynków, reszta (MVP, Dwory epok II–IV) dawny cień
+		var new_art := not has_own_art(kind) and not (kind == BuildingTypes.Kind.MANOR and age > 0) \
+				and kind != BuildingTypes.Kind.FLAX_FIELD
+		_outline_and_light(img, Palette.BUILDING_OUTLINE if new_art else Palette.SHADOW)
 	return img
-
-
-## Czy przy murze budynek dostaje dach jednospadowy (strzecha), który po odbiciu trzeba przyciemnić
-## na nowo. Dach czterospadowy gospodarki rysuje się od razu z odwróconym światłem, a pomost wojska
-## nie ma jasnej i ciemnej połaci, więc ich nie ruszamy (inaczej stóg wyszedłby płaski).
-static func _mono_roof_when_leaning(kind: int, level: int) -> bool:
-	if level < 2 or BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.LUMBER_HUT:
-		return true
-	var cat := BuildingTypes.category(kind)
-	return cat != BuildingTypes.Category.ECONOMY and cat != BuildingTypes.Category.MILITARY
-
-
-## Po odbiciu w poziomie jasna połać wypada na wschodzie. Dach jednospadowy przy murze z prawej
-## patrzy na zachód, więc jest jasny: zamieniamy odcienie strzechy o stopień w górę.
-static func _relight_mirrored(img: Image) -> void:
-	var swap := {
-		Palette.THATCH[1].to_rgba32(): Palette.THATCH[2],
-		Palette.THATCH[0].to_rgba32(): Palette.THATCH[1],
-	}
-	for y in img.get_height():
-		for x in img.get_width():
-			var c := img.get_pixel(x, y)
-			if c.a == 1.0 and swap.has(c.to_rgba32()):
-				img.set_pixel(x, y, swap[c.to_rgba32()])
 
 
 # --- Autotiling umocnień -------------------------------------------------------------------
@@ -279,7 +260,7 @@ static func _breach_pixel(img: Image, kind: int, x: int, y: int) -> void:
 	if (x + y) % 2 == 0:
 		img.set_pixel(x, y, Color(Palette.SHADOW, 0.0))
 	else:
-		img.set_pixel(x, y, Palette.EARTH[0] if kind == BuildingTypes.Kind.RAMPART else Palette.WOOD[0])
+		img.set_pixel(x, y, Palette.EARTH[0] if kind == BuildingTypes.Kind.RAMPART else Palette.TIMBER[0])
 
 
 ## Wał ziemny z góry: nasyp z jasnym zboczem od północy i zachodu, ciemnym od południa i wschodu.
@@ -313,9 +294,9 @@ static func _draw_rampart(img: Image, level: int, mask: int, state: int) -> void
 				col = PixelCanvas.dither(x, y, Palette.GRASS[2], Palette.GRASS[3]) if grass \
 						else PixelCanvas.dither(x, y, Palette.EARTH[3], Palette.EARTH[2])
 				if level == 4 and (x + y) % 3 == 0:
-					col = Palette.WOOD[2]  # paliki na koronie
+					col = Palette.TIMBER[2]  # paliki na koronie
 				elif level == 5:
-					col = Palette.WOOD[3] if (x + y) % 3 == 0 else Palette.WOOD[1]  # płot
+					col = Palette.TIMBER[3] if (x + y) % 3 == 0 else Palette.TIMBER[1]  # płot
 			PixelCanvas.px(img, x, y, col)
 			if state == BuildingTypes.State.BREACHED and _breached(kind, x, y):
 				_breach_pixel(img, kind, x, y)
@@ -331,18 +312,18 @@ static func _draw_platform(img: Image, level: int, mask: int, state: int) -> voi
 	for y in range(deck.position.y, deck.end.y):
 		for x in range(deck.position.x, deck.end.x):
 			# deski w poprzek: jasna krawędź od północy, szpara co drugą deskę
-			var col := Palette.WOOD[3] if y == deck.position.y else (Palette.WOOD[2] if y % 2 == 0 else Palette.WOOD[1])
+			var col := Palette.TIMBER[3] if y == deck.position.y else (Palette.TIMBER[2] if y % 2 == 0 else Palette.TIMBER[1])
 			if x == deck.end.x - 1 or y == deck.end.y - 1:
-				col = Palette.WOOD[0]
+				col = Palette.TIMBER[0]
 			PixelCanvas.px(img, x, y, col)
 	if level >= 4:
 		# balustrada: belka po obwodzie pomostu, jasna od północy i zachodu
 		for i in range(deck.position.x, deck.end.x):
-			PixelCanvas.px(img, i, deck.position.y, Palette.WOOD[3])
-			PixelCanvas.px(img, i, deck.end.y - 1, Palette.WOOD[0])
+			PixelCanvas.px(img, i, deck.position.y, Palette.TIMBER[3])
+			PixelCanvas.px(img, i, deck.end.y - 1, Palette.TIMBER[0])
 		for i in range(deck.position.y, deck.end.y):
-			PixelCanvas.px(img, deck.position.x, i, Palette.WOOD[3])
-			PixelCanvas.px(img, deck.end.x - 1, i, Palette.WOOD[0])
+			PixelCanvas.px(img, deck.position.x, i, Palette.TIMBER[3])
+			PixelCanvas.px(img, deck.end.x - 1, i, Palette.TIMBER[0])
 	if level >= 3:
 		for c: Vector2i in [deck.position, Vector2i(deck.end.x - 1, deck.position.y),
 				Vector2i(deck.position.x, deck.end.y - 1), deck.end - Vector2i.ONE]:
@@ -352,7 +333,9 @@ static func _draw_platform(img: Image, level: int, mask: int, state: int) -> voi
 		PixelCanvas.px(img, deck.end.x - 3, deck.position.y, Palette.ACCENT)
 
 
-## Palisada z góry: wierzchy pali 2 px grubości, jasna strona od północy albo zachodu.
+## Palisada z góry: wierzchy pali 2 px grubości w ciemnym drewnie budynków (#667), jasna strona od północy
+## albo zachodu, a pod odcinkiem odsłoniętym od południa 2 px lic pali (fasada z bali). Lico liczy się z kształtu
+## linii z ramionami sąsiadów (_on_line), więc 16 wariantów autotilingu dalej łączy się bez szpar.
 ## Poziomy: 1 płaskie pale, 2 zaostrzone (jasne szpice), 3 z belką spinającą od wewnątrz,
 ## 4 na ziemnym podsypaniu, 5 z żelaznymi obręczami.
 static func _draw_palisade(img: Image, level: int, mask: int, state: int) -> void:
@@ -366,25 +349,31 @@ static func _draw_palisade(img: Image, level: int, mask: int, state: int) -> voi
 					continue
 				var behind := _on_line(f, mask, t, x, y - 1) or _on_line(f, mask, t, x - 1, y)
 				var front := _on_line(f, mask, t, x, y + 1) or _on_line(f, mask, t, x + 1, y)
-				if level >= 4 and (behind or front):
+				# podsypka po obu stronach, od południa pod licem pali
+				if level >= 4 and (behind or front or _on_line(f, mask, t, x, y - 3)):
 					PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[2], Palette.EARTH[1]))
-				if behind:
-					PixelCanvas.px(img, x, y, Palette.WOOD[0])  # belka spinająca po stronie cienia
+				if front:
+					PixelCanvas.px(img, x, y, Palette.TIMBER[0])  # belka spinająca od północy i zachodu (od południa jest lico)
 	for y in CELL:
 		for x in CELL:
-			if not _on(f, x, y):
-				continue
-			var stake := (x + y) % 2
-			var lit := _edge(f, mask, t, x, y) < 0
 			var col: Color
-			if lit:
-				col = Palette.WOOD[2] if stake == 0 else Palette.WOOD[1]
-				if level >= 2 and stake == 0:
-					col = Palette.WOOD[3]  # szpic
+			if _on(f, x, y):
+				var stake := (x + y) % 2
+				if _edge(f, mask, t, x, y) < 0:
+					col = Palette.TIMBER[2] if stake == 0 else Palette.TIMBER[1]
+					if level >= 2 and stake == 0:
+						col = Palette.TIMBER[3]  # szpic
+				else:
+					col = Palette.TIMBER[1] if stake == 0 else Palette.TIMBER[0]
+			elif _on_line(f, mask, t, x, y - 1):
+				# lico pali pod koroną: bale na zmianę, na poziomie 5 żelazna obręcz
+				col = Palette.TIMBER[1] if x % 2 == 0 else Palette.TIMBER[0]
+				if level == 5 and x % 4 == 1:
+					col = Palette.MASONRY[1]
+			elif _on_line(f, mask, t, x, y - 2):
+				col = Palette.TIMBER[0] if x % 2 == 0 else Palette.BUILDING_OUTLINE
 			else:
-				col = Palette.WOOD[1] if stake == 0 else Palette.WOOD[0]
-				if level == 5 and (x + y) % 4 == 1:
-					col = Palette.SHADOW  # obręcz
+				continue
 			PixelCanvas.px(img, x, y, col)
 			if state == BuildingTypes.State.BREACHED and _breached(kind, x, y):
 				_breach_pixel(img, kind, x, y)
@@ -402,81 +391,95 @@ static func _gate_px(img: Image, vertical: bool, a: int, b: int, col: Color) -> 
 		PixelCanvas.px(img, a, b, col)
 
 
+## Rampa dachu z desek dla prymitywów PixelCanvas (3 tony: ciemny, środek, jasny).
+static func _board_roof() -> Array[Color]:
+	return [Palette.TIMBER[1], Palette.TIMBER[2], Palette.TIMBER[3]]
+
+
 static func _gate_rect(vertical: bool, a: int, b: int, la: int, lb: int) -> Rect2i:
 	return Rect2i(b, a, lb, la) if vertical else Rect2i(a, b, la, lb)
 
 
-## Brama drewniana (3×1) w linii palisady, z góry. Poziomy: 1 dwa słupy i zamknięte skrzydła,
-## 2 z pomostem nad przejazdem, 3 z daszkami na słupach, 4 z izbą bramną pod strzechą,
-## 5 ze sztandarami na słupach i okuciami na okapie.
+## Brama drewniana (3×1) w linii palisady, z góry, w ciemnym drewnie budynków (#667). Poziomy: 1 dwa słupy
+## i zamknięte skrzydła, 2 z pomostem nad przejazdem, 3 z daszkami na słupach, 4 z izbą bramną pod dachem
+## z desek, 5 ze sztandarami na słupach i okuciami na okapie.
 static func _draw_gate(img: Image, level: int, vertical: bool) -> void:
 	var length := 3 * CELL
 	var post := 3 if level >= 3 else 2
 	# skrzydła: deski w poprzek linii, szpara pośrodku
 	for a in range(post, length - post):
 		for b in range(3, 5):
-			var col: Color = Palette.WOOD[2] if b == 3 else Palette.WOOD[1]
+			var col: Color = Palette.TIMBER[2] if b == 3 else Palette.TIMBER[1]
 			if a == length / 2 or a == length / 2 - 1:
-				col = Palette.SHADOW if a == length / 2 else Palette.WOOD[0]
+				col = Palette.BUILDING_OUTLINE if a == length / 2 else Palette.TIMBER[0]
 			_gate_px(img, vertical, a, b, col)
 	if level >= 2:
 		# pomost nad przejazdem: deski wzdłuż bramy
 		for a in range(post, length - post):
 			for b in range(2, 6):
-				var col: Color = Palette.WOOD[3] if b % 2 == 0 else Palette.WOOD[2]
+				var col: Color = Palette.TIMBER[3] if b % 2 == 0 else Palette.TIMBER[2]
 				if b == 5:
-					col = Palette.WOOD[0]
+					col = Palette.TIMBER[0]
 				_gate_px(img, vertical, a, b, col)
 	# słupy z góry: kwadrat z jasnym rogiem
 	for a0: int in [0, length - post]:
 		for a in range(a0, a0 + post):
 			var b0 := 3 - (post - 2)
 			for b in range(b0, 5):
-				var col: Color = Palette.WOOD[1]
+				var col: Color = Palette.TIMBER[1]
 				if a == a0 or b == b0:
-					col = Palette.WOOD[3]
+					col = Palette.TIMBER[3]
 				_gate_px(img, vertical, a, b, col)
 		if level == 3:
 			var r := _gate_rect(vertical, a0, 2, post, 4)
-			PixelCanvas.roof_hip(img, r, Palette.THATCH, Palette.WOOD[1])
+			PixelCanvas.roof_hip(img, r, _board_roof(), Palette.TIMBER[0])
 	if level >= 4:
 		var roof := _gate_rect(vertical, 1, 0, length - 2, CELL)
-		PixelCanvas.roof_gable(img, roof, not vertical, Palette.THATCH, Palette.WOOD[1], 7)
+		PixelCanvas.roof_gable(img, roof, not vertical, _board_roof(), Palette.TIMBER[0], 7)
 	if level == 5:
 		for a0: int in [0, length - 2]:
 			var r := _gate_rect(vertical, a0, 1, 2, 3)
 			PixelCanvas.rect(img, r, Palette.ACCENT)
 		for a in range(3, length - 3, 3):
-			_gate_px(img, vertical, a, CELL - 1, Palette.SHADOW)
+			_gate_px(img, vertical, a, CELL - 1, Palette.BUILDING_OUTLINE)
 
 
-## Wieża drewniana (2×2) z góry. Poziomy: 1 pomost z desek na czterech nogach, 2 z balustradą,
-## 3 z obudową z bali wokół pomostu, 4 pod dachem namiotowym, 5 pod wyższym dachem z flagą.
+## Wieża drewniana (2×2) z góry, w ciemnych deskach wojska (#667). Poziomy: 1 pomost z desek na czterech
+## nogach, 2 z balustradą, 3 z obudową z bali i wąską fasadą ze strzelnicą od południa, 4 pod dachem
+## namiotowym z desek, 5 pod szerszym dachem z flagą. Wieża stoi w linii muru, więc nie ma obrysu z has_outline:
+## obrys rysuje sama, a wpusty palisady (CastleView.draw_wall_stubs) dochodzą do niego.
 static func _draw_tower(img: Image, level: int) -> void:
 	var w := img.get_width()
-	if level >= 3:
-		# obudowa z bali: pierścień 2 px z czołami bali na rogach
-		PixelCanvas.rect(img, Rect2i(1, 1, w - 2, w - 2), Palette.WOOD[1])
-		PixelCanvas.rect(img, Rect2i(1, 1, w - 2, 1), Palette.WOOD[2])
-		PixelCanvas.rect(img, Rect2i(1, 1, 1, w - 2), Palette.WOOD[2])
-		for c: Vector2i in [Vector2i(1, 1), Vector2i(w - 3, 1), Vector2i(1, w - 3), Vector2i(w - 3, w - 3)]:
-			PixelCanvas.rect(img, Rect2i(c, Vector2i(2, 2)), Palette.THATCH[1])
-	PixelCanvas.deck(img, Rect2i(3, 3, w - 6, w - 6), true, Palette.WOOD, 3)
 	if level <= 2:
 		# nogi wystające spod pomostu na rogach
-		for c: Vector2i in [Vector2i(2, 2), Vector2i(w - 4, 2), Vector2i(2, w - 4), Vector2i(w - 4, w - 4)]:
-			PixelCanvas.rect(img, Rect2i(c, Vector2i(2, 2)), Palette.WOOD[0])
-	if level == 2:
-		PixelCanvas.frame(img, Rect2i(3, 3, w - 6, w - 6), Palette.WOOD[1])
-		for c: Vector2i in [Vector2i(3, 3), Vector2i(w - 4, 3), Vector2i(3, w - 4), Vector2i(w - 4, w - 4)]:
-			PixelCanvas.px(img, c.x, c.y, Palette.WOOD[3])
-	if level == 3:
-		PixelCanvas.px(img, w / 2, w / 2, Palette.SHADOW)  # właz na pomost
-	if level >= 4:
-		var inset := 2 if level == 4 else 1
-		PixelCanvas.roof_hip(img, Rect2i(inset, inset, w - 2 * inset, w - 2 * inset), Palette.THATCH, Palette.WOOD[1])
-	if level == 5:
-		PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 2), Palette.ACCENT)
+		for c: Vector2i in [Vector2i(2, 2), Vector2i(w - 4, 2), Vector2i(2, w - 5), Vector2i(w - 4, w - 5)]:
+			PixelCanvas.rect(img, Rect2i(c, Vector2i(2, 2)), Palette.TIMBER[0])
+		PixelCanvas.deck(img, Rect2i(3, 3, w - 6, w - 7), true, Palette.TIMBER, 3)
+		if level == 2:
+			PixelCanvas.frame(img, Rect2i(3, 3, w - 6, w - 7), Palette.TIMBER[1])
+			for c: Vector2i in [Vector2i(3, 3), Vector2i(w - 4, 3), Vector2i(3, w - 5), Vector2i(w - 4, w - 5)]:
+				PixelCanvas.px(img, c.x, c.y, Palette.TIMBER[3])
+	else:
+		# obudowa z bali: pierścień 2 px z czołami bali na rogach, w środku pomost
+		var body := Rect2i(1, 1, w - 2, w - 5)
+		PixelCanvas.rect(img, body, Palette.TIMBER[1])
+		PixelCanvas.rect(img, Rect2i(1, 1, w - 2, 1), Palette.TIMBER[3])
+		PixelCanvas.rect(img, Rect2i(1, 1, 1, w - 5), Palette.TIMBER[2])
+		PixelCanvas.deck(img, body.grow(-2), true, Palette.TIMBER, 3)
+		for c: Vector2i in [Vector2i(1, 1), Vector2i(w - 3, 1), Vector2i(1, body.end.y - 2), Vector2i(w - 3, body.end.y - 2)]:
+			HouseKit.stamp(img, c, ["4c", "cb"] as Array[String])
+		if level == 3:
+			PixelCanvas.rect(img, Rect2i(w / 2 - 1, w / 2 - 2, 2, 2), Palette.BUILDING_OUTLINE)  # właz na pomost
+		if level >= 4:
+			var inset := 2 if level == 4 else 1
+			var roof := Rect2i(inset, inset, w - 2 * inset, body.end.y - inset)
+			HouseKit.roof(img, roof, HouseKit.Roof.HIP, Palette.TIMBER, HouseKit.Tex.BOARD, false, 5)
+		# wąska fasada z bali od południa, ze strzelnicą
+		HouseKit.facade(img, 2, body.end.y, w - 4, [] as Array[int], [] as Array[int], HouseKit.board_wall())
+		PixelCanvas.rect(img, Rect2i(w / 2 - 1, body.end.y, 1, 2), Palette.BUILDING_OUTLINE)
+		if level == 5:
+			PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 3), Palette.ACCENT)
+	_outline_and_light(img, Palette.BUILDING_OUTLINE)
 
 
 ## Korpus chaty albo warsztatu: zwykle z odstępem od krawędzi, przy murze dochodzi do jego boku.
@@ -491,19 +494,59 @@ static func _body(r: Rect2i, lean: int, size: Vector2i) -> Rect2i:
 	return r
 
 
-## Dach korpusu: dwuspadowy z kalenicą wzdłuż dłuższego boku albo jednospadowy przy murze.
-static func _roof(img: Image, body: Rect2i, lean: int, tex_seed: int) -> void:
-	if lean == Lean.NONE:
-		PixelCanvas.roof_gable(img, body, body.size.x >= body.size.y, Palette.THATCH, Palette.WOOD[0], tex_seed)
-	else:
-		PixelCanvas.roof_mono(img, body, _lean_dir(lean), Palette.THATCH, Palette.WOOD[0], tex_seed)
+## Dach jednospadowy przy murze (#149): kalenica od strony muru.
+static func _lean_roof(lean: int) -> int:
+	match lean:
+		Lean.NORTH:
+			return HouseKit.Roof.MONO_N
+		Lean.SOUTH:
+			return HouseKit.Roof.MONO_S
+	return HouseKit.Roof.MONO_W
 
 
-## Wiata (poziom 1) z góry: daszek z desek, przy murze oparty o niego.
-static func _shed(img: Image, r: Rect2i, lean: int, size: Vector2i) -> void:
+## Materiał dachu według rodzaju (#667, ADR 0067): gospodarka strzecha, wytwórcy ciemny gont w rzędach,
+## wojsko i Komenda umocnień ciemne deski, Dwór najjaśniejszy gont.
+static func roof_ramp(kind: int) -> Array[Color]:
+	if kind == BuildingTypes.Kind.MANOR:
+		return Palette.ROOF_MANOR
+	match BuildingTypes.category(kind):
+		BuildingTypes.Category.ECONOMY:
+			return Palette.ROOF_THATCH
+		BuildingTypes.Category.PRODUCERS:
+			return Palette.ROOF_SHINGLE
+	return Palette.TIMBER
+
+
+static func roof_texture(kind: int) -> int:
+	if kind == BuildingTypes.Kind.MANOR:
+		return HouseKit.Tex.SHINGLE
+	match BuildingTypes.category(kind):
+		BuildingTypes.Category.ECONOMY:
+			return HouseKit.Tex.THATCH
+		BuildingTypes.Category.PRODUCERS:
+			return HouseKit.Tex.SHINGLE
+	return HouseKit.Tex.BOARD
+
+
+## Czy budynek to dom ze szczytem nad drzwiami (#667): chaty gospodarki (bez Magazynu), warsztaty i Dwór.
+## Wojsko, stajnia, wieże, brama i umocnienia szczytu nie mają.
+static func is_house(kind: int) -> bool:
+	if kind == BuildingTypes.Kind.MANOR:
+		return true
+	if kind == BuildingTypes.Kind.WAREHOUSE:
+		return false
+	var cat := BuildingTypes.category(kind)
+	return cat == BuildingTypes.Category.ECONOMY or cat == BuildingTypes.Category.PRODUCERS
+
+
+## Wiata (poziom 1) z góry: daszek z desek na czterech słupach, przy murze oparty o niego.
+static func _shed(img: Image, r: Rect2i, lean: int, size: Vector2i, flip: bool) -> void:
 	var body := _body(r, lean, size)
-	PixelCanvas.deck(img, body, body.size.x < body.size.y, Palette.WOOD, 11)
-	PixelCanvas.rect(img, Rect2i(body.position.x, body.end.y - 1, body.size.x, 1), Palette.WOOD[0])
+	var shape := HouseKit.Roof.GABLE_EW if lean == Lean.NONE else _lean_roof(lean)
+	HouseKit.roof(img, body, shape, Palette.TIMBER, HouseKit.Tex.BOARD, flip, 11)
+	# słupy wiaty pod okapem
+	for x: int in [body.position.x + 1, body.end.x - 2]:
+		PixelCanvas.px(img, x, body.end.y, Palette.TIMBER[0])
 
 
 ## Komin na dachu: w prawej trzeciej części korpusu, tuż pod kalenicą od strony cienia.
@@ -511,40 +554,110 @@ static func chimney_at(body: Rect2i) -> Vector2i:
 	return Vector2i(body.position.x + body.size.x * 2 / 3, body.position.y + body.size.y / 2 + 1)
 
 
-## Chata drwala (2×2). Poziomy: 1 wiata ze stosem bali, 2 chata pod strzechą, 3 ze stosem bali
-## z boku, 4 większa z kominem, 5 z drugim stosem i proporcem.
-static func _draw_hut(img: Image, level: int, lean: int = Lean.NONE) -> void:
+## Dom z góry (#667): połacie części bryły `parts` (pary [Rect2i, HouseKit.Roof]) od tyłu do przodu, pod każdą
+## pas fasady 2 px węższy o okap (1 px z każdej strony, przy murze bez okapu), a w ostatniej (frontowej) części
+## drzwi, okna i szczyt domu (`gable`). `windows`: liczba okien przy drzwiach frontu (0–2); pozostałe części mają
+## po jednym oknie, gdy `windows` > 1. `doors`: 1 drzwi, 2 szerokie wrota (Magazyn), więcej to wrota boksów
+## w rzędzie (stajnia), bez okien przy nich.
+## Zwraca prostokąt frontowej części (dla komina i proporca).
+static func _house(img: Image, parts: Array[Array], ramp: Array[Color], tex: int, flip: bool, tex_seed: int,
+		wall: Array[Color], gable: bool, windows: int, lean: int = Lean.NONE, doors: int = 1) -> Rect2i:
+	var front: Rect2i = parts[parts.size() - 1][0]
+	for n in parts.size():
+		var r: Rect2i = parts[n][0]
+		HouseKit.roof(img, r, parts[n][1], ramp, tex, flip, tex_seed + n)
+		if lean == Lean.SOUTH:
+			continue  # przy murze od południa fasada stoi przy murze, z góry jej nie widać
+		var fx := r.position.x + (0 if lean == Lean.WEST and r.position.x == 0 else 1)
+		var fw := r.end.x - 1 - fx
+		var win: Array[int] = []
+		var door: Array[int] = []
+		if n == parts.size() - 1:
+			if doors > 2:
+				# wrota boksów w rzędzie (stajnia), bez okien
+				for d in doors:
+					door.append(1 + d * (fw - 3) / (doors - 1))
+			else:
+				var cx := r.position.x + r.size.x / 2 - 1
+				var dx := cx - fx
+				# drzwi 2 px albo szerokie wrota 4 px (Magazyn)
+				var dl := dx - (1 if doors == 2 else 0)
+				var dr := dx + (3 if doors == 2 else 1)
+				if dl < 2 and doors == 1 and windows >= 1 and fw >= 4:
+					# wąski front (bez szczytu): drzwi z lewej, okno z prawej
+					door.append(0)
+					win.append(fw - 1)
+				else:
+					door.append(dl)
+					if doors == 2:
+						door.append(dx + 1)
+					# okna z odstępem co najmniej 1 px od drzwi, symetrycznie po obu stronach
+					var left := (dl - 1) / 2
+					if windows >= 1 and dl >= 2:
+						win.append(left)
+					if windows >= 2 and fw - 1 - left >= dr + 2:
+						win.append(fw - 1 - left)
+		elif windows > 1 and fw >= 3:
+			win.append(fw / 2)
+		HouseKit.facade(img, fx, r.end.y, fw, door, win, wall)
+	if gable and doors == 1 and lean != Lean.SOUTH:
+		var cx := front.position.x + front.size.x / 2 - 1
+		var height := mini(4 if front.size.y >= 9 else 3, front.size.y - 3)
+		height = mini(height, mini(cx - front.position.x, front.end.x - 3 - cx))
+		if height >= 2:
+			HouseKit.gable_front(img, cx, front.end.y, height)
+	return front
+
+
+## Chata drwala (2×2), gospodarka pod strzechą (#667). Poziomy: 1 wiata ze stosem bali, 2 chata z pieńkiem
+## i siekierą, 3 ze stosem bali z boku, 4 większa z kominem, 5 z drugim stosem i proporcem.
+static func _draw_hut(img: Image, level: int, lean: int = Lean.NONE, flip: bool = false) -> void:
 	var size := img.get_size()
 	if level == 1:
-		_shed(img, Rect2i(1, 1, 11, 6), lean, size)
-		PixelCanvas.log_pile(img, Rect2i(3, 8, 7, 4))
-		PixelCanvas.rect(img, Rect2i(12, 12, 2, 2), Palette.WOOD[2])  # pieniek
-		PixelCanvas.px(img, 12, 12, Palette.THATCH[1])
+		_shed(img, Rect2i(1, 1, 9, 6), lean, size, flip)
+		PixelCanvas.log_pile(img, Rect2i(2, 9, 7, 4))
+		_stump(img, Vector2i(11, 11))
 		return
-	var body := _body(Rect2i(1, 2, 10, 9) if level < 4 else Rect2i(1, 1, 11, 10), lean, size)
-	_roof(img, body, lean, 3)
+	var r := Rect2i(1, 2, 9, 8) if level < 4 else Rect2i(1, 1, 10, 9)
+	var body := _body(r, lean, size)
+	var parts: Array[Array] = [[body, HouseKit.Roof.GABLE_EW if lean == Lean.NONE else _lean_roof(lean)]]
+	_house(img, parts, Palette.ROOF_THATCH, HouseKit.Tex.THATCH, flip, 3, HouseKit.house_wall(), lean == Lean.NONE,
+			1 if level < 4 else 2, lean)
 	if level >= 4:
-		PixelCanvas.chimney(img, chimney_at(body))
+		HouseKit.chimney(img, chimney_at(body))
+	_stump(img, Vector2i(12, 12))
 	if level >= 3:
 		PixelCanvas.log_pile(img, Rect2i(12, 2, 4, 8))
 	if level == 5:
-		PixelCanvas.log_pile(img, Rect2i(2, 13, 8, 2))
-		PixelCanvas.pennant(img, Vector2i(body.position.x + 1, body.position.y + 1), Palette.ACCENT)
+		PixelCanvas.log_pile(img, Rect2i(1, 14, 8, 2))
+		PixelCanvas.pennant(img, Vector2i(body.position.x + 1, body.position.y), Palette.ACCENT)
 
 
-## Dwór (2×2), siedziba władcy i poziom zamku. Poziomy: 1 izba pod strzechą, 2 z kominem,
-## 3 większy, 4 z daszkiem nad wejściem od południa, 5 z flagą i tarczami pod okapem.
+## Pieniek z siekierą z góry (3×3): słoje, jasna krawędź od lewej góry i ostrze.
+static func _stump(img: Image, at: Vector2i) -> void:
+	HouseKit.stamp(img, at, [".dd", "dcm", "ccm"] as Array[String])
+
+
+## Dwór (2×2), siedziba władcy i poziom zamku (#667): najjaśniejszy dach czterospadowy z gontu, szczyt nad
+## drzwiami i świecące okna. Poziomy: 1 izba, 2 z kominem, 3 większy z dwoma oknami, 4 z gankiem nad wejściem,
+## 5 z flagą epoki i tarczami przy wejściu.
 static func _draw_manor(img: Image, level: int) -> void:
-	var body := Rect2i(2, 2, 12, 9) if level < 3 else Rect2i(1, 1, 14, 11)
-	PixelCanvas.roof_gable(img, body, true, Palette.THATCH, Palette.WOOD[0], 13)
+	var body := Rect2i(2, 2, 12, 9) if level < 3 else Rect2i(1, 1, 14, 10)
+	var parts: Array[Array] = [[body, HouseKit.Roof.HIP]]
+	_house(img, parts, Palette.ROOF_MANOR, HouseKit.Tex.SHINGLE, false, 13, [Palette.TIMBER[1], Palette.PLASTER[1]],
+			level < 4, 1 if level < 3 else 2)
 	if level >= 2:
-		PixelCanvas.chimney(img, chimney_at(body))
+		HouseKit.chimney(img, Vector2i(body.position.x + 2, body.position.y + 2))
 	if level >= 4:
-		PixelCanvas.roof_gable(img, Rect2i(6, body.end.y, 4, 3), false, Palette.THATCH, Palette.WOOD[1], 14)
+		# ganek: daszek dwuspadowy nad drzwiami, wysunięty przed fasadę, ze szczytem
+		var cx := body.position.x + body.size.x / 2 - 1
+		var porch := Rect2i(cx - 2, body.end.y - 2, 6, 4)
+		HouseKit.roof(img, porch, HouseKit.Roof.GABLE_NS, Palette.ROOF_MANOR, HouseKit.Tex.SHINGLE, false, 14)
+		HouseKit.gable_front(img, cx, porch.end.y, 2)
 	if level == 5:
-		PixelCanvas.pennant(img, Vector2i(body.position.x + 1, body.position.y + body.size.y / 2), Palette.ACCENT)
-		for x: int in [3, 11]:
-			PixelCanvas.rect(img, Rect2i(x, body.end.y, 2, 2), Palette.ACCENT)
+		PixelCanvas.pennant(img, Vector2i(body.end.x - 5, body.position.y + 1), Palette.ACCENT)
+		for x: int in [body.position.x + 1, body.end.x - 3]:
+			PixelCanvas.rect(img, Rect2i(x, body.end.y + 2, 2, 2), Palette.ACCENT)
 
 
 ## Dwór epoki II (#34, #81): dach z gontu na kamiennej podmurówce, a każdy poziom wygląda inaczej.
@@ -702,206 +815,260 @@ static func _age_ii_marks(img: Image, kind: int, accent: Color) -> void:
 				break
 
 
-# --- Wytwórcy (#90) ---------------------------------------------------------------------------
+# --- Wytwórcy (#90) i pozostałe warsztaty ------------------------------------------------------
 
-## Warsztat (2×2; Koszary 3×3, reszta wojska i Magazyn 3×2, #340). Szkielet wspólny, dach wg kategorii
-## w panelu budowy (czytelność z dystansu): wytwórcy — strzecha dwuspadowa, wojsko — płaski pomost
-## z desek, gospodarka — dach namiotowy.
-## Rozpoznanie rodzaju zostaje w rekwizycie z prawej (_draw_prop, bez zmian).
-## Poziomy: 1 wiata z rekwizytem, 2 izba pod dachem kategorii, 3 większa z kominem,
-## 4 najszersza z większym rekwizytem, 5 z proporcem w rogu dachu i drugim przy wejściu.
+## Bryła warsztatu w obrysie kratek (#667): każdy wytwórca ma inny kształt dachu, więc sylwetka wypełniona
+## jednym kolorem jest rozpoznawalna. Wcięcia są od północy, bo od południa wypełnia je pas fasady.
+## PLAIN_*: prosty dwuspadowy, ANNEX_*: z niższą dobudówką pod dachem jednospadowym, L_WEST: w kształcie L
+## (wysokie skrzydło od zachodu), T_FRONT: wysokie skrzydło w środku, STEP: dwa dachy schodkowo,
+## HEARTH: z kamiennym paleniskiem w rogu, LONG: długi na całą szerokość (rekwizyt pod spodem), HIP: stóg.
+enum Shape { PLAIN_EW, PLAIN_NS, HIP, ANNEX_E, ANNEX_W, L_WEST, T_FRONT, STEP, HEARTH, LONG }
+
+
+static func shape_of(kind: int) -> int:
+	match kind:
+		BuildingTypes.Kind.HUNTER:
+			return Shape.ANNEX_E
+		BuildingTypes.Kind.TANNERY:
+			return Shape.PLAIN_NS
+		BuildingTypes.Kind.LEATHERWORKER:
+			return Shape.L_WEST
+		BuildingTypes.Kind.POLEARM:
+			return Shape.LONG
+		BuildingTypes.Kind.BOWYER:
+			return Shape.T_FRONT
+		BuildingTypes.Kind.FLETCHER:
+			return Shape.ANNEX_W
+		BuildingTypes.Kind.SADDLER:
+			return Shape.STEP
+		BuildingTypes.Kind.TAR_KILN:
+			return Shape.HEARTH
+		BuildingTypes.Kind.FISHER:
+			return Shape.HIP
+		BuildingTypes.Kind.SCOUT_HOUSE, BuildingTypes.Kind.SEAL_HOUSE:
+			return Shape.PLAIN_NS
+		BuildingTypes.Kind.ARCHERY_RANGE:
+			return Shape.ANNEX_E
+	return Shape.PLAIN_EW
+
+
+## Części bryły w obrysie `e` (pary [Rect2i, HouseKit.Roof], od tyłu do przodu).
+static func _parts(shape: int, e: Rect2i) -> Array[Array]:
+	var x := e.position.x
+	var y := e.position.y
+	var w := e.size.x
+	var h := e.size.y
+	var R := HouseKit.Roof
+	match shape:
+		Shape.PLAIN_NS:
+			return [[Rect2i(x, y, w - 2, h), R.GABLE_NS]]
+		Shape.HIP:
+			return [[e, R.HIP]]
+		Shape.ANNEX_E:
+			return [[Rect2i(x + w - 3, y + 2, 3, h - 2), R.MONO_W], [Rect2i(x, y, w - 3, h), R.GABLE_EW]]
+		Shape.ANNEX_W:
+			return [[Rect2i(x, y + 4, 4, h - 4), R.MONO_E], [Rect2i(x + 3, y, w - 3, h), R.GABLE_NS]]
+		Shape.L_WEST:
+			return [[Rect2i(x, y + 3, w, h - 3), R.GABLE_EW], [Rect2i(x, y, 5, h), R.GABLE_NS]]
+		Shape.T_FRONT:
+			return [[Rect2i(x, y + 3, w, h - 3), R.GABLE_EW], [Rect2i(x + w / 2 - 2, y, 5, h), R.GABLE_NS]]
+		Shape.STEP:
+			return [[Rect2i(x, y + 3, 5, h - 3), R.GABLE_NS], [Rect2i(x + 4, y, w - 4, h), R.GABLE_EW]]
+	return [[e, R.GABLE_EW]]
+
+
+## Czy budynek ma podwórze z ubitej ziemi (#667): wytwórcy z rekwizytem epoki I i stajnia, od poziomu 1.
+## Dwór, wieże, gospodarka, wojsko poza stajnią i kamienne budowle epoki III podwórza nie mają.
+static func has_yard(kind: int, level: int) -> bool:
+	if level <= 0 or has_own_art(kind) or AgeIiiBuildingArt.draws(kind, level):
+		return false
+	return BuildingTypes.category(kind) == BuildingTypes.Category.PRODUCERS or kind == BuildingTypes.Kind.STABLE
+
+
+## Podwórze budynku (#667) na osobnej warstwie pod cieniem: przednia część kratek, z poszarpanym brzegiem.
+## Leży w obrysie kratek, nie rzuca cienia i nie zmienia sylwetki budynku (stany zniszczeń, obrys, cień).
+## Pusty obraz, gdy budynek podwórza nie ma.
+static func yard_image(kind: int, level: int, cells: Vector2i = Vector2i.ZERO) -> Image:
+	var sz := image_size(kind, false, cells)
+	var img := Image.create(sz.x, sz.y, false, Image.FORMAT_RGBA8)
+	if has_yard(kind, mini(level, LAST_DRAWN_LEVEL)):
+		var top := sz.y / 2 - 2
+		HouseKit.yard(img, Rect2i(0, top, sz.x, sz.y - top), 61 + kind)
+	return img
+
+
+## Warsztat (2×2; Koszary 3×3, reszta wojska i Magazyn 3×2, #340). Dach i jego faktura według kategorii
+## (roof_ramp), bryła według rodzaju (shape_of), przed nią pas fasady z drzwiami i oknami, a w domach szczyt.
+## Rekwizyt rodzaju stoi z prawej (w długim warsztacie pod spodem).
+## Poziomy: 1 wiata z rekwizytem, 2 izba pod dachem kategorii, 3 większa z kominem i drugim oknem,
+## 4 najwyższa z większym rekwizytem, 5 z proporcem w rogu dachu i tarczą przy wejściu.
 ## `mirrored`: obraz zostanie odbity w poziomie (przybudówka przy murze z prawej).
 static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.NONE,
 		mirrored: bool = false) -> void:
 	var size := img.get_size()
-	# większy budynek (#340): korpus rośnie o nadmiar ponad 2×2, rekwizyt zostaje przy prawej krawędzi
+	# większy budynek (#340): bryła rośnie o nadmiar ponad 2×2, rekwizyt zostaje przy prawej krawędzi
 	var extra := size - Vector2i(16, 16)
-	var prop := Vector2i(11 + extra.x, 3)
+	var shape := shape_of(kind)
+	var long := shape == Shape.LONG
+	var prop := Vector2i(11 + extra.x, 2)
+	if long:
+		prop = Vector2i(1, 12 + extra.y)
+	var big := level >= 4
 	if level == 1:
-		_shed(img, Rect2i(1, 1, 10 + extra.x, 7 + extra.y), lean, size)
-		_draw_prop(img, kind, prop, false)
+		_shed(img, Rect2i(1, 1, 9 + extra.x, 6 + extra.y), lean, size, mirrored)
+		_draw_prop(img, kind, prop, false, size)
 		return
-	var wide := level >= 4
-	var r := Rect2i(1, 2, 10, 9)
+	var e := Rect2i(1, 2, 8, 7)
 	if level == 3:
-		r = Rect2i(1, 1, 10, 10)
-	elif wide:
-		r = Rect2i(0, 1, 11, 11)
-	r.size += extra
-	var body := _body(r, lean, size)
-	_workshop_roof(img, body, lean, kind, mirrored)
-	if level >= 3:
-		PixelCanvas.chimney(img, chimney_at(body))
-	_draw_prop(img, kind, prop, wide)
-	if extra.y >= CELL:
+		e = Rect2i(1, 1, 9, 8)
+	elif big:
+		e = Rect2i(1, 1, 9, 9)
+	if long:
+		e = Rect2i(1, e.position.y, 14, e.size.y - 2)
+	e.size += extra
+	var stable := kind == BuildingTypes.Kind.STABLE
+	if stable:
+		e.size.y -= 3  # niższa stajnia, przed nią wybieg
+	var parts := _parts(shape, e)
+	if lean != Lean.NONE:
+		parts = [[_body(e, lean, size), _lean_roof(lean)]]
+	var wall := HouseKit.house_wall() if is_house(kind) else HouseKit.board_wall()
+	var doors := 1
+	if stable:
+		doors = 3
+	elif kind == BuildingTypes.Kind.WAREHOUSE:
+		doors = 2
+	var front := _house(img, parts, roof_ramp(kind), roof_texture(kind), mirrored, 17 + kind, wall,
+			is_house(kind) and lean == Lean.NONE, 1 if level < 3 else 2, lean, doors)
+	var body: Rect2i = parts[0][0]
+	if shape == Shape.HEARTH and lean == Lean.NONE:
+		HouseKit.hearth(img, Rect2i(e.end.x - 5, e.position.y, 5, 5))
+	elif level >= 3 and is_house(kind):
+		HouseKit.chimney(img, chimney_at(body))
+	_draw_prop(img, kind, prop, big, size)
+	if extra.y >= CELL and not long:
 		# wysoki budynek (Koszary 3×3): drugi rekwizyt pod pierwszym
-		_draw_prop(img, kind, prop + Vector2i(0, CELL), wide)
+		_draw_prop(img, kind, prop + Vector2i(0, CELL), big, size)
 	if level == 5:
-		PixelCanvas.pennant(img, Vector2i(body.position.x + 1, body.position.y + 1), Palette.ACCENT)
-		PixelCanvas.rect(img, Rect2i(body.position.x + 4, body.end.y, 2, 2), Palette.ACCENT)
+		PixelCanvas.pennant(img, Vector2i(front.position.x + 1, front.position.y), Palette.ACCENT)
+		var shield := Vector2i(front.position.x + front.size.x / 2 + 1, front.end.y + 2)
+		if not stable and doors == 1 and shield.y + 1 < size.y:
+			PixelCanvas.rect(img, Rect2i(shield, Vector2i(2, 2)), Palette.ACCENT)
 
 
-## Dach warsztatu wg kategorii: strzecha dwuspadowa (wytwórcy), pomost z desek w ramie z belek (wojsko),
-## stóg czterospadowy (gospodarka). Przy murze wytwórcy dostają dach jednospadowy; wojsko i gospodarka
-## trzymają swoją bryłę, a korpus i tak dochodzi do muru (_body).
-static func _workshop_roof(img: Image, body: Rect2i, lean: int, kind: int, mirrored: bool) -> void:
-	match BuildingTypes.category(kind):
-		BuildingTypes.Category.MILITARY:
-			# płaski pomost: deski w poziomie, ciemna rama z belek odróżnia go od wiaty z poziomu 1
-			PixelCanvas.deck(img, body, true, Palette.WOOD, 17 + kind)
-			_deck_frame(img, body, lean)
-		BuildingTypes.Category.ECONOMY:
-			PixelCanvas.roof_hipped(img, body, Palette.THATCH, Palette.WOOD[0], 17 + kind, mirrored)
-		_:
-			_roof(img, body, lean, 17 + kind)
-
-
-## Rama z belek wokół pomostu wojska. Przy murze bok od muru zostaje bez belki: deski przechodzą
-## w koronę muru, więc przybudówka różni się od wolnostojącej także wtedy, gdy ma ten sam obrys.
-static func _deck_frame(img: Image, body: Rect2i, lean: int) -> void:
-	var col: Color = Palette.WOOD[0]
-	if lean != Lean.NORTH:
-		PixelCanvas.rect(img, Rect2i(body.position, Vector2i(body.size.x, 1)), col)
-	if lean != Lean.SOUTH:
-		PixelCanvas.rect(img, Rect2i(body.position.x, body.end.y - 1, body.size.x, 1), col)
-	if lean != Lean.WEST:
-		PixelCanvas.rect(img, Rect2i(body.position, Vector2i(1, body.size.y)), col)
-	PixelCanvas.rect(img, Rect2i(body.end.x - 1, body.position.y, 1, body.size.y), col)
-
-
-## Rekwizyt wytwórcy z góry, 5 px szerokości, od lewego górnego rogu `at`.
-## `big` to wersja dla poziomów 4–5 (więcej towaru).
-static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool) -> void:
-	var x := at.x
-	var y := at.y
+## Rekwizyt rodzaju na ziemi z góry (#667), od lewego górnego rogu `at`, zwykle 5 px szerokości. `big` to wersja
+## dla poziomów 4–5 (więcej towaru). Rysunki z map znaków HouseKit.stamp, skupiska co najmniej 2 px.
+static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vector2i) -> void:
 	match kind:
 		BuildingTypes.Kind.HUNTER:
-			# rama z rozpiętą skórą
-			PixelCanvas.rect(img, Rect2i(x, y, 5, 6), Palette.WOOD[0])
-			for yy in range(y + 1, y + 5):
-				for xx in range(x + 1, x + 4):
-					PixelCanvas.px(img, xx, yy, PixelCanvas.dither(xx, yy, Palette.EARTH[3], Palette.WOOD[2]))
+			# futra rozwieszone na żerdzi, pod nimi pieniek do oprawiania
+			HouseKit.stamp(img, at, ["bbbbb", "hh.jh", "jh.jj", "j...j"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 6), [".dd.", "dcml", ".cc."] as Array[String])
 			if big:
-				PixelCanvas.rect(img, Rect2i(x + 1, y + 7, 3, 2), Palette.THATCH[2])  # pióra
+				HouseKit.stamp(img, at + Vector2i(0, 10), ["bbbbb", "jh.hh", "jj.hj"] as Array[String])
 		BuildingTypes.Kind.TANNERY:
-			# okrągła kadź z garbnikiem
-			_ring(img, Rect2i(x, y, 5, 5), Palette.WOOD[0], Palette.EARTH[1])
+			# rama z rozpiętą skórą i kadź z garbnikiem
+			HouseKit.stamp(img, at, ["bbbbb", "bhhjb", "bhjjb", "bjhhb", "bhhjb", "bbbbb"] as Array[String])
 			if big:
-				_ring(img, Rect2i(x, y + 6, 5, 5), Palette.WOOD[0], Palette.EARTH[3])
+				HouseKit.stamp(img, at + Vector2i(0, 8), [".bbb.", "bjjjb", "bjhjb", "bjjjb", ".bbb."] as Array[String])
+			else:
+				HouseKit.stamp(img, at + Vector2i(0, 8), [".bb.", "bjjb", "bjjb", ".bb."] as Array[String])
 		BuildingTypes.Kind.LEATHERWORKER:
-			# okrągła tarcza obita skórą z czerwonym umbem
-			_ring(img, Rect2i(x, y, 5, 5), Palette.EARTH[2], Palette.EARTH[3])
-			PixelCanvas.px(img, x + 2, y + 2, Palette.ACCENT)
+			# skórzana zbroja na stojaku, na wyższych poziomach tarcza obita skórą
+			HouseKit.stamp(img, at, [".hh..", "jhhhj", "jhhhj", ".jjj.", ".bb.."] as Array[String])
 			if big:
-				PixelCanvas.rect(img, Rect2i(x + 1, y + 6, 3, 4), Palette.WOOD[2])  # zbroja na kozłach
+				HouseKit.stamp(img, at + Vector2i(0, 7), [".jj.", "jhAj", "jAhj", ".jj."] as Array[String])
 		BuildingTypes.Kind.POLEARM:
-			# drzewca złożone na kozłach, z kamiennymi grotami
-			var poles := 5 if big else 3
-			for i in poles:
-				PixelCanvas.rect(img, Rect2i(x + i, y + 1, 1, 8), Palette.WOOD[3])
-				PixelCanvas.px(img, x + i, y, Palette.EARTH[3])
-			PixelCanvas.rect(img, Rect2i(x, y + 4, 5, 1), Palette.WOOD[0])
+			# drzewca z grotami złożone na kozłach (pod długim warsztatem)
+			var length := mini(size.x - 2, 12)
+			var pole: Array[String] = ["a" + ".".repeat(length - 2) + "a", "d".repeat(length - 2) + "nm", "c".repeat(length - 2) + "ml"]
+			HouseKit.stamp(img, at, pole)
+			if big:
+				HouseKit.stamp(img, at + Vector2i(1, 2), ["d".repeat(length - 3) + "nm", "c".repeat(length - 3) + "ml"] as Array[String])
 		BuildingTypes.Kind.BOWSTRING:
 			# cięciwy schnące między dwoma kołkami
-			PixelCanvas.rect(img, Rect2i(x, y, 1, 7), Palette.WOOD[0])
-			PixelCanvas.rect(img, Rect2i(x + 4, y, 1, 7), Palette.WOOD[0])
-			var lines := 4 if big else 2
-			for i in lines:
-				PixelCanvas.rect(img, Rect2i(x + 1, y + 1 + 2 * i, 3, 1), Palette.THATCH[2])
+			var rows: Array[String] = ["bb.bb"]
+			for i in (4 if big else 2):
+				rows.append_array(["b444b", "b...b"] as Array[String])
+			rows.append("bb.bb")
+			HouseKit.stamp(img, at, rows)
 		BuildingTypes.Kind.BOWYER:
-			# łuk z cięciwą leżący na ziemi (drugi łuk na wyższych poziomach)
-			var bows := 2 if big else 1
-			for b in bows:
-				var bx := x + b * 2
-				PixelCanvas.rect(img, Rect2i(bx + 1, y + 1, 1, 6), Palette.WOOD[2])
-				PixelCanvas.px(img, bx + 2, y, Palette.WOOD[2])
-				PixelCanvas.px(img, bx + 2, y + 7, Palette.WOOD[2])
-				PixelCanvas.rect(img, Rect2i(bx + 2, y + 1, 1, 6), Palette.THATCH[2])
+			# stojak z łukami, na wyższych poziomach stos drzewc na łuki
+			HouseKit.stamp(img, at, ["aaaaa", "d4.d4", "c4.c4", "c4.c4", "c4.c4", "d4.d4", "aaaaa"] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 9), ["dddd", "cccc"] as Array[String])
 		BuildingTypes.Kind.FLETCHER:
-			# beczka strzał z lotkami
-			_ring(img, Rect2i(x, y, 5, 5), Palette.WOOD[1], Palette.WOOD[0])
-			var arrows := 4 if big else 2
-			for i in arrows:
-				PixelCanvas.px(img, x + 1 + i % 3, y + 1 + i / 3 + i % 2, Palette.THATCH[2] if i % 2 == 0 else Palette.ACCENT)
+			# beczka strzał z lotkami i pieniek do strugania
+			HouseKit.stamp(img, at, [".bb.", "b44b", "bAAb", ".bb."] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(1, 6), [".dd", "dcc"] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 9), [".bb.", "bAAb", "b44b", ".bb."] as Array[String])
 		BuildingTypes.Kind.SADDLER:
-			# siodło z czaprakiem na koźle
-			PixelCanvas.rect(img, Rect2i(x, y + 2, 5, 1), Palette.WOOD[1])
-			PixelCanvas.rect(img, Rect2i(x + 1, y, 3, 5), Palette.EARTH[2])
-			PixelCanvas.rect(img, Rect2i(x + 1, y + 2, 3, 1), Palette.ACCENT)
+			# siodło z czaprakiem na koźle, na wyższych poziomach drugie
+			HouseKit.stamp(img, at, ["a...a", "jhhhj", "hAAAh", "jhhhj", "a...a"] as Array[String])
 			if big:
-				PixelCanvas.rect(img, Rect2i(x + 1, y + 7, 3, 1), Palette.WOOD[2])  # uprząż
-				PixelCanvas.rect(img, Rect2i(x + 1, y + 7, 1, 3), Palette.WOOD[2])
+				HouseKit.stamp(img, at + Vector2i(0, 7), ["a...a", "jhhhj", "jjhjj", "a...a"] as Array[String])
+		BuildingTypes.Kind.TAR_KILN:
+			# beczki ze smołą (jedna otwarta)
+			HouseKit.stamp(img, at + Vector2i(0, 4), [".bb.", "bOOb", "bOab", ".bb."] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(1, 8), [".bb.", "bccb", "bccb", ".bb."] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 12), [".bb.", "bccb", ".bb."] as Array[String])
 		BuildingTypes.Kind.FISHER:
-			# sieć rozpięta na żerdziach, obok ryby (na wyższych poziomach łódka)
-			for yy in range(y, y + 5):
-				for xx in range(x, x + 5):
-					if (xx + yy) % 2 == 0:
-						PixelCanvas.px(img, xx, yy, Palette.THATCH[1])
-			PixelCanvas.rect(img, Rect2i(x + 1, y + 6, 2, 1), Palette.WATER[2])
+			# sieć rozpięta na żerdziach, ryby, na wyższych poziomach łódka
+			HouseKit.stamp(img, at, ["b.b.b", "44444", "b.b.b", "44444", "b.b.b"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(1, 6), ["Www", ".WW"] as Array[String])
 			if big:
-				PixelCanvas.rect(img, Rect2i(x + 1, y + 8, 3, 3), Palette.WOOD[1])  # łódka
-				PixelCanvas.px(img, x + 2, y + 9, Palette.WOOD[0])
+				HouseKit.stamp(img, at + Vector2i(0, 9), [".cc.", "cbbc", "cbbc", "cbbc", ".cc."] as Array[String])
 		BuildingTypes.Kind.STABLE:
-			# koń z góry przy żłobie z sianem (na wyższych poziomach drugi, gniady)
-			_draw_horse(img, Vector2i(x + 1, y + 1), Palette.WOOD[2])
-			PixelCanvas.rect(img, Rect2i(x, y, 3, 1), Palette.THATCH[1])  # żłób z sianem
+			# wybieg z płotem i koniem przed stajnią, stóg siana przy szczycie
+			var paddock := Rect2i(1, size.y - 6, size.x - 2, 6)
+			_fence(img, paddock)
+			_draw_horse(img, Vector2i(size.x / 2 - 4, paddock.position.y + 2), Palette.HIDE[1])
 			if big:
-				_draw_horse(img, Vector2i(x + 3, y + 2), Palette.WOOD[1])
+				_draw_horse(img, Vector2i(size.x / 2 + 3, paddock.position.y + 1), Palette.TIMBER[3])
+			HouseKit.stamp(img, at, ["44.", "334", ".33"] as Array[String])
 		BuildingTypes.Kind.BARRACKS:
-			# manekin z góry: słup z poprzeczką i słomiana głowa (na wyższych poziomach z tarczą)
-			PixelCanvas.rect(img, Rect2i(x, y + 2, 5, 1), Palette.WOOD[1])
-			PixelCanvas.rect(img, Rect2i(x + 1, y + 1, 3, 3), Palette.THATCH[2])
-			PixelCanvas.px(img, x + 2, y + 2, Palette.THATCH[1])
+			# słomiany manekin na słupie, na wyższych poziomach z tarczą
+			HouseKit.stamp(img, at, [".33.", "3443", "b33b", ".bb."] as Array[String])
 			if big:
-				_ring(img, Rect2i(x + 1, y + 5, 3, 3), Palette.EARTH[3], Palette.EARTH[3])
-				PixelCanvas.px(img, x + 2, y + 6, Palette.ACCENT)
+				HouseKit.stamp(img, at + Vector2i(0, 5), ["dcd", "cAc", "dcd"] as Array[String])
 		BuildingTypes.Kind.WARBAND_HOUSE:
 			# tarcze drużyny w rzędzie (na wyższych poziomach dwa rzędy)
-			var rows := 2 if big else 1
-			for row in rows:
-				for i in 2:
-					var sx := x + i * 3 - (1 if i == 1 else 0)
-					var sy := y + row * 4
-					PixelCanvas.rect(img, Rect2i(sx, sy, 3, 3), Palette.EARTH[3])
-					PixelCanvas.px(img, sx + 1, sy + 1, Palette.ACCENT)
+			for row in (2 if big else 1):
+				HouseKit.stamp(img, at + Vector2i(0, row * 4), ["dcdc.", "cAcAc", "dcdc."] as Array[String])
 		BuildingTypes.Kind.ARCHERY_RANGE:
-			# słomiana tarcza strzelnicza z czerwonym środkiem (na wyższych poziomach ze strzałą)
-			_ring(img, Rect2i(x, y, 5, 5), Palette.THATCH[2], Palette.THATCH[1])
-			PixelCanvas.px(img, x + 2, y + 2, Palette.ACCENT)
+			# słomiana tarcza strzelnicza z czerwonym środkiem, na wyższych poziomach druga
+			HouseKit.stamp(img, at, [".33.", "3AA3", "3AA3", ".33."] as Array[String])
 			if big:
-				PixelCanvas.rect(img, Rect2i(x + 2, y + 5, 1, 4), Palette.WOOD[3])  # strzała
-				PixelCanvas.px(img, x + 2, y + 9, Palette.THATCH[0])  # lotka
+				HouseKit.stamp(img, at + Vector2i(0, 6), [".33.", "3AA3", "3AA3", ".33."] as Array[String])
 		BuildingTypes.Kind.SCOUT_HOUSE:
-			# czatownia na żerdzi: pomost z rogiem sygnałowym (na wyższych poziomach z proporcem)
-			PixelCanvas.rect(img, Rect2i(x, y, 5, 5), Palette.WOOD[2])
-			PixelCanvas.rect(img, Rect2i(x + 1, y + 1, 3, 3), Palette.WOOD[3])
-			PixelCanvas.px(img, x + 2, y + 2, Palette.WOOD[0])  # żerdź
-			PixelCanvas.rect(img, Rect2i(x + 1, y + 6, 3, 1), Palette.THATCH[2])  # róg
+			# czatownia na żerdziach: pomost z rogiem sygnałowym, na wyższych poziomach z proporcem
+			HouseKit.stamp(img, at, ["ddddd", "dcccd", "dcbcd", "ddddd"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(1, 5), ["444"] as Array[String])
 			if big:
-				PixelCanvas.pennant(img, Vector2i(x, y + 8), Palette.ACCENT)
+				PixelCanvas.pennant(img, at + Vector2i(0, 7), Palette.ACCENT)
 		BuildingTypes.Kind.SEAL_HOUSE:
-			# plan umocnień na stole: obrys pierścienia z luką na czerwono (#199)
-			PixelCanvas.rect(img, Rect2i(x, y, 5, 5), Palette.WOOD[1])
-			PixelCanvas.frame(img, Rect2i(x + 1, y + 1, 3, 3), Palette.WOOD[3])
-			PixelCanvas.px(img, x + 2, y + 1, Palette.ACCENT)  # luka
+			# stół z planem umocnień: pierścień z luką na czerwono (#199)
+			HouseKit.stamp(img, at, ["ddddd", "dqqqd", "dqbAd", "dqqqd", "ddddd"] as Array[String])
 			if big:
-				PixelCanvas.rect(img, Rect2i(x + 1, y + 6, 3, 1), Palette.WOOD[0])  # linijka
-				PixelCanvas.px(img, x + 4, y + 7, Palette.ACCENT)
+				HouseKit.stamp(img, at + Vector2i(0, 6), ["bbbb", "..AA"] as Array[String])
 		BuildingTypes.Kind.WAREHOUSE:
-			# skrzynia z okuciem i worek zboża (na wyższych poziomach druga skrzynia i beczka)
-			PixelCanvas.rect(img, Rect2i(x, y, 5, 4), Palette.WOOD[1])
-			PixelCanvas.rect(img, Rect2i(x, y + 1, 5, 1), Palette.WOOD[0])  # okucie
-			PixelCanvas.rect(img, Rect2i(x + 1, y + 5, 3, 2), Palette.THATCH[2])  # worek
-			PixelCanvas.px(img, x + 2, y + 5, Palette.THATCH[0])  # związany wylot
+			# skrzynie i worki zboża, na wyższych poziomach druga skrzynia i beczka
+			HouseKit.stamp(img, at, ["dddc", "cbbc", "cbbc"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 4), [".qq.", "qqpq", ".pp."] as Array[String])
 			if big:
-				PixelCanvas.rect(img, Rect2i(x, y + 8, 3, 3), Palette.WOOD[2])
-				_ring(img, Rect2i(x + 3, y + 8, 2, 3), Palette.WOOD[0], Palette.WOOD[1])
-		BuildingTypes.Kind.TAR_KILN:
-			# mielerz z dymnikiem i beczka smoły
-			_ring(img, Rect2i(x, y, 5, 5), Palette.EARTH[1], Palette.EARTH[2])
-			PixelCanvas.px(img, x + 2, y + 2, Palette.SHADOW)
-			if big:
-				_ring(img, Rect2i(x + 1, y + 6, 3, 3), Palette.WOOD[0], Palette.SHADOW)  # beczka smoły
+				HouseKit.stamp(img, at + Vector2i(0, 8), ["dddc", "cbbc", "cbbc"] as Array[String])
+				HouseKit.stamp(img, at + Vector2i(1, 12), [".bb.", "bccb", ".bb."] as Array[String])
+
+
+## Płot wybiegu z góry: żerdzie po obwodzie `r` (bez boku od stajni), słupki co 3 px.
+static func _fence(img: Image, r: Rect2i) -> void:
+	for x in range(r.position.x, r.end.x):
+		PixelCanvas.px(img, x, r.end.y - 1, Palette.TIMBER[0] if (x - r.position.x) % 3 == 0 else Palette.TIMBER[2])
+	for y in range(r.position.y, r.end.y):
+		for x: int in [r.position.x, r.end.x - 1]:
+			PixelCanvas.px(img, x, y, Palette.TIMBER[0] if (y - r.position.y) % 3 == 0 else Palette.TIMBER[2])
 
 
 ## Okrąg z góry w prostokącie (koło przybliżone ściętymi rogami): obwódka `rim`, środek `fill`.
@@ -915,12 +1082,12 @@ static func _ring(img: Image, r: Rect2i, rim: Color, fill: Color) -> void:
 			PixelCanvas.px(img, x, y, rim if ex or ey else fill)
 
 
-## Koń z góry, 2×5 px: tułów, głowa z grzywą na północ i ogon.
+## Koń z góry, 5×2 px (bokiem, głową na wschód): tułów, ciemna grzywa i ogon.
 static func _draw_horse(img: Image, at: Vector2i, coat: Color) -> void:
-	PixelCanvas.rect(img, Rect2i(at.x, at.y + 1, 2, 4), coat)
-	PixelCanvas.px(img, at.x, at.y, coat)
-	PixelCanvas.px(img, at.x + 1, at.y + 1, Palette.SHADOW)  # grzywa
-	PixelCanvas.px(img, at.x, at.y + 5, Palette.SHADOW)  # ogon
+	PixelCanvas.rect(img, Rect2i(at.x, at.y, 4, 2), coat)
+	PixelCanvas.px(img, at.x + 4, at.y, coat)
+	PixelCanvas.px(img, at.x + 3, at.y, Palette.TIMBER[0])  # grzywa
+	PixelCanvas.px(img, at.x - 1, at.y + 1, Palette.TIMBER[0])  # ogon
 
 
 ## Wieża grodowa (2×2, donżon epoki I, #120) z góry: najwyższa budowla zamku i cel każdego ataku.
@@ -932,14 +1099,14 @@ static func _draw_keep(img: Image, level: int) -> void:
 		for x in range(1, w - 1):
 			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[2], Palette.EARTH[1]))
 	if level >= 3:
-		PixelCanvas.deck(img, Rect2i(2, 2, w - 4, w - 4), false, Palette.WOOD, 23)
+		PixelCanvas.deck(img, Rect2i(2, 2, w - 4, w - 4), false, Palette.TIMBER, 23)
 		if level >= 4:
 			for c: Vector2i in [Vector2i(2, 2), Vector2i(w - 3, 2), Vector2i(2, w - 3), Vector2i(w - 3, w - 3)]:
-				PixelCanvas.px(img, c.x, c.y, Palette.WOOD[0])
+				PixelCanvas.px(img, c.x, c.y, Palette.TIMBER[0])
 	var roof: Array[int] = [8, 10, 10, 12, 12]
 	var rs := roof[level - 1]
 	var o := (w - rs) / 2
-	PixelCanvas.roof_hip(img, Rect2i(o, o, rs, rs), Palette.THATCH, Palette.WOOD[0] if level >= 2 else Palette.WOOD[1])
+	HouseKit.roof(img, Rect2i(o, o, rs, rs), HouseKit.Roof.HIP, Palette.TIMBER, HouseKit.Tex.BOARD, false, 23 + level)
 	if level == 5:
 		PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 2), Palette.ACCENT)
 		PixelCanvas.rect(img, Rect2i(2, w / 2, 1, 3), Palette.ACCENT)
@@ -950,20 +1117,20 @@ static func _draw_keep(img: Image, level: int) -> void:
 ## (BuildingTypes.has_levels), więc rysunek od niego nie zależy.
 static func _draw_watchtower(img: Image) -> void:
 	var w := img.get_width()
-	PixelCanvas.deck(img, Rect2i(1, 1, w - 2, w - 3), true, Palette.WOOD, 29)
-	PixelCanvas.frame(img, Rect2i(1, 1, w - 2, w - 3), Palette.WOOD[1])
-	PixelCanvas.roof_hip(img, Rect2i(4, 3, 8, 8), Palette.THATCH, Palette.WOOD[1])
+	PixelCanvas.deck(img, Rect2i(1, 1, w - 2, w - 3), true, Palette.TIMBER, 29)
+	PixelCanvas.frame(img, Rect2i(1, 1, w - 2, w - 3), Palette.TIMBER[1])
+	HouseKit.roof(img, Rect2i(4, 3, 8, 8), HouseKit.Roof.HIP, Palette.TIMBER, HouseKit.Tex.BOARD, false, 29)
 	PixelCanvas.pennant(img, Vector2i(8, 5), Palette.ACCENT)
 	# kosz z ogniem sygnałowym
-	PixelCanvas.rect(img, Rect2i(11, 10, 2, 2), Palette.SHADOW)
+	PixelCanvas.rect(img, Rect2i(11, 10, 2, 2), Palette.BUILDING_OUTLINE)
 	PixelCanvas.px(img, 11, 10, Palette.ACCENT)
-	PixelCanvas.px(img, 12, 11, Palette.THATCH[2])
+	PixelCanvas.px(img, 12, 11, Palette.WINDOW_GLOW[2])
 	# drabina od południa
 	for y in range(w - 3, w):
-		PixelCanvas.px(img, 7, y, Palette.WOOD[2])
-		PixelCanvas.px(img, 9, y, Palette.WOOD[2])
+		PixelCanvas.px(img, 7, y, Palette.TIMBER[2])
+		PixelCanvas.px(img, 9, y, Palette.TIMBER[2])
 		if y % 2 == 0:
-			PixelCanvas.px(img, 8, y, Palette.WOOD[3])
+			PixelCanvas.px(img, 8, y, Palette.TIMBER[3])
 
 
 ## Pole lnu (3×2, #122, #340): zaorana ziemia z rzędami lnu. Poziomy: 1 mała grządka z siewkami,
@@ -1013,7 +1180,7 @@ static func _draw_site(img: Image, kind: int, mask: int) -> void:
 					continue
 				PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[2], Palette.EARTH[1]))
 				if (x + 2 * y) % 5 == 0:
-					PixelCanvas.px(img, x, y, Palette.WOOD[3])
+					PixelCanvas.px(img, x, y, Palette.TIMBER[3])
 		return
 	var sz := img.get_size()
 	var lot := Rect2i(1, 1, sz.x - 2, sz.y - 2)
@@ -1022,13 +1189,13 @@ static func _draw_site(img: Image, kind: int, mask: int) -> void:
 			var edge := x == lot.position.x or x == lot.end.x - 1 or y == lot.position.y or y == lot.end.y - 1
 			var col := PixelCanvas.dither(x, y, Palette.EARTH[2], Palette.EARTH[1])
 			if edge:
-				col = Palette.WOOD[1] if (x + y) % 3 != 0 else Palette.WOOD[0]
+				col = Palette.TIMBER[2] if (x + y) % 3 != 0 else Palette.TIMBER[1]
 			PixelCanvas.px(img, x, y, col)
 	# rusztowanie: słupy w rogach placu i poprzeczka wzdłuż północnego boku
 	for c: Vector2i in [lot.position + Vector2i(1, 1), Vector2i(lot.end.x - 2, lot.position.y + 1)]:
-		PixelCanvas.px(img, c.x, c.y, Palette.WOOD[3])
+		PixelCanvas.px(img, c.x, c.y, Palette.TIMBER[3])
 	for x in range(lot.position.x + 2, lot.end.x - 2):
-		PixelCanvas.px(img, x, lot.position.y + 1, Palette.WOOD[2])
+		PixelCanvas.px(img, x, lot.position.y + 1, Palette.TIMBER[2])
 	if lot.size.x >= 8 and lot.size.y >= 6:
 		PixelCanvas.log_pile(img, Rect2i(lot.position.x + 2, lot.end.y - 4, 4, 2))
 
@@ -1041,10 +1208,11 @@ static func has_outline(kind: int) -> bool:
 			or BuildingTypes.is_moat(kind))
 
 
-## Obrys i światło z lewej góry (#150): przezroczysty piksel przy sylwetce dostaje kolor cienia,
+## Obrys i światło z lewej góry (#150): przezroczysty piksel przy sylwetce dostaje kolor `outline`
+## (budynki epoki I od #667: Palette.BUILDING_OUTLINE, pozostałe cień),
 ## a piksel sylwetki odsłonięty od lewej albo od góry rozjaśnia się o stopień w swojej rampie.
 ## Działa na kopii kanału alfa, więc obrys nie liczy się jako sylwetka przy rozjaśnianiu.
-static func _outline_and_light(img: Image) -> void:
+static func _outline_and_light(img: Image, outline: Color = Palette.SHADOW) -> void:
 	var w := img.get_width()
 	var h := img.get_height()
 	var data := img.get_data()
@@ -1066,7 +1234,7 @@ static func _outline_and_light(img: Image) -> void:
 						img.set_pixel(x, y, up)
 			elif (x > 0 and solid[i - 1] == 1) or (x < w - 1 and solid[i + 1] == 1) \
 					or (y > 0 and solid[i - w] == 1) or (y < h - 1 and solid[i + w] == 1):
-				img.set_pixel(x, y, Palette.SHADOW)
+				img.set_pixel(x, y, outline)
 
 
 ## Kolor o stopień jaśniejszy w rampie palety (trawa, drewno, ziemia, strzecha, woda).
@@ -1085,7 +1253,12 @@ static func _lighter_map() -> Dictionary:
 		[Palette.GREY_STONE[2], Palette.GREY_STONE[3]],
 		[Palette.SLATE[0], Palette.SLATE[1]], [Palette.SLATE[1], Palette.SLATE[2]],
 		[Palette.SHADOW, Palette.WOOD[0]],
+		[Palette.BUILDING_OUTLINE, Palette.TIMBER[0]],
+		[Palette.PLASTER[0], Palette.PLASTER[1]], [Palette.HIDE[0], Palette.HIDE[1]],
 	]
+	for ramp: Array[Color] in [Palette.TIMBER, Palette.ROOF_THATCH, Palette.ROOF_SHINGLE, Palette.ROOF_MANOR, Palette.MASONRY]:
+		for i in ramp.size() - 1:
+			pairs.append([ramp[i], ramp[i + 1]])
 	var out := {}
 	for pr in pairs:
 		out[(pr[0] as Color).to_rgba32()] = pr[1]
@@ -1211,7 +1384,7 @@ static func _carve_breach(img: Image, kind: int) -> void:
 			for y in range(tops[x], tops[x] + d):
 				img.set_pixel(x, y, Color(Palette.SHADOW, 0.0))
 			var edge := tops[x] + d
-			if d > 0 and _opaque(img, x, edge):
+			if d > 0 and edge < sz.y and _opaque(img, x, edge):
 				img.set_pixel(x, edge, Palette.SHADOW)
 
 
@@ -1225,7 +1398,7 @@ static func _rubble_color(kind: int, x: int, y: int, stone: bool = false) -> Col
 	if kind == BuildingTypes.Kind.RAMPART:
 		var earth: Array[Color] = [Palette.EARTH[0], Palette.EARTH[1], Palette.EARTH[2]]
 		return earth[h % earth.size()]
-	var debris: Array[Color] = [Palette.WOOD[0], Palette.WOOD[1], Palette.WOOD[2], Palette.EARTH[1], Palette.SHADOW]
+	var debris: Array[Color] = [Palette.TIMBER[0], Palette.TIMBER[1], Palette.TIMBER[2], Palette.EARTH[1], Palette.BUILDING_OUTLINE]
 	return debris[h % debris.size()]
 
 
@@ -1242,7 +1415,7 @@ static func _wall_rubble(img: Image, kind: int, mask: int, level: int = 0) -> vo
 				continue
 			var col := _rubble_color(kind, x, y, stone)
 			if kind == BuildingTypes.Kind.PALISADE and not stone and PixelCanvas.hash2(x, y, 79 + kind) % 4 == 1:
-				col = Palette.WOOD[1]
+				col = Palette.TIMBER[1]
 			PixelCanvas.px(img, x, y, col)
 
 
@@ -1276,4 +1449,4 @@ static func _building_rubble(img: Image, kind: int, stone: bool = false) -> void
 		var x0 := used.position.x + PixelCanvas.hash2(n, 4, 77 + kind) % maxi(1, used.size.x / 2)
 		var length := 3 + PixelCanvas.hash2(n, 5, 77 + kind) % 4
 		for i in length:
-			PixelCanvas.px(img, x0 + i, y, Palette.WOOD[0] if i == length - 1 else Palette.WOOD[1])
+			PixelCanvas.px(img, x0 + i, y, Palette.TIMBER[0] if i == length - 1 else Palette.TIMBER[1])

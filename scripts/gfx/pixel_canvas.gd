@@ -76,29 +76,6 @@ static func roof_gable(img: Image, r: Rect2i, horizontal: bool, ramp: Array, rid
 			px(img, x, y, col)
 
 
-## Dach jednospadowy z góry: kalenica wzdłuż boku `high` (kierunek do muru), połać opada od niej.
-## Jasność zależy od strony, w którą połać patrzy (światło z lewej góry).
-static func roof_mono(img: Image, r: Rect2i, high: Vector2i, ramp: Array, ridge: Color, tex_seed: int = 0) -> void:
-	# połać patrzy w stronę przeciwną do kalenicy
-	var lit := high == Vector2i.DOWN or high == Vector2i.RIGHT
-	var horizontal := high.y != 0
-	var across := r.size.y if horizontal else r.size.x
-	for y in range(r.position.y, r.end.y):
-		for x in range(r.position.x, r.end.x):
-			var a := (y - r.position.y) if horizontal else (x - r.position.x)
-			if high == Vector2i.DOWN or high == Vector2i.RIGHT:
-				a = across - 1 - a  # a: odległość od kalenicy
-			var along := x if horizontal else y
-			var col: Color = ramp[2] if lit else ramp[1]
-			if a >= across / 2:
-				col = ramp[1] if lit else ramp[0]
-			if hash2(along, 0, tex_seed + 5) % 4 == 0:
-				col = ramp[0] if a >= across / 2 else ramp[1]
-			if a == 0:
-				col = ridge
-			px(img, x, y, col)
-
-
 ## Dach namiotowy (wieża) z góry: cztery połacie zbiegające się w środku, północna i zachodnia
 ## jasne, południowa i wschodnia ciemne, krawędzie narożne najciemniejsze, szczyt w kolorze `peak`.
 static func roof_hip(img: Image, r: Rect2i, ramp: Array, peak: Color) -> void:
@@ -121,44 +98,6 @@ static func roof_hip(img: Image, r: Rect2i, ramp: Array, peak: Color) -> void:
 			px(img, r.position.x + x, r.position.y + y, col)
 
 
-## Dach czterospadowy (stóg) nad prostokątem z góry: kalenica `ridge` wzdłuż dłuższego boku, krótsza
-## o krótszy bok, i narożniki pod 45° (najciemniejsze) schodzące z jej końców do rogów. Na kwadracie
-## wygląda jak dach namiotowy. Połacie od północy i zachodu jasne, od południa i wschodu ciemne;
-## `light_right` odwraca strony wschód–zachód (rysunek, który potem będzie odbity w poziomie).
-## Źdźbła strzechy (smugi z hash2) biegną w dół połaci, jak w roof_gable.
-static func roof_hipped(img: Image, r: Rect2i, ramp: Array, ridge: Color, tex_seed: int = 0,
-		light_right: bool = false) -> void:
-	var w := r.size.x
-	var h := r.size.y
-	var horizontal := w >= h
-	var mid := (h if horizontal else w) / 2
-	for y in range(h):
-		for x in range(w):
-			# d_side: odległość od dłuższego boku, d_end: od krótszego (szczytu połaci końcowej)
-			var d_side := mini(y, h - 1 - y) if horizontal else mini(x, w - 1 - x)
-			var d_end := mini(x, w - 1 - x) if horizontal else mini(y, h - 1 - y)
-			var a := y if horizontal else x
-			var along := x if horizontal else y
-			var col: Color
-			var lit: bool
-			if d_end == d_side:
-				col = ramp[0]
-			else:
-				if d_end < d_side:
-					# połać końcowa: zachodnia albo północna
-					var first := (x < w / 2) if horizontal else (y < h / 2)
-					lit = first != (light_right and horizontal)
-				else:
-					var first := a < mid
-					lit = first != (light_right and not horizontal)
-				col = ramp[2] if lit else ramp[1]
-				if hash2(along if d_end > d_side else a, 0, tex_seed + (0 if lit else 1)) % (5 if lit else 3) == 0:
-					col = ramp[1] if lit else ramp[0]
-			if a == mid and d_end >= d_side:
-				col = ridge
-			px(img, r.position.x + x, r.position.y + y, col)
-
-
 ## Pomost z desek z góry: deski szerokości 2 px wzdłuż osi x (albo y), jasna i ciemna na zmianę,
 ## ze stykami desek z hash2.
 static func deck(img: Image, r: Rect2i, horizontal: bool, ramp: Array, tex_seed: int = 0) -> void:
@@ -174,14 +113,14 @@ static func deck(img: Image, r: Rect2i, horizontal: bool, ramp: Array, tex_seed:
 
 
 ## Stos bali z góry: bale wzdłuż osi x po 2 wiersze (jasny wierzch, ciemniejszy spód),
-## na końcach jasne czoła ze słojami.
+## na końcach jasne czoła ze słojami. Ciemne drewno budynków (#667).
 static func log_pile(img: Image, r: Rect2i) -> void:
 	for y in range(r.position.y, r.end.y):
 		var row := (y - r.position.y) % 2
 		for x in range(r.position.x, r.end.x):
-			var col: Color = Palette.WOOD[2] if row == 0 else Palette.WOOD[1]
+			var col: Color = Palette.TIMBER[3] if row == 0 else Palette.TIMBER[2]
 			if x == r.position.x or x == r.end.x - 1:
-				col = Palette.THATCH[1] if row == 0 else Palette.WOOD[0]
+				col = Palette.ROOF_THATCH[3] if row == 0 else Palette.TIMBER[1]
 			px(img, x, y, col)
 
 

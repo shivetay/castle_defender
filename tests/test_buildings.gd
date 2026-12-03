@@ -4,10 +4,14 @@ extends TestCase
 
 
 ## Kolory epoki I, a dla epoki II także jej paleta (woda, cień i strzecha zostają z AGE_I, Palette).
-func _palette_set(age: int = 0) -> Dictionary:
+## `buildings`: także mroczniejsze rampy budynków (Palette.BUILDING, #667, ADR 0067).
+func _palette_set(age: int = 0, buildings: bool = true) -> Dictionary:
 	var allowed := {}
 	for col: Color in Palette.AGE_I:
 		allowed[col.to_rgba32()] = true
+	if buildings:
+		for col: Color in Palette.BUILDING:
+			allowed[col.to_rgba32()] = true
 	if age >= 1:
 		for col: Color in Palette.AGE_II:
 			allowed[col.to_rgba32()] = true
@@ -120,7 +124,7 @@ func test_state_follows_hp_percent() -> bool:
 
 
 func test_age_palette_has_12_to_16_colors() -> bool:
-	var unique := _palette_set()
+	var unique := _palette_set(0, false)
 	assert_eq(unique.size(), Palette.AGE_I.size(), "kolory epoki się nie powtarzają")
 	assert_true(Palette.AGE_I.size() >= 12 and Palette.AGE_I.size() <= 16, "12–16 kolorów epoki I")
 	for group: Array in [Palette.GRASS, Palette.WOOD, Palette.EARTH, Palette.THATCH, Palette.WATER]:
@@ -354,16 +358,15 @@ func _row_has_pixel(img: Image, y: int) -> bool:
 
 
 ## Rzut z góry: obraz ma dokładnie rozmiar kratek (nic nie wystaje na sąsiadów), a wieże i donżon
-## mają dach namiotowy ze szczytem w środku. Brama poziom 3 jest symetryczna (daszki na obu słupach).
+## mają dach namiotowy z desek (#667). Brama poziom 3 jest symetryczna (daszki na obu słupach).
 func test_top_down_fits_cells() -> bool:
 	for kind in BuildingTypes.count():
 		assert_eq(BuildingArt.image_size(kind), BuildingTypes.size_of(kind) * BuildingArt.CELL,
 				"%s: obraz równy kratkom" % BuildingTypes.NAMES[kind])
 	for kind: int in [BuildingTypes.Kind.TOWER, BuildingTypes.Kind.KEEP]:
 		var img := BuildingArt.make_image(kind, 4, BuildingTypes.State.INTACT)
-		var peak := img.get_pixel(8, 8)
-		assert_true(Palette.WOOD.has(peak), "%s: szczyt dachu w środku" % BuildingTypes.NAMES[kind])
-		assert_true(Palette.THATCH.has(img.get_pixel(5, 3)), "%s: strzecha z góry" % BuildingTypes.NAMES[kind])
+		assert_true(Palette.TIMBER.has(img.get_pixel(8, 6)), "%s: dach w środku" % BuildingTypes.NAMES[kind])
+		assert_true(Palette.TIMBER.has(img.get_pixel(5, 4)), "%s: dach z desek" % BuildingTypes.NAMES[kind])
 	var gate := BuildingTypes.Kind.GATE
 	var g3 := BuildingArt.make_image(gate, 3, BuildingTypes.State.INTACT)
 	var w := g3.get_width()
@@ -409,69 +412,100 @@ func test_construction_site() -> bool:
 	return true
 
 
-## Warsztaty od poziomu 2: dach wg kategorii (strzecha / pomost / namiot). Rekwizyty bez zmian;
-## chata drwala i umocnienia nie idą tą ścieżką.
+## Dach według rodzaju (#667, ADR 0067): wytwórcy ciemny gont, wojsko ciemne deski, gospodarka strzecha,
+## Dwór jasny gont. Domy (chaty, warsztaty, Dwór) mają tynk fasady i szczytu, wojsko ściany z desek.
 func test_workshop_roofs_by_category() -> bool:
-	var level := 2
-	var producer := BuildingArt.make_image(BuildingTypes.Kind.TANNERY, level, BuildingTypes.State.INTACT)
-	var military := BuildingArt.make_image(BuildingTypes.Kind.SCOUT_HOUSE, level, BuildingTypes.State.INTACT)
-	var economy := BuildingArt.make_image(BuildingTypes.Kind.FISHER, level, BuildingTypes.State.INTACT)
-	# połać korpusu (nie kalenica y=6), z dala od propsu (x=11)
-	assert_true(Palette.THATCH.has(producer.get_pixel(5, 4)), "wytwórca: strzecha")
-	assert_true(Palette.WOOD.has(military.get_pixel(5, 4)), "wojsko: pomost z desek")
-	assert_true(not Palette.THATCH.has(military.get_pixel(5, 4)), "wojsko bez strzechy w korpusie")
-	assert_true(Palette.THATCH.has(economy.get_pixel(3, 4)), "gospodarka: dach namiotowy (strzecha)")
-	# stóg (korpus 10×9 od (1, 2)): kalenica tylko w środku, narożniki pod 45° najciemniejsze
-	assert_true(Palette.WOOD.has(economy.get_pixel(5, 6)), "stóg: kalenica z belki w środku")
-	assert_true(Palette.WOOD.has(economy.get_pixel(6, 6)), "stóg: kalenica ma 2 px")
-	assert_true(Palette.THATCH.has(economy.get_pixel(2, 6)), "stóg: kalenica krótsza niż korpus")
-	assert_eq(economy.get_pixel(3, 4), Palette.THATCH[0], "stóg: narożnik z lewej")
-	assert_eq(economy.get_pixel(8, 4), Palette.THATCH[0], "stóg: narożnik z prawej")
-	# pomost wojska w ramie z belek (wiata z poziomu 1 ma tylko dolną krawędź)
-	assert_eq(military.get_pixel(10, 6), Palette.WOOD[0], "pomost: rama z belek")
-	assert_true(producer.get_data() != military.get_data(), "wojsko ≠ wytwórca nawet bez patrzenia na props")
-	assert_true(producer.get_data() != economy.get_data(), "gospodarka ≠ wytwórca")
-	assert_true(military.get_data() != economy.get_data(), "gospodarka ≠ wojsko")
-	# props bez zmian: kadź garbarni (obwódka WOOD, środek EARTH)
-	assert_true(Palette.WOOD.has(producer.get_pixel(11, 5)), "garbarnia: obwódka kadzi")
-	assert_true(Palette.EARTH.has(producer.get_pixel(13, 5)), "garbarnia: środek kadzi")
-	# chata drwala to gospodarka, ale nie warsztat — zostaje przy strzesze dwuspadowej
-	var hut := BuildingArt.make_image(BuildingTypes.Kind.LUMBER_HUT, level, BuildingTypes.State.INTACT)
-	assert_true(Palette.THATCH.has(hut.get_pixel(5, 4)), "chata: strzecha jak wcześniej")
-	assert_true(hut.get_data() != economy.get_data(), "chata ≠ rybak (hip)")
+	var K := BuildingTypes.Kind
+	var roofs := {K.TANNERY: Palette.ROOF_SHINGLE, K.SCOUT_HOUSE: Palette.TIMBER, K.FISHER: Palette.ROOF_THATCH,
+			K.LUMBER_HUT: Palette.ROOF_THATCH, K.MANOR: Palette.ROOF_MANOR, K.BARRACKS: Palette.TIMBER}
+	for kind: int in roofs:
+		var img := BuildingArt.make_image(kind, 3, BuildingTypes.State.INTACT)
+		assert_true((roofs[kind] as Array).has(img.get_pixel(6, 3)), "%s: dach z rampy rodzaju" % BuildingTypes.NAMES[kind])
+		var plaster := _count(img, Palette.PLASTER[1]) + _count(img, Palette.PLASTER[0])
+		if BuildingArt.is_house(kind):
+			assert_true(plaster > 0, "%s: dom z tynkiem fasady" % BuildingTypes.NAMES[kind])
+		else:
+			assert_eq(plaster, 0, "%s: wojsko bez tynku" % BuildingTypes.NAMES[kind])
+	for kind: int in [K.TANNERY, K.SCOUT_HOUSE, K.FISHER, K.MANOR, K.WAREHOUSE]:
+		var lit := 0
+		for col: Color in Palette.WINDOW_GLOW:
+			lit += _count(BuildingArt.make_image(kind, 3, BuildingTypes.State.INTACT), col)
+		assert_true(lit > 0, "%s: świecące okna albo drzwi w fasadzie" % BuildingTypes.NAMES[kind])
 	return true
 
 
-## Przybudówka przy murze z prawej to odbicie wariantu z lewej, ale stóg gospodarki zachowuje
-## światło z lewej góry (nie robi się płaski), a pomost wojska nie ma belki ramy od strony muru.
-func test_workshop_roofs_keep_light_at_wall() -> bool:
-	var L := BuildingArt.Lean
-	for lean: int in [L.NONE, L.WEST, L.EAST]:
-		var img := BuildingArt.make_image(BuildingTypes.Kind.FISHER, 3, BuildingTypes.State.INTACT, 0, false, lean)
-		var lit_west := 0
-		var lit_east := 0
-		var hips := 0
+## Każdy wytwórca epoki I ma inną bryłę: sylwetki (kanał alfa) na poziomie 3 są parami różne (#667).
+func test_producers_have_own_silhouettes() -> bool:
+	var seen := {}
+	for kind: int in BuildingTypes.in_category(BuildingTypes.Category.PRODUCERS):
+		if BuildingArt.has_own_art(kind):
+			continue
+		var img := BuildingArt.make_image(kind, 3, BuildingTypes.State.INTACT)
+		var alpha := PackedByteArray()
 		for y in img.get_height():
 			for x in img.get_width():
-				var c := img.get_pixel(x, y)
-				if c == Palette.THATCH[2]:
-					if x < img.get_width() / 2:
-						lit_west += 1
-					else:
-						lit_east += 1
-				elif c == Palette.THATCH[0]:
-					hips += 1
-		assert_true(lit_west > lit_east, "stóg (przy murze %d): jasna połać od zachodu" % lean)
-		assert_true(hips > 0, "stóg (przy murze %d): ciemne narożniki" % lean)
-	# poziom 4: korpus już dochodzi do krawędzi, różnicę daje brak belki ramy od strony muru
-	var plain := BuildingArt.make_image(BuildingTypes.Kind.SCOUT_HOUSE, 4, BuildingTypes.State.INTACT)
-	var west := BuildingArt.make_image(BuildingTypes.Kind.SCOUT_HOUSE, 4, BuildingTypes.State.INTACT, 0, false, L.WEST)
-	var east := BuildingArt.make_image(BuildingTypes.Kind.SCOUT_HOUSE, 4, BuildingTypes.State.INTACT, 0, false, L.EAST)
-	assert_true(plain.get_data() != west.get_data(), "pomost przy murze bez belki od muru")
-	# korpus 11×11 od (0, 1): kolumna x=0 to belka (rozjaśniona światłem z lewej) albo deski
-	assert_true(plain.get_pixel(0, 6) != west.get_pixel(0, 6), "przybudówka z lewej: deski aż do muru")
-	assert_eq(west.get_pixel(0, 6), east.get_pixel(15, 6), "przybudówka z prawej: lustro z lewej")
+				alpha.append(1 if img.get_pixel(x, y).a > 0.0 else 0)
+		assert_true(not seen.has(alpha), "%s: własna sylwetka" % BuildingTypes.NAMES[kind])
+		seen[alpha] = true
 	return true
+
+
+## Podwórze (#667): wytwórcy i stajnia mają je na osobnej warstwie w obrysie kratek, w palecie YARD,
+## powtarzalne; Dwór, wieże i gospodarka go nie mają, a plac budowy też nie.
+func test_yard_layer() -> bool:
+	var K := BuildingTypes.Kind
+	for kind: int in [K.TANNERY, K.STABLE, K.TAR_KILN]:
+		assert_true(BuildingArt.has_yard(kind, 3), "%s: podwórze" % BuildingTypes.NAMES[kind])
+		var yard := BuildingArt.yard_image(kind, 3)
+		assert_eq(yard.get_size(), BuildingArt.image_size(kind), "%s: podwórze w obrysie kratek" % BuildingTypes.NAMES[kind])
+		assert_eq(yard.get_data(), BuildingArt.yard_image(kind, 3).get_data(), "%s: podwórze powtarzalne" % BuildingTypes.NAMES[kind])
+		assert_true(not yard.is_invisible(), "%s: podwórze widać" % BuildingTypes.NAMES[kind])
+		for y in yard.get_height():
+			for x in yard.get_width():
+				var col := yard.get_pixel(x, y)
+				if col.a > 0.0:
+					assert_true(Palette.YARD.has(col), "%s: podwórze z ubitej ziemi" % BuildingTypes.NAMES[kind])
+	for kind: int in [K.MANOR, K.TOWER, K.LUMBER_HUT, K.BARRACKS]:
+		assert_true(not BuildingArt.has_yard(kind, 3), "%s: bez podwórza" % BuildingTypes.NAMES[kind])
+	assert_true(not BuildingArt.has_yard(K.TANNERY, 0), "plac budowy bez podwórza")
+	var tex := BuildingTextures.new()
+	assert_true(tex.ground(K.MANOR, 3) == null, "Dwór bez warstwy podwórza")
+	assert_true(tex.ground(K.TANNERY, 3) == tex.ground(K.TANNERY, 3), "podwórze z cache")
+	# cień liczy się z samej sylwetki budynku, nie z podwórza
+	var img := BuildingArt.make_image(K.TANNERY, 3, BuildingTypes.State.INTACT)
+	var sh := BuildingArt.shadow_image(img, BuildingArt.shadow_offset(K.TANNERY))
+	assert_true(sh.get_pixel(0, 15).a == 0.0, "podwórze nie rzuca cienia")
+	return true
+
+
+## Przybudówka przy murze (#149) to dach jednospadowy. Przy murze z prawej obraz jest lustrem wariantu z lewej,
+## ale połać patrzy na zachód, więc jest jaśniejsza; pomost wojska dochodzi deskami do muru.
+func test_workshop_roofs_keep_light_at_wall() -> bool:
+	var L := BuildingArt.Lean
+	var west := BuildingArt.make_image(BuildingTypes.Kind.FISHER, 3, BuildingTypes.State.INTACT, 0, false, L.WEST)
+	var east := BuildingArt.make_image(BuildingTypes.Kind.FISHER, 3, BuildingTypes.State.INTACT, 0, false, L.EAST)
+	assert_true(_lit(east, Palette.ROOF_THATCH) > _lit(west, Palette.ROOF_THATCH),
+			"przy murze z prawej połać patrzy na zachód i jest jaśniejsza")
+	var plain := BuildingArt.make_image(BuildingTypes.Kind.SCOUT_HOUSE, 4, BuildingTypes.State.INTACT)
+	var scout := BuildingArt.make_image(BuildingTypes.Kind.SCOUT_HOUSE, 4, BuildingTypes.State.INTACT, 0, false, L.WEST)
+	assert_true(plain.get_data() != scout.get_data(), "pomost przy murze inny niż wolnostojący")
+	assert_true(plain.get_pixel(0, 6) != scout.get_pixel(0, 6), "przybudówka z lewej: deski aż do muru")
+	assert_true(Palette.TIMBER.has(scout.get_pixel(0, 6)), "przy murze kalenica z belki")
+	return true
+
+
+func _count(img: Image, col: Color) -> int:
+	var n := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			if img.get_pixel(x, y) == col:
+				n += 1
+	return n
+
+
+## Liczba pikseli w dwóch jaśniejszych tonach rampy.
+func _lit(img: Image, ramp: Array[Color]) -> int:
+	return _count(img, ramp[2]) + _count(img, ramp[3])
 
 
 func test_manor_is_not_on_toolbar() -> bool:

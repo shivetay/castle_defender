@@ -72,6 +72,8 @@ func test_paths_connect_hill_with_map_edges() -> bool:
 	return true
 
 
+## Podłoże (#667, ADR 0068): ten sam seed daje te same piksele, każdy piksel jest pełny (brzegi bez
+## dziur) i pochodzi z ramp podłoża Palette.TERRAIN albo z kamienia i drewna budynków (kamyki, most).
 func test_render_is_deterministic_and_uses_palette() -> bool:
 	var map := TerrainMap.generate(42)
 	var a := TerrainRenderer.render(map)
@@ -79,15 +81,94 @@ func test_render_is_deterministic_and_uses_palette() -> bool:
 	assert_eq(a.get_size(), Vector2i(512, 512), "rozmiar obrazu")
 	assert_eq(a.get_data(), b.get_data(), "ten sam seed, te same piksele")
 	var allowed := {}
-	for col: Color in Palette.AGE_I:
+	var sources: Array[Color] = []
+	sources.append_array(Palette.TERRAIN)
+	sources.append_array(Palette.TIMBER)
+	sources.append_array(Palette.MASONRY)
+	sources.append(Palette.BUILDING_OUTLINE)
+	for col: Color in sources:
 		allowed[col.to_rgba32()] = true
 	var outside := 0
-	for y in range(0, a.get_height(), 3):
-		for x in range(0, a.get_width(), 3):
-			if not allowed.has(a.get_pixel(x, y).to_rgba32()):
+	var holes := 0
+	for y in a.get_height():
+		for x in a.get_width():
+			var col := a.get_pixel(x, y)
+			if col.a < 1.0:
+				holes += 1
+			elif not allowed.has(col.to_rgba32()):
 				outside += 1
-	assert_eq(outside, 0, "piksele spoza palety")
+	assert_eq(holes, 0, "przezroczyste piksele (dziury na brzegach)")
+	assert_eq(outside, 0, "piksele spoza palety podłoża")
+	assert_true(not TerrainRenderer.render(TerrainMap.generate(43)).get_data() == a.get_data(), "inny seed, inny obraz")
 	return true
+
+
+## Środek kratki ma kolor ze swojej rampy: trawa z TERRAIN_GRASS (ozdoby mogą dodać kamień albo
+## kwiatek), ścieżka z TERRAIN_PATH albo kamyk, woda z TERRAIN_WATER, most z TIMBER.
+func test_cell_centres_use_their_ramp() -> bool:
+	var map := TerrainMap.generate(1337)
+	var img := TerrainRenderer.render(map)
+	var ramps := {
+		TerrainMap.Tile.GRASS: _colors([Palette.TERRAIN_GRASS, Palette.TERRAIN_PATH, Palette.TERRAIN_FLOWER,
+				Palette.MASONRY, [Palette.BUILDING_OUTLINE]]),
+		TerrainMap.Tile.PATH: _colors([Palette.TERRAIN_PATH, Palette.MASONRY]),
+		TerrainMap.Tile.WATER: _colors([Palette.TERRAIN_WATER]),
+		TerrainMap.Tile.BRIDGE: _colors([Palette.TIMBER]),
+	}
+	for y in map.size:
+		for x in map.size:
+			var c := Vector2i(x, y)
+			var ramp: Array = ramps[map.get_tile(c)]
+			var col := img.get_pixelv(c * TerrainMap.CELL + Vector2i(4, 4))
+			assert_true(ramp.has(col), "kratka %s (%d): kolor %s spoza rampy" % [c, map.get_tile(c), col.to_html()])
+	return true
+
+
+## Siatka budowy (#667): krzyżyki tylko na rogach kratek (róg i po 1 px w bok), tylko na trawie,
+## na każdym rogu kratki trawy, półprzezroczyste i z tego samego seeda te same.
+func test_build_grid_only_on_grass_corners() -> bool:
+	var map := TerrainMap.generate(42)
+	var grid := TerrainRenderer.build_grid(map)
+	assert_eq(grid.get_size(), Vector2i(512, 512), "siatka wielkości mapy")
+	assert_eq(grid.get_data(), TerrainRenderer.build_grid(TerrainMap.generate(42)).get_data(), "deterministyczna")
+	var cell := TerrainMap.CELL
+	var marks := 0
+	for y in grid.get_height():
+		for x in grid.get_width():
+			var col := grid.get_pixel(x, y)
+			var c := Vector2i(x / cell, y / cell)
+			var on_cross := TerrainRenderer.is_grid_pixel(x % cell, y % cell)
+			if col.a == 0.0:
+				assert_true(not on_cross or map.get_tile(c) != TerrainMap.Tile.GRASS,
+						"brak krzyżyka na trawie w %d,%d" % [x, y])
+				continue
+			marks += 1
+			assert_true(on_cross, "piksel siatki poza rogiem kratki: %d,%d" % [x, y])
+			assert_eq(map.get_tile(c), TerrainMap.Tile.GRASS, "piksel siatki poza trawą: %d,%d" % [x, y])
+			assert_true(col.a < 1.0, "siatka półprzezroczysta")
+	assert_true(marks > 0, "siatka ma krzyżyki")
+	# krzyżyk: róg i po 1 px w każdą stronę, czyli 5 pikseli na róg kratki wewnątrz mapy
+	assert_eq(TerrainRenderer.is_grid_pixel(0, 0), true, "róg")
+	assert_eq(TerrainRenderer.is_grid_pixel(1, 0) and TerrainRenderer.is_grid_pixel(cell - 1, 0), true, "ramię poziome")
+	assert_eq(TerrainRenderer.is_grid_pixel(0, 1) and TerrainRenderer.is_grid_pixel(0, cell - 1), true, "ramię pionowe")
+	assert_eq(TerrainRenderer.is_grid_pixel(2, 0) or TerrainRenderer.is_grid_pixel(1, 1), false, "nic poza krzyżykiem")
+	return true
+
+
+## Siatkę widać tylko w trybie budowy; bitwa i nakładka (plan, badania) ją chowają.
+func test_build_grid_only_in_build_mode() -> bool:
+	assert_true(Hud.build_grid_visible(true, false, false), "tryb budowy")
+	assert_true(not Hud.build_grid_visible(false, false, false), "zwykły widok zamku")
+	assert_true(not Hud.build_grid_visible(true, true, false), "bitwa")
+	assert_true(not Hud.build_grid_visible(true, false, true), "nakładka")
+	return true
+
+
+func _colors(parts: Array) -> Array:
+	var out := []
+	for part: Array in parts:
+		out.append_array(part)
+	return out
 
 
 func _is_road(map: TerrainMap, c: Vector2i) -> bool:
@@ -124,7 +205,8 @@ func test_outline_and_shadow() -> bool:
 	var K := BuildingTypes.Kind
 	var img := BuildingArt.make_image(K.BARRACKS, 2, 0)
 	var top := BuildingArt._column_top(img, img.get_width() / 2)
-	assert_eq(img.get_pixel(img.get_width() / 2, top), Palette.SHADOW, "górny piksel sylwetki to obrys")
+	# budynki epoki I mają chłodny obrys budynków (#667, ADR 0067)
+	assert_eq(img.get_pixel(img.get_width() / 2, top), Palette.BUILDING_OUTLINE, "górny piksel sylwetki to obrys")
 	assert_true(not BuildingArt.has_outline(K.PALISADE) and not BuildingArt.has_outline(K.GATE), "mury bez obrysu")
 	var off := BuildingArt.shadow_offset(K.BARRACKS)
 	var sh := BuildingArt.shadow_image(img, off)
