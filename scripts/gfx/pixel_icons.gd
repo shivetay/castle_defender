@@ -194,7 +194,7 @@ const ACTION: Array = [
 	 "kTyTTLaTayTk", "kTyTLTTaTyTk", "kTyLTTaTayTk", "kTykkkkkkyTk", ".kk......kk.", "............"],
 ]
 
-## Ikony 12×12 Ustawień (#673), w stylu HUD_MENU, w kolejności SETTINGS_*: dźwięk wł. (róg z falami), dźwięk
+## Ikony 12×12 Ustawień (#673), w stylu HUD_MENU (róg z obrysem SHADOW, żeby odcinał się od drewna), w kolejności SETTINGS_*: dźwięk wł. (róg z falami), dźwięk
 ## wył. (róg z czerwonym krzyżykiem), samouczek (zwój z „?”), powiadomienia (dzwon), konto Google (kształt „G”)
 ## i Discord (kształt pada), oba w INK bez kolorów marek (paleta), Zacznij od nowa (odwrócona klepsydra), zgłoś
 ## błąd (zwój z czerwonym „!”) i raporty błędów (zwój z wierszami).
@@ -208,10 +208,10 @@ const SETTINGS_RESET := 6
 const SETTINGS_BUG := 7
 const SETTINGS_REPORTS := 8
 const SETTINGS: Array = [
-	["............", "..........i.", "......kkk..i", "kk..kkTTTk.i", "kTkkTTTttki.", ".kTTTttttk.i",
-	 "..kktttyyk.i", "....kkyyyk.i", "......kkk.i.", "..........i.", "............", "............"],
-	["............", "............", "......kkk...", "kk..kkTTTk..", "kTkkTTTttk..", ".kTTTttttkxx",
-	 "..kktttyyxax", "....kkyyyxxa", "......kkk.ax", ".........axa", "..........x.", "............"],
+	["............", "..........i.", "......xxx..i", "xx..xxTTix.i", "xTxxTTTiTxi.", ".xTTTTTTtx.i",
+	 "..xxTTtttx.i", "....xxtttx.i", "......xxx.i.", "..........i.", "............", "............"],
+	["............", "............", "......xxx...", "xx..xxTTix..", "xTxxTTTiTx..", ".xTTTTTTtx..",
+	 "..xxTTtttx..", "....xxtttx..", "......xxxa.a", "..........a.", ".........a.a", "............"],
 	["............", ".kkkkkkkkkk.", "kTkTTTTTTTyk", "kTkTkkkkTTyk", ".kkTTTTkTTk.", "..kTTTkkTTk.",
 	 "..kTTTkTTTk.", "..kTTTTTTTk.", "..kTTTkTTTk.", ".kkkkkkkkkkk", "kTTTTTTTTTyk", ".kkkkkkkkkk."],
 	[".....kk.....", "....kTtk....", "...kTTtyk...", "..kTTttyyk..", "..kTTttyyk..", "..kTttttyk..",
