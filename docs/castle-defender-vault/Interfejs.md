@@ -10,6 +10,8 @@ Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, tel
 
 **Gesty:** przeciągnięcie = kamera, szczypanie = zoom, dotknięcie budynku = karta (poziom, ulepsz, przebuduj, rozbierz), przytrzymanie pustej kratki w trybie budowy = podgląd zasięgu. W trybie budowy dotknięcie mapy pokazuje ramkę podglądu, strzałki przesuwają ją o kratkę, a budowę zleca „Buduj” przy lewej krawędzi, nad „Anuluj” (#661) ([[ADR/0040-budowa-przez-podglad-i-potwierdzenie|ADR 0040]]).
 
+**Wygląd:** ramki, przyciski i karty rysuje wspólny zestaw UI z tokenami; materiał ramki zależy od epoki (I drewno i strzecha, II gont, III wapień i dachówka, IV szary kamień i łupek), a kolory tekstu i statusów są wspólne; ikony z obrysem, 3–4 tonami i światłem z lewej góry; każda widoczna zmiana ma najpierw makietę ([[ADR/0063-pixel-ui-kit-i-ramki-epok|ADR 0063]], skill `pixel-ui-design`).
+
 **Zasady:** czcionka pikselowa z samymi wielkimi literami 3–5×6 px w linii 8 px, zapisana w skrypcie (#488), cele dotyku min. 48 dp, ekrany zamykane tapnięciem poza nimi.
 
 **Ekrany PvP** (każdy korzysta z tego samego widoku zamku, zmienia się tylko nakładka):

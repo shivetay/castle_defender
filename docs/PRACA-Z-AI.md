@@ -34,6 +34,7 @@ Kroki 1–3 rób w jednej sesji, żeby specyfikacja i tickety opierały się na 
 |---|---|
 | `/handoff` | Przekazanie pracy innej sesji, innemu narzędziu albo człowiekowi |
 | `writing-for-agents` | Zmiana skilli, `CLAUDE.md`, `AGENTS.md`, `.cursor/` albo tego pliku |
+| `pixel-ui-design` | Wygląd HUD-u, paneli, przycisków i ikon UI (makieta przed kodem, ramki epok) |
 | `security-review`, `supabase-security`, `pvp-anti-cheat`, `user-data-privacy` | Bezpieczeństwo (`CLAUDE.md`) |
 | skille Godota i gamedev | Wczytują się same przy pasującym zadaniu (tabela w `CLAUDE.md`) |
 
