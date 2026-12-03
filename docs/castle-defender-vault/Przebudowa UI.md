@@ -40,6 +40,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #701 | `feat/raport-w-ramkach-epok` | #700 | Raport bitwy: pasek zniszczeń, kafelki celów, wiersze z ikonami |
 | #702 | `feat/pierwsze-uruchomienie-w-ramkach-epok` | #701 | Pierwsze uruchomienie: władcy na kafelkach z herbem, pola w ramkach |
 | #703 | `feat/kolejka-w-ramkach-epok` | #702 | Kolejka: lista w panelu z zakładkami, Anuluj w okienku, miejsca kolejki |
+| — | `feat/wybor-armii-w-ramkach-epok` | #703 | Wybór armii: kafelki oddziałów w 2 kolumnach, limity z ikonami |
 
 ## Decyzje po kolei
 
@@ -143,6 +144,13 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - w stopce młotek i kwadraciki miejsc kolejki (zajęte złote, wolne ciemne), zakup miejsca to `cost_button` „+1” z ceną i monetą, na Jednostkach miecz i stan armii;
   - Zamknij to strzała Wróć, Dalej zastąpiły strzałki z paskiem przewijania; pusta zakładka ma napis i Buduj/Wojsko na środku panelu;
   - `PixelFont` ma glif „→” (wcześniej „?”), np. „poz. 1→2” i opisy technologii.
+
+- **Wybór armii** (Skład wyprawy, po Kolejce):
+  - panel epoki ze wstęgą „Skład wyprawy” i mieczem przy lewym rogu;
+  - oddziały to kafelki w 2 kolumnach: ikona klasy, krótka nazwa i „×10”; zaznaczony jasny z ptaszkiem w rogu, niezaznaczony ciemny;
+  - pod panelem trzy limity z ikonami (miecz: oddziały, ikona Wojska: jednostki, jabłko: żywność), pełny limit na czerwono;
+  - Dalej to `accent_button` (ciemny bez zaznaczenia), Wróć to strzała; strony „1/2” zastąpiły strzałki z paskiem, przewijanie o rząd;
+  - komunikat o przekroczonym limicie zostaje w pasku na dole.
 
 ## Otwarte
 
