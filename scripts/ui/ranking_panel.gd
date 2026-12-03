@@ -3,7 +3,9 @@ extends Node2D
 ## Rankingi z karty Strażnicy, na przyciemnionym zamku. Trzy widoki o tym samym układzie: PvP (#27)
 ## Atak (punkty za ataki na graczy) i Obrona (punkty za obronę przed nimi) oraz osobny ranking PvE
 ## (#242, punkty za zdobyte zamki-boty), zawsze tylko gracze z epoki gracza. Wiersz: miejsce, portret władcy, imię gracza, nazwa zamku i punkty; własny wiersz jest
-## podświetlony, a gdy gracz jest poza 20 najlepszymi, stoi pod nimi. Punkty liczy serwer
+## w kolorze proporców epoki, a gdy gracz jest poza 20 najlepszymi, stoi pod nimi. Wygląd (#673): panel w ramce epoki
+## z tytułem na wstędze, widoki na zakładkach nad panelem, wiersze w ramkach z portretem na tarczy herbowej,
+## miejsca 1–3 w kolorach medali, strzałki przewijania przy liście i Wróć jako strzała. Punkty liczy serwer
 ## (RankingBoard), panel tylko je pokazuje. Lista przewija się przeciąganiem o całe wiersze.
 ## Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 @warning_ignore_start("integer_division")
@@ -14,7 +16,7 @@ signal kind_changed(kind: int)
 signal message_changed(text: String)
 signal closed
 
-enum Target { NONE = -1, ATTACK, DEFENSE, PVE, CLOSE }
+enum Target { NONE = -1, ATTACK, DEFENSE, PVE, CLOSE, UP, DOWN }
 enum Load { OFFLINE, LOADING, DONE, FAILED }
 
 ## Tytuł według RankingBoard.Kind.
@@ -28,11 +30,22 @@ const EMPTY_TEXTS: Array[String] = ["Nikt w tej epoce nie atakował graczy",
 ## Przyciski widoków w kolejności RankingBoard.Kind (i Target).
 const TAB_LABELS: Array[String] = ["Atak", "Obrona", "PvE"]
 const CLOSE_LABEL := "Wróć"
-const LIST_Y := Hud.BAR_H + 11
-## Wysokość wiersza: portret i odstęp.
-const ROW_H := PortraitArt.SIZE + 2
+## Górna krawędź panelu: zakładki stoją na niej, wstęga z tytułem wystaje nad nią.
+const PANEL_TOP := Hud.BAR_H + 15
+const TAB_H := 12
+const TAB_PAD := 10
+## Pierwszy wiersz pod wstęgą.
+const LIST_Y := PANEL_TOP + PixelUi.RIBBON_H - PixelUi.RIBBON_RISE + 1
+## Wiersz w ramce 26 px (portret 22 na tarczy) i 1 px odstępu.
+const ROW_H := 27
+## Wiersze i strzałki od ramki panelu.
+const LIST_INSET := PixelUi.PANEL_BORDER + 2
 ## Szerokość kolumny z miejscem (najwyżej „99999.” mieści się w kolumnie i nie zachodzi na portret).
 const PLACE_W := 26
+## Tarcza herbowa za portretem (#673, jak w widoku władcy).
+const CREST_SIZE := Vector2(PortraitArt.SIZE + 2, 24)
+## Strzałki przewijania 12×12 w kolumnie przy prawej ramce, między nimi pasek przewijania.
+const ARROW := 12
 const SCROLLBAR_W := 2
 
 var kind: int = RankingBoard.Kind.ATTACK
@@ -134,9 +147,19 @@ static func title_text(player_age: int, for_kind: int = RankingBoard.Kind.ATTACK
 	return "%s: %s" % [TITLES[clampi(for_kind, 0, TITLES.size() - 1)], TargetSearch.age_label(player_age)]
 
 
-## Ile całych wierszy mieści się między tytułem a rzędem przycisków.
+## Panel listy: od PANEL_TOP do 3 px nad rzędem przycisków.
+static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
+	return Rect2(left, PANEL_TOP, right - left, Hud.row_y(view) - 3 - PANEL_TOP)
+
+
+## Dolna granica wierszy: wnętrze panelu.
+static func list_bottom(view: Vector2) -> float:
+	return Hud.row_y(view) - 3 - PixelUi.PANEL_BORDER
+
+
+## Ile całych wierszy mieści się w panelu pod wstęgą.
 static func visible_rows(view: Vector2) -> int:
-	return maxi(1, int((Hud.row_y(view) - 2 - LIST_Y) / ROW_H))
+	return maxi(1, int((list_bottom(view) - LIST_Y + 1) / ROW_H))
 
 
 static func max_scroll(count: int, shown: int) -> int:
@@ -153,11 +176,42 @@ static func start_scroll(list: Array[RankingBoard.Row], shown: int) -> int:
 
 
 static func row_rect(i: int, left: float, right: float) -> Rect2:
-	return Rect2(left, LIST_Y + i * ROW_H, right - left - SCROLLBAR_W - 2, ROW_H - 2)
+	return Rect2(left + LIST_INSET, LIST_Y + i * ROW_H, right - left - 2 * LIST_INSET - ARROW - 3, ROW_H - 1)
 
 
-static func tab_rect(k: int, view: Vector2, left: float) -> Rect2:
-	return Rect2(Vector2(left + k * (Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP), Hud.row_y(view)), Hud.BUTTON_SIZE)
+## Zakładki widoków (Atak, Obrona, PvE) na górnej krawędzi panelu, wyrównane do jego prawego rogu.
+static func tab_rect(k: int, right: float) -> Rect2:
+	var x := right - PixelUi.PANEL_BORDER
+	for i in range(TAB_LABELS.size() - 1, k - 1, -1):
+		x -= PixelFont.text_width(TAB_LABELS[i]) + TAB_PAD + (Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0)
+	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(TAB_LABELS[k]) + TAB_PAD, TAB_H)
+
+
+## Wstęga z tytułem przy lewym rogu panelu (wyśrodkowana nachodziłaby na zakładki).
+static func ribbon_rect(view: Vector2, left: float, right: float, title: String) -> Rect2:
+	return PixelUi.ribbon_rect(panel_rect(view, left, right), title)
+
+
+static func up_rect(right: float) -> Rect2:
+	return Rect2(right - LIST_INSET - ARROW, LIST_Y, ARROW, ARROW)
+
+
+static func down_rect(view: Vector2, right: float) -> Rect2:
+	return Rect2(right - LIST_INSET - ARROW, list_bottom(view) - ARROW - 1, ARROW, ARROW)
+
+
+## Tarcza za portretem w wierszu `r`.
+static func crest_rect(r: Rect2) -> Rect2:
+	return Rect2(r.position + Vector2(PLACE_W - 1, 1), CREST_SIZE)
+
+
+## Kolor miejsca: 1–3 w kolorach medali (złoto, srebro, brąz), dalej INK.
+static func place_color(place: int) -> Color:
+	match place:
+		1: return Palette.THATCH[2]
+		2: return Palette.STONE[2]
+		3: return Palette.WOOD[3]
+	return Palette.INK
 
 
 static func close_rect(view: Vector2, right: float) -> Rect2:
@@ -166,10 +220,14 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 
 static func target_at(p: Vector2, view: Vector2, left: float, right: float) -> int:
 	for k in TAB_LABELS.size():
-		if tab_rect(k, view, left).has_point(p):
+		if tab_rect(k, right).has_point(p):
 			return k  # Target.ATTACK, DEFENSE i PVE mają numery RankingBoard.Kind
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
+	if up_rect(right).has_point(p):
+		return Target.UP
+	if down_rect(view, right).has_point(p):
+		return Target.DOWN
 	return Target.NONE
 
 
@@ -179,10 +237,10 @@ static func row_lines(r: RankingBoard.Row, w: int) -> Array:
 	var text_x := PLACE_W + PortraitArt.SIZE + 3
 	var text_w := w - text_x - PixelFont.text_width(points) - 6
 	return [
-		[Vector2(PLACE_W - 2 - PixelFont.text_width("%d." % r.place), 7), "%d." % r.place, Palette.INK],
-		[Vector2(text_x, 3), TargetPicker.fit(r.player_name, text_w), Palette.INK],
-		[Vector2(text_x, 12), TargetPicker.fit(r.castle_name, text_w), Palette.THATCH[2]],
-		[Vector2(w - 2 - PixelFont.text_width(points), 7), points, Palette.INK],
+		[Vector2(PLACE_W - 2 - PixelFont.text_width("%d." % r.place), 9), "%d." % r.place, place_color(r.place)],
+		[Vector2(text_x, 4), TargetPicker.fit(r.player_name, text_w), Palette.INK],
+		[Vector2(text_x, 13), TargetPicker.fit(r.castle_name, text_w), Palette.THATCH[2]],
+		[Vector2(w - 4 - PixelFont.text_width(points), 9), points, Palette.INK],
 	]
 
 
@@ -200,6 +258,9 @@ func _activate(t: int) -> void:
 		Target.ATTACK, Target.DEFENSE, Target.PVE:
 			if t != kind:
 				_show(t, load != Load.OFFLINE)
+		Target.UP, Target.DOWN:
+			var shown := visible_rows(_view())
+			scroll = clampi(scroll + (1 if t == Target.DOWN else -1), 0, max_scroll(rows.size(), shown))
 		Target.CLOSE:
 			close()
 	queue_redraw()
@@ -244,39 +305,54 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
+	var ta := PixelUi.theme_age
 	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
-	PixelFont.draw_text(self, Vector2(content_left, Hud.BAR_H + 2), title_text(age, kind), Palette.THATCH[2])
-	var status := status_text()
-	if not status.is_empty():
-		PixelFont.draw_right(self, content_right, Hud.BAR_H + 2, status, Palette.WOOD[3])
+	var box := panel_rect(view, content_left, content_right)
+	PixelUi.panel(self, box, ta)
+	for k in TAB_LABELS.size():
+		PixelUi.tab(self, tab_rect(k, content_right), TAB_LABELS[k], ta, k == kind, _pressed == k)
+	PixelUi.ribbon(self, box, title_text(age, kind), ta)
 	var shown := visible_rows(view)
+	var list := Rect2(box.position.x, LIST_Y, box.size.x, list_bottom(view) - LIST_Y)
 	if load == Load.DONE and rows.is_empty():
-		PixelFont.draw_text(self, Vector2(content_left, LIST_Y + 4), EMPTY_TEXTS[kind], Palette.WOOD[3])
+		PixelFont.draw_centered(self, list, EMPTY_TEXTS[kind], Palette.WOOD[3])
+	elif load != Load.DONE:
+		PixelFont.draw_centered(self, list, status_text(), Palette.WOOD[3])
 	for i in mini(shown, rows.size() - scroll):
 		_draw_row(row_rect(i, content_left, content_right), rows[scroll + i])
-	_draw_scrollbar(shown)
-	for k in TAB_LABELS.size():
-		Hud.paint_button(self, tab_rect(k, view, content_left), TAB_LABELS[k],
-				k == kind or _pressed == k, false)
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	_draw_scroll(view, shown)
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, ta,
+			_pressed == Target.CLOSE, false)
 
 
+## Wiersz w ramce epoki: własny w kolorze proporców z tekstem w INK, portret na tarczy herbowej.
 func _draw_row(r: Rect2, row: RankingBoard.Row) -> void:
-	draw_rect(r, ResearchPanel.tile_color(false, row.is_me))
-	draw_texture(PortraitArt.ruler_texture(row.ruler), r.position + Vector2(PLACE_W, 0))
-	for line: Array in row_lines(row, int(r.size.x)):
-		PixelFont.draw_text(self, r.position + (line[0] as Vector2), line[1] as String, line[2] as Color)
+	var ta := PixelUi.theme_age
+	PixelUi.frame(self, r, ta)
 	if row.is_me:
-		CastleView.draw_frame(self, Rect2i(r), Palette.INK)
+		draw_rect(r.grow(-2), Palette.FLAG_ACCENTS[clampi(ta, 0, Palette.FLAG_ACCENTS.size() - 1)])
+	PixelUi.crest(self, crest_rect(r), ta)
+	draw_texture(PortraitArt.ruler_texture(row.ruler), r.position + Vector2(PLACE_W, 1))
+	for line: Array in row_lines(row, int(r.size.x)):
+		var col := line[2] as Color
+		if row.is_me:
+			col = Palette.INK
+		PixelFont.draw_text(self, r.position + (line[0] as Vector2), line[1] as String, col)
 
 
-## Pasek przewijania przy prawej krawędzi listy, gdy wiersze się nie mieszczą.
-func _draw_scrollbar(shown: int) -> void:
+## Strzałki przewijania i pasek między nimi, gdy wiersze się nie mieszczą.
+func _draw_scroll(view: Vector2, shown: int) -> void:
 	if rows.size() <= shown:
 		return
-	var x := content_right - SCROLLBAR_W
-	var h := shown * ROW_H - 2
-	draw_rect(Rect2(x, LIST_Y, SCROLLBAR_W, h), Palette.WOOD[1])
-	var thumb := maxi(4, h * shown / rows.size())
-	var y := LIST_Y + (h - thumb) * scroll / max_scroll(rows.size(), shown)
+	var ta := PixelUi.theme_age
+	var up := up_rect(content_right)
+	var down := down_rect(view, content_right)
+	PixelUi.framed_arrow_button(self, up, Vector2i.UP, ta, _pressed == Target.UP)
+	PixelUi.framed_arrow_button(self, down, Vector2i.DOWN, ta, _pressed == Target.DOWN)
+	var x := floorf(up.get_center().x - SCROLLBAR_W / 2.0)
+	var top := up.end.y + 2
+	var h := down.position.y - 2 - top
+	draw_rect(Rect2(x, top, SCROLLBAR_W, h), PixelUi.frame_ramp(ta)[0])
+	var thumb := maxi(4, int(h) * shown / rows.size())
+	var y := top + (h - thumb) * scroll / max_scroll(rows.size(), shown)
 	draw_rect(Rect2(x, y, SCROLLBAR_W, thumb), Palette.THATCH[2])

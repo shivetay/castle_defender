@@ -14,12 +14,18 @@ their own age field; `main.gd` sets it with `Hud.age`).
 | Bare frame | `frame(ci, r, age, active, disabled)` | also an empty placeholder (portrait frame on the attack card) |
 | Text button | `framed_button` | label centred, no shadow; `Hud.paint_button` is a wrapper |
 | Main action (Atakuj) | `accent_button` | fill `Palette.FLAG_ACCENTS[age]`, `INK` label; one per screen |
+| Action button (icon instead of label) | `action_button(ci, r, icon, label, age, active, disabled, accent)` | 48×16 with 12×12 `PixelIcons.ACTION` (Zwiad, Planuj, Wróć), tooltip while pressed, `accent` for the main action |
+| Button with cost | `cost_button(ci, r, label, res, age, active, disabled, short)` | label + 7×7 resource icon (Losuj 5 + coin), `short` = number in `ACCENT` |
 | Icon button + tooltip | `framed_icon_button`, `framed_tooltip_left` | HUD column, 20×20 with 12×12 icon |
 | Arrow button | `framed_arrow_button` | build preview nudges |
 | Tab on a panel | `tab` | active joins the panel by `TAB_JOIN`, inactive sits `TAB_DROP` lower |
-| Panel / card body | `panel(ci, r, age)` | border `PANEL_BORDER` (3 px), text inset `PANEL_PAD` |
+| Panel / card body | `panel(ci, r, age, active)` | border `PANEL_BORDER` (3 px), text inset `PANEL_PAD`; `active` = chosen card (light fill, `INK` outline and text) |
+| Close cross | `close_cross(ci, r)` | 7×7 `INK` X on a corner button (ruler, Settings) |
+| Pixel mark | `mark(ci, at, rows, col)` | 3-row string marks (`ResearchPanel.CHECK_MARK`), e.g. tick on a beaten bot castle |
 | Title | `ribbon(ci, owner, title, age, centered, icon)` | rises `RIBBON_RISE` above the panel; measure with `ribbon_rect` |
 | Popup | `popup(ci, view, box, title, icon)` | backdrop + panel + ribbon |
+| Progress bar | `frame(ci, bar, age, true)` + fill rect | sunken frame, fill `FLAG_ACCENTS[age]` (or `ACCENT` for a loss), centred text with shadow (`ResultPanel` destruction bar) |
+| State tile | `frame(ci, r, age, false, not met)` + `mark` | met = light frame with a `CHECK_MARK` in the top-right corner, unmet = dark frame and icon at `ICON_DISABLED_ALPHA` (report goals) |
 | Full-screen panel | `screen_backdrop`, `screen_bar` | bottom message bar stays visible |
 | Counts and alerts | `count_badge` (`9+`), `alert_dot` | top-right of the owner |
 | Separator | `divider`, `divider_line` | |
@@ -41,6 +47,9 @@ atlas `ImageTexture` (`make_atlas(icons, size)`, cached in a static var) and bli
 | `GOODS` | 7×7 | `draw_good` |
 | `MENU` | 7×7 | `draw_menu` (inline strength icons, `AttackPanel.ARMY_ICON`) |
 | `HUD_MENU` | 12×12 | `draw_hud_menu` (right column) |
+| `SETTINGS` | 12×12 | `draw_settings` (horn on/off, tutorial, bell, Google G and Discord pad in `INK`, reset, bug, reports) |
+| `FLAGS` | 10×8 | `draw_flag` (PL, EN; own atlas because the cell is not square) |
+| `ACTION` | 12×12 | `draw_action` (button icons: scout eye, plan shield+sword, back arrow) |
 | `BATTLE`, `WAGON`, `SCROLL`, `HOURGLASS`, `LOCK` | 5–7 | one `draw_*` each |
 | `TRAPS` | 6×6 | `draw_trap` (map, fits an 8 px cell with a 1 px frame) |
 

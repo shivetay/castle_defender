@@ -123,8 +123,24 @@ func test_layout_fits() -> bool:
 	assert_true(shown >= 4, "co najmniej 4 wiersze na ekranie")
 	var last := RankingPanel.row_rect(shown - 1, b.x, b.y)
 	assert_true(RankingPanel.row_rect(0, b.x, b.y).position.y >= Hud.BAR_H + PixelFont.LINE, "pod tytułem")
-	assert_true(last.end.y <= Hud.row_y(VIEW), "nad przyciskami")
-	var tabs := [RankingPanel.tab_rect(0, VIEW, b.x), RankingPanel.tab_rect(1, VIEW, b.x)]
+	assert_true(last.end.y <= RankingPanel.list_bottom(VIEW), "w ramce panelu, nad przyciskami")
+	var title_r := RankingPanel.ribbon_rect(VIEW, b.x, b.y, RankingPanel.title_text(9, RankingBoard.Kind.PVE))
+	assert_true(RankingPanel.row_rect(0, b.x, b.y).position.y >= title_r.end.y, "wiersze pod wstęgą")
+	for k in RankingPanel.TAB_LABELS.size():
+		var t := RankingPanel.tab_rect(k, b.y)
+		assert_true(not t.intersects(title_r), "zakładka obok wstęgi")
+		assert_eq(t.end.y, float(RankingPanel.PANEL_TOP), "zakładka stoi na panelu")
+		assert_true(t.position.y >= Hud.BAR_H, "zakładka pod górnym paskiem")
+		if k > 0:
+			assert_true(t.position.x > RankingPanel.tab_rect(k - 1, b.y).end.x, "zakładki osobno")
+	var inner := RankingPanel.panel_rect(VIEW, b.x, b.y).grow(-PixelUi.PANEL_BORDER)
+	for a: Rect2 in [RankingPanel.up_rect(b.y), RankingPanel.down_rect(VIEW, b.y)]:
+		assert_true(inner.encloses(a) and not a.intersects(last), "strzałka w panelu obok wierszy")
+	assert_eq(RankingPanel.target_at(RankingPanel.up_rect(b.y).get_center(), VIEW, b.x, b.y), RankingPanel.Target.UP, "w górę")
+	assert_eq(RankingPanel.target_at(RankingPanel.down_rect(VIEW, b.y).get_center(), VIEW, b.x, b.y), RankingPanel.Target.DOWN, "w dół")
+	var crest := RankingPanel.crest_rect(last)
+	assert_true(last.encloses(crest), "tarcza w wierszu")
+	var tabs := [RankingPanel.tab_rect(0, b.y), RankingPanel.tab_rect(1, b.y)]
 	var close := RankingPanel.close_rect(VIEW, b.y)
 	assert_true(not (tabs[1] as Rect2).intersects(close), "Obrona z dala od Wróć")
 	for r: Rect2 in tabs + [close]:
@@ -137,9 +153,6 @@ func test_layout_fits() -> bool:
 		assert_true(PixelFont.text_width(label) <= Hud.BUTTON_SIZE.x - 2, "„%s” mieści się" % label)
 	for text: String in RankingPanel.EMPTY_TEXTS:
 		assert_true(PixelFont.text_width(text) <= int(b.y - b.x), "„%s” mieści się" % text)
-	var title := RankingPanel.title_text(9)
-	assert_true(PixelFont.text_width(title) + 4 + PixelFont.text_width(RankingPanel.LOAD_TEXTS[3])
-			<= int(b.y - b.x), "tytuł i stan w jednej linii")
 	# najdłuższy wiersz: miejsce 99999, długie nazwy, punkty 99999 — nic nie wychodzi poza wiersz
 	var r := RankingBoard.Row.new()
 	r.place = RankingBoard.MAX_PLACE
@@ -155,6 +168,7 @@ func test_layout_fits() -> bool:
 			"miejsce nie zachodzi na portret")
 	assert_true((lines[1][0] as Vector2).x + PixelFont.text_width(lines[1][1] as String)
 			< (lines[3][0] as Vector2).x, "imię nie zachodzi na punkty")
+	assert_true((lines[1][0] as Vector2).x >= RankingPanel.crest_rect(Rect2(0, 0, w, 26)).end.x, "imię obok tarczy")
 	return true
 
 

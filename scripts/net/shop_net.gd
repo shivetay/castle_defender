@@ -61,12 +61,16 @@ class Offer:
 	var build_minutes := 0
 	## Chwila (ms na zegarze `now_ms` z parse_catalog), od której oferta znowu jest do odbioru; 0: teraz.
 	var ready_at_ms := 0
+	## Ikona z panelu admina (indeks PixelIcons.SHOP_ICONS, #673); -1: ikona domyślna typu.
+	var icon := -1
 
 
 class Group:
 	extends RefCounted
 	var id := 0
 	var name := ""
+	## Ikona grupy z panelu admina (indeks PixelIcons.SHOP_ICONS, #673); -1: bez ikony.
+	var icon := -1
 	var offers: Array[Offer] = []
 
 
@@ -97,6 +101,7 @@ static func parse_catalog(rows: Variant, now_ms: int) -> Array[Group]:
 			g.name = safe_text(str(r.get("group_name", "")))
 			if g.name.is_empty():
 				g.name = "Oferty"
+			g.icon = icon_from(r.get("group_icon"))
 			by_id[gid] = g
 			out.append(g)
 		var group := by_id[gid]
@@ -120,7 +125,14 @@ static func offer_from(r: Dictionary, now_ms: int) -> Offer:
 		o.name = default_name(o)
 	var wait := wait_ms(r.get("next_available_at"), r.get("server_now"))
 	o.ready_at_ms = now_ms + wait if wait > 0 else 0
+	o.icon = icon_from(r.get("icon"))
 	return o
+
+
+## Indeks ikony sklepu z klucza w katalogu (`icon`, `group_icon`); -1, gdy pole jest puste, nie jest tekstem
+## albo klucz jest nieznany (nowszy serwer), więc karta rysuje ikonę domyślną.
+static func icon_from(v: Variant) -> int:
+	return PixelIcons.shop_icon_index(v as String) if v is String else -1
 
 
 ## Pola nagrody z wiersza katalogu albo odpowiedzi odbioru (typ, surowiec i ilość, pakiet, minuty), przycięte do

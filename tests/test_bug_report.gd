@@ -142,12 +142,14 @@ func test_form_layout_fits() -> bool:
 	for i in rects.size():
 		assert_true(rects[i].size.x >= 12 and rects[i].size.y >= 12, "cel dotyku co najmniej 12×12")
 		assert_true(rects[i].position.x >= 16 and rects[i].end.x <= view.x - 16, "z dala od krawędzi")
-		if i > 0:
-			assert_true(rects[i].position.y > rects[i - 1].end.y, "cele się nie nakładają")
-	# podpowiedź pod ostatnim przyciskiem nie wchodzi na stopkę
-	assert_true(rects[-1].end.y + 6 + 10 <= view.y - SettingsPanel.FOOTER_Y, "podpowiedź nad stopką")
-	var account := SettingsPanel.button_rects(view, SettingsPanel.Screen.ACCOUNT)
-	assert_true(account[-1].end.y + 6 + 10 <= view.y - SettingsPanel.FOOTER_Y, "ekran Konto mieści cztery przyciski")
+		for j in range(i + 1, rects.size()):
+			assert_true(not rects[i].intersects(rects[j]), "cele się nie nakładają")
+	# licznik pod polem nie wchodzi na Wyślij, a okienko z podpowiedzią kończy się nad stopką
+	var field := SettingsPanel.bug_field_rect(view)
+	var send := SettingsPanel.target_rect(view, SettingsPanel.Screen.BUG_REPORT, SettingsPanel.Target.BUG_SEND)
+	assert_true(field.end.y + 1 + PixelFont.LINE <= send.position.y, "licznik nad Wyślij")
+	assert_true(SettingsPanel.box_rect(view, SettingsPanel.Screen.BUG_REPORT).end.y <= view.y - SettingsPanel.FOOTER_Y, "okienko nad stopką")
+	assert_true(SettingsPanel.box_rect(view, SettingsPanel.Screen.ACCOUNT).end.y <= view.y - SettingsPanel.FOOTER_Y, "ekran Konto nad stopką")
 	var long := "słowo ".repeat(100)
 	assert_eq(SettingsPanel.bug_lines(long).size(), SettingsPanel.BUG_FIELD_LINES, "w polu ostatnie 4 linie")
 	for line in SettingsPanel.bug_lines(long):
