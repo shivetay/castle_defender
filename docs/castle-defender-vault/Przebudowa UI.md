@@ -31,7 +31,8 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #687 | `feat/manewry-w-ramkach-epok` | #686 | Manewry: lista w panelu ze wstęgą, dolny panel Ataku |
 | #688 | `feat/mapa-planu-czytelna` | #687 | znaczniki planu na mapie (`PlanMarks`) |
 | #693 | `feat/atak-w-ramkach-epok` | #688 | plan ataku: karta generała, Atakuj, stan rozkazów |
-| — | `feat/wladca-w-ramkach-epok` | `main` | widok władcy jako okienko w ramce epoki (po scaleniu stosu) |
+| #695 | `feat/wladca-w-ramkach-epok` | `main` | widok władcy jako okienko w ramce epoki (po scaleniu stosu) |
+| — | `feat/sklep-w-ramkach-epok` | #695 | sklep w Targu: wstęgi, karty w ramkach, Odbierz w kolorze proporców |
 
 ## Decyzje po kolei
 
@@ -71,6 +72,11 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   gracz i zamek oraz perk wrodzony, a perk z badań (nazwa i opis) pod listwą `divider_line`; bez perka
   okienko się skraca. Poczta (lewy) i Zamknij (prawy) stoją w górnych rogach okienka, obok wstęgi (zmiana względem
   #658: ikony w okienku, nie w rogach ekranu); nowa poczta to `alert_dot`.
+- **Sklep** (po widoku władcy): ekran na całą mapę zostaje, „Targ” na wstędze u góry, każda grupa to rząd
+  do 3 kart w ramce epoki (`panel`) z nazwą grupy na wstędze; Odbierz to `accent_button`, odliczanie,
+  „Magazyn pełny” i „Brak budowy” to wyszarzony przycisk, strzałki przewijania z `PixelUi.arrow`. Nadal
+  trzy grupy naraz. Następne kroki: zestaw ikon sklepu 12×12 (kolumny `icon` w grupach i ofertach) i wybór
+  ikony w panelu admina (ustalenia w #673).
 
 ## Otwarte
 
