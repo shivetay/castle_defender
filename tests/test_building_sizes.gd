@@ -9,7 +9,7 @@ const GROWN_3X2: Array[int] = [K.WARBAND_HOUSE, K.ARCHERY_RANGE, K.STABLE, K.WAR
 ## Suma MD5 obrazów 2×2 (poziomy 0–6, 4 stany, 5 stron przybudówki): wszystkie rodzaje 2×2 oraz powiększone
 ## rodzaje narysowane w starym rozmiarze 2×2. Strażnik przypadkowych zmian rysunku; nowa wartość po celowym
 ## przerysowaniu budynków epoki I (#667, ADR 0067).
-const GOLDEN_2X2 := "d767e824767d9638998756eaedcdb487"
+const GOLDEN_2X2 := "893481ec7249fd2a1a38b076c278ef9f"
 
 
 func test_size_table() -> bool:

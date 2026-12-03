@@ -583,15 +583,20 @@ static func _house(img: Image, parts: Array[Array], ramp: Array[Color], tex: int
 				# drzwi 2 px albo szerokie wrota 4 px (Magazyn)
 				var dl := dx - (1 if doors == 2 else 0)
 				var dr := dx + (3 if doors == 2 else 1)
-				door.append(dl)
-				if doors == 2:
-					door.append(dx + 1)
-				# okna z odstępem co najmniej 1 px od drzwi, symetrycznie po obu stronach
-				var left := (dl - 1) / 2
-				if windows >= 1 and dl >= 2:
-					win.append(left)
-				if windows >= 2 and fw - 1 - left >= dr + 2:
-					win.append(fw - 1 - left)
+				if dl < 2 and doors == 1 and windows >= 1 and fw >= 4:
+					# wąski front (bez szczytu): drzwi z lewej, okno z prawej
+					door.append(0)
+					win.append(fw - 1)
+				else:
+					door.append(dl)
+					if doors == 2:
+						door.append(dx + 1)
+					# okna z odstępem co najmniej 1 px od drzwi, symetrycznie po obu stronach
+					var left := (dl - 1) / 2
+					if windows >= 1 and dl >= 2:
+						win.append(left)
+					if windows >= 2 and fw - 1 - left >= dr + 2:
+						win.append(fw - 1 - left)
 		elif windows > 1 and fw >= 3:
 			win.append(fw / 2)
 		HouseKit.facade(img, fx, r.end.y, fw, door, win, wall)
