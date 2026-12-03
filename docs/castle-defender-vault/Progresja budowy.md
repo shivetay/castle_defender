@@ -39,7 +39,12 @@ samego budynku; czas dla zwykłych budynków, umocnienia mają łagodniejszą kr
   i płaci tylko ten poziom, czyli ten sam procent krzywej co skok (850% albo 3200% kosztu poziomu 1 swojego
   rodzaju). Tu koszty upgrade i budowy od zera są zbliżone z założenia.
 - Nowy budynek starszego rodzaju ma sens, gdy gracz chce **kolejną** sztukę (np. drugą wieżę), a nie zamiennik
-  istniejącej: płaci wtedy całą drogę od poziomu 1 i nie może przerosnąć Dworu.
+  istniejącej: płaci wtedy całą drogę od poziomu 1 **naraz, jednym zleceniem**, i nie może przerosnąć Dworu
+  ([[ADR/0064-nowy-budynek-od-wybranej-epoki-zamku|ADR 0064]], #664). Na karcie budowy i w trybie budowy wybiera
+  epokę (od epoki rodzaju do epoki Dworu, domyślnie epoka zamku), a budynek staje od razu na jej pierwszym
+  poziomie (1 / 6 / 11 / 16, np. Palisada jako Mur kurtynowy na 11 za 2530 Dr i 630 Ży, sumę poziomów 1–11).
+  Wcześniejszej epoki nie blokujemy; epoka, której poziomy wymagają technologii (Kaplica: U3), pojawia się dopiero
+  po jej zbadaniu. Rodzaj nowej epoki (Młyn, Węglarz) liczy sumę od swojego poziomu startowego.
 - Liczby epok II i III są tymczasowe; zmiana krzywej zmienia tabelę, ale nie zasadę (skok ≤ suma od zera).
 
 ## Technologie a epoka

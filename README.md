@@ -247,6 +247,12 @@ w sekcji „Następny etap”.
   najwyższa), a U3 osobno +10 (`BattleConfig.defender_morale_bonus`); obrona przed falą i w PvP, nie przy ataku.
   Rysunki w `scripts/gfx/age_ii_building_art.gd`. Migracja `chapel` (wgrana na `castle_defender` 2.12.2026) uczy serwer rodzaju 42
   (koszt, czas, U1, U3 dla poziomu 6+).
+- **Nowy budynek od wybranej epoki zamku** (#664, ADR 0064): karta budowy ma w dolnym rzędzie przełącznik
+  „Od epoki” (I–IV, od epoki rodzaju do epoki Dworu, domyślnie epoka zamku), a tryb budowy przycisk „Epoka N”
+  w kolumnie. Nowy budynek staje od razu na pierwszym poziomie wybranej epoki (np. Palisada jako Mur kurtynowy na 11)
+  za sumę kosztów i czasów poziomów od startu rodzaju (Palisada na 11: 2530 Dr, 630 Ży), jednym zleceniem;
+  anulowanie oddaje całość. Wcześniejszej epoki nie blokujemy, Kaplica od II.1 tylko po U3. Migracja
+  `build_from_age_level` (jeszcze niewgrana) liczy na serwerze to samo dla zlecenia na placu budowy.
 - **Węglarz i Kopalnia rudy** (#462, liczby tymczasowe): pierwsi wytwórcy epoki III (zakładka Wytwórcy, 2×2).
   Węglarz (po G22) robi węgiel drzewny z drewna (3 Dr → 1 węgiel, 17–25 na godzinę na III.1–III.5), a Kopalnia
   rudy (po G23, bez wymagań terenu) żelazo z kamienia i węgla (2 Ka + 1 węgiel → 1 żelazo, 8–12 na godzinę).
