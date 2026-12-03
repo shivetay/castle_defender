@@ -179,11 +179,17 @@ w sekcji „Następny etap”.
   Liczby epoki IV są tymczasowe.
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
-  ze zwykłym kosztem i czasem epoki IV. Efektów jeszcze nie mają: Rusznikarnia to #620, Pikinier i Hakownik
-  (wymaga A55) #622, Drab #623, Strzelec konny #624, a Ogniomistrz #625. Migracja `age_four_unit_techs`
+  ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), reszta efektów jeszcze czeka: Pikinier
+  i Hakownik (wymaga A55) #622, Drab #623, Strzelec konny #624, a Ogniomistrz #625. Migracja `age_four_unit_techs`
   podmienia drzewko na serwerze (wgrywa właścicielka). Drzewko badań ma od epoki II podzakładki epok jak
   ekran budowy: kolumna I … epoka gracza na lewo od kafelków, a gałąź pokazuje technologie wybranej epoki
   (pusta: „Brak technologii tej epoki”); otwiera się na epoce gracza.
+- Rusznikarnia (#620, A55): pierwszy wytwórca epoki IV, 2×2 z kamienia, stawiana od razu na poziomie 16 (IV.1)
+  i ulepszana do 20. Robi hakownice (nowy towar w zbrojowni, ikona 5×5) z 2 żelaza i 1 drewna, bez złota
+  (ADR 0033), 13–17 sztuk na godzinę na IV.1–IV.5; bez żelaza stoi. Koszt bazowy 120/80/30 (IV.1 =
+  11160/7440/2790) i 65 s, liczby tymczasowe. Hakownice widać w zapasie zbrojowni, zanim zużyje je Hakownik (#622).
+  Rysunek w `scripts/gfx/age_iv_building_art.gd` (szary kamień, łupek, komin kuźni, stojak z lufami) jest inny na
+  każdym poziomie 16–20 i w 4 stanach. Migracja `gunsmith` uczy serwer rodzaju 43 i 31 towarów (wgrywa właścicielka).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
@@ -1379,6 +1385,9 @@ Warsztat kuszniczy (#465) jest w kodzie. Migrację `crossbow_workshop` wgrywa w�
 klientem z #465 (nowy klient zapisuje 30 towarów i budynek 38); starszy klient z 22–28 towarami działa dalej.
 Bilans zużycia towarów z #493 liczy też kusze (żelazo i cięciwa) oraz żelazne strzały i bełty (żelazo i pióra).
 Wydanie dostaje nowy `sim_version`.
+Rusznikarnia (#620) jest w kodzie. Migrację `gunsmith` wgrywa właścicielka przy wydaniu, przed klientem z #620
+(nowy klient zapisuje 31 towarów i budynek 43); starszy klient z 22–30 towarami działa dalej. Bilans zużycia towarów
+liczy 2 żelaza na hakownicę. Wydanie dostaje nowy `sim_version`.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
