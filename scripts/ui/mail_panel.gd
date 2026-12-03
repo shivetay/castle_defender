@@ -1,18 +1,21 @@
 class_name MailPanel
 extends Node2D
-## Poczta władcy (#411, ADR 0025) z panelu władcy, na przyciemnionym zamku. Lista: jeden wiersz na wiadomość
-## (tytuł i stan: „Nowa”, „Nagroda”, „Odebrane”), przewijana przeciągnięciem po całym wierszu. Dotknięcie otwiera
-## wiadomość: tytuł, treść, nagroda z ikonami surowców, czas do wygaśnięcia i Odbierz. Otwarcie oznacza wiadomość
-## jako przeczytaną (serwer), a nagrodę daje dopiero serwer (`mail_claim`). Poczta działa tylko online.
+## Poczta władcy (#411, ADR 0025) z panelu władcy: okienko w ramce epoki (#673) na przyciemnionym zamku, ze wstęgą
+## „Poczta” i listem z pieczęcią. Lista: jeden wiersz w ramce na wiadomość; nowa jasna z czerwoną kropką, z nagrodą
+## do odebrania jasna z monetą i „Nagroda”, przeczytana ciemna, a odebrana ciemna z zielonym ptaszkiem. Lista
+## przewija się przeciągnięciem albo strzałkami z paskiem. Dotknięcie otwiera wiadomość w tym samym okienku: tytuł
+## na wstędze, treść, pod listwą nagroda z ikonami surowców i czas do wygaśnięcia, Odbierz w kolorze proporców.
+## Zamknij to krzyżyk w prawym górnym rogu, Wróć strzała w lewym. Otwarcie oznacza wiadomość jako przeczytaną
+## (serwer), a nagrodę daje dopiero serwer (`mail_claim`). Poczta działa tylko online.
+@warning_ignore_start("integer_division")
 
 signal closed
 signal claim_requested(message_id: int)
 signal read_requested(message_id: int)
 
-enum Target { NONE = -1, CLOSE = 100, BACK = 101, CLAIM = 102, ROW = 1000 }
+enum Target { NONE = -1, CLOSE = 100, BACK = 101, CLAIM = 102, UP = 103, DOWN = 104, ROW = 1000 }
 
 const TITLE := "Poczta"
-const CLOSE_LABEL := "Zamknij"
 const BACK_LABEL := "Wróć"
 const CLAIM_LABEL := "Odbierz"
 const CLAIMED_LABEL := "Odebrane"
@@ -20,14 +23,25 @@ const LOADING := "Wczytywanie poczty..."
 const EMPTY := "Brak wiadomości"
 const NEW_TAG := "Nowa"
 const REWARD_TAG := "Nagroda"
-const EXPIRES := "Wygasa za %s"
+const EXPIRES := PixelFont.TIME_MARK + "%s"
 const REWARD_PREFIX := "Nagroda: "
-const LIST_TOP := 18
-const ROW_W := 248.0
+## Okienko: szerokość jak okienka informacji, od BOX_TOP (wstęga wystaje nad nie) do dolnego paska.
+const WIDTH := InfoPopup.WIDTH
+const BOX_TOP := 9
+const BOX_BOTTOM_GAP := 2
+## Przyciski w rogach 16×16 (jak Ustawienia).
+const CORNER_SIZE := Vector2(16, 16)
+const CORNER_INSET := 2
+## Treść od brzegu okienka.
+const PAD := PixelUi.PANEL_BORDER + 3
+## Lista pod rogami.
+const LIST_TOP := BOX_TOP + PixelUi.PANEL_BORDER + CORNER_INSET + 16 + 4
 ## Wiersz 13 px i przerwa 2 px: cel dotyku ponad 12×12 z CLAUDE.md.
 const ROW_H := 13
 const ROW_GAP := 2
-const BUTTON_SIZE := Vector2(76, 14)
+const ARROW := 12
+const SCROLLBAR_W := 2
+const BUTTON_SIZE := Vector2(76, 16)
 const BODY_LINES := 9
 ## Przeciągnięcie o tyle pikseli przewija o jeden wiersz.
 const DRAG_STEP := 15
@@ -146,26 +160,51 @@ static func claim_label(m: MailNet.Message, pending: int) -> String:
 
 # --- Układ --------------------------------------------------------------------------------------
 
-static func buttons_y(view: Vector2) -> float:
-	return Hud.backdrop_rect(view).end.y - BUTTON_SIZE.y - 2
+## Okienko Poczty na środku w poziomie, nad dolnym paskiem.
+static func box_rect(view: Vector2) -> Rect2:
+	var bottom := Hud.backdrop_rect(view).end.y - BOX_BOTTOM_GAP
+	return Rect2(Vector2(floorf((view.x - WIDTH) / 2.0), BOX_TOP), Vector2(WIDTH, bottom - BOX_TOP))
 
 
-## Zamknij na liście, Wróć w wiadomości: zawsze na środku dołu (lewy, gdy obok jest Odbierz).
-static func close_rect(view: Vector2, with_claim: bool) -> Rect2:
-	var x := floorf(view.x / 2.0) - (BUTTON_SIZE.x + 2 if with_claim else floorf(BUTTON_SIZE.x / 2.0))
-	return Rect2(Vector2(x, buttons_y(view)), BUTTON_SIZE)
+static func _corner(view: Vector2, right: bool) -> Rect2:
+	var inner := box_rect(view).grow(-PixelUi.PANEL_BORDER - CORNER_INSET)
+	return Rect2(Vector2(inner.end.x - CORNER_SIZE.x if right else inner.position.x, inner.position.y), CORNER_SIZE)
 
 
+## Zamknij: krzyżyk w prawym górnym rogu (na liście i w wiadomości).
+static func close_rect(view: Vector2) -> Rect2:
+	return _corner(view, true)
+
+
+## Wróć z wiadomości do listy: strzała w lewym górnym rogu.
+static func back_rect(view: Vector2) -> Rect2:
+	return _corner(view, false)
+
+
+## Odbierz na środku dołu okienka.
 static func claim_rect(view: Vector2) -> Rect2:
-	return Rect2(Vector2(floorf(view.x / 2.0) + 2, buttons_y(view)), BUTTON_SIZE)
+	var box := box_rect(view)
+	return Rect2(Vector2(floorf(box.get_center().x - BUTTON_SIZE.x / 2.0),
+			box.end.y - PixelUi.PANEL_BORDER - 3 - BUTTON_SIZE.y), BUTTON_SIZE)
 
 
 static func list_bottom(view: Vector2) -> float:
-	return buttons_y(view) - 10
+	return box_rect(view).end.y - PixelUi.PANEL_BORDER - 3
 
 
-static func row_rect(view: Vector2, row: int) -> Rect2:
-	return Rect2(Vector2(floorf((view.x - ROW_W) / 2.0), LIST_TOP + row * (ROW_H + ROW_GAP)), Vector2(ROW_W, ROW_H))
+## Wiersz `row` listy; przy przewijanej liście (`scroll`) węższy o kolumnę strzałek.
+static func row_rect(view: Vector2, row: int, scroll: bool = false) -> Rect2:
+	var box := box_rect(view)
+	var w := box.size.x - 2 * PAD - (ARROW + 2 if scroll else 0)
+	return Rect2(Vector2(box.position.x + PAD, LIST_TOP + row * (ROW_H + ROW_GAP)), Vector2(w, ROW_H))
+
+
+static func up_rect(view: Vector2) -> Rect2:
+	return Rect2(Vector2(box_rect(view).end.x - PAD - ARROW, LIST_TOP), Vector2(ARROW, ARROW))
+
+
+static func down_rect(view: Vector2) -> Rect2:
+	return Rect2(Vector2(box_rect(view).end.x - PAD - ARROW, list_bottom(view) - ARROW), Vector2(ARROW, ARROW))
 
 
 ## Ile wierszy mieści się naraz (co najmniej 1).
@@ -178,27 +217,37 @@ static func max_first(count: int, view_h: float) -> int:
 	return maxi(0, count - visible_rows(view_h))
 
 
+## Linia nagrody i czasu w wiadomości (pod listwą, nad wynikiem odbioru).
+static func info_y(view: Vector2) -> float:
+	return claim_rect(view).position.y - 2 * (PixelFont.LINE + 3)
+
+
 func _opened() -> MailNet.Message:
 	return MailNet.find(messages, open_id) if open_id != 0 else null
 
 
 func target_at(p: Vector2, view: Vector2) -> int:
+	if close_rect(view).has_point(p):
+		return Target.CLOSE
 	var m := _opened()
 	if m != null:
-		if close_rect(view, m.has_reward()).has_point(p):
+		if back_rect(view).has_point(p):
 			return Target.BACK
 		if m.has_reward() and claim_rect(view).has_point(p):
 			return Target.CLAIM
 		return Target.NONE
-	if close_rect(view, false).has_point(p):
-		return Target.CLOSE
 	if loading or offline:
 		return Target.NONE
+	var scroll := messages.size() > visible_rows(view.y)
+	if scroll and up_rect(view).has_point(p):
+		return Target.UP
+	if scroll and down_rect(view).has_point(p):
+		return Target.DOWN
 	for row in visible_rows(view.y):
 		var i := first + row
 		if i >= messages.size():
 			break
-		if row_rect(view, row).has_point(p):
+		if row_rect(view, row, scroll).has_point(p):
 			return Target.ROW + i
 	return Target.NONE
 
@@ -213,6 +262,10 @@ func activate(t: int) -> void:
 			queue_redraw()
 		Target.CLAIM:
 			_claim()
+		Target.UP:
+			scroll(-1)
+		Target.DOWN:
+			scroll(1)
 		_:
 			if t >= Target.ROW and t - Target.ROW < messages.size():
 				open_message(messages[t - Target.ROW].id)
@@ -278,14 +331,20 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := _view()
+	var age := PixelUi.theme_age
 	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
+	var box := box_rect(view)
 	var m := _opened()
+	var title := TITLE if m == null else PixelFont._fit(m.title, int(box.size.x) - 2 * (PAD + int(CORNER_SIZE.x)) - 30)
+	PixelUi.panel(self, box, age)
+	PixelUi.ribbon(self, box, title, age, true, PixelIcons.BATTLE_LETTER)
+	var close := close_rect(view)
+	PixelUi.frame(self, close, age, _pressed == Target.CLOSE)
+	PixelUi.close_cross(self, close)
 	if m != null:
-		_draw_message(view, m)
+		_draw_message(view, box, m, age)
 		return
-	PixelFont.draw_centered(self, Rect2(0, 5, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
-	draw_rect(Rect2(floorf(view.x / 2.0) - 20, 15, 40, 1), Palette.WOOD[2])
-	var list := Rect2(0, LIST_TOP, view.x, list_bottom(view) - LIST_TOP)
+	var list := Rect2(box.position.x, LIST_TOP, box.size.x, list_bottom(view) - LIST_TOP)
 	if offline:
 		PixelFont.draw_centered(self, list, MailNet.NO_CONNECTION, Palette.ACCENT)
 	elif loading:
@@ -293,63 +352,87 @@ func _draw() -> void:
 	elif messages.is_empty():
 		PixelFont.draw_centered(self, list, EMPTY, Palette.INK)
 	else:
-		_draw_rows(view)
-	Hud.paint_button(self, close_rect(view, false), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+		_draw_rows(view, age)
 
 
-func _draw_rows(view: Vector2) -> void:
+## Wiersz w ramce: nowa jasna z kropką, z nagrodą do odebrania jasna z monetą i „Nagroda”, przeczytana ciemna,
+## odebrana ciemna z ptaszkiem.
+func _draw_rows(view: Vector2, age: int) -> void:
 	var shown := visible_rows(view.y)
+	var scroll := messages.size() > shown
 	for row in shown:
 		var i := first + row
 		if i >= messages.size():
 			break
 		var msg := messages[i]
-		var r := row_rect(view, row)
-		draw_rect(r, Palette.WOOD[2] if _pressed == Target.ROW + i else Color(Palette.WOOD[0], 0.9))
+		var r := row_rect(view, row, scroll)
+		var pressed := _pressed == Target.ROW + i
+		var news := msg.is_news()
+		PixelUi.frame(self, r, age, pressed, not news and not pressed)
 		var tag := row_tag(msg)
-		var tag_w := PixelFont.text_width(tag)
-		if msg.is_news():
-			PixelIcons.draw_scroll(self, r.position + Vector2(3, 4))
-		PixelFont.draw_text(self, r.position + Vector2(11, 3), PixelFont._fit(msg.title, int(r.size.x) - tag_w - 18),
-				Palette.INK if msg.is_news() else Palette.WOOD[3])
-		if not tag.is_empty():
-			var col := Palette.THATCH[2] if tag == REWARD_TAG or tag == NEW_TAG else Palette.WOOD[3]
-			PixelFont.draw_right(self, r.end.x - 3, r.position.y + 3, tag, col)
-	if first > 0:
-		_arrow(Vector2(row_rect(view, 0).end.x - 5, 8), true)
-	if first < max_first(messages.size(), view.y):
-		_arrow(Vector2(row_rect(view, 0).end.x - 5, list_bottom(view) + 2), false)
+		var tag_w := 0
+		if tag == REWARD_TAG:
+			tag_w = PixelFont.text_width(REWARD_TAG) + PixelIcons.RES_SIZE + 2
+			PixelFont.draw_right(self, r.end.x - 3, r.position.y + 3, REWARD_TAG, Palette.THATCH[2])
+			PixelIcons.draw_resource(self, Vector2(r.end.x - 3 - tag_w, r.position.y + 3), EconomyConfig.Res.GOLD)
+		elif tag == CLAIMED_LABEL:
+			tag_w = 4
+			PixelUi.mark(self, Vector2(r.end.x - 7, r.position.y + 5), ResearchPanel.CHECK_MARK, Palette.VALID)
+		elif tag == NEW_TAG:
+			tag_w = PixelUi.ALERT_SIZE
+			PixelUi.alert_dot(self, Rect2(r.position + Vector2(0, 3), r.size - Vector2(2, 3)))
+		PixelFont.draw_text(self, r.position + Vector2(4, 3), PixelFont._fit(msg.title, int(r.size.x) - tag_w - 12),
+				Palette.INK if news or pressed else Palette.WOOD[3])
+	if scroll:
+		_draw_scroll(view, age)
 
 
-func _draw_message(view: Vector2, m: MailNet.Message) -> void:
-	var left := floorf((view.x - ROW_W) / 2.0)
-	var w := int(ROW_W)
-	PixelFont.draw_centered(self, Rect2(0, 5, view.x, 10), PixelFont._fit(m.title, w).to_upper(), Palette.THATCH[2])
-	draw_rect(Rect2(floorf(view.x / 2.0) - 20, 15, 40, 1), Palette.WOOD[2])
+## Strzałki i pasek przewijania przy prawym brzegu listy (jak Kolejka).
+func _draw_scroll(view: Vector2, age: int) -> void:
+	var up := up_rect(view)
+	var down := down_rect(view)
+	PixelUi.framed_arrow_button(self, up, Vector2i.UP, age, _pressed == Target.UP)
+	PixelUi.framed_arrow_button(self, down, Vector2i.DOWN, age, _pressed == Target.DOWN)
+	var x := floorf(up.get_center().x - SCROLLBAR_W / 2.0)
+	var top := up.end.y + 2
+	var h := down.position.y - 2 - top
+	draw_rect(Rect2(x, top, SCROLLBAR_W, h), PixelUi.frame_ramp(age)[0])
+	var shown := visible_rows(view.y)
+	var thumb := maxi(4, int(h) * shown / messages.size())
+	var y := top + (h - thumb) * first / maxi(1, max_first(messages.size(), view.y))
+	draw_rect(Rect2(x, y, SCROLLBAR_W, thumb), Palette.THATCH[2])
+
+
+## Otwarta wiadomość: Wróć w lewym rogu, treść, pod listwą nagroda i czas, wynik odbioru i Odbierz.
+func _draw_message(view: Vector2, box: Rect2, m: MailNet.Message, age: int) -> void:
+	var back := back_rect(view)
+	PixelUi.frame(self, back, age, _pressed == Target.BACK)
+	PixelIcons.draw_action(self, PixelUi.icon_pos(back, PixelIcons.HUD_MENU_SIZE), PixelIcons.ACTION_BACK)
+	var left := box.position.x + PAD
+	var w := int(box.size.x) - 2 * PAD
 	var y := LIST_TOP
 	for line in PixelFont.wrap(m.body, w, BODY_LINES):
 		PixelFont.draw_text(self, Vector2(left, y), line, Palette.INK)
 		y += PixelFont.LINE + 1
-	var info := buttons_y(view) - 20
+	var info := info_y(view)
+	var shows_time := m.left_ms > 0 and not m.claimed
+	if m.has_reward() or shows_time:
+		PixelUi.divider_line(self, left, left + w, info - 5)
 	if m.has_reward():
-		PixelFont.draw_text(self, Vector2(left, info), PixelFont._fit(REWARD_PREFIX + MailNet.reward_text(m.reward), w),
+		PixelFont.draw_text(self, Vector2(left, info), PixelFont._fit(REWARD_PREFIX + MailNet.reward_text(m.reward), w - 40),
 				Palette.THATCH[2])
-	if m.left_ms > 0 and not m.claimed:
+	if shows_time:
 		PixelFont.draw_right(self, left + w, info, EXPIRES % ShopNet.countdown(m.left_ms), Palette.WOOD[3])
 	if not status.is_empty():
 		var col := Palette.VALID if status.begins_with("Odebrano") else Palette.ACCENT
-		PixelFont.draw_centered(self, Rect2(0, info + 9, view.x, 10), PixelFont._fit(status, w), col)
-	Hud.paint_button(self, close_rect(view, m.has_reward()), BACK_LABEL, _pressed == Target.BACK, false)
+		PixelFont.draw_centered(self, Rect2(box.position.x, info + PixelFont.LINE + 3, box.size.x, PixelFont.LINE),
+				PixelFont._fit(status, w), col)
 	if m.has_reward():
-		Hud.paint_button(self, claim_rect(view), claim_label(m, pending_claim), _pressed == Target.CLAIM,
-				m.claimed or pending_claim != 0)
-
-
-## Trójkąt 5×3 px w górę albo w dół (więcej wiadomości nad albo pod listą).
-func _arrow(at: Vector2, up: bool) -> void:
-	for i in 3:
-		var yy := at.y + (2 - i if up else i)
-		draw_rect(Rect2(at.x + i, yy, 5 - 2 * i, 1), Palette.INK)
+		var claim := claim_rect(view)
+		if m.claimed or pending_claim != 0:
+			PixelUi.framed_button(self, claim, claim_label(m, pending_claim), age, false, true)
+		else:
+			PixelUi.accent_button(self, claim, claim_label(m, pending_claim), age, _pressed == Target.CLAIM)
 
 
 func _view() -> Vector2:

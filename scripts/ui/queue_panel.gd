@@ -1,20 +1,23 @@
 class_name QueuePanel
 extends Node2D
-## Ekran Kolejka (#163) na całą mapę, w układzie drzewka badań i panelu budowy: u góry zakładki
-## Budynki i Jednostki z liczbą zleceń, pod nimi lista, na dole stan kolejki albo armii i przyciski.
-## - Budynki: zlecenia BuildQueue w kolejności wykonania (nazwa, „nowy” albo „poz. N→N+1”, czas;
-##   pierwsze z paskiem postępu, czekające z napisem „czeka”). Anuluj przy wierszu prosi o drugie
-##   dotknięcie (komunikat podaje zwrot kosztu), potem zlecenie znika. Dotknięcie wiersza pokazuje
-##   budynek na mapie i zamyka ekran.
+## Ekran Kolejka (#163) na całą mapę, w ramkach epoki jak Badania i panel budowy (#673): zakładki Budynki
+## i Jednostki z czerwoną plakietką liczby zleceń, pod nimi lista w panelu, na dole stan kolejki albo armii
+## i przyciski.
+## - Budynki: zlecenia BuildQueue w kolejności wykonania (nazwa, „nowy” albo „poz. N→N+1”, czas). Trwające
+##   to jasna ramka z paskiem postępu w kolorze proporców, czekające ciemne z klepsydrą przed czasem. Czerwony
+##   krzyżyk przy wierszu otwiera okienko z pytaniem i zwrotem kosztu; Tak anuluje zlecenie. Dotknięcie wiersza
+##   pokazuje budynek na mapie i zamyka ekran.
 ## - Jednostki: kolejki szkolenia pogrupowane według budynku rekrutacji (Koszary, Dom drużyny,
-##   Strzelnica, Stajnia…): jednostka, oddział docelowy i czas; trwające szkolenie z paskiem.
-## Pusta zakładka ma krótki tekst i przycisk do Buduj albo Wojsko. Na zakładce Budynki przycisk z ceną
-## („+100 zł”) kupuje od razu jedno miejsce kolejki za złoto (#447, ADR 0042), dopóki są miejsca do kupienia. Gdy wiersze się nie mieszczą,
-## Dalej przewija listę. Zamknij albo dotknięcie pustego miejsca wraca do mapy. Lista liczy się
-## z danych co klatkę (tylko tekst i prostokąty, bez tekstur), więc czasy i paski idą na żywo.
+##   Strzelnica, Stajnia…), nagłówek grupy złotem z listwą: jednostka, oddział docelowy i czas.
+## Pusta zakładka ma na środku panelu krótki tekst i Buduj albo Wojsko w kolorze proporców. Pod listą Budynków
+## kwadraciki miejsc kolejki (zajęte złote, wolne ciemne) i przycisk „+1” z ceną i monetą, który kupuje od razu
+## jedno miejsce za złoto (#447, ADR 0042), dopóki są miejsca do kupienia. Gdy wiersze się nie mieszczą,
+## strzałki z paskiem przewijają listę. Wróć (strzała) albo dotknięcie pustego miejsca wraca do mapy. Lista
+## liczy się z danych co klatkę (tylko tekst i prostokąty, bez tekstur), więc czasy i paski idą na żywo.
+@warning_ignore_start("integer_division")
 
 signal closed
-## Anulowanie zlecenia budowy (po potwierdzeniu) i pokazanie budynku na mapie.
+## Anulowanie zlecenia budowy (po Tak w okienku) i pokazanie budynku na mapie.
 signal cancel_requested(building_id: int)
 signal focus_requested(building_id: int)
 ## Przycisk z pustej zakładki: Buduj albo Wojsko.
@@ -22,29 +25,42 @@ signal build_requested
 signal army_requested
 ## Zakup miejsca kolejki budowy za złoto (#447).
 signal buy_slot_requested
-## Komunikat dla paska HUD (np. prośba o potwierdzenie anulowania).
-signal message(text: String)
 
 enum Tab { BUILDINGS, UNITS }
-enum Target { NONE = -1, CLOSE = 1, ACTION = 2, MORE = 3, BUY = 4, TAB = 100, ROW = 200, CANCEL = 300 }
+enum Target { NONE = -1, CLOSE = 1, ACTION = 2, UP = 3, BUY = 4, DOWN = 5, YES = 6, NO = 7, TAB = 100, ROW = 200,
+		CANCEL = 300 }
 
 const TAB_NAMES: Array[String] = ["Budynki", "Jednostki"]
 const TAB_Y := ResearchPanel.TAB_Y
 const TAB_H := ResearchPanel.TAB_H
-const LIST_Y := ResearchPanel.GRID_Y
-## Wiersz 14 px, żeby Anuluj miał 12 px wysokości (minimum celu dotyku z CLAUDE.md, review #183).
+## Panel listy: pod zakładkami do rzędu przycisków, wysunięty o PANEL_OUT poza granice treści (jak Badania).
+const PANEL_OUT := BuildPanel.PANEL_OUT
+const LIST_Y := TAB_Y + TAB_H + PixelUi.PANEL_BORDER + 2
+## Wiersz 14 px, żeby krzyżyk Anuluj miał 12 px wysokości (minimum celu dotyku z CLAUDE.md, review #183).
 const ROW_H := 14
 const ROW_GAP := 1
-const CANCEL_W := 40
+const CANCEL_SIZE := Vector2(16, 12)
 ## Kolumna poziomu albo oddziału w wierszu (od lewego brzegu nazwy) i miejsce na nazwę przed nią.
 const SECOND_X := 90
 const TITLE_W := SECOND_X - 4
-const CLOSE_LABEL := "Zamknij"
-const MORE_LABEL := "Dalej"
-const CANCEL_LABEL := "Anuluj"
-const CONFIRM_LABEL := "Na pewno"
+## Strzałki przewijania 12×12 z paskiem między nimi (jak Ranking), przy prawym brzegu listy.
+const ARROW := 12
+const SCROLLBAR_W := 2
+## Kwadraciki miejsc kolejki w stopce: SLOT_PIP×SLOT_PIP z odstępem SLOT_PIP_GAP, za młotkiem.
+const SLOT_PIP := 7
+const SLOT_PIP_GAP := 2
+const CLOSE_LABEL := "Wróć"
 const EMPTY_TEXTS: Array[String] = ["Nic się nie buduje", "Nikt się nie szkoli"]
 const ACTION_LABELS: Array[String] = ["Buduj", "Wojsko"]
+const ACTION_SIZE := Vector2(64, 16)
+## Napis przy cenie na przycisku zakupu miejsca.
+const BUY_LABEL := "+1"
+## Okienko potwierdzenia anulowania (jak potwierdzenia w Ustawieniach).
+const CONFIRM_TITLE := "Anuluj budowę"
+const CONFIRM_SIZE := Vector2(210, 62)
+const CONFIRM_BUTTON := Vector2(80, 16)
+const YES_LABEL := "Tak, anuluj"
+const NO_LABEL := "Nie"
 ## Kolejność grup na zakładce Jednostki: budynki klas, potem jednostki specjalne.
 const RECRUIT_ORDER: Array[int] = [BuildingTypes.Kind.BARRACKS, BuildingTypes.Kind.WARBAND_HOUSE,
 		BuildingTypes.Kind.ARCHERY_RANGE, BuildingTypes.Kind.STABLE, BuildingTypes.Kind.TAR_KILN,
@@ -53,11 +69,13 @@ const RECRUIT_ORDER: Array[int] = [BuildingTypes.Kind.BARRACKS, BuildingTypes.Ki
 var queue: BuildQueue
 var recruitment: Recruitment
 var grid: BuildGrid
+## Złoto na zakup miejsca: bez niego cena jest czerwona (null w testach: cena zwykła).
+var economy: Economy
 var now_ms := 0
 var tab := Tab.BUILDINGS
-## Pierwszy widoczny wiersz (przewijanie Dalej).
+## Pierwszy widoczny wiersz (przewijanie strzałkami).
 var first := 0
-## Budynek, którego anulowanie czeka na drugie dotknięcie (0: żaden).
+## Budynek, którego anulowanie czeka na Tak w okienku (0: okienka nie ma).
 var confirm_id := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
@@ -179,89 +197,131 @@ static func footer_text(t: int, q: BuildQueue, r: Recruitment, g: BuildGrid) -> 
 	return text
 
 
-## Napis na przycisku zakupu miejsca, np. „+100 zł”; pusty, gdy kupiono już wszystkie miejsca.
-static func buy_label(q: BuildQueue) -> String:
-	var price := q.next_slot_price()
-	return "" if price < 0 else "+%d zł" % price
+## Cena następnego miejsca na przycisku zakupu (z „+1” i monetą); -1, gdy kupiono już wszystkie miejsca.
+static func buy_price(q: BuildQueue) -> int:
+	return q.next_slot_price()
 
 
-## Komunikat przy pierwszym dotknięciu Anuluj, np. „Anulować Wieża? Zwrot: 120 Dr 40 Ka 40 Ży”.
-static func confirm_text(q: BuildQueue, id: int) -> String:
+## Pytanie w okienku anulowania, np. „Anulować Wieża?”.
+static func confirm_question(q: BuildQueue, id: int) -> String:
 	var o := q.order_for(id)
-	if o == null:
-		return ""
-	return "Anulować %s? Zwrot: %s" % [BuildingTypes.SHORT_NAMES[o.kind], Hud.cost_text(o.cost)]
+	return "" if o == null else "Anulować %s?" % BuildingTypes.SHORT_NAMES[o.kind]
+
+
+## Zwrot kosztu w okienku anulowania, np. „Zwrot: 120 Dr 40 Ka” (z ikonami surowców).
+static func refund_text(q: BuildQueue, id: int) -> String:
+	var o := q.order_for(id)
+	return "" if o == null else "Zwrot: " + Hud.cost_text(o.cost)
 
 
 # --- Układ ----------------------------------------------------------------------------------------
 
+## Zakładki nad panelem listy: dwie równe, bez odstępu od panelu.
 static func tab_rects(left: float, right: float) -> Array[Rect2]:
 	var w := floorf((right - left - ResearchPanel.GAP) / 2.0)
 	return [Rect2(left, TAB_Y, w, TAB_H), Rect2(left + w + ResearchPanel.GAP, TAB_Y, w, TAB_H)] as Array[Rect2]
 
 
+## Panel listy pod zakładkami, nad rzędem przycisków.
+static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
+	var top := TAB_Y + TAB_H
+	return Rect2(left - PANEL_OUT, top, right - left + 2 * PANEL_OUT, Hud.row_y(view) - 3 - top)
+
+
+## Dolna granica wierszy (wnętrze panelu).
+static func list_bottom(view: Vector2) -> float:
+	return Hud.row_y(view) - 3 - PixelUi.PANEL_BORDER - 2
+
+
 ## Ile wierszy mieści lista nad rzędem przycisków.
 static func rows_fit(view: Vector2) -> int:
-	return maxi(1, int((Hud.row_y(view) - 2 - LIST_Y + ROW_GAP) / (ROW_H + ROW_GAP)))
+	return maxi(1, int((list_bottom(view) - LIST_Y + ROW_GAP) / (ROW_H + ROW_GAP)))
 
 
-static func row_rect(left: float, right: float, slot: int) -> Rect2:
-	return Rect2(left, LIST_Y + slot * (ROW_H + ROW_GAP), right - left, ROW_H)
+## Wiersz `slot`; przy przewijanej liście (`scroll`) węższy o kolumnę strzałek.
+static func row_rect(left: float, right: float, slot: int, scroll: bool = false) -> Rect2:
+	var w := right - left - (ARROW + 2 if scroll else 0)
+	return Rect2(left, LIST_Y + slot * (ROW_H + ROW_GAP), w, ROW_H)
 
 
+## Krzyżyk Anuluj przy prawym brzegu wiersza.
 static func cancel_rect(row: Rect2) -> Rect2:
-	return Rect2(row.end.x - CANCEL_W - 1, row.position.y + 1, CANCEL_W, ROW_H - 2)
+	return Rect2(row.end.x - CANCEL_SIZE.x - 1, row.position.y + 1, CANCEL_SIZE.x, CANCEL_SIZE.y)
 
 
+static func up_rect(right: float) -> Rect2:
+	return Rect2(right - ARROW, LIST_Y, ARROW, ARROW)
+
+
+static func down_rect(view: Vector2, right: float) -> Rect2:
+	return Rect2(right - ARROW, list_bottom(view) - ARROW, ARROW, ARROW)
+
+
+## Wróć w prawym dolnym rogu (strzała, jak Ranking i Wyprawa).
 static func close_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.right_corner_rect(view, right)
 
 
-static func action_rect(view: Vector2, right: float) -> Rect2:
+## Zakup miejsca (#447): na lewo od Wróć, w rzędzie przycisków.
+static func buy_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.research_rect(view, right)
 
 
-## Dalej: na lewo od przycisku akcji, w rzędzie przycisków.
-static func more_rect(view: Vector2, right: float) -> Rect2:
-	var a := action_rect(view, right)
-	return Rect2(a.position - Vector2(Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP, 0), Hud.BUTTON_SIZE)
+## Buduj albo Wojsko na pustej zakładce: na środku panelu, pod tekstem.
+static func action_rect(view: Vector2, left: float, right: float) -> Rect2:
+	var p := panel_rect(view, left, right)
+	return Rect2((p.get_center() + Vector2(-ACTION_SIZE.x / 2.0, 2)).floor(), ACTION_SIZE)
 
 
-## Zakup miejsca (#447): na miejscu przycisku akcji, a przy pustej liście (akcja to Buduj) na miejscu Dalej,
-## które przy pustej liście się nie pokazuje.
-static func buy_rect(view: Vector2, right: float, count: int) -> Rect2:
-	return more_rect(view, right) if count == 0 else action_rect(view, right)
+## Okienko potwierdzenia anulowania na środku ekranu.
+static func confirm_rect(view: Vector2) -> Rect2:
+	return Rect2(((view - CONFIRM_SIZE) / 2.0).floor(), CONFIRM_SIZE)
 
 
-## Cel pod punktem przy `count` wierszach listy od `start`. Wiersz to ROW + indeks, Anuluj to
-## CANCEL + indeks (tylko zakładka Budynki), Dalej tylko przy przepełnionej liście, przycisk akcji
-## tylko przy pustej zakładce.
+## Tak (z lewej) i Nie (z prawej) w okienku anulowania.
+static func confirm_button_rect(view: Vector2, yes: bool) -> Rect2:
+	var c := confirm_rect(view)
+	var x: float = c.get_center().x + (-CONFIRM_BUTTON.x - 3.0 if yes else 3.0)
+	return Rect2(Vector2(floorf(x), c.end.y - CONFIRM_BUTTON.y - PixelUi.PANEL_BORDER - 3), CONFIRM_BUTTON)
+
+
+## Największy pierwszy wiersz przy `count` wierszach i `fit` widocznych.
+static func max_first(count: int, fit: int) -> int:
+	return maxi(0, count - fit)
+
+
+## Cel pod punktem przy `count` wierszach listy od `start`. Wiersz to ROW + indeks, Anuluj to CANCEL + indeks
+## (tylko zakładka Budynki), strzałki tylko przy przepełnionej liście, Buduj/Wojsko tylko przy pustej zakładce.
+## Przy okienku anulowania (`confirming`) działają tylko Tak i Nie, a reszta ekranu to Nie.
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, t: int, count: int, start: int,
-		can_buy: bool = false) -> int:
+		can_buy: bool = false, confirming: bool = false) -> int:
+	if confirming:
+		if confirm_button_rect(view, true).has_point(p):
+			return Target.YES
+		return Target.NO
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
-	if can_buy and t == Tab.BUILDINGS and buy_rect(view, right, count).has_point(p):
+	if can_buy and t == Tab.BUILDINGS and buy_rect(view, right).has_point(p):
 		return Target.BUY
-	if count == 0 and action_rect(view, right).has_point(p):
+	if count == 0 and action_rect(view, left, right).has_point(p):
 		return Target.ACTION
-	if count > rows_fit(view) and more_rect(view, right).has_point(p):
-		return Target.MORE
+	var fit := rows_fit(view)
+	var scroll := count > fit
+	if scroll and up_rect(right).has_point(p):
+		return Target.UP
+	if scroll and down_rect(view, right).has_point(p):
+		return Target.DOWN
 	var tab_i := Hud.hit(tab_rects(left, right), p)
 	if tab_i >= 0:
 		return Target.TAB + tab_i
-	for slot in mini(rows_fit(view), count - start):
-		var r := row_rect(left, right, slot)
+	for slot in mini(fit, count - start):
+		var r := row_rect(left, right, slot, scroll)
 		if not r.has_point(p):
 			continue
 		if t == Tab.BUILDINGS and cancel_rect(r).has_point(p):
 			return Target.CANCEL + start + slot
 		return Target.ROW + start + slot
 	return Target.NONE
-
-
-## Pierwszy wiersz po Dalej: następna strona, po ostatniej znów pierwsza.
-static func next_first(count: int, fit: int, start: int) -> int:
-	return 0 if start + fit >= count else start + fit
 
 
 # --- Dotyk ----------------------------------------------------------------------------------------
@@ -287,7 +347,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, view, content_left, content_right, tab, rows().size(), first,
-			queue.next_slot_price() >= 0)
+			queue.next_slot_price() >= 0, confirm_id != 0)
 	if touch.pressed:
 		_pressed = t
 		return
@@ -301,20 +361,19 @@ func _input(event: InputEvent) -> void:
 
 ## Działanie celu (też z testów). Dotknięcie pustego miejsca zamyka ekran.
 func activate(t: int) -> void:
+	if confirm_id != 0:
+		var id := confirm_id
+		confirm_id = 0
+		if t == Target.YES:
+			cancel_requested.emit(id)
+		return
 	if t == Target.NONE or t == Target.CLOSE:
 		close()
 		return
 	if t >= Target.CANCEL:
 		var row: Dictionary = rows()[t - Target.CANCEL]
-		var id := int(row["id"])
-		if confirm_id == id:
-			confirm_id = 0
-			cancel_requested.emit(id)
-		else:
-			confirm_id = id
-			message.emit(confirm_text(queue, id))
+		confirm_id = int(row["id"])
 		return
-	confirm_id = 0
 	if t >= Target.ROW:
 		var row: Dictionary = rows()[t - Target.ROW]
 		if tab == Tab.BUILDINGS:
@@ -326,11 +385,14 @@ func activate(t: int) -> void:
 		tab = t - Target.TAB
 		first = 0
 		return
+	var fit := rows_fit(get_viewport_rect().size if is_inside_tree() else Vector2(320, 180))
 	match t:
 		Target.BUY:
 			buy_slot_requested.emit()
-		Target.MORE:
-			first = next_first(rows().size(), rows_fit(get_viewport_rect().size if is_inside_tree() else Vector2(320, 180)), first)
+		Target.UP:
+			first = maxi(0, first - 1)
+		Target.DOWN:
+			first = mini(max_first(rows().size(), fit), first + 1)
 		Target.ACTION:
 			close()
 			if tab == Tab.BUILDINGS:
@@ -345,52 +407,131 @@ func _draw() -> void:
 	if queue == null or recruitment == null:
 		return
 	var view := get_viewport_rect().size
+	var age := PixelUi.theme_age
+	var live := confirm_id == 0
 	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
+	var box := panel_rect(view, content_left, content_right)
+	PixelUi.panel(self, box, age)
 	var tabs := tab_rects(content_left, content_right)
 	var counts: Array[int] = [queue.orders.size(), recruitment.orders.size()]
 	for i in tabs.size():
-		var label := TAB_NAMES[i] if counts[i] == 0 else "%s (%d)" % [TAB_NAMES[i], counts[i]]
-		Hud.paint_button(self, tabs[i], label, i == tab or _pressed == Target.TAB + i, false)
+		PixelUi.tab(self, tabs[i], TAB_NAMES[i], age, i == tab, live and _pressed == Target.TAB + i)
+		if counts[i] > 0:
+			_draw_tab_badge(tabs[i], TAB_NAMES[i], counts[i], i == tab)
 	var list := rows()
 	if list.is_empty():
-		PixelFont.draw_text(self, Vector2(content_left, LIST_Y + 2), EMPTY_TEXTS[tab], Palette.WOOD[3])
-		Hud.paint_button(self, action_rect(view, content_right), ACTION_LABELS[tab], _pressed == Target.ACTION, false)
+		PixelFont.draw_centered(self, Rect2(box.position.x, box.get_center().y - 12, box.size.x, PixelFont.LINE),
+				EMPTY_TEXTS[tab], Palette.WOOD[3])
+		PixelUi.accent_button(self, action_rect(view, content_left, content_right), ACTION_LABELS[tab], age,
+				live and _pressed == Target.ACTION)
 	var fit := rows_fit(view)
+	var scroll := list.size() > fit
+	first = clampi(first, 0, max_first(list.size(), fit))
 	for slot in mini(fit, list.size() - first):
-		_draw_row(row_rect(content_left, content_right, slot), list[first + slot], first + slot)
-	if list.size() > fit:
-		Hud.paint_button(self, more_rect(view, content_right), MORE_LABEL, _pressed == Target.MORE, false)
-	if tab == Tab.BUILDINGS and queue.next_slot_price() >= 0:
-		Hud.paint_button(self, buy_rect(view, content_right, list.size()), buy_label(queue), _pressed == Target.BUY, false)
-	var foot_y := Hud.row_y(view) + 4
-	PixelFont.draw_text(self, Vector2(content_left, foot_y), footer_text(tab, queue, recruitment, grid), Palette.INK)
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+		_draw_row(row_rect(content_left, content_right, slot, scroll), list[first + slot], first + slot, live, age)
+	if scroll:
+		_draw_scroll(view, list.size(), fit, live, age)
+	_draw_footer(view, age)
+	var price := buy_price(queue)
+	if tab == Tab.BUILDINGS and price >= 0:
+		var short := economy != null and economy.amounts[EconomyConfig.Res.GOLD] < price
+		PixelUi.cost_button(self, buy_rect(view, content_right), BUY_LABEL, price, EconomyConfig.Res.GOLD, age,
+				live and _pressed == Target.BUY, false, short)
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, age,
+			live and _pressed == Target.CLOSE, false)
+	if not live:
+		_draw_confirm(view, age)
 
 
-func _draw_row(r: Rect2, row: Dictionary, i: int) -> void:
-	if bool(row.get("header", false)):
-		PixelFont.draw_text(self, r.position + Vector2(1, 3), row["title"] as String, Palette.THATCH[2])
+## Czerwona plakietka z liczbą zleceń za nazwą zakładki (nieaktywna zakładka stoi TAB_DROP niżej).
+func _draw_tab_badge(r: Rect2, label: String, count: int, active: bool) -> void:
+	var text := PixelUi.badge_text(count)
+	var w := PixelFont.text_width(text) + 2
+	var x := floorf(r.get_center().x + PixelFont.text_width(label) / 2.0) + 4
+	var y := r.position.y + (3.0 if active else 3.0 + PixelUi.TAB_DROP)
+	var badge := Rect2(x, y, w, PixelUi.BADGE_H)
+	draw_rect(badge.grow(1), Palette.SHADOW)
+	draw_rect(badge, Palette.ACCENT)
+	PixelFont.draw_text(self, badge.position + Vector2(1, 0), text, Palette.INK)
+
+
+## Stopka: na Budynkach młotek i kwadraciki miejsc kolejki (zajęte złote, wolne ciemne), na Jednostkach miecz
+## i stan armii.
+func _draw_footer(view: Vector2, age: int) -> void:
+	var y := Hud.row_y(view)
+	var icon_y := y + floorf((Hud.BUTTON_SIZE.y - PixelIcons.HUD_MENU_SIZE) / 2.0)
+	var x := content_left
+	if tab == Tab.UNITS:
+		PixelIcons.draw_battle(self, Vector2(x, icon_y), PixelIcons.BATTLE_SWORD)
+		PixelFont.draw_text(self, Vector2(x + PixelIcons.HUD_MENU_SIZE + 3, y + 4),
+				footer_text(tab, queue, recruitment, grid), Palette.INK)
 		return
-	draw_rect(r, Palette.WOOD[2] if _pressed == Target.ROW + i else Palette.WOOD[1])
+	PixelIcons.draw_hud_menu(self, Vector2(x, icon_y), 0)
+	x += PixelIcons.HUD_MENU_SIZE + 3
+	var pip_y := y + floorf((Hud.BUTTON_SIZE.y - SLOT_PIP) / 2.0)
+	for i in queue.capacity():
+		var pip := Rect2(x + i * (SLOT_PIP + SLOT_PIP_GAP), pip_y, SLOT_PIP, SLOT_PIP)
+		draw_rect(pip, Palette.SHADOW)
+		draw_rect(pip.grow(-1), Palette.THATCH[2] if i < queue.orders.size() else PixelUi.frame_ramp(age)[0])
+
+
+func _draw_row(r: Rect2, row: Dictionary, i: int, live: bool, age: int) -> void:
+	if bool(row.get("header", false)):
+		var title := row["title"] as String
+		PixelFont.draw_text(self, r.position + Vector2(1, 3), title, Palette.THATCH[2])
+		var lx := r.position.x + PixelFont.text_width(title) + 5
+		PixelUi.divider_line(self, lx, r.end.x, r.position.y + 6)
+		return
+	var waiting := bool(row["waiting"])
+	var pressed := live and _pressed == Target.ROW + i
+	PixelUi.frame(self, r, age, pressed, waiting and not pressed)
 	var x := r.position.x + 3
-	PixelFont.draw_text(self, Vector2(x, r.position.y + 3), row["title"] as String, Palette.INK)
+	PixelFont.draw_text(self, Vector2(x, r.position.y + 3), row["title"] as String, Palette.INK if not waiting else Palette.WOOD[3])
 	var second: String = row.get("level", row.get("squad", "")) as String
 	PixelFont.draw_text(self, Vector2(x + SECOND_X, r.position.y + 3), second, Palette.THATCH[2])
 	var right := r.end.x - 3
 	if tab == Tab.BUILDINGS:
 		var c := cancel_rect(r)
-		var confirming := confirm_id == int(row["id"])
-		Hud.paint_button(self, c, CONFIRM_LABEL if confirming else CANCEL_LABEL, _pressed == Target.CANCEL + i, false)
-		if confirming:
-			CastleView.draw_frame(self, Rect2i(c), Palette.ACCENT)
+		PixelUi.frame(self, c, age, live and _pressed == Target.CANCEL + i or confirm_id == int(row["id"]))
+		PixelUi.close_cross(self, c, Palette.ACCENT)
 		right = c.position.x - 4
-	var time: String = "czeka %s" % row["time"] if bool(row["waiting"]) else row["time"] as String
-	PixelFont.draw_right(self, right, r.position.y + 3, time, Palette.WOOD[3] if bool(row["waiting"]) else Palette.INK)
+	var time := (PixelFont.TIME_MARK + (row["time"] as String)) if waiting else row["time"] as String
+	PixelFont.draw_right(self, right, r.position.y + 3, time, Palette.WOOD[3] if waiting else Palette.INK)
 	var progress := int(row["progress"])
 	if progress >= 0:
-		# pasek postępu 1 px na dole wiersza, w całych pikselach
-		var w := int(r.size.x) - 2
-		@warning_ignore("integer_division")
+		# pasek postępu 2 px u dołu wiersza, w kolorze proporców epoki, w całych pikselach
+		var w := int(r.size.x) - 4
 		var fill := w * progress / 1000
-		draw_rect(Rect2(r.position.x + 1, r.end.y - 2, w, 1), Palette.SHADOW)
-		draw_rect(Rect2(r.position.x + 1, r.end.y - 2, fill, 1), Palette.VALID)
+		var bar := Rect2(r.position.x + 2, r.end.y - 4, w, 2)
+		draw_rect(bar, PixelUi.frame_ramp(age)[0])
+		draw_rect(Rect2(bar.position, Vector2(fill, 2)),
+				Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)])
+
+
+## Strzałki i pasek przewijania przy prawym brzegu listy (jak Ranking).
+func _draw_scroll(view: Vector2, count: int, fit: int, live: bool, age: int) -> void:
+	var up := up_rect(content_right)
+	var down := down_rect(view, content_right)
+	PixelUi.framed_arrow_button(self, up, Vector2i.UP, age, live and _pressed == Target.UP)
+	PixelUi.framed_arrow_button(self, down, Vector2i.DOWN, age, live and _pressed == Target.DOWN)
+	var x := floorf(up.get_center().x - SCROLLBAR_W / 2.0)
+	var top := up.end.y + 2
+	var h := down.position.y - 2 - top
+	draw_rect(Rect2(x, top, SCROLLBAR_W, h), PixelUi.frame_ramp(age)[0])
+	var thumb := maxi(4, int(h) * fit / count)
+	var y := top + (h - thumb) * first / maxi(1, max_first(count, fit))
+	draw_rect(Rect2(x, y, SCROLLBAR_W, thumb), Palette.THATCH[2])
+
+
+## Okienko anulowania: pytanie, zwrot kosztu z ikonami, Tak (czerwony napis) i Nie.
+func _draw_confirm(view: Vector2, age: int) -> void:
+	var c := confirm_rect(view)
+	PixelUi.popup(self, view, c, CONFIRM_TITLE)
+	PixelFont.draw_centered(self, Rect2(c.position.x, c.position.y + 10, c.size.x, PixelFont.LINE),
+			confirm_question(queue, confirm_id), Palette.INK)
+	PixelFont.draw_centered(self, Rect2(c.position.x, c.position.y + 21, c.size.x, PixelFont.LINE),
+			refund_text(queue, confirm_id), Palette.THATCH[2])
+	var yes := confirm_button_rect(view, true)
+	PixelUi.framed_button(self, yes, "", age, _pressed == Target.YES, false)
+	PixelFont.draw_centered(self, yes, YES_LABEL, Palette.ACCENT)
+	PixelUi.framed_button(self, confirm_button_rect(view, false), NO_LABEL, age, _pressed == Target.NO, false)

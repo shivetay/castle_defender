@@ -166,10 +166,12 @@ const HUD_MENU: Array = [
 ]
 
 ## Ikony 12×12 okienek bitwy (#673): miecz (atak) i tarcza (obrona), w stylu HUD_MENU, oraz korona na wstędze
-## pierwszego uruchomienia (wybór władcy i nazwy): złota, z obrysem SHADOW i klejnotami na obręczy.
+## pierwszego uruchomienia (wybór władcy i nazwy): złota, z obrysem SHADOW i klejnotami na obręczy, oraz list
+## z czerwoną woskową pieczęcią na wstędze Poczty.
 const BATTLE_SWORD := 0
 const BATTLE_SHIELD := 1
 const BATTLE_CROWN := 2
+const BATTLE_LETTER := 3
 const BATTLE: Array = [
 	[".........xx.", "........xfix", ".......xfEex", "......xfEex.", ".....xfEex..", ".x..xfEex...",
 	 ".xlxfEex....", "..xlwex.....", "..xmlx......", ".xmxxlx.....", "xTx..xx.....", ".x.........."],
@@ -177,6 +179,8 @@ const BATTLE: Array = [
 	 ".xEwwaawmex.", ".xEwwaawmex.", "..xEwaamex..", "...xEaaex...", "....xeex....", ".....xx....."],
 	["............", ".x...xx...x.", "xTx.xTtx.xtx", "xTx.xTtx.xtx", "xTTxTTTtxTtx", "xTTTTTTTTTtx",
 	 "xTTTTTTTTTtx", "xyyyyyyyyyyx", "xTaTTLLTTatx", "xyyyyyyyyyyx", ".xxxxxxxxxx.", "............"],
+	["............", "............", "xxxxxxxxxxxx", "xTxyyyyyyxtx", "xTTxyyyyxttx", "xTTTxaaxtttx",
+	 "xTTTarratttx", "xTTTxaaxtttx", "xTTTTTttttyx", "xyyyyyyyyyyx", "xxxxxxxxxxxx", "............"],
 ]
 
 ## Ikony 12×12 przycisków akcji (#673), w stylu HUD_MENU, zamiast napisu na przycisku 48×16: Zwiad (oko),

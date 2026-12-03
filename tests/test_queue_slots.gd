@@ -130,26 +130,28 @@ func test_queue_panel_buy_button() -> bool:
 	var view := Vector2(320, 180)
 	var b := Hud.content_bounds(view, Rect2())
 	var q := BuildQueue.new()
-	assert_eq(QueuePanel.buy_label(q), "+100 zł", "cena na przycisku")
+	assert_eq(QueuePanel.buy_price(q), 100, "cena na przycisku")
 	for owned in BuildConfig.MAX_EXTRA_SLOTS:
 		q.extra_slots = owned
-		assert_true(PixelFont.text_width(QueuePanel.buy_label(q)) <= Hud.BUTTON_SIZE.x - 2, "napis mieści się")
+		assert_true(PixelUi.cost_button_width(QueuePanel.BUY_LABEL, QueuePanel.buy_price(q)) <= Hud.BUTTON_SIZE.x - 4,
+				"„+1”, cena i moneta mieszczą się")
 	assert_eq(QueuePanel.footer_text(QueuePanel.Tab.BUILDINGS, q, Recruitment.new(), null), "Kolejka: 0/7",
 			"stopka z dokupionymi miejscami")
-	var with_rows := QueuePanel.buy_rect(view, b.y, 3)
-	var empty := QueuePanel.buy_rect(view, b.y, 0)
-	assert_eq(QueuePanel.target_at(with_rows.get_center(), view, b.x, b.y, 0, 3, 0, true), QueuePanel.Target.BUY,
-			"z wierszami: na miejscu przycisku akcji")
-	assert_eq(QueuePanel.target_at(empty.get_center(), view, b.x, b.y, 0, 0, 0, true), QueuePanel.Target.BUY,
-			"pusta lista: obok Buduj")
-	assert_eq(QueuePanel.target_at(QueuePanel.action_rect(view, b.y).get_center(), view, b.x, b.y, 0, 0, 0, true),
+	var pips := q.capacity() * (QueuePanel.SLOT_PIP + QueuePanel.SLOT_PIP_GAP) + PixelIcons.HUD_MENU_SIZE + 3
+	assert_true(b.x + pips < QueuePanel.buy_rect(view, b.y).position.x, "kwadraciki miejsc nie wchodzą pod zakup")
+	var buy := QueuePanel.buy_rect(view, b.y)
+	assert_eq(QueuePanel.target_at(buy.get_center(), view, b.x, b.y, 0, 3, 0, true), QueuePanel.Target.BUY,
+			"z wierszami: obok Wróć")
+	assert_eq(QueuePanel.target_at(buy.get_center(), view, b.x, b.y, 0, 0, 0, true), QueuePanel.Target.BUY,
+			"pusta lista: to samo miejsce")
+	assert_eq(QueuePanel.target_at(QueuePanel.action_rect(view, b.x, b.y).get_center(), view, b.x, b.y, 0, 0, 0, true),
 			QueuePanel.Target.ACTION, "Buduj zostaje")
-	assert_eq(QueuePanel.target_at(with_rows.get_center(), view, b.x, b.y, 1, 3, 0, true), QueuePanel.Target.NONE,
+	assert_eq(QueuePanel.target_at(buy.get_center(), view, b.x, b.y, 1, 3, 0, true), QueuePanel.Target.NONE,
 			"na zakładce Jednostki bez zakupu")
-	assert_eq(QueuePanel.target_at(with_rows.get_center(), view, b.x, b.y, 0, 3, 0, false), QueuePanel.Target.NONE,
+	assert_eq(QueuePanel.target_at(buy.get_center(), view, b.x, b.y, 0, 3, 0, false), QueuePanel.Target.NONE,
 			"po kupieniu wszystkich miejsc bez przycisku")
 	q.extra_slots = BuildConfig.MAX_EXTRA_SLOTS
-	assert_eq(QueuePanel.buy_label(q), "", "po limicie bez napisu")
+	assert_eq(QueuePanel.buy_price(q), -1, "po limicie bez przycisku")
 	var panel := QueuePanel.new()
 	panel.queue = q
 	var hits: Array[int] = []

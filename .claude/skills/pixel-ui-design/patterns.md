@@ -20,7 +20,7 @@ their own age field; `main.gd` sets it with `Hud.age`).
 | Arrow button | `framed_arrow_button` | build preview nudges |
 | Tab on a panel | `tab` | active joins the panel by `TAB_JOIN`, inactive sits `TAB_DROP` lower |
 | Panel / card body | `panel(ci, r, age, active)` | border `PANEL_BORDER` (3 px), text inset `PANEL_PAD`; `active` = chosen card (light fill, `INK` outline and text) |
-| Close cross | `close_cross(ci, r)` | 7×7 `INK` X on a corner button (ruler, Settings) |
+| Close cross | `close_cross(ci, r, col)` | 7×7 X on a corner button (ruler, Settings); `ACCENT` = cancel an order (Kolejka) |
 | Pixel mark | `mark(ci, at, rows, col)` | 3-row string marks (`ResearchPanel.CHECK_MARK`), e.g. tick on a beaten bot castle |
 | Title | `ribbon(ci, owner, title, age, centered, icon)` | rises `RIBBON_RISE` above the panel; measure with `ribbon_rect` |
 | Popup | `popup(ci, view, box, title, icon)` | backdrop + panel + ribbon |
