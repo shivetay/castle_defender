@@ -38,7 +38,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #699 | `feat/ustawienia-w-ramkach-epok` | #698 | Ustawienia: okienko z ikonami, flagi języków, potwierdzenia jako okienka |
 | #700 | `feat/ranking-w-ramkach-epok` | #699 | Ranking: panel z zakładkami, wiersze w ramkach z tarczą, medale |
 | #701 | `feat/raport-w-ramkach-epok` | #700 | Raport bitwy: pasek zniszczeń, kafelki celów, wiersze z ikonami |
-| — | `feat/pierwsze-uruchomienie-w-ramkach-epok` | #701 | Pierwsze uruchomienie: władcy na kafelkach z herbem, pola w ramkach |
+| #702 | `feat/pierwsze-uruchomienie-w-ramkach-epok` | #701 | Pierwsze uruchomienie: władcy na kafelkach z herbem, pola w ramkach |
 
 ## Decyzje po kolei
 
