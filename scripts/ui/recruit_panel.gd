@@ -303,15 +303,29 @@ static func requirement_items(unit: int, e: Economy, g: Goods) -> Array:
 	return out
 
 
-## Napis pozycji kosztu: „masz/trzeba”, przy towarze z nazwą („0/1 Włócznia”); surowiec ma tylko ikonę.
-static func requirement_text(item: Array) -> String:
+## Napis pozycji kosztu: „masz/trzeba”, przy towarze z nazwą („0/1 Włócznia”), gdy `named`; surowiec ma tylko ikonę.
+static func requirement_text(item: Array, named: bool = true) -> String:
 	var text := "%d/%d" % [int(item[2]), int(item[3])]
-	return text if item[0] else "%s %s" % [text, GoodsConfig.NAMES[int(item[1])]]
+	return text if item[0] or not named else "%s %s" % [text, GoodsConfig.NAMES[int(item[1])]]
 
 
-static func requirement_width(item: Array) -> int:
+static func requirement_width(item: Array, named: bool = true) -> int:
 	var icon := PixelIcons.RES_SIZE if item[0] else PixelIcons.SIZE
-	return icon + 1 + PixelFont.text_width(requirement_text(item))
+	return icon + 1 + PixelFont.text_width(requirement_text(item, named))
+
+
+## Szerokość rzędu kosztu z napisem REQ_LABEL.
+static func requirement_row_width(items: Array, named: bool) -> int:
+	var w := PixelFont.text_width(REQ_LABEL)
+	for item: Array in items:
+		w += REQ_GAP + requirement_width(item, named)
+	return w
+
+
+## Czy rząd kosztu mieści nazwy towarów w `width` px; inaczej towary mają same ikony i liczby (nazwy braków
+## i tak stoją w linii „Brak:”).
+static func requirement_named(items: Array, width: int) -> bool:
+	return requirement_row_width(items, true) <= width
 
 
 ## Miejsca w rzędzie wyboru oddziału na całej szerokości treści: pierwsze to Nowy, dalej istniejące
@@ -941,8 +955,10 @@ func _draw_details() -> void:
 func _draw_requirements(at: Vector2, right: float) -> void:
 	PixelFont.draw_text(self, at, REQ_LABEL, Palette.THATCH[2])
 	var x := at.x + PixelFont.text_width(REQ_LABEL) + REQ_GAP
-	for item: Array in requirement_items(selected, economy, goods):
-		var w := requirement_width(item)
+	var items := requirement_items(selected, economy, goods)
+	var named := requirement_named(items, int(right - at.x))
+	for item: Array in items:
+		var w := requirement_width(item, named)
 		if x + w > right:
 			break
 		var size := PixelIcons.RES_SIZE if item[0] else PixelIcons.SIZE
@@ -952,7 +968,8 @@ func _draw_requirements(at: Vector2, right: float) -> void:
 		else:
 			PixelIcons.draw_good(self, icon_at, int(item[1]))
 		var ok := int(item[2]) >= int(item[3])
-		PixelFont.draw_text(self, Vector2(x + size + 1, at.y), requirement_text(item), Palette.VALID if ok else Palette.ACCENT)
+		PixelFont.draw_text(self, Vector2(x + size + 1, at.y), requirement_text(item, named),
+				Palette.VALID if ok else Palette.ACCENT)
 		x += w + REQ_GAP
 
 
