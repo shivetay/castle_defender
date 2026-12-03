@@ -278,8 +278,8 @@ func test_defense_report_panel() -> bool:
 	r.won = false
 	assert_eq(ResultPanel.title(r, true), ResultPanel.DEFENSE_LOSS_TITLE, "obrona udana")
 	var lines := ResultPanel.lines(r, [10, 0, 0, 0] as Array[int], 0, "", true)
-	assert_eq(lines[2][1], Palette.ACCENT, "gwiazdka atakującego to strata obrońcy")
-	assert_eq((lines[4][0] as String), "Stracony łup: " + Hud.cost_text([10, 0, 0, 0] as Array[int]), "stracony łup")
+	assert_true(ResultPanel.good_for(r, true), "odparty atak to zwycięstwo obrońcy")
+	assert_eq(ResultPanel.line_text(lines[0]), "Stracony łup: " + Hud.cost_text([10, 0, 0, 0] as Array[int]), "stracony łup")
 	assert_true(PixelFont.text_width(ResultPanel.DEFENSE_LABEL) <= int(ResultPanel.BUTTON.x) - 4, "przycisk mieści napis")
 	var panel := ResultPanel.new()
 	panel.show_defense(r, [0, 0, 0, 0] as Array[int])
