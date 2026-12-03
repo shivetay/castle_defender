@@ -225,7 +225,7 @@ func test_age_four_palette() -> bool:
 
 func _allowed_colors() -> Dictionary:
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.AGE_IV + Palette.BUILDING + Palette.TERRAIN:
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.AGE_IV + Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN:
 		allowed[col.to_rgba32()] = true
 	return allowed
 
@@ -247,8 +247,8 @@ func test_manor_age_four_art() -> bool:
 				if c.a == 0.0:
 					continue
 				assert_true(allowed.has(Color(c, 1.0).to_rgba32()), "Dwór %d: kolor z palet w (%d, %d)" % [level, x, y])
-				has_slate = has_slate or Palette.SLATE.has(c)
-				has_stone = has_stone or Palette.GREY_STONE.has(c)
+				has_slate = has_slate or Palette.ROOF_SLATE.has(c)
+				has_stone = has_stone or Palette.STONE_COLD.has(c)
 		if level >= 16:
 			assert_true(has_slate and has_stone, "Dwór %d z szarego kamienia pod łupkiem" % level)
 	assert_eq(seen.size(), 6, "każdy poziom IV ma inny rysunek niż poprzedni i niż III.5")
@@ -260,17 +260,22 @@ func test_manor_age_four_art() -> bool:
 	return true
 
 
-## Inne budynki na poziomach 16–20 wyglądają jak na III.5, dopóki #610 nie da im rysunków epoki IV.
-func test_other_buildings_keep_age_three_art() -> bool:
+## Inne budynki na poziomach 16–20 mają jeden rysunek epoki IV (#667: zimny kamień i łupek), dopóki #610 nie da
+## im własnych poziomów; tekstura w cache jest jedna na całą epokę i inna niż III.5, gdy rysunek się różni.
+func test_other_buildings_share_one_age_four_art() -> bool:
 	for kind in BuildingTypes.count():
 		# Dwór i budowle epoki IV (Rusznikarnia, #620, AgeIvBuildingArt) mają własny rysunek na każdym poziomie
 		if kind == K.MANOR or AgeIvBuildingArt.draws(kind, 16):
 			continue
 		var iii := BuildingArt.make_image(kind, 15, BuildingTypes.State.INTACT, 0b1010)
-		for level in range(16, 21):
+		var first := BuildingArt.make_image(kind, 16, BuildingTypes.State.INTACT, 0b1010)
+		for level in range(17, 21):
 			var iv := BuildingArt.make_image(kind, level, BuildingTypes.State.INTACT, 0b1010)
-			assert_eq(iv.get_data(), iii.get_data(), "rodzaj %d poziom %d jak III.5" % [kind, level])
-		assert_eq(BuildingTextures.art_level(18, kind), BuildingTextures.art_level(15, kind), "rodzaj %d: jedna tekstura" % kind)
+			assert_eq(iv.get_data(), first.get_data(), "rodzaj %d poziom %d jak IV.1" % [kind, level])
+			assert_eq(BuildingTextures.art_level(level, kind), BuildingTextures.art_level(16, kind), "rodzaj %d: jedna tekstura epoki IV" % kind)
+		if first.get_data() != iii.get_data():
+			assert_true(BuildingTextures.art_level(16, kind) != BuildingTextures.art_level(15, kind),
+					"rodzaj %d: inny rysunek IV, więc inna tekstura niż III.5" % kind)
 	return true
 
 

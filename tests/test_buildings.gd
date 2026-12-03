@@ -11,7 +11,7 @@ func _palette_set(age: int = 0, buildings: bool = true) -> Dictionary:
 		allowed[col.to_rgba32()] = true
 	if buildings:
 		# budynki MVP, pole lnu i wał (#667) biorą trawę z podłoża (Palette.TERRAIN_GRASS), wodę i ziemię ścieżek
-		for col: Color in Palette.BUILDING + Palette.TERRAIN:
+		for col: Color in Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN:
 			allowed[col.to_rgba32()] = true
 	if age >= 1:
 		for col: Color in Palette.AGE_II:
@@ -455,11 +455,13 @@ func test_producers_have_own_silhouettes() -> bool:
 	return true
 
 
-## Podwórze (#667): wytwórcy, stajnia, Studnia i Kamieniołom mają je na osobnej warstwie w obrysie kratek, w palecie
-## YARD, powtarzalne; Dwór, wieże, pola, kopiec, umocnienia i reszta gospodarki go nie mają, a plac budowy też nie.
+## Podwórze (#667): wytwórcy (także epok III–IV), stajnia, Studnia, Kamieniołom i Młyn mają je na osobnej warstwie
+## w obrysie kratek, w palecie YARD, powtarzalne; Dwór, wieże, Kaplica, Targ, pola, kopiec, umocnienia i reszta
+## gospodarki go nie mają, a plac budowy też nie.
 func test_yard_layer() -> bool:
 	var K := BuildingTypes.Kind
-	for kind: int in [K.TANNERY, K.STABLE, K.TAR_KILN, K.WELL, K.QUARRY]:
+	for kind: int in [K.TANNERY, K.STABLE, K.TAR_KILN, K.WELL, K.QUARRY, K.MILL, K.FORGE, K.CHARCOAL_BURNER,
+			K.GUNSMITH]:
 		assert_true(BuildingArt.has_yard(kind, 3), "%s: podwórze" % BuildingTypes.NAMES[kind])
 		var yard := BuildingArt.yard_image(kind, 3)
 		assert_eq(yard.get_size(), BuildingArt.image_size(kind), "%s: podwórze w obrysie kratek" % BuildingTypes.NAMES[kind])
@@ -471,7 +473,7 @@ func test_yard_layer() -> bool:
 				if col.a > 0.0:
 					assert_true(Palette.YARD.has(col), "%s: podwórze z ubitej ziemi" % BuildingTypes.NAMES[kind])
 	for kind: int in [K.MANOR, K.TOWER, K.LUMBER_HUT, K.BARRACKS, K.FARM, K.MOUND, K.FLAX_FIELD, K.SIGNAL_TOWER,
-			K.DRY_MOAT, K.RAMPART]:
+			K.DRY_MOAT, K.RAMPART, K.KEEP, K.ROUND_TOWER, K.CHAPEL, K.MARKET]:
 		assert_true(not BuildingArt.has_yard(kind, 3), "%s: bez podwórza" % BuildingTypes.NAMES[kind])
 	assert_true(not BuildingArt.has_yard(K.TANNERY, 0), "plac budowy bez podwórza")
 	var tex := BuildingTextures.new()
@@ -645,4 +647,25 @@ func test_mvp_art_in_new_style() -> bool:
 		if BuildingArt.has_outline(kind):
 			assert_true(outline > 0, "%s: chłodny obrys budynków" % BuildingTypes.NAMES[kind])
 			assert_eq(old_outline, 0, "%s: bez dawnego cienia w obrysie" % BuildingTypes.NAMES[kind])
+	return true
+
+
+## Rampy budynków epok II–IV (#667, ADR 0071) są mroczniejsze niż stare rampy HUD-u: wapień epoki III bez bieli
+## (najjaśniejszy ton ciemniejszy niż dawny e3dccb), ale nadal najjaśniejszy kamień epok; ramki HUD-u
+## (AGE_II–AGE_IV) i proporce UI (FLAG_ACCENTS) zostają, a budynki biorą przygaszony proporzec epoki III.
+func test_age_building_ramps_are_darker() -> bool:
+	var lum := func(c: Color) -> float: return c.get_luminance()
+	assert_true(lum.call(Palette.LIMESTONE_DARK[3]) < lum.call(Color("e3dccb")), "wapień III bez bieli")
+	assert_true(lum.call(Palette.LIMESTONE_DARK[3]) < lum.call(Palette.LIMESTONE[3]), "wapień ciemniejszy niż w HUD-zie")
+	assert_true(lum.call(Palette.LIMESTONE_DARK[3]) > lum.call(Palette.STONE_DARK[3]), "epoka III najjaśniejsza (II)")
+	assert_true(lum.call(Palette.LIMESTONE_DARK[3]) > lum.call(Palette.STONE_COLD[3]), "epoka III najjaśniejsza (IV)")
+	for ramp: Array[Color] in [Palette.ROOF_GONT, Palette.STONE_DARK, Palette.LIMESTONE_DARK, Palette.ROOF_TILE_DARK,
+			Palette.STONE_COLD, Palette.ROOF_SLATE]:
+		assert_eq(ramp.size(), 4, "rampa ma 4 tony")
+		for i in 3:
+			assert_true(lum.call(ramp[i]) < lum.call(ramp[i + 1]), "rampa od ciemnego do jasnego")
+	assert_eq(Palette.FLAG_ACCENTS[2], Palette.AGE_III_ACCENT, "proporzec UI epoki III bez zmian")
+	assert_true(Palette.BUILDING_FLAGS[2] != Palette.AGE_III_ACCENT, "proporzec budynków epoki III przygaszony")
+	assert_true(Palette.BUILDING_FLAGS[2].s < Palette.AGE_III_ACCENT.s, "przygaszony = mniej nasycony")
+	assert_eq(Palette.AWNING.size(), 6, "trzy markizy Targu po dwa tony")
 	return true

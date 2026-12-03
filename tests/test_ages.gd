@@ -232,7 +232,7 @@ func test_transition_keeps_castle_and_survives_save() -> bool:
 
 func test_age_ii_art_uses_palettes_and_is_deterministic() -> bool:
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.BUILDING + Palette.TERRAIN:
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN:
 		allowed[col.to_rgba32()] = true
 	assert_eq(Palette.AGE_II.size(), 16, "16 kolorów epoki II")
 	var unique := {}

@@ -290,102 +290,88 @@ static func _beacon(img: Image, at: Vector2i) -> void:
 	HouseKit.stamp(img, at, ["OrO", "rgG", "OGO"] as Array[String])
 
 
-## Targ (4×4, #408): otwarty plac w kształcie L. Trzy stragany stoją na trawie wzdłuż północnej
-## i zachodniej krawędzi (niebieski daszek, pasiasty czerwony i strzecha), a w otwartym rogu
-## na południowym wschodzie są beczki, skrzynka, kosze i słup z proporcem. Między straganami widać
-## teren, więc każdy dostaje własny obrys i cień. Targ nie ma poziomów, więc rysunek jeden.
-static func draw_market(img: Image) -> void:
+## Targ (4×4, #408; #667, ADR 0071): otwarty plac w kształcie L. Trzy stragany stoją na trawie wzdłuż północnej
+## i zachodniej krawędzi, pod markizami w przygaszonej czerwieni, ochrze i szarym błękicie (Palette.AWNING), z ladą
+## z ciemnego drewna; w otwartym rogu na południowym wschodzie są skrzynie, beczki, kosze i słup z proporcem epoki
+## (`accent`). Między straganami widać teren, więc każdy dostaje własny obrys i cień. Targ nie ma poziomów.
+static func draw_market(img: Image, accent: Color = Palette.ACCENT) -> void:
 	var stall := Vector2i(13, 11)
 	_stall(img, Rect2i(Vector2i(1, 1), stall), 0)
 	_stall(img, Rect2i(Vector2i(17, 1), stall), 1)
 	_stall(img, Rect2i(Vector2i(1, 16), stall), 2)
-	# kosze z towarem przed ladami (przed północno-zachodnim straganem stoi już zachodni)
-	_basket(img, Vector2i(18, 13), Palette.ACCENT)
-	_basket(img, Vector2i(25, 13), Palette.GRASS[3])
-	_basket(img, Vector2i(3, 28), Palette.THATCH[1])
-	_basket(img, Vector2i(9, 28), Palette.WOOD[3])
-	# otwarty róg: beczki, skrzynka i słup z proporcem
+	# kosze z towarem przed ladami
+	_basket(img, Vector2i(18, 13), Palette.HIDE[1])
+	_basket(img, Vector2i(25, 13), Palette.TERRAIN_GRASS[5])
+	_basket(img, Vector2i(3, 28), Palette.ROOF_THATCH[3])
+	_basket(img, Vector2i(9, 28), Palette.TERRAIN_WATER[4])
+	# otwarty róg: beczki, skrzynie i słup z proporcem
 	_barrel(img, Vector2i(17, 18))
 	_barrel(img, Vector2i(20, 19))
-	PixelCanvas.rect(img, Rect2i(17, 24, 4, 3), Palette.WOOD[3])
-	PixelCanvas.frame(img, Rect2i(17, 24, 4, 3), Palette.WOOD[1])
-	_basket(img, Vector2i(23, 27), Palette.THATCH[2])
-	PixelCanvas.rect(img, Rect2i(26, 19, 1, 9), Palette.WOOD[1])
-	PixelCanvas.px(img, 26, 27, Palette.WOOD[0])
-	PixelCanvas.pennant(img, Vector2i(26, 17), Palette.ACCENT)
+	_crate(img, Vector2i(17, 24))
+	_crate(img, Vector2i(21, 26))
+	_basket(img, Vector2i(23, 22), Palette.ROOF_THATCH[2])
+	PixelCanvas.rect(img, Rect2i(27, 19, 1, 9), Palette.TIMBER[1])
+	PixelCanvas.px(img, 27, 27, Palette.TIMBER[0])
+	PixelCanvas.pennant(img, Vector2i(27, 17), accent)
 
 
-## Stragan w rzucie z ukosa, frontem na południe: daszek z zakładkami i falbaną od dołu, dwa słupki,
-## w głębi półka z towarem, z przodu lada na nóżkach. `variant` wybiera daszek i towar:
-## 0 niebieski (woda) z rybami i dzbanami, 1 pasy akcentu i strzechy z jabłkami i zieleniną,
-## 2 strzecha z chlebem i workami.
+## Stragan w rzucie z ukosa, frontem na południe: markiza z zakładkami i falbaną w ząbki od dołu, dwa słupki, w głębi
+## półka z towarem, z przodu lada z ciemnego drewna. `variant` wybiera markizę i towar: 0 czerwona z jabłkami i chlebem,
+## 1 ochrowa ze skórami i zbożem, 2 szaroniebieska z rybami i dzbanami.
 static func _stall(img: Image, r: Rect2i, variant: int) -> void:
 	var x0 := r.position.x
 	var y0 := r.position.y
 	var w := r.size.x
-	# daszek: jaśniejszy wierzch, zakładki co 4 piksele, falbana w ząbki od dołu
+	var dark := Palette.AWNING[variant * 2]
+	var lit := Palette.AWNING[variant * 2 + 1]
+	# markiza: pasy co 2 px (jasny i ciemny), zakładki co 4 px, falbana w ząbki od dołu, wierzch w świetle
 	for y in 5:
 		for x in w:
 			var fold := x % 4 == 3
 			if y == 4 and fold:
 				continue  # wcięcie falbany
-			var col := _awning(variant, x, y, fold)
+			var col: Color = lit if (x >> 1) % 2 == 0 else dark
+			if y == 4 or fold:
+				col = dark
+			if y == 0 and not fold:
+				col = lit
 			PixelCanvas.px(img, x0 + x, y0 + y, col)
-	# słupki pod daszkiem i ciemna głębia straganu z półką towaru
-	var back := Rect2i(x0 + 2, y0 + 5, w - 4, 2)
-	PixelCanvas.rect(img, back, Palette.SHADOW)
+	# słupki pod markizą i ciemna głębia straganu z półką towaru
+	PixelCanvas.rect(img, Rect2i(x0 + 2, y0 + 5, w - 4, 2), Palette.BUILDING_OUTLINE)
 	for x: int in [1, w - 2]:
-		PixelCanvas.rect(img, Rect2i(x0 + x, y0 + 5, 1, 6), Palette.WOOD[1])
+		PixelCanvas.rect(img, Rect2i(x0 + x, y0 + 5, 1, 6), Palette.TIMBER[1])
 	var goods := _goods(variant)
 	for k in range(0, w - 5, 2):
 		PixelCanvas.px(img, x0 + 3 + k, y0 + 6, goods[(k / 2) % goods.size()])
-	# lada: blat z towarem, deska frontu, nóżki tylko przy słupkach
-	var top := Rect2i(x0 + 1, y0 + 7, w - 2, 1)
-	PixelCanvas.rect(img, top, Palette.WOOD[3])
+	# lada: blat z towarem, deska frontu w cieniu
+	PixelCanvas.rect(img, Rect2i(x0 + 1, y0 + 7, w - 2, 1), Palette.TIMBER[3])
 	for k in range(0, w - 4, 3):
-		var c := goods[(k / 3 + 1) % goods.size()]
-		PixelCanvas.rect(img, Rect2i(x0 + 2 + k, y0 + 7, 2, 1), c)
-	PixelCanvas.rect(img, Rect2i(x0 + 1, y0 + 8, w - 2, 2), Palette.WOOD[2])
-	PixelCanvas.rect(img, Rect2i(x0 + 1, y0 + 9, w - 2, 1), Palette.WOOD[1])
-
-
-## Kolor piksela daszka straganu: wierzch jaśniejszy, zakładki i falbana ciemniejsze.
-static func _awning(variant: int, x: int, y: int, fold: bool) -> Color:
-	var ramp: Array[Color]
-	match variant:
-		0:
-			ramp = [Palette.WATER[0], Palette.WATER[1], Palette.WATER[2]]
-		1:
-			if (x / 2) % 2 == 0:
-				ramp = [Palette.WOOD[0], Palette.ACCENT, Palette.ACCENT]
-			else:
-				ramp = [Palette.THATCH[1], Palette.THATCH[2], Palette.THATCH[2]]
-		_:
-			ramp = [Palette.THATCH[0], Palette.THATCH[1], Palette.THATCH[2]]
-	if y == 4 or fold:
-		return ramp[0]
-	return ramp[2] if y == 0 else ramp[1]
+		PixelCanvas.rect(img, Rect2i(x0 + 2 + k, y0 + 7, 2, 1), goods[(k / 3 + 1) % goods.size()])
+	PixelCanvas.rect(img, Rect2i(x0 + 1, y0 + 8, w - 2, 2), Palette.TIMBER[2])
+	PixelCanvas.rect(img, Rect2i(x0 + 1, y0 + 9, w - 2, 1), Palette.TIMBER[1])
 
 
 ## Towar straganu: kolejne kolory na półce i na ladzie.
 static func _goods(variant: int) -> Array[Color]:
 	match variant:
 		0:
-			return [Palette.WATER[2], Palette.THATCH[2], Palette.WOOD[3]]
+			return [Palette.ACCENT, Palette.ROOF_THATCH[3], Palette.TERRAIN_GRASS[5]]
 		1:
-			return [Palette.ACCENT, Palette.GRASS[3], Palette.THATCH[2]]
-		_:
-			return [Palette.THATCH[1], Palette.WOOD[3], Palette.THATCH[0]]
+			return [Palette.HIDE[1], Palette.ROOF_THATCH[2], Palette.HIDE[0]]
+	return [Palette.TERRAIN_WATER[4], Palette.PLASTER[1], Palette.MASONRY[2]]
 
 
 ## Kosz 3×2 na ziemi: towar na wierzchu, plecionka pod spodem.
 static func _basket(img: Image, at: Vector2i, goods: Color) -> void:
 	PixelCanvas.rect(img, Rect2i(at, Vector2i(3, 1)), goods)
-	PixelCanvas.rect(img, Rect2i(at.x, at.y + 1, 3, 1), Palette.WOOD[2])
-	PixelCanvas.px(img, at.x + 1, at.y + 1, Palette.WOOD[1])
+	HouseKit.stamp(img, at + Vector2i(0, 1), ["cbc"] as Array[String])
 
 
-## Beczka 2×3: klepki z obręczą pośrodku.
+## Beczka 2×3: klepki z obręczą pośrodku, jasny wierzch.
 static func _barrel(img: Image, at: Vector2i) -> void:
-	PixelCanvas.rect(img, Rect2i(at, Vector2i(2, 3)), Palette.WOOD[2])
-	PixelCanvas.rect(img, Rect2i(at.x, at.y + 1, 2, 1), Palette.WOOD[0])
+	HouseKit.stamp(img, at, ["dc", "ab", "cb"] as Array[String])
+
+
+## Skrzynia 4×3 z ciemnych desek: jasna krawędź od lewej góry, listwy w cieniu.
+static func _crate(img: Image, at: Vector2i) -> void:
+	HouseKit.stamp(img, at, ["dddc", "dbcb", "cbbb"] as Array[String])
