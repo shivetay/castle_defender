@@ -350,3 +350,50 @@ func test_lock_icon_and_tile_room() -> bool:
 		assert_true(PixelFont.text_width(BuildingTypes.SHORT_NAMES[kind]) <= w - BuildPanel.LOCK_W - 1,
 				"„%s” mieści się obok kłódki" % BuildingTypes.SHORT_NAMES[kind])
 	return true
+
+
+## Licznik zbudowanych (#672): wszystkie budynki rodzaju na mapie, także place budowy (poziom 0).
+func test_built_count_counts_kind_on_map() -> bool:
+	var kinds: Dictionary[int, int] = {1: K.TOWER, 2: K.LUMBER_HUT, 3: K.TOWER, 4: K.TOWER}
+	assert_eq(BuildPanel.built_count(kinds, K.TOWER), 3, "trzy wieże")
+	assert_eq(BuildPanel.built_count(kinds, K.LUMBER_HUT), 1, "jedna chata")
+	assert_eq(BuildPanel.built_count(kinds, K.FARM), 0, "brak farmy: 0")
+	return true
+
+
+## Linie umocnień (wał, palisada, brama, fosy, Pomost) nie mają licznika (#672); wieże i reszta mają.
+func test_built_count_hidden_for_wall_line_elements() -> bool:
+	for kind: int in [K.RAMPART, K.PALISADE, K.GATE, K.DRY_MOAT, K.WATER_MOAT, K.PLATFORM]:
+		assert_true(not BuildPanel.shows_count(kind), "%s bez licznika" % BuildingTypes.NAMES[kind])
+	for kind: int in [K.TOWER, K.ROUND_TOWER, K.MOUND, K.LUMBER_HUT, K.BOWYER, K.BARRACKS]:
+		assert_true(BuildPanel.shows_count(kind), "%s z licznikiem" % BuildingTypes.NAMES[kind])
+	return true
+
+
+## „Zbudowane: N” na początku opisu w szczegółach, także 0; bez licznika (−1) opis bez niego.
+func test_details_show_built_count_before_description() -> bool:
+	var r := Research.new()
+	var e := Economy.new(0)
+	var with_count := BuildPanel.detail_lines(K.LUMBER_HUT, r, e, 296, RulerPerks.Perk.NONE, 0, 0, 3)
+	var last: Array = with_count[-1]
+	var text := ""
+	for l: Array in with_count:
+		text += (l[0] as String) + " "
+	assert_true(text.contains("Zbudowane: 3. "), "liczba przed opisem")
+	assert_true(text.contains("Dr/h"), "opis dalej jest")
+	assert_eq(last[1], Palette.THATCH[2], "w kolorze opisu")
+	var zero := ""
+	for l: Array in BuildPanel.detail_lines(K.LUMBER_HUT, r, e, 296, RulerPerks.Perk.NONE, 0, 0, 0):
+		zero += (l[0] as String) + " "
+	assert_true(zero.contains("Zbudowane: 0"), "zero też widać")
+	var none := ""
+	for l: Array in BuildPanel.detail_lines(K.LUMBER_HUT, r, e, 296):
+		none += (l[0] as String) + " "
+	assert_true(not none.contains("Zbudowane"), "bez licznika domyślnie")
+	for width: int in [200, 240, 296]:
+		for kind in BuildingTypes.BUILD_BAR:
+			var lines := BuildPanel.detail_lines(kind, r, e, width, RulerPerks.Perk.NONE, 0, 0, 99)
+			assert_true(lines.size() <= BuildPanel.DETAIL_LINES, "z licznikiem najwyżej %d linii" % BuildPanel.DETAIL_LINES)
+			for l: Array in lines:
+				assert_true(PixelFont.text_width(l[0] as String) <= width, "„%s” mieści się" % l[0])
+	return true
