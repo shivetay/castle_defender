@@ -124,7 +124,8 @@ func test_outline_and_shadow() -> bool:
 	var K := BuildingTypes.Kind
 	var img := BuildingArt.make_image(K.BARRACKS, 2, 0)
 	var top := BuildingArt._column_top(img, img.get_width() / 2)
-	assert_eq(img.get_pixel(img.get_width() / 2, top), Palette.SHADOW, "górny piksel sylwetki to obrys")
+	# budynki epoki I mają chłodny obrys budynków (#667, ADR 0067)
+	assert_eq(img.get_pixel(img.get_width() / 2, top), Palette.BUILDING_OUTLINE, "górny piksel sylwetki to obrys")
 	assert_true(not BuildingArt.has_outline(K.PALISADE) and not BuildingArt.has_outline(K.GATE), "mury bez obrysu")
 	var off := BuildingArt.shadow_offset(K.BARRACKS)
 	var sh := BuildingArt.shadow_image(img, off)
