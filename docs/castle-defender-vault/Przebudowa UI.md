@@ -1,0 +1,78 @@
+# Przebudowa UI (#673)
+
+Przebieg przebudowy HUD-u i ekranów w pixel arcie z ramkami zależnymi od epoki: co zmieniało się
+w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady stoją w
+[[ADR/0063-pixel-ui-kit-i-ramki-epok|ADR 0063]] i w [[Interfejs]], a sposób pracy agenta w skillu
+`pixel-ui-design` (`.claude/skills/pixel-ui-design/`, wzorce w `patterns.md`).
+
+## Jak pracowaliśmy
+
+- Każdy ekran to osobny krok: grillowanie (runda pytań z rekomendacją), makieta albo prawdziwy zrzut
+  z Godota (xvfb, powiększenie ×3), akceptacja właścicielki, dopiero potem testy, pełne sprawdzenie
+  i PR.
+- Krok, który buduje na poprzednim, odbija od jego gałęzi i ma PR do niej. Stos scala się od góry:
+  najpierw najwyższy PR do gałęzi pod nim, na końcu #674 do `main`.
+- Uwagi właścicielki ze zrzutów („strzałki są za grube”, brak nazwy jednostki) poprawialiśmy na tej
+  samej gałęzi przed PR.
+
+## Stos gałęzi
+
+| PR | Gałąź | Base | Co |
+| --- | --- | --- | --- |
+| #674 | `docs/skill-pixel-ui-design` | `main` | skill `pixel-ui-design` i ADR 0063 |
+| #675 | `refactor/hud-pixel-ui-kit` | #674 | zestaw `PixelUi` i `HudPainter` bez zmian wyglądu |
+| #677 | `feat/hud-ramki-epok-i-ikony` | #675 | HUD w ramkach epoki, ikony 12×12, karta budynku ze wstęgą |
+| #678 | `feat/panele-i-okienka-w-ramkach-epok` | #677 | panele i okienka: przyciski, wstęgi, tła, okienka bitwy |
+| #679 | `feat/panel-budowy-w-ramkach-epok` | #678 | panel budowy: zakładki, kłódka, szczegóły w panelu |
+| #680 | `feat/karta-budynku-produkcja` | #678 | karta budynku: co daje, klepsydra przy czasie |
+| #682 | `feat/wojsko-w-ramkach-epok` | #680 (z #679) | Wojsko: kłódki, koszt „masz/trzeba” |
+| #684 | `feat/technologie-w-ramkach-epok` | #682 | Badania: panele, znaczki stanu w rogach, rząd kosztu |
+| #686 | `feat/obrona-w-ramkach-epok` | #684 | Obrona: dolny panel, koszt pułapek |
+| #687 | `feat/manewry-w-ramkach-epok` | #686 | Manewry: lista w panelu ze wstęgą, dolny panel Ataku |
+| #688 | `feat/mapa-planu-czytelna` | #687 | znaczniki planu na mapie (`PlanMarks`) |
+| #693 | `feat/atak-w-ramkach-epok` | #688 | plan ataku: karta generała, Atakuj, stan rozkazów |
+
+## Decyzje po kolei
+
+- **Zestaw i ramki epok** (#674, #675, #677): wszystkie ramki, przyciski, wstęgi i tła z `PixelUi`,
+  materiał z `PixelUi.frame_ramp(age)`; najpierw refactor bez zmian wyglądu, potem nowy wygląd.
+- **Panele** (#678, #679, #680): tytuł na wstędze w kolorze proporców epoki, okienka bitwy dopasowane
+  do tekstu z odstępem od ramki, kłódka dla rzeczy niedostępnych, klepsydra przy czasie.
+- **Wojsko** (#682): koszt jako rząd „masz/trzeba” (`RecruitPanel.draw_requirements`), brakujące
+  w kolorze akcentu; gdy rząd się nie mieści, towary tracą nazwy. Napisy w przyciskach bez cienia,
+  na środku.
+- **Badania** (#684): kafelki i podzakładki w ramce panelu, znaczki stanu w rogach kafelka (ptaszek,
+  klepsydra, kłódka, gwiazdka) bez nachodzenia na kod, koszt tym samym rzędem co w Wojsku.
+- **Obrona** (#686): dolny panel w ramce z opisem i kafelkami, jak w Wojsku; same przyciski kolumny
+  w ramkach epoki; dotknięcie panelu poza kafelkami nie idzie do mapy; pułapki z kosztem
+  „masz/trzeba”. Wybrany kafelek ma jasny tekst (ciemny znikał na jasnym tle).
+- **Manewry** (#687): lista w panelu ze wstęgą „Manewry: n. Jednostka” i rzędy w ramkach, spójnie
+  z Obroną; wiersz „Więcej” zamiast licznika stron; dolny panel i kafelek oddziału wspólne dla
+  Ataku i Obrony (`AttackPanel.panel_rect`, `draw_squad_tile`).
+- **Mapa planu** (#688):
+  - trasa ataku to strzałka z grotem i numerem oddziału;
+  - patrol to przerywana pętla ze strzałkami kierunku, a punkty patrolu to romby, bo numery myliły
+    się z numerami oddziałów;
+  - pułapki mają ikony 6×6 w nowym kolorze `Palette.TRAP` (pomarańcz, żeby nie myliły się
+    z czerwonym zablokowanym miejscem). To pierwszy z dwóch nowych kolorów, na które pozwala
+    ADR 0063;
+  - strefy mają przerywaną ramkę;
+  - po uwadze „strzałki są za grube” kreska ma 1 px z obrysem, a grot 4 px.
+- **Plan ataku** (#693):
+  - w lewym górnym rogu stoi karta generała. Ma pustą ramkę portretu (sam portret jeszcze nie
+    powstaje), imię, siłę, zwiad i łup z ikonami;
+  - Atakuj jest wyróżniony kolorem flagi epoki (`accent_button`) i odsunięty od przycisków
+    rozkazu;
+  - kafelek oddziału ma znacznik: zielony, gdy rozkaz jest gotowy, czerwony przy problemie;
+  - opis wybranego oddziału podaje jednostkę („1. Topornik: Szturm frontalny”).
+
+## Otwarte
+
+- Portret generała w karcie Ataku (miejsce 24×32 czeka).
+- Glify fontu: brak „Ń” i strzałki „→” w `PixelFont`.
+- Do sprawdzenia na telefonie: czytelność kreski 1 px przy oddaleniu 0,5×, trafianie w kartę
+  generała i w kafelki dolnego panelu.
+- Pozostałe ekrany spoza stosu (np. Wybór celu, Raport) przechodzą na zestaw w osobnych krokach,
+  według skilla `pixel-ui-design`.
+
+Powiązane: [[Interfejs]], [[ADR/0063-pixel-ui-kit-i-ramki-epok|ADR 0063]]

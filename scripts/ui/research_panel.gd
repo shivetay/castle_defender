@@ -58,7 +58,13 @@ const SELECTION_COLOR := Palette.INK
 ## Ptaszek zbadanej technologii (lewy górny róg) i kłódka perka wykluczonego przez innego władcę
 ## (prawy dolny róg).
 const CHECK_MARK: Array[String] = ["...X", "X.X.", ".X.."]
-const LOCK_MARK: Array[String] = [".X.", "X.X", "XXX", "XXX"]
+## Znaczki stoją w rogach kafelka poza wierszami liter (#673): ptaszek i klepsydra w lewym górnym, kłódka
+## w prawym dolnym, znacznik kluczowej w prawym górnym.
+const LOCK_MARK: Array[String] = [".X.", "XXX", "XXX"]
+## Klepsydra 3×3 badania w toku (#673).
+const BUSY_MARK: Array[String] = ["XXX", ".X.", "XXX"]
+## Znacznik linii kosztu w detail_lines (5. pole), rysowanej jako rząd kosztu.
+const COST_LINE := "cost"
 
 var research: Research
 var economy: Economy
@@ -186,11 +192,12 @@ static func tile_rects(left: float, right: float, count: int) -> Array[Rect2]:
 
 ## Badaj i Zamknij w prawym dolnym rogu, pod prawym kciukiem, który otworzył Badania z kolumny.
 static func start_rect(view: Vector2, right: float) -> Rect2:
-	return Hud.research_rect(view, right)
+	return BuildPanel.place_rect(view, right)
 
 
+## Zamknij w prawym dolnym rogu panelu szczegółów, jak na ekranie budowy (#673).
 static func close_rect(view: Vector2, right: float) -> Rect2:
-	return Hud.right_corner_rect(view, right)
+	return BuildPanel.close_rect(view, right)
 
 
 ## Przyciski 3 doktryn (#107) obok siebie w miejscu szczegółów.
@@ -199,7 +206,7 @@ static func picker_rects(left: float, right: float) -> Array[Rect2]:
 	var w := floorf((right - left - (n - 1) * GAP) / n)
 	var out: Array[Rect2] = []
 	for i in n:
-		out.append(Rect2(left + i * (w + GAP), DETAIL_Y, w, PICK_H))
+		out.append(Rect2(left + i * (w + GAP), BuildPanel.DETAIL_TOP + BuildPanel.BODY_Y - 2, w, PICK_H))
 	return out
 
 
@@ -449,13 +456,15 @@ func _draw() -> void:
 	if research == null:
 		return
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H), Color(Palette.SHADOW, 0.92))
+	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
+	var theme := PixelUi.theme_age
 	var reqs := TechTree.requires(selected)
 	var next := links_of(selected, true)
 	var linked := links_of(selected, false)
+	PixelUi.panel(self, BuildPanel.grid_box(content_left, content_right), theme)
 	var tabs := tab_rects(content_left, content_right)
 	for i in tabs.size():
-		Hud.paint_button(self, tabs[i], TechTree.BRANCH_NAMES[i], i == branch or _pressed == Target.TAB + i, false)
+		PixelUi.tab(self, tabs[i], TechTree.BRANCH_NAMES[i], theme, i == branch, _pressed == Target.TAB + i)
 		var mark := tab_marker(i, reqs, next, linked)
 		if i != branch and mark.a > 0.0:
 			# powiązanie w innej gałęzi: pasek w kolorze ramki na dole zakładki (review #157)
@@ -463,7 +472,8 @@ func _draw() -> void:
 	if has_age_tabs(age):
 		var ages := age_tab_rects(content_left, age)
 		for i in ages.size():
-			Hud.paint_button(self, ages[i], BuildPanel.age_tab_label(i), i == age_tab or _pressed == Target.AGE_TAB + i, false)
+			PixelUi.framed_button(self, ages[i], BuildPanel.age_tab_label(i), theme,
+					i == age_tab or _pressed == Target.AGE_TAB + i, false)
 			var age_mark := tab_marker(branch, reqs, next, linked, i)
 			if i != age_tab and age_mark.a > 0.0:
 				draw_rect(Rect2(ages[i].position.x + 2, ages[i].end.y - 3, ages[i].size.x - 4, 2), age_mark)
@@ -475,10 +485,12 @@ func _draw() -> void:
 	for i in codes.size():
 		var frame := link_color(codes[i], reqs, next, linked, research.is_done(codes[i]))
 		_draw_tile(tiles[i], codes[i], codes[i] == selected or _pressed == Target.TILE + i, frame)
+	var box := BuildPanel.detail_box(view, content_left, content_right)
+	PixelUi.panel(self, box, theme)
 	if picker and can_open_picker():
 		_draw_picker()
 	else:
-		_draw_details()
+		_draw_details(box)
 	var can_start := not selected.is_empty() and research.check(selected, age, grid) == Research.Result.OK \
 			and economy != null and economy.can_afford(research.cost_of(selected))
 	var label := LEVEL_UP_LABEL if research.is_level_up(selected) else START_LABEL
@@ -489,13 +501,15 @@ func _draw() -> void:
 	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
 
 
+## Kafelek technologii w ramce epoki (#673). Stan widać po kształcie i znaczku, nie tylko po kolorze: zbadana
+## zielona z ptaszkiem, w toku z klepsydrą i złotym kodem, dostępna wypukła, niedostępna płaska i ciemna
+## z kłódką (wykluczona perkiem innego władcy: kłódka w kolorze blokady). Kluczowa ★ ma czerwony znacznik.
 func _draw_tile(r: Rect2, code: String, active: bool, frame: Color) -> void:
 	var state := tile_state(research, code, age, grid)
-	draw_rect(r, state_color(state, active))
-	if state == TileState.AVAILABLE or state == TileState.ACTIVE:
-		# dostępna wypukła jak przycisk HUD: jasna krawędź u góry, ciemna u dołu
-		draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1), Palette.WOOD[3])
-		draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), Palette.WOOD[0])
+	var locked := state == TileState.LOCKED or state == TileState.PERK_LOCKED
+	PixelUi.frame(self, r, PixelUi.theme_age, active, locked and not active)
+	if state == TileState.DONE:
+		draw_rect(r.grow(-2), state_color(state, active))
 	var col := tile_text_color(state, active)
 	if research.active == code:
 		# kolejny poziom zbadanej doktryny: kafelek zostaje zielony, napis złoty jak w toku
@@ -504,9 +518,12 @@ func _draw_tile(r: Rect2, code: String, active: bool, frame: Color) -> void:
 		_draw_mark(r.position + Vector2(1, 1), CHECK_MARK, Palette.VALID)
 		# kolejne poziomy doktryny: znaczek za każdy poziom ponad pierwszy w lewym dolnym rogu
 		for i in research.level(code) - 1:
-			draw_rect(Rect2(r.position.x + 1 + 3 * i, r.end.y - 3, 2, 2), Palette.VALID)
-	elif state == TileState.PERK_LOCKED:
-		_draw_mark(Vector2(r.end.x - 4, r.end.y - 5), LOCK_MARK, Palette.LOCKED[1])
+			draw_rect(Rect2(r.position.x + 2 + 3 * i, r.end.y - 4, 2, 2), Palette.VALID)
+	elif state == TileState.ACTIVE:
+		_draw_mark(r.position + Vector2(1, 1), BUSY_MARK, Palette.THATCH[2])
+	elif locked:
+		_draw_mark(Vector2(r.end.x - 4, r.end.y - 4), LOCK_MARK,
+				Palette.LOCKED[1] if state == TileState.PERK_LOCKED else Palette.WOOD[3])
 	var label := code
 	if code == CastleDoctrine.TECH and state == TileState.DONE and doctrine != null \
 			and CastleDoctrine.is_known(doctrine.active):
@@ -635,8 +652,10 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 	if code == CastleDoctrine.TECH and r.is_done(code) and doctrine_state != null:
 		head.append([fit_text(doctrine_text(doctrine_state), width), Palette.VALID, ""])
 	if can_research_more(r, code, current_age):
+		# 5. pole COST_LINE: panel rysuje tę linię jako rząd kosztu „masz/trzeba” z klepsydrą (#673)
 		head.append([fit_text("%s, %s, %s" % [TechTree.age_label(TechTree.age(code)), Hud.cost_text(r.cost_of(code)),
-				Hud.format_time(r.time_of(code))], width), Palette.INK, "", Hud.missing_tokens(r.cost_of(code), amounts)])
+				Hud.format_time(r.time_of(code))], width), Palette.INK, "", Hud.missing_tokens(r.cost_of(code), amounts),
+				COST_LINE])
 	var links: Array = []
 	# brakujący budynek badań na czerwono, jak brakujące surowce
 	var missing_building := PackedStringArray()
@@ -721,29 +740,40 @@ static func codes_text(prefix: String, list: Array[String], max_width: int) -> S
 
 
 ## Szczegóły zaznaczonej technologii: do DETAIL_LINES linii między kafelkami a rzędem przycisków.
-func _draw_details() -> void:
+## Szczegóły w panelu `box` (#673): tytuł ze stanem na wstędze, koszt jako rząd „masz/trzeba” z klepsydrą.
+func _draw_details(box: Rect2) -> void:
 	if selected.is_empty():
 		return
-	var y := float(DETAIL_Y)
+	var left := content_left + BuildPanel.TEXT_IN
+	var right := content_right - BuildPanel.TEXT_IN
 	var amounts: Array[int] = economy.amounts if economy != null else [] as Array[int]
-	for l: Array in detail_lines(research, selected, age, now_ms, int(content_right - content_left), amounts, grid,
-			doctrine):
-		var tokens: PackedStringArray = l[3] if l.size() > 3 else PackedStringArray()
-		Hud.draw_highlighted(self, Vector2(content_left, y), l[0] as String, l[1] as Color, tokens, Palette.ACCENT)
-		if not (l[2] as String).is_empty():
-			PixelFont.draw_right(self, content_right, y, l[2] as String, Palette.THATCH[2])
+	var lines := detail_lines(research, selected, age, now_ms, int(right - left), amounts, grid, doctrine)
+	var y := box.position.y + BuildPanel.BODY_Y
+	for i in lines.size():
+		var l: Array = lines[i]
+		if i == 0:
+			PixelUi.ribbon(self, box, l[0] as String, PixelUi.theme_age)
+			PixelFont.draw_right(self, right, box.position.y + 4, l[2] as String, Palette.THATCH[2], true)
+			continue
+		if l.size() > 4 and l[4] == COST_LINE:
+			RecruitPanel.draw_requirements(self, Vector2(left, y), right,
+					RecruitPanel.resource_items(research.cost_of(selected), amounts), Hud.time_text(research.time_of(selected)))
+		else:
+			var tokens: PackedStringArray = l[3] if l.size() > 3 else PackedStringArray()
+			Hud.draw_highlighted(self, Vector2(left, y), l[0] as String, l[1] as Color, tokens, Palette.ACCENT)
+			if not (l[2] as String).is_empty():
+				PixelFont.draw_right(self, right, y, l[2] as String, Palette.THATCH[2])
 		y += LINE_STEP
 
 
 ## Okno doktryn (#107) w miejscu szczegółów: 3 przyciski z nazwą, efektem i ceną albo blokadą.
 func _draw_picker() -> void:
 	var rects := picker_rects(content_left, content_right)
-	draw_rect(Rect2(content_left, DETAIL_Y - 1, content_right - content_left, PICK_H + 2), Palette.SHADOW)
 	var now_s := _now_s()
 	for d in rects.size():
 		var r := rects[d]
 		var enabled := can_pick(d)
-		Hud.paint_button(self, r, "", _pressed == Target.DOCTRINE + d, not enabled)
+		PixelUi.frame(self, r, PixelUi.theme_age, _pressed == Target.DOCTRINE + d, not enabled)
 		var text_w := int(r.size.x) - 4
 		var x := r.position.x + 2
 		var y := r.position.y + 2

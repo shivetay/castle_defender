@@ -7,7 +7,8 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 
 | Plik | Rola |
 |---|---|
-| `hud.gd` | Główny HUD, tryby (oglądanie / budowa / …), skróty do paneli |
+| `hud.gd` | Główny HUD: układ (prostokąty), stan, dotyk, tryby (oglądanie / budowa / …), skróty do paneli |
+| `hud_painter.gd` | Wygląd HUD-u: rysuje stan `Hud` zestawem `PixelUi` (ADR 0063) |
 | `build_panel.gd` | Pasek wyboru budynków |
 | `queue_panel.gd` | Kolejka budowy |
 | `research_panel.gd` | Drzewko badań |
@@ -31,3 +32,6 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `update_panel.gd` | Okno aktualizacji (#336): komunikat o nowej wersji (Aktualizuj / Później) albo ekran blokady (Aktualizuj / Sprawdź ponownie) |
 
 Orkiestracja trybów: `scripts/main.gd`. Ikony/rysunki UI: `scripts/gfx/pixel_icons.gd`, `pixel_font.gd`.
+Wspólny zestaw rysowania UI (przyciski, plakietki, dymki, przyciemnienia jako tokeny): `scripts/gfx/pixel_ui.gd`;
+panele i okienka rysują przez niego (`PixelUi.popup`, `screen_backdrop`, `divider`, przyciski przez `Hud.paint_button`)
+w ramkach epoki `PixelUi.theme_age` (skill `pixel-ui-design`).

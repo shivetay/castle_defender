@@ -529,3 +529,52 @@ func test_stock_strip_contents() -> bool:
 	assert_true(wide.has(G.BOW) and wide.has(G.SPEAR) and wide.has(G.ARROW), "brak, potem zapas, potem reszta")
 	assert_eq(wide.size(), 4, "pasek wypełniony do końca")
 	return true
+
+
+## Wojsko w ramce epoki (#673): jeden panel obejmuje kafelki (także 5 rzędów), szczegóły i oddziały, stoi pod
+## tytułem i nad paskiem zapasu i dolnymi przyciskami.
+func test_framed_panel_holds_tiles_details_and_squads() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var panel := RecruitPanel.panel_rect(b.x, b.y)
+	var inner := panel.grow(-PixelUi.PANEL_BORDER)
+	var count := RecruitPanel.TILE_COLS * RecruitPanel.MAX_ROWS
+	for t in RecruitPanel.tile_rects(b.x, b.y, count):
+		assert_true(inner.encloses(t), "kafelek w ramce")
+		assert_true(t.end.y <= RecruitPanel.DETAIL_Y - 3, "kafelek nad listwą")
+	for r in RecruitPanel.squad_rects(b.x, b.y, 9):
+		assert_true(inner.encloses(r), "oddział w ramce")
+	assert_true(RecruitPanel.DETAIL_Y + RecruitPanel.DETAIL_LINES * RecruitPanel.LINE_STEP <= RecruitPanel.SQUAD_Y,
+			"szczegóły nad oddziałami")
+	assert_true(panel.position.y >= RecruitPanel.TITLE_Y + PixelFont.LINE, "panel pod tytułem")
+	assert_true(panel.end.y <= RecruitPanel.stock_rect(VIEW, b.x, b.y).position.y, "panel nad paskiem zapasu")
+	assert_true(panel.end.y <= RecruitPanel.button_y(VIEW), "panel nad przyciskami")
+	return true
+
+
+## Rząd kosztu (#673): ikona i „masz/trzeba” każdego surowca i towaru jednostki, przy towarze z nazwą.
+func test_requirement_row() -> bool:
+	var e := Economy.new(0)
+	e.amounts.fill(0)
+	var g := Goods.new(0)
+	var items := RecruitPanel.requirement_items(U.SPEARMAN, e, g)
+	var res_cost := UnitTypes.resource_cost(U.SPEARMAN)
+	var goods_cost := UnitTypes.goods_cost(U.SPEARMAN)
+	assert_eq(items.size(), res_cost.size() + goods_cost.size(), "każdy surowiec i towar")
+	for item: Array in items:
+		assert_eq(int(item[2]), 0, "pusty magazyn: masz 0")
+		var need: int = int(res_cost[item[1]]) if item[0] else int(goods_cost[item[1]])
+		assert_eq(int(item[3]), need, "trzeba tyle, ile kosztuje")
+		var text := RecruitPanel.requirement_text(item)
+		assert_true(text.begins_with("0/%d" % need), "masz/trzeba: %s" % text)
+		if not item[0]:
+			assert_true(text.ends_with(GoodsConfig.NAMES[int(item[1])]), "towar z nazwą")
+	var width := int(Hud.content_bounds(VIEW, Rect2()).y - Hud.content_bounds(VIEW, Rect2()).x) - 2 * RecruitPanel.TEXT_IN
+	e.amounts.fill(99999)
+	g.amounts.fill(999)
+	for unit in UnitTypes.count():
+		var items2 := RecruitPanel.requirement_items(unit, e, g)
+		var named := RecruitPanel.requirement_named(items2, width)
+		var w := RecruitPanel.requirement_row_width(items2, named)
+		assert_true(w <= width, "%s: rząd kosztu mieści się (%d px)" % [UnitTypes.SHORT_NAMES[unit], w])
+	assert_true(RecruitPanel.requirement_named(RecruitPanel.requirement_items(U.SPEARMAN, e, g), width), "krótki rząd z nazwą")
+	return true

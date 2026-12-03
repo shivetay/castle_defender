@@ -1,0 +1,169 @@
+class_name HudPainter
+extends RefCounted
+## Wygląd HUD-u (ADR 0063, #673): rysuje stan Hud zestawem PixelUi w ramkach epoki gracza (Hud.age). Układ (prostokąty), stan i dotyk zostają
+## w Hud, więc zmiana wyglądu dotyka tylko tego pliku i PixelUi. Bez stanu; wołany z Hud._draw().
+
+
+static func paint(hud: Hud) -> void:
+	var view := hud.get_viewport_rect().size
+	var pressed := hud.pressed_target()
+	PixelUi.screen_bar(hud, Rect2(0, 0, view.x, Hud.BAR_H), true, hud.age)
+	if hud.economy != null:
+		_resources(hud)
+	PixelFont.draw_right(hud, hud.content_right, 1, Hud.top_right_text(hud.queue_text, hud.age_text, hud.research_text),
+			Palette.INK, true)
+
+	if not hud.goal_text.is_empty() and not hud.overlay and not hud.battle:
+		_goal(hud)
+	if hud.shows_portrait():
+		_portrait(hud, pressed == Hud.Target.PORTRAIT)
+	if hud.overlay:
+		pass
+	elif hud.is_card_open() and not hud.battle:
+		_card(hud, view, pressed)
+	else:
+		if hud.shows_preview():
+			_preview(hud, view, pressed)
+		if Hud.shows_settings(hud.building, false, hud.battle):
+			PixelUi.framed_icon_button(hud, Hud.settings_rect(view, hud.content_right), Hud.menu_icon(Hud.Target.SETTINGS),
+					Hud.column_label(Hud.Target.SETTINGS), hud.age, pressed == Hud.Target.SETTINGS, 0)
+		_column(hud, pressed)
+	if not hud.overlay:
+		_hint(hud, view)
+
+	PixelUi.screen_bar(hud, Rect2(0, view.y - Hud.BAR_H, view.x, Hud.BAR_H), false, hud.age)
+	PixelFont.draw_text(hud, Vector2(hud.content_left, view.y - Hud.BAR_H + 2), hud.message, Palette.INK, true)
+	PixelFont.draw_right(hud, hud.content_right, view.y - Hud.BAR_H + 2, "%d FPS" % Engine.get_frames_per_second(),
+			Palette.WOOD[3])
+
+
+## Ikona 7×7 dołem na linii bazowej liter, obok liczba. Pełny magazyn świeci kolorem strzechy.
+static func _resources(hud: Hud) -> void:
+	var amounts := hud.economy.amounts
+	var labels := Hud.resource_labels(amounts)
+	var xs := Hud.resource_layout(amounts, int(hud.content_left))
+	for res in labels.size():
+		PixelIcons.draw_resource(hud, Vector2(xs[res], 1 + PixelFont.icon_top(PixelIcons.RES_SIZE)), res)
+		var col: Color = Palette.THATCH[2] if hud.economy.is_full(res) else Palette.INK
+		PixelFont.draw_text(hud, Vector2(xs[res] + PixelIcons.RES_SIZE + Hud.ICON_GAP, 1), labels[res], col, true)
+
+
+## Pasek celu samouczka (#185): „Cel:” w kolorze strzechy, opis przycięty do szerokości paska.
+static func _goal(hud: Hud) -> void:
+	var r := Hud.goal_rect(hud.content_left, hud.content_right, Hud.uses_icons(hud.building, hud.battle))
+	PixelUi.dim(hud, r, PixelUi.DIM)
+	PixelFont.draw_text(hud, r.position + Vector2(2, 1), Hud.GOAL_PREFIX, Palette.THATCH[2], true)
+	var prefix_w := PixelFont.text_width(Hud.GOAL_PREFIX)
+	PixelFont.draw_text(hud, r.position + Vector2(3 + prefix_w + 2, 1),
+			ResearchPanel.fit_text(hud.goal_text, int(r.size.x) - prefix_w - 8), Palette.INK, true)
+
+
+## Portret władcy (#228), przyciemniony pod palcem, ze zwojem nowej poczty (#411).
+static func _portrait(hud: Hud, active: bool) -> void:
+	var pr := Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty())
+	var tex := PortraitArt.ruler_texture(hud.ruler_id)
+	hud.draw_texture(tex, pr.position)
+	if active:
+		hud.draw_texture(tex, pr.position, Color(Palette.SHADOW, PixelUi.DIM_TINT))
+	if hud.mail_news:
+		PixelIcons.draw_scroll(hud, Hud.mail_badge_pos(pr))
+
+
+## Kolumna przycisków trybu przy prawej krawędzi: z ikonami przy oglądaniu zamku, z napisami w budowie
+## i w bitwie; plakietka zleceń przy Kolejce i kropka nowych ataków przy Obronie.
+static func _column(hud: Hud, pressed: int) -> void:
+	var targets := Hud.column_targets(hud.building, hud.battle, hud.shows_segment())
+	var icons := Hud.uses_icons(hud.building, hud.battle)
+	for i in targets.size():
+		var t := targets[i]
+		var r := Hud.mode_column_rect(hud.content_right, i, icons)
+		var label := hud.speed_label if t == Hud.Target.SPEED else Hud.column_label(t)
+		if t == Hud.Target.LENGTH or t == Hud.Target.ORIENT:
+			label = Hud.segment_label(t, hud.segment_length, hud.segment_vertical)
+		if t == Hud.Target.QUEUE:
+			label = Hud.queue_label(hud.queue_count)
+		if icons:
+			PixelUi.framed_icon_button(hud, r, Hud.menu_icon(t), label, hud.age, pressed == t,
+					hud.queue_count if t == Hud.Target.QUEUE else 0)
+		else:
+			PixelUi.framed_button(hud, r, label, hud.age, pressed == t, false)
+		if t == Hud.Target.DEFENCE and hud.defence_alert:
+			PixelUi.alert_dot(hud, r)
+
+
+## Strzałki wokół ramki podglądu oraz Buduj i Anuluj (#509) przy lewej krawędzi (#661).
+static func _preview(hud: Hud, view: Vector2, pressed: int) -> void:
+	for t in Hud.PREVIEW_TARGETS:
+		var r := Hud.preview_rect(t, view, hud.content_left, hud.content_right, hud.preview_frame)
+		if t == Hud.Target.CONFIRM or t == Hud.Target.DISCARD:
+			PixelUi.framed_button(hud, r, Hud.CONFIRM_LABEL if t == Hud.Target.CONFIRM else Hud.DISCARD_LABEL, hud.age,
+					pressed == t, false)
+		else:
+			PixelUi.framed_arrow_button(hud, r, Hud.arrow_dir(t), hud.age, pressed == t)
+
+
+## Karta budynku: tytuł i stan, opis z brakującymi surowcami na czerwono, „Wymaga: …”, rząd przycisków.
+static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
+	var rects := Hud.card_rects(view, hud.card_recruit, hud.card_pve, hud.card_seal, hud.card_plain, hud.card_market)
+	var buttons := Hud.card_buttons(hud.card_recruit, hud.card_pve, hud.card_seal, hud.card_plain, hud.card_market)
+	var width := int(maxf(rects[-1].end.x - rects[0].position.x + 8, Hud.CARD_MIN_W)) - 8
+	var lines := Hud.card_lines(hud.card_info, hud.card_needs, width)
+	var rows := Hud.card_output_rows(hud.card_output, width)
+	var panel := Hud.card_panel(view, rows.size() + lines.size(), hud.card_recruit, hud.card_pve, hud.card_seal,
+			hud.card_plain, hud.card_market)
+	PixelUi.panel(hud, panel, hud.age)
+	PixelUi.ribbon(hud, panel, hud.card_title, hud.age)
+	PixelFont.draw_right(hud, panel.end.x - 5, panel.position.y + 4, hud.card_status, Palette.THATCH[2], true)
+	_output(hud, panel.position + Vector2(5, 13), rows)
+	var needs_from := lines.size() - Hud.card_needs_lines(hud.card_needs, width).size()
+	for i in lines.size():
+		var at := panel.position + Vector2(5, 13 + (rows.size() + i) * PixelFont.LINE)
+		if i >= needs_from:
+			PixelFont.draw_text(hud, at, lines[i], Palette.VALID if hud.card_needs_ok else Palette.ACCENT)
+		else:
+			Hud.draw_highlighted(hud, at, lines[i], Palette.WOOD[3], hud.card_info_missing, Palette.ACCENT)
+	for i in rects.size():
+		var button := buttons[i]
+		var label := Hud.CANCEL_LABEL if button == Hud.CardButton.DEMOLISH and hud.card_cancel else Hud.card_label(button)
+		var confirming := button == Hud.CardButton.DEMOLISH and hud.demolish_confirm
+		if confirming:
+			label = Hud.DEMOLISH_CONFIRM_LABEL
+		if button == Hud.CardButton.RECRUIT and hud.card_generals:
+			label = Hud.GENERALS_LABEL
+		var disabled := (button == Hud.CardButton.UPGRADE and not hud.card_can_upgrade) \
+				or (button == Hud.CardButton.DEMOLISH and not hud.card_middle_enabled) \
+				or (button == Hud.CardButton.CHECK and hud.card_check_disabled) \
+				or (button == Hud.CardButton.SEAL and hud.card_seal_disabled)
+		PixelUi.framed_button(hud, rects[i], label, hud.age, pressed == Hud.Target.CARD + button, disabled)
+		if confirming:
+			CastleView.draw_frame(hud, Rect2i(rects[i]), Palette.ACCENT)
+
+
+## Rząd „Daje:” karty (#673): napis w kolorze strzechy, potem ikony surowców i towarów z napisami.
+static func _output(hud: Hud, at: Vector2, rows: Array) -> void:
+	if rows.is_empty():
+		return
+	PixelFont.draw_text(hud, at, Hud.OUTPUT_LABEL, Palette.THATCH[2])
+	var indent := PixelFont.text_width(Hud.OUTPUT_LABEL) + Hud.OUTPUT_GAP
+	for r in rows.size():
+		var x := at.x + indent
+		var y := at.y + r * PixelFont.LINE
+		for item: Array in rows[r]:
+			var s := Hud.output_icon_size(item)
+			var icon_at := Vector2(x, y + PixelFont.icon_top(s))
+			if int(item[0]) == Hud.OUTPUT_RES:
+				PixelIcons.draw_resource(hud, icon_at, int(item[1]))
+			else:
+				PixelIcons.draw_good(hud, icon_at, int(item[1]))
+			PixelFont.draw_text(hud, Vector2(x + s + Hud.OUTPUT_ICON_GAP, y), item[2] as String, Palette.INK)
+			x += Hud.output_item_width(item) + Hud.OUTPUT_GAP
+
+
+## Ramka mini-samouczka (#251) wokół przycisku do dotknięcia.
+static func _hint(hud: Hud, view: Vector2) -> void:
+	var hint := Hud.target_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.building, hud.is_card_open(),
+			hud.card_recruit, hud.battle, hud.card_pve, hud.card_seal, hud.card_plain, hud.card_market, hud.shows_segment())
+	if hud.shows_preview() and Hud.PREVIEW_TARGETS.has(hud.hint_target):
+		hint = Hud.preview_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.preview_frame)
+	if hint.has_area():
+		TutorialHints.draw_frame(hud, hint, Time.get_ticks_msec())

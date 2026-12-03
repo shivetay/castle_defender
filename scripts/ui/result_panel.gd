@@ -9,7 +9,13 @@ extends Node2D
 
 signal closed
 
+## Szerokość okna i wysokość przy najdłuższym raporcie (MAX_LINES linii); krótszy raport daje niższe okno (#673).
 const SIZE := Vector2(240, 150)
+const MAX_LINES := 9
+## Pierwsza linia raportu, odstęp między liniami i odstęp ostatniej linii od przycisku.
+const LINES_Y := 34
+const LINE_STEP := PixelFont.LINE + 2
+const BUTTON_GAP := 4
 const BUTTON := Vector2(64, 16)
 const WIN_TITLE := "Zamek zdobyty!"
 const LOSS_TITLE := "Atak odparty"
@@ -24,8 +30,10 @@ const SWORDS: Array[String] = ["#.......#", ".#.....#.", "..#...#..", "...#.#...
 const SWORDS_W := 9
 const SWORDS_H := 9
 const SWORDS_GAP := 6
-## Odstęp mieczy od górnej krawędzi okna (pod tytułem, nad liniami od y + 30).
-const ICON_Y := 18
+## Odstęp tytułu od górnej krawędzi okna (pod ramką, #673).
+const TITLE_Y := 9
+## Odstęp mieczy od górnej krawędzi okna (pod tytułem, nad liniami od LINES_Y).
+const ICON_Y := 22
 
 var result: BattleResult
 ## Łup, który faktycznie wszedł do magazynu (po limicie).
@@ -68,12 +76,14 @@ func close() -> void:
 	closed.emit()
 
 
-static func panel_rect(view: Vector2) -> Rect2:
-	return Rect2(((view - SIZE) / 2.0).floor(), SIZE)
+## Okno dopasowane do `count` linii raportu: przycisk tuż pod ostatnią linią, bez pustego pasa.
+static func panel_rect(view: Vector2, count: int = MAX_LINES) -> Rect2:
+	var size := Vector2(SIZE.x, LINES_Y + clampi(count, 1, MAX_LINES) * LINE_STEP + BUTTON_GAP + BUTTON.y + 6)
+	return Rect2(((view - size) / 2.0).floor(), size)
 
 
-static func close_rect(view: Vector2) -> Rect2:
-	var p := panel_rect(view)
+static func close_rect(view: Vector2, count: int = MAX_LINES) -> Rect2:
+	var p := panel_rect(view, count)
 	return Rect2(Vector2(floorf(p.get_center().x - BUTTON.x / 2.0), p.end.y - BUTTON.y - 6), BUTTON)
 
 
@@ -119,7 +129,7 @@ func _input(event: InputEvent) -> void:
 	if touch == null:
 		return
 	get_viewport().set_input_as_handled()
-	var on := close_rect(get_viewport_rect().size).has_point(touch.position)
+	var on := close_rect(get_viewport_rect().size, _line_count()).has_point(touch.position)
 	if touch.pressed:
 		_pressed = on
 		queue_redraw()
@@ -138,22 +148,26 @@ func _draw() -> void:
 	if result == null:
 		return
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, view), Color(Palette.SHADOW, 0.6))
-	var p := panel_rect(view)
-	draw_rect(p, Color(Palette.SHADOW, 0.95))
-	CastleView.draw_frame(self, Rect2i(p), Palette.WOOD[2])
+	var report := lines(result, got, fallen, unlock_text, defender, scout_text, healed)
+	var p := panel_rect(view, report.size())
+	PixelUi.popup(self, view, p)
 	var good := result.won != defender
-	PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 5, p.size.x, 10),
-			title(result, defender), Palette.THATCH[2] if good else Palette.ACCENT)
+	# miecz po stronie atakującego, tarcza po stronie obrońcy (#673)
+	PixelUi.title_with_icons(self, Rect2(p.position.x, p.position.y + TITLE_Y, p.size.x, 10), title(result, defender),
+			Palette.THATCH[2] if good else Palette.ACCENT, PixelIcons.BATTLE_SHIELD if defender else PixelIcons.BATTLE_SWORD)
 	var icons_w := 3 * SWORDS_W + 2 * SWORDS_GAP
 	var x0 := int(p.get_center().x) - icons_w / 2
 	for i in 3:
 		_draw_swords(Vector2i(x0 + i * (SWORDS_W + SWORDS_GAP), int(p.position.y) + ICON_Y), result.stars[i])
-	var y := p.position.y + 30
-	for line: Array in lines(result, got, fallen, unlock_text, defender, scout_text, healed):
-		PixelFont.draw_centered(self, Rect2(p.position.x, y, p.size.x, 10), line[0] as String, line[1] as Color)
-		y += PixelFont.LINE + 2
-	Hud.paint_button(self, close_rect(view), DEFENSE_LABEL if defender else CLOSE_LABEL, _pressed, false)
+	var y := p.position.y + LINES_Y
+	for line: Array in report:
+		PixelFont.draw_centered(self, Rect2(p.position.x, y, p.size.x, PixelFont.LINE), line[0] as String, line[1] as Color)
+		y += LINE_STEP
+	Hud.paint_button(self, close_rect(view, report.size()), DEFENSE_LABEL if defender else CLOSE_LABEL, _pressed, false)
+
+
+func _line_count() -> int:
+	return MAX_LINES if result == null else lines(result, got, fallen, unlock_text, defender, scout_text, healed).size()
 
 
 func _draw_swords(at: Vector2i, on: bool) -> void:

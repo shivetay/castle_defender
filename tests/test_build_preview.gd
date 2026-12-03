@@ -231,6 +231,6 @@ func test_confirm_buttons() -> bool:
 		assert_eq(Hud.preview_target_at(ok.get_center(), view, b.x, b.y, frame), Hud.Target.CONFIRM, "Buduj")
 		assert_eq(Hud.preview_target_at(no.get_center(), view, b.x, b.y, frame), Hud.Target.DISCARD, "Anuluj")
 		for i in Hud.column_targets(true, false, true).size():
-			assert_true(not ok.intersects(Hud.column_rect(b.y, i)), "z dala od kolumny trybu budowy")
+			assert_true(not ok.intersects(Hud.mode_column_rect(b.y, i)), "z dala od kolumny trybu budowy")
 	assert_true(PixelFont.text_width(Hud.CONFIRM_LABEL) <= Hud.BUTTON_SIZE.x - 2, "napis Buduj mieści się")
 	return true

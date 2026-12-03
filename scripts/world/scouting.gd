@@ -120,17 +120,18 @@ static func card_text(mark: int, percent: int) -> String:
 	return "Bez zwiadu"
 
 
-## Napis na ekranie planu (#576): co odsłonił zwiad (`intel`) według raportu `rep` na ten cel (może
-## być null). O mgle decyduje intel, bo to on rysuje odsłonięty fragment; raport podaje tylko procent.
-static func plan_note(intel: ScoutIntel, rep: Report) -> String:
+
+
+## Krótka linia zwiadu na karcie generała (#673), z tych samych danych co plan_short, np. „Zwiad 35%”.
+static func plan_short(intel: ScoutIntel, rep: Report) -> String:
 	if intel == null or intel.is_empty():
-		return "Zwiad bez danych: zamek we mgle" if rep != null else "Bez zwiadu: zamek we mgle"
+		return "Zwiad nieudany" if rep != null else "Bez zwiadu"
 	if rep != null and rep.has_intel():
-		return "Zwiad: odsłonięte %d%% zamku" % rep.percent
-	return "Zwiad: odsłonięty fragment zamku"
+		return "Zwiad %d%%" % rep.percent
+	return "Zwiad: część"
 
 
-## Linia okna wyniku (#576): czy atak szedł ze zwiadem, z tych samych danych co plan_note.
+## Linia okna wyniku (#576): czy atak szedł ze zwiadem, z tych samych danych co plan_short.
 static func result_note(intel: ScoutIntel, rep: Report) -> String:
 	if intel == null or intel.is_empty():
 		return "Atak bez zwiadu"

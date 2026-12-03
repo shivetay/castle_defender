@@ -14,8 +14,8 @@ enum Target { NONE = -1, PLAY, GOOGLE, DISCORD }
 
 const PLAY_LABEL := "Graj"
 const BUTTON_SIZE := Vector2(80, 14)
-## Ikony pod „Graj” mają rozmiar przycisków z ikoną w HUD.
-const ICON_SIZE := Hud.ICON_BUTTON_SIZE
+## Ikony Google i Discord pod „Graj” (#657): własny rozmiar, niezależny od kolumny HUD-u (#673).
+const ICON_SIZE := Vector2(18, 16)
 const GAP := 8
 const ROW_GAP := 4
 ## Górna krawędź „Graj” tyle pikseli nad dolną krawędzią; rząd ikon kończy się 14 px nad nią
@@ -126,7 +126,7 @@ func _draw() -> void:
 	if account_linked:
 		var g := rects[1]
 		var mark := Rect2(g.end.x - 6, g.position.y - 1, 7, 7)
-		draw_rect(mark, Color(Palette.SHADOW, 0.85))
+		draw_rect(mark, Color(Palette.SHADOW, PixelUi.DIM_CARD))
 		BrandIcons.draw(self, mark.position + Vector2(1, 1), BrandIcons.Icon.CHECK)
 	if not hint.is_empty():
 		PixelFont.draw_centered(self, Rect2(0, rects[0].position.y - 11, view.x, 10), hint, Palette.INK, true)
