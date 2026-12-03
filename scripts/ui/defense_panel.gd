@@ -25,7 +25,8 @@ signal back_requested
 ## Historia (#29, #328): lista ostatnich obron.
 signal replays_requested
 
-enum Target { NONE = -1, CLEAR, BACK, TASK, TOWERS, TRAPS, CREW, REPLAYS, COMMANDER, MORE = 50, SQUAD = 100 }
+## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
+enum Target { NONE = -1, CLEAR, BACK, TASK, TOWERS, TRAPS, CREW, REPLAYS, COMMANDER, PANEL = 40, MORE = 50, SQUAD = 100 }
 const COLUMN: Array[int] = [Target.TASK, Target.TOWERS, Target.TRAPS, Target.CLEAR, Target.REPLAYS, Target.BACK]
 const LABELS: Array[String] = ["Zadanie", "Wieże", "Pułapki", "Zdejmij", "Historia", "Gotowe"]
 ## Przycisk komendanta (#31) w lewym górnym rogu (AttackPanel.general_rect), poza trybem pułapek.
@@ -43,6 +44,14 @@ const WALL_HINT := "Obrona murów: dotknij wału lub palisady"
 const WALL_HINT_RANGED := "Obrona murów: dotknij muru, wieży lub kopca"
 const SQUAD_TILE := AttackPanel.SQUAD_TILE
 const INFO_H := AttackPanel.INFO_H
+## Dolny panel w ramce epoki (#673): opis i kafelki oddziałów albo pułapek. Ramka wystaje PANEL_OUT px
+## poza treść, a nad opisem zostaje PANEL_TOP px.
+const PANEL_OUT := 4
+const PANEL_TOP := 2
+## Napis kafelka: wcięcie od lewej ramki (znak pułapki albo kłódka) i odstęp nazwy od niego.
+const TILE_IN := 4
+## Odstępy w linii opisu pułapki: nazwa, rząd kosztu i stan po prawej.
+const TRAP_GAP := 6
 
 var plan: DefensePlan
 ## Generałowie gracza (#31) do wyboru komendanta; ustawia je main.gd.
@@ -129,6 +138,12 @@ static func tile_rect(view: Vector2, left: float, slot: int) -> Rect2:
 	return AttackPanel.squad_rect(view, left, slot)
 
 
+## Dolny panel (#673): od opisu nad kafelkami do paska komunikatu, na całą szerokość treści.
+static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
+	var top := AttackPanel.info_rect(view, left, right).position.y - PixelUi.PANEL_BORDER - PANEL_TOP
+	return Rect2(left - PANEL_OUT, top, right - left + 2 * PANEL_OUT, view.y - Hud.BAR_H - top)
+
+
 ## Cel pod punktem: przycisk kolumny, Dalej, oddział (SQUAD + indeks) albo NONE.
 static func column(traps_shown: bool) -> Array[int]:
 	return TRAP_COLUMN if traps_shown else COLUMN
@@ -154,6 +169,8 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 			return Target.SQUAD + shown[slot]
 	if count > fit and tile_rect(view, left, shown.size()).has_point(p):
 		return Target.MORE
+	if panel_rect(view, left, right).has_point(p):
+		return Target.PANEL
 	return Target.NONE
 
 
@@ -364,9 +381,10 @@ func tap_trap(grid: BuildGrid, cell: Vector2i) -> String:
 	return "Postawiono: %s (%d/%d)" % [TrapConfig.NAMES[trap_kind], plan.traps.size(), limit]
 
 
-## Opis wybranej pułapki na pasku nad kafelkami: [nazwa i koszt; zajęte miejsca albo czego brakuje].
+## Opis wybranej pułapki na pasku nad kafelkami: [nazwa; zajęte miejsca albo „zablokowana”]. Koszt rysuje
+## _draw_traps_bar jako rząd „masz/trzeba”.
 func trap_describe() -> Array[String]:
-	var left := "%s: %s" % [TrapConfig.NAMES[trap_kind], TrapConfig.cost_text(trap_kind)]
+	var left: String = TrapConfig.NAMES[trap_kind]
 	var problem := TrapConfig.requirement_problem(trap_kind, castle, research, age) if castle != null else ""
 	var right := "%d/%d" % [plan.traps.size(), TrapConfig.limit(castle.manor_level() if castle != null else 1)]
 	return [left, "zablokowana" if not problem.is_empty() else right]
@@ -430,7 +448,7 @@ func _input(event: InputEvent) -> void:
 	if was == Target.NONE:
 		return
 	get_viewport().set_input_as_handled()
-	if t == was:
+	if t == was and was != Target.PANEL:
 		SoundFx.click()
 		activate(was)
 
@@ -509,17 +527,19 @@ func _draw() -> void:
 	var labels := column_labels(trap_mode)
 	for i in col.size():
 		Hud.paint_button(self, Hud.column_rect(content_right, i), labels[i], _pressed == col[i], false)
+	if not trap_mode:
+		Hud.paint_button(self, AttackPanel.general_rect(content_left), commander_label(plan, generals),
+				_pressed == Target.COMMANDER, false)
+	if not trap_mode and squads.is_empty():
+		return
+	PixelUi.panel(self, panel_rect(view, content_left, content_right), PixelUi.theme_age)
 	if trap_mode:
 		_draw_traps_bar(view)
 		return
-	Hud.paint_button(self, AttackPanel.general_rect(content_left), commander_label(plan, generals),
-			_pressed == Target.COMMANDER, false)
-	if not squads.is_empty():
-		var info := AttackPanel.info_rect(view, content_left, content_right)
-		draw_rect(info, Color(Palette.SHADOW, PixelUi.DIM_BAR))
-		var text := describe(selected)
-		PixelFont.draw_text(self, info.position + Vector2(2, 1), text[0], Palette.INK)
-		PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1, text[1], Palette.THATCH[2])
+	var info := AttackPanel.info_rect(view, content_left, content_right)
+	var text := describe(selected)
+	PixelFont.draw_text(self, info.position + Vector2(2, 1), text[0], Palette.INK)
+	PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1, text[1], Palette.THATCH[2])
 	var fit := tiles_fit(content_left, content_right)
 	var shown := visible_squads(squads.size(), fit, first)
 	for slot in shown.size():
@@ -528,38 +548,66 @@ func _draw() -> void:
 		Hud.paint_button(self, tile_rect(view, content_left, shown.size()), MORE_LABEL, _pressed == Target.MORE, false)
 
 
-## Pasek pułapek: opis wybranej i kafelek każdego rodzaju (zablokowane przygaszone).
+## Koszt pułapki `kind` jako pozycje rzędu „masz/trzeba” (RecruitPanel.draw_requirements, #673).
+static func trap_items(kind: int, e: Economy, g: Goods) -> Array:
+	var cost: Array[int] = []
+	cost.assign(TrapConfig.COST[kind])
+	var out := RecruitPanel.resource_items(cost, e.amounts if e != null else [] as Array[int])
+	var goods_cost: Dictionary = TrapConfig.GOODS_COST[kind]
+	for good: int in goods_cost:
+		out.append([false, good, g.amounts[good] if g != null and good < g.amounts.size() else 0, int(goods_cost[good])])
+	return out
+
+
+func trap_locked(kind: int) -> bool:
+	return castle != null and not TrapConfig.requirement_problem(kind, castle, research, age).is_empty()
+
+
+## Pasek pułapek: nazwa wybranej, jej koszt „masz/trzeba” z ikonami, stan po prawej i kafelek każdego
+## rodzaju w ramce epoki; zablokowany ma kłódkę zamiast znaku pułapki.
 func _draw_traps_bar(view: Vector2) -> void:
 	var info := AttackPanel.info_rect(view, content_left, content_right)
-	draw_rect(info, Color(Palette.SHADOW, PixelUi.DIM_BAR))
 	var text := trap_describe()
-	var right_w := PixelFont.text_width(text[1]) + 6
-	PixelFont.draw_text(self, info.position + Vector2(2, 1), ResearchPanel.fit_text(text[0], int(info.size.x - right_w - 4)),
-			Palette.INK)
-	PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1, text[1], Palette.THATCH[2])
+	var at := info.position + Vector2(2, 1)
+	var right := info.end.x - 2
+	PixelFont.draw_text(self, at, text[0], Palette.INK)
+	PixelFont.draw_right(self, right, at.y, text[1], Palette.THATCH[2])
+	var cost_at := Vector2(at.x + PixelFont.text_width(text[0]) + TRAP_GAP, at.y)
+	RecruitPanel.draw_requirements(self, cost_at, right - PixelFont.text_width(text[1]) - TRAP_GAP,
+			trap_items(trap_kind, economy, goods))
 	for k in TrapConfig.count():
 		var r := tile_rect(view, content_left, k)
-		Hud.paint_button(self, r, "", _pressed == Target.SQUAD + k or trap_kind == k, false)
-		if trap_kind == k:
-			CastleView.draw_frame(self, Rect2i(r), Palette.INK)
-		var locked := castle != null and not TrapConfig.requirement_problem(k, castle, research, age).is_empty()
-		var col: Color = Palette.WOOD[0] if locked else Palette.INK
-		PixelFont.draw_text(self, r.position + Vector2(3, 3), TrapConfig.GLYPHS[k], Palette.THATCH[2] if not locked else col)
-		PixelFont.draw_text(self, r.position + Vector2(10, 3), TrapConfig.SHORT_NAMES[k], col)
+		var active := _pressed == Target.SQUAD + k or trap_kind == k
+		var locked := trap_locked(k)
+		PixelUi.frame(self, r, PixelUi.theme_age, active, locked and not active)
+		var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
+		var mark_x := r.position.x + TILE_IN
+		if locked:
+			PixelIcons.draw_lock(self, Vector2(mark_x, r.position.y + floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)))
+		else:
+			PixelFont.draw_text(self, Vector2(mark_x, text_y), TrapConfig.GLYPHS[k], Palette.THATCH[2])
+		var name_left := mark_x + PixelIcons.RES_SIZE + 1
+		var name: String = TrapConfig.SHORT_NAMES[k]
+		var name_x := maxf(name_left, name_left + floorf((r.end.x - TILE_IN - name_left - PixelFont.text_width(name)) / 2.0))
+		PixelFont.draw_text(self, Vector2(name_x, text_y), name, Palette.WOOD[2] if locked and not active else Palette.INK)
 
 
+## Kafelek oddziału w ramce epoki: znak klasy, numer×liczba wyśrodkowane obok, zielony znacznik zadania.
 func _draw_tile(r: Rect2, i: int) -> void:
 	var sq: Array = squads[i]
-	Hud.paint_button(self, r, "", _pressed == Target.SQUAD + i or selected == i, false)
-	if selected == i:
-		CastleView.draw_frame(self, Rect2i(r), Palette.INK)
+	PixelUi.frame(self, r, PixelUi.theme_age, _pressed == Target.SQUAD + i or selected == i)
 	var unit := int(sq[0])
-	var at := r.position + Vector2(3, 5)
+	var mark_x := r.position.x + TILE_IN
+	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
 	if PixelIcons.unit_region(unit).has_area():
-		PixelIcons.draw_unit_badge(self, at, unit)
+		PixelIcons.draw_unit_badge(self, Vector2(mark_x, r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)), unit)
 	else:
-		PixelFont.draw_text(self, at - Vector2(0, 2), UnitTypes.SHORT_NAMES[unit].left(1), Palette.INK)
-	PixelFont.draw_text(self, r.position + Vector2(10, 3), "%d×%d" % [i + 1, int(sq[1])], Palette.INK)
+		PixelFont.draw_text(self, Vector2(mark_x, text_y), UnitTypes.SHORT_NAMES[unit].left(1), Palette.INK)
+	var label := "%d×%d" % [i + 1, int(sq[1])]
+	var name_left := mark_x + PixelIcons.SIZE + 1
+	var name_right := r.end.x - TILE_IN - 3
+	PixelFont.draw_text(self, Vector2(maxf(name_left, name_left + floorf((name_right - name_left - PixelFont.text_width(label)) / 2.0)),
+			text_y), label, Palette.INK)
 	if plan.post_for(ids[i]) != DefensePlan.NO_POST:
 		# znacznik: oddział ma zadanie z miejscem
-		draw_rect(Rect2(r.end.x - 5, r.position.y + 3, 2, 2), Palette.VALID)
+		draw_rect(Rect2(r.end.x - TILE_IN - 2, r.position.y + floorf((r.size.y - 2) / 2.0), 2, 2), Palette.VALID)
