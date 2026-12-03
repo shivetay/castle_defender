@@ -94,15 +94,23 @@ func test_claim_response() -> bool:
 
 func test_panel_layout_fits_screen() -> bool:
 	for view: Vector2 in [Vector2(320, 180), Vector2(400, 180)]:
-		var back := MailPanel.close_rect(view, true)
+		var close := MailPanel.close_rect(view)
+		var back := MailPanel.back_rect(view)
 		var claim := MailPanel.claim_rect(view)
-		assert_true(not back.intersects(claim), "Wróć i Odbierz obok siebie")
-		assert_true(back.position.x >= 12 and claim.end.x <= view.x - 12, "przyciski z dala od krawędzi")
-		assert_true(claim.end.y <= Hud.backdrop_rect(view).end.y, "przyciski nad dolnym paskiem")
+		var box := MailPanel.box_rect(view)
+		for r: Rect2 in [close, back, claim]:
+			assert_true(box.encloses(r), "przycisk %s w okienku" % r)
+			assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku co najmniej 12×12")
+		assert_true(not back.intersects(close) and not claim.intersects(close), "Wróć, Zamknij i Odbierz osobno")
+		assert_true(box.position.x >= 12 and box.end.x <= view.x - 12, "okienko z dala od krawędzi")
+		assert_true(box.end.y <= Hud.backdrop_rect(view).end.y, "okienko nad dolnym paskiem")
 		assert_true(MailPanel.row_rect(view, 0).size.y >= 12, "wiersz co najmniej 12 px")
+		assert_true(MailPanel.row_rect(view, 0).position.y >= close.end.y, "lista pod Zamknij")
 		var rows := MailPanel.visible_rows(view.y)
 		assert_true(rows >= 6, "co najmniej 6 wiadomości naraz")
-		assert_true(MailPanel.row_rect(view, rows - 1).end.y <= MailPanel.list_bottom(view), "ostatni wiersz nad Zamknij")
+		assert_true(MailPanel.row_rect(view, rows - 1).end.y <= MailPanel.list_bottom(view), "ostatni wiersz w okienku")
+		assert_true(not MailPanel.row_rect(view, 0, true).intersects(MailPanel.up_rect(view)), "strzałka obok wiersza")
+		assert_true(MailPanel.info_y(view) > MailPanel.LIST_TOP + MailPanel.BODY_LINES * PixelFont.LINE, "nagroda pod treścią")
 		var ruler_box := RulerPanel.box_rect(view, 1, 2)
 		var mail := RulerPanel.mail_rect(ruler_box)
 		assert_true(not mail.intersects(RulerPanel.close_rect(ruler_box)), "Poczta obok Zamknij")
