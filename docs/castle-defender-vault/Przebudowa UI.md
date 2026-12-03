@@ -35,7 +35,8 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #696 | `feat/sklep-w-ramkach-epok` | #695 | sklep w Targu: wstęgi, karty w ramkach, Odbierz w kolorze proporców |
 | #697 | `feat/ikony-sklepu` | #696 | zestaw 10 ikon sklepu 12×12, kolumny `icon`, ikony grup i ofert ([[ADR/0066-ikony-sklepu-z-panelu-admina\|ADR 0066]]) |
 | #698 | `feat/wyprawa-w-ramkach-epok` | #697 | Wyprawa: karty celów, Kampania i przyciski z ikonami |
-| — | `feat/ustawienia-w-ramkach-epok` | #698 | Ustawienia: okienko z ikonami, flagi języków, potwierdzenia jako okienka |
+| #699 | `feat/ustawienia-w-ramkach-epok` | #698 | Ustawienia: okienko z ikonami, flagi języków, potwierdzenia jako okienka |
+| — | `feat/ranking-w-ramkach-epok` | #699 | Ranking: panel z zakładkami, wiersze w ramkach z tarczą, medale |
 
 ## Decyzje po kolei
 
@@ -107,14 +108,22 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - Google („G”) i Discord (pad) mają kształt logo w `INK`, bez kolorów marek (tylko paleta);
   - Zacznij od nowa, wyłączenie samouczka i pytanie o inny zamek na koncie Google to okienka nad Ustawieniami.
 
+- **Ranking** (po Ustawieniach):
+  - lista w panelu epoki;
+  - tytuł („Ranking PvP: Epoka I”) stoi na wstędze przy lewym rogu panelu, bo wyśrodkowana nachodziłaby na zakładki;
+  - Atak, Obrona i PvE to zakładki `PixelUi.tab` na prawym rogu panelu, a na dole zostaje tylko Wróć (strzała);
+  - wiersz to ramka epoki z portretem na tarczy herbowej, a własny wiersz ma kolor proporców i tekst w `INK`;
+  - miejsca 1–3 mają kolory medali (`THATCH[2]`, `STONE[2]`, `WOOD[3]`);
+  - przewijanie: strzałki 12×12 z paskiem między nimi, przeciąganie działa jak wcześniej;
+  - stan wczytywania i pusty ranking stoją na środku listy.
+
 ## Otwarte
 
 - Portret generała w karcie Ataku (miejsce 24×32 czeka).
 - Glify fontu: brak „Ń” i strzałki „→” w `PixelFont`.
-- Ranking w ramkach epoki (odłożony po Ustawieniach).
 - Do sprawdzenia na telefonie: czytelność kreski 1 px przy oddaleniu 0,5×, trafianie w kartę
   generała i w kafelki dolnego panelu.
-- Pozostałe ekrany spoza stosu (np. Ranking, Raport) przechodzą na zestaw w osobnych krokach,
+- Pozostałe ekrany spoza stosu (np. Raport) przechodzą na zestaw w osobnych krokach,
   według skilla `pixel-ui-design`.
 
 Powiązane: [[Interfejs]], [[ADR/0065-pixel-ui-kit-i-ramki-epok|ADR 0065]]
