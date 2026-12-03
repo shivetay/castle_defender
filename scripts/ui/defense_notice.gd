@@ -25,7 +25,7 @@ func _init() -> void:
 
 
 func open(text: String) -> void:
-	lines = PixelFont.wrap(text, int(SIZE.x) - 8)
+	lines = PixelFont.wrap(text, int(SIZE.x) - 2 * PixelUi.PANEL_PAD)
 	_pressed = -1
 	visible = true
 	queue_redraw()
@@ -109,8 +109,9 @@ func _input(event: InputEvent) -> void:
 func _draw() -> void:
 	var view := get_viewport_rect().size
 	var p := panel_rect(view)
-	PixelUi.popup(self, view, p, TITLE)
+	PixelUi.popup(self, view, p, TITLE, PixelIcons.BATTLE_SHIELD)
 	for i in mini(lines.size(), 3):
-		PixelFont.draw_text(self, Vector2(p.position.x + 4, p.position.y + 17 + i * PixelFont.LINE), lines[i], Palette.INK)
+		PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 15 + i * PixelFont.LINE, p.size.x, 10), lines[i],
+				Palette.INK)
 	Hud.paint_button(self, history_rect(view), HISTORY_LABEL, _pressed == HISTORY, false)
 	Hud.paint_button(self, ok_rect(view), OK_LABEL, _pressed == OK, false)

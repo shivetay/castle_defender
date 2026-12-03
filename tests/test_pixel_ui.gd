@@ -102,3 +102,20 @@ func test_theme_age_defaults_to_first_age() -> bool:
 	assert_eq(PixelUi.frame_ramp(PixelUi.theme_age), PixelUi.frame_ramp(0), "epoka I")
 	PixelUi.theme_age = saved
 	return true
+
+
+## Ikony bitwy 12×12 (#673): miecz i tarcza ze znaków legendy; wstęga z ikoną robi na nią miejsce.
+func test_battle_icons_and_ribbon_icon() -> bool:
+	assert_eq(PixelIcons.BATTLE.size(), 2, "miecz i tarcza")
+	for icon: Array in PixelIcons.BATTLE:
+		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
+		for row: String in icon:
+			assert_eq(row.length(), PixelIcons.HUD_MENU_SIZE, "12 kolumn")
+			for ch in row:
+				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w legendzie" % ch)
+	var box := Rect2(50, 60, 220, 60)
+	var plain := PixelUi.ribbon_rect(box, "Atak na zamek", true)
+	var with_icon := PixelUi.ribbon_rect(box, "Atak na zamek", true, PixelIcons.BATTLE_SHIELD)
+	assert_eq(with_icon.size.x, plain.size.x + PixelUi.RIBBON_ICON_W, "miejsce na ikonę")
+	assert_true(absf(with_icon.get_center().x - box.get_center().x) <= 1.0, "nadal wyśrodkowana")
+	return true

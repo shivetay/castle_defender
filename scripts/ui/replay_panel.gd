@@ -191,7 +191,7 @@ func _input(event: InputEvent) -> void:
 func _draw() -> void:
 	var view := get_viewport_rect().size
 	var p := panel_rect(view)
-	PixelUi.popup(self, view, p, TITLE)
+	PixelUi.popup(self, view, p, TITLE, PixelIcons.BATTLE_SHIELD)
 	var status := status_text(state, reports.size())
 	if not status.is_empty():
 		PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 50, p.size.x, 10), status, Palette.INK)

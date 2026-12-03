@@ -43,6 +43,10 @@ const PANEL_BORDER := 3
 ## Wysokość wstęgi z tytułem karty i jej wysunięcie nad górną krawędź panelu.
 const RIBBON_H := 11
 const RIBBON_RISE := 5
+## Miejsce na ikonę przed tytułem na wstędze (ikona 12 px i odstęp).
+const RIBBON_ICON_W := 14
+## Wewnętrzny margines tekstu w panelu w ramce (ramka PANEL_BORDER i 4 px światła).
+const PANEL_PAD := 7
 ## Jasna i ciemna listwa paska u góry i u dołu ekranu.
 const BAR_EDGE := 2
 
@@ -122,19 +126,35 @@ static func panel(ci: CanvasItem, r: Rect2, age: int) -> void:
 
 
 ## Wstęga z tytułem w kolorze proporców epoki, wysunięta nad górną krawędź panelu `owner`: przy jego lewym
-## rogu (karta budynku) albo wyśrodkowana (`centered`, okienka).
-static func ribbon_rect(owner: Rect2, title: String, centered: bool = false) -> Rect2:
-	var w := PixelFont.text_width(title) + 12
+## rogu (karta budynku) albo wyśrodkowana (`centered`, okienka). Z `icon` (PixelIcons.BATTLE) przed tytułem
+## stoi ikona 12×12, wystająca 1 px nad wstęgę.
+static func ribbon_rect(owner: Rect2, title: String, centered: bool = false, icon: int = -1) -> Rect2:
+	var w := PixelFont.text_width(title) + 12 + (RIBBON_ICON_W if icon >= 0 else 0)
 	var x := floorf(owner.position.x + (owner.size.x - w) / 2.0) if centered else owner.position.x + 6
 	return Rect2(x, owner.position.y - RIBBON_RISE, w, RIBBON_H)
 
 
-static func ribbon(ci: CanvasItem, owner: Rect2, title: String, age: int, centered: bool = false) -> void:
-	var r := ribbon_rect(owner, title, centered)
+static func ribbon(ci: CanvasItem, owner: Rect2, title: String, age: int, centered: bool = false,
+		icon: int = -1) -> void:
+	var r := ribbon_rect(owner, title, centered, icon)
 	ci.draw_rect(r, Palette.SHADOW)
 	ci.draw_rect(r.grow(-1), Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)])
 	ci.draw_rect(Rect2(r.position.x + 1, r.end.y - 2, r.size.x - 2, 1), Color(Palette.SHADOW, DIM))
-	PixelFont.draw_text(ci, r.position + Vector2(6, 1), title, Palette.INK, true)
+	var text_x := 6.0
+	if icon >= 0:
+		PixelIcons.draw_battle(ci, r.position + Vector2(3, -1), icon)
+		text_x += RIBBON_ICON_W
+	PixelFont.draw_text(ci, r.position + Vector2(text_x, 1), title, Palette.INK, true)
+
+
+## Tytuł `title` w kolorze `col` wyśrodkowany w `r`, z ikoną `icon` (PixelIcons.BATTLE) po obu stronach.
+static func title_with_icons(ci: CanvasItem, r: Rect2, title: String, col: Color, icon: int) -> void:
+	PixelFont.draw_centered(ci, r, title, col, true)
+	var half := floorf(PixelFont.text_width(title) / 2.0)
+	var cx := floorf(r.get_center().x)
+	var y := floorf(r.get_center().y - PixelIcons.HUD_MENU_SIZE / 2.0)
+	PixelIcons.draw_battle(ci, Vector2(cx - half - 4 - PixelIcons.HUD_MENU_SIZE, y), icon)
+	PixelIcons.draw_battle(ci, Vector2(cx + half + 4, y), icon)
 
 
 ## Pasek u góry (`top`) albo u dołu ekranu: przyciemnienie DIM_BAR z listwą epoki od strony mapy.
@@ -205,12 +225,12 @@ static func arrow(ci: CanvasItem, r: Rect2, dir: Vector2i, col: Color) -> void:
 
 
 ## Wyskakujące okienko: przyciemniona mapa i panel `box` w ramce epoki motywu, a z `title` wyśrodkowana
-## wstęga z tytułem na górnej krawędzi.
-static func popup(ci: CanvasItem, view: Vector2, box: Rect2, title: String = "") -> void:
+## wstęga z tytułem (i ikoną `icon` z PixelIcons.BATTLE) na górnej krawędzi.
+static func popup(ci: CanvasItem, view: Vector2, box: Rect2, title: String = "", icon: int = -1) -> void:
 	dim(ci, Rect2(Vector2.ZERO, view), DIM_BACKDROP)
 	panel(ci, box, theme_age)
 	if not title.is_empty():
-		ribbon(ci, box, title, theme_age, true)
+		ribbon(ci, box, title, theme_age, true, icon)
 
 
 ## Tło ekranu na całą mapę (Badania, Wojsko, Kolejka, Ustawienia…): przyciemnienie DIM_PANEL i przygaszona

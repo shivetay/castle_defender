@@ -141,8 +141,9 @@ func _draw() -> void:
 	var p := panel_rect(view)
 	PixelUi.popup(self, view, p)
 	var good := result.won != defender
-	PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 5, p.size.x, 10),
-			title(result, defender), Palette.THATCH[2] if good else Palette.ACCENT)
+	# miecz po stronie atakującego, tarcza po stronie obrońcy (#673)
+	PixelUi.title_with_icons(self, Rect2(p.position.x, p.position.y + 5, p.size.x, 10), title(result, defender),
+			Palette.THATCH[2] if good else Palette.ACCENT, PixelIcons.BATTLE_SHIELD if defender else PixelIcons.BATTLE_SWORD)
 	var icons_w := 3 * SWORDS_W + 2 * SWORDS_GAP
 	var x0 := int(p.get_center().x) - icons_w / 2
 	for i in 3:

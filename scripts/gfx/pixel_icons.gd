@@ -153,6 +153,16 @@ const HUD_MENU: Array = [
 	 "xEEe....eeex", "xxEee..eeexx", "..xeeeeeex..", ".xexeeeexex.", "..x.xeex.x..", "....xxxx...."],
 ]
 
+## Ikony 12×12 okienek bitwy (#673): miecz (atak) i tarcza (obrona), w stylu HUD_MENU.
+const BATTLE_SWORD := 0
+const BATTLE_SHIELD := 1
+const BATTLE: Array = [
+	[".........xx.", "........xfix", ".......xfEex", "......xfEex.", ".....xfEex..", ".x..xfEex...",
+	 ".xlxfEex....", "..xlwex.....", "..xmlx......", ".xmxxlx.....", "xTx..xx.....", ".x.........."],
+	[".xxxxxxxxxx.", "xfEEEEEEEEex", "xElwwaawwmex", "xElwwaawwmex", "xEaaaaaaaaex", "xEwwwaawwmex",
+	 ".xEwwaawmex.", ".xEwwaawmex.", "..xEwaamex..", "...xEaaex...", "....xeex....", ".....xx....."],
+]
+
 ## Wóz z workami 7×7 (#577): pakiet zasobów w sklepie w Targu (worki, skrzynia wozu, dwa koła).
 const WAGON: Array = ["..Tt...", ".TTtTt.", "lwwwwwm", "mwwwwwk", ".kkkkk.", "kik.kik", ".k...k."]
 
@@ -161,6 +171,7 @@ static var _wagon_atlas: ImageTexture
 static var _class_atlas: ImageTexture
 static var _menu_atlas: ImageTexture
 static var _hud_menu_atlas: ImageTexture
+static var _battle_atlas: ImageTexture
 static var _goods_atlas: ImageTexture
 static var _scroll_atlas: ImageTexture
 
@@ -266,6 +277,14 @@ static func draw_hud_menu(ci: CanvasItem, pos: Vector2, i: int) -> void:
 	if _hud_menu_atlas == null:
 		_hud_menu_atlas = ImageTexture.create_from_image(make_atlas(HUD_MENU, HUD_MENU_SIZE))
 	ci.draw_texture_rect_region(_hud_menu_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
+			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
+
+
+## Rysuje ikonę `i` z BATTLE (12×12, BATTLE_SWORD albo BATTLE_SHIELD) lewym górnym rogiem w `pos`.
+static func draw_battle(ci: CanvasItem, pos: Vector2, i: int) -> void:
+	if _battle_atlas == null:
+		_battle_atlas = ImageTexture.create_from_image(make_atlas(BATTLE, HUD_MENU_SIZE))
+	ci.draw_texture_rect_region(_battle_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
 			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
 
 
