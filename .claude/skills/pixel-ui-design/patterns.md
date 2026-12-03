@@ -20,6 +20,7 @@ their own age field; `main.gd` sets it with `Hud.age`).
 | Arrow button | `framed_arrow_button` | build preview nudges |
 | Tab on a panel | `tab` | active joins the panel by `TAB_JOIN`, inactive sits `TAB_DROP` lower |
 | Panel / card body | `panel(ci, r, age, active)` | border `PANEL_BORDER` (3 px), text inset `PANEL_PAD`; `active` = chosen card (light fill, `INK` outline and text) |
+| Close cross | `close_cross(ci, r)` | 7×7 `INK` X on a corner button (ruler, Settings) |
 | Pixel mark | `mark(ci, at, rows, col)` | 3-row string marks (`ResearchPanel.CHECK_MARK`), e.g. tick on a beaten bot castle |
 | Title | `ribbon(ci, owner, title, age, centered, icon)` | rises `RIBBON_RISE` above the panel; measure with `ribbon_rect` |
 | Popup | `popup(ci, view, box, title, icon)` | backdrop + panel + ribbon |
@@ -44,6 +45,8 @@ atlas `ImageTexture` (`make_atlas(icons, size)`, cached in a static var) and bli
 | `GOODS` | 7×7 | `draw_good` |
 | `MENU` | 7×7 | `draw_menu` (inline strength icons, `AttackPanel.ARMY_ICON`) |
 | `HUD_MENU` | 12×12 | `draw_hud_menu` (right column) |
+| `SETTINGS` | 12×12 | `draw_settings` (horn on/off, tutorial, bell, Google G and Discord pad in `INK`, reset, bug, reports) |
+| `FLAGS` | 10×8 | `draw_flag` (PL, EN; own atlas because the cell is not square) |
 | `ACTION` | 12×12 | `draw_action` (button icons: scout eye, plan shield+sword, back arrow) |
 | `BATTLE`, `WAGON`, `SCROLL`, `HOURGLASS`, `LOCK` | 5–7 | one `draw_*` each |
 | `TRAPS` | 6×6 | `draw_trap` (map, fits an 8 px cell with a 1 px frame) |

@@ -23,7 +23,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `push_prompt.gd` | Okienko zgody na powiadomienia przy Wyprawie: Tak / Nie teraz (#30) |
 | `defense_notice.gd` | Okienko o nowych atakach po połączeniu: Historia / OK (#328) |
 | `info_popup.gd` / `info_text.gd` | Karty info i teksty |
-| `settings_panel.gd` | Ustawienia (m.in. tryb offline) |
+| `settings_panel.gd` | Ustawienia w okienku epoki z ikonami: język (flagi), dźwięk, samouczek, powiadomienia, konto Google, Discord, Zacznij od nowa; potwierdzenia jako okienka (#177, #673) |
 | `onboarding_panel.gd` | Pierwsze uruchomienie: imię gracza, nazwa zamku, domyślny władca (#228) |
 | `tutorial_hints.gd` / `tutorial_prompt.gd` | Mini-samouczek: podświetlenie kolejnego dotknięcia i pytanie o wyłączenie (#251) |
 | `sync_curtain.gd` / `sync_loader_panel.gd` | Zasłona ładowania przy synchronizacji z serwerem: każdy start z serwerem i przywracanie zamku, bez migania (#316, #502) |

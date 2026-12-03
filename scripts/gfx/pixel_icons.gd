@@ -194,6 +194,49 @@ const ACTION: Array = [
 	 "kTyTTLaTayTk", "kTyTLTTaTyTk", "kTyLTTaTayTk", "kTykkkkkkyTk", ".kk......kk.", "............"],
 ]
 
+## Ikony 12×12 Ustawień (#673), w stylu HUD_MENU, w kolejności SETTINGS_*: dźwięk wł. (róg z falami), dźwięk
+## wył. (róg z czerwonym krzyżykiem), samouczek (zwój z „?”), powiadomienia (dzwon), konto Google (kształt „G”)
+## i Discord (kształt pada), oba w INK bez kolorów marek (paleta), Zacznij od nowa (odwrócona klepsydra), zgłoś
+## błąd (zwój z czerwonym „!”) i raporty błędów (zwój z wierszami).
+const SETTINGS_SOUND_ON := 0
+const SETTINGS_SOUND_OFF := 1
+const SETTINGS_TUTORIAL := 2
+const SETTINGS_NOTIFY := 3
+const SETTINGS_GOOGLE := 4
+const SETTINGS_DISCORD := 5
+const SETTINGS_RESET := 6
+const SETTINGS_BUG := 7
+const SETTINGS_REPORTS := 8
+const SETTINGS: Array = [
+	["............", "..........i.", "......kkk..i", "kk..kkTTTk.i", "kTkkTTTttki.", ".kTTTttttk.i",
+	 "..kktttyyk.i", "....kkyyyk.i", "......kkk.i.", "..........i.", "............", "............"],
+	["............", "............", "......kkk...", "kk..kkTTTk..", "kTkkTTTttk..", ".kTTTttttkxx",
+	 "..kktttyyxax", "....kkyyyxxa", "......kkk.ax", ".........axa", "..........x.", "............"],
+	["............", ".kkkkkkkkkk.", "kTkTTTTTTTyk", "kTkTkkkkTTyk", ".kkTTTTkTTk.", "..kTTTkkTTk.",
+	 "..kTTTkTTTk.", "..kTTTTTTTk.", "..kTTTkTTTk.", ".kkkkkkkkkkk", "kTTTTTTTTTyk", ".kkkkkkkkkk."],
+	[".....kk.....", "....kTtk....", "...kTTtyk...", "..kTTttyyk..", "..kTTttyyk..", "..kTttttyk..",
+	 ".kTTttttyyk.", ".kTTttttyyk.", "kTTTtttttyyk", "kkkkkkkkkkkk", ".....kyk....", "......k....."],
+	["............", "....xxxx....", "..xxiiiixx..", ".xiixxxxiix.", ".xix....xx..", "xiix.xxxxxx.",
+	 "xiix.xiiiix.", ".xix.xxxiix.", ".xiixxxxiix.", "..xxiiiixx..", "....xxxx....", "............"],
+	["............", "..xx....xx..", ".xiixxxxiix.", ".xiiiiiiiix.", "xiiiiiiiiiix", "xiixxiixxiix",
+	 "xiixxiixxiix", "xiiiiiiiiiix", "xiiixiixiiix", ".xiix..xiix.", "..xx....xx..", "............"],
+	["kkkkkkkkkkkk", "kwwwwwwwwwmk", ".xLTTTTttsx.", ".xL..Tt..sx.", "..xL..t.sx..", "...xL.tsx...",
+	 "...xLTtsx...", "..xLTTTtsx..", ".xLTTTTTtsx.", ".xLiLLLLLsx.", "kwwwwwwwwwmk", "kllllllllllk"],
+	["............", ".kkkkkkkkkk.", "kTkTTTTTTTyk", "kTkTTaaTTTyk", ".kkTTaaTTTk.", "..kTTaaTTTk.",
+	 "..kTTaaTTTk.", "..kTTTTTTTk.", "..kTTaaTTTk.", ".kkkkkkkkkkk", "kTTTTTTTTTyk", ".kkkkkkkkkk."],
+	["............", ".kkkkkkkkkk.", "kTkTTTTTTTyk", "kTkTkkkkkTyk", ".kkTTTTTTTk.", "..kTkkkkkTk.",
+	 "..kTTTTTTTk.", "..kTkkkkTTk.", "..kTTTTTTTk.", ".kkkkkkkkkkk", "kTTTTTTTTTyk", ".kkkkkkkkkk."],
+]
+
+## Flagi języków 10×8 (#673) w kolejności SettingsPanel.LANGUAGES: Polska (biel i czerwień), angielski
+## (uproszczony Union Jack z WATER, INK i ACCENT).
+const FLAG_W := 10
+const FLAG_H := 8
+const FLAGS: Array = [
+	["xxxxxxxxxx", "xiiiiiiiix", "xiiiiiiiix", "xiiiiiiiix", "xaaaaaaaax", "xaaaaaaaax", "xaaaaaaaax", "xxxxxxxxxx"],
+	["xxxxxxxxxx", "xaSSiaiSax", "xSaSiaiaSx", "xiiiiaiiix", "xaaaaaaaax", "xSaSiaiaSx", "xaSSiaiSax", "xxxxxxxxxx"],
+]
+
 ## Ikony sklepu w Targu 12×12 (#673), w stylu HUD_MENU: obrys SHADOW, 3–4 tony materiału, światło z lewej
 ## góry, jasny błysk INK. Kolejność jak SHOP_ICON_KEYS; klucz zapisuje panel admina w kolumnie `icon` grup
 ## i ofert (migracja shop_icons, CHECK na tę samą listę).
@@ -256,6 +299,8 @@ static var _lock_atlas: ImageTexture
 static var _trap_atlas: ImageTexture
 static var _shop_atlas: ImageTexture
 static var _action_atlas: ImageTexture
+static var _settings_atlas: ImageTexture
+static var _flag_atlas: ImageTexture
 
 
 ## Obraz atlasu: ikony obok siebie, każda w kratce size×size (domyślnie surowce 7×7).
@@ -373,6 +418,36 @@ static func draw_action(ci: CanvasItem, pos: Vector2, i: int, modulate: Color = 
 		_action_atlas = ImageTexture.create_from_image(make_atlas(ACTION, HUD_MENU_SIZE))
 	ci.draw_texture_rect_region(_action_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
 			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE), modulate)
+
+
+## Rysuje ikonę `i` z SETTINGS (12×12, SETTINGS_*) lewym górnym rogiem w `pos`.
+static func draw_settings(ci: CanvasItem, pos: Vector2, i: int) -> void:
+	if _settings_atlas == null:
+		_settings_atlas = ImageTexture.create_from_image(make_atlas(SETTINGS, HUD_MENU_SIZE))
+	ci.draw_texture_rect_region(_settings_atlas, Rect2(pos.floor(), Vector2(HUD_MENU_SIZE, HUD_MENU_SIZE)),
+			Rect2(i * HUD_MENU_SIZE, 0, HUD_MENU_SIZE, HUD_MENU_SIZE))
+
+
+## Rysuje flagę języka `i` (FLAG_W×FLAG_H) lewym górnym rogiem w `pos`; `modulate` przygasza niewybraną.
+static func draw_flag(ci: CanvasItem, pos: Vector2, i: int, modulate: Color = Color.WHITE) -> void:
+	if _flag_atlas == null:
+		_flag_atlas = ImageTexture.create_from_image(_make_flag_atlas())
+	ci.draw_texture_rect_region(_flag_atlas, Rect2(pos.floor(), Vector2(FLAG_W, FLAG_H)),
+			Rect2(i * FLAG_W, 0, FLAG_W, FLAG_H), modulate)
+
+
+## Atlas flag: make_atlas zakłada kwadratowe kratki, a flaga ma FLAG_W×FLAG_H.
+static func _make_flag_atlas() -> Image:
+	var img := Image.create(FLAG_W * FLAGS.size(), FLAG_H, false, Image.FORMAT_RGBA8)
+	for i in FLAGS.size():
+		var rows: Array = FLAGS[i]
+		for y in FLAG_H:
+			var row: String = rows[y]
+			for x in FLAG_W:
+				var ch := row[x]
+				if ch != ".":
+					img.set_pixel(i * FLAG_W + x, y, LEGEND[ch] as Color)
+	return img
 
 
 ## Indeks ikony sklepu o kluczu `key` albo -1 (pusty albo nieznany klucz: karta rysuje ikonę domyślną).

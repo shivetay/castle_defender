@@ -34,7 +34,8 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #695 | `feat/wladca-w-ramkach-epok` | `main` | widok władcy jako okienko w ramce epoki (po scaleniu stosu) |
 | #696 | `feat/sklep-w-ramkach-epok` | #695 | sklep w Targu: wstęgi, karty w ramkach, Odbierz w kolorze proporców |
 | #697 | `feat/ikony-sklepu` | #696 | zestaw 10 ikon sklepu 12×12, kolumny `icon`, ikony grup i ofert ([[ADR/0066-ikony-sklepu-z-panelu-admina\|ADR 0066]]) |
-| — | `feat/wyprawa-w-ramkach-epok` | #697 | Wyprawa: karty celów i siatka zamków-botów w ramkach epoki |
+| #698 | `feat/wyprawa-w-ramkach-epok` | #697 | Wyprawa: karty celów, Kampania i przyciski z ikonami |
+| — | `feat/ustawienia-w-ramkach-epok` | #698 | Ustawienia: okienko z ikonami, flagi języków, potwierdzenia jako okienka |
 
 ## Decyzje po kolei
 
@@ -96,10 +97,21 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - zakładki epok (`PixelUi.tab`) stoją na prawym rogu panelu. Wyższych epok nadal nie widać (ADR 0052), więc kłódek na zakładkach nie ma;
   - zdobyty zamek ma ptaszek (`PixelUi.mark`), a zablokowany jest ciemny z kłódką.
 
+- **Ustawienia** (po Wyprawie):
+  - okienko w ramce epoki (`PixelUi.panel` z wstęgą), Zamknij (X, `PixelUi.close_cross`) w prawym górnym rogu,
+    a na podekranach (Powiadomienia, Konto Google, Zgłoś błąd) Wróć jako strzała w lewym;
+  - główny ekran ma dwie kolumny przycisków 120×16 z ikoną 12×12 (`PixelIcons.SETTINGS`), a Zacznij od nowa stoi
+    osobno na dole drugiej kolumny, z czerwonym napisem;
+  - przełączniki mają lampkę zamiast „wł./wył.”, a dźwięk zmienia też ikonę (róg z falami albo z krzyżykiem);
+  - Język to flagi PL i EN (`PixelIcons.FLAGS`), wybrana jest w obrysie;
+  - Google („G”) i Discord (pad) mają kształt logo w `INK`, bez kolorów marek (tylko paleta);
+  - Zacznij od nowa, wyłączenie samouczka i pytanie o inny zamek na koncie Google to okienka nad Ustawieniami.
+
 ## Otwarte
 
 - Portret generała w karcie Ataku (miejsce 24×32 czeka).
 - Glify fontu: brak „Ń” i strzałki „→” w `PixelFont`.
+- Ranking w ramkach epoki (odłożony po Ustawieniach).
 - Do sprawdzenia na telefonie: czytelność kreski 1 px przy oddaleniu 0,5×, trafianie w kartę
   generała i w kafelki dolnego panelu.
 - Pozostałe ekrany spoza stosu (np. Ranking, Raport) przechodzą na zestaw w osobnych krokach,

@@ -1,6 +1,6 @@
 class_name SettingsPanel
 extends Node2D
-## Ustawienia (#177) pod ikoną zębatki w kolumnie HUD-u, na przyciemnionym zamku. Gra startuje od razu
+## Ustawienia (#177) pod ikoną zębatki w kolumnie HUD-u: okienko w ramce epoki z ikonami (#673) na przyciemnionym zamku. Gra startuje od razu
 ## w zamku (ekran tytułowy #360 pokazuje się tylko przy uruchomieniu), a PvE jest w Strażnicy. Tu jest język (polski, angielski
 ## jako zapowiedź #64), dźwięk (#475: klik i powiadomienia wł./wył.), samouczek (#251: wyłączenie z potwierdzeniem, włączenie od razu),
 ## powiadomienia (#30: przełączniki Ataki i Koniec budowy na osobnym ekranie), konto Google (#292: logowanie
@@ -31,14 +31,29 @@ enum Target { NONE = -1, LANGUAGE, SOUND, NEW_GAME, CLOSE, CONFIRM_YES, CONFIRM_
 	BUG_REPORT, BUG_CATEGORY, BUG_FIELD, BUG_SEND, BUG_BACK }
 
 const TITLE := "Ustawienia"
-## Przyciski 96×12 z odstępem 1 px, żeby 8 przycisków (z Discordem, #360, Powiadomieniami, #30, i Kontem
-## Google, #292) zmieściło się nad podpowiedzią i stopką na 180 px; to minimum 12×12 px z CLAUDE.md.
-const BUTTON_SIZE := Vector2(96, 12)
-const GAP := 1
-const FIRST_Y := 33
-## Nagłówek i kreska pod nim.
-const HEAD_Y := 20
-const RULE_Y := 31
+## Okienko w ramce epoki (#673) jak InfoPopup: tytuł ekranu na wstędze, przyciski 120×16 z ikoną 12×12 w dwóch
+## kolumnach (główny ekran) albo w jednej, Zamknij (X) i Wróć (strzała) w górnych rogach okienka.
+const WIDTH := InfoPopup.WIDTH
+const BUTTON_SIZE := Vector2(120, 16)
+const COL_GAP := 6
+const GAP := 3
+## Przyciski w rogach: 16×16 (ikona 12×12 w ramce), CORNER_INSET px od wewnętrznej krawędzi ramki.
+const CORNER_SIZE := Vector2(16, 16)
+const CORNER_INSET := 2
+## Pierwszy rząd przycisków pod wstęgą i przyciskami w rogach (od górnej krawędzi okienka).
+const ROWS_TOP := PixelUi.PANEL_BORDER + CORNER_INSET + 16 + 3
+## Podpowiedź pod przyciskami i dolny margines okienka.
+const HINT_GAP := 4
+const BOTTOM_PAD := PixelUi.PANEL_BORDER + 4
+## Ikona i nazwa w przycisku, lampka przełącznika przy prawym brzegu (zielona: wł.).
+const ICON_X := 3
+const NAME_X := ICON_X + 12 + 4
+const LAMP := 4
+## Okienko potwierdzenia nad Ustawieniami (#673): pytanie, ostrzeżenie i dwa przyciski obok siebie.
+const CONFIRM_WIDTH := 210
+const CONFIRM_BUTTON := Vector2(80, 16)
+## Przyciski w rogach okienka; reszta stoi w rzędach.
+const CORNER_TARGETS: Array[int] = [Target.CLOSE, Target.NOTIFY_BACK, Target.ACCOUNT_BACK, Target.BUG_BACK]
 ## Stopka (stan sieci i wersja w jednej linii, #292) zaczyna się tyle pikseli nad dolną krawędzią.
 const FOOTER_Y := 27
 const CONFIRM_TEXT := "Zacząć od nowa? Obecny zapis zniknie."
@@ -94,11 +109,12 @@ const BUG_PLACEHOLDER := "Dotknij, by opisać błąd"
 const BUG_PRIVACY := "Nie wpisuj danych osobowych"
 const BUG_WAIT := "Wysyłanie..."
 ## Pole opisu: 240×40 px pod przyciskiem rodzaju, 4 linie fontu 8 px; widać ostatnie linie tekstu.
+## Pod polem licznik znaków, niżej Wyślij (pozycje od górnej krawędzi okienka).
 const BUG_FIELD_SIZE := Vector2(240, 40)
-const BUG_FIELD_Y := 47
+const BUG_FIELD_Y := ROWS_TOP + 16 + GAP
 const BUG_FIELD_LINES := 4
 const BUG_LINE_H := 9
-const BUG_SEND_Y := 91
+const BUG_SEND_Y := BUG_FIELD_Y + 40 + PixelFont.LINE + 3
 const NOTIFY_TITLE := "Powiadomienia"
 const PUSH_ATTACKS_ON := "Ataki: wł."
 const PUSH_ATTACKS_OFF := "Ataki: wył."
@@ -260,7 +276,8 @@ func show_bug_result(result: int) -> void:
 
 ## Pole opisu zgłoszenia na ekranie o rozmiarze `view`.
 static func bug_field_rect(view: Vector2) -> Rect2:
-	return Rect2(Vector2(floorf((view.x - BUG_FIELD_SIZE.x) / 2.0), BUG_FIELD_Y), BUG_FIELD_SIZE)
+	var box := box_rect(view, Screen.BUG_REPORT)
+	return Rect2(Vector2(floorf(box.get_center().x - BUG_FIELD_SIZE.x / 2.0), box.position.y + BUG_FIELD_Y), BUG_FIELD_SIZE)
 
 
 ## Linie opisu widoczne w polu: ostatnie BUG_FIELD_LINES po zawinięciu.
@@ -331,20 +348,110 @@ static func targets(s: int) -> Array[int]:
 			Target.NEW_GAME, Target.CLOSE] as Array[int]
 
 
-## Prostokąty przycisków: wyśrodkowane w poziomie, jeden pod drugim (całe piksele).
+static func is_confirm(s: int) -> bool:
+	return s == Screen.CONFIRM or s == Screen.CONFIRM_TUTORIAL or s == Screen.CONFIRM_ACCOUNT
+
+
+## Ekran pod okienkiem potwierdzenia: Ustawienia albo Konto (pytanie o inny zamek).
+static func parent_screen(s: int) -> int:
+	return Screen.ACCOUNT if s == Screen.CONFIRM_ACCOUNT else Screen.SETTINGS
+
+
+## Miejsce przycisku `t` w siatce ekranu `s`: (kolumna, rząd). Główny ekran ma dwie kolumny; Zacznij od nowa
+## stoi osobno na dole drugiej. Pozostałe ekrany mają jedną kolumnę.
+static func slot(s: int, t: int) -> Vector2i:
+	if s == Screen.SETTINGS:
+		match t:
+			Target.LANGUAGE: return Vector2i(0, 0)
+			Target.SOUND: return Vector2i(0, 1)
+			Target.TUTORIAL: return Vector2i(0, 2)
+			Target.NOTIFY: return Vector2i(0, 3)
+			Target.ACCOUNT: return Vector2i(1, 0)
+			Target.DISCORD: return Vector2i(1, 1)
+			Target.NEW_GAME: return Vector2i(1, 3)
+	var rows := targets(s).filter(func(x: int) -> bool: return not CORNER_TARGETS.has(x))
+	return Vector2i(0, rows.find(t))
+
+
+static func columns(s: int) -> int:
+	return 2 if s == Screen.SETTINGS else 1
+
+
+static func row_count(s: int) -> int:
+	if s == Screen.SETTINGS:
+		return 4
+	return targets(s).filter(func(x: int) -> bool: return not CORNER_TARGETS.has(x)).size()
+
+
+## Okienko ekranu `s` (dla potwierdzeń: okienko pod nim), wyśrodkowane nad stopką.
+static func box_rect(view: Vector2, s: int) -> Rect2:
+	if is_confirm(s):
+		s = parent_screen(s)
+	var h: float
+	if s == Screen.BUG_REPORT:
+		h = BUG_SEND_Y + BUTTON_SIZE.y + HINT_GAP + PixelFont.LINE + BOTTOM_PAD
+	else:
+		var n := row_count(s)
+		h = ROWS_TOP + n * BUTTON_SIZE.y + (n - 1) * GAP + HINT_GAP + PixelFont.LINE + BOTTOM_PAD
+	var area := view.y - FOOTER_Y - 2
+	return Rect2(floorf((view.x - WIDTH) / 2.0), floorf((area - h) / 2.0), WIDTH, h)
+
+
+## Okienko potwierdzenia: pytanie, ostrzeżenie, przyciski Tak i Nie.
+static func confirm_rect(view: Vector2) -> Rect2:
+	var h := ROWS_TOP - 16 + 2 * (PixelFont.LINE + 2) + 4 + CONFIRM_BUTTON.y + BOTTOM_PAD
+	var area := view.y - FOOTER_Y - 2
+	return Rect2(floorf((view.x - CONFIRM_WIDTH) / 2.0), floorf((area - h) / 2.0), CONFIRM_WIDTH, h)
+
+
+static func question_y(view: Vector2) -> float:
+	return confirm_rect(view).position.y + ROWS_TOP - 16
+
+
+static func corner_rect(box: Rect2, right: bool) -> Rect2:
+	var inner := box.grow(-PixelUi.PANEL_BORDER - CORNER_INSET)
+	return Rect2(Vector2(inner.end.x - CORNER_SIZE.x if right else inner.position.x, inner.position.y), CORNER_SIZE)
+
+
+## Prostokąt przycisku `t` na ekranie `s` (całe piksele).
+static func target_rect(view: Vector2, s: int, t: int) -> Rect2:
+	if is_confirm(s):
+		var c := confirm_rect(view)
+		var y := c.end.y - BOTTOM_PAD - CONFIRM_BUTTON.y
+		var gap := 8.0
+		var x0 := floorf(c.get_center().x - CONFIRM_BUTTON.x - gap / 2.0)
+		var x := x0 if t == Target.CONFIRM_YES else x0 + CONFIRM_BUTTON.x + gap
+		return Rect2(Vector2(x, y), CONFIRM_BUTTON)
+	var box := box_rect(view, s)
+	if CORNER_TARGETS.has(t):
+		return corner_rect(box, t == Target.CLOSE)
+	if t == Target.BUG_FIELD:
+		return bug_field_rect(view)
+	var cols := columns(s)
+	var x_left := floorf(box.get_center().x - (cols * BUTTON_SIZE.x + (cols - 1) * COL_GAP) / 2.0)
+	var at := slot(s, t)
+	var y := box.position.y + ROWS_TOP + at.y * (BUTTON_SIZE.y + GAP)
+	if t == Target.BUG_SEND:
+		y = box.position.y + BUG_SEND_Y
+	return Rect2(Vector2(x_left + at.x * (BUTTON_SIZE.x + COL_GAP), y), BUTTON_SIZE)
+
+
+## Prostokąty przycisków w kolejności targets(s).
 static func button_rects(view: Vector2, s: int) -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	var x := floorf((view.x - BUTTON_SIZE.x) / 2.0)
-	if s == Screen.BUG_REPORT:
-		# rodzaj, pole opisu, Wyślij i Wróć
-		out.append(Rect2(Vector2(x, FIRST_Y), BUTTON_SIZE))
-		out.append(bug_field_rect(view))
-		out.append(Rect2(Vector2(x, BUG_SEND_Y), BUTTON_SIZE))
-		out.append(Rect2(Vector2(x, BUG_SEND_Y + BUTTON_SIZE.y + GAP), BUTTON_SIZE))
-		return out
-	for i in targets(s).size():
-		out.append(Rect2(Vector2(x, FIRST_Y + i * (BUTTON_SIZE.y + GAP)), BUTTON_SIZE))
+	for t in targets(s):
+		out.append(target_rect(view, s, t))
 	return out
+
+
+## Wiersz podpowiedzi: pod ostatnim rzędem okienka (albo pod ostrzeżeniem w potwierdzeniu).
+static func hint_rect(view: Vector2, s: int) -> Rect2:
+	if is_confirm(s):
+		var c := confirm_rect(view)
+		var inner_c := c.grow(-PixelUi.PANEL_BORDER)
+		return Rect2(inner_c.position.x, question_y(view) + PixelFont.LINE + 2, inner_c.size.x, PixelFont.LINE)
+	var inner := box_rect(view, s).grow(-PixelUi.PANEL_BORDER)
+	return Rect2(inner.position.x, inner.end.y - (BOTTOM_PAD - PixelUi.PANEL_BORDER) - PixelFont.LINE, inner.size.x, PixelFont.LINE)
 
 
 static func target_at(p: Vector2, view: Vector2, s: int) -> int:
@@ -353,6 +460,43 @@ static func target_at(p: Vector2, view: Vector2, s: int) -> int:
 		if rects[i].has_point(p):
 			return targets(s)[i]
 	return Target.NONE
+
+
+## Ikona przycisku (PixelIcons.SETTINGS albo inna rodzina przez icon_draw) i nazwa bez stanu „wł./wył.”.
+func icon_of(t: int) -> int:
+	match t:
+		Target.SOUND: return PixelIcons.SETTINGS_SOUND_ON if sound_on else PixelIcons.SETTINGS_SOUND_OFF
+		Target.TUTORIAL: return PixelIcons.SETTINGS_TUTORIAL
+		Target.NOTIFY: return PixelIcons.SETTINGS_NOTIFY
+		Target.ACCOUNT, Target.GOOGLE_SIGN_IN: return PixelIcons.SETTINGS_GOOGLE
+		Target.DISCORD: return PixelIcons.SETTINGS_DISCORD
+		Target.NEW_GAME: return PixelIcons.SETTINGS_RESET
+		Target.BUG_REPORT: return PixelIcons.SETTINGS_BUG
+		Target.ERROR_REPORTS: return PixelIcons.SETTINGS_REPORTS
+	return -1
+
+
+## Stan przełącznika na lampce: 1 wł., 0 wył., -1 bez lampki.
+func toggle_state(t: int) -> int:
+	match t:
+		Target.SOUND: return int(sound_on)
+		Target.TUTORIAL: return int(tutorial_on)
+		Target.PUSH_ATTACKS: return int(push_attacks)
+		Target.PUSH_BUILD: return int(push_build)
+		Target.ERROR_REPORTS: return int(error_reports)
+	return -1
+
+
+## Napis na przycisku z ikoną: nazwa bez „: wł./wył.” (stan pokazuje lampka), język bez nazwy (flagi).
+func button_name(t: int) -> String:
+	match t:
+		Target.LANGUAGE: return "Język"
+		Target.SOUND: return "Dźwięk"
+		Target.TUTORIAL: return "Samouczek"
+		Target.PUSH_ATTACKS: return "Ataki"
+		Target.PUSH_BUILD: return "Koniec budowy"
+		Target.ERROR_REPORTS: return "Raporty błędów"
+	return label(t)
 
 
 func label(t: int) -> String:
@@ -386,15 +530,25 @@ func head() -> String:
 			return CONFIRM_TEXT
 		Screen.CONFIRM_TUTORIAL:
 			return TUTORIAL_CONFIRM_TEXT
-		Screen.NOTIFY:
-			return NOTIFY_TITLE.to_upper()
-		Screen.ACCOUNT:
-			return ACCOUNT_TITLE.to_upper()
 		Screen.CONFIRM_ACCOUNT:
 			return ACCOUNT_SWITCH_TEXT
+	return title_of(screen)
+
+
+## Tytuł na wstędze okienka ekranu `s` (potwierdzenie: nazwa sprawy, pytanie stoi w okienku).
+static func title_of(s: int) -> String:
+	match s:
+		Screen.CONFIRM:
+			return LABELS[Target.NEW_GAME]
+		Screen.CONFIRM_TUTORIAL:
+			return "Samouczek"
+		Screen.NOTIFY:
+			return NOTIFY_TITLE
+		Screen.ACCOUNT, Screen.CONFIRM_ACCOUNT:
+			return ACCOUNT_TITLE
 		Screen.BUG_REPORT:
-			return BUG_TITLE.to_upper()
-	return TITLE.to_upper()
+			return BUG_TITLE
+	return TITLE
 
 
 static func net_note(s: int) -> String:
@@ -530,31 +684,107 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
+	var age := PixelUi.theme_age
+	var under := parent_screen(screen) if is_confirm(screen) else screen
 	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
-	PixelFont.draw_centered(self, Rect2(0, HEAD_Y, view.x, 10), head(), Palette.THATCH[2])
-	PixelUi.divider(self, floorf(view.x / 2.0), RULE_Y)
-	var rects := button_rects(view, screen)
-	var ts := targets(screen)
-	for i in rects.size():
-		if ts[i] == Target.BUG_FIELD:
-			_draw_bug_field(rects[i])
-		else:
-			Hud.paint_button(self, rects[i], label(ts[i]), _pressed == ts[i], false)
-	if not hint.is_empty():
-		PixelFont.draw_centered(self, Rect2(0, rects[-1].end.y + 6, view.x, 10), hint, Palette.THATCH[2])
+	var box := box_rect(view, under)
+	PixelUi.panel(self, box, age)
+	PixelUi.ribbon(self, box, title_of(under), age, true)
+	for t in targets(under):
+		_draw_target(view, under, t, not is_confirm(screen))
+	if not is_confirm(screen) and not hint.is_empty():
+		PixelFont.draw_centered(self, hint_rect(view, screen), hint, Palette.THATCH[2])
 	# stopka nad dolnym paskiem HUD-u, który prześwituje przez przyciemnienie
 	PixelFont.draw_centered(self, Rect2(0, view.y - FOOTER_Y, view.x, 10), footer_text(net_state), Palette.WOOD[3])
+	if is_confirm(screen):
+		_draw_confirm(view)
+
+
+## Przycisk `t` ekranu `s`; `live`: wciśnięcie widać (pod okienkiem potwierdzenia nie).
+func _draw_target(view: Vector2, s: int, t: int, live: bool) -> void:
+	var r := target_rect(view, s, t)
+	var age := PixelUi.theme_age
+	var pressed := live and _pressed == t
+	if t == Target.BUG_FIELD:
+		_draw_bug_field(r)
+		return
+	if t == Target.CLOSE:
+		Hud.paint_button(self, r, "", pressed, false)
+		PixelUi.close_cross(self, r)
+		return
+	if CORNER_TARGETS.has(t):
+		PixelUi.frame(self, r, age, pressed)
+		PixelIcons.draw_action(self, PixelUi.icon_pos(r, PixelIcons.HUD_MENU_SIZE), PixelIcons.ACTION_BACK)
+		return
+	PixelUi.frame(self, r, age, pressed)
+	var dy := floorf((r.size.y - PixelIcons.HUD_MENU_SIZE) / 2.0)
+	var icon := icon_of(t)
+	if icon >= 0:
+		PixelIcons.draw_settings(self, r.position + Vector2(ICON_X, dy), icon)
+	elif t == Target.PUSH_ATTACKS:
+		PixelIcons.draw_battle(self, r.position + Vector2(ICON_X, dy), PixelIcons.BATTLE_SWORD)
+	elif t == Target.PUSH_BUILD:
+		PixelIcons.draw_hud_menu(self, r.position + Vector2(ICON_X, dy), 0)
+	var name_x := NAME_X if icon >= 0 or t == Target.PUSH_ATTACKS or t == Target.PUSH_BUILD else 0
+	if t == Target.LANGUAGE:
+		name_x = ICON_X + 3
+	var text := button_name(t)
+	var col: Color = Palette.ACCENT if t == Target.NEW_GAME else Palette.INK
+	var ty := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
+	if name_x == 0:
+		PixelFont.draw_centered(self, r, text, col)
+	else:
+		PixelFont.draw_text(self, Vector2(r.position.x + name_x, ty), text, col)
+	if t == Target.LANGUAGE:
+		_draw_flags(r)
+	var state := toggle_state(t)
+	if state >= 0:
+		var lamp := lamp_rect(r)
+		draw_rect(lamp.grow(1), Palette.SHADOW)
+		draw_rect(lamp, Palette.VALID if state == 1 else PixelUi.frame_ramp(age)[0])
+
+
+## Lampka przełącznika przy prawym brzegu przycisku `r`.
+static func lamp_rect(r: Rect2) -> Rect2:
+	return Rect2(r.end.x - 4 - LAMP, r.position.y + floorf((r.size.y - LAMP) / 2.0), LAMP, LAMP)
+
+
+## Flagi języków przy prawym brzegu przycisku `r` (od lewej w kolejności LANGUAGES).
+static func flag_pos(r: Rect2, i: int) -> Vector2:
+	var n := LANGUAGES.size()
+	var x := r.end.x - 4 - n * PixelIcons.FLAG_W - (n - 1) * 3 + i * (PixelIcons.FLAG_W + 3)
+	return Vector2(x, r.position.y + floorf((r.size.y - PixelIcons.FLAG_H) / 2.0))
+
+
+## Flagi PL i EN: wybrana w obrysie INK, druga przygaszona.
+func _draw_flags(r: Rect2) -> void:
+	for i in LANGUAGES.size():
+		var at := flag_pos(r, i)
+		if i == language:
+			CastleView.draw_frame(self, Rect2i(Rect2(at - Vector2.ONE, Vector2(PixelIcons.FLAG_W + 2, PixelIcons.FLAG_H + 2))), Palette.INK)
+		PixelIcons.draw_flag(self, at, i, Color.WHITE if i == language else Color(1, 1, 1, PixelUi.ICON_DISABLED_ALPHA))
+
+
+## Okienko potwierdzenia nad Ustawieniami (#673): pytanie, ostrzeżenie (podpowiedź) i Tak/Nie.
+func _draw_confirm(view: Vector2) -> void:
+	var c := confirm_rect(view)
+	PixelUi.popup(self, view, c, title_of(screen))
+	PixelFont.draw_centered(self, Rect2(c.position.x, question_y(view), c.size.x, PixelFont.LINE), head(), Palette.INK)
+	if not hint.is_empty():
+		PixelFont.draw_centered(self, hint_rect(view, screen), hint, Palette.ACCENT if screen == Screen.CONFIRM else Palette.THATCH[2])
+	var yes := target_rect(view, screen, Target.CONFIRM_YES)
+	PixelUi.framed_button(self, yes, "", PixelUi.theme_age, _pressed == Target.CONFIRM_YES, false)
+	PixelFont.draw_centered(self, yes, label(Target.CONFIRM_YES), Palette.ACCENT if screen == Screen.CONFIRM else Palette.INK)
+	Hud.paint_button(self, target_rect(view, screen, Target.CONFIRM_NO), label(Target.CONFIRM_NO),
+			_pressed == Target.CONFIRM_NO, false)
 
 
 ## Pole opisu zgłoszenia: ramka, ostatnie linie tekstu (albo podpowiedź) i licznik znaków pod spodem.
 func _draw_bug_field(r: Rect2) -> void:
-	draw_rect(r, Palette.WOOD[0])
-	# obwódka 1 px z pełnych prostokątów (jak pola w OnboardingPanel)
-	var edge: Color = Palette.THATCH[2] if bug_focused else Palette.WOOD[2]
-	draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), edge)
-	draw_rect(Rect2(r.position + Vector2(0, r.size.y - 1), Vector2(r.size.x, 1)), edge)
-	draw_rect(Rect2(r.position, Vector2(1, r.size.y)), edge)
-	draw_rect(Rect2(r.position + Vector2(r.size.x - 1, 0), Vector2(1, r.size.y)), edge)
+	# ramka epoki (#673): wciśnięta (ciemne pole) przy pisaniu, z obrysem INK
+	PixelUi.frame(self, r, PixelUi.theme_age, true)
+	if bug_focused:
+		CastleView.draw_frame(self, Rect2i(r), Palette.INK)
 	if bug_text.strip_edges().is_empty() and not bug_focused:
 		PixelFont.draw_text(self, r.position + Vector2(3, 3), BUG_PLACEHOLDER, Palette.WOOD[2])
 	else:
