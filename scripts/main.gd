@@ -268,6 +268,8 @@ var _wave_sending := false
 var _wave_reward_due := false
 
 var _terrain_tex: ImageTexture
+## Epoka zamku, w której narysowano _terrain_tex (#667); -1 = jeszcze nie narysowano.
+var _terrain_age := -1
 ## Siatka budowy (#667): krzyżyki na rogach kratek trawy, raz z terenu; widoczna tylko w trybie budowy.
 var _grid_tex: ImageTexture
 var _grid_shown := false
@@ -333,7 +335,7 @@ func _ready() -> void:
 	defense.mark_traps(grid)
 	var market_missing := not grid.place_market()
 	var keep_missing := grid.keep_id() == 0
-	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain))
+	_refresh_terrain()
 	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain))
 	textures.warm_up()
 	ambient = AmbientView.new()
@@ -1080,6 +1082,9 @@ func _tick() -> void:
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
 	hud.age = Ages.of_level(grid.manor_level())
 	PixelUi.theme_age = hud.age
+	if hud.age != _terrain_age:
+		_refresh_terrain()
+		queue_redraw()
 	if not queue.orders.is_empty():
 		hud.queue_text = Hud.format_time(queue.remaining_ms(queue.orders[0].building_id, now))
 		if queue.orders.size() > 1:
@@ -1098,6 +1103,12 @@ func _tick() -> void:
 			and int(grid.kinds.get(_selected_id, -1)) == BuildingTypes.Kind.SCOUT_HOUSE:
 		# odliczanie zwiadu na karcie Chaty tropicieli (#28)
 		_refresh_card()
+
+
+## Teren w epoce zamku (drogi i most, #667): rysuje się na nowo tylko przy zmianie epoki Dworu.
+func _refresh_terrain() -> void:
+	_terrain_age = grid.age()
+	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain, _terrain_age))
 
 
 ## Przebudowa Dworu skończona, czyli zamek wszedł w nową epokę (#34). Zamek, budynki i premie

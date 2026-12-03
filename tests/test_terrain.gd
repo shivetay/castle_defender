@@ -333,6 +333,12 @@ func test_bridge_turns_to_stone_in_age_iii() -> bool:
 	return true
 
 
+## Mapa celu ataku rysuje drogę w epoce obrońcy: epoka Dworu celu, nie gracza.
+func test_attack_target_terrain_uses_defender_age() -> bool:
+	assert_eq(AttackPlanner.terrain_age(BotCastle.generate(5, 0, 1)), 0, "Dwór poziomu 1: epoka I")
+	assert_eq(AttackPlanner.terrain_age(BotCastle.generate(5, 0, 12)), 2, "Dwór poziomu 12: epoka III")
+	return true
+
 
 static func _next_to_road(map: TerrainMap, c: Vector2i) -> bool:
 	for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:

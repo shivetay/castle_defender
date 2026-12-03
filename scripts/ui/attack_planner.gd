@@ -41,6 +41,8 @@ var textures: BuildingTextures
 ## Strzałki planu; w trakcie bitwy schowane, żeby nie zasłaniały walki.
 var show_plan := true
 var _terrain_tex: ImageTexture
+## Epoka, w której narysowano _terrain_tex (drogi i most celu, #667).
+var _terrain_age := -1
 ## Stan zniszczeń budynków celu w trwającej bitwie (BattleView.states_of); poza bitwą pusty.
 var states: Dictionary = {}
 ## Podgląd przeciąganego końca strzałki (kratka); NO_TARGET = bez przeciągania.
@@ -54,8 +56,9 @@ var intel := ScoutIntel.new()
 func open(target: BotCastle, attack_plan: AttackPlan, army: Array, current_age: int,
 		scout: ScoutIntel = null) -> void:
 	intel = scout if scout != null else ScoutIntel.new()
-	if bot != target:
-		_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(target.grid.terrain))
+	if bot != target or _terrain_age != terrain_age(target):
+		_terrain_age = terrain_age(target)
+		_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(target.grid.terrain, _terrain_age))
 	bot = target
 	states = {}
 	plan = attack_plan
@@ -66,6 +69,12 @@ func open(target: BotCastle, attack_plan: AttackPlan, army: Array, current_age: 
 	selected = clampi(selected, 1, maxi(1, squads.size()))
 	visible = true
 	queue_redraw()
+
+
+## Epoka, w której rysuje się teren celu (drogi i most, #667): epoka obrońcy, czyli jego Dworu,
+## tak samo dla bota i gracza, nie epoka atakującego.
+static func terrain_age(target: BotCastle) -> int:
+	return target.grid.age()
 
 
 ## Rodzaj jednostek każdego oddziału armii [rodzaj, liczba].
