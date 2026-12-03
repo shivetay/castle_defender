@@ -36,6 +36,8 @@ class State:
 	var bots_beaten := 0
 	## Wybrany cel Wyprawy: numer zamku na liście BotRoster (#26).
 	var attack_target := 0
+	## Skład wyprawy wybrany przez gracza (#653, #659, ADR 0063).
+	var attack_pick := AttackPick.new()
 	## Ustawienia obrony (#19, #20): zadania oddziałów załogi i priorytet wież.
 	var defense := DefensePlan.new()
 	## Sprawdź z Komendy umocnień (#199): odliczanie, wykryte i wskazana luka.
@@ -64,7 +66,7 @@ static func to_dict(world_seed: int, grid: BuildGrid, economy: Economy, queue: B
 		attack_plan: AttackPlan = null, bots_beaten: int = 0, defense: DefensePlan = null,
 		attack_target: int = 0, seal: SealCheck = null, scouting: Scouting = null,
 		generals: Generals = null, target_refresh: TargetRefresh = null,
-		doctrine: CastleDoctrine = null) -> Dictionary:
+		doctrine: CastleDoctrine = null, attack_pick: AttackPick = null) -> Dictionary:
 	var out := {
 		"version": FORMAT_VERSION,
 		"world_seed": world_seed,
@@ -76,7 +78,7 @@ static func to_dict(world_seed: int, grid: BuildGrid, economy: Economy, queue: B
 		"recruitment": recruitment.save_data() if recruitment != null else {},
 		"pve": {"cleared": pve_cleared},
 		"attack": {"plan": attack_plan.to_dict() if attack_plan != null else {}, "beaten": bots_beaten,
-				"target": attack_target},
+				"target": attack_target, "squads": attack_pick.to_dict() if attack_pick != null else {}},
 		"defense": defense.to_dict() if defense != null else {},
 		"seal": seal.save_data() if seal != null else {},
 		"scout": scouting.save_data() if scouting != null else {},
@@ -126,6 +128,8 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	# cel spoza odblokowanych (np. stary zapis) wraca na najwyższy dostępny zamek
 	var target := int(attack.get("target", BotRoster.last_unlocked(s.bots_beaten)))
 	s.attack_target = target if BotRoster.is_unlocked(target, s.bots_beaten) else BotRoster.last_unlocked(s.bots_beaten)
+	var pick: Variant = attack.get("squads", {})
+	s.attack_pick = AttackPick.from_dict(pick as Dictionary if pick is Dictionary else {})
 	s.defense = DefensePlan.from_dict(d.get("defense", {}) as Dictionary)
 	s.defense.prune(s.recruitment)
 	s.skipped += s.seal.load_data(d.get("seal", {}) as Dictionary, s.grid, now_ms)
