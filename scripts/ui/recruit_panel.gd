@@ -953,10 +953,16 @@ func _draw_details() -> void:
 ## Rząd kosztu (#673): „Koszt:”, potem ikona surowca albo towaru i „masz/trzeba”, zielone, gdy starcza,
 ## czerwone, gdy brakuje (słowo „Brak:” pod spodem mówi to samo bez koloru).
 func _draw_requirements(at: Vector2, right: float) -> void:
-	PixelFont.draw_text(self, at, REQ_LABEL, Palette.THATCH[2])
+	draw_requirements(self, at, right, requirement_items(selected, economy, goods))
+
+
+## Rząd kosztu z pozycji `items` (requirement_items) od `at` do `right`; za pozycjami opcjonalny `suffix`
+## (np. czas z klepsydrą) w kolorze treści. Wspólny dla Wojska i Badań (#673).
+static func draw_requirements(ci: CanvasItem, at: Vector2, right: float, items: Array, suffix: String = "") -> void:
+	PixelFont.draw_text(ci, at, REQ_LABEL, Palette.THATCH[2])
 	var x := at.x + PixelFont.text_width(REQ_LABEL) + REQ_GAP
-	var items := requirement_items(selected, economy, goods)
-	var named := requirement_named(items, int(right - at.x))
+	var room := int(right - at.x) - (REQ_GAP + PixelFont.text_width(suffix) if not suffix.is_empty() else 0)
+	var named := requirement_named(items, room)
 	for item: Array in items:
 		var w := requirement_width(item, named)
 		if x + w > right:
@@ -964,13 +970,24 @@ func _draw_requirements(at: Vector2, right: float) -> void:
 		var size := PixelIcons.RES_SIZE if item[0] else PixelIcons.SIZE
 		var icon_at := Vector2(x, at.y + PixelFont.icon_top(size))
 		if item[0]:
-			PixelIcons.draw_resource(self, icon_at, int(item[1]))
+			PixelIcons.draw_resource(ci, icon_at, int(item[1]))
 		else:
-			PixelIcons.draw_good(self, icon_at, int(item[1]))
+			PixelIcons.draw_good(ci, icon_at, int(item[1]))
 		var ok := int(item[2]) >= int(item[3])
-		PixelFont.draw_text(self, Vector2(x + size + 1, at.y), requirement_text(item, named),
+		PixelFont.draw_text(ci, Vector2(x + size + 1, at.y), requirement_text(item, named),
 				Palette.VALID if ok else Palette.ACCENT)
 		x += w + REQ_GAP
+	if not suffix.is_empty() and x + PixelFont.text_width(suffix) <= right:
+		PixelFont.draw_text(ci, Vector2(x, at.y), suffix, Palette.INK)
+
+
+## Pozycje rzędu kosztu z kosztu w surowcach `cost` (Economy, np. Research.cost_of) i zapasu `amounts`.
+static func resource_items(cost: Array[int], amounts: Array[int]) -> Array:
+	var out: Array = []
+	for res in cost.size():
+		if cost[res] > 0:
+			out.append([true, res, amounts[res] if res < amounts.size() else 0, cost[res]])
+	return out
 
 
 ## Rząd wyboru oddziału: Nowy i oddziały wybranej jednostki; pełne są przygaszone.

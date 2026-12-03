@@ -15,6 +15,7 @@ Mobilna gra 2D pixelart (Android) z asynchronicznym PvP. Gracze rozbudowują zam
 - [[Władca i generałowie]]
 - [[Widok zamku]]
 - [[Interfejs]]
+- [[Przebudowa UI]]
 - [[Stan prac]] — co jest zrobione, kiedy weszło i co dalej
 - [[Bugs]] — znalezione vs naprawione niedawno (PR / issues)
 - [[Plan MVP]]
