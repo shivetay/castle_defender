@@ -182,6 +182,9 @@ static var _unit_atlas: ImageTexture
 ## i usypany u dołu, strużka w szyjce.
 const HOURGLASS: Array = [["kwwwwwk", ".kTTTk.", "..kTk..", "...T...", "..kLk..", ".kLTLk.", "kwwwwwk"]]
 static var _hourglass_atlas: ImageTexture
+## Kłódka 7×7 (#673): zablokowany budynek w panelu budowy, stan nie tylko kolorem. Żelazny kabłąk, mosiężny korpus.
+const LOCK: Array = [["..xxx..", ".xE.ex.", ".xE.ex.", "xxxxxxx", "xTTTtyx", "xTtxtyx", "xxxxxxx"]]
+static var _lock_atlas: ImageTexture
 
 
 ## Obraz atlasu: ikony obok siebie, każda w kratce size×size (domyślnie surowce 7×7).
@@ -324,4 +327,12 @@ static func draw_hourglass(ci: CanvasItem, pos: Vector2) -> void:
 	if _hourglass_atlas == null:
 		_hourglass_atlas = ImageTexture.create_from_image(make_atlas(HOURGLASS, RES_SIZE))
 	ci.draw_texture_rect_region(_hourglass_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
+			Rect2(0, 0, RES_SIZE, RES_SIZE))
+
+
+## Rysuje kłódkę (LOCK, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
+static func draw_lock(ci: CanvasItem, pos: Vector2) -> void:
+	if _lock_atlas == null:
+		_lock_atlas = ImageTexture.create_from_image(make_atlas(LOCK, RES_SIZE))
+	ci.draw_texture_rect_region(_lock_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
 			Rect2(0, 0, RES_SIZE, RES_SIZE))

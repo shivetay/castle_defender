@@ -47,6 +47,9 @@ const RIBBON_RISE := 5
 const RIBBON_ICON_W := 14
 ## Wewnętrzny margines tekstu w panelu w ramce (ramka PANEL_BORDER i 4 px światła).
 const PANEL_PAD := 7
+## Zakładki (tab): aktywna wchodzi TAB_JOIN px w ramkę panelu, nieaktywna jest niższa o TAB_DROP px.
+const TAB_JOIN := 2
+const TAB_DROP := 2
 ## Jasna i ciemna listwa paska u góry i u dołu ekranu.
 const BAR_EDGE := 2
 
@@ -110,6 +113,29 @@ static func framed_tooltip_left(ci: CanvasItem, owner: Rect2, label: String, age
 	var tip := Rect2(owner.position.x - w - TIP_GAP, owner.position.y + 2, w, owner.size.y - 4)
 	frame(ci, tip, age)
 	PixelFont.draw_centered(ci, tip, label, Palette.INK, true)
+
+
+## Zakładka nad panelem: aktywna jasna, o TAB_JOIN px dłuższa w dół, przykrywa górną ramkę panelu pod nią;
+## nieaktywna niższa o TAB_DROP px, ciemna, z przygaszonym napisem. Wciśnięta przesuwa napis o 1 px.
+static func tab(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool, pressed: bool) -> void:
+	var c := frame_ramp(age)
+	var at := r
+	if active:
+		var t := Rect2(r.position, r.size + Vector2(0, TAB_JOIN))
+		ci.draw_rect(t, Palette.SHADOW)
+		var inner := Rect2(t.position + Vector2.ONE, t.size - Vector2(2, 1))
+		ci.draw_rect(inner, c[1])
+		ci.draw_rect(Rect2(inner.position, Vector2(inner.size.x, 1)), c[2])
+		ci.draw_rect(Rect2(inner.position, Vector2(1, inner.size.y)), c[2])
+		ci.draw_rect(Rect2(inner.end.x - 1, inner.position.y, 1, inner.size.y), c[0])
+		ci.draw_rect(Rect2(inner.position, Vector2.ONE), c[3])
+	else:
+		at = Rect2(r.position + Vector2(0, TAB_DROP), r.size - Vector2(0, TAB_DROP))
+		frame(ci, at, age, false, true)
+		ci.draw_rect(Rect2(at.position.x + 1, at.position.y + 1, at.size.x - 2, 1), c[1])
+	if pressed:
+		at.position.y += 1
+	PixelFont.draw_centered(ci, at, label, Palette.INK if active else Palette.WOOD[3], active)
 
 
 ## Panel (karta, okienko) w ramce epoki: obrys, jasna i ciemna listwa, ciemne wnętrze DIM_PANEL,
