@@ -15,8 +15,8 @@ var loot: Array[int] = []
 var at_s := 0
 
 
-## Powtórka z odpowiedzi `attack_replay` (po AttackReplay.parse_response) albo null, gdy kopia albo plan
-## są nieczytelne.
+## Powtórka z odpowiedzi `attack_replay` (po AttackReplay.parse_response) albo null, gdy kopia, plan albo fale
+## ataku (#691) są nieczytelne.
 static func from_response(d: Dictionary) -> BattleReplay:
 	if d.is_empty():
 		return null
@@ -25,7 +25,8 @@ static func from_response(d: Dictionary) -> BattleReplay:
 	pc.map_seed = int(d.get("map_seed", 0))
 	pc.battle_seed = int(d.get("battle_seed", 0))
 	pc.army = (d.get("army", []) as Array).duplicate(true)
-	if pc.army.is_empty() or not pc.apply_launch({"id": pc.attack_id, "castle": d.get("castle"),
+	pc.waves = AttackPlan.waves_from(d.get("front"), d.get("squad_limit"), pc.army.size())  # rezerwy (#691)
+	if pc.army.is_empty() or pc.waves.x < 0 or not pc.apply_launch({"id": pc.attack_id, "castle": d.get("castle"),
 			"defense": d.get("defense", {}), "plan": d.get("plan"), "techs": d.get("techs", []),
 			"general": d.get("general"), "ruler_perk": d.get("ruler_perk"), "doctrine": d.get("doctrine")}):
 		return null

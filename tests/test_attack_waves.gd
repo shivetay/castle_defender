@@ -1,0 +1,140 @@
+extends TestCase
+## Fale ataku w drodze przez serwer (#691, ADR 0070): żądanie startu niesie `front` tylko przy rezerwach,
+## odpowiedź startu, powtórka i job workera niosą `front` i `squad_limit`, a atakujący, powtórka u obrońcy
+## i worker liczą tę samą bitwę z rezerwami. Złe fale odrzucają atak. Bez sieci.
+
+const REPLAY := preload("res://tests/test_replay.gd")
+const BOTS := preload("res://tests/test_bot_verify.gd")
+const U := UnitTypes.Unit
+## Armia z rezerwami: 3 oddziały 1. fali (plan z test_replay) i 2 w rezerwie.
+const ARMY := [[U.AXE_WARRIOR, 10], [U.AXE_WARRIOR, 8], [U.RIDER, 5], [U.ARCHER, 6], [U.AXE_WARRIOR, 5]]
+const FRONT := 3
+const LIMIT := 3
+
+
+## Atakujący jak REPLAY._attacker, ale z armią z rezerwami i falami w odpowiedzi startu.
+static func _attacker(plan: AttackPlan, front: Variant = FRONT, limit: Variant = LIMIT) -> PlayerCastle:
+	var castle := REPLAY._castle(REPLAY._map_seed())
+	var footprint: Array = []
+	var keep: Array = []
+	for e: Variant in (castle["grid"] as Dictionary)["buildings"] as Array:
+		var a := e as Array
+		footprint.append([a[3], a[4], a[5], a[6]])
+		if int(a[1]) == BuildingTypes.Kind.KEEP:
+			keep = [a[3], a[4], a[5], a[6]]
+	var start := AttackStart.parse_response(REPLAY._wire({"id": REPLAY.ATTACK, "map_seed": REPLAY._map_seed(),
+			"battle_seed": 4141, "defender_id": REPLAY.DEFENDER, "footprint": footprint, "keep": keep, "intel": {},
+			"front": front, "squad_limit": limit}))
+	var pc := PlayerCastle.from_start(start, ARMY, 0, 1)
+	if pc == null:
+		return null
+	var launch := AttackLaunch.parse_response(REPLAY._wire({"id": REPLAY.ATTACK, "castle": castle, "defense": {},
+			"plan": plan.to_server(), "techs": ["A1"]}))
+	return pc if pc.apply_launch(launch) else null
+
+
+static func _replay_fields(plan: AttackPlan) -> Dictionary:
+	return {"id": REPLAY.ATTACK, "map_seed": REPLAY._map_seed(), "battle_seed": 4141,
+			"castle": REPLAY._castle(REPLAY._map_seed()), "defense": {}, "army": ARMY, "plan": plan.to_server(),
+			"techs": ["A1"], "front": FRONT, "squad_limit": LIMIT, "result": BattleResult.new().to_server(),
+			"loot": [0, 0, 0, 0], "finished_at": "2026-12-03T10:15:00.123+00:00"}
+
+
+func _attackers_on_field(b: Battle) -> int:
+	var seen: Dictionary[int, bool] = {}
+	for f in b.fighters:
+		if f.side == Battle.Side.ATTACKER:
+			seen[f.squad] = true
+	return seen.size()
+
+
+func test_start_request_sends_front_only_with_reserves() -> bool:
+	var plan := AttackPlan.new()
+	plan.add(1, AttackPlan.Manoeuvre.FRONTAL)
+	assert_eq(AttackStart.request_player("x", ARMY, FRONT).get("front"), FRONT, "gracz: front przy rezerwach")
+	assert_true(not AttackStart.request_player("x", ARMY).has("front"), "bez frontu bez pola")
+	assert_true(not AttackStart.request_player("x", ARMY, ARMY.size()).has("front"), "bez rezerw bez pola")
+	assert_eq(AttackStart.request_bot(1, ARMY, plan, -1, 2).get("front"), 2, "bot: front przy rezerwach")
+	assert_true(not AttackStart.request_bot(1, ARMY.slice(0, 2), plan, -1, 2).has("front"), "bot bez rezerw")
+	return true
+
+
+func test_player_battle_with_reserves_matches_replay_and_worker() -> bool:
+	var plan := REPLAY._plan(REPLAY._keep_cell())
+	var pc := _attacker(plan)
+	assert_true(pc != null, "atakujący z falami")
+	assert_eq(pc.waves, Vector2i(FRONT, LIMIT), "fale z odpowiedzi startu")
+	var live := pc.create_battle()
+	assert_eq(_attackers_on_field(live), LIMIT, "na starcie tylko 1. fala")
+	var expected := REPLAY._trace(live)
+	var replay := BattleReplay.from_response(AttackReplay.parse_response(REPLAY._wire(_replay_fields(plan))))
+	assert_true(replay != null, "powtórka z falami")
+	assert_eq(REPLAY._trace(replay.create_battle()), expected, "powtórka jak bitwa atakującego")
+	var job := REPLAY._wire(_replay_fields(plan)) as Dictionary
+	job["sim_version"] = VerifyJob.project_sim_version()
+	var got := VerifyJob.verify(job)
+	assert_true(not got.has(VerifyJob.ERROR_KEY), "worker OK: %s" % got)
+	assert_eq(got.get("checksum"), expected[-1], "worker jak atakujący")
+	assert_eq((got.get("survivors") as Array).size(), ARMY.size(), "ocaleli dla całej armii")
+	return true
+
+
+func test_bad_waves_reject_attack() -> bool:
+	var plan := REPLAY._plan(REPLAY._keep_cell())
+	assert_true(_attacker(plan, 2, 2) == null, "2. fala ponad limit")
+	assert_true(_attacker(plan, 4, 3) == null, "1. fala ponad limit")
+	assert_true(_attacker(plan, "3", 3) == null, "front nie liczba")
+	assert_true(_attacker(plan, FRONT, null) == null, "front bez limitu")
+	var wide := REPLAY._plan(REPLAY._keep_cell())
+	wide.add(4, AttackPlan.Manoeuvre.FRONTAL)
+	assert_true(_attacker(wide) == null, "plan z rozkazem rezerwy")
+	var raw := _replay_fields(plan)
+	raw["front"] = 1
+	assert_true(BattleReplay.from_response(AttackReplay.parse_response(REPLAY._wire(raw))) == null,
+			"powtórka z falami ponad limit")
+	var job := REPLAY._wire(raw) as Dictionary
+	assert_true(VerifyJob.verify(job).has(VerifyJob.ERROR_KEY), "worker odrzuca złe fale")
+	return true
+
+
+func test_old_attack_without_front_is_unchanged() -> bool:
+	var plan := REPLAY._plan(REPLAY._keep_cell())
+	var old := REPLAY._attacker(plan, ["A1"])
+	assert_eq(old.waves, Vector2i.ZERO, "stary serwer: bez fal")
+	var raw := _replay_fields(plan)
+	raw.erase("front")
+	raw.erase("squad_limit")
+	raw["army"] = REPLAY.ARMY
+	var replay := BattleReplay.from_response(AttackReplay.parse_response(REPLAY._wire(raw)))
+	assert_eq(REPLAY._trace(replay.create_battle()), REPLAY._trace(old.create_battle()), "przebieg bez zmian")
+	return true
+
+
+func test_bot_battle_with_reserves_matches_worker() -> bool:
+	var bot := BotRoster.generate(BOTS.BOT)
+	var plan := BOTS._plan(bot)
+	var army := BOTS.ARMY + [[U.ARCHER, 6], [U.AXE_WARRIOR, 4]]
+	var start := AttackStart.parse_response(REPLAY._wire({"id": BOTS.ATTACK, "bot_idx": BOTS.BOT,
+			"map_seed": BotRoster.seed_of(BOTS.BOT), "battle_seed": BOTS.SEED, "plan": plan.to_server(),
+			"techs": [], "general": null, "ruler_perk": -1, "front": 3, "squad_limit": 3}))
+	assert_eq(start.get("front"), 3.0, "odpowiedź startu niesie front")
+	var b := BotBattle.from_start(bot, army, start)
+	assert_true(b != null, "bitwa z botem z falami")
+	assert_eq(b.front, 3, "1. fala z serwera")
+	b.run(BattleConfig.time_limit_ticks())
+	var job := BOTS._job(plan, [])
+	job["army"] = army
+	job["front"] = 3
+	job["squad_limit"] = 3
+	job["general"] = null
+	var got := VerifyJob.verify(job)
+	assert_true(not got.has(VerifyJob.ERROR_KEY), "worker OK: %s" % got)
+	assert_eq(got.get("checksum"), b.checksum(), "worker jak telefon")
+	assert_eq(got.get("fielded"), b.fielded(army.size()), "oddziały na polu")
+	var bad := start.duplicate(true)
+	bad["front"] = 1
+	assert_true(BotBattle.from_start(bot, army, bad) == null, "2. fala ponad limit")
+	var local := BotBattle.create(bot, army, 1, plan, Research.new(), null, RulerPerks.Perk.NONE,
+			CastleDoctrine.Doctrine.NONE, Vector2i(3, 3))
+	assert_eq(local.front, 3, "bitwa bez serwera też z falami")
+	return true

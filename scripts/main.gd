@@ -1500,6 +1500,19 @@ func _attack_army() -> Array:
 	return AttackPick.squads_of(recruitment, _attack_ids())
 
 
+## Ile oddziałów armii ataku (_attack_army) idzie w 1. fali (#691, ADR 0070); reszta to rezerwy.
+func _attack_front() -> int:
+	return _attack_army().size()
+
+
+## Fale ataku do bitwy bez serwera (#691): Vector2i(1. fala, limit epoki) albo ZERO bez rezerw.
+func _attack_waves(army: Array) -> Vector2i:
+	var front := _attack_front()
+	if front <= 0 or front >= army.size():
+		return Vector2i.ZERO
+	return Vector2i(front, AttackPlan.max_squads(grid.age()))
+
+
 ## Id oddziałów ataku w kolejności oddziałów bitwy: wybór gracza w limitach epoki, miejsc i utrzymania.
 func _attack_ids() -> Array[int]:
 	return attack_pick.resolve(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
@@ -1857,7 +1870,7 @@ func _on_player_target(target: TargetSearch.Target) -> void:
 		return
 	# serwer sprawdza armię z kopii zamku na serwerze: najpierw zaległy zapis (#23)
 	net.flush()
-	if not net.start_attack(target.player_id, army):
+	if not net.start_attack(target.player_id, army, _attack_front()):
 		hud.message = "Poczekaj chwilę na serwer"
 		return
 	_starting = true
@@ -2009,7 +2022,9 @@ func _on_battle_states(states: Dictionary) -> void:
 ## Atakuj: bitwa na zamku-celu według planu. Ekran planu chowa się, a mapa celu zostaje.
 func _on_attack_launched() -> void:
 	var army := _attack_army()
-	var problem := attack_plan.problem(army.size(), grid.age(), research, AttackPlanner.unit_list(army))
+	# plan tylko dla 1. fali (#691): rezerwy dostają rozkazy w bitwie
+	var front := _player.waves.x if _player != null and _player.waves.x > 0 else _attack_front()
+	var problem := attack_plan.problem(mini(front, army.size()), grid.age(), research, AttackPlanner.unit_list(army))
 	if army.is_empty():
 		problem = _no_army_message()
 	if problem.is_empty() and _player != null:
@@ -2057,7 +2072,7 @@ func _on_attack_launched() -> void:
 func _local_bot_battle(bot: BotCastle, army: Array) -> Battle:
 	return BotBattle.create(bot, army, BotBattle.local_seed(bot, attack_target),
 			AttackPlan.from_dict(attack_plan.to_dict()), research, generals.attack_general(), grid.ruler_perk,
-			grid.doctrine)
+			grid.doctrine, _attack_waves(army))
 
 
 ## Odpowiedź startu wyprawy (#413): bitwa z danych serwera, a gdy start nie przeszedł, bez serwera. Gracz,
@@ -2513,7 +2528,7 @@ func _pve_begin(army: Array) -> bool:
 	if net == null or identity == null or not net.is_online():
 		return false
 	net.flush()  # serwer sprawdza armię z kopii zamku (#23)
-	if net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind):
+	if net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind, _attack_front()):
 		_pve.begin(attack_target, army)
 		return true
 	return false

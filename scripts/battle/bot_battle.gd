@@ -7,30 +7,38 @@ extends RefCounted
 
 
 ## Bitwa z botem `bot` armią `army` ([rodzaj, liczba]): zamek z BotRoster, plan (kopia: bitwa nie zmienia
-## zapisanego planu), badania, generał, perk władcy i doktryna zamku atakującego (#107).
+## zapisanego planu), badania, generał, perk władcy i doktryna zamku atakującego (#107). Fale ataku `waves`
+## (#691, AttackPlan.waves_from; ZERO bez rezerw) wpuszczają rezerwy; null, gdy łamią limity (Battle.set_waves).
 static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPlan, research: Research,
-		general: Generals.General, ruler_perk: int, doctrine: int = CastleDoctrine.Doctrine.NONE) -> Battle:
+		general: Generals.General, ruler_perk: int, doctrine: int = CastleDoctrine.Doctrine.NONE,
+		waves: Vector2i = Vector2i.ZERO) -> Battle:
 	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, bot.spawn, battle_seed)
 	b.set_plan(AttackPlan.from_dict(plan.to_dict()))
 	b.apply_research(Battle.Side.ATTACKER, research)  # A1 topory i A2 łuki atakującego (#12)
 	b.set_general(Battle.Side.ATTACKER, general)  # generał ataku (#31)
 	b.set_ruler_perk(Battle.Side.ATTACKER, ruler_perk)  # Zdobywca (#32)
 	b.set_doctrine(Battle.Side.ATTACKER, doctrine)  # Rycerska (#107)
+	if waves.x > 0 and not b.set_waves(waves.x, waves.y):
+		return null
 	return b
 
 
 ## Bitwa z danych serwera: odpowiedź `start_attack` (AttackStart.parse_response) albo job workera
-## w tym samym kształcie. Null, gdy dane dotyczą innego bota albo plan nie pasuje do armii.
+## w tym samym kształcie. Null, gdy dane dotyczą innego bota, plan nie pasuje do armii (z falami ataku, #691,
+## tylko do 1. fali) albo fale (`front`, `squad_limit`) łamią limity.
 static func from_start(bot: BotCastle, army: Array, start: Dictionary) -> Battle:
 	if bot == null or army.is_empty() or int(start.get("bot_idx", -1)) != bot.index:
 		return null
-	var plan := AttackPlan.from_server(start.get("plan"), army.size())
+	var waves := AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), army.size())
+	if waves.x < 0:
+		return null
+	var plan := AttackPlan.from_server(start.get("plan"), AttackPlan.plan_squads(army.size(), waves))
 	if plan == null:
 		return null
 	var techs: Array[String] = AttackLaunch.parse_techs(start.get("techs"))
 	return create(bot, army, int(start.get("battle_seed", 0)), plan, AttackLaunch.research_of(techs),
 			Generals.general_from(start.get("general")), PlayerCastle.ruler_perk_from(start.get("ruler_perk")),
-			PlayerCastle.doctrine_from(start.get("doctrine")))
+			PlayerCastle.doctrine_from(start.get("doctrine")), waves)
 
 
 ## Seed bitwy bez sieci (jak przed #413): z seeda zamku i numeru celu.
