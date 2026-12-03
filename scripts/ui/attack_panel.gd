@@ -22,7 +22,6 @@ signal hint(message: String)
 enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, PANEL = 40, SQUAD = 100, PICK = 200 }
 const COLUMN: Array[int] = [Target.MANOEUVRE, Target.START, Target.RETREAT, Target.CLEAR, Target.ATTACK, Target.BACK]
 const LABELS: Array[String] = ["Manewr", "Start", "Odwrót", "Wyczyść", "Atakuj", "Wróć"]
-const GENERAL_LABEL := "Generał"
 ## Ikony wskaźników siły pod przyciskiem generała (#604): indeksy PixelIcons.MENU, czyli hełm Wojska
 ## i tarcza Obrony z głównej kolumny HUD-u (Hud.menu_icon).
 const ARMY_ICON := 2
@@ -46,6 +45,18 @@ const PICK_Y := 9
 const PICK_IN := 4
 const PICK_TITLE := "Manewry"
 const MORE_LABEL := "Więcej"
+## Karta generała (#673) w lewym górnym rogu: miejsce na portret (na razie pusta ramka), imię generała,
+## siła ataku, zwiad i łup. Cała karta przełącza generała.
+const CARD_W := 128
+const PORTRAIT := Vector2(24, 32)
+const CARD_PAD := 1
+const CARD_TEXT_GAP := 4
+const CARD_ICON_W := 9
+const NO_GENERAL := "Bez generała"
+## Atakuj i Wróć odsunięte od przycisków rozkazu (#673).
+const ATTACK_GAP := 3
+## Odstęp opisu oddziału od startu i odwrotu w dolnym panelu (z marginesami 2 px po bokach).
+const INFO_GAP := 8
 ## Wiersz „Więcej” na liście manewrów (następna strona, #106).
 const MORE := -1
 
@@ -53,7 +64,7 @@ var planner: AttackPlanner
 ## Generałowie gracza (#31) i komendant obrony (nie dowodzi też atakiem); ustawia je main.gd.
 var generals: Generals
 var commander := -1
-## Napis o zwiadzie na cel planu (#576, Scouting.plan_note; ustawia main); pusty: bez napisu.
+## Linia zwiadu na karcie generała (#576, #673: Scouting.plan_short; ustawia main); pusty: bez linii.
 var scout_note := ""
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
@@ -107,8 +118,10 @@ static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
 
 
 ## Kafelek oddziału w ramce epoki (#673, Atak i Obrona): znak klasy, napis `label` wyśrodkowany obok
-## i zielony znacznik po prawej, gdy `marked` (np. oddział ma zadanie z miejscem).
-static func draw_squad_tile(ci: CanvasItem, r: Rect2, unit: int, label: String, active: bool, marked: bool = false) -> void:
+## i znacznik `mark_col` po prawej, gdy `marked` (Obrona: zadanie z miejscem; Atak: rozkaz gotowy albo
+## z problemem).
+static func draw_squad_tile(ci: CanvasItem, r: Rect2, unit: int, label: String, active: bool, marked: bool = false,
+		mark_col: Color = Palette.VALID) -> void:
 	PixelUi.frame(ci, r, PixelUi.theme_age, active)
 	var mark_x := r.position.x + TILE_IN
 	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
@@ -121,7 +134,7 @@ static func draw_squad_tile(ci: CanvasItem, r: Rect2, unit: int, label: String, 
 	var x := maxf(text_left, text_left + floorf((text_right - text_left - PixelFont.text_width(label)) / 2.0))
 	PixelFont.draw_text(ci, Vector2(x, text_y), label, Palette.INK)
 	if marked:
-		ci.draw_rect(Rect2(r.end.x - TILE_IN - 2, r.position.y + floorf((r.size.y - 2) / 2.0), 2, 2), Palette.VALID)
+		ci.draw_rect(Rect2(r.end.x - TILE_IN - 2, r.position.y + floorf((r.size.y - 2) / 2.0), 2, 2), mark_col)
 
 
 ## Przycisk generała (#31): lewy górny róg pod górnym paskiem (ten sam na ekranie Obrona).
@@ -129,11 +142,83 @@ static func general_rect(left: float) -> Rect2:
 	return Rect2(Vector2(left, Hud.BAR_H + 4), Hud.BUTTON_SIZE)
 
 
-## Pasek napisu o zwiadzie (#576): na prawo od Generała, do kolumny przycisków.
-static func scout_rect(left: float, right: float) -> Rect2:
-	var g := general_rect(left)
-	var x := g.end.x + 4
-	return Rect2(x, g.position.y + 3, right - Hud.BUTTON_SIZE.x - Hud.BUTTON_GAP - x, INFO_H)
+## Karta generała (#673): lewy górny róg pod górnym paskiem, ramka wystaje PANEL_OUT px poza treść.
+static func card_rect(left: float) -> Rect2:
+	var h := 2 * PixelUi.PANEL_BORDER + 2 * CARD_PAD + PORTRAIT.y
+	return Rect2(left - PANEL_OUT, Hud.BAR_H + 4, CARD_W, h)
+
+
+## Ramka portretu generała w karcie (portret dojdzie później).
+static func portrait_rect(left: float) -> Rect2:
+	var card := card_rect(left)
+	return Rect2(Vector2(left, card.position.y + PixelUi.PANEL_BORDER + CARD_PAD), PORTRAIT)
+
+
+## Lewy górny róg linii `i` karty (0: generał, 1: siła, 2: zwiad, 3: łup), za portretem.
+static func card_line(left: float, i: int) -> Vector2:
+	var p := portrait_rect(left)
+	return Vector2(p.end.x + CARD_TEXT_GAP, p.position.y + i * PixelFont.LINE)
+
+
+## Najszerszy napis linii karty: od linii do prawej ramki karty.
+static func card_text_w(left: float) -> int:
+	return int(card_rect(left).end.x - PixelUi.PANEL_BORDER - 1 - card_line(left, 0).x)
+
+
+## Imię generała ataku na karcie: krótka nazwa z poziomem albo „Bez generała”.
+static func card_name(g: Generals) -> String:
+	if g == null or g.attack_kind < 0 or not g.has_general(g.attack_kind):
+		return NO_GENERAL
+	return "%s, poz. %d" % [Generals.SHORT_NAMES[g.attack_kind], g.get_general(g.attack_kind).level]
+
+
+## Łup na karcie, np. „Łup 115 (+100)”: wszyscy, a w nawiasie wozy.
+static func card_loot(army: Array) -> String:
+	var text := "Łup %d" % BattleResult.army_capacity(army)
+	var wagons := BattleResult.wagon_capacity(army)
+	return text + (" (+%d)" % wagons if wagons > 0 else "")
+
+
+## Przycisk `i` kolumny: Atakuj i Wróć ATTACK_GAP px niżej niż przyciski rozkazu.
+static func column_button_rect(right: float, i: int) -> Rect2:
+	var r := Hud.column_rect(right, i)
+	if COLUMN[i] == Target.ATTACK or COLUMN[i] == Target.BACK:
+		r.position.y += ATTACK_GAP
+	return r
+
+
+## Opis wybranego oddziału w dolnym panelu (#673): numer, nazwa jednostki i manewr, np. „1. Topornik: Szturm
+## frontalny”. Liczbę jednostek pokazuje kafelek.
+static func info_title(o: AttackPlan.Order, squads: Array) -> String:
+	var manoeuvre: String = AttackPlanner.describe(o)[0]
+	if o.squad < 1 or o.squad > squads.size():
+		return "%d. %s" % [o.squad, manoeuvre]
+	var unit := int((squads[o.squad - 1] as Array)[0])
+	return "%d. %s: %s" % [o.squad, UnitTypes.SHORT_NAMES[unit], manoeuvre]
+
+
+## Start i odwrót po prawej w opisie; gdy nie mieszczą się w `room` px obok nazwy, odwrót bez słowa „strat”.
+static func info_right(o: AttackPlan.Order, room: int) -> String:
+	var full: String = AttackPlanner.describe(o)[1]
+	if PixelFont.text_width(full) <= room or o.retreat_percent <= 0:
+		return full
+	return "Start: %s  Odwrót: %d%%" % [AttackPlanner.start_text(o), o.retreat_percent]
+
+
+## Stan rozkazu oddziału `squad` na kafelku (#673): 1 gotowy (ma cel i nie ma problemu), -1 problem
+## planu tego oddziału, 0 bez celu.
+static func order_state(o: AttackPlan.Order, squad_count: int, age: int, research: Research, units: Array[int]) -> int:
+	if o == null:
+		return 0
+	var one := AttackPlan.new()
+	one.orders.append(o)
+	# tylko jednostka tego oddziału: reguły całego planu (np. Wóz bez rozkazu) nie barwią cudzych kafelków
+	var own: Array[int] = []
+	for i in units.size():
+		own.append(units[i] if i == o.squad - 1 else -1)
+	if not one.problem(squad_count, age, research, own).is_empty():
+		return -1
+	return 1 if o.target != AttackPlan.NO_TARGET else 0
 
 
 ## Wskaźnik siły (#604) w lewym górnym rogu, pod przyciskiem generała (ten sam na Ataku i Obronie):
@@ -173,13 +258,6 @@ static func strength_rect(left: float, text: String) -> Rect2:
 	return badge_rect(left, text)
 
 
-## Napis przycisku generała ataku: krótka nazwa wybranego albo „Generał”.
-static func general_label(g: Generals) -> String:
-	if g == null or g.attack_kind < 0:
-		return GENERAL_LABEL
-	return Generals.SHORT_NAMES[g.attack_kind]
-
-
 ## Komunikat po zmianie generała ataku.
 static func general_message(g: Generals) -> String:
 	if g.roster.is_empty():
@@ -205,26 +283,18 @@ static func pick_rect(right: float, left: float, i: int) -> Rect2:
 	return Rect2(left, box.position.y + PICK_Y + i * (PICK_H + PICK_GAP), w, PICK_H)
 
 
-## Pasek capacity łupu nad dolnym panelem (#235, #673).
-static func capacity_rect(view: Vector2, left: float, right: float) -> Rect2:
-	var top := panel_rect(view, left, right).position.y
-	return Rect2(left, top - INFO_H - 2, right - left, INFO_H)
+## Linia łupu (#235) na karcie generała (#673).
+static func capacity_rect(_view: Vector2, left: float, _right: float) -> Rect2:
+	var at := card_line(left, 3)
+	return Rect2(at, Vector2(card_text_w(left), PixelFont.LINE))
 
 
-## Pasek capacity jest widoczny tylko przy zamkniętej liście manewrów: jej ostatni wiersz zajmuje
-## to samo miejsce nad opisem rozkazu (review #252).
+## Karta z łupem jest widoczna tylko przy zamkniętej liście manewrów: lista zajmuje lewy górny róg
+## (review #252).
 func capacity_visible() -> bool:
 	return not picking
 
 
-## Tekst capacity łupu armii, np. „Unosi łupu: 115 (wozy +100)”: ile surowców zabiorą wszyscy,
-## jeśli wrócą (po bitwie liczą się tylko ocaleli).
-static func capacity_text(army: Array) -> String:
-	var text := "Unosi łupu: %d" % BattleResult.army_capacity(army)
-	var wagons := BattleResult.wagon_capacity(army)
-	if wagons > 0:
-		text += " (wozy +%d)" % wagons
-	return text
 
 
 ## Manewry na liście wyboru dla jednostki oddziału `unit`: Wóz ma sam Tabor (#235), inne jednostki te
@@ -287,12 +357,12 @@ func _all_picks() -> Array[int]:
 ## Cel pod punktem: przycisk kolumny, oddział (SQUAD + numer od 0) albo NONE.
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, squad_count: int) -> int:
 	for i in COLUMN.size():
-		if Hud.column_rect(right, i).has_point(p):
+		if column_button_rect(right, i).has_point(p):
 			return COLUMN[i]
 	for i in squad_count:
 		if squad_rect(view, left, i).has_point(p):
 			return Target.SQUAD + i
-	if general_rect(left).has_point(p):
+	if card_rect(left).has_point(p):
 		return Target.GENERAL
 	if panel_rect(view, left, right).has_point(p):
 		return Target.PANEL
@@ -499,34 +569,58 @@ func _draw() -> void:
 		return
 	var view := get_viewport_rect().size
 	for i in COLUMN.size():
-		Hud.paint_button(self, Hud.column_rect(content_right, i), LABELS[i], _pressed == COLUMN[i], false)
+		var r := column_button_rect(content_right, i)
+		if COLUMN[i] == Target.ATTACK:
+			PixelUi.accent_button(self, r, LABELS[i], PixelUi.theme_age, _pressed == COLUMN[i])
+		else:
+			Hud.paint_button(self, r, LABELS[i], _pressed == COLUMN[i], false)
 	if not picking:
-		Hud.paint_button(self, general_rect(content_left), general_label(generals), _pressed == Target.GENERAL, false)
-		var strength_label := strength_text(planner.squads)
-		draw_badge(self, strength_rect(content_left, strength_label), ARMY_ICON, strength_label)
-		if not scout_note.is_empty():
-			var sr := scout_rect(content_left, content_right)
-			draw_rect(Rect2(sr.position, Vector2(mini(PixelFont.text_width(scout_note) + 4, int(sr.size.x)), sr.size.y)),
-					Color(Palette.SHADOW, PixelUi.DIM_BAR))
-			PixelFont.draw_text(self, sr.position + Vector2(2, 1), scout_note, Palette.THATCH[2])
+		_draw_card()
 	var o := planner.order()
 	PixelUi.panel(self, panel_rect(view, content_left, content_right), PixelUi.theme_age)
 	if o != null:
 		var info := info_rect(view, content_left, content_right)
-		var text := AttackPlanner.describe(o)
-		PixelFont.draw_text(self, info.position + Vector2(2, 1), "%d. %s" % [o.squad, text[0]], Palette.INK)
-		PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1, text[1], Palette.THATCH[2])
-	if capacity_visible():
-		var cap := capacity_rect(view, content_left, content_right)
-		var cap_text := capacity_text(planner.squads)
-		draw_rect(Rect2(cap.position, Vector2(PixelFont.text_width(cap_text) + 4, cap.size.y)), Color(Palette.SHADOW, PixelUi.DIM_BAR))
-		PixelFont.draw_text(self, cap.position + Vector2(2, 1), cap_text, Palette.THATCH[2])
+		var title := info_title(o, planner.squads)
+		PixelFont.draw_text(self, info.position + Vector2(2, 1), title, Palette.INK)
+		PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1,
+				info_right(o, int(info.size.x) - INFO_GAP - PixelFont.text_width(title)), Palette.THATCH[2])
+	var units := AttackPlanner.unit_list(planner.squads)
 	for i in planner.squads.size():
 		var sq: Array = planner.squads[i]
+		var state := order_state(planner.plan.order_for(i + 1) if planner.plan != null else null, planner.squads.size(),
+				planner.age, planner.research, units)
 		draw_squad_tile(self, squad_rect(view, content_left, i), int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
-				_pressed == Target.SQUAD + i or planner.selected == i + 1)
+				_pressed == Target.SQUAD + i or planner.selected == i + 1, state != 0,
+				Palette.VALID if state > 0 else Palette.ACCENT)
 	if picking:
 		_draw_picker()
+
+
+## Karta generała (#673): ramka epoki, pusta ramka portretu, imię generała, siła ataku, zwiad i łup z ikonami.
+func _draw_card() -> void:
+	var theme := PixelUi.theme_age
+	var card := card_rect(content_left)
+	PixelUi.panel(self, card, theme)
+	var portrait := portrait_rect(content_left)
+	PixelUi.frame(self, portrait, theme, _pressed == Target.GENERAL, true)
+	var w := card_text_w(content_left)
+	var name_at := card_line(content_left, 0)
+	PixelFont.draw_text(self, name_at, ResearchPanel.fit_text(card_name(generals), w),
+			Palette.INK if generals != null and generals.attack_kind >= 0 else Palette.WOOD[3])
+	var lines: Array = [[strength_text(planner.squads), -1], [scout_note, UnitTypes.Unit.SCOUT],
+			[card_loot(planner.squads), UnitTypes.Unit.WAGON]]
+	for k in lines.size():
+		var text: String = lines[k][0]
+		if text.is_empty():
+			continue
+		var at := card_line(content_left, k + 1)
+		var icon_y := at.y + PixelFont.icon_top(PixelIcons.SIZE)
+		if int(lines[k][1]) < 0:
+			PixelIcons.draw_menu(self, Vector2(at.x - 1, at.y + PixelFont.icon_top(PixelIcons.MENU_SIZE)), ARMY_ICON)
+		else:
+			PixelIcons.draw_unit(self, Vector2(at.x, icon_y), int(lines[k][1]))
+		PixelFont.draw_text(self, at + Vector2(CARD_ICON_W, 0), ResearchPanel.fit_text(text, w - CARD_ICON_W),
+				Palette.INK if k == 0 else Palette.THATCH[2])
 
 
 ## Druga linia wiersza niedostępnego manewru: „Niedostępne: …”, gdy jednostka oddziału go nie umie
