@@ -12,13 +12,17 @@ var kind: int
 ## Odcinek wału albo palisady (#371): długość i orientacja; dla innych budynków 1.
 var length: int
 var vertical: bool
+## Epoka, od której staje nowy budynek (#664, ADR 0064; BuildQueue.order_build), -1: start rodzaju.
+var age: int
 
 
-func _init(c: Vector2i, building_kind: int, segment_length: int = 1, segment_vertical: bool = false) -> void:
+func _init(c: Vector2i, building_kind: int, segment_length: int = 1, segment_vertical: bool = false,
+		build_age: int = -1) -> void:
 	anchor = c
 	kind = building_kind
 	length = segment_length
 	vertical = segment_vertical
+	age = build_age
 
 
 ## Przesuwa podgląd o jedną kratkę w kierunku `dir`. Poza mapę nie wychodzi: wtedy `false`.
@@ -71,4 +75,4 @@ func frame(grid: BuildGrid) -> Rect2i:
 func check(grid: BuildGrid, economy: Economy, queue: BuildQueue, research: Research = null) -> BuildQueue.Result:
 	if blocker(grid) != 0:
 		return BuildQueue.Result.NO_PLACE
-	return queue.check_build(grid, economy, anchor, kind, research, length, vertical)
+	return queue.check_build(grid, economy, anchor, kind, research, length, vertical, age)
