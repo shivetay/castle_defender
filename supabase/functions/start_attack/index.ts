@@ -15,6 +15,8 @@
 // #427 (ADR 0019): z planem odpowiedź mówi też (`server_losses`), czy straty armii odejmie serwer.
 // #691 (ADR 0070): armia z rezerwami idzie w kolejności wejścia z `front` (oddziały 1. fali). Limity fal sprawdza
 // begin_attack; odpowiedź oddaje zapisane fale (`front`, `squad_limit`), z których telefon i worker liczą bitwę.
+// #601 (ADR 0084): z planem na zamek-bota żądanie może nieść stronę startu (`side`, 0..3, każda wolna); odpowiedź
+// oddaje zapisaną stronę (`side`, bez klucza: domyślna). Przy ataku na gracza stronę wybiera się dopiero w launch_attack.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -24,11 +26,13 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, x-client-version, apikey, content-type",
 };
 
-const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front"]);
+const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "side"]);
 // jak w launch_attack: Generals.Kind, AttackPlan.MAX_SQUADS_BY_AGE[-1], kod wersji do 99.99.99
 const MAX_GENERAL = 2;
 const MAX_ORDERS = 8;
 const MAX_SIM_VERSION = 999999;
+// #601: strona startu ataku na zamek-bota (AttackSide.Side 0..3); na bocie każda strona jest wolna
+const MAX_SIDE = 3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // błędy z begin_attack (raise exception ... P0001) → kod HTTP
@@ -58,6 +62,7 @@ const ERRORS: Record<string, number> = {
   bad_plan: 400,
   bad_general: 400,
   unsupported_version: 409,
+  bad_side: 400,
 };
 
 Deno.serve(async (req) => {
@@ -130,14 +135,21 @@ Deno.serve(async (req) => {
 
   // #413: plan tylko przy zamku-bocie; kształt i zakresy rozkazów sprawdza check_plan w bazie
   const withPlan = b.plan !== undefined;
-  if ((withPlan || b.general !== undefined || b.sim_version !== undefined) && botIdx == null) {
+  if ((withPlan || b.general !== undefined || b.sim_version !== undefined || b.side !== undefined) && botIdx == null) {
     return json({ error: "unknown_field" }, 400);
   }
   if (withPlan && (!Array.isArray(b.plan) || b.plan.length < 1 || b.plan.length > MAX_ORDERS)) {
     return json({ error: "bad_plan" }, 400);
   }
-  if (!withPlan && (b.general !== undefined || b.sim_version !== undefined)) {
+  if (!withPlan && (b.general !== undefined || b.sim_version !== undefined || b.side !== undefined)) {
     return json({ error: "bad_plan" }, 400);
+  }
+  let side: number | null = null;
+  if (b.side !== undefined) {
+    if (typeof b.side !== "number" || !Number.isInteger(b.side) || b.side < 0 || b.side > MAX_SIDE) {
+      return json({ error: "bad_side" }, 400);
+    }
+    side = b.side;
   }
   let general: number | null = null;
   if (b.general !== undefined) {
@@ -172,6 +184,7 @@ Deno.serve(async (req) => {
       p_general: general,
       p_sim_version: simVersion,
       p_front: front,
+      p_side: side,
     })
     : await admin.rpc("begin_attack", {
       p_attacker: attackerId,
@@ -240,6 +253,10 @@ Deno.serve(async (req) => {
       payload.doctrine = row.doctrine ?? -1;
       // #427 (ADR 0019): straty armii odejmie serwer przy zapisie zamku
       payload.server_losses = row.server_losses === true;
+      // #601: strona startu zapisana na serwerze (bez klucza: domyślna)
+      if (row.side != null) {
+        payload.side = row.side;
+      }
     }
   }
   return json(payload);
