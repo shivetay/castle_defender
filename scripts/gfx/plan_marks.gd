@@ -255,12 +255,13 @@ static func trap(ci: CanvasItem, cell: Vector2i, kind: int) -> void:
 ## wierzchu w ramce tuszu, bez zadania w przygaszonej ramce, zastawione budynkiem na czerwono) i pułapki.
 ## `squads` to [rodzaj, liczba] oddziałów, `ids` ich id w planie, `selected` indeks wybranego.
 ## Zasięg (#730): wybranego oddziału strzelców z jego posterunku (badania obrońcy `research`) i, przy
-## `tower_reach`, wszystkich wież; pod znacznikami.
+## `tower_reach`, wszystkich wież oraz pierścień dział w Basztach artyleryjskich (#784); pod znacznikami.
 static func defence(ci: CanvasItem, grid: BuildGrid, plan: DefensePlan, squads: Array, ids: Array[int],
 		selected: int, research: Research = null, tower_reach: bool = false) -> void:
 	zone(ci, DefensePlan.zone(grid), Palette.VALID, 0.1)
 	if tower_reach:
 		reach(ci, DefensePanel.tower_reach(grid), Palette.SIDE_DEFENDER)
+		reach(ci, DefensePanel.gun_reach(grid, research), Palette.FIRE[2])
 	if selected >= 0 and selected < ids.size():
 		reach(ci, DefensePanel.squad_reach(grid, plan, int((squads[selected] as Array)[0]), ids[selected], research),
 				Palette.INK)

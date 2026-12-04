@@ -3756,11 +3756,17 @@ func _tower_act(s: Structure) -> void:
 	_record(Fx.SHOT, FX_TOWER, cx, cy, best.x, best.y)
 
 
-## Miejsca na działa obrońcy w budynku `s` (#614): Baszta artyleryjska (Baszta okrągła od poziomu 16) z O11 Otwory
+## Czy budynek `kind` na poziomie `level` to Baszta artyleryjska (#614): Baszta okrągła od epoki III (poziom 16).
+## Wspólne dla bitwy (gun_slots) i planu obrony (DefensePanel.gun_reach, #784).
+static func artillery_tower(kind: int, level: int) -> bool:
+	return kind == BuildingTypes.Kind.ROUND_TOWER and Ages.of_level(level) >= 3
+
+
+## Miejsca na działa obrońcy w budynku `s` (#614): Baszta artyleryjska (artillery_tower) z O11 Otwory
 ## strzelnicze obrońcy ma BattleConfig.ARTILLERY_TOWER_GUN_SLOTS, reszta 0. Działa strzelają
 ## w _gun_act (#629).
 func gun_slots(s: Structure) -> int:
-	if s.kind == BuildingTypes.Kind.ROUND_TOWER and Ages.of_level(s.level) >= 3 and has_tech(Side.DEFENDER, "O11"):
+	if artillery_tower(s.kind, s.level) and has_tech(Side.DEFENDER, "O11"):
 		return BattleConfig.ARTILLERY_TOWER_GUN_SLOTS
 	return 0
 
