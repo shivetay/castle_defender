@@ -155,6 +155,11 @@ var result_panel: ResultPanel
 var replay_panel: ReplayPanel
 var _replay: BattleReplay
 var _replaying := false
+## Szybka bitwa (#260, ADR 0082): trwająca bitwa została opłacona i pominięta, więc jej wynik idzie z flagą `quick`.
+var _quick := false
+## Chwila (Time.get_ticks_msec) przyjęcia startu fali przez serwer: wynik szybkiej fali czeka do
+## WAVE_MIN_MS po niej, bo serwer odrzuca wygraną szybszą niż 5 s (`wave_too_fast`, #288).
+var _wave_started_ms := -1
 var _replay_loading := false
 ## Historia obron (#328): ostatnia lista z serwera, okienko o nowych atakach, koniec najnowszej obrony,
 ## o której okienko już mówiło w tej sesji (żeby nie wracało przy każdym powrocie do gry), i czy
@@ -383,6 +388,9 @@ func _ready() -> void:
 	hud.build_age_changed.connect(_on_build_age_changed)
 	hud.siege_pressed.connect(_on_siege_pressed)
 	hud.speed_pressed.connect(_on_speed_pressed)
+	hud.skip_armed.connect(_on_skip_armed)
+	hud.skip_pressed.connect(_on_skip_pressed)
+	hud.skip_denied.connect(_on_skip_denied)
 	hud.upgrade_pressed.connect(_on_upgrade)
 	hud.demolish_pressed.connect(_on_middle_button)
 	hud.demolish_armed.connect(_on_demolish_armed)
@@ -1408,6 +1416,7 @@ func _on_siege_pressed() -> void:
 	b.apply_research(Battle.Side.DEFENDER, research)  # A2 łuki i O2 palisady obrońcy (#12)
 	b.set_general(Battle.Side.DEFENDER, defense.commander_general(generals))  # komendant obrony (#31)
 	b.set_ammo(goods)  # bez strzał i bełtów w zbrojowni ostrzał wolniejszy (#504)
+	_quick = false
 	battle_view = BattleView.new()
 	battle_view.battle = b
 	battle_view.states_changed.connect(_on_battle_states)
@@ -1438,6 +1447,54 @@ func _on_speed_pressed() -> void:
 	hud.speed_label = speed_label(battle_view.speed)
 
 
+## Czy trwającą bitwę można pominąć za złoto (#260, ADR 0082): tylko bitwa, którą zna serwer (atak na gracza,
+## wyprawa przyjęta przez serwer, fala ze startem na serwerze), bez powtórki i poza samouczkiem.
+static func can_quick(online: bool, replaying: bool, tutorial: bool, running: bool) -> bool:
+	return online and not replaying and not tutorial and running
+
+
+## Czy trwająca bitwa idzie przez serwer, więc opłata za szybką bitwę ma gdzie trafić.
+func _battle_online() -> bool:
+	if _attacking:
+		return _player != null or _pve.state == PveReport.State.STARTED
+	return _wave.online()
+
+
+## Stan przycisku Pomiń w trwającej bitwie (#260).
+func _update_skip() -> void:
+	var running := battle_view != null and battle_view.battle.winner == Battle.Winner.NONE
+	hud.skip_shown = can_quick(_battle_online(), _replaying, TutorialHints.active(tutorial_state, pve_cleared), running) \
+			and not _quick
+	hud.skip_enabled = economy.amounts[EconomyConfig.Res.GOLD] >= BattleConfig.QUICK_BATTLE_GOLD
+	if not hud.skip_shown:
+		hud.skip_confirm = false
+
+
+func _on_skip_armed() -> void:
+	hud.message = Hud.skip_confirm_text()
+
+
+func _on_skip_denied() -> void:
+	hud.message = Hud.skip_denied_text()
+
+
+## Szybka bitwa (#260): złoto ubywa od razu (bez zwrotu, wynik jest ten sam co po obejrzeniu), reszta bitwy
+## liczy się w tej klatce, a wynik idzie zwykłą drogą z flagą `quick`.
+func _on_skip_pressed() -> void:
+	_update_skip()
+	if not hud.skip_shown:
+		return
+	var cost: Array[int] = [0, 0, 0, BattleConfig.QUICK_BATTLE_GOLD]
+	if not economy.spend(cost):
+		hud.message = Hud.skip_denied_text()
+		return
+	_quick = true
+	hud.skip_shown = false
+	_save()
+	battle_view.finish_now()
+	_update_battle()
+
+
 ## Tempo bitwy: 1 → 2 → 4 → 1.
 static func next_speed(speed: int) -> int:
 	return 1 if speed >= 4 else speed * 2
@@ -1466,6 +1523,7 @@ static func wave_end_message(wave: int, won: bool, reward: Array[int], fallen: i
 
 func _update_battle() -> void:
 	var b := battle_view.battle
+	_update_skip()
 	var left_ms := (BattleConfig.time_limit_ticks() - b.tick) * 1000 / BattleConfig.TICK_HZ
 	var label := "Atak" if _attacking else "Fala %d" % (_battle_wave + 1)
 	if _replaying:
@@ -1490,7 +1548,7 @@ func _update_battle() -> void:
 	var reward: Array[int] = []
 	if won and _wave.online():
 		reward = PveWaves.reward(_battle_wave, grid.doctrine, grid.ruler_perk)
-	_wave_send(_wave.finish(won))
+	_wave_send(_wave.finish(won, _quick))
 	if won:
 		pve_cleared = maxi(pve_cleared, _battle_wave + 1)
 	hud.message = wave_end_message(_battle_wave, won, reward, fallen)
@@ -2151,6 +2209,7 @@ func _begin_battle(b: Battle) -> void:
 	planner.show_plan = false
 	planner.queue_redraw()
 	hud.overlay = false
+	_quick = false
 	battle_view = BattleView.new()
 	battle_view.battle = b
 	battle_view.states_changed.connect(_on_battle_states)
@@ -2223,7 +2282,7 @@ func _finish_attack(b: Battle) -> void:
 	var online := not _pve.is_idle() and not _pve.failed()
 	var got := PveReport.shown_loot(result.loot, online)
 	var pve_id := _pve.attack_id
-	_pve_send(_pve.finish(result, alive))  # ranking PvE (#242): punkty doda serwer
+	_pve_send(_pve.finish(result, alive, _quick))  # ranking PvE (#242): punkty doda serwer
 	if _verify.settle(pve_id):
 		_keep_verify()  # #431: wynik czeka w PendingFinish, wpis przerwany już niepotrzebny
 	_general_xp(b, false)
@@ -2313,7 +2372,7 @@ func _on_army_applied(applied: Array) -> void:
 func _finish_player_attack(b: Battle) -> void:
 	var alive := b.survivors(Battle.Side.ATTACKER)
 	_finish_result = _player.result_of(b)
-	_finish_body = _player.finish_request(b, _finish_result)
+	_finish_body = _player.finish_request(b, _finish_result, _quick)
 	_finish_fallen = _apply_losses(_player.server_losses, _player.attack_id, alive)
 	_finish_healed = _healed
 	_finish_tries = 0
@@ -2733,14 +2792,29 @@ func _wave_begin(wave: int) -> void:
 	if _wave_sending or not _wave.is_idle():
 		return
 	_wave.clear()
+	_wave_started_ms = -1
 	if net == null or identity == null or not net.is_online():
 		return
 	if net.start_wave(wave):
 		_wave.begin(wave)
 
 
+## Najkrócej tyle po przyjęciu startu fali serwer przyjmuje wygraną: WAVE_MIN_S = 5 s (`wave_too_fast`, #288)
+## z zapasem na drogę żądania.
+const WAVE_MIN_MS := 5500
+
+
+## Ile jeszcze ms wynik szybkiej fali (#260) czeka na wysłanie: wygrana z flagą `quick` najwcześniej WAVE_MIN_MS
+## po przyjęciu startu (`started_ms`; -1, gdy nieznany). Zwykły wynik i przegrana idą od razu.
+static func quick_wave_wait_ms(body: Dictionary, started_ms: int, now_ms: int) -> int:
+	if started_ms < 0 or not bool(body.get("quick", false)) or not bool(body.get("won", false)):
+		return 0
+	return maxi(0, started_ms + WAVE_MIN_MS - now_ms)
+
+
 ## Odpowiedź na start fali; wynik, który już czekał, idzie od razu.
 func _on_wave_started(start: Dictionary, error: String) -> void:
+	_wave_started_ms = Time.get_ticks_msec() if error.is_empty() else -1
 	_wave_send(_wave.on_started(start, error))
 	if _wave.failed() and _battle_wave < 0:
 		hud.message = WAVE_FAILED_MESSAGE  # fala już się skończyła z obiecaną nagrodą
@@ -2749,6 +2823,11 @@ func _on_wave_started(start: Dictionary, error: String) -> void:
 ## Wysyła wynik fali (pusta treść: nie ma czego wysyłać albo czekamy na start).
 func _wave_send(body: Dictionary) -> void:
 	if body.is_empty():
+		return
+	var wait_ms := quick_wave_wait_ms(body, _wave_started_ms, Time.get_ticks_msec())
+	if wait_ms > 0:
+		# szybka fala (#260): raport już jest, a wynik czeka, aż serwer przyjmie wygraną (wave_too_fast)
+		get_tree().create_timer(wait_ms / 1000.0).timeout.connect(func() -> void: _wave_send(body))
 		return
 	if net != null and net.finish_wave(body):
 		_wave_sending = true
@@ -2923,6 +3002,7 @@ func _on_replay_loaded(data: Dictionary, error: String) -> void:
 	planner.open(r.target(), AttackPlan.new(), r.castle.army, grid.age(), ScoutIntel.new())
 	planner.show_plan = false
 	camera.look_at_world(Vector2(r.target().grid.buildings[r.target().objective].get_center() * TerrainMap.CELL))
+	_quick = false
 	battle_view = BattleView.new()
 	battle_view.battle = r.create_battle()
 	battle_view.states_changed.connect(_on_battle_states)

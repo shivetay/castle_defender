@@ -77,11 +77,11 @@ func on_started(start: Dictionary, error: String) -> Dictionary:
 
 
 ## Koniec bitwy: treść `finish_attack` do wysłania od razu albo pusta, gdy czekamy jeszcze na start
-## (albo zgłoszenia nie ma). `alive`: ocaleli w każdym oddziale (Battle.survivors).
-func finish(result: BattleResult, alive: Array[int]) -> Dictionary:
+## (albo zgłoszenia nie ma). `alive`: ocaleli w każdym oddziale (Battle.survivors), `quick`: szybka bitwa (#260).
+func finish(result: BattleResult, alive: Array[int], quick: bool = false) -> Dictionary:
 	if state == State.IDLE or state == State.FINISHING:
 		return {}
-	pending = AttackFinish.request(attack_id, result, squads, alive)
+	pending = AttackFinish.request(attack_id, result, squads, alive, quick)
 	pending.erase("destroyed")  # zamek-bot powstaje z seeda, ruin nie ma (#99)
 	if state == State.STARTING:
 		queued = true

@@ -29,8 +29,10 @@ static func start_request(w: int) -> Dictionary:
 	return {"wave": w}
 
 
-## Treść końca fali o id `id` z serwera.
-static func finish_request(id: String, won: bool) -> Dictionary:
+## Treść końca fali o id `id` z serwera; `quick` to szybka bitwa opłacona złotem (#260, ADR 0082).
+static func finish_request(id: String, won: bool, quick: bool = false) -> Dictionary:
+	if quick:
+		return {"wave_id": id, "won": won, "quick": true}
 	return {"wave_id": id, "won": won}
 
 
@@ -95,10 +97,10 @@ func on_started(start: Dictionary, error: String) -> Dictionary:
 
 ## Koniec bitwy: treść końca fali do wysłania od razu albo pusta, gdy czekamy jeszcze na start
 ## (albo zgłoszenia nie ma).
-func finish(won: bool) -> Dictionary:
+func finish(won: bool, quick: bool = false) -> Dictionary:
 	if state == State.IDLE or state == State.FINISHING:
 		return {}
-	pending = finish_request(wave_id, won)
+	pending = finish_request(wave_id, won, quick)
 	if state == State.STARTING:
 		queued = true
 		return {}
