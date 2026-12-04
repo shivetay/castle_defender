@@ -99,13 +99,15 @@ func test_goods() -> bool:
 	assert_eq(GoodsConfig.PRODUCER_KINDS[K.FORGE], "forge", "Kuźnia to wytwórca")
 	assert_true(GoodsConfig.PRODUCERS.find("ore_mine") < GoodsConfig.PRODUCERS.find("forge"),
 			"żelazo liczy się przed jego zużyciem")
-	# Kuźnia robi tylko broń: żadnych pancerzy (Płatnerz, #464); topór żelazny i pika dochodzą w epoce IV (#621)
+	# Kuźnia robi tylko broń: żadnych pancerzy (Płatnerz, #464); topór żelazny i pika dochodzą w epoce IV (#621),
+	# a puklerz żelazny (#534) to tarcza Puklerznika, nie pancerz
 	var outputs := {}
 	for row: Array in GoodsConfig.RECIPES:
 		if row[0] == "forge":
 			for good: int in row[5] as Dictionary:
 				outputs[good] = true
-	assert_eq(outputs.keys(), [G.SWORD, G.HALBERD, G.IRON_AXE, G.PIKE], "Kuźnia: miecz i halabarda, od IV topór i pika (#621)")
+	assert_eq(outputs.keys(), [G.SWORD, G.HALBERD, G.IRON_AXE, G.PIKE, G.IRON_BUCKLER],
+			"Kuźnia: miecz i halabarda, od IV topór, pika (#621) i puklerz żelazny (#534)")
 	return true
 
 

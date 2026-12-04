@@ -78,8 +78,9 @@ const UNITS: Array = [
 	# Strzelec epoki III na żelazie (#467, ADR 0041): statystyki z notatki Jednostki, kusza z Warsztatu
 	# kuszniczego, bełty od Strzałmistrza (2 żelaza pośrednio). Żywność TYMCZASOWA.
 	["Kusznik", C.RANGED, 2, 45, 16, 7, 2, "A8", K.ARCHERY_RANGE, {R.FOOD: 15}, {G.CROSSBOW: 1, G.BOLT: 10}],
-	# Lekka epoki III (#468, ADR 0044): statystyki z notatki Jednostki, miecz z Kuźni (1 żelazo), puklerz to na razie
-	# drewniana Tarcza od Wytwórcy zbroi skórzanych (metalowy później, #534). Nikogo nie zastępuje. Żywność TYMCZASOWA.
+	# Lekka epoki III (#468, ADR 0044): statystyki z notatki Jednostki, miecz z Kuźni (1 żelazo), puklerz to drewniana
+	# Tarcza od Wytwórcy zbroi skórzanych, a w zamku epoki IV puklerz żelazny z Kuźni (AGE_GOODS_COST, #534).
+	# Nikogo nie zastępuje. Żywność TYMCZASOWA.
 	["Puklerznik", C.LIGHT, 2, 60, 13, 1, 4, "A50", K.BARRACKS, {R.FOOD: 15}, {G.SWORD: 1, G.SHIELD: 1}],
 	# Inżynieria epok I–II (#105, ADR 0046): statystyki z notatki Jednostki, koszty TYMCZASOWE, bez nowych towarów.
 	# Cieśla stawia kładki na fosie i naprawia palisady w obronie, Drabiniarz skraca wspinanie po drabinach,
@@ -119,6 +120,14 @@ const UNITS: Array = [
 	["Kolubryna", ENGINEERING, 3, 120, 45, 13, 2, "A14", K.POWDER_HOUSE, {R.WOOD: 80}, {G.IRON: 25, G.POWDER: 3}],
 	["Bombarda", ENGINEERING, 3, 200, 120, 10, 1, "A13", K.POWDER_HOUSE, {R.WOOD: 150}, {G.IRON: 40, G.POWDER: 5}],
 ]
+
+## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
+## Zastępuje koszt z UNITS w zamku tej epoki i późniejszej; statystyki się nie zmieniają (#748). Puklerznik w epoce IV
+## płaci puklerzem żelaznym z Kuźni zamiast drewnianej Tarczy. Tę samą tabelę ma serwer
+## (`private.unit_goods_cost_at`, migracja `*_iron_buckler.sql`), a test pilnuje zgodności.
+const AGE_GOODS_COST := {
+	Unit.BUCKLER_SWORDSMAN: [3, {G.SWORD: 1, G.IRON_BUCKLER: 1}],
+}
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
@@ -353,8 +362,23 @@ static func resource_cost(unit: int) -> Dictionary:
 	return UNITS[unit][9] as Dictionary
 
 
-static func goods_cost(unit: int) -> Dictionary:
+## Koszt w towarach jednostki `unit` w zamku epoki `castle_age` (0 = I): z tabeli UNITS albo, od epoki
+## z AGE_GOODS_COST, nowszy sprzęt. Bez epoki: koszt z tabeli UNITS.
+static func goods_cost(unit: int, castle_age: int = 0) -> Dictionary:
+	if AGE_GOODS_COST.has(unit):
+		var row: Array = AGE_GOODS_COST[unit]
+		if castle_age >= int(row[0]):
+			return row[1] as Dictionary
 	return UNITS[unit][10] as Dictionary
+
+
+## Wszystkie towary, którymi jednostka `unit` płaci w którejkolwiek epoce (np. obie tarcze Puklerznika).
+static func all_goods(unit: int) -> Dictionary:
+	var out := (UNITS[unit][10] as Dictionary).duplicate()
+	if AGE_GOODS_COST.has(unit):
+		for good: int in (AGE_GOODS_COST[unit] as Array)[1] as Dictionary:
+			out[good] = true
+	return out
 
 
 ## Mnożnik obrażeń (w procentach) jednostki `attacker` przeciw `defender` z przewag klas

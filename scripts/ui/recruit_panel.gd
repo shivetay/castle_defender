@@ -291,13 +291,14 @@ static func panel_rect(left: float, right: float) -> Rect2:
 	return Rect2(left - PANEL_OUT, top, right - left + 2 * PANEL_OUT, SQUAD_Y + SQUAD_H + 1 + PixelUi.PANEL_BORDER - top)
 
 
-## Pozycje rzędu kosztu: [czy surowiec, surowiec albo towar, masz, trzeba], najpierw surowce, potem towary.
-static func requirement_items(unit: int, e: Economy, g: Goods) -> Array:
+## Pozycje rzędu kosztu: [czy surowiec, surowiec albo towar, masz, trzeba], najpierw surowce, potem towary
+## (towary w zamku epoki `castle_age`, UnitTypes.goods_cost).
+static func requirement_items(unit: int, e: Economy, g: Goods, castle_age: int = 0) -> Array:
 	var out: Array = []
 	var res_cost := UnitTypes.resource_cost(unit)
 	for res: int in res_cost:
 		out.append([true, res, e.amounts[res] if e != null and res < e.amounts.size() else 0, int(res_cost[res])])
-	var goods_cost := UnitTypes.goods_cost(unit)
+	var goods_cost := UnitTypes.goods_cost(unit, castle_age)
 	for good: int in goods_cost:
 		out.append([false, good, g.amounts[good] if g != null and good < g.amounts.size() else 0, int(goods_cost[good])])
 	return out
@@ -594,7 +595,7 @@ static func civilian_lines(g: BuildGrid, width: int, room: int) -> Array:
 static func unit_goods() -> Array[int]:
 	var needed := {}
 	for unit in UnitTypes.count():
-		for good: int in UnitTypes.goods_cost(unit):
+		for good: int in UnitTypes.all_goods(unit):
 			needed[good] = true
 	var out: Array[int] = []
 	for good in GoodsConfig.count():
@@ -606,7 +607,7 @@ static func unit_goods() -> Array[int]:
 ## Towary widoczne w zapasie zbrojowni: jednostkowe i towary epoki III, które gracz gromadzi, zanim jakakolwiek
 ## jednostka ich użyje: węgiel drzewny i żelazo (#462), broń z Kuźni (#463), pancerze z Płatnerza (#464)
 ## oraz kusze i bełty (#465), a z epoki IV hakownice z Rusznikarni (#620), topory żelazne, piki, napierśniki
-## i kule (#621) oraz proch z Prochowni (#616).
+## i kule (#621), proch z Prochowni (#616) oraz puklerze żelazne (#534).
 static func stock_goods() -> Array[int]:
 	var out := unit_goods()
 	for good: int in [GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON, GoodsConfig.Good.SWORD,
@@ -712,13 +713,13 @@ static func state_text(r: Recruitment, unit: int, g: BuildGrid, res: Research, c
 	return "w armii %d" % r.army_of(unit)
 
 
-## Koszt jako tekst, np. „10 Ży, 1 Łuk, 20 Strzały”.
-static func cost_text(unit: int) -> String:
+## Koszt w zamku epoki `castle_age` jako tekst, np. „10 Ży, 1 Łuk, 20 Strzały”.
+static func cost_text(unit: int, castle_age: int = 0) -> String:
 	var parts: PackedStringArray = []
 	var res_cost := UnitTypes.resource_cost(unit)
 	for res: int in res_cost:
 		parts.append("%d %s" % [int(res_cost[res]), EconomyConfig.SHORT_NAMES[res]])
-	var goods_cost := UnitTypes.goods_cost(unit)
+	var goods_cost := UnitTypes.goods_cost(unit, castle_age)
 	for good: int in goods_cost:
 		parts.append("%d %s" % [int(goods_cost[good]), GoodsConfig.NAMES[good]])
 	return ", ".join(parts)
@@ -727,8 +728,8 @@ static func cost_text(unit: int) -> String:
 ## Brakujące towary pogrupowane według budynku, który je robi, np. „Brak: 1 Przeszywanica,
 ## 1 Tarcza (Wytwórca zbroi skórzanych), 20 Strzały (Strzałmistrz)”. Nazwa budynku pada raz na
 ## grupę, żeby tekst mieścił się w dwóch liniach. Pusty, gdy niczego nie brakuje.
-static func missing_text(unit: int, g: Goods) -> String:
-	var missing := Recruitment.missing_goods(unit, g)
+static func missing_text(unit: int, g: Goods, castle_age: int = 0) -> String:
+	var missing := Recruitment.missing_goods(unit, g, castle_age)
 	if missing.is_empty():
 		return ""
 	var makers: PackedStringArray = []
@@ -867,7 +868,7 @@ func _draw_stock(view: Vector2) -> void:
 	if _pressed == Target.STOCK:
 		draw_rect(r, Palette.WOOD[1])
 	var cols := int((r.size.x + STOCK_GAP) / STOCK_CELL_W)
-	var missing := Recruitment.missing_goods(selected, goods) if units().has(selected) else {}
+	var missing := Recruitment.missing_goods(selected, goods, age) if units().has(selected) else {}
 	var strip := stock_strip(goods, cols * STOCK_ROWS, missing)
 	var cells := stock_cells(r, strip.size())
 	for i in cells.size():
@@ -913,7 +914,7 @@ func _draw_details() -> void:
 	var right := content_right - TEXT_IN
 	var width := int(right - left)
 	var cost := "%s, utrzym. %d Ży/h" % [Hud.time_text(RecruitmentConfig.train_ms(selected, 1)), UnitTypes.upkeep(selected)]
-	var extra := missing_text(selected, goods)
+	var extra := missing_text(selected, goods, age)
 	var extra_col: Color = Palette.ACCENT
 	var queued := recruitment.orders.size()
 	if building_id != 0:
@@ -955,7 +956,7 @@ func _draw_details() -> void:
 ## Rząd kosztu (#673): „Koszt:”, potem ikona surowca albo towaru i „masz/trzeba”, zielone, gdy starcza,
 ## czerwone, gdy brakuje (słowo „Brak:” pod spodem mówi to samo bez koloru).
 func _draw_requirements(at: Vector2, right: float) -> void:
-	draw_requirements(self, at, right, requirement_items(selected, economy, goods))
+	draw_requirements(self, at, right, requirement_items(selected, economy, goods, age))
 
 
 ## Rząd kosztu z pozycji `items` (requirement_items) od `at` do `right`; za pozycjami opcjonalny `suffix`

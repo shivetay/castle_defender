@@ -9,7 +9,8 @@ extends RefCounted
 ## Warsztat kuszniczy (#465) robi kusze z drewna, żelaza i cięciwy, a Strzałmistrz od poziomu 11 (III.1) dokłada
 ## strzały z żelaznymi grotami i bełty. Rusznikarnia (#620, epoka IV) robi hakownice z żelaza i drewna. Od poziomu 16
 ## (IV.1, #621) Kuźnia robi też topory żelazne i piki, Płatnerz napierśniki, a Strzałmistrz kule. Prochownia (#616)
-## robi proch z węgla drzewnego i kamienia.
+## robi proch z węgla drzewnego i kamienia. Od poziomu 16 Kuźnia robi też puklerze żelazne (#534), którymi Puklerznik
+## płaci w zamku epoki IV zamiast drewnianej Tarczy (UnitTypes.AGE_GOODS_COST).
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -28,6 +29,7 @@ enum Good {
 	ARQUEBUS,
 	IRON_AXE, PIKE, BREASTPLATE, BULLET,
 	POWDER,
+	IRON_BUCKLER,
 }
 
 const NAMES: Array[String] = [
@@ -43,6 +45,7 @@ const NAMES: Array[String] = [
 	"Hakownica",
 	"Topór żelazny", "Pika", "Napierśnik", "Kule",
 	"Proch",
+	"Puklerz żelazny",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -138,6 +141,9 @@ const RECIPES: Array = [
 	## Prochownia (#616, ADR 0077, epoka IV): proch z 2 węgla drzewnego i 1 kamienia od pierwszego poziomu (16), 13–17
 	## na godzinę na IV.1–IV.5, jak hakownica. Zjada 26–34 węgla na godzinę. Bez złota (ADR 0033). TYMCZASOWE.
 	["powder_house", 1, 1, {R.STONE: 1}, {G.CHARCOAL: 2}, {G.POWDER: 1}, {}],
+	## Puklerz żelazny (#534): Kuźnia od poziomu 16 (IV.1) z 2 żelaza i drewna, 13–17 na godzinę na IV.1–IV.5 jak topór
+	## i pika. Z mieczem to 3 żelaza na Puklerznika w epoce IV. Na końcu, więc żelazo bierze ostatni. TYMCZASOWE.
+	["forge", 16, 1, {R.WOOD: 1}, {G.IRON: 2}, {G.IRON_BUCKLER: 1}, {}],
 ]
 ## Tempo poziomów 1–15 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–15 (epoka III, ADR 0022) dalej o 100 na poziom.
