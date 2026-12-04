@@ -185,8 +185,9 @@ w sekcji „Następny etap”.
   ekran budowy: kolumna I … epoka gracza na lewo od kafelków, a gałąź pokazuje technologie wybranej epoki
   (pusta: „Brak technologii tej epoki”); otwiera się na epoce gracza.
 - Technologie Obrony epoki IV (#611): w gałęzi Obrona są O11 Otwory strzelnicze (po A12), O12 Barbakan (po O7)
-  i O13 Mury obniżone i pogrubione (po O11), ze zwykłym kosztem i czasem epoki IV. Efektów jeszcze nie mają:
-  Baszta artyleryjska to #614 (strzelanie dział w #110), Mur obniżony #613, a Barbakan #615. O14 Szkoła włoska
+  i O13 Mury obniżone i pogrubione (po O11), ze zwykłym kosztem i czasem epoki IV. O11 daje Baszcie artyleryjskiej
+  miejsce na działo (#614, strzelanie w #629), O13 odporność Muru obniżonego na kule (#612, #613), a Barbakan
+  z O12 jeszcze czeka (#615). O14 Szkoła włoska
   przyjdzie z epoką V (#46). Migracja `defense_techs_age_four` podmienia drzewko na serwerze (na projekcie od 4.12.2026).
 - Baszta artyleryjska (#614, rondel): Baszta okrągła od poziomu 16 nazywa się Baszta artyleryjska (kafelek „Rondel”)
   i ma własny rysunek IV.1–IV.5: gruby obwód z otworami strzelniczymi, platforma z działem, ceglany pas, łupkowy daszek
