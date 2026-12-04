@@ -132,7 +132,7 @@ func test_save_round_trip_and_bad_entries() -> bool:
 	assert_eq(back.load_data(JSON.parse_string(JSON.stringify(gs.save_data())) as Dictionary), 0, "nic nie pominięto")
 	assert_eq(back.save_data(), gs.save_data(), "ten sam stan po JSON")
 	assert_eq(back.attack_kind, G.HUNTSMAN, "generał ataku")
-	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": 7}, "x",
+	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": 9}, "x",
 			{"kind": 2, "level": 2, "perk": 1}], "attack": 1}
 	assert_eq(back.load_data(raw), 3, "powtórzony, nieznany i zły wpis pominięte")
 	assert_eq(back.get_general(G.CHIEF).level, Generals.MAX_LEVEL, "poziom przycięty do MVP")
@@ -442,7 +442,7 @@ func test_server_budget_constants_match_game() -> bool:
 
 ## Każdy rodzaj ma stałe imię, specjalizację i portret 22×22 (#595, ADR 0055).
 func test_kinds_have_name_spec_and_portrait() -> bool:
-	assert_eq(Generals.GIVEN_NAMES, ["Aren", "Borr", "Cael", "Dain"] as Array[String], "imiona z planu")
+	assert_eq(Generals.GIVEN_NAMES.slice(0, 4), ["Aren", "Borr", "Cael", "Dain"] as Array[String], "imiona z planu")
 	assert_eq(Generals.full_name(G.CHIEF), "Aren, Wódz drużyny", "imię przed funkcją")
 	assert_eq(Generals.specs(G.CHIEF), [Generals.Spec.ATTACK] as Array[int], "Wódz od ataku")
 	assert_eq(Generals.specs(G.HUNTSMAN), [Generals.Spec.ATTACK] as Array[int], "Łowczy od ataku (zwiad w #768)")
