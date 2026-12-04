@@ -778,6 +778,13 @@ static func time_text(ms: int) -> String:
 	return PixelFont.TIME_MARK + format_time(ms)
 
 
+## Polegli w pasku komunikatu po fali (#164), a ranni, którzy wrócili do oddziałów (#108), w dopisku „(+N)”:
+## pełne „ranni: N” nie mieści się obok nagrody.
+static func fallen_text(fallen: int, healed: int) -> String:
+	var text := "polegli: %d" % fallen
+	return text + " (+%d)" % healed if healed > 0 else text
+
+
 static func cost_text(cost: Array[int]) -> String:
 	var parts: PackedStringArray = []
 	for res in cost.size():

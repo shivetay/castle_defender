@@ -41,14 +41,15 @@ const GOALS: Array = [
 ]
 
 
-## Komunikat po wygranej 5. fali: koniec samouczka z nagrodą (i poległymi), jak inne fale (review #189).
-static func done_message(reward: Array[int], fallen: int) -> String:
+## Komunikat po wygranej 5. fali: koniec samouczka z nagrodą (i poległymi z rannymi, #108), jak inne fale
+## (review #189).
+static func done_message(reward: Array[int], fallen: int, healed: int = 0) -> String:
 	if reward.is_empty():  # ostatnia fala poza serwerem (#288): bez nagrody
 		if fallen > 0:
-			return "Koniec samouczka, polegli: %d. Bez nagrody" % fallen
+			return "Koniec samouczka, %s. Bez nagrody" % Hud.fallen_text(fallen, healed)
 		return "Samouczek ukończony poza serwerem: bez nagrody"
 	if fallen > 0:
-		return "Koniec samouczka, polegli: %d. +%s" % [fallen, Hud.cost_text(reward)]
+		return "Koniec samouczka, %s. +%s" % [Hud.fallen_text(fallen, healed), Hud.cost_text(reward)]
 	return "Samouczek ukończony! +%s" % Hud.cost_text(reward)
 
 

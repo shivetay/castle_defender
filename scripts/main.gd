@@ -1605,19 +1605,20 @@ static func speed_label(speed: int) -> String:
 
 
 ## Pasek i koniec fali: czas do limitu w prawym górnym rogu, po końcu wynik, nagroda i zapis.
-## Komunikat po fali: wynik, polegli (gdy są) i nagroda za wygraną. Pusta nagroda przy wygranej to fala
-## poza serwerem (#288: bez sieci albo odmowa), która nagrody nie daje.
-static func wave_end_message(wave: int, won: bool, reward: Array[int], fallen: int) -> String:
+## Komunikat po fali: wynik, polegli (gdy są, z rannymi, którzy wrócili, #108) i nagroda za wygraną. Pusta
+## nagroda przy wygranej to fala poza serwerem (#288: bez sieci albo odmowa), która nagrody nie daje.
+static func wave_end_message(wave: int, won: bool, reward: Array[int], fallen: int, healed: int = 0) -> String:
+	var losses := Hud.fallen_text(fallen, healed)
 	if won and reward.is_empty():
 		if fallen > 0:
-			return "Fala %d obroniona, polegli: %d. Bez nagrody" % [wave + 1, fallen]
+			return "Fala %d obroniona, %s. Bez nagrody" % [wave + 1, losses]
 		return "Fala %d obroniona poza serwerem: bez nagrody" % (wave + 1)
 	if won:
 		if fallen > 0:
-			return "Fala %d obroniona, polegli: %d. +%s" % [wave + 1, fallen, Hud.cost_text(reward)]
+			return "Fala %d obroniona, %s. +%s" % [wave + 1, losses, Hud.cost_text(reward)]
 		return "Fala %d obroniona! +%s" % [wave + 1, Hud.cost_text(reward)]
 	if fallen > 0:
-		return "Fala %d przegrana, polegli: %d. Wzmocnij obronę" % [wave + 1, fallen]
+		return "Fala %d przegrana, %s. Wzmocnij obronę" % [wave + 1, losses]
 	return "Fala %d przegrana: wzmocnij obronę" % (wave + 1)
 
 
@@ -1638,7 +1639,9 @@ func _update_battle() -> void:
 		_finish_attack(b)
 		return
 	# polegli znikają z armii, ocalali (także wycofani) wracają do swoich oddziałów (#164), a z nimi ranni (#108)
-	var alive := recruitment.with_wounded(_battle_ids, b.survivors(Battle.Side.DEFENDER), research.wounded_percent())
+	var survivors := b.survivors(Battle.Side.DEFENDER)
+	var alive := recruitment.with_wounded(_battle_ids, survivors, research.wounded_percent())
+	var healed := Recruitment.returned(survivors, alive)
 	var fallen := recruitment.apply_losses(_battle_ids, alive)
 	var won := b.winner == Battle.Winner.DEFENDER
 	# Nagrodę dopisuje tylko serwer (#288): komunikat pokazuje tę, która czeka na przyjęcie wyniku, a do
@@ -1651,9 +1654,9 @@ func _update_battle() -> void:
 	_wave_send(_wave.finish(won, _quick))
 	if won:
 		pve_cleared = maxi(pve_cleared, _battle_wave + 1)
-	hud.message = wave_end_message(_battle_wave, won, reward, fallen)
+	hud.message = wave_end_message(_battle_wave, won, reward, fallen, healed)
 	if won and _battle_wave == PveWaves.COUNT - 1:
-		hud.message = TutorialGoals.done_message(reward, fallen)  # koniec prowadzenia (#185), dalej zwykła gra
+		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
@@ -1990,7 +1993,7 @@ func _resume_finish() -> void:
 	_finish_result = r
 	_finish_body = _pending.body
 	_finish_fallen = _pending.fallen
-	_finish_healed = 0
+	_finish_healed = _pending.healed
 	_finish_general = -1
 	_finish_tries = 0
 	_finish_resumed = true
@@ -2501,6 +2504,7 @@ func _finish_player_attack(b: Battle) -> void:
 	# wynik czeka w pliku, dopóki serwer nie odpowie: zamknięcie gry go nie gubi (#99)
 	_pending.body = _finish_body
 	_pending.fallen = _finish_fallen
+	_pending.healed = _finish_healed
 	var err := _pending.write()
 	if err != OK:
 		push_warning("Nie udało się zapisać wyniku ataku: %s" % error_string(err))
@@ -2562,7 +2566,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	if error.is_empty() and status == AttackFinish.VERIFYING:
 		# #417 (ADR 0023): wynik czeka na weryfikację; okno pokazuje łup z telefonu jako oczekujący, a złoto
 		# generałów i potwierdzenie przyjdą z wyniku serwera (_on_verify_finished)
-		_verify.add(body, false, -1, _finish_fallen, _now_unix())
+		_verify.add(body, false, -1, _finish_fallen, _now_unix(), _finish_healed)
 		_keep_verify()
 		got = PveReport.shown_loot(r.loot, true)
 		note = VerifyWait.PENDING_NOTE
@@ -2728,7 +2732,7 @@ func _verify_confirmed(e: VerifyWait.Entry, finish: Dictionary, corrected: bool)
 		hud.message = ""
 		hud.overlay = true
 		SoundFx.notify()
-		result_panel.show_result(server, loot.duplicate(), e.fallen, VerifyWait.CORRECTED_NOTE)
+		result_panel.show_result(server, loot.duplicate(), e.fallen, VerifyWait.CORRECTED_NOTE, "", e.healed)
 	else:
 		hud.message = VerifyWait.CORRECTED_NOTE if corrected else message
 	_save()

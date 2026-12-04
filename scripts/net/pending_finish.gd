@@ -7,7 +7,7 @@ extends RefCounted
 ## po najbliższym połączeniu. Ponowienie jest bezpieczne: zakończony atak serwer oddaje z zapisanym
 ## wynikiem i łupem, a atak w toku przyjmuje w swoim limicie czasu (`attack_expired` po nim).
 ## Plik nie trafia do zapisu zamku ani na serwer jako zamek; ma tylko id ataku, wynik, łup, ocalałych,
-## id zniszczonych budynków i liczbę poległych do okna wyniku (bez danych o graczu).
+## id zniszczonych budynków i liczby poległych i rannych do okna wyniku (bez danych o graczu).
 
 const PATH := "user://attack_result.json"
 const VERSION := 1
@@ -20,6 +20,8 @@ const WAIT_MESSAGE := "Najpierw wysyłam wynik ataku"
 var body: Dictionary = {}
 ## Polegli atakującego do okna wyniku (straty są już w zapisie gry).
 var fallen := 0
+## Ranni, którzy wrócili do oddziałów (#108), do okna wyniku; plik sprzed #108 bez pola: 0.
+var healed := 0
 ## Wynik wyprawy na zamek-bota (#425): wraca na serwer drogą rankingu PvE, bez okna wyniku i bez ruin.
 var bot := false
 ## Numer zamku-bota tej wyprawy (#417, ADR 0023): odblokowanie wstrzymane do odpowiedzi serwera przetrwa
@@ -39,7 +41,8 @@ func blocks_start(online: bool) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "body": body.duplicate(true), "fallen": fallen, "bot": bot, "bot_idx": bot_idx}
+	return {"version": VERSION, "body": body.duplicate(true), "fallen": fallen, "healed": healed, "bot": bot,
+			"bot_idx": bot_idx}
 
 
 ## Zaległy wynik ze słownika pliku albo pusty, gdy plik jest zły (zły wpis nie idzie na serwer).
@@ -63,6 +66,8 @@ static func from_dict(d: Dictionary) -> PendingFinish:
 		p.bot_idx = int(idx)
 	var f: Variant = d.get("fallen", 0)
 	p.fallen = maxi(0, int(f)) if f is int or f is float else 0
+	var h: Variant = d.get("healed", 0)
+	p.healed = maxi(0, int(h)) if h is int or h is float else 0
 	return p
 
 
