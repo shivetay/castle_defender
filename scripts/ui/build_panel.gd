@@ -57,7 +57,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.PALISADE: "Umocnienie z bali, łączy się z wałem",
 	BuildingTypes.Kind.GATE: "Przejście w linii umocnień",
 	BuildingTypes.Kind.TOWER: "Strzela do atakujących (strzały ze zbrojowni)",
-	BuildingTypes.Kind.ROUND_TOWER: "Odporniejsza, najpierw bije wroga pod murem",
+	BuildingTypes.Kind.ROUND_TOWER: "Odporniejsza, najpierw bije wroga pod murem; od epoki IV z działem (O11)",
 	BuildingTypes.Kind.FISHER: "Stawiany tylko tuż przy rzece",
 	BuildingTypes.Kind.MILL: "Więcej żywności; przy rzece, od epoki II",
 	BuildingTypes.Kind.CHARCOAL_BURNER: "Od epoki III; węgiel idzie do Kopalni rudy",

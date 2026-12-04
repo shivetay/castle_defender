@@ -36,7 +36,7 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_eq(TechTree.max_level(code, 3), 1, "%s ma jeden poziom" % code)
 		assert_true(TechTree.effect(code).ends_with("wkrótce)"), "%s: efekt wejdzie w swoim tickecie" % code)
 		assert_true(not TechTree.COST_FACTOR.has(code), "%s ma zwykły koszt epoki" % code)
-		assert_eq(Battle.battle_tech_codes().has(code), code == "O13", "%s w bitwie tylko O13 (tabela kul, #612)" % code)
+		assert_eq(Battle.battle_tech_codes().has(code), code != "O12", "%s w bitwie: O11 (miejsce na działo, #614) i O13 (tabela kul, #612)" % code)
 		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia produkcji" % code)
 		assert_eq(ResearchConfig.research_building(code), BuildingTypes.Kind.MANOR, "%s bada Dwór" % code)
 	assert_true(not TechTree.has("O14"), "O14 Szkoła włoska dopiero w #46")
