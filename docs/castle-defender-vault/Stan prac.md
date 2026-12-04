@@ -94,7 +94,7 @@ kamieniami milowymi.
 
 - **Częstokół** (#390, [[ADR/0092-czestokol-rani-konnice|ADR 0092]], gałąź `feat/czestokol-rani-konnice`): kratka
   1×1 po O4, od II.1 do II.5. Konnica atakującego traci na nim 6–14 HP/s i idzie 2× wolniej. Migracja `stakes`
-  + pgTAP; wgranie przed wydaniem (za zgodą właścicielki), nowy `sim_version`.
+  + pgTAP; wgrana 04.12.2026 za zgodą właścicielki; przy wydaniu nowy `sim_version`.
 
 Starsza chronologia (12–23.11): etapy 1–11 jak w historii git / CHANGELOG — nie powtarzana tu w całości.
 Wcześniej: backend PvP, zwiad, epoka II (mechanika #261), utrzymanie Ży (#247), generałowie (#273).
