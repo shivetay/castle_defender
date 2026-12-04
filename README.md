@@ -225,7 +225,7 @@ w sekcji „Następny etap”.
 - Puklerz żelazny (#534, ADR 0079): Kuźnia od poziomu 16 (IV.1) robi go z 2 żelaza i 1 drewna, 13–17 na godzinę
   na IV.1–IV.5 (towar 37. w zbrojowni, ikona 5×5). W zamku epoki IV Puklerznik płaci mieczem i puklerzem żelaznym
   zamiast miecza i drewnianej Tarczy (3 żelaza pośrednio); statystyki bez zmian (#748). Liczby tymczasowe. Migracja
-  `iron_buckler` uczy serwer 37 towarów i kosztu według epoki zamku (czeka na wgranie).
+  `iron_buckler` uczy serwer 37 towarów i kosztu według epoki zamku (wgrana na projekt 4.12.2026).
 - Ogniomistrz (#625, ADR 0077): jednostka specjalna epoki IV z Prochowni (A54), tylko do ataku. HP 50, atak 20,
   zasięg 4, 15 żywności + 2 prochu + 2 smoły. Garnek bije obszar 3×3 jak machiny (jednostki połowę), drewno ×2,
   i podpala drewniane budynki w obszarze; kamienia nie podpala. Liczby tymczasowe. Migracja `fire_master` uczy serwer
@@ -1468,8 +1468,8 @@ Prochownia (#616) i Ogniomistrz (#625) są w kodzie. Migracje `powder_house` i `
 budynek 44, 36 towarów i jednostkę 32. Starszy klient działa dalej, ale jego nowy Hakownik bez prochu dostaje odmowę
 `unit_no_goods`. Wybuch Prochowni i garnki zmieniają bitwę,
 więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
-Puklerz żelazny (#534) jest w kodzie. Migracja `iron_buckler` czeka na wgranie na projekt `castle_defender` przed
-wydaniem klienta (nowy klient zapisuje 37 towarów, serwer bez migracji odrzuci zapis jako `bad_goods`). Starszy klient
+Puklerz żelazny (#534) jest w kodzie. Migracja `iron_buckler` jest na projekcie `castle_defender` (4.12.2026, za zgodą
+właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać 37 towarów. Starszy klient
 działa dalej, ale jego nowy Puklerznik w zamku epoki IV dostaje `unit_no_goods`. Bitwa się nie zmienia.
 Działa epoki IV (#626) są w kodzie. Migracja `artillery_age_four` jest na projekcie `castle_defender` (4.12.2026, za zgodą
 właścicielki), więc serwer przyjmuje zapis zamku z działami i z A13/A14. Działa zmieniają
