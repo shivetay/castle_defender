@@ -256,8 +256,9 @@ func test_texts_fit_on_screen() -> bool:
 	for m in BuildQueue.MESSAGES:
 		assert_true(PixelFont.text_width(m) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się" % m)
 	assert_true(PixelFont.text_width(q.upgrade_hint(grid, grid.manor_id())) <= Hud.MESSAGE_MAX_WIDTH, "podpowiedź dworu")
-	var card := Hud.card_rects(Vector2(320, 180))
+	# szerokość tła karty, nie rzędu przycisków: od #770 przyciski-ikony są węższe niż karta (CARD_MIN_W)
+	var card := Hud.card_panel(Vector2(320, 180), 1)
 	var status_w := PixelFont.text_width("budowa 11:59:59")
-	assert_true(PixelFont.text_width("Brama drewniana") + status_w + 12 <= card[-1].end.x - card[0].position.x + 8,
+	assert_true(PixelFont.text_width("Brama drewniana") + status_w + 12 <= card.size.x,
 			"tytuł i czas budowy mieszczą się na karcie")
 	return true

@@ -205,12 +205,19 @@ const BATTLE: Array = [
 ## Planuj (tarcza z mieczem za nią, jak w okienkach bitwy), Wróć (strzała łucznicza grotem w lewo: stalowy grot,
 ## jasne drzewce w obrysie, czerwone lotki), Kampania (zwój mapy z rolkami po bokach: zielone pola,
 ## niebieska rzeka i czerwony krzyżyk celu), Statystyki Dworu (#564: trzy słupki wykresu na drewnianej podstawie,
-## niebieski, zielony i złoty, rosnące w prawo).
+## niebieski, zielony i złoty, rosnące w prawo), Ulepsz na karcie budynku (#770: złota strzała nad kamiennym
+## blokiem muru, czyli rozbudowa), Rozbierz (#770: kilof po skosie, stalowy łuk głowy na drewnianym trzonku)
+## i Generałowie na karcie Dworu (#770: złota buława hetmańska z żebrami i czerwonym klejnotem; hełm to Wojsko),
+## Zamknij na kartach budynków (#770: dwie jasne, heblowane deski zbite na krzyż żelaznym gwoździem, „zabite deskami”).
 const ACTION_SCOUT := 0
 const ACTION_PLAN := 1
 const ACTION_BACK := 2
 const ACTION_MAP := 3
 const ACTION_STATS := 4
+const ACTION_UPGRADE := 5
+const ACTION_DEMOLISH := 6
+const ACTION_GENERALS := 7
+const ACTION_CLOSE := 8
 const ACTION: Array = [
 	["............", "............", "...xxxxxx...", ".xxiLLLLixx.", "xiiLSSSSsiix", "xiLSSxxSSsix",
 	 "xiLSSxiSSsix", "xiisSSSSsiix", ".xxisssssxx.", "...xxxxxx...", "............", "............"],
@@ -222,6 +229,14 @@ const ACTION: Array = [
 	 "kTyTTLaTayTk", "kTyTLTTaTyTk", "kTyLTTaTayTk", "kTykkkkkkyTk", ".kk......kk.", "............"],
 	["............", ".........xx.", "........xTtx", "........xTtx", ".....xx.xTtx", "....xgGxxTtx",
 	 "....xgGxxTtx", ".xx.xgGxxTtx", "xLSxxgGxxTtx", "xLSxxgGxxTtx", "xwwwwwwwwwwx", "xxxxxxxxxxxx"],
+	[".....xx.....", "....xTtx....", "...xTTtyx...", "..xTTTttyx..", ".xyyyTtyyyx.", "..xxxTtxxx..",
+	 "....xTyx....", ".xxxxxxxxxx.", "xfffffffffex", "xEEEExEEEEex", "xEExEEEEEeex", ".xxxxxxxxxx."],
+	["....xx......", "...xffx.....", "...xEEfx....", "..xexxEfx...", "...x.xlEfx..", "....xwlxEfx.",
+	 "...xwlx.xEfx", "..xwlx..xEEx", ".xwlx..xexx.", "xmwx....x...", "xkmx........", ".xx........."],
+	[".....xx.....", "....xiTx....", "...xxTtxx...", "..xTyTtyyx..", ".xTTyTtyTyx.", ".xTTyaatTyx.",
+	 ".xTTyaatTyx.", "..xTyTtyyx..", "...xxTyxx...", "....xwmx....", "....xlmx....", "....xkkx...."],
+	[".xx......xx.", "xtyx....xTtx", "xTtyx..xTtyx", ".xTyyxxTyyx.", "..xTtyTtyx..", "...xTfEyx...",
+	 "...xTEeyx...", "..xTtyTtyx..", ".xTyyxxTyyx.", "xTtyx..xTtyx", ".xxx....xxx.", "............"],
 ]
 
 ## Ikony 12×12 Ustawień (#673), w stylu HUD_MENU (róg z obrysem SHADOW, żeby odcinał się od drewna), w kolejności SETTINGS_*: dźwięk wł. (róg z falami), dźwięk

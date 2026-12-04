@@ -538,6 +538,7 @@ func _ready() -> void:
 	stats_panel.closed.connect(_on_overlay_closed)
 	stats_panel.refresh_requested.connect(_refresh_stats)
 	hud.stats_pressed.connect(_on_stats_opened)
+	hud.help_pressed.connect(_on_card_help)
 	settings_panel = SettingsPanel.new()
 	settings_panel.visible = false
 	layer.add_child(settings_panel)
@@ -3230,6 +3231,13 @@ func _on_army_opened(id: int) -> void:
 	queue_redraw()
 
 
+## „?” na karcie budynku wojskowego (#770): okienko z jednostkami budynku do epoki gracza. Karta zostaje.
+func _on_card_help() -> void:
+	if not grid.buildings.has(_selected_id):
+		return
+	info_popup.open_units(grid.kinds[_selected_id], grid.age())
+
+
 func _on_recruit_pressed() -> void:
 	if grid.buildings.has(_selected_id) and grid.kinds[_selected_id] == BuildingTypes.Kind.MANOR:
 		_on_generals_opened()
@@ -3692,7 +3700,6 @@ func _tutorial_ui() -> TutorialHints.Ui:
 	ui.selected_kind = hud.selected_kind
 	ui.preview_open = _preview != null
 	ui.card_open = hud.is_card_open()
-	ui.card_recruit = hud.card_recruit and not hud.card_generals
 	ui.recruit_units = recruit_panel.units()
 	ui.recruit_selected = recruit_panel.selected
 	ui.barracks_placed = grid.kinds.values().has(BuildingTypes.Kind.BARRACKS)
@@ -3986,8 +3993,10 @@ func _refresh_card() -> void:
 			and BuildQueue.missing_techs(kind, level + 1, research).is_empty()
 	var middle_enabled := pending or not BuildingTypes.is_unique(kind)
 	hud.card_generals = level >= 1 and kind == BuildingTypes.Kind.MANOR
-	hud.card_recruit = (level >= 1 and RecruitPanel.recruits_now(kind, recruitment, grid, research, grid.age())) \
-			or hud.card_generals
+	# szkolenie idzie przez Wojsko (#770): przycisk rekrutacji na karcie został tylko Dworowi (Generałowie)
+	hud.card_recruit = hud.card_generals
+	hud.card_no_demolish = not pending and BuildingTypes.is_unique(kind)
+	hud.card_help = level >= 1 and InfoPopup.has_units(kind, grid.age())
 	hud.card_pve = level >= 1 and kind == BuildingTypes.Kind.WATCHTOWER
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
 	hud.card_plain = plain_card(kind, pending)
@@ -4054,10 +4063,10 @@ static func segment_title(name: String, length: int) -> String:
 	return name if length < 2 else "%s (%s)" % [name, Hud.segment_label(Hud.Target.LENGTH, length, false)]
 
 
-## Karta z samym Zamknij (#232): donżon, chyba że ma zlecenie ulepszenia ze starego zapisu, wtedy
-## zwykła karta z Anuluj (review #244).
+## Karta z samym Zamknij (#232): donżon i Tablica (#770: bez poziomów i bez rozbiórki), chyba że mają
+## zlecenie (budowa albo ulepszenie ze starego zapisu), wtedy zwykła karta z Anuluj (review #244).
 static func plain_card(kind: int, pending: bool) -> bool:
-	return kind == BuildingTypes.Kind.KEEP and not pending
+	return (kind == BuildingTypes.Kind.KEEP or kind == BuildingTypes.Kind.NOTICE_BOARD) and not pending
 
 
 ## Linia karty Komendy umocnień (#199): odliczanie Sprawdź, wynik albo zachęta do sprawdzenia.
