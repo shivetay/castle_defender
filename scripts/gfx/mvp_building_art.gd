@@ -343,16 +343,18 @@ static func draw_notice_board(img: Image, age: int = 0) -> void:
 	for y in range(board.position.y + 2, board.end.y, 2):
 		PixelCanvas.rect(img, Rect2i(board.position.x, y, board.size.x, 1), Palette.TIMBER[1])
 	PixelCanvas.frame(img, board, Palette.TIMBER[0])
-	# kartki z pinezkami
-	var notes: Array[Rect2i] = [Rect2i(3, 6, 3, 4), Rect2i(7, 7, 3, 3), Rect2i(11, 6, 2, 3)]
+	# kartki z jasnego pergaminu, każda innej wielkości i wysokości; pinezki po przekątnej, żeby deska nie
+	# wyglądała jak twarz (dwie pinezki w jednym rzędzie czytały się jak oczy)
+	var notes: Array[Rect2i] = [Rect2i(3, 6, 4, 5), Rect2i(8, 7, 3, 3), Rect2i(12, 8, 2, 3)]
+	var pins: Array[Vector2i] = [Vector2i(4, 6), Vector2i(9, 7), Vector2i(12, 8)]
 	for i in notes.size():
 		var n := notes[i]
-		PixelCanvas.rect(img, n, Palette.PLASTER[1])
-		PixelCanvas.rect(img, Rect2i(n.position.x, n.end.y - 1, n.size.x, 1), Palette.PLASTER[0])
+		PixelCanvas.rect(img, n, Palette.ROOF_MANOR[3])
+		PixelCanvas.rect(img, Rect2i(n.position.x, n.end.y - 1, n.size.x, 1), Palette.ROOF_MANOR[2])
 		# linijki pisma co drugi wiersz
-		for y in range(n.position.y + 1, n.end.y - 1, 2):
-			PixelCanvas.rect(img, Rect2i(n.position.x + 1, y, maxi(1, n.size.x - 2), 1), Palette.TIMBER[0])
-		PixelCanvas.px(img, n.position.x + n.size.x / 2, n.position.y, Palette.WINDOW_GLOW[2] if i % 2 == 0 else Palette.HIDE[0])
+		for y in range(n.position.y + 2, n.end.y - 1, 2):
+			PixelCanvas.rect(img, Rect2i(n.position.x + 1, y, maxi(1, n.size.x - 2), 1), Palette.ROOF_MANOR[1])
+		PixelCanvas.px(img, pins[i].x, pins[i].y, Palette.AWNING[1] if i != 1 else Palette.AWNING[3])
 	# daszek dwuspadowy w rzucie z ukosa: grzbiet jasny, okap ciemny, wysunięty poza słupki
 	PixelCanvas.rect(img, Rect2i(0, 1, 16, 4), roof[1] as Color)
 	PixelCanvas.rect(img, Rect2i(1, 0, 14, 1), roof[3] as Color)
