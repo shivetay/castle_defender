@@ -26,7 +26,7 @@ extends RefCounted
 ## Prochownię (#616, ADR 0077).
 ## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
 ## przeciw kamieniowi, BattleConfig.A14_STONE_PERCENT).
-## A25 Tabor wozowy (#627, ADR 0079): Wóz bojowy z Kuźni i Osłona wozem (AttackPlan.COVER_WAGON_TECH).
+## A25 Tabor wozowy (#627, ADR 0080): Wóz bojowy z Kuźni i Osłona wozem (AttackPlan.COVER_WAGON_TECH).
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione,
 ## na razie bez efektów (Baszta artyleryjska #614, Mur obniżony #613, Barbakan #615).
 

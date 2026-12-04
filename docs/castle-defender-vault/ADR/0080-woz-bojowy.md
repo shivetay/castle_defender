@@ -1,4 +1,4 @@
-# ADR 0079: Wóz bojowy: ruchoma osłona dla 4 strzelców
+# ADR 0080: Wóz bojowy: ruchoma osłona dla 4 strzelców
 
 - **Status:** przyjęty
 - **Data:** 2026-12-05

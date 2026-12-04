@@ -2450,7 +2450,7 @@ func _shield_for(t: Fighter) -> Fighter:
 			continue
 		var o := _order(g)
 		if o == null or o.manoeuvre != AttackPlan.Manoeuvre.COVER or g.unit == UnitTypes.Unit.WAR_WAGON:
-			continue  # Wóz bojowy w Osłonie nie przejmuje strzałów, chroni aurą (#627, ADR 0079)
+			continue  # Wóz bojowy w Osłonie nie przejmuje strzałów, chroni aurą (#627, ADR 0080)
 		var gc := g.cell()
 		var tc := t.cell()
 		if maxi(absi(gc.x - tc.x), absi(gc.y - tc.y)) > BattleConfig.COVER_RADIUS or not _covering(g.squad):
@@ -2863,7 +2863,7 @@ func repair_target(f: Fighter) -> Structure:
 
 ## Obrażenia `dmg` od strzał albo smoły w `t`: Taran, Kopacz i Cieśla (MANTLET_UNITS) atakującego najwyżej
 ## MANTLET_RADIUS kratek od żywego Kota swojej strony dostają MANTLET_PERCENT% (Kot, #105, ADR 0046), a strzelec
-## osłonięty Wozem bojowym WAR_WAGON_PERCENT% (#627, ADR 0079, war_wagon_covers).
+## osłonięty Wozem bojowym WAR_WAGON_PERCENT% (#627, ADR 0080, war_wagon_covers).
 func mantlet_damage(t: Fighter, dmg: int) -> int:
 	if war_wagon_covers(t):
 		@warning_ignore("integer_division")
@@ -2879,7 +2879,7 @@ func mantlet_damage(t: Fighter, dmg: int) -> int:
 	return dmg
 
 
-## Czy strzelec atakującego `t` stoi za Wozem bojowym (#627, ADR 0079): jakiś żywy Wóz bojowy jego strony najdalej
+## Czy strzelec atakującego `t` stoi za Wozem bojowym (#627, ADR 0080): jakiś żywy Wóz bojowy jego strony najdalej
 ## WAR_WAGON_RADIUS kratek od niego ma go wśród WAR_WAGON_SEATS najbliższych strzelców w tym promieniu (odległość,
 ## przy remisie niższe id). Bez losowania, więc powtórka liczy to samo.
 func war_wagon_covers(t: Fighter) -> bool:

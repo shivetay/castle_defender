@@ -1,4 +1,4 @@
--- Wóz bojowy (#627, ADR 0079): inżynieria epoki IV (3), rodzaj jednostki 36.
+-- Wóz bojowy (#627, ADR 0080): inżynieria epoki IV (3), rodzaj jednostki 36.
 --
 -- Szkoli go Kuźnia (36) po A25 Tabor wozowy; A25 jest w drzewku (`private.tech_tree`) w gałęzi ataku epoki IV i wymaga
 -- A12. Koszt: 120 drewna + 20 żelaza (23), 1 koń (21) i 1 uprząż (19); utrzymanie 4 żywności na godzinę, udźwig 0,
@@ -16,7 +16,8 @@
 -- zostawia uprawnienia; mimo to powtarzamy je jawnie: revoke dla wszystkich, a grant dla service_role tylko tam, gdzie
 -- miały go wcześniejsze migracje. Liczby pilnują testy gry (`tests/test_war_wagon.gd` i testy zgodności tabel) po
 -- znacznikach, a pgTAP `supabase/tests/database/war_wagon_test.sql`. Migrację wgrywa się PO `*_artillery_age_four.sql`
--- i PRZED wydaniem klienta z #627.
+-- i `*_iron_buckler.sql` (#534, ADR 0079) i PRZED wydaniem klienta z #627. `private.unit_goods_cost_at` i bilans
+-- zbrojowni z `*_iron_buckler.sql` się nie zmieniają: dla wozu (bez AGE_GOODS_COST) biorą koszt z `unit_goods_cost`.
 --
 --   UNIT_COUNT = 37
 --   CARRY = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0]
@@ -274,7 +275,7 @@ begin
       if v_unit in (11, 22) then
         v_tech := 'A6';
       elsif v_unit = 36 then
-        v_tech := 'A25';  -- Osłona Wozem bojowym (#627, ADR 0079)
+        v_tech := 'A25';  -- Osłona Wozem bojowym (#627, ADR 0080)
       end if;
     end if;
     if v_tech <> '' and not (jsonb_typeof(p_done) = 'array' and p_done @> jsonb_build_array(v_tech)) then

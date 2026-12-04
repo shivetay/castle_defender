@@ -75,7 +75,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Kot (szałas oblężniczy) | II | 250 | — | — | 1 | ruchomy dach: Taran, Kopacz, Cieśla i Górnik do 1 kratki od Kota −60% obrażeń od strzał i smoły; jedzie przy taranie manewrem Osłona ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A6 | Koszary |
 | Wieża oblężnicza | III | 400 | — | — | 1 | wprowadza 6 piechurów na mur | A10 | Kuźnia |
 | Górnik | III | 60 | 6 | 1 | 2 | powolny podkop pod mur (manewr Podkop) | A30 | Kuźnia |
-| Wóz bojowy | IV | 350 | 6 | 4 | 1 | ruchoma osłona dla 4 strzelców: 4 najbliżsi strzelcy o kratkę od wozu dostają −50% od strzał, kul i smoły (nie wręcz); strzela jak strzelec, Osłona po A25 bez przejmowania strzałów, w obronie nie walczy; 120 drewna, 20 żelaza, koń i uprząż (#627, [[ADR/0079-woz-bojowy\|ADR 0079]]) | A25 | Kuźnia |
+| Wóz bojowy | IV | 350 | 6 | 4 | 1 | ruchoma osłona dla 4 strzelców: 4 najbliżsi strzelcy o kratkę od wozu dostają −50% od strzał, kul i smoły (nie wręcz); strzela jak strzelec, Osłona po A25 bez przejmowania strzałów, w obronie nie walczy; 120 drewna, 20 żelaza, koń i uprząż (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A25 | Kuźnia |
 | Pionier | IV | 65 | 6 | 1 | 2 | stawia szaniec z koszy, artyleria za nim −40% obrażeń; w obronie naprawia mury | A31 | Kuźnia |
 | Saper | V | 70 | 10 | 1 | 2 | szybki podkop pod bastion, rozbraja pułapki | A16 | Arsenał |
 | Petardier | V | 55 | 150 (tylko bramy, jednorazowo) | 1 | 3 | wysadza bramę petardą | A32 | Arsenał |
@@ -106,7 +106,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Drużynnik w przeszywanicy | II | ciężka | 110 | 11 | 1 | 2 | trzyma wyłom, −25% obrażeń wręcz | Dom drużyny | przeszywanica, zbroja skórzana i tarcza (Wytwórca zbroi skórzanych) |
 | Strzelec z łukiem refleksyjnym | II | strzelecka | 40 | 9 | 7 | 3 | dalszy i mocniejszy strzał niż Łucznik | Strzelnica | łuk refleksyjny (Łukmistrz 3), strzały |
-| Puklerznik | III | lekka | 60 | 13 | 1 | 4 | szybki szermierz, ×1,5 obrażeń przeciw strzelcom w zwarciu (z przewag klasy lekkiej); w grze od #468, A50 ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]]) | Koszary | miecz (Kuźnia, żelazo), puklerz: na razie drewniana tarcza (Wytwórca zbroi skórzanych), metalowy z Kuźni później (#534) |
+| Puklerznik | III | lekka | 60 | 13 | 1 | 4 | szybki szermierz, ×1,5 obrażeń przeciw strzelcom w zwarciu (z przewag klasy lekkiej); w grze od #468, A50 ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]]) | Koszary | miecz (Kuźnia, żelazo), puklerz: w epoce III drewniana tarcza (Wytwórca zbroi skórzanych), od epoki IV puklerz żelazny z Kuźni (#534, [[ADR/0079-sprzet-jednostki-wedlug-epoki-zamku|ADR 0079]]; statystyki bez zmian, #748) |
 | Rycerz konny | III | szybka | 240 | 30 | 1 | 5 | ciężka szarża w zbroi płytowej | Stajnia | koń, siodło (Rymarz), zbroja (Płatnerz, żelazo) |
 | Cyrulik | III | specjalna | 40 | — | 2 | 3 | leczy 3 HP/s jednostki w promieniu 2 | Kaplica | zioła i opatrunki (Zielarnia) |
 | Drab | IV | lekka | 70 | 14 | 1 | 4 | tani najemnik, wspina się po drabinach o 30% szybciej (także obok Drabiniarza), topór ×1,5 przeciw drewnu i A1 jak Wojownik z toporem; następca Wojownika z toporem, który zostaje do szkolenia ([[ADR/0075-drab-ewolucja-topornika|ADR 0075]]) | Koszary | broń (Kuźnia, żelazo) |

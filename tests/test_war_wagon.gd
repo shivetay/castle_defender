@@ -1,5 +1,5 @@
 extends TestCase
-## Wóz bojowy (#627, ADR 0079): inżynieria epoki IV z Kuźni po A25 Tabor wozowy (wymaga A12). Ruchoma osłona: każdy
+## Wóz bojowy (#627, ADR 0080): inżynieria epoki IV z Kuźni po A25 Tabor wozowy (wymaga A12). Ruchoma osłona: każdy
 ## żywy Wóz bojowy atakującego osłania najwyżej 4 najbliższych strzelców swojej strony najdalej 1 kratkę od siebie
 ## (przy remisie niższe id), a osłonięty dostaje 50% obrażeń od strzał, kul i smoły, nie od walki wręcz. Osłony się
 ## nie sumują. Wóz sam strzela jak strzelec, w obronie nie walczy, a w manewrze Osłona (po A25) idzie przy oddziale,

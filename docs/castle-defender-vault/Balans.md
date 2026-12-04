@@ -191,7 +191,7 @@ Obrażenia kul według materiału celu (#612, [[ADR/0076-tabela-obrazen-kul|ADR 
 
 Działa epoki IV (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]], tymczasowe): przeładowanie Taraśnica 3 s, Kolubryna 5 s, Bombarda 7 s; koszt 60/80/150 drewna, 15/25/40 żelaza i 2/3/5 prochu; utrzymanie 4/6/8 żywności na godzinę, szkolenie 120 s.
 
-Wóz bojowy (#627, [[ADR/0079-woz-bojowy|ADR 0079]], tymczasowe): osłania najwyżej 4 najbliższych strzelców o kratkę od siebie, osłonięty dostaje 50% obrażeń od strzał, kul i smoły; koszt 120 drewna, 20 żelaza, koń i uprząż; utrzymanie 4 żywności na godzinę, szkolenie 90 s.
+Wóz bojowy (#627, [[ADR/0080-woz-bojowy|ADR 0080]], tymczasowe): osłania najwyżej 4 najbliższych strzelców o kratkę od siebie, osłonięty dostaje 50% obrażeń od strzał, kul i smoły; koszt 120 drewna, 20 żelaza, koń i uprząż; utrzymanie 4 żywności na godzinę, szkolenie 90 s.
 
 ---
 

@@ -113,7 +113,8 @@ const UNITS: Array = [
 ## kolczuga (plecionka z rękawami) i zbroja płytowa (napierśnik z hełmem), #464, kusza (łuczysko na łożu)
 ## i bełty (dwa krótkie bełty z grotami), #465, oraz hakownica (ukośna lufa na drewnianym łożu z hakiem), #620,
 ## topór żelazny (szeroki stalowy obuch), pika (długie drzewce z małym grotem), napierśnik (stalowy pancerz
-## tułowia bez hełmu) i kule (trzy stalowe kule), #621, oraz proch (beczułka z lontem i iskrą), #616.
+## tułowia bez hełmu) i kule (trzy stalowe kule), #621, proch (beczułka z lontem i iskrą), #616,
+## oraz puklerz żelazny (okrągła stalowa tarcza z ciemnym umbem), #534.
 const GOODS: Array = [
 	["l...m", "lllwm", ".lwm.", "lwwwm", "l...m"],
 	["lwww.", "lllwm", "wllwm", "wwwwm", ".mmmm"],
@@ -151,6 +152,7 @@ const GOODS: Array = [
 	["fE.Ee", "fEEEe", "fEEEe", ".fEe.", "..e.."],
 	["fE...", "Ee.fE", "...Ee", ".fE..", ".Ee.."],
 	["...a.", ".kmi.", "kwwmk", "kmwmk", ".kkk."],
+	[".fEe.", "fEEEe", "EEiEe", "eEEEe", ".eee."],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),

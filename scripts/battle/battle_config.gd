@@ -225,7 +225,7 @@ const MANTLET_RADIUS := 1
 const MANTLET_PERCENT := 40
 const MANTLET_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.DIGGER, UnitTypes.Unit.CARPENTER,
 		UnitTypes.Unit.MINER]
-## Wóz bojowy (#627, ADR 0079): każdy żywy Wóz bojowy atakującego osłania najwyżej WAR_WAGON_SEATS najbliższych
+## Wóz bojowy (#627, ADR 0080): każdy żywy Wóz bojowy atakującego osłania najwyżej WAR_WAGON_SEATS najbliższych
 ## jednostek strzeleckich swojej strony (klasa strzelecka) najdalej WAR_WAGON_RADIUS kratek od siebie (przy remisie
 ## niższe id). Osłonięty dostaje WAR_WAGON_PERCENT% obrażeń od strzał i kul (strzelcy, wieże) i od smoły, nie od walki
 ## wręcz. Osłony kilku wozów się nie sumują. TYMCZASOWE.

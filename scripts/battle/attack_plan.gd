@@ -47,7 +47,7 @@ const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21"
 ## Osłona machin (#105, ADR 0046): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
 const COVER_ENGINES: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET]
 const COVER_ENGINE_TECH := "A6"
-## Osłona Wozem bojowym (#627, ADR 0079): wóz idzie przy wskazanym oddziale po A25 Tabor wozowy, bez A21, i nie
+## Osłona Wozem bojowym (#627, ADR 0080): wóz idzie przy wskazanym oddziale po A25 Tabor wozowy, bez A21, i nie
 ## przejmuje strzałów (Battle._shield_for), tylko osłania strzelców obok (Battle.war_wagon_covers).
 const COVER_WAGON := UnitTypes.Unit.WAR_WAGON
 const COVER_WAGON_TECH := "A25"
@@ -303,7 +303,7 @@ func _waits_in_cycle(squad: int) -> bool:
 
 ## Technologia manewru `m` dla oddziału z jednostkami `unit` (-1: nieznana jednostka): MANOEUVRE_TECH, a Osłona
 ## Kota i Tarana wymaga tylko A6 Taran okuty zamiast A21 (#105, ADR 0046), a Osłona Wozem bojowym A25 Tabor wozowy
-## (#627, ADR 0079). Tę samą regułę ma serwer (`private.plan_techs_problem`, migracja `*_war_wagon.sql`).
+## (#627, ADR 0080). Tę samą regułę ma serwer (`private.plan_techs_problem`, migracja `*_war_wagon.sql`).
 static func manoeuvre_tech(m: int, unit: int = -1) -> String:
 	if m == Manoeuvre.COVER and COVER_ENGINES.has(unit):
 		return COVER_ENGINE_TECH

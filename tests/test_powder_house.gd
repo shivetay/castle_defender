@@ -151,7 +151,7 @@ func test_cost_fits_warehouse() -> bool:
 
 func test_goods() -> bool:
 	assert_eq(G.POWDER, 35, "proch na końcu towarów")
-	assert_eq(GoodsConfig.count(), 36, "36 towarów")
+	assert_true(GoodsConfig.count() >= 36, "co najmniej 36 towarów (od #534 także puklerz żelazny)")
 	assert_eq(GoodsConfig.NAMES[G.POWDER], "Proch", "nazwa")
 	assert_eq(GoodsConfig.capacity(G.POWDER), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
 	assert_eq(GoodsConfig.producer_name(G.POWDER), "Prochownia", "proch z Prochowni")
@@ -164,7 +164,7 @@ func test_goods() -> bool:
 ## Przepis na końcu (ułamki cykli w zapisie są indeksowane pozycją): 2 węgla drzewnego i 1 kamień, bez złota.
 func test_recipe() -> bool:
 	var i := _recipe()
-	assert_eq(i, GoodsConfig.RECIPES.size() - 1, "przepis na końcu")
+	assert_eq(i, 34, "przepis za kulami (od #534 dalej puklerz żelazny)")
 	assert_eq(GoodsConfig.RECIPES[i], ["powder_house", 1, 1, {R.STONE: 1}, {G.CHARCOAL: 2}, {G.POWDER: 1}, {}], "proch")
 	var rates: Array[int] = []
 	for level in range(16, 21):
@@ -372,9 +372,9 @@ func test_server_knows_powder_house_and_goods() -> bool:
 	assert_true(sql.contains("\"%d\": \"G10\"" % K.POWDER_HOUSE), "Prochownia wymaga G10 na serwerze")
 	assert_true(sql.contains("\"%d\": [120, 80, 30, 0]" % K.POWDER_HOUSE), "koszt bazowy na serwerze")
 	assert_true(sql.contains("\"G10\": [3, [\"A12\"]]"), "G10 w drzewku serwera: epoka IV, wymaga A12")
-	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów na serwerze")
+	assert_true(sql.contains("GOODS_COUNT = 36"), "liczba towarów na serwerze")
 	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30, 31, 35"), "starsze klienty z 22–35 towarami")
-	assert_true(sql.contains("v_n constant integer := %d;" % GoodsConfig.count()), "bilans liczy wszystkie towary")
+	assert_true(sql.contains("v_n constant integer := 36;"), "bilans liczy wszystkie towary")
 	assert_true(sql.contains("{\"30\": 1, \"34\": 10, \"35\": 2}"), "Hakownik z prochem na serwerze")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")

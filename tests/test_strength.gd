@@ -178,7 +178,7 @@ const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_stren
 ## od #105 z inżynierią, od #444 z Basztą okrągłą, od #622 z Pikinierem i Hakownikiem, od #623 z Drabem, od #625 z Ogniomistrzem,
 ## od #626 z działami, od #627 z Wozem bojowym).
 const FORTS_MIGRATION := "res://supabase/migrations/20261205100000_war_wagon.sql"
-## Najnowsze tabele jednostek (#627: Wóz bojowy, ADR 0079).
+## Najnowsze tabele jednostek (#627: Wóz bojowy, ADR 0080).
 const UNITS_MIGRATION := "res://supabase/migrations/20261205100000_war_wagon.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:

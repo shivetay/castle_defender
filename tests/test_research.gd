@@ -78,7 +78,7 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"A24": ["A23"], "A52": ["A48"], "A53": ["A8", "A7"], "A54": ["A12", "A3"], "A55": ["A12", "A48"],
 		# Artyleria epoki IV (#626, ADR 0078)
 		"A13": ["A12"], "A14": ["A13"],
-		# Wóz bojowy (#627, ADR 0079)
+		# Wóz bojowy (#627, ADR 0080)
 		"A25": ["A12"],
 		# technologie Obrony epoki IV (#611)
 		"O11": ["A12"], "O12": ["O7"], "O13": ["O11"],
