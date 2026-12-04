@@ -79,7 +79,7 @@ func test_stats_costs_and_techs_from_note() -> bool:
 	assert_eq([UnitTypes.hp(a), UnitTypes.attack(a), UnitTypes.attack_range(a), UnitTypes.speed(a)], [45, 24, 5, 2],
 			"Hakownik z notatki Jednostki")
 	assert_eq(UnitTypes.resource_cost(a), {R.FOOD: 15}, "15 żywności")
-	assert_eq(UnitTypes.goods_cost(a), {G.ARQUEBUS: 1, G.BULLET: 10}, "hakownica i 10 kul (proch w #616)")
+	assert_eq(UnitTypes.goods_cost(a), {G.ARQUEBUS: 1, G.BULLET: 10, G.POWDER: 2}, "hakownica, 10 kul i 2 prochu (od #616)")
 	assert_eq([UnitTypes.upkeep(a), UnitTypes.carry(a), RecruitmentConfig.TRAIN_TIME_S[a]], [2, 5, 75],
 			"utrzymanie 2/h, udźwig 5, 75 s")
 	for code in ["A24", "A55"]:

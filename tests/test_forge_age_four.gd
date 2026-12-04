@@ -27,7 +27,7 @@ func _recipe(producer: String, good: int) -> int:
 
 func test_goods() -> bool:
 	assert_eq([G.IRON_AXE, G.PIKE, G.BREASTPLATE, G.BULLET], [31, 32, 33, 34], "nowe towary na końcu")
-	assert_eq(GoodsConfig.count(), 35, "35 towarów")
+	assert_true(GoodsConfig.count() >= 35, "co najmniej 35 towarów (od #616 także proch)")
 	assert_eq(GoodsConfig.NAMES[G.IRON_AXE], "Topór żelazny", "nazwa topora")
 	assert_eq(GoodsConfig.NAMES[G.PIKE], "Pika", "nazwa piki")
 	assert_eq(GoodsConfig.NAMES[G.BREASTPLATE], "Napierśnik", "nazwa napierśnika")
@@ -41,7 +41,7 @@ func test_goods() -> bool:
 
 ## Nowe przepisy na końcu (ułamki cykli w zapisie są indeksowane pozycją), od poziomu 16, bez złota (ADR 0033).
 func test_recipes() -> bool:
-	var n := GoodsConfig.RECIPES.size()
+	var n := 34  # przepisy z #621 kończą się na 33; od #616 za nimi jest proch
 	assert_eq(_recipe("forge", G.IRON_AXE), n - 4, "topór po hakownicy")
 	assert_eq(_recipe("forge", G.PIKE), n - 3, "pika")
 	assert_eq(_recipe("armorer", G.BREASTPLATE), n - 2, "napierśnik")
@@ -63,7 +63,7 @@ func test_recipes() -> bool:
 
 ## Pikinier z piką i napierśnikiem wychodzi na 3 żelaza (vault: ciężkie IV 3–5).
 func test_pikeman_iron() -> bool:
-	var n := GoodsConfig.RECIPES.size()
+	var n := 34  # przepisy z #621 kończą się na 33; od #616 za nimi jest proch
 	var iron := int((GoodsConfig.RECIPES[n - 3][4] as Dictionary)[G.IRON]) + int((GoodsConfig.RECIPES[n - 2][4] as Dictionary)[G.IRON])
 	assert_eq(iron, 3, "pika + napierśnik = 3 żelaza")
 	return true
@@ -184,7 +184,8 @@ func test_server_knows_goods() -> bool:
 	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("IRON_AXE = %d, PIKE = %d, BREASTPLATE = %d, BULLET = %d" % [G.IRON_AXE, G.PIKE,
 			G.BREASTPLATE, G.BULLET]), "towary")
-	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów na serwerze")
+	# 35 towarów w tej migracji; od #616 (proch) najnowsze tabele są w *_powder_house.sql
+	assert_true(sql.contains("GOODS_COUNT = 35"), "liczba towarów na serwerze")
 	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30, 31"), "starsze klienty z 22–31 towarami przechodzą")
-	assert_true(sql.contains("v_n constant integer := %d;" % GoodsConfig.count()), "bilans liczy wszystkie towary")
+	assert_true(sql.contains("v_n constant integer := 35;"), "bilans liczy wszystkie towary")
 	return true

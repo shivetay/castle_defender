@@ -59,6 +59,9 @@ enum Kind {
 	CHAPEL,
 	## Rusznikarnia (#620, A55): hakownice z żelaza i drewna; pierwszy wytwórca epoki IV, od poziomu 16.
 	GUNSMITH,
+	## Prochownia (#616, G10, ADR 0077): proch z węgla drzewnego i kamienia; kamienny wytwórca epoki IV, od poziomu 16.
+	## Zniszczona w bitwie wybucha raz (BattleConfig.POWDER_BLAST_DAMAGE w sąsiadów obu stron).
+	POWDER_HOUSE,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -102,14 +105,14 @@ const NAMES: Array[String] = ["Wał ziemny", "Palisada", "Brama drewniana", "Wie
 		"Wieża grodowa", "Chata tropicieli", "Strażnica", "Komenda umocnień", "Magazyn",
 		"Fosa sucha", "Kopiec", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża sygnałowa", "Młyn", "Targ",
 		"Węglarz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat kuszniczy", "Fosa wodna",
-		"Pomost strzelecki", "Baszta okrągła", "Kapliczka", "Rusznikarnia"]
+		"Pomost strzelecki", "Baszta okrągła", "Kapliczka", "Rusznikarnia", "Prochownia"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chata", "Dwór",
 		"Myśliwy", "Garbarnia", "Zbrojarz", "Drzewcarz", "Cięciwy", "Łukmistrz", "Strzały", "Rymarz", "Smolarnia",
 		"Len", "Rybak", "Stajnia", "Koszary", "Drużyna", "Strzelnica", "Donżon",
 		"Tropiciele", "Strażnica", "Komenda", "Magazyn", "Fosa", "Kopiec", "Spichlerz", "Studnia", "Kamień",
 		"Sygnałowa", "Młyn", "Targ", "Węglarz", "Kopalnia",
-		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna", "Pomost", "Okrągła", "Kapliczka", "Rusznik"]
+		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna", "Pomost", "Okrągła", "Kapliczka", "Rusznik", "Prochownia"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -119,17 +122,17 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(3, 3), Vector2i(3, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(3, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(3, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(4, 4), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
-		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2)]
+		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
-## Płatnerz (#464), Warsztat kuszniczy (#465) i Rusznikarnia (#620) za Smolarnią. Fosa wodna (#446) stoi za Fosą suchą, a Pomost
+## Płatnerz (#464), Warsztat kuszniczy (#465), Rusznikarnia (#620) i Prochownia (#616) za Smolarnią. Fosa wodna (#446) stoi za Fosą suchą, a Pomost
 ## strzelecki (#389) i Baszta okrągła (#444) za Wieżą. Kapliczka (#391) na końcu, za Wieżą sygnałową.
 const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.MOUND,
 		Kind.SEAL_HOUSE, Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL,
 		Kind.WAREHOUSE, Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER,
 		Kind.FLETCHER, Kind.SADDLER, Kind.STABLE, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE,
-		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.BARRACKS, Kind.WARBAND_HOUSE,
+		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.BARRACKS, Kind.WARBAND_HOUSE,
 		Kind.ARCHERY_RANGE, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER, Kind.CHAPEL]
 
 
@@ -143,7 +146,7 @@ const CATEGORIES: Array = [
 	[Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL, Kind.WAREHOUSE],
 	[Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER, Kind.FLETCHER,
 			Kind.SADDLER, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER,
-			Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH],
+			Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE],
 	[Kind.BARRACKS, Kind.WARBAND_HOUSE, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER, Kind.CHAPEL],
 ]
 
@@ -194,14 +197,14 @@ static func short_name_of(kind: int, level: int = 0) -> String:
 
 
 ## Czy budynek jest z drewna (wszystko poza wałem ziemnym, polem lnu, fosą suchą i wodną, #446, kopcem, studnią,
-## kamieniołomem, kopalnią rudy, #462, kuźnią, #463, płatnerzem, #464, warsztatem kuszniczym, #465, i rusznikarnią,
-## #620). Topór
+## kamieniołomem, kopalnią rudy, #462, kuźnią, #463, płatnerzem, #464, warsztatem kuszniczym, #465,
+## rusznikarnią, #620, i prochownią, #616). Topór
 ## i ogień działają mocniej na drewno (#15). Pomost strzelecki (#389, ADR 0043) stoi na wale i ma jego
 ## reguły: nie płonie, topór nie ma premii. Baszta okrągła (#444) stoi od poziomu 11, więc jest z kamienia.
 static func is_wooden(kind: int) -> bool:
 	return not kind in [Kind.RAMPART, Kind.FLAX_FIELD, Kind.DRY_MOAT, Kind.MOUND, Kind.WELL, Kind.QUARRY,
 			Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.WATER_MOAT, Kind.PLATFORM,
-			Kind.ROUND_TOWER, Kind.GUNSMITH]
+			Kind.ROUND_TOWER, Kind.GUNSMITH, Kind.POWDER_HOUSE]
 
 
 ## Czy budynek na poziomie `level` (narastająco) jest z drewna: jak is_wooden, ale od poziomu 11 mur,

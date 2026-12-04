@@ -66,6 +66,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.ARMORER: "Od epoki III; pancerze z żelaza i skóry",
 	BuildingTypes.Kind.CROSSBOW_WORKSHOP: "Od epoki III; kusze z drewna, żelaza i cięciwy",
 	BuildingTypes.Kind.GUNSMITH: "Od epoki IV; hakownice z żelaza i drewna",
+	BuildingTypes.Kind.POWDER_HOUSE: "Od epoki IV; proch z węgla i kamienia, wybucha",
 	BuildingTypes.Kind.WAREHOUSE: "Większy limit drewna, kamienia i żywności",
 	BuildingTypes.Kind.DRY_MOAT: "Rów: wróg idzie w nim 2× wolniej",
 	BuildingTypes.Kind.WATER_MOAT: "Taran nie przejedzie, piechota 4× wolniej",

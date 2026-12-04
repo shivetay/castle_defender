@@ -11,14 +11,14 @@ set search_path = public, extensions;
 select plan(27);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 32, '32 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31)');
+select is(private.unit_count(), 33, '33 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32)');
 select is(private.unit_carry(18), 5, 'udźwig jak piechota');
 select is(private.unit_upkeep(18), 2, 'utrzymanie 2/h');
 select is(private.unit_class(18), 2, 'klasa strzelecka');
 select is(private.unit_res_cost(18), '{0, 0, 15, 0}'::bigint[], 'Kusznik: 15 żywności');
 select is(private.unit_goods_cost(18), '{"28": 1, "29": 10}'::jsonb, 'Kusznik: kusza i 10 bełtów');
 select is(private.unit_goods_cost(2), '{"15": 1, "17": 20}'::jsonb, 'Łucznik bez zmian');
-select is(private.unit_goods_cost(32), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(33), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 18, '[2, "A8", 20]'::jsonb, 'Kusznik: epoka III, A8, Strzelnica');
 select is(private.train_ms(18, 1), 45000::bigint, 'czas szkolenia na poziomie 1');
 select is(private.unit_carry(16), 5, 'Pawężnik bez zmian');
@@ -28,8 +28,8 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 18, 10]]}}',
   'siła obrony: 10 Kuszników (12)');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 18, 10]]}}',
     '{"orders": [[1, 6, 0, 0, []]]}'), 130, 'Kusznicy w garnizonie: 13 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 32, 10]]}}', null), 0,
-  'rodzaj 32 nie liczy się do siły (19 to Puklerznik, 20–22 inżynieria)');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 33, 10]]}}', null), 0,
+  'rodzaj 33 nie liczy się do siły (19 to Puklerznik, 20–22 inżynieria)');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_done jsonb, p_squads jsonb) returns jsonb language sql as $$
