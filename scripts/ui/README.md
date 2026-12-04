@@ -29,6 +29,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `sync_curtain.gd` / `sync_loader_panel.gd` | Zasłona ładowania przy synchronizacji z serwerem: każdy start z serwerem i przywracanie zamku, bez migania (#316, #502) |
 | `shop_panel.gd` | Sklep w Targu (#408, #577, #673): „Targ” na wstędze, grupy jako rzędy kart w ramce epoki z nazwą na wstędze; darmowe oferty (surowiec, pakiet „wóz”, skrócenie budowy) z opcjonalną ikoną z panelu admina (ADR 0066), Odbierz, odliczanie, Magazyn pełny, Brak budowy, Brak połączenia; pod nimi oferty za reklamę (#33) z „Obejrzyj 2/6”, „Limit na dziś” i wyborem surowca ×2 |
 | `mail_panel.gd` | Poczta władcy (#411): lista wiadomości, wiadomość z nagrodą i Odbierz, Poczta wymaga połączenia |
+| `stats_panel.gd` | Statystyki z karty Dworu (#564): zakładki Gospodarka, Zbrojownia i Wojsko, wiersze liczone z danych zamku, odświeżane co sekundę |
 | `ruler_panel.gd` | Widok władcy z portretu: okienko w ramce epoki ze wstęgą z imieniem, portret na tarczy herbowej, perk z badań pod listwą, Poczta i Zamknij w górnych rogach okienka (#32, #658, #673) |
 | `update_panel.gd` | Okno aktualizacji (#336): komunikat o nowej wersji (Aktualizuj / Później) albo ekran blokady (Aktualizuj / Sprawdź ponownie) |
 
