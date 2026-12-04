@@ -102,7 +102,8 @@ create function pg_temp.submit(k int, res jsonb) returns text language sql as $$
 $$;
 create function pg_temp.worker(won boolean, pct int, alive jsonb, ids jsonb) returns jsonb language sql as $$
   select jsonb_build_object('won', won, 'percent', pct, 'stars', jsonb_build_array(pct > 0, pct >= 50, won),
-    'destroyed_ids', ids, 'survivors', alive, 'ticks', 1800, 'checksum', 4310, 'sim_version', 501);
+    -- 360 ticków to 3 s w tempie ×4, w zapasie reguły czasu z #260: wynik przychodzi w tej samej transakcji
+    'destroyed_ids', ids, 'survivors', alive, 'ticks', 360, 'checksum', 4310, 'sim_version', 501);
 $$;
 -- cały stan ataku i kolejki do porównania przed i po odpytaniu
 create function pg_temp.snap(k int) returns text language sql as $$

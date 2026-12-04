@@ -86,7 +86,8 @@ $$;
 -- wynik workera jak VerifyJob.verify
 create function pg_temp.worker(won boolean, pct int, ids jsonb, alive jsonb) returns jsonb language sql as $$
   select jsonb_build_object('won', won, 'percent', pct, 'stars', jsonb_build_array(pct > 0, pct >= 50, won),
-    'destroyed_ids', ids, 'survivors', alive, 'ticks', 1800, 'checksum', 123456789, 'sim_version', 501);
+    -- 360 ticków to 3 s w tempie ×4, w zapasie reguły czasu z #260: wynik przychodzi w tej samej transakcji
+    'destroyed_ids', ids, 'survivors', alive, 'ticks', 360, 'checksum', 123456789, 'sim_version', 501);
 $$;
 
 -- ---- funkcje workera nie są dla klienta ani dla Edge Functions ----
