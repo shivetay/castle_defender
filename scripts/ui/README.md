@@ -21,6 +21,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `result_panel.gd` | Podsumowanie bitwy w ramce epoki (pasek zniszczeń, kafelki celów, #673); po powtórce raport obrony (#29) |
 | `replay_panel.gd` | Historia obron: 10 ostatnich obron z serwera z nickiem i siłą napastnika, strony i tarcze (#29, #328) |
 | `push_prompt.gd` | Okienko zgody na powiadomienia przy Wyprawie: Tak / Nie teraz (#30) |
+| `siege_prompt.gd` | Okno przed falą Oblężenia: skład fali i nagroda, Zacznij / Wróć (#753) |
 | `defense_notice.gd` | Okienko o nowych atakach po połączeniu: Historia / OK (#328) |
 | `info_popup.gd` / `info_text.gd` | Karty info i teksty |
 | `settings_panel.gd` | Ustawienia w okienku epoki z ikonami: język (flagi), dźwięk, samouczek, powiadomienia, konto Google, Discord, Zacznij od nowa; potwierdzenia jako okienka (#177, #673) |
