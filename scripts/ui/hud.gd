@@ -62,8 +62,10 @@ signal resource_pressed(res: int)
 signal portrait_pressed
 ## Dotknięto Sklep na karcie Targu (#408).
 signal shop_pressed
+## Statystyki z karty Dworu (#564): panel gospodarki, zbrojowni i wojska.
+signal stats_pressed
 
-enum CardButton { UPGRADE, DEMOLISH, RECRUIT, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, SHOP }
+enum CardButton { UPGRADE, DEMOLISH, RECRUIT, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, SHOP, STATS }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
 enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, RESOURCE = 50, CARD = 100 }
 
@@ -98,6 +100,9 @@ const EXPEDITION_LABEL := "Wyprawa"
 const RANKING_LABEL := "Ranking"
 ## Karta Targu (#408): sam Sklep i Zamknij (Targu nie da się ulepszyć ani rozebrać).
 const SHOP_LABEL := "Sklep"
+## Statystyki Dworu (#564): sama ikona wykresu w węższym przycisku, nazwa w dymku po wciśnięciu.
+const STATS_LABEL := "Statystyki"
+const STATS_BUTTON_SIZE := Vector2(20, 16)
 const ARMY_LABEL := "Wojsko"
 const CANCEL_LABEL := "Anuluj"
 ## Szybka bitwa (#260): napis przycisku i pytanie po pierwszym dotknięciu (z kosztem w złocie).
@@ -360,9 +365,9 @@ static func menu_icon(t: int) -> int:
 
 ## Przyciski karty (CardButton) od lewej: Ulepsz, Rozbierz, [Szkol,] Zamknij; Strażnica: Oblężenie,
 ## Wyprawa, Ranking, Zamknij; Komenda umocnień: Ulepsz, Rozbierz, Sprawdź, Domknij, Zamknij (#199);
-## donżon: sam Zamknij (#232).
+## donżon: sam Zamknij (#232); Dwór: Ulepsz, Rozbierz, Generałowie, Statystyki, Zamknij (#564).
 static func card_buttons(recruit: bool = false, pve: bool = false, seal: bool = false,
-		plain: bool = false, market: bool = false) -> Array[int]:
+		plain: bool = false, market: bool = false, manor: bool = false) -> Array[int]:
 	if market:
 		return [CardButton.SHOP, CardButton.CLOSE] as Array[int]
 	if plain:
@@ -371,6 +376,8 @@ static func card_buttons(recruit: bool = false, pve: bool = false, seal: bool = 
 		return [CardButton.SIEGE, CardButton.ATTACK, CardButton.RANKING, CardButton.CLOSE] as Array[int]
 	if seal:
 		return [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.CHECK, CardButton.SEAL, CardButton.CLOSE] as Array[int]
+	if manor:
+		return [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.RECRUIT, CardButton.STATS, CardButton.CLOSE] as Array[int]
 	if recruit:
 		return [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.RECRUIT, CardButton.CLOSE] as Array[int]
 	return [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.CLOSE] as Array[int]
@@ -396,18 +403,29 @@ static func card_label(button: int) -> String:
 			return SEAL_LABEL
 		CardButton.SHOP:
 			return SHOP_LABEL
+		CardButton.STATS:
+			return STATS_LABEL
 	return CARD_LABELS[2]
+
+
+## Rozmiar przycisku karty: Statystyki to sama ikona (#564), reszta ma napis.
+static func card_button_size(button: int) -> Vector2:
+	return STATS_BUTTON_SIZE if button == CardButton.STATS else BUTTON_SIZE
 
 
 ## Przyciski karty budynku, wyśrodkowane nad paskiem komunikatu.
 static func card_rects(view: Vector2, recruit: bool = false, pve: bool = false, seal: bool = false,
-		plain: bool = false, market: bool = false) -> Array[Rect2]:
-	var n := card_buttons(recruit, pve, seal, plain, market).size()
-	var total := n * BUTTON_SIZE.x + (n - 1) * BUTTON_GAP
+		plain: bool = false, market: bool = false, manor: bool = false) -> Array[Rect2]:
+	var buttons := card_buttons(recruit, pve, seal, plain, market, manor)
+	var total := (buttons.size() - 1) * BUTTON_GAP
+	for b in buttons:
+		total += card_button_size(b).x
 	var x := floorf((view.x - total) / 2.0)
 	var out: Array[Rect2] = []
-	for i in n:
-		out.append(Rect2(Vector2(x + i * (BUTTON_SIZE.x + BUTTON_GAP), row_y(view)), BUTTON_SIZE))
+	for b in buttons:
+		var size := card_button_size(b)
+		out.append(Rect2(Vector2(x, row_y(view)), size))
+		x += size.x + BUTTON_GAP
 	return out
 
 
@@ -490,8 +508,8 @@ static func card_needs_lines(needs: String, width: int) -> PackedStringArray:
 ## Tło karty z `lines` liniami opisu: tytuł, opis, przyciski; co najmniej CARD_MIN_W szerokie,
 ## wyśrodkowane nad przyciskami.
 static func card_panel(view: Vector2, line_count: int, recruit: bool = false, pve: bool = false,
-		seal: bool = false, plain: bool = false, market: bool = false) -> Rect2:
-	var rects := card_rects(view, recruit, pve, seal, plain, market)
+		seal: bool = false, plain: bool = false, market: bool = false, manor: bool = false) -> Rect2:
+	var rects := card_rects(view, recruit, pve, seal, plain, market, manor)
 	var span := rects[-1].end.x - rects[0].position.x + 8
 	var w := maxf(span, CARD_MIN_W)
 	var top := rects[0].position.y - 13 - PixelFont.LINE * maxi(1, line_count) - 5
@@ -500,19 +518,19 @@ static func card_panel(view: Vector2, line_count: int, recruit: bool = false, pv
 
 ## Przycisk karty (CardButton) na miejscu `i`.
 static func card_button(i: int, recruit: bool, pve: bool = false, seal: bool = false, plain: bool = false,
-		market: bool = false) -> int:
-	return card_buttons(recruit, pve, seal, plain, market)[i]
+		market: bool = false, manor: bool = false) -> int:
+	return card_buttons(recruit, pve, seal, plain, market, manor)[i]
 
 
 ## Cel pod punktem `p` w danym stanie interfejsu. Przyciski karty to CARD + CardButton.
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_building: bool, card_open: bool,
 		recruit_card: bool = false, in_battle: bool = false, pve_card: bool = false,
 		seal_card: bool = false, plain_card: bool = false, market_card: bool = false, segment: bool = false,
-		age_switch: bool = false, skip: bool = false) -> int:
+		age_switch: bool = false, skip: bool = false, manor_card: bool = false) -> int:
 	if card_open and not in_battle:
-		var i := hit(card_rects(view, recruit_card, pve_card, seal_card, plain_card, market_card), p)
-		return Target.CARD + card_button(i, recruit_card, pve_card, seal_card, plain_card, market_card) if i >= 0 \
-				else Target.NONE
+		var i := hit(card_rects(view, recruit_card, pve_card, seal_card, plain_card, market_card, manor_card), p)
+		return Target.CARD + card_button(i, recruit_card, pve_card, seal_card, plain_card, market_card, manor_card) \
+				if i >= 0 else Target.NONE
 	if shows_settings(is_building, false, in_battle) and settings_rect(view, right).has_point(p):
 		return Target.SETTINGS
 	var targets := column_targets(is_building, in_battle, segment, age_switch, skip)
@@ -802,7 +820,7 @@ func _target_at(p: Vector2) -> int:
 			return column
 		return preview_target_at(p, get_viewport_rect().size, content_left, content_right, preview_frame)
 	return target_at(p, get_viewport_rect().size, content_left, content_right, building, is_card_open(), card_recruit, battle, card_pve,
-			card_seal, card_plain, card_market, shows_segment(), shows_age_switch(), skip_shown)
+			card_seal, card_plain, card_market, shows_segment(), shows_age_switch(), skip_shown, card_generals)
 
 
 ## Prostokąt przycisku `t` (kolumna w danym trybie, Ustawienia w prawym dolnym rogu albo karta,
@@ -810,14 +828,15 @@ func _target_at(p: Vector2) -> int:
 static func target_rect(t: int, view: Vector2, left: float, right: float, is_building: bool, card_open: bool,
 		recruit_card: bool = false, in_battle: bool = false, pve_card: bool = false,
 		seal_card: bool = false, plain_card: bool = false, market_card: bool = false, segment: bool = false,
-		age_switch: bool = false, skip: bool = false) -> Rect2:
+		age_switch: bool = false, skip: bool = false, manor_card: bool = false) -> Rect2:
 	if t == Target.NONE:
 		return Rect2()
 	if card_open and not in_battle:
 		if t < Target.CARD:
 			return Rect2()
-		var i := card_buttons(recruit_card, pve_card, seal_card, plain_card, market_card).find(t - Target.CARD)
-		return card_rects(view, recruit_card, pve_card, seal_card, plain_card, market_card)[i] if i >= 0 else Rect2()
+		var i := card_buttons(recruit_card, pve_card, seal_card, plain_card, market_card, manor_card).find(t - Target.CARD)
+		return card_rects(view, recruit_card, pve_card, seal_card, plain_card, market_card, manor_card)[i] if i >= 0 \
+				else Rect2()
 	if t == Target.SETTINGS:
 		return settings_rect(view, right) if shows_settings(is_building, false, in_battle) else Rect2()
 	var i := column_targets(is_building, in_battle, segment, age_switch, skip).find(t)
@@ -913,6 +932,8 @@ func _activate(t: int) -> void:
 				ranking_pressed.emit()
 			CardButton.SHOP:
 				shop_pressed.emit()
+			CardButton.STATS:
+				stats_pressed.emit()
 			CardButton.CHECK:
 				if not card_check_disabled:
 					check_pressed.emit()
