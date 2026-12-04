@@ -244,12 +244,12 @@ func placement_for(c: Vector2i, kind: int, stick: bool = false) -> Rect2i:
 	return Rect2i()
 
 
-## Kratki odcinka wału albo palisady o długości `length` od kratki `c` (#371): w prawo albo, przy
+## Kratki odcinka wału, palisady albo fosy (#665) o długości `length` od kratki `c` (#371): w prawo albo, przy
 ## `vertical`, w dół. Pusta tablica, gdy którakolwiek kratka nie nadaje się do budowy (zajęta, woda,
 ## pułapka) albo `kind` nie jest umocnieniem. Długość 1 to dotknięta kratka bez wskakiwania w lukę.
 func segment_cells(c: Vector2i, kind: int, length: int, vertical: bool) -> Array[Rect2i]:
 	var out: Array[Rect2i] = []
-	if not BuildingTypes.is_wall(kind) or length < 1 or length > BuildConfig.SEGMENT_MAX:
+	if not BuildingTypes.has_segments(kind) or length < 1 or length > BuildConfig.SEGMENT_MAX:
 		return out
 	var along := Vector2i.DOWN if vertical else Vector2i.RIGHT
 	for i in length:
@@ -1109,7 +1109,7 @@ func load_data(d: Dictionary) -> int:
 	return skipped
 
 
-## Odcinki z zapisu (#371): tylko 2..SEGMENT_MAX istniejących kratek wału albo palisady jednego rodzaju
+## Odcinki z zapisu (#371): tylko 2..SEGMENT_MAX istniejących kratek wału, palisady albo fosy jednego rodzaju
 ## i poziomu, każda w jednym odcinku, w jednej linii bez przerwy. Inne wpisy są pomijane (kratki zostają
 ## pojedyncze), żeby spreparowany zapis nie złączył obcych budynków.
 func _load_segments(list: Array) -> void:
@@ -1122,7 +1122,7 @@ func _load_segments(list: Array) -> void:
 		var span := Rect2i()
 		for v: Variant in e:
 			var id := int(v)
-			if not buildings.has(id) or segments.has(id) or ids.has(id) or not BuildingTypes.is_wall(kinds[id]) \
+			if not buildings.has(id) or segments.has(id) or ids.has(id) or not BuildingTypes.has_segments(kinds[id]) \
 					or (not ids.is_empty() and (kinds[id] != kinds[ids[0]] or levels[id] != levels[ids[0]])):
 				ok = false
 				break

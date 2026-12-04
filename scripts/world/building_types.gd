@@ -285,6 +285,13 @@ static func is_wall(kind: int) -> bool:
 	return kind == Kind.RAMPART or kind == Kind.PALISADE
 
 
+## Czy budynek stawia się odcinkami 1..BuildConfig.SEGMENT_MAX kratek jednym zleceniem: wał, palisada (#371)
+## oraz Fosa sucha i Fosa wodna (#665). Odcinek ulepsza się i rozbiera w całości, a w bitwie każda kratka
+## zostaje osobnym budynkiem 1×1.
+static func has_segments(kind: int) -> bool:
+	return is_wall(kind) or is_moat(kind)
+
+
 ## Czy budynek jest basztą w linii muru: Wieża drewniana / Baszta czworoboczna albo Baszta okrągła (#444).
 ## Obie stoją w linii umocnień, same strzelają i mają stanowiska strzelców.
 static func is_tower(kind: int) -> bool:
