@@ -74,14 +74,14 @@ static func _portrait(hud: Hud, active: bool) -> void:
 
 
 ## Kolumna przycisków trybu przy prawej krawędzi: z ikonami przy oglądaniu zamku, z napisami w budowie
-## i w bitwie; plakietka zleceń przy Kolejce i kropka nowych ataków przy Obronie. W bitwie pod Tempem portret
+## i w bitwie; plakietka zleceń przy Kolejce i kropka nowych ataków przy Obronie. W bitwie pod Tempem medalion
 ## generała strony gracza (#597).
 static func _column(hud: Hud, pressed: int) -> void:
 	var targets := Hud.column_targets(hud.building, hud.battle, hud.shows_segment(), hud.shows_age_switch(), hud.skip_shown)
 	var icons := Hud.uses_icons(hud.building, hud.battle)
 	var portrait := hud.shows_battle_portrait()
 	if portrait:
-		hud.draw_texture(PortraitArt.general_texture(hud.battle_general), Hud.battle_portrait_rect(hud.content_right).position)
+		GeneralCard.draw_medal(hud, Hud.battle_portrait_rect(hud.content_right), hud.battle_general)
 	for i in targets.size():
 		var t := targets[i]
 		var r := Hud.column_row_rect(hud.content_right, i, icons, portrait)

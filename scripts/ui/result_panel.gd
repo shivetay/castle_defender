@@ -8,8 +8,8 @@ extends Node2D
 ## Raport obrony (#29, po powtórce): ten sam układ z perspektywy obrońcy, czyli tarcza na wstędze, cele
 ## atakującego z czerwonym znakiem, czerwony pasek, stracony łup z serwera i przycisk Do obrony, który od razu
 ## otwiera ustawienia obrony.
-## Gdy po stronie gracza dowodził generał (#597), jego portret stoi w lewym górnym rogu obok wyniku i paska
-## zniszczeń, które przesuwają się w prawo. Portret nie reaguje na dotyk.
+## Gdy po stronie gracza dowodził generał (#597), jego medalion (GeneralCard) stoi w lewym górnym rogu obok wyniku
+## i paska zniszczeń, które przesuwają się w prawo. Medalion nie reaguje na dotyk.
 @warning_ignore_start("integer_division")
 
 signal closed
@@ -41,9 +41,9 @@ const PART_GAP := 8
 const BUTTON_GAP := 4
 const BUTTON := Vector2(64, 16)
 const BOTTOM_PAD := 6
-## Portret generała (#597): od lewego marginesu na wysokości wyniku, a za nim odstęp do wyniku i paska.
+## Medalion generała (#597): od lewego marginesu na wysokości wyniku, a za nim odstęp do wyniku i paska.
 const PORTRAIT_GAP := 4
-const PORTRAIT_W := PortraitArt.SIZE + PORTRAIT_GAP
+const PORTRAIT_W := int(GeneralCard.MEDAL.x) + PORTRAIT_GAP
 const WIN_TITLE := "Zamek zdobyty!"
 const LOSS_TITLE := "Atak odparty"
 const CLOSE_LABEL := "Dalej"
@@ -136,9 +136,9 @@ static func result_rect(p: Rect2, with_general: bool = false) -> Rect2:
 	return Rect2(bar.position.x, p.position.y + RESULT_Y, bar.size.x, PixelFont.LINE)
 
 
-## Portret generała strony gracza (#597): lewy górny róg treści, od linii wyniku.
+## Medalion generała strony gracza (#597): lewy górny róg treści, od linii wyniku.
 static func portrait_rect(p: Rect2) -> Rect2:
-	return Rect2(p.position + Vector2(PAD, RESULT_Y), Vector2(PortraitArt.SIZE, PortraitArt.SIZE))
+	return Rect2(p.position + Vector2(PAD, RESULT_Y), GeneralCard.MEDAL)
 
 
 ## Wypełnienie paska przy `percent` zniszczeń, wewnątrz ramki.
@@ -244,7 +244,7 @@ func _draw() -> void:
 	var good := good_for(result, defender)
 	var with_general := general >= 0
 	if with_general:
-		draw_texture(PortraitArt.general_texture(general), portrait_rect(p).position)
+		GeneralCard.draw_medal(self, portrait_rect(p), general)
 	PixelFont.draw_centered(self, result_rect(p, with_general),
 			GOOD_TEXT if good else BAD_TEXT, Palette.THATCH[2] if good else Palette.ACCENT, true)
 	_draw_bar(p, age)

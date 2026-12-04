@@ -312,10 +312,10 @@ static func column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 ## w tryb budowy Gotowe, Zmień i Anuluj są w tych samych wierszach co ikony (#673). Ekrany Ataku i Obrony
 ## mają własne kolumny z napisami i używają column_rect. Przyciski z napisem poza wierszami ikon (np. Epoka
 ## przy odcinku wału, #664) stoją ciasno, BUTTON_GAP pod poprzednim, żeby zmieścić się nad dolnym rzędem.
-## Portret generała strony gracza w bitwie (#597): pod Tempem, przy prawej krawędzi treści. Bez dotyku.
+## Medalion generała strony gracza w bitwie (#597, GeneralCard): pod Tempem, przy prawej krawędzi treści. Bez dotyku.
 static func battle_portrait_rect(right: float) -> Rect2:
 	var tempo := mode_column_rect(right, 0)
-	return Rect2(Vector2(right - PortraitArt.SIZE, tempo.end.y + BUTTON_GAP), Vector2(PortraitArt.SIZE, PortraitArt.SIZE))
+	return Rect2(Vector2(right - GeneralCard.MEDAL.x, tempo.end.y + BUTTON_GAP), GeneralCard.MEDAL)
 
 
 ## Przycisk `i` kolumny; w bitwie z portretem generała (`below_portrait`) przyciski za Tempem stoją pod portretem.

@@ -54,12 +54,14 @@ const MORE_LABEL := "Więcej"
 const CLEARED := "Cel i trasa wyczyszczone"
 ## Ostrzał (#730): Wyczyść wraca też do postoju liczonego przez bitwę.
 const CLEARED_RANGED := "Wyczyszczone, postój: auto"
-## Karta generała (#673) w lewym górnym rogu: okrąg z portretem i imieniem generała (#597), a obok siła ataku,
-## zwiad i łup. Okrąg otwiera dymek premii, w którym Zmień przełącza generała.
-const CARD_W := 128
-const PORTRAIT := Vector2(24, 32)
-const CARD_PAD := 1
+## Karta generała (#673) w lewym górnym rogu, bez ramki (#597): medalion z portretem i imieniem generała
+## (GeneralCard), a obok na półprzezroczystym pasku siła ataku, zwiad i łup. Medalion otwiera dymek premii,
+## w którym Zmień przełącza generała. CARD_W to szerokość całego obszaru karty (medalion i linie).
+const CARD_W := 124
+const PORTRAIT := GeneralCard.MEDAL
+## Odstęp linii od medalionu i margines paska pod liniami.
 const CARD_TEXT_GAP := 4
+const LINES_PAD := 2
 const CARD_ICON_W := 9
 ## Dymek premii bez generała ataku.
 const NO_GENERAL := "Atak bez generała"
@@ -190,27 +192,36 @@ static func draw_squad_tile(ci: CanvasItem, r: Rect2, unit: int, label: String, 
 		ci.draw_rect(Rect2(r.end.x - TILE_IN - 2, r.position.y + floorf((r.size.y - 2) / 2.0), 2, 2), mark_col)
 
 
-## Karta generała (#673): lewy górny róg pod górnym paskiem, ramka wystaje PANEL_OUT px poza treść.
+## Obszar karty generała (#673, #597): lewy górny róg pod górnym paskiem, medalion i linie obok, bez ramki.
 static func card_rect(left: float) -> Rect2:
-	var h := 2 * PixelUi.PANEL_BORDER + 2 * CARD_PAD + PORTRAIT.y
-	return Rect2(left - PANEL_OUT, Hud.BAR_H + 4, CARD_W, h)
+	return Rect2(left, Hud.BAR_H + 4, CARD_W, PORTRAIT.y)
 
 
-## Miejsce okręgu generała i imienia pod nim w karcie (#597); też cel dotyku dymka premii.
+## Medalion generała w karcie (#597); też cel dotyku dymka premii.
 static func portrait_rect(left: float) -> Rect2:
-	var card := card_rect(left)
-	return Rect2(Vector2(left, card.position.y + PixelUi.PANEL_BORDER + CARD_PAD), PORTRAIT)
+	return Rect2(card_rect(left).position, PORTRAIT)
 
 
-## Lewy górny róg linii `i` karty (0: siła, 1: zwiad, 2: łup), za okręgiem generała.
+## Lewy górny róg linii `i` karty (0: siła, 1: zwiad, 2: łup), za medalionem generała.
 static func card_line(left: float, i: int) -> Vector2:
 	var p := portrait_rect(left)
-	return Vector2(p.end.x + CARD_TEXT_GAP, p.position.y + i * PixelFont.LINE)
+	return Vector2(p.end.x + CARD_TEXT_GAP, p.position.y + LINES_PAD + i * PixelFont.LINE)
 
 
-## Najszerszy napis linii karty: od linii do prawej ramki karty.
+## Najszerszy napis linii karty: od linii do prawego brzegu karty (z marginesem paska).
 static func card_text_w(left: float) -> int:
-	return int(card_rect(left).end.x - PixelUi.PANEL_BORDER - 1 - card_line(left, 0).x)
+	return int(card_rect(left).end.x - LINES_PAD - card_line(left, 0).x)
+
+
+## Półprzezroczysty pasek pod `count` liniami karty o szerokości `w` (z ikoną), żeby było je widać na mapie.
+static func lines_rect(left: float, count: int, w: int) -> Rect2:
+	var at := card_line(left, 0) - Vector2(LINES_PAD, LINES_PAD)
+	return Rect2(at, Vector2(w + 2 * LINES_PAD, count * PixelFont.LINE + 2 * LINES_PAD))
+
+
+## Rysuje pasek pod liniami karty.
+static func draw_lines_backdrop(ci: CanvasItem, r: Rect2) -> void:
+	ci.draw_rect(r, Color(Palette.SHADOW, PixelUi.DIM_BAR))
 
 
 ## Rodzaj generała ataku albo -1.
@@ -725,14 +736,16 @@ func _draw() -> void:
 				GeneralCard.can_change(generals), _pressed == Target.CHANGE)
 
 
-## Karta generała (#673): ramka epoki, okrąg generała z imieniem (#597), siła ataku, zwiad i łup z ikonami.
+## Karta generała (#673, #597): medalion generała z imieniem, a obok na pasku siła ataku, zwiad i łup z ikonami.
 func _draw_card() -> void:
-	var card := card_rect(content_left)
-	PixelUi.panel(self, card, PixelUi.theme_age)
 	GeneralCard.draw_portrait(self, portrait_rect(content_left), generals, attack_kind_of(generals))
 	var w := card_text_w(content_left)
 	var lines: Array = [[strength_text(planner.squads), -1], [scout_note, UnitTypes.Unit.SCOUT],
 			[card_loot(planner.squads), UnitTypes.Unit.WAGON]]
+	var widest := 0
+	for line: Array in lines:
+		widest = maxi(widest, PixelFont.text_width(ResearchPanel.fit_text(line[0] as String, w - CARD_ICON_W)))
+	draw_lines_backdrop(self, lines_rect(content_left, lines.size(), mini(w, widest + CARD_ICON_W)))
 	for k in lines.size():
 		var text: String = lines[k][0]
 		if text.is_empty():

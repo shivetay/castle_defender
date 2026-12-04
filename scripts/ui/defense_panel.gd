@@ -16,8 +16,8 @@ extends Control
 ## rysuje main; ten węzeł rysuje tylko przyciski. Pułapki (#100) przełączają pasek na rodzaje pułapek:
 ## dotknięcie kratki stawia wybraną (koszt schodzi od razu), dotknięcie pułapki ją usuwa (bez zwrotu),
 ## a Załoga wraca do oddziałów. Historia (#29, #328) otwiera listę ostatnich obron: po obejrzeniu ataku
-## gracz wraca tu i od razu poprawia obronę. Karta komendanta (#31, #597) w lewym górnym rogu ma okrąg z portretem
-## i imieniem (GeneralCard) oraz siłę obrony. Okrąg otwiera dymek premii, a jego Zmień przełącza komendanta obrony:
+## gracz wraca tu i od razu poprawia obronę. Karta komendanta (#31, #597) w lewym górnym rogu ma medalion z portretem
+## i imieniem (GeneralCard) oraz siłę obrony, bez ramki. Medalion otwiera dymek premii, a jego Zmień przełącza komendanta obrony:
 ## brak, a potem każdy generał gracza poza generałem ataku. Komendant dowodzi całą obroną, nie stoi na mapie.
 ## Zadanie Garnizon Dworu (#81) daje się wybrać tylko, gdy oddział mieści się w pojemności Dworu
 ## (inaczej wiersz listy jest zablokowany); opis pokazuje zajęte miejsca garnizonu.
@@ -746,15 +746,16 @@ func _draw() -> void:
 				GeneralCard.can_change(generals), _pressed == Target.CHANGE)
 
 
-## Karta komendanta (#597): ramka epoki, okrąg komendanta z imieniem i siła obrony z ikoną tarczy.
+## Karta komendanta (#597): medalion komendanta z imieniem, a obok na pasku siła obrony z ikoną tarczy.
 func _draw_card() -> void:
-	PixelUi.panel(self, AttackPanel.card_rect(content_left), PixelUi.theme_age)
 	GeneralCard.draw_portrait(self, AttackPanel.portrait_rect(content_left), generals, commander_of(plan))
 	var at := strength_pos(content_left)
+	var w := AttackPanel.card_text_w(content_left) - AttackPanel.CARD_ICON_W
+	var text := ResearchPanel.fit_text(strength_text(recruitment, plan, castle), w)
+	AttackPanel.draw_lines_backdrop(self, AttackPanel.lines_rect(content_left, 1,
+			PixelFont.text_width(text) + AttackPanel.CARD_ICON_W))
 	PixelIcons.draw_menu(self, Vector2(at.x - 1, at.y + PixelFont.icon_top(PixelIcons.MENU_SIZE)), AttackPanel.DEFENCE_ICON)
-	var text := strength_text(recruitment, plan, castle)
-	PixelFont.draw_text(self, at + Vector2(AttackPanel.CARD_ICON_W, 0),
-			ResearchPanel.fit_text(text, AttackPanel.card_text_w(content_left) - AttackPanel.CARD_ICON_W), Palette.INK)
+	PixelFont.draw_text(self, at + Vector2(AttackPanel.CARD_ICON_W, 0), text, Palette.INK)
 
 
 ## Przyciski, karta komendanta, dolny panel i lista zadań (bez dymka premii).

@@ -1,15 +1,20 @@
 class_name GeneralCard
 extends RefCounted
-## Okrąg generała na kartach planu ataku i Obrony (#597, ustalenia w issue): portret 22×22 (PortraitArt), a pod nim
-## samo imię. Dotknięcie okręgu otwiera dymek premii w ramce epoki: imię z funkcją i poziomem, specjalizacja,
+## Medalion generała na planie ataku, Obronie, w bitwie i w raporcie (#597, ustalenia w issue): okrąg z portretem
+## 22×22 (PortraitArt) i ciemna plakietka z samym imieniem na dolnym brzegu okręgu, bez ramki karty. Dotknięcie
+## medalionu na planie ataku i Obronie otwiera dymek premii w ramce epoki: imię z funkcją i poziomem, specjalizacja,
 ## perk główny i perk dodatkowy, a na dole przycisk Zmień, który przełącza generała (brak → generałowie po kolei).
-## Bez generała okrąg jest szary z sylwetką i napisem „Brak”. Gracz bez żadnego generała dostaje w dymku tylko
+## Bez generała okrąg jest szary z sylwetką, a na plakietce „Brak”. Gracz bez żadnego generała dostaje w dymku tylko
 ## „Najpierw zwerbuj generała w Dworze”, bez przycisku. Tu są układ, teksty i rysowanie; stan dymka i dotyk
 ## trzymają panele (AttackPanel, DefensePanel).
 
 const CIRCLE := PortraitArt.SIZE
-## Odstęp imienia od okręgu.
-const NAME_GAP := 1
+## Plakietka z imieniem: szersza od okręgu (mieści najdłuższe imię), nachodzi PLATE_RISE px na jego dolny brzeg.
+const PLATE_W := 26
+const PLATE_H := 9
+const PLATE_RISE := 4
+## Cały medalion: okrąg i plakietka.
+const MEDAL := Vector2(PLATE_W, CIRCLE + PLATE_H - PLATE_RISE)
 const NONE_NAME := "Brak"
 const NO_ROSTER := "Najpierw zwerbuj generała w Dworze"
 const CHANGE_LABEL := "Zmień"
@@ -20,22 +25,27 @@ const BUBBLE_PAD := 3
 const BUTTON_GAP := 2
 
 
-## Lewy górny róg okręgu w miejscu `slot` (np. AttackPanel.portrait_rect): na górze, wyśrodkowany.
-static func circle_pos(slot: Rect2) -> Vector2:
-	return Vector2(slot.position.x + floorf((slot.size.x - CIRCLE) / 2.0), slot.position.y)
+## Medalion w miejscu `slot` (np. AttackPanel.portrait_rect): na górze, wyśrodkowany.
+static func medal_rect(slot: Rect2) -> Rect2:
+	return Rect2(Vector2(slot.position.x + floorf((slot.size.x - MEDAL.x) / 2.0), slot.position.y), MEDAL)
 
 
-## Imię pod okręgiem: samo imię generała `kind`, którego gracz ma, albo „Brak”.
+## Lewy górny róg okręgu w medalionie `medal`.
+static func circle_pos(medal: Rect2) -> Vector2:
+	return Vector2(medal.position.x + floorf((MEDAL.x - CIRCLE) / 2.0), medal.position.y)
+
+
+## Plakietka z imieniem na dolnym brzegu okręgu.
+static func plate_rect(medal: Rect2) -> Rect2:
+	return Rect2(Vector2(medal.position.x, medal.position.y + CIRCLE - PLATE_RISE), Vector2(PLATE_W, PLATE_H))
+
+
+## Imię na plakietce: samo imię generała `kind`, którego gracz ma, albo „Brak”.
 static func short_name(g: Generals, kind: int) -> String:
 	if g == null or kind < 0 or not g.has_general(kind):
 		return NONE_NAME
 	return Generals.GIVEN_NAMES[kind]
 
-
-## Lewy górny róg imienia `name` pod okręgiem, wyśrodkowany w miejscu `slot`.
-static func name_pos(slot: Rect2, name: String) -> Vector2:
-	var x := slot.position.x + floorf((slot.size.x - PixelFont.text_width(name)) / 2.0)
-	return Vector2(x, slot.position.y + CIRCLE + NAME_GAP)
 
 
 ## Linie dymka dla generała `kind`; `none_text` to napis bez generała („Atak bez generała”).
@@ -82,13 +92,21 @@ static func change_rect(bubble: Rect2) -> Rect2:
 	return Rect2(bubble.end - Vector2(inset, inset) - Hud.BUTTON_SIZE, Hud.BUTTON_SIZE)
 
 
-## Okrąg generała `kind` (albo szary, gdy go nie ma) i imię pod nim, w miejscu `slot`.
+## Medalion generała `kind` gracza (albo szary „Brak”, gdy go nie ma) w miejscu `slot`.
 static func draw_portrait(ci: CanvasItem, slot: Rect2, g: Generals, kind: int) -> void:
 	var owned := g != null and kind >= 0 and g.has_general(kind)
-	var tex := PortraitArt.general_texture(kind) if owned else PortraitArt.locked_texture()
-	ci.draw_texture(tex, circle_pos(slot))
-	var name := short_name(g, kind)
-	PixelFont.draw_text(ci, name_pos(slot, name), name, Palette.INK if owned else Palette.WOOD[3])
+	draw_medal(ci, medal_rect(slot), kind if owned else -1)
+
+
+## Medalion `medal`: okrąg z portretem generała `kind` i plakietka z imieniem; -1: szary okrąg i „Brak”.
+static func draw_medal(ci: CanvasItem, medal: Rect2, kind: int) -> void:
+	var owned := kind >= 0 and kind < Generals.count()
+	ci.draw_texture(PortraitArt.general_texture(kind) if owned else PortraitArt.locked_texture(), circle_pos(medal))
+	var plate := plate_rect(medal)
+	ci.draw_rect(plate, Palette.GENERAL_RING if owned else Palette.LOCKED[0])
+	ci.draw_rect(plate.grow(-1), Palette.SHADOW)
+	PixelFont.draw_centered(ci, plate, Generals.GIVEN_NAMES[kind] if owned else NONE_NAME,
+			Palette.INK if owned else Palette.WOOD[3])
 
 
 ## Dymek premii: ramka epoki, linie i (gdy `change`) przycisk Zmień.

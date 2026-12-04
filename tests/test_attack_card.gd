@@ -1,6 +1,6 @@
 extends TestCase
-## Plan ataku w ramkach epoki (#673): karta generała w lewym górnym rogu z okręgiem generała i imieniem (#597)
-## oraz trzema liniami, dymek premii z przyciskiem Zmień, Atakuj odsunięty od przycisków rozkazu, a kafelek
+## Plan ataku w ramkach epoki (#673): medalion generała w lewym górnym rogu (okrąg z plakietką imienia, #597)
+## i trzy linie obok na półprzezroczystym pasku, dymek premii z przyciskiem Zmień, Atakuj odsunięty od przycisków rozkazu, a kafelek
 ## oddziału ma znacznik stanu rozkazu.
 
 const U := UnitTypes.Unit
@@ -11,25 +11,27 @@ const VIEW := Vector2(320, 180)
 func test_card_holds_portrait_and_lines() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	var card := AttackPanel.card_rect(b.x)
-	var inner := card.grow(-PixelUi.PANEL_BORDER)
 	assert_true(card.position.y >= Hud.BAR_H, "karta pod górnym paskiem")
 	assert_true(card.end.x < Hud.column_rect(b.y, 0).position.x, "karta obok kolumny przycisków")
 	assert_true(card.end.y < AttackPanel.panel_rect(VIEW, b.x, b.y).position.y, "karta nad dolnym panelem")
-	assert_true(inner.encloses(AttackPanel.portrait_rect(b.x)), "portret w ramce karty")
+	var slot := AttackPanel.portrait_rect(b.x)
+	assert_true(card.encloses(slot), "medalion w karcie")
 	for i in 3:
 		var line := Rect2(AttackPanel.card_line(b.x, i), Vector2(AttackPanel.card_text_w(b.x), PixelFont.LINE))
-		assert_true(inner.encloses(line), "linia %d w ramce karty" % i)
-		assert_true(not line.intersects(AttackPanel.portrait_rect(b.x)), "linia %d obok portretu" % i)
-	var slot := AttackPanel.portrait_rect(b.x)
-	var circle := Rect2(GeneralCard.circle_pos(slot), Vector2(GeneralCard.CIRCLE, GeneralCard.CIRCLE))
-	assert_true(slot.encloses(circle), "okrąg w miejscu portretu")
+		assert_true(card.encloses(line), "linia %d w karcie" % i)
+		assert_true(not line.intersects(slot), "linia %d obok medalionu" % i)
+	var medal := GeneralCard.medal_rect(slot)
+	var circle := Rect2(GeneralCard.circle_pos(medal), Vector2(GeneralCard.CIRCLE, GeneralCard.CIRCLE))
+	var plate := GeneralCard.plate_rect(medal)
+	assert_true(slot.encloses(medal), "medalion w miejscu portretu")
+	assert_true(medal.encloses(circle) and medal.encloses(plate), "okrąg i plakietka w medalionie")
+	assert_true(plate.intersects(circle), "plakietka na dolnym brzegu okręgu")
+	assert_true(plate.end.y > circle.end.y, "plakietka wystaje pod okrąg")
 	for name: String in Generals.GIVEN_NAMES + [GeneralCard.NONE_NAME]:
-		var at := GeneralCard.name_pos(slot, name)
-		assert_true(slot.encloses(Rect2(at, Vector2(PixelFont.text_width(name), PixelFont.LINE))), "„%s” pod okręgiem" % name)
-		assert_true(at.y >= circle.end.y, "imię pod okręgiem")
+		assert_true(PixelFont.text_width(name) <= int(plate.size.x) - 2, "„%s” mieści się na plakietce" % name)
 	assert_true(slot.size.x >= 12 and slot.size.y >= 12, "cel dotyku co najmniej 12×12")
 	assert_eq(AttackPanel.target_at(slot.get_center(), VIEW, b.x, b.y, 2),
-			AttackPanel.Target.GENERAL, "dotknięcie okręgu otwiera dymek")
+			AttackPanel.Target.GENERAL, "dotknięcie medalionu otwiera dymek")
 	assert_eq(AttackPanel.target_at(AttackPanel.card_line(b.x, 0) + Vector2(2, 2), VIEW, b.x, b.y, 2),
 			AttackPanel.Target.PANEL, "reszta karty nic nie robi i nie idzie do mapy")
 	return true

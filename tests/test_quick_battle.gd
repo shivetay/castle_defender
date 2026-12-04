@@ -164,7 +164,7 @@ func test_general_portrait_under_speed() -> bool:
 	var portrait := Hud.battle_portrait_rect(b.y)
 	var skip := Hud.target_rect(T.SKIP, VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false,
 			false, true, false, true)
-	assert_eq(portrait.size, Vector2(PortraitArt.SIZE, PortraitArt.SIZE), "portret 22×22")
+	assert_eq(portrait.size, GeneralCard.MEDAL, "medalion generała")
 	assert_true(portrait.position.y >= tempo.end.y, "portret pod Tempem")
 	assert_eq(portrait.end.x, b.y, "przy prawej krawędzi treści")
 	assert_true(not portrait.intersects(tempo) and not portrait.intersects(skip), "portret nie nachodzi na przyciski")
