@@ -18,9 +18,9 @@ const SCOUT_UNITS: Array[int] = [U.TRACKER, U.SCOUT]
 ## Najwięcej zwiadowców w jednej misji.
 const MAX_SCOUTS := 5
 
-## Długości misji: krótki, średni i długi zwiad (sekundy) i ile procent zamku odsłaniają.
+## Długości misji: krótki, średni i długi zwiad (sekundy) i ile procent zamku odsłaniają. Przycisk w Wyprawie
+## pokazuje je jako 1, 2 i 3 klepsydry (TargetPicker.hourglass_positions).
 const DURATION_S: Array[int] = [2 * 60, 10 * 60, 30 * 60]
-const DURATION_LABELS: Array[String] = ["2 min", "10 min", "30 min"]
 const REVEAL_PERCENT: Array[int] = [20, 35, 50]
 ## Każdy zwiadowca ponad pierwszego: +5% zamku.
 const EXTRA_SCOUT_PERCENT := 5
