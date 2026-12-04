@@ -55,7 +55,7 @@ func test_garrison_respects_limit() -> bool:
 	return true
 
 
-func test_panel_cycles_to_garrison_only_when_it_fits() -> bool:
+func test_panel_picks_garrison_only_when_it_fits() -> bool:
 	var grid := _castle(1)
 	var rec := Recruitment.new()
 	var a := rec.add_squad(U.AXE_WARRIOR, 4)
@@ -68,13 +68,23 @@ func test_panel_cycles_to_garrison_only_when_it_fits() -> bool:
 	assert_true(options.has(T.GARRISON) and options.back() == T.KEEP, "Garnizon przed Przy donżonie")
 	plan.set_task(a, T.PATROL)
 	panel.select(0)
-	panel.activate(DefensePanel.Target.TASK)
+	panel.choose(T.GARRISON)
 	assert_eq(plan.order_for(a).task, T.GARRISON, "Patrol → Garnizon Dworu")
 	assert_true(panel.describe(0)[1].ends_with("4/4"), "opis z zajętymi miejscami")
 	plan.set_task(b, T.PATROL)
 	panel.select(1)
+	var hints: Array[String] = []
+	panel.hint.connect(func(t: String) -> void: hints.append(t))
 	panel.activate(DefensePanel.Target.TASK)
-	assert_eq(plan.order_for(b).task, T.KEEP, "pełny Dwór: przeskok na Przy donżonie")
+	assert_true(panel.picking, "Zadanie otwiera listę (#731)")
+	assert_eq(panel.task_missing(T.GARRISON), "Garnizon pełny 4/4", "pełny Dwór blokuje Garnizon")
+	assert_eq(DefensePanel.lock_line(T.GARRISON, panel.task_missing(T.GARRISON)), "Garnizon pełny 4/4", "wiersz listy")
+	panel.choose(T.GARRISON)
+	assert_eq(plan.order_for(b).task, T.PATROL, "pełny Dwór: zadanie bez zmian")
+	assert_true(panel.picking, "lista zostaje otwarta")
+	assert_eq(hints.back(), "Garnizon pełny 4/4", "pasek mówi dlaczego")
+	panel.choose(T.KEEP)
+	assert_eq(plan.order_for(b).task, T.KEEP, "Przy donżonie z listy")
 	assert_true(not plan.in_garrison(b), "drugi oddział poza garnizonem")
 	assert_true(panel.tap(grid, grid.buildings[grid.keep_id()].position + Vector2i(0, 3)).begins_with("Przy donżonie"),
 			"przy donżonie mapa nie zmienia zadania")
@@ -82,7 +92,7 @@ func test_panel_cycles_to_garrison_only_when_it_fits() -> bool:
 	assert_true(panel.tap(grid, grid.buildings[grid.keep_id()].position + Vector2i(0, 3)).begins_with("Garnizon Dworu"),
 			"garnizon też nie bierze miejsca z mapy")
 	assert_eq(plan.order_for(a).task, T.GARRISON, "zadanie zostaje")
-	for text: String in ["Garnizon pełny 20/20, Oddział 10: Przy donżonie", "Oddział 10: Garnizon Dworu 20/20",
+	for text: String in ["Garnizon pełny 20/20", "Oddział 10: Garnizon Dworu 20/20",
 			"Całe wojsko w garnizonie Dworu: zmień w Obronie"]:
 		assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się" % text)
 	panel.free()

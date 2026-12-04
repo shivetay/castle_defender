@@ -709,37 +709,47 @@ func _draw_picker() -> void:
 		var m := picks[row]
 		var r := pick_rect(content_right, content_left, row)
 		var pressed := _pressed == Target.PICK + row
-		var at := r.position + Vector2(PICK_IN, 2)
 		if m == MORE:
-			PixelUi.frame(self, r, theme, pressed)
-			PixelFont.draw_text(self, at, MORE_LABEL, Palette.INK)
-			PixelFont.draw_text(self, at + Vector2(0, PixelFont.LINE), "strona %d z %d" % [pick_page + 1, pages],
-					Palette.THATCH[2])
+			draw_more_row(self, r, pick_page, pages, pressed)
 			continue
 		var why := missing_for(m)
-		var chosen := o.manoeuvre == m
 		var locked := not why.is_empty()
-		PixelUi.frame(self, r, theme, chosen or pressed, locked and not pressed)
-		var mark_x := r.end.x - PICK_IN - PixelIcons.RES_SIZE
-		var mark_y := r.position.y + floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)
-		if locked:
-			PixelIcons.draw_lock(self, Vector2(mark_x, mark_y))
-		elif chosen:
-			_draw_check(Vector2(mark_x, mark_y + 1))
-		var text_w := int(mark_x - at.x) - 2
-		PixelFont.draw_text(self, at, ResearchPanel.fit_text(AttackPlan.MANOEUVRE_NAMES[m], text_w),
-				Palette.WOOD[2] if locked else Palette.INK)
-		var line := AttackPlan.MANOEUVRE_DESC[m] if not locked else reason_line(m, unit, why)
-		PixelFont.draw_text(self, at + Vector2(0, PixelFont.LINE), ResearchPanel.fit_text(line, text_w),
-				Palette.ACCENT if locked else Palette.THATCH[2])
+		draw_pick_row(self, r, AttackPlan.MANOEUVRE_NAMES[m],
+				AttackPlan.MANOEUVRE_DESC[m] if not locked else reason_line(m, unit, why), o.manoeuvre == m, locked, pressed)
+
+
+## Wiersz „Więcej” listy wyboru (#106) ze stroną `page` (od 0) z `pages`; też na liście zadań obrony (#731).
+static func draw_more_row(ci: CanvasItem, r: Rect2, page: int, pages: int, pressed: bool) -> void:
+	var at := r.position + Vector2(PICK_IN, 2)
+	PixelUi.frame(ci, r, PixelUi.theme_age, pressed)
+	PixelFont.draw_text(ci, at, MORE_LABEL, Palette.INK)
+	PixelFont.draw_text(ci, at + Vector2(0, PixelFont.LINE), "strona %d z %d" % [page + 1, pages], Palette.THATCH[2])
+
+
+## Wiersz listy wyboru (manewry, zadania obrony #731) w ramce epoki: nazwa `title` i pod nią `line` (opis albo
+## powód blokady). Wybrany (`chosen`) wciśnięty z ptaszkiem, zablokowany ciemny z kłódką i czerwoną drugą linią.
+static func draw_pick_row(ci: CanvasItem, r: Rect2, title: String, line: String, chosen: bool, locked: bool,
+		pressed: bool) -> void:
+	var at := r.position + Vector2(PICK_IN, 2)
+	PixelUi.frame(ci, r, PixelUi.theme_age, chosen or pressed, locked and not pressed)
+	var mark_x := r.end.x - PICK_IN - PixelIcons.RES_SIZE
+	var mark_y := r.position.y + floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)
+	if locked:
+		PixelIcons.draw_lock(ci, Vector2(mark_x, mark_y))
+	elif chosen:
+		draw_check(ci, Vector2(mark_x, mark_y + 1))
+	var text_w := int(mark_x - at.x) - 2
+	PixelFont.draw_text(ci, at, ResearchPanel.fit_text(title, text_w), Palette.WOOD[2] if locked else Palette.INK)
+	PixelFont.draw_text(ci, at + Vector2(0, PixelFont.LINE), ResearchPanel.fit_text(line, text_w),
+			Palette.ACCENT if locked else Palette.THATCH[2])
 
 
 ## Ptaszek wybranego manewru: 7×5 px w kolorze VALID.
 const CHECK_ROWS: Array[String] = ["......X", ".....X.", "X...X..", ".X.X...", "..X...."]
 
 
-func _draw_check(at: Vector2) -> void:
+static func draw_check(ci: CanvasItem, at: Vector2) -> void:
 	for y in CHECK_ROWS.size():
 		for x in CHECK_ROWS[y].length():
 			if CHECK_ROWS[y][x] == "X":
-				draw_rect(Rect2(at.x + x, at.y + y, 1, 1), Palette.VALID)
+				ci.draw_rect(Rect2(at.x + x, at.y + y, 1, 1), Palette.VALID)

@@ -269,8 +269,7 @@ func test_cavalry_outside_the_walls() -> bool:
 	var p := DefensePlan.new()
 	var panel := DefensePanel.new()
 	panel.open(p, [[U.RIDER, 2]], [5] as Array[int], g, 0)
-	while p.order_for(5) == null or p.order_for(5).task != T.FIELD:
-		panel.activate(DefensePanel.Target.TASK)
+	panel.choose(T.FIELD)
 	assert_eq(panel.tap(g, post), "Oddział 1: przed murami", "dotknięcie trawy na zewnątrz")
 	panel.free()
 	var b := Battle.create_squads(g, bot.objective, [[U.AXE_WARRIOR, 1]], [[U.RIDER, 2]], bot.spawn, 4,
