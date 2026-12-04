@@ -11,7 +11,7 @@ set search_path = public, extensions;
 select plan(22);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 29, '29 rodzajów jednostek');
+select is(private.unit_count(), 31, '31 rodzajów jednostek (od #622 Pikinier 29 i Hakownik 30)');
 select is(array[private.unit_carry(27), private.unit_carry(28)], array[0, 5], 'udźwig: Wieża 0, Górnik 5');
 select is(array[private.unit_upkeep(27), private.unit_upkeep(28)], array[10, 1], 'utrzymanie: Wieża 10, Górnik 1');
 select is(array[private.unit_class(27), private.unit_class(28)], array[-1, -1], 'inżynieria poza klasami bojowymi');
@@ -19,7 +19,7 @@ select is(private.unit_res_cost(27), '{150, 0, 0, 0}'::bigint[], 'Wieża: 150 dr
 select is(private.unit_res_cost(28), '{0, 0, 15, 0}'::bigint[], 'Górnik: 15 żywności');
 select is(private.unit_goods_cost(27), '{"9": 2}'::jsonb, 'Wieża: 2 mokre skóry');
 select is(private.unit_goods_cost(28), '{}'::jsonb, 'Górnik bez towarów');
-select is(private.unit_goods_cost(29), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(31), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 27, '[2, "A10", 36]'::jsonb, 'Wieża: epoka III, A10, Kuźnia');
 select is(private.unit_rules() -> 28, '[2, "A30", 36]'::jsonb, 'Górnik: epoka III, A30, Kuźnia');
 select is(array[private.train_ms(27, 1), private.train_ms(28, 1)], array[150000, 30000]::bigint[],
