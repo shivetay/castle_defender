@@ -15,10 +15,12 @@ insert into test_ids values
 insert into auth.users (id) select id from test_ids;
 update public.players set rating = 63200, age = 0 where id in (select id from test_ids);
 
+-- każdy zapis od nowego zamku: budżet jednego zapisu bez wydatków na generałów zwolnionych w poprzednich
+-- (zwalnianie, #788, sprawdza `generals_reserve_test.sql`)
 create function pg_temp.save(p_generals jsonb) returns jsonb language sql as $$
+  delete from public.castles where player_id = '00000000-0000-0000-0000-0000000031d1';
   insert into public.castles as c (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-0000000031d1', 3131, 11, jsonb_build_object('generals', p_generals))
-  on conflict (player_id) do update set data = excluded.data
   returning c.data -> 'generals'
 $$;
 
