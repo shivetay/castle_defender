@@ -19,6 +19,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
+import { MAX_GENERAL } from "../_shared/generals.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -26,8 +27,6 @@ const cors = {
 };
 
 const ALLOWED_KEYS = new Set(["attack_id", "plan", "general", "sim_version", "side"]);
-// Generals.Kind w grze: Wódz drużyny, Łowczy, Budowniczy kopców
-const MAX_GENERAL = 2;
 // AttackPlan.MAX_SQUADS_BY_AGE[-1] w grze; dokładny limit (liczba oddziałów armii) sprawdza check_plan
 const MAX_ORDERS = 8;
 // kod wersji do 99.99.99; czy wersja ma pack, sprawdza private.checked_sim_version

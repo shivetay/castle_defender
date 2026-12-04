@@ -568,3 +568,26 @@ func test_panel_rows_shop_and_full_roster() -> bool:
 				"napis przycisku %d mieści się" % k)
 	assert_true(PixelFont.text_width("Limit 3/3") <= int(GeneralsPanel.BUTTON_SIZE.x) - 4, "Limit mieści się")
 	return true
+
+
+## Katalog generałów na serwerze (#596) zgodny z grą: rodzaj → epoka i sklep (KIND_AGE, SHOP), perk → epoka
+## (PERK_AGE), a Edge Functions mają zakres Generals.count() - 1.
+func test_generals_catalog_matches_server() -> bool:
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261207100000_generals_catalog.sql")
+	assert_true(not sql.is_empty(), "migracja katalogu")
+	var kinds: Array[String] = []
+	for k in Generals.count():
+		kinds.append("(%d, %d, %s)" % [k, Generals.KIND_AGE[k], "true" if Generals.SHOP[k] else "false"])
+	assert_true(sql.contains("  values %s\n" % ", ".join(kinds)), "katalog rodzajów: %s" % ", ".join(kinds))
+	var perks: Array[String] = []
+	for p in Generals.PERK_AGE.size():
+		perks.append("(%d, %d)" % [p, Generals.PERK_AGE[p]])
+	assert_true(sql.contains("  values %s\n" % ", ".join(perks)), "katalog perków: %s" % ", ".join(perks))
+	assert_eq(Generals.PERK_AGE.size(), Generals.PERK_NAMES.size(), "epoka dla każdego perka")
+	var ts := FileAccess.get_file_as_string("res://supabase/functions/_shared/generals.ts")
+	assert_true(ts.contains("export const MAX_GENERAL = %d;" % (Generals.count() - 1)), "MAX_GENERAL w Edge Functions")
+	for f: String in ["launch_attack", "start_attack"]:
+		var src := FileAccess.get_file_as_string("res://supabase/functions/%s/index.ts" % f)
+		assert_true(src.contains("from \"../_shared/generals.ts\""), "%s bierze MAX_GENERAL ze wspólnego pliku" % f)
+		assert_true(not src.contains("const MAX_GENERAL"), "%s bez własnej stałej" % f)
+	return true

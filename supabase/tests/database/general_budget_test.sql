@@ -86,7 +86,7 @@ select is(private.castle_general((select data from public.castles where player_i
 
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000031d1", "role": "authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select private.checked_generals('00000000-0000-0000-0000-0000000031d1', '{}')$$, '42501', null,
+select throws_ok($$select private.checked_generals('00000000-0000-0000-0000-0000000031d1', '{}', 0)$$, '42501', null,
   'gracz nie woła checked_generals');
 
 select * from finish();
