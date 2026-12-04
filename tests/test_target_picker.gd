@@ -277,3 +277,18 @@ func test_action_icons() -> bool:
 	assert_true(r.grow(-2).encloses(Rect2(at, Vector2.ONE * PixelIcons.HUD_MENU_SIZE)), "ikona w ramce")
 	assert_eq(BotPicker.TITLE, TargetPicker.BOTS_LABEL, "wstęga listy jak przycisk")
 	return true
+
+
+## Długość zwiadu to 1, 2 i 3 klepsydry zamiast minut: mieszczą się w przycisku z ramką, bez nakładania.
+func test_scout_time_hourglasses() -> bool:
+	var r := TargetPicker.scout_time_rect(VIEW, LEFT)
+	for d in ScoutConfig.duration_count():
+		for active: bool in [false, true]:
+			var pos := TargetPicker.hourglass_positions(r, d, active)
+			assert_eq(pos.size(), d + 1, "klepsydry: %d" % (d + 1))
+			for i in pos.size():
+				var icon := Rect2(pos[i], Vector2.ONE * PixelIcons.RES_SIZE)
+				assert_true(r.grow(-2).encloses(icon), "klepsydra w ramce")
+				if i > 0:
+					assert_true(pos[i].x >= pos[i - 1].x + PixelIcons.RES_SIZE + 1, "bez nakładania")
+	return true

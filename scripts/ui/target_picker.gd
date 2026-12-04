@@ -242,6 +242,22 @@ static func scout_time_rect(view: Vector2, left: float) -> Rect2:
 	return Rect2(Vector2(left + Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP, Hud.row_y(view)), Hud.BUTTON_SIZE)
 
 
+## Odstęp między klepsydrami na przycisku długości zwiadu.
+const HOURGLASS_GAP := 2
+
+
+## Klepsydry 7×7 na przycisku długości zwiadu `r` (zamiast „2 min”, „10 min”, „30 min”): tyle, ile długość
+## `duration` + 1, wyśrodkowane; wciśnięty przycisk przesuwa je o 1 px w dół.
+static func hourglass_positions(r: Rect2, duration: int, active: bool = false) -> Array[Vector2]:
+	var n := duration + 1
+	var w := n * PixelIcons.RES_SIZE + (n - 1) * HOURGLASS_GAP
+	var at := (r.position + (r.size - Vector2(w, PixelIcons.RES_SIZE)) / 2.0).floor() + (Vector2(0, 1) if active else Vector2.ZERO)
+	var out: Array[Vector2] = []
+	for i in n:
+		out.append(at + Vector2(i * (PixelIcons.RES_SIZE + HOURGLASS_GAP), 0))
+	return out
+
+
 ## Zwiad (#28): obok Botów, a po odsłonięciu czasu (#317) na prawo od długości, z dala od Planuj.
 static func scout_rect(view: Vector2, left: float, time_open: bool = true) -> Rect2:
 	var slot := 2 if time_open else 1
@@ -380,8 +396,11 @@ func _draw() -> void:
 	PixelUi.action_button(self, bots_rect(view, content_left), PixelIcons.ACTION_MAP, BOTS_LABEL, age,
 			_pressed == Target.BOTS, false)
 	if scout_time_open:
-		Hud.paint_button(self, scout_time_rect(view, content_left), ScoutConfig.DURATION_LABELS[scout_duration],
-				_pressed == Target.SCOUT_TIME, false)
+		var time_rect := scout_time_rect(view, content_left)
+		var time_active := _pressed == Target.SCOUT_TIME
+		PixelUi.frame(self, time_rect, age, time_active)
+		for at in hourglass_positions(time_rect, scout_duration, time_active):
+			PixelIcons.draw_hourglass(self, at)
 	PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT, SCOUT_LABEL,
 			age, _pressed == Target.SCOUT, not scout_enabled)
 	PixelUi.cost_button(self, refresh_rect(view, content_left), REFRESH_LABEL, refresh_cost, EconomyConfig.Res.GOLD,
