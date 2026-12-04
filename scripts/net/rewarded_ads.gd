@@ -74,6 +74,15 @@ func watch(id: int, res: int = -1) -> bool:
 	return true
 
 
+## Formularz zmiany zgód Google UMP (#33, polityka prywatności: „zgodę zmienisz w Ustawieniach gry”). False: bez
+## wtyczki albo w trakcie reklamy (formularz zasłoniłby reklamę).
+func show_privacy_options() -> bool:
+	if not available() or busy():
+		return false
+	plugin.call("show_privacy_options")
+	return true
+
+
 ## Odpytywanie wyniku; `now_ms` z zegara monotonicznego (Time.get_ticks_msec).
 func tick(now_ms: int) -> void:
 	if step != Step.POLLING or _poll_sent:

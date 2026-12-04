@@ -28,6 +28,7 @@ class FakeAds:
 	var loaded := false
 	var shown: Array = []
 	var loads := 0
+	var privacy_forms := 0
 
 	func is_configured() -> bool:
 		return true
@@ -47,6 +48,9 @@ class FakeAds:
 	func show_rewarded(user_id: String, custom_data: String) -> void:
 		shown.append([user_id, custom_data])
 		loaded = false
+
+	func show_privacy_options() -> void:
+		privacy_forms += 1
 
 
 func _row(offer: int, kind: int, extra: Dictionary) -> Dictionary:
@@ -479,4 +483,23 @@ func test_queue_panel_ad_button() -> bool:
 			QueuePanel.Target.NONE, "bez budowy bez przycisku")
 	assert_eq(QueuePanel.target_at(ad.get_center(), view, Hud.CORNER_INSET, right, QueuePanel.Tab.BUILDINGS, 1, 0, false, false),
 			QueuePanel.Target.NONE, "bez oferty bez przycisku")
+	return true
+
+
+## Zgody na reklamy z Ustawień (#33): formularz UMP z wtyczki, ale nie w trakcie reklamy ani bez wtyczki.
+func test_privacy_options() -> bool:
+	var plain := RewardedAds.new()
+	plain.setup(null, null)
+	assert_true(not plain.show_privacy_options(), "bez wtyczki nic")
+	plain.free()
+	var fake := FakeAds.new()
+	var ads := RewardedAds.new()
+	ads.setup(null, fake)
+	assert_true(ads.show_privacy_options(), "formularz z wtyczki")
+	assert_eq(fake.privacy_forms, 1, "jeden formularz")
+	ads.step = RewardedAds.Step.SHOWING
+	assert_true(not ads.show_privacy_options(), "nie w trakcie reklamy")
+	assert_eq(fake.privacy_forms, 1, "bez drugiego formularza")
+	ads.free()
+	fake.free()
 	return true
