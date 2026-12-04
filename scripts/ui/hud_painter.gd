@@ -113,17 +113,21 @@ static func _preview(hud: Hud, view: Vector2, pressed: int) -> void:
 ## Karta budynku: tytuł i stan, opis z brakującymi surowcami na czerwono, „Wymaga: …”, rząd przycisków.
 static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 	var rects := Hud.card_rects(view, hud.card_recruit, hud.card_pve, hud.card_seal, hud.card_plain, hud.card_market,
-			hud.card_generals)
+			hud.card_generals, hud.card_no_demolish)
 	var buttons := Hud.card_buttons(hud.card_recruit, hud.card_pve, hud.card_seal, hud.card_plain, hud.card_market,
-			hud.card_generals)
-	var width := int(maxf(rects[-1].end.x - rects[0].position.x + 8, Hud.CARD_MIN_W)) - 8
+			hud.card_generals, hud.card_no_demolish)
+	var width := Hud.card_text_width(rects)
 	var lines := Hud.card_lines(hud.card_info, hud.card_needs, width)
 	var rows := Hud.card_output_rows(hud.card_output, width)
-	var panel := Hud.card_panel(view, rows.size() + lines.size(), hud.card_recruit, hud.card_pve, hud.card_seal,
-			hud.card_plain, hud.card_market, hud.card_generals)
+	var panel := hud.card_panel_now(view)
 	PixelUi.panel(hud, panel, hud.age)
 	PixelUi.ribbon(hud, panel, hud.card_title, hud.age)
-	PixelFont.draw_right(hud, panel.end.x - 5, panel.position.y + 4, hud.card_status, Palette.THATCH[2], true)
+	var status_right := panel.end.x - 5
+	if hud.card_help:
+		var help := Hud.card_help_rect(panel)
+		PixelUi.glyph_button(hud, help, Hud.HELP_LABEL, hud.age, pressed == Hud.Target.CARD + Hud.CardButton.HELP)
+		status_right = help.position.x - 3
+	PixelFont.draw_right(hud, status_right, panel.position.y + 4, hud.card_status, Palette.THATCH[2], true)
 	_output(hud, panel.position + Vector2(5, 13), rows)
 	var needs_from := lines.size() - Hud.card_needs_lines(hud.card_needs, width).size()
 	for i in lines.size():
@@ -132,11 +136,12 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 			PixelFont.draw_text(hud, at, lines[i], Palette.VALID if hud.card_needs_ok else Palette.ACCENT)
 		else:
 			Hud.draw_highlighted(hud, at, lines[i], Palette.WOOD[3], hud.card_info_missing, Palette.ACCENT)
-	var stats := -1
+	# na końcu: dymek z nazwą wciśniętego przycisku-ikony zachodzi na sąsiednie przyciski
+	var icon_button := -1
 	for i in rects.size():
 		var button := buttons[i]
-		if button == Hud.CardButton.STATS:
-			stats = i
+		if button == Hud.CardButton.STATS or Hud.card_close_icon(button, hud.card_pve):
+			icon_button = i
 			continue
 		var label := Hud.CANCEL_LABEL if button == Hud.CardButton.DEMOLISH and hud.card_cancel else Hud.card_label(button)
 		var confirming := button == Hud.CardButton.DEMOLISH and hud.demolish_confirm
@@ -151,10 +156,13 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 		PixelUi.framed_button(hud, rects[i], label, hud.age, pressed == Hud.Target.CARD + button, disabled)
 		if confirming:
 			CastleView.draw_frame(hud, Rect2i(rects[i]), Palette.ACCENT)
-	# na końcu: dymek z nazwą wciśniętych Statystyk (#564) zachodzi na sąsiednie przyciski
-	if stats >= 0:
-		PixelUi.action_button(hud, rects[stats], PixelIcons.ACTION_STATS, Hud.STATS_LABEL, hud.age,
-				pressed == Hud.Target.CARD + Hud.CardButton.STATS, false)
+	if icon_button >= 0:
+		var b := buttons[icon_button]
+		var active := pressed == Hud.Target.CARD + b
+		if b == Hud.CardButton.STATS:
+			PixelUi.action_button(hud, rects[icon_button], PixelIcons.ACTION_STATS, Hud.STATS_LABEL, hud.age, active, false)
+		else:
+			PixelUi.close_icon_button(hud, rects[icon_button], Hud.card_label(b), hud.age, active)
 
 
 ## Rząd „Daje:” karty (#673): napis w kolorze strzechy, potem ikony surowców i towarów z napisami.
@@ -181,7 +189,7 @@ static func _output(hud: Hud, at: Vector2, rows: Array) -> void:
 static func _hint(hud: Hud, view: Vector2) -> void:
 	var hint := Hud.target_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.building, hud.is_card_open(),
 			hud.card_recruit, hud.battle, hud.card_pve, hud.card_seal, hud.card_plain, hud.card_market, hud.shows_segment(),
-			hud.shows_age_switch(), hud.skip_shown, hud.card_generals)
+			hud.shows_age_switch(), hud.skip_shown, hud.card_generals, hud.card_no_demolish)
 	if hud.shows_preview() and Hud.PREVIEW_TARGETS.has(hud.hint_target):
 		hint = Hud.preview_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.preview_frame)
 	if hint.has_area():

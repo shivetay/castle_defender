@@ -134,6 +134,12 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - na ekranie nazw pola w wklęsłych ramkach (aktywne ze złotą obwódką i kursorem), obok tarcza z wybranym władcą;
   - linię „Władca: … · zmień” zastąpiło Wróć (strzała) w lewym górnym rogu okienka; błąd walidacji stoi na czerwono nad Zacznij.
 
+- **Karta budynku** (#770, po Pierwszym uruchomieniu):
+  - znikają przyciski, które nigdy nie zadziałają: Rozbierz na budynkach unikalnych (Dwór), Ulepsz i Rozbierz na Tablicy (sam Zamknij jak donżon); blokada chwilowa (maks. poziom, brak badania) zostaje wyszarzona z powodem w „Wymaga:”;
+  - budynki wojskowe nie mają Szkol, szkolenie idzie przez Wojsko w kolumnie; Dwór zostawia Generałów;
+  - napisy na przyciskach zostają (ikony na kartach czekają w #758), tylko Zamknij na karcie Strażnicy to krzyżyk w przycisku 20×16 z dymkiem;
+  - „?” 12×12 w prawym górnym rogu karty budynku, który szkoli jednostki z epoki gracza: okienko `InfoPopup` z łańcuchami ewolucji (ikona, nazwa, strzałka), bez jednostek z późniejszych epok.
+
 ## Otwarte
 
 - Portret generała w karcie Ataku (miejsce 24×32 czeka).
