@@ -98,7 +98,7 @@ const HELP_LABEL := "?"
 const HELP_SIZE := 12
 ## Karta Strażnicy (#177): z niej rusza się na fale samouczka (Oblężenie) i na zamki botów (Wyprawa),
 ## a Ranking pokazuje tabelę PvP (#27). Strażnica ma jeden poziom i nie da się jej rozebrać, więc nie
-## ma Ulepsz ani Rozbierz. Zamknij jest tu samym krzyżykiem w węższym przycisku (#770), nazwa w dymku.
+## ma Ulepsz ani Rozbierz.
 const PVE_CARD_LABELS: Array[String] = ["Oblężenie", "Wyprawa", "Ranking", "Zamknij"]
 ## Karta Komendy umocnień (#199): Sprawdź / Domknij obok Ulepsz i Rozbierz.
 const CHECK_LABEL := "Sprawdź"
@@ -430,16 +430,18 @@ static func card_label(button: int) -> String:
 	return CARD_LABELS[2]
 
 
-## Rozmiar przycisku karty: Statystyki (#564) i Zamknij na karcie Strażnicy (#770) to same ikony, reszta ma napis.
-static func card_button_size(button: int, pve: bool = false) -> Vector2:
-	if button == CardButton.STATS or (pve and button == CardButton.CLOSE):
-		return STATS_BUTTON_SIZE
-	return BUTTON_SIZE
+## Przyciski kart z samą ikoną 12×12 w węższym przycisku, nazwa w dymku po wciśnięciu: Statystyki (#564)
+## oraz Ulepsz, Rozbierz (i Anuluj na jego miejscu) i Zamknij na każdej karcie (#770). Reszta ma napis.
+const ICON_CARD_BUTTONS: Array[int] = [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.STATS, CardButton.CLOSE]
 
 
-## Czy przycisk karty to sam krzyżyk Zamknij (karta Strażnicy, #770).
-static func card_close_icon(button: int, pve: bool) -> bool:
-	return pve and button == CardButton.CLOSE
+static func card_icon(button: int) -> bool:
+	return ICON_CARD_BUTTONS.has(button)
+
+
+## Rozmiar przycisku karty: ikona w STATS_BUTTON_SIZE albo napis w BUTTON_SIZE.
+static func card_button_size(button: int) -> Vector2:
+	return STATS_BUTTON_SIZE if card_icon(button) else BUTTON_SIZE
 
 
 ## Przyciski karty budynku, wyśrodkowane nad paskiem komunikatu.
@@ -448,11 +450,11 @@ static func card_rects(view: Vector2, recruit: bool = false, pve: bool = false, 
 	var buttons := card_buttons(recruit, pve, seal, plain, market, manor, no_demolish)
 	var total := (buttons.size() - 1) * BUTTON_GAP
 	for b in buttons:
-		total += card_button_size(b, pve).x
+		total += card_button_size(b).x
 	var x := floorf((view.x - total) / 2.0)
 	var out: Array[Rect2] = []
 	for b in buttons:
-		var size := card_button_size(b, pve)
+		var size := card_button_size(b)
 		out.append(Rect2(Vector2(x, row_y(view)), size))
 		x += size.x + BUTTON_GAP
 	return out

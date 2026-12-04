@@ -8,6 +8,7 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const B := Hud.CardButton
 const VIEW := Vector2(320, 180)
+const CARD_ICON_LABELS: Array[String] = ["Ulepsz", "Rozbierz", "Anuluj", "Na pewno", "Zamknij", "Statystyki"]
 
 
 func test_unique_building_has_no_demolish() -> bool:
@@ -36,14 +37,34 @@ func test_watchtower_close_is_icon() -> bool:
 	var rects := Hud.card_rects(VIEW, false, true)
 	var buttons := Hud.card_buttons(false, true)
 	assert_eq(buttons[-1], B.CLOSE, "Zamknij na końcu")
-	assert_true(Hud.card_close_icon(B.CLOSE, true), "krzyżyk na karcie Strażnicy")
-	assert_true(not Hud.card_close_icon(B.CLOSE, false), "napis na innych kartach")
-	assert_eq(rects[-1].size, Hud.STATS_BUTTON_SIZE, "węższy przycisk")
+	assert_eq(rects[-1].size, Hud.STATS_BUTTON_SIZE, "krzyżyk w węższym przycisku")
+	assert_eq(rects[0].size, Hud.BUTTON_SIZE, "Oblężenie z napisem")
 	for i in rects.size():
 		assert_true(rects[i].size.x >= 12 and rects[i].size.y >= 12, "cel ≥ 12×12")
 		assert_true(rects[i].position.x >= 12 and rects[i].end.x <= VIEW.x - 12, "w treści ekranu")
 		if i > 0:
 			assert_true(rects[i].position.x >= rects[i - 1].end.x, "bez nakładania")
+	return true
+
+
+## Ulepsz, Rozbierz i Zamknij to ikony na każdej karcie (#770); Generałowie, Sprawdź, Domknij, Sklep i przyciski
+## Strażnicy mają napisy.
+func test_icon_buttons() -> bool:
+	for b in [B.UPGRADE, B.DEMOLISH, B.CLOSE, B.STATS]:
+		assert_true(Hud.card_icon(b), "ikona: %d" % b)
+		assert_eq(Hud.card_button_size(b), Hud.STATS_BUTTON_SIZE, "węższy przycisk: %d" % b)
+	for b in [B.RECRUIT, B.SIEGE, B.ATTACK, B.RANKING, B.CHECK, B.SEAL, B.SHOP]:
+		assert_true(not Hud.card_icon(b), "napis: %d" % b)
+	assert_eq(PixelIcons.ACTION.size(), PixelIcons.ACTION_DEMOLISH + 1, "ikony Ulepsz i Rozbierz w atlasie")
+	var rects := Hud.card_rects(VIEW, false, false, true)
+	for i in rects.size():
+		assert_true(rects[i].size.x >= 12 and rects[i].size.y >= 12, "cel ≥ 12×12")
+		if i > 0:
+			assert_true(rects[i].position.x >= rects[i - 1].end.x, "bez nakładania")
+	# dymek najbardziej lewego przycisku (Ulepsz) zostaje na ekranie
+	var left := Hud.card_rects(VIEW)[0]
+	for label in CARD_ICON_LABELS:
+		assert_true(left.position.x - PixelFont.text_width(label) - 8 - PixelUi.TIP_GAP >= 0, "dymek na ekranie")
 	return true
 
 

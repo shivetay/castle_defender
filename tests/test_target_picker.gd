@@ -265,7 +265,7 @@ func test_refresh_flow() -> bool:
 ## Ikony przycisków akcji (#673): Zwiad, Planuj, Wróć i Kampania mają ikony 12×12 z LEGEND i mieszczą się
 ## w przycisku z ramką; nazwa w dymku.
 func test_action_icons() -> bool:
-	assert_eq(PixelIcons.ACTION.size(), 5, "pięć ikon akcji")
+	assert_eq(PixelIcons.ACTION.size(), 7, "siedem ikon akcji")
 	for icon: Array in PixelIcons.ACTION:
 		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
 		for row: String in icon:
