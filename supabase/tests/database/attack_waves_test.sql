@@ -2,12 +2,13 @@
 -- z `front` przyjmuje 1. falę 1..limit epoki i 2. falę do limitu epoki (razem najwyżej 2 × limit), sprawdza miejsca
 -- i utrzymanie dla całej armii, zapisuje fale przy ataku i je oddaje; bez `front` cała armia w limicie epoki jak dotąd.
 -- Plan z falami dotyczy tylko 1. fali i wymaga wersji symulacji z rezerwami. Job workera niesie fale, wynik workera
--- `fielded`, a łup unoszą tylko oddziały, które weszły. Fale widzi tylko serwer (gracz nie czyta kolumn).
+-- `fielded`, a łup unoszą tylko oddziały, które weszły. Bez wyniku workera (shadow/off, `end_attack`) i bez `fielded`
+-- capacity łupu ataku z falami liczy najwyżej limit epoki oddziałów. Fale widzi tylko serwer (gracz nie czyta kolumn).
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(30);
+select plan(39);
 
 -- Ranking w paśmie 66 900 (bez prawdziwych graczy), bo testy biegną też na projekcie w chmurze, w transakcji,
 -- która się cofa. W1: 7 oddziałów po 3 toporniki (Dwór 3, Rybak). W2: 4 × 3 toporniki bez budynków (10 miejsc).
@@ -166,6 +167,65 @@ select cmp_ok((select (l[1] + l[2] + l[3] + l[4])::int from (select private.atta
       jsonb_populate_record(t, jsonb_build_object('verified_result', '{"fielded": 4}'::jsonb)),
       true, 100, '[3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
   '>', 30, 'rezerwy na polu unoszą łup');
+
+-- bez `fielded` (wynik starszego packa) atak z falami liczy najwyżej limit epoki (3) oddziałów: 45, a nie całą armię
+select cmp_ok((select (l[1] + l[2] + l[3] + l[4])::int from (select private.attack_loot(
+      jsonb_populate_record(t, jsonb_build_object('verified_result', '{}'::jsonb)),
+      true, 100, '[3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
+  '<=', 45, 'brak fielded przy falach: capacity z limitu epoki oddziałów');
+select cmp_ok((select (l[1] + l[2] + l[3] + l[4])::int from (select private.attack_loot(
+      jsonb_populate_record(t, jsonb_build_object('verified_result', '{}'::jsonb)),
+      true, 100, '[3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
+  '>', 30, 'brak fielded przy falach: limit epoki oddziałów unosi łup');
+select cmp_ok((select (l[1] + l[2] + l[3] + l[4])::int from (select private.attack_loot(
+      jsonb_populate_record(t, jsonb_build_object('verified_result', '{}'::jsonb, 'attacker_front', null,
+        'attacker_squad_limit', null)),
+      true, 100, '[3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
+  '>', 45, 'atak bez fal bez fielded: cała armia jak dotąd');
+
+-- ---- end_attack (shadow/off, łup z telefonu): capacity najwyżej z limitu epoki oddziałów ----
+-- start i koniec ataku W1 na bota 0 (wygrana 100%): suma łupu przyjętego przez serwer albo komunikat błędu.
+-- Bot 0 daje najwyżej 100 drewna, kamienia i żywności; 6 × 3 toporniki unoszą 90, 3 oddziały (limit epoki I) 45.
+create function pg_temp.finish(army text, front int, survivors text, loot text, no_front boolean default false)
+returns text language plpgsql as $$
+declare
+  r record;
+  v_id uuid;
+begin
+  perform pg_temp.start(army, front);
+  select a.id into v_id from public.attacks a where a.attacker_id = '00000000-0000-0000-0000-0000000691a1'
+  order by a.started_at desc limit 1;
+  if no_front then
+    update public.attacks set attacker_front = null, attacker_squad_limit = null where id = v_id;
+  end if;
+  select * into r from public.end_attack('00000000-0000-0000-0000-0000000691a1', v_id,
+    '{"won": true, "percent": 100, "stars": [true, true, true]}', loot::jsonb, survivors::jsonb);
+  return r.status || ' ' || (select sum(x) from unnest(r.loot) x)::text
+    || ' ' || (select (l[1] + l[2] + l[3] + l[4])::text from (select a.loot as l from public.attacks a where a.id = v_id) q);
+exception when others then
+  return sqlerrm;
+end;
+$$;
+grant execute on function pg_temp.finish(text, int, text, text, boolean) to service_role;
+
+set local role service_role;
+select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3, '[3, 3, 3, 3, 3, 3]',
+    '[30, 30, 30, 0]'), 'finished 45 45', 'shadow: rezerwy spoza pola w survivors nie podbijają łupu');
+select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3, '[0, 0, 0, 3, 3, 3]',
+    '[15, 15, 15, 0]'), 'finished 45 45', 'shadow: uczciwy wynik (1. fala zginęła, rezerwy weszły) bez zmian');
+select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3, '[0, 0, 0, 3, 3, 3]',
+    '[30, 30, 30, 0]'), 'loot_too_high', 'łup ponad capacity ocalałych dalej odrzucony');
+select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3]]', null, '[3, 3, 3]', '[15, 15, 15, 0]'), 'finished 45 45',
+  'bez fal w limicie epoki jak dotąd');
+reset role;
+-- atak bez fal (attacker_front is null) liczy całą armię jak dotąd: frontu nie zmienia gracz, tylko test
+select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3, '[3, 3, 3, 3, 3, 3]',
+    '[30, 30, 30, 0]', true), 'finished 90 90', 'bez fal capacity z całej armii jak dotąd');
+update private.settings set value = 'off' where key = 'bot_verification_mode';
+set local role service_role;
+select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3, '[3, 3, 3, 3, 3, 3]',
+    '[30, 30, 30, 0]'), 'finished 45 45', 'off: rezerwy spoza pola w survivors nie podbijają łupu');
+reset role;
 
 -- ---- gracz nie widzi fal ani nie woła funkcji ----
 set local role authenticated;
