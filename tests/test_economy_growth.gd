@@ -6,7 +6,7 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
-## Najnowsze tabele jednostek (#623: Drab, ADR 0073).
+## Najnowsze tabele jednostek (#623: Drab, ADR 0075).
 const UNITS_MIGRATION := "res://supabase/migrations/20261204180000_mercenary.sql"
 ## Najnowsza wersja `private.consumption_max` (#621: topory, piki i kule).
 const MILL_MIGRATION := "res://supabase/migrations/20261204120000_forge_age_four.sql"

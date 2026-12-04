@@ -2191,7 +2191,7 @@ func _order_ladders(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 
 ## Ile ticków wspina się po drabinie `f`: LADDER_CLIMB_S, a z żywym Drabiniarzem swojej strony najwyżej
 ## LADDERMAN_RADIUS kratek od niej LADDER_CLIMB_FAST_S (#105, ADR 0046). Drab wspina się w CLIMBER_PERCENT% tego
-## czasu (#623, ADR 0073).
+## czasu (#623, ADR 0075).
 func climb_ticks(f: Fighter) -> int:
 	var ticks := BattleConfig.LADDER_CLIMB_S * BattleConfig.TICK_HZ
 	var r := BattleConfig.LADDERMAN_RADIUS * BattleConfig.SUB

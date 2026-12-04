@@ -177,7 +177,7 @@ const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_stren
 ## Najnowsza wersja `private.defense_strength` z umocnieniami (#389: Pomost strzelecki, ADR 0043; od #468 z Puklerznikiem,
 ## od #105 z inżynierią, od #444 z Basztą okrągłą, od #622 z Pikinierem i Hakownikiem, od #623 z Drabem).
 const FORTS_MIGRATION := "res://supabase/migrations/20261204180000_mercenary.sql"
-## Najnowsze tabele jednostek (#623: Drab, ADR 0073).
+## Najnowsze tabele jednostek (#623: Drab, ADR 0075).
 const UNITS_MIGRATION := "res://supabase/migrations/20261204180000_mercenary.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
