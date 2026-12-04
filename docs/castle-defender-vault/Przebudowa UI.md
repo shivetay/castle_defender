@@ -137,7 +137,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 - **Karta budynku** (#770, po Pierwszym uruchomieniu):
   - znikają przyciski, które nigdy nie zadziałają: Rozbierz na budynkach unikalnych (Dwór), Ulepsz i Rozbierz na Tablicy (sam Zamknij jak donżon); blokada chwilowa (maks. poziom, brak badania) zostaje wyszarzona z powodem w „Wymaga:”;
   - budynki wojskowe nie mają Szkol, szkolenie idzie przez Wojsko w kolumnie; Dwór zostawia Generałów;
-  - Ulepsz (złota strzała nad kamiennym blokiem), Rozbierz (kilof po skosie; Anuluj w budowie to strzała Wróć), Generałowie na Dworze (złota buława hetmańska) i Zamknij (krzyżyk) to ikony 12×12 w przyciskach 20×16, nazwa w dymku po wciśnięciu; Sprawdź, Domknij, Sklep i przyciski Strażnicy (Oblężenie, Wyprawa, Ranking) zostają z napisami;
+  - Ulepsz (złota strzała nad kamiennym blokiem), Rozbierz (kilof po skosie; Anuluj w budowie to strzała Wróć), Generałowie na Dworze (złota buława hetmańska) i Zamknij (jasne deski zbite na krzyż gwoździem) to ikony 12×12 w przyciskach 20×16, nazwa w dymku po wciśnięciu; Sprawdź, Domknij, Sklep i przyciski Strażnicy (Oblężenie, Wyprawa, Ranking) zostają z napisami;
   - „?” 12×12 w prawym górnym rogu karty budynku, który szkoli jednostki z epoki gracza: okienko `InfoPopup` z łańcuchami ewolucji (ikona, nazwa, strzałka), bez jednostek z późniejszych epok.
 
 ## Otwarte

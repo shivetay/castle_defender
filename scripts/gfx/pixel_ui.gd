@@ -310,12 +310,10 @@ static func close_cross(ci: CanvasItem, r: Rect2) -> void:
 		ci.draw_rect(Rect2(at + Vector2(6 - i, i), Vector2.ONE), Palette.INK)
 
 
-## Przycisk z samym krzyżykiem Zamknij (karta Strażnicy, #770); wciśnięty pokazuje `label` w dymku po lewej.
+## Przycisk Zamknij kart budynków (#770): deski zbite na krzyż (PixelIcons.ACTION_CLOSE); wciśnięty pokazuje
+## `label` w dymku po lewej.
 static func close_icon_button(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool) -> void:
-	frame(ci, r, age, active)
-	close_cross(ci, Rect2(r.position + (Vector2(0, 1) if active else Vector2.ZERO), r.size))
-	if active:
-		framed_tooltip_left(ci, r, label, age)
+	action_button(ci, r, PixelIcons.ACTION_CLOSE, label, age, active, false)
 
 
 ## Mały kwadratowy przycisk z jednym znakiem (np. „?” na karcie budynku, #770); wciśnięty przesuwa znak o 1 px.

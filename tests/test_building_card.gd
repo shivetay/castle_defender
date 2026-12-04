@@ -56,7 +56,7 @@ func test_icon_buttons() -> bool:
 		assert_eq(Hud.card_button_size(b), Hud.STATS_BUTTON_SIZE, "węższy przycisk: %d" % b)
 	for b in [B.SIEGE, B.ATTACK, B.RANKING, B.CHECK, B.SEAL, B.SHOP]:
 		assert_true(not Hud.card_icon(b), "napis: %d" % b)
-	assert_eq(PixelIcons.ACTION.size(), PixelIcons.ACTION_GENERALS + 1, "ikony Ulepsz, Rozbierz i Generałowie w atlasie")
+	assert_eq(PixelIcons.ACTION.size(), PixelIcons.ACTION_CLOSE + 1, "ikony kart w atlasie")
 	var rects := Hud.card_rects(VIEW, false, false, true)
 	for i in rects.size():
 		assert_true(rects[i].size.x >= 12 and rects[i].size.y >= 12, "cel ≥ 12×12")
