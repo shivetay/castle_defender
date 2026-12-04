@@ -52,6 +52,11 @@ const TASK_NAMES: Array[String] = ["Obrona odcinka", "Patrol", "Wypad konnicy", 
 const TASK_AGE: Array[int] = [0, 0, 1, 0, 0, 0, 0, 0, 2, 2]
 ## Technologia obrońcy, która odblokowuje zadanie (#106, ADR 0030); pusty napis: bez badań.
 const TASK_TECH: Array[String] = ["", "", "", "", "", "", "", "", "O26", "O27"]
+## Krótki opis zadania na liście wyboru (#731), jak AttackPlan.MANOEUVRE_DESC.
+const TASK_DESC: Array[String] = ["Stoi przy odcinku i bije, kto podejdzie", "Krąży między 2-3 punktami trasy",
+		"Czeka za bramą i wyjeżdża na wroga", "Stoi przy donżonie i go broni", "Stoi przed murami, bije wroga obok",
+		"Czeka przy Studni i gasi pożary", "Stacjonuje w Dworze, ma więcej życia", "Staje na murze i broni go z góry",
+		"Czeka przy donżonie, rusza na wyłom", "Broni posterunku, po wyłomie do donżonu"]
 const TOWER_PRIORITY_NAMES: Array[String] = ["najbliższy", "taran", "strzelcy", "konnica"]
 const NO_POST := Vector2i(-1, -1)
 ## Posterunek i pułapka stoją najwyżej radius() kratek (w pionie i poziomie) od środka donżonu: obrona
@@ -314,23 +319,48 @@ static func order_allowed(grid: BuildGrid, o: Order, unit_class: int, age: int =
 ## #106), Garnizon Dworu (#81), na końcu Przy donżonie. Jedno źródło reguł dla ekranu
 ## (DefensePanel.task_options) i bitwy (order_allowed, #378).
 static func task_options(unit_class: int, age: int, has_well: bool = false, research: Research = null) -> Array[int]:
+	var out: Array[int] = []
+	for t in class_tasks(unit_class):
+		if task_missing(t, age, has_well, research).is_empty():
+			out.append(t)
+	return out
+
+
+## Wszystkie zadania, które klasa `unit_class` może dostać w jakiejś epoce, przy Studni i po badaniach, w kolejności
+## listy wyboru (#731). Dostępne teraz wybiera z nich task_options (task_missing).
+static func class_tasks(unit_class: int) -> Array[int]:
 	var out: Array[int] = [Task.HOLD]
 	if can_man_walls(unit_class):
 		out.append(Task.WALL)
 	out.append(Task.PATROL)
 	if unit_class == RecruitmentConfig.UnitClass.FAST:
 		out.append(Task.FIELD)
-	if unit_class == RecruitmentConfig.UnitClass.FAST and age >= TASK_AGE[Task.SORTIE]:
 		out.append(Task.SORTIE)
-	if unit_class == RecruitmentConfig.UnitClass.LIGHT and has_well:
+	if unit_class == RecruitmentConfig.UnitClass.LIGHT:
 		out.append(Task.FIREFIGHT)
 	if unit_class != RecruitmentConfig.UnitClass.SPECIAL and unit_class != UnitTypes.ENGINEERING:
-		for t: int in [Task.RESERVE, Task.RETREAT]:
-			if age >= TASK_AGE[t] and research != null and research.is_done(TASK_TECH[t]):
-				out.append(t)
+		out.append(Task.RESERVE)
+		out.append(Task.RETREAT)
 	out.append(Task.GARRISON)
 	out.append(Task.KEEP)
 	return out
+
+
+## Czego brakuje do zadania `task` z class_tasks w epoce `age` (#731): epoka, Studnia (Gaszenie pożarów)
+## albo badanie (Rezerwa, Odwrót do donżonu; bez `research` też brak), np. „epoka III, O26 Odwody”. Pusty napis:
+## dostępne. Klasy oddziału nie sprawdza (class_tasks).
+static func task_missing(task: int, age: int, has_well: bool = false, research: Research = null) -> String:
+	if task < 0 or task >= TASK_NAMES.size():
+		return "nieznane zadanie"
+	var parts: PackedStringArray = []
+	if TASK_AGE[task] > age:
+		parts.append("epoka %s" % ["I", "II", "III", "IV", "V", "VI"][clampi(TASK_AGE[task], 0, 5)])
+	if task == Task.FIREFIGHT and not has_well:
+		parts.append(BuildingTypes.NAMES[BuildingTypes.Kind.WELL])
+	var tech: String = TASK_TECH[task]
+	if not tech.is_empty() and (research == null or not research.is_done(tech)):
+		parts.append("%s %s" % [tech, TechTree.tech_name(tech)])
+	return ", ".join(parts)
 
 
 ## Czy zadanie `task` jest dostępne dla klasy `unit_class` w epoce `age` (task_options).

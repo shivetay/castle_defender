@@ -187,7 +187,7 @@ func test_tasks_are_deterministic() -> bool:
 	return true
 
 
-## Edycja na ekranie: Zadanie przełącza Obrona odcinka ↔ Patrol, dotknięcia przy Patrolu dodają
+## Edycja na ekranie: zadanie z listy (#731), dotknięcia przy Patrolu dodają
 ## punkty trasy (czwarty zaczyna od nowa), dotknięcie odcinka palisady daje miejsce od środka,
 ## Wieże zmieniają priorytet. Zapis zachowuje wszystko.
 func test_panel_edits_tasks() -> bool:
@@ -196,14 +196,14 @@ func test_panel_edits_tasks() -> bool:
 	var p := DefensePlan.new()
 	var panel := DefensePanel.new()
 	panel.open(p, [[U.ARCHER, 4]], [7] as Array[int], grid)
-	panel.activate(DefensePanel.Target.TASK)
-	assert_eq(p.order_for(7).task, T.HOLD, "pierwsze Zadanie: Obrona odcinka")
+	panel.choose(T.HOLD)
+	assert_eq(p.order_for(7).task, T.HOLD, "Obrona odcinka z listy")
 	assert_eq(panel.describe(0)[1], "Obrona odcinka: dotknij mapy", "bez miejsca prosi o dotknięcie")
 	assert_true(p.battle_orders([7] as Array[int])[0] == null, "bez miejsca oddział stoi przy donżonie")
-	panel.activate(DefensePanel.Target.TASK)
-	assert_eq(p.order_for(7).task, T.WALL, "drugie: Obrona murów (#399)")
-	panel.activate(DefensePanel.Target.TASK)
-	assert_eq(p.order_for(7).task, T.PATROL, "trzecie: Patrol")
+	panel.choose(T.WALL)
+	assert_eq(p.order_for(7).task, T.WALL, "Obrona murów (#399)")
+	panel.choose(T.PATROL)
+	assert_eq(p.order_for(7).task, T.PATROL, "Patrol")
 	var pts: Array[Vector2i] = [_free_at(grid, Vector2i.RIGHT, 5), _free_at(grid, Vector2i.DOWN, 5),
 			_free_at(grid, Vector2i.LEFT, 5), _free_at(grid, Vector2i.UP, 5)]
 	assert_eq(panel.tap(grid, pts[0]), "Oddział 1: patrol, punkt 1 z 3", "pierwszy punkt")
@@ -218,13 +218,16 @@ func test_panel_edits_tasks() -> bool:
 	assert_eq(p.order_for(7).patrol_points(), [pts[3]] as Array[Vector2i], "nowa trasa")
 	var d := p.to_dict()
 	assert_eq(DefensePlan.from_dict(JSON.parse_string(JSON.stringify(d)) as Dictionary).to_dict(), d, "zapis patrolu")
-	panel.activate(DefensePanel.Target.TASK)
-	assert_eq(p.order_for(7).task, T.KEEP, "czwarte: Przy donżonie (łucznik nie ma Wypadu)")
+	assert_true(not DefensePanel.pick_list(RecruitmentConfig.UnitClass.RANGED).has(T.SORTIE), "łucznik nie ma Wypadu")
+	panel.choose(T.SORTIE)
+	assert_eq(p.order_for(7).task, T.PATROL, "zadanie spoza listy klasy nic nie zmienia")
+	panel.choose(T.KEEP)
+	assert_eq(p.order_for(7).task, T.KEEP, "Przy donżonie")
 	assert_eq(panel.describe(0)[1], "Przy donżonie", "opis")
 	assert_true(p.battle_orders([7] as Array[int])[0] == null, "w bitwie przy donżonie")
 	assert_eq(panel.tap(grid, pts[0]), "Przy donżonie: zmień Zadanie, żeby wskazać miejsce", "mapa nic nie zmienia")
-	panel.activate(DefensePanel.Target.TASK)
-	assert_eq(p.order_for(7).task, T.HOLD, "czwarte: znów Obrona odcinka")
+	panel.choose(T.HOLD)
+	assert_eq(p.order_for(7).task, T.HOLD, "znów Obrona odcinka")
 	assert_eq(p.order_for(7).route.size(), 0, "zmiana zadania czyści trasę")
 	# odcinek palisady w strefie: miejsce tuż przy nim, od strony donżonu
 	var wall_at := c + Vector2i(6, 0)
@@ -237,12 +240,10 @@ func test_panel_edits_tasks() -> bool:
 			wall_at = q
 			placed = true
 	assert_true(placed, "palisada w strefie")
-	panel.activate(DefensePanel.Target.TASK)
-	panel.activate(DefensePanel.Target.TASK)
+	panel.choose(T.PATROL)
 	assert_eq(panel.tap(grid, wall_at), "Tu stoi %s" % BuildingTypes.NAMES[K.PALISADE],
 			"przy Patrolu palisada nie przyciąga punktu (review #181)")
-	panel.activate(DefensePanel.Target.TASK)
-	panel.activate(DefensePanel.Target.TASK)
+	panel.choose(T.HOLD)
 	assert_eq(p.order_for(7).task, T.HOLD, "znów Obrona odcinka")
 	assert_eq(panel.tap(grid, wall_at), "Oddział 1: na murze, %s" % BuildingTypes.NAMES[K.PALISADE],
 			"łucznik staje na samej palisadzie (#20)")
@@ -419,7 +420,7 @@ func test_archers_stand_on_tower() -> bool:
 	var p := DefensePlan.new()
 	var panel := DefensePanel.new()
 	panel.open(p, [[U.ARCHER, 4]], [1] as Array[int], grid)
-	panel.activate(DefensePanel.Target.TASK)
+	panel.choose(T.HOLD)
 	var msg := panel.tap(grid, spot)
 	assert_eq(msg, "Oddział 1: na wieży, %s" % BuildingTypes.NAMES[K.TOWER], "komunikat")
 	assert_eq(p.post_for(1), spot, "miejsce to kratka wieży")
