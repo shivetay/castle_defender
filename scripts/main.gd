@@ -495,7 +495,7 @@ func _ready() -> void:
 	queue_panel.cancel_requested.connect(_on_queue_cancel)
 	queue_panel.focus_requested.connect(_on_queue_focus)
 	queue_panel.build_requested.connect(_on_build_panel_opened)
-	queue_panel.army_requested.connect(_on_army_opened.bind(0))
+	queue_panel.army_requested.connect(_on_army_opened)
 	queue_panel.buy_slot_requested.connect(_on_queue_buy_slot)
 	queue_panel.ad_requested.connect(_on_ad_requested.bind(-1))
 	queue_panel.message.connect(func(text: String) -> void: hud.message = text)
@@ -511,7 +511,7 @@ func _ready() -> void:
 	research_panel.doctrine = doctrine
 	research_panel.doctrine_requested.connect(_on_doctrine_requested)
 	research_panel.closed.connect(_on_overlay_closed)
-	hud.army_pressed.connect(_on_army_opened.bind(0))
+	hud.army_pressed.connect(_on_army_opened)
 	hud.generals_pressed.connect(_on_generals_opened)
 
 	recruit_panel = RecruitPanel.new()
@@ -1131,8 +1131,6 @@ func _tick() -> void:
 		_save()
 	if research_panel != null:
 		research_panel.now_ms = now
-	if recruit_panel != null:
-		recruit_panel.now_ms = now
 	if queue_panel != null:
 		queue_panel.now_ms = now
 	var trained := recruitment.update(now)
@@ -3218,14 +3216,14 @@ func _on_research_opened() -> void:
 	queue_redraw()
 
 
-## Ekran Wojsko: `id` = 0 to widok globalny, inaczej budynek rekrutacji z karty.
-func _on_army_opened(id: int) -> void:
+## Ekran Wojsko: wszystkie jednostki, szkolenie w budynku z najkrótszą kolejką.
+func _on_army_opened() -> void:
 	_tick()
 	_selected_id = 0
 	hud.hide_card()
 	_cursor = Rect2i()
 	hud.overlay = true
-	recruit_panel.open(id)
+	recruit_panel.open()
 	hud.message = "Wybierz jednostkę"
 	queue_redraw()
 
@@ -3297,12 +3295,7 @@ func _general_done(result: int, ok_message: String) -> void:
 func _on_train_requested(unit: int, squad_id: int) -> void:
 	_tick()
 	var now := _now_ms()
-	var result: Recruitment.Result
-	if recruit_panel.building_id == 0:
-		result = recruitment.start_any(unit, squad_id, grid, economy, goods, research, grid.age(), now)
-	else:
-		result = recruitment.start(unit, recruit_panel.building_id, squad_id, grid, economy, goods, research,
-				grid.age(), now)
+	var result := recruitment.start_any(unit, squad_id, grid, economy, goods, research, grid.age(), now)
 	if result == Recruitment.Result.OK:
 		hud.message = "Szkolenie: %s, oddział %s (%s)" % [UnitTypes.SHORT_NAMES[unit],
 				RecruitPanel.squad_label(recruitment, unit, recruitment.last_squad),

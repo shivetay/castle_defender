@@ -516,13 +516,13 @@ func test_army_screen_era_tabs() -> bool:
 	var panel := RecruitPanel.new()
 	panel.grid = BuildGrid.new(TerrainMap.generate(1337))
 	panel.grid.place_kind(_free_cell(panel.grid, K.MANOR), K.MANOR, 6)
-	var barracks := panel.grid.place_kind(_free_cell(panel.grid, K.BARRACKS), K.BARRACKS, 1)
+	panel.grid.place_kind(_free_cell(panel.grid, K.BARRACKS), K.BARRACKS, 1)
 	panel.recruitment = Recruitment.new()
 	panel.research = _research(["A5", "A6"])
 	panel.economy = Economy.new(0)
 	panel.goods = Goods.new(0)
 	panel.age = 1
-	panel.open(0)
+	panel.open()
 	assert_eq(panel.era_tab, 1, "domyślnie zakładka bieżącej epoki")
 	var era_two := panel.units()
 	assert_true(era_two.has(U.LADDERMAN) and era_two.has(U.MANTLET), "epoka II: Drabiniarz i Kot")
@@ -534,8 +534,8 @@ func test_army_screen_era_tabs() -> bool:
 	var era_one := panel.units()
 	assert_true(era_one.has(U.CARPENTER) and not era_one.has(U.LADDERMAN), "epoka I: Cieśla, bez Drabiniarza")
 	assert_true(era_one.has(panel.selected), "wybór przechodzi na zakładkę I")
-	panel.open(barracks)
-	assert_true(panel.units().has(U.CARPENTER) and panel.units().has(U.MANTLET), "budynek: bez zakładek, wszystkie epoki")
+	panel.open()
+	assert_eq(panel.era_tab, 1, "ponowne otwarcie wraca do bieżącej epoki")
 	panel.free()
 	return true
 
