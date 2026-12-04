@@ -1,13 +1,12 @@
 -- Testy szczegółów odrzuconych zapisów zamku (migracja `*_too_fast_details.sql`), pgTAP.
--- Kryteria: `economy_too_fast` i `build_too_fast` mają ten sam kod i komunikat co wcześniej, a DETAIL podaje
--- liczby z bilansu (surowiec, nadmiar, tolerancja, czas od zapisu, produkcja). Skrócenie budowy ze sklepu
--- (`private.castle_build_bonus`) zużyte w zapisie widać w DETAIL obu sprawdzeń. Odrzucony zapis dalej cofa
--- skasowanie premii, a uczciwy zapis przechodzi jak dotąd.
+-- Kryteria: `economy_too_fast` i `build_too_fast` mają ten sam kod i komunikat co wcześniej i nie oddają
+-- klientowi DETAIL: liczby z bilansu i premia ze sklepu idą tylko do logu serwera (`raise log`, poza zasięgiem
+-- pgTAP). Odrzucony zapis dalej cofa skasowanie premii ze sklepu, a uczciwy zapis przechodzi i ją zużywa.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(11);
+select plan(9);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000d7a11');
 
@@ -41,8 +40,6 @@ exception when others then
 end;
 $$;
 grant execute on function pg_temp.error_of(text) to authenticated;
-create temp table details (d text);
-grant insert on details to authenticated;
 
 -- Poprzedni zapis zamku sprzed `p_ago` (zegar serwera): bump_revision ustawia updated_at na teraz.
 create function pg_temp.age_castle(p_ago interval) returns void language plpgsql as $$
@@ -67,18 +64,16 @@ select pg_temp.as_a();
 set local role authenticated;
 select throws_ok($$select pg_temp.push('[500, 345, 300, 50]')$$, 'PT422', 'economy_too_fast',
   'nadmiar kamienia dalej odrzucony tym samym kodem i komunikatem');
-select matches(pg_temp.error_of($$select pg_temp.push('[500, 345, 300, 50]')$$),
-  '^PT422 economy_too_fast \| res=1 slack=-44\.75 tol=7\.00 elapsed_ms=15000 prod_per_h=60 boost_ms=0 credit=0(\.00)? '
-    || 'gained=45 spend=0 refund=0 shop_bonus_ms=0 op=update$',
-  'DETAIL: surowiec, nadmiar, tolerancja, czas, produkcja, przyrost i brak premii ze sklepu');
+select is(pg_temp.error_of($$select pg_temp.push('[500, 345, 300, 50]')$$), 'PT422 economy_too_fast | ',
+  'klient nie dostaje szczegółów bilansu (są tylko w logu serwera)');
 reset role;
 
--- ---- premia ze sklepu w DETAIL bilansu surowców (zapis bez zmiany budynków też ją zużywa) ----
+-- ---- premia ze sklepu przy odrzuconym bilansie surowców (zapis bez zmiany budynków też ją zużywa) ----
 select private.add_build_bonus('00000000-0000-0000-0000-0000000d7a11', 600000);
 select pg_temp.as_a();
 set local role authenticated;
-select matches(pg_temp.error_of($$select pg_temp.push('[500, 345, 300, 50]')$$),
-  ' shop_bonus_ms=600000 op=update$', 'DETAIL bilansu pokazuje premię ze sklepu zużytą w tym zapisie');
+select is(pg_temp.error_of($$select pg_temp.push('[500, 345, 300, 50]')$$), 'PT422 economy_too_fast | ',
+  'z premią ze sklepu ten sam błąd, bez szczegółów dla klienta');
 reset role;
 select is((select ms from private.castle_build_bonus where player_id = '00000000-0000-0000-0000-0000000d7a11'),
   600000::bigint, 'odrzucony zapis nie zużywa premii');
@@ -90,36 +85,20 @@ select pg_temp.as_a();
 set local role authenticated;
 select throws_ok($$select pg_temp.push('[500, 300, 300, 50]', 2)$$, 'PT422', 'build_too_fast',
   'Dwór 2 bez czasu budowy dalej odrzucony tym samym kodem i komunikatem');
-select matches(pg_temp.error_of($$select pg_temp.push('[500, 300, 300, 50]', 2)$$),
-  '^PT422 build_too_fast \| need_ms=[0-9]+ avail_ms=75000 elapsed_ms=15000 credit_ms=0 shop_bonus_ms=60000 '
-    || 'tolerance_ms=300000 op=update$',
-  'DETAIL budowy: czas potrzebny i dostępny, czas od zapisu, kredyt i premia ze sklepu');
+select is(pg_temp.error_of($$select pg_temp.push('[500, 300, 300, 50]', 2)$$), 'PT422 build_too_fast | ',
+  'klient nie dostaje szczegółów czasu budowy (są tylko w logu serwera)');
 reset role;
 select ok((select ms from private.castle_build_bonus where player_id = '00000000-0000-0000-0000-0000000d7a11') = 60000,
   'odrzucona budowa nie zużywa premii');
 
--- need_ms z DETAIL zgadza się z regułą (90% czasu budowy)
-select pg_temp.as_a();
-set local role authenticated;
-insert into details select pg_temp.error_of($$select pg_temp.push('[500, 300, 300, 50]', 2)$$);
-reset role;
-select is((select substring(d from 'need_ms=([0-9]+)')::bigint from details),
-  (select private.build_need_ms(pg_temp.castle('[500, 300, 300, 50]'), pg_temp.castle('[500, 300, 300, 50]', 2)) * 90 / 100),
-  'need_ms to 90% czasu budowy z build_need_ms');
 
--- ---- uczciwy zapis przechodzi i zużywa premię; ustawienie nie zostaje z poprzedniego zapisu ----
+-- ---- uczciwy zapis przechodzi i zużywa premię ----
 select pg_temp.as_a();
 set local role authenticated;
 select lives_ok($$select pg_temp.push('[500, 300, 300, 50]')$$, 'uczciwy zapis przechodzi');
 reset role;
 select is((select count(*)::integer from private.castle_build_bonus where player_id = '00000000-0000-0000-0000-0000000d7a11'),
   0, 'uczciwy zapis zużywa premię');
-select pg_temp.age_castle(interval '15 seconds');
-select pg_temp.as_a();
-set local role authenticated;
-select matches(pg_temp.error_of($$select pg_temp.push('[500, 345, 300, 50]')$$),
-  ' shop_bonus_ms=0 op=update$', 'następny zapis bez premii pokazuje shop_bonus_ms=0');
-reset role;
 
 select * from finish();
 rollback;

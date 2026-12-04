@@ -1,14 +1,14 @@
--- Szczegóły odrzuconych zapisów zamku: `build_too_fast` i `economy_too_fast` dostają DETAIL z liczbami
+-- Szczegóły odrzuconych zapisów zamku: przed `build_too_fast` i `economy_too_fast` idzie `raise log` z liczbami
 -- z bilansu, żeby z logów Postgresa dało się odczytać, który surowiec i o ile przekroczył próg oraz czy
 -- w zapisie weszło skrócenie budowy ze sklepu (`private.castle_build_bonus`, #577).
 --
--- Reguły, progi i komunikaty bez zmian (klient dalej dostaje `build_too_fast` / `economy_too_fast`, PT422).
--- DETAIL wraca też do klienta w polu `details` odpowiedzi PostgREST: zawiera tylko liczby z bilansu
--- jego własnego zapisu, bez identyfikatorów i danych innych graczy. Klient go nie czyta.
+-- Reguły, progi i komunikaty bez zmian (klient dalej dostaje `build_too_fast` / `economy_too_fast`, PT422,
+-- bez DETAIL). Poziom LOG trafia tylko do logu serwera: klient (client_min_messages = notice) go nie dostaje,
+-- więc nie dowie się, o ile przekroczył tolerancję. W logu same liczby, bez identyfikatorów graczy.
 --
 -- Premia ze sklepu: `check_castle_buildings` (wyzwalacz `castles_check_buildings`, przed `castles_resources`)
 -- zapisuje zużyte w tym zapisie ms w ustawieniu transakcji `castle.shop_bonus_ms`, a `check_castle_resources`
--- dokłada je do swojego DETAIL. Ustawienie służy tylko diagnostyce i nie wpływa na decyzję żadnego sprawdzenia.
+-- dokłada je do swojego wpisu w logu. Ustawienie służy tylko diagnostyce i nie wpływa na decyzję żadnego sprawdzenia.
 
 -- ---------------------------------------------------------------------------------------------
 -- Czas budowy (najnowsza wersja z `*_shop_bundles_speedup.sql`)
@@ -45,7 +45,7 @@ begin
   end if;
   -- skrócenie budowy ze sklepu (#577); błąd zapisu cofa też skasowanie
   delete from private.castle_build_bonus b where b.player_id = new.player_id returning b.ms into v_bonus;
-  -- tylko do DETAIL w check_castle_resources (ten sam zapis, ta sama transakcja)
+  -- tylko do logu w check_castle_resources (ten sam zapis, ta sama transakcja)
   perform set_config('castle.shop_bonus_ms', coalesce(v_bonus, 0)::text, true);
   if tg_op = 'INSERT' then
     v_old := private.start_buildings(new.data);
@@ -66,10 +66,11 @@ begin
     -- BUILDER_TIME_PERCENT = 90; TOLERANCE = 5 minut łącznie (kredyt najwyżej -5 minut)
     v_need := private.build_need_ms(v_old, new.data) * 90 / 100;
     if v_avail - v_need < -5 * 60 * 1000 then
-      raise exception 'build_too_fast' using errcode = 'PT422',
-        detail = format('need_ms=%s avail_ms=%s elapsed_ms=%s credit_ms=%s shop_bonus_ms=%s tolerance_ms=%s op=%s',
-          v_need, round(v_avail), coalesce(round(v_elapsed)::text, '-'), coalesce(v_credit::text, '-'),
-          coalesce(v_bonus, 0), 5 * 60 * 1000, lower(tg_op));
+      -- szczegóły tylko do logu serwera (LOG nie idzie do klienta, a log zostaje mimo wycofania zapisu)
+      raise log 'build_too_fast need_ms=% avail_ms=% elapsed_ms=% credit_ms=% shop_bonus_ms=% tolerance_ms=% op=%',
+        v_need, round(v_avail), coalesce(round(v_elapsed)::text, '-'), coalesce(v_credit::text, '-'),
+        coalesce(v_bonus, 0), 5 * 60 * 1000, lower(tg_op);
+      raise exception 'build_too_fast' using errcode = 'PT422';
     end if;
   end if;
   new.build_credit_ms := least(v_avail - v_need, private.queue_head_ms(new.data))::bigint;
@@ -199,12 +200,13 @@ begin
           - (v_new_amounts[i] - v_old_amounts[i]) - v_spend;
         if v_slack < -v_tol then
           -- res: 0 drewno, 1 kamień, 2 żywność, 3 złoto (EconomyConfig.Res); gained = przyrost z telefonu
-          raise exception 'economy_too_fast' using errcode = 'PT422',
-            detail = format('res=%s slack=%s tol=%s elapsed_ms=%s prod_per_h=%s boost_ms=%s credit=%s gained=%s '
-                || 'spend=%s refund=%s shop_bonus_ms=%s op=%s',
-              i - 1, round(v_slack, 2), round(v_tol, 2), round(v_elapsed), v_prod[i], round(v_boost[i]),
-              round(v_credit[i], 2), v_new_amounts[i] - v_old_amounts[i], v_spend, v_build_refund[i],
-              coalesce(nullif(current_setting('castle.shop_bonus_ms', true), ''), '0'), lower(tg_op));
+          -- szczegóły tylko do logu serwera (LOG nie idzie do klienta, a log zostaje mimo wycofania zapisu)
+          raise log 'economy_too_fast res=% slack=% tol=% elapsed_ms=% prod_per_h=% boost_ms=% credit=% gained=% '
+              'spend=% refund=% shop_bonus_ms=% op=%',
+            i - 1, round(v_slack, 2), round(v_tol, 2), round(v_elapsed), v_prod[i], round(v_boost[i]),
+            round(v_credit[i], 2), v_new_amounts[i] - v_old_amounts[i], v_spend, v_build_refund[i],
+            coalesce(nullif(current_setting('castle.shop_bonus_ms', true), ''), '0'), lower(tg_op);
+          raise exception 'economy_too_fast' using errcode = 'PT422';
         end if;
         -- #515: kredyt dokładnie, bez floor: telefon przenosi ułamki produkcji (economy.remainder), więc ucinanie
         -- ich co zapis zabierało ~0,5 sztuki na zapis, aż uczciwy zapis spadał poniżej -v_tol
