@@ -175,8 +175,8 @@ w sekcji „Następny etap”.
   i trwają 4 h, doktryny zostają do poziomu 5, a donżon skacze na poziom 16. Paleta `AGE_IV`: szary kamień
   (`GREY_STONE`), łupek (`SLATE`) i ceglany proporzec (`AGE_IV_ACCENT`). Dwór ma własny rysunek na każdym
   poziomie epoki IV, inne budynki od poziomu 16 wyglądają jak na III.5 (rysunki: #610). Migracja
-  `age_four_balance` powtarza liczby na serwerze (wgrywa właścicielka). Botów epoki IV jeszcze nie ma (#608).
-  Liczby epoki IV są tymczasowe.
+  `age_four_balance` powtarza liczby na serwerze (wgrywa właścicielka). Boty epoki IV (#608): 20 zamków
+  na poziomach 16–20 do Wyprawy i doboru. Liczby epoki IV są tymczasowe.
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
   ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622),
@@ -727,12 +727,17 @@ w sekcji „Następny etap”.
 - Ekran planowania ataku (#17, `scripts/ui/attack_planner.gd` i `attack_panel.gd`): Wyprawa na karcie
   Strażnicy otwiera wybór zamku-bota (najpierw zwarta lista, Planuj rozwija, kolejne Planuj
   otwiera mapę zamku-celu).
-  - **20 zamków-botów na epokę (#26, #230, #433, `scripts/battle/bot_roster.gd`):** lista wspólna dla wszystkich
-    graczy (seed z numeru zamku, w bazie `bot_castles`), z nazwami. Epoki I–III mają po 20 zamków (numery 0–19,
-    20–39 i 40–59), odblokowywanych po kolei, więc epoka II zaczyna się po 20 zamkach epoki I, a epoka III po 40.
+  - **20 zamków-botów na epokę (#26, #230, #433, #608, `scripts/battle/bot_roster.gd`):** lista wspólna dla wszystkich
+    graczy (seed z numeru zamku, w bazie `bot_castles`), z nazwami. Epoki I–IV mają po 20 zamków (numery 0–19,
+    20–39, 40–59 i 60–79), odblokowywanych po kolei, więc epoka II zaczyna się po 20 zamkach epoki I, epoka III
+    po 40, a epoka IV po 60.
     Zamki epoki III (#433, migracja `bot_castles_age_three`) mają pełną konstrukcję z kamienia na poziomach 11–15
     (11 + ranga/4), od rangi 10 Fosę wodną przed bramą, a ich załoga to tło z epoki II plus Puklerznicy,
-    Kusznicy, Halabardnicy i Pawężnicy (88–137 obrońców, liczby TYMCZASOWE). Kolejności pilnuje
+    Kusznicy, Halabardnicy i Pawężnicy (88–137 obrońców, liczby TYMCZASOWE). Zamki epoki IV (#608, migracja
+    `bot_castles_age_four`) stoją na poziomach 16–20 (16 + ranga/4), każdy z Fosą wodną przed bramą, bez Baszt
+    artyleryjskich (boty nie mają badań obrony), a ich załoga to tło z epoki III rangi 10 plus Drabi, Hakownicy
+    i Pikinierzy (122–162 obrońców, TYMCZASOWE). Serwer odrzuca bota z epoki wyższej niż gracza (ADR 0082).
+    Kolejności pilnuje
     serwer (#386, ADR 0015, migracja `bot_campaign`): licznik `players.bots_beaten` podbija tylko wygrana
     z kolejnym zamkiem, `start_attack` odrzuca zamek powyżej niego (`bot_locked`), a gra przyjmuje wtedy
     licznik z serwera. Bitwę z botem online liczy też worker weryfikacji (#413, ADR 0016, migracja
@@ -843,8 +848,8 @@ w sekcji „Następny etap”.
   Liczby tymczasowe.
 - Baza PvP (#21, `supabase/migrations`): Supabase (Postgres) z RLS na każdej tabeli i jawnymi uprawnieniami.
   - **Tabele:** `players` (konto, także anonimowe; ranking i epoka), `castles` (stan gry w JSON z wersją formatu,
-    licznikiem zmian i stałym `map_seed`), `defense_layouts`, `bot_castles` (20 zamków-botów na epokę I–III z seedem z
-    `BotRoster`, #26, #230, #433), `attacks` (seed terenu obrońcy `map_seed`, seed bitwy, rozkazy, wynik, łup oraz kopie
+    licznikiem zmian i stałym `map_seed`), `defense_layouts`, `bot_castles` (20 zamków-botów na epokę I–IV z seedem z
+    `BotRoster`, #26, #230, #433, #608), `attacks` (seed terenu obrońcy `map_seed`, seed bitwy, rozkazy, wynik, łup oraz kopie
     obrony i zamku obrońcy i armii atakującego z chwili startu; z nich liczy się bitwa), `shields`, `ad_rewards`.
   - **Dostęp gracza:** czyta i zapisuje tylko swój zamek, obronę i nick. Nie zmieni seedu terenu, licznika
     zmian, rankingu ani epoki i nie usunie zamku. Ataki, tarcze i nagrody tylko czyta (swoje); zapisuje je
@@ -1339,7 +1344,7 @@ władcą (#228), synchronizacja zamku z obroną z rewizjami (#23, w kodzie) i do
 3 celów (#24, migracja `match_targets` i funkcja `find_targets` są na projekcie). Konto anonimowe przetrwa
 reinstalację tylko z sesją na telefonie, a logowanie kontem Google w Ustawieniach (#292, ADR 0032) wiąże je
 z Google: na nowym telefonie to samo konto przywraca zamek. Do działania w APK potrzebne są klienci OAuth
-w Google Cloud, dostawca Google w Supabase i zmienna repozytorium `GOOGLE_WEB_CLIENT_ID` (sekcja Google Play). Atak ma serwerowy start i koniec (#25): `start_attack` blokuje cel na czas ataku (tarcza, limit 10 startów na 10 minut, armia z zamku na serwerze w jego limicie miejsc i utrzymania żywności, #249), a `finish_attack` przyjmuje wynik tylko w limitach: łup najwyżej z niechronionych zapasów obrońcy i najwyżej tyle, ile uniosą ocaleli (piechota 5, konnica 10, Wóz 50, #235), tarcza obrońcy 8 h od 30% zniszczeń. Łup z zamków-botów też ogranicza capacity ocalałych. Klient atakuje gracza z ekranu 3 celów (#240): bitwa z kopii zamku i obrony z `start_attack`, łup z odpowiedzi `finish_attack`. Ranking PvP (#27) ma osobne tabele ataku i obrony w epoce gracza (Elo, punkty zmienia tylko serwer po bitwie); migracja `pvp_ranking` i funkcja `ranking` są na projekcie. Zamków-botów jest 20 na epokę I–III (#230, #433), a epoka IV (szkielet #607, ADR 0060) czeka na boty z #608; migracje `bot_castles_per_age` i `bot_castles_age_three` oraz nową wersję `start_attack` (bot_idx 0–59) wdraża właścicielka. Ranking PvE (#242) to trzeci widok tego ekranu: punkty za wygrane z zamkami-botami liczy serwer po `finish_attack`; migracja `pve_ranking` i nowa wersja Edge Function `ranking` są na projekcie, a dobór przeciwnika nadal używa wspólnego `rating` (przejście na ranking ataku i obrony to decyzja właścicielki). Wóz (#235) podnosi capacity łupu; migracja `wagon_carry` jest na projekcie. Limit armii przy starcie ataku (#249, migracja `army_limits`) jest na projekcie razem z nową wersją `start_attack`; klient wysyła tylko oddziały mieszczące się w limitach. Po ataku na gracza (#99) `finish_attack` zapisuje zniszczone budynki (`record_destroyed`, migracja `attack_ruins` i nowe `finish_attack` są na projekcie): tylko gotowe budynki z kopii zamku, bez umocnień, nie więcej niż procent zniszczeń. Obrońca po połączeniu czyta swoje obrony i widzi te budynki jako ruiny, które same się odbudowują (epoka I godzina, każda następna o godzinę dłużej); w ruinie Chata drwala i Rybak produkują 75%. Łup z ataku na gracza odejmuje obrońcy i dodaje atakującemu serwer (#274). Wynik ataku na gracza nie ginie przy zamknięciu gry przed odpowiedzią serwera ani bez sieci: czeka w pliku `user://attack_result.json` (`PendingFinish`) i wraca na serwer po połączeniu (#99). Z wcześniejszych etapów zostają:
+w Google Cloud, dostawca Google w Supabase i zmienna repozytorium `GOOGLE_WEB_CLIENT_ID` (sekcja Google Play). Atak ma serwerowy start i koniec (#25): `start_attack` blokuje cel na czas ataku (tarcza, limit 10 startów na 10 minut, armia z zamku na serwerze w jego limicie miejsc i utrzymania żywności, #249), a `finish_attack` przyjmuje wynik tylko w limitach: łup najwyżej z niechronionych zapasów obrońcy i najwyżej tyle, ile uniosą ocaleli (piechota 5, konnica 10, Wóz 50, #235), tarcza obrońcy 8 h od 30% zniszczeń. Łup z zamków-botów też ogranicza capacity ocalałych. Klient atakuje gracza z ekranu 3 celów (#240): bitwa z kopii zamku i obrony z `start_attack`, łup z odpowiedzi `finish_attack`. Ranking PvP (#27) ma osobne tabele ataku i obrony w epoce gracza (Elo, punkty zmienia tylko serwer po bitwie); migracja `pvp_ranking` i funkcja `ranking` są na projekcie. Zamków-botów jest 20 na epokę I–IV (#230, #433, #608); migrację `bot_castles_age_four` (boty 60–79 i odmowa bota z wyższej epoki, ADR 0082) oraz nową wersję `start_attack` (bot_idx 0–79) wdraża właścicielka. Ranking PvE (#242) to trzeci widok tego ekranu: punkty za wygrane z zamkami-botami liczy serwer po `finish_attack`; migracja `pve_ranking` i nowa wersja Edge Function `ranking` są na projekcie, a dobór przeciwnika nadal używa wspólnego `rating` (przejście na ranking ataku i obrony to decyzja właścicielki). Wóz (#235) podnosi capacity łupu; migracja `wagon_carry` jest na projekcie. Limit armii przy starcie ataku (#249, migracja `army_limits`) jest na projekcie razem z nową wersją `start_attack`; klient wysyła tylko oddziały mieszczące się w limitach. Po ataku na gracza (#99) `finish_attack` zapisuje zniszczone budynki (`record_destroyed`, migracja `attack_ruins` i nowe `finish_attack` są na projekcie): tylko gotowe budynki z kopii zamku, bez umocnień, nie więcej niż procent zniszczeń. Obrońca po połączeniu czyta swoje obrony i widzi te budynki jako ruiny, które same się odbudowują (epoka I godzina, każda następna o godzinę dłużej); w ruinie Chata drwala i Rybak produkują 75%. Łup z ataku na gracza odejmuje obrońcy i dodaje atakującemu serwer (#274). Wynik ataku na gracza nie ginie przy zamknięciu gry przed odpowiedzią serwera ani bez sieci: czeka w pliku `user://attack_result.json` (`PendingFinish`) i wraca na serwer po połączeniu (#99). Z wcześniejszych etapów zostają:
 część efektów badań (#12) i ogólny wygląd (#150). Sprawdzanie szczelności obrony (#199) jest w kodzie
 (Komenda umocnień + Sprawdź / Domknij). Magazyn podnosi limit surowców ponad 1000 z Dworu.
 Zwiad z mgłą wojny (#28, etap 10) ma część kliencką: Chata tropicieli (S1, epoka I) szkoli

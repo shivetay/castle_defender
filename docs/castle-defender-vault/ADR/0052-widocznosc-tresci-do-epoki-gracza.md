@@ -1,6 +1,6 @@
 # ADR 0052: Widoczność treści do epoki gracza
 
-- **Status:** przyjęty
+- **Status:** przyjęty; pkt 7 dla botów zmieniony przez [[ADR/0082-bot-nie-z-wyzszej-epoki-na-serwerze|ADR 0082]]
 - **Data:** 2026-12-02
 - **Issue:** #562
 
