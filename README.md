@@ -190,6 +190,12 @@ w sekcji „Następny etap”.
   11160/7440/2790) i 65 s, liczby tymczasowe. Hakownice widać w zapasie zbrojowni, zanim zużyje je Hakownik (#622).
   Rysunek w `scripts/gfx/age_iv_building_art.gd` (szary kamień, łupek, komin kuźni, stojak z lufami) jest inny na
   każdym poziomie 16–20 i w 4 stanach. Migracja `gunsmith` uczy serwer rodzaju 43 i 31 towarów (wgrywa właścicielka).
+- Wytwórcy w epoce IV (#621): od poziomu 16 (IV.1), obok przepisów epoki III, Kuźnia robi topory żelazne (1 żelazo
+  + 1 drewno) i piki (1 żelazo + 4 drewna), Płatnerz napierśniki (2 żelaza + 1 skóra), a Strzałmistrz kule (1 żelazo
+  + 1 drewno → 10). Topory, piki i napierśniki po 13–17 na godzinę, kule 40–52 cykle po 10 na IV.1–IV.5, bez złota
+  (ADR 0033), liczby tymczasowe. Nowe przepisy są na końcu, więc przy braku żelaza biorą je ostatnie. Cztery nowe
+  towary (35 w zbrojowni, ikony 5×5) widać w zapasie, zanim zużyją je Drab (#623), Pikinier i Hakownik (#622) oraz
+  działa (#626). Migracja `forge_age_four` uczy serwer nowych przepisów i 35 towarów (wgrywa właścicielka).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
@@ -1401,6 +1407,9 @@ Wydanie dostaje nowy `sim_version`.
 Rusznikarnia (#620) jest w kodzie. Migrację `gunsmith` wgrywa właścicielka przy wydaniu, przed klientem z #620
 (nowy klient zapisuje 31 towarów i budynek 43); starszy klient z 22–30 towarami działa dalej. Bilans zużycia towarów
 liczy 2 żelaza na hakownicę. Wydanie dostaje nowy `sim_version`.
+Wytwórcy epoki IV (#621) są w kodzie. Migrację `forge_age_four` wgrywa właścicielka przy wydaniu, przed klientem
+z #621 (nowy klient zapisuje 35 towarów); starszy klient z 22–31 towarami działa dalej. Bilans zużycia towarów liczy
+żelazo toporów, pik i kul oraz żelazo i skórę napierśników. Bitwa nie widzi towarów, więc `sim_version` zostaje.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
