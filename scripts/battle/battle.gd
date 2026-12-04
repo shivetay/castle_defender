@@ -1453,7 +1453,8 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
-## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy.
+## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy. Garnek
+## Ogniomistrza (#625, ADR 0076) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT).
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE:
 		return 0
@@ -1462,6 +1463,9 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	var dmg := UnitTypes.attack(unit)
 	if BattleConfig.AXE_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
 		dmg = dmg * BattleConfig.AXE_VS_WOOD_PERCENT / 100
+	if BattleConfig.FIRE_POT_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
+		@warning_ignore("integer_division")
+		dmg = dmg * BattleConfig.FIRE_POT_VS_WOOD_PERCENT / 100
 	return dmg
 
 
@@ -3083,8 +3087,9 @@ func impact_cell(f: Fighter, r: Rect2i) -> Vector2i:
 	return Vector2i(clampi(c.x, r.position.x, r.end.x - 1), clampi(c.y, r.position.y, r.end.y - 1))
 
 
-## Pocisk z obszarem (Perriera, Mangonela): budynki, które zachodzą na kwadrat 3×3 wokół kratki `c`, dostają pełne
-## obrażenia machiny, a wrogie jednostki na nim AREA_UNIT_PERCENT%. Kolejność budynków i jednostek jest stała.
+## Pocisk z obszarem (Perriera, Mangonela, garnek Ogniomistrza): budynki, które zachodzą na kwadrat 3×3 wokół kratki
+## `c`, dostają pełne obrażenia, a wrogie jednostki na nim AREA_UNIT_PERCENT%. Garnek Ogniomistrza (#625, ADR 0076)
+## podpala żywe drewniane budynki w obszarze, które jeszcze nie płoną. Kolejność budynków i jednostek jest stała.
 func _area_hit(f: Fighter, c: Vector2i) -> void:
 	var r := BattleConfig.AREA_RADIUS
 	var area := Rect2i(c - Vector2i(r, r), Vector2i(2 * r + 1, 2 * r + 1))
@@ -3095,6 +3100,8 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 		s.hp -= _roll(morale_damage(f, _conqueror(f, structure_damage(f.unit, s.kind, s.level))))
 		if s.hp <= 0:
 			_destroy(s)
+		elif BattleConfig.FIRE_POT_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
+			s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
 	for o in fighters:
 		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue
