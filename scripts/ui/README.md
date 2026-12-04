@@ -10,7 +10,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `hud.gd` | Główny HUD: układ (prostokąty), stan, dotyk, tryby (oglądanie / budowa / …), skróty do paneli |
 | `hud_painter.gd` | Wygląd HUD-u: rysuje stan `Hud` zestawem `PixelUi` (ADR 0065) |
 | `build_panel.gd` | Pasek wyboru budynków |
-| `queue_panel.gd` | Kolejka budowy |
+| `queue_panel.gd` | Kolejka budowy; przy budowie w toku przycisk Reklama (skrócenie za reklamę z nagrodą, #33) |
 | `research_panel.gd` | Drzewko badań |
 | `recruit_panel.gd` | Ekran Wojsko / rekrutacja |
 | `attack_panel.gd` / `attack_planner.gd` | Atak i plan manewrów |
@@ -27,7 +27,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `onboarding_panel.gd` | Pierwsze uruchomienie: imię gracza, nazwa zamku, domyślny władca (#228) (okienko w ramce epoki, #673) |
 | `tutorial_hints.gd` / `tutorial_prompt.gd` | Mini-samouczek: podświetlenie kolejnego dotknięcia i pytanie o wyłączenie (#251) |
 | `sync_curtain.gd` / `sync_loader_panel.gd` | Zasłona ładowania przy synchronizacji z serwerem: każdy start z serwerem i przywracanie zamku, bez migania (#316, #502) |
-| `shop_panel.gd` | Sklep w Targu (#408, #577, #673): „Targ” na wstędze, grupy jako rzędy kart w ramce epoki z nazwą na wstędze; darmowe oferty (surowiec, pakiet „wóz”, skrócenie budowy) z opcjonalną ikoną z panelu admina (ADR 0066), Odbierz, odliczanie, Magazyn pełny, Brak budowy, Brak połączenia |
+| `shop_panel.gd` | Sklep w Targu (#408, #577, #673): „Targ” na wstędze, grupy jako rzędy kart w ramce epoki z nazwą na wstędze; darmowe oferty (surowiec, pakiet „wóz”, skrócenie budowy) z opcjonalną ikoną z panelu admina (ADR 0066), Odbierz, odliczanie, Magazyn pełny, Brak budowy, Brak połączenia; pod nimi oferty za reklamę (#33) z „Obejrzyj 2/6”, „Limit na dziś” i wyborem surowca ×2 |
 | `mail_panel.gd` | Poczta władcy (#411): lista wiadomości, wiadomość z nagrodą i Odbierz, Poczta wymaga połączenia |
 | `ruler_panel.gd` | Widok władcy z portretu: okienko w ramce epoki ze wstęgą z imieniem, portret na tarczy herbowej, perk z badań pod listwą, Poczta i Zamknij w górnych rogach okienka (#32, #658, #673) |
 | `update_panel.gd` | Okno aktualizacji (#336): komunikat o nowej wersji (Aktualizuj / Później) albo ekran blokady (Aktualizuj / Sprawdź ponownie) |

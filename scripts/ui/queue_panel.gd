@@ -10,7 +10,8 @@ extends Node2D
 ##   Strzelnica, Stajnia…): jednostka, oddział docelowy i czas; trwające szkolenie z paskiem.
 ## Pusta zakładka ma krótki tekst i przycisk do Buduj albo Wojsko. Na zakładce Budynki przycisk z ceną
 ## („+100 zł”) kupuje od razu jedno miejsce kolejki za złoto (#447, ADR 0042), dopóki są miejsca do kupienia. Gdy wiersze się nie mieszczą,
-## Dalej przewija listę. Zamknij albo dotknięcie pustego miejsca wraca do mapy. Lista liczy się
+## Dalej przewija listę. Przy budowie w toku i ofercie skrócenia za reklamę z wolnym limitem (#33, ADR 0073)
+## przycisk „Reklama” pokazuje reklamę z nagrodą; skrócenie daje dopiero serwer. Zamknij albo dotknięcie pustego miejsca wraca do mapy. Lista liczy się
 ## z danych co klatkę (tylko tekst i prostokąty, bez tekstur), więc czasy i paski idą na żywo.
 
 signal closed
@@ -22,11 +23,13 @@ signal build_requested
 signal army_requested
 ## Zakup miejsca kolejki budowy za złoto (#447).
 signal buy_slot_requested
+## Skrócenie budowy za reklamę (#33): oferta z katalogu reklam.
+signal ad_requested(offer_id: int)
 ## Komunikat dla paska HUD (np. prośba o potwierdzenie anulowania).
 signal message(text: String)
 
 enum Tab { BUILDINGS, UNITS }
-enum Target { NONE = -1, CLOSE = 1, ACTION = 2, MORE = 3, BUY = 4, TAB = 100, ROW = 200, CANCEL = 300 }
+enum Target { NONE = -1, CLOSE = 1, ACTION = 2, MORE = 3, BUY = 4, AD = 5, TAB = 100, ROW = 200, CANCEL = 300 }
 
 const TAB_NAMES: Array[String] = ["Budynki", "Jednostki"]
 const TAB_Y := ResearchPanel.TAB_Y
@@ -42,6 +45,7 @@ const TITLE_W := SECOND_X - 4
 const CLOSE_LABEL := "Zamknij"
 const MORE_LABEL := "Dalej"
 const CANCEL_LABEL := "Anuluj"
+const AD_LABEL := "Reklama"
 const CONFIRM_LABEL := "Na pewno"
 const EMPTY_TEXTS: Array[String] = ["Nic się nie buduje", "Nikt się nie szkoli"]
 const ACTION_LABELS: Array[String] = ["Buduj", "Wojsko"]
@@ -59,6 +63,10 @@ var tab := Tab.BUILDINGS
 var first := 0
 ## Budynek, którego anulowanie czeka na drugie dotknięcie (0: żaden).
 var confirm_id := 0
+## Oferta skrócenia budowy za reklamę z wolnym limitem (#33); null: bez przycisku Reklama.
+var ad_offer: ShopNet.Offer
+## Reklama w toku (przycisk pokazuje „...”).
+var ad_busy := false
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 
@@ -233,13 +241,26 @@ static func buy_rect(view: Vector2, right: float, count: int) -> Rect2:
 	return more_rect(view, right) if count == 0 else action_rect(view, right)
 
 
+## Reklama (#33): na lewo od Dalej, w rzędzie przycisków.
+static func ad_rect(view: Vector2, right: float) -> Rect2:
+	var m := more_rect(view, right)
+	return Rect2(m.position - Vector2(Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP, 0), Hud.BUTTON_SIZE)
+
+
+## Czy pokazać Reklamę: zakładka Budynki, coś się buduje i jest oferta skrócenia.
+func shows_ad() -> bool:
+	return tab == Tab.BUILDINGS and ad_offer != null and queue != null and not queue.orders.is_empty()
+
+
 ## Cel pod punktem przy `count` wierszach listy od `start`. Wiersz to ROW + indeks, Anuluj to
 ## CANCEL + indeks (tylko zakładka Budynki), Dalej tylko przy przepełnionej liście, przycisk akcji
 ## tylko przy pustej zakładce.
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, t: int, count: int, start: int,
-		can_buy: bool = false) -> int:
+		can_buy: bool = false, can_ad: bool = false) -> int:
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
+	if can_ad and t == Tab.BUILDINGS and count > 0 and ad_rect(view, right).has_point(p):
+		return Target.AD
 	if can_buy and t == Tab.BUILDINGS and buy_rect(view, right, count).has_point(p):
 		return Target.BUY
 	if count == 0 and action_rect(view, right).has_point(p):
@@ -287,7 +308,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, view, content_left, content_right, tab, rows().size(), first,
-			queue.next_slot_price() >= 0)
+			queue.next_slot_price() >= 0, shows_ad())
 	if touch.pressed:
 		_pressed = t
 		return
@@ -327,6 +348,10 @@ func activate(t: int) -> void:
 		first = 0
 		return
 	match t:
+		Target.AD:
+			if shows_ad() and not ad_busy:
+				ad_busy = true
+				ad_requested.emit(ad_offer.id)
 		Target.BUY:
 			buy_slot_requested.emit()
 		Target.MORE:
@@ -362,6 +387,8 @@ func _draw() -> void:
 		Hud.paint_button(self, more_rect(view, content_right), MORE_LABEL, _pressed == Target.MORE, false)
 	if tab == Tab.BUILDINGS and queue.next_slot_price() >= 0:
 		Hud.paint_button(self, buy_rect(view, content_right, list.size()), buy_label(queue), _pressed == Target.BUY, false)
+	if shows_ad():
+		Hud.paint_button(self, ad_rect(view, content_right), "..." if ad_busy else AD_LABEL, _pressed == Target.AD, ad_busy)
 	var foot_y := Hud.row_y(view) + 4
 	PixelFont.draw_text(self, Vector2(content_left, foot_y), footer_text(tab, queue, recruitment, grid), Palette.INK)
 	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
