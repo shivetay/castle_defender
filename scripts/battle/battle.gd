@@ -591,6 +591,12 @@ func range_of(f: Fighter) -> int:
 	return r
 
 
+## Minimalny zasięg jednostki w kratkach (#751, ADR 0088): cel bliżej leży w martwej strefie. Artyleria ma go
+## z UnitTypes.min_range, reszta 0.
+func min_range_of(f: Fighter) -> int:
+	return UnitTypes.min_range(f.unit)
+
+
 ## Puszcza bitwę do końca albo do `max_ticks`. Zwraca zwycięzcę (Winner).
 func run(max_ticks: int = -1) -> int:
 	var limit := BattleConfig.time_limit_ticks() if max_ticks < 0 else max_ticks
@@ -1197,8 +1203,8 @@ func _enemy_for(f: Fighter) -> Fighter:
 		if o.wall != 0 and not reach_walls and not _on_keep(o):
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
-		if d > sight * sight:
-			continue
+		if d > sight * sight or _too_close(f, d):
+			continue  # dalej niż wzrok albo w martwej strefie artylerii (#751)
 		# Jeździec omija wolne cele, chyba że stoją tuż obok (#15)
 		if rider and UnitTypes.speed(o.unit) <= BattleConfig.RIDER_IGNORES_SPEED \
 				and d > BattleConfig.SUB * BattleConfig.SUB * 2:
@@ -1229,6 +1235,8 @@ func _walk(f: Fighter, goal: Vector2i, px: int, py: int, breach: bool, grid: ASt
 		f.path_index = 1
 		f.path_goal = goal
 		f.repath_in = BattleConfig.REPATH_TICKS
+	if breach and min_range_of(f) > 0 and UnitTypes.attack(f.unit) > 0 and _artillery_blocker(f):
+		return
 	var tx := px
 	var ty := py
 	var next := f.cell()
@@ -1302,6 +1310,39 @@ func _move_toward(f: Fighter, tx: int, ty: int) -> void:
 			f.x += dx
 
 
+## Artyleria w marszu przez umocnienia (#751, ADR 0088): budynku zagradzającego drogę nie bije z sąsiedniej kratki,
+## bo ta leży w martwej strefie. Pierwszy żywy budynek na reszcie ścieżki ostrzeliwuje z miejsca, gdy jest w pierścieniu
+## zasięgu, a gdy jest bliżej niż minimum, machina cofa się od niego o krok (_back_off). Dalszy niż zasięg: marsz
+## (false).
+func _artillery_blocker(f: Fighter) -> bool:
+	for i in range(f.path_index, f.path.size()):
+		var s := _structure_at(f.path[i])
+		if s == null:
+			continue
+		if _rect_in_range(f, s.rect, range_of(f)):
+			_strike_structure(f, s)
+			return true
+		if _too_close(f, _rect_dist2(f, s.rect)):
+			_back_off(f, s.rect)
+			return true
+		return false
+	return false
+
+
+## Krok jednostki `f` od prostokąta kratek `r` (#751): na kratkę po przeciwnej stronie niż najbliższa kratka `r`
+## (po skosie, a gdy tam nie da się stanąć, wzdłuż jednej osi). Bez wolnej kratki stoi.
+func _back_off(f: Fighter, r: Rect2i) -> void:
+	var c := f.cell()
+	var near := Vector2i(clampi(c.x, r.position.x, r.end.x - 1), clampi(c.y, r.position.y, r.end.y - 1))
+	var away := Vector2i(signi(c.x - near.x), signi(c.y - near.y))
+	for d: Vector2i in [away, Vector2i(away.x, 0), Vector2i(0, away.y)]:
+		if d == Vector2i.ZERO or not _free_ground(c + d):
+			continue
+		var to := c + d
+		_move_toward(f, to.x * BattleConfig.SUB + BattleConfig.SUB / 2, to.y * BattleConfig.SUB + BattleConfig.SUB / 2)
+		return
+
+
 ## Czy punkt (`x`, `y`) w podjednostkach leży na lądzie (most to ląd), poza przeszkodą (#408).
 func _dry(x: int, y: int) -> bool:
 	if x < 0 or y < 0:
@@ -1311,9 +1352,17 @@ func _dry(x: int, y: int) -> bool:
 	return _terrain.is_walkable(c) and not obstacles.has(c)
 
 
+## Czy punkt (`tx`, `ty`) leży w zasięgu `cells` kratek od jednostki i nie w jej martwej strefie (min_range_of, #751).
 func _in_range(f: Fighter, tx: int, ty: int, cells: int) -> bool:
 	var r := maxi(1, cells) * BattleConfig.SUB
-	return _dist2(f.x, f.y, tx, ty) <= r * r
+	var d := _dist2(f.x, f.y, tx, ty)
+	return d <= r * r and not _too_close(f, d)
+
+
+## Czy kwadrat odległości `d2` (podjednostki) leży w martwej strefie jednostki `f` (#751, ADR 0088).
+func _too_close(f: Fighter, d2: int) -> bool:
+	var m := min_range_of(f) * BattleConfig.SUB
+	return d2 < m * m
 
 
 static func _dist2(ax: int, ay: int, bx: int, by: int) -> int:
@@ -2038,7 +2087,7 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	if _hold(f):
 		return
 	if f.wp == 0 and o.hold != AttackPlan.NO_TARGET:
-		var manual := _fire_hold_cell(key, t, r, o.hold)
+		var manual := _fire_hold_cell(key, t, r, o.hold, min_range_of(f))
 		if f.cell() != manual:
 			_walk(f, manual, manual.x * BattleConfig.SUB + BattleConfig.SUB / 2,
 					manual.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
@@ -2049,7 +2098,7 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		_strike_structure(f, t)
 		return
 	if f.wp == 0 and t != null:
-		var hold := _fire_hold_cell(key, t, r)
+		var hold := _fire_hold_cell(key, t, r, AttackPlan.NO_TARGET, min_range_of(f))
 		if f.cell() != hold:
 			_walk(f, hold, hold.x * BattleConfig.SUB + BattleConfig.SUB / 2,
 					hold.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
@@ -2068,25 +2117,29 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 
 
 ## Jedna kratka postoju oddziału na Ostrzał: od strony wejścia, w zasięgu `cells` od budynku-celu, albo
-## ręczny postój `manual` z planu (#730) przesunięty na najbliższą wolną kratkę (manual_hold_cell).
+## ręczny postój `manual` z planu (#730) przesunięty na najbliższą wolną kratkę (manual_hold_cell). Postój z automatu
+## nie wpada w martwą strefę `near` (#751).
 ## Ustalana raz na klucz oddziału; potem wszyscy idą na nią i strzelają stąd.
-func _fire_hold_cell(key: int, t: Structure, cells: int, manual: Vector2i = AttackPlan.NO_TARGET) -> Vector2i:
+func _fire_hold_cell(key: int, t: Structure, cells: int, manual: Vector2i = AttackPlan.NO_TARGET,
+		near: int = 0) -> Vector2i:
 	if _sq_fire.has(key):
 		return _sq_fire[key]
 	var hold := manual_hold_cell(manual, _terrain.size, _free_ground) if manual != AttackPlan.NO_TARGET \
-			else fire_hold_cell(_spawn, t.rect, cells, _terrain.size, _free_ground)
+			else fire_hold_cell(_spawn, t.rect, cells, _terrain.size, _free_ground, near)
 	_sq_fire[key] = hold
 	return hold
 
 
 ## Kratka postoju Ostrzału między wejściem `spawn` a celem `rect` dla zasięgu `cells` (#314): od
-## pełnego zasięgu w dół pierwsza kratka, na której `free` pozwala stanąć i z której cel jest
-## w zasięgu euklidesowym. Tę samą kratkę pokazuje plan ataku (AttackPlanner.fire_hold).
-static func fire_hold_cell(spawn: Vector2i, rect: Rect2i, cells: int, size: int, free: Callable) -> Vector2i:
+## pełnego zasięgu w dół do minimum `near` (martwa strefa artylerii, #751) pierwsza kratka, na której `free`
+## pozwala stanąć i z której cel jest w pierścieniu zasięgu euklidesowego. Tę samą kratkę pokazuje plan ataku
+## (AttackPlanner.fire_hold).
+static func fire_hold_cell(spawn: Vector2i, rect: Rect2i, cells: int, size: int, free: Callable,
+		near: int = 0) -> Vector2i:
 	var reach := maxi(BattleConfig.RANGED_MIN_RANGE, cells)
-	for dist in range(reach, 0, -1):
+	for dist in range(reach, maxi(0, near - 1), -1):
 		var cand := walkable_near(fire_hold_point(spawn, rect, dist, size), size, free)
-		if cell_rect_in_range(cand, rect, reach):
+		if cell_rect_in_range(cand, rect, reach, near):
 			return cand
 	return walkable_near(fire_hold_point(spawn, rect, reach, size), size, free)
 
@@ -2112,14 +2165,17 @@ static func fire_hold_point(spawn: Vector2i, rect: Rect2i, cells: int, size: int
 	return Vector2i(clampi(p.x, 0, last), clampi(p.y, 0, last))
 
 
-## Czy środek kratki `c` sięga prostokąta `r` w zasięgu `cells` (jak _rect_in_range dla jednostki).
-static func cell_rect_in_range(c: Vector2i, r: Rect2i, cells: int) -> bool:
+## Czy środek kratki `c` sięga prostokąta `r` w zasięgu `cells`, a nie bliżej niż `near` (martwa strefa, #751),
+## jak _rect_in_range dla jednostki.
+static func cell_rect_in_range(c: Vector2i, r: Rect2i, cells: int, near: int = 0) -> bool:
 	var fx := c.x * BattleConfig.SUB + BattleConfig.SUB / 2
 	var fy := c.y * BattleConfig.SUB + BattleConfig.SUB / 2
 	var nx := clampi(fx, r.position.x * BattleConfig.SUB, r.end.x * BattleConfig.SUB - 1)
 	var ny := clampi(fy, r.position.y * BattleConfig.SUB, r.end.y * BattleConfig.SUB - 1)
 	var reach := maxi(1, cells) * BattleConfig.SUB
-	return _dist2(fx, fy, nx, ny) <= reach * reach
+	var m := near * BattleConfig.SUB
+	var d := _dist2(fx, fy, nx, ny)
+	return d <= reach * reach and d >= m * m
 
 
 ## Punkt jednostki stojącej na kratce `c` w podjednostkach SUB (środek kratki, jak _place_fighter).
@@ -2136,9 +2192,11 @@ static func structure_origin(rect: Rect2i) -> Vector2i:
 
 ## Kratki mapy `size`×`size`, których środek leży w zasięgu `cells` kratek od punktu `origin` (podjednostki
 ## SUB), tak jak liczy go bitwa (_in_range, _tower_act). Plan ataku i obrony (#730) rysuje z nich zasięg.
-## Kolejność: wiersz po wierszu, od góry.
-static func reach_cells(origin: Vector2i, cells: int, size: int) -> Array[Vector2i]:
+## Z `near` bez kratek bliżej niż `near` kratek (martwa strefa artylerii, #751): pierścień. Kolejność: wiersz po wierszu,
+## od góry.
+static func reach_cells(origin: Vector2i, cells: int, size: int, near: int = 0) -> Array[Vector2i]:
 	var r := maxi(1, cells) * BattleConfig.SUB
+	var m := near * BattleConfig.SUB
 	var span := maxi(1, cells) + 1
 	@warning_ignore("integer_division")
 	var at := Vector2i(origin.x / BattleConfig.SUB, origin.y / BattleConfig.SUB)
@@ -2146,7 +2204,8 @@ static func reach_cells(origin: Vector2i, cells: int, size: int) -> Array[Vector
 	for y in range(maxi(0, at.y - span), mini(size, at.y + span + 1)):
 		for x in range(maxi(0, at.x - span), mini(size, at.x + span + 1)):
 			var o := cell_origin(Vector2i(x, y))
-			if _dist2(origin.x, origin.y, o.x, o.y) <= r * r:
+			var d := _dist2(origin.x, origin.y, o.x, o.y)
+			if d <= r * r and d >= m * m:
 				out.append(Vector2i(x, y))
 	return out
 
@@ -2404,12 +2463,19 @@ static func _rect_center_sub(r: Rect2i) -> Vector2i:
 	return Vector2i((r.position.x * 2 + r.size.x) * BattleConfig.SUB / 2, (r.position.y * 2 + r.size.y) * BattleConfig.SUB / 2)
 
 
-## Czy najbliższy punkt prostokąta kratek `r` jest w zasięgu `cells` kratek od jednostki.
+## Czy najbliższy punkt prostokąta kratek `r` jest w zasięgu `cells` kratek od jednostki, a nie w jej martwej
+## strefie (min_range_of, #751).
 func _rect_in_range(f: Fighter, r: Rect2i, cells: int) -> bool:
+	var d := _rect_dist2(f, r)
+	var reach := maxi(1, cells) * BattleConfig.SUB
+	return d <= reach * reach and not _too_close(f, d)
+
+
+## Kwadrat odległości (podjednostki) od jednostki do najbliższego punktu prostokąta kratek `r`.
+func _rect_dist2(f: Fighter, r: Rect2i) -> int:
 	var nx := clampi(f.x, r.position.x * BattleConfig.SUB, r.end.x * BattleConfig.SUB - 1)
 	var ny := clampi(f.y, r.position.y * BattleConfig.SUB, r.end.y * BattleConfig.SUB - 1)
-	var reach := maxi(1, cells) * BattleConfig.SUB
-	return _dist2(f.x, f.y, nx, ny) <= reach * reach
+	return _dist2(f.x, f.y, nx, ny)
 
 
 ## Odwrót z planu (#18): oddział, który stracił swój próg procentowy ludzi, wycofuje się jak przy
@@ -2556,7 +2622,7 @@ func _order_breach(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	if _rect_in_range(f, seg.rect, r):
 		_strike_structure(f, seg)
 		return
-	var hold := _fire_hold_cell(key, seg, r)
+	var hold := _fire_hold_cell(key, seg, r, AttackPlan.NO_TARGET, min_range_of(f))
 	if f.cell() != hold:
 		_walk(f, hold, hold.x * BattleConfig.SUB + BattleConfig.SUB / 2, hold.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 		return
@@ -3101,7 +3167,7 @@ func _artillery_act(f: Fighter, goal: Structure) -> void:
 		_advance(f)
 
 
-## Budynek, w który machina `f` strzela najpierw: najbliższy żywy w zasięgu z jej listy (przy remisie pierwszy
+## Budynek, w który machina `f` strzela najpierw: najbliższy żywy w pierścieniu zasięgu (#751) z jej listy (przy remisie pierwszy
 ## w kolejności budynków). Perriera: palisady i drewno; Mangonela: budynki wewnątrz murów; Trebusz i Bombarda: mury,
 ## palisady i bramy; Kolubryna: każdy budynek (#626). Null, gdy żadnego nie ma w zasięgu.
 func artillery_target(f: Fighter) -> Structure:
@@ -3115,10 +3181,8 @@ func artillery_target(f: Fighter) -> Structure:
 		var s := structures[id]
 		if s.hp <= 0 or not _artillery_wants(f.unit, s):
 			continue
-		var nx := clampi(f.x, s.rect.position.x * BattleConfig.SUB, s.rect.end.x * BattleConfig.SUB - 1)
-		var ny := clampi(f.y, s.rect.position.y * BattleConfig.SUB, s.rect.end.y * BattleConfig.SUB - 1)
-		var d := _dist2(f.x, f.y, nx, ny)
-		if d > reach * reach:
+		var d := _rect_dist2(f, s.rect)
+		if d > reach * reach or _too_close(f, d):
 			continue
 		if best == null or d < best_d:
 			best = s
@@ -3712,7 +3776,8 @@ func gun_supplied() -> bool:
 
 
 ## Cel działa w baszcie `s` (#629, ADR 0081) albo null: bez miejsca na działo albo bez Prochowni nikt; inaczej
-## najbliższa machina atakującego (BattleConfig.TOWER_GUN_PRIORITY) w zasięgu TOWER_GUN_RANGE kratek od środka baszty,
+## najbliższa machina atakującego (BattleConfig.TOWER_GUN_PRIORITY) w pierścieniu TOWER_GUN_MIN_RANGE–TOWER_GUN_RANGE
+## kratek od środka baszty (#751),
 ## a bez niej najbliższy atakujący (bez jadących w Wieży oblężniczej). Przy remisie wcześniejszy na liście jednostek.
 ## Osłona (#106) przejmuje kulę jak strzałę wieży.
 func gun_target(s: Structure) -> Fighter:
@@ -3720,6 +3785,7 @@ func gun_target(s: Structure) -> Fighter:
 		return null
 	var origin := structure_origin(s.rect)
 	var r := BattleConfig.TOWER_GUN_RANGE * BattleConfig.SUB
+	var m := BattleConfig.TOWER_GUN_MIN_RANGE * BattleConfig.SUB
 	var best: Fighter = null
 	var best_d := 0
 	var machine: Fighter = null
@@ -3728,7 +3794,7 @@ func gun_target(s: Structure) -> Fighter:
 		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0:
 			continue
 		var d := _dist2(origin.x, origin.y, f.x, f.y)
-		if d > r * r:
+		if d > r * r or d < m * m:
 			continue
 		if best == null or d < best_d:
 			best = f
@@ -3740,7 +3806,8 @@ func gun_target(s: Structure) -> Fighter:
 		best = machine
 	if best != null and not _covers.is_empty():
 		var shield := _shield_for(best)
-		if _dist2(origin.x, origin.y, shield.x, shield.y) <= r * r:
+		var sd := _dist2(origin.x, origin.y, shield.x, shield.y)
+		if sd <= r * r and sd >= m * m:
 			best = shield
 	return best
 

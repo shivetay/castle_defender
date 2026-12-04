@@ -315,7 +315,7 @@ static func fire_hold(o: AttackPlan.Order, b: BotCastle, unit: int, research: Re
 	var id := b.grid.building_at(goal) if goal != AttackPlan.NO_TARGET else 0
 	if id == 0:
 		return AttackPlan.NO_TARGET
-	return Battle.fire_hold_cell(b.spawn, grid.buildings[id], r, grid.terrain.size, free)
+	return Battle.fire_hold_cell(b.spawn, grid.buildings[id], r, grid.terrain.size, free, UnitTypes.min_range(unit))
 
 
 ## Czy `world` (piksele świata) trafia w obszar postoju Ostrzału `hold` (3×3 kratki, więcej niż 12×12 px
@@ -328,7 +328,8 @@ static func hit_hold(hold: Vector2i, size: int, world: Vector2) -> bool:
 
 
 ## Ręczny postój Ostrzału na kratce `cell` (#730, ADR 0073): tylko na mapie, na lądzie i poza budynkiem.
-## Zwraca komunikat dla paska; z celem poza zasięgiem z postoju ostrzega, ale postój ustawia.
+## Zwraca komunikat dla paska; z celem poza zasięgiem z postoju (także w martwej strefie artylerii, #751) ostrzega,
+## ale postój ustawia.
 static func set_hold(o: AttackPlan.Order, b: BotCastle, cell: Vector2i, unit: int, research: Research = null) -> String:
 	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED:
 		return HINT
@@ -339,20 +340,21 @@ static func set_hold(o: AttackPlan.Order, b: BotCastle, cell: Vector2i, unit: in
 	var goal := end_cell(o, b)
 	var id := grid.building_at(goal) if goal != AttackPlan.NO_TARGET else 0
 	if id != 0 and unit >= 0 and not Battle.cell_rect_in_range(cell, grid.buildings[id],
-			maxi(BattleConfig.RANGED_MIN_RANGE, unit_range(unit, research))):
+			maxi(BattleConfig.RANGED_MIN_RANGE, unit_range(unit, research)), UnitTypes.min_range(unit)):
 		return HOLD_OUT_OF_RANGE
 	return HOLD_SET
 
 
 ## Kratki w zasięgu oddziału z jednostkami `unit` stojącego na postoju `hold` (#730), z badaniami atakującego
-## `research` (A2), w modelu bitwy (Battle.reach_cells). Bez postoju albo dla jednostki bez strzału z dystansu pusto.
+## `research` (A2), w modelu bitwy (Battle.reach_cells). Artyleria ma pierścień bez martwej strefy (#751). Bez postoju
+## albo dla jednostki bez strzału z dystansu pusto.
 static func hold_reach(hold: Vector2i, unit: int, research: Research, size: int) -> Array[Vector2i]:
 	if hold == AttackPlan.NO_TARGET or unit < 0:
 		return []
 	var r := unit_range(unit, research)
 	if r < BattleConfig.RANGED_MIN_RANGE:
 		return []
-	return Battle.reach_cells(Battle.cell_origin(hold), r, size)
+	return Battle.reach_cells(Battle.cell_origin(hold), r, size, UnitTypes.min_range(unit))
 
 
 ## Obszar postoju Ostrzału w kratkach: 3×3 wokół punktu `hold`, przycięty do mapy.
@@ -365,15 +367,16 @@ static func hold_rect(hold: Vector2i, size: int) -> Rect2i:
 ## bez trasy) i cel (wskazany budynek albo donżon). Z `end_override` zamiast celu (podgląd przeciągania).
 ## Ostrzał z punktem postoju `hold` (#314): strzałka zaczyna się na postoju. Bez linii marszu i z celem
 ## w zasięgu postoju to sam postój (na mapie tylko obszar); z linią marszu albo celem poza zasięgiem
-## linia biegnie z postoju przez punkty trasy do celu, jak przy wyznaczaniu celu.
+## linia biegnie z postoju przez punkty trasy do celu, jak przy wyznaczaniu celu. Zasięg to pierścień
+## `unit_near`–`unit_reach` (martwa strefa artylerii, #751).
 static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2i = AttackPlan.NO_TARGET,
-		hold: Vector2i = AttackPlan.NO_TARGET, unit_reach: int = 0) -> Array[Vector2i]:
+		hold: Vector2i = AttackPlan.NO_TARGET, unit_reach: int = 0, unit_near: int = 0) -> Array[Vector2i]:
 	if hold != AttackPlan.NO_TARGET:
 		var out_hold: Array[Vector2i] = [hold]
 		var goal_cell := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
 		var id := b.grid.building_at(goal_cell)
 		var reach := maxi(BattleConfig.RANGED_MIN_RANGE, unit_reach)
-		if o.waypoints.is_empty() and id != 0 and Battle.cell_rect_in_range(hold, b.grid.buildings[id], reach):
+		if o.waypoints.is_empty() and id != 0 and Battle.cell_rect_in_range(hold, b.grid.buildings[id], reach, unit_near):
 			return out_hold
 		out_hold.append_array(o.waypoints)
 		out_hold.append(goal_cell)
@@ -557,7 +560,8 @@ func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 	var hold_preview := drag_hold_cell if o.squad == selected else AttackPlan.NO_TARGET
 	var unit := unit_of(o.squad)
 	var hold := fire_hold(o, bot, unit, research, preview, hold_preview)
-	var cells := arrow_cells(o, bot, preview, hold, unit_range(unit, research) if unit >= 0 else 0)
+	var cells := arrow_cells(o, bot, preview, hold, unit_range(unit, research) if unit >= 0 else 0,
+			UnitTypes.min_range(unit) if unit >= 0 else 0)
 	if hold != AttackPlan.NO_TARGET:
 		if o.squad == selected:
 			# zasięg wybranego oddziału z postoju (#730), pod obszarem postoju
