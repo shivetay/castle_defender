@@ -38,9 +38,10 @@ step "Testy narzędzi" python3 -m unittest discover -s tools -p "test_*.py"
 step "Import projektu" timeout 300 "$GODOT" --headless --path . --import
 step "Kompilacja skryptów" timeout 120 "$GODOT" --headless --path . --script res://tests/check_compile.gd
 step "Test dymny (300 klatek)" smoke
-# Limit z zapasem: na main testy trwają ok. 380–440 s, a wolniejszy runner bywa 1,5× wolniejszy
+# Równolegle, po jednym procesie Godota na rdzeń (TEST_JOBS=1 daje stary, sekwencyjny przebieg).
+# Limit z zapasem: sekwencyjnie testy trwały ok. 380–440 s, a wolniejszy runner bywa 1,5× wolniejszy
 # (run 47275562425 przekroczył stare 600 s przy runnerze ok. 1,4× wolniejszym niż zwykle).
-step "Testy logiki" timeout 900 "$GODOT" --headless --path . --script res://tests/run_tests.gd
+step "Testy logiki" timeout 900 env GODOT="$GODOT" LOG_DIR="$LOG_DIR" bash .github/scripts/run_tests_parallel.sh
 step "Pack weryfikacji (Verifier)" env GODOT="$GODOT" LOG_DIR="$LOG_DIR" bash .github/scripts/build_verify_pack.sh --check build/verifier
 
 exit $status

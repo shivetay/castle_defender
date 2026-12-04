@@ -4,7 +4,7 @@ name: Wydanie
 # podpisany AAB do Google Play (com.shivetay.dunhold) jako artefakt, jeśli są sekrety klucza wysyłania.
 # Z tagu i ręcznie także pack weryfikacji bitew verify_<sim_version>.pck dla workera na serwerze.
 # Uruchomienie ręczne (workflow_dispatch) buduje APK, AAB i pack jako artefakty, bez Release.
-# Push na main nie buduje niczego: testy przy każdym pushu i PR robi ci.yml.
+# Push na main nie buduje niczego: testy przy pushu na main i przy PR robi ci.yml.
 on:
   push:
     tags: ["v*.*.*"]

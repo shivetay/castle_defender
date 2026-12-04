@@ -68,9 +68,10 @@ instaluje `bash .github/scripts/install_godot.sh`.
 ### Zakres: tylko to, czego dotyka zmiana
 
 Lokalnie nie puszczasz całości z nawyku. Uruchamiasz tylko kroki i testy, na które diff
-(`git diff --name-only origin/main...`) może wpłynąć. Pełny zestaw i tak przechodzi w CI na każdym
-pushu, który zmienia coś poza `*.md` (`paths-ignore` w `ci.yml`), więc CI jest siatką bezpieczeństwa,
-a nie powodem, by lokalnie liczyć wszystko.
+(`git diff --name-only origin/main...`) może wpłynąć. Pełny zestaw i tak przechodzi w CI przy każdym
+PR-ze i pushu na `main`, który zmienia coś poza `*.md`, `docs/`, `.claude/` i `.cursor/` (`paths-ignore`
+w `ci.yml`), więc CI jest siatką bezpieczeństwa, a nie powodem, by lokalnie liczyć wszystko. Push na gałąź
+bez otwartego PR-a CI nie uruchamia; gdy potrzebujesz wyniku przed PR-em, puść CI ręcznie (`workflow_dispatch`).
 
 | Diff dotyka | Co uruchomić |
 |---|---|
@@ -102,7 +103,8 @@ inna kolejność zleceń), to nie jest już zmiana wizualna i obowiązuje wiersz
 3. `godot --headless --path . --script res://tests/check_compile.gd`: kompilacja wszystkich skryptów.
 4. Test dymny: 300 klatek bez `SCRIPT ERROR` i `ERROR:` w logu. Godot kończy się kodem 0 nawet
    po błędach, więc nie ufaj samemu kodowi wyjścia.
-5. `godot --headless --path . --script res://tests/run_tests.gd`: testy logiki. Nowa logika
+5. `bash .github/scripts/run_tests_parallel.sh`: testy logiki równolegle, po procesie Godota na rdzeń
+   (`run_tests.gd` bez argumentów robi to samo w jednym procesie, ok. 3× wolniej). Nowa logika
    (generator, ekonomia, symulacja bitwy) dostaje test w `tests/test_<nazwa>.gd` (`extends TestCase`,
    każda metoda kończy się `return true`). Determinizm testujesz wprost: ten sam seed daje identyczny wynik.
 
