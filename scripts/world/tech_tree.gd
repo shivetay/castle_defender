@@ -24,6 +24,8 @@ extends RefCounted
 ## i A55 Rusznikarstwo. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622), A52 Draba (#623),
 ## A54 Ogniomistrza (#625, ADR 0077), a Strzelec konny wejdzie w #624. G10 Saletra (epoka IV, wymaga A12) stawia
 ## Prochownię (#616, ADR 0077).
+## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
+## przeciw kamieniowi, BattleConfig.A14_STONE_PERCENT).
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione,
 ## na razie bez efektów (Baszta artyleryjska #614, Mur obniżony #613, Barbakan #615).
 
@@ -73,6 +75,8 @@ const TECHS: Array = [
 	["A53", "Strzelcy konni", Branch.ATTACK, 3, false, ["A8", "A7"], "jednostka Strzelec konny (efekt wkrótce)"],
 	["A54", "Ogniomistrzostwo", Branch.ATTACK, 3, false, ["A12", "A3"], "jednostka Ogniomistrz: garnki z prochem i smołą"],
 	["A55", "Rusznikarstwo", Branch.ATTACK, 3, false, ["A12", "A48"], "budynek Rusznikarnia, jednostka Hakownik (następca Kusznika)"],
+	["A13", "Bombardy", Branch.ATTACK, 3, false, ["A12"], "jednostki Taraśnica i Bombarda"],
+	["A14", "Kule żeliwne", Branch.ATTACK, 3, false, ["A13"], "jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "perk władcy: +10% obrażeń w ataku, wyklucza inne perki"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "perk władcy: Zdobywca i +15% łupu z PvP"],
 	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "perk władcy: Łupieżca i machiny +15% HP w ataku"],
