@@ -100,11 +100,6 @@ var economy: Economy
 var goods: Goods
 var research: Research
 var age := 0
-var now_ms := 0
-## Rodzaj budynku w trybie budynku albo -1 w trybie globalnym.
-var building_kind := -1
-## Konkretny budynek w trybie budynku (0 w trybie globalnym).
-var building_id := 0
 var selected := 0
 ## Oddział, do którego trafi następna jednostka (Recruitment.NEW_SQUAD = nowy).
 var target_squad := Recruitment.NEW_SQUAD
@@ -120,10 +115,8 @@ var _pressed: int = Target.NONE
 var era_tab := 0
 
 
-## Otwiera ekran: `id` = 0 dla widoku globalnego, inaczej budynek rekrutacji.
-func open(id: int = 0) -> void:
-	building_id = id
-	building_kind = grid.kinds[id] if id != 0 and grid.buildings.has(id) else -1
+## Otwiera ekran wszystkich jednostek na zakładce bieżącej epoki.
+func open() -> void:
 	visible = true
 	_pressed = Target.NONE
 	detail_mode = DetailMode.COST
@@ -145,13 +138,10 @@ func close() -> void:
 	closed.emit()
 
 
-## Jednostki widoczne w bieżącym trybie, w kolejności units_for (Chłop i inne ERA_I_ONLY na początku).
-## W widoku wszystkich jednostek tylko jednostki epoki z wybranej zakładki (#105).
+## Widoczne jednostki epoki z wybranej zakładki (#105), w kolejności units_for (Chłop i inne
+## ERA_I_ONLY na początku).
 func units() -> Array[int]:
-	var list := units_for(building_kind) if recruitment == null \
-			else visible_units(building_kind, recruitment, grid, research, age)
-	if building_kind >= 0:
-		return list
+	var list := units_for(-1) if recruitment == null else visible_units(-1, recruitment, grid, research, age)
 	return of_era(list, clampi(era_tab, 0, era_count(age) - 1))
 
 
@@ -507,10 +497,10 @@ static func strength_text(r: Recruitment) -> String:
 
 
 ## Lewy górny róg wskaźnika siły: tuż za połową wiersza tytułu (licznik armii), albo Vector2(-1, -1),
-## gdy nie mieści się przed napisem trybu `mode` przy prawej krawędzi.
-static func strength_pos(left: float, right: float, text: String, mode: String) -> Vector2:
+## gdy nie mieści się przed `right` (zakładkami epok).
+static func strength_pos(left: float, right: float, text: String) -> Vector2:
 	var x := limit_rect(left, right).end.x + 2
-	if x + PixelFont.text_width(text) + 4 > right - PixelFont.text_width(mode):
+	if x + PixelFont.text_width(text) + 4 > right:
 		return Vector2(-1, -1)
 	return Vector2(x, TITLE_Y)
 
@@ -760,7 +750,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, units().size(),
-			squad_options(recruitment, selected).size(), era_count(age) if building_kind < 0 else 0)
+			squad_options(recruitment, selected).size(), era_count(age))
 	if touch.pressed:
 		_pressed = t
 		return
@@ -802,8 +792,6 @@ func _activate(t: int) -> void:
 func train_check() -> Recruitment.Result:
 	if not units().has(selected):
 		return Recruitment.Result.NO_BUILDING
-	if building_id != 0:
-		return recruitment.check(selected, building_id, target_squad, grid, economy, goods, research, age)
 	return recruitment.check_any(selected, target_squad, grid, economy, goods, research, age)
 
 
@@ -815,18 +803,13 @@ func _draw() -> void:
 	var full := limit_warning(recruitment, grid, research)
 	PixelFont.draw_text(self, Vector2(content_left, TITLE_Y), title_text(recruitment, grid, research),
 			Palette.ACCENT if full else Palette.INK)
-	var mode := BuildingTypes.name_of(building_kind, research) if building_kind >= 0 else ""
-	var right := content_right
-	if building_kind >= 0:
-		PixelFont.draw_right(self, content_right, TITLE_Y, mode, Palette.THATCH[2])
-	else:
-		var tabs := era_rects(content_right, era_count(age))
-		for i in tabs.size():
-			PixelUi.framed_button(self, tabs[i], ERA_LABELS[i], PixelUi.theme_age, _pressed == Target.ERA + i or i == era_tab,
-					false)
-		right = tabs[0].position.x - GAP
+	var tabs := era_rects(content_right, era_count(age))
+	for i in tabs.size():
+		PixelUi.framed_button(self, tabs[i], ERA_LABELS[i], PixelUi.theme_age, _pressed == Target.ERA + i or i == era_tab,
+				false)
+	var right := tabs[0].position.x - GAP
 	var strength := strength_text(recruitment)
-	var at := strength_pos(content_left, right, strength, mode)
+	var at := strength_pos(content_left, right, strength)
 	if at.x >= 0:
 		PixelFont.draw_text(self, at, strength, Palette.INK)
 	PixelUi.panel(self, panel_rect(content_left, content_right), PixelUi.theme_age)
@@ -917,12 +900,8 @@ func _draw_details() -> void:
 	var extra := missing_text(selected, goods, age)
 	var extra_col: Color = Palette.ACCENT
 	var queued := recruitment.orders.size()
-	if building_id != 0:
-		queued = recruitment.queue_of(building_id).size()
 	if extra.is_empty() and queued > 0:
 		extra = "W szkoleniu: %d" % queued
-		if building_id != 0:
-			extra += ", koniec za %s" % Hud.format_time(recruitment.remaining_ms(building_id, now_ms))
 		extra_col = Palette.WOOD[3]
 	var state := state_text(recruitment, selected, grid, research, age)
 	# w trybie kosztu jedna linia idzie na rząd kosztu z ikonami (#673)
