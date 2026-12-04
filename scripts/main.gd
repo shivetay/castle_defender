@@ -254,6 +254,8 @@ var _finish_result: BattleResult
 var _finish_fallen := 0
 ## Ranni, którzy wrócili po ataku na gracza (#108); po wznowieniu wyniku z pliku 0 (bez linii w oknie).
 var _finish_healed := 0
+## Generał ataku z bitwy (#597) do portretu w oknie wyniku po odpowiedzi serwera; -1 po wznowieniu z pliku.
+var _finish_general := -1
 var _finish_tries := 0
 ## Wynik ataku na gracza czekający na serwer, także po zamknięciu gry (#99, `PendingFinish`).
 var _pending := PendingFinish.new()
@@ -1902,6 +1904,7 @@ func _resume_finish() -> void:
 	_finish_body = _pending.body
 	_finish_fallen = _pending.fallen
 	_finish_healed = 0
+	_finish_general = -1
 	_finish_tries = 0
 	_finish_resumed = true
 	_send_finish()
@@ -2341,7 +2344,8 @@ func _finish_attack(b: Battle) -> void:
 	hud.message = ""
 	hud.overlay = true
 	SoundFx.notify()
-	result_panel.show_result(result, got, fallen, unlock, _attack_scout_note, _healed)
+	result_panel.show_result(result, got, fallen, unlock, _attack_scout_note, _healed,
+			Hud.general_kind_of(b, Battle.Side.ATTACKER))
 	_save()
 
 
@@ -2404,6 +2408,7 @@ func _finish_player_attack(b: Battle) -> void:
 	_finish_body = _player.finish_request(b, _finish_result, _quick)
 	_finish_fallen = _apply_losses(_player.server_losses, _player.attack_id, alive)
 	_finish_healed = _healed
+	_finish_general = Hud.general_kind_of(b, Battle.Side.ATTACKER)
 	_finish_tries = 0
 	_finish_resumed = false
 	# wynik czeka w pliku, dopóki serwer nie odpowie: zamknięcie gry go nie gubi (#99)
@@ -2493,7 +2498,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	hud.message = ""
 	hud.overlay = true
 	SoundFx.notify()
-	result_panel.show_result(r, got, _finish_fallen, note, _attack_scout_note, _finish_healed)
+	result_panel.show_result(r, got, _finish_fallen, note, _attack_scout_note, _finish_healed, _finish_general)
 	_save()
 	if error.is_empty() and status == AttackFinish.FINISHED:
 		net.flush()  # zapis od razu: odpowiedź serwera przynosi łup (#274)
@@ -3062,7 +3067,7 @@ func _finish_replay(b: Battle) -> void:
 	var note := "" if replay_matches(BattleResult.of(b), r.result) else REPLAY_MISMATCH
 	hud.message = ""
 	hud.overlay = true
-	result_panel.show_defense(r.result, r.loot, note)
+	result_panel.show_defense(r.result, r.loot, note, Hud.general_kind_of(b, Battle.Side.DEFENDER))
 	queue_redraw()
 
 
