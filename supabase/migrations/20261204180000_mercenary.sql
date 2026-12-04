@@ -1,4 +1,4 @@
--- Drab (#623, ADR 0073): jednostka 31 epoki IV (3), lekka, ewolucja Wojownika z toporem.
+-- Drab (#623, ADR 0075): jednostka 31 epoki IV (3), lekka, ewolucja Wojownika z toporem.
 --
 -- Drab: klasa lekka, epoka IV, A52 Zaciąg drabów, Koszary (18), 10 żywności + topór żelazny (31), utrzymanie 1, udźwig 5,
 -- szkolenie 25 s. Liczby TYMCZASOWE. Bez tej migracji zapis zamku z Drabem odpada (`unit_count`, `unit_rules`). Zamek

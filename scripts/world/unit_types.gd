@@ -103,7 +103,7 @@ const UNITS: Array = [
 			{G.PIKE: 1, G.BREASTPLATE: 1}],
 	["Hakownik", C.RANGED, 3, 45, 24, 5, 2, "A55", K.ARCHERY_RANGE, {R.FOOD: 15},
 			{G.ARQUEBUS: 1, G.BULLET: 10, G.POWDER: 2}],
-	# Lekka epoki IV (#623, ADR 0073): statystyki z notatki Jednostki, topór żelazny z Kuźni (1 żelazo pośrednio). Tani
+	# Lekka epoki IV (#623, ADR 0075): statystyki z notatki Jednostki, topór żelazny z Kuźni (1 żelazo pośrednio). Tani
 	# najemnik, wspina się po drabinach o 30% szybciej i bije drewno toporem jak Topornik (BattleConfig.AXE_UNITS).
 	# Ewolucja Wojownika z toporem (EVOLUTIONS). Żywność TYMCZASOWA.
 	["Drab", C.LIGHT, 3, 70, 14, 1, 4, "A52", K.BARRACKS, {R.FOOD: 10}, {G.IRON_AXE: 1}],
@@ -136,7 +136,7 @@ const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 ## Ewolucje (#466, ADR 0038): stara jednostka → następca. Następca stoi na liście budynku zaraz
 ## za starą jednostką, a starą da się dalej szkolić, także po odblokowaniu następcy (#663, ADR 0062).
 ## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Halabardnik → Pikinier od A24
-## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wojownik z toporem → Drab od A52 (#623, ADR 0073). Wytyczne kolejnych ścieżek: #519.
+## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wojownik z toporem → Drab od A52 (#623, ADR 0075). Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.AXE_WARRIOR: Unit.MERCENARY,
 	Unit.ARCHER: Unit.REFLEX_ARCHER,

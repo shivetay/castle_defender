@@ -209,7 +209,7 @@ w sekcji „Następny etap”.
 - Drab (#623, ADR 0075): lekka jednostka epoki IV, następca Wojownika z toporem (A52, Koszary); Topornik zostaje do
   szkolenia. HP 70, atak 14, szybkość 4, 10 żywności + topór żelazny. Wspina się po drabinie w 70% czasu (2,1 s,
   a obok Drabiniarza 1,4 s) i bije drewno toporem jak Topornik (×1,5, premia A1). Liczby tymczasowe. Migracja
-  `mercenary` uczy serwer 32 rodzajów jednostek (wgrywa właścicielka).
+  `mercenary` uczy serwer 32 rodzajów jednostek (wgrana na projekt 4.12.2026).
 - Prochownia (#616, ADR 0076, G10 Saletra po A12): wytwórca epoki IV, 2×2 z kamienia, od poziomu 16 (IV.1). Robi proch
   (towar 36. w zbrojowni, ikona 5×5) z 2 węgla drzewnego i 1 kamienia, 13–17 na godzinę na IV.1–IV.5; bez węgla stoi.
   Koszt bazowy 120/80/30 i 65 s. Hakownik zużywa teraz 2 prochu. Zburzona w bitwie Prochownia wybucha raz: 60 obrażeń
@@ -1444,8 +1444,8 @@ Pikinier i Hakownik (#622) są w kodzie. Migracja `pikeman_arquebusier` jest na 
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 29 i 30; starszy klient
 działa dalej. Łamanie szarży i wolne przeładowanie
 zmieniają bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
-Drab (#623) jest w kodzie. Migrację `mercenary` wgrywa właścicielka przed klientem z #623 (nowy klient zapisuje
-jednostkę 31); starszy klient działa dalej. Szybsze wspinanie i topór Draba zmieniają bitwę, więc wydanie dostaje nowy
+Drab (#623) jest w kodzie. Migracja `mercenary` jest na projekcie `castle_defender` (4.12.2026, za zgodą właścicielki,
+numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 31; starszy klient działa dalej. Szybsze wspinanie i topór Draba zmieniają bitwę, więc wydanie dostaje nowy
 `sim_version` i pack weryfikacji.
 Prochownia (#616) i Ogniomistrz (#625) są w kodzie. Migracje `powder_house` i `fire_master` wgrywa właścicielka przed
 klientem z tymi zmianami (nowy klient zapisuje budynek 44, 36 towarów i jednostkę 32). Starszy klient działa dalej,

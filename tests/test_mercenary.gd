@@ -1,5 +1,5 @@
 extends TestCase
-## Drab epoki IV (#623, ADR 0073): tani najemnik z Koszar (A52) z toporem żelaznym z Kuźni. Wspina się po drabinie
+## Drab epoki IV (#623, ADR 0075): tani najemnik z Koszar (A52) z toporem żelaznym z Kuźni. Wspina się po drabinie
 ## w 70% czasu (także obok Drabiniarza) i bije drewno toporem jak Wojownik z toporem (×1,5 i premia A1). Następca
 ## Wojownika z toporem, który zostaje do szkolenia (ADR 0062). Bez topora nie ma rekrutacji. Ten sam seed daje
 ## tę samą bitwę.
@@ -118,7 +118,7 @@ func test_recruit_only_in_age_four_with_axe() -> bool:
 	return true
 
 
-## Ewolucja (ADR 0073, ADR 0062): Wojownik z toporem → Drab; Topornik dalej do szkolenia, Drab zaraz za nim.
+## Ewolucja (ADR 0075, ADR 0062): Wojownik z toporem → Drab; Topornik dalej do szkolenia, Drab zaraz za nim.
 func test_evolution_keeps_axe_warrior() -> bool:
 	assert_eq(UnitTypes.successor(U.AXE_WARRIOR), U.MERCENARY, "Topornik → Drab")
 	assert_eq(UnitTypes.predecessor(U.MERCENARY), U.AXE_WARRIOR, "Drab po Toporniku")

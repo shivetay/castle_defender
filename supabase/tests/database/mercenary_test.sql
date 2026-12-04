@@ -1,4 +1,4 @@
--- Testy Draba (#623, ADR 0073, migracja `*_mercenary.sql`), uruchamiane przez `supabase test db` (pgTAP). Kryteria: serwer
+-- Testy Draba (#623, ADR 0075, migracja `*_mercenary.sql`), uruchamiane przez `supabase test db` (pgTAP). Kryteria: serwer
 -- zna 33 rodzaje jednostek (od #625 Ogniomistrz 32); Drab (31) to lekka jednostka epoki IV z A52 i Koszar (18), zużywa topór żelazny (31).
 -- Bez topora zapis odpada (`unit_no_goods`), zamek epoki III dostaje `unit_age`, a bez A52 `unit_locked`. Te same liczby
 -- liczy `tests/test_mercenary.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni, a gracz nie woła
