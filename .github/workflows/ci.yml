@@ -24,10 +24,16 @@ concurrency:
 
 jobs:
   test:
-    name: Testy (Godot headless)
+    name: Testy (Godot headless) ${{ matrix.shard }}/3
     runs-on: ubuntu-24.04
-    # Testy logiki idą równolegle (run_tests_parallel.sh) z limitem 900 s w run_checks.sh,
-    # do tego import, test dymny i pack weryfikacji.
+    # Weryfikacja podzielona na 3 maszyny (TEST_SHARD w run_checks.sh): każda importuje projekt i liczy
+    # trzecią część testów logiki, równolegle w kilku procesach (run_tests_parallel.sh). Część 1 robi
+    # też wersję, testy narzędzi, kompilację i test dymny, część 2 pack weryfikacji.
+    # fail-fast: false, żeby błąd na jednej maszynie nie ukrył wyników pozostałych.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -43,12 +49,14 @@ jobs:
 
       - name: Weryfikacja projektu
         run: bash .github/scripts/run_checks.sh
+        env:
+          TEST_SHARD: ${{ matrix.shard }}/3
 
       - name: Logi
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: logi-ci
+          name: logi-ci-${{ matrix.shard }}
           path: build/logs/
           retention-days: 7
 

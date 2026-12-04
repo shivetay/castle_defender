@@ -33,15 +33,28 @@ smoke() {
 	echo "log czysty ($LOG_DIR/smoke.log)"
 }
 
-step "Wersja i changelog" python3 tools/version.py check
-step "Testy narzędzi" python3 -m unittest discover -s tools -p "test_*.py"
+# TEST_SHARD=k/n: CI dzieli weryfikację na n maszyn. Każda importuje projekt i liczy swoją część testów
+# logiki, a pozostałe kroki są rozdzielone: część 1 robi wersję, testy narzędzi, kompilację i test dymny,
+# część 2 (albo 1, gdy jest jedna) pack weryfikacji. Bez TEST_SHARD wszystko idzie na jednej maszynie.
+SHARD="${TEST_SHARD:-1/1}"
+export TEST_SHARD="$SHARD"
+shard_k="${SHARD%/*}"
+shard_n="${SHARD#*/}"
+mine() {  # mine <numer części>: czy ten krok idzie na tej maszynie
+	local k="$1"
+	((k > shard_n)) && k=1
+	[[ "$shard_k" == "$k" ]]
+}
+
+mine 1 && step "Wersja i changelog" python3 tools/version.py check
+mine 1 && step "Testy narzędzi" python3 -m unittest discover -s tools -p "test_*.py"
 step "Import projektu" timeout 300 "$GODOT" --headless --path . --import
-step "Kompilacja skryptów" timeout 120 "$GODOT" --headless --path . --script res://tests/check_compile.gd
-step "Test dymny (300 klatek)" smoke
+mine 1 && step "Kompilacja skryptów" timeout 120 "$GODOT" --headless --path . --script res://tests/check_compile.gd
+mine 1 && step "Test dymny (300 klatek)" smoke
 # Równolegle, po jednym procesie Godota na rdzeń (TEST_JOBS=1 daje stary, sekwencyjny przebieg).
 # Limit z zapasem: sekwencyjnie testy trwały ok. 380–440 s, a wolniejszy runner bywa 1,5× wolniejszy
 # (run 47275562425 przekroczył stare 600 s przy runnerze ok. 1,4× wolniejszym niż zwykle).
 step "Testy logiki" timeout 900 env GODOT="$GODOT" LOG_DIR="$LOG_DIR" bash .github/scripts/run_tests_parallel.sh
-step "Pack weryfikacji (Verifier)" env GODOT="$GODOT" LOG_DIR="$LOG_DIR" bash .github/scripts/build_verify_pack.sh --check build/verifier
+mine 2 && step "Pack weryfikacji (Verifier)" env GODOT="$GODOT" LOG_DIR="$LOG_DIR" bash .github/scripts/build_verify_pack.sh --check build/verifier
 
 exit $status

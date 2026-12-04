@@ -5,6 +5,9 @@
 # Każda paczka ma własny katalog user:// (XDG_DATA_HOME na Linuksie), żeby testy zapisu nie
 # wchodziły sobie w drogę. Na macOS i Windows tej izolacji nie ma; tam pomaga TEST_JOBS=1.
 #   GODOT=godot TEST_JOBS=4 TEST_BATCH=6 bash .github/scripts/run_tests_parallel.sh
+# TEST_SHARD=k/n (np. 2/3) bierze tylko k-tą z n części kolejki: CI dzieli testy na n maszyn.
+# Podział jest wężykiem (1,2,3,3,2,1,...), więc najcięższe pliki z początku kolejki trafiają
+# na różne maszyny, a każda dostaje podobną liczbę paczek.
 # Kod wyjścia 1, gdy którakolwiek paczka ma nieudany test, nie dobiegła końca albo nic nie znalazła.
 set -uo pipefail
 
@@ -14,11 +17,20 @@ JOBS="${TEST_JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 
 BATCH="${TEST_BATCH:-6}"
 # Limit jednej paczki; całość ogranicza jeszcze timeout w run_checks.sh.
 BATCH_TIMEOUT="${TEST_BATCH_TIMEOUT:-600}"
+SHARD="${TEST_SHARD:-1/1}"
+shard_k="${SHARD%/*}"
+shard_n="${SHARD#*/}"
+if ! [[ "$shard_k" =~ ^[0-9]+$ && "$shard_n" =~ ^[0-9]+$ ]] || ((shard_k < 1 || shard_k > shard_n)); then
+	echo "Zły TEST_SHARD=$SHARD (oczekiwane k/n, 1 ≤ k ≤ n)" >&2
+	exit 1
+fi
 cd "$(dirname "$0")/../.."
 
 out="$LOG_DIR/tests"
 rm -rf "$out"
 mkdir -p "$out"
+# Ścieżka bezwzględna: Godot ignoruje względny XDG_DATA_HOME i wraca do wspólnego ~/.local/share.
+out="$(cd "$out" && pwd)"
 
 # Najcięższe pliki idą na początek kolejki, każdy we własnej paczce, żeby nie trafiły razem
 # do jednego procesu ani na koniec jako ogon. Lista tylko porządkuje kolejkę: plik spoza niej
@@ -43,7 +55,18 @@ for path in tests/test_*.gd; do
 	fi
 done
 ((${#batch[@]} > 0)) && queue+=("${batch[*]}")
-echo "Plików testów: $count, paczek: ${#queue[@]}, procesów: $JOBS"
+all=${#queue[@]}
+if ((shard_n > 1)); then
+	mine=()
+	for i in "${!queue[@]}"; do
+		round=$((i / shard_n))
+		pos=$((i % shard_n))
+		((round % 2 == 1)) && pos=$((shard_n - 1 - pos))
+		((pos + 1 == shard_k)) && mine+=("${queue[$i]}")
+	done
+	queue=("${mine[@]}")
+fi
+echo "Plików testów: $count, paczek: $all, ta maszyna ($SHARD): ${#queue[@]} paczek, procesów: $JOBS"
 
 export GODOT out BATCH_TIMEOUT
 # shellcheck disable=SC2016

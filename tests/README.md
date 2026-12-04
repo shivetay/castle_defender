@@ -29,5 +29,9 @@ katalogiem `user://` (na Linuksie). Test nie może więc zależeć od innego pli
 plików. Pliki w `user://` nazywaj od pliku testu (`user://test_<nazwa>_...`). Bardzo wolny plik dopisz
 do listy `heavy` w skrypcie, żeby dostał własny proces na początku kolejki.
 
+CI dzieli weryfikację na 3 maszyny (`TEST_SHARD=1/3` … `3/3` w `run_checks.sh`). Każda importuje projekt
+i liczy trzecią część paczek, a kroki poza testami są rozdzielone między maszyny 1 i 2. Lokalnie
+`TEST_SHARD` nie jest potrzebny: bez niego `run_checks.sh` robi wszystko na jednej maszynie.
+
 Wzór nowego testu: skopiuj `test_pixel_canvas.gd`. Godot kończy się kodem 0 nawet po `SCRIPT ERROR` —
 sprawdzaj log (robi to `run_checks.sh`).
