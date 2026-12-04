@@ -51,9 +51,11 @@ printf '%s\n' "${queue[@]}" | xargs -P "$JOBS" -L 1 bash -c '
 	id="$1"
 	data="$out/data/$id"
 	mkdir -p "$data"
+	start=$SECONDS
 	XDG_DATA_HOME="$data" timeout "$BATCH_TIMEOUT" "$GODOT" --headless --path . \
 		--script res://tests/run_tests.gd -- "$@" >"$out/$id.log" 2>&1
 	echo $? >"$out/$id.rc"
+	echo "$((SECONDS - start)) s  $*" >"$out/$id.time"
 ' _
 rm -rf "$out/data"
 
@@ -78,6 +80,8 @@ for log in "$out"/*.log; do
 	fi
 done
 
+echo "Najdłuższe paczki (do strojenia listy heavy):"
+cat "$out"/*.time | sort -rn | head -8
 echo "Razem: $passed zaliczone, $failed nieudane"
 if ((failed > 0 || passed == 0)); then
 	status=1
