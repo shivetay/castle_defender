@@ -1432,6 +1432,7 @@ func _on_siege_pressed() -> void:
 	battle_view.states_changed.connect(_on_battle_states)
 	add_child(battle_view)
 	hud.battle = true
+	hud.battle_general = Hud.general_kind_of(b, Battle.Side.DEFENDER)  # komendant gracza (#597)
 	hud.speed_label = speed_label(battle_view.speed)
 	camera.look_at_world(Vector2(grid.buildings[grid.keep_id()].get_center() * TerrainMap.CELL))
 	hud.message = "Fala %d/%d: %d wrogów idzie na donżon" % [_battle_wave + 1, PveWaves.COUNT, PveWaves.size(_battle_wave)]
@@ -1572,6 +1573,7 @@ func _update_battle() -> void:
 	battle_view = null
 	_on_battle_states({})  # po bitwie zamek znów jest cały
 	hud.battle = false
+	hud.battle_general = -1
 	_battle_wave = -1
 	_save()
 	queue_redraw()
@@ -2240,6 +2242,7 @@ func _begin_battle(b: Battle) -> void:
 	battle_view.states_changed.connect(_on_battle_states)
 	add_child(battle_view)
 	hud.battle = true
+	hud.battle_general = Hud.general_kind_of(b, Battle.Side.ATTACKER)  # generał ataku gracza (#597)
 	hud.speed_label = speed_label(battle_view.speed)
 	hud.message = "Atak: %d oddziały ruszają" % army.size() if army.size() > 1 else "Atak: oddział rusza"
 	_save()
@@ -2331,6 +2334,7 @@ func _finish_attack(b: Battle) -> void:
 	battle_view = null
 	_on_battle_states({})  # po bitwie zamek znów jest cały
 	hud.battle = false
+	hud.battle_general = -1
 	_attacking = false
 	_close_attack()
 	# wynik jest w oknie, więc pasek komunikatu go nie powtarza (review #194)
@@ -2415,6 +2419,7 @@ func _finish_player_attack(b: Battle) -> void:
 	battle_view = null
 	_on_battle_states({})
 	hud.battle = false
+	hud.battle_general = -1
 	_attacking = false
 	_close_attack()
 	_player = null
@@ -3034,6 +3039,8 @@ func _on_replay_loaded(data: Dictionary, error: String) -> void:
 	add_child(battle_view)
 	hud.overlay = false
 	hud.battle = true
+	# komendant gracza z kopii zamku w chwili ataku (#597)
+	hud.battle_general = Hud.general_kind_of(battle_view.battle, Battle.Side.DEFENDER)
 	hud.speed_label = speed_label(battle_view.speed)
 	hud.message = "Powtórka: atak na twój zamek"
 	queue_redraw()
@@ -3050,6 +3057,7 @@ func _finish_replay(b: Battle) -> void:
 	_on_battle_states({})
 	planner.visible = false
 	hud.battle = false
+	hud.battle_general = -1
 	camera.look_at_world(Vector2(DefensePlan.keep_center(grid) * TerrainMap.CELL))
 	var note := "" if replay_matches(BattleResult.of(b), r.result) else REPLAY_MISMATCH
 	hud.message = ""
