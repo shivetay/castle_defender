@@ -61,4 +61,4 @@ Wszystkie liczby są TYMCZASOWE.
 - [[Drzewko technologiczne]]: G10 Saletra, A54 odblokowuje Ogniomistrza.
 - [[Jednostki]]: Ogniomistrz.
 - [[Otwarte pytania]]: ustalenie z #616 i #625 w sekcji „Ustalone”.
-- [[ADR/README|ADR]]: wiersz 0076.
+- [[ADR/README|ADR]]: wiersz 0077.
