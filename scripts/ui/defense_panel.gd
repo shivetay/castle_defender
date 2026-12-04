@@ -358,7 +358,8 @@ func tap(grid: BuildGrid, cell: Vector2i) -> String:
 		return "Oddział %d: %s" % [selected + 1, task_text(plan.order_for(holder), grid)]
 	var o := plan.order_for(selected_id())
 	var patrol := o != null and o.task == DefensePlan.Task.PATROL
-	var field := o != null and o.task == DefensePlan.Task.FIELD
+	# Na machiny (#692) stoi na kratce trawy jak Przed murami
+	var field := o != null and (o.task == DefensePlan.Task.FIELD or o.task == DefensePlan.Task.HUNT)
 	var id := grid.building_at(cell) if grid.terrain.in_bounds(cell) else 0
 	if o != null and o.task == DefensePlan.Task.KEEP:
 		return "Przy donżonie: zmień Zadanie, żeby wskazać miejsce"
@@ -416,7 +417,7 @@ func tap(grid: BuildGrid, cell: Vector2i) -> String:
 		return "Oddział %d: patrol, punkt %d z %d" % [selected + 1, o.route.size() + 1, DefensePlan.MAX_ROUTE + 1]
 	plan.set_post(selected_id(), cell)
 	if field:
-		return "Oddział %d: przed murami" % (selected + 1)
+		return "Oddział %d: %s" % [selected + 1, "na machiny" if o.task == DefensePlan.Task.HUNT else "przed murami"]
 	if not section.is_empty():
 		return "Oddział %d: obrona odcinka, %s" % [selected + 1, section]
 	return "Oddział %d: obrona odcinka" % (selected + 1)
@@ -496,6 +497,8 @@ static func place_hint(task: int, unit_class: int) -> String:
 			return "Wypad: dotknij bramy"
 		DefensePlan.Task.FIELD:
 			return "Przed murami: dotknij trawy"
+		DefensePlan.Task.HUNT:
+			return "Na machiny: dotknij trawy"
 		DefensePlan.Task.FIREFIGHT:
 			return "Gaszenie: dotknij Studni"
 		DefensePlan.Task.RETREAT:

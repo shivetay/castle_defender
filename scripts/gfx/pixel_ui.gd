@@ -138,6 +138,29 @@ static func cost_button(ci: CanvasItem, r: Rect2, label: String, cost: int, res:
 const COST_ICON_GAP := 2
 
 
+## Przycisk z ikoną 7×7 zamiast napisu, za nią koszt i ikona surowca (np. dwie strzałki Losuj i moneta),
+## całość na środku. `draw_icon` rysuje ikonę: dostaje lewy górny róg i kolor (przygaszony, gdy nieaktywny).
+## `short` (brakuje surowca) rysuje koszt w ACCENT, jak cost_button.
+static func icon_cost_button(ci: CanvasItem, r: Rect2, draw_icon: Callable, cost: int, res: int, age: int,
+		active: bool, disabled: bool, short: bool) -> void:
+	frame(ci, r, age, active, disabled)
+	var x := floorf(r.get_center().x - icon_cost_width(cost) / 2.0)
+	var dy := 1.0 if active else 0.0
+	var icon_y := floorf(r.get_center().y - PixelIcons.RES_SIZE / 2.0) + dy
+	draw_icon.call(Vector2(x, icon_y), Color(1, 1, 1, ICON_DISABLED_ALPHA) if disabled else Color.WHITE)
+	x += PixelIcons.RES_SIZE + COST_ICON_GAP + 1
+	var col: Color = Palette.WOOD[2] if disabled else Palette.INK
+	PixelFont.draw_text(ci, Vector2(x, floorf(r.get_center().y - PixelFont.LINE / 2.0) + dy), str(cost),
+			Palette.ACCENT if short else col)
+	x += PixelFont.text_width(str(cost)) + COST_ICON_GAP
+	PixelIcons.draw_resource(ci, Vector2(x, icon_y), res)
+
+
+## Szerokość treści icon_cost_button: ikona, odstęp, koszt, odstęp i ikona surowca.
+static func icon_cost_width(cost: int) -> int:
+	return PixelIcons.RES_SIZE + COST_ICON_GAP + 1 + cost_button_width("", cost)
+
+
 static func cost_button_width(label: String, cost: int) -> int:
 	var text := (label + " " if not label.is_empty() else "") + str(cost)
 	return PixelFont.text_width(text) + COST_ICON_GAP + PixelIcons.RES_SIZE
@@ -308,6 +331,19 @@ static func close_cross(ci: CanvasItem, r: Rect2) -> void:
 	for i in 7:
 		ci.draw_rect(Rect2(at + Vector2(i, i), Vector2.ONE), Palette.INK)
 		ci.draw_rect(Rect2(at + Vector2(6 - i, i), Vector2.ONE), Palette.INK)
+
+
+## Przycisk Zamknij kart budynków (#770): deski zbite na krzyż (PixelIcons.ACTION_CLOSE); wciśnięty pokazuje
+## `label` w dymku po lewej.
+static func close_icon_button(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool) -> void:
+	action_button(ci, r, PixelIcons.ACTION_CLOSE, label, age, active, false)
+
+
+## Mały kwadratowy przycisk z jednym znakiem (np. „?” na karcie budynku, #770); wciśnięty przesuwa znak o 1 px.
+static func glyph_button(ci: CanvasItem, r: Rect2, glyph: String, age: int, active: bool) -> void:
+	frame(ci, r, age, active)
+	PixelFont.draw_centered(ci, Rect2(r.position + (Vector2(0, 1) if active else Vector2.ZERO), r.size), glyph,
+			Palette.INK)
 
 
 ## Znaczek z wierszy pikseli („X” zapalony, np. ResearchPanel.CHECK_MARK) lewym górnym rogiem w `at`.

@@ -13,7 +13,7 @@ const ST := AttackPlan.Start
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 ## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#460: manewry 0..11).
-const MIGRATION := "res://supabase/migrations/20261202112000_mining.sql"
+const MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
 
 
 ## Zamek: donżon w pierścieniu palisady z bramą w dolnym boku. Zwraca [grid, keep, gate, ring].
@@ -350,7 +350,7 @@ func test_server_migration_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
 	var last := AttackPlan.MANOEUVRE_NAMES.size() - 1
-	assert_eq(last, M.MINE, "Podkop to ostatni manewr")
+	assert_true(last >= M.MINE and M.MINE == 11, "Podkop ma numer 11 w zakresie serwera")
 	assert_true(sql.contains("private.json_int(e -> 'manoeuvre', 0, %d) is not null" % last), "zakres w check_plan")
 	assert_true(sql.contains("m := private.json_int(e -> 'manoeuvre', 0, %d);" % last), "zakres w plan_techs_problem")
 	assert_true(sql.contains("MANOEUVRE_AGE = %s" % str(AttackPlan.MANOEUVRE_AGE)), "epoki w komentarzu")

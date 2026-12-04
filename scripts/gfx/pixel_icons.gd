@@ -205,12 +205,19 @@ const BATTLE: Array = [
 ## Planuj (tarcza z mieczem za nią, jak w okienkach bitwy), Wróć (strzała łucznicza grotem w lewo: stalowy grot,
 ## jasne drzewce w obrysie, czerwone lotki), Kampania (zwój mapy z rolkami po bokach: zielone pola,
 ## niebieska rzeka i czerwony krzyżyk celu), Statystyki Dworu (#564: trzy słupki wykresu na drewnianej podstawie,
-## niebieski, zielony i złoty, rosnące w prawo).
+## niebieski, zielony i złoty, rosnące w prawo), Ulepsz na karcie budynku (#770: złota strzała nad kamiennym
+## blokiem muru, czyli rozbudowa), Rozbierz (#770: kilof po skosie, stalowy łuk głowy na drewnianym trzonku)
+## i Generałowie na karcie Dworu (#770: złota buława hetmańska z żebrami i czerwonym klejnotem; hełm to Wojsko),
+## Zamknij na kartach budynków (#770: dwie jasne, heblowane deski zbite na krzyż żelaznym gwoździem, „zabite deskami”).
 const ACTION_SCOUT := 0
 const ACTION_PLAN := 1
 const ACTION_BACK := 2
 const ACTION_MAP := 3
 const ACTION_STATS := 4
+const ACTION_UPGRADE := 5
+const ACTION_DEMOLISH := 6
+const ACTION_GENERALS := 7
+const ACTION_CLOSE := 8
 const ACTION: Array = [
 	["............", "............", "...xxxxxx...", ".xxiLLLLixx.", "xiiLSSSSsiix", "xiLSSxxSSsix",
 	 "xiLSSxiSSsix", "xiisSSSSsiix", ".xxisssssxx.", "...xxxxxx...", "............", "............"],
@@ -222,6 +229,14 @@ const ACTION: Array = [
 	 "kTyTTLaTayTk", "kTyTLTTaTyTk", "kTyLTTaTayTk", "kTykkkkkkyTk", ".kk......kk.", "............"],
 	["............", ".........xx.", "........xTtx", "........xTtx", ".....xx.xTtx", "....xgGxxTtx",
 	 "....xgGxxTtx", ".xx.xgGxxTtx", "xLSxxgGxxTtx", "xLSxxgGxxTtx", "xwwwwwwwwwwx", "xxxxxxxxxxxx"],
+	[".....xx.....", "....xTtx....", "...xTTtyx...", "..xTTTttyx..", ".xyyyTtyyyx.", "..xxxTtxxx..",
+	 "....xTyx....", ".xxxxxxxxxx.", "xfffffffffex", "xEEEExEEEEex", "xEExEEEEEeex", ".xxxxxxxxxx."],
+	["....xx......", "...xffx.....", "...xEEfx....", "..xexxEfx...", "...x.xlEfx..", "....xwlxEfx.",
+	 "...xwlx.xEfx", "..xwlx..xEEx", ".xwlx..xexx.", "xmwx....x...", "xkmx........", ".xx........."],
+	[".....xx.....", "....xiTx....", "...xxTtxx...", "..xTyTtyyx..", ".xTTyTtyTyx.", ".xTTyaatTyx.",
+	 ".xTTyaatTyx.", "..xTyTtyyx..", "...xxTyxx...", "....xwmx....", "....xlmx....", "....xkkx...."],
+	[".xx......xx.", "xtyx....xTtx", "xTtyx..xTtyx", ".xTyyxxTyyx.", "..xTtyTtyx..", "...xTfEyx...",
+	 "...xTEeyx...", "..xTtyTtyx..", ".xTyyxxTyyx.", "xTtyx..xTtyx", ".xxx....xxx.", "............"],
 ]
 
 ## Ikony 12×12 Ustawień (#673), w stylu HUD_MENU (róg z obrysem SHADOW, żeby odcinał się od drewna), w kolejności SETTINGS_*: dźwięk wł. (róg z falami), dźwięk
@@ -323,6 +338,9 @@ static var _unit_atlas: ImageTexture
 ## i usypany u dołu, strużka w szyjce.
 const HOURGLASS: Array = [["kwwwwwk", ".kTTTk.", "..kTk..", "...T...", "..kLk..", ".kLTLk.", "kwwwwwk"]]
 static var _hourglass_atlas: ImageTexture
+## Dwie strzałki 7×7 w przeciwne strony (Losuj w Wyprawie): górna w prawo, dolna w lewo, w kolorze napisów (INK).
+const REFRESH: Array = [["....i..", "iiiiii.", "....i..", ".......", "..i....", ".iiiiii", "..i...."]]
+static var _refresh_atlas: ImageTexture
 ## Kłódka 7×7 (#673): zablokowany budynek w panelu budowy, stan nie tylko kolorem. Żelazny kabłąk, mosiężny korpus.
 const LOCK: Array = [["..xxx..", ".xE.ex.", ".xE.ex.", "xxxxxxx", "xTTTtyx", "xTtxtyx", "xxxxxxx"]]
 static var _lock_atlas: ImageTexture
@@ -560,6 +578,14 @@ static func draw_hourglass(ci: CanvasItem, pos: Vector2) -> void:
 		_hourglass_atlas = ImageTexture.create_from_image(make_atlas(HOURGLASS, RES_SIZE))
 	ci.draw_texture_rect_region(_hourglass_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
 			Rect2(0, 0, RES_SIZE, RES_SIZE))
+
+
+## Rysuje dwie strzałki Losuj (REFRESH, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
+static func draw_refresh(ci: CanvasItem, pos: Vector2, modulate: Color = Color.WHITE) -> void:
+	if _refresh_atlas == null:
+		_refresh_atlas = ImageTexture.create_from_image(make_atlas(REFRESH, RES_SIZE))
+	ci.draw_texture_rect_region(_refresh_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
+			Rect2(0, 0, RES_SIZE, RES_SIZE), modulate)
 
 
 ## Rysuje kłódkę (LOCK, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.

@@ -160,10 +160,10 @@ func test_quick_only_online_outside_tutorial_and_replay() -> bool:
 func test_general_portrait_under_speed() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	var tempo := Hud.target_rect(T.SPEED, VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false,
-			false, true, false, true)
+			false, true, false, false, true)
 	var portrait := Hud.battle_portrait_rect(b.y)
 	var skip := Hud.target_rect(T.SKIP, VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false,
-			false, true, false, true)
+			false, true, false, false, true)
 	assert_eq(portrait.size, GeneralCard.MEDAL, "medalion generała")
 	assert_true(portrait.position.y >= tempo.end.y, "portret pod Tempem")
 	assert_eq(portrait.end.x, b.y, "przy prawej krawędzi treści")
@@ -171,9 +171,9 @@ func test_general_portrait_under_speed() -> bool:
 	assert_true(skip.position.y >= portrait.end.y, "Pomiń pod portretem")
 	assert_true(skip.end.y < VIEW.y - Hud.BAR_H, "Pomiń nad dolnym paskiem")
 	assert_eq(Hud.target_at(skip.get_center(), VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false,
-			false, true, false, true), T.SKIP, "dotknięcie trafia w Pomiń pod portretem")
+			false, true, false, false, true), T.SKIP, "dotknięcie trafia w Pomiń pod portretem")
 	assert_eq(Hud.target_at(portrait.get_center(), VIEW, b.x, b.y, false, false, false, true, false, false, false, false,
-			false, false, true, false, true), T.NONE, "portret bez dotyku")
+			false, false, true, false, false, true), T.NONE, "portret bez dotyku")
 	assert_eq(Hud.target_rect(T.SKIP, VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false, false,
 			true), Hud.mode_column_rect(b.y, 1), "bez generała Pomiń jak dotąd")
 	var hud := Hud.new()

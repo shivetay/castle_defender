@@ -58,7 +58,7 @@ static func has_own_art(kind: int) -> bool:
 			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
-			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE]
+			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.NOTICE_BOARD]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -175,6 +175,9 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 				AgeIiBuildingArt.draw_mill(img, Ages.local_level(level))
 		BuildingTypes.Kind.MARKET:
 			MvpBuildingArt.draw_market(img, age_flag(age))
+		BuildingTypes.Kind.NOTICE_BOARD:
+			# epoka rysunku z poziomu z CastleView.display_level (epoka Dworu), #707
+			MvpBuildingArt.draw_notice_board(img, age)
 		BuildingTypes.Kind.CHAPEL:
 			# Kapliczka w epoce I, od poziomu 6 Kaplica (#391); w epoce III Kaplica z poziomu II.5 (z proporcem epoki II)
 			if age >= 1:
@@ -1279,7 +1282,8 @@ static func shadow_offset(kind: int) -> Vector2i:
 	if BuildingTypes.is_moat(kind):
 		return Vector2i.ZERO  # rów nie rzuca cienia (#35, #446)
 	if BuildingTypes.is_wall_line(kind) or kind in [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM,
-			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MARKET]:
+			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MARKET,
+			BuildingTypes.Kind.NOTICE_BOARD]:
 		return Vector2i(1, 1)
 	if BuildingTypes.is_tower(kind) or kind in [BuildingTypes.Kind.KEEP, BuildingTypes.Kind.WATCHTOWER,
 			BuildingTypes.Kind.SIGNAL_TOWER]:

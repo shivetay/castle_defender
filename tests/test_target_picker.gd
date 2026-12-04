@@ -205,13 +205,14 @@ func test_refresh_button_layout() -> bool:
 		assert_true(not r.intersects(b), "osobno od innych przycisków")
 	for open: bool in [false, true]:
 		assert_eq(TargetPicker.target_at(r.get_center(), VIEW, LEFT, RIGHT, open), T.REFRESH, "dotyk Nowe")
-	for n in [0, 5, 50]:
+	# dwie strzałki zamiast „Losuj”, za nimi cena i moneta
+	for n in [0, 5, 50, 500]:
 		var cost := TargetRefresh.cost_for(n)
-		var label := PixelUi.cost_button_label(TargetPicker.REFRESH_LABEL, cost, Hud.BUTTON_SIZE.x)
-		assert_true(PixelUi.cost_button_width(label, cost) + 4 <= Hud.BUTTON_SIZE.x,
+		assert_true(PixelUi.icon_cost_width(cost) + 4 <= Hud.BUTTON_SIZE.x,
 				"„%s” z monetą mieści się" % TargetPicker.refresh_label(cost))
-	assert_eq(PixelUi.cost_button_label(TargetPicker.REFRESH_LABEL, TargetRefresh.cost_for(0), Hud.BUTTON_SIZE.x),
-			TargetPicker.REFRESH_LABEL, "pierwsze losowanie z napisem")
+	assert_eq(PixelIcons.REFRESH[0].size(), PixelIcons.RES_SIZE, "strzałki 7 wierszy")
+	for row: String in PixelIcons.REFRESH[0]:
+		assert_eq(row.length(), PixelIcons.RES_SIZE, "7 pikseli w wierszu")
 	return true
 
 
@@ -265,7 +266,7 @@ func test_refresh_flow() -> bool:
 ## Ikony przycisków akcji (#673): Zwiad, Planuj, Wróć i Kampania mają ikony 12×12 z LEGEND i mieszczą się
 ## w przycisku z ramką; nazwa w dymku.
 func test_action_icons() -> bool:
-	assert_eq(PixelIcons.ACTION.size(), 5, "pięć ikon akcji")
+	assert_eq(PixelIcons.ACTION.size(), 9, "dziewięć ikon akcji")
 	for icon: Array in PixelIcons.ACTION:
 		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
 		for row: String in icon:
@@ -276,4 +277,19 @@ func test_action_icons() -> bool:
 	var at := PixelUi.icon_pos(r, PixelIcons.HUD_MENU_SIZE)
 	assert_true(r.grow(-2).encloses(Rect2(at, Vector2.ONE * PixelIcons.HUD_MENU_SIZE)), "ikona w ramce")
 	assert_eq(BotPicker.TITLE, TargetPicker.BOTS_LABEL, "wstęga listy jak przycisk")
+	return true
+
+
+## Długość zwiadu to 1, 2 i 3 klepsydry zamiast minut: mieszczą się w przycisku z ramką, bez nakładania.
+func test_scout_time_hourglasses() -> bool:
+	var r := TargetPicker.scout_time_rect(VIEW, LEFT)
+	for d in ScoutConfig.duration_count():
+		for active: bool in [false, true]:
+			var pos := TargetPicker.hourglass_positions(r, d, active)
+			assert_eq(pos.size(), d + 1, "klepsydry: %d" % (d + 1))
+			for i in pos.size():
+				var icon := Rect2(pos[i], Vector2.ONE * PixelIcons.RES_SIZE)
+				assert_true(r.grow(-2).encloses(icon), "klepsydra w ramce")
+				if i > 0:
+					assert_true(pos[i].x >= pos[i - 1].x + PixelIcons.RES_SIZE + 1, "bez nakładania")
 	return true

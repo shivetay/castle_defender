@@ -315,6 +315,55 @@ static func draw_market(img: Image, accent: Color = Palette.ACCENT) -> void:
 	PixelCanvas.pennant(img, Vector2i(27, 17), accent)
 
 
+## Tablica (2×2, #707, ADR 0085) frontem na południe: deska ogłoszeń na dwóch słupkach pod daszkiem, z przypiętymi
+## kartkami. Epoka zamku (`age`, 0–3) zmienia daszek (strzecha, gont, dachówka, łupek) i podstawę: w epoce I słupki
+## wbite w ziemię, od epoki II kamienny cokół. Bez kolorów proporców (BuildingTextures.find_flags), więc nic nie łopocze.
+static func draw_notice_board(img: Image, age: int = 0) -> void:
+	var roofs: Array = [Palette.ROOF_THATCH, Palette.ROOF_SHINGLE, Palette.ROOF_TILE_DARK, Palette.ROOF_SLATE]
+	var plinths: Array = [Palette.TIMBER, Palette.STONE_DARK, Palette.LIMESTONE_DARK, Palette.STONE_COLD]
+	var a := clampi(age, 0, roofs.size() - 1)
+	var roof: Array = roofs[a]
+	var plinth: Array = plinths[a]
+	# podstawa: kołki w ziemi albo kamienny cokół na całą szerokość
+	if a == 0:
+		for x: int in [2, 12]:
+			PixelCanvas.rect(img, Rect2i(x, 14, 2, 1), Palette.TIMBER[0])
+	else:
+		PixelCanvas.rect(img, Rect2i(1, 13, 14, 2), plinth[1] as Color)
+		PixelCanvas.rect(img, Rect2i(1, 13, 14, 1), plinth[2] as Color)
+		for x in range(2, 14, 4):
+			PixelCanvas.px(img, x, 14, plinth[0] as Color)
+	# słupki
+	for x: int in [2, 12]:
+		PixelCanvas.rect(img, Rect2i(x, 3, 2, 11), Palette.TIMBER[1])
+		PixelCanvas.rect(img, Rect2i(x, 3, 1, 11), Palette.TIMBER[2])
+	# deska z poziomymi klepkami w ramie
+	var board := Rect2i(1, 5, 14, 7)
+	PixelCanvas.rect(img, board, Palette.TIMBER[2])
+	for y in range(board.position.y + 2, board.end.y, 2):
+		PixelCanvas.rect(img, Rect2i(board.position.x, y, board.size.x, 1), Palette.TIMBER[1])
+	PixelCanvas.frame(img, board, Palette.TIMBER[0])
+	# kartki z jasnego pergaminu, każda innej wielkości i wysokości; pinezki po przekątnej, żeby deska nie
+	# wyglądała jak twarz (dwie pinezki w jednym rzędzie czytały się jak oczy)
+	var notes: Array[Rect2i] = [Rect2i(3, 6, 4, 5), Rect2i(8, 7, 3, 3), Rect2i(12, 8, 2, 3)]
+	var pins: Array[Vector2i] = [Vector2i(4, 6), Vector2i(9, 7), Vector2i(12, 8)]
+	for i in notes.size():
+		var n := notes[i]
+		PixelCanvas.rect(img, n, Palette.ROOF_MANOR[3])
+		PixelCanvas.rect(img, Rect2i(n.position.x, n.end.y - 1, n.size.x, 1), Palette.ROOF_MANOR[2])
+		# linijki pisma co drugi wiersz
+		for y in range(n.position.y + 2, n.end.y - 1, 2):
+			PixelCanvas.rect(img, Rect2i(n.position.x + 1, y, maxi(1, n.size.x - 2), 1), Palette.ROOF_MANOR[1])
+		PixelCanvas.px(img, pins[i].x, pins[i].y, Palette.AWNING[1] if i != 1 else Palette.AWNING[3])
+	# daszek dwuspadowy w rzucie z ukosa: grzbiet jasny, okap ciemny, wysunięty poza słupki
+	PixelCanvas.rect(img, Rect2i(0, 1, 16, 4), roof[1] as Color)
+	PixelCanvas.rect(img, Rect2i(1, 0, 14, 1), roof[3] as Color)
+	PixelCanvas.rect(img, Rect2i(0, 1, 16, 1), roof[2] as Color)
+	PixelCanvas.rect(img, Rect2i(0, 4, 16, 1), roof[0] as Color)
+	for x in range(1, 16, 3):
+		PixelCanvas.px(img, x, 2 + x % 2, roof[0] as Color)
+
+
 ## Stragan w rzucie z ukosa, frontem na południe: markiza z zakładkami i falbaną w ząbki od dołu, dwa słupki, w głębi
 ## półka z towarem, z przodu lada z ciemnego drewna. `variant` wybiera markizę i towar: 0 czerwona z jabłkami i chlebem,
 ## 1 ochrowa ze skórami i zbożem, 2 szaroniebieska z rybami i dzbanami.

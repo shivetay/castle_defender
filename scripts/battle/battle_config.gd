@@ -299,6 +299,14 @@ const TOWER_GUN_SUPPLY_KINDS: Array[int] = [BuildingTypes.Kind.POWDER_HOUSE]
 const TOWER_GUN_PRIORITY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
 		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
 		UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.WAR_WAGON]
+## Na machiny (#692, ADR 0087): oddziały, na które poluje konnica z tym manewrem albo zadaniem, czyli lista działa
+## w baszcie bez Wieży oblężniczej (decyzja właścicielki: konnica nie bije wieży).
+const HUNT_TARGETS: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
+		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
+		UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.WAR_WAGON]
+## Ile najbliższych celów danej grupy (machiny, reszta wrogów) polowanie sprawdza drogą, zanim uzna, że nie dojedzie:
+## granica kosztu A* na telefonie i w weryfikatorze.
+const HUNT_PATH_CHECKS := 6
 
 ## Wieża oblężnicza (#105 PR (c), ADR 0046): bez ataku jedzie pod najbliższy odcinek muru (albo wskazany w rozkazie)
 ## i tam stoi, przyjmując ostrzał. W obronie stoi. Jeździ drogami Tarana: nie przejedzie fosy wodnej (ADR 0049).

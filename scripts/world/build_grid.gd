@@ -444,6 +444,38 @@ func place_market() -> bool:
 	return spot.has_area() and place(spot, BuildingTypes.Kind.MARKET) != 0
 
 
+## Id Tablicy (#707) albo 0, gdy jej nie ma.
+func notice_board_id() -> int:
+	for id: int in kinds:
+		if kinds[id] == BuildingTypes.Kind.NOTICE_BOARD:
+			return id
+	return 0
+
+
+## Miejsce na Tablicę (#707, ADR 0085): jak market_spot, ale 2×2. Najbliższy wolny prostokąt wokół Dworu
+## (albo środka mapy) z kratką wolnego pola dookoła, a gdy takiego nie ma, najbliższy wolny bez odstępu.
+## Ta sama kolejność pierścieni w nowej grze i w starym zapisie, więc ten sam zamek dostaje to samo miejsce.
+func notice_board_spot(max_ring: int) -> Rect2i:
+	var id := manor_id()
+	var kind := BuildingTypes.Kind.NOTICE_BOARD
+	var around := Rect2i(terrain.center(), Vector2i.ONE) if id == 0 else buildings[id]
+	var spot := _clear_spot_around(around, kind, max_ring)
+	if spot.has_area():
+		return spot
+	if id == 0:
+		return spot_near(terrain.center(), kind, max_ring)
+	return spot_around(around, kind, max_ring)
+
+
+## Stawia brakującą Tablicę (#707) na notice_board_spot: w nowej grze po Targu, w starym zapisie przy wczytaniu
+## i po zwolnieniu miejsca. `true`, gdy Tablica stoi (także gdy stała już wcześniej).
+func place_notice_board() -> bool:
+	if notice_board_id() != 0:
+		return true
+	var spot := notice_board_spot(terrain.size)
+	return spot.has_area() and place(spot, BuildingTypes.Kind.NOTICE_BOARD) != 0
+
+
 ## Czy w pasie 1 kratki wokół `r` nie stoi żaden budynek.
 func _clear_around(r: Rect2i) -> bool:
 	var g := r.grow(1)

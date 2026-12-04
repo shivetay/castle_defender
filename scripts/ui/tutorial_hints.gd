@@ -21,7 +21,6 @@ enum Step {
 	HUD_DONE,
 	HUD_ARMY,
 	CARD_CLOSE,
-	CARD_RECRUIT,
 	RECRUIT_TILE,
 	RECRUIT_TRAIN,
 	RECRUIT_CLOSE,
@@ -65,9 +64,8 @@ class Ui:
 	var selected_kind := 0
 	## Otwarty podgląd budowy z Buduj (#509).
 	var preview_open := false
-	## Karta budynku i czy ma przycisk Szkol (budynek rekrutacji).
+	## Otwarta karta budynku (od #770 bez Szkol: wskazanie prowadzi przez Zamknij do Wojska).
 	var card_open := false
-	var card_recruit := false
 	## Ekran Wojsko: jednostki w bieżącym trybie i wybrana.
 	var recruit_units: Array[int] = []
 	var recruit_selected := -1
@@ -132,7 +130,7 @@ static func _army_step(ui: Ui) -> int:
 		if need <= 0:
 			return Step.NONE
 		if not ui.recruit_units.has(PEASANT):
-			# Wojsko z karty budynku bez Chłopa (np. Strzelnica): Zamknij i dalej przez Wojsko w HUD
+			# Wojsko bez Chłopa (inny tryb ekranu): Zamknij i dalej przez Wojsko w HUD
 			return Step.RECRUIT_CLOSE
 		return Step.RECRUIT_TRAIN if ui.recruit_selected == PEASANT else Step.RECRUIT_TILE
 	if ui.build_open:
@@ -142,7 +140,7 @@ static func _army_step(ui: Ui) -> int:
 	if need <= 0:
 		return Step.WAIT_TRAIN
 	if ui.card_open:
-		return Step.CARD_RECRUIT if ui.card_recruit else Step.CARD_CLOSE
+		return Step.CARD_CLOSE
 	return Step.HUD_ARMY
 
 
@@ -155,7 +153,7 @@ static func missing(ui: Ui) -> int:
 ## Gdzie leży element kroku.
 static func where(s: int) -> int:
 	match s:
-		Step.HUD_BUILD, Step.HUD_DONE, Step.HUD_ARMY, Step.CARD_CLOSE, Step.CARD_RECRUIT, Step.HUD_CONFIRM:
+		Step.HUD_BUILD, Step.HUD_DONE, Step.HUD_ARMY, Step.CARD_CLOSE, Step.HUD_CONFIRM:
 			return Where.HUD
 		Step.BUILD_TAB, Step.BUILD_TILE, Step.BUILD_PLACE:
 			return Where.BUILD_PANEL
@@ -177,8 +175,6 @@ static func hud_target(s: int) -> int:
 			return Hud.Target.ARMY
 		Step.CARD_CLOSE:
 			return Hud.Target.CARD + Hud.CardButton.CLOSE
-		Step.CARD_RECRUIT:
-			return Hud.Target.CARD + Hud.CardButton.RECRUIT
 	return Hud.Target.NONE
 
 
