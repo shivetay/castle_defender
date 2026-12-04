@@ -6,8 +6,8 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
-## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
-const UNITS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
+## Najnowsze tabele jednostek (#622: Pikinier i Hakownik, ADR 0072).
+const UNITS_MIGRATION := "res://supabase/migrations/20261204150000_pikeman_arquebusier.sql"
 ## Najnowsza wersja `private.consumption_max` (#621: topory, piki i kule).
 const MILL_MIGRATION := "res://supabase/migrations/20261204120000_forge_age_four.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #444 z Basztą okrągłą).
