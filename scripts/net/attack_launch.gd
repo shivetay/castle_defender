@@ -15,6 +15,8 @@ extends RefCounted
 ## `doctrine`: numer CastleDoctrine.Doctrine albo -1).
 ## Wersja symulacji (#354, ADR 0008): żądanie niesie `sim_version` z project.godot, a worker weryfikacji
 ## liczy atak packiem tej wersji. Wersję bez packa serwer odrzuca kodem `unsupported_version`.
+## Strona startu (#601, ADR 0084): żądanie niesie `side` tylko po wyborze strony innej niż domyślna; serwer przyjmuje
+## tylko stronę odsłoniętą zwiadem (inaczej `side_hidden`) i oddaje zapisaną stronę w odpowiedzi (`side` albo null).
 
 const PATH := "/functions/v1/launch_attack"
 
@@ -24,6 +26,8 @@ static func request(attack_id: String, plan: AttackPlan, general: int = -1) -> D
 			"sim_version": VerifyJob.project_sim_version()}
 	if general >= 0 and general < Generals.count():
 		d["general"] = general
+	if plan != null:
+		plan.put_side(d)  # strona startu (#601) tylko po wyborze innej niż domyślna
 	return d
 
 

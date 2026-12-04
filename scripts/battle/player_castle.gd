@@ -26,6 +26,9 @@ var map_seed := 0
 var battle_seed := 0
 ## Co odsłonił zwiad (#28, z serwera); plan pokazuje tylko to, resztę zamku zakrywa mgła (#355).
 var intel := ScoutIntel.new()
+## Prostokąt zabudowy z zarysu w `start_attack` (cały zamek z chwili startu, jak `castle_rects` kopii na serwerze):
+## jego przekątne dzielą strony odsłonięte zwiadem (#601, AttackSide.revealed).
+var castle_box := Rect2i()
 ## Zamek-cel dla planu i bitwy: siatka, donżon jako cel, wejście z drogi i załoga obrońcy.
 var target: BotCastle
 ## Ustawienia obrony i badania obrońcy z kopii; null do zatwierdzenia planu (apply_launch, #28).
@@ -95,7 +98,15 @@ static func from_start(start: Dictionary, sent_army: Array, now_s: int, age: int
 	if raw is Array:
 		footprint.assign(raw as Array)
 	pc.target = fog_target(pc.map_seed, footprint, keep as Rect2i, pc.intel)
+	for r in footprint:
+		pc.castle_box = r if not pc.castle_box.has_area() else pc.castle_box.merge(r)
 	return pc if pc.target != null else null
+
+
+## Strony startu do wyboru w planie (#601, ADR 0084): domyślna (z drogi) i odsłonięte przez zwiad z `start_attack`
+## (ten sam raport, który serwer sprawdza w `launch_attack`), tylko z lądem na krawędzi.
+func sides() -> Array[int]:
+	return AttackSide.available(target.grid.terrain, AttackSide.revealed(castle_box, intel.region))
 
 
 ## Zamek-cel planu przed zatwierdzeniem (#28): teren z `map_seed`, zarys budynków jako zaślepki
@@ -127,13 +138,15 @@ func is_launched() -> bool:
 
 ## Pełne kopie zamku i obrony z `launch_attack` (#28, AttackLaunch.parse_response): siatka planu
 ## zmienia się na prawdziwy zamek (ten sam teren, więc cele i trasy planu zostają), a bitwa ma
-## załogę, zadania, pułapki i badania obrońcy oraz plan i badania atakującego zapisane na serwerze (#29).
+## załogę, zadania, pułapki i badania obrońcy oraz plan i badania atakującego zapisane na serwerze (#29), a armia
+## wchodzi ze strony zapisanej przy planie (`side`, #601).
 ## False, gdy kopia jest nieczytelna, bez donżonu albo bez poprawnego planu dla armii ze startu.
 func apply_launch(launch: Dictionary) -> bool:
 	var castle: Variant = launch.get("castle")
 	if not castle is Dictionary or str(launch.get("id", attack_id)) != attack_id:
 		return false
-	var server_plan := AttackPlan.from_server(launch.get("plan"), AttackPlan.plan_squads(army.size(), waves))
+	var server_plan := AttackPlan.from_server(launch.get("plan"), AttackPlan.plan_squads(army.size(), waves),
+			launch.get("side"))
 	if server_plan == null:
 		return false
 	var techs := AttackLaunch.parse_techs(launch.get("techs"))
@@ -169,7 +182,8 @@ func apply_launch(launch: Dictionary) -> bool:
 	t.index = -1
 	t.grid = state.grid
 	t.objective = state.grid.keep_id()
-	t.spawn = BotCastle.edge_road(state.grid.terrain)
+	# strona startu zapisana na serwerze (#601): bez niej droga wejścia jak dotąd
+	t.spawn = AttackSide.start_cell(state.grid.terrain, server_plan.side)
 	t.defenders = state.recruitment.defense_squads()
 	target = t
 	return true
