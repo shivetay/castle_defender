@@ -27,6 +27,7 @@
 | A8 | Kusza z korbą | III | budynek Warsztat kuszniczy (#465), jednostka Kusznik | A2 |
 | A9 | Machiny przeciwwagowe | III | jednostki Mangonela i Trebusz ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]), manewr Wybicie wyłomu ([[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | A6 |
 | A10 | Wieże oblężnicze | III | jednostka i manewr Wieża oblężnicza ([[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | A5 |
+| A64 | Łowcy machin | II | manewr konnicy Na machiny (#692, [[ADR/0084-konnica-na-machiny\|ADR 0084]]) | A7 |
 | A11 | Pozorowany odwrót | III | manewr Fałszywy atak | A7 |
 | A23 | Halabarda | III | jednostka Halabardnik | A8 |
 | A12 | ★ Proch strzelniczy | III | warunek przejścia III → IV, odblokowuje broń palną | A9 |
@@ -98,6 +99,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O3 | Fosa z kolcami | I | sucha fosa rani wrogów | O2 |
 | O4 | Częstokół | II | budynek Częstokół | O3 |
 | O5 | Hurdycje | II | drewniane ganki: obrońca na stanowisku (mur, wieża, Kopiec, donżon) −10% obrażeń od strzał (60% → 54%, #442) | O1 |
+| O30 | Wycieczki na machiny | II | zadanie konnicy Na machiny (#692, [[ADR/0084-konnica-na-machiny\|ADR 0084]]) | O1 |
 | O6 | Blanki i krenelaż | III | obrońca na stanowisku −25% obrażeń od strzał; mnoży się po O5 (60% → 45%, z O5 40%, #442; Mur kurtynowy jest od poziomu 11 bez technologii, [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11\|ADR 0026]]) | G6 |
 | O7 | Brona i most zwodzony | III | Brama z broną: po wyłamaniu opada brona (+50% HP), raz ([[ADR/0057-brona-opada-po-wylamaniu-bramy\|ADR 0057]]) | O6 |
 | O8 | Baszta okrągła | III | budynek Baszta okrągła (#444): odporniejsza, najpierw bije wroga pod murem | O6 |
