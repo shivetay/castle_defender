@@ -204,11 +204,13 @@ const BATTLE: Array = [
 ## Ikony 12×12 przycisków akcji (#673), w stylu HUD_MENU, zamiast napisu na przycisku 48×16: Zwiad (oko),
 ## Planuj (tarcza z mieczem za nią, jak w okienkach bitwy), Wróć (strzała łucznicza grotem w lewo: stalowy grot,
 ## jasne drzewce w obrysie, czerwone lotki), Kampania (zwój mapy z rolkami po bokach: zielone pola,
-## niebieska rzeka i czerwony krzyżyk celu).
+## niebieska rzeka i czerwony krzyżyk celu), Statystyki Dworu (#564: trzy słupki wykresu na drewnianej podstawie,
+## niebieski, zielony i złoty, rosnące w prawo).
 const ACTION_SCOUT := 0
 const ACTION_PLAN := 1
 const ACTION_BACK := 2
 const ACTION_MAP := 3
+const ACTION_STATS := 4
 const ACTION: Array = [
 	["............", "............", "...xxxxxx...", ".xxiLLLLixx.", "xiiLSSSSsiix", "xiLSSxxSSsix",
 	 "xiLSSxiSSsix", "xiisSSSSsiix", ".xxisssssxx.", "...xxxxxx...", "............", "............"],
@@ -218,6 +220,8 @@ const ACTION: Array = [
 	 "xEeeettttaax", ".xEeexxxxaax", "..xex....xx.", "...x........", "............", "............"],
 	["............", ".kk......kk.", "kTykkkkkkyTk", "kTyGGTTTLyTk", "kTyGgTTLTyTk", "kTyTTTLTTyTk",
 	 "kTyTTLaTayTk", "kTyTLTTaTyTk", "kTyLTTaTayTk", "kTykkkkkkyTk", ".kk......kk.", "............"],
+	["............", ".........xx.", "........xTtx", "........xTtx", ".....xx.xTtx", "....xgGxxTtx",
+	 "....xgGxxTtx", ".xx.xgGxxTtx", "xLSxxgGxxTtx", "xLSxxgGxxTtx", "xwwwwwwwwwwx", "xxxxxxxxxxxx"],
 ]
 
 ## Ikony 12×12 Ustawień (#673), w stylu HUD_MENU (róg z obrysem SHADOW, żeby odcinał się od drewna), w kolejności SETTINGS_*: dźwięk wł. (róg z falami), dźwięk
