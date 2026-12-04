@@ -524,6 +524,7 @@ func _ready() -> void:
 	generals_panel.recruit_requested.connect(_on_general_recruit)
 	generals_panel.promote_requested.connect(_on_general_promote)
 	generals_panel.perk_requested.connect(_on_general_perk)
+	generals_panel.shop_requested.connect(_on_shop_pressed)
 	stats_panel = StatsPanel.new()
 	stats_panel.visible = false
 	layer.add_child(stats_panel)

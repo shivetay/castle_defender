@@ -457,3 +457,84 @@ func test_panel_rows_show_name_and_spec() -> bool:
 		assert_true(portrait.end.y <= GeneralsPanel.ROW_Y + (k + 1) * GeneralsPanel.ROW_H, "portret w wierszu")
 		assert_true(not portrait.intersects(GeneralsPanel.row_button(view, k)), "portret nie pod przyciskiem")
 	return true
+
+
+## Panel na więcej rodzajów (#598): zakładki osiągniętych epok I, II, III…, otwarta zakładka epoki zamku,
+## a 4 wiersze (3 zwykłych i 1 ze sklepu) mieszczą się nad Zamknij w 320×180 dla epok I i III.
+func test_panel_tabs_fit_for_ages_i_and_iii() -> bool:
+	var view := Vector2(320, 180)
+	var gs := Generals.new()
+	for castle_age: int in [0, 2]:
+		var tabs := GeneralsPanel.tab_rects(view, castle_age)
+		assert_eq(tabs.size(), castle_age + 1, "zakładki epok do %d" % castle_age)
+		var p := GeneralsPanel.new()
+		p.open(gs, castle_age)
+		assert_eq(p.tab, GeneralsPanel.start_tab(castle_age), "otwiera się epoka zamku z generałami")
+		assert_true(not Generals.kinds_in_age(p.tab).is_empty(), "zakładka startowa nie jest pusta")
+		assert_true(PixelFont.text_width(GeneralsPanel.EMPTY_TAB) <= int(view.x) - 2 * GeneralsPanel.LEFT,
+				"napis pustej zakładki mieści się")
+		for a in tabs.size():
+			assert_true(tabs[a].size.x >= 12 and tabs[a].size.y >= 12, "zakładka %d co najmniej 12×12" % a)
+			assert_true(tabs[a].position.x >= Hud.CORNER_INSET and tabs[a].end.x <= view.x - Hud.CORNER_INSET,
+					"zakładka %d z dala od krawędzi" % a)
+			assert_true(tabs[a].position.y >= 32, "zakładka %d pod tytułem" % a)
+			assert_eq(p.target_at(tabs[a].get_center(), view), GeneralsPanel.Target.TAB + a, "dotyk zakładki %d" % a)
+			if a > 0:
+				assert_true(not tabs[a].intersects(tabs[a - 1]), "zakładki obok siebie")
+		p.activate(GeneralsPanel.Target.TAB)
+		assert_eq(p.tab, 0, "zakładka I")
+		p.free()
+	var close := GeneralsPanel.close_rect(view)
+	var bottom := Hud.backdrop_rect(view)
+	for i in 4:
+		var row := Rect2(Vector2(GeneralsPanel.LEFT, GeneralsPanel.ROW_Y + i * GeneralsPanel.ROW_H),
+				Vector2(view.x - 2 * GeneralsPanel.LEFT, GeneralsPanel.ROW_H))
+		var button := GeneralsPanel.row_button(view, i)
+		var portrait := GeneralsPanel.portrait_rect(i)
+		assert_true(row.encloses(button) and row.encloses(portrait), "wiersz %d mieści portret i przycisk" % i)
+		assert_true(row.position.y >= GeneralsPanel.TAB_Y + GeneralsPanel.TAB_H, "wiersz %d pod zakładkami" % i)
+		assert_true(bottom.encloses(row), "wiersz %d nad dolnym paskiem" % i)
+		assert_true(not button.intersects(close), "przycisk %d nie na Zamknij" % i)
+		assert_true(button.size.y >= 12, "przycisk %d co najmniej 12 px" % i)
+		assert_true(button.end.x <= view.x - Hud.CORNER_INSET, "przycisk %d z dala od krawędzi" % i)
+		var text := Rect2(Vector2(GeneralsPanel.text_left(), row.position.y),
+				Vector2(GeneralsPanel.text_w(view), 3 * PixelFont.LINE))
+		assert_true(not text.intersects(button) and not text.intersects(close), "tekst %d obok przycisków" % i)
+		assert_true(text.end.y <= row.end.y, "3 linie w wierszu %d" % i)
+	assert_true(bottom.encloses(close), "Zamknij nad dolnym paskiem")
+	return true
+
+
+## Wiersze zakładki (#598): rodzaje epoki, generał ze sklepu na końcu z przyciskiem Targ, pełny skład
+## daje „Limit 3/3”, a kropka na zakładce znaczy służącego generała z tej epoki.
+func test_panel_rows_shop_and_full_roster() -> bool:
+	assert_eq(Generals.SHOP.size(), Generals.count(), "znacznik sklepu dla każdego rodzaju")
+	assert_eq(Generals.KIND_AGE.size(), Generals.count(), "epoka dla każdego rodzaju")
+	var all: Array[int] = []
+	for a in 6:
+		var kinds := Generals.kinds_in_age(a)
+		assert_true(kinds.size() <= 4, "najwyżej 4 wiersze w epoce %d" % a)
+		var seen_shop := false
+		for k in kinds:
+			assert_eq(Generals.KIND_AGE[k], a, "rodzaj %d w swojej epoce" % k)
+			assert_true(not seen_shop or Generals.is_shop(k), "generał ze sklepu na końcu")
+			seen_shop = seen_shop or Generals.is_shop(k)
+		all.append_array(kinds)
+	assert_eq(all.size(), Generals.count(), "każdy rodzaj w jednej zakładce")
+	assert_eq(Generals.MESSAGES.size(), Generals.Result.size(), "komunikat dla każdego wyniku")
+	assert_eq(GeneralsPanel.button_label(null, true, 0), GeneralsPanel.SHOP_LABEL, "ze sklepu: Targ")
+	assert_eq(GeneralsPanel.button_label(null, true, Generals.MAX), GeneralsPanel.SHOP_LABEL, "Targ także przy 3/3")
+	assert_eq(GeneralsPanel.button_label(null, false, Generals.MAX), "Limit 3/3", "pełny skład")
+	assert_eq(GeneralsPanel.button_label(null, false, 1), "Werbuj %d Zł" % Generals.RECRUIT_GOLD, "werbunek")
+	var gs := Generals.new()
+	assert_true(not GeneralsPanel.tab_has_general(gs, 0), "bez generałów bez kropki")
+	for k in 3:
+		gs.roster.append(_general(k))
+	assert_true(GeneralsPanel.tab_has_general(gs, 0), "kropka w epoce I")
+	assert_true(not GeneralsPanel.tab_has_general(gs, 1), "bez kropki w epoce II")
+	assert_eq(GeneralsPanel.row_label(gs, G.CHIEF), GeneralsPanel.TRAIN_LABEL, "zwerbowany: Wyszkol")
+	for k in Generals.count():
+		assert_true(PixelFont.text_width(GeneralsPanel.row_label(gs, k)) <= int(GeneralsPanel.BUTTON_SIZE.x) - 4,
+				"napis przycisku %d mieści się" % k)
+	assert_true(PixelFont.text_width("Limit 3/3") <= int(GeneralsPanel.BUTTON_SIZE.x) - 4, "Limit mieści się")
+	return true
