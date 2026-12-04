@@ -10,13 +10,13 @@ set search_path = public, extensions;
 select plan(25);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 33, '33 rodzaje jednostek (Drab 31, od #625 Ogniomistrz 32)');
+select is(private.unit_count(), 36, '36 rodzajów jednostek (Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35)');
 select is(private.unit_carry(31), 5, 'Drab: udźwig 5');
 select is(private.unit_upkeep(31), 1, 'Drab: utrzymanie 1/h');
 select is(private.unit_class(31), 0, 'Drab: klasa lekka');
 select is(private.unit_res_cost(31), '{0, 0, 10, 0}'::bigint[], 'Drab: 10 żywności');
 select is(private.unit_goods_cost(31), '{"31": 1}'::jsonb, 'Drab: topór żelazny');
-select is(private.unit_goods_cost(33), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(36), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 31, '[3, "A52", 18]'::jsonb, 'Drab: epoka IV, A52, Koszary');
 select is(private.train_ms(31, 1), 25000::bigint, 'Drab: 25 s na poziomie 1');
 select is(private.train_ms(31, 20), 2083::bigint, 'Drab: 25 s / 12 na poziomie 20');
@@ -27,8 +27,8 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 31, 10]]}}',
   'siła obrony: 10 Drabów (14)');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 31, 10]]}}', '{"orders": [[1, 6, 0, 0, []]]}'), 150,
   'Drabi w garnizonie: 15 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 33, 10]]}}', null), 0,
-  'rodzaj 33 nie liczy się do siły');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 36, 10]]}}', null), 0,
+  'rodzaj 36 nie liczy się do siły');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$

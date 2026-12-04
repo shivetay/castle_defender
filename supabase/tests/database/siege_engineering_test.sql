@@ -11,7 +11,7 @@ set search_path = public, extensions;
 select plan(35);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 33, '33 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32)');
+select is(private.unit_count(), 36, '36 rodzajów jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35)');
 select is(array[private.unit_carry(20), private.unit_carry(21), private.unit_carry(22)], array[5, 5, 0],
   'udźwig: ludzie 5, Kot 0');
 select is(array[private.unit_upkeep(20), private.unit_upkeep(21), private.unit_upkeep(22)], array[1, 1, 4],
@@ -25,7 +25,7 @@ select is(private.unit_res_cost(22), '{50, 0, 0, 0}'::bigint[], 'Kot: 50 drewna'
 select is(private.unit_goods_cost(20), '{}'::jsonb, 'Cieśla bez towarów');
 select is(private.unit_goods_cost(21), '{}'::jsonb, 'Drabiniarz bez towarów');
 select is(private.unit_goods_cost(22), '{"9": 2}'::jsonb, 'Kot: 2 mokre skóry');
-select is(private.unit_goods_cost(33), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(36), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 20, '[0, "", 18]'::jsonb, 'Cieśla: epoka I, bez badań, Koszary');
 select is(private.unit_rules() -> 21, '[1, "A5", 18]'::jsonb, 'Drabiniarz: epoka II, A5, Koszary');
 select is(private.unit_rules() -> 22, '[1, "A6", 18]'::jsonb, 'Kot: epoka II, A6, Koszary');
@@ -40,8 +40,8 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 20, 10], [2,
     '{"orders": [[1, 6, 0, 0, []], [2, 6, 0, 0, []]]}'), 140, 'w garnizonie: Cieśla 6, Drabiniarz 8');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 22, 10]]}}',
     '{"orders": [[1, 6, 0, 0, []]]}'), 0, 'Kot nie walczy: siła 0, także w garnizonie');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 33, 10]]}}', null), 0,
-  'rodzaj 33 nie liczy się do siły');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 36, 10]]}}', null), 0,
+  'rodzaj 36 nie liczy się do siły');
 
 -- ---- reguły armii w zapisie ----
 -- Dwór na poziomie `p_manor` (1 = epoka I, 6 = epoka II z kluczowymi O1, G1 i A7) i Koszary 1.

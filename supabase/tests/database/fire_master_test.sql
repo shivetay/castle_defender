@@ -11,13 +11,13 @@ set search_path = public, extensions;
 select plan(26);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 33, '33 rodzaje jednostek (Ogniomistrz 32)');
+select is(private.unit_count(), 36, '36 rodzajów jednostek (Ogniomistrz 32, od #626 działa 33–35)');
 select is(private.unit_carry(32), 5, 'Ogniomistrz: udźwig 5');
 select is(private.unit_upkeep(32), 1, 'Ogniomistrz: utrzymanie 1/h');
 select is(private.unit_class(32), 4, 'Ogniomistrz: klasa specjalna');
 select is(private.unit_res_cost(32), '{0, 0, 15, 0}'::bigint[], 'Ogniomistrz: 15 żywności');
 select is(private.unit_goods_cost(32), '{"20": 2, "35": 2}'::jsonb, 'Ogniomistrz: 2 smoły i 2 prochu');
-select is(private.unit_goods_cost(33), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(36), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(30), '{"30": 1, "34": 10, "35": 2}'::jsonb, 'Hakownik dalej z prochem');
 select is(private.unit_goods_cost(31), '{"31": 1}'::jsonb, 'Drab bez zmian');
 select is(private.unit_rules() -> 32, '[3, "A54", 44]'::jsonb, 'Ogniomistrz: epoka IV, A54, Prochownia');
@@ -29,8 +29,8 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 32, 10]]}}',
   'siła obrony: 10 Ogniomistrzów (15)');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 32, 10]]}}', '{"orders": [[1, 6, 0, 0, []]]}'), 160,
   'Ogniomistrzowie w garnizonie: 16 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 33, 10]]}}', null), 0,
-  'rodzaj 33 nie liczy się do siły');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 36, 10]]}}', null), 0,
+  'rodzaj 36 nie liczy się do siły');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$
