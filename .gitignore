@@ -28,6 +28,10 @@ build/
 /tools/android/google_plugin/build/
 /tools/android/google_plugin/.gradle/
 /tools/android/google_plugin/local.properties
+# Wtyczka Android DunholdAds (#33): wynik budowy Gradle
+/tools/android/ads_plugin/build/
+/tools/android/ads_plugin/.gradle/
+/tools/android/ads_plugin/local.properties
 
 # Python
 __pycache__/
@@ -36,6 +40,8 @@ __pycache__/
 /config/supabase.json
 # Konfiguracja Firebase (#30, ADR 0012): z konsoli Firebase albo w CI z sekretu GOOGLE_SERVICES_JSON
 /config/google-services.json
+# Identyfikatory AdMob (#33, ADR 0073): lokalnie albo w CI ze zmiennych ADMOB_APP_ID i ADMOB_REWARDED_UNIT
+/config/admob.cfg
 
 # Packi weryfikacji (#305): budowane lokalnie albo w CI, nie trafiają do repo
 /server/verifier/packs/*.pck
