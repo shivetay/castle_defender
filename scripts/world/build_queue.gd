@@ -104,7 +104,7 @@ func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_
 	if check != Result.OK:
 		return check
 	var level := new_level(kind, age)
-	if BuildingTypes.is_wall(kind) and length > 1:
+	if BuildingTypes.has_segments(kind) and length > 1:
 		return _order_segment(grid, economy, c, kind, level, now_ms, length, vertical)
 	var cost := BuildConfig.new_cost(kind, level)
 	if not economy.spend(cost):
@@ -141,7 +141,7 @@ func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 		return Result.NEEDS_TECH
 	if is_full():
 		return Result.QUEUE_FULL
-	if BuildingTypes.is_wall(kind) and length > 1:
+	if BuildingTypes.has_segments(kind) and length > 1:
 		if grid.segment_cells(c, kind, length, vertical).is_empty():
 			blocking_trap = grid.segment_trap(c, length, vertical)
 			return Result.TRAP if blocking_trap >= 0 else Result.NO_PLACE
