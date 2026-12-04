@@ -6,6 +6,10 @@ extends RefCounted
 ## od poziomu 16, więc ma własny rysunek na każdym poziomie IV.1–IV.5 (bez przycięcia do III.5,
 ## BuildingArt.LAST_DRAWN_LEVEL). Rysunek dostaje poziom w epoce (1–5); stany zniszczeń dokłada BuildingArt.
 
+## Mur obniżony i pogrubiony (#613): grubość na ziemi jak mur kurtynowy (AgeIiiBuildingArt.WALL_T), żeby odcinek 16
+## łączył się bez szpar z murem 15, basztami i bramą.
+const WALL_T := AgeIiiBuildingArt.WALL_T
+
 ## Rodzaje, które rysują się tu na każdym poziomie (poziom w epoce 1–5).
 const KINDS: Array[int] = [BuildingTypes.Kind.GUNSMITH]
 
@@ -19,6 +23,56 @@ static func draw(img: Image, kind: int, level: int) -> void:
 	match kind:
 		BuildingTypes.Kind.GUNSMITH:
 			_draw_gunsmith(img, level)
+
+
+## Czy odcinek rodzaju `kind` na poziomie `level` (narastająco) to Mur obniżony i pogrubiony (Palisada od poziomu 16).
+static func draws_wall(kind: int, level: int) -> bool:
+	return kind == BuildingTypes.Kind.PALISADE and Ages.of_level(level) >= 3
+
+
+## Mur obniżony i pogrubiony (Palisada od poziomu 16, #613) z góry, w chłodnym kamieniu epoki IV: niski mur z lica 1 px
+## (mur kurtynowy ma 2 px), szeroka korona i kamienna skarpa u stóp z każdej strony. Poziomy w epoce: 1 mur ze skarpą,
+## 2 nasyp ziemny za skarpą od północy i zachodu, 3 otwory strzelnicze na koronie od strony światła, 4 ceglany pas
+## na koronie od strony cienia, 5 ganek pod łupkiem na koronie. Wyrwę rysuje sam odcinek.
+static func draw_lowered_wall(img: Image, level: int, mask: int, state: int) -> void:
+	var stone := BuildingArt.age_stone(3)
+	var f := BuildingArt.wall_shape(mask, WALL_T)
+	var cell := BuildingArt.CELL
+	for y in cell:
+		for x in cell:
+			if BuildingArt._on(f, x, y):
+				continue
+			if BuildingArt._on_line(f, mask, WALL_T, x, y - 1):
+				# niskie lico: jeden rząd ciosów w cieniu
+				PixelCanvas.px(img, x, y, stone[1] if (x + y) % 3 != 0 else stone[0])
+			elif BuildingArt._on_line(f, mask, WALL_T, x, y - 2) or BuildingArt._on_line(f, mask, WALL_T, x, y + 1) \
+					or BuildingArt._on_line(f, mask, WALL_T, x - 1, y) or BuildingArt._on_line(f, mask, WALL_T, x + 1, y):
+				# skarpa u stóp muru: pochyłe ciosy, ciemniejsze od cienia muru
+				PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, stone[0], stone[1]))
+			elif level >= 2 and (BuildingArt._on_line(f, mask, WALL_T, x, y + 2) or BuildingArt._on_line(f, mask, WALL_T, x + 2, y)):
+				PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[1], Palette.EARTH[0]))  # nasyp ziemny
+	var roof := BuildingArt.age_roof(3)
+	for y in cell:
+		for x in cell:
+			if not BuildingArt._on(f, x, y):
+				continue
+			var e := BuildingArt._edge(f, mask, WALL_T, x, y)
+			var col: Color
+			if e < 0:
+				col = stone[3]
+				if level >= 3 and (x + y) % 3 == 0:
+					col = Palette.BUILDING_OUTLINE  # otwór strzelniczy
+			elif e > 0:
+				col = stone[0]
+				if level >= 4:
+					col = Palette.BRICK[1] if (x + y) % 2 == 0 else Palette.BRICK[0]  # ceglany pas
+			else:
+				col = HouseKit.ashlar(x, y, stone, 613)
+				if level >= 5:
+					col = roof[2] if (x + y) % 2 == 0 else roof[1]
+			PixelCanvas.px(img, x, y, col)
+			if state == BuildingTypes.State.BREACHED and BuildingArt._breached(BuildingTypes.Kind.PALISADE, x, y):
+				AgeIiiBuildingArt._breach_pixel(img, x, y, stone)
 
 
 ## Hakownica z góry (6×2): długa lufa z ciemnej stali z hakiem u wylotu na drewnianym łożu.

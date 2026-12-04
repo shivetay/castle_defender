@@ -24,7 +24,7 @@ var _grounds: Dictionary[int, ImageTexture] = {}
 ## (poziom 16: układ III.5 w chłodnym kamieniu pod łupkiem, #667).
 static func art_level(level: int, kind: int = -1) -> int:
 	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
-	if AgeIvBuildingArt.draws(kind, lv):
+	if AgeIvBuildingArt.draws(kind, lv) or AgeIvBuildingArt.draws_wall(kind, lv):
 		return lv
 	# epoka IV (#667, ADR 0071): jeden rysunek na całą epokę, układ III.5 w materiałach epoki IV (Dwór ma własny)
 	if kind != BuildingTypes.Kind.MANOR and Ages.of_level(lv) >= 3:

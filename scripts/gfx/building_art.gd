@@ -100,6 +100,11 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	if level <= 0:
 		_draw_site(img, kind, mask)
 		return img
+	if AgeIvBuildingArt.draws_wall(kind, level):
+		# Mur obniżony i pogrubiony (#613): własny rysunek na każdym poziomie 16–20
+		AgeIvBuildingArt.draw_lowered_wall(img, Ages.local_level(level), mask, state)
+		_apply_state(img, kind, state, mask, level)
+		return img
 	if AgeIvBuildingArt.draws(kind, level):
 		# budowle epoki IV (#620): własny rysunek na każdym poziomie 16–20, bez przycięcia do III.5
 		AgeIvBuildingArt.draw(img, kind, Ages.local_level(level))
@@ -285,8 +290,11 @@ static func _edge(f: PackedByteArray, mask: int, t: int, x: int, y: int) -> int:
 	return 0
 
 
-## Grubość odcinka umocnienia na ziemi w pikselach. Mur kurtynowy (Palisada od poziomu 11) jest gruby jak wał.
+## Grubość odcinka umocnienia na ziemi w pikselach. Mur kurtynowy (Palisada od poziomu 11) jest gruby jak wał, a Mur
+## obniżony (od poziomu 16, #613) tak samo, jawnie, a nie przez rysunek epoki III.
 static func wall_thickness(kind: int, level: int = 0) -> int:
+	if AgeIvBuildingArt.draws_wall(kind, level):
+		return AgeIvBuildingArt.WALL_T
 	if kind == BuildingTypes.Kind.RAMPART or kind == BuildingTypes.Kind.PLATFORM or AgeIiiBuildingArt.draws(kind, level):
 		return AgeIiiBuildingArt.WALL_T
 	return 2
