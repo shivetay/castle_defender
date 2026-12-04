@@ -1,6 +1,6 @@
 -- Testy pakietów i skrócenia budowy w sklepie (#577, ADR 0053, migracja `*_shop_bundles_speedup.sql`), pgTAP.
--- Kryteria: CHECK pilnuje pól typu (pakiet: 4 ilości, co najmniej 2 > 0, złoto do 100, inne do 2000; skrócenie:
--- 5..240 minut i nie dłużej niż odnowienie); gracz widzi typ w katalogu i nie dotyka premii czasu budowy. Odbiór
+-- Kryteria: CHECK pilnuje pól typu (pakiet: 4 ilości, co najmniej 2 > 0, bez górnych granic od ADR 0073; skrócenie:
+-- od 5 minut i nie dłużej niż odnowienie); gracz widzi typ w katalogu i nie dotyka premii czasu budowy. Odbiór
 -- pakietu: magazyn wszystko albo nic (storage_full bez części nagrody), złoto w private.ruler_gold_left. Odbiór
 -- skrócenia: tylko przy zleceniu w kolejce (no_build), minuty czekają w private.castle_build_bonus, zapis zamku
 -- gracza dolicza je do kredytu czasu budowy i kasuje, a pierwszy zapis nowego zamku tylko kasuje.
@@ -9,6 +9,10 @@ create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
 select plan(31);
+
+-- grupa „Reklamy” z migracji `*_ad_rewards.sql` (#33) zmieniałaby liczniki tego testu
+delete from public.shop_offers;
+delete from public.shop_groups;
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000577f1'),  -- admin
@@ -63,21 +67,20 @@ select lives_ok($$
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, bundle, cooldown_minutes)
     values ((select id from ids where name = 'g'), 3, 'Jeden', 1, '{300, 0, 0, 0}', 60)$$, '23514', null,
   'pakiet z jednym surowcem odrzucony');
+-- ADR 0073 (#33): bez górnych granic pakietu; ujemna ilość nadal odrzucona
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, bundle, cooldown_minutes)
-    values ((select id from ids where name = 'g'), 3, 'Złoto', 1, '{300, 0, 0, 101}', 60)$$, '23514', null,
-  'złoto w pakiecie ponad 100 odrzucone');
-select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, bundle, cooldown_minutes)
-    values ((select id from ids where name = 'g'), 3, 'Drewno', 1, '{2001, 10, 0, 0}', 60)$$, '23514', null,
-  'drewno w pakiecie ponad 2000 odrzucone');
+    values ((select id from ids where name = 'g'), 3, 'Ujemny', 1, '{300, 0, 0, -1}', 60)$$, '23514', null,
+  'ujemna ilość w pakiecie odrzucona');
+select is((select count(*)::integer from pg_constraint where conname = 'shop_offers_reward'
+    and pg_get_constraintdef(oid) ~ 'bundle\[[0-9]\] <= '), 0, 'pakiet bez górnej granicy ilości');
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, bundle, cooldown_minutes)
     values ((select id from ids where name = 'g'), 3, 'Trzy', 1, '{10, 10, 10}', 60)$$, '23514', null,
   'pakiet bez 4 ilości odrzucony');
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, bundle, resource, amount, cooldown_minutes)
     values ((select id from ids where name = 'g'), 3, 'Mieszany', 1, '{10, 10, 0, 0}', 0, 10, 60)$$, '23514', null,
   'pakiet z surowcem pojedynczym odrzucony');
-select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, build_minutes, cooldown_minutes)
-    values ((select id from ids where name = 'g'), 3, 'Długo', 2, 241, 300)$$, '23514', null,
-  'skrócenie ponad 240 minut odrzucone');
+select is((select count(*)::integer from pg_constraint where conname = 'shop_offers_reward'
+    and pg_get_constraintdef(oid) like '%240%'), 0, 'skrócenie bez górnej granicy minut (ADR 0073)');
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, build_minutes, cooldown_minutes)
     values ((select id from ids where name = 'g'), 3, 'Krótko', 2, 4, 60)$$, '23514', null,
   'skrócenie poniżej 5 minut odrzucone');
