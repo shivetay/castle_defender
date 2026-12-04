@@ -189,6 +189,8 @@ Umocnienia: mnożnik z poziomu 15 (×720) plus połowa przyrostu krzywej ponad t
 
 Obrażenia kul według materiału celu (#612, [[ADR/0076-tabela-obrazen-kul|ADR 0076]], tymczasowe): drewno 100%, ziemia 60%, kamień 100% (z A14 130%), mur obniżony z O13 60% (z A14 78%). Machin I–III tabela nie dotyczy.
 
+Działa epoki IV (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]], tymczasowe): przeładowanie Taraśnica 3 s, Kolubryna 5 s, Bombarda 7 s; koszt 60/80/150 drewna, 15/25/40 żelaza i 2/3/5 prochu; utrzymanie 4/6/8 żywności na godzinę, szkolenie 120 s.
+
 ---
 
 ## 2. Krótka analiza problemów

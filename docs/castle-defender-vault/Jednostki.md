@@ -90,9 +90,9 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Perriera | II | 80 | 22 (obszar) | 8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Koszary |
 | Mangonela | III | 100 | 30 (obszar) | 9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Kuźnia |
 | Trebusz | III | 150 | 80 (mury) | 12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Kuźnia |
-| Taraśnica | IV | 90 | 30 | 9 | 2 | lekkie działo polowe | A13 | Prochownia |
-| Kolubryna | IV | 120 | 45 | 13 | 2 | daleki ostrzał | A14 | Prochownia |
-| Bombarda | IV | 200 | 120 (mury) | 10 | 1 | kruszy wysokie mury | A13 | Prochownia |
+| Taraśnica | IV | 90 | 30 | 9 | 2 | lekkie działo polowe: kula co 3 s w jednostki i budynki na drodze; 60 drewna, 15 żelaza, 2 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
+| Kolubryna | IV | 120 | 45 | 13 | 2 | daleki ostrzał co 5 s: najbliższy budynek, bez niego wróg; Wybicie wyłomu; 80 drewna, 25 żelaza, 3 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A14 | Prochownia |
+| Bombarda | IV | 200 | 120 (mury) | 10 | 1 | kruszy wysokie mury: tylko mury, palisady i bramy co 7 s; Wybicie wyłomu; 150 drewna, 40 żelaza, 5 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
 | Moździerz | V | 140 | 60 (obszar) | 11 | 1 | strzela nad murami | A14 | Odlewnia dział |
 | Kartauna | V | 220 | 140 (mury) | 11 | 1 | ciężkie działo oblężnicze, bije bastiony | A14 | Odlewnia dział |
 | Działo 12-funtowe | VI | 180 | 80 | 14 | 1 | ciężka artyleria piesza, kartacze z bliska | A14, G13 | Odlewnia dział |

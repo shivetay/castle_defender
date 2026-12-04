@@ -221,6 +221,12 @@ w sekcji „Następny etap”.
   zasięg 4, 15 żywności + 2 prochu + 2 smoły. Garnek bije obszar 3×3 jak machiny (jednostki połowę), drewno ×2,
   i podpala drewniane budynki w obszarze; kamienia nie podpala. Liczby tymczasowe. Migracja `fire_master` uczy serwer
   33 rodzajów jednostek (wgrana na projekt 4.12.2026).
+- Działa epoki IV (#626, ADR 0078): Taraśnica i Bombarda po A13 Bombardy, Kolubryna po A14 Kule żeliwne, wszystkie
+  z Prochowni za drewno, żelazo i proch (60/15/2, 80/25/3, 150/40/5), utrzymanie 4/6/8 żywności, szkolenie 120 s.
+  Kule biją budynki według tabeli materiałów (ADR 0076). Taraśnica strzela jak zwykły strzelec co 3 s, Kolubryna bije
+  najbliższy budynek, a bez niego wroga, co 5 s, Bombarda tylko mury, palisady i bramy co 7 s; Kolubryna i Bombarda
+  wykonują Wybicie wyłomu. W obronie nie walczą. A13 i A14 są w drzewku. Liczby tymczasowe. Migracja
+  `artillery_age_four` uczy serwer 36 rodzajów jednostek oraz A13 i A14 (czeka na wgranie przez właścicielkę).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
@@ -1452,6 +1458,9 @@ Prochownia (#616) i Ogniomistrz (#625) są w kodzie. Migracje `powder_house` i `
 budynek 44, 36 towarów i jednostkę 32. Starszy klient działa dalej, ale jego nowy Hakownik bez prochu dostaje odmowę
 `unit_no_goods`. Wybuch Prochowni i garnki zmieniają bitwę,
 więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
+Działa epoki IV (#626) są w kodzie. Migracja `artillery_age_four` czeka na wgranie na projekt `castle_defender` przez
+właścicielkę, przed wydaniem klienta z działami; bez niej zapis zamku z działem albo z A13/A14 odpada. Działa zmieniają
+bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji. Utrzymanie dział w złocie wejdzie z #535.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
