@@ -280,11 +280,25 @@ const A14_STONE_PERCENT := 130
 ## Mur (palisada narastająco) od tego poziomu, czyli od epoki IV, to Mur obniżony i pogrubiony, gdy obrońca
 ## ma O13 (#613 daje mu nazwę i rysunek).
 const LOWERED_WALL_MIN_LEVEL := 16
-## Jednostki strzelające kulami: Taraśnica, Kolubryna i Bombarda (#626), działa w basztach dopisze #629.
+## Jednostki strzelające kulami w budynki: Taraśnica, Kolubryna i Bombarda (#626). Działa w basztach (#629) biją
+## tylko jednostki, więc tabela materiałów ich nie dotyczy.
 const BALL_UNITS: Array[int] = [UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD]
 ## Baszta artyleryjska (#614, Baszta okrągła od poziomu 16) z O11 obrońcy: tyle miejsc na działo (Battle.gun_slots).
-## Strzelanie dział w basztach dochodzi w #629 (#110). TYMCZASOWE.
+## Każde miejsce to jedna kula na przeładowanie. TYMCZASOWE.
 const ARTILLERY_TOWER_GUN_SLOTS := 1
+## Działa obrońcy w Basztach artyleryjskich (#629, ADR 0081): strzelają obok strzał baszty, tylko gdy obrońca ma żywą
+## Prochownię (TOWER_GUN_SUPPLY_KINDS), bez zużycia prochu. Kula zadaje TOWER_GUN_ATTACK (z rozrzutem) celowi,
+## a innym atakującym w obszarze 3×3 wokół niego (AREA_RADIUS) AREA_UNIT_PERCENT%. Zasięg w kratkach od środka baszty,
+## przeładowanie w sekundach. TYMCZASOWE.
+const TOWER_GUN_ATTACK := 40
+const TOWER_GUN_RANGE := 10
+const TOWER_GUN_RELOAD_S := 5
+const TOWER_GUN_SUPPLY_KINDS: Array[int] = [BuildingTypes.Kind.POWDER_HOUSE]
+## Machiny, które działo w baszcie bije najpierw (najbliższa w zasięgu): artyleria I–IV, Taran, Kot, Wieża oblężnicza
+## i Wóz bojowy. Bez machiny w zasięgu bije najbliższego atakującego.
+const TOWER_GUN_PRIORITY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
+		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
+		UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.WAR_WAGON]
 
 ## Wieża oblężnicza (#105 PR (c), ADR 0046): bez ataku jedzie pod najbliższy odcinek muru (albo wskazany w rozkazie)
 ## i tam stoi, przyjmując ostrzał. W obronie stoi. Jeździ drogami Tarana: nie przejedzie fosy wodnej (ADR 0049).
