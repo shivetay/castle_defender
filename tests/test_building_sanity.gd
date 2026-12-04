@@ -6,10 +6,10 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
-## Najnowsza tabela czasu poziomu 1 i lista umocnień (#662: Warsztat oblężniczy).
-const MILL_MIGRATION := "res://supabase/migrations/20261206130000_siege_workshop.sql"
-## Najnowsza wersja `private.locked_new_building` (#391, Kapliczka z U1, Kaplica z U3).
-const TECH_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
+## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (#390: Częstokół).
+const MILL_MIGRATION := "res://supabase/migrations/20261208100000_stakes.sql"
+## Najnowsza wersja `private.locked_new_building` (#390, Częstokół z O4).
+const TECH_MIGRATION := "res://supabase/migrations/20261208100000_stakes.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 ## Tablica (#707): jak Targ; najnowsza wersja `private.castle_buildings_problem`.
@@ -57,9 +57,9 @@ func test_server_time_constants_match_game() -> bool:
 	# epoka IV (poziomy 16–20, #607), III (11–15), potem II (6–10): mnożnik umocnienia z ostatniego poziomu poprzedniej epoki
 	for age: int in [3, 2, 1]:
 		var top_level := age * Ages.LEVELS_PER_AGE
-		assert_true(balance.contains("when p_kind in %s and p_level > %d" % [forts, top_level]),
+		assert_true(mill.contains("when p_kind in %s and p_level > %d" % [forts, top_level]),
 				"umocnienia epoki %d w funkcji" % (age + 1))
-		assert_true(balance.contains("then %d + ((array%s)[p_level] - %d) * %d / 100" % [
+		assert_true(mill.contains("then %d + ((array%s)[p_level] - %d) * %d / 100" % [
 				BuildConfig.time_mult(K.RAMPART, top_level), str(BuildConfig.TIME_MULT),
 				BuildConfig.TIME_MULT[top_level - 1], BuildConfig.FORT_TIME_PERCENT]),
 				"umocnienia: połowa przyrostu ponad poziom %d w funkcji" % top_level)
