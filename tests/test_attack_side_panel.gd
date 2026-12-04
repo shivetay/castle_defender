@@ -80,4 +80,9 @@ func test_start_badge_stays_on_map() -> bool:
 		var zone_px := Rect2i(zone.position * TerrainMap.CELL, zone.size * TerrainMap.CELL)
 		assert_true(Rect2i(0, 0, 64 * TerrainMap.CELL, 64 * TerrainMap.CELL).encloses(r), "znacznik na mapie %s" % c)
 		assert_true(not r.intersects(zone_px), "znacznik obok strefy startu %s" % c)
+	# review #762: przy lewej krawędzi pod strefą, nie nad nią (tam stoi przycisk strony w HUD)
+	for c: Vector2i in [Vector2i(0, 32), Vector2i(0, 5), Vector2i(63, 32)]:
+		var r := PlanMarks.badge_rect(AttackPlanner.start_badge_center(c, 64), AttackPlanner.START_BADGE)
+		var zone := AttackPlanner.zone_rect(c, 64)
+		assert_true(r.position.y >= zone.end.y * TerrainMap.CELL, "znacznik pod strefą %s" % c)
 	return true

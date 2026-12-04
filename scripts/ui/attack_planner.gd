@@ -422,16 +422,16 @@ static func cell_center_px(c: Vector2i) -> Vector2i:
 
 
 ## Środek znacznika startu (#601) obok strefy startu przy kratce wejścia `spawn`, wzdłuż krawędzi mapy (strzałki
-## oddziałów idą od wejścia w głąb mapy, a numer oddziału stoi na samym wejściu): przy lewej i prawej krawędzi nad
-## strefą (przy górnym rogu pod nią), przy górnej i dolnej na prawo od niej (przy prawym rogu na lewo). Cały znacznik
-## leży na mapie `size`×`size` kratek.
+## oddziałów idą od wejścia w głąb mapy, a numer oddziału stoi na samym wejściu): przy lewej i prawej krawędzi pod
+## strefą (przy dolnym rogu nad nią), bo nad strefą przy krawędzi stoi kolumna HUD z przyciskiem strony (review #762),
+## przy górnej i dolnej na prawo od niej (przy prawym rogu na lewo). Cały znacznik leży na mapie `size`×`size` kratek.
 static func start_badge_center(spawn: Vector2i, size: int) -> Vector2i:
 	var c := cell_center_px(spawn)
 	var half := PlanMarks.badge_rect(Vector2i.ZERO, START_BADGE).size / 2
 	var reach := (ZONE_RADIUS + 1) * TerrainMap.CELL
 	var px := size * TerrainMap.CELL
 	if spawn.x == 0 or spawn.x == size - 1:
-		c.y += -(reach + half.y) if c.y - reach - 2 * half.y >= 0 else reach + half.y
+		c.y += reach + half.y if c.y + reach + 2 * half.y <= px else -(reach + half.y)
 	else:
 		c.x += reach + half.x if c.x + reach + 2 * half.x <= px else -(reach + half.x)
 	var r := PlanMarks.badge_rect(c, START_BADGE)
