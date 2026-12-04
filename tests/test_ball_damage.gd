@@ -1,5 +1,5 @@
 extends TestCase
-## Tabela obrażeń kul według materiału (#612, ADR 0075): działa zadają budynkowi procent według materiału celu
+## Tabela obrażeń kul według materiału (#612, ADR 0076): działa zadają budynkowi procent według materiału celu
 ## (drewno 100, ziemia 60, kamień 100, mur obniżony z O13 60), A14 Kule żeliwne ×1,3 przeciw kamieniowi i murowi
 ## obniżonemu. Machin I–III tabela nie dotyczy. Kula w efektach leci łukiem, bucha dymem i wzbija pył (tylko widok).
 
@@ -78,6 +78,9 @@ func test_material_of_buildings() -> bool:
 	assert_eq(BattleConfig.material_of(K.RAMPART, 10, false), MAT.EARTH, "wał przed epoką III: ziemia")
 	assert_eq(BattleConfig.material_of(K.RAMPART, 11, false), MAT.STONE, "wał od epoki III: kamień")
 	assert_eq(BattleConfig.material_of(K.MOUND, 20, false), MAT.EARTH, "Kopiec: ziemia")
+	assert_eq(BattleConfig.material_of(K.DRY_MOAT, 5, false), MAT.EARTH, "fosa sucha epoki I: ziemia")
+	assert_eq(BattleConfig.material_of(K.DRY_MOAT, 16, true), MAT.EARTH, "fosa sucha epoki IV też ziemia")
+	assert_eq(BattleConfig.material_of(K.WATER_MOAT, 11, false), MAT.EARTH, "fosa wodna: ziemia")
 	assert_eq(BattleConfig.material_of(K.PALISADE, 11, false), MAT.STONE, "mur kurtynowy: kamień")
 	assert_eq(BattleConfig.material_of(K.PALISADE, 16, false), MAT.STONE, "mur epoki IV bez O13: kamień")
 	assert_eq(BattleConfig.material_of(K.PALISADE, 15, true), MAT.STONE, "z O13, ale przed epoką IV: kamień")

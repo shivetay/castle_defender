@@ -238,7 +238,7 @@ const AREA_UNIT_PERCENT := 50
 ## Trebusz bije tylko mury, palisady i bramy (Battle._breach_kind), a jednostek nie.
 const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET]
 
-## Tabela obrażeń kul (#612, ADR 0075): działa (kule z prochu) zadają budynkowi tyle procent obrażeń według
+## Tabela obrażeń kul (#612, ADR 0076): działa (kule z prochu) zadają budynkowi tyle procent obrażeń według
 ## materiału celu. Machin I–III (kamienie, bełty) tabela nie dotyczy. TYMCZASOWE.
 enum HitMaterial { WOOD, EARTH, STONE, LOWERED_WALL }
 ## Procent obrażeń kuli według materiału (indeks HitMaterial): drewno 100, ziemia 60 (pochłania kule), kamień 100,
@@ -298,16 +298,15 @@ static func moat_spike_damage(level: int) -> int:
 	return MOAT_SPIKE_DAMAGE[clampi(level, 1, MOAT_SPIKE_DAMAGE.size()) - 1]
 
 
-## Materiał budynku `kind` na poziomie `level` (narastająco) dla tabeli kul (#612, ADR 0075): drewno według
-## BuildingTypes.is_wooden_at; ziemia to Kopiec, Pole lnu, fosy oraz wał przed epoką III; mur od
-## LOWERED_WALL_MIN_LEVEL z O13 obrońcy (`lowered`) to mur obniżony; reszta to kamień.
+## Materiał budynku `kind` na poziomie `level` (narastająco) dla tabeli kul (#612, ADR 0076): drewno według
+## BuildingTypes.is_wooden_at; ziemia to Kopiec, Pole lnu, każda fosa (sucha i wodna, w każdej epoce) oraz wał
+## przed epoką III; mur od LOWERED_WALL_MIN_LEVEL z O13 obrońcy (`lowered`) to mur obniżony; reszta to kamień.
 static func material_of(kind: int, level: int, lowered: bool) -> HitMaterial:
 	if BuildingTypes.is_wooden_at(kind, level):
 		return HitMaterial.WOOD
-	if kind == BuildingTypes.Kind.MOUND or kind == BuildingTypes.Kind.FLAX_FIELD \
-			or kind == BuildingTypes.Kind.WATER_MOAT:
+	if kind == BuildingTypes.Kind.MOUND or kind == BuildingTypes.Kind.FLAX_FIELD or BuildingTypes.is_moat(kind):
 		return HitMaterial.EARTH
-	if (kind == BuildingTypes.Kind.RAMPART or kind == BuildingTypes.Kind.DRY_MOAT) and Ages.of_level(level) < 2:
+	if kind == BuildingTypes.Kind.RAMPART and Ages.of_level(level) < 2:
 		return HitMaterial.EARTH
 	if kind == BuildingTypes.Kind.PALISADE and lowered and level >= LOWERED_WALL_MIN_LEVEL:
 		return HitMaterial.LOWERED_WALL

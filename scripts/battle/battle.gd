@@ -1461,7 +1461,7 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	return dmg
 
 
-## Obrażenia `dmg` strzelca `f` w budynek `s` według tabeli kul (#612, ADR 0075): działa (BattleConfig.BALL_UNITS)
+## Obrażenia `dmg` strzelca `f` w budynek `s` według tabeli kul (#612, ADR 0076): działa (BattleConfig.BALL_UNITS)
 ## dostają procent materiału celu, a strona z A14 Kule żeliwne więcej przeciw kamieniowi. Inne jednostki bez zmian.
 func ball_damage(f: Fighter, s: Structure, dmg: int) -> int:
 	if not BattleConfig.BALL_UNITS.has(f.unit):

@@ -19,7 +19,7 @@ i weryfikuje ją serwer, więc zmiana obrażeń machin I–III zmieniłaby przeb
   a #629 działa w basztach. Machin I–III tabela nie dotyczy, więc balans epok I–III i stare powtórki się nie zmieniają.
 - Materiał celu (`BattleConfig.material_of`):
   - **drewno**: według `BuildingTypes.is_wooden_at` (także brama, bo ma drewniane wrota);
-  - **ziemia**: Kopiec, Pole lnu, fosy oraz wał przed epoką III;
+  - **ziemia**: Kopiec, Pole lnu, każda fosa (sucha i wodna, w każdej epoce) oraz wał przed epoką III;
   - **mur obniżony**: Mur od poziomu 16, gdy obrońca ma O13 (nazwę i rysunek daje #613);
   - **kamień**: reszta.
 - Procent obrażeń kuli (TYMCZASOWE):
