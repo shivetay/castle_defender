@@ -24,8 +24,13 @@ Serwer pilnuje budynku szkolenia w trzecim polu `private.unit_rules`.
 - Działa (Taraśnica, Kolubryna, Bombarda) zostają w Prochowni. Ludzie-inżynierowie zostają w swoich budynkach:
   Kopacz, Cieśla i Drabiniarz w Koszarach, Górnik w Kuźni.
 - Warsztat nie bada technologii. Technologie machin dalej bada się w Koszarach (gałąź Atak).
-- Machiny, które już się szkolą w Koszarach albo w Kuźni, kończą szkolenie, a wyszkolone zostają w armii. Nowe
-  zlecenia na machiny przyjmuje tylko Warsztat. Serwer dostaje nowy budynek w `unit_rules` migracją z testami pgTAP.
+- Wyszkolone machiny zostają w armii. Zlecenia machin, które czekają w kolejce Koszar albo Kuźni, znikają przy
+  wczytaniu zapisu bez zwrotu kosztu, tak jak przy rozbiórce budynku (`Recruitment.load_data` pomija zlecenie
+  w budynku, który tej jednostki nie szkoli). Nowe zlecenia na machiny przyjmuje tylko Warsztat. Serwer dostaje nowy
+  budynek w `unit_rules` (migracja `*_siege_workshop.sql` z testami pgTAP), a machina, która przybyła bez Warsztatu na
+  zamku, dalej daje `unit_no_building`.
+- „Jeden na zamek” pilnują klient (`BuildingTypes.one_per_castle`, `BuildQueue.Result.ONE_PER_CASTLE`) i serwer
+  (`private.castle_buildings_problem`: drugi Warsztat, także plac budowy albo ruina, to `bad_building`).
 - Nowe pułapki mechaniczne, dla których Warsztat będzie wymaganym budynkiem, to osobny ticket #779 z własnym
   grillowaniem.
 - Boty, fale PvE i samouczek bez zmian. Bez flagi z panelu admina. Rysunek w kodzie: ciemne deski jak budynki wojska,
@@ -41,12 +46,20 @@ Serwer pilnuje budynku szkolenia w trzecim polu `private.unit_rules`.
   piechota.
 - **Pułapki w tym samym PR**: odrzucone. Lista i liczby pułapek to osobna decyzja balansowa (#779).
 - **Darmowy Warsztat dla graczy z machinami**: odrzucone. Budynek jest tani, a wyszkolone machiny zostają w armii.
+- **Zlecenia machin z Koszar i Kuźni kończą się w starym budynku** (pierwsza odpowiedź na grillowaniu): odrzucone
+  po sprawdzeniu serwera. `private.train_plan` odrzuciłby taki zapis (`unit_no_building`), a przyjęcie machiny bez
+  Warsztatu luzowałoby ochronę przed oszustwem.
+- **Zlecenia znikają ze zwrotem kosztu**: odrzucone. Serwer odrzuca przyrost surowców ponad produkcję, więc zwrot
+  wymagałby nowej reguły na serwerze i otwierałby furtkę do oszustw.
 
 ## Konsekwencje
 
-- Gracz z technologiami machin musi postawić Warsztat, zanim wyszkoli następną machinę.
+- Gracz z technologiami machin musi postawić Warsztat, zanim wyszkoli następną machinę. Kto w chwili aktualizacji
+  szkoli machinę w Koszarach albo Kuźni, traci to zlecenie i jego koszt.
 - Koszary i Kuźnia nie pokazują już machin na liście szkolenia.
-- Starszy klient, który wyśle nowe zlecenie na machinę w Koszarach albo Kuźni, dostanie odmowę serwera.
+- Starszy klient, który wyśle nowe zlecenie na machinę w Koszarach albo Kuźni, dostanie odmowę serwera. Migrację
+  wgrywa się przed wydaniem klienta, a po wydaniu podnosi się minimalną wersję klienta (ADR 0006). Warsztat jest
+  w bitwie zwykłym budynkiem, więc wydanie dostaje nowy `sim_version` (ADR 0008).
 - Nowe pole w zapisie gracza nie dochodzi: Warsztat to zwykły wpis budynku na siatce.
 
 ## Dotknięte notatki
