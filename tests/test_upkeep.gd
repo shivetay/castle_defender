@@ -98,7 +98,7 @@ func test_recruit_at_upkeep_limit() -> bool:
 	assert_eq(rec.orders.size(), orders, "nic nie doszło do kolejki")
 	assert_eq(e.amounts[R.FOOD], food, "koszt nie zszedł")
 	(c["r"] as Research).done["A6"] = true
-	# Taran od #662 szkoli Warsztat oblężniczy (ADR 0088)
+	# Taran od #662 szkoli Warsztat oblężniczy (ADR 0089)
 	var workshop := grid.place_kind(_free_cell(grid, K.SIEGE_WORKSHOP), K.SIEGE_WORKSHOP, 5)
 	assert_eq(rec.start(U.RAM, workshop, Recruitment.NEW_SQUAD, grid, e, c["goods"], c["r"], 1, T0),
 			Recruitment.Result.NO_UPKEEP, "Taran (epoka II) je, więc też nie przechodzi (#105)")

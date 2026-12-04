@@ -41,7 +41,7 @@ const ENGINEERING := -1
 ## (-1: budynku jeszcze nie ma), koszt w surowcach {Res: n}, koszt w towarach {Good: n}].
 ## Statystyki z notatki Jednostki; koszty w towarach z notatek, ilości surowców tymczasowe.
 ## Machiny bez prochu (Taran, Kot, artyleria epok I–III, Wieża oblężnicza, Wóz bojowy) szkoli Warsztat oblężniczy
-## (#662, ADR 0088); działa zostają w Prochowni, a Kopacz, Cieśla, Drabiniarz i Górnik w Koszarach i Kuźni.
+## (#662, ADR 0089); działa zostają w Prochowni, a Kopacz, Cieśla, Drabiniarz i Górnik w Koszarach i Kuźni.
 const UNITS: Array = [
 	["Wojownik z toporem", C.LIGHT, 0, 60, 10, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.STONE_AXE: 1}],
 	["Oszczepnik", C.LIGHT, 0, 45, 8, 3, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.JAVELIN: 2}],
@@ -203,21 +203,28 @@ const ROLES: Array[String] = [
 	"Stawia kładkę na fosie w 10 s. W obronie sam naprawia palisady i bramy.",
 	"Przy nim wspinanie po drabinie trwa 2 s zamiast 3 s.",
 	"Nie walczy. Taran, Kopacz i Cieśla obok niego: −60% obrażeń od strzał i smoły.",
-	"Ciężki bełt z 8 kratek co 2 s. Bije jednostki, przebija ścianę tarcz.",
-	"Machina naciągowa: najpierw palisady i drewno, obszar 3×3 (jednostki 50%), co 3 s.",
-	"Bije budynki wewnątrz murów z 9 kratek, obszar 3×3 (jednostki 50%), co 4 s.",
-	"Kamień 80 z 12 kratek co 6 s. Bije tylko mury, palisady i bramy.",
+	"Ciężki bełt z 2-8 kratek co 2 s. Bije jednostki, przebija ścianę tarcz.",
+	"Machina naciągowa z 3-8 kratek: najpierw palisady i drewno, obszar 3×3 (jednostki 50%), co 3 s.",
+	"Bije budynki wewnątrz murów z 3-9 kratek, obszar 3×3 (jednostki 50%), co 4 s.",
+	"Kamień 80 z 4-12 kratek co 6 s. Bije tylko mury, palisady i bramy.",
 	"Nie walczy. Jedzie pod mur i przyjmuje ostrzał (wejście na mur wkrótce).",
 	"Bije wręcz jak lekka piechota (podkop wkrótce). Kot osłania go przed strzałami.",
 	"Pika z 2 kratek, ×2 przeciw konnicy. Łamie szarżę. Następca Halabardnika.",
 	"Hakownica z 5 kratek, mocny strzał, ale wolne przeładowanie. Następca Kusznika.",
 	"Tani najemnik z toporem: po drabinie o 30% szybciej, ×1,5 przeciw drewnu. Następca Topornika.",
 	"Rzuca garnki z prochem i smołą: obszar 3×3, ×2 przeciw drewnu, podpala drewno.",
-	"Lekkie działo polowe: kula z 9 kratek co 3 s w jednostki i budynki.",
-	"Daleki ostrzał z 13 kratek co 5 s: najpierw budynki, potem jednostki.",
-	"Kula 120 z 10 kratek co 7 s. Bije tylko mury, palisady i bramy.",
+	"Lekkie działo polowe: kula z 2-9 kratek co 3 s w jednostki i budynki.",
+	"Daleki ostrzał z 4-13 kratek co 5 s: najpierw budynki, potem jednostki.",
+	"Kula 120 z 3-10 kratek co 7 s. Bije tylko mury, palisady i bramy.",
 	"Ruchoma osłona: 4 najbliższych strzelców obok dostaje −50% od strzał i kul. Strzela z 4 kratek.",
 ]
+
+## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.
+const MIN_RANGE := {
+	Unit.BALLISTA: 2, Unit.PERRIER: 3, Unit.MANGONEL: 3, Unit.TREBUCHET: 4,
+	Unit.FIELD_GUN: 2, Unit.CULVERIN: 4, Unit.BOMBARD: 3,
+}
+
 
 ## Klasy, przeciw którym jednostka zadaje więcej obrażeń (przewaga > 100%), i te, które zadają jej
 ## więcej. Z tabeli ADVANTAGE i drzewca, w kolejności klas.
@@ -353,6 +360,12 @@ static func attack(unit: int) -> int:
 
 static func attack_range(unit: int) -> int:
 	return int(UNITS[unit][5])
+
+
+## Minimalny zasięg ataku w kratkach (#751, ADR 0088): cel bliżej leży w martwej strefie i jednostka go nie bije.
+## Ma go każda artyleria (BattleConfig.ARTILLERY, test pilnuje 0 < min < attack_range), reszta 0. TYMCZASOWE.
+static func min_range(unit: int) -> int:
+	return int(MIN_RANGE.get(unit, 0))
 
 
 static func speed(unit: int) -> int:

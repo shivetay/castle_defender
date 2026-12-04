@@ -645,7 +645,7 @@ func save_data() -> Dictionary:
 ## Wczytuje stan z save_data(). Złe oddziały i zlecenia budynków, których nie ma w siatce,
 ## są pomijane; zwraca liczbę pominiętych wpisów. Pomija też zlecenie w budynku, który tej jednostki już nie
 ## szkoli (UnitTypes.building): machiny z Koszar i Kuźni po przeniesieniu do Warsztatu oblężniczego (#662,
-## ADR 0088) znikają bez zwrotu kosztu, jak przy rozbiórce, bo serwer nie przyjmie machiny bez jej budynku.
+## ADR 0089) znikają bez zwrotu kosztu, jak przy rozbiórce, bo serwer nie przyjmie machiny bez jej budynku.
 func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 	var skipped := 0
 	squads.clear()

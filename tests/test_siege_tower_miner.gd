@@ -87,7 +87,7 @@ func test_units_and_techs_from_note() -> bool:
 		assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.attack_range(u), UnitTypes.speed(u)], [e[1], e[2], e[3], e[4]],
 				"%s: statystyki z notatki Jednostki" % e[0])
 		assert_eq(UnitTypes.required_tech(u), e[5], "%s: technologia" % e[0])
-		# Wieża oblężnicza to machina: od #662 (ADR 0088) z Warsztatu oblężniczego, Górnik zostaje w Kuźni
+		# Wieża oblężnicza to machina: od #662 (ADR 0089) z Warsztatu oblężniczego, Górnik zostaje w Kuźni
 		var trained_in := K.SIEGE_WORKSHOP if u == U.SIEGE_TOWER else K.FORGE
 		assert_eq(UnitTypes.building(u), trained_in, "%s: %s" % [e[0], BuildingTypes.NAMES[trained_in]])
 		assert_eq(UnitTypes.resource_cost(u), e[6], "%s: surowce" % e[0])

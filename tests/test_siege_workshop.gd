@@ -1,5 +1,5 @@
 extends TestCase
-## Warsztat oblężniczy (#662, ADR 0088): budynek 2×2 od epoki I bez technologii, jeden na zamek, koszt jak Koszary.
+## Warsztat oblężniczy (#662, ADR 0089): budynek 2×2 od epoki I bez technologii, jeden na zamek, koszt jak Koszary.
 ## Szkoli machiny bez prochu (Taran, Kot, artyleria epok I–III, Wieża oblężnicza, Wóz bojowy). Działa zostają
 ## w Prochowni, a ludzie-inżynierowie w Koszarach i Kuźni. Zlecenia machin ze starych budynków znikają przy
 ## wczytaniu bez zwrotu, a serwer (`*_siege_workshop.sql`) zna nowy budynek, jego koszt i limit jednego.
@@ -129,7 +129,7 @@ func test_one_per_castle() -> bool:
 
 
 ## Zapis sprzed #662: Taran w kolejce Koszar znika przy wczytaniu bez zwrotu, Topornik w tych samych Koszarach
-## i wyszkolone machiny zostają (ADR 0088).
+## i wyszkolone machiny zostają (ADR 0089).
 func test_old_machine_orders_dropped_on_load() -> bool:
 	var c := _castle(6)
 	var grid: BuildGrid = c["grid"]

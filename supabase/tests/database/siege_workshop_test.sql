@@ -1,4 +1,4 @@
--- Testy Warsztatu oblężniczego (#662, ADR 0088, migracja `*_siege_workshop.sql`), uruchamiane przez `supabase test db`
+-- Testy Warsztatu oblężniczego (#662, ADR 0089, migracja `*_siege_workshop.sql`), uruchamiane przez `supabase test db`
 -- (pgTAP). Kryteria: Warsztat (rodzaj 46) kosztuje i buduje się jak Koszary, nie wymaga technologii i stoi najwyżej
 -- jeden (także plac budowy albo ruina); machiny bez prochu szkolą się w Warsztacie, a działa i ludzie-inżynierowie
 -- tam, gdzie dotąd; Taran, który przybył bez Warsztatu na zamku, to brak budynku (`unit_no_building`), z Warsztatem

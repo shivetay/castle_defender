@@ -65,7 +65,7 @@ enum Kind {
 	## Tablica (#707, ADR 0085): stoi od startu przy Dworze jak Targ, jedna, bez poziomów, rozbiórki i przenoszenia.
 	## Otwiera Wieści; w bitwie jest przeszkodą, nie celem (Battle).
 	NOTICE_BOARD,
-	## Warsztat oblężniczy (#662, ADR 0088): szkoli machiny bez prochu, od epoki I bez technologii, jeden na zamek.
+	## Warsztat oblężniczy (#662, ADR 0089): szkoli machiny bez prochu, od epoki I bez technologii, jeden na zamek.
 	SIEGE_WORKSHOP,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
@@ -266,7 +266,7 @@ static func is_unique(kind: int) -> bool:
 			or kind == Kind.NOTICE_BOARD
 
 
-## Czy gracz stawia najwyżej jeden budynek tego rodzaju (#662, ADR 0088): Warsztat oblężniczy. Stoi do niego
+## Czy gracz stawia najwyżej jeden budynek tego rodzaju (#662, ADR 0089): Warsztat oblężniczy. Stoi do niego
 ## wiele poziomów, ale drugiego nie da się postawić (BuildQueue.Result.ONE_PER_CASTLE).
 static func one_per_castle(kind: int) -> bool:
 	return kind == Kind.SIEGE_WORKSHOP

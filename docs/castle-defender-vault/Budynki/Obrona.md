@@ -24,7 +24,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Machikuły / hurdycje | III | smoła i kamienie pod murem | — (nowe, #103) |
 | Barbakan | IV | przedbramie, pułapka dla wroga | — |
 | Mur obniżony i pogrubiony | IV | +odporność na kule: z O13 kule zadają 60% (Mur od poz. 16, #613, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]); niski mur ze skarpą, IV.2 nasyp, IV.3 otwory strzelnicze, IV.4 ceglany pas, IV.5 ganek pod łupkiem | mur kurtynowy |
-| Baszta artyleryjska (rondel) | IV | pierwsze działa obronne: Baszta okrągła od poz. 16 (#614), z O11 jedno działo, które przy żywej Prochowni strzela obok strzał: najpierw machiny, kula 40, zasięg 10, co 5 s, obszar 3×3 ([[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]]); gruby obwód z otworami, IV.2 działo na platformie, IV.3 ceglany pas, IV.4 łupkowy daszek, IV.5 proporzec | baszta okrągła |
+| Baszta artyleryjska (rondel) | IV | pierwsze działa obronne: Baszta okrągła od poz. 16 (#614), z O11 jedno działo, które przy żywej Prochowni strzela obok strzał: najpierw machiny, kula 40, zasięg 2–10 ([[ADR/0088-minimalny-zasieg-artylerii|ADR 0088]]), co 5 s, obszar 3×3 ([[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]]); gruby obwód z otworami, IV.2 działo na platformie, IV.3 ceglany pas, IV.4 łupkowy daszek, IV.5 proporzec | baszta okrągła |
 | Bastion | V | krzyżowy ogień, brak martwych pól | baszta artyleryjska |
 | Kurtyna ziemna z okładziną | V | pochłania kule | mur obniżony |
 | Rawelin | V | trójkątne dzieło przed kurtyną | barbakan |

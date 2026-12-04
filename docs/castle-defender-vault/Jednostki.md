@@ -71,11 +71,11 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Wóz | I | 120 | — | — | 2 | wóz na łup: unosi 50 surowców (piechota 5, konnica 10), nie walczy, w planie ataku jedzie trasą (Tabor) z opóźnieniem 20 s; koń i uprząż, utrzymanie 2 Ży/h (#235, liczby tymczasowe). To nie Wóz bojowy | — | Stajnia |
 | Cieśla | I | 45 | 3 | 1 | 3 | stawia kładkę przez fosę w 10 s (kratka bez spowolnienia i kolców, Taran dalej nie przejedzie fosy wodnej); w obronie sam naprawia palisadę i bramę do 6 kratek, 2 HP/s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | — | Koszary |
 | Drabiniarz | II | 50 | 4 | 1 | 3 | niesie drabiny: do 2 kratek od niego wspinanie trwa 2 s zamiast 3 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A5 | Koszary |
-| Taran | II | 300 | 40 (tylko bramy) | 1 | 1 | niszczy bramy | A6 | Warsztat oblężniczy ([[ADR/0088-warsztat-oblezniczy-szkoli-machiny\|ADR 0088]]) |
-| Kot (szałas oblężniczy) | II | 250 | — | — | 1 | ruchomy dach: Taran, Kopacz, Cieśla i Górnik do 1 kratki od Kota −60% obrażeń od strzał i smoły; jedzie przy taranie manewrem Osłona ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A6 | Warsztat oblężniczy ([[ADR/0088-warsztat-oblezniczy-szkoli-machiny\|ADR 0088]]) |
-| Wieża oblężnicza | III | 400 | — | — | 1 | wprowadza 6 piechurów na mur | A10 | Warsztat oblężniczy ([[ADR/0088-warsztat-oblezniczy-szkoli-machiny\|ADR 0088]]) |
+| Taran | II | 300 | 40 (tylko bramy) | 1 | 1 | niszczy bramy | A6 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Kot (szałas oblężniczy) | II | 250 | — | — | 1 | ruchomy dach: Taran, Kopacz, Cieśla i Górnik do 1 kratki od Kota −60% obrażeń od strzał i smoły; jedzie przy taranie manewrem Osłona ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A6 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Wieża oblężnicza | III | 400 | — | — | 1 | wprowadza 6 piechurów na mur | A10 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Górnik | III | 60 | 6 | 1 | 2 | powolny podkop pod mur (manewr Podkop) | A30 | Kuźnia |
-| Wóz bojowy | IV | 350 | 6 | 4 | 1 | ruchoma osłona dla 4 strzelców: 4 najbliżsi strzelcy o kratkę od wozu dostają −50% od strzał, kul i smoły (nie wręcz); strzela jak strzelec, Osłona po A25 bez przejmowania strzałów, w obronie nie walczy; 120 drewna, 20 żelaza, koń i uprząż (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A25 | Warsztat oblężniczy ([[ADR/0088-warsztat-oblezniczy-szkoli-machiny\|ADR 0088]]) |
+| Wóz bojowy | IV | 350 | 6 | 4 | 1 | ruchoma osłona dla 4 strzelców: 4 najbliżsi strzelcy o kratkę od wozu dostają −50% od strzał, kul i smoły (nie wręcz); strzela jak strzelec, Osłona po A25 bez przejmowania strzałów, w obronie nie walczy; 120 drewna, 20 żelaza, koń i uprząż (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A25 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Pionier | IV | 65 | 6 | 1 | 2 | stawia szaniec z koszy, artyleria za nim −40% obrażeń; w obronie naprawia mury | A31 | Kuźnia |
 | Saper | V | 70 | 10 | 1 | 2 | szybki podkop pod bastion, rozbraja pułapki | A16 | Arsenał |
 | Petardier | V | 55 | 150 (tylko bramy, jednorazowo) | 1 | 3 | wysadza bramę petardą | A32 | Arsenał |
@@ -86,18 +86,20 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 
 | Jednostka | Epoka | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Balista | I | 60 | 18 | 8 | 1 | ciężki bełt, przebija tarcze (ignoruje ścianę tarcz), co 2 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A35 | Warsztat oblężniczy ([[ADR/0088-warsztat-oblezniczy-szkoli-machiny\|ADR 0088]]) |
-| Perriera | II | 80 | 22 (obszar) | 8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Warsztat oblężniczy ([[ADR/0088-warsztat-oblezniczy-szkoli-machiny\|ADR 0088]]) |
-| Mangonela | III | 100 | 30 (obszar) | 9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Warsztat oblężniczy ([[ADR/0088-warsztat-oblezniczy-szkoli-machiny\|ADR 0088]]) |
-| Trebusz | III | 150 | 80 (mury) | 12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Warsztat oblężniczy ([[ADR/0088-warsztat-oblezniczy-szkoli-machiny\|ADR 0088]]) |
-| Taraśnica | IV | 90 | 30 | 9 | 2 | lekkie działo polowe: kula co 3 s w jednostki i budynki na drodze; 60 drewna, 15 żelaza, 2 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
-| Kolubryna | IV | 120 | 45 | 13 | 2 | daleki ostrzał co 5 s: najbliższy budynek, bez niego wróg; Wybicie wyłomu; 80 drewna, 25 żelaza, 3 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A14 | Prochownia |
-| Bombarda | IV | 200 | 120 (mury) | 10 | 1 | kruszy wysokie mury: tylko mury, palisady i bramy co 7 s; Wybicie wyłomu; 150 drewna, 40 żelaza, 5 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
+| Balista | I | 60 | 18 | 2–8 | 1 | ciężki bełt, przebija tarcze (ignoruje ścianę tarcz), co 2 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A35 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Perriera | II | 80 | 22 (obszar) | 3–8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Mangonela | III | 100 | 30 (obszar) | 3–9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Trebusz | III | 150 | 80 (mury) | 4–12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Taraśnica | IV | 90 | 30 | 2–9 | 2 | lekkie działo polowe: kula co 3 s w jednostki i budynki na drodze; 60 drewna, 15 żelaza, 2 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
+| Kolubryna | IV | 120 | 45 | 4–13 | 2 | daleki ostrzał co 5 s: najbliższy budynek, bez niego wróg; Wybicie wyłomu; 80 drewna, 25 żelaza, 3 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A14 | Prochownia |
+| Bombarda | IV | 200 | 120 (mury) | 3–10 | 1 | kruszy wysokie mury: tylko mury, palisady i bramy co 7 s; Wybicie wyłomu; 150 drewna, 40 żelaza, 5 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
 | Moździerz | V | 140 | 60 (obszar) | 11 | 1 | strzela nad murami | A14 | Odlewnia dział |
 | Kartauna | V | 220 | 140 (mury) | 11 | 1 | ciężkie działo oblężnicze, bije bastiony | A14 | Odlewnia dział |
 | Działo 12-funtowe | VI | 180 | 80 | 14 | 1 | ciężka artyleria piesza, kartacze z bliska | A14, G13 | Odlewnia dział |
 | Artyleria konna | VI | 120 | 50 | 12 | 4 | szybko zmienia pozycję | A20 | Odlewnia dział |
 | Haubica | VI | 160 | 70 (obszar) | 13 | 1 | ogień w głąb twierdzy | A18 | Odlewnia dział |
+
+Zasięg artylerii to pierścień min–max w kratkach: cel bliżej niż minimum jest w martwej strefie i machina go nie bije ([[ADR/0088-minimalny-zasieg-artylerii|ADR 0088]], TYMCZASOWE). Artyleria epok V–VI dostanie minimum razem ze swoim ticketem.
 | Rakiety | VI | 60 | 50 (obszar, losowy rozrzut) | 15 | 3 | podpalają wnętrze twierdzy | A37 | Sztab |
 
 ## Nowe jednostki: domknięcie klas w każdej epoce

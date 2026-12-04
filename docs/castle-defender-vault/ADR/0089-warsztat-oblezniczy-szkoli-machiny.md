@@ -1,4 +1,4 @@
-# ADR 0088: Warsztat oblężniczy szkoli machiny
+# ADR 0089: Warsztat oblężniczy szkoli machiny
 
 - **Status:** przyjęty
 - **Data:** 2026-12-04
@@ -67,4 +67,4 @@ Serwer pilnuje budynku szkolenia w trzecim polu `private.unit_rules`.
 - [[Jednostki]]: kolumna budynku dla machin z Warsztatu.
 - [[Budynki/Załoga i administracja]]: wiersz Warsztat oblężniczy.
 - [[Otwarte pytania]]: ustalenie z #662 w sekcji „Ustalone”.
-- [[ADR/README|ADR]]: wiersz 0088.
+- [[ADR/README|ADR]]: wiersz 0089.

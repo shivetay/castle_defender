@@ -65,7 +65,7 @@ func test_stats_costs_and_tech() -> bool:
 	assert_eq(UnitTypes.unit_name(u), "Wóz bojowy", "nazwa z notatki")
 	assert_eq(UnitTypes.unit_class(u), UnitTypes.ENGINEERING, "inżynieria")
 	assert_eq(UnitTypes.age(u), 3, "epoka IV")
-	assert_eq(UnitTypes.building(u), K.SIEGE_WORKSHOP, "z Warsztatu oblężniczego (#662, ADR 0088)")
+	assert_eq(UnitTypes.building(u), K.SIEGE_WORKSHOP, "z Warsztatu oblężniczego (#662, ADR 0089)")
 	assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.attack_range(u), UnitTypes.speed(u)], [350, 6, 4, 1],
 			"statystyki z notatki")
 	assert_eq(UnitTypes.required_tech(u), "A25", "po A25")

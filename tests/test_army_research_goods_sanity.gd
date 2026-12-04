@@ -15,7 +15,7 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_ba
 const GOODS_MIGRATION := "res://supabase/migrations/20261204230000_iron_buckler.sql"
 ## Najnowsze tabele jednostek (#627: Wóz bojowy, ADR 0080).
 const UNITS_MIGRATION := "res://supabase/migrations/20261205100000_war_wagon.sql"
-## Najnowsze `private.unit_rules` (#662: machiny z Warsztatu oblężniczego, ADR 0088).
+## Najnowsze `private.unit_rules` (#662: machiny z Warsztatu oblężniczego, ADR 0089).
 const RULES_MIGRATION := "res://supabase/migrations/20261206130000_siege_workshop.sql"
 
 

@@ -177,6 +177,8 @@ var push: PushNotifications
 var google: GoogleSignIn
 var _google_nonce := ""
 var push_prompt: PushPrompt
+## Okno przed falą Oblężenia (#753): skład fali i nagroda, fala rusza po „Zacznij”.
+var siege_prompt: SiegePrompt
 var _push_token := ""
 var _push_sent_attacks := -1
 var _push_sending_attacks := -1
@@ -464,6 +466,9 @@ func _ready() -> void:
 	push_prompt = PushPrompt.new()
 	layer.add_child(push_prompt)
 	push_prompt.answered.connect(_on_push_answer)
+	siege_prompt = SiegePrompt.new()
+	layer.add_child(siege_prompt)
+	siege_prompt.confirmed.connect(_on_siege_confirmed)
 
 	defense_panel = DefensePanel.new()
 	defense_panel.research = research
@@ -1470,8 +1475,23 @@ func _on_build_mode_changed(building: bool) -> void:
 	queue_redraw()
 
 
-## Oblężenie (#16): startuje kolejną falę samouczka na zamku gracza.
+## Oblężenie (#16): okno z kolejną falą samouczka i nagrodą (#753); fala rusza dopiero po „Zacznij”.
 func _on_siege_pressed() -> void:
+	_tick()
+	var problem := siege_problem(pve_cleared, recruitment.defense_squads().size(), grid.keep_id())
+	if not problem.is_empty():
+		hud.message = problem
+		return
+	# nagroda tylko za falę, którą przyjmie serwer (#288); bez niego okno mówi, że nagroda jest tylko z siecią
+	var reward: Array[int] = []
+	if _wave_can_go_online():
+		reward = PveWaves.reward(pve_cleared, grid.doctrine, grid.ruler_perk)
+	siege_prompt.hint = TutorialHints.active(tutorial_state, pve_cleared)
+	siege_prompt.open(pve_cleared, reward)
+
+
+## „Zacznij” w oknie Oblężenia: startuje kolejną falę samouczka na zamku gracza.
+func _on_siege_confirmed() -> void:
 	_tick()
 	var problem := siege_problem(pve_cleared, recruitment.defense_squads().size(), grid.keep_id())
 	if not problem.is_empty():
@@ -2884,10 +2904,15 @@ func _wave_begin(wave: int) -> void:
 		return
 	_wave.clear()
 	_wave_started_ms = -1
-	if net == null or identity == null or not net.is_online():
+	if not _wave_can_go_online():
 		return
 	if net.start_wave(wave):
 		_wave.begin(wave)
+
+
+## Czy fala może teraz zacząć się na serwerze (i dać nagrodę): gra połączona, a kanał fal wolny.
+func _wave_can_go_online() -> bool:
+	return not _wave_sending and _wave.is_idle() and net != null and identity != null and net.is_online()
 
 
 ## Najkrócej tyle po przyjęciu startu fali serwer przyjmuje wygraną: WAVE_MIN_S = 5 s (`wave_too_fast`, #288)
@@ -3678,7 +3703,7 @@ func _tutorial_ui() -> TutorialHints.Ui:
 	ui.build_open = build_panel.visible
 	ui.recruit_open = recruit_panel.visible
 	ui.other_open = (hud.overlay or battle_view != null or defense_panel.visible or planner.visible
-			or tutorial_prompt != null) and not ui.build_open and not ui.recruit_open
+			or tutorial_prompt != null or siege_prompt.visible) and not ui.build_open and not ui.recruit_open
 	ui.build_category = build_panel.category
 	ui.build_selected = build_panel.selected
 	ui.building = hud.building

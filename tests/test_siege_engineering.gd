@@ -105,7 +105,7 @@ func test_units_from_note() -> bool:
 		assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.attack_range(u), UnitTypes.speed(u)],
 				[e[2], e[3], e[4], e[5]], "%s: statystyki z notatki Jednostki" % e[0])
 		assert_eq(UnitTypes.required_tech(u), e[6], "%s: technologia" % e[0])
-		# Kot to machina: od #662 (ADR 0088) z Warsztatu oblężniczego, ludzie zostają w Koszarach
+		# Kot to machina: od #662 (ADR 0089) z Warsztatu oblężniczego, ludzie zostają w Koszarach
 		var trained_in := K.SIEGE_WORKSHOP if u == U.MANTLET else K.BARRACKS
 		assert_eq(UnitTypes.building(u), trained_in, "%s: %s" % [e[0], BuildingTypes.NAMES[trained_in]])
 		assert_eq(UnitTypes.resource_cost(u), e[7], "%s: koszt w surowcach" % e[0])

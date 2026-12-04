@@ -191,6 +191,8 @@ Obrażenia kul według materiału celu (#612, [[ADR/0076-tabela-obrazen-kul|ADR 
 
 Działa epoki IV (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]], tymczasowe): przeładowanie Taraśnica 3 s, Kolubryna 5 s, Bombarda 7 s; koszt 60/80/150 drewna, 15/25/40 żelaza i 2/3/5 prochu; utrzymanie 4/6/8 żywności na godzinę, szkolenie 120 s.
 
+Minimalny zasięg artylerii (#751, [[ADR/0088-minimalny-zasieg-artylerii|ADR 0088]], tymczasowe), min–max w kratkach: Balista 2–8, Perriera 3–8, Mangonela 3–9, Trebusz 4–12, Taraśnica 2–9, Kolubryna 4–13, Bombarda 3–10, działo w baszcie 2–10.
+
 Wóz bojowy (#627, [[ADR/0080-woz-bojowy|ADR 0080]], tymczasowe): osłania najwyżej 4 najbliższych strzelców o kratkę od siebie, osłonięty dostaje 50% obrażeń od strzał, kul i smoły; koszt 120 drewna, 20 żelaza, koń i uprząż; utrzymanie 4 żywności na godzinę, szkolenie 90 s.
 
 Działo w Baszcie artyleryjskiej (#629, [[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]], tymczasowe): z O11 i przy żywej Prochowni, obok strzał baszty; kula 40 obrażeń, zasięg 10 kratek, przeładowanie 5 s, inni atakujący w obszarze 3×3 dostają 50%; najpierw machiny.
