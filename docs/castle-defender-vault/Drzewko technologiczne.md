@@ -140,6 +140,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G20 | Uprawa lnu | I | budynek Pole lnu: len na cięciwy i przeszywanice | G2 |
 | G21 | Rybołówstwo | I | budynek Rybak przy rzece: +żywność | — |
 | G24 | Smolarstwo | I | budynek Smolarnia (smoła) | G1 |
+| G28 | Podatki | I | budynek Poborca podatkowy: 1 zł na dobę × numer epoki zamku, odbiór ze skrzyni (#372, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni\|ADR 0090]]) | — |
 | G22 | Węglarstwo | III | budynek Węglarz: węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni | G1 |
 | G23 | Górnictwo rudy | III | budynek Kopalnia rudy, surowiec żelazo | G4, G22 |
 | G12 | Kopalnie | IV | +25% kamienia | G4 |
