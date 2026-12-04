@@ -281,15 +281,45 @@ func test_commander_choice_skips_attack_general() -> bool:
 	gs.set_attack(G.HUNTSMAN)
 	assert_eq(DefensePanel.next_commander(plan, gs), "Komendant: Aren, Wódz drużyny, poz. 1", "Wódz z imieniem (#595)")
 	assert_eq(DefensePanel.next_commander(plan, gs), "Komendant: brak", "Łowczy dowodzi atakiem, więc znów brak")
-	assert_eq(DefensePanel.commander_label(plan, gs), DefensePanel.COMMANDER_LABEL, "przycisk bez komendanta")
 	var view := Vector2(320, 180)
 	var b := Hud.content_bounds(view, Rect2())
-	assert_eq(DefensePanel.target_at(AttackPanel.general_rect(b.x).get_center(), view, b.x, b.y, 3, 0),
-			DefensePanel.Target.COMMANDER, "przycisk komendanta w lewym górnym rogu")
+	assert_eq(DefensePanel.target_at(AttackPanel.portrait_rect(b.x).get_center(), view, b.x, b.y, 3, 0),
+			DefensePanel.Target.COMMANDER, "okrąg komendanta w lewym górnym rogu (#597)")
 	assert_eq(AttackPanel.target_at(AttackPanel.portrait_rect(b.x).get_center(), view, b.x, b.y, 3),
-			AttackPanel.Target.GENERAL, "karta generała ataku")
-	for label: String in [DefensePanel.COMMANDER_LABEL] + Generals.SHORT_NAMES:
-		assert_true(PixelFont.text_width(label) <= Hud.BUTTON_SIZE.x - 2, "„%s” mieści się na przycisku" % label)
+			AttackPanel.Target.GENERAL, "okrąg generała ataku")
+	return true
+
+
+## Karta komendanta na ekranie Obrona (#597): okrąg otwiera dymek premii, Zmień przełącza komendanta i zostawia
+## dymek otwarty, Zasięg stoi pod kartą, a dymek mieści się na ekranie.
+func test_defense_commander_card_and_bubble() -> bool:
+	var gs := Generals.new()
+	var e := _rich()
+	gs.recruit(G.MOUND_BUILDER, 0, e)
+	var plan := DefensePlan.new()
+	var panel := DefensePanel.new()
+	panel.plan = plan
+	panel.generals = gs
+	assert_eq(GeneralCard.lines(gs, DefensePanel.commander_of(plan), DefensePanel.NO_COMMANDER),
+			[DefensePanel.NO_COMMANDER] as Array[String], "bez komendanta")
+	panel.activate(DefensePanel.Target.COMMANDER)
+	assert_true(panel.bubble, "okrąg otwiera dymek")
+	panel.activate(DefensePanel.Target.CHANGE)
+	assert_eq(plan.commander, G.MOUND_BUILDER, "Zmień wybiera komendanta")
+	assert_true(panel.bubble, "dymek zostaje otwarty")
+	assert_eq(GeneralCard.lines(gs, plan.commander, DefensePanel.NO_COMMANDER)[0], "Cael, Budowniczy kopców, poz. 1",
+			"premie komendanta")
+	panel.free()
+	var view := Vector2(320, 180)
+	var b := Hud.content_bounds(view, Rect2())
+	var card := AttackPanel.card_rect(b.x)
+	var reach := DefensePanel.reach_rect(b.x)
+	assert_true(reach.position.y >= card.end.y, "Zasięg pod kartą")
+	assert_eq(DefensePanel.target_at(DefensePanel.strength_pos(b.x) + Vector2(2, 2), view, b.x, b.y, 3, 0),
+			DefensePanel.Target.PANEL, "siła obrony na karcie nic nie robi")
+	var box := DefensePanel.bubble_rect(b.x, plan, gs)
+	assert_true(Rect2(Vector2.ZERO, view).encloses(box), "dymek na ekranie")
+	assert_true(box.end.x < Hud.column_rect(b.y, 0).position.x, "dymek obok kolumny przycisków")
 	return true
 
 

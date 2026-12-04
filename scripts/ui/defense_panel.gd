@@ -16,8 +16,9 @@ extends Control
 ## rysuje main; ten węzeł rysuje tylko przyciski. Pułapki (#100) przełączają pasek na rodzaje pułapek:
 ## dotknięcie kratki stawia wybraną (koszt schodzi od razu), dotknięcie pułapki ją usuwa (bez zwrotu),
 ## a Załoga wraca do oddziałów. Historia (#29, #328) otwiera listę ostatnich obron: po obejrzeniu ataku
-## gracz wraca tu i od razu poprawia obronę. Komendant (#31) przełącza komendanta obrony: brak, a potem
-## każdy generał gracza poza generałem ataku. Komendant dowodzi całą obroną, nie stoi na mapie.
+## gracz wraca tu i od razu poprawia obronę. Karta komendanta (#31, #597) w lewym górnym rogu ma okrąg z portretem
+## i imieniem (GeneralCard) oraz siłę obrony. Okrąg otwiera dymek premii, a jego Zmień przełącza komendanta obrony:
+## brak, a potem każdy generał gracza poza generałem ataku. Komendant dowodzi całą obroną, nie stoi na mapie.
 ## Zadanie Garnizon Dworu (#81) daje się wybrać tylko, gdy oddział mieści się w pojemności Dworu
 ## (inaczej wiersz listy jest zablokowany); opis pokazuje zajęte miejsca garnizonu.
 ## Dotknięcia poza przyciskami idą do mapy (kamera i tap()).
@@ -31,13 +32,14 @@ signal replays_requested
 signal hint(message: String)
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
-enum Target { NONE = -1, CLEAR, BACK, TASK, TOWERS, TRAPS, CREW, REPLAYS, COMMANDER, REACH, PANEL = 40, MORE = 50, SQUAD = 100,
-		PICK = 200 }
+## COMMANDER: okrąg komendanta na karcie, CHANGE: Zmień w dymku premii (#597).
+enum Target { NONE = -1, CLEAR, BACK, TASK, TOWERS, TRAPS, CREW, REPLAYS, COMMANDER, REACH, CHANGE, PANEL = 40, MORE = 50,
+		SQUAD = 100, PICK = 200 }
 const COLUMN: Array[int] = [Target.TASK, Target.TOWERS, Target.TRAPS, Target.CLEAR, Target.REPLAYS, Target.BACK]
 const LABELS: Array[String] = ["Zadanie", "Wieże", "Pułapki", "Zdejmij", "Historia", "Gotowe"]
-## Przycisk komendanta (#31) w lewym górnym rogu (AttackPanel.general_rect), poza trybem pułapek.
-const COMMANDER_LABEL := "Komend."
-## Przełącznik zasięgu wież na mapie (#730), pod wskaźnikiem siły.
+## Dymek premii bez komendanta (#597).
+const NO_COMMANDER := "Obrona bez komendanta"
+## Przełącznik zasięgu wież na mapie (#730), pod kartą komendanta.
 const REACH_LABEL := "Zasięg"
 ## Kolumna w trybie pułapek (#100).
 const TRAP_COLUMN: Array[int] = [Target.CREW, Target.BACK]
@@ -88,6 +90,8 @@ var content_right := 320.0 - Hud.CORNER_INSET
 ## Otwarta lista zadań wybranego oddziału (#731) i jej strona (od 0).
 var picking := false
 var pick_page := 0
+## Otwarty dymek premii komendanta (#597).
+var bubble := false
 var _pressed := Target.NONE
 ## Dotknięcie zamknęło listę: jego puszczenie nie trafia już do mapy.
 var _swallow_release := false
@@ -114,6 +118,7 @@ func open(p: DefensePlan, army: Array, squad_ids: Array[int], castle_grid: Build
 	age = current_age
 	squads = army
 	ids = squad_ids
+	bubble = false
 	selected = clampi(selected, 0, maxi(0, squads.size() - 1))
 	first = 0
 	# zawsze od załogi, nawet gdy ostatnio zamknięto ekran w trybie pułapek (review #186)
@@ -176,8 +181,10 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 	for i in col.size():
 		if Hud.column_rect(right, i).has_point(p):
 			return col[i]
-	if not traps_shown and AttackPanel.general_rect(left).has_point(p):
+	if not traps_shown and AttackPanel.portrait_rect(left).has_point(p):
 		return Target.COMMANDER
+	if not traps_shown and AttackPanel.card_rect(left).has_point(p):
+		return Target.PANEL
 	if not traps_shown and reach_rect(left).has_point(p):
 		return Target.REACH
 	var fit := tiles_fit(left, right)
@@ -194,10 +201,9 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 
 # --- Edycja ---------------------------------------------------------------------------------------
 
-## Przycisk Zasięg (#730): lewa kolumna pod wskaźnikiem siły (jego wysokość nie zależy od napisu).
+## Przycisk Zasięg (#730): lewa kolumna pod kartą komendanta (#597).
 static func reach_rect(left: float) -> Rect2:
-	var badge := strength_rect(left, "")
-	return Rect2(Vector2(left, badge.end.y + Hud.BUTTON_GAP), Hud.BUTTON_SIZE)
+	return Rect2(Vector2(left, AttackPanel.card_rect(left).end.y + Hud.BUTTON_GAP), Hud.BUTTON_SIZE)
 
 
 # --- Zasięg (#730) ---------------------------------------------------------------------------------
@@ -250,11 +256,15 @@ static func next_commander(p: DefensePlan, g: Generals) -> String:
 	return commander_text(p, g)
 
 
-## Napis przycisku komendanta: krótka nazwa generała albo „Komend.”.
-static func commander_label(p: DefensePlan, g: Generals) -> String:
-	if p == null or p.commander < 0 or g == null or not g.has_general(p.commander):
-		return COMMANDER_LABEL
-	return Generals.SHORT_NAMES[p.commander]
+## Rodzaj komendanta obrony albo -1.
+static func commander_of(p: DefensePlan) -> int:
+	return p.commander if p != null else -1
+
+
+## Dymek premii komendanta pod kartą (#597).
+static func bubble_rect(left: float, p: DefensePlan, g: Generals) -> Rect2:
+	return GeneralCard.bubble_rect(AttackPanel.card_rect(left), GeneralCard.lines(g, commander_of(p), NO_COMMANDER).size(),
+			GeneralCard.can_change(g))
 
 
 ## Wskaźnik siły obrony (#263), np. „Siła obrony 245”: załoga, pułapki i umocnienia (Strength.defense).
@@ -262,10 +272,9 @@ static func strength_text(r: Recruitment, p: DefensePlan, g: BuildGrid) -> Strin
 	return "Siła obrony %d" % Strength.defense(r, p, g)
 
 
-## Pole wskaźnika siły obrony (#604): w lewym górnym rogu pod przyciskiem komendanta, z ikoną tarczy,
-## w tym samym miejscu co siła ataku (AttackPanel.badge_rect).
-static func strength_rect(left: float, text: String) -> Rect2:
-	return AttackPanel.badge_rect(left, text)
+## Lewy górny róg siły obrony na karcie komendanta (#597): pierwsza linia obok okręgu, jak siła ataku.
+static func strength_pos(left: float) -> Vector2:
+	return AttackPanel.card_line(left, 0)
 
 
 ## Opis komendanta: „Komendant: brak” albo „Komendant: Wódz drużyny, poz. 2”.
@@ -594,6 +603,8 @@ func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch == null:
 		return
+	if bubble and _bubble_input(touch):
+		return
 	if _picker_input(touch):
 		return
 	var count := TrapConfig.count() if trap_mode else squads.size()
@@ -612,6 +623,30 @@ func _input(event: InputEvent) -> void:
 	if t == was and was != Target.PANEL:
 		SoundFx.click()
 		activate(was)
+
+
+## Dotknięcie przy otwartym dymku premii (#597), jak w AttackPanel: Zmień przełącza komendanta, reszta dymka nic
+## nie robi, a dotknięcie poza nim tylko go zamyka. Zwraca true, gdy dotknięcie obsłużone.
+func _bubble_input(touch: InputEventScreenTouch) -> bool:
+	var box := bubble_rect(content_left, plan, generals)
+	get_viewport().set_input_as_handled()
+	if box.has_point(touch.position):
+		var hit := Target.CHANGE if GeneralCard.can_change(generals) \
+				and GeneralCard.change_rect(box).has_point(touch.position) else Target.NONE
+		if touch.pressed:
+			_pressed = hit
+			return true
+		var was := _pressed
+		_pressed = Target.NONE
+		if hit != Target.NONE and hit == was:
+			SoundFx.click()
+			activate(hit)
+		return true
+	if touch.pressed:
+		bubble = false
+		_pressed = Target.NONE
+		_swallow_release = true
+	return true
 
 
 ## Dotknięcie przy otwartej liście zadań (#731), jak w AttackPanel: wiersz wybiera zadanie, reszta panelu nic
@@ -681,6 +716,8 @@ func activate(t: int) -> void:
 		Target.REPLAYS:
 			replays_requested.emit()
 		Target.COMMANDER:
+			bubble = not bubble
+		Target.CHANGE:
 			changed.emit(next_commander(plan, generals))
 		Target.REACH:
 			show_tower_reach = not show_tower_reach
@@ -702,17 +739,33 @@ func activate(t: int) -> void:
 func _draw() -> void:
 	if plan == null:
 		return
+	_draw_screen()
+	if bubble and not trap_mode and not picking:
+		var box := bubble_rect(content_left, plan, generals)
+		GeneralCard.draw_bubble(self, box, GeneralCard.lines(generals, commander_of(plan), NO_COMMANDER),
+				GeneralCard.can_change(generals), _pressed == Target.CHANGE)
+
+
+## Karta komendanta (#597): ramka epoki, okrąg komendanta z imieniem i siła obrony z ikoną tarczy.
+func _draw_card() -> void:
+	PixelUi.panel(self, AttackPanel.card_rect(content_left), PixelUi.theme_age)
+	GeneralCard.draw_portrait(self, AttackPanel.portrait_rect(content_left), generals, commander_of(plan))
+	var at := strength_pos(content_left)
+	PixelIcons.draw_menu(self, Vector2(at.x - 1, at.y + PixelFont.icon_top(PixelIcons.MENU_SIZE)), AttackPanel.DEFENCE_ICON)
+	var text := strength_text(recruitment, plan, castle)
+	PixelFont.draw_text(self, at + Vector2(AttackPanel.CARD_ICON_W, 0),
+			ResearchPanel.fit_text(text, AttackPanel.card_text_w(content_left) - AttackPanel.CARD_ICON_W), Palette.INK)
+
+
+## Przyciski, karta komendanta, dolny panel i lista zadań (bez dymka premii).
+func _draw_screen() -> void:
 	var view := get_viewport_rect().size
-	var strength := strength_text(recruitment, plan, castle)
-	if not picking:
-		AttackPanel.draw_badge(self, strength_rect(content_left, strength), AttackPanel.DEFENCE_ICON, strength)
 	var col := column(trap_mode)
 	var labels := column_labels(trap_mode)
 	for i in col.size():
 		Hud.paint_button(self, Hud.column_rect(content_right, i), labels[i], _pressed == col[i], false)
 	if not trap_mode and not picking:
-		Hud.paint_button(self, AttackPanel.general_rect(content_left), commander_label(plan, generals),
-				_pressed == Target.COMMANDER, false)
+		_draw_card()
 		# włączony zasięg wież: przycisk wciśnięty
 		Hud.paint_button(self, reach_rect(content_left), REACH_LABEL, _pressed == Target.REACH or show_tower_reach, false)
 	if not trap_mode and squads.is_empty():

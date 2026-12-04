@@ -7,9 +7,10 @@ extends Control
 ## Manewr otwiera listę manewrów, które jednostka oddziału umie wykonać (#106): dostępne z krótkim opisem,
 ## zablokowane epoką albo badaniem wyszarzone z tym, czego brakuje. Gdy manewrów jest więcej niż PICK_ROWS,
 ## ostatni wiersz „Więcej” przełącza stronę listy. Lista łapie wszystkie dotknięcia, a dotknięcie
-## poza nią ją zamyka. Generał ataku (#31) przełącza się przyciskiem w lewym górnym rogu, pod górnym paskiem.
+## poza nią ją zamyka. Generał ataku (#31) ma kartę w lewym górnym rogu, pod górnym paskiem: okrąg z portretem
+## i imieniem (#597, GeneralCard), którego dotknięcie otwiera dymek premii z przyciskiem Zmień.
 ## Obok niego napis o zwiadzie na ten cel (#576), np. „Zwiad: odsłonięte 35% zamku” albo „Bez zwiadu: zamek we mgle”.
-## Pod nim wskaźnik siły ataku z ikoną hełmu (#604), jak siła obrony z tarczą na ekranie Obrona.
+## Na karcie jest też siła ataku z ikoną hełmu (#604), jak siła obrony z tarczą na karcie komendanta (Obrona).
 ## Pod kartą przycisk „Start: <strona> ▸” (#601, ADR 0084) przełącza stronę startu ataku wśród dostępnych (`sides`:
 ## domyślna z drogi i odsłonięte zwiadem, na zamku-bocie wszystkie z lądem). Gdy dostępna jest tylko jedna,
 ## przycisk jest wyszarzony, a dotknięcie mówi na pasku, czemu (`side_note`).
@@ -22,7 +23,8 @@ signal changed(message: String)
 signal hint(message: String)
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
-enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, SIDE, PANEL = 40, SQUAD = 100,
+## GENERAL: okrąg generała na karcie, CHANGE: Zmień w dymku premii (#597).
+enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, SIDE, CHANGE, PANEL = 40, SQUAD = 100,
 		PICK = 200 }
 const COLUMN: Array[int] = [Target.MANOEUVRE, Target.START, Target.RETREAT, Target.CLEAR, Target.ATTACK, Target.BACK]
 const LABELS: Array[String] = ["Manewr", "Start", "Odwrót", "Wyczyść", "Atakuj", "Wróć"]
@@ -52,14 +54,15 @@ const MORE_LABEL := "Więcej"
 const CLEARED := "Cel i trasa wyczyszczone"
 ## Ostrzał (#730): Wyczyść wraca też do postoju liczonego przez bitwę.
 const CLEARED_RANGED := "Wyczyszczone, postój: auto"
-## Karta generała (#673) w lewym górnym rogu: miejsce na portret (na razie pusta ramka), imię generała,
-## siła ataku, zwiad i łup. Cała karta przełącza generała.
+## Karta generała (#673) w lewym górnym rogu: okrąg z portretem i imieniem generała (#597), a obok siła ataku,
+## zwiad i łup. Okrąg otwiera dymek premii, w którym Zmień przełącza generała.
 const CARD_W := 128
 const PORTRAIT := Vector2(24, 32)
 const CARD_PAD := 1
 const CARD_TEXT_GAP := 4
 const CARD_ICON_W := 9
-const NO_GENERAL := "Bez generała"
+## Dymek premii bez generała ataku.
+const NO_GENERAL := "Atak bez generała"
 ## Atakuj i Wróć odsunięte od przycisków rozkazu (#673).
 const ATTACK_GAP := 3
 ## Odstęp opisu oddziału od startu i odwrotu w dolnym panelu (z marginesami 2 px po bokach).
@@ -94,6 +97,8 @@ var _pressed := Target.NONE
 ## Otwarta lista wyboru manewru i jej strona (od 0).
 var picking := false
 var pick_page := 0
+## Otwarty dymek premii generała (#597).
+var bubble := false
 ## Dotknięcie zamknęło listę: jego puszczenie nie trafia już do mapy.
 var _swallow_release := false
 ## Przeciąganie uchwytu końca strzałki wybranego oddziału (nie rusza kamery).
@@ -112,6 +117,7 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
 		picking = false
+		bubble = false
 		_drag_end = false
 		_drag_hold = false
 		_drag_index = -1
@@ -184,24 +190,19 @@ static func draw_squad_tile(ci: CanvasItem, r: Rect2, unit: int, label: String, 
 		ci.draw_rect(Rect2(r.end.x - TILE_IN - 2, r.position.y + floorf((r.size.y - 2) / 2.0), 2, 2), mark_col)
 
 
-## Przycisk generała (#31): lewy górny róg pod górnym paskiem (ten sam na ekranie Obrona).
-static func general_rect(left: float) -> Rect2:
-	return Rect2(Vector2(left, Hud.BAR_H + 4), Hud.BUTTON_SIZE)
-
-
 ## Karta generała (#673): lewy górny róg pod górnym paskiem, ramka wystaje PANEL_OUT px poza treść.
 static func card_rect(left: float) -> Rect2:
 	var h := 2 * PixelUi.PANEL_BORDER + 2 * CARD_PAD + PORTRAIT.y
 	return Rect2(left - PANEL_OUT, Hud.BAR_H + 4, CARD_W, h)
 
 
-## Ramka portretu generała w karcie (portret dojdzie później).
+## Miejsce okręgu generała i imienia pod nim w karcie (#597); też cel dotyku dymka premii.
 static func portrait_rect(left: float) -> Rect2:
 	var card := card_rect(left)
 	return Rect2(Vector2(left, card.position.y + PixelUi.PANEL_BORDER + CARD_PAD), PORTRAIT)
 
 
-## Lewy górny róg linii `i` karty (0: generał, 1: siła, 2: zwiad, 3: łup), za portretem.
+## Lewy górny róg linii `i` karty (0: siła, 1: zwiad, 2: łup), za okręgiem generała.
 static func card_line(left: float, i: int) -> Vector2:
 	var p := portrait_rect(left)
 	return Vector2(p.end.x + CARD_TEXT_GAP, p.position.y + i * PixelFont.LINE)
@@ -212,11 +213,15 @@ static func card_text_w(left: float) -> int:
 	return int(card_rect(left).end.x - PixelUi.PANEL_BORDER - 1 - card_line(left, 0).x)
 
 
-## Imię generała ataku na karcie: krótka nazwa z poziomem albo „Bez generała”.
-static func card_name(g: Generals) -> String:
-	if g == null or g.attack_kind < 0 or not g.has_general(g.attack_kind):
-		return NO_GENERAL
-	return "%s, poz. %d" % [Generals.SHORT_NAMES[g.attack_kind], g.get_general(g.attack_kind).level]
+## Rodzaj generała ataku albo -1.
+static func attack_kind_of(g: Generals) -> int:
+	return g.attack_kind if g != null else -1
+
+
+## Dymek premii generała ataku pod kartą (#597).
+static func bubble_rect(left: float, g: Generals) -> Rect2:
+	return GeneralCard.bubble_rect(card_rect(left), GeneralCard.lines(g, attack_kind_of(g), NO_GENERAL).size(),
+			GeneralCard.can_change(g))
 
 
 ## Łup na karcie, np. „Łup 115 (+100)”: wszyscy, a w nawiasie wozy.
@@ -282,26 +287,6 @@ static func order_state(o: AttackPlan.Order, squad_count: int, age: int, researc
 	return 1 if o.target != AttackPlan.NO_TARGET else 0
 
 
-## Wskaźnik siły (#604) w lewym górnym rogu, pod przyciskiem generała (ten sam na Ataku i Obronie):
-## ikona z HUD-u i napis, z 2 px marginesu tła wokół.
-static func badge_rect(left: float, text: String) -> Rect2:
-	var g := general_rect(left)
-	return Rect2(g.position.x, g.end.y + 2, PixelIcons.MENU_SIZE + 4 + PixelFont.text_width(text) + 2,
-			maxi(PixelFont.LINE, PixelIcons.MENU_SIZE) + 4)
-
-
-## Lewy górny róg napisu wskaźnika `r`: za ikoną.
-static func badge_text_pos(r: Rect2) -> Vector2:
-	return r.position + Vector2(PixelIcons.MENU_SIZE + 4, 2)
-
-
-## Rysuje wskaźnik siły: tło, ikonę `icon` (indeks PixelIcons.MENU) i napis.
-static func draw_badge(ci: CanvasItem, r: Rect2, icon: int, text: String) -> void:
-	ci.draw_rect(r, Color(Palette.SHADOW, PixelUi.DIM_BAR))
-	PixelIcons.draw_menu(ci, r.position + Vector2(2, 2), icon)
-	PixelFont.draw_text(ci, badge_text_pos(r), text, Palette.INK)
-
-
 ## Siła ataku (#604): suma sił oddziałów planu [rodzaj, liczba] (Strength.unit_power, jak siła armii).
 static func strength(squads: Array) -> int:
 	var total := 0
@@ -312,11 +297,6 @@ static func strength(squads: Array) -> int:
 
 static func strength_text(squads: Array) -> String:
 	return "Siła ataku %d" % strength(squads)
-
-
-## Pole wskaźnika siły ataku: pod przyciskiem Generał.
-static func strength_rect(left: float, text: String) -> Rect2:
-	return badge_rect(left, text)
 
 
 ## Komunikat po zmianie generała ataku.
@@ -354,8 +334,6 @@ static func capacity_rect(_view: Vector2, left: float, _right: float) -> Rect2:
 ## (review #252).
 func capacity_visible() -> bool:
 	return not picking
-
-
 
 
 ## Manewry na liście wyboru dla jednostki oddziału `unit`: Wóz ma sam Tabor (#235), inne jednostki te
@@ -423,8 +401,10 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 	for i in squad_count:
 		if squad_rect(view, left, i).has_point(p):
 			return Target.SQUAD + i
-	if card_rect(left).has_point(p):
+	if portrait_rect(left).has_point(p):
 		return Target.GENERAL
+	if card_rect(left).has_point(p):
+		return Target.PANEL
 	if side_rect(left).has_point(p):
 		return Target.SIDE
 	if panel_rect(view, left, right).has_point(p):
@@ -449,6 +429,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if not touch.pressed and touch.index == _drag_index:
 			_finish_end_drag(touch.position)
+		return
+	if bubble and _bubble_input(touch):
 		return
 	var picks := _picks()
 	if picking and picker_box(content_left, content_right, picks.size()).has_point(touch.position):
@@ -521,6 +503,30 @@ func _input(event: InputEvent) -> void:
 		activate(was)
 
 
+## Dotknięcie przy otwartym dymku premii (#597): Zmień przełącza generała, reszta dymka nic nie robi, a dotknięcie
+## poza dymkiem (także okręgu) tylko go zamyka. Zwraca true, gdy dotknięcie obsłużone.
+func _bubble_input(touch: InputEventScreenTouch) -> bool:
+	var box := bubble_rect(content_left, generals)
+	get_viewport().set_input_as_handled()
+	if box.has_point(touch.position):
+		var hit := Target.CHANGE if GeneralCard.can_change(generals) \
+				and GeneralCard.change_rect(box).has_point(touch.position) else Target.NONE
+		if touch.pressed:
+			_pressed = hit
+			return true
+		var was := _pressed
+		_pressed = Target.NONE
+		if hit != Target.NONE and hit == was:
+			SoundFx.click()
+			activate(hit)
+		return true
+	if touch.pressed:
+		bubble = false
+		_pressed = Target.NONE
+		_swallow_release = true
+	return true
+
+
 ## Połowa celu dotyku uchwytu w pikselach świata: na ekranie zawsze co najmniej 12×12 px
 ## logicznych, także przy oddaleniu 0,5×.
 func _end_hit_world() -> float:
@@ -565,7 +571,7 @@ func _finish_end_drag(screen: Vector2) -> void:
 
 ## Działanie przycisku (też z testów).
 func activate(t: int) -> void:
-	var o := planner.order()
+	var o := planner.order() if planner != null else null
 	if t >= Target.SQUAD:
 		picking = false
 		planner.selected = t - Target.SQUAD + 1
@@ -579,6 +585,10 @@ func activate(t: int) -> void:
 			back_requested.emit()
 			return
 		Target.GENERAL:
+			picking = false
+			bubble = not bubble
+			return
+		Target.CHANGE:
 			if generals != null:
 				generals.next_attack(commander)
 				changed.emit(general_message(generals))
@@ -709,26 +719,25 @@ func _draw() -> void:
 		PixelFont.draw_text(self, reserve_rect(view, content_right, text).position, text, Palette.THATCH[2])
 	if picking:
 		_draw_picker()
+	elif bubble:
+		var box := bubble_rect(content_left, generals)
+		GeneralCard.draw_bubble(self, box, GeneralCard.lines(generals, attack_kind_of(generals), NO_GENERAL),
+				GeneralCard.can_change(generals), _pressed == Target.CHANGE)
 
 
-## Karta generała (#673): ramka epoki, pusta ramka portretu, imię generała, siła ataku, zwiad i łup z ikonami.
+## Karta generała (#673): ramka epoki, okrąg generała z imieniem (#597), siła ataku, zwiad i łup z ikonami.
 func _draw_card() -> void:
-	var theme := PixelUi.theme_age
 	var card := card_rect(content_left)
-	PixelUi.panel(self, card, theme)
-	var portrait := portrait_rect(content_left)
-	PixelUi.frame(self, portrait, theme, _pressed == Target.GENERAL, true)
+	PixelUi.panel(self, card, PixelUi.theme_age)
+	GeneralCard.draw_portrait(self, portrait_rect(content_left), generals, attack_kind_of(generals))
 	var w := card_text_w(content_left)
-	var name_at := card_line(content_left, 0)
-	PixelFont.draw_text(self, name_at, ResearchPanel.fit_text(card_name(generals), w),
-			Palette.INK if generals != null and generals.attack_kind >= 0 else Palette.WOOD[3])
 	var lines: Array = [[strength_text(planner.squads), -1], [scout_note, UnitTypes.Unit.SCOUT],
 			[card_loot(planner.squads), UnitTypes.Unit.WAGON]]
 	for k in lines.size():
 		var text: String = lines[k][0]
 		if text.is_empty():
 			continue
-		var at := card_line(content_left, k + 1)
+		var at := card_line(content_left, k)
 		var icon_y := at.y + PixelFont.icon_top(PixelIcons.SIZE)
 		if int(lines[k][1]) < 0:
 			PixelIcons.draw_menu(self, Vector2(at.x - 1, at.y + PixelFont.icon_top(PixelIcons.MENU_SIZE)), ARMY_ICON)
