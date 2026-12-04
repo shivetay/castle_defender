@@ -65,6 +65,8 @@ enum Kind {
 	## Tablica (#707, ADR 0085): stoi od startu przy Dworze jak Targ, jedna, bez poziomów, rozbiórki i przenoszenia.
 	## Otwiera Wieści; w bitwie jest przeszkodą, nie celem (Battle).
 	NOTICE_BOARD,
+	## Warsztat oblężniczy (#662, ADR 0089): szkoli machiny bez prochu, od epoki I bez technologii, jeden na zamek.
+	SIEGE_WORKSHOP,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -113,7 +115,8 @@ const NAMES: Array[String] = ["Wał ziemny", "Palisada", "Brama drewniana", "Wie
 		"Wieża grodowa", "Chata tropicieli", "Strażnica", "Komenda umocnień", "Magazyn",
 		"Fosa sucha", "Kopiec", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża sygnałowa", "Młyn", "Targ",
 		"Węglarz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat kuszniczy", "Fosa wodna",
-		"Pomost strzelecki", "Baszta okrągła", "Kapliczka", "Rusznikarnia", "Prochownia", "Tablica"]
+		"Pomost strzelecki", "Baszta okrągła", "Kapliczka", "Rusznikarnia", "Prochownia", "Tablica",
+		"Warsztat oblężniczy"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chata", "Dwór",
 		"Myśliwy", "Garbarnia", "Zbrojarz", "Drzewcarz", "Cięciwy", "Łukmistrz", "Strzały", "Rymarz", "Smolarnia",
@@ -121,7 +124,7 @@ const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chat
 		"Tropiciele", "Strażnica", "Komenda", "Magazyn", "Fosa", "Kopiec", "Spichlerz", "Studnia", "Kamień",
 		"Sygnałowa", "Młyn", "Targ", "Węglarz", "Kopalnia",
 		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna", "Pomost", "Okrągła", "Kapliczka", "Rusznik", "Prochownia",
-		"Tablica"]
+		"Tablica", "Machiny"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -132,18 +135,19 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(3, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(3, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(4, 4), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2),
-		Vector2i(2, 2)]
+		Vector2i(2, 2), Vector2i(2, 2)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
 ## Płatnerz (#464), Warsztat kuszniczy (#465), Rusznikarnia (#620) i Prochownia (#616) za Smolarnią. Fosa wodna (#446) stoi za Fosą suchą, a Pomost
-## strzelecki (#389) i Baszta okrągła (#444) za Wieżą. Kapliczka (#391) na końcu, za Wieżą sygnałową.
+## strzelecki (#389) i Baszta okrągła (#444) za Wieżą. Warsztat oblężniczy (#662) za Strzelnicą. Kapliczka (#391)
+## na końcu, za Wieżą sygnałową.
 const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.MOUND,
 		Kind.SEAL_HOUSE, Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL,
 		Kind.WAREHOUSE, Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER,
 		Kind.FLETCHER, Kind.SADDLER, Kind.STABLE, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE,
 		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.BARRACKS, Kind.WARBAND_HOUSE,
-		Kind.ARCHERY_RANGE, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER, Kind.CHAPEL]
+		Kind.ARCHERY_RANGE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER, Kind.CHAPEL]
 
 
 ## Kategorie w panelu budowy (po teście na telefonie): zakładki zamiast jednego długiego paska.
@@ -157,7 +161,8 @@ const CATEGORIES: Array = [
 	[Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER, Kind.FLETCHER,
 			Kind.SADDLER, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER,
 			Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE],
-	[Kind.BARRACKS, Kind.WARBAND_HOUSE, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER, Kind.CHAPEL],
+	[Kind.BARRACKS, Kind.WARBAND_HOUSE, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE,
+			Kind.SIGNAL_TOWER, Kind.CHAPEL],
 ]
 
 
@@ -259,6 +264,12 @@ static func needs_water(kind: int) -> bool:
 static func is_unique(kind: int) -> bool:
 	return kind == Kind.MANOR or kind == Kind.KEEP or kind == Kind.WATCHTOWER or kind == Kind.MARKET \
 			or kind == Kind.NOTICE_BOARD
+
+
+## Czy gracz stawia najwyżej jeden budynek tego rodzaju (#662, ADR 0089): Warsztat oblężniczy. Stoi do niego
+## wiele poziomów, ale drugiego nie da się postawić (BuildQueue.Result.ONE_PER_CASTLE).
+static func one_per_castle(kind: int) -> bool:
+	return kind == Kind.SIEGE_WORKSHOP
 
 
 ## Czy budynek ma poziomy do ulepszania. Strażnica (#177) ma jeden poziom (decyzja właścicielki):

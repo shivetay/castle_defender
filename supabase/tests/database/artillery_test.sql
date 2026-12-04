@@ -25,10 +25,11 @@ select is(private.unit_goods_cost(24), '{}'::jsonb, 'Perriera bez towarów');
 select is(private.unit_goods_cost(25), '{"23": 10}'::jsonb, 'Mangonela: 10 żelaza');
 select is(private.unit_goods_cost(26), '{"23": 20}'::jsonb, 'Trebusz: 20 żelaza');
 select is(private.unit_goods_cost(37), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
-select is(private.unit_rules() -> 23, '[0, "A35", 18]'::jsonb, 'Balista: epoka I, A35, Koszary');
-select is(private.unit_rules() -> 24, '[1, "A36", 18]'::jsonb, 'Perriera: epoka II, A36, Koszary');
-select is(private.unit_rules() -> 25, '[2, "A9", 36]'::jsonb, 'Mangonela: epoka III, A9, Kuźnia');
-select is(private.unit_rules() -> 26, '[2, "A9", 36]'::jsonb, 'Trebusz: epoka III, A9, Kuźnia');
+-- od #662 (ADR 0089) artylerię szkoli Warsztat oblężniczy (46)
+select is(private.unit_rules() -> 23, '[0, "A35", 46]'::jsonb, 'Balista: epoka I, A35, Warsztat oblężniczy');
+select is(private.unit_rules() -> 24, '[1, "A36", 46]'::jsonb, 'Perriera: epoka II, A36, Warsztat oblężniczy');
+select is(private.unit_rules() -> 25, '[2, "A9", 46]'::jsonb, 'Mangonela: epoka III, A9, Warsztat oblężniczy');
+select is(private.unit_rules() -> 26, '[2, "A9", 46]'::jsonb, 'Trebusz: epoka III, A9, Warsztat oblężniczy');
 select is(array[private.train_ms(23, 1), private.train_ms(24, 1), private.train_ms(25, 1), private.train_ms(26, 1)],
   array[60000, 80000, 100000, 120000]::bigint[], 'czasy szkolenia na poziomie 1');
 select is(private.unit_upkeep(22), 4, 'Kot bez zmian');
@@ -85,9 +86,11 @@ create trigger castles_economy_free before insert on public.castles
 create trigger castles_economy_free_after after insert or update of data on public.castles
   for each row execute function pg_temp.economy_free();
 
--- Zamek epoki I: Dwór 1, Koszary 1, badania A2 i A35, oddziały `p_squads`, zapas cięciw `p_bowstrings`.
+-- Zamek epoki I: Dwór 1, Koszary 1, Warsztat oblężniczy 1 (#662), badania A2 i A35, oddziały `p_squads`, zapas cięciw
+-- `p_bowstrings`.
 create function pg_temp.castle(p_squads jsonb, p_bowstrings integer) returns jsonb language sql as $$
-  select jsonb_build_object('grid', '{"buildings": [[1, 5, 1, 30, 30, 2, 2], [2, 18, 1, 10, 10, 3, 3]]}'::jsonb,
+  select jsonb_build_object('grid',
+      '{"buildings": [[1, 5, 1, 30, 30, 2, 2], [2, 18, 1, 10, 10, 3, 3], [3, 46, 1, 20, 10, 2, 2]]}'::jsonb,
     'research', '{"done": ["A2", "A35"]}'::jsonb,
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb),

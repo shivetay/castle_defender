@@ -1048,6 +1048,11 @@ static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vec
 			HouseKit.stamp(img, at, [".33.", "3AA3", "3AA3", ".33."] as Array[String])
 			if big:
 				HouseKit.stamp(img, at + Vector2i(0, 6), [".33.", "3AA3", "3AA3", ".33."] as Array[String])
+		BuildingTypes.Kind.SIEGE_WORKSHOP:
+			# rama machiny na czterech kołach z ramieniem wyrzutni (#662), na wyższych poziomach belki i kamienie
+			HouseKit.stamp(img, at, ["Oa.aO", "cdddc", ".bdb.", ".bdb.", "cdddc", "Oa.aO"] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 8), ["dddd", "cccc", ".kl.", "klmk"] as Array[String])
 		BuildingTypes.Kind.SCOUT_HOUSE:
 			# czatownia na żerdziach: pomost z rogiem sygnałowym, na wyższych poziomach z proporcem
 			HouseKit.stamp(img, at, ["ddddd", "dcccd", "dcbcd", "ddddd"] as Array[String])

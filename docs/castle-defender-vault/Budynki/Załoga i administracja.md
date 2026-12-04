@@ -7,6 +7,7 @@
 | Dom drużyny | I | rekrutacja piechoty ciężkiej |
 | Strzelnica | I | rekrutacja strzelców (od V broń palna w Arsenale) |
 | Stajnia (przeniesiona z II) | I | konie, rekrutacja konnicy, wypad konnicy |
+| Warsztat oblężniczy | I | rekrutacja machin bez prochu: Taran, Kot, Balista, Perriera, Mangonela, Trebusz, Wieża oblężnicza, Wóz bojowy; 2×2, bez technologii, nie bada; nowe pułapki w #779 ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]], #662) |
 | Kapliczka (od poziomu 6 Kaplica) | I | morale załogi +1 za poziom (najwyżej +10), 1×1, po U1; Kaplica po U3 ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]], #391); od epoki III Cyrulik |
 | Szpital | IV | leczenie załogi |
 | Arsenał | V | strzelcy z bronią palną, kanonierzy, Strzelec wyborowy |

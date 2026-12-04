@@ -6,8 +6,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
-## Najnowsza tabela czasu poziomu 1 i lista umocnień (#391: Kapliczka).
-const MILL_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
+## Najnowsza tabela czasu poziomu 1 i lista umocnień (#662: Warsztat oblężniczy).
+const MILL_MIGRATION := "res://supabase/migrations/20261206130000_siege_workshop.sql"
 ## Najnowsza wersja `private.locked_new_building` (#391, Kapliczka z U1, Kaplica z U3).
 const TECH_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
@@ -26,8 +26,8 @@ func _balance_sql() -> String:
 
 
 ## Czasy poziomu 1 wszystkich rodzajów. Targ (#408) nie ma czasu budowy, więc ma w tablicy 0 (przed Węglarzem
-## i Kopalnią rudy, #462). Rodzaje bez czasu na końcu (Tablica, #707) nie wchodzą do tablicy: serwer daje dla nich
-## 0 (`coalesce`), więc tablica w `private.build_time_ms` się nie zmienia.
+## i Kopalnią rudy, #462), a Tablica (#707) przed Warsztatem oblężniczym (#662). Rodzaje bez czasu na końcu nie wchodzą
+## do tablicy: serwer daje dla nich 0 (`coalesce`).
 func _base_times() -> Array[int]:
 	var out: Array[int] = []
 	for kind in K.size():

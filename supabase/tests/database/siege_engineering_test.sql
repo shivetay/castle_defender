@@ -28,7 +28,7 @@ select is(private.unit_goods_cost(22), '{"9": 2}'::jsonb, 'Kot: 2 mokre skóry')
 select is(private.unit_goods_cost(37), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 20, '[0, "", 18]'::jsonb, 'Cieśla: epoka I, bez badań, Koszary');
 select is(private.unit_rules() -> 21, '[1, "A5", 18]'::jsonb, 'Drabiniarz: epoka II, A5, Koszary');
-select is(private.unit_rules() -> 22, '[1, "A6", 18]'::jsonb, 'Kot: epoka II, A6, Koszary');
+select is(private.unit_rules() -> 22, '[1, "A6", 46]'::jsonb, 'Kot: epoka II, A6, Warsztat oblężniczy (#662)');
 select is(array[private.train_ms(20, 1), private.train_ms(21, 1), private.train_ms(22, 1)],
   array[20000, 25000, 75000]::bigint[], 'czasy szkolenia na poziomie 1');
 select is(private.unit_carry(18), 5, 'Kusznik bez zmian');

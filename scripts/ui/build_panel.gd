@@ -76,6 +76,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne (wykrywanie zwiadu wkrótce)",
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3)",
 	BuildingTypes.Kind.SCOUT_HOUSE: "Tropiciele: zwiad z ekranu Wyprawy",
+	BuildingTypes.Kind.SIEGE_WORKSHOP: "Jeden na zamek; machiny wymagają swoich technologii",
 }
 
 var research: Research

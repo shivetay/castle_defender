@@ -15,6 +15,8 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_ba
 const GOODS_MIGRATION := "res://supabase/migrations/20261204230000_iron_buckler.sql"
 ## Najnowsze tabele jednostek (#627: Wóz bojowy, ADR 0080).
 const UNITS_MIGRATION := "res://supabase/migrations/20261205100000_war_wagon.sql"
+## Najnowsze `private.unit_rules` (#662: machiny z Warsztatu oblężniczego, ADR 0089).
+const RULES_MIGRATION := "res://supabase/migrations/20261206130000_siege_workshop.sql"
 
 
 func _sql() -> String:
@@ -95,7 +97,7 @@ func test_research_time_matches_game() -> bool:
 
 func test_unit_rules_match_game() -> bool:
 	var sql := _sql()
-	var units_sql := FileAccess.get_file_as_string(UNITS_MIGRATION)
+	var units_sql := FileAccess.get_file_as_string(RULES_MIGRATION)
 	var rules := _unit_rules()
 	assert_true(units_sql.contains("UNIT_RULES = " + rules), "jednostki w komentarzu")
 	assert_true(units_sql.contains("select '" + rules + "'::jsonb"), "jednostki w funkcji")

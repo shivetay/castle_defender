@@ -20,7 +20,7 @@ select is(private.unit_res_cost(28), '{0, 0, 15, 0}'::bigint[], 'Górnik: 15 ży
 select is(private.unit_goods_cost(27), '{"9": 2}'::jsonb, 'Wieża: 2 mokre skóry');
 select is(private.unit_goods_cost(28), '{}'::jsonb, 'Górnik bez towarów');
 select is(private.unit_goods_cost(37), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
-select is(private.unit_rules() -> 27, '[2, "A10", 36]'::jsonb, 'Wieża: epoka III, A10, Kuźnia');
+select is(private.unit_rules() -> 27, '[2, "A10", 46]'::jsonb, 'Wieża: epoka III, A10, Warsztat oblężniczy (#662)');
 select is(private.unit_rules() -> 28, '[2, "A30", 36]'::jsonb, 'Górnik: epoka III, A30, Kuźnia');
 select is(array[private.train_ms(27, 1), private.train_ms(28, 1)], array[150000, 30000]::bigint[],
   'czasy szkolenia na poziomie 1');

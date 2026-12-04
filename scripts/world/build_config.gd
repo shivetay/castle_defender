@@ -64,6 +64,8 @@ const BASE_COST := {
 	K.GUNSMITH: [120, 80, 30, 0],
 	## Prochownia (#616, ADR 0077): TYMCZASOWY koszt bazowy jak Rusznikarnia, od poziomu 16, czyli IV.1 = 11160/7440/2790.
 	K.POWDER_HOUSE: [120, 80, 30, 0],
+	## Warsztat oblężniczy (#662, ADR 0089): koszt jak Koszary, TYMCZASOWY.
+	K.SIEGE_WORKSHOP: [100, 20, 40, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -75,11 +77,12 @@ const BASE_TIME_S := {
 	K.DRY_MOAT: 5, K.MOUND: 60, K.FARM: 40, K.WELL: 30, K.QUARRY: 50, K.SIGNAL_TOWER: 50,
 	K.MILL: 50, K.CHARCOAL_BURNER: 45, K.ORE_MINE: 50, K.FORGE: 55, K.ARMORER: 60,
 	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10, K.PLATFORM: 20, K.ROUND_TOWER: 60,
-	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65,
+	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65, K.SIEGE_WORKSHOP: 60,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
-## w drzewku, więc stoją od początku epoki I. Fosa sucha, Pole i spichlerz oraz Studnia (#35) też.
+## w drzewku, więc stoją od początku epoki I. Fosa sucha, Pole i spichlerz oraz Studnia (#35) też, a także
+## Warsztat oblężniczy (#662, ADR 0089): każda machina ma własną technologię.
 const REQUIRED_TECH := {
 	K.HUNTER: "G18", K.TANNERY: "G19", K.LEATHERWORKER: "A38", K.POLEARM: "A39", K.BOWSTRING: "A40",
 	K.BOWYER: "A41", K.FLETCHER: "A42", K.SADDLER: "A43", K.TAR_KILN: "G24",
