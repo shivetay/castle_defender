@@ -109,7 +109,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Puklerznik | III | lekka | 60 | 13 | 1 | 4 | szybki szermierz, ×1,5 obrażeń przeciw strzelcom w zwarciu (z przewag klasy lekkiej); w grze od #468, A50 ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]]) | Koszary | miecz (Kuźnia, żelazo), puklerz: na razie drewniana tarcza (Wytwórca zbroi skórzanych), metalowy z Kuźni później (#534) |
 | Rycerz konny | III | szybka | 240 | 30 | 1 | 5 | ciężka szarża w zbroi płytowej | Stajnia | koń, siodło (Rymarz), zbroja (Płatnerz, żelazo) |
 | Cyrulik | III | specjalna | 40 | — | 2 | 3 | leczy 3 HP/s jednostki w promieniu 2 | Kaplica | zioła i opatrunki (Zielarnia) |
-| Drab | IV | lekka | 70 | 14 | 1 | 4 | tani najemnik, wspina się po drabinach o 30% szybciej | Koszary | broń (Kuźnia, żelazo) |
+| Drab | IV | lekka | 70 | 14 | 1 | 4 | tani najemnik, wspina się po drabinach o 30% szybciej (także obok Drabiniarza), topór ×1,5 przeciw drewnu i A1 jak Wojownik z toporem; następca Wojownika z toporem, który zostaje do szkolenia ([[ADR/0075-drab-ewolucja-topornika|ADR 0075]]) | Koszary | broń (Kuźnia, żelazo) |
 | Strzelec konny | IV | szybka | 100 | 15 | 6 | 5 | strzela z kuszy w ruchu, nęka strzelców | Stajnia | koń, kusza (Warsztat kuszniczy), bełty |
 | Ogniomistrz | IV | specjalna | 50 | 20 + ogień (obszar) | 4 | 3 | rzuca garnki z prochem i smołą, ×2 przeciw drewnu | Prochownia | proch, smoła |
 | Hajduk | V | lekka | 75 | 20 | 4 | 4 | szabla i rusznica, strzela i dobija wręcz | Koszary | broń palna (Rusznikarnia), proch |
