@@ -88,7 +88,7 @@ func test_cost_fits_warehouse() -> bool:
 
 func test_goods() -> bool:
 	assert_eq(G.ARQUEBUS, 30, "hakownica na końcu towarów")
-	assert_eq(GoodsConfig.count(), 31, "31 towarów")
+	assert_true(GoodsConfig.count() >= 31, "co najmniej 31 towarów (#621 dokłada kolejne)")
 	assert_eq(GoodsConfig.NAMES[G.ARQUEBUS], "Hakownica", "nazwa")
 	assert_eq(GoodsConfig.capacity(G.ARQUEBUS), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
 	assert_eq(GoodsConfig.producer_name(G.ARQUEBUS), "Rusznikarnia", "hakownica z Rusznikarni")
@@ -101,7 +101,7 @@ func test_goods() -> bool:
 ## Przepis na końcu (ułamki cykli w zapisie są indeksowane pozycją): 2 żelaza i 1 drewno, bez złota (ADR 0033).
 func test_recipe() -> bool:
 	var i := _recipe()
-	assert_eq(i, GoodsConfig.RECIPES.size() - 1, "przepis na końcu")
+	assert_eq(i, 29, "przepis za bełtami (#621 dopisuje kolejne za nim)")
 	assert_eq(GoodsConfig.RECIPES[i], ["gunsmith", 1, 1, {R.WOOD: 1}, {G.IRON: 2}, {G.ARQUEBUS: 1}, {}], "hakownica")
 	var rates: Array[int] = []
 	for level in range(16, 21):
@@ -244,8 +244,8 @@ func test_server_knows_gunsmith_and_goods() -> bool:
 	assert_true(sql.contains("when n.kind = %d then 16" % K.GUNSMITH), "czas budowy od 16")
 	assert_true(sql.contains("\"%d\": \"A55\"" % K.GUNSMITH), "Rusznikarnia wymaga A55 na serwerze")
 	assert_true(sql.contains("\"%d\": [120, 80, 30, 0]" % K.GUNSMITH), "koszt bazowy na serwerze")
-	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów na serwerze")
+	assert_true(sql.contains("GOODS_COUNT = 31"), "liczba towarów na serwerze")
 	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30"), "starsze klienty z 22–30 towarami przechodzą")
-	assert_true(sql.contains("v_n constant integer := %d;" % GoodsConfig.count()), "bilans liczy wszystkie towary")
-	assert_true(sql.contains("generate_series(0, %d)" % (GoodsConfig.count() - 1)), "zapas i granice wszystkich towarów")
+	assert_true(sql.contains("v_n constant integer := 31;"), "bilans liczy wszystkie towary")
+	assert_true(sql.contains("generate_series(0, 30)"), "zapas i granice wszystkich towarów")
 	return true

@@ -113,8 +113,9 @@ func test_recipes() -> bool:
 	var crossbow := _recipe("crossbow_workshop", G.CROSSBOW, G.IRON)
 	var iron_arrow := _recipe("fletcher", G.ARROW, G.IRON)
 	var bolt := _recipe("fletcher", G.BOLT, G.IRON)
-	# za nimi tylko hakownica Rusznikarni (#620)
-	assert_eq([crossbow, iron_arrow, bolt], [n - 4, n - 3, n - 2], "trzy nowe przepisy na końcu (przed Rusznikarnią)")
+	# za nimi hakownica Rusznikarni (#620) i przepisy epoki IV (#621)
+	assert_true(n > 28, "przepisy za nimi")
+	assert_eq([crossbow, iron_arrow, bolt], [26, 27, 28], "trzy przepisy przed Rusznikarnią")
 	assert_eq(GoodsConfig.RECIPES[crossbow],
 			["crossbow_workshop", 1, 1, {R.WOOD: 2}, {G.IRON: 1, G.BOWSTRING: 1}, {G.CROSSBOW: 1}, {}], "kusza")
 	assert_eq(GoodsConfig.RECIPES[iron_arrow],
