@@ -147,8 +147,6 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 				icons.push_front(i)
 			continue
 		var label := Hud.card_label(button)
-		if button == Hud.CardButton.RECRUIT and hud.card_generals:
-			label = Hud.GENERALS_LABEL
 		var disabled := (button == Hud.CardButton.CHECK and hud.card_check_disabled) \
 				or (button == Hud.CardButton.SEAL and hud.card_seal_disabled)
 		PixelUi.framed_button(hud, rects[i], label, hud.age, pressed == Hud.Target.CARD + button, disabled)
@@ -156,14 +154,17 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 		_card_icon(hud, rects[i], buttons[i], pressed == Hud.Target.CARD + buttons[i])
 
 
-## Przycisk karty z samą ikoną (#770): Ulepsz (strzałka), Rozbierz (kilof; Anuluj w budowie to strzała Wróć,
-## potwierdzenie rozbiórki ma czerwoną ramkę), Statystyki i Zamknij (krzyżyk). Nazwa w dymku po wciśnięciu.
+## Przycisk karty z samą ikoną (#770): Ulepsz (strzała nad murem), Rozbierz (kilof; Anuluj w budowie to strzała
+## Wróć, potwierdzenie rozbiórki ma czerwoną ramkę), Generałowie (buława), Statystyki i Zamknij (krzyżyk).
+## Nazwa w dymku po wciśnięciu.
 static func _card_icon(hud: Hud, r: Rect2, button: int, active: bool) -> void:
 	match button:
 		Hud.CardButton.CLOSE:
 			PixelUi.close_icon_button(hud, r, Hud.card_label(button), hud.age, active)
 		Hud.CardButton.STATS:
 			PixelUi.action_button(hud, r, PixelIcons.ACTION_STATS, Hud.STATS_LABEL, hud.age, active, false)
+		Hud.CardButton.RECRUIT:
+			PixelUi.action_button(hud, r, PixelIcons.ACTION_GENERALS, Hud.GENERALS_LABEL, hud.age, active, false)
 		Hud.CardButton.UPGRADE:
 			PixelUi.action_button(hud, r, PixelIcons.ACTION_UPGRADE, Hud.card_label(button), hud.age, active,
 					not hud.card_can_upgrade)

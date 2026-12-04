@@ -131,8 +131,8 @@ const PREVIEW_TARGETS: Array[int] = [Target.ARROW_UP, Target.ARROW_DOWN, Target.
 		Target.CONFIRM, Target.DISCARD]
 const VERTICAL_LABEL := "Pionowo"
 const SIEGE_LABEL := "Oblężenie"
-## Przycisk karty Dworu (#31): ekran generałów.
-const GENERALS_LABEL := "Generał."
+## Przycisk karty Dworu (#31): ekran generałów; od #770 ikona buławy, pełna nazwa w dymku.
+const GENERALS_LABEL := "Generałowie"
 const ATTACK_LABEL := "Atak"
 const DEFENCE_LABEL := "Obrona"
 const QUEUE_LABEL := "Kolejka"
@@ -431,8 +431,10 @@ static func card_label(button: int) -> String:
 
 
 ## Przyciski kart z samą ikoną 12×12 w węższym przycisku, nazwa w dymku po wciśnięciu: Statystyki (#564)
-## oraz Ulepsz, Rozbierz (i Anuluj na jego miejscu) i Zamknij na każdej karcie (#770). Reszta ma napis.
-const ICON_CARD_BUTTONS: Array[int] = [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.STATS, CardButton.CLOSE]
+## oraz Ulepsz, Rozbierz (i Anuluj na jego miejscu), Generałowie (przycisk rekrutacji, od #770 tylko na Dworze)
+## i Zamknij na każdej karcie (#770). Reszta ma napis.
+const ICON_CARD_BUTTONS: Array[int] = [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.RECRUIT, CardButton.STATS,
+		CardButton.CLOSE]
 
 
 static func card_icon(button: int) -> bool:

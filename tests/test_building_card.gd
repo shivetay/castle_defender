@@ -8,7 +8,8 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const B := Hud.CardButton
 const VIEW := Vector2(320, 180)
-const CARD_ICON_LABELS: Array[String] = ["Ulepsz", "Rozbierz", "Anuluj", "Na pewno", "Zamknij", "Statystyki"]
+const CARD_ICON_LABELS: Array[String] = ["Ulepsz", "Rozbierz", "Anuluj", "Na pewno", "Zamknij", "Statystyki",
+		"Generałowie"]
 
 
 func test_unique_building_has_no_demolish() -> bool:
@@ -47,15 +48,15 @@ func test_watchtower_close_is_icon() -> bool:
 	return true
 
 
-## Ulepsz, Rozbierz i Zamknij to ikony na każdej karcie (#770); Generałowie, Sprawdź, Domknij, Sklep i przyciski
+## Ulepsz, Rozbierz, Generałowie i Zamknij to ikony na każdej karcie (#770); Sprawdź, Domknij, Sklep i przyciski
 ## Strażnicy mają napisy.
 func test_icon_buttons() -> bool:
-	for b in [B.UPGRADE, B.DEMOLISH, B.CLOSE, B.STATS]:
+	for b in [B.UPGRADE, B.DEMOLISH, B.RECRUIT, B.CLOSE, B.STATS]:
 		assert_true(Hud.card_icon(b), "ikona: %d" % b)
 		assert_eq(Hud.card_button_size(b), Hud.STATS_BUTTON_SIZE, "węższy przycisk: %d" % b)
-	for b in [B.RECRUIT, B.SIEGE, B.ATTACK, B.RANKING, B.CHECK, B.SEAL, B.SHOP]:
+	for b in [B.SIEGE, B.ATTACK, B.RANKING, B.CHECK, B.SEAL, B.SHOP]:
 		assert_true(not Hud.card_icon(b), "napis: %d" % b)
-	assert_eq(PixelIcons.ACTION.size(), PixelIcons.ACTION_DEMOLISH + 1, "ikony Ulepsz i Rozbierz w atlasie")
+	assert_eq(PixelIcons.ACTION.size(), PixelIcons.ACTION_GENERALS + 1, "ikony Ulepsz, Rozbierz i Generałowie w atlasie")
 	var rects := Hud.card_rects(VIEW, false, false, true)
 	for i in rects.size():
 		assert_true(rects[i].size.x >= 12 and rects[i].size.y >= 12, "cel ≥ 12×12")
