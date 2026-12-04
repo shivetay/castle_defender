@@ -6,7 +6,7 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const M := AttackPlan.Manoeuvre
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261204160000_fire_hold.sql"
+const MIGRATION := "res://supabase/migrations/20261204085858_fire_hold.sql"
 
 
 ## Zamek: donżon w pierścieniu palisady. Zwraca [grid, keep, ring].
