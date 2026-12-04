@@ -29,6 +29,8 @@ const HOLD_OUT_OF_RANGE := "Postój: ręczny. Cel poza zasięgiem"
 const HOLD_DRAG := "Przenieś postój: upuść na trawę"
 ## Połowa celu dotyku końca strzałki (min. 12×12 px logicznych).
 const END_HIT := 6
+## Napis znacznika startu ataku na mapie (#601).
+const START_BADGE := "Start"
 ## Mgła (#28, #355): jeden pełny prostokąt na całym obszarze zamku, bez zarysów budynków.
 const FOG: Color = Palette.THATCH[2]
 ## Margines mgły wokół zabudowy, w kratkach (#355).
@@ -419,6 +421,25 @@ static func cell_center_px(c: Vector2i) -> Vector2i:
 	return c * TerrainMap.CELL + Vector2i.ONE * (TerrainMap.CELL / 2)
 
 
+## Środek znacznika startu (#601) obok strefy startu przy kratce wejścia `spawn`, wzdłuż krawędzi mapy (strzałki
+## oddziałów idą od wejścia w głąb mapy, a numer oddziału stoi na samym wejściu): przy lewej i prawej krawędzi nad
+## strefą (przy górnym rogu pod nią), przy górnej i dolnej na prawo od niej (przy prawym rogu na lewo). Cały znacznik
+## leży na mapie `size`×`size` kratek.
+static func start_badge_center(spawn: Vector2i, size: int) -> Vector2i:
+	var c := cell_center_px(spawn)
+	var half := PlanMarks.badge_rect(Vector2i.ZERO, START_BADGE).size / 2
+	var reach := (ZONE_RADIUS + 1) * TerrainMap.CELL
+	var px := size * TerrainMap.CELL
+	if spawn.x == 0 or spawn.x == size - 1:
+		c.y += -(reach + half.y) if c.y - reach - 2 * half.y >= 0 else reach + half.y
+	else:
+		c.x += reach + half.x if c.x + reach + 2 * half.x <= px else -(reach + half.x)
+	var r := PlanMarks.badge_rect(c, START_BADGE)
+	c.x += maxi(0, -r.position.x) - maxi(0, r.end.x - px)
+	c.y += maxi(0, -r.position.y) - maxi(0, r.end.y - px)
+	return c
+
+
 static func zone_rect(spawn: Vector2i, size: int) -> Rect2i:
 	var r := Rect2i(spawn - Vector2i.ONE * ZONE_RADIUS, Vector2i.ONE * (2 * ZONE_RADIUS + 1))
 	return r.intersection(Rect2i(0, 0, size, size))
@@ -441,6 +462,8 @@ func _draw() -> void:
 	PlanMarks.zone(self, zone_rect(bot.spawn, bot.grid.terrain.size), Palette.VALID, 0.15)
 	if plan == null or not show_plan:
 		return
+	# znacznik startu (#601): strona wejścia armii, przy krawędzi mapy wsunięty w mapę
+	PlanMarks.badge(self, start_badge_center(bot.spawn, bot.grid.terrain.size), START_BADGE, Palette.VALID)
 	# najpierw pozostałe oddziały, na wierzchu wybrany
 	for o in plan.orders:
 		if o.squad != selected:
