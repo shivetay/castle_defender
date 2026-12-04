@@ -90,6 +90,12 @@ kamieniami milowymi.
   +1 morale za poziom (najwyżej +10), U3 osobno +10. Migracja `chapel` + pgTAP; wgranie przed wydaniem (za zgodą
   właścicielki), nowy `sim_version`.
 
+### 04.12.2026 — Częstokół
+
+- **Częstokół** (#390, [[ADR/0090-czestokol-rani-konnice|ADR 0090]], gałąź `feat/czestokol-rani-konnice`): kratka
+  1×1 po O4, od II.1 do II.5. Konnica atakującego traci na nim 6–14 HP/s i idzie 2× wolniej. Migracja `stakes`
+  + pgTAP; wgranie przed wydaniem (za zgodą właścicielki), nowy `sim_version`.
+
 Starsza chronologia (12–23.11): etapy 1–11 jak w historii git / CHANGELOG — nie powtarzana tu w całości.
 Wcześniej: backend PvP, zwiad, epoka II (mechanika #261), utrzymanie Ży (#247), generałowie (#273).
 
@@ -152,7 +158,7 @@ Bugi UX: [[Bugs]].
 
 1. Ops: wgrać migracje / EF Młyna i same-age na staging (jeśli jeszcze nie); pack `sim_version` +
    `min_code` przy wydaniu klienta — [[Serwer]], `docs/PO-WYDANIU.md`.
-2. Pozostałe budynki #102 (Pomost, Częstokół, Kaplica, zasięg Domu zwiadowców).
+2. Pozostały budynek #102: zasięg Domu zwiadowców (#392).
 3. Perki władcy (#32), push (#30), UI wyniku bitwy (#99), życie w zamku (#36), reklamy (#33).
 4. Split staging/prod Supabase, gdy startują testerzy w Play.
 

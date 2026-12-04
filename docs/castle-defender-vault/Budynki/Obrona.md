@@ -12,7 +12,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Pomost strzelecki | I | kratka 1×1 tylko na gotowym Wale ziemnym, który zastępuje; odcinek linii muru z 2 stanowiskami strzelców (+1 zasięgu jak z wału), sam nie strzela, piechota na nim nie staje; poziom daje wytrzymałość jak wał, bez technologii ([[ADR/0043-pomost-strzelecki-kratka-walu\|ADR 0043]], #389) | — |
 | Kopiec (motte) | II | podwyższa wieżę: wieża albo donżon przy Kopcu +1 kratka zasięgu (od poz. 3: +2, od II.4: +3, [[ADR/0013-premie-szkolenia-fosy-i-kopca-w-epoce-ii|ADR 0013]]), strzelcy na Kopcu +1; wymaga O1 (#35) | — |
 | Wieża drewniana | I | strzały w promieniu; bez przebudowy z Pomostu strzeleckiego ([[ADR/0043-pomost-strzelecki-kratka-walu\|ADR 0043]]) | — |
-| Częstokół | II | rani konnicę | — |
+| Częstokół | II | kratka 1×1 od II.1 do II.5, wymaga O4; przechodnia jak Fosa sucha, nie da się jej zburzyć; konnica atakującego traci na niej 6/8/10/12/14 HP/s i idzie 2× wolniej (z kolczatkami 4×), piechota i obrońca bez zmian ([[ADR/0090-czestokol-rani-konnice\|ADR 0090]], #390) | — |
 | Mur kurtynowy | III | mocny mur kamienny (od poz. 11, z Palisady) | Palisada (ta sama budowla) |
 | Baszta czworoboczna | III | wieża na murze, kusznicy (od poz. 11, z Wieży) | Wieża drewniana (ta sama budowla) |
 | Baszta okrągła | III | brak martwego pola (najpierw bije wroga pod murem), odporniejsza (×300% wytrzymałości), od poz. 11 po O8 | — (nowy budynek, #444) |

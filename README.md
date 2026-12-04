@@ -315,6 +315,11 @@ w sekcji „Następny etap”.
   najwyższa), a U3 osobno +10 (`BattleConfig.defender_morale_bonus`); obrona przed falą i w PvP, nie przy ataku.
   Rysunki w `scripts/gfx/age_ii_building_art.gd`. Migracja `chapel` (wgrana na `castle_defender` 2.12.2026) uczy serwer rodzaju 42
   (koszt, czas, U1, U3 dla poziomu 6+).
+- **Częstokół** (#390, ADR 0090, liczby tymczasowe): kratka 1×1 w zakładce Umocnienia po O4 Częstokół (Obrona,
+  epoka II, wymaga O3), stawiana od razu na II.1 (170 Dr, 85 Ży, 10 s × 110 jak umocnienia) i ulepszana tylko
+  do II.5 (`BuildConfig.LAST_LEVEL`). W bitwie przechodnia jak Fosa sucha i nie do zburzenia: konnica atakującego
+  traci na niej 6/8/10/12/14 HP/s i idzie 2× wolniej (z kolczatkami 4×), piechoty i obrońcy nie rusza. Rysunki
+  w `scripts/gfx/age_ii_building_art.gd`. Migracja `stakes` (jeszcze niewgrana) uczy serwer rodzaju 47 i O4.
 - **Nowy budynek od wybranej epoki zamku** (#664, ADR 0064): karta budowy ma w dolnym rzędzie przełącznik
   „Od epoki” (I–IV, od epoki rodzaju do epoki Dworu, domyślnie epoka zamku), a tryb budowy przycisk „Epoka N”
   w kolumnie. Nowy budynek staje od razu na pierwszym poziomie wybranej epoki (np. Palisada jako Mur kurtynowy na 11)
@@ -1417,7 +1422,7 @@ zamku z serwera; dlatego przy wydaniu klienta z #262 `min_code` podnosi się od 
 zostają do ręcznego testu. Pozostałe budynki MVP z #35 są w kodzie (Fosa sucha, Kopiec, Pole i spichlerz, Studnia, Kamieniołom,
 Wieża sygnałowa); migracja `farm_food` jest na projekcie. Sklep w Targu z darmowymi ofertami (#408, część #174)
 jest w kodzie, razem z pakietami „wóz” i skróceniem budowy (#577; migracja `shop_bundles_speedup` i nowa `shop_claim` czekają na wgranie); panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy zostają w #174. Reklamy z nagrodą (#33, ADR 0074) mają część serwerową w kodzie: migracja `ad_rewards` (oferty za reklamę w sklepie, nonce, okna ×2 produkcji w bilansie zapisu, bez górnych granic ofert) i Edge Function `ad_reward` (nonce i SSV) czekają na wgranie; wtyczka Androida DunholdAds (AdMob rewarded i zgody UMP, `tools/android/ads_plugin`, AAR przez `.github/scripts/build_ads_plugin.sh`, identyfikatory z `config/admob.cfg` albo zmiennych `ADMOB_APP_ID` i `ADMOB_REWARDED_UNIT`, bez nich testowe id Google) jest w kodzie, klient też (sekcja reklam w Targu z licznikiem doby i wyborem surowca ×2, przycisk Reklama w Kolejce przy budowie w toku, okna ×2 w ekonomii z zielonymi liczbami na pasku surowców, nagroda dopiero po potwierdzeniu serwera; `scripts/net/ad_net.gd`, `scripts/net/rewarded_ads.gd`), a formularz w panelu idzie kolejnym PR-em. Flaga `ads` zostaje wyłączona do wydania klienta. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, migracja `mill` czeka na wgranie na projekt przed wydaniem klienta (bez niej serwer odrzuci zapis z Młynem jako budynek bez technologii i z nieznanym G5); Pomost strzelecki (#389) jest w kodzie, a migracja `archer_platform` jest na projekcie `castle_defender`
-(01.12.2026, za zgodą właścicielki, numer w historii jak w pliku); dalej Częstokół (#390), Kaplica (#391) i zasięg
+(01.12.2026, za zgodą właścicielki, numer w historii jak w pliku); Kaplica (#391) i Częstokół (#390, migracja `stakes` czeka na wgranie) są w kodzie; dalej zasięg
 Domu zwiadowców (#392). Donżon strzela jak wieża,
 gdy stoją na nim strzelcy obrońcy, i nie ma już ulepszeń; z wieży i donżonu strzelcy sięgają dalej (#232).
 Etap 11 (#133) zaczynają generałowie (#31) w kodzie. Migracje `attack_general` i `general_budget` oraz nowe wersje Edge Functions

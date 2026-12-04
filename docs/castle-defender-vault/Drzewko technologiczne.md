@@ -97,7 +97,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O1 | ★ Sypanie kopców | I | budynek Kopiec, warunek przejścia I → II, Wieża grodowa przechodzi w Wieżę na kopcu | — |
 | O2 | Zaostrzone pale | I | palisada +20% wytrzymałości, budynek Komenda umocnień (sprawdzanie szczelności) | — |
 | O3 | Fosa z kolcami | I | sucha fosa rani wrogów | O2 |
-| O4 | Częstokół | II | budynek Częstokół | O3 |
+| O4 | Częstokół | II | budynek Częstokół: rani i spowalnia konnicę atakującego (#390, [[ADR/0090-czestokol-rani-konnice\|ADR 0090]]) | O3 |
 | O5 | Hurdycje | II | drewniane ganki: obrońca na stanowisku (mur, wieża, Kopiec, donżon) −10% obrażeń od strzał (60% → 54%, #442) | O1 |
 | O30 | Wycieczki na machiny | II | zadanie konnicy Na machiny (#692, [[ADR/0087-konnica-na-machiny\|ADR 0087]]) | O1 |
 | O6 | Blanki i krenelaż | III | obrońca na stanowisku −25% obrażeń od strzał; mnoży się po O5 (60% → 45%, z O5 40%, #442; Mur kurtynowy jest od poziomu 11 bez technologii, [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11\|ADR 0026]]) | G6 |
