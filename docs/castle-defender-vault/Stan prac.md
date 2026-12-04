@@ -52,6 +52,13 @@ kamieniami milowymi.
   epoki III. Migracja `age_three_balance` + pgTAP; wgranie i `min_code` w dniu wydania (za zgodą
   właścicielki), nowy `sim_version`. Dalej #102, potem #103.
 
+### 4.12.2026 — technologie Obrony epoki IV
+
+- **O11–O13 w drzewku** (#611, gałąź `feat/technologie-obrony-epoki-iv`): O11 Otwory strzelnicze (po A12),
+  O12 Barbakan (po O7) i O13 Mury obniżone i pogrubione (po O11), koszt i czas epoki IV, na razie bez efektów
+  (#614, #615, #613). Migracja `defense_techs_age_four` + pgTAP, wgrana na projekt 4.12.2026 za zgodą
+  właścicielki, bez nowego `sim_version`.
+
 ### 29.11.2026 — technologie Obrony epoki III
 
 - **O5–O10 w drzewku** (#442, #103 PR 2 z 9, [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11|ADR 0026]], gałąź

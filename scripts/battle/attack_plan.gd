@@ -25,7 +25,7 @@ extends RefCounted
 ## Wieża oblężnicza (#458, ADR 0049): piechota lekka i ciężka jedzie w Wieży z oddziału `escort` (do
 ## BattleConfig.SIEGE_TOWER_SEATS na Wieżę, nie do trafienia), reszta idzie obok; przy murze wysiada za mur.
 ##
-## Ręczny postój Ostrzału (#730, ADR 0072): `hold` to kratka, z której strzelcy strzelają, ustawiona na planie.
+## Ręczny postój Ostrzału (#730, ADR 0073): `hold` to kratka, z której strzelcy strzelają, ustawiona na planie.
 ## Bez niej (NO_TARGET) postój liczy bitwa jak w #314. Pole ma tylko Ostrzał i idzie do serwera tylko, gdy jest.
 ##
 ## Podkop (#460, ADR 0049): Górnicy kopią pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po

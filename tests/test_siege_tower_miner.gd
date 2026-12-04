@@ -73,7 +73,7 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 # --- Tabele i rekrutacja ----------------------------------------------------------------------------------
 
 func test_units_and_techs_from_note() -> bool:
-	assert_eq(UnitTypes.count(), 29, "dwie nowe jednostki na końcu listy")
+	assert_eq([U.SIEGE_TOWER, U.MINER], [27, 28], "dwie nowe jednostki na końcu listy (od #622 za nimi Pikinier i Hakownik)")
 	assert_eq([U.SIEGE_TOWER, U.MINER], [27, 28], "indeksy 27–28 (stare zapisy bez zmian)")
 	var expected := {
 		U.SIEGE_TOWER: ["Wieża oblężnicza", 400, 0, 0, 1, "A10", {R.WOOD: 150}, {G.WET_HIDE: 2}, 10, 0, 150],
@@ -278,15 +278,17 @@ func test_deterministic() -> bool:
 func test_server_migration_knows_new_units() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
-	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP], ["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
+	# 29 rodzajów w tej migracji; od #622 (Pikinier i Hakownik) najnowsze tabele są w *_pikeman_arquebusier.sql
+	assert_true(sql.contains("UNIT_COUNT = 29"), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select 29 $$"), "liczba w private.unit_count")
+	for pair: Array in [["CARRY", UnitTypes.CARRY.slice(0, 29)], ["UPKEEP", UnitTypes.UPKEEP.slice(0, 29)],
+			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S.slice(0, 29)]]:
 		assert_true(sql.contains("%s = %s" % [pair[0], str(pair[1])]) and sql.contains("array%s" % str(pair[1])), pair[0] as String)
 	assert_true(sql.contains("[2, \"A10\", %d], [2, \"A30\", %d]]" % [K.FORGE, K.FORGE]), "reguły Wieży i Górnika")
 	assert_true(sql.contains("{\"%d\": 2}, {}]" % G.WET_HIDE), "mokre skóry Wieży")
 	assert_true(sql.contains("\"A10\": [2, [\"A5\"]]") and sql.contains("\"A30\": [2, [\"A6\"]]"), "technologie w drzewku serwera")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna nowe rodzaje")
-	assert_true(sql.contains("array%s" % str(Strength.unit_powers())), "siła obrony: Wieża 0, Górnik ze wzoru")
+	assert_true(sql.contains("between 0 and 28"), "siła obrony zna nowe rodzaje")
+	assert_true(sql.contains("array%s" % str(Strength.unit_powers().slice(0, 29))), "siła obrony: Wieża 0, Górnik ze wzoru")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")
 	return true

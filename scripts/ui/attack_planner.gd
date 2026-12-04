@@ -325,7 +325,7 @@ static func hit_hold(hold: Vector2i, size: int, world: Vector2) -> bool:
 	return Rect2(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL).has_point(world)
 
 
-## Ręczny postój Ostrzału na kratce `cell` (#730, ADR 0072): tylko na mapie, na lądzie i poza budynkiem.
+## Ręczny postój Ostrzału na kratce `cell` (#730, ADR 0073): tylko na mapie, na lądzie i poza budynkiem.
 ## Zwraca komunikat dla paska; z celem poza zasięgiem z postoju ostrzega, ale postój ustawia.
 static func set_hold(o: AttackPlan.Order, b: BotCastle, cell: Vector2i, unit: int, research: Research = null) -> String:
 	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED:

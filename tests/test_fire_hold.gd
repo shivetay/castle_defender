@@ -1,12 +1,12 @@
 extends TestCase
-## Ręczny postój Ostrzału z dystansu (#730, ADR 0072): pole `hold` rozkazu, zapis i serwer (migracja
+## Ręczny postój Ostrzału z dystansu (#730, ADR 0073): pole `hold` rozkazu, zapis i serwer (migracja
 ## `*_fire_hold.sql`), bitwa (oddział idzie na wskazaną kratkę i strzela stamtąd) i plan na mapie.
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const M := AttackPlan.Manoeuvre
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261204150000_fire_hold.sql"
+const MIGRATION := "res://supabase/migrations/20261204160000_fire_hold.sql"
 
 
 ## Zamek: donżon w pierścieniu palisady. Zwraca [grid, keep, ring].

@@ -1370,7 +1370,7 @@ func reload_ticks(unit: int) -> int:
 func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	var dmg := UnitTypes.damage(f.unit, enemy.unit)
 	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE
-	if f.unit == UnitTypes.Unit.LANCER and not f.charged:
+	if f.unit == UnitTypes.Unit.LANCER and not f.charged and not BattleConfig.CHARGE_STOPPERS.has(enemy.unit):
 		dmg = dmg * BattleConfig.CHARGE_PERCENT / 100
 	if ranged and not BattleConfig.SHIELD_PIERCING.has(f.unit) and _behind_shields(enemy):
 		dmg = dmg * BattleConfig.SHIELD_WALL_PERCENT / 100
@@ -1960,7 +1960,7 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 ## ma nic, oddział rusza z postoju naprzód: po swojej linii marszu (punkty trasy z planu), a potem
 ## na cel, aż znów coś wejdzie w zasięg. Cel padł i nie ma trasy: oddział stoi i strzela do tego,
 ## co podejdzie. Jednostki bez dystansu: jak w szturmie.
-## Ręczny postój z planu (`o.hold`, #730, ADR 0072): oddział najpierw dochodzi na tę kratkę (wroga w zasięgu bije
+## Ręczny postój z planu (`o.hold`, #730, ADR 0073): oddział najpierw dochodzi na tę kratkę (wroga w zasięgu bije
 ## po drodze), a cel w zasięgu ostrzeliwuje dopiero z postoju; dalej jak wyżej. Bez `hold` postój liczy automat.
 ## `Fighter.wp`: 0 = w drodze na postój, k ≥ 1 = minął postój i k − 1 punktów linii marszu.
 func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
@@ -2026,7 +2026,7 @@ static func fire_hold_cell(spawn: Vector2i, rect: Rect2i, cells: int, size: int,
 	return walkable_near(fire_hold_point(spawn, rect, reach, size), size, free)
 
 
-## Ręczny postój Ostrzału (#730, ADR 0072): kratka `cell` z planu, a gdy nie da się na niej stanąć (`free`),
+## Ręczny postój Ostrzału (#730, ADR 0073): kratka `cell` z planu, a gdy nie da się na niej stanąć (`free`),
 ## najbliższa wolna (walkable_near). Tę samą kratkę pokazuje plan ataku (AttackPlanner.fire_hold).
 static func manual_hold_cell(cell: Vector2i, size: int, free: Callable) -> Vector2i:
 	return walkable_near(cell, size, free)

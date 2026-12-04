@@ -67,7 +67,7 @@ func test_building() -> bool:
 	assert_eq(Ages.level_status(BuildConfig.start_level(K.GUNSMITH)), "poziom 1/5, epoka IV", "na ekranie 1/5")
 	assert_true(BuildingTypes.has_levels(K.GUNSMITH), "ulepsza się")
 	assert_eq(BuildConfig.required_tech(K.GUNSMITH), "A55", "Rusznikarnia po A55")
-	assert_eq(TechTree.effect("A55"), "budynek Rusznikarnia, jednostka Hakownik (wkrótce)", "opis A55")
+	assert_eq(TechTree.effect("A55"), "budynek Rusznikarnia, jednostka Hakownik (następca Kusznika)", "opis A55 (od #622 z Hakownikiem)")
 	assert_eq(BuildConfig.BASE_COST[K.GUNSMITH], [120, 80, 30, 0], "koszt bazowy")
 	assert_eq(BuildConfig.cost(K.GUNSMITH, 16), [11160, 7440, 2790, 0] as Array[int], "koszt IV.1")
 	assert_eq(BuildConfig.BASE_TIME_S[K.GUNSMITH], 65, "czas poziomu bazowego")

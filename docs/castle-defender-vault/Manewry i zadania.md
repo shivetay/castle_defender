@@ -10,7 +10,7 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Manewr | Co robi oddział | Od epoki |
 | --- | --- | --- |
 | Szturm frontalny | idzie najkrótszą drogą na cel | I |
-| Ostrzał z dystansu | idzie na punkt postoju (na planie obszar 3×3) i ostrzeliwuje cel; linią marszu od postoju rusza tylko bez celu w zasięgu (#314); postój liczy bitwa albo gracz przeciąga go na planie (ręczny postój, [[ADR/0072-reczny-postoj-ostrzalu\|ADR 0072]]); na planie zasięg wybranego oddziału z postoju (#730) | I |
+| Ostrzał z dystansu | idzie na punkt postoju (na planie obszar 3×3) i ostrzeliwuje cel; linią marszu od postoju rusza tylko bez celu w zasięgu (#314); postój liczy bitwa albo gracz przeciąga go na planie (ręczny postój, [[ADR/0073-reczny-postoj-ostrzalu\|ADR 0073]]); na planie zasięg wybranego oddziału z postoju (#730) | I |
 | Podpalenie | celuje w drewniane budowle | I |
 | Oskrzydlenie | obchodzi zamek bokiem i uderza w wybrany odcinek z flanki | I |
 | Szturm z drabinami | wchodzi na mur w wybranym miejscu, omija bramę (piechota i Drabiniarz, który idzie ze wspinającymi się, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]) | II |

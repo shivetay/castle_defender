@@ -1,4 +1,4 @@
--- Testy ręcznego postoju Ostrzału (#730, ADR 0072, migracja `*_fire_hold.sql`), uruchamiane przez `supabase test db`
+-- Testy ręcznego postoju Ostrzału (#730, ADR 0073, migracja `*_fire_hold.sql`), uruchamiane przez `supabase test db`
 -- (pgTAP). Kryteria: `check_plan` przyjmuje `hold` tylko przy manewrze 1 i tylko z kratką 0..63; plan bez `hold`
 -- przechodzi jak dotąd; gracz nie woła funkcji serwera. Te same reguły liczy `tests/test_fire_hold.gd`
 -- (AttackPlan.from_server). Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.

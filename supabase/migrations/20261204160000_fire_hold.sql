@@ -1,4 +1,4 @@
--- Ręczny postój Ostrzału z dystansu (#730, ADR 0072): rozkaz ataku może mieć klucz `hold`, czyli kratkę [x, y]
+-- Ręczny postój Ostrzału z dystansu (#730, ADR 0073): rozkaz ataku może mieć klucz `hold`, czyli kratkę [x, y]
 -- (0..63, jak punkty trasy), z której strzelcy strzelają. Klucz przyjmuje tylko rozkaz z manewrem 1 (Ostrzał
 -- z dystansu). Bez `hold` postój liczy symulacja jak dotąd (#314), więc plany starszych klientów przechodzą bez zmian.
 --

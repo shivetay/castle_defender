@@ -1,4 +1,4 @@
-# ADR 0072: Ręczny postój Ostrzału z dystansu w planie ataku
+# ADR 0073: Ręczny postój Ostrzału z dystansu w planie ataku
 
 - **Status:** przyjęty
 - **Data:** 2026-12-04
@@ -26,7 +26,7 @@ istniejącego pola zmieniłaby przebieg starych powtórek.
 - Plan: gracz przeciąga obszar postoju 3×3, a puszczenie ustawia `hold`. Wolno tylko na lądzie, poza budynkiem,
   w granicach mapy. Cel poza zasięgiem z postoju daje komunikat „Cel poza zasięgiem”, ale planu nie blokuje.
   Pasek pokazuje „Ostrzał: postój ręczny”, a Wyczyść wraca do postoju z automatu.
-- Serwer: migracja `20261204150000_fire_hold.sql` przyjmuje w `check_plan` klucz `hold` tylko przy manewrze 1
+- Serwer: migracja `20261204160000_fire_hold.sql` przyjmuje w `check_plan` klucz `hold` tylko przy manewrze 1
   i tylko z kratką 0..63. Test pgTAP `fire_hold_test.sql`, a w grze `tests/test_fire_hold.gd`.
 - Bez flagi w panelu admina.
 
