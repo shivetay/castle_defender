@@ -264,8 +264,9 @@ func test_manor_age_four_art() -> bool:
 ## im własnych poziomów; tekstura w cache jest jedna na całą epokę i inna niż III.5, gdy rysunek się różni.
 func test_other_buildings_share_one_age_four_art() -> bool:
 	for kind in BuildingTypes.count():
-		# Dwór i budowle epoki IV (Rusznikarnia, #620, AgeIvBuildingArt) mają własny rysunek na każdym poziomie
-		if kind == K.MANOR or AgeIvBuildingArt.draws(kind, 16):
+		# Dwór, budowle epoki IV (Rusznikarnia, #620, AgeIvBuildingArt) i Mur obniżony (#613) mają własny rysunek
+		# na każdym poziomie (test_lowered_wall)
+		if kind == K.MANOR or AgeIvBuildingArt.draws(kind, 16) or AgeIvBuildingArt.draws_wall(kind, 16):
 			continue
 		var iii := BuildingArt.make_image(kind, 15, BuildingTypes.State.INTACT, 0b1010)
 		var first := BuildingArt.make_image(kind, 16, BuildingTypes.State.INTACT, 0b1010)

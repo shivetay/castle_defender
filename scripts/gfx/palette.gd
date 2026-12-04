@@ -92,6 +92,8 @@ const LIMESTONE_DARK: Array[Color] = [BUILDING_AGES[8], BUILDING_AGES[9], BUILDI
 const ROOF_TILE_DARK: Array[Color] = [BUILDING_AGES[12], BUILDING_AGES[13], BUILDING_AGES[14], BUILDING_AGES[15]]
 const STONE_COLD: Array[Color] = [BUILDING_AGES[17], BUILDING_AGES[18], BUILDING_AGES[19], BUILDING_AGES[20]]
 const ROOF_SLATE: Array[Color] = [BUILDING_AGES[21], BUILDING_AGES[22], BUILDING_AGES[23], BUILDING_AGES[24]]
+## Cegła epoki IV (#613, ceglany pas na koronie Muru obniżonego): przygaszona czerwień budynków i proporzec epoki IV.
+const BRICK: Array[Color] = [BUILDING_AGES[25], BUILDING_AGES[26], AGE_IV_ACCENT]
 ## Markizy straganów Targu: pary (cień, wierzch) w czerwieni, ochrze i szarym błękicie.
 const AWNING: Array[Color] = [BUILDING_AGES[25], BUILDING_AGES[26], BUILDING_AGES[27], BUILDING_AGES[28],
 		BUILDING_AGES[29], BUILDING_AGES[30]]

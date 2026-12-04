@@ -1,7 +1,7 @@
 extends TestCase
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione.
 ## Są w drzewku z epoką IV i wymaganiami z notatki, bez efektów: Baszta artyleryjska wejdzie w #614, Mur obniżony
-## w #613, Barbakan w #615. Blokuje je epoka zamku i nie są doktrynami. O14 Szkoła włoska należy do #46.
+## w #613, Barbakan w #615. O13 bitwa czyta już od #612 (tabela kul), ale działa dopiero z działami (#626). Blokuje je epoka zamku i nie są doktrynami. O14 Szkoła włoska należy do #46.
 ## Drzewko serwera (`private.tech_tree`) pilnuje tests/test_army_research_goods_sanity.gd.
 
 const VIEW := Vector2(320, 180)
@@ -36,7 +36,7 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_eq(TechTree.max_level(code, 3), 1, "%s ma jeden poziom" % code)
 		assert_true(TechTree.effect(code).ends_with("wkrótce)"), "%s: efekt wejdzie w swoim tickecie" % code)
 		assert_true(not TechTree.COST_FACTOR.has(code), "%s ma zwykły koszt epoki" % code)
-		assert_true(not Battle.battle_tech_codes().has(code), "%s nie działa jeszcze w bitwie" % code)
+		assert_eq(Battle.battle_tech_codes().has(code), code == "O13", "%s w bitwie tylko O13 (tabela kul, #612)" % code)
 		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia produkcji" % code)
 		assert_eq(ResearchConfig.research_building(code), BuildingTypes.Kind.MANOR, "%s bada Dwór" % code)
 	assert_true(not TechTree.has("O14"), "O14 Szkoła włoska dopiero w #46")
