@@ -104,6 +104,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
+| `20261205100000_war_wagon` | (#627) | czeka na zgodę właścicielki na wgranie, po `artillery_age_four`: 37 rodzajów jednostek (Wóz bojowy 36), A25 w drzewku i Osłona wozem po A25 w `plan_techs_problem`. Lokalny pgTAP zielony. Bez niej zapis zamku z wozem albo z A25 dostaje odmowę, a starszy klient działa dalej |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
