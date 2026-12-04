@@ -16,14 +16,14 @@ static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTe
 	for id in grid.draw_order():
 		if hidden.has(id):
 			continue
-		var yard := textures.ground(grid.kinds[id], grid.levels[id], lean_of(grid, id), grid.cells_of(id))
+		var yard := textures.ground(grid.kinds[id], display_level(grid, id), lean_of(grid, id), grid.cells_of(id))
 		if yard != null:
 			ci.draw_texture(yard, Vector2(draw_origin(grid, id)))
 	for id in grid.draw_order():
 		if hidden.has(id):
 			continue
 		var kind := grid.kinds[id]
-		var sh := textures.shadow(kind, grid.levels[id], int(states.get(id, BuildingTypes.State.INTACT)),
+		var sh := textures.shadow(kind, display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
 				grid.wall_mask(id), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id))
 		ci.draw_texture(sh, Vector2(draw_origin(grid, id)))
 	for id in grid.draw_order():
@@ -31,9 +31,17 @@ static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTe
 			continue
 		var kind := grid.kinds[id]
 		draw_wall_stubs(ci, grid, textures, id, states, hidden)
-		var tex := textures.draw_building(kind, grid.levels[id], int(states.get(id, BuildingTypes.State.INTACT)),
+		var tex := textures.draw_building(kind, display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
 				grid.wall_mask(id), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id))
 		ci.draw_texture(tex, Vector2(draw_origin(grid, id)))
+
+
+## Poziom, z którym budynek `id` się rysuje. Tablica (#707, ADR 0085) stoi zawsze na poziomie 1, ale wygląda jak
+## w epoce zamku (pierwszy poziom epoki Dworu); reszta rysuje się na swoim poziomie.
+static func display_level(grid: BuildGrid, id: int) -> int:
+	if grid.kinds[id] == BuildingTypes.Kind.NOTICE_BOARD and grid.levels[id] > 0:
+		return Ages.total_level(grid.age(), 1)
+	return grid.levels[id]
 
 
 ## Lewy górny róg rysunku budynku `id` w pikselach mapy (cień, budynek, komin, flagi). Budynek leży

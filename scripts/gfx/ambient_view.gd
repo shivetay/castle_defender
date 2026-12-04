@@ -37,6 +37,8 @@ var textures: BuildingTextures
 var life := true
 ## Stan zniszczeń budynków (id → BuildingTypes.State), żeby zburzony budynek nie łopotał flagą.
 var states: Dictionary = {}
+## Herold przy Tablicy (#707, ADR 0085): main włącza go, gdy jest wieść nowsza od obejrzanej (NewsBoard.has_news).
+var herald := false
 
 ## Kratki wody w kubełkach po fazie błysku (hash2 % GLINT_CYCLE): w danym tyknięciu błyszczą tylko
 ## 3 kubełki, więc rysowanie nie przechodzi po całej rzece (review #191).
@@ -102,6 +104,8 @@ func _draw() -> void:
 		if villagers_out(_minute()):
 			_draw_villagers()
 		_draw_patrols()
+		if herald:
+			_draw_herald()
 	_draw_flags()
 	_draw_smoke()
 
@@ -395,6 +399,35 @@ func _draw_patrols() -> void:
 		_draw_person(at, (b.x > a.x) == forward if b.x != a.x else forward, Palette.WATER[0])
 		draw_rect(Rect2(at.x + 2, at.y - 1, 1, 3), Palette.WOOD[1])  # drzewce włóczni
 		draw_rect(Rect2(at.x + 2, at.y - 2, 1, 1), Palette.THATCH[2])  # grot
+
+
+## Miejsce herolda w pikselach mapy: przed deską Tablicy (od południa, przy lewym słupku), albo (-1, -1) bez Tablicy.
+static func herald_spot(g: BuildGrid) -> Vector2i:
+	var id := g.notice_board_id()
+	if id == 0:
+		return Vector2i(-1, -1)
+	var r := g.buildings[id]
+	return Vector2i(r.position.x * TerrainMap.CELL + 5, r.end.y * TerrainMap.CELL - 1)
+
+
+## Herold (#707): stoi przed Tablicą w czerwonym kaftanie i czyta z rozwiniętego zwoju; co pół sekundy unosi
+## i opuszcza zwój (dwie klatki). Nie chodzi, więc stopy stoją w miejscu.
+func _draw_herald() -> void:
+	var at := herald_spot(grid)
+	if at.x < 0:
+		return
+	var up := (_tick / 4) % 2 == 0
+	draw_rect(Rect2(at.x, at.y + 4, 4, 1), Color(Palette.SHADOW, 0.35))
+	draw_rect(Rect2(at.x + 1, at.y + 1, 2, 3), Palette.ACCENT)  # kaftan
+	draw_rect(Rect2(at.x + 1, at.y + 2, 2, 1), Palette.THATCH[2])  # pas
+	draw_rect(Rect2(at.x + 1, at.y, 2, 1), Palette.SKIN)  # głowa
+	draw_rect(Rect2(at.x + 1, at.y - 1, 2, 1), Palette.WOOD[0])  # czapka
+	draw_rect(Rect2(at.x + 1, at.y + 4, 1, 1), Palette.WOOD[0])
+	draw_rect(Rect2(at.x + 2, at.y + 4, 1, 1), Palette.WOOD[0])
+	# zwój w obu dłoniach: wyżej rozwinięty na 3 px, niżej przy pasie
+	var sy := at.y + (0 if up else 1)
+	draw_rect(Rect2(at.x + 3, sy, 2, 3 if up else 2), Palette.PLASTER[1])
+	draw_rect(Rect2(at.x + 3, sy, 2, 1), Palette.PLASTER[0])
 
 
 func _draw_person(at: Vector2i, right: bool, tunic: Color) -> void:
