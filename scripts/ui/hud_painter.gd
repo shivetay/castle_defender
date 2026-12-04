@@ -76,7 +76,7 @@ static func _portrait(hud: Hud, active: bool) -> void:
 ## Kolumna przycisków trybu przy prawej krawędzi: z ikonami przy oglądaniu zamku, z napisami w budowie
 ## i w bitwie; plakietka zleceń przy Kolejce i kropka nowych ataków przy Obronie.
 static func _column(hud: Hud, pressed: int) -> void:
-	var targets := Hud.column_targets(hud.building, hud.battle, hud.shows_segment(), hud.shows_age_switch())
+	var targets := Hud.column_targets(hud.building, hud.battle, hud.shows_segment(), hud.shows_age_switch(), hud.skip_shown)
 	var icons := Hud.uses_icons(hud.building, hud.battle)
 	for i in targets.size():
 		var t := targets[i]
@@ -88,11 +88,13 @@ static func _column(hud: Hud, pressed: int) -> void:
 			label = Hud.age_label(hud.build_age)
 		if t == Hud.Target.QUEUE:
 			label = Hud.queue_label(hud.queue_count)
+		if t == Hud.Target.SKIP:
+			label = Hud.skip_label(hud.skip_confirm)
 		if icons:
 			PixelUi.framed_icon_button(hud, r, Hud.menu_icon(t), label, hud.age, pressed == t,
 					hud.queue_count if t == Hud.Target.QUEUE else 0)
 		else:
-			PixelUi.framed_button(hud, r, label, hud.age, pressed == t, false)
+			PixelUi.framed_button(hud, r, label, hud.age, pressed == t, t == Hud.Target.SKIP and not hud.skip_enabled)
 		if t == Hud.Target.DEFENCE and hud.defence_alert:
 			PixelUi.alert_dot(hud, r)
 
@@ -169,7 +171,7 @@ static func _output(hud: Hud, at: Vector2, rows: Array) -> void:
 static func _hint(hud: Hud, view: Vector2) -> void:
 	var hint := Hud.target_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.building, hud.is_card_open(),
 			hud.card_recruit, hud.battle, hud.card_pve, hud.card_seal, hud.card_plain, hud.card_market, hud.shows_segment(),
-			hud.shows_age_switch())
+			hud.shows_age_switch(), hud.skip_shown)
 	if hud.shows_preview() and Hud.PREVIEW_TARGETS.has(hud.hint_target):
 		hint = Hud.preview_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.preview_frame)
 	if hint.has_area():

@@ -93,7 +93,8 @@ $$;
 create function pg_temp.submit(k int, alive jsonb) returns text language sql as $$
   select pg_temp.v(format('select private.submit_verification(%L, %L)', pg_temp.id(k),
     jsonb_build_object('won', false, 'percent', 0, 'stars', '[false, false, false]'::jsonb, 'destroyed_ids', '[]'::jsonb,
-      'survivors', alive, 'ticks', 1800, 'checksum', 4270, 'sim_version', 501)));
+      -- 360 ticków to 3 s w tempie ×4, w zapasie reguły czasu z #260: wynik przychodzi w tej samej transakcji
+      'survivors', alive, 'ticks', 360, 'checksum', 4270, 'sim_version', 501)));
 $$;
 create function pg_temp.pending(k int) returns jsonb language sql as $$
   select coalesce(jsonb_agg(jsonb_build_array(squad_id, fallen) order by squad_id), '[]'::jsonb)

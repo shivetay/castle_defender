@@ -84,7 +84,8 @@ $$;
 -- wynik workera jak VerifyJob.verify: wygrana 60 %, wszyscy ocaleli
 create function pg_temp.worker() returns jsonb language sql as $$
   select jsonb_build_object('won', true, 'percent', 60, 'stars', jsonb_build_array(true, true, true),
-    'destroyed_ids', '[3, 7, 12]'::jsonb, 'survivors', '[10, 10]'::jsonb, 'ticks', 1800, 'checksum', 4170, 'sim_version', 501);
+    -- 360 ticków to 3 s w tempie ×4, w zapasie reguły czasu z #260: wynik przychodzi w tej samej transakcji
+    'destroyed_ids', '[3, 7, 12]'::jsonb, 'survivors', '[10, 10]'::jsonb, 'ticks', 360, 'checksum', 4170, 'sim_version', 501);
 $$;
 
 -- ---- end_attack nie jest dla klienta ----

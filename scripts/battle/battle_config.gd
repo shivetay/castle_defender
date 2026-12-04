@@ -378,3 +378,9 @@ static func building_hp(kind: int, level: int) -> int:
 
 static func time_limit_ticks() -> int:
 	return TIME_LIMIT_S * TICK_HZ
+
+
+## Szybka bitwa za złoto (#260, ADR 0082): tyle złota kosztuje pominięcie oglądania bitwy (PvP, wyprawa, fala PvE).
+## Wynik jest ten sam co po obejrzeniu, bo symulacja jest deterministyczna. TYMCZASOWE: do korekty przy balansie.
+## Ta sama liczba jest na serwerze (`private.ruler_gold_left`, migracja *_quick_battle.sql).
+const QUICK_BATTLE_GOLD := 5

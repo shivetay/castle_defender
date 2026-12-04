@@ -84,7 +84,8 @@ $$;
 -- wynik workera jak VerifyJob.verify (zniszczone budynki bota zna tylko worker)
 create function pg_temp.worker(won boolean, pct int, alive jsonb) returns jsonb language sql as $$
   select jsonb_build_object('won', won, 'percent', pct, 'stars', jsonb_build_array(pct > 0, pct >= 50, won),
-    'destroyed_ids', '[3, 7, 12]'::jsonb, 'survivors', alive, 'ticks', 1800, 'checksum', 4130, 'sim_version', 501);
+    -- 360 ticków to 3 s w tempie ×4, w zapasie reguły czasu z #260: wynik przychodzi w tej samej transakcji
+    'destroyed_ids', '[3, 7, 12]'::jsonb, 'survivors', alive, 'ticks', 360, 'checksum', 4130, 'sim_version', 501);
 $$;
 create function pg_temp.beaten() returns smallint language sql as $$
   select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000413a1';

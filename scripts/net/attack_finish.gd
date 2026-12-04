@@ -15,7 +15,10 @@ const MAX_DESTROYED := 200
 ## dopełnieni zerami do liczby oddziałów, oraz id zniszczonych budynków obrońcy (#99,
 ## BattleResult.destroyed_ids). Serwer (`public.record_destroyed`) przyjmuje tylko gotowe budynki
 ## z kopii zamku, bez wału i palisady, i nie więcej, niż wynika z procentu zniszczeń.
-static func request(attack_id: String, result: BattleResult, squads: int, alive: Array[int]) -> Dictionary:
+## `quick` (#260, ADR 0082): szybka bitwa opłacona złotem. Serwer zapisuje ją jako wydatek złota, a wyniku bez
+## tej flagi, który przyszedł szybciej niż oglądanie w tempie ×4, nie honoruje.
+static func request(attack_id: String, result: BattleResult, squads: int, alive: Array[int],
+		quick: bool = false) -> Dictionary:
 	var survivors: Array[int] = []
 	for i in squads:
 		survivors.append(maxi(0, alive[i]) if i < alive.size() else 0)
@@ -26,8 +29,11 @@ static func request(attack_id: String, result: BattleResult, squads: int, alive:
 	for id in result.destroyed_ids:
 		if id > 0 and destroyed.size() < MAX_DESTROYED:
 			destroyed.append(id)
-	return {"attack_id": attack_id, "result": result.to_server(), "loot": loot, "survivors": survivors,
+	var body := {"attack_id": attack_id, "result": result.to_server(), "loot": loot, "survivors": survivors,
 			"destroyed": destroyed}
+	if quick:
+		body["quick"] = true
+	return body
 
 
 ## Zapytanie o sam status ataku (#431): samo id, bez wyniku. Serwer niczego nie zmienia i odpowiada statusem

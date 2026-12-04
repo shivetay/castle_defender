@@ -3,6 +3,9 @@
 //   10 startów na 10 minut) i zwraca `{id, wave}`;
 // - koniec: `{"wave_id": id, "won": true|false}` woła `public.end_wave` (wygrana najwcześniej 5 sekund
 //   po starcie, wynik najpóźniej 10 minut po nim) i zwraca `{status, wave, reward}`.
+//   #260 (ADR 0082): opcjonalne `"quick": true` (tylko w końcu fali; inna wartość to `400 bad_quick`) to szybka fala
+//   za złoto: najpierw `public.mark_quick_wave` oznacza własną falę w toku, a górna granica złota liczy
+//   QUICK_BATTLE_GOLD = 5 złota, które telefon odjął już u siebie. Zakończonej fali znacznik już nie zmienia.
 // Nagrodę za wygraną falę dopisuje serwer do zamku (`castle_loot_pending`, migracja *_pve_wave_results.sql);
 // telefon dolicza ją z odpowiedzi na najbliższy zapis zamku (`loot_applied`). Ponowienie końca zwraca
 // zapisany wynik bez drugiej nagrody.
@@ -15,7 +18,7 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, x-client-version, apikey, content-type",
 };
 
-const ALLOWED_KEYS = new Set(["wave", "wave_id", "won"]);
+const ALLOWED_KEYS = new Set(["wave", "wave_id", "won", "quick"]);
 // PveWaves.COUNT w grze
 const WAVES = 5;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -80,7 +83,7 @@ Deno.serve(async (req) => {
     return json({ error: "update_required" }, 426);
   }
   const start = b.wave !== undefined;
-  if (start === (b.wave_id !== undefined) || (start && b.won !== undefined)) {
+  if (start === (b.wave_id !== undefined) || (start && (b.won !== undefined || b.quick !== undefined))) {
     return json({ error: "bad_request" }, 400);
   }
 
@@ -104,6 +107,16 @@ Deno.serve(async (req) => {
   }
   if (typeof b.won !== "boolean") {
     return json({ error: "bad_result" }, 400);
+  }
+  // #260: szybka fala tylko jako `true`; brak pola to zwykła fala
+  if (b.quick !== undefined && b.quick !== true) {
+    return json({ error: "bad_quick" }, 400);
+  }
+  if (b.quick === true) {
+    const { error: quickErr } = await admin.rpc("mark_quick_wave", { p_player: playerId, p_run: b.wave_id });
+    if (quickErr) {
+      return failure("mark_quick_wave", quickErr);
+    }
   }
   const { data, error } = await admin.rpc("end_wave", { p_player: playerId, p_run: b.wave_id, p_won: b.won });
   if (error) {

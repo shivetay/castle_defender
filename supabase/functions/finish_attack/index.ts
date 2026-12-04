@@ -15,6 +15,11 @@
 // z serwera), `{"status":"failed"}` albo `{"status":"abandoned"}`; cudzy albo nieznany atak: `404 attack_not_found`.
 // Tak telefon poznaje wynik bitwy przerwanej zamknięciem gry, którą rozstrzygnął worker. Starszy klient zawsze
 // wysyła `result`, więc dla niego nic się nie zmienia.
+// #260 (ADR 0082): szybka bitwa za złoto. Opcjonalne `"quick": true` (tylko razem z `result`; inna wartość to
+// `400 bad_quick`) woła najpierw `public.mark_quick_attack` (migracja *_quick_battle.sql): własny atak w toku dostaje
+// znacznik, a górna granica złota liczy QUICK_BATTLE_GOLD = 5 złota, które telefon odjął już u siebie. Bez znacznika
+// worker nie honoruje wyniku szybszego niż oglądanie bitwy w tempie ×4 (`failed`). Ponowienie dla zakończonego ataku
+// niczego już nie oznacza; reszta jak wyżej.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -25,7 +30,7 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, x-client-version, apikey, content-type",
 };
 
-const ALLOWED_KEYS = new Set(["attack_id", "result", "loot", "survivors", "destroyed"]);
+const ALLOWED_KEYS = new Set(["attack_id", "result", "loot", "survivors", "destroyed", "quick"]);
 // AttackFinish.MAX_DESTROYED w grze
 const MAX_DESTROYED = 200;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -107,10 +112,29 @@ Deno.serve(async (req) => {
       !b.destroyed.every((v) => Number.isInteger(v)))) {
     return json({ error: "bad_destroyed" }, 400);
   }
+  // #260: szybka bitwa tylko jako `true`; brak pola to zwykła bitwa
+  if (b.quick !== undefined && b.quick !== true) {
+    return json({ error: "bad_quick" }, 400);
+  }
 
   const admin = createClient(supabaseUrl, serviceKey);
   if (await clientOutdated(req, admin)) {
     return json({ error: "update_required" }, 426);
+  }
+  if (b.quick === true) {
+    // #260: znacznik przed wynikiem, żeby worker znał szybką bitwę; zakończony atak zostaje bez zmian
+    const { error: quickErr } = await admin.rpc("mark_quick_attack", {
+      p_attacker: userData.user.id,
+      p_attack: b.attack_id,
+    });
+    if (quickErr) {
+      const code = known(quickErr);
+      if (code) {
+        return json({ error: code }, ERRORS[code]!);
+      }
+      console.error("mark_quick_attack rpc", quickErr.code);
+      return json({ error: "finish_failed" }, 500);
+    }
   }
   const { data, error } = await admin.rpc("end_attack", {
     p_attacker: userData.user.id,
