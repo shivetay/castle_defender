@@ -46,7 +46,7 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 0
     "research": {"done": ["O1", "G1", "A7", "G6"]}}'), 'building_over_manor', 'Rusznikarnia przy Dworze III.5 odrzucona');
 
 -- ---- towary ----
-select is(jsonb_array_length(private.goods_recipes()), 35, '35 przepisów (od #616)');
+select is(jsonb_array_length(private.goods_recipes()), 36, '36 przepisów (od #534)');
 select is(private.goods_recipes() -> 29, '[43, 1, 1, {"30": 1}]'::jsonb, 'Rusznikarnia: 1 cykl po 1 hakownicy');
 select is(private.goods_recipe_inputs() -> 29, '{"23": 2}'::jsonb, 'hakownica: 2 żelaza');
 select is(private.goods_recipes() -> 26, '[38, 1, 1, {"28": 1}]'::jsonb, 'kusza bez zmian');
@@ -59,10 +59,10 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[30]) || 1001)))), 'goods_over_capacity', 'hakownice ponad zbrojownię odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[30])))))), 36, 'zapas starszego klienta: wszystkie towary (36 od #616)');
+    to_jsonb(array_fill(3, array[30])))))), 37, 'zapas starszego klienta: wszystkie towary (37 od #534)');
 select is((select array[min(rate) filter (where good = 30), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 16, 0, 0, 2, 2]]}}')),
-  '{13, 36}'::bigint[], 'tempo Rusznikarni IV.1: 13 hakownic na godzinę, plan wszystkich towarów (36 od #616)');
+  '{13, 37}'::bigint[], 'tempo Rusznikarni IV.1: 13 hakownic na godzinę, plan wszystkich towarów (37 od #534)');
 select is((select min(rate) filter (where good = 30)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 20, 0, 0, 2, 2]]}}')),
   17::bigint, 'tempo Rusznikarni IV.5: 17 hakownic na godzinę');

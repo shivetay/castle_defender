@@ -104,6 +104,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
+| `20261204230000_iron_buckler` | #534 | puklerz żelazny: 37 towarów, przepis Kuźni od 16, koszt Puklerznika według epoki zamku. Wgrać przed wydaniem klienta z #534, po `artillery_age_four` |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
