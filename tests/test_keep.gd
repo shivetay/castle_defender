@@ -150,11 +150,11 @@ func test_capture_stops_counting_on_destroyed_keep() -> bool:
 ## #232: karta donżonu ma sam Zamknij (bez Ulepsz i Rozbierz), a opisy mieszczą się na 320 px.
 func test_keep_card_has_only_close() -> bool:
 	var view := Vector2(320, 180)
-	assert_eq(Hud.card_buttons(false, false, false, true), [Hud.CardButton.CLOSE] as Array[int], "sam Zamknij")
-	var card := Hud.card_rects(view, false, false, false, true)
+	assert_eq(Hud.card_buttons(false, false, true), [Hud.CardButton.CLOSE] as Array[int], "sam Zamknij")
+	var card := Hud.card_rects(view, false, false, true)
 	assert_eq(card.size(), 1, "jeden przycisk")
 	var b := Hud.content_bounds(view, Rect2())
-	assert_eq(Hud.target_at(card[0].get_center(), view, b.x, b.y, false, true, false, false, false, false, true),
+	assert_eq(Hud.target_at(card[0].get_center(), view, b.x, b.y, false, true, false, false, false, true),
 			Hud.Target.CARD + Hud.CardButton.CLOSE, "dotyk: Zamknij")
 	assert_true(card[0].size.x >= 12 and card[0].size.y >= 12, "cel dotyku co najmniej 12×12")
 	assert_eq(MAIN.upgrade_info(K.KEEP, 1, 5, false), MAIN.KEEP_INFO, "karta bez kosztu ulepszenia")
@@ -166,7 +166,7 @@ func test_keep_card_has_only_close() -> bool:
 	assert_true(MAIN.plain_card(K.KEEP, false), "donżon bez zlecenia: sam Zamknij")
 	assert_true(not MAIN.plain_card(K.KEEP, true), "donżon ze zleceniem: zwykła karta")
 	assert_true(not MAIN.plain_card(K.TOWER, false), "inne budynki: zwykła karta")
-	assert_true(Hud.card_buttons(false, false, false, MAIN.plain_card(K.KEEP, true)).has(Hud.CardButton.DEMOLISH),
+	assert_true(Hud.card_buttons(false, false, MAIN.plain_card(K.KEEP, true)).has(Hud.CardButton.DEMOLISH),
 			"jest przycisk Anuluj")
 	var economy := Economy.new(0)
 	assert_true(BuildQueue.new().order_upgrade(grid, economy, grid.keep_id(), 0) != BuildQueue.Result.OK,

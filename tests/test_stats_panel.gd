@@ -49,14 +49,14 @@ func _train(r: Recruitment, unit: int, squad_id: int = 0) -> void:
 
 
 func test_manor_card_has_narrow_stats_button() -> bool:
-	var buttons := Hud.card_buttons(true, false, false, false, false, true)
-	assert_eq(buttons, [Hud.CardButton.UPGRADE, Hud.CardButton.DEMOLISH, Hud.CardButton.RECRUIT, Hud.CardButton.STATS,
+	var buttons := Hud.card_buttons(false, false, false, true)
+	assert_eq(buttons, [Hud.CardButton.UPGRADE, Hud.CardButton.DEMOLISH, Hud.CardButton.GENERALS, Hud.CardButton.STATS,
 		Hud.CardButton.CLOSE] as Array[int], "Dwór: Statystyki przed Zamknij")
-	assert_eq(Hud.card_buttons(true).size(), 4, "inne karty bez Statystyk")
-	assert_eq(Hud.card_buttons(true, false, false, true, false, true), [Hud.CardButton.CLOSE] as Array[int],
+	assert_true(not Hud.card_buttons().has(Hud.CardButton.STATS), "inne karty bez Statystyk")
+	assert_eq(Hud.card_buttons(false, false, true, true), [Hud.CardButton.CLOSE] as Array[int],
 		"karta bez akcji ma pierwszeństwo")
 	var b := Hud.content_bounds(VIEW, Rect2(Vector2.ZERO, VIEW))
-	var rects := Hud.card_rects(VIEW, true, false, false, false, false, true)
+	var rects := Hud.card_rects(VIEW, false, false, false, true)
 	assert_eq(rects[3].size, Hud.STATS_BUTTON_SIZE, "węższy przycisk z ikoną")
 	assert_true(rects[3].size.x >= 12 and rects[3].size.y >= 12, "cel co najmniej 12×12")
 	assert_true(rects[0].position.x >= b.x and rects[-1].end.x <= b.y, "przyciski w granicach treści")
@@ -64,10 +64,10 @@ func test_manor_card_has_narrow_stats_button() -> bool:
 		assert_eq(rects[i].position.x, rects[i - 1].end.x + Hud.BUTTON_GAP, "odstęp między przyciskami")
 	var at := PixelUi.icon_pos(rects[3], PixelIcons.HUD_MENU_SIZE)
 	assert_true(rects[3].grow(-2).encloses(Rect2(at, Vector2.ONE * PixelIcons.HUD_MENU_SIZE)), "ikona w ramce")
-	assert_eq(Hud.target_at(rects[3].get_center(), VIEW, b.x, b.y, false, true, true, false, false, false, false, false,
+	assert_eq(Hud.target_at(rects[3].get_center(), VIEW, b.x, b.y, false, true, false, false, false, false,
 		false, false, false, true), Hud.Target.CARD + Hud.CardButton.STATS, "dotknięcie Statystyk")
-	assert_eq(Hud.target_rect(Hud.Target.CARD + Hud.CardButton.STATS, VIEW, b.x, b.y, false, true, true, false, false,
-		false, false, false, false, false, false, true), rects[3], "prostokąt do podpowiedzi")
+	assert_eq(Hud.target_rect(Hud.Target.CARD + Hud.CardButton.STATS, VIEW, b.x, b.y, false, true, false, false,
+		false, false, false, false, false, true), rects[3], "prostokąt do podpowiedzi")
 	assert_eq(Hud.card_label(Hud.CardButton.STATS), "Statystyki", "nazwa w dymku")
 	return true
 

@@ -6,8 +6,8 @@ extends Node2D
 ## (BuildPanel), a Postaw włącza tryb budowy wybranego budynku: dotknięcie wolnej trawy zleca budowę (koszt schodzi od razu, na kratkach staje plac budowy,
 ## budynek powstaje po czasie z BuildConfig); Zmień wraca do panelu, Gotowe i Anuluj do oglądania. Surowce i budowa
 ## idą dalej, gdy gra jest w tle albo zamknięta; po powrocie komunikat podaje, ile przybyło.
-## Przycisk Wojsko otwiera ekran rekrutacji wszystkich jednostek, a Szkol na karcie budynku rekrutacji
-## ten sam ekran tylko z jednostkami tego budynku (RecruitPanel).
+## Przycisk Wojsko otwiera ekran rekrutacji wszystkich jednostek (RecruitPanel); karta budynku wojskowego
+## nie ma już Szkol (#770).
 ## Przycisk Obrona otwiera ustawienia obrony (DefensePanel, #19, #20): oddziałom załogi daje się
 ## zadania (Obrona odcinka, Patrol) w strefie wokół donżonu i ustawia priorytet celów wież.
 ## Przycisk Kolejka (albo czas budowy na górnym pasku) otwiera ekran Kolejka (QueuePanel, #163) z zakładkami
@@ -495,7 +495,7 @@ func _ready() -> void:
 	queue_panel.cancel_requested.connect(_on_queue_cancel)
 	queue_panel.focus_requested.connect(_on_queue_focus)
 	queue_panel.build_requested.connect(_on_build_panel_opened)
-	queue_panel.army_requested.connect(_on_army_opened.bind(0))
+	queue_panel.army_requested.connect(_on_army_opened)
 	queue_panel.buy_slot_requested.connect(_on_queue_buy_slot)
 	queue_panel.ad_requested.connect(_on_ad_requested.bind(-1))
 	queue_panel.message.connect(func(text: String) -> void: hud.message = text)
@@ -511,8 +511,8 @@ func _ready() -> void:
 	research_panel.doctrine = doctrine
 	research_panel.doctrine_requested.connect(_on_doctrine_requested)
 	research_panel.closed.connect(_on_overlay_closed)
-	hud.army_pressed.connect(_on_army_opened.bind(0))
-	hud.recruit_pressed.connect(_on_recruit_pressed)
+	hud.army_pressed.connect(_on_army_opened)
+	hud.generals_pressed.connect(_on_generals_opened)
 
 	recruit_panel = RecruitPanel.new()
 	recruit_panel.recruitment = recruitment
@@ -569,7 +569,6 @@ func _ready() -> void:
 	shop_panel.closed.connect(_on_overlay_closed)
 	shop_panel.claim_requested.connect(_on_shop_claim)
 	shop_panel.ad_requested.connect(_on_ad_requested)
-	hud.shop_pressed.connect(_on_shop_pressed)
 	info_popup = InfoPopup.new()
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
@@ -1132,8 +1131,6 @@ func _tick() -> void:
 		_save()
 	if research_panel != null:
 		research_panel.now_ms = now
-	if recruit_panel != null:
-		recruit_panel.now_ms = now
 	if queue_panel != null:
 		queue_panel.now_ms = now
 	var trained := recruitment.update(now)
@@ -3219,14 +3216,14 @@ func _on_research_opened() -> void:
 	queue_redraw()
 
 
-## Ekran Wojsko: `id` = 0 to widok globalny, inaczej budynek rekrutacji z karty.
-func _on_army_opened(id: int) -> void:
+## Ekran Wojsko: wszystkie jednostki, szkolenie w budynku z najkrótszą kolejką.
+func _on_army_opened() -> void:
 	_tick()
 	_selected_id = 0
 	hud.hide_card()
 	_cursor = Rect2i()
 	hud.overlay = true
-	recruit_panel.open(id)
+	recruit_panel.open()
 	hud.message = "Wybierz jednostkę"
 	queue_redraw()
 
@@ -3236,13 +3233,6 @@ func _on_card_help() -> void:
 	if not grid.buildings.has(_selected_id):
 		return
 	info_popup.open_units(grid.kinds[_selected_id], grid.age())
-
-
-func _on_recruit_pressed() -> void:
-	if grid.buildings.has(_selected_id) and grid.kinds[_selected_id] == BuildingTypes.Kind.MANOR:
-		_on_generals_opened()
-		return
-	_on_army_opened(_selected_id)
 
 
 # --- Generałowie (#31) -------------------------------------------------------------------------------
@@ -3305,12 +3295,7 @@ func _general_done(result: int, ok_message: String) -> void:
 func _on_train_requested(unit: int, squad_id: int) -> void:
 	_tick()
 	var now := _now_ms()
-	var result: Recruitment.Result
-	if recruit_panel.building_id == 0:
-		result = recruitment.start_any(unit, squad_id, grid, economy, goods, research, grid.age(), now)
-	else:
-		result = recruitment.start(unit, recruit_panel.building_id, squad_id, grid, economy, goods, research,
-				grid.age(), now)
+	var result := recruitment.start_any(unit, squad_id, grid, economy, goods, research, grid.age(), now)
 	if result == Recruitment.Result.OK:
 		hud.message = "Szkolenie: %s, oddział %s (%s)" % [UnitTypes.SHORT_NAMES[unit],
 				RecruitPanel.squad_label(recruitment, unit, recruitment.last_squad),
@@ -3993,14 +3978,11 @@ func _refresh_card() -> void:
 			and BuildQueue.missing_techs(kind, level + 1, research).is_empty()
 	var middle_enabled := pending or not BuildingTypes.is_unique(kind)
 	hud.card_generals = level >= 1 and kind == BuildingTypes.Kind.MANOR
-	# szkolenie idzie przez Wojsko (#770): przycisk rekrutacji na karcie został tylko Dworowi (Generałowie)
-	hud.card_recruit = hud.card_generals
 	hud.card_no_demolish = not pending and BuildingTypes.is_unique(kind)
 	hud.card_help = level >= 1 and InfoPopup.has_units(kind, grid.age())
 	hud.card_pve = level >= 1 and kind == BuildingTypes.Kind.WATCHTOWER
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
 	hud.card_plain = plain_card(kind, pending)
-	hud.card_market = kind == BuildingTypes.Kind.MARKET and not pending
 	hud.card_check_disabled = seal_check.is_busy()
 	hud.card_seal_disabled = not seal_check.has_selection()
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
@@ -4063,10 +4045,11 @@ static func segment_title(name: String, length: int) -> String:
 	return name if length < 2 else "%s (%s)" % [name, Hud.segment_label(Hud.Target.LENGTH, length, false)]
 
 
-## Karta z samym Zamknij (#232): donżon i Tablica (#770: bez poziomów i bez rozbiórki), chyba że mają
-## zlecenie (budowa albo ulepszenie ze starego zapisu), wtedy zwykła karta z Anuluj (review #244).
+## Karta z samym Zamknij (#232): donżon, chyba że ma zlecenie ulepszenia ze starego zapisu, wtedy zwykła karta
+## z Anuluj (review #244). Targ i Tablica kart nie mają: dotknięcie otwiera Sklep albo Wieści (#759, #707), a karta
+## Tablicy w budowie to zwykła karta z Anuluj.
 static func plain_card(kind: int, pending: bool) -> bool:
-	return (kind == BuildingTypes.Kind.KEEP or kind == BuildingTypes.Kind.NOTICE_BOARD) and not pending
+	return kind == BuildingTypes.Kind.KEEP and not pending
 
 
 ## Linia karty Komendy umocnień (#199): odliczanie Sprawdź, wynik albo zachęta do sprawdzenia.
