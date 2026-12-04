@@ -56,13 +56,13 @@ func test_options_match_previous_rules() -> bool:
 
 
 func test_pick_list_per_class() -> bool:
-	assert_eq(DefensePanel.pick_list(C.FAST), [T.HOLD, T.PATROL, T.FIELD, T.SORTIE, T.RESERVE, T.RETREAT, T.GARRISON,
-			T.KEEP] as Array[int], "konnica")
+	assert_eq(DefensePanel.pick_list(C.FAST), [T.HOLD, T.PATROL, T.FIELD, T.SORTIE, T.HUNT, T.RESERVE, T.RETREAT,
+			T.GARRISON, T.KEEP] as Array[int], "konnica")
 	assert_eq(DefensePanel.pick_list(C.LIGHT), [T.HOLD, T.WALL, T.PATROL, T.FIREFIGHT, T.RESERVE, T.RETREAT,
 			T.GARRISON, T.KEEP] as Array[int], "piechota lekka")
 	assert_eq(DefensePanel.pick_list(C.SPECIAL), [T.HOLD, T.PATROL, T.GARRISON, T.KEEP] as Array[int], "specjalni")
 	for cls in [C.LIGHT, C.HEAVY, C.RANGED, C.FAST, C.SPECIAL, UnitTypes.ENGINEERING]:
-		var all := DefensePlan.task_options(cls, 5, true, _research(["O26", "O27"] as Array[String]))
+		var all := DefensePlan.task_options(cls, 5, true, _research(["O26", "O27", "O30"] as Array[String]))
 		assert_eq(DefensePanel.pick_list(cls), all, "przy wszystkim odblokowanym lista to zadania klasy %d" % cls)
 	return true
 

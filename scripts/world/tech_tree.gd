@@ -29,6 +29,7 @@ extends RefCounted
 ## A25 Tabor wozowy (#627, ADR 0080): Wóz bojowy z Kuźni i Osłona wozem (AttackPlan.COVER_WAGON_TECH).
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione,
 ## na razie bez efektów (Baszta artyleryjska #614, Mur obniżony #613, Barbakan #615).
+## Konnica na machiny (#692, ADR 0084): A64 Łowcy machin (manewr) i O30 Wycieczki na machiny (zadanie obrony), epoka II.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -60,6 +61,7 @@ const TECHS: Array = [
 	["A46", "Przeszywanica", Branch.ATTACK, 1, false, ["A45"], "jednostka Drużynnik w przeszywanicy"],
 	["A47", "Łuk refleksyjny", Branch.ATTACK, 1, false, ["A2"], "jednostka Strzelec z łukiem refleksyjnym (następca Łucznika)"],
 	["A36", "Machina naciągowa", Branch.ATTACK, 1, false, ["A35"], "jednostka Perriera"],
+	["A64", "Łowcy machin", Branch.ATTACK, 1, false, ["A7"], "manewr konnicy Na machiny"],
 	["A48", "Kowalstwo", Branch.ATTACK, 2, false, ["G23"], "budynek Kuźnia: miecze i halabardy z żelaza"],
 	["A49", "Płatnerstwo", Branch.ATTACK, 2, false, ["A48"], "budynek Płatnerz: kolczugi i zbroje płytowe z żelaza"],
 	["A50", "Szermierka z puklerzem", Branch.ATTACK, 2, false, ["A48"], "jednostka Puklerznik"],
@@ -92,6 +94,7 @@ const TECHS: Array = [
 	["O28", "Gospodarz grodu III", Branch.DEFENSE, 2, false, ["O24"], "perk władcy: budynki +20% wytrzymałości"],
 	["O29", "Pan na zamku", Branch.DEFENSE, 2, false, ["S14"], "perk władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana perka za 500 zł"],
 	["O5", "Hurdycje", Branch.DEFENSE, 1, false, ["O1"], "drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał"],
+	["O30", "Wycieczki na machiny", Branch.DEFENSE, 1, false, ["O1"], "zadanie konnicy Na machiny"],
 	["O6", "Blanki i krenelaż", Branch.DEFENSE, 2, false, ["G6"], "obrońcy na stanowisku -25% obrażeń od strzał"],
 	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "Brama z broną: po wyłamaniu opada brona (+50% HP), raz"],
 	["O8", "Baszta okrągła", Branch.DEFENSE, 2, false, ["O6"], "budynek Baszta okrągła: odporniejsza, najpierw bije wroga pod murem"],

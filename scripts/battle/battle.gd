@@ -141,6 +141,9 @@ var _patrol: Dictionary[int, Array] = {}
 ## Wypad konnicy (#20): brama oddziału (klucz: numer oddziału obrońcy) i oddziały, które już wyszły.
 var _sortie_gate: Dictionary[int, int] = {}
 var _sortie_out: Dictionary[int, bool] = {}
+## Na machiny (#692): klucz oddziału (_squad_key) → id ściganego wroga (0: brak) i tick następnego wyboru celu.
+var _hunt_prey: Dictionary[int, int] = {}
+var _hunt_pick_at: Dictionary[int, int] = {}
 ## Pułapki obrońcy (#100) w kolejności z ustawień obrony.
 var traps: Array[TrapState] = []
 ## Fosa sucha obrońcy (#35): kratka → poziom fosy. Fosa nie jest budynkiem bitwy (structures): nie
@@ -1888,10 +1891,13 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED and not AttackPlan.uses_escort(o.manoeuvre) \
 			and f.wp < route.size():
 		var w: Vector2i = route[f.wp]
+		var hunt := o.manoeuvre == AttackPlan.Manoeuvre.HUNT
 		if absi(f.cell().x - w.x) <= 1 and absi(f.cell().y - w.y) <= 1:
 			f.wp += 1
 		elif not _hold(f):
-			_walk(f, w, w.x * BattleConfig.SUB + BattleConfig.SUB / 2, w.y * BattleConfig.SUB + BattleConfig.SUB / 2, true)
+			# Na machiny (#692): konnica nie burzy po drodze, objeżdża budynki
+			_walk(f, w, w.x * BattleConfig.SUB + BattleConfig.SUB / 2, w.y * BattleConfig.SUB + BattleConfig.SUB / 2,
+					not hunt, _retreat_astar if hunt else null)
 		return
 	match o.manoeuvre:
 		AttackPlan.Manoeuvre.RANGED:
@@ -1912,6 +1918,8 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 			_order_siege(f, o, key)
 		AttackPlan.Manoeuvre.MINE:
 			_order_mine(f, o, key)
+		AttackPlan.Manoeuvre.HUNT:
+			_order_hunt(f, o, key)
 		_:
 			_order_assault(f, o, key)  # Szturm frontalny i Oskrzydlenie (po obejściu)
 
@@ -3190,6 +3198,8 @@ func _defend(f: Fighter, o: DefensePlan.Order) -> void:
 		_sortie_act(f)
 	elif o.task == DefensePlan.Task.FIELD:
 		_field_act(f)
+	elif o.task == DefensePlan.Task.HUNT:
+		_hunt_act(f)
 	elif o.task == DefensePlan.Task.FIREFIGHT:
 		_firefight_act(f)
 	else:
@@ -3339,6 +3349,86 @@ func _field_act(f: Fighter) -> void:
 	f.target = 0
 	_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2,
 			false, _rider_astar)
+
+
+## Na machiny w obronie (#692, ADR 0084): konnica obrońcy poluje (_hunt) drogami konnicy, czyli przez własne bramy,
+## a bez celu wraca na swoją kratkę.
+func _hunt_act(f: Fighter) -> void:
+	if _hunt(f, _rider_astar):
+		return
+	f.target = 0
+	_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2,
+			false, _rider_astar)
+
+
+## Na machiny w ataku (#692, ADR 0084): konnica poluje (_hunt) drogą, która omija żywe budynki, więc niczego nie
+## burzy. Gdy nie ma do kogo dojechać (ani machin, ani obrońców poza murami), walczy jak Szturm frontalny.
+func _order_hunt(f: Fighter, o: AttackPlan.Order, key: int) -> void:
+	if _hunt(f, _retreat_astar):
+		return
+	_order_assault(f, o, key)
+
+
+## Polowanie oddziału `f` (#692): ścigany wróg z _hunt_target; w zasięgu bije, inaczej jedzie do niego siatką `grid`,
+## nie zatrzymując się na innych wrogach. False, gdy nie ma do kogo dojechać.
+func _hunt(f: Fighter, grid: AStarGrid2D) -> bool:
+	var prey := _hunt_target(f, grid)
+	if prey == null:
+		return false
+	f.target = prey.id
+	if _in_range(f, prey.x, prey.y, range_of(f)):
+		_strike_unit(f, prey)
+	else:
+		_walk(f, prey.cell(), prey.x, prey.y, false, grid)
+	return true
+
+
+## Cel polowania oddziału `f`, wspólny dla oddziału i wybierany od nowa co REPATH_TICKS albo po upadku celu: najbliższa
+## (od `f`) żywa, niewycofana machina wroga (BattleConfig.HUNT_TARGETS), do której jest droga po `grid`, a bez takiej
+## najbliższy taki wróg. Pomija jadących w Wieży oblężniczej i obrońców na murze (konnica ich nie dosięgnie, poza
+## załogą donżonu), a drogę sprawdza do HUNT_PATH_CHECKS najbliższych z grupy. Przy remisie odległości niższe id.
+func _hunt_target(f: Fighter, grid: AStarGrid2D) -> Fighter:
+	var key := _squad_key(f.side, f.squad)
+	var cached: Fighter = _fighter_by_id(int(_hunt_prey.get(key, 0)))
+	if cached != null and _huntable(f, cached) and tick < int(_hunt_pick_at.get(key, 0)):
+		return cached
+	_hunt_pick_at[key] = tick + BattleConfig.REPATH_TICKS
+	var machines: Array = []
+	var others: Array = []
+	for o in fighters:
+		if not _huntable(f, o):
+			continue
+		var row := [_dist2(f.x, f.y, o.x, o.y), o.id, o]
+		if BattleConfig.HUNT_TARGETS.has(o.unit):
+			machines.append(row)
+		else:
+			others.append(row)
+	for group: Array in [machines, others]:
+		group.sort_custom(func(a: Array, b: Array) -> bool:
+			return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and int(a[1]) < int(b[1])))
+		for i in mini(group.size(), BattleConfig.HUNT_PATH_CHECKS):
+			var t: Fighter = group[i][2]
+			if t.cell() == f.cell() or not grid.get_id_path(f.cell(), t.cell()).is_empty():
+				_hunt_prey[key] = t.id
+				return t
+	_hunt_prey[key] = 0
+	return null
+
+
+## Czy `o` może być celem polowania oddziału `f` (#692): żywy, niewycofany wróg poza Wieżą oblężniczą, nie na murze
+## (poza załogą donżonu).
+func _huntable(f: Fighter, o: Fighter) -> bool:
+	return o.side != f.side and o.alive() and not routed(o) and o.aboard == 0 \
+			and not BattleConfig.SIEGE_TOWERS.has(o.unit) and (o.wall == 0 or _on_keep(o))
+
+
+func _fighter_by_id(id: int) -> Fighter:
+	if id == 0:
+		return null
+	for o in fighters:
+		if o.id == id:
+			return o
+	return null
 
 
 ## Czy wypad ma ruszyć: brama padła albo żywy, niewycofany atakujący jest SORTIE_TRIGGER kratek od niej.
