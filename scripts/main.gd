@@ -6,8 +6,8 @@ extends Node2D
 ## (BuildPanel), a Postaw włącza tryb budowy wybranego budynku: dotknięcie wolnej trawy zleca budowę (koszt schodzi od razu, na kratkach staje plac budowy,
 ## budynek powstaje po czasie z BuildConfig); Zmień wraca do panelu, Gotowe i Anuluj do oglądania. Surowce i budowa
 ## idą dalej, gdy gra jest w tle albo zamknięta; po powrocie komunikat podaje, ile przybyło.
-## Przycisk Wojsko otwiera ekran rekrutacji wszystkich jednostek, a Szkol na karcie budynku rekrutacji
-## ten sam ekran tylko z jednostkami tego budynku (RecruitPanel).
+## Przycisk Wojsko otwiera ekran rekrutacji wszystkich jednostek (RecruitPanel); karta budynku wojskowego
+## nie ma już Szkol (#770).
 ## Przycisk Obrona otwiera ustawienia obrony (DefensePanel, #19, #20): oddziałom załogi daje się
 ## zadania (Obrona odcinka, Patrol) w strefie wokół donżonu i ustawia priorytet celów wież.
 ## Przycisk Kolejka (albo czas budowy na górnym pasku) otwiera ekran Kolejka (QueuePanel, #163) z zakładkami
@@ -512,7 +512,7 @@ func _ready() -> void:
 	research_panel.doctrine_requested.connect(_on_doctrine_requested)
 	research_panel.closed.connect(_on_overlay_closed)
 	hud.army_pressed.connect(_on_army_opened.bind(0))
-	hud.recruit_pressed.connect(_on_recruit_pressed)
+	hud.generals_pressed.connect(_on_generals_opened)
 
 	recruit_panel = RecruitPanel.new()
 	recruit_panel.recruitment = recruitment
@@ -569,7 +569,6 @@ func _ready() -> void:
 	shop_panel.closed.connect(_on_overlay_closed)
 	shop_panel.claim_requested.connect(_on_shop_claim)
 	shop_panel.ad_requested.connect(_on_ad_requested)
-	hud.shop_pressed.connect(_on_shop_pressed)
 	info_popup = InfoPopup.new()
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
@@ -3238,13 +3237,6 @@ func _on_card_help() -> void:
 	info_popup.open_units(grid.kinds[_selected_id], grid.age())
 
 
-func _on_recruit_pressed() -> void:
-	if grid.buildings.has(_selected_id) and grid.kinds[_selected_id] == BuildingTypes.Kind.MANOR:
-		_on_generals_opened()
-		return
-	_on_army_opened(_selected_id)
-
-
 # --- Generałowie (#31) -------------------------------------------------------------------------------
 
 ## Generałowie z karty Dworu: rekrutacja, awans i perk.
@@ -3993,14 +3985,11 @@ func _refresh_card() -> void:
 			and BuildQueue.missing_techs(kind, level + 1, research).is_empty()
 	var middle_enabled := pending or not BuildingTypes.is_unique(kind)
 	hud.card_generals = level >= 1 and kind == BuildingTypes.Kind.MANOR
-	# szkolenie idzie przez Wojsko (#770): przycisk rekrutacji na karcie został tylko Dworowi (Generałowie)
-	hud.card_recruit = hud.card_generals
 	hud.card_no_demolish = not pending and BuildingTypes.is_unique(kind)
 	hud.card_help = level >= 1 and InfoPopup.has_units(kind, grid.age())
 	hud.card_pve = level >= 1 and kind == BuildingTypes.Kind.WATCHTOWER
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
 	hud.card_plain = plain_card(kind, pending)
-	hud.card_market = kind == BuildingTypes.Kind.MARKET and not pending
 	hud.card_check_disabled = seal_check.is_busy()
 	hud.card_seal_disabled = not seal_check.has_selection()
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
@@ -4063,10 +4052,11 @@ static func segment_title(name: String, length: int) -> String:
 	return name if length < 2 else "%s (%s)" % [name, Hud.segment_label(Hud.Target.LENGTH, length, false)]
 
 
-## Karta z samym Zamknij (#232): donżon i Tablica (#770: bez poziomów i bez rozbiórki), chyba że mają
-## zlecenie (budowa albo ulepszenie ze starego zapisu), wtedy zwykła karta z Anuluj (review #244).
+## Karta z samym Zamknij (#232): donżon, chyba że ma zlecenie ulepszenia ze starego zapisu, wtedy zwykła karta
+## z Anuluj (review #244). Targ i Tablica kart nie mają: dotknięcie otwiera Sklep albo Wieści (#759, #707), a karta
+## Tablicy w budowie to zwykła karta z Anuluj.
 static func plain_card(kind: int, pending: bool) -> bool:
-	return (kind == BuildingTypes.Kind.KEEP or kind == BuildingTypes.Kind.NOTICE_BOARD) and not pending
+	return kind == BuildingTypes.Kind.KEEP and not pending
 
 
 ## Linia karty Komendy umocnień (#199): odliczanie Sprawdź, wynik albo zachęta do sprawdzenia.

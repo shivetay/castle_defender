@@ -73,12 +73,12 @@ func test_skip_button_under_speed() -> bool:
 	assert_eq(Hud.column_targets(false, true, false, false, true), [T.SPEED, T.SKIP] as Array[int], "Pomiń pod tempem")
 	assert_eq(Hud.column_targets(false, false, false, false, true), Hud.column_targets(false), "poza bitwą bez Pomiń")
 	var b := Hud.content_bounds(VIEW, Rect2())
-	var r := Hud.target_rect(T.SKIP, VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false, false, true)
+	var r := Hud.target_rect(T.SKIP, VIEW, b.x, b.y, false, false, true, false, false, false, false, false, true)
 	assert_true(r.has_area(), "przycisk widać")
 	assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku ≥ 12×12")
-	assert_eq(Hud.target_at(r.get_center(), VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false, false, true),
+	assert_eq(Hud.target_at(r.get_center(), VIEW, b.x, b.y, false, false, true, false, false, false, false, false, true),
 			T.SKIP, "dotknięcie trafia w Pomiń")
-	assert_eq(Hud.target_rect(T.SKIP, VIEW, b.x, b.y, false, false, false, true), Rect2(), "ukryty bez szybkiej bitwy")
+	assert_eq(Hud.target_rect(T.SKIP, VIEW, b.x, b.y, false, false, true), Rect2(), "ukryty bez szybkiej bitwy")
 	for label: String in [Hud.skip_label(false), Hud.skip_label(true)]:
 		assert_true(PixelFont.text_width(label) <= Hud.BUTTON_SIZE.x - 2, "„%s” mieści się na przycisku" % label)
 	assert_eq(Hud.skip_label(true), "%d zł?" % BattleConfig.QUICK_BATTLE_GOLD, "pytanie z kosztem")
