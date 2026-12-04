@@ -187,6 +187,8 @@ Decyzja 02.12.2026 (#43, #607, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060
 
 Umocnienia: mnożnik z poziomu 15 (×720) plus połowa przyrostu krzywej ponad ten poziom (×870 … ×1795). Przejście III → IV: Dwór 15 i A12 ★ (tylko ta technologia). Premie 16–20 rosną w tempie 11–15 (Magazyn 17500 … 29500, wytrzymałość 2210 … 3150%, tempo szkolenia 820 … 1200%). Limit armii: 5 miejsc za poziom Dworu IV (najwyżej 145). Badania epoki IV: 6400 / 4800 / 3200, 4 h. Doktryny do poziomu 5.
 
+Obrażenia kul według materiału celu (#612, [[ADR/0076-tabela-obrazen-kul|ADR 0076]], tymczasowe): drewno 100%, ziemia 60%, kamień 100% (z A14 130%), mur obniżony z O13 60% (z A14 78%). Machin I–III tabela nie dotyczy.
+
 ---
 
 ## 2. Krótka analiza problemów

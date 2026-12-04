@@ -10,9 +10,10 @@ extends RefCounted
 ## są w całych pikselach mapy.
 
 ## Rodzaj pocisku: strzała i bełt to kreski 1 px, oszczep i garnek lecą łukiem z cieniem na ziemi.
-enum Missile { ARROW, JAVELIN, POT, BOLT, STONE }
-## Rodzaj efektu na liście.
-enum Kind { MISSILE, DUST, COLLAPSE }
+## Kula z działa (#612) leci łukiem z cieniem, przy wystrzale bucha dym, a przy trafieniu wzbija się pył.
+enum Missile { ARROW, JAVELIN, POT, BOLT, STONE, BALL }
+## Rodzaj efektu na liście. Dym to kłąb prochu przy lufie działa (#612).
+enum Kind { MISSILE, DUST, COLLAPSE, SMOKE }
 
 ## Ile efektów naraz najwyżej (wydajność na telefonie); nadmiar najstarszych wypada.
 const MAX_ITEMS := 192
@@ -29,6 +30,9 @@ const DUST_PARTICLES := 6
 const DUST_TICKS := 12
 const COLLAPSE_PER_CELL := 3
 const COLLAPSE_TICKS := 30
+## Dym z lufy (#612): cząstki kłębu i czas, przez który rośnie i blednie.
+const PUFF_PARTICLES := 7
+const PUFF_TICKS := 24
 ## Dym nad ogniem: ile smug na kratkę, ile ticków wznosi się jedna i o ile pikseli.
 const SMOKE_PER_CELL := 2
 const SMOKE_TICKS := 36
@@ -53,6 +57,8 @@ static func missile_for(unit: int) -> int:
 			return Missile.BOLT
 		UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET:
 			return Missile.STONE
+	if BattleConfig.BALL_UNITS.has(unit):
+		return Missile.BALL
 	return Missile.ARROW
 
 
@@ -74,10 +80,7 @@ func add_events(events: Array[PackedInt32Array]) -> void:
 		var t := e[0]
 		match e[1]:
 			Battle.Fx.SHOT:
-				var a := Vector2i(to_px(e[3]), to_px(e[4]))
-				var b := Vector2i(to_px(e[5]), to_px(e[6]))
-				var d := maxi(absi(b.x - a.x), absi(b.y - a.y))
-				_push(PackedInt32Array([Kind.MISSILE, t, flight_ticks(d), a.x, a.y, b.x, b.y, missile_for(e[2])]))
+				add_shot(t, Vector2i(to_px(e[3]), to_px(e[4])), Vector2i(to_px(e[5]), to_px(e[6])), missile_for(e[2]))
 			Battle.Fx.HIT:
 				_push(PackedInt32Array([Kind.DUST, t, DUST_TICKS, to_px(e[5]), to_px(e[6]), 0, 0, 0]))
 			Battle.Fx.COLLAPSE:
@@ -85,6 +88,16 @@ func add_events(events: Array[PackedInt32Array]) -> void:
 				_push(PackedInt32Array([Kind.COLLAPSE, t, COLLAPSE_TICKS, e[3] * c, e[4] * c, e[5] * c, e[6] * c, 0]))
 	if items.size() > MAX_ITEMS:
 		items = items.slice(items.size() - MAX_ITEMS)
+
+
+## Pocisk `missile` wystrzelony w ticku `t` z `a` do `b` (piksele mapy). Kula (#612) dodaje dym przy `a` od razu
+## i pył przy `b` w chwili trafienia, czyli po czasie lotu.
+func add_shot(t: int, a: Vector2i, b: Vector2i, missile: int) -> void:
+	var flight := flight_ticks(maxi(absi(b.x - a.x), absi(b.y - a.y)))
+	_push(PackedInt32Array([Kind.MISSILE, t, flight, a.x, a.y, b.x, b.y, missile]))
+	if missile == Missile.BALL:
+		_push(PackedInt32Array([Kind.SMOKE, t, PUFF_TICKS, a.x, a.y, 0, 0, 0]))
+		_push(PackedInt32Array([Kind.DUST, t + flight, DUST_TICKS, b.x, b.y, 0, 0, 0]))
 
 
 func _push(item: PackedInt32Array) -> void:
@@ -156,6 +169,23 @@ static func dust_pixels(item: PackedInt32Array, tick: int) -> Array[Vector2i]:
 	return out
 
 
+## Kłąb dymu z lufy (#612): cząstki rozchodzą się od punktu wystrzału, unoszą się i rosną (rozmiar 2–3 px).
+## Zwraca [piksel, rozmiar]. Ten sam efekt i tick dają te same piksele.
+static func puff_pixels(item: PackedInt32Array, tick: int) -> Array[Vector3i]:
+	var age := tick - item[1]
+	var out: Array[Vector3i] = []
+	for i in PUFF_PARTICLES:
+		var h := PixelCanvas.hash2(item[1] * 17 + i, item[3] * 131 + item[4], 0x5f0c)
+		var dir := Vector2i(h % 5 - 2, -(h >> 4) % 2)
+		@warning_ignore("integer_division")
+		var spread := age / 6
+		@warning_ignore("integer_division")
+		var rise := age / 8
+		var size := 2 if age * 2 < PUFF_TICKS else 3
+		out.append(Vector3i(item[3] + dir.x * spread, item[4] + dir.y * spread - rise, size))
+	return out
+
+
 ## Płomienie nad budynkiem w prostokącie `rect` (piksele mapy): na każdą kratkę FLAMES_PER_CELL języków,
 ## które migoczą co 3 ticki. Zwraca [piksel, poziom koloru 0..2] (0: jasny czubek, 1–2: czerwony język).
 static func flame_pixels(rect: Rect2i, tick: int) -> Array[Vector3i]:
@@ -215,6 +245,11 @@ func draw(ci: CanvasItem, battle: Battle, tick: int) -> void:
 		match it[0]:
 			Kind.MISSILE:
 				_draw_missile(ci, it, tick)
+			Kind.SMOKE:
+				# dym prochu: jasnoszary kłąb, który rośnie i blednie
+				var alpha := 0.9 * (1.0 - progress(it, tick) / 1000.0)
+				for p in puff_pixels(it, tick):
+					ci.draw_rect(Rect2(p.x, p.y, p.z, p.z), Color(Palette.LIMESTONE[3], alpha))
 			Kind.DUST, Kind.COLLAPSE:
 				var fade := 1.0 - progress(it, tick) / 1000.0
 				var col := Color(Palette.THATCH[0] if it[0] == Kind.DUST else Palette.EARTH[2], 0.8 * fade)
@@ -244,6 +279,12 @@ static func _draw_missile(ci: CanvasItem, it: PackedInt32Array, tick: int) -> vo
 			var rock := g - lift - Vector2i(0, 1)
 			ci.draw_rect(Rect2(rock.x, rock.y, 2, 2), Palette.STONE[1])
 			ci.draw_rect(Rect2(rock.x, rock.y, 1, 1), Palette.STONE[2])
+		Missile.BALL:
+			# kula z działa (#612): ciemna kula 2×2 z jasnym odblaskiem, łukiem, cień na ziemi
+			ci.draw_rect(Rect2(g.x, g.y, 2, 1), Color(Palette.SHADOW, 0.6))
+			var ball := g - lift - Vector2i(0, 1)
+			ci.draw_rect(Rect2(ball.x, ball.y, 2, 2), Palette.SHADOW)
+			ci.draw_rect(Rect2(ball.x, ball.y, 1, 1), Palette.STONE[1])
 		Missile.POT:
 			ci.draw_rect(Rect2(g.x, g.y, 2, 1), Color(Palette.SHADOW, 0.6))
 			var top := g - lift - Vector2i(0, 1)

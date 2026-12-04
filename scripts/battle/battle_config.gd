@@ -238,6 +238,20 @@ const AREA_UNIT_PERCENT := 50
 ## Trebusz bije tylko mury, palisady i bramy (Battle._breach_kind), a jednostek nie.
 const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET]
 
+## Tabela obrażeń kul (#612, ADR 0075): działa (kule z prochu) zadają budynkowi tyle procent obrażeń według
+## materiału celu. Machin I–III (kamienie, bełty) tabela nie dotyczy. TYMCZASOWE.
+enum HitMaterial { WOOD, EARTH, STONE, LOWERED_WALL }
+## Procent obrażeń kuli według materiału (indeks HitMaterial): drewno 100, ziemia 60 (pochłania kule), kamień 100,
+## mur obniżony i pogrubiony 60 (O13: −40%).
+const BALL_MATERIAL_PERCENT: Array[int] = [100, 60, 100, 60]
+## A14 Kule żeliwne: kula strony z A14 zadaje kamieniowi i murowi obniżonemu tyle procent (×1,3; 60% → 78%).
+const A14_STONE_PERCENT := 130
+## Mur (palisada narastająco) od tego poziomu, czyli od epoki IV, to Mur obniżony i pogrubiony, gdy obrońca
+## ma O13 (#613 daje mu nazwę i rysunek).
+const LOWERED_WALL_MIN_LEVEL := 16
+## Jednostki strzelające kulami: Taraśnicę, Kolubrynę i Bombardę dopisze #626, działa w basztach #629.
+const BALL_UNITS: Array[int] = []
+
 ## Wieża oblężnicza (#105 PR (c), ADR 0046): bez ataku jedzie pod najbliższy odcinek muru (albo wskazany w rozkazie)
 ## i tam stoi, przyjmując ostrzał. W obronie stoi. Jeździ drogami Tarana: nie przejedzie fosy wodnej (ADR 0049).
 const SIEGE_TOWERS: Array[int] = [UnitTypes.Unit.SIEGE_TOWER]
@@ -282,6 +296,31 @@ static func mound_range_bonus(level: int) -> int:
 ## Obrażenia kolców fosy na poziomie `level` (O3).
 static func moat_spike_damage(level: int) -> int:
 	return MOAT_SPIKE_DAMAGE[clampi(level, 1, MOAT_SPIKE_DAMAGE.size()) - 1]
+
+
+## Materiał budynku `kind` na poziomie `level` (narastająco) dla tabeli kul (#612, ADR 0075): drewno według
+## BuildingTypes.is_wooden_at; ziemia to Kopiec, Pole lnu, fosy oraz wał przed epoką III; mur od
+## LOWERED_WALL_MIN_LEVEL z O13 obrońcy (`lowered`) to mur obniżony; reszta to kamień.
+static func material_of(kind: int, level: int, lowered: bool) -> HitMaterial:
+	if BuildingTypes.is_wooden_at(kind, level):
+		return HitMaterial.WOOD
+	if kind == BuildingTypes.Kind.MOUND or kind == BuildingTypes.Kind.FLAX_FIELD \
+			or kind == BuildingTypes.Kind.WATER_MOAT:
+		return HitMaterial.EARTH
+	if (kind == BuildingTypes.Kind.RAMPART or kind == BuildingTypes.Kind.DRY_MOAT) and Ages.of_level(level) < 2:
+		return HitMaterial.EARTH
+	if kind == BuildingTypes.Kind.PALISADE and lowered and level >= LOWERED_WALL_MIN_LEVEL:
+		return HitMaterial.LOWERED_WALL
+	return HitMaterial.STONE
+
+
+## Procent obrażeń kuli przeciw materiałowi `material`; `iron_shot` to A14 Kule żeliwne strony strzelającej.
+static func ball_percent(material: HitMaterial, iron_shot: bool) -> int:
+	var pct := BALL_MATERIAL_PERCENT[material]
+	if iron_shot and (material == HitMaterial.STONE or material == HitMaterial.LOWERED_WALL):
+		@warning_ignore("integer_division")
+		pct = pct * A14_STONE_PERCENT / 100
+	return pct
 
 
 static func building_hp(kind: int, level: int) -> int:

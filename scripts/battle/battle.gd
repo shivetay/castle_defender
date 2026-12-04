@@ -514,7 +514,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "O2", "O3", "O5", "O6", "O7"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O13"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -1431,7 +1431,7 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 	if BattleConfig.AREA_UNITS.has(f.unit):
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
 		return
-	var dmg := structure_damage(f.unit, s.kind, s.level)
+	var dmg := ball_damage(f, s, structure_damage(f.unit, s.kind, s.level))
 	if f.unit == UnitTypes.Unit.AXE_WARRIOR and BuildingTypes.is_wooden_at(s.kind, s.level) and has_tech(f.side, "A1"):
 		@warning_ignore("integer_division")
 		dmg = dmg * doctrine_percent(f.side, "A1", BattleConfig.A1_WOOD_PERCENT) / 100
@@ -1459,6 +1459,21 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.AXE_WARRIOR and BuildingTypes.is_wooden_at(kind, level):
 		dmg = dmg * BattleConfig.AXE_VS_WOOD_PERCENT / 100
 	return dmg
+
+
+## Obrażenia `dmg` strzelca `f` w budynek `s` według tabeli kul (#612, ADR 0075): działa (BattleConfig.BALL_UNITS)
+## dostają procent materiału celu, a strona z A14 Kule żeliwne więcej przeciw kamieniowi. Inne jednostki bez zmian.
+func ball_damage(f: Fighter, s: Structure, dmg: int) -> int:
+	if not BattleConfig.BALL_UNITS.has(f.unit):
+		return dmg
+	@warning_ignore("integer_division")
+	return dmg * ball_percent(f.side, s) / 100
+
+
+## Procent obrażeń kuli strony `side` w budynek `s`: materiał z O13 obrońcy (mur obniżony), A14 strony strzelającej.
+func ball_percent(side: int, s: Structure) -> int:
+	var lowered := has_tech(Side.DEFENDER, "O13")
+	return BattleConfig.ball_percent(BattleConfig.material_of(s.kind, s.level, lowered), has_tech(side, "A14"))
 
 
 ## Płonący budynek traci FIRE_DAMAGE_PER_S punktów co sekundę, aż ogień zgaśnie albo budynek padnie.
@@ -3054,7 +3069,7 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 		var s := structures[id]
 		if s.hp <= 0 or not s.rect.intersects(area):
 			continue
-		s.hp -= _roll(morale_damage(f, _conqueror(f, structure_damage(f.unit, s.kind, s.level))))
+		s.hp -= _roll(morale_damage(f, _conqueror(f, ball_damage(f, s, structure_damage(f.unit, s.kind, s.level)))))
 		if s.hp <= 0:
 			_destroy(s)
 	for o in fighters:

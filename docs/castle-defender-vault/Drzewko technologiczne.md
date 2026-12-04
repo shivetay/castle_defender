@@ -31,7 +31,7 @@
 | A23 | Halabarda | III | jednostka Halabardnik | A8 |
 | A12 | ★ Proch strzelniczy | III | warunek przejścia III → IV, odblokowuje broń palną | A9 |
 | A13 | Bombardy | IV | jednostka Bombarda | A12 |
-| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi | A13 |
+| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626) | A13 |
 | A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
 | A25 | Tabor wozowy | IV | jednostka Wóz bojowy | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter | A13 |
@@ -107,7 +107,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O27 | Ostatnia linia | III | zadanie obrony Odwrót do donżonu ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O26 |
 | O11 | Otwory strzelnicze | IV | działa w basztach, budynek Baszta artyleryjska (w drzewku od #611, efekt w #614) | A12 |
 | O12 | Barbakan | IV | budynek Barbakan (w drzewku od #611, budynek w #615) | O7 |
-| O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule (w drzewku od #611, efekt w #613) | O11 |
+| O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule (w drzewku od #611, tabela kul w #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; nazwa i rysunek w #613) | O11 |
 | O14 | ★ Szkoła włoska | IV | bastiony, warunek przejścia IV → V | O11, O13 |
 | O15 | Okładziny ziemne | V | kurtyna ziemna z okładziną | O14 |
 | O16 | Rawelin | V | budynek Rawelin | O12, O14 |
