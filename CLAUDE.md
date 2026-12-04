@@ -42,6 +42,10 @@ uruchomienia są w `README.md`. Tu są zasady, których agent ma się trzymać.
   Przyjmują `Image` i punkt zaczepienia, nie trzymają stanu.
 - Wcięcia tabulatorami (`.editorconfig`). Pliki `.tscn` i `project.godot` edytuj ręcznie tylko
   minimalnie i zachowuj ich format.
+- **Martwy kod usuwasz zawsze, w tej samej zmianie.** Gdy zmiana sprawia, że funkcja, gałąź `if`,
+  stała, sygnał, pole, parametr albo test nie mają już wywołań ani sensu, kasujesz je razem z wywołaniami,
+  komentarzami i testami, które ich dotyczą. Nie zostawiasz kodu „na później”, zakomentowanego ani za
+  flagą `false`. Martwy kod spoza zakresu zmiany wymieniasz w opisie PR i usuwasz osobnym PR-em.
 
 ## Wydajność na telefonie
 
