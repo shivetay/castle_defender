@@ -13,30 +13,30 @@ const CARD_ICON_LABELS: Array[String] = ["Ulepsz", "Rozbierz", "Anuluj", "Na pew
 
 
 func test_unique_building_has_no_demolish() -> bool:
-	var manor := Hud.card_buttons(true, false, false, false, false, true, true)
-	assert_eq(manor, [B.UPGRADE, B.RECRUIT, B.STATS, B.CLOSE] as Array[int], "Dwór bez Rozbierz")
-	assert_true(Hud.card_buttons(true, false, false, false, false, true).has(B.DEMOLISH),
+	var manor := Hud.card_buttons(false, false, false, true, true)
+	assert_eq(manor, [B.UPGRADE, B.GENERALS, B.STATS, B.CLOSE] as Array[int], "Dwór bez Rozbierz")
+	assert_true(Hud.card_buttons(false, false, false, true).has(B.DEMOLISH),
 			"Dwór w budowie: Anuluj na miejscu Rozbierz")
 	assert_true(Hud.card_buttons().has(B.DEMOLISH), "zwykły budynek: Rozbierz")
-	var rects := Hud.card_rects(VIEW, true, false, false, false, false, true, true)
+	var rects := Hud.card_rects(VIEW, false, false, false, true, true)
 	assert_eq(rects.size(), 4, "cztery przyciski")
-	assert_eq(Hud.target_at(rects[1].get_center(), VIEW, 12, 308, false, true, true, false, false, false, false,
-			false, false, false, false, true, true), Hud.Target.CARD + B.RECRUIT, "drugi przycisk to Generałowie")
+	assert_eq(Hud.target_at(rects[1].get_center(), VIEW, 12, 308, false, true, false, false, false, false, false, false, false, true, true), Hud.Target.CARD + B.GENERALS, "drugi przycisk to Generałowie")
 	return true
 
 
-func test_notice_board_card_is_plain() -> bool:
-	assert_true(MAIN.plain_card(K.NOTICE_BOARD, false), "Tablica: sam Zamknij")
-	assert_true(not MAIN.plain_card(K.NOTICE_BOARD, true), "Tablica w budowie: Anuluj")
+## Sama karta z Zamknij została tylko Zamkowi: Targ i gotowa Tablica otwierają swoje okna bez karty.
+func test_only_keep_card_is_plain() -> bool:
+	assert_true(MAIN.plain_card(K.KEEP, false), "Zamek: sam Zamknij")
+	assert_true(not MAIN.plain_card(K.KEEP, true), "Zamek w budowie: Anuluj")
 	for kind in BuildingTypes.Kind.values():
-		if not BuildingTypes.has_levels(kind) and kind != K.WATCHTOWER and kind != K.MARKET:
-			assert_true(MAIN.plain_card(kind, false), "bez poziomów, bez Ulepsz: %s" % BuildingTypes.name_of(kind))
+		if kind != K.KEEP:
+			assert_true(not MAIN.plain_card(kind, false), "zwykła karta: %s" % BuildingTypes.name_of(kind))
 	return true
 
 
 func test_watchtower_close_is_icon() -> bool:
-	var rects := Hud.card_rects(VIEW, false, true)
-	var buttons := Hud.card_buttons(false, true)
+	var rects := Hud.card_rects(VIEW, true)
+	var buttons := Hud.card_buttons(true)
 	assert_eq(buttons[-1], B.CLOSE, "Zamknij na końcu")
 	assert_eq(rects[-1].size, Hud.STATS_BUTTON_SIZE, "krzyżyk w węższym przycisku")
 	assert_eq(rects[0].size, Hud.BUTTON_SIZE, "Oblężenie z napisem")
@@ -48,16 +48,16 @@ func test_watchtower_close_is_icon() -> bool:
 	return true
 
 
-## Ulepsz, Rozbierz, Generałowie i Zamknij to ikony na każdej karcie (#770); Sprawdź, Domknij, Sklep i przyciski
+## Ulepsz, Rozbierz, Generałowie i Zamknij to ikony na każdej karcie (#770); Sprawdź, Domknij i przyciski
 ## Strażnicy mają napisy.
 func test_icon_buttons() -> bool:
-	for b in [B.UPGRADE, B.DEMOLISH, B.RECRUIT, B.CLOSE, B.STATS]:
+	for b in [B.UPGRADE, B.DEMOLISH, B.GENERALS, B.CLOSE, B.STATS]:
 		assert_true(Hud.card_icon(b), "ikona: %d" % b)
 		assert_eq(Hud.card_button_size(b), Hud.STATS_BUTTON_SIZE, "węższy przycisk: %d" % b)
-	for b in [B.SIEGE, B.ATTACK, B.RANKING, B.CHECK, B.SEAL, B.SHOP]:
+	for b in [B.SIEGE, B.ATTACK, B.RANKING, B.CHECK, B.SEAL]:
 		assert_true(not Hud.card_icon(b), "napis: %d" % b)
 	assert_eq(PixelIcons.ACTION.size(), PixelIcons.ACTION_CLOSE + 1, "ikony kart w atlasie")
-	var rects := Hud.card_rects(VIEW, false, false, true)
+	var rects := Hud.card_rects(VIEW, false, true)
 	for i in rects.size():
 		assert_true(rects[i].size.x >= 12 and rects[i].size.y >= 12, "cel ≥ 12×12")
 		if i > 0:

@@ -150,7 +150,7 @@ func test_hint_rects_on_screen() -> bool:
 		Hud.target_rect(Hud.Target.BUILD, VIEW, b.x, b.y, false, false),
 		Hud.target_rect(Hud.Target.ARMY, VIEW, b.x, b.y, false, false),
 		Hud.target_rect(Hud.Target.DONE, VIEW, b.x, b.y, true, false),
-		Hud.target_rect(Hud.Target.CARD + Hud.CardButton.CLOSE, VIEW, b.x, b.y, false, true, false, false, true),
+		Hud.target_rect(Hud.Target.CARD + Hud.CardButton.CLOSE, VIEW, b.x, b.y, false, true, false, true),
 		Hud.target_rect(Hud.Target.CARD + Hud.CardButton.CLOSE, VIEW, b.x, b.y, false, true),
 		BuildPanel.target_rect(TutorialHints.build_target(S.BUILD_TAB), VIEW, b.x, b.y, 0),
 		BuildPanel.target_rect(TutorialHints.build_target(S.BUILD_TILE), VIEW, b.x, b.y, TutorialHints.ARMY_CATEGORY),
@@ -168,7 +168,7 @@ func test_hint_rects_on_screen() -> bool:
 				"ramka na ekranie: %s" % r)
 	# wskazanie trafia w ten sam przycisk, który obsługuje dotyk
 	assert_eq(Hud.target_at(rects[0].get_center(), VIEW, b.x, b.y, false, false), Hud.Target.BUILD, "Buduj")
-	assert_eq(Hud.target_at(rects[3].get_center(), VIEW, b.x, b.y, false, true, false, false, true),
+	assert_eq(Hud.target_at(rects[3].get_center(), VIEW, b.x, b.y, false, true, false, true),
 			Hud.Target.CARD + Hud.CardButton.CLOSE, "krzyżyk Zamknij na karcie Strażnicy")
 	assert_eq(BuildPanel.target_at(rects[6].get_center(), VIEW, b.x, b.y, TutorialHints.ARMY_CATEGORY),
 			TutorialHints.build_target(S.BUILD_TILE), "kafelek Koszar")

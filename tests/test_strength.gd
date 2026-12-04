@@ -115,11 +115,10 @@ func test_labels_fit_on_screens() -> bool:
 	var rec := Recruitment.new()
 	rec.add_squad(U.AXE_WARRIOR, 2)
 	assert_eq(RecruitPanel.strength_text(rec), "Siła 22", "napis siły armii")
-	var at := RecruitPanel.strength_pos(left, right, "Siła 99999", "wszystkie jednostki")
+	var at := RecruitPanel.strength_pos(left, right, "Siła 99999")
 	assert_true(at.x >= RecruitPanel.limit_rect(left, right).end.x, "za licznikiem armii")
-	assert_true(at.x + PixelFont.text_width("Siła 99999") < right - PixelFont.text_width("wszystkie jednostki"),
-			"nie wchodzi na napis trybu")
-	assert_eq(RecruitPanel.strength_pos(left, left + 120, "Siła 99999", "wszystkie jednostki").x, -1.0,
+	assert_true(at.x + PixelFont.text_width("Siła 99999") < right, "nie wychodzi za prawą krawędź")
+	assert_eq(RecruitPanel.strength_pos(left, left + 60, "Siła 99999").x, -1.0,
 			"na wąskim ekranie się chowa")
 	var text := DefensePanel.strength_text(rec, DefensePlan.new(), _castle())
 	assert_eq(text, "Siła obrony 22", "napis siły obrony")

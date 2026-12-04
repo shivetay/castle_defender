@@ -93,7 +93,7 @@ func test_settings_button_bottom_right() -> bool:
 		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false), T.SETTINGS, "oglądanie: Ustawienia")
 		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, true, false), T.NONE, "w trybie budowy ich nie ma")
 		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, true), T.NONE, "przy karcie ich nie ma")
-		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false, false, true), T.NONE, "w bitwie ich nie ma")
+		assert_eq(Hud.target_at(r.get_center(), view, b.x, b.y, false, false, true), T.NONE, "w bitwie ich nie ma")
 		assert_true(not Hud.target_rect(T.SETTINGS, view, b.x, b.y, false, true).has_area(), "przy karcie bez ramki")
 		for i in Hud.column_targets(false).size():
 			assert_true(not r.intersects(Hud.mode_column_rect(b.y, i, true)), "pod kolumną, bez nakładania")

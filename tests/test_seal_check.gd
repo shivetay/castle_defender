@@ -93,17 +93,17 @@ func test_seal_check_countdown_and_gaps() -> bool:
 
 func test_seal_card_buttons() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
-	var card := Hud.card_rects(VIEW, false, false, true)
+	var card := Hud.card_rects(VIEW, false, true)
 	assert_eq(card.size(), 5, "5 przycisków")
 	assert_true(card[0].position.x >= b.x and card[-1].end.x <= b.y, "mieści się na 320 px")
-	assert_eq(Hud.card_buttons(false, false, true), [
+	assert_eq(Hud.card_buttons(false, true), [
 			Hud.CardButton.UPGRADE, Hud.CardButton.DEMOLISH, Hud.CardButton.CHECK, Hud.CardButton.SEAL,
 			Hud.CardButton.CLOSE] as Array[int], "kolejność")
-	assert_eq(Hud.target_at(card[2].get_center(), VIEW, b.x, b.y, false, true, false, false, false, true),
+	assert_eq(Hud.target_at(card[2].get_center(), VIEW, b.x, b.y, false, true, false, false, true),
 			Hud.Target.CARD + Hud.CardButton.CHECK, "Sprawdź")
-	assert_eq(Hud.target_at(card[3].get_center(), VIEW, b.x, b.y, false, true, false, false, false, true),
+	assert_eq(Hud.target_at(card[3].get_center(), VIEW, b.x, b.y, false, true, false, false, true),
 			Hud.Target.CARD + Hud.CardButton.SEAL, "Domknij")
-	for button in Hud.card_buttons(false, false, true):
+	for button in Hud.card_buttons(false, true):
 		assert_true(PixelFont.text_width(Hud.card_label(button)) <= Hud.BUTTON_SIZE.x - 2,
 				"„%s” mieści się" % Hud.card_label(button))
 	var check := SealCheck.new()
