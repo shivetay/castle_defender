@@ -23,7 +23,7 @@ enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER }
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
 enum Perk { NONE = -1, FAST_MARCH, CAREFUL }
 enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, PERK_SET, PERK_LOCKED, NO_MANOR,
-	NO_PVP_GOLD }
+	NO_PVP_GOLD, SHOP_ONLY }
 
 const R := EconomyConfig.Res
 
@@ -45,6 +45,8 @@ const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrz
 		"Wał, palisada, kopiec +15% wytrz."]
 ## Od której epoki generała da się zrekrutować (0 = I).
 const KIND_AGE: Array[int] = [0, 0, 0]
+## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
+const SHOP: Array[bool] = [false, false, false]
 
 const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny"]
 const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał"]
@@ -81,7 +83,8 @@ const MOUND_BUILDER_HP_PERCENT := 115
 const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał już służy",
 		"Brakuje złota", "Nie ma takiego generała", "Najwyższy poziom w tej wersji",
 		"Za mało doświadczenia", "Perk dodatkowy od poziomu 3", "Perk już wybrany",
-		"Ten perk od późniejszej epoki", "Najpierw zbuduj Dwór", "Brakuje złota z PvP"]
+		"Ten perk od późniejszej epoki", "Najpierw zbuduj Dwór", "Brakuje złota z PvP",
+		"Tego generała kupisz w Targu"]
 
 
 ## Generał gracza: rodzaj, poziom 1..MAX_LEVEL, doświadczenie i perk dodatkowy (Perk.NONE do wyboru).
@@ -112,6 +115,21 @@ var pvp_gold := 0
 
 static func count() -> int:
 	return NAMES.size()
+
+
+## Czy generał `kind` jest ze sklepu (SHOP).
+static func is_shop(kind: int) -> bool:
+	return kind >= 0 and kind < count() and SHOP[kind]
+
+
+## Rodzaje epoki `age` (KIND_AGE) w kolejności panelu (#598): najpierw zwykli, na końcu ze sklepu.
+static func kinds_in_age(age: int) -> Array[int]:
+	var out: Array[int] = []
+	for shop: bool in [false, true]:
+		for k in count():
+			if KIND_AGE[k] == age and SHOP[k] == shop:
+				out.append(k)
+	return out
 
 
 ## Imię i funkcja, np. „Aren, Wódz drużyny”.
@@ -174,11 +192,11 @@ func has_general(kind: int) -> bool:
 	return get_general(kind) != null
 
 
-## Rodzaje do rekrutacji w epoce `age`, których gracz jeszcze nie ma.
+## Rodzaje do rekrutacji w Dworze w epoce `age`, których gracz jeszcze nie ma (bez generałów ze sklepu).
 func recruitable(age: int) -> Array[int]:
 	var out: Array[int] = []
 	for k in count():
-		if KIND_AGE[k] <= age and not has_general(k):
+		if KIND_AGE[k] <= age and not SHOP[k] and not has_general(k):
 			out.append(k)
 	return out
 
@@ -204,6 +222,8 @@ static func level_cost(level: int) -> Array[int]:
 func recruit_problem(kind: int, age: int, economy: Economy, has_manor: bool = true) -> int:
 	if kind < 0 or kind >= count() or KIND_AGE[kind] > age:
 		return Result.UNKNOWN
+	if SHOP[kind]:
+		return Result.SHOP_ONLY
 	if not has_manor:
 		return Result.NO_MANOR
 	if has_general(kind):
