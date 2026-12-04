@@ -8,6 +8,9 @@ extends RefCounted
 ## liczona z siatki przez refresh_capacity(); sama nie trafia do zapisu.
 
 const MS_PER_HOUR := 3600 * 1000
+## Okna ×2 (#33): drewno, kamień i żywność (`castle_boosts.resource` 0..2); najwyżej MAX_BOOSTS okien naraz.
+const BOOST_RESOURCES := 3
+const MAX_BOOSTS := 30
 
 var amounts: Array[int] = []
 ## Czas ostatniego naliczenia (unix, ms). Na jego podstawie liczy się nieobecność.
@@ -17,6 +20,11 @@ var capacities: Array[int] = []
 ## Głód (#214): ile ms żywność była na zerze przy ujemnym bilansie (armia je więcej, niż zamek
 ## produkuje), a jeszcze nie zamieniła się w dezercję (Recruitment.starve). Trafia do zapisu.
 var starved_ms := 0
+## Okna ×2 produkcji za reklamę (#33, ADR 0074): [surowiec, od ms, do ms] z serwera (`public.castle_boosts`).
+## W oknie surowiec dostaje swoją produkcję (bez utrzymania armii) jeszcze raz, także offline. Okna trafiają do
+## zapisu, żeby powrót do gry naliczył je przed odpowiedzią serwera. Górną granicę i tak liczy serwer z tych samych
+## okien (`private.check_castle_resources`), więc dopisane w telefonie okno nic nie daje.
+var boosts: Array[PackedInt64Array] = []
 var _remainder: Array[int] = []
 
 
@@ -171,11 +179,68 @@ func _consume(res: int, ms: int, per_hour: int) -> void:
 
 
 ## Nalicza produkcję od ostatniego naliczenia do `now_ms` (także za czas, gdy gra była w tle).
-## Zegar cofnięty wstecz nic nie odbiera, tylko przestawia punkt odniesienia.
-func update(now_ms: int, per_hour: Array[int]) -> Array[int]:
-	var elapsed := maxi(0, now_ms - last_update_ms)
+## Zegar cofnięty wstecz nic nie odbiera, tylko przestawia punkt odniesienia. `production` to produkcja bez
+## utrzymania armii (Economy.rates): w oknach ×2 (`boosts`) dolicza się jeszcze raz, a czas dzieli się na odcinki
+## na granicach okien, więc wynik nie zależy od tego, jak często gra nalicza.
+func update(now_ms: int, per_hour: Array[int], production: Array[int] = []) -> Array[int]:
+	var from := last_update_ms
+	var elapsed := maxi(0, now_ms - from)
 	last_update_ms = now_ms
-	return advance(elapsed, per_hour)
+	if boosts.is_empty() or production.is_empty() or elapsed == 0:
+		return advance(elapsed, per_hour)
+	# jak w advance(): najwyżej MAX_CATCH_UP_MS, tu liczone od końca
+	from = maxi(from, now_ms - EconomyConfig.MAX_CATCH_UP_MS)
+	var cuts: Array[int] = [now_ms]
+	for b in boosts:
+		for t: int in [b[1], b[2]]:
+			if t > from and t < now_ms and not cuts.has(t):
+				cuts.append(t)
+	cuts.sort()
+	var gained: Array[int] = []
+	gained.resize(EconomyConfig.count())
+	gained.fill(0)
+	var at := from
+	for cut in cuts:
+		var part := advance(cut - at, boosted_rates(per_hour, production, at))
+		for res in gained.size():
+			gained[res] += part[res]
+		at = cut
+	prune_boosts(now_ms)
+	return gained
+
+
+## Stawki w chwili `at_ms`: surowiec w oknie ×2 dostaje produkcję jeszcze raz (dodatnią; utrzymanie armii nie rośnie).
+func boosted_rates(per_hour: Array[int], production: Array[int], at_ms: int) -> Array[int]:
+	var out: Array[int] = per_hour.duplicate()
+	for res in mini(out.size(), production.size()):
+		if production[res] > 0 and boost_end_ms(res, at_ms) > 0:
+			out[res] += production[res]
+	return out
+
+
+## Koniec okna ×2 surowca `res` trwającego w chwili `at_ms` (ms) albo 0, gdy okna nie ma.
+func boost_end_ms(res: int, at_ms: int) -> int:
+	for b in boosts:
+		if b[0] == res and b[1] <= at_ms and at_ms < b[2]:
+			return b[2]
+	return 0
+
+
+## Okna ×2 z serwera (#33): zastępują znane okna. Złe okna (surowiec spoza drewna, kamienia i żywności, koniec
+## przed początkiem) są pomijane, a skończone przed ostatnim naliczeniem nic już nie zmienią.
+func set_boosts(list: Array[PackedInt64Array]) -> void:
+	boosts.clear()
+	for b in list:
+		if b.size() == 3 and b[0] >= 0 and b[0] < BOOST_RESOURCES and b[2] > b[1] and boosts.size() < MAX_BOOSTS:
+			boosts.append(PackedInt64Array([b[0], b[1], b[2]]))
+	prune_boosts(last_update_ms)
+
+
+## Usuwa okna skończone do `now_ms`.
+func prune_boosts(now_ms: int) -> void:
+	for i in range(boosts.size() - 1, -1, -1):
+		if boosts[i][2] <= now_ms:
+			boosts.remove_at(i)
 
 
 ## Dodaje surowiec (np. łup) do pojemności magazynu. Zwraca, ile faktycznie weszło.
@@ -223,8 +288,11 @@ func spend(cost: Array[int]) -> bool:
 
 ## Stan do zapisu: zapasy, ułamki jednostek i czas ostatniego naliczenia (liczby całkowite).
 func save_data() -> Dictionary:
+	var saved_boosts: Array = []
+	for b in boosts:
+		saved_boosts.append([b[0], b[1], b[2]])
 	return {"amounts": amounts.duplicate(), "remainder": _remainder.duplicate(), "last_update_ms": last_update_ms,
-			"starved_ms": starved_ms}
+			"starved_ms": starved_ms, "boosts": saved_boosts}
 
 
 ## Wczytuje stan z save_data(). Brakujące albo złe pola zostawiają wartości startowe.
@@ -241,3 +309,11 @@ func load_data(d: Dictionary) -> void:
 			_remainder[res] = clampi(int(saved_rem[res]), 0, MS_PER_HOUR - 1)
 	last_update_ms = int(d.get("last_update_ms", last_update_ms))
 	starved_ms = clampi(int(d.get("starved_ms", 0)), 0, EconomyConfig.MAX_CATCH_UP_MS)
+	var saved_boosts: Array[PackedInt64Array] = []
+	var raw: Variant = d.get("boosts", [])
+	if raw is Array:
+		for b: Variant in raw as Array:
+			if b is Array and (b as Array).size() == 3:
+				var w := b as Array
+				saved_boosts.append(PackedInt64Array([int(w[0]), int(w[1]), int(w[2])]))
+	set_boosts(saved_boosts)

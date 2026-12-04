@@ -4,6 +4,7 @@ extends TestCase
 ## i liczby z migracji `*_shop.sql`.
 
 const MIGRATION := "res://supabase/migrations/20261127200000_shop.sql"
+const AD_MIGRATION := "res://supabase/migrations/20261204170000_ad_rewards.sql"
 const NOW := 1_000_000_000
 
 
@@ -51,8 +52,8 @@ func test_catalog_groups_and_limits() -> bool:
 	var groups := ShopNet.parse_catalog(rows, NOW)
 	assert_eq(groups.size(), 2, "grupy z dobrymi ofertami, w kolejności serwera")
 	assert_eq(groups[0].offers.size(), ShopNet.MAX_OFFERS, "najwyżej 3 oferty w grupie")
-	assert_eq(groups[0].offers[1].amount, 100, "złoto przycięte do 100")
-	assert_eq(groups[0].offers[2].amount, 2000, "inne surowce do 2000")
+	assert_eq(groups[0].offers[1].amount, 500, "złoto bez górnej granicy (#33)")
+	assert_eq(groups[0].offers[2].amount, 99999, "inne surowce bez górnej granicy (#33)")
 	assert_eq(groups[0].offers[0].ready_at_ms, 0, "drewno do odbioru")
 	assert_eq(groups[0].offers[1].ready_at_ms, NOW + 15 * 60000, "złoto za 15 min od teraz na telefonie")
 	assert_eq(groups[1].id, 3, "grupa bez dobrych ofert pominięta")
@@ -166,8 +167,12 @@ func test_limits_match_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(sql.contains("MAX_OFFERS = %d" % ShopNet.MAX_OFFERS), "3 oferty na grupę")
 	assert_true(sql.contains("slot between 1 and %d" % ShopNet.MAX_OFFERS), "sloty 1–3")
-	assert_true(sql.contains("GOLD_MAX = %d, RES_MAX = %d" % [ShopNet.GOLD_MAX, ShopNet.RES_MAX]), "granice ilości")
-	assert_true(sql.contains("then %d else %d end" % [ShopNet.GOLD_MAX, ShopNet.RES_MAX]), "granice w CHECK")
+	# bez górnych granic ilości od #33 (ADR 0074): klient niczego nie przycina
+	var ads := FileAccess.get_file_as_string(AD_MIGRATION)
+	assert_true(ads.contains("add constraint shop_offers_amount_check check (amount > 0)"), "tylko dolna granica ilości")
+	var big := ShopNet.offer_from({"group_id": 1, "offer_id": 5, "kind": 0, "resource": EconomyConfig.Res.GOLD,
+			"amount": 1_000_000}, 0)
+	assert_eq(big.amount, 1_000_000, "kosmiczna ilość złota bez przycięcia")
 	assert_true(sql.contains("char_length(name) between 1 and %d" % ShopNet.NAME_MAX), "nazwa do 24 znaków")
 	assert_true(sql.contains("cooldown_minutes between 60 and 43200"), "odnowienie 1 h – 30 dni")
 	assert_eq(ShopNet.MAX_WAIT_MS, 43200 * 60 * 1000, "najdłuższe odliczanie")

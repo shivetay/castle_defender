@@ -1,0 +1,505 @@
+extends TestCase
+## Reklamy z nagrodą w kliencie (#33, ADR 0074): oferty za reklamę z `ad_catalog` (rodzaje tylko za reklamę,
+## limity doby), nonce i odczyt wyniku po SSV (nagroda tylko z serwera), okna ×2 w ekonomii (deterministyczne,
+## offline, w zapisie), przebieg RewardedAds na atrapie wtyczki, karty Targu i przycisk Reklama w Kolejce.
+
+const MIGRATION := "res://supabase/migrations/20261204170000_ad_rewards.sql"
+const EDGE := "res://supabase/functions/ad_reward/index.ts"
+const UID := "00000000-0000-0000-0000-0000000033a1"
+const NONCE := "11111111-2222-4333-8444-555555555555"
+const SESSION_PATH := "user://test_rewarded_ads_session.json"
+const SYNC_PATH := "user://test_rewarded_ads_sync.json"
+const NOW := 1_700_000_000_000
+const MIN := 60 * 1000
+const HOUR := 60 * MIN
+const R := EconomyConfig.Res
+
+
+## Atrapa wtyczki DunholdAds: te same metody i sygnały, wynik sterowany z testu.
+class FakeAds:
+	extends Object
+	signal consent_finished(can_request: bool)
+	signal ad_loaded
+	signal ad_failed_to_load(code: int)
+	signal ad_failed_to_show(code: int)
+	signal reward_earned
+	signal ad_closed(earned: bool)
+	var consented := false
+	var loaded := false
+	var shown: Array = []
+	var loads := 0
+	var privacy_forms := 0
+
+	func is_configured() -> bool:
+		return true
+
+	func can_request_ads() -> bool:
+		return consented
+
+	func request_consent() -> void:
+		pass
+
+	func is_loaded() -> bool:
+		return loaded
+
+	func load_rewarded() -> void:
+		loads += 1
+
+	func show_rewarded(user_id: String, custom_data: String) -> void:
+		shown.append([user_id, custom_data])
+		loaded = false
+
+	func show_privacy_options() -> void:
+		privacy_forms += 1
+
+
+func _row(offer: int, kind: int, extra: Dictionary) -> Dictionary:
+	var r := {"group_id": 7, "group_name": "Reklamy", "sort_order": 100, "group_icon": null, "offer_id": offer,
+			"slot": 1, "name": "", "icon": null, "kind": kind, "resource": null, "amount": null, "bundle": null,
+			"build_minutes": null, "build_percent": null, "boost_minutes": null, "daily_limit": 6, "used_today": 0,
+			"total_today": 2, "total_limit": 15, "day_ends_at": "2026-12-04T23:00:00+00:00",
+			"server_now": "2026-12-04T20:00:00+00:00"}
+	r.merge(extra, true)
+	return r
+
+
+func _online_client() -> SupabaseClient:
+	SupabaseSession.clear(SESSION_PATH)
+	var c := SupabaseClient.new()
+	c.setup(SupabaseConfig.parse(JSON.stringify({
+		"url": "https://abc.supabase.co", "publishable_key": "sb_publishable_test123",
+	})), SESSION_PATH, SYNC_PATH)
+	c.fake_transport = true
+	c.handle_auth(SupabaseClient.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({
+		"access_token": "t1", "refresh_token": "r1", "expires_in": 3600,
+		"user": {"id": UID, "is_anonymous": true},
+	}))
+	c.sent_requests.clear()
+	return c
+
+
+# --- Oferty i kontrakt z serwerem -------------------------------------------------------------------
+
+func test_ad_kinds_only_for_ads() -> bool:
+	var pct := _row(1, ShopNet.Kind.BUILD_PERCENT, {"build_percent": 25, "build_minutes": 15})
+	var boost := _row(2, ShopNet.Kind.BOOST, {"boost_minutes": 60})
+	assert_true(ShopNet.offer_from(pct, 0) == null, "procent nie przechodzi w zwykłym sklepie")
+	assert_true(ShopNet.offer_from(boost, 0) == null, "×2 nie przechodzi w zwykłym sklepie")
+	var o := AdNet.offer_from(pct)
+	assert_true(o != null and o.ad, "procent za reklamę")
+	assert_eq([o.build_percent, o.build_minutes, o.daily_limit, o.used_today], [25, 15, 6, 0], "pola procentu")
+	assert_eq(o.name, ShopNet.BUILD_PERCENT_NAME, "domyślna nazwa")
+	var b := AdNet.offer_from(boost)
+	assert_eq([b.kind, b.resource, b.boost_minutes], [ShopNet.Kind.BOOST, -1, 60], "×2 z wyborem surowca")
+	assert_eq(AdNet.offer_from(_row(3, ShopNet.Kind.BOOST, {"boost_minutes": 60, "resource": 2})).resource, R.FOOD,
+			"×2 z surowcem z oferty")
+	for bad: Dictionary in [
+		_row(4, ShopNet.Kind.BUILD_PERCENT, {"build_percent": 0, "build_minutes": 15}),
+		_row(5, ShopNet.Kind.BUILD_PERCENT, {"build_percent": 101, "build_minutes": 15}),
+		_row(6, ShopNet.Kind.BUILD_PERCENT, {"build_percent": 25, "build_minutes": 4}),
+		_row(7, ShopNet.Kind.BOOST, {"boost_minutes": 4}),
+		_row(8, ShopNet.Kind.BOOST, {"boost_minutes": 60, "resource": 3}),
+		_row(9, ShopNet.Kind.RESOURCE, {"resource": 0, "amount": 100, "daily_limit": 0}),
+		_row(10, ShopNet.Kind.RESOURCE, {"resource": 0, "amount": 100, "daily_limit": null}),
+	]:
+		assert_true(AdNet.offer_from(bad) == null, "zła oferta odrzucona: %s" % bad["offer_id"])
+	var gold := AdNet.offer_from(_row(11, ShopNet.Kind.RESOURCE, {"resource": R.GOLD, "amount": 5_000_000, "used_today": 99}))
+	assert_eq([gold.amount, gold.used_today], [5_000_000, 6], "złoto bez górnej granicy, licznik do limitu")
+	return true
+
+
+func test_catalog_counters_and_speedup() -> bool:
+	var now := 1000
+	var cat := AdNet.parse_catalog([
+		_row(1, ShopNet.Kind.BUILD_PERCENT, {"build_percent": 25, "build_minutes": 15, "used_today": 6}),
+		_row(2, ShopNet.Kind.BUILD, {"build_minutes": 30, "slot": 2, "daily_limit": 2, "used_today": 1}),
+		_row(3, ShopNet.Kind.BOOST, {"boost_minutes": 60, "slot": 3}),
+		"zły wiersz",
+	], now)
+	assert_eq(cat.groups.size(), 1, "jedna grupa")
+	assert_eq(cat.groups[0].offers.size(), 3, "trzy oferty")
+	assert_eq([cat.total_today, cat.total_limit], [2, 15], "liczniki doby")
+	assert_eq(cat.day_ends_ms, now + 3 * HOUR, "koniec doby z czasów serwera")
+	assert_eq(cat.speedup_offer().id, 2, "pierwsze skrócenie z wolnym limitem")
+	cat.note_granted(2)
+	assert_eq([cat.groups[0].offers[1].used_today, cat.total_today], [2, 3], "licznik oferty i łączny")
+	assert_true(cat.speedup_offer() == null, "oba skrócenia wyczerpane")
+	cat.total_today = 15
+	assert_true(cat.total_used_up(), "łączny limit")
+	assert_eq(AdNet.parse_catalog("x", now).groups.size(), 0, "zła odpowiedź")
+	return true
+
+
+func test_start_poll_and_boost_parsing() -> bool:
+	assert_eq(AdNet.start_request(12, -1), {"offer_id": 12}, "bez surowca")
+	assert_eq(AdNet.start_request(12, 1), {"offer_id": 12, "resource": 1}, "z surowcem")
+	assert_eq(AdNet.parse_start({"nonce": NONCE, "user_id": UID}), {"nonce": NONCE, "user_id": UID}, "nonce")
+	assert_eq(AdNet.parse_start({"nonce": "x&select=*", "user_id": UID}), {}, "nonce nie UUID")
+	assert_eq(AdNet.poll_path("x&or=(status.eq.granted)"), "", "nic spoza UUID w adresie")
+	assert_true(AdNet.poll_path(NONCE).begins_with("/rest/v1/ad_rewards?nonce=eq.%s&select=" % NONCE), "adres odczytu")
+	assert_eq(int(AdNet.parse_poll([{"status": "pending"}])["status"]), AdNet.Status.PENDING, "czeka")
+	assert_eq(int(AdNet.parse_poll([])["status"]), AdNet.Status.UNKNOWN, "brak wiersza")
+	var rej := AdNet.parse_poll([{"status": "rejected", "reason": "daily_limit"}])
+	assert_eq([int(rej["status"]), rej["reason"]], [AdNet.Status.REJECTED, "daily_limit"], "odmowa z powodem")
+	assert_eq(AdNet.parse_poll([{"status": "rejected", "reason": "<b>x</b>"}])["reason"], "", "zły powód pominięty")
+	var build := AdNet.parse_poll([{"status": "granted", "shop_claims": {"kind": 3, "build_minutes": 31}}])
+	assert_eq([int(build["status"]), int(build["claim"]["kind"]), int(build["claim"]["build_minutes"])],
+			[AdNet.Status.GRANTED, ShopNet.Kind.BUILD_PERCENT, 31], "skrócenie procentowe jako policzone minuty")
+	var boost := AdNet.parse_poll([{"status": "granted", "shop_claims": [{"kind": 4, "resource": 1, "boost_minutes": 60}]}])
+	assert_eq([int(boost["claim"]["resource"]), int(boost["claim"]["boost_minutes"])], [R.STONE, 60], "okno ×2")
+	assert_eq(ShopNet.reward_text(boost["claim"] as Dictionary), "×2 Ka 1 h", "tekst nagrody ×2")
+	assert_eq(AdNet.claim_from({"kind": 4, "boost_minutes": 60}), {}, "×2 bez surowca w odbiorze")
+	var res := AdNet.parse_poll([{"status": "granted", "shop_claims": {"kind": 0, "resource": 0, "amount": 700}}])
+	assert_eq(int(res["claim"]["amount"]), 700, "przycięta przez serwer ilość")
+	var windows := AdNet.parse_boosts([
+		{"resource": 0, "starts_at": "2026-12-04T20:00:00+00:00", "ends_at": "2026-12-04T21:00:00+00:00"},
+		{"resource": 3, "starts_at": "2026-12-04T20:00:00+00:00", "ends_at": "2026-12-04T21:00:00+00:00"},
+		{"resource": 1, "starts_at": "2026-12-04T21:00:00+00:00", "ends_at": "2026-12-04T20:00:00+00:00"},
+		{"resource": 2, "starts_at": null, "ends_at": "2026-12-04T21:00:00+00:00"},
+	])
+	assert_eq(windows.size(), 1, "tylko poprawne okno drewna")
+	assert_eq(windows[0][2] - windows[0][1], HOUR, "godzina")
+	return true
+
+
+## Kody i liczby klienta zgodne z migracją i Edge Function.
+func test_matches_server() -> bool:
+	var sql := FileAccess.get_file_as_string(MIGRATION)
+	assert_true(sql.contains("f.key = '%s'" % AdNet.FLAG), "flaga ads w ad_start")
+	assert_true(sql.contains("AD_DAILY_TOTAL = %d" % AdNet.TOTAL_LIMIT), "łączny limit doby")
+	assert_true(sql.contains("BOOST_MIN = %d" % ShopNet.BOOST_MIN), "najkrótsze okno")
+	assert_true(sql.contains("kind between 0 and %d" % ShopNet.Kind.BOOST), "rodzaje ofert")
+	for col: String in ["nonce uuid", "status text", "reason text", "resource smallint", "claim_id bigint references public.shop_claims"]:
+		assert_true(sql.contains("add column " + col), "kolumna ad_rewards: %s" % col)
+	for col: String in AdNet.POLL_SELECT.replace("(", ",").replace(")", "").split(","):
+		assert_true(sql.contains(col), "kolumna z odczytu wyniku: %s" % col)
+	var edge := FileAccess.get_file_as_string(EDGE)
+	var start := edge.find("const ERRORS")
+	var block := edge.substr(start, edge.find("};", start) - start)
+	for line in block.split("\n"):
+		var code := line.strip_edges().get_slice(":", 0)
+		if code.is_valid_identifier() and code != "const":
+			assert_true(AdNet.ERROR_TEXT.has(code), "tekst dla kodu %s" % code)
+	assert_true(not FeatureFlags.default_for(AdNet.FLAG), "bez wiersza flagi reklamy są wyłączone")
+	for code: String in AdNet.ERROR_TEXT:
+		assert_true(PixelFont.text_width(AdNet.error_text(code)) <= 200, "komunikat %s mieści się" % code)
+	return true
+
+
+func test_client_ads_requests() -> bool:
+	var net := _online_client()
+	assert_true(net.load_ads(), "katalog")
+	assert_true(not net.load_boosts(), "jedno żądanie reklam naraz")
+	var loaded: Array = []
+	var started: Array = []
+	var polled: Array = []
+	var boosts: Array = []
+	net.ads_loaded.connect(func(c: AdNet.Catalog, ok: bool) -> void: loaded.append([c.groups.size(), ok]))
+	net.ad_started.connect(func(s: Dictionary, e: String) -> void: started.append([s.get("nonce", ""), e]))
+	net.ad_polled.connect(func(r: Dictionary, ok: bool) -> void: polled.append([r.get("status", -1), ok]))
+	net.boosts_loaded.connect(func(b: Array[PackedInt64Array], ok: bool) -> void: boosts.append([b.size(), ok]))
+	net.handle_ads(SupabaseClient.AdCall.CATALOG, HTTPRequest.RESULT_SUCCESS, 200,
+			JSON.stringify([_row(1, ShopNet.Kind.BUILD, {"build_minutes": 30})]))
+	assert_true(net.start_ad(1, -1), "nonce")
+	assert_eq(net.sent_requests[-1]["path"], AdNet.START_PATH, "Edge Function ad_reward")
+	assert_eq(net.sent_requests[-1]["body"], {"offer_id": 1}, "treść bez id gracza")
+	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 409, "{\"error\": \"daily_limit\"}")
+	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"nonce": NONCE, "user_id": UID}))
+	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 429, "{\"error\": \"too_many_pending\"}")
+	assert_true(not net.poll_ad("zły"), "zły nonce nie idzie do sieci")
+	assert_true(net.poll_ad(NONCE), "odczyt wyniku")
+	assert_true(str(net.sent_requests[-1]["path"]).contains("nonce=eq." + NONCE), "nonce w adresie")
+	net.handle_ads(SupabaseClient.AdCall.POLL, HTTPRequest.RESULT_SUCCESS, 200, "[{\"status\": \"pending\"}]")
+	net.handle_ads(SupabaseClient.AdCall.POLL, HTTPRequest.RESULT_TIMEOUT, 0, "")
+	assert_true(net.load_boosts(), "okna ×2")
+	net.handle_ads(SupabaseClient.AdCall.BOOSTS, HTTPRequest.RESULT_SUCCESS, 200, "[]")
+	assert_eq(loaded, [[1, true]], "katalog")
+	assert_eq(started, [["", "daily_limit"], [NONCE, ""], ["", "too_many_pending"]], "nonce i odmowy")
+	assert_eq(polled, [[AdNet.Status.PENDING, true], [-1, false]], "wynik i brak sieci")
+	assert_eq(boosts, [[0, true]], "okna")
+	assert_true(not net.is_ads_pending(), "nic nie czeka")
+	net.free()
+	return true
+
+
+# --- Okna ×2 w ekonomii -----------------------------------------------------------------------------
+
+func _economy() -> Economy:
+	var e := Economy.new(NOW)
+	e.capacities.assign([1_000_000, 1_000_000, 1_000_000, 0])
+	e.amounts.assign([0, 0, 1000, 0])
+	return e
+
+
+func test_boost_doubles_only_its_resource() -> bool:
+	var e := _economy()
+	e.set_boosts([PackedInt64Array([R.WOOD, NOW + HOUR, NOW + 2 * HOUR])])
+	var production: Array[int] = [100, 100, 100, 0]
+	var net: Array[int] = [100, 100, 40, 0]  # żywność: 100 produkcji minus 60 utrzymania
+	e.update(NOW + 3 * HOUR, net, production)
+	assert_eq(e.amounts[R.WOOD], 400, "drewno: 3 h po 100 plus godzina okna ×2")
+	assert_eq(e.amounts[R.STONE], 300, "kamień bez okna")
+	assert_eq(e.boosts.size(), 0, "skończone okno usunięte")
+	var f := _economy()
+	f.set_boosts([PackedInt64Array([R.FOOD, NOW, NOW + HOUR])])
+	f.update(NOW + HOUR, net, production)
+	assert_eq(f.amounts[R.FOOD], 1000 + 40 + 100, "żywność: bilans plus produkcja raz jeszcze (bez podwójnego utrzymania)")
+	var g := _economy()
+	g.set_boosts([PackedInt64Array([R.WOOD, NOW, NOW + HOUR])])
+	g.update(NOW + HOUR, net)
+	assert_eq(g.amounts[R.WOOD], 100, "bez produkcji (stare wywołanie) okno nic nie zmienia")
+	return true
+
+
+## Ten sam wynik przy naliczaniu co minutę i jednym skokiem po powrocie (offline), z oknem w środku.
+func test_boost_deterministic_and_offline() -> bool:
+	var windows: Array[PackedInt64Array] = [PackedInt64Array([R.STONE, NOW + 7 * MIN, NOW + 67 * MIN]),
+			PackedInt64Array([R.WOOD, NOW + 30 * MIN, NOW + 90 * MIN])]
+	var production: Array[int] = [77, 133, 50, 0]
+	var a := _economy()
+	a.set_boosts(windows)
+	var b := _economy()
+	b.set_boosts(windows)
+	for i in range(1, 181):
+		a.update(NOW + i * MIN, production, production)
+	b.update(NOW + 180 * MIN, production, production)
+	assert_eq(a.amounts, b.amounts, "co minutę i jednym skokiem")
+	assert_eq(b.amounts[R.STONE], 133 * 3 + 133, "kamień: 3 h plus godzina ×2")
+	assert_eq(b.amounts[R.WOOD], 77 * 3 + 77, "drewno: 3 h plus godzina ×2")
+	return true
+
+
+func test_boost_saved_and_filtered() -> bool:
+	var e := _economy()
+	e.set_boosts([PackedInt64Array([R.WOOD, NOW, NOW + HOUR]), PackedInt64Array([R.GOLD, NOW, NOW + HOUR]),
+			PackedInt64Array([R.STONE, NOW + HOUR, NOW]), PackedInt64Array([R.FOOD, NOW - 2 * HOUR, NOW - HOUR])])
+	assert_eq(e.boosts.size(), 1, "tylko poprawne i trwające okno")
+	assert_eq(e.boost_end_ms(R.WOOD, NOW + MIN), NOW + HOUR, "koniec okna")
+	assert_eq(e.boost_end_ms(R.WOOD, NOW + HOUR), 0, "po końcu bez okna")
+	var copy := Economy.new(NOW)
+	copy.load_data(JSON.parse_string(JSON.stringify(e.save_data())) as Dictionary)
+	assert_eq(copy.boosts.size(), 1, "okno w zapisie")
+	assert_eq(copy.boost_end_ms(R.WOOD, NOW), NOW + HOUR, "okno po wczytaniu")
+	var old := Economy.new(NOW)
+	old.load_data({"amounts": [1, 2, 3, 4]})
+	assert_eq(old.boosts.size(), 0, "stary zapis bez okien")
+	return true
+
+
+## Kolejka budowy nalicza produkcję z oknem ×2 (produkcja z budynków, utrzymanie armii bez zmian).
+func test_queue_uses_boosts() -> bool:
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var q := BuildQueue.new()
+	var e := Economy.new(NOW)
+	e.amounts.assign([0, 0, 0, 0])
+	var rates := Economy.rates(grid)
+	e.set_boosts([PackedInt64Array([R.WOOD, NOW, NOW + HOUR])])
+	q.update(NOW + HOUR, grid, e)
+	assert_eq(e.amounts[R.WOOD], mini(2 * rates[R.WOOD], e.capacity(R.WOOD)), "drewno ×2 przez godzinę")
+	assert_eq(e.amounts[R.STONE], mini(rates[R.STONE], e.capacity(R.STONE)), "kamień zwykle")
+	return true
+
+
+# --- Przebieg reklamy ----------------------------------------------------------------------------------
+
+func _flow() -> Array:
+	var net := _online_client()
+	var plugin := FakeAds.new()
+	var ads := RewardedAds.new()
+	ads.setup(net, plugin)
+	var done: Array = []
+	ads.finished.connect(func(id: int, claim: Dictionary, error: String) -> void: done.append([id, claim, error]))
+	return [net, plugin, ads, done]
+
+
+func _free(flow: Array) -> void:
+	(flow[2] as RewardedAds).free()
+	(flow[1] as FakeAds).free()
+	(flow[0] as SupabaseClient).free()
+
+
+func test_flow_grants_only_after_server() -> bool:
+	var f := _flow()
+	var net := f[0] as SupabaseClient
+	var plugin := f[1] as FakeAds
+	var ads := f[2] as RewardedAds
+	var done := f[3] as Array
+	assert_true(ads.available(), "wtyczka gotowa")
+	assert_true(ads.watch(5, R.STONE), "start")
+	assert_eq(ads.step, RewardedAds.Step.CONSENT, "najpierw zgody")
+	plugin.consent_finished.emit(true)
+	assert_eq([ads.step, plugin.loads], [RewardedAds.Step.LOADING, 1], "wczytanie reklamy")
+	assert_true(net.sent_requests.is_empty(), "nonce dopiero po wczytaniu reklamy")
+	plugin.loaded = true
+	plugin.ad_loaded.emit()
+	assert_eq(net.sent_requests[-1]["body"], {"offer_id": 5, "resource": R.STONE}, "prośba o nonce z surowcem")
+	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"nonce": NONCE, "user_id": UID}))
+	assert_eq(plugin.shown, [[UID, NONCE]], "reklama z id gracza i nonce dla SSV")
+	plugin.reward_earned.emit()
+	assert_true(done.is_empty(), "sygnał wtyczki nie daje nagrody")
+	plugin.ad_closed.emit(true)
+	assert_eq(ads.step, RewardedAds.Step.POLLING, "czeka na serwer")
+	ads.start_polling(1000)
+	ads.tick(1000)
+	assert_true(str(net.sent_requests[-1]["path"]).contains(NONCE), "odczyt własnego wiersza")
+	net.handle_ads(SupabaseClient.AdCall.POLL, HTTPRequest.RESULT_SUCCESS, 200, "[{\"status\": \"pending\"}]")
+	ads.tick(1500)
+	assert_eq(net.sent_requests.size(), 2, "kolejne pytanie dopiero po odstępie")
+	ads.tick(1000 + AdNet.POLL_EVERY_MS)
+	net.handle_ads(SupabaseClient.AdCall.POLL, HTTPRequest.RESULT_SUCCESS, 200,
+			"[{\"status\": \"granted\", \"shop_claims\": {\"kind\": 4, \"resource\": 1, \"boost_minutes\": 60}}]")
+	assert_eq(done.size(), 1, "jeden wynik")
+	assert_eq([done[0][0], int(done[0][1]["kind"]), done[0][2]], [5, ShopNet.Kind.BOOST, ""], "nagroda z serwera")
+	assert_true(not ads.busy(), "koniec próby")
+	_free(f)
+	return true
+
+
+func test_flow_failures() -> bool:
+	var f := _flow()
+	var net := f[0] as SupabaseClient
+	var plugin := f[1] as FakeAds
+	var ads := f[2] as RewardedAds
+	var done := f[3] as Array
+	plugin.consented = true
+	plugin.loaded = true
+	ads.watch(5)
+	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 409, "{\"error\": \"daily_limit\"}")
+	assert_eq(done[-1][2], "daily_limit", "odmowa nonce przed reklamą")
+	assert_true(plugin.shown.is_empty(), "bez nonce nie ma reklamy")
+	ads.watch(5)
+	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"nonce": NONCE, "user_id": UID}))
+	plugin.ad_closed.emit(false)
+	assert_eq(done[-1][2], "not_watched", "przerwana reklama bez nagrody")
+	plugin.loaded = true
+	ads.watch(5)
+	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"nonce": NONCE, "user_id": UID}))
+	plugin.ad_closed.emit(true)
+	ads.start_polling(0)
+	ads.tick(0)
+	net.handle_ads(SupabaseClient.AdCall.POLL, HTTPRequest.RESULT_SUCCESS, 200, "[{\"status\": \"rejected\", \"reason\": \"storage_full\"}]")
+	assert_eq(done[-1][2], "storage_full", "odmowa serwera po SSV")
+	plugin.loaded = true
+	ads.watch(5)
+	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"nonce": NONCE, "user_id": UID}))
+	plugin.ad_closed.emit(true)
+	ads.start_polling(0)
+	ads.tick(0)
+	net.handle_ads(SupabaseClient.AdCall.POLL, HTTPRequest.RESULT_SUCCESS, 200, "[{\"status\": \"pending\"}]")
+	ads.tick(AdNet.POLL_TIMEOUT_MS)
+	assert_eq(done[-1][2], "timeout", "serwer nie potwierdził w czasie")
+	plugin.consented = false
+	ads.watch(5)
+	plugin.consent_finished.emit(false)
+	assert_eq(done[-1][2], "no_consent", "bez zgody")
+	plugin.consented = true
+	ads.watch(5)
+	plugin.ad_failed_to_load.emit(3)
+	assert_eq(done[-1][2], "no_ad", "brak reklamy")
+	_free(f)
+	var bare := RewardedAds.new()
+	var got: Array = []
+	bare.finished.connect(func(_id: int, _c: Dictionary, e: String) -> void: got.append(e))
+	bare.setup(null, null)
+	assert_true(not bare.available(), "bez wtyczki niedostępne")
+	bare.watch(1)
+	assert_eq(got, ["no_plugin"], "bez wtyczki od razu błąd")
+	bare.free()
+	return true
+
+
+# --- Targ i Kolejka -------------------------------------------------------------------------------------
+
+func test_shop_cards_for_ads() -> bool:
+	var amounts: Array[int] = [500, 0, 0, 0]
+	var caps: Array[int] = [500, 500, 500, 0]
+	var wood := AdNet.offer_from(_row(1, ShopNet.Kind.RESOURCE, {"resource": 0, "amount": 100}))
+	var stone := AdNet.offer_from(_row(2, ShopNet.Kind.RESOURCE, {"resource": 1, "amount": 900}))
+	var build := AdNet.offer_from(_row(3, ShopNet.Kind.BUILD_PERCENT, {"build_percent": 25, "build_minutes": 15, "used_today": 2}))
+	var S := ShopPanel.CardState
+	assert_eq(ShopPanel.card_state(wood, 0, amounts, caps, 0), S.FULL, "drewno bez miejsca: bez reklamy")
+	assert_eq(ShopPanel.card_state(stone, 0, amounts, caps, 0), S.READY, "kamień ponad magazyn: serwer przytnie")
+	assert_eq(ShopPanel.card_state(build, 0, amounts, caps, 0, false), S.NO_BUILD, "skrócenie bez budowy")
+	assert_eq(ShopPanel.button_label(S.READY, build, 0), "Obejrzyj 2/6", "licznik na przycisku")
+	build.used_today = 6
+	assert_eq(ShopPanel.card_state(build, 0, amounts, caps, 0), S.LIMIT, "limit oferty")
+	assert_eq(ShopPanel.button_label(S.LIMIT, build, 0), ShopPanel.LIMIT_LABEL, "napis limitu")
+	assert_eq(ShopPanel.ad_card_state(stone, amounts, caps, true, true), S.LIMIT, "łączny limit doby")
+	for o: ShopNet.Offer in [build, AdNet.offer_from(_row(4, ShopNet.Kind.BOOST, {"boost_minutes": 60}))]:
+		assert_true(PixelFont.text_width(ShopPanel.detail_text(o)) <= ShopPanel.CARD_TEXT_W, "opis mieści się: %s" % o.kind)
+	assert_true(PixelFont.text_width("%s %d/%d" % [AdNet.WATCH_LABEL, 99, 99]) <= ShopPanel.CARD_TEXT_W - 4,
+			"przycisk z dużym licznikiem")
+	return true
+
+
+func test_shop_panel_boost_choice() -> bool:
+	var panel := ShopPanel.new()
+	var e := _economy()
+	panel.open(e)
+	panel.set_groups([] as Array[ShopNet.Group], true)
+	var cat := AdNet.parse_catalog([_row(4, ShopNet.Kind.BOOST, {"boost_minutes": 60}),
+			_row(5, ShopNet.Kind.BUILD, {"build_minutes": 30, "slot": 2})], 0)
+	panel.set_ads(cat, true)
+	var asked: Array = []
+	panel.ad_requested.connect(func(id: int, res: int) -> void: asked.append([id, res]))
+	panel.activate(ShopPanel.Target.CARD + 4)
+	assert_eq(panel.choosing_offer, 4, "×2 bez surowca: wybór")
+	assert_true(asked.is_empty(), "reklama dopiero po wyborze")
+	var view := Vector2(320, 180)
+	var card := ShopPanel.card_rect(view, 0, 0)
+	assert_eq(panel.target_at(ShopPanel.choice_rect(card, R.FOOD).get_center(), view), ShopPanel.Target.CHOICE + R.FOOD,
+			"przycisk żywności")
+	assert_true(ShopPanel.choice_rect(card, 2).end.x <= ShopPanel.button_rect(card).end.x, "wybór w szerokości przycisku")
+	panel.activate(ShopPanel.Target.CHOICE + R.FOOD)
+	assert_eq(asked, [[4, R.FOOD]], "reklama z wybranym surowcem")
+	assert_eq(panel.pending_offer, 4, "karta czeka")
+	panel.activate(ShopPanel.Target.CARD + 5)
+	assert_eq(asked.size(), 1, "druga reklama nie startuje w trakcie")
+	panel.ad_failed("not_watched")
+	panel.activate(ShopPanel.Target.CARD + 5)
+	assert_eq(asked[-1], [5, -1], "skrócenie bez wyboru")
+	cat.note_granted(5)
+	panel.ad_done({"kind": ShopNet.Kind.BUILD, "build_minutes": 30})
+	assert_eq(panel.status, "Odebrano: -30 min budowy", "nagroda pod listą")
+	cat.total_today = cat.total_limit
+	panel.activate(ShopPanel.Target.CARD + 5)
+	assert_eq(asked.size(), 2, "łączny limit: bez reklamy")
+	assert_eq(panel.status, AdNet.error_text("total_limit"), "komunikat limitu")
+	panel.set_ads(null, false)
+	assert_eq(panel.shown_groups().size(), 0, "reklamy schowane")
+	panel.free()
+	return true
+
+
+func test_queue_panel_ad_button() -> bool:
+	var view := Vector2(320, 180)
+	var right := 320.0 - Hud.CORNER_INSET
+	var ad := QueuePanel.ad_rect(view, right)
+	assert_true(ad.position.x >= Hud.CORNER_INSET + 70, "Reklama nie wchodzi na tekst kolejki")
+	assert_true(not ad.intersects(QueuePanel.more_rect(view, right)), "obok Dalej")
+	assert_eq(QueuePanel.target_at(ad.get_center(), view, Hud.CORNER_INSET, right, QueuePanel.Tab.BUILDINGS, 1, 0, false, true),
+			QueuePanel.Target.AD, "dotknięcie Reklamy")
+	assert_eq(QueuePanel.target_at(ad.get_center(), view, Hud.CORNER_INSET, right, QueuePanel.Tab.BUILDINGS, 0, 0, false, true),
+			QueuePanel.Target.NONE, "bez budowy bez przycisku")
+	assert_eq(QueuePanel.target_at(ad.get_center(), view, Hud.CORNER_INSET, right, QueuePanel.Tab.BUILDINGS, 1, 0, false, false),
+			QueuePanel.Target.NONE, "bez oferty bez przycisku")
+	return true
+
+
+## Zgody na reklamy z Ustawień (#33): formularz UMP z wtyczki, ale nie w trakcie reklamy ani bez wtyczki.
+func test_privacy_options() -> bool:
+	var plain := RewardedAds.new()
+	plain.setup(null, null)
+	assert_true(not plain.show_privacy_options(), "bez wtyczki nic")
+	plain.free()
+	var fake := FakeAds.new()
+	var ads := RewardedAds.new()
+	ads.setup(null, fake)
+	assert_true(ads.show_privacy_options(), "formularz z wtyczki")
+	assert_eq(fake.privacy_forms, 1, "jeden formularz")
+	ads.step = RewardedAds.Step.SHOWING
+	assert_true(not ads.show_privacy_options(), "nie w trakcie reklamy")
+	assert_eq(fake.privacy_forms, 1, "bez drugiego formularza")
+	ads.free()
+	fake.free()
+	return true

@@ -354,21 +354,31 @@ func update(now_ms: int, grid: BuildGrid, economy: Economy, research: Research =
 	return done
 
 
-## Nalicza produkcję do `at_ms`, dzieląc czas w chwilach, w których zmienia się zbiór ruin (#99).
+## Nalicza produkcję do `at_ms`, dzieląc czas w chwilach, w których zmienia się zbiór ruin (#99). Okna ×2 za reklamę
+## (#33) dzieli już sama ekonomia (`Economy.update` z produkcją bez utrzymania).
 static func _economy_to(at_ms: int, grid: BuildGrid, economy: Economy, research: Research, upkeep: int,
 		ruins: Ruins) -> void:
 	if ruins == null:
 		grid.ruined = {}
-		economy.update(at_ms, Economy.net_rates(grid, research, upkeep))
+		_economy_step(at_ms, grid, economy, research, upkeep)
 		return
 	while true:
 		var change := ruins.next_change_after(economy.last_update_ms)
 		grid.ruined = ruins.active_at(economy.last_update_ms)
 		if change < 0 or change >= at_ms:
 			break
-		economy.update(change, Economy.net_rates(grid, research, upkeep))
-	economy.update(at_ms, Economy.net_rates(grid, research, upkeep))
+		_economy_step(change, grid, economy, research, upkeep)
+	_economy_step(at_ms, grid, economy, research, upkeep)
 	grid.ruined = ruins.active_at(at_ms)
+
+
+## Jedno naliczenie do `at_ms` przy obecnych stawkach: bilans z utrzymaniem armii (Economy.net_rates) i sama
+## produkcja dla okien ×2.
+static func _economy_step(at_ms: int, grid: BuildGrid, economy: Economy, research: Research, upkeep: int) -> void:
+	var production := Economy.rates(grid, research)
+	var net: Array[int] = production.duplicate()
+	net[EconomyConfig.Res.FOOD] -= maxi(0, upkeep)
+	economy.update(at_ms, net, production)
 
 
 ## Ile zostało do końca zlecenia budynku (ms). Dla czekającego zlecenia: cały jego czas

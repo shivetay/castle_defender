@@ -10,6 +10,10 @@ set search_path = public, extensions;
 
 select plan(72);
 
+-- grupa „Reklamy” z migracji `*_ad_rewards.sql` (#33) zmieniałaby liczniki tego testu
+delete from public.shop_offers;
+delete from public.shop_groups;
+
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000408f1'),  -- admin
   ('00000000-0000-0000-0000-0000000408a2'),  -- gracz A
@@ -74,10 +78,12 @@ select throws_ok($$insert into public.shop_offers (group_id, slot, name, resourc
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, resource, amount, cooldown_minutes)
     values ((select id from ids where name = 'g1'), 1, 'Druga w slocie', 0, 10, 60)$$, '23505', null,
   'druga żywa oferta w slocie odrzucona');
-select throws_ok($$insert into public.shop_offers (group_id, slot, name, resource, amount, cooldown_minutes)
-    values ((select id from ids where name = 'g1'), 1, 'Za dużo złota', 3, 101, 60)$$, '23514', null, 'złoto ponad 100 odrzucone');
-select throws_ok($$insert into public.shop_offers (group_id, slot, name, resource, amount, cooldown_minutes)
-    values ((select id from ids where name = 'g1'), 1, 'Za dużo drewna', 0, 2001, 60)$$, '23514', null, 'drewno ponad 2000 odrzucone');
+-- ADR 0074 (#33): bez górnych granic ilości w ofertach i odbiorach
+select is((select count(*)::integer from pg_constraint where conrelid = 'public.shop_offers'::regclass
+    and pg_get_constraintdef(oid) ~ 'amount <= '), 0,
+  'oferta bez górnej granicy ilości');
+select is((select count(*)::integer from pg_constraint where conrelid = 'public.shop_claims'::regclass
+    and pg_get_constraintdef(oid) like '%2000%'), 0, 'odbiór bez górnej granicy ilości');
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, resource, amount, cooldown_minutes)
     values ((select id from ids where name = 'g1'), 1, 'Za szybko', 0, 10, 59)$$, '23514', null, 'odnowienie poniżej 60 minut odrzucone');
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, resource, amount, cooldown_minutes)

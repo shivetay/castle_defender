@@ -1252,7 +1252,7 @@ i `CHANGELOG.md`.
 | Workflow | Kiedy | Co robi |
 |---|---|---|
 | `ci.yml` | każdy push i PR (bez budowy APK) | wersja i changelog, import, kompilacja skryptów, test dymny, testy logiki, testy bazy (pgTAP) |
-| `push-plugin.yml` | push i PR ze zmianami w `tools/android/push_plugin/` albo `tools/android/google_plugin/` (albo ręcznie) | budowa AAR wtyczek push i logowania Google |
+| `push-plugin.yml` | push i PR ze zmianami w `tools/android/push_plugin/`, `tools/android/google_plugin/` albo `tools/android/ads_plugin/` (albo ręcznie) | budowa AAR wtyczek push, logowania Google i reklam |
 | `release.yml` | tag `vX.Y.Z` | CI, debug APK, GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji i AAB |
 | `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release |
 | `prepare-release.yml` | Actions → Przygotuj wydanie → Run workflow | changelog z PR-ów, nowa wersja, PR „Wydanie X.Y.Z” |
@@ -1276,7 +1276,7 @@ scripts/ui/      HUD
 scripts/net/     klient Supabase: konto anonimowe, sesja, tryb offline
 config/          wzór konfiguracji Supabase (właściwy plik poza repo)
 tests/           testy headless (run_tests.gd, check_compile.gd, test_*.gd)
-tools/           narzędzia (version.py, changelog.py i ich testy) i wtyczka Android push (android/push_plugin)
+tools/           narzędzia (version.py, changelog.py i ich testy) i wtyczki Androida (android/push_plugin, google_plugin, ads_plugin)
 addons/          wtyczka edytora dunhold_push: AAR push i konfiguracja Firebase w eksporcie Androida
 supabase/        backend PvP: config.toml, migracje SQL i testy RLS (pgTAP)
 .github/         workflowy CI/CD i skrypty instalacji Godota
@@ -1348,7 +1348,7 @@ zamku z serwera; dlatego przy wydaniu klienta z #262 `min_code` podnosi się od 
 Życie w zamku (#36) jest w kodzie; płynność na słabszym telefonie (próg 30 FPS) i czytelność nocy
 zostają do ręcznego testu. Pozostałe budynki MVP z #35 są w kodzie (Fosa sucha, Kopiec, Pole i spichlerz, Studnia, Kamieniołom,
 Wieża sygnałowa); migracja `farm_food` jest na projekcie. Sklep w Targu z darmowymi ofertami (#408, część #174)
-jest w kodzie, razem z pakietami „wóz” i skróceniem budowy (#577; migracja `shop_bundles_speedup` i nowa `shop_claim` czekają na wgranie); panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy i reklamy zostają w #174 i #33. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, migracja `mill` czeka na wgranie na projekt przed wydaniem klienta (bez niej serwer odrzuci zapis z Młynem jako budynek bez technologii i z nieznanym G5); Pomost strzelecki (#389) jest w kodzie, a migracja `archer_platform` jest na projekcie `castle_defender`
+jest w kodzie, razem z pakietami „wóz” i skróceniem budowy (#577; migracja `shop_bundles_speedup` i nowa `shop_claim` czekają na wgranie); panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy zostają w #174. Reklamy z nagrodą (#33, ADR 0074) mają część serwerową w kodzie: migracja `ad_rewards` (oferty za reklamę w sklepie, nonce, okna ×2 produkcji w bilansie zapisu, bez górnych granic ofert) i Edge Function `ad_reward` (nonce i SSV) czekają na wgranie; wtyczka Androida DunholdAds (AdMob rewarded i zgody UMP, `tools/android/ads_plugin`, AAR przez `.github/scripts/build_ads_plugin.sh`, identyfikatory z `config/admob.cfg` albo zmiennych `ADMOB_APP_ID` i `ADMOB_REWARDED_UNIT`, bez nich testowe id Google) jest w kodzie, klient też (sekcja reklam w Targu z licznikiem doby i wyborem surowca ×2, przycisk Reklama w Kolejce przy budowie w toku, okna ×2 w ekonomii z zielonymi liczbami na pasku surowców, nagroda dopiero po potwierdzeniu serwera; `scripts/net/ad_net.gd`, `scripts/net/rewarded_ads.gd`), a formularz w panelu idzie kolejnym PR-em. Flaga `ads` zostaje wyłączona do wydania klienta. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, migracja `mill` czeka na wgranie na projekt przed wydaniem klienta (bez niej serwer odrzuci zapis z Młynem jako budynek bez technologii i z nieznanym G5); Pomost strzelecki (#389) jest w kodzie, a migracja `archer_platform` jest na projekcie `castle_defender`
 (01.12.2026, za zgodą właścicielki, numer w historii jak w pliku); dalej Częstokół (#390), Kaplica (#391) i zasięg
 Domu zwiadowców (#392). Donżon strzela jak wieża,
 gdy stoją na nim strzelcy obrońcy, i nie ma już ulepszeń; z wieży i donżonu strzelcy sięgają dalej (#232).

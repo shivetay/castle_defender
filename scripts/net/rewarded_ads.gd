@@ -1,0 +1,189 @@
+class_name RewardedAds
+extends Node
+## Reklama z nagrodą od dotknięcia do wyniku z serwera (#33, ADR 0074), nad wtyczką Androida `DunholdAds`
+## (`tools/android/ads_plugin/`) i SupabaseClient.
+## Kolejność: zgody UMP (`request_consent`) → wczytanie reklamy → nonce z serwera (`ad_reward`, sprawdza flagę,
+## limity, zamek i warunek oferty) → reklama z `user_id` i nonce dla SSV → po zamknięciu odczyt własnego wiersza
+## `ad_rewards` co AdNet.POLL_EVERY_MS przez AdNet.POLL_TIMEOUT_MS. Telefon nie dolicza niczego sam: wynik
+## (`finished`) niesie kopię nagrody z serwera albo kod błędu (AdNet.ERROR_TEXT). Sygnał wtyczki `reward_earned`
+## mówi tylko, że reklama została obejrzana. Reklama przerwana nie zużywa limitu (nonce zostaje bez nagrody).
+## Bez wtyczki (komputer, eksport bez reklam) `available()` daje false i nic się nie pokazuje.
+
+## Koniec próby: `claim` jak AdNet.claim_from (pusty przy błędzie), `error` pusty przy nagrodzie.
+signal finished(offer_id: int, claim: Dictionary, error: String)
+
+enum Step { IDLE, CONSENT, LOADING, STARTING, SHOWING, POLLING }
+
+const SINGLETON := "DunholdAds"
+
+var client: SupabaseClient
+## Wtyczka Androida albo atrapa w testach (te same metody i sygnały); null: reklamy niedostępne.
+var plugin: Object
+var step: int = Step.IDLE
+var offer_id := 0
+var resource := -1
+var nonce := ""
+var _poll_until := 0
+var _poll_next := 0
+var _poll_sent := false
+
+
+## Podłącza klienta Supabase i wtyczkę (domyślnie singleton `DunholdAds`, jeśli eksport go zawiera).
+func setup(supabase: SupabaseClient, ads_plugin: Object = null) -> void:
+	client = supabase
+	plugin = ads_plugin
+	if plugin == null and Engine.has_singleton(SINGLETON):
+		plugin = Engine.get_singleton(SINGLETON)
+	if plugin != null:
+		_connect_plugin("consent_finished", _on_consent_finished)
+		_connect_plugin("ad_loaded", _on_ad_loaded)
+		_connect_plugin("ad_failed_to_load", _on_ad_failed_to_load)
+		_connect_plugin("ad_failed_to_show", _on_ad_failed_to_show)
+		_connect_plugin("ad_closed", _on_ad_closed)
+	if client != null:
+		client.ad_started.connect(_on_ad_started)
+		client.ad_polled.connect(_on_ad_polled)
+
+
+## Czy telefon może pokazać reklamę z nagrodą (wtyczka z App ID i jednostką z eksportu).
+func available() -> bool:
+	return plugin != null and bool(plugin.call("is_configured"))
+
+
+## Czy próba trwa (od dotknięcia do wyniku).
+func busy() -> bool:
+	return step != Step.IDLE
+
+
+## Zaczyna próbę dla oferty `id` (`res`: surowiec ×2 wybrany przez gracza albo -1). False: inna próba trwa.
+## Brak wtyczki kończy próbę od razu błędem `no_plugin`.
+func watch(id: int, res: int = -1) -> bool:
+	if busy():
+		return false
+	offer_id = id
+	resource = res
+	nonce = ""
+	if not available():
+		_finish({}, "no_plugin")
+		return true
+	if bool(plugin.call("can_request_ads")):
+		_load()
+	else:
+		step = Step.CONSENT
+		plugin.call("request_consent")
+	return true
+
+
+## Formularz zmiany zgód Google UMP (#33, polityka prywatności: „zgodę zmienisz w Ustawieniach gry”). False: bez
+## wtyczki albo w trakcie reklamy (formularz zasłoniłby reklamę).
+func show_privacy_options() -> bool:
+	if not available() or busy():
+		return false
+	plugin.call("show_privacy_options")
+	return true
+
+
+## Odpytywanie wyniku; `now_ms` z zegara monotonicznego (Time.get_ticks_msec).
+func tick(now_ms: int) -> void:
+	if step != Step.POLLING or _poll_sent:
+		return
+	if now_ms >= _poll_until:
+		_finish({}, "timeout")
+		return
+	if now_ms >= _poll_next and client != null and client.poll_ad(nonce):
+		_poll_sent = true
+		_poll_next = now_ms + AdNet.POLL_EVERY_MS
+
+
+func _process(_delta: float) -> void:
+	tick(Time.get_ticks_msec())
+
+
+func _load() -> void:
+	step = Step.LOADING
+	if bool(plugin.call("is_loaded")):
+		_on_ad_loaded()
+	else:
+		plugin.call("load_rewarded")
+
+
+func _on_consent_finished(can_request: bool) -> void:
+	if step != Step.CONSENT:
+		return
+	if can_request:
+		_load()
+	else:
+		_finish({}, "no_consent")
+
+
+func _on_ad_loaded() -> void:
+	if step != Step.LOADING:
+		return
+	step = Step.STARTING
+	if client == null or not client.start_ad(offer_id, resource):
+		_finish({}, SupabaseClient.NETWORK_ERROR)
+
+
+func _on_ad_failed_to_load(_code: int) -> void:
+	if step == Step.LOADING:
+		_finish({}, "no_ad")
+
+
+func _on_ad_started(start: Dictionary, error: String) -> void:
+	if step != Step.STARTING:
+		return
+	if not error.is_empty():
+		_finish({}, error)
+		return
+	nonce = str(start.get("nonce", ""))
+	step = Step.SHOWING
+	plugin.call("show_rewarded", str(start.get("user_id", "")), nonce)
+
+
+func _on_ad_failed_to_show(_code: int) -> void:
+	if step == Step.SHOWING:
+		_finish({}, "no_ad")
+
+
+func _on_ad_closed(earned: bool) -> void:
+	if step != Step.SHOWING:
+		return
+	# następna reklama wczytuje się od razu, żeby kolejna próba nie czekała
+	plugin.call("load_rewarded")
+	if not earned:
+		_finish({}, "not_watched")
+		return
+	start_polling(Time.get_ticks_msec())
+
+
+## Odczyt wyniku od `now_ms` (zegar monotoniczny): pierwsze zapytanie od razu, koniec po AdNet.POLL_TIMEOUT_MS.
+func start_polling(now_ms: int) -> void:
+	step = Step.POLLING
+	_poll_sent = false
+	_poll_next = now_ms
+	_poll_until = now_ms + AdNet.POLL_TIMEOUT_MS
+
+
+func _on_ad_polled(result: Dictionary, ok: bool) -> void:
+	if step != Step.POLLING:
+		return
+	_poll_sent = false
+	if not ok:
+		return  # sieć: następna próba w kolejnym odstępie, do końca czasu
+	match int(result.get("status", AdNet.Status.UNKNOWN)):
+		AdNet.Status.GRANTED:
+			_finish(result.get("claim", {}) as Dictionary, "")
+		AdNet.Status.REJECTED:
+			var reason := str(result.get("reason", ""))
+			_finish({}, reason if not reason.is_empty() else "rejected")
+
+
+func _finish(claim: Dictionary, error: String) -> void:
+	step = Step.IDLE
+	var id := offer_id
+	finished.emit(id, claim, error)
+
+
+func _connect_plugin(signal_name: String, target: Callable) -> void:
+	if plugin.has_signal(signal_name) and not plugin.is_connected(signal_name, target):
+		plugin.connect(signal_name, target)

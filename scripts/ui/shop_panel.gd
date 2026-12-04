@@ -6,19 +6,26 @@ extends Node2D
 ## nie zmieści się w magazynie, przycisk jest wyszarzony z napisem „Magazyn pełny” (rozstrzyga i tak serwer).
 ## Pakiet (#577) ma w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
 ## surowiec. Skrócenie budowy ma ikonę klepsydry, a bez zlecenia w toku przycisk „Brak budowy”.
+## Reklamy z nagrodą (#33, ADR 0074) to grupy pod zwykłymi ofertami (AdNet, flaga `ads`): przycisk „Obejrzyj 2/6”
+## z licznikiem doby, „Limit na dziś” po wyczerpaniu limitu oferty albo łącznego, a przy ×2 bez surowca z panelu
+## admina trzy przyciski wyboru surowca. Nagrodę pokazuje dopiero wynik z serwera (`ad_done`).
 ## Sklep działa tylko online: bez sieci albo przy błędzie pokazuje „Brak połączenia”. Grupy przewija się
 ## przeciągnięciem palca, po całej grupie, więc rysunek zostaje w całych pikselach.
 
 signal closed
 signal claim_requested(offer_id: int)
+## Reklama dla oferty (#33); `resource` -1: surowiec z oferty albo bez surowca.
+signal ad_requested(offer_id: int, resource: int)
 
-enum Target { NONE = -1, CLOSE = 100, CARD = 1000 }
-enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD }
+## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy.
+enum Target { NONE = -1, CHOICE = 10, CLOSE = 100, CARD = 1000 }
+enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT }
 
 const TITLE := "Targ"
 const CLAIM_LABEL := "Odbierz"
 const CLOSE_LABEL := "Zamknij"
 const NO_BUILD_LABEL := "Brak budowy"
+const LIMIT_LABEL := "Limit na dziś"
 ## Ikona Kolejki w PixelIcons.MENU (klepsydra) na karcie skrócenia budowy.
 const HOURGLASS_ICON := 4
 const LOADING := "Wczytywanie ofert..."
@@ -39,6 +46,8 @@ const NAME_Y := 7
 const AMOUNT_Y := 15
 ## Przycisk na karcie: 86×12 px, ponad minimum 12×12 z CLAUDE.md.
 const BUTTON_H := 12
+## Przycisk wyboru surowca ×2 (#33): trzy po 28 px z odstępem 1 px w szerokości przycisku karty.
+const CHOICE_W := 28
 const CLOSE_SIZE := Vector2(76, 14)
 ## Przeciągnięcie o tyle pikseli przewija o jedną grupę.
 const DRAG_STEP := 22
@@ -47,6 +56,10 @@ var economy: Economy
 ## Kolejka budowy zamku: skrócenie budowy działa tylko przy zleceniu w toku.
 var queue: BuildQueue
 var groups: Array[ShopNet.Group] = []
+## Oferty za reklamę (#33) pod zwykłymi; null: reklamy niewidoczne (flaga `ads`, brak wtyczki albo sieci).
+var ads: AdNet.Catalog
+## Karta ×2, na której gracz wybiera surowiec (0: żadna).
+var choosing_offer := 0
 var loading := false
 var offline := false
 ## Linia pod listą: wynik ostatniego odbioru albo błąd.
@@ -65,6 +78,8 @@ func open(castle_economy: Economy, castle_queue: BuildQueue = null) -> void:
 	economy = castle_economy
 	queue = castle_queue
 	groups = []
+	ads = null
+	choosing_offer = 0
 	loading = true
 	offline = false
 	status = ""
@@ -85,7 +100,39 @@ func set_groups(loaded: Array[ShopNet.Group], ok: bool) -> void:
 	loading = false
 	offline = not ok
 	groups = loaded
-	first = clampi(first, 0, max_first(groups.size(), _view().y))
+	first = clampi(first, 0, max_first(shown_groups().size(), _view().y))
+	queue_redraw()
+
+
+## Oferty za reklamę z serwera (#33); null albo `ok` = false chowa sekcję reklam.
+func set_ads(catalog: AdNet.Catalog, ok: bool) -> void:
+	ads = catalog if ok else null
+	first = clampi(first, 0, max_first(shown_groups().size(), _view().y))
+	queue_redraw()
+
+
+## Grupy na liście: zwykłe, a pod nimi reklamy.
+func shown_groups() -> Array[ShopNet.Group]:
+	var out: Array[ShopNet.Group] = groups.duplicate()
+	if ads != null:
+		out.append_array(ads.groups)
+	return out
+
+
+## Serwer przyznał nagrodę za reklamę: linia pod listą pokazuje nagrodę (liczniki doby podnosi
+## AdNet.Catalog.note_granted).
+func ad_done(claim: Dictionary) -> void:
+	pending_offer = 0
+	choosing_offer = 0
+	status = "Odebrano: " + ShopNet.reward_text(claim) if not claim.is_empty() else "Odebrano nagrodę"
+	queue_redraw()
+
+
+## Reklama bez nagrody (kod z AdNet.ERROR_TEXT).
+func ad_failed(error: String) -> void:
+	pending_offer = 0
+	choosing_offer = 0
+	status = AdNet.error_text(error)
 	queue_redraw()
 
 
@@ -131,6 +178,8 @@ static func card_state(o: ShopNet.Offer, now_ms: int, amounts: Array[int], caps:
 		building: bool = true) -> int:
 	if pending != 0 and o.id == pending:
 		return CardState.BUSY
+	if o.ad:
+		return ad_card_state(o, amounts, caps, building)
 	if o.ready_at_ms > now_ms:
 		return CardState.COOLDOWN
 	if o.kind == ShopNet.Kind.BUILD:
@@ -146,9 +195,37 @@ static func card_state(o: ShopNet.Offer, now_ms: int, amounts: Array[int], caps:
 	return CardState.READY
 
 
+## Stan karty reklamy (#33): limit doby oferty, skrócenie bez zlecenia w toku albo magazyn bez miejsca na żaden
+## surowiec nagrody (serwer przycina ilość do miejsca, więc częściowo pełny magazyn nie blokuje reklamy). Łączny
+## limit doby sprawdza `activate` z katalogu (AdNet.Catalog.total_used_up).
+static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int], building: bool,
+		total_used_up: bool = false) -> int:
+	if total_used_up or o.used_today >= o.daily_limit:
+		return CardState.LIMIT
+	match o.kind:
+		ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT:
+			return CardState.READY if building else CardState.NO_BUILD
+		ShopNet.Kind.BOOST:
+			return CardState.READY
+	var gains: Array[int] = o.bundle
+	if o.kind == ShopNet.Kind.RESOURCE:
+		gains = [0, 0, 0, 0] as Array[int]
+		gains[clampi(o.resource, 0, 3)] = o.amount
+	for res in gains.size():
+		if gains[res] <= 0:
+			continue
+		if not EconomyConfig.is_capped(res) or res >= amounts.size() or res >= caps.size() or amounts[res] < caps[res]:
+			return CardState.READY
+	return CardState.FULL
+
+
 ## Napis przycisku karty w danym stanie.
 static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
+	if o.ad and state == CardState.READY:
+		return "%s %d/%d" % [AdNet.WATCH_LABEL, o.used_today, o.daily_limit]
 	match state:
+		CardState.LIMIT:
+			return LIMIT_LABEL
 		CardState.COOLDOWN:
 			return ShopNet.countdown(o.ready_at_ms - now_ms)
 		CardState.FULL:
@@ -215,7 +292,7 @@ static func shop_icon_pos(card: Rect2) -> Vector2:
 static func name_width(o: ShopNet.Offer) -> int:
 	if o.icon >= 0:
 		return CARD_TEXT_W - PixelIcons.HUD_MENU_SIZE - 2
-	if o.kind == ShopNet.Kind.BUNDLE or o.kind == ShopNet.Kind.BUILD:
+	if o.kind != ShopNet.Kind.RESOURCE:
 		return CARD_TEXT_W - PixelIcons.MENU_SIZE - 2
 	return CARD_TEXT_W
 
@@ -235,20 +312,33 @@ static func arrow_down_rect(view: Vector2) -> Rect2:
 	return Rect2(Vector2(cards_left(view) + row_width() - 12, c.position.y + 1), Vector2(12, 12))
 
 
-## Cel dotyku: przycisk karty (CARD + id oferty) albo Zamknij.
+## Trzy przyciski wyboru surowca ×2 (drewno, kamień, żywność) w miejscu przycisku karty; każdy 28×12.
+static func choice_rect(card: Rect2, res: int) -> Rect2:
+	var b := button_rect(card)
+	return Rect2(b.position + Vector2(res * (CHOICE_W + 1), 0), Vector2(CHOICE_W, BUTTON_H))
+
+
+## Cel dotyku: przycisk karty (CARD + id oferty), wybór surowca ×2 (CHOICE + surowiec) albo Zamknij.
 func target_at(p: Vector2, view: Vector2) -> int:
 	if close_rect(view).has_point(p):
 		return Target.CLOSE
 	if loading or offline:
 		return Target.NONE
+	var list := shown_groups()
 	var shown := visible_groups(view.y)
 	for row in shown:
 		var gi := first + row
-		if gi >= groups.size():
+		if gi >= list.size():
 			break
-		var g := groups[gi]
+		var g := list[gi]
 		for i in g.offers.size():
-			if button_rect(card_rect(view, row, i)).has_point(p):
+			var card := card_rect(view, row, i)
+			if g.offers[i].id == choosing_offer:
+				for res in ShopNet.BOOST_RESOURCES:
+					if choice_rect(card, res).has_point(p):
+						return Target.CHOICE + res
+				continue
+			if button_rect(card).has_point(p):
 				return Target.CARD + g.offers[i].id
 	return Target.NONE
 
@@ -257,13 +347,41 @@ func activate(t: int) -> void:
 	if t == Target.CLOSE:
 		close()
 		return
-	if t < Target.CARD or pending_offer != 0:
+	if pending_offer != 0:
 		return
-	var o := find_offer(groups, t - Target.CARD)
+	if t >= Target.CHOICE and t < Target.CHOICE + ShopNet.BOOST_RESOURCES and choosing_offer != 0:
+		var id := choosing_offer
+		choosing_offer = 0
+		pending_offer = id
+		status = ""
+		queue_redraw()
+		ad_requested.emit(id, t - Target.CHOICE)
+		return
+	if t < Target.CARD:
+		return
+	var o := find_offer(shown_groups(), t - Target.CARD)
+	choosing_offer = 0
 	if o == null:
 		return
 	var now := _now_ms()
 	var st := card_state(o, now, _amounts(), _caps(), pending_offer, _building())
+	if o.ad and st == CardState.READY and ads != null and ads.total_used_up():
+		st = CardState.LIMIT
+	if st == CardState.LIMIT:
+		status = AdNet.error_text("total_limit" if o.used_today < o.daily_limit else "daily_limit")
+		queue_redraw()
+		return
+	if o.ad and st == CardState.READY:
+		if o.kind == ShopNet.Kind.BOOST and o.resource < 0:
+			choosing_offer = o.id
+			status = "Wybierz surowiec"
+			queue_redraw()
+			return
+		pending_offer = o.id
+		status = ""
+		queue_redraw()
+		ad_requested.emit(o.id, -1)
+		return
 	if st == CardState.FULL or st == CardState.NO_BUILD:
 		status = ShopNet.STORAGE_FULL if st == CardState.FULL else ShopNet.NO_BUILD_TEXT
 		queue_redraw()
@@ -278,7 +396,7 @@ func activate(t: int) -> void:
 
 ## Przewinięcie o `steps` grup (dodatnie: w dół listy).
 func scroll(steps: int) -> void:
-	first = clampi(first + steps, 0, max_first(groups.size(), _view().y))
+	first = clampi(first + steps, 0, max_first(shown_groups().size(), _view().y))
 	queue_redraw()
 
 
@@ -338,12 +456,13 @@ func _draw() -> void:
 		PixelFont.draw_centered(self, list, ShopNet.NO_CONNECTION, Palette.ACCENT)
 	elif loading:
 		PixelFont.draw_centered(self, list, LOADING, Palette.INK)
-	elif groups.is_empty():
+	elif shown_groups().is_empty():
 		PixelFont.draw_centered(self, list, EMPTY, Palette.INK)
 	else:
 		_draw_groups(view)
 	if not status.is_empty() and not offline:
-		var col := Palette.VALID if status.begins_with("Odebrano") else Palette.ACCENT
+		var col := Palette.VALID if status.begins_with("Odebrano") else Palette.INK if status == "Wybierz surowiec" \
+				else Palette.ACCENT
 		PixelFont.draw_right(self, close_rect(view).position.x - 4, close_rect(view).position.y + 3,
 				PixelFont._fit(status, int(close_rect(view).position.x) - 8), col)
 	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == Target.CLOSE, false)
@@ -355,18 +474,24 @@ func _draw_groups(view: Vector2) -> void:
 	var caps := _caps()
 	var shown := visible_groups(view.y)
 	var building := _building()
+	var list := shown_groups()
+	var used_up := ads != null and ads.total_used_up()
 	for row in shown:
 		var gi := first + row
-		if gi >= groups.size():
+		if gi >= list.size():
 			break
-		var g := groups[gi]
+		var g := list[gi]
 		for i in g.offers.size():
-			_draw_card(card_rect(view, row, i), g.offers[i], card_state(g.offers[i], now, amounts, caps, pending_offer, building), now)
+			var o := g.offers[i]
+			var st := card_state(o, now, amounts, caps, pending_offer, building)
+			if o.ad and used_up and st == CardState.READY:
+				st = CardState.LIMIT
+			_draw_card(card_rect(view, row, i), o, st, now)
 		PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age, false, -1, g.icon)
 	# strzałki przewijania, gdy są grupy poza widokiem
 	if first > 0:
 		PixelUi.arrow(self, arrow_up_rect(view), Vector2i.UP, Palette.INK)
-	if first < max_first(groups.size(), view.y):
+	if first < max_first(list.size(), view.y):
 		PixelUi.arrow(self, arrow_down_rect(view), Vector2i.DOWN, Palette.INK)
 
 
@@ -378,7 +503,7 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 		# ikona z panelu admina (#673) w prawym górnym rogu zamiast ikony typu
 		PixelIcons.draw_shop(self, shop_icon_pos(r), o.icon)
 	match o.kind:
-		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD:
+		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST:
 			# ikona typu w prawym górnym rogu, nazwa obok niej
 			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)
 			if o.icon < 0 and o.kind == ShopNet.Kind.BUNDLE:
@@ -387,7 +512,7 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 				PixelIcons.draw_menu(self, corner, HOURGLASS_ICON)
 			var top := name_width(o)
 			var lines := ShopNet.bundle_lines(o.bundle, CARD_TEXT_W, top) if o.kind == ShopNet.Kind.BUNDLE \
-					else PackedStringArray([ShopNet.build_text(o.build_minutes)])
+					else PackedStringArray([detail_text(o)])
 			# pakiet w dwóch wierszach zajmuje miejsce nazwy (ikona wozu zostaje)
 			if lines.size() == 2:
 				PixelFont.draw_text(self, name_at, PixelFont._fit(lines[0], top), Palette.THATCH[2])
@@ -398,6 +523,12 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_width(o)), Palette.INK)
 			PixelIcons.draw_resource(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
 			PixelFont.draw_text(self, row + Vector2(PixelIcons.RES_SIZE + 2, 0), "+%d" % o.amount, Palette.THATCH[2])
+	if o.id == choosing_offer:
+		for res in ShopNet.BOOST_RESOURCES:
+			var c := choice_rect(r, res)
+			Hud.paint_button(self, c, "", _pressed == Target.CHOICE + res, false)
+			PixelIcons.draw_resource(self, c.position + ((c.size - Vector2(PixelIcons.RES_SIZE, PixelIcons.RES_SIZE)) / 2.0).floor(), res)
+		return
 	var button := button_rect(r)
 	var label := button_label(state, o, now_ms)
 	var pressed := _pressed == Target.CARD + o.id
@@ -405,6 +536,16 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 		PixelUi.accent_button(self, button, label, PixelUi.theme_age, pressed)
 	else:
 		Hud.paint_button(self, button, label, pressed, true)
+
+
+## Wiersz pod nazwą dla skrócenia i ×2: „-30 min”, „-25% min 15 min”, „×2 Dr 1 h”.
+static func detail_text(o: ShopNet.Offer) -> String:
+	match o.kind:
+		ShopNet.Kind.BUILD_PERCENT:
+			return ShopNet.build_percent_text(o.build_percent, o.build_minutes)
+		ShopNet.Kind.BOOST:
+			return ShopNet.boost_text(o.resource, o.boost_minutes)
+	return ShopNet.build_text(o.build_minutes)
 
 
 func _view() -> Vector2:

@@ -45,7 +45,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Logowanie dzienne | cykl 7 dni, 10–50 dziennie | raz na dobę | propozycja ([[Roadmapa do 1.0]]) |
 | Zadania dzienne i tygodniowe | 3 × 10 dziennie, 50 tygodniowo | dzienne, tygodniowe | propozycja (0.4) |
 | Osiągnięcia | 10–100 | raz | propozycja (0.4) |
-| Reklama z nagrodą | 10 | 3 dziennie | propozycja, obok nagród z [[Model wydania]] |
+| Reklama z nagrodą | ustawia panel admina (sztywna ilość) | limit doby oferty, łącznie 15 reklam | [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]] |
 | Zakup w grze | paczki (niżej) | bez limitu ilości | propozycja |
 
 ## Na co idzie złoto
@@ -98,7 +98,7 @@ Propozycja:
 - Saldo złota trzyma serwer. Propozycja: księga transakcji `gold_ledger` (konto, zmiana ±, źródło, id źródła, czas). Zapis tylko przez funkcje z `service_role`, gracz czyta wyłącznie własne wiersze (RLS), a saldo wynika z sumy. Do decyzji, czy księga zastępuje `private.ruler_gold_left`, czy go zasila.
 - Każdy wydatek złota idzie przez Edge Function albo RPC (np. `gold_spend`) z kluczem idempotencji. Klient nie odejmuje złota sam.
 - Zakupy: Edge Function weryfikuje token zakupu w Google Play Developer API, przyznaje złoto raz na token i obsługuje zwroty z powiadomień Google (Real-time Developer Notifications). Konto serwisowe Google tylko w sekrecie, nigdy w kliencie.
-- Reklamy: `ad_reward` z AdMob SSV i limity w `ad_rewards` (już w planie).
+- Reklamy: `ad_reward` z AdMob SSV, nonce i nagrody w `ad_rewards`, oferty w `shop_offers` z limitem doby [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]].
 - Limity dzienne liczy serwer na swoim zegarze: złoto z PvP, z reklam i skracanie czasu.
 - Analityka bilansu: dzienne sumy źródeł i wydatków złota (agregaty, bez danych osobowych) oraz alarm na konta z nienaturalnym przyrostem złota.
 - Testy pgTAP: właściciel czyta swoje transakcje, obcy gracz nie, klient nic nie zapisuje.
@@ -108,7 +108,7 @@ Propozycja:
 
 - [ ] Jedno saldo złota (z gry i kupione razem) czy dwie waluty? Rekomendacja: jedno saldo, ale łup PvP nie zabiera złota obrońcy.
 - [ ] Złoto z PvP: nagroda generowana przez serwer czy część złota obrońcy? Rekomendacja: generowana.
-- [ ] Wysokość dziennego limitu złota z PvP i z reklam.
+- [ ] Wysokość dziennego limitu złota z PvP. Złoto z reklam ustawia panel admina, z limitem doby oferty i łącznym 15 reklam ([[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]]).
 - [ ] Czy skracanie czasu ma dzienny limit i czy działa na przebudowę Dworu przy przejściu epoki?
 - [ ] Ile ukrytych technologii na epokę i czy da się je odkryć bez złota, np. osiągnięciem?
 - [ ] Jednostki za złoto: osobne jednostki czy warianty istniejących z innym profilem?

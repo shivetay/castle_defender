@@ -2,7 +2,9 @@ class_name ShopNet
 extends RefCounted
 ## Sklep w Targu (#408, ADR 0014): kontrakt katalogu (`public.shop_catalog`, REST RPC) i odbioru (Edge Function
 ## `shop_claim`). Oferty układa właścicielka w panelu admina, więc treść z serwera jest niezaufana: nazwy przechodzą
-## przez znaki fontu, liczby są przycinane do granic z migracji, a grupa ma najwyżej MAX_OFFERS ofert.
+## przez znaki fontu, liczby muszą spełniać dolne granice z migracji, a grupa ma najwyżej MAX_OFFERS ofert.
+## Górnych granic ilości nie ma (#33, ADR 0074): sklep może dać nawet „kosmiczną” ofertę, a klient jej nie przycina.
+## Oferty za reklamę (#33) mają te same pola i dwa rodzaje więcej (AdNet, `public.ad_catalog`).
 ## Oferta ma typ (#577, ADR 0053): jeden surowiec, pakiet („wóz”: kilka surowców naraz) albo skrócenie budowy
 ## zlecenia w toku. Wiersz nieznanego typu jest pomijany, więc nowy typ z serwera nie psuje starszego klienta.
 ## Czas odnowienia liczy serwer: odliczanie bierze różnicę `next_available_at - server_now` z tej samej odpowiedzi,
@@ -10,20 +12,24 @@ extends RefCounted
 
 const CATALOG_PATH := "/rest/v1/rpc/shop_catalog"
 const CLAIM_PATH := "/functions/v1/shop_claim"
-## Granice z migracji `*_shop.sql`: MAX_OFFERS = 3 na grupę, nazwa do 24 znaków, złoto do 100, inne do 2000.
+## Granice z migracji `*_shop.sql`: MAX_OFFERS = 3 na grupę, nazwa do 24 znaków. Ilość do AMOUNT_MAX, bo tyle
+## mieści kolumna `integer` w bazie (bez górnej granicy w CHECK od #33).
 const MAX_OFFERS := 3
 const NAME_MAX := 24
-const GOLD_MAX := 100
-const RES_MAX := 2000
+const AMOUNT_MAX := 2147483647
 ## Najwięcej grup w panelu (zapas na wypadek błędu panelu admina, a nie reguła sklepu).
 const MAX_GROUPS := 20
 ## Pakiet (#577, `*_shop_bundles_speedup.sql`): BUNDLE_MIN_PARTS = 2 surowce większe od 0. Skrócenie budowy:
-## BUILD_MIN = 5 .. BUILD_MAX = 240 minut.
+## od BUILD_MIN = 5 minut. Reklamy (#33, `*_ad_rewards.sql`): skrócenie procentowe PERCENT 1..100 z minimum
+## BUILD_MIN minut, ×2 produkcji od BOOST_MIN = 5 minut na drewno, kamień albo żywność (BOOST_RESOURCES).
 const BUNDLE_MIN_PARTS := 2
 const BUILD_MIN := 5
-const BUILD_MAX := 240
+const BOOST_MIN := 5
+const BOOST_RESOURCES := 3
 const BUNDLE_NAME := "Wóz z zapasami"
 const BUILD_NAME := "Skrócenie budowy"
+const BUILD_PERCENT_NAME := "Przyspieszenie budowy"
+const BOOST_NAME := "Podwójne zbiory"
 const NO_BUILD_TEXT := "Nic się nie buduje"
 ## Odnowienie najdłużej 30 dni (COOLDOWN_MAX = 43200 minut).
 const MAX_WAIT_MS := 43200 * 60 * 1000
@@ -42,8 +48,8 @@ const ERROR_TEXT := {
 }
 
 
-## Typ oferty jak `shop_offers.kind` w bazie.
-enum Kind { RESOURCE, BUNDLE, BUILD }
+## Typ oferty jak `shop_offers.kind` w bazie. BUILD_PERCENT i BOOST są tylko za reklamę (#33).
+enum Kind { RESOURCE, BUNDLE, BUILD, BUILD_PERCENT, BOOST }
 
 
 class Offer:
@@ -57,8 +63,16 @@ class Offer:
 	var amount := 0
 	## Ilości w kolejności EconomyConfig.Res (tylko Kind.BUNDLE)
 	var bundle: Array[int] = []
-	## Minuty skrócenia budowy (tylko Kind.BUILD)
+	## Minuty skrócenia budowy (Kind.BUILD) albo najmniejsze skrócenie (Kind.BUILD_PERCENT)
 	var build_minutes := 0
+	## Procent pozostałego czasu zlecenia w toku (tylko Kind.BUILD_PERCENT)
+	var build_percent := 0
+	## Długość okna ×2 w minutach (tylko Kind.BOOST); `resource` -1: surowiec wybiera gracz.
+	var boost_minutes := 0
+	## Oferta za reklamę (#33): limit doby i licznik dzisiejszych odbiorów zamiast odnowienia.
+	var ad := false
+	var daily_limit := 0
+	var used_today := 0
 	## Chwila (ms na zegarze `now_ms` z parse_catalog), od której oferta znowu jest do odbioru; 0: teraz.
 	var ready_at_ms := 0
 	## Ikona z panelu admina (indeks PixelIcons.SHOP_ICONS, #673); -1: ikona domyślna typu.
@@ -135,9 +149,10 @@ static func icon_from(v: Variant) -> int:
 	return PixelIcons.shop_icon_index(v as String) if v is String else -1
 
 
-## Pola nagrody z wiersza katalogu albo odpowiedzi odbioru (typ, surowiec i ilość, pakiet, minuty), przycięte do
-## granic z migracji. False: zły typ albo pola.
-static func _reward_into(o: Offer, r: Dictionary) -> bool:
+## Pola nagrody z wiersza katalogu albo odpowiedzi odbioru (typ, surowiec i ilość, pakiet, minuty, procent, okno ×2)
+## z dolnymi granicami z migracji. Rodzaje BUILD_PERCENT i BOOST przechodzą tylko z `ad` (oferta za reklamę).
+## False: zły typ albo pola.
+static func _reward_into(o: Offer, r: Dictionary, ad: bool = false) -> bool:
 	o.kind = _int(r.get("kind"), Kind.RESOURCE)
 	match o.kind:
 		Kind.RESOURCE:
@@ -146,21 +161,26 @@ static func _reward_into(o: Offer, r: Dictionary) -> bool:
 			if res < 0 or res >= EconomyConfig.count() or amount <= 0:
 				return false
 			o.resource = res
-			o.amount = mini(amount, _max_amount(res))
+			o.amount = mini(amount, AMOUNT_MAX)
 			return true
 		Kind.BUNDLE:
 			o.bundle = bundle_from(r.get("bundle"))
 			return not o.bundle.is_empty()
 		Kind.BUILD:
-			var minutes := _int(r.get("build_minutes"), 0)
-			if minutes < BUILD_MIN:
-				return false
-			o.build_minutes = mini(minutes, BUILD_MAX)
-			return true
+			o.build_minutes = _int(r.get("build_minutes"), 0)
+			return o.build_minutes >= BUILD_MIN
+		Kind.BUILD_PERCENT:
+			o.build_minutes = _int(r.get("build_minutes"), 0)
+			o.build_percent = _int(r.get("build_percent"), 0)
+			return ad and o.build_minutes >= BUILD_MIN and o.build_percent >= 1 and o.build_percent <= 100
+		Kind.BOOST:
+			o.boost_minutes = _int(r.get("boost_minutes"), 0)
+			o.resource = _int(r.get("resource"), -1)
+			return ad and o.boost_minutes >= BOOST_MIN and o.resource >= -1 and o.resource < BOOST_RESOURCES
 	return false
 
 
-## Ilości pakietu (4, przycięte do granic) albo pusta tablica, gdy pakiet jest zły albo ma mniej niż
+## Ilości pakietu (4, każda 0..AMOUNT_MAX) albo pusta tablica, gdy pakiet jest zły albo ma mniej niż
 ## BUNDLE_MIN_PARTS surowców.
 static func bundle_from(v: Variant) -> Array[int]:
 	var out: Array[int] = []
@@ -168,7 +188,7 @@ static func bundle_from(v: Variant) -> Array[int]:
 		return out
 	var parts := 0
 	for i in EconomyConfig.count():
-		var n := clampi(_int((v as Array)[i], -1), -1, _max_amount(i))
+		var n := clampi(_int((v as Array)[i], -1), -1, AMOUNT_MAX)
 		if n < 0:
 			out.clear()
 			return out
@@ -180,10 +200,6 @@ static func bundle_from(v: Variant) -> Array[int]:
 	return out
 
 
-static func _max_amount(res: int) -> int:
-	return GOLD_MAX if res == EconomyConfig.Res.GOLD else RES_MAX
-
-
 ## Nazwa oferty, gdy panel admina jej nie podał (albo została pusta po czyszczeniu).
 static func default_name(o: Offer) -> String:
 	match o.kind:
@@ -191,6 +207,10 @@ static func default_name(o: Offer) -> String:
 			return BUNDLE_NAME
 		Kind.BUILD:
 			return BUILD_NAME
+		Kind.BUILD_PERCENT:
+			return BUILD_PERCENT_NAME
+		Kind.BOOST:
+			return BOOST_NAME
 	return EconomyConfig.NAMES[o.resource]
 
 
@@ -234,6 +254,17 @@ static func build_text(minutes: int) -> String:
 	return "-" + countdown(minutes * 60000)
 
 
+## Skrócenie procentowe na karcie: „-25% min 15 min”.
+static func build_percent_text(percent: int, minutes: int) -> String:
+	return "-%d%% min %s" % [percent, countdown(minutes * 60000)]
+
+
+## Okno ×2 na karcie: „×2 Dr 1 h”, a bez surowca (wybór gracza) „×2 na 1 h”.
+static func boost_text(resource: int, minutes: int) -> String:
+	var what := EconomyConfig.SHORT_NAMES[resource] if resource >= 0 and resource < BOOST_RESOURCES else "na"
+	return "×2 %s %s" % [what, countdown(minutes * 60000)]
+
+
 ## Nagroda odbioru dla gracza: „+300 Dr +200 Ka”, „-30 min budowy”.
 static func reward_text(claim: Dictionary) -> String:
 	match int(claim.get("kind", Kind.RESOURCE)):
@@ -244,8 +275,10 @@ static func reward_text(claim: Dictionary) -> String:
 				if bundle[i] > 0:
 					parts.append("+%d %s" % [bundle[i], EconomyConfig.SHORT_NAMES[i]])
 			return " ".join(parts)
-		Kind.BUILD:
+		Kind.BUILD, Kind.BUILD_PERCENT:
 			return build_text(int(claim.get("build_minutes", 0))) + " budowy"
+		Kind.BOOST:
+			return boost_text(clampi(int(claim.get("resource", 0)), 0, BOOST_RESOURCES - 1), int(claim.get("boost_minutes", 0)))
 	return "+%d %s" % [int(claim.get("amount", 0)), EconomyConfig.SHORT_NAMES[clampi(int(claim.get("resource", 0)), 0, 3)]]
 
 

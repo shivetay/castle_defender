@@ -1,7 +1,7 @@
 name: Wtyczka Android
 
-# Wtyczki Androida DunholdPush (#30, ADR 0012) i DunholdGoogle (#292, ADR 0032): sama kompilacja
-# Kotlina do AAR, bez sekretów.
+# Wtyczki Androida DunholdPush (#30, ADR 0012), DunholdGoogle (#292, ADR 0032) i DunholdAds (#33, ADR 0074):
+# sama kompilacja Kotlina do AAR, bez sekretów.
 # Tylko przy zmianach w kodzie wtyczki albo w skrypcie budowy. Pełny eksport APK z wtyczką
 # robi release.yml z tagu wydania albo ręcznie.
 on:
@@ -10,15 +10,19 @@ on:
     paths:
       - "tools/android/push_plugin/**"
       - "tools/android/google_plugin/**"
+      - "tools/android/ads_plugin/**"
       - ".github/scripts/build_push_plugin.sh"
       - ".github/scripts/build_google_plugin.sh"
+      - ".github/scripts/build_ads_plugin.sh"
       - ".github/workflows/push-plugin.yml"
   pull_request:
     paths:
       - "tools/android/push_plugin/**"
       - "tools/android/google_plugin/**"
+      - "tools/android/ads_plugin/**"
       - ".github/scripts/build_push_plugin.sh"
       - ".github/scripts/build_google_plugin.sh"
+      - ".github/scripts/build_ads_plugin.sh"
       - ".github/workflows/push-plugin.yml"
   workflow_dispatch:
 
@@ -51,3 +55,6 @@ jobs:
 
       - name: Budowa AAR logowania Google
         run: bash .github/scripts/build_google_plugin.sh
+
+      - name: Budowa AAR reklam
+        run: bash .github/scripts/build_ads_plugin.sh

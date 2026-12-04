@@ -203,6 +203,14 @@ const MAIL_REWARD_PREFIX := "Z poczty: "
 ## Serwer przyjął odbiór oferty: najbliższy łup z zapisu zamku to nagroda ze sklepu (komunikat).
 var _shop_reward_due := false
 const SHOP_REWARD_PREFIX := "Ze sklepu: "
+## Reklamy z nagrodą (#33, ADR 0074): przebieg reklamy, ostatni katalog ofert za reklamę (null: jeszcze nieznany),
+## zaległe pobrania (katalog, okna ×2) do najbliższej wolnej chwili kanału reklam i komunikat łupu za reklamę.
+var rewarded: RewardedAds
+var _ad_catalog: AdNet.Catalog
+var _ads_catalog_due := false
+var _boosts_due := false
+var _ad_reward_due := false
+const AD_REWARD_PREFIX := "Za reklamę: "
 ## Porzucony atak na gracza (#240): start na serwerze liczy się jak atak na ten zamek przez dobę.
 const ABANDONED_MESSAGE := "Atak porzucony: ten zamek znowu po dobie"
 ## Początek komunikatu o łupie z serwera i jego wersja dla nagrody za falę PvE (#288).
@@ -471,6 +479,7 @@ func _ready() -> void:
 	queue_panel.build_requested.connect(_on_build_panel_opened)
 	queue_panel.army_requested.connect(_on_army_opened.bind(0))
 	queue_panel.buy_slot_requested.connect(_on_queue_buy_slot)
+	queue_panel.ad_requested.connect(_on_ad_requested.bind(-1))
 	queue_panel.message.connect(func(text: String) -> void: hud.message = text)
 
 	research_panel = ResearchPanel.new()
@@ -527,6 +536,7 @@ func _ready() -> void:
 	layer.add_child(shop_panel)
 	shop_panel.closed.connect(_on_overlay_closed)
 	shop_panel.claim_requested.connect(_on_shop_claim)
+	shop_panel.ad_requested.connect(_on_ad_requested)
 	hud.shop_pressed.connect(_on_shop_pressed)
 	info_popup = InfoPopup.new()
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
@@ -602,6 +612,7 @@ func _ready() -> void:
 	net.castle_reset_done.connect(_on_castle_reset_done)
 	net.bug_report_sent.connect(settings_panel.show_bug_result)
 	add_child(net)
+	_add_rewarded()
 	_add_push()
 	_add_google()
 	_add_sync_loader()
@@ -685,6 +696,7 @@ func _ensure_market() -> void:
 
 func _process(_delta: float) -> void:
 	_tick()
+	_pump_ads()
 	# mieszkańcy i straż schodzą z widoku na czas bitwy na własnym zamku; flagi znikają ze zburzonych budynków
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
@@ -923,6 +935,9 @@ func _on_net_state(st: int) -> void:
 		_load_defenses()
 		_resume_finish()
 		_push_sync()
+		# okna ×2 (#33) mogły przyjść z reklamy, której wyniku telefon nie doczekał
+		_boosts_due = _ads_visible() or not economy.boosts.is_empty()
+		_ads_catalog_due = _ads_visible()
 
 
 ## Pyta serwer o obrony z czasu, w którym ruiny mogą jeszcze stać (#99), i o historię obron (#328),
@@ -2679,8 +2694,11 @@ func _on_loot_applied(delta: Array[int]) -> void:
 		text = SHOP_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
 	elif _mail_reward_due and text.begins_with(LOOT_PREFIX):
 		text = MAIL_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
+	elif _ad_reward_due and text.begins_with(LOOT_PREFIX):
+		text = AD_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
 	_wave_reward_due = false
 	_shop_reward_due = false
+	_ad_reward_due = false
 	_mail_reward_due = false
 	if not text.is_empty():
 		hud.message = text
@@ -2971,6 +2989,8 @@ func _on_queue_opened() -> void:
 	_cursor = Rect2i()
 	hud.overlay = true
 	queue_panel.now_ms = _now_ms()
+	_refresh_queue_ad()
+	_ads_catalog_due = _ads_visible()
 	queue_panel.open()
 	hud.message = "Budowa i szkolenie"
 	queue_redraw()
@@ -3107,8 +3127,11 @@ func _on_train_requested(unit: int, squad_id: int) -> void:
 ## Okienko surowca z górnego paska: zapas, produkcja z rozbiciem i jak zdobyć więcej.
 func _on_resource_info(res: int) -> void:
 	_tick()
-	info_popup.open(EconomyConfig.NAMES[res], InfoText.resource(res, grid, research, economy.amounts,
-			recruitment.army_upkeep()))
+	var lines := InfoText.resource(res, grid, research, economy.amounts, recruitment.army_upkeep())
+	var boost_left := economy.boost_end_ms(res, economy.last_update_ms) - economy.last_update_ms
+	if boost_left > 0:
+		lines.append("Podwójne zbiory: jeszcze %s" % ShopNet.countdown(boost_left))
+	info_popup.open(EconomyConfig.NAMES[res], lines)
 
 
 ## Okienko limitu armii z ekranu Wojsko: skąd bierze się limit i jak go podnieść.
@@ -3571,6 +3594,9 @@ func _on_shop_pressed() -> void:
 	shop_panel.open(economy, queue)
 	if net == null or not net.load_shop():
 		shop_panel.show_offline()
+	elif _ads_visible():
+		shop_panel.set_ads(_ad_catalog, _ad_catalog != null)
+		_ads_catalog_due = true
 	hud.message = "Targ: darmowe oferty"
 
 
@@ -3597,6 +3623,109 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 		_tick()  # ukończenie budowy nadpisuje komunikat
 	else:
 		_shop_reward_due = true
+	_save()
+	if net != null:
+		net.flush()
+
+
+# --- Reklamy z nagrodą (#33, ADR 0074) --------------------------------------------------------------
+
+func _add_rewarded() -> void:
+	rewarded = RewardedAds.new()
+	add_child(rewarded)
+	rewarded.setup(net)
+	rewarded.finished.connect(_on_ad_finished)
+	settings_panel.ad_privacy_available = rewarded.available()
+	settings_panel.ad_privacy_requested.connect(_on_ad_privacy_requested)
+	net.ads_loaded.connect(_on_ads_loaded)
+	net.boosts_loaded.connect(_on_boosts_loaded)
+
+
+## Zgody na reklamy z Ustawień: formularz Google UMP (wtyczka); w trakcie reklamy tylko komunikat.
+func _on_ad_privacy_requested() -> void:
+	if not rewarded.show_privacy_options():
+		hud.message = "Poczekaj na koniec reklamy"
+
+
+## Czy gra pokazuje reklamy: flaga `ads` z panelu admina i wtyczka z eksportu (telefon z Androidem).
+func _ads_visible() -> bool:
+	return net != null and rewarded != null and net.is_feature_active(AdNet.FLAG) and rewarded.available()
+
+
+## Zaległe pobrania reklam (okna ×2, katalog) po jednym, gdy kanał reklam jest wolny i reklama nie trwa.
+func _pump_ads() -> void:
+	if net == null or rewarded == null or rewarded.busy() or net.is_ads_pending() or not net.is_online():
+		return
+	if _boosts_due:
+		_boosts_due = not net.load_boosts()
+	elif _ads_catalog_due:
+		_ads_catalog_due = not net.load_ads()
+
+
+func _on_ads_loaded(catalog: AdNet.Catalog, ok: bool) -> void:
+	if ok:
+		_ad_catalog = catalog
+	if shop_panel.visible and _ads_visible():
+		shop_panel.set_ads(_ad_catalog, _ad_catalog != null)
+	_refresh_queue_ad()
+
+
+## Okna ×2 z serwera: produkcja do teraz po starych oknach, dalej po nowych.
+func _on_boosts_loaded(boosts: Array[PackedInt64Array], ok: bool) -> void:
+	if not ok:
+		return
+	_tick()
+	economy.set_boosts(boosts)
+	_save()
+
+
+## Przycisk Reklama w Kolejce: oferta skrócenia z wolnym limitem, gdy reklamy są widoczne.
+func _refresh_queue_ad() -> void:
+	queue_panel.ad_offer = _ad_catalog.speedup_offer() if _ad_catalog != null and _ads_visible() else null
+	queue_panel.ad_busy = rewarded != null and rewarded.busy()
+
+
+## Gracz chce obejrzeć reklamę za ofertę `offer_id` (`resource`: surowiec ×2 albo -1).
+func _on_ad_requested(offer_id: int, resource: int) -> void:
+	if rewarded == null or not rewarded.watch(offer_id, resource):
+		_on_ad_finished(offer_id, {}, "too_many_pending")
+		return
+	if rewarded.busy():
+		hud.message = "Reklama..."
+
+
+## Wynik reklamy z serwera: nagrodę gra pokazuje i stosuje dopiero po potwierdzeniu SSV. Surowce przychodzą
+## z najbliższym zapisem zamku (`loot_applied`), skrócenie budowy gra stosuje od razu do zlecenia w toku (serwer
+## dolicza te minuty do czasu budowy przez `castle_build_bonus`), a okno ×2 przychodzi z `castle_boosts`.
+func _on_ad_finished(offer_id: int, claim: Dictionary, error: String) -> void:
+	queue_panel.ad_busy = false
+	if not error.is_empty():
+		if shop_panel.visible:
+			shop_panel.ad_failed(error)
+		hud.message = AdNet.error_text(error)
+		_ads_catalog_due = _ads_visible()
+		return
+	_tick()
+	if _ad_catalog != null:
+		_ad_catalog.note_granted(offer_id)
+	if shop_panel.visible:
+		shop_panel.ad_done(claim)
+	_refresh_queue_ad()
+	match int(claim.get("kind", -1)):
+		ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT:
+			queue.speed_up(int(claim.get("build_minutes", 0)) * 60000, _now_ms())
+			hud.message = AD_REWARD_PREFIX + ShopNet.reward_text(claim)
+			_tick()  # ukończenie budowy nadpisuje komunikat
+		ShopNet.Kind.BOOST:
+			_boosts_due = true
+			hud.message = AD_REWARD_PREFIX + ShopNet.reward_text(claim)
+		ShopNet.Kind.RESOURCE, ShopNet.Kind.BUNDLE:
+			_ad_reward_due = true
+			hud.message = "Nagroda za reklamę przyznana"
+		_:
+			# serwer przyznał nagrodę, ale bez czytelnej kopii: stan i tak przyjdzie z serwera
+			_boosts_due = true
+			hud.message = "Nagroda za reklamę przyznana"
 	_save()
 	if net != null:
 		net.flush()

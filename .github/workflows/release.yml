@@ -79,6 +79,14 @@ jobs:
       - name: Wtyczka logowania Google (AAR)
         run: bash .github/scripts/build_google_plugin.sh
 
+      # Reklamy z nagrodą (#33, ADR 0074): AAR i config/admob.cfg ze zmiennych repozytorium (bez nich testowe id
+      # Google, czyli reklamy bez nagród). Urządzenie testowe dodaj w konsoli AdMob, zanim zainstalujesz APK.
+      - name: Wtyczka reklam (AAR)
+        env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_REWARDED_UNIT: ${{ vars.ADMOB_REWARDED_UNIT }}
+        run: bash .github/scripts/build_ads_plugin.sh
+
       - name: Eksport APK
         run: |
           VERSION=$(python3 tools/version.py current)
@@ -247,6 +255,14 @@ jobs:
       - name: Wtyczka logowania Google (AAR)
         if: steps.keys.outputs.ok == 'true'
         run: bash .github/scripts/build_google_plugin.sh
+
+      # Reklamy z nagrodą (#33, ADR 0074): identyfikatory AdMob ze zmiennych repozytorium.
+      - name: Wtyczka reklam (AAR)
+        if: steps.keys.outputs.ok == 'true'
+        env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_REWARDED_UNIT: ${{ vars.ADMOB_REWARDED_UNIT }}
+        run: bash .github/scripts/build_ads_plugin.sh
 
       - name: Eksport AAB
         if: steps.keys.outputs.ok == 'true'
