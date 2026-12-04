@@ -36,7 +36,7 @@ static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTe
 		ci.draw_texture(tex, Vector2(draw_origin(grid, id)))
 
 
-## Poziom, z którym budynek `id` się rysuje. Tablica (#707, ADR 0084) stoi zawsze na poziomie 1, ale wygląda jak
+## Poziom, z którym budynek `id` się rysuje. Tablica (#707, ADR 0085) stoi zawsze na poziomie 1, ale wygląda jak
 ## w epoce zamku (pierwszy poziom epoki Dworu); reszta rysuje się na swoim poziomie.
 static func display_level(grid: BuildGrid, id: int) -> int:
 	if grid.kinds[id] == BuildingTypes.Kind.NOTICE_BOARD and grid.levels[id] > 0:

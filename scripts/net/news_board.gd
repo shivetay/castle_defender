@@ -1,6 +1,6 @@
 class_name NewsBoard
 extends RefCounted
-## Wieści na Tablicy (#707, ADR 0084): krótkie wpisy dla wszystkich graczy (co nowego w grze). Dziś są w kodzie
+## Wieści na Tablicy (#707, ADR 0085): krótkie wpisy dla wszystkich graczy (co nowego w grze). Dziś są w kodzie
 ## (ENTRIES, dopisywane przy wydaniu z notki dla graczy, #450), docelowo przyjdą z panelu admina (#761), więc gra
 ## czyta je przez parse() z granicami i znakami fontu jak poczta (MailNet). Najwyższe obejrzane id leży w
 ## `user://news.json`, osobno od zapisu zamku: nie jedzie na serwer, a „Zacznij od nowa” go nie kasuje. Herold przy

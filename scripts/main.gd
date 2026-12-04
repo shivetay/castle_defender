@@ -198,12 +198,14 @@ var target_refresh := TargetRefresh.new()
 ## Doktryna zamku z S5 (#107, ADR 0047); jej numer ma też siatka (grid.doctrine) dla bitwy w obronie.
 var doctrine := CastleDoctrine.new()
 var generals_panel: GeneralsPanel
+## Statystyki zamku z karty Dworu (#564).
+var stats_panel: StatsPanel
 var ruler_panel: RulerPanel
 ## Sklep w Targu (#408).
 var shop_panel: ShopPanel
 ## Poczta władcy (#411) z panelu władcy; ostatnia skrzynka z serwera (do zwoju przy portrecie).
 var mail_panel: MailPanel
-## Tablica (#707, ADR 0084): Wieści; najwyższe obejrzane id z NewsBoard.PATH (herold, gdy jest nowsza).
+## Tablica (#707, ADR 0085): Wieści; najwyższe obejrzane id z NewsBoard.PATH (herold, gdy jest nowsza).
 var news_panel: NewsPanel
 var _news_seen := 0
 var _mail: Array[MailNet.Message] = []
@@ -530,6 +532,12 @@ func _ready() -> void:
 	generals_panel.recruit_requested.connect(_on_general_recruit)
 	generals_panel.promote_requested.connect(_on_general_promote)
 	generals_panel.perk_requested.connect(_on_general_perk)
+	stats_panel = StatsPanel.new()
+	stats_panel.visible = false
+	layer.add_child(stats_panel)
+	stats_panel.closed.connect(_on_overlay_closed)
+	stats_panel.refresh_requested.connect(_refresh_stats)
+	hud.stats_pressed.connect(_on_stats_opened)
 	settings_panel = SettingsPanel.new()
 	settings_panel.visible = false
 	layer.add_child(settings_panel)
@@ -1218,9 +1226,11 @@ func _on_tapped(world_pos: Vector2) -> void:
 		if _try_select_gap(world_pos):
 			return
 		if id != 0 and grid.kinds[id] == BuildingTypes.Kind.NOTICE_BOARD and not queue.has_order(id):
-			_open_news()
+			_open_news()  # Tablica tylko otwiera Wieści (#707): bez karty pośrodku
 			return
-		if id != 0:
+		if id != 0 and grid.kinds[id] == BuildingTypes.Kind.MARKET:
+			_on_shop_pressed()  # Targ tylko otwiera sklep (#174): bez karty pośrodku
+		elif id != 0:
 			_select(id)
 		elif _selected_id != 0:
 			_deselect()
@@ -3209,6 +3219,24 @@ func _on_generals_opened() -> void:
 	generals_panel.open(generals, grid.age())
 	hud.message = "Złoto: %d" % economy.amounts[EconomyConfig.Res.GOLD]
 	queue_redraw()
+
+
+## Statystyki z karty Dworu (#564): stan naliczony do teraz (_tick), potem co sekundę (refresh_requested).
+func _on_stats_opened() -> void:
+	_tick()
+	_selected_id = 0
+	hud.hide_card()
+	_cursor = Rect2i()
+	hud.overlay = true
+	stats_panel.open()
+	_refresh_stats()
+	hud.message = StatsPanel.MESSAGE
+	queue_redraw()
+
+
+func _refresh_stats() -> void:
+	stats_panel.set_rows(StatsPanel.build(grid, research, economy, goods, recruitment, defense, generals, queue,
+			_now_ms()))
 
 
 func _on_general_recruit(kind: int) -> void:

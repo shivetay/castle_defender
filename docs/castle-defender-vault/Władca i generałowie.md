@@ -41,7 +41,7 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 
 - Z panelu władcy otwiera się poczta: jednokierunkowe wiadomości i nagrody od twórców ([[ADR/0025-poczta-wladcy|ADR 0025]], #411). Gracz czyta i odbiera, nie odpisuje. Mały zwój przy portrecie oznacza nowe wiadomości albo nagrody do odebrania.
 - Nagrodę (pakiet surowców) odbiera serwer w całości albo wcale (pełny magazyn). Wiadomości wygasają po 30 dniach. Poczta działa tylko online.
-- Tablica przy Dworze nie otwiera poczty: ma tylko Wieści dla wszystkich graczy ([[ADR/0084-tablica-i-wiesci|ADR 0084]], #707).
+- Tablica przy Dworze nie otwiera poczty: ma tylko Wieści dla wszystkich graczy ([[ADR/0085-tablica-i-wiesci|ADR 0085]], #707).
 
 ## Generałowie
 

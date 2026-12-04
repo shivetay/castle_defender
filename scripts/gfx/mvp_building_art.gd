@@ -315,7 +315,7 @@ static func draw_market(img: Image, accent: Color = Palette.ACCENT) -> void:
 	PixelCanvas.pennant(img, Vector2i(27, 17), accent)
 
 
-## Tablica (2×2, #707, ADR 0084) frontem na południe: deska ogłoszeń na dwóch słupkach pod daszkiem, z przypiętymi
+## Tablica (2×2, #707, ADR 0085) frontem na południe: deska ogłoszeń na dwóch słupkach pod daszkiem, z przypiętymi
 ## kartkami. Epoka zamku (`age`, 0–3) zmienia daszek (strzecha, gont, dachówka, łupek) i podstawę: w epoce I słupki
 ## wbite w ziemię, od epoki II kamienny cokół. Bez kolorów proporców (BuildingTextures.find_flags), więc nic nie łopocze.
 static func draw_notice_board(img: Image, age: int = 0) -> void:

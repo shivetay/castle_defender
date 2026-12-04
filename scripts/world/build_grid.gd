@@ -452,7 +452,7 @@ func notice_board_id() -> int:
 	return 0
 
 
-## Miejsce na Tablicę (#707, ADR 0084): jak market_spot, ale 2×2. Najbliższy wolny prostokąt wokół Dworu
+## Miejsce na Tablicę (#707, ADR 0085): jak market_spot, ale 2×2. Najbliższy wolny prostokąt wokół Dworu
 ## (albo środka mapy) z kratką wolnego pola dookoła, a gdy takiego nie ma, najbliższy wolny bez odstępu.
 ## Ta sama kolejność pierścieni w nowej grze i w starym zapisie, więc ten sam zamek dostaje to samo miejsce.
 func notice_board_spot(max_ring: int) -> Rect2i:

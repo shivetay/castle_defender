@@ -1,4 +1,4 @@
-# ADR 0084: Tablica przy Dworze i Wieści z heroldem
+# ADR 0085: Tablica przy Dworze i Wieści z heroldem
 
 - **Status:** przyjęty
 - **Data:** 2026-12-04

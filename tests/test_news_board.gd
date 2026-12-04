@@ -1,5 +1,5 @@
 extends TestCase
-## Wieści na Tablicy (#707, ADR 0084): wpisy z danych (dziś w kodzie, docelowo z panelu admina, #761) przechodzą
+## Wieści na Tablicy (#707, ADR 0085): wpisy z danych (dziś w kodzie, docelowo z panelu admina, #761) przechodzą
 ## przez parser z granicami jak poczta; obejrzane id leży w osobnym pliku; herold czyta, gdy jest wieść nowsza od
 ## obejrzanej. Panel ma zakładkę Wieści, listę z datą, treść po dotknięciu i Wróć.
 

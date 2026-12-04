@@ -37,7 +37,7 @@ var textures: BuildingTextures
 var life := true
 ## Stan zniszczeń budynków (id → BuildingTypes.State), żeby zburzony budynek nie łopotał flagą.
 var states: Dictionary = {}
-## Herold przy Tablicy (#707, ADR 0084): main włącza go, gdy jest wieść nowsza od obejrzanej (NewsBoard.has_news).
+## Herold przy Tablicy (#707, ADR 0085): main włącza go, gdy jest wieść nowsza od obejrzanej (NewsBoard.has_news).
 var herald := false
 
 ## Kratki wody w kubełkach po fazie błysku (hash2 % GLINT_CYCLE): w danym tyknięciu błyszczą tylko

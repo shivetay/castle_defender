@@ -1,4 +1,4 @@
--- #707: Tablica (NOTICE_BOARD = 45, ADR 0084), budynek Wieści. Stoi od startu przy Dworze jak Targ, jedna na zamek, bez
+-- #707: Tablica (NOTICE_BOARD = 45, ADR 0085), budynek Wieści. Stoi od startu przy Dworze jak Targ, jedna na zamek, bez
 -- poziomów, bez rozbiórki i przenoszenia, bez produkcji i bez kosztu. W bitwie jest przeszkodą bez wytrzymałości (nie cel),
 -- więc wydanie z Tablicą dostaje nowy `sim_version` (ADR 0008).
 --

@@ -1,6 +1,6 @@
 class_name NewsPanel
 extends Node2D
-## Tablica (#707, ADR 0084): modal po dotknięciu Tablicy, na przyciemnionym zamku. Panel w ramce epoki z tytułem
+## Tablica (#707, ADR 0085): modal po dotknięciu Tablicy, na przyciemnionym zamku. Panel w ramce epoki z tytułem
 ## na wstędze i zakładkami nad panelem; na razie jedna zakładka, Wieści (Tab), żeby kolejne doszły bez przebudowy.
 ## Lista: wiersz w ramce z tytułem i datą, najnowsza wieść na górze, przewijana przeciągnięciem albo strzałkami.
 ## Dotknięcie wiersza pokazuje treść, Wróć wraca do listy, a z listy zamyka panel. Otwarcie Wieści oznacza wszystkie

@@ -62,7 +62,7 @@ enum Kind {
 	## Prochownia (#616, G10, ADR 0077): proch z węgla drzewnego i kamienia; kamienny wytwórca epoki IV, od poziomu 16.
 	## Zniszczona w bitwie wybucha raz (BattleConfig.POWDER_BLAST_DAMAGE w sąsiadów obu stron).
 	POWDER_HOUSE,
-	## Tablica (#707, ADR 0084): stoi od startu przy Dworze jak Targ, jedna, bez poziomów, rozbiórki i przenoszenia.
+	## Tablica (#707, ADR 0085): stoi od startu przy Dworze jak Targ, jedna, bez poziomów, rozbiórki i przenoszenia.
 	## Otwiera Wieści; w bitwie jest przeszkodą, nie celem (Battle).
 	NOTICE_BOARD,
 }

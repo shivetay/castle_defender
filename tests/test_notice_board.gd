@@ -1,5 +1,5 @@
 extends TestCase
-## Tablica (#707, ADR 0084): stoi od startu przy Dworze (nowa gra i stary zapis, to samo miejsce), jedna, bez
+## Tablica (#707, ADR 0085): stoi od startu przy Dworze (nowa gra i stary zapis, to samo miejsce), jedna, bez
 ## poziomów, bez rozbiórki i bez paska budowy; bez miejsca czeka na zwolnienie 2×2. W bitwie jest przeszkodą jak
 ## Targ: nikt nie wchodzi na jej kratki, nie jest budynkiem bitwy, a bitwa z Tablicą jest deterministyczna.
 

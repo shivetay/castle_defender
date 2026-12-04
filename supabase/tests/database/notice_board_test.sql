@@ -1,4 +1,4 @@
--- Testy Tablicy (#707, ADR 0084, migracja `*_notice_board.sql`), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy Tablicy (#707, ADR 0085, migracja `*_notice_board.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: Tablica (rodzaj 45) jest najwyżej jedna, tylko na poziomie 1, nic nie kosztuje i stoi od razu;
 -- gracz nie przeniesie ani nie usunie Tablicy z zapisu (notice_board_moved), chyba że zaczyna od nowa (same budynki
 -- startu, z Targiem i Tablicą); Targ dalej daje market_moved; stary zamek bez Tablicy może ją dostać;

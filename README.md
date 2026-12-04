@@ -36,6 +36,12 @@ Fosa sucha, Kopiec, Pole i spichlerz, Studnia, Kamieniołom i Wieża sygnałowa,
 mieszkańcy, straż na murach, łopoczące proporce i pora dnia. Stan i kolejne kroki są
 w sekcji „Następny etap”.
 
+- Statystyki Dworu (#564, `scripts/ui/stats_panel.gd`, `StatsPanel`): na karcie Dworu wąski przycisk z ikoną
+  wykresu (nazwa w dymku) otwiera panel z zakładkami Gospodarka (zapas, pojemność i produkcja netto na godzinę
+  z utrzymaniem armii, oknami ×2 i bilansem wytwórców), Zbrojownia (towary z wytwórcą albo w zapasie, tempo netto,
+  „brak: …”, gdy każdy przepis towaru stoi bez wejścia) i Wojsko (żołnierze i limit, utrzymanie, siła armii
+  i obrony z przyrostem po kolejce szkolenia i budowy umocnień, morale załogi na start obrony z rozbiciem na źródła,
+  jednostki). Stan liczy się do bieżącej chwili przy otwarciu i co sekundę, bez sieci i bez nowych pól w zapisie.
 - Generałowie (#31, etap 11 #133, `scripts/world/generals.gd`, `Generals`): Wódz drużyny, Łowczy i Budowniczy
   kopców, wszyscy od epoki I, najwyżej 3, każdy innego rodzaju. Werbuje się ich za złoto w Dworze (karta Dworu →
   Generał.), doświadczenie dostają z bitew (20 PD, za wygraną +20), a kolejny poziom (2 i 3) zdobywają
@@ -1021,7 +1027,7 @@ w sekcji „Następny etap”.
   (Edge Function `shop_claim`, migracje `market` i `shop`), nagroda przychodzi z najbliższym zapisem zamku.
   Kolejność wdrożenia: poprawka panelu admina (bez `updated_by`), migracje `market` i `shop`, funkcja
   `shop_claim`, podniesienie `min_code`, dopiero potem klient.
-- **Tablica i Wieści** (#707, ADR 0084): Tablica (2×2) stoi od startu przy Dworze, po Targu, jedna, bez poziomów,
+- **Tablica i Wieści** (#707, ADR 0085): Tablica (2×2) stoi od startu przy Dworze, po Targu, jedna, bez poziomów,
   rozbiórki i przenoszenia; stary zapis dostaje ją przy wczytaniu, a bez wolnego 2×2 HUD prosi „Zrób miejsce 2×2
   na Tablicę”. Rysuje się w materiałach epoki zamku (`CastleView.display_level`), choć stoi na poziomie 1. W bitwie
   jest przeszkodą jak Targ. Dotknięcie otwiera panel z zakładką Wieści (lista z datą, treść, Wróć); poczty nie
