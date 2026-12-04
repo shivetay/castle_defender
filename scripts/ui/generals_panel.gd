@@ -7,7 +7,9 @@ extends Node2D
 ## i specjalizację zamiast poziomu. Przycisk wiersza werbuje generała za złoto, szkoli go na kolejny
 ## poziom (Wyszkol: zużywa PD i złoto z zamku) albo otwiera wybór perka dodatkowego na poziomie 3.
 ## Przy pełnym składzie niezwerbowany ma przygaszone „Limit 3/3” (dotknięcie mówi czemu). Generała ze sklepu
-## (oznaczenie „ze sklepu”) przed kupnem przycisk „Targ” prowadzi do sklepu (#599). Logikę
+## (oznaczenie „ze sklepu”) przed kupnem przycisk „Targ” prowadzi do sklepu (#599). Pod przyciskiem
+## służącego generała jest drugi: „Zwolnij” (zwykły znika na dobre) albo „Zdejmij” (kupiony idzie do rezerwy),
+## oba z ekranem potwierdzenia (#788, ADR 0093). Generał w rezerwie ma „Przywróć 50 Zł”. Logikę
 ## i komunikaty liczy main.gd (Generals), panel tylko rysuje i oddaje dotyk.
 
 signal closed
@@ -15,10 +17,13 @@ signal recruit_requested(kind: int)
 signal promote_requested(kind: int)
 signal perk_requested(kind: int, perk: int)
 signal shop_requested
+signal dismiss_requested(kind: int)
+signal restore_requested(kind: int)
 
-enum Screen { LIST, PERKS }
-## Przycisk wiersza (+ rodzaj), wybór perka, Zamknij/Wróć i zakładka epoki (+ epoka).
-enum Target { NONE = -1, ROW = 0, PERK = 100, CLOSE = 200, TAB = 300 }
+enum Screen { LIST, PERKS, CONFIRM }
+## Przycisk wiersza (+ rodzaj), Zwolnij/Zdejmij (+ rodzaj), wybór perka, Zamknij/Wróć, potwierdzenie zwolnienia
+## i zakładka epoki (+ epoka).
+enum Target { NONE = -1, ROW = 0, DISMISS = 20, PERK = 100, CLOSE = 200, CONFIRM = 250, TAB = 300 }
 
 const TITLE := "Generałowie"
 const PERK_TITLE := "Perk dodatkowy: %s"
@@ -27,22 +32,35 @@ const TAB_Y := 34
 const TAB_W := 18
 const TAB_H := 12
 const TAB_GAP := 2
-## Wiersze: 4 mieszczą się nad Zamknij (3 zwykłych i 1 ze sklepu).
-const ROW_Y := 50
-const ROW_H := 26
+## Wiersze: 4 mieszczą się nad Zamknij (3 zwykłych i 1 ze sklepu), każdy z 3 liniami tekstu i dwoma przyciskami.
+const ROW_Y := 48
+const ROW_H := 25
 const LEFT := 16
 ## Odstęp tekstu od portretu.
 const PORTRAIT_GAP := 4
-const BUTTON_SIZE := Vector2(76, 14)
+## Dwa przyciski jeden pod drugim w wierszu (12 px to najmniejszy cel dotyku).
+const BUTTON_SIZE := Vector2(76, 12)
 const PERK_SIZE := Vector2(200, 14)
 const GAP := 4
 const CLOSE_LABEL := "Zamknij"
 const BACK_LABEL := "Wróć"
+## Ekran potwierdzenia zwolnienia: portret pod tytułem, pod nim pytanie i skutki.
+const CONFIRM_PORTRAIT_Y := 34
+const CONFIRM_Y := 60
 const DONE_LABEL := "Najwyższy poz."
 const TRAIN_LABEL := "Wyszkol"
 const SHOP_LABEL := "Targ"
 const SHOP_TAG := " (ze sklepu)"
 const FULL_LABEL := "Limit %d/%d"
+const DISMISS_LABEL := "Zwolnij"
+const RESERVE_LABEL := "Zdejmij"
+const RESTORE_LABEL := "Przywróć %d Zł"
+const RESERVE_STATUS := "W rezerwie · Poz. %d · PD %d"
+const CONFIRM_TITLE := "Zwolnić: %s?"
+const RESERVE_TITLE := "Zdjąć: %s?"
+## Skutki zwolnienia na ekranie potwierdzenia: zwykły generał i kupiony w sklepie.
+const DISMISS_LINES: Array[String] = ["Złoto i PD przepadną.", "Ponowna rekrutacja od poz. 1 za %d Zł."]
+const RESERVE_LINES: Array[String] = ["Trafi do rezerwy z poziomem, PD i perkiem.", "Powrót na miejsce: %d Zł."]
 const EMPTY_TAB := "Generałowie tej epoki wkrótce"
 
 var generals: Generals
@@ -50,7 +68,7 @@ var age := 0
 ## Wybrana zakładka (epoka 0..age).
 var tab := 0
 var screen := Screen.LIST
-## Generał, któremu gracz wybiera perk (ekran PERKS).
+## Generał, któremu gracz wybiera perk (ekran PERKS) albo którego zwalnia (ekran CONFIRM).
 var perk_kind := -1
 var _pressed: int = Target.NONE
 
@@ -73,7 +91,36 @@ func close() -> void:
 
 ## Prostokąt przycisku wiersza `i` (z prawej, z marginesem od krawędzi).
 static func row_button(view: Vector2, i: int) -> Rect2:
-	return Rect2(Vector2(view.x - LEFT - BUTTON_SIZE.x, ROW_Y + i * ROW_H + 4), BUTTON_SIZE)
+	return Rect2(Vector2(view.x - LEFT - BUTTON_SIZE.x, ROW_Y + i * ROW_H), BUTTON_SIZE)
+
+
+## Zwolnij/Zdejmij tuż pod przyciskiem wiersza `i` (tylko przy służącym generale); z kolejnym wierszem dzieli
+## je 1 px, a pomyłkę między przyciskami jednego generała łapie ekran potwierdzenia.
+static func dismiss_button(view: Vector2, i: int) -> Rect2:
+	return Rect2(row_button(view, i).position + Vector2(0, BUTTON_SIZE.y), BUTTON_SIZE)
+
+
+## Przycisk potwierdzenia zwolnienia (lewy) i Wróć (prawy), wyśrodkowane pod opisem.
+static func confirm_rect(view: Vector2) -> Rect2:
+	return Rect2(Vector2(floorf(view.x / 2.0) - GAP / 2.0 - BUTTON_SIZE.x, CONFIRM_Y + 3 * PixelFont.LINE + GAP),
+			BUTTON_SIZE)
+
+
+static func confirm_back_rect(view: Vector2) -> Rect2:
+	return Rect2(confirm_rect(view).position + Vector2(BUTTON_SIZE.x + GAP, 0), BUTTON_SIZE)
+
+
+## Napis drugiego przycisku: Zwolnij (zwykły) albo Zdejmij (ze sklepu, do rezerwy).
+static func dismiss_label(kind: int) -> String:
+	return RESERVE_LABEL if Generals.is_shop(kind) else DISMISS_LABEL
+
+
+## Tytuł i dwie linie skutków na ekranie potwierdzenia zwolnienia generała `kind`.
+static func confirm_texts(kind: int) -> Array[String]:
+	var shop := Generals.is_shop(kind)
+	var lines := RESERVE_LINES if shop else DISMISS_LINES
+	var cost := Generals.RESTORE_GOLD if shop else Generals.RECRUIT_GOLD
+	return [(RESERVE_TITLE if shop else CONFIRM_TITLE) % Generals.full_name(kind), lines[0], lines[1] % cost]
 
 
 ## Zakładka na start: epoka zamku, a gdy jej generałów jeszcze nie ma, najwyższa niższa z generałami.
@@ -137,8 +184,12 @@ static func row_title(g: Generals, kind: int) -> String:
 			+ (SHOP_TAG if Generals.is_shop(kind) else "")
 
 
-## Napis przycisku wiersza generała `kind`: Werbuj, Targ, Limit, Wyszkol, Perk albo Najwyższy poz.
+## Napis przycisku wiersza generała `kind`: Werbuj, Targ, Limit, Wyszkol, Perk, Najwyższy poz. albo Przywróć
+## (generał w rezerwie, #788).
 static func row_label(g: Generals, kind: int) -> String:
+	if g.reserved(kind) != null:
+		return FULL_LABEL % [g.roster.size(), Generals.MAX] if g.roster.size() >= Generals.MAX \
+				else RESTORE_LABEL % Generals.RESTORE_GOLD
 	return button_label(g.get_general(kind), Generals.is_shop(kind), g.roster.size())
 
 
@@ -160,6 +211,9 @@ static func button_label(gen: Generals.General, shop: bool, roster: int) -> Stri
 ## Druga linia wiersza: poziom i doświadczenie albo specjalizacja niezwerbowanego.
 static func row_status(g: Generals, kind: int) -> String:
 	var gen := g.get_general(kind)
+	var kept := g.reserved(kind)
+	if kept != null:
+		return RESERVE_STATUS % [kept.level, kept.xp]
 	if gen == null:
 		return "Specjalizacja: %s" % Generals.spec_label(kind).to_lower()
 	if gen.level >= Generals.MAX_LEVEL:
@@ -177,7 +231,7 @@ static func row_dimmed(g: Generals, kind: int) -> bool:
 
 ## Trzecia linia: perk główny i dodatkowy.
 static func row_perks(g: Generals, kind: int) -> String:
-	var gen := g.get_general(kind)
+	var gen := g.get_general(kind) if g.has_general(kind) else g.reserved(kind)
 	var text := Generals.MAIN_PERKS[kind]
 	if gen != null and gen.perk != Generals.Perk.NONE:
 		text = "%s; %s" % [text, Generals.PERK_NAMES[gen.perk]]
@@ -191,10 +245,16 @@ func target_at(p: Vector2, view: Vector2) -> int:
 			if perk_rect(view, i).has_point(p):
 				return Target.PERK + perks[i]
 		return Target.CLOSE if back_rect(view, perks.size()).has_point(p) else Target.NONE
+	if screen == Screen.CONFIRM:
+		if confirm_rect(view).has_point(p):
+			return Target.CONFIRM
+		return Target.CLOSE if confirm_back_rect(view).has_point(p) else Target.NONE
 	var kinds := Generals.kinds_in_age(tab)
 	for i in kinds.size():
 		if row_button(view, i).has_point(p):
 			return Target.ROW + kinds[i]
+		if generals.has_general(kinds[i]) and dismiss_button(view, i).has_point(p):
+			return Target.DISMISS + kinds[i]
 	var tabs := tab_rects(view, age)
 	for a in tabs.size():
 		if tabs[a].has_point(p):
@@ -205,7 +265,7 @@ func target_at(p: Vector2, view: Vector2) -> int:
 ## Dotknięcie przycisku `t`.
 func activate(t: int) -> void:
 	if t == Target.CLOSE:
-		if screen == Screen.PERKS:
+		if screen != Screen.LIST:
 			screen = Screen.LIST
 			queue_redraw()
 		else:
@@ -215,14 +275,26 @@ func activate(t: int) -> void:
 		tab = t - Target.TAB
 		queue_redraw()
 		return
+	if t == Target.CONFIRM:
+		screen = Screen.LIST
+		dismiss_requested.emit(perk_kind)
+		queue_redraw()
+		return
 	if t >= Target.PERK:
 		perk_requested.emit(perk_kind, t - Target.PERK)
 		screen = Screen.LIST
 		queue_redraw()
 		return
+	if t >= Target.DISMISS:
+		perk_kind = t - Target.DISMISS
+		screen = Screen.CONFIRM
+		queue_redraw()
+		return
 	var kind := t - Target.ROW
 	var gen := generals.get_general(kind)
-	if gen == null and Generals.is_shop(kind):
+	if generals.reserved(kind) != null:
+		restore_requested.emit(kind)
+	elif gen == null and Generals.is_shop(kind):
 		visible = false
 		shop_requested.emit()
 	elif gen == null:
@@ -270,6 +342,9 @@ func _draw() -> void:
 	if screen == Screen.PERKS:
 		_draw_perks(view)
 		return
+	if screen == Screen.CONFIRM:
+		_draw_confirm(view)
+		return
 	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
 	var tabs := tab_rects(view, age)
 	for a in tabs.size():
@@ -285,9 +360,9 @@ func _draw() -> void:
 		var k := kinds[i]
 		var y := ROW_Y + i * ROW_H
 		var owned := generals.has_general(k)
-		var name_col := Palette.INK if owned else Palette.THATCH[1]
+		var name_col := Palette.INK if generals.owns(k) else Palette.THATCH[1]
 		draw_texture(PortraitArt.general_texture(k), portrait_rect(i).position,
-				Color.WHITE if owned else Palette.LOCKED[1])
+				Color.WHITE if generals.owns(k) else Palette.LOCKED[1])
 		PixelFont.draw_text(self, Vector2(x, y), PixelFont._fit(row_title(generals, k), w), name_col)
 		PixelFont.draw_text(self, Vector2(x, y + PixelFont.LINE), PixelFont._fit(row_status(generals, k), w),
 				Palette.THATCH[2])
@@ -295,7 +370,22 @@ func _draw() -> void:
 				Palette.WOOD[3])
 		Hud.paint_button(self, row_button(view, i), row_label(generals, k), _pressed == Target.ROW + k,
 				row_dimmed(generals, k))
+		if owned:
+			Hud.paint_button(self, dismiss_button(view, i), dismiss_label(k), _pressed == Target.DISMISS + k, false)
 	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+
+
+## Potwierdzenie zwolnienia (#788): portret, pytanie, dwie linie skutków, przycisk zwolnienia i Wróć.
+func _draw_confirm(view: Vector2) -> void:
+	var texts := confirm_texts(perk_kind)
+	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
+	draw_texture(PortraitArt.general_texture(perk_kind),
+			Vector2(floorf((view.x - PortraitArt.SIZE) / 2.0), CONFIRM_PORTRAIT_Y))
+	for i in texts.size():
+		PixelFont.draw_centered(self, Rect2(0, CONFIRM_Y + i * PixelFont.LINE, view.x, PixelFont.LINE), texts[i],
+				Palette.INK if i == 0 else Palette.THATCH[2])
+	Hud.paint_button(self, confirm_rect(view), dismiss_label(perk_kind), _pressed == Target.CONFIRM, false)
+	Hud.paint_button(self, confirm_back_rect(view), BACK_LABEL, _pressed == Target.CLOSE, false)
 
 
 func _draw_perks(view: Vector2) -> void:

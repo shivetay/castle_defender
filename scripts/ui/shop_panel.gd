@@ -637,9 +637,9 @@ func _building() -> bool:
 	return queue == null or not queue.orders.is_empty()
 
 
-## Czy generał z oferty już służy w zamku.
+## Czy generał z oferty już służy w zamku albo czeka w rezerwie (#788).
 func _owned(o: ShopNet.Offer) -> bool:
-	return o.kind == ShopNet.Kind.GENERAL and generals != null and generals.has_general(o.general)
+	return o.kind == ShopNet.Kind.GENERAL and generals != null and generals.owns(o.general)
 
 
 func _caps() -> Array[int]:
