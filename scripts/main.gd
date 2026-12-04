@@ -1167,7 +1167,9 @@ func _on_tapped(world_pos: Vector2) -> void:
 	if not hud.building:
 		if _try_select_gap(world_pos):
 			return
-		if id != 0:
+		if id != 0 and grid.kinds[id] == BuildingTypes.Kind.MARKET:
+			_on_shop_pressed()  # Targ tylko otwiera sklep (#174): bez karty pośrodku
+		elif id != 0:
 			_select(id)
 		elif _selected_id != 0:
 			_deselect()
