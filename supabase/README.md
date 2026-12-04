@@ -104,8 +104,6 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| `20261204190000_powder_house` | #616 | Prochownia: rodzaj 44 od poziomu 16 z G10, G10 w drzewku, proch (36 towarów, starsze z 35 przechodzą), przepis 2 węgla + 1 kamień, Hakownik +2 prochu. Czeka na wgranie: przed klientem z #616, za zgodą właścicielki. |
-| `20261204200000_fire_master` | #625 | Ogniomistrz: 33 rodzaje jednostek (funkcje jednostek z `mercenary` z dopisaną jednostką 32). Czeka na wgranie: po `powder_house`, przed klientem z #625, za zgodą właścicielki. |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 

@@ -215,12 +215,12 @@ w sekcji „Następny etap”.
   Koszt bazowy 120/80/30 i 65 s. Hakownik zużywa teraz 2 prochu. Zburzona w bitwie Prochownia wybucha raz: 60 obrażeń
   każdemu budynkowi i każdej jednostce obu stron o kratkę wokół; sąsiednia Prochownia wybucha łańcuchem, każda raz.
   Rysunek w `age_iv_building_art.gd` (kamienna komora, beczki, znak ostrzegawczy) jest inny na każdym poziomie.
-  Liczby tymczasowe. Migracja `powder_house` uczy serwer rodzaju 44, G10, 36 towarów i prochu Hakownika (wgrywa
-  właścicielka).
+  Liczby tymczasowe. Migracja `powder_house` uczy serwer rodzaju 44, G10, 36 towarów i prochu Hakownika (wgrana
+  na projekt 4.12.2026).
 - Ogniomistrz (#625, ADR 0076): jednostka specjalna epoki IV z Prochowni (A54), tylko do ataku. HP 50, atak 20,
   zasięg 4, 15 żywności + 2 prochu + 2 smoły. Garnek bije obszar 3×3 jak machiny (jednostki połowę), drewno ×2,
   i podpala drewniane budynki w obszarze; kamienia nie podpala. Liczby tymczasowe. Migracja `fire_master` uczy serwer
-  33 rodzajów jednostek (wgrywa właścicielka).
+  33 rodzajów jednostek (wgrana na projekt 4.12.2026).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
@@ -1447,9 +1447,10 @@ zmieniają bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
 Drab (#623) jest w kodzie. Migracja `mercenary` jest na projekcie `castle_defender` (4.12.2026, za zgodą właścicielki,
 numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 31; starszy klient działa dalej. Szybsze wspinanie i topór Draba zmieniają bitwę, więc wydanie dostaje nowy
 `sim_version` i pack weryfikacji.
-Prochownia (#616) i Ogniomistrz (#625) są w kodzie. Migracje `powder_house` i `fire_master` wgrywa właścicielka przed
-klientem z tymi zmianami (nowy klient zapisuje budynek 44, 36 towarów i jednostkę 32). Starszy klient działa dalej,
-ale po wgraniu jego nowy Hakownik bez prochu dostaje odmowę `unit_no_goods`. Wybuch Prochowni i garnki zmieniają bitwę,
+Prochownia (#616) i Ogniomistrz (#625) są w kodzie. Migracje `powder_house` i `fire_master` są na projekcie
+`castle_defender` (4.12.2026, za zgodą właścicielki, numery w historii jak w plikach), więc nowy klient może zapisywać
+budynek 44, 36 towarów i jednostkę 32. Starszy klient działa dalej, ale jego nowy Hakownik bez prochu dostaje odmowę
+`unit_no_goods`. Wybuch Prochowni i garnki zmieniają bitwę,
 więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
