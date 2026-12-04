@@ -1718,6 +1718,7 @@ func _derive_order(squad: int) -> void:
 		r.retreat_percent = src.retreat_percent
 		r.flank_left = src.flank_left
 		r.escort = src.escort
+		r.hold = src.hold  # ręczny postój Ostrzału (#730) jak u oddziału, od którego rezerwa bierze rozkaz
 	r.start = AttackPlan.Start.NOW
 	r.start_value = 0
 	if r.escort != 0 and (not AttackPlan.uses_escort(r.manoeuvre) or r.escort == squad \
@@ -1959,6 +1960,8 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 ## ma nic, oddział rusza z postoju naprzód: po swojej linii marszu (punkty trasy z planu), a potem
 ## na cel, aż znów coś wejdzie w zasięg. Cel padł i nie ma trasy: oddział stoi i strzela do tego,
 ## co podejdzie. Jednostki bez dystansu: jak w szturmie.
+## Ręczny postój z planu (`o.hold`, #730, ADR 0073): oddział najpierw dochodzi na tę kratkę (wroga w zasięgu bije
+## po drodze), a cel w zasięgu ostrzeliwuje dopiero z postoju; dalej jak wyżej. Bez `hold` postój liczy automat.
 ## `Fighter.wp`: 0 = w drodze na postój, k ≥ 1 = minął postój i k − 1 punktów linii marszu.
 func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var r := range_of(f)
@@ -1969,6 +1972,13 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	# Wróg w zasięgu strzału: stój i bij; nie idź naprzód.
 	if _hold(f):
 		return
+	if f.wp == 0 and o.hold != AttackPlan.NO_TARGET:
+		var manual := _fire_hold_cell(key, t, r, o.hold)
+		if f.cell() != manual:
+			_walk(f, manual, manual.x * BattleConfig.SUB + BattleConfig.SUB / 2,
+					manual.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+			return
+		f.wp = 1
 	# Cel w zasięgu: ostrzał z miejsca, bez dalszego marszu pod mur.
 	if t != null and _rect_in_range(f, t.rect, r):
 		_strike_structure(f, t)
@@ -1992,12 +2002,14 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		_walk_to(f, t, true)
 
 
-## Jedna kratka postoju oddziału na Ostrzał: od strony wejścia, w zasięgu `cells` od budynku-celu.
+## Jedna kratka postoju oddziału na Ostrzał: od strony wejścia, w zasięgu `cells` od budynku-celu, albo
+## ręczny postój `manual` z planu (#730) przesunięty na najbliższą wolną kratkę (manual_hold_cell).
 ## Ustalana raz na klucz oddziału; potem wszyscy idą na nią i strzelają stąd.
-func _fire_hold_cell(key: int, t: Structure, cells: int) -> Vector2i:
+func _fire_hold_cell(key: int, t: Structure, cells: int, manual: Vector2i = AttackPlan.NO_TARGET) -> Vector2i:
 	if _sq_fire.has(key):
 		return _sq_fire[key]
-	var hold := fire_hold_cell(_spawn, t.rect, cells, _terrain.size, _free_ground)
+	var hold := manual_hold_cell(manual, _terrain.size, _free_ground) if manual != AttackPlan.NO_TARGET \
+			else fire_hold_cell(_spawn, t.rect, cells, _terrain.size, _free_ground)
 	_sq_fire[key] = hold
 	return hold
 
@@ -2012,6 +2024,12 @@ static func fire_hold_cell(spawn: Vector2i, rect: Rect2i, cells: int, size: int,
 		if cell_rect_in_range(cand, rect, reach):
 			return cand
 	return walkable_near(fire_hold_point(spawn, rect, reach, size), size, free)
+
+
+## Ręczny postój Ostrzału (#730, ADR 0073): kratka `cell` z planu, a gdy nie da się na niej stanąć (`free`),
+## najbliższa wolna (walkable_near). Tę samą kratkę pokazuje plan ataku (AttackPlanner.fire_hold).
+static func manual_hold_cell(cell: Vector2i, size: int, free: Callable) -> Vector2i:
+	return walkable_near(cell, size, free)
 
 
 ## Punkt ostrzału między wejściem `spawn` a prostokątem celu `rect`: o `cells` kratek od krawędzi
@@ -2037,6 +2055,66 @@ static func cell_rect_in_range(c: Vector2i, r: Rect2i, cells: int) -> bool:
 	var ny := clampi(fy, r.position.y * BattleConfig.SUB, r.end.y * BattleConfig.SUB - 1)
 	var reach := maxi(1, cells) * BattleConfig.SUB
 	return _dist2(fx, fy, nx, ny) <= reach * reach
+
+
+## Punkt jednostki stojącej na kratce `c` w podjednostkach SUB (środek kratki, jak _place_fighter).
+static func cell_origin(c: Vector2i) -> Vector2i:
+	return Vector2i(c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
+
+
+## Punkt, z którego strzela budynek `rect` (wieża w _tower_act), w podjednostkach SUB.
+static func structure_origin(rect: Rect2i) -> Vector2i:
+	@warning_ignore("integer_division")
+	return Vector2i((rect.position.x * 2 + rect.size.x) * BattleConfig.SUB / 2,
+			(rect.position.y * 2 + rect.size.y) * BattleConfig.SUB / 2)
+
+
+## Kratki mapy `size`×`size`, których środek leży w zasięgu `cells` kratek od punktu `origin` (podjednostki
+## SUB), tak jak liczy go bitwa (_in_range, _tower_act). Plan ataku i obrony (#730) rysuje z nich zasięg.
+## Kolejność: wiersz po wierszu, od góry.
+static func reach_cells(origin: Vector2i, cells: int, size: int) -> Array[Vector2i]:
+	var r := maxi(1, cells) * BattleConfig.SUB
+	var span := maxi(1, cells) + 1
+	@warning_ignore("integer_division")
+	var at := Vector2i(origin.x / BattleConfig.SUB, origin.y / BattleConfig.SUB)
+	var out: Array[Vector2i] = []
+	for y in range(maxi(0, at.y - span), mini(size, at.y + span + 1)):
+		for x in range(maxi(0, at.x - span), mini(size, at.x + span + 1)):
+			var o := cell_origin(Vector2i(x, y))
+			if _dist2(origin.x, origin.y, o.x, o.y) <= r * r:
+				out.append(Vector2i(x, y))
+	return out
+
+
+## Zasięg wieży `id` z planu zamku `grid` przed bitwą (#730): TOWER_RANGE plus najwyższa premia
+## zbudowanego Kopca, który styka się z nią bokiem. To samo co tower_range na starcie bitwy (_link_mounds).
+static func planned_tower_range(grid: BuildGrid, id: int) -> int:
+	var bonus := 0
+	for mid: int in grid.kinds:
+		if grid.kinds[mid] == BuildingTypes.Kind.MOUND and grid.levels[mid] >= 1 \
+				and touches_side(grid.buildings[id], grid.buildings[mid]):
+			bonus = maxi(bonus, BattleConfig.mound_range_bonus(grid.levels[mid]))
+	return BattleConfig.TOWER_RANGE + bonus
+
+
+## Premia zasięgu strzelca obrońcy `unit` z zadaniem `task` na posterunku `cell` (#730), jak przy rozstawieniu
+## (_wall_station) i strzale z muru (_wall_act): posterunek na donżonie zamku daje premię donżonu przy każdym
+## zadaniu, a Obrona odcinka, Obrona murów albo Odwrót na zbudowanym odcinku linii muru, wieży albo Kopcu daje
+## station_range_bonus. Inaczej 0.
+static func post_range_bonus(grid: BuildGrid, cell: Vector2i, unit: int, task: int) -> int:
+	if UnitTypes.unit_class(unit) != RecruitmentConfig.UnitClass.RANGED or not grid.terrain.in_bounds(cell):
+		return 0
+	var id := grid.building_at(cell)
+	if id == 0 or grid.levels[id] < 1:
+		return 0
+	var kind := grid.kinds[id]
+	if kind == BuildingTypes.Kind.KEEP:
+		return station_range_bonus(kind) if id == grid.keep_id() else 0
+	if task != DefensePlan.Task.HOLD and task != DefensePlan.Task.WALL and task != DefensePlan.Task.RETREAT:
+		return 0
+	if not (BuildingTypes.is_wall_line(kind) or BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.MOUND):
+		return 0
+	return station_range_bonus(kind)
 
 
 ## Podpalenie: oddział bierze na cel drewniane budynki, które jeszcze nie płoną (wskazany, potem
@@ -3365,8 +3443,9 @@ func _tower_act(s: Structure) -> void:
 	if s.cooldown > 0:
 		s.cooldown -= 1
 		return
-	var cx := (s.rect.position.x * 2 + s.rect.size.x) * BattleConfig.SUB / 2
-	var cy := (s.rect.position.y * 2 + s.rect.size.y) * BattleConfig.SUB / 2
+	var origin := structure_origin(s.rect)
+	var cx := origin.x
+	var cy := origin.y
 	var r := tower_range(s) * BattleConfig.SUB
 	# najbliższy w zasięgu, a z priorytetem (#20) najbliższy z wybranej grupy, jeśli jest; Baszta okrągła (#444)
 	# bez celu z priorytetu bierze najbliższego wroga pod murem (brak martwego pola)
