@@ -267,6 +267,9 @@ const A14_STONE_PERCENT := 130
 const LOWERED_WALL_MIN_LEVEL := 16
 ## Jednostki strzelające kulami: Taraśnicę, Kolubrynę i Bombardę dopisze #626, działa w basztach #629.
 const BALL_UNITS: Array[int] = []
+## Baszta artyleryjska (#614, Baszta okrągła od poziomu 16) z O11 obrońcy: tyle miejsc na działo (Battle.gun_slots).
+## Strzelanie dział w basztach dochodzi w #629 (#110). TYMCZASOWE.
+const ARTILLERY_TOWER_GUN_SLOTS := 1
 
 ## Wieża oblężnicza (#105 PR (c), ADR 0046): bez ataku jedzie pod najbliższy odcinek muru (albo wskazany w rozkazie)
 ## i tam stoi, przyjmując ostrzał. W obronie stoi. Jeździ drogami Tarana: nie przejedzie fosy wodnej (ADR 0049).

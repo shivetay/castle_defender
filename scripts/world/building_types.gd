@@ -80,7 +80,12 @@ const AGE_III_SHORT_NAMES: Dictionary[int, String] = {
 }
 ## Nazwy epoki IV (#613): od poziomu 16 Mur kurtynowy staje się niższym i grubszym Murem obniżonym i pogrubionym.
 ## Odporność na kule (−40%) daje mu O13 (#612, ADR 0076). Krótka nazwa zostaje z AGE_III_SHORT_NAMES („Mur”).
-const AGE_IV_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Mur obniżony i pogrubiony"}
+## Baszta okrągła od poziomu 16 to Baszta artyleryjska (rondel, #614); miejsce na działo daje jej O11 (Battle.gun_slots).
+const AGE_IV_NAMES: Dictionary[int, String] = {
+	Kind.PALISADE: "Mur obniżony i pogrubiony", Kind.ROUND_TOWER: "Baszta artyleryjska",
+}
+## Krótkie nazwy epoki IV (#614), przed AGE_III_SHORT_NAMES.
+const AGE_IV_SHORT_NAMES: Dictionary[int, String] = {Kind.ROUND_TOWER: "Rondel"}
 ## Kapliczka od poziomu 6 (epoka II, #391, ADR 0059) to murowana Kaplica.
 const CHAPEL_AGE_II_NAME := "Kaplica"
 ## Donżon w epoce II (od poziomu 6, ADR 0027): Wieża na kopcu. W epoce III Donżon (AGE_III_NAMES).
@@ -171,7 +176,8 @@ static func count() -> int:
 
 ## Nazwa budynku w UI z uwzględnieniem badań i poziomu: Chata tropicieli (#28) po S3 staje się Domem
 ## zwiadowców (#92), w którym szkolą się też Zwiadowcy, a od poziomu 11 (`level`, narastająco) mury, wieża,
-## brama i donżon mają nazwy epoki III (AGE_III_NAMES), a od poziomu 16 mur nazwę epoki IV (AGE_IV_NAMES, #613).
+## brama i donżon mają nazwy epoki III (AGE_III_NAMES), a od poziomu 16 mur i Baszta okrągła nazwy epoki IV
+## (AGE_IV_NAMES, #613, #614).
 ## Bez `research` i `level` nazwa z NAMES.
 static func name_of(kind: int, research: Research = null, level: int = 0) -> String:
 	if kind == Kind.SCOUT_HOUSE and research != null and research.is_done("S3"):
@@ -189,6 +195,8 @@ static func name_of(kind: int, research: Research = null, level: int = 0) -> Str
 
 ## Krótka nazwa (kafelki, kolejka) z uwzględnieniem poziomu, jak name_of.
 static func short_name_of(kind: int, level: int = 0) -> String:
+	if Ages.of_level(level) >= 3 and AGE_IV_SHORT_NAMES.has(kind):
+		return AGE_IV_SHORT_NAMES[kind]
 	if Ages.of_level(level) >= 2 and AGE_III_SHORT_NAMES.has(kind):
 		return AGE_III_SHORT_NAMES[kind]
 	if kind == Kind.CHAPEL and Ages.of_level(level) >= 1:

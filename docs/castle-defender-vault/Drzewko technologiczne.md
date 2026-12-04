@@ -105,7 +105,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O10 | Fosa wodna | III | budynek Fosa wodna: Taran jej nie przejedzie, piechota idzie wpław ([[ADR/0037-fosa-wodna-zatrzymuje-taran\|ADR 0037]]) | O3, O6 |
 | O26 | Odwody | III | zadanie obrony Rezerwa ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O6 |
 | O27 | Ostatnia linia | III | zadanie obrony Odwrót do donżonu ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O26 |
-| O11 | Otwory strzelnicze | IV | działa w basztach, budynek Baszta artyleryjska (w drzewku od #611, efekt w #614) | A12 |
+| O11 | Otwory strzelnicze | IV | działa w basztach: Baszta artyleryjska (Baszta okrągła od poz. 16, #614) ma z O11 miejsce na działo; strzelanie w #629 (#110) | A12 |
 | O12 | Barbakan | IV | budynek Barbakan (w drzewku od #611, budynek w #615) | O7 |
 | O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule (w drzewku od #611, tabela kul w #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; nazwa i rysunek Muru od poz. 16 w #613) | O11 |
 | O14 | ★ Szkoła włoska | IV | bastiony, warunek przejścia IV → V | O11, O13 |

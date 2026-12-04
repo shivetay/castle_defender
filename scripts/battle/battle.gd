@@ -516,7 +516,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O13"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O11", "O13"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -3554,6 +3554,14 @@ func _tower_act(s: Structure) -> void:
 	dmg = mantlet_damage(best, dmg)  # Kot (#105): wieża strzela strzałami
 	_hurt(best, _roll(dmg))
 	_record(Fx.SHOT, FX_TOWER, cx, cy, best.x, best.y)
+
+
+## Miejsca na działa obrońcy w budynku `s` (#614): Baszta artyleryjska (Baszta okrągła od poziomu 16) z O11 Otwory
+## strzelnicze obrońcy ma BattleConfig.ARTILLERY_TOWER_GUN_SLOTS, reszta 0. Strzelanie dział dochodzi w #110.
+func gun_slots(s: Structure) -> int:
+	if s.kind == BuildingTypes.Kind.ROUND_TOWER and Ages.of_level(s.level) >= 3 and has_tech(Side.DEFENDER, "O11"):
+		return BattleConfig.ARTILLERY_TOWER_GUN_SLOTS
+	return 0
 
 
 ## Czy atakujący `f` stoi pod murem (#444): jego kratka styka się bokiem albo po skosie z żywym odcinkiem muru,
