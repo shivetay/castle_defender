@@ -75,6 +75,9 @@ const AGE_III_NAMES: Dictionary[int, String] = {
 const AGE_III_SHORT_NAMES: Dictionary[int, String] = {
 	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon", Kind.MANOR: "Kasztelania",
 }
+## Nazwy epoki IV (#613): od poziomu 16 Mur kurtynowy staje się niższym i grubszym Murem obniżonym i pogrubionym.
+## Odporność na kule (−40%) daje mu O13 (#612, ADR 0076). Krótka nazwa zostaje z AGE_III_SHORT_NAMES („Mur”).
+const AGE_IV_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Mur obniżony i pogrubiony"}
 ## Kapliczka od poziomu 6 (epoka II, #391, ADR 0059) to murowana Kaplica.
 const CHAPEL_AGE_II_NAME := "Kaplica"
 ## Donżon w epoce II (od poziomu 6, ADR 0027): Wieża na kopcu. W epoce III Donżon (AGE_III_NAMES).
@@ -165,10 +168,13 @@ static func count() -> int:
 
 ## Nazwa budynku w UI z uwzględnieniem badań i poziomu: Chata tropicieli (#28) po S3 staje się Domem
 ## zwiadowców (#92), w którym szkolą się też Zwiadowcy, a od poziomu 11 (`level`, narastająco) mury, wieża,
-## brama i donżon mają nazwy epoki III (AGE_III_NAMES). Bez `research` i `level` nazwa z NAMES.
+## brama i donżon mają nazwy epoki III (AGE_III_NAMES), a od poziomu 16 mur nazwę epoki IV (AGE_IV_NAMES, #613).
+## Bez `research` i `level` nazwa z NAMES.
 static func name_of(kind: int, research: Research = null, level: int = 0) -> String:
 	if kind == Kind.SCOUT_HOUSE and research != null and research.is_done("S3"):
 		return SCOUT_HOUSE_S3_NAME
+	if Ages.of_level(level) >= 3 and AGE_IV_NAMES.has(kind):
+		return AGE_IV_NAMES[kind]
 	if Ages.of_level(level) >= 2 and AGE_III_NAMES.has(kind):
 		return AGE_III_NAMES[kind]
 	if kind == Kind.KEEP and Ages.of_level(level) == 1:

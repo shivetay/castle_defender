@@ -23,7 +23,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Fosa wodna | III | odcinek 1×1 od III.1, wymaga O10; Taran (a później wieże oblężnicze) jej nie przejedzie, reszta atakujących idzie wpław 4× wolniej, obrońca bez spowolnienia; stoi wszędzie, nie rani i nie da się jej zburzyć ([[ADR/0037-fosa-wodna-zatrzymuje-taran\|ADR 0037]]) | — (nowa, #446) |
 | Machikuły / hurdycje | III | smoła i kamienie pod murem | — (nowe, #103) |
 | Barbakan | IV | przedbramie, pułapka dla wroga | — |
-| Mur obniżony i pogrubiony | IV | +odporność na kule | mur kurtynowy |
+| Mur obniżony i pogrubiony | IV | +odporność na kule: z O13 kule zadają 60% (Mur od poz. 16, #613, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]); niski mur ze skarpą, IV.2 nasyp, IV.3 otwory strzelnicze, IV.4 ceglany pas, IV.5 ganek pod łupkiem | mur kurtynowy |
 | Baszta artyleryjska (rondel) | IV | pierwsze działa obronne | baszta okrągła |
 | Bastion | V | krzyżowy ogień, brak martwych pól | baszta artyleryjska |
 | Kurtyna ziemna z okładziną | V | pochłania kule | mur obniżony |

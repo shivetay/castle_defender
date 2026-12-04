@@ -100,6 +100,11 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	if level <= 0:
 		_draw_site(img, kind, mask)
 		return img
+	if AgeIvBuildingArt.draws_wall(kind, level):
+		# Mur obniżony i pogrubiony (#613): własny rysunek na każdym poziomie 16–20
+		AgeIvBuildingArt.draw_lowered_wall(img, Ages.local_level(level), mask, state)
+		_apply_state(img, kind, state, mask, level)
+		return img
 	if AgeIvBuildingArt.draws(kind, level):
 		# budowle epoki IV (#620): własny rysunek na każdym poziomie 16–20, bez przycięcia do III.5
 		AgeIvBuildingArt.draw(img, kind, Ages.local_level(level))

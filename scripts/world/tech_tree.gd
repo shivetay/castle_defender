@@ -94,7 +94,7 @@ const TECHS: Array = [
 	["O27", "Ostatnia linia", Branch.DEFENSE, 2, false, ["O26"], "zadanie obrony Odwrót do donżonu"],
 	["O11", "Otwory strzelnicze", Branch.DEFENSE, 3, false, ["A12"], "działa w basztach, budynek Baszta artyleryjska (efekt wkrótce)"],
 	["O12", "Barbakan", Branch.DEFENSE, 3, false, ["O7"], "budynek Barbakan (wkrótce)"],
-	["O13", "Mury obniżone i pogrubione", Branch.DEFENSE, 3, false, ["O11"], "mur +40% odporności na kule (efekt wkrótce)"],
+	["O13", "Mury obniżone i pogrubione", Branch.DEFENSE, 3, false, ["O11"], "Mur obniżony (od poz. 16): -40% obrażeń od kul (efekt wkrótce)"],
 	["G1", "Karczowanie lasu", Branch.ECONOMY, 0, true, [], "+20% drewna, warunek przejścia I → II"],
 	["G2", "Żarna", Branch.ECONOMY, 0, false, [], "+15% żywności"],
 	["G18", "Łowiectwo", Branch.ECONOMY, 0, false, [], "budynek Chata myśliwego"],
