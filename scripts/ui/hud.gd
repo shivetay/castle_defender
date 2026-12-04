@@ -662,9 +662,9 @@ static func arrow_dir(t: int) -> Vector2i:
 	return Vector2i.ZERO
 
 
-## Czy w trybie budowy widać przyciski odcinka (wybrany wał albo palisada, #371).
+## Czy w trybie budowy widać przyciski odcinka (wybrany wał, palisada albo fosa, #371, #665).
 func shows_segment() -> bool:
-	return building and BuildingTypes.is_wall(selected_kind)
+	return building and BuildingTypes.has_segments(selected_kind)
 
 
 ## Czy w trybie budowy widać przycisk epoki (#664): budynek staje od więcej niż jednej epoki.
@@ -684,7 +684,7 @@ static func age_label(age: int) -> String:
 	return Ages.age_name(age)
 
 
-## Długość odcinka do zlecenia: wybrana dla wału i palisady, 1 dla innych budynków.
+## Długość odcinka do zlecenia: wybrana dla wału, palisady i fosy, 1 dla innych budynków.
 func build_length() -> int:
 	return segment_length if shows_segment() else 1
 

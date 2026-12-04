@@ -1175,7 +1175,9 @@ func _on_tapped(world_pos: Vector2) -> void:
 	if not hud.building:
 		if _try_select_gap(world_pos):
 			return
-		if id != 0:
+		if id != 0 and grid.kinds[id] == BuildingTypes.Kind.MARKET:
+			_on_shop_pressed()  # Targ tylko otwiera sklep (#174): bez karty pośrodku
+		elif id != 0:
 			_select(id)
 		elif _selected_id != 0:
 			_deselect()
@@ -1333,11 +1335,11 @@ func _on_build_panel_closed() -> void:
 
 
 ## Komunikat trybu budowy: nazwa, koszt i czas wybranego budynku (z perkiem władcy `perk`). Odcinek
-## wału albo palisady z `length` kratek (#371) ma koszt z dopłatą w złocie i czas ×długość. `level`: poziom
+## wału, palisady albo fosy z `length` kratek (#371, #665) ma koszt z dopłatą w złocie i czas ×długość. `level`: poziom
 ## startowy z wybranej epoki (#664, ADR 0064), z nazwą tej epoki i sumą kosztów i czasów; 0 to start rodzaju.
 static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1, level: int = 0) -> String:
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
-	var n := length if BuildingTypes.is_wall(kind) else 1
+	var n := length if BuildingTypes.has_segments(kind) else 1
 	return "%s: %s, %s" % [BuildingTypes.name_of(kind, null, lv), Hud.cost_text(BuildConfig.new_cost(kind, lv, n)),
 			Hud.format_time(RulerPerks.build_time_ms(BuildConfig.new_time_ms(kind, lv), perk) * n)]
 
