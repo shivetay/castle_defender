@@ -6,7 +6,7 @@ const MIGRATION := "res://supabase/migrations/20261127180000_bot_campaign.sql"
 const EDGE := "res://supabase/functions/start_attack/index.ts"
 ## #433: epoka III podnosi licznik do 60 (BotRoster.COUNT); pierwsza migracja zostaje przy 40.
 const AGE_THREE_MIGRATION := "res://supabase/migrations/20261202100000_bot_castles_age_three.sql"
-## #608: epoka IV podnosi licznik do 80 (BotRoster.COUNT) i dodaje bramkę epoki bota (ADR 0082).
+## #608: epoka IV podnosi licznik do 80 (BotRoster.COUNT) i dodaje bramkę epoki bota (ADR 0083).
 const AGE_FOUR_MIGRATION := "res://supabase/migrations/20261205120000_bot_castles_age_four.sql"
 const AGE_THREE_COUNT := 60
 const FIRST_COUNT := 40
@@ -114,7 +114,7 @@ func test_target_cards_only_unlocked() -> bool:
 
 ## Migracje i Edge Function używają tych samych liczb i kodu co gra: pierwsza migracja z 40 zamkami (#386),
 ## migracja epoki III (#433) podnosi zakres licznika do 60, a migracja epoki IV (#608) do BotRoster.COUNT
-## i odrzuca bota z epoki wyższej niż gracza (ADR 0082).
+## i odrzuca bota z epoki wyższej niż gracza (ADR 0083).
 func test_matches_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")

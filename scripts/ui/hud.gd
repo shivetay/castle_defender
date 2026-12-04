@@ -34,6 +34,11 @@ signal preview_confirmed
 signal preview_discarded
 signal siege_pressed
 signal speed_pressed
+## Szybka bitwa (#260, ADR 0082): pierwsze dotknięcie Pomiń pyta o koszt (`skip_armed`), drugie pomija bitwę
+## (`skip_pressed`). Przy braku złota dotknięcie daje tylko `skip_denied`.
+signal skip_armed
+signal skip_pressed
+signal skip_denied
 signal upgrade_pressed
 signal demolish_pressed
 ## Pierwsze dotknięcie Rozbierz (#573): gra pokazuje pytanie, rozbiórka czeka na drugie dotknięcie.
@@ -60,7 +65,7 @@ signal shop_pressed
 
 enum CardButton { UPGRADE, DEMOLISH, RECRUIT, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, SHOP }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
-enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, RESOURCE = 50, CARD = 100 }
+enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, RESOURCE = 50, CARD = 100 }
 
 const BAR_H := 12
 ## Margines treści od lewej i prawej krawędzi ekranu. Zaokrąglone narożniki telefonów ucinają
@@ -95,6 +100,9 @@ const RANKING_LABEL := "Ranking"
 const SHOP_LABEL := "Sklep"
 const ARMY_LABEL := "Wojsko"
 const CANCEL_LABEL := "Anuluj"
+## Szybka bitwa (#260): napis przycisku i pytanie po pierwszym dotknięciu (z kosztem w złocie).
+const SKIP_LABEL := "Pomiń"
+const SKIP_CONFIRM_LABEL := "%d zł?"
 ## Rozbierz po pierwszym dotknięciu (#573), jak „Na pewno” przy anulowaniu w kolejce.
 const DEMOLISH_CONFIRM_LABEL := "Na pewno"
 ## Przyciski odcinka wału i palisady w trybie budowy (#371).
@@ -210,6 +218,11 @@ var defence_alert := false
 var mail_news := false
 ## Napis przycisku tempa, np. „Tempo ×2”.
 var speed_label := "Tempo ×1"
+## Szybka bitwa (#260): przycisk Pomiń pod tempem (tylko bitwa przez serwer, poza samouczkiem i powtórką),
+## czy gracza na nią stać i czy czeka na drugie dotknięcie.
+var skip_shown := false
+var skip_enabled := true
+var skip_confirm := false
 ## Przycisk do podświetlenia przez mini-samouczek (#251, TutorialHints): Target, przycisk karty jako
 ## CARD + CardButton, albo NONE.
 var hint_target: int = Target.NONE
@@ -309,10 +322,14 @@ static func uses_icons(is_building: bool, in_battle: bool = false) -> bool:
 ## Przyciski kolumny w danym trybie, od góry.
 ## Przy stawianiu wału albo palisady (`segment`, #371) pod nimi długość i orientacja odcinka, a gdy budynek
 ## można postawić od kilku epok (`age_switch`, #664), na końcu przycisk epoki.
+## W bitwie pod tempem stoi Pomiń szybkiej bitwy (`skip`, #260).
 static func column_targets(is_building: bool, in_battle: bool = false, segment: bool = false,
-		age_switch: bool = false) -> Array[int]:
+		age_switch: bool = false, skip: bool = false) -> Array[int]:
 	if in_battle:
-		return [Target.SPEED] as Array[int]
+		var battle_targets: Array[int] = [Target.SPEED]
+		if skip:
+			battle_targets.append(Target.SKIP)
+		return battle_targets
 	if is_building:
 		var out: Array[int] = [Target.DONE, Target.CHANGE, Target.CANCEL]
 		if segment:
@@ -491,14 +508,14 @@ static func card_button(i: int, recruit: bool, pve: bool = false, seal: bool = f
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_building: bool, card_open: bool,
 		recruit_card: bool = false, in_battle: bool = false, pve_card: bool = false,
 		seal_card: bool = false, plain_card: bool = false, market_card: bool = false, segment: bool = false,
-		age_switch: bool = false) -> int:
+		age_switch: bool = false, skip: bool = false) -> int:
 	if card_open and not in_battle:
 		var i := hit(card_rects(view, recruit_card, pve_card, seal_card, plain_card, market_card), p)
 		return Target.CARD + card_button(i, recruit_card, pve_card, seal_card, plain_card, market_card) if i >= 0 \
 				else Target.NONE
 	if shows_settings(is_building, false, in_battle) and settings_rect(view, right).has_point(p):
 		return Target.SETTINGS
-	var targets := column_targets(is_building, in_battle, segment, age_switch)
+	var targets := column_targets(is_building, in_battle, segment, age_switch, skip)
 	var icons := uses_icons(is_building, in_battle)
 	for i in targets.size():
 		if mode_column_rect(right, i, icons).has_point(p):
@@ -785,7 +802,7 @@ func _target_at(p: Vector2) -> int:
 			return column
 		return preview_target_at(p, get_viewport_rect().size, content_left, content_right, preview_frame)
 	return target_at(p, get_viewport_rect().size, content_left, content_right, building, is_card_open(), card_recruit, battle, card_pve,
-			card_seal, card_plain, card_market, shows_segment(), shows_age_switch())
+			card_seal, card_plain, card_market, shows_segment(), shows_age_switch(), skip_shown)
 
 
 ## Prostokąt przycisku `t` (kolumna w danym trybie, Ustawienia w prawym dolnym rogu albo karta,
@@ -793,7 +810,7 @@ func _target_at(p: Vector2) -> int:
 static func target_rect(t: int, view: Vector2, left: float, right: float, is_building: bool, card_open: bool,
 		recruit_card: bool = false, in_battle: bool = false, pve_card: bool = false,
 		seal_card: bool = false, plain_card: bool = false, market_card: bool = false, segment: bool = false,
-		age_switch: bool = false) -> Rect2:
+		age_switch: bool = false, skip: bool = false) -> Rect2:
 	if t == Target.NONE:
 		return Rect2()
 	if card_open and not in_battle:
@@ -803,7 +820,7 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, is_bui
 		return card_rects(view, recruit_card, pve_card, seal_card, plain_card, market_card)[i] if i >= 0 else Rect2()
 	if t == Target.SETTINGS:
 		return settings_rect(view, right) if shows_settings(is_building, false, in_battle) else Rect2()
-	var i := column_targets(is_building, in_battle, segment, age_switch).find(t)
+	var i := column_targets(is_building, in_battle, segment, age_switch, skip).find(t)
 	return mode_column_rect(right, i, uses_icons(is_building, in_battle)) if i >= 0 else Rect2()
 
 
@@ -869,6 +886,8 @@ func _input(event: InputEvent) -> void:
 func _activate(t: int) -> void:
 	var confirmed := demolish_confirm and t == Target.CARD + CardButton.DEMOLISH
 	demolish_confirm = false
+	var skip_confirmed := skip_confirm and t == Target.SKIP
+	skip_confirm = false
 	if t >= Target.RESOURCE and t < Target.CARD:
 		resource_pressed.emit(t - Target.RESOURCE)
 	elif t >= Target.CARD:
@@ -904,6 +923,14 @@ func _activate(t: int) -> void:
 		build_pressed.emit()
 	elif t == Target.SPEED:
 		speed_pressed.emit()
+	elif t == Target.SKIP:
+		if not skip_enabled:
+			skip_denied.emit()
+		elif skip_confirmed:
+			skip_pressed.emit()
+		else:
+			skip_confirm = true
+			skip_armed.emit()
 	elif t == Target.CHANGE:
 		change_pressed.emit()
 	elif t == Target.DONE or t == Target.CANCEL:
@@ -957,6 +984,21 @@ static func alert_rect(r: Rect2) -> Rect2:
 	return PixelUi.alert_rect(r)
 
 
+## Napis przycisku szybkiej bitwy (#260): Pomiń, a po pierwszym dotknięciu koszt w złocie z pytajnikiem.
+static func skip_label(confirm: bool) -> String:
+	return SKIP_CONFIRM_LABEL % BattleConfig.QUICK_BATTLE_GOLD if confirm else SKIP_LABEL
+
+
+## Pytanie na pasku po pierwszym dotknięciu Pomiń (#260).
+static func skip_confirm_text() -> String:
+	return "Pominąć bitwę za %d zł? Dotknij jeszcze raz" % BattleConfig.QUICK_BATTLE_GOLD
+
+
+## Komunikat, gdy gracza nie stać na szybką bitwę (#260).
+static func skip_denied_text() -> String:
+	return "Za mało złota: szybka bitwa kosztuje %d zł" % BattleConfig.QUICK_BATTLE_GOLD
+
+
 static func column_label(t: int) -> String:
 	match t:
 		Target.BUILD:
@@ -981,6 +1023,8 @@ static func column_label(t: int) -> String:
 			return CHANGE_LABEL
 		Target.CANCEL:
 			return CANCEL_LABEL
+		Target.SKIP:
+			return SKIP_LABEL
 	return ""
 
 

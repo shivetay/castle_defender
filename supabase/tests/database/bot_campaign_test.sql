@@ -2,7 +2,7 @@
 -- Kryteria: nowy gracz atakuje tylko bota 0, `begin_attack` odrzuca zamek powyżej `players.bots_beaten`
 -- kodem `bot_locked`, wygrana z kolejnym botem podbija licznik o 1, a przegrana, wygrana ze zdobytym już
 -- botem i ponowiony koniec ataku nic nie zmieniają; licznik kończy się na 80 (#433, #608); zamek-bot z epoki
--- wyższej niż gracza jest odrzucony kodem `bot_locked` także przez API (ADR 0082); klient nie zmieni swojego
+-- wyższej niż gracza jest odrzucony kodem `bot_locked` także przez API (ADR 0083); klient nie zmieni swojego
 -- ani cudzego postępu.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -156,7 +156,7 @@ select is((select bots_beaten from public.players where id = '00000000-0000-0000
 select is(pg_temp.start_err('00000000-0000-0000-0000-0000000386a1', 80::smallint), 'target_not_found',
   'zamku 81 nie ma');
 
--- ---- bramka epoki (ADR 0082): bot nie z epoki wyższej niż gracza, mimo odblokowania ----
+-- ---- bramka epoki (ADR 0083): bot nie z epoki wyższej niż gracza, mimo odblokowania ----
 reset role;
 update public.players set age = 2 where id = '00000000-0000-0000-0000-0000000386a1';
 update public.attacks set started_at = now() - interval '1 hour'

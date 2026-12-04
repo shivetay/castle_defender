@@ -238,6 +238,6 @@ func result_of(b: Battle) -> BattleResult:
 	return r
 
 
-## Treść `finish_attack` dla skończonej bitwy.
-func finish_request(b: Battle, r: BattleResult) -> Dictionary:
-	return AttackFinish.request(attack_id, r, army.size(), b.survivors(Battle.Side.ATTACKER))
+## Treść `finish_attack` dla skończonej bitwy; `quick` to szybka bitwa opłacona złotem (#260).
+func finish_request(b: Battle, r: BattleResult, quick: bool = false) -> Dictionary:
+	return AttackFinish.request(attack_id, r, army.size(), b.survivors(Battle.Side.ATTACKER), quick)

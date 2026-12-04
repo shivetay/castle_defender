@@ -75,6 +75,22 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## Szybka bitwa (#260): liczy resztę bitwy w tej klatce, bez efektów do pokazania. Wynik jest ten sam co po
+## obejrzeniu, bo kroki symulacji są te same; zmienia się tylko czas oglądania.
+func finish_now() -> void:
+	if battle == null or battle.winner != Battle.Winner.NONE:
+		return
+	battle.record_fx = false
+	battle.run()
+	battle.take_fx()
+	effects = BattleEffects.new()
+	fx_tick = battle.tick
+	_acc_us = 0
+	states = states_of(battle)
+	states_changed.emit(states)
+	queue_redraw()
+
+
 ## Stan zniszczeń każdego budynku bitwy, który nie jest już cały (id → BuildingTypes.State).
 static func states_of(b: Battle) -> Dictionary:
 	var out := {}

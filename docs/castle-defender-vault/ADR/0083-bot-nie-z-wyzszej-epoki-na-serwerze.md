@@ -1,4 +1,4 @@
-# ADR 0082: Serwer odrzuca zamek-bota z epoki wyższej niż gracza
+# ADR 0083: Serwer odrzuca zamek-bota z epoki wyższej niż gracza
 
 - **Status:** przyjęty
 - **Data:** 2026-12-04
