@@ -18,7 +18,7 @@ Trzy elementy na stałe, reszta ekranu należy do zamku. Orientacja pozioma, tel
 
 | Ekran | Co robisz |
 | --- | --- |
-| Ustawienia obrony | widok własnego zamku w trybie edycji: przeciągasz załogę i pułapki, rysujesz strefy patroli, ustawiasz priorytety wież |
+| Ustawienia obrony | widok własnego zamku w trybie edycji: przeciągasz załogę i pułapki, rysujesz strefy patroli, ustawiasz priorytety wież; zadanie oddziału wybiera się z listy jak manewr przy ataku: nazwa i opis, ptaszek przy obecnym (lub domyślnym), niedostępne z kłódką i powodem, potem dotknięcie mapy (#731) |
 | Wybór celu | 3 karty przeciwników: portret władcy, imię, nazwa zamku, siła jako przedział, np. „Siła 200-250” (bot z klienta, gracz z serwera; #310, #293, [[ADR/0004-sila-celu-pvp-przedzial-z-serwera\|ADR 0004]]) |
 | Zwiad | animacja zwiadowcy, potem mapa z mgłą wojny i odsłoniętym obszarem |
 | Skład wyprawy | po „Planuj” na ekranie celów: lista oddziałów (bez garnizonu i zwiadu) do zaznaczenia, licznik oddziałów, jednostek i żywności względem limitów, Dalej i Wróć ([[ADR/0063-gracz-wybiera-sklad-wyprawy\|ADR 0063]]); zakładki „Fala 1” i „Fala 2”, licznik oddziałów fali i sumy jednostek i żywności, na planie linijka „Rezerwa: M oddz.” ([[ADR/0070-fale-ataku-i-rezerwy\|ADR 0070]]) |
