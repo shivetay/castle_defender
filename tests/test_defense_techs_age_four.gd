@@ -1,0 +1,79 @@
+extends TestCase
+## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione.
+## Są w drzewku z epoką IV i wymaganiami z notatki, bez efektów: Baszta artyleryjska wejdzie w #614, Mur obniżony
+## w #613, Barbakan w #615. Blokuje je epoka zamku i nie są doktrynami. O14 Szkoła włoska należy do #46.
+## Drzewko serwera (`private.tech_tree`) pilnuje tests/test_army_research_goods_sanity.gd.
+
+const VIEW := Vector2(320, 180)
+## Kod → [epoka, wymagane].
+const WANT := {
+	"O11": [3, ["A12"]],
+	"O12": [3, ["O7"]],
+	"O13": [3, ["O11"]],
+}
+## Zamek z wymaganiami wszystkich nowych technologii (bez nich samych).
+const BASE: Array[String] = ["O1", "G1", "G4", "G6", "O6", "O7", "A1", "A6", "A9", "A12"]
+
+
+func _research(codes: Array[String]) -> Research:
+	var r := Research.new()
+	for c in codes:
+		r.done[c] = true
+	return r
+
+
+func test_tree_ages_and_requirements() -> bool:
+	for code: String in WANT:
+		var want: Array = WANT[code]
+		assert_true(TechTree.has(code), "%s w drzewku" % code)
+		assert_eq(TechTree.branch(code), TechTree.Branch.DEFENSE, "%s: gałąź Obrona" % code)
+		assert_eq(TechTree.age(code), int(want[0]), "%s: epoka IV" % code)
+		var req: Array[String] = []
+		req.assign(want[1] as Array)
+		assert_eq(TechTree.requires(code), req, "%s: wymagania" % code)
+		assert_true(not TechTree.is_key(code), "%s nie jest kluczowa" % code)
+		assert_true(not TechTree.is_doctrine(code) and not TechTree.is_leveled(code), "%s nie jest doktryną" % code)
+		assert_eq(TechTree.max_level(code, 3), 1, "%s ma jeden poziom" % code)
+		assert_true(TechTree.effect(code).ends_with("wkrótce)"), "%s: efekt wejdzie w swoim tickecie" % code)
+		assert_true(not TechTree.COST_FACTOR.has(code), "%s ma zwykły koszt epoki" % code)
+		assert_true(not Battle.battle_tech_codes().has(code), "%s nie działa jeszcze w bitwie" % code)
+		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia produkcji" % code)
+		assert_eq(ResearchConfig.research_building(code), BuildingTypes.Kind.MANOR, "%s bada Dwór" % code)
+	assert_true(not TechTree.has("O14"), "O14 Szkoła włoska dopiero w #46")
+	return true
+
+
+func test_age_gating() -> bool:
+	var all := _research(BASE)
+	assert_eq(all.check("O11", 2), Research.Result.WRONG_AGE, "O11 nie w epoce III")
+	assert_eq(all.check("O12", 2), Research.Result.WRONG_AGE, "O12 nie w epoce III")
+	assert_eq(all.check("O11", 3), Research.Result.OK, "O11 w epoce IV z A12")
+	assert_eq(all.check("O12", 3), Research.Result.OK, "O12 w epoce IV z O7")
+	assert_eq(all.check("O13", 3), Research.Result.MISSING_REQUIREMENTS, "O13 bez O11")
+	all.done["O11"] = true
+	assert_eq(all.check("O13", 3), Research.Result.OK, "O13 po O11")
+	var no_powder := _research(["O1", "G1", "G4", "G6", "O6"] as Array[String])
+	assert_eq(no_powder.check("O11", 3), Research.Result.MISSING_REQUIREMENTS, "O11 bez A12")
+	assert_eq(no_powder.check("O12", 3), Research.Result.MISSING_REQUIREMENTS, "O12 bez O7")
+	return true
+
+
+## Koszt i czas jak każda zwykła technologia epoki IV (ResearchConfig.BASE_COST[3], 4 h).
+func test_cost_and_time() -> bool:
+	var want_cost: Array[int] = [6400, 4800, 3200, 0]
+	for code: String in WANT:
+		assert_eq(TechTree.cost_factor(code), 1, "%s bez mnożnika kosztu" % code)
+		assert_eq(ResearchConfig.time_ms(TechTree.age(code)), 4 * 60 * 60 * 1000, "%s trwa 4 h" % code)
+		assert_eq(ResearchConfig.cost(TechTree.age(code), 0), want_cost, "%s: koszt epoki IV" % code)
+	return true
+
+
+## Podzakładka IV gałęzi Obrona to O11–O13; opisy mieszczą się w dwóch liniach szczegółów.
+func test_defense_age_four_tab() -> bool:
+	assert_eq(ResearchPanel.codes_in(TechTree.Branch.DEFENSE, 3, 3), ["O11", "O12", "O13"] as Array[String],
+			"Obrona w podzakładce IV")
+	var b := Hud.content_bounds(VIEW, Rect2())
+	for code: String in WANT:
+		var lines := PixelFont.wrap(TechTree.effect(code), int(b.y - b.x))
+		assert_true(lines.size() <= 2, "opis %s w dwóch liniach" % code)
+	return true
