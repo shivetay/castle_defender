@@ -1,4 +1,4 @@
--- Testy konnicy na machiny (#692, ADR 0084, migracja `*_cavalry_hunt.sql`), uruchamiane przez `supabase test db`
+-- Testy konnicy na machiny (#692, ADR 0087, migracja `*_cavalry_hunt.sql`), uruchamiane przez `supabase test db`
 -- (pgTAP). Kryteria: `check_plan` przyjmuje manewr 12 (Na machiny), a 13 już nie; `plan_techs_problem` wymaga dla
 -- niego epoki II i A64, a przy znanej armii oddziału konnicy (klasa 3); drzewko zna A64 (epoka II, po A7) i O30
 -- (epoka II, po O1); `defense_order_ok` przyjmuje zadanie 10, a 11 już nie; gracz nie woła funkcji serwera. Te same

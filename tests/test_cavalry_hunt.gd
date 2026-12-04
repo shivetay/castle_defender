@@ -1,5 +1,5 @@
 extends TestCase
-## Na machiny (#692, ADR 0084): konnica po obu stronach poluje na machiny wroga (BattleConfig.HUNT_TARGETS: artyleria,
+## Na machiny (#692, ADR 0087): konnica po obu stronach poluje na machiny wroga (BattleConfig.HUNT_TARGETS: artyleria,
 ## Taran, Kot, Wóz bojowy, bez Wieży oblężniczej), a bez machin bije najbliższego wroga, do którego dojedzie. Bije
 ## tylko jednostki. Atakujący bez celu walczy jak Szturm frontalny, obrońca wraca na kratkę. Manewr z A64 Łowcy
 ## machin, zadanie z O30 Wycieczki na machiny, oba od epoki II i tylko dla konnicy. Serwer zna manewr, A64 i O30
@@ -12,7 +12,7 @@ const T := DefensePlan.Task
 const C := RecruitmentConfig.UnitClass
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261205140000_cavalry_hunt.sql"
+const MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
 const PGTAP := "res://supabase/tests/database/cavalry_hunt_test.sql"
 
 

@@ -12,7 +12,7 @@ const ST := AttackPlan.Start
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 ## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#460: manewry 0..11, Wybicie wyłomu z #459 zostaje).
-const MIGRATION := "res://supabase/migrations/20261205140000_cavalry_hunt.sql"
+const MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
 
 
 ## Zamek: donżon w pierścieniu palisady z bramą w dolnym boku. Zwraca [grid, keep, gate, ring].

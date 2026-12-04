@@ -12,7 +12,7 @@ const C := RecruitmentConfig.UnitClass
 const SPAWN := Vector2i(32, 60)
 const MIGRATION := "res://supabase/migrations/20261129151927_manoeuvres_age_three.sql"
 ## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#460: manewry 0..11).
-const PLAN_MIGRATION := "res://supabase/migrations/20261205140000_cavalry_hunt.sql"
+const PLAN_MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
 
 
 ## Zamek jak w test_attack_plan: donżon w pierścieniu palisady z bramą w dolnym boku.

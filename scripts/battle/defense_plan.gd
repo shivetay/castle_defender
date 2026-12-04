@@ -29,7 +29,7 @@ extends RefCounted
 ## - Odwrót do donżonu (#106, ADR 0030, epoka III i O27 Ostatnia linia): oddział broni posterunku jak Obrona
 ##   odcinka albo Obrona murów, a po pierwszym wyłomie albo wrogu wewnątrz murów wycofuje się do donżonu: strzelcy
 ##   na donżon, reszta pod niego (blokuje zdobycie).
-## - Na machiny (#692, ADR 0084, konnica, epoka II i O30 Wycieczki na machiny): oddział stoi na wskazanej kratce jak
+## - Na machiny (#692, ADR 0087, konnica, epoka II i O30 Wycieczki na machiny): oddział stoi na wskazanej kratce jak
 ##   Przed murami, a gdy na polu jest machina atakującego (BattleConfig.HUNT_TARGETS), jedzie do najbliższej przez
 ##   własne bramy i ją bije, nie zatrzymując się na innych; bez machin bije najbliższego atakującego na całej mapie,
 ##   a bez wrogów wraca na kratkę. Bije tylko jednostki.
@@ -55,7 +55,7 @@ const TASK_NAMES: Array[String] = ["Obrona odcinka", "Patrol", "Wypad konnicy", 
 		"Gaszenie pożarów", "Garnizon Dworu", "Obrona murów", "Rezerwa", "Odwrót do donżonu", "Na machiny"]
 ## Od której epoki zadanie jest dostępne (0 = I), z notatki Manewry i zadania.
 const TASK_AGE: Array[int] = [0, 0, 1, 0, 0, 0, 0, 0, 2, 2, 1]
-## Technologia obrońcy, która odblokowuje zadanie (#106, ADR 0030; Na machiny z O30, ADR 0084); pusty napis: bez badań.
+## Technologia obrońcy, która odblokowuje zadanie (#106, ADR 0030; Na machiny z O30, ADR 0087); pusty napis: bez badań.
 const TASK_TECH: Array[String] = ["", "", "", "", "", "", "", "", "O26", "O27", "O30"]
 ## Krótki opis zadania na liście wyboru (#731), jak AttackPlan.MANOEUVRE_DESC.
 const TASK_DESC: Array[String] = ["Stoi przy odcinku i bije, kto podejdzie", "Krąży między 2-3 punktami trasy",

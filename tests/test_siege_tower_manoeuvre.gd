@@ -12,7 +12,7 @@ const M := AttackPlan.Manoeuvre
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 ## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#460: manewry 0..11, Wieża oblężnicza z #458 zostaje).
-const MIGRATION := "res://supabase/migrations/20261205140000_cavalry_hunt.sql"
+const MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
 const FROZEN := 1_000_000
 
 

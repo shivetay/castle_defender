@@ -3351,7 +3351,7 @@ func _field_act(f: Fighter) -> void:
 			false, _rider_astar)
 
 
-## Na machiny w obronie (#692, ADR 0084): konnica obrońcy poluje (_hunt) drogami konnicy, czyli przez własne bramy,
+## Na machiny w obronie (#692, ADR 0087): konnica obrońcy poluje (_hunt) drogami konnicy, czyli przez własne bramy,
 ## a bez celu wraca na swoją kratkę.
 func _hunt_act(f: Fighter) -> void:
 	if _hunt(f, _rider_astar):
@@ -3361,7 +3361,7 @@ func _hunt_act(f: Fighter) -> void:
 			false, _rider_astar)
 
 
-## Na machiny w ataku (#692, ADR 0084): konnica poluje (_hunt) drogą, która omija żywe budynki, więc niczego nie
+## Na machiny w ataku (#692, ADR 0087): konnica poluje (_hunt) drogą, która omija żywe budynki, więc niczego nie
 ## burzy. Gdy nie ma do kogo dojechać (ani machin, ani obrońców poza murami), walczy jak Szturm frontalny.
 func _order_hunt(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	if _hunt(f, _retreat_astar):

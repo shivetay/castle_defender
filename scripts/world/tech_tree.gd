@@ -29,7 +29,7 @@ extends RefCounted
 ## A25 Tabor wozowy (#627, ADR 0080): Wóz bojowy z Kuźni i Osłona wozem (AttackPlan.COVER_WAGON_TECH).
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione,
 ## na razie bez efektów (Baszta artyleryjska #614, Mur obniżony #613, Barbakan #615).
-## Konnica na machiny (#692, ADR 0084): A64 Łowcy machin (manewr) i O30 Wycieczki na machiny (zadanie obrony), epoka II.
+## Konnica na machiny (#692, ADR 0087): A64 Łowcy machin (manewr) i O30 Wycieczki na machiny (zadanie obrony), epoka II.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 

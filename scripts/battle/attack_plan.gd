@@ -32,7 +32,11 @@ extends RefCounted
 ## Podkop (#460, ADR 0049): Górnicy kopią pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po
 ## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom. Cel jest obowiązkowy.
 ##
-## Na machiny (#692, ADR 0084): konnica bije najbliższy oddział machin obrońcy (BattleConfig.HUNT_TARGETS), a bez
+## Strona startu (#601, ADR 0084): `side` to krawędź mapy, z której wchodzi armia (AttackSide.Side), a -1 to strona
+## domyślna (droga wejścia). Pole dotyczy całego planu, a nie rozkazu, i idzie do serwera tylko po wyborze innej
+## strony (osobny klucz `side` w żądaniu, put_side), więc plan bez wyboru wygląda jak dotąd.
+##
+## Na machiny (#692, ADR 0087): konnica bije najbliższy oddział machin obrońcy (BattleConfig.HUNT_TARGETS), a bez
 ## machin najbliższego obrońcę, do którego dojedzie; nie burzy murów ani budynków. Gdy nie ma ani machin, ani
 ## obrońców w zasięgu drogi, walczy jak Szturm frontalny. Tylko konnica (klasa szybka), od epoki II z A64.
 
@@ -47,7 +51,7 @@ const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2, 2, 2, 2, 1]
 ## Technologia, która odblokowuje manewr (#12, notatka Drzewko technologiczne); pusty napis: bez badań.
 ## Osłona z A21 Ściana tarcz, Fałszywy atak z A11 Pozorowany odwrót (ADR 0030), Wybicie wyłomu z A9 Machiny
 ## przeciwwagowe, Wieża oblężnicza z A10 Wieże oblężnicze, Podkop z A30 Sztuka minierska (ADR 0049), Na machiny
-## z A64 Łowcy machin (ADR 0084).
+## z A64 Łowcy machin (ADR 0087).
 const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11", "A9", "A10", "A30", "A64"]
 ## Osłona machin (#105, ADR 0046): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
 const COVER_ENGINES: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET]
@@ -114,6 +118,8 @@ class Order:
 
 
 var orders: Array[Order] = []
+## Strona startu (AttackSide.Side) albo -1: domyślna.
+var side := -1
 
 
 static func max_squads(age: int) -> int:
@@ -345,7 +351,10 @@ func to_dict() -> Dictionary:
 		if o.manoeuvre == Manoeuvre.RANGED and o.hold != NO_TARGET:
 			d["hold"] = [o.hold.x, o.hold.y]  # tylko Ostrzał z ręcznym postojem (#730)
 		list.append(d)
-	return {"orders": list}
+	var out := {"orders": list}
+	if side >= 0:
+		out["side"] = side  # strona startu (#601) tylko po wyborze
+	return out
 
 
 ## Rozkazy planu do serwera (#29, `launch_attack`): tablica z to_dict()["orders"].
@@ -353,15 +362,34 @@ func to_server() -> Array:
 	return to_dict()["orders"] as Array
 
 
+## Dopisuje stronę startu (#601) do żądania `d` (`launch_attack`, `start_attack` z planem), tylko gdy gracz
+## wybrał stronę inną niż domyślna: bez klucza żądanie przejdzie też przez starszy serwer.
+func put_side(d: Dictionary) -> void:
+	if side >= 0:
+		d["side"] = side
+
+
+## Strona startu z serwera (#601): brak pola (null) to -1 (domyślna), liczba 0..3 to strona, a coś innego -2.
+static func side_from(raw: Variant) -> int:
+	if raw == null:
+		return -1
+	var n := _int_in(raw, 0, AttackSide.NAMES.size() - 1) if not raw is bool else -1
+	return n if n >= 0 else -2
+
+
 ## Plan z serwera (#29): rozkazy zapisane przy zatwierdzeniu, które przyszły z klienta atakującego, więc
 ## sprawdzone jak w `private.check_plan`: tablica 1..`squads` rozkazów, oddziały 1..`squads` bez powtórek,
 ## osłona i start po oddziale tylko w 1..`squads` (z falami ataku `squads` to 1. fala, plan_squads, #691),
 ## liczby całkowite w zakresach gry, bez obcych kluczy. Null, gdy coś się nie zgadza (bez wyjątków
 ## i bez częściowego planu: powtórka z innego planu wyglądałaby inaczej niż bitwa atakującego).
-static func from_server(raw: Variant, squads: int) -> AttackPlan:
+## `side_raw`: strona startu zapisana na serwerze (#601, side_from), osobno od rozkazów.
+static func from_server(raw: Variant, squads: int, side_raw: Variant = null) -> AttackPlan:
 	if not raw is Array or (raw as Array).is_empty() or (raw as Array).size() > squads:
 		return null
 	var p := AttackPlan.new()
+	p.side = side_from(side_raw)
+	if p.side < -1:
+		return null
 	for e: Variant in raw as Array:
 		if not e is Dictionary:
 			return null
@@ -434,6 +462,7 @@ static func _cell(v: Variant, allow_none: bool) -> Vector2i:
 ## Plan z danych zapisu (JSON daje liczby jako float, więc wszystko idzie przez int()).
 static func from_dict(d: Dictionary) -> AttackPlan:
 	var p := AttackPlan.new()
+	p.side = maxi(-1, side_from(d.get("side")))
 	for e: Variant in d.get("orders", []) as Array:
 		if not e is Dictionary:
 			continue

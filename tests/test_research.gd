@@ -82,7 +82,7 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"A25": ["A12"],
 		# technologie Obrony epoki IV (#611)
 		"O11": ["A12"], "O12": ["O7"], "O13": ["O11"],
-		# konnica na machiny (#692, ADR 0084)
+		# konnica na machiny (#692, ADR 0087)
 		"A64": ["A7"], "O30": ["O1"],
 	}
 	for code in TechTree.codes():

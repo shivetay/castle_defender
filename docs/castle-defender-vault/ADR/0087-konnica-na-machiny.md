@@ -1,4 +1,4 @@
-# ADR 0084: Konnica na machiny po obu stronach
+# ADR 0087: Konnica na machiny po obu stronach
 
 - **Status:** przyjęty
 - **Data:** 2026-12-05
@@ -30,7 +30,7 @@ zadania obrony (`private.defense_order_ok`). Ustalenia z grillowania są w komen
 - **Wybór celu:** wspólny dla oddziału, od nowa co `REPATH_TICKS` albo po upadku celu; drogę sprawdza do
   `HUNT_PATH_CHECKS` = 6 najbliższych z grupy; remis odległości rozstrzyga niższe id (determinizm).
 - **Obrona na planie:** zadanie stoi na kratce trawy jak Przed murami.
-- **Serwer:** migracja `20261205140000_cavalry_hunt.sql`: `check_plan` manewry 0..12, `plan_techs_problem` z epoką II
+- **Serwer:** migracja `20261206120000_cavalry_hunt.sql`: `check_plan` manewry 0..12, `plan_techs_problem` z epoką II
   i A64 dla manewru 12, a przy znanej armii tylko dla oddziału konnicy (`unit_class` = 3); `defense_order_ok` zadania
   0..10; A64 i O30 w `private.tech_tree`. Epokę, O30 i klasę zadania obrony sprawdza jak dotąd symulacja. Bez flagi
   w panelu admina; wydanie dostaje nowy `sim_version`.

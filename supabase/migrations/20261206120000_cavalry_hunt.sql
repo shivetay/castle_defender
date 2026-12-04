@@ -1,4 +1,4 @@
--- Konnica na machiny (#692, ADR 0084): nowy manewr ataku 12 „Na machiny” (tylko konnica, epoka II, A64 Łowcy machin)
+-- Konnica na machiny (#692, ADR 0087): nowy manewr ataku 12 „Na machiny” (tylko konnica, epoka II, A64 Łowcy machin)
 -- i zadanie obrony 10 o tej samej nazwie (konnica, epoka II, O30 Wycieczki na machiny). A64 (wymaga A7) i O30 (wymaga
 -- O1) są w drzewku (`private.tech_tree`) w epoce II; bez tej migracji zapis zamku z nimi odpada jako nieznana
 -- technologia, a plan z manewrem 12 jako `bad_plan`.
@@ -144,7 +144,7 @@ begin
       end if;
     end if;
     if m = 12 and jsonb_typeof(p_army) = 'array' then
-      -- Na machiny (#692, ADR 0084): tylko oddział konnicy (klasa szybka 3)
+      -- Na machiny (#692, ADR 0087): tylko oddział konnicy (klasa szybka 3)
       v_squad := private.json_int(e -> 'squad', 1, 2147483647);
       v_unit := case when v_squad is not null and v_squad <= jsonb_array_length(p_army)
           and jsonb_typeof(p_army -> (v_squad - 1)::integer) = 'array'
