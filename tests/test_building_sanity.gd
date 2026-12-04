@@ -12,6 +12,8 @@ const MILL_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.s
 const TECH_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
+## Tablica (#707): jak Targ; najnowsza wersja `private.castle_buildings_problem`.
+const NOTICE_BOARD_MIGRATION := "res://supabase/migrations/20261205140000_notice_board.sql"
 const K := BuildingTypes.Kind
 
 
@@ -24,11 +26,14 @@ func _balance_sql() -> String:
 
 
 ## Czasy poziomu 1 wszystkich rodzajów. Targ (#408) nie ma czasu budowy, więc ma w tablicy 0 (przed Węglarzem
-## i Kopalnią rudy, #462).
+## i Kopalnią rudy, #462). Rodzaje bez czasu na końcu (Tablica, #707) nie wchodzą do tablicy: serwer daje dla nich
+## 0 (`coalesce`), więc tablica w `private.build_time_ms` się nie zmienia.
 func _base_times() -> Array[int]:
 	var out: Array[int] = []
 	for kind in K.size():
 		out.append(int(BuildConfig.BASE_TIME_S.get(kind, 0)))
+	while not out.is_empty() and out.back() == 0:
+		out.pop_back()
 	return out
 
 
@@ -104,9 +109,12 @@ func test_level_rules_match_game() -> bool:
 			"rodzaje bez poziomów z Targiem (#408)")
 	assert_true(market.contains("b.kind in (%d, %d, %d)" % [K.KEEP, K.WATCHTOWER, K.MARKET]),
 			"bez poziomów w funkcji z Targiem")
+	var board := FileAccess.get_file_as_string(NOTICE_BOARD_MIGRATION)
+	assert_true(board.contains("b.kind in (%d, %d, %d)" % [K.WATCHTOWER, K.MARKET, K.NOTICE_BOARD]),
+			"bez poziomów w funkcji z Tablicą (#707)")
 	for kind in K.size():
-		var flat := kind == K.KEEP or kind == K.WATCHTOWER or kind == K.MARKET
-		assert_eq(BuildingTypes.has_levels(kind), not flat, "tylko donżon, strażnica i Targ bez poziomów")
+		var flat := kind == K.KEEP or kind == K.WATCHTOWER or kind == K.MARKET or kind == K.NOTICE_BOARD
+		assert_eq(BuildingTypes.has_levels(kind), not flat, "tylko donżon, strażnica, Targ i Tablica bez poziomów")
 		if kind != K.MANOR:
 			assert_eq(BuildConfig.max_level(kind, 3), 1 if flat else 3, "do poziomu Dworu")
 	var techs := str(Ages.TRANSITION_TECHS[0]).replace("\"", "")
