@@ -253,21 +253,16 @@ func recruit_problem(kind: int, age: int, economy: Economy, has_manor: bool = tr
 	return Result.OK
 
 
-## Generał ze sklepu kupiony na serwerze (#599, `shop_claim`): dopisany bez opłaty rekrutacji, za cenę `price_gold`
-## złota z zamku. Serwer sprawdził już miejsce, złoto i epokę; tu tylko pilnujemy, żeby nie dopisać go dwa razy
-## ani ponad MAX. Zwraca Result.
-func add_bought(kind: int, price_gold: int, economy: Economy) -> int:
+## Generał ze sklepu kupiony na serwerze (#599, `shop_claim`): dopisany bez opłaty rekrutacji. Cenę zdejmuje serwer
+## przy najbliższym zapisie zamku (`loot_applied`), więc złota tu nie ruszamy. Serwer sprawdził już miejsce, złoto
+## i epokę; tu tylko pilnujemy, żeby nie dopisać go dwa razy ani ponad MAX. Zwraca Result.
+func add_bought(kind: int) -> int:
 	if not is_shop(kind):
 		return Result.UNKNOWN
 	if has_general(kind):
 		return Result.TAKEN
 	if roster.size() >= MAX:
 		return Result.FULL
-	var cost: Array[int] = []
-	cost.resize(EconomyConfig.count())
-	cost.fill(0)
-	cost[R.GOLD] = mini(maxi(price_gold, 0), economy.amounts[R.GOLD])
-	economy.spend(cost)
 	var g := General.new()
 	g.kind = kind
 	roster.append(g)

@@ -2,6 +2,7 @@ extends TestCase
 ## Generał ze sklepu (#599): oferta typu GENERAL z katalogu (rodzaj ze sklepu, cena w złocie), karta z portretem
 ## i „Kup N Zł” albo „Służy”, ukrycie ofert z wyższej epoki, zakup w zamku (złoto, limit 3, bez dubli).
 
+const MAIN := preload("res://scripts/main.gd")
 const NOW := 1_000_000_000
 
 
@@ -91,17 +92,28 @@ func test_buy_and_add() -> bool:
 	assert_eq(gens.buy_problem(Generals.Kind.SEER, 150, e), Generals.Result.NO_GOLD, "za mało złota")
 	e.amounts[EconomyConfig.Res.GOLD] = 200
 	assert_eq(gens.buy_problem(Generals.Kind.SEER, 150, e), Generals.Result.OK, "da się kupić")
-	assert_eq(gens.add_bought(Generals.Kind.SEER, 150, e), Generals.Result.OK, "dopisany")
-	assert_eq(e.amounts[EconomyConfig.Res.GOLD], 50, "cena zdjęta, bez opłaty rekrutacji")
+	assert_eq(gens.add_bought(Generals.Kind.SEER), Generals.Result.OK, "dopisany")
+	assert_eq(e.amounts[EconomyConfig.Res.GOLD], 200, "cenę zdejmuje serwer (loot_applied), a nie telefon")
 	assert_true(gens.has_general(Generals.Kind.SEER), "służy")
 	assert_eq(gens.buy_problem(Generals.Kind.SEER, 150, e), Generals.Result.TAKEN, "drugi raz nie")
-	assert_eq(gens.add_bought(Generals.Kind.SEER, 150, e), Generals.Result.TAKEN, "bez dubla")
-	assert_eq(gens.add_bought(Generals.Kind.CHIEF, 150, e), Generals.Result.UNKNOWN, "zwykły nie z Targu")
+	assert_eq(gens.add_bought(Generals.Kind.SEER), Generals.Result.TAKEN, "bez dubla")
+	assert_eq(gens.add_bought(Generals.Kind.CHIEF), Generals.Result.UNKNOWN, "zwykły nie z Targu")
 	var full := Generals.new()
 	for k in [Generals.Kind.CHIEF, Generals.Kind.HUNTSMAN, Generals.Kind.MOUND_BUILDER]:
 		var g := Generals.General.new()
 		g.kind = k
 		full.roster.append(g)
 	assert_eq(full.buy_problem(Generals.Kind.SEER, 150, e), Generals.Result.FULL, "limit 3")
-	assert_eq(full.add_bought(Generals.Kind.SEER, 150, e), Generals.Result.FULL, "nie ponad limit")
+	assert_eq(full.add_bought(Generals.Kind.SEER), Generals.Result.FULL, "nie ponad limit")
+	return true
+
+
+## Cenę zdejmuje serwer jako stratę w `loot_applied` (poprawka #599): komunikat ma prefiks straty, który gra zamienia
+## na „Za generała: ”, i mieści się w pasku.
+func test_paid_message() -> bool:
+	var text := MAIN.loot_message([0, 0, 0, -150] as Array[int])
+	assert_true(text.begins_with(MAIN.LOSS_PREFIX), "cena to strata z serwera")
+	var paid: String = MAIN.GENERAL_PAID_PREFIX + text.substr(MAIN.LOSS_PREFIX.length())
+	assert_eq(paid, "Za generała: -150 Zł", "komunikat zakupu")
+	assert_true(PixelFont.text_width(paid) <= Hud.MESSAGE_MAX_WIDTH, "mieści się w pasku")
 	return true
