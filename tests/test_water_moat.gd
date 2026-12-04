@@ -224,7 +224,7 @@ func test_mask_joins_moats() -> bool:
 
 func test_art_each_level_mask_and_state() -> bool:
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III:
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN:
 		allowed[col.to_rgba32()] = true
 	var seen := {}
 	for level in range(11, 16):
@@ -245,7 +245,8 @@ func test_art_each_level_mask_and_state() -> bool:
 		masks[BuildingArt.make_image(K.WATER_MOAT, 12, BuildingTypes.State.INTACT, mask).get_data()] = true
 	assert_eq(masks.size(), 16, "16 wariantów łączenia")
 	var open := BuildingArt.make_image(K.WATER_MOAT, 12, BuildingTypes.State.INTACT, 15)
-	assert_true(Palette.WATER.has(open.get_pixel(0, 0)) or Palette.WATER.has(open.get_pixel(1, 0)),
+	var water := Palette.WATER + Palette.TERRAIN_WATER
+	assert_true(water.has(open.get_pixel(0, 0)) or water.has(open.get_pixel(1, 0)),
 			"z sąsiadami ze wszystkich stron sama woda przy krawędzi")
 	assert_true(BuildingArt.make_image(K.WATER_MOAT, 11, BuildingTypes.State.INTACT).get_data()
 			!= BuildingArt.make_image(K.DRY_MOAT, 11, BuildingTypes.State.INTACT).get_data(), "nie wygląda jak sucha")

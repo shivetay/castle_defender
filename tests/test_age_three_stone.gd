@@ -14,7 +14,7 @@ const STONE_ART: Array[int] = [K.RAMPART, K.PALISADE, K.GATE, K.TOWER, K.KEEP, K
 
 func _allowed_colors() -> Dictionary:
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.BUILDING:
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN:
 		allowed[col.to_rgba32()] = true
 	return allowed
 
@@ -145,12 +145,12 @@ func test_stone_art_per_level() -> bool:
 						bad += 1
 			assert_eq(bad, 0, "rodzaj %d poziom %d z palet" % [kind, level])
 			if level >= 11:
-				assert_true(_has_color(a, Palette.LIMESTONE), "rodzaj %d poziom %d z wapienia" % [kind, level])
+				assert_true(_has_color(a, Palette.LIMESTONE_DARK), "rodzaj %d poziom %d z wapienia" % [kind, level])
 				assert_eq(BuildingTextures.art_level(level, kind), level, "rodzaj %d: tekstura na każdy poziom" % kind)
 		assert_eq(seen.size(), 6, "rodzaj %d: każdy poziom III inny i inny niż II.5" % kind)
 	var gate := BuildingArt.make_image(K.GATE, 13, ST.INTACT, 0, true)
 	assert_eq(gate.get_size(), Vector2i(8, 24), "pionowa Brama z broną")
-	assert_true(_has_color(gate, Palette.LIMESTONE), "pionowa brama z wapienia")
+	assert_true(_has_color(gate, Palette.LIMESTONE_DARK), "pionowa brama z wapienia")
 	return true
 
 
@@ -164,7 +164,7 @@ func test_stone_art_states() -> bool:
 		assert_eq(seen.size(), 4, "rodzaj %d: 4 różne stany" % kind)
 	for kind: int in [K.PALISADE, K.TOWER, K.KEEP]:
 		var mask := 0b0101 if BuildingTypes.is_wall(kind) else 0
-		assert_true(_has_color(BuildingArt.make_image(kind, 12, ST.RUBBLE, mask), Palette.LIMESTONE),
+		assert_true(_has_color(BuildingArt.make_image(kind, 12, ST.RUBBLE, mask), Palette.LIMESTONE_DARK),
 				"rodzaj %d: gruz z wapienia" % kind)
 	return true
 

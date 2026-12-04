@@ -230,7 +230,7 @@ func test_deterministic() -> bool:
 
 func test_art_each_level_and_state() -> bool:
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III:
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN:
 		allowed[col.to_rgba32()] = true
 	var seen := {}
 	for level in range(11, 16):

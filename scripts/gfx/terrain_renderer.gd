@@ -1,6 +1,8 @@
 class_name TerrainRenderer
 extends RefCounted
 ## Rysuje TerrainMap do jednego obrazu (kratka 8×8 px) w kolorach podłoża Palette.TERRAIN (#667, ADR 0068).
+## Nawierzchnia dróg i most zależą od epoki zamku (ADR 0069): ziemia, żwir z koleinami, bruk, płyty;
+## most drewniany w epokach I–II, kamienny z balustradą w III–IV. Reszta terenu jest w każdej epoce ta sama.
 ## Kafelki bazowe (trawa każdej wysokości, ścieżka wzdłuż osi, płytka i głęboka woda) powstają raz,
 ## a potem kopiuje się je przez blit_rect. Piksel po pikselu liczone są tylko kratki na styku wysokości
 ## (poszarpane przejście z cieniem stoku i jasną krawędzią), brzegi ścieżek i wody, mosty oraz drobne
@@ -26,6 +28,12 @@ const DECOR_DRY := 24
 ## o ton ciemniejszy od trawy pod nim, także na zboczach.
 const GRID_ALPHA := 0.6
 
+## Bok wzoru bruku i płyt (epoki III–IV). Wzór jest okresowy, a kratka drogi bierze z niego wycinek
+## według swojej pozycji na mapie, więc kamienie przechodzą przez granice kratek bez szwów.
+const SURFACE := 48
+## Pierwsza epoka (0 = I) z kamiennym mostem.
+const STONE_BRIDGE_AGE := 2
+
 ## Ile pikseli brzegu ścieżki zarasta trawą, według hasha odcinka (0, 1 albo 2).
 const EATEN: Array[int] = [0, 1, 1, 2]
 
@@ -34,7 +42,42 @@ enum Decor { NONE, TUFT, FLOWERS, STONE, BUSH, DRY }
 enum Axis { NONE, ALONG_X, ALONG_Y }
 
 
-static func render(map: TerrainMap) -> Image:
+## Wypełnienie dróg jednej epoki: kafelki 8×8 po osi i wariancie (epoki I–II) albo okresowy wzór
+## (epoki III–IV). Z niego biorą piksele kratki drogi i wklęsłe narożniki na trawie obok.
+class RoadArt:
+	var age := 0
+	var tiles: Array[Image] = []
+	var surface: Image
+
+	func _init(road_age: int) -> void:
+		age = road_age
+		if age >= 2:
+			surface = TerrainRenderer._stone_surface(age)
+			return
+		for axis in 3:
+			for v in VARIANTS:
+				tiles.append(TerrainRenderer._path_tile(axis, v) if age == 0 else TerrainRenderer._gravel_tile(axis, v))
+
+	## Wklejenie wypełnienia kratki drogi `c`.
+	func blit(img: Image, map: TerrainMap, c: Vector2i) -> void:
+		var cell := TerrainMap.CELL
+		var src := Rect2i(0, 0, cell, cell)
+		if surface != null:
+			src.position = Vector2i(c.x * cell % SURFACE, c.y * cell % SURFACE)
+			img.blit_rect(surface, src, c * cell)
+		else:
+			img.blit_rect(tiles[TerrainRenderer._path_axis(map, c) * VARIANTS + TerrainRenderer._variant(map, c)], src, c * cell)
+
+	## Kolor drogi w pikselu mapy `p`, tak jakby kratka `c` (droga) sięgała do niego.
+	func pixel(map: TerrainMap, c: Vector2i, p: Vector2i) -> Color:
+		if surface != null:
+			return surface.get_pixel(p.x % SURFACE, p.y % SURFACE)
+		return tiles[TerrainRenderer._path_axis(map, c) * VARIANTS + TerrainRenderer._variant(map, c)].get_pixel(p.x & 7, p.y & 7)
+
+
+## Teren w epoce zamku `age` (0 = I): od niej zależą tylko drogi i most.
+static func render(map: TerrainMap, age: int = 0) -> Image:
+	age = clampi(age, 0, Ages.COUNT - 1)
 	var cell := TerrainMap.CELL
 	var img := Image.create(map.size * cell, map.size * cell, false, Image.FORMAT_RGBA8)
 	var grass: Array[Image] = []
@@ -50,10 +93,7 @@ static func render(map: TerrainMap) -> Image:
 					px.append(tile.get_pixel(x, y))
 			grass_px.append(px)
 			grass_rgba.append_array(tile.get_data().to_int32_array())
-	var paths: Array[Image] = []
-	for axis in 3:
-		for v in VARIANTS:
-			paths.append(_path_tile(axis, v))
+	var road := RoadArt.new(age)
 	var waters: Array[Image] = []
 	for v in VARIANTS:
 		waters.append(_water_tile(v))
@@ -71,15 +111,15 @@ static func render(map: TerrainMap) -> Image:
 					else:
 						img.blit_rect(grass[_grass_index(map, c, map.get_height(c))], src, at)
 				TerrainMap.Tile.PATH:
-					img.blit_rect(paths[_path_axis(map, c) * VARIANTS + v], src, at)
+					road.blit(img, map, c)
 				TerrainMap.Tile.WATER:
 					img.blit_rect(waters[v], src, at)
 				TerrainMap.Tile.BRIDGE:
-					_draw_bridge(img, map, c)
+					_draw_bridge(img, map, c, age)
 	_draw_slopes(img, map, slopes, grass_rgba, _levels(map, slopes, _slope_jitter(map)))
 	for y in map.size:
 		for x in map.size:
-			_draw_edges(img, map, Vector2i(x, y), grass_px)
+			_draw_edges(img, map, Vector2i(x, y), grass_px, road)
 	for y in map.size:
 		for x in map.size:
 			_draw_decor(img, map, Vector2i(x, y))
@@ -216,6 +256,94 @@ static func _path_tile(axis: int, variant: int) -> Image:
 		tile.set_pixelv(p, Palette.MASONRY[2])
 		tile.set_pixelv(p + Vector2i.RIGHT, Palette.MASONRY[0])
 	return tile
+
+
+## Żwir drogi epoki II: baza z ziarnami 2×1 px (jaśniejsze i ciemniejsze) i dwie koleiny wzdłuż osi
+## drogi, przerywane odcinkami po 2 px jak w ubitej ziemi. Na zakręcie i skrzyżowaniu bez kolein.
+static func _gravel_tile(axis: int, variant: int) -> Image:
+	var cell := TerrainMap.CELL
+	var tile := Image.create(cell, cell, false, Image.FORMAT_RGBA8)
+	var g := Palette.TERRAIN_GRAVEL
+	for y in cell:
+		for x in cell:
+			var h := PixelCanvas.hash2((x + y + variant) >> 1, y, 60 + variant) % 7
+			var col: Color = g[1]
+			if h == 0:
+				col = g[2]
+			elif h == 1:
+				col = g[0]
+			tile.set_pixel(x, y, col)
+	if axis != Axis.NONE:
+		for rut: int in [2, 5]:
+			for i in cell:
+				if PixelCanvas.hash2(i >> 1, rut, 61 + variant) % 4 == 0:
+					continue
+				tile.set_pixelv(Vector2i(i, rut) if axis == Axis.ALONG_X else Vector2i(rut, i), g[3])
+	return tile
+
+
+## Wzór SURFACE×SURFACE nawierzchni z kamienia: bruk (epoka III) albo płyty (epoka IV), okresowy
+## w obu osiach.
+static func _stone_surface(age: int) -> Image:
+	var img := Image.create(SURFACE, SURFACE, false, Image.FORMAT_RGBA8)
+	if age == 2:
+		_draw_cobble(img)
+	else:
+		_draw_slabs(img)
+	return img
+
+
+## Bruk z kamienia polnego: rzędy wysokości 3 px (kamień 2 px i fuga 1 px), w każdym rzędzie kamienie
+## szerokości 2 albo 3 px z hasha, a rzędy przesunięte, więc spoiny się mijają. Kamień ma ton z hasha,
+## jaśniejszy piksel w lewym górnym rogu i ciemniejszy w prawym dolnym. Fuga to ciemna ziemia, odcinkami po 2 px.
+static func _draw_cobble(img: Image) -> void:
+	var stone := Palette.TERRAIN_COBBLE
+	var mortar := Palette.TERRAIN_PATH
+	for y in SURFACE:
+		for x in SURFACE:
+			img.set_pixel(x, y, mortar[PixelCanvas.hash2(x >> 1, y, 70) % 2])
+	for row in SURFACE / 3:
+		var y0 := row * 3
+		var x := PixelCanvas.hash2(row, 0, 71) % 4
+		var left := SURFACE
+		var k := 0
+		while left > 0:
+			# odcinek kamień + fuga ma 3 albo 4 px; reszta rzędu nie może zostać 1, 2 ani 5 px
+			var seg := 3 + PixelCanvas.hash2(row, k, 72) % 2
+			if left <= 4:
+				seg = left
+			elif left - seg == 5 or left - seg < 3:
+				seg = 7 - seg
+			var t := 1 + int(PixelCanvas.hash2(row, k, 73) % 3 == 0)
+			var w := seg - 1
+			for dy in 2:
+				for dx in w:
+					var col: Color = stone[t]
+					if dx == 0 and dy == 0:
+						col = stone[t + 1]
+					elif dx == w - 1 and dy == 1:
+						col = stone[t - 1]
+					img.set_pixel((x + dx) % SURFACE, y0 + dy, col)
+			x += seg
+			left -= seg
+			k += 1
+
+
+## Kamienne płyty 4×4 px (płyta 3×3 i równa fuga 1 px, po dwie na bok kratki). Górny wiersz i lewa
+## kolumna płyty są jaśniejsze (światło z lewej góry), ton płyty z hasha.
+static func _draw_slabs(img: Image) -> void:
+	var slab := Palette.TERRAIN_SLAB
+	var mortar: Color = Palette.TERRAIN_PATH[1]
+	for y in SURFACE:
+		for x in SURFACE:
+			var sx := x % 4
+			var sy := y % 4
+			if sx == 3 or sy == 3:
+				img.set_pixel(x, y, mortar)
+				continue
+			var h := PixelCanvas.hash2(x / 4, y / 4, 74) % 7
+			var t := 2 if h == 0 else (0 if h == 1 else 1)
+			img.set_pixel(x, y, slab[t + 1] if sx == 0 or sy == 0 else slab[t])
 
 
 ## Oś kolein ścieżki `c`: wzdłuż x, gdy droga biegnie tylko w bok, wzdłuż y, gdy tylko w pionie;
@@ -370,10 +498,13 @@ static func _height(map: TerrainMap, x: int, y: int) -> int:
 
 
 ## Most z ciemnych desek budynków: deski w poprzek drogi ze szczelinami co 3 px i najciemniejsze
-## poręcze wzdłuż niej.
-static func _draw_bridge(img: Image, map: TerrainMap, c: Vector2i) -> void:
+## poręcze wzdłuż niej. Od epoki III most jest kamienny (_draw_stone_bridge).
+static func _draw_bridge(img: Image, map: TerrainMap, c: Vector2i, age: int) -> void:
 	var cell := TerrainMap.CELL
 	var along_x := _is_road(map, c + Vector2i.LEFT) or _is_road(map, c + Vector2i.RIGHT)
+	if age >= STONE_BRIDGE_AGE:
+		_draw_stone_bridge(img, c, along_x)
+		return
 	var wood := Palette.TIMBER
 	for y in cell:
 		for x in cell:
@@ -389,10 +520,38 @@ static func _draw_bridge(img: Image, map: TerrainMap, c: Vector2i) -> void:
 			img.set_pixel(c.x * cell + x, c.y * cell + y, col)
 
 
+## Kamienny most z balustradą: po obu stronach murek 2 px z kamienia budynków (jaśniejsza korona
+## od lewej góry, spoiny co 4 px), między nimi pomost z płyt w poprzek drogi z cieniem pod murkiem
+## od strony światła.
+static func _draw_stone_bridge(img: Image, c: Vector2i, along_x: bool) -> void:
+	var cell := TerrainMap.CELL
+	var m := Palette.MASONRY
+	var slab := Palette.TERRAIN_SLAB
+	for y in cell:
+		for x in cell:
+			var across := y if along_x else x
+			var run := x if along_x else y
+			var joint := run % 4 == 3
+			var col: Color
+			match across:
+				0, 6:
+					col = m[1] if joint else m[2]
+				1:
+					col = m[0] if joint else m[1]
+				7:
+					col = m[0]
+				2:
+					col = slab[0]
+				_:
+					col = Palette.TERRAIN_PATH[1] if joint else (slab[2] if run % 4 == 0 else slab[1])
+			img.set_pixel(c.x * cell + x, c.y * cell + y, col)
+
+
 ## Krawędzie: woda z jaśniejszym pasem przy brzegu, trawa przy wodzie z błotnym brzegiem i trzciną,
 ## poszarpany skraj ścieżki z trawą i zaokrąglone narożniki (wypukłe i wklęsłe). Każda kratka
 ## zmienia tylko swoje piksele, a poszarpanie idzie odcinkami po 2 px.
-static func _draw_edges(img: Image, map: TerrainMap, c: Vector2i, grass: Array[PackedColorArray]) -> void:
+static func _draw_edges(img: Image, map: TerrainMap, c: Vector2i, grass: Array[PackedColorArray],
+		road: RoadArt) -> void:
 	if _grass_all_around(map, c):
 		return
 	var tile := map.get_tile(c)
@@ -435,7 +594,7 @@ static func _draw_edges(img: Image, map: TerrainMap, c: Vector2i, grass: Array[P
 				var p := o + _edge_pixel(dir, i, 0)
 				if _segment(p, dir, s + 15) % 4 == 0:
 					img.set_pixelv(p, earth[1])
-	_round_corners(img, map, c, grass)
+	_round_corners(img, map, c, grass, road)
 
 
 ## Hash odcinka 2 px wzdłuż krawędzi `dir` zawierającego piksel `p`, żeby poszarpanie szło
@@ -448,9 +607,10 @@ static func _segment(p: Vector2i, dir: Vector2i, s: int) -> int:
 
 ## Zaokrąglone narożniki. Wypukły: narożnik ścieżki albo wody, przy którym oba boczne sąsiady to trawa,
 ## dostaje trójkąt trawy 3 px (przy wodzie z błotem za nim). Wklęsły: narożnik trawy, przy którym oba
-## boczne sąsiady to ścieżka albo oba woda, dostaje trójkąt ziemi albo wody (przy wodzie z błotem).
-## Schodki rzeki i ścieżek wychodzą przez to łagodne.
-static func _round_corners(img: Image, map: TerrainMap, c: Vector2i, grass: Array[PackedColorArray]) -> void:
+## boczne sąsiady to ścieżka albo oba woda, dostaje trójkąt ziemi (od epoki II: ciąg dalszy nawierzchni
+## drogi) albo wody (przy wodzie z błotem). Schodki rzeki i ścieżek wychodzą przez to łagodne.
+static func _round_corners(img: Image, map: TerrainMap, c: Vector2i, grass: Array[PackedColorArray],
+		road: RoadArt) -> void:
 	var tile := map.get_tile(c)
 	if tile == TerrainMap.Tile.BRIDGE:
 		return
@@ -486,7 +646,8 @@ static func _round_corners(img: Image, map: TerrainMap, c: Vector2i, grass: Arra
 			continue
 		if tile == TerrainMap.Tile.GRASS:
 			for k: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
-				img.set_pixelv(c * cell + Vector2i(cx + k.x * sx, cy + k.y * sy), fill)
+				var p := c * cell + Vector2i(cx + k.x * sx, cy + k.y * sy)
+				img.set_pixelv(p, road.pixel(map, hn, p) if side == TerrainMap.Tile.PATH and road.age > 0 else fill)
 		if rim:
 			for k: Vector2i in [Vector2i(2, 0), Vector2i(1, 1), Vector2i(0, 2)]:
 				img.set_pixelv(c * cell + Vector2i(cx + k.x * sx, cy + k.y * sy), mud)
