@@ -11,10 +11,10 @@ const TIME_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balan
 const MIGRATIONS_DIR := "res://supabase/migrations"
 ## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
-## Najnowsze przepisy i liczba towarów (#465: kusze z Warsztatu kuszniczego, żelazne groty i bełty).
-const GOODS_MIGRATION := "res://supabase/migrations/20261204120000_forge_age_four.sql"
-## Najnowsze tabele jednostek (#623: Drab, ADR 0073).
-const UNITS_MIGRATION := "res://supabase/migrations/20261204180000_mercenary.sql"
+## Najnowsze przepisy i liczba towarów (#616: proch z Prochowni).
+const GOODS_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
+## Najnowsze tabele jednostek (#625: Ogniomistrz, ADR 0076).
+const UNITS_MIGRATION := "res://supabase/migrations/20261204200000_fire_master.sql"
 
 
 func _sql() -> String:
@@ -135,8 +135,8 @@ func test_goods_match_game() -> bool:
 	assert_true(sql.contains("select '" + recipes + "'::jsonb"), "przepisy w funkcji")
 	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów")
 	# zapis starszego klienta (22 towary przed #462, 24 przed #463, 26 przed #464, 28 przed #465, 30 przed #620,
-	# 31 przed #621) dalej przechodzi
-	assert_true(sql.contains("jsonb_array_length(v_amounts) not in (22, 24, 26, 28, 30, 31, %d)" % GoodsConfig.count()),
+	# 31 przed #621, 35 przed #616) dalej przechodzi
+	assert_true(sql.contains("jsonb_array_length(v_amounts) not in (22, 24, 26, 28, 30, 31, 35, %d)" % GoodsConfig.count()),
 			"liczba towarów w funkcji")
 	assert_eq(sql.count("generate_series(0, %d)" % (GoodsConfig.count() - 1)), 2, "towary w zapasach i planie produkcji")
 	assert_true(sql.contains("ARMORY_CAPACITY = %d" % GoodsConfig.ARMORY_CAPACITY), "pojemność zbrojowni")

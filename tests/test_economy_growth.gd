@@ -6,12 +6,12 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
-## Najnowsze tabele jednostek (#623: Drab, ADR 0073).
-const UNITS_MIGRATION := "res://supabase/migrations/20261204180000_mercenary.sql"
+## Najnowsze tabele jednostek (#625: Ogniomistrz, ADR 0076).
+const UNITS_MIGRATION := "res://supabase/migrations/20261204200000_fire_master.sql"
 ## Najnowsza wersja `private.consumption_max` (#621: topory, piki i kule).
-const MILL_MIGRATION := "res://supabase/migrations/20261204120000_forge_age_four.sql"
+const MILL_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #444 z Basztą okrągłą).
-const BUILD_MIGRATION := "res://supabase/migrations/20261203190000_gunsmith.sql"
+const BUILD_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 const R := EconomyConfig.Res
