@@ -38,7 +38,7 @@ static func inputs(code: String) -> Dictionary:
 					out[good] = true
 	for unit in UnitTypes.count():
 		if UnitTypes.required_tech(unit) == code:
-			for good: int in UnitTypes.goods_cost(unit):
+			for good: int in UnitTypes.all_goods(unit):
 				out[good] = true
 	return out
 
@@ -94,7 +94,7 @@ static func units_fed_by(kind: int) -> Array[int]:
 			for good: int in row[5] as Dictionary:
 				made[good] = true
 	for unit in UnitTypes.count():
-		if _shares(made, UnitTypes.goods_cost(unit)):
+		if _shares(made, UnitTypes.all_goods(unit)):
 			out.append(unit)
 	return out
 

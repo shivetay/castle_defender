@@ -472,10 +472,10 @@ func availability(unit: int, grid: BuildGrid, research: Research, age: int) -> R
 	return Result.OK
 
 
-## Brakujące towary dla jednej jednostki: towar → ile brakuje.
-static func missing_goods(unit: int, goods: Goods) -> Dictionary:
+## Brakujące towary dla jednej jednostki w zamku epoki `age`: towar → ile brakuje.
+static func missing_goods(unit: int, goods: Goods, age: int = 0) -> Dictionary:
 	var out := {}
-	var cost := UnitTypes.goods_cost(unit)
+	var cost := UnitTypes.goods_cost(unit, age)
 	for good: int in cost:
 		var lack := int(cost[good]) - goods.amounts[good]
 		if lack > 0:
@@ -492,7 +492,7 @@ func start(unit: int, building_id: int, squad_id: int, grid: BuildGrid, economy:
 	if checked != Result.OK:
 		return checked
 	var res_cost := _resource_array(unit)
-	var goods_cost := UnitTypes.goods_cost(unit)
+	var goods_cost := UnitTypes.goods_cost(unit, age)
 	# koszt pobierany razem albo wcale: najpierw towary, a gdy surowce jednak nie wystarczą, towary wracają
 	if not goods.take(goods_cost):
 		return Result.NO_GOODS
@@ -539,7 +539,7 @@ func check(unit: int, building_id: int, squad_id: int, grid: BuildGrid, economy:
 	var res_cost := _resource_array(unit)
 	if not economy.can_afford(res_cost):
 		return Result.NO_RESOURCES
-	if not missing_goods(unit, goods).is_empty():
+	if not missing_goods(unit, goods, age).is_empty():
 		return Result.NO_GOODS
 	return Result.OK
 

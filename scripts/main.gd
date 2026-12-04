@@ -3119,7 +3119,7 @@ func _on_train_requested(unit: int, squad_id: int) -> void:
 		recruit_panel.target_squad = recruitment.last_squad if keep else recruitment.default_squad(unit)
 		_save()
 	elif result == Recruitment.Result.NO_GOODS:
-		hud.message = RecruitPanel.missing_text(unit, goods)
+		hud.message = RecruitPanel.missing_text(unit, goods, grid.age())
 	else:
 		hud.message = Recruitment.MESSAGES[result]
 

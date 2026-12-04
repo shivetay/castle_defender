@@ -222,6 +222,10 @@ w sekcji „Następny etap”.
   Rysunek w `age_iv_building_art.gd` (kamienna komora, beczki, znak ostrzegawczy) jest inny na każdym poziomie.
   Liczby tymczasowe. Migracja `powder_house` uczy serwer rodzaju 44, G10, 36 towarów i prochu Hakownika (wgrana
   na projekt 4.12.2026).
+- Puklerz żelazny (#534, ADR 0079): Kuźnia od poziomu 16 (IV.1) robi go z 2 żelaza i 1 drewna, 13–17 na godzinę
+  na IV.1–IV.5 (towar 37. w zbrojowni, ikona 5×5). W zamku epoki IV Puklerznik płaci mieczem i puklerzem żelaznym
+  zamiast miecza i drewnianej Tarczy (3 żelaza pośrednio); statystyki bez zmian (#748). Liczby tymczasowe. Migracja
+  `iron_buckler` uczy serwer 37 towarów i kosztu według epoki zamku (wgrana na projekt 4.12.2026).
 - Ogniomistrz (#625, ADR 0077): jednostka specjalna epoki IV z Prochowni (A54), tylko do ataku. HP 50, atak 20,
   zasięg 4, 15 żywności + 2 prochu + 2 smoły. Garnek bije obszar 3×3 jak machiny (jednostki połowę), drewno ×2,
   i podpala drewniane budynki w obszarze; kamienia nie podpala. Liczby tymczasowe. Migracja `fire_master` uczy serwer
@@ -357,8 +361,9 @@ w sekcji „Następny etap”.
 - **Puklerznik** (#468, ADR 0044, liczby tymczasowe): lekka piechota epoki III z Koszar po A50. Kosztuje 15 Ży,
   miecz z Kuźni i drewnianą tarczę od Wytwórcy zbroi skórzanych (1 żelazo pośrednio), ma HP 60, atak 13, szybkość 4
   (najszybsza piechota), utrzymanie 1/h. Bez własnej mechaniki: przeciw strzelcom bije ×1,5 jak cała klasa lekka.
-  Nikogo nie zastępuje, więc epoka III ma już jednostkę lekką. Ikona 5×5 to puklerz z umbem i miecz. Metalowy
-  puklerz z Kuźni w późniejszej epoce: #534. Migracja `buckler_swordsman` uczy serwer 20 jednostek.
+  Nikogo nie zastępuje, więc epoka III ma już jednostkę lekką. Ikona 5×5 to puklerz z umbem i miecz. W zamku
+  epoki IV płaci puklerzem żelaznym z Kuźni zamiast Tarczy (#534, ADR 0079). Migracja `buckler_swordsman` uczy serwer
+  20 jednostek.
 - **Cieśla, Drabiniarz i Kot** (#105 PR (a), ADR 0046, liczby tymczasowe): inżynieria z Koszar. Cieśla (epoka I,
   10 Ży, HP 45, atak 3) w ataku stawia w 10 s kładkę na kratce fosy suchej albo wodnej: tam atakujący już nie zwalniają,
   a kolce O3 nie ranią (Taran dalej nie przejedzie fosy wodnej). W obronie sam, bez zadania, naprawia najbliższą
@@ -1463,6 +1468,9 @@ Prochownia (#616) i Ogniomistrz (#625) są w kodzie. Migracje `powder_house` i `
 budynek 44, 36 towarów i jednostkę 32. Starszy klient działa dalej, ale jego nowy Hakownik bez prochu dostaje odmowę
 `unit_no_goods`. Wybuch Prochowni i garnki zmieniają bitwę,
 więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
+Puklerz żelazny (#534) jest w kodzie. Migracja `iron_buckler` jest na projekcie `castle_defender` (4.12.2026, za zgodą
+właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać 37 towarów. Starszy klient
+działa dalej, ale jego nowy Puklerznik w zamku epoki IV dostaje `unit_no_goods`. Bitwa się nie zmienia.
 Działa epoki IV (#626) są w kodzie. Migracja `artillery_age_four` jest na projekcie `castle_defender` (4.12.2026, za zgodą
 właścicielki), więc serwer przyjmuje zapis zamku z działami i z A13/A14. Działa zmieniają
 bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji. Utrzymanie dział w złocie wejdzie z #535.
