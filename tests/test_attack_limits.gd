@@ -8,8 +8,8 @@ const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
-## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
-const UNITS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
+## Najnowsze tabele jednostek (#622: Pikinier i Hakownik, ADR 0072).
+const UNITS_MIGRATION := "res://supabase/migrations/20261204150000_pikeman_arquebusier.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res

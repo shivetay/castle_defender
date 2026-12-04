@@ -27,6 +27,7 @@ enum Unit {
 	CARPENTER, LADDERMAN, MANTLET,
 	BALLISTA, PERRIER, MANGONEL, TREBUCHET,
 	SIEGE_TOWER, MINER,
+	PIKEMAN, ARQUEBUSIER,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -93,6 +94,13 @@ const UNITS: Array = [
 	# jedzie pod mur i przyjmuje ostrzał (wprowadzanie piechoty na mur: #458), Górnik bije wręcz (Podkop: #460).
 	["Wieża oblężnicza", ENGINEERING, 2, 400, 0, 0, 1, "A10", K.FORGE, {R.WOOD: 150}, {G.WET_HIDE: 2}],
 	["Górnik", ENGINEERING, 2, 60, 6, 1, 2, "A30", K.FORGE, {R.FOOD: 15}, {}],
+	# Ciężka i strzelecka epoki IV (#622): statystyki z notatki Jednostki, pika z Kuźni i napierśnik od Płatnerza
+	# (3 żelaza pośrednio), hakownica z Rusznikarni i kule od Strzałmistrza. Proch do kosztu Hakownika dopisze
+	# Prochownia (#616). Ewolucje Halabardnika i Kusznika (EVOLUTIONS). Żywność TYMCZASOWA.
+	["Pikinier", C.HEAVY, 3, 90, 12, 2, 2, "A24", K.WARBAND_HOUSE, {R.FOOD: 20},
+			{G.PIKE: 1, G.BREASTPLATE: 1}],
+	["Hakownik", C.RANGED, 3, 45, 24, 5, 2, "A55", K.ARCHERY_RANGE, {R.FOOD: 15},
+			{G.ARQUEBUS: 1, G.BULLET: 10}],
 ]
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
@@ -100,32 +108,38 @@ const UNITS: Array = [
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046).
 ## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_siege_engineering.sql`),
 ## a test pilnuje zgodności.
-const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5]
+const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
+		5, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
 ## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Kusznik 2 (#467, ADR 0041).
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
-## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Decyzja balansowa właścicielki, TYMCZASOWE.
-const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1]
+## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622).
+## Decyzja balansowa właścicielki, TYMCZASOWE.
+const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
+		1, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 
 ## Ewolucje (#466, ADR 0038): stara jednostka → następca. Następca stoi na liście budynku zaraz
 ## za starą jednostką, a starą da się dalej szkolić, także po odblokowaniu następcy (#663, ADR 0062).
-## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Wytyczne kolejnych ścieżek: #519.
+## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Halabardnik → Pikinier od A24
+## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.ARCHER: Unit.REFLEX_ARCHER,
 	Unit.SHIELDBEARER: Unit.PAVISIER,
 	Unit.GAMBESON_WARRIOR: Unit.HALBERDIER,
+	Unit.HALBERDIER: Unit.PIKEMAN,
+	Unit.CROSSBOWMAN: Unit.ARQUEBUSIER,
 }
 
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
 const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarczownik", "Podpalacz", "Tropiciel",
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
-		"Mangonela", "Trebusz", "Wieża obl.", "Górnik"]
+		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -158,6 +172,8 @@ const ROLES: Array[String] = [
 	"Kamień 80 z 12 kratek co 6 s. Bije tylko mury, palisady i bramy.",
 	"Nie walczy. Jedzie pod mur i przyjmuje ostrzał (wejście na mur wkrótce).",
 	"Bije wręcz jak lekka piechota (podkop wkrótce). Kot osłania go przed strzałami.",
+	"Pika z 2 kratek, ×2 przeciw konnicy. Łamie szarżę. Następca Halabardnika.",
+	"Hakownica z 5 kratek, mocny strzał, ale wolne przeładowanie. Następca Kusznika.",
 ]
 
 ## Klasy, przeciw którym jednostka zadaje więcej obrażeń (przewaga > 100%), i te, które zadają jej
@@ -204,8 +220,8 @@ static func counters_text(unit: int) -> String:
 	return ". ".join(parts) + "."
 
 
-## Jednostki z drzewcem: ×2 obrażeń przeciw konnicy (Włócznik i Halabardnik w notatce Jednostki).
-const ANTI_CAVALRY: Array[int] = [Unit.SPEARMAN, Unit.HALBERDIER]
+## Jednostki z drzewcem: ×2 obrażeń przeciw konnicy (Włócznik, Halabardnik i Pikinier w notatce Jednostki).
+const ANTI_CAVALRY: Array[int] = [Unit.SPEARMAN, Unit.HALBERDIER, Unit.PIKEMAN]
 const ANTI_CAVALRY_PERCENT := 200
 
 ## Bełt przebija pancerz (#467, ADR 0041): przeciw klasie ciężkiej ARMOR_PIERCING_PERCENT zamiast
