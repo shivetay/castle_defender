@@ -2,8 +2,11 @@ class_name DefensePanel
 extends Control
 ## Ustawienia obrony (#19, #20, notatka Interfejs): własny zamek w trybie edycji. Na dole pasek
 ## oddziałów załogi, nad nim opis wybranego oddziału, w kolumnie przy prawej krawędzi Zadanie, Wieże,
-## Zdejmij i Gotowe. Gracz wybiera oddział na pasku, przyciskiem Zadanie zadanie z listy (Obrona
-## odcinka, Patrol), a dotykiem kratki w strefie wokół donżonu jego miejsce: przy Obronie odcinka
+## Zdejmij i Gotowe. Gracz wybiera oddział na pasku, przyciskiem Zadanie zadanie z listy, a dotykiem kratki
+## w strefie wokół donżonu jego miejsce. Lista zadań (#731) działa jak lista manewrów ataku (AttackPanel):
+## panel ze wstęgą „Zadania: 1. Topornik”, wiersz z nazwą i opisem, ptaszek przy obecnym (albo domyślnym)
+## zadaniu, zadania klasy niedostępne teraz (epoka, badanie, Studnia, pełny garnizon) wyszarzone z kłódką
+## i powodem, strony z „Więcej”; dotknięcie poza listą ją zamyka. Miejsce: przy Obronie odcinka
 ## trawę albo odcinek wału, palisady, bramy czy wieży, przy Patrolu kolejne punkty trasy (do 3).
 ## Dotknięcie miejsca innego oddziału na mapie wybiera ten oddział. Strzelec przy Obronie odcinka
 ## może stanąć na samym wale albo palisadzie (dotknięcie muru), a Wypad konnicy wskazuje się bramą.
@@ -16,7 +19,7 @@ extends Control
 ## gracz wraca tu i od razu poprawia obronę. Komendant (#31) przełącza komendanta obrony: brak, a potem
 ## każdy generał gracza poza generałem ataku. Komendant dowodzi całą obroną, nie stoi na mapie.
 ## Zadanie Garnizon Dworu (#81) daje się wybrać tylko, gdy oddział mieści się w pojemności Dworu
-## (inaczej przycisk przeskakuje na Przy donżonie); opis pokazuje zajęte miejsca garnizonu.
+## (inaczej wiersz listy jest zablokowany); opis pokazuje zajęte miejsca garnizonu.
 ## Dotknięcia poza przyciskami idą do mapy (kamera i tap()).
 
 ## Układ albo wybór zmienił się (mapa ma się przerysować, a gra zapisać).
@@ -24,9 +27,12 @@ signal changed(message: String)
 signal back_requested
 ## Historia (#29, #328): lista ostatnich obron.
 signal replays_requested
+## Sam komunikat dla paska, bez zmiany planu (bez zapisu gry), np. otwarcie listy zadań (#731).
+signal hint(message: String)
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
-enum Target { NONE = -1, CLEAR, BACK, TASK, TOWERS, TRAPS, CREW, REPLAYS, COMMANDER, REACH, PANEL = 40, MORE = 50, SQUAD = 100 }
+enum Target { NONE = -1, CLEAR, BACK, TASK, TOWERS, TRAPS, CREW, REPLAYS, COMMANDER, REACH, PANEL = 40, MORE = 50, SQUAD = 100,
+		PICK = 200 }
 const COLUMN: Array[int] = [Target.TASK, Target.TOWERS, Target.TRAPS, Target.CLEAR, Target.REPLAYS, Target.BACK]
 const LABELS: Array[String] = ["Zadanie", "Wieże", "Pułapki", "Zdejmij", "Historia", "Gotowe"]
 ## Przycisk komendanta (#31) w lewym górnym rogu (AttackPanel.general_rect), poza trybem pułapek.
@@ -44,6 +50,10 @@ const AT_KEEP := "przy donżonie"
 ## Podpowiedzi Obrony murów (#399): piechota tylko na wał i palisadę, strzelcy też na wieżę i Kopiec.
 const WALL_HINT := "Obrona murów: dotknij wału lub palisady"
 const WALL_HINT_RANGED := "Obrona murów: dotknij muru, wieży lub kopca"
+## Wstęga listy zadań (#731), jak AttackPanel.PICK_TITLE.
+const PICK_TITLE := "Zadania"
+## Dopisek przy zadaniu domyślnym oddziału bez ustawionego zadania (#731).
+const DEFAULT_MARK := " (domyślne)"
 const SQUAD_TILE := AttackPanel.SQUAD_TILE
 const INFO_H := AttackPanel.INFO_H
 ## Napis kafelka pułapki: wcięcie od lewej ramki (znak pułapki albo kłódka), jak w kafelku oddziału.
@@ -75,7 +85,12 @@ var selected := 0
 var first := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
+## Otwarta lista zadań wybranego oddziału (#731) i jej strona (od 0).
+var picking := false
+var pick_page := 0
 var _pressed := Target.NONE
+## Dotknięcie zamknęło listę: jego puszczenie nie trafia już do mapy.
+var _swallow_release := false
 
 
 func _ready() -> void:
@@ -104,6 +119,8 @@ func open(p: DefensePlan, army: Array, squad_ids: Array[int], castle_grid: Build
 	# zawsze od załogi, nawet gdy ostatnio zamknięto ekran w trybie pułapek (review #186)
 	trap_mode = false
 	trap_kind = 0
+	picking = false
+	pick_page = 0
 	visible = true
 
 
@@ -445,14 +462,108 @@ static func task_options(unit_class: int, current_age: int, has_well: bool = fal
 	return DefensePlan.task_options(unit_class, current_age, has_well, res)
 
 
-## Następne zadanie oddziału: bez zadania (domyślne) pierwsze z listy, potem po kolei w kółko.
-## Miejsce zostaje (Wypad bierze miejsce za bramą, a Gaszenie przy Studni dopiero z dotknięcia).
-static func next_task(o: DefensePlan.Order, unit_class: int = 0, current_age: int = 0, has_well: bool = false,
-		res: Research = null) -> int:
-	var options := task_options(unit_class, current_age, has_well, res)
-	if o == null:
-		return options[0]
-	return options[(options.find(o.task) + 1) % options.size()]
+## Zadania na liście wyboru (#731) dla oddziału klasy `unit_class`: wszystkie, które klasa może dostać
+## (DefensePlan.class_tasks), także te, których epoka, badanie albo Studnia jeszcze nie dają.
+static func pick_list(unit_class: int) -> Array[int]:
+	return DefensePlan.class_tasks(unit_class)
+
+
+## Napis wstęgi listy zadań: „Zadania: 1. Topornik”.
+static func picker_title(index: int, unit: int) -> String:
+	return "%s: %d. %s" % [PICK_TITLE, index + 1, UnitTypes.SHORT_NAMES[unit]] if unit >= 0 else PICK_TITLE
+
+
+## Co dotknąć na mapie po wyborze zadania `task` bez miejsca (#731) dla klasy `unit_class`; pusty napis:
+## zadanie bez miejsca.
+static func place_hint(task: int, unit_class: int) -> String:
+	match task:
+		DefensePlan.Task.HOLD:
+			return "Obrona odcinka: dotknij kratki lub muru"
+		DefensePlan.Task.WALL:
+			return WALL_HINT_RANGED if unit_class == RecruitmentConfig.UnitClass.RANGED else WALL_HINT
+		DefensePlan.Task.PATROL:
+			return "Patrol: dotknij trawy, do 3 punktów"
+		DefensePlan.Task.SORTIE:
+			return "Wypad: dotknij bramy"
+		DefensePlan.Task.FIELD:
+			return "Przed murami: dotknij trawy"
+		DefensePlan.Task.FIREFIGHT:
+			return "Gaszenie: dotknij Studni"
+		DefensePlan.Task.RETREAT:
+			return "Odwrót: dotknij posterunku"
+	return ""
+
+
+## Zadanie wybranego oddziału na liście: ustawione albo domyślne jego klasy (DefensePlan.default_order).
+func current_task() -> int:
+	var o := plan.order_for(selected_id()) if plan != null else null
+	if o != null:
+		return o.task
+	var d := DefensePlan.default_order(castle, unit_class_of(selected), age) if castle != null else null
+	return d.task if d != null else DefensePlan.Task.KEEP
+
+
+## Czego brakuje wybranemu oddziałowi do zadania `task` (#731): epoka, badanie, Studnia
+## (DefensePlan.task_missing) albo miejsce w Dworze dla Garnizonu (#81). Pusty napis: dostępne.
+func task_missing(task: int) -> String:
+	var well := castle != null and castle.has_built(BuildingTypes.Kind.WELL)
+	var why := DefensePlan.task_missing(task, age, well, research)
+	if not why.is_empty():
+		return why
+	if task == DefensePlan.Task.GARRISON and (recruitment == null
+			or not plan.garrison_fits(selected_id(), recruitment, castle)):
+		return ("Garnizon pełny " + garrison_text()).strip_edges()
+	return ""
+
+
+## Druga linia wiersza zablokowanego zadania: „Wymaga: …”, a przy pełnym Dworze sam stan garnizonu.
+static func lock_line(task: int, why: String) -> String:
+	return why if task == DefensePlan.Task.GARRISON and why.begins_with("Garnizon") else "Wymaga: " + why
+
+
+## Wiersze otwartej listy wybranego oddziału (bieżąca strona, z AttackPanel.MORE przy kilku stronach).
+func picks() -> Array[int]:
+	return AttackPanel.page_rows(_all_picks(), pick_page)
+
+
+func _all_picks() -> Array[int]:
+	return pick_list(unit_class_of(selected)) if not squads.is_empty() else [] as Array[int]
+
+
+## Następna strona listy zadań (wiersz „Więcej”), po ostatniej znów pierwsza.
+func next_page() -> void:
+	var pages := AttackPanel.page_count(_all_picks().size())
+	pick_page = (pick_page + 1) % pages
+	hint.emit("Zadania: strona %d z %d" % [pick_page + 1, pages])
+	queue_redraw()
+
+
+## Wybór zadania `task` z listy (też z testów): dostępne staje się zadaniem wybranego oddziału i zamyka listę,
+## a pasek mówi, co dotknąć na mapie (place_hint); niedostępne zostawia listę otwartą i mówi, czego brakuje.
+## Wypad i Gaszenie biorą miejsce dopiero z dotknięcia bramy albo Studni; miejsce, którego nowe zadanie nie
+## dopuszcza (np. kratka muru po zmianie Obrony murów na Patrol, #399), znika.
+func choose(task: int) -> void:
+	if selected_id() == 0 or not pick_list(unit_class_of(selected)).has(task):
+		return
+	var why := task_missing(task)
+	if not why.is_empty():
+		hint.emit(why if why.begins_with("Garnizon") else "%s: %s" % [DefensePlan.TASK_NAMES[task], why])
+		return
+	picking = false
+	var o := plan.set_task(selected_id(), task)
+	if o.task == DefensePlan.Task.GARRISON:
+		changed.emit("Oddział %d: Garnizon Dworu %s" % [selected + 1, garrison_text()])
+		return
+	if o.task == DefensePlan.Task.SORTIE or o.task == DefensePlan.Task.FIREFIGHT:
+		o.post = DefensePlan.NO_POST  # brama albo Studnia do wskazania
+	elif castle != null and o.post != DefensePlan.NO_POST \
+			and not DefensePlan.order_allowed(castle, o, unit_class_of(selected), age, research):
+		o.post = DefensePlan.NO_POST
+	var place := place_hint(o.task, unit_class_of(selected))
+	if o.post == DefensePlan.NO_POST and not place.is_empty():
+		changed.emit(place)
+		return
+	changed.emit("Oddział %d: %s" % [selected + 1, task_text(o, castle)])
 
 
 ## Zajęte miejsca garnizonu Dworu i pojemność (#81), np. „8/12”.
@@ -483,6 +594,8 @@ func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch == null:
 		return
+	if _picker_input(touch):
+		return
 	var count := TrapConfig.count() if trap_mode else squads.size()
 	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, count, first if not trap_mode else 0,
 			trap_mode)
@@ -501,8 +614,47 @@ func _input(event: InputEvent) -> void:
 		activate(was)
 
 
+## Dotknięcie przy otwartej liście zadań (#731), jak w AttackPanel: wiersz wybiera zadanie, reszta panelu nic
+## nie robi, a dotknięcie poza listą ją zamyka; przycisk albo oddział pod palcem działa od razu, mapa i sam
+## przycisk Zadanie tylko zamykają listę. Zwraca true, gdy dotknięcie obsłużone.
+func _picker_input(touch: InputEventScreenTouch) -> bool:
+	var rows := picks()
+	if picking and AttackPanel.picker_box(content_left, content_right, rows.size()).has_point(touch.position):
+		get_viewport().set_input_as_handled()
+		var row := AttackPanel.pick_at(touch.position, content_left, content_right, rows.size())
+		var hit := Target.PICK + row if row >= 0 else Target.NONE
+		if touch.pressed:
+			_pressed = hit
+			return true
+		var was_row := _pressed
+		_pressed = Target.NONE
+		if hit != Target.NONE and hit == was_row:
+			SoundFx.click()
+			if rows[row] == AttackPanel.MORE:
+				next_page()
+			else:
+				choose(rows[row])
+		return true
+	if _swallow_release and not touch.pressed:
+		_swallow_release = false
+		get_viewport().set_input_as_handled()
+		return true
+	if picking and touch.pressed:
+		picking = false
+		var under := target_at(touch.position, get_viewport_rect().size, content_left, content_right, squads.size(), first)
+		if under == Target.NONE or under == Target.TASK:
+			get_viewport().set_input_as_handled()
+			_pressed = Target.NONE
+			_swallow_release = true
+			hint.emit(HINT)
+			return true
+	return false
+
+
 ## Działanie przycisku (też z testów).
 func activate(t: int) -> void:
+	if t != Target.TASK and t != Target.PANEL:
+		picking = false
 	if trap_mode and t >= Target.SQUAD:
 		trap_kind = clampi(t - Target.SQUAD, 0, TrapConfig.count() - 1)
 		var problem := TrapConfig.requirement_problem(trap_kind, castle, research, age) if castle != null else ""
@@ -538,30 +690,9 @@ func activate(t: int) -> void:
 			changed.emit(tower_text(plan.tower_priority))
 		Target.TASK:
 			if selected_id() != 0:
-				var well := castle != null and castle.has_built(BuildingTypes.Kind.WELL)
-				var current := plan.order_for(selected_id())
-				var task := next_task(current, unit_class_of(selected), age, well, research)
-				var full := ""
-				if task == DefensePlan.Task.GARRISON and (recruitment == null
-						or not plan.garrison_fits(selected_id(), recruitment, castle)):
-					# Dwór pełny (#81): przycisk przeskakuje na następne zadanie
-					full = "Garnizon pełny %s, " % garrison_text()
-					var skip := DefensePlan.Order.new()
-					skip.task = task
-					task = next_task(skip, unit_class_of(selected), age, well, research)
-				var o := plan.set_task(selected_id(), task)
-				if not full.is_empty():
-					changed.emit("%sOddział %d: %s" % [full, selected + 1, task_text(o, castle)])
-					return
-				if o.task == DefensePlan.Task.GARRISON:
-					changed.emit("Oddział %d: Garnizon Dworu %s" % [selected + 1, garrison_text()])
-					return
-				if o.task == DefensePlan.Task.SORTIE or o.task == DefensePlan.Task.FIREFIGHT:
-					o.post = DefensePlan.NO_POST  # brama albo Studnia do wskazania
-				elif castle != null and o.post != DefensePlan.NO_POST \
-						and not DefensePlan.order_allowed(castle, o, unit_class_of(selected), age, research):
-					o.post = DefensePlan.NO_POST  # np. kratka muru po zmianie Obrony murów na Patrol (#399)
-				changed.emit("Oddział %d: %s" % [selected + 1, task_text(o, castle)])
+				picking = not picking
+				pick_page = 0
+				hint.emit("Oddział %d: wybierz zadanie" % (selected + 1) if picking else HINT)
 		Target.CLEAR:
 			if selected_id() != 0:
 				plan.clear_post(selected_id())
@@ -573,12 +704,13 @@ func _draw() -> void:
 		return
 	var view := get_viewport_rect().size
 	var strength := strength_text(recruitment, plan, castle)
-	AttackPanel.draw_badge(self, strength_rect(content_left, strength), AttackPanel.DEFENCE_ICON, strength)
+	if not picking:
+		AttackPanel.draw_badge(self, strength_rect(content_left, strength), AttackPanel.DEFENCE_ICON, strength)
 	var col := column(trap_mode)
 	var labels := column_labels(trap_mode)
 	for i in col.size():
 		Hud.paint_button(self, Hud.column_rect(content_right, i), labels[i], _pressed == col[i], false)
-	if not trap_mode:
+	if not trap_mode and not picking:
 		Hud.paint_button(self, AttackPanel.general_rect(content_left), commander_label(plan, generals),
 				_pressed == Target.COMMANDER, false)
 		# włączony zasięg wież: przycisk wciśnięty
@@ -599,6 +731,32 @@ func _draw() -> void:
 		_draw_tile(tile_rect(view, content_left, slot), shown[slot])
 	if squads.size() > fit:
 		Hud.paint_button(self, tile_rect(view, content_left, shown.size()), MORE_LABEL, _pressed == Target.MORE, false)
+	if picking:
+		_draw_picker()
+
+
+## Lista zadań wybranego oddziału (#731) w panelu ze wstęgą, wierszami jak lista manewrów ataku
+## (AttackPanel.draw_pick_row): ptaszek przy obecnym zadaniu (przy domyślnym z dopiskiem), zablokowane z kłódką.
+func _draw_picker() -> void:
+	var rows := picks()
+	var box := AttackPanel.picker_box(content_left, content_right, rows.size())
+	PixelUi.panel(self, box, PixelUi.theme_age)
+	PixelUi.ribbon(self, box, picker_title(selected, int((squads[selected] as Array)[0])), PixelUi.theme_age)
+	var pages := AttackPanel.page_count(_all_picks().size())
+	var current := current_task()
+	var defaulted := plan.order_for(selected_id()) == null
+	for row in rows.size():
+		var task := rows[row]
+		var r := AttackPanel.pick_rect(content_right, content_left, row)
+		var pressed := _pressed == Target.PICK + row
+		if task == AttackPanel.MORE:
+			AttackPanel.draw_more_row(self, r, pick_page, pages, pressed)
+			continue
+		var why := task_missing(task)
+		var chosen := task == current
+		var title: String = DefensePlan.TASK_NAMES[task] + (DEFAULT_MARK if chosen and defaulted else "")
+		AttackPanel.draw_pick_row(self, r, title, DefensePlan.TASK_DESC[task] if why.is_empty() else lock_line(task, why),
+				chosen, not why.is_empty(), pressed)
 
 
 ## Koszt pułapki `kind` jako pozycje rzędu „masz/trzeba” (RecruitPanel.draw_requirements, #673).

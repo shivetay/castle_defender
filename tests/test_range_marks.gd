@@ -112,6 +112,18 @@ func test_post_range_bonus_like_wall_station() -> bool:
 	while grid.building_at(grass) != 0:
 		grass.y -= 1
 	assert_eq(Battle.post_range_bonus(grid, grass, U.ARCHER, T.HOLD), 0, "na trawie bez premii")
+	# donżon (review #733): strzelec na nim ma premię donżonu jak w _wall_station / _wall_act
+	var keep_cell := grid.buildings[grid.keep_id()].position
+	assert_eq(Battle.post_range_bonus(grid, keep_cell, U.ARCHER, T.KEEP), Battle.station_range_bonus(K.KEEP),
+			"łucznik na donżonie z premią donżonu")
+	assert_eq(Battle.post_range_bonus(grid, keep_cell, U.SPEARMAN, T.KEEP), 0, "piechota na donżonie bez premii")
+	var ok := DefensePlan.Order.new()
+	ok.task = T.HOLD
+	ok.post = keep_cell
+	var bk := _battle(grid, [[U.TRACKER, 1]], [[U.ARCHER, 1]], [ok] as Array[DefensePlan.Order])
+	for g in bk.fighters:
+		if g.side == SIDE.DEFENDER:
+			assert_true(g.wall == grid.keep_id(), "łucznik z posterunkiem na donżonie stoi na nim w bitwie")
 	# Łucznik z Obroną odcinka na wieży: w bitwie stoi na niej i sięga range_of + premia
 	var o := DefensePlan.Order.new()
 	o.task = T.HOLD

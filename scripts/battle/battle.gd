@@ -2080,19 +2080,20 @@ static func planned_tower_range(grid: BuildGrid, id: int) -> int:
 
 
 ## Premia zasięgu strzelca obrońcy `unit` z zadaniem `task` na posterunku `cell` (#730), jak przy rozstawieniu
-## (_wall_station) i strzale z muru (_wall_act): Obrona odcinka, Obrona murów albo Odwrót na zbudowanym odcinku
-## linii muru, wieży albo Kopcu daje station_range_bonus. Inaczej 0.
+## (_wall_station) i strzale z muru (_wall_act): posterunek na donżonie zamku daje premię donżonu przy każdym
+## zadaniu, a Obrona odcinka, Obrona murów albo Odwrót na zbudowanym odcinku linii muru, wieży albo Kopcu daje
+## station_range_bonus. Inaczej 0.
 static func post_range_bonus(grid: BuildGrid, cell: Vector2i, unit: int, task: int) -> int:
-	if UnitTypes.unit_class(unit) != RecruitmentConfig.UnitClass.RANGED:
-		return 0
-	if task != DefensePlan.Task.HOLD and task != DefensePlan.Task.WALL and task != DefensePlan.Task.RETREAT:
-		return 0
-	if not grid.terrain.in_bounds(cell):
+	if UnitTypes.unit_class(unit) != RecruitmentConfig.UnitClass.RANGED or not grid.terrain.in_bounds(cell):
 		return 0
 	var id := grid.building_at(cell)
 	if id == 0 or grid.levels[id] < 1:
 		return 0
 	var kind := grid.kinds[id]
+	if kind == BuildingTypes.Kind.KEEP:
+		return station_range_bonus(kind) if id == grid.keep_id() else 0
+	if task != DefensePlan.Task.HOLD and task != DefensePlan.Task.WALL and task != DefensePlan.Task.RETREAT:
+		return 0
 	if not (BuildingTypes.is_wall_line(kind) or BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.MOUND):
 		return 0
 	return station_range_bonus(kind)

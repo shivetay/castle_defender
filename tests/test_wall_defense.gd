@@ -221,9 +221,9 @@ func test_panel_wall_task() -> bool:
 	var said: Array[String] = []
 	panel.changed.connect(func(t: String) -> void: said.append(t))
 	panel.open(p, [[U.AXE_WARRIOR, 3]], [5] as Array[int], grid, 0)
-	panel.activate(DefensePanel.Target.TASK)  # Obrona odcinka
-	panel.activate(DefensePanel.Target.TASK)  # Obrona murów
-	assert_eq(p.order_for(5).task, T.WALL, "drugie zadanie piechoty to Obrona murów")
+	panel.choose(T.WALL)
+	assert_eq(p.order_for(5).task, T.WALL, "piechota dostaje Obronę murów z listy")
+	assert_eq(said.back(), DefensePanel.WALL_HINT, "pasek mówi, co dotknąć (#731)")
 	var grass := cells[2] + Vector2i.LEFT * 2
 	if not DefensePlan.post_problem(grid, grass).is_empty():
 		grass = cells[2] + Vector2i.RIGHT * 2
@@ -233,16 +233,15 @@ func test_panel_wall_task() -> bool:
 	assert_eq(p.post_for(5), cells[1], "miejsce na murze")
 	assert_eq(panel.describe(0)[1], "Na murze", "opis")
 	# zmiana na Patrol: kratka muru nie jest miejscem patrolu, więc znika
-	panel.activate(DefensePanel.Target.TASK)
-	assert_eq(p.order_for(5).task, T.PATROL, "dalej Patrol")
+	panel.choose(T.PATROL)
+	assert_eq(p.order_for(5).task, T.PATROL, "Patrol z listy")
 	assert_eq(p.post_for(5), NO, "mur nie zostaje punktem patrolu")
 	panel.free()
 	# strzelcy: podpowiedź z wieżą i Kopcem, domyślny opis
 	var archers := DefensePanel.new()
 	archers.open(DefensePlan.new(), [[U.ARCHER, 3]], [6] as Array[int], grid, 0)
 	assert_eq(archers.describe(0)[1], "domyślnie: Obrona murów", "strzelcy domyślnie")
-	archers.activate(DefensePanel.Target.TASK)
-	archers.activate(DefensePanel.Target.TASK)
+	archers.choose(T.WALL)
 	assert_eq(archers.tap(grid, grass), "Obrona murów: dotknij muru, wieży lub kopca", "podpowiedź strzelców")
 	for text: String in ["Obrona murów: dotknij muru, wieży lub kopca", "Obrona murów: dotknij wału lub palisady",
 			"Oddział 1: domyślnie: Obrona murów"]:
