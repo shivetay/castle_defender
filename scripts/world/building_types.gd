@@ -67,6 +67,8 @@ enum Kind {
 	NOTICE_BOARD,
 	## Warsztat oblężniczy (#662, ADR 0089): szkoli machiny bez prochu, od epoki I bez technologii, jeden na zamek.
 	SIEGE_WORKSHOP,
+	## Poborca podatkowy (#372, G28, ADR 0090): złoto do skrzyni (TaxCollector), jeden na zamek, bez poziomów.
+	TAX_COLLECTOR,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -116,7 +118,7 @@ const NAMES: Array[String] = ["Wał ziemny", "Palisada", "Brama drewniana", "Wie
 		"Fosa sucha", "Kopiec", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża sygnałowa", "Młyn", "Targ",
 		"Węglarz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat kuszniczy", "Fosa wodna",
 		"Pomost strzelecki", "Baszta okrągła", "Kapliczka", "Rusznikarnia", "Prochownia", "Tablica",
-		"Warsztat oblężniczy"]
+		"Warsztat oblężniczy", "Poborca podatkowy"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chata", "Dwór",
 		"Myśliwy", "Garbarnia", "Zbrojarz", "Drzewcarz", "Cięciwy", "Łukmistrz", "Strzały", "Rymarz", "Smolarnia",
@@ -124,7 +126,7 @@ const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chat
 		"Tropiciele", "Strażnica", "Komenda", "Magazyn", "Fosa", "Kopiec", "Spichlerz", "Studnia", "Kamień",
 		"Sygnałowa", "Młyn", "Targ", "Węglarz", "Kopalnia",
 		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna", "Pomost", "Okrągła", "Kapliczka", "Rusznik", "Prochownia",
-		"Tablica", "Machiny"]
+		"Tablica", "Machiny", "Poborca"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -135,16 +137,16 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(3, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(3, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(4, 4), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2),
-		Vector2i(2, 2), Vector2i(2, 2)]
+		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
 ## Płatnerz (#464), Warsztat kuszniczy (#465), Rusznikarnia (#620) i Prochownia (#616) za Smolarnią. Fosa wodna (#446) stoi za Fosą suchą, a Pomost
-## strzelecki (#389) i Baszta okrągła (#444) za Wieżą. Warsztat oblężniczy (#662) za Strzelnicą. Kapliczka (#391)
+## strzelecki (#389) i Baszta okrągła (#444) za Wieżą. Warsztat oblężniczy (#662) za Strzelnicą, a Poborca podatkowy (#372) za Magazynem. Kapliczka (#391)
 ## na końcu, za Wieżą sygnałową.
 const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.MOUND,
 		Kind.SEAL_HOUSE, Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL,
-		Kind.WAREHOUSE, Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER,
+		Kind.WAREHOUSE, Kind.TAX_COLLECTOR, Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER,
 		Kind.FLETCHER, Kind.SADDLER, Kind.STABLE, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE,
 		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.BARRACKS, Kind.WARBAND_HOUSE,
 		Kind.ARCHERY_RANGE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER, Kind.CHAPEL]
@@ -157,7 +159,8 @@ const CATEGORY_NAMES: Array[String] = ["Umocnienia", "Gospodarka", "Wytwórcy", 
 const CATEGORIES: Array = [
 	[Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.MOUND,
 			Kind.SEAL_HOUSE],
-	[Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL, Kind.WAREHOUSE],
+	[Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL, Kind.WAREHOUSE,
+			Kind.TAX_COLLECTOR],
 	[Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.BOWYER, Kind.FLETCHER,
 			Kind.SADDLER, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER,
 			Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE],
@@ -266,16 +269,18 @@ static func is_unique(kind: int) -> bool:
 			or kind == Kind.NOTICE_BOARD
 
 
-## Czy gracz stawia najwyżej jeden budynek tego rodzaju (#662, ADR 0089): Warsztat oblężniczy. Stoi do niego
-## wiele poziomów, ale drugiego nie da się postawić (BuildQueue.Result.ONE_PER_CASTLE).
+## Czy gracz stawia najwyżej jeden budynek tego rodzaju (BuildQueue.Result.ONE_PER_CASTLE): Warsztat oblężniczy
+## (#662, ADR 0089), do którego stoi wiele poziomów, i Poborca podatkowy (#372, ADR 0090).
 static func one_per_castle(kind: int) -> bool:
-	return kind == Kind.SIEGE_WORKSHOP
+	return kind == Kind.SIEGE_WORKSHOP or kind == Kind.TAX_COLLECTOR
 
 
 ## Czy budynek ma poziomy do ulepszania. Strażnica (#177) ma jeden poziom (decyzja właścicielki):
-## ulepszenie nic by w PvE nie zmieniało. Donżon (#232), Targ (#408) i Tablica (#707) też się nie ulepszają.
+## ulepszenie nic by w PvE nie zmieniało. Donżon (#232), Targ (#408), Tablica (#707) i Poborca podatkowy (#372,
+## stawkę podnosi epoka zamku, ADR 0090) też się nie ulepszają.
 static func has_levels(kind: int) -> bool:
-	return kind != Kind.WATCHTOWER and kind != Kind.KEEP and kind != Kind.MARKET and kind != Kind.NOTICE_BOARD
+	return kind != Kind.WATCHTOWER and kind != Kind.KEEP and kind != Kind.MARKET and kind != Kind.NOTICE_BOARD \
+			and kind != Kind.TAX_COLLECTOR
 
 
 ## Czy budynek jest w bitwie tylko przeszkodą (#408): blokuje drogę, ale nie ma wytrzymałości, nie jest
