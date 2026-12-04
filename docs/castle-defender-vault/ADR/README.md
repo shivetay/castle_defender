@@ -90,6 +90,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0081-dziala-obroncy-w-basztach\|0081]] | Działa obrońcy w Basztach artyleryjskich (machiny najpierw, 40/10/5 s, obszar 3×3, tylko z Prochownią) | przyjęty | #629 |
 | [[ADR/0082-szybka-bitwa-za-zloto\|0082]] | Szybka bitwa za złoto (5 zł, flaga `quick`, reguła tempa ×4 na serwerze) | przyjęty | #260 |
 | [[ADR/0083-bot-nie-z-wyzszej-epoki-na-serwerze\|0083]] | Serwer odrzuca zamek-bota z epoki wyższej niż gracza (`bot_locked`) | przyjęty | #608 |
+| [[ADR/0084-wybor-strony-startu-ataku-po-zwiadzie\|0084]] | Wybór strony startu ataku po zwiadzie (pole `side` w planie, strony z 4 trójkątów zamku) | przyjęty | #601 |
 | [[ADR/0085-tablica-i-wiesci\|0085]] | Tablica przy Dworze (przeszkoda, bez poziomów) i Wieści z heroldem | przyjęty | #707 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396).

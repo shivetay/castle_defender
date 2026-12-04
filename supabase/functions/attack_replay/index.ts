@@ -95,6 +95,8 @@ Deno.serve(async (req) => {
     // #691: fale ataku (null bez rezerw: powtórka jak dotąd)
     front: row.front ?? null,
     squad_limit: row.squad_limit ?? null,
+    // #601: strona startu ataku (null: domyślna, powtórka jak dotąd)
+    side: row.side ?? null,
     result: row.result ?? {},
     loot: row.loot ?? [0, 0, 0, 0],
     finished_at: row.finished_at,

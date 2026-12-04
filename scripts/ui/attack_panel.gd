@@ -10,6 +10,9 @@ extends Control
 ## poza nią ją zamyka. Generał ataku (#31) przełącza się przyciskiem w lewym górnym rogu, pod górnym paskiem.
 ## Obok niego napis o zwiadzie na ten cel (#576), np. „Zwiad: odsłonięte 35% zamku” albo „Bez zwiadu: zamek we mgle”.
 ## Pod nim wskaźnik siły ataku z ikoną hełmu (#604), jak siła obrony z tarczą na ekranie Obrona.
+## Pod kartą przycisk „Start: <strona> ▸” (#601, ADR 0084) przełącza stronę startu ataku wśród dostępnych (`sides`:
+## domyślna z drogi i odsłonięte zwiadem, na zamku-bocie wszystkie z lądem). Gdy dostępna jest tylko jedna,
+## przycisk jest wyszarzony, a dotknięcie mówi na pasku, czemu (`side_note`).
 
 signal attack_requested
 signal back_requested
@@ -19,7 +22,8 @@ signal changed(message: String)
 signal hint(message: String)
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
-enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, PANEL = 40, SQUAD = 100, PICK = 200 }
+enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, SIDE, PANEL = 40, SQUAD = 100,
+		PICK = 200 }
 const COLUMN: Array[int] = [Target.MANOEUVRE, Target.START, Target.RETREAT, Target.CLEAR, Target.ATTACK, Target.BACK]
 const LABELS: Array[String] = ["Manewr", "Start", "Odwrót", "Wyczyść", "Atakuj", "Wróć"]
 ## Ikony wskaźników siły pod przyciskiem generała (#604): indeksy PixelIcons.MENU, czyli hełm Wojska
@@ -62,6 +66,16 @@ const ATTACK_GAP := 3
 const INFO_GAP := 8
 ## Wiersz „Więcej” na liście manewrów (następna strona, #106).
 const MORE := -1
+## Przycisk strony startu (#601): SIDE_GAP px pod kartą generała, napis z SIDE_PAD px marginesu i strzałką ▸
+## (SIDE_ARROW, 3×5 px) SIDE_ARROW_GAP px za napisem.
+const SIDE_GAP := 3
+const SIDE_PAD := 4
+const SIDE_ARROW_GAP := 2
+const SIDE_ARROW: Array[String] = ["X..", "XX.", "XXX", "XX.", "X.."]
+## Notka przy jednej dostępnej stronie: atak na gracza bez zwiadu innej strony i zamek-bot, którego pozostałe
+## krawędzie to woda.
+const SIDE_NOTE_SCOUT := "Zwiad nie odsłonił innych stron"
+const SIDE_NOTE_WATER := "Inne strony odcina woda"
 
 var planner: AttackPlanner
 ## Generałowie gracza (#31) i komendant obrony (nie dowodzi też atakiem); ustawia je main.gd.
@@ -71,6 +85,9 @@ var commander := -1
 var scout_note := ""
 ## Oddziały w rezerwie za 1. falą (#691, ADR 0070): plan ich nie ma, panel pokazuje „Rezerwa: M oddz.”.
 var reserves := 0
+## Strony startu do wyboru (#601, AttackSide.available; ustawia main) i notka, gdy jest tylko jedna.
+var sides: Array[int] = []
+var side_note := SIDE_NOTE_SCOUT
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 var _pressed := Target.NONE
@@ -207,6 +224,20 @@ static func card_loot(army: Array) -> String:
 	var text := "Łup %d" % BattleResult.army_capacity(army)
 	var wagons := BattleResult.wagon_capacity(army)
 	return text + (" (+%d)" % wagons if wagons > 0 else "")
+
+
+## Napis przycisku strony startu (#601): „Start: Północ”.
+static func side_label(side: int) -> String:
+	return "Start: %s" % AttackSide.NAMES[clampi(side, 0, AttackSide.NAMES.size() - 1)]
+
+
+## Przycisk strony startu (#601): pod kartą generała, szeroki na najdłuższy napis ze strzałką, wysoki jak przyciski.
+static func side_rect(left: float) -> Rect2:
+	var w := 0
+	for side in AttackSide.NAMES.size():
+		w = maxi(w, PixelFont.text_width(side_label(side)))
+	w += 2 * SIDE_PAD + SIDE_ARROW_GAP + SIDE_ARROW[0].length()
+	return Rect2(Vector2(left, card_rect(left).end.y + SIDE_GAP), Vector2(w, Hud.BUTTON_SIZE.y))
 
 
 ## Przycisk `i` kolumny: Atakuj i Wróć ATTACK_GAP px niżej niż przyciski rozkazu.
@@ -394,6 +425,8 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 			return Target.SQUAD + i
 	if card_rect(left).has_point(p):
 		return Target.GENERAL
+	if side_rect(left).has_point(p):
+		return Target.SIDE
 	if panel_rect(view, left, right).has_point(p):
 		return Target.PANEL
 	return Target.NONE
@@ -550,6 +583,9 @@ func activate(t: int) -> void:
 				generals.next_attack(commander)
 				changed.emit(general_message(generals))
 			return
+		Target.SIDE:
+			next_side()
+			return
 	if o == null:
 		return
 	match t:
@@ -566,6 +602,27 @@ func activate(t: int) -> void:
 		Target.CLEAR:
 			AttackPlanner.clear(o)
 			changed.emit(CLEARED_RANGED if o.manoeuvre == AttackPlan.Manoeuvre.RANGED else CLEARED)
+
+
+## Bieżąca strona startu planu (#601) na mapie celu.
+func current_side() -> int:
+	if planner == null or planner.plan == null or planner.bot == null:
+		return AttackSide.Side.SOUTH
+	return AttackSide.current(planner.plan, planner.bot.grid.terrain)
+
+
+## Następna dostępna strona startu (#601): zmienia plan i wejście na mapie celu. Przy jednej stronie tylko notka.
+func next_side() -> void:
+	if planner == null or planner.plan == null or planner.bot == null:
+		return
+	if sides.size() <= 1:
+		hint.emit(side_note)
+		return
+	var terrain := planner.bot.grid.terrain
+	AttackSide.choose(planner.plan, terrain, AttackSide.next(sides, current_side()))
+	# wejście na mapie planu: strzałki, postój Ostrzału i strefa startu liczą się od niego
+	planner.bot.spawn = AttackSide.start_cell(terrain, planner.plan.side)
+	changed.emit(side_label(current_side()))
 
 
 ## Czego brakuje oddziałowi wybranemu w planie do manewru `m` (pusty napis: dostępny).
@@ -630,6 +687,7 @@ func _draw() -> void:
 			Hud.paint_button(self, r, LABELS[i], _pressed == COLUMN[i], false)
 	if not picking:
 		_draw_card()
+		_draw_side()
 	var o := planner.order()
 	PixelUi.panel(self, panel_rect(view, content_left, content_right), PixelUi.theme_age)
 	if o != null:
@@ -678,6 +736,18 @@ func _draw_card() -> void:
 			PixelIcons.draw_unit(self, Vector2(at.x, icon_y), int(lines[k][1]))
 		PixelFont.draw_text(self, at + Vector2(CARD_ICON_W, 0), ResearchPanel.fit_text(text, w - CARD_ICON_W),
 				Palette.INK if k == 0 else Palette.THATCH[2])
+
+
+## Przycisk strony startu (#601): napis i strzałka ▸ w ramce epoki; przy jednej stronie wyszarzony.
+func _draw_side() -> void:
+	var r := side_rect(content_left)
+	var locked := sides.size() <= 1
+	PixelUi.frame(self, r, PixelUi.theme_age, _pressed == Target.SIDE, locked)
+	var col: Color = Palette.WOOD[2] if locked else Palette.INK
+	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
+	PixelFont.draw_text(self, Vector2(r.position.x + SIDE_PAD, text_y), side_label(current_side()), col)
+	var arrow_y := r.position.y + floorf((r.size.y - SIDE_ARROW.size()) / 2.0)
+	PixelUi.mark(self, Vector2(r.end.x - SIDE_PAD - SIDE_ARROW[0].length(), arrow_y), SIDE_ARROW, col)
 
 
 ## Druga linia wiersza niedostępnego manewru: „Niedostępne: …”, gdy jednostka oddziału go nie umie
