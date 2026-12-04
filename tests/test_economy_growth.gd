@@ -10,8 +10,8 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_ba
 const UNITS_MIGRATION := "res://supabase/migrations/20261208120000_knight.sql"
 ## Najnowsza wersja `private.consumption_max` (#534: drewno puklerza żelaznego).
 const MILL_MIGRATION := "res://supabase/migrations/20261204230000_iron_buckler.sql"
-## Najnowszy koszt budowy (`private.build_cost`, od #372 z Poborcą podatkowym).
-const BUILD_MIGRATION := "res://supabase/migrations/20261207140000_tax_collector.sql"
+## Najnowszy koszt budowy (`private.build_cost`, od #390 z Częstokołem).
+const BUILD_MIGRATION := "res://supabase/migrations/20261208100000_stakes.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 const R := EconomyConfig.Res

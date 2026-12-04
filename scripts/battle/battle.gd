@@ -152,6 +152,9 @@ var moat: Dictionary[Vector2i, int] = {}
 ## Fosa wodna obrońcy (#446, ADR 0037): kratka → poziom. Jak sucha nie jest budynkiem bitwy, ale atakujący idzie
 ## po niej wpław (WATER_MOAT_SPEED_PERCENT), Taran atakującego jej nie przejedzie, a kolców O3 w niej nie ma.
 var water_moat: Dictionary[Vector2i, int] = {}
+## Częstokół obrońcy (#390, O4, ADR 0092): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi,
+## ale rani i spowalnia tylko konnicę atakującego (UnitClass.FAST).
+var stakes: Dictionary[Vector2i, int] = {}
 ## Kładki Cieśli (#105, ADR 0046): kratki fosy (suchej albo wodnej), na których atakujący już nie zwalnia, a kolce O3
 ## nie ranią. Postęp budowy: kratka → ile ticków już pracowano (raz na tick, ilu by Cieśli nie było) i tick
 ## ostatniej pracy. Wszystko wchodzi do skrótu stanu.
@@ -294,12 +297,16 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		if grid.levels[id] < 1:
 			continue  # plac budowy nie broni się
 		if BuildingTypes.is_passable(grid.kinds[id]):
-			# fosa (#35, #446) to rów: kratka jest wolna dla drogi, a fosa działa na tego, kto na niej stoi
+			# fosa (#35, #446) to rów, a Częstokół (#390) pale: kratka jest wolna dla drogi i działa na tego,
+			# kto na niej stoi
 			var wet := grid.kinds[id] == BuildingTypes.Kind.WATER_MOAT
+			var stake := grid.kinds[id] == BuildingTypes.Kind.STAKES
 			for y in range(grid.buildings[id].position.y, grid.buildings[id].end.y):
 				for x in range(grid.buildings[id].position.x, grid.buildings[id].end.x):
 					if wet:
 						b.water_moat[Vector2i(x, y)] = grid.levels[id]
+					elif stake:
+						b.stakes[Vector2i(x, y)] = grid.levels[id]
 					else:
 						b.moat[Vector2i(x, y)] = grid.levels[id]
 					b._cells[y * grid.terrain.size + x] = 0
@@ -643,6 +650,8 @@ func step() -> void:
 		_traps_act()
 	if not moat.is_empty() and tick % BattleConfig.TICK_HZ == 0 and has_tech(Side.DEFENDER, "O3"):
 		_moat_spikes()
+	if not stakes.is_empty() and tick % BattleConfig.TICK_HZ == 0:
+		_stakes_wound()
 	if tick % (RulerPerks.HEALER_EVERY_S * BattleConfig.TICK_HZ) == 0 and RulerPerks.heals(ruler_perk(Side.ATTACKER)):
 		_heal_attackers()
 	for id: int in structures:
@@ -862,6 +871,9 @@ func checksum() -> int:
 	for c: Vector2i in water_moat:
 		h = _mix(h, c.x * 256 + c.y)
 		h = _mix(h, water_moat[c] + 64)
+	for c: Vector2i in stakes:  # bez Częstokołu (#390) stare sumy bez zmian
+		h = _mix(h, c.x * 256 + c.y)
+		h = _mix(h, stakes[c] + 390)
 	for c: Vector2i in bridges:
 		h = _mix(h, c.x * 256 + c.y + 65536)
 	for c: Vector2i in _bridge_work:
@@ -1324,6 +1336,10 @@ func _move_toward(f: Fighter, tx: int, ty: int) -> void:
 	elif f.side == Side.ATTACKER and moat.has(f.cell()):
 		@warning_ignore("integer_division")
 		step_len = maxi(1, step_len * BattleConfig.MOAT_SPEED_PERCENT / 100)
+	if _on_stakes(f):
+		# Częstokół (#390): konnica atakującego wolniej, razem z kolczatkami (50% × 50%)
+		@warning_ignore("integer_division")
+		step_len = maxi(1, step_len * BattleConfig.STAKES_SPEED_PERCENT / 100)
 	var dx := clampi(tx - f.x, -step_len, step_len)
 	var dy := clampi(ty - f.y, -step_len, step_len)
 	# woda jest nieprzechodnia (#248): krok, który kończy się w wodzie, idzie drugą osią albo wcale
@@ -3954,6 +3970,20 @@ func _moat_spikes() -> void:
 		var c := f.cell()
 		if moat.has(c) and not bridges.has(c):  # na kładce Cieśli (#105) kolce nie ranią
 			_hurt(f, spike_damage(moat[c]))
+
+
+## Częstokół (#390, ADR 0092): co sekundę każda żywa konnica atakującego na kratce Częstokołu traci
+## BattleConfig.stakes_damage(poziom) punktów, w stałej kolejności jednostek. Piechoty nie rani.
+func _stakes_wound() -> void:
+	for f in fighters:
+		if f.alive() and _on_stakes(f):
+			_hurt(f, BattleConfig.stakes_damage(stakes[f.cell()]))
+
+
+## Czy `f` to konnica atakującego (UnitClass.FAST) na kratce Częstokołu, poza pokładem machiny.
+func _on_stakes(f: Fighter) -> bool:
+	return f.side == Side.ATTACKER and f.aboard == 0 and stakes.has(f.cell()) \
+			and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST
 
 
 ## Obrażenia kolców fosy poziomu `level` na sekundę; ze Strażnikiem motte (#600) o MOTTE_SPIKE_PERCENT% więcej.

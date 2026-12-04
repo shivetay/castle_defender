@@ -7,10 +7,10 @@ extends RefCounted
 @warning_ignore_start("integer_division")
 
 
-## Rodzaje z osobnym rysunkiem na każdym poziomie epoki II (#436): Młyn (#388) i Kaplica (#391).
+## Rodzaje z osobnym rysunkiem na każdym poziomie epoki II (#436): Młyn (#388), Kaplica (#391) i Częstokół (#390).
 ## Cache tekstur (BuildingTextures.art_level) nie zwija ich poziomów II.1–II.5 do jednego rysunku.
 static func draws_levels(kind: int) -> bool:
-	return kind == BuildingTypes.Kind.MILL or kind == BuildingTypes.Kind.CHAPEL
+	return kind == BuildingTypes.Kind.MILL or kind == BuildingTypes.Kind.CHAPEL or kind == BuildingTypes.Kind.STAKES
 
 
 ## Młyn wodny (2×2, #388; #667, ADR 0071): izba pod gontem epoki II (Palette.ROOF_GONT) z fasadą z desek
@@ -55,6 +55,39 @@ static func _wheel(img: Image, at: Vector2i, r: int) -> void:
 			PixelCanvas.px(img, at.x + x, at.y + y, col)
 	PixelCanvas.px(img, at.x, at.y, Palette.TIMBER[3])
 
+
+
+## Pale Częstokołu w kolejności wbijania (grot pala): dwa rzędy po skosie, więc sąsiednie kratki dają ciągły pas zasieków.
+const STAKE_SPOTS: Array[Vector2i] = [Vector2i(0, 1), Vector2i(3, 1), Vector2i(1, 4), Vector2i(4, 4),
+		Vector2i(6, 1), Vector2i(6, 4), Vector2i(3, 6), Vector2i(0, 6)]
+## Liczba pali na poziomach II.1–II.5.
+const STAKE_COUNTS: Array[int] = [3, 4, 6, 8, 8]
+
+
+## Częstokół (1×1, #390, ADR 0092): pas ubitej ziemi z palami wbitymi ukośnie ku północnemu zachodowi, skąd
+## nadjeżdża konnica, widziany z góry. Pal to jasny, zaostrzony grot, trzon z jasnego drewna i cień od południowego
+## wschodu. Poziomy: 1 trzy pale, 2 cztery i grudy wykopanej ziemi, 3 sześć, 4 osiem i żerdź wiążąca dolny rząd,
+## 5 proporzec epoki II. `level` to poziom w epoce II (1–5). Kolory z palet epok I–II i budynków.
+static func draw_stakes(img: Image, level: int) -> void:
+	var w := img.get_width()
+	for y in w:
+		for x in w:
+			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.BUILDING[19], Palette.BUILDING[20]))
+	if level >= 2:
+		for c: Vector2i in [Vector2i(2, 3), Vector2i(7, 7), Vector2i(5, 0)]:
+			PixelCanvas.px(img, c.x, c.y, Palette.BUILDING[21])
+	if level >= 4:
+		# żerdź przybita do pali dolnego rzędu
+		PixelCanvas.rect(img, Rect2i(0, 6, 8, 1), Palette.TIMBER[2])
+	for i in STAKE_COUNTS[clampi(level, 1, STAKE_COUNTS.size()) - 1]:
+		var s := STAKE_SPOTS[i]
+		PixelCanvas.px(img, s.x + 1, s.y + 2, Palette.BUILDING_OUTLINE)
+		PixelCanvas.px(img, s.x + 1, s.y + 1, Palette.WOOD[3])
+		PixelCanvas.px(img, s.x, s.y, Palette.THATCH[2])
+	if level == 5:
+		# proporczyk na drzewcu, bez przezroczystego wcięcia PixelCanvas.pennant (pod nim jest ziemia, nie trawa)
+		PixelCanvas.px(img, 4, 2, Palette.WOOD[0])
+		PixelCanvas.rect(img, Rect2i(5, 2, 2, 1), Palette.AGE_II_ACCENT)
 
 
 ## Kapliczka (1×1, #391, epoka I): drewniany słup z daszkiem i figurką, widziany z góry.
