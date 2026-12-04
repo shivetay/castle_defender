@@ -76,6 +76,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0067-czytelne-budynki-z-gory-i-mroczna-paleta\|0067]] | Czytelne budynki z góry (fasada, szczyt, dach według rodzaju) i mroczniejsza paleta budynków | przyjęty | #667 |
 | [[ADR/0068-mroczniejsze-podloze-i-siatka-w-trybie-budowy\|0068]] | Mroczniejsze podłoże (trawa, ścieżki, rzeka) i siatka budowy tylko w trybie budowy | przyjęty | #667 |
 | [[ADR/0069-droga-i-most-z-epoka-zamku\|0069]] | Droga i most zmieniają się z epoką zamku (ziemia, żwir, bruk, płyty; most kamienny od epoki III) | przyjęty | #667 |
+| [[ADR/0070-fale-ataku-i-rezerwy\|0070]] | Fale ataku i rezerwy ponad limit epoki (obrońca bez zmian) | przyjęty | #691 |
 | [[ADR/0071-mroczniejsze-budynki-epok-ii-iv\|0071]] | Mroczniejsze budynki epok II–IV: kamień, dachówka i łupek epok, przygaszone proporce i markizy | przyjęty | #667 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396).

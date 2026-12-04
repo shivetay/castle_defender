@@ -7,8 +7,8 @@ extends RefCounted
 ## Wszystko z odpowiedzi jest sprawdzane: plan i armia przyszły pierwotnie z klienta atakującego.
 
 const PATH := "/functions/v1/attack_replay"
-## Najwięcej oddziałów armii (AttackPlan.MAX_SQUADS_BY_AGE w epoce VI).
-const MAX_SQUADS := 8
+## Najwięcej oddziałów armii: fale ataku (#691) × AttackPlan.MAX_SQUADS_BY_AGE w epoce VI.
+const MAX_SQUADS := BattleConfig.ATTACK_WAVES * 8
 ## Najwięcej jednostek w oddziale z serwera (z zapasem; limit oddziału sprawdza serwer przy starcie).
 const MAX_COUNT := 1000
 
@@ -19,7 +19,7 @@ static func request(attack_id: String) -> Dictionary:
 
 ## Odpowiedź serwera jako słownik dla BattleReplay.from_response albo pusty, gdy czegoś brakuje.
 ## Klucze: id, map_seed, battle_seed, castle, defense, army, plan (surowy), techs, result (BattleResult),
-## loot, at_s.
+## loot, at_s, a z falami ataku (#691) surowe front i squad_limit (sprawdza BattleReplay, AttackPlan.waves_from).
 static func parse_response(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
@@ -38,7 +38,8 @@ static func parse_response(data: Variant) -> Dictionary:
 			"castle": castle as Dictionary, "defense": defense as Dictionary if defense is Dictionary else {},
 			"army": army, "plan": d.get("plan"), "techs": AttackLaunch.parse_techs(d.get("techs")),
 			"general": d.get("general"), "ruler_perk": d.get("ruler_perk"), "doctrine": d.get("doctrine"),
-			"result": result, "loot": DefenseLog.parse_loot(d.get("loot")), "at_s": maxi(0, at_s)}
+			"front": d.get("front"), "squad_limit": d.get("squad_limit"), "result": result,
+			"loot": DefenseLog.parse_loot(d.get("loot")), "at_s": maxi(0, at_s)}
 
 
 ## Armia [[rodzaj, liczba], …] z serwera: 1..MAX_SQUADS oddziałów, znany rodzaj, liczba 1..MAX_COUNT.

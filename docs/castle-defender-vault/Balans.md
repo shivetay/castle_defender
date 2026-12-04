@@ -14,6 +14,8 @@ Powiązane: [[Jednostki]], [[Klasy jednostek i produkcja]], [[Progresja budowy]]
 
 Koszt rekrutacji = surowce + towary ze zbrojowni. **Nie ma osobnego złota za żołnierza** (złoto idzie na generałów). Utrzymanie (#214 / #247): Ży/h na jednostkę; suma ≤ produkcja żywności zamku. Limit miejsc (Dwór + Koszary) działa osobno.
 
+**Atak a obrona (#691, [[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]):** limit oddziałów epoki (3–6) dawał atakowi ok. 36% liczebności obrońcy od epoki II. Atak może wysłać 2 fale po limit epoki (rezerwa wchodzi na miejsce rozbitego lub wycofanego oddziału), więc liczebnością dochodzi do obrońcy; przewaga obrony zostaje w umocnieniach. Cel: pełna armia z dobrym planem wygrywa ~40–50% (TYMCZASOWE, do pomiaru).
+
 | Jednostka | Epoka | Surowce | Towary | Utrzym. Ży/h | Czas szkol. poz.1 | Vault vs kod |
 | --- | --- | --- | --- | --- | --- | --- |
 | Chłop | I* | 5 Ży | — | 1 | 10 s | tylko w kodzie (epoka I only); vault bez osobnej tabeli kosztów |

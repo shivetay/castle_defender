@@ -223,6 +223,21 @@ var ruler_perks: Dictionary[int, int] = {}
 ## a Murów tylko u obrońcy.
 var doctrines: Dictionary[int, int] = {}
 var _spawn := Vector2i.ZERO
+## Fale ataku (#691, ADR 0070, set_waves): liczba oddziałów 1. fali (0: bez rezerw, stary przebieg) i limit oddziałów
+## epoki, które walczą naraz. Oddziały za 1. falą to rezerwy w kolejności armii.
+var front := 0
+var field_limit := 0
+## Jednostki rezerw, które jeszcze nie weszły (oddział → jednostki), także oddziały ponad pułap fal (nie wejdą).
+var _waiting: Dictionary[int, Array] = {}
+## Kolejka oddziałów rezerwy, które wejdą, gdy zwolni się miejsce.
+var _queue: Array[int] = []
+## Oddziały na polu, które jeszcze zajmują miejsce (każde zwalnia się raz).
+var _field: Dictionary[int, bool] = {}
+## Ticki wejścia następnej rezerwy, rosnąco (jedno na każde zwolnione miejsce).
+var _entries: Array[int] = []
+## Rozkazy rezerw wyprowadzone z planu 1. fali (oddział → rozkaz); plan ich nie trzyma.
+var _reserve_orders: Dictionary[int, AttackPlan.Order] = {}
+var _waves_ready := false
 ## Zdarzenie: [tick, Fx, jednostka albo FX_TOWER, x0, y0, x1, y1]. SHOT i HIT w podjednostkach
 ## (HIT: x1, y1 to punkt trafienia), COLLAPSE w kratkach (pozycja i rozmiar budynku).
 var _fx: Array[PackedInt32Array] = []
@@ -580,6 +595,8 @@ func step() -> void:
 	if winner != Winner.NONE:
 		return
 	tick += 1
+	if front > 0:
+		_waves_enter()
 	if _has_reserve:
 		_refresh_threat(false)
 	if _has_retreat and not _walls_fallen:
@@ -600,6 +617,8 @@ func step() -> void:
 			_tower_act(s)
 		if s.hp > 0 and s.burning > 0:
 			_burn(s)
+	if front > 0:
+		_waves_free()
 	_check_end()
 
 
@@ -735,7 +754,12 @@ func squads_view(side: int) -> Array[Dictionary]:
 ## także 0 dla wybitych. Wycofani (#98) przeżyli, więc się liczą.
 func survivors(side: int) -> Array[int]:
 	var out: Array[int] = []
-	for f in fighters:
+	var all: Array = fighters
+	if side == Side.ATTACKER and not _waiting.is_empty():
+		all = fighters.duplicate()
+		for sq: int in _waiting:
+			all.append_array(_waiting[sq])  # rezerwa, która nie weszła, nie ma strat (#691)
+	for f: Fighter in all:
 		if f.side != side:
 			continue
 		while out.size() < f.squad:
@@ -743,6 +767,24 @@ func survivors(side: int) -> Array[int]:
 		if f.alive():
 			out[f.squad - 1] += 1
 	return out
+
+
+## Ocaleli po stronie `side`, którzy unoszą łup (BattleResult.carry_capacity): jak survivors, ale rezerwa, która nie
+## weszła do bitwy (#691, ADR 0070), ma 0, więc nie dokłada capacity łupu. Strat dalej nie ma (survivors).
+func carriers(side: int) -> Array[int]:
+	var out := survivors(side)
+	if side == Side.ATTACKER:
+		for sq: int in _waiting:
+			if sq <= out.size():
+				out[sq - 1] = 0
+	return out
+
+
+## Ile oddziałów armii atakującego (`squads`, w kolejności armii) weszło na pole: rezerwy wchodzą po kolei, więc
+## to te przed rezerwami, które czekają (#691). Ten sam licznik worker oddaje serwerowi (`fielded`), a serwer liczy
+## capacity łupu tylko z nich (`private.attack_loot`).
+func fielded(squads: int) -> int:
+	return maxi(0, squads - _waiting.size())
 
 
 ## Suma kontrolna stanu bitwy (do testów determinizmu i późniejszej weryfikacji na serwerze).
@@ -795,6 +837,14 @@ func checksum() -> int:
 				+ (4 if _sq_retreat.has(key) else 0) + (8 if _sortie_out.has(key) else 0)
 		h = _mix(h, flags)
 		h = _mix(h, int(_sq_dead.get(key, 0)))
+	if front > 0:
+		# fale ataku (#691): tylko z rezerwami, więc stare sumy bez zmian
+		for sq: int in _queue:
+			h = _mix(h, sq + 524288)
+		for t in _entries:
+			h = _mix(h, t + 1048576)
+		for sq: int in _field:
+			h = _mix(h, sq + 2097152)
 	return h
 
 
@@ -1530,20 +1580,183 @@ func set_plan(p: AttackPlan) -> void:
 			if not _covers.has(o.escort):
 				_covers[o.escort] = []
 			_covers[o.escort].append(o.squad)
-		var route: Array = []
-		var points: Array[Vector2i] = o.waypoints.duplicate()
-		if o.manoeuvre == AttackPlan.Manoeuvre.FLANK and points.is_empty():
-			points.append(flank_point(o))
-		for w in points:
-			route.append(_walkable_near(w))
-		_sq_route[_squad_key(Side.ATTACKER, o.squad)] = route
+		_sq_route[_squad_key(Side.ATTACKER, o.squad)] = _route_of(o)
+
+
+# --- Fale ataku i rezerwy (#691, ADR 0070) ---------------------------------------------------------------
+
+## Dzieli armię atakującego na fale (wołać po create_squads, przed pierwszym krokiem): `front_count` oddziałów
+## 1. fali, a reszta to rezerwa w kolejności armii. Naraz walczy najwyżej `limit` oddziałów (limit epoki,
+## AttackPlan.max_squads); gdy 1. fala jest krótsza, rezerwa od razu zajmuje wolne miejsca. Oddział, który
+## zginie w całości albo się wycofa, zwalnia swoje miejsce raz, a następna rezerwa wchodzi w punkcie startu
+## po BattleConfig.RESERVE_ENTRY_S sekundach. Rezerwa dostaje rozkaz wyprowadzony z planu 1. fali (_derive_order).
+## Bez wywołania (albo bez rezerw przy pełnej 1. fali) bitwa idzie jak dotąd.
+## False, gdy skład łamie limity fal (1. fala poza 1..limit, 2. fala ponad limit, armia ponad ATTACK_WAVES ×
+## limit): bitwa przycina go wtedy sama (oddziały ponad pułap nie wchodzą i nie mają strat), a wołający
+## powinien taki atak odrzucić.
+func set_waves(front_count: int, limit: int) -> bool:
+	var squads := 0
+	for f in fighters:
+		if f.side == Side.ATTACKER:
+			squads = maxi(squads, f.squad)
+	var lim := maxi(1, limit)
+	front = clampi(front_count, 1, mini(lim, maxi(1, squads)))
+	field_limit = lim
+	var cap := front + (BattleConfig.ATTACK_WAVES - 1) * lim
+	var ok := limit >= 1 and front_count == front and squads <= cap
+	if squads <= front:
+		front = 0  # bez rezerw: dokładnie stary przebieg
+		return ok
+	var active := mini(squads, lim)
+	var keep: Array[Fighter] = []
+	for f in fighters:
+		if f.side == Side.ATTACKER and f.squad > active:
+			if not _waiting.has(f.squad):
+				_waiting[f.squad] = []
+			_waiting[f.squad].append(f)
+		else:
+			keep.append(f)
+	fighters = keep
+	for sq in range(1, active + 1):
+		_field[sq] = true
+	for sq in range(active + 1, mini(squads, cap) + 1):
+		_queue.append(sq)
+	return ok
+
+
+## Czy rezerwa jeszcze wejdzie: jest w kolejce, a miejsce już się zwolniło.
+func _reserves_coming() -> bool:
+	return not _queue.is_empty() and not _entries.is_empty()
+
+
+## Początek kroku z falami: rozkazy rezerw, które stoją na polu od startu, i wejście rezerw, których czas minął.
+func _waves_enter() -> void:
+	if not _waves_ready:
+		_waves_ready = true
+		for escort: int in _covers:
+			var kept: Array = []
+			for c: int in _covers[escort]:
+				if c <= front:
+					kept.append(c)  # Osłona rezerwy z planu się nie liczy: rezerwa ma własny rozkaz
+			_covers[escort] = kept
+		for sq: int in _field:
+			if sq > front:
+				_derive_order(sq)
+	while not _entries.is_empty() and _entries[0] <= tick:
+		_entries.pop_front()
+		if not _queue.is_empty():
+			_enter(_queue.pop_front())
+
+
+## Koniec kroku z falami: oddział z pola wybity w całości albo wycofany (morale, odwrót z planu) zwalnia miejsce.
+func _waves_free() -> void:
+	var fighting: Dictionary[int, bool] = {}
+	for f in fighters:
+		if f.side == Side.ATTACKER and f.alive() and not routed(f):
+			fighting[f.squad] = true
+	var freed: Array[int] = []
+	for sq: int in _field:
+		if not fighting.has(sq):
+			freed.append(sq)
+	for sq in freed:
+		_field.erase(sq)
+		_entries.append(tick + BattleConfig.RESERVE_ENTRY_S * BattleConfig.TICK_HZ)
+
+
+## Oddział `squad` z rezerwy wchodzi na pole: jego jednostki stają na wolnych kratkach przy punkcie startu.
+func _enter(squad: int) -> void:
+	var n := 0
+	for f: Fighter in _waiting[squad]:
+		var cell := _free_cell_near(_spawn, n)
+		n += 1
+		var tries := 0
+		while _occupied(cell, null) and tries < BattleConfig.SPAWN_RETRIES:
+			cell = _free_cell_near(_spawn, n)
+			n += 1
+			tries += 1
+		f.x = cell.x * BattleConfig.SUB + BattleConfig.SUB / 2
+		f.y = cell.y * BattleConfig.SUB + BattleConfig.SUB / 2
+		f.post = cell
+		f.rally = cell
+		fighters.append(f)
+	_waiting.erase(squad)
+	_field[squad] = true
+	_derive_order(squad)
+
+
+## Rozkaz rezerwy `squad` z planu 1. fali (ADR 0070): rozkaz pierwszego oddziału 1. fali tego samego rodzaju
+## jednostek (z kratką celu), inaczej pierwszego tej samej klasy, którego manewr rezerwa umie wykonać
+## (AttackPlan.unit_can), a w ostateczności AttackPlan.default_manoeuvre. Start zawsze od razu. Osłona
+## i Wieża oblężnicza idą przy oddziale z rozkazu, jeśli on jeszcze walczy, a inaczej bez niego. Bez planu
+## rezerwa walczy jak 1. fala bez planu.
+func _derive_order(squad: int) -> void:
+	if plan == null:
+		return
+	var unit := _sq_first[_squad_key(Side.ATTACKER, squad)].unit
+	var src: AttackPlan.Order = null
+	for sq in range(1, front + 1):
+		var o := plan.order_for(sq)
+		if o != null and _sq_first[_squad_key(Side.ATTACKER, sq)].unit == unit:
+			src = o
+			break
+	if src == null:
+		var cls := UnitTypes.unit_class(unit)
+		for sq in range(1, front + 1):
+			var o := plan.order_for(sq)
+			if o != null and UnitTypes.unit_class(_sq_first[_squad_key(Side.ATTACKER, sq)].unit) == cls \
+					and AttackPlan.unit_can(o.manoeuvre, unit):
+				src = o
+				break
+	var r := AttackPlan.Order.new()
+	r.squad = squad
+	if src == null:
+		r.manoeuvre = AttackPlan.default_manoeuvre(unit)
+	else:
+		r.manoeuvre = src.manoeuvre
+		r.target = src.target
+		r.waypoints = src.waypoints.duplicate()
+		r.retreat_percent = src.retreat_percent
+		r.flank_left = src.flank_left
+		r.escort = src.escort
+	r.start = AttackPlan.Start.NOW
+	r.start_value = 0
+	if r.escort != 0 and (not AttackPlan.uses_escort(r.manoeuvre) or r.escort == squad \
+			or not _squad_fighting(r.escort)):
+		r.escort = 0
+	_reserve_orders[squad] = r
+	if r.manoeuvre == AttackPlan.Manoeuvre.COVER and r.escort > 0:
+		if not _covers.has(r.escort):
+			_covers[r.escort] = []
+		_covers[r.escort].append(squad)
+	_sq_route[_squad_key(Side.ATTACKER, squad)] = _route_of(r)
+
+
+## Trasa rozkazu na wolnych kratkach (Oskrzydlenie bez punktów dostaje punkt obejścia).
+func _route_of(o: AttackPlan.Order) -> Array:
+	var route: Array = []
+	var points: Array[Vector2i] = o.waypoints.duplicate()
+	if o.manoeuvre == AttackPlan.Manoeuvre.FLANK and points.is_empty():
+		points.append(flank_point(o))
+	for w in points:
+		route.append(_walkable_near(w))
+	return route
 
 
 ## Rozkaz oddziału jednostki albo null (obrońcy i oddziały bez rozkazu).
 func _order(f: Fighter) -> AttackPlan.Order:
-	if plan == null or f.side != Side.ATTACKER:
+	if f.side != Side.ATTACKER:
 		return null
-	return plan.order_for(f.squad)
+	return order_of(f.squad)
+
+
+## Rozkaz oddziału atakującego `squad` albo null: z planu dla 1. fali, a dla rezerwy wyprowadzony z planu
+## (#691, _derive_order), gdy oddział jest już na polu.
+func order_of(squad: int) -> AttackPlan.Order:
+	if plan == null:
+		return null
+	if front > 0 and squad > front:
+		return _reserve_orders.get(squad, null) as AttackPlan.Order
+	return plan.order_for(squad)
 
 
 ## Punkt obejścia dla Oskrzydlenia: w połowie drogi od miejsca startu do celu, przesunięty w bok
@@ -2085,9 +2298,7 @@ func _squad_fighting(squad: int) -> bool:
 
 ## Czy oddział `squad` z Osłoną osłania: wystartował, walczy, a jego osłaniany oddział też walczy.
 func _covering(squad: int) -> bool:
-	if plan == null:
-		return false
-	var o := plan.order_for(squad)
+	var o := order_of(squad)
 	return o != null and o.manoeuvre == AttackPlan.Manoeuvre.COVER and _sq_started.has(_squad_key(Side.ATTACKER, squad)) \
 			and _squad_fighting(squad) and _squad_fighting(o.escort)
 
@@ -3313,11 +3524,13 @@ func _check_end() -> void:
 		_finish(Winner.ATTACKER, EndReason.DESTROYED)
 	elif capture_ticks >= BattleConfig.CAPTURE_S * BattleConfig.TICK_HZ:
 		_finish(Winner.ATTACKER, EndReason.CAPTURED)
+	elif _reserves_coming():
+		pass  # rezerwa wejdzie na zwolnione miejsce (#691): bez końca bitwy przed limitem czasu
 	elif alive_count(Side.ATTACKER) == 0:
 		_finish(Winner.DEFENDER, EndReason.ATTACKERS_DEAD)
 	elif fighting_count(Side.ATTACKER) == 0:
 		_finish(Winner.DEFENDER, EndReason.ATTACKERS_ROUTED)
-	elif tick >= BattleConfig.time_limit_ticks():
+	if winner == Winner.NONE and tick >= BattleConfig.time_limit_ticks():
 		_finish(Winner.DEFENDER, EndReason.TIME_LIMIT)
 
 

@@ -16,8 +16,12 @@ const BOT_LOCKED := "bot_locked"
 ## od razu go zatwierdza: zapisuje plan, generała (`general`, rodzaj 0..2), wersję symulacji i badania,
 ## poziom generała i perk władcy z zamku na serwerze, a odpowiedź je oddaje (BotBattle.from_start).
 ## Wtedy worker weryfikacji może policzyć tę bitwę jeszcze raz.
-static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null, general: int = -1) -> Dictionary:
+## Armia z rezerwami (#691, ADR 0070) idzie w kolejności wejścia z `front` (liczba oddziałów 1. fali); bez rezerw
+## (`front` 0 albo cała armia) pola nie ma, więc żądanie przejdzie też przez starszy serwer.
+static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null, general: int = -1,
+		front: int = 0) -> Dictionary:
 	var d := {"bot_idx": bot_idx, "army": army}
+	_add_front(d, army, front)
 	if plan != null:
 		d["plan"] = plan.to_server()
 		d["sim_version"] = VerifyJob.project_sim_version()
@@ -26,9 +30,17 @@ static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null,
 	return d
 
 
-## Treść żądania ataku na gracza (`defender_id` = uuid konta).
-static func request_player(defender_id: String, army: Array = []) -> Dictionary:
-	return {"defender_id": defender_id, "army": army}
+## Treść żądania ataku na gracza (`defender_id` = uuid konta), z `front` jak w request_bot.
+static func request_player(defender_id: String, army: Array = [], front: int = 0) -> Dictionary:
+	var d := {"defender_id": defender_id, "army": army}
+	_add_front(d, army, front)
+	return d
+
+
+## Pole `front` (#691) tylko przy rezerwach: 1. fala krótsza niż armia.
+static func _add_front(d: Dictionary, army: Array, front: int) -> void:
+	if front > 0 and front < army.size():
+		d["front"] = front
 
 
 ## Czy wartość nadaje się na seed terenu albo bitwy (0..2^31-1; 0 tylko dla botów w bazie).
@@ -68,6 +80,10 @@ static func parse_response(data: Variant) -> Dictionary:
 				out["doctrine"] = d.get("doctrine")  # doktryna zamku atakującego (#107)
 				# #427: straty armii odejmie serwer (bez pola: starszy serwer, telefon odejmuje sam)
 				out["server_losses"] = d.get("server_losses") == true
+		# fale ataku zapisane na serwerze (#691; surowe, sprawdza AttackPlan.waves_from)
+		if d.has("front"):
+			out["front"] = d.get("front")
+			out["squad_limit"] = d.get("squad_limit")
 	var defender: Variant = d.get("defender_id")
 	if defender is String and not (defender as String).is_empty():
 		out["defender_id"] = defender as String
@@ -78,6 +94,9 @@ static func parse_response(data: Variant) -> Dictionary:
 			return {}  # bez donżonu nie ma celu ataku
 		out["keep"] = keep[0]
 		out["intel"] = ScoutIntel.from_server(d.get("intel"))
+		if d.has("front"):
+			out["front"] = d.get("front")  # fale ataku (#691), sprawdza PlayerCastle.from_start
+			out["squad_limit"] = d.get("squad_limit")
 	return out
 
 

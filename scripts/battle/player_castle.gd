@@ -56,6 +56,9 @@ var defender_goods: Goods
 ## Armia wysłana w `start_attack`: oddziały [rodzaj, liczba]. Bitwa idzie dokładnie z tym składem,
 ## bo serwer sprawdza ocalałych względem armii zapisanej przy starcie.
 var army: Array = []
+## Fale ataku z serwera (#691, ADR 0070, AttackPlan.waves_from): Vector2i(oddziały 1. fali, limit oddziałów epoki
+## atakującego), a Vector2i.ZERO bez rezerw (stary atak). Plan dotyczy tylko 1. fali, a bitwa wpuszcza rezerwy.
+var waves := Vector2i.ZERO
 ## Kiedy serwer przyjął start (s, zegar telefonu), do PLAN_LIMIT_S.
 var started_s := 0
 ## Epoka do domyślnych zadań załogi (DefensePlan.default_order). Przed zatwierdzeniem epoka zamku
@@ -65,7 +68,7 @@ var _age := 0
 
 
 ## Cel z odpowiedzi `start_attack` (już po AttackStart.parse_response) albo null, gdy odpowiedź nie
-## jest atakiem na gracza albo nie ma donżonu. Pełne ukrycie obrony (#28): plan widzi tylko siatkę
+## jest atakiem na gracza, nie ma donżonu albo fale ataku (`front`, `squad_limit`, #691) łamią limity. Pełne ukrycie obrony (#28): plan widzi tylko siatkę
 ## z zarysem budynków, donżonem i budynkami odsłoniętymi przez zwiad (`intel` z serwera); bitwa
 ## potrzebuje pełnej kopii, którą daje dopiero apply_launch.
 static func from_start(start: Dictionary, sent_army: Array, now_s: int, age: int = 0) -> PlayerCastle:
@@ -80,6 +83,9 @@ static func from_start(start: Dictionary, sent_army: Array, now_s: int, age: int
 	pc.map_seed = int(start.get("map_seed", 0))
 	pc.battle_seed = int(start.get("battle_seed", 0))
 	pc.army = sent_army.duplicate(true)
+	pc.waves = AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), sent_army.size())
+	if pc.waves.x < 0:
+		return null  # fale łamią limity: serwer by ich nie przyjął (#691)
 	pc.started_s = now_s
 	pc._age = age
 	var scout: Variant = start.get("intel")
@@ -127,7 +133,7 @@ func apply_launch(launch: Dictionary) -> bool:
 	var castle: Variant = launch.get("castle")
 	if not castle is Dictionary or str(launch.get("id", attack_id)) != attack_id:
 		return false
-	var server_plan := AttackPlan.from_server(launch.get("plan"), army.size())
+	var server_plan := AttackPlan.from_server(launch.get("plan"), AttackPlan.plan_squads(army.size(), waves))
 	if server_plan == null:
 		return false
 	var techs := AttackLaunch.parse_techs(launch.get("techs"))
@@ -205,6 +211,8 @@ func create_battle() -> Battle:
 	b.set_general(Battle.Side.DEFENDER, defense.commander_general(defender_generals))
 	b.set_ruler_perk(Battle.Side.ATTACKER, attacker_ruler_perk)
 	b.set_doctrine(Battle.Side.ATTACKER, attacker_doctrine)
+	if waves.x > 0:
+		b.set_waves(waves.x, waves.y)  # rezerwy (#691); fale sprawdził już waves_from
 	return b
 
 
@@ -226,7 +234,7 @@ static func doctrine_from(v: Variant) -> int:
 func result_of(b: Battle) -> BattleResult:
 	var r := BattleResult.of(b)
 	r.compute_player_loot(stash, attacker_ruler_perk, attacker_doctrine)
-	r.limit_to_capacity(BattleResult.carry_capacity(army, b.survivors(Battle.Side.ATTACKER)))
+	r.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)))  # rezerwy spoza bitwy nie (#691)
 	return r
 
 

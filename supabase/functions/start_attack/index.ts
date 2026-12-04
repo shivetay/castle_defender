@@ -13,6 +13,8 @@
 // Odpowiedź oddaje wtedy plan, badania, generała i perk władcy z zamku na serwerze, z których telefon
 // liczy bitwę, a worker weryfikacji tę samą bitwę jeszcze raz. Bez planu (starszy klient) jak dotąd.
 // #427 (ADR 0019): z planem odpowiedź mówi też (`server_losses`), czy straty armii odejmie serwer.
+// #691 (ADR 0070): armia z rezerwami idzie w kolejności wejścia z `front` (oddziały 1. fali). Limity fal sprawdza
+// begin_attack; odpowiedź oddaje zapisane fale (`front`, `squad_limit`), z których telefon i worker liczą bitwę.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -22,7 +24,7 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, x-client-version, apikey, content-type",
 };
 
-const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version"]);
+const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front"]);
 // jak w launch_attack: Generals.Kind, AttackPlan.MAX_SQUADS_BY_AGE[-1], kod wersji do 99.99.99
 const MAX_GENERAL = 2;
 const MAX_ORDERS = 8;
@@ -117,6 +119,14 @@ Deno.serve(async (req) => {
   if (!Array.isArray(b.army) || b.army.length < 1 || b.army.length > 16) {
     return json({ error: "bad_army" }, 400);
   }
+  // #691: liczba oddziałów 1. fali; limity fal względem epoki sprawdza begin_attack
+  let front: number | null = null;
+  if (b.front !== undefined) {
+    if (typeof b.front !== "number" || !Number.isInteger(b.front) || b.front < 1 || b.front > MAX_ORDERS) {
+      return json({ error: "bad_army" }, 400);
+    }
+    front = b.front;
+  }
 
   // #413: plan tylko przy zamku-bocie; kształt i zakresy rozkazów sprawdza check_plan w bazie
   const withPlan = b.plan !== undefined;
@@ -161,6 +171,7 @@ Deno.serve(async (req) => {
       p_plan: b.plan,
       p_general: general,
       p_sim_version: simVersion,
+      p_front: front,
     })
     : await admin.rpc("begin_attack", {
       p_attacker: attackerId,
@@ -168,6 +179,7 @@ Deno.serve(async (req) => {
       p_bot: botIdx,
       p_army: b.army,
       p_battle_seed: battleSeed,
+      p_front: front,
     });
   if (error) {
     const code = known(error);
@@ -197,6 +209,11 @@ Deno.serve(async (req) => {
     map_seed: row.map_seed,
     battle_seed: row.battle_seed,
   };
+  // #691: fale zapisane przy ataku (bez rezerw pól nie ma)
+  if (row.front != null) {
+    payload.front = row.front;
+    payload.squad_limit = row.squad_limit;
+  }
   if (defenderId != null) {
     payload.defender_id = defenderId;
     const { data: prev, error: prevErr } = await admin.rpc("attack_preview", {

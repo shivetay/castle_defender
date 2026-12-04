@@ -24,7 +24,8 @@ jobs:
   test:
     name: Testy (Godot headless)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Testy logiki mają limit 900 s w run_checks.sh, do tego import, test dymny i pack weryfikacji.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
