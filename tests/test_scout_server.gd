@@ -8,8 +8,8 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
 const MIGRATION := "res://supabase/migrations/20261121104913_scouting.sql"
-## Najnowsze tabele jednostek (#105: Wieża oblężnicza i Górnik, ADR 0046).
-const UNITS_MIGRATION := "res://supabase/migrations/20261201230000_siege_tower_miner.sql"
+## Najnowsze tabele jednostek (#622: Pikinier i Hakownik, ADR 0072).
+const UNITS_MIGRATION := "res://supabase/migrations/20261204150000_pikeman_arquebusier.sql"
 const UID := "00000000-0000-0000-0000-00000000000a"
 const DEFENDER := "00000000-0000-0000-0000-00000000000b"
 const SESSION_PATH := "user://test_scout_server_session.json"

@@ -204,8 +204,8 @@ func test_panel_modes_and_layout() -> bool:
 	assert_eq(per_era, UnitTypes.count(), "każda jednostka jest w zakładce swojej epoki")
 	assert_eq(RecruitPanel.era_count(0), 1, "epoka I: jedna zakładka")
 	assert_eq(RecruitPanel.era_count(1), 2, "epoka II: zakładki I i II")
-	assert_eq(RecruitPanel.era_count(5), 3, "zakładki tylko do epoki III (dalej nie ma jednostek)")
-	var eras := RecruitPanel.era_rects(b.y, 3)
+	assert_eq(RecruitPanel.era_count(5), 4, "zakładki tylko do epoki IV (dalej nie ma jednostek, od #622 Pikinier i Hakownik)")
+	var eras := RecruitPanel.era_rects(b.y, 4)
 	var limit := RecruitPanel.limit_rect(b.x, b.y)
 	for i in eras.size():
 		var r := eras[i]
@@ -213,7 +213,7 @@ func test_panel_modes_and_layout() -> bool:
 		assert_true(r.position.x >= b.x and r.end.x <= b.y, "zakładka w obszarze treści, z dala od krawędzi")
 		assert_true(r.end.y <= RecruitPanel.GRID_Y and not r.intersects(limit), "zakładka nad kafelkami, obok licznika")
 		assert_true(PixelFont.text_width(RecruitPanel.ERA_LABELS[i]) + 2 <= r.size.x, "napis zakładki się mieści")
-		assert_eq(RecruitPanel.target_at(r.get_center(), VIEW, b.x, b.y, 3, 0, 3), RecruitPanel.Target.ERA + i, "dotyk zakładki")
+		assert_eq(RecruitPanel.target_at(r.get_center(), VIEW, b.x, b.y, 3, 0, 4), RecruitPanel.Target.ERA + i, "dotyk zakładki")
 	var strength := RecruitPanel.strength_pos(b.x, eras[0].position.x - RecruitPanel.GAP, "Siła 9999", "")
 	assert_true(strength.x >= 0, "siła mieści się przed zakładkami")
 	var tiles := RecruitPanel.tile_rects(b.x, b.y, RecruitPanel.of_era(all_units, 0).size())
