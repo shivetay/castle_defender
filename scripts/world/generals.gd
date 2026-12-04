@@ -18,7 +18,7 @@ extends RefCounted
 ## Koszty, progi doświadczenia i liczby z perków bez wartości w notatce są TYMCZASOWE (decyzja
 ## właścicielki z 21.11.2026).
 
-enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER }
+enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER }
 ## Perki dodatkowe z puli epok I–II (poziom 3). Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
 enum Perk { NONE = -1, FAST_MARCH, CAREFUL }
@@ -31,22 +31,22 @@ const R := EconomyConfig.Res
 ## przypisać można każdego. Numery dopisujemy na końcu.
 enum Spec { ATTACK, DEFENSE, SCOUT, MORALE }
 
-const NAMES: Array[String] = ["Wódz drużyny", "Łowczy", "Budowniczy kopców"]
+const NAMES: Array[String] = ["Wódz drużyny", "Łowczy", "Budowniczy kopców", "Wieszcz"]
 ## Stałe, neutralne imiona (#595, ADR 0055), bez narodowości. Gracz ich nie zmienia, a w zapisie zostaje
 ## tylko rodzaj, więc imię nie trafia na serwer.
-const GIVEN_NAMES: Array[String] = ["Aren", "Borr", "Cael"]
+const GIVEN_NAMES: Array[String] = ["Aren", "Borr", "Cael", "Dain"]
 ## Krótkie nazwy na przyciskach (do ok. 60 px).
-const SHORT_NAMES: Array[String] = ["Wódz", "Łowczy", "Budown."]
+const SHORT_NAMES: Array[String] = ["Wódz", "Łowczy", "Budown.", "Wieszcz"]
 ## Specjalizacje rodzajów (Spec), pierwsza jest główna (tło portretu). Łowczy dostanie zwiad z bonusem (#768).
-const SPECS: Array[Array] = [[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE]]
+const SPECS: Array[Array] = [[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.MORALE]]
 const SPEC_NAMES: Array[String] = ["atak", "obrona", "zwiad", "morale"]
 ## Perk główny (poziom 1).
 const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrzydlenie 20% szybciej",
-		"Wał, palisada, kopiec +15% wytrz."]
+		"Wał, palisada, kopiec +15% wytrz.", "+15 morale, straty morale -20%"]
 ## Od której epoki generała da się zrekrutować (0 = I).
-const KIND_AGE: Array[int] = [0, 0, 0]
+const KIND_AGE: Array[int] = [0, 0, 0, 0]
 ## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
-const SHOP: Array[bool] = [false, false, false]
+const SHOP: Array[bool] = [false, false, false, true]
 
 const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny"]
 const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał"]
@@ -79,6 +79,9 @@ const CHIEF_DAMAGE_PERCENT := 110
 const CHIEF_MORALE := 10
 const HUNTSMAN_FLANK_SPEED_PERCENT := 120
 const MOUND_BUILDER_HP_PERCENT := 115
+## Wieszcz (#599, TYMCZASOWE): +15 morale strony na start, a straty zabierają 80% zwykłej utraty morale.
+const SEER_MORALE := 15
+const SEER_MORALE_LOSS_PERCENT := 80
 
 const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał już służy",
 		"Brakuje złota", "Nie ma takiego generała", "Najwyższy poziom w tej wersji",
@@ -231,6 +234,39 @@ func recruit_problem(kind: int, age: int, economy: Economy, has_manor: bool = tr
 	if roster.size() >= MAX:
 		return Result.FULL
 	if not economy.can_afford(recruit_cost()):
+		return Result.NO_GOLD
+	return Result.OK
+
+
+## Generał ze sklepu kupiony na serwerze (#599, `shop_claim`): dopisany bez opłaty rekrutacji, za cenę `price_gold`
+## złota z zamku. Serwer sprawdził już miejsce, złoto i epokę; tu tylko pilnujemy, żeby nie dopisać go dwa razy
+## ani ponad MAX. Zwraca Result.
+func add_bought(kind: int, price_gold: int, economy: Economy) -> int:
+	if not is_shop(kind):
+		return Result.UNKNOWN
+	if has_general(kind):
+		return Result.TAKEN
+	if roster.size() >= MAX:
+		return Result.FULL
+	var cost: Array[int] = []
+	cost.resize(EconomyConfig.count())
+	cost.fill(0)
+	cost[R.GOLD] = mini(maxi(price_gold, 0), economy.amounts[R.GOLD])
+	economy.spend(cost)
+	var g := General.new()
+	g.kind = kind
+	roster.append(g)
+	return Result.OK
+
+
+## Czemu generała ze sklepu `kind` nie da się teraz kupić za `price_gold` (Result: TAKEN, FULL, NO_GOLD), albo OK.
+## Rozstrzyga i tak serwer.
+func buy_problem(kind: int, price_gold: int, economy: Economy) -> int:
+	if has_general(kind):
+		return Result.TAKEN
+	if roster.size() >= MAX:
+		return Result.FULL
+	if economy.amounts[R.GOLD] < price_gold:
 		return Result.NO_GOLD
 	return Result.OK
 

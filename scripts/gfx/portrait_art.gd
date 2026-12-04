@@ -45,7 +45,8 @@ const PATTERNS := {
 }
 
 ## Legenda wzorów generałów: obrys, skóra, metal (m, M, L), broda (b, B), siwizna (g, G), futro (f, F),
-## płaszcz zielony (c, C, d), czerwony (r, R), tunika (w, W), drewno (o ciemne, O jasne) i cięciwa (x).
+## płaszcz zielony (c, C, d), czerwony (r, R), tunika (w, W), drewno (o ciemne, O jasne), cięciwa (x)
+## i niebieska szata (v, V).
 const GENERAL_LEGEND := {
 	"K": Palette.SHADOW, "s": Palette.SKIN, "S": Palette.WOOD[3],
 	"m": Palette.GENERAL_METAL[0], "M": Palette.GENERAL_METAL[1], "L": Palette.GENERAL_METAL[2],
@@ -54,10 +55,12 @@ const GENERAL_LEGEND := {
 	"c": Palette.GRASS[1], "C": Palette.GRASS[2], "d": Palette.GRASS[0],
 	"r": Palette.ACCENT, "R": Palette.ROOF_TILE_RED[0],
 	"w": Palette.WOOD[2], "W": Palette.WOOD[3], "o": Palette.WOOD[1], "O": Palette.WOOD[3], "x": Palette.THATCH[2],
+	"v": Palette.WATER[0], "V": Palette.WATER[1],
 }
 
 ## Wzory portretów według rodzaju generała (Generals.Kind): Aren w spiczastym hełmie z nosalem i kolczudze,
-## Borr w futrzanym kapturze z łukiem po lewej, łysy Cael z siwą brodą i łopatą po prawej.
+## Borr w futrzanym kapturze z łukiem po lewej, łysy Cael z siwą brodą i łopatą po prawej, Dain (Wieszcz ze sklepu,
+## #599) w wieńcu z liści, z długimi siwymi włosami, w niebieskiej szacie i z kosturem po prawej.
 const GENERAL_PATTERNS := {
 	Generals.Kind.CHIEF: [
 		"......................",
@@ -130,6 +133,30 @@ const GENERAL_PATTERNS := {
 		".KWwwwwwwwwwwwwwwwwdK.",
 		".KWwwwwwwwwwwwwwwwwdK.",
 		".KWwwwwwwwwwwwwwwwwdK.",
+	],
+	Generals.Kind.SEER: [
+		"......................",
+		"......................",
+		"..........KKK..xx.....",
+		"........KKgggKxFFx....",
+		".......KcCcCcCcKFx....",
+		"......KCcCcCcCcCKO....",
+		"......KgsKssKsgK.O....",
+		"......KgssssssgK.O....",
+		"......KgSsssssgK.O....",
+		"......KgGGssGGgK.O....",
+		"......KgGGKKGGgK.O....",
+		"......KgGGGGGGgK.O....",
+		".......KgGGGGgK.KOK...",
+		"........KGGGGK.KsOK...",
+		"....KvvKKGGKKvKKsOK...",
+		"...KVVvvvKKvvvVKKOK...",
+		"..KVVvvvvvvvvvvvVKOK..",
+		"..KVVvvvvvxvvvvvvVvK..",
+		"..KVVvvvvvxvvvvvvvVvK.",
+		".KVVvvvvvvxvvvvvvvvVvK",
+		".KVVvvvvvvxvvvvvvvvVvK",
+		".KVVvvvvvvxvvvvvvvvVvK",
 	],
 }
 

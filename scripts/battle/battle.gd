@@ -426,6 +426,7 @@ func _fortify() -> void:
 
 ## Generał strony `side` (kopia `g`; null: bez generała). Wołać po create i przed pierwszym krokiem.
 ## Generał nie stoi na siatce, tylko dowodzi całą stroną: Wódz drużyny od razu daje oddziałom +10 morale,
+## Wieszcz (#599) +15 morale i mniejszą utratę morale za poległych (loss_morale),
 ## a Budowniczy kopców jako komendant wzmacnia wał, palisadę i Kopiec. Resztę perków liczą obrażenia
 ## i ruch (unit_damage, step_of). Bez wywołania bitwa jest taka jak bez generałów.
 func set_general(side: int, g: Generals.General) -> void:
@@ -434,6 +435,8 @@ func set_general(side: int, g: Generals.General) -> void:
 	generals[side] = g.duplicate_general()
 	if g.kind == Generals.Kind.CHIEF:
 		add_side_morale(side, Generals.CHIEF_MORALE)
+	if g.kind == Generals.Kind.SEER:
+		add_side_morale(side, Generals.SEER_MORALE)
 	if side == Side.DEFENDER:
 		_fortify()
 
@@ -703,10 +706,15 @@ func _hurt(f: Fighter, dmg: int) -> void:
 		_count_loss(f)
 
 
-## Strata morale oddziału za jednego poległego: MORALE_SQUAD_LOSS rozłożone na początkowy skład.
+## Strata morale oddziału za jednego poległego: MORALE_SQUAD_LOSS rozłożone na początkowy skład. Z Wieszczem
+## (#599) strona traci SEER_MORALE_LOSS_PERCENT tej straty (co najmniej 1).
 func loss_morale(side: int, squad: int) -> int:
 	@warning_ignore("integer_division")
-	return maxi(1, BattleConfig.MORALE_SQUAD_LOSS / maxi(1, int(squad_size.get(_squad_key(side, squad), 1))))
+	var loss := maxi(1, BattleConfig.MORALE_SQUAD_LOSS / maxi(1, int(squad_size.get(_squad_key(side, squad), 1))))
+	if general_is(side, Generals.Kind.SEER):
+		@warning_ignore("integer_division")
+		loss = maxi(1, loss * Generals.SEER_MORALE_LOSS_PERCENT / 100)
+	return loss
 
 
 func alive_count(side: int) -> int:

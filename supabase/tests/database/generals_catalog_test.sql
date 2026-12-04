@@ -21,12 +21,12 @@ create temp table castles_596 on commit drop as select
     "generals": {"roster": [{"kind": 1, "level": 3, "perk": 1}]}}'::jsonb as age2;
 
 -- ---- katalog ----
-select is(private.general_max(), 2, 'rodzaje 0..2');
+select is(private.general_max(), 3, 'rodzaje 0..3 (Wieszcz ze sklepu, #599)');
 select is(private.general_perk_max(), 1, 'perki 0..1');
 select is(private.general_age(0), 0, 'Wódz z epoki I');
 select is(private.general_perk_age(1), 1, 'Ostrożny z epoki II');
 select is(private.general_age(7), 2147483647, 'rodzaj spoza katalogu niedostępny');
-select is((select count(*)::integer from private.generals_catalog() where shop), 0, 'na razie bez generałów ze sklepu');
+select is((select count(*)::integer from private.generals_catalog() where shop), 1, 'jeden generał ze sklepu (#599)');
 
 -- ---- generał ataku ----
 select is(private.castle_age((select age1 from castles_596)), 0::smallint, 'zamek epoki I');
@@ -47,10 +47,10 @@ select is(private.checked_generals('00000000-0000-0000-0000-0000000596a1',
 -- ---- żądanie ataku i obrona ----
 set local role service_role;
 select throws_ok($$select * from public.launch_attack('00000000-0000-0000-0000-0000000596a1',
-    gen_random_uuid(), '[]', 3)$$, 'P0001', 'bad_general', 'launch_attack: rodzaj spoza katalogu');
+    gen_random_uuid(), '[]', 9)$$, 'P0001', 'bad_general', 'launch_attack: rodzaj spoza katalogu');
 reset role;
 select is(private.defense_problem('{"defense": {"commander": 2}}'), null, 'komendant z katalogu');
-select is(private.defense_problem('{"defense": {"commander": 3}}'), 'bad_defense', 'komendant spoza katalogu');
+select is(private.defense_problem('{"defense": {"commander": 9}}'), 'bad_defense', 'komendant spoza katalogu');
 
 -- ---- uprawnienia ----
 set local role authenticated;

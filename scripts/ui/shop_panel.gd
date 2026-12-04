@@ -11,6 +11,8 @@ extends Node2D
 ## admina trzy przyciski wyboru surowca. Nagrodę pokazuje dopiero wynik z serwera (`ad_done`).
 ## Sklep działa tylko online: bez sieci albo przy błędzie pokazuje „Brak połączenia”. Grupy przewija się
 ## przeciągnięciem palca, po całej grupie, więc rysunek zostaje w całych pikselach.
+## Generał ze sklepu (#599) ma podwójną kartę: portret po prawej, imię z funkcją, premię i przycisk „Kup 150 Zł”; generał,
+## który już służy, ma przygaszone „Służy”, a oferty z epoki wyższej niż zamek sklep nie pokazuje (ADR 0052).
 
 signal closed
 signal claim_requested(offer_id: int)
@@ -19,13 +21,15 @@ signal ad_requested(offer_id: int, resource: int)
 
 ## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy.
 enum Target { NONE = -1, CHOICE = 10, CLOSE = 100, CARD = 1000 }
-enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT }
+enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED }
 
 const TITLE := "Targ"
 const CLAIM_LABEL := "Odbierz"
 const CLOSE_LABEL := "Zamknij"
 const NO_BUILD_LABEL := "Brak budowy"
 const LIMIT_LABEL := "Limit na dziś"
+const BUY_LABEL := "Kup %d Zł"
+const OWNED_LABEL := "Służy"
 ## Ikona Kolejki w PixelIcons.MENU (klepsydra) na karcie skrócenia budowy.
 const HOURGLASS_ICON := 4
 const LOADING := "Wczytywanie ofert..."
@@ -53,6 +57,9 @@ const CLOSE_SIZE := Vector2(76, 14)
 const DRAG_STEP := 22
 
 var economy: Economy
+## Generałowie zamku i jego epoka (#599): generał ze sklepu, który już służy, i oferty z wyższej epoki.
+var generals: Generals
+var castle_age := 0
 ## Kolejka budowy zamku: skrócenie budowy działa tylko przy zleceniu w toku.
 var queue: BuildQueue
 var groups: Array[ShopNet.Group] = []
@@ -99,7 +106,7 @@ func close() -> void:
 func set_groups(loaded: Array[ShopNet.Group], ok: bool) -> void:
 	loading = false
 	offline = not ok
-	groups = loaded
+	groups = for_age(loaded, castle_age)
 	first = clampi(first, 0, max_first(shown_groups().size(), _view().y))
 	queue_redraw()
 
@@ -164,6 +171,20 @@ func claim_failed(error: String) -> void:
 	queue_redraw()
 
 
+## Grupy bez generałów ze sklepu z epoki wyższej niż `age` (ADR 0052); pusta grupa znika.
+static func for_age(list: Array[ShopNet.Group], age: int) -> Array[ShopNet.Group]:
+	var out: Array[ShopNet.Group] = []
+	for g in list:
+		var kept: Array[ShopNet.Offer] = []
+		for o in g.offers:
+			if o.kind != ShopNet.Kind.GENERAL or Generals.KIND_AGE[o.general] <= age:
+				kept.append(o)
+		if not kept.is_empty():
+			g.offers = kept
+			out.append(g)
+	return out
+
+
 static func find_offer(list: Array[ShopNet.Group], offer_id: int) -> ShopNet.Offer:
 	for g in list:
 		for o in g.offers:
@@ -175,9 +196,12 @@ static func find_offer(list: Array[ShopNet.Group], offer_id: int) -> ShopNet.Off
 ## Stan karty: czeka na serwer, odnawia się, nie zmieści się w magazynie (według telefonu; pakiet: choć jeden
 ## surowiec), skrócenie bez zlecenia w toku (`building` = false) albo do odbioru.
 static func card_state(o: ShopNet.Offer, now_ms: int, amounts: Array[int], caps: Array[int], pending: int,
-		building: bool = true) -> int:
+		building: bool = true, owned: bool = false) -> int:
 	if pending != 0 and o.id == pending:
 		return CardState.BUSY
+	if o.kind == ShopNet.Kind.GENERAL:
+		# generał ze sklepu: raz, bez odnowienia; miejsce i złoto sprawdza main przed zakupem, a rozstrzyga serwer
+		return CardState.OWNED if owned else CardState.READY
 	if o.ad:
 		return ad_card_state(o, amounts, caps, building)
 	if o.ready_at_ms > now_ms:
@@ -223,6 +247,8 @@ static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int
 static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 	if o.ad and state == CardState.READY:
 		return "%s %d/%d" % [AdNet.WATCH_LABEL, o.used_today, o.daily_limit]
+	if o.kind == ShopNet.Kind.GENERAL and state == CardState.READY:
+		return BUY_LABEL % o.price_gold
 	match state:
 		CardState.LIMIT:
 			return LIMIT_LABEL
@@ -234,6 +260,8 @@ static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 			return "..."
 		CardState.NO_BUILD:
 			return NO_BUILD_LABEL
+		CardState.OWNED:
+			return OWNED_LABEL
 	return CLAIM_LABEL
 
 
@@ -272,14 +300,46 @@ static func row_rect(view: Vector2, row: int) -> Rect2:
 	return Rect2(Vector2(cards_left(view), LIST_TOP + row * GROUP_H + PixelUi.RIBBON_RISE), Vector2(row_width(), CARD_H))
 
 
-## Karta `slot_index` (0..2) w `row`-tej widocznej grupie.
-static func card_rect(view: Vector2, row: int, slot_index: int) -> Rect2:
+## Karta od miejsca `slot_index` (0..2) w `row`-tej widocznej grupie, na `slots` miejsc.
+static func card_rect(view: Vector2, row: int, slot_index: int, slots: int = 1) -> Rect2:
 	var r := row_rect(view, row)
-	return Rect2(r.position + Vector2(slot_index * (CARD_W + CARD_GAP), 0), Vector2(CARD_W, CARD_H))
+	return Rect2(r.position + Vector2(slot_index * (CARD_W + CARD_GAP), 0),
+			Vector2(slots * CARD_W + (slots - 1) * CARD_GAP, CARD_H))
 
 
+## Ile miejsc w rzędzie zajmuje karta: generał ze sklepu (#599) dwa, żeby zmieścić portret i całą premię.
+static func offer_slots(o: ShopNet.Offer) -> int:
+	return 2 if o.kind == ShopNet.Kind.GENERAL else 1
+
+
+## Karty ofert grupy po kolei; oferta, która nie mieści się już w rzędzie (ShopNet.MAX_OFFERS miejsc), dostaje pusty
+## prostokąt i nie jest rysowana.
+static func offer_rects(view: Vector2, row: int, offers: Array[ShopNet.Offer]) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var slot := 0
+	for o in offers:
+		var n := offer_slots(o)
+		if slot + n > ShopNet.MAX_OFFERS:
+			out.append(Rect2())
+			continue
+		out.append(card_rect(view, row, slot, n))
+		slot += n
+	return out
+
+
+## Przycisk karty, zawsze od lewej i szerokości zwykłej karty (na podwójnej karcie generała obok portretu).
 static func button_rect(card: Rect2) -> Rect2:
 	return Rect2(card.position + Vector2(CARD_PAD, CARD_H - CARD_PAD - BUTTON_H + 1), Vector2(CARD_TEXT_W, BUTTON_H))
+
+
+## Portret generała ze sklepu (#599): prawy górny róg karty, od ramki.
+static func portrait_pos(card: Rect2) -> Vector2:
+	return card.position + Vector2(card.size.x - CARD_PAD - PortraitArt.SIZE, CARD_PAD)
+
+
+## Szerokość tekstu karty generała (podwójnej, obok portretu).
+static func general_text_w() -> int:
+	return 2 * CARD_W + CARD_GAP - 2 * CARD_PAD - PortraitArt.SIZE - 2
 
 
 ## Ikona oferty z panelu admina (12×12): prawy górny róg karty, od wiersza nazwy.
@@ -331,8 +391,11 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		if gi >= list.size():
 			break
 		var g := list[gi]
+		var rects := offer_rects(view, row, g.offers)
 		for i in g.offers.size():
-			var card := card_rect(view, row, i)
+			var card := rects[i]
+			if card.size.x <= 0:
+				continue
 			if g.offers[i].id == choosing_offer:
 				for res in ShopNet.BOOST_RESOURCES:
 					if choice_rect(card, res).has_point(p):
@@ -364,7 +427,11 @@ func activate(t: int) -> void:
 	if o == null:
 		return
 	var now := _now_ms()
-	var st := card_state(o, now, _amounts(), _caps(), pending_offer, _building())
+	var st := card_state(o, now, _amounts(), _caps(), pending_offer, _building(), _owned(o))
+	if st == CardState.OWNED:
+		status = ShopNet.error_text("already_owned")
+		queue_redraw()
+		return
 	if o.ad and st == CardState.READY and ads != null and ads.total_used_up():
 		st = CardState.LIMIT
 	if st == CardState.LIMIT:
@@ -481,12 +548,15 @@ func _draw_groups(view: Vector2) -> void:
 		if gi >= list.size():
 			break
 		var g := list[gi]
+		var rects := offer_rects(view, row, g.offers)
 		for i in g.offers.size():
 			var o := g.offers[i]
-			var st := card_state(o, now, amounts, caps, pending_offer, building)
+			if rects[i].size.x <= 0:
+				continue
+			var st := card_state(o, now, amounts, caps, pending_offer, building, _owned(o))
 			if o.ad and used_up and st == CardState.READY:
 				st = CardState.LIMIT
-			_draw_card(card_rect(view, row, i), o, st, now)
+			_draw_card(rects[i], o, st, now)
 		PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age, false, -1, g.icon)
 	# strzałki przewijania, gdy są grupy poza widokiem
 	if first > 0:
@@ -499,10 +569,16 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 	PixelUi.panel(self, r, PixelUi.theme_age)
 	var name_at := r.position + Vector2(CARD_PAD, NAME_Y)
 	var row := r.position + Vector2(CARD_PAD, AMOUNT_Y)
-	if o.icon >= 0:
-		# ikona z panelu admina (#673) w prawym górnym rogu zamiast ikony typu
+	if o.icon >= 0 and o.kind != ShopNet.Kind.GENERAL:
+		# ikona z panelu admina (#673) w prawym górnym rogu zamiast ikony typu; generał ma tam portret
 		PixelIcons.draw_shop(self, shop_icon_pos(r), o.icon)
 	match o.kind:
+		ShopNet.Kind.GENERAL:
+			var owned := state == CardState.OWNED
+			draw_texture(PortraitArt.general_texture(o.general), portrait_pos(r), Color.WHITE if owned or state == CardState.READY \
+					or state == CardState.BUSY else Palette.LOCKED[1])
+			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w()), Palette.INK)
+			PixelFont.draw_text(self, row, PixelFont._fit(Generals.MAIN_PERKS[o.general], general_text_w()), Palette.THATCH[2])
 		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST:
 			# ikona typu w prawym górnym rogu, nazwa obok niej
 			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)
@@ -559,6 +635,11 @@ func _amounts() -> Array[int]:
 ## Czy w kolejce coś się buduje (bez kolejki, np. w testach: tak; rozstrzyga i tak serwer).
 func _building() -> bool:
 	return queue == null or not queue.orders.is_empty()
+
+
+## Czy generał z oferty już służy w zamku.
+func _owned(o: ShopNet.Offer) -> bool:
+	return o.kind == ShopNet.Kind.GENERAL and generals != null and generals.has_general(o.general)
 
 
 func _caps() -> Array[int]:
