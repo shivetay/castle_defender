@@ -85,6 +85,10 @@ oddziałów. Bitwa trwa 180 s (`BattleConfig.TIME_LIMIT_S`), a strzały obrońcy
   dla rezerwy (oddział, eskorta albo „po oddziale” spoza 1. fali) serwer odrzuca. Fale wymagają `sim_version`
   ≥ 1001 (wydanie ≥ 0.10.1). Napis rezerwy na ekranie planu skraca się, gdy kafelków jest dużo
   („Rezerwa: M” w epoce III, „Rez. M” od IV).
+- Doprecyzowanie po review PR #722: bez wyniku workera (tryb shadow/off, `end_attack` z łupem telefonu) i przy
+  wyniku bez `fielded` serwer liczy capacity łupu ataku z falami najwyżej z limitu epoki oddziałów o największym
+  udźwigu, czyli nie więcej niż atak bez rezerw. Łup ponad to przycina, a nie odrzuca, bo oddział wycofany z pola
+  żyje, a jego miejsce zajmuje rezerwa.
 
 ## Dotknięte notatki
 
