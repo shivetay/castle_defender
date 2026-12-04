@@ -199,6 +199,15 @@ const INK: Color = UI[0]
 const VALID: Color = UI[1]
 ## Skóra na portretach władców (#228); cień skóry to WOOD[3].
 const SKIN: Color = UI[3]
+## Portrety generałów (#595, ADR 0055): metal hełmów i kolczug (ciemny, średni, jasny), siwizna (ciemna, jasna)
+## i ciemne tła według specjalizacji (atak, obrona, zwiad, morale; indeks = Generals.Spec). Srebrny pierścień
+## generała odróżnia go od władcy (złoty pierścień).
+const PORTRAIT: Array[Color] = [Color("4a4f57"), Color("7d848c"), Color("b4bac0"), Color("8a8780"), Color("d6d2c8"),
+		Color("4f1f1c"), Color("1e3247"), Color("26402a"), Color("3d2c4a")]
+const GENERAL_METAL: Array[Color] = [PORTRAIT[0], PORTRAIT[1], PORTRAIT[2]]
+const GREY_HAIR: Array[Color] = [PORTRAIT[3], PORTRAIT[4]]
+const GENERAL_BACKS: Array[Color] = [PORTRAIT[5], PORTRAIT[6], PORTRAIT[7], PORTRAIT[8]]
+const GENERAL_RING: Color = PORTRAIT[2]
 ## Szare, puste miejsce na władcę, który dojdzie później (onboarding #228): tło i sylwetka.
 const LOCKED: Array[Color] = [UI[4], UI[5]]
 ## Strony bitwy (#15): obrońca niebieski z UI, atakujący czerwony jak sztandary.

@@ -1,7 +1,8 @@
 class_name GeneralsPanel
 extends Node2D
 ## Generałowie (#31) z karty Dworu, na przyciemnionym zamku: po wierszu na każdego z 3 generałów MVP
-## z poziomem, doświadczeniem i perkami. Przycisk wiersza werbuje generała za złoto, szkoli go na kolejny
+## z portretem, imieniem (#595), poziomem, doświadczeniem i perkami. Niezwerbowany ma przygaszony portret
+## i specjalizację zamiast poziomu. Przycisk wiersza werbuje generała za złoto, szkoli go na kolejny
 ## poziom (Wyszkol: zużywa PD i złoto z zamku) albo otwiera wybór perka dodatkowego na poziomie 3. Logikę
 ## i komunikaty liczy main.gd (Generals), panel tylko rysuje i oddaje dotyk.
 
@@ -19,6 +20,8 @@ const PERK_TITLE := "Perk dodatkowy: %s"
 const ROW_Y := 38
 const ROW_H := 32
 const LEFT := 16
+## Odstęp tekstu od portretu.
+const PORTRAIT_GAP := 4
 const BUTTON_SIZE := Vector2(76, 14)
 const PERK_SIZE := Vector2(200, 14)
 const GAP := 4
@@ -68,6 +71,21 @@ static func back_rect(view: Vector2, perk_count: int) -> Rect2:
 			BUTTON_SIZE)
 
 
+## Portret generała `kind` po lewej stronie wiersza, wyrównany do góry.
+static func portrait_rect(kind: int) -> Rect2:
+	return Rect2(Vector2(LEFT, ROW_Y + kind * ROW_H), Vector2(PortraitArt.SIZE, PortraitArt.SIZE))
+
+
+## Lewa krawędź tekstu wiersza (za portretem).
+static func text_left() -> int:
+	return LEFT + PortraitArt.SIZE + PORTRAIT_GAP
+
+
+## Pierwsza linia wiersza: imię i funkcja, z dopiskiem przy generale ataku.
+static func row_title(g: Generals, kind: int) -> String:
+	return Generals.full_name(kind) + (" (atak)" if g.attack_kind == kind else "")
+
+
 ## Napis przycisku wiersza generała `kind`: Werbuj, Awans, Perk albo pusty (brak akcji).
 static func row_label(g: Generals, kind: int) -> String:
 	var gen := g.get_general(kind)
@@ -80,11 +98,11 @@ static func row_label(g: Generals, kind: int) -> String:
 	return TRAIN_LABEL
 
 
-## Druga linia wiersza: poziom i doświadczenie albo „najlepszy w: …”.
+## Druga linia wiersza: poziom i doświadczenie albo specjalizacja niezwerbowanego.
 static func row_status(g: Generals, kind: int) -> String:
 	var gen := g.get_general(kind)
 	if gen == null:
-		return "Najlepszy w: %s" % Generals.BEST_IN[kind]
+		return "Specjalizacja: %s" % Generals.spec_label(kind).to_lower()
 	if gen.level >= Generals.MAX_LEVEL:
 		return "Poz. %d · PD %d" % [gen.level, gen.xp]
 	var pvp := " z PvP" if gen.level + 1 > Generals.PVE_LEVEL else ""
@@ -177,22 +195,24 @@ func _draw() -> void:
 		return
 	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
 	PixelUi.divider(self, floorf(view.x / 2.0), 33)
-	var text_w := int(view.x - LEFT * 2 - BUTTON_SIZE.x - GAP)
+	var x := text_left()
+	var text_w := int(view.x - LEFT - x - BUTTON_SIZE.x - GAP)
 	for k in Generals.count():
 		var y := ROW_Y + k * ROW_H
 		var owned := generals.has_general(k)
 		var name_col := Palette.INK if owned else Palette.THATCH[1]
-		var tag := " (atak)" if generals.attack_kind == k else ""
-		PixelFont.draw_text(self, Vector2(LEFT, y), PixelFont._fit(Generals.NAMES[k] + tag, text_w), name_col)
-		PixelFont.draw_text(self, Vector2(LEFT, y + 9), PixelFont._fit(row_status(generals, k), text_w), Palette.THATCH[2])
-		PixelFont.draw_text(self, Vector2(LEFT, y + 18), PixelFont._fit(row_perks(generals, k), text_w), Palette.WOOD[3])
+		draw_texture(PortraitArt.general_texture(k), portrait_rect(k).position,
+				Color.WHITE if owned else Palette.LOCKED[1])
+		PixelFont.draw_text(self, Vector2(x, y), PixelFont._fit(row_title(generals, k), text_w), name_col)
+		PixelFont.draw_text(self, Vector2(x, y + 9), PixelFont._fit(row_status(generals, k), text_w), Palette.THATCH[2])
+		PixelFont.draw_text(self, Vector2(x, y + 18), PixelFont._fit(row_perks(generals, k), text_w), Palette.WOOD[3])
 		var label := row_label(generals, k)
 		Hud.paint_button(self, row_button(view, k), label, _pressed == Target.ROW + k, label == DONE_LABEL)
 	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == Target.CLOSE, false)
 
 
 func _draw_perks(view: Vector2) -> void:
-	var name := Generals.NAMES[perk_kind] if perk_kind >= 0 else ""
+	var name := Generals.full_name(perk_kind) if perk_kind >= 0 else ""
 	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), PERK_TITLE % name, Palette.THATCH[2])
 	var perks := Generals.perks_for(age)
 	for i in perks.size():

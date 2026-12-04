@@ -1,6 +1,7 @@
 extends TestCase
 ## Generałowie (#31): rekrutacja za złoto w Dworze, poziomy 1–3 z doświadczenia i złota, perk
 ## dodatkowy na poziomie 3, zapis oraz generał w bitwie (perki na całą stronę) z determinizmem.
+## Imię, specjalizacja i portret każdego rodzaju (#595).
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
@@ -278,7 +279,7 @@ func test_commander_choice_skips_attack_general() -> bool:
 	gs.recruit(G.CHIEF, 0, e)
 	gs.recruit(G.HUNTSMAN, 0, e)
 	gs.set_attack(G.HUNTSMAN)
-	assert_eq(DefensePanel.next_commander(plan, gs), "Komendant: Wódz drużyny, poz. 1", "Wódz")
+	assert_eq(DefensePanel.next_commander(plan, gs), "Komendant: Aren, Wódz drużyny, poz. 1", "Wódz z imieniem (#595)")
 	assert_eq(DefensePanel.next_commander(plan, gs), "Komendant: brak", "Łowczy dowodzi atakiem, więc znów brak")
 	assert_eq(DefensePanel.commander_label(plan, gs), DefensePanel.COMMANDER_LABEL, "przycisk bez komendanta")
 	var view := Vector2(320, 180)
@@ -380,4 +381,79 @@ func test_server_budget_constants_match_game() -> bool:
 	assert_true(sql.contains("v_pvp_xp_cap < %d" % Generals.LEVEL_XP[3]), "awans na 3 za PD z PvP")
 	assert_true(sql.contains("private.json_int(e -> 'xp', 0, %d)" % Generals.XP_MAX), "górna granica PD")
 	assert_true(sql.contains("private.json_int(e -> 'perk', 0, %d)" % (Generals.PERK_NAMES.size() - 1)), "perki")
+	return true
+
+
+## Każdy rodzaj ma stałe imię, specjalizację i portret 22×22 (#595, ADR 0055).
+func test_kinds_have_name_spec_and_portrait() -> bool:
+	assert_eq(Generals.GIVEN_NAMES, ["Aren", "Borr", "Cael"] as Array[String], "imiona z planu")
+	assert_eq(Generals.full_name(G.CHIEF), "Aren, Wódz drużyny", "imię przed funkcją")
+	assert_eq(Generals.specs(G.CHIEF), [Generals.Spec.ATTACK] as Array[int], "Wódz od ataku")
+	assert_eq(Generals.specs(G.HUNTSMAN), [Generals.Spec.ATTACK] as Array[int], "Łowczy od ataku (zwiad w #768)")
+	assert_eq(Generals.specs(G.MOUND_BUILDER), [Generals.Spec.DEFENSE] as Array[int], "Budowniczy od obrony")
+	assert_eq(Generals.spec_label(G.MOUND_BUILDER), "Obrona", "etykieta specjalizacji")
+	for k in Generals.count():
+		assert_true(not Generals.GIVEN_NAMES[k].is_empty(), "imię rodzaju %d" % k)
+		assert_eq(Generals.GIVEN_NAMES.count(Generals.GIVEN_NAMES[k]), 1, "imię %d jest jedno" % k)
+		assert_true(not Generals.specs(k).is_empty(), "specjalizacja rodzaju %d" % k)
+		var img := PortraitArt.general_image(k)
+		assert_eq(img.get_size(), Vector2i(PortraitArt.SIZE, PortraitArt.SIZE), "portret %d ma 22×22" % k)
+		assert_eq(PortraitArt.GENERAL_PATTERNS[k].size(), PortraitArt.SIZE, "wzór %d ma 22 wiersze" % k)
+		for row: String in PortraitArt.GENERAL_PATTERNS[k]:
+			assert_eq(row.length(), PortraitArt.SIZE, "wiersz wzoru %d ma 22 znaki" % k)
+	assert_eq(Generals.label(_general(G.HUNTSMAN, 2)), "Borr, Łowczy, poz. 2", "opis z imieniem")
+	return true
+
+
+## Portret jest deterministyczny, leży w cache, różni się między rodzajami i od portretu władcy.
+func test_general_portrait_is_deterministic_and_cached() -> bool:
+	for k in Generals.count():
+		assert_eq(PortraitArt.general_image(k).get_data(), PortraitArt.general_image(k).get_data(),
+				"ten sam portret %d" % k)
+		assert_true(PortraitArt.general_texture(k) == PortraitArt.general_texture(k), "tekstura %d z cache" % k)
+		assert_true(PortraitArt.general_image(k).get_data() != PortraitArt.ruler_image(Rulers.DEFAULT).get_data(),
+				"portret %d inny niż władcy" % k)
+	assert_true(PortraitArt.general_image(G.CHIEF).get_data() != PortraitArt.general_image(G.HUNTSMAN).get_data(),
+			"Wódz i Łowczy różnią się")
+	assert_true(PortraitArt.general_image(G.CHIEF).get_data() != PortraitArt.general_image(G.MOUND_BUILDER).get_data(),
+			"Wódz i Budowniczy różnią się")
+	return true
+
+
+## Portret bierze kolory tylko z Palette: legenda, tło specjalizacji, pierścień i obrys.
+func test_general_portrait_uses_palette_only() -> bool:
+	var allowed: Array[Color] = [Palette.WOOD[0], Palette.GENERAL_RING]
+	allowed.append_array(Palette.GENERAL_BACKS)
+	for c: Color in PortraitArt.GENERAL_LEGEND.values():
+		allowed.append(c)
+	for k in Generals.count():
+		var img := PortraitArt.general_image(k)
+		for y in PortraitArt.SIZE:
+			for x in PortraitArt.SIZE:
+				var c := img.get_pixel(x, y)
+				if c.a == 0.0:
+					continue
+				assert_true(allowed.has(c), "kolor %s portretu %d (%d,%d) z palety" % [c.to_html(), k, x, y])
+	assert_eq(PortraitArt.general_image(G.CHIEF).get_pixel(4, 5),
+			Palette.GENERAL_BACKS[Generals.Spec.ATTACK], "tło ataku")
+	assert_eq(PortraitArt.general_image(G.MOUND_BUILDER).get_pixel(4, 5),
+			Palette.GENERAL_BACKS[Generals.Spec.DEFENSE], "tło obrony")
+	return true
+
+
+## Panel Generałowie: wiersz z imieniem, specjalizacją niezwerbowanego i portretem obok tekstu.
+func test_panel_rows_show_name_and_spec() -> bool:
+	var gs := Generals.new()
+	assert_eq(GeneralsPanel.row_title(gs, G.CHIEF), "Aren, Wódz drużyny", "imię w wierszu")
+	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER), "Specjalizacja: obrona", "specjalizacja")
+	gs.roster.append(_general(G.CHIEF))
+	gs.set_attack(G.CHIEF)
+	assert_eq(GeneralsPanel.row_title(gs, G.CHIEF), "Aren, Wódz drużyny (atak)", "dowodzi atakiem")
+	var view := Vector2(320, 180)
+	for k in Generals.count():
+		var portrait := GeneralsPanel.portrait_rect(k)
+		assert_eq(portrait.size, Vector2(PortraitArt.SIZE, PortraitArt.SIZE), "portret 1×")
+		assert_true(portrait.end.x < GeneralsPanel.text_left(), "tekst za portretem")
+		assert_true(portrait.end.y <= GeneralsPanel.ROW_Y + (k + 1) * GeneralsPanel.ROW_H, "portret w wierszu")
+		assert_true(not portrait.intersects(GeneralsPanel.row_button(view, k)), "portret nie pod przyciskiem")
 	return true

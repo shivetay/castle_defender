@@ -4,6 +4,8 @@ extends RefCounted
 ## przycięte do koła z ciemnym obrysem i złotym pierścieniem. Tekstura powstaje raz dla władcy
 ## i leży w cache. Domyślny Kasztelan ma futrzany kołpak z czerwonym wierzchem, brodę i czerwony
 ## płaszcz ze złotą zapinką.
+## Portrety generałów (#595, ADR 0055) mają ten sam rozmiar, ale srebrny pierścień i tło w kolorze głównej
+## specjalizacji (Palette.GENERAL_BACKS), a postać ma obrys i cieniowanie w 3 tonach.
 
 const SIZE := 22
 
@@ -42,6 +44,95 @@ const PATTERNS := {
 	],
 }
 
+## Legenda wzorów generałów: obrys, skóra, metal (m, M, L), broda (b, B), siwizna (g, G), futro (f, F),
+## płaszcz zielony (c, C, d), czerwony (r, R), tunika (w, W), drewno (o) i cięciwa (x).
+const GENERAL_LEGEND := {
+	"K": Palette.SHADOW, "s": Palette.SKIN, "S": Palette.WOOD[3],
+	"m": Palette.GENERAL_METAL[0], "M": Palette.GENERAL_METAL[1], "L": Palette.GENERAL_METAL[2],
+	"b": Palette.WOOD[1], "B": Palette.WOOD[2], "g": Palette.GREY_HAIR[0], "G": Palette.GREY_HAIR[1],
+	"f": Palette.WOOD[2], "F": Palette.THATCH[0], "h": Palette.WOOD[1],
+	"c": Palette.GRASS[1], "C": Palette.GRASS[2], "d": Palette.GRASS[0],
+	"r": Palette.ACCENT, "R": Palette.ROOF_TILE_RED[0],
+	"w": Palette.WOOD[2], "W": Palette.WOOD[3], "o": Palette.WOOD[1], "x": Palette.THATCH[2],
+}
+
+## Wzory portretów według rodzaju generała (Generals.Kind): Aren w spiczastym hełmie z nosalem i kolczudze,
+## Borr w futrzanym kapturze z łukiem, łysy Cael z siwą brodą i łopatą na ramieniu.
+const GENERAL_PATTERNS := {
+	Generals.Kind.CHIEF: [
+		"......................",
+		"......................",
+		"..........KK..........",
+		".........KLMK.........",
+		"........KLMMmK........",
+		".......KLLMMMmK.......",
+		"......KLMMMMMMmK......",
+		"......KmmmmmmmmK......",
+		"......KSsKmmKsSK......",
+		"......KsssmmsssK......",
+		"......KSssssssSK......",
+		"......KbsbbbbsbK......",
+		"......KbbbKKbbbK......",
+		".......KbBBbbbK.......",
+		"........KbbbbK........",
+		"....KMLMMKbbKMMLMK....",
+		"...KMLMmMMKKMMmMLMK...",
+		"..KrrMmMmMmMmMmMmrrK..",
+		"..KrrrMmMmMmMmMmrrRK..",
+		".KrrrrMmMmMmMmMmrrRRK.",
+		".KrrrrrMmMmMmMmrrrRRK.",
+		".KrrrrrrMmMmMmrrrrRRK.",
+	],
+	Generals.Kind.HUNTSMAN: [
+		"......................",
+		"......................",
+		"........KKKKKK........",
+		".......KfFFFFfK.......",
+		"......KfFFfFFFfK......",
+		".....KfFfFFFFfFfK.....",
+		".....KffSssssSffKo....",
+		".....KfFsKssKsFfKxo...",
+		".....KffssssssffKxo...",
+		".....KfFsssSssFfKxo...",
+		".....KffShhhhSffKxo...",
+		"......KfShKKhSfK.xo...",
+		"......KfShhhhSfK.xo...",
+		".......KfShhSfK..o....",
+		"......KfffKKfffK......",
+		"....KCcffffffffcCK....",
+		"...KCCcccffffcccCCK...",
+		"..KCCccccxccccccccK...",
+		"..KCcccccxccccccccdK..",
+		".KCCccccccxcccccccddK.",
+		".KCcccccccxcccccccddK.",
+		".KCccccccccxccccccddK.",
+	],
+	Generals.Kind.MOUND_BUILDER: [
+		"......................",
+		"......................",
+		"......................",
+		".........KKKK.........",
+		"........KsLssK........",
+		".......KsLsssSK.......",
+		"......KssssssSSK.KK...",
+		"......KGsssssSGKKLMK..",
+		"......KGsKssKsGKKMmK..",
+		"......KgsssSsssK.KK...",
+		"......KSGGssGGSK.o....",
+		"......KGGGKKGGGK.o....",
+		"......KgGGGGGGgKo.....",
+		".......KgGGGGgK.o.....",
+		"........KgGGgK..o.....",
+		"....KwwwwKggKwwowK....",
+		"...KWwwwwwKKwwwowdK...",
+		"..KWwwwwwwwwwwwowwdK..",
+		"..KWwwwwwwwwwwowwwdK..",
+		".KWwwwwwwwwwwwowwwwdK.",
+		".KWwwwwwwwwwwwwwwwwdK.",
+		".KWwwwwwwwwwwwwwwwwdK.",
+	],
+}
+
 ## Puste miejsce na ekranie wyboru władcy: szara sylwetka głowy i ramion.
 const LOCKED_PATTERN: Array[String] = [
 	"......................",
@@ -67,6 +158,8 @@ const LOCKED_PATTERN: Array[String] = [
 	"..xxxxxxxxxxxxxxxxxx..",
 	"..xxxxxxxxxxxxxxxxxx..",
 ]
+## Klucz portretu generała w cache (id władców to słowa, więc się nie pokrywają).
+const GENERAL_KEY := "_general_%d"
 ## Klucz pustego miejsca w cache (żaden władca nie ma takiego id).
 const LOCKED_KEY := "_locked"
 
@@ -77,6 +170,13 @@ static var _cache: Dictionary[String, ImageTexture] = {}
 static func ruler_image(ruler_id: String) -> Image:
 	var rows: Array = PATTERNS.get(ruler_id, PATTERNS[Rulers.DEFAULT])
 	return _circle(rows, LEGEND, Palette.WATER[1], Palette.THATCH[1])
+
+
+## Portret generała `kind`: srebrny pierścień, tło według głównej specjalizacji. Nieznany rodzaj: Wódz.
+static func general_image(kind: int) -> Image:
+	var k := kind if GENERAL_PATTERNS.has(kind) else Generals.Kind.CHIEF
+	var back := Palette.GENERAL_BACKS[Generals.specs(k)[0]]
+	return _circle(GENERAL_PATTERNS[k], GENERAL_LEGEND, back, Palette.GENERAL_RING)
 
 
 ## Szare puste miejsce na władcę (bez złotego pierścienia).
@@ -115,3 +215,10 @@ static func locked_texture() -> ImageTexture:
 	if not _cache.has(LOCKED_KEY):
 		_cache[LOCKED_KEY] = ImageTexture.create_from_image(locked_image())
 	return _cache[LOCKED_KEY]
+
+
+static func general_texture(kind: int) -> ImageTexture:
+	var key := GENERAL_KEY % kind
+	if not _cache.has(key):
+		_cache[key] = ImageTexture.create_from_image(general_image(kind))
+	return _cache[key]

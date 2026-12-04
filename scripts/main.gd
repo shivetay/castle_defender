@@ -3202,19 +3202,19 @@ func _refresh_stats() -> void:
 func _on_general_recruit(kind: int) -> void:
 	_tick()
 	var r := generals.recruit(kind, grid.age(), economy, grid.manor_level() >= 1)
-	_general_done(r, "Do służby: %s" % Generals.NAMES[kind])
+	_general_done(r, "Do służby: %s" % Generals.full_name(kind))
 
 
 func _on_general_promote(kind: int) -> void:
 	_tick()
 	var r := generals.promote(kind, economy)
 	var g := generals.get_general(kind)
-	_general_done(r, "%s wyszkolony: poziom %d" % [Generals.NAMES[kind], g.level if g != null else 1])
+	_general_done(r, "%s wyszkolony: poziom %d" % [Generals.full_name(kind), g.level if g != null else 1])
 
 
 func _on_general_perk(kind: int, perk: int) -> void:
 	var r := generals.choose_perk(kind, perk, grid.age())
-	_general_done(r, "%s: %s" % [Generals.NAMES[kind] if kind >= 0 else "", Generals.PERK_NAMES[perk]])
+	_general_done(r, "%s: %s" % [Generals.full_name(kind) if kind >= 0 else "", Generals.PERK_NAMES[perk]])
 
 
 func _general_done(result: int, ok_message: String) -> void:

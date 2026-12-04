@@ -27,11 +27,19 @@ enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, 
 
 const R := EconomyConfig.Res
 
+## Specjalizacja generała (#595, ADR 0055): w czym jest najlepszy. Tylko opis i kolor tła portretu,
+## przypisać można każdego. Numery dopisujemy na końcu.
+enum Spec { ATTACK, DEFENSE, SCOUT, MORALE }
+
 const NAMES: Array[String] = ["Wódz drużyny", "Łowczy", "Budowniczy kopców"]
+## Stałe, neutralne imiona (#595, ADR 0055), bez narodowości. Gracz ich nie zmienia, a w zapisie zostaje
+## tylko rodzaj, więc imię nie trafia na serwer.
+const GIVEN_NAMES: Array[String] = ["Aren", "Borr", "Cael"]
 ## Krótkie nazwy na przyciskach (do ok. 60 px).
 const SHORT_NAMES: Array[String] = ["Wódz", "Łowczy", "Budown."]
-## W czym generał jest najlepszy (notatka); tylko opis, przypisać można każdego.
-const BEST_IN: Array[String] = ["atak", "atak", "obrona"]
+## Specjalizacje rodzajów (Spec), pierwsza jest główna (tło portretu). Łowczy dostanie zwiad z bonusem (#768).
+const SPECS: Array[Array] = [[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE]]
+const SPEC_NAMES: Array[String] = ["atak", "obrona", "zwiad", "morale"]
 ## Perk główny (poziom 1).
 const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrzydlenie 20% szybciej",
 		"Wał, palisada, kopiec +15% wytrz."]
@@ -104,6 +112,28 @@ var pvp_gold := 0
 
 static func count() -> int:
 	return NAMES.size()
+
+
+## Imię i funkcja, np. „Aren, Wódz drużyny”.
+static func full_name(kind: int) -> String:
+	return "%s, %s" % [GIVEN_NAMES[kind], NAMES[kind]]
+
+
+## Specjalizacje rodzaju `kind` (Spec), główna pierwsza.
+static func specs(kind: int) -> Array[int]:
+	var out: Array[int] = []
+	for s: Variant in SPECS[kind]:
+		out.append(int(s))
+	return out
+
+
+## Specjalizacje jako tekst, np. „Atak” albo „Atak, obrona”.
+static func spec_label(kind: int) -> String:
+	var parts: PackedStringArray = []
+	for s in specs(kind):
+		parts.append(SPEC_NAMES[s])
+	var text := ", ".join(parts)
+	return text.left(1).to_upper() + text.substr(1)
 
 
 ## Generał z danych (zapis, kopia zamku z serwera) albo null przy złym wpisie. Poziom i perk są
@@ -306,9 +336,9 @@ func next_attack(commander: int = -1) -> int:
 	return set_attack(options[(i + 1) % options.size()], commander)
 
 
-## Krótki opis generała, np. „Wódz drużyny, poz. 2”.
+## Krótki opis generała, np. „Aren, Wódz drużyny, poz. 2”.
 static func label(g: General) -> String:
-	return "%s, poz. %d" % [NAMES[g.kind], g.level] if g != null else "brak"
+	return "%s, poz. %d" % [full_name(g.kind), g.level] if g != null else "brak"
 
 
 func save_data() -> Dictionary:
