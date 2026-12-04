@@ -116,7 +116,8 @@ Czego nie da się sprawdzić bez telefonu (dotyk, FPS, APK), zostaje do ręczneg
 - **Changelog generuje się ze scalonych PR-ów** (`tools/changelog.py`). Nie dopisuj zmian ręcznie
   do `CHANGELOG.md`. Tytuł PR jest wpisem w changelogu, więc pisz go po polsku, krótko,
   z perspektywy gracza albo procesu, bez prefiksu typu („Kamera: przesuwanie po szczypaniu”,
-  a nie „fix/kamera”). Podsekcję wybiera prefiks gałęzi (`feat` → Dodane, `fix` → Naprawione,
+  a nie „fix/kamera”). PR do ticketu z GitHuba ma na końcu tytułu numer issue w nawiasie
+  („Konnica: manewr Na machiny (#692)”); changelog dopisze za nim numer PR-a. Podsekcję wybiera prefiks gałęzi (`feat` → Dodane, `fix` → Naprawione,
   reszta → Zmienione) albo etykieta PR (`dodane`, `zmienione`, `naprawione`, `usuniete`).
   Etykieta `bez-changelogu` pomija PR. Ręczny wpis w „Nieopublikowane” to wyjątek dla zmian
   spoza PR-ów.
