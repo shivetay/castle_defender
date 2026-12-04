@@ -403,8 +403,11 @@ func _draw() -> void:
 			PixelIcons.draw_hourglass(self, at)
 	PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT, SCOUT_LABEL,
 			age, _pressed == Target.SCOUT, not scout_enabled)
-	PixelUi.cost_button(self, refresh_rect(view, content_left), REFRESH_LABEL, refresh_cost, EconomyConfig.Res.GOLD,
-			age, _pressed == Target.REFRESH, not refresh_enabled(), refresh_online and not refresh_affordable)
+	# Losuj to dwie strzałki z ceną w złocie (prośba właścicielki), nazwa zostaje w REFRESH_LABEL dla komunikatów
+	PixelUi.icon_cost_button(self, refresh_rect(view, content_left),
+			func(at: Vector2, col: Color) -> void: PixelIcons.draw_refresh(self, at, col),
+			refresh_cost, EconomyConfig.Res.GOLD, age, _pressed == Target.REFRESH, not refresh_enabled(),
+			refresh_online and not refresh_affordable)
 	var status := status_text()
 	if not status.is_empty():
 		var at := status_pos(view, content_right)

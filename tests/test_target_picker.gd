@@ -205,13 +205,14 @@ func test_refresh_button_layout() -> bool:
 		assert_true(not r.intersects(b), "osobno od innych przycisków")
 	for open: bool in [false, true]:
 		assert_eq(TargetPicker.target_at(r.get_center(), VIEW, LEFT, RIGHT, open), T.REFRESH, "dotyk Nowe")
-	for n in [0, 5, 50]:
+	# dwie strzałki zamiast „Losuj”, za nimi cena i moneta
+	for n in [0, 5, 50, 500]:
 		var cost := TargetRefresh.cost_for(n)
-		var label := PixelUi.cost_button_label(TargetPicker.REFRESH_LABEL, cost, Hud.BUTTON_SIZE.x)
-		assert_true(PixelUi.cost_button_width(label, cost) + 4 <= Hud.BUTTON_SIZE.x,
+		assert_true(PixelUi.icon_cost_width(cost) + 4 <= Hud.BUTTON_SIZE.x,
 				"„%s” z monetą mieści się" % TargetPicker.refresh_label(cost))
-	assert_eq(PixelUi.cost_button_label(TargetPicker.REFRESH_LABEL, TargetRefresh.cost_for(0), Hud.BUTTON_SIZE.x),
-			TargetPicker.REFRESH_LABEL, "pierwsze losowanie z napisem")
+	assert_eq(PixelIcons.REFRESH[0].size(), PixelIcons.RES_SIZE, "strzałki 7 wierszy")
+	for row: String in PixelIcons.REFRESH[0]:
+		assert_eq(row.length(), PixelIcons.RES_SIZE, "7 pikseli w wierszu")
 	return true
 
 

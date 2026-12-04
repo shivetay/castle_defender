@@ -323,6 +323,9 @@ static var _unit_atlas: ImageTexture
 ## i usypany u dołu, strużka w szyjce.
 const HOURGLASS: Array = [["kwwwwwk", ".kTTTk.", "..kTk..", "...T...", "..kLk..", ".kLTLk.", "kwwwwwk"]]
 static var _hourglass_atlas: ImageTexture
+## Dwie strzałki 7×7 w przeciwne strony (Losuj w Wyprawie): górna w prawo, dolna w lewo, w kolorze napisów (INK).
+const REFRESH: Array = [["....i..", "iiiiii.", "....i..", ".......", "..i....", ".iiiiii", "..i...."]]
+static var _refresh_atlas: ImageTexture
 ## Kłódka 7×7 (#673): zablokowany budynek w panelu budowy, stan nie tylko kolorem. Żelazny kabłąk, mosiężny korpus.
 const LOCK: Array = [["..xxx..", ".xE.ex.", ".xE.ex.", "xxxxxxx", "xTTTtyx", "xTtxtyx", "xxxxxxx"]]
 static var _lock_atlas: ImageTexture
@@ -560,6 +563,14 @@ static func draw_hourglass(ci: CanvasItem, pos: Vector2) -> void:
 		_hourglass_atlas = ImageTexture.create_from_image(make_atlas(HOURGLASS, RES_SIZE))
 	ci.draw_texture_rect_region(_hourglass_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
 			Rect2(0, 0, RES_SIZE, RES_SIZE))
+
+
+## Rysuje dwie strzałki Losuj (REFRESH, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
+static func draw_refresh(ci: CanvasItem, pos: Vector2, modulate: Color = Color.WHITE) -> void:
+	if _refresh_atlas == null:
+		_refresh_atlas = ImageTexture.create_from_image(make_atlas(REFRESH, RES_SIZE))
+	ci.draw_texture_rect_region(_refresh_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
+			Rect2(0, 0, RES_SIZE, RES_SIZE), modulate)
 
 
 ## Rysuje kłódkę (LOCK, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
