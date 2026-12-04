@@ -18,25 +18,40 @@ extends RefCounted
 ## Koszty, progi doświadczenia i liczby z perków bez wartości w notatce są TYMCZASOWE (decyzja
 ## właścicielki z 21.11.2026).
 
-enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER }
+enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MOTTE_WARDEN, MERCENARY_KNIGHT }
 ## Perki dodatkowe z puli epok I–II (poziom 3). Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
 enum Perk { NONE = -1, FAST_MARCH, CAREFUL }
 enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, PERK_SET, PERK_LOCKED, NO_MANOR,
-	NO_PVP_GOLD }
+	NO_PVP_GOLD, SHOP_ONLY }
 
 const R := EconomyConfig.Res
 
-const NAMES: Array[String] = ["Wódz drużyny", "Łowczy", "Budowniczy kopców"]
+## Specjalizacja generała (#595, ADR 0055): w czym jest najlepszy. Tylko opis i kolor tła portretu,
+## przypisać można każdego. Numery dopisujemy na końcu.
+enum Spec { ATTACK, DEFENSE, SCOUT, MORALE }
+
+const NAMES: Array[String] = ["Wódz drużyny", "Łowczy", "Budowniczy kopców", "Wieszcz", "Mistrz konnicy",
+		"Mistrz taranów", "Strażnik motte", "Rycerz najemny"]
+## Stałe, neutralne imiona (#595, ADR 0055), bez narodowości. Gracz ich nie zmienia, a w zapisie zostaje
+## tylko rodzaj, więc imię nie trafia na serwer.
+const GIVEN_NAMES: Array[String] = ["Aren", "Borr", "Cael", "Dain", "Evar", "Fenn", "Garr", "Hale"]
 ## Krótkie nazwy na przyciskach (do ok. 60 px).
-const SHORT_NAMES: Array[String] = ["Wódz", "Łowczy", "Budown."]
-## W czym generał jest najlepszy (notatka); tylko opis, przypisać można każdego.
-const BEST_IN: Array[String] = ["atak", "atak", "obrona"]
+const SHORT_NAMES: Array[String] = ["Wódz", "Łowczy", "Budown.", "Wieszcz", "M. konn.", "M. tar.", "Strażnik",
+		"Rycerz"]
+## Specjalizacje rodzajów (Spec), pierwsza jest główna (tło portretu). Łowczy dostanie zwiad z bonusem (#768).
+const SPECS: Array[Array] = [[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.MORALE], [Spec.ATTACK],
+		[Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK]]
+const SPEC_NAMES: Array[String] = ["atak", "obrona", "zwiad", "morale"]
 ## Perk główny (poziom 1).
 const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrzydlenie 20% szybciej",
-		"Wał, palisada, kopiec +15% wytrz."]
+		"Wał, palisada, kopiec +15% wytrz.", "+15 morale, straty morale -20%",
+		"Szarża Kopijnika +15% obrażeń", "Taran +20% w bramy, Kot osłania o 20%",
+		"Baszta przy kopcu, kopiec +15%", "Ciężka piechota +10% życia"]
 ## Od której epoki generała da się zrekrutować (0 = I).
-const KIND_AGE: Array[int] = [0, 0, 0]
+const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1]
+## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
+const SHOP: Array[bool] = [false, false, false, true, false, false, false, true]
 
 const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny"]
 const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał"]
@@ -69,11 +84,25 @@ const CHIEF_DAMAGE_PERCENT := 110
 const CHIEF_MORALE := 10
 const HUNTSMAN_FLANK_SPEED_PERCENT := 120
 const MOUND_BUILDER_HP_PERCENT := 115
+## Wieszcz (#599, TYMCZASOWE): +15 morale strony na start, a straty zabierają 80% zwykłej utraty morale.
+const SEER_MORALE := 15
+const SEER_MORALE_LOSS_PERCENT := 80
+## Generałowie epoki II (#600, TYMCZASOWE): szarża Kopijnika ×1,15; Taran ×1,2 w bramy, a obrażenia od strzał pod
+## Kotem ×0,8 jego zwykłej osłony; baszta przy Kopcu i Kopiec ×1,15 wytrzymałości, kolce fosy ×1,15, strzelcy obrońcy
+## na baszcie albo Kopcu ×1,1; ciężka piechota (klasa HEAVY) ×1,1 życia.
+const CAVALRY_CHARGE_PERCENT := 115
+const RAM_GATE_PERCENT := 120
+const RAM_MANTLET_PERCENT := 80
+const MOTTE_HP_PERCENT := 115
+const MOTTE_SPIKE_PERCENT := 115
+const MOTTE_ARCHER_PERCENT := 110
+const KNIGHT_HP_PERCENT := 110
 
 const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał już służy",
 		"Brakuje złota", "Nie ma takiego generała", "Najwyższy poziom w tej wersji",
 		"Za mało doświadczenia", "Perk dodatkowy od poziomu 3", "Perk już wybrany",
-		"Ten perk od późniejszej epoki", "Najpierw zbuduj Dwór", "Brakuje złota z PvP"]
+		"Ten perk od późniejszej epoki", "Najpierw zbuduj Dwór", "Brakuje złota z PvP",
+		"Tego generała kupisz w Targu"]
 
 
 ## Generał gracza: rodzaj, poziom 1..MAX_LEVEL, doświadczenie i perk dodatkowy (Perk.NONE do wyboru).
@@ -104,6 +133,43 @@ var pvp_gold := 0
 
 static func count() -> int:
 	return NAMES.size()
+
+
+## Czy generał `kind` jest ze sklepu (SHOP).
+static func is_shop(kind: int) -> bool:
+	return kind >= 0 and kind < count() and SHOP[kind]
+
+
+## Rodzaje epoki `age` (KIND_AGE) w kolejności panelu (#598): najpierw zwykli, na końcu ze sklepu.
+static func kinds_in_age(age: int) -> Array[int]:
+	var out: Array[int] = []
+	for shop: bool in [false, true]:
+		for k in count():
+			if KIND_AGE[k] == age and SHOP[k] == shop:
+				out.append(k)
+	return out
+
+
+## Imię i funkcja, np. „Aren, Wódz drużyny”.
+static func full_name(kind: int) -> String:
+	return "%s, %s" % [GIVEN_NAMES[kind], NAMES[kind]]
+
+
+## Specjalizacje rodzaju `kind` (Spec), główna pierwsza.
+static func specs(kind: int) -> Array[int]:
+	var out: Array[int] = []
+	for s: Variant in SPECS[kind]:
+		out.append(int(s))
+	return out
+
+
+## Specjalizacje jako tekst, np. „Atak” albo „Atak, obrona”.
+static func spec_label(kind: int) -> String:
+	var parts: PackedStringArray = []
+	for s in specs(kind):
+		parts.append(SPEC_NAMES[s])
+	var text := ", ".join(parts)
+	return text.left(1).to_upper() + text.substr(1)
 
 
 ## Generał z danych (zapis, kopia zamku z serwera) albo null przy złym wpisie. Poziom i perk są
@@ -144,11 +210,11 @@ func has_general(kind: int) -> bool:
 	return get_general(kind) != null
 
 
-## Rodzaje do rekrutacji w epoce `age`, których gracz jeszcze nie ma.
+## Rodzaje do rekrutacji w Dworze w epoce `age`, których gracz jeszcze nie ma (bez generałów ze sklepu).
 func recruitable(age: int) -> Array[int]:
 	var out: Array[int] = []
 	for k in count():
-		if KIND_AGE[k] <= age and not has_general(k):
+		if KIND_AGE[k] <= age and not SHOP[k] and not has_general(k):
 			out.append(k)
 	return out
 
@@ -174,6 +240,8 @@ static func level_cost(level: int) -> Array[int]:
 func recruit_problem(kind: int, age: int, economy: Economy, has_manor: bool = true) -> int:
 	if kind < 0 or kind >= count() or KIND_AGE[kind] > age:
 		return Result.UNKNOWN
+	if SHOP[kind]:
+		return Result.SHOP_ONLY
 	if not has_manor:
 		return Result.NO_MANOR
 	if has_general(kind):
@@ -181,6 +249,39 @@ func recruit_problem(kind: int, age: int, economy: Economy, has_manor: bool = tr
 	if roster.size() >= MAX:
 		return Result.FULL
 	if not economy.can_afford(recruit_cost()):
+		return Result.NO_GOLD
+	return Result.OK
+
+
+## Generał ze sklepu kupiony na serwerze (#599, `shop_claim`): dopisany bez opłaty rekrutacji, za cenę `price_gold`
+## złota z zamku. Serwer sprawdził już miejsce, złoto i epokę; tu tylko pilnujemy, żeby nie dopisać go dwa razy
+## ani ponad MAX. Zwraca Result.
+func add_bought(kind: int, price_gold: int, economy: Economy) -> int:
+	if not is_shop(kind):
+		return Result.UNKNOWN
+	if has_general(kind):
+		return Result.TAKEN
+	if roster.size() >= MAX:
+		return Result.FULL
+	var cost: Array[int] = []
+	cost.resize(EconomyConfig.count())
+	cost.fill(0)
+	cost[R.GOLD] = mini(maxi(price_gold, 0), economy.amounts[R.GOLD])
+	economy.spend(cost)
+	var g := General.new()
+	g.kind = kind
+	roster.append(g)
+	return Result.OK
+
+
+## Czemu generała ze sklepu `kind` nie da się teraz kupić za `price_gold` (Result: TAKEN, FULL, NO_GOLD), albo OK.
+## Rozstrzyga i tak serwer.
+func buy_problem(kind: int, price_gold: int, economy: Economy) -> int:
+	if has_general(kind):
+		return Result.TAKEN
+	if roster.size() >= MAX:
+		return Result.FULL
+	if economy.amounts[R.GOLD] < price_gold:
 		return Result.NO_GOLD
 	return Result.OK
 
@@ -306,9 +407,9 @@ func next_attack(commander: int = -1) -> int:
 	return set_attack(options[(i + 1) % options.size()], commander)
 
 
-## Krótki opis generała, np. „Wódz drużyny, poz. 2”.
+## Krótki opis generała, np. „Aren, Wódz drużyny, poz. 2”.
 static func label(g: General) -> String:
-	return "%s, poz. %d" % [NAMES[g.kind], g.level] if g != null else "brak"
+	return "%s, poz. %d" % [full_name(g.kind), g.level] if g != null else "brak"
 
 
 func save_data() -> Dictionary:

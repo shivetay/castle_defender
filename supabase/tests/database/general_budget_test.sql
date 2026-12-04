@@ -75,7 +75,7 @@ select is((select g -> 'roster' -> 0 from two_l3), '{"kind": 0, "level": 3, "xp"
 select is((select g -> 'roster' -> 1 -> 'level' from two_l3), '2'::jsonb,
   'drugi poziom 3 spada do 2: złota z PvP starcza, PD z PvP już nie');
 
-select is(pg_temp.save('{"roster": [{"kind": 0}, {"kind": 0}, {"kind": 7}, "x"], "attack": 2}') -> 'attack',
+select is(pg_temp.save('{"roster": [{"kind": 0}, {"kind": 0}, {"kind": 9}, "x"], "attack": 2}') -> 'attack',
   '-1'::jsonb, 'generał ataku tylko spośród zostawionych');
 
 -- generał ataku w PvP z przyciętego zapisu
@@ -86,7 +86,7 @@ select is(private.castle_general((select data from public.castles where player_i
 
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000031d1", "role": "authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select private.checked_generals('00000000-0000-0000-0000-0000000031d1', '{}')$$, '42501', null,
+select throws_ok($$select private.checked_generals('00000000-0000-0000-0000-0000000031d1', '{}', 0)$$, '42501', null,
   'gracz nie woła checked_generals');
 
 select * from finish();

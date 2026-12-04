@@ -8,6 +8,8 @@ extends Node2D
 ## Raport obrony (#29, po powtórce): ten sam układ z perspektywy obrońcy, czyli tarcza na wstędze, cele
 ## atakującego z czerwonym znakiem, czerwony pasek, stracony łup z serwera i przycisk Do obrony, który od razu
 ## otwiera ustawienia obrony.
+## Gdy po stronie gracza dowodził generał (#597), jego medalion (GeneralCard) stoi w lewym górnym rogu obok wyniku
+## i paska zniszczeń, które przesuwają się w prawo. Medalion nie reaguje na dotyk.
 @warning_ignore_start("integer_division")
 
 signal closed
@@ -39,6 +41,9 @@ const PART_GAP := 8
 const BUTTON_GAP := 4
 const BUTTON := Vector2(64, 16)
 const BOTTOM_PAD := 6
+## Medalion generała (#597): od lewego marginesu na wysokości wyniku, a za nim odstęp do wyniku i paska.
+const PORTRAIT_GAP := 4
+const PORTRAIT_W := int(GeneralCard.MEDAL.x) + PORTRAIT_GAP
 const WIN_TITLE := "Zamek zdobyty!"
 const LOSS_TITLE := "Atak odparty"
 const CLOSE_LABEL := "Dalej"
@@ -57,6 +62,8 @@ var got: Array[int] = []
 var fallen := 0
 ## Ranni, którzy po bitwie wrócili do oddziałów (#108, U2 Zielarstwo); 0: bez linii.
 var healed := 0
+## Generał strony gracza (Generals.Kind) z portretem w rogu okna (#597) albo -1.
+var general := -1
 ## Np. „Odblokowany: 2. Bobrowa Wola”; pusty, gdy nic się nie odblokowało.
 var unlock_text := ""
 ## Raport obrony (#29): tytuł i łup z perspektywy obrońcy, przycisk Do obrony.
@@ -68,8 +75,9 @@ var _pressed := false
 
 
 func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String, scout: String = "",
-		healed_count: int = 0) -> void:
+		healed_count: int = 0, general_kind: int = -1) -> void:
 	result = r
+	general = general_kind
 	got = gained
 	fallen = fallen_count
 	healed = healed_count
@@ -81,9 +89,10 @@ func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock:
 	queue_redraw()
 
 
-## Raport obrony po powtórce (#29): wynik i łup z serwera, `note` np. o niezgodnej powtórce.
-func show_defense(r: BattleResult, lost: Array[int], note: String = "") -> void:
-	show_result(r, lost, 0, note)
+## Raport obrony po powtórce (#29): wynik i łup z serwera, `note` np. o niezgodnej powtórce, `general_kind`:
+## komendant gracza (#597).
+func show_defense(r: BattleResult, lost: Array[int], note: String = "", general_kind: int = -1) -> void:
+	show_result(r, lost, 0, note, "", 0, general_kind)
 	defender = true
 
 
@@ -115,9 +124,21 @@ static func good_for(r: BattleResult, as_defender: bool) -> bool:
 	return r.won != as_defender
 
 
-## Pasek zniszczeń w oknie `p`, na całą szerokość treści.
-static func bar_rect(p: Rect2) -> Rect2:
-	return Rect2(p.position.x + PAD, p.position.y + BAR_Y, p.size.x - 2 * PAD, BAR_H)
+## Pasek zniszczeń w oknie `p`, na całą szerokość treści; z portretem generała (`with_general`) za portretem.
+static func bar_rect(p: Rect2, with_general: bool = false) -> Rect2:
+	var shift := PORTRAIT_W if with_general else 0
+	return Rect2(p.position.x + PAD + shift, p.position.y + BAR_Y, p.size.x - 2 * PAD - shift, BAR_H)
+
+
+## Linia Zwycięstwo/Porażka: nad paskiem i tej samej szerokości.
+static func result_rect(p: Rect2, with_general: bool = false) -> Rect2:
+	var bar := bar_rect(p, with_general)
+	return Rect2(bar.position.x, p.position.y + RESULT_Y, bar.size.x, PixelFont.LINE)
+
+
+## Medalion generała strony gracza (#597): lewy górny róg treści, od linii wyniku.
+static func portrait_rect(p: Rect2) -> Rect2:
+	return Rect2(p.position + Vector2(PAD, RESULT_Y), GeneralCard.MEDAL)
 
 
 ## Wypełnienie paska przy `percent` zniszczeń, wewnątrz ramki.
@@ -221,7 +242,10 @@ func _draw() -> void:
 	PixelUi.popup(self, view, p, title(result, defender),
 			PixelIcons.BATTLE_SHIELD if defender else PixelIcons.BATTLE_SWORD)
 	var good := good_for(result, defender)
-	PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + RESULT_Y, p.size.x, PixelFont.LINE),
+	var with_general := general >= 0
+	if with_general:
+		GeneralCard.draw_medal(self, portrait_rect(p), general)
+	PixelFont.draw_centered(self, result_rect(p, with_general),
 			GOOD_TEXT if good else BAD_TEXT, Palette.THATCH[2] if good else Palette.ACCENT, true)
 	_draw_bar(p, age)
 	for i in 3:
@@ -246,7 +270,7 @@ func _line_count() -> int:
 
 ## Pasek zniszczeń: wklęsła ramka, wypełnienie w kolorze proporca (u obrońcy czerwone) i procent na środku.
 func _draw_bar(p: Rect2, age: int) -> void:
-	var bar := bar_rect(p)
+	var bar := bar_rect(p, general >= 0)
 	PixelUi.frame(self, bar, age, true)
 	var fill: Color = Palette.ACCENT if defender else Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)]
 	draw_rect(bar_fill(bar, result.percent), fill)

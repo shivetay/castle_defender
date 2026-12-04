@@ -4,6 +4,8 @@ extends RefCounted
 ## przycięte do koła z ciemnym obrysem i złotym pierścieniem. Tekstura powstaje raz dla władcy
 ## i leży w cache. Domyślny Kasztelan ma futrzany kołpak z czerwonym wierzchem, brodę i czerwony
 ## płaszcz ze złotą zapinką.
+## Portrety generałów (#595, ADR 0055) mają ten sam rozmiar, ale srebrny pierścień i tło w kolorze głównej
+## specjalizacji (Palette.GENERAL_BACKS), a postać ma obrys i cieniowanie w 3 tonach.
 
 const SIZE := 22
 
@@ -42,6 +44,221 @@ const PATTERNS := {
 	],
 }
 
+## Legenda wzorów generałów: obrys, skóra, metal (m, M, L), broda (b, B), siwizna (g, G), futro (f, F),
+## płaszcz zielony (c, C, d), czerwony (r, R), tunika (w, W), drewno (o ciemne, O jasne), cięciwa (x)
+## i niebieska szata (v, V).
+const GENERAL_LEGEND := {
+	"K": Palette.SHADOW, "s": Palette.SKIN, "S": Palette.WOOD[3],
+	"m": Palette.GENERAL_METAL[0], "M": Palette.GENERAL_METAL[1], "L": Palette.GENERAL_METAL[2],
+	"b": Palette.WOOD[1], "B": Palette.WOOD[2], "g": Palette.GREY_HAIR[0], "G": Palette.GREY_HAIR[1],
+	"f": Palette.WOOD[2], "F": Palette.THATCH[0], "h": Palette.WOOD[1],
+	"c": Palette.GRASS[1], "C": Palette.GRASS[2], "d": Palette.GRASS[0],
+	"r": Palette.ACCENT, "R": Palette.ROOF_TILE_RED[0],
+	"w": Palette.WOOD[2], "W": Palette.WOOD[3], "o": Palette.WOOD[1], "O": Palette.WOOD[3], "x": Palette.THATCH[2],
+	"v": Palette.WATER[0], "V": Palette.WATER[1],
+}
+
+## Wzory portretów według rodzaju generała (Generals.Kind): Aren w spiczastym hełmie z nosalem i kolczudze,
+## Borr w futrzanym kapturze z łukiem po lewej, łysy Cael z siwą brodą i łopatą po prawej, Dain (Wieszcz ze sklepu,
+## #599) w wieńcu z liści, z długimi siwymi włosami, w niebieskiej szacie i z kosturem po prawej.
+## Epoka II (#600): Evar w hełmie z czerwonym pióropuszem i w czerwonym płaszczu na kolczudze, rudobrody Fenn
+## w skórzanym kapturze i kaftanie z rzemieniami, Garr w hełmie garnczkowym i niebieskiej opończy, Hale w hełmie z nosalem,
+## w kolczudze i zielonym płaszczu.
+const GENERAL_PATTERNS := {
+	Generals.Kind.CHIEF: [
+		"......................",
+		"......................",
+		"..........KK..........",
+		".........KLMK.........",
+		"........KLMMmK........",
+		".......KLLMMMmK.......",
+		"......KLMMMMMMmK......",
+		"......KmmmmmmmmK......",
+		"......KSsKmmKsSK......",
+		"......KsssmmsssK......",
+		"......KSssssssSK......",
+		"......KbsbbbbsbK......",
+		"......KbbbKKbbbK......",
+		".......KbBBbbbK.......",
+		"........KbbbbK........",
+		"....KMLMMKbbKMMLMK....",
+		"...KMLMmMMKKMMmMLMK...",
+		"..KrrMmMmMmMmMmMmrrK..",
+		"..KrrrMmMmMmMmMmrrRK..",
+		".KrrrrMmMmMmMmMmrrRRK.",
+		".KrrrrrMmMmMmMmrrrRRK.",
+		".KrrrrrrMmMmMmrrrrRRK.",
+	],
+	Generals.Kind.HUNTSMAN: [
+		"......................",
+		"......................",
+		"........KKKKKK........",
+		".......KfFFFFfK.......",
+		".....KKfFFfFFFfK......",
+		"....OxKfFFFFFFfK......",
+		"....OxKfSssssSfK......",
+		"...O.xKfsKssKsfK......",
+		"..KO.xKfssssssfK......",
+		"..KO.xKfsssSssfK......",
+		"..KO.xKfShhhhSfK......",
+		"..KO.xKfShKKhSfK......",
+		"...O.xKfShhhhSfK......",
+		"....Ox.KfShhSfK.......",
+		"....OxKfffKKfffK......",
+		"....KKcffffffffcCK....",
+		"...KCCcccffffcccCCK...",
+		"..KCCccccxccccccccK...",
+		"..KCcccccxccccccccdK..",
+		".KCCccccccxcccccccddK.",
+		".KCcccccccxcccccccddK.",
+		".KCccccccccxccccccddK.",
+	],
+	Generals.Kind.MOUND_BUILDER: [
+		"......................",
+		"......................",
+		"......................",
+		".........KKKK.........",
+		"........KsLssK........",
+		".......KsLsssSK.OO....",
+		"......KssssssSSK.OK...",
+		"......KGsssssSGK.OK...",
+		"......KGsKssKsGK.OK...",
+		"......KgsssSsssK.OK...",
+		"......KSGGssGGSK.OK...",
+		"......KGGGKKGGGK.OK...",
+		"......KgGGGGGGgKKKK...",
+		".......KgGGGGgKKMLK...",
+		"........KgGGgK.KmMK...",
+		"....KwwwwKggKwwKmMK...",
+		"...KWwwwwwKKwwwwKKK...",
+		"..KWwwwwwwwwwwwwwwdK..",
+		"..KWwwwwwwwwwwwwwwdK..",
+		".KWwwwwwwwwwwwwwwwwdK.",
+		".KWwwwwwwwwwwwwwwwwdK.",
+		".KWwwwwwwwwwwwwwwwwdK.",
+	],
+	Generals.Kind.SEER: [
+		"......................",
+		"......................",
+		"..........KKK..xx.....",
+		"........KKgggKxFFx....",
+		".......KcCcCcCcKFx....",
+		"......KCcCcCcCcCKO....",
+		"......KgsKssKsgK.O....",
+		"......KgssssssgK.O....",
+		"......KgSsssssgK.O....",
+		"......KgGGssGGgK.O....",
+		"......KgGGKKGGgK.O....",
+		"......KgGGGGGGgK.O....",
+		".......KgGGGGgK.KOK...",
+		"........KGGGGK.KsOK...",
+		"....KvvKKGGKKvKKsOK...",
+		"...KVVvvvKKvvvVKKOK...",
+		"..KVVvvvvvvvvvvvVKOK..",
+		"..KVVvvvvvxvvvvvvVvK..",
+		"..KVVvvvvvxvvvvvvvVvK.",
+		".KVVvvvvvvxvvvvvvvvVvK",
+		".KVVvvvvvvxvvvvvvvvVvK",
+		".KVVvvvvvvxvvvvvvvvVvK",
+	],
+	Generals.Kind.CAVALRY_MASTER: [
+		"......................",
+		"...........KK.........",
+		"..........KrRK........",
+		"..........KrRrK.......",
+		".........KrRrRK.......",
+		"........KLMKRK........",
+		".......KLMMMmK........",
+		"......KLMMMMMmK.......",
+		"......KmmmmmmmmK......",
+		"......KmSsKsKsmK......",
+		"......KmsssssssK......",
+		"......KmSssSssmK......",
+		"......KmbbbbbbmK......",
+		"......KmbbKKbbmK......",
+		".......KbbbbbbK.......",
+		"....KrrrKbbbbKrrrK....",
+		"...KrRrrKMMMMKrrRrK...",
+		"..KrRrrrKmMmMKrrrRrK..",
+		"..KrRrrrKMmMmKrrrRrK..",
+		".KrRrrrrKmMmMKrrrrRrK.",
+		".KrRrrrrKMmMmKrrrrRrK.",
+		".KrRrrrrKmMmMKrrrrRrK.",
+	],
+	Generals.Kind.RAM_MASTER: [
+		"......................",
+		"......................",
+		"........KKKKKK........",
+		".......KhwwwwhK.......",
+		"......KhwwWWwwhK......",
+		"......KhwWWWWwwhK.....",
+		"......KhwwwwwwwhK.....",
+		"......KhSssssSShK.....",
+		"......KhsKssKsShK.....",
+		"......KhssssssShK.....",
+		"......KhsssSsssSK.....",
+		"......KhSbbbbbShK.....",
+		"......KhbbKKbbbhK.....",
+		".......KhbbbbbhK......",
+		"....KwwwKhbbhKwwwK....",
+		"...KWwwwwwKKwwwwwWK...",
+		"..KWwwFwwwwwwwwFwwwK..",
+		"..KWwwwFwwwwwwFwwwdK..",
+		".KWwwwwwFwwwwFwwwwwdK.",
+		".KWwwwwwwFwwFwwwwwwdK.",
+		".KWwwwwwwwFFwwwwwwwdK.",
+		".KWwwwwwwwFFwwwwwwwdK.",
+	],
+	Generals.Kind.MOTTE_WARDEN: [
+		"......................",
+		"......................",
+		"......KKKKKKKKKK......",
+		"......KLLMMMMMmK......",
+		"......KLMMMMMMmK......",
+		"......KLMMMMMMmK......",
+		"......KKKKKKKKKK......",
+		"......KLMKMMKMmK......",
+		"......KLMMMMMMmK......",
+		"......KLMMKKMMmK......",
+		"......KLMMKKMMmK......",
+		"......KLMMMMMMmK......",
+		".......KmmmmmmK.......",
+		"........KbbbbK........",
+		"....KVVVKKbbKKVVVK....",
+		"...KVvvvvVKKVvvvvVK...",
+		"..KVvvvvvvxxvvvvvvVK..",
+		"..KVvvvvvxxxxvvvvvVK..",
+		".KVVvvvvvvxxvvvvvvvVK.",
+		".KVVvvvvvvxxvvvvvvvVK.",
+		".KVVvvvvvvvvvvvvvvvVK.",
+		".KVVvvvvvvvvvvvvvvvVK.",
+	],
+	Generals.Kind.MERCENARY_KNIGHT: [
+		"......................",
+		"......................",
+		"..........KK..........",
+		".........KLMK.........",
+		"........KLMMmK........",
+		".......KLLMMMmK.......",
+		"......KLMMMMMMmK......",
+		"......KmmmmmmmmK......",
+		"......KmSsKmKsSK......",
+		"......KmsssmsssK......",
+		"......KmSssssSmK......",
+		"......KmBsbbbsBK......",
+		"......KmBBKKBBmK......",
+		".......KmBBBBmK.......",
+		"........KmmmmK........",
+		"....KccKMmmmmMKccK....",
+		"...KCccKMmMmMmKccCK...",
+		"..KCCccKmMmMmMKcccdK..",
+		"..KCcccKMmMmMmKcccdK..",
+		".KCCcccKmMmMmMKccccdK.",
+		".KCccccKMmMmMmKccccdK.",
+		".KCccccKmMmMmMKccccdK.",
+	],
+}
+
 ## Puste miejsce na ekranie wyboru władcy: szara sylwetka głowy i ramion.
 const LOCKED_PATTERN: Array[String] = [
 	"......................",
@@ -67,6 +284,8 @@ const LOCKED_PATTERN: Array[String] = [
 	"..xxxxxxxxxxxxxxxxxx..",
 	"..xxxxxxxxxxxxxxxxxx..",
 ]
+## Klucz portretu generała w cache (id władców to słowa, więc się nie pokrywają).
+const GENERAL_KEY := "_general_%d"
 ## Klucz pustego miejsca w cache (żaden władca nie ma takiego id).
 const LOCKED_KEY := "_locked"
 
@@ -77,6 +296,13 @@ static var _cache: Dictionary[String, ImageTexture] = {}
 static func ruler_image(ruler_id: String) -> Image:
 	var rows: Array = PATTERNS.get(ruler_id, PATTERNS[Rulers.DEFAULT])
 	return _circle(rows, LEGEND, Palette.WATER[1], Palette.THATCH[1])
+
+
+## Portret generała `kind`: srebrny pierścień, tło według głównej specjalizacji. Nieznany rodzaj: Wódz.
+static func general_image(kind: int) -> Image:
+	var k := kind if GENERAL_PATTERNS.has(kind) else Generals.Kind.CHIEF
+	var back := Palette.GENERAL_BACKS[Generals.specs(k)[0]]
+	return _circle(GENERAL_PATTERNS[k], GENERAL_LEGEND, back, Palette.GENERAL_RING)
 
 
 ## Szare puste miejsce na władcę (bez złotego pierścienia).
@@ -115,3 +341,10 @@ static func locked_texture() -> ImageTexture:
 	if not _cache.has(LOCKED_KEY):
 		_cache[LOCKED_KEY] = ImageTexture.create_from_image(locked_image())
 	return _cache[LOCKED_KEY]
+
+
+static func general_texture(kind: int) -> ImageTexture:
+	var key := GENERAL_KEY % kind
+	if not _cache.has(key):
+		_cache[key] = ImageTexture.create_from_image(general_image(kind))
+	return _cache[key]

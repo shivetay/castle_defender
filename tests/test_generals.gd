@@ -1,6 +1,7 @@
 extends TestCase
 ## Generałowie (#31): rekrutacja za złoto w Dworze, poziomy 1–3 z doświadczenia i złota, perk
 ## dodatkowy na poziomie 3, zapis oraz generał w bitwie (perki na całą stronę) z determinizmem.
+## Imię, specjalizacja i portret każdego rodzaju (#595).
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
@@ -131,7 +132,7 @@ func test_save_round_trip_and_bad_entries() -> bool:
 	assert_eq(back.load_data(JSON.parse_string(JSON.stringify(gs.save_data())) as Dictionary), 0, "nic nie pominięto")
 	assert_eq(back.save_data(), gs.save_data(), "ten sam stan po JSON")
 	assert_eq(back.attack_kind, G.HUNTSMAN, "generał ataku")
-	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": 7}, "x",
+	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": 9}, "x",
 			{"kind": 2, "level": 2, "perk": 1}], "attack": 1}
 	assert_eq(back.load_data(raw), 3, "powtórzony, nieznany i zły wpis pominięte")
 	assert_eq(back.get_general(G.CHIEF).level, Generals.MAX_LEVEL, "poziom przycięty do MVP")
@@ -213,6 +214,32 @@ func test_chief_boosts_whole_side() -> bool:
 	return true
 
 
+## Wieszcz (#599): +15 morale całej strony na start, poległy zabiera 80% zwykłej straty morale (co najmniej 1),
+## a ten sam seed z Wieszczem daje ten sam przebieg (inny niż bez niego).
+func test_seer_morale_and_determinism() -> bool:
+	var b := _battle([[U.AXE_WARRIOR, 4], [U.ARCHER, 2]], [[U.AXE_WARRIOR, 1]])
+	var plain_loss := b.loss_morale(SIDE.ATTACKER, 1)
+	b.set_general(SIDE.ATTACKER, _general(G.SEER))
+	assert_eq(b.squad_morale(SIDE.ATTACKER, 1), BattleConfig.MORALE_START + Generals.SEER_MORALE, "oddział 1: +15 morale")
+	assert_eq(b.squad_morale(SIDE.ATTACKER, 2), BattleConfig.MORALE_START + Generals.SEER_MORALE, "oddział 2: +15 morale")
+	assert_eq(b.squad_morale(SIDE.DEFENDER, 1), BattleConfig.MORALE_START, "wróg bez premii")
+	assert_eq(b.loss_morale(SIDE.ATTACKER, 1), maxi(1, plain_loss * Generals.SEER_MORALE_LOSS_PERCENT / 100),
+			"strata morale 80%")
+	var army := [[U.AXE_WARRIOR, 6], [U.ARCHER, 3]]
+	var crew := [[U.AXE_WARRIOR, 5]]
+	var plain := _battle(army, crew, 11)
+	var led := _battle(army, crew, 11)
+	var again := _battle(army, crew, 11)
+	led.set_general(SIDE.ATTACKER, _general(G.SEER))
+	again.set_general(SIDE.ATTACKER, _general(G.SEER))
+	plain.run()
+	led.run()
+	again.run()
+	assert_true(plain.checksum() != led.checksum(), "inny przebieg z Wieszczem")
+	assert_eq(again.checksum(), led.checksum(), "ten sam seed i Wieszcz: ten sam przebieg")
+	return true
+
+
 func test_extra_perks() -> bool:
 	assert_true(not _general(G.CHIEF, 2, P.FAST_MARCH).has_perk(P.FAST_MARCH), "perk działa od poziomu 3")
 	# Szybki marsz: +1 szybkości całej armii
@@ -278,17 +305,47 @@ func test_commander_choice_skips_attack_general() -> bool:
 	gs.recruit(G.CHIEF, 0, e)
 	gs.recruit(G.HUNTSMAN, 0, e)
 	gs.set_attack(G.HUNTSMAN)
-	assert_eq(DefensePanel.next_commander(plan, gs), "Komendant: Wódz drużyny, poz. 1", "Wódz")
+	assert_eq(DefensePanel.next_commander(plan, gs), "Komendant: Aren, Wódz drużyny, poz. 1", "Wódz z imieniem (#595)")
 	assert_eq(DefensePanel.next_commander(plan, gs), "Komendant: brak", "Łowczy dowodzi atakiem, więc znów brak")
-	assert_eq(DefensePanel.commander_label(plan, gs), DefensePanel.COMMANDER_LABEL, "przycisk bez komendanta")
 	var view := Vector2(320, 180)
 	var b := Hud.content_bounds(view, Rect2())
-	assert_eq(DefensePanel.target_at(AttackPanel.general_rect(b.x).get_center(), view, b.x, b.y, 3, 0),
-			DefensePanel.Target.COMMANDER, "przycisk komendanta w lewym górnym rogu")
+	assert_eq(DefensePanel.target_at(AttackPanel.portrait_rect(b.x).get_center(), view, b.x, b.y, 3, 0),
+			DefensePanel.Target.COMMANDER, "okrąg komendanta w lewym górnym rogu (#597)")
 	assert_eq(AttackPanel.target_at(AttackPanel.portrait_rect(b.x).get_center(), view, b.x, b.y, 3),
-			AttackPanel.Target.GENERAL, "karta generała ataku")
-	for label: String in [DefensePanel.COMMANDER_LABEL] + Generals.SHORT_NAMES:
-		assert_true(PixelFont.text_width(label) <= Hud.BUTTON_SIZE.x - 2, "„%s” mieści się na przycisku" % label)
+			AttackPanel.Target.GENERAL, "okrąg generała ataku")
+	return true
+
+
+## Karta komendanta na ekranie Obrona (#597): okrąg otwiera dymek premii, Zmień przełącza komendanta i zostawia
+## dymek otwarty, Zasięg stoi pod kartą, a dymek mieści się na ekranie.
+func test_defense_commander_card_and_bubble() -> bool:
+	var gs := Generals.new()
+	var e := _rich()
+	gs.recruit(G.MOUND_BUILDER, 0, e)
+	var plan := DefensePlan.new()
+	var panel := DefensePanel.new()
+	panel.plan = plan
+	panel.generals = gs
+	assert_eq(GeneralCard.lines(gs, DefensePanel.commander_of(plan), DefensePanel.NO_COMMANDER),
+			[DefensePanel.NO_COMMANDER] as Array[String], "bez komendanta")
+	panel.activate(DefensePanel.Target.COMMANDER)
+	assert_true(panel.bubble, "okrąg otwiera dymek")
+	panel.activate(DefensePanel.Target.CHANGE)
+	assert_eq(plan.commander, G.MOUND_BUILDER, "Zmień wybiera komendanta")
+	assert_true(panel.bubble, "dymek zostaje otwarty")
+	assert_eq(GeneralCard.lines(gs, plan.commander, DefensePanel.NO_COMMANDER)[0], "Cael, Budowniczy kopców, poz. 1",
+			"premie komendanta")
+	panel.free()
+	var view := Vector2(320, 180)
+	var b := Hud.content_bounds(view, Rect2())
+	var card := AttackPanel.card_rect(b.x)
+	var reach := DefensePanel.reach_rect(b.x)
+	assert_true(reach.position.y >= card.end.y, "Zasięg pod kartą")
+	assert_eq(DefensePanel.target_at(DefensePanel.strength_pos(b.x) + Vector2(2, 2), view, b.x, b.y, 3, 0),
+			DefensePanel.Target.PANEL, "siła obrony na karcie nic nie robi")
+	var box := DefensePanel.bubble_rect(b.x, plan, gs)
+	assert_true(Rect2(Vector2.ZERO, view).encloses(box), "dymek na ekranie")
+	assert_true(box.end.x < Hud.column_rect(b.y, 0).position.x, "dymek obok kolumny przycisków")
 	return true
 
 
@@ -381,3 +438,196 @@ func test_server_budget_constants_match_game() -> bool:
 	assert_true(sql.contains("private.json_int(e -> 'xp', 0, %d)" % Generals.XP_MAX), "górna granica PD")
 	assert_true(sql.contains("private.json_int(e -> 'perk', 0, %d)" % (Generals.PERK_NAMES.size() - 1)), "perki")
 	return true
+
+
+## Każdy rodzaj ma stałe imię, specjalizację i portret 22×22 (#595, ADR 0055).
+func test_kinds_have_name_spec_and_portrait() -> bool:
+	assert_eq(Generals.GIVEN_NAMES.slice(0, 4), ["Aren", "Borr", "Cael", "Dain"] as Array[String], "imiona z planu")
+	assert_eq(Generals.full_name(G.CHIEF), "Aren, Wódz drużyny", "imię przed funkcją")
+	assert_eq(Generals.specs(G.CHIEF), [Generals.Spec.ATTACK] as Array[int], "Wódz od ataku")
+	assert_eq(Generals.specs(G.HUNTSMAN), [Generals.Spec.ATTACK] as Array[int], "Łowczy od ataku (zwiad w #768)")
+	assert_eq(Generals.specs(G.MOUND_BUILDER), [Generals.Spec.DEFENSE] as Array[int], "Budowniczy od obrony")
+	assert_eq(Generals.spec_label(G.MOUND_BUILDER), "Obrona", "etykieta specjalizacji")
+	for k in Generals.count():
+		assert_true(not Generals.GIVEN_NAMES[k].is_empty(), "imię rodzaju %d" % k)
+		assert_eq(Generals.GIVEN_NAMES.count(Generals.GIVEN_NAMES[k]), 1, "imię %d jest jedno" % k)
+		assert_true(not Generals.specs(k).is_empty(), "specjalizacja rodzaju %d" % k)
+		var img := PortraitArt.general_image(k)
+		assert_eq(img.get_size(), Vector2i(PortraitArt.SIZE, PortraitArt.SIZE), "portret %d ma 22×22" % k)
+		assert_eq(PortraitArt.GENERAL_PATTERNS[k].size(), PortraitArt.SIZE, "wzór %d ma 22 wiersze" % k)
+		for row: String in PortraitArt.GENERAL_PATTERNS[k]:
+			assert_eq(row.length(), PortraitArt.SIZE, "wiersz wzoru %d ma 22 znaki" % k)
+	assert_eq(Generals.label(_general(G.HUNTSMAN, 2)), "Borr, Łowczy, poz. 2", "opis z imieniem")
+	return true
+
+
+## Portret jest deterministyczny, leży w cache, różni się między rodzajami i od portretu władcy.
+func test_general_portrait_is_deterministic_and_cached() -> bool:
+	for k in Generals.count():
+		assert_eq(PortraitArt.general_image(k).get_data(), PortraitArt.general_image(k).get_data(),
+				"ten sam portret %d" % k)
+		assert_true(PortraitArt.general_texture(k) == PortraitArt.general_texture(k), "tekstura %d z cache" % k)
+		assert_true(PortraitArt.general_image(k).get_data() != PortraitArt.ruler_image(Rulers.DEFAULT).get_data(),
+				"portret %d inny niż władcy" % k)
+	assert_true(PortraitArt.general_image(G.CHIEF).get_data() != PortraitArt.general_image(G.HUNTSMAN).get_data(),
+			"Wódz i Łowczy różnią się")
+	assert_true(PortraitArt.general_image(G.CHIEF).get_data() != PortraitArt.general_image(G.MOUND_BUILDER).get_data(),
+			"Wódz i Budowniczy różnią się")
+	return true
+
+
+## Portret bierze kolory tylko z Palette: legenda, tło specjalizacji, pierścień i obrys.
+func test_general_portrait_uses_palette_only() -> bool:
+	var allowed: Array[Color] = [Palette.WOOD[0], Palette.GENERAL_RING]
+	allowed.append_array(Palette.GENERAL_BACKS)
+	for c: Color in PortraitArt.GENERAL_LEGEND.values():
+		allowed.append(c)
+	for k in Generals.count():
+		var img := PortraitArt.general_image(k)
+		for y in PortraitArt.SIZE:
+			for x in PortraitArt.SIZE:
+				var c := img.get_pixel(x, y)
+				if c.a == 0.0:
+					continue
+				assert_true(allowed.has(c), "kolor %s portretu %d (%d,%d) z palety" % [c.to_html(), k, x, y])
+	assert_eq(PortraitArt.general_image(G.CHIEF).get_pixel(4, 5),
+			Palette.GENERAL_BACKS[Generals.Spec.ATTACK], "tło ataku")
+	assert_eq(PortraitArt.general_image(G.MOUND_BUILDER).get_pixel(4, 5),
+			Palette.GENERAL_BACKS[Generals.Spec.DEFENSE], "tło obrony")
+	return true
+
+
+## Panel Generałowie: wiersz z imieniem, specjalizacją niezwerbowanego i portretem obok tekstu.
+func test_panel_rows_show_name_and_spec() -> bool:
+	var gs := Generals.new()
+	assert_eq(GeneralsPanel.row_title(gs, G.CHIEF), "Aren, Wódz drużyny", "imię w wierszu")
+	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER), "Specjalizacja: obrona", "specjalizacja")
+	gs.roster.append(_general(G.CHIEF))
+	gs.set_attack(G.CHIEF)
+	assert_eq(GeneralsPanel.row_title(gs, G.CHIEF), "Aren, Wódz drużyny (atak)", "dowodzi atakiem")
+	var view := Vector2(320, 180)
+	for k in Generals.count():
+		var portrait := GeneralsPanel.portrait_rect(k)
+		assert_eq(portrait.size, Vector2(PortraitArt.SIZE, PortraitArt.SIZE), "portret 1×")
+		assert_true(portrait.end.x < GeneralsPanel.text_left(), "tekst za portretem")
+		assert_true(portrait.end.y <= GeneralsPanel.ROW_Y + (k + 1) * GeneralsPanel.ROW_H, "portret w wierszu")
+		assert_true(not portrait.intersects(GeneralsPanel.row_button(view, k)), "portret nie pod przyciskiem")
+	return true
+
+
+## Panel na więcej rodzajów (#598): zakładki osiągniętych epok I, II, III…, otwarta zakładka epoki zamku,
+## a 4 wiersze (3 zwykłych i 1 ze sklepu) mieszczą się nad Zamknij w 320×180 dla epok I i III.
+func test_panel_tabs_fit_for_ages_i_and_iii() -> bool:
+	var view := Vector2(320, 180)
+	var gs := Generals.new()
+	for castle_age: int in [0, 2]:
+		var tabs := GeneralsPanel.tab_rects(view, castle_age)
+		assert_eq(tabs.size(), castle_age + 1, "zakładki epok do %d" % castle_age)
+		var p := GeneralsPanel.new()
+		p.open(gs, castle_age)
+		assert_eq(p.tab, GeneralsPanel.start_tab(castle_age), "otwiera się epoka zamku z generałami")
+		assert_true(not Generals.kinds_in_age(p.tab).is_empty(), "zakładka startowa nie jest pusta")
+		assert_true(PixelFont.text_width(GeneralsPanel.EMPTY_TAB) <= int(view.x) - 2 * GeneralsPanel.LEFT,
+				"napis pustej zakładki mieści się")
+		for a in tabs.size():
+			assert_true(tabs[a].size.x >= 12 and tabs[a].size.y >= 12, "zakładka %d co najmniej 12×12" % a)
+			assert_true(tabs[a].position.x >= Hud.CORNER_INSET and tabs[a].end.x <= view.x - Hud.CORNER_INSET,
+					"zakładka %d z dala od krawędzi" % a)
+			assert_true(tabs[a].position.y >= 32, "zakładka %d pod tytułem" % a)
+			assert_eq(p.target_at(tabs[a].get_center(), view), GeneralsPanel.Target.TAB + a, "dotyk zakładki %d" % a)
+			if a > 0:
+				assert_true(not tabs[a].intersects(tabs[a - 1]), "zakładki obok siebie")
+		p.activate(GeneralsPanel.Target.TAB)
+		assert_eq(p.tab, 0, "zakładka I")
+		p.free()
+	var close := GeneralsPanel.close_rect(view)
+	var bottom := Hud.backdrop_rect(view)
+	for i in 4:
+		var row := Rect2(Vector2(GeneralsPanel.LEFT, GeneralsPanel.ROW_Y + i * GeneralsPanel.ROW_H),
+				Vector2(view.x - 2 * GeneralsPanel.LEFT, GeneralsPanel.ROW_H))
+		var button := GeneralsPanel.row_button(view, i)
+		var portrait := GeneralsPanel.portrait_rect(i)
+		assert_true(row.encloses(button) and row.encloses(portrait), "wiersz %d mieści portret i przycisk" % i)
+		assert_true(row.position.y >= GeneralsPanel.TAB_Y + GeneralsPanel.TAB_H, "wiersz %d pod zakładkami" % i)
+		assert_true(bottom.encloses(row), "wiersz %d nad dolnym paskiem" % i)
+		assert_true(not button.intersects(close), "przycisk %d nie na Zamknij" % i)
+		assert_true(button.size.y >= 12, "przycisk %d co najmniej 12 px" % i)
+		assert_true(button.end.x <= view.x - Hud.CORNER_INSET, "przycisk %d z dala od krawędzi" % i)
+		var text := Rect2(Vector2(GeneralsPanel.text_left(), row.position.y),
+				Vector2(GeneralsPanel.text_w(view), 3 * PixelFont.LINE))
+		assert_true(not text.intersects(button) and not text.intersects(close), "tekst %d obok przycisków" % i)
+		assert_true(text.end.y <= row.end.y, "3 linie w wierszu %d" % i)
+	assert_true(bottom.encloses(close), "Zamknij nad dolnym paskiem")
+	return true
+
+
+## Wiersze zakładki (#598): rodzaje epoki, generał ze sklepu na końcu z przyciskiem Targ, pełny skład
+## daje „Limit 3/3”, a kropka na zakładce znaczy służącego generała z tej epoki.
+func test_panel_rows_shop_and_full_roster() -> bool:
+	assert_eq(Generals.SHOP.size(), Generals.count(), "znacznik sklepu dla każdego rodzaju")
+	assert_eq(Generals.KIND_AGE.size(), Generals.count(), "epoka dla każdego rodzaju")
+	var all: Array[int] = []
+	for a in 6:
+		var kinds := Generals.kinds_in_age(a)
+		assert_true(kinds.size() <= 4, "najwyżej 4 wiersze w epoce %d" % a)
+		var seen_shop := false
+		for k in kinds:
+			assert_eq(Generals.KIND_AGE[k], a, "rodzaj %d w swojej epoce" % k)
+			assert_true(not seen_shop or Generals.is_shop(k), "generał ze sklepu na końcu")
+			seen_shop = seen_shop or Generals.is_shop(k)
+		all.append_array(kinds)
+	assert_eq(all.size(), Generals.count(), "każdy rodzaj w jednej zakładce")
+	assert_eq(Generals.MESSAGES.size(), Generals.Result.size(), "komunikat dla każdego wyniku")
+	assert_eq(GeneralsPanel.button_label(null, true, 0), GeneralsPanel.SHOP_LABEL, "ze sklepu: Targ")
+	assert_eq(GeneralsPanel.button_label(null, true, Generals.MAX), GeneralsPanel.SHOP_LABEL, "Targ także przy 3/3")
+	assert_eq(GeneralsPanel.button_label(null, false, Generals.MAX), "Limit 3/3", "pełny skład")
+	assert_eq(GeneralsPanel.button_label(null, false, 1), "Werbuj %d Zł" % Generals.RECRUIT_GOLD, "werbunek")
+	var gs := Generals.new()
+	assert_true(not GeneralsPanel.tab_has_general(gs, 0), "bez generałów bez kropki")
+	for k in 3:
+		gs.roster.append(_general(k))
+	assert_true(GeneralsPanel.tab_has_general(gs, 0), "kropka w epoce I")
+	assert_true(not GeneralsPanel.tab_has_general(gs, 1), "bez kropki w epoce II")
+	assert_eq(GeneralsPanel.row_label(gs, G.CHIEF), GeneralsPanel.TRAIN_LABEL, "zwerbowany: Wyszkol")
+	for k in Generals.count():
+		assert_true(PixelFont.text_width(GeneralsPanel.row_label(gs, k)) <= int(GeneralsPanel.BUTTON_SIZE.x) - 4,
+				"napis przycisku %d mieści się" % k)
+	assert_true(PixelFont.text_width("Limit 3/3") <= int(GeneralsPanel.BUTTON_SIZE.x) - 4, "Limit mieści się")
+	return true
+
+
+## Katalog generałów na serwerze (#596) zgodny z grą: rodzaj → epoka i sklep (KIND_AGE, SHOP), perk → epoka
+## (PERK_AGE), a Edge Functions mają zakres Generals.count() - 1.
+func test_generals_catalog_matches_server() -> bool:
+	var sql := _latest_migration_with("function private.generals_catalog()")
+	assert_true(not sql.is_empty(), "migracja katalogu")
+	var kinds: Array[String] = []
+	for k in Generals.count():
+		kinds.append("(%d, %d, %s)" % [k, Generals.KIND_AGE[k], "true" if Generals.SHOP[k] else "false"])
+	assert_true(sql.contains("  values %s\n" % ", ".join(kinds)), "katalog rodzajów: %s" % ", ".join(kinds))
+	var perks: Array[String] = []
+	for p in Generals.PERK_AGE.size():
+		perks.append("(%d, %d)" % [p, Generals.PERK_AGE[p]])
+	var perk_sql := _latest_migration_with("function private.general_perks_catalog()")
+	assert_true(perk_sql.contains("  values %s\n" % ", ".join(perks)), "katalog perków: %s" % ", ".join(perks))
+	assert_eq(Generals.PERK_AGE.size(), Generals.PERK_NAMES.size(), "epoka dla każdego perka")
+	var ts := FileAccess.get_file_as_string("res://supabase/functions/_shared/generals.ts")
+	assert_true(ts.contains("export const MAX_GENERAL = %d;" % (Generals.count() - 1)), "MAX_GENERAL w Edge Functions")
+	for f: String in ["launch_attack", "start_attack"]:
+		var src := FileAccess.get_file_as_string("res://supabase/functions/%s/index.ts" % f)
+		assert_true(src.contains("from \"../_shared/generals.ts\""), "%s bierze MAX_GENERAL ze wspólnego pliku" % f)
+		assert_true(not src.contains("const MAX_GENERAL"), "%s bez własnej stałej" % f)
+	return true
+
+
+## Treść najnowszej migracji (po nazwie pliku), która zawiera `needle`.
+func _latest_migration_with(needle: String) -> String:
+	var files := Array(DirAccess.get_files_at("res://supabase/migrations"))
+	files.sort()
+	files.reverse()
+	for f: String in files:
+		if f.ends_with(".sql"):
+			var text := FileAccess.get_file_as_string("res://supabase/migrations/" + f)
+			if text.contains(needle):
+				return text
+	return ""

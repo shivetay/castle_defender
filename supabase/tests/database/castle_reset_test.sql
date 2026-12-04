@@ -110,7 +110,7 @@ select is((select count(*)::int from public.castles where player_id = '00000000-
 select is(private.ruler_gold_left('00000000-0000-0000-0000-0000000560a1', '{}', 0), 175::bigint,
   'po resecie łup sprzed resetu nie pokrywa złota');
 select is(private.checked_generals('00000000-0000-0000-0000-0000000560a1',
-    '{"roster": [{"kind": 0, "level": 2, "xp": 0, "perk": -1}]}') -> 'roster' -> 0 -> 'level',
+    '{"roster": [{"kind": 0, "level": 2, "xp": 0, "perk": -1}]}', 0) -> 'roster' -> 0 -> 'level',
   '2'::jsonb, 'po resecie generał poziomu 2 z samego startu i fal');
 
 -- nowy zamek: ten sam seed, czas od resetu

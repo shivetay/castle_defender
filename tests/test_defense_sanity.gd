@@ -45,8 +45,9 @@ func test_server_constants_match_game() -> bool:
 	var priorities := DefensePlan.TOWER_PRIORITY_NAMES.size()
 	assert_true(sql.contains("TOWER_PRIORITIES = %d" % priorities), "priorytety wież w komentarzu")
 	assert_true(sql.contains("'tower_priority', 0, %d)" % (priorities - 1)), "priorytety w funkcji")
-	assert_true(sql.contains("GENERALS = %d" % Generals.count()), "generałowie w komentarzu")
-	assert_true(sql.contains("'commander', -1, %d)" % (Generals.count() - 1)), "komendant w funkcji")
+	# komendant: zakres z katalogu generałów (#596, test_generals_catalog_matches_server)
+	var catalog := FileAccess.get_file_as_string("res://supabase/migrations/20261207100000_generals_catalog.sql")
+	assert_true(catalog.contains("'commander', -1, private.general_max())"), "komendant z katalogu")
 	assert_true(sql.contains("errcode = 'PT422'"), "odrzut kodem HTTP 422")
 	assert_eq(CastleSync.REJECTED_HTTP, 422, "klient rozpoznaje odrzut")
 	return true

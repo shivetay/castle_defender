@@ -261,6 +261,8 @@ var _finish_result: BattleResult
 var _finish_fallen := 0
 ## Ranni, którzy wrócili po ataku na gracza (#108); po wznowieniu wyniku z pliku 0 (bez linii w oknie).
 var _finish_healed := 0
+## Generał ataku z bitwy (#597) do portretu w oknie wyniku po odpowiedzi serwera; -1 po wznowieniu z pliku.
+var _finish_general := -1
 var _finish_tries := 0
 ## Wynik ataku na gracza czekający na serwer, także po zamknięciu gry (#99, `PendingFinish`).
 var _pending := PendingFinish.new()
@@ -537,6 +539,7 @@ func _ready() -> void:
 	generals_panel.recruit_requested.connect(_on_general_recruit)
 	generals_panel.promote_requested.connect(_on_general_promote)
 	generals_panel.perk_requested.connect(_on_general_perk)
+	generals_panel.shop_requested.connect(_on_shop_pressed)
 	stats_panel = StatsPanel.new()
 	stats_panel.visible = false
 	layer.add_child(stats_panel)
@@ -1518,6 +1521,7 @@ func _on_siege_confirmed() -> void:
 	battle_view.states_changed.connect(_on_battle_states)
 	add_child(battle_view)
 	hud.battle = true
+	hud.battle_general = Hud.general_kind_of(b, Battle.Side.DEFENDER)  # komendant gracza (#597)
 	hud.speed_label = speed_label(battle_view.speed)
 	camera.look_at_world(Vector2(grid.buildings[grid.keep_id()].get_center() * TerrainMap.CELL))
 	hud.message = "Fala %d/%d: %d wrogów idzie na donżon" % [_battle_wave + 1, PveWaves.COUNT, PveWaves.size(_battle_wave)]
@@ -1658,6 +1662,7 @@ func _update_battle() -> void:
 	battle_view = null
 	_on_battle_states({})  # po bitwie zamek znów jest cały
 	hud.battle = false
+	hud.battle_general = -1
 	_battle_wave = -1
 	_save()
 	queue_redraw()
@@ -1986,6 +1991,7 @@ func _resume_finish() -> void:
 	_finish_body = _pending.body
 	_finish_fallen = _pending.fallen
 	_finish_healed = 0
+	_finish_general = -1
 	_finish_tries = 0
 	_finish_resumed = true
 	_send_finish()
@@ -2326,6 +2332,7 @@ func _begin_battle(b: Battle) -> void:
 	battle_view.states_changed.connect(_on_battle_states)
 	add_child(battle_view)
 	hud.battle = true
+	hud.battle_general = Hud.general_kind_of(b, Battle.Side.ATTACKER)  # generał ataku gracza (#597)
 	hud.speed_label = speed_label(battle_view.speed)
 	hud.message = "Atak: %d oddziały ruszają" % army.size() if army.size() > 1 else "Atak: oddział rusza"
 	_save()
@@ -2417,13 +2424,15 @@ func _finish_attack(b: Battle) -> void:
 	battle_view = null
 	_on_battle_states({})  # po bitwie zamek znów jest cały
 	hud.battle = false
+	hud.battle_general = -1
 	_attacking = false
 	_close_attack()
 	# wynik jest w oknie, więc pasek komunikatu go nie powtarza (review #194)
 	hud.message = ""
 	hud.overlay = true
 	SoundFx.notify()
-	result_panel.show_result(result, got, fallen, unlock, _attack_scout_note, _healed)
+	result_panel.show_result(result, got, fallen, unlock, _attack_scout_note, _healed,
+			Hud.general_kind_of(b, Battle.Side.ATTACKER))
 	_save()
 
 
@@ -2486,6 +2495,7 @@ func _finish_player_attack(b: Battle) -> void:
 	_finish_body = _player.finish_request(b, _finish_result, _quick)
 	_finish_fallen = _apply_losses(_player.server_losses, _player.attack_id, alive)
 	_finish_healed = _healed
+	_finish_general = Hud.general_kind_of(b, Battle.Side.ATTACKER)
 	_finish_tries = 0
 	_finish_resumed = false
 	# wynik czeka w pliku, dopóki serwer nie odpowie: zamknięcie gry go nie gubi (#99)
@@ -2501,6 +2511,7 @@ func _finish_player_attack(b: Battle) -> void:
 	battle_view = null
 	_on_battle_states({})
 	hud.battle = false
+	hud.battle_general = -1
 	_attacking = false
 	_close_attack()
 	_player = null
@@ -2574,7 +2585,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	hud.message = ""
 	hud.overlay = true
 	SoundFx.notify()
-	result_panel.show_result(r, got, _finish_fallen, note, _attack_scout_note, _finish_healed)
+	result_panel.show_result(r, got, _finish_fallen, note, _attack_scout_note, _finish_healed, _finish_general)
 	_save()
 	if error.is_empty() and status == AttackFinish.FINISHED:
 		net.flush()  # zapis od razu: odpowiedź serwera przynosi łup (#274)
@@ -3125,6 +3136,8 @@ func _on_replay_loaded(data: Dictionary, error: String) -> void:
 	add_child(battle_view)
 	hud.overlay = false
 	hud.battle = true
+	# komendant gracza z kopii zamku w chwili ataku (#597)
+	hud.battle_general = Hud.general_kind_of(battle_view.battle, Battle.Side.DEFENDER)
 	hud.speed_label = speed_label(battle_view.speed)
 	hud.message = "Powtórka: atak na twój zamek"
 	queue_redraw()
@@ -3141,11 +3154,12 @@ func _finish_replay(b: Battle) -> void:
 	_on_battle_states({})
 	planner.visible = false
 	hud.battle = false
+	hud.battle_general = -1
 	camera.look_at_world(Vector2(DefensePlan.keep_center(grid) * TerrainMap.CELL))
 	var note := "" if replay_matches(BattleResult.of(b), r.result) else REPLAY_MISMATCH
 	hud.message = ""
 	hud.overlay = true
-	result_panel.show_defense(r.result, r.loot, note)
+	result_panel.show_defense(r.result, r.loot, note, Hud.general_kind_of(b, Battle.Side.DEFENDER))
 	queue_redraw()
 
 
@@ -3295,19 +3309,19 @@ func _refresh_stats() -> void:
 func _on_general_recruit(kind: int) -> void:
 	_tick()
 	var r := generals.recruit(kind, grid.age(), economy, grid.manor_level() >= 1)
-	_general_done(r, "Do służby: %s" % Generals.NAMES[kind])
+	_general_done(r, "Do służby: %s" % Generals.full_name(kind))
 
 
 func _on_general_promote(kind: int) -> void:
 	_tick()
 	var r := generals.promote(kind, economy)
 	var g := generals.get_general(kind)
-	_general_done(r, "%s wyszkolony: poziom %d" % [Generals.NAMES[kind], g.level if g != null else 1])
+	_general_done(r, "%s wyszkolony: poziom %d" % [Generals.full_name(kind), g.level if g != null else 1])
 
 
 func _on_general_perk(kind: int, perk: int) -> void:
 	var r := generals.choose_perk(kind, perk, grid.age())
-	_general_done(r, "%s: %s" % [Generals.NAMES[kind] if kind >= 0 else "", Generals.PERK_NAMES[perk]])
+	_general_done(r, "%s: %s" % [Generals.full_name(kind) if kind >= 0 else "", Generals.PERK_NAMES[perk]])
 
 
 func _general_done(result: int, ok_message: String) -> void:
@@ -3801,6 +3815,8 @@ func _on_shop_pressed() -> void:
 	hud.hide_card()
 	_cursor = Rect2i()
 	hud.overlay = true
+	shop_panel.generals = generals
+	shop_panel.castle_age = grid.age()
 	shop_panel.open(economy, queue)
 	if net == null or not net.load_shop():
 		shop_panel.show_offline()
@@ -3811,7 +3827,20 @@ func _on_shop_pressed() -> void:
 
 
 ## Odbierz w sklepie: nagrodę daje dopiero serwer (`shop_claim`).
+## Generał ze sklepu (#599): miejsce i złoto według telefonu przed zakupem, a zamek zapisuje się przed odbiorem,
+## bo serwer sprawdza złoto w ostatnim zapisie.
 func _on_shop_claim(offer_id: int) -> void:
+	var o := ShopPanel.find_offer(shop_panel.groups, offer_id)
+	if o != null and o.kind == ShopNet.Kind.GENERAL:
+		_tick()
+		var problem := generals.buy_problem(o.general, o.price_gold, economy)
+		if problem != Generals.Result.OK:
+			shop_panel.claim_failed(str({Generals.Result.TAKEN: "already_owned", Generals.Result.FULL: "roster_full"}.get(
+					problem, "no_gold")))
+			return
+		_save()
+		if net != null:
+			net.flush()
 	if net == null or not net.claim_offer(offer_id):
 		shop_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
@@ -3827,7 +3856,12 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 		return
 	_tick()
 	shop_panel.claim_done(claim, _now_ms())
-	if int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.BUILD:
+	if int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.GENERAL:
+		# generał ze sklepu (#599): gra dopisuje go i zdejmuje złoto, a zapis zamku przechodzi dzięki odbiorowi
+		var kind := int(claim.get("general", -1))
+		generals.add_bought(kind, int(claim.get("price_gold", 0)), economy)
+		hud.message = ShopNet.reward_text(claim)
+	elif int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.BUILD:
 		queue.speed_up(int(claim.get("build_minutes", 0)) * 60000, _now_ms())
 		hud.message = "Sklep: " + ShopNet.reward_text(claim)
 		_tick()  # ukończenie budowy nadpisuje komunikat

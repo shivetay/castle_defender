@@ -1,6 +1,7 @@
 extends TestCase
-## Plan ataku w ramkach epoki (#673): karta generała w lewym górnym rogu z pustą ramką portretu i czterema
-## liniami, Atakuj odsunięty od przycisków rozkazu, a kafelek oddziału ma znacznik stanu rozkazu.
+## Plan ataku w ramkach epoki (#673): medalion generała w lewym górnym rogu (okrąg z plakietką imienia, #597)
+## i trzy linie obok na półprzezroczystym pasku, dymek premii z przyciskiem Zmień, Atakuj odsunięty od przycisków rozkazu, a kafelek
+## oddziału ma znacznik stanu rozkazu.
 
 const U := UnitTypes.Unit
 const M := AttackPlan.Manoeuvre
@@ -10,27 +11,83 @@ const VIEW := Vector2(320, 180)
 func test_card_holds_portrait_and_lines() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	var card := AttackPanel.card_rect(b.x)
-	var inner := card.grow(-PixelUi.PANEL_BORDER)
 	assert_true(card.position.y >= Hud.BAR_H, "karta pod górnym paskiem")
 	assert_true(card.end.x < Hud.column_rect(b.y, 0).position.x, "karta obok kolumny przycisków")
 	assert_true(card.end.y < AttackPanel.panel_rect(VIEW, b.x, b.y).position.y, "karta nad dolnym panelem")
-	assert_true(inner.encloses(AttackPanel.portrait_rect(b.x)), "portret w ramce karty")
-	for i in 4:
+	var slot := AttackPanel.portrait_rect(b.x)
+	assert_true(card.encloses(slot), "medalion w karcie")
+	for i in 3:
 		var line := Rect2(AttackPanel.card_line(b.x, i), Vector2(AttackPanel.card_text_w(b.x), PixelFont.LINE))
-		assert_true(inner.encloses(line), "linia %d w ramce karty" % i)
-		assert_true(not line.intersects(AttackPanel.portrait_rect(b.x)), "linia %d obok portretu" % i)
-	assert_eq(AttackPanel.target_at(AttackPanel.portrait_rect(b.x).get_center(), VIEW, b.x, b.y, 2),
-			AttackPanel.Target.GENERAL, "dotknięcie karty wybiera generała")
+		assert_true(card.encloses(line), "linia %d w karcie" % i)
+		assert_true(not line.intersects(slot), "linia %d obok medalionu" % i)
+	var medal := GeneralCard.medal_rect(slot)
+	var circle := Rect2(GeneralCard.circle_pos(medal), Vector2(GeneralCard.CIRCLE, GeneralCard.CIRCLE))
+	var plate := GeneralCard.plate_rect(medal)
+	assert_true(slot.encloses(medal), "medalion w miejscu portretu")
+	assert_true(medal.encloses(circle) and medal.encloses(plate), "okrąg i plakietka w medalionie")
+	assert_true(plate.intersects(circle), "plakietka na dolnym brzegu okręgu")
+	assert_true(plate.end.y > circle.end.y, "plakietka wystaje pod okrąg")
+	for name: String in Generals.GIVEN_NAMES + [GeneralCard.NONE_NAME]:
+		assert_true(PixelFont.text_width(name) <= int(plate.size.x) - 2, "„%s” mieści się na plakietce" % name)
+	assert_true(slot.size.x >= 12 and slot.size.y >= 12, "cel dotyku co najmniej 12×12")
+	assert_eq(AttackPanel.target_at(slot.get_center(), VIEW, b.x, b.y, 2),
+			AttackPanel.Target.GENERAL, "dotknięcie medalionu otwiera dymek")
+	assert_eq(AttackPanel.target_at(AttackPanel.card_line(b.x, 0) + Vector2(2, 2), VIEW, b.x, b.y, 2),
+			AttackPanel.Target.PANEL, "reszta karty nic nie robi i nie idzie do mapy")
+	return true
+
+
+## Dymek premii (#597): linie generała, „Atak bez generała” albo prośba o werbunek; mieści się na ekranie,
+## a Zmień przełącza generała ataku i zostawia dymek otwarty.
+func test_bubble_shows_bonuses_and_changes_general() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var gs := Generals.new()
+	assert_eq(GeneralCard.lines(gs, -1, AttackPanel.NO_GENERAL), [GeneralCard.NO_ROSTER] as Array[String], "bez generałów")
+	assert_true(not GeneralCard.can_change(gs), "bez generałów bez Zmień")
+	var chief := Generals.General.new()
+	chief.kind = Generals.Kind.CHIEF
+	chief.level = 3
+	chief.perk = Generals.Perk.FAST_MARCH
+	gs.roster.append(chief)
+	assert_eq(GeneralCard.lines(gs, -1, AttackPanel.NO_GENERAL), [AttackPanel.NO_GENERAL] as Array[String], "bez wybranego")
+	var lines := GeneralCard.lines(gs, Generals.Kind.CHIEF, AttackPanel.NO_GENERAL)
+	assert_eq(lines, ["Aren, Wódz drużyny, poz. 3", "Specjalizacja: atak", Generals.MAIN_PERKS[0],
+			"Szybki marsz: Wszyscy +1 szybkości"] as Array[String], "premie generała")
+	var panel := AttackPanel.new()
+	panel.generals = gs
+	panel.activate(AttackPanel.Target.GENERAL)
+	assert_true(panel.bubble, "okrąg otwiera dymek")
+	panel.activate(AttackPanel.Target.CHANGE)
+	assert_eq(gs.attack_kind, Generals.Kind.CHIEF, "Zmień wybiera kolejnego generała")
+	assert_true(panel.bubble, "dymek zostaje otwarty")
+	panel.activate(AttackPanel.Target.CHANGE)
+	assert_eq(gs.attack_kind, -1, "po ostatnim znów bez generała")
+	panel.free()
+	for k in Generals.count():
+		var g := Generals.new()
+		var gen := Generals.General.new()
+		gen.kind = k
+		gen.level = Generals.MAX_LEVEL
+		gen.perk = Generals.Perk.CAREFUL
+		g.roster.append(gen)
+		g.attack_kind = k
+		var box := AttackPanel.bubble_rect(b.x, g)
+		assert_true(Rect2(Vector2.ZERO, VIEW).encloses(box), "dymek %d na ekranie" % k)
+		assert_true(box.end.x < Hud.column_rect(b.y, 0).position.x, "dymek %d obok kolumny przycisków" % k)
+		var change := GeneralCard.change_rect(box)
+		for i in GeneralCard.lines(g, k, AttackPanel.NO_GENERAL).size():
+			var text := GeneralCard.lines(g, k, AttackPanel.NO_GENERAL)[i]
+			assert_true(PixelFont.text_width(text) <= GeneralCard.line_w(), "„%s” mieści się w dymku" % text)
+			var line := Rect2(GeneralCard.line_pos(box, i), Vector2(GeneralCard.line_w(), PixelFont.LINE))
+			assert_true(not line.intersects(change), "linia %d nad przyciskiem Zmień" % i)
+		assert_true(box.grow(-PixelUi.PANEL_BORDER).encloses(change), "Zmień w dymku")
 	return true
 
 
 func test_card_texts_fit() -> bool:
 	var w := AttackPanel.card_text_w(Hud.CORNER_INSET)
-	assert_eq(AttackPanel.card_name(null), AttackPanel.NO_GENERAL, "bez generałów")
-	assert_eq(AttackPanel.card_name(Generals.new()), AttackPanel.NO_GENERAL, "pusty dwór")
-	assert_true(PixelFont.text_width(AttackPanel.NO_GENERAL) <= w, "„Bez generała” mieści się")
-	for name: String in Generals.SHORT_NAMES:
-		assert_true(PixelFont.text_width("%s, poz. 10" % name) <= w, "„%s” mieści się na karcie" % name)
+	assert_eq(GeneralCard.short_name(null, -1), GeneralCard.NONE_NAME, "bez generałów")
+	assert_eq(GeneralCard.short_name(Generals.new(), 0), GeneralCard.NONE_NAME, "pusty dwór")
 	for text: String in ["Bez zwiadu", "Zwiad nieudany", "Zwiad 100%", "Zwiad: część"]:
 		assert_true(PixelFont.text_width(text) + AttackPanel.CARD_ICON_W <= w, "„%s” z ikoną mieści się" % text)
 	return true

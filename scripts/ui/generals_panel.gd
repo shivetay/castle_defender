@@ -1,24 +1,38 @@
 class_name GeneralsPanel
 extends Node2D
-## Generałowie (#31) z karty Dworu, na przyciemnionym zamku: po wierszu na każdego z 3 generałów MVP
-## z poziomem, doświadczeniem i perkami. Przycisk wiersza werbuje generała za złoto, szkoli go na kolejny
-## poziom (Wyszkol: zużywa PD i złoto z zamku) albo otwiera wybór perka dodatkowego na poziomie 3. Logikę
+## Generałowie (#31) z karty Dworu, na przyciemnionym zamku. Zakładki osiągniętych epok I, II, III… (#598,
+## ADR 0052), otwiera się zakładka epoki zamku (albo najwyższej niższej, która ma już generałów); kropka na zakładce znaczy, że służy w niej twój generał.
+## W zakładce po wierszu na generała epoki (do 3 zwykłych i 1 ze sklepu na końcu, Generals.kinds_in_age)
+## z portretem, imieniem (#595), poziomem, doświadczeniem i perkami. Niezwerbowany ma przygaszony portret
+## i specjalizację zamiast poziomu. Przycisk wiersza werbuje generała za złoto, szkoli go na kolejny
+## poziom (Wyszkol: zużywa PD i złoto z zamku) albo otwiera wybór perka dodatkowego na poziomie 3.
+## Przy pełnym składzie niezwerbowany ma przygaszone „Limit 3/3” (dotknięcie mówi czemu). Generała ze sklepu
+## (oznaczenie „ze sklepu”) przed kupnem przycisk „Targ” prowadzi do sklepu (#599). Logikę
 ## i komunikaty liczy main.gd (Generals), panel tylko rysuje i oddaje dotyk.
 
 signal closed
 signal recruit_requested(kind: int)
 signal promote_requested(kind: int)
 signal perk_requested(kind: int, perk: int)
+signal shop_requested
 
 enum Screen { LIST, PERKS }
-## Przycisk wiersza (do listy), wybór perka i Zamknij/Wróć.
-enum Target { NONE = -1, ROW = 0, PERK = 100, CLOSE = 200 }
+## Przycisk wiersza (+ rodzaj), wybór perka, Zamknij/Wróć i zakładka epoki (+ epoka).
+enum Target { NONE = -1, ROW = 0, PERK = 100, CLOSE = 200, TAB = 300 }
 
 const TITLE := "Generałowie"
 const PERK_TITLE := "Perk dodatkowy: %s"
-const ROW_Y := 38
-const ROW_H := 32
+## Zakładki epok pod tytułem, wyśrodkowane.
+const TAB_Y := 34
+const TAB_W := 18
+const TAB_H := 12
+const TAB_GAP := 2
+## Wiersze: 4 mieszczą się nad Zamknij (3 zwykłych i 1 ze sklepu).
+const ROW_Y := 50
+const ROW_H := 26
 const LEFT := 16
+## Odstęp tekstu od portretu.
+const PORTRAIT_GAP := 4
 const BUTTON_SIZE := Vector2(76, 14)
 const PERK_SIZE := Vector2(200, 14)
 const GAP := 4
@@ -26,9 +40,15 @@ const CLOSE_LABEL := "Zamknij"
 const BACK_LABEL := "Wróć"
 const DONE_LABEL := "Najwyższy poz."
 const TRAIN_LABEL := "Wyszkol"
+const SHOP_LABEL := "Targ"
+const SHOP_TAG := " (ze sklepu)"
+const FULL_LABEL := "Limit %d/%d"
+const EMPTY_TAB := "Generałowie tej epoki wkrótce"
 
 var generals: Generals
 var age := 0
+## Wybrana zakładka (epoka 0..age).
+var tab := 0
 var screen := Screen.LIST
 ## Generał, któremu gracz wybiera perk (ekran PERKS).
 var perk_kind := -1
@@ -38,6 +58,7 @@ var _pressed: int = Target.NONE
 func open(g: Generals, castle_age: int) -> void:
 	generals = g
 	age = castle_age
+	tab = start_tab(castle_age)
 	screen = Screen.LIST
 	perk_kind = -1
 	visible = true
@@ -55,8 +76,35 @@ static func row_button(view: Vector2, i: int) -> Rect2:
 	return Rect2(Vector2(view.x - LEFT - BUTTON_SIZE.x, ROW_Y + i * ROW_H + 4), BUTTON_SIZE)
 
 
+## Zakładka na start: epoka zamku, a gdy jej generałów jeszcze nie ma, najwyższa niższa z generałami.
+static func start_tab(castle_age: int) -> int:
+	for a in range(maxi(castle_age, 0), -1, -1):
+		if not Generals.kinds_in_age(a).is_empty():
+			return a
+	return 0
+
+
+## Zamknij w prawym dolnym rogu treści, jak na innych ekranach.
 static func close_rect(view: Vector2) -> Rect2:
-	return Rect2(Vector2(floorf((view.x - BUTTON_SIZE.x) / 2.0), ROW_Y + Generals.count() * ROW_H + 2), BUTTON_SIZE)
+	return Hud.right_corner_rect(view, view.x - Hud.CORNER_INSET)
+
+
+## Zakładki epok I … `castle_age`, wyśrodkowane pod tytułem.
+static func tab_rects(view: Vector2, castle_age: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var n := maxi(castle_age, 0) + 1
+	var x0 := floorf((view.x - (n * TAB_W + (n - 1) * TAB_GAP)) / 2.0)
+	for a in n:
+		out.append(Rect2(x0 + a * (TAB_W + TAB_GAP), TAB_Y, TAB_W, TAB_H))
+	return out
+
+
+## Czy w epoce `a` służy choć jeden generał gracza (kropka na zakładce).
+static func tab_has_general(g: Generals, a: int) -> bool:
+	for k in Generals.kinds_in_age(a):
+		if g.has_general(k):
+			return true
+	return false
 
 
 static func perk_rect(view: Vector2, i: int) -> Rect2:
@@ -68,10 +116,39 @@ static func back_rect(view: Vector2, perk_count: int) -> Rect2:
 			BUTTON_SIZE)
 
 
-## Napis przycisku wiersza generała `kind`: Werbuj, Awans, Perk albo pusty (brak akcji).
+## Portret w wierszu `i` po lewej stronie, wyrównany do góry.
+static func portrait_rect(i: int) -> Rect2:
+	return Rect2(Vector2(LEFT, ROW_Y + i * ROW_H), Vector2(PortraitArt.SIZE, PortraitArt.SIZE))
+
+
+## Szerokość tekstu wiersza (od portretu do przycisku).
+static func text_w(view: Vector2) -> int:
+	return int(view.x - LEFT - text_left() - BUTTON_SIZE.x - GAP)
+
+
+## Lewa krawędź tekstu wiersza (za portretem).
+static func text_left() -> int:
+	return LEFT + PortraitArt.SIZE + PORTRAIT_GAP
+
+
+## Pierwsza linia wiersza: imię i funkcja, z dopiskiem przy generale ataku i przy generale ze sklepu.
+static func row_title(g: Generals, kind: int) -> String:
+	return Generals.full_name(kind) + (" (atak)" if g.attack_kind == kind else "") \
+			+ (SHOP_TAG if Generals.is_shop(kind) else "")
+
+
+## Napis przycisku wiersza generała `kind`: Werbuj, Targ, Limit, Wyszkol, Perk albo Najwyższy poz.
 static func row_label(g: Generals, kind: int) -> String:
-	var gen := g.get_general(kind)
+	return button_label(g.get_general(kind), Generals.is_shop(kind), g.roster.size())
+
+
+## Napis przycisku dla generała `gen` (null: niezwerbowany), `shop`: ze sklepu, `roster`: ilu służy.
+static func button_label(gen: Generals.General, shop: bool, roster: int) -> String:
 	if gen == null:
+		if shop:
+			return SHOP_LABEL
+		if roster >= Generals.MAX:
+			return FULL_LABEL % [roster, Generals.MAX]
 		return "Werbuj %d Zł" % Generals.RECRUIT_GOLD
 	if gen.level >= Generals.PERK_LEVEL and gen.perk == Generals.Perk.NONE:
 		return "Wybierz perk"
@@ -80,16 +157,22 @@ static func row_label(g: Generals, kind: int) -> String:
 	return TRAIN_LABEL
 
 
-## Druga linia wiersza: poziom i doświadczenie albo „najlepszy w: …”.
+## Druga linia wiersza: poziom i doświadczenie albo specjalizacja niezwerbowanego.
 static func row_status(g: Generals, kind: int) -> String:
 	var gen := g.get_general(kind)
 	if gen == null:
-		return "Najlepszy w: %s" % Generals.BEST_IN[kind]
+		return "Specjalizacja: %s" % Generals.spec_label(kind).to_lower()
 	if gen.level >= Generals.MAX_LEVEL:
 		return "Poz. %d · PD %d" % [gen.level, gen.xp]
 	var pvp := " z PvP" if gen.level + 1 > Generals.PVE_LEVEL else ""
 	return "Poz. %d · PD %d/%d · %d Zł%s" % [gen.level, gen.xp, Generals.LEVEL_XP[gen.level + 1],
 			Generals.LEVEL_GOLD[gen.level + 1], pvp]
+
+
+## Przycisk wiersza przygaszony: najwyższy poziom albo pełny skład.
+static func row_dimmed(g: Generals, kind: int) -> bool:
+	var label := row_label(g, kind)
+	return label == DONE_LABEL or label.begins_with("Limit")
 
 
 ## Trzecia linia: perk główny i dodatkowy.
@@ -108,9 +191,14 @@ func target_at(p: Vector2, view: Vector2) -> int:
 			if perk_rect(view, i).has_point(p):
 				return Target.PERK + perks[i]
 		return Target.CLOSE if back_rect(view, perks.size()).has_point(p) else Target.NONE
-	for k in Generals.count():
-		if row_button(view, k).has_point(p):
-			return Target.ROW + k
+	var kinds := Generals.kinds_in_age(tab)
+	for i in kinds.size():
+		if row_button(view, i).has_point(p):
+			return Target.ROW + kinds[i]
+	var tabs := tab_rects(view, age)
+	for a in tabs.size():
+		if tabs[a].has_point(p):
+			return Target.TAB + a
 	return Target.CLOSE if close_rect(view).has_point(p) else Target.NONE
 
 
@@ -123,6 +211,10 @@ func activate(t: int) -> void:
 		else:
 			close()
 		return
+	if t >= Target.TAB:
+		tab = t - Target.TAB
+		queue_redraw()
+		return
 	if t >= Target.PERK:
 		perk_requested.emit(perk_kind, t - Target.PERK)
 		screen = Screen.LIST
@@ -130,7 +222,10 @@ func activate(t: int) -> void:
 		return
 	var kind := t - Target.ROW
 	var gen := generals.get_general(kind)
-	if gen == null:
+	if gen == null and Generals.is_shop(kind):
+		visible = false
+		shop_requested.emit()
+	elif gen == null:
 		recruit_requested.emit(kind)
 	elif gen.level >= Generals.PERK_LEVEL and gen.perk == Generals.Perk.NONE:
 		perk_kind = kind
@@ -176,23 +271,35 @@ func _draw() -> void:
 		_draw_perks(view)
 		return
 	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
-	PixelUi.divider(self, floorf(view.x / 2.0), 33)
-	var text_w := int(view.x - LEFT * 2 - BUTTON_SIZE.x - GAP)
-	for k in Generals.count():
-		var y := ROW_Y + k * ROW_H
+	var tabs := tab_rects(view, age)
+	for a in tabs.size():
+		PixelUi.tab(self, tabs[a], BotRoster.age_name(a), PixelUi.theme_age, a == tab, _pressed == Target.TAB + a)
+		if tab_has_general(generals, a):
+			draw_rect(Rect2(tabs[a].end.x - 4, tabs[a].position.y + 2, 2, 2), Palette.VALID)
+	var x := text_left()
+	var w := text_w(view)
+	var kinds := Generals.kinds_in_age(tab)
+	if kinds.is_empty():
+		PixelFont.draw_centered(self, Rect2(0, ROW_Y, view.x, ROW_H), EMPTY_TAB, Palette.THATCH[1])
+	for i in kinds.size():
+		var k := kinds[i]
+		var y := ROW_Y + i * ROW_H
 		var owned := generals.has_general(k)
 		var name_col := Palette.INK if owned else Palette.THATCH[1]
-		var tag := " (atak)" if generals.attack_kind == k else ""
-		PixelFont.draw_text(self, Vector2(LEFT, y), PixelFont._fit(Generals.NAMES[k] + tag, text_w), name_col)
-		PixelFont.draw_text(self, Vector2(LEFT, y + 9), PixelFont._fit(row_status(generals, k), text_w), Palette.THATCH[2])
-		PixelFont.draw_text(self, Vector2(LEFT, y + 18), PixelFont._fit(row_perks(generals, k), text_w), Palette.WOOD[3])
-		var label := row_label(generals, k)
-		Hud.paint_button(self, row_button(view, k), label, _pressed == Target.ROW + k, label == DONE_LABEL)
+		draw_texture(PortraitArt.general_texture(k), portrait_rect(i).position,
+				Color.WHITE if owned else Palette.LOCKED[1])
+		PixelFont.draw_text(self, Vector2(x, y), PixelFont._fit(row_title(generals, k), w), name_col)
+		PixelFont.draw_text(self, Vector2(x, y + PixelFont.LINE), PixelFont._fit(row_status(generals, k), w),
+				Palette.THATCH[2])
+		PixelFont.draw_text(self, Vector2(x, y + 2 * PixelFont.LINE), PixelFont._fit(row_perks(generals, k), w),
+				Palette.WOOD[3])
+		Hud.paint_button(self, row_button(view, i), row_label(generals, k), _pressed == Target.ROW + k,
+				row_dimmed(generals, k))
 	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == Target.CLOSE, false)
 
 
 func _draw_perks(view: Vector2) -> void:
-	var name := Generals.NAMES[perk_kind] if perk_kind >= 0 else ""
+	var name := Generals.full_name(perk_kind) if perk_kind >= 0 else ""
 	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), PERK_TITLE % name, Palette.THATCH[2])
 	var perks := Generals.perks_for(age)
 	for i in perks.size():

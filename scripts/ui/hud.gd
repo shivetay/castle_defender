@@ -225,6 +225,8 @@ var defence_alert := false
 var mail_news := false
 ## Napis przycisku tempa, np. „Tempo ×2”.
 var speed_label := "Tempo ×1"
+## Generał strony gracza w bitwie (#597, Generals.Kind; -1: bez generała): portret pod Tempem, a Pomiń pod portretem.
+var battle_general := -1
 ## Szybka bitwa (#260): przycisk Pomiń pod tempem (tylko bitwa przez serwer, poza samouczkiem i powtórką),
 ## czy gracza na nią stać i czy czeka na drugie dotknięcie.
 var skip_shown := false
@@ -312,6 +314,27 @@ static func column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 ## w tryb budowy Gotowe, Zmień i Anuluj są w tych samych wierszach co ikony (#673). Ekrany Ataku i Obrony
 ## mają własne kolumny z napisami i używają column_rect. Przyciski z napisem poza wierszami ikon (np. Epoka
 ## przy odcinku wału, #664) stoją ciasno, BUTTON_GAP pod poprzednim, żeby zmieścić się nad dolnym rzędem.
+## Medalion generała strony gracza w bitwie (#597, GeneralCard): pod Tempem, przy prawej krawędzi treści. Bez dotyku.
+static func battle_portrait_rect(right: float) -> Rect2:
+	var tempo := mode_column_rect(right, 0)
+	return Rect2(Vector2(right - GeneralCard.MEDAL.x, tempo.end.y + BUTTON_GAP), GeneralCard.MEDAL)
+
+
+## Przycisk `i` kolumny; w bitwie z portretem generała (`below_portrait`) przyciski za Tempem stoją pod portretem.
+static func column_row_rect(right: float, i: int, icons: bool, below_portrait: bool) -> Rect2:
+	if not below_portrait or i == 0:
+		return mode_column_rect(right, i, icons)
+	var top := battle_portrait_rect(right).end.y + BUTTON_GAP + (i - 1) * (BUTTON_SIZE.y + BUTTON_GAP)
+	return Rect2(Vector2(right - BUTTON_SIZE.x, top), BUTTON_SIZE)
+
+
+## Rodzaj generała strony `side` w bitwie `b` albo -1 (#597).
+static func general_kind_of(b: Battle, side: int) -> int:
+	if b == null or not b.generals.has(side):
+		return -1
+	return b.generals[side].kind
+
+
 static func mode_column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 	var sz := ICON_BUTTON_SIZE if icons else BUTTON_SIZE
 	if not icons and i >= ICON_ROWS:
@@ -562,7 +585,8 @@ func card_panel_now(view: Vector2) -> Rect2:
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_building: bool, card_open: bool,
 		in_battle: bool = false, pve_card: bool = false, seal_card: bool = false, plain_card: bool = false,
 		segment: bool = false, age_switch: bool = false, skip: bool = false, manor_card: bool = false,
-		no_demolish: bool = false) -> int:
+		no_demolish: bool = false,
+		general: bool = false) -> int:
 	if card_open and not in_battle:
 		var i := hit(card_rects(view, pve_card, seal_card, plain_card, manor_card,
 				no_demolish), p)
@@ -573,7 +597,7 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_b
 	var targets := column_targets(is_building, in_battle, segment, age_switch, skip)
 	var icons := uses_icons(is_building, in_battle)
 	for i in targets.size():
-		if mode_column_rect(right, i, icons).has_point(p):
+		if column_row_rect(right, i, icons, in_battle and general).has_point(p):
 			return targets[i]
 	return Target.NONE
 
@@ -861,7 +885,7 @@ func _target_at(p: Vector2) -> int:
 		return Target.CARD + CardButton.HELP
 	return target_at(p, view, content_left, content_right, building, is_card_open(), battle, card_pve,
 			card_seal, card_plain, shows_segment(), shows_age_switch(), skip_shown, card_generals,
-			card_no_demolish)
+			card_no_demolish, shows_battle_portrait())
 
 
 ## Prostokąt przycisku `t` (kolumna w danym trybie, Ustawienia w prawym dolnym rogu albo karta,
@@ -869,7 +893,8 @@ func _target_at(p: Vector2) -> int:
 static func target_rect(t: int, view: Vector2, left: float, right: float, is_building: bool, card_open: bool,
 		in_battle: bool = false, pve_card: bool = false, seal_card: bool = false, plain_card: bool = false,
 		segment: bool = false, age_switch: bool = false, skip: bool = false, manor_card: bool = false,
-		no_demolish: bool = false) -> Rect2:
+		no_demolish: bool = false,
+		general: bool = false) -> Rect2:
 	if t == Target.NONE:
 		return Rect2()
 	if card_open and not in_battle:
@@ -882,7 +907,7 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, is_bui
 	if t == Target.SETTINGS:
 		return settings_rect(view, right) if shows_settings(is_building, false, in_battle) else Rect2()
 	var i := column_targets(is_building, in_battle, segment, age_switch, skip).find(t)
-	return mode_column_rect(right, i, uses_icons(is_building, in_battle)) if i >= 0 else Rect2()
+	return column_row_rect(right, i, uses_icons(is_building, in_battle), in_battle and general) if i >= 0 else Rect2()
 
 
 ## Napis w prawym górnym rogu jako cel dotyku, który otwiera Kolejkę (#163): od lewego brzegu tekstu
@@ -909,6 +934,11 @@ static func mail_badge_pos(portrait: Rect2) -> Vector2:
 
 func shows_portrait() -> bool:
 	return not ruler_id.is_empty() and not overlay and not battle
+
+
+## Portret generała pod Tempem (#597): w bitwie z generałem strony gracza.
+func shows_battle_portrait() -> bool:
+	return battle and not overlay and battle_general >= 0
 
 
 ## Pasek celu samouczka (#185): pod górnym paskiem, od lewej granicy treści do kolumny przycisków.

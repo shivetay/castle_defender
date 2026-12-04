@@ -7,6 +7,8 @@ extends RefCounted
 ## Oferty za reklamę (#33) mają te same pola i dwa rodzaje więcej (AdNet, `public.ad_catalog`).
 ## Oferta ma typ (#577, ADR 0053): jeden surowiec, pakiet („wóz”: kilka surowców naraz) albo skrócenie budowy
 ## zlecenia w toku. Wiersz nieznanego typu jest pomijany, więc nowy typ z serwera nie psuje starszego klienta.
+## Generał ze sklepu (#599, ADR 0055) to oferta z rodzajem generała ze sklepu i ceną w złocie z gry: kupuje się go
+## raz, a generała dopisuje gra po odpowiedzi serwera (złoto i generał wchodzą do zapisu zamku).
 ## Czas odnowienia liczy serwer: odliczanie bierze różnicę `next_available_at - server_now` z tej samej odpowiedzi,
 ## więc zegar telefonu nic nie zmienia. Nagrodę dopisuje serwer do zamku (`castle_loot_pending` → `loot_applied`).
 
@@ -43,13 +45,18 @@ const ERROR_TEXT := {
 	"offer_unavailable": "Oferta już niedostępna",
 	"no_castle": "Zamek jeszcze nie na serwerze",
 	"no_build": NO_BUILD_TEXT,
+	"age_locked": "Generał z późniejszej epoki",
+	"already_owned": "Ten generał już służy",
+	"roster_full": "Masz już 3 generałów",
+	"no_gold": "Brakuje złota",
 	"update_required": "Zaktualizuj grę",
 	"network": NO_CONNECTION,
 }
 
 
-## Typ oferty jak `shop_offers.kind` w bazie. BUILD_PERCENT i BOOST są tylko za reklamę (#33).
-enum Kind { RESOURCE, BUNDLE, BUILD, BUILD_PERCENT, BOOST }
+## Typ oferty jak `shop_offers.kind` w bazie. BUILD_PERCENT i BOOST są tylko za reklamę (#33), GENERAL to generał
+## ze sklepu za złoto (#599).
+enum Kind { RESOURCE, BUNDLE, BUILD, BUILD_PERCENT, BOOST, GENERAL }
 
 
 class Offer:
@@ -69,6 +76,9 @@ class Offer:
 	var build_percent := 0
 	## Długość okna ×2 w minutach (tylko Kind.BOOST); `resource` -1: surowiec wybiera gracz.
 	var boost_minutes := 0
+	## Generał ze sklepu (tylko Kind.GENERAL): rodzaj (Generals.Kind, SHOP) i cena w złocie z gry.
+	var general := -1
+	var price_gold := 0
 	## Oferta za reklamę (#33): limit doby i licznik dzisiejszych odbiorów zamiast odnowienia.
 	var ad := false
 	var daily_limit := 0
@@ -177,6 +187,10 @@ static func _reward_into(o: Offer, r: Dictionary, ad: bool = false) -> bool:
 			o.boost_minutes = _int(r.get("boost_minutes"), 0)
 			o.resource = _int(r.get("resource"), -1)
 			return ad and o.boost_minutes >= BOOST_MIN and o.resource >= -1 and o.resource < BOOST_RESOURCES
+		Kind.GENERAL:
+			o.general = _int(r.get("general"), -1)
+			o.price_gold = _int(r.get("price_gold"), 0)
+			return not ad and Generals.is_shop(o.general) and o.price_gold >= 1
 	return false
 
 
@@ -211,6 +225,8 @@ static func default_name(o: Offer) -> String:
 			return BUILD_PERCENT_NAME
 		Kind.BOOST:
 			return BOOST_NAME
+		Kind.GENERAL:
+			return Generals.full_name(o.general)
 	return EconomyConfig.NAMES[o.resource]
 
 
@@ -279,6 +295,9 @@ static func reward_text(claim: Dictionary) -> String:
 			return build_text(int(claim.get("build_minutes", 0))) + " budowy"
 		Kind.BOOST:
 			return boost_text(clampi(int(claim.get("resource", 0)), 0, BOOST_RESOURCES - 1), int(claim.get("boost_minutes", 0)))
+		Kind.GENERAL:
+			var kind := int(claim.get("general", -1))
+			return "Do służby: %s" % Generals.full_name(kind) if Generals.is_shop(kind) else "Generał"
 	return "+%d %s" % [int(claim.get("amount", 0)), EconomyConfig.SHORT_NAMES[clampi(int(claim.get("resource", 0)), 0, 3)]]
 
 
@@ -323,8 +342,8 @@ static func iso_ms(text: String) -> int:
 	return ms
 
 
-## Odpowiedź `shop_claim`: {offer_id, kind, resource, amount, bundle, build_minutes, wait_ms} albo pusty słownik,
-## gdy zła.
+## Odpowiedź `shop_claim`: {offer_id, kind, resource, amount, bundle, build_minutes, general, price_gold, wait_ms}
+## albo pusty słownik, gdy zła.
 static func parse_claim(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
@@ -334,7 +353,8 @@ static func parse_claim(data: Variant) -> Dictionary:
 	if id <= 0 or not _reward_into(o, d):
 		return {}
 	return {"offer_id": id, "kind": o.kind, "resource": o.resource, "amount": o.amount, "bundle": o.bundle,
-			"build_minutes": o.build_minutes, "wait_ms": wait_ms(d.get("next_available_at"), d.get("claimed_at"))}
+			"build_minutes": o.build_minutes, "general": o.general, "price_gold": o.price_gold,
+			"wait_ms": wait_ms(d.get("next_available_at"), d.get("claimed_at"))}
 
 
 ## Tekst błędu odbioru dla gracza.
