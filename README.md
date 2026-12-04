@@ -236,6 +236,12 @@ w sekcji „Następny etap”.
   najbliższy budynek, a bez niego wroga, co 5 s, Bombarda tylko mury, palisady i bramy co 7 s; Kolubryna i Bombarda
   wykonują Wybicie wyłomu. W obronie nie walczą. A13 i A14 są w drzewku. Liczby tymczasowe. Migracja
   `artillery_age_four` uczy serwer 36 rodzajów jednostek oraz A13 i A14 (na projekcie `castle_defender` od 4.12.2026).
+- Wóz bojowy (#627, ADR 0080, A25 Tabor wozowy po A12): inżynieria epoki IV z Kuźni za 120 drewna, 20 żelaza, konia
+  i uprząż, utrzymanie 4 żywności, szkolenie 90 s. HP 350, atak 6, zasięg 4, szybkość 1; strzela jak strzelec.
+  Ruchoma osłona: 4 najbliżsi strzelcy atakującego o kratkę od wozu dostają −50% obrażeń od strzał, kul i smoły
+  (wręcz pełne), osłony kilku wozów się nie sumują. W planie ataku wóz ma Osłonę po A25 (idzie przy oddziale, ale
+  strzałów nie przejmuje). W obronie nie walczy. Liczby tymczasowe. Migracja `war_wagon` uczy serwer 37 rodzajów
+  jednostek, A25 i Osłony wozem (wgrana na projekt 4.12.2026).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
@@ -1474,6 +1480,9 @@ działa dalej, ale jego nowy Puklerznik w zamku epoki IV dostaje `unit_no_goods`
 Działa epoki IV (#626) są w kodzie. Migracja `artillery_age_four` jest na projekcie `castle_defender` (4.12.2026, za zgodą
 właścicielki), więc serwer przyjmuje zapis zamku z działami i z A13/A14. Działa zmieniają
 bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji. Utrzymanie dział w złocie wejdzie z #535.
+Wóz bojowy (#627) jest w kodzie. Migracja `war_wagon` czeka na zgodę właścicielki na wgranie; do tego czasu serwer
+odrzuca zapis zamku z wozem albo z A25. Osłona wozem zmienia bitwę, więc wydanie dostaje nowy `sim_version` i pack
+weryfikacji. Utrzymanie wozu w złocie wejdzie z #535.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.

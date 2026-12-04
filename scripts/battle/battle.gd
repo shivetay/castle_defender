@@ -2449,8 +2449,8 @@ func _shield_for(t: Fighter) -> Fighter:
 		if g == t or g.side != Side.ATTACKER or not g.alive() or g.retreating:
 			continue
 		var o := _order(g)
-		if o == null or o.manoeuvre != AttackPlan.Manoeuvre.COVER:
-			continue
+		if o == null or o.manoeuvre != AttackPlan.Manoeuvre.COVER or g.unit == UnitTypes.Unit.WAR_WAGON:
+			continue  # Wóz bojowy w Osłonie nie przejmuje strzałów, chroni aurą (#627, ADR 0080)
 		var gc := g.cell()
 		var tc := t.cell()
 		if maxi(absi(gc.x - tc.x), absi(gc.y - tc.y)) > BattleConfig.COVER_RADIUS or not _covering(g.squad):
@@ -2862,8 +2862,12 @@ func repair_target(f: Fighter) -> Structure:
 
 
 ## Obrażenia `dmg` od strzał albo smoły w `t`: Taran, Kopacz i Cieśla (MANTLET_UNITS) atakującego najwyżej
-## MANTLET_RADIUS kratek od żywego Kota swojej strony dostają MANTLET_PERCENT% (Kot, #105, ADR 0046).
+## MANTLET_RADIUS kratek od żywego Kota swojej strony dostają MANTLET_PERCENT% (Kot, #105, ADR 0046), a strzelec
+## osłonięty Wozem bojowym WAR_WAGON_PERCENT% (#627, ADR 0080, war_wagon_covers).
 func mantlet_damage(t: Fighter, dmg: int) -> int:
+	if war_wagon_covers(t):
+		@warning_ignore("integer_division")
+		return dmg * BattleConfig.WAR_WAGON_PERCENT / 100
 	if t.side != Side.ATTACKER or not BattleConfig.MANTLET_UNITS.has(t.unit):
 		return dmg
 	var r := BattleConfig.MANTLET_RADIUS * BattleConfig.SUB
@@ -2873,6 +2877,32 @@ func mantlet_damage(t: Fighter, dmg: int) -> int:
 			@warning_ignore("integer_division")
 			return dmg * BattleConfig.MANTLET_PERCENT / 100
 	return dmg
+
+
+## Czy strzelec atakującego `t` stoi za Wozem bojowym (#627, ADR 0080): jakiś żywy Wóz bojowy jego strony najdalej
+## WAR_WAGON_RADIUS kratek od niego ma go wśród WAR_WAGON_SEATS najbliższych strzelców w tym promieniu (odległość,
+## przy remisie niższe id). Bez losowania, więc powtórka liczy to samo.
+func war_wagon_covers(t: Fighter) -> bool:
+	if t.side != Side.ATTACKER or not t.alive() or UnitTypes.unit_class(t.unit) != RecruitmentConfig.UnitClass.RANGED:
+		return false
+	var r := BattleConfig.WAR_WAGON_RADIUS * BattleConfig.SUB
+	for w in fighters:
+		if w.side != t.side or not w.alive() or w.unit != UnitTypes.Unit.WAR_WAGON \
+				or absi(w.x - t.x) > r or absi(w.y - t.y) > r:
+			continue
+		var d := _dist2(w.x, w.y, t.x, t.y)
+		var closer := 0
+		for g in fighters:
+			if g == t or g.side != t.side or not g.alive() or g.aboard != 0 \
+					or UnitTypes.unit_class(g.unit) != RecruitmentConfig.UnitClass.RANGED \
+					or absi(w.x - g.x) > r or absi(w.y - g.y) > r:
+				continue
+			var gd := _dist2(w.x, w.y, g.x, g.y)
+			if gd < d or (gd == d and g.id < t.id):
+				closer += 1
+		if closer < BattleConfig.WAR_WAGON_SEATS:
+			return true
+	return false
 
 
 # --- Wieża oblężnicza (#105 PR (c), ADR 0046) --------------------------------------------------------

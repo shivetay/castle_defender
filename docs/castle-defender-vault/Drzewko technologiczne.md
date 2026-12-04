@@ -33,7 +33,7 @@
 | A13 | Bombardy | IV | jednostki Taraśnica i Bombarda (#626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]) | A12 |
 | A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna | A13 |
 | A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
-| A25 | Tabor wozowy | IV | jednostka Wóz bojowy | A12 |
+| A25 | Tabor wozowy | IV | jednostka Wóz bojowy i Osłona wozem (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter | A13 |
 | A16 | Szkoła saperów | V | jednostka Saper, manewr Podkop | A14 |
 | A17 | Bagnet | V | muszkieterzy walczą też wręcz, +20% w szturmie | A15 |

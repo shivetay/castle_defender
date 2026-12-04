@@ -47,6 +47,10 @@ const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21"
 ## Osłona machin (#105, ADR 0046): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
 const COVER_ENGINES: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET]
 const COVER_ENGINE_TECH := "A6"
+## Osłona Wozem bojowym (#627, ADR 0080): wóz idzie przy wskazanym oddziale po A25 Tabor wozowy, bez A21, i nie
+## przejmuje strzałów (Battle._shield_for), tylko osłania strzelców obok (Battle.war_wagon_covers).
+const COVER_WAGON := UnitTypes.Unit.WAR_WAGON
+const COVER_WAGON_TECH := "A25"
 ## Wybicie wyłomu (#459, ADR 0049): machiny, które je wykonują, od #626 (ADR 0078) też Kolubryna i Bombarda.
 const BREACH_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
 		UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD]
@@ -61,7 +65,7 @@ const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze"
 ## Komunikat, gdy jednostka oddziału nie umie wykonać manewru (po teście na telefonie Chłopi mieli
 ## Ostrzał z dystansu).
 const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Podpalacze", "nie Taran ani Wóz",
-		"piechota lub Drabiniarz", "Taran lub piechota", "tylko Wóz", "piechota, Kot lub Taran",
+		"piechota lub Drabiniarz", "Taran lub piechota", "tylko Wóz", "piechota, Kot, Taran, Wóz bojowy",
 		"nie Taran, Wóz, artyleria ani Wieża", "tylko machiny bez Balisty", "tylko piechota",
 		"tylko Górnik"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,
@@ -181,7 +185,7 @@ static func unit_can(m: int, unit: int) -> bool:
 		Manoeuvre.RAM_GATE:
 			return infantry or unit == UnitTypes.Unit.RAM
 		Manoeuvre.COVER:
-			return infantry or unit == UnitTypes.Unit.MANTLET or unit == UnitTypes.Unit.RAM
+			return infantry or unit == UnitTypes.Unit.MANTLET or unit == UnitTypes.Unit.RAM or unit == COVER_WAGON
 		Manoeuvre.FEINT:
 			return unit != UnitTypes.Unit.RAM and not BattleConfig.ARTILLERY.has(unit) \
 					and not BattleConfig.SIEGE_TOWERS.has(unit)
@@ -298,11 +302,13 @@ func _waits_in_cycle(squad: int) -> bool:
 
 
 ## Technologia manewru `m` dla oddziału z jednostkami `unit` (-1: nieznana jednostka): MANOEUVRE_TECH, a Osłona
-## Kota i Tarana wymaga tylko A6 Taran okuty zamiast A21 (#105, ADR 0046). Tę samą regułę ma serwer
-## (`private.plan_techs_problem`, migracja `*_cover_engines.sql`).
+## Kota i Tarana wymaga tylko A6 Taran okuty zamiast A21 (#105, ADR 0046), a Osłona Wozem bojowym A25 Tabor wozowy
+## (#627, ADR 0080). Tę samą regułę ma serwer (`private.plan_techs_problem`, migracja `*_war_wagon.sql`).
 static func manoeuvre_tech(m: int, unit: int = -1) -> String:
 	if m == Manoeuvre.COVER and COVER_ENGINES.has(unit):
 		return COVER_ENGINE_TECH
+	if m == Manoeuvre.COVER and unit == COVER_WAGON:
+		return COVER_WAGON_TECH
 	return MANOEUVRE_TECH[m]
 
 

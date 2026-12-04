@@ -43,9 +43,10 @@ static func unit_power(unit: int, hp_percent: int = 100) -> int:
 	return (hp + ATTACK_WEIGHT * UnitTypes.attack(unit)) / UNIT_DIVISOR
 
 
-## Siła jednostki w obronie zamku: jak unit_power, ale artyleria w garnizonie nie walczy (#105, ADR 0046), więc 0.
+## Siła jednostki w obronie zamku: jak unit_power, ale artyleria (#105, ADR 0046) i Wóz bojowy (#627, ADR 0080)
+## w obronie nie walczą, więc 0.
 static func defense_power(unit: int, hp_percent: int = 100) -> int:
-	if BattleConfig.ARTILLERY.has(unit):
+	if BattleConfig.ARTILLERY.has(unit) or unit == UnitTypes.Unit.WAR_WAGON:
 		return 0
 	return unit_power(unit, hp_percent)
 

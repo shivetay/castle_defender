@@ -8,8 +8,8 @@ const C := RecruitmentConfig.UnitClass
 
 
 func test_mvp_units_and_their_classes() -> bool:
-	assert_eq(UnitTypes.count(), 36,
-			"13 jednostek MVP (Plan MVP), Chłop epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria, Wieża oblężnicza i Górnik (#105), Pikinier i Hakownik (#622), Drab (#623), Ogniomistrz (#625), działa epoki IV (#626)")
+	assert_eq(UnitTypes.count(), 37,
+			"13 jednostek MVP (Plan MVP), Chłop epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria, Wieża oblężnicza i Górnik (#105), Pikinier i Hakownik (#622), Drab (#623), Ogniomistrz (#625), działa epoki IV (#626), Wóz bojowy (#627)")
 	var expected := {
 		U.AXE_WARRIOR: C.LIGHT, U.JAVELINEER: C.LIGHT, U.SPEARMAN: C.LIGHT,
 		U.SHIELDBEARER: C.HEAVY, U.GAMBESON_WARRIOR: C.HEAVY,
@@ -24,6 +24,7 @@ func test_mvp_units_and_their_classes() -> bool:
 		U.TREBUCHET: UnitTypes.ENGINEERING, U.SIEGE_TOWER: UnitTypes.ENGINEERING, U.MINER: UnitTypes.ENGINEERING,
 		U.PIKEMAN: C.HEAVY, U.ARQUEBUSIER: C.RANGED, U.MERCENARY: C.LIGHT, U.FIRE_MASTER: C.SPECIAL,
 		U.FIELD_GUN: UnitTypes.ENGINEERING, U.CULVERIN: UnitTypes.ENGINEERING, U.BOMBARD: UnitTypes.ENGINEERING,
+		U.WAR_WAGON: UnitTypes.ENGINEERING,
 	}
 	for unit: int in expected:
 		assert_eq(UnitTypes.unit_class(unit), expected[unit], "%s: klasa z notatki" % UnitTypes.unit_name(unit))
