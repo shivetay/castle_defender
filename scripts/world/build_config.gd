@@ -66,6 +66,8 @@ const BASE_COST := {
 	K.POWDER_HOUSE: [120, 80, 30, 0],
 	## Warsztat oblężniczy (#662, ADR 0089): koszt jak Koszary, TYMCZASOWY.
 	K.SIEGE_WORKSHOP: [100, 20, 40, 0],
+	## Poborca podatkowy (#372, ADR 0090): koszt jak Koszary, TYMCZASOWY; bez poziomów, więc płaci się raz.
+	K.TAX_COLLECTOR: [100, 20, 40, 0],
 	## Częstokół (#390, ADR 0092): koszt jak Palisada, TYMCZASOWY; płaci się od poziomu 6, czyli II.1 = 170/0/85.
 	K.STAKES: [20, 0, 10, 0],
 }
@@ -79,7 +81,8 @@ const BASE_TIME_S := {
 	K.DRY_MOAT: 5, K.MOUND: 60, K.FARM: 40, K.WELL: 30, K.QUARRY: 50, K.SIGNAL_TOWER: 50,
 	K.MILL: 50, K.CHARCOAL_BURNER: 45, K.ORE_MINE: 50, K.FORGE: 55, K.ARMORER: 60,
 	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10, K.PLATFORM: 20, K.ROUND_TOWER: 60,
-	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65, K.SIEGE_WORKSHOP: 60, K.STAKES: 10,
+	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65, K.SIEGE_WORKSHOP: 60,
+	K.TAX_COLLECTOR: 60, K.STAKES: 10,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -93,7 +96,7 @@ const REQUIRED_TECH := {
 	K.MOUND: "O1", K.QUARRY: "G4", K.SIGNAL_TOWER: "S2", K.MILL: "G5",
 	K.CHARCOAL_BURNER: "G22", K.ORE_MINE: "G23", K.FORGE: "A48", K.ARMORER: "A49",
 	K.CROSSBOW_WORKSHOP: "A8", K.WATER_MOAT: "O10", K.ROUND_TOWER: "O8", K.CHAPEL: "U1",
-	K.GUNSMITH: "A55", K.POWDER_HOUSE: "G10", K.STAKES: "O4",
+	K.GUNSMITH: "A55", K.POWDER_HOUSE: "G10", K.TAX_COLLECTOR: "G28", K.STAKES: "O4",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]

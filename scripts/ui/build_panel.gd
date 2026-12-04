@@ -78,6 +78,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3)",
 	BuildingTypes.Kind.SCOUT_HOUSE: "Tropiciele: zwiad z ekranu Wyprawy",
 	BuildingTypes.Kind.SIEGE_WORKSHOP: "Jeden na zamek; machiny wymagają swoich technologii",
+	BuildingTypes.Kind.TAX_COLLECTOR: "Jeden na zamek; złoto co dobę do skrzyni przy portrecie",
 }
 
 var research: Research

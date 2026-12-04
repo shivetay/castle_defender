@@ -60,6 +60,11 @@ w sekcji „Następny etap”.
   tylko ze złota i PD z ataków na graczy. Generał bez pokrycia traci poziomy albo znika. Koszty i progi PD są tymczasowe.
   Z puli notatki odpadły Weteran i Twardy (bez postaci na siatce nic nie robią), a Okrutny czeka na łup
   z generałem liczony na serwerze.
+  Generała można zwolnić z panelu Generałowie (#788, ADR 0093, po potwierdzeniu): zwykły znika na dobre
+  (złoto i PD nie wracają), a kupiony w sklepie trafia do rezerwy (`Generals.reserve`) z poziomem, PD i perkiem
+  i wraca na wolne miejsce za 50 zł. Rezerwa nie dowodzi. Serwer liczy wydatki zwolnionych i przywrócenia
+  z różnicy zapisów zamku (migracja `generals_reserve`, kolumny `generals_dropped` i `generals_restored`),
+  więc zwolnienie nie podnosi górnej granicy złota i PD. Migracja czeka na wgranie przed APK.
 
 - Perki władcy (#32, etap 11 #133, `scripts/world/ruler_perks.gd`, `RulerPerks`, panel `scripts/ui/ruler_panel.gd`):
   1 miejsce na perk i 6 perków MVP z notatki, wybieranych po dotknięciu portretu władcy w HUD-zie. Zdobywca
@@ -319,7 +324,7 @@ w sekcji „Następny etap”.
   epoka II, wymaga O3), stawiana od razu na II.1 (170 Dr, 85 Ży, 10 s × 110 jak umocnienia) i ulepszana tylko
   do II.5 (`BuildConfig.LAST_LEVEL`). W bitwie przechodnia jak Fosa sucha i nie do zburzenia: konnica atakującego
   traci na niej 6/8/10/12/14 HP/s i idzie 2× wolniej (z kolczatkami 4×), piechoty i obrońcy nie rusza. Rysunki
-  w `scripts/gfx/age_ii_building_art.gd`. Migracja `stakes` (jeszcze niewgrana) uczy serwer rodzaju 47 i O4.
+  w `scripts/gfx/age_ii_building_art.gd`. Migracja `stakes` (jeszcze niewgrana) uczy serwer rodzaju 48 i O4.
 - **Nowy budynek od wybranej epoki zamku** (#664, ADR 0064): karta budowy ma w dolnym rzędzie przełącznik
   „Od epoki” (I–IV, od epoki rodzaju do epoki Dworu, domyślnie epoka zamku), a tryb budowy przycisk „Epoka N”
   w kolumnie. Nowy budynek staje od razu na pierwszym poziomie wybranej epoki (np. Palisada jako Mur kurtynowy na 11)
@@ -1072,6 +1077,14 @@ w sekcji „Następny etap”.
   a nagroda przychodzi z najbliższym zapisem zamku. Wysyłka do jednego gracza, do wybranych (do 50) albo do
   wszystkich idzie przez Edge Function `admin_mail` (rola admina z tokenu), z limitem 20 nagród na gracza
   na dobę. Kolejność wdrożenia: migracja `mail`, funkcje `mail_claim` i `admin_mail`, potem panel i klient.
+- **Poborca podatkowy** (#372, ADR 0090): budynek Gospodarki 2×2 od epoki I z technologią G28 Podatki, jeden na
+  zamek, bez poziomów, koszt i czas jak Koszary. Za każdą pełną dobę od ukończenia do skrzyni wpada 1 zł × numer
+  epoki zamku, najwyżej za 7 dób (liczby tymczasowe). Doby liczy serwer (`public.castle_tax`, wyzwalacz na zapisie
+  zamku), stan podaje `tax_status` (po połączeniu, co 5 minut i po powrocie do gry), a przy portrecie władcy stoi
+  skrzynia, gdy czeka co najmniej 1 zł. Dotknięcie wypłaca złoto przez Edge Function `tax_claim`, które przychodzi
+  z najbliższym zapisem zamku (`castle_loot_pending`). Karta budynku pokazuje złoto w skrzyni i czas do następnej
+  doby, a Gospodarka w statystykach Dworu stawkę na dobę. Migracja `tax_collector` i funkcja `tax_claim` są na projekcie
+  `castle_defender` (4.12.2026), więc klient może wyjść po merge'u.
 - **Flagi z panelu admina** (#280, ADR 0021): klient czyta `public.feature_flags` po połączeniu i co 15 minut
   (`scripts/net/feature_flags.gd`, `SupabaseClient.is_feature_active`), okno od–do na czasie serwera, cache na
   telefonie. Bez wiersza `feature.*` jest włączone, `offer.*` i `event.*` wyłączone; na razie żadna funkcja

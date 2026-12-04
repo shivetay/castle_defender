@@ -89,7 +89,7 @@ func _loss_on(b: Battle, side: int, c: Vector2i, seconds: int) -> int:
 
 func test_building_data() -> bool:
 	assert_eq(BuildingTypes.NAMES[K.STAKES], "Częstokół", "nazwa")
-	assert_eq(K.STAKES, K.SIEGE_WORKSHOP + 1, "na końcu rodzajów (stare zapisy bez zmian)")
+	assert_eq(K.STAKES, K.TAX_COLLECTOR + 1, "na końcu rodzajów (stare zapisy bez zmian)")
 	assert_eq(BuildingTypes.size_of(K.STAKES), Vector2i(1, 1), "kratka 1×1")
 	assert_eq(BuildingTypes.category(K.STAKES), BuildingTypes.Category.DEFENSE, "w Umocnieniach")
 	assert_eq(BuildingTypes.BUILD_BAR.find(K.STAKES), BuildingTypes.BUILD_BAR.find(K.WATER_MOAT) + 1,

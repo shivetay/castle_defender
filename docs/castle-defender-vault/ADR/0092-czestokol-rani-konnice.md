@@ -13,7 +13,7 @@ a fosa kolce O3. O4 nie było jeszcze w drzewku gry ani na serwerze. Ustalenia g
 
 ## Decyzja
 
-1. **Nowy rodzaj budynku** `BuildingTypes.Kind.STAKES` (rodzaj 47) w zakładce Umocnienia, za Fosą wodną. Kratka **1×1**,
+1. **Nowy rodzaj budynku** `BuildingTypes.Kind.STAKES` (rodzaj 48) w zakładce Umocnienia, za Fosą wodną. Kratka **1×1**,
    stawiana pojedynczo (bez odcinków 2–3 kratek), tam gdzie Fosa sucha.
 2. Stawia się po **O4 Częstokół** (Obrona, epoka II, wymaga O3) od razu na **poziomie 6** i ulepsza **tylko do 10**
    (`BuildConfig.LAST_LEVEL`): pierwszy budynek z ostatnim poziomem przed ostatnią epoką. Serwer odrzuca zapis

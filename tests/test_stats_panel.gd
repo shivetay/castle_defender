@@ -212,6 +212,27 @@ func test_economy_rows_show_capacity_and_full() -> bool:
 	return true
 
 
+## Gotowy Poborca podatkowy (#372) pokazuje przy złocie stawkę skrzyni na dobę, plac budowy jeszcze nie.
+func test_economy_rows_show_tax_per_day() -> bool:
+	var grid := _castle()
+	var e := Economy.new(T0)
+	assert_true(not (StatsPanel.economy_rows(grid, null, e, Recruitment.new(), T0)[R.GOLD][5] as String).contains("24 h"),
+			"bez Poborcy")
+	var cell := Vector2i(-1, -1)
+	for y in grid.terrain.size:
+		for x in grid.terrain.size:
+			if cell.x < 0 and grid.placement_for(Vector2i(x, y), BuildingTypes.Kind.TAX_COLLECTOR) != Rect2i():
+				cell = Vector2i(x, y)
+	var id := grid.place_kind(cell, BuildingTypes.Kind.TAX_COLLECTOR, 0)
+	assert_true(not (StatsPanel.economy_rows(grid, null, e, Recruitment.new(), T0)[R.GOLD][5] as String).contains("24 h"),
+			"plac budowy")
+	grid.levels[id] = 1
+	var gold: Array = StatsPanel.economy_rows(grid, null, e, Recruitment.new(), T0)[R.GOLD]
+	assert_true((gold[5] as String).ends_with(StatsPanel.TAX_NOTE % TaxCollector.rate(grid.age())), "stawka na dobę")
+	assert_eq(gold[6], Palette.VALID, "na zielono")
+	return true
+
+
 func test_army_rows_and_determinism() -> bool:
 	var grid := _castle()
 	var r := Recruitment.new()

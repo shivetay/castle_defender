@@ -185,6 +185,9 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 				AgeIiBuildingArt.draw_chapel(img, Ages.local_level(level) if age == 1 else BuildingTypes.MAX_LEVEL, age_flag(1))
 			else:
 				AgeIiBuildingArt.draw_wayside_shrine(img, lv)
+		BuildingTypes.Kind.TAX_COLLECTOR:
+			# Poborca (#372) ma jeden poziom: od razu izba z kominem i drugim oknem (warsztat poziomu 3), nie wiata
+			_draw_workshop(img, kind, 3, ln, mirror)
 		BuildingTypes.Kind.STAKES:
 			# tylko epoka II (poziomy 6–10, BuildConfig.LAST_LEVEL)
 			AgeIiBuildingArt.draw_stakes(img, Ages.local_level(level))
@@ -1059,6 +1062,10 @@ static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vec
 			HouseKit.stamp(img, at, ["Oa.aO", "cdddc", ".bdb.", ".bdb.", "cdddc", "Oa.aO"] as Array[String])
 			if big:
 				HouseKit.stamp(img, at + Vector2i(0, 8), ["dddd", "cccc", ".kl.", "klmk"] as Array[String])
+		BuildingTypes.Kind.TAX_COLLECTOR:
+			# stół poborcy z okutą skrzynią na złoto i stosikami monet (#372), bez poziomów
+			HouseKit.stamp(img, at, ["ddddd", "dcGcd", "dbgbd", "ddddd"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 5), ["g.G.g", "G.g.G", "aaaaa"] as Array[String])
 		BuildingTypes.Kind.SCOUT_HOUSE:
 			# czatownia na żerdziach: pomost z rogiem sygnałowym, na wyższych poziomach z proporcem
 			HouseKit.stamp(img, at, ["ddddd", "dcccd", "dcbcd", "ddddd"] as Array[String])

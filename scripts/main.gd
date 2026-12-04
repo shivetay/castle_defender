@@ -214,9 +214,17 @@ var _mail: Array[MailNet.Message] = []
 var _mail_loaded := false
 var _mail_reward_due := false
 const MAIL_REWARD_PREFIX := "Z poczty: "
+## Skrzynia Poborcy podatkowego (#372, ADR 0090): ostatni stan z serwera (null: zamek bez skrzyni albo jeszcze nie
+## pobrany), czy serwer już odpowiedział i czy złoto z odbioru czeka na zapis zamku (`loot_applied`).
+var _tax: TaxNet.Status = null
+var _tax_known := false
+var _tax_reward_due := false
 ## Serwer przyjął odbiór oferty: najbliższy łup z zapisu zamku to nagroda ze sklepu (komunikat).
 var _shop_reward_due := false
 const SHOP_REWARD_PREFIX := "Ze sklepu: "
+## Kupiony generał ze sklepu (#599): najbliższa strata z zapisu zamku to jego cena zdjęta przez serwer (komunikat).
+var _general_paid_due := false
+const GENERAL_PAID_PREFIX := "Za generała: "
 ## Reklamy z nagrodą (#33, ADR 0074): przebieg reklamy, ostatni katalog ofert za reklamę (null: jeszcze nieznany),
 ## zaległe pobrania (katalog, okna ×2) do najbliższej wolnej chwili kanału reklam i komunikat łupu za reklamę.
 var rewarded: RewardedAds
@@ -229,6 +237,7 @@ const AD_REWARD_PREFIX := "Za reklamę: "
 const ABANDONED_MESSAGE := "Atak porzucony: ten zamek znowu po dobie"
 ## Początek komunikatu o łupie z serwera i jego wersja dla nagrody za falę PvE (#288).
 const LOOT_PREFIX := "Łup z ataku: "
+const LOSS_PREFIX := "Straty z najazdu: "
 const WAVE_REWARD_PREFIX := "Nagroda za falę: "
 ## Serwer nie przyjął fali albo jej wyniku (#288): nagrody nie ma.
 const WAVE_FAILED_MESSAGE := "Fala poza serwerem: bez nagrody"
@@ -539,6 +548,8 @@ func _ready() -> void:
 	generals_panel.recruit_requested.connect(_on_general_recruit)
 	generals_panel.promote_requested.connect(_on_general_promote)
 	generals_panel.perk_requested.connect(_on_general_perk)
+	generals_panel.dismiss_requested.connect(_on_general_dismiss)
+	generals_panel.restore_requested.connect(_on_general_restore)
 	generals_panel.shop_requested.connect(_on_shop_pressed)
 	stats_panel = StatsPanel.new()
 	stats_panel.visible = false
@@ -581,6 +592,7 @@ func _ready() -> void:
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
 	hud.portrait_pressed.connect(_on_portrait_pressed)
+	hud.tax_pressed.connect(_on_tax_pressed)
 	tutorial_state = PlayerProfile.read_tutorial(PlayerProfile.PATH)
 	if pve_cleared >= PveWaves.COUNT and tutorial_state != TutorialHints.State.DONE:
 		_set_tutorial(TutorialHints.State.DONE)  # 5 fal już obronionych: samouczek się więcej nie pokaże
@@ -645,6 +657,8 @@ func _ready() -> void:
 	net.mail_loaded.connect(_on_mail_loaded)
 	net.news_loaded.connect(_on_news_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
+	net.tax_loaded.connect(_on_tax_loaded)
+	net.tax_claimed.connect(_on_tax_claimed)
 	net.google_done.connect(_on_google_done)
 	net.google_conflict.connect(_on_google_conflict)
 	net.google_switched.connect(_on_google_switched)
@@ -837,6 +851,8 @@ func _notification(what: int) -> void:
 			_catch_up("Podczas nieobecności: ")
 			_load_defenses()
 			_maybe_check_version()
+			if net != null:
+				net.refresh_tax()
 			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0023)
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			# Android potrafi zabić aplikację w tle bez ostrzeżenia, więc zapis idzie przy wyjściu
@@ -2879,12 +2895,18 @@ func _on_loot_applied(delta: Array[int]) -> void:
 		text = SHOP_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
 	elif _mail_reward_due and text.begins_with(LOOT_PREFIX):
 		text = MAIL_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
+	elif _tax_reward_due and text.begins_with(LOOT_PREFIX):
+		text = TaxNet.CLAIMED_PREFIX + text.substr(LOOT_PREFIX.length())
 	elif _ad_reward_due and text.begins_with(LOOT_PREFIX):
 		text = AD_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
+	elif _general_paid_due and text.begins_with(LOSS_PREFIX):
+		text = GENERAL_PAID_PREFIX + text.substr(LOSS_PREFIX.length())
 	_wave_reward_due = false
 	_shop_reward_due = false
 	_ad_reward_due = false
 	_mail_reward_due = false
+	_general_paid_due = false
+	_tax_reward_due = false
 	if not text.is_empty():
 		hud.message = text
 	_save()
@@ -2904,7 +2926,7 @@ static func loot_message(got: Array[int]) -> String:
 			gained = gained or got[res] > 0
 	if parts.is_empty():
 		return ""
-	var prefix := "Zmiana zapasów: " if lost and gained else ("Straty z najazdu: " if lost else LOOT_PREFIX)
+	var prefix := "Zmiana zapasów: " if lost and gained else (LOSS_PREFIX if lost else LOOT_PREFIX)
 	return prefix + " ".join(parts)
 
 
@@ -3326,6 +3348,21 @@ func _on_general_promote(kind: int) -> void:
 func _on_general_perk(kind: int, perk: int) -> void:
 	var r := generals.choose_perk(kind, perk, grid.age())
 	_general_done(r, "%s: %s" % [Generals.full_name(kind) if kind >= 0 else "", Generals.PERK_NAMES[perk]])
+
+
+## Zwolnienie z miejsca (#788): zwykły znika, kupiony idzie do rezerwy; schodzi też z dowództwa obrony.
+func _on_general_dismiss(kind: int) -> void:
+	var r := generals.dismiss(kind)
+	if r == Generals.Result.OK and defense.commander == kind:
+		defense.commander = -1
+	_general_done(r, ("%s w rezerwie" if Generals.is_shop(kind) else "%s zwolniony") % Generals.full_name(kind))
+
+
+## Przywrócenie z rezerwy na wolne miejsce za Generals.RESTORE_GOLD (#788).
+func _on_general_restore(kind: int) -> void:
+	_tick()
+	var r := generals.restore(kind, economy)
+	_general_done(r, "Wraca do służby: %s" % Generals.full_name(kind))
 
 
 func _general_done(result: int, ok_message: String) -> void:
@@ -3797,6 +3834,36 @@ func _on_mail_claim(message_id: int) -> void:
 		mail_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
 
+## Stan skrzyni Poborcy z serwera (#372): skrzynia obok portretu od 1 zł; bez sieci zostaje ostatni znany stan.
+func _on_tax_loaded(status: TaxNet.Status, ok: bool) -> void:
+	if not ok:
+		return
+	_tax = status
+	_tax_known = true
+	hud.tax_gold = status.gold if status != null else 0
+	if _selected_id != 0:
+		_refresh_card()
+
+
+## Skrzynia przy portrecie (#372): złoto daje dopiero serwer (`tax_claim`).
+func _on_tax_pressed() -> void:
+	if net == null or not net.claim_tax():
+		hud.message = TaxNet.error_text("network")
+
+
+## Odpowiedź `tax_claim`: złoto przychodzi z najbliższym zapisem zamku (loot_applied), więc zapis idzie od razu.
+func _on_tax_claimed(claim: Dictionary, error: String) -> void:
+	if not error.is_empty():
+		hud.message = TaxNet.error_text(error)
+		return
+	_tick()
+	hud.tax_gold = 0
+	_tax_reward_due = true
+	_save()
+	if net != null:
+		net.flush()
+
+
 ## Odpowiedź `mail_claim`: nagroda przychodzi z najbliższym zapisem zamku (loot_applied), więc zapis idzie od razu.
 func _on_mail_claimed(claim: Dictionary, error: String) -> void:
 	if not error.is_empty():
@@ -3861,9 +3928,9 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 	_tick()
 	shop_panel.claim_done(claim, _now_ms())
 	if int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.GENERAL:
-		# generał ze sklepu (#599): gra dopisuje go i zdejmuje złoto, a zapis zamku przechodzi dzięki odbiorowi
-		var kind := int(claim.get("general", -1))
-		generals.add_bought(kind, int(claim.get("price_gold", 0)), economy)
+		# generał ze sklepu (#599): gra dopisuje go, a cenę zdejmuje serwer przy zapisie poniżej (loot_applied)
+		generals.add_bought(int(claim.get("general", -1)))
+		_general_paid_due = true
 		hud.message = ShopNet.reward_text(claim)
 	elif int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.BUILD:
 		queue.speed_up(int(claim.get("build_minutes", 0)) * 60000, _now_ms())
@@ -4051,9 +4118,13 @@ func _refresh_card() -> void:
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
 	var length := grid.segment_ids(_selected_id).size()
 	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length)
-	hud.card_output = card_output(kind, level, research)
+	hud.card_output = card_output(kind, level, research, grid.age())
 	if hud.card_seal and not pending:
 		hud.card_info = seal_card_info(seal_check, _now_ms())
+		hud.card_info_missing = PackedStringArray()
+	elif kind == BuildingTypes.Kind.TAX_COLLECTOR and level >= 1 and not pending:
+		# skrzynia Poborcy (#372): stan z serwera, odbiór przy portrecie władcy
+		hud.card_info = TaxNet.card_info(_tax, TaxCollector.rate(grid.age()), Time.get_ticks_msec(), _tax_known)
 		hud.card_info_missing = PackedStringArray()
 	elif kind == BuildingTypes.Kind.SCOUT_HOUSE and level >= 1 and not pending:
 		# raport zwiadu jest w budynku (#28): misja w drodze albo ostatni raport
@@ -4070,10 +4141,14 @@ func _refresh_card() -> void:
 
 
 ## Co budynek daje na swoim poziomie `level` (#673), do rzędu „Daje:” karty: surowiec na godzinę (z bonusem
-## badań) z ikoną surowca albo towary wytwórcy z ikonami. Przed ukończeniem (poziom 0) nic.
-static func card_output(kind: int, level: int, research: Research = null) -> Array:
+## badań) z ikoną surowca albo towary wytwórcy z ikonami, a Poborca podatkowy (#372) złoto na dobę w epoce zamku
+## `age`. Przed ukończeniem (poziom 0) nic.
+static func card_output(kind: int, level: int, research: Research = null, age: int = 0) -> Array:
 	var out: Array = []
 	if level < 1:
+		return out
+	if kind == BuildingTypes.Kind.TAX_COLLECTOR:
+		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+%d/24 h" % TaxCollector.rate(age)])
 		return out
 	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
 		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
