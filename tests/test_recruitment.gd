@@ -214,7 +214,7 @@ func test_panel_modes_and_layout() -> bool:
 		assert_true(r.end.y <= RecruitPanel.GRID_Y and not r.intersects(limit), "zakładka nad kafelkami, obok licznika")
 		assert_true(PixelFont.text_width(RecruitPanel.ERA_LABELS[i]) + 2 <= r.size.x, "napis zakładki się mieści")
 		assert_eq(RecruitPanel.target_at(r.get_center(), VIEW, b.x, b.y, 3, 0, 4), RecruitPanel.Target.ERA + i, "dotyk zakładki")
-	var strength := RecruitPanel.strength_pos(b.x, eras[0].position.x - RecruitPanel.GAP, "Siła 9999", "")
+	var strength := RecruitPanel.strength_pos(b.x, eras[0].position.x - RecruitPanel.GAP, "Siła 9999")
 	assert_true(strength.x >= 0, "siła mieści się przed zakładkami")
 	var tiles := RecruitPanel.tile_rects(b.x, b.y, RecruitPanel.of_era(all_units, 0).size())
 	var three := RecruitPanel.tile_rects(b.x, b.y, 3)
@@ -234,18 +234,14 @@ func test_panel_modes_and_layout() -> bool:
 	return true
 
 
-func test_hud_army_button_and_recruit_card() -> bool:
+## Szkolenie idzie przez Wojsko w kolumnie (#770): karta budynku wojskowego to Ulepsz, Rozbierz i Zamknij.
+func test_hud_army_button_and_card_without_recruit() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	var army := Hud.column_rect(b.y, Hud.column_targets(false).find(Hud.Target.ARMY), true)
 	assert_eq(Hud.target_at(army.get_center(), VIEW, b.x, b.y, false, false), Hud.Target.ARMY, "Wojsko w kolumnie")
-	var card := Hud.card_rects(VIEW, true)
-	assert_eq(card.size(), 4, "karta budynku rekrutacji: 4 przyciski")
-	assert_true(card[0].position.x >= b.x and card[-1].end.x <= b.y, "karta mieści się na 320 px")
-	assert_eq(Hud.target_at(card[2].get_center(), VIEW, b.x, b.y, false, true, true), Hud.Target.CARD + Hud.CardButton.RECRUIT,
-			"trzeci przycisk: Szkol")
-	assert_eq(Hud.target_at(card[3].get_center(), VIEW, b.x, b.y, false, true, true), Hud.Target.CARD + Hud.CardButton.CLOSE,
-			"czwarty: Zamknij")
+	assert_true(not Hud.card_buttons().has(Hud.CardButton.GENERALS), "zwykła karta bez rekrutacji")
 	var plain := Hud.card_rects(VIEW)
+	assert_true(plain[0].position.x >= b.x and plain[-1].end.x <= b.y, "karta mieści się na 320 px")
 	assert_eq(Hud.target_at(plain[2].get_center(), VIEW, b.x, b.y, false, true), Hud.Target.CARD + Hud.CardButton.CLOSE,
 			"zwykła karta: trzeci to Zamknij")
 	return true

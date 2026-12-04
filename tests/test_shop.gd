@@ -151,17 +151,6 @@ func test_panel_claim_flow() -> bool:
 	return true
 
 
-func test_market_card_has_shop_button() -> bool:
-	var buttons := Hud.card_buttons(false, false, false, false, true)
-	assert_eq(buttons, [Hud.CardButton.SHOP, Hud.CardButton.CLOSE] as Array[int], "Sklep i Zamknij")
-	assert_eq(Hud.card_label(Hud.CardButton.SHOP), "Sklep", "napis")
-	var view := Vector2(320, 180)
-	var rects := Hud.card_rects(view, false, false, false, false, true)
-	var t := Hud.target_at(rects[0].get_center(), view, Hud.CORNER_INSET, 300, false, true, false, false, false, false, false, true)
-	assert_eq(t, Hud.Target.CARD + Hud.CardButton.SHOP, "dotknięcie Sklepu")
-	return true
-
-
 ## Liczby klienta to liczby z migracji (CHECK w bazie).
 func test_limits_match_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)

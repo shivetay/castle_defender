@@ -216,7 +216,7 @@ func test_panel_switches_views() -> bool:
 
 ## Karta Strażnicy prowadzi do rankingu.
 func test_watchtower_card_has_ranking() -> bool:
-	var buttons := Hud.card_buttons(false, true)
+	var buttons := Hud.card_buttons(true)
 	assert_true(buttons.has(Hud.CardButton.RANKING), "Ranking na karcie Strażnicy")
 	assert_eq(Hud.card_label(Hud.CardButton.RANKING), Hud.RANKING_LABEL, "napis")
 	return true
