@@ -22,7 +22,7 @@ select is(private.unit_goods_cost(37), '{}'::jsonb, 'jednostka spoza tablicy nie
 select is(private.unit_goods_cost(35), '{"23": 40, "35": 5}'::jsonb, 'Bombarda bez zmian');
 select is(private.unit_goods_cost_at(36, 3), '{"19": 1, "21": 1, "23": 20}'::jsonb, 'Wóz bojowy w epoce IV: ten sam koszt (#534)');
 select is(private.unit_goods_cost_at(19, 3), '{"24": 1, "36": 1}'::jsonb, 'Puklerznik w epoce IV dalej z puklerzem żelaznym (#534)');
-select is(private.unit_rules() -> 36, '[3, "A25", 36]'::jsonb, 'Wóz bojowy: epoka IV, A25, Kuźnia');
+select is(private.unit_rules() -> 36, '[3, "A25", 46]'::jsonb, 'Wóz bojowy: epoka IV, A25, Warsztat oblężniczy (#662)');
 select is(private.train_ms(36, 1), 90000::bigint, 'Wóz bojowy: 90 s na poziomie 1');
 
 -- ---- drzewko ----
@@ -80,10 +80,11 @@ create trigger castles_economy_free before insert on public.castles
 create trigger castles_economy_free_after after insert or update of data on public.castles
   for each row execute function pg_temp.economy_free();
 
--- Zamek epoki IV: Dwór IV.1, Kuźnia IV.1, badania do A25, oddziały `p_squads` i zapas 37 towarów z {towar: ilość}.
+-- Zamek epoki IV: Dwór IV.1, Kuźnia IV.1, Warsztat oblężniczy IV.1 (#662), badania do A25, oddziały `p_squads` i zapas
+-- 37 towarów z {towar: ilość}.
 create function pg_temp.castle(p_squads jsonb, p_goods jsonb) returns jsonb language sql as $$
   select jsonb_build_object('grid',
-      '{"buildings": [[1, 5, 16, 30, 30, 2, 2], [2, 36, 16, 10, 10, 2, 2]]}'::jsonb,
+      '{"buildings": [[1, 5, 16, 30, 30, 2, 2], [2, 36, 16, 10, 10, 2, 2], [3, 46, 16, 14, 10, 2, 2]]}'::jsonb,
     'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A38", "A45", "A40", "A41", "A44", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G24", "A25"]}'::jsonb,
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb),
