@@ -46,7 +46,7 @@ const SPEC_NAMES: Array[String] = ["atak", "obrona", "zwiad", "morale"]
 ## Perk główny (poziom 1).
 const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrzydlenie 20% szybciej",
 		"Wał, palisada, kopiec +15% wytrz.", "+15 morale, straty morale -20%",
-		"Szarża Kopijnika +15% obrażeń", "Taran +20% w bramy, Kot osłania o 20%",
+		"Szarża konnicy +15% obrażeń", "Taran +20% w bramy, Kot osłania o 20%",
 		"Baszta przy kopcu, kopiec +15%", "Ciężka piechota +10% życia"]
 ## Od której epoki generała da się zrekrutować (0 = I).
 const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1]
@@ -87,7 +87,7 @@ const MOUND_BUILDER_HP_PERCENT := 115
 ## Wieszcz (#599, TYMCZASOWE): +15 morale strony na start, a straty zabierają 80% zwykłej utraty morale.
 const SEER_MORALE := 15
 const SEER_MORALE_LOSS_PERCENT := 80
-## Generałowie epoki II (#600, TYMCZASOWE): szarża Kopijnika ×1,15; Taran ×1,2 w bramy, a obrażenia od strzał pod
+## Generałowie epoki II (#600, TYMCZASOWE): szarża Kopijnika i Rycerza konnego (#469) ×1,15; Taran ×1,2 w bramy, a obrażenia od strzał pod
 ## Kotem ×0,8 jego zwykłej osłony; baszta przy Kopcu i Kopiec ×1,15 wytrzymałości, kolce fosy ×1,15, strzelcy obrońcy
 ## na baszcie albo Kopcu ×1,1; ciężka piechota (klasa HEAVY) ×1,1 życia.
 const CAVALRY_CHARGE_PERCENT := 115

@@ -53,7 +53,7 @@ func test_no_goods_no_training() -> bool:
 	assert_eq(rec.orders.size(), 0, "nic w kolejce")
 	assert_eq(e.amounts[EconomyConfig.Res.FOOD], food, "żywność nie zeszła")
 	assert_eq(goods.amounts[G.ARROW], 500, "strzały nie zeszły")
-	assert_eq(RecruitPanel.missing_text(U.ARCHER, goods), "Brak: 1 Łuk (Łukmistrz)", "brak z budynkiem, który go robi")
+	assert_eq(RecruitPanel.missing_text(U.ARCHER, goods), "Brak: Łuk (Łukmistrz)", "brak z budynkiem, który go robi")
 	return true
 
 
@@ -183,7 +183,8 @@ func test_panel_modes_and_layout() -> bool:
 			U.DIGGER, U.BUCKLER_SWORDSMAN, U.CARPENTER, U.LADDERMAN] as Array[int],
 			"Koszary: lekka piechota i ludzie-inżynierowie (Puklerznik #468; Cieśla, Drabiniarz, #105; Drab #623); machiny"
 			+ " od #662 w Warsztacie oblężniczym")
-	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.WAGON] as Array[int], "Stajnia: konnica i Wóz")
+	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.KNIGHT, U.WAGON] as Array[int],
+			"Stajnia: konnica i Wóz (Rycerz konny #469)")
 	assert_true(not RecruitPanel.recruits(K.MANOR), "Dwór nie szkoli")
 	assert_true(RecruitPanel.recruits(K.TAR_KILN), "Smolarnia szkoli Podpalacza")
 	var b := Hud.content_bounds(VIEW, Rect2())

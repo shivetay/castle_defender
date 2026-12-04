@@ -1461,7 +1461,7 @@ func reload_ticks(unit: int) -> int:
 func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	var dmg := UnitTypes.damage(f.unit, enemy.unit)
 	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE
-	if f.unit == UnitTypes.Unit.LANCER and not f.charged and not BattleConfig.CHARGE_STOPPERS.has(enemy.unit):
+	if BattleConfig.CHARGE_UNITS.has(f.unit) and not f.charged and not BattleConfig.CHARGE_STOPPERS.has(enemy.unit):
 		dmg = dmg * BattleConfig.CHARGE_PERCENT / 100
 		if general_is(f.side, Generals.Kind.CAVALRY_MASTER):
 			@warning_ignore("integer_division")

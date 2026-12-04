@@ -65,7 +65,7 @@ const TECHS: Array = [
 	["A48", "Kowalstwo", Branch.ATTACK, 2, false, ["G23"], "budynek Kuźnia: miecze i halabardy z żelaza"],
 	["A49", "Płatnerstwo", Branch.ATTACK, 2, false, ["A48"], "budynek Płatnerz: kolczugi i zbroje płytowe z żelaza"],
 	["A50", "Szermierka z puklerzem", Branch.ATTACK, 2, false, ["A48"], "jednostka Puklerznik"],
-	["A51", "Rycerstwo", Branch.ATTACK, 2, false, ["A49", "A22"], "jednostka Rycerz konny (efekt wkrótce)"],
+	["A51", "Rycerstwo", Branch.ATTACK, 2, false, ["A49", "A22"], "jednostka Rycerz konny (następca Kopijnika)"],
 	["A8", "Kusza z korbą", Branch.ATTACK, 2, false, ["A2", "A48"], "budynek Warsztat kuszniczy, jednostka Pawężnik (następca Tarczownika), jednostka Kusznik"],
 	["A23", "Halabarda", Branch.ATTACK, 2, false, ["A8"], "jednostka Halabardnik (następca Drużynnika)"],
 	["A11", "Pozorowany odwrót", Branch.ATTACK, 2, false, ["A7"], "manewr Fałszywy atak"],

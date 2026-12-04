@@ -32,6 +32,7 @@ enum Unit {
 	FIRE_MASTER,
 	FIELD_GUN, CULVERIN, BOMBARD,
 	WAR_WAGON,
+	KNIGHT,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -127,6 +128,11 @@ const UNITS: Array = [
 	# Szkoli się w Warsztacie oblężniczym (#662) po A25 Tabor wozowy; koń ze Stajni i uprząż od Rymarza jak u Wozu. Koszty TYMCZASOWE.
 	["Wóz bojowy", ENGINEERING, 3, 350, 6, 4, 1, "A25", K.SIEGE_WORKSHOP, {R.WOOD: 120},
 			{G.IRON: 20, G.HORSE: 1, G.HARNESS: 1}],
+	# Ciężka konnica epoki III (#469, ADR 0090): statystyki z notatki Jednostki. Koń ze Stajni, siodło od Rymarza, zbroja
+	# płytowa od Płatnerza, kopia od Drzewcarza i miecz z Kuźni (4 żelaza pośrednio). Szarża jak u Kopijnika
+	# (BattleConfig.CHARGE_UNITS). Ewolucja Kopijnika (EVOLUTIONS). Żywność TYMCZASOWA.
+	["Rycerz konny", C.FAST, 2, 240, 30, 1, 5, "A51", K.STABLE, {R.FOOD: 25},
+			{G.HORSE: 1, G.SADDLE: 1, G.PLATE_ARMOR: 1, G.LANCE: 1, G.SWORD: 1}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -138,22 +144,23 @@ const AGE_GOODS_COST := {
 }
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
-## konnica (Jeździec, Kopijnik, Zwiadowca) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
+## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046).
 ## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_siege_engineering.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0]
+		5, 5, 5, 5, 0, 0, 0, 0, 10]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
 ## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Kusznik 2 (#467, ADR 0041).
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
 ## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622),
-## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626), Wóz bojowy 4 (#627). Decyzja
+## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626), Wóz bojowy 4 (#627), Rycerz konny 2
+## jak konnica (#469). Decyzja
 ## balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
-		1, 2, 1, 1, 4, 6, 8, 4]
+		1, 2, 1, 1, 4, 6, 8, 4, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -161,7 +168,8 @@ const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 ## Ewolucje (#466, ADR 0038): stara jednostka → następca. Następca stoi na liście budynku zaraz
 ## za starą jednostką, a starą da się dalej szkolić, także po odblokowaniu następcy (#663, ADR 0062).
 ## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Halabardnik → Pikinier od A24
-## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wojownik z toporem → Drab od A52 (#623, ADR 0075). Wytyczne kolejnych ścieżek: #519.
+## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wojownik z toporem → Drab od A52 (#623, ADR 0075). Kopijnik → Rycerz konny
+## od A51 (#469, ADR 0090). Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.AXE_WARRIOR: Unit.MERCENARY,
 	Unit.ARCHER: Unit.REFLEX_ARCHER,
@@ -169,6 +177,7 @@ const EVOLUTIONS: Dictionary = {
 	Unit.GAMBESON_WARRIOR: Unit.HALBERDIER,
 	Unit.HALBERDIER: Unit.PIKEMAN,
 	Unit.CROSSBOWMAN: Unit.ARQUEBUSIER,
+	Unit.LANCER: Unit.KNIGHT,
 }
 
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
@@ -176,7 +185,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
-		"Taraśnica", "Kolubryna", "Bombarda", "Wóz bojowy"]
+		"Taraśnica", "Kolubryna", "Bombarda", "Wóz bojowy", "Rycerz"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -217,6 +226,7 @@ const ROLES: Array[String] = [
 	"Daleki ostrzał z 4-13 kratek co 5 s: najpierw budynki, potem jednostki.",
 	"Kula 120 z 3-10 kratek co 7 s. Bije tylko mury, palisady i bramy.",
 	"Ruchoma osłona: 4 najbliższych strzelców obok dostaje −50% od strzał i kul. Strzela z 4 kratek.",
+	"Ciężka jazda w zbroi płytowej. Pierwsze uderzenie to szarża ×2. Następca Kopijnika.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.
