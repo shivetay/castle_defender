@@ -11,7 +11,7 @@ const R := EconomyConfig.Res
 const SIDE := Battle.Side
 const T0 := 1_000_000
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261204210000_artillery_age_four.sql"
+const MIGRATION := "res://supabase/migrations/20261204220000_artillery_age_four.sql"
 const PGTAP := "res://supabase/tests/database/artillery_age_four_test.sql"
 const GUNS: Array[int] = [U.FIELD_GUN, U.CULVERIN, U.BOMBARD]
 
