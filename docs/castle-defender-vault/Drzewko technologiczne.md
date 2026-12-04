@@ -32,7 +32,7 @@
 | A12 | ★ Proch strzelniczy | III | warunek przejścia III → IV, odblokowuje broń palną | A9 |
 | A13 | Bombardy | IV | jednostka Bombarda | A12 |
 | A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi | A13 |
-| A24 | Pika | IV | jednostka Pikinier | A23 |
+| A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
 | A25 | Tabor wozowy | IV | jednostka Wóz bojowy | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter | A13 |
 | A16 | Szkoła saperów | V | jednostka Saper, manewr Podkop | A14 |
@@ -81,7 +81,7 @@ Technologie odblokowują budynki rekrutacji i wytwórców z [[Klasy jednostek i 
 | A52 | Zaciąg drabów | IV | jednostka Drab | A48 |
 | A53 | Strzelcy konni | IV | jednostka Strzelec konny | A8, A7 |
 | A54 | Ogniomistrzostwo | IV | jednostka Ogniomistrz | A12, A3 |
-| A55 | Rusznikarstwo | IV | budynek Rusznikarnia; Hakownik wymaga tej technologii | A12, A48 |
+| A55 | Rusznikarstwo | IV | budynek Rusznikarnia; jednostka Hakownik, następca Kusznika (#622) | A12, A48 |
 | A56 | Hajducy | V | jednostka Hajduk | A55 |
 | A57 | Gwardia | V | jednostka Gwardzista z partyzaną | A49, A24 |
 | A58 | Gwintówka | V | jednostka Strzelec wyborowy | A15 |

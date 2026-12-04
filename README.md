@@ -179,8 +179,8 @@ w sekcji „Następny etap”.
   Liczby epoki IV są tymczasowe.
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
-  ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), reszta efektów jeszcze czeka: Pikinier
-  i Hakownik (wymaga A55) #622, Drab #623, Strzelec konny #624, a Ogniomistrz #625. Migracja `age_four_unit_techs`
+  ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622),
+  reszta efektów jeszcze czeka: Drab #623, Strzelec konny #624, a Ogniomistrz #625. Migracja `age_four_unit_techs`
   podmienia drzewko na serwerze (wgrywa właścicielka). Drzewko badań ma od epoki II podzakładki epok jak
   ekran budowy: kolumna I … epoka gracza na lewo od kafelków, a gałąź pokazuje technologie wybranej epoki
   (pusta: „Brak technologii tej epoki”); otwiera się na epoce gracza.
@@ -196,6 +196,12 @@ w sekcji „Następny etap”.
   (ADR 0033), liczby tymczasowe. Nowe przepisy są na końcu, więc przy braku żelaza biorą je ostatnie. Cztery nowe
   towary (35 w zbrojowni, ikony 5×5) widać w zapasie, zanim zużyją je Drab (#623), Pikinier i Hakownik (#622) oraz
   działa (#626). Migracja `forge_age_four` uczy serwer nowych przepisów i 35 towarów (wgrana na projekt 4.12.2026).
+- Pikinier i Hakownik (#622, ADR 0072): ciężka i strzelecka jednostka epoki IV, następcy Halabardnika (A24, Dom
+  drużyny) i Kusznika (A55, Strzelnica); starsi zostają do szkolenia (ADR 0062). Pikinier: HP 90, atak 12, zasięg 2,
+  20 żywności + pika + napierśnik, ×2 przeciw konnicy, a szarża Kopijnika łamie się na nim (bez ×2). Hakownik: HP 45,
+  atak 24, zasięg 5, 15 żywności + hakownica + 10 kul, przeładowuje 2 s jak Kusznik. Liczby tymczasowe. Proch do
+  kosztu Hakownika dopisze Prochownia (#616). Migracja `pikeman_arquebusier` uczy serwer 31 rodzajów jednostek
+  (wgrywa właścicielka).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
@@ -1411,6 +1417,9 @@ Wytwórcy epoki IV (#621) są w kodzie. Migracja `forge_age_four` jest na projek
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać 35 towarów; starszy klient z 22–31
 towarami działa dalej. Bilans zużycia towarów liczy
 żelazo toporów, pik i kul oraz żelazo i skórę napierśników. Bitwa nie widzi towarów, więc `sim_version` zostaje.
+Pikinier i Hakownik (#622) są w kodzie. Migrację `pikeman_arquebusier` wgrywa właścicielka przy wydaniu, przed klientem
+z #622 (nowy klient zapisuje jednostki 29 i 30); starszy klient działa dalej. Łamanie szarży i wolne przeładowanie
+zmieniają bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
