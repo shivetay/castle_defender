@@ -84,7 +84,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 create function pg_temp.castle(p_squads jsonb, p_goods jsonb) returns jsonb language sql as $$
   select jsonb_build_object('grid',
       '{"buildings": [[1, 5, 16, 30, 30, 2, 2], [2, 19, 1, 10, 10, 3, 2], [3, 20, 1, 14, 10, 3, 2]]}'::jsonb,
-    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A38", "A45", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A8", "A23", "A24", "A55"]}'::jsonb,
+    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A38", "A45", "A40", "A41", "A44", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A8", "A23", "A24", "A55"]}'::jsonb,
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb),
     'goods', jsonb_build_object('amounts',
