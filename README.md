@@ -1421,16 +1421,13 @@ Wytwórcy epoki IV (#621) są w kodzie. Migracja `forge_age_four` jest na projek
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać 35 towarów; starszy klient z 22–31
 towarami działa dalej. Bilans zużycia towarów liczy
 żelazo toporów, pik i kul oraz żelazo i skórę napierśników. Bitwa nie widzi towarów, więc `sim_version` zostaje.
-<<<<<<< HEAD
+Technologie Obrony epoki IV (#611) są w kodzie. Migracja `defense_techs_age_four` jest na projekcie `castle_defender`
+(4.12.2026, za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać O11–O13; starszy klient
+działa dalej. Bitwa się nie zmienia, więc `sim_version` zostaje. Dalej w epoce IV: Baszta artyleryjska (#614), Mur obniżony (#613) i Barbakan (#615).
 Pikinier i Hakownik (#622) są w kodzie. Migracja `pikeman_arquebusier` jest na projekcie `castle_defender` (4.12.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 29 i 30; starszy klient
 działa dalej. Łamanie szarży i wolne przeładowanie
 zmieniają bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
-=======
-Technologie Obrony epoki IV (#611) są w kodzie. Migracja `defense_techs_age_four` jest na projekcie `castle_defender`
-(4.12.2026, za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać O11–O13; starszy klient
-działa dalej. Bitwa się nie zmienia, więc `sim_version` zostaje. Dalej w epoce IV: Baszta artyleryjska (#614), Mur obniżony (#613) i Barbakan (#615).
->>>>>>> origin/main
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
