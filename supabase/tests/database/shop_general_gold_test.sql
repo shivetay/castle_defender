@@ -24,9 +24,10 @@ create temp table ids (name text primary key, id bigint);
 grant select on ids to service_role;
 
 -- ---- wydatek na generałów ----
-select is(private.generals_gold('{"generals": {"roster": [{"kind": 3, "level": 1}]}}'), 0::bigint,
-  'Wieszcz bez opłaty rekrutacji');
-select is(private.generals_gold('{"generals": {"roster": [{"kind": 3, "level": 2}, {"kind": 0, "level": 1}]}}'),
+select is((select gold from private.generals_change('{"roster": []}', '{"roster": [{"kind": 3, "level": 1}]}')),
+  0::bigint, 'Wieszcz bez opłaty rekrutacji');
+select is((select gold from private.generals_change('{"roster": []}',
+    '{"roster": [{"kind": 3, "level": 2}, {"kind": 0, "level": 1}]}')),
   130::bigint, 'awans sklepowego 80 i rekrutacja zwykłego 50');
 
 -- stan zaufany wpisany wprost: test sprawdza zakup i zapis po nim
