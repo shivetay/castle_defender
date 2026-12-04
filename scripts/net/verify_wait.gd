@@ -58,6 +58,8 @@ class Entry:
 	var bot_idx := -1
 	## Polegli atakującego do okna wyniku po poprawce serwera.
 	var fallen := 0
+	## Ranni, którzy wrócili do oddziałów (#108), do tego samego okna; plik sprzed #108 bez pola: 0.
+	var healed := 0
 	## Czas dodania (s, Unix).
 	var added_unix := 0
 	## Ile prób już poszło.
@@ -82,7 +84,7 @@ class Entry:
 		return r
 
 	func to_dict() -> Dictionary:
-		return {"body": body.duplicate(true), "bot": bot, "bot_idx": bot_idx, "fallen": fallen,
+		return {"body": body.duplicate(true), "bot": bot, "bot_idx": bot_idx, "fallen": fallen, "healed": healed,
 				"added_unix": added_unix, "tries": tries, "next_unix": next_unix, "interrupted": interrupted}
 
 
@@ -97,12 +99,13 @@ static func next_delay(tries: int) -> int:
 
 
 ## Nowy atak w weryfikacji (ten sam atak drugi raz zastępuje swój wpis). Pierwsza próba po next_delay(0).
-func add(body: Dictionary, bot: bool, bot_idx: int, fallen: int, now_unix: int) -> void:
+func add(body: Dictionary, bot: bool, bot_idx: int, fallen: int, now_unix: int, healed: int = 0) -> void:
 	var e := Entry.new()
 	e.body = body.duplicate(true)
 	e.bot = bot
 	e.bot_idx = bot_idx if bot else -1
 	e.fallen = maxi(0, fallen)
+	e.healed = maxi(0, healed)
 	e.added_unix = now_unix
 	e.next_unix = now_unix + next_delay(0)
 	_put(e)
@@ -329,6 +332,8 @@ static func _entry(raw: Variant) -> Entry:
 			e.body["destroyed"] = _ints(b.get("destroyed", []))  # zamek-bot powstaje z seeda, ruin nie ma (#99)
 	e.bot_idx = clampi(int(d["bot_idx"]), -1, BotRoster.COUNT) if e.bot else -1
 	e.fallen = maxi(0, int(d["fallen"]))
+	var h: Variant = d.get("healed", 0)
+	e.healed = maxi(0, int(h)) if h is int or h is float else 0
 	e.added_unix = int(d["added_unix"])
 	e.tries = maxi(0, int(d["tries"]))
 	e.next_unix = int(d["next_unix"])

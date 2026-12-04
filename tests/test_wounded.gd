@@ -9,6 +9,7 @@ const MIGRATION := "res://supabase/migrations/20261202170000_wounded_return.sql"
 const ATTACK := "00000000-0000-0000-0000-0000000108a1"
 const T0 := 1_700_000_000_000
 const VIEW := Vector2(320, 180)
+const MAIN := preload("res://scripts/main.gd")
 
 
 func _research(codes: Array[String]) -> Research:
@@ -131,6 +132,71 @@ func test_matches_migration() -> bool:
 	assert_true(sql.contains("v_fallen - (v_fallen * new.attacker_wounded_pct) / 100"), "w dół, osobno w oddziale")
 	return true
 
+
+
+## Po fali okna wyniku nie ma: ranni stoją przy poległych w pasku komunikatu jako „(+N)”
+## (grillowanie #108, runda 2), a najdłuższy komunikat dalej się mieści.
+func test_wave_message_healed() -> bool:
+	var reward := PveWaves.reward(4)
+	var none: Array[int] = []
+	assert_eq(Hud.fallen_text(30, 3), "polegli: 30 (+3)", "ranni przy poległych")
+	assert_eq(Hud.fallen_text(30, 0), "polegli: 30", "bez rannych bez dopisku")
+	assert_true(MAIN.wave_end_message(4, true, reward, 30, 3).contains("polegli: 30 (+3). +"), "wygrana z nagrodą")
+	assert_true(MAIN.wave_end_message(4, false, none, 30, 3).contains("polegli: 30 (+3)."), "przegrana")
+	assert_true(MAIN.wave_end_message(4, true, none, 30, 3).contains("polegli: 30 (+3)."), "bez nagrody")
+	assert_true(TutorialGoals.done_message(reward, 30, 3).contains("polegli: 30 (+3). +"), "koniec samouczka")
+	for t: String in [MAIN.wave_end_message(4, true, reward, 30, 3), MAIN.wave_end_message(4, false, none, 30, 3),
+			MAIN.wave_end_message(4, true, none, 30, 3), TutorialGoals.done_message(reward, 30, 3),
+			TutorialGoals.done_message(none, 30, 3)]:
+		assert_true(PixelFont.text_width(t) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % t)
+	return true
+
+
+## Wynik ataku czekający w pliku (#99) pamięta rannych do okna wyniku; plik sprzed #108 bez pola daje 0.
+func test_pending_finish_keeps_healed() -> bool:
+	var path := "user://test_wounded_attack_result.json"
+	PendingFinish.clear(path)
+	var r := BattleResult.new()
+	r.won = true
+	r.percent = 60
+	r.stars = [true, false, false] as Array[bool]
+	r.loot = [10, 0, 0, 0] as Array[int]
+	var p := PendingFinish.new()
+	p.body = AttackFinish.request(ATTACK, r, 3, [5] as Array[int])
+	p.fallen = 9
+	p.healed = 1
+	assert_eq(p.write(path), OK, "zapis")
+	var back := PendingFinish.read(path)
+	assert_eq(back.healed, 1, "ranni po ponownym starcie")
+	assert_eq(back.fallen, 9, "polegli po leczeniu")
+	var old := p.to_dict()
+	old.erase("healed")
+	assert_eq(PendingFinish.from_dict(old).healed, 0, "stary plik bez pola")
+	old["healed"] = -4
+	assert_eq(PendingFinish.from_dict(old).healed, 0, "ujemna liczba z pliku")
+	PendingFinish.clear(path)
+	return true
+
+
+## Wpis w weryfikacji (#417) pamięta rannych do okna poprawionego wyniku; plik sprzed #108 bez pola daje 0.
+func test_verify_wait_keeps_healed() -> bool:
+	var path := "user://test_wounded_verify.json"
+	VerifyWait.clear(path)
+	var r := BattleResult.new()
+	r.won = true
+	r.percent = 60
+	r.stars = [true, false, false] as Array[bool]
+	r.loot = [10, 0, 0, 0] as Array[int]
+	var w := VerifyWait.new()
+	w.add(AttackFinish.request(ATTACK, r, 3, [5] as Array[int]), false, -1, 9, 1_800_000_000, 1)
+	assert_eq(w.write(path), OK, "zapis")
+	var back := VerifyWait.read(path)
+	assert_eq(back.find(ATTACK).healed, 1, "ranni po ponownym starcie")
+	var old := w.to_dict()
+	((old["entries"] as Array)[0] as Dictionary).erase("healed")
+	assert_eq(VerifyWait.from_dict(old).find(ATTACK).healed, 0, "stary plik bez pola")
+	VerifyWait.clear(path)
+	return true
 
 func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 	var c := grid.terrain.center()
