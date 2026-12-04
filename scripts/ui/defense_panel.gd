@@ -233,6 +233,32 @@ static func tower_reach(grid: BuildGrid) -> Array[Vector2i]:
 		for c in Battle.reach_cells(Battle.structure_origin(grid.buildings[id]), Battle.planned_tower_range(grid, id),
 				grid.terrain.size):
 			inside[c] = true
+	return _rows(grid, inside)
+
+
+## Kratki w zasięgu dział w Basztach artyleryjskich zamku `grid` (#784): pierścień TOWER_GUN_MIN_RANGE–TOWER_GUN_RANGE
+## od środka każdej baszty (jak Battle.gun_target), bez powtórzeń, wierszami. Pusto, gdy w bitwie działa by nie
+## strzelały: bez O11 w badaniach obrońcy `research` albo bez zbudowanej Prochowni (Battle.gun_supplied).
+static func gun_reach(grid: BuildGrid, research: Research) -> Array[Vector2i]:
+	if research == null or not research.is_done("O11"):
+		return []
+	var supplied := false
+	for id: int in grid.kinds:
+		if BattleConfig.TOWER_GUN_SUPPLY_KINDS.has(grid.kinds[id]) and grid.levels[id] >= 1:
+			supplied = true
+	if not supplied:
+		return []
+	var inside: Dictionary[Vector2i, bool] = {}
+	for id: int in grid.kinds:
+		if Battle.artillery_tower(grid.kinds[id], grid.levels[id]):
+			for c in Battle.reach_cells(Battle.structure_origin(grid.buildings[id]), BattleConfig.TOWER_GUN_RANGE,
+					grid.terrain.size, BattleConfig.TOWER_GUN_MIN_RANGE):
+				inside[c] = true
+	return _rows(grid, inside)
+
+
+## Kratki `inside` wierszami, od góry (PlanMarks.reach rysuje je jednym obszarem).
+static func _rows(grid: BuildGrid, inside: Dictionary[Vector2i, bool]) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for y in grid.terrain.size:
 		for x in grid.terrain.size:
