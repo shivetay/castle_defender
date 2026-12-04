@@ -21,6 +21,12 @@ const HIDDEN_TARGET := "Cel: nieznany budynek"
 const WAGON_HINT := "Wóz: dotknij trawy, ostatni punkt to postój"
 ## Ostrzał (#314): obszar postoju łuczników na mapie, kratki wokół punktu postoju (3×3).
 const HOLD_RADIUS := 1
+## Ręczny postój Ostrzału (#730): nazwa rozkazu na pasku i komunikaty.
+const MANUAL_HOLD_NAME := "Ostrzał: postój ręczny"
+const HOLD_SET := "Postój: ręczny"
+const HOLD_BAD := "Postój tylko na lądzie, poza budynkiem"
+const HOLD_OUT_OF_RANGE := "Postój: ręczny. Cel poza zasięgiem"
+const HOLD_DRAG := "Przenieś postój: upuść na trawę"
 ## Połowa celu dotyku końca strzałki (min. 12×12 px logicznych).
 const END_HIT := 6
 ## Mgła (#28, #355): jeden pełny prostokąt na całym obszarze zamku, bez zarysów budynków.
@@ -47,6 +53,8 @@ var _terrain_age := -1
 var states: Dictionary = {}
 ## Podgląd przeciąganego końca strzałki (kratka); NO_TARGET = bez przeciągania.
 var drag_end_cell := AttackPlan.NO_TARGET
+## Podgląd przeciąganego postoju Ostrzału wybranego oddziału (#730); NO_TARGET, gdy nic nie jest przeciągane.
+var drag_hold_cell := AttackPlan.NO_TARGET
 ## Co odsłonił zwiad (#28); pusty obszar = cały zamek we mgle.
 var intel := ScoutIntel.new()
 
@@ -243,6 +251,7 @@ static func target_text(grid: BuildGrid, id: int, scout: ScoutIntel = null) -> S
 static func clear(o: AttackPlan.Order) -> void:
 	o.target = AttackPlan.NO_TARGET
 	o.waypoints.clear()
+	o.hold = AttackPlan.NO_TARGET  # postój znów liczy bitwa (#730)
 
 
 ## Start rozkazu na pasku. Wóz (#235) rusza najwcześniej po AttackPlan.WAGON_DELAY_S sekundach,
@@ -268,6 +277,8 @@ static func describe(o: AttackPlan.Order) -> Array[String]:
 		name = "Osłona oddziału %d" % o.escort
 	elif o.manoeuvre == AttackPlan.Manoeuvre.SIEGE and o.escort > 0:
 		name = "Wieża oddziału %d" % o.escort
+	elif o.manoeuvre == AttackPlan.Manoeuvre.RANGED and o.hold != AttackPlan.NO_TARGET:
+		name = MANUAL_HOLD_NAME
 	return [name, "Start: %s  Odwrót: %s" % [start_text(o), retreat_text(o.retreat_percent)]]
 
 
@@ -283,22 +294,52 @@ static func unit_range(unit: int, research: Research = null) -> int:
 
 
 ## Punkt postoju Ostrzału (#314): ta sama kratka, którą wyznaczy bitwa (Battle.fire_hold_cell),
-## dla celu rozkazu (albo `end_override` przy przeciąganiu). NO_TARGET, gdy rozkaz to nie Ostrzał,
-## jednostka nie strzela z dystansu albo nie ma celu.
+## dla celu rozkazu (albo `end_override` przy przeciąganiu). Ręczny postój (#730: `hold_override` przy
+## przeciąganiu albo `o.hold`) to Battle.manual_hold_cell, także bez celu. NO_TARGET, gdy rozkaz to nie Ostrzał,
+## jednostka nie strzela z dystansu albo nie ma ani celu, ani ręcznego postoju.
 static func fire_hold(o: AttackPlan.Order, b: BotCastle, unit: int, research: Research = null,
-		end_override: Vector2i = AttackPlan.NO_TARGET) -> Vector2i:
+		end_override: Vector2i = AttackPlan.NO_TARGET, hold_override: Vector2i = AttackPlan.NO_TARGET) -> Vector2i:
 	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED or unit < 0:
 		return AttackPlan.NO_TARGET
 	var r := unit_range(unit, research)
 	if r < BattleConfig.RANGED_MIN_RANGE:
 		return AttackPlan.NO_TARGET
+	var grid := b.grid
+	var free := func(c: Vector2i) -> bool: return grid.terrain.is_walkable(c) and grid.building_at(c) == 0
+	var manual := hold_override if hold_override != AttackPlan.NO_TARGET else o.hold
+	if manual != AttackPlan.NO_TARGET:
+		return Battle.manual_hold_cell(manual, grid.terrain.size, free)
 	var goal := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
 	var id := b.grid.building_at(goal) if goal != AttackPlan.NO_TARGET else 0
 	if id == 0:
 		return AttackPlan.NO_TARGET
-	var grid := b.grid
-	var free := func(c: Vector2i) -> bool: return grid.terrain.is_walkable(c) and grid.building_at(c) == 0
 	return Battle.fire_hold_cell(b.spawn, grid.buildings[id], r, grid.terrain.size, free)
+
+
+## Czy `world` (piksele świata) trafia w obszar postoju Ostrzału `hold` (3×3 kratki, więcej niż 12×12 px
+## logicznych przy każdym zoomie), który przeciąga się palcem (#730).
+static func hit_hold(hold: Vector2i, size: int, world: Vector2) -> bool:
+	if hold == AttackPlan.NO_TARGET:
+		return false
+	var r := hold_rect(hold, size)
+	return Rect2(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL).has_point(world)
+
+
+## Ręczny postój Ostrzału na kratce `cell` (#730, ADR 0072): tylko na mapie, na lądzie i poza budynkiem.
+## Zwraca komunikat dla paska; z celem poza zasięgiem z postoju ostrzega, ale postój ustawia.
+static func set_hold(o: AttackPlan.Order, b: BotCastle, cell: Vector2i, unit: int, research: Research = null) -> String:
+	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED:
+		return HINT
+	var grid := b.grid
+	if not grid.terrain.in_bounds(cell) or not grid.terrain.is_walkable(cell) or grid.building_at(cell) != 0:
+		return HOLD_BAD
+	o.hold = cell
+	var goal := end_cell(o, b)
+	var id := grid.building_at(goal) if goal != AttackPlan.NO_TARGET else 0
+	if id != 0 and unit >= 0 and not Battle.cell_rect_in_range(cell, grid.buildings[id],
+			maxi(BattleConfig.RANGED_MIN_RANGE, unit_range(unit, research))):
+		return HOLD_OUT_OF_RANGE
+	return HOLD_SET
 
 
 ## Kratki w zasięgu oddziału z jednostkami `unit` stojącego na postoju `hold` (#730), z badaniami atakującego
@@ -490,8 +531,9 @@ func _draw_intel() -> void:
 ## Trasa oddziału (#673): kreska z obrysem, romby punktów trasy, grot przy celu, numer oddziału przy starcie.
 func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 	var preview := drag_end_cell if o.squad == selected else AttackPlan.NO_TARGET
+	var hold_preview := drag_hold_cell if o.squad == selected else AttackPlan.NO_TARGET
 	var unit := unit_of(o.squad)
-	var hold := fire_hold(o, bot, unit, research, preview)
+	var hold := fire_hold(o, bot, unit, research, preview, hold_preview)
 	var cells := arrow_cells(o, bot, preview, hold, unit_range(unit, research) if unit >= 0 else 0)
 	if hold != AttackPlan.NO_TARGET:
 		if o.squad == selected:

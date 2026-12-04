@@ -390,6 +390,8 @@ func test_server_migration_matches_game() -> bool:
 	assert_true(sql.contains("private.json_int(e -> 'escort', 1, p_squads)"), "escort w zakresie armii")
 	assert_true(sql.contains("private.plan_techs_problem(p_plan, p_done, p_age, null::jsonb)"), "wersja bez armii")
 	for key in AttackPlan.ORDER_KEYS:
+		if key == "hold":
+			continue  # ręczny postój Ostrzału jest w `*_fire_hold.sql` (#730, test_fire_hold)
 		assert_true(sql.contains("'%s'" % key), "klucz %s" % key)
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")

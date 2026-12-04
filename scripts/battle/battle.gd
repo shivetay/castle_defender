@@ -1718,6 +1718,7 @@ func _derive_order(squad: int) -> void:
 		r.retreat_percent = src.retreat_percent
 		r.flank_left = src.flank_left
 		r.escort = src.escort
+		r.hold = src.hold  # ręczny postój Ostrzału (#730) jak u oddziału, od którego rezerwa bierze rozkaz
 	r.start = AttackPlan.Start.NOW
 	r.start_value = 0
 	if r.escort != 0 and (not AttackPlan.uses_escort(r.manoeuvre) or r.escort == squad \
@@ -1959,6 +1960,8 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 ## ma nic, oddział rusza z postoju naprzód: po swojej linii marszu (punkty trasy z planu), a potem
 ## na cel, aż znów coś wejdzie w zasięg. Cel padł i nie ma trasy: oddział stoi i strzela do tego,
 ## co podejdzie. Jednostki bez dystansu: jak w szturmie.
+## Ręczny postój z planu (`o.hold`, #730, ADR 0072): oddział najpierw dochodzi na tę kratkę (wroga w zasięgu bije
+## po drodze), a cel w zasięgu ostrzeliwuje dopiero z postoju; dalej jak wyżej. Bez `hold` postój liczy automat.
 ## `Fighter.wp`: 0 = w drodze na postój, k ≥ 1 = minął postój i k − 1 punktów linii marszu.
 func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var r := range_of(f)
@@ -1969,6 +1972,13 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	# Wróg w zasięgu strzału: stój i bij; nie idź naprzód.
 	if _hold(f):
 		return
+	if f.wp == 0 and o.hold != AttackPlan.NO_TARGET:
+		var manual := _fire_hold_cell(key, t, r, o.hold)
+		if f.cell() != manual:
+			_walk(f, manual, manual.x * BattleConfig.SUB + BattleConfig.SUB / 2,
+					manual.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+			return
+		f.wp = 1
 	# Cel w zasięgu: ostrzał z miejsca, bez dalszego marszu pod mur.
 	if t != null and _rect_in_range(f, t.rect, r):
 		_strike_structure(f, t)
@@ -1992,12 +2002,14 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		_walk_to(f, t, true)
 
 
-## Jedna kratka postoju oddziału na Ostrzał: od strony wejścia, w zasięgu `cells` od budynku-celu.
+## Jedna kratka postoju oddziału na Ostrzał: od strony wejścia, w zasięgu `cells` od budynku-celu, albo
+## ręczny postój `manual` z planu (#730) przesunięty na najbliższą wolną kratkę (manual_hold_cell).
 ## Ustalana raz na klucz oddziału; potem wszyscy idą na nią i strzelają stąd.
-func _fire_hold_cell(key: int, t: Structure, cells: int) -> Vector2i:
+func _fire_hold_cell(key: int, t: Structure, cells: int, manual: Vector2i = AttackPlan.NO_TARGET) -> Vector2i:
 	if _sq_fire.has(key):
 		return _sq_fire[key]
-	var hold := fire_hold_cell(_spawn, t.rect, cells, _terrain.size, _free_ground)
+	var hold := manual_hold_cell(manual, _terrain.size, _free_ground) if manual != AttackPlan.NO_TARGET \
+			else fire_hold_cell(_spawn, t.rect, cells, _terrain.size, _free_ground)
 	_sq_fire[key] = hold
 	return hold
 
@@ -2012,6 +2024,12 @@ static func fire_hold_cell(spawn: Vector2i, rect: Rect2i, cells: int, size: int,
 		if cell_rect_in_range(cand, rect, reach):
 			return cand
 	return walkable_near(fire_hold_point(spawn, rect, reach, size), size, free)
+
+
+## Ręczny postój Ostrzału (#730, ADR 0072): kratka `cell` z planu, a gdy nie da się na niej stanąć (`free`),
+## najbliższa wolna (walkable_near). Tę samą kratkę pokazuje plan ataku (AttackPlanner.fire_hold).
+static func manual_hold_cell(cell: Vector2i, size: int, free: Callable) -> Vector2i:
+	return walkable_near(cell, size, free)
 
 
 ## Punkt ostrzału między wejściem `spawn` a prostokątem celu `rect`: o `cells` kratek od krawędzi

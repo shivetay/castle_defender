@@ -45,6 +45,9 @@ const PICK_Y := 9
 const PICK_IN := 4
 const PICK_TITLE := "Manewry"
 const MORE_LABEL := "Więcej"
+const CLEARED := "Cel i trasa wyczyszczone"
+## Ostrzał (#730): Wyczyść wraca też do postoju liczonego przez bitwę.
+const CLEARED_RANGED := "Wyczyszczone, postój: auto"
 ## Karta generała (#673) w lewym górnym rogu: miejsce na portret (na razie pusta ramka), imię generała,
 ## siła ataku, zwiad i łup. Cała karta przełącza generała.
 const CARD_W := 128
@@ -78,6 +81,8 @@ var pick_page := 0
 var _swallow_release := false
 ## Przeciąganie uchwytu końca strzałki wybranego oddziału (nie rusza kamery).
 var _drag_end := false
+## Przeciągany jest obszar postoju Ostrzału (#730), a nie koniec strzałki.
+var _drag_hold := false
 ## Palec, który trzyma uchwyt; dotknięcia innych palców w trakcie są połykane.
 var _drag_index := -1
 
@@ -91,9 +96,11 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
 		picking = false
 		_drag_end = false
+		_drag_hold = false
 		_drag_index = -1
 		if planner != null:
 			planner.drag_end_cell = AttackPlan.NO_TARGET
+			planner.drag_hold_cell = AttackPlan.NO_TARGET
 
 
 func _process(_delta: float) -> void:
@@ -458,6 +465,18 @@ func _input(event: InputEvent) -> void:
 			planner.drag_end_cell = AttackPlanner.end_cell(o, planner.bot)
 			planner.queue_redraw()
 			hint.emit("Przenieś koniec: upuść na budynek")
+			return
+		# obszar postoju Ostrzału (#730): przeciągnięcie ustawia ręczny postój
+		var hold := AttackPlanner.fire_hold(o, planner.bot, planner.unit_of(o.squad), planner.research) \
+				if o != null else AttackPlan.NO_TARGET
+		if AttackPlanner.hit_hold(hold, planner.bot.grid.terrain.size, _world_of(touch.position)):
+			get_viewport().set_input_as_handled()
+			_drag_end = true
+			_drag_hold = true
+			_drag_index = touch.index
+			planner.drag_hold_cell = hold
+			planner.queue_redraw()
+			hint.emit(AttackPlanner.HOLD_DRAG)
 		return
 	var was := _pressed
 	_pressed = Target.NONE
@@ -484,20 +503,30 @@ func _world_of(screen: Vector2) -> Vector2:
 
 func _move_end_preview(screen: Vector2) -> void:
 	var world := _world_of(screen)
-	planner.drag_end_cell = Vector2i((world / TerrainMap.CELL).floor())
+	var cell := Vector2i((world / TerrainMap.CELL).floor())
+	if _drag_hold:
+		planner.drag_hold_cell = cell
+	else:
+		planner.drag_end_cell = cell
 	planner.queue_redraw()
 
 
 func _finish_end_drag(screen: Vector2) -> void:
+	var was_hold := _drag_hold
 	_drag_end = false
+	_drag_hold = false
 	_drag_index = -1
 	planner.drag_end_cell = AttackPlan.NO_TARGET
+	planner.drag_hold_cell = AttackPlan.NO_TARGET
 	var o := planner.order()
 	if o == null or planner.bot == null:
 		planner.queue_redraw()
 		return
 	var cell := Vector2i((_world_of(screen) / TerrainMap.CELL).floor())
-	changed.emit(AttackPlanner.set_end(o, planner.bot.grid, cell, planner.intel))
+	if was_hold:
+		changed.emit(AttackPlanner.set_hold(o, planner.bot, cell, planner.unit_of(o.squad), planner.research))
+	else:
+		changed.emit(AttackPlanner.set_end(o, planner.bot.grid, cell, planner.intel))
 	planner.queue_redraw()
 
 
@@ -536,7 +565,7 @@ func activate(t: int) -> void:
 			changed.emit("Odwrót: %s" % AttackPlanner.retreat_text(o.retreat_percent))
 		Target.CLEAR:
 			AttackPlanner.clear(o)
-			changed.emit("Cel i trasa wyczyszczone")
+			changed.emit(CLEARED_RANGED if o.manoeuvre == AttackPlan.Manoeuvre.RANGED else CLEARED)
 
 
 ## Czego brakuje oddziałowi wybranemu w planie do manewru `m` (pusty napis: dostępny).
@@ -583,6 +612,8 @@ func choose(m: int) -> void:
 	else:
 		o.escort = 0
 	o.manoeuvre = m
+	if m != AttackPlan.Manoeuvre.RANGED:
+		o.hold = AttackPlan.NO_TARGET  # ręczny postój ma tylko Ostrzał (#730)
 	picking = false
 	changed.emit(AttackPlanner.describe(o)[0])
 
