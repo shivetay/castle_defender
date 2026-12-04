@@ -25,7 +25,7 @@ func test_bundle_offer_from_catalog() -> bool:
 	assert_eq(o.bundle, [300, 200, 200, 0] as Array[int], "ilości pakietu")
 	assert_eq(o.name, ShopNet.BUNDLE_NAME, "domyślna nazwa: Wóz z zapasami")
 	var big := ShopNet.offer_from(_row(11, ShopNet.Kind.BUNDLE, {"bundle": [99999, 5, 0, 500]}), NOW)
-	assert_eq(big.bundle, [ShopNet.RES_MAX, 5, 0, ShopNet.GOLD_MAX] as Array[int], "ilości przycięte do granic")
+	assert_eq(big.bundle, [99999, 5, 0, 500] as Array[int], "ilości bez górnych granic (#33)")
 	assert_true(ShopNet.offer_from(_row(12, ShopNet.Kind.BUNDLE, {"bundle": [300, 0, 0, 0]}), NOW) == null,
 			"pakiet z jednym surowcem odrzucony")
 	assert_true(ShopNet.offer_from(_row(13, ShopNet.Kind.BUNDLE, {"bundle": [1, 2, 3]}), NOW) == null, "zły pakiet")
@@ -40,7 +40,7 @@ func test_build_offer_from_catalog() -> bool:
 	assert_eq(o.build_minutes, 30, "minuty")
 	assert_eq(o.name, ShopNet.BUILD_NAME, "domyślna nazwa: Skrócenie budowy")
 	assert_eq(ShopNet.offer_from(_row(21, ShopNet.Kind.BUILD, {"build_minutes": 9999}), NOW).build_minutes,
-			ShopNet.BUILD_MAX, "minuty przycięte do 240")
+			9999, "minuty bez górnej granicy (#33)")
 	assert_true(ShopNet.offer_from(_row(22, ShopNet.Kind.BUILD, {"build_minutes": 2}), NOW) == null, "za mało minut")
 	assert_true(ShopNet.offer_from(_row(23, 7, {"build_minutes": 30}), NOW) == null, "nieznany typ odrzucony")
 	var res := ShopNet.offer_from(_row(24, ShopNet.Kind.RESOURCE, {"resource": 0, "amount": 100}), NOW)
@@ -146,13 +146,15 @@ func test_speed_up_shortens_only_current_order() -> bool:
 ## Liczby klienta to liczby z migracji (CHECK w bazie) i kody błędów z Edge Function.
 func test_limits_match_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
-	assert_true(sql.contains("BUILD_MIN = %d, BUILD_MAX = %d" % [ShopNet.BUILD_MIN, ShopNet.BUILD_MAX]), "minuty w opisie")
-	assert_true(sql.contains("build_minutes between %d and %d" % [ShopNet.BUILD_MIN, ShopNet.BUILD_MAX]), "minuty w CHECK")
+	assert_true(sql.contains("BUILD_MIN = %d" % ShopNet.BUILD_MIN), "minuty w opisie")
+	assert_true(sql.contains("build_minutes between %d and " % ShopNet.BUILD_MIN), "minuty w CHECK")
+	var ads := FileAccess.get_file_as_string("res://supabase/migrations/20261204160000_ad_rewards.sql")
+	assert_true(ads.contains("build_minutes >= %d and (ad or build_minutes <= cooldown_minutes)" % ShopNet.BUILD_MIN),
+			"od #33 bez górnej granicy minut, zwykła oferta nie dłużej niż odnowienie")
 	assert_true(sql.contains("build_minutes <= cooldown_minutes"), "skrócenie nie dłuższe niż odnowienie")
 	assert_true(sql.contains("BUNDLE_MIN_PARTS = %d" % ShopNet.BUNDLE_MIN_PARTS), "części pakietu w opisie")
 	assert_true(sql.contains("::integer >= %d)" % ShopNet.BUNDLE_MIN_PARTS), "części pakietu w CHECK")
-	assert_true(sql.contains("bundle[4] between 0 and %d" % ShopNet.GOLD_MAX), "złoto pakietu")
-	assert_true(sql.contains("bundle[1] between 0 and %d" % ShopNet.RES_MAX), "drewno pakietu")
+	assert_true(ads.contains("and 0 <= all (bundle)"), "pakiet od #33 tylko bez ujemnych ilości")
 	assert_true(sql.contains("kind between 0 and %d" % ShopNet.Kind.BUILD), "typy ofert")
 	assert_true(sql.contains("'no_build'"), "odmowa bez budowy")
 	var edge := FileAccess.get_file_as_string("res://supabase/functions/shop_claim/index.ts")

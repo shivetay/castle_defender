@@ -71,6 +71,12 @@ signal push_token_saved(ok: bool)
 signal shop_loaded(groups: Array[ShopNet.Group], ok: bool)
 ## Odbiór oferty (#408): ShopNet.parse_claim albo kod błędu (`error`, pusty przy sukcesie).
 signal shop_claimed(claim: Dictionary, error: String)
+## Reklamy z nagrodą (#33): katalog (`ok` = false: brak połączenia), nonce przed reklamą (`error` pusty: przyjęty),
+## wynik z wiersza `ad_rewards` (AdNet.parse_poll; `ok` = false: brak odpowiedzi) i okna ×2 z `castle_boosts`.
+signal ads_loaded(catalog: AdNet.Catalog, ok: bool)
+signal ad_started(start: Dictionary, error: String)
+signal ad_polled(result: Dictionary, ok: bool)
+signal boosts_loaded(boosts: Array[PackedInt64Array], ok: bool)
 ## Flagi z panelu admina (#280) przyszły z serwera (`ok`) albo pobranie się nie udało (zostają stare).
 signal flags_loaded(ok: bool)
 ## Logowanie kontem Google (#292) skończyło się wynikiem `result` (GoogleAuth.Result): LINKED, gdy gość
@@ -106,6 +112,8 @@ enum AttackCall { NONE, START, FINISH, LAUNCH, REPLAY, WAVE_START, WAVE_FINISH }
 enum ScoutCall { NONE, SEND, REPORTS }
 ## Żądanie sklepu w toku (#408).
 enum ShopCall { NONE, CATALOG, CLAIM }
+
+enum AdCall { NONE, CATALOG, START, POLL, BOOSTS }
 ## Żądanie poczty w toku (#411).
 enum MailCall { NONE, INBOX, CLAIM, READ }
 ## Żądanie logowania Google w toku (#292): powiązanie, logowanie innym kontem, wylogowanie odrzuconego.
@@ -171,6 +179,8 @@ var _scout_call: int = ScoutCall.NONE
 ## Sklep w Targu (#408) idzie osobnym połączeniem, naraz jedno żądanie.
 var _shop: HTTPRequest
 var _shop_call: int = ShopCall.NONE
+var _ads: HTTPRequest
+var _ads_call: int = AdCall.NONE
 ## Poczta władcy (#411) idzie osobnym połączeniem, naraz jedno żądanie; odczyty czekają w kolejce.
 var _mail: HTTPRequest
 var _mail_call: int = MailCall.NONE
@@ -315,6 +325,10 @@ func _ready() -> void:
 	_shop.timeout = TIMEOUT_S
 	add_child(_shop)
 	_shop.request_completed.connect(_on_shop_completed)
+	_ads = HTTPRequest.new()
+	_ads.timeout = TIMEOUT_S
+	add_child(_ads)
+	_ads.request_completed.connect(_on_ads_completed)
 	_mail = HTTPRequest.new()
 	_mail.timeout = TIMEOUT_S
 	add_child(_mail)
@@ -911,6 +925,77 @@ func _shop_send(call: int, path: String, body: Dictionary) -> bool:
 func _on_shop_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_shop(_shop_call, result, code, body.get_string_from_utf8())
+
+
+## Katalog ofert za reklamę (#33, `public.ad_catalog`); odpowiedź w `ads_loaded`. False: brak sieci albo inne
+## żądanie reklam jeszcze trwa.
+func load_ads() -> bool:
+	return _ads_send(AdCall.CATALOG, AdNet.CATALOG_PATH, HTTPClient.METHOD_POST, {})
+
+
+## Nonce przed reklamą dla oferty `offer_id` (#33, Edge Function `ad_reward`); `resource` -1: bez wyboru surowca.
+## Odpowiedź w `ad_started`. False: brak sieci albo inne żądanie reklam jeszcze trwa.
+func start_ad(offer_id: int, resource: int = -1) -> bool:
+	return _ads_send(AdCall.START, AdNet.START_PATH, HTTPClient.METHOD_POST, AdNet.start_request(offer_id, resource))
+
+
+## Odczyt własnego wiersza `ad_rewards` po nonce (#33); odpowiedź w `ad_polled`. False: zły nonce, brak sieci albo
+## inne żądanie reklam jeszcze trwa.
+func poll_ad(nonce: String) -> bool:
+	var path := AdNet.poll_path(nonce)
+	return not path.is_empty() and _ads_send(AdCall.POLL, path, HTTPClient.METHOD_GET, {})
+
+
+## Okna ×2 produkcji (#33, `public.castle_boosts`); odpowiedź w `boosts_loaded`. False: brak sieci albo inne żądanie
+## reklam jeszcze trwa.
+func load_boosts() -> bool:
+	return _ads_send(AdCall.BOOSTS, AdNet.BOOSTS_PATH, HTTPClient.METHOD_GET, {})
+
+
+## Czy żądanie reklam jest w drodze.
+func is_ads_pending() -> bool:
+	return _ads_call != AdCall.NONE
+
+
+## Obsługa odpowiedzi reklam (bez sieci, wołana też z testów).
+func handle_ads(call: int, result: int, code: int, body: String) -> void:
+	_ads_call = AdCall.NONE
+	var ok := outcome_of(result, code) == Outcome.OK
+	match call:
+		AdCall.CATALOG:
+			ads_loaded.emit(AdNet.parse_catalog(SupabaseConfig.parse_json(body), _now_ms()) if ok else AdNet.Catalog.new(), ok)
+		AdCall.START:
+			var error := edge_error(result, code, body)
+			var start := AdNet.parse_start(SupabaseConfig.parse_json(body)) if error.is_empty() else {}
+			if error.is_empty() and start.is_empty():
+				error = REJECTED_ERROR
+			ad_started.emit(start, error)
+		AdCall.POLL:
+			ad_polled.emit(AdNet.parse_poll(SupabaseConfig.parse_json(body)) if ok else {}, ok)
+		AdCall.BOOSTS:
+			boosts_loaded.emit(AdNet.parse_boosts(SupabaseConfig.parse_json(body)) if ok else [] as Array[PackedInt64Array], ok)
+
+
+func _ads_send(call: int, path: String, method: int, body: Dictionary) -> bool:
+	if _ads_call != AdCall.NONE or not is_online() or user_id().is_empty():
+		return false
+	_ads_call = call
+	if fake_transport:
+		sent_requests.append({"call": call, "path": path, "body": body})
+		return true
+	if _ads == null:
+		_ads_call = AdCall.NONE
+		return false
+	var data := JSON.stringify(body) if method == HTTPClient.METHOD_POST else ""
+	var err := _ads.request(config.url + path, rest_headers(), method, data)
+	if err != OK:
+		handle_ads(call, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_ads_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_ads(_ads_call, result, code, body.get_string_from_utf8())
 
 
 ## Skrzynka poczty władcy (#411, `public.mail_inbox`); odpowiedź w `mail_loaded`. False: brak sieci albo inne

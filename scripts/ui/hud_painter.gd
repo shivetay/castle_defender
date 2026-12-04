@@ -37,7 +37,8 @@ static func paint(hud: Hud) -> void:
 			Palette.WOOD[3])
 
 
-## Ikona 7×7 dołem na linii bazowej liter, obok liczba. Pełny magazyn świeci kolorem strzechy.
+## Ikona 7×7 dołem na linii bazowej liter, obok liczba. Pełny magazyn świeci kolorem strzechy, a surowiec w oknie
+## ×2 za reklamę (#33) kolorem Palette.VALID.
 static func _resources(hud: Hud) -> void:
 	var amounts := hud.economy.amounts
 	var labels := Hud.resource_labels(amounts)
@@ -45,6 +46,9 @@ static func _resources(hud: Hud) -> void:
 	for res in labels.size():
 		PixelIcons.draw_resource(hud, Vector2(xs[res], 1 + PixelFont.icon_top(PixelIcons.RES_SIZE)), res)
 		var col: Color = Palette.THATCH[2] if hud.economy.is_full(res) else Palette.INK
+		# okno ×2 za reklamę (#33): liczba w kolorze „dobrze”, czas w okienku surowca
+		if hud.economy.boost_end_ms(res, hud.economy.last_update_ms) > 0 and not hud.economy.is_full(res):
+			col = Palette.VALID
 		PixelFont.draw_text(hud, Vector2(xs[res] + PixelIcons.RES_SIZE + Hud.ICON_GAP, 1), labels[res], col, true)
 
 
