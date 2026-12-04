@@ -62,7 +62,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[23]) || 1001)))), 'goods_over_capacity', 'żelazo ponad zbrojownię odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[22])))))), 31, 'zapas starszego klienta: wszystkie towary (31 od #620)');
+    to_jsonb(array_fill(3, array[22])))))), 35, 'zapas starszego klienta: wszystkie towary (35 od #621)');
 select is((select array[min(rate) filter (where good = 22), min(rate) filter (where good = 23)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 34, 11, 0, 0, 2, 2], [7, 35, 13, 20, 20, 2, 2]]}}')),
   '{17, 10}'::bigint[], 'tempo: 17 węgla na godzinę (III.1) i 10 żelaza (III.3)');
