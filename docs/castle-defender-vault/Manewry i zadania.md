@@ -20,6 +20,7 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Wieża oblężnicza | piechota lekka i ciężka wskazuje oddział z Wieżą (`escort`); do 6 piechurów jedzie w środku nietrafialnych, reszta obok jak Osłona; Wieża przy murze wysadza 1 piechura na sekundę za mur, a padnięta po drodze wysadza ich do Szturmu z drabinami; fosa wodna ją zatrzymuje (A10, TYMCZASOWE, #458, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | III |
 | Wybicie wyłomu | Perriera, Mangonela i Trebusz (od #626 też Kolubryna i Bombarda, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]) podchodzą na pełny zasięg od wskazanego odcinka wału, palisady, Pomostu albo bramy i biją tylko go; upadek odcinka to wykonane zadanie, potem zwykły wybór celów (A9, #459, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | III |
 | Podkop | Górnik kopie pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po 60 górniko-sekundach odcinek wali się w wyłom; od V szybsi saperzy (A30, TYMCZASOWE, #460, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | III |
+| Na machiny | konnica bije najbliższy oddział machin obrońcy (bez Wieży oblężniczej), a bez nich najbliższego obrońcę, do którego dojedzie; budynków nie burzy, bez celu walczy jak Szturm frontalny (A64, #692, [[ADR/0087-konnica-na-machiny\|ADR 0087]]) | II |
 | Bombardowanie | haubice ostrzeliwują wnętrze twierdzy | VI |
 
 ## Zadania obrony
@@ -34,6 +35,7 @@ Zadania obrony dostają tylko oddziały, które bronią zamku. Zwiad, Wóz, Kopa
 | Priorytet celów wież | np. najpierw taran, artyleria albo najbliższy wróg | I |
 | Gaszenie pożarów | robotnicy gaszą ogień wodą ze studni (piechota lekka przy Studni, do 8 kratek, −3 s ognia na sekundę na gaszącego, #35) | I |
 | Wypad konnicy | gdy taran dojdzie do bramy, konnica wychodzi i atakuje | II |
+| Na machiny | konnica stoi na kratce jak Przed murami, jedzie przez własne bramy na najbliższą machinę atakującego (bez Wieży oblężniczej), a bez machin na najbliższego atakującego; bez wrogów wraca (O30, #692, [[ADR/0087-konnica-na-machiny\|ADR 0087]]) | II |
 | Rezerwa | czeka przy donżonie i idzie do najbliższego zagrożenia: wyłomu (pierwszeństwo), wroga na murze albo pod murem; potem wraca (O26, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Odwrót do donżonu | broni posterunku, a po pierwszym wyłomie albo wrogu wewnątrz murów wycofuje się do donżonu i broni go przed zdobyciem (O27, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Naprawy cieśli | Cieśla obrońcy sam, przy każdym zadaniu, naprawia najbliższą uszkodzoną palisadę albo bramę do 6 kratek od miejsca, w którym stoi, 2 HP/s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]) | I |

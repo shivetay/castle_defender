@@ -52,7 +52,7 @@ select has_trigger('public', 'attacks', 'attacks_check_plan_techs', 'wyzwalacz n
 -- ---- układ obrony ----
 select ok(private.defense_order_ok('[5, 8, -1, -1]', '{5}'), 'Rezerwa bez miejsca');
 select ok(private.defense_order_ok('[5, 9, 30, 31]', '{5}'), 'Odwrót do donżonu z posterunkiem');
-select ok(not private.defense_order_ok('[5, 10, 30, 31]', '{5}'), 'zadanie 10 odrzucone');
+select ok(not private.defense_order_ok('[5, 11, 30, 31]', '{5}'), 'zadanie 11 odrzucone (10 to Na machiny, #692)');
 select ok(not private.defense_order_ok('[6, 8, -1, -1]', '{5}'), 'zadanie oddziału spoza armii odrzucone');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
@@ -91,8 +91,8 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a1061", "role": "authenticated"}', true);
 select lives_ok($$update public.castles set data = jsonb_set(data, '{defense}', '{"orders": [[1, 8, -1, -1, []]]}')
   where player_id = '00000000-0000-0000-0000-0000000a1061'$$, 'właściciel zapisuje obronę z Rezerwą');
-select throws_ok($$update public.castles set data = jsonb_set(data, '{defense}', '{"orders": [[1, 10, -1, -1, []]]}')
-  where player_id = '00000000-0000-0000-0000-0000000a1061'$$, 'PT422', 'bad_defense', 'zadanie 10 w zapisie odrzucone');
+select throws_ok($$update public.castles set data = jsonb_set(data, '{defense}', '{"orders": [[1, 11, -1, -1, []]]}')
+  where player_id = '00000000-0000-0000-0000-0000000a1061'$$, 'PT422', 'bad_defense', 'zadanie 11 w zapisie odrzucone');
 select is_empty($$update public.castles set data = jsonb_set(data, '{defense}', '{"orders": [[1, 9, 30, 31, []]]}')
   where player_id = '00000000-0000-0000-0000-0000000a1062' returning player_id$$, 'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.check_plan('[]', 1)$$, '42501', null, 'gracz nie wywoła check_plan');

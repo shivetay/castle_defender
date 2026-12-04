@@ -96,7 +96,8 @@ func test_server_migration_matches_game() -> bool:
 	assert_true(sql.contains("private.json_int(e -> 'manoeuvre', %d, %d) is not null" % [M.RANGED, M.RANGED]),
 			"hold tylko przy Ostrzale")
 	assert_true(sql.contains("private.plan_cell(e -> 'hold', 0)"), "hold to kratka na mapie")
-	assert_true(sql.contains("private.json_int(e -> 'manoeuvre', 0, %d) is not null" % (AttackPlan.MANOEUVRE_NAMES.size() - 1)),
+	# manewry 0..11 jak w `*_mining.sql`; Na machiny (12, #692) dodaje `*_cavalry_hunt.sql` (test_cavalry_hunt)
+	assert_true(sql.contains("private.json_int(e -> 'manoeuvre', 0, %d) is not null" % AttackPlan.Manoeuvre.MINE),
 			"zakres manewrów bez zmian")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")

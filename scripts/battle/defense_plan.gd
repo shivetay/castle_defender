@@ -29,6 +29,10 @@ extends RefCounted
 ## - Odwrót do donżonu (#106, ADR 0030, epoka III i O27 Ostatnia linia): oddział broni posterunku jak Obrona
 ##   odcinka albo Obrona murów, a po pierwszym wyłomie albo wrogu wewnątrz murów wycofuje się do donżonu: strzelcy
 ##   na donżon, reszta pod niego (blokuje zdobycie).
+## - Na machiny (#692, ADR 0087, konnica, epoka II i O30 Wycieczki na machiny): oddział stoi na wskazanej kratce jak
+##   Przed murami, a gdy na polu jest machina atakującego (BattleConfig.HUNT_TARGETS), jedzie do najbliższej przez
+##   własne bramy i ją bije, nie zatrzymując się na innych; bez machin bije najbliższego atakującego na całej mapie,
+##   a bez wrogów wraca na kratkę. Bije tylko jednostki.
 ## Oddział bez ustawionego zadania dostaje w bitwie zadanie domyślne według klasy (default_order,
 ## plan zatwierdzony przez właściciela): strzelcy na mur przy bramie (Obrona murów), piechota przy bramie, konnica
 ## na wypad, specjalni przy donżonie. Bez bramy i murów wszyscy stoją przy donżonie. Priorytet celów
@@ -40,23 +44,25 @@ extends RefCounted
 ## nie przejmuje cudzego zadania. Układ to same liczby całkowite, więc ten sam układ i ten sam seed
 ## dają ten sam przebieg bitwy (powtórka, weryfikacja PvP).
 
-## Nowe zadania dopisuje się na końcu: zapis trzyma numer zadania (WALL = 7, #399; RESERVE = 8 i RETREAT = 9, #106).
-enum Task { HOLD, PATROL, SORTIE, KEEP, FIELD, FIREFIGHT, GARRISON, WALL, RESERVE, RETREAT }
+## Nowe zadania dopisuje się na końcu: zapis trzyma numer zadania (WALL = 7, #399; RESERVE = 8 i RETREAT = 9, #106;
+## HUNT = 10, #692).
+enum Task { HOLD, PATROL, SORTIE, KEEP, FIELD, FIREFIGHT, GARRISON, WALL, RESERVE, RETREAT, HUNT }
 ## Priorytet celów wież: najbliższy atakujący (jak dotąd), Taran, strzelcy, konnica. Wieża bierze
 ## najbliższego atakującego z wybranej grupy w swoim zasięgu, a gdy takiego nie ma, najbliższego.
 enum TowerPriority { NEAREST, RAM, RANGED, CAVALRY }
 
 const TASK_NAMES: Array[String] = ["Obrona odcinka", "Patrol", "Wypad konnicy", "Przy donżonie", "Przed murami",
-		"Gaszenie pożarów", "Garnizon Dworu", "Obrona murów", "Rezerwa", "Odwrót do donżonu"]
+		"Gaszenie pożarów", "Garnizon Dworu", "Obrona murów", "Rezerwa", "Odwrót do donżonu", "Na machiny"]
 ## Od której epoki zadanie jest dostępne (0 = I), z notatki Manewry i zadania.
-const TASK_AGE: Array[int] = [0, 0, 1, 0, 0, 0, 0, 0, 2, 2]
-## Technologia obrońcy, która odblokowuje zadanie (#106, ADR 0030); pusty napis: bez badań.
-const TASK_TECH: Array[String] = ["", "", "", "", "", "", "", "", "O26", "O27"]
+const TASK_AGE: Array[int] = [0, 0, 1, 0, 0, 0, 0, 0, 2, 2, 1]
+## Technologia obrońcy, która odblokowuje zadanie (#106, ADR 0030; Na machiny z O30, ADR 0087); pusty napis: bez badań.
+const TASK_TECH: Array[String] = ["", "", "", "", "", "", "", "", "O26", "O27", "O30"]
 ## Krótki opis zadania na liście wyboru (#731), jak AttackPlan.MANOEUVRE_DESC.
 const TASK_DESC: Array[String] = ["Stoi przy odcinku i bije, kto podejdzie", "Krąży między 2-3 punktami trasy",
 		"Czeka za bramą i wyjeżdża na wroga", "Stoi przy donżonie i go broni", "Stoi przed murami, bije wroga obok",
 		"Czeka przy Studni i gasi pożary", "Stacjonuje w Dworze, ma więcej życia", "Staje na murze i broni go z góry",
-		"Czeka przy donżonie, rusza na wyłom", "Broni posterunku, po wyłomie do donżonu"]
+		"Czeka przy donżonie, rusza na wyłom", "Broni posterunku, po wyłomie do donżonu",
+		"Bije machiny wroga, bez nich szturm"]
 const TOWER_PRIORITY_NAMES: Array[String] = ["najbliższy", "taran", "strzelcy", "konnica"]
 const NO_POST := Vector2i(-1, -1)
 ## Posterunek i pułapka stoją najwyżej radius() kratek (w pionie i poziomie) od środka donżonu: obrona
@@ -313,8 +319,8 @@ static func order_allowed(grid: BuildGrid, o: Order, unit_class: int, age: int =
 
 ## Zadania do wyboru dla oddziału klasy `unit_class` (RecruitmentConfig.UnitClass) w epoce `age`, w
 ## kolejności przycisku Zadanie na ekranie Obrona: Obrona odcinka, Obrona murów (strzelcy i piechota,
-## #399), Patrol, dla konnicy Przed murami
-## i Wypad konnicy (od TASK_AGE), dla piechoty lekkiej Gaszenie pożarów, gdy zamek ma Studnię
+## #399), Patrol, dla konnicy Przed murami,
+## Wypad konnicy (od TASK_AGE) i Na machiny (#692), dla piechoty lekkiej Gaszenie pożarów, gdy zamek ma Studnię
 ## (`has_well`, #35), Rezerwa i Odwrót do donżonu dla klas bojowych (od epoki III, z technologią z `research`,
 ## #106), Garnizon Dworu (#81), na końcu Przy donżonie. Jedno źródło reguł dla ekranu
 ## (DefensePanel.task_options) i bitwy (order_allowed, #378).
@@ -336,6 +342,7 @@ static func class_tasks(unit_class: int) -> Array[int]:
 	if unit_class == RecruitmentConfig.UnitClass.FAST:
 		out.append(Task.FIELD)
 		out.append(Task.SORTIE)
+		out.append(Task.HUNT)
 	if unit_class == RecruitmentConfig.UnitClass.LIGHT:
 		out.append(Task.FIREFIGHT)
 	if unit_class != RecruitmentConfig.UnitClass.SPECIAL and unit_class != UnitTypes.ENGINEERING:

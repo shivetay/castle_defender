@@ -12,9 +12,9 @@ select plan(15);
 -- ---- kształt planu ----
 select lives_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 11, "target": [30, 30], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]', 1)$$, 'check_plan przyjmuje manewr 11');
-select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 12, "target": [30, 30], "waypoints": [],
+select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 13, "target": [30, 30], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]', 1)$$, 'P0001', 'bad_plan',
-  'check_plan odrzuca manewr 12');
+  'check_plan odrzuca manewr 13 (12 to Na machiny, #692)');
 select lives_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 10, "target": [-1, -1], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true, "escort": 2}]', 2)$$,
   'check_plan dalej przyjmuje Wieżę oblężniczą (10)');
