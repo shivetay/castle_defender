@@ -36,13 +36,14 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_true(not TechTree.is_key(code), "%s nie jest kluczowa" % code)
 		assert_true(not TechTree.is_doctrine(code) and not TechTree.is_leveled(code), "%s nie jest doktryną" % code)
 		assert_eq(TechTree.max_level(code, 3), 1, "%s ma jeden poziom" % code)
-		if code != "A55":
+		if not code in ["A24", "A55"]:
 			assert_true(TechTree.effect(code).ends_with("(efekt wkrótce)"), "%s: efekt wejdzie w swoim tickecie" % code)
 		assert_true(not TechTree.COST_FACTOR.has(code), "%s ma zwykły koszt epoki" % code)
 		assert_true(not Battle.battle_tech_codes().has(code), "%s nie działa jeszcze w bitwie" % code)
 		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia jeszcze produkcji" % code)
-	assert_eq(TechTree.effect("A55"), "budynek Rusznikarnia, jednostka Hakownik (wkrótce)",
-			"A55: Rusznikarnia już działa (#620), Hakownik wkrótce (#622)")
+	assert_eq(TechTree.effect("A55"), "budynek Rusznikarnia, jednostka Hakownik (następca Kusznika)",
+			"A55: Rusznikarnia (#620) i Hakownik (#622)")
+	assert_eq(TechTree.effect("A24"), "jednostka Pikinier (następca Halabardnika)", "A24: Pikinier (#622)")
 	assert_eq(TechTree.age("A12"), 2, "A12 Proch strzelniczy zostaje w epoce III (#607)")
 	assert_true(TechTree.is_key("A12"), "A12 dalej kluczowa ★")
 	return true
