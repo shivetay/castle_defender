@@ -1,6 +1,6 @@
 class_name AdmobConfig
 extends RefCounted
-## Identyfikatory AdMob dla eksportu Androida (#33, ADR 0073). Czyta `config/admob.cfg` (w .gitignore,
+## Identyfikatory AdMob dla eksportu Androida (#33, ADR 0074). Czyta `config/admob.cfg` (w .gitignore,
 ## w CI ze zmiennych repozytorium ADMOB_APP_ID i ADMOB_REWARDED_UNIT) i zwraca wpisy `meta-data` do manifestu,
 ## z których startuje wtyczka DunholdAds. To identyfikatory, a nie sekrety, ale należą do konta właścicielki.
 ## Bez pliku albo przy złym formacie są testowe id Google: reklamy działają, lecz AdMob nie woła SSV na nasz

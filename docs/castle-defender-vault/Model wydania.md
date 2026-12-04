@@ -18,6 +18,6 @@ Od 29.11.2026 obok reklam są też dobrowolne zakupy w grze. Kupuje się złoto,
 - Sabotaż nie działa na donżon (w VI cytadelę). Kontrwywiad obrońcy zmniejsza jego efekt o połowę, a raport pokazuje obrońcy, że sabotaż był użyty.
 - Nagroda jest przyznawana dopiero po potwierdzeniu obejrzenia przez serwer ([[Backend PvP]]).
 - W MVP tylko przyspieszenie budowy i surowców; nagrody PvP dochodzą razem z PvP.
-- Nagrody za reklamy ustawia panel admina jako oferty sklepu z limitem doby: sztywna ilość złota albo surowca, pakiet, skrócenie budowy o minuty albo o procent z minimum i ×2 produkcji wybranego surowca. Łącznie najwyżej 15 reklam na dobę (Europe/Warsaw). Na start w panelu są dwie oferty z tabeli wyżej: przyspieszenie (tylko budowa, bez badań) i ×2 surowca. Kolejna reklama na ten sam surowiec przedłuża okno ×2, a mnożnik się nie kumuluje [[ADR/0073-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0073]].
+- Nagrody za reklamy ustawia panel admina jako oferty sklepu z limitem doby: sztywna ilość złota albo surowca, pakiet, skrócenie budowy o minuty albo o procent z minimum i ×2 produkcji wybranego surowca. Łącznie najwyżej 15 reklam na dobę (Europe/Warsaw). Na start w panelu są dwie oferty z tabeli wyżej: przyspieszenie (tylko budowa, bez badań) i ×2 surowca. Kolejna reklama na ten sam surowiec przedłuża okno ×2, a mnożnik się nie kumuluje [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]].
 
 Powiązane: [[Progresja budowy]], [[Zwiad i kontrwywiad]], [[Ekonomia i złoto]]

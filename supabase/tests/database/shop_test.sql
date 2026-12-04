@@ -78,7 +78,7 @@ select throws_ok($$insert into public.shop_offers (group_id, slot, name, resourc
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, resource, amount, cooldown_minutes)
     values ((select id from ids where name = 'g1'), 1, 'Druga w slocie', 0, 10, 60)$$, '23505', null,
   'druga żywa oferta w slocie odrzucona');
--- ADR 0073 (#33): bez górnych granic ilości w ofertach i odbiorach
+-- ADR 0074 (#33): bez górnych granic ilości w ofertach i odbiorach
 select is((select count(*)::integer from pg_constraint where conrelid = 'public.shop_offers'::regclass
     and pg_get_constraintdef(oid) ~ 'amount <= '), 0,
   'oferta bez górnej granicy ilości');

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Wtyczka DunholdAds (#33, ADR 0073): rejestracja w Godocie. App ID AdMob i id jednostki rewarded dokłada
+<!-- Wtyczka DunholdAds (#33, ADR 0074): rejestracja w Godocie. App ID AdMob i id jednostki rewarded dokłada
      eksport (addons/dunhold_ads/export_plugin.gd); uprawnienia INTERNET i AD_ID dokłada biblioteka Mobile Ads. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 

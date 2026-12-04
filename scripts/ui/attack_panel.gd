@@ -45,6 +45,9 @@ const PICK_Y := 9
 const PICK_IN := 4
 const PICK_TITLE := "Manewry"
 const MORE_LABEL := "Więcej"
+const CLEARED := "Cel i trasa wyczyszczone"
+## Ostrzał (#730): Wyczyść wraca też do postoju liczonego przez bitwę.
+const CLEARED_RANGED := "Wyczyszczone, postój: auto"
 ## Karta generała (#673) w lewym górnym rogu: miejsce na portret (na razie pusta ramka), imię generała,
 ## siła ataku, zwiad i łup. Cała karta przełącza generała.
 const CARD_W := 128
@@ -78,6 +81,8 @@ var pick_page := 0
 var _swallow_release := false
 ## Przeciąganie uchwytu końca strzałki wybranego oddziału (nie rusza kamery).
 var _drag_end := false
+## Przeciągany jest obszar postoju Ostrzału (#730), a nie koniec strzałki.
+var _drag_hold := false
 ## Palec, który trzyma uchwyt; dotknięcia innych palców w trakcie są połykane.
 var _drag_index := -1
 
@@ -91,9 +96,11 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
 		picking = false
 		_drag_end = false
+		_drag_hold = false
 		_drag_index = -1
 		if planner != null:
 			planner.drag_end_cell = AttackPlan.NO_TARGET
+			planner.drag_hold_cell = AttackPlan.NO_TARGET
 
 
 func _process(_delta: float) -> void:
@@ -458,6 +465,18 @@ func _input(event: InputEvent) -> void:
 			planner.drag_end_cell = AttackPlanner.end_cell(o, planner.bot)
 			planner.queue_redraw()
 			hint.emit("Przenieś koniec: upuść na budynek")
+			return
+		# obszar postoju Ostrzału (#730): przeciągnięcie ustawia ręczny postój
+		var hold := AttackPlanner.fire_hold(o, planner.bot, planner.unit_of(o.squad), planner.research) \
+				if o != null else AttackPlan.NO_TARGET
+		if AttackPlanner.hit_hold(hold, planner.bot.grid.terrain.size, _world_of(touch.position)):
+			get_viewport().set_input_as_handled()
+			_drag_end = true
+			_drag_hold = true
+			_drag_index = touch.index
+			planner.drag_hold_cell = hold
+			planner.queue_redraw()
+			hint.emit(AttackPlanner.HOLD_DRAG)
 		return
 	var was := _pressed
 	_pressed = Target.NONE
@@ -484,20 +503,30 @@ func _world_of(screen: Vector2) -> Vector2:
 
 func _move_end_preview(screen: Vector2) -> void:
 	var world := _world_of(screen)
-	planner.drag_end_cell = Vector2i((world / TerrainMap.CELL).floor())
+	var cell := Vector2i((world / TerrainMap.CELL).floor())
+	if _drag_hold:
+		planner.drag_hold_cell = cell
+	else:
+		planner.drag_end_cell = cell
 	planner.queue_redraw()
 
 
 func _finish_end_drag(screen: Vector2) -> void:
+	var was_hold := _drag_hold
 	_drag_end = false
+	_drag_hold = false
 	_drag_index = -1
 	planner.drag_end_cell = AttackPlan.NO_TARGET
+	planner.drag_hold_cell = AttackPlan.NO_TARGET
 	var o := planner.order()
 	if o == null or planner.bot == null:
 		planner.queue_redraw()
 		return
 	var cell := Vector2i((_world_of(screen) / TerrainMap.CELL).floor())
-	changed.emit(AttackPlanner.set_end(o, planner.bot.grid, cell, planner.intel))
+	if was_hold:
+		changed.emit(AttackPlanner.set_hold(o, planner.bot, cell, planner.unit_of(o.squad), planner.research))
+	else:
+		changed.emit(AttackPlanner.set_end(o, planner.bot.grid, cell, planner.intel))
 	planner.queue_redraw()
 
 
@@ -536,7 +565,7 @@ func activate(t: int) -> void:
 			changed.emit("Odwrót: %s" % AttackPlanner.retreat_text(o.retreat_percent))
 		Target.CLEAR:
 			AttackPlanner.clear(o)
-			changed.emit("Cel i trasa wyczyszczone")
+			changed.emit(CLEARED_RANGED if o.manoeuvre == AttackPlan.Manoeuvre.RANGED else CLEARED)
 
 
 ## Czego brakuje oddziałowi wybranemu w planie do manewru `m` (pusty napis: dostępny).
@@ -583,6 +612,8 @@ func choose(m: int) -> void:
 	else:
 		o.escort = 0
 	o.manoeuvre = m
+	if m != AttackPlan.Manoeuvre.RANGED:
+		o.hold = AttackPlan.NO_TARGET  # ręczny postój ma tylko Ostrzał (#730)
 	picking = false
 	changed.emit(AttackPlanner.describe(o)[0])
 
@@ -678,37 +709,47 @@ func _draw_picker() -> void:
 		var m := picks[row]
 		var r := pick_rect(content_right, content_left, row)
 		var pressed := _pressed == Target.PICK + row
-		var at := r.position + Vector2(PICK_IN, 2)
 		if m == MORE:
-			PixelUi.frame(self, r, theme, pressed)
-			PixelFont.draw_text(self, at, MORE_LABEL, Palette.INK)
-			PixelFont.draw_text(self, at + Vector2(0, PixelFont.LINE), "strona %d z %d" % [pick_page + 1, pages],
-					Palette.THATCH[2])
+			draw_more_row(self, r, pick_page, pages, pressed)
 			continue
 		var why := missing_for(m)
-		var chosen := o.manoeuvre == m
 		var locked := not why.is_empty()
-		PixelUi.frame(self, r, theme, chosen or pressed, locked and not pressed)
-		var mark_x := r.end.x - PICK_IN - PixelIcons.RES_SIZE
-		var mark_y := r.position.y + floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)
-		if locked:
-			PixelIcons.draw_lock(self, Vector2(mark_x, mark_y))
-		elif chosen:
-			_draw_check(Vector2(mark_x, mark_y + 1))
-		var text_w := int(mark_x - at.x) - 2
-		PixelFont.draw_text(self, at, ResearchPanel.fit_text(AttackPlan.MANOEUVRE_NAMES[m], text_w),
-				Palette.WOOD[2] if locked else Palette.INK)
-		var line := AttackPlan.MANOEUVRE_DESC[m] if not locked else reason_line(m, unit, why)
-		PixelFont.draw_text(self, at + Vector2(0, PixelFont.LINE), ResearchPanel.fit_text(line, text_w),
-				Palette.ACCENT if locked else Palette.THATCH[2])
+		draw_pick_row(self, r, AttackPlan.MANOEUVRE_NAMES[m],
+				AttackPlan.MANOEUVRE_DESC[m] if not locked else reason_line(m, unit, why), o.manoeuvre == m, locked, pressed)
+
+
+## Wiersz „Więcej” listy wyboru (#106) ze stroną `page` (od 0) z `pages`; też na liście zadań obrony (#731).
+static func draw_more_row(ci: CanvasItem, r: Rect2, page: int, pages: int, pressed: bool) -> void:
+	var at := r.position + Vector2(PICK_IN, 2)
+	PixelUi.frame(ci, r, PixelUi.theme_age, pressed)
+	PixelFont.draw_text(ci, at, MORE_LABEL, Palette.INK)
+	PixelFont.draw_text(ci, at + Vector2(0, PixelFont.LINE), "strona %d z %d" % [page + 1, pages], Palette.THATCH[2])
+
+
+## Wiersz listy wyboru (manewry, zadania obrony #731) w ramce epoki: nazwa `title` i pod nią `line` (opis albo
+## powód blokady). Wybrany (`chosen`) wciśnięty z ptaszkiem, zablokowany ciemny z kłódką i czerwoną drugą linią.
+static func draw_pick_row(ci: CanvasItem, r: Rect2, title: String, line: String, chosen: bool, locked: bool,
+		pressed: bool) -> void:
+	var at := r.position + Vector2(PICK_IN, 2)
+	PixelUi.frame(ci, r, PixelUi.theme_age, chosen or pressed, locked and not pressed)
+	var mark_x := r.end.x - PICK_IN - PixelIcons.RES_SIZE
+	var mark_y := r.position.y + floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)
+	if locked:
+		PixelIcons.draw_lock(ci, Vector2(mark_x, mark_y))
+	elif chosen:
+		draw_check(ci, Vector2(mark_x, mark_y + 1))
+	var text_w := int(mark_x - at.x) - 2
+	PixelFont.draw_text(ci, at, ResearchPanel.fit_text(title, text_w), Palette.WOOD[2] if locked else Palette.INK)
+	PixelFont.draw_text(ci, at + Vector2(0, PixelFont.LINE), ResearchPanel.fit_text(line, text_w),
+			Palette.ACCENT if locked else Palette.THATCH[2])
 
 
 ## Ptaszek wybranego manewru: 7×5 px w kolorze VALID.
 const CHECK_ROWS: Array[String] = ["......X", ".....X.", "X...X..", ".X.X...", "..X...."]
 
 
-func _draw_check(at: Vector2) -> void:
+static func draw_check(ci: CanvasItem, at: Vector2) -> void:
 	for y in CHECK_ROWS.size():
 		for x in CHECK_ROWS[y].length():
 			if CHECK_ROWS[y][x] == "X":
-				draw_rect(Rect2(at.x + x, at.y + y, 1, 1), Palette.VALID)
+				ci.draw_rect(Rect2(at.x + x, at.y + y, 1, 1), Palette.VALID)

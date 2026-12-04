@@ -202,6 +202,8 @@ func test_server_constants_match_game() -> bool:
 	assert_true(sql.contains("jsonb_array_length(e -> 'waypoints') <= %d" % AttackPlan.MAX_WAYPOINTS), "trasa")
 	assert_true(sql.contains("lo, %d)" % AttackPlan.CELL_MAX), "kratki w plan_cell")
 	for key in AttackPlan.ORDER_KEYS:
+		if key == "hold":
+			continue  # ręczny postój Ostrzału jest w `*_fire_hold.sql` (#730, test_fire_hold)
 		assert_true(plan_sql.contains("'%s'" % key), "klucz %s" % key)
 	# armia z rezerwami (#691): do ATTACK_WAVES × limit epoki VI; plan tylko dla 1. fali
 	assert_eq(AttackReplay.MAX_SQUADS, BattleConfig.ATTACK_WAVES * AttackPlan.MAX_SQUADS_BY_AGE[-1], "najwięcej oddziałów")

@@ -1,4 +1,4 @@
-# ADR 0073: Reklamy z nagrodą: AdMob, SSV i oferty z panelu admina
+# ADR 0074: Reklamy z nagrodą: AdMob, SSV i oferty z panelu admina
 
 - **Status:** przyjęty
 - **Data:** 2026-12-04
@@ -78,7 +78,7 @@ zamku (`economy_growth`), więc ×2 surowca musi znać ten bilans. Klient nie je
 
 ## Konsekwencje
 
-- Migracja `20261204160000_ad_rewards.sql` z testami `ad_rewards_test.sql`; testy sklepu i flag pomijają
+- Migracja `20261204170000_ad_rewards.sql` z testami `ad_rewards_test.sql`; testy sklepu i flag pomijają
   startową grupę i flagę z migracji.
 - Edge Function `ad_reward` ma `verify_jwt = false`, bo GET woła AdMob. Ochroną jest podpis Google, nonce gracza
   i unikalny `transaction_id`.

@@ -3,7 +3,7 @@ extends RefCounted
 ## Sklep w Targu (#408, ADR 0014): kontrakt katalogu (`public.shop_catalog`, REST RPC) i odbioru (Edge Function
 ## `shop_claim`). Oferty układa właścicielka w panelu admina, więc treść z serwera jest niezaufana: nazwy przechodzą
 ## przez znaki fontu, liczby muszą spełniać dolne granice z migracji, a grupa ma najwyżej MAX_OFFERS ofert.
-## Górnych granic ilości nie ma (#33, ADR 0073): sklep może dać nawet „kosmiczną” ofertę, a klient jej nie przycina.
+## Górnych granic ilości nie ma (#33, ADR 0074): sklep może dać nawet „kosmiczną” ofertę, a klient jej nie przycina.
 ## Oferty za reklamę (#33) mają te same pola i dwa rodzaje więcej (AdNet, `public.ad_catalog`).
 ## Oferta ma typ (#577, ADR 0053): jeden surowiec, pakiet („wóz”: kilka surowców naraz) albo skrócenie budowy
 ## zlecenia w toku. Wiersz nieznanego typu jest pomijany, więc nowy typ z serwera nie psuje starszego klienta.

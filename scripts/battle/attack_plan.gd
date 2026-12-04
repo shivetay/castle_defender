@@ -25,6 +25,9 @@ extends RefCounted
 ## Wieża oblężnicza (#458, ADR 0049): piechota lekka i ciężka jedzie w Wieży z oddziału `escort` (do
 ## BattleConfig.SIEGE_TOWER_SEATS na Wieżę, nie do trafienia), reszta idzie obok; przy murze wysiada za mur.
 ##
+## Ręczny postój Ostrzału (#730, ADR 0073): `hold` to kratka, z której strzelcy strzelają, ustawiona na planie.
+## Bez niej (NO_TARGET) postój liczy bitwa jak w #314. Pole ma tylko Ostrzał i idzie do serwera tylko, gdy jest.
+##
 ## Podkop (#460, ADR 0049): Górnicy kopią pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po
 ## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom. Cel jest obowiązkowy.
 
@@ -73,9 +76,10 @@ const START_VALUE_MAX := 600
 const RETREAT_MAX := 100
 const CELL_MAX := 63
 ## Klucze rozkazu w to_server(); innych serwer nie przyjmie.
-## `escort` (#106) wysyła tylko Osłona: rozkaz bez niego przejdzie też przez starszy serwer.
+## `escort` (#106) wysyła tylko Osłona: rozkaz bez niego przejdzie też przez starszy serwer. `hold` (#730)
+## wysyła tylko Ostrzał z ręcznym postojem.
 const ORDER_KEYS: Array[String] = ["squad", "manoeuvre", "target", "waypoints", "start", "start_value", "retreat",
-		"flank_left", "escort"]
+		"flank_left", "escort", "hold"]
 
 
 class Order:
@@ -94,6 +98,8 @@ class Order:
 	var flank_left := true
 	## Osłona (#106): numer osłanianego oddziału; Wieża oblężnicza (#458): numer oddziału z Wieżą; 0 bez niego.
 	var escort := 0
+	## Ostrzał (#730): ręczny postój strzelców; NO_TARGET = postój liczy bitwa (#314).
+	var hold := Vector2i(-1, -1)
 
 
 var orders: Array[Order] = []
@@ -135,6 +141,8 @@ func add(squad: int, manoeuvre: int, target: Vector2i = NO_TARGET) -> Order:
 		orders.append(o)
 	o.manoeuvre = manoeuvre
 	o.target = target
+	if manoeuvre != Manoeuvre.RANGED:
+		o.hold = NO_TARGET  # ręczny postój ma tylko Ostrzał (#730)
 	return o
 
 
@@ -319,6 +327,8 @@ func to_dict() -> Dictionary:
 				"retreat": o.retreat_percent, "flank_left": o.flank_left}
 		if o.escort != 0:
 			d["escort"] = o.escort  # tylko Osłona (#106): bez klucza plan przejdzie też przez starszy serwer
+		if o.manoeuvre == Manoeuvre.RANGED and o.hold != NO_TARGET:
+			d["hold"] = [o.hold.x, o.hold.y]  # tylko Ostrzał z ręcznym postojem (#730)
 		list.append(d)
 	return {"orders": list}
 
@@ -353,6 +363,10 @@ static func from_server(raw: Variant, squads: int) -> AttackPlan:
 		var flank: Variant = d.get("flank_left")
 		var wps: Variant = d.get("waypoints")
 		var escort := _int_in(d.get("escort"), 1, squads) if d.has("escort") else 0
+		# ręczny postój (#730): kratka na mapie i tylko przy Ostrzale
+		var hold := _cell(d.get("hold"), false) if d.has("hold") else NO_TARGET
+		if d.has("hold") and (hold.x < 0 or m != Manoeuvre.RANGED):
+			return null
 		# start po oddziale tylko po oddziale planu (#691: nie po rezerwie, która jest poza planem)
 		var waits := start_kind == Start.AFTER_SQUAD and (start_value < 1 or start_value > squads)
 		if squad < 0 or m < 0 or start_kind < 0 or start_value < 0 or retreat < 0 or escort < 0 or target.x < -1 \
@@ -370,6 +384,7 @@ static func from_server(raw: Variant, squads: int) -> AttackPlan:
 		o.retreat_percent = retreat
 		o.flank_left = flank as bool
 		o.escort = escort
+		o.hold = hold
 	return p
 
 
@@ -418,4 +433,7 @@ static func from_dict(d: Dictionary) -> AttackPlan:
 		o.retreat_percent = int(od.get("retreat", 0))
 		o.flank_left = bool(od.get("flank_left", true))
 		o.escort = int(od.get("escort", 0))
+		var h: Variant = od.get("hold")
+		if o.manoeuvre == Manoeuvre.RANGED and h is Array and (h as Array).size() == 2:
+			o.hold = Vector2i(int((h as Array)[0]), int((h as Array)[1]))
 	return p

@@ -203,7 +203,7 @@ const MAIL_REWARD_PREFIX := "Z poczty: "
 ## Serwer przyjął odbiór oferty: najbliższy łup z zapisu zamku to nagroda ze sklepu (komunikat).
 var _shop_reward_due := false
 const SHOP_REWARD_PREFIX := "Ze sklepu: "
-## Reklamy z nagrodą (#33, ADR 0073): przebieg reklamy, ostatni katalog ofert za reklamę (null: jeszcze nieznany),
+## Reklamy z nagrodą (#33, ADR 0074): przebieg reklamy, ostatni katalog ofert za reklamę (null: jeszcze nieznany),
 ## zaległe pobrania (katalog, okna ×2) do najbliższej wolnej chwili kanału reklam i komunikat łupu za reklamę.
 var rewarded: RewardedAds
 var _ad_catalog: AdNet.Catalog
@@ -454,6 +454,7 @@ func _ready() -> void:
 	defense_panel.visible = false
 	layer.add_child(defense_panel)
 	defense_panel.changed.connect(_on_defence_changed)
+	defense_panel.hint.connect(func(message: String) -> void: hud.message = message)
 	defense_panel.back_requested.connect(_close_defence)
 	defense_panel.replays_requested.connect(_on_replays_pressed)
 
@@ -3627,7 +3628,7 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 		net.flush()
 
 
-# --- Reklamy z nagrodą (#33, ADR 0073) --------------------------------------------------------------
+# --- Reklamy z nagrodą (#33, ADR 0074) --------------------------------------------------------------
 
 func _add_rewarded() -> void:
 	rewarded = RewardedAds.new()
@@ -4116,7 +4117,8 @@ func _has_ready_seal_house() -> bool:
 
 ## Tryb edycji obrony (#673): strefa, patrole, miejsca oddziałów i pułapki rysuje PlanMarks.defence.
 func _draw_defence() -> void:
-	PlanMarks.defence(self, grid, defense, defense_panel.squads, defense_panel.ids, defense_panel.selected)
+	PlanMarks.defence(self, grid, defense, defense_panel.squads, defense_panel.ids, defense_panel.selected,
+			defense_panel.research, defense_panel.show_tower_reach)
 
 
 ## Pasek postępu 2 px nad kratkami budowanego budynku, w całych pikselach.

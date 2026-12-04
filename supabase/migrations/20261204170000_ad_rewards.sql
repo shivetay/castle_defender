@@ -1,4 +1,4 @@
--- #33: reklamy z nagrodą (AdMob rewarded) z weryfikacją po stronie serwera (SSV), ADR 0073.
+-- #33: reklamy z nagrodą (AdMob rewarded) z weryfikacją po stronie serwera (SSV), ADR 0074.
 --
 -- Oferty za reklamę to wiersze `public.shop_offers` z `ad = true` i dziennym limitem `daily_limit` zamiast
 -- odnowienia. Właścicielka układa je w panelu admina w grupach, tak jak zwykłe oferty (ADR 0014, 0053). Rodzaje
@@ -9,7 +9,7 @@
 -- - 4 podwójna produkcja surowca (×2) przez `boost_minutes` minut; `resource` 0..2 albo pusty, gdy surowiec
 --   wybiera gracz (tylko reklama).
 --
--- Bez górnych granic wartości (ADR 0073 zmienia ADR 0014 i 0053, także dla zwykłych ofert): zostają dolne
+-- Bez górnych granic wartości (ADR 0074 zmienia ADR 0014 i 0053, także dla zwykłych ofert): zostają dolne
 -- granice, procent 1..100 i skrócenie zwykłej oferty nie dłuższe niż jej odnowienie.
 --
 -- Przepływ (Edge Function `ad_reward`):
@@ -102,7 +102,7 @@ alter table public.shop_offers add constraint shop_offers_reward check (coalesce
 );
 
 comment on column public.shop_offers.ad is
-  'Oferta za reklamę z nagrodą (#33, ADR 0073): odbiór tylko przez SSV (ad_reward), limit doby zamiast odnowienia.';
+  'Oferta za reklamę z nagrodą (#33, ADR 0074): odbiór tylko przez SSV (ad_reward), limit doby zamiast odnowienia.';
 comment on column public.shop_offers.daily_limit is
   'Oferta za reklamę (#33): ile razy gracz odbierze ją w dobie Europe/Warsaw, od 1. Pusta dla zwykłych ofert.';
 comment on column public.shop_offers.build_percent is
@@ -163,7 +163,7 @@ create index ad_rewards_offer_idx on public.ad_rewards (offer_id);
 create index ad_rewards_claim_idx on public.ad_rewards (claim_id);
 
 comment on table public.ad_rewards is
-  'Reklamy z nagrodą (#33, ADR 0073): nonce z ad_start, nagroda albo odmowa z ad_grant po SSV. Pisze tylko serwer; gracz czyta własne.';
+  'Reklamy z nagrodą (#33, ADR 0074): nonce z ad_start, nagroda albo odmowa z ad_grant po SSV. Pisze tylko serwer; gracz czyta własne.';
 comment on column public.ad_rewards.reward is 'Nazwa rodzaju przyznanej nagrody (resource, bundle, build, boost).';
 comment on column public.ad_rewards.transaction_id is 'Identyfikator transakcji AdMob z SSV; jedna nagroda na transakcję.';
 
@@ -181,7 +181,7 @@ create table public.castle_boosts (
   constraint castle_boosts_window check (ends_at > starts_at)
 );
 comment on table public.castle_boosts is
-  'Okna ×2 produkcji surowca z reklam (#33, ADR 0073). Pisze tylko ad_grant; gracz czyta własne, zapis zamku liczy bilans.';
+  'Okna ×2 produkcji surowca z reklam (#33, ADR 0074). Pisze tylko ad_grant; gracz czyta własne, zapis zamku liczy bilans.';
 create index castle_boosts_player_idx on public.castle_boosts (player_id, resource, ends_at desc);
 
 alter table public.castle_boosts enable row level security;

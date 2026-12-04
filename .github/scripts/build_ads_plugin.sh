@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Buduje AAR wtyczki Androida DunholdAds (#33, ADR 0073) z tools/android/ads_plugin i kopiuje go do
+# Buduje AAR wtyczki Androida DunholdAds (#33, ADR 0074) z tools/android/ads_plugin i kopiuje go do
 # addons/dunhold_ads/bin/, skąd bierze go eksport (addons/dunhold_ads/export_plugin.gd).
 # Ze zmiennych ADMOB_APP_ID i ADMOB_REWARDED_UNIT (zmienne repozytorium, to nie sekrety) zapisuje
 # config/admob.cfg (w .gitignore, poza paczką gry). Bez nich eksport bierze testowe id Google: reklamy działają,

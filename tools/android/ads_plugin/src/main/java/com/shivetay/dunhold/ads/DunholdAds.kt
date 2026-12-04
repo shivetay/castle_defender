@@ -20,7 +20,7 @@ import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
 
 /**
- * Wtyczka Android v2 „DunholdAds” (#33, ADR 0073): reklamy z nagrodą AdMob (tylko format rewarded) i zgody RODO
+ * Wtyczka Android v2 „DunholdAds” (#33, ADR 0074): reklamy z nagrodą AdMob (tylko format rewarded) i zgody RODO
  * przez Google UMP.
  *
  * - App ID i id jednostki rewarded są w manifeście (`com.google.android.gms.ads.APPLICATION_ID`, [META_UNIT]);

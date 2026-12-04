@@ -1,4 +1,4 @@
-// Weryfikacja wywołań AdMob Server-Side Verification (SSV) dla reklam z nagrodą (#33, ADR 0073).
+// Weryfikacja wywołań AdMob Server-Side Verification (SSV) dla reklam z nagrodą (#33, ADR 0074).
 //
 // AdMob woła callback GET-em. Podpisana treść to cały query string przed `&signature=`; `signature` i `key_id`
 // są zawsze ostatnie. Podpis to ECDSA P-256 z SHA-256 w formacie DER, zakodowany base64url. Klucze publiczne

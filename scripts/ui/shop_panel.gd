@@ -6,7 +6,7 @@ extends Node2D
 ## nie zmieści się w magazynie, przycisk jest wyszarzony z napisem „Magazyn pełny” (rozstrzyga i tak serwer).
 ## Pakiet (#577) ma w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
 ## surowiec. Skrócenie budowy ma ikonę klepsydry, a bez zlecenia w toku przycisk „Brak budowy”.
-## Reklamy z nagrodą (#33, ADR 0073) to grupy pod zwykłymi ofertami (AdNet, flaga `ads`): przycisk „Obejrzyj 2/6”
+## Reklamy z nagrodą (#33, ADR 0074) to grupy pod zwykłymi ofertami (AdNet, flaga `ads`): przycisk „Obejrzyj 2/6”
 ## z licznikiem doby, „Limit na dziś” po wyczerpaniu limitu oferty albo łącznego, a przy ×2 bez surowca z panelu
 ## admina trzy przyciski wyboru surowca. Nagrodę pokazuje dopiero wynik z serwera (`ad_done`).
 ## Sklep działa tylko online: bez sieci albo przy błędzie pokazuje „Brak połączenia”. Grupy przewija się

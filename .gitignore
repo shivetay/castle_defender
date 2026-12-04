@@ -40,7 +40,7 @@ __pycache__/
 /config/supabase.json
 # Konfiguracja Firebase (#30, ADR 0012): z konsoli Firebase albo w CI z sekretu GOOGLE_SERVICES_JSON
 /config/google-services.json
-# Identyfikatory AdMob (#33, ADR 0073): lokalnie albo w CI ze zmiennych ADMOB_APP_ID i ADMOB_REWARDED_UNIT
+# Identyfikatory AdMob (#33, ADR 0074): lokalnie albo w CI ze zmiennych ADMOB_APP_ID i ADMOB_REWARDED_UNIT
 /config/admob.cfg
 
 # Packi weryfikacji (#305): budowane lokalnie albo w CI, nie trafiają do repo

@@ -1,6 +1,6 @@
 name: Wtyczka Android
 
-# Wtyczki Androida DunholdPush (#30, ADR 0012), DunholdGoogle (#292, ADR 0032) i DunholdAds (#33, ADR 0073):
+# Wtyczki Androida DunholdPush (#30, ADR 0012), DunholdGoogle (#292, ADR 0032) i DunholdAds (#33, ADR 0074):
 # sama kompilacja Kotlina do AAR, bez sekretów.
 # Tylko przy zmianach w kodzie wtyczki albo w skrypcie budowy. Pełny eksport APK z wtyczką
 # robi release.yml z tagu wydania albo ręcznie.

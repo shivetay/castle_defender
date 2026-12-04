@@ -1,4 +1,4 @@
-// Biblioteka AAR wtyczki DunholdAds (#33, ADR 0073). Godot, Google Mobile Ads i UMP są `compileOnly`: Godot daje
+// Biblioteka AAR wtyczki DunholdAds (#33, ADR 0074). Godot, Google Mobile Ads i UMP są `compileOnly`: Godot daje
 // swoją bibliotekę w szablonie budowy, a Mobile Ads i UMP dokłada eksport (addons/dunhold_ads/export_plugin.gd,
 // _get_android_dependencies), więc wersje trzymamy w dwóch miejscach: tu i w MOBILE_ADS / UMP tam.
 plugins {

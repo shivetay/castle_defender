@@ -1,6 +1,6 @@
 class_name AdNet
 extends RefCounted
-## Reklamy z nagrodą (#33, ADR 0073): kontrakt katalogu (`public.ad_catalog`, REST RPC), nonce (Edge Function
+## Reklamy z nagrodą (#33, ADR 0074): kontrakt katalogu (`public.ad_catalog`, REST RPC), nonce (Edge Function
 ## `ad_reward`, POST), odczytu wyniku (własny wiersz `ad_rewards` po nonce, RLS) i okien ×2 (`castle_boosts`).
 ## Nagrodę przyznaje wyłącznie serwer po SSV z AdMob: telefon prosi o nonce, pokazuje reklamę z `user_id` i nonce,
 ## a potem czyta swój wiersz przez POLL_TIMEOUT_MS i niczego nie dolicza sam. Treść z serwera jest niezaufana:

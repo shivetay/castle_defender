@@ -1,5 +1,5 @@
 extends TestCase
-## Identyfikatory AdMob dla eksportu (#33, ADR 0073): poprawny `config/admob.cfg` daje id właścicielki,
+## Identyfikatory AdMob dla eksportu (#33, ADR 0074): poprawny `config/admob.cfg` daje id właścicielki,
 ## brak pliku, zły format albo id z dwóch kont dają testowe id Google; wpisy manifestu mają oba klucze
 ## i te same nazwy co wtyczka Kotlina.
 

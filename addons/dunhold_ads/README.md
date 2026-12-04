@@ -1,6 +1,6 @@
 # addons/dunhold_ads/
 
-Wtyczka edytora dla reklam z nagrodą AdMob na Androidzie (#33, ADR 0073). Włączona w `project.godot`
+Wtyczka edytora dla reklam z nagrodą AdMob na Androidzie (#33, ADR 0074). Włączona w `project.godot`
 (`[editor_plugins]`), działa tylko przy eksporcie Androida z Gradle.
 
 | Plik | Rola |

@@ -148,7 +148,7 @@ func test_limits_match_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(sql.contains("BUILD_MIN = %d" % ShopNet.BUILD_MIN), "minuty w opisie")
 	assert_true(sql.contains("build_minutes between %d and " % ShopNet.BUILD_MIN), "minuty w CHECK")
-	var ads := FileAccess.get_file_as_string("res://supabase/migrations/20261204160000_ad_rewards.sql")
+	var ads := FileAccess.get_file_as_string("res://supabase/migrations/20261204170000_ad_rewards.sql")
 	assert_true(ads.contains("build_minutes >= %d and (ad or build_minutes <= cooldown_minutes)" % ShopNet.BUILD_MIN),
 			"od #33 bez górnej granicy minut, zwykła oferta nie dłużej niż odnowienie")
 	assert_true(sql.contains("build_minutes <= cooldown_minutes"), "skrócenie nie dłuższe niż odnowienie")

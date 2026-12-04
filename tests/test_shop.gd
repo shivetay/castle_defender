@@ -4,7 +4,7 @@ extends TestCase
 ## i liczby z migracji `*_shop.sql`.
 
 const MIGRATION := "res://supabase/migrations/20261127200000_shop.sql"
-const AD_MIGRATION := "res://supabase/migrations/20261204160000_ad_rewards.sql"
+const AD_MIGRATION := "res://supabase/migrations/20261204170000_ad_rewards.sql"
 const NOW := 1_000_000_000
 
 
@@ -167,7 +167,7 @@ func test_limits_match_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(sql.contains("MAX_OFFERS = %d" % ShopNet.MAX_OFFERS), "3 oferty na grupę")
 	assert_true(sql.contains("slot between 1 and %d" % ShopNet.MAX_OFFERS), "sloty 1–3")
-	# bez górnych granic ilości od #33 (ADR 0073): klient niczego nie przycina
+	# bez górnych granic ilości od #33 (ADR 0074): klient niczego nie przycina
 	var ads := FileAccess.get_file_as_string(AD_MIGRATION)
 	assert_true(ads.contains("add constraint shop_offers_amount_check check (amount > 0)"), "tylko dolna granica ilości")
 	var big := ShopNet.offer_from({"group_id": 1, "offer_id": 5, "kind": 0, "resource": EconomyConfig.Res.GOLD,

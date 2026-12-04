@@ -1,6 +1,6 @@
 @tool
 extends EditorExportPlugin
-## Eksport wtyczki DunholdAds na Androida (#33, ADR 0073). Działa tylko przy budowie Gradle (preset debug
+## Eksport wtyczki DunholdAds na Androida (#33, ADR 0074). Działa tylko przy budowie Gradle (preset debug
 ## i AAB). AAR buduje `bash .github/scripts/build_ads_plugin.sh`; bez niego eksport idzie bez reklam,
 ## z ostrzeżeniem w logu. Identyfikatory AdMob bierze z AdmobConfig.PATH, a bez pliku testowe id Google.
 ## Z AAR manifest zawsze dostaje App ID: Mobile Ads bez niego zamyka aplikację przy starcie.

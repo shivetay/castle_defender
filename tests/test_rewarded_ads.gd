@@ -1,9 +1,9 @@
 extends TestCase
-## Reklamy z nagrodą w kliencie (#33, ADR 0073): oferty za reklamę z `ad_catalog` (rodzaje tylko za reklamę,
+## Reklamy z nagrodą w kliencie (#33, ADR 0074): oferty za reklamę z `ad_catalog` (rodzaje tylko za reklamę,
 ## limity doby), nonce i odczyt wyniku po SSV (nagroda tylko z serwera), okna ×2 w ekonomii (deterministyczne,
 ## offline, w zapisie), przebieg RewardedAds na atrapie wtyczki, karty Targu i przycisk Reklama w Kolejce.
 
-const MIGRATION := "res://supabase/migrations/20261204160000_ad_rewards.sql"
+const MIGRATION := "res://supabase/migrations/20261204170000_ad_rewards.sql"
 const EDGE := "res://supabase/functions/ad_reward/index.ts"
 const UID := "00000000-0000-0000-0000-0000000033a1"
 const NONCE := "11111111-2222-4333-8444-555555555555"

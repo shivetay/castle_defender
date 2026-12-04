@@ -1,4 +1,4 @@
-// ad_reward (#33, ADR 0073): reklamy z nagrodą AdMob z weryfikacją po stronie serwera (SSV).
+// ad_reward (#33, ADR 0074): reklamy z nagrodą AdMob z weryfikacją po stronie serwera (SSV).
 //
 // POST (JWT gracza): `{"offer_id": n, "resource": r?}` woła `public.ad_start` (flaga ads, oferta za reklamę,
 // limity doby, zamek, budowa albo miejsce w magazynie, wybór surowca dla ×2) i zwraca nonce, który telefon podaje

@@ -1,6 +1,6 @@
 @tool
 extends EditorPlugin
-## Wtyczka edytora DunholdAds (#33, ADR 0073): rejestruje eksport, który dokłada AAR wtyczki Androida,
+## Wtyczka edytora DunholdAds (#33, ADR 0074): rejestruje eksport, który dokłada AAR wtyczki Androida,
 ## Google Mobile Ads, UMP i identyfikatory AdMob do eksportu na Androida.
 
 var _export: EditorExportPlugin

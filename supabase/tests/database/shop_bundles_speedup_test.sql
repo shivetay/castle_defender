@@ -1,5 +1,5 @@
 -- Testy pakietów i skrócenia budowy w sklepie (#577, ADR 0053, migracja `*_shop_bundles_speedup.sql`), pgTAP.
--- Kryteria: CHECK pilnuje pól typu (pakiet: 4 ilości, co najmniej 2 > 0, bez górnych granic od ADR 0073; skrócenie:
+-- Kryteria: CHECK pilnuje pól typu (pakiet: 4 ilości, co najmniej 2 > 0, bez górnych granic od ADR 0074; skrócenie:
 -- od 5 minut i nie dłużej niż odnowienie); gracz widzi typ w katalogu i nie dotyka premii czasu budowy. Odbiór
 -- pakietu: magazyn wszystko albo nic (storage_full bez części nagrody), złoto w private.ruler_gold_left. Odbiór
 -- skrócenia: tylko przy zleceniu w kolejce (no_build), minuty czekają w private.castle_build_bonus, zapis zamku
@@ -67,7 +67,7 @@ select lives_ok($$
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, bundle, cooldown_minutes)
     values ((select id from ids where name = 'g'), 3, 'Jeden', 1, '{300, 0, 0, 0}', 60)$$, '23514', null,
   'pakiet z jednym surowcem odrzucony');
--- ADR 0073 (#33): bez górnych granic pakietu; ujemna ilość nadal odrzucona
+-- ADR 0074 (#33): bez górnych granic pakietu; ujemna ilość nadal odrzucona
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, bundle, cooldown_minutes)
     values ((select id from ids where name = 'g'), 3, 'Ujemny', 1, '{300, 0, 0, -1}', 60)$$, '23514', null,
   'ujemna ilość w pakiecie odrzucona');
@@ -80,7 +80,7 @@ select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, b
     values ((select id from ids where name = 'g'), 3, 'Mieszany', 1, '{10, 10, 0, 0}', 0, 10, 60)$$, '23514', null,
   'pakiet z surowcem pojedynczym odrzucony');
 select is((select count(*)::integer from pg_constraint where conname = 'shop_offers_reward'
-    and pg_get_constraintdef(oid) like '%240%'), 0, 'skrócenie bez górnej granicy minut (ADR 0073)');
+    and pg_get_constraintdef(oid) like '%240%'), 0, 'skrócenie bez górnej granicy minut (ADR 0074)');
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, build_minutes, cooldown_minutes)
     values ((select id from ids where name = 'g'), 3, 'Krótko', 2, 4, 60)$$, '23514', null,
   'skrócenie poniżej 5 minut odrzucone');

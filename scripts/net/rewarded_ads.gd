@@ -1,6 +1,6 @@
 class_name RewardedAds
 extends Node
-## Reklama z nagrodą od dotknięcia do wyniku z serwera (#33, ADR 0073), nad wtyczką Androida `DunholdAds`
+## Reklama z nagrodą od dotknięcia do wyniku z serwera (#33, ADR 0074), nad wtyczką Androida `DunholdAds`
 ## (`tools/android/ads_plugin/`) i SupabaseClient.
 ## Kolejność: zgody UMP (`request_consent`) → wczytanie reklamy → nonce z serwera (`ad_reward`, sprawdza flagę,
 ## limity, zamek i warunek oferty) → reklama z `user_id` i nonce dla SSV → po zamknięciu odczyt własnego wiersza

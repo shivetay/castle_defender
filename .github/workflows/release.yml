@@ -79,7 +79,7 @@ jobs:
       - name: Wtyczka logowania Google (AAR)
         run: bash .github/scripts/build_google_plugin.sh
 
-      # Reklamy z nagrodą (#33, ADR 0073): AAR i config/admob.cfg ze zmiennych repozytorium (bez nich testowe id
+      # Reklamy z nagrodą (#33, ADR 0074): AAR i config/admob.cfg ze zmiennych repozytorium (bez nich testowe id
       # Google, czyli reklamy bez nagród). Urządzenie testowe dodaj w konsoli AdMob, zanim zainstalujesz APK.
       - name: Wtyczka reklam (AAR)
         env:
@@ -256,7 +256,7 @@ jobs:
         if: steps.keys.outputs.ok == 'true'
         run: bash .github/scripts/build_google_plugin.sh
 
-      # Reklamy z nagrodą (#33, ADR 0073): identyfikatory AdMob ze zmiennych repozytorium.
+      # Reklamy z nagrodą (#33, ADR 0074): identyfikatory AdMob ze zmiennych repozytorium.
       - name: Wtyczka reklam (AAR)
         if: steps.keys.outputs.ok == 'true'
         env:

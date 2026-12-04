@@ -419,7 +419,7 @@ deno_version = 2
 [functions.attack_push]
 verify_jwt = false
 
-# #33 (ADR 0073): GET woła AdMob (SSV, podpis Google sprawdza funkcja), POST sprawdza JWT gracza sam
+# #33 (ADR 0074): GET woła AdMob (SSV, podpis Google sprawdza funkcja), POST sprawdza JWT gracza sam
 [functions.ad_reward]
 verify_jwt = false
 
