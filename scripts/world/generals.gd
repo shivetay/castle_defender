@@ -18,7 +18,7 @@ extends RefCounted
 ## Koszty, progi doświadczenia i liczby z perków bez wartości w notatce są TYMCZASOWE (decyzja
 ## właścicielki z 21.11.2026).
 ##
-## Zwolnienie (#788, ADR 0090): zwykły generał znika na dobre (złoto i PD nie wracają, ponowna rekrutacja
+## Zwolnienie (#788, ADR 0093): zwykły generał znika na dobre (złoto i PD nie wracają, ponowna rekrutacja
 ## od poziomu 1), a kupiony w sklepie trafia do rezerwy (`reserve`) z poziomem, PD i perkiem. Rezerwa nie
 ## dowodzi; przywrócenie na wolne miejsce kosztuje RESTORE_GOLD. Wydatki zwolnionych i przywrócenia liczy
 ## serwer z różnicy zapisów (migracja `generals_reserve`).

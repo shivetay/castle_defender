@@ -9,7 +9,7 @@ extends Node2D
 ## Przy pełnym składzie niezwerbowany ma przygaszone „Limit 3/3” (dotknięcie mówi czemu). Generała ze sklepu
 ## (oznaczenie „ze sklepu”) przed kupnem przycisk „Targ” prowadzi do sklepu (#599). Pod przyciskiem
 ## służącego generała jest drugi: „Zwolnij” (zwykły znika na dobre) albo „Zdejmij” (kupiony idzie do rezerwy),
-## oba z ekranem potwierdzenia (#788, ADR 0090). Generał w rezerwie ma „Przywróć 50 Zł”. Logikę
+## oba z ekranem potwierdzenia (#788, ADR 0093). Generał w rezerwie ma „Przywróć 50 Zł”. Logikę
 ## i komunikaty liczy main.gd (Generals), panel tylko rysuje i oddaje dotyk.
 
 signal closed

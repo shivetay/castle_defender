@@ -1,4 +1,4 @@
--- Testy zwalniania generała i rezerwy kupionych (#788, ADR 0090, migracja `*_generals_reserve.sql`), uruchamiane
+-- Testy zwalniania generała i rezerwy kupionych (#788, ADR 0093, migracja `*_generals_reserve.sql`), uruchamiane
 -- przez `supabase test db`.
 -- Kryteria: różnica generałów między zapisami (zwolnienie, rekrutacja od nowa, awans, rezerwa, przywrócenie);
 -- zwolnienie nie podnosi górnej granicy złota, ponowna rekrutacja płaci od nowa; rezerwa tylko dla kupionych

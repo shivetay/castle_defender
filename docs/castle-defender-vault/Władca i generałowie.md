@@ -46,7 +46,7 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 ## Generałowie
 
 - Masz do 3 generałów (4 z perkiem Mecenas). Do bitwy wysyłasz jednego jako dowódcę ataku, a jednego ustawiasz jako komendanta obrony.
-- Generała można zwolnić z miejsca, z potwierdzeniem ([[ADR/0090-generalowie-epoki-iii-i-zwalnianie-generala|ADR 0090]], #788). Zwykły znika na dobre: złoto i PD nie wracają, ponowna rekrutacja kosztuje 50 zł od poziomu 1. Kupiony w sklepie trafia do rezerwy z poziomem, PD i perkiem. Rezerwa nie ma limitu i nie dowodzi, a powrót na wolne miejsce kosztuje 50 zł (TYMCZASOWE). Wydatki zwolnionych i przywrócenia liczy serwer z różnicy zapisów zamku.
+- Generała można zwolnić z miejsca, z potwierdzeniem ([[ADR/0093-generalowie-epoki-iii-i-zwalnianie-generala|ADR 0093]], #788). Zwykły znika na dobre: złoto i PD nie wracają, ponowna rekrutacja kosztuje 50 zł od poziomu 1. Kupiony w sklepie trafia do rezerwy z poziomem, PD i perkiem. Rezerwa nie ma limitu i nie dowodzi, a powrót na wolne miejsce kosztuje 50 zł (TYMCZASOWE). Wydatki zwolnionych i przywrócenia liczy serwer z różnicy zapisów zamku.
 - Generał nie stoi na siatce i nie da się go wystawić w bitwie (decyzja z 21.11.2026, #31). Przypisany do ataku albo obrony dowodzi całą stroną, a jego perki działają na wszystkie jej oddziały. Wcześniejszy pomysł z postacią na siatce (HP 150, aura 4 kratek, −20 morale po śmierci) odpadł.
 - Generałów rekrutuje się i szkoli za złoto ([[Ekonomia i złoto]]); do awansu trzeba też PD z bitew, więc samo złoto go nie daje. Rekrutacja w budynku głównym. Dostępni są tylko ci z bieżącej i wcześniejszych epok.
 - Generał zdobywa doświadczenie w bitwach i ma poziomy 1–5. Na poziomie 1 ma perk główny, na poziomie 3 wybiera drugi perk, a na poziomie 5 trzeci, z puli poniżej.
@@ -63,7 +63,7 @@ Plan na 1.0 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]], #5
 | II | Mistrz taranów | Fenn | atak | taran i Kot +20% obrażeń przeciw bramom |
 | II | Strażnik motte | Garr | obrona | wieża na kopcu i fosa +15% wytrzymałości, strzelcy na wieży +10% obrażeń |
 | II 🛒 | Rycerz najemny | Hale | atak | ciężka piechota +10% życia |
-| III | Mistrz oblężniczy | Iven | atak | artyleria (Balista, Perriera, Mangonela, Trebusz, działa epoki IV) +20% obrażeń przeciw wałowi, palisadzie, bramie i basztom ([[ADR/0090-generalowie-epoki-iii-i-zwalnianie-generala\|ADR 0090]]) |
+| III | Mistrz oblężniczy | Iven | atak | artyleria (Balista, Perriera, Mangonela, Trebusz, działa epoki IV) +20% obrażeń przeciw wałowi, palisadzie, bramie i basztom ([[ADR/0093-generalowie-epoki-iii-i-zwalnianie-generala\|ADR 0093]]) |
 | III | Kasztelan | Joren | obrona | wał, palisada, brama i baszty +10% wytrzymałości, morale obrońców nie spada poniżej 50; tylko jako komendant obrony |
 | III | Mistrz kuszników | Kael | atak, obrona | Kusznik +15% obrażeń po stronie, którą dowodzi, także na murach i w basztach |
 | III 🛒 | Komtur | Lorn | atak, obrona | ciężka piechota +10% życia, +10 morale |
@@ -91,7 +91,7 @@ W MVP (#31) z puli epok I–II działają Szybki marsz (wszyscy +1 szybkości) i
 | Szybki marsz | I | oddziały w aurze +1 szybkości |
 | Ostrożny | II | oddziały w aurze −15% obrażeń od strzał |
 | Okrutny | II | +10% łupu, ale −5 morale własnych oddziałów |
-| Natchniony | III | +10 morale strony za zniszczony budynek (atak) albo zniszczoną machinę wroga (obrona), [[ADR/0090-generalowie-epoki-iii-i-zwalnianie-generala\|ADR 0090]] |
+| Natchniony | III | +10 morale strony za zniszczony budynek (atak) albo zniszczoną machinę wroga (obrona), [[ADR/0093-generalowie-epoki-iii-i-zwalnianie-generala\|ADR 0093]] |
 | Mistrz pułapek | III | wszystkie pułapki obrońcy +30% obrażeń, tylko u komendanta obrony |
 | Artylerzysta | IV | artyleria w aurze przeładowuje 20% szybciej |
 | Zimna krew | IV | pierwsze 30 s bitwy oddziały nie tracą morale |

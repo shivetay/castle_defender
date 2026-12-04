@@ -1,4 +1,4 @@
--- Zwolnienie generała i rezerwa kupionych (#788, ADR 0090, ustalenia z #40, runda 2).
+-- Zwolnienie generała i rezerwa kupionych (#788, ADR 0093, ustalenia z #40, runda 2).
 --
 -- Gra pozwala zwolnić generała z jednego z 3 miejsc:
 -- - zwykły generał znika na dobre: złoto i PD nie wracają, ponowna rekrutacja kosztuje 50 zł od poziomu 1;
@@ -217,6 +217,9 @@ as $$
         where c.player_id = p_player and c.claimed_at >= private.castle_epoch(p_player)), 0)
     + coalesce((select sum(m.reward[4]) from public.mail_messages m
         where m.recipient_id = p_player and m.claimed_at >= private.castle_epoch(p_player)), 0)
+    -- Poborca podatkowy (#372): złoto wypłacone ze skrzyni przez claim_tax; reset zamku kasuje wiersz
+    -- zamku razem z sumą, więc liczy się od nowa
+    + coalesce((select t.paid from public.castle_tax t where t.player_id = p_player), 0)
     -- generałowie w składzie i w rezerwie (#788, kupieni z zamku na serwerze zostają): rekrutacja 50 tylko
     -- zwykłego, sklepowy jest opłacony ceną z odbioru
     - coalesce((select sum((private.general_spend(e.kind, e.level, e.xp))[1])

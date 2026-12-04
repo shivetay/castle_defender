@@ -60,7 +60,7 @@ w sekcji „Następny etap”.
   tylko ze złota i PD z ataków na graczy. Generał bez pokrycia traci poziomy albo znika. Koszty i progi PD są tymczasowe.
   Z puli notatki odpadły Weteran i Twardy (bez postaci na siatce nic nie robią), a Okrutny czeka na łup
   z generałem liczony na serwerze.
-  Generała można zwolnić z panelu Generałowie (#788, ADR 0090, po potwierdzeniu): zwykły znika na dobre
+  Generała można zwolnić z panelu Generałowie (#788, ADR 0093, po potwierdzeniu): zwykły znika na dobre
   (złoto i PD nie wracają), a kupiony w sklepie trafia do rezerwy (`Generals.reserve`) z poziomem, PD i perkiem
   i wraca na wolne miejsce za 50 zł. Rezerwa nie dowodzi. Serwer liczy wydatki zwolnionych i przywrócenia
   z różnicy zapisów zamku (migracja `generals_reserve`, kolumny `generals_dropped` i `generals_restored`),

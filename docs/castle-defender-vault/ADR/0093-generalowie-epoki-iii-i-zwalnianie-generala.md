@@ -1,4 +1,4 @@
-# ADR 0090: Generałowie epoki III, zwalnianie generała i rezerwa kupionych
+# ADR 0093: Generałowie epoki III, zwalnianie generała i rezerwa kupionych
 
 - **Status:** przyjęty
 - **Data:** 2026-12-04

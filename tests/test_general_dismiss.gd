@@ -1,5 +1,5 @@
 extends TestCase
-## Zwolnienie generała i rezerwa kupionych (#788, ADR 0090): zwykły znika na dobre, kupiony w sklepie idzie do
+## Zwolnienie generała i rezerwa kupionych (#788, ADR 0093): zwykły znika na dobre, kupiony w sklepie idzie do
 ## rezerwy z poziomem, PD i perkiem, przywrócenie kosztuje Generals.RESTORE_GOLD; zapis rezerwy; panel
 ## z przyciskiem Zwolnij/Zdejmij, potwierdzeniem i Przywróć.
 
