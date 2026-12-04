@@ -715,9 +715,10 @@ static func cost_text(unit: int, castle_age: int = 0) -> String:
 	return ", ".join(parts)
 
 
-## Brakujące towary pogrupowane według budynku, który je robi, np. „Brak: 1 Przeszywanica,
-## 1 Tarcza (Wytwórca zbroi skórzanych), 20 Strzały (Strzałmistrz)”. Nazwa budynku pada raz na
-## grupę, żeby tekst mieścił się w dwóch liniach. Pusty, gdy niczego nie brakuje.
+## Brakujące towary pogrupowane według budynku, który je robi, np. „Brak: Przeszywanica,
+## Tarcza (Wytwórca zbroi skórzanych), 20 Strzały (Strzałmistrz)”. Nazwa budynku pada raz na
+## grupę, a liczba tylko powyżej 1 (pięć towarów Rycerza konnego, #469), żeby tekst mieścił się w dwóch liniach.
+## Pusty, gdy niczego nie brakuje.
 static func missing_text(unit: int, g: Goods, castle_age: int = 0) -> String:
 	var missing := Recruitment.missing_goods(unit, g, castle_age)
 	if missing.is_empty():
@@ -729,7 +730,8 @@ static func missing_text(unit: int, g: Goods, castle_age: int = 0) -> String:
 		if not groups.has(maker):
 			groups[maker] = []  # Array, bo PackedStringArray w słowniku to kopia
 			makers.append(maker)
-		(groups[maker] as Array).append("%d %s" % [int(missing[good]), GoodsConfig.NAMES[good]])
+		var n := int(missing[good])
+		(groups[maker] as Array).append(GoodsConfig.NAMES[good] if n == 1 else "%d %s" % [n, GoodsConfig.NAMES[good]])
 	var parts: PackedStringArray = []
 	for maker in makers:
 		var goods_list := ", ".join(PackedStringArray(groups[maker] as Array))

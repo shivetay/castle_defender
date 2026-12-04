@@ -151,8 +151,9 @@ const ARROW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_AR
 const BOLT_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN]
 ## Drużynnik w przeszywanicy: −25% obrażeń wręcz.
 const GAMBESON_MELEE_PERCENT := 75
-## Kopijnik: szarża, ×2 obrażeń w pierwszym uderzeniu.
+## Szarża: ×2 obrażeń w pierwszym uderzeniu. Kopijnik i Rycerz konny (#469, ADR 0091).
 const CHARGE_PERCENT := 200
+const CHARGE_UNITS: Array[int] = [UnitTypes.Unit.LANCER, UnitTypes.Unit.KNIGHT]
 ## Na tych jednostkach szarża się łamie (#622, ADR 0072): pierwsze uderzenie bez CHARGE_PERCENT, a szarża przepada.
 const CHARGE_STOPPERS: Array[int] = [UnitTypes.Unit.PIKEMAN]
 ## Wojownik z toporem: ×1,5 obrażeń przeciw drewnu (budynki poza wałem ziemnym).

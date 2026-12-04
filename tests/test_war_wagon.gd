@@ -273,17 +273,19 @@ func test_icon_and_texts() -> bool:
 func test_server_migration_knows_war_wagon() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
+	# 37 rodzajów w tej migracji; od #469 (Rycerz konny) najnowsze tabele są w *_knight.sql
+	assert_true(sql.contains("UNIT_COUNT = 37"), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select 37 $$"), "liczba w private.unit_count")
 	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
-		assert_true(sql.contains("%s = %s" % [pair[0], str(pair[1])]) and sql.contains("array%s" % str(pair[1])),
+		var first: Array = (pair[1] as Array).slice(0, 37)
+		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),
 				pair[0] as String)
 	assert_true(sql.contains("[3, \"A25\", %d]]" % K.FORGE), "reguła wozu")
 	assert_true(sql.contains("{\"%d\": 1, \"%d\": 1, \"%d\": 20}]" % [G.HARNESS, G.HORSE, G.IRON]),
 			"uprząż, koń i żelazo wozu")
 	assert_true(sql.contains("[120, 0, 0, 0]]"), "120 drewna wozu")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna wóz")
+	assert_true(sql.contains("between 0 and 36"), "siła obrony zna wóz")
 	assert_true(sql.contains("\"A14\": [3, [\"A13\"]], \"A25\": [3, [\"A12\"]]"), "A25 w drzewku za A14")
 	assert_true(sql.contains("COVER_WAGON = %d" % AttackPlan.COVER_WAGON)
 			and sql.contains("elsif v_unit = %d then" % AttackPlan.COVER_WAGON), "Osłona wozem w plan_techs_problem")

@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Rycerz konny (04.12.2026, #469): ewolucja Kopijnika (A51), Kopijnik do szkolenia; koń, siodło, zbroja płytowa, kopia i miecz (4 żelaza), 25 Ży; szarża ×2 jak Kopijnik, łamana przez Pikiniera; powrót konia do magazynu wydzielony do #795. [[ADR/0091-rycerz-konny-ewolucja-kopijnika|ADR 0091]].
 - Poborca podatkowy (04.12.2026, #372): technologia G28 Podatki (epoka I), budynek 2×2, 1 na zamek, bez poziomów; 1 zł na dobę × numer epoki zamku, w skrzyni najwyżej 7 dób, odbiór ikoną obok portretu władcy; liczy i wypłaca serwer (`tax_status`, Edge Function `tax_claim`); liczby TYMCZASOWE. [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni|ADR 0090]].
 - Warsztat oblężniczy (04.12.2026, #662): nowy budynek 2×2 od epoki I bez technologii, koszt jak Koszary (TYMCZASOWE), szkoli Taran, Kota, Balistę, Perrierę, Mangonelę, Trebusza, Wieżę oblężniczą i Wóz bojowy; działa zostają w Prochowni, inżynierowie w Koszarach i Kuźni; technologie bada dalej Koszary; nowe pułapki w #779. [[ADR/0089-warsztat-oblezniczy-szkoli-machiny|ADR 0089]].
 - Wybór strony startu ataku po zwiadzie (04.12.2026, #601): zwiad odsłania strony zamku celu (4 trójkąty, dane z 24 h), strona z drogą jest zawsze dostępna, boty wolne bez zwiadu; pole `side` w planie, serwer sprawdza odsłonięcie, nowy `sim_version`; bez nowych mechanik i bez flagi. [[ADR/0084-wybor-strony-startu-ataku-po-zwiadzie|ADR 0084]].
