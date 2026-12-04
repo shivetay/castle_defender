@@ -26,11 +26,13 @@ signal back_requested
 signal replays_requested
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
-enum Target { NONE = -1, CLEAR, BACK, TASK, TOWERS, TRAPS, CREW, REPLAYS, COMMANDER, PANEL = 40, MORE = 50, SQUAD = 100 }
+enum Target { NONE = -1, CLEAR, BACK, TASK, TOWERS, TRAPS, CREW, REPLAYS, COMMANDER, REACH, PANEL = 40, MORE = 50, SQUAD = 100 }
 const COLUMN: Array[int] = [Target.TASK, Target.TOWERS, Target.TRAPS, Target.CLEAR, Target.REPLAYS, Target.BACK]
 const LABELS: Array[String] = ["Zadanie", "Wieże", "Pułapki", "Zdejmij", "Historia", "Gotowe"]
 ## Przycisk komendanta (#31) w lewym górnym rogu (AttackPanel.general_rect), poza trybem pułapek.
 const COMMANDER_LABEL := "Komend."
+## Przełącznik zasięgu wież na mapie (#730), pod wskaźnikiem siły.
+const REACH_LABEL := "Zasięg"
 ## Kolumna w trybie pułapek (#100).
 const TRAP_COLUMN: Array[int] = [Target.CREW, Target.BACK]
 const TRAP_LABELS: Array[String] = ["Załoga", "Gotowe"]
@@ -58,6 +60,8 @@ var age := 0
 ## Tryb pułapek (#100): wybrany rodzaj, a do wymagań i kosztu badania, surowce i zbrojownia gracza.
 var trap_mode := false
 var trap_kind := 0
+## Zasięg wszystkich wież na mapie (#730); przełącza go przycisk Zasięg, domyślnie wyłączony.
+var show_tower_reach := false
 var research: Research
 ## Rekrutacja gracza (#81): do pojemności garnizonu liczą się też jednostki w szkoleniu.
 var recruitment: Recruitment
@@ -157,6 +161,8 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 			return col[i]
 	if not traps_shown and AttackPanel.general_rect(left).has_point(p):
 		return Target.COMMANDER
+	if not traps_shown and reach_rect(left).has_point(p):
+		return Target.REACH
 	var fit := tiles_fit(left, right)
 	var shown := visible_squads(count, fit, start)
 	for slot in shown.size():
@@ -170,6 +176,53 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 
 
 # --- Edycja ---------------------------------------------------------------------------------------
+
+## Przycisk Zasięg (#730): lewa kolumna pod wskaźnikiem siły (jego wysokość nie zależy od napisu).
+static func reach_rect(left: float) -> Rect2:
+	var badge := strength_rect(left, "")
+	return Rect2(Vector2(left, badge.end.y + Hud.BUTTON_GAP), Hud.BUTTON_SIZE)
+
+
+# --- Zasięg (#730) ---------------------------------------------------------------------------------
+
+## Zasięg jednostki obrońcy `unit` w kratkach z badaniami obrońcy `research` (A2), jak Battle.range_of.
+static func unit_reach(unit: int, research: Research) -> int:
+	return AttackPlanner.unit_range(unit, research)
+
+
+## Kratki w zasięgu oddziału `squad_id` z jednostkami `unit` na jego posterunku z planu `plan`, z premią
+## stanowiska (Battle.post_range_bonus). Oddział bez posterunku albo bez strzału z dystansu: pusto.
+static func squad_reach(grid: BuildGrid, plan_: DefensePlan, unit: int, squad_id: int, research: Research) -> Array[Vector2i]:
+	var o := plan_.order_for(squad_id)
+	if o == null or o.post == DefensePlan.NO_POST or not grid.terrain.in_bounds(o.post):
+		return []
+	var r := unit_reach(unit, research)
+	if r < BattleConfig.RANGED_MIN_RANGE:
+		return []
+	r += Battle.post_range_bonus(grid, o.post, unit, o.task)
+	return Battle.reach_cells(Battle.cell_origin(o.post), r, grid.terrain.size)
+
+
+## Kratki w zasięgu wszystkich zbudowanych wież zamku `grid` (z premią Kopców), bez powtórzeń, w kolejności
+## wierszami (PlanMarks.reach rysuje je jednym obszarem).
+static func tower_reach(grid: BuildGrid) -> Array[Vector2i]:
+	var inside: Dictionary[Vector2i, bool] = {}
+	var ids_sorted: Array[int] = []
+	ids_sorted.assign(grid.kinds.keys())
+	ids_sorted.sort()
+	for id in ids_sorted:
+		if not BuildingTypes.is_tower(grid.kinds[id]) or grid.levels[id] < 1:
+			continue
+		for c in Battle.reach_cells(Battle.structure_origin(grid.buildings[id]), Battle.planned_tower_range(grid, id),
+				grid.terrain.size):
+			inside[c] = true
+	var out: Array[Vector2i] = []
+	for y in grid.terrain.size:
+		for x in grid.terrain.size:
+			if inside.has(Vector2i(x, y)):
+				out.append(Vector2i(x, y))
+	return out
+
 
 ## Kolejny komendant obrony (#31): brak → generałowie gracza po kolei (bez generała ataku) → brak.
 ## Zwraca komunikat.
@@ -477,6 +530,9 @@ func activate(t: int) -> void:
 			replays_requested.emit()
 		Target.COMMANDER:
 			changed.emit(next_commander(plan, generals))
+		Target.REACH:
+			show_tower_reach = not show_tower_reach
+			changed.emit("Zasięg wież: %s" % ("widać" if show_tower_reach else "ukryty"))
 		Target.TOWERS:
 			plan.tower_priority = (plan.tower_priority + 1) % DefensePlan.TOWER_PRIORITY_NAMES.size()
 			changed.emit(tower_text(plan.tower_priority))
@@ -525,6 +581,8 @@ func _draw() -> void:
 	if not trap_mode:
 		Hud.paint_button(self, AttackPanel.general_rect(content_left), commander_label(plan, generals),
 				_pressed == Target.COMMANDER, false)
+		# włączony zasięg wież: przycisk wciśnięty
+		Hud.paint_button(self, reach_rect(content_left), REACH_LABEL, _pressed == Target.REACH or show_tower_reach, false)
 	if not trap_mode and squads.is_empty():
 		return
 	PixelUi.panel(self, panel_rect(view, content_left, content_right), PixelUi.theme_age)

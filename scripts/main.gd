@@ -3995,7 +3995,8 @@ func _has_ready_seal_house() -> bool:
 
 ## Tryb edycji obrony (#673): strefa, patrole, miejsca oddziałów i pułapki rysuje PlanMarks.defence.
 func _draw_defence() -> void:
-	PlanMarks.defence(self, grid, defense, defense_panel.squads, defense_panel.ids, defense_panel.selected)
+	PlanMarks.defence(self, grid, defense, defense_panel.squads, defense_panel.ids, defense_panel.selected,
+			defense_panel.research, defense_panel.show_tower_reach)
 
 
 ## Pasek postępu 2 px nad kratkami budowanego budynku, w całych pikselach.

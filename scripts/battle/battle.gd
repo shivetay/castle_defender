@@ -2039,6 +2039,65 @@ static func cell_rect_in_range(c: Vector2i, r: Rect2i, cells: int) -> bool:
 	return _dist2(fx, fy, nx, ny) <= reach * reach
 
 
+## Punkt jednostki stojącej na kratce `c` w podjednostkach SUB (środek kratki, jak _place_fighter).
+static func cell_origin(c: Vector2i) -> Vector2i:
+	return Vector2i(c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
+
+
+## Punkt, z którego strzela budynek `rect` (wieża w _tower_act), w podjednostkach SUB.
+static func structure_origin(rect: Rect2i) -> Vector2i:
+	@warning_ignore("integer_division")
+	return Vector2i((rect.position.x * 2 + rect.size.x) * BattleConfig.SUB / 2,
+			(rect.position.y * 2 + rect.size.y) * BattleConfig.SUB / 2)
+
+
+## Kratki mapy `size`×`size`, których środek leży w zasięgu `cells` kratek od punktu `origin` (podjednostki
+## SUB), tak jak liczy go bitwa (_in_range, _tower_act). Plan ataku i obrony (#730) rysuje z nich zasięg.
+## Kolejność: wiersz po wierszu, od góry.
+static func reach_cells(origin: Vector2i, cells: int, size: int) -> Array[Vector2i]:
+	var r := maxi(1, cells) * BattleConfig.SUB
+	var span := maxi(1, cells) + 1
+	@warning_ignore("integer_division")
+	var at := Vector2i(origin.x / BattleConfig.SUB, origin.y / BattleConfig.SUB)
+	var out: Array[Vector2i] = []
+	for y in range(maxi(0, at.y - span), mini(size, at.y + span + 1)):
+		for x in range(maxi(0, at.x - span), mini(size, at.x + span + 1)):
+			var o := cell_origin(Vector2i(x, y))
+			if _dist2(origin.x, origin.y, o.x, o.y) <= r * r:
+				out.append(Vector2i(x, y))
+	return out
+
+
+## Zasięg wieży `id` z planu zamku `grid` przed bitwą (#730): TOWER_RANGE plus najwyższa premia
+## zbudowanego Kopca, który styka się z nią bokiem. To samo co tower_range na starcie bitwy (_link_mounds).
+static func planned_tower_range(grid: BuildGrid, id: int) -> int:
+	var bonus := 0
+	for mid: int in grid.kinds:
+		if grid.kinds[mid] == BuildingTypes.Kind.MOUND and grid.levels[mid] >= 1 \
+				and touches_side(grid.buildings[id], grid.buildings[mid]):
+			bonus = maxi(bonus, BattleConfig.mound_range_bonus(grid.levels[mid]))
+	return BattleConfig.TOWER_RANGE + bonus
+
+
+## Premia zasięgu strzelca obrońcy `unit` z zadaniem `task` na posterunku `cell` (#730), jak przy rozstawieniu
+## (_wall_station) i strzale z muru (_wall_act): Obrona odcinka, Obrona murów albo Odwrót na zbudowanym odcinku
+## linii muru, wieży albo Kopcu daje station_range_bonus. Inaczej 0.
+static func post_range_bonus(grid: BuildGrid, cell: Vector2i, unit: int, task: int) -> int:
+	if UnitTypes.unit_class(unit) != RecruitmentConfig.UnitClass.RANGED:
+		return 0
+	if task != DefensePlan.Task.HOLD and task != DefensePlan.Task.WALL and task != DefensePlan.Task.RETREAT:
+		return 0
+	if not grid.terrain.in_bounds(cell):
+		return 0
+	var id := grid.building_at(cell)
+	if id == 0 or grid.levels[id] < 1:
+		return 0
+	var kind := grid.kinds[id]
+	if not (BuildingTypes.is_wall_line(kind) or BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.MOUND):
+		return 0
+	return station_range_bonus(kind)
+
+
 ## Podpalenie: oddział bierze na cel drewniane budynki, które jeszcze nie płoną (wskazany, potem
 ## najbliższy), i bije je z zasięgu. Zadanie jest wykonane, gdy pierwszy cel płonie albo padł.
 func _order_fire(f: Fighter, o: AttackPlan.Order, key: int) -> void:
@@ -3365,8 +3424,9 @@ func _tower_act(s: Structure) -> void:
 	if s.cooldown > 0:
 		s.cooldown -= 1
 		return
-	var cx := (s.rect.position.x * 2 + s.rect.size.x) * BattleConfig.SUB / 2
-	var cy := (s.rect.position.y * 2 + s.rect.size.y) * BattleConfig.SUB / 2
+	var origin := structure_origin(s.rect)
+	var cx := origin.x
+	var cy := origin.y
 	var r := tower_range(s) * BattleConfig.SUB
 	# najbliższy w zasięgu, a z priorytetem (#20) najbliższy z wybranej grupy, jeśli jest; Baszta okrągła (#444)
 	# bez celu z priorytetu bierze najbliższego wroga pod murem (brak martwego pola)

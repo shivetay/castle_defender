@@ -301,6 +301,17 @@ static func fire_hold(o: AttackPlan.Order, b: BotCastle, unit: int, research: Re
 	return Battle.fire_hold_cell(b.spawn, grid.buildings[id], r, grid.terrain.size, free)
 
 
+## Kratki w zasięgu oddziału z jednostkami `unit` stojącego na postoju `hold` (#730), z badaniami atakującego
+## `research` (A2), w modelu bitwy (Battle.reach_cells). Bez postoju albo dla jednostki bez strzału z dystansu pusto.
+static func hold_reach(hold: Vector2i, unit: int, research: Research, size: int) -> Array[Vector2i]:
+	if hold == AttackPlan.NO_TARGET or unit < 0:
+		return []
+	var r := unit_range(unit, research)
+	if r < BattleConfig.RANGED_MIN_RANGE:
+		return []
+	return Battle.reach_cells(Battle.cell_origin(hold), r, size)
+
+
 ## Obszar postoju Ostrzału w kratkach: 3×3 wokół punktu `hold`, przycięty do mapy.
 static func hold_rect(hold: Vector2i, size: int) -> Rect2i:
 	var r := Rect2i(hold - Vector2i.ONE * HOLD_RADIUS, Vector2i.ONE * (2 * HOLD_RADIUS + 1))
@@ -483,6 +494,9 @@ func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 	var hold := fire_hold(o, bot, unit, research, preview)
 	var cells := arrow_cells(o, bot, preview, hold, unit_range(unit, research) if unit >= 0 else 0)
 	if hold != AttackPlan.NO_TARGET:
+		if o.squad == selected:
+			# zasięg wybranego oddziału z postoju (#730), pod obszarem postoju
+			PlanMarks.reach(self, hold_reach(hold, unit, research, bot.grid.terrain.size), Palette.SIDE_ATTACKER)
 		# Ostrzał (#314): obszar postoju łuczników, jasna zieleń
 		PlanMarks.zone(self, hold_rect(hold, bot.grid.terrain.size), Palette.VALID, 0.35)
 		if cells.size() < 2:

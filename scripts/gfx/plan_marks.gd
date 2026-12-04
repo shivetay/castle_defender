@@ -133,6 +133,63 @@ static func zone(ci: CanvasItem, cells: Rect2i, col: Color, fill: float) -> void
 	dashed_frame(ci, px, col)
 
 
+## Wypełnienie obszaru zasięgu (#730): lekkie, żeby nie zasłaniać mapy na telefonie.
+const REACH_FILL := 0.12
+
+
+## Zasięg strzału (#730): kratki `cells` (Battle.reach_cells) z lekkim wypełnieniem w kolorze `col`
+## i przerywanym obrysem 1 px po wewnętrznej stronie granicy obszaru. Kreska liczy się od pikseli świata,
+## więc przerwy na sąsiednich krawędziach się zgadzają.
+static func reach(ci: CanvasItem, cells: Array[Vector2i], col: Color) -> void:
+	if cells.is_empty():
+		return
+	var inside: Dictionary[Vector2i, bool] = {}
+	for c in cells:
+		inside[c] = true
+	# wypełnienie ciągami kratek w wierszu: mniej prostokątów niż kratek
+	var run_start := cells[0]
+	var run_len := 0
+	for k in cells.size() + 1:
+		var c := cells[k] if k < cells.size() else Vector2i(-2, -2)
+		if run_len > 0 and c == run_start + Vector2i(run_len, 0):
+			run_len += 1
+			continue
+		if run_len > 0:
+			var at := run_start * TerrainMap.CELL
+			ci.draw_rect(Rect2(at.x, at.y, run_len * TerrainMap.CELL, TerrainMap.CELL), Color(col, REACH_FILL))
+		run_start = c
+		run_len = 1
+	for p in reach_border(inside):
+		ci.draw_rect(Rect2(p.x, p.y, 1, 1), col)
+
+
+## Piksele przerywanego obrysu obszaru `inside` (kratki → true): krawędzie kratek bez sąsiada w obszarze,
+## co drugie DASH px wzdłuż osi krawędzi. Bez powtórzeń, w stałej kolejności.
+static func reach_border(inside: Dictionary[Vector2i, bool]) -> Array[Vector2i]:
+	var seen: Dictionary[Vector2i, bool] = {}
+	var out: Array[Vector2i] = []
+	var last := TerrainMap.CELL - 1
+	for c: Vector2i in inside:
+		var at := c * TerrainMap.CELL
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if inside.has(c + side):
+				continue
+			for i in TerrainMap.CELL:
+				var p := at
+				match side:
+					Vector2i.UP: p += Vector2i(i, 0)
+					Vector2i.DOWN: p += Vector2i(i, last)
+					Vector2i.LEFT: p += Vector2i(0, i)
+					_: p += Vector2i(last, i)
+				var along := p.x if side.y != 0 else p.y
+				@warning_ignore("integer_division")
+				if (along / DASH) % 2 == 1 or seen.has(p):
+					continue
+				seen[p] = true
+				out.append(p)
+	return out
+
+
 # --- Trasy i patrole ----------------------------------------------------------------------------
 
 ## Trasa ataku przez środki kratek `cells` (od startu do celu): kreska 1 px z obrysem, romby punktów
@@ -197,9 +254,16 @@ static func trap(ci: CanvasItem, cell: Vector2i, kind: int) -> void:
 ## Tryb edycji obrony: strefa wokół donżonu, pętle patroli, miejsca oddziałów z numerem (wybrany na
 ## wierzchu w ramce tuszu, bez zadania w przygaszonej ramce, zastawione budynkiem na czerwono) i pułapki.
 ## `squads` to [rodzaj, liczba] oddziałów, `ids` ich id w planie, `selected` indeks wybranego.
+## Zasięg (#730): wybranego oddziału strzelców z jego posterunku (badania obrońcy `research`) i, przy
+## `tower_reach`, wszystkich wież; pod znacznikami.
 static func defence(ci: CanvasItem, grid: BuildGrid, plan: DefensePlan, squads: Array, ids: Array[int],
-		selected: int) -> void:
+		selected: int, research: Research = null, tower_reach: bool = false) -> void:
 	zone(ci, DefensePlan.zone(grid), Palette.VALID, 0.1)
+	if tower_reach:
+		reach(ci, DefensePanel.tower_reach(grid), Palette.SIDE_DEFENDER)
+	if selected >= 0 and selected < ids.size():
+		reach(ci, DefensePanel.squad_reach(grid, plan, int((squads[selected] as Array)[0]), ids[selected], research),
+				Palette.INK)
 	for i in ids.size():
 		var o := plan.order_for(ids[i])
 		if o != null and o.task == DefensePlan.Task.PATROL and o.post != DefensePlan.NO_POST and i != selected:
