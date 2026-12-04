@@ -9,4 +9,6 @@
 | Biuro kartografów | V | zwiad odsłania zasięg ostrzału wrogich dział |
 | Kontrwywiad sztabu | VI | zwiad wroga widzi część załogi w złych miejscach |
 
+Zwiad odsłania też strony zamku celu: obszar zabudowy dzieli się przekątnymi na 4 trójkąty (N, E, S, W), a każda strona, którą przecina obszar zwiadu, jest odsłonięta. Liczy się zwiad z danymi z ostatnich 24 h. Strona domyślna (z drogą) jest dostępna zawsze ([[ADR/0084-wybor-strony-startu-ataku-po-zwiadzie|ADR 0084]]).
+
 Powiązane: [[Koncept gry]], [[Jednostki]]
