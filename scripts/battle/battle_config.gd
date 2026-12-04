@@ -236,10 +236,21 @@ const RELOAD_S := {
 ## Balista przebija ścianę tarcz: jej strzał nie dostaje SHIELD_WALL_PERCENT.
 const SHIELD_PIERCING: Array[int] = [UnitTypes.Unit.BALLISTA]
 ## Obszar 3×3 (promień 1 kratki wokół kratki trafienia): budynki w nim dostają pełne obrażenia, a wrogie
-## jednostki AREA_UNIT_PERCENT%.
-const AREA_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL]
+## jednostki AREA_UNIT_PERCENT%. Ogniomistrz (#625, ADR 0076) rzuca garnki z takim samym obszarem.
+const AREA_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.FIRE_MASTER]
 const AREA_RADIUS := 1
 const AREA_UNIT_PERCENT := 50
+## Ogniomistrz (#625, ADR 0076): garnek z prochem i smołą bije drewniane budynki (BuildingTypes.is_wooden_at)
+## FIRE_POT_VS_WOOD_PERCENT% (Battle.structure_damage), a każde żywe drewno w obszarze 3×3, które jeszcze nie płonie,
+## zajmuje się ogniem jak od Podpalacza (FIRE_S). TYMCZASOWE.
+const FIRE_POT_UNITS: Array[int] = [UnitTypes.Unit.FIRE_MASTER]
+const FIRE_POT_VS_WOOD_PERCENT := 200
+## Prochownia (#616, ADR 0076): zniszczona wybucha raz i zadaje POWDER_BLAST_DAMAGE (bez rozrzutu) każdemu innemu
+## żywemu budynkowi, który zachodzi na jej prostokąt powiększony o POWDER_BLAST_RADIUS kratek, i każdej żywej jednostce
+## obu stron (poza Wieżą oblężniczą) na tym prostokącie. TYMCZASOWE.
+const POWDER_BLAST_KINDS: Array[int] = [BuildingTypes.Kind.POWDER_HOUSE]
+const POWDER_BLAST_DAMAGE := 60
+const POWDER_BLAST_RADIUS := 1
 ## Trebusz bije tylko mury, palisady i bramy (Battle._breach_kind), a jednostek nie.
 const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET]
 

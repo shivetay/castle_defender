@@ -102,6 +102,8 @@ class Structure:
 	var burning := 0
 	## Brona tej bramy już opadła (O7, #443): drugi upadek burzy bramę.
 	var portcullis := false
+	## Prochownia już wybuchła (#616, ADR 0076): wybuch jest tylko raz.
+	var exploded := false
 
 
 var tick := 0
@@ -812,6 +814,8 @@ func checksum() -> int:
 		h = _mix(h, structures[id].burning)
 		if structures[id].portcullis:
 			h = _mix(h, 7)  # tylko z O7 (#443): stare sumy bez zmian
+		if structures[id].exploded:
+			h = _mix(h, 616)  # tylko po wybuchu Prochowni (#616): stare sumy bez zmian
 	for c: Vector2i in moat:
 		h = _mix(h, c.x * 256 + c.y)
 		h = _mix(h, moat[c])
@@ -1449,7 +1453,8 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
-## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy.
+## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy. Garnek
+## Ogniomistrza (#625, ADR 0076) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT).
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE:
 		return 0
@@ -1458,6 +1463,9 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	var dmg := UnitTypes.attack(unit)
 	if BattleConfig.AXE_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
 		dmg = dmg * BattleConfig.AXE_VS_WOOD_PERCENT / 100
+	if BattleConfig.FIRE_POT_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
+		@warning_ignore("integer_division")
+		dmg = dmg * BattleConfig.FIRE_POT_VS_WOOD_PERCENT / 100
 	return dmg
 
 
@@ -1548,6 +1556,34 @@ func _destroy(s: Structure) -> void:
 			_retreat_astar.set_point_solid(Vector2i(x, y), false)
 	for f in fighters:
 		f.repath_in = 0  # wyłom zmienia najkrótszą drogę
+	if BattleConfig.POWDER_BLAST_KINDS.has(s.kind) and not s.exploded:
+		_explode(s)
+
+
+## Wybuch Prochowni (#616, ADR 0076), raz na budynek: POWDER_BLAST_DAMAGE (bez rozrzutu) każdemu innemu żywemu
+## budynkowi, który zachodzi na jej prostokąt powiększony o POWDER_BLAST_RADIUS, i każdej żywej jednostce obu stron
+## na nim (poza jadącymi w Wieży oblężniczej). Budynki w kolejności `structures`, jednostki w kolejności `fighters`.
+## Sąsiednia Prochownia, która padnie od wybuchu, wybucha od razu (raz, `exploded`), więc łańcuch się kończy.
+func _explode(s: Structure) -> void:
+	s.exploded = true
+	var blast := s.rect.grow(BattleConfig.POWDER_BLAST_RADIUS)
+	for id: int in structures.keys():
+		var o := structures[id]
+		if o == s or o.hp <= 0 or not o.rect.intersects(blast):
+			continue
+		o.hp -= BattleConfig.POWDER_BLAST_DAMAGE
+		if o.hp <= 0:
+			_destroy(o)
+	for f in fighters:
+		if not f.alive() or f.aboard != 0 or not blast.has_point(f.cell()):
+			continue
+		_hurt(f, BattleConfig.POWDER_BLAST_DAMAGE)
+	if record_fx:
+		for y in range(blast.position.y, blast.end.y):
+			for x in range(blast.position.x, blast.end.x):
+				var px := x * BattleConfig.SUB + BattleConfig.SUB / 2
+				var py := y * BattleConfig.SUB + BattleConfig.SUB / 2
+				_record(Fx.HIT, s.kind, px, py, px, py)
 
 
 ## O7 Brona i most zwodzony (#443, ADR 0057): Brama z broną obrońcy (od O7_MIN_GATE_LEVEL) przy pierwszym upadku
@@ -3051,8 +3087,9 @@ func impact_cell(f: Fighter, r: Rect2i) -> Vector2i:
 	return Vector2i(clampi(c.x, r.position.x, r.end.x - 1), clampi(c.y, r.position.y, r.end.y - 1))
 
 
-## Pocisk z obszarem (Perriera, Mangonela): budynki, które zachodzą na kwadrat 3×3 wokół kratki `c`, dostają pełne
-## obrażenia machiny, a wrogie jednostki na nim AREA_UNIT_PERCENT%. Kolejność budynków i jednostek jest stała.
+## Pocisk z obszarem (Perriera, Mangonela, garnek Ogniomistrza): budynki, które zachodzą na kwadrat 3×3 wokół kratki
+## `c`, dostają pełne obrażenia, a wrogie jednostki na nim AREA_UNIT_PERCENT%. Garnek Ogniomistrza (#625, ADR 0076)
+## podpala żywe drewniane budynki w obszarze, które jeszcze nie płoną. Kolejność budynków i jednostek jest stała.
 func _area_hit(f: Fighter, c: Vector2i) -> void:
 	var r := BattleConfig.AREA_RADIUS
 	var area := Rect2i(c - Vector2i(r, r), Vector2i(2 * r + 1, 2 * r + 1))
@@ -3063,6 +3100,8 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 		s.hp -= _roll(morale_damage(f, _conqueror(f, structure_damage(f.unit, s.kind, s.level))))
 		if s.hp <= 0:
 			_destroy(s)
+		elif BattleConfig.FIRE_POT_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
+			s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
 	for o in fighters:
 		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue

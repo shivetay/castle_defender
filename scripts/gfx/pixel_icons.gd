@@ -63,7 +63,7 @@ const CLASSES: Array = [
 ## balista (łuk na łożu z bełtem), perriera (ramię z procą), mangonela (ramię z łyżką na ramie) i trebusz
 ## (wysokie ramię z przeciwwagą), wieża oblężnicza (wysoka wieża z mostkiem na kołach) i górnik (kilof), #105 PR (c),
 ## pikinier (długa pika przez napierśnik) i hakownik (pozioma lufa z hakiem i kolbą), #622, drab (żelazny topór
-## nad głową i krok w biegu), #623.
+## nad głową i krok w biegu), #623, ogniomistrz (garnek z prochem i smołą w płomieniu), #625.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -97,6 +97,7 @@ const UNITS: Array = [
 	["....f", "...l.", "fEwEe", ".mEe.", "m.e.."],
 	[".....", "fEEww", "..fmm", "....m", "....."],
 	["fEE..", "fEm..", "..m..", ".em..", "e..m."],
+	["..a..", ".aTa.", ".kxk.", "kxxxk", ".kkk."],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,
@@ -106,7 +107,7 @@ const UNITS: Array = [
 ## kolczuga (plecionka z rękawami) i zbroja płytowa (napierśnik z hełmem), #464, kusza (łuczysko na łożu)
 ## i bełty (dwa krótkie bełty z grotami), #465, oraz hakownica (ukośna lufa na drewnianym łożu z hakiem), #620,
 ## topór żelazny (szeroki stalowy obuch), pika (długie drzewce z małym grotem), napierśnik (stalowy pancerz
-## tułowia bez hełmu) i kule (trzy stalowe kule), #621.
+## tułowia bez hełmu) i kule (trzy stalowe kule), #621, oraz proch (beczułka z lontem i iskrą), #616.
 const GOODS: Array = [
 	["l...m", "lllwm", ".lwm.", "lwwwm", "l...m"],
 	["lwww.", "lllwm", "wllwm", "wwwwm", ".mmmm"],
@@ -143,6 +144,7 @@ const GOODS: Array = [
 	["...fE", "...lf", "..w..", ".w...", "m...."],
 	["fE.Ee", "fEEEe", "fEEEe", ".fEe.", "..e.."],
 	["fE...", "Ee.fE", "...Ee", ".fE..", ".Ee.."],
+	["...a.", ".kmi.", "kwwmk", "kmwmk", ".kkk."],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),

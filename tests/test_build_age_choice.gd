@@ -339,7 +339,12 @@ func test_server_counts_new_building_range() -> bool:
 	var gunsmith := FileAccess.get_file_as_string("res://supabase/migrations/20261203190000_gunsmith.sql")
 	assert_true(gunsmith.contains("when b.kind = %d then %d else 1 end" % [K.GUNSMITH, BuildConfig.start_level(K.GUNSMITH)]),
 			"Rusznikarnia od 16 na serwerze")
+	# Prochownia (#616) stoi od 16 razem z Rusznikarnią w `*_powder_house.sql`
+	var powder := FileAccess.get_file_as_string("res://supabase/migrations/20261204190000_powder_house.sql")
+	assert_true(powder.contains("when b.kind in (%d, %d) then %d else 1 end" % [K.GUNSMITH, K.POWDER_HOUSE,
+			BuildConfig.start_level(K.POWDER_HOUSE)]), "Prochownia od 16 na serwerze")
 	for kind: int in BuildConfig.FIRST_AGE:
 		assert_true(BuildConfig.start_level(kind) == 6 and kind == K.MILL or BuildConfig.start_level(kind) == 11
-				or kind == K.GUNSMITH and BuildConfig.start_level(kind) == 16, "FIRST_AGE w migracji: %d" % kind)
+				or kind in [K.GUNSMITH, K.POWDER_HOUSE] and BuildConfig.start_level(kind) == 16,
+				"FIRST_AGE w migracji: %d" % kind)
 	return true

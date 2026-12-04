@@ -1,5 +1,5 @@
 -- Testy Wieży oblężniczej i Górnika (#105 PR (c), ADR 0046, migracja `*_siege_tower_miner.sql`), uruchamiane przez
--- `supabase test db` (pgTAP). Kryteria: serwer zna 32 rodzaje jednostek (29 od tej migracji, Pikinier i Hakownik od #622, Drab od #623); Wieża oblężnicza (27) to epoka III, A10, Kuźnia
+-- `supabase test db` (pgTAP). Kryteria: serwer zna 33 rodzaje jednostek (29 od tej migracji, Pikinier i Hakownik od #622, Drab od #623, Ogniomistrz od #625); Wieża oblężnicza (27) to epoka III, A10, Kuźnia
 -- (36), 150 drewna i 2 mokre skóry (9), utrzymanie 10, udźwig 0, siła obrony 0; Górnik (28) epoka III, A30, Kuźnia,
 -- 15 żywności, utrzymanie 1, udźwig 5, siła obrony ze wzoru. Drzewko zna A10 (III, A5) i A30 (III, A6). Te same liczby
 -- liczy `tests/test_siege_tower_miner.gd`. Gracz nie woła funkcji serwera. Testy biegną też na projekcie w chmurze,
@@ -11,7 +11,7 @@ set search_path = public, extensions;
 select plan(22);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 32, '32 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31)');
+select is(private.unit_count(), 33, '33 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32)');
 select is(array[private.unit_carry(27), private.unit_carry(28)], array[0, 5], 'udźwig: Wieża 0, Górnik 5');
 select is(array[private.unit_upkeep(27), private.unit_upkeep(28)], array[10, 1], 'utrzymanie: Wieża 10, Górnik 1');
 select is(array[private.unit_class(27), private.unit_class(28)], array[-1, -1], 'inżynieria poza klasami bojowymi');
@@ -19,7 +19,7 @@ select is(private.unit_res_cost(27), '{150, 0, 0, 0}'::bigint[], 'Wieża: 150 dr
 select is(private.unit_res_cost(28), '{0, 0, 15, 0}'::bigint[], 'Górnik: 15 żywności');
 select is(private.unit_goods_cost(27), '{"9": 2}'::jsonb, 'Wieża: 2 mokre skóry');
 select is(private.unit_goods_cost(28), '{}'::jsonb, 'Górnik bez towarów');
-select is(private.unit_goods_cost(32), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(33), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 27, '[2, "A10", 36]'::jsonb, 'Wieża: epoka III, A10, Kuźnia');
 select is(private.unit_rules() -> 28, '[2, "A30", 36]'::jsonb, 'Górnik: epoka III, A30, Kuźnia');
 select is(array[private.train_ms(27, 1), private.train_ms(28, 1)], array[150000, 30000]::bigint[],

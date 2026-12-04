@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(32);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 32, '32 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31)');
+select is(private.unit_count(), 33, '33 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32)');
 select is(array[private.unit_carry(16), private.unit_carry(17)], '{5, 5}'::integer[], 'udźwig jak piechota');
 select is(array[private.unit_upkeep(16), private.unit_upkeep(17)], '{1, 1}'::integer[], 'utrzymanie 1/h');
 select is(array[private.unit_class(16), private.unit_class(17)], '{1, 1}'::integer[], 'obaj w klasie ciężkiej');
@@ -21,7 +21,7 @@ select is(private.unit_res_cost(17), '{0, 0, 20, 0}'::bigint[], 'Halabardnik: 20
 select is(private.unit_goods_cost(16), '{"8": 1, "26": 1}'::jsonb, 'Pawężnik: tarcza i kolczuga');
 select is(private.unit_goods_cost(17), '{"25": 1, "26": 1}'::jsonb, 'Halabardnik: halabarda i kolczuga');
 select is(private.unit_goods_cost(3), '{"6": 1, "8": 1}'::jsonb, 'Tarczownik bez zmian');
-select is(private.unit_goods_cost(32), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(33), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 16, '[2, "A8", 19]'::jsonb, 'Pawężnik: epoka III, A8, Dom drużyny');
 select is(private.unit_rules() -> 17, '[2, "A23", 19]'::jsonb, 'Halabardnik: epoka III, A23, Dom drużyny');
 select is(array[private.train_ms(16, 1), private.train_ms(17, 1), private.train_ms(3, 1)],
@@ -48,8 +48,8 @@ select is(private.castle_army_problem(jsonb_set(pg_temp.army('["O1", "G1", "A7",
     '{grid,buildings,0,2}', '10')), 'unit_age', 'Pawężnik w epoce II odrzucony');
 select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A21", "A8"]', '[[1, 3, 5]]')),
   null::text, 'Tarczownik po A8 dalej przechodzi (ewolucja tylko w kliencie)');
-select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6"]', '[[1, 32, 5]]')), 'bad_army',
-  'rodzaj 32 nie istnieje (19 to Puklerznik, 20–22 inżynieria, 23–26 artyleria, 27–28 Wieża i Górnik, 29–30 Pikinier i Hakownik, 31 Drab)');
+select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6"]', '[[1, 33, 5]]')), 'bad_army',
+  'rodzaj 33 nie istnieje (19 to Puklerznik, 20–22 inżynieria, 23–26 artyleria, 27–28 Wieża i Górnik, 29–30 Pikinier i Hakownik, 31 Drab, 32 Ogniomistrz)');
 
 -- ---- bilans towarów (ADR 0035) ----
 select is((select array_agg(b.need_units order by b.good) filter (where b.good in (8, 25, 26))
