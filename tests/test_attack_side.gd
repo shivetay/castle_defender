@@ -294,6 +294,22 @@ func test_apply_launch_uses_server_side() -> bool:
 	return true
 
 
+## Review #762: strona z odpowiedzi `launch_attack` przechodzi przez parser do bitwy (telefon = weryfikator).
+func test_launch_parser_keeps_side() -> bool:
+	var map_seed := WorldSeed.first_playable(4242)
+	var pc := PlayerCastle.from_start(_start(map_seed, []), [[0, 3]], 0)
+	var t := pc.target.grid.terrain
+	var side := (AttackSide.default_side(t) + 1) % 4
+	var launch := AttackLaunch.parse_response({"id": "a", "castle": _castle(map_seed), "plan": [_order()],
+			"side": side})
+	assert_eq(launch.get("side"), side, "parser niesie stronę")
+	assert_true(pc.apply_launch(launch), "kopia z parsera")
+	assert_eq(pc.target.spawn, AttackSide.start_cell(t, side), "wejście z wybranej strony po parserze")
+	var old := AttackLaunch.parse_response({"id": "a", "castle": _castle(map_seed), "plan": [_order()]})
+	assert_eq(old.get("side"), null, "stary serwer bez strony")
+	return true
+
+
 func test_replay_and_job_parse_side() -> bool:
 	var d := {"id": "a", "map_seed": 1, "battle_seed": 1, "castle": {"grid": {}}, "army": [[0, 3]], "plan": [],
 			"result": {"won": false, "percent": 0, "stars": [false, false, false]}, "finished_at": "2026-12-04T10:00:00Z",

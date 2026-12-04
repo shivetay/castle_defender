@@ -68,6 +68,7 @@ static func research_of(techs: Array[String]) -> Research:
 
 
 ## Parsuje JSON odpowiedzi. Pusty słownik = odrzucona / niepełna odpowiedź (kopia zamku musi być obiektem).
+## `side` (#601) przechodzi bez zmian (null u starego serwera); sprawdza go AttackPlan.from_server w apply_launch.
 static func parse_response(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
@@ -79,4 +80,5 @@ static func parse_response(data: Variant) -> Dictionary:
 	return {"id": str(d.get("id", "")), "castle": castle as Dictionary,
 			"defense": defense as Dictionary if defense is Dictionary else {},
 			"plan": d.get("plan"), "techs": parse_techs(d.get("techs")), "general": d.get("general"),
-			"ruler_perk": d.get("ruler_perk"), "doctrine": d.get("doctrine"), "server_losses": d.get("server_losses") == true}
+			"ruler_perk": d.get("ruler_perk"), "doctrine": d.get("doctrine"), "server_losses": d.get("server_losses") == true,
+			"side": d.get("side")}
