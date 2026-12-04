@@ -20,6 +20,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
+import { MAX_GENERAL } from "../_shared/generals.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -27,8 +28,7 @@ const cors = {
 };
 
 const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "side"]);
-// jak w launch_attack: Generals.Kind, AttackPlan.MAX_SQUADS_BY_AGE[-1], kod wersji do 99.99.99
-const MAX_GENERAL = 2;
+// jak w launch_attack: AttackPlan.MAX_SQUADS_BY_AGE[-1], kod wersji do 99.99.99 (MAX_GENERAL z _shared/generals.ts)
 const MAX_ORDERS = 8;
 const MAX_SIM_VERSION = 999999;
 // #601: strona startu ataku na zamek-bota (AttackSide.Side 0..3); na bocie każda strona jest wolna
