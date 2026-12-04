@@ -1202,7 +1202,8 @@ Wymagają Godota 4.7.2 w PATH jako `godot`. Na Windows użyj `Godot_v4.7.2-stabl
 
 ```bash
 bash .github/scripts/run_checks.sh          # wszystko naraz, to samo co CI
-godot --headless --path . --script res://tests/run_tests.gd   # same testy logiki
+bash .github/scripts/run_tests_parallel.sh  # same testy logiki, równolegle
+godot --headless --path . --script res://tests/run_tests.gd   # same testy logiki, w jednym procesie
 ```
 
 Nowe testy dodajesz jako `tests/test_<nazwa>.gd` z `extends TestCase`. Każda metoda `test_*`

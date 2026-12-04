@@ -1,15 +1,17 @@
 name: CI
 
-# Testy przy każdym pushu i PR. Wydanie (release.yml) wywołuje ten sam workflow przed budową APK.
-# Push i PR zmieniające wyłącznie pliki *.md pomijają testy (tabela „Zakres” w CLAUDE.md).
+# Testy przy PR i przy pushu na main. Wydanie (release.yml) wywołuje ten sam workflow przed budową APK.
+# Push na gałąź bez PR-a nie uruchamia CI (każdy commit z otwartym PR-em puszczał je dwa razy:
+# na push i na pull_request); na gałęzi bez PR-a CI uruchamia się ręcznie (workflow_dispatch).
+# Zmiany wyłącznie w *.md, docs/, .claude/ i .cursor/ pomijają testy (tabela „Zakres” w CLAUDE.md).
 # Wystarczy jeden plik spoza filtra, żeby CI ruszyło w całości. main nie wymaga statusów CI
 # (ruleset), więc pominięty przebieg nie blokuje merge'a.
 on:
   push:
-    branches: ["**"]
-    paths-ignore: ["**.md"]
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", ".claude/**", ".cursor/**"]
   pull_request:
-    paths-ignore: ["**.md"]
+    paths-ignore: ["**.md", "docs/**", ".claude/**", ".cursor/**"]
   workflow_dispatch:
   workflow_call:
 
@@ -22,9 +24,16 @@ concurrency:
 
 jobs:
   test:
-    name: Testy (Godot headless)
+    name: Testy (Godot headless) ${{ matrix.shard }}/3
     runs-on: ubuntu-24.04
-    # Testy logiki mają limit 900 s w run_checks.sh, do tego import, test dymny i pack weryfikacji.
+    # Weryfikacja podzielona na 3 maszyny (TEST_SHARD w run_checks.sh): każda importuje projekt i liczy
+    # trzecią część testów logiki, równolegle w kilku procesach (run_tests_parallel.sh). Część 1 robi
+    # też wersję, testy narzędzi, kompilację i test dymny, część 2 pack weryfikacji.
+    # fail-fast: false, żeby błąd na jednej maszynie nie ukrył wyników pozostałych.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -40,12 +49,14 @@ jobs:
 
       - name: Weryfikacja projektu
         run: bash .github/scripts/run_checks.sh
+        env:
+          TEST_SHARD: ${{ matrix.shard }}/3
 
       - name: Logi
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: logi-ci
+          name: logi-ci-${{ matrix.shard }}
           path: build/logs/
           retention-days: 7
 

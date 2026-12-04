@@ -24,7 +24,9 @@ version="$(python3 tools/version.py current)"
 IFS=. read -r major minor patch <<<"$version"
 sim_version=$((major * 10000 + minor * 100 + patch))
 pack="$out_dir/verify_${sim_version}.pck"
-log_dir="$root/${LOG_DIR:-build/logs}"
+log_dir="${LOG_DIR:-build/logs}"
+# Ścieżka względna liczy się od katalogu projektu; bezwzględnej nie doklejamy (trafiała do repo).
+[[ "$log_dir" == /* ]] || log_dir="$root/$log_dir"
 mkdir -p "$log_dir"
 
 # Godot kończy się kodem 0 nawet po błędach skryptu, więc oceniamy też log.
