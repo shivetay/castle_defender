@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Rycerz konny (04.12.2026, #469): ewolucja Kopijnika (A51), Kopijnik do szkolenia; koń, siodło, zbroja płytowa, kopia i miecz (4 żelaza), 25 Ży; szarża ×2 jak Kopijnik, łamana przez Pikiniera; powrót konia do magazynu wydzielony do #795. [[ADR/0090-rycerz-konny-ewolucja-kopijnika|ADR 0090]].
 - Warsztat oblężniczy (04.12.2026, #662): nowy budynek 2×2 od epoki I bez technologii, koszt jak Koszary (TYMCZASOWE), szkoli Taran, Kota, Balistę, Perrierę, Mangonelę, Trebusza, Wieżę oblężniczą i Wóz bojowy; działa zostają w Prochowni, inżynierowie w Koszarach i Kuźni; technologie bada dalej Koszary; nowe pułapki w #779. [[ADR/0089-warsztat-oblezniczy-szkoli-machiny|ADR 0089]].
 - Wybór strony startu ataku po zwiadzie (04.12.2026, #601): zwiad odsłania strony zamku celu (4 trójkąty, dane z 24 h), strona z drogą jest zawsze dostępna, boty wolne bez zwiadu; pole `side` w planie, serwer sprawdza odsłonięcie, nowy `sim_version`; bez nowych mechanik i bez flagi. [[ADR/0084-wybor-strony-startu-ataku-po-zwiadzie|ADR 0084]].
 - Konnica na machiny (05.12.2026, #692): manewr ataku i zadanie obrony „Na machiny” dla konnicy od epoki II (A64 Łowcy machin, O30 Wycieczki na machiny); cel to najbliższa machina wroga bez Wieży oblężniczej, bez machin najbliższy wróg, tylko jednostki; atakujący bez celu jak Szturm frontalny; serwer zna manewr 12, zadanie 10, A64 i O30. [[ADR/0087-konnica-na-machiny|ADR 0087]].
