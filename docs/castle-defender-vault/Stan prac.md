@@ -92,7 +92,7 @@ kamieniami milowymi.
 
 ### 04.12.2026 — Częstokół
 
-- **Częstokół** (#390, [[ADR/0090-czestokol-rani-konnice|ADR 0090]], gałąź `feat/czestokol-rani-konnice`): kratka
+- **Częstokół** (#390, [[ADR/0092-czestokol-rani-konnice|ADR 0092]], gałąź `feat/czestokol-rani-konnice`): kratka
   1×1 po O4, od II.1 do II.5. Konnica atakującego traci na nim 6–14 HP/s i idzie 2× wolniej. Migracja `stakes`
   + pgTAP; wgranie przed wydaniem (za zgodą właścicielki), nowy `sim_version`.
 

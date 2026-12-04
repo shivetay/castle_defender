@@ -67,7 +67,7 @@ enum Kind {
 	NOTICE_BOARD,
 	## Warsztat oblężniczy (#662, ADR 0089): szkoli machiny bez prochu, od epoki I bez technologii, jeden na zamek.
 	SIEGE_WORKSHOP,
-	## Częstokół (#390, O4, ADR 0090): kratka 1×1 epoki II z wbitych ukośnie pali, od poziomu 6 do 10. Przechodni jak
+	## Częstokół (#390, O4, ADR 0092): kratka 1×1 epoki II z wbitych ukośnie pali, od poziomu 6 do 10. Przechodni jak
 	## Fosa sucha i nie do zburzenia; rani i spowalnia tylko konnicę atakującego (Battle).
 	STAKES,
 }
@@ -241,7 +241,7 @@ static func is_wooden_at(kind: int, level: int) -> bool:
 
 ## Czy przez budynek da się przejść w bitwie (#35): Fosa sucha i Fosa wodna (#446) to rowy, nie przeszkody.
 ## Nie blokują drogi pieszym i nie da się ich zburzyć, tylko spowalniają atakujących (Battle). Fosy wodnej
-## nie przejedzie Taran atakującego (ADR 0037). Częstokół (#390, ADR 0090) też jest przejściem: rani i spowalnia
+## nie przejedzie Taran atakującego (ADR 0037). Częstokół (#390, ADR 0092) też jest przejściem: rani i spowalnia
 ## tylko konnicę atakującego.
 static func is_passable(kind: int) -> bool:
 	return kind == Kind.DRY_MOAT or kind == Kind.WATER_MOAT or kind == Kind.STAKES

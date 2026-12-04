@@ -30,7 +30,7 @@ extends RefCounted
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione,
 ## na razie bez efektów (Baszta artyleryjska #614, Mur obniżony #613, Barbakan #615).
 ## Konnica na machiny (#692, ADR 0087): A64 Łowcy machin (manewr) i O30 Wycieczki na machiny (zadanie obrony), epoka II.
-## O4 Częstokół (#390, ADR 0090, epoka II, wymaga O3) stawia Częstokół, który rani i spowalnia konnicę atakującego.
+## O4 Częstokół (#390, ADR 0092, epoka II, wymaga O3) stawia Częstokół, który rani i spowalnia konnicę atakującego.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 

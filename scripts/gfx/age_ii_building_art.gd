@@ -64,7 +64,7 @@ const STAKE_SPOTS: Array[Vector2i] = [Vector2i(0, 1), Vector2i(3, 1), Vector2i(1
 const STAKE_COUNTS: Array[int] = [3, 4, 6, 8, 8]
 
 
-## Częstokół (1×1, #390, ADR 0090): pas ubitej ziemi z palami wbitymi ukośnie ku północnemu zachodowi, skąd
+## Częstokół (1×1, #390, ADR 0092): pas ubitej ziemi z palami wbitymi ukośnie ku północnemu zachodowi, skąd
 ## nadjeżdża konnica, widziany z góry. Pal to jasny, zaostrzony grot, trzon z jasnego drewna i cień od południowego
 ## wschodu. Poziomy: 1 trzy pale, 2 cztery i grudy wykopanej ziemi, 3 sześć, 4 osiem i żerdź wiążąca dolny rząd,
 ## 5 proporzec epoki II. `level` to poziom w epoce II (1–5). Kolory z palet epok I–II i budynków.

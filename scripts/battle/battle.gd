@@ -152,7 +152,7 @@ var moat: Dictionary[Vector2i, int] = {}
 ## Fosa wodna obrońcy (#446, ADR 0037): kratka → poziom. Jak sucha nie jest budynkiem bitwy, ale atakujący idzie
 ## po niej wpław (WATER_MOAT_SPEED_PERCENT), Taran atakującego jej nie przejedzie, a kolców O3 w niej nie ma.
 var water_moat: Dictionary[Vector2i, int] = {}
-## Częstokół obrońcy (#390, O4, ADR 0090): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi,
+## Częstokół obrońcy (#390, O4, ADR 0092): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi,
 ## ale rani i spowalnia tylko konnicę atakującego (UnitClass.FAST).
 var stakes: Dictionary[Vector2i, int] = {}
 ## Kładki Cieśli (#105, ADR 0046): kratki fosy (suchej albo wodnej), na których atakujący już nie zwalnia, a kolce O3
@@ -3972,7 +3972,7 @@ func _moat_spikes() -> void:
 			_hurt(f, spike_damage(moat[c]))
 
 
-## Częstokół (#390, ADR 0090): co sekundę każda żywa konnica atakującego na kratce Częstokołu traci
+## Częstokół (#390, ADR 0092): co sekundę każda żywa konnica atakującego na kratce Częstokołu traci
 ## BattleConfig.stakes_damage(poziom) punktów, w stałej kolejności jednostek. Piechoty nie rani.
 func _stakes_wound() -> void:
 	for f in fighters:

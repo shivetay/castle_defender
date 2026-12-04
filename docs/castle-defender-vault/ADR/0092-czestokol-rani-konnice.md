@@ -1,4 +1,4 @@
-# ADR 0090: Częstokół rani i spowalnia konnicę atakującego
+# ADR 0092: Częstokół rani i spowalnia konnicę atakującego
 
 - **Status:** przyjęty
 - **Data:** 2026-12-04

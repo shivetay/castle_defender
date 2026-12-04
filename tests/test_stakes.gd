@@ -1,5 +1,5 @@
 extends TestCase
-## Częstokół (#390, O4, ADR 0090): kratka 1×1 epoki II, stawiana od poziomu 6 po O4 i ulepszana do 10. W bitwie
+## Częstokół (#390, O4, ADR 0092): kratka 1×1 epoki II, stawiana od poziomu 6 po O4 i ulepszana do 10. W bitwie
 ## to przejście jak Fosa sucha (nie blokuje drogi, nie da się go zburzyć), ale konnica atakującego (UnitClass.FAST)
 ## traci na nim 6/8/10/12/14 HP/s i idzie 2× wolniej (z kolczatkami 4×). Piechoty i obrońcy nie rusza. Rysunek
 ## z kodu: 5 poziomów i 4 stany. Serwer zna te same liczby (migracja `*_stakes.sql`).

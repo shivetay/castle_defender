@@ -315,7 +315,7 @@ w sekcji „Następny etap”.
   najwyższa), a U3 osobno +10 (`BattleConfig.defender_morale_bonus`); obrona przed falą i w PvP, nie przy ataku.
   Rysunki w `scripts/gfx/age_ii_building_art.gd`. Migracja `chapel` (wgrana na `castle_defender` 2.12.2026) uczy serwer rodzaju 42
   (koszt, czas, U1, U3 dla poziomu 6+).
-- **Częstokół** (#390, ADR 0090, liczby tymczasowe): kratka 1×1 w zakładce Umocnienia po O4 Częstokół (Obrona,
+- **Częstokół** (#390, ADR 0092, liczby tymczasowe): kratka 1×1 w zakładce Umocnienia po O4 Częstokół (Obrona,
   epoka II, wymaga O3), stawiana od razu na II.1 (170 Dr, 85 Ży, 10 s × 110 jak umocnienia) i ulepszana tylko
   do II.5 (`BuildConfig.LAST_LEVEL`). W bitwie przechodnia jak Fosa sucha i nie do zburzenia: konnica atakującego
   traci na niej 6/8/10/12/14 HP/s i idzie 2× wolniej (z kolczatkami 4×), piechoty i obrońcy nie rusza. Rysunki

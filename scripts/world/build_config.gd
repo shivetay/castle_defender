@@ -66,7 +66,7 @@ const BASE_COST := {
 	K.POWDER_HOUSE: [120, 80, 30, 0],
 	## Warsztat oblężniczy (#662, ADR 0089): koszt jak Koszary, TYMCZASOWY.
 	K.SIEGE_WORKSHOP: [100, 20, 40, 0],
-	## Częstokół (#390, ADR 0090): koszt jak Palisada, TYMCZASOWY; płaci się od poziomu 6, czyli II.1 = 170/0/85.
+	## Częstokół (#390, ADR 0092): koszt jak Palisada, TYMCZASOWY; płaci się od poziomu 6, czyli II.1 = 170/0/85.
 	K.STAKES: [20, 0, 10, 0],
 }
 ## Czas poziomu 1 w sekundach.
@@ -105,7 +105,7 @@ const FIRST_AGE := {
 	K.MILL: 1, K.CHARCOAL_BURNER: 2, K.ORE_MINE: 2, K.FORGE: 2, K.ARMORER: 2, K.CROSSBOW_WORKSHOP: 2,
 	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1,
 }
-## Najwyższy poziom rodzaju (narastająco), gdy kończy się przed ostatnią epoką: Częstokół (#390, ADR 0090) tylko
+## Najwyższy poziom rodzaju (narastająco), gdy kończy się przed ostatnią epoką: Częstokół (#390, ADR 0092) tylko
 ## w epoce II, do poziomu 10. Bez wpisu budynek rośnie z Dworem do Ages.MAX_TOTAL_LEVEL.
 const LAST_LEVEL := {K.STAKES: 10}
 ## Koszt poziomu w procentach kosztu poziomu 1, jedna ciągła krzywa przez wszystkie poziomy narastająco

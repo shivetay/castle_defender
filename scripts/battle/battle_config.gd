@@ -335,7 +335,7 @@ const WATER_MOAT_SPEED_PERCENT := 25
 ## (6–10 to epoka II: #387, ADR 0013; 11–15 epoka III: ADR 0022).
 const MOAT_SPIKE_DAMAGE: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
 		17, 18, 19, 20, 21]
-## Częstokół (#390, O4, ADR 0090): konnica atakującego na jego kratce idzie z tylu procentami szybkości (−50%)
+## Częstokół (#390, O4, ADR 0092): konnica atakującego na jego kratce idzie z tylu procentami szybkości (−50%)
 ## i co sekundę traci STAKES_DAMAGE HP według poziomu 6–10 (II.1–II.5). Piechoty nie rani. TYMCZASOWE.
 const STAKES_SPEED_PERCENT := 50
 const STAKES_DAMAGE: Array[int] = [6, 8, 10, 12, 14]

@@ -1,4 +1,4 @@
--- #390: Częstokół (STAKES = 47, O4, ADR 0090): kratka 1×1 epoki II z ukośnie wbitych pali, od poziomu 6 do 10.
+-- #390: Częstokół (STAKES = 47, O4, ADR 0092): kratka 1×1 epoki II z ukośnie wbitych pali, od poziomu 6 do 10.
 --
 -- Częstokół stawia się od razu na poziomie 6 („poziom 1/5, epoka II”, ADR 0011) po O4 Częstokół (Obrona, epoka II,
 -- wymaga O3) i ulepsza tylko do poziomu 10 (BuildConfig.LAST_LEVEL). W bitwie jest przejściem jak Fosa sucha: nie blokuje
@@ -197,7 +197,7 @@ begin
   if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (32, 47) and b.level between 1 and 5) then
     return 'bad_building';
   end if;
-  -- Częstokół (STAKES = 47, #390, ADR 0090) ulepsza się tylko do poziomu 10 (BuildConfig.LAST_LEVEL)
+  -- Częstokół (STAKES = 47, #390, ADR 0092) ulepsza się tylko do poziomu 10 (BuildConfig.LAST_LEVEL)
   if exists (select 1 from private.castle_levels(p_castle) b where b.kind = 47 and b.level > 10) then
     return 'bad_building';
   end if;
