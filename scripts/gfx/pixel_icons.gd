@@ -62,7 +62,8 @@ const CLASSES: Array = [
 ## cieśla (młotek), drabiniarz (drabina) i kot (daszek z mokrych skór na kołach), #105, a artyleria (#105 PR (b)):
 ## balista (łuk na łożu z bełtem), perriera (ramię z procą), mangonela (ramię z łyżką na ramie) i trebusz
 ## (wysokie ramię z przeciwwagą), wieża oblężnicza (wysoka wieża z mostkiem na kołach) i górnik (kilof), #105 PR (c),
-## pikinier (długa pika przez napierśnik) i hakownik (pozioma lufa z hakiem i kolbą), #622.
+## pikinier (długa pika przez napierśnik) i hakownik (pozioma lufa z hakiem i kolbą), #622, drab (żelazny topór
+## nad głową i krok w biegu), #623.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -95,6 +96,7 @@ const UNITS: Array = [
 	["fEEe.", "...l.", "..w..", ".w...", "m...."],
 	["....f", "...l.", "fEwEe", ".mEe.", "m.e.."],
 	[".....", "fEEww", "..fmm", "....m", "....."],
+	["fEE..", "fEm..", "..m..", ".em..", "e..m."],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,
