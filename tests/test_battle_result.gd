@@ -201,3 +201,31 @@ func test_panel_rows() -> bool:
 	r.won = true
 	assert_true(ResultPanel.good_for(r, false) and not ResultPanel.good_for(r, true), "wygrana atakującego")
 	return true
+
+
+## Portret generała strony gracza w oknie wyniku (#597): w lewym górnym rogu treści, obok wyniku i paska, które
+## przesuwają się w prawo; nie nachodzi na pasek ani na cele, a bez generała układ zostaje jak dotąd.
+func test_result_window_general_portrait() -> bool:
+	var view := Vector2(320, 180)
+	for count in range(1, ResultPanel.MAX_LINES + 1):
+		var p := ResultPanel.panel_rect(view, count)
+		var portrait := ResultPanel.portrait_rect(p)
+		var bar := ResultPanel.bar_rect(p, true)
+		assert_true(p.encloses(portrait), "portret w oknie")
+		assert_true(not portrait.intersects(bar), "portret nie nachodzi na pasek")
+		assert_true(not portrait.intersects(ResultPanel.result_rect(p, true)), "ani na wynik")
+		for i in 3:
+			assert_true(not portrait.intersects(ResultPanel.goal_rect(p, i)), "ani na cel %d" % i)
+		assert_eq(bar.end.x, ResultPanel.bar_rect(p).end.x, "pasek kończy się tam, gdzie bez generała")
+		assert_true(PixelFont.text_width("Zniszczenia: 100%") <= bar.size.x - 4, "napis zniszczeń mieści się")
+		assert_eq(ResultPanel.result_rect(p).position.x, p.position.x + ResultPanel.PAD, "bez generała jak dotąd")
+	var panel := ResultPanel.new()
+	var r := BattleResult.new()
+	panel.show_result(r, [], 0, "", "", 0, Generals.Kind.CHIEF)
+	assert_eq(panel.general, Generals.Kind.CHIEF, "generał ataku")
+	panel.show_result(r, [], 0, "")
+	assert_eq(panel.general, -1, "kolejny wynik bez generała")
+	panel.show_defense(r, [], "", Generals.Kind.MOUND_BUILDER)
+	assert_eq(panel.general, Generals.Kind.MOUND_BUILDER, "komendant w raporcie obrony")
+	panel.free()
+	return true

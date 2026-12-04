@@ -153,3 +153,50 @@ func test_quick_only_online_outside_tutorial_and_replay() -> bool:
 	assert_true(not m.can_quick(true, false, true, true), "w samouczku nie")
 	assert_true(not m.can_quick(true, false, false, false), "po końcu bitwy nie")
 	return true
+
+
+## Portret generała strony gracza w bitwie (#597): pod Tempem, Pomiń schodzi pod portret, nic na siebie nie
+## nachodzi, portret nie łapie dotyku, a bez generała kolumna zostaje jak dotąd.
+func test_general_portrait_under_speed() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var tempo := Hud.target_rect(T.SPEED, VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false,
+			false, true, false, true)
+	var portrait := Hud.battle_portrait_rect(b.y)
+	var skip := Hud.target_rect(T.SKIP, VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false,
+			false, true, false, true)
+	assert_eq(portrait.size, GeneralCard.MEDAL, "medalion generała")
+	assert_true(portrait.position.y >= tempo.end.y, "portret pod Tempem")
+	assert_eq(portrait.end.x, b.y, "przy prawej krawędzi treści")
+	assert_true(not portrait.intersects(tempo) and not portrait.intersects(skip), "portret nie nachodzi na przyciski")
+	assert_true(skip.position.y >= portrait.end.y, "Pomiń pod portretem")
+	assert_true(skip.end.y < VIEW.y - Hud.BAR_H, "Pomiń nad dolnym paskiem")
+	assert_eq(Hud.target_at(skip.get_center(), VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false,
+			false, true, false, true), T.SKIP, "dotknięcie trafia w Pomiń pod portretem")
+	assert_eq(Hud.target_at(portrait.get_center(), VIEW, b.x, b.y, false, false, false, true, false, false, false, false,
+			false, false, true, false, true), T.NONE, "portret bez dotyku")
+	assert_eq(Hud.target_rect(T.SKIP, VIEW, b.x, b.y, false, false, false, true, false, false, false, false, false, false,
+			true), Hud.mode_column_rect(b.y, 1), "bez generała Pomiń jak dotąd")
+	var hud := Hud.new()
+	hud.battle = true
+	assert_true(not hud.shows_battle_portrait(), "bez generała bez portretu")
+	hud.battle_general = Generals.Kind.CHIEF
+	assert_true(hud.shows_battle_portrait(), "z generałem portret")
+	hud.battle = false
+	assert_true(not hud.shows_battle_portrait(), "poza bitwą bez portretu")
+	hud.free()
+	return true
+
+
+## Generał strony gracza z bitwy (#597): atakujący albo obrońca, a strona bez generała daje -1.
+func test_general_kind_of_battle_side() -> bool:
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var objective := grid.place(grid.manor_spot(64), BuildingTypes.Kind.MANOR, 3)
+	var b := Battle.create_squads(grid, objective, [[UnitTypes.Unit.AXE_WARRIOR, 2]], [], Vector2i(32, 60), 1)
+	assert_eq(Hud.general_kind_of(b, Battle.Side.ATTACKER), -1, "bez generała")
+	var g := Generals.General.new()
+	g.kind = Generals.Kind.HUNTSMAN
+	b.set_general(Battle.Side.ATTACKER, g)
+	assert_eq(Hud.general_kind_of(b, Battle.Side.ATTACKER), Generals.Kind.HUNTSMAN, "generał ataku")
+	assert_eq(Hud.general_kind_of(b, Battle.Side.DEFENDER), -1, "obrońca bez komendanta")
+	assert_eq(Hud.general_kind_of(null, Battle.Side.ATTACKER), -1, "bez bitwy")
+	return true
