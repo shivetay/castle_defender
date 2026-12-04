@@ -543,6 +543,8 @@ func _ready() -> void:
 	generals_panel.recruit_requested.connect(_on_general_recruit)
 	generals_panel.promote_requested.connect(_on_general_promote)
 	generals_panel.perk_requested.connect(_on_general_perk)
+	generals_panel.dismiss_requested.connect(_on_general_dismiss)
+	generals_panel.restore_requested.connect(_on_general_restore)
 	generals_panel.shop_requested.connect(_on_shop_pressed)
 	stats_panel = StatsPanel.new()
 	stats_panel.visible = false
@@ -3329,6 +3331,21 @@ func _on_general_promote(kind: int) -> void:
 func _on_general_perk(kind: int, perk: int) -> void:
 	var r := generals.choose_perk(kind, perk, grid.age())
 	_general_done(r, "%s: %s" % [Generals.full_name(kind) if kind >= 0 else "", Generals.PERK_NAMES[perk]])
+
+
+## Zwolnienie z miejsca (#788): zwykły znika, kupiony idzie do rezerwy; schodzi też z dowództwa obrony.
+func _on_general_dismiss(kind: int) -> void:
+	var r := generals.dismiss(kind)
+	if r == Generals.Result.OK and defense.commander == kind:
+		defense.commander = -1
+	_general_done(r, ("%s w rezerwie" if Generals.is_shop(kind) else "%s zwolniony") % Generals.full_name(kind))
+
+
+## Przywrócenie z rezerwy na wolne miejsce za Generals.RESTORE_GOLD (#788).
+func _on_general_restore(kind: int) -> void:
+	_tick()
+	var r := generals.restore(kind, economy)
+	_general_done(r, "Wraca do służby: %s" % Generals.full_name(kind))
 
 
 func _general_done(result: int, ok_message: String) -> void:
