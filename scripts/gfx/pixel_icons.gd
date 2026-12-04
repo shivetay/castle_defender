@@ -63,7 +63,9 @@ const CLASSES: Array = [
 ## balista (łuk na łożu z bełtem), perriera (ramię z procą), mangonela (ramię z łyżką na ramie) i trebusz
 ## (wysokie ramię z przeciwwagą), wieża oblężnicza (wysoka wieża z mostkiem na kołach) i górnik (kilof), #105 PR (c),
 ## pikinier (długa pika przez napierśnik) i hakownik (pozioma lufa z hakiem i kolbą), #622, drab (żelazny topór
-## nad głową i krok w biegu), #623, ogniomistrz (garnek z prochem i smołą w płomieniu), #625.
+## nad głową i krok w biegu), #623, ogniomistrz (garnek z prochem i smołą w płomieniu), #625, a działa (#626):
+## taraśnica (krótka lufa na lekkim łożu), kolubryna (długa lufa na łożu z kołami) i bombarda (gruba lufa z wylotem
+## na ciężkim łożu).
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -98,6 +100,9 @@ const UNITS: Array = [
 	[".....", "fEEww", "..fmm", "....m", "....."],
 	["fEE..", "fEm..", "..m..", ".em..", "e..m."],
 	["..a..", ".aTa.", ".kxk.", "kxxxk", ".kkk."],
+	[".....", ".eEEf", "lwmm.", "k.k..", "....."],
+	[".....", "eEEEf", ".lwm.", ".k.k.", "....."],
+	[".eEe.", "eiiie", "eEEEe", "kmmmk", "k...k"],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,

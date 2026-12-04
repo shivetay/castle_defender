@@ -13,8 +13,8 @@ const MIGRATIONS_DIR := "res://supabase/migrations"
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 ## Najnowsze przepisy i liczba towarów (#616: proch z Prochowni).
 const GOODS_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
-## Najnowsze tabele jednostek (#625: Ogniomistrz, ADR 0077).
-const UNITS_MIGRATION := "res://supabase/migrations/20261204200000_fire_master.sql"
+## Najnowsze tabele jednostek (#626: działa epoki IV, ADR 0078).
+const UNITS_MIGRATION := "res://supabase/migrations/20261204220000_artillery_age_four.sql"
 
 
 func _sql() -> String:

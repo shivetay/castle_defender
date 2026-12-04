@@ -1459,7 +1459,7 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE:
 		return 0
 	if BattleConfig.WALL_ONLY.has(unit) and not _breach_kind(kind):
-		return 0  # Trebusz (#105) bije tylko mury, palisady i bramy
+		return 0  # Trebusz (#105) i Bombarda (#626) biją tylko mury, palisady i bramy
 	var dmg := UnitTypes.attack(unit)
 	if BattleConfig.AXE_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
 		dmg = dmg * BattleConfig.AXE_VS_WOOD_PERCENT / 100
@@ -2523,8 +2523,8 @@ func _order_feint(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 			approach.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 
 
-## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela i Trebusz idą na swoją kratkę postoju (jak w Ostrzale: od strony
-## wejścia, na pełny zasięg od odcinka) i biją tylko wskazany odcinek wału, palisady, Pomostu albo bramę, także Mangonela,
+## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela, Trebusz, Kolubryna i Bombarda (#626) idą na swoją kratkę
+## postoju (jak w Ostrzale: od strony wejścia, na pełny zasięg od odcinka) i biją tylko wskazany odcinek wału, palisady, Pomostu albo bramę, także Mangonela,
 ## bez strzałów w jednostki (obszar 3×3 Perriery i Mangoneli zostaje). Upadek odcinka to wykonane zadanie, a potem machiny
 ## wybierają cele jak bez rozkazu. Bez odcinka muru na celu albo dla innej jednostki (np. zmieniony klient): Szturm
 ## frontalny.
@@ -3027,9 +3027,10 @@ func riders(tower: Fighter) -> int:
 
 # --- Artyleria (#105 PR (b), ADR 0046) ---------------------------------------------------------------
 
-## Czy machina sama wybiera cele (Perriera, Mangonela, Trebusz). Balista strzela jak zwykły strzelec.
+## Czy machina sama wybiera cele (Perriera, Mangonela, Trebusz, Kolubryna, Bombarda). Balista i Taraśnica
+## strzelają jak zwykły strzelec (BattleConfig.FREE_FIRE_ARTILLERY).
 static func _aims(unit: int) -> bool:
-	return BattleConfig.ARTILLERY.has(unit) and unit != UnitTypes.Unit.BALLISTA
+	return BattleConfig.ARTILLERY.has(unit) and not BattleConfig.FREE_FIRE_ARTILLERY.has(unit)
 
 
 ## Artyleria atakującego: strzela w budynek ze swojej listy celów w zasięgu (artillery_target), a bez niego
@@ -3041,6 +3042,13 @@ func _artillery_act(f: Fighter, goal: Structure) -> void:
 		f.target = 0
 		_strike_structure(f, s)
 		return
+	if BattleConfig.ANY_TARGET_ARTILLERY.has(f.unit):
+		# Kolubryna (#626, ADR 0078): bez budynku w zasięgu bije wroga w zasięgu
+		var enemy := _enemy_for(f)
+		if enemy != null and _in_range(f, enemy.x, enemy.y, range_of(f)):
+			f.target = enemy.id
+			_strike_unit(f, enemy)
+			return
 	if _hold(f):
 		return
 	if goal != null:
@@ -3050,8 +3058,8 @@ func _artillery_act(f: Fighter, goal: Structure) -> void:
 
 
 ## Budynek, w który machina `f` strzela najpierw: najbliższy żywy w zasięgu z jej listy (przy remisie pierwszy
-## w kolejności budynków). Perriera: palisady i drewno; Mangonela: budynki wewnątrz murów; Trebusz: mury,
-## palisady i bramy. Null, gdy żadnego nie ma w zasięgu.
+## w kolejności budynków). Perriera: palisady i drewno; Mangonela: budynki wewnątrz murów; Trebusz i Bombarda: mury,
+## palisady i bramy; Kolubryna: każdy budynek (#626). Null, gdy żadnego nie ma w zasięgu.
 func artillery_target(f: Fighter) -> Structure:
 	if f.unit == UnitTypes.Unit.MANGONEL and not _inside_ready:
 		_mark_inside()
@@ -3080,8 +3088,10 @@ func _artillery_wants(unit: int, s: Structure) -> bool:
 			return s.kind == BuildingTypes.Kind.PALISADE or BuildingTypes.is_wooden_at(s.kind, s.level)
 		UnitTypes.Unit.MANGONEL:
 			return _inside_structure(s)
-		UnitTypes.Unit.TREBUCHET:
+		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD:
 			return _breach_kind(s.kind)
+		UnitTypes.Unit.CULVERIN:
+			return true
 	return false
 
 

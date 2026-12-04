@@ -19,8 +19,9 @@ extends RefCounted
 ## na siebie ostrzał wież i strzelców; Fałszywy atak walczy BattleConfig.FEINT_S sekund pod wskazanym odcinkiem,
 ## a potem wraca na start, co liczy się jako wykonane zadanie. Nowe manewry są na końcu listy (zapis trzyma numer).
 ##
-## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela i Trebusz podchodzą na pełny zasięg od wskazanego odcinka
-## wału, palisady, Pomostu albo bramy i biją tylko go; upadek odcinka to wykonane zadanie. Cel jest obowiązkowy.
+## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela, Trebusz, Kolubryna i Bombarda (#626) podchodzą na pełny
+## zasięg od wskazanego odcinka wału, palisady, Pomostu albo bramy i biją tylko go; upadek odcinka to wykonane
+## zadanie. Cel jest obowiązkowy.
 ##
 ## Wieża oblężnicza (#458, ADR 0049): piechota lekka i ciężka jedzie w Wieży z oddziału `escort` (do
 ## BattleConfig.SIEGE_TOWER_SEATS na Wieżę, nie do trafienia), reszta idzie obok; przy murze wysiada za mur.
@@ -46,8 +47,9 @@ const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21"
 ## Osłona machin (#105, ADR 0046): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
 const COVER_ENGINES: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET]
 const COVER_ENGINE_TECH := "A6"
-## Wybicie wyłomu (#459, ADR 0049): machiny, które je wykonują.
-const BREACH_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET]
+## Wybicie wyłomu (#459, ADR 0049): machiny, które je wykonują, od #626 (ADR 0078) też Kolubryna i Bombarda.
+const BREACH_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
+		UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD]
 ## Krótki opis manewru na liście wyboru (ekran planu).
 const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze",
 		"Punkt ostrzału; marsz tylko bez wroga w zasięgu",

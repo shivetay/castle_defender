@@ -84,7 +84,7 @@ func test_rules() -> bool:
 	assert_eq(AttackPlan.MANOEUVRE_AGE[M.BREACH], 2, "epoka III")
 	assert_eq(AttackPlan.MANOEUVRE_TECH[M.BREACH], "A9", "A9 Machiny przeciwwagowe")
 	for u in UnitTypes.count():
-		var can := u == U.PERRIER or u == U.MANGONEL or u == U.TREBUCHET
+		var can := u == U.PERRIER or u == U.MANGONEL or u == U.TREBUCHET or u == U.CULVERIN or u == U.BOMBARD  # działa od #626
 		assert_eq(AttackPlan.unit_can(M.BREACH, u), can, "%s: Wybicie wyłomu" % UnitTypes.unit_name(u))
 	assert_true(AttackPanel.pick_list(U.TREBUCHET).has(M.BREACH), "Trebusz ma manewr na liście")
 	assert_true(AttackPanel.pick_list(U.PERRIER).has(M.BREACH), "Perriera ma manewr na liście")

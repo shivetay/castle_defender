@@ -226,13 +226,21 @@ const MANTLET_PERCENT := 40
 const MANTLET_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.DIGGER, UnitTypes.Unit.CARPENTER,
 		UnitTypes.Unit.MINER]
 
-## Artyleria epok I–III (#105 PR (b), ADR 0046). W obronie stoi bez walki (siła obrony 0).
+## Artyleria epok I–III (#105 PR (b), ADR 0046) i działa epoki IV (#626, ADR 0078). W obronie stoi bez walki
+## (siła obrony 0).
 const ARTILLERY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
-		UnitTypes.Unit.TREBUCHET]
-## Przeładowanie w sekundach (zamiast uderzenia co sekundę): Balista 2, Perriera 3, Mangonela 4, Trebusz 6.
+		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD]
+## Przeładowanie w sekundach (zamiast uderzenia co sekundę): Balista 2, Perriera 3, Mangonela 4, Trebusz 6,
+## Taraśnica 3, Kolubryna 5, Bombarda 7 (#626, TYMCZASOWE).
 const RELOAD_S := {
 	UnitTypes.Unit.BALLISTA: 2, UnitTypes.Unit.PERRIER: 3, UnitTypes.Unit.MANGONEL: 4, UnitTypes.Unit.TREBUCHET: 6,
+	UnitTypes.Unit.FIELD_GUN: 3, UnitTypes.Unit.CULVERIN: 5, UnitTypes.Unit.BOMBARD: 7,
 }
+## Artyleria strzelająca jak zwykły strzelec (najpierw jednostki, po drodze to, co zagradza drogę): Balista
+## i Taraśnica (#626). Reszta artylerii sama wybiera budynki (Battle._aims).
+const FREE_FIRE_ARTILLERY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.FIELD_GUN]
+## Kolubryna (#626, ADR 0078) bije wszystko: najbliższy budynek w zasięgu, a bez niego wroga w zasięgu.
+const ANY_TARGET_ARTILLERY: Array[int] = [UnitTypes.Unit.CULVERIN]
 ## Balista przebija ścianę tarcz: jej strzał nie dostaje SHIELD_WALL_PERCENT.
 const SHIELD_PIERCING: Array[int] = [UnitTypes.Unit.BALLISTA]
 ## Obszar 3×3 (promień 1 kratki wokół kratki trafienia): budynki w nim dostają pełne obrażenia, a wrogie
@@ -251,8 +259,8 @@ const FIRE_POT_VS_WOOD_PERCENT := 200
 const POWDER_BLAST_KINDS: Array[int] = [BuildingTypes.Kind.POWDER_HOUSE]
 const POWDER_BLAST_DAMAGE := 60
 const POWDER_BLAST_RADIUS := 1
-## Trebusz bije tylko mury, palisady i bramy (Battle._breach_kind), a jednostek nie.
-const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET]
+## Trebusz i Bombarda (#626) biją tylko mury, palisady i bramy (Battle._breach_kind), a jednostek nie.
+const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD]
 
 ## Tabela obrażeń kul (#612, ADR 0076): działa (kule z prochu) zadają budynkowi tyle procent obrażeń według
 ## materiału celu. Machin I–III (kamienie, bełty) tabela nie dotyczy. TYMCZASOWE.
@@ -265,8 +273,8 @@ const A14_STONE_PERCENT := 130
 ## Mur (palisada narastająco) od tego poziomu, czyli od epoki IV, to Mur obniżony i pogrubiony, gdy obrońca
 ## ma O13 (#613 daje mu nazwę i rysunek).
 const LOWERED_WALL_MIN_LEVEL := 16
-## Jednostki strzelające kulami: Taraśnicę, Kolubrynę i Bombardę dopisze #626, działa w basztach #629.
-const BALL_UNITS: Array[int] = []
+## Jednostki strzelające kulami: Taraśnica, Kolubryna i Bombarda (#626), działa w basztach dopisze #629.
+const BALL_UNITS: Array[int] = [UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD]
 ## Baszta artyleryjska (#614, Baszta okrągła od poziomu 16) z O11 obrońcy: tyle miejsc na działo (Battle.gun_slots).
 ## Strzelanie dział w basztach dochodzi w #629 (#110). TYMCZASOWE.
 const ARTILLERY_TOWER_GUN_SLOTS := 1

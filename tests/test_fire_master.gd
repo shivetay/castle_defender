@@ -116,7 +116,7 @@ func test_recruit_needs_tech_building_and_goods() -> bool:
 				Recruitment.Result.OK, "z prochem i smołą")
 		assert_eq([goods.amounts[G.POWDER], goods.amounts[G.PITCH]], [0, 1], "zeszły 2 prochu i 2 smoły")
 		assert_eq(e.amounts[R.FOOD], 985, "zeszło 15 żywności")
-		assert_eq(RecruitPanel.units_for(K.POWDER_HOUSE), [U.FIRE_MASTER] as Array[int], "Prochownia szkoli Ogniomistrza")
+		assert_eq(RecruitPanel.units_for(K.POWDER_HOUSE)[0], U.FIRE_MASTER, "Prochownia szkoli Ogniomistrza (i działa, #626)")
 		runs.append([rec.save_data(), goods.amounts.duplicate(), e.amounts.duplicate()])
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	return true
@@ -208,18 +208,20 @@ func test_icon_and_texts() -> bool:
 func test_server_migration_knows_fire_master() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
+	# 33 rodzaje w tej migracji; od #626 (działa) najnowsze tabele są w *_artillery_age_four.sql
+	assert_true(sql.contains("UNIT_COUNT = 33"), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select 33 $$"), "liczba w private.unit_count")
 	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
-		assert_true(sql.contains("%s = %s" % [pair[0], str(pair[1])]) and sql.contains("array%s" % str(pair[1])),
+		var first: Array = (pair[1] as Array).slice(0, 33)
+		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),
 				pair[0] as String)
 	assert_true(sql.contains("[3, \"A54\", %d]]" % K.POWDER_HOUSE), "reguła Ogniomistrza")
 	assert_true(sql.contains("{\"%d\": 2, \"%d\": 2}]" % [G.PITCH, G.POWDER]), "smoła i proch w koszcie")
 	assert_true(sql.contains("{\"%d\": 1, \"%d\": 10, \"%d\": 2}" % [G.ARQUEBUS, G.BULLET, G.POWDER]),
 			"Hakownik z prochem")
 	assert_true(sql.contains("[0, 0, 15, 0]]"), "15 żywności")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna Ogniomistrza")
+	assert_true(sql.contains("between 0 and 32"), "siła obrony zna Ogniomistrza")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")
 	return true
