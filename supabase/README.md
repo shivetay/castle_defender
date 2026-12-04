@@ -103,6 +103,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
+| `20261204180000_mercenary` | #623 | Drab: 32 rodzaje jednostek (9 funkcji jednostek z `pikeman_arquebusier` z dopisaną jednostką 31). Wgrać przed klientem z #623, za zgodą właścicielki. |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
