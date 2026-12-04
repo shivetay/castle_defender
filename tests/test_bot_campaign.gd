@@ -6,6 +6,9 @@ const MIGRATION := "res://supabase/migrations/20261127180000_bot_campaign.sql"
 const EDGE := "res://supabase/functions/start_attack/index.ts"
 ## #433: epoka III podnosi licznik do 60 (BotRoster.COUNT); pierwsza migracja zostaje przy 40.
 const AGE_THREE_MIGRATION := "res://supabase/migrations/20261202100000_bot_castles_age_three.sql"
+## #608: epoka IV podnosi licznik do 80 (BotRoster.COUNT) i dodaje bramkę epoki bota (ADR 0082).
+const AGE_FOUR_MIGRATION := "res://supabase/migrations/20261205120000_bot_castles_age_four.sql"
+const AGE_THREE_COUNT := 60
 const FIRST_COUNT := 40
 const UID := "00000000-0000-0000-0000-0000000386b1"
 const SESSION_PATH := "user://test_bot_campaign_session.json"
@@ -110,7 +113,8 @@ func test_target_cards_only_unlocked() -> bool:
 
 
 ## Migracje i Edge Function używają tych samych liczb i kodu co gra: pierwsza migracja z 40 zamkami (#386),
-## a migracja epoki III (#433) podnosi zakres licznika i wyzwalacz do BotRoster.COUNT.
+## migracja epoki III (#433) podnosi zakres licznika do 60, a migracja epoki IV (#608) do BotRoster.COUNT
+## i odrzuca bota z epoki wyższej niż gracza (ADR 0082).
 func test_matches_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
@@ -118,9 +122,14 @@ func test_matches_migration() -> bool:
 	assert_true(sql.contains("check (bots_beaten between 0 and %d)" % FIRST_COUNT), "zakres licznika")
 	assert_true(sql.contains("least(w.last_won + 1, %d)" % FIRST_COUNT), "import w zakresie")
 	var three := FileAccess.get_file_as_string(AGE_THREE_MIGRATION)
-	assert_true(three.contains("BotRoster.COUNT = %d" % BotRoster.COUNT), "epoka III: liczba botów w opisie")
-	assert_true(three.contains("check (bots_beaten between 0 and %d)" % BotRoster.COUNT), "epoka III: zakres licznika")
-	assert_true(three.contains("p.bots_beaten < %d" % BotRoster.COUNT), "licznik kończy się na liczbie botów")
+	assert_true(three.contains("BotRoster.COUNT = %d" % AGE_THREE_COUNT), "epoka III: liczba botów w opisie")
+	assert_true(three.contains("check (bots_beaten between 0 and %d)" % AGE_THREE_COUNT), "epoka III: zakres licznika")
+	var four := FileAccess.get_file_as_string(AGE_FOUR_MIGRATION)
+	assert_true(four.contains("BotRoster.COUNT = %d" % BotRoster.COUNT), "epoka IV: liczba botów w opisie")
+	assert_true(four.contains("check (bots_beaten between 0 and %d)" % BotRoster.COUNT), "epoka IV: zakres licznika")
+	assert_true(four.contains("check (idx between 0 and %d)" % (BotRoster.COUNT - 1)), "epoka IV: zakres idx")
+	assert_true(four.contains("p.bots_beaten < %d" % BotRoster.COUNT), "licznik kończy się na liczbie botów")
+	assert_true(four.contains("if p_bot > v_beaten or v_bot_age > v_age then"), "epoka IV: bot nie z wyższej epoki")
 	assert_true(fn_has_range(), "Edge Function: bot_idx 0..COUNT-1")
 	assert_true(sql.contains("if p_bot > v_beaten then") and sql.contains("'%s'" % AttackStart.BOT_LOCKED),
 			"warunek BotRoster.is_unlocked i kod odmowy")
