@@ -184,6 +184,10 @@ w sekcji „Następny etap”.
   podmienia drzewko na serwerze (wgrywa właścicielka). Drzewko badań ma od epoki II podzakładki epok jak
   ekran budowy: kolumna I … epoka gracza na lewo od kafelków, a gałąź pokazuje technologie wybranej epoki
   (pusta: „Brak technologii tej epoki”); otwiera się na epoce gracza.
+- Technologie Obrony epoki IV (#611): w gałęzi Obrona są O11 Otwory strzelnicze (po A12), O12 Barbakan (po O7)
+  i O13 Mury obniżone i pogrubione (po O11), ze zwykłym kosztem i czasem epoki IV. Efektów jeszcze nie mają:
+  Baszta artyleryjska to #614 (strzelanie dział w #110), Mur obniżony #613, a Barbakan #615. O14 Szkoła włoska
+  przyjdzie z epoką V (#46). Migracja `defense_techs_age_four` podmienia drzewko na serwerze (na projekcie od 4.12.2026).
 - Rusznikarnia (#620, A55): pierwszy wytwórca epoki IV, 2×2 z kamienia, stawiana od razu na poziomie 16 (IV.1)
   i ulepszana do 20. Robi hakownice (nowy towar w zbrojowni, ikona 5×5) z 2 żelaza i 1 drewna, bez złota
   (ADR 0033), 13–17 sztuk na godzinę na IV.1–IV.5; bez żelaza stoi. Koszt bazowy 120/80/30 (IV.1 =
@@ -201,7 +205,7 @@ w sekcji „Następny etap”.
   20 żywności + pika + napierśnik, ×2 przeciw konnicy, a szarża Kopijnika łamie się na nim (bez ×2). Hakownik: HP 45,
   atak 24, zasięg 5, 15 żywności + hakownica + 10 kul, przeładowuje 2 s jak Kusznik. Liczby tymczasowe. Proch do
   kosztu Hakownika dopisze Prochownia (#616). Migracja `pikeman_arquebusier` uczy serwer 31 rodzajów jednostek
-  (wgrywa właścicielka).
+  (wgrana na projekt 4.12.2026).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
@@ -1417,9 +1421,16 @@ Wytwórcy epoki IV (#621) są w kodzie. Migracja `forge_age_four` jest na projek
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać 35 towarów; starszy klient z 22–31
 towarami działa dalej. Bilans zużycia towarów liczy
 żelazo toporów, pik i kul oraz żelazo i skórę napierśników. Bitwa nie widzi towarów, więc `sim_version` zostaje.
-Pikinier i Hakownik (#622) są w kodzie. Migrację `pikeman_arquebusier` wgrywa właścicielka przy wydaniu, przed klientem
-z #622 (nowy klient zapisuje jednostki 29 i 30); starszy klient działa dalej. Łamanie szarży i wolne przeładowanie
+<<<<<<< HEAD
+Pikinier i Hakownik (#622) są w kodzie. Migracja `pikeman_arquebusier` jest na projekcie `castle_defender` (4.12.2026,
+za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 29 i 30; starszy klient
+działa dalej. Łamanie szarży i wolne przeładowanie
 zmieniają bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
+=======
+Technologie Obrony epoki IV (#611) są w kodzie. Migracja `defense_techs_age_four` jest na projekcie `castle_defender`
+(4.12.2026, za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać O11–O13; starszy klient
+działa dalej. Bitwa się nie zmienia, więc `sim_version` zostaje. Dalej w epoce IV: Baszta artyleryjska (#614), Mur obniżony (#613) i Barbakan (#615).
+>>>>>>> origin/main
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
