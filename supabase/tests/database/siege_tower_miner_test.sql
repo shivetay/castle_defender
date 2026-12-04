@@ -1,5 +1,5 @@
 -- Testy Wieży oblężniczej i Górnika (#105 PR (c), ADR 0046, migracja `*_siege_tower_miner.sql`), uruchamiane przez
--- `supabase test db` (pgTAP). Kryteria: serwer zna 29 rodzajów jednostek; Wieża oblężnicza (27) to epoka III, A10, Kuźnia
+-- `supabase test db` (pgTAP). Kryteria: serwer zna 31 rodzajów jednostek (29 od tej migracji, Pikinier i Hakownik od #622); Wieża oblężnicza (27) to epoka III, A10, Kuźnia
 -- (36), 150 drewna i 2 mokre skóry (9), utrzymanie 10, udźwig 0, siła obrony 0; Górnik (28) epoka III, A30, Kuźnia,
 -- 15 żywności, utrzymanie 1, udźwig 5, siła obrony ze wzoru. Drzewko zna A10 (III, A5) i A30 (III, A6). Te same liczby
 -- liczy `tests/test_siege_tower_miner.gd`. Gracz nie woła funkcji serwera. Testy biegną też na projekcie w chmurze,
