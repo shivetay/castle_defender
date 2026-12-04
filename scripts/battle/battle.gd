@@ -404,15 +404,20 @@ func apply_research(side: int, research: Research) -> void:
 
 
 ## Wytrzymałość umocnień obrońcy przed startem bitwy: palisada z O2 Zaostrzone pale (#12), a wał,
-## palisada i Kopiec z komendantem Budowniczym kopców (#31). Zawsze od bazowej wytrzymałości, więc
-## ponowne wywołanie nie mnoży premii drugi raz (review #187).
+## palisada i Kopiec z komendantem Budowniczym kopców (#31), a baszta przy Kopcu i Kopiec ze Strażnikiem motte
+## (#600). Zawsze od bazowej wytrzymałości, więc ponowne wywołanie nie mnoży premii drugi raz (review #187).
 func _fortify() -> void:
 	var mounds := general_is(Side.DEFENDER, Generals.Kind.MOUND_BUILDER)
+	var motte := general_is(Side.DEFENDER, Generals.Kind.MOTTE_WARDEN)
 	for id: int in structures:
 		var st := structures[id]
-		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND):
+		var motte_part := motte and is_motte(st)
+		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND or motte_part):
 			continue
 		st.max_hp = st.base_hp
+		if motte_part:
+			@warning_ignore("integer_division")
+			st.max_hp = st.max_hp * Generals.MOTTE_HP_PERCENT / 100
 		if st.kind == BuildingTypes.Kind.PALISADE and has_tech(Side.DEFENDER, "O2"):
 			@warning_ignore("integer_division")
 			st.max_hp = st.max_hp * BattleConfig.O2_PALISADE_HP_PERCENT / 100
@@ -424,10 +429,17 @@ func _fortify() -> void:
 
 # --- Generałowie (#31) ------------------------------------------------------------------------------
 
+## Czy budowla `st` to część motte (#600): Kopiec albo baszta, która styka się bokiem z Kopcem (_link_mounds).
+func is_motte(st: Structure) -> bool:
+	return st != null and (st.kind == BuildingTypes.Kind.MOUND
+			or (BuildingTypes.is_tower(st.kind) and _mounds_by.has(st.id)))
+
+
 ## Generał strony `side` (kopia `g`; null: bez generała). Wołać po create i przed pierwszym krokiem.
 ## Generał nie stoi na siatce, tylko dowodzi całą stroną: Wódz drużyny od razu daje oddziałom +10 morale,
-## Wieszcz (#599) +15 morale i mniejszą utratę morale za poległych (loss_morale),
-## a Budowniczy kopców jako komendant wzmacnia wał, palisadę i Kopiec. Resztę perków liczą obrażenia
+## Wieszcz (#599) +15 morale i mniejszą utratę morale za poległych (loss_morale), Rycerz najemny (#600) ciężkiej
+## piechocie +10% życia (max_hp_of), a Budowniczy kopców i Strażnik motte jako komendant wzmacniają umocnienia
+## (_fortify). Resztę perków liczą obrażenia
 ## i ruch (unit_damage, step_of). Bez wywołania bitwa jest taka jak bez generałów.
 func set_general(side: int, g: Generals.General) -> void:
 	if g == null or generals.has(side):
@@ -437,6 +449,11 @@ func set_general(side: int, g: Generals.General) -> void:
 		add_side_morale(side, Generals.CHIEF_MORALE)
 	if g.kind == Generals.Kind.SEER:
 		add_side_morale(side, Generals.SEER_MORALE)
+	if g.kind == Generals.Kind.MERCENARY_KNIGHT:
+		# ciężka piechota stoi już na polu, więc dostaje nową pełną wytrzymałość (jak Oblegający)
+		for f in fighters:
+			if f.side == side and f.alive() and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.HEAVY:
+				f.hp = max_hp_of(f)
 	if side == Side.DEFENDER:
 		_fortify()
 
@@ -929,6 +946,10 @@ func max_hp_of(f: Fighter) -> int:
 	if f.side == Side.ATTACKER:
 		@warning_ignore("integer_division")
 		hp = hp * RulerPerks.attacker_hp_percent(f.unit, ruler_perk(Side.ATTACKER)) / 100
+	if general_is(f.side, Generals.Kind.MERCENARY_KNIGHT) \
+			and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.HEAVY:
+		@warning_ignore("integer_division")
+		hp = hp * Generals.KNIGHT_HP_PERCENT / 100  # Rycerz najemny (#600)
 	return hp
 
 
@@ -1393,6 +1414,9 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE
 	if f.unit == UnitTypes.Unit.LANCER and not f.charged and not BattleConfig.CHARGE_STOPPERS.has(enemy.unit):
 		dmg = dmg * BattleConfig.CHARGE_PERCENT / 100
+		if general_is(f.side, Generals.Kind.CAVALRY_MASTER):
+			@warning_ignore("integer_division")
+			dmg = dmg * Generals.CAVALRY_CHARGE_PERCENT / 100  # Mistrz konnicy (#600)
 	if ranged and not BattleConfig.SHIELD_PIERCING.has(f.unit) and _behind_shields(enemy):
 		dmg = dmg * BattleConfig.SHIELD_WALL_PERCENT / 100
 	if ranged:
@@ -1404,6 +1428,10 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 		dmg = dmg * BattleConfig.GAMBESON_MELEE_PERCENT / 100
 	if _infantry(f.unit) and general_is(f.side, Generals.Kind.CHIEF):
 		dmg = dmg * Generals.CHIEF_DAMAGE_PERCENT / 100  # Wódz drużyny (#31): piechota +10%
+	if ranged and f.side == Side.DEFENDER and f.wall != 0 and general_is(f.side, Generals.Kind.MOTTE_WARDEN) \
+			and is_motte(structures.get(f.wall) as Structure):
+		@warning_ignore("integer_division")
+		dmg = dmg * Generals.MOTTE_ARCHER_PERCENT / 100  # Strażnik motte (#600): strzelcy na baszcie i Kopcu
 	if ranged and general_perk(enemy.side, Generals.Perk.CAREFUL):
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): −15% od strzał
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
@@ -1452,11 +1480,7 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 	if BattleConfig.AREA_UNITS.has(f.unit):
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
 		return
-	var dmg := ball_damage(f, s, structure_damage(f.unit, s.kind, s.level))
-	if BattleConfig.AXE_UNITS.has(f.unit) and BuildingTypes.is_wooden_at(s.kind, s.level) and has_tech(f.side, "A1"):
-		@warning_ignore("integer_division")
-		dmg = dmg * doctrine_percent(f.side, "A1", BattleConfig.A1_WOOD_PERCENT) / 100
-	s.hp -= _roll(morale_damage(f, _conqueror(f, _knightly_damage(f, dmg))))
+	s.hp -= _roll(structure_hit(f, s))
 	f.charged = true  # szarża to pierwsze uderzenie w ogóle, także w umocnienie
 	if record_fx:
 		var hx := clampi(f.x, s.rect.position.x * BattleConfig.SUB, s.rect.end.x * BattleConfig.SUB - 1)
@@ -1467,6 +1491,19 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 		s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
 	if s.hp <= 0:
 		_destroy(s)
+
+
+## Obrażenia uderzenia `f` w budynek `s` przed rozrzutem: tabela kul, A1 Topory przeciw drewnu, Mistrz taranów
+## (#600: Taran w bramę), morale, Zdobywca i rycerskość.
+func structure_hit(f: Fighter, s: Structure) -> int:
+	var dmg := ball_damage(f, s, structure_damage(f.unit, s.kind, s.level))
+	if BattleConfig.AXE_UNITS.has(f.unit) and BuildingTypes.is_wooden_at(s.kind, s.level) and has_tech(f.side, "A1"):
+		@warning_ignore("integer_division")
+		dmg = dmg * doctrine_percent(f.side, "A1", BattleConfig.A1_WOOD_PERCENT) / 100
+	if f.unit == UnitTypes.Unit.RAM and s.kind == BuildingTypes.Kind.GATE and general_is(f.side, Generals.Kind.RAM_MASTER):
+		@warning_ignore("integer_division")
+		dmg = dmg * Generals.RAM_GATE_PERCENT / 100
+	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
@@ -2896,8 +2933,12 @@ func mantlet_damage(t: Fighter, dmg: int) -> int:
 	for g in fighters:
 		if g.side == t.side and g.alive() and g.unit == UnitTypes.Unit.MANTLET \
 				and absi(g.x - t.x) <= r and absi(g.y - t.y) <= r:
+			var percent := BattleConfig.MANTLET_PERCENT
+			if general_is(t.side, Generals.Kind.RAM_MASTER):
+				@warning_ignore("integer_division")
+				percent = percent * Generals.RAM_MANTLET_PERCENT / 100  # Mistrz taranów (#600): Kot osłania lepiej
 			@warning_ignore("integer_division")
-			return dmg * BattleConfig.MANTLET_PERCENT / 100
+			return dmg * percent / 100
 	return dmg
 
 
@@ -3839,7 +3880,16 @@ func _moat_spikes() -> void:
 			continue
 		var c := f.cell()
 		if moat.has(c) and not bridges.has(c):  # na kładce Cieśli (#105) kolce nie ranią
-			_hurt(f, BattleConfig.moat_spike_damage(moat[c]))
+			_hurt(f, spike_damage(moat[c]))
+
+
+## Obrażenia kolców fosy poziomu `level` na sekundę; ze Strażnikiem motte (#600) o MOTTE_SPIKE_PERCENT% więcej.
+func spike_damage(level: int) -> int:
+	var dmg := BattleConfig.moat_spike_damage(level)
+	if general_is(Side.DEFENDER, Generals.Kind.MOTTE_WARDEN):
+		@warning_ignore("integer_division")
+		dmg = dmg * Generals.MOTTE_SPIKE_PERCENT / 100
+	return dmg
 
 
 ## Płonący żywy budynek najbliżej Studni `well` i najwyżej FIREFIGHT_RADIUS kratek od niej (środek do
