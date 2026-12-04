@@ -186,13 +186,17 @@ w sekcji „Następny etap”.
   (pusta: „Brak technologii tej epoki”); otwiera się na epoce gracza.
 - Technologie Obrony epoki IV (#611): w gałęzi Obrona są O11 Otwory strzelnicze (po A12), O12 Barbakan (po O7)
   i O13 Mury obniżone i pogrubione (po O11), ze zwykłym kosztem i czasem epoki IV. O11 daje Baszcie artyleryjskiej
-  miejsce na działo (#614, strzelanie w #629), O13 odporność Muru obniżonego na kule (#612, #613), a Barbakan
+  działo (#614, #629), O13 odporność Muru obniżonego na kule (#612, #613), a Barbakan
   z O12 jeszcze czeka (#615). O14 Szkoła włoska
   przyjdzie z epoką V (#46). Migracja `defense_techs_age_four` podmienia drzewko na serwerze (na projekcie od 4.12.2026).
 - Baszta artyleryjska (#614, rondel): Baszta okrągła od poziomu 16 nazywa się Baszta artyleryjska (kafelek „Rondel”)
   i ma własny rysunek IV.1–IV.5: gruby obwód z otworami strzelniczymi, platforma z działem, ceglany pas, łupkowy daszek
-  i proporzec. Z O11 obrońcy ma w bitwie jedno miejsce na działo (`Battle.gun_slots`, tymczasowo); same działa strzelają
-  dopiero w #629 (#110), więc bitwa się nie zmienia, `sim_version` zostaje, a serwer nie dostaje migracji.
+  i proporzec. Z O11 obrońcy ma w bitwie jedno miejsce na działo (`Battle.gun_slots`, tymczasowo).
+- Działa obrońcy w basztach (#629, ADR 0081): działo Baszty artyleryjskiej strzela obok strzał, gdy obrońca ma żywą
+  Prochownię (prochu nie zużywa). Najpierw bije najbliższą machinę atakującego w zasięgu (artyleria, Taran, Kot, Wieża
+  oblężnicza, Wóz bojowy), bez niej najbliższego atakującego: kula 40 obrażeń, zasięg 10 kratek, przeładowanie 5 s,
+  inni w obszarze 3×3 dostają 50% (tymczasowo). Kot i Wóz bojowy osłaniają przed kulą. Bitwa się zmienia, więc wydanie
+  podbija `sim_version`; migracji serwera nie trzeba.
 - Rusznikarnia (#620, A55): pierwszy wytwórca epoki IV, 2×2 z kamienia, stawiana od razu na poziomie 16 (IV.1)
   i ulepszana do 20. Robi hakownice (nowy towar w zbrojowni, ikona 5×5) z 2 żelaza i 1 drewna, bez złota
   (ADR 0033), 13–17 sztuk na godzinę na IV.1–IV.5; bez żelaza stoi. Koszt bazowy 120/80/30 (IV.1 =

@@ -46,8 +46,10 @@ const FLAMES_PER_CELL := 3
 var items: Array[PackedInt32Array] = []
 
 
-## Rodzaj pocisku strzelca (jednostka albo Battle.FX_TOWER).
+## Rodzaj pocisku strzelca (jednostka, Battle.FX_TOWER albo Battle.FX_GUN: kula działa w baszcie, #629).
 static func missile_for(unit: int) -> int:
+	if unit == Battle.FX_GUN:
+		return Missile.BALL
 	match unit:
 		UnitTypes.Unit.JAVELINEER:
 			return Missile.JAVELIN

@@ -193,6 +193,8 @@ Działa epoki IV (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]], tymczasowe): prze
 
 Wóz bojowy (#627, [[ADR/0080-woz-bojowy|ADR 0080]], tymczasowe): osłania najwyżej 4 najbliższych strzelców o kratkę od siebie, osłonięty dostaje 50% obrażeń od strzał, kul i smoły; koszt 120 drewna, 20 żelaza, koń i uprząż; utrzymanie 4 żywności na godzinę, szkolenie 90 s.
 
+Działo w Baszcie artyleryjskiej (#629, [[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]], tymczasowe): z O11 i przy żywej Prochowni, obok strzał baszty; kula 40 obrażeń, zasięg 10 kratek, przeładowanie 5 s, inni atakujący w obszarze 3×3 dostają 50%; najpierw machiny.
+
 ---
 
 ## 2. Krótka analiza problemów

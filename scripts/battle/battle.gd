@@ -20,6 +20,8 @@ enum EndReason { NONE, DESTROYED, CAPTURED, ATTACKERS_DEAD, TIME_LIMIT, ATTACKER
 enum Fx { SHOT, HIT, COLLAPSE }
 ## Strzelec „wieża” w zdarzeniu SHOT (wieża nie jest jednostką).
 const FX_TOWER := -1
+## Strzelec w zdarzeniu SHOT: działo w Baszcie artyleryjskiej (#629), kula zamiast strzały.
+const FX_GUN := -2
 ## Brak zagrożenia dla Rezerwy (#106).
 const NO_THREAT := Vector2i(-1, -1)
 
@@ -104,6 +106,8 @@ class Structure:
 	var portcullis := false
 	## Prochownia już wybuchła (#616, ADR 0077): wybuch jest tylko raz.
 	var exploded := false
+	## Ticki do następnej kuli działa w Baszcie artyleryjskiej (#629), osobno od strzał (`cooldown`).
+	var gun_cooldown := 0
 
 
 var tick := 0
@@ -617,6 +621,8 @@ func step() -> void:
 		if s.hp > 0 and (BuildingTypes.is_tower(s.kind) \
 				or (s.kind == BuildingTypes.Kind.KEEP and keep_manned(s))):
 			_tower_act(s)
+			if s.kind == BuildingTypes.Kind.ROUND_TOWER:
+				_gun_act(s)
 		if s.hp > 0 and s.burning > 0:
 			_burn(s)
 	if front > 0:
@@ -3597,11 +3603,86 @@ func _tower_act(s: Structure) -> void:
 
 
 ## Miejsca na działa obrońcy w budynku `s` (#614): Baszta artyleryjska (Baszta okrągła od poziomu 16) z O11 Otwory
-## strzelnicze obrońcy ma BattleConfig.ARTILLERY_TOWER_GUN_SLOTS, reszta 0. Strzelanie dział dochodzi w #110.
+## strzelnicze obrońcy ma BattleConfig.ARTILLERY_TOWER_GUN_SLOTS, reszta 0. Działa strzelają
+## w _gun_act (#629).
 func gun_slots(s: Structure) -> int:
 	if s.kind == BuildingTypes.Kind.ROUND_TOWER and Ages.of_level(s.level) >= 3 and has_tech(Side.DEFENDER, "O11"):
 		return BattleConfig.ARTILLERY_TOWER_GUN_SLOTS
 	return 0
+
+
+## Czy obrońca ma czym nabijać działa (#629, ADR 0081): stoi żywy budynek z BattleConfig.TOWER_GUN_SUPPLY_KINDS
+## (Prochownia). Prochu nie zużywa.
+func gun_supplied() -> bool:
+	for id: int in structures:
+		var s := structures[id]
+		if s.hp > 0 and BattleConfig.TOWER_GUN_SUPPLY_KINDS.has(s.kind):
+			return true
+	return false
+
+
+## Cel działa w baszcie `s` (#629, ADR 0081) albo null: bez miejsca na działo albo bez Prochowni nikt; inaczej
+## najbliższa machina atakującego (BattleConfig.TOWER_GUN_PRIORITY) w zasięgu TOWER_GUN_RANGE kratek od środka baszty,
+## a bez niej najbliższy atakujący (bez jadących w Wieży oblężniczej). Przy remisie wcześniejszy na liście jednostek.
+## Osłona (#106) przejmuje kulę jak strzałę wieży.
+func gun_target(s: Structure) -> Fighter:
+	if gun_slots(s) <= 0 or not gun_supplied():
+		return null
+	var origin := structure_origin(s.rect)
+	var r := BattleConfig.TOWER_GUN_RANGE * BattleConfig.SUB
+	var best: Fighter = null
+	var best_d := 0
+	var machine: Fighter = null
+	var machine_d := 0
+	for f in fighters:
+		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0:
+			continue
+		var d := _dist2(origin.x, origin.y, f.x, f.y)
+		if d > r * r:
+			continue
+		if best == null or d < best_d:
+			best = f
+			best_d = d
+		if BattleConfig.TOWER_GUN_PRIORITY.has(f.unit) and (machine == null or d < machine_d):
+			machine = f
+			machine_d = d
+	if machine != null:
+		best = machine
+	if best != null and not _covers.is_empty():
+		var shield := _shield_for(best)
+		if _dist2(origin.x, origin.y, shield.x, shield.y) <= r * r:
+			best = shield
+	return best
+
+
+## Działa w baszcie `s` w jednym kroku (#629, ADR 0081): po przeładowaniu każde miejsce na działo (gun_slots) strzela
+## kulą w gun_target. Cel dostaje TOWER_GUN_ATTACK, inni żywi atakujący na kwadracie 3×3 wokół jego kratki
+## AREA_UNIT_PERCENT% tego, każdy z rozrzutem i po osłonie Kota albo Wozu bojowego (mantlet_damage).
+func _gun_act(s: Structure) -> void:
+	if s.gun_cooldown > 0:
+		s.gun_cooldown -= 1
+		return
+	var fired := false
+	for i in gun_slots(s):
+		var best := gun_target(s)
+		if best == null:
+			break
+		fired = true
+		var c := best.cell()
+		_hurt(best, _roll(mantlet_damage(best, BattleConfig.TOWER_GUN_ATTACK)))
+		@warning_ignore("integer_division")
+		var splash := BattleConfig.TOWER_GUN_ATTACK * BattleConfig.AREA_UNIT_PERCENT / 100
+		var ar := BattleConfig.AREA_RADIUS
+		for o in fighters:
+			if o == best or o.side != Side.ATTACKER or not o.alive() or o.aboard != 0:
+				continue
+			var oc := o.cell()
+			if absi(oc.x - c.x) <= ar and absi(oc.y - c.y) <= ar:
+				_hurt(o, _roll(mantlet_damage(o, splash)))
+		var origin := structure_origin(s.rect)
+		_record(Fx.SHOT, FX_GUN, origin.x, origin.y, best.x, best.y)
+	if fired:
+		s.gun_cooldown = BattleConfig.TOWER_GUN_RELOAD_S * BattleConfig.TICK_HZ
 
 
 ## Czy atakujący `f` stoi pod murem (#444): jego kratka styka się bokiem albo po skosie z żywym odcinkiem muru,

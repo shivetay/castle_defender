@@ -1,7 +1,7 @@
 extends TestCase
 ## Baszta artyleryjska (#614, rondel): od poziomu 16 Baszta okrągła ma nazwę i rysunek epoki IV (na każdym poziomie
-## IV.1–IV.5 inny), a z O11 Otwory strzelnicze obrońcy ma w bitwie miejsce na działo (Battle.gun_slots). Samo
-## strzelanie dział dochodzi w #110, więc O11 nie zmienia przebiegu bitwy.
+## IV.1–IV.5 inny), a z O11 Otwory strzelnicze obrońcy ma w bitwie miejsce na działo (Battle.gun_slots). Działo
+## strzela tylko przy żywej Prochowni (#629, test_tower_guns.gd), a tu zamek jej nie ma.
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
@@ -107,7 +107,7 @@ func test_tower_keeps_round_tower_rules() -> bool:
 	return true
 
 
-func test_same_seed_same_battle_and_o11_changes_nothing_yet() -> bool:
+func test_same_seed_same_battle_and_o11_without_powder_house() -> bool:
 	var a := _battle(16, ["O11"])
 	a.run()
 	var again := _battle(16, ["O11"])
@@ -115,5 +115,5 @@ func test_same_seed_same_battle_and_o11_changes_nothing_yet() -> bool:
 	assert_eq(again.checksum(), a.checksum(), "ten sam seed: ta sama bitwa")
 	var none := _battle(16, [])
 	none.run()
-	assert_eq(none.checksum(), a.checksum(), "bez strzelania dział (#110) O11 nie zmienia bitwy")
+	assert_eq(none.checksum(), a.checksum(), "bez Prochowni (#629) działo milczy, więc O11 nie zmienia bitwy")
 	return true
