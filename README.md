@@ -188,6 +188,10 @@ w sekcji „Następny etap”.
   i O13 Mury obniżone i pogrubione (po O11), ze zwykłym kosztem i czasem epoki IV. Efektów jeszcze nie mają:
   Baszta artyleryjska to #614 (strzelanie dział w #110), Mur obniżony #613, a Barbakan #615. O14 Szkoła włoska
   przyjdzie z epoką V (#46). Migracja `defense_techs_age_four` podmienia drzewko na serwerze (na projekcie od 4.12.2026).
+- Baszta artyleryjska (#614, rondel): Baszta okrągła od poziomu 16 nazywa się Baszta artyleryjska (kafelek „Rondel”)
+  i ma własny rysunek IV.1–IV.5: gruby obwód z otworami strzelniczymi, platforma z działem, ceglany pas, łupkowy daszek
+  i proporzec. Z O11 obrońcy ma w bitwie jedno miejsce na działo (`Battle.gun_slots`, tymczasowo); same działa strzelają
+  dopiero w #629 (#110), więc bitwa się nie zmienia, `sim_version` zostaje, a serwer nie dostaje migracji.
 - Rusznikarnia (#620, A55): pierwszy wytwórca epoki IV, 2×2 z kamienia, stawiana od razu na poziomie 16 (IV.1)
   i ulepszana do 20. Robi hakownice (nowy towar w zbrojowni, ikona 5×5) z 2 żelaza i 1 drewna, bez złota
   (ADR 0033), 13–17 sztuk na godzinę na IV.1–IV.5; bez żelaza stoi. Koszt bazowy 120/80/30 (IV.1 =

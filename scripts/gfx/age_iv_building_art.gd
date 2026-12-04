@@ -2,9 +2,10 @@ class_name AgeIvBuildingArt
 extends RefCounted
 ## Budowle epoki IV (#610, ADR 0060) w rzucie z góry, w stylu budynków z #667 (ADR 0071): światło z lewej góry, kolory
 ## wyłącznie z palet (chłodny kamień i łupek z Palette.BUILDING_AGES, ceglany akcent, ciemne drewno budynków),
-## faktura z PixelCanvas.hash2. Na razie rysuje się tu Rusznikarnia (#620), pierwszy wytwórca epoki IV: stoi tylko
+## faktura z PixelCanvas.hash2. Rysuje się tu Rusznikarnia (#620), pierwszy wytwórca epoki IV: stoi tylko
 ## od poziomu 16, więc ma własny rysunek na każdym poziomie IV.1–IV.5 (bez przycięcia do III.5,
-## BuildingArt.LAST_DRAWN_LEVEL). Rysunek dostaje poziom w epoce (1–5); stany zniszczeń dokłada BuildingArt.
+## BuildingArt.LAST_DRAWN_LEVEL), oraz Baszta artyleryjska (Baszta okrągła od poziomu 16, #614). Rysunek dostaje
+## poziom w epoce (1–5); stany zniszczeń i obrys dokłada BuildingArt.
 
 ## Mur obniżony i pogrubiony (#613): grubość na ziemi jak mur kurtynowy (AgeIiiBuildingArt.WALL_T), żeby odcinek 16
 ## łączył się bez szpar z murem 15, basztami i bramą.
@@ -12,17 +13,21 @@ const WALL_T := AgeIiiBuildingArt.WALL_T
 
 ## Rodzaje, które rysują się tu na każdym poziomie (poziom w epoce 1–5).
 const KINDS: Array[int] = [BuildingTypes.Kind.GUNSMITH]
+## Rodzaje starszych epok, które od poziomu 16 mają tu własny rysunek: Baszta okrągła jako Baszta artyleryjska (#614).
+const AGE_IV_KINDS: Array[int] = [BuildingTypes.Kind.ROUND_TOWER]
 
 
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj.
 static func draws(kind: int, level: int) -> bool:
-	return level >= 1 and KINDS.has(kind)
+	return (level >= 1 and KINDS.has(kind)) or (Ages.of_level(level) >= 3 and AGE_IV_KINDS.has(kind))
 
 
 static func draw(img: Image, kind: int, level: int) -> void:
 	match kind:
 		BuildingTypes.Kind.GUNSMITH:
 			_draw_gunsmith(img, level)
+		BuildingTypes.Kind.ROUND_TOWER:
+			_draw_artillery_tower(img, level)
 
 
 ## Czy odcinek rodzaju `kind` na poziomie `level` (narastająco) to Mur obniżony i pogrubiony (Palisada od poziomu 16).
@@ -73,6 +78,51 @@ static func draw_lowered_wall(img: Image, level: int, mask: int, state: int) -> 
 			PixelCanvas.px(img, x, y, col)
 			if state == BuildingTypes.State.BREACHED and BuildingArt._breached(BuildingTypes.Kind.PALISADE, x, y):
 				AgeIiiBuildingArt._breach_pixel(img, x, y, stone)
+
+
+## Baszta artyleryjska (rondel, 2×2, Baszta okrągła od poziomu 16, #614) z góry, w chłodnym kamieniu epoki IV: niższa
+## i szersza od Baszty okrągłej, z grubym obwodem (3 px zamiast 2) i otwartą platformą bojową w środku, bez stożka.
+## Obwód jasny od lewej góry, ciemny od prawego dołu, w obwodzie cztery otwory strzelnicze na osiach. Poziomy w epoce:
+## 1 trzon z otworami i kamienna platforma, 2 platforma z desek i działo w środku (miejsce na działo z O11),
+## 3 ceglany pas na obwodzie od strony cienia, 4 łupkowy daszek na wewnętrznej części obwodu (środek z działem
+## zostaje otwarty), 5 proporzec epoki IV.
+static func _draw_artillery_tower(img: Image, level: int) -> void:
+	var stone := BuildingArt.age_stone(3)
+	var slate := BuildingArt.age_roof(3)
+	var w := img.get_width()
+	var outer := (w - 1) * (w - 1)
+	var band := (w - 5) * (w - 5)
+	var rim := (w - 8) * (w - 8)
+	for y in w:
+		for x in w:
+			var dx := 2 * x + 1 - w
+			var dy := 2 * y + 1 - w
+			var d := dx * dx + dy * dy
+			if d > outer:
+				continue
+			var col := HouseKit.ashlar(x, y, stone, 614)
+			if d > rim:
+				col = stone[2] if dx + dy < 0 else stone[0]
+				if d > band and level >= 3 and dx + dy > 0:
+					col = Palette.BRICK[1] if (x + y) % 2 == 0 else Palette.BRICK[0]  # ceglany pas
+				if d <= band and level >= 4:
+					col = slate[2] if dx + dy < 0 else slate[1]  # łupkowy daszek nad obwodem
+					if (x + 2 * y) % 4 == 0:
+						col = slate[0]
+				if absi(dx) <= 1 or absi(dy) <= 1:
+					col = Palette.BUILDING_OUTLINE  # otwór strzelniczy na osi
+			else:
+				col = MvpBuildingArt._clump(stone, 1, x, y, 615, 4)
+				if level >= 2:
+					col = Palette.TIMBER[3] if (y >> 1) % 2 == 0 else Palette.TIMBER[2]
+			PixelCanvas.px(img, x, y, col)
+	@warning_ignore("integer_division")
+	var c := w / 2
+	if level >= 2:
+		# działo na łożu, lufą ku południowemu otworowi
+		HouseKit.stamp(img, Vector2i(c - 2, c - 2), [".Ob.", "bklb", "bklb", ".lm.", ".mn."] as Array[String])
+	if level >= 5:
+		PixelCanvas.pennant(img, Vector2i(c - 3, c - 3), BuildingArt.age_flag(3))
 
 
 ## Hakownica z góry (6×2): długa lufa z ciemnej stali z hakiem u wylotu na drewnianym łożu.
