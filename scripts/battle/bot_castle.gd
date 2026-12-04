@@ -4,15 +4,15 @@ extends RefCounted
 ## w pierścieniu palisady albo wału (BotRoster.inner_wall_of) z bramą od strony drogi, wieże, budynki gospodarcze i rekrutacji poza
 ## pierścieniem, od siły 10 zewnętrzny wał, oraz załoga. `strength` (siła konstrukcji 0–19,
 ## BotRoster.structure_of) wybiera wszystko z BotRoster; BotRoster.generate podmienia załogę na
-## załogę zamku z listy (epoki II–III), a w epoce III podaje też poziom budynków (11–15) i Fosę wodną
-## przed bramą (#433). Ten sam seed i siła dają zawsze ten sam zamek. Liczby TYMCZASOWE.
+## załogę zamku z listy (epoki II–IV), a w epokach III–IV podaje też poziom budynków (11–20) i Fosę wodną
+## przed bramą (#433, #608). Ten sam seed i siła dają zawsze ten sam zamek. Liczby TYMCZASOWE.
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 
 var seed_value := 0
 var strength := 0
-## Numer zamku na liście BotRoster (0–59).
+## Numer zamku na liście BotRoster (0–79).
 var index := 0
 var grid: BuildGrid
 ## Id donżonu: cel ataku.

@@ -121,7 +121,7 @@ func test_bot_order_is_deterministic() -> bool:
 	assert_eq(TargetSearch.bot_indices(5, 3), [5, 4, 3] as Array[int], "bieżący i zdobyte")
 	assert_eq(TargetSearch.bot_indices(0, 3), [0] as Array[int], "nowy gracz: tylko pierwszy zamek")
 	assert_eq(TargetSearch.bot_indices(1, 3), [1, 0] as Array[int], "jeden zdobyty")
-	assert_eq(TargetSearch.bot_indices(75, 3), [59, 58, 57] as Array[int], "wszystkie zdobyte")
+	assert_eq(TargetSearch.bot_indices(99, 3), [79, 78, 77] as Array[int], "wszystkie zdobyte")
 	assert_eq(TargetSearch.bot_indices(3, 0), [] as Array[int], "brak wolnych miejsc")
 	var a := TargetSearch.bot_target(7)
 	assert_eq(a.castle_name, BotRoster.NAMES[7], "nazwa z listy botów")
@@ -217,7 +217,8 @@ func test_bots_only_up_to_player_age() -> bool:
 	assert_eq(TargetSearch.bot_indices(per, 3, 1), [per, per - 1, per - 2] as Array[int], "epoka II: cel z epoki II")
 	assert_eq(TargetSearch.bot_indices(99, 3, 1), [2 * per - 1, 2 * per - 2, 2 * per - 3] as Array[int],
 			"epoka II: bez epoki III")
-	assert_eq(TargetSearch.bot_indices(99, 3, 2), [59, 58, 57] as Array[int], "epoka III: wszystkie")
+	assert_eq(TargetSearch.bot_indices(99, 3, 2), [59, 58, 57] as Array[int], "epoka III: bez epoki IV")
+	assert_eq(TargetSearch.bot_indices(99, 3, 3), [79, 78, 77] as Array[int], "epoka IV: wszystkie")
 	assert_eq(TargetSearch.bot_indices(5, 3, 0), [5, 4, 3] as Array[int], "w trakcie epoki I bez zmian")
 	for t in TargetSearch.fill([] as Array[TargetSearch.Target], 99, 0):
 		assert_eq(BotRoster.age_of(t.bot_idx), 0, "lista celów epoki I: same boty epoki I")
