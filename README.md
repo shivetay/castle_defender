@@ -231,7 +231,7 @@ w sekcji „Następny etap”.
   Kule biją budynki według tabeli materiałów (ADR 0076). Taraśnica strzela jak zwykły strzelec co 3 s, Kolubryna bije
   najbliższy budynek, a bez niego wroga, co 5 s, Bombarda tylko mury, palisady i bramy co 7 s; Kolubryna i Bombarda
   wykonują Wybicie wyłomu. W obronie nie walczą. A13 i A14 są w drzewku. Liczby tymczasowe. Migracja
-  `artillery_age_four` uczy serwer 36 rodzajów jednostek oraz A13 i A14 (czeka na wgranie przez właścicielkę).
+  `artillery_age_four` uczy serwer 36 rodzajów jednostek oraz A13 i A14 (na projekcie `castle_defender` od 4.12.2026).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
@@ -1463,8 +1463,8 @@ Prochownia (#616) i Ogniomistrz (#625) są w kodzie. Migracje `powder_house` i `
 budynek 44, 36 towarów i jednostkę 32. Starszy klient działa dalej, ale jego nowy Hakownik bez prochu dostaje odmowę
 `unit_no_goods`. Wybuch Prochowni i garnki zmieniają bitwę,
 więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
-Działa epoki IV (#626) są w kodzie. Migracja `artillery_age_four` czeka na wgranie na projekt `castle_defender` przez
-właścicielkę, przed wydaniem klienta z działami; bez niej zapis zamku z działem albo z A13/A14 odpada. Działa zmieniają
+Działa epoki IV (#626) są w kodzie. Migracja `artillery_age_four` jest na projekcie `castle_defender` (4.12.2026, za zgodą
+właścicielki), więc serwer przyjmuje zapis zamku z działami i z A13/A14. Działa zmieniają
 bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji. Utrzymanie dział w złocie wejdzie z #535.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
