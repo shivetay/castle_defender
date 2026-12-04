@@ -7,7 +7,8 @@ extends RefCounted
 ## żelazo; oba to towary w zbrojowni (nie surowce z paska, nie da się ich złupić). Kuźnia (#463) robi z żelaza
 ## i drewna tylko broń: miecze i halabardy, a Płatnerz (#464) z żelaza i skóry pancerze: kolczugi i zbroje płytowe.
 ## Warsztat kuszniczy (#465) robi kusze z drewna, żelaza i cięciwy, a Strzałmistrz od poziomu 11 (III.1) dokłada
-## strzały z żelaznymi grotami i bełty. Rusznikarnia (#620, epoka IV) robi hakownice z żelaza i drewna.
+## strzały z żelaznymi grotami i bełty. Rusznikarnia (#620, epoka IV) robi hakownice z żelaza i drewna. Od poziomu 16
+## (IV.1, #621) Kuźnia robi też topory żelazne i piki, Płatnerz napierśniki, a Strzałmistrz kule.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -24,6 +25,7 @@ enum Good {
 	CHAIN_MAIL, PLATE_ARMOR,
 	CROSSBOW, BOLT,
 	ARQUEBUS,
+	IRON_AXE, PIKE, BREASTPLATE, BULLET,
 }
 
 const NAMES: Array[String] = [
@@ -37,6 +39,7 @@ const NAMES: Array[String] = [
 	"Kolczuga", "Zbroja płytowa",
 	"Kusza", "Bełty",
 	"Hakownica",
+	"Topór żelazny", "Pika", "Napierśnik", "Kule",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -121,6 +124,14 @@ const RECIPES: Array = [
 	## Rusznikarnia (#620, epoka IV): hakownica z 2 żelaza i 1 drewna od pierwszego poziomu (16), 13–17 na godzinę
 	## na IV.1–IV.5. Zjada 27–35 żelaza na godzinę, czyli więcej, niż daje jedna Kopalnia (świadomie).
 	["gunsmith", 1, 1, {R.WOOD: 1}, {G.IRON: 2}, {G.ARQUEBUS: 1}, {}],
+	## Epoka IV (#621): od poziomu 16 (IV.1), obok przepisów epoki III. Kuźnia: topór żelazny (Drab, #623) i pika
+	## (Pikinier, #622), po 13–17 na godzinę. Płatnerz: napierśnik (Pikinier) z 2 żelaza i skóry, 13–17 na godzinę;
+	## z piką to 3 żelaza na Pikiniera. Strzałmistrz: kule (Hakownik, działa #626), 40–52 cykle po 10 kul. Stoją na
+	## końcu, więc przy braku żelaza biorą je ostatnie (świadomie, Kopalnia bez zmian).
+	["forge", 16, 1, {R.WOOD: 1}, {G.IRON: 1}, {G.IRON_AXE: 1}, {}],
+	["forge", 16, 1, {R.WOOD: 4}, {G.IRON: 1}, {G.PIKE: 1}, {}],
+	["armorer", 16, 1, {}, {G.IRON: 2, G.LEATHER: 1}, {G.BREASTPLATE: 1}, {}],
+	["fletcher", 16, 3, {R.WOOD: 1}, {G.IRON: 1}, {G.BULLET: 10}, {}],
 ]
 ## Tempo poziomów 1–15 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–15 (epoka III, ADR 0022) dalej o 100 na poziom.

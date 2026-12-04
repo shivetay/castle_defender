@@ -100,7 +100,7 @@ func test_goods() -> bool:
 		if row[0] == "armorer":
 			for good: int in row[5] as Dictionary:
 				outputs[good] = true
-	assert_eq(outputs.keys(), [G.CHAIN_MAIL, G.PLATE_ARMOR], "Płatnerz: tylko kolczuga i zbroja płytowa")
+	assert_eq(outputs.keys(), [G.CHAIN_MAIL, G.PLATE_ARMOR, G.BREASTPLATE], "Płatnerz: kolczuga, zbroja płytowa, od IV napierśnik (#621)")
 	return true
 
 
