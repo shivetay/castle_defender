@@ -39,6 +39,9 @@ Na jednym projekcie nie da się jednocześnie „swobodnie migrować” i „trz
 - Auth: anonimowe na start; konto Google przez token ID z Credential Manager, powiązane z kontem gościa (`link_identity`), a na nowym telefonie logowanie tym kontem przywraca zamek ([[ADR/0032-logowanie-google-przez-credential-manager|ADR 0032]]). Dostawca Google **per projekt** Supabase. Gdy konto zniknie z serwera (409 `23503` przy zakładaniu zamku albo martwy token odświeżania), telefon kasuje zamek i profil i zaczyna od zera na nowym koncie gościa ([[ADR/0034-usuniete-konto-od-zera|ADR 0034]]).
 - Flagi z panelu admina (`public.feature_flags`): klient tylko czyta, okno czasu na czasie serwera, bez wiersza
   `feature.*` włączone, reszta wyłączona; flaga nie przyznaje nagród ([[ADR/0021-flagi-z-panelu-admina|ADR 0021]]).
+- Wieści na Tablicy (`public.news`): pisze je admin w panelu tokenem admina pod RLS, gracz czyta tylko opublikowane
+  i niezarchiwizowane, bez usuwania; gra pobiera je co 15 minut i trzyma kopię na telefonie
+  ([[ADR/0086-wiesci-z-panelu-admina|ADR 0086]]).
 - Raporty błędów z gry (`public.client_errors`): logger Godota, domyślnie włączone z przełącznikiem w Ustawieniach,
   zapis przez Edge Function `client_errors` (100 wierszy na gracza na godzinę), odczyt tylko admin, 30 dni
   ([[ADR/0048-raporty-bledow-z-gry|ADR 0048]]).
