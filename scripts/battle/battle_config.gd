@@ -196,7 +196,8 @@ const THREAT_TICKS := 10
 ## ma razem najwyżej ATTACK_WAVES × limit oddziałów, a na polu walczy naraz najwyżej limit.
 const ATTACK_WAVES := 2
 ## Oddział z rezerwy wchodzi w punkcie startu atakującego tyle sekund po zwolnieniu miejsca na polu.
-const RESERVE_ENTRY_S := 3
+## TYMCZASOWE: 6 s (decyzja właścicielki 04.12.2026, wcześniej 3 s), do korekty po pomiarze balansu (#691).
+const RESERVE_ENTRY_S := 6
 
 ## Inżynieria epok I–II (#105, ADR 0046). TYMCZASOWE.
 ## Cieśla atakującego na kratce fosy (suchej albo wodnej) stawia kładkę w tyle sekund. Kratka z kładką nie spowalnia

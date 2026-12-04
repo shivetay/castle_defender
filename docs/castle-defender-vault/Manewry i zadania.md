@@ -2,7 +2,7 @@
 
 Bitwą nikt nie steruje. Plan ataku i obrona składają się z zapisanych zadań, które oddziały wykonują same.
 
-Kto idzie do ataku, wybiera gracz przed planem na ekranie Skład wyprawy, w limitach oddziałów epoki, miejsc i utrzymania; wybór zostaje w zapisie ([[ADR/0063-gracz-wybiera-sklad-wyprawy|ADR 0063]]). Skład ma najwyżej 2 fale po limit epoki oddziałów; 2. fala to rezerwa, która wchodzi z punktu startu (po 3 s), gdy oddział z pola zginie albo się wycofa, i dziedziczy rozkaz pierwszego oddziału 1. fali tego samego rodzaju (albo klasy, albo domyślny) ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]).
+Kto idzie do ataku, wybiera gracz przed planem na ekranie Skład wyprawy, w limitach oddziałów epoki, miejsc i utrzymania; wybór zostaje w zapisie ([[ADR/0063-gracz-wybiera-sklad-wyprawy|ADR 0063]]). Skład ma najwyżej 2 fale po limit epoki oddziałów; 2. fala to rezerwa, która wchodzi z punktu startu (po 6 s), gdy oddział z pola zginie albo się wycofa, i dziedziczy rozkaz pierwszego oddziału 1. fali tego samego rodzaju (albo klasy, albo domyślny) ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]).
 
 ## Manewry ataku
 Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s / po zadaniu innego oddziału), odwrót (np. przy 50% strat).

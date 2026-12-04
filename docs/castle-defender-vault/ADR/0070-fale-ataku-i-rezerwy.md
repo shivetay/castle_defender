@@ -32,7 +32,7 @@ oddziałów. Bitwa trwa 180 s (`BattleConfig.TIME_LIMIT_S`), a strzały obrońcy
   Na polu walczy naraz najwyżej limit epoki oddziałów.
 - **Wejście rezerwy:** w symulacji fale to jedna kolejka. Gdy oddział z pola zginie w całości albo się
   wycofa (morale poniżej `MORALE_ROUT` albo odwrót z planu), następny oddział z kolejki wchodzi
-  w punkcie startu atakującego po 3 s. Gdy 1. fala ma mniej oddziałów niż limit, rezerwa wchodzi
+  w punkcie startu atakującego po 6 s (TYMCZASOWE; najpierw 3 s, zmiana właścicielki 04.12.2026 po pomiarze). Gdy 1. fala ma mniej oddziałów niż limit, rezerwa wchodzi
   od razu na wolne miejsca. Czas bitwy zostaje 180 s.
 - **Rozkazy rezerwy:** rezerwa dostaje rozkaz pierwszego oddziału 1. fali tego samego rodzaju jednostek
   (z kratką celu). Gdy takiego nie ma, bierze rozkaz pierwszego oddziału 1. fali tej samej klasy, jeśli
@@ -55,7 +55,7 @@ oddziałów. Bitwa trwa 180 s (`BattleConfig.TIME_LIMIT_S`), a strzały obrońcy
 - **Straty i łup:** rezerwa, która nie weszła do bitwy, nie ma strat. Łup i dobór przeciwnika
   ([[ADR/0004-sila-celu-pvp-przedzial-z-serwera|ADR 0004]]) bez zmian.
 - **Obrońca bez zmian:** wystawia całą armię jak dziś.
-- Zmiana symulacji podbija `sim_version`. Bez flagi w panelu admina. Pułap fal i 3 s wejścia są TYMCZASOWE
+- Zmiana symulacji podbija `sim_version`. Bez flagi w panelu admina. Pułap fal i 6 s wejścia są TYMCZASOWE
   w `BattleConfig`. PR dołącza pomiar headless: odsetek wygranych na epokę z rezerwami i bez nich.
 
 ## Rozważane opcje

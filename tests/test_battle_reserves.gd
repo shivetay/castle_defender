@@ -95,9 +95,9 @@ func test_reserve_enters_three_seconds_after_squad_dies() -> bool:
 	assert_eq(b.winner, Battle.Winner.NONE, "bitwa trwa")
 	while b.tick < freed + ENTRY_TICKS - 1:
 		b.step()
-	assert_true(not _on_field(b).has(4), "przed upływem 3 s rezerwy nie ma")
+	assert_true(not _on_field(b).has(4), "przed upływem czasu wejścia rezerwy nie ma")
 	b.step()
-	assert_true(_on_field(b).has(4), "po 3 s wchodzi oddział 4")
+	assert_true(_on_field(b).has(4), "po czasie wejścia wchodzi oddział 4")
 	assert_true(not _on_field(b).has(5), "jedno miejsce, jeden oddział")
 	for f in b.fighters:
 		if f.squad == 4 and f.side == Battle.Side.ATTACKER:
