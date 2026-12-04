@@ -214,6 +214,11 @@ var _mail: Array[MailNet.Message] = []
 var _mail_loaded := false
 var _mail_reward_due := false
 const MAIL_REWARD_PREFIX := "Z poczty: "
+## Skrzynia Poborcy podatkowego (#372, ADR 0090): ostatni stan z serwera (null: zamek bez skrzyni albo jeszcze nie
+## pobrany), czy serwer już odpowiedział i czy złoto z odbioru czeka na zapis zamku (`loot_applied`).
+var _tax: TaxNet.Status = null
+var _tax_known := false
+var _tax_reward_due := false
 ## Serwer przyjął odbiór oferty: najbliższy łup z zapisu zamku to nagroda ze sklepu (komunikat).
 var _shop_reward_due := false
 const SHOP_REWARD_PREFIX := "Ze sklepu: "
@@ -587,6 +592,7 @@ func _ready() -> void:
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
 	hud.portrait_pressed.connect(_on_portrait_pressed)
+	hud.tax_pressed.connect(_on_tax_pressed)
 	tutorial_state = PlayerProfile.read_tutorial(PlayerProfile.PATH)
 	if pve_cleared >= PveWaves.COUNT and tutorial_state != TutorialHints.State.DONE:
 		_set_tutorial(TutorialHints.State.DONE)  # 5 fal już obronionych: samouczek się więcej nie pokaże
@@ -651,6 +657,8 @@ func _ready() -> void:
 	net.mail_loaded.connect(_on_mail_loaded)
 	net.news_loaded.connect(_on_news_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
+	net.tax_loaded.connect(_on_tax_loaded)
+	net.tax_claimed.connect(_on_tax_claimed)
 	net.google_done.connect(_on_google_done)
 	net.google_conflict.connect(_on_google_conflict)
 	net.google_switched.connect(_on_google_switched)
@@ -843,6 +851,8 @@ func _notification(what: int) -> void:
 			_catch_up("Podczas nieobecności: ")
 			_load_defenses()
 			_maybe_check_version()
+			if net != null:
+				net.refresh_tax()
 			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0023)
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			# Android potrafi zabić aplikację w tle bez ostrzeżenia, więc zapis idzie przy wyjściu
@@ -1611,19 +1621,20 @@ static func speed_label(speed: int) -> String:
 
 
 ## Pasek i koniec fali: czas do limitu w prawym górnym rogu, po końcu wynik, nagroda i zapis.
-## Komunikat po fali: wynik, polegli (gdy są) i nagroda za wygraną. Pusta nagroda przy wygranej to fala
-## poza serwerem (#288: bez sieci albo odmowa), która nagrody nie daje.
-static func wave_end_message(wave: int, won: bool, reward: Array[int], fallen: int) -> String:
+## Komunikat po fali: wynik, polegli (gdy są, z rannymi, którzy wrócili, #108) i nagroda za wygraną. Pusta
+## nagroda przy wygranej to fala poza serwerem (#288: bez sieci albo odmowa), która nagrody nie daje.
+static func wave_end_message(wave: int, won: bool, reward: Array[int], fallen: int, healed: int = 0) -> String:
+	var losses := Hud.fallen_text(fallen, healed)
 	if won and reward.is_empty():
 		if fallen > 0:
-			return "Fala %d obroniona, polegli: %d. Bez nagrody" % [wave + 1, fallen]
+			return "Fala %d obroniona, %s. Bez nagrody" % [wave + 1, losses]
 		return "Fala %d obroniona poza serwerem: bez nagrody" % (wave + 1)
 	if won:
 		if fallen > 0:
-			return "Fala %d obroniona, polegli: %d. +%s" % [wave + 1, fallen, Hud.cost_text(reward)]
+			return "Fala %d obroniona, %s. +%s" % [wave + 1, losses, Hud.cost_text(reward)]
 		return "Fala %d obroniona! +%s" % [wave + 1, Hud.cost_text(reward)]
 	if fallen > 0:
-		return "Fala %d przegrana, polegli: %d. Wzmocnij obronę" % [wave + 1, fallen]
+		return "Fala %d przegrana, %s. Wzmocnij obronę" % [wave + 1, losses]
 	return "Fala %d przegrana: wzmocnij obronę" % (wave + 1)
 
 
@@ -1644,7 +1655,9 @@ func _update_battle() -> void:
 		_finish_attack(b)
 		return
 	# polegli znikają z armii, ocalali (także wycofani) wracają do swoich oddziałów (#164), a z nimi ranni (#108)
-	var alive := recruitment.with_wounded(_battle_ids, b.survivors(Battle.Side.DEFENDER), research.wounded_percent())
+	var survivors := b.survivors(Battle.Side.DEFENDER)
+	var alive := recruitment.with_wounded(_battle_ids, survivors, research.wounded_percent())
+	var healed := Recruitment.returned(survivors, alive)
 	var fallen := recruitment.apply_losses(_battle_ids, alive)
 	var won := b.winner == Battle.Winner.DEFENDER
 	# Nagrodę dopisuje tylko serwer (#288): komunikat pokazuje tę, która czeka na przyjęcie wyniku, a do
@@ -1657,9 +1670,9 @@ func _update_battle() -> void:
 	_wave_send(_wave.finish(won, _quick))
 	if won:
 		pve_cleared = maxi(pve_cleared, _battle_wave + 1)
-	hud.message = wave_end_message(_battle_wave, won, reward, fallen)
+	hud.message = wave_end_message(_battle_wave, won, reward, fallen, healed)
 	if won and _battle_wave == PveWaves.COUNT - 1:
-		hud.message = TutorialGoals.done_message(reward, fallen)  # koniec prowadzenia (#185), dalej zwykła gra
+		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
@@ -1996,7 +2009,7 @@ func _resume_finish() -> void:
 	_finish_result = r
 	_finish_body = _pending.body
 	_finish_fallen = _pending.fallen
-	_finish_healed = 0
+	_finish_healed = _pending.healed
 	_finish_general = -1
 	_finish_tries = 0
 	_finish_resumed = true
@@ -2507,6 +2520,7 @@ func _finish_player_attack(b: Battle) -> void:
 	# wynik czeka w pliku, dopóki serwer nie odpowie: zamknięcie gry go nie gubi (#99)
 	_pending.body = _finish_body
 	_pending.fallen = _finish_fallen
+	_pending.healed = _finish_healed
 	var err := _pending.write()
 	if err != OK:
 		push_warning("Nie udało się zapisać wyniku ataku: %s" % error_string(err))
@@ -2568,7 +2582,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	if error.is_empty() and status == AttackFinish.VERIFYING:
 		# #417 (ADR 0023): wynik czeka na weryfikację; okno pokazuje łup z telefonu jako oczekujący, a złoto
 		# generałów i potwierdzenie przyjdą z wyniku serwera (_on_verify_finished)
-		_verify.add(body, false, -1, _finish_fallen, _now_unix())
+		_verify.add(body, false, -1, _finish_fallen, _now_unix(), _finish_healed)
 		_keep_verify()
 		got = PveReport.shown_loot(r.loot, true)
 		note = VerifyWait.PENDING_NOTE
@@ -2734,7 +2748,7 @@ func _verify_confirmed(e: VerifyWait.Entry, finish: Dictionary, corrected: bool)
 		hud.message = ""
 		hud.overlay = true
 		SoundFx.notify()
-		result_panel.show_result(server, loot.duplicate(), e.fallen, VerifyWait.CORRECTED_NOTE)
+		result_panel.show_result(server, loot.duplicate(), e.fallen, VerifyWait.CORRECTED_NOTE, "", e.healed)
 	else:
 		hud.message = VerifyWait.CORRECTED_NOTE if corrected else message
 	_save()
@@ -2881,6 +2895,8 @@ func _on_loot_applied(delta: Array[int]) -> void:
 		text = SHOP_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
 	elif _mail_reward_due and text.begins_with(LOOT_PREFIX):
 		text = MAIL_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
+	elif _tax_reward_due and text.begins_with(LOOT_PREFIX):
+		text = TaxNet.CLAIMED_PREFIX + text.substr(LOOT_PREFIX.length())
 	elif _ad_reward_due and text.begins_with(LOOT_PREFIX):
 		text = AD_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
 	elif _general_paid_due and text.begins_with(LOSS_PREFIX):
@@ -2890,6 +2906,7 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	_ad_reward_due = false
 	_mail_reward_due = false
 	_general_paid_due = false
+	_tax_reward_due = false
 	if not text.is_empty():
 		hud.message = text
 	_save()
@@ -3817,6 +3834,36 @@ func _on_mail_claim(message_id: int) -> void:
 		mail_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
 
+## Stan skrzyni Poborcy z serwera (#372): skrzynia obok portretu od 1 zł; bez sieci zostaje ostatni znany stan.
+func _on_tax_loaded(status: TaxNet.Status, ok: bool) -> void:
+	if not ok:
+		return
+	_tax = status
+	_tax_known = true
+	hud.tax_gold = status.gold if status != null else 0
+	if _selected_id != 0:
+		_refresh_card()
+
+
+## Skrzynia przy portrecie (#372): złoto daje dopiero serwer (`tax_claim`).
+func _on_tax_pressed() -> void:
+	if net == null or not net.claim_tax():
+		hud.message = TaxNet.error_text("network")
+
+
+## Odpowiedź `tax_claim`: złoto przychodzi z najbliższym zapisem zamku (loot_applied), więc zapis idzie od razu.
+func _on_tax_claimed(claim: Dictionary, error: String) -> void:
+	if not error.is_empty():
+		hud.message = TaxNet.error_text(error)
+		return
+	_tick()
+	hud.tax_gold = 0
+	_tax_reward_due = true
+	_save()
+	if net != null:
+		net.flush()
+
+
 ## Odpowiedź `mail_claim`: nagroda przychodzi z najbliższym zapisem zamku (loot_applied), więc zapis idzie od razu.
 func _on_mail_claimed(claim: Dictionary, error: String) -> void:
 	if not error.is_empty():
@@ -4071,9 +4118,13 @@ func _refresh_card() -> void:
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
 	var length := grid.segment_ids(_selected_id).size()
 	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length)
-	hud.card_output = card_output(kind, level, research)
+	hud.card_output = card_output(kind, level, research, grid.age())
 	if hud.card_seal and not pending:
 		hud.card_info = seal_card_info(seal_check, _now_ms())
+		hud.card_info_missing = PackedStringArray()
+	elif kind == BuildingTypes.Kind.TAX_COLLECTOR and level >= 1 and not pending:
+		# skrzynia Poborcy (#372): stan z serwera, odbiór przy portrecie władcy
+		hud.card_info = TaxNet.card_info(_tax, TaxCollector.rate(grid.age()), Time.get_ticks_msec(), _tax_known)
 		hud.card_info_missing = PackedStringArray()
 	elif kind == BuildingTypes.Kind.SCOUT_HOUSE and level >= 1 and not pending:
 		# raport zwiadu jest w budynku (#28): misja w drodze albo ostatni raport
@@ -4090,10 +4141,14 @@ func _refresh_card() -> void:
 
 
 ## Co budynek daje na swoim poziomie `level` (#673), do rzędu „Daje:” karty: surowiec na godzinę (z bonusem
-## badań) z ikoną surowca albo towary wytwórcy z ikonami. Przed ukończeniem (poziom 0) nic.
-static func card_output(kind: int, level: int, research: Research = null) -> Array:
+## badań) z ikoną surowca albo towary wytwórcy z ikonami, a Poborca podatkowy (#372) złoto na dobę w epoce zamku
+## `age`. Przed ukończeniem (poziom 0) nic.
+static func card_output(kind: int, level: int, research: Research = null, age: int = 0) -> Array:
 	var out: Array = []
 	if level < 1:
+		return out
+	if kind == BuildingTypes.Kind.TAX_COLLECTOR:
+		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+%d/24 h" % TaxCollector.rate(age)])
 		return out
 	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
 		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]

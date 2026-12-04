@@ -94,6 +94,10 @@ signal google_switched
 signal mail_loaded(messages: Array[MailNet.Message], ok: bool)
 ## Odbiór nagrody z poczty (#411): MailNet.parse_claim albo kod błędu (`error`, pusty przy sukcesie).
 signal mail_claimed(claim: Dictionary, error: String)
+## Skrzynia Poborcy podatkowego (#372): stan z serwera (null: zamek bez Poborcy) albo `ok` = false (brak sieci, błąd).
+signal tax_loaded(status: TaxNet.Status, ok: bool)
+## Odbiór skrzyni Poborcy (#372): TaxNet.parse_claim albo kod błędu (`error`, pusty przy sukcesie).
+signal tax_claimed(claim: Dictionary, error: String)
 ## Konta nie ma już na serwerze (#501, ADR 0034): sesja i stan synchronizacji są skasowane, a stary zamek
 ## nie idzie już na serwer. Gra kasuje zapis i profil i zaczyna od zera na nowym koncie gościa.
 signal account_lost
@@ -118,6 +122,8 @@ enum ShopCall { NONE, CATALOG, CLAIM }
 enum AdCall { NONE, CATALOG, START, POLL, BOOSTS }
 ## Żądanie poczty w toku (#411).
 enum MailCall { NONE, INBOX, CLAIM, READ }
+## Żądanie skrzyni Poborcy w toku (#372).
+enum TaxCall { NONE, STATUS, CLAIM }
 ## Żądanie logowania Google w toku (#292): powiązanie, logowanie innym kontem, wylogowanie odrzuconego.
 enum GoogleCall { NONE, LINK, SIGN_IN, LOGOUT }
 
@@ -191,6 +197,11 @@ var _mail_read_queue: Array[int] = []
 var _mail_next_ticks := 0
 ## Po błędzie sieci odczyt idzie ponownie najwcześniej o tej chwili (bez ponawiania co klatkę).
 var _mail_read_after := 0
+## Skrzynia Poborcy podatkowego (#372) idzie osobnym połączeniem, naraz jedno żądanie.
+var _tax: HTTPRequest
+var _tax_call: int = TaxCall.NONE
+## Najwcześniejsze następne pobranie stanu skrzyni (Time.get_ticks_msec): po połączeniu od razu, potem co REFRESH_S.
+var _tax_next_ticks := 0
 ## Reset zamku (#560) idzie osobnym połączeniem, naraz jedno żądanie. Na jego czas synchronizacja zamku stoi.
 var _reset: HTTPRequest
 var _reset_pending := false
@@ -274,6 +285,8 @@ var fake_transport := false
 var sent_requests: Array[Dictionary] = []
 ## Testy: żądania poczty (#411) poza `sent_requests`, bo skrzynka pobiera się sama po połączeniu.
 var mail_requests: Array[Dictionary] = []
+## Testy: żądania skrzyni Poborcy (#372) poza `sent_requests`, bo stan pobiera się sam po połączeniu.
+var tax_requests: Array[Dictionary] = []
 ## Testy: pobrania flag (#280) poza `sent_requests`, żeby nie mieszały się z kolejnością synchronizacji.
 var flag_requests := 0
 ## Testy: pobrania wieści (#761) poza `sent_requests`.
@@ -345,6 +358,10 @@ func _ready() -> void:
 	_mail.timeout = TIMEOUT_S
 	add_child(_mail)
 	_mail.request_completed.connect(_on_mail_completed)
+	_tax = HTTPRequest.new()
+	_tax.timeout = TIMEOUT_S
+	add_child(_tax)
+	_tax.request_completed.connect(_on_tax_completed)
 	_reset = HTTPRequest.new()
 	_reset.timeout = TIMEOUT_S
 	add_child(_reset)
@@ -394,6 +411,8 @@ func _process(delta: float) -> void:
 			_mail_send(MailCall.READ, MailNet.READ_PATH, MailNet.read_request(_mail_read_queue[0]))
 		elif ticks >= _mail_next_ticks:
 			load_mail()
+	if state == State.ONLINE and _tax_call == TaxCall.NONE and ticks >= _tax_next_ticks:
+		load_tax()
 	if _push_wait > 0.0:
 		_push_wait -= delta
 		if _push_wait <= 0.0:
@@ -1092,6 +1111,66 @@ func _mail_send(call: int, path: String, body: Dictionary) -> bool:
 func _on_mail_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_mail(_mail_call, result, code, body.get_string_from_utf8())
+
+
+## Stan skrzyni Poborcy (#372, `public.tax_status`); odpowiedź w `tax_loaded`. False: brak sieci albo inne
+## żądanie skrzyni jeszcze trwa.
+func load_tax() -> bool:
+	var ok := _tax_send(TaxCall.STATUS, TaxNet.STATUS_PATH)
+	if ok:
+		_tax_next_ticks = Time.get_ticks_msec() + RETRY_S[3] * 1000
+	return ok
+
+
+## Stan skrzyni przy następnej klatce (powrót do aplikacji, ukończony Poborca).
+func refresh_tax() -> void:
+	_tax_next_ticks = 0
+
+
+## Odbiór skrzyni Poborcy (#372, Edge Function `tax_claim`); odpowiedź w `tax_claimed`. False: brak sieci albo
+## inne żądanie skrzyni jeszcze trwa.
+func claim_tax() -> bool:
+	return _tax_send(TaxCall.CLAIM, TaxNet.CLAIM_PATH)
+
+
+## Obsługa odpowiedzi skrzyni (bez sieci, wołana też z testów). Po odbiorze stan pobiera się od nowa.
+func handle_tax(call: int, result: int, code: int, body: String) -> void:
+	_tax_call = TaxCall.NONE
+	match call:
+		TaxCall.STATUS:
+			if outcome_of(result, code) != Outcome.OK:
+				tax_loaded.emit(null, false)
+				return
+			_tax_next_ticks = Time.get_ticks_msec() + TaxNet.REFRESH_S * 1000
+			tax_loaded.emit(TaxNet.parse_status(SupabaseConfig.parse_json(body), Time.get_ticks_msec()), true)
+		TaxCall.CLAIM:
+			var error := edge_error(result, code, body)
+			var claim := TaxNet.parse_claim(SupabaseConfig.parse_json(body)) if error.is_empty() else {}
+			if error.is_empty() and claim.is_empty():
+				error = REJECTED_ERROR
+			_tax_next_ticks = 0
+			tax_claimed.emit(claim, error)
+
+
+func _tax_send(call: int, path: String) -> bool:
+	if _tax_call != TaxCall.NONE or not is_online() or user_id().is_empty():
+		return false
+	_tax_call = call
+	if fake_transport:
+		tax_requests.append({"call": call, "path": path})
+		return true
+	if _tax == null:
+		_tax_call = TaxCall.NONE
+		return false
+	var err := _tax.request(config.url + path, rest_headers(), HTTPClient.METHOD_POST, "{}")
+	if err != OK:
+		handle_tax(call, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_tax_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_tax(_tax_call, result, code, body.get_string_from_utf8())
 
 
 ## Czy treść albo funkcja `key` ma być teraz widoczna (#280): flaga z serwera lub cache, inaczej stan domyślny

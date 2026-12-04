@@ -96,6 +96,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0087-konnica-na-machiny\|0087]] | Konnica na machiny po obu stronach (manewr i zadanie, A64 i O30) | przyjęty | #692 |
 | [[ADR/0088-minimalny-zasieg-artylerii\|0088]] | Minimalny zasięg artylerii: pierścień min–max dla machin i działa w baszcie | przyjęty | #751 |
 | [[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|0089]] | Warsztat oblężniczy szkoli machiny bez prochu | przyjęty | #662 |
+| [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni\|0090]] | Poborca podatkowy: złoto ze skrzyni wypłaca serwer | przyjęty | #372 |
 | [[ADR/0093-generalowie-epoki-iii-i-zwalnianie-generala\|0093]] | Generałowie epoki III, zwalnianie generała i rezerwa kupionych | przyjęty | #40, #788 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396).

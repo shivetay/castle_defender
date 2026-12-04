@@ -55,9 +55,10 @@ więcej poległych, niż telefon trzyma w `held`, i różnica zniknęłaby z odd
 - Gdy badanie U2 skończy się w trakcie bitwy, telefon (badania z końca bitwy) i serwer (badania ze startu) mogą
   się różnić o rannych z jednej bitwy; rozliczenie `army_applied` wyrównuje to do wersji serwera albo zostawia
   graczowi mniej wojska, nigdy więcej.
-- Obrona przed falą nie ma okna wyniku, a linia komunikatu jest pełna, więc ranni po fali nie mają osobnego napisu
-  (polegli w komunikacie są już po leczeniu). Wynik ataku na gracza wznowiony z pliku po zamknięciu gry pokazuje
-  poległych bez linii o rannych.
+- Obrona przed falą nie ma okna wyniku, a pełne „ranni: N” nie mieści się w pasku obok nagrody, więc ranni po fali
+  stoją przy poległych jako dopisek „(+N)” (`Hud.fallen_text`, grillowanie #108, runda 2). Wynik ataku wznowiony
+  z pliku (`PendingFinish`) i okno poprawionego wyniku po weryfikacji (`VerifyWait`) pamiętają liczbę rannych
+  w lokalnym polu `healed` (stary plik bez pola: 0), więc też pokazują linię „Ranni wrócili: N”.
 - Dalej: U7 Szpital (30%), U11 i G17 z #108 w osobnych ticketach, z wpisem w obu tabelach.
 
 ## Dotknięte notatki
