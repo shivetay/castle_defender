@@ -142,7 +142,8 @@ const SHIELD_WALL_PERCENT := 60
 ## Jednostki ze ścianą tarcz: Tarczownik i jego następca Pawężnik z pawężą (#466, ADR 0038).
 const SHIELD_WALL_UNITS: Array[int] = [UnitTypes.Unit.SHIELDBEARER, UnitTypes.Unit.PAVISIER]
 ## Wolne przeładowanie (#467, ADR 0041): te jednostki uderzają co SLOW_RELOAD_PERCENT% ATTACK_COOLDOWN_TICKS.
-const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN]
+## Hakownik też (#622, ADR 0072).
+const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.ARQUEBUSIER]
 const SLOW_RELOAD_PERCENT := 200
 ## Strzelcy obrońcy, którzy strzelają strzałami ze zbrojowni: bez strzał przeładowują 2× dłużej (#504).
 const ARROW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_ARCHER]
@@ -152,6 +153,8 @@ const BOLT_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN]
 const GAMBESON_MELEE_PERCENT := 75
 ## Kopijnik: szarża, ×2 obrażeń w pierwszym uderzeniu.
 const CHARGE_PERCENT := 200
+## Na tych jednostkach szarża się łamie (#622, ADR 0072): pierwsze uderzenie bez CHARGE_PERCENT, a szarża przepada.
+const CHARGE_STOPPERS: Array[int] = [UnitTypes.Unit.PIKEMAN]
 ## Wojownik z toporem: ×1,5 obrażeń przeciw drewnu (budynki poza wałem ziemnym).
 const AXE_VS_WOOD_PERCENT := 150
 ## Technologie w bitwie (#12, notatka Drzewko technologiczne): A1 Hartowane topory (wojownik z toporem

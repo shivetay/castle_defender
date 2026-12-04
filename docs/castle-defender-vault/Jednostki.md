@@ -41,8 +41,8 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hakownik | strzelcy | 45 | 24 | 5 | 2 | pierwsza broń palna, wolny | A55 (Rusznikarstwo, wymaga A12) | Strzelnica |
-| Pikinier | piechota | 90 | 12 | 2 | 2 | zatrzymuje szarże konnicy | A24 | Dom drużyny |
+| Hakownik | strzelcy | 45 | 24 | 5 | 2 | pierwsza broń palna, przeładowuje 2 s; następca Kusznika, który zostaje do szkolenia ([[ADR/0072-pikinier-i-hakownik-ewolucje-epoki-iv|ADR 0072]]) | A55 (Rusznikarstwo, wymaga A12) | Strzelnica |
+| Pikinier | piechota | 90 | 12 | 2 | 2 | zatrzymuje szarże konnicy (×2 przeciw konnicy, szarża na nim bez ×2); następca Halabardnika, który zostaje do szkolenia ([[ADR/0072-pikinier-i-hakownik-ewolucje-epoki-iv|ADR 0072]]) | A24 | Dom drużyny |
 
 ## Epoka V — Fortyfikacja bastionowa (1550–1700)
 
