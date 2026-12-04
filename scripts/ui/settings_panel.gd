@@ -6,7 +6,8 @@ extends Node2D
 ## powiadomienia (#30: przełączniki Ataki i Koniec budowy na osobnym ekranie), konto Google (#292: logowanie
 ## i pytanie, gdy na koncie Google jest inny zamek; bez wylogowania; tam też przełącznik raportów błędów, #500,
 ## i „Zgłoś błąd”, #452: formularz z kategorią i opisem wpisywanym klawiaturą systemową jak w onboardingu),
-## Zacznij od nowa z potwierdzeniem, link do Discorda (#360) i wersja gry. Gra działa offline z zapisem lokalnym. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
+## Zacznij od nowa z potwierdzeniem, link do Discorda (#360), zgody na reklamy (#33: formularz Google UMP, jak obiecuje
+## polityka prywatności) i wersja gry. Gra działa offline z zapisem lokalnym. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal closed
 signal new_game_requested
@@ -24,11 +25,13 @@ signal error_reports_changed(on: bool)
 signal bug_report_submitted(description: String, category: String)
 ## Odpowiedź na pytanie „Na tym koncie Google jest inny zamek. Wczytać go?” (#292).
 signal account_switch_answered(yes: bool)
+## Gracz chce zmienić zgody na reklamy (#33, ADR 0074): formularz Google UMP z wtyczki reklam.
+signal ad_privacy_requested
 
 enum Screen { SETTINGS, CONFIRM, CONFIRM_TUTORIAL, NOTIFY, ACCOUNT, CONFIRM_ACCOUNT, BUG_REPORT }
 enum Target { NONE = -1, LANGUAGE, SOUND, NEW_GAME, CLOSE, CONFIRM_YES, CONFIRM_NO, TUTORIAL, DISCORD,
 	NOTIFY, PUSH_ATTACKS, PUSH_BUILD, NOTIFY_BACK, ACCOUNT, GOOGLE_SIGN_IN, ACCOUNT_BACK, ERROR_REPORTS,
-	BUG_REPORT, BUG_CATEGORY, BUG_FIELD, BUG_SEND, BUG_BACK }
+	BUG_REPORT, BUG_CATEGORY, BUG_FIELD, BUG_SEND, BUG_BACK, AD_PRIVACY }
 
 const TITLE := "Ustawienia"
 ## Okienko w ramce epoki (#673) jak InfoPopup: tytuł ekranu na wstędze, przyciski 120×16 z ikoną 12×12 w dwóch
@@ -72,9 +75,13 @@ const TUTORIAL_OFF := "Samouczek: wył."
 const TUTORIAL_YES := "Tak, wyłącz"
 const SOUND_ON := "Dźwięk: wł."
 const SOUND_OFF := "Dźwięk: wył."
+## Zgody na reklamy (#33): bez wtyczki reklam (komputer, eksport bez reklam) tylko podpowiedź.
+const AD_PRIVACY := "Zgody na reklamy"
+const AD_PRIVACY_UNAVAILABLE := "Reklamy działają w grze na Androidzie"
 const LABELS := {
 	Target.NEW_GAME: "Zacznij od nowa",
 	Target.DISCORD: CommunityLink.LABEL,
+	Target.AD_PRIVACY: AD_PRIVACY,
 	Target.CLOSE: "Zamknij",
 	Target.CONFIRM_YES: "Tak, od nowa",
 	Target.CONFIRM_NO: "Nie",
@@ -149,6 +156,8 @@ var push_available := false
 var account_linked := false
 ## Czy na urządzeniu działa logowanie Google (GoogleSignIn.is_available); ustawia go main.gd.
 var google_available := false
+## Czy telefon ma wtyczkę reklam (RewardedAds.available) i może pokazać formularz zgód; ustawia go main.gd.
+var ad_privacy_available := false
 ## Czy gra wysyła raporty błędów (#500); ustawia go main.gd z profilu.
 var error_reports := true
 ## Logowanie Google trwa (od dotknięcia do odpowiedzi): drugi raz nie pytamy.
@@ -345,7 +354,7 @@ static func targets(s: int) -> Array[int]:
 	if s == Screen.BUG_REPORT:
 		return [Target.BUG_CATEGORY, Target.BUG_FIELD, Target.BUG_SEND, Target.BUG_BACK] as Array[int]
 	return [Target.LANGUAGE, Target.SOUND, Target.TUTORIAL, Target.NOTIFY, Target.ACCOUNT, Target.DISCORD,
-			Target.NEW_GAME, Target.CLOSE] as Array[int]
+			Target.AD_PRIVACY, Target.NEW_GAME, Target.CLOSE] as Array[int]
 
 
 static func is_confirm(s: int) -> bool:
@@ -358,7 +367,7 @@ static func parent_screen(s: int) -> int:
 
 
 ## Miejsce przycisku `t` w siatce ekranu `s`: (kolumna, rząd). Główny ekran ma dwie kolumny; Zacznij od nowa
-## stoi osobno na dole drugiej. Pozostałe ekrany mają jedną kolumnę.
+## stoi na dole drugiej, pod Zgodami na reklamy. Pozostałe ekrany mają jedną kolumnę.
 static func slot(s: int, t: int) -> Vector2i:
 	if s == Screen.SETTINGS:
 		match t:
@@ -368,6 +377,7 @@ static func slot(s: int, t: int) -> Vector2i:
 			Target.NOTIFY: return Vector2i(0, 3)
 			Target.ACCOUNT: return Vector2i(1, 0)
 			Target.DISCORD: return Vector2i(1, 1)
+			Target.AD_PRIVACY: return Vector2i(1, 2)
 			Target.NEW_GAME: return Vector2i(1, 3)
 	var rows := targets(s).filter(func(x: int) -> bool: return not CORNER_TARGETS.has(x))
 	return Vector2i(0, rows.find(t))
@@ -580,6 +590,11 @@ func activate(t: int) -> void:
 			sound_changed.emit(sound_on)
 		Target.DISCORD:
 			hint = CommunityLink.open_discord()
+		Target.AD_PRIVACY:
+			if ad_privacy_available:
+				ad_privacy_requested.emit()
+			else:
+				hint = AD_PRIVACY_UNAVAILABLE
 		Target.NEW_GAME:
 			screen = Screen.CONFIRM
 			hint = RESET_WARNING

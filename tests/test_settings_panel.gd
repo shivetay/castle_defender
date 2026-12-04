@@ -11,7 +11,7 @@ const C := preload("res://scripts/net/supabase_client.gd")
 
 
 func test_buttons_and_targets() -> bool:
-	assert_eq(SettingsPanel.targets(S.SETTINGS), [T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.ACCOUNT, T.DISCORD, T.NEW_GAME, T.CLOSE] as Array[int], "ustawienia")
+	assert_eq(SettingsPanel.targets(S.SETTINGS), [T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.ACCOUNT, T.DISCORD, T.AD_PRIVACY, T.NEW_GAME, T.CLOSE] as Array[int], "ustawienia")
 	assert_eq(SettingsPanel.targets(S.CONFIRM), [T.CONFIRM_YES, T.CONFIRM_NO] as Array[int], "potwierdzenie")
 	var first := SettingsPanel.button_rects(VIEW, S.SETTINGS)[0].get_center()
 	assert_eq(SettingsPanel.target_at(first, VIEW, S.SETTINGS), T.LANGUAGE, "na górze język")
@@ -123,7 +123,7 @@ func test_layout_fits_the_screen() -> bool:
 			CommunityLink.OPENING, CommunityLink.FAILED, SettingsPanel.NOTIFY_TITLE.to_upper(),
 			SettingsPanel.PUSH_UNAVAILABLE, SettingsPanel.ACCOUNT_TITLE.to_upper(), SettingsPanel.ACCOUNT_SWITCH_TEXT,
 			SettingsPanel.ACCOUNT_SWITCH_WARNING, SettingsPanel.ACCOUNT_GUEST, SettingsPanel.ACCOUNT_LINKED,
-			SettingsPanel.GOOGLE_UNAVAILABLE, SettingsPanel.GOOGLE_WAIT, SettingsPanel.footer_text(C.State.CONNECTING)]:
+			SettingsPanel.GOOGLE_UNAVAILABLE, SettingsPanel.GOOGLE_WAIT, SettingsPanel.AD_PRIVACY_UNAVAILABLE, SettingsPanel.footer_text(C.State.CONNECTING)]:
 		assert_true(PixelFont.text_width(t) <= SettingsPanel.WIDTH - 2 * PixelUi.PANEL_BORDER - 4, "„%s” mieści się w okienku" % t)
 	for t: String in [SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.ACCOUNT_SWITCH_TEXT,
 			SettingsPanel.ACCOUNT_SWITCH_WARNING, SettingsPanel.RESET_WARNING, SettingsPanel.RESET_WAIT, SettingsPanel.RESET_OFFLINE,
@@ -290,5 +290,25 @@ func test_settings_icons_and_flags() -> bool:
 	m.activate(T.SOUND)
 	assert_eq(m.icon_of(T.SOUND), PixelIcons.SETTINGS_SOUND_OFF, "dźwięk wył.: róg z krzyżykiem")
 	assert_eq(m.toggle_state(T.SOUND), 0, "lampka zgaszona")
+	m.free()
+	return true
+
+
+## Zgody na reklamy (#33): z wtyczką sygnał do gry (formularz Google UMP), bez niej podpowiedź; miejsce nad
+## Zacznij od nowa w drugiej kolumnie.
+func test_ad_privacy_button() -> bool:
+	var m := SettingsPanel.new()
+	var asks: Array[int] = []
+	m.ad_privacy_requested.connect(func() -> void: asks.append(1))
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.AD_PRIVACY), Vector2i(1, 2), "nad Zacznij od nowa")
+	assert_eq(m.button_name(T.AD_PRIVACY), SettingsPanel.AD_PRIVACY, "nazwa")
+	m.activate(T.AD_PRIVACY)
+	assert_eq(asks.size(), 0, "bez wtyczki bez formularza")
+	assert_eq(m.hint, SettingsPanel.AD_PRIVACY_UNAVAILABLE, "podpowiedź bez wtyczki")
+	m.ad_privacy_available = true
+	m.activate(T.AD_PRIVACY)
+	assert_eq(asks.size(), 1, "z wtyczką formularz")
+	assert_eq(m.hint, "", "bez podpowiedzi")
+	assert_eq(m.screen, S.SETTINGS, "zostaje na głównym ekranie")
 	m.free()
 	return true

@@ -3635,8 +3635,16 @@ func _add_rewarded() -> void:
 	add_child(rewarded)
 	rewarded.setup(net)
 	rewarded.finished.connect(_on_ad_finished)
+	settings_panel.ad_privacy_available = rewarded.available()
+	settings_panel.ad_privacy_requested.connect(_on_ad_privacy_requested)
 	net.ads_loaded.connect(_on_ads_loaded)
 	net.boosts_loaded.connect(_on_boosts_loaded)
+
+
+## Zgody na reklamy z Ustawień: formularz Google UMP (wtyczka); w trakcie reklamy tylko komunikat.
+func _on_ad_privacy_requested() -> void:
+	if not rewarded.show_privacy_options():
+		hud.message = "Poczekaj na koniec reklamy"
 
 
 ## Czy gra pokazuje reklamy: flaga `ads` z panelu admina i wtyczka z eksportu (telefon z Androidem).
