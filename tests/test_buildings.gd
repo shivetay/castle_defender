@@ -517,7 +517,9 @@ func _lit(img: Image, ramp: Array[Color]) -> int:
 
 
 func test_manor_is_not_on_toolbar() -> bool:
-	assert_eq(BuildingTypes.buildable_count(), BuildingTypes.count() - 4, "pasek bez Dworu, donżonu, Strażnicy i Targu")
+	assert_eq(BuildingTypes.buildable_count(), BuildingTypes.count() - 5,
+			"pasek bez Dworu, donżonu, Strażnicy, Targu i Tablicy")
+	assert_true(not BuildingTypes.BUILD_BAR.has(BuildingTypes.Kind.NOTICE_BOARD), "Tablicy nie ma na pasku (#707)")
 	assert_true(not BuildingTypes.BUILD_BAR.has(BuildingTypes.Kind.MARKET), "Targu nie ma na pasku (#408)")
 	assert_eq(BuildingTypes.Kind.MARKET, 33, "Targ na końcu rodzajów (stare zapisy bez zmian)")
 	assert_true(not BuildingTypes.BUILD_BAR.has(BuildingTypes.Kind.KEEP), "donżonu nie ma na pasku")

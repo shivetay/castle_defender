@@ -79,6 +79,8 @@ signal ad_polled(result: Dictionary, ok: bool)
 signal boosts_loaded(boosts: Array[PackedInt64Array], ok: bool)
 ## Flagi z panelu admina (#280) przyszły z serwera (`ok`) albo pobranie się nie udało (zostają stare).
 signal flags_loaded(ok: bool)
+## Wieści na Tablicy z serwera (#761): ok false przy błędzie; lista w `news` zostaje wtedy bez zmian.
+signal news_loaded(ok: bool)
 ## Logowanie kontem Google (#292) skończyło się wynikiem `result` (GoogleAuth.Result): LINKED, gdy gość
 ## jest już powiązany z Google (to samo konto), albo błąd. Konto i połączenie z serwerem się nie zmieniają.
 signal google_done(result: int)
@@ -207,6 +209,13 @@ var _flags_http: HTTPRequest
 var _flags_pending := false
 ## Najwcześniejsza następna próba pobrania flag (Time.get_ticks_msec), żeby błąd nie ponawiał co klatkę.
 var _flags_next_ticks := 0
+## Wieści na Tablicy (#761, ADR 0086): kopia z pliku (albo wpis z kodu), potem serwer po połączeniu i co REFRESH_S.
+var news: Array[NewsBoard.Entry] = []
+var news_path := NewsBoard.CACHE_PATH
+var _news_http: HTTPRequest
+var _news_pending := false
+## Najwcześniejsze następne pobranie wieści (Time.get_ticks_msec): po sukcesie REFRESH_S, po błędzie RETRY_S[3].
+var _news_next_ticks := 0
 var _push_pending := false
 ## Raporty błędów z gry (#500, ADR 0048): kolejka w loggerze (ustawia go main.gd), paczka idzie osobnym połączeniem
 ## najwyżej co ErrorReports.SEND_INTERVAL_S i od razu przy `flush()`. Naraz jedna paczka.
@@ -267,6 +276,8 @@ var sent_requests: Array[Dictionary] = []
 var mail_requests: Array[Dictionary] = []
 ## Testy: pobrania flag (#280) poza `sent_requests`, żeby nie mieszały się z kolejnością synchronizacji.
 var flag_requests := 0
+## Testy: pobrania wieści (#761) poza `sent_requests`.
+var news_requests := 0
 var _sent_save_version := 0
 var _sent_data: Dictionary = {}
 var _sent_defense: Dictionary = {}
@@ -286,6 +297,7 @@ func _ready() -> void:
 		config = SupabaseConfig.load_from()
 	sync_state = CastleSync.SyncState.load_from(sync_path)
 	flags = FeatureFlags.load_from(flags_path)
+	news = NewsBoard.cached_or_default(news_path)
 	if not config.is_ready():
 		_set_state(State.DISABLED)
 		return
@@ -353,6 +365,10 @@ func _ready() -> void:
 	_flags_http.timeout = TIMEOUT_S
 	add_child(_flags_http)
 	_flags_http.request_completed.connect(_on_flags_completed)
+	_news_http = HTTPRequest.new()
+	_news_http.timeout = TIMEOUT_S
+	add_child(_news_http)
+	_news_http.request_completed.connect(_on_news_completed)
 	_errors_http = HTTPRequest.new()
 	_errors_http.timeout = TIMEOUT_S
 	add_child(_errors_http)
@@ -369,6 +385,8 @@ func _process(delta: float) -> void:
 	var ticks := Time.get_ticks_msec()
 	if state == State.ONLINE and not _flags_pending and ticks >= _flags_next_ticks and flags.refresh_due(ticks):
 		load_flags()
+	if state == State.ONLINE and not _news_pending and ticks >= _news_next_ticks:
+		load_news()
 	if ticks >= _errors_next_ticks:
 		send_errors()
 	if state == State.ONLINE and _mail_call == MailCall.NONE:
@@ -1116,6 +1134,45 @@ func handle_flags(result: int, code: int, headers: PackedStringArray, body: Stri
 func _on_flags_completed(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_flags(result, code, headers, body.get_string_from_utf8())
+
+
+## Pobiera wieści z `public.news` (#761); wynik w `news_loaded`. False: brak sieci albo pobranie już trwa.
+func load_news() -> bool:
+	if _news_pending or not is_online() or user_id().is_empty():
+		return false
+	_news_pending = true
+	_news_next_ticks = Time.get_ticks_msec() + RETRY_S[3] * 1000
+	if fake_transport:
+		news_requests += 1
+		return true
+	if _news_http == null:
+		_news_pending = false
+		return false
+	var err := _news_http.request(config.url + NewsBoard.LIST_PATH, rest_headers(), HTTPClient.METHOD_GET)
+	if err != OK:
+		handle_news(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+## Obsługa odpowiedzi z wieściami (bez sieci, wołana też z testów): lista do `news` i do kopii w pliku, następne
+## pobranie za REFRESH_S. Przy błędzie lista zostaje, a ponowna próba idzie po RETRY_S[3]. Treści nie logujemy.
+func handle_news(result: int, code: int, body: String) -> void:
+	_news_pending = false
+	var rows: Variant = SupabaseConfig.parse_json(body) if outcome_of(result, code) == Outcome.OK else null
+	if not rows is Array:
+		news_loaded.emit(false)
+		return
+	news = NewsBoard.parse(rows)
+	_news_next_ticks = Time.get_ticks_msec() + NewsBoard.REFRESH_S * 1000
+	var err := NewsBoard.save_cache(news_path, news)
+	if err != OK:
+		push_warning("Nie udało się zapisać kopii wieści: %s" % error_string(err))
+	news_loaded.emit(true)
+
+
+func _on_news_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_news(result, code, body.get_string_from_utf8())
 
 
 ## Wysyła paczkę raportów błędów (#500, Edge Function `client_errors`); odpowiedź w `handle_errors`. False: brak

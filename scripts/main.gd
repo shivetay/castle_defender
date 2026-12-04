@@ -45,6 +45,8 @@ const NO_ATTACKERS := "Zwiad nie atakuje: wyszkol wojsko"
 const NO_DEFENDERS := "Zwiad i machiny nie bronią: wyszkol wojsko"
 ## Stary zapis bez wolnego 4×4 na Targ (#408): Targ stanie sam, gdy miejsce się zwolni (_ensure_market).
 const MARKET_NO_ROOM := "Zrób miejsce 4×4 na Targ"
+## Tak samo Tablica (#707): staje sama, gdy zwolni się 2×2 przy Dworze (_ensure_notice_board).
+const NOTICE_BOARD_NO_ROOM := "Zrób miejsce 2×2 na Tablicę"
 
 ## Komunikat w trybie oglądania.
 const DEFAULT_MESSAGE := Hud.VIEW_MESSAGE
@@ -203,6 +205,9 @@ var ruler_panel: RulerPanel
 var shop_panel: ShopPanel
 ## Poczta władcy (#411) z panelu władcy; ostatnia skrzynka z serwera (do zwoju przy portrecie).
 var mail_panel: MailPanel
+## Tablica (#707, ADR 0085): Wieści; najwyższe obejrzane id z NewsBoard.PATH (herold, gdy jest nowsza).
+var news_panel: NewsPanel
+var _news_seen := 0
 var _mail: Array[MailNet.Message] = []
 var _mail_loaded := false
 var _mail_reward_due := false
@@ -349,6 +354,8 @@ func _ready() -> void:
 	# więc kratki pułapek trafiają do siatki przed szukaniem miejsca
 	defense.mark_traps(grid)
 	var market_missing := not grid.place_market()
+	# Tablica (#707): po Targu, tak samo w nowej grze i w starym zapisie
+	var board_missing := not grid.place_notice_board()
 	var keep_missing := grid.keep_id() == 0
 	_refresh_terrain()
 	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain))
@@ -379,7 +386,8 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.economy = economy
 	layer.add_child(hud)
-	hud.message = KEEP_NO_ROOM if keep_missing else (MARKET_NO_ROOM if market_missing else DEFAULT_MESSAGE)
+	hud.message = KEEP_NO_ROOM if keep_missing else (MARKET_NO_ROOM if market_missing \
+			else (NOTICE_BOARD_NO_ROOM if board_missing else DEFAULT_MESSAGE))
 	hud.build_pressed.connect(_on_build_panel_opened)
 	hud.change_pressed.connect(_on_build_panel_opened)
 	hud.build_mode_changed.connect(_on_build_mode_changed)
@@ -547,6 +555,13 @@ func _ready() -> void:
 	mail_panel.closed.connect(_on_overlay_closed)
 	mail_panel.claim_requested.connect(_on_mail_claim)
 	mail_panel.read_requested.connect(_on_mail_read)
+	news_panel = NewsPanel.new()
+	news_panel.visible = false
+	layer.add_child(news_panel)
+	news_panel.closed.connect(_on_overlay_closed)
+	news_panel.seen.connect(_on_news_seen)
+	_news_seen = NewsBoard.read_seen(NewsBoard.PATH)
+	_update_herald()
 	shop_panel = ShopPanel.new()
 	shop_panel.visible = false
 	layer.add_child(shop_panel)
@@ -620,6 +635,7 @@ func _ready() -> void:
 	net.shop_loaded.connect(shop_panel.set_groups)
 	net.shop_claimed.connect(_on_shop_claimed)
 	net.mail_loaded.connect(_on_mail_loaded)
+	net.news_loaded.connect(_on_news_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.google_done.connect(_on_google_done)
 	net.google_conflict.connect(_on_google_conflict)
@@ -708,6 +724,55 @@ func _ensure_market() -> void:
 		queue_redraw()
 	else:
 		hud.message = MARKET_NO_ROOM
+
+
+## Po zwolnieniu miejsca brakująca Tablica staje sama (#707), jak Targ.
+func _ensure_notice_board() -> void:
+	if grid.notice_board_id() != 0:
+		return
+	if grid.place_notice_board():
+		hud.message = "Tablica stanęła przy Dworze"
+		queue_redraw()
+	else:
+		hud.message = NOTICE_BOARD_NO_ROOM
+
+
+## Wieści do Tablicy (#761): z serwera, kopii albo kodu (SupabaseClient.news); bez klienta sieci wpis z kodu.
+func _news_list() -> Array[NewsBoard.Entry]:
+	return net.news if net != null and net.is_inside_tree() else NewsBoard.cached_or_default(NewsBoard.CACHE_PATH)
+
+
+## Herold przy Tablicy (#707): czyta, gdy jest wieść nowsza od obejrzanej.
+func _update_herald() -> void:
+	ambient.herald = NewsBoard.has_news(_news_list(), _news_seen)
+
+
+## Nowa lista wieści z serwera (#761): herold staje od razu, gdy przyszła nowsza wieść; otwarty panel się odświeża.
+func _on_news_loaded(ok: bool) -> void:
+	if not ok:
+		return
+	_update_herald()
+	if news_panel.visible and news_panel.open_id == 0:
+		news_panel.open(_news_list())
+
+
+## Dotknięcie Tablicy (#707): od razu Wieści, bez karty budynku.
+func _open_news() -> void:
+	_deselect()
+	hud.overlay = true
+	news_panel.open(_news_list())
+	hud.message = "Wieści z Tablicy"
+
+
+## Gracz otworzył Wieści: obejrzane do `latest_id`, herold znika. Zapis to jedna liczba w NewsBoard.PATH.
+func _on_news_seen(latest_id: int) -> void:
+	if latest_id <= _news_seen:
+		return
+	_news_seen = latest_id
+	var err := NewsBoard.write_seen(NewsBoard.PATH, latest_id)
+	if err != OK:
+		push_warning("Nie udało się zapisać obejrzanych wieści: %s" % error_string(err))
+	_update_herald()
 
 
 func _process(_delta: float) -> void:
@@ -1174,6 +1239,9 @@ func _on_tapped(world_pos: Vector2) -> void:
 	var id := grid.building_at(cell)
 	if not hud.building:
 		if _try_select_gap(world_pos):
+			return
+		if id != 0 and grid.kinds[id] == BuildingTypes.Kind.NOTICE_BOARD and not queue.has_order(id):
+			_open_news()  # Tablica tylko otwiera Wieści (#707): bez karty pośrodku
 			return
 		if id != 0 and grid.kinds[id] == BuildingTypes.Kind.MARKET:
 			_on_shop_pressed()  # Targ tylko otwiera sklep (#174): bez karty pośrodku
@@ -3112,6 +3180,8 @@ func _on_queue_cancel(id: int) -> void:
 	hud.message = "Anulowano: %s, surowce wróciły" % title
 	if grid.market_id() == 0:
 		_ensure_market()
+	if grid.notice_board_id() == 0:
+		_ensure_notice_board()
 	_save()
 	queue_redraw()
 
@@ -4157,6 +4227,8 @@ func _on_middle_button() -> void:
 		hud.message = "Anulowano: %s, surowce wróciły" % title
 		if grid.market_id() == 0:
 			_ensure_market()
+		if grid.notice_board_id() == 0:
+			_ensure_notice_board()
 		_save()
 		return
 	if BuildingTypes.is_unique(grid.kinds[_selected_id]):
@@ -4174,6 +4246,8 @@ func _on_middle_button() -> void:
 	hud.message = "Rozebrano: %s" % title
 	if grid.market_id() == 0:
 		_ensure_market()
+	if grid.notice_board_id() == 0:
+		_ensure_notice_board()
 	_save()
 
 

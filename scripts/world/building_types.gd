@@ -62,6 +62,9 @@ enum Kind {
 	## Prochownia (#616, G10, ADR 0077): proch z węgla drzewnego i kamienia; kamienny wytwórca epoki IV, od poziomu 16.
 	## Zniszczona w bitwie wybucha raz (BattleConfig.POWDER_BLAST_DAMAGE w sąsiadów obu stron).
 	POWDER_HOUSE,
+	## Tablica (#707, ADR 0085): stoi od startu przy Dworze jak Targ, jedna, bez poziomów, rozbiórki i przenoszenia.
+	## Otwiera Wieści; w bitwie jest przeszkodą, nie celem (Battle).
+	NOTICE_BOARD,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -110,14 +113,15 @@ const NAMES: Array[String] = ["Wał ziemny", "Palisada", "Brama drewniana", "Wie
 		"Wieża grodowa", "Chata tropicieli", "Strażnica", "Komenda umocnień", "Magazyn",
 		"Fosa sucha", "Kopiec", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża sygnałowa", "Młyn", "Targ",
 		"Węglarz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat kuszniczy", "Fosa wodna",
-		"Pomost strzelecki", "Baszta okrągła", "Kapliczka", "Rusznikarnia", "Prochownia"]
+		"Pomost strzelecki", "Baszta okrągła", "Kapliczka", "Rusznikarnia", "Prochownia", "Tablica"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chata", "Dwór",
 		"Myśliwy", "Garbarnia", "Zbrojarz", "Drzewcarz", "Cięciwy", "Łukmistrz", "Strzały", "Rymarz", "Smolarnia",
 		"Len", "Rybak", "Stajnia", "Koszary", "Drużyna", "Strzelnica", "Donżon",
 		"Tropiciele", "Strażnica", "Komenda", "Magazyn", "Fosa", "Kopiec", "Spichlerz", "Studnia", "Kamień",
 		"Sygnałowa", "Młyn", "Targ", "Węglarz", "Kopalnia",
-		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna", "Pomost", "Okrągła", "Kapliczka", "Rusznik", "Prochownia"]
+		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna", "Pomost", "Okrągła", "Kapliczka", "Rusznik", "Prochownia",
+		"Tablica"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -127,7 +131,8 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(3, 3), Vector2i(3, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(3, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(3, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(4, 4), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
-		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2)]
+		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2),
+		Vector2i(2, 2)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
@@ -250,21 +255,22 @@ static func needs_water(kind: int) -> bool:
 
 
 ## Budynki, które zamek ma od startu, po jednym, i których nie da się rozebrać: Dwór, donżon (#120),
-## Strażnica (PvE, #177) i Targ (#408).
+## Strażnica (PvE, #177), Targ (#408) i Tablica (#707).
 static func is_unique(kind: int) -> bool:
-	return kind == Kind.MANOR or kind == Kind.KEEP or kind == Kind.WATCHTOWER or kind == Kind.MARKET
+	return kind == Kind.MANOR or kind == Kind.KEEP or kind == Kind.WATCHTOWER or kind == Kind.MARKET \
+			or kind == Kind.NOTICE_BOARD
 
 
 ## Czy budynek ma poziomy do ulepszania. Strażnica (#177) ma jeden poziom (decyzja właścicielki):
-## ulepszenie nic by w PvE nie zmieniało. Donżon (#232) i Targ (#408) też się nie ulepszają.
+## ulepszenie nic by w PvE nie zmieniało. Donżon (#232), Targ (#408) i Tablica (#707) też się nie ulepszają.
 static func has_levels(kind: int) -> bool:
-	return kind != Kind.WATCHTOWER and kind != Kind.KEEP and kind != Kind.MARKET
+	return kind != Kind.WATCHTOWER and kind != Kind.KEEP and kind != Kind.MARKET and kind != Kind.NOTICE_BOARD
 
 
 ## Czy budynek jest w bitwie tylko przeszkodą (#408): blokuje drogę, ale nie ma wytrzymałości, nie jest
-## celem i nie da się go zburzyć. Tak stoi Targ.
+## celem i nie da się go zburzyć. Tak stoją Targ i Tablica (#707).
 static func is_obstacle(kind: int) -> bool:
-	return kind == Kind.MARKET
+	return kind == Kind.MARKET or kind == Kind.NOTICE_BOARD
 
 
 ## Liczba rodzajów, które gracz stawia z panelu budowy (bez Dworu i donżonu).

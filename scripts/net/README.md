@@ -34,5 +34,9 @@ Sklep w Targu (#408, #577): `scripts/net/shop_net.gd` (katalog `shop_catalog`, o
 
 Reklamy z nagrodą (#33, ADR 0074): `scripts/net/ad_net.gd` (katalog `ad_catalog`, nonce z Edge Function `ad_reward`, odczyt własnego wiersza `ad_rewards` po nonce, okna ×2 z `castle_boosts`) i `scripts/net/rewarded_ads.gd` (przebieg zgoda UMP → wczytanie → nonce → reklama → odczyt wyniku, nad wtyczką `DunholdAds`); `SupabaseClient.load_ads` / `start_ad` / `poll_ad` / `load_boosts`. Bez górnych granic ofert: `ShopNet` niczego nie przycina.
 
+Wieści na Tablicy (#707, ADR 0085; #761, ADR 0086): `scripts/net/news_board.gd` (parser z granicami poczty, kopia listy
+w `user://news_cache.json`, pierwsze ogłoszenie w kodzie jako zapas, obejrzane id w `user://news.json`);
+`SupabaseClient.load_news` pobiera `public.news` (wpisy z panelu admina) po połączeniu i co 15 minut, sygnał `news_loaded`.
+
 Poczta władcy (#411): `scripts/net/mail_net.gd` (skrzynka `mail_inbox`, odczyt `mail_mark_read`, odbiór `mail_claim`), `SupabaseClient.load_mail` / `claim_mail` / `mark_mail_read`; skrzynka odświeża się po połączeniu i co 15 minut.
 Testy: `tests/test_feature_flags.gd`, `tests/test_error_reports.gd`, `tests/test_shop.gd`, `tests/test_shop_bundles.gd`, `tests/test_supabase_client.gd`, `test_player_castle.gd`, `test_castle_sync.gd`, `test_castle_reset.gd`, `test_attack_start.gd`, `test_attack_finish.gd`, `test_pending_finish.gd`, `test_verify_wait.gd`, `test_verify_interrupted.gd`, `test_target_search.gd`, `test_ranking_board.gd`, `test_pve_ranking.gd`, `test_replay.gd`, `test_client_version.gd`, `test_mail.gd`.
