@@ -10,8 +10,8 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_ba
 const UNITS_MIGRATION := "res://supabase/migrations/20261205100000_war_wagon.sql"
 ## Najnowsza wersja `private.consumption_max` (#534: drewno puklerza żelaznego).
 const MILL_MIGRATION := "res://supabase/migrations/20261204230000_iron_buckler.sql"
-## Najnowszy koszt budowy (`private.build_cost`, od #444 z Basztą okrągłą).
-const BUILD_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
+## Najnowszy koszt budowy (`private.build_cost`, od #662 z Warsztatem oblężniczym).
+const BUILD_MIGRATION := "res://supabase/migrations/20261206130000_siege_workshop.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 const R := EconomyConfig.Res

@@ -9,14 +9,15 @@ extends RefCounted
 
 ## NO_GOLD (#371): materiały są, ale brakuje złota na dopłatę do odcinka 2 albo 3 kratek.
 ## SLOTS_MAX i NO_GOLD_SLOT: zakup miejsca kolejki (#447) po limicie albo bez złota.
+## ONE_PER_CASTLE (#662): drugi Warsztat oblężniczy (BuildingTypes.one_per_castle).
 enum Result { OK, QUEUE_FULL, NO_RESOURCES, MAX_LEVEL, NEEDS_MANOR, ALREADY_QUEUED, NO_PLACE, NOT_FOUND, NEEDS_TECH, TRAP,
-		NO_GOLD, SLOTS_MAX, NO_GOLD_SLOT }
+		NO_GOLD, SLOTS_MAX, NO_GOLD_SLOT, ONE_PER_CASTLE }
 
 ## Komunikaty dla gracza (indeks = Result).
 const MESSAGES: Array[String] = ["", "Kolejka budowy pełna", "Brak surowców", "Najwyższy poziom",
 		"Najpierw ulepsz Dwór", "Ten budynek już czeka w kolejce", "Tu nie można budować", "Brak budynku",
 		"Najpierw zbadaj technologię", "Tu stoi pułapka", "Za mało złota na dłuższy odcinek",
-		"Kolejka ma już wszystkie miejsca", "Za mało złota na miejsce w kolejce"]
+		"Kolejka ma już wszystkie miejsca", "Za mało złota na miejsce w kolejce", "Ten budynek już stoi na zamku"]
 
 
 class Order:
@@ -132,6 +133,9 @@ func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 	blocking_trap = -1
 	if not BuildConfig.is_unlocked(kind, research):
 		return Result.NEEDS_TECH
+	# plac budowy i ruina też się liczą: serwer przyjmie najwyżej jeden taki budynek (`bad_building`)
+	if BuildingTypes.one_per_castle(kind) and grid.kinds.values().has(kind):
+		return Result.ONE_PER_CASTLE
 	# budynek epoki II (ADR 0011) albo od wybranej epoki (ADR 0064) stoi od razu na jej pierwszym poziomie,
 	# więc wymaga Dworu w tej epoce i technologii wszystkich poziomów po drodze (Kaplica: U3)
 	var level := new_level(kind, age)

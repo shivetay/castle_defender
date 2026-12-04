@@ -40,6 +40,8 @@ const ENGINEERING := -1
 ## Wiersz: [nazwa, klasa, epoka (0 = I), HP, atak, zasięg, szybkość, technologia, budynek rekrutacji
 ## (-1: budynku jeszcze nie ma), koszt w surowcach {Res: n}, koszt w towarach {Good: n}].
 ## Statystyki z notatki Jednostki; koszty w towarach z notatek, ilości surowców tymczasowe.
+## Machiny bez prochu (Taran, Kot, artyleria epok I–III, Wieża oblężnicza, Wóz bojowy) szkoli Warsztat oblężniczy
+## (#662, ADR 0088); działa zostają w Prochowni, a Kopacz, Cieśla, Drabiniarz i Górnik w Koszarach i Kuźni.
 const UNITS: Array = [
 	["Wojownik z toporem", C.LIGHT, 0, 60, 10, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.STONE_AXE: 1}],
 	["Oszczepnik", C.LIGHT, 0, 45, 8, 3, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.JAVELIN: 2}],
@@ -57,7 +59,7 @@ const UNITS: Array = [
 			{G.REFLEX_BOW: 1, G.ARROW: 20}],
 	["Kopijnik", C.FAST, 1, 140, 22, 1, 5, "A22", K.STABLE, {R.FOOD: 20},
 			{G.HORSE: 1, G.SADDLE: 1, G.LANCE: 1}],
-	["Taran", ENGINEERING, 1, 300, 40, 1, 1, "A6", K.BARRACKS, {R.WOOD: 60}, {G.WET_HIDE: 2}],
+	["Taran", ENGINEERING, 1, 300, 40, 1, 1, "A6", K.SIEGE_WORKSHOP, {R.WOOD: 60}, {G.WET_HIDE: 2}],
 	["Kopacz", ENGINEERING, 0, 40, 2, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {}],
 	# Jednostka poziomu 0 (po teście na telefonie): bez technologii i bez towarów, tylko w epoce I.
 	# Statystyki TYMCZASOWE, decyzja właściciela.
@@ -88,16 +90,16 @@ const UNITS: Array = [
 	# Kot (bez ataku) osłania machiny i kopaczy przed strzałami i smołą (BattleConfig).
 	["Cieśla", ENGINEERING, 0, 45, 3, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {}],
 	["Drabiniarz", ENGINEERING, 1, 50, 4, 1, 3, "A5", K.BARRACKS, {R.FOOD: 10, R.WOOD: 15}, {}],
-	["Kot", ENGINEERING, 1, 250, 0, 0, 1, "A6", K.BARRACKS, {R.WOOD: 50}, {G.WET_HIDE: 2}],
+	["Kot", ENGINEERING, 1, 250, 0, 0, 1, "A6", K.SIEGE_WORKSHOP, {R.WOOD: 50}, {G.WET_HIDE: 2}],
 	# Artyleria epok I–III (#105 PR (b), ADR 0046): statystyki z notatki Jednostki, koszty TYMCZASOWE. Żelazo to towar
 	# (GoodsConfig.Good.IRON), więc Mangonela i Trebusz zużywają je ze zbrojowni. Cele i przeładowanie: BattleConfig.
-	["Balista", ENGINEERING, 0, 60, 18, 8, 1, "A35", K.BARRACKS, {R.WOOD: 40}, {G.BOWSTRING: 1}],
-	["Perriera", ENGINEERING, 1, 80, 22, 8, 1, "A36", K.BARRACKS, {R.WOOD: 60}, {}],
-	["Mangonela", ENGINEERING, 2, 100, 30, 9, 1, "A9", K.FORGE, {R.WOOD: 80}, {G.IRON: 10}],
-	["Trebusz", ENGINEERING, 2, 150, 80, 12, 1, "A9", K.FORGE, {R.WOOD: 120}, {G.IRON: 20}],
+	["Balista", ENGINEERING, 0, 60, 18, 8, 1, "A35", K.SIEGE_WORKSHOP, {R.WOOD: 40}, {G.BOWSTRING: 1}],
+	["Perriera", ENGINEERING, 1, 80, 22, 8, 1, "A36", K.SIEGE_WORKSHOP, {R.WOOD: 60}, {}],
+	["Mangonela", ENGINEERING, 2, 100, 30, 9, 1, "A9", K.SIEGE_WORKSHOP, {R.WOOD: 80}, {G.IRON: 10}],
+	["Trebusz", ENGINEERING, 2, 150, 80, 12, 1, "A9", K.SIEGE_WORKSHOP, {R.WOOD: 120}, {G.IRON: 20}],
 	# Wieża oblężnicza i Górnik (#105 PR (c), ADR 0046): statystyki z notatki Jednostki, koszty TYMCZASOWE. Wieża bez ataku
 	# jedzie pod mur i przyjmuje ostrzał (wprowadzanie piechoty na mur: #458), Górnik bije wręcz (Podkop: #460).
-	["Wieża oblężnicza", ENGINEERING, 2, 400, 0, 0, 1, "A10", K.FORGE, {R.WOOD: 150}, {G.WET_HIDE: 2}],
+	["Wieża oblężnicza", ENGINEERING, 2, 400, 0, 0, 1, "A10", K.SIEGE_WORKSHOP, {R.WOOD: 150}, {G.WET_HIDE: 2}],
 	["Górnik", ENGINEERING, 2, 60, 6, 1, 2, "A30", K.FORGE, {R.FOOD: 15}, {}],
 	# Ciężka i strzelecka epoki IV (#622): statystyki z notatki Jednostki, pika z Kuźni i napierśnik od Płatnerza
 	# (3 żelaza pośrednio), hakownica z Rusznikarni i kule od Strzałmistrza, a od #616 (ADR 0077) 2 prochu z Prochowni.
@@ -122,8 +124,8 @@ const UNITS: Array = [
 	["Bombarda", ENGINEERING, 3, 200, 120, 10, 1, "A13", K.POWDER_HOUSE, {R.WOOD: 150}, {G.IRON: 40, G.POWDER: 5}],
 	# Wóz bojowy epoki IV (#627, ADR 0080): statystyki z notatki Jednostki. Ruchoma osłona: najwyżej 4 najbliższych
 	# strzelców obok dostaje mniej obrażeń od strzał, kul i smoły (BattleConfig.WAR_WAGON_*), a sam strzela jak strzelec.
-	# Szkoli się w Kuźni po A25 Tabor wozowy; koń ze Stajni i uprząż od Rymarza jak u Wozu. Koszty TYMCZASOWE.
-	["Wóz bojowy", ENGINEERING, 3, 350, 6, 4, 1, "A25", K.FORGE, {R.WOOD: 120},
+	# Szkoli się w Warsztacie oblężniczym (#662) po A25 Tabor wozowy; koń ze Stajni i uprząż od Rymarza jak u Wozu. Koszty TYMCZASOWE.
+	["Wóz bojowy", ENGINEERING, 3, 350, 6, 4, 1, "A25", K.SIEGE_WORKSHOP, {R.WOOD: 120},
 			{G.IRON: 20, G.HORSE: 1, G.HARNESS: 1}],
 ]
 

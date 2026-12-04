@@ -105,7 +105,9 @@ func test_units_from_note() -> bool:
 		assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.attack_range(u), UnitTypes.speed(u)],
 				[e[2], e[3], e[4], e[5]], "%s: statystyki z notatki Jednostki" % e[0])
 		assert_eq(UnitTypes.required_tech(u), e[6], "%s: technologia" % e[0])
-		assert_eq(UnitTypes.building(u), K.BARRACKS, "%s: Koszary" % e[0])
+		# Kot to machina: od #662 (ADR 0088) z Warsztatu oblężniczego, ludzie zostają w Koszarach
+		var trained_in := K.SIEGE_WORKSHOP if u == U.MANTLET else K.BARRACKS
+		assert_eq(UnitTypes.building(u), trained_in, "%s: %s" % [e[0], BuildingTypes.NAMES[trained_in]])
 		assert_eq(UnitTypes.resource_cost(u), e[7], "%s: koszt w surowcach" % e[0])
 		assert_eq(UnitTypes.goods_cost(u), e[8], "%s: koszt w towarach" % e[0])
 		assert_eq(UnitTypes.upkeep(u), e[9], "%s: utrzymanie" % e[0])
@@ -126,14 +128,18 @@ func test_recruit_in_barracks_by_age_and_tech() -> bool:
 	grid.place_kind(_free_cell(grid, K.BARRACKS), K.BARRACKS, 1)
 	var rec := Recruitment.new()
 	var none := _research([])
+	assert_eq(rec.availability(U.MANTLET, grid, _research(["A6"]), 1), Recruitment.Result.NO_BUILDING,
+			"Kot bez Warsztatu oblężniczego nie (#662)")
+	grid.place_kind(_free_cell(grid, K.SIEGE_WORKSHOP), K.SIEGE_WORKSHOP, 1)
 	assert_eq(rec.availability(U.CARPENTER, grid, none, 0), Recruitment.Result.OK, "Cieśla od epoki I bez badań")
 	assert_eq(rec.availability(U.LADDERMAN, grid, _research(["A5"]), 0), Recruitment.Result.WRONG_AGE, "Drabiniarz od epoki II")
 	assert_eq(rec.availability(U.LADDERMAN, grid, none, 1), Recruitment.Result.NEEDS_TECH, "Drabiniarz bez A5 nie")
 	assert_eq(rec.availability(U.LADDERMAN, grid, _research(["A5"]), 1), Recruitment.Result.OK, "Drabiniarz z A5")
 	assert_eq(rec.availability(U.MANTLET, grid, none, 1), Recruitment.Result.NEEDS_TECH, "Kot bez A6 nie")
 	assert_eq(rec.availability(U.MANTLET, grid, _research(["A6"]), 1), Recruitment.Result.OK, "Kot z A6")
-	for u: int in [U.CARPENTER, U.LADDERMAN, U.MANTLET]:
+	for u: int in [U.CARPENTER, U.LADDERMAN]:
 		assert_true(RecruitPanel.units_for(K.BARRACKS).has(u), "%s na liście Koszar" % UnitTypes.unit_name(u))
+	assert_true(RecruitPanel.units_for(K.SIEGE_WORKSHOP).has(U.MANTLET), "Kot na liście Warsztatu oblężniczego")
 	return true
 
 
@@ -517,6 +523,7 @@ func test_army_screen_era_tabs() -> bool:
 	panel.grid = BuildGrid.new(TerrainMap.generate(1337))
 	panel.grid.place_kind(_free_cell(panel.grid, K.MANOR), K.MANOR, 6)
 	panel.grid.place_kind(_free_cell(panel.grid, K.BARRACKS), K.BARRACKS, 1)
+	panel.grid.place_kind(_free_cell(panel.grid, K.SIEGE_WORKSHOP), K.SIEGE_WORKSHOP, 1)
 	panel.recruitment = Recruitment.new()
 	panel.research = _research(["A5", "A6"])
 	panel.economy = Economy.new(0)

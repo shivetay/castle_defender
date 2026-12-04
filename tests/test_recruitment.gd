@@ -180,8 +180,9 @@ func test_save_round_trip_and_migration() -> bool:
 func test_panel_modes_and_layout() -> bool:
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "globalnie wszystkie jednostki")
 	assert_eq(RecruitPanel.units_for(K.BARRACKS), [U.PEASANT, U.AXE_WARRIOR, U.MERCENARY, U.JAVELINEER, U.SPEARMAN,
-			U.RAM, U.DIGGER, U.BUCKLER_SWORDSMAN, U.CARPENTER, U.LADDERMAN, U.MANTLET, U.BALLISTA, U.PERRIER] as Array[int],
-			"Koszary: lekka piechota i inżynieria (Puklerznik #468; Cieśla, Drabiniarz, Kot, Balista i Perriera, #105; Drab #623)")
+			U.DIGGER, U.BUCKLER_SWORDSMAN, U.CARPENTER, U.LADDERMAN] as Array[int],
+			"Koszary: lekka piechota i ludzie-inżynierowie (Puklerznik #468; Cieśla, Drabiniarz, #105; Drab #623); machiny"
+			+ " od #662 w Warsztacie oblężniczym")
 	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.WAGON] as Array[int], "Stajnia: konnica i Wóz")
 	assert_true(not RecruitPanel.recruits(K.MANOR), "Dwór nie szkoli")
 	assert_true(RecruitPanel.recruits(K.TAR_KILN), "Smolarnia szkoli Podpalacza")
@@ -331,14 +332,18 @@ func test_squad_picker_layout() -> bool:
 
 ## Review PR 146: Taran i Kopacz (inżynieria) szkolą się w Koszarach, choć Koszary to budynek
 ## klasy lekkiej; budynek bierze się z danych jednostki (UnitTypes.building), nie z klasy.
-func test_engineering_trains_in_barracks() -> bool:
+func test_engineering_trains_in_its_building() -> bool:
 	var c := _castle()
 	var rec := Recruitment.new()
 	var args: Array = [c["grid"], c["e"], c["goods"], c["r"], 1, T0]
 	assert_eq(rec.callv("start", [U.DIGGER, c["barracks"], Recruitment.NEW_SQUAD] + args), Recruitment.Result.OK,
 			"Kopacz w Koszarach")
-	assert_eq(rec.callv("start", [U.RAM, c["barracks"], Recruitment.NEW_SQUAD] + args), Recruitment.Result.OK,
-			"Taran w Koszarach (epoka II)")
+	assert_eq(rec.callv("start", [U.RAM, c["barracks"], Recruitment.NEW_SQUAD] + args), Recruitment.Result.NO_BUILDING,
+			"Taran już nie w Koszarach (#662)")
+	var grid: BuildGrid = c["grid"]
+	var workshop := grid.place_kind(_free_cell(grid, K.SIEGE_WORKSHOP), K.SIEGE_WORKSHOP, 1)
+	assert_eq(rec.callv("start", [U.RAM, workshop, Recruitment.NEW_SQUAD] + args), Recruitment.Result.OK,
+			"Taran w Warsztacie oblężniczym (epoka II)")
 	assert_eq(rec.callv("start", [U.DIGGER, c["range_a"], Recruitment.NEW_SQUAD] + args), Recruitment.Result.NO_BUILDING,
 			"Kopacz nie w Strzelnicy")
 	return true

@@ -87,7 +87,9 @@ func test_units_and_techs_from_note() -> bool:
 		assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.attack_range(u), UnitTypes.speed(u)], [e[1], e[2], e[3], e[4]],
 				"%s: statystyki z notatki Jednostki" % e[0])
 		assert_eq(UnitTypes.required_tech(u), e[5], "%s: technologia" % e[0])
-		assert_eq(UnitTypes.building(u), K.FORGE, "%s: Kuźnia" % e[0])
+		# Wieża oblężnicza to machina: od #662 (ADR 0088) z Warsztatu oblężniczego, Górnik zostaje w Kuźni
+		var trained_in := K.SIEGE_WORKSHOP if u == U.SIEGE_TOWER else K.FORGE
+		assert_eq(UnitTypes.building(u), trained_in, "%s: %s" % [e[0], BuildingTypes.NAMES[trained_in]])
 		assert_eq(UnitTypes.resource_cost(u), e[6], "%s: surowce" % e[0])
 		assert_eq(UnitTypes.goods_cost(u), e[7], "%s: towary" % e[0])
 		assert_eq(UnitTypes.upkeep(u), e[8], "%s: utrzymanie" % e[0])
@@ -109,10 +111,11 @@ func test_units_and_techs_from_note() -> bool:
 	return true
 
 
-func test_recruit_in_forge_by_age_and_tech() -> bool:
+func test_recruit_by_age_and_tech() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR, 11)
 	grid.place_kind(_free_cell(grid, K.FORGE), K.FORGE, 11)
+	grid.place_kind(_free_cell(grid, K.SIEGE_WORKSHOP), K.SIEGE_WORKSHOP, 11)
 	var rec := Recruitment.new()
 	var key: Array[String] = ["O1", "G1", "A7", "G6"]
 	var base := _research(key)
@@ -125,8 +128,8 @@ func test_recruit_in_forge_by_age_and_tech() -> bool:
 	assert_eq(rec.availability(U.SIEGE_TOWER, grid, base, 2), Recruitment.Result.NEEDS_TECH, "Wieża bez A10 nie")
 	assert_eq(rec.availability(U.SIEGE_TOWER, grid, _research(with_a10), 2), Recruitment.Result.OK,
 			"Wieża z A10")
-	for u: int in [U.SIEGE_TOWER, U.MINER]:
-		assert_true(RecruitPanel.units_for(K.FORGE).has(u), "%s na liście Kuźni" % UnitTypes.unit_name(u))
+	assert_true(RecruitPanel.units_for(K.FORGE).has(U.MINER), "Górnik na liście Kuźni")
+	assert_true(RecruitPanel.units_for(K.SIEGE_WORKSHOP).has(U.SIEGE_TOWER), "Wieża oblężnicza na liście Warsztatu (#662)")
 	return true
 
 

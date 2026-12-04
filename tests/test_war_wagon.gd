@@ -65,7 +65,7 @@ func test_stats_costs_and_tech() -> bool:
 	assert_eq(UnitTypes.unit_name(u), "Wóz bojowy", "nazwa z notatki")
 	assert_eq(UnitTypes.unit_class(u), UnitTypes.ENGINEERING, "inżynieria")
 	assert_eq(UnitTypes.age(u), 3, "epoka IV")
-	assert_eq(UnitTypes.building(u), K.FORGE, "z Kuźni")
+	assert_eq(UnitTypes.building(u), K.SIEGE_WORKSHOP, "z Warsztatu oblężniczego (#662, ADR 0088)")
 	assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.attack_range(u), UnitTypes.speed(u)], [350, 6, 4, 1],
 			"statystyki z notatki")
 	assert_eq(UnitTypes.required_tech(u), "A25", "po A25")
@@ -93,16 +93,17 @@ func test_tech_a25() -> bool:
 	return true
 
 
-func test_recruit_needs_tech_forge_and_goods() -> bool:
+func test_recruit_needs_tech_workshop_and_goods() -> bool:
 	var runs: Array = []
 	for attempt in 2:
 		var grid := BuildGrid.new(TerrainMap.generate(1337))
 		grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR, 16)
 		var rec := Recruitment.new()
 		var a25 := _research(["A25"])
-		assert_eq(rec.availability(U.WAR_WAGON, grid, a25, 3), Recruitment.Result.NO_BUILDING, "bez Kuźni")
 		var forge := grid.place_kind(_free_cell(grid, K.FORGE), K.FORGE, 16)
-		assert_true(forge != 0, "Kuźnia stoi")
+		assert_eq(rec.availability(U.WAR_WAGON, grid, a25, 3), Recruitment.Result.NO_BUILDING, "Kuźnia już nie szkoli")
+		var workshop := grid.place_kind(_free_cell(grid, K.SIEGE_WORKSHOP), K.SIEGE_WORKSHOP, 16)
+		assert_true(forge != 0 and workshop != 0, "Kuźnia i Warsztat stoją")
 		assert_eq(rec.availability(U.WAR_WAGON, grid, a25, 2), Recruitment.Result.WRONG_AGE, "w epoce III nie")
 		assert_eq(rec.availability(U.WAR_WAGON, grid, _research(["A12"]), 3), Recruitment.Result.NEEDS_TECH, "bez A25 nie")
 		assert_eq(rec.availability(U.WAR_WAGON, grid, a25, 3), Recruitment.Result.OK, "po A25 w epoce IV")
@@ -112,14 +113,14 @@ func test_recruit_needs_tech_forge_and_goods() -> bool:
 		var goods := Goods.new(T0)
 		goods.amounts[G.IRON] = 20
 		goods.amounts[G.HORSE] = 1
-		assert_eq(rec.start(U.WAR_WAGON, forge, Recruitment.NEW_SQUAD, grid, e, goods, a25, 3, T0),
+		assert_eq(rec.start(U.WAR_WAGON, workshop, Recruitment.NEW_SQUAD, grid, e, goods, a25, 3, T0),
 				Recruitment.Result.NO_GOODS, "bez uprzęży")
 		goods.amounts[G.HARNESS] = 1
-		assert_eq(rec.start(U.WAR_WAGON, forge, Recruitment.NEW_SQUAD, grid, e, goods, a25, 3, T0),
+		assert_eq(rec.start(U.WAR_WAGON, workshop, Recruitment.NEW_SQUAD, grid, e, goods, a25, 3, T0),
 				Recruitment.Result.OK, "z żelazem, koniem i uprzężą")
 		assert_eq([goods.amounts[G.IRON], goods.amounts[G.HORSE], goods.amounts[G.HARNESS], e.amounts[R.WOOD]],
 				[0, 0, 0, 880], "zeszło 20 żelaza, koń, uprząż i 120 drewna")
-		assert_true(RecruitPanel.units_for(K.FORGE).has(U.WAR_WAGON), "Kuźnia szkoli Wóz bojowy")
+		assert_true(RecruitPanel.units_for(K.SIEGE_WORKSHOP).has(U.WAR_WAGON), "Warsztat szkoli Wóz bojowy")
 		runs.append([rec.save_data(), goods.amounts.duplicate(), e.amounts.duplicate()])
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	return true
