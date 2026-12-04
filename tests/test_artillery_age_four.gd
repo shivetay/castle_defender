@@ -189,7 +189,7 @@ func test_culverin_hits_units_without_building_in_range() -> bool:
 	enemy.wall = 0
 	_put(culverin, SPAWN)
 	_put(bombard, SPAWN + Vector2i(1, 0))
-	_put(enemy, SPAWN + Vector2i(0, -3))
+	_put(enemy, SPAWN + Vector2i(0, -5))  # w pierścieniu 4–13 Kolubryny (#751)
 	assert_true(b.artillery_target(culverin) == null, "żadnego budynku w zasięgu")
 	culverin.cooldown = 0
 	bombard.cooldown = 0

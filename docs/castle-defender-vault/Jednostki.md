@@ -86,18 +86,20 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 
 | Jednostka | Epoka | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Balista | I | 60 | 18 | 8 | 1 | ciężki bełt, przebija tarcze (ignoruje ścianę tarcz), co 2 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A35 | Koszary |
-| Perriera | II | 80 | 22 (obszar) | 8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Koszary |
-| Mangonela | III | 100 | 30 (obszar) | 9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Kuźnia |
-| Trebusz | III | 150 | 80 (mury) | 12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Kuźnia |
-| Taraśnica | IV | 90 | 30 | 9 | 2 | lekkie działo polowe: kula co 3 s w jednostki i budynki na drodze; 60 drewna, 15 żelaza, 2 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
-| Kolubryna | IV | 120 | 45 | 13 | 2 | daleki ostrzał co 5 s: najbliższy budynek, bez niego wróg; Wybicie wyłomu; 80 drewna, 25 żelaza, 3 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A14 | Prochownia |
-| Bombarda | IV | 200 | 120 (mury) | 10 | 1 | kruszy wysokie mury: tylko mury, palisady i bramy co 7 s; Wybicie wyłomu; 150 drewna, 40 żelaza, 5 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
+| Balista | I | 60 | 18 | 2–8 | 1 | ciężki bełt, przebija tarcze (ignoruje ścianę tarcz), co 2 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A35 | Koszary |
+| Perriera | II | 80 | 22 (obszar) | 3–8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Koszary |
+| Mangonela | III | 100 | 30 (obszar) | 3–9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Kuźnia |
+| Trebusz | III | 150 | 80 (mury) | 4–12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Kuźnia |
+| Taraśnica | IV | 90 | 30 | 2–9 | 2 | lekkie działo polowe: kula co 3 s w jednostki i budynki na drodze; 60 drewna, 15 żelaza, 2 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
+| Kolubryna | IV | 120 | 45 | 4–13 | 2 | daleki ostrzał co 5 s: najbliższy budynek, bez niego wróg; Wybicie wyłomu; 80 drewna, 25 żelaza, 3 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A14 | Prochownia |
+| Bombarda | IV | 200 | 120 (mury) | 3–10 | 1 | kruszy wysokie mury: tylko mury, palisady i bramy co 7 s; Wybicie wyłomu; 150 drewna, 40 żelaza, 5 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
 | Moździerz | V | 140 | 60 (obszar) | 11 | 1 | strzela nad murami | A14 | Odlewnia dział |
 | Kartauna | V | 220 | 140 (mury) | 11 | 1 | ciężkie działo oblężnicze, bije bastiony | A14 | Odlewnia dział |
 | Działo 12-funtowe | VI | 180 | 80 | 14 | 1 | ciężka artyleria piesza, kartacze z bliska | A14, G13 | Odlewnia dział |
 | Artyleria konna | VI | 120 | 50 | 12 | 4 | szybko zmienia pozycję | A20 | Odlewnia dział |
 | Haubica | VI | 160 | 70 (obszar) | 13 | 1 | ogień w głąb twierdzy | A18 | Odlewnia dział |
+
+Zasięg artylerii to pierścień min–max w kratkach: cel bliżej niż minimum jest w martwej strefie i machina go nie bije ([[ADR/0088-minimalny-zasieg-artylerii|ADR 0088]], TYMCZASOWE). Artyleria epok V–VI dostanie minimum razem ze swoim ticketem.
 | Rakiety | VI | 60 | 50 (obszar, losowy rozrzut) | 15 | 3 | podpalają wnętrze twierdzy | A37 | Sztab |
 
 ## Nowe jednostki: domknięcie klas w każdej epoce

@@ -292,6 +292,8 @@ const ARTILLERY_TOWER_GUN_SLOTS := 1
 ## przeładowanie w sekundach. TYMCZASOWE.
 const TOWER_GUN_ATTACK := 40
 const TOWER_GUN_RANGE := 10
+## Minimalny zasięg działa w baszcie w kratkach od środka baszty (#751, ADR 0088): bliżej martwa strefa. TYMCZASOWE.
+const TOWER_GUN_MIN_RANGE := 2
 const TOWER_GUN_RELOAD_S := 5
 const TOWER_GUN_SUPPLY_KINDS: Array[int] = [BuildingTypes.Kind.POWDER_HOUSE]
 ## Machiny, które działo w baszcie bije najpierw (najbliższa w zasięgu): artyleria I–IV, Taran, Kot, Wieża oblężnicza
