@@ -62,6 +62,8 @@ const BASE_COST := {
 	K.CHAPEL: [60, 40, 10, 0],
 	## Rusznikarnia (#620): tymczasowy koszt bazowy, od poziomu 16, czyli IV.1 = 11160/7440/2790.
 	K.GUNSMITH: [120, 80, 30, 0],
+	## Prochownia (#616, ADR 0076): TYMCZASOWY koszt bazowy jak Rusznikarnia, od poziomu 16, czyli IV.1 = 11160/7440/2790.
+	K.POWDER_HOUSE: [120, 80, 30, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -73,7 +75,7 @@ const BASE_TIME_S := {
 	K.DRY_MOAT: 5, K.MOUND: 60, K.FARM: 40, K.WELL: 30, K.QUARRY: 50, K.SIGNAL_TOWER: 50,
 	K.MILL: 50, K.CHARCOAL_BURNER: 45, K.ORE_MINE: 50, K.FORGE: 55, K.ARMORER: 60,
 	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10, K.PLATFORM: 20, K.ROUND_TOWER: 60,
-	K.CHAPEL: 40, K.GUNSMITH: 65,
+	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -86,7 +88,7 @@ const REQUIRED_TECH := {
 	K.MOUND: "O1", K.QUARRY: "G4", K.SIGNAL_TOWER: "S2", K.MILL: "G5",
 	K.CHARCOAL_BURNER: "G22", K.ORE_MINE: "G23", K.FORGE: "A48", K.ARMORER: "A49",
 	K.CROSSBOW_WORKSHOP: "A8", K.WATER_MOAT: "O10", K.ROUND_TOWER: "O8", K.CHAPEL: "U1",
-	K.GUNSMITH: "A55",
+	K.GUNSMITH: "A55", K.POWDER_HOUSE: "G10",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -96,7 +98,7 @@ const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
 ## jako „poziom 1/5, epoka III”.
 const FIRST_AGE := {
 	K.MILL: 1, K.CHARCOAL_BURNER: 2, K.ORE_MINE: 2, K.FORGE: 2, K.ARMORER: 2, K.CROSSBOW_WORKSHOP: 2,
-	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3,
+	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3,
 }
 ## Koszt poziomu w procentach kosztu poziomu 1, jedna ciągła krzywa przez wszystkie poziomy narastająco
 ## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, epoka III ×32 … ×76 (ADR 0022), epoka IV ×93 … ×198

@@ -96,12 +96,12 @@ const UNITS: Array = [
 	["Wieża oblężnicza", ENGINEERING, 2, 400, 0, 0, 1, "A10", K.FORGE, {R.WOOD: 150}, {G.WET_HIDE: 2}],
 	["Górnik", ENGINEERING, 2, 60, 6, 1, 2, "A30", K.FORGE, {R.FOOD: 15}, {}],
 	# Ciężka i strzelecka epoki IV (#622): statystyki z notatki Jednostki, pika z Kuźni i napierśnik od Płatnerza
-	# (3 żelaza pośrednio), hakownica z Rusznikarni i kule od Strzałmistrza. Proch do kosztu Hakownika dopisze
-	# Prochownia (#616). Ewolucje Halabardnika i Kusznika (EVOLUTIONS). Żywność TYMCZASOWA.
+	# (3 żelaza pośrednio), hakownica z Rusznikarni i kule od Strzałmistrza, a od #616 (ADR 0076) 2 prochu z Prochowni.
+	# Ewolucje Halabardnika i Kusznika (EVOLUTIONS). Żywność i proch TYMCZASOWE.
 	["Pikinier", C.HEAVY, 3, 90, 12, 2, 2, "A24", K.WARBAND_HOUSE, {R.FOOD: 20},
 			{G.PIKE: 1, G.BREASTPLATE: 1}],
 	["Hakownik", C.RANGED, 3, 45, 24, 5, 2, "A55", K.ARCHERY_RANGE, {R.FOOD: 15},
-			{G.ARQUEBUS: 1, G.BULLET: 10}],
+			{G.ARQUEBUS: 1, G.BULLET: 10, G.POWDER: 2}],
 	# Lekka epoki IV (#623, ADR 0073): statystyki z notatki Jednostki, topór żelazny z Kuźni (1 żelazo pośrednio). Tani
 	# najemnik, wspina się po drabinach o 30% szybciej i bije drewno toporem jak Topornik (BattleConfig.AXE_UNITS).
 	# Ewolucja Wojownika z toporem (EVOLUTIONS). Żywność TYMCZASOWA.

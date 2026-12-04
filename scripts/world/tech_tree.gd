@@ -22,7 +22,8 @@ extends RefCounted
 ## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
 ## Technologie jednostek epoki IV (#619): A24 Pika, A52 Zaciąg drabów, A53 Strzelcy konni, A54 Ogniomistrzostwo
 ## i A55 Rusznikarstwo. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622), A52 Draba (#623),
-## reszta jednostek w #624–#625.
+## reszta jednostek w #624–#625. G10 Saletra (epoka IV, wymaga A12) stawia
+## Prochownię (#616, ADR 0076).
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione,
 ## na razie bez efektów (Baszta artyleryjska #614, Mur obniżony #613, Barbakan #615).
 
@@ -107,6 +108,7 @@ const TECHS: Array = [
 	["G6", "Zaprawa wapienna", Branch.ECONOMY, 1, true, ["G4"], "warunek przejścia II → III"],
 	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Węglarz: węgiel drzewny z drewna (#462)"],
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
+	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "perk władcy: +10% produkcji, wyklucza inne perki"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "perk władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "perk władcy: Budowniczy i +10% złota z botów i fal PvE"],

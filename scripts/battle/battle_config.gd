@@ -240,6 +240,12 @@ const SHIELD_PIERCING: Array[int] = [UnitTypes.Unit.BALLISTA]
 const AREA_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL]
 const AREA_RADIUS := 1
 const AREA_UNIT_PERCENT := 50
+## Prochownia (#616, ADR 0076): zniszczona wybucha raz i zadaje POWDER_BLAST_DAMAGE (bez rozrzutu) każdemu innemu
+## żywemu budynkowi, który zachodzi na jej prostokąt powiększony o POWDER_BLAST_RADIUS kratek, i każdej żywej jednostce
+## obu stron (poza Wieżą oblężniczą) na tym prostokącie. TYMCZASOWE.
+const POWDER_BLAST_KINDS: Array[int] = [BuildingTypes.Kind.POWDER_HOUSE]
+const POWDER_BLAST_DAMAGE := 60
+const POWDER_BLAST_RADIUS := 1
 ## Trebusz bije tylko mury, palisady i bramy (Battle._breach_kind), a jednostek nie.
 const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET]
 

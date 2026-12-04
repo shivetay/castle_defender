@@ -50,14 +50,15 @@ static func can_lean(kind: int) -> bool:
 
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
 ## i wytwórcy epoki III z #462–#465 oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
-## Kapliczka i Kaplica (#391) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) w AgeIvBuildingArt.
+## Kapliczka i Kaplica (#391) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) i Prochownia (#616)
+## w AgeIvBuildingArt.
 static func has_own_art(kind: int) -> bool:
 	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
 			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
-			BuildingTypes.Kind.GUNSMITH]
+			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -856,9 +857,9 @@ static func _parts(shape: int, e: Rect2i) -> Array[Array]:
 
 
 ## Budynki z własnym rysunkiem (has_own_art), które stoją na podwórzu (#667): Studnia i Kamieniołom z ciosami.
-## Od #667 (ADR 0071) także Młyn ze stosem worków i Rusznikarnia z hakownicami; wytwórcy epoki III przez PRODUCER_KINDS.
+## Od #667 (ADR 0071) także Młyn ze stosem worków, Rusznikarnia z hakownicami i Prochownia z beczkami (#616); wytwórcy epoki III przez PRODUCER_KINDS.
 const YARD_OWN_ART: Array[int] = [BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MILL,
-		BuildingTypes.Kind.GUNSMITH]
+		BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE]
 
 
 ## Czy budynek ma podwórze z ubitej ziemi (#667): wytwórcy z rekwizytem epoki I i stajnia, od poziomu 1, a z budynków

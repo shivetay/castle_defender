@@ -8,7 +8,8 @@ extends RefCounted
 ## i drewna tylko broń: miecze i halabardy, a Płatnerz (#464) z żelaza i skóry pancerze: kolczugi i zbroje płytowe.
 ## Warsztat kuszniczy (#465) robi kusze z drewna, żelaza i cięciwy, a Strzałmistrz od poziomu 11 (III.1) dokłada
 ## strzały z żelaznymi grotami i bełty. Rusznikarnia (#620, epoka IV) robi hakownice z żelaza i drewna. Od poziomu 16
-## (IV.1, #621) Kuźnia robi też topory żelazne i piki, Płatnerz napierśniki, a Strzałmistrz kule.
+## (IV.1, #621) Kuźnia robi też topory żelazne i piki, Płatnerz napierśniki, a Strzałmistrz kule. Prochownia (#616)
+## robi proch z węgla drzewnego i kamienia.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -26,6 +27,7 @@ enum Good {
 	CROSSBOW, BOLT,
 	ARQUEBUS,
 	IRON_AXE, PIKE, BREASTPLATE, BULLET,
+	POWDER,
 }
 
 const NAMES: Array[String] = [
@@ -40,6 +42,7 @@ const NAMES: Array[String] = [
 	"Kusza", "Bełty",
 	"Hakownica",
 	"Topór żelazny", "Pika", "Napierśnik", "Kule",
+	"Proch",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -49,14 +52,14 @@ const ARMORY_CAPACITY := 1000
 ## Goods.advance liczy w kolejności przepisów RECIPES, nie tej listy (#508).
 const PRODUCERS: Array[String] = ["hunter", "flax_field", "tannery", "bowstring", "polearm", "bowyer",
 		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine", "forge",
-		"armorer", "crossbow_workshop", "gunsmith"]
+		"armorer", "crossbow_workshop", "gunsmith", "powder_house"]
 const PRODUCER_NAMES := {
 	"hunter": "Chata myśliwego", "flax_field": "Pole lnu", "tannery": "Garbarnia",
 	"bowstring": "Cięciwiarz", "polearm": "Drzewcarz", "bowyer": "Łukmistrz", "fletcher": "Strzałmistrz",
 	"leatherworker": "Wytwórca zbroi skórzanych", "saddler": "Rymarz", "tar_kiln": "Smolarnia",
 	"stable": "Stajnia", "charcoal_burner": "Węglarz", "ore_mine": "Kopalnia rudy", "forge": "Kuźnia",
 	"armorer": "Płatnerz", "crossbow_workshop": "Warsztat kuszniczy",
-	"gunsmith": "Rusznikarnia",
+	"gunsmith": "Rusznikarnia", "powder_house": "Prochownia",
 }
 ## Rodzaj budynku (BuildingTypes.Kind) → wytwórca (#90, Pole lnu #122, Stajnia #91).
 const PRODUCER_KINDS := {
@@ -68,7 +71,7 @@ const PRODUCER_KINDS := {
 	BuildingTypes.Kind.STABLE: "stable", BuildingTypes.Kind.CHARCOAL_BURNER: "charcoal_burner",
 	BuildingTypes.Kind.ORE_MINE: "ore_mine", BuildingTypes.Kind.FORGE: "forge",
 	BuildingTypes.Kind.ARMORER: "armorer", BuildingTypes.Kind.CROSSBOW_WORKSHOP: "crossbow_workshop",
-	BuildingTypes.Kind.GUNSMITH: "gunsmith",
+	BuildingTypes.Kind.GUNSMITH: "gunsmith", BuildingTypes.Kind.POWDER_HOUSE: "powder_house",
 }
 
 const R := EconomyConfig.Res
@@ -132,6 +135,9 @@ const RECIPES: Array = [
 	["forge", 16, 1, {R.WOOD: 4}, {G.IRON: 1}, {G.PIKE: 1}, {}],
 	["armorer", 16, 1, {}, {G.IRON: 2, G.LEATHER: 1}, {G.BREASTPLATE: 1}, {}],
 	["fletcher", 16, 3, {R.WOOD: 1}, {G.IRON: 1}, {G.BULLET: 10}, {}],
+	## Prochownia (#616, ADR 0076, epoka IV): proch z 2 węgla drzewnego i 1 kamienia od pierwszego poziomu (16), 13–17
+	## na godzinę na IV.1–IV.5, jak hakownica. Zjada 26–34 węgla na godzinę. Bez złota (ADR 0033). TYMCZASOWE.
+	["powder_house", 1, 1, {R.STONE: 1}, {G.CHARCOAL: 2}, {G.POWDER: 1}, {}],
 ]
 ## Tempo poziomów 1–15 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–15 (epoka III, ADR 0022) dalej o 100 na poziom.

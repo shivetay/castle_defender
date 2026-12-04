@@ -102,6 +102,8 @@ class Structure:
 	var burning := 0
 	## Brona tej bramy już opadła (O7, #443): drugi upadek burzy bramę.
 	var portcullis := false
+	## Prochownia już wybuchła (#616, ADR 0076): wybuch jest tylko raz.
+	var exploded := false
 
 
 var tick := 0
@@ -812,6 +814,8 @@ func checksum() -> int:
 		h = _mix(h, structures[id].burning)
 		if structures[id].portcullis:
 			h = _mix(h, 7)  # tylko z O7 (#443): stare sumy bez zmian
+		if structures[id].exploded:
+			h = _mix(h, 616)  # tylko po wybuchu Prochowni (#616): stare sumy bez zmian
 	for c: Vector2i in moat:
 		h = _mix(h, c.x * 256 + c.y)
 		h = _mix(h, moat[c])
@@ -1548,6 +1552,34 @@ func _destroy(s: Structure) -> void:
 			_retreat_astar.set_point_solid(Vector2i(x, y), false)
 	for f in fighters:
 		f.repath_in = 0  # wyłom zmienia najkrótszą drogę
+	if BattleConfig.POWDER_BLAST_KINDS.has(s.kind) and not s.exploded:
+		_explode(s)
+
+
+## Wybuch Prochowni (#616, ADR 0076), raz na budynek: POWDER_BLAST_DAMAGE (bez rozrzutu) każdemu innemu żywemu
+## budynkowi, który zachodzi na jej prostokąt powiększony o POWDER_BLAST_RADIUS, i każdej żywej jednostce obu stron
+## na nim (poza jadącymi w Wieży oblężniczej). Budynki w kolejności `structures`, jednostki w kolejności `fighters`.
+## Sąsiednia Prochownia, która padnie od wybuchu, wybucha od razu (raz, `exploded`), więc łańcuch się kończy.
+func _explode(s: Structure) -> void:
+	s.exploded = true
+	var blast := s.rect.grow(BattleConfig.POWDER_BLAST_RADIUS)
+	for id: int in structures.keys():
+		var o := structures[id]
+		if o == s or o.hp <= 0 or not o.rect.intersects(blast):
+			continue
+		o.hp -= BattleConfig.POWDER_BLAST_DAMAGE
+		if o.hp <= 0:
+			_destroy(o)
+	for f in fighters:
+		if not f.alive() or f.aboard != 0 or not blast.has_point(f.cell()):
+			continue
+		_hurt(f, BattleConfig.POWDER_BLAST_DAMAGE)
+	if record_fx:
+		for y in range(blast.position.y, blast.end.y):
+			for x in range(blast.position.x, blast.end.x):
+				var px := x * BattleConfig.SUB + BattleConfig.SUB / 2
+				var py := y * BattleConfig.SUB + BattleConfig.SUB / 2
+				_record(Fx.HIT, s.kind, px, py, px, py)
 
 
 ## O7 Brona i most zwodzony (#443, ADR 0057): Brama z broną obrońcy (od O7_MIN_GATE_LEVEL) przy pierwszym upadku
