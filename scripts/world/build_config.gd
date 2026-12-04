@@ -68,6 +68,8 @@ const BASE_COST := {
 	K.SIEGE_WORKSHOP: [100, 20, 40, 0],
 	## Poborca podatkowy (#372, ADR 0090): koszt jak Koszary, TYMCZASOWY; bez poziomów, więc płaci się raz.
 	K.TAX_COLLECTOR: [100, 20, 40, 0],
+	## Częstokół (#390, ADR 0092): koszt jak Palisada, TYMCZASOWY; płaci się od poziomu 6, czyli II.1 = 170/0/85.
+	K.STAKES: [20, 0, 10, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -80,7 +82,7 @@ const BASE_TIME_S := {
 	K.MILL: 50, K.CHARCOAL_BURNER: 45, K.ORE_MINE: 50, K.FORGE: 55, K.ARMORER: 60,
 	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10, K.PLATFORM: 20, K.ROUND_TOWER: 60,
 	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65, K.SIEGE_WORKSHOP: 60,
-	K.TAX_COLLECTOR: 60,
+	K.TAX_COLLECTOR: 60, K.STAKES: 10,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -94,7 +96,7 @@ const REQUIRED_TECH := {
 	K.MOUND: "O1", K.QUARRY: "G4", K.SIGNAL_TOWER: "S2", K.MILL: "G5",
 	K.CHARCOAL_BURNER: "G22", K.ORE_MINE: "G23", K.FORGE: "A48", K.ARMORER: "A49",
 	K.CROSSBOW_WORKSHOP: "A8", K.WATER_MOAT: "O10", K.ROUND_TOWER: "O8", K.CHAPEL: "U1",
-	K.GUNSMITH: "A55", K.POWDER_HOUSE: "G10", K.TAX_COLLECTOR: "G28",
+	K.GUNSMITH: "A55", K.POWDER_HOUSE: "G10", K.TAX_COLLECTOR: "G28", K.STAKES: "O4",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -104,8 +106,11 @@ const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
 ## jako „poziom 1/5, epoka III”.
 const FIRST_AGE := {
 	K.MILL: 1, K.CHARCOAL_BURNER: 2, K.ORE_MINE: 2, K.FORGE: 2, K.ARMORER: 2, K.CROSSBOW_WORKSHOP: 2,
-	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3,
+	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1,
 }
+## Najwyższy poziom rodzaju (narastająco), gdy kończy się przed ostatnią epoką: Częstokół (#390, ADR 0092) tylko
+## w epoce II, do poziomu 10. Bez wpisu budynek rośnie z Dworem do Ages.MAX_TOTAL_LEVEL.
+const LAST_LEVEL := {K.STAKES: 10}
 ## Koszt poziomu w procentach kosztu poziomu 1, jedna ciągła krzywa przez wszystkie poziomy narastająco
 ## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, epoka III ×32 … ×76 (ADR 0022), epoka IV ×93 … ×198
 ## (ADR 0060), więc na żadnym przejściu epok nic nie tanieje. Poziomy 6–20 TYMCZASOWE (decyzje właścicielki
@@ -123,10 +128,11 @@ const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
 ## plus FORT_TIME_PERCENT przyrostu krzywej ponad ten poziom. Epoka II: 90 + (TIME_MULT − 90) / 2, czyli
 ## ×110, 135, 165, 205, 255; epoka III: 255 + (TIME_MULT − 420) / 2, czyli ×320, 395, 485, 595, 720
 ## (ADR 0022). Czas na przejściu nie spada i dalej rośnie z każdym poziomem. Epoka I bez zmian. Fosa wodna
-## (#446) stoi od poziomu 11, więc III.1 to 10 s × 320. Pomost strzelecki (#389) liczy czas jak umocnienia.
+## (#446) stoi od poziomu 11, więc III.1 to 10 s × 320. Pomost strzelecki (#389) i Częstokół (#390, II.1 to 10 s × 110)
+## liczą czas jak umocnienia.
 ## TYMCZASOWE (decyzje właścicielki #262, PR #384, #104 i #607). Epoka IV: 720 + (TIME_MULT − 1350) / 2, czyli
 ## ×870, 1045, 1245, 1495, 1795 (ADR 0060).
-const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM]
+const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM, K.STAKES]
 const FORT_TIME_PERCENT := 50
 
 ## Dwór (poziom zamku): stoi od startu na poziomie 1, ulepszenia na poziomy 2–5, a dalej epoka II
@@ -265,12 +271,12 @@ static func age_start_level(kind: int, age: int) -> int:
 
 
 ## Epoki, od których gracz może postawić nowy budynek `kind` przy Dworze `manor_level` i badaniach
-## `research` (#664, ADR 0064): od epoki rodzaju (FIRST_AGE) do epoki Dworu, bez epok, dla których brakuje
+## `research` (#664, ADR 0064): od epoki rodzaju (FIRST_AGE) do epoki Dworu (najwyżej epoki LAST_LEVEL), bez epok, dla których brakuje
 ## technologii poziomów od startu rodzaju do pierwszego poziomu epoki (level_techs, np. U3 dla Kaplicy).
 ## Budynek bez poziomów ma tylko epokę rodzaju. Pusta: budynek jeszcze nie wchodzi do gry.
 static func build_ages(kind: int, manor_level: int, research: Research) -> Array[int]:
 	var first := int(FIRST_AGE.get(kind, 0))
-	var top := Ages.of_level(clampi(manor_level, 1, Ages.MAX_TOTAL_LEVEL))
+	var top := Ages.of_level(clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL))))
 	var out: Array[int] = []
 	if not BuildingTypes.has_levels(kind):
 		if first <= top:
@@ -318,13 +324,14 @@ static func new_time_ms(kind: int, level: int) -> int:
 
 ## Najwyższy poziom budynku `kind` przy Dworze na poziomie `manor_level` (oba narastająco). Budynek
 ## nie może przerosnąć zamku, więc do kolejnej epoki wchodzi dopiero po przebudowie Dworu i ze swojego
-## poziomu 5 tej epoki. Sam Dwór nie ma tego ograniczenia.
+## poziomu 5 tej epoki. Sam Dwór nie ma tego ograniczenia. Rodzaj z LAST_LEVEL (Częstokół) nie rośnie ponad swój
+## ostatni poziom.
 static func max_level(kind: int, manor_level: int) -> int:
 	if kind == BuildingTypes.Kind.MANOR:
 		return Ages.MAX_TOTAL_LEVEL
 	if not BuildingTypes.has_levels(kind):
 		return 1
-	return clampi(manor_level, 1, Ages.MAX_TOTAL_LEVEL)
+	return clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL)))
 
 
 ## Technologie wymagane do zbudowania poziomu `level` już stojącego budynku: przebudowa Dworu na nową
