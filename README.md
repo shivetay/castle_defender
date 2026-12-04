@@ -209,7 +209,7 @@ w sekcji „Następny etap”.
 - Drab (#623, ADR 0075): lekka jednostka epoki IV, następca Wojownika z toporem (A52, Koszary); Topornik zostaje do
   szkolenia. HP 70, atak 14, szybkość 4, 10 żywności + topór żelazny. Wspina się po drabinie w 70% czasu (2,1 s,
   a obok Drabiniarza 1,4 s) i bije drewno toporem jak Topornik (×1,5, premia A1). Liczby tymczasowe. Migracja
-  `mercenary` uczy serwer 32 rodzajów jednostek (wgrywa właścicielka).
+  `mercenary` uczy serwer 32 rodzajów jednostek (wgrana na projekt 4.12.2026).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
@@ -1433,8 +1433,8 @@ Pikinier i Hakownik (#622) są w kodzie. Migracja `pikeman_arquebusier` jest na 
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostki 29 i 30; starszy klient
 działa dalej. Łamanie szarży i wolne przeładowanie
 zmieniają bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
-Drab (#623) jest w kodzie. Migrację `mercenary` wgrywa właścicielka przed klientem z #623 (nowy klient zapisuje
-jednostkę 31); starszy klient działa dalej. Szybsze wspinanie i topór Draba zmieniają bitwę, więc wydanie dostaje nowy
+Drab (#623) jest w kodzie. Migracja `mercenary` jest na projekcie `castle_defender` (4.12.2026, za zgodą właścicielki,
+numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 31; starszy klient działa dalej. Szybsze wspinanie i topór Draba zmieniają bitwę, więc wydanie dostaje nowy
 `sim_version` i pack weryfikacji.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
