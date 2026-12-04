@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(32);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 31, '31 rodzajów jednostek (od #622 Pikinier 29 i Hakownik 30)');
+select is(private.unit_count(), 32, '32 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31)');
 select is(array[private.unit_carry(23), private.unit_carry(24), private.unit_carry(25), private.unit_carry(26)],
   array[0, 0, 0, 0], 'machiny bez łupu');
 select is(array[private.unit_upkeep(23), private.unit_upkeep(24), private.unit_upkeep(25), private.unit_upkeep(26)],
@@ -24,7 +24,7 @@ select is(private.unit_goods_cost(23), '{"14": 1}'::jsonb, 'Balista: cięciwa');
 select is(private.unit_goods_cost(24), '{}'::jsonb, 'Perriera bez towarów');
 select is(private.unit_goods_cost(25), '{"23": 10}'::jsonb, 'Mangonela: 10 żelaza');
 select is(private.unit_goods_cost(26), '{"23": 20}'::jsonb, 'Trebusz: 20 żelaza');
-select is(private.unit_goods_cost(31), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(32), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 23, '[0, "A35", 18]'::jsonb, 'Balista: epoka I, A35, Koszary');
 select is(private.unit_rules() -> 24, '[1, "A36", 18]'::jsonb, 'Perriera: epoka II, A36, Koszary');
 select is(private.unit_rules() -> 25, '[2, "A9", 36]'::jsonb, 'Mangonela: epoka III, A9, Kuźnia');

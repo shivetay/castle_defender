@@ -28,6 +28,7 @@ enum Unit {
 	BALLISTA, PERRIER, MANGONEL, TREBUCHET,
 	SIEGE_TOWER, MINER,
 	PIKEMAN, ARQUEBUSIER,
+	MERCENARY,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -101,6 +102,10 @@ const UNITS: Array = [
 			{G.PIKE: 1, G.BREASTPLATE: 1}],
 	["Hakownik", C.RANGED, 3, 45, 24, 5, 2, "A55", K.ARCHERY_RANGE, {R.FOOD: 15},
 			{G.ARQUEBUS: 1, G.BULLET: 10}],
+	# Lekka epoki IV (#623, ADR 0075): statystyki z notatki Jednostki, topór żelazny z Kuźni (1 żelazo pośrednio). Tani
+	# najemnik, wspina się po drabinach o 30% szybciej i bije drewno toporem jak Topornik (BattleConfig.AXE_UNITS).
+	# Ewolucja Wojownika z toporem (EVOLUTIONS). Żywność TYMCZASOWA.
+	["Drab", C.LIGHT, 3, 70, 14, 1, 4, "A52", K.BARRACKS, {R.FOOD: 10}, {G.IRON_AXE: 1}],
 ]
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
@@ -109,16 +114,16 @@ const UNITS: Array = [
 ## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_siege_engineering.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5]
+		5, 5, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
 ## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Kusznik 2 (#467, ADR 0041).
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
-## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622).
-## Decyzja balansowa właścicielki, TYMCZASOWE.
+## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622),
+## Drab 1 (#623). Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
-		1, 2]
+		1, 2, 1]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -126,8 +131,9 @@ const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 ## Ewolucje (#466, ADR 0038): stara jednostka → następca. Następca stoi na liście budynku zaraz
 ## za starą jednostką, a starą da się dalej szkolić, także po odblokowaniu następcy (#663, ADR 0062).
 ## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Halabardnik → Pikinier od A24
-## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wytyczne kolejnych ścieżek: #519.
+## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wojownik z toporem → Drab od A52 (#623, ADR 0075). Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
+	Unit.AXE_WARRIOR: Unit.MERCENARY,
 	Unit.ARCHER: Unit.REFLEX_ARCHER,
 	Unit.SHIELDBEARER: Unit.PAVISIER,
 	Unit.GAMBESON_WARRIOR: Unit.HALBERDIER,
@@ -139,7 +145,7 @@ const EVOLUTIONS: Dictionary = {
 const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarczownik", "Podpalacz", "Tropiciel",
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
-		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik"]
+		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -174,6 +180,7 @@ const ROLES: Array[String] = [
 	"Bije wręcz jak lekka piechota (podkop wkrótce). Kot osłania go przed strzałami.",
 	"Pika z 2 kratek, ×2 przeciw konnicy. Łamie szarżę. Następca Halabardnika.",
 	"Hakownica z 5 kratek, mocny strzał, ale wolne przeładowanie. Następca Kusznika.",
+	"Tani najemnik z toporem: po drabinie o 30% szybciej, ×1,5 przeciw drewnu. Następca Topornika.",
 ]
 
 ## Klasy, przeciw którym jednostka zadaje więcej obrażeń (przewaga > 100%), i te, które zadają jej

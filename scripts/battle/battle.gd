@@ -1432,7 +1432,7 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
 		return
 	var dmg := ball_damage(f, s, structure_damage(f.unit, s.kind, s.level))
-	if f.unit == UnitTypes.Unit.AXE_WARRIOR and BuildingTypes.is_wooden_at(s.kind, s.level) and has_tech(f.side, "A1"):
+	if BattleConfig.AXE_UNITS.has(f.unit) and BuildingTypes.is_wooden_at(s.kind, s.level) and has_tech(f.side, "A1"):
 		@warning_ignore("integer_division")
 		dmg = dmg * doctrine_percent(f.side, "A1", BattleConfig.A1_WOOD_PERCENT) / 100
 	s.hp -= _roll(morale_damage(f, _conqueror(f, _knightly_damage(f, dmg))))
@@ -1456,7 +1456,7 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if BattleConfig.WALL_ONLY.has(unit) and not _breach_kind(kind):
 		return 0  # Trebusz (#105) bije tylko mury, palisady i bramy
 	var dmg := UnitTypes.attack(unit)
-	if unit == UnitTypes.Unit.AXE_WARRIOR and BuildingTypes.is_wooden_at(kind, level):
+	if BattleConfig.AXE_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
 		dmg = dmg * BattleConfig.AXE_VS_WOOD_PERCENT / 100
 	return dmg
 
@@ -2205,14 +2205,20 @@ func _order_ladders(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 
 
 ## Ile ticków wspina się po drabinie `f`: LADDER_CLIMB_S, a z żywym Drabiniarzem swojej strony najwyżej
-## LADDERMAN_RADIUS kratek od niej LADDER_CLIMB_FAST_S (#105, ADR 0046).
+## LADDERMAN_RADIUS kratek od niej LADDER_CLIMB_FAST_S (#105, ADR 0046). Drab wspina się w CLIMBER_PERCENT% tego
+## czasu (#623, ADR 0075).
 func climb_ticks(f: Fighter) -> int:
+	var ticks := BattleConfig.LADDER_CLIMB_S * BattleConfig.TICK_HZ
 	var r := BattleConfig.LADDERMAN_RADIUS * BattleConfig.SUB
 	for g in fighters:
 		if g.side == f.side and g.alive() and g.unit == UnitTypes.Unit.LADDERMAN \
 				and absi(g.x - f.x) <= r and absi(g.y - f.y) <= r:
-			return BattleConfig.LADDER_CLIMB_FAST_S * BattleConfig.TICK_HZ
-	return BattleConfig.LADDER_CLIMB_S * BattleConfig.TICK_HZ
+			ticks = BattleConfig.LADDER_CLIMB_FAST_S * BattleConfig.TICK_HZ
+			break
+	if BattleConfig.CLIMBER_UNITS.has(f.unit):
+		@warning_ignore("integer_division")
+		ticks = ticks * BattleConfig.CLIMBER_PERCENT / 100
+	return ticks
 
 
 func _nearest_wall(f: Fighter) -> Structure:

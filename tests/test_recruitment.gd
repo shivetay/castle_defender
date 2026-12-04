@@ -179,9 +179,9 @@ func test_save_round_trip_and_migration() -> bool:
 
 func test_panel_modes_and_layout() -> bool:
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "globalnie wszystkie jednostki")
-	assert_eq(RecruitPanel.units_for(K.BARRACKS), [U.PEASANT, U.AXE_WARRIOR, U.JAVELINEER, U.SPEARMAN, U.RAM, U.DIGGER,
-			U.BUCKLER_SWORDSMAN, U.CARPENTER, U.LADDERMAN, U.MANTLET, U.BALLISTA, U.PERRIER] as Array[int],
-			"Koszary: lekka piechota i inżynieria (Puklerznik #468; Cieśla, Drabiniarz, Kot, Balista i Perriera, #105)")
+	assert_eq(RecruitPanel.units_for(K.BARRACKS), [U.PEASANT, U.AXE_WARRIOR, U.MERCENARY, U.JAVELINEER, U.SPEARMAN,
+			U.RAM, U.DIGGER, U.BUCKLER_SWORDSMAN, U.CARPENTER, U.LADDERMAN, U.MANTLET, U.BALLISTA, U.PERRIER] as Array[int],
+			"Koszary: lekka piechota i inżynieria (Puklerznik #468; Cieśla, Drabiniarz, Kot, Balista i Perriera, #105; Drab #623)")
 	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.WAGON] as Array[int], "Stajnia: konnica i Wóz")
 	assert_true(not RecruitPanel.recruits(K.MANOR), "Dwór nie szkoli")
 	assert_true(RecruitPanel.recruits(K.TAR_KILN), "Smolarnia szkoli Podpalacza")

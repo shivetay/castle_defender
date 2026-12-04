@@ -157,6 +157,8 @@ const CHARGE_PERCENT := 200
 const CHARGE_STOPPERS: Array[int] = [UnitTypes.Unit.PIKEMAN]
 ## Wojownik z toporem: ×1,5 obrażeń przeciw drewnu (budynki poza wałem ziemnym).
 const AXE_VS_WOOD_PERCENT := 150
+## Jednostki z toporem (×1,5 przeciw drewnu i premia A1): Wojownik z toporem i Drab (#623, ADR 0075).
+const AXE_UNITS: Array[int] = [UnitTypes.Unit.AXE_WARRIOR, UnitTypes.Unit.MERCENARY]
 ## Technologie w bitwie (#12, notatka Drzewko technologiczne): A1 Hartowane topory (wojownik z toporem
 ## +15% przeciw drewnu), A2 Łuk kompozytowy (łuki +20% zasięgu, w całych kratkach w dół); obie na
 ## poziomie 1, każdy kolejny poziom doktryny +5 punktów (Battle.doctrine_percent),
@@ -214,6 +216,9 @@ const REPAIR_KINDS: Array[int] = [BuildingTypes.Kind.PALISADE, BuildingTypes.Kin
 ## Drabiniarz atakującego najwyżej tyle kratek od wspinającej się jednostki skraca wspinanie do LADDER_CLIMB_FAST_S.
 const LADDERMAN_RADIUS := 2
 const LADDER_CLIMB_FAST_S := 2
+## Drab (#623, ADR 0075): wspina się w CLIMBER_PERCENT% czasu, także obok Drabiniarza (3 s → 2,1 s, 2 s → 1,4 s).
+const CLIMBER_UNITS: Array[int] = [UnitTypes.Unit.MERCENARY]
+const CLIMBER_PERCENT := 70
 ## Kot: jednostki z MANTLET_UNITS najwyżej MANTLET_RADIUS kratek od żywego Kota swojej strony (atakującego) dostają
 ## MANTLET_PERCENT% obrażeń od strzał (strzelcy, wieże) i od smoły (−60%), także Górnik (#105 PR (c)).
 const MANTLET_RADIUS := 1
