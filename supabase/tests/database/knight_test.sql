@@ -1,4 +1,4 @@
--- Testy Rycerza konnego (#469, ADR 0090, migracja `*_knight.sql`), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy Rycerza konnego (#469, ADR 0093, migracja `*_knight.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: serwer zna 38 rodzajów jednostek; Rycerz konny (37) to konnica (klasa szybka) epoki III ze Stajni (17)
 -- po A51 Rycerstwo. Koszt 25 żywności, kopia (12), siodło (18), koń (21), miecz (24) i zbroja płytowa (27), udźwig 10,
 -- utrzymanie 2, szkolenie 75 s, siła obrony 39 (w garnizonie 43). Bez towarów zapis odpada (`unit_no_goods`), zamek

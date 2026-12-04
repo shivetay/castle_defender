@@ -25,9 +25,9 @@ func _finish(r: Research, code: String, economy: Economy) -> bool:
 ## 34 technologie MVP, S3 Dom zwiadowców (Zwiadowca, #92), 8 technologii perków władcy (#308), O25, G5
 ## technologie Obrony O5–O10 (#442), technologie żelaza epoki III z U2 i U3 (#461), A11, O26 i O27 (#106), A23 (#466)
 ## A12 Proch strzelniczy (#607), technologie jednostek epoki IV A24, A52–A55 (#619) i Obrony epoki IV O11–O13 (#611), G10 Saletra (#616), A13–A14 (#626), A25 (#627) oraz A64 i O30 (#692).
-func test_tree_has_93_unique_technologies() -> bool:
-	assert_eq(TechTree.count(), 93,
-			"34 technologie MVP, S3, 8 perków władcy, O25, G5 (#388), O5–O10 (#442), 10 z #461, 3 z #106, A23 (#466), A35, A36, A9, A10 i A30 (#105), S5 (#107), 7 perków epoki III z S14 (#39), A12 (#607), A24, A52–A55 (#619) O11–O13 (#611), G10 (#616), A13 i A14 (#626), A25 (#627) oraz A64 i O30 (#692)")
+func test_tree_has_94_unique_technologies() -> bool:
+	assert_eq(TechTree.count(), 94,
+			"34 technologie MVP, S3, 8 perków władcy, O25, G5 (#388), O5–O10 (#442), 10 z #461, 3 z #106, A23 (#466), A35, A36, A9, A10 i A30 (#105), S5 (#107), 7 perków epoki III z S14 (#39), A12 (#607), A24, A52–A55 (#619) O11–O13 (#611), G10 (#616), A13 i A14 (#626), A25 (#627) A64 i O30 (#692) oraz G28 (#372)")
 	var seen := {}
 	for code in TechTree.codes():
 		assert_true(not seen.has(code), "kod %s jest unikalny" % code)
@@ -36,7 +36,7 @@ func test_tree_has_93_unique_technologies() -> bool:
 	var sizes: Array[int] = []
 	for b in TechTree.BRANCH_NAMES.size():
 		sizes.append(TechTree.in_branch(b).size())
-	assert_eq(sizes, [45, 20, 16, 7, 5] as Array[int], "Atak 45, Obrona 20, Gospodarka 16, Użyteczne 7, Specjalne 5")
+	assert_eq(sizes, [45, 20, 17, 7, 5] as Array[int], "Atak 45, Obrona 20, Gospodarka 17, Użyteczne 7, Specjalne 5")
 	var mvp: Array[String] = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A21", "A22", "A38", "A39", "A40", "A41",
 			"A42", "A43", "A44", "A45", "A46", "A47", "O1", "O2", "O3", "G1", "G2", "G4", "G6", "G18", "G19", "G20",
 			"G21", "G24", "U1", "S1", "S2", "S3"]

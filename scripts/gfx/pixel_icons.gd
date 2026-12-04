@@ -335,6 +335,12 @@ static var _scroll_atlas: ImageTexture
 
 ## Zwój z czerwoną pieczęcią 5×5 (#411): nowe wiadomości w poczcie władcy, przy portrecie i na przycisku Poczta.
 const SCROLL: Array = [["lTTTl", ".TTT.", ".TaT.", ".TTT.", "lTTTl"]]
+## Skrzynia Poborcy podatkowego (#372) 10×10 obok portretu władcy: drewniane wieko i skrzynia w okuciach,
+## złoty zamek pośrodku.
+const CHEST_SIZE := 10
+const CHEST: Array = [["..........", ".kkkkkkkk.", "kmwwwwwwmk", "kmwwwwwwmk", "kkkkTTkkkk", "klllyTlllk",
+		"klllkklllk", "kllllllllk", "kmmmmmmmmk", ".kkkkkkkk."]]
+static var _chest_atlas: ImageTexture
 static var _unit_atlas: ImageTexture
 ## Klepsydra 7×7 (#673) przy czasie budowy w tekście (PixelFont.TIME_MARK): drewniane denka, piasek u góry
 ## i usypany u dołu, strużka w szyjce.
@@ -562,6 +568,20 @@ static func draw_scroll(ci: CanvasItem, pos: Vector2) -> void:
 	var at := pos.floor()
 	ci.draw_rect(Rect2(at - Vector2.ONE, Vector2(SIZE + 2, SIZE + 2)), Palette.SHADOW)
 	ci.draw_texture_rect_region(_scroll_atlas, Rect2(at, Vector2(SIZE, SIZE)), Rect2(0, 0, SIZE, SIZE))
+
+
+## Rysuje skrzynię Poborcy (CHEST) na środku prostokąta `r` z ciemnym tłem na cały `r`, żeby była widoczna na każdym
+## tle mapy; `active` przyciemnia ją pod palcem.
+static func draw_chest(ci: CanvasItem, r: Rect2, active: bool = false) -> void:
+	if _chest_atlas == null:
+		_chest_atlas = ImageTexture.create_from_image(make_atlas(CHEST))
+	ci.draw_rect(r, Color(Palette.SHADOW, 0.8))
+	var at := (r.position + (r.size - Vector2(CHEST_SIZE, CHEST_SIZE)) / 2).floor()
+	var src := Rect2(0, 0, CHEST_SIZE, CHEST_SIZE)
+	ci.draw_texture_rect_region(_chest_atlas, Rect2(at, Vector2(CHEST_SIZE, CHEST_SIZE)), src)
+	if active:
+		ci.draw_texture_rect_region(_chest_atlas, Rect2(at, Vector2(CHEST_SIZE, CHEST_SIZE)), src,
+				Color(Palette.SHADOW, PixelUi.DIM_TINT))
 
 
 ## Rysuje klepsydrę (HOURGLASS, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.

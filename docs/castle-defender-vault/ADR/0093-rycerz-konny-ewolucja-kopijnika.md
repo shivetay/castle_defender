@@ -1,4 +1,4 @@
-# ADR 0090: Rycerz konny to ewolucja Kopijnika z szarżą i pięcioma towarami
+# ADR 0093: Rycerz konny to ewolucja Kopijnika z szarżą i pięcioma towarami
 
 - **Status:** przyjęty
 - **Data:** 2026-12-04
@@ -27,7 +27,7 @@ dla kolejnych jednostek z szarżą.
 - **Braki w panelu rekrutacji:** pięć towarów z pięciu budynków nie mieściło się w dwóch liniach przy 240 px, więc
   `RecruitPanel.missing_text` pisze liczbę tylko powyżej 1 („Brak: Koń (Stajnia), …, 20 Strzały (Strzałmistrz)”).
 - **Powrót konia do magazynu** to jedna reguła dla całej konnicy, więc wydzielono ją do #795.
-- **Serwer:** migracja `20261208100000_knight.sql` zna 38 rodzajów jednostek (epoka III, A51, Stajnia, towary, udźwig,
+- **Serwer:** migracja `20261208120000_knight.sql` zna 38 rodzajów jednostek (epoka III, A51, Stajnia, towary, udźwig,
   utrzymanie, czas, siła obrony). A51 już był w drzewku serwera. Szarżę liczy ten sam kod GDScript, więc wydanie
   dostaje nowy `sim_version`. Boty i fale PvE Rycerza nie dostają.
 
@@ -53,4 +53,4 @@ dla kolejnych jednostek z szarżą.
 - [[Klasy jednostek i produkcja]]: ewolucja i koszt Rycerza.
 - [[Drzewko technologiczne]]: A51 odblokowuje Rycerza.
 - [[Otwarte pytania]]: ustalenie z #469 w sekcji „Ustalone”.
-- [[ADR/README|ADR]]: wiersz 0090.
+- [[ADR/README|ADR]]: wiersz 0093.

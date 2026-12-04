@@ -128,7 +128,7 @@ const UNITS: Array = [
 	# Szkoli się w Warsztacie oblężniczym (#662) po A25 Tabor wozowy; koń ze Stajni i uprząż od Rymarza jak u Wozu. Koszty TYMCZASOWE.
 	["Wóz bojowy", ENGINEERING, 3, 350, 6, 4, 1, "A25", K.SIEGE_WORKSHOP, {R.WOOD: 120},
 			{G.IRON: 20, G.HORSE: 1, G.HARNESS: 1}],
-	# Ciężka konnica epoki III (#469, ADR 0090): statystyki z notatki Jednostki. Koń ze Stajni, siodło od Rymarza, zbroja
+	# Ciężka konnica epoki III (#469, ADR 0093): statystyki z notatki Jednostki. Koń ze Stajni, siodło od Rymarza, zbroja
 	# płytowa od Płatnerza, kopia od Drzewcarza i miecz z Kuźni (4 żelaza pośrednio). Szarża jak u Kopijnika
 	# (BattleConfig.CHARGE_UNITS). Ewolucja Kopijnika (EVOLUTIONS). Żywność TYMCZASOWA.
 	["Rycerz konny", C.FAST, 2, 240, 30, 1, 5, "A51", K.STABLE, {R.FOOD: 25},
@@ -169,7 +169,7 @@ const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 ## za starą jednostką, a starą da się dalej szkolić, także po odblokowaniu następcy (#663, ADR 0062).
 ## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Halabardnik → Pikinier od A24
 ## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wojownik z toporem → Drab od A52 (#623, ADR 0075). Kopijnik → Rycerz konny
-## od A51 (#469, ADR 0090). Wytyczne kolejnych ścieżek: #519.
+## od A51 (#469, ADR 0093). Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.AXE_WARRIOR: Unit.MERCENARY,
 	Unit.ARCHER: Unit.REFLEX_ARCHER,

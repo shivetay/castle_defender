@@ -1,5 +1,5 @@
 extends TestCase
-## Rycerz konny epoki III (#469, ADR 0090): ciężka konnica ze Stajni po A51 Rycerstwo. Koń ze Stajni, siodło od Rymarza,
+## Rycerz konny epoki III (#469, ADR 0093): ciężka konnica ze Stajni po A51 Rycerstwo. Koń ze Stajni, siodło od Rymarza,
 ## zbroja płytowa od Płatnerza, kopia od Drzewcarza i miecz z Kuźni (4 żelaza pośrednio). Szarża ×2 w pierwszym
 ## uderzeniu jak u Kopijnika, łamana przez Pikiniera, z premią Mistrza konnicy. Następca Kopijnika, który zostaje
 ## do szkolenia (ADR 0062). Bez towarów nie ma rekrutacji. Ten sam seed daje tę samą bitwę.
@@ -12,7 +12,7 @@ const C := RecruitmentConfig.UnitClass
 const SIDE := Battle.Side
 const T0 := 1_000_000
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261208100000_knight.sql"
+const MIGRATION := "res://supabase/migrations/20261208120000_knight.sql"
 const PGTAP := "res://supabase/tests/database/knight_test.sql"
 
 
@@ -119,7 +119,7 @@ func test_recruit_only_in_age_three_with_goods() -> bool:
 	return true
 
 
-## Ewolucja (ADR 0090, ADR 0062): Kopijnik → Rycerz konny; Kopijnik dalej do szkolenia, Rycerz zaraz za nim.
+## Ewolucja (ADR 0093, ADR 0062): Kopijnik → Rycerz konny; Kopijnik dalej do szkolenia, Rycerz zaraz za nim.
 func test_evolution_keeps_lancer() -> bool:
 	assert_eq(UnitTypes.successor(U.LANCER), U.KNIGHT, "Kopijnik → Rycerz konny")
 	assert_eq(UnitTypes.predecessor(U.KNIGHT), U.LANCER, "Rycerz po Kopijniku")

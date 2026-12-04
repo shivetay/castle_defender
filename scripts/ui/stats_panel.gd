@@ -31,6 +31,8 @@ const VALUE_RIGHT := 136
 const NOTE_X := 142
 const SUFFIX_RATE := "/h"
 const FULL_NOTE := "pełny"
+## Złoto z Poborcy podatkowego na dobę (#372).
+const TAX_NOTE := "+%d/24 h"
 const MISSING_PREFIX := "brak: "
 const QUEUE_NOTE := "+%d po kolejce"
 const TRAINING_NOTE := "+%d w szkoleniu"
@@ -277,7 +279,8 @@ static func rate_color(rate: int) -> Color:
 	return Palette.VALID if rate > 0 else Palette.WOOD[3]
 
 
-## Gospodarka: wiersz na surowiec, zapas/pojemność i produkcja netto na godzinę.
+## Gospodarka: wiersz na surowiec, zapas/pojemność i produkcja netto na godzinę. Złoto z gotowym Poborcą podatkowym
+## (#372) dostaje stawkę na dobę ze skrzyni.
 static func economy_rows(grid: BuildGrid, research: Research, economy: Economy, r: Recruitment,
 		now_ms: int) -> Array:
 	var rates := resource_rates(grid, research, economy, r.army_upkeep() if r != null else 0, now_ms)
@@ -287,11 +290,16 @@ static func economy_rows(grid: BuildGrid, research: Research, economy: Economy, 
 		var have := economy.amounts[res]
 		var value := str(have)
 		var note := rate_text(rates[res])
+		var col := rate_color(rates[res])
 		if EconomyConfig.is_capped(res):
 			value = "%d/%d" % [have, caps[res]]
 			if have >= caps[res]:
 				note += " " + FULL_NOTE
-		out.append(row(Icon.RES, res, EconomyConfig.NAMES[res], value, note, rate_color(rates[res])))
+		elif res == EconomyConfig.Res.GOLD and TaxCollector.has_collector(grid):
+			var tax := TAX_NOTE % TaxCollector.rate(grid.age())
+			note = tax if rates[res] == 0 else "%s %s" % [note, tax]
+			col = Palette.VALID
+		out.append(row(Icon.RES, res, EconomyConfig.NAMES[res], value, note, col))
 	return out
 
 
