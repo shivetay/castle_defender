@@ -79,6 +79,9 @@ kamieniami milowymi.
   oddziału, w dół osobno w każdym oddziale; zwiad bez leczenia. Okno wyniku: „Ranni wrócili: N”. Przy stratach
   od serwera (#427) leczenie liczy serwer (procent z zamku przy starcie ataku). Migracja `wounded_return` + pgTAP;
   wgranie w dniu wydania (za zgodą właścicielki). U7, U11 i G17 osobno.
+- **Ranni po fali i w wyniku wznowionym** (#108, runda 2, gałąź `fix/ranni-po-fali-i-wznowionym-wyniku`): po fali
+  pasek komunikatu ma „polegli: N (+R)”; wynik ataku z pliku i okno poprawionego wyniku po weryfikacji pamiętają
+  rannych (lokalne pole `healed`, bez serwera).
 
 ### 02.12.2026 — Kapliczka i Kaplica
 
