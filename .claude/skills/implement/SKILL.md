@@ -32,7 +32,8 @@ description: >
    correctness, determinism, tests and style.
 8. **Ship**: small Polish commits, push, PR to `main` (to the parent branch when step 3 branched off an
    unmerged branch; retarget to `main` once the parent is merged) from `.github/pull_request_template.md` with a
-   Polish player-facing title. `Closes #N` only when the merge fully closes the issue. Subscribe to
+   Polish player-facing title ending with the GitHub issue number in parentheses, e.g.
+   "Konnica: manewr Na machiny (#692)". `Closes #N` only when the merge fully closes the issue. Subscribe to
    the PR and work every review comment and CI failure with new commits on the same branch.
 
 Done when: the PR is open, CI is green or its failure is explained, and the PR is watched.

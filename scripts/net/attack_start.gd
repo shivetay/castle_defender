@@ -27,6 +27,7 @@ static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null,
 		d["sim_version"] = VerifyJob.project_sim_version()
 		if general >= 0 and general < Generals.count():
 			d["general"] = general
+		plan.put_side(d)  # strona startu (#601): na zamku-bocie każda, tylko po wyborze innej niż domyślna
 	return d
 
 
@@ -78,6 +79,7 @@ static func parse_response(data: Variant) -> Dictionary:
 				out["general"] = d.get("general")
 				out["ruler_perk"] = d.get("ruler_perk")
 				out["doctrine"] = d.get("doctrine")  # doktryna zamku atakującego (#107)
+				out["side"] = d.get("side")  # strona startu (#601; surowa, sprawdza AttackPlan.from_server)
 				# #427: straty armii odejmie serwer (bez pola: starszy serwer, telefon odejmuje sam)
 				out["server_losses"] = d.get("server_losses") == true
 		# fale ataku zapisane na serwerze (#691; surowe, sprawdza AttackPlan.waves_from)
@@ -148,6 +150,8 @@ static func error_message(code: String) -> String:
 			return "Serwer nie zatwierdził planu. Spróbuj jeszcze raz"
 		"unsupported_version":
 			return "Ta wersja nie może atakować. Zaktualizuj grę"
+		"side_hidden", "bad_side":
+			return "Zwiad nie odsłonił tej strony. Zmień start"
 		BOT_LOCKED:
 			return "Najpierw zdobądź poprzedni zamek z siecią"
 		SupabaseClient.NETWORK_ERROR:

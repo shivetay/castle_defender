@@ -12,7 +12,7 @@ extends RefCounted
 static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPlan, research: Research,
 		general: Generals.General, ruler_perk: int, doctrine: int = CastleDoctrine.Doctrine.NONE,
 		waves: Vector2i = Vector2i.ZERO) -> Battle:
-	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, bot.spawn, battle_seed)
+	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, spawn_of(bot, plan), battle_seed)
 	b.set_plan(AttackPlan.from_dict(plan.to_dict()))
 	b.apply_research(Battle.Side.ATTACKER, research)  # A1 topory i A2 łuki atakującego (#12)
 	b.set_general(Battle.Side.ATTACKER, general)  # generał ataku (#31)
@@ -23,16 +23,22 @@ static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPl
 	return b
 
 
+## Wejście armii na zamek-bota (#601, ADR 0084): ze strony planu (na bocie każda strona jest wolna), a bez wyboru
+## wejście bota z drogi. Zamek bota (brama od strony drogi) się nie zmienia.
+static func spawn_of(bot: BotCastle, plan: AttackPlan) -> Vector2i:
+	return bot.spawn if plan == null or plan.side < 0 else AttackSide.start_cell(bot.grid.terrain, plan.side)
+
+
 ## Bitwa z danych serwera: odpowiedź `start_attack` (AttackStart.parse_response) albo job workera
 ## w tym samym kształcie. Null, gdy dane dotyczą innego bota, plan nie pasuje do armii (z falami ataku, #691,
-## tylko do 1. fali) albo fale (`front`, `squad_limit`) łamią limity.
+## tylko do 1. fali), fale (`front`, `squad_limit`) łamią limity albo strona startu (`side`, #601) jest zła.
 static func from_start(bot: BotCastle, army: Array, start: Dictionary) -> Battle:
 	if bot == null or army.is_empty() or int(start.get("bot_idx", -1)) != bot.index:
 		return null
 	var waves := AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), army.size())
 	if waves.x < 0:
 		return null
-	var plan := AttackPlan.from_server(start.get("plan"), AttackPlan.plan_squads(army.size(), waves))
+	var plan := AttackPlan.from_server(start.get("plan"), AttackPlan.plan_squads(army.size(), waves), start.get("side"))
 	if plan == null:
 		return null
 	var techs: Array[String] = AttackLaunch.parse_techs(start.get("techs"))

@@ -1372,6 +1372,12 @@ wynik z seeda serwera, raport po końcu misji. Plan ataku na gracza dostaje ze `
 donżon i to, co odsłonił zwiad; pełną kopię zamku i obrony daje dopiero zatwierdzenie planu
 (`launch_attack`), a bez niego serwer nie przyjmie wyniku. Migracja `scouting` i Edge Functions `scout`,
 `scout_reports`, `launch_attack`, `start_attack`, `finish_attack` są na projekcie. Liczby zwiadu są tymczasowe.
+Wybór strony startu ataku po zwiadzie (#601, ADR 0084) jest w kodzie: przycisk „Start: <strona> ▸” pod kartą generała
+przełącza krawędź, z której wchodzi armia. Domyślna to krawędź z drogą wejścia; na gracza dochodzą strony, których
+trójkąt zabudowy przeciął obszar zwiadu z ostatniej doby, a na zamkach-botach wszystkie z lądem. Serwer przyjmuje
+tylko stronę odsłoniętą zwiadem zapisanym na serwerze (migracja `attack_side`, nowe wersje Edge Functions
+`launch_attack`, `start_attack` i `attack_replay`). Migracja, Edge Functions i pack weryfikacji nowego `sim_version`
+czekają na wgranie przed APK.
 Raport i powtórka obrony (#29) są w kodzie. Migracja `attack_replay`, nowa wersja Edge Function
 `launch_attack` (z planem) i nowa `attack_replay` są na projekcie. Stara wersja gry nie zatwierdzi już
 ataku na gracza (`bad_plan`), więc trzeba grać z APK z #29 lub nowszego. Stara funkcja SQL
