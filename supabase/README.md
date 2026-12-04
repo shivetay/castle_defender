@@ -107,6 +107,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
+| `20261208100000_knight` | (#469) | Rycerz konny, jednostka 37. Wgrać po `siege_workshop` i przed wydaniem klienta z #469; wymaga zgody właścicielki. |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
