@@ -22,6 +22,8 @@ extends RefCounted
 ## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
 ## Technologie jednostek epoki IV (#619): A24 Pika, A52 Zaciąg drabów, A53 Strzelcy konni, A54 Ogniomistrzostwo
 ## i A55 Rusznikarstwo, na razie bez efektów (jednostki w #622–#625); A55 stawia Rusznikarnię (#620).
+## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione,
+## na razie bez efektów (Baszta artyleryjska #614, Mur obniżony #613, Barbakan #615).
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -89,6 +91,9 @@ const TECHS: Array = [
 	["O10", "Fosa wodna", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa wodna: Taran jej nie przejedzie, piechota idzie wpław"],
 	["O26", "Odwody", Branch.DEFENSE, 2, false, ["O6"], "zadanie obrony Rezerwa"],
 	["O27", "Ostatnia linia", Branch.DEFENSE, 2, false, ["O26"], "zadanie obrony Odwrót do donżonu"],
+	["O11", "Otwory strzelnicze", Branch.DEFENSE, 3, false, ["A12"], "działa w basztach, budynek Baszta artyleryjska (efekt wkrótce)"],
+	["O12", "Barbakan", Branch.DEFENSE, 3, false, ["O7"], "budynek Barbakan (wkrótce)"],
+	["O13", "Mury obniżone i pogrubione", Branch.DEFENSE, 3, false, ["O11"], "mur +40% odporności na kule (efekt wkrótce)"],
 	["G1", "Karczowanie lasu", Branch.ECONOMY, 0, true, [], "+20% drewna, warunek przejścia I → II"],
 	["G2", "Żarna", Branch.ECONOMY, 0, false, [], "+15% żywności"],
 	["G18", "Łowiectwo", Branch.ECONOMY, 0, false, [], "budynek Chata myśliwego"],
