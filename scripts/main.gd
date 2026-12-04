@@ -446,6 +446,7 @@ func _ready() -> void:
 	defense_panel.visible = false
 	layer.add_child(defense_panel)
 	defense_panel.changed.connect(_on_defence_changed)
+	defense_panel.hint.connect(func(message: String) -> void: hud.message = message)
 	defense_panel.back_requested.connect(_close_defence)
 	defense_panel.replays_requested.connect(_on_replays_pressed)
 
