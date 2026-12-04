@@ -452,6 +452,8 @@ func test_server_ranges_match_game() -> bool:
 	assert_true(plan_sql.contains("'escort'"), "klucz escort")
 	assert_true(plan_sql.contains("private.json_int(e -> 'escort', 1, p_squads)"), "escort w zakresie armii")
 	for key in AttackPlan.ORDER_KEYS:
+		if key == "hold":
+			continue  # ręczny postój Ostrzału jest w `*_fire_hold.sql` (#730, test_fire_hold)
 		assert_true(plan_sql.contains("'%s'" % key), "klucz %s" % key)
 	var tasks := DefensePlan.TASK_NAMES.size()
 	assert_true(sql.contains("TASKS = %d" % tasks), "liczba zadań w komentarzu")
