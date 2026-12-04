@@ -5,6 +5,7 @@ extends TestCase
 
 const K := BuildingTypes.Kind
 const VIEW := Vector2(320, 180)
+const NEWS_MIGRATION := "res://supabase/migrations/20261206110000_news.sql"
 
 
 func _rows() -> Array:
@@ -184,4 +185,99 @@ func test_herald_spot_next_to_notice_board() -> bool:
 	assert_true(spot.y >= px.end.y - 2, "przed deską (od południa)")
 	var a := AmbientView.herald_spot(grid)
 	assert_eq(a, spot, "zawsze to samo miejsce")
+	return true
+
+
+## Wieści z panelu admina (#761, ADR 0086): w kodzie zostaje tylko pierwsze ogłoszenie jako zapas bez sieci,
+## z tym samym id i tekstem co wiersz z migracji `*_news.sql`.
+func test_code_keeps_only_first_announcement() -> bool:
+	assert_eq(NewsBoard.ENTRIES.size(), 1, "w kodzie jeden wpis")
+	var e: Dictionary = NewsBoard.ENTRIES[0]
+	assert_eq(int(e["id"]), 1, "id 1 jak w bazie")
+	assert_eq(e["title"], "Tablica przy Dworze", "tytuł pierwszego ogłoszenia")
+	var sql := FileAccess.get_file_as_string(NEWS_MIGRATION)
+	assert_true(not sql.is_empty(), "migracja istnieje")
+	var joined := RegEx.create_from_string("'\\s*\\|\\|\\s*'").sub(sql, "", true)
+	assert_true(joined.contains("(1, date '%s', '%s'," % [e["date"], e["title"]]), "ten sam wiersz w migracji")
+	assert_true(joined.contains("'%s'" % e["body"]), "ta sama treść w migracji")
+	return true
+
+
+## Kontrakt z bazą: granice jak w kliencie, gracz czyta bez updated_by, klient prosi tylko o swoje kolumny.
+func test_list_path_matches_migration() -> bool:
+	var sql := FileAccess.get_file_as_string(NEWS_MIGRATION)
+	assert_true(sql.contains("char_length(title) between 1 and %d" % NewsBoard.TITLE_MAX), "tytuł do 24")
+	assert_true(sql.contains("char_length(body) between 1 and %d" % NewsBoard.BODY_MAX), "treść do 240")
+	assert_true(sql.contains("grant select (id, published_on, title, body, archived_at, created_at, updated_at)"),
+			"SELECT kolumnowy bez updated_by")
+	assert_true(NewsBoard.LIST_PATH.begins_with("/rest/v1/news?"), "tabela news")
+	assert_true(NewsBoard.LIST_PATH.contains("select=id,date:published_on,title,body"), "kolumny dla parsera")
+	assert_true(not NewsBoard.LIST_PATH.contains("updated_by"), "bez updated_by")
+	assert_true(NewsBoard.LIST_PATH.contains("limit=%d" % NewsBoard.LIST_MAX), "limit jak lista")
+	return true
+
+
+## Kopia z serwera w pliku: brak pliku to wpis z kodu, zapisana lista (także pusta) wraca bez zmian.
+func test_cache_round_trip() -> bool:
+	var path := _path()
+	assert_eq(NewsBoard.cached_or_default(path).size(), NewsBoard.ENTRIES.size(), "bez kopii: wpis z kodu")
+	var list := NewsBoard.parse(_rows())
+	assert_eq(NewsBoard.save_cache(path, list), OK, "zapis kopii")
+	var back := NewsBoard.cached_or_default(path)
+	assert_eq(back.size(), 3, "trzy wpisy z kopii")
+	assert_eq(back[0].id, 3, "najnowszy na górze")
+	assert_eq(back[0].date, "2026-12-04", "data")
+	assert_eq(back[2].body, "Treść pierwszej wieści.", "treść")
+	assert_eq(NewsBoard.save_cache(path, [] as Array[NewsBoard.Entry]), OK, "pusta lista")
+	assert_eq(NewsBoard.cached_or_default(path).size(), 0, "wszystkie wycofane: pusto, bez wpisu z kodu")
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{zepsuty")
+	f.close()
+	assert_eq(NewsBoard.cached_or_default(path).size(), NewsBoard.ENTRIES.size(), "uszkodzona kopia: wpis z kodu")
+	DirAccess.remove_absolute(path)
+	return true
+
+
+## Online: wieści idą z serwera po połączeniu, potem co REFRESH_S; odpowiedź trafia do listy i kopii,
+## a błąd zostawia poprzednią listę.
+func test_client_loads_news_when_online() -> bool:
+	var session_path := "user://test_news_session.json"
+	var cache := _path()
+	SupabaseSession.clear(session_path)
+	var net := SupabaseClient.new()
+	net.setup(SupabaseConfig.parse(JSON.stringify({
+		"url": "https://abc.supabase.co", "publishable_key": "sb_publishable_test123",
+	})), session_path, "user://test_news_sync.json")
+	net.news_path = cache
+	net.news = NewsBoard.cached_or_default(cache)
+	net.fake_transport = true
+	var got: Array[bool] = []
+	net.news_loaded.connect(func(ok: bool) -> void: got.append(ok))
+	net._process(0.0)
+	assert_eq(net.news_requests, 0, "bez połączenia nic")
+	assert_eq(NewsBoard.latest_id(net.news), 1, "bez sieci wpis z kodu")
+	net.handle_auth(SupabaseClient.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({
+		"access_token": "t1", "refresh_token": "r1", "expires_in": 3600,
+		"user": {"id": "00000000-0000-0000-0000-000000000761", "is_anonymous": true},
+	}))
+	net._process(0.0)
+	net._process(0.0)
+	assert_eq(net.news_requests, 1, "po połączeniu jedno pobranie")
+	net.handle_news(HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify([
+		{"id": 2, "date": "2026-12-06", "title": "Z panelu", "body": "Pierwsza wieść z panelu."},
+		{"id": 1, "date": "2026-12-04", "title": "Tablica przy Dworze", "body": "Treść."},
+	]))
+	assert_eq(got, [true] as Array[bool], "news_loaded(true)")
+	assert_eq(NewsBoard.latest_id(net.news), 2, "wieść z panelu")
+	assert_eq(NewsBoard.cached_or_default(cache).size(), 2, "kopia zapisana")
+	net._process(0.0)
+	assert_eq(net.news_requests, 1, "świeże wieści: bez ponownego pobrania")
+	net.load_news()
+	net.handle_news(HTTPRequest.RESULT_SUCCESS, 500, "zły")
+	assert_eq(got, [true, false] as Array[bool], "news_loaded(false)")
+	assert_eq(NewsBoard.latest_id(net.news), 2, "błąd zostawia listę")
+	net.free()
+	SupabaseSession.clear(session_path)
+	SaveGame.delete("user://test_news_sync.json")
+	DirAccess.remove_absolute(cache)
 	return true

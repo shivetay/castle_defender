@@ -1031,8 +1031,9 @@ w sekcji „Następny etap”.
   rozbiórki i przenoszenia; stary zapis dostaje ją przy wczytaniu, a bez wolnego 2×2 HUD prosi „Zrób miejsce 2×2
   na Tablicę”. Rysuje się w materiałach epoki zamku (`CastleView.display_level`), choć stoi na poziomie 1. W bitwie
   jest przeszkodą jak Targ. Dotknięcie otwiera panel z zakładką Wieści (lista z datą, treść, Wróć); poczty nie
-  otwiera. Wieści są na razie w kodzie (`NewsBoard.ENTRIES`, dopisywane przy wydaniu), docelowo z panelu admina
-  (#761). Herold w czerwonym kaftanie czyta przy Tablicy, gdy jest wieść nowsza od obejrzanej (`user://news.json`).
+  otwiera. Wieści pisze się w panelu admina (#761, ADR 0086, tabela `public.news`, migracja `news`); gra pobiera je
+  po połączeniu i co 15 minut, trzyma kopię w `user://news_cache.json`, a bez sieci i kopii pokazuje pierwsze
+  ogłoszenie z kodu. Herold w czerwonym kaftanie czyta przy Tablicy, gdy jest wieść nowsza od obejrzanej (`user://news.json`).
   Kolejność wdrożenia: migracja `notice_board` (Tablica na poziomie 1, jedna, `notice_board_moved`), wydanie
   klienta z nowym `sim_version` i packiem weryfikatora, potem podniesienie `min_code`.
 - **Pakiety i skrócenie budowy w sklepie** (#577, ADR 0053): oferta ma typ. Pakiet („wóz”, ikona wozu) daje
