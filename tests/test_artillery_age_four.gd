@@ -283,17 +283,19 @@ func test_icons_and_texts() -> bool:
 func test_server_migration_knows_guns() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
+	# 36 rodzajów w tej migracji; od #627 (Wóz bojowy) najnowsze tabele są w *_war_wagon.sql
+	assert_true(sql.contains("UNIT_COUNT = 36"), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select 36 $$"), "liczba w private.unit_count")
 	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
-		assert_true(sql.contains("%s = %s" % [pair[0], str(pair[1])]) and sql.contains("array%s" % str(pair[1])),
+		var first: Array = (pair[1] as Array).slice(0, 36)
+		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),
 				pair[0] as String)
 	assert_true(sql.contains("[3, \"A13\", %d], [3, \"A14\", %d], [3, \"A13\", %d]]" % [K.POWDER_HOUSE, K.POWDER_HOUSE,
 			K.POWDER_HOUSE]), "reguły dział")
 	assert_true(sql.contains("{\"%d\": 40, \"%d\": 5}]" % [G.IRON, G.POWDER]), "żelazo i proch Bombardy")
 	assert_true(sql.contains("[150, 0, 0, 0]]"), "150 drewna Bombardy")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna działa")
+	assert_true(sql.contains("between 0 and 35"), "siła obrony zna działa")
 	assert_true(sql.contains("\"A13\": [3, [\"A12\"]], \"A14\": [3, [\"A13\"]]"), "A13 i A14 w drzewku")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")

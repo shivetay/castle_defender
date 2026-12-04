@@ -31,6 +31,7 @@ enum Unit {
 	MERCENARY,
 	FIRE_MASTER,
 	FIELD_GUN, CULVERIN, BOMBARD,
+	WAR_WAGON,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -66,7 +67,7 @@ const UNITS: Array = [
 	["Zwiadowca", C.SPECIAL, 1, 35, 2, 1, 5, "S3", K.SCOUT_HOUSE, {R.FOOD: 15}, {G.HORSE: 1, G.SADDLE: 1}],
 	# Wóz łupowy (#235): logistyka, nie walczy, podnosi capacity łupu. Szkoli się w Stajni (koń
 	# ze Stajni, uprząż od Rymarza), od epoki I bez badań. Liczby TYMCZASOWE, decyzja właścicielki.
-	# To nie Wóz bojowy z epoki IV (A25, Kuźnia).
+	# To nie Wóz bojowy z epoki IV (WAR_WAGON, A25, Kuźnia).
 	["Wóz", C.SPECIAL, 0, 120, 0, 0, 2, "", K.STABLE, {R.WOOD: 40}, {G.HORSE: 1, G.HARNESS: 1}],
 	# Ciężkie epoki III na żelazie (#466): statystyki z notatki Jednostki, kolczuga od Płatnerza (ADR 0033),
 	# pawęż to tarcza od Wytwórcy zbroi skórzanych, halabarda z Kuźni. Żywność TYMCZASOWA.
@@ -118,6 +119,11 @@ const UNITS: Array = [
 	["Taraśnica", ENGINEERING, 3, 90, 30, 9, 2, "A13", K.POWDER_HOUSE, {R.WOOD: 60}, {G.IRON: 15, G.POWDER: 2}],
 	["Kolubryna", ENGINEERING, 3, 120, 45, 13, 2, "A14", K.POWDER_HOUSE, {R.WOOD: 80}, {G.IRON: 25, G.POWDER: 3}],
 	["Bombarda", ENGINEERING, 3, 200, 120, 10, 1, "A13", K.POWDER_HOUSE, {R.WOOD: 150}, {G.IRON: 40, G.POWDER: 5}],
+	# Wóz bojowy epoki IV (#627, ADR 0079): statystyki z notatki Jednostki. Ruchoma osłona: najwyżej 4 najbliższych
+	# strzelców obok dostaje mniej obrażeń od strzał, kul i smoły (BattleConfig.WAR_WAGON_*), a sam strzela jak strzelec.
+	# Szkoli się w Kuźni po A25 Tabor wozowy; koń ze Stajni i uprząż od Rymarza jak u Wozu. Koszty TYMCZASOWE.
+	["Wóz bojowy", ENGINEERING, 3, 350, 6, 4, 1, "A25", K.FORGE, {R.WOOD: 120},
+			{G.IRON: 20, G.HORSE: 1, G.HARNESS: 1}],
 ]
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
@@ -126,17 +132,17 @@ const UNITS: Array = [
 ## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_siege_engineering.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0]
+		5, 5, 5, 5, 0, 0, 0, 0]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
 ## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Kusznik 2 (#467, ADR 0041).
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
 ## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622),
-## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626). Decyzja balansowa właścicielki,
-## TYMCZASOWE.
+## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626), Wóz bojowy 4 (#627). Decyzja
+## balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
-		1, 2, 1, 1, 4, 6, 8]
+		1, 2, 1, 1, 4, 6, 8, 4]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -159,7 +165,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
-		"Taraśnica", "Kolubryna", "Bombarda"]
+		"Taraśnica", "Kolubryna", "Bombarda", "Wóz bojowy"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -199,6 +205,7 @@ const ROLES: Array[String] = [
 	"Lekkie działo polowe: kula z 9 kratek co 3 s w jednostki i budynki.",
 	"Daleki ostrzał z 13 kratek co 5 s: najpierw budynki, potem jednostki.",
 	"Kula 120 z 10 kratek co 7 s. Bije tylko mury, palisady i bramy.",
+	"Ruchoma osłona: 4 najbliższych strzelców obok dostaje −50% od strzał i kul. Strzela z 4 kratek.",
 ]
 
 ## Klasy, przeciw którym jednostka zadaje więcej obrażeń (przewaga > 100%), i te, które zadają jej
@@ -282,11 +289,11 @@ static func upkeep(unit: int) -> int:
 ## Jednostki tylko do zwiadu (#648): nie idą do ataku ani do obrony (ScoutConfig.SCOUT_UNITS).
 const SCOUT_ONLY: Array[int] = [Unit.TRACKER, Unit.SCOUT]
 ## Jednostki, które nie bronią zamku (#648): zwiad, Wóz, Kopacz, Podpalacz i Ogniomistrz (#625, ADR 0077) mają
-## zadania tylko w ataku, a Taran, Kot, artyleria (także działa, #626) i Wieża oblężnicza w obronie nie walczą (ADR 0046). Cieśla, Drabiniarz
-## i Górnik bronią się jak lekka piechota, więc ich tu nie ma.
+## zadania tylko w ataku, a Taran, Kot, artyleria (także działa, #626), Wieża oblężnicza i Wóz bojowy (#627, ADR 0079)
+## w obronie nie walczą (ADR 0046). Cieśla, Drabiniarz i Górnik bronią się jak lekka piechota, więc ich tu nie ma.
 const NOT_IN_DEFENSE: Array[int] = [Unit.TRACKER, Unit.SCOUT, Unit.WAGON, Unit.DIGGER, Unit.FIRE_RAISER,
 		Unit.RAM, Unit.MANTLET, Unit.BALLISTA, Unit.PERRIER, Unit.MANGONEL, Unit.TREBUCHET, Unit.SIEGE_TOWER,
-		Unit.FIRE_MASTER, Unit.FIELD_GUN, Unit.CULVERIN, Unit.BOMBARD]
+		Unit.FIRE_MASTER, Unit.FIELD_GUN, Unit.CULVERIN, Unit.BOMBARD, Unit.WAR_WAGON]
 
 
 ## Czy oddział jednostki `unit` idzie do ataku i dostaje rozkaz w planie (#648). Zły rodzaj: nie.

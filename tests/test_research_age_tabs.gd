@@ -48,7 +48,7 @@ func test_codes_in() -> bool:
 	for code in ResearchPanel.codes_in(TechTree.Branch.ATTACK, 0, 0):
 		assert_eq(TechTree.age(code), 0, "%s z epoki I" % code)
 	var four := ResearchPanel.codes_in(TechTree.Branch.ATTACK, 3, 3)
-	assert_eq(four, ["A24", "A52", "A53", "A54", "A55", "A13", "A14"] as Array[String], "Atak w podzakładce IV")
+	assert_eq(four, ["A24", "A52", "A53", "A54", "A55", "A13", "A14", "A25"] as Array[String], "Atak w podzakładce IV")
 	assert_true(ResearchPanel.codes_in(TechTree.Branch.ATTACK, 0, 3).has("A60"), "perk Zdobywca w podzakładce I")
 	assert_true(not ResearchPanel.codes_in(TechTree.Branch.ATTACK, 2, 3).has("A1"), "A1 nie w podzakładce III")
 	assert_true(ResearchPanel.codes_in(TechTree.Branch.SPECIAL, 3, 3).is_empty(), "Specjalne nie mają jeszcze epoki IV")
@@ -72,7 +72,7 @@ func test_panel_switches_ages() -> bool:
 	var p := _panel(3)
 	p.open()
 	assert_eq(p.age_tab, 3, "otwarcie w epoce gracza")
-	assert_eq(p.shown_codes(p.branch), ["A24", "A52", "A53", "A54", "A55", "A13", "A14"] as Array[String], "Atak epoki IV")
+	assert_eq(p.shown_codes(p.branch), ["A24", "A52", "A53", "A54", "A55", "A13", "A14", "A25"] as Array[String], "Atak epoki IV")
 	assert_eq(p.selected, "A24", "zaznaczona pierwsza technologia epoki")
 	p.select("A1")
 	assert_eq(p.age_tab, 0, "A1 przełącza na epokę I")
