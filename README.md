@@ -261,7 +261,8 @@ w sekcji „Następny etap”.
   zostaje do szkolenia. HP 240, atak 30, szybkość 5, 25 żywności + koń, siodło, zbroja płytowa, kopia i miecz
   (4 żelaza pośrednio), utrzymanie 2 żywności, szkolenie 75 s. Szarża ×2 w pierwszym uderzeniu jak u Kopijnika, łamie
   się na Pikinierze, Mistrz konnicy ją podnosi. Braki towarów w panelu rekrutacji pokazują liczbę tylko powyżej 1.
-  Liczby tymczasowe. Powrót konia do magazynu: #795. Migracja `knight` uczy serwer 38 rodzajów jednostek.
+  Liczby tymczasowe. Powrót konia do magazynu: #795. Migracja `knight` uczy serwer 38 rodzajów jednostek (wgrana na
+  projekt 4.12.2026).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
@@ -1536,8 +1537,8 @@ bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji. Utrzymanie 
 Wóz bojowy (#627) jest w kodzie. Migracja `war_wagon` czeka na zgodę właścicielki na wgranie; do tego czasu serwer
 odrzuca zapis zamku z wozem albo z A25. Osłona wozem zmienia bitwę, więc wydanie dostaje nowy `sim_version` i pack
 weryfikacji. Utrzymanie wozu w złocie wejdzie z #535.
-Rycerz konny (#469) jest w kodzie. Migracja `knight` czeka na zgodę właścicielki na wgranie; do tego czasu serwer
-odrzuca zapis zamku z Rycerzem. Szarża Rycerza zmienia bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
+Rycerz konny (#469) jest w kodzie. Migracja `knight` jest na projekcie `castle_defender` (4.12.2026, za zgodą
+właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 37; starszy klient działa dalej. Szarża Rycerza zmienia bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
 Fosa wodna (#446, ADR 0037) jest w kodzie. Migracja `water_moat` jest na projekcie `castle_defender` (30.11.2026,
 za zgodą właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać budynek 39; starszy klient działa
 dalej. Fosa zmienia bitwę (Taran, spowolnienie), więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
