@@ -16,6 +16,7 @@
 | Łukmistrz (wytwórca łuków) | I | łuki, od poz. 3 łuki refleksyjne |
 | Strzałmistrz (wytwórca strzał) | I | strzały, od epoki III bełty; zapas dla wież i strzelców obrońcy: przy zerowym zapasie na starcie bitwy wieże, donżon i łucznicy (bez strzał) albo Kusznicy (bez bełtów) strzelają 2× wolniej, bitwa towaru nie zużywa (#504); od poziomu 11 (III.1) obok kościanych strzał: strzały z żelaznym grotem (1 Dr + 1 żelazo + 2 pióra → 10) i bełty (1 Dr + 1 żelazo + 1 pióro → 10), po 3 cykle/h bazowo (tymczasowe); #465; od poziomu 16 (IV.1) kule (1 Dr + 1 żelazo → 10), 40–52 cykle/h na IV.1–IV.5 (tymczasowe, #621) |
 | Smolarnia | I | smoła dla Podpalacza i machikuł |
+| Poborca podatkowy | I | złoto: 1 zł na dobę × numer epoki zamku (I: 1 … IV: 4), w skrzyni najwyżej 7 dób, odbiór ikoną obok portretu władcy; G28 Podatki, 2×2, 1 na zamek, bez poziomów, koszt jak Koszary; liczy i wypłaca serwer; liczby TYMCZASOWE; #372, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni\|ADR 0090]] |
 | Studnia | I | gasi pożary (zadanie obrony Gaszenie pożarów, #35), warunek długiego oblężenia |
 | Kamieniołom | I | kamień (+40/60/80/110/140 na h w epoce I, potem 170…310; tymczasowe; wymaga G4, #35; w epoce I od #315) |
 | Młyn | II | +4/8/12/16/20% całej produkcji żywności na II.1–II.5 (jeden Młyn, najwyższy poziom; w ruinie ×75%); G5, 2×2 przy rzece, start od poziomu 6, koszt L1 120/60/20, II.1 = 1020/510/170 (tymczasowe); #388 / #396, [[ADR/0011-budynki-epoki-ii-od-poziomu-6\|ADR 0011]] |

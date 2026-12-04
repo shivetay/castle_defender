@@ -24,6 +24,7 @@ extends RefCounted
 ## i A55 Rusznikarstwo. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622), A52 Draba (#623),
 ## A54 Ogniomistrza (#625, ADR 0077), a Strzelec konny wejdzie w #624. G10 Saletra (epoka IV, wymaga A12) stawia
 ## Prochownię (#616, ADR 0077).
+## G28 Podatki (#372, ADR 0090, epoka I, bez wymagań) stawia Poborcę podatkowego.
 ## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
 ## przeciw kamieniowi, BattleConfig.A14_STONE_PERCENT).
 ## A25 Tabor wozowy (#627, ADR 0080): Wóz bojowy z Kuźni i Osłona wozem (AttackPlan.COVER_WAGON_TECH).
@@ -113,6 +114,7 @@ const TECHS: Array = [
 	["G21", "Rybołówstwo", Branch.ECONOMY, 0, false, [], "budynek Rybak przy rzece"],
 	["G24", "Smolarstwo", Branch.ECONOMY, 0, false, ["G1"], "budynek Smolarnia"],
 	["G4", "Kamieniarstwo", Branch.ECONOMY, 0, false, ["G1"], "budynek Kamieniołom"],
+	["G28", "Podatki", Branch.ECONOMY, 0, false, [], "budynek Poborca podatkowy: złoto co dobę do skrzyni"],
 	["G5", "Młyn wodny", Branch.ECONOMY, 1, false, ["G2"], "budynek Młyn: +4–20% żywności (#388)"],
 	["G6", "Zaprawa wapienna", Branch.ECONOMY, 1, true, ["G4"], "warunek przejścia II → III"],
 	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Węglarz: węgiel drzewny z drewna (#462)"],

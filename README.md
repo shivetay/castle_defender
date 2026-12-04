@@ -1067,6 +1067,14 @@ w sekcji „Następny etap”.
   a nagroda przychodzi z najbliższym zapisem zamku. Wysyłka do jednego gracza, do wybranych (do 50) albo do
   wszystkich idzie przez Edge Function `admin_mail` (rola admina z tokenu), z limitem 20 nagród na gracza
   na dobę. Kolejność wdrożenia: migracja `mail`, funkcje `mail_claim` i `admin_mail`, potem panel i klient.
+- **Poborca podatkowy** (#372, ADR 0090): budynek Gospodarki 2×2 od epoki I z technologią G28 Podatki, jeden na
+  zamek, bez poziomów, koszt i czas jak Koszary. Za każdą pełną dobę od ukończenia do skrzyni wpada 1 zł × numer
+  epoki zamku, najwyżej za 7 dób (liczby tymczasowe). Doby liczy serwer (`public.castle_tax`, wyzwalacz na zapisie
+  zamku), stan podaje `tax_status` (po połączeniu, co 5 minut i po powrocie do gry), a przy portrecie władcy stoi
+  skrzynia, gdy czeka co najmniej 1 zł. Dotknięcie wypłaca złoto przez Edge Function `tax_claim`, które przychodzi
+  z najbliższym zapisem zamku (`castle_loot_pending`). Karta budynku pokazuje złoto w skrzyni i czas do następnej
+  doby, a Gospodarka w statystykach Dworu stawkę na dobę. Migracja `tax_collector` i funkcja `tax_claim` są na projekcie
+  `castle_defender` (4.12.2026), więc klient może wyjść po merge'u.
 - **Flagi z panelu admina** (#280, ADR 0021): klient czyta `public.feature_flags` po połączeniu i co 15 minut
   (`scripts/net/feature_flags.gd`, `SupabaseClient.is_feature_active`), okno od–do na czasie serwera, cache na
   telefonie. Bez wiersza `feature.*` jest włączone, `offer.*` i `event.*` wyłączone; na razie żadna funkcja
