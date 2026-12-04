@@ -36,7 +36,7 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_true(not TechTree.is_key(code), "%s nie jest kluczowa" % code)
 		assert_true(not TechTree.is_doctrine(code) and not TechTree.is_leveled(code), "%s nie jest doktryną" % code)
 		assert_eq(TechTree.max_level(code, 3), 1, "%s ma jeden poziom" % code)
-		if not code in ["A24", "A52", "A55"]:
+		if not code in ["A24", "A52", "A54", "A55"]:
 			assert_true(TechTree.effect(code).ends_with("(efekt wkrótce)"), "%s: efekt wejdzie w swoim tickecie" % code)
 		assert_true(not TechTree.COST_FACTOR.has(code), "%s ma zwykły koszt epoki" % code)
 		assert_true(not Battle.battle_tech_codes().has(code), "%s nie działa jeszcze w bitwie" % code)
@@ -44,6 +44,7 @@ func test_tree_ages_and_requirements() -> bool:
 	assert_eq(TechTree.effect("A55"), "budynek Rusznikarnia, jednostka Hakownik (następca Kusznika)",
 			"A55: Rusznikarnia (#620) i Hakownik (#622)")
 	assert_eq(TechTree.effect("A24"), "jednostka Pikinier (następca Halabardnika)", "A24: Pikinier (#622)")
+	assert_eq(TechTree.effect("A54"), "jednostka Ogniomistrz: garnki z prochem i smołą", "A54: Ogniomistrz (#625)")
 	assert_eq(TechTree.effect("A52"), "jednostka Drab (następca Wojownika z toporem)", "A52: Drab (#623)")
 	assert_eq(TechTree.age("A12"), 2, "A12 Proch strzelniczy zostaje w epoce III (#607)")
 	assert_true(TechTree.is_key("A12"), "A12 dalej kluczowa ★")
@@ -57,12 +58,12 @@ func test_rows_order() -> bool:
 	for i in range(1, order.size()):
 		assert_true(codes.find(order[i - 1]) < codes.find(order[i]), "%s przed %s" % [order[i - 1], order[i]])
 	var first := codes.find("A24")
-	var last := codes.find("A55")
+	var last := codes.find("A14")  # za A55 stoją A13 i A14 (#626, ADR 0078)
 	for i in codes.size():
 		if i < first:
 			assert_true(TechTree.age(codes[i]) <= 3, "%s przed technologiami epoki IV" % codes[i])
 		elif i > last:
-			assert_true(TechTree.effect(codes[i]).begins_with("perk władcy"), "po A55 tylko perki władcy, a jest %s" % codes[i])
+			assert_true(TechTree.effect(codes[i]).begins_with("perk władcy"), "po A14 tylko perki władcy, a jest %s" % codes[i])
 	return true
 
 

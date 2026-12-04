@@ -7,9 +7,9 @@ const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 ## Najnowsza tabela czasu poziomu 1 i lista umocnień (#391: Kapliczka).
-const MILL_MIGRATION := "res://supabase/migrations/20261203190000_gunsmith.sql"
+const MILL_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
 ## Najnowsza wersja `private.locked_new_building` (#391, Kapliczka z U1, Kaplica z U3).
-const TECH_MIGRATION := "res://supabase/migrations/20261203190000_gunsmith.sql"
+const TECH_MIGRATION := "res://supabase/migrations/20261204190000_powder_house.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 const K := BuildingTypes.Kind

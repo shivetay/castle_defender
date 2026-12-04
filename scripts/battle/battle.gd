@@ -102,6 +102,8 @@ class Structure:
 	var burning := 0
 	## Brona tej bramy już opadła (O7, #443): drugi upadek burzy bramę.
 	var portcullis := false
+	## Prochownia już wybuchła (#616, ADR 0077): wybuch jest tylko raz.
+	var exploded := false
 
 
 var tick := 0
@@ -812,6 +814,8 @@ func checksum() -> int:
 		h = _mix(h, structures[id].burning)
 		if structures[id].portcullis:
 			h = _mix(h, 7)  # tylko z O7 (#443): stare sumy bez zmian
+		if structures[id].exploded:
+			h = _mix(h, 616)  # tylko po wybuchu Prochowni (#616): stare sumy bez zmian
 	for c: Vector2i in moat:
 		h = _mix(h, c.x * 256 + c.y)
 		h = _mix(h, moat[c])
@@ -1449,15 +1453,19 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
-## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy.
+## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy. Garnek
+## Ogniomistrza (#625, ADR 0077) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT).
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE:
 		return 0
 	if BattleConfig.WALL_ONLY.has(unit) and not _breach_kind(kind):
-		return 0  # Trebusz (#105) bije tylko mury, palisady i bramy
+		return 0  # Trebusz (#105) i Bombarda (#626) biją tylko mury, palisady i bramy
 	var dmg := UnitTypes.attack(unit)
 	if BattleConfig.AXE_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
 		dmg = dmg * BattleConfig.AXE_VS_WOOD_PERCENT / 100
+	if BattleConfig.FIRE_POT_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
+		@warning_ignore("integer_division")
+		dmg = dmg * BattleConfig.FIRE_POT_VS_WOOD_PERCENT / 100
 	return dmg
 
 
@@ -1563,6 +1571,34 @@ func _destroy(s: Structure) -> void:
 			_retreat_astar.set_point_solid(Vector2i(x, y), false)
 	for f in fighters:
 		f.repath_in = 0  # wyłom zmienia najkrótszą drogę
+	if BattleConfig.POWDER_BLAST_KINDS.has(s.kind) and not s.exploded:
+		_explode(s)
+
+
+## Wybuch Prochowni (#616, ADR 0077), raz na budynek: POWDER_BLAST_DAMAGE (bez rozrzutu) każdemu innemu żywemu
+## budynkowi, który zachodzi na jej prostokąt powiększony o POWDER_BLAST_RADIUS, i każdej żywej jednostce obu stron
+## na nim (poza jadącymi w Wieży oblężniczej). Budynki w kolejności `structures`, jednostki w kolejności `fighters`.
+## Sąsiednia Prochownia, która padnie od wybuchu, wybucha od razu (raz, `exploded`), więc łańcuch się kończy.
+func _explode(s: Structure) -> void:
+	s.exploded = true
+	var blast := s.rect.grow(BattleConfig.POWDER_BLAST_RADIUS)
+	for id: int in structures.keys():
+		var o := structures[id]
+		if o == s or o.hp <= 0 or not o.rect.intersects(blast):
+			continue
+		o.hp -= BattleConfig.POWDER_BLAST_DAMAGE
+		if o.hp <= 0:
+			_destroy(o)
+	for f in fighters:
+		if not f.alive() or f.aboard != 0 or not blast.has_point(f.cell()):
+			continue
+		_hurt(f, BattleConfig.POWDER_BLAST_DAMAGE)
+	if record_fx:
+		for y in range(blast.position.y, blast.end.y):
+			for x in range(blast.position.x, blast.end.x):
+				var px := x * BattleConfig.SUB + BattleConfig.SUB / 2
+				var py := y * BattleConfig.SUB + BattleConfig.SUB / 2
+				_record(Fx.HIT, s.kind, px, py, px, py)
 
 
 ## O7 Brona i most zwodzony (#443, ADR 0057): Brama z broną obrońcy (od O7_MIN_GATE_LEVEL) przy pierwszym upadku
@@ -2487,8 +2523,8 @@ func _order_feint(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 			approach.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 
 
-## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela i Trebusz idą na swoją kratkę postoju (jak w Ostrzale: od strony
-## wejścia, na pełny zasięg od odcinka) i biją tylko wskazany odcinek wału, palisady, Pomostu albo bramę, także Mangonela,
+## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela, Trebusz, Kolubryna i Bombarda (#626) idą na swoją kratkę
+## postoju (jak w Ostrzale: od strony wejścia, na pełny zasięg od odcinka) i biją tylko wskazany odcinek wału, palisady, Pomostu albo bramę, także Mangonela,
 ## bez strzałów w jednostki (obszar 3×3 Perriery i Mangoneli zostaje). Upadek odcinka to wykonane zadanie, a potem machiny
 ## wybierają cele jak bez rozkazu. Bez odcinka muru na celu albo dla innej jednostki (np. zmieniony klient): Szturm
 ## frontalny.
@@ -2991,9 +3027,10 @@ func riders(tower: Fighter) -> int:
 
 # --- Artyleria (#105 PR (b), ADR 0046) ---------------------------------------------------------------
 
-## Czy machina sama wybiera cele (Perriera, Mangonela, Trebusz). Balista strzela jak zwykły strzelec.
+## Czy machina sama wybiera cele (Perriera, Mangonela, Trebusz, Kolubryna, Bombarda). Balista i Taraśnica
+## strzelają jak zwykły strzelec (BattleConfig.FREE_FIRE_ARTILLERY).
 static func _aims(unit: int) -> bool:
-	return BattleConfig.ARTILLERY.has(unit) and unit != UnitTypes.Unit.BALLISTA
+	return BattleConfig.ARTILLERY.has(unit) and not BattleConfig.FREE_FIRE_ARTILLERY.has(unit)
 
 
 ## Artyleria atakującego: strzela w budynek ze swojej listy celów w zasięgu (artillery_target), a bez niego
@@ -3005,6 +3042,13 @@ func _artillery_act(f: Fighter, goal: Structure) -> void:
 		f.target = 0
 		_strike_structure(f, s)
 		return
+	if BattleConfig.ANY_TARGET_ARTILLERY.has(f.unit):
+		# Kolubryna (#626, ADR 0078): bez budynku w zasięgu bije wroga w zasięgu
+		var enemy := _enemy_for(f)
+		if enemy != null and _in_range(f, enemy.x, enemy.y, range_of(f)):
+			f.target = enemy.id
+			_strike_unit(f, enemy)
+			return
 	if _hold(f):
 		return
 	if goal != null:
@@ -3014,8 +3058,8 @@ func _artillery_act(f: Fighter, goal: Structure) -> void:
 
 
 ## Budynek, w który machina `f` strzela najpierw: najbliższy żywy w zasięgu z jej listy (przy remisie pierwszy
-## w kolejności budynków). Perriera: palisady i drewno; Mangonela: budynki wewnątrz murów; Trebusz: mury,
-## palisady i bramy. Null, gdy żadnego nie ma w zasięgu.
+## w kolejności budynków). Perriera: palisady i drewno; Mangonela: budynki wewnątrz murów; Trebusz i Bombarda: mury,
+## palisady i bramy; Kolubryna: każdy budynek (#626). Null, gdy żadnego nie ma w zasięgu.
 func artillery_target(f: Fighter) -> Structure:
 	if f.unit == UnitTypes.Unit.MANGONEL and not _inside_ready:
 		_mark_inside()
@@ -3044,8 +3088,10 @@ func _artillery_wants(unit: int, s: Structure) -> bool:
 			return s.kind == BuildingTypes.Kind.PALISADE or BuildingTypes.is_wooden_at(s.kind, s.level)
 		UnitTypes.Unit.MANGONEL:
 			return _inside_structure(s)
-		UnitTypes.Unit.TREBUCHET:
+		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD:
 			return _breach_kind(s.kind)
+		UnitTypes.Unit.CULVERIN:
+			return true
 	return false
 
 
@@ -3066,8 +3112,9 @@ func impact_cell(f: Fighter, r: Rect2i) -> Vector2i:
 	return Vector2i(clampi(c.x, r.position.x, r.end.x - 1), clampi(c.y, r.position.y, r.end.y - 1))
 
 
-## Pocisk z obszarem (Perriera, Mangonela): budynki, które zachodzą na kwadrat 3×3 wokół kratki `c`, dostają pełne
-## obrażenia machiny, a wrogie jednostki na nim AREA_UNIT_PERCENT%. Kolejność budynków i jednostek jest stała.
+## Pocisk z obszarem (Perriera, Mangonela, garnek Ogniomistrza): budynki, które zachodzą na kwadrat 3×3 wokół kratki
+## `c`, dostają pełne obrażenia, a wrogie jednostki na nim AREA_UNIT_PERCENT%. Garnek Ogniomistrza (#625, ADR 0077)
+## podpala żywe drewniane budynki w obszarze, które jeszcze nie płoną. Kolejność budynków i jednostek jest stała.
 func _area_hit(f: Fighter, c: Vector2i) -> void:
 	var r := BattleConfig.AREA_RADIUS
 	var area := Rect2i(c - Vector2i(r, r), Vector2i(2 * r + 1, 2 * r + 1))
@@ -3078,6 +3125,8 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 		s.hp -= _roll(morale_damage(f, _conqueror(f, ball_damage(f, s, structure_damage(f.unit, s.kind, s.level)))))
 		if s.hp <= 0:
 			_destroy(s)
+		elif BattleConfig.FIRE_POT_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
+			s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
 	for o in fighters:
 		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue

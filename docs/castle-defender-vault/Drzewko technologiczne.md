@@ -30,8 +30,8 @@
 | A11 | Pozorowany odwrót | III | manewr Fałszywy atak | A7 |
 | A23 | Halabarda | III | jednostka Halabardnik | A8 |
 | A12 | ★ Proch strzelniczy | III | warunek przejścia III → IV, odblokowuje broń palną | A9 |
-| A13 | Bombardy | IV | jednostka Bombarda | A12 |
-| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626) | A13 |
+| A13 | Bombardy | IV | jednostki Taraśnica i Bombarda (#626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]) | A12 |
+| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna | A13 |
 | A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
 | A25 | Tabor wozowy | IV | jednostka Wóz bojowy | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter | A13 |
@@ -80,7 +80,7 @@ Technologie odblokowują budynki rekrutacji i wytwórców z [[Klasy jednostek i 
 | A51 | Rycerstwo | III | jednostka Rycerz konny | A49, A22 |
 | A52 | Zaciąg drabów | IV | jednostka Drab, następca Wojownika z toporem (#623) | A48 |
 | A53 | Strzelcy konni | IV | jednostka Strzelec konny | A8, A7 |
-| A54 | Ogniomistrzostwo | IV | jednostka Ogniomistrz | A12, A3 |
+| A54 | Ogniomistrzostwo | IV | jednostka Ogniomistrz: garnki z prochem i smołą (#625, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | A12, A3 |
 | A55 | Rusznikarstwo | IV | budynek Rusznikarnia; jednostka Hakownik, następca Kusznika (#622) | A12, A48 |
 | A56 | Hajducy | V | jednostka Hajduk | A55 |
 | A57 | Gwardia | V | jednostka Gwardzista z partyzaną | A49, A24 |
@@ -131,7 +131,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G7 | Prawo targowe | III | efekt otwarty, do ustalenia w #103 ([[ADR/0022-epoka-iii-szkielet-i-przejscie\|ADR 0022]]); nie dotyczy budynku Targ | G5 |
 | G8 | Trójpolówka | III | +25% żywności | G5 |
 | G9 | Cechy rzemieślnicze | III | budowa −10% czasu | G7 |
-| G10 | Saletra | IV | budynek Prochownia, surowiec proch | A12 |
+| G10 | Saletra | IV | budynek Prochownia: proch z węgla drzewnego i kamienia (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | A12 |
 | G11 | Spichlerz chroniony | IV | +15% surowców chronionych przed łupem | G8 |
 | G18 | Łowiectwo | I | budynek Chata myśliwego (myśliwy): skóry, kość, ścięgna, pióra, trochę żywności | — |
 | G19 | Garbarstwo | I | budynek Garbarnia (wyprawiona skóra) | G18 |

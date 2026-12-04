@@ -90,9 +90,9 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Perriera | II | 80 | 22 (obszar) | 8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Koszary |
 | Mangonela | III | 100 | 30 (obszar) | 9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Kuźnia |
 | Trebusz | III | 150 | 80 (mury) | 12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Kuźnia |
-| Taraśnica | IV | 90 | 30 | 9 | 2 | lekkie działo polowe | A13 | Prochownia |
-| Kolubryna | IV | 120 | 45 | 13 | 2 | daleki ostrzał | A14 | Prochownia |
-| Bombarda | IV | 200 | 120 (mury) | 10 | 1 | kruszy wysokie mury | A13 | Prochownia |
+| Taraśnica | IV | 90 | 30 | 9 | 2 | lekkie działo polowe: kula co 3 s w jednostki i budynki na drodze; 60 drewna, 15 żelaza, 2 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
+| Kolubryna | IV | 120 | 45 | 13 | 2 | daleki ostrzał co 5 s: najbliższy budynek, bez niego wróg; Wybicie wyłomu; 80 drewna, 25 żelaza, 3 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A14 | Prochownia |
+| Bombarda | IV | 200 | 120 (mury) | 10 | 1 | kruszy wysokie mury: tylko mury, palisady i bramy co 7 s; Wybicie wyłomu; 150 drewna, 40 żelaza, 5 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
 | Moździerz | V | 140 | 60 (obszar) | 11 | 1 | strzela nad murami | A14 | Odlewnia dział |
 | Kartauna | V | 220 | 140 (mury) | 11 | 1 | ciężkie działo oblężnicze, bije bastiony | A14 | Odlewnia dział |
 | Działo 12-funtowe | VI | 180 | 80 | 14 | 1 | ciężka artyleria piesza, kartacze z bliska | A14, G13 | Odlewnia dział |
@@ -111,7 +111,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Cyrulik | III | specjalna | 40 | — | 2 | 3 | leczy 3 HP/s jednostki w promieniu 2 | Kaplica | zioła i opatrunki (Zielarnia) |
 | Drab | IV | lekka | 70 | 14 | 1 | 4 | tani najemnik, wspina się po drabinach o 30% szybciej (także obok Drabiniarza), topór ×1,5 przeciw drewnu i A1 jak Wojownik z toporem; następca Wojownika z toporem, który zostaje do szkolenia ([[ADR/0075-drab-ewolucja-topornika|ADR 0075]]) | Koszary | broń (Kuźnia, żelazo) |
 | Strzelec konny | IV | szybka | 100 | 15 | 6 | 5 | strzela z kuszy w ruchu, nęka strzelców | Stajnia | koń, kusza (Warsztat kuszniczy), bełty |
-| Ogniomistrz | IV | specjalna | 50 | 20 + ogień (obszar) | 4 | 3 | rzuca garnki z prochem i smołą, ×2 przeciw drewnu | Prochownia | proch, smoła |
+| Ogniomistrz | IV | specjalna | 50 | 20 + ogień (obszar) | 4 | 3 | rzuca garnki z prochem i smołą: obszar 3×3, ×2 przeciw drewnu, podpala drewno; tylko do ataku (#625, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | Prochownia | proch, smoła |
 | Hajduk | V | lekka | 75 | 20 | 4 | 4 | szabla i rusznica, strzela i dobija wręcz | Koszary | broń palna (Rusznikarnia), proch |
 | Gwardzista z partyzaną | V | ciężka | 150 | 24 | 2 | 2 | kirys, osłania muszkieterów przed konnicą | Dom drużyny | kirys (Płatnerz, żelazo), partyzana (Kuźnia) |
 | Strzelec wyborowy | V | specjalna | 45 | 45 | 10 | 2 | gwintówka, celuje w komendanta, kanonierów i obsługę dział | Arsenał | gwintówka (Rusznikarnia), proch |

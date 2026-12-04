@@ -16,7 +16,8 @@ func test_attack_skips_scouts_only() -> bool:
 
 func test_defense_matrix() -> bool:
 	var hidden: Array[int] = [U.TRACKER, U.SCOUT, U.WAGON, U.DIGGER, U.FIRE_RAISER, U.RAM, U.MANTLET,
-			U.BALLISTA, U.PERRIER, U.MANGONEL, U.TREBUCHET, U.SIEGE_TOWER]
+			U.BALLISTA, U.PERRIER, U.MANGONEL, U.TREBUCHET, U.SIEGE_TOWER, U.FIRE_MASTER,
+			U.FIELD_GUN, U.CULVERIN, U.BOMBARD]
 	for unit in UnitTypes.UNITS.size():
 		assert_eq(UnitTypes.in_defense(unit), not hidden.has(unit), "%s w obronie" % UnitTypes.unit_name(unit))
 	for unit: int in [U.CARPENTER, U.LADDERMAN, U.MINER, U.AXE_WARRIOR, U.PEASANT]:

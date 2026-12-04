@@ -106,7 +106,7 @@ func test_icons_and_texts() -> bool:
 			assert_eq(row.length(), PixelIcons.SIZE, "wiersz ikony 5 px")
 			for ch in row:
 				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "kolor ikony z palety")
-	assert_eq(icons.size(), 4, "cztery różne ikony")
+	assert_eq(icons.size(), BattleConfig.ARTILLERY.size(), "każda artyleria (od #626 z działami) ma inną ikonę")
 	assert_eq(BattleEffects.missile_for(U.BALLISTA), BattleEffects.Missile.BOLT, "Balista: bełt")
 	for u: int in [U.PERRIER, U.MANGONEL, U.TREBUCHET]:
 		assert_eq(BattleEffects.missile_for(u), BattleEffects.Missile.STONE, "%s: kamień" % UnitTypes.unit_name(u))
