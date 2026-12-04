@@ -1,5 +1,5 @@
 -- Testy Pikiniera i Hakownika (#622, ADR 0072, migracja `*_pikeman_arquebusier.sql`), uruchamiane przez `supabase test db`
--- (pgTAP). Kryteria: serwer zna 31 rodzajów jednostek; Pikinier (29) wymaga A24, epoki IV i Domu drużyny (19), zużywa
+-- (pgTAP). Kryteria: serwer zna 32 rodzaje jednostek (od #623 Drab 31); Pikinier (29) wymaga A24, epoki IV i Domu drużyny (19), zużywa
 -- pikę (32) i napierśnik (33); Hakownik (30) wymaga A55, epoki IV i Strzelnicy (20), zużywa hakownicę (30) i 10 kul (34).
 -- Bez towarów zapis odpada (`unit_no_goods`), zamek epoki III dostaje `unit_age`, a bez technologii `unit_locked`. Te same
 -- liczby liczy `tests/test_pikeman_arquebusier.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni, a gracz
@@ -11,7 +11,7 @@ set search_path = public, extensions;
 select plan(34);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 31, '31 rodzajów jednostek (Pikinier 29, Hakownik 30)');
+select is(private.unit_count(), 32, '32 rodzaje jednostek (Pikinier 29, Hakownik 30, od #623 Drab 31)');
 select is(private.unit_carry(29), 5, 'Pikinier: udźwig 5');
 select is(private.unit_carry(30), 5, 'Hakownik: udźwig 5');
 select is(private.unit_upkeep(29), 1, 'Pikinier: utrzymanie 1/h');
@@ -22,7 +22,7 @@ select is(private.unit_res_cost(29), '{0, 0, 20, 0}'::bigint[], 'Pikinier: 20 ż
 select is(private.unit_res_cost(30), '{0, 0, 15, 0}'::bigint[], 'Hakownik: 15 żywności');
 select is(private.unit_goods_cost(29), '{"32": 1, "33": 1}'::jsonb, 'Pikinier: pika i napierśnik');
 select is(private.unit_goods_cost(30), '{"30": 1, "34": 10}'::jsonb, 'Hakownik: hakownica i 10 kul');
-select is(private.unit_goods_cost(31), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(32), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 29, '[3, "A24", 19]'::jsonb, 'Pikinier: epoka IV, A24, Dom drużyny');
 select is(private.unit_rules() -> 30, '[3, "A55", 20]'::jsonb, 'Hakownik: epoka IV, A55, Strzelnica');
 select is(private.train_ms(29, 1), 70000::bigint, 'Pikinier: 70 s na poziomie 1');
@@ -34,8 +34,8 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 29, 10], [2,
   'siła obrony: 10 Pikinierów (15) i 10 Hakowników (16)');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 29, 10]]}}', '{"orders": [[1, 6, 0, 0, []]]}'), 160,
   'Pikinierzy w garnizonie: 16 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 31, 10]]}}', null), 0,
-  'rodzaj 31 nie liczy się do siły');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 32, 10]]}}', null), 0,
+  'rodzaj 32 nie liczy się do siły');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$

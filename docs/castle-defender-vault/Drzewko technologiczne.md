@@ -78,7 +78,7 @@ Technologie odblokowują budynki rekrutacji i wytwórców z [[Klasy jednostek i 
 | A49 | Płatnerstwo | III | budynek Płatnerz (kolczugi, zbroje płytowe) | A48 |
 | A50 | Szermierka z puklerzem | III | jednostka Puklerznik | A48 |
 | A51 | Rycerstwo | III | jednostka Rycerz konny | A49, A22 |
-| A52 | Zaciąg drabów | IV | jednostka Drab | A48 |
+| A52 | Zaciąg drabów | IV | jednostka Drab, następca Wojownika z toporem (#623) | A48 |
 | A53 | Strzelcy konni | IV | jednostka Strzelec konny | A8, A7 |
 | A54 | Ogniomistrzostwo | IV | jednostka Ogniomistrz | A12, A3 |
 | A55 | Rusznikarstwo | IV | budynek Rusznikarnia; jednostka Hakownik, następca Kusznika (#622) | A12, A48 |

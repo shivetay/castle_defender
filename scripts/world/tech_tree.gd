@@ -21,8 +21,8 @@ extends RefCounted
 ## to zwykła technologia epoki III, nie jedna z DOCTRINES. Perki władcy epoki III (#39, ADR 0054): poziom 3 linii
 ## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
 ## Technologie jednostek epoki IV (#619): A24 Pika, A52 Zaciąg drabów, A53 Strzelcy konni, A54 Ogniomistrzostwo
-## i A55 Rusznikarstwo. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622), reszta jednostek
-## w #623–#625.
+## i A55 Rusznikarstwo. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622), A52 Draba (#623),
+## reszta jednostek w #624–#625.
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione,
 ## na razie bez efektów (Baszta artyleryjska #614, Mur obniżony #613, Barbakan #615).
 
@@ -35,7 +35,7 @@ const AGE_NUMERALS: Array[String] = ["I", "II", "III", "IV"]
 ## Wiersz: [kod, nazwa, gałąź, epoka (0 = I), kluczowa ★, wymagane kody, efekt].
 ## Kolejność wierszy to kolejność kafelków na ekranie drzewka.
 const TECHS: Array = [
-	["A1", "Hartowane topory", Branch.ATTACK, 0, false, [], "wojownicy +15% obrażeń przeciw drewnu"],
+	["A1", "Hartowane topory", Branch.ATTACK, 0, false, [], "wojownicy z toporem i drabi +15% obrażeń przeciw drewnu"],
 	["A2", "Łuk kompozytowy", Branch.ATTACK, 0, false, [], "łucznicy +20% zasięgu"],
 	["A3", "Pochodnie smolne", Branch.ATTACK, 0, false, ["G24"], "jednostka Podpalacz, manewr Podpalenie"],
 	["A4", "Taktyka oskrzydlenia", Branch.ATTACK, 0, false, ["A1"], "manewr Oskrzydlenie"],
@@ -68,7 +68,7 @@ const TECHS: Array = [
 	["A10", "Wieże oblężnicze", Branch.ATTACK, 2, false, ["A5"], "jednostka Wieża oblężnicza, manewr Wieża oblężnicza"],
 	["A30", "Sztuka minierska", Branch.ATTACK, 2, false, ["A6"], "jednostka Górnik, manewr Podkop"],
 	["A24", "Pika", Branch.ATTACK, 3, false, ["A23"], "jednostka Pikinier (następca Halabardnika)"],
-	["A52", "Zaciąg drabów", Branch.ATTACK, 3, false, ["A48"], "jednostka Drab (efekt wkrótce)"],
+	["A52", "Zaciąg drabów", Branch.ATTACK, 3, false, ["A48"], "jednostka Drab (następca Wojownika z toporem)"],
 	["A53", "Strzelcy konni", Branch.ATTACK, 3, false, ["A8", "A7"], "jednostka Strzelec konny (efekt wkrótce)"],
 	["A54", "Ogniomistrzostwo", Branch.ATTACK, 3, false, ["A12", "A3"], "jednostka Ogniomistrz (efekt wkrótce)"],
 	["A55", "Rusznikarstwo", Branch.ATTACK, 3, false, ["A12", "A48"], "budynek Rusznikarnia, jednostka Hakownik (następca Kusznika)"],

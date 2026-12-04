@@ -237,11 +237,12 @@ func test_icons_and_texts() -> bool:
 func test_server_migration_knows_units() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
+	# 31 rodzajów w tej migracji; od #623 (Drab) najnowsze tabele są w *_mercenary.sql
+	assert_true(sql.contains("UNIT_COUNT = 31"), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select 31 $$"), "liczba w private.unit_count")
 	assert_true(sql.contains("[3, \"A24\", %d], [3, \"A55\", %d]]" % [K.WARBAND_HOUSE, K.ARCHERY_RANGE]), "reguły obu jednostek")
 	assert_true(sql.contains("{\"%d\": 1, \"%d\": 1}, {\"%d\": 1, \"%d\": 10}]" % [G.PIKE, G.BREASTPLATE, G.ARQUEBUS, G.BULLET]),
 			"pika i napierśnik, hakownica i kule w koszcie")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna obie jednostki")
+	assert_true(sql.contains("between 0 and 30"), "siła obrony zna obie jednostki")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;"), "bez uprawnień dla klienta")
 	return true
