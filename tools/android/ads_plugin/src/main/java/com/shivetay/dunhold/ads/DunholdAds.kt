@@ -173,7 +173,11 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
     @UsedByGodot
     fun is_loaded(): Boolean = rewarded != null
 
-    /** Wczytuje reklamę rewarded; wynik sygnałem `ad_loaded` albo `ad_failed_to_load(kod)`. */
+    /**
+     * Wczytuje reklamę rewarded; wynik sygnałem `ad_loaded` albo `ad_failed_to_load(kod)`. Wywołanie w trakcie
+     * wczytywania nie startuje drugiego: wynik trwającego wczytania przychodzi tym samym sygnałem, który słyszą
+     * wszyscy podłączeni, więc nikt nie czeka bez odpowiedzi.
+     */
     @UsedByGodot
     fun load_rewarded() {
         val act = activity
@@ -186,6 +190,7 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
             return
         }
         if (loading) {
+            // trwające wczytanie i tak wyśle ad_loaded albo ad_failed_to_load
             return
         }
         loading = true
