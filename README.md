@@ -241,7 +241,7 @@ w sekcji „Następny etap”.
   Ruchoma osłona: 4 najbliżsi strzelcy atakującego o kratkę od wozu dostają −50% obrażeń od strzał, kul i smoły
   (wręcz pełne), osłony kilku wozów się nie sumują. W planie ataku wóz ma Osłonę po A25 (idzie przy oddziale, ale
   strzałów nie przejmuje). W obronie nie walczy. Liczby tymczasowe. Migracja `war_wagon` uczy serwer 37 rodzajów
-  jednostek, A25 i Osłony wozem (czeka na wgranie).
+  jednostek, A25 i Osłony wozem (wgrana na projekt 4.12.2026).
 - Kamienne budowle epoki III (#103, PR 1 z 9, ADR 0026, `scripts/gfx/age_iii_building_art.gd`): od poziomu 11
   Palisada to Mur kurtynowy, Wieża to Baszta czworoboczna, Brama to Brama z broną, a Wieża grodowa to Donżon
   (`BuildingTypes.name_of` / `short_name_of` z poziomem). Te budowle oraz Wał i Fosa sucha mają kamienny rysunek
