@@ -635,6 +635,7 @@ func _ready() -> void:
 	net.shop_loaded.connect(shop_panel.set_groups)
 	net.shop_claimed.connect(_on_shop_claimed)
 	net.mail_loaded.connect(_on_mail_loaded)
+	net.news_loaded.connect(_on_news_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.google_done.connect(_on_google_done)
 	net.google_conflict.connect(_on_google_conflict)
@@ -736,16 +737,30 @@ func _ensure_notice_board() -> void:
 		hud.message = NOTICE_BOARD_NO_ROOM
 
 
+## Wieści do Tablicy (#761): z serwera, kopii albo kodu (SupabaseClient.news); bez klienta sieci wpis z kodu.
+func _news_list() -> Array[NewsBoard.Entry]:
+	return net.news if net != null and net.is_inside_tree() else NewsBoard.cached_or_default(NewsBoard.CACHE_PATH)
+
+
 ## Herold przy Tablicy (#707): czyta, gdy jest wieść nowsza od obejrzanej.
 func _update_herald() -> void:
-	ambient.herald = NewsBoard.has_news(NewsBoard.entries(), _news_seen)
+	ambient.herald = NewsBoard.has_news(_news_list(), _news_seen)
+
+
+## Nowa lista wieści z serwera (#761): herold staje od razu, gdy przyszła nowsza wieść; otwarty panel się odświeża.
+func _on_news_loaded(ok: bool) -> void:
+	if not ok:
+		return
+	_update_herald()
+	if news_panel.visible and news_panel.open_id == 0:
+		news_panel.open(_news_list())
 
 
 ## Dotknięcie Tablicy (#707): od razu Wieści, bez karty budynku.
 func _open_news() -> void:
 	_deselect()
 	hud.overlay = true
-	news_panel.open(NewsBoard.entries())
+	news_panel.open(_news_list())
 	hud.message = "Wieści z Tablicy"
 
 

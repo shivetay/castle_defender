@@ -1,26 +1,31 @@
 class_name NewsBoard
 extends RefCounted
-## Wieści na Tablicy (#707, ADR 0085): krótkie wpisy dla wszystkich graczy (co nowego w grze). Dziś są w kodzie
-## (ENTRIES, dopisywane przy wydaniu z notki dla graczy, #450), docelowo przyjdą z panelu admina (#761), więc gra
-## czyta je przez parse() z granicami i znakami fontu jak poczta (MailNet). Najwyższe obejrzane id leży w
+## Wieści na Tablicy (#707, ADR 0085): krótkie wpisy dla wszystkich graczy (co nowego w grze). Pisze je właścicielka
+## w panelu admina do `public.news` (#761, ADR 0086); gra pobiera je po połączeniu i co REFRESH_S (SupabaseClient),
+## trzyma kopię w CACHE_PATH, a bez sieci i kopii pokazuje wpis z kodu (ENTRIES, to samo id co w bazie). Wiersze z
+## serwera przechodzą przez parse() z granicami i znakami fontu jak poczta (MailNet). Najwyższe obejrzane id leży w
 ## `user://news.json`, osobno od zapisu zamku: nie jedzie na serwer, a „Zacznij od nowa” go nie kasuje. Herold przy
 ## Tablicy czyta, gdy jest wieść o id wyższym niż obejrzane (has_news).
 
 const PATH := "user://news.json"
 const VERSION := 1
+## Kopia ostatniej listy z serwera (wiersze jak w bazie), żeby bez sieci widzieć te same wieści.
+const CACHE_PATH := "user://news_cache.json"
+## Ponowne pobranie online co 15 minut, jak flagi i poczta.
+const REFRESH_S := 900
 ## Granice jak w poczcie (`*_mail.sql`): tytuł do 24 znaków, treść do 240.
 const TITLE_MAX := MailNet.TITLE_MAX
 const BODY_MAX := MailNet.BODY_MAX
 ## Najwięcej wpisów na liście (najnowsze).
 const LIST_MAX := 30
+## Wieści z bazy (`*_news.sql`): RLS daje graczowi tylko opublikowane i niezarchiwizowane; data jako `date` dla parse().
+const LIST_PATH := "/rest/v1/news?select=id,date:published_on,title,body&order=id.desc&limit=30"
 
-## Wieści w grze: id rośnie z każdym wpisem, data RRRR-MM-DD, tytuł do 24 znaków, treść do 240.
-## Nowy wpis dostaje następne id; zmiana treści starego wpisu nie budzi herolda.
+## Zapas bez sieci i bez kopii: pierwsze ogłoszenie, ten sam wiersz co w migracji `*_news.sql` (id 1). Nowe wieści
+## dopisuje się w panelu admina, nie tutaj.
 const ENTRIES: Array[Dictionary] = [
 	{"id": 1, "date": "2026-12-04", "title": "Tablica przy Dworze",
 		"body": "Przy Dworze stanęła Tablica. Tu przeczytasz wieści o zmianach w grze. Gdy pojawi się nowa, przy Tablicy stanie herold i odczyta ją na głos. Poczta władcy zostaje przy portrecie."},
-	{"id": 2, "date": "2026-12-04", "title": "Co nowego",
-		"body": "Fosy suche i wodne stawiasz odcinkami po 2 i 3 kratki. Szybka bitwa daje wynik od razu za złoto. Działa w basztach artyleryjskich strzelają w machiny, a w epoce IV jest Wóz bojowy."},
 ]
 
 
@@ -34,12 +39,39 @@ class Entry:
 	var body := ""
 
 
-## Wieści z gry, najnowsza pierwsza.
+## Wieści z kodu (zapas), najnowsza pierwsza.
 static func entries() -> Array[Entry]:
 	return parse(ENTRIES)
 
 
-## Wieści z tablicy słowników (z gry albo, w #761, z serwera), najnowsza (najwyższe id) pierwsza, najwyżej LIST_MAX.
+## Wieści z kopii ostatniej listy z serwera; bez pliku albo z uszkodzonym plikiem wpis z kodu. Pusta zapisana lista
+## (wszystko wycofane) zostaje pusta.
+static func cached_or_default(path: String) -> Array[Entry]:
+	if not FileAccess.file_exists(path):
+		return entries()
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
+		return entries()
+	var rows: Variant = (json.data as Dictionary).get("entries")
+	if not rows is Array:
+		return entries()
+	return parse(rows)
+
+
+## Zapisuje kopię listy z serwera (tylko wieści, bez danych o graczu).
+static func save_cache(path: String, list: Array[Entry]) -> Error:
+	var rows: Array[Dictionary] = []
+	for e in list:
+		rows.append({"id": e.id, "date": e.date, "title": e.title, "body": e.body})
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_string(JSON.stringify({"version": VERSION, "entries": rows}))
+	f.close()
+	return OK
+
+
+## Wieści z tablicy słowników (z kodu, z kopii albo z serwera), najnowsza (najwyższe id) pierwsza, najwyżej LIST_MAX.
 ## Zły wiersz (nie słownik, id ≤ 0 albo powtórzone, zła data, pusty tytuł lub treść) jest pomijany.
 static func parse(rows: Variant) -> Array[Entry]:
 	var out: Array[Entry] = []
