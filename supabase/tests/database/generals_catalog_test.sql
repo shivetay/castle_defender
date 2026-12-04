@@ -16,17 +16,17 @@ update public.players set rating = 63300, age = 0 where id in (select id from te
 -- zamek epoki I i zamek epoki II (Dwór poz. 6 i badania O1, G1, A7), oba z Łowczym poz. 3 z perkiem Ostrożny (1, epoka II)
 create temp table castles_596 on commit drop as select
   '{"grid": {"buildings": [[1, 5, 3, 0, 0, 4, 4]]}, "research": {"done": []},
-    "generals": {"roster": [{"kind": 1, "level": 3, "perk": 1}, {"kind": 7, "level": 1}]}}'::jsonb as age1,
+    "generals": {"roster": [{"kind": 1, "level": 3, "perk": 1}, {"kind": 9, "level": 1}]}}'::jsonb as age1,
   '{"grid": {"buildings": [[1, 5, 6, 0, 0, 4, 4]]}, "research": {"done": ["O1", "G1", "A7"]},
     "generals": {"roster": [{"kind": 1, "level": 3, "perk": 1}]}}'::jsonb as age2;
 
 -- ---- katalog ----
-select is(private.general_max(), 2, 'rodzaje 0..2');
+select is(private.general_max(), 7, 'rodzaje 0..7 (Wieszcz #599, epoka II #600)');
 select is(private.general_perk_max(), 1, 'perki 0..1');
 select is(private.general_age(0), 0, 'Wódz z epoki I');
 select is(private.general_perk_age(1), 1, 'Ostrożny z epoki II');
-select is(private.general_age(7), 2147483647, 'rodzaj spoza katalogu niedostępny');
-select is((select count(*)::integer from private.generals_catalog() where shop), 0, 'na razie bez generałów ze sklepu');
+select is(private.general_age(9), 2147483647, 'rodzaj spoza katalogu niedostępny');
+select is((select count(*)::integer from private.generals_catalog() where shop), 2, 'generałowie ze sklepu: Wieszcz i Rycerz najemny (#599, #600)');
 
 -- ---- generał ataku ----
 select is(private.castle_age((select age1 from castles_596)), 0::smallint, 'zamek epoki I');
@@ -35,22 +35,22 @@ select is(private.castle_general((select age1 from castles_596), 1), '{"kind": 1
   'perk z epoki II w zamku epoki I zdjęty');
 select is(private.castle_general((select age2 from castles_596), 1), '{"kind": 1, "level": 3, "perk": 1}'::jsonb,
   'perk z epoki II w zamku epoki II zostaje');
-select is(private.castle_general((select age1 from castles_596), 7), null, 'rodzaj spoza katalogu: bez generała');
+select is(private.castle_general((select age1 from castles_596), 9), null, 'rodzaj spoza katalogu: bez generała');
 
 -- ---- zapis zamku ----
 select is(jsonb_array_length(private.checked_generals('00000000-0000-0000-0000-0000000596a1',
-  '{"roster": [{"kind": 7, "level": 1}, {"kind": 0, "level": 1}], "attack": 7}', 0) -> 'roster'), 1,
+  '{"roster": [{"kind": 9, "level": 1}, {"kind": 0, "level": 1}], "attack": 9}', 0) -> 'roster'), 1,
   'rodzaj spoza katalogu odpada, Wódz zostaje');
 select is(private.checked_generals('00000000-0000-0000-0000-0000000596a1',
-  '{"roster": [{"kind": 0, "level": 1}], "attack": 7}', 0) -> 'attack', '-1'::jsonb, 'atak rodzajem spoza katalogu: -1');
+  '{"roster": [{"kind": 0, "level": 1}], "attack": 9}', 0) -> 'attack', '-1'::jsonb, 'atak rodzajem spoza katalogu: -1');
 
 -- ---- żądanie ataku i obrona ----
 set local role service_role;
 select throws_ok($$select * from public.launch_attack('00000000-0000-0000-0000-0000000596a1',
-    gen_random_uuid(), '[]', 3)$$, 'P0001', 'bad_general', 'launch_attack: rodzaj spoza katalogu');
+    gen_random_uuid(), '[]', 9)$$, 'P0001', 'bad_general', 'launch_attack: rodzaj spoza katalogu');
 reset role;
 select is(private.defense_problem('{"defense": {"commander": 2}}'), null, 'komendant z katalogu');
-select is(private.defense_problem('{"defense": {"commander": 3}}'), 'bad_defense', 'komendant spoza katalogu');
+select is(private.defense_problem('{"defense": {"commander": 9}}'), 'bad_defense', 'komendant spoza katalogu');
 
 -- ---- uprawnienia ----
 set local role authenticated;

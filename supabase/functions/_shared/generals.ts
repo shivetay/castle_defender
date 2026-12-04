@@ -2,4 +2,4 @@
 // Tu tylko pierwsza kontrola zakresu; czy generał jest w katalogu i z epoki zamku, sprawdza baza
 // (`public.launch_attack`, `private.castle_general`). Nowy rodzaj: podnieś razem z katalogiem w migracji
 // (test Godota `test_generals_catalog_matches_server` pilnuje zgodności).
-export const MAX_GENERAL = 2;
+export const MAX_GENERAL = 7;

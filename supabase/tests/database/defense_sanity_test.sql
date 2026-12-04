@@ -76,7 +76,7 @@ select throws_ok($$select pg_temp.with_defense('{"traps": [[0, 20, 20], [0, 21, 
   [0, 24, 20], [0, 25, 20], [0, 26, 20]]}')$$, 'PT422', 'bad_defense', 'siódma pułapka ponad limit Dworu 3');
 select throws_ok($$select pg_temp.with_defense('{"tower_priority": 4}')$$, 'PT422', 'bad_defense',
   'priorytet wież spoza listy');
-select throws_ok($$select pg_temp.with_defense('{"commander": 3}')$$, 'PT422', 'bad_defense',
+select throws_ok($$select pg_temp.with_defense('{"commander": 9}')$$, 'PT422', 'bad_defense',
   'komendant spoza listy generałów');
 -- Wrząca smoła (G24) wymaga epoki II: technologia sama nie wystarczy
 select is(private.defense_problem('{"research": {"done": ["G24"]}, "defense": {"traps": [[4, 25, 25]]}}'),

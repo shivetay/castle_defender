@@ -132,7 +132,7 @@ func test_save_round_trip_and_bad_entries() -> bool:
 	assert_eq(back.load_data(JSON.parse_string(JSON.stringify(gs.save_data())) as Dictionary), 0, "nic nie pominięto")
 	assert_eq(back.save_data(), gs.save_data(), "ten sam stan po JSON")
 	assert_eq(back.attack_kind, G.HUNTSMAN, "generał ataku")
-	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": 7}, "x",
+	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": 9}, "x",
 			{"kind": 2, "level": 2, "perk": 1}], "attack": 1}
 	assert_eq(back.load_data(raw), 3, "powtórzony, nieznany i zły wpis pominięte")
 	assert_eq(back.get_general(G.CHIEF).level, Generals.MAX_LEVEL, "poziom przycięty do MVP")
@@ -211,6 +211,32 @@ func test_chief_boosts_whole_side() -> bool:
 	assert_eq(b.squad_morale(SIDE.DEFENDER, 1), BattleConfig.MORALE_START, "wróg bez premii")
 	b.set_general(SIDE.ATTACKER, _general(G.CHIEF))
 	assert_eq(b.squad_morale(SIDE.ATTACKER, 1), BattleConfig.MORALE_START + Generals.CHIEF_MORALE, "jeden generał na stronę")
+	return true
+
+
+## Wieszcz (#599): +15 morale całej strony na start, poległy zabiera 80% zwykłej straty morale (co najmniej 1),
+## a ten sam seed z Wieszczem daje ten sam przebieg (inny niż bez niego).
+func test_seer_morale_and_determinism() -> bool:
+	var b := _battle([[U.AXE_WARRIOR, 4], [U.ARCHER, 2]], [[U.AXE_WARRIOR, 1]])
+	var plain_loss := b.loss_morale(SIDE.ATTACKER, 1)
+	b.set_general(SIDE.ATTACKER, _general(G.SEER))
+	assert_eq(b.squad_morale(SIDE.ATTACKER, 1), BattleConfig.MORALE_START + Generals.SEER_MORALE, "oddział 1: +15 morale")
+	assert_eq(b.squad_morale(SIDE.ATTACKER, 2), BattleConfig.MORALE_START + Generals.SEER_MORALE, "oddział 2: +15 morale")
+	assert_eq(b.squad_morale(SIDE.DEFENDER, 1), BattleConfig.MORALE_START, "wróg bez premii")
+	assert_eq(b.loss_morale(SIDE.ATTACKER, 1), maxi(1, plain_loss * Generals.SEER_MORALE_LOSS_PERCENT / 100),
+			"strata morale 80%")
+	var army := [[U.AXE_WARRIOR, 6], [U.ARCHER, 3]]
+	var crew := [[U.AXE_WARRIOR, 5]]
+	var plain := _battle(army, crew, 11)
+	var led := _battle(army, crew, 11)
+	var again := _battle(army, crew, 11)
+	led.set_general(SIDE.ATTACKER, _general(G.SEER))
+	again.set_general(SIDE.ATTACKER, _general(G.SEER))
+	plain.run()
+	led.run()
+	again.run()
+	assert_true(plain.checksum() != led.checksum(), "inny przebieg z Wieszczem")
+	assert_eq(again.checksum(), led.checksum(), "ten sam seed i Wieszcz: ten sam przebieg")
 	return true
 
 
@@ -416,7 +442,7 @@ func test_server_budget_constants_match_game() -> bool:
 
 ## Każdy rodzaj ma stałe imię, specjalizację i portret 22×22 (#595, ADR 0055).
 func test_kinds_have_name_spec_and_portrait() -> bool:
-	assert_eq(Generals.GIVEN_NAMES, ["Aren", "Borr", "Cael"] as Array[String], "imiona z planu")
+	assert_eq(Generals.GIVEN_NAMES.slice(0, 4), ["Aren", "Borr", "Cael", "Dain"] as Array[String], "imiona z planu")
 	assert_eq(Generals.full_name(G.CHIEF), "Aren, Wódz drużyny", "imię przed funkcją")
 	assert_eq(Generals.specs(G.CHIEF), [Generals.Spec.ATTACK] as Array[int], "Wódz od ataku")
 	assert_eq(Generals.specs(G.HUNTSMAN), [Generals.Spec.ATTACK] as Array[int], "Łowczy od ataku (zwiad w #768)")
@@ -573,7 +599,7 @@ func test_panel_rows_shop_and_full_roster() -> bool:
 ## Katalog generałów na serwerze (#596) zgodny z grą: rodzaj → epoka i sklep (KIND_AGE, SHOP), perk → epoka
 ## (PERK_AGE), a Edge Functions mają zakres Generals.count() - 1.
 func test_generals_catalog_matches_server() -> bool:
-	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261207100000_generals_catalog.sql")
+	var sql := _latest_migration_with("function private.generals_catalog()")
 	assert_true(not sql.is_empty(), "migracja katalogu")
 	var kinds: Array[String] = []
 	for k in Generals.count():
@@ -582,7 +608,8 @@ func test_generals_catalog_matches_server() -> bool:
 	var perks: Array[String] = []
 	for p in Generals.PERK_AGE.size():
 		perks.append("(%d, %d)" % [p, Generals.PERK_AGE[p]])
-	assert_true(sql.contains("  values %s\n" % ", ".join(perks)), "katalog perków: %s" % ", ".join(perks))
+	var perk_sql := _latest_migration_with("function private.general_perks_catalog()")
+	assert_true(perk_sql.contains("  values %s\n" % ", ".join(perks)), "katalog perków: %s" % ", ".join(perks))
 	assert_eq(Generals.PERK_AGE.size(), Generals.PERK_NAMES.size(), "epoka dla każdego perka")
 	var ts := FileAccess.get_file_as_string("res://supabase/functions/_shared/generals.ts")
 	assert_true(ts.contains("export const MAX_GENERAL = %d;" % (Generals.count() - 1)), "MAX_GENERAL w Edge Functions")
@@ -591,3 +618,16 @@ func test_generals_catalog_matches_server() -> bool:
 		assert_true(src.contains("from \"../_shared/generals.ts\""), "%s bierze MAX_GENERAL ze wspólnego pliku" % f)
 		assert_true(not src.contains("const MAX_GENERAL"), "%s bez własnej stałej" % f)
 	return true
+
+
+## Treść najnowszej migracji (po nazwie pliku), która zawiera `needle`.
+func _latest_migration_with(needle: String) -> String:
+	var files := Array(DirAccess.get_files_at("res://supabase/migrations"))
+	files.sort()
+	files.reverse()
+	for f: String in files:
+		if f.ends_with(".sql"):
+			var text := FileAccess.get_file_as_string("res://supabase/migrations/" + f)
+			if text.contains(needle):
+				return text
+	return ""

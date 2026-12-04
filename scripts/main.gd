@@ -3790,6 +3790,8 @@ func _on_shop_pressed() -> void:
 	hud.hide_card()
 	_cursor = Rect2i()
 	hud.overlay = true
+	shop_panel.generals = generals
+	shop_panel.castle_age = grid.age()
 	shop_panel.open(economy, queue)
 	if net == null or not net.load_shop():
 		shop_panel.show_offline()
@@ -3800,7 +3802,20 @@ func _on_shop_pressed() -> void:
 
 
 ## Odbierz w sklepie: nagrodę daje dopiero serwer (`shop_claim`).
+## Generał ze sklepu (#599): miejsce i złoto według telefonu przed zakupem, a zamek zapisuje się przed odbiorem,
+## bo serwer sprawdza złoto w ostatnim zapisie.
 func _on_shop_claim(offer_id: int) -> void:
+	var o := ShopPanel.find_offer(shop_panel.groups, offer_id)
+	if o != null and o.kind == ShopNet.Kind.GENERAL:
+		_tick()
+		var problem := generals.buy_problem(o.general, o.price_gold, economy)
+		if problem != Generals.Result.OK:
+			shop_panel.claim_failed(str({Generals.Result.TAKEN: "already_owned", Generals.Result.FULL: "roster_full"}.get(
+					problem, "no_gold")))
+			return
+		_save()
+		if net != null:
+			net.flush()
 	if net == null or not net.claim_offer(offer_id):
 		shop_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
@@ -3816,7 +3831,12 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 		return
 	_tick()
 	shop_panel.claim_done(claim, _now_ms())
-	if int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.BUILD:
+	if int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.GENERAL:
+		# generał ze sklepu (#599): gra dopisuje go i zdejmuje złoto, a zapis zamku przechodzi dzięki odbiorowi
+		var kind := int(claim.get("general", -1))
+		generals.add_bought(kind, int(claim.get("price_gold", 0)), economy)
+		hud.message = ShopNet.reward_text(claim)
+	elif int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.BUILD:
 		queue.speed_up(int(claim.get("build_minutes", 0)) * 60000, _now_ms())
 		hud.message = "Sklep: " + ShopNet.reward_text(claim)
 		_tick()  # ukończenie budowy nadpisuje komunikat
