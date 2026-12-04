@@ -17,13 +17,18 @@ extends RefCounted
 ##
 ## Koszty, progi doświadczenia i liczby z perków bez wartości w notatce są TYMCZASOWE (decyzja
 ## właścicielki z 21.11.2026).
+##
+## Zwolnienie (#788, ADR 0093): zwykły generał znika na dobre (złoto i PD nie wracają, ponowna rekrutacja
+## od poziomu 1), a kupiony w sklepie trafia do rezerwy (`reserve`) z poziomem, PD i perkiem. Rezerwa nie
+## dowodzi; przywrócenie na wolne miejsce kosztuje RESTORE_GOLD. Wydatki zwolnionych i przywrócenia liczy
+## serwer z różnicy zapisów (migracja `generals_reserve`).
 
 enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MOTTE_WARDEN, MERCENARY_KNIGHT }
 ## Perki dodatkowe z puli epok I–II (poziom 3). Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
 enum Perk { NONE = -1, FAST_MARCH, CAREFUL }
 enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, PERK_SET, PERK_LOCKED, NO_MANOR,
-	NO_PVP_GOLD, SHOP_ONLY }
+	NO_PVP_GOLD, SHOP_ONLY, NOT_RESERVED }
 
 const R := EconomyConfig.Res
 
@@ -65,6 +70,8 @@ const MAX_LEVEL := 3
 const PERK_LEVEL := 3
 ## Rekrutacja w złocie (TYMCZASOWE, obniżone 22.11.2026).
 const RECRUIT_GOLD := 50
+## Przywrócenie generała ze sklepu z rezerwy na wolne miejsce (#788, TYMCZASOWE; serwer: RESTORE_GOLD).
+const RESTORE_GOLD := 50
 ## Doświadczenie zużywane na awans do poziomu 1, 2, 3 (TYMCZASOWE).
 const LEVEL_XP: Array[int] = [0, 0, 100, 300]
 ## Złoto za awans na poziom 1, 2, 3 (TYMCZASOWE).
@@ -102,7 +109,7 @@ const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał ju
 		"Brakuje złota", "Nie ma takiego generała", "Najwyższy poziom w tej wersji",
 		"Za mało doświadczenia", "Perk dodatkowy od poziomu 3", "Perk już wybrany",
 		"Ten perk od późniejszej epoki", "Najpierw zbuduj Dwór", "Brakuje złota z PvP",
-		"Tego generała kupisz w Targu"]
+		"Tego generała kupisz w Targu", "Tego generała nie ma w rezerwie"]
 
 
 ## Generał gracza: rodzaj, poziom 1..MAX_LEVEL, doświadczenie i perk dodatkowy (Perk.NONE do wyboru).
@@ -125,6 +132,8 @@ class General:
 
 ## Generałowie w kolejności rekrutacji.
 var roster: Array[General] = []
+## Generałowie ze sklepu zdjęci z miejsca (#788): bez limitu, nie dowodzą.
+var reserve: Array[General] = []
 ## Rodzaj generała dowodzącego atakiem albo -1 (bez generała).
 var attack_kind := -1
 ## Złoto z łupów PvP jeszcze niewydane na poziomy ponad PVE_LEVEL (część złota w zamku).
@@ -210,6 +219,19 @@ func has_general(kind: int) -> bool:
 	return get_general(kind) != null
 
 
+## Generał ze sklepu `kind` w rezerwie albo null.
+func reserved(kind: int) -> General:
+	for g in reserve:
+		if g.kind == kind:
+			return g
+	return null
+
+
+## Czy gracz ma generała `kind`: na miejscu albo w rezerwie.
+func owns(kind: int) -> bool:
+	return has_general(kind) or reserved(kind) != null
+
+
 ## Rodzaje do rekrutacji w Dworze w epoce `age`, których gracz jeszcze nie ma (bez generałów ze sklepu).
 func recruitable(age: int) -> Array[int]:
 	var out: Array[int] = []
@@ -253,21 +275,16 @@ func recruit_problem(kind: int, age: int, economy: Economy, has_manor: bool = tr
 	return Result.OK
 
 
-## Generał ze sklepu kupiony na serwerze (#599, `shop_claim`): dopisany bez opłaty rekrutacji, za cenę `price_gold`
-## złota z zamku. Serwer sprawdził już miejsce, złoto i epokę; tu tylko pilnujemy, żeby nie dopisać go dwa razy
-## ani ponad MAX. Zwraca Result.
-func add_bought(kind: int, price_gold: int, economy: Economy) -> int:
+## Generał ze sklepu kupiony na serwerze (#599, `shop_claim`): dopisany bez opłaty rekrutacji. Cenę zdejmuje serwer
+## przy najbliższym zapisie zamku (`loot_applied`), więc złota tu nie ruszamy. Serwer sprawdził już miejsce, złoto
+## i epokę; tu tylko pilnujemy, żeby nie dopisać go dwa razy ani ponad MAX. Zwraca Result.
+func add_bought(kind: int) -> int:
 	if not is_shop(kind):
 		return Result.UNKNOWN
-	if has_general(kind):
+	if owns(kind):
 		return Result.TAKEN
 	if roster.size() >= MAX:
 		return Result.FULL
-	var cost: Array[int] = []
-	cost.resize(EconomyConfig.count())
-	cost.fill(0)
-	cost[R.GOLD] = mini(maxi(price_gold, 0), economy.amounts[R.GOLD])
-	economy.spend(cost)
 	var g := General.new()
 	g.kind = kind
 	roster.append(g)
@@ -277,7 +294,7 @@ func add_bought(kind: int, price_gold: int, economy: Economy) -> int:
 ## Czemu generała ze sklepu `kind` nie da się teraz kupić za `price_gold` (Result: TAKEN, FULL, NO_GOLD), albo OK.
 ## Rozstrzyga i tak serwer.
 func buy_problem(kind: int, price_gold: int, economy: Economy) -> int:
-	if has_general(kind):
+	if owns(kind):
 		return Result.TAKEN
 	if roster.size() >= MAX:
 		return Result.FULL
@@ -293,6 +310,51 @@ func recruit(kind: int, age: int, economy: Economy, has_manor: bool = true) -> i
 	economy.spend(recruit_cost())
 	var g := General.new()
 	g.kind = kind
+	roster.append(g)
+	return Result.OK
+
+
+## Zwolnienie generała `kind` z miejsca (#788): zwykły znika na dobre, kupiony w sklepie idzie do rezerwy.
+## Zdejmuje go z dowództwa ataku (komendanta obrony zdejmuje main.gd). Zwraca Result.
+func dismiss(kind: int) -> int:
+	var g := get_general(kind)
+	if g == null:
+		return Result.UNKNOWN
+	roster.erase(g)
+	if is_shop(kind):
+		reserve.append(g)
+	if attack_kind == kind:
+		attack_kind = -1
+	return Result.OK
+
+
+static func restore_cost() -> Array[int]:
+	var cost: Array[int] = []
+	cost.resize(EconomyConfig.count())
+	cost.fill(0)
+	cost[R.GOLD] = RESTORE_GOLD
+	return cost
+
+
+## Czemu generała `kind` nie da się przywrócić z rezerwy (Result: NOT_RESERVED, FULL, NO_GOLD), albo OK.
+func restore_problem(kind: int, economy: Economy) -> int:
+	if reserved(kind) == null:
+		return Result.NOT_RESERVED
+	if roster.size() >= MAX:
+		return Result.FULL
+	if not economy.can_afford(restore_cost()):
+		return Result.NO_GOLD
+	return Result.OK
+
+
+## Przywrócenie z rezerwy na wolne miejsce za RESTORE_GOLD, z poziomem, PD i perkiem.
+func restore(kind: int, economy: Economy) -> int:
+	var problem := restore_problem(kind, economy)
+	if problem != Result.OK:
+		return problem
+	var g := reserved(kind)
+	economy.spend(restore_cost())
+	reserve.erase(g)
 	roster.append(g)
 	return Result.OK
 
@@ -416,13 +478,20 @@ func save_data() -> Dictionary:
 	var list: Array = []
 	for g in roster:
 		list.append(g.to_dict())
-	return {"roster": list, "attack": attack_kind, "pvp_gold": pvp_gold}
+	var d := {"roster": list, "attack": attack_kind, "pvp_gold": pvp_gold}
+	if not reserve.is_empty():
+		var kept: Array = []
+		for g in reserve:
+			kept.append(g.to_dict())
+		d["reserve"] = kept
+	return d
 
 
-## Odczyt zapisu (także z kopii zamku innego gracza). Złe wpisy i powtórzone rodzaje są pomijane;
-## zwraca, ile pominięto.
+## Odczyt zapisu (także z kopii zamku innego gracza). Złe wpisy i powtórzone rodzaje są pomijane,
+## a w rezerwie także generałowie spoza sklepu; zwraca, ile pominięto.
 func load_data(d: Dictionary) -> int:
 	roster.clear()
+	reserve.clear()
 	attack_kind = -1
 	var skipped := 0
 	var raw: Variant = d.get("roster", [])
@@ -433,6 +502,14 @@ func load_data(d: Dictionary) -> int:
 				skipped += 1
 				continue
 			roster.append(g)
+	var raw_reserve: Variant = d.get("reserve", [])
+	if raw_reserve is Array:
+		for e: Variant in raw_reserve as Array:
+			var g := general_from(e)
+			if g == null or not is_shop(g.kind) or owns(g.kind):
+				skipped += 1
+				continue
+			reserve.append(g)
 	set_attack(_int_of(d.get("attack"), -1))
 	pvp_gold = clampi(_int_of(d.get("pvp_gold"), 0), 0, 10000000)
 	return skipped

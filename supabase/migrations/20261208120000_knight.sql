@@ -1,4 +1,4 @@
--- Rycerz konny (#469, ADR 0093): ciężka konnica epoki III (2), klasa szybka (3), rodzaj jednostki 37.
+-- Rycerz konny (#469, ADR 0091): ciężka konnica epoki III (2), klasa szybka (3), rodzaj jednostki 37.
 --
 -- Szkoli go Stajnia (17) po A51 Rycerstwo; A51 jest już w drzewku (`private.tech_tree`, epoka III, wymaga A49 i A22), więc
 -- drzewko się nie zmienia. Koszt: 25 żywności, kopia (12), siodło (18), koń (21), miecz (24) i zbroja płytowa (27), czyli

@@ -8,7 +8,7 @@ const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
-## Najnowsze tabele jednostek (#469: Rycerz konny, ADR 0093).
+## Najnowsze tabele jednostek (#469: Rycerz konny, ADR 0091).
 const UNITS_MIGRATION := "res://supabase/migrations/20261208120000_knight.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit

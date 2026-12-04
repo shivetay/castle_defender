@@ -8,7 +8,7 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
 const MIGRATION := "res://supabase/migrations/20261121104913_scouting.sql"
-## Najnowsze tabele jednostek (#469: Rycerz konny, ADR 0093).
+## Najnowsze tabele jednostek (#469: Rycerz konny, ADR 0091).
 const UNITS_MIGRATION := "res://supabase/migrations/20261208120000_knight.sql"
 const UID := "00000000-0000-0000-0000-00000000000a"
 const DEFENDER := "00000000-0000-0000-0000-00000000000b"

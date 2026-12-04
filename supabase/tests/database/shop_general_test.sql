@@ -87,8 +87,8 @@ select is((select row(kind, general, price_gold, next_available_at)::text from p
   'właściciel kupuje Wieszcza, bez odnowienia');
 select throws_ok($$select * from public.claim_offer('00000000-0000-0000-0000-0000000599a1', (select id from ids where name = 'seer'))$$,
   'P0001', 'already_owned', 'drugi zakup odrzucony');
-select is((select count(*)::integer from public.castle_loot_pending where player_id = '00000000-0000-0000-0000-0000000599a1'),
-  0, 'generał to nie łup');
+select is((select amounts from public.castle_loot_pending where player_id = '00000000-0000-0000-0000-0000000599a1'),
+  '{0, 0, 0, -150}'::bigint[], 'cenę zdejmuje serwer przez łup czekający');
 reset role;
 
 -- ---- złoto i zapis zamku ----

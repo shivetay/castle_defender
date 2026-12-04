@@ -60,6 +60,11 @@ w sekcji „Następny etap”.
   tylko ze złota i PD z ataków na graczy. Generał bez pokrycia traci poziomy albo znika. Koszty i progi PD są tymczasowe.
   Z puli notatki odpadły Weteran i Twardy (bez postaci na siatce nic nie robią), a Okrutny czeka na łup
   z generałem liczony na serwerze.
+  Generała można zwolnić z panelu Generałowie (#788, ADR 0093, po potwierdzeniu): zwykły znika na dobre
+  (złoto i PD nie wracają), a kupiony w sklepie trafia do rezerwy (`Generals.reserve`) z poziomem, PD i perkiem
+  i wraca na wolne miejsce za 50 zł. Rezerwa nie dowodzi. Serwer liczy wydatki zwolnionych i przywrócenia
+  z różnicy zapisów zamku (migracja `generals_reserve`, kolumny `generals_dropped` i `generals_restored`),
+  więc zwolnienie nie podnosi górnej granicy złota i PD. Migracja czeka na wgranie przed APK.
 
 - Perki władcy (#32, etap 11 #133, `scripts/world/ruler_perks.gd`, `RulerPerks`, panel `scripts/ui/ruler_panel.gd`):
   1 miejsce na perk i 6 perków MVP z notatki, wybieranych po dotknięciu portretu władcy w HUD-zie. Zdobywca
@@ -252,7 +257,7 @@ w sekcji „Następny etap”.
   (wręcz pełne), osłony kilku wozów się nie sumują. W planie ataku wóz ma Osłonę po A25 (idzie przy oddziale, ale
   strzałów nie przejmuje). W obronie nie walczy. Liczby tymczasowe. Migracja `war_wagon` uczy serwer 37 rodzajów
   jednostek, A25 i Osłony wozem (wgrana na projekt 4.12.2026).
-- Rycerz konny (#469, ADR 0093): szybka jednostka epoki III, następca Kopijnika (A51 Rycerstwo, Stajnia); Kopijnik
+- Rycerz konny (#469, ADR 0091): szybka jednostka epoki III, następca Kopijnika (A51 Rycerstwo, Stajnia); Kopijnik
   zostaje do szkolenia. HP 240, atak 30, szybkość 5, 25 żywności + koń, siodło, zbroja płytowa, kopia i miecz
   (4 żelaza pośrednio), utrzymanie 2 żywności, szkolenie 75 s. Szarża ×2 w pierwszym uderzeniu jak u Kopijnika, łamie
   się na Pikinierze, Mistrz konnicy ją podnosi. Braki towarów w panelu rekrutacji pokazują liczbę tylko powyżej 1.

@@ -222,6 +222,9 @@ var _tax_reward_due := false
 ## Serwer przyjął odbiór oferty: najbliższy łup z zapisu zamku to nagroda ze sklepu (komunikat).
 var _shop_reward_due := false
 const SHOP_REWARD_PREFIX := "Ze sklepu: "
+## Kupiony generał ze sklepu (#599): najbliższa strata z zapisu zamku to jego cena zdjęta przez serwer (komunikat).
+var _general_paid_due := false
+const GENERAL_PAID_PREFIX := "Za generała: "
 ## Reklamy z nagrodą (#33, ADR 0074): przebieg reklamy, ostatni katalog ofert za reklamę (null: jeszcze nieznany),
 ## zaległe pobrania (katalog, okna ×2) do najbliższej wolnej chwili kanału reklam i komunikat łupu za reklamę.
 var rewarded: RewardedAds
@@ -234,6 +237,7 @@ const AD_REWARD_PREFIX := "Za reklamę: "
 const ABANDONED_MESSAGE := "Atak porzucony: ten zamek znowu po dobie"
 ## Początek komunikatu o łupie z serwera i jego wersja dla nagrody za falę PvE (#288).
 const LOOT_PREFIX := "Łup z ataku: "
+const LOSS_PREFIX := "Straty z najazdu: "
 const WAVE_REWARD_PREFIX := "Nagroda za falę: "
 ## Serwer nie przyjął fali albo jej wyniku (#288): nagrody nie ma.
 const WAVE_FAILED_MESSAGE := "Fala poza serwerem: bez nagrody"
@@ -544,6 +548,8 @@ func _ready() -> void:
 	generals_panel.recruit_requested.connect(_on_general_recruit)
 	generals_panel.promote_requested.connect(_on_general_promote)
 	generals_panel.perk_requested.connect(_on_general_perk)
+	generals_panel.dismiss_requested.connect(_on_general_dismiss)
+	generals_panel.restore_requested.connect(_on_general_restore)
 	generals_panel.shop_requested.connect(_on_shop_pressed)
 	stats_panel = StatsPanel.new()
 	stats_panel.visible = false
@@ -2893,10 +2899,13 @@ func _on_loot_applied(delta: Array[int]) -> void:
 		text = TaxNet.CLAIMED_PREFIX + text.substr(LOOT_PREFIX.length())
 	elif _ad_reward_due and text.begins_with(LOOT_PREFIX):
 		text = AD_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
+	elif _general_paid_due and text.begins_with(LOSS_PREFIX):
+		text = GENERAL_PAID_PREFIX + text.substr(LOSS_PREFIX.length())
 	_wave_reward_due = false
 	_shop_reward_due = false
 	_ad_reward_due = false
 	_mail_reward_due = false
+	_general_paid_due = false
 	_tax_reward_due = false
 	if not text.is_empty():
 		hud.message = text
@@ -2917,7 +2926,7 @@ static func loot_message(got: Array[int]) -> String:
 			gained = gained or got[res] > 0
 	if parts.is_empty():
 		return ""
-	var prefix := "Zmiana zapasów: " if lost and gained else ("Straty z najazdu: " if lost else LOOT_PREFIX)
+	var prefix := "Zmiana zapasów: " if lost and gained else (LOSS_PREFIX if lost else LOOT_PREFIX)
 	return prefix + " ".join(parts)
 
 
@@ -3339,6 +3348,21 @@ func _on_general_promote(kind: int) -> void:
 func _on_general_perk(kind: int, perk: int) -> void:
 	var r := generals.choose_perk(kind, perk, grid.age())
 	_general_done(r, "%s: %s" % [Generals.full_name(kind) if kind >= 0 else "", Generals.PERK_NAMES[perk]])
+
+
+## Zwolnienie z miejsca (#788): zwykły znika, kupiony idzie do rezerwy; schodzi też z dowództwa obrony.
+func _on_general_dismiss(kind: int) -> void:
+	var r := generals.dismiss(kind)
+	if r == Generals.Result.OK and defense.commander == kind:
+		defense.commander = -1
+	_general_done(r, ("%s w rezerwie" if Generals.is_shop(kind) else "%s zwolniony") % Generals.full_name(kind))
+
+
+## Przywrócenie z rezerwy na wolne miejsce za Generals.RESTORE_GOLD (#788).
+func _on_general_restore(kind: int) -> void:
+	_tick()
+	var r := generals.restore(kind, economy)
+	_general_done(r, "Wraca do służby: %s" % Generals.full_name(kind))
 
 
 func _general_done(result: int, ok_message: String) -> void:
@@ -3904,9 +3928,9 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 	_tick()
 	shop_panel.claim_done(claim, _now_ms())
 	if int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.GENERAL:
-		# generał ze sklepu (#599): gra dopisuje go i zdejmuje złoto, a zapis zamku przechodzi dzięki odbiorowi
-		var kind := int(claim.get("general", -1))
-		generals.add_bought(kind, int(claim.get("price_gold", 0)), economy)
+		# generał ze sklepu (#599): gra dopisuje go, a cenę zdejmuje serwer przy zapisie poniżej (loot_applied)
+		generals.add_bought(int(claim.get("general", -1)))
+		_general_paid_due = true
 		hud.message = ShopNet.reward_text(claim)
 	elif int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.BUILD:
 		queue.speed_up(int(claim.get("build_minutes", 0)) * 60000, _now_ms())

@@ -1,4 +1,4 @@
-# ADR 0093: Rycerz konny to ewolucja Kopijnika z szarżą i pięcioma towarami
+# ADR 0091: Rycerz konny to ewolucja Kopijnika z szarżą i pięcioma towarami
 
 - **Status:** przyjęty
 - **Data:** 2026-12-04
@@ -53,4 +53,4 @@ dla kolejnych jednostek z szarżą.
 - [[Klasy jednostek i produkcja]]: ewolucja i koszt Rycerza.
 - [[Drzewko technologiczne]]: A51 odblokowuje Rycerza.
 - [[Otwarte pytania]]: ustalenie z #469 w sekcji „Ustalone”.
-- [[ADR/README|ADR]]: wiersz 0093.
+- [[ADR/README|ADR]]: wiersz 0091.
