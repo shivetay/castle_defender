@@ -1021,6 +1021,14 @@ w sekcji „Następny etap”.
   (Edge Function `shop_claim`, migracje `market` i `shop`), nagroda przychodzi z najbliższym zapisem zamku.
   Kolejność wdrożenia: poprawka panelu admina (bez `updated_by`), migracje `market` i `shop`, funkcja
   `shop_claim`, podniesienie `min_code`, dopiero potem klient.
+- **Tablica i Wieści** (#707, ADR 0084): Tablica (2×2) stoi od startu przy Dworze, po Targu, jedna, bez poziomów,
+  rozbiórki i przenoszenia; stary zapis dostaje ją przy wczytaniu, a bez wolnego 2×2 HUD prosi „Zrób miejsce 2×2
+  na Tablicę”. Rysuje się w materiałach epoki zamku (`CastleView.display_level`), choć stoi na poziomie 1. W bitwie
+  jest przeszkodą jak Targ. Dotknięcie otwiera panel z zakładką Wieści (lista z datą, treść, Wróć); poczty nie
+  otwiera. Wieści są na razie w kodzie (`NewsBoard.ENTRIES`, dopisywane przy wydaniu), docelowo z panelu admina
+  (#761). Herold w czerwonym kaftanie czyta przy Tablicy, gdy jest wieść nowsza od obejrzanej (`user://news.json`).
+  Kolejność wdrożenia: migracja `notice_board` (Tablica na poziomie 1, jedna, `notice_board_moved`), wydanie
+  klienta z nowym `sim_version` i packiem weryfikatora, potem podniesienie `min_code`.
 - **Pakiety i skrócenie budowy w sklepie** (#577, ADR 0053): oferta ma typ. Pakiet („wóz”, ikona wozu) daje
   kilka surowców naraz (co najmniej 2; złoto do 100, inne do 2000) i przechodzi tylko, gdy w magazynie zmieszczą
   się wszystkie. Skrócenie budowy (ikona klepsydry, 5–240 min, nie dłużej niż odnowienie oferty) od razu
