@@ -35,7 +35,7 @@ kamieniami milowymi.
   połowę przyrostu ponad L5. Migracja `age_two_balance`; przy wydaniu klienta `min_code` od razu.
 - **Wersja symulacji** (#382 / [[ADR/0008-wersja-symulacji-ataku-z-klienta|ADR 0008]]): atak z
   `sim_version` z telefonu; pack na VPS przed APK.
-- **Wyprawa:** 20 zamków-botów na każdą epokę I–III (#385, #433; test #394).
+- **Wyprawa:** 20 zamków-botów na każdą epokę I–IV (#385, #433, #608; test #394).
 - **Dobór PvP tylko w tej samej epoce** (#395 / #383 /
   [[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce|ADR 0010]]).
 - **Młyn** (#396 / #388 / [[ADR/0011-budynki-epoki-ii-od-poziomu-6|ADR 0011]]): G5, start od

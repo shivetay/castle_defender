@@ -1,22 +1,24 @@
 class_name BotRoster
 extends RefCounted
-## Zamki-boty (#26, #230, #433): cele Wypraw ze Strażnicy, zanim będzie wielu graczy. 20 zamków na każdą
-## epokę (I–III, razem 60). Zamki 0–19 to epoka I, 20–39 epoka II, 40–59 epoka III. Lista jest wspólna dla
-## wszystkich graczy (seed z numeru zamku, nie ze świata gracza) i leży w bazie (`bot_castles`).
+## Zamki-boty (#26, #230, #433, #608): cele Wypraw ze Strażnicy, zanim będzie wielu graczy. 20 zamków na każdą
+## epokę (I–IV, razem 80). Zamki 0–19 to epoka I, 20–39 epoka II, 40–59 epoka III, 60–79 epoka IV. Lista jest
+## wspólna dla wszystkich graczy (seed z numeru zamku, nie ze świata gracza) i leży w bazie (`bot_castles`).
 ## Trudność rośnie z rangą w epoce: poziom budynków, wieże, wał zamiast palisady w co drugim
 ## z pierwszych 10 zamków, zewnętrzny wał, budynki rekrutacji i załoga z coraz większej liczby klas.
 ## Epoka II zaczyna od połowy krzywej epoki I (siła konstrukcji `structure_of`), a jej załoga to tło
 ## z piechoty epoki I i dokładane z rangą jednostki epoki II. Epoka III ma pełną konstrukcję (siła 19)
 ## z kamienia na poziomach 11–15 (`building_level`), od rangi 10 Fosę wodną przed bramą, a jej załoga to
-## tło z garnizonu epoki II i dokładane z rangą jednostki epoki III.
+## tło z garnizonu epoki II i dokładane z rangą jednostki epoki III. Epoka IV (#608) też ma siłę 19,
+## poziomy 16–20, Fosę wodną przed bramą w każdym zamku i bez Baszt artyleryjskich (boty nie mają badań
+## obrony), a jej załoga to tło z garnizonu epoki III i dokładane z rangą jednostki epoki IV.
 ## Po ataku zamek wraca do pełnego stanu (jest generowany od nowa), więc nowy gracz zawsze ma kogo
 ## zaatakować. Wszystkie liczby TYMCZASOWE, do balansu.
 @warning_ignore_start("integer_division")
 
 ## Zamki na epokę.
 const COUNT_PER_AGE := 20
-## Epoki z zamkami-botami (I–III).
-const AGES := 3
+## Epoki z zamkami-botami (I–IV).
+const AGES := 4
 const COUNT := COUNT_PER_AGE * AGES
 ## Od tej siły konstrukcji zamek ma zewnętrzny pierścień wału przed palisadą.
 const OUTER_WALL_FROM := 10
@@ -28,6 +30,8 @@ const AGE_II_STRUCTURE_FROM := 11
 const AGE_II_BASE_RANK := 10
 ## Tło załogi epoki III: garnizon zamku epoki II o tej randze (#433).
 const AGE_III_BASE_RANK := 10
+## Tło załogi epoki IV: garnizon zamku epoki III o tej randze (#608).
+const AGE_IV_BASE_RANK := 10
 ## Od tej rangi zamek epoki III ma Fosę wodną w przejściu zewnętrznego wału przed bramą (#433).
 const WATER_MOAT_FROM_RANK := 10
 const ROMAN: Array[String] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
@@ -47,6 +51,11 @@ const NAMES: Array[String] = [
 	"Rycerski Zamek", "Smolna Brama", "Szara Warownia", "Zamek Kasztelański", "Wysoka Baszta",
 	"Kruczy Zamek", "Mur Graniczny", "Żelazna Brama", "Zamek na Skale", "Królewska Baszta",
 	"Stara Warownia", "Gniazdo Rycerzy", "Zamek Trzech Wież", "Kamienna Korona", "Twierdza Królewska",
+	# epoka IV
+	"Ceglany Zamek", "Prochowa Baszta", "Szaniec Graniczny", "Rondel nad Rzeką", "Zamek Hetmański",
+	"Twierdza Nadbrzeżna", "Działowa Góra", "Kamienny Bastion", "Warownia Starosty", "Zamek na Wyspie",
+	"Czarna Bombarda", "Wały Królewskie", "Twierdza Pogranicza", "Bastion Wschodni", "Zamek Wojewody",
+	"Ognista Brama", "Żelazny Bastion", "Twierdza Hetmańska", "Gwiaździsta Twierdza", "Twierdza Koronna",
 ]
 
 const K := BuildingTypes.Kind
@@ -83,7 +92,7 @@ static func age_name(age: int) -> String:
 
 
 ## Siła konstrukcji zamku `i` (0–19): poziom budynków, wieże, wały i budynki rekrutacji. W epoce I
-## to ranga, w epoce II od połowy krzywej: 11 + ranga/2, najwyżej 19. W epoce III zawsze 19 (#433).
+## to ranga, w epoce II od połowy krzywej: 11 + ranga/2, najwyżej 19. W epokach III–IV zawsze 19 (#433, #608).
 static func structure_of(i: int) -> int:
 	match age_of(i):
 		0:
@@ -94,16 +103,16 @@ static func structure_of(i: int) -> int:
 
 
 ## Poziom budynków zamku `i` (narastająco): w epokach I–II z siły konstrukcji (`level_of`, 1–5),
-## w epoce III 11 + ranga/4, czyli 11–15 (kamień, ADR 0026).
+## w epoce III 11 + ranga/4, czyli 11–15 (kamień, ADR 0026), w epoce IV 16 + ranga/4, czyli 16–20 (#608).
 static func building_level(i: int) -> int:
 	if age_of(i) < 2:
 		return level_of(structure_of(i))
-	return Ages.total_level(2, 1 + rank_of(i) / 4)
+	return Ages.total_level(age_of(i), 1 + rank_of(i) / 4)
 
 
-## Czy zamek `i` ma Fosę wodną przed bramą (epoka III od rangi WATER_MOAT_FROM_RANK).
+## Czy zamek `i` ma Fosę wodną przed bramą (epoka III od rangi WATER_MOAT_FROM_RANK, epoka IV każdy zamek).
 static func has_water_moat(i: int) -> bool:
-	return age_of(i) == 2 and rank_of(i) >= WATER_MOAT_FROM_RANK
+	return age_of(i) >= 3 or (age_of(i) == 2 and rank_of(i) >= WATER_MOAT_FROM_RANK)
 
 
 ## Umocnienie wewnętrznego pierścienia przy sile `s`: 1, 3, 5, 7 i 9 to grody na wale ziemnym, reszta
@@ -139,15 +148,28 @@ static func recruit_buildings(s: int) -> Array[int]:
 ## Załoga zamku `i`: oddziały [rodzaj, liczba] jak w Battle.create_squads. Zamek 1 to 4 Chłopów,
 ## kolejne w epoce I dokładają klasy (lekka, strzelecka, ciężka, szybka, specjalna). Epoka II ma tło
 ## z piechoty epoki I (garnizon rangi AGE_II_BASE_RANK) i z rangą dokłada jednostki epoki II. Epoka III
-## ma tło z garnizonu epoki II rangi AGE_III_BASE_RANK i dokłada jednostki epoki III (#433).
+## ma tło z garnizonu epoki II rangi AGE_III_BASE_RANK i dokłada jednostki epoki III (#433). Epoka IV ma tło
+## z garnizonu epoki III rangi AGE_IV_BASE_RANK i dokłada Draba, Hakownika i Pikiniera (#608).
 static func defenders(i: int) -> Array:
 	match age_of(i):
 		0:
 			return _age_one_defenders(rank_of(i))
 		1:
 			return _age_two_defenders(rank_of(i))
-	var out := _age_two_defenders(AGE_III_BASE_RANK)
+		2:
+			return _age_three_defenders(rank_of(i))
+	var out := _age_three_defenders(AGE_IV_BASE_RANK)
+	# Pikinier do 16 (nie 14), żeby załoga rosła też na rangach 18–19: epoka IV ma tylko trzy jednostki obrony
 	_add_rows(out, rank_of(i), [
+		[U.MERCENARY, 0, 4, 14], [U.ARQUEBUSIER, 3, 1, 14], [U.PIKEMAN, 6, -3, 16],
+	])
+	return out
+
+
+## Załoga epoki III przy randze `r`: tło z epoki II i jednostki epoki III.
+static func _age_three_defenders(r: int) -> Array:
+	var out := _age_two_defenders(AGE_III_BASE_RANK)
+	_add_rows(out, r, [
 		[U.BUCKLER_SWORDSMAN, 0, 4, 14], [U.CROSSBOWMAN, 3, 1, 14], [U.HALBERDIER, 6, -3, 14],
 		[U.PAVISIER, 10, -8, 11],
 	])
