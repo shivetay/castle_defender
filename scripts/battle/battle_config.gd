@@ -335,6 +335,10 @@ const WATER_MOAT_SPEED_PERCENT := 25
 ## (6–10 to epoka II: #387, ADR 0013; 11–15 epoka III: ADR 0022).
 const MOAT_SPIKE_DAMAGE: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
 		17, 18, 19, 20, 21]
+## Częstokół (#390, O4, ADR 0090): konnica atakującego na jego kratce idzie z tylu procentami szybkości (−50%)
+## i co sekundę traci STAKES_DAMAGE HP według poziomu 6–10 (II.1–II.5). Piechoty nie rani. TYMCZASOWE.
+const STAKES_SPEED_PERCENT := 50
+const STAKES_DAMAGE: Array[int] = [6, 8, 10, 12, 14]
 ## Kopiec: wieża drewniana albo donżon, które stykają się z nim bokiem, strzelają o tyle kratek dalej
 ## (Kopiec poziomu 1–2: +1, 3–8: +2, 9–13, czyli II.4–III.3: +3, 14–15: +4; #387, ADR 0013, ADR 0022).
 ## Strzelcy na samym Kopcu mają +1 (WALL_RANGE_BONUS).
@@ -349,6 +353,12 @@ const FIREFIGHT_S := 3
 ## Premia zasięgu wieży od Kopca na poziomie `level` (poza zakresem: najbliższy poziom).
 static func mound_range_bonus(level: int) -> int:
 	return MOUND_RANGE_BONUS[clampi(level, 1, MOUND_RANGE_BONUS.size()) - 1]
+
+
+## Obrażenia Częstokołu na sekundę na poziomie `level` (narastająco, 6–10; poza zakresem najbliższy poziom).
+static func stakes_damage(level: int) -> int:
+	var first := BuildConfig.start_level(BuildingTypes.Kind.STAKES)
+	return STAKES_DAMAGE[clampi(level - first, 0, STAKES_DAMAGE.size() - 1)]
 
 
 ## Obrażenia kolców fosy na poziomie `level` (O3).

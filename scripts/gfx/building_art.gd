@@ -50,7 +50,7 @@ static func can_lean(kind: int) -> bool:
 
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
 ## i wytwórcy epoki III z #462–#465 oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
-## Kapliczka i Kaplica (#391) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) i Prochownia (#616)
+## Kapliczka i Kaplica (#391) oraz Częstokół (#390) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) i Prochownia (#616)
 ## w AgeIvBuildingArt.
 static func has_own_art(kind: int) -> bool:
 	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
@@ -58,7 +58,8 @@ static func has_own_art(kind: int) -> bool:
 			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
-			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.NOTICE_BOARD]
+			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.NOTICE_BOARD,
+			BuildingTypes.Kind.STAKES]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -184,13 +185,18 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 				AgeIiBuildingArt.draw_chapel(img, Ages.local_level(level) if age == 1 else BuildingTypes.MAX_LEVEL, age_flag(1))
 			else:
 				AgeIiBuildingArt.draw_wayside_shrine(img, lv)
+		BuildingTypes.Kind.STAKES:
+			# tylko epoka II (poziomy 6–10, BuildConfig.LAST_LEVEL)
+			AgeIiBuildingArt.draw_stakes(img, Ages.local_level(level))
 		_:
 			_draw_workshop(img, kind, lv, ln, mirror)
 	if mirror:
 		# połacie narysowano już z odwróconym światłem (HouseKit.roof, `flip`), więc po odbiciu jasne są od zachodu
 		img.flip_x()
-	# Kaplica (#391) ma znaki epoki we własnym rysunku (proporzec), a jej kratka 1×1 nie zmieści podmurówki
-	if age > 0 and kind != BuildingTypes.Kind.MANOR and kind != BuildingTypes.Kind.CHAPEL:
+	# Kaplica (#391) i Częstokół (#390) mają znaki epoki we własnym rysunku (proporzec), a ich kratka 1×1
+	# nie zmieści podmurówki
+	if age > 0 and kind != BuildingTypes.Kind.MANOR and kind != BuildingTypes.Kind.CHAPEL \
+			and kind != BuildingTypes.Kind.STAKES:
 		_age_ii_marks(img, kind, age)
 	# poziom tylko dla Kaplicy (#391, gruz z kamienia); reszta jak dotąd, bez zmian w gruzie umocnień
 	_apply_state(img, kind, state, mask, state_level if kind == BuildingTypes.Kind.CHAPEL else 0)
@@ -1202,10 +1208,10 @@ static func _draw_site(img: Image, kind: int, mask: int) -> void:
 
 ## Czy budynek dostaje obrys i światło (#150). Umocnienia, brama i baszty (is_tower) łączą się z sąsiednimi
 ## odcinkami muru, więc obrys rysowałby kreskę na styku: one go nie mają. Fosa sucha (#35) i wodna (#446) też nie,
-## bo sąsiednie odcinki fosy tworzą jeden rów.
+## bo sąsiednie odcinki fosy tworzą jeden rów. Częstokół (#390) też nie: sąsiednie kratki to jeden pas zasieków.
 static func has_outline(kind: int) -> bool:
 	return not (BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind)
-			or BuildingTypes.is_moat(kind))
+			or BuildingTypes.is_moat(kind) or kind == BuildingTypes.Kind.STAKES)
 
 
 ## Obrys i światło z lewej góry (#150): przezroczysty piksel przy sylwetce dostaje kolor `outline`
@@ -1284,8 +1290,8 @@ static func shadow_image(img: Image, offset: Vector2i) -> Image:
 ## Przesunięcie cienia na południowy wschód: im wyższa budowla, tym dłuższy cień. Niskie odcinki
 ## muru, pola, studnia i kamieniołom rzucają krótki cień, wieże i donżon najdłuższy, a fosa żadnego.
 static func shadow_offset(kind: int) -> Vector2i:
-	if BuildingTypes.is_moat(kind):
-		return Vector2i.ZERO  # rów nie rzuca cienia (#35, #446)
+	if BuildingTypes.is_moat(kind) or kind == BuildingTypes.Kind.STAKES:
+		return Vector2i.ZERO  # rów nie rzuca cienia (#35, #446), niskie pale Częstokołu (#390) mają własny
 	if BuildingTypes.is_wall_line(kind) or kind in [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MARKET,
 			BuildingTypes.Kind.NOTICE_BOARD]:
