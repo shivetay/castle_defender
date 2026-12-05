@@ -139,6 +139,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - budynki wojskowe nie mają Szkol, szkolenie idzie przez Wojsko w kolumnie; Dwór zostawia Generałów;
   - Ulepsz (złota strzała nad kamiennym blokiem), Rozbierz (kilof po skosie; Anuluj w budowie to strzała Wróć), Generałowie na Dworze (złota buława hetmańska) i Zamknij (jasne deski zbite na krzyż gwoździem) to ikony 12×12 w przyciskach 20×16, nazwa w dymku po wciśnięciu; Sprawdź, Domknij, Sklep i przyciski Strażnicy (Oblężenie, Wyprawa, Ranking) zostają z napisami;
   - „?” 12×12 w prawym górnym rogu karty budynku, który szkoli jednostki z epoki gracza: okienko `InfoPopup` z łańcuchami ewolucji (ikona, nazwa, strzałka), bez jednostek z późniejszych epok.
+  - Ten sam „?” na karcie wytwórcy (#803): okienko „<Wytwórca>: odbiorcy”, czyli jednostki do epoki gracza z ikoną i liczbą sztuk każdego towaru tego wytwórcy w koszcie szkolenia, a pod nimi wytwórcy, którzy biorą jego towary jako półprodukt (sama ikona i nazwa towaru, bez liczby).
 
 ## Otwarte
 

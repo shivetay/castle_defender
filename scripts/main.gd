@@ -3293,11 +3293,12 @@ func _on_army_opened() -> void:
 	queue_redraw()
 
 
-## „?” na karcie budynku wojskowego (#770): okienko z jednostkami budynku do epoki gracza. Karta zostaje.
+## „?” na karcie (#770, #803): jednostki budynku wojskowego do epoki gracza albo odbiorcy towarów wytwórcy.
+## Karta zostaje.
 func _on_card_help() -> void:
 	if not grid.buildings.has(_selected_id):
 		return
-	info_popup.open_units(grid.kinds[_selected_id], grid.age())
+	info_popup.open_help(grid.kinds[_selected_id], grid.age())
 
 
 # --- Generałowie (#31) -------------------------------------------------------------------------------
@@ -4109,7 +4110,7 @@ func _refresh_card() -> void:
 	var middle_enabled := pending or not BuildingTypes.is_unique(kind)
 	hud.card_generals = level >= 1 and kind == BuildingTypes.Kind.MANOR
 	hud.card_no_demolish = not pending and BuildingTypes.is_unique(kind)
-	hud.card_help = level >= 1 and InfoPopup.has_units(kind, grid.age())
+	hud.card_help = level >= 1 and InfoPopup.has_help(kind, grid.age())
 	hud.card_pve = level >= 1 and kind == BuildingTypes.Kind.WATCHTOWER
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
 	hud.card_plain = plain_card(kind, pending)
