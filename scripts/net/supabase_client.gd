@@ -1697,6 +1697,10 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			_failures_castle = 0
 			_conflicts = 0
 			_castle_saved(revision)
+			# obrona zajmuje kanał przed sygnałami (#801): zapis zamku z ich obsługi czeka na koniec łańcucha
+			# (`_castle_pump` po nicku), zamiast iść w trakcie tej odpowiedzi i zgubić odpowiedź na siebie
+			_castle_send(CastleCall.DEFENSE_PATCH, HTTPClient.METHOD_PATCH, CastleSync.defense_path(user_id()),
+					CastleSync.update_body(_sent_save_version, _sent_defense), true)
 			var delta := CastleSync.loot_from_rows(rows)
 			if delta.any(func(v: int) -> bool: return v != 0):
 				loot_applied.emit(delta)
@@ -1706,8 +1710,6 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			var doctrine := CastleSync.doctrine_from_rows(rows)
 			if not doctrine.is_empty():
 				doctrine_synced.emit(doctrine[0], doctrine[1])
-			_castle_send(CastleCall.DEFENSE_PATCH, HTTPClient.METHOD_PATCH, CastleSync.defense_path(user_id()),
-					CastleSync.update_body(_sent_save_version, _sent_defense), true)
 		CastleCall.DEFENSE_PATCH:
 			if CastleSync.first_row(rows).is_empty():
 				_castle_send(CastleCall.DEFENSE_INSERT, HTTPClient.METHOD_POST, CastleSync.DEFENSE_PATH,

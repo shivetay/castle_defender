@@ -363,6 +363,36 @@ func test_push_reports_loot_applied() -> bool:
 	return true
 
 
+## #801: gra zapisuje zamek już w obsłudze `loot_applied` (zakup generała po `flush`). Ten zapis nie może
+## pójść w trakcie odpowiedzi, bo zaraz po nim idzie obrona tym samym żądaniem, a odpowiedź zapisu by przepadła
+## (stara rewizja, konflikt i zamek z serwera). Kanał zajmuje obrona, a zamek idzie po niej od nowej rewizji.
+func test_save_from_loot_applied_waits_for_defense() -> bool:
+	var c := _client(5)
+	c.sync_state.nickname = "Mieszko"
+	c.loot_applied.connect(func(_delta: Array[int]) -> void: _sync(c, 4))
+	_sync(c, 1)
+	_reply(c, 200, [_row(5)])
+	_reply(c, 200, [{"revision": 6}])
+	_reply(c, 200, [{"player_id": UID}])
+	_sync(c, 2)
+	c.flush()  # przed odbiorem w sklepie
+	_sync(c, 3)
+	c.flush()  # po odbiorze, gdy zapis jest jeszcze w drodze: przerwa między zapisami wynosi 0
+	var sent := c.sent_requests.size()
+	_reply(c, 200, [{"revision": 7, "loot_applied": [0, 0, 0, -150]}])
+	assert_eq(c.sent_requests.size(), sent + 1, "jedno żądanie naraz")
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.DEFENSE_PATCH, "najpierw obrona")
+	assert_eq(c._castle_call, SupabaseClient.CastleCall.DEFENSE_PATCH, "kanał zajęty obroną")
+	assert_eq(c.sync_state.revision, 7, "rewizja z zapisu")
+	_reply(c, 200, [{"player_id": UID}])
+	c._process(SupabaseClient.PUSH_INTERVAL_S + 0.1)
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "zamek z obsługi łupu po obronie")
+	assert_true((_last(c)["path"] as String).contains("revision=eq.7"), "od nowej rewizji")
+	assert_eq(((_last(c)["body"] as Dictionary)["data"] as Dictionary)["n"], 4, "stan po łupie")
+	_done(c)
+	return true
+
+
 ## Serwer odrzucił zapis zamku spoza limitów (#274, HTTP 422): ten sam zapis nie wraca, tylko zamek
 ## z serwera wraca na telefon, choć ma tę samą rewizję.
 func test_rejected_push_restores_from_server() -> bool:
