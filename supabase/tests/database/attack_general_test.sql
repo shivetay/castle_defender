@@ -48,7 +48,7 @@ select is(private.castle_general((select data from public.castles where player_i
 select is(private.castle_general((select data from public.castles where player_id = '00000000-0000-0000-0000-0000000031a1'), 2),
   null, 'generała, którego nie ma, nie ma w bitwie');
 select is(private.castle_general('{"generals": {"roster": "x"}}', 1), null, 'zła lista generałów');
-select is(private.castle_general('{"generals": {"roster": [{"kind": 1, "level": 3, "perk": 2}]}}', 1),
+select is(private.castle_general('{"generals": {"roster": [{"kind": 1, "level": 3, "perk": 9}]}}', 1),
   '{"kind": 1, "level": 3, "perk": -1}'::jsonb, 'nieznany perk odpada');
 
 set local role service_role;

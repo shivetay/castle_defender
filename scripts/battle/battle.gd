@@ -52,6 +52,8 @@ class Fighter:
 	## Pułapki (#100): ile ticków jednostka jeszcze stoi (Wilczy dół) i ile jeszcze płonie.
 	var stun := 0
 	var fire := 0
+	## Płonie od Wrzącej smoły (#790: płonięcie liczy się do pułapek Mistrza pułapek).
+	var pitch_fire := false
 	## Numer oddziału po swojej stronie (od 1, w kolejności armii).
 	var squad := 0
 	## Kopijnik już zaszarżował (szarża działa tylko w pierwszym uderzeniu).
@@ -766,6 +768,9 @@ func _hurt(f: Fighter, dmg: int) -> void:
 	if not f.alive():
 		add_squad_morale(f.side, f.squad, -loss_morale(f.side, f.squad))
 		_count_loss(f)
+		if f.side == Side.ATTACKER and BattleConfig.TOWER_GUN_PRIORITY.has(f.unit) \
+				and general_perk(Side.DEFENDER, Generals.Perk.INSPIRED):
+			add_side_morale(Side.DEFENDER, Generals.INSPIRED_MORALE)  # Natchniony (#790): zniszczona machina wroga
 
 
 ## Strata morale oddziału za jednego poległego: MORALE_SQUAD_LOSS rozłożone na początkowy skład. Z Wieszczem
@@ -1732,6 +1737,8 @@ func _destroy(s: Structure) -> void:
 	if _drop_portcullis(s):
 		return
 	s.hp = 0
+	if not BuildingTypes.is_wall_line(s.kind) and general_perk(Side.ATTACKER, Generals.Perk.INSPIRED):
+		add_side_morale(Side.ATTACKER, Generals.INSPIRED_MORALE)  # Natchniony (#790): budynek bez odcinków muru
 	s.burning = 0
 	_record(Fx.COLLAPSE, s.kind, s.rect.position.x, s.rect.position.y, s.rect.size.x, s.rect.size.y)
 	for y in range(s.rect.position.y, s.rect.end.y):
@@ -3795,7 +3802,7 @@ func _traps_act() -> void:
 						var ram := v.unit == UnitTypes.Unit.RAM
 						v.stun = (TrapConfig.PIT_RAM_STUN_S if ram else TrapConfig.PIT_STUN_S) * BattleConfig.TICK_HZ
 						if not ram:
-							_hurt(v, TrapConfig.PIT_DAMAGE)
+							_hurt(v, trap_damage(TrapConfig.PIT_DAMAGE))
 						_trap_fx(t.cell)
 			TrapConfig.Kind.CALTROPS:
 				if not t.fired and _attacker_on([t.cell]) != null:
@@ -3806,13 +3813,13 @@ func _traps_act() -> void:
 					var r := Rect2i(t.cell, Vector2i.ONE).grow(1)
 					for f in fighters:
 						if f.side == Side.ATTACKER and f.alive() and f.aboard == 0 and r.has_point(f.cell()):
-							_hurt(f, TrapConfig.CALTROPS_DAMAGE_PER_S)
+							_hurt(f, trap_damage(TrapConfig.CALTROPS_DAMAGE_PER_S))
 			TrapConfig.Kind.LOGS:
 				if not t.fired and _attacker_on(t.area) != null:
 					t.fired = true
 					for f in fighters:
 						if f.side == Side.ATTACKER and f.alive() and f.aboard == 0 and t.area.has(f.cell()):
-							_hurt(f, TrapConfig.LOGS_DAMAGE)
+							_hurt(f, trap_damage(TrapConfig.LOGS_DAMAGE))
 					_trap_fx(t.cell)
 			TrapConfig.Kind.FIRE_ARROWS:
 				if not t.fired:
@@ -3828,14 +3835,25 @@ func _traps_act() -> void:
 					t.fired = true
 					for f in fighters:
 						if f.side == Side.ATTACKER and f.alive() and f.aboard == 0 and t.area.has(f.cell()):
-							_hurt(f, mantlet_damage(f, TrapConfig.PITCH_DAMAGE))
+							_hurt(f, trap_damage(mantlet_damage(f, TrapConfig.PITCH_DAMAGE)))
 							_ignite(f)
+							f.pitch_fire = true
 					_trap_fx(t.cell)
 	for f in fighters:
 		if f.fire > 0 and f.alive():
 			f.fire -= 1
 			if f.fire % BattleConfig.TICK_HZ == 0:
-				_hurt(f, TrapConfig.UNIT_FIRE_DAMAGE_PER_S)
+				_hurt(f, trap_damage(TrapConfig.UNIT_FIRE_DAMAGE_PER_S) if f.pitch_fire else TrapConfig.UNIT_FIRE_DAMAGE_PER_S)
+			if f.fire == 0:
+				f.pitch_fire = false
+
+
+## Obrażenia pułapki obrońcy `dmg`: z komendantem obrony z perkiem Mistrz pułapek (#790) TRAP_MASTER_PERCENT%.
+func trap_damage(dmg: int) -> int:
+	if general_perk(Side.DEFENDER, Generals.Perk.TRAP_MASTER):
+		@warning_ignore("integer_division")
+		return dmg * Generals.TRAP_MASTER_PERCENT / 100
+	return dmg
 
 
 ## Pierwszy żywy atakujący (w kolejności jednostek, bez jadących w Wieży oblężniczej) na którejś z kratek `cells`

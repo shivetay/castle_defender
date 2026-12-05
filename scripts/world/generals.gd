@@ -25,9 +25,9 @@ extends RefCounted
 
 enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MOTTE_WARDEN, MERCENARY_KNIGHT,
 		SIEGE_MASTER, CASTELLAN, CROSSBOW_MASTER, COMMANDER }
-## Perki dodatkowe z puli epok I–II (poziom 3). Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
+## Perki dodatkowe z puli epok I–III (poziom 3, #790: Natchniony i Mistrz pułapek z epoki III). Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
-enum Perk { NONE = -1, FAST_MARCH, CAREFUL }
+enum Perk { NONE = -1, FAST_MARCH, CAREFUL, INSPIRED, TRAP_MASTER }
 enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, PERK_SET, PERK_LOCKED, NO_MANOR,
 	NO_PVP_GOLD, SHOP_ONLY, NOT_RESERVED }
 
@@ -64,10 +64,11 @@ const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2]
 ## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
 const SHOP: Array[bool] = [false, false, false, true, false, false, false, true, false, false, false, true]
 
-const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny"]
-const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał"]
-## Od której epoki perk da się wybrać (notatka): Ostrożny od epoki II.
-const PERK_AGE: Array[int] = [0, 1]
+const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny", "Natchniony", "Mistrz pułapek"]
+const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał", "+10 morale za budynek/machinę",
+		"Pułapki +30% (obrona)"]
+## Od której epoki perk da się wybrać (notatka): Ostrożny od epoki II, Natchniony i Mistrz pułapek od III (#790).
+const PERK_AGE: Array[int] = [0, 1, 2, 2]
 
 const MAX := 3
 ## MVP: poziomy 1–3 (4–5 dojdą później).
@@ -120,6 +121,11 @@ const CASTELLAN_MORALE_MIN := 50
 const CROSSBOW_MASTER_PERCENT := 115
 const COMMANDER_HP_PERCENT := 110
 const COMMANDER_MORALE := 10
+## Perki epoki III (#790, TYMCZASOWE): Natchniony +10 morale całej strony za zniszczony budynek obrońcy (atak, bez odcinków
+## wału, palisady i Pomostu) albo zniszczoną machinę wroga (obrona, BattleConfig.TOWER_GUN_PRIORITY); Mistrz pułapek
+## ×1,3 obrażeń pułapek obrońcy (Wilczy dół, Kolczatka, Kłody, Wrząca smoła i płonięcie po smole), tylko w obronie.
+const INSPIRED_MORALE := 10
+const TRAP_MASTER_PERCENT := 130
 
 const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał już służy",
 		"Brakuje złota", "Nie ma takiego generała", "Najwyższy poziom w tej wersji",
