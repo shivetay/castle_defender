@@ -1,7 +1,8 @@
 extends TestCase
 ## Karta budynku (#770): bez przycisków, które nigdy nie zadziałają (Ulepsz bez poziomów, Rozbierz przy
 ## budynkach unikalnych), bez Szkol na budynkach wojskowych, krzyżyk Zamknij na karcie Strażnicy i „?”
-## z okienkiem jednostek budynku do epoki gracza.
+## z okienkiem jednostek budynku do epoki gracza. Na karcie wytwórcy „?” pokazuje odbiorców jego towarów (#803):
+## jednostki z liczbą sztuk z kosztu szkolenia i wytwórców, którzy biorą towar jako półprodukt.
 
 const MAIN := preload("res://scripts/main.gd")
 const K := BuildingTypes.Kind
@@ -116,4 +117,72 @@ func test_unit_layout_fits() -> bool:
 	assert_eq(layout.size(), 2, "dwie pozycje")
 	assert_true(bool((layout[1] as Array)[3]), "strzałka przed następcą")
 	assert_eq(InfoPopup.units_title(K.ARCHERY_RANGE), "Strzelnica: jednostki", "tytuł")
+	return true
+
+
+## Odbiorcy wytwórcy (#803): jednostki z towarami tego wytwórcy z kosztu szkolenia w epoce gracza.
+func test_consumer_rows_units() -> bool:
+	var I := InfoPopup.Item
+	var bowyer := InfoPopup.consumer_rows(K.BOWYER, 0)
+	assert_true(bowyer.has([I.UNIT, U.ARCHER, [[GoodsConfig.Good.BOW, 1]]]), "Łucznik bierze 1 Łuk")
+	for row: Array in bowyer:
+		assert_true(int(row[0]) != I.UNIT or UnitTypes.age(int(row[1])) == 0, "epoka I: bez późniejszych jednostek")
+	var fletcher := InfoPopup.consumer_rows(K.FLETCHER, 0)
+	var arrows := false
+	for row: Array in fletcher:
+		for g: Array in row[2] as Array:
+			assert_true(int(g[0]) == GoodsConfig.Good.ARROW, "epoka I: Strzałmistrz robi tylko strzały")
+			arrows = arrows or (int(row[0]) == I.UNIT and int(g[1]) > 0)
+	assert_true(arrows, "jednostka z liczbą strzał")
+	assert_true(not InfoPopup.consumer_rows(K.FLETCHER, 3).is_empty(), "epoka IV: kule i bełty")
+	assert_true(InfoPopup.consumer_rows(K.BARRACKS, 3).is_empty(), "Koszary nie są wytwórcą")
+	assert_true(InfoPopup.consumer_rows(K.LUMBER_HUT, 3).is_empty(), "Chata drwala nie jest wytwórcą towarów")
+	return true
+
+
+## Półprodukty (#803): skóry i ścięgna z Chaty myśliwego biorą też inni wytwórcy, tylko ci postawialni w epoce gracza;
+## wytwórcy stoją po jednostkach i nie mają liczby sztuk.
+func test_consumer_rows_buildings() -> bool:
+	var I := InfoPopup.Item
+	var hunter := InfoPopup.consumer_rows(K.HUNTER, 0)
+	assert_eq(hunter[0], [I.UNIT, U.TRACKER, [[GoodsConfig.Good.RAW_HIDE, 2]]], "Tropiciel bierze 2 Surowe skóry")
+	var kinds: Array[int] = []
+	for row: Array in hunter.slice(1):
+		assert_eq(int(row[0]), I.BUILDING, "po jednostkach wytwórcy")
+		kinds.append(int(row[1]))
+		for g: Array in row[2] as Array:
+			assert_eq(int(g[1]), 0, "bez liczby przy wytwórcy")
+	assert_true(kinds.has(K.TANNERY) and kinds.has(K.BOWSTRING) and kinds.has(K.FLETCHER),
+			"Garbarnia, Cięciwiarz, Strzałmistrz")
+	assert_true(not kinds.has(K.HUNTER), "bez siebie")
+	assert_true(InfoPopup.consumer_rows(K.CHARCOAL_BURNER, 1).is_empty(), "epoka II: Węglarza jeszcze nie ma")
+	var charcoal: Array[int] = []
+	for row: Array in InfoPopup.consumer_rows(K.CHARCOAL_BURNER, 2):
+		charcoal.append(int(row[1]))
+	assert_true(charcoal.has(K.ORE_MINE) and not charcoal.has(K.POWDER_HOUSE), "epoka III: Kopalnia, bez Prochowni")
+	assert_true(InfoPopup.has_help(K.HUNTER, 0), "„?” na karcie myśliwego")
+	assert_true(InfoPopup.has_help(K.ARCHERY_RANGE, 0), "„?” na karcie Strzelnicy")
+	assert_true(not InfoPopup.has_help(K.LUMBER_HUT, 3), "Chata drwala bez „?”")
+	assert_eq(InfoPopup.consumers_title(K.HUNTER), "Chata myśliwego: odbiorcy", "tytuł")
+	return true
+
+
+## Okienko odbiorców mieści każdego wytwórcę w każdej epoce: pozycje w szerokości treści, wiersze pod paskami HUD.
+func test_consumer_layout_fits() -> bool:
+	var I := InfoPopup.Item
+	var width := InfoPopup.WIDTH - 2 * InfoPopup.PAD
+	for kind: int in GoodsConfig.PRODUCER_KINDS:
+		for age in Ages.COUNT:
+			var layout := InfoPopup.consumer_layout(InfoPopup.consumer_rows(kind, age), width)
+			var where := "%s, epoka %d" % [BuildingTypes.name_of(kind), age]
+			assert_true(InfoPopup.unit_lines(InfoPopup.consumer_layout_rows(layout)) <= InfoPopup.max_lines(VIEW),
+					where + ": wiersze się mieszczą")
+			var name_end := {}
+			for item: Array in layout:
+				if int(item[0]) != I.GOOD:
+					name_end[int(item[3])] = InfoPopup.consumer_name_width([int(item[0]), int(item[1])])
+				else:
+					assert_true(int(item[2]) >= int(name_end.get(int(item[3]), 0)), where + ": towar nie wchodzi na nazwę")
+					assert_true(int(item[2]) + InfoPopup.good_width(int(item[1]), int(item[4])) <= width,
+							where + ": %s mieści się" % GoodsConfig.NAMES[int(item[1])])
 	return true

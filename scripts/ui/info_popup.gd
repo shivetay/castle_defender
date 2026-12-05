@@ -5,6 +5,8 @@ extends Control
 ## a puszczenie palca je zamyka. Treść liczy InfoText.
 ## Druga odmiana (#770, „?” na karcie budynku wojskowego): zamiast tekstu jednostki budynku z epoki gracza
 ## i wcześniejszych, ułożone w łańcuchy ewolucji (ADR 0038) z ikonami i strzałkami.
+## Trzecia odmiana (#803, „?” na karcie wytwórcy): odbiorcy towarów wytwórcy w epoce gracza, czyli jednostki z ikoną
+## i liczbą sztuk każdego towaru w koszcie szkolenia, a potem wytwórcy, którzy biorą jego towary jako półprodukt.
 
 signal closed
 
@@ -18,6 +20,8 @@ var title := ""
 var lines: PackedStringArray = []
 ## Okienko jednostek (#770): pozycje z unit_layout; puste przy zwykłym tekście.
 var units: Array = []
+## Okienko odbiorców wytwórcy (#803): pozycje z consumer_layout; puste przy pozostałych odmianach.
+var consumers: Array = []
 
 ## Pozycja jednostki w okienku: ikona na ciemnym tle (PixelIcons.SIZE + 2), odstęp, nazwa; strzałka ewolucji
 ## przed następcą (ARROW_W px i odstęp). Następca, który nie mieści się w wierszu, schodzi do następnego
@@ -29,6 +33,14 @@ const CHAIN_INDENT := 12
 ## Wysokość wiersza jednostek: linia fontu i 1 px powietrza, żeby ikony z ciemnym tłem się nie stykały
 ## (więcej nie mieszczą Koszary epoki IV: 12 łańcuchów).
 const UNIT_ROW_H := PixelFont.LINE + 1
+## Towar w okienku odbiorców (#803): ikona (PixelIcons.SIZE), odstęp i napis; między towarami GOOD_GAP px, a kolumna
+## towarów zaczyna się NAME_GAP px za najdłuższą nazwą odbiorcy. Towar, który nie mieści się w wierszu, schodzi
+## wiersz niżej do początku kolumny.
+const GOOD_ICON_W := PixelIcons.SIZE + 2
+const GOOD_GAP := 4
+const NAME_GAP := 6
+## Rodzaje pozycji okienka odbiorców: jednostka (ikona i nazwa), wytwórca (nazwa) i towar (ikona i napis).
+enum Item { UNIT, BUILDING, GOOD }
 
 
 func _ready() -> void:
@@ -39,6 +51,7 @@ func _ready() -> void:
 
 func open(new_title: String, new_lines: PackedStringArray) -> void:
 	units = []
+	consumers = []
 	title = new_title
 	lines = wrapped(new_lines)
 	# bezpiecznik: nadmiar linii nie wypycha okienka poza paski (treść z InfoText mieści się dużo niżej)
@@ -53,6 +66,7 @@ func open(new_title: String, new_lines: PackedStringArray) -> void:
 func open_units(kind: int, age: int) -> void:
 	title = units_title(kind)
 	lines = PackedStringArray()
+	consumers = []
 	units = unit_layout(unit_chains(kind, age), WIDTH - 2 * PAD)
 	visible = true
 	queue_redraw()
@@ -80,6 +94,136 @@ static func unit_chains(kind: int, age: int) -> Array:
 ## Czy budynek `kind` szkoli jakąś jednostkę z epoki `age` lub wcześniejszej (wtedy karta ma „?”).
 static func has_units(kind: int, age: int) -> bool:
 	return not unit_chains(kind, age).is_empty()
+
+
+## Okienko „?” budynku `kind` w epoce `age`: jednostki budynku wojskowego (#770) albo odbiorcy wytwórcy (#803).
+func open_help(kind: int, age: int) -> void:
+	if has_units(kind, age):
+		open_units(kind, age)
+	else:
+		open_consumers(kind, age)
+
+
+## Czy karta budynku `kind` w epoce `age` ma „?”: szkoli jednostki albo jest wytwórcą z odbiorcami.
+static func has_help(kind: int, age: int) -> bool:
+	return has_units(kind, age) or not consumer_rows(kind, age).is_empty()
+
+
+## Okienko odbiorców wytwórcy `kind` w epoce `age` (#803): tytuł „<Wytwórca>: odbiorcy”, jednostki i wytwórcy.
+func open_consumers(kind: int, age: int) -> void:
+	title = consumers_title(kind)
+	lines = PackedStringArray()
+	units = []
+	consumers = consumer_layout(consumer_rows(kind, age), WIDTH - 2 * PAD)
+	visible = true
+	queue_redraw()
+
+
+static func consumers_title(kind: int) -> String:
+	return "%s: odbiorcy" % BuildingTypes.name_of(kind)
+
+
+## Towary, które wytwórca `producer` (klucz GoodsConfig.PRODUCER_NAMES) robi albo bierze (`outputs` false) w epoce
+## `age`: przepisy, których próg poziomu wypada najpóźniej w tej epoce. Kolejność jak w przepisach.
+static func recipe_goods(producer: String, age: int, outputs: bool) -> Array[int]:
+	var out: Array[int] = []
+	for row: Array in GoodsConfig.RECIPES:
+		if row[0] != producer or Ages.of_level(int(row[1])) > age:
+			continue
+		for good: int in (row[5] if outputs else row[4]) as Dictionary:
+			if not out.has(good):
+				out.append(good)
+	return out
+
+
+## Odbiorcy towarów wytwórcy `kind` w epoce `age` (#803): wiersze [Item.UNIT albo Item.BUILDING, jednostka albo rodzaj
+## budynku, [[towar, sztuk], ...]]. Najpierw jednostki do tej epoki (kolejność UnitTypes) z towarami tego wytwórcy
+## z kosztu szkolenia w zamku tej epoki (UnitTypes.goods_cost), potem wytwórcy postawialni w tej epoce, którzy biorą
+## jego towary jako wejście przepisu (kolejność GoodsConfig.PRODUCERS; sztuk 0, bo wejście idzie na cykl, nie na
+## jednostkę). Pusta tablica: budynek nie jest wytwórcą albo jego towarów nikt jeszcze nie bierze.
+static func consumer_rows(kind: int, age: int) -> Array:
+	var out: Array = []
+	var producer: String = GoodsConfig.PRODUCER_KINDS.get(kind, "")
+	if producer.is_empty():
+		return out
+	var made := recipe_goods(producer, age, true)
+	for unit in TechLinks.units_fed_by(kind):
+		if UnitTypes.age(unit) > age:
+			continue
+		var cost := UnitTypes.goods_cost(unit, age)
+		var goods: Array = []
+		for good: int in cost:
+			if made.has(good):
+				goods.append([good, int(cost[good])])
+		if not goods.is_empty():
+			out.append([Item.UNIT, unit, goods])
+	for other: String in GoodsConfig.PRODUCERS:
+		var other_kind := _producer_kind(other)
+		if other == producer or other_kind < 0 or int(BuildConfig.FIRST_AGE.get(other_kind, 0)) > age:
+			continue
+		var goods: Array = []
+		for good in recipe_goods(other, age, false):
+			if made.has(good):
+				goods.append([good, 0])
+		if not goods.is_empty():
+			out.append([Item.BUILDING, other_kind, goods])
+	return out
+
+
+## Rodzaj budynku wytwórcy `producer` (odwrotność GoodsConfig.PRODUCER_KINDS); -1, gdy żaden budynek go nie ma.
+static func _producer_kind(producer: String) -> int:
+	for kind: int in GoodsConfig.PRODUCER_KINDS:
+		if GoodsConfig.PRODUCER_KINDS[kind] == producer:
+			return kind
+	return -1
+
+
+## Szerokość nazwy odbiorcy: jednostka z ikoną albo sama nazwa wytwórcy.
+static func consumer_name_width(row: Array) -> int:
+	if int(row[0]) == Item.UNIT:
+		return unit_width(int(row[1]))
+	return PixelFont.text_width(BuildingTypes.name_of(int(row[1])))
+
+
+## Napis towaru w okienku odbiorców, np. „20 Strzały”, a bez liczby (wejście wytwórcy) sama nazwa.
+static func good_label(good: int, count: int) -> String:
+	return GoodsConfig.NAMES[good] if count <= 0 else "%d %s" % [count, GoodsConfig.NAMES[good]]
+
+
+## Szerokość towaru w okienku odbiorców: ikona i napis.
+static func good_width(good: int, count: int) -> int:
+	return GOOD_ICON_W + PixelFont.text_width(good_label(good, count))
+
+
+## Pozycje wierszy `rows` (consumer_rows) w szerokości `width`: [Item, jednostka albo rodzaj budynku albo towar, x,
+## wiersz, sztuk]. Nazwa odbiorcy stoi od lewej, a jego towary w kolumnie za najdłuższą nazwą (najdalej w 2/5
+## szerokości; dłuższa nazwa przesuwa towary swojego wiersza za siebie); towar, który się nie mieści, schodzi wiersz
+## niżej do początku kolumny.
+static func consumer_layout(rows: Array, width: int) -> Array:
+	var out: Array = []
+	var column := 0
+	for r: Array in rows:
+		column = maxi(column, consumer_name_width(r) + NAME_GAP)
+	@warning_ignore("integer_division")
+	column = mini(column, width * 2 / 5)
+	var line := -1
+	for r: Array in rows:
+		line += 1
+		out.append([int(r[0]), int(r[1]), 0, line, 0])
+		var x := maxi(column, consumer_name_width(r) + NAME_GAP)
+		for g: Array in r[2] as Array:
+			var w := good_width(int(g[0]), int(g[1]))
+			if x > column and x + w > width:
+				line += 1
+				x = column
+			out.append([Item.GOOD, int(g[0]), x, line, int(g[1])])
+			x += w + GOOD_GAP
+	return out
+
+
+## Liczba wierszy pozycji okienka odbiorców `layout`.
+static func consumer_layout_rows(layout: Array) -> int:
+	return 0 if layout.is_empty() else int((layout[-1] as Array)[3]) + 1
 
 
 ## Szerokość pozycji jednostki: ikona i nazwa.
@@ -175,6 +319,9 @@ func _draw() -> void:
 	if not units.is_empty():
 		_draw_units(view)
 		return
+	if not consumers.is_empty():
+		_draw_consumers(view)
+		return
 	var r := box_rect(view, lines.size())
 	PixelUi.popup(self, view, r, title)
 	for i in lines.size():
@@ -194,5 +341,25 @@ func _draw_units(view: Vector2) -> void:
 					Palette.THATCH[2])
 		PixelIcons.draw_unit_badge(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), int(item[0]))
 		PixelFont.draw_text(self, at + Vector2(UNIT_ICON_W, 0), UnitTypes.unit_name(int(item[0])), Palette.INK)
+	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),
+			HINT, Palette.WOOD[2])
+
+
+func _draw_consumers(view: Vector2) -> void:
+	var r := box_rect(view, unit_lines(consumer_layout_rows(consumers)))
+	PixelUi.popup(self, view, r, title)
+	var top := r.position + Vector2(PAD, PAD + 10)
+	for item: Array in consumers:
+		var at := top + Vector2(int(item[2]), int(item[3]) * UNIT_ROW_H)
+		match int(item[0]):
+			Item.UNIT:
+				PixelIcons.draw_unit_badge(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), int(item[1]))
+				PixelFont.draw_text(self, at + Vector2(UNIT_ICON_W, 0), UnitTypes.unit_name(int(item[1])), Palette.INK)
+			Item.BUILDING:
+				PixelFont.draw_text(self, at, BuildingTypes.name_of(int(item[1])), Palette.INK)
+			Item.GOOD:
+				PixelIcons.draw_good(self, at + Vector2(0, PixelFont.icon_top(PixelIcons.SIZE)), int(item[1]))
+				PixelFont.draw_text(self, at + Vector2(GOOD_ICON_W, 0), good_label(int(item[1]), int(item[4])),
+						Palette.WOOD[3])
 	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),
 			HINT, Palette.WOOD[2])

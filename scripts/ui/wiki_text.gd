@@ -1,0 +1,370 @@
+class_name WikiText
+extends RefCounted
+## Hasła Wiki (#803, ekran z Ustawień): wszystko liczone z danych gry, bez osobnego tekstu do pilnowania.
+## Działy: jednostki, budynki, klasy i przewagi, towary, generałowie. Wiki pokazuje wszystkie epoki; hasło ma epokę,
+## a panel przygasza te, do których gracz jeszcze nie doszedł. Hasła jednostek są bez liczb (decyzja właścicielki):
+## epoka, gdzie się szkoli, ciąg produkcyjny (towar → wytwórca → z czego), kogo bije i kto ją kontruje.
+
+enum Section { UNITS, BUILDINGS, CLASSES, GOODS, GENERALS }
+## Ikona wiersza na liście: bez ikony, jednostka (PixelIcons.draw_unit_badge) albo towar (PixelIcons.draw_good).
+enum Icon { NONE, UNIT, GOOD }
+
+const SECTION_NAMES: Array[String] = ["Jednostki", "Budynki", "Klasy", "Towary", "Generałowie"]
+const ENGINEERING_NAME := "inżynieria"
+## Pusta lista (font nie ma pauzy).
+const NONE := "brak"
+
+
+## Hasło: tytuł, epoka (0 = I; -1: bez epoki), ikona na liście i akapity treści (panel łamie je na szerokość).
+class Entry:
+	var title := ""
+	var age := -1
+	var icon: int = Icon.NONE
+	var icon_id := -1
+	var body: PackedStringArray = []
+
+	func _init(t: String, a: int, i: int = Icon.NONE, id: int = -1) -> void:
+		title = t
+		age = a
+		icon = i
+		icon_id = id
+
+
+## Hasła działu `section` w kolejności listy.
+static func entries(section: int) -> Array[Entry]:
+	match section:
+		Section.UNITS:
+			return unit_entries()
+		Section.BUILDINGS:
+			return building_entries()
+		Section.CLASSES:
+			return class_entries()
+		Section.GOODS:
+			return good_entries()
+		Section.GENERALS:
+			return general_entries()
+	return []
+
+
+const ROMAN: Array[String] = ["I", "II", "III", "IV"]
+
+
+## Napis epoki do wiersza listy, np. „E. III”.
+static func age_tag(age: int) -> String:
+	return "" if age < 0 else "E. %s" % ROMAN[clampi(age, 0, Ages.COUNT - 1)]
+
+
+static func _join(names: PackedStringArray) -> String:
+	return NONE if names.is_empty() else ", ".join(names)
+
+
+# --- Jednostki ---------------------------------------------------------------------------------
+
+## Jednostki od epoki I do IV, w każdej epoce w kolejności UnitTypes.
+static func unit_order() -> Array[int]:
+	var out: Array[int] = []
+	for age in Ages.COUNT:
+		for unit in UnitTypes.count():
+			if UnitTypes.age(unit) == age:
+				out.append(unit)
+	return out
+
+
+static func unit_entries() -> Array[Entry]:
+	var out: Array[Entry] = []
+	for unit in unit_order():
+		var e := Entry.new(UnitTypes.unit_name(unit), UnitTypes.age(unit), Icon.UNIT, unit)
+		e.body = unit_body(unit)
+		out.append(e)
+	return out
+
+
+## Nazwa klasy jednostki, z inżynierią dla machin (UnitTypes.ENGINEERING).
+static func class_name_of(unit: int) -> String:
+	var c := UnitTypes.unit_class(unit)
+	return ENGINEERING_NAME if c == UnitTypes.ENGINEERING else RecruitmentConfig.CLASS_NAMES[c]
+
+
+static func unit_body(unit: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	out.append("%s, klasa %s." % [Ages.age_name(UnitTypes.age(unit)), class_name_of(unit)])
+	var kind := UnitTypes.building(unit)
+	out.append("Szkoli się w: %s." % (BuildingTypes.name_of(kind) if kind >= 0 else NONE))
+	var tech := UnitTypes.required_tech(unit)
+	if not tech.is_empty():
+		out.append("Wymaga badania: %s." % TechTree.tech_name(tech))
+	var prev := UnitTypes.predecessor(unit)
+	if prev >= 0:
+		out.append("Rozwija się z: %s." % UnitTypes.unit_name(prev))
+	var next := UnitTypes.successor(unit)
+	if next >= 0:
+		out.append("Rozwija się w: %s." % UnitTypes.unit_name(next))
+	out.append_array(chain_lines(unit))
+	out.append_array(counter_lines(unit))
+	if UnitTypes.SCOUT_ONLY.has(unit):
+		out.append("Tylko zwiad: nie idzie do ataku i nie broni zamku.")
+	elif not UnitTypes.in_defense(unit):
+		out.append("Tylko w ataku: nie broni zamku.")
+	return out
+
+
+## Ciąg produkcyjny jednostki bez liczb: surowce, a potem każdy towar z wytwórcą i tym, z czego go robi.
+## Towary z kosztu w zamku epoki jednostki; jednostka, która w późniejszej epoce płaci innym towarem
+## (UnitTypes.AGE_GOODS_COST), ma dopisek.
+static func chain_lines(unit: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var res: PackedStringArray = []
+	for r: int in UnitTypes.resource_cost(unit):
+		res.append(EconomyConfig.NAMES[r])
+	out.append("Surowce: %s." % _join(res))
+	var goods := UnitTypes.goods_cost(unit, UnitTypes.age(unit))
+	if goods.is_empty():
+		out.append("Towary: brak.")
+	for good: int in goods:
+		out.append(good_chain(good, UnitTypes.age(unit)))
+	if UnitTypes.AGE_GOODS_COST.has(unit):
+		var row: Array = UnitTypes.AGE_GOODS_COST[unit]
+		var later: PackedStringArray = []
+		for good: int in row[1] as Dictionary:
+			later.append(GoodsConfig.NAMES[good])
+		out.append("W zamku epoki %s zamiast tego: %s." % [ROMAN[int(row[0])], ", ".join(later)])
+	return out
+
+
+## Jedna linia ciągu w epoce `age`: „Łuk: Łukmistrz, z: Drewno, Cięciwa.”
+static func good_chain(good: int, age: int) -> String:
+	var inputs := good_inputs(good, age)
+	var maker := GoodsConfig.producer_name(good)
+	if inputs.is_empty():
+		return "%s: %s." % [GoodsConfig.NAMES[good], maker]
+	return "%s: %s, z: %s." % [GoodsConfig.NAMES[good], maker, ", ".join(inputs)]
+
+
+## Wejścia (surowce i towary) przepisów, które dają towar `good` do epoki `age` (próg poziomu przepisu), bez powtórzeń;
+## np. strzały w epoce I są z kości, a od epoki III także z żelaza.
+static func good_inputs(good: int, age: int = Ages.COUNT - 1) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for row: Array in GoodsConfig.RECIPES:
+		if not (row[5] as Dictionary).has(good) or Ages.of_level(int(row[1])) > age:
+			continue
+		for r: int in row[3] as Dictionary:
+			if not out.has(EconomyConfig.NAMES[r]):
+				out.append(EconomyConfig.NAMES[r])
+		for g: int in row[4] as Dictionary:
+			if not out.has(GoodsConfig.NAMES[g]):
+				out.append(GoodsConfig.NAMES[g])
+	return out
+
+
+## Kogo jednostka bije i kto ją kontruje, klasami (szczegóły w dziale Klasy), plus drzewce i bełty.
+static func counter_lines(unit: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if UnitTypes.unit_class(unit) == UnitTypes.ENGINEERING:
+		out.append("Machina: bez przewag klas, bije budynki i umocnienia.")
+		return out
+	var strong: PackedStringArray = []
+	for c in UnitTypes.strong_against(unit):
+		strong.append(RecruitmentConfig.CLASS_NAMES[c])
+	if UnitTypes.ARMOR_PIERCING.has(unit) and not strong.has(RecruitmentConfig.CLASS_NAMES[RecruitmentConfig.UnitClass.HEAVY]):
+		strong.append(RecruitmentConfig.CLASS_NAMES[RecruitmentConfig.UnitClass.HEAVY])
+	var weak: PackedStringArray = []
+	for c in UnitTypes.weak_against(unit):
+		weak.append(RecruitmentConfig.CLASS_NAMES[c] + (" (drzewce)" if c == RecruitmentConfig.UnitClass.LIGHT
+				and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.FAST else ""))
+	out.append("Dobrze bije: %s." % _join(strong))
+	out.append("Kontruje ją: %s." % _join(weak))
+	if UnitTypes.ANTI_CAVALRY.has(unit):
+		out.append("Drzewce: mocno bije konnicę.")
+	if UnitTypes.ARMOR_PIERCING.has(unit):
+		out.append("Bełt przebija pancerz: mocno bije ciężką piechotę.")
+	return out
+
+
+# --- Budynki -----------------------------------------------------------------------------------
+
+## Budynki w kolejności kategorii panelu Buduj, a w kategorii od epoki I.
+static func building_order() -> Array[int]:
+	var out: Array[int] = []
+	for cat in BuildingTypes.CATEGORY_NAMES.size():
+		for age in Ages.COUNT:
+			for kind in BuildingTypes.in_category(cat):
+				if BuildPanel.age_of(kind) == age:
+					out.append(kind)
+	return out
+
+
+static func building_entries() -> Array[Entry]:
+	var out: Array[Entry] = []
+	for kind in building_order():
+		var e := Entry.new(BuildingTypes.name_of(kind), BuildPanel.age_of(kind))
+		e.body = building_body(kind)
+		out.append(e)
+	return out
+
+
+static func building_body(kind: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	out.append("%s, %s." % [Ages.age_name(BuildPanel.age_of(kind)),
+			BuildingTypes.CATEGORY_NAMES[BuildingTypes.category(kind)].to_lower()])
+	if BuildPanel.DESCRIPTIONS.has(kind):
+		out.append("%s." % BuildPanel.DESCRIPTIONS[kind])
+	var tech: String = BuildConfig.REQUIRED_TECH.get(kind, "")
+	if not tech.is_empty():
+		out.append("Wymaga badania: %s." % TechTree.tech_name(tech))
+	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
+		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
+		out.append("Daje: %s." % EconomyConfig.NAMES[int(prod[0])])
+	var producer: String = GoodsConfig.PRODUCER_KINDS.get(kind, "")
+	if not producer.is_empty():
+		var made: PackedStringArray = []
+		var inputs: PackedStringArray = []
+		for row: Array in GoodsConfig.RECIPES:
+			if row[0] != producer:
+				continue
+			for g: int in row[5] as Dictionary:
+				if not made.has(GoodsConfig.NAMES[g]):
+					made.append(GoodsConfig.NAMES[g])
+			for r: int in row[3] as Dictionary:
+				if not inputs.has(EconomyConfig.NAMES[r]):
+					inputs.append(EconomyConfig.NAMES[r])
+			for g: int in row[4] as Dictionary:
+				if not inputs.has(GoodsConfig.NAMES[g]):
+					inputs.append(GoodsConfig.NAMES[g])
+		out.append("Robi: %s." % _join(made))
+		out.append("Z: %s." % _join(inputs))
+		var units: PackedStringArray = []
+		var makers: PackedStringArray = []
+		for row: Array in InfoPopup.consumer_rows(kind, Ages.COUNT - 1):
+			if int(row[0]) == InfoPopup.Item.UNIT:
+				units.append(UnitTypes.unit_name(int(row[1])))
+			else:
+				makers.append(BuildingTypes.name_of(int(row[1])))
+		if not units.is_empty():
+			out.append("Dla jednostek: %s." % ", ".join(units))
+		if not makers.is_empty():
+			out.append("Dla wytwórców: %s." % ", ".join(makers))
+	var trained: PackedStringArray = []
+	for unit in RecruitPanel.units_for(kind):
+		trained.append(UnitTypes.unit_name(unit))
+	if not trained.is_empty():
+		out.append("Szkoli: %s." % ", ".join(trained))
+	return out
+
+
+# --- Klasy i przewagi --------------------------------------------------------------------------
+
+static func class_entries() -> Array[Entry]:
+	var out: Array[Entry] = []
+	var names := RecruitmentConfig.CLASS_NAMES
+	for c in names.size():
+		var e := Entry.new("Klasa " + names[c], -1)
+		if c != RecruitmentConfig.UnitClass.SPECIAL:
+			var strong: PackedStringArray = []
+			var weak: PackedStringArray = []
+			for d in names.size():
+				if int((UnitTypes.ADVANTAGE[c] as Array)[d]) > 100:
+					strong.append(names[d])
+				if int((UnitTypes.ADVANTAGE[d] as Array)[c]) > 100:
+					weak.append(names[d])
+			e.body.append("Dobrze bije: %s." % _join(strong))
+			e.body.append("Kontruje ją: %s." % _join(weak))
+		else:
+			e.body.append("Bez przewag klas: każda jednostka ma swoje zadanie (zwiad, ogień, wozy).")
+		e.body.append("Jednostki: %s." % _join(_units_of_class(c)))
+		out.append(e)
+	var eng := Entry.new("Inżynieria", -1)
+	eng.body.append("Machiny i działa: bez przewag klas, biją budynki i umocnienia.")
+	eng.body.append("Jednostki: %s." % _join(_units_of_class(UnitTypes.ENGINEERING)))
+	out.append(eng)
+	var pole := Entry.new("Drzewce", -1)
+	pole.body.append("Jednostki z drzewcem mocno biją konnicę, choć same są lekką albo ciężką piechotą.")
+	pole.body.append("Jednostki: %s." % _join(_names(UnitTypes.ANTI_CAVALRY)))
+	out.append(pole)
+	var bolt := Entry.new("Bełty", -1)
+	bolt.body.append("Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piechotę.")
+	bolt.body.append("Jednostki: %s." % _join(_names(UnitTypes.ARMOR_PIERCING)))
+	out.append(bolt)
+	return out
+
+
+static func _units_of_class(c: int) -> PackedStringArray:
+	var list: Array[int] = []
+	for unit in unit_order():
+		if UnitTypes.unit_class(unit) == c:
+			list.append(unit)
+	return _names(list)
+
+
+static func _names(units: Array[int]) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for unit in units:
+		out.append(UnitTypes.unit_name(unit))
+	return out
+
+
+# --- Towary ------------------------------------------------------------------------------------
+
+## Epoka, od której towar da się zrobić: najwcześniejszy przepis (próg poziomu i epoka budynku wytwórcy).
+static func good_age(good: int) -> int:
+	var best := Ages.COUNT - 1
+	for row: Array in GoodsConfig.RECIPES:
+		if not (row[5] as Dictionary).has(good):
+			continue
+		var kind := _producer_kind(row[0] as String)
+		best = mini(best, maxi(Ages.of_level(int(row[1])), BuildPanel.age_of(kind)))
+	return best
+
+
+static func _producer_kind(producer: String) -> int:
+	for kind: int in GoodsConfig.PRODUCER_KINDS:
+		if GoodsConfig.PRODUCER_KINDS[kind] == producer:
+			return kind
+	return -1
+
+
+static func good_entries() -> Array[Entry]:
+	var out: Array[Entry] = []
+	for good in GoodsConfig.count():
+		var e := Entry.new(GoodsConfig.NAMES[good], good_age(good), Icon.GOOD, good)
+		e.body.append("Robi: %s." % _join(PackedStringArray([GoodsConfig.producer_name(good)])))
+		e.body.append("Z: %s." % _join(good_inputs(good)))
+		var units: PackedStringArray = []
+		for unit in unit_order():
+			if UnitTypes.all_goods(unit).has(good):
+				units.append(UnitTypes.unit_name(unit))
+		var makers: PackedStringArray = []
+		for producer: String in GoodsConfig.PRODUCERS:
+			for row: Array in GoodsConfig.RECIPES:
+				if row[0] == producer and (row[4] as Dictionary).has(good):
+					var name: String = GoodsConfig.PRODUCER_NAMES[producer]
+					if not makers.has(name):
+						makers.append(name)
+		if not units.is_empty():
+			e.body.append("Biorą jednostki: %s." % ", ".join(units))
+		if not makers.is_empty():
+			e.body.append("Biorą wytwórcy: %s." % ", ".join(makers))
+		out.append(e)
+	return out
+
+
+# --- Generałowie -------------------------------------------------------------------------------
+
+static func general_entries() -> Array[Entry]:
+	var out: Array[Entry] = []
+	for kind in Generals.NAMES.size():
+		var e := Entry.new(Generals.NAMES[kind], Generals.KIND_AGE[kind])
+		var specs: PackedStringArray = []
+		for spec: int in Generals.SPECS[kind]:
+			specs.append(Generals.SPEC_NAMES[spec])
+		e.body.append("%s, najlepszy w: %s." % [Ages.age_name(Generals.KIND_AGE[kind]), _join(specs)])
+		e.body.append("Perk: %s." % Generals.MAIN_PERKS[kind])
+		e.body.append("Do kupienia w Targu." if Generals.SHOP[kind] else "Werbunek w Dworze za złoto.")
+		out.append(e)
+	var perks := Entry.new("Perki dodatkowe", -1)
+	perks.body.append("Generał wybiera jeden perk dodatkowy na poziomie %d." % Generals.PERK_LEVEL)
+	for p in Generals.PERK_NAMES.size():
+		perks.body.append("%s (%s): %s." % [Generals.PERK_NAMES[p], Ages.age_name(Generals.PERK_AGE[p]),
+				Generals.PERK_DESC[p]])
+	perks.body.append("Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały.")
+	out.append(perks)
+	return out

@@ -186,7 +186,7 @@ var demolish_confirm := false
 ## Karta bez Rozbierz (#770): budynek, którego nie da się rozebrać (BuildingTypes.is_unique), poza budową
 ## w toku (wtedy środkowy przycisk to Anuluj).
 var card_no_demolish := false
-## „?” na karcie (#770): budynek szkoli jednostki dostępne w epoce gracza.
+## „?” na karcie (#770): budynek szkoli jednostki dostępne w epoce gracza albo wytwórca ma odbiorców (#803).
 var card_help := false
 ## Karta Dworu (#31, #564): Generałowie i Statystyki.
 var card_generals := false

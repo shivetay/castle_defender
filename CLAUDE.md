@@ -63,6 +63,12 @@ uruchomienia są w `README.md`. Tu są zasady, których agent ma się trzymać.
 - Cele dotyku mają co najmniej 12×12 px logicznych. Ważne przyciski nie stoją przy krawędziach,
   bo przeszkadzają wcięcia ekranu i gesty systemowe.
 - Tekst używa fontu 8 px. Sprawdzaj, czy mieści się w 320 px szerokości.
+- **Wiki aktualizujesz razem z treścią gry.** Wiki w Ustawieniach (`scripts/ui/wiki_text.gd`, `WikiPanel`, #803)
+  to miejsce, gdzie gracz szuka informacji. Hasła liczą się z danych (`UnitTypes`, `BuildingTypes`, `GoodsConfig`,
+  `Generals`, `UnitTypes.ADVANTAGE`), więc nowa jednostka, budynek, towar albo generał pojawi się sam. Ręcznie
+  dopisujesz to, czego dane nie mówią: nową regułę walki (jak drzewce, bełty), nową klasę, nowy dział, opis budynku
+  w `BuildPanel.DESCRIPTIONS`, a przy zmianie mechaniki poprawiasz zdania w `WikiText`. Hasła jednostek są bez liczb
+  (decyzja właścicielki). Każda taka zmiana poprawia też `tests/test_wiki.gd`.
 
 ## Weryfikacja przed zgłoszeniem „gotowe”
 
