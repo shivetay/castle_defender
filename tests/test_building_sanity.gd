@@ -6,10 +6,10 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
-## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (#390: Częstokół).
-const MILL_MIGRATION := "res://supabase/migrations/20261208100000_stakes.sql"
-## Najnowsza wersja `private.locked_new_building` (#390, Częstokół z O4).
-const TECH_MIGRATION := "res://supabase/migrations/20261208100000_stakes.sql"
+## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (#819: Powroźnik).
+const MILL_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
+## Najnowsza wersja `private.locked_new_building` (#819, Powroźnik z G29).
+const TECH_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 ## Tablica (#707): jak Targ; najnowsza wersja `private.castle_buildings_problem`.

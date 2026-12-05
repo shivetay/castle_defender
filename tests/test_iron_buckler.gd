@@ -40,7 +40,7 @@ func _dict(d: Dictionary) -> String:
 
 func test_good() -> bool:
 	assert_eq(G.IRON_BUCKLER, 36, "puklerz żelazny na końcu towarów")
-	assert_eq(GoodsConfig.count(), 37, "37 towarów")
+	assert_true(GoodsConfig.count() >= 37, "co najmniej 37 towarów (od #819 także lina)")
 	assert_eq(GoodsConfig.NAMES[G.IRON_BUCKLER], "Puklerz żelazny", "nazwa")
 	assert_eq(GoodsConfig.capacity(G.IRON_BUCKLER), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
 	assert_eq(GoodsConfig.producer_name(G.IRON_BUCKLER), "Kuźnia", "z Kuźni")
@@ -53,7 +53,7 @@ func test_good() -> bool:
 ## Przepis na końcu (ułamki cykli w zapisie są indeksowane pozycją): 2 żelaza i 1 drewno, od poziomu 16, bez złota.
 func test_recipe_from_forge_level_sixteen() -> bool:
 	var i := _recipe()
-	assert_eq(i, GoodsConfig.RECIPES.size() - 1, "przepis na końcu")
+	assert_eq(i, 35, "przepis za prochem (od #819 dalej lina)")
 	assert_eq(GoodsConfig.RECIPES[i], ["forge", 16, 1, {R.WOOD: 1}, {G.IRON: 2}, {G.IRON_BUCKLER: 1}, {}],
 			"Kuźnia od 16: 2 żelaza i drewno")
 	assert_eq(GoodsConfig.cycles_per_hour(i, 15), 0, "Kuźnia III.5: bez puklerzy")
@@ -163,9 +163,9 @@ func test_server_knows_iron_buckler() -> bool:
 	var text := "{" + ", ".join(age_cost) + "}"
 	assert_true(sql.contains("AGE_GOODS_COST = " + text), "koszt według epoki w komentarzu")
 	assert_true(sql.contains("'" + text + "'::jsonb"), "koszt według epoki w funkcji")
-	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów na serwerze")
+	assert_true(sql.contains("GOODS_COUNT = 37"), "liczba towarów na serwerze (#534)")
 	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30, 31, 35, 36"), "starsze klienty z 22–36 towarami")
-	assert_true(sql.contains("v_n constant integer := %d;" % GoodsConfig.count()), "bilans liczy wszystkie towary")
+	assert_true(sql.contains("v_n constant integer := 37;"), "bilans liczy wszystkie towary (#534)")
 	assert_true(sql.contains("private.unit_goods_cost_at(u, v_old_age)") and sql.contains("private.unit_goods_cost_at(u, v_new_age)"),
 			"bilans liczy koszt epoki zamku przed i po zapisie")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
