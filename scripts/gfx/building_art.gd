@@ -76,7 +76,8 @@ static func lean_from(dir: Vector2i) -> int:
 	return Lean.NONE
 
 
-static func _lean_dir(lean: int) -> Vector2i:
+## Kierunek od przybudówki do muru, do którego przylega (odwrotność lean_from).
+static func lean_dir(lean: int) -> Vector2i:
 	match lean:
 		Lean.NORTH:
 			return Vector2i.UP
@@ -87,6 +88,94 @@ static func _lean_dir(lean: int) -> Vector2i:
 		Lean.WEST:
 			return Vector2i.LEFT
 	return Vector2i.ZERO
+
+
+## Najszersza szpara między przybudówką a licem muru, którą zakrywa okap (#830). Szersza znaczy, że w tym
+## miejscu muru nie ma (koniec odcinka, wyłom), więc okap się tam nie wysuwa.
+const EAVE_MAX := 3
+
+
+## Okap przybudówki nad pasem trawy między kratką budynku a licem muru (#830). Mur stoi na środku swojej kratki
+## i ma grubość zależną od epoki, a przybudówka dochodzi do krawędzi swojej, więc bez okapu zostawała szpara
+## 0–3 px. Korpus zostaje na swoich kratkach (#511); okap tylko przesuwa krawędź dachu (obrys albo podmurówkę)
+## do lica muru, a w szparze powtarza piksel spod krawędzi.
+## `building`: tekstura przybudówki z `lean`, `wall`: tekstura kratki muru przy jej `index`-tej kratce boku
+## (licząc od zachodu albo od północy). Obraz ma kratkę muru i jeden rząd budynku przy murze: 8×9 przy murze
+## od północy lub południa, 9×8 od wschodu lub zachodu; leży w eave_origin. Null, gdy nie ma czego dorysować.
+static func eave_image(building: Image, wall: Image, lean: int, index: int) -> Image:
+	var dir := lean_dir(lean)
+	if dir == Vector2i.ZERO:
+		return null
+	var horizontal := dir.y != 0
+	var img := Image.create(CELL if horizontal else CELL + 1, CELL + 1 if horizontal else CELL, false, Image.FORMAT_RGBA8)
+	var drawn := false
+	for t in CELL:
+		var edge := building.get_pixelv(_eave_building_px(building.get_size(), dir, index, t, 0))
+		var inner := building.get_pixelv(_eave_building_px(building.get_size(), dir, index, t, 1))
+		if edge.a < 0.5 or inner.a < 0.5:
+			continue
+		var gap := -1
+		for j in range(1, CELL + 1):
+			if wall.get_pixelv(_eave_wall_px(dir, t, j)).a >= 0.5:
+				gap = j - 1
+				break
+		if gap <= 0 or gap > EAVE_MAX:
+			continue
+		img.set_pixelv(_eave_px(dir, t, 0), inner)
+		for j in range(1, gap):
+			img.set_pixelv(_eave_px(dir, t, j), inner)
+		img.set_pixelv(_eave_px(dir, t, gap), edge)
+		drawn = true
+	return img if drawn else null
+
+
+## Lewy górny róg obrazu eave_image względem lewego górnego rogu budynku o rozmiarze `size` (w pikselach).
+static func eave_origin(size: Vector2i, lean: int, index: int) -> Vector2i:
+	match lean_dir(lean):
+		Vector2i.DOWN:
+			return Vector2i(index * CELL, size.y - 1)
+		Vector2i.UP:
+			return Vector2i(index * CELL, -CELL)
+		Vector2i.RIGHT:
+			return Vector2i(size.x - 1, index * CELL)
+	return Vector2i(-CELL, index * CELL)
+
+
+## Piksel budynku `depth` rzędów w głąb od krawędzi przy murze, `t`-ty wzdłuż `index`-tej kratki boku.
+static func _eave_building_px(size: Vector2i, dir: Vector2i, index: int, t: int, depth: int) -> Vector2i:
+	var along := index * CELL + t
+	match dir:
+		Vector2i.DOWN:
+			return Vector2i(along, size.y - 1 - depth)
+		Vector2i.UP:
+			return Vector2i(along, depth)
+		Vector2i.RIGHT:
+			return Vector2i(size.x - 1 - depth, along)
+	return Vector2i(depth, along)
+
+
+## Piksel kratki muru `j` pikseli (1–8) od krawędzi wspólnej z budynkiem.
+static func _eave_wall_px(dir: Vector2i, t: int, j: int) -> Vector2i:
+	match dir:
+		Vector2i.DOWN:
+			return Vector2i(t, j - 1)
+		Vector2i.UP:
+			return Vector2i(t, CELL - j)
+		Vector2i.RIGHT:
+			return Vector2i(j - 1, t)
+	return Vector2i(CELL - j, t)
+
+
+## Piksel obrazu okapu: `j` = 0 to krawędź budynku, 1.. kolejne piksele w stronę muru.
+static func _eave_px(dir: Vector2i, t: int, j: int) -> Vector2i:
+	match dir:
+		Vector2i.DOWN:
+			return Vector2i(t, j)
+		Vector2i.UP:
+			return Vector2i(t, CELL - j)
+		Vector2i.RIGHT:
+			return Vector2i(j, t)
+	return Vector2i(CELL - j, t)
 
 
 ## Najwyższy poziom, który ma własny układ rysunku (poza Dworem): III.5. Poziomy epoki IV mają układ III.5, ale

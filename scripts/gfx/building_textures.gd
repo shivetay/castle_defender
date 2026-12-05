@@ -13,6 +13,9 @@ var _shadows: Dictionary[int, ImageTexture] = {}
 var _flags: Dictionary[int, Array] = {}
 ## Podwórza z ubitej ziemi (#667, BuildingArt.yard_image) pod cieniem, z kluczem całego budynku; null to brak podwórza.
 var _grounds: Dictionary[int, ImageTexture] = {}
+## Okapy przybudówek nad szparą przy murze (#830, BuildingArt.eave_image): klucz (klucz budynku, klucz kratki muru,
+## kierunek i numer kratki boku); null to brak okapu.
+var _eaves: Dictionary[Vector3i, ImageTexture] = {}
 
 
 ## Poziom rysunku: 0–5 jak poziom w epoce I, a wszystkie poziomy kolejnej epoki to jeden rysunek
@@ -148,6 +151,25 @@ func ground(kind: int, level: int, lean: int = 0, cells: Vector2i = Vector2i.ZER
 	if BuildingArt.has_yard(kind, lv):
 		tex = ImageTexture.create_from_image(BuildingArt.yard_image(kind, lv, BuildingArt.footprint(kind, cells)))
 	_grounds[k] = tex
+	return tex
+
+
+## Okap przybudówki `kind` (z `lean`) nad szparą do kratki muru `wall_kind` przy jej `index`-tej kratce boku (#830).
+## Null, gdy budynek nie jest przybudówką albo nie ma szpary. Leży w BuildingArt.eave_origin względem budynku.
+func eave(kind: int, level: int, state: int, lean: int, cells: Vector2i, wall_kind: int, wall_level: int,
+		wall_state: int, wall_mask: int, index: int) -> ImageTexture:
+	var bk := _key_of(kind, level, state, 0, false, lean, cells)
+	var wk := _key_of(wall_kind, wall_level, wall_state, wall_mask, false, 0, Vector2i.ZERO)
+	var k := Vector3i(bk, wk, lean * 8 + index)
+	if _eaves.has(k):
+		return _eaves[k]
+	var tex: ImageTexture = null
+	if BuildingArt.can_lean(kind) and art_level(level, kind) >= 1:
+		var img := BuildingArt.eave_image(draw_building(kind, level, state, 0, false, lean, cells).get_image(),
+				draw_building(wall_kind, wall_level, wall_state, wall_mask).get_image(), lean, index)
+		if img != null:
+			tex = ImageTexture.create_from_image(img)
+	_eaves[k] = tex
 	return tex
 
 

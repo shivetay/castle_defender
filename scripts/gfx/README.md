@@ -17,7 +17,7 @@ Tekstury generuj raz i cache’uj (`ImageTexture`); nie rysuj przez `set_pixel` 
 | `building_textures.gd` | Cache tekstur budynków, `warm_up()` |
 | `terrain_renderer.gd` | Tekstura terenu z mapy w rampach `Palette.TERRAIN` (#667, ADR 0068): kafelki bazowe przez `blit_rect`, piksele liczone tylko na zboczach, brzegach, mostach i ozdobach; nawierzchnia dróg i most według epoki zamku (`render(map, age)`, ADR 0069: ziemia, żwir, bruk, płyty); `build_grid` to osobna warstwa krzyżyków siatki budowy (tylko w trybie budowy) |
 | `portrait_art.gd` | Portret władcy w okręgu do HUD-u (#228) |
-| `castle_view.gd` | Widok zamku na mapie |
+| `castle_view.gd` | Widok zamku na mapie; okap przybudówki dochodzi do lica muru (`draw_eaves`, #830) |
 | `ambient_view.gd` | Dym, błyski wody w kolorach `TERRAIN_WATER` (niska częstotliwość) |
 | `pixel_font.gd` / `pixel_icons.gd` | Font 8 px i ikony UI (skróty surowców w tekście rysują się ikonami; ikony sklepu 12×12 `SHOP_ICONS` z eksportem dla panelu admina do `tools/shop_icons.json`, ADR 0066) |
 | `smith_icon.gd` | Animowany kowal przy kowadle 22×16 (3 klatki) na zasłonie ładowania (#316) |

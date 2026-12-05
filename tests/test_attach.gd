@@ -181,3 +181,78 @@ func test_moat_does_not_stick_to_walls() -> bool:
 				var used := t.used_rect(K.DRY_MOAT, 3, 0, 0, false, L.NONE, grid.cells_of(id))
 				assert_eq(used, Rect2i(0, 0, BuildingArt.CELL, BuildingArt.CELL), "pełna kratka")
 	return true
+
+
+## Okap przybudówki (#830): dach przy murze dochodzi do lica muru w każdej epoce, po każdej stronie muru,
+## przy palisadzie i wale, więc między budynkiem a murem nie zostaje pas trawy. Okap nie wchodzi na mur.
+func test_eave_reaches_wall_face() -> bool:
+	var t := BuildingTextures.new()
+	var filled := 0
+	for age in Ages.COUNT:
+		for wall: int in [K.PALISADE, K.RAMPART]:
+			for local: int in [1, 5]:
+				for lean: int in [L.NORTH, L.EAST, L.SOUTH, L.WEST]:
+					var dir := BuildingArt.lean_dir(lean)
+					var mask := BuildingTypes.E | BuildingTypes.W if dir.y != 0 else BuildingTypes.N | BuildingTypes.S
+					var level := Ages.total_level(age, 3)
+					var b := t.draw_building(K.LUMBER_HUT, level, 0, 0, false, lean, Vector2i(2, 2)).get_image()
+					var w := t.draw_building(wall, Ages.total_level(age, local), 0, mask).get_image()
+					var eave := t.eave(K.LUMBER_HUT, level, 0, lean, Vector2i(2, 2), wall, Ages.total_level(age, local), 0, mask, 0)
+					assert_true(eave == t.eave(K.LUMBER_HUT, level, 0, lean, Vector2i(2, 2), wall, Ages.total_level(age, local), 0, mask, 0),
+							"okap z cache")
+					var before := _canvas(b, w, dir, null, lean)
+					var after := _canvas(b, w, dir, eave, lean)
+					for along in BuildingArt.CELL:
+						if before.get_pixelv(_edge_px(b, dir, along, 0)).a < 0.5 or before.get_pixelv(_edge_px(b, dir, along, -1)).a < 0.5:
+							continue
+						var face := 1
+						while face <= BuildingArt.CELL and before.get_pixelv(_edge_px(b, dir, along, face)).a < 0.5:
+							face += 1
+						if face - 1 > BuildingArt.EAVE_MAX:
+							continue
+						for j in range(1, face):
+							assert_true(after.get_pixelv(_edge_px(b, dir, along, j)).a >= 0.5,
+									"ep. %d %s poz. %d, strona %d: bez trawy między dachem a murem" % [age + 1, BuildingTypes.NAMES[wall], local, lean])
+							filled += 1
+						if face <= BuildingArt.CELL:
+							assert_eq(after.get_pixelv(_edge_px(b, dir, along, face)), before.get_pixelv(_edge_px(b, dir, along, face)),
+									"okap nie wchodzi na mur")
+	assert_true(filled > 0, "w epoce I szpara jest i okap ją zakrywa")
+	# bez muru obok (pusta kratka) okapu nie ma
+	var empty := Image.create(BuildingArt.CELL, BuildingArt.CELL, false, Image.FORMAT_RGBA8)
+	var hut := t.draw_building(K.LUMBER_HUT, 3, 0, 0, false, L.SOUTH, Vector2i(2, 2)).get_image()
+	assert_true(BuildingArt.eave_image(hut, empty, L.SOUTH, 0) == null, "bez muru bez okapu")
+	assert_true(t.eave(K.MANOR, 2, 0, L.SOUTH, Vector2i.ZERO, K.PALISADE, 1, 0, BuildingTypes.E | BuildingTypes.W, 0) == null,
+			"Dwór nie jest przybudówką")
+	return true
+
+
+## Kratka budynku `b` (z odstępem 8 px dookoła), kratka muru `w` przy jego pierwszej kratce boku od strony `dir`
+## i okap `eave`, złożone jak w CastleView.
+func _canvas(b: Image, w: Image, dir: Vector2i, eave: ImageTexture, lean: int) -> Image:
+	var pad := Vector2i(BuildingArt.CELL, BuildingArt.CELL)
+	var size := b.get_size()
+	var img := Image.create(size.x + 2 * pad.x, size.y + 2 * pad.y, false, Image.FORMAT_RGBA8)
+	img.blend_rect(b, Rect2i(Vector2i.ZERO, size), pad)
+	var cell := Vector2i(0, size.y) if dir == Vector2i.DOWN else Vector2i(0, -BuildingArt.CELL) if dir == Vector2i.UP \
+			else Vector2i(size.x, 0) if dir == Vector2i.RIGHT else Vector2i(-BuildingArt.CELL, 0)
+	img.blend_rect(w, Rect2i(Vector2i.ZERO, w.get_size()), pad + cell)
+	if eave != null:
+		var e := eave.get_image()
+		img.blend_rect(e, Rect2i(Vector2i.ZERO, e.get_size()), pad + BuildingArt.eave_origin(size, lean, 0))
+	return img
+
+
+## Piksel złożonego obrazu: `along`-ty wzdłuż pierwszej kratki boku, `j` pikseli od krawędzi budynku w stronę muru
+## (0 to krawędź budynku, ujemne w głąb budynku).
+func _edge_px(b: Image, dir: Vector2i, along: int, j: int) -> Vector2i:
+	var pad := Vector2i(BuildingArt.CELL, BuildingArt.CELL)
+	var size := b.get_size()
+	match dir:
+		Vector2i.DOWN:
+			return pad + Vector2i(along, size.y - 1 + j)
+		Vector2i.UP:
+			return pad + Vector2i(along, -j)
+		Vector2i.RIGHT:
+			return pad + Vector2i(size.x - 1 + j, along)
+	return pad + Vector2i(-j, along)
