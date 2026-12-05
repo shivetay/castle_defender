@@ -11,11 +11,23 @@ const C := preload("res://scripts/net/supabase_client.gd")
 
 
 func test_buttons_and_targets() -> bool:
-	assert_eq(SettingsPanel.targets(S.SETTINGS), [T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.ACCOUNT, T.DISCORD, T.AD_PRIVACY, T.NEW_GAME, T.CLOSE] as Array[int], "ustawienia")
+	assert_eq(SettingsPanel.targets(S.SETTINGS), [T.WIKI, T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.ACCOUNT, T.DISCORD, T.AD_PRIVACY, T.NEW_GAME, T.CLOSE] as Array[int], "ustawienia")
 	assert_eq(SettingsPanel.targets(S.CONFIRM), [T.CONFIRM_YES, T.CONFIRM_NO] as Array[int], "potwierdzenie")
 	var first := SettingsPanel.button_rects(VIEW, S.SETTINGS)[0].get_center()
-	assert_eq(SettingsPanel.target_at(first, VIEW, S.SETTINGS), T.LANGUAGE, "na górze język")
+	assert_eq(SettingsPanel.target_at(first, VIEW, S.SETTINGS), T.WIKI, "na górze Wiki (#803)")
 	assert_eq(SettingsPanel.target_at(Vector2(4, 4), VIEW, S.SETTINGS), T.NONE, "tło to nie przycisk")
+	return true
+
+
+## Wiki (#803) wysyła sygnał do main, który chowa Ustawienia i otwiera WikiPanel.
+func test_wiki_button() -> bool:
+	var m := SettingsPanel.new()
+	var asked: Array[int] = [0]
+	m.wiki_requested.connect(func() -> void: asked[0] += 1)
+	m.open()
+	m.activate(T.WIKI)
+	assert_eq(asked[0], 1, "Wiki")
+	m.free()
 	return true
 
 
@@ -271,7 +283,7 @@ func test_footer_in_one_line() -> bool:
 
 ## Ikony Ustawień i flagi języków (#673): wzory w rozmiarze, znaki z LEGEND, flaga na każdy język.
 func test_settings_icons_and_flags() -> bool:
-	assert_eq(PixelIcons.SETTINGS.size(), PixelIcons.SETTINGS_REPORTS + 1, "ikona na każdą stałą")
+	assert_eq(PixelIcons.SETTINGS.size(), PixelIcons.SETTINGS_WIKI + 1, "ikona na każdą stałą")
 	for icon: Array in PixelIcons.SETTINGS:
 		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
 		for row: String in icon:

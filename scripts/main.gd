@@ -209,6 +209,8 @@ var shop_panel: ShopPanel
 var mail_panel: MailPanel
 ## Tablica (#707, ADR 0085): Wieści; najwyższe obejrzane id z NewsBoard.PATH (herold, gdy jest nowsza).
 var news_panel: NewsPanel
+## Wiki (#803) z Ustawień: hasła o jednostkach, budynkach, klasach, towarach i generałach.
+var wiki_panel: WikiPanel
 var _news_seen := 0
 var _mail: Array[MailNet.Message] = []
 var _mail_loaded := false
@@ -580,6 +582,11 @@ func _ready() -> void:
 	layer.add_child(news_panel)
 	news_panel.closed.connect(_on_overlay_closed)
 	news_panel.seen.connect(_on_news_seen)
+	wiki_panel = WikiPanel.new()
+	wiki_panel.visible = false
+	layer.add_child(wiki_panel)
+	wiki_panel.closed.connect(_on_overlay_closed)
+	settings_panel.wiki_requested.connect(_on_wiki_opened)
 	_news_seen = NewsBoard.read_seen(NewsBoard.PATH)
 	_update_herald()
 	shop_panel = ShopPanel.new()
@@ -3404,6 +3411,15 @@ func _on_resource_info(res: int) -> void:
 ## Okienko limitu armii z ekranu Wojsko: skąd bierze się limit i jak go podnieść.
 func _on_army_limit_info() -> void:
 	info_popup.open("Limit armii", InfoText.army(grid, recruitment, research))
+
+
+## Wiki z Ustawień (#803): Ustawienia znikają bez sygnału `closed` (mapa zostaje przykryta), a Wróć z listy Wiki
+## zamyka ekran jak każdy inny.
+func _on_wiki_opened() -> void:
+	settings_panel.visible = false
+	wiki_panel.open(grid.age())
+	hud.message = WikiPanel.TITLE
+	queue_redraw()
 
 
 ## Ustawienia (#177): zapis, karta i kursor się zamykają, a panel przykrywa mapę.
