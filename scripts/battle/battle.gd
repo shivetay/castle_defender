@@ -418,16 +418,22 @@ func apply_research(side: int, research: Research) -> void:
 
 ## Wytrzymałość umocnień obrońcy przed startem bitwy: palisada z O2 Zaostrzone pale (#12), a wał,
 ## palisada i Kopiec z komendantem Budowniczym kopców (#31), a baszta przy Kopcu i Kopiec ze Strażnikiem motte
-## (#600). Zawsze od bazowej wytrzymałości, więc ponowne wywołanie nie mnoży premii drugi raz (review #187).
+## (#600), a wał, palisada, Pomost, brama i baszty z Kasztelanem (#789). Zawsze od bazowej wytrzymałości, więc
+## ponowne wywołanie nie mnoży premii drugi raz (review #187).
 func _fortify() -> void:
 	var mounds := general_is(Side.DEFENDER, Generals.Kind.MOUND_BUILDER)
 	var motte := general_is(Side.DEFENDER, Generals.Kind.MOTTE_WARDEN)
+	var castellan := general_is(Side.DEFENDER, Generals.Kind.CASTELLAN)
 	for id: int in structures:
 		var st := structures[id]
 		var motte_part := motte and is_motte(st)
-		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND or motte_part):
+		var castellan_part := castellan and fortification(st.kind)
+		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND or motte_part or castellan_part):
 			continue
 		st.max_hp = st.base_hp
+		if castellan_part:
+			@warning_ignore("integer_division")
+			st.max_hp = st.max_hp * Generals.CASTELLAN_HP_PERCENT / 100
 		if motte_part:
 			@warning_ignore("integer_division")
 			st.max_hp = st.max_hp * Generals.MOTTE_HP_PERCENT / 100
@@ -442,6 +448,10 @@ func _fortify() -> void:
 
 # --- Generałowie (#31) ------------------------------------------------------------------------------
 
+## Czy budynek `kind` to umocnienie dla generałów epoki III (#789): wał, palisada, Pomost, brama albo baszta.
+static func fortification(kind: int) -> bool:
+	return BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind)
+
 ## Czy budowla `st` to część motte (#600): Kopiec albo baszta, która styka się bokiem z Kopcem (_link_mounds).
 func is_motte(st: Structure) -> bool:
 	return st != null and (st.kind == BuildingTypes.Kind.MOUND
@@ -451,9 +461,9 @@ func is_motte(st: Structure) -> bool:
 ## Generał strony `side` (kopia `g`; null: bez generała). Wołać po create i przed pierwszym krokiem.
 ## Generał nie stoi na siatce, tylko dowodzi całą stroną: Wódz drużyny od razu daje oddziałom +10 morale,
 ## Wieszcz (#599) +15 morale i mniejszą utratę morale za poległych (loss_morale), Rycerz najemny (#600) ciężkiej
-## piechocie +10% życia (max_hp_of), a Budowniczy kopców i Strażnik motte jako komendant wzmacniają umocnienia
-## (_fortify). Resztę perków liczą obrażenia
-## i ruch (unit_damage, step_of). Bez wywołania bitwa jest taka jak bez generałów.
+## piechocie +10% życia (max_hp_of), Komtur (#789) ciężkiej piechocie +10% życia i jej oddziałom +10 morale, a Budowniczy
+## kopców, Strażnik motte i Kasztelan (#789) jako komendant wzmacniają umocnienia (_fortify). Resztę perków liczą
+## obrażenia, morale (add_squad_morale) i ruch (unit_damage, step_of). Bez wywołania bitwa jest taka jak bez generałów.
 func set_general(side: int, g: Generals.General) -> void:
 	if g == null or generals.has(side):
 		return
@@ -462,11 +472,17 @@ func set_general(side: int, g: Generals.General) -> void:
 		add_side_morale(side, Generals.CHIEF_MORALE)
 	if g.kind == Generals.Kind.SEER:
 		add_side_morale(side, Generals.SEER_MORALE)
-	if g.kind == Generals.Kind.MERCENARY_KNIGHT:
+	if g.kind == Generals.Kind.MERCENARY_KNIGHT or g.kind == Generals.Kind.COMMANDER:
 		# ciężka piechota stoi już na polu, więc dostaje nową pełną wytrzymałość (jak Oblegający)
+		var heavy_squads: Array[int] = []
 		for f in fighters:
 			if f.side == side and f.alive() and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.HEAVY:
 				f.hp = max_hp_of(f)
+				if not heavy_squads.has(f.squad):
+					heavy_squads.append(f.squad)
+		if g.kind == Generals.Kind.COMMANDER:
+			for squad in heavy_squads:
+				add_squad_morale(side, squad, Generals.COMMANDER_MORALE)
 	if side == Side.DEFENDER:
 		_fortify()
 
@@ -707,20 +723,28 @@ func squad_morale(side: int, squad: int) -> int:
 	return int(morale.get(_squad_key(side, squad), BattleConfig.MORALE_START))
 
 
-## Zmienia morale oddziału o `amount` (np. śmierć generała, MORALE_GENERAL_DEATH), w granicach 0..100.
+## Zmienia morale oddziału o `amount` (np. śmierć generała, MORALE_GENERAL_DEATH), w granicach morale_floor..100.
 func add_squad_morale(side: int, squad: int, amount: int) -> void:
 	var key := _squad_key(side, squad)
 	if morale.has(key):
-		morale[key] = clampi(int(morale[key]) + amount, 0, BattleConfig.MORALE_MAX)
+		morale[key] = clampi(int(morale[key]) + amount, morale_floor(side), BattleConfig.MORALE_MAX)
 
 
 ## Zmienia morale wszystkich oddziałów strony, np. premia załogi z badań przed startem bitwy
 ## (BattleConfig.defender_morale_bonus).
 func add_side_morale(side: int, amount: int) -> void:
+	var low := morale_floor(side)
 	for key: int in morale:
 		@warning_ignore("integer_division")
 		if key / 10000 == side:
-			morale[key] = clampi(int(morale[key]) + amount, 0, BattleConfig.MORALE_MAX)
+			morale[key] = clampi(int(morale[key]) + amount, low, BattleConfig.MORALE_MAX)
+
+
+## Najniższe morale oddziałów strony `side`: 0, a obrońcy z komendantem Kasztelanem (#789) CASTELLAN_MORALE_MIN.
+func morale_floor(side: int) -> int:
+	if side == Side.DEFENDER and general_is(side, Generals.Kind.CASTELLAN):
+		return Generals.CASTELLAN_MORALE_MIN
+	return 0
 
 
 ## Oddział poniżej MORALE_ROUT wycofuje się sam i już nie walczy; tak samo oddział, który według
@@ -974,6 +998,9 @@ func max_hp_of(f: Fighter) -> int:
 			and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.HEAVY:
 		@warning_ignore("integer_division")
 		hp = hp * Generals.KNIGHT_HP_PERCENT / 100  # Rycerz najemny (#600)
+	if general_is(f.side, Generals.Kind.COMMANDER) and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.HEAVY:
+		@warning_ignore("integer_division")
+		hp = hp * Generals.COMMANDER_HP_PERCENT / 100  # Komtur (#789)
 	return hp
 
 
@@ -1506,7 +1533,25 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 		dmg = dmg * Generals.MOTTE_ARCHER_PERCENT / 100  # Strażnik motte (#600): strzelcy na baszcie i Kopcu
 	if ranged and general_perk(enemy.side, Generals.Perk.CAREFUL):
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): −15% od strzał
+	dmg = _crossbow_master(f, dmg)
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
+
+
+## Mistrz kuszników (#789): Kusznik strony, którą dowodzi, bije o CROSSBOW_MASTER_PERCENT% mocniej (jednostki i budynki).
+func _crossbow_master(f: Fighter, dmg: int) -> int:
+	if f.unit == UnitTypes.Unit.CROSSBOWMAN and general_is(f.side, Generals.Kind.CROSSBOW_MASTER):
+		@warning_ignore("integer_division")
+		return dmg * Generals.CROSSBOW_MASTER_PERCENT / 100
+	return dmg
+
+
+## Mistrz oblężniczy (#789): artyleria strony, którą dowodzi, bije umocnienia (fortification) o SIEGE_MASTER_PERCENT%
+## mocniej, także w obszarze Perriery i Mangoneli.
+func _siege_master(f: Fighter, s: Structure, dmg: int) -> int:
+	if BattleConfig.ARTILLERY.has(f.unit) and fortification(s.kind) and general_is(f.side, Generals.Kind.SIEGE_MASTER):
+		@warning_ignore("integer_division")
+		return dmg * Generals.SIEGE_MASTER_PERCENT / 100
+	return dmg
 
 
 ## Obrażenia od strzał `dmg` w obrońcę na stanowisku (mur, wieża, Kopiec, donżon): WALL_ARROW_PERCENT, potem
@@ -1566,7 +1611,7 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 
 
 ## Obrażenia uderzenia `f` w budynek `s` przed rozrzutem: tabela kul, A1 Topory przeciw drewnu, Mistrz taranów
-## (#600: Taran w bramę), morale, Zdobywca i rycerskość.
+## (#600: Taran w bramę), Mistrz oblężniczy i Mistrz kuszników (#789), morale, Zdobywca i rycerskość.
 func structure_hit(f: Fighter, s: Structure) -> int:
 	var dmg := ball_damage(f, s, structure_damage(f.unit, s.kind, s.level))
 	if BattleConfig.AXE_UNITS.has(f.unit) and BuildingTypes.is_wooden_at(s.kind, s.level) and has_tech(f.side, "A1"):
@@ -1575,6 +1620,7 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 	if f.unit == UnitTypes.Unit.RAM and s.kind == BuildingTypes.Kind.GATE and general_is(f.side, Generals.Kind.RAM_MASTER):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.RAM_GATE_PERCENT / 100
+	dmg = _crossbow_master(f, _siege_master(f, s, dmg))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
@@ -3374,7 +3420,7 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 		var s := structures[id]
 		if s.hp <= 0 or not s.rect.intersects(area):
 			continue
-		s.hp -= _roll(morale_damage(f, _conqueror(f, ball_damage(f, s, structure_damage(f.unit, s.kind, s.level)))))
+		s.hp -= _roll(area_structure_hit(f, s))
 		if s.hp <= 0:
 			_destroy(s)
 		elif BattleConfig.FIRE_POT_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
@@ -3387,6 +3433,12 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 		_hurt(o, _roll(morale_damage(f, _conqueror(f, dmg))))
 	f.charged = true
 	_record(Fx.SHOT, f.unit, f.x, f.y, c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
+
+
+## Obrażenia pocisku z obszarem `f` w budynek `s` przed rozrzutem: tabela kul, Mistrz oblężniczy (#789), morale
+## i Zdobywca.
+func area_structure_hit(f: Fighter, s: Structure) -> int:
+	return morale_damage(f, _conqueror(f, _siege_master(f, s, ball_damage(f, s, structure_damage(f.unit, s.kind, s.level)))))
 
 
 # --- Zadania obrony (#20) ----------------------------------------------------------------------------
