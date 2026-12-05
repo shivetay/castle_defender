@@ -5,7 +5,7 @@
 | Chata drwala | I | drewno |
 | Pole i spichlerz | I | żywność (+60/90/120/160/200 na h w epoce I, potem 240…440; tymczasowe; #35 / #262) |
 | Chata myśliwego (myśliwy) | I | skóry, kość, ścięgna, pióra, trochę żywności |
-| Pole lnu | I | len na cięciwy i przeszywanice |
+| Pole lnu | I | len na cięciwy, przeszywanice i liny |
 | Rybak | I | żywność, stawiany przy rzece |
 | Magazyn | I | +pojemność drewna, kamienia i żywności (Dwór mieści 1000, Magazyny się sumują) |
 | Garbarnia | I | wyprawiona skóra |
@@ -13,6 +13,7 @@
 | Drzewcarz | I | włócznie, oszczepy, kopie, topory z kamiennymi głowicami |
 | Rymarz | I | siodła, uprząż, bębny |
 | Cięciwiarz | I | cięciwy ze ścięgien lub lnu dla łuków i kusz |
+| Powroźnik | II | lina z lnu (3 lnu → 1 lina, 8–15 na godzinę na II.1–II.5) dla Taranu i Perriery; G29 Powroźnictwo, od poziomu 6; liczby TYMCZASOWE; #819, [[ADR/0101-powroznik-i-lina\|ADR 0101]] |
 | Łukmistrz (wytwórca łuków) | I | łuki, od poz. 3 łuki refleksyjne |
 | Strzałmistrz (wytwórca strzał) | I | strzały, od epoki III bełty; zapas dla wież i strzelców obrońcy: przy zerowym zapasie na starcie bitwy wieże, donżon i łucznicy (bez strzał) albo Kusznicy (bez bełtów) strzelają 2× wolniej, bitwa towaru nie zużywa (#504); od poziomu 11 (III.1) obok kościanych strzał: strzały z żelaznym grotem (1 Dr + 1 żelazo + 2 pióra → 10) i bełty (1 Dr + 1 żelazo + 1 pióro → 10), po 3 cykle/h bazowo (tymczasowe); #465; od poziomu 16 (IV.1) kule (1 Dr + 1 żelazo → 10), 40–52 cykle/h na IV.1–IV.5 (tymczasowe, #621) |
 | Smolarnia | I | smoła dla Podpalacza i machikuł |

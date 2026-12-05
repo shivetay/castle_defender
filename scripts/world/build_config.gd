@@ -70,6 +70,8 @@ const BASE_COST := {
 	K.TAX_COLLECTOR: [100, 20, 40, 0],
 	## Częstokół (#390, ADR 0092): koszt jak Palisada, TYMCZASOWY; płaci się od poziomu 6, czyli II.1 = 170/0/85.
 	K.STAKES: [20, 0, 10, 0],
+	## Powroźnik (#819, ADR 0101): koszt jak Cięciwiarz, TYMCZASOWY; płaci się od poziomu 6, czyli II.1 = 680/0/170.
+	K.ROPEMAKER: [80, 0, 20, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -82,7 +84,7 @@ const BASE_TIME_S := {
 	K.MILL: 50, K.CHARCOAL_BURNER: 45, K.ORE_MINE: 50, K.FORGE: 55, K.ARMORER: 60,
 	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10, K.PLATFORM: 20, K.ROUND_TOWER: 60,
 	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65, K.SIEGE_WORKSHOP: 60,
-	K.TAX_COLLECTOR: 60, K.STAKES: 10,
+	K.TAX_COLLECTOR: 60, K.STAKES: 10, K.ROPEMAKER: 40,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -97,6 +99,7 @@ const REQUIRED_TECH := {
 	K.CHARCOAL_BURNER: "G22", K.ORE_MINE: "G23", K.FORGE: "A48", K.ARMORER: "A49",
 	K.CROSSBOW_WORKSHOP: "A8", K.WATER_MOAT: "O10", K.ROUND_TOWER: "O8", K.CHAPEL: "U1",
 	K.GUNSMITH: "A55", K.POWDER_HOUSE: "G10", K.TAX_COLLECTOR: "G28", K.STAKES: "O4",
+	K.ROPEMAKER: "G29",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -106,7 +109,7 @@ const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
 ## jako „poziom 1/5, epoka III”.
 const FIRST_AGE := {
 	K.MILL: 1, K.CHARCOAL_BURNER: 2, K.ORE_MINE: 2, K.FORGE: 2, K.ARMORER: 2, K.CROSSBOW_WORKSHOP: 2,
-	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1,
+	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1, K.ROPEMAKER: 1,
 }
 ## Najwyższy poziom rodzaju (narastająco), gdy kończy się przed ostatnią epoką: Częstokół (#390, ADR 0092) tylko
 ## w epoce II, do poziomu 10. Bez wpisu budynek rośnie z Dworem do Ages.MAX_TOTAL_LEVEL.

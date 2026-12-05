@@ -60,6 +60,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.ROUND_TOWER: "Odporniejsza, najpierw bije wroga pod murem; od epoki IV z działem (O11)",
 	BuildingTypes.Kind.FISHER: "Stawiany tylko tuż przy rzece",
 	BuildingTypes.Kind.MILL: "Więcej żywności; przy rzece, od epoki II",
+	BuildingTypes.Kind.ROPEMAKER: "Od epoki II; lina z lnu dla Taranu i Perriery",
 	BuildingTypes.Kind.CHARCOAL_BURNER: "Od epoki III; węgiel idzie do Kopalni rudy",
 	BuildingTypes.Kind.ORE_MINE: "Od epoki III; żelazo dla ciężkich jednostek",
 	BuildingTypes.Kind.FORGE: "Od epoki III; broń z żelaza, bez żelaza stoi",

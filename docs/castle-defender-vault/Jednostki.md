@@ -71,7 +71,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Wóz | I | 120 | — | — | 2 | wóz na łup: unosi 50 surowców (piechota 5, konnica 10), nie walczy, w planie ataku jedzie trasą (Tabor) z opóźnieniem 20 s; koń i uprząż, utrzymanie 2 Ży/h (#235, liczby tymczasowe). To nie Wóz bojowy | — | Stajnia |
 | Cieśla | I | 45 | 3 | 1 | 3 | stawia kładkę przez fosę w 10 s (kratka bez spowolnienia i kolców, Taran dalej nie przejedzie fosy wodnej); w obronie sam naprawia palisadę i bramę do 6 kratek, 2 HP/s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | — | Koszary |
 | Drabiniarz | II | 50 | 4 | 1 | 3 | niesie drabiny: do 2 kratek od niego wspinanie trwa 2 s zamiast 3 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A5 | Koszary |
-| Taran | II | 300 | 40 (tylko bramy) | 1 | 1 | niszczy bramy | A6 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Taran | II | 300 | 40 (tylko bramy) | 1 | 1 | niszczy bramy | A6 | Warsztat oblężniczy, lina od Powroźnika ([[ADR/0101-powroznik-i-lina\|ADR 0101]]; [[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Kot (szałas oblężniczy) | II | 250 | — | — | 1 | ruchomy dach: Taran, Kopacz, Cieśla i Górnik do 1 kratki od Kota −60% obrażeń od strzał i smoły; jedzie przy taranie manewrem Osłona ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A6 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Wieża oblężnicza | III | 400 | — | — | 1 | wprowadza 6 piechurów na mur | A10 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Górnik | III | 60 | 6 | 1 | 2 | powolny podkop pod mur (manewr Podkop) | A30 | Kuźnia |
@@ -87,7 +87,7 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Jednostka | Epoka | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Balista | I | 60 | 18 | 2–8 | 1 | ciężki bełt, przebija tarcze (ignoruje ścianę tarcz), co 2 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A35 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
-| Perriera | II | 80 | 22 (obszar) | 3–8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Perriera | II | 80 | 22 (obszar) | 3–8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Warsztat oblężniczy, lina od Powroźnika ([[ADR/0101-powroznik-i-lina\|ADR 0101]]; [[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Mangonela | III | 100 | 30 (obszar) | 3–9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Trebusz | III | 150 | 80 (mury) | 4–12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Taraśnica | IV | 90 | 30 | 2–9 | 2 | lekkie działo polowe: kula co 3 s w jednostki i budynki na drodze; 60 drewna, 15 żelaza, 2 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |

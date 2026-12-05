@@ -10,8 +10,8 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_ba
 const UNITS_MIGRATION := "res://supabase/migrations/20261208120000_knight.sql"
 ## Najnowsza wersja `private.consumption_max` (#534: drewno puklerza żelaznego).
 const MILL_MIGRATION := "res://supabase/migrations/20261204230000_iron_buckler.sql"
-## Najnowszy koszt budowy (`private.build_cost`, od #390 z Częstokołem).
-const BUILD_MIGRATION := "res://supabase/migrations/20261208100000_stakes.sql"
+## Najnowszy koszt budowy (`private.build_cost`, od #819 z Powroźnikiem).
+const BUILD_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia).
 const BONUS_MIGRATION := "res://supabase/migrations/20261209100000_mines_spy_network.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
