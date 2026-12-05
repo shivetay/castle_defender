@@ -104,7 +104,11 @@ Zasięg artylerii to pierścień min–max w kratkach: cel bliżej niż minimum 
 
 ## Jednostki dziedzictwa
 
-Odblokowuje je na stałe sezon (każdy od Żelaznej ligi w górę) albo kampania botów (#556), [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]]. Każda należy do jakiejś epoki, ma budżet siły zwykłej jednostki tej epoki, wyraźną cechę i wyraźny minus. Szkoli je Kwatera weteranów. W armii najwyżej 1 oddział dziedzictwa w ataku i 1 w obronie; serwer odrzuca jednostkę, której gracz nie odblokował (`bad_army`). Jednostka Sezonu 1: do ustalenia.
+Odblokowuje je na stałe sezon (próg ligi ustalany na sezon, w Sezonie 1 Złota i Cesarska, [[ADR/0098-drabinka-nagrod-lig|ADR 0098]]) albo kampania botów (#556), [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]]. Każda należy do jakiejś epoki, ma budżet siły zwykłej jednostki tej epoki, wyraźną cechę i wyraźny minus. Szkoli je Kwatera weteranów. W armii najwyżej 1 oddział dziedzictwa w ataku i 1 w obronie; serwer odrzuca jednostkę, której gracz nie odblokował (`bad_army`). Jednostkę z późniejszej epoki szkoli się dopiero w tej epoce.
+
+| Jednostka | Epoka | Typ | HP | Zasięg | Rola | Skąd | Budynek |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Harcownik | I | konnica (szybka) | 60 | 3 | konny oszczepnik: rzuca w biegu i odskakuje przed zwarciem (odnowienie ok. 4 s), omija wolne cele, nie atakuje budynków; koszt jak Jeździec plus oszczepy, bez A7; proporzec według ligi (złoty, purpurowy, [[ADR/0098-drabinka-nagrod-lig|ADR 0098]]); TYMCZASOWE ([[ADR/0097-harcownik-i-kwatera-weteranow|ADR 0097]]) | Sezon 1, Złota i Cesarska | Kwatera weteranów |
 
 ## Nowe jednostki: domknięcie klas w każdej epoce
 
