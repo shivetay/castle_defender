@@ -44,6 +44,12 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Władcy Sezonu 1 (TYMCZASOWE): Wojewoda (szkolenie −20% czasu, utrzymanie armii +15% żywności), Starosta (+15% produkcji drewna i kamienia, −10 morale załogi w obronie), Komes (pułapki +20% obrażeń, budowa budynków gospodarczych +10% czasu), Wódz (oddziały ataku +10 morale na start, łup z PvP −10%).
 - Po sezonie generałowie zostają odblokowani, ale startują od poziomu 1 (poziom i PD wracają do zera). Gracz z Żelaznej ligi i wyżej dostaje na nowy sezon jedną darmową rekrutację generała ze sklepu epoki I ([[ADR/0098-drabinka-nagrod-lig|ADR 0098]]).
 
+## Nagroda top 4 sezonu
+
+- Każdy z top 4 (co najmniej w Złotej) dostaje co sezon wpis w Sali chwały i trofeum zwycięzcy z numerem miejsca ([[ADR/0100-nagroda-top-4-sala-chwaly|ADR 0100]]).
+- Nagroda główna zmienia się według planu na 3 sezony: Sezon 2 unikalni generałowie (draft), Sezon 3 nowi władcy, Sezon 4 skórka Dworu. Gracz z kompletem wariantów odpada z draftu. Nagrody top 4 wychodzą 48 h po zamknięciu sezonu, po przeglądzie admina.
+- Unikalny generał: zasady generała ze sklepu (epoka I, własne imię, portret i perk, limit 3, od poziomu 1 w każdym sezonie), tylko dla zwycięzcy. Lista do ustalenia.
+
 ## Poczta władcy
 
 - Z panelu władcy otwiera się poczta: jednokierunkowe wiadomości i nagrody od twórców ([[ADR/0025-poczta-wladcy|ADR 0025]], #411). Gracz czyta i odbiera, nie odpisuje. Mały zwój przy portrecie oznacza nowe wiadomości albo nagrody do odebrania.
