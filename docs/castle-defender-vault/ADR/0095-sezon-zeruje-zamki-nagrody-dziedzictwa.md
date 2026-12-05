@@ -157,7 +157,10 @@ Fakty z kodu i vaultu, które zawężają decyzję:
 - Nowe dane gracza: liga i odznaki w sezonach, odblokowania, wybrany władca, znaczniki progresji.
   Wszystko kasuje się z kontem.
 - Nowa jednostka zmienia symulację: nowa `sim_version` i pack weryfikacji.
-- Dobór przeciwnika na prawdziwym Elo zmienia, kogo gracze spotykają. To osobny ticket przed sezonami.
+- Dobór przeciwnika na prawdziwym Elo zmienia, kogo gracze spotykają. To osobny ticket przed sezonami (#811).
+- Tickety: #811 dobór po Elo, #812 znaczniki progresji, #639 sezony na serwerze, #813 zerowanie zamków,
+  #440 panel admina, #814 nagrody w trakcie, #815 skrzynia, #641 odznaki, #816 władcy, #817 Kwatera
+  weteranów i jednostki dziedzictwa, #640 ekran „Nowy sezon”.
 
 ## Dotknięte notatki
 
