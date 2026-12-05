@@ -62,6 +62,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Jednostki za złoto | odblokowanie raz za złoto; rekrutacja dalej za surowce i towary | w limicie miejsc armii, profil inny, nie silniejszy |
 | Perki | wybór albo zmiana perka dodatkowego generała (poziom 3 i 5), np. 50 | perk władcy z technologii zostaje wyborem na stałe ([[ADR/0002-perki-wladcy-z-technologii\|ADR 0002]]) |
 | Dodatkowe miejsca kolejki budowy | 100, potem każde +25%: 100, 125, 156, 195, razem 576 (TYMCZASOWE) | najwyżej 4 miejsca czekające (kolejka 4 → 8), na stałe, od epoki I; serwer odejmuje je od pokrycia złota ([[ADR/0042-miejsca-kolejki-budowy-za-zloto\|ADR 0042]]) |
+| Dodatkowe miejsca kolejki badań | 100, 125, 156, 195, razem 576 (TYMCZASOWE), osobna pula od budowy | najwyżej 4 miejsca czekające (kolejka badań 1 → 5), na stałe, od epoki I; serwer odejmuje je od pokrycia złota ([[ADR/0102-kolejka-badan-z-miejscami-za-zloto\|ADR 0102]]) |
 | Zamiana perka władcy | 500 zł, raz (TYMCZASOWE) | tylko z S14 (koszt ×3), na A63 albo O29; serwer odejmuje ją od pokrycia złota ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana\|ADR 0054]]) |
 | Utrzymanie machin | małe 1 zł na dobę (Taran, Kot, Balista, Perriera), duże 3 zł (Mangonela, Trebusz, Wieża oblężnicza) | liczy serwer przy zapisie zamku; bez długu: nieopłacona machina nie idzie do ataku ([[ADR/0045-utrzymanie-machin-w-zlocie\|ADR 0045]], #535) |
 | Kosmetyka | sztandary, kolory dachów i murów, portrety | bez statystyk |

@@ -5,7 +5,7 @@
 ## Zasady badań
 - Każda gałąź ma swój budynek badań: Atak — budynek główny, od epoki I Koszary, od V Arsenał; Obrona — budynek główny; Gospodarka — budynek główny (w epoce III też Dwór; Targ nie jest budynkiem badań, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]); Użyteczne — budynek główny, od epoki II Kaplica, od IV Szpital; Specjalne — Wieża sygnałowa, od epoki II Dom zwiadowców, od VI Sztab.
 - Ukryte technologie za złoto to alternatywna ścieżka (inny styl gry, ten sam budżet siły, bez ★): propozycja w [[Ekonomia i złoto]].
-- Naraz trwa 1 badanie; drugie miejsce daje technologia U10 Kwatermistrzostwo.
+- Naraz trwa 1 badanie; drugie miejsce daje technologia U10 Kwatermistrzostwo. Za trwającym badaniem czeka kolejka: 1 miejsce za darmo i do 4 dokupionych za złoto, tylko technologie z już zbadanymi wymaganiami ([[ADR/0102-kolejka-badan-z-miejscami-za-zloto|ADR 0102]]).
 - Koszt i czas badań rosną jak budowa (ok. 1,6× koszt i 2× czas na każdą kolejną technologię w epoce).
 - Kolumna „Wymaga” podaje kody technologii, które trzeba zbadać wcześniej. Technologii z wyższej epoki nie da się badać przed przejściem do niej ani bez odblokowanych prerequisite / blokujących. Technologia z wyższej epoki jest w grze ukryta do przejścia, także po zbadaniu wymagań; zbadana zostaje widoczna ([[ADR/0052-widocznosc-tresci-do-epoki-gracza|ADR 0052]], #562).
 - Morale (0–100) wpływa na bitwę: przy morale poniżej 30 oddział wycofuje się sam, powyżej 80 dostaje +10% obrażeń.
