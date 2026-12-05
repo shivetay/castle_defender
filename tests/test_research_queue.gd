@@ -162,3 +162,19 @@ func test_panel_labels() -> bool:
 	for res: Research.Result in Research.Result.values():
 		assert_true(PixelFont.text_width(Research.MESSAGES[res]) <= 320 - 16, "komunikat mieści się")
 	return true
+
+
+func test_server_constants_match_game() -> bool:
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261211100000_research_queue.sql")
+	assert_true(sql.contains("FREE_WAITING = %d" % ResearchConfig.FREE_WAITING), "znacznik FREE_WAITING")
+	assert_true(sql.contains("> %d + private.research_extra_slots(p_castle)" % ResearchConfig.FREE_WAITING), "limit kolejki")
+	assert_true(sql.contains("MAX_EXTRA_SLOTS = %d" % ResearchConfig.MAX_EXTRA_SLOTS), "znacznik MAX_EXTRA_SLOTS")
+	assert_true(sql.contains("private.json_int(p_castle -> 'research' -> 'extra_slots', 0, %d)" % ResearchConfig.MAX_EXTRA_SLOTS),
+			"zakres miejsc")
+	var perks := PackedStringArray()
+	for code in RulerPerks.tech_codes():
+		perks.append("'%s'" % code)
+	assert_true(sql.contains("array[%s]" % ", ".join(perks)), "perki władcy jak RulerPerks.tech_codes")
+	for owned in ResearchConfig.MAX_EXTRA_SLOTS:
+		assert_eq(ResearchConfig.slot_price(owned), BuildConfig.slot_price(owned), "ceny jak private.queue_slots_gold")
+	return true
