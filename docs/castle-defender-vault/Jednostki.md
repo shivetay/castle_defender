@@ -102,6 +102,10 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 Zasięg artylerii to pierścień min–max w kratkach: cel bliżej niż minimum jest w martwej strefie i machina go nie bije ([[ADR/0088-minimalny-zasieg-artylerii|ADR 0088]], TYMCZASOWE). Artyleria epok V–VI dostanie minimum razem ze swoim ticketem.
 | Rakiety | VI | 60 | 50 (obszar, losowy rozrzut) | 15 | 3 | podpalają wnętrze twierdzy | A37 | Sztab |
 
+## Jednostki dziedzictwa
+
+Odblokowuje je na stałe sezon (każdy od Żelaznej ligi w górę) albo kampania botów (#556), [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]]. Każda należy do jakiejś epoki, ma budżet siły zwykłej jednostki tej epoki, wyraźną cechę i wyraźny minus. Szkoli je Kwatera weteranów. W armii najwyżej 1 oddział dziedzictwa w ataku i 1 w obronie; serwer odrzuca jednostkę, której gracz nie odblokował (`bad_army`). Jednostka Sezonu 1: do ustalenia.
+
 ## Nowe jednostki: domknięcie klas w każdej epoce
 
 | Jednostka | Epoka | Klasa | HP | Atak | Zasięg | Szybkość | Rola | Budynek | Towary |

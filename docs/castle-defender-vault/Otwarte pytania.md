@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Sezony (05.12.2026, #45, #319): 6 tygodni z przerwą 7–14 dni, sezon tworzy admin, zamknięcie po dacie; start sezonu zeruje zamki z nowym terenem; 6 lig z Elo `max(atak, obrona)` i wymogiem aktywności, miękki reset 0,3; nagrody w trakcie (tydzień, awans) i dziedzictwa (władcy, generałowie od poziomu 1, jednostki dziedzictwa w Kwaterze weteranów, skrzynia w 3 paczkach, odznaki); dobór po prawdziwym Elo. [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]].
 - Rycerz konny (04.12.2026, #469): ewolucja Kopijnika (A51), Kopijnik do szkolenia; koń, siodło, zbroja płytowa, kopia i miecz (4 żelaza), 25 Ży; szarża ×2 jak Kopijnik, łamana przez Pikiniera; powrót konia do magazynu wydzielony do #795. [[ADR/0091-rycerz-konny-ewolucja-kopijnika|ADR 0091]].
 - Poborca podatkowy (04.12.2026, #372): technologia G28 Podatki (epoka I), budynek 2×2, 1 na zamek, bez poziomów; 1 zł na dobę × numer epoki zamku, w skrzyni najwyżej 7 dób, odbiór ikoną obok portretu władcy; liczy i wypłaca serwer (`tax_status`, Edge Function `tax_claim`); liczby TYMCZASOWE. [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni|ADR 0090]].
 - Warsztat oblężniczy (04.12.2026, #662): nowy budynek 2×2 od epoki I bez technologii, koszt jak Koszary (TYMCZASOWE), szkoli Taran, Kota, Balistę, Perrierę, Mangonelę, Trebusza, Wieżę oblężniczą i Wóz bojowy; działa zostają w Prochowni, inżynierowie w Koszarach i Kuźni; technologie bada dalej Koszary; nowe pułapki w #779. [[ADR/0089-warsztat-oblezniczy-szkoli-machiny|ADR 0089]].
@@ -79,7 +80,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 ## Pytania otwarte
 
 - [ ] Zakupy w grze są ustalone (29.11.2026); pakiet „wóz” i skrócenie budowy ustalone w [[ADR/0053-sklep-pakiety-i-skrocenie-budowy|ADR 0053]] (02.12.2026); otwarte zostają pakiet startowy / „wesprzyj twórcę”, karta miesięczna, łup złota z PvP i limity: [[Ekonomia i złoto]]. Ticket sklepu: #174.
-- [ ] Czy ranking PvP ma sezony z resetem co kilka tygodni? (Roadmapa od 0.3 / #45.)
+- [ ] Sezony (#45): lista władców Sezonu 1, jednostka dziedzictwa Sezonu 1, wygląd Kwatery weteranów, progi (wygrane w tygodniu, minimum bitew, aktywność, złoto za awans), [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]].
 - [ ] Samouczek: czy #185 wystarczy, a mini-highlight UI (#251) idzie osobno?
 - [ ] Efekt G7 Prawo targowe: Targ nie jest budynkiem ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), do ustalenia w #103.
 
