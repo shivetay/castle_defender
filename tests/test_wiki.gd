@@ -1,0 +1,173 @@
+extends TestCase
+## Wiki (#803): hasła z danych gry dla każdej jednostki, budynku, towaru i generała, hasła jednostek bez liczb,
+## a lista, zakładki i treść mieszczą się na ekranie 320×180.
+
+const U := UnitTypes.Unit
+const K := BuildingTypes.Kind
+const G := GoodsConfig.Good
+const S := WikiText.Section
+const VIEW := Vector2(320, 180)
+const LEFT := float(Hud.CORNER_INSET)
+const RIGHT := 320.0 - Hud.CORNER_INSET
+
+
+func _find(list: Array[WikiText.Entry], title: String) -> WikiText.Entry:
+	for e in list:
+		if e.title == title:
+			return e
+	return null
+
+
+func _text(e: WikiText.Entry) -> String:
+	return " ".join(e.body)
+
+
+## Każdy dział ma hasła, a jednostki, budynki i towary są wszystkie, każde raz.
+func test_every_item_has_entry() -> bool:
+	for section in WikiText.SECTION_NAMES.size():
+		assert_true(not WikiText.entries(section).is_empty(), "dział %s" % WikiText.SECTION_NAMES[section])
+	assert_eq(WikiText.entries(S.UNITS).size(), UnitTypes.count(), "każda jednostka")
+	assert_eq(WikiText.entries(S.GOODS).size(), GoodsConfig.count(), "każdy towar")
+	var kinds := 0
+	for cat in BuildingTypes.CATEGORY_NAMES.size():
+		kinds += BuildingTypes.in_category(cat).size()
+	assert_eq(WikiText.entries(S.BUILDINGS).size(), kinds, "każdy budynek z panelu Buduj")
+	assert_eq(WikiText.entries(S.GENERALS).size(), Generals.NAMES.size() + 1, "generałowie i perki dodatkowe")
+	return true
+
+
+## Jednostki od epoki I do IV, każda z treścią.
+func test_units_sorted_by_age() -> bool:
+	var last := 0
+	for e in WikiText.entries(S.UNITS):
+		assert_true(e.age >= last, "%s: epoki rosną" % e.title)
+		last = e.age
+		assert_true(e.body.size() >= 4, "%s: treść" % e.title)
+	return true
+
+
+## Hasło jednostki (decyzja właścicielki): epoka, ciąg produkcyjny, kogo bije i kto kontruje, bez liczb.
+func test_unit_entry_without_numbers() -> bool:
+	var archer := _text(_find(WikiText.entries(S.UNITS), UnitTypes.unit_name(U.ARCHER)))
+	assert_true(archer.contains("Epoka I"), "epoka")
+	assert_true(archer.contains("Łuk: Łukmistrz"), "łuk od Łukmistrza")
+	assert_true(archer.contains("Strzały: Strzałmistrz, z: Drewno, Kość, Pióra."), "strzały w epoce I bez żelaza")
+	assert_true(archer.contains("Dobrze bije:") and archer.contains("Kontruje ją:"), "przewagi")
+	var digits := RegEx.create_from_string("[0-9]")
+	for e in WikiText.entries(S.UNITS):
+		assert_true(digits.search(_text(e).replace("Epoka", "")) == null, "%s: bez liczb" % e.title)
+	return true
+
+
+## Drzewce i bełty mają dopiski w haśle jednostki, machiny są bez przewag klas.
+func test_unit_special_counters() -> bool:
+	var units := WikiText.entries(S.UNITS)
+	assert_true(_text(_find(units, UnitTypes.unit_name(U.SPEARMAN))).contains("Drzewce"), "Włócznik: drzewce")
+	assert_true(_text(_find(units, UnitTypes.unit_name(U.CROSSBOWMAN))).contains("przebija pancerz"), "Kusznik: bełt")
+	assert_true(_text(_find(units, UnitTypes.unit_name(U.RAM))).contains("bez przewag"), "Taran: machina")
+	assert_true(_text(_find(units, UnitTypes.unit_name(U.TRACKER))).contains("Tylko zwiad"), "Tropiciel: zwiad")
+	return true
+
+
+## Budynek wytwórcy: co robi, z czego i dla kogo; budynek wojskowy: kogo szkoli.
+func test_building_entries() -> bool:
+	var buildings := WikiText.entries(S.BUILDINGS)
+	var bowyer := _text(_find(buildings, BuildingTypes.name_of(K.BOWYER)))
+	assert_true(bowyer.contains("Robi: Łuk"), "Łukmistrz robi łuki")
+	assert_true(bowyer.contains(UnitTypes.unit_name(U.ARCHER)), "dla Łucznika")
+	var hunter := _text(_find(buildings, BuildingTypes.name_of(K.HUNTER)))
+	assert_true(hunter.contains("Dla wytwórców:") and hunter.contains(BuildingTypes.name_of(K.TANNERY)), "półprodukt")
+	var range_text := _text(_find(buildings, BuildingTypes.name_of(K.ARCHERY_RANGE)))
+	assert_true(range_text.contains("Szkoli:") and range_text.contains(UnitTypes.unit_name(U.ARCHER)), "Strzelnica")
+	return true
+
+
+## Towar: kto robi, z czego, kto bierze; epoka z najwcześniejszego przepisu.
+func test_good_entries() -> bool:
+	var goods := WikiText.entries(S.GOODS)
+	var leather := _text(_find(goods, GoodsConfig.NAMES[G.LEATHER]))
+	assert_true(leather.contains("Robi: Garbarnia") and leather.contains("Surowe skóry"), "skóra z Garbarni")
+	assert_true(leather.contains("Biorą wytwórcy:"), "skórę biorą wytwórcy")
+	assert_true(not leather.contains("Biorą jednostki"), "żadna jednostka nie bierze skóry wprost")
+	for section in WikiText.SECTION_NAMES.size():
+		for e in WikiText.entries(section):
+			assert_true(not _text(e).contains("—"), "%s: font nie ma pauzy" % e.title)
+	assert_eq(WikiText.good_age(G.BOW), 0, "łuk od epoki I")
+	assert_eq(WikiText.good_age(G.IRON), 2, "żelazo od epoki III")
+	assert_eq(WikiText.good_age(G.BOLT), 2, "bełty od epoki III (Strzałmistrz poz. 11)")
+	assert_eq(WikiText.good_age(G.POWDER), 3, "proch od epoki IV")
+	return true
+
+
+## Klasy: przewagi z tabeli ADVANTAGE i jednostki klasy.
+func test_class_entries() -> bool:
+	var classes := WikiText.entries(S.CLASSES)
+	var ranged := _text(_find(classes, "Klasa strzelecka"))
+	assert_true(ranged.contains("Dobrze bije: lekka, ciężka"), "strzelcy biją lekką i ciężką")
+	assert_true(ranged.contains("Kontruje ją: lekka, szybka"), "strzelców kontrują lekka i szybka")
+	assert_true(ranged.contains(UnitTypes.unit_name(U.ARCHER)), "Łucznik w klasie strzeleckiej")
+	assert_true(_find(classes, "Inżynieria") != null and _find(classes, "Drzewce") != null, "inżynieria i drzewce")
+	return true
+
+
+## Zakładki mieszczą się nad panelem między wstęgą „Wiki” a prawym rogiem i nie zachodzą na siebie.
+func test_tabs_fit() -> bool:
+	var box := WikiPanel.panel_rect(VIEW, LEFT, RIGHT)
+	var ribbon := PixelUi.ribbon_rect(box, WikiPanel.TITLE)
+	var prev := ribbon.end.x
+	for k in WikiText.SECTION_NAMES.size():
+		var r := WikiPanel.tab_rect(k, RIGHT)
+		assert_true(r.position.x > prev, "%s za poprzednią" % WikiText.SECTION_NAMES[k])
+		assert_true(r.size.y >= 12 and r.size.x >= 12, "cel dotyku")
+		prev = r.end.x
+	assert_true(prev <= RIGHT, "w ekranie")
+	return true
+
+
+## Cele dotyku: zakładka, wiersz hasła, strzałki tylko przy przewijaniu, Wróć.
+func test_targets() -> bool:
+	var T := WikiPanel.Target
+	assert_eq(WikiPanel.target_at(WikiPanel.tab_rect(2, RIGHT).get_center(), VIEW, LEFT, RIGHT, false, 50, 0),
+			T.TAB + 2, "zakładka Klasy")
+	var row := WikiPanel.row_rect(1, LEFT, RIGHT).get_center()
+	assert_eq(WikiPanel.target_at(row, VIEW, LEFT, RIGHT, false, 50, 10), T.ROW + 11, "wiersz z przewinięciem")
+	assert_eq(WikiPanel.target_at(row, VIEW, LEFT, RIGHT, true, 50, 0), T.NONE, "w haśle bez wierszy")
+	var up := WikiPanel.up_rect(RIGHT).get_center()
+	assert_eq(WikiPanel.target_at(up, VIEW, LEFT, RIGHT, false, 50, 0), T.UP, "strzałka przy długiej liście")
+	assert_eq(WikiPanel.target_at(up, VIEW, LEFT, RIGHT, false, 2, 0), T.NONE, "krótka lista bez strzałek")
+	assert_eq(WikiPanel.target_at(WikiPanel.close_rect(VIEW, RIGHT).get_center(), VIEW, LEFT, RIGHT, true, 0, 0),
+			T.CLOSE, "Wróć")
+	return true
+
+
+## Wróć w haśle wraca do listy, a z listy zamyka Wiki; zakładka zmienia dział i zeruje przewinięcie.
+func test_navigation() -> bool:
+	var p := WikiPanel.new()
+	var closed := [false]
+	p.closed.connect(func() -> void: closed[0] = true)
+	p.open(1)
+	assert_eq(p.tab, S.UNITS, "start na Jednostkach")
+	p.activate(WikiPanel.Target.ROW + 3)
+	assert_eq(p.open_index, 3, "hasło otwarte")
+	p.activate(WikiPanel.Target.CLOSE)
+	assert_eq(p.open_index, -1, "Wróć do listy")
+	assert_true(not closed[0], "Wiki dalej otwarta")
+	p.scroll = 5
+	p.activate(WikiPanel.Target.TAB + S.GOODS)
+	assert_eq(p.tab, S.GOODS, "dział Towary")
+	assert_eq(p.scroll, 0, "od góry")
+	p.activate(WikiPanel.Target.CLOSE)
+	assert_true(closed[0] and not p.visible, "Wróć z listy zamyka")
+	p.free()
+	return true
+
+
+## Każda linia treści mieści się w szerokości, a pierwsza strona zawsze ma co najmniej kilka linii.
+func test_body_fits() -> bool:
+	var width := WikiPanel.body_width(LEFT, RIGHT)
+	assert_true(WikiPanel.body_rows(VIEW) >= 5, "kilka linii na stronę")
+	for section in WikiText.SECTION_NAMES.size():
+		for e in WikiText.entries(section):
+			for line in WikiPanel.body_lines(e, LEFT, RIGHT):
+				assert_true(PixelFont.text_width(line) <= width, "%s: linia w szerokości" % e.title)
+	return true

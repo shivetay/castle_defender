@@ -7,7 +7,7 @@ extends Node2D
 ## i pytanie, gdy na koncie Google jest inny zamek; bez wylogowania; tam też przełącznik raportów błędów, #500,
 ## i „Zgłoś błąd”, #452: formularz z kategorią i opisem wpisywanym klawiaturą systemową jak w onboardingu),
 ## Zacznij od nowa z potwierdzeniem, link do Discorda (#360), zgody na reklamy (#33: formularz Google UMP, jak obiecuje
-## polityka prywatności) i wersja gry. Gra działa offline z zapisem lokalnym. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
+## polityka prywatności), Wiki (#803: ekran WikiPanel z hasłami o grze) i wersja gry. Gra działa offline z zapisem lokalnym. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal closed
 signal new_game_requested
@@ -27,11 +27,13 @@ signal bug_report_submitted(description: String, category: String)
 signal account_switch_answered(yes: bool)
 ## Gracz chce zmienić zgody na reklamy (#33, ADR 0074): formularz Google UMP z wtyczki reklam.
 signal ad_privacy_requested
+## Gracz otwiera Wiki (#803): main zamyka Ustawienia i pokazuje WikiPanel.
+signal wiki_requested
 
 enum Screen { SETTINGS, CONFIRM, CONFIRM_TUTORIAL, NOTIFY, ACCOUNT, CONFIRM_ACCOUNT, BUG_REPORT }
 enum Target { NONE = -1, LANGUAGE, SOUND, NEW_GAME, CLOSE, CONFIRM_YES, CONFIRM_NO, TUTORIAL, DISCORD,
 	NOTIFY, PUSH_ATTACKS, PUSH_BUILD, NOTIFY_BACK, ACCOUNT, GOOGLE_SIGN_IN, ACCOUNT_BACK, ERROR_REPORTS,
-	BUG_REPORT, BUG_CATEGORY, BUG_FIELD, BUG_SEND, BUG_BACK, AD_PRIVACY }
+	BUG_REPORT, BUG_CATEGORY, BUG_FIELD, BUG_SEND, BUG_BACK, AD_PRIVACY, WIKI }
 
 const TITLE := "Ustawienia"
 ## Okienko w ramce epoki (#673) jak InfoPopup: tytuł ekranu na wstędze, przyciski 120×16 z ikoną 12×12 w dwóch
@@ -82,6 +84,7 @@ const LABELS := {
 	Target.NEW_GAME: "Zacznij od nowa",
 	Target.DISCORD: CommunityLink.LABEL,
 	Target.AD_PRIVACY: AD_PRIVACY,
+	Target.WIKI: "Wiki",
 	Target.CLOSE: "Zamknij",
 	Target.CONFIRM_YES: "Tak, od nowa",
 	Target.CONFIRM_NO: "Nie",
@@ -353,7 +356,7 @@ static func targets(s: int) -> Array[int]:
 		return [Target.GOOGLE_SIGN_IN, Target.ERROR_REPORTS, Target.BUG_REPORT, Target.ACCOUNT_BACK] as Array[int]
 	if s == Screen.BUG_REPORT:
 		return [Target.BUG_CATEGORY, Target.BUG_FIELD, Target.BUG_SEND, Target.BUG_BACK] as Array[int]
-	return [Target.LANGUAGE, Target.SOUND, Target.TUTORIAL, Target.NOTIFY, Target.ACCOUNT, Target.DISCORD,
+	return [Target.WIKI, Target.LANGUAGE, Target.SOUND, Target.TUTORIAL, Target.NOTIFY, Target.ACCOUNT, Target.DISCORD,
 			Target.AD_PRIVACY, Target.NEW_GAME, Target.CLOSE] as Array[int]
 
 
@@ -366,15 +369,16 @@ static func parent_screen(s: int) -> int:
 	return Screen.ACCOUNT if s == Screen.CONFIRM_ACCOUNT else Screen.SETTINGS
 
 
-## Miejsce przycisku `t` w siatce ekranu `s`: (kolumna, rząd). Główny ekran ma dwie kolumny; Zacznij od nowa
-## stoi na dole drugiej, pod Zgodami na reklamy. Pozostałe ekrany mają jedną kolumnę.
+## Miejsce przycisku `t` w siatce ekranu `s`: (kolumna, rząd). Główny ekran ma dwie kolumny: Wiki (#803) na górze
+## pierwszej, Zacznij od nowa na dole drugiej, pod Zgodami na reklamy. Pozostałe ekrany mają jedną kolumnę.
 static func slot(s: int, t: int) -> Vector2i:
 	if s == Screen.SETTINGS:
 		match t:
-			Target.LANGUAGE: return Vector2i(0, 0)
-			Target.SOUND: return Vector2i(0, 1)
-			Target.TUTORIAL: return Vector2i(0, 2)
-			Target.NOTIFY: return Vector2i(0, 3)
+			Target.WIKI: return Vector2i(0, 0)
+			Target.LANGUAGE: return Vector2i(0, 1)
+			Target.SOUND: return Vector2i(0, 2)
+			Target.TUTORIAL: return Vector2i(0, 3)
+			Target.NOTIFY: return Vector2i(0, 4)
 			Target.ACCOUNT: return Vector2i(1, 0)
 			Target.DISCORD: return Vector2i(1, 1)
 			Target.AD_PRIVACY: return Vector2i(1, 2)
@@ -389,7 +393,7 @@ static func columns(s: int) -> int:
 
 static func row_count(s: int) -> int:
 	if s == Screen.SETTINGS:
-		return 4
+		return 5
 	return targets(s).filter(func(x: int) -> bool: return not CORNER_TARGETS.has(x)).size()
 
 
@@ -483,6 +487,7 @@ func icon_of(t: int) -> int:
 		Target.NEW_GAME: return PixelIcons.SETTINGS_RESET
 		Target.BUG_REPORT: return PixelIcons.SETTINGS_BUG
 		Target.ERROR_REPORTS: return PixelIcons.SETTINGS_REPORTS
+		Target.WIKI: return PixelIcons.SETTINGS_WIKI
 	return -1
 
 
@@ -590,6 +595,8 @@ func activate(t: int) -> void:
 			sound_changed.emit(sound_on)
 		Target.DISCORD:
 			hint = CommunityLink.open_discord()
+		Target.WIKI:
+			wiki_requested.emit()
 		Target.AD_PRIVACY:
 			if ad_privacy_available:
 				ad_privacy_requested.emit()
