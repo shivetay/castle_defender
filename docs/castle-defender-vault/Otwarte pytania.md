@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Nagrody lig (05.12.2026, #641, #815, #817): drabinka z sumowaniem; herb gracza (wzór z ligi, kolor z sezonu), trofeum sezonu 1×1 bez premii, od Żelaznej darmowy generał ze sklepu, od Stalowej +1 miejsce w kolejce na 14 dni, od Złotej Harcownik i tytuł na sezon; Elo za tę samą parę kont najwyżej 3 razy w sezonie. [[ADR/0098-drabinka-nagrod-lig|ADR 0098]].
 - Jednostka dziedzictwa Sezonu 1 (05.12.2026, #817): Harcownik, konny oszczepnik epoki I (rzut w biegu i odskok, 60 HP, nie atakuje budynków), w zwykłym limicie ataku, koszt jak Jeździec plus oszczepy; proporzec według ligi; Kwatera weteranów 2×2 widoczna tylko z odblokowaną jednostką, jednostki z późniejszych epok od ich epoki. [[ADR/0097-harcownik-i-kwatera-weteranow|ADR 0097]].
 - Władcy Sezonu 1 (05.12.2026, #816): tylko top 4 rankingu, draft (4/3/2/1), Wojewoda, Starosta, Komes i Wódz z plusem i minusem na innym parametrze niż linie z technologii, bez imion i płci; top 4 co sezon dostaje coś unikalnego. [[ADR/0096-wladcy-sezonu-1-draft-top-4|ADR 0096]].
 - Sezony (05.12.2026, #45, #319): 6 tygodni z przerwą 7–14 dni, sezon tworzy admin, zamknięcie po dacie; start sezonu zeruje zamki z nowym terenem; 6 lig z Elo `max(atak, obrona)` i wymogiem aktywności, miękki reset 0,3; nagrody w trakcie (tydzień, awans) i dziedzictwa (władcy, generałowie od poziomu 1, jednostki dziedzictwa w Kwaterze weteranów, skrzynia w 3 paczkach, odznaki); dobór po prawdziwym Elo. [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]].
@@ -82,7 +83,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 ## Pytania otwarte
 
 - [ ] Zakupy w grze są ustalone (29.11.2026); pakiet „wóz” i skrócenie budowy ustalone w [[ADR/0053-sklep-pakiety-i-skrocenie-budowy|ADR 0053]] (02.12.2026); otwarte zostają pakiet startowy / „wesprzyj twórcę”, karta miesięczna, łup złota z PvP i limity: [[Ekonomia i złoto]]. Ticket sklepu: #174.
-- [ ] Sezony (#45): nagrody dla lig poza top 4 i nagroda top 4 kolejnych sezonów ([[ADR/0096-wladcy-sezonu-1-draft-top-4|ADR 0096]]), wygląd Kwatery weteranów, progi (wygrane w tygodniu, minimum bitew, aktywność, złoto za awans), [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]].
+- [ ] Sezony (#45): nagroda top 4 kolejnych sezonów ([[ADR/0096-wladcy-sezonu-1-draft-top-4|ADR 0096]]), wygląd Kwatery weteranów, progi (wygrane w tygodniu, minimum bitew, aktywność, złoto za awans), [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]].
 - [ ] Samouczek: czy #185 wystarczy, a mini-highlight UI (#251) idzie osobno?
 - [ ] Efekt G7 Prawo targowe: Targ nie jest budynkiem ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), do ustalenia w #103.
 

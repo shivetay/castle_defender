@@ -1,7 +1,7 @@
 # ADR 0095: Sezon zeruje zamki, nagrody dziedzictwa
 
 - **Status:** przyjęty
-- **Zmieniony przez:** [[ADR/0096-wladcy-sezonu-1-draft-top-4|ADR 0096]] (władcy: draft top 4 zamiast „liga daje więcej do wyboru”)
+- **Zmieniony przez:** [[ADR/0096-wladcy-sezonu-1-draft-top-4|ADR 0096]] (władcy: draft top 4 zamiast „liga daje więcej do wyboru”), [[ADR/0098-drabinka-nagrod-lig|ADR 0098]] (jednostka dziedzictwa od Złotej, drabinka nagród lig)
 - **Data:** 2026-12-05
 - **Issue:** #45, #319 (zastępuje część), #639, #640, #641, #440, #556
 

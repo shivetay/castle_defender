@@ -42,7 +42,7 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Władców z perkiem wrodzonym dostaje na stałe tylko top 4 rankingu na koniec sezonu, draftem: 1. miejsce wybiera z 4, 2. z 3, 3. z 2, 4. dostaje ostatniego ([[ADR/0096-wladcy-sezonu-1-draft-top-4|ADR 0096]], zmienia [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]]). Władca nie jest nagrodą w każdym sezonie: top 4 zawsze dostaje coś unikalnego, ale rodzaj nagrody się zmienia. Każdy perk ma plus i wyraźny minus i działa na inny parametr niż linie z technologii.
 - Gracz wybiera władcę na starcie sezonu i nie zmienia go do końca sezonu. Kasztelan bez perka jest zawsze dostępny. Władcy mają same tytuły, bez imion i wariantów płci.
 - Władcy Sezonu 1 (TYMCZASOWE): Wojewoda (szkolenie −20% czasu, utrzymanie armii +15% żywności), Starosta (+15% produkcji drewna i kamienia, −10 morale załogi w obronie), Komes (pułapki +20% obrażeń, budowa budynków gospodarczych +10% czasu), Wódz (oddziały ataku +10 morale na start, łup z PvP −10%).
-- Po sezonie generałowie zostają odblokowani, ale startują od poziomu 1 (poziom i PD wracają do zera).
+- Po sezonie generałowie zostają odblokowani, ale startują od poziomu 1 (poziom i PD wracają do zera). Gracz z Żelaznej ligi i wyżej dostaje na nowy sezon jedną darmową rekrutację generała ze sklepu epoki I ([[ADR/0098-drabinka-nagrod-lig|ADR 0098]]).
 
 ## Poczta władcy
 
