@@ -11,6 +11,7 @@ extends RefCounted
 ## (IV.1, #621) Kuźnia robi też topory żelazne i piki, Płatnerz napierśniki, a Strzałmistrz kule. Prochownia (#616)
 ## robi proch z węgla drzewnego i kamienia. Od poziomu 16 Kuźnia robi też puklerze żelazne (#534), którymi Puklerznik
 ## płaci w zamku epoki IV zamiast drewnianej Tarczy (UnitTypes.AGE_GOODS_COST).
+## Powroźnik (#819, ADR 0096), pierwszy wytwórca epoki II, robi z lnu linę dla Taranu i Perriery.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -30,6 +31,7 @@ enum Good {
 	IRON_AXE, PIKE, BREASTPLATE, BULLET,
 	POWDER,
 	IRON_BUCKLER,
+	ROPE,
 }
 
 const NAMES: Array[String] = [
@@ -46,6 +48,7 @@ const NAMES: Array[String] = [
 	"Topór żelazny", "Pika", "Napierśnik", "Kule",
 	"Proch",
 	"Puklerz żelazny",
+	"Lina",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -55,14 +58,14 @@ const ARMORY_CAPACITY := 1000
 ## Goods.advance liczy w kolejności przepisów RECIPES, nie tej listy (#508).
 const PRODUCERS: Array[String] = ["hunter", "flax_field", "tannery", "bowstring", "polearm", "bowyer",
 		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine", "forge",
-		"armorer", "crossbow_workshop", "gunsmith", "powder_house"]
+		"armorer", "crossbow_workshop", "gunsmith", "powder_house", "ropemaker"]
 const PRODUCER_NAMES := {
 	"hunter": "Chata myśliwego", "flax_field": "Pole lnu", "tannery": "Garbarnia",
 	"bowstring": "Cięciwiarz", "polearm": "Drzewcarz", "bowyer": "Łukmistrz", "fletcher": "Strzałmistrz",
 	"leatherworker": "Wytwórca zbroi skórzanych", "saddler": "Rymarz", "tar_kiln": "Smolarnia",
 	"stable": "Stajnia", "charcoal_burner": "Węglarz", "ore_mine": "Kopalnia rudy", "forge": "Kuźnia",
 	"armorer": "Płatnerz", "crossbow_workshop": "Warsztat kuszniczy",
-	"gunsmith": "Rusznikarnia", "powder_house": "Prochownia",
+	"gunsmith": "Rusznikarnia", "powder_house": "Prochownia", "ropemaker": "Powroźnik",
 }
 ## Rodzaj budynku (BuildingTypes.Kind) → wytwórca (#90, Pole lnu #122, Stajnia #91).
 const PRODUCER_KINDS := {
@@ -75,6 +78,7 @@ const PRODUCER_KINDS := {
 	BuildingTypes.Kind.ORE_MINE: "ore_mine", BuildingTypes.Kind.FORGE: "forge",
 	BuildingTypes.Kind.ARMORER: "armorer", BuildingTypes.Kind.CROSSBOW_WORKSHOP: "crossbow_workshop",
 	BuildingTypes.Kind.GUNSMITH: "gunsmith", BuildingTypes.Kind.POWDER_HOUSE: "powder_house",
+	BuildingTypes.Kind.ROPEMAKER: "ropemaker",
 }
 
 const R := EconomyConfig.Res
@@ -144,6 +148,9 @@ const RECIPES: Array = [
 	## Puklerz żelazny (#534): Kuźnia od poziomu 16 (IV.1) z 2 żelaza i drewna, 13–17 na godzinę na IV.1–IV.5 jak topór
 	## i pika. Z mieczem to 3 żelaza na Puklerznika w epoce IV. Na końcu, więc żelazo bierze ostatni. TYMCZASOWE.
 	["forge", 16, 1, {R.WOOD: 1}, {G.IRON: 2}, {G.IRON_BUCKLER: 1}, {}],
+	## Powroźnik (#819, ADR 0096, epoka II): lina z 3 lnu od pierwszego poziomu (6), 8–15 na godzinę na II.1–II.5. Zjada
+	## 24–45 lnu na godzinę (Pole lnu daje 76–135). Bez złota (ADR 0033). TYMCZASOWE.
+	["ropemaker", 1, 2, {}, {G.FLAX: 3}, {G.ROPE: 1}, {}],
 ]
 ## Tempo poziomów 1–15 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–15 (epoka III, ADR 0022) dalej o 100 na poziom.
