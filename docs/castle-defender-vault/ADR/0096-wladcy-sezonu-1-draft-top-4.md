@@ -1,7 +1,7 @@
 # ADR 0096: Władcy Sezonu 1: draft top 4, unikalna nagroda top 4 co sezon
 
 - **Status:** przyjęty
-- **Zmieniony przez:** [[ADR/0099-progi-sezonu|ADR 0099]] (władca tylko dla top 4 co najmniej w Złotej)
+- **Zmieniony przez:** [[ADR/0099-progi-sezonu|ADR 0099]] (władca tylko dla top 4 co najmniej w Złotej), [[ADR/0100-nagroda-top-4-sala-chwaly|ADR 0100]] (draft dla każdej nagrody głównej, gracz z kompletem odpada, wydanie po 48 h)
 - **Data:** 2026-12-05
 - **Issue:** #816 (epik #45)
 
