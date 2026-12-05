@@ -1,5 +1,5 @@
 extends TestCase
-## Kamera: zoom 0,5×/1×/2×/4× (w procentach) i granice mapy w całych pikselach.
+## Kamera: zoom 0,5×/1×/2× (w procentach) i granice mapy w całych pikselach.
 
 const WORLD := Vector2i(512, 512)
 const VIEW := Vector2(320, 180)
@@ -7,9 +7,8 @@ const VIEW := Vector2(320, 180)
 
 func test_zoom_steps() -> bool:
 	assert_eq(PanZoomCamera.step_zoom(100, 1), 200, "1× → 2×")
-	assert_eq(PanZoomCamera.step_zoom(200, 1), 400, "2× → 4×")
-	assert_eq(PanZoomCamera.step_zoom(400, 1), 400, "4× to maksimum")
-	assert_eq(PanZoomCamera.step_zoom(400, -1), 200, "4× → 2×")
+	assert_eq(PanZoomCamera.step_zoom(200, 1), 200, "2× to maksimum")
+	assert_eq(PanZoomCamera.step_zoom(200, -1), 100, "2× → 1×")
 	assert_eq(PanZoomCamera.step_zoom(100, -1), 50, "1× → 0,5× (dodatkowe oddalenie)")
 	assert_eq(PanZoomCamera.step_zoom(50, -1), 50, "0,5× to minimum")
 	return true
@@ -18,10 +17,9 @@ func test_zoom_steps() -> bool:
 func test_clamp_keeps_view_inside_map() -> bool:
 	assert_eq(PanZoomCamera.clamp_center(Vector2(-50, -50), VIEW, 100, WORLD), Vector2i(160, 90), "lewy górny róg, 1×")
 	assert_eq(PanZoomCamera.clamp_center(Vector2(9999, 9999), VIEW, 100, WORLD), Vector2i(352, 422), "prawy dolny róg, 1×")
-	assert_eq(PanZoomCamera.clamp_center(Vector2(0, 0), VIEW, 400, WORLD), Vector2i(40, 23), "lewy górny róg, 4×")
+	assert_eq(PanZoomCamera.clamp_center(Vector2(0, 0), VIEW, 200, WORLD), Vector2i(80, 45), "lewy górny róg, 2×")
 	assert_eq(PanZoomCamera.clamp_center(Vector2(256.4, 300.6), VIEW, 200, WORLD), Vector2i(256, 301), "środek zaokrąglony do piksela")
-	# 180 / 4 / 2 = 22,5 px: dół widoku musi zostać na mapie
-	assert_eq(PanZoomCamera.clamp_center(Vector2(9999, 9999), VIEW, 400, WORLD), Vector2i(472, 489), "prawy dolny róg, 4×")
+	assert_eq(PanZoomCamera.clamp_center(Vector2(9999, 9999), VIEW, 200, WORLD), Vector2i(432, 467), "prawy dolny róg, 2×")
 	return true
 
 
