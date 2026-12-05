@@ -34,7 +34,7 @@ select is(array(select private.general_age(k) from generate_series(4, 7) k), '{1
   'rodzaje 4..7 z epoki II');
 select is(array(select private.general_is_shop(k) from generate_series(4, 7) k), '{f, f, f, t}'::boolean[],
   'tylko Rycerz najemny ze sklepu');
-select is(private.general_max(), 7, 'zakres rodzaju do 7');
+select cmp_ok(private.general_max(), '>=', 7, 'zakres rodzaju co najmniej do 7');
 
 -- ---- zamek epoki I i II ----
 create temp table c600 on commit drop as select
@@ -53,7 +53,7 @@ select is(private.checked_generals('00000000-0000-0000-0000-0000000600b1',
 select is(jsonb_array_length(private.checked_generals('00000000-0000-0000-0000-0000000600b1',
     '{"roster": [{"kind": 7, "level": 1}]}', 1) -> 'roster'), 0, 'Rycerz najemny bez zakupu odpada');
 select is(private.defense_problem('{"defense": {"commander": 6}}'), null, 'Strażnik motte jako komendant');
-select is(private.defense_problem('{"defense": {"commander": 8}}'), 'bad_defense', 'rodzaj 8 poza katalogiem');
+select is(private.defense_problem('{"defense": {"commander": 12}}'), 'bad_defense', 'rodzaj 12 poza katalogiem');
 
 -- ---- oferta Rycerza najemnego ----
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000600f1", "role": "authenticated",
