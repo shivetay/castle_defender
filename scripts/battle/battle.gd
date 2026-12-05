@@ -67,6 +67,9 @@ class Fighter:
 	## nie trafi), i czy wysiadła z rozbitej Wieży (wtedy idzie jak w Szturmie z drabinami).
 	var aboard := 0
 	var bailed := false
+	## Priorytety celów (#756, ADR 0094): id baszty, którą atakujący burzy, bo stanął w jej zasięgu, albo 0.
+	## Trzyma się, aż baszta padnie albo jednostka się wycofa.
+	var tower := 0
 
 	func cell() -> Vector2i:
 		@warning_ignore("integer_division")
@@ -194,6 +197,9 @@ var _sq_retreat: Dictionary[int, bool] = {}
 var _sq_dead: Dictionary[int, int] = {}
 var _sq_route: Dictionary[int, Array] = {}
 var _sq_goal: Dictionary[int, int] = {}
+## Id baszt bitwy rosnąco (_tower_ids, #756).
+var _towers: Array[int] = []
+var _towers_listed := false
 ## Ostrzał: jedna kratka postoju na oddział (ustalana raz); stąd oddział strzela, bez dalszego marszu.
 var _sq_fire: Dictionary[int, Vector2i] = {}
 ## Fałszywy atak (#106): tick, w którym oddział doszedł pod swój odcinek (od niego liczy się FEINT_S).
@@ -1156,6 +1162,7 @@ func _act(f: Fighter) -> void:
 	if routed(f):
 		# wycofanie (#98): bez walki na swoją kratkę wycofania, drogą omijającą żywe budynki
 		f.target = 0
+		f.tower = 0
 		if not f.retreating:
 			f.retreating = true
 			f.path.clear()
@@ -1209,16 +1216,16 @@ func _default_act(f: Fighter) -> void:
 	if f.side == Side.ATTACKER and BattleConfig.SIEGE_TOWERS.has(f.unit):
 		_siege_tower_act(f, null)
 		return
+	# kolejność celów atakującego (#756, ADR 0094): wróg w zasięgu ciosu → baszta, która go ostrzeliwuje →
+	# wróg w polu widzenia → marsz na cel bitwy (umocnienie na ścieżce burzy po drodze)
 	var enemy := _enemy_for(f)
+	if _strike_near(f, enemy) or _attack_tower(f):
+		return
 	if enemy != null:
 		f.target = enemy.id
-		if _in_range(f, enemy.x, enemy.y, range_of(f)):
-			_strike_unit(f, enemy)
-		else:
-			# pościg też idzie po ścieżce: atakujący przebija się przez umocnienia, obrońca czeka
-			_walk(f, enemy.cell(), enemy.x, enemy.y, f.side == Side.ATTACKER)
+		# pościg też idzie po ścieżce: atakujący przebija się przez umocnienia, obrońca czeka
+		_walk(f, enemy.cell(), enemy.x, enemy.y, f.side == Side.ATTACKER)
 		return
-	f.target = 0
 	if f.side == Side.DEFENDER:
 		_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 		return
@@ -2073,7 +2080,11 @@ func _start_ready(o: AttackPlan.Order) -> bool:
 
 ## Bije wroga w zasięgu ataku bez pościgu; true, gdy było z kim walczyć.
 func _hold(f: Fighter) -> bool:
-	var enemy := _enemy_for(f)
+	return _strike_near(f, _enemy_for(f))
+
+
+## Bije wroga `enemy` (z _enemy_for), gdy jest w zasięgu ataku; true, gdy uderzył. Inaczej zeruje cel.
+func _strike_near(f: Fighter, enemy: Fighter) -> bool:
 	if enemy != null and _in_range(f, enemy.x, enemy.y, range_of(f)):
 		f.target = enemy.id
 		_strike_unit(f, enemy)
@@ -2118,16 +2129,84 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	if BattleConfig.SIEGE_TOWERS.has(f.unit):
 		_siege_tower_act(f, t if _breach_kind(t.kind) else null)
 		return
+	# kolejność celów jak bez rozkazu (#756, ADR 0094); baszty tylko, gdy celem jest donżon z automatu
 	var enemy := _enemy_for(f)
+	if _strike_near(f, enemy):
+		return
+	if o.target == AttackPlan.NO_TARGET and (o.manoeuvre == AttackPlan.Manoeuvre.FRONTAL \
+			or o.manoeuvre == AttackPlan.Manoeuvre.FLANK) and _attack_tower(f):
+		return
 	if enemy != null:
 		f.target = enemy.id
-		if _in_range(f, enemy.x, enemy.y, range_of(f)):
-			_strike_unit(f, enemy)
-		else:
-			_walk(f, enemy.cell(), enemy.x, enemy.y, true)
+		_walk(f, enemy.cell(), enemy.x, enemy.y, true)
 		return
-	f.target = 0
 	_walk_to(f, t, true)
+
+
+## Baszta (BuildingTypes.is_tower), którą atakujący piechur albo strzelec ma burzyć (#756, ADR 0094): trzymana
+## w `Fighter.tower`, póki stoi, a bez niej najbliższa żywa baszta, w której zasięgu (tower_range) jednostka stoi;
+## przy równej odległości niższe id. Null dla obrońcy, konnicy, jednostek specjalnych i machin albo gdy żadna
+## baszta jednostki nie sięga.
+func tower_target(f: Fighter) -> Structure:
+	if f.side != Side.ATTACKER or not _tower_breaker(f.unit):
+		return null
+	if f.tower != 0:
+		var held: Structure = structures.get(f.tower, null)
+		if held != null and held.hp > 0:
+			return held
+		f.tower = 0
+	var best: Structure = null
+	var best_d := 0
+	for id in _tower_ids():
+		var s := structures[id]
+		if s.hp <= 0:
+			continue
+		var o := structure_origin(s.rect)
+		var d := _dist2(o.x, o.y, f.x, f.y)
+		var r := tower_range(s) * BattleConfig.SUB
+		if d > r * r:
+			continue
+		if best == null or d < best_d:
+			best = s
+			best_d = d
+	if best != null:
+		f.tower = best.id
+	return best
+
+
+## Czy jednostka `unit` atakującego burzy baszty, które ją ostrzeliwują (#756): piechota lekka i ciężka oraz
+## strzelcy z atakiem. Konnica, jednostki specjalne i machiny mają własne cele.
+static func _tower_breaker(unit: int) -> bool:
+	var cls := UnitTypes.unit_class(unit)
+	return UnitTypes.attack(unit) > 0 and not BattleConfig.WALL_ONLY.has(unit) \
+			and (cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY \
+			or cls == RecruitmentConfig.UnitClass.RANGED)
+
+
+## Id baszt bitwy rosnąco (stała kolejność przeglądania, determinizm); liczone raz, bo budynków nie przybywa.
+func _tower_ids() -> Array[int]:
+	if not _towers_listed:
+		for id: int in structures:
+			if BuildingTypes.is_tower(structures[id].kind):
+				_towers.append(id)
+		_towers.sort()
+		_towers_listed = true
+	return _towers
+
+
+## Burzy basztę z tower_target: strzelec z miejsca, gdy ma ją w zasięgu, inaczej idzie pod nią i burzy
+## (umocnienie na drodze też). False, gdy celu nie ma.
+func _attack_tower(f: Fighter) -> bool:
+	var t := tower_target(f)
+	if t == null:
+		return false
+	f.target = 0
+	var r := range_of(f)
+	if r >= BattleConfig.RANGED_MIN_RANGE and _rect_in_range(f, t.rect, r):
+		_strike_structure(f, t)
+		return true
+	_walk_to(f, t, true)
+	return true
 
 
 ## Ostrzał z dystansu (#314): oddział idzie na swój punkt postoju (od strony wejścia, w zasięgu celu)

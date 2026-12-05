@@ -5,11 +5,13 @@ Bitwą nikt nie steruje. Plan ataku i obrona składają się z zapisanych zadań
 Kto idzie do ataku, wybiera gracz przed planem na ekranie Skład wyprawy, w limitach oddziałów epoki, miejsc i utrzymania; wybór zostaje w zapisie ([[ADR/0063-gracz-wybiera-sklad-wyprawy|ADR 0063]]). Skład ma najwyżej 2 fale po limit epoki oddziałów; 2. fala to rezerwa, która wchodzi z punktu startu (po 6 s), gdy oddział z pola zginie albo się wycofa, i dziedziczy rozkaz pierwszego oddziału 1. fali tego samego rodzaju (albo klasy, albo domyślny) ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]).
 
 ## Manewry ataku
+
+Kolejność celów atakującego bez rozkazu i w Szturmie frontalnym / Oskrzydleniu bez wskazanego budynku: wróg w zasięgu ciosu → baszta, w której zasięgu stoi (piechota i strzelcy, nie konnica) → wróg w polu widzenia → marsz na donżon, a umocnienie na ścieżce burzy po drodze ([[ADR/0094-priorytety-celow-atakujacego|ADR 0094]]).
 Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s / po zadaniu innego oddziału), odwrót (np. przy 50% strat).
 
 | Manewr | Co robi oddział | Od epoki |
 | --- | --- | --- |
-| Szturm frontalny | idzie najkrótszą drogą na cel | I |
+| Szturm frontalny | idzie najkrótszą drogą na cel; bez wskazanego budynku po drodze burzy basztę, która go ostrzeliwuje (kolejność celów niżej, [[ADR/0094-priorytety-celow-atakujacego\|ADR 0094]]) | I |
 | Ostrzał z dystansu | idzie na punkt postoju (na planie obszar 3×3) i ostrzeliwuje cel; linią marszu od postoju rusza tylko bez celu w zasięgu (#314); postój liczy bitwa albo gracz przeciąga go na planie (ręczny postój, [[ADR/0073-reczny-postoj-ostrzalu\|ADR 0073]]); na planie zasięg wybranego oddziału z postoju (#730) | I |
 | Podpalenie | celuje w drewniane budowle | I |
 | Oskrzydlenie | obchodzi zamek bokiem i uderza w wybrany odcinek z flanki | I |
