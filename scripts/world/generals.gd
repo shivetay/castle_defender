@@ -58,7 +58,7 @@ const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrz
 		"Szarża konnicy +15% obrażeń", "Taran +20% w bramy, Kot osłania o 20%",
 		"Baszta przy kopcu, kopiec +15%", "Ciężka piechota +10% życia",
 		"Artyleria +20% w umocnienia", "Umocnienia +10%, morale min. 50", "Kusznik +15% obrażeń",
-		"Ciężka piechota +10% życia, +10 morale"]
+		"Ciężka piech. +10% życia, +10 morale"]
 ## Od której epoki generała da się zrekrutować (0 = I).
 const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2]
 ## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
