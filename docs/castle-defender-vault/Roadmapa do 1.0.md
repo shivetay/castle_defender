@@ -17,7 +17,7 @@ Wersja 1.0 to pełna gra na Google Play: wszystkie 6 epok, cała zawartość z t
 | --- | --- |
 | Zawartość | wszystkie epoki I–VI, 63 jednostki w 5 klasach na epokę, 101 technologii, 12 generałów z poziomami 1–5, perki władcy z technologii (1 miejsce, linie z poziomami i zamiana), wszystkie manewry i zadania obrony |
 | Nowe funkcje PvP | **Odwet:** raz na 24 h możesz zaatakować gracza, który Cię napadł, mimo jego tarczy. **Test obrony:** wysyłasz na własny zamek bota z gotowym planem ataku i sprawdzasz obronę bez strat. **Sparing:** bitwa ze znajomym bez łupu i bez utraty rankingu |
-| Ranking | sezony co 4 tygodnie, 6 lig (od Drewnianej do Cesarskiej), nagrody kosmetyczne za ligę, miękki reset na koniec sezonu |
+| Ranking | sezony po 6 tygodni z przerwą 7–14 dni, start nowego sezonu zeruje zamki (nowy teren); 6 lig (od Drewnianej do Cesarskiej) z Elo i wymogiem aktywności; miękki reset Elo; nagrody dziedzictwa: władcy z perkiem wrodzonym, jednostki dziedzictwa, skrzynia na nowy sezon, odznaki ([[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa\|ADR 0095]]) |
 | PvE | kampania z 4 lokacjami (wzgórze, wyspa, zakole rzeki, przełęcz), po 6 oblężeń na lokację, bez państw i nazw historycznych |
 | Wydarzenia | tygodniowe: jeden wspólny zamek-bot, który atakują wszyscy, z rankingiem najlepszych planów; weekendowe premie (np. 2× łup) |
 | Retencja | zadania dzienne (3 na dzień) i tygodniowe, osiągnięcia (ok. 50), nagroda za codzienne logowanie przez 7 dni |

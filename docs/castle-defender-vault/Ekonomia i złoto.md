@@ -18,7 +18,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 - Zmiana doktryny zamku S5 kosztuje 100 zł, pierwszy wybór jest darmowy ([[ADR/0047-doktryny-zamku-s5|ADR 0047]]).
 - Zamiana perka władcy z linii na perk z S14 (A63 albo O29) kosztuje 500 zł raz; bez perka z linii jest darmowa ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]]).
 - Jedyny wydatek to rekrutacja i awans generałów (50 / 80 / 150, tymczasowe, [[Władca i generałowie]]). Żołnierze nie kosztują złota ([[Balans]]).
-- Serwer pilnuje pokrycia złota (`private.ruler_gold_left`): zapis zamku z większą ilością złota, niż dały źródła zapisane na serwerze, dostaje odmowę `gold_unbacked`. Po „Zacznij od nowa” źródła liczą się od resetu zamku, a złoto sprzed niego przepada ([[ADR/0050-reset-zamku-na-serwerze|ADR 0050]]).
+- Serwer pilnuje pokrycia złota (`private.ruler_gold_left`): zapis zamku z większą ilością złota, niż dały źródła zapisane na serwerze, dostaje odmowę `gold_unbacked`. Po „Zacznij od nowa” źródła liczą się od resetu zamku, a złoto sprzed niego przepada ([[ADR/0050-reset-zamku-na-serwerze|ADR 0050]]). Tak samo po starcie nowego sezonu, który zeruje zamki ([[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]]).
 
 ## Zasady: złoto nie kupuje zwycięstwa
 
@@ -42,6 +42,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Poczta władcy | do 500 na wiadomość | z panelu admina | jest (#411) |
 | Łup PvP | 5 / 10 / 20 za 1 / 2 / 3 gwiazdki, mnożnik za siłę celu | dzienny limit, np. 100 | jest prosty łup; zasady niżej |
 | Poborca podatkowy | 1 zł na dobę × numer epoki zamku | skrzynia na 7 dób, odbiór ręczny | #372, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni\|ADR 0090]] |
+| Sezon | skrzynia na nowy sezon 90–150 (3 paczki), awans ligi 20–50, cotygodniowa skrzynka | raz na sezon / ligę / tydzień | TYMCZASOWE, [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa\|ADR 0095]] |
 | Kamienie milowe | np. 25 za poziom Dworu, 200 za przejście epoki | raz | propozycja |
 | Logowanie dzienne | cykl 7 dni, 10–50 dziennie | raz na dobę | propozycja ([[Roadmapa do 1.0]]) |
 | Zadania dzienne i tygodniowe | 3 × 10 dziennie, 50 tygodniowo | dzienne, tygodniowe | propozycja (0.4) |

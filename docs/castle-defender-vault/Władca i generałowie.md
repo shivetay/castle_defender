@@ -37,6 +37,12 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 | Mecenas | specjalne | III | +1 miejsce na generała w rezerwie |
 | Mistrz intryg | specjalne | IV | sabotaż +10 pkt proc. skuteczności, wróg słabiej go wykrywa |
 
+## Władcy z perkiem wrodzonym (sezony)
+
+- Władców z perkiem wrodzonym odblokowuje na stałe liga na koniec sezonu ([[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]]). Wyższa liga daje więcej władców do wyboru, a nie silniejszych. Każdy perk ma plus i wyraźny minus (np. „+15% łupu, −10% wytrzymałości murów”), a perk z technologii działa obok.
+- Gracz wybiera władcę na starcie sezonu i nie zmienia go do końca sezonu. Kasztelan bez perka jest zawsze dostępny. Lista władców Sezonu 1: do ustalenia.
+- Po sezonie generałowie zostają odblokowani, ale startują od poziomu 1 (poziom i PD wracają do zera).
+
 ## Poczta władcy
 
 - Z panelu władcy otwiera się poczta: jednokierunkowe wiadomości i nagrody od twórców ([[ADR/0025-poczta-wladcy|ADR 0025]], #411). Gracz czyta i odbiera, nie odpisuje. Mały zwój przy portrecie oznacza nowe wiadomości albo nagrody do odebrania.
