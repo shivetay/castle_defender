@@ -142,7 +142,7 @@ func test_requirements_and_age_block_research() -> bool:
 	assert_eq(r.start("G6", 0, e, T0), Research.Result.WRONG_AGE, "G6 w epoce I")
 	assert_eq(r.start("XX", 0, e, T0), Research.Result.UNKNOWN, "nieznany kod")
 	assert_eq(r.start("A2", 0, e, T0), Research.Result.OK, "A2 bez wymagań")
-	assert_eq(r.start("G18", 0, e, T0), Research.Result.BUSY, "jedno badanie naraz")
+	assert_eq(r.check("A2", 0), Research.Result.QUEUED, "A2 już trwa")
 	r.update(T0 + r.duration_ms)
 	assert_eq(r.check("A2", 0), Research.Result.OK, "A2 to doktryna: można badać kolejny poziom")
 	assert_eq(r.check("A43", 0), Research.Result.MISSING_REQUIREMENTS, "Rymarstwo wymaga Garbarstwa")

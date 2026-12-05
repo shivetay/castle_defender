@@ -12,7 +12,9 @@ extends Node2D
 ## Dotknięcie kafelka pokazuje szczegóły: nazwę, stan, efekt, koszt i czas, wymagania, jakie jednostki
 ## i budynki daje (#503), co technologia odblokowuje i z czym łączy się przez towary (TechLinks). Ramki na kafelkach: wymagane czerwone
 ## (zielone, gdy zbadane), odblokowywane złote, powiązane niebieskie. Badaj rozpoczyna badanie,
-## Zamknij wraca do mapy.
+## Zamknij wraca do mapy. Gdy coś się bada, Badaj to „Do kolejki”, a przy czekającej technologii „Anuluj”
+## (zwrot kosztu); przycisk z ceną na lewo od nich kupuje miejsce kolejki badań za złoto (#527, ADR 0102).
+## Czekająca technologia ma kafelek jak w toku, a szczegóły linię z trwającym badaniem i kolejką.
 ## Zbadany kafelek S5 Doktryna (#107, ADR 0047) pokazuje skrót aktywnej doktryny i otwiera okno wyboru:
 ## 3 przyciski z nazwą, efektem i ceną („Darmowy wybór”, „100 zł”) albo czasem do końca blokady zmiany.
 ## Okno otwiera też Wybierz w miejscu Badaj, a zamyka Zamknij albo dotknięcie poza nim.
@@ -24,9 +26,13 @@ extends Node2D
 signal research_requested(code: String)
 ## Wybór doktryny zamku (#107, CastleDoctrine.Doctrine) z okna S5.
 signal doctrine_requested(doctrine: int)
+## Anulowanie czekającego badania (#527) przyciskiem Anuluj w miejscu Badaj.
+signal cancel_requested(code: String)
+## Zakup miejsca kolejki badań za złoto (#527, ADR 0102).
+signal buy_slot_requested
 signal closed
 
-enum Target { NONE = -1, CLOSE = 1, START = 2, TAB = 100, AGE_TAB = 150, TILE = 200, DOCTRINE = 300 }
+enum Target { NONE = -1, CLOSE = 1, START = 2, BUY = 3, TAB = 100, AGE_TAB = 150, TILE = 200, DOCTRINE = 300 }
 ## Stan kafelka technologii (#356), od niego zależy wygląd.
 enum TileState { DONE, ACTIVE, AVAILABLE, LOCKED, PERK_LOCKED }
 
@@ -45,6 +51,8 @@ const LINE_STEP := PixelFont.LINE + 2
 const START_LABEL := "Badaj"
 ## Przycisk startu dla kolejnego poziomu zbadanej doktryny.
 const LEVEL_UP_LABEL := "Ulepsz"
+const QUEUE_LABEL := "Do kolejki"
+const CANCEL_LABEL := "Anuluj"
 const CLOSE_LABEL := "Zamknij"
 ## Napis w podzakładce epoki bez technologii tej gałęzi (np. Specjalne w epoce IV).
 const EMPTY_AGE_LABEL := "Brak technologii tej epoki"
@@ -195,6 +203,12 @@ static func start_rect(view: Vector2, right: float) -> Rect2:
 	return BuildPanel.place_rect(view, right)
 
 
+## Zakup miejsca kolejki badań (#527): na lewo od Badaj, w tym samym rzędzie.
+static func buy_rect(view: Vector2, right: float) -> Rect2:
+	var r := start_rect(view, right)
+	return Rect2(r.position - Vector2(Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP, 0), r.size)
+
+
 ## Zamknij w prawym dolnym rogu panelu szczegółów, jak na ekranie budowy (#673).
 static func close_rect(view: Vector2, right: float) -> Rect2:
 	return BuildPanel.close_rect(view, right)
@@ -211,7 +225,7 @@ static func picker_rects(left: float, right: float) -> Array[Rect2]:
 
 
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, tile_count: int,
-		with_picker: bool = false, player_age: int = 0) -> int:
+		with_picker: bool = false, player_age: int = 0, with_buy: bool = false) -> int:
 	if with_picker:
 		var pick := Hud.hit(picker_rects(left, right), p)
 		if pick >= 0:
@@ -220,6 +234,8 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, tile
 		return Target.CLOSE
 	if start_rect(view, right).has_point(p):
 		return Target.START
+	if with_buy and buy_rect(view, right).has_point(p):
+		return Target.BUY
 	var tab := Hud.hit(tab_rects(left, right), p)
 	if tab >= 0:
 		return Target.TAB + tab
@@ -235,10 +251,12 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, tile
 
 # --- Teksty ------------------------------------------------------------------------------------
 
-## Stan technologii po polsku, np. „zbadana”, „w toku 0:42”, „Epoka II”.
+## Stan technologii po polsku, np. „zbadana”, „w toku 0:42”, „w kolejce 2”, „Epoka II”.
 static func state_text(r: Research, code: String, current_age: int, now: int, grid: BuildGrid = null) -> String:
 	if r.active == code:
 		return "w toku %s" % Hud.format_time(r.remaining_ms(now))
+	if r.queue.has(code):
+		return "w kolejce %d" % (r.queue.find(code) + 1)
 	if r.is_done(code):
 		if TechTree.is_leveled(code):
 			return "poziom %d/%d" % [r.level(code), TechTree.max_level(code, current_age)]
@@ -318,7 +336,7 @@ static func doctrine_base(code: String) -> int:
 
 ## Czy technologię da się jeszcze badać (niezbadana albo doktryna poniżej najwyższego poziomu w epoce).
 static func can_research_more(r: Research, code: String, current_age: int) -> bool:
-	if r.active == code:
+	if r.is_planned(code):
 		return false
 	return not r.is_done(code) or (TechTree.is_leveled(code) and r.level(code) < TechTree.max_level(code, current_age))
 
@@ -367,7 +385,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right,
-			shown_codes(branch).size(), picker, age)
+			shown_codes(branch).size(), picker, age, research != null and research.next_slot_price() >= 0)
 	if touch.pressed:
 		_pressed = t
 		return
@@ -401,8 +419,12 @@ func _activate(t: int) -> void:
 	elif t == Target.START:
 		if can_open_picker():
 			picker = true
+		elif research != null and research.queue.has(selected):
+			cancel_requested.emit(selected)
 		elif not selected.is_empty():
 			research_requested.emit(selected)
+	elif t == Target.BUY:
+		buy_slot_requested.emit()
 	elif t == Target.CLOSE:
 		close()
 
@@ -493,12 +515,39 @@ func _draw() -> void:
 		_draw_details(box)
 	var can_start := not selected.is_empty() and research.check(selected, age, grid) == Research.Result.OK \
 			and economy != null and economy.can_afford(research.cost_of(selected))
-	var label := LEVEL_UP_LABEL if research.is_level_up(selected) else START_LABEL
+	var label := start_label(research, selected)
 	if can_open_picker():
 		label = PICK_LABEL
 		can_start = true
+	elif research.queue.has(selected):
+		can_start = true
 	Hud.paint_button(self, start_rect(view, content_right), label, _pressed == Target.START, not can_start)
+	if research.next_slot_price() >= 0:
+		Hud.paint_button(self, buy_rect(view, content_right), buy_label(research), _pressed == Target.BUY, false)
 	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+
+
+## Napis na przycisku w miejscu Badaj (#527): Anuluj przy czekającej technologii, Do kolejki, gdy coś się bada,
+## Ulepsz przy kolejnym poziomie doktryny, inaczej Badaj.
+static func start_label(r: Research, code: String) -> String:
+	if r.queue.has(code):
+		return CANCEL_LABEL
+	if r.is_busy() and r.active != code:
+		return QUEUE_LABEL
+	return LEVEL_UP_LABEL if r.is_level_up(code) else START_LABEL
+
+
+## Napis na przycisku zakupu miejsca kolejki badań, np. „+100 zł”; pusty, gdy kupiono już wszystkie.
+static func buy_label(r: Research) -> String:
+	var price := r.next_slot_price()
+	return "" if price < 0 else "+%d zł" % price
+
+
+## Linia trwającego badania z kolejką (#527), np. „Trwa: A1 Łucznictwo 0:42; kolejka 1/2: G2”.
+static func queue_text(r: Research, now: int) -> String:
+	var text := "Trwa: %s %s, %s" % [r.active, TechTree.tech_name(r.active), Hud.format_time(r.remaining_ms(now))]
+	return "%s; kolejka %d/%d%s" % [text, r.queue.size(), r.waiting_capacity(),
+			"" if r.queue.is_empty() else ": " + ", ".join(PackedStringArray(r.queue))]
 
 
 ## Kafelek technologii w ramce epoki (#673). Stan widać po kształcie i znaczku, nie tylko po kolorze: zbadana
@@ -511,7 +560,7 @@ func _draw_tile(r: Rect2, code: String, active: bool, frame: Color) -> void:
 	if state == TileState.DONE:
 		draw_rect(r.grow(-2), state_color(state, active))
 	var col := tile_text_color(state, active)
-	if research.active == code:
+	if research.is_planned(code):
 		# kolejny poziom zbadanej doktryny: kafelek zostaje zielony, napis złoty jak w toku
 		col = Palette.THATCH[2]
 	if state == TileState.DONE:
@@ -558,7 +607,7 @@ func _draw_mark(at: Vector2, rows: Array[String], col: Color) -> void:
 static func tile_state(r: Research, code: String, current_age: int, grid: BuildGrid = null) -> TileState:
 	if r.is_done(code):
 		return TileState.DONE
-	if r.active == code:
+	if r.is_planned(code):
 		return TileState.ACTIVE
 	if RulerPerks.is_locked(code, r.done, r.active):
 		return TileState.PERK_LOCKED
@@ -689,8 +738,7 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 				Palette.THATCH[2], ""])
 	var tail: Array = []
 	if r.is_busy() and r.active != code:
-		tail.append([fit_text("Trwa: %s %s, %s" % [r.active, TechTree.tech_name(r.active),
-				Hud.format_time(r.remaining_ms(now))], width), Palette.WOOD[3], ""])
+		tail.append([fit_text(queue_text(r, now), width), Palette.WOOD[3], ""])
 	# efekt dostaje drugą linię tylko wtedy, gdy zostaje miejsce po powiązaniach
 	var fixed := head.size() + links.size() + tail.size() + 1
 	var out: Array = [head[0]]
