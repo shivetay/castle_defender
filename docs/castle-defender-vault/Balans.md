@@ -32,7 +32,7 @@ Koszt rekrutacji = surowce + towary ze zbrojowni. **Nie ma osobnego złota za ż
 | Drużynnik w przeszywanicy | II | 15 Ży | przeszywanica + zbroja sk. + tarcza | 1 | 50 s | zgodne |
 | Strzelec z łukiem refleksyjnym | II | 10 Ży | łuk refl. + 20 strzał | 1 | 35 s | zgodne |
 | Kopijnik | II | 20 Ży | koń + siodło + kopia | 2 | 60 s | zgodne |
-| Taran | II | 60 Dr | 2 mokre skóry | 0 | 90 s | zgodne (jawnie 0 Ży) |
+| Taran | II | 60 Dr | 2 mokre skóry + 1 lina ([[ADR/0096-powroznik-i-lina\|ADR 0096]]) | 0 | 90 s | zgodne (jawnie 0 Ży) |
 | Zwiadowca | II | 15 Ży | koń + siodło | 2 | 40 s | zgodne (S3) |
 
 \*Chłop: tylko epoka I (`ERA_I_ONLY`). Carry łupu: piechota 5, konnica/zwiadowca 10, taran 0, wóz 50.
