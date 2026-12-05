@@ -5,7 +5,7 @@ extends Node2D
 ## (AttackPanel). Gracz wybiera oddział, przyciskami ustawia manewr, start i odwrót, a dotykiem mapy
 ## cel (budynek) i trasę (do 3 punktów na trawie); koniec strzałki (domyślnie donżon) przeciąga
 ## na inny budynek. Plan zapisuje się w grze (SaveGame, wersja 6).
-## Mgła wojny (#28, #355): przy planowaniu cały obszar zamku zakrywa jednolita mgła; odsłonięty przez zwiad fragment
+## Mgła wojny (#28, #355, #828): przy planowaniu cały obszar zamku zakrywają chmury (FogClouds); odsłonięty przez zwiad fragment
 ## zamku (ScoutIntel) pokazuje budynki, oddziały załogi, patrole i pułapki. W bitwie mgła znika.
 ## Ten węzeł rysuje mapę w pikselach świata; logika edycji planu to funkcje statyczne.
 
@@ -31,8 +31,7 @@ const HOLD_DRAG := "Przenieś postój: upuść na trawę"
 const END_HIT := 6
 ## Napis znacznika startu ataku na mapie (#601).
 const START_BADGE := "Start"
-## Mgła (#28, #355): jeden pełny prostokąt na całym obszarze zamku, bez zarysów budynków.
-const FOG: Color = Palette.THATCH[2]
+## Mgła (#28, #355, #828): chmury nad całym obszarem zamku, bez zarysów budynków.
 ## Margines mgły wokół zabudowy, w kratkach (#355).
 const FOG_MARGIN := 1
 
@@ -59,6 +58,9 @@ var drag_end_cell := AttackPlan.NO_TARGET
 var drag_hold_cell := AttackPlan.NO_TARGET
 ## Co odsłonił zwiad (#28); pusty obszar = cały zamek we mgle.
 var intel := ScoutIntel.new()
+## Chmury mgły (#828) liczone raz przy otwarciu planu i ich położenie na mapie w pikselach; null = bez mgły.
+var _fog_tex: ImageTexture
+var _fog_at := Vector2i.ZERO
 
 
 ## Otwiera plan dla zamku `target` i oddziałów `army`. Rozkazy dla brakujących oddziałów to
@@ -70,6 +72,7 @@ func open(target: BotCastle, attack_plan: AttackPlan, army: Array, current_age: 
 		_terrain_age = terrain_age(target)
 		_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(target.grid.terrain, _terrain_age))
 	bot = target
+	_render_fog()
 	states = {}
 	plan = attack_plan
 	squads = army
@@ -456,8 +459,8 @@ func _draw() -> void:
 	draw_texture(_terrain_tex, Vector2.ZERO)
 	if show_plan:
 		# najpierw mgła, na niej odsłonięte budynki: budynek częściowo w obszarze zwiadu widać w całości
-		for r in fog_rects(fog_area(bot.grid), intel.region):
-			draw_rect(Rect2(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL), FOG)
+		if _fog_tex != null:
+			draw_texture(_fog_tex, Vector2(_fog_at))
 		CastleView.draw_buildings(self, bot.grid, textures, states, hidden_ids(bot.grid, intel))
 		_draw_intel()
 	else:
@@ -479,6 +482,15 @@ func _draw() -> void:
 			var r := target_frame(bot.grid, intel, mark)
 			if r.has_area():
 				CastleView.draw_frame(self, Rect2i(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL), Palette.ACCENT)
+
+
+## Chmury mgły (#828) dla celu `bot` i zwiadu `intel`: tekstura raz na otwarcie planu, z seeda zamku.
+func _render_fog() -> void:
+	var rects := fog_rects(fog_area(bot.grid), intel.region)
+	var size := bot.grid.terrain.size
+	var img := FogClouds.render(rects, intel.region, size, bot.seed_value)
+	_fog_tex = ImageTexture.create_from_image(img) if img != null else null
+	_fog_at = FogClouds.bounds(rects, size).position
 
 
 ## Budynki poza fragmentem odsłoniętym przez zwiad (#28): id → true.

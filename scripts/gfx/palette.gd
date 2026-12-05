@@ -216,6 +216,10 @@ const SIDE_ATTACKER: Color = ACCENT
 ## Pułapki na mapie planu (#673): pomarańcz, żeby nie myliły się z czerwonym zablokowanym miejscem.
 const TRAP: Color = UI[6]
 
+## Mgła wojny w planie ataku (#828): jasne, dzienne chmury od cienia pod kłębem (0) do błysku na wierzchu (4).
+## Lekko chłodne i przygaszone, żeby odcinały się od ciemnej trawy, ale nie świeciły jak tekst UI.
+const FOG_CLOUD: Array[Color] = [Color("5e6577"), Color("858c9c"), Color("aab0bc"), Color("cacdd4"), Color("e6e7e4")]
+
 ## Kolory marek na ikonach logowania i społeczności (#657): litera „G” Google (niebieski, czerwony,
 ## żółty, zielony) i „blurple” Discorda. Tylko do BrandIcons, nie do świata gry.
 const BRAND: Array[Color] = [Color("4285f4"), Color("ea4335"), Color("fbbc05"), Color("34a853"), Color("5865f2")]
