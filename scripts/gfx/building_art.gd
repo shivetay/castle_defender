@@ -832,7 +832,7 @@ static func shape_of(kind: int) -> int:
 			return Shape.PLAIN_NS
 		BuildingTypes.Kind.LEATHERWORKER:
 			return Shape.L_WEST
-		BuildingTypes.Kind.POLEARM:
+		BuildingTypes.Kind.POLEARM, BuildingTypes.Kind.ROPEMAKER:
 			return Shape.LONG
 		BuildingTypes.Kind.BOWYER:
 			return Shape.T_FRONT
@@ -1007,6 +1007,16 @@ static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vec
 				rows.append_array(["b444b", "b...b"] as Array[String])
 			rows.append("bb.bb")
 			HouseKit.stamp(img, at, rows)
+		BuildingTypes.Kind.ROPEMAKER:
+			# lina skręcana między dwoma słupkami pod długą szopą (#819), obok zwój gotowej liny; wyżej dwie liny naraz
+			var strands: Array[String] = ["b343434b"]
+			if big:
+				strands.append("b434343b")
+			var rows: Array[String] = ["b......b"]
+			rows.append_array(strands)
+			rows.append("a......a")
+			HouseKit.stamp(img, at, rows)
+			HouseKit.stamp(img, at + Vector2i(9, 0), [".33.", "3443", ".33."] as Array[String])
 		BuildingTypes.Kind.BOWYER:
 			# stojak z łukami, na wyższych poziomach stos drzewc na łuki
 			HouseKit.stamp(img, at, ["aaaaa", "d4.d4", "c4.c4", "c4.c4", "c4.c4", "d4.d4", "aaaaa"] as Array[String])
