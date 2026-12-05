@@ -42,7 +42,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Poczta władcy | do 500 na wiadomość | z panelu admina | jest (#411) |
 | Łup PvP | 5 / 10 / 20 za 1 / 2 / 3 gwiazdki, mnożnik za siłę celu | dzienny limit, np. 100 | jest prosty łup; zasady niżej |
 | Poborca podatkowy | 1 zł na dobę × numer epoki zamku | skrzynia na 7 dób, odbiór ręczny | #372, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni\|ADR 0090]] |
-| Sezon | skrzynia na nowy sezon 90–150 (3 paczki), awans ligi 20–50, cotygodniowa skrzynka | raz na sezon / ligę / tydzień | TYMCZASOWE, [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa\|ADR 0095]]; od Stalowej +1 miejsce w kolejce na 14 dni, od Żelaznej darmowy generał ze sklepu, poza bilansem złota ([[ADR/0098-drabinka-nagrod-lig\|ADR 0098]]) |
+| Sezon | skrzynia na nowy sezon 90–150 (3 paczki), awans ligi 20–50, cotygodniowa skrzynka | raz na sezon / ligę / tydzień | TYMCZASOWE, [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa\|ADR 0095]]; od Stalowej +1 miejsce w kolejce na 14 dni, od Żelaznej darmowy generał ze sklepu, poza bilansem złota ([[ADR/0098-drabinka-nagrod-lig\|ADR 0098]]); cotygodniowa skrzynka za 5 wygranych: 300/300/300 × epoka i 20 zł; awans: Żelazna 20, Stalowa 30, Złota 40, Cesarska 50, tylko powyżej ligi startowej ([[ADR/0099-progi-sezonu\|ADR 0099]]) |
 | Kamienie milowe | np. 25 za poziom Dworu, 200 za przejście epoki | raz | propozycja |
 | Logowanie dzienne | cykl 7 dni, 10–50 dziennie | raz na dobę | propozycja ([[Roadmapa do 1.0]]) |
 | Zadania dzienne i tygodniowe | 3 × 10 dziennie, 50 tygodniowo | dzienne, tygodniowe | propozycja (0.4) |
