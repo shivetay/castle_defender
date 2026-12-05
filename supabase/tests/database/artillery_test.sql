@@ -21,7 +21,7 @@ select is(array[private.unit_class(23), private.unit_class(26)], array[-1, -1], 
 select is(private.unit_res_cost(23), '{40, 0, 0, 0}'::bigint[], 'Balista: 40 drewna');
 select is(private.unit_res_cost(26), '{120, 0, 0, 0}'::bigint[], 'Trebusz: 120 drewna');
 select is(private.unit_goods_cost(23), '{"14": 1}'::jsonb, 'Balista: cięciwa');
-select is(private.unit_goods_cost(24), '{}'::jsonb, 'Perriera bez towarów');
+select is(private.unit_goods_cost(24), '{"37": 2}'::jsonb, 'Perriera: 2 liny (od #819)');
 select is(private.unit_goods_cost(25), '{"23": 10}'::jsonb, 'Mangonela: 10 żelaza');
 select is(private.unit_goods_cost(26), '{"23": 20}'::jsonb, 'Trebusz: 20 żelaza');
 select is(private.unit_goods_cost(38), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
