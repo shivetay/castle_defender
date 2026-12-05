@@ -1357,7 +1357,7 @@ scripts/         logika gry
 scripts/gfx/     rysowanie proceduralne i palety
 scripts/world/   dane świata: teren, siatka budowy, ekonomia, badania, armia
 scripts/battle/  deterministyczna symulacja bitwy (bez renderu)
-scripts/camera/  kamera z gestami (zoom 0,5×/1×/2×/4×)
+scripts/camera/  kamera z gestami (zoom 0,5×/1×/2×)
 scripts/ui/      HUD
 scripts/net/     klient Supabase: konto anonimowe, sesja, tryb offline
 config/          wzór konfiguracji Supabase (właściwy plik poza repo)

@@ -1,7 +1,7 @@
 class_name PanZoomCamera
 extends Camera2D
 ## Kamera widoku zamku: przeciągnięcie jednym palcem przesuwa, szczypanie zmienia zoom
-## (0,5×, 1×, 2×, 4×), kółko myszy działa jak szczypanie. Pozycja jest zawsze w całych pikselach
+## (0,5×, 1×, 2×), kółko myszy działa jak szczypanie. Pozycja jest zawsze w całych pikselach
 ## świata (przy 0,5× w parzystych, żeby piksel ekranu trafiał zawsze w ten sam piksel świata), a kamera
 ## nie wychodzi poza mapę. Krótkie dotknięcie bez ruchu emituje `tapped`.
 ## 0,5× to wyjątek od zasady ostrych pikseli (decyzja właściciela po teście na telefonie): widać
@@ -11,7 +11,7 @@ extends Camera2D
 signal tapped(world_pos: Vector2)
 
 ## Poziomy zoomu w procentach (50 = 0,5×).
-const ZOOMS: Array[int] = [50, 100, 200, 400]
+const ZOOMS: Array[int] = [50, 100, 200]
 ## Ruch palca (w pikselach logicznych), po którym dotknięcie staje się przeciąganiem.
 const TAP_SLOP := 4.0
 ## Zmiana odległości palców, po której zoom przeskakuje o jeden poziom.
