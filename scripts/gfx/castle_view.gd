@@ -34,6 +34,7 @@ static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTe
 		var tex := textures.draw_building(kind, display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
 				grid.wall_mask(id), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id))
 		ci.draw_texture(tex, Vector2(draw_origin(grid, id)))
+		draw_eaves(ci, grid, textures, id, states, hidden)
 
 
 ## Poziom, z którym budynek `id` się rysuje. Tablica (#707, ADR 0085) stoi zawsze na poziomie 1, ale wygląda jak
@@ -76,6 +77,33 @@ static func draw_wall_stubs(ci: CanvasItem, grid: BuildGrid, textures: BuildingT
 		var kind := grid.kinds[wall]
 		var tex := textures.draw_building(kind, grid.levels[wall], int(states.get(wall, BuildingTypes.State.INTACT)), stub.z)
 		ci.draw_texture(tex, Vector2(texture_origin(c, kind)))
+
+
+## Okap przybudówki (#830): na każdej kratce boku przy wale albo palisadzie dach dochodzi do lica muru,
+## bez pasa trawy. Przy ukrytym murze okapu nie ma, bo zdradzałby jego grubość (#28).
+static func draw_eaves(ci: CanvasItem, grid: BuildGrid, textures: BuildingTextures, id: int,
+		states: Dictionary = {}, hidden: Dictionary = {}) -> void:
+	var lean := lean_of(grid, id)
+	if lean == BuildingArt.Lean.NONE:
+		return
+	var dir := BuildingArt.lean_dir(lean)
+	var r := grid.buildings[id]
+	var kind := grid.kinds[id]
+	var level := display_level(grid, id)
+	var state := int(states.get(id, BuildingTypes.State.INTACT))
+	var cells := grid.cells_of(id)
+	var size := BuildingArt.image_size(kind, false, cells)
+	var count := r.size.x if dir.y != 0 else r.size.y
+	for index in count:
+		var edge := Vector2i(r.position.x + index, r.position.y if dir.y < 0 else r.end.y - 1) if dir.y != 0 \
+				else Vector2i(r.position.x if dir.x < 0 else r.end.x - 1, r.position.y + index)
+		var wall := grid.building_at(edge + dir)
+		if wall == 0 or hidden.has(wall) or not BuildingTypes.is_wall(grid.kinds[wall]):
+			continue
+		var tex := textures.eave(kind, level, state, lean, cells, grid.kinds[wall], grid.levels[wall],
+				int(states.get(wall, BuildingTypes.State.INTACT)), grid.wall_mask(wall), index)
+		if tex != null:
+			ci.draw_texture(tex, Vector2(draw_origin(grid, id) + BuildingArt.eave_origin(size, lean, index)))
 
 
 static func dir_of(bit: int) -> Vector2i:
