@@ -32,6 +32,8 @@ extends RefCounted
 ## na razie bez efektów (Baszta artyleryjska #614, Mur obniżony #613, Barbakan #615).
 ## Konnica na machiny (#692, ADR 0087): A64 Łowcy machin (manewr) i O30 Wycieczki na machiny (zadanie obrony), epoka II.
 ## O4 Częstokół (#390, ADR 0092, epoka II, wymaga O3) stawia Częstokół, który rani i spowalnia konnicę atakującego.
+## Pozostałe technologie epoki IV (#609): G12 Kopalnie (+25% kamienia, wymaga G4, zwykła technologia, nie doktryna)
+## i S8 Sieć szpiegów (wymaga S5; efekt, darmowy sabotaż na dzień, wejdzie z sabotażem w #44).
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -122,6 +124,7 @@ const TECHS: Array = [
 	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Węglarz: węgiel drzewny z drewna (#462)"],
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
+	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "perk władcy: +10% produkcji, wyklucza inne perki"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "perk władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "perk władcy: Budowniczy i +10% złota z botów i fal PvE"],
@@ -137,6 +140,7 @@ const TECHS: Array = [
 	["S3", "Dom zwiadowców", Branch.SPECIAL, 1, false, ["S1"], "Chata tropicieli staje się Domem zwiadowców, jednostka Zwiadowca, zwiad +10% zasięgu i szansy"],
 	["S5", "Doktryna", Branch.SPECIAL, 2, false, ["S3"], "doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka"],
 	["S14", "Kancelaria władcy", Branch.SPECIAL, 2, false, ["S5"], "pozwala zamienić perk władcy na silniejszy: A63 albo O29"],
+	["S8", "Sieć szpiegów", Branch.SPECIAL, 3, false, ["S5"], "1 darmowy sabotaż na dzień bez reklamy (efekt wkrótce)"],
 ]
 
 ## Doktryny: technologie, których cały efekt to premia liczbowa (procent ataku, zasięgu, produkcji albo
@@ -161,6 +165,7 @@ const COST_FACTOR := {"S14": 3}
 const PRODUCTION_BONUS := {
 	"G1": [EconomyConfig.Res.WOOD, 20],
 	"G2": [EconomyConfig.Res.FOOD, 15],
+	"G12": [EconomyConfig.Res.STONE, 25],
 }
 
 ## Ranni po bitwie (#108, ADR 0058): kod → procent poległych, którzy wracają do swojego oddziału (zaokrąglony

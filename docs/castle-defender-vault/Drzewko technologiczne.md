@@ -134,7 +134,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G8 | Trójpolówka | III | +25% żywności | G5 |
 | G9 | Cechy rzemieślnicze | III | budowa −10% czasu | G7 |
 | G10 | Saletra | IV | budynek Prochownia: proch z węgla drzewnego i kamienia (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | A12 |
-| G11 | Spichlerz chroniony | IV | +15% surowców chronionych przed łupem | G8 |
+| G11 | Spichlerz chroniony | IV | +15 pkt proc. surowców chronionych przed łupem PvP: magazyn chroni 65% zamiast 50% (ustalenie #609, wejdzie po #606) | G8 |
 | G18 | Łowiectwo | I | budynek Chata myśliwego (myśliwy): skóry, kość, ścięgna, pióra, trochę żywności | — |
 | G19 | Garbarstwo | I | budynek Garbarnia (wyprawiona skóra) | G18 |
 | G20 | Uprawa lnu | I | budynek Pole lnu: len na cięciwy i przeszywanice | G2 |
@@ -143,7 +143,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G28 | Podatki | I | budynek Poborca podatkowy: 1 zł na dobę × numer epoki zamku, odbiór ze skrzyni (#372, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni\|ADR 0090]]) | — |
 | G22 | Węglarstwo | III | budynek Węglarz: węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni | G1 |
 | G23 | Górnictwo rudy | III | budynek Kopalnia rudy, surowiec żelazo | G4, G22 |
-| G12 | Kopalnie | IV | +25% kamienia | G4 |
+| G12 | Kopalnie | IV | +25% kamienia, zwykła technologia bez poziomów (#609) | G4 |
 | G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza | G10, G23 |
 | G14 | Manufaktury | V | budowa −15% czasu | G9 |
 | G15 | Bank i weksle | V | +20% złota, łup wroga z Twojego zamku −10% | G7 |
@@ -211,7 +211,7 @@ Technologia spoza notatki ([[ADR/0007-strefa-obrony-z-dworu-i-technologii|ADR 00
 | S5 | Doktryna | III | wybór 1 z 3 doktryn (poniżej), zmiana za opłatą | S3 |
 | S6 | Fałszywe stanowiska | III | budynek Fałszywe stanowiska (atrapy) | S4 |
 | S7 | Gołębie pocztowe | IV | budynek Gołębnik, drugi zwiad przed atakiem | S3 |
-| S8 | Sieć szpiegów | IV | 1 darmowy sabotaż dziennie (bez reklamy) | S5 |
+| S8 | Sieć szpiegów | IV | 1 darmowy sabotaż dziennie (bez reklamy); w drzewku od #609, efekt z sabotażem w #44 | S5 |
 | S9 | Kartografia wojskowa | V | budynek Biuro kartografów | S7 |
 | S10 | Szyfr | V | zwiad wroga nie widzi Twoich zadań obrony | S6 |
 | S11 | Kontrwywiad | VI | budynek Kontrwywiad sztabu | S10 |
