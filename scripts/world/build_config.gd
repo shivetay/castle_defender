@@ -70,7 +70,7 @@ const BASE_COST := {
 	K.TAX_COLLECTOR: [100, 20, 40, 0],
 	## Częstokół (#390, ADR 0092): koszt jak Palisada, TYMCZASOWY; płaci się od poziomu 6, czyli II.1 = 170/0/85.
 	K.STAKES: [20, 0, 10, 0],
-	## Powroźnik (#819, ADR 0096): koszt jak Cięciwiarz, TYMCZASOWY; płaci się od poziomu 6, czyli II.1 = 680/0/170.
+	## Powroźnik (#819, ADR 0101): koszt jak Cięciwiarz, TYMCZASOWY; płaci się od poziomu 6, czyli II.1 = 680/0/170.
 	K.ROPEMAKER: [80, 0, 20, 0],
 }
 ## Czas poziomu 1 w sekundach.

@@ -1,4 +1,4 @@
-# ADR 0096: Powroźnik i lina, pierwszy towar epoki II
+# ADR 0101: Powroźnik i lina, pierwszy towar epoki II
 
 - **Status:** przyjęty
 - **Data:** 2026-12-05

@@ -60,7 +60,7 @@ const UNITS: Array = [
 			{G.REFLEX_BOW: 1, G.ARROW: 20}],
 	["Kopijnik", C.FAST, 1, 140, 22, 1, 5, "A22", K.STABLE, {R.FOOD: 20},
 			{G.HORSE: 1, G.SADDLE: 1, G.LANCE: 1}],
-	# Taran od #819 (ADR 0096) płaci też linę od Powroźnika. TYMCZASOWE.
+	# Taran od #819 (ADR 0101) płaci też linę od Powroźnika. TYMCZASOWE.
 	["Taran", ENGINEERING, 1, 300, 40, 1, 1, "A6", K.SIEGE_WORKSHOP, {R.WOOD: 60}, {G.WET_HIDE: 2, G.ROPE: 1}],
 	["Kopacz", ENGINEERING, 0, 40, 2, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {}],
 	# Jednostka poziomu 0 (po teście na telefonie): bez technologii i bez towarów, tylko w epoce I.
@@ -96,7 +96,7 @@ const UNITS: Array = [
 	# Artyleria epok I–III (#105 PR (b), ADR 0046): statystyki z notatki Jednostki, koszty TYMCZASOWE. Żelazo to towar
 	# (GoodsConfig.Good.IRON), więc Mangonela i Trebusz zużywają je ze zbrojowni. Cele i przeładowanie: BattleConfig.
 	["Balista", ENGINEERING, 0, 60, 18, 8, 1, "A35", K.SIEGE_WORKSHOP, {R.WOOD: 40}, {G.BOWSTRING: 1}],
-	# Perriera od #819 (ADR 0096) płaci 2 liny od Powroźnika (machina naciągowa ciągnięta linami). TYMCZASOWE.
+	# Perriera od #819 (ADR 0101) płaci 2 liny od Powroźnika (machina naciągowa ciągnięta linami). TYMCZASOWE.
 	["Perriera", ENGINEERING, 1, 80, 22, 8, 1, "A36", K.SIEGE_WORKSHOP, {R.WOOD: 60}, {G.ROPE: 2}],
 	["Mangonela", ENGINEERING, 2, 100, 30, 9, 1, "A9", K.SIEGE_WORKSHOP, {R.WOOD: 80}, {G.IRON: 10}],
 	["Trebusz", ENGINEERING, 2, 150, 80, 12, 1, "A9", K.SIEGE_WORKSHOP, {R.WOOD: 120}, {G.IRON: 20}],

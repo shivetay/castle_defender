@@ -1,4 +1,4 @@
--- #819: Powroźnik, pierwszy wytwórca epoki II: lina z lnu dla Taranu i Perriery (ADR 0096).
+-- #819: Powroźnik, pierwszy wytwórca epoki II: lina z lnu dla Taranu i Perriery (ADR 0101).
 --
 -- Powroźnik (ROPEMAKER = 49, G29 Powroźnictwo) robi z 3 lnu (FLAX = 5) jedną linę (ROPE = 37, GoodsConfig.Good), 8–15 na
 -- godzinę na II.1–II.5, bez surowców i bez złota (ADR 0033). Stawia się od razu na poziomie 6 („poziom 1/5, epoka II”,

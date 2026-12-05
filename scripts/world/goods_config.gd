@@ -11,7 +11,7 @@ extends RefCounted
 ## (IV.1, #621) Kuźnia robi też topory żelazne i piki, Płatnerz napierśniki, a Strzałmistrz kule. Prochownia (#616)
 ## robi proch z węgla drzewnego i kamienia. Od poziomu 16 Kuźnia robi też puklerze żelazne (#534), którymi Puklerznik
 ## płaci w zamku epoki IV zamiast drewnianej Tarczy (UnitTypes.AGE_GOODS_COST).
-## Powroźnik (#819, ADR 0096), pierwszy wytwórca epoki II, robi z lnu linę dla Taranu i Perriery.
+## Powroźnik (#819, ADR 0101), pierwszy wytwórca epoki II, robi z lnu linę dla Taranu i Perriery.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -148,7 +148,7 @@ const RECIPES: Array = [
 	## Puklerz żelazny (#534): Kuźnia od poziomu 16 (IV.1) z 2 żelaza i drewna, 13–17 na godzinę na IV.1–IV.5 jak topór
 	## i pika. Z mieczem to 3 żelaza na Puklerznika w epoce IV. Na końcu, więc żelazo bierze ostatni. TYMCZASOWE.
 	["forge", 16, 1, {R.WOOD: 1}, {G.IRON: 2}, {G.IRON_BUCKLER: 1}, {}],
-	## Powroźnik (#819, ADR 0096, epoka II): lina z 3 lnu od pierwszego poziomu (6), 8–15 na godzinę na II.1–II.5. Zjada
+	## Powroźnik (#819, ADR 0101, epoka II): lina z 3 lnu od pierwszego poziomu (6), 8–15 na godzinę na II.1–II.5. Zjada
 	## 24–45 lnu na godzinę (Pole lnu daje 76–135). Bez złota (ADR 0033). TYMCZASOWE.
 	["ropemaker", 1, 2, {}, {G.FLAX: 3}, {G.ROPE: 1}, {}],
 ]

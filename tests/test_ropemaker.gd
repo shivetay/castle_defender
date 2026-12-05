@@ -1,5 +1,5 @@
 extends TestCase
-## Powroźnik (#819, ADR 0096): pierwszy wytwórca epoki II, po G29 Powroźnictwo (wymaga G20 Uprawa lnu). Robi linę
+## Powroźnik (#819, ADR 0101): pierwszy wytwórca epoki II, po G29 Powroźnictwo (wymaga G20 Uprawa lnu). Robi linę
 ## z 3 lnu; bez lnu stoi. Lina leży w zbrojowni, a zużywają ją Taran (1) i Perriera (2). Budynek stawia się od razu
 ## na poziomie 1 epoki II (narastająco 6). Serwer zna te same liczby (migracja `*_ropemaker.sql`).
 

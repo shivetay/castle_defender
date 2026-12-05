@@ -86,7 +86,7 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"A64": ["A7"], "O30": ["O1"],
 		# pozostałe technologie epoki IV (#609): Kopalnie i Sieć szpiegów
 		"G12": ["G4"], "S8": ["S5"],
-		# Powroźnictwo (#819, ADR 0096): Powroźnik
+		# Powroźnictwo (#819, ADR 0101): Powroźnik
 		"G29": ["G20"],
 	}
 	for code in TechTree.codes():

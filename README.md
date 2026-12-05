@@ -331,7 +331,7 @@ w sekcji „Następny etap”.
   do II.5 (`BuildConfig.LAST_LEVEL`). W bitwie przechodnia jak Fosa sucha i nie do zburzenia: konnica atakującego
   traci na niej 6/8/10/12/14 HP/s i idzie 2× wolniej (z kolczatkami 4×), piechoty i obrońcy nie rusza. Rysunki
   w `scripts/gfx/age_ii_building_art.gd`. Migracja `stakes` (wgrana 04.12.2026) uczy serwer rodzaju 48 i O4.
-- **Powroźnik i lina** (#819, ADR 0096, liczby tymczasowe): pierwszy wytwórca epoki II (zakładka Wytwórcy, 2×2, za
+- **Powroźnik i lina** (#819, ADR 0101, liczby tymczasowe): pierwszy wytwórca epoki II (zakładka Wytwórcy, 2×2, za
   Cięciwiarzem) po G29 Powroźnictwo (Gospodarka, epoka II, wymaga G20), stawiany od razu na II.1 (680 Dr, 170 Ży,
   czas jak Cięciwiarz). Robi linę z 3 lnu z Pola lnu, 8–15 na godzinę na II.1–II.5, bez surowców i złota. Linę
   zużywa przy szkoleniu Taran (1, obok 2 mokrych skór) i Perriera (2). Rysunek to długa szopa z liną między słupkami

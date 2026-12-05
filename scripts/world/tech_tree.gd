@@ -25,7 +25,7 @@ extends RefCounted
 ## A54 Ogniomistrza (#625, ADR 0077), a Strzelec konny wejdzie w #624. G10 Saletra (epoka IV, wymaga A12) stawia
 ## Prochownię (#616, ADR 0077).
 ## G28 Podatki (#372, ADR 0090, epoka I, bez wymagań) stawia Poborcę podatkowego.
-## G29 Powroźnictwo (#819, ADR 0096, epoka II, wymaga G20) stawia Powroźnika: lina dla Taranu i Perriery.
+## G29 Powroźnictwo (#819, ADR 0101, epoka II, wymaga G20) stawia Powroźnika: lina dla Taranu i Perriery.
 ## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
 ## przeciw kamieniowi, BattleConfig.A14_STONE_PERCENT).
 ## A25 Tabor wozowy (#627, ADR 0080): Wóz bojowy z Kuźni i Osłona wozem (AttackPlan.COVER_WAGON_TECH).

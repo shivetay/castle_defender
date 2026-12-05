@@ -141,7 +141,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G21 | Rybołówstwo | I | budynek Rybak przy rzece: +żywność | — |
 | G24 | Smolarstwo | I | budynek Smolarnia (smoła) | G1 |
 | G28 | Podatki | I | budynek Poborca podatkowy: 1 zł na dobę × numer epoki zamku, odbiór ze skrzyni (#372, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni\|ADR 0090]]) | — |
-| G29 | Powroźnictwo | II | budynek Powroźnik: lina z lnu dla Taranu i Perriery (#819, [[ADR/0096-powroznik-i-lina\|ADR 0096]]) | G20 |
+| G29 | Powroźnictwo | II | budynek Powroźnik: lina z lnu dla Taranu i Perriery (#819, [[ADR/0101-powroznik-i-lina\|ADR 0101]]) | G20 |
 | G22 | Węglarstwo | III | budynek Węglarz: węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni | G1 |
 | G23 | Górnictwo rudy | III | budynek Kopalnia rudy, surowiec żelazo | G4, G22 |
 | G12 | Kopalnie | IV | +25% kamienia, zwykła technologia bez poziomów (#609) | G4 |

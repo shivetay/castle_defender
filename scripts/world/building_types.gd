@@ -72,7 +72,7 @@ enum Kind {
 	## Częstokół (#390, O4, ADR 0092): kratka 1×1 epoki II z wbitych ukośnie pali, od poziomu 6 do 10. Przechodni jak
 	## Fosa sucha i nie do zburzenia; rani i spowalnia tylko konnicę atakującego (Battle).
 	STAKES,
-	## Powroźnik (#819, G29, ADR 0096): lina z lnu dla Taranu i Perriery; pierwszy wytwórca epoki II, od poziomu 6.
+	## Powroźnik (#819, G29, ADR 0101): lina z lnu dla Taranu i Perriery; pierwszy wytwórca epoki II, od poziomu 6.
 	ROPEMAKER,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.

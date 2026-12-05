@@ -49,7 +49,7 @@ Pogrubione = nowa jednostka. Statystyki nowych jednostek są w [[Jednostki]].
 | Ogniomistrz | IV | proch, smoła | Prochownia, Smolarnia |
 | Strzelec wyborowy | V | gwintówka (żelazo), proch | Rusznikarnia, Prochownia |
 | Dobosz | VI | bęben (skóra + drewno) | Rymarz |
-| Taran (inżynieria) | II | drewno, mokre skóry na dach (chronią przed ogniem), lina | Wytwórca zbroi skórzanych, Powroźnik ([[ADR/0096-powroznik-i-lina\|ADR 0096]]) |
+| Taran (inżynieria) | II | drewno, mokre skóry na dach (chronią przed ogniem), lina | Wytwórca zbroi skórzanych, Powroźnik ([[ADR/0101-powroznik-i-lina\|ADR 0101]]) |
 
 ## Budynki według klas
 
@@ -72,7 +72,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Wytwórca zbroi skórzanych | I | zbroje skórzane, przeszywanice, tarcze obite skórą, mokre skóry na Taran | skóra + drewno | ciężkie I–II (Tarczownik, Drużynnik), Pawężnik, Taran |
 | Drzewcarz | I | włócznie, oszczepy, kopie, topory z kamiennymi głowicami | drewno + kamień | lekkie I–II (Wojownik z toporem, Oszczepnik, Włócznik), Kopijnik |
 | Cięciwiarz | I | cięciwy | ścięgna z Chaty myśliwego albo len z Pola lnu | Łukmistrz, od III Warsztat kuszniczy |
-| Powroźnik | II | lina (#819, [[ADR/0096-powroznik-i-lina\|ADR 0096]]) | 3 lnu z Pola lnu → 1 lina | Taran (1), Perriera (2) |
+| Powroźnik | II | lina (#819, [[ADR/0101-powroznik-i-lina\|ADR 0101]]) | 3 lnu z Pola lnu → 1 lina | Taran (1), Perriera (2) |
 | Łukmistrz (wytwórca łuków) | I | łuki; od poz. 3 łuki refleksyjne | drewno + cięciwa (+ skóra od poz. 3) | Łucznik, Strzelec z łukiem refleksyjnym |
 | Strzałmistrz (wytwórca strzał) | I | strzały z grotami z kości i krzemienia i lotkami z piór; od III żelazne groty i bełty (od poziomu 11, #465); od IV kule (od poziomu 16, #621) | drewno + kość/kamień; od III żelazo | strzelcy; zapas strzał dla wież w obronie |
 | Rymarz | I | siodła, uprząż, bębny | skóra + drewno | wszyscy z klasy szybkiej, Zwiadowca, Dobosz |
