@@ -436,7 +436,9 @@ func test_server_budget_constants_match_game() -> bool:
 	assert_true(sql.contains("v_pvp_spent + %d > v_pvp_gold" % Generals.LEVEL_GOLD[3]), "awans na 3 za złoto z PvP")
 	assert_true(sql.contains("v_pvp_xp_cap < %d" % Generals.LEVEL_XP[3]), "awans na 3 za PD z PvP")
 	assert_true(sql.contains("private.json_int(e -> 'xp', 0, %d)" % Generals.XP_MAX), "górna granica PD")
-	assert_true(sql.contains("private.json_int(e -> 'perk', 0, %d)" % (Generals.PERK_NAMES.size() - 1)), "perki")
+	# zakres perka bierze z katalogu (#596), a katalog pilnuje test_generals_catalog_matches_server
+	assert_true(_latest_migration_with("function private.checked_generals").contains(
+			"private.json_int(e -> 'perk', 0, private.general_perk_max())"), "perki z katalogu")
 	return true
 
 
