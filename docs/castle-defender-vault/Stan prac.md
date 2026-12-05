@@ -96,6 +96,13 @@ kamieniami milowymi.
   1×1 po O4, od II.1 do II.5. Konnica atakującego traci na nim 6–14 HP/s i idzie 2× wolniej. Migracja `stakes`
   + pgTAP; wgrana 04.12.2026 za zgodą właścicielki; przy wydaniu nowy `sim_version`.
 
+### 05.12.2026 — Kopalnie i Sieć szpiegów
+
+- **G12 Kopalnie i S8 Sieć szpiegów** (#609, gałąź `feat/technologie-epoki-iv-kopalnie-siec-szpiegow`): G12 daje
+  +25% kamienia (zwykła technologia, bez poziomów), S8 jest w drzewku, a jej efekt wejdzie z sabotażem w #44.
+  G11 (+15 pkt ochrony łupu) i U8 czekają na G8 i U5 z #606. Migracja `mines_spy_network` + pgTAP; wgranie przed
+  wydaniem, za zgodą właścicielki.
+
 Starsza chronologia (12–23.11): etapy 1–11 jak w historii git / CHANGELOG — nie powtarzana tu w całości.
 Wcześniej: backend PvP, zwiad, epoka II (mechanika #261), utrzymanie Ży (#247), generałowie (#273).
 

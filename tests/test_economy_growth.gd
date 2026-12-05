@@ -12,6 +12,8 @@ const UNITS_MIGRATION := "res://supabase/migrations/20261208120000_knight.sql"
 const MILL_MIGRATION := "res://supabase/migrations/20261204230000_iron_buckler.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #390 z Częstokołem).
 const BUILD_MIGRATION := "res://supabase/migrations/20261208100000_stakes.sql"
+## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia).
+const BONUS_MIGRATION := "res://supabase/migrations/20261209100000_mines_spy_network.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 const R := EconomyConfig.Res
@@ -108,8 +110,9 @@ func test_production_matches_game() -> bool:
 	assert_true(balance.contains("PRODUCTION = " + prod), "budynki w komentarzu")
 	assert_true(balance.contains("'" + prod + "'::jsonb"), "budynki w funkcji")
 	var bonus := _production_bonus()
-	assert_true(sql.contains("PRODUCTION_BONUS = " + bonus), "premie technologii w komentarzu")
-	assert_true(sql.contains("'" + bonus + "'::jsonb"), "premie technologii w funkcji")
+	var bonus_sql := FileAccess.get_file_as_string(BONUS_MIGRATION)
+	assert_true(bonus_sql.contains("PRODUCTION_BONUS = " + bonus), "premie technologii w komentarzu")
+	assert_true(bonus_sql.contains("'" + bonus + "'::jsonb"), "premie technologii w funkcji")
 	assert_true(sql.contains("THRIFTY = %d" % RulerPerks.Perk.THRIFTY), "perk Gospodarny w komentarzu")
 	assert_true(sql.contains("castle_ruler_perk(p_new) = %d then %d" % [RulerPerks.Perk.THRIFTY,
 			RulerPerks.THRIFTY_PRODUCTION_BONUS]), "perk Gospodarny w funkcji")
@@ -139,7 +142,7 @@ func test_production_formula_matches_rates() -> bool:
 			g.kinds[1] = kind
 			g.levels[1] = level
 			var r := Research.new()
-			r.done = {"G1": true, "G2": true}
+			r.done = {"G1": true, "G2": true, "G12": true}
 			g.ruler_perk = RulerPerks.Perk.THRIFTY
 			var game := Economy.rates(g, r)
 			var e: Array = EconomyConfig.BUILDING_PRODUCTION[kind]

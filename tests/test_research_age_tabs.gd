@@ -51,7 +51,8 @@ func test_codes_in() -> bool:
 	assert_eq(four, ["A24", "A52", "A53", "A54", "A55", "A13", "A14", "A25"] as Array[String], "Atak w podzakładce IV")
 	assert_true(ResearchPanel.codes_in(TechTree.Branch.ATTACK, 0, 3).has("A60"), "perk Zdobywca w podzakładce I")
 	assert_true(not ResearchPanel.codes_in(TechTree.Branch.ATTACK, 2, 3).has("A1"), "A1 nie w podzakładce III")
-	assert_true(ResearchPanel.codes_in(TechTree.Branch.SPECIAL, 3, 3).is_empty(), "Specjalne nie mają jeszcze epoki IV")
+	assert_true(ResearchPanel.codes_in(TechTree.Branch.UTILITY, 3, 3).is_empty(), "Użyteczne nie mają jeszcze epoki IV")
+	assert_eq(ResearchPanel.codes_in(TechTree.Branch.SPECIAL, 3, 3), ["S8"] as Array[String], "Specjalne w podzakładce IV (#609)")
 	return true
 
 
@@ -79,9 +80,9 @@ func test_panel_switches_ages() -> bool:
 	p._activate(ResearchPanel.Target.AGE_TAB + 2)
 	assert_eq(p.age_tab, 2, "podzakładka III")
 	assert_eq(TechTree.age(p.selected), 2, "zaznaczona technologia epoki III")
-	p._activate(ResearchPanel.Target.TAB + TechTree.Branch.SPECIAL)
+	p._activate(ResearchPanel.Target.TAB + TechTree.Branch.UTILITY)
 	p._activate(ResearchPanel.Target.AGE_TAB + 3)
-	assert_true(p.shown_codes(p.branch).is_empty(), "Specjalne bez epoki IV")
+	assert_true(p.shown_codes(p.branch).is_empty(), "Użyteczne bez epoki IV")
 	assert_eq(p.selected, "", "w pustej podzakładce nic nie jest zaznaczone")
 	assert_true(p.links_of(p.selected, true).is_empty() and p.links_of(p.selected, false).is_empty(),
 			"bez zaznaczenia zakładki nie mają znaczników powiązań")
