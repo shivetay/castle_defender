@@ -132,7 +132,7 @@ func test_save_round_trip_and_bad_entries() -> bool:
 	assert_eq(back.load_data(JSON.parse_string(JSON.stringify(gs.save_data())) as Dictionary), 0, "nic nie pominięto")
 	assert_eq(back.save_data(), gs.save_data(), "ten sam stan po JSON")
 	assert_eq(back.attack_kind, G.HUNTSMAN, "generał ataku")
-	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": 9}, "x",
+	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": 13}, "x",
 			{"kind": 2, "level": 2, "perk": 1}], "attack": 1}
 	assert_eq(back.load_data(raw), 3, "powtórzony, nieznany i zły wpis pominięte")
 	assert_eq(back.get_general(G.CHIEF).level, Generals.MAX_LEVEL, "poziom przycięty do MVP")
@@ -409,7 +409,7 @@ func test_launch_request_has_general_only_when_chosen() -> bool:
 	plan.add(1, AttackPlan.Manoeuvre.FRONTAL)
 	assert_true(not AttackLaunch.request("x", plan).has("general"), "bez generała bez klucza (stary serwer)")
 	assert_eq(AttackLaunch.request("x", plan, G.HUNTSMAN)["general"], G.HUNTSMAN, "rodzaj generała")
-	assert_true(not AttackLaunch.request("x", plan, 9).has("general"), "nieznany rodzaj nie idzie")
+	assert_true(not AttackLaunch.request("x", plan, Generals.count()).has("general"), "nieznany rodzaj nie idzie")
 	assert_true(Generals.general_from({"kind": 1.0, "level": 2.5}) != null, "liczby z JSON")
 	assert_eq(Generals.general_from({"kind": 1.0, "level": 2.5}).level, 1, "ułamek poziomu: poziom 1 jak na serwerze")
 	assert_eq(Generals.general_from(null), null, "null: bez generała")
@@ -436,7 +436,9 @@ func test_server_budget_constants_match_game() -> bool:
 	assert_true(sql.contains("v_pvp_spent + %d > v_pvp_gold" % Generals.LEVEL_GOLD[3]), "awans na 3 za złoto z PvP")
 	assert_true(sql.contains("v_pvp_xp_cap < %d" % Generals.LEVEL_XP[3]), "awans na 3 za PD z PvP")
 	assert_true(sql.contains("private.json_int(e -> 'xp', 0, %d)" % Generals.XP_MAX), "górna granica PD")
-	assert_true(sql.contains("private.json_int(e -> 'perk', 0, %d)" % (Generals.PERK_NAMES.size() - 1)), "perki")
+	# zakres perka bierze z katalogu (#596), a katalog pilnuje test_generals_catalog_matches_server
+	assert_true(_latest_migration_with("function private.checked_generals").contains(
+			"private.json_int(e -> 'perk', 0, private.general_perk_max())"), "perki z katalogu")
 	return true
 
 

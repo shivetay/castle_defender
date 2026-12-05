@@ -23,10 +23,11 @@ extends RefCounted
 ## dowodzi; przywrócenie na wolne miejsce kosztuje RESTORE_GOLD. Wydatki zwolnionych i przywrócenia liczy
 ## serwer z różnicy zapisów (migracja `generals_reserve`).
 
-enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MOTTE_WARDEN, MERCENARY_KNIGHT }
-## Perki dodatkowe z puli epok I–II (poziom 3). Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
+enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MOTTE_WARDEN, MERCENARY_KNIGHT,
+		SIEGE_MASTER, CASTELLAN, CROSSBOW_MASTER, COMMANDER }
+## Perki dodatkowe z puli epok I–III (poziom 3, #790: Natchniony i Mistrz pułapek z epoki III). Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
-enum Perk { NONE = -1, FAST_MARCH, CAREFUL }
+enum Perk { NONE = -1, FAST_MARCH, CAREFUL, INSPIRED, TRAP_MASTER }
 enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, PERK_SET, PERK_LOCKED, NO_MANOR,
 	NO_PVP_GOLD, SHOP_ONLY, NOT_RESERVED }
 
@@ -37,31 +38,37 @@ const R := EconomyConfig.Res
 enum Spec { ATTACK, DEFENSE, SCOUT, MORALE }
 
 const NAMES: Array[String] = ["Wódz drużyny", "Łowczy", "Budowniczy kopców", "Wieszcz", "Mistrz konnicy",
-		"Mistrz taranów", "Strażnik motte", "Rycerz najemny"]
+		"Mistrz taranów", "Strażnik motte", "Rycerz najemny", "Mistrz oblężniczy", "Kasztelan", "Mistrz kuszników",
+		"Komtur"]
 ## Stałe, neutralne imiona (#595, ADR 0055), bez narodowości. Gracz ich nie zmienia, a w zapisie zostaje
 ## tylko rodzaj, więc imię nie trafia na serwer.
-const GIVEN_NAMES: Array[String] = ["Aren", "Borr", "Cael", "Dain", "Evar", "Fenn", "Garr", "Hale"]
+const GIVEN_NAMES: Array[String] = ["Aren", "Borr", "Cael", "Dain", "Evar", "Fenn", "Garr", "Hale", "Iven", "Joren",
+		"Kael", "Lorn"]
 ## Krótkie nazwy na przyciskach (do ok. 60 px).
 const SHORT_NAMES: Array[String] = ["Wódz", "Łowczy", "Budown.", "Wieszcz", "M. konn.", "M. tar.", "Strażnik",
-		"Rycerz"]
+		"Rycerz", "M. obl.", "Kasztel.", "M. kusz.", "Komtur"]
 ## Specjalizacje rodzajów (Spec), pierwsza jest główna (tło portretu). Łowczy dostanie zwiad z bonusem (#768).
 const SPECS: Array[Array] = [[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.MORALE], [Spec.ATTACK],
-		[Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK]]
+		[Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE],
+		[Spec.ATTACK]]
 const SPEC_NAMES: Array[String] = ["atak", "obrona", "zwiad", "morale"]
 ## Perk główny (poziom 1).
 const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrzydlenie 20% szybciej",
 		"Wał, palisada, kopiec +15% wytrz.", "+15 morale, straty morale -20%",
 		"Szarża konnicy +15% obrażeń", "Taran +20% w bramy, Kot osłania o 20%",
-		"Baszta przy kopcu, kopiec +15%", "Ciężka piechota +10% życia"]
+		"Baszta przy kopcu, kopiec +15%", "Ciężka piechota +10% życia",
+		"Artyleria +20% w umocnienia", "Umocnienia +10%, morale min. 50", "Kusznik +15% obrażeń",
+		"Ciężka piech. +10% życia, +10 morale"]
 ## Od której epoki generała da się zrekrutować (0 = I).
-const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1]
+const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2]
 ## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
-const SHOP: Array[bool] = [false, false, false, true, false, false, false, true]
+const SHOP: Array[bool] = [false, false, false, true, false, false, false, true, false, false, false, true]
 
-const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny"]
-const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał"]
-## Od której epoki perk da się wybrać (notatka): Ostrożny od epoki II.
-const PERK_AGE: Array[int] = [0, 1]
+const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny", "Natchniony", "Mistrz pułapek"]
+const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał", "+10 morale za budynek/machinę",
+		"Pułapki +30% (obrona)"]
+## Od której epoki perk da się wybrać (notatka): Ostrożny od epoki II, Natchniony i Mistrz pułapek od III (#790).
+const PERK_AGE: Array[int] = [0, 1, 2, 2]
 
 const MAX := 3
 ## MVP: poziomy 1–3 (4–5 dojdą później).
@@ -104,6 +111,21 @@ const MOTTE_HP_PERCENT := 115
 const MOTTE_SPIKE_PERCENT := 115
 const MOTTE_ARCHER_PERCENT := 110
 const KNIGHT_HP_PERCENT := 110
+## Generałowie epoki III (#789, TYMCZASOWE): artyleria (BattleConfig.ARTILLERY) ×1,2 w umocnienia (wał, palisada, Pomost,
+## brama, baszty); Kasztelan jako komendant obrony: te umocnienia ×1,1 wytrzymałości, a morale oddziałów obrońcy nie spada
+## poniżej CASTELLAN_MORALE_MIN; Kusznik ×1,15 obrażeń w jednostki i budynki; Komtur: ciężka piechota ×1,1 życia i jej
+## oddziały +10 morale.
+const SIEGE_MASTER_PERCENT := 120
+const CASTELLAN_HP_PERCENT := 110
+const CASTELLAN_MORALE_MIN := 50
+const CROSSBOW_MASTER_PERCENT := 115
+const COMMANDER_HP_PERCENT := 110
+const COMMANDER_MORALE := 10
+## Perki epoki III (#790, TYMCZASOWE): Natchniony +10 morale całej strony za zniszczony budynek obrońcy (atak, bez odcinków
+## wału, palisady i Pomostu) albo zniszczoną machinę wroga (obrona, BattleConfig.TOWER_GUN_PRIORITY); Mistrz pułapek
+## ×1,3 obrażeń pułapek obrońcy (Wilczy dół, Kolczatka, Kłody, Wrząca smoła i płonięcie po smole), tylko w obronie.
+const INSPIRED_MORALE := 10
+const TRAP_MASTER_PERCENT := 130
 
 const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał już służy",
 		"Brakuje złota", "Nie ma takiego generała", "Najwyższy poziom w tej wersji",

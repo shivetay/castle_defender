@@ -48,7 +48,7 @@ select is(private.castle_general((select data from public.castles where player_i
 select is(private.castle_general((select data from public.castles where player_id = '00000000-0000-0000-0000-0000000031a1'), 2),
   null, 'generała, którego nie ma, nie ma w bitwie');
 select is(private.castle_general('{"generals": {"roster": "x"}}', 1), null, 'zła lista generałów');
-select is(private.castle_general('{"generals": {"roster": [{"kind": 1, "level": 3, "perk": 2}]}}', 1),
+select is(private.castle_general('{"generals": {"roster": [{"kind": 1, "level": 3, "perk": 9}]}}', 1),
   '{"kind": 1, "level": 3, "perk": -1}'::jsonb, 'nieznany perk odpada');
 
 set local role service_role;
@@ -63,7 +63,7 @@ create temp table started on commit drop as
     '00000000-0000-0000-0000-0000000031b1', null, '[[0, 10], [0, 10]]', 41);
 
 -- ---- zły rodzaj generała: odrzucony, atak zostaje niezatwierdzony ----
-select throws_ok(format($$select * from public.launch_attack('00000000-0000-0000-0000-0000000031a1', %L, %L, 9)$$,
+select throws_ok(format($$select * from public.launch_attack('00000000-0000-0000-0000-0000000031a1', %L, %L, 13)$$,
     (select attack_id from started), (select v from ok_plan)), 'P0001', 'bad_general', 'rodzaj spoza gry');
 select throws_ok(format($$select * from public.launch_attack('00000000-0000-0000-0000-0000000031a1', %L, %L, -1)$$,
     (select attack_id from started), (select v from ok_plan)), 'P0001', 'bad_general', 'ujemny rodzaj');
