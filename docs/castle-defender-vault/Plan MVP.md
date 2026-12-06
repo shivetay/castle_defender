@@ -16,7 +16,7 @@ Pierwsza grywalna wersja obejmuje epoki I i II z okrojoną zawartością, pełn�
 | Perki władcy | 1 miejsce na perk z technologii, 4 linie po 2 poziomy: Zdobywca → Łupieżca, Gospodarz grodu, Gospodarny → Budowniczy, Ukochany władca ([[ADR/0002-perki-wladcy-z-technologii\|ADR 0002]]); epoka III: poziom 3 i zamiana przez S14 ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana\|ADR 0054]]) | pozostałe perki z notatki |
 | Surowce | drewno, kamień, żywność, złoto (z łupu i PvE) | proch, żelazo |
 | PvP | dobór **tej samej epoki** ([[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce\|ADR 0010]]), zwiad, plan ataku, bitwa bez sterowania, łup, tarcza, ranking, powtórka, 20 botów/epoka (#385), `sim_version` (#382) | sezony rankingu; verifier w trybie `enforce` |
-| PvE | samouczek: 5 fal oblężenia | kampania z lokacjami |
+| PvE | samouczek: 5 fal oblężenia, potem fale bez końca ([[ADR/0103-nieskonczone-fale-oblezenia\|ADR 0103]]) | kampania z lokacjami |
 | Reklamy z nagrodą | przyspieszenie budowy, szybsze zbieranie surowców | skrócenie czasu do ataku, wywiad, sabotaż, ochrona magazynu |
 | Backend | Supabase: logowanie, zapis zamku i obrony, `start_attack` / `finish_attack`, tarcze, boty, weryfikacja reklam (AdMob SSV), powiadomienia push | klany i sojusze |
 | Grafika | rzut 3/4, paleta epok I–II, 4 stany zniszczeń, mieszkańcy, dym, flagi, pora dnia | pogoda, tryb Kronika |
