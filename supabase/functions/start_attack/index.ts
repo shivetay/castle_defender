@@ -27,7 +27,7 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, x-client-version, apikey, content-type",
 };
 
-const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "side"]);
+const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "side", "revenge_of"]);
 // jak w launch_attack: AttackPlan.MAX_SQUADS_BY_AGE[-1], kod wersji do 99.99.99 (MAX_GENERAL z _shared/generals.ts)
 const MAX_ORDERS = 8;
 const MAX_SIM_VERSION = 999999;
@@ -63,6 +63,10 @@ const ERRORS: Record<string, number> = {
   bad_general: 400,
   unsupported_version: 409,
   bad_side: 400,
+  // #41 (ADR 0103): Odwet za atak `revenge_of` (private.revenge_target)
+  revenge_not_found: 404,
+  revenge_taken: 409,
+  revenge_cooldown: 409,
 };
 
 Deno.serve(async (req) => {
@@ -114,6 +118,11 @@ Deno.serve(async (req) => {
     return json({ error: "target_required" }, 400);
   }
   if (defenderId != null && !UUID.test(defenderId)) {
+    return json({ error: "bad_target" }, 400);
+  }
+  // #41 (ADR 0103): Odwet za atak na zamek gracza; napastnika z ataku i warunki sprawdza begin_attack
+  const revengeOf = typeof b.revenge_of === "string" ? b.revenge_of : null;
+  if (b.revenge_of !== undefined && (revengeOf == null || !UUID.test(revengeOf) || defenderId == null)) {
     return json({ error: "bad_target" }, 400);
   }
   // BotRoster.COUNT = 80 (#230, #433, #608: 20 zamków na epokę I–IV); bazę pilnuje check na bot_castles.idx
@@ -193,6 +202,7 @@ Deno.serve(async (req) => {
       p_army: b.army,
       p_battle_seed: battleSeed,
       p_front: front,
+      p_revenge: revengeOf,
     });
   if (error) {
     const code = known(error);
