@@ -29,8 +29,10 @@ static var MIGRATIONS: Dictionary = {1: _from_v1, 2: _from_v2, 3: _from_v3, 4: _
 class State:
 	extends RefCounted
 	var world_seed := 0
-	## Ile fal samouczka PvE (#16) gracz już obronił.
+	## Ile fal Oblężenia (#16, po samouczku bez końca, ADR 0103) gracz już obronił.
 	var pve_cleared := 0
+	## Kolejna fala po samouczku, którą serwer nagrodzi (licznik serwera, ADR 0104).
+	var pve_reward_wave := PveWaves.COUNT
 	## Zapisany plan ataku (#17) i ile zamków-celów gracz już zdobył.
 	var attack_plan := AttackPlan.new()
 	var bots_beaten := 0
@@ -66,7 +68,8 @@ static func to_dict(world_seed: int, grid: BuildGrid, economy: Economy, queue: B
 		attack_plan: AttackPlan = null, bots_beaten: int = 0, defense: DefensePlan = null,
 		attack_target: int = 0, seal: SealCheck = null, scouting: Scouting = null,
 		generals: Generals = null, target_refresh: TargetRefresh = null,
-		doctrine: CastleDoctrine = null, attack_pick: AttackPick = null) -> Dictionary:
+		doctrine: CastleDoctrine = null, attack_pick: AttackPick = null,
+		pve_reward_wave: int = PveWaves.COUNT) -> Dictionary:
 	var out := {
 		"version": FORMAT_VERSION,
 		"world_seed": world_seed,
@@ -76,7 +79,7 @@ static func to_dict(world_seed: int, grid: BuildGrid, economy: Economy, queue: B
 		"research": research.save_data() if research != null else {},
 		"goods": goods.save_data() if goods != null else {},
 		"recruitment": recruitment.save_data() if recruitment != null else {},
-		"pve": {"cleared": pve_cleared},
+		"pve": {"cleared": pve_cleared, "reward_wave": pve_reward_wave},
 		"attack": {"plan": attack_plan.to_dict() if attack_plan != null else {}, "beaten": bots_beaten,
 				"target": attack_target, "squads": attack_pick.to_dict() if attack_pick != null else {}},
 		"defense": defense.to_dict() if defense != null else {},
@@ -121,7 +124,9 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	s.goods.load_data(d.get("goods", {}) as Dictionary)
 	s.recruitment = Recruitment.new()
 	s.skipped += s.recruitment.load_data(d.get("recruitment", {}) as Dictionary, s.grid, now_ms)
-	s.pve_cleared = clampi(int((d.get("pve", {}) as Dictionary).get("cleared", 0)), 0, PveWaves.MAX_WAVE)
+	var pve := d.get("pve", {}) as Dictionary
+	s.pve_cleared = clampi(int(pve.get("cleared", 0)), 0, PveWaves.MAX_WAVE)
+	s.pve_reward_wave = clampi(int(pve.get("reward_wave", PveWaves.COUNT)), PveWaves.COUNT, PveWaves.MAX_WAVE)
 	var attack := d.get("attack", {}) as Dictionary
 	s.attack_plan = AttackPlan.from_dict(attack.get("plan", {}) as Dictionary)
 	s.bots_beaten = maxi(0, int(attack.get("beaten", 0)))

@@ -1,6 +1,7 @@
 extends TestCase
 ## Fale Oblężenia po samouczku (#753, #491, ADR 0103): skład bazowy epoki rośnie o 20% na falę do 80 wrogów,
-## potem fala zaczyna od składu kolejnej epoki; po ostatniej epoce fale stoją na pułapie. Bez nagrody i bez serwera.
+## potem fala zaczyna od składu kolejnej epoki; po ostatniej epoce fale stoją na pułapie. Nagroda (#843, ADR 0104):
+## zasoby za wrogów razy epoka, towary do produkcji epoki wroga, licznik serwera i 30 s najkrótszej wygranej.
 
 const U := UnitTypes.Unit
 const MAIN := preload("res://scripts/main.gd")
@@ -85,12 +86,13 @@ func test_labels_and_siege_rules() -> bool:
 	assert_eq(PveWaves.label(0), "1/%d" % PveWaves.COUNT, "w samouczku z liczbą fal")
 	assert_eq(PveWaves.label(PveWaves.COUNT), "%d" % (PveWaves.COUNT + 1), "po samouczku sam numer")
 	assert_eq(MAIN.siege_problem(1, 5), "", "fala po samouczku rusza")
-	assert_eq(MAIN.wave_end_message(PveWaves.COUNT, true, [] as Array[int], 0), "Fala 6 obroniona!", "bez nagrody i bez serwera")
-	assert_eq(MAIN.wave_end_message(PveWaves.COUNT, true, [] as Array[int], 3),
-			"Fala 6 obroniona, %s" % Hud.fallen_text(3, 0), "z poległymi")
+	var top := PveWaves.reward(PveWaves.MAX_WAVE)
+	assert_eq(MAIN.wave_end_message(PveWaves.COUNT, true, [] as Array[int], 0),
+			"Fala 6 obroniona poza serwerem: bez nagrody", "bez serwera")
 	for t: String in [MAIN.wave_end_message(PveWaves.MAX_WAVE, true, [] as Array[int], 80),
-			MAIN.wave_end_message(PveWaves.MAX_WAVE, true, [] as Array[int], 0),
-			MAIN.wave_start_message(PveWaves.MAX_WAVE), MAIN.wave_start_message(0)]:
+			MAIN.wave_end_message(PveWaves.MAX_WAVE, true, top, 80),
+			MAIN.goods_note(MAIN.WAVE_REWARD_PREFIX + "+%s" % Hud.cost_text(top)),
+			MAIN.WAVE_DAILY_LIMIT_MESSAGE, MAIN.wave_start_message(PveWaves.MAX_WAVE), MAIN.wave_start_message(0)]:
 		assert_true(PixelFont.text_width(t) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % t)
 	return true
 
@@ -100,6 +102,55 @@ func test_save_keeps_progress_past_tutorial() -> bool:
 	var data := SaveGame.to_dict(1337, grid, Economy.new(0), BuildQueue.new(), Research.new(), Goods.new(0),
 			Recruitment.new(), 42)
 	assert_eq(SaveGame.from_dict(data, 0).pve_cleared, 42, "fala 43 po odczycie")
+	assert_eq(SaveGame.from_dict(data, 0).pve_reward_wave, PveWaves.COUNT, "licznik nagród od fali 6")
+	data = SaveGame.to_dict(1337, grid, Economy.new(0), BuildQueue.new(), Research.new(), Goods.new(0),
+			Recruitment.new(), 42, null, 0, null, 0, null, null, null, null, null, null, 17)
+	assert_eq(SaveGame.from_dict(data, 0).pve_reward_wave, 17, "licznik nagród po odczycie")
 	data["pve"] = {"cleared": 1000000}
 	assert_eq(SaveGame.from_dict(data, 0).pve_cleared, PveWaves.MAX_WAVE, "obcięte do pułapu zapisu")
+	return true
+
+
+func test_endless_reward() -> bool:
+	var six := PveWaves.COUNT
+	assert_eq(PveWaves.reward(six), [200, 120, 200, 0] as Array[int], "20 wrogów epoki I: 10/6/10 za wroga, bez złota")
+	assert_eq(PveWaves.reward(six + 20), [800, 480, 800, 0] as Array[int], "80 wrogów epoki I")
+	assert_eq(PveWaves.reward(six + 21), [300, 180, 300, 0] as Array[int], "15 wrogów epoki II, razy 2")
+	assert_eq(PveWaves.reward(six, CastleDoctrine.Doctrine.MERCHANT, RulerPerks.Perk.MERCHANT), PveWaves.reward(six),
+			"doktryna i perk zmieniają tylko złoto, a go nie ma")
+	var G := GoodsConfig.Good
+	assert_eq(PveWaves.goods_reward(six), {G.RAW_HIDE: 4, G.BONE: 4, G.SINEW: 4, G.FEATHER: 4, G.FLAX: 4},
+			"po 1 na 5 wrogów, towary epoki I")
+	var iii := six
+	while PveWaves.enemy_age(iii) < 2:
+		iii += 1
+	assert_eq(PveWaves.goods_reward(iii), {G.FLAX: 3, G.RAW_HIDE: 3, G.CHARCOAL: 3, G.IRON: 3}, "epoka III: węgiel i żelazo")
+	assert_true(PveWaves.goods_reward(0).is_empty(), "samouczek bez towarów")
+	return true
+
+
+## Licznik serwera (ADR 0104): nagroda z kolejnej nagradzanej fali, nie wyżej niż sama fala.
+func test_reward_wave_and_wait() -> bool:
+	assert_eq(MAIN.reward_wave_of(2, 5), 2, "samouczek: ta sama fala")
+	assert_eq(MAIN.reward_wave_of(30, 7), 7, "gracz przed licznikiem: nagroda z licznika")
+	assert_eq(MAIN.reward_wave_of(6, 9), 6, "nie wyżej niż sama fala")
+	var won := {"wave_id": "w", "won": true}
+	assert_eq(MAIN.wave_wait_ms(won, PveWaves.COUNT, 1000, 2000), MAIN.ENDLESS_WAVE_MIN_MS - 1000, "czeka do 30,5 s")
+	assert_eq(MAIN.wave_wait_ms(won, PveWaves.COUNT, 1000, 40000), 0, "po 30,5 s od razu")
+	assert_eq(MAIN.wave_wait_ms({"wave_id": "w", "won": false}, PveWaves.COUNT, 1000, 2000), 0, "przegrana od razu")
+	assert_eq(MAIN.wave_wait_ms(won, 0, 1000, 2000), 0, "zwykła fala samouczka od razu")
+	return true
+
+
+func test_goods_from_server() -> bool:
+	assert_eq(CastleSync.goods_from_rows([{"goods_applied": {"0": 4, "23": 3, "5": 0}}]), {0: 4, 23: 3}, "towary")
+	assert_true(CastleSync.goods_from_rows([{"goods_applied": {}}]).is_empty(), "pusto")
+	assert_true(CastleSync.goods_from_rows([{"goods_applied": {"999": 4}}]).is_empty(), "zły towar")
+	assert_true(CastleSync.goods_from_rows([{"goods_applied": {"0": -4}}]).is_empty(), "ujemna liczba")
+	assert_true(CastleSync.goods_from_rows([{}]).is_empty(), "bez pola")
+	assert_true(CastleSync.SELECT_PUSH.contains("goods_applied"), "zapis prosi o towary")
+	var parsed := WaveReport.parse_finish({"status": "won", "wave": 9, "reward": [200, 120, 200, 0], "reward_wave": 7})
+	assert_eq(parsed["reward_wave"], 7, "licznik serwera z odpowiedzi")
+	assert_eq(WaveReport.parse_finish({"status": "won", "reward": [1, 2, 3, 4]})["reward_wave"], -1, "samouczek bez licznika")
+	assert_eq(MAIN.goods_note(""), "+towary", "sam dopisek")
 	return true
