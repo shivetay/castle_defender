@@ -10,6 +10,11 @@ extends RefCounted
 const PATH := "/functions/v1/start_attack"
 ## Odmowa: zamek-bot powyżej postępu kampanii na serwerze (#386, ADR 0015).
 const BOT_LOCKED := "bot_locked"
+## Odmowy Odwetu (#41, ADR 0103): atak za stary, cudzy albo napastnik z innej epoki; atak już pomszczony;
+## Odwet w ostatnich 24 h. Te same kody daje karta Odwetu z `find_targets`.
+const REVENGE_NOT_FOUND := "revenge_not_found"
+const REVENGE_TAKEN := "revenge_taken"
+const REVENGE_COOLDOWN := "revenge_cooldown"
 
 
 ## Treść żądania ataku na zamek-bota (`bot_idx` 0..BotRoster.COUNT-1). Z planem (#413, ADR 0016) serwer
@@ -31,10 +36,13 @@ static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null,
 	return d
 
 
-## Treść żądania ataku na gracza (`defender_id` = uuid konta), z `front` jak w request_bot.
-static func request_player(defender_id: String, army: Array = [], front: int = 0) -> Dictionary:
+## Treść żądania ataku na gracza (`defender_id` = uuid konta), z `front` jak w request_bot. Odwet (#41, ADR 0103):
+## `revenge_of` to id ataku tego gracza na mój zamek; serwer sprawdza, że to ten napastnik, i omija jego tarczę.
+static func request_player(defender_id: String, army: Array = [], front: int = 0, revenge_of: String = "") -> Dictionary:
 	var d := {"defender_id": defender_id, "army": army}
 	_add_front(d, army, front)
+	if not revenge_of.is_empty():
+		d["revenge_of"] = revenge_of
 	return d
 
 
@@ -154,6 +162,12 @@ static func error_message(code: String) -> String:
 			return "Zwiad nie odsłonił tej strony. Zmień start"
 		BOT_LOCKED:
 			return "Najpierw zdobądź poprzedni zamek z siecią"
+		REVENGE_NOT_FOUND:
+			return "Tego ataku nie da się już pomścić"
+		REVENGE_TAKEN:
+			return "Ten atak już pomściłeś"
+		REVENGE_COOLDOWN:
+			return "Odwet tylko raz na dobę"
 		SupabaseClient.NETWORK_ERROR:
 			return "Brak połączenia z serwerem. Spróbuj później"
 	# SupabaseClient.SERVER_ERROR (5xx, #561), REJECTED_ERROR i nieznane kody

@@ -7,6 +7,8 @@ extends RefCounted
 ## Dane z serwera pochodzą od innych graczy, więc są niezaufane: nazwy przechodzą przez te same
 ## reguły co w onboardingu (PlayerProfile), liczby są przycinane, a zarys budynków ograniczony
 ## do mapy i do MAX_FOOTPRINT prostokątów.
+## Odwet (#41, ADR 0103): ta sama funkcja z treścią {"revenge_of": id ataku z historii obron} zwraca jedną kartę
+## napastnika z tego ataku (mimo jego tarczy i Elo, szacowany łup bez złota); cel pamięta id ataku do `start_attack`.
 
 const PATH := "/functions/v1/find_targets"
 ## Ile celów pokazuje ekran.
@@ -44,6 +46,8 @@ class Target:
 	## granica przedziału (mgła wojny); karta pokazuje przedział (Strength.range_text). -1: nieznana
 	## (serwer jej nie podał).
 	var strength := -1
+	## Odwet (#41): id ataku na zamek gracza, który ten atak mści; pusty dla zwykłego celu.
+	var revenge_of := ""
 
 	## Klucz celu (raporty zwiadu, #28).
 	func key() -> String:
@@ -104,6 +108,21 @@ static func parse_response(data: Variant) -> Array[Target]:
 			seen[t.player_id] = true
 			out.append(t)
 	return out
+
+
+## Treść `find_targets` po kartę Odwetu (#41) za atak `attack_id`.
+static func revenge_request(attack_id: String) -> Dictionary:
+	return {"revenge_of": attack_id}
+
+
+## Karta Odwetu (#41) z odpowiedzi `find_targets` z `revenge_of`: pierwszy poprawny cel z `attack_id`
+## albo null (zła odpowiedź albo zły id ataku).
+static func parse_revenge(data: Variant, attack_id: String) -> Target:
+	var list := parse_response(data)
+	if list.is_empty() or not _is_uuid(attack_id):
+		return null
+	list[0].revenge_of = attack_id
+	return list[0]
 
 
 ## Zarys budynków: prostokąty [x, y, szer., wys.] mieszczące się w mapie; reszta odpada.

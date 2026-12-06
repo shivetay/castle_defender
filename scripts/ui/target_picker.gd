@@ -11,7 +11,8 @@ extends Node2D
 ## jego zamku. Zwiad (#28): pierwsze kliknięcie Zwiad odsłania przycisk czasu (2, 10 albo 30 min,
 ## #317), kolejne wysyła Tropicieli na wybrany cel; pod kartami są stan i koszt zwiadu, które
 ## podaje main (scout_lines). Losuj (#313) losuje inne cele za złoto (cena i dostępność od main,
-## TargetRefresh); nieudane szukanie zostawia poprzednią listę. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
+## TargetRefresh); nieudane szukanie zostawia poprzednią listę. Odwet (#41) z Historii obron otwiera ten ekran
+## z kartą napastnika na pierwszym miejscu („Odwet:” przed nazwą zamku), a resztę zajmują boty. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal bot_chosen(index: int)
 signal player_chosen(target: TargetSearch.Target)
@@ -43,6 +44,8 @@ const REFRESH_LABEL := "Losuj"
 ## Siła obrony celu (#310) jako przedział (#293); „?”, gdy serwer jej nie podał.
 const STRENGTH_LABEL := "Siła"
 const UNKNOWN_STRENGTH_TEXT := "Siła ?"
+## Karta Odwetu (#41): przedrostek nazwy zamku.
+const REVENGE_PREFIX := "Odwet: "
 ## Górna krawędź wstęgi z tytułem (#673), tuż pod górnym paskiem.
 const TITLE_Y := Hud.BAR_H + 1
 const CARD_Y := Hud.BAR_H + 15
@@ -297,9 +300,15 @@ static func card_lines(t: TargetSearch.Target, w: int, mark: Vector2i = Vector2i
 	return [
 		[Vector2(SIDE_X, PAD + 4), fit(t.player_name, side), Palette.INK],
 		[Vector2(SIDE_X, PAD + 14), fit(strength_text(t), side), Palette.THATCH[2]],
-		[Vector2(PAD, CASTLE_Y), fit(t.castle_name, w - 2 * PAD), Palette.THATCH[2]],
+		[Vector2(PAD, CASTLE_Y), fit(castle_text(t), w - 2 * PAD),
+				Palette.ACCENT if not t.revenge_of.is_empty() else Palette.THATCH[2]],
 		[Vector2(PAD, MARK_Y), fit(Scouting.card_text(m, mark.y), w - 2 * PAD), MARK_COLORS[m]],
 	]
+
+
+## Nazwa zamku na karcie; przy Odwecie (#41) z przedrostkiem „Odwet:”.
+static func castle_text(t: TargetSearch.Target) -> String:
+	return t.castle_name if t.revenge_of.is_empty() else REVENGE_PREFIX + t.castle_name
 
 
 ## Stan zwiadu na cel `t` (#576): (Scouting.Mark, procent); cel bez wpisu jest bez zwiadu.
