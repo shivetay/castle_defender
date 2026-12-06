@@ -137,7 +137,7 @@ select is(pg_temp.finish((select id from runs where name = 'w3'), true), 'won', 
 select is((select amounts from public.castle_loot_pending where player_id = '00000000-0000-0000-0000-0000000288a1'),
   '{300, 200, 300, 30}'::bigint[], 'nagroda tylko za falę 4');
 select throws_ok($$select pg_temp.begin(2)$$, 'P0001', 'wave_done', 'pominięta fala nie startuje po wyższej');
-select throws_ok($$select * from public.begin_wave('00000000-0000-0000-0000-0000000288a1', 5)$$,
+select throws_ok($$select * from public.begin_wave('00000000-0000-0000-0000-0000000288a1', 10000)$$,
   'P0001', 'bad_wave', 'fali spoza gry nie ma');
 -- cudza fala
 select throws_ok($$select * from public.end_wave('00000000-0000-0000-0000-0000000288b1', (select id from runs where name = 'w3'), true)$$,
