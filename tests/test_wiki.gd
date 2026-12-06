@@ -1,5 +1,5 @@
 extends TestCase
-## Wiki (#803): hasła z danych gry dla każdej jednostki, budynku, towaru i generała, hasła jednostek bez liczb,
+## Wiki (#803): hasła z danych gry dla każdej jednostki, budynku, towaru i generała, reguły PvP (Odwet, #41), hasła jednostek bez liczb,
 ## a lista, zakładki i treść mieszczą się na ekranie 320×180.
 
 const U := UnitTypes.Unit
@@ -33,6 +33,18 @@ func test_every_item_has_entry() -> bool:
 		kinds += BuildingTypes.in_category(cat).size()
 	assert_eq(WikiText.entries(S.BUILDINGS).size(), kinds, "każdy budynek z panelu Buduj")
 	assert_eq(WikiText.entries(S.GENERALS).size(), Generals.NAMES.size() + 1, "generałowie i perki dodatkowe")
+	return true
+
+
+## Reguła PvP spoza danych gry w dziale Klasy: Odwet (#41, ADR 0103) bez złota, raz na dobę, z Historii obron.
+func test_pvp_entries() -> bool:
+	var e := _find(WikiText.entries(S.CLASSES), "Odwet")
+	assert_true(e != null, "hasło Odwet")
+	var text := _text(e)
+	assert_true(text.contains("Raz na dobę") and text.contains("tarczę"), "raz na dobę mimo tarczy")
+	assert_true(text.contains("Historii obron"), "gdzie jest przycisk")
+	assert_true(text.contains("nie złoto"), "bez złota")
+	assert_eq(e.age, -1, "bez epoki")
 	return true
 
 
