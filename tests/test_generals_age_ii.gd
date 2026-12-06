@@ -59,7 +59,7 @@ func test_only_from_age_ii() -> bool:
 			"w epoce II trzech zwykłych")
 	assert_eq(gs.recruit_problem(G.MERCENARY_KNIGHT, 1, e), Generals.Result.SHOP_ONLY, "Rycerz tylko z Targu")
 	assert_eq(gs.recruit(G.MOTTE_WARDEN, 1, e), Generals.Result.OK, "Strażnik motte w epoce II")
-	assert_eq(Generals.GIVEN_NAMES.slice(4), ["Evar", "Fenn", "Garr", "Hale"] as Array[String], "imiona z planu")
+	assert_eq(Generals.GIVEN_NAMES.slice(4, 8), ["Evar", "Fenn", "Garr", "Hale"] as Array[String], "imiona z planu")
 	return true
 
 
