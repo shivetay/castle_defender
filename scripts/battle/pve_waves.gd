@@ -4,8 +4,18 @@ extends RefCounted
 ## falę na zamku gracza: fala atakuje donżon (#120), a bronią go oddziały z rekrutacji (#89).
 ## Wygrana fala daje surowce i odblokowuje następną, a polegli obrońcy znikają z armii (#164).
 ## Skład fal i nagrody są TYMCZASOWE (decyzja właściciela).
+## Po samouczku (fala 6+) fale idą bez końca (#753, #491, ADR 0103): skład bazowy epoki rośnie o GROWTH_PERCENT
+## na falę do MAX_ENEMIES wrogów, potem fala zaczyna od składu kolejnej epoki, a po ostatniej stoi na pułapie.
+## Fale po samouczku nie dają nagrody i nie idą przez serwer.
 
+## Fale samouczka.
 const COUNT := 5
+## Najwyższy numer fali w zapisie (indeks od 0).
+const MAX_WAVE := 9999
+## Wzrost liczby każdej jednostki na falę, w procentach składu bazowego epoki.
+const GROWTH_PERCENT := 20
+## Najwięcej wrogów w fali (wydajność na telefonie).
+const MAX_ENEMIES := 80
 const U := UnitTypes.Unit
 ## Fale: lista oddziałów [rodzaj, liczba] jak w Battle.create_squads. Same jednostki epoki I.
 ## Każda jest wyraźnie słabsza niż EXPECTED_DEFENCE, bo atakujący ma przewagę zdobywania (10 s).
@@ -15,6 +25,14 @@ const WAVES: Array = [
 	[[U.PEASANT, 3], [U.AXE_WARRIOR, 2]],
 	[[U.AXE_WARRIOR, 4], [U.JAVELINEER, 3], [U.ARCHER, 2]],
 	[[U.AXE_WARRIOR, 8], [U.JAVELINEER, 3], [U.ARCHER, 3], [U.RIDER, 1]],
+]
+## Składy bazowe fal po samouczku, po epokach (I–IV): 8 lekkiej piechoty, 3 strzelców, 3 ciężkiej piechoty, 1 konny.
+## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz.
+const AGE_BASES: Array = [
+	[[U.AXE_WARRIOR, 8], [U.JAVELINEER, 3], [U.ARCHER, 3], [U.RIDER, 1]],
+	[[U.SPEARMAN, 8], [U.REFLEX_ARCHER, 3], [U.GAMBESON_WARRIOR, 3], [U.LANCER, 1]],
+	[[U.BUCKLER_SWORDSMAN, 8], [U.CROSSBOWMAN, 3], [U.HALBERDIER, 3], [U.KNIGHT, 1]],
+	[[U.MERCENARY, 8], [U.ARQUEBUSIER, 3], [U.PIKEMAN, 3], [U.KNIGHT, 1]],
 ]
 ## Obrona, którą gracz może mieć w danym momencie samouczka (wzorzec do testu balansu): na start
 ## Dwór 1 i Koszary 1 dają limit 12, a Chłop to jedyna jednostka bez badań; potem toporniki (A39),
@@ -32,10 +50,77 @@ const REWARDS: Array = [
 ]
 
 
+## Oddziały fali `wave` (od 0), w samouczku z WAVES, a po nim ze składu bazowego epoki wroga.
 static func squads(wave: int) -> Array:
-	return (WAVES[clampi(wave, 0, COUNT - 1)] as Array).duplicate(true)
+	if is_tutorial(wave):
+		return (WAVES[maxi(wave, 0)] as Array).duplicate(true)
+	var step := endless_step(wave)
+	return _grown(step.x, step.y)
 
 
+static func is_tutorial(wave: int) -> bool:
+	return wave < COUNT
+
+
+## Epoka jednostek wroga w fali (0 = I).
+static func enemy_age(wave: int) -> int:
+	return 0 if is_tutorial(wave) else endless_step(wave).x
+
+
+## Numer fali na ekranie: „3/5” w samouczku, „27” po nim.
+static func label(wave: int) -> String:
+	if is_tutorial(wave):
+		return "%d/%d" % [wave + 1, COUNT]
+	return "%d" % (wave + 1)
+
+
+## Liczba jednostek po `k` krokach wzrostu: ceil(n × (100 + GROWTH_PERCENT·k) / 100), w liczbach całkowitych.
+@warning_ignore("integer_division")
+static func scaled(n: int, k: int) -> int:
+	return (n * (100 + GROWTH_PERCENT * k) + 99) / 100
+
+
+## Epoka i krok wzrostu fali po samouczku: Vector2i(epoka, k). W epoce I k zaczyna od 1 (fala 6 to fala 5 +20%),
+## w kolejnych od 0. Po ostatniej epoce fale zostają na jej najwyższym kroku w limicie MAX_ENEMIES.
+static func endless_step(wave: int) -> Vector2i:
+	var left := wave - COUNT
+	var last := AGE_BASES.size() - 1
+	for age in AGE_BASES.size():
+		var first := _first_step(age)
+		var steps := _last_step(age) - first + 1
+		if left < steps or age == last:
+			return Vector2i(age, first + mini(left, steps - 1))
+		left -= steps
+	return Vector2i(last, _last_step(last))
+
+
+static func _first_step(age: int) -> int:
+	return 1 if age == 0 else 0
+
+
+## Najwyższy krok epoki, przy którym fala mieści się w MAX_ENEMIES.
+static func _last_step(age: int) -> int:
+	var k := _first_step(age)
+	while _total(age, k + 1) <= MAX_ENEMIES:
+		k += 1
+	return k
+
+
+static func _total(age: int, k: int) -> int:
+	var n := 0
+	for sq: Array in AGE_BASES[age] as Array:
+		n += scaled(int(sq[1]), k)
+	return n
+
+
+static func _grown(age: int, k: int) -> Array:
+	var out: Array = []
+	for sq: Array in AGE_BASES[age] as Array:
+		out.append([int(sq[0]), scaled(int(sq[1]), k)])
+	return out
+
+
+## Nagroda za falę samouczka (fale po nim nie dają nagrody, ADR 0103).
 ## `doctrine`: doktryna zamku (#107); Kupiecka daje +10% złota (CastleDoctrine.reward_gold, jak `end_wave`).
 ## `ruler_perk`: perk władcy; Kupiec (#39) daje +10% złota przed doktryną (RulerPerks.reward_gold).
 static func reward(wave: int, doctrine: int = CastleDoctrine.Doctrine.NONE,

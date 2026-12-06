@@ -1503,25 +1503,26 @@ func _on_build_mode_changed(building: bool) -> void:
 	queue_redraw()
 
 
-## Oblężenie (#16): okno z kolejną falą samouczka i nagrodą (#753); fala rusza dopiero po „Zacznij”.
+## Oblężenie (#16): okno z kolejną falą i nagrodą (#753); fala rusza dopiero po „Zacznij”. Po samouczku fale
+## idą bez końca, bez nagrody i bez serwera (ADR 0103).
 func _on_siege_pressed() -> void:
 	_tick()
-	var problem := siege_problem(pve_cleared, recruitment.defense_squads().size(), grid.keep_id())
+	var problem := siege_problem(recruitment.defense_squads().size(), grid.keep_id())
 	if not problem.is_empty():
 		hud.message = problem
 		return
 	# nagroda tylko za falę, którą przyjmie serwer (#288); bez niego okno mówi, że nagroda jest tylko z siecią
 	var reward: Array[int] = []
-	if _wave_can_go_online():
+	if PveWaves.is_tutorial(pve_cleared) and _wave_can_go_online():
 		reward = PveWaves.reward(pve_cleared, grid.doctrine, grid.ruler_perk)
 	siege_prompt.hint = TutorialHints.active(tutorial_state, pve_cleared)
 	siege_prompt.open(pve_cleared, reward)
 
 
-## „Zacznij” w oknie Oblężenia: startuje kolejną falę samouczka na zamku gracza.
+## „Zacznij” w oknie Oblężenia: startuje kolejną falę na zamku gracza.
 func _on_siege_confirmed() -> void:
 	_tick()
-	var problem := siege_problem(pve_cleared, recruitment.defense_squads().size(), grid.keep_id())
+	var problem := siege_problem(recruitment.defense_squads().size(), grid.keep_id())
 	if not problem.is_empty():
 		hud.message = problem
 		return
@@ -1549,15 +1550,18 @@ func _on_siege_confirmed() -> void:
 	hud.battle_general = Hud.general_kind_of(b, Battle.Side.DEFENDER)  # komendant gracza (#597)
 	hud.speed_label = speed_label(battle_view.speed)
 	camera.look_at_world(Vector2(grid.buildings[grid.keep_id()].get_center() * TerrainMap.CELL))
-	hud.message = "Fala %d/%d: %d wrogów idzie na donżon" % [_battle_wave + 1, PveWaves.COUNT, PveWaves.size(_battle_wave)]
+	hud.message = wave_start_message(_battle_wave)
 	queue_redraw()
 
 
+## „Fala 3/5: 5 wrogów idzie na donżon”, po samouczku „Fala 27: 15 wrogów idzie na donżon”.
+static func wave_start_message(wave: int) -> String:
+	return "Fala %s: %d wrogów idzie na donżon" % [PveWaves.label(wave), PveWaves.size(wave)]
+
+
 ## Dlaczego nie da się zacząć fali, albo pusty tekst. Samouczek uczy rekrutacji: bez wojska fala
-## nie rusza (#16).
-static func siege_problem(cleared: int, squads: int, keep_id: int) -> String:
-	if cleared >= PveWaves.COUNT:
-		return Hud.SIEGE_LATER_MESSAGE
+## nie rusza (#16). Fale nie mają końca (ADR 0103).
+static func siege_problem(squads: int, keep_id: int) -> String:
 	if keep_id == 0:
 		return KEEP_NO_ROOM
 	if squads == 0:
@@ -1634,6 +1638,11 @@ static func speed_label(speed: int) -> String:
 ## nagroda przy wygranej to fala poza serwerem (#288: bez sieci albo odmowa), która nagrody nie daje.
 static func wave_end_message(wave: int, won: bool, reward: Array[int], fallen: int, healed: int = 0) -> String:
 	var losses := Hud.fallen_text(fallen, healed)
+	if won and not PveWaves.is_tutorial(wave):
+		# fale po samouczku nie dają nagrody (ADR 0103)
+		if fallen > 0:
+			return "Fala %d obroniona, %s" % [wave + 1, losses]
+		return "Fala %d obroniona!" % (wave + 1)
 	if won and reward.is_empty():
 		if fallen > 0:
 			return "Fala %d obroniona, %s. Bez nagrody" % [wave + 1, losses]
@@ -2943,6 +2952,7 @@ static func loot_message(got: Array[int]) -> String:
 
 ## Start fali: gdy gra jest połączona, ta sama fala zaczyna się na serwerze (`pve_wave`), żeby wygrana
 ## mogła dać nagrodę. Bez sieci (albo gdy kanał ataków jest zajęty) fala idzie bez serwera i bez nagrody.
+## Fale po samouczku zawsze idą bez serwera (ADR 0103).
 ## Wynik poprzedniej fali w drodze albo czekający na ponowienie ma pierwszeństwo (review #290): wtedy nowa
 ## fala idzie bez serwera, a zgłoszenia poprzedniej nie kasujemy.
 func _wave_begin(wave: int) -> void:
@@ -2950,7 +2960,7 @@ func _wave_begin(wave: int) -> void:
 		return
 	_wave.clear()
 	_wave_started_ms = -1
-	if not _wave_can_go_online():
+	if not PveWaves.is_tutorial(wave) or not _wave_can_go_online():  # fale po samouczku bez serwera (ADR 0103)
 		return
 	if net.start_wave(wave):
 		_wave.begin(wave)

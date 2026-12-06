@@ -121,7 +121,7 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	s.goods.load_data(d.get("goods", {}) as Dictionary)
 	s.recruitment = Recruitment.new()
 	s.skipped += s.recruitment.load_data(d.get("recruitment", {}) as Dictionary, s.grid, now_ms)
-	s.pve_cleared = clampi(int((d.get("pve", {}) as Dictionary).get("cleared", 0)), 0, PveWaves.COUNT)
+	s.pve_cleared = clampi(int((d.get("pve", {}) as Dictionary).get("cleared", 0)), 0, PveWaves.MAX_WAVE)
 	var attack := d.get("attack", {}) as Dictionary
 	s.attack_plan = AttackPlan.from_dict(attack.get("plan", {}) as Dictionary)
 	s.bots_beaten = maxi(0, int(attack.get("beaten", 0)))

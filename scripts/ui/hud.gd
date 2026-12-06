@@ -142,7 +142,6 @@ const CHANGE_LABEL := "Zmień"
 const RESEARCH_LABEL := "Badania"
 ## Komunikat w trybie oglądania i po dotknięciu wyszarzonego Oblężenia (bitwa dojdzie w #14).
 const VIEW_MESSAGE := "Dotknij budynku albo wybierz Buduj"
-const SIEGE_LATER_MESSAGE := "Wszystkie fale samouczka obronione"
 const ICON_GAP := 2
 const RESOURCE_GAP := 7
 

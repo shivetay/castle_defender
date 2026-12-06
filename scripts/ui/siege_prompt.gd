@@ -1,7 +1,7 @@
 class_name SiegePrompt
 extends Node2D
 ## Okno przed falą Oblężenia (#753): kto atakuje (liczba i skład fali) i jaka jest nagroda, a fala rusza
-## dopiero po „Zacznij”. „Wróć” zamyka okno i niczego nie startuje, także na serwerze. W samouczku
+## dopiero po „Zacznij”. Po samouczku tytuł mówi, z której epoki jest wróg, a nagrody nie ma (ADR 0103). „Wróć” zamyka okno i niczego nie startuje, także na serwerze. W samouczku
 ## ramka podpowiedzi wskazuje „Zacznij”. Okno samo obsługuje dotyk.
 
 signal confirmed
@@ -14,6 +14,7 @@ const BACK_LABEL := "Wróć"
 const TEXT_TOP := 15
 const MAX_ARMY_LINES := 2
 const OFFLINE_REWARD := "Nagroda: tylko z siecią"
+const ENDLESS_REWARD := "Nagroda: brak"
 const START := 0
 const BACK := 1
 
@@ -28,8 +29,8 @@ func _init() -> void:
 	visible = false
 
 
-## Otwiera okno fali `wave` (0..PveWaves.COUNT-1). `reward`: nagroda za wygraną albo pusta, gdy fala
-## pójdzie bez serwera (wtedy nagrody nie ma).
+## Otwiera okno fali `wave` (od 0). `reward`: nagroda za wygraną albo pusta, gdy fala pójdzie bez serwera
+## (wtedy nagrody nie ma).
 func open(wave: int, reward: Array[int]) -> void:
 	title = title_text(wave)
 	lines = content_lines(wave, reward)
@@ -46,8 +47,12 @@ func choose(t: int) -> void:
 		confirmed.emit()
 
 
+## „Oblężenie: fala 3/5”, po samouczku „Oblężenie: fala 27 (wróg epoki II)”.
 static func title_text(wave: int) -> String:
-	return "Oblężenie: fala %d/%d" % [wave + 1, PveWaves.COUNT]
+	var title := "Oblężenie: fala " + PveWaves.label(wave)
+	if PveWaves.is_tutorial(wave):
+		return title
+	return "%s (wróg epoki %s)" % [title, BotRoster.ROMAN[PveWaves.enemy_age(wave)]]
 
 
 ## „Wróg: 5 jednostek”.
@@ -73,7 +78,7 @@ static func army_text(wave: int) -> String:
 	return ", ".join(parts)
 
 
-## „Nagroda: 200 Dr 150 Ka 200 Ży 20 Zł” albo OFFLINE_REWARD, gdy fala pójdzie bez serwera.
+## „Nagroda: 200 Dr 150 Ka 200 Ży 20 Zł” albo OFFLINE_REWARD, gdy fala samouczka pójdzie bez serwera.
 static func reward_text(reward: Array[int]) -> String:
 	if reward.is_empty():
 		return OFFLINE_REWARD
@@ -85,7 +90,7 @@ static func content_lines(wave: int, reward: Array[int]) -> PackedStringArray:
 	var w := int(SIZE.x) - 2 * PixelUi.PANEL_PAD
 	var out: PackedStringArray = [enemy_text(wave)]
 	out.append_array(PixelFont.wrap(army_text(wave), w, MAX_ARMY_LINES))
-	out.append(reward_text(reward))
+	out.append(reward_text(reward) if PveWaves.is_tutorial(wave) else ENDLESS_REWARD)
 	return out
 
 

@@ -24,7 +24,7 @@ var tries := 0
 var _failed := false
 
 
-## Treść startu fali `w` (0..PveWaves.COUNT-1).
+## Treść startu fali samouczka `w` (0..PveWaves.COUNT-1); fale po nim nie idą na serwer (ADR 0103).
 static func start_request(w: int) -> Dictionary:
 	return {"wave": w}
 

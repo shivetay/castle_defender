@@ -16,9 +16,10 @@ Fale samouczka nagradza serwer (`begin_wave`/`end_wave`, fale 0..4, limit ekonom
 
 - Od fali 6 fale idą bez końca. Fala ma skład bazowy epoki (15 jednostek: 8 lekkiej piechoty,
   3 strzelców, 3 ciężkiej piechoty, 1 konny), a liczba każdej jednostki to `ceil(n × (1 + 0,2·k))`,
-  gdzie `k` to numer fali w danej epoce, liczony od 0.
+  gdzie `k` to numer fali w danej epoce. W epoce I `k` zaczyna od 1 (fala 6 to fala 5 +20%), w kolejnych
+  epokach od 0 (pełny skład bazowy). Epoka I ma fale 6–26, epoka II kolejne 22 fale itd.
 - Fala ma najwyżej 80 wrogów. Fala, która przekroczyłaby ten limit, zaczyna od nowa
-  od składu bazowego kolejnej epoki (k = 0).
+  od składu bazowego kolejnej epoki (`k` = 0).
 - Składy bazowe:
   - I: 8 Topornik, 3 Oszczepnik, 3 Łucznik, 1 Jeździec (jak fala 5 samouczka),
   - II: 8 Włócznik, 3 Strzelec z łukiem refleksyjnym, 3 Drużynnik w przeszywanicy, 1 Kopijnik,
