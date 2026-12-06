@@ -4,7 +4,7 @@
 // wyłącznie z tokenu, nigdy z treści żądania. Mniej niż 3 celów gra uzupełnia zamkami-botami.
 // Karta dostaje siłę obrony celu tylko jako dolną granicę przedziału (#293, `strength`, mgła wojny).
 // Zapisuje tylko licznik szukań (limit); blokada celu i tarcze po ataku są w start_attack / finish_attack (#25).
-// Odwet (#41, ADR 0103): treść {"revenge_of": id ataku z historii obron} zamiast {} zwraca jedną kartę napastnika
+// Odwet (#41, ADR 0105): treść {"revenge_of": id ataku z historii obron} zamiast {} zwraca jedną kartę napastnika
 // z tego ataku (`revenge_card`, mimo tarczy i Elo, szacowany łup bez złota), gdy gracz może go teraz pomścić;
 // inaczej 404 revenge_not_found albo 409 revenge_taken / revenge_cooldown. Bez licznika szukań.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";

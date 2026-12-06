@@ -50,6 +50,8 @@ signal replay_loaded(replay: Dictionary, error: String)
 ## Serwer scalił łup PvP z zapasami przy zapisie zamku (#274, CastleSync.loot_from_rows): zmiana do
 ## doliczenia na telefonie, dodatnia u atakującego, ujemna u obrońcy. Nie przychodzi dla samych zer.
 signal loot_applied(delta: Array[int])
+## Serwer dopisał towary z nagrody fali przy zapisie zamku (#843, CastleSync.goods_from_rows): {towar: liczba}.
+signal goods_applied(delta: Dictionary)
 ## Serwer odjął poległych przy zapisie zamku (#427, CastleSync.army_from_rows): rozliczenie dla
 ## Recruitment.settle_losses.
 signal army_applied(applied: Array)
@@ -58,8 +60,9 @@ signal army_applied(applied: Array)
 signal doctrine_synced(paid: int, at_s: int)
 ## Odpowiedź na start fali PvE (#288, WaveReport.parse_start; pusty słownik przy błędzie).
 signal wave_started(start: Dictionary, error: String)
-## Odpowiedź na koniec fali PvE (#288): nagroda, którą serwer dopisał do zamku (zera przy przegranej).
-signal wave_finished(reward: Array[int], error: String)
+## Odpowiedź na koniec fali PvE (#288): nagroda, którą serwer dopisał do zamku (zera przy przegranej), i fala
+## po samouczku, z której ją policzył (-1 bez niej, ADR 0104).
+signal wave_finished(reward: Array[int], reward_wave: int, error: String)
 ## Serwer odrzucił zapis zamku spoza limitów surowców (#274, HTTP 422). Po tym sygnale zamek wraca
 ## z serwera (`castle_restored`), a gdy na serwerze go nie ma, synchronizacja stoi do końca sesji.
 signal castle_rejected
@@ -1419,9 +1422,11 @@ func handle_attack(call: int, result: int, code: int, body: String) -> void:
 			if error.is_empty() and done.is_empty():
 				error = NETWORK_ERROR  # niepełna odpowiedź: ponowienie zwróci zapisany wynik
 			var reward: Array[int] = []
+			var reward_wave := -1
 			if error.is_empty():
 				reward = done["reward"] as Array[int]
-			wave_finished.emit(reward, error)
+				reward_wave = int(done["reward_wave"])
+			wave_finished.emit(reward, reward_wave, error)
 
 
 ## Wysyła zaległy zapis od razu (przy wyjściu z gry), bez czekania na `PUSH_INTERVAL_S`.
@@ -1740,6 +1745,9 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			var delta := CastleSync.loot_from_rows(rows)
 			if delta.any(func(v: int) -> bool: return v != 0):
 				loot_applied.emit(delta)
+			var goods_delta := CastleSync.goods_from_rows(rows)
+			if not goods_delta.is_empty():
+				goods_applied.emit(goods_delta)
 			var applied := CastleSync.army_from_rows(rows)
 			if not applied.is_empty():
 				army_applied.emit(applied)

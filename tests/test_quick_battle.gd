@@ -136,11 +136,11 @@ func test_requests_carry_quick_flag() -> bool:
 func test_quick_wave_waits_for_server_minimum() -> bool:
 	var m: GDScript = load(MAIN)
 	var won := {"wave_id": "w", "won": true, "quick": true}
-	assert_eq(m.quick_wave_wait_ms(won, 1000, 2000), 4500, "czeka do 5,5 s po starcie")
-	assert_eq(m.quick_wave_wait_ms(won, 1000, 7000), 0, "po 5,5 s od razu")
-	assert_eq(m.quick_wave_wait_ms({"wave_id": "w", "won": false, "quick": true}, 1000, 2000), 0, "przegrana od razu")
-	assert_eq(m.quick_wave_wait_ms({"wave_id": "w", "won": true}, 1000, 2000), 0, "zwykła fala od razu")
-	assert_eq(m.quick_wave_wait_ms(won, -1, 2000), 0, "nieznany start: bez czekania")
+	assert_eq(m.wave_wait_ms(won, 0, 1000, 2000), 4500, "czeka do 5,5 s po starcie")
+	assert_eq(m.wave_wait_ms(won, 0, 1000, 7000), 0, "po 5,5 s od razu")
+	assert_eq(m.wave_wait_ms({"wave_id": "w", "won": false, "quick": true}, 0, 1000, 2000), 0, "przegrana od razu")
+	assert_eq(m.wave_wait_ms({"wave_id": "w", "won": true}, 0, 1000, 2000), 0, "zwykła fala od razu")
+	assert_eq(m.wave_wait_ms(won, 0, -1, 2000), 0, "nieznany start: bez czekania")
 	return true
 
 

@@ -1,5 +1,6 @@
 extends TestCase
-## Okno przed falą Oblężenia (#753): tytuł z numerem fali, wróg i skład fali, nagroda (albo „tylko z siecią”),
+## Okno przed falą Oblężenia (#753): tytuł z numerem fali (po samouczku z epoką wroga), wróg i skład fali, nagroda
+## (albo „tylko z siecią”, a po samouczku „brak”),
 ## mieszczenie się w panelu, „Zacznij” startuje falę, a „Wróć” niczego nie startuje.
 
 const U := UnitTypes.Unit
@@ -20,14 +21,33 @@ func test_texts() -> bool:
 	return true
 
 
+## Fale po samouczku (ADR 0103, ADR 0104): numer bez liczby fal, epoka wroga w tytule, nagroda z towarami.
+func test_endless_texts() -> bool:
+	var six := PveWaves.COUNT
+	assert_eq(SiegePrompt.title_text(six), "Oblężenie: fala 6 (wróg epoki I)", "fala 6")
+	assert_eq(SiegePrompt.title_text(six + 21), "Oblężenie: fala 27 (wróg epoki II)", "fala 27")
+	var lines := SiegePrompt.content_lines(six, [] as Array[int], PveWaves.goods_reward(six))
+	assert_eq(lines[lines.size() - 1], SiegePrompt.OFFLINE_REWARD, "bez sieci bez nagrody i bez towarów")
+	var reward := PveWaves.reward(six)
+	lines = SiegePrompt.content_lines(six, reward, PveWaves.goods_reward(six))
+	assert_true(" ".join(lines).contains("Towary: po 4 Surowe skóry"), "towary z nagrodą: 20 wrogów / 5")
+	assert_eq(SiegePrompt.goods_text({}), "", "bez towarów")
+	assert_eq(SiegePrompt.content_lines(0, [] as Array[int])[-1], SiegePrompt.OFFLINE_REWARD, "samouczek bez sieci")
+	return true
+
+
 func test_fits() -> bool:
 	var view := Vector2(320, 180)
 	var w := int(SiegePrompt.SIZE.x) - 2 * PixelUi.PANEL_PAD
 	var button_top := SiegePrompt.start_rect(view).position.y - SiegePrompt.panel_rect(view).position.y
-	for wave in PveWaves.COUNT:
+	var waves: Array[int] = []
+	for wave in PveWaves.COUNT + 120:
+		waves.append(wave)
+	waves.append(PveWaves.MAX_WAVE)
+	for wave in waves:
 		assert_true(PixelFont.text_width(SiegePrompt.title_text(wave)) <= w, "tytuł fali %d" % (wave + 1))
-		var lines := SiegePrompt.content_lines(wave, PveWaves.reward(wave))
-		assert_true(lines.size() <= 2 + SiegePrompt.MAX_ARMY_LINES, "linie fali %d" % (wave + 1))
+		var lines := SiegePrompt.content_lines(wave, PveWaves.reward(wave), PveWaves.goods_reward(wave))
+		assert_true(lines.size() <= 2 + SiegePrompt.MAX_ARMY_LINES + SiegePrompt.MAX_GOODS_LINES, "linie fali %d" % (wave + 1))
 		assert_true(SiegePrompt.TEXT_TOP + lines.size() * PixelFont.LINE <= button_top, "tekst nad przyciskami")
 		for line in lines:
 			assert_true(PixelFont.text_width(line) <= w, "„%s” mieści się" % line)

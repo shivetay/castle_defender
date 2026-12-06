@@ -13,6 +13,8 @@ const SECTION_NAMES: Array[String] = ["Jednostki", "Budynki", "Klasy", "Towary",
 const ENGINEERING_NAME := "inżynieria"
 ## Pusta lista (font nie ma pauzy).
 const NONE := "brak"
+## Grupa budynków, które zamek ma od startu (bez kategorii w panelu Buduj).
+const STARTING_GROUP := "budynek startowy zamku"
 
 
 ## Hasło: tytuł, epoka (0 = I; -1: bez epoki), ikona na liście i akapity treści (panel łamie je na szerokość).
@@ -182,9 +184,13 @@ static func counter_lines(unit: int) -> PackedStringArray:
 
 # --- Budynki -----------------------------------------------------------------------------------
 
-## Budynki w kolejności kategorii panelu Buduj, a w kategorii od epoki I.
+## Budynki startowe zamku (BuildingTypes.is_unique: Dwór, donżon, Strażnica z Oblężeniem…), potem budynki
+## w kolejności kategorii panelu Buduj, a w kategorii od epoki I.
 static func building_order() -> Array[int]:
 	var out: Array[int] = []
+	for kind: int in BuildingTypes.Kind.values():
+		if BuildingTypes.is_unique(kind):
+			out.append(kind)
 	for cat in BuildingTypes.CATEGORY_NAMES.size():
 		for age in Ages.COUNT:
 			for kind in BuildingTypes.in_category(cat):
@@ -204,8 +210,9 @@ static func building_entries() -> Array[Entry]:
 
 static func building_body(kind: int) -> PackedStringArray:
 	var out: PackedStringArray = []
-	out.append("%s, %s." % [Ages.age_name(BuildPanel.age_of(kind)),
-			BuildingTypes.CATEGORY_NAMES[BuildingTypes.category(kind)].to_lower()])
+	var cat := BuildingTypes.category(kind)
+	var group := STARTING_GROUP if cat < 0 else BuildingTypes.CATEGORY_NAMES[cat].to_lower()
+	out.append("%s, %s." % [Ages.age_name(BuildPanel.age_of(kind)), group])
 	if BuildPanel.DESCRIPTIONS.has(kind):
 		out.append("%s." % BuildPanel.DESCRIPTIONS[kind])
 	var tech: String = BuildConfig.REQUIRED_TECH.get(kind, "")
@@ -371,7 +378,7 @@ static func general_entries() -> Array[Entry]:
 	return out
 
 
-## Odwet (#41, ADR 0103): reguła PvP spoza danych gry. Stoi w dziale Klasy obok innych reguł, bo szósta
+## Odwet (#41, ADR 0105): reguła PvP spoza danych gry. Stoi w dziale Klasy obok innych reguł, bo szósta
 ## zakładka nie mieści się w 320 px.
 static func revenge_entry() -> Entry:
 	var revenge := Entry.new("Odwet", -1)

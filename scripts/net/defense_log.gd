@@ -96,7 +96,7 @@ class Report:
 	var has_replay := false
 	## Siła obrony zamku napastnika (#293): dolna granica przedziału z serwera, -1 bez zamku.
 	var defense := -1
-	## Odwet (#41, ADR 0103): za ile sekund od pobrania historii można pomścić ten atak (0 teraz), -1 wcale.
+	## Odwet (#41, ADR 0105): za ile sekund od pobrania historii można pomścić ten atak (0 teraz), -1 wcale.
 	var revenge_s := -1
 	## Ten atak był Odwetem napastnika za mój wcześniejszy atak.
 	var was_revenge := false

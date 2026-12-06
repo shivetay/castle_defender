@@ -1,4 +1,4 @@
-# ADR 0103: Odwet
+# ADR 0105: Odwet
 
 - **Status:** przyjęty
 - **Data:** 2026-12-06

@@ -10,7 +10,7 @@ extends RefCounted
 const PATH := "/functions/v1/start_attack"
 ## Odmowa: zamek-bot powyżej postępu kampanii na serwerze (#386, ADR 0015).
 const BOT_LOCKED := "bot_locked"
-## Odmowy Odwetu (#41, ADR 0103): atak za stary, cudzy albo napastnik z innej epoki; atak już pomszczony;
+## Odmowy Odwetu (#41, ADR 0105): atak za stary, cudzy albo napastnik z innej epoki; atak już pomszczony;
 ## Odwet w ostatnich 24 h. Te same kody daje karta Odwetu z `find_targets`.
 const REVENGE_NOT_FOUND := "revenge_not_found"
 const REVENGE_TAKEN := "revenge_taken"
@@ -36,7 +36,7 @@ static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null,
 	return d
 
 
-## Treść żądania ataku na gracza (`defender_id` = uuid konta), z `front` jak w request_bot. Odwet (#41, ADR 0103):
+## Treść żądania ataku na gracza (`defender_id` = uuid konta), z `front` jak w request_bot. Odwet (#41, ADR 0105):
 ## `revenge_of` to id ataku tego gracza na mój zamek; serwer sprawdza, że to ten napastnik, i omija jego tarczę.
 static func request_player(defender_id: String, army: Array = [], front: int = 0, revenge_of: String = "") -> Dictionary:
 	var d := {"defender_id": defender_id, "army": army}

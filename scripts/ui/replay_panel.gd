@@ -6,7 +6,7 @@ extends Node2D
 ## siła jego armii i przedział siły obrony jego zamku z serwera (#293, np. „Obr. 200-250”, „Obr. ?” bez zamku). Dotknięcie
 ## wiersza pyta serwer o powtórkę tej obrony; obrona bez powtórki (sprzed #29) jest wyszarzona i nic nie
 ## robi. Wróć zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
-## Odwet (#41, ADR 0103): wiersz ataku, który da się pomścić, ma po prawej przycisk „Odwet” na całą wysokość
+## Odwet (#41, ADR 0105): wiersz ataku, który da się pomścić, ma po prawej przycisk „Odwet” na całą wysokość
 ## wiersza; gdy limit raz na 24 h jest zużyty, przycisk jest wyszarzony z czasem pod napisem („za 4h”).
 ## Atak, który sam był Odwetem, ma dopisek „Odwet” w pierwszej linii.
 @warning_ignore_start("integer_division")

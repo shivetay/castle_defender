@@ -85,7 +85,7 @@ Propozycja:
 - Złoto tylko z pierwszego ataku na ten sam zamek w ciągu 24 h (dobór już nie podsuwa tego samego celu przez 24 h, [[Backend PvP]]).
 - Mniej albo zero złota za cel dużo słabszy od własnej armii (przedział siły z [[ADR/0004-sila-celu-pvp-przedzial-z-serwera|ADR 0004]]) i za zamek nieaktywny od wielu dni.
 - Konto musi mieć minimalny postęp (np. Dwór 3), żeby atak na jego zamek dawał złoto. Utrudnia to farmienie świeżymi kontami bez zbierania identyfikatorów urządzeń.
-- Odwet, Test obrony i sparing nie dają złota (Odwet: [[ADR/0103-odwet|ADR 0103]]).
+- Odwet, Test obrony i sparing nie dają złota (Odwet: [[ADR/0105-odwet|ADR 0105]]).
 
 ## Reklamy i zakupy
 

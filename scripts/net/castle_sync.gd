@@ -27,7 +27,7 @@ const SELECT_OWN := "map_seed,save_version,revision,data"
 ## Najwięcej wpisów rozliczenia strat w jednej odpowiedzi (#427): kilka ataków po 8 oddziałów.
 const MAX_ARMY_APPLIED := 64
 ## Doktryna zamku (#107): liczba płatnych zmian i chwila ostatniej zmiany według zegara serwera (blokada 8 h).
-const SELECT_PUSH := "revision,loot_applied,army_applied,doctrine_paid,doctrine_changed_at"
+const SELECT_PUSH := "revision,loot_applied,goods_applied,army_applied,doctrine_paid,doctrine_changed_at"
 ## Kod HTTP, którym serwer odrzuca zapis zamku spoza limitów surowców (#274, SQLSTATE PT422 w wyzwalaczu
 ## `castles_resources`). Telefon przywraca wtedy zamek z serwera, zamiast ponawiać ten sam zapis.
 const REJECTED_HTTP := 422
@@ -183,6 +183,25 @@ static func army_from_rows(rows: Variant) -> Array:
 				or int(e[1]) <= 0 or int(e[2]) < 0 or int(e[2]) > RecruitmentConfig.SQUAD_SIZE:
 			return []
 		out.append([e[0] as String, int(e[1]), int(e[2])])
+	return out
+
+
+## Towary z nagród fal, które serwer dopisał przy tym zapisie (#843, `castles.goods_applied`, ADR 0104):
+## {towar: liczba > 0}. Pusty słownik, gdy odpowiedź ich nie ma albo jest zła (zły towar, ujemna liczba).
+static func goods_from_rows(rows: Variant) -> Dictionary:
+	var raw: Variant = first_row(rows).get("goods_applied")
+	if not raw is Dictionary:
+		return {}
+	var out := {}
+	for key: Variant in raw as Dictionary:
+		var v: Variant = (raw as Dictionary)[key]
+		if not key is String or not (key as String).is_valid_int() or not _whole(v):
+			return {}
+		var good := (key as String).to_int()
+		if good < 0 or good >= GoodsConfig.count() or int(v) < 0 or int(v) > GoodsConfig.ARMORY_CAPACITY:
+			return {}
+		if int(v) > 0:
+			out[good] = int(v)
 	return out
 
 

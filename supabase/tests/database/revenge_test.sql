@@ -1,4 +1,4 @@
--- Testy Odwetu (#41, ADR 0103), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy Odwetu (#41, ADR 0105), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: obrońca raz na 24 h zaczyna atak na napastnika z ataku zakończonego w ostatnich 24 h, mimo jego tarczy
 -- i Elo; tylko ten napastnik, tylko w tej samej epoce, każdy atak raz, Odwetu nie da się pomścić; kopia zamku do
 -- bitwy ma 0 złota; historia obron mówi, za ile można pomścić atak i czy atak był Odwetem; gracz nie woła

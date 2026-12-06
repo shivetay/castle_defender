@@ -1,4 +1,4 @@
--- #41 (ADR 0103): Odwet. Raz na 24 h gracz może zaatakować gracza, który go napadł, mimo jego tarczy.
+-- #41 (ADR 0105): Odwet. Raz na 24 h gracz może zaatakować gracza, który go napadł, mimo jego tarczy.
 --
 -- - `attacks.revenge_of`: atak, który ten atak mści. Każdy atak można pomścić raz (indeks unikalny), a limit
 --   raz na 24 h liczy się od startu ataku odwetowego (także porzuconego).
@@ -14,7 +14,7 @@
 --   `was_revenge` (ten atak był Odwetem). Ciało z `20261201150000_attack_retention.sql`.
 
 alter table public.attacks add column revenge_of uuid references public.attacks (id) on delete set null;
-comment on column public.attacks.revenge_of is 'Odwet (#41, ADR 0103): atak, który ten atak mści; null dla zwykłego ataku.';
+comment on column public.attacks.revenge_of is 'Odwet (#41, ADR 0105): atak, który ten atak mści; null dla zwykłego ataku.';
 create unique index attacks_revenge_of_key on public.attacks (revenge_of) where revenge_of is not null;
 create index attacks_revenge_attacker_idx on public.attacks (attacker_id, started_at) where revenge_of is not null;
 
@@ -227,7 +227,7 @@ comment on function public.match_targets(uuid) is
 revoke all on function public.match_targets(uuid) from public, anon, authenticated;
 grant execute on function public.match_targets(uuid) to service_role;
 
--- #41 (ADR 0103): karta celu Odwetu za atak p_attack; wyjątki jak private.revenge_target. Szacowany łup bez złota,
+-- #41 (ADR 0105): karta celu Odwetu za atak p_attack; wyjątki jak private.revenge_target. Szacowany łup bez złota,
 -- bo Odwet złota nie daje.
 create function public.revenge_card(p_player uuid, p_attack uuid)
 returns table (
@@ -257,7 +257,7 @@ end;
 $$;
 
 comment on function public.revenge_card(uuid, uuid) is
-  'Odwet (#41, ADR 0103): karta celu napastnika z ataku p_attack na p_player (jak match_targets, szacowany łup bez złota), gdy p_player może go teraz pomścić; inaczej revenge_not_found, revenge_taken albo revenge_cooldown. Tylko dla service_role (Edge Function find_targets).';
+  'Odwet (#41, ADR 0105): karta celu napastnika z ataku p_attack na p_player (jak match_targets, szacowany łup bez złota), gdy p_player może go teraz pomścić; inaczej revenge_not_found, revenge_taken albo revenge_cooldown. Tylko dla service_role (Edge Function find_targets).';
 revoke all on function public.revenge_card(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.revenge_card(uuid, uuid) to service_role;
 
@@ -311,7 +311,7 @@ begin
   if p_defender = p_attacker then
     raise exception 'self_attack' using errcode = 'P0001';
   end if;
-  -- #41 (ADR 0103): Odwet tylko na gracza
+  -- #41 (ADR 0105): Odwet tylko na gracza
   if p_revenge is not null and p_defender is null then
     raise exception 'bad_target' using errcode = 'P0001';
   end if;
@@ -330,7 +330,7 @@ begin
   if not found then
     raise exception 'attacker_not_found' using errcode = 'P0001';
   end if;
-  -- #41 (ADR 0103): Odwet na napastnika z ataku p_revenge; po blokadzie wiersza atakującego, więc dwa równoległe
+  -- #41 (ADR 0105): Odwet na napastnika z ataku p_revenge; po blokadzie wiersza atakującego, więc dwa równoległe
   -- starty Odwetu tego samego gracza nie przejdą obok limitu raz na 24 h
   if p_revenge is not null and private.revenge_target(p_attacker, p_revenge) is distinct from p_defender then
     raise exception 'bad_target' using errcode = 'P0001';
@@ -455,7 +455,7 @@ begin
       raise exception 'target_not_found' using errcode = 'P0001';
     end if;
     v_castle := private.castle_with_pending(p_defender, v_castle);
-    -- #41 (ADR 0103): Odwet omija tarczę i Elo ±100, ale nie epokę; złota nie daje, więc kopia zamku do bitwy
+    -- #41 (ADR 0105): Odwet omija tarczę i Elo ±100, ale nie epokę; złota nie daje, więc kopia zamku do bitwy
     -- ma 0 złota (łup liczony z kopii w end_attack, attack_loot i na telefonie daje wtedy 0 złota)
     if p_revenge is null
         and exists (select 1 from public.shields s where s.player_id = p_defender and s.until > now()) then

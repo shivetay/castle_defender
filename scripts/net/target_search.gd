@@ -7,7 +7,7 @@ extends RefCounted
 ## Dane z serwera pochodzą od innych graczy, więc są niezaufane: nazwy przechodzą przez te same
 ## reguły co w onboardingu (PlayerProfile), liczby są przycinane, a zarys budynków ograniczony
 ## do mapy i do MAX_FOOTPRINT prostokątów.
-## Odwet (#41, ADR 0103): ta sama funkcja z treścią {"revenge_of": id ataku z historii obron} zwraca jedną kartę
+## Odwet (#41, ADR 0105): ta sama funkcja z treścią {"revenge_of": id ataku z historii obron} zwraca jedną kartę
 ## napastnika z tego ataku (mimo jego tarczy i Elo, szacowany łup bez złota); cel pamięta id ataku do `start_attack`.
 
 const PATH := "/functions/v1/find_targets"

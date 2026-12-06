@@ -31,12 +31,15 @@ func test_every_item_has_entry() -> bool:
 	var kinds := 0
 	for cat in BuildingTypes.CATEGORY_NAMES.size():
 		kinds += BuildingTypes.in_category(cat).size()
-	assert_eq(WikiText.entries(S.BUILDINGS).size(), kinds, "każdy budynek z panelu Buduj")
+	for kind: int in BuildingTypes.Kind.values():
+		if BuildingTypes.is_unique(kind):
+			kinds += 1
+	assert_eq(WikiText.entries(S.BUILDINGS).size(), kinds, "każdy budynek z panelu Buduj i startowy")
 	assert_eq(WikiText.entries(S.GENERALS).size(), Generals.NAMES.size() + 1, "generałowie i perki dodatkowe")
 	return true
 
 
-## Reguła PvP spoza danych gry w dziale Klasy: Odwet (#41, ADR 0103) bez złota, raz na dobę, z Historii obron.
+## Reguła PvP spoza danych gry w dziale Klasy: Odwet (#41, ADR 0105) bez złota, raz na dobę, z Historii obron.
 func test_pvp_entries() -> bool:
 	var e := _find(WikiText.entries(S.CLASSES), "Odwet")
 	assert_true(e != null, "hasło Odwet")
@@ -91,6 +94,8 @@ func test_building_entries() -> bool:
 	assert_true(hunter.contains("Dla wytwórców:") and hunter.contains(BuildingTypes.name_of(K.TANNERY)), "półprodukt")
 	var range_text := _text(_find(buildings, BuildingTypes.name_of(K.ARCHERY_RANGE)))
 	assert_true(range_text.contains("Szkoli:") and range_text.contains(UnitTypes.unit_name(U.ARCHER)), "Strzelnica")
+	var watch := _text(_find(buildings, BuildingTypes.name_of(K.WATCHTOWER)))
+	assert_true(watch.contains("fale bez końca") and watch.contains(WikiText.STARTING_GROUP), "Strażnica: Oblężenie bez końca (ADR 0103)")
 	return true
 
 

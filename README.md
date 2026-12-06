@@ -1416,7 +1416,7 @@ ataku na gracza (`bad_plan`), więc trzeba grać z APK z #29 lub nowszego. Stara
 jest w kodzie; migracja `defense_history` i Edge Function `defense_history` są na projekcie.
 Siła celu PvP jako przedział z serwera (#293) jest w kodzie. Migracja `target_strength` i nowe wersje Edge Functions
 `find_targets` i `defense_history` są na projekcie (starsza wersja gry pomija nowe pola).
-Odwet (#41, ADR 0103) jest w kodzie: przycisk w Historii obron, raz na 24 h atak na napastnika z ostatniej doby
+Odwet (#41, ADR 0105) jest w kodzie: przycisk w Historii obron, raz na 24 h atak na napastnika z ostatniej doby
 mimo jego tarczy i Elo, w tej samej epoce, bez złota. Migracja `revenge` i nowe wersje Edge Functions `start_attack`,
 `find_targets` i `defense_history` czekają na wgranie (do tego czasu przycisk się nie pojawia, bo historia nie oddaje
 `revenge_s`).

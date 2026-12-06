@@ -1,5 +1,5 @@
 extends TestCase
-## Odwet (#41, ADR 0103): pola Odwetu w historii obron, przycisk Odwetu w Historii obron, karta napastnika
+## Odwet (#41, ADR 0105): pola Odwetu w historii obron, przycisk Odwetu w Historii obron, karta napastnika
 ## z `find_targets`, `revenge_of` w starcie ataku, komunikaty odmów i umowa z serwerem (limit 24 h).
 
 const UID := "00000000-0000-0000-0000-0000000041cc"
@@ -7,7 +7,7 @@ const ATTACK := "00000000-0000-0000-0000-0000000041aa"
 const ENEMY := "00000000-0000-0000-0000-0000000041bb"
 const SESSION_PATH := "user://test_revenge_session.json"
 const SYNC_PATH := "user://test_revenge_sync.json"
-const MIGRATION := "res://supabase/migrations/20261213100000_revenge.sql"
+const MIGRATION := "res://supabase/migrations/20261213110000_revenge.sql"
 const HISTORY_FUNCTION := "res://supabase/functions/defense_history/index.ts"
 const TARGETS_FUNCTION := "res://supabase/functions/find_targets/index.ts"
 const START_FUNCTION := "res://supabase/functions/start_attack/index.ts"

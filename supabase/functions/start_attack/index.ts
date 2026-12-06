@@ -63,7 +63,7 @@ const ERRORS: Record<string, number> = {
   bad_general: 400,
   unsupported_version: 409,
   bad_side: 400,
-  // #41 (ADR 0103): Odwet za atak `revenge_of` (private.revenge_target)
+  // #41 (ADR 0105): Odwet za atak `revenge_of` (private.revenge_target)
   revenge_not_found: 404,
   revenge_taken: 409,
   revenge_cooldown: 409,
@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
   if (defenderId != null && !UUID.test(defenderId)) {
     return json({ error: "bad_target" }, 400);
   }
-  // #41 (ADR 0103): Odwet za atak na zamek gracza; napastnika z ataku i warunki sprawdza begin_attack
+  // #41 (ADR 0105): Odwet za atak na zamek gracza; napastnika z ataku i warunki sprawdza begin_attack
   const revengeOf = typeof b.revenge_of === "string" ? b.revenge_of : null;
   if (b.revenge_of !== undefined && (revengeOf == null || !UUID.test(revengeOf) || defenderId == null)) {
     return json({ error: "bad_target" }, 400);
