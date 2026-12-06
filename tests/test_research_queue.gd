@@ -165,7 +165,7 @@ func test_panel_labels() -> bool:
 
 
 func test_server_constants_match_game() -> bool:
-	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261211100000_research_queue.sql")
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261211120000_research_queue.sql")
 	assert_true(sql.contains("FREE_WAITING = %d" % ResearchConfig.FREE_WAITING), "znacznik FREE_WAITING")
 	assert_true(sql.contains("> %d + private.research_extra_slots(p_castle)" % ResearchConfig.FREE_WAITING), "limit kolejki")
 	assert_true(sql.contains("MAX_EXTRA_SLOTS = %d" % ResearchConfig.MAX_EXTRA_SLOTS), "znacznik MAX_EXTRA_SLOTS")
