@@ -17,7 +17,7 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000599a1'),  -- gracz A: 170 złota
   ('00000000-0000-0000-0000-0000000599b1'),  -- gracz B: 100 złota
   ('00000000-0000-0000-0000-0000000599c1');  -- gracz C: 3 generałów, 20 złota
-update public.players set rating = 63400, age = 0
+update public.players set attack_rating = 63400, defense_rating = 63400, age = 0
 where id::text like '00000000-0000-0000-0000-0000000599%';
 
 create function pg_temp.as_admin() returns void language sql as $$

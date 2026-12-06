@@ -8,7 +8,7 @@ set search_path = public, extensions;
 select plan(5);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000790a1');
-update public.players set rating = 63500, age = 0 where id = '00000000-0000-0000-0000-0000000790a1';
+update public.players set attack_rating = 63500, defense_rating = 63500, age = 0 where id = '00000000-0000-0000-0000-0000000790a1';
 
 -- ---- katalog ----
 select is(array(select private.general_perk_age(p) from generate_series(2, 3) p), '{2, 2}'::integer[],

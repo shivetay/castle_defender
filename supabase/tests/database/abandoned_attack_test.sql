@@ -18,7 +18,7 @@ insert into test_ids values
   ('00000000-0000-0000-0000-0000000425a1'), ('00000000-0000-0000-0000-0000000425d1'),
   ('00000000-0000-0000-0000-0000000425d2'), ('00000000-0000-0000-0000-0000000425d3');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 64250, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 64250, defense_rating = 64250, age = 0 where id in (select id from test_ids);
 delete from private.attack_verifications;
 update private.settings set value = 'shadow' where key = 'verification_mode';
 update private.settings set value = 'shadow' where key = 'bot_verification_mode';

@@ -1,12 +1,12 @@
 -- Testy doboru przeciwnika (#24), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: klient nie wywoła `match_targets` (czyta cudze zamki), serwer dostaje najwyżej 3 graczy
--- bez tarczy, z tej samej epoki (#383) i z rankingiem ±100, nieatakowanych przez niego w 24 h, bez siebie samego;
+-- bez tarczy, z tej samej epoki (#383) i z Elo obrony ±100 od Elo ataku A (#811), nieatakowanych przez niego w 24 h, bez siebie samego;
 -- karta dostaje sam zarys budynków i zaokrąglony szacowany łup.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(25);
+select plan(26);
 
 -- #282: bilans surowców ma własny test (`economy_growth_test.sql`). Zamki w tym teście nie mają zgodnego
 -- bilansu, więc każdy zapis zamku dostaje kredyt bez limitu (przed wstawieniem i po każdym zapisie).
@@ -28,10 +28,11 @@ create trigger castles_economy_free before insert on public.castles
 create trigger castles_economy_free_after after insert or update of data on public.castles
   for each row execute function pg_temp.economy_free();
 
--- A atakuje. B, G, I: pasują. C: tarcza. D: epoka 2. E: ranking +200. F: atakowany przez A 2 h temu.
+-- A atakuje. B, G, I: pasują. C: tarcza. D: epoka 2. E: Elo obrony +200 (Elo ataku równe A). F: atakowany przez A 2 h temu.
 -- H: zamek bez nazwy (bez onboardingu). J: pasuje, ale bez nazwy zamku do drugiej części testu.
--- K: atakował B (cudzy atak nie wyklucza B), sam ma ranking +1000. L: bez zamku.
--- Test dotyka tylko swoich kont, a ich ranking leży w paśmie 50 000, w którym nie ma prawdziwych
+-- K: atakował B (cudzy atak nie wyklucza B), sam ma Elo +1000. L: bez zamku.
+-- #811: liczy się Elo ataku A i Elo obrony celu; Elo obrony A i Elo ataku G są daleko i nic nie zmieniają.
+-- Test dotyka tylko swoich kont, a ich Elo leży w paśmie 50 000, w którym nie ma prawdziwych
 -- graczy, więc wynik nie zależy od innych danych w bazie (testy biegną też na projekcie w chmurze,
 -- w transakcji, która się cofa).
 create temp table test_ids (id uuid primary key) on commit drop;
@@ -45,14 +46,15 @@ insert into test_ids values
 insert into auth.users (id) select id from test_ids;
 
 -- G = a2, H = a3, I = a4, J = a5, K = a6, L = a7
-update public.players set rating = 50000, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 50000, defense_rating = 50000, age = 0 where id in (select id from test_ids);
 update public.players set nickname = 'Bolko' where id = '00000000-0000-0000-0000-0000000000b1';
-update public.players set rating = 50100 where id = '00000000-0000-0000-0000-0000000000a2';
-update public.players set rating = 49900 where id = '00000000-0000-0000-0000-0000000000a4';
+update public.players set attack_rating = 60000, defense_rating = 50100 where id = '00000000-0000-0000-0000-0000000000a2';
+update public.players set defense_rating = 70000 where id = '00000000-0000-0000-0000-0000000000a1';
+update public.players set attack_rating = 49900, defense_rating = 49900 where id = '00000000-0000-0000-0000-0000000000a4';
 -- #383: epoka +1 już nie pasuje, przypadki w same_age_matching_test.sql
 update public.players set age = 2 where id = '00000000-0000-0000-0000-0000000000d1';
-update public.players set rating = 50200 where id = '00000000-0000-0000-0000-0000000000e1';
-update public.players set rating = 51000 where id = '00000000-0000-0000-0000-0000000000a6';
+update public.players set attack_rating = 50000, defense_rating = 50200 where id = '00000000-0000-0000-0000-0000000000e1';
+update public.players set attack_rating = 51000, defense_rating = 51000 where id = '00000000-0000-0000-0000-0000000000a6';
 
 insert into public.castles (player_id, map_seed, save_version, data)
 select t.id, 4242, 8, jsonb_build_object('profile', jsonb_build_object('castle_name', 'Gród', 'ruler', 'kasztelan'))
@@ -110,7 +112,7 @@ select results_eq(
   $$select player_id from public.match_targets('00000000-0000-0000-0000-0000000000a1') order by player_id$$,
   $$values ('00000000-0000-0000-0000-0000000000a2'::uuid), ('00000000-0000-0000-0000-0000000000a4'::uuid),
     ('00000000-0000-0000-0000-0000000000b1'::uuid)$$,
-  'dobór: B, G (atak sprzed 25 h), I (wygasła tarcza, ranking -100)');
+  'dobór: B, G (atak sprzed 25 h, Elo obrony +100), I (wygasła tarcza, Elo obrony -100)');
 select is_empty(
   $$select 1 from public.match_targets('00000000-0000-0000-0000-0000000000a1')
     where player_id = '00000000-0000-0000-0000-0000000000a1'$$,
@@ -122,7 +124,7 @@ select is_empty(
 select is_empty(
   $$select 1 from public.match_targets('00000000-0000-0000-0000-0000000000a1')
     where player_id in ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000e1')$$,
-  'bez epoki +2 i rankingu +200');
+  'bez epoki +2 i Elo obrony +200');
 select is_empty(
   $$select 1 from public.match_targets('00000000-0000-0000-0000-0000000000a1')
     where player_id = '00000000-0000-0000-0000-0000000000f1'$$,
@@ -137,7 +139,7 @@ select results_eq(
   $$select nickname, castle_name, ruler, age, rating, map_seed
     from public.match_targets('00000000-0000-0000-0000-0000000000a1')
     where player_id = '00000000-0000-0000-0000-0000000000b1'$$,
-  $$values ('Bolko'::text, 'Bardzo Długa Naz'::text, 'kasztelan'::text, 0::smallint, 1000, 777::bigint)$$,
+  $$values ('Bolko'::text, 'Bardzo Długa Naz'::text, 'kasztelan'::text, 0::smallint, 50000, 777::bigint)$$,
   'karta: nick, nazwa zamku przycięta do 16 znaków, władca, epoka, ranking obrony (#27), seed terenu');
 select is(
   (select footprint from public.match_targets('00000000-0000-0000-0000-0000000000a1')
@@ -154,6 +156,7 @@ select is(
    where player_id = '00000000-0000-0000-0000-0000000000a2'),
   array[0, 0, 0, 0],
   'zamek bez ekonomii: łup zerowy, bez błędu');
+select hasnt_column('public', 'players', 'rating', '#811: martwa kolumna players.rating usunięta');
 select is_empty(
   $$select 1 from public.match_targets(null)$$,
   'bez atakującego: pusto');

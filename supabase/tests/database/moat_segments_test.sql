@@ -10,7 +10,7 @@ set search_path = public, extensions;
 select plan(11);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000665a1');
-update public.players set rating = 66510, age = 0 where id = '00000000-0000-0000-0000-0000000665a1';
+update public.players set attack_rating = 66510, defense_rating = 66510, age = 0 where id = '00000000-0000-0000-0000-0000000665a1';
 
 -- Zamek jak w `wall_segments_test.sql` (Dwór 1, donżon, Chata drwala 1, Koszary 1) z budynkami `p_more`,
 -- zapasami `p_amounts` i kolejką `p_queue`.

@@ -10,7 +10,7 @@ set search_path = public, extensions;
 select plan(12);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000320a1');
-update public.players set rating = 63200, age = 0 where id = '00000000-0000-0000-0000-0000000320a1';
+update public.players set attack_rating = 63200, defense_rating = 63200, age = 0 where id = '00000000-0000-0000-0000-0000000320a1';
 
 -- Zamek jak w economy_growth_test: Dwór 1, donżon, Chata drwala 1 i Koszary 1, zapasy `p_amounts`.
 create function pg_temp.castle(p_amounts jsonb, p_extra jsonb default '{}') returns jsonb language sql as $$

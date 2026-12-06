@@ -41,7 +41,7 @@ insert into test_ids values
   ('00000000-0000-0000-0000-0000000274a1'), ('00000000-0000-0000-0000-0000000274b1'),
   ('00000000-0000-0000-0000-0000000274c1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 62740, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 62740, defense_rating = 62740, age = 0 where id in (select id from test_ids);
 grant select on test_ids to authenticated;
 
 -- Zamek z zapasami `p_amounts` i Magazynem na poziomie `p_wh` (0: bez Magazynu). Dwór 3 i Koszary 3 + 2 dają

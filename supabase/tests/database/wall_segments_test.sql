@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(24);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000371a1');
-update public.players set rating = 63710, age = 0 where id = '00000000-0000-0000-0000-0000000371a1';
+update public.players set attack_rating = 63710, defense_rating = 63710, age = 0 where id = '00000000-0000-0000-0000-0000000371a1';
 
 -- Zamek jak w `economy_growth_test.sql` (Dwór 1, donżon, Chata drwala 1, Koszary 1) z budynkami `p_more`
 -- (dopisane do siatki), zapasami `p_amounts` i kolejką `p_queue`.

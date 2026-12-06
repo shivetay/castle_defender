@@ -15,7 +15,7 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000789f1'),  -- admin
   ('00000000-0000-0000-0000-0000000789a1'),  -- gracz A: zamek epoki II
   ('00000000-0000-0000-0000-0000000789b1');  -- gracz B: zamek epoki III
-update public.players set rating = 63500, age = 0
+update public.players set attack_rating = 63500, defense_rating = 63500, age = 0
 where id::text like '00000000-0000-0000-0000-0000000789%';
 
 -- Zamek: Dwór na poziomie `p_manor` (6 i badania O1, G1, A7: epoka II; 11 i G6: epoka III), 170 złota

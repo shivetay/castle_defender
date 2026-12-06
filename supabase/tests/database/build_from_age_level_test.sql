@@ -14,7 +14,7 @@ set search_path = public, extensions;
 select plan(24);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000664a1');
-update public.players set rating = 66410, age = 2 where id = '00000000-0000-0000-0000-0000000664a1';
+update public.players set attack_rating = 66410, defense_rating = 66410, age = 2 where id = '00000000-0000-0000-0000-0000000664a1';
 
 -- Zamek epoki III: Dwór 11, donżon 11, Magazyn 11 (pojemność 8500) i budynki `p_more`, zapasy `p_amounts`
 -- i kolejka `p_queue`. Badania przejść epok I → II → III z wymaganiami z drzewka.

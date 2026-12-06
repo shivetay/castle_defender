@@ -41,7 +41,7 @@ insert into side_attacks values
   ('detected', gen_random_uuid(), '00000000-0000-0000-0000-0000000601b6');
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000601a1');
 insert into auth.users (id) select defender from side_attacks;
-update public.players set rating = 66010, age = 0
+update public.players set attack_rating = 66010, defense_rating = 66010, age = 0
 where id in (select defender from side_attacks) or id = '00000000-0000-0000-0000-0000000601a1';
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
 insert into private.sim_versions (version, supported) values (1000, true), (1001, true)

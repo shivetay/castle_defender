@@ -13,7 +13,7 @@ select plan(36);
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values ('00000000-0000-0000-0000-00000000421a'), ('00000000-0000-0000-0000-00000000421b');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 4210, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 4210, defense_rating = 4210, age = 0 where id in (select id from test_ids);
 
 -- Dwór 3 (limit 6 pułapek), Koszary, Chata łowcy; G18 (Wilczy dół) i O2 (Kolczatka) zbadane, A42 nie
 insert into public.castles (player_id, map_seed, save_version, data)

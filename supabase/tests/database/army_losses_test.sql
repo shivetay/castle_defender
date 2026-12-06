@@ -17,7 +17,7 @@ insert into test_ids values
   ('00000000-0000-0000-0000-0000000427a1'), ('00000000-0000-0000-0000-0000000427d1'),
   ('00000000-0000-0000-0000-0000000427d2'), ('00000000-0000-0000-0000-0000000427d3');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 64270, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 64270, defense_rating = 64270, age = 0 where id in (select id from test_ids);
 delete from private.attack_verifications;
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
 update private.settings set value = '0' where key = 'army_losses_min_sim';

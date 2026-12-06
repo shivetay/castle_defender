@@ -28,7 +28,7 @@ update private.settings set value = 'shadow' where key in ('verification_mode', 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000107a1'),
   ('00000000-0000-0000-0000-0000000107b1');
-update public.players set rating = 64107 where id in ('00000000-0000-0000-0000-0000000107a1',
+update public.players set attack_rating = 64107, defense_rating = 64107 where id in ('00000000-0000-0000-0000-0000000107a1',
   '00000000-0000-0000-0000-0000000107b1');
 
 -- Zamek z Dworem 1, badaniami `p_done`, doktryną `p_doctrine` (null: bez pola) i złotem `p_gold`.

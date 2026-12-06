@@ -12,7 +12,7 @@ select plan(7);
 -- sprawdza wpis ataku wprost, bo wyzwalacz działa na każdy wpis w `public.attacks`. Ranking w paśmie
 -- 80 000 (bez prawdziwych graczy), bo testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000b1');
-update public.players set rating = 80000, age = 0 where id = '00000000-0000-0000-0000-0000000000b1';
+update public.players set attack_rating = 80000, defense_rating = 80000, age = 0 where id = '00000000-0000-0000-0000-0000000000b1';
 insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000000b1', 31, 8, jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Zwiadowczy'),

@@ -17,7 +17,7 @@ insert into test_ids values
 grant select on test_ids to authenticated;
 insert into auth.users (id) select id from test_ids;
 -- konto A założone miesiąc temu: bez resetu czas pierwszego zapisu liczyłby się od tej chwili
-update public.players set rating = 1200, age = 1, bots_beaten = 5, created_at = now() - interval '30 days'
+update public.players set attack_rating = 1200, defense_rating = 1200, age = 1, bots_beaten = 5, created_at = now() - interval '30 days'
 where id = '00000000-0000-0000-0000-0000000560a1';
 
 -- Zamek: Dwór 1, donżon i Kamieniołom 1 (kamień 60 na godzinę), zapasy `p_amounts`.
@@ -99,8 +99,8 @@ select is((select count(*)::int from private.scout_missions where attacker_id = 
   0, 'zwiad gracza usunięty');
 select is((select count(*)::int from public.attacks where attacker_id = '00000000-0000-0000-0000-0000000560a1'), 1,
   'historia ataków zostaje');
-select is((select array[age, bots_beaten, rating] from public.players where id = '00000000-0000-0000-0000-0000000560a1'),
-  array[0, 0, 1200], 'epoka i kampania botów od zera, ranking zostaje');
+select is((select array[age, bots_beaten, attack_rating, defense_rating] from public.players where id = '00000000-0000-0000-0000-0000000560a1'),
+  array[0, 0, 1200, 1200], 'epoka i kampania botów od zera, Elo ataku i obrony zostaje');
 select is((select reset_map_seed from public.players where id = '00000000-0000-0000-0000-0000000560a1'), 4242::bigint,
   'seed terenu zapamiętany');
 select is((select castle_reset_at from public.players where id = '00000000-0000-0000-0000-0000000560a1'), now(),

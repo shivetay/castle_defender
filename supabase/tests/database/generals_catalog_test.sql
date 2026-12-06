@@ -11,7 +11,7 @@ select plan(17);
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values ('00000000-0000-0000-0000-0000000596a1'), ('00000000-0000-0000-0000-0000000596b1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 63300, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 63300, defense_rating = 63300, age = 0 where id in (select id from test_ids);
 
 -- zamek epoki I i zamek epoki II (Dwór poz. 6 i badania O1, G1, A7), oba z Łowczym poz. 3 z perkiem Ostrożny (1, epoka II)
 create temp table castles_596 on commit drop as select

@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(52);
+select plan(53);
 
 -- #282: bilans surowców ma własny test (`economy_growth_test.sql`). Zamki w tym teście nie mają zgodnego
 -- bilansu, więc każdy zapis zamku dostaje kredyt bez limitu (przed wstawieniem i po każdym zapisie).
@@ -111,8 +111,11 @@ select lives_ok(
   $$update public.players set nickname = 'Wojewoda' where id = '00000000-0000-0000-0000-00000000000a'$$,
   'A zmienia swój nick');
 select throws_ok(
-  $$update public.players set rating = 9999 where id = '00000000-0000-0000-0000-00000000000a'$$,
-  '42501', null, 'A nie podbije sobie rankingu');
+  $$update public.players set attack_rating = 9999 where id = '00000000-0000-0000-0000-00000000000a'$$,
+  '42501', null, 'A nie podbije sobie Elo ataku');
+select throws_ok(
+  $$update public.players set defense_rating = 9999 where id = '00000000-0000-0000-0000-00000000000a'$$,
+  '42501', null, 'A nie podbije sobie Elo obrony');
 select throws_ok(
   $$update public.players set age = 5 where id = '00000000-0000-0000-0000-00000000000a'$$,
   '42501', null, 'A nie zmieni sobie epoki');

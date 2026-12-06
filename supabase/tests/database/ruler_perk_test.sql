@@ -38,7 +38,7 @@ insert into test_ids values
   ('00000000-0000-0000-0000-0000000032a1'), ('00000000-0000-0000-0000-0000000032b1'),
   ('00000000-0000-0000-0000-0000000032c1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 63300, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 63300, defense_rating = 63300, age = 0 where id in (select id from test_ids);
 
 -- Zamek z technologiami `p_techs` (poza G21 dla Rybaka) i wpisem władcy `p_ruler`; z `p_age2` Dwór
 -- poziomu 6 i technologie przejścia I → II (epoka II zamku, private.castle_age).

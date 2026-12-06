@@ -37,7 +37,7 @@ create or replace function private.unit_goods_cost(p_unit integer) returns jsonb
   set search_path = '' as $$ select '{}'::jsonb $$;
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000281a1');
-update public.players set rating = 62810, age = 0 where id = '00000000-0000-0000-0000-0000000281a1';
+update public.players set attack_rating = 62810, defense_rating = 62810, age = 0 where id = '00000000-0000-0000-0000-0000000281a1';
 
 -- Zamek: Dwór 3 i Koszary 1 (limit armii 32), A1, 5 toporników, pusta zbrojownia; `p_extra` nadpisuje części.
 create function pg_temp.castle(p_extra jsonb default '{}') returns jsonb language sql as $$

@@ -10,7 +10,7 @@ set search_path = public, extensions;
 select plan(18);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000483a1');
-update public.players set rating = 0, age = 0 where id = '00000000-0000-0000-0000-0000000483a1';
+update public.players set attack_rating = 0, defense_rating = 0, age = 0 where id = '00000000-0000-0000-0000-0000000483a1';
 
 -- Zamek: Dwór 1, donżon, Chata drwala 1 i Koszary 1 (80 drewna, 20 kamienia i 20 żywności na godzinę),
 -- bez wojska; `p_extra` nadpisuje części zapisu.

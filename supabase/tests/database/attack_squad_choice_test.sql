@@ -13,7 +13,7 @@ select plan(6);
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values ('00000000-0000-0000-0000-0000000653a1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 65300, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 65300, defense_rating = 65300, age = 0 where id in (select id from test_ids);
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
 
 -- toporniki: 1 i 2 po 10, 3 to 5 jednostek, 4 (10) to garnizon Dworu (zadanie 6)

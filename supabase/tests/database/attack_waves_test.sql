@@ -18,7 +18,7 @@ insert into wave_ids values
   ('00000000-0000-0000-0000-0000000691a1'), ('00000000-0000-0000-0000-0000000691a2'),
   ('00000000-0000-0000-0000-0000000691a3'), ('00000000-0000-0000-0000-0000000691a4');
 insert into auth.users (id) select id from wave_ids;
-update public.players set rating = 66900, age = 0 where id in (select id from wave_ids);
+update public.players set attack_rating = 66900, defense_rating = 66900, age = 0 where id in (select id from wave_ids);
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
 insert into private.sim_versions (version, supported) values (1000, true), (1001, true)
   on conflict (version) do update set supported = true;

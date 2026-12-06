@@ -15,7 +15,7 @@ create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
   ('00000000-0000-0000-0000-0000000417a1'), ('00000000-0000-0000-0000-0000000417b1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 64000, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 64000, defense_rating = 64000, age = 0 where id in (select id from test_ids);
 delete from private.attack_verifications;
 update private.settings set value = 'enforce' where key = 'bot_verification_mode';
 
