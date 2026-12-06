@@ -54,7 +54,7 @@ Smoke w obrazie workera (pack zamontowany tylko do odczytu, kod wyjścia 0 przy 
 ```bash
 docker run --rm -e SIM_VERSION=501 \
   -v "$PWD/server/verifier/packs:/app/packs:ro" \
-  castle-defender-verifier:4.7.2 verify-pack
+  ghcr.io/shivetay/castle-defender-verifier:latest verify-pack
 ```
 
 ## CI

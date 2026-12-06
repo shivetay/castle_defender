@@ -1,0 +1,83 @@
+name: Obraz weryfikatora
+
+# Buduje obraz workera weryfikacji PvP (server/verifier/Dockerfile) i po merge'u na main wypycha go
+# do GHCR (ghcr.io/<właściciel>/castle-defender-verifier). VPS niczego nie buduje: docker-compose.yml
+# wskazuje na obraz z GHCR, więc wdrożenie to `docker compose pull && docker compose up -d`
+# (albo „Aktualizuj projekt” w panelu Hostingera), a wycofanie to VERIFIER_IMAGE_TAG=sha-<commit>
+# w .env na VPS. Packi (verify_<n>.pck) nadal leżą na VPS w server/verifier/packs/, obraz ich nie ma.
+# W PR-ze obraz tylko się buduje i przechodzi smoke, bez wypychania.
+# Bez sekretów: logowanie do GHCR przez GITHUB_TOKEN; packages: write ma tylko job publish na main.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server/verifier/**"
+      - "!server/verifier/**.md"
+      - ".github/workflows/verifier-image.yml"
+      - ".github/scripts/build_verifier_image.sh"
+  pull_request:
+    paths:
+      - "server/verifier/**"
+      - "!server/verifier/**.md"
+      - ".github/workflows/verifier-image.yml"
+      - ".github/scripts/build_verifier_image.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifier-image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # PR: tylko budowa i smoke, token bez zapisu do GHCR (kod z PR-a nie dostaje packages: write).
+  check:
+    name: Obraz weryfikatora (budowa)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Budowa i smoke
+        run: bash .github/scripts/build_verifier_image.sh castle-defender-verifier:pr
+
+  # main (push albo ręcznie): budowa, smoke i wypchnięcie do GHCR.
+  publish:
+    name: Obraz weryfikatora (GHCR)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Nazwy obrazu
+        run: |
+          # GHCR wymaga małych liter w nazwie właściciela.
+          owner="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          echo "IMAGE=ghcr.io/${owner}/castle-defender-verifier" >> "$GITHUB_ENV"
+          echo "SHA_TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Budowa i smoke
+        run: bash .github/scripts/build_verifier_image.sh "${IMAGE}:${SHA_TAG}" "${IMAGE}:latest"
+
+      - name: Wypchnięcie do GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "${GH_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          docker push "${IMAGE}:${SHA_TAG}"
+          docker push "${IMAGE}:latest"
+          docker logout ghcr.io
+          {
+            echo "### Obraz weryfikatora"
+            echo ""
+            echo "- \`${IMAGE}:${SHA_TAG}\`"
+            echo "- \`${IMAGE}:latest\`"
+            echo ""
+            echo "VPS, katalog server/verifier: \`docker compose pull && docker compose up -d\`."
+          } >> "$GITHUB_STEP_SUMMARY"

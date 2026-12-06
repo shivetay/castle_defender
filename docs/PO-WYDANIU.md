@@ -134,11 +134,16 @@ cd ~/castle_defender && git fetch origin && git checkout main && git pull origin
 cd server/verifier
 ```
 
-Jeśli w kroku 1 diff pokazał zmiany w `server/verifier/` (Dockerfile, `worker.py`, `requirements.txt`):
+Obrazu nie budujesz na VPS: po merge'u zmian w `server/verifier/` workflow „Obraz weryfikatora”
+wypycha go do GHCR. Jeśli w kroku 1 diff pokazał zmiany w `server/verifier/` (Dockerfile, `worker.py`,
+`requirements.txt`), sprawdź w GitHub → Actions, że ten workflow na `main` jest zielony, i pobierz obraz:
 
 ```bash
-docker compose build
+docker compose pull
 ```
+
+To samo robi „Aktualizuj” projektu `verifier` w Docker Managerze Hostingera (panel albo API).
+Wycofanie obrazu: `VERIFIER_IMAGE_TAG=sha-<poprzedni commit>` w `.env`, potem `docker compose pull && docker compose up -d`.
 
 ### 3.2 Nowy pack
 

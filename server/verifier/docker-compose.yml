@@ -4,10 +4,10 @@
 #   docker compose up -d          # Compose reads .env from this directory
 services:
   verifier:
-    image: castle-defender-verifier:4.7.2
-    build:
-      context: .
-      dockerfile: Dockerfile
+    # Obraz buduje CI (workflow „Obraz weryfikatora”) i wypycha do GHCR po merge'u na main.
+    # Wdrożenie: `docker compose pull && docker compose up -d`. Wycofanie: VERIFIER_IMAGE_TAG=sha-<commit>
+    # w .env (tagi w GitHub → Packages), potem to samo. Lokalna budowa: README, „Image”.
+    image: ghcr.io/shivetay/castle-defender-verifier:${VERIFIER_IMAGE_TAG:-latest}
     # on-failure: a crashed worker comes back; smoke / verify-pack exit 0 and stay down.
     # On VPS boot `docker compose up -d` runs from castle-defender-verifier.service (systemd).
     restart: on-failure

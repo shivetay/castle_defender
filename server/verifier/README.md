@@ -49,21 +49,42 @@ alter role verifier login password '<generated, stored only in server/verifier/.
 Connection string: Supabase pooler with user `verifier.<project-ref>` → `VERIFIER_DATABASE_URL`.
 Rotate: run the same `alter role` with a new password and update `.env`.
 
-## Image tag
+## Image (GHCR)
 
-`castle-defender-verifier:4.7.2`
+CI builds the image and pushes it to GHCR; the VPS only pulls it (workflow „Obraz weryfikatora”,
+`.github/workflows/verifier-image.yml`):
 
-## Build (on VPS / Linux with Docker)
+- PR touching `server/verifier/` (not `*.md`): build + smoke, nothing pushed.
+- Merge to `main` (or *Run workflow* on `main`): build + smoke, push
+  `ghcr.io/shivetay/castle-defender-verifier:latest` and `:sha-<commit>`.
+
+`docker-compose.yml` uses `${VERIFIER_IMAGE_TAG:-latest}`. Deploy on the VPS:
 
 ```bash
-docker build -t castle-defender-verifier:4.7.2 -f server/verifier/Dockerfile server/verifier
-# or: cd server/verifier && docker compose build
+cd server/verifier
+docker compose pull && docker compose up -d
+```
+
+The same from the Hostinger panel / API: Docker Manager → project `verifier` → *Update* (pull +
+recreate). Roll back: set `VERIFIER_IMAGE_TAG=sha-<previous commit>` in `.env` (tags under
+GitHub → Packages), then pull + up again.
+
+The package is public (the image has only Godot, `worker.py` and pack README; no secrets, no packs).
+If GitHub created it private, either make it public (Package settings → Change visibility) or log in
+on the VPS once: `docker login ghcr.io -u <user>` with a token that has only `read:packages`.
+
+Packs (`verify_<n>.pck`) are **not** in the image; they stay on the host in `packs/` (bind mount).
+
+## Build locally (Linux with Docker)
+
+```bash
+bash .github/scripts/build_verifier_image.sh castle-defender-verifier:dev   # build + smoke
 ```
 
 ## Run smoke (no secrets)
 
 ```bash
-docker run --rm castle-defender-verifier:4.7.2 smoke
+docker run --rm ghcr.io/shivetay/castle-defender-verifier:latest smoke
 # → Godot 4.7.2.*, psycopg version, listing /app/packs
 ```
 
@@ -78,7 +99,7 @@ cp env.example .env
 chmod 600 .env
 # set VERIFIER_DATABASE_URL = Supabase session pooler, role verifier (not service_role)
 # set VERIFIER_COMMAND=worker, then:
-docker compose up --build -d
+docker compose pull && docker compose up -d
 ```
 
 One-shot (exit 1 if queue empty):
@@ -109,7 +130,7 @@ Order of the owner's steps. Each step is reversible; none opens an inbound port.
    `cd packs && sha256sum -c verify_<n>.pck.sha256`.
 5. **Image and smoke**:
    ```bash
-   docker compose build                                  # castle-defender-verifier:4.7.2
+   docker compose pull                                   # ghcr.io/…/castle-defender-verifier:latest
    docker compose run --rm verifier smoke                # Godot 4.7.2, psycopg, pack listed
    docker compose run --rm verifier verify-pack          # exit 0, prints sim_version=<n>
    ```
@@ -150,7 +171,7 @@ See `packs/README.md`. Place `verify_<sim_version>.pck` here (or mount).
 docker run --rm \
   -e SIM_VERSION=501 \
   -v "$PWD/server/verifier/packs:/app/packs:ro" \
-  castle-defender-verifier:4.7.2 verify-pack
+  ghcr.io/shivetay/castle-defender-verifier:latest verify-pack
 ```
 
 `verify-pack` runs the pack on its own (`-- --check`) and exits 0 only when the pack reports
