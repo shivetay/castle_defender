@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Nagrody za fale po samouczku (06.12.2026, #843): Dr/Ka/Ży 10/6/10 za wroga razy epoka, bez złota; po 1 towarze do produkcji na 5 wrogów z towarów epoki; licznik serwera zamiast numeru z telefonu, 5 nagród na dobę, wygrana po 30 s; liczby TYMCZASOWE. [[ADR/0104-nagrody-fal-po-samouczku|ADR 0104]].
 - Nieskończone fale Oblężenia (06.12.2026, #753, #491): od fali 6 skład bazowy epoki (15 jednostek) rośnie o 20% na falę do 80 wrogów, potem reset do kolejnej epoki (I→IV, potem pułap); epoka wroga z numeru fali; bez nagrody i bez serwera; liczby TYMCZASOWE. [[ADR/0103-nieskonczone-fale-oblezenia|ADR 0103]].
 - Nagroda top 4 (05.12.2026, #816, #822): co sezon Sala chwały i trofeum zwycięzcy z numerem miejsca; nagroda główna według planu (S2 generałowie, S3 władcy, S4 skórka Dworu), draft przy 4 wariantach, gracz z kompletem odpada; próg Złotej; wydanie po 48 h przeglądu admina; usunięte konto jako „Gracz usunięty”. [[ADR/0100-nagroda-top-4-sala-chwaly|ADR 0100]].
 - Progi sezonu (05.12.2026, #639, #814): ligi 900/1050/1150/1250/1400, minimum 10 ataków PvP (najwyżej 3 na cel), aktywność 3 ataki w ostatnich 7 dniach (spadek o ligę), skrzynka za 5 wygranych w tygodniu (300/300/300 × epoka, 20 zł), awans 20–50 zł powyżej ligi startowej, władca tylko dla top 4 od Złotej; ustawienia w danych sezonu, zamrożone od zamykania. [[ADR/0099-progi-sezonu|ADR 0099]].
