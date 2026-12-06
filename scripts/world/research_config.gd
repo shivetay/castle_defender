@@ -20,6 +20,16 @@ const BASE_TIME_S: Array[int] = [60, 30 * 60, 2 * 60 * 60, 4 * 60 * 60]
 const COST_STEP_PERCENT := 160
 ## Jedno badanie naraz (drugie miejsce da U10 Kwatermistrzostwo w epoce V).
 const RESEARCHERS := 1
+## Kolejka badań (#527, ADR 0102), osobna od kolejki budowy: za trwającym badaniem czeka FREE_WAITING miejsc,
+## a gracz dokupuje za złoto najwyżej MAX_EXTRA_SLOTS kolejnych, po cenach miejsc budowy
+## (BuildConfig.slot_price: 100, 125, 156, 195). Serwer liczy te same ceny (`private.queue_slots_gold`). TYMCZASOWE.
+const FREE_WAITING := 1
+const MAX_EXTRA_SLOTS := 4
+
+
+## Cena następnego miejsca kolejki badań, gdy gracz ma już `owned` dokupionych; -1 po limicie.
+static func slot_price(owned: int) -> int:
+	return BuildConfig.slot_price(owned) if owned < MAX_EXTRA_SLOTS else -1
 
 ## Budynek badań gałęzi (#165, notatka Drzewko technologiczne): [od epoki, budynek] w kolejności epok,
 ## indeks = TechTree.Branch. Technologię bada budynek ostatniego wpisu, który obejmuje jej epokę;
