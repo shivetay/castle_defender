@@ -1,12 +1,13 @@
 class_name SiegePrompt
 extends Node2D
 ## Okno przed falą Oblężenia (#753): kto atakuje (liczba i skład fali) i jaka jest nagroda, a fala rusza
-## dopiero po „Zacznij”. Po samouczku tytuł mówi, z której epoki jest wróg, a nagrody nie ma (ADR 0103). „Wróć” zamyka okno i niczego nie startuje, także na serwerze. W samouczku
+## dopiero po „Zacznij”. Po samouczku tytuł mówi, z której epoki jest wróg (ADR 0103), a nagroda ma też towary
+## do produkcji (#843, ADR 0104). „Wróć” zamyka okno i niczego nie startuje, także na serwerze. W samouczku
 ## ramka podpowiedzi wskazuje „Zacznij”. Okno samo obsługuje dotyk.
 
 signal confirmed
 
-const SIZE := Vector2(232, 84)
+const SIZE := Vector2(232, 92)
 const BUTTON := Vector2(64, 16)
 const START_LABEL := "Zacznij"
 const BACK_LABEL := "Wróć"
@@ -14,7 +15,7 @@ const BACK_LABEL := "Wróć"
 const TEXT_TOP := 15
 const MAX_ARMY_LINES := 2
 const OFFLINE_REWARD := "Nagroda: tylko z siecią"
-const ENDLESS_REWARD := "Nagroda: brak"
+const MAX_GOODS_LINES := 2
 const START := 0
 const BACK := 1
 
@@ -30,10 +31,10 @@ func _init() -> void:
 
 
 ## Otwiera okno fali `wave` (od 0). `reward`: nagroda za wygraną albo pusta, gdy fala pójdzie bez serwera
-## (wtedy nagrody nie ma).
-func open(wave: int, reward: Array[int]) -> void:
+## (wtedy nagrody nie ma); `goods`: towary z nagrody fali po samouczku {towar: liczba}.
+func open(wave: int, reward: Array[int], goods: Dictionary = {}) -> void:
 	title = title_text(wave)
-	lines = content_lines(wave, reward)
+	lines = content_lines(wave, reward, goods)
 	_pressed = -1
 	visible = true
 	queue_redraw()
@@ -85,12 +86,27 @@ static func reward_text(reward: Array[int]) -> String:
 	return "Nagroda: " + Hud.cost_text(reward)
 
 
-## Linie treści zawinięte do szerokości panelu: wróg, skład (najwyżej MAX_ARMY_LINES linie), nagroda.
-static func content_lines(wave: int, reward: Array[int]) -> PackedStringArray:
+## „Towary: po 16 Surowe skóry, Kość, Ścięgna, Pióra, Len” (ta sama liczba każdego) albo pusty tekst.
+static func goods_text(goods: Dictionary) -> String:
+	if goods.is_empty():
+		return ""
+	var names: PackedStringArray = []
+	var n := 0
+	for good: int in goods:
+		names.append(GoodsConfig.NAMES[good])
+		n = maxi(n, int(goods[good]))
+	return "Towary: po %d %s" % [n, ", ".join(names)]
+
+
+## Linie treści zawinięte do szerokości panelu: wróg, skład (najwyżej MAX_ARMY_LINES linie), nagroda i towary
+## (najwyżej MAX_GOODS_LINES linie, tylko z nagrodą).
+static func content_lines(wave: int, reward: Array[int], goods: Dictionary = {}) -> PackedStringArray:
 	var w := int(SIZE.x) - 2 * PixelUi.PANEL_PAD
 	var out: PackedStringArray = [enemy_text(wave)]
 	out.append_array(PixelFont.wrap(army_text(wave), w, MAX_ARMY_LINES))
-	out.append(reward_text(reward) if PveWaves.is_tutorial(wave) else ENDLESS_REWARD)
+	out.append(reward_text(reward))
+	if not reward.is_empty() and not goods.is_empty():
+		out.append_array(PixelFont.wrap(goods_text(goods), w, MAX_GOODS_LINES))
 	return out
 
 

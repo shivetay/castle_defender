@@ -6,7 +6,8 @@ extends RefCounted
 ## Skład fal i nagrody są TYMCZASOWE (decyzja właściciela).
 ## Po samouczku (fala 6+) fale idą bez końca (#753, #491, ADR 0103): skład bazowy epoki rośnie o GROWTH_PERCENT
 ## na falę do MAX_ENEMIES wrogów, potem fala zaczyna od składu kolejnej epoki, a po ostatniej stoi na pułapie.
-## Fale po samouczku nie dają nagrody i nie idą przez serwer.
+## Fale po samouczku dają zasoby i towary do produkcji, liczone przez serwer z jego licznika nagrodzonych fal
+## (#843, ADR 0104), najwyżej ENDLESS_DAILY_REWARDS razy na dobę.
 
 ## Fale samouczka.
 const COUNT := 5
@@ -26,6 +27,20 @@ const WAVES: Array = [
 	[[U.AXE_WARRIOR, 4], [U.JAVELINEER, 3], [U.ARCHER, 2]],
 	[[U.AXE_WARRIOR, 8], [U.JAVELINEER, 3], [U.ARCHER, 3], [U.RIDER, 1]],
 ]
+## Nagroda za falę po samouczku: zasoby [drewno, kamień, żywność, złoto] za każdego wroga, razy numer epoki wroga.
+const ENDLESS_RES_PER_ENEMY: Array[int] = [10, 6, 10, 0]
+## Towary za falę po samouczku: po 1 sztuce na każdych GOODS_PER_ENEMIES wrogów z każdego towaru epoki wroga.
+const GOODS_PER_ENEMIES := 5
+const ENDLESS_GOODS: Array = [
+	[GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.BONE, GoodsConfig.Good.SINEW, GoodsConfig.Good.FEATHER, GoodsConfig.Good.FLAX],
+	[GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.BONE, GoodsConfig.Good.SINEW, GoodsConfig.Good.FEATHER, GoodsConfig.Good.FLAX],
+	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON],
+	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON],
+]
+## Nagrodzone fale po samouczku na dobę (serwer, zegar serwera).
+const ENDLESS_DAILY_REWARDS := 5
+## Najkrótsza wygrana fala po samouczku, którą przyjmuje serwer (WAVE_ENDLESS_MIN_S).
+const ENDLESS_MIN_S := 30
 ## Składy bazowe fal po samouczku, po epokach (I–IV): 8 lekkiej piechoty, 3 strzelców, 3 ciężkiej piechoty, 1 konny.
 ## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz.
 const AGE_BASES: Array = [
@@ -120,15 +135,32 @@ static func _grown(age: int, k: int) -> Array:
 	return out
 
 
-## Nagroda za falę samouczka (fale po nim nie dają nagrody, ADR 0103).
+## Nagroda za falę `wave`. W samouczku z REWARDS; po nim ENDLESS_RES_PER_ENEMY × wrogowie × numer epoki, bez złota,
+## więc doktryna i perk jej nie zmieniają (ADR 0104).
 ## `doctrine`: doktryna zamku (#107); Kupiecka daje +10% złota (CastleDoctrine.reward_gold, jak `end_wave`).
 ## `ruler_perk`: perk władcy; Kupiec (#39) daje +10% złota przed doktryną (RulerPerks.reward_gold).
 static func reward(wave: int, doctrine: int = CastleDoctrine.Doctrine.NONE,
 		ruler_perk: int = RulerPerks.Perk.NONE) -> Array[int]:
 	var out: Array[int] = []
-	out.assign(REWARDS[clampi(wave, 0, COUNT - 1)] as Array)
+	if not is_tutorial(wave):
+		var scale := size(wave) * (enemy_age(wave) + 1)
+		for v: int in ENDLESS_RES_PER_ENEMY:
+			out.append(v * scale)
+		return out
+	out.assign(REWARDS[maxi(wave, 0)] as Array)
 	var gold := EconomyConfig.Res.GOLD
 	out[gold] = CastleDoctrine.reward_gold(RulerPerks.reward_gold(out[gold], ruler_perk), doctrine)
+	return out
+
+
+## Towary za falę po samouczku: {towar: liczba}; w samouczku pusto.
+@warning_ignore("integer_division")
+static func goods_reward(wave: int) -> Dictionary:
+	var out := {}
+	if is_tutorial(wave):
+		return out
+	for good: int in ENDLESS_GOODS[enemy_age(wave)] as Array:
+		out[good] = size(wave) / GOODS_PER_ENEMIES
 	return out
 
 

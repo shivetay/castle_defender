@@ -21,7 +21,7 @@ Klient sieciowy PvP (Supabase). W kliencie **tylko** klucz publishable/`anon` �
 | `attack_replay.gd` | Powtórka obrony (#29): kontrakt `attack_replay`, sprawdzenie armii, seedów i wyniku z serwera |
 | `ranking_board.gd` | Rankingi PvP (#27) i PvE (#242): odpowiedź `ranking`, wiersze tabeli |
 | `pve_report.gd` | Wyprawa na zamek-bota w rankingu PvE (#242): start i wynik na serwerze, kolejność odpowiedzi, ponowienia |
-| `wave_report.gd` | Fala PvE na serwerze (#288, `pve_wave`): start i wynik, kolejność odpowiedzi, ponowienia; nagrodę daje tylko serwer |
+| `wave_report.gd` | Fala PvE na serwerze (#288, `pve_wave`): start i wynik, kolejność odpowiedzi, ponowienia; nagrodę daje tylko serwer, po samouczku z licznikiem serwera (`reward_wave`), a towary przychodzą z zapisem zamku (`goods_applied`, #843) |
 | `target_search.gd` | Dobór przeciwnika (#24): odpowiedź `find_targets`, czyszczenie danych, uzupełnianie botami do 3 celów |
 | `error_reports.gd`, `error_logger.gd` | Raporty błędów z gry (#500, ADR 0048): `ErrorLogger` (podpięty przez `OS.add_logger`, Mutex) zbiera błędy skryptów, silnika i shaderów do kolejki `ErrorReports` (deduplikacja z licznikiem, 50 wpisów, paczki po 20, czyszczenie JWT/e-maili/ścieżek); paczki do Edge Function `client_errors` wysyła `SupabaseClient` co 60 s i przy `flush()` |
 | `bug_report.gd` | Zgłoszenia błędów od graczy (#452, ADR 0056): kontrakt RPC `submit_bug_report` (opis 10–500 znaków, kategoria, wersja, platforma, język, tryb), wynik odpowiedzi (limit `rate_limited`, brak sieci, odmowa) i komunikaty formularza w Ustawieniach; wysyłkę robi `SupabaseClient.send_bug_report`, bez kolejki |

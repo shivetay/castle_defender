@@ -21,13 +21,17 @@ func test_texts() -> bool:
 	return true
 
 
-## Fale po samouczku (ADR 0103): numer bez liczby fal, epoka wroga w tytule, bez nagrody.
+## Fale po samouczku (ADR 0103, ADR 0104): numer bez liczby fal, epoka wroga w tytule, nagroda z towarami.
 func test_endless_texts() -> bool:
 	var six := PveWaves.COUNT
 	assert_eq(SiegePrompt.title_text(six), "Oblężenie: fala 6 (wróg epoki I)", "fala 6")
 	assert_eq(SiegePrompt.title_text(six + 21), "Oblężenie: fala 27 (wróg epoki II)", "fala 27")
-	var lines := SiegePrompt.content_lines(six, [] as Array[int])
-	assert_eq(lines[lines.size() - 1], SiegePrompt.ENDLESS_REWARD, "bez nagrody, także bez sieci")
+	var lines := SiegePrompt.content_lines(six, [] as Array[int], PveWaves.goods_reward(six))
+	assert_eq(lines[lines.size() - 1], SiegePrompt.OFFLINE_REWARD, "bez sieci bez nagrody i bez towarów")
+	var reward := PveWaves.reward(six)
+	lines = SiegePrompt.content_lines(six, reward, PveWaves.goods_reward(six))
+	assert_true(" ".join(lines).contains("Towary: po 4 Surowe skóry"), "towary z nagrodą: 20 wrogów / 5")
+	assert_eq(SiegePrompt.goods_text({}), "", "bez towarów")
 	assert_eq(SiegePrompt.content_lines(0, [] as Array[int])[-1], SiegePrompt.OFFLINE_REWARD, "samouczek bez sieci")
 	return true
 
@@ -42,8 +46,8 @@ func test_fits() -> bool:
 	waves.append(PveWaves.MAX_WAVE)
 	for wave in waves:
 		assert_true(PixelFont.text_width(SiegePrompt.title_text(wave)) <= w, "tytuł fali %d" % (wave + 1))
-		var lines := SiegePrompt.content_lines(wave, PveWaves.reward(wave))
-		assert_true(lines.size() <= 2 + SiegePrompt.MAX_ARMY_LINES, "linie fali %d" % (wave + 1))
+		var lines := SiegePrompt.content_lines(wave, PveWaves.reward(wave), PveWaves.goods_reward(wave))
+		assert_true(lines.size() <= 2 + SiegePrompt.MAX_ARMY_LINES + SiegePrompt.MAX_GOODS_LINES, "linie fali %d" % (wave + 1))
 		assert_true(SiegePrompt.TEXT_TOP + lines.size() * PixelFont.LINE <= button_top, "tekst nad przyciskami")
 		for line in lines:
 			assert_true(PixelFont.text_width(line) <= w, "„%s” mieści się" % line)

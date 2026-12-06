@@ -1,6 +1,6 @@
 # ADR 0103: Nieskończone fale Oblężenia po samouczku
 
-- **Status:** przyjęty
+- **Status:** przyjęty; brak nagrody za fale po samouczku zastąpiony przez [[ADR/0104-nagrody-fal-po-samouczku|ADR 0104]]
 - **Data:** 2026-12-06
 - **Issue:** #753, #491
 
