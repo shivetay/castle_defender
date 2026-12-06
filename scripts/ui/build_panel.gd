@@ -312,14 +312,18 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, show
 # --- Teksty ------------------------------------------------------------------------------------
 
 ## Co budynek daje, z danych gry: produkcja surowca, towary wytwórcy z jednostkami, do których idą
-## (do epoki `current_age`, #503), szkolone jednostki i opis z DESCRIPTIONS.
-static func describe(kind: int, current_age: int = 0) -> String:
+## (do epoki `current_age`, #503), szkolone jednostki i opis z DESCRIPTIONS. `level`: poziom startowy
+## z wybranej epoki (#664); produkcja, pojemność i zużycie liczą się od niego (#841). 0: start rodzaju.
+static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
+	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var parts: PackedStringArray = []
 	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
 		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
-		parts.append("+%d %s/h" % [int((prod[1] as Array)[0]), EconomyConfig.SHORT_NAMES[int(prod[0])]])
+		var rates: Array = prod[1]
+		parts.append("+%d %s/h" % [int(rates[clampi(lv, 1, rates.size()) - 1]), EconomyConfig.SHORT_NAMES[int(prod[0])]])
 	if kind == BuildingTypes.Kind.WAREHOUSE:
-		parts.append("+%d pojemności" % EconomyConfig.warehouse_gain(1))
+		parts.append("+%d pojemności" % EconomyConfig.WAREHOUSE_CAPACITY[
+				clampi(lv, 1, EconomyConfig.WAREHOUSE_CAPACITY.size()) - 1])
 	var producer: String = GoodsConfig.PRODUCER_KINDS.get(kind, "")
 	if not producer.is_empty():
 		var goods: PackedStringArray = []
@@ -341,7 +345,7 @@ static func describe(kind: int, current_age: int = 0) -> String:
 				fed.append(UnitTypes.SHORT_NAMES[u])
 		if not fed.is_empty():
 			parts.append("Do: " + ", ".join(fed))
-		var usage := input_usage(kind)
+		var usage := input_usage(kind, lv)
 		if not usage.is_empty():
 			parts.append("Zużywa: " + usage)
 	var units := RecruitPanel.units_for(kind)
@@ -355,13 +359,15 @@ static func describe(kind: int, current_age: int = 0) -> String:
 	return ". ".join(parts)
 
 
-## Zużycie wejść wytwórcy nowej epoki (#462) na jego pierwszym poziomie, np. „51 Dr/h”, żeby gracz wiedział,
-## skąd znika drewno. Wytwórcy epoki I mają małe zużycie i opis bez tej linii (pusty napis).
-static func input_usage(kind: int) -> String:
+## Zużycie wejść wytwórcy nowej epoki (#462) na poziomie `level` (0: pierwszy poziom rodzaju; wybrana epoka,
+## #841), np. „51 Dr/h”, żeby gracz wiedział, skąd znika drewno. Wytwórcy epoki I mają małe zużycie i opis
+## bez tej linii (pusty napis).
+static func input_usage(kind: int, level: int = 0) -> String:
 	var producer: String = GoodsConfig.PRODUCER_KINDS.get(kind, "")
-	var level := BuildConfig.start_level(kind)
-	if producer.is_empty() or level <= 1:
+	if producer.is_empty() or BuildConfig.start_level(kind) <= 1:
 		return ""
+	if level <= 0:
+		level = BuildConfig.start_level(kind)
 	var res_use: Array[int] = []
 	res_use.resize(EconomyConfig.count())
 	var goods_use: Array[int] = []
@@ -437,7 +443,7 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 				Palette.VALID if done else Palette.ACCENT, ""])
 	var room := DETAIL_LINES - out.size()
 	if room > 0:
-		var text := describe(kind, current_age)
+		var text := describe(kind, current_age, lv)
 		if built >= 0:
 			text = "Zbudowane: %d" % built + (". " + text if not text.is_empty() else "")
 		for l in PixelFont.wrap(text, width, room):
