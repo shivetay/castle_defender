@@ -2,7 +2,7 @@ extends TestCase
 ## Nagrody za fale po samouczku (#843, ADR 0104): liczby w migracji i w Edge Function jak w grze (PveWaves),
 ## w komentarzu (znaczniki) i w kodzie SQL.
 
-const MIGRATION := "res://supabase/migrations/20261212100000_pve_endless_rewards.sql"
+const MIGRATION := "res://supabase/migrations/20261212110000_pve_endless_rewards.sql"
 const FUNCTION := "res://supabase/functions/pve_wave/index.ts"
 
 

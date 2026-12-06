@@ -53,7 +53,7 @@ Fakty z kodu:
 - Zysk z oszustwa: najwyżej 5 nagród na dobę, z fal w kolejności licznika. Największa nagroda (80 wrogów epoki IV)
   to 3200 / 1920 / 3200 i po 16 towarów.
 - Gracz, który grał bez sieci albo ponad limit, ma licznik niżej niż numer fali i dostaje nagrody z niższych fal.
-- Migracja `20261212100000_pve_endless_rewards.sql`: nowe kolumny, tabela licznika, nowy typ wyniku `end_wave`.
+- Migracja `20261212110000_pve_endless_rewards.sql`: nowe kolumny, tabela licznika, nowy typ wyniku `end_wave`.
   Na projekt w chmurze trzeba ją wgrać razem z Edge Function `pve_wave`; starszy klient dalej działa (pola są opcjonalne).
 - Dalej: ticket na weryfikację fal przez workera, gdy limit dzienny przestanie wystarczać.
 
