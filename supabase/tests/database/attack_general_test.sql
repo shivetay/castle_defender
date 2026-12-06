@@ -16,7 +16,7 @@ insert into test_ids values
   ('00000000-0000-0000-0000-0000000031a1'), ('00000000-0000-0000-0000-0000000031b1'),
   ('00000000-0000-0000-0000-0000000031c1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 63100, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 63100, defense_rating = 63100, age = 0 where id in (select id from test_ids);
 
 -- Pokrycie generałów (#31, `general_budget`): 10 zakończonych ataków A na gracza sprzed dwóch dni z łupem 200 złota
 -- (2000 złota z PvP, 400 PD z PvP), więc wyzwalacz zapisu zamku zostawia Łowczego na poziomie 3 i Wodza.

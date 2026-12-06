@@ -13,7 +13,7 @@ create temp table wagon_ids (id uuid primary key) on commit drop;
 insert into wagon_ids values
   ('00000000-0000-0000-0000-0000000000e1'), ('00000000-0000-0000-0000-0000000000e2');
 insert into auth.users (id) select id from wagon_ids;
-update public.players set rating = 70000, age = 0 where id in (select id from wagon_ids);
+update public.players set attack_rating = 70000, defense_rating = 70000, age = 0 where id in (select id from wagon_ids);
 
 -- oddziały [id, rodzaj, liczba]: toporniki (0) po 10, Wóz to rodzaj 15. W ma Dwór 2 (20 miejsc, #249)
 insert into public.castles (player_id, map_seed, save_version, data)

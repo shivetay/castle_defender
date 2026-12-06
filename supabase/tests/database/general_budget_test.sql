@@ -13,7 +13,7 @@ create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
   ('00000000-0000-0000-0000-0000000031d1'), ('00000000-0000-0000-0000-0000000031e1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 63200, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 63200, defense_rating = 63200, age = 0 where id in (select id from test_ids);
 
 -- każdy zapis od nowego zamku: budżet jednego zapisu bez wydatków na generałów zwolnionych w poprzednich
 -- (zwalnianie, #788, sprawdza `generals_reserve_test.sql`)

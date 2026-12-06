@@ -12,7 +12,7 @@ select plan(23);
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000788a1'),  -- gracz A: Wódz drużyny na poziomie 2, 40 złota
   ('00000000-0000-0000-0000-0000000788b1');  -- gracz B: kupuje Wieszcza za 100 złota
-update public.players set rating = 63420 where id::text like '00000000-0000-0000-0000-0000000788%';
+update public.players set attack_rating = 63420, defense_rating = 63420 where id::text like '00000000-0000-0000-0000-0000000788%';
 
 create function pg_temp.castle(p_gold integer, p_generals jsonb) returns jsonb language sql as $$
   select jsonb_build_object('grid', '{"buildings": [[1, 5, 1, 30, 30, 2, 2]]}'::jsonb,

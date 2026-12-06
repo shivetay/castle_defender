@@ -51,7 +51,7 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000039a1'),
   ('00000000-0000-0000-0000-0000000039b1'),
   ('00000000-0000-0000-0000-0000000039c1');
-update public.players set rating = 63939 where id in ('00000000-0000-0000-0000-0000000039a1',
+update public.players set attack_rating = 63939, defense_rating = 63939 where id in ('00000000-0000-0000-0000-0000000039a1',
   '00000000-0000-0000-0000-0000000039b1', '00000000-0000-0000-0000-0000000039c1');
 
 -- Zamek z Dworem 1, badaniami `p_done`, badaniem w toku `p_active` i złotem `p_gold`.

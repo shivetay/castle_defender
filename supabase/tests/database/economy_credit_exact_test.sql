@@ -9,7 +9,7 @@ set search_path = public, extensions;
 select plan(8);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000515a1');
-update public.players set rating = 5150, age = 0 where id = '00000000-0000-0000-0000-0000000515a1';
+update public.players set attack_rating = 5150, defense_rating = 5150, age = 0 where id = '00000000-0000-0000-0000-0000000515a1';
 
 -- Zamek: Dwór 1, donżon i Kamieniołom 1 (kamień 20 + 40 = 60 na godzinę, czyli 1 sztuka na minutę),
 -- zapasy `p_amounts`.

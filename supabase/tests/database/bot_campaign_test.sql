@@ -16,7 +16,7 @@ create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
   ('00000000-0000-0000-0000-0000000386a1'), ('00000000-0000-0000-0000-0000000386b1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 70000, age = 9 where id in (select id from test_ids);
+update public.players set attack_rating = 70000, defense_rating = 70000, age = 9 where id in (select id from test_ids);
 
 insert into public.castles (player_id, map_seed, save_version, data)
 select t.id, 4242, 8, jsonb_build_object(

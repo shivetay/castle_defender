@@ -33,7 +33,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values ('00000000-0000-0000-0000-0000000274d1'), ('00000000-0000-0000-0000-0000000274e1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 62750, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 62750, defense_rating = 62750, age = 0 where id in (select id from test_ids);
 
 -- Zamek z budynkami `p_buildings` ([id, rodzaj, poziom, x, y, szer., wys.]) i opcjonalnie kolejką i badaniami.
 create function pg_temp.castle(p_buildings jsonb, p_extra jsonb default '{}') returns jsonb language sql as $$

@@ -17,7 +17,7 @@ create temp table test_ids (tag text primary key, id uuid not null) on commit dr
 insert into test_ids values
   ('A', '00000000-0000-0000-0000-0000000484a1'), ('B', '00000000-0000-0000-0000-0000000484b1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 61484, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 61484, defense_rating = 61484, age = 0 where id in (select id from test_ids);
 
 -- Ataki bez sprawdzeń serwera (te mają własne testy): wyzwalacze wyłączone na czas wstawienia.
 -- tag: krótki opis, kiedy atak się skończył (dni temu), status i weryfikacja.
@@ -51,7 +51,7 @@ insert into private.castle_army_pending (attack_id, player_id, squad_id, fallen)
 
 -- Zwiad: jeden wrócił 8 dni temu, drugi 2 dni temu (osobne pary, bo nowy zwiad zastępuje stary).
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000484c1');
-update public.players set rating = 61484, age = 0 where id = '00000000-0000-0000-0000-0000000484c1';
+update public.players set attack_rating = 61484, defense_rating = 61484, age = 0 where id = '00000000-0000-0000-0000-0000000484c1';
 create temp table scout (tag text primary key, id uuid not null default gen_random_uuid()) on commit drop;
 insert into scout (tag) values ('old'), ('fresh');
 insert into private.scout_missions (id, attacker_id, defender_id, duration, trackers, scouts, started_at,

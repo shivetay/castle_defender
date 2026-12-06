@@ -15,7 +15,7 @@ insert into test_ids values
   ('00000000-0000-0000-0000-0000000000e1'), ('00000000-0000-0000-0000-0000000000e2'),
   ('00000000-0000-0000-0000-0000000000e3');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 60000, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 60000, defense_rating = 60000, age = 0 where id in (select id from test_ids);
 
 -- Budynki [id, rodzaj, poziom, x, y, szer., wys.]: Dwór 1, Koszary 2, Rybak 3, plac budowy 4 (poziom 0),
 -- wał 5 i palisada 6. Do procentu liczą się 1, 2 i 3 (3 budynki).

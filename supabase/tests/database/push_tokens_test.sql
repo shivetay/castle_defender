@@ -14,7 +14,7 @@ select plan(30);
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000030a1'), ('00000000-0000-0000-0000-0000000030b1'),
   ('00000000-0000-0000-0000-0000000030c1');
-update public.players set rating = 63300, age = 0
+update public.players set attack_rating = 63300, defense_rating = 63300, age = 0
 where id in ('00000000-0000-0000-0000-0000000030a1', '00000000-0000-0000-0000-0000000030b1',
   '00000000-0000-0000-0000-0000000030c1');
 

@@ -12,7 +12,7 @@ select plan(16);
 -- A atakuje boty. Ranking w paśmie 64 108 (bez prawdziwych graczy), bo testy biegną też na projekcie w chmurze,
 -- w transakcji, która się cofa.
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000108a1');
-update public.players set rating = 64108, age = 0 where id = '00000000-0000-0000-0000-0000000108a1';
+update public.players set attack_rating = 64108, defense_rating = 64108, age = 0 where id = '00000000-0000-0000-0000-0000000108a1';
 delete from private.attack_verifications;
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
 update private.settings set value = '501' where key = 'army_losses_min_sim';

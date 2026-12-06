@@ -20,7 +20,7 @@ insert into scout_ids values
   ('00000000-0000-0000-0000-000000005c05'), ('00000000-0000-0000-0000-000000005c06'),
   ('00000000-0000-0000-0000-000000005c07'), ('00000000-0000-0000-0000-000000005c08');
 insert into auth.users (id) select id from scout_ids;
-update public.players set rating = 90000, age = 0 where id in (select id from scout_ids);
+update public.players set attack_rating = 90000, defense_rating = 90000, age = 0 where id in (select id from scout_ids);
 update public.players set age = 3 where id = '00000000-0000-0000-0000-000000005c07';
 
 -- budynki [id, rodzaj, poziom, x, y, szer., wys.]; oddziały [id, rodzaj, liczba]

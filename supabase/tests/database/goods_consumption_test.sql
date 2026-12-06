@@ -74,7 +74,7 @@ end;
 $$;
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000493a1');
-update public.players set rating = 64930, age = 0 where id = '00000000-0000-0000-0000-0000000493a1';
+update public.players set attack_rating = 64930, defense_rating = 64930, age = 0 where id = '00000000-0000-0000-0000-0000000493a1';
 -- zamek z serwera (stan zaufany): 5 toporników i pusta zbrojownia
 insert into public.castles (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-0000000493a1', 493, 12, pg_temp.castle(5, '{}'));

@@ -16,7 +16,7 @@ insert into test_ids values
   ('00000000-0000-0000-0000-0000000029a1'), ('00000000-0000-0000-0000-0000000029b1'),
   ('00000000-0000-0000-0000-0000000029c1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 61000, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 61000, defense_rating = 61000, age = 0 where id in (select id from test_ids);
 
 insert into public.castles (player_id, map_seed, save_version, data)
 select t.id, 2929, 8, jsonb_build_object(

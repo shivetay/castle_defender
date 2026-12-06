@@ -19,7 +19,7 @@ insert into test_ids values
   ('00000000-0000-0000-0000-0000000000f1'), ('00000000-0000-0000-0000-0000000000f2'),
   ('00000000-0000-0000-0000-0000000000f3'), ('00000000-0000-0000-0000-0000000000f4');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 70000, age = 9 where id in (select id from test_ids);
+update public.players set age = 9 where id in (select id from test_ids);
 update public.players set nickname = 'Ala' where id = '00000000-0000-0000-0000-0000000000e1';
 update public.players set nickname = 'Bolek' where id = '00000000-0000-0000-0000-0000000000f1';
 

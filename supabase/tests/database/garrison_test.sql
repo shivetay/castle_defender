@@ -18,7 +18,7 @@ insert into garrison_ids values
   ('00000000-0000-0000-0000-0000000000b1'), ('00000000-0000-0000-0000-0000000000b2'),
   ('00000000-0000-0000-0000-0000000000b3');
 insert into auth.users (id) select id from garrison_ids;
-update public.players set rating = 80000, age = 0 where id in (select id from garrison_ids);
+update public.players set attack_rating = 80000, defense_rating = 80000, age = 0 where id in (select id from garrison_ids);
 
 -- „Zły zapis” to zamek sprzed #421 (dziś wyzwalacz castles_check_defense go odrzuca): begin_attack dalej
 -- liczy złe wpisy jako brak garnizonu

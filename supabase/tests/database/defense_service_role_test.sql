@@ -17,7 +17,7 @@ select plan(15);
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values ('00000000-0000-0000-0000-00000000561a'), ('00000000-0000-0000-0000-00000000561b');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 5610, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 5610, defense_rating = 5610, age = 0 where id in (select id from test_ids);
 
 -- zamki jak w defense_sanity_test.sql: obrona z zadaniami oddziałów, patrolem i pułapkami w limicie Dworu 3
 set local session_replication_role = replica;

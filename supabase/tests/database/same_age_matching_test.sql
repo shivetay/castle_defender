@@ -16,7 +16,7 @@ insert into test_ids values
   ('00000000-0000-0000-0000-0000000038a1'), ('00000000-0000-0000-0000-0000000038b1'),
   ('00000000-0000-0000-0000-0000000038c1'), ('00000000-0000-0000-0000-0000000038d1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 75000, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 75000, defense_rating = 75000, age = 0 where id in (select id from test_ids);
 
 -- zamek jak w attack_flow_test.sql: Dwór 3, Koszary, Rybak, Magazyny i 4 oddziały po 10 (w limitach #249, #274)
 insert into public.castles (player_id, map_seed, save_version, data)

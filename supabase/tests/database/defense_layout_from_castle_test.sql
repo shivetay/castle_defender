@@ -36,7 +36,7 @@ create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values ('00000000-0000-0000-0000-00000000de5a'), ('00000000-0000-0000-0000-00000000de5b');
 grant select on test_ids to authenticated, service_role;
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 5210, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 5210, defense_rating = 5210, age = 0 where id in (select id from test_ids);
 
 -- jak w defense_sanity_test: Dwór 3, Koszary, Chata łowcy; G18 (Wilczy dół) i O2 (Kolczatka) zbadane
 insert into public.castles (player_id, map_seed, save_version, data)

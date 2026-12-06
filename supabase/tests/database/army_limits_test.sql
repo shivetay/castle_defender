@@ -16,7 +16,7 @@ insert into limit_ids values
   ('00000000-0000-0000-0000-0000000000a1'), ('00000000-0000-0000-0000-0000000000a2'),
   ('00000000-0000-0000-0000-0000000000a3'), ('00000000-0000-0000-0000-0000000000a4');
 insert into auth.users (id) select id from limit_ids;
-update public.players set rating = 80000, age = 0 where id in (select id from limit_ids);
+update public.players set attack_rating = 80000, defense_rating = 80000, age = 0 where id in (select id from limit_ids);
 -- T w epoce gracza 3: do ataku idzie 6 oddziałów, więc 60 jednostek przekracza limit Dworu 6 (50)
 update public.players set age = 3 where id = '00000000-0000-0000-0000-0000000000a4';
 

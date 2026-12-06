@@ -31,7 +31,7 @@ select is(array(select private.strength_range_low(v) from unnest(array[-5, 0, 49
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values ('00000000-0000-0000-0000-0000000293a1'), ('00000000-0000-0000-0000-0000000293b1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 63293, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 63293, defense_rating = 63293, age = 0 where id in (select id from test_ids);
 update public.players set nickname = 'Bolko' where id = '00000000-0000-0000-0000-0000000293b1';
 
 -- zamki bez zgodnego bilansu i budowy: wyzwalacze kontroli zapisu i rankingu (ich własne testy) są

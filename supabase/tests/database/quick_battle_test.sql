@@ -17,7 +17,7 @@ select plan(49);
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values ('00000000-0000-0000-0000-0000000260a1'), ('00000000-0000-0000-0000-0000000260b1');
 insert into auth.users (id) select id from test_ids;
-update public.players set rating = 62600, age = 0 where id in (select id from test_ids);
+update public.players set attack_rating = 62600, defense_rating = 62600, age = 0 where id in (select id from test_ids);
 delete from private.attack_verifications;
 -- enforce: skutki ataku na bota dopiero z wyniku workera
 update private.settings set value = 'enforce' where key = 'bot_verification_mode';
