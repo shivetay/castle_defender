@@ -1,7 +1,7 @@
 class_name WikiText
 extends RefCounted
 ## Hasła Wiki (#803, ekran z Ustawień): wszystko liczone z danych gry, bez osobnego tekstu do pilnowania.
-## Działy: jednostki, budynki, klasy i przewagi, towary, generałowie. Wiki pokazuje wszystkie epoki; hasło ma epokę,
+## Działy: jednostki, budynki, klasy i przewagi (z regułami: drzewce, bełty, Odwet), towary, generałowie. Wiki pokazuje wszystkie epoki; hasło ma epokę,
 ## a panel przygasza te, do których gracz jeszcze nie doszedł. Hasła jednostek są bez liczb (decyzja właścicielki):
 ## epoka, gdzie się szkoli, ciąg produkcyjny (towar → wytwórca → z czego), kogo bije i kto ją kontruje.
 
@@ -291,6 +291,7 @@ static func class_entries() -> Array[Entry]:
 	bolt.body.append("Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piechotę.")
 	bolt.body.append("Jednostki: %s." % _join(_names(UnitTypes.ARMOR_PIERCING)))
 	out.append(bolt)
+	out.append(revenge_entry())
 	return out
 
 
@@ -375,3 +376,14 @@ static func general_entries() -> Array[Entry]:
 	perks.body.append("Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały.")
 	out.append(perks)
 	return out
+
+
+## Odwet (#41, ADR 0105): reguła PvP spoza danych gry. Stoi w dziale Klasy obok innych reguł, bo szósta
+## zakładka nie mieści się w 320 px.
+static func revenge_entry() -> Entry:
+	var revenge := Entry.new("Odwet", -1)
+	revenge.body.append("Raz na dobę możesz zaatakować gracza, który napadł Twój zamek w ciągu ostatniej doby, nawet gdy ma tarczę.")
+	revenge.body.append("Przycisk Odwet jest w Historii obron. Napastnik musi być w Twojej epoce, a każdy atak pomścisz raz.")
+	revenge.body.append("Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.")
+	revenge.body.append("Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet.")
+	return revenge

@@ -6,9 +6,14 @@ extends Node2D
 ## siła jego armii i przedział siły obrony jego zamku z serwera (#293, np. „Obr. 200-250”, „Obr. ?” bez zamku). Dotknięcie
 ## wiersza pyta serwer o powtórkę tej obrony; obrona bez powtórki (sprzed #29) jest wyszarzona i nic nie
 ## robi. Wróć zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
+## Odwet (#41, ADR 0105): wiersz ataku, który da się pomścić, ma po prawej przycisk „Odwet” na całą wysokość
+## wiersza; gdy limit raz na 24 h jest zużyty, przycisk jest wyszarzony z czasem pod napisem („za 4h”).
+## Atak, który sam był Odwetem, ma dopisek „Odwet” w pierwszej linii.
 @warning_ignore_start("integer_division")
 
 signal replay_requested(attack_id: String)
+## Odwet (#41) za atak `attack_id`: main pyta serwer o kartę napastnika.
+signal revenge_requested(attack_id: String)
 signal closed
 
 enum State { LOADING, READY, FAILED }
@@ -24,6 +29,11 @@ const PER_PAGE := 4
 const CLOSE := -2
 const PREV := -3
 const NEXT := -4
+## Przycisk Odwetu wiersza `i` listy to REVENGE + i.
+const REVENGE := 1000
+## Przycisk Odwetu: dwie linie fontu na wysokość wiersza.
+const REVENGE_W := 34
+const REVENGE_LABEL := "Odwet"
 const TITLE := "Historia obron"
 const CLOSE_LABEL := "Wróć"
 const LOADING_TEXT := "Wczytuję obrony..."
@@ -79,7 +89,9 @@ func choose(t: int) -> void:
 		NEXT:
 			page = mini(page_count(reports.size()) - 1, page + 1)
 		_:
-			if t >= 0 and t < reports.size() and reports[t].has_replay:
+			if t >= REVENGE and t - REVENGE < reports.size() and reports[t - REVENGE].revenge_s == 0:
+				revenge_requested.emit(reports[t - REVENGE].id)
+			elif t >= 0 and t < reports.size() and reports[t].has_replay:
 				replay_requested.emit(reports[t].id)
 	queue_redraw()
 
@@ -113,8 +125,20 @@ static func row_rect(view: Vector2, i: int) -> Rect2:
 	return Rect2(p.position.x + 6, p.position.y + 18 + i * (ROW_H + ROW_GAP), p.size.x - 12, ROW_H)
 
 
-## Cel pod punktem na stronie `pg` listy `count` obron: indeks obrony na liście, CLOSE, PREV, NEXT albo -1.
-static func target_at(p: Vector2, view: Vector2, count: int, pg: int) -> int:
+## Przycisk Odwetu (#41) w wierszu `row` (z row_rect): po prawej, na całą wysokość wiersza.
+static func revenge_rect(row: Rect2) -> Rect2:
+	return Rect2(row.end.x - REVENGE_W, row.position.y, REVENGE_W, row.size.y)
+
+
+## Czas do Odwetu pod napisem przycisku: pełne godziny w górę, np. „za 4h”; pusty, gdy Odwet jest dostępny.
+static func revenge_wait_text(s: int) -> String:
+	return "" if s <= 0 else "za %dh" % ceili(s / 3600.0)
+
+
+## Cel pod punktem na stronie `pg` listy `obrony`: indeks obrony na liście, REVENGE + indeks (przycisk Odwetu),
+## CLOSE, PREV, NEXT albo -1.
+static func target_at(p: Vector2, view: Vector2, list: Array[DefenseLog.Report], pg: int) -> int:
+	var count := list.size()
 	if close_rect(view).has_point(p):
 		return CLOSE
 	if pg > 0 and prev_rect(view).has_point(p):
@@ -123,7 +147,12 @@ static func target_at(p: Vector2, view: Vector2, count: int, pg: int) -> int:
 		return NEXT
 	for i in PER_PAGE:
 		var idx := pg * PER_PAGE + i
-		if idx < mini(count, DefenseLog.REPORTS_LIMIT) and row_rect(view, i).has_point(p):
+		if idx >= mini(count, DefenseLog.REPORTS_LIMIT):
+			continue
+		var row := row_rect(view, i)
+		if list[idx].revenge_s >= 0 and revenge_rect(row).has_point(p):
+			return REVENGE + idx
+		if row.has_point(p):
 			return idx
 	return -1
 
@@ -131,8 +160,9 @@ static func target_at(p: Vector2, view: Vector2, count: int, pg: int) -> int:
 ## Pierwsza linia wiersza, np. „21.11 14:05 Zdobyty 30%”. `bias_min`: strefa czasowa telefonu w minutach.
 static func row_text(r: DefenseLog.Report, bias_min: int) -> String:
 	var t := Time.get_datetime_dict_from_unix_time(r.at_s + bias_min * 60)
-	return "%02d.%02d %02d:%02d %s %d%%" % [int(t["day"]), int(t["month"]), int(t["hour"]), int(t["minute"]),
+	var text := "%02d.%02d %02d:%02d %s %d%%" % [int(t["day"]), int(t["month"]), int(t["hour"]), int(t["minute"]),
 			LOST if r.result.won else HELD, r.result.percent]
+	return text + " " + REVENGE_LABEL if r.was_revenge else text
 
 
 ## Druga linia wiersza: nick napastnika, siła jego armii i siła obrony jego zamku.
@@ -172,8 +202,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var view := get_viewport_rect().size
-	var count := reports.size() if state == State.READY else 0
-	var on := target_at(touch.position, view, count, page)
+	var on := target_at(touch.position, view, reports if state == State.READY else [] as Array[DefenseLog.Report], page)
 	if touch.pressed:
 		_pressed = on
 		queue_redraw()
@@ -202,21 +231,32 @@ func _draw() -> void:
 		for i in PER_PAGE:
 			var idx := page * PER_PAGE + i
 			if idx < mini(reports.size(), DefenseLog.REPORTS_LIMIT):
-				_draw_row(row_rect(view, i), reports[idx], bias, _pressed == idx)
+				_draw_row(row_rect(view, i), reports[idx], bias, _pressed == idx, _pressed == REVENGE + idx)
 	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == CLOSE, false)
 	if pages > 1:
 		Hud.paint_button(self, prev_rect(view), "<", _pressed == PREV, page == 0)
 		Hud.paint_button(self, next_rect(view), ">", _pressed == NEXT, page >= pages - 1)
 
 
-func _draw_row(r: Rect2, rep: DefenseLog.Report, bias: int, pressed: bool) -> void:
+func _draw_row(r: Rect2, rep: DefenseLog.Report, bias: int, pressed: bool, revenge_pressed: bool) -> void:
 	draw_rect(r, Palette.WOOD[2] if pressed and rep.has_replay else Palette.WOOD[1])
 	var ink: Color = Palette.INK if rep.has_replay else Palette.LOCKED[0]
 	PixelFont.draw_text(self, Vector2(r.position.x + 3, r.position.y + 1), row_text(rep, bias),
 			Palette.ACCENT if rep.result.won and rep.has_replay else ink)
 	PixelFont.draw_text(self, Vector2(r.position.x + 3, r.position.y + 1 + PixelFont.LINE), detail_text(rep),
 			Palette.WOOD[3] if rep.has_replay else ink)
-	var x0 := int(r.end.x) - 3 - shields_width()
+	var right := r.end.x
+	if rep.revenge_s >= 0:
+		var b := revenge_rect(r)
+		right = b.position.x
+		var wait := revenge_wait_text(rep.revenge_s)
+		Hud.paint_button(self, b, "" if not wait.is_empty() else REVENGE_LABEL, revenge_pressed, not wait.is_empty())
+		if not wait.is_empty():
+			PixelFont.draw_centered(self, Rect2(b.position.x, b.position.y + 2, b.size.x, PixelFont.LINE),
+					REVENGE_LABEL, Palette.LOCKED[0])
+			PixelFont.draw_centered(self, Rect2(b.position.x, b.position.y + 2 + PixelFont.LINE, b.size.x,
+					PixelFont.LINE), wait, Palette.LOCKED[0])
+	var x0 := int(right) - 3 - shields_width()
 	for i in 3:
 		_draw_shield(Vector2i(x0 + i * (SHIELD_W + SHIELD_GAP), int(r.position.y) + 3), rep.result.stars[i])
 

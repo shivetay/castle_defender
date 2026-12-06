@@ -4,6 +4,9 @@
 // wyłącznie z tokenu, nigdy z treści żądania. Mniej niż 3 celów gra uzupełnia zamkami-botami.
 // Karta dostaje siłę obrony celu tylko jako dolną granicę przedziału (#293, `strength`, mgła wojny).
 // Zapisuje tylko licznik szukań (limit); blokada celu i tarcze po ataku są w start_attack / finish_attack (#25).
+// Odwet (#41, ADR 0105): treść {"revenge_of": id ataku z historii obron} zamiast {} zwraca jedną kartę napastnika
+// z tego ataku (`revenge_card`, mimo tarczy i Elo, szacowany łup bez złota), gdy gracz może go teraz pomścić;
+// inaczej 404 revenge_not_found albo 409 revenge_taken / revenge_cooldown. Bez licznika szukań.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -15,6 +18,13 @@ const cors = {
 
 const MAX_TARGETS = 3;
 const MAX_FOOTPRINT = 400;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// błędy z revenge_card (raise exception ... P0001) → kod HTTP
+const REVENGE_ERRORS: Record<string, number> = {
+  revenge_not_found: 404,
+  revenge_taken: 409,
+  revenge_cooldown: 409,
+};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -44,11 +54,42 @@ Deno.serve(async (req) => {
     return json({ error: "unauthorized" }, 401);
   }
 
+  // pusta treść (starszy klient) to zwykłe szukanie
+  let body: unknown = {};
+  const text = await req.text();
+  if (text.trim() !== "") {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      return json({ error: "invalid_json" }, 400);
+    }
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return json({ error: "invalid_body" }, 400);
+  }
+  const b = body as Record<string, unknown>;
+  if (Object.keys(b).some((k) => k !== "revenge_of")) {
+    return json({ error: "unknown_field" }, 400);
+  }
+  const revengeOf = b.revenge_of;
+  if (revengeOf !== undefined && (typeof revengeOf !== "string" || !UUID.test(revengeOf))) {
+    return json({ error: "bad_attack" }, 400);
+  }
+
   const admin = createClient(supabaseUrl, serviceKey);
   if (await clientOutdated(req, admin)) {
     return json({ error: "update_required" }, 426);
   }
-  const { data, error } = await admin.rpc("match_targets", { p_attacker: userData.user.id });
+  const { data, error } = revengeOf === undefined
+    ? await admin.rpc("match_targets", { p_attacker: userData.user.id })
+    : await admin.rpc("revenge_card", { p_player: userData.user.id, p_attack: revengeOf });
+  if (error?.code === "P0001") {
+    const msg = `${error.message ?? ""} ${error.details ?? ""}`;
+    const code = Object.keys(REVENGE_ERRORS).find((k) => msg.includes(k));
+    if (code) {
+      return json({ error: code }, REVENGE_ERRORS[code]!);
+    }
+  }
   // P0001 to kod `raise exception` w match_targets; treść sprawdzamy z includes, bo PostgREST
   // może dodać prefiks albo przenieść ją do details
   const limited = error?.code === "P0001" &&

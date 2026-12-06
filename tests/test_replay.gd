@@ -262,10 +262,11 @@ func test_defense_reports() -> bool:
 
 func test_replay_panel_touch() -> bool:
 	var view := Vector2(320, 180)
-	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 0).get_center(), view, 2, 0), 0, "pierwszy wiersz")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 1).get_center(), view, 2, 0), 1, "drugi wiersz")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 2).get_center(), view, 2, 0), -1, "pusty wiersz")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.close_rect(view).get_center(), view, 2, 0), ReplayPanel.CLOSE, "Wróć")
+	var two: Array[DefenseLog.Report] = [DefenseLog.Report.new(), DefenseLog.Report.new()]
+	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 0).get_center(), view, two, 0), 0, "pierwszy wiersz")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 1).get_center(), view, two, 0), 1, "drugi wiersz")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 2).get_center(), view, two, 0), -1, "pusty wiersz")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.close_rect(view).get_center(), view, two, 0), ReplayPanel.CLOSE, "Wróć")
 	assert_eq(ReplayPanel.status_text(ReplayPanel.State.READY, 0), ReplayPanel.EMPTY_TEXT, "bez obron")
 	assert_eq(ReplayPanel.status_text(ReplayPanel.State.FAILED, 0), ReplayPanel.FAILED_TEXT, "bez sieci")
 	assert_eq(ReplayPanel.status_text(ReplayPanel.State.READY, 2), "", "lista")

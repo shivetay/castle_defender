@@ -21,6 +21,8 @@ signal castle_checked
 ## serwera; gra zostaje wtedy przy samych zamkach-botach.
 ## `limited`: serwer odrzucił szukanie z limitu (20 na 10 minut).
 signal targets_found(targets: Array[TargetSearch.Target], ok: bool, limited: bool)
+## Karta Odwetu (#41): cel albo null z kodem błędu (AttackStart.REVENGE_*, NETWORK_ERROR, REJECTED_ERROR).
+signal revenge_found(target: TargetSearch.Target, error: String)
 ## Odpowiedź `start_attack` (#240): `start` z AttackStart.parse_response albo pusty słownik, gdy
 ## serwer odmówił; `error` to wtedy kod błędu (`edge_error`), przy sukcesie pusty tekst.
 signal attack_started(start: Dictionary, error: String)
@@ -170,6 +172,8 @@ var _rest: HTTPRequest
 ## Dobór przeciwnika (#24) idzie osobnym połączeniem, żeby nie czekać na synchronizację zamku.
 var _rpc: HTTPRequest
 var _targets_pending := false
+## Id ataku, za który idzie prośba o kartę Odwetu (#41) przez `_rpc`; pusty przy zwykłym szukaniu.
+var _revenge_of := ""
 ## Start i koniec ataku na gracza (#240) idą osobnym połączeniem, po jednym naraz.
 var _attack: HTTPRequest
 var _attack_call: int = AttackCall.NONE
@@ -655,10 +659,11 @@ func sync_castle(map_seed: int, save_version: int, data: Dictionary, defense: Di
 
 
 ## Szuka 3 przeciwników (#24, Edge Function `find_targets`); wynik przychodzi w `targets_found`.
-## False, gdy nie ma sieci; gdy poprzednie szukanie jeszcze trwa, sygnał przyjdzie z tamtego.
+## False, gdy nie ma sieci albo trwa prośba o kartę Odwetu (#41); gdy poprzednie szukanie jeszcze trwa,
+## sygnał przyjdzie z tamtego.
 func find_targets() -> bool:
 	if _targets_pending:
-		return true
+		return _revenge_of.is_empty()
 	if not is_online() or user_id().is_empty():
 		return false
 	if fake_transport:
@@ -674,9 +679,39 @@ func find_targets() -> bool:
 	return true
 
 
-## Obsługa odpowiedzi `find_targets` (bez sieci, wołana też z testów).
+## Karta Odwetu (#41, `find_targets` z `revenge_of`) za atak `attack_id` z historii obron; wynik w `revenge_found`.
+## False: brak sieci albo trwa inne szukanie celów (wtedy nic nie idzie).
+func find_revenge(attack_id: String) -> bool:
+	if _targets_pending or not is_online() or user_id().is_empty():
+		return false
+	_targets_pending = true
+	_revenge_of = attack_id
+	var body := TargetSearch.revenge_request(attack_id)
+	if fake_transport:
+		sent_requests.append({"path": TargetSearch.PATH, "body": body})
+		return true
+	if _rpc == null:
+		_targets_pending = false
+		_revenge_of = ""
+		return false
+	var err := _rpc.request(config.url + TargetSearch.PATH, rest_headers(), HTTPClient.METHOD_POST, JSON.stringify(body))
+	if err != OK:
+		handle_targets(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+## Obsługa odpowiedzi `find_targets` (bez sieci, wołana też z testów); po `find_revenge` idzie do `revenge_found`.
 func handle_targets(result: int, code: int, body: String) -> void:
 	_targets_pending = false
+	if not _revenge_of.is_empty():
+		var attack := _revenge_of
+		_revenge_of = ""
+		var error := edge_error(result, code, body)
+		var t := TargetSearch.parse_revenge(SupabaseConfig.parse_json(body), attack) if error.is_empty() else null
+		if error.is_empty() and t == null:
+			error = REJECTED_ERROR
+		revenge_found.emit(t, error)
+		return
 	if outcome_of(result, code) != Outcome.OK:
 		targets_found.emit([] as Array[TargetSearch.Target], false,
 				result == HTTPRequest.RESULT_SUCCESS and code == 429)
@@ -821,10 +856,11 @@ func load_replay(attack_id: String) -> bool:
 
 
 ## Start ataku na gracza `defender_id` armią `army` (oddziały [rodzaj, liczba]); odpowiedź przychodzi
-## w `attack_started`. Armia z rezerwami (#691) idzie w kolejności wejścia z `front` (oddziały 1. fali).
-## False: brak sieci albo inne żądanie ataku jeszcze trwa (wtedy nic nie idzie).
-func start_attack(defender_id: String, army: Array, front: int = 0) -> bool:
-	return _attack_send(AttackCall.START, AttackStart.PATH, AttackStart.request_player(defender_id, army, front))
+## w `attack_started`. Armia z rezerwami (#691) idzie w kolejności wejścia z `front` (oddziały 1. fali);
+## `revenge_of` to id ataku przy Odwecie (#41). False: brak sieci albo inne żądanie ataku jeszcze trwa (wtedy nic nie idzie).
+func start_attack(defender_id: String, army: Array, front: int = 0, revenge_of: String = "") -> bool:
+	return _attack_send(AttackCall.START, AttackStart.PATH,
+			AttackStart.request_player(defender_id, army, front, revenge_of))
 
 
 ## Start ataku na zamek-bota `bot_idx` (#242, ranking PvE) armią `army`, z planem `plan` i rodzajem generała

@@ -2,7 +2,9 @@
 // `public.defense_history` oddaje tylko ataki na jego zamek: id ataku, koniec, wynik z serwera, armię
 // napastnika z chwili startu (klient liczy z niej wskaźnik siły), czy jest powtórka, nick napastnika
 // i dolną granicę przedziału siły obrony jego zamku (#293, mgła: nigdy dokładna liczba; null bez zamku).
-// Bez id napastnika i nazwy jego zamku. Treść żądania: {} (pusta). Niczego nie zapisuje.
+// Bez id napastnika i nazwy jego zamku. Odwet (#41): `revenge_s` (za ile sekund można pomścić atak, 0 teraz,
+// null wcale; kartę celu daje find_targets z `revenge_of`) i `was_revenge` (atak był Odwetem).
+// Treść żądania: {} (pusta). Niczego nie zapisuje.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -66,6 +68,9 @@ Deno.serve(async (req) => {
     has_replay: row.has_replay === true,
     nickname: typeof row.nickname === "string" ? row.nickname.slice(0, MAX_NICK) : "",
     defense: Number.isInteger(row.defense) ? row.defense : null,
+    // #41: za ile sekund można pomścić atak (0 teraz, null wcale) i czy atak był Odwetem
+    revenge_s: Number.isInteger(row.revenge_s) ? row.revenge_s : null,
+    was_revenge: row.was_revenge === true,
   }));
   return json({ rows });
 });

@@ -481,6 +481,7 @@ func _ready() -> void:
 	layer.add_child(replay_panel)
 	replay_panel.closed.connect(_on_replays_closed)
 	replay_panel.replay_requested.connect(_on_replay_requested)
+	replay_panel.revenge_requested.connect(_on_revenge_requested)
 	defense_notice = DefenseNotice.new()
 	layer.add_child(defense_notice)
 	defense_notice.history_requested.connect(_on_notice_history)
@@ -654,6 +655,7 @@ func _ready() -> void:
 	net.state_changed.connect(_on_net_state)
 	net.castle_restored.connect(_on_castle_restored)
 	net.targets_found.connect(_on_targets_found)
+	net.revenge_found.connect(_on_revenge_found)
 	net.ranking_loaded.connect(ranking_panel.set_rows)
 	net.attack_started.connect(_on_player_attack_started)
 	net.attack_finished.connect(_on_attack_finished)
@@ -1815,6 +1817,11 @@ func _bot() -> BotCastle:
 ## Wyprawa (karta Strażnicy): najpierw 3 cele (#24), gracze z serwera i zamki-boty. Bez wojska
 ## ekran się nie otwiera.
 func _on_attack_pressed() -> void:
+	_open_expedition(null)
+
+
+## Ekran celów Wyprawy: z `revenge` (Odwet z Historii obron, #41) jego karta zamiast szukania graczy.
+func _open_expedition(revenge: TargetSearch.Target) -> void:
 	_tick()
 	if _attack_army().is_empty():
 		hud.message = _no_army_message()
@@ -1827,7 +1834,9 @@ func _on_attack_pressed() -> void:
 	var online := net != null and identity != null and net.is_online()
 	target_picker.open(bots_beaten, online, grid.age())
 	_maybe_ask_push()
-	if online and not net.find_targets():
+	if revenge != null:
+		target_picker.set_players([revenge] as Array[TargetSearch.Target], true)
+	elif online and not net.find_targets():
 		target_picker.set_players([] as Array[TargetSearch.Target], false)
 	_refresh_scout_lines()
 	_refresh_targets_button()
@@ -2119,7 +2128,7 @@ func _on_player_target(target: TargetSearch.Target) -> void:
 		return
 	# serwer sprawdza armię z kopii zamku na serwerze: najpierw zaległy zapis (#23)
 	net.flush()
-	if not net.start_attack(target.player_id, army, _attack_front()):
+	if not net.start_attack(target.player_id, army, _attack_front(), target.revenge_of):
 		hud.message = "Poczekaj chwilę na serwer"
 		return
 	_starting = true
@@ -3187,6 +3196,40 @@ func _on_replays_closed() -> void:
 	if not _history_from_notice:
 		_on_defence_pressed()
 	_history_from_notice = false
+
+
+## Odwet (#41) z Historii obron: najpierw karta napastnika z serwera (warunki Odwetu sprawdza serwer).
+func _on_revenge_requested(attack_id: String) -> void:
+	if _replay_loading or battle_view != null:
+		return
+	if _attack_army().is_empty():
+		hud.message = _no_army_message()
+		return
+	if net == null or identity == null or not net.is_online():
+		hud.message = AttackStart.error_message(SupabaseClient.NETWORK_ERROR)
+		return
+	if not net.find_revenge(attack_id):
+		hud.message = "Poczekaj chwilę na serwer"
+		return
+	hud.message = "Szukam napastnika..."
+
+
+## Karta Odwetu z serwera: Historia obron ustępuje ekranowi celów z kartą napastnika.
+func _on_revenge_found(target: TargetSearch.Target, error: String) -> void:
+	if not replay_panel.visible or battle_view != null:
+		return  # gracz zamknął historię przed odpowiedzią
+	if target == null:
+		hud.message = AttackStart.error_message(error)
+		return
+	if _attack_army().is_empty():
+		hud.message = _no_army_message()  # bez wojska Wyprawa się nie otworzy, więc historia zostaje
+		return
+	replay_panel.visible = false
+	_replay_loading = false
+	_history_from_notice = false
+	_open_expedition(target)
+	if target_picker.visible:
+		hud.message = "Odwet: zaplanuj atak na %s" % target.castle_name
 
 
 func _on_replay_requested(attack_id: String) -> void:

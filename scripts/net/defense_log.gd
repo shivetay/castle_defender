@@ -79,6 +79,8 @@ const HISTORY_PATH := "/functions/v1/defense_history"
 const REPORTS_LIMIT := 10
 ## Nick napastnika, którego serwer nie podał (albo nie przeszedł reguł nazw).
 const UNKNOWN_NICK := "?"
+## Odwet (#41): najdłuższe czekanie na kolejny Odwet (REVENGE_COOLDOWN = 24 h w migracji).
+const REVENGE_MAX_S := 24 * 3600
 
 
 ## Raport jednej obrony: id ataku (do powtórki), wynik z serwera, koniec ataku (unix s), nick
@@ -94,6 +96,10 @@ class Report:
 	var has_replay := false
 	## Siła obrony zamku napastnika (#293): dolna granica przedziału z serwera, -1 bez zamku.
 	var defense := -1
+	## Odwet (#41, ADR 0105): za ile sekund od pobrania historii można pomścić ten atak (0 teraz), -1 wcale.
+	var revenge_s := -1
+	## Ten atak był Odwetem napastnika za mój wcześniejszy atak.
+	var was_revenge := false
 
 
 ## Odpowiedź `defense_history` ({"rows": [...]}), od najnowszej. Wiersze bez poprawnego id, wyniku
@@ -118,8 +124,19 @@ static func parse_history(data: Variant) -> Array[Report]:
 		r.army_power = army_power(AttackReplay.parse_army(d.get("army")))
 		r.has_replay = d.get("has_replay") == true
 		r.defense = TargetSearch.parse_strength(d.get("defense"))
+		r.revenge_s = parse_revenge_s(d.get("revenge_s"))
+		var was: Variant = d.get("was_revenge")
+		r.was_revenge = was is bool and was as bool
 		out.append(r)
 	return out
+
+
+## Czas do Odwetu z serwera (#41): liczba całkowita 0..REVENGE_MAX_S, inaczej -1 (bez Odwetu).
+static func parse_revenge_s(raw: Variant) -> int:
+	if not (raw is int or (raw is float and float(raw) == floorf(float(raw)))):
+		return -1
+	var s := int(raw)
+	return s if s >= 0 and s <= REVENGE_MAX_S else -1
 
 
 ## Siła armii [[rodzaj, liczba], …]: suma Strength.unit_power, jak na ekranie Wojsko.

@@ -27,6 +27,14 @@ static func _wire(v: Variant) -> Variant:
 	return JSON.parse_string(JSON.stringify(v))
 
 
+## `n` obron bez Odwetu (lista do ReplayPanel.target_at).
+static func _reports(n: int) -> Array[DefenseLog.Report]:
+	var out: Array[DefenseLog.Report] = []
+	for i in n:
+		out.append(_report(100 - i, false))
+	return out
+
+
 static func _report(at_s: int, won: bool) -> DefenseLog.Report:
 	var r := DefenseLog.Report.new()
 	r.id = ATTACK
@@ -131,14 +139,14 @@ func test_history_pages_and_touch() -> bool:
 	assert_true(last.size.y >= 12 and last.size.x >= 12, "cel dotyku co najmniej 12×12")
 	assert_true(ReplayPanel.prev_rect(view).size.x >= 12 and ReplayPanel.next_rect(view).size.y >= 12, "strzałki 12×12")
 	assert_true(ReplayPanel.panel_rect(view).end.y <= view.y - Hud.BAR_H, "okno nad dolnym paskiem")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 1).get_center(), view, 6, 0), 1, "drugi wiersz")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 1).get_center(), view, 6, 1), 5, "drugi wiersz 2. strony")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 2).get_center(), view, 6, 1), -1, "pusty wiersz")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.close_rect(view).get_center(), view, 6, 0), ReplayPanel.CLOSE, "Wróć")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.next_rect(view).get_center(), view, 6, 0), ReplayPanel.NEXT, "dalej")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.next_rect(view).get_center(), view, 6, 1), -1, "ostatnia strona")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.prev_rect(view).get_center(), view, 6, 0), -1, "pierwsza strona")
-	assert_eq(ReplayPanel.target_at(ReplayPanel.prev_rect(view).get_center(), view, 6, 1), ReplayPanel.PREV, "wstecz")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 1).get_center(), view, _reports(6), 0), 1, "drugi wiersz")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 1).get_center(), view, _reports(6), 1), 5, "drugi wiersz 2. strony")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.row_rect(view, 2).get_center(), view, _reports(6), 1), -1, "pusty wiersz")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.close_rect(view).get_center(), view, _reports(6), 0), ReplayPanel.CLOSE, "Wróć")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.next_rect(view).get_center(), view, _reports(6), 0), ReplayPanel.NEXT, "dalej")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.next_rect(view).get_center(), view, _reports(6), 1), -1, "ostatnia strona")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.prev_rect(view).get_center(), view, _reports(6), 0), -1, "pierwsza strona")
+	assert_eq(ReplayPanel.target_at(ReplayPanel.prev_rect(view).get_center(), view, _reports(6), 1), ReplayPanel.PREV, "wstecz")
 	assert_eq(ReplayPanel.TITLE, "Historia obron", "tytuł")
 	# obrona bez powtórki: wiersz jest, ale dotknięcie nie prosi o powtórkę
 	var panel := ReplayPanel.new()
