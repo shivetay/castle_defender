@@ -1,7 +1,9 @@
 class_name Research
 extends RefCounted
-## Stan badań: zbadane technologie i jedno trwające badanie. Koszt pobiera się przy rozpoczęciu,
-## a badanie kończy się w czasie zegarowym, więc trwa też, gdy gra jest w tle albo zamknięta.
+## Stan badań: zbadane technologie, jedno trwające badanie i kolejka czekających (#527, ADR 0102). Koszt
+## pobiera się przy rozpoczęciu albo dodaniu do kolejki, a badanie kończy się w czasie zegarowym, więc trwa też,
+## gdy gra jest w tle albo zamknięta; czekające startuje w chwili końca poprzedniego. Do kolejki trafia tylko
+## technologia, którą dałoby się zacząć przy wolnym badaczu (wymagania już zbadane), bez perków władcy.
 ## Technologię można badać, gdy gra jest w jej epoce (lub późniejszej) i zbadano wszystkie
 ## technologie, których wymaga, a na zamku stoi budynek badań jej gałęzi (#165, np. Atak w Koszarach,
 ## ResearchConfig.research_building). Doktryny z poziomami (TechTree.LEVELED_DOCTRINES) bada się
@@ -9,12 +11,14 @@ extends RefCounted
 ## jednostkami i bitwą; premia do produkcji (G1, G2) rośnie z poziomem doktryny.
 
 enum Result { OK, BUSY, ALREADY_DONE, WRONG_AGE, MISSING_REQUIREMENTS, NO_RESOURCES, UNKNOWN, NO_BUILDING, MAX_LEVEL,
-		RULER_PERK_LOCKED }
+		RULER_PERK_LOCKED, QUEUED, PERK_NOT_QUEUED, NOT_QUEUED, SLOTS_MAX, NO_GOLD_SLOT }
 
 ## Komunikaty dla gracza (indeks = Result).
-const MESSAGES: Array[String] = ["", "Trwa inne badanie", "Już zbadane", "Wymaga późniejszej epoki",
+const MESSAGES: Array[String] = ["", "Kolejka badań pełna", "Już zbadane", "Wymaga późniejszej epoki",
 		"Najpierw zbadaj wymagane technologie", "Brak surowców", "Nieznana technologia",
-		"Najpierw postaw budynek badań", "Najwyższy poziom w tej epoce", "Wybrano już perk władcy"]
+		"Najpierw postaw budynek badań", "Najwyższy poziom w tej epoce", "Wybrano już perk władcy",
+		"Już w kolejce badań", "Perk władcy bez kolejki", "Nie ma w kolejce", "Kupiono już wszystkie miejsca",
+		"Za mało złota"]
 
 ## Zbadane kody (kod → true).
 var done: Dictionary = {}
@@ -26,6 +30,10 @@ var active := ""
 var start_ms := 0
 var duration_ms := 0
 var cost: Array[int] = []
+## Kody czekające za trwającym badaniem, w kolejności startu (#527). Koszt jest już pobrany.
+var queue: Array[String] = []
+## Miejsca czekające dokupione za złoto (0..ResearchConfig.MAX_EXTRA_SLOTS, #527). Zostają na stałe.
+var extra_slots := 0
 
 
 func is_done(code: String) -> bool:
@@ -55,6 +63,34 @@ func doctrine_percent(code: String, base: int) -> int:
 
 func is_busy() -> bool:
 	return not active.is_empty()
+
+
+## Ile badań może czekać w kolejce: darmowe miejsca i dokupione za złoto.
+func waiting_capacity() -> int:
+	return ResearchConfig.FREE_WAITING + extra_slots
+
+
+## Czy `code` trwa albo czeka w kolejce.
+func is_planned(code: String) -> bool:
+	return active == code or queue.has(code)
+
+
+## Cena następnego miejsca kolejki badań albo -1, gdy kupiono już wszystkie.
+func next_slot_price() -> int:
+	return ResearchConfig.slot_price(extra_slots)
+
+
+## Kupuje jedno miejsce czekające za złoto (#527, ADR 0102): całą cenę albo nic.
+func buy_slot(economy: Economy) -> Result:
+	var price := next_slot_price()
+	if price < 0:
+		return Result.SLOTS_MAX
+	var price_cost: Array[int] = [0, 0, 0, 0]
+	price_cost[EconomyConfig.Res.GOLD] = price
+	if not economy.spend(price_cost):
+		return Result.NO_GOLD_SLOT
+	extra_slots += 1
+	return Result.OK
 
 
 ## Wymagane technologie, których jeszcze nie zbadano.
@@ -107,15 +143,16 @@ func finish_ms() -> int:
 	return start_ms + duration_ms if is_busy() else -1
 
 
-## Ile poziomów doktryn (TechTree.DOCTRINES) epoki `tech_age` zbadano albo właśnie się bada. Od tego
-## rośnie koszt kolejnej doktryny i kolejnego poziomu.
+## Ile poziomów doktryn (TechTree.DOCTRINES) epoki `tech_age` zbadano, właśnie się bada albo czeka w kolejce
+## (#527). Od tego rośnie koszt kolejnej doktryny i kolejnego poziomu.
 func doctrine_step(tech_age: int) -> int:
 	var n := 0
 	for code: String in done:
 		if TechTree.is_doctrine(code) and TechTree.age(code) == tech_age:
 			n += level(code)
-	if is_busy() and TechTree.is_doctrine(active) and TechTree.age(active) == tech_age:
-		n += 1
+	for code: String in [active] + queue:
+		if not code.is_empty() and TechTree.is_doctrine(code) and TechTree.age(code) == tech_age:
+			n += 1
 	return n
 
 
@@ -149,8 +186,13 @@ func check(code: String, current_age: int, grid: BuildGrid = null) -> Result:
 			return Result.MAX_LEVEL
 	if RulerPerks.is_locked(code, done, active):
 		return Result.RULER_PERK_LOCKED
+	if is_planned(code):
+		return Result.QUEUED
 	if is_busy():
-		return Result.BUSY
+		if RulerPerks.tech_codes().has(code):
+			return Result.PERK_NOT_QUEUED
+		if queue.size() >= waiting_capacity():
+			return Result.BUSY
 	if TechTree.age(code) > current_age:
 		return Result.WRONG_AGE
 	if not missing(code).is_empty():
@@ -170,7 +212,8 @@ static func building_hint(code: String) -> String:
 	return "Najpierw postaw: %s" % BuildingTypes.NAMES[ResearchConfig.research_building(code)]
 
 
-## Rozpoczyna badanie: pobiera koszt i zapamiętuje czas zakończenia.
+## Rozpoczyna badanie: pobiera koszt i zapamiętuje czas zakończenia. Gdy coś już się bada, dodaje
+## technologię na koniec kolejki (#527); zacznie się w chwili końca poprzedniego badania.
 func start(code: String, current_age: int, economy: Economy, now_ms: int, grid: BuildGrid = null) -> Result:
 	var result := check(code, current_age, grid)
 	if result != Result.OK:
@@ -179,6 +222,9 @@ func start(code: String, current_age: int, economy: Economy, now_ms: int, grid: 
 	var duration := time_of(code)
 	if not economy.spend(price):
 		return Result.NO_RESOURCES
+	if is_busy():
+		queue.append(code)
+		return Result.OK
 	active = code
 	cost = price
 	duration_ms = duration
@@ -186,11 +232,37 @@ func start(code: String, current_age: int, economy: Economy, now_ms: int, grid: 
 	return Result.OK
 
 
-## Kończy badanie, gdy minął jego czas. Zwraca kod ukończonej technologii albo pusty napis.
+## Koszt pobrany za czekające badanie `code` (#527): zwykła technologia kosztuje cost_of jak przy wolnym badaczu,
+## a doktryna najwyższy opłacony krok swojej epoki, bo koszt doktryn zależy tylko od ich liczby. Serwer zwraca
+## tyle samo (`private.research_refund`).
+func queued_cost(code: String) -> Array[int]:
+	var a := TechTree.age(code)
+	if TechTree.is_doctrine(code):
+		return ResearchConfig.cost(a, doctrine_step(a) - 1)
+	var out := ResearchConfig.cost(a, 0)
+	for res in out.size():
+		out[res] *= TechTree.cost_factor(code)
+	return out
+
+
+## Anuluje czekające badanie i zwraca jego koszt (queued_cost). Trwającego badania nie da się anulować.
+func cancel(code: String, economy: Economy) -> Result:
+	if not queue.has(code):
+		return Result.NOT_QUEUED
+	var refund := queued_cost(code)
+	queue.erase(code)
+	for res in refund.size():
+		economy.add(res, refund[res])
+	return Result.OK
+
+
+## Kończy badanie, gdy minął jego czas, i startuje pierwsze czekające w chwili jego końca. Zwraca kod
+## ukończonej technologii albo pusty napis.
 func update(now_ms: int) -> String:
 	if not is_busy() or start_ms + duration_ms > now_ms:
 		return ""
 	var code := active
+	var end_ms := start_ms + duration_ms
 	if is_done(code):
 		levels[code] = level(code) + 1
 	else:
@@ -198,6 +270,13 @@ func update(now_ms: int) -> String:
 	active = ""
 	cost = []
 	duration_ms = 0
+	if not queue.is_empty():
+		var next := queue[0]
+		cost = queued_cost(next)
+		queue.remove_at(0)
+		active = next
+		start_ms = end_ms
+		duration_ms = time_of(next)
 	return code
 
 
@@ -223,6 +302,10 @@ func save_data() -> Dictionary:
 		d["levels"] = lv
 	if is_busy():
 		d["active"] = {"code": active, "start_ms": start_ms, "duration_ms": duration_ms, "cost": cost.duplicate()}
+	if not queue.is_empty():
+		d["queue"] = queue.duplicate()
+	if extra_slots > 0:
+		d["extra_slots"] = extra_slots
 	return d
 
 
@@ -233,6 +316,8 @@ func load_data(d: Dictionary, now_ms: int) -> int:
 	active = ""
 	cost = []
 	duration_ms = 0
+	queue.clear()
+	extra_slots = clampi(int(d.get("extra_slots", 0)), 0, ResearchConfig.MAX_EXTRA_SLOTS)
 	var skipped := 0
 	for entry: Variant in d.get("done", []) as Array:
 		var code := str(entry)
@@ -261,6 +346,15 @@ func load_data(d: Dictionary, now_ms: int) -> int:
 			duration_ms = maxi(0, int(a.get("duration_ms", 0)))
 			for amount: Variant in a.get("cost", []) as Array:
 				cost.append(maxi(0, int(amount)))
+		else:
+			skipped += 1
+	# kolejka (#527): tylko technologie, które da się dodać przy trwającym badaniu, najwyżej waiting_capacity
+	for entry: Variant in d.get("queue", []) as Array:
+		var code := str(entry)
+		var next_ok := not is_done(code) or (TechTree.is_leveled(code) and level(code) < TechTree.max_level_any(code))
+		if is_busy() and TechTree.has(code) and next_ok and missing(code).is_empty() and not is_planned(code) \
+				and not RulerPerks.tech_codes().has(code) and queue.size() < waiting_capacity():
+			queue.append(code)
 		else:
 			skipped += 1
 	return skipped

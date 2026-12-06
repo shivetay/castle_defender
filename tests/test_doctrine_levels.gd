@@ -67,7 +67,7 @@ func test_level_cost_grows_like_next_doctrine() -> bool:
 	assert_eq(r.time_of("G1"), ResearchConfig.time_ms(0), "czas poziomu stały w epoce")
 	r.start("G1", 0, _economy(), T0)
 	assert_eq(r.cost_of("G2"), ResearchConfig.cost(0, 3), "poziom w toku podnosi koszt")
-	assert_eq(r.check("G2", 0), Research.Result.BUSY, "jedno badanie naraz")
+	assert_eq(r.check("G1", 0), Research.Result.QUEUED, "poziom w toku już zaplanowany")
 	assert_eq(r.level("G1"), 2, "w toku: poziom jeszcze stary")
 	r.update(T0 + r.duration_ms)
 	assert_eq(r.level("G1"), 3, "po końcu: nowy poziom")

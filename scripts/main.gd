@@ -528,6 +528,8 @@ func _ready() -> void:
 	research_panel.research_requested.connect(_on_research_requested)
 	research_panel.doctrine = doctrine
 	research_panel.doctrine_requested.connect(_on_doctrine_requested)
+	research_panel.cancel_requested.connect(_on_research_cancel)
+	research_panel.buy_slot_requested.connect(_on_research_buy_slot)
 	research_panel.closed.connect(_on_overlay_closed)
 	hud.army_pressed.connect(_on_army_opened)
 	hud.generals_pressed.connect(_on_generals_opened)
@@ -4083,11 +4085,36 @@ func _on_research_requested(code: String) -> void:
 	var result := research.start(code, grid.age(), economy, _now_ms(), grid)
 	if result == Research.Result.NO_BUILDING:
 		hud.message = Research.building_hint(code)
+	elif result == Research.Result.OK and research.queue.has(code):
+		hud.message = "Do kolejki: %s" % ResearchPanel.title_of(research, code, true)
+		_save()
 	elif result == Research.Result.OK:
 		hud.message = "Badanie: %s, %s" % [ResearchPanel.title_of(research, code, true), Hud.format_time(research.duration_ms)]
 		_save()
 	else:
 		hud.message = Research.MESSAGES[result]
+
+
+## Anulowanie czekającego badania (#527, ADR 0102): koszt wraca od razu.
+func _on_research_cancel(code: String) -> void:
+	_tick()
+	var result := research.cancel(code, economy)
+	hud.message = "Anulowano: %s" % ResearchPanel.title_of(research, code, true) \
+			if result == Research.Result.OK else Research.MESSAGES[result]
+	if result == Research.Result.OK:
+		_save()
+
+
+## Zakup miejsca kolejki badań za złoto (#527, ADR 0102): od razu, cena stoi na przycisku.
+func _on_research_buy_slot() -> void:
+	_tick()
+	var price := research.next_slot_price()
+	var result := research.buy_slot(economy)
+	if result != Research.Result.OK:
+		hud.message = Research.MESSAGES[result]
+		return
+	hud.message = "Nowe miejsce w kolejce badań za %d zł, czeka %d" % [price, research.waiting_capacity()]
+	_save()
 
 
 ## Wybór doktryny zamku w panelu badań (#107, ADR 0047): pierwszy darmowy, potem 100 zł i blokada 8 h.
