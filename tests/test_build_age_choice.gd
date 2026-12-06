@@ -239,6 +239,25 @@ func test_build_panel_follows_chosen_age() -> bool:
 	return true
 
 
+## Produkcja w opisie idzie za wybraną epoką, nie za poziomem 1 (#841).
+func test_build_panel_production_follows_chosen_age() -> bool:
+	var lv := Ages.total_level(2, 1)
+	var rate := int((EconomyConfig.BUILDING_PRODUCTION[K.LUMBER_HUT][1] as Array)[lv - 1])
+	assert_true(BuildPanel.describe(K.LUMBER_HUT, 2, lv).contains("+%d Dr/h" % rate), "Chata drwala z epoki III")
+	assert_true(BuildPanel.describe(K.LUMBER_HUT, 0, 1).contains("+60 Dr/h"), "epoka I: poziom 1")
+	assert_true(BuildPanel.describe(K.LUMBER_HUT).contains("+60 Dr/h"), "bez poziomu: start rodzaju")
+	var cap := EconomyConfig.WAREHOUSE_CAPACITY[lv - 1]
+	assert_true(BuildPanel.describe(K.WAREHOUSE, 2, lv).contains("+%d pojemności" % cap), "Magazyn z epoki III")
+	var top := Ages.total_level(3, 1)
+	assert_true(BuildPanel.input_usage(K.FORGE, top) != BuildPanel.input_usage(K.FORGE), "zużycie Kuźni z epoki IV")
+	var lines := BuildPanel.detail_lines(K.LUMBER_HUT, null, _rich(), 296, RulerPerks.Perk.NONE, 2, lv)
+	var text := ""
+	for l: Array in lines:
+		text += l[0] as String + " "
+	assert_true(text.contains("+%d Dr/h" % rate), "szczegóły panelu: %s" % text)
+	return true
+
+
 func test_build_panel_age_switch_layout() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	var ages: Array[int] = [0, 1, 2, 3]
