@@ -89,9 +89,8 @@ func test_wave_battle_is_deterministic() -> bool:
 
 
 func test_siege_button_rules_and_speed() -> bool:
-	assert_eq(MAIN.siege_problem(0, 0, 5), "Najpierw wyszkol wojsko: Koszary i Wojsko", "bez wojska fala nie rusza")
-	assert_eq(MAIN.siege_problem(0, 1, 5), "", "z oddziałem rusza")
-	assert_eq(MAIN.siege_problem(5, 1, 5), Hud.SIEGE_LATER_MESSAGE, "po 5 falach koniec samouczka")
+	assert_eq(MAIN.siege_problem(0, 5), "Najpierw wyszkol wojsko: Koszary i Wojsko", "bez wojska fala nie rusza")
+	assert_eq(MAIN.siege_problem(1, 5), "", "z oddziałem rusza")
 	assert_eq(MAIN.next_speed(1), 2, "1 → 2")
 	assert_eq(MAIN.next_speed(2), 4, "2 → 4")
 	assert_eq(MAIN.next_speed(4), 1, "4 → 1")

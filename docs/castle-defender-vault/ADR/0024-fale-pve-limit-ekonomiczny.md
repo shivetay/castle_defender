@@ -1,6 +1,6 @@
 # ADR 0024: Fale PvE bez weryfikacji wyniku, z limitem ekonomicznym
 
-- **Status:** przyjęty
+- **Status:** przyjęty; punkt 5 dla fal po samouczku zastąpiony przez [[ADR/0104-nagrody-fal-po-samouczku|ADR 0104]]
 - **Data:** 2026-11-28
 - **Issue:** #420
 

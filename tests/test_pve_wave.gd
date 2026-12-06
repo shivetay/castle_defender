@@ -123,7 +123,8 @@ func test_client_requests() -> bool:
 	var started: Array = []
 	var finished: Array = []
 	c.wave_started.connect(func(start: Dictionary, error: String) -> void: started.append([start, error]))
-	c.wave_finished.connect(func(reward: Array[int], error: String) -> void: finished.append([reward, error]))
+	c.wave_finished.connect(func(reward: Array[int], reward_wave: int, error: String) -> void:
+		finished.append([reward, error, reward_wave]))
 	c.sent_requests.clear()
 	assert_true(c.start_wave(1), "start idzie")
 	assert_true(not c.start_bot_attack(3, [[0, 10]]), "naraz jedno żądanie kanałem ataków")
@@ -181,6 +182,6 @@ func test_matches_migration() -> bool:
 	assert_true(sql.contains("enable row level security"), "RLS na przebiegach fal")
 	assert_true(not sql.contains("private.pve_reward(v_rewarded"), "bilans nie liczy nagród z licznika fal")
 	var fn := FileAccess.get_file_as_string(FUNCTION)
-	assert_true(fn.contains("const WAVES = %d;" % PveWaves.COUNT), "Edge Function zna liczbę fal")
+	assert_true(fn.contains("const MAX_WAVE = %d;" % PveWaves.MAX_WAVE), "Edge Function zna najwyższą falę")
 	assert_true(fn.contains("begin_wave") and fn.contains("end_wave"), "Edge Function woła funkcje fal")
 	return true

@@ -24,7 +24,7 @@ var tries := 0
 var _failed := false
 
 
-## Treść startu fali `w` (0..PveWaves.COUNT-1).
+## Treść startu fali `w` (0..PveWaves.MAX_WAVE).
 static func start_request(w: int) -> Dictionary:
 	return {"wave": w}
 
@@ -48,7 +48,9 @@ static func parse_start(data: Variant) -> Dictionary:
 	return {"id": id, "wave": int(w)}
 
 
-## Odpowiedź na koniec: `{"status": "won"|"lost", "reward": [4 liczby]}` albo pusty słownik.
+## Odpowiedź na koniec: `{"status": "won"|"lost", "reward": [4 liczby], "reward_wave": n}` albo pusty słownik.
+## `reward_wave`: fala po samouczku, z której serwer policzył nagrodę (ADR 0104); -1, gdy jej nie ma (samouczek,
+## przegrana, limit dzienny). Towary z nagrody przychodzą z zapisem zamku (`goods_applied`).
 static func parse_finish(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
@@ -64,7 +66,9 @@ static func parse_finish(data: Variant) -> Dictionary:
 		if not (v is int or v is float):
 			return {}
 		reward.append(maxi(0, int(v)))
-	return {"status": status, "reward": reward}
+	var rw: Variant = d.get("reward_wave")
+	var reward_wave := clampi(int(rw), PveWaves.COUNT, PveWaves.MAX_WAVE) if (rw is int or rw is float) else -1
+	return {"status": status, "reward": reward, "reward_wave": reward_wave}
 
 
 func is_idle() -> bool:
