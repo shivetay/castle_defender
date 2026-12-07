@@ -304,6 +304,7 @@ static func class_entries() -> Array[Entry]:
 	bolt.body.append("Jednostki: %s." % _join(_names(UnitTypes.ARMOR_PIERCING)))
 	out.append(bolt)
 	out.append(revenge_entry())
+	out.append(start_entry())
 	out.append(season_entry())
 	return out
 
@@ -400,6 +401,15 @@ static func revenge_entry() -> Entry:
 	revenge.body.append("Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.")
 	revenge.body.append("Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet.")
 	return revenge
+
+
+## Start ataku (#601, #834, ADR 0110): reguła planu ataku spoza danych gry, w dziale Klasy obok Odwetu.
+static func start_entry() -> Entry:
+	var start := Entry.new("Start ataku", -1)
+	start.body.append("Na planie ataku wybierasz krawędź mapy, z której wchodzi armia. Bez zwiadu też.")
+	start.body.append("Zwiad daje drugi start na stronie, którą odsłonił. Przy każdym oddziale wybierasz start 1 albo 2.")
+	start.body.append("Rezerwy wchodzą z pierwszego startu. Na zamku-bocie jest jeden start.")
+	return start
 
 
 ## Sezony i ligi (#640, ADR 0111): reguły PvP spoza danych gry, obok Odwetu. Bez liczb, bo progi, minimum ataków

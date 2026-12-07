@@ -1,6 +1,6 @@
 # ADR 0084: Wybór strony startu ataku po zwiadzie
 
-- **Status:** przyjęty
+- **Status:** zastąpiony przez [[ADR/0110-pierwszy-start-bez-zwiadu-drugi-po-zwiadzie|ADR 0110]]
 - **Data:** 2026-12-04
 - **Issue:** #601
 

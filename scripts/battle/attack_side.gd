@@ -2,11 +2,12 @@ class_name AttackSide
 extends RefCounted
 ## Strona startu ataku (#601, ADR 0084): krawędź mapy, z której wchodzi armia atakującego.
 ##
-## Strona domyślna to krawędź z drogą wejścia (BotCastle.edge_road) i jest zawsze dostępna; bez wyboru atak
-## startuje dokładnie z tej kratki, więc stare ataki i powtórki się nie zmieniają. Na zamku gracza inne strony
-## odsłania zwiad: prostokąt zabudowy dzielą jego przekątne na 4 trójkąty (N, E, S, W), a strona jest odsłonięta,
-## gdy obszar zwiadu zachodzi na jej trójkąt (polem większym od zera). Serwer liczy to samo w liczbach
-## całkowitych (`private.side_revealed`, migracja `*_attack_side.sql`). Na zamkach-botach wszystkie strony są wolne.
+## Strona domyślna to krawędź z drogą wejścia (BotCastle.edge_road); bez wyboru atak startuje dokładnie z tej
+## kratki, więc stare ataki i powtórki się nie zmieniają. Pierwszy start gracz wybiera na dowolnej stronie z lądem,
+## także bez zwiadu (#834, ADR 0110). Zwiad daje drugi start (AttackPlan.side2) na stronie odsłoniętej: prostokąt
+## zabudowy dzielą jego przekątne na 4 trójkąty (N, E, S, W), a strona jest odsłonięta, gdy obszar zwiadu zachodzi
+## na jej trójkąt (polem większym od zera). Serwer liczy to samo w liczbach całkowitych (`private.side_revealed`,
+## migracja `*_attack_side.sql`). Na zamkach-botach jest tylko pierwszy start.
 ##
 ## Kratka startu na stronie innej niż domyślna: pierwsza kratka drogi (PATH) na tej krawędzi, a bez drogi
 ## kratka lądu (nie woda) najbliżej środka krawędzi, szukana od środka naprzemiennie w obie strony. Strona,
@@ -21,6 +22,9 @@ const NONE := Vector2i(-1, -1)
 ## Pierwsza wersja symulacji ze stroną startu (kod wersji gry, ADR 0008): wydanie po 0.10.0. Starsza wersja
 ## gry nie zna pola `side`, więc serwer odrzuca stronę ze starszą wersją (`unsupported_version`).
 const SIM_VERSION := 1001
+## Pierwsza wersja symulacji z drugim startem (#834): wydanie po 0.11.0. Starszy pack nie zna pola `side2`, więc
+## serwer odrzuca drugi start ze starszą wersją (`unsupported_version`).
+const SECOND_SIM_VERSION := 1101
 ## Przypadki odsłonięcia wspólne z testem pgTAP `attack_side_test.sql` (private.side_revealed):
 ## [zabudowa, obszar zwiadu, strona, czy odsłonięta].
 const SERVER_CASES: Array = [
@@ -143,15 +147,38 @@ static func start_cell(terrain: TerrainMap, side: int) -> Vector2i:
 	return c if c != NONE else BotCastle.edge_road(terrain)
 
 
-## Strony do wyboru (rosnąco): domyślna i strony z listy `open` (odsłonięte zwiadem albo wszystkie przy bocie),
-## tylko z kratką startu.
-static func available(terrain: TerrainMap, open: Array[int]) -> Array[int]:
+## Strony pierwszego startu (rosnąco, #834): każda z kratką startu, bez względu na zwiad.
+static func available(terrain: TerrainMap) -> Array[int]:
 	var out: Array[int] = []
-	var def := default_side(terrain)
 	for side in NAMES.size():
-		if (side == def or open.has(side)) and edge_cell(terrain, side) != NONE:
+		if edge_cell(terrain, side) != NONE:
 			out.append(side)
 	return out
+
+
+## Strony drugiego startu (rosnąco, #834): z listy `open` (odsłonięte zwiadem), z kratką startu, inne niż pierwszy
+## start `first` (AttackSide.current).
+static func second_options(terrain: TerrainMap, open: Array[int], first: int) -> Array[int]:
+	var out: Array[int] = []
+	for side in NAMES.size():
+		if side != first and open.has(side) and edge_cell(terrain, side) != NONE:
+			out.append(side)
+	return out
+
+
+## Następny drugi start (#834) po `current`: brak (-1), potem strony z `options` po kolei i znów brak.
+static func next_second(options: Array[int], current: int) -> int:
+	var i := options.find(current)
+	if current < 0 or i < 0:
+		return options[0] if not options.is_empty() else -1
+	return options[i + 1] if i + 1 < options.size() else -1
+
+
+## Kratka drugiego startu (#834) albo NONE: bez drugiego startu, strona bez lądu albo ta sama kratka co pierwszy
+## start `first_cell` (wtedy wszyscy wchodzą z pierwszego).
+static func second_cell(terrain: TerrainMap, side2: int, first_cell: Vector2i) -> Vector2i:
+	var c := edge_cell(terrain, side2) if side2 >= 0 else NONE
+	return NONE if c == first_cell else c
 
 
 ## Strona po `current` na liście `sides` (po ostatniej pierwsza; spoza listy: pierwsza).

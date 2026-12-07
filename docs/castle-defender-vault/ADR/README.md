@@ -90,7 +90,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0081-dziala-obroncy-w-basztach\|0081]] | Działa obrońcy w Basztach artyleryjskich (machiny najpierw, 40/10/5 s, obszar 3×3, tylko z Prochownią) | przyjęty | #629 |
 | [[ADR/0082-szybka-bitwa-za-zloto\|0082]] | Szybka bitwa za złoto (5 zł, flaga `quick`, reguła tempa ×4 na serwerze) | przyjęty | #260 |
 | [[ADR/0083-bot-nie-z-wyzszej-epoki-na-serwerze\|0083]] | Serwer odrzuca zamek-bota z epoki wyższej niż gracza (`bot_locked`) | przyjęty | #608 |
-| [[ADR/0084-wybor-strony-startu-ataku-po-zwiadzie\|0084]] | Wybór strony startu ataku po zwiadzie (pole `side` w planie, strony z 4 trójkątów zamku) | przyjęty | #601 |
+| [[ADR/0084-wybor-strony-startu-ataku-po-zwiadzie\|0084]] | Wybór strony startu ataku po zwiadzie (pole `side` w planie, strony z 4 trójkątów zamku) | zastąpiony przez [[ADR/0110-pierwszy-start-bez-zwiadu-drugi-po-zwiadzie\|0110]] | #601 |
 | [[ADR/0085-tablica-i-wiesci\|0085]] | Tablica przy Dworze (przeszkoda, bez poziomów) i Wieści z heroldem | przyjęty | #707 |
 | [[ADR/0086-wiesci-z-panelu-admina\|0086]] | Wieści na Tablicy z panelu admina (`public.news`, zapis tokenem admina pod RLS) | przyjęty | #761 |
 | [[ADR/0087-konnica-na-machiny\|0087]] | Konnica na machiny po obu stronach (manewr i zadanie, A64 i O30) | przyjęty | #692 |
@@ -116,6 +116,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0107-zerowanie-zamkow-na-start-sezonu\|0107]] | Zerowanie zamków na start sezonu: `castle_season`, seed z łańcucha, komunikat w kliencie | przyjęty | #813 |
 | [[ADR/0108-nagrody-lig-na-serwerze-i-przy-nicku\|0108]] | Nagrody lig na serwerze i przy nicku: `player_rewards`, `showcase` | przyjęty | #641 |
 | [[ADR/0109-trofeum-sezonu-na-zamku\|0109]] | Trofeum sezonu na zamku: rodzaj 50 z sezonem i ligą, przechodnie, tylko z kolekcji | przyjęty | #822 |
+| [[ADR/0110-pierwszy-start-bez-zwiadu-drugi-po-zwiadzie\|0110]] | Pierwszy start ataku bez zwiadu, drugi start po zwiadzie | przyjęty | #834 |
 | [[ADR/0111-liga-i-sezon-w-grze\|0111]] | Liga i sezon w grze: `season_me` przez Edge Function, liga w rankingu, zakładka „Sezon”, ekran „Nowy sezon” | przyjęty | #640 |
 | [[ADR/0112-wladcy-odblokowania-draft-wybor-na-sezon\|0112]] | Władcy na serwerze: odblokowania, draft na preferencjach, wybór na sezon, `ruler_locked` | przyjęty | #816, #870 |
 

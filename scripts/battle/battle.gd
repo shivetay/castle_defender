@@ -243,6 +243,8 @@ var ruler_perks: Dictionary[int, int] = {}
 ## a Murów tylko u obrońcy.
 var doctrines: Dictionary[int, int] = {}
 var _spawn := Vector2i.ZERO
+## Drugi start (#834, set_plan): kratka wejścia oddziałów z rozkazem `second` albo AttackSide.NONE.
+var _spawn2 := AttackSide.NONE
 ## Fale ataku (#691, ADR 0070, set_waves): liczba oddziałów 1. fali (0: bez rezerw, stary przebieg) i limit oddziałów
 ## epoki, które walczą naraz. Oddziały za 1. falą to rezerwy w kolejności armii.
 var front := 0
@@ -1817,6 +1819,35 @@ func set_plan(p: AttackPlan) -> void:
 				_covers[o.escort] = []
 			_covers[o.escort].append(o.squad)
 		_sq_route[_squad_key(Side.ATTACKER, o.squad)] = _route_of(o)
+	_place_second_start(p)
+
+
+## Drugi start (#834, ADR 0110): oddziały planu z rozkazem `second` przechodzą z pierwszego startu na wolne kratki
+## przy kratce drugiej strony (AttackSide.second_cell), w kolejności jednostek. Bez drugiego startu (albo gdy jego
+## kratka to pierwszy start lub woda) nic się nie zmienia, więc stare plany liczą się jak dotąd. Losowanie bitwy
+## się nie zmienia: przestawienie nie losuje. Wnętrze murów, jeśli już policzone, liczy się od obu startów.
+func _place_second_start(p: AttackPlan) -> void:
+	_spawn2 = AttackSide.second_cell(_terrain, p.side2, _spawn)
+	if _spawn2 == AttackSide.NONE:
+		return
+	var n := 0
+	for f in fighters:
+		if f.side != Side.ATTACKER or not p.enters_second(f.squad):
+			continue
+		var cell := _free_cell_near(_spawn2, n)
+		n += 1
+		f.x = cell.x * BattleConfig.SUB + BattleConfig.SUB / 2
+		f.y = cell.y * BattleConfig.SUB + BattleConfig.SUB / 2
+		f.post = cell
+		f.rally = cell
+	if _inside_ready:
+		_mark_inside()
+
+
+## Kratka wejścia oddziału atakującego `squad`: drugi start dla oddziału z rozkazem `second` (#834), inaczej
+## pierwszy (także rezerwy, #691).
+func start_of(squad: int) -> Vector2i:
+	return _spawn2 if _spawn2 != AttackSide.NONE and plan != null and plan.enters_second(squad) else _spawn
 
 
 # --- Fale ataku i rezerwy (#691, ADR 0070) ---------------------------------------------------------------
@@ -1999,7 +2030,7 @@ func order_of(squad: int) -> AttackPlan.Order:
 ## Punkt obejścia dla Oskrzydlenia: w połowie drogi od miejsca startu do celu, przesunięty w bok
 ## (w lewo albo w prawo patrząc na cel) o połowę tej drogi, co najmniej FLANK_MIN_CELLS.
 func flank_point(o: AttackPlan.Order) -> Vector2i:
-	return flank_point_between(_spawn, _goal_cell_for(o), o.flank_left, _terrain.size)
+	return flank_point_between(start_of(o.squad), _goal_cell_for(o), o.flank_left, _terrain.size)
 
 
 ## Punkt obejścia między wejściem `spawn` a celem `goal` na mapie `size`×`size` (wspólny dla bitwy
@@ -2324,7 +2355,8 @@ func _fire_hold_cell(key: int, t: Structure, cells: int, manual: Vector2i = Atta
 	if _sq_fire.has(key):
 		return _sq_fire[key]
 	var hold := manual_hold_cell(manual, _terrain.size, _free_ground) if manual != AttackPlan.NO_TARGET \
-			else fire_hold_cell(_spawn, t.rect, cells, _terrain.size, _free_ground, near)
+			else fire_hold_cell(start_of(key - _squad_key(Side.ATTACKER, 0)), t.rect, cells, _terrain.size, _free_ground,
+					near)
 	_sq_fire[key] = hold
 	return hold
 
@@ -2979,17 +3011,21 @@ func _reserve_act(f: Fighter) -> void:
 
 
 ## Kratki wewnątrz murów: wszystko, czego wejście atakującego nie osiąga marszem po lądzie bez przejścia przez
-## wał, palisadę, bramę albo wieżę (inne budynki i ruiny nie zatrzymują). Liczone raz, przed bitwą.
+## wał, palisadę, bramę albo wieżę (inne budynki i ruiny nie zatrzymują). Liczone raz, przed bitwą (drugi start
+## #834 liczy od nowa, od obu wejść).
 func _mark_inside() -> void:
 	var size := _terrain.size
 	var outside := PackedByteArray()
 	outside.resize(size * size)
 	_inside.resize(size * size)
-	var start := _spawn
-	if not _terrain.in_bounds(start) or _fence(start):
+	_inside.fill(0)
+	var queue: Array[Vector2i] = []
+	for start: Vector2i in [_spawn, _spawn2]:
+		if _terrain.in_bounds(start) and not _fence(start) and outside[start.y * size + start.x] == 0:
+			queue.append(start)
+			outside[start.y * size + start.x] = 1
+	if queue.is_empty():
 		return  # bez wejścia na lądzie nie ma „wewnątrz”: Odwrót wyzwala tylko wyłom
-	var queue: Array[Vector2i] = [start]
-	outside[start.y * size + start.x] = 1
 	var i := 0
 	while i < queue.size():
 		var c := queue[i]
