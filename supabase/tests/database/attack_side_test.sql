@@ -1,8 +1,8 @@
 -- Testy strony startu ataku (#601, ADR 0084, migracja `*_attack_side.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: `private.side_revealed` liczy odsłonięcie jak gra (te same przypadki co AttackSide.SERVER_CASES
--- w `tests/test_attack_side.gd`); `launch_attack` przyjmuje stronę odsłoniętą zwiadem atakującego z doby
--- (sukces albo częściowy), odrzuca nieodsłoniętą (`side_hidden`), spoza 0..3 (`bad_side`) i ze starą wersją symulacji
--- (`unsupported_version`); brak pola to strona domyślna (null) jak dotąd; ponowienie nie zmienia strony;
+-- w `tests/test_attack_side.gd`); `launch_attack` przyjmuje każdą stronę, także bez zwiadu (#834, ADR 0110: zwiad
+-- daje tylko drugi start, `second_attack_start_test.sql`), odrzuca stronę spoza 0..3 (`bad_side`) i ze starą wersją
+-- symulacji (`unsupported_version`); brak pola to strona domyślna (null) jak dotąd; ponowienie nie zmienia strony;
 -- `begin_bot_attack` przyjmuje każdą stronę bez zwiadu; powtórka i job workera oddają stronę; gracz nie czyta kolumny
 -- i nie woła funkcji. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
@@ -98,15 +98,15 @@ set local role service_role;
 -- ---- atak na gracza ----
 select is(pg_temp.launch('hidden', 4), 'bad_side', 'strona spoza 0..3');
 select is(pg_temp.launch('hidden', -1), 'bad_side', 'ujemna strona');
-select is(pg_temp.launch('hidden', 2), 'side_hidden', 'południe nieodsłonięte zwiadem');
-select is(pg_temp.stored('hidden'), null::smallint, 'odrzucona strona niczego nie zapisuje');
+select is(pg_temp.launch('hidden', 2), '2', '#834: południe bez zwiadu przyjęte');
+select is(pg_temp.stored('hidden'), 2::smallint, 'strona bez zwiadu zapisana');
 select is(pg_temp.launch('open', 3), '3', 'zachód odsłonięty zwiadem: przyjęty i oddany');
 select is(pg_temp.stored('open'), 3::smallint, 'strona zapisana przy ataku');
 select is(pg_temp.launch('open', 0), '3', 'ponowienie nie zmienia strony');
 select is(pg_temp.launch('plain', null), 'null', 'bez pola: strona domyślna jak dotąd');
 select is(pg_temp.launch('old_sim', 0, 1000), 'unsupported_version', 'strona ze starą wersją symulacji');
-select is(pg_temp.launch('stale', 0), 'side_hidden', 'zwiad sprzed doby nie odsłania');
-select is(pg_temp.launch('detected', 0), 'side_hidden', 'zwiad bez danych nie odsłania');
+select is(pg_temp.launch('stale', 0), '0', '#834: zwiad sprzed doby nie jest potrzebny');
+select is(pg_temp.launch('detected', 0), '0', '#834: zwiad bez danych nie jest potrzebny');
 
 -- ---- zamek-bot: każda strona bez zwiadu ----
 create function pg_temp.bot(side int) returns text language plpgsql as $$

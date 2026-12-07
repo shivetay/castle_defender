@@ -14,8 +14,11 @@
 // brak pola (starszy klient) oznacza najnowszą wspieraną wersję.
 // #427 (ADR 0019): odpowiedź mówi (`server_losses`), czy straty armii atakującego odejmie serwer.
 // #601 (ADR 0084): żądanie może nieść stronę startu (`side`, liczba 0..3: północ, wschód, południe, zachód) tylko po
-// wyborze strony innej niż domyślna. Serwer przyjmuje tylko stronę odsłoniętą zwiadem atakującego zapisanym na serwerze
-// (409 `side_hidden`) i oddaje zapisaną stronę w odpowiedzi (`side`, null: domyślna).
+// wyborze strony innej niż domyślna, także bez zwiadu (#834), i oddaje zapisaną stronę w odpowiedzi (`side`, null:
+// domyślna).
+// #834 (ADR 0110): żądanie może nieść drugi start (`side2`, 0..3). Serwer przyjmuje tylko stronę odsłoniętą zwiadem
+// atakującego zapisanym na serwerze (409 `side_hidden`), inną niż `side` i nie przy zamku-bocie (400 `bad_side`),
+// i oddaje zapisany drugi start w odpowiedzi (`side2`, null: bez drugiego startu).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -26,12 +29,12 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, x-client-version, apikey, content-type",
 };
 
-const ALLOWED_KEYS = new Set(["attack_id", "plan", "general", "sim_version", "side"]);
+const ALLOWED_KEYS = new Set(["attack_id", "plan", "general", "sim_version", "side", "side2"]);
 // AttackPlan.MAX_SQUADS_BY_AGE[-1] w grze; dokładny limit (liczba oddziałów armii) sprawdza check_plan
 const MAX_ORDERS = 8;
 // kod wersji do 99.99.99; czy wersja ma pack, sprawdza private.checked_sim_version
 const MAX_SIM_VERSION = 999999;
-// AttackSide.Side w grze: 0 północ .. 3 zachód; czy strona jest odsłonięta, sprawdza launch_attack
+// AttackSide.Side w grze: 0 północ .. 3 zachód; czy drugi start jest odsłonięty, sprawdza launch_attack
 const MAX_SIDE = 3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -115,6 +118,14 @@ Deno.serve(async (req) => {
     side = b.side;
   }
 
+  let side2: number | null = null;
+  if (b.side2 !== undefined) {
+    if (typeof b.side2 !== "number" || !Number.isInteger(b.side2) || b.side2 < 0 || b.side2 > MAX_SIDE) {
+      return json({ error: "bad_side" }, 400);
+    }
+    side2 = b.side2;
+  }
+
   const admin = createClient(supabaseUrl, serviceKey);
   if (await clientOutdated(req, admin)) {
     return json({ error: "update_required" }, 426);
@@ -126,6 +137,7 @@ Deno.serve(async (req) => {
     p_general: general,
     p_sim_version: simVersion,
     p_side: side,
+    p_side2: side2,
   });
   if (error) {
     const code = known(error);
@@ -152,6 +164,8 @@ Deno.serve(async (req) => {
     server_losses: row.server_losses === true,
     // #601: strona startu zapisana na serwerze (null: domyślna, droga wejścia)
     side: row.side ?? null,
+    // #834: drugi start zapisany na serwerze (null: bez drugiego startu)
+    side2: row.side2 ?? null,
   });
 });
 
