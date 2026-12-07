@@ -898,7 +898,9 @@ func _draw_details() -> void:
 	var left := content_left + TEXT_IN
 	var right := content_right - TEXT_IN
 	var width := int(right - left)
-	var cost := "%s, utrzym. %d Ży/h" % [Hud.time_text(RecruitmentConfig.train_ms(selected, 1)), UnitTypes.upkeep(selected)]
+	var ruler := recruitment.ruler if recruitment != null else ""
+	var cost := "%s, utrzym. %d Ży/h" % [Hud.time_text(Rulers.train_ms(RecruitmentConfig.train_ms(selected, 1), ruler)),
+			UnitTypes.upkeep(selected)]
 	var extra := missing_text(selected, goods, age)
 	var extra_col: Color = Palette.ACCENT
 	var queued := recruitment.orders.size()

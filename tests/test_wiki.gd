@@ -82,6 +82,7 @@ func test_ruler_entry() -> bool:
 	assert_true(text.contains("do końca sezonu"), "wybór bez zmiany")
 	for id in Rulers.SEASONAL:
 		assert_true(text.contains("%s: %s" % [Rulers.ruler_name(id), Rulers.innate_perk(id)]), "%s z perkiem" % id)
+	assert_true(text.contains("w każdej bitwie") and text.contains("w ataku na gracza"), "gdzie działają perki (#872)")
 	assert_eq(e.age, -1, "bez epoki")
 	return true
 

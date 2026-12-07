@@ -211,6 +211,9 @@ static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan,
 	var perk := grid.ruler_perk if grid != null else -1
 	if RulerPerks.beloved_morale(perk) > 0:
 		out.append(["Władca: %s" % RulerPerks.perk_name(perk), RulerPerks.beloved_morale(perk)])
+	var innate := Rulers.defense_morale(grid.ruler) if grid != null else 0
+	if innate != 0:
+		out.append([Rulers.ruler_name(grid.ruler), innate])
 	var commander := plan.commander_general(gens) if plan != null else null
 	if commander != null and commander.kind == Generals.Kind.CHIEF:
 		out.append(["Komendant: %s" % Generals.SHORT_NAMES[Generals.Kind.CHIEF], Generals.CHIEF_MORALE])

@@ -8,7 +8,7 @@ Dane i logika świata zamku (poza bitwą i UI). Tu żyje **ekonomia**, budowa i 
 |---|---|
 | `terrain_map.gd` | Mapa 64×64 z seeda (trawa, woda, drogi, wysokości) |
 | `world_seed.gd` / `player_profile.gd` | Seed zamku i tożsamość gracza (`user://player.json`) |
-| `rulers.gd` | Władcy zamku; na razie domyślny bez premii (#228) |
+| `rulers.gd` | Władcy zamku: Kasztelan bez premii (#228) i władcy sezonowi (#871) z perkami wrodzonymi w bitwie, łupie, armii, produkcji i budowie (#872) |
 | `ruler_perks.gd` | Perki władcy z technologii (#308, #39; ADR 0002, 0054): 1 miejsce, 4 linie po 3 poziomy, zamiana na perk z S14 za 500 zł |
 | `castle_doctrine.gd` | Doktryna zamku z S5 (#107, ADR 0047): Rycerska, Murów, Kupiecka; pierwszy wybór darmowy, zmiana 100 zł i blokada 8 h |
 | `building_types.gd` | Rodzaje budynków, rozmiary, stany HP → zniszczenia |

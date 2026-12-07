@@ -48,6 +48,9 @@ static func resource(res: int, grid: BuildGrid, research: Research, amounts: Arr
 	var perk_bonus := RulerPerks.production_bonus(grid.ruler_perk)
 	if perk_bonus > 0:
 		out.append("- władca %s: %+d%%" % [RulerPerks.perk_name(grid.ruler_perk), perk_bonus])
+	var innate := Rulers.production_bonus(res, grid.ruler)
+	if innate > 0:
+		out.append("- %s: %+d%%" % [Rulers.ruler_name(grid.ruler), innate])
 	if army > 0:
 		out.append("- utrzymanie armii: -%d" % army)
 	if rate < 0 and have <= 0:

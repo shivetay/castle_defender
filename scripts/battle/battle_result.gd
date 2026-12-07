@@ -115,14 +115,15 @@ func compute_loot(i: int, repeat: bool, doctrine: int = CastleDoctrine.Doctrine.
 ## EconomyConfig.Res. Bez zniżki za powtórkę (ten sam cel raz na 24 godziny pilnuje serwer).
 ## `ruler_perk`: perk władcy atakującego (#32); Łupieżca daje +15% (RulerPerks.pvp_loot, jak `end_attack`).
 ## `doctrine`: doktryna zamku atakującego (#107); Kupiecka daje kolejne +15% (CastleDoctrine.pvp_loot).
+## `ruler`: władca sezonowy atakującego (#872); Wódz obcina łup o 10% po Łupieżcy, a przed doktryną (Rulers.pvp_loot).
 func compute_player_loot(amounts: Array, ruler_perk: int = RulerPerks.Perk.NONE,
-		doctrine: int = CastleDoctrine.Doctrine.NONE) -> void:
+		doctrine: int = CastleDoctrine.Doctrine.NONE, ruler: String = "") -> void:
 	var s: Array[int] = []
 	for res in EconomyConfig.count():
 		s.append(clampi(int(amounts[res]), 0, 10000000) if res < amounts.size() else 0)
 	_loot_from(s, false)
 	for res in loot.size():
-		loot[res] = CastleDoctrine.pvp_loot(RulerPerks.pvp_loot(loot[res], ruler_perk), doctrine)
+		loot[res] = CastleDoctrine.pvp_loot(Rulers.pvp_loot(RulerPerks.pvp_loot(loot[res], ruler_perk), ruler), doctrine)
 
 
 func _loot_from(s: Array[int], repeat: bool) -> void:

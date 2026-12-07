@@ -238,6 +238,9 @@ var generals: Dictionary[int, Generals.General] = {}
 ## w create_squads, atakujący przez set_ruler_perk. Perki ataku działają tylko u atakującego, a obrony
 ## tylko u obrońcy.
 var ruler_perks: Dictionary[int, int] = {}
+## Władcy sezonowi z perkiem wrodzonym (#872, Rulers.SEASONAL): strona → identyfikator. Obrońca dostaje władcę z siatki
+## zamku (BuildGrid.ruler) w create_squads, atakujący przez set_ruler. Starosta i Komes działają w obronie, Wódz w ataku.
+var rulers: Dictionary[int, String] = {}
 ## Doktryny zamków (#107, CastleDoctrine.Doctrine): strona → doktryna. Obrońca dostaje ją z siatki zamku
 ## (BuildGrid.doctrine) w create_squads, atakujący przez set_doctrine. Rycerska działa tylko u atakującego,
 ## a Murów tylko u obrońcy.
@@ -299,6 +302,8 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 	b.objective = objective_id
 	if RulerPerks.is_known(grid.ruler_perk):
 		b.ruler_perks[Side.DEFENDER] = grid.ruler_perk
+	if Rulers.is_seasonal(grid.ruler):
+		b.rulers[Side.DEFENDER] = grid.ruler
 	var steward := RulerPerks.steward_hp_percent(b.ruler_perk(Side.DEFENDER))
 	if CastleDoctrine.is_known(grid.doctrine):
 		b.doctrines[Side.DEFENDER] = grid.doctrine
@@ -389,6 +394,9 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 	var beloved := RulerPerks.beloved_morale(b.ruler_perk(Side.DEFENDER))
 	if beloved > 0:
 		b.add_side_morale(Side.DEFENDER, beloved)  # Ukochany władca (#32, #308): +10 albo +15 morale załogi
+	var innate := Rulers.defense_morale(b.ruler_of(Side.DEFENDER))
+	if innate != 0:
+		b.add_side_morale(Side.DEFENDER, innate)  # Starosta (#872): -10 morale załogi
 	return b
 
 
@@ -508,6 +516,23 @@ func set_ruler_perk(side: int, perk: int) -> void:
 	for f in fighters:
 		if f.side == side and f.alive() and RulerPerks.attacker_hp_percent(f.unit, perk) != 100:
 			f.hp = max_hp_of(f)
+
+
+## Władca sezonowy atakującego (#872, Rulers.SEASONAL; z serwera przy ataku na gracza, z profilu przy ataku na bota).
+## Wołać po create i przed pierwszym krokiem; drugie wywołanie nic nie zmienia. Wódz od razu daje oddziałom ataku
+## +10 morale. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
+func set_ruler(side: int, id: String) -> void:
+	if side != Side.ATTACKER or not Rulers.is_seasonal(id) or rulers.has(side):
+		return
+	rulers[side] = id
+	var morale_bonus := Rulers.attack_morale(id)
+	if morale_bonus != 0:
+		add_side_morale(side, morale_bonus)
+
+
+## Władca sezonowy strony `side` albo pusty napis.
+func ruler_of(side: int) -> String:
+	return str(rulers.get(side, ""))
 
 
 ## Doktryna zamku atakującego (#107, CastleDoctrine.Doctrine; z serwera przy ataku). Wołać po create
@@ -3890,12 +3915,14 @@ func _traps_act() -> void:
 				f.pitch_fire = false
 
 
-## Obrażenia pułapki obrońcy `dmg`: z komendantem obrony z perkiem Mistrz pułapek (#790) TRAP_MASTER_PERCENT%.
+## Obrażenia pułapki obrońcy `dmg`: z komendantem obrony z perkiem Mistrz pułapek (#790) TRAP_MASTER_PERCENT%, a z władcą
+## Komesem (#872) jeszcze razy Rulers.KOMES_TRAP_PERCENT%.
 func trap_damage(dmg: int) -> int:
+	var out := dmg
 	if general_perk(Side.DEFENDER, Generals.Perk.TRAP_MASTER):
 		@warning_ignore("integer_division")
-		return dmg * Generals.TRAP_MASTER_PERCENT / 100
-	return dmg
+		out = out * Generals.TRAP_MASTER_PERCENT / 100
+	return Rulers.trap_damage(out, ruler_of(Side.DEFENDER))
 
 
 ## Pierwszy żywy atakujący (w kolejności jednostek, bez jadących w Wieży oblężniczej) na którejś z kratek `cells`
