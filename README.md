@@ -1429,6 +1429,10 @@ wspólne `private.season_standing_rows`, na projekcie `castle_defender`) i Edge 
 osobnym PR-em w `castle_defender_admin`, a wykluczenie z top 4 w #853. Nagrody w trakcie sezonu (#814) są w kodzie: skrzynka tygodnia za 5 zaliczonych wygranych PvP i złoto za pierwszy awans
 do ligi, pocztą od serwera, liczby w ustawieniach sezonu (pola w panelu osobnym PR-em w `castle_defender_admin`);
 migracja `season_rewards` jest na projekcie `castle_defender`. Nagrody końca sezonu (#815, #641, #816) i ekran „Nowy sezon” (#640) osobno.
+Trofeum sezonu na zamku (#822, ADR 0109) jest w kodzie: rozliczenie sezonu daje trofeum w kolorze ligi każdemu
+z minimum udziału, gra pobiera kolekcję z `player_rewards` i stawia trofeum z zakładki Trofea w panelu Buduj (bez
+kosztu i kolejki, jedno na sezon, rozbiórka zwraca je do kolekcji). W bitwie to pusta kratka. Serwer przyjmuje zamek
+tylko z trofeami z kolekcji (migracja `season_trophies`, na projekcie `castle_defender`). Wariant top 4 dojdzie z #825.
 Zerowanie zamków na start sezonu (#813, ADR 0107) jest w kodzie: `season_tick` zeruje zamek, ranking PvE, boosty,
 tarczę i paczki sprzed sezonu (gracz z atakiem w toku po jego końcu), `players.castle_season` i `season_seed`,
 nowy zamek tylko z seedem z łańcucha `WorldSeed.first_playable`, a gra przed nowym zamkiem pokazuje okienko „Sezon N”.

@@ -61,12 +61,13 @@ select is((select status from public.seasons where number = 1), 'settled', 'Sezo
 
 select results_eq($$select kind, league from public.player_rewards
     where player_id = '00000000-0000-0000-0000-0000000641a1' order by kind$$,
-  $$values ('crest'::text, 4::smallint), ('league_badge', 4::smallint), ('pioneer', null), ('title', 4::smallint)$$,
-  'Złota z minimum: herb, odznaka, Pionier i tytuł');
+  $$values ('crest'::text, 4::smallint), ('league_badge', 4::smallint), ('pioneer', null), ('title', 4::smallint),
+    ('trophy', 4::smallint)$$,
+  'Złota z minimum: herb, odznaka, Pionier, tytuł i trofeum');
 select results_eq($$select kind, league from public.player_rewards
     where player_id = '00000000-0000-0000-0000-0000000641b1' order by kind$$,
-  $$values ('crest'::text, 1::smallint), ('league_badge', 1::smallint), ('pioneer', null)$$,
-  'Kamienna z minimum: herb, odznaka i Pionier, bez tytułu');
+  $$values ('crest'::text, 1::smallint), ('league_badge', 1::smallint), ('pioneer', null), ('trophy', 1::smallint)$$,
+  'Kamienna z minimum: herb, odznaka, Pionier i trofeum, bez tytułu');
 select is((select count(*)::int from public.player_rewards where player_id = '00000000-0000-0000-0000-0000000641c1'), 0,
   'bez minimum udziału nic');
 select results_eq($$select kind, age from public.player_rewards where player_id = '00000000-0000-0000-0000-0000000641d1'$$,
@@ -101,7 +102,7 @@ set local role authenticated;
 select pg_temp.as_player('00000000-0000-0000-0000-0000000641a1');
 select is(public.my_showcase(), '{"crest_season": 1, "crest_league": 4, "badge_league": 4, "pennant_league": 4,
   "title_league": 4}'::jsonb, 'my_showcase: własny pokaz z tokenu');
-select is((select count(*)::int from public.player_rewards), 4, 'gracz czyta tylko swoje nagrody');
+select is((select count(*)::int from public.player_rewards), 5, 'gracz czyta tylko swoje nagrody');
 select throws_ok($$insert into public.player_rewards (player_id, season, kind, league)
     values ('00000000-0000-0000-0000-0000000641a1', 1, 'crest', 5)$$, '42501', null, 'gracz nie dopisze nagrody');
 select throws_ok($$update public.player_rewards set league = 5 where player_id = '00000000-0000-0000-0000-0000000641a1'$$,

@@ -225,7 +225,9 @@ func test_age_four_palette() -> bool:
 
 func _allowed_colors() -> Dictionary:
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.AGE_IV + Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN:
+	# Trofeum sezonu (#822) ma znak i cokół w kolorach lig
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.AGE_IV + Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN \
+			+ Palette.LEAGUES + Palette.LEAGUE_SHADES:
 		allowed[col.to_rgba32()] = true
 	return allowed
 
