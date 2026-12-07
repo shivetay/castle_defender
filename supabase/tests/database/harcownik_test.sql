@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(27);
+select plan(28);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -91,6 +91,10 @@ select throws_ok(
   $$update public.attacks set sim_version = 1101
     where attacker_id = '00000000-0000-0000-0000-0000000838a1' and sim_version = 1200$$,
   'P0001', 'unsupported_version', 'starsza wersja zapisana przy zatwierdzeniu planu: unsupported_version');
+select throws_ok(
+  $$update public.attacks set sim_version = null
+    where attacker_id = '00000000-0000-0000-0000-0000000838a1' and sim_version = 1200$$,
+  'P0001', 'unsupported_version', 'zatwierdzenie planu z Harcownikiem bez wersji symulacji: unsupported_version');
 select lives_ok(
   $$insert into public.attacks (attacker_id, bot_idx, map_seed, battle_seed, status, attacker_army, sim_version)
     values ('00000000-0000-0000-0000-0000000838b1', 0, 1, 1, 'abandoned', '[[0, 1]]', 1101)$$,

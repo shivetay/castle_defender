@@ -280,8 +280,10 @@ begin
         where r.player_id = new.attacker_id and r.kind = 'legacy_unit' and r.unit = u.unit)) then
     raise exception 'bad_army' using errcode = 'P0001';
   end if;
-  -- HARCOWNIK_SIM_VERSION: starszy pack nie zna Harcownika (wersję ustawia launch_attack)
-  if new.sim_version is not null and new.sim_version < 1200 then
+  -- HARCOWNIK_SIM_VERSION: starszy pack nie zna Harcownika. Wersję ustawia launch_attack (update zawsze z kolumną
+  -- sim_version), więc przy zatwierdzeniu planu brak wersji też odpada: bez niej atak nie przechodzi weryfikacji.
+  -- Przy starcie (insert z begin_attack) wersji jeszcze nie ma.
+  if (new.sim_version is null and tg_op = 'UPDATE') or new.sim_version < 1200 then
     raise exception 'unsupported_version' using errcode = 'P0001';
   end if;
   return new;
