@@ -39,6 +39,8 @@ var life := true
 var states: Dictionary = {}
 ## Herold przy Tablicy (#707, ADR 0085): main włącza go, gdy jest wieść nowsza od obejrzanej (NewsBoard.has_news).
 var herald := false
+## Pochodnie nocą (#850): main gasi je na mapie celu ataku (plan, powtórka), bo tam nie ma pory dnia.
+var torches_shown := true
 
 ## Kratki wody w kubełkach po fazie błysku (hash2 % GLINT_CYCLE): w danym tyknięciu błyszczą tylko
 ## 3 kubełki, więc rysowanie nie przechodzi po całej rzece (review #191).
@@ -53,6 +55,9 @@ var _patrols: Array[Array] = []
 var _flags: Array[Vector4i] = []
 var _tint: CanvasModulate
 var _tint_wait := 0.0
+## Pochodnie (#850) na osobnej warstwie nad CanvasModulate, żeby nocny tint ich nie przygasił.
+var _torch_layer: CanvasLayer
+var _torches: TorchLights
 ## Minuta doby wymuszona w wersji debug: `godot --path . -- --hour=22` (test nocy bez czekania).
 var _forced_minute := -1
 
@@ -81,6 +86,11 @@ func setup(g: BuildGrid, t: BuildingTextures) -> void:
 func _ready() -> void:
 	_tint = CanvasModulate.new()
 	add_child(_tint)
+	_torch_layer = CanvasLayer.new()
+	_torch_layer.follow_viewport_enabled = true
+	add_child(_torch_layer)
+	_torches = TorchLights.new()
+	_torch_layer.add_child(_torches)
 	_update_tint()
 
 
@@ -89,10 +99,14 @@ func _process(delta: float) -> void:
 	_tint_wait -= delta
 	if _tint_wait <= 0.0:
 		_update_tint()
+	_torch_layer.visible = torches_shown and visible and _torches.strength > 0.0
 	var t := int(_time * TICK_HZ)
 	if t != _tick:
 		_tick = t
 		queue_redraw()
+		if _torch_layer.visible:
+			_torches.tick = t
+			_torches.queue_redraw()
 
 
 func _draw() -> void:
@@ -174,6 +188,7 @@ func _update_tint() -> void:
 	_tint_wait = TINT_EVERY_S
 	if _tint != null:
 		_tint.color = tint_at(_minute())
+		_torches.strength = TorchLights.strength_at(_minute())
 
 
 ## Tint świata o danej minucie doby: płynne przejście między klatkami DAY_KEYS.
@@ -214,6 +229,8 @@ func _refresh_layout() -> void:
 	_villagers = villager_routes(grid)
 	_patrols = patrol_paths(grid)
 	_flags = _flag_spots()
+	if _torches != null:
+		_torches.spots = TorchLights.spots_of(grid, textures, states)
 
 
 ## Trasy mieszkańców: Vector4i(pierwsza kratka x, ostatnia kratka x, wiersz y, hash). Dwa na trzy gotowe

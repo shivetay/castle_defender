@@ -8,9 +8,15 @@ var _cache: Dictionary[int, ImageTexture] = {}
 var _used: Dictionary[int, Rect2i] = {}
 ## Cienie rzucane na trawę (#150), z tym samym kluczem co tekstura, liczone przy pierwszym użyciu.
 var _shadows: Dictionary[int, ImageTexture] = {}
+## Brak drzwi na teksturze (find_door).
+const NO_DOOR := Vector2i(-1, -1)
+
 ## Proporce na teksturze (#36): Vector4i(x płachty przy drzewcu, y, kierunek ±1, epoka koloru z Palette.BUILDING_FLAGS),
 ## wykryte raz na obrazie razem z teksturą. AmbientView rysuje na nich łopotanie.
 var _flags: Dictionary[int, Array] = {}
+## Drzwi na teksturze (#850): lewy górny róg w pikselach obrazu albo NO_DOOR, wykryte raz razem z teksturą.
+## TorchLights stawia przy nich pochodnię.
+var _doors: Dictionary[int, Vector2i] = {}
 ## Podwórza z ubitej ziemi (#667, BuildingArt.yard_image) pod cieniem, z kluczem całego budynku; null to brak podwórza.
 var _grounds: Dictionary[int, ImageTexture] = {}
 ## Okapy przybudówek nad szparą przy murze (#830, BuildingArt.eave_image): klucz (klucz budynku, klucz kratki muru,
@@ -76,6 +82,7 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 		_cache[k] = tex
 		_used[k] = img.get_used_rect()
 		_flags[k] = find_flags(img)
+		_doors[k] = find_door(img)
 	return tex
 
 
@@ -84,6 +91,34 @@ func flags(kind: int, level: int, state: int = BuildingTypes.State.INTACT, mask:
 		vertical: bool = false, lean: int = 0, cells: Vector2i = Vector2i.ZERO) -> Array:
 	draw_building(kind, level, state, mask, vertical, lean, cells)
 	return _flags[_key_of(kind, level, state, mask, vertical, lean, cells)]
+
+
+## Drzwi tekstury budynku (#850) w pikselach obrazu (lewy górny róg) albo NO_DOOR.
+func door(kind: int, level: int, state: int = BuildingTypes.State.INTACT, mask: int = 0,
+		vertical: bool = false, lean: int = 0, cells: Vector2i = Vector2i.ZERO) -> Vector2i:
+	draw_building(kind, level, state, mask, vertical, lean, cells)
+	return _doors[_key_of(kind, level, state, mask, vertical, lean, cells)]
+
+
+## Szuka drzwi z HouseKit.facade: kwadrat 2×2 w najciemniejszym drewnie (Palette.TIMBER[0]). Z kilku drzwi
+## (wrota boksów, szerokie wrota) wybiera najniższe, a z nich najbliższe środka obrazu. NO_DOOR, gdy nie ma żadnych.
+static func find_door(img: Image) -> Vector2i:
+	var size := img.get_size()
+	var best := NO_DOOR
+	for y in range(size.y - 2, -1, -1):
+		for x in size.x - 1:
+			if not (_is_door_px(img, x, y) and _is_door_px(img, x + 1, y) and _is_door_px(img, x, y + 1)
+					and _is_door_px(img, x + 1, y + 1)):
+				continue
+			if best == NO_DOOR or absi(2 * x + 2 - size.x) < absi(2 * best.x + 2 - size.x):
+				best = Vector2i(x, y)
+		if best != NO_DOOR:
+			return best
+	return best
+
+
+static func _is_door_px(img: Image, x: int, y: int) -> bool:
+	return img.get_pixel(x, y).is_equal_approx(Palette.TIMBER[0])
 
 
 ## Szuka proporców z PixelCanvas.pennant: płachta 3×2 w kolorze sztandaru z wcięciem w dolnym rogu
