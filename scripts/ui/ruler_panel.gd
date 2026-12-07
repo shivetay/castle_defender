@@ -8,7 +8,8 @@ extends Node2D
 ## w trwającym sezonie (#640, ADR 0111), która otwiera Tablicę na zakładce Sezon, i Zamknij z X w prawym górnym rogu
 ## okienka. Pod graczem i zamkiem linia z ligą i Elo.
 ## Władcy sezonowi (#871): na dole przycisk „Wybierz władcę” (serwer nie ma jeszcze wyboru na sezon, a gracz ma
-## odblokowanych władców) albo „Draft władców” (gracz jest w trwającym drafcie top 4).
+## odblokowanych władców) albo tytuł draftu („Draft władców”, „Draft generałów”, #826), gdy gracz jest w trwającym
+## drafcie top 4.
 
 signal closed
 signal mail_pressed
@@ -20,7 +21,6 @@ signal action_pressed
 enum Target { NONE = -1, CLOSE = 100, MAIL = 101, SEASON = 102, ACTION = 103 }
 
 const CHOOSE_ACTION := "Wybierz władcę"
-const DRAFT_ACTION := "Draft władców"
 const ACTION_SIZE := Vector2(76, 14)
 
 ## Przyciski-ikony w górnych rogach okienka (#673): cel dotyku 14×14 px, ICON_INSET px od wewnętrznej

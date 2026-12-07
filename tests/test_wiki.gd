@@ -96,6 +96,20 @@ func test_ruler_entry() -> bool:
 	return true
 
 
+## Generał mówi, skąd się go bierze: unikalni z draftu top 4 (#826), reszta z Targu albo z Dworu.
+func test_general_source() -> bool:
+	for kind in Generals.count():
+		var e := _find(WikiText.entries(S.GENERALS), Generals.NAMES[kind])
+		assert_true(e != null, "hasło %s" % Generals.NAMES[kind])
+		var want := WikiText.GENERAL_RECRUIT
+		if Generals.is_unique(kind):
+			want = WikiText.GENERAL_UNIQUE
+		elif Generals.SHOP[kind]:
+			want = WikiText.GENERAL_SHOP
+		assert_true(_text(e).contains(want), "%s: źródło" % Generals.NAMES[kind])
+	return true
+
+
 ## Jednostki od epoki I do IV, każda z treścią.
 func test_units_sorted_by_age() -> bool:
 	var last := 0
