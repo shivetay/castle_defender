@@ -57,6 +57,7 @@ const TROPHY_BUILD_MESSAGE := "Trofeum Sezonu %d: bez kosztu, staje od razu"
 const TROPHY_NO_PLACE := "Tu nie postawisz trofeum"
 const TROPHY_PLACED_MESSAGE := "Trofeum Sezonu %d stoi na zamku"
 const TROPHY_REMOVED_MESSAGE := "Trofeum wróciło do kolekcji"
+const TROPHY_NOT_OWNED := "Tego trofeum nie ma w kolekcji"
 ## Linia karty donżonu (#232): bez ulepszeń i rozbiórki, strzela jak wieża.
 const KEEP_INFO := "Cel ataku, strzela ze strzelcem"
 ## Opis karty Targu (#408).
@@ -1403,7 +1404,14 @@ static func trophy_fits(g: BuildGrid, cell: Vector2i, trophy: Vector2i) -> bool:
 
 
 ## Buduj w podglądzie trofeum (#822): staje od razu, bez kosztu i kolejki; tryb budowy się kończy (jedno na sezon).
+## Trofeum spoza aktualnej kolekcji z serwera (np. kolekcja innego konta po zmianie) nie staje (review #865).
 func _place_trophy(cell: Vector2i) -> void:
+	if not net.trophies.has(_trophy):
+		_trophy = Vector2i.ZERO
+		hud.set_building(false)
+		hud.message = TROPHY_NOT_OWNED
+		queue_redraw()
+		return
 	var id := grid.place_trophy(cell, _trophy.x, _trophy.y) if trophy_fits(grid, cell, _trophy) else 0
 	if id == 0:
 		_refresh_preview()

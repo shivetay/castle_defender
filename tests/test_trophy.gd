@@ -281,6 +281,6 @@ func test_main_trophy_rules_and_messages() -> bool:
 		assert_true(PixelFont.text_width(Main.trophy_card_info(Vector2i(1, l))) <= Hud.CARD_MIN_W - 8, "linia karty mieści się")
 	assert_true(PixelFont.text_width(Main.trophy_title(99)) <= Hud.CARD_MIN_W - 8, "tytuł karty mieści się")
 	for text: String in [Hud.demolish_confirm_text(K.TROPHY, 1, 1), Main.TROPHY_BUILD_MESSAGE % 99, Main.TROPHY_NO_PLACE,
-			Main.TROPHY_PLACED_MESSAGE % 99, Main.TROPHY_REMOVED_MESSAGE, Main.build_message(K.TROPHY)]:
+			Main.TROPHY_PLACED_MESSAGE % 99, Main.TROPHY_REMOVED_MESSAGE, Main.TROPHY_NOT_OWNED, Main.build_message(K.TROPHY)]:
 		assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się na pasku" % text)
 	return true
