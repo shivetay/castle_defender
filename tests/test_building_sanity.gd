@@ -113,10 +113,11 @@ func test_level_rules_match_game() -> bool:
 	assert_true(board.contains("b.kind in (%d, %d, %d)" % [K.WATCHTOWER, K.MARKET, K.NOTICE_BOARD]),
 			"bez poziomów w funkcji z Tablicą (#707)")
 	for kind in K.size():
+		# Trofeum sezonu (#822) stoi zawsze na poziomie 1 (serwer: `bad_trophy`, test_trophy)
 		var flat := kind == K.KEEP or kind == K.WATCHTOWER or kind == K.MARKET or kind == K.NOTICE_BOARD \
-				or kind == K.TAX_COLLECTOR
+				or kind == K.TAX_COLLECTOR or kind == K.TROPHY
 		assert_eq(BuildingTypes.has_levels(kind), not flat,
-				"tylko donżon, strażnica, Targ, Tablica i Poborca podatkowy bez poziomów")
+				"tylko donżon, strażnica, Targ, Tablica, Poborca podatkowy i Trofeum sezonu bez poziomów")
 		if kind != K.MANOR:
 			assert_eq(BuildConfig.max_level(kind, 3), 1 if flat else 3, "do poziomu Dworu")
 	var techs := str(Ages.TRANSITION_TECHS[0]).replace("\"", "")

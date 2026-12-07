@@ -34,7 +34,7 @@ func test_every_item_has_entry() -> bool:
 	for kind: int in BuildingTypes.Kind.values():
 		if BuildingTypes.is_unique(kind):
 			kinds += 1
-	assert_eq(WikiText.entries(S.BUILDINGS).size(), kinds, "każdy budynek z panelu Buduj i startowy")
+	assert_eq(WikiText.entries(S.BUILDINGS).size(), kinds + 1, "każdy budynek z panelu Buduj, startowy i trofeum sezonu")
 	assert_eq(WikiText.entries(S.GENERALS).size(), Generals.NAMES.size() + 1, "generałowie i perki dodatkowe")
 	return true
 
@@ -96,6 +96,12 @@ func test_building_entries() -> bool:
 	assert_true(range_text.contains("Szkoli:") and range_text.contains(UnitTypes.unit_name(U.ARCHER)), "Strzelnica")
 	var watch := _text(_find(buildings, BuildingTypes.name_of(K.WATCHTOWER)))
 	assert_true(watch.contains("fale bez końca") and watch.contains(WikiText.STARTING_GROUP), "Strażnica: Oblężenie bez końca (ADR 0103)")
+	var trophy := _find(buildings, BuildingTypes.name_of(K.TROPHY))
+	assert_true(trophy != null, "hasło Trofeum sezonu (#822)")
+	var text := _text(trophy)
+	assert_true(text.contains("zakładki Trofea") and text.contains("bez kosztu"), "skąd i za ile")
+	assert_true(text.contains("nie jest celem") and text.contains("do kolekcji"), "bitwa i rozbiórka")
+	assert_eq(trophy.age, -1, "bez epoki")
 	return true
 
 

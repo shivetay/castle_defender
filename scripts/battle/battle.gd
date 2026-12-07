@@ -304,6 +304,12 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 	for id: int in grid.buildings:
 		if grid.levels[id] < 1:
 			continue  # plac budowy nie broni się
+		if BuildingTypes.is_decoration(grid.kinds[id]):
+			# Trofeum sezonu (#822, ADR 0109): jak pusta kratka, przechodnie i nie jest celem
+			for y in range(grid.buildings[id].position.y, grid.buildings[id].end.y):
+				for x in range(grid.buildings[id].position.x, grid.buildings[id].end.x):
+					b._cells[y * grid.terrain.size + x] = 0
+			continue
 		if BuildingTypes.is_passable(grid.kinds[id]):
 			# fosa (#35, #446) to rów, a Częstokół (#390) pale: kratka jest wolna dla drogi i działa na tego,
 			# kto na niej stoi

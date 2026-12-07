@@ -59,7 +59,7 @@ static func has_own_art(kind: int) -> bool:
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
 			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.NOTICE_BOARD,
-			BuildingTypes.Kind.STAKES]
+			BuildingTypes.Kind.STAKES, BuildingTypes.Kind.TROPHY]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -191,6 +191,11 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	if level <= 0:
 		_draw_site(img, kind, mask)
 		return img
+	if kind == BuildingTypes.Kind.TROPHY:
+		# Trofeum sezonu (#822, ADR 0109): poziom rysunku to liga + 1 (CastleView.display_level), bez epok
+		draw_trophy(img, trophy_league(level))
+		_apply_state(img, kind, state, mask)
+		return img
 	if AgeIvBuildingArt.draws_wall(kind, level):
 		# Mur obniżony i pogrubiony (#613): własny rysunek na każdym poziomie 16–20
 		AgeIvBuildingArt.draw_lowered_wall(img, Ages.local_level(level), mask, state)
@@ -295,6 +300,39 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	if has_outline(kind):
 		_outline_and_light(img)
 	return img
+
+
+# --- Trofeum sezonu (#822, ADR 0109) --------------------------------------------------------
+
+## Kamień Sezonu 1 z wyrytą cyfrą „I” na cokole: O obrys, D/M/L kamień (cień, środek, światło z lewej góry),
+## c cyfra w jasnym kolorze ligi, b cokół w ciemnym (Palette.LEAGUES, LEAGUE_SHADES).
+const TROPHY_ROWS: Array[String] = [
+	"..OOOO..",
+	".OLLLMO.",
+	".OccccO.",
+	".OLccDO.",
+	".OLccDO.",
+	".OccccO.",
+	"ObbbbbbO",
+	"OOOOOOOO",
+]
+
+
+## Liga trofeum z poziomu rysunku (liga + 1, CastleView.display_level): 0..5.
+static func trophy_league(level: int) -> int:
+	return clampi(level - 1, 0, Palette.LEAGUES.size() - 1)
+
+
+## Trofeum w wariancie ligi `league` na obrazie 8×8 (lewy górny róg).
+static func draw_trophy(img: Image, league: int) -> void:
+	var l := clampi(league, 0, Palette.LEAGUES.size() - 1)
+	var cols := {"O": Palette.STONE_DARK[0], "D": Palette.STONE_DARK[1], "M": Palette.STONE_DARK[2],
+		"L": Palette.STONE_DARK[3], "c": Palette.LEAGUES[l], "b": Palette.LEAGUE_SHADES[l]}
+	for y in TROPHY_ROWS.size():
+		for x in TROPHY_ROWS[y].length():
+			var ch := TROPHY_ROWS[y][x]
+			if cols.has(ch):
+				img.set_pixel(x, y, cols[ch] as Color)
 
 
 # --- Materiały epok (#667, ADR 0071) ---------------------------------------------------------
