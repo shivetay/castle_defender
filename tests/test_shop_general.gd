@@ -74,7 +74,8 @@ func test_card_layout() -> bool:
 	for k in Generals.Kind.size():
 		if Generals.is_shop(k):
 			assert_true(PixelFont.text_width(Generals.MAIN_PERKS[k]) <= ShopPanel.general_text_w(), "cała premia %d" % k)
-			assert_true(PixelFont.text_width(Generals.full_name(k)) <= ShopPanel.general_text_w(), "całe imię %d" % k)
+			assert_true(PixelFont.text_width(Generals.full_name(k)) <= ShopPanel.general_text_w() - ShopPanel.PIN_W,
+					"całe imię za pinezką %d" % k)
 	return true
 
 

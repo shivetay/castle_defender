@@ -10,7 +10,7 @@ func test_title_and_groups_fit_screen() -> bool:
 		var title := PixelUi.ribbon_rect(ShopPanel.title_owner(view), ShopPanel.TITLE, true)
 		assert_true(title.position.y >= 0, "wstęga Targ w ekranie")
 		var shown := ShopPanel.visible_groups(view.y)
-		assert_eq(shown, 3, "trzy grupy naraz, jak przed ramkami")
+		assert_eq(shown, 2, "dwie grupy naraz pod zakładkami (#860)")
 		for row in shown:
 			var r := ShopPanel.row_rect(view, row)
 			var ribbon := PixelUi.ribbon_rect(r, "W".repeat(24))

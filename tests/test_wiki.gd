@@ -132,6 +132,8 @@ func test_building_entries() -> bool:
 	assert_true(range_text.contains("Szkoli:") and range_text.contains(UnitTypes.unit_name(U.ARCHER)), "Strzelnica")
 	var watch := _text(_find(buildings, BuildingTypes.name_of(K.WATCHTOWER)))
 	assert_true(watch.contains("fale bez końca") and watch.contains(WikiText.STARTING_GROUP), "Strażnica: Oblężenie bez końca (ADR 0103)")
+	var market := _text(_find(buildings, BuildingTypes.name_of(K.MARKET)))
+	assert_true(market.contains("zakładkach") and market.contains("pinezka"), "Targ: zakładki i pinezka (#860)")
 	var trophy := _find(buildings, BuildingTypes.name_of(K.TROPHY))
 	assert_true(trophy != null, "hasło Trofeum sezonu (#822)")
 	var text := _text(trophy)

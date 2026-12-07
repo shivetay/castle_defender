@@ -13,15 +13,23 @@ extends Node2D
 ## przeciągnięciem palca, po całej grupie, więc rysunek zostaje w całych pikselach.
 ## Generał ze sklepu (#599) ma podwójną kartę: portret po prawej, imię z funkcją, premię i przycisk „Kup 150 Zł”; generał,
 ## który już służy, ma przygaszone „Służy”, a oferty z epoki wyższej niż zamek sklep nie pokazuje (ADR 0052).
+## Zakładki kategorii (#860) pod wstęgą „Targ”: Przypięte (pinezka), Surowce, Złoto, Dekoracje i Generałowie. Kategorię
+## liczy klient z typu oferty, a grupa z panelu admina pokazuje w zakładce tylko pasujące oferty, pod tą samą nazwą.
+## Pinezka w lewym górnym rogu karty przypina ofertę (najwyżej MAX_PINS, zapis w profilu telefonu przez `pins_changed`).
+## Pierwsze otwarcie w sesji zaczyna od Przypiętych, gdy jest tam coś z katalogu, a potem Targ pamięta zakładkę.
 
 signal closed
 signal claim_requested(offer_id: int)
 ## Reklama dla oferty (#33); `resource` -1: surowiec z oferty albo bez surowca.
 signal ad_requested(offer_id: int, resource: int)
+## Gracz przypiął albo odpiął ofertę (#860): cała lista do zapisu w profilu.
+signal pins_changed(pins: Array[int])
 
-## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy.
-enum Target { NONE = -1, CHOICE = 10, CLOSE = 100, CARD = 1000 }
+## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; PIN - pin_key: pinezka karty.
+enum Target { NONE = -1, CHOICE = 10, TAB = 20, CLOSE = 100, CARD = 1000, PIN = -1000 }
 enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED }
+## Zakładki Targu (#860) od lewej; Dekoracje czekają na oferty dekoracji (na razie puste).
+enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS }
 
 const TITLE := "Targ"
 const CLAIM_LABEL := "Odbierz"
@@ -34,9 +42,20 @@ const OWNED_LABEL := "Służy"
 const HOURGLASS_ICON := 4
 const LOADING := "Wczytywanie ofert..."
 const EMPTY := "Brak ofert, zajrzyj później"
-## Wstęga „Targ” u góry ekranu (górna krawędź) i początek listy (górna krawędź wstęgi pierwszej grupy).
+## Napisy zakładek w kolejności Tab; Przypięte ma zamiast napisu pinezkę.
+const TAB_LABELS: Array[String] = ["", "Surowce", "Złoto", "Dekoracje", "Generałowie"]
+const EMPTY_TAB := "Brak ofert w tej kategorii"
+const EMPTY_PINNED := "Przypnij ofertę pinezką na karcie"
+const PINS_FULL := "Najwyżej %d przypiętych ofert"
+const MAX_PINS := 6
+## Wstęga „Targ” u góry ekranu (górna krawędź), pod nią rząd zakładek, a pod nim lista (górna krawędź wstęgi
+## pierwszej grupy, z miejscem na wysuniętą w dół aktywną zakładkę).
 const TITLE_Y := 2
-const LIST_TOP := 15
+const TAB_Y := TITLE_Y + PixelUi.RIBBON_H + 1
+const TAB_H := 14
+const TAB_GAP := 2
+const PIN_TAB_W := 16
+const LIST_TOP := TAB_Y + TAB_H + PixelUi.TAB_JOIN
 ## Rząd kart grupy: wstęga z nazwą wystaje PixelUi.RIBBON_RISE px nad karty, między grupami GROUP_GAP px.
 const CARD_H := 38
 const GROUP_GAP := 3
@@ -47,6 +66,9 @@ const CARD_GAP := 4
 const CARD_PAD := PixelUi.PANEL_BORDER + 1
 const CARD_TEXT_W := CARD_W - 2 * CARD_PAD
 const NAME_Y := 7
+## Pinezka (#860) przed nazwą oferty: ikona PixelIcons.PIN_SIZE i 2 px odstępu; cel dotyku 12×12 wokół niej.
+const PIN_W := PixelIcons.PIN_SIZE + 2
+const PIN_HIT := 12
 const AMOUNT_Y := 15
 ## Przycisk na karcie: 86×12 px, ponad minimum 12×12 z CLAUDE.md.
 const BUTTON_H := 12
@@ -63,6 +85,12 @@ var castle_age := 0
 ## Kolejka budowy zamku: skrócenie budowy działa tylko przy zleceniu w toku.
 var queue: BuildQueue
 var groups: Array[ShopNet.Group] = []
+## Aktywna zakładka (Tab); zostaje między otwarciami w tej samej sesji gry.
+var tab: int = Tab.RESOURCES
+## Przypięte oferty (klucze pin_key), z profilu telefonu (main).
+var pins: Array[int] = []
+## Czy zakładka jest już wybrana w tej sesji (pierwszy katalog albo dotknięcie zakładki).
+var _tab_chosen := false
 ## Oferty za reklamę (#33) pod zwykłymi; null: reklamy niewidoczne (flaga `ads`, brak wtyczki albo sieci).
 var ads: AdNet.Catalog
 ## Karta ×2, na której gracz wybiera surowiec (0: żadna).
@@ -107,6 +135,9 @@ func set_groups(loaded: Array[ShopNet.Group], ok: bool) -> void:
 	loading = false
 	offline = not ok
 	groups = for_age(loaded, castle_age)
+	if ok and not _tab_chosen:
+		tab = start_tab(groups, pins)
+		_tab_chosen = true
 	first = clampi(first, 0, max_first(shown_groups().size(), _view().y))
 	queue_redraw()
 
@@ -118,12 +149,65 @@ func set_ads(catalog: AdNet.Catalog, ok: bool) -> void:
 	queue_redraw()
 
 
-## Grupy na liście: zwykłe, a pod nimi reklamy.
-func shown_groups() -> Array[ShopNet.Group]:
+## Wszystkie grupy: zwykłe, a pod nimi reklamy.
+func all_groups() -> Array[ShopNet.Group]:
 	var out: Array[ShopNet.Group] = groups.duplicate()
 	if ads != null:
 		out.append_array(ads.groups)
 	return out
+
+
+## Grupy na liście aktywnej zakładki.
+func shown_groups() -> Array[ShopNet.Group]:
+	return tab_groups(all_groups(), tab, pins)
+
+
+## Napis pustej listy: cały katalog pusty, pusta zakładka Przypięte albo pusta kategoria.
+func empty_text() -> String:
+	if all_groups().is_empty():
+		return EMPTY
+	return EMPTY_PINNED if tab == Tab.PINNED else EMPTY_TAB
+
+
+## Zakładka oferty (#860) z jej typu: generał ze sklepu, złoto, a reszta (surowce, wóz, skrócenie, ×2) to Surowce.
+static func category(o: ShopNet.Offer) -> int:
+	if o.kind == ShopNet.Kind.GENERAL:
+		return Tab.GENERALS
+	if o.kind == ShopNet.Kind.RESOURCE and o.resource == EconomyConfig.Res.GOLD:
+		return Tab.GOLD
+	return Tab.RESOURCES
+
+
+## Klucz pinezki: id oferty sklepu, a oferty za reklamę z ujemnym id (osobna tabela, id mogą się powtarzać).
+static func pin_key(o: ShopNet.Offer) -> int:
+	return -o.id if o.ad else o.id
+
+
+## Grupy zakładki `t` w kolejności `list`: tylko pasujące oferty (Przypięte: klucze z `pins`), pusta grupa znika.
+## Grupa z częścią ofert to nowa grupa z tymi samymi ofertami, więc odliczanie po odbiorze widać w każdej zakładce.
+static func tab_groups(list: Array[ShopNet.Group], t: int, pin_keys: Array[int]) -> Array[ShopNet.Group]:
+	var out: Array[ShopNet.Group] = []
+	for g in list:
+		var kept: Array[ShopNet.Offer] = []
+		for o in g.offers:
+			var match_tab := pin_keys.has(pin_key(o)) if t == Tab.PINNED else category(o) == t
+			if match_tab:
+				kept.append(o)
+		if kept.size() == g.offers.size():
+			out.append(g)
+		elif not kept.is_empty():
+			var part := ShopNet.Group.new()
+			part.id = g.id
+			part.name = g.name
+			part.icon = g.icon
+			part.offers = kept
+			out.append(part)
+	return out
+
+
+## Zakładka przy pierwszym otwarciu: Przypięte, gdy jest tam oferta z katalogu, inaczej Surowce.
+static func start_tab(list: Array[ShopNet.Group], pin_keys: Array[int]) -> int:
+	return Tab.RESOURCES if tab_groups(list, Tab.PINNED, pin_keys).is_empty() else Tab.PINNED
 
 
 ## Serwer przyznał nagrodę za reklamę: linia pod listą pokazuje nagrodę (liczniki doby podnosi
@@ -337,7 +421,7 @@ static func portrait_pos(card: Rect2) -> Vector2:
 	return card.position + Vector2(card.size.x - CARD_PAD - PortraitArt.SIZE, CARD_PAD)
 
 
-## Szerokość tekstu karty generała (podwójnej, obok portretu).
+## Szerokość tekstu karty generała (podwójnej, obok portretu); nazwa jest o PIN_W węższa, bo stoi za pinezką.
 static func general_text_w() -> int:
 	return 2 * CARD_W + CARD_GAP - 2 * CARD_PAD - PortraitArt.SIZE - 2
 
@@ -347,14 +431,40 @@ static func shop_icon_pos(card: Rect2) -> Vector2:
 	return card.position + Vector2(card.size.x - CARD_PAD - PixelIcons.HUD_MENU_SIZE, NAME_Y - 1)
 
 
-## Szerokość nazwy oferty obok ikony w rogu (ikona z panelu 12×12, wóz albo klepsydra 7×7, przy samym surowcu
-## bez ikony cała szerokość).
+## Szerokość nazwy oferty między pinezką a ikoną w rogu (ikona z panelu 12×12, wóz albo klepsydra 7×7, przy samym
+## surowcu bez ikony do prawej ramki).
 static func name_width(o: ShopNet.Offer) -> int:
 	if o.icon >= 0:
-		return CARD_TEXT_W - PixelIcons.HUD_MENU_SIZE - 2
+		return CARD_TEXT_W - PIN_W - PixelIcons.HUD_MENU_SIZE - 2
 	if o.kind != ShopNet.Kind.RESOURCE:
-		return CARD_TEXT_W - PixelIcons.MENU_SIZE - 2
-	return CARD_TEXT_W
+		return CARD_TEXT_W - PIN_W - PixelIcons.MENU_SIZE - 2
+	return CARD_TEXT_W - PIN_W
+
+
+## Początek nazwy oferty od lewej krawędzi karty: za pinezką (#860).
+static func name_left() -> int:
+	return CARD_PAD + PIN_W
+
+
+## Pinezka (#860): ikona w wierszu nazwy przy lewej ramce, cel dotyku PIN_HIT×PIN_HIT wokół niej, nad przyciskiem.
+static func pin_icon_pos(card: Rect2) -> Vector2:
+	return card.position + Vector2(CARD_PAD, NAME_Y + PixelFont.icon_top(PixelIcons.PIN_SIZE))
+
+
+static func pin_rect(card: Rect2) -> Rect2:
+	var icon := pin_icon_pos(card)
+	return Rect2(Vector2(card.position.x + 1, icon.y - 4), Vector2(PIN_HIT, PIN_HIT))
+
+
+## Zakładki (#860) w szerokości rzędu kart: wąska Przypięte z pinezką, a za nią cztery kategorie równej szerokości.
+static func tab_rects(view: Vector2) -> Array[Rect2]:
+	var left := cards_left(view)
+	var n := Tab.size() - 1
+	var w := floorf((row_width() - PIN_TAB_W - n * TAB_GAP) / n)
+	var out: Array[Rect2] = [Rect2(left, TAB_Y, PIN_TAB_W, TAB_H)]
+	for i in n:
+		out.append(Rect2(left + PIN_TAB_W + TAB_GAP + i * (w + TAB_GAP), TAB_Y, w, TAB_H))
+	return out
 
 
 ## Wstęga „Targ”: wyśrodkowana u góry ekranu.
@@ -384,6 +494,10 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		return Target.CLOSE
 	if loading or offline:
 		return Target.NONE
+	var tabs := tab_rects(view)
+	for i in tabs.size():
+		if tabs[i].has_point(p):
+			return Target.TAB + i
 	var list := shown_groups()
 	var shown := visible_groups(view.y)
 	for row in shown:
@@ -396,6 +510,8 @@ func target_at(p: Vector2, view: Vector2) -> int:
 			var card := rects[i]
 			if card.size.x <= 0:
 				continue
+			if pin_rect(card).has_point(p):
+				return Target.PIN - pin_key(g.offers[i])
 			if g.offers[i].id == choosing_offer:
 				for res in ShopNet.BOOST_RESOURCES:
 					if choice_rect(card, res).has_point(p):
@@ -409,6 +525,12 @@ func target_at(p: Vector2, view: Vector2) -> int:
 func activate(t: int) -> void:
 	if t == Target.CLOSE:
 		close()
+		return
+	if t >= Target.TAB and t < Target.TAB + Tab.size():
+		select_tab(t - Target.TAB)
+		return
+	if t < Target.PIN:
+		toggle_pin(Target.PIN - t)
 		return
 	if pending_offer != 0:
 		return
@@ -459,6 +581,32 @@ func activate(t: int) -> void:
 	status = ""
 	queue_redraw()
 	claim_requested.emit(o.id)
+
+
+## Przełącza zakładkę: lista od początku, bez wyboru surowca ×2 (reklama w toku zostaje).
+func select_tab(t: int) -> void:
+	_tab_chosen = true
+	if t == tab:
+		return
+	tab = t
+	first = 0
+	choosing_offer = 0
+	queue_redraw()
+
+
+## Przypina albo odpina ofertę o kluczu `key` (pin_key); powyżej MAX_PINS tylko komunikat.
+func toggle_pin(key: int) -> void:
+	if pins.has(key):
+		pins.erase(key)
+	elif pins.size() >= MAX_PINS:
+		status = PINS_FULL % MAX_PINS
+		queue_redraw()
+		return
+	else:
+		pins.append(key)
+	first = clampi(first, 0, max_first(shown_groups().size(), _view().y))
+	pins_changed.emit(pins)
+	queue_redraw()
 
 
 ## Przewinięcie o `steps` grup (dodatnie: w dół listy).
@@ -523,16 +671,31 @@ func _draw() -> void:
 		PixelFont.draw_centered(self, list, ShopNet.NO_CONNECTION, Palette.ACCENT)
 	elif loading:
 		PixelFont.draw_centered(self, list, LOADING, Palette.INK)
-	elif shown_groups().is_empty():
-		PixelFont.draw_centered(self, list, EMPTY, Palette.INK)
 	else:
-		_draw_groups(view)
+		_draw_tabs(view)
+		if shown_groups().is_empty():
+			PixelFont.draw_centered(self, list, empty_text(), Palette.INK)
+		else:
+			_draw_groups(view)
 	if not status.is_empty() and not offline:
 		var col := Palette.VALID if status.begins_with("Odebrano") else Palette.INK if status == "Wybierz surowiec" \
 				else Palette.ACCENT
 		PixelFont.draw_right(self, close_rect(view).position.x - 4, close_rect(view).position.y + 3,
 				PixelFont._fit(status, int(close_rect(view).position.x) - 8), col)
 	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+
+
+func _draw_tabs(view: Vector2) -> void:
+	var tabs := tab_rects(view)
+	for i in tabs.size():
+		var active := i == tab
+		var pressed := _pressed == Target.TAB + i
+		PixelUi.tab(self, tabs[i], TAB_LABELS[i], PixelUi.theme_age, active, pressed)
+		if i == Tab.PINNED:
+			var r := tabs[i] if active else Rect2(tabs[i].position + Vector2(0, PixelUi.TAB_DROP),
+					tabs[i].size - Vector2(0, PixelUi.TAB_DROP))
+			var at := r.position + ((r.size - Vector2(PixelIcons.PIN_SIZE, PixelIcons.PIN_SIZE)) / 2.0).floor()
+			PixelIcons.draw_pin(self, at + Vector2(0, 1 if pressed else 0), true)
 
 
 func _draw_groups(view: Vector2) -> void:
@@ -567,7 +730,8 @@ func _draw_groups(view: Vector2) -> void:
 
 func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 	PixelUi.panel(self, r, PixelUi.theme_age)
-	var name_at := r.position + Vector2(CARD_PAD, NAME_Y)
+	PixelIcons.draw_pin(self, pin_icon_pos(r), pins.has(pin_key(o)))
+	var name_at := r.position + Vector2(name_left(), NAME_Y)
 	var row := r.position + Vector2(CARD_PAD, AMOUNT_Y)
 	if o.icon >= 0 and o.kind != ShopNet.Kind.GENERAL:
 		# ikona z panelu admina (#673) w prawym górnym rogu zamiast ikony typu; generał ma tam portret
@@ -577,7 +741,7 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 			var owned := state == CardState.OWNED
 			draw_texture(PortraitArt.general_texture(o.general), portrait_pos(r), Color.WHITE if owned or state == CardState.READY \
 					or state == CardState.BUSY else Palette.LOCKED[1])
-			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w()), Palette.INK)
+			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w() - PIN_W), Palette.INK)
 			PixelFont.draw_text(self, row, PixelFont._fit(Generals.MAIN_PERKS[o.general], general_text_w()), Palette.THATCH[2])
 		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST:
 			# ikona typu w prawym górnym rogu, nazwa obok niej

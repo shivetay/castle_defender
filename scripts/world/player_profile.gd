@@ -232,9 +232,29 @@ static func write_error_reports(path: String, on: bool) -> Error:
 	return _write(path, {"error_reports": on})
 
 
+## Przypięte oferty Targu (#860): klucze ShopPanel.pin_key w kolejności przypięcia, najwyżej ShopPanel.MAX_PINS.
+## Tylko na telefonie, bez serwera; złe wpisy, zera i duble odpadają.
+static func read_shop_pins(path: String) -> Array[int]:
+	var out: Array[int] = []
+	var raw: Variant = read(path).get("shop_pins", [])
+	if not raw is Array:
+		return out
+	for v: Variant in raw as Array:
+		if not (v is int or v is float):
+			continue
+		var key := int(v)
+		if key != 0 and not out.has(key) and out.size() < ShopPanel.MAX_PINS:
+			out.append(key)
+	return out
+
+
+static func write_shop_pins(path: String, pins: Array[int]) -> Error:
+	return _write(path, {"shop_pins": pins.slice(0, ShopPanel.MAX_PINS)})
+
+
 ## Pola profilu, które należą do telefonu, a nie do konta: zostają po utracie konta (#501).
 const DEVICE_KEYS: Array[String] = ["push_consent", "push_declined_s", "push_attacks", "push_build", "sound",
-		"error_reports"]
+		"error_reports", "shop_pins"]
 
 
 ## Konta nie ma już na serwerze (#501, ADR 0034): profil traci seed, tożsamość, samouczek i datę

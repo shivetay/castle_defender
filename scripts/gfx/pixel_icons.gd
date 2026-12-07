@@ -363,6 +363,13 @@ static var _refresh_atlas: ImageTexture
 ## Kłódka 7×7 (#673): zablokowany budynek w panelu budowy, stan nie tylko kolorem. Żelazny kabłąk, mosiężny korpus.
 const LOCK: Array = [["..xxx..", ".xE.ex.", ".xE.ex.", "xxxxxxx", "xTTTtyx", "xTtxtyx", "xxxxxxx"]]
 static var _lock_atlas: ImageTexture
+## Pinezka 5×5 (#860) na karcie oferty w Targu i na zakładce Przypięte: przypięta czerwona, nieprzypięta szary obrys.
+const PIN_SIZE := 5
+const PIN: Array = [
+	[".aaa.", ".aaa.", "xaaax", "..E..", "..E.."],
+	[".fff.", ".f.f.", "ffffx", "..e..", "..e.."],
+]
+static var _pin_atlas: ImageTexture
 static var _trap_atlas: ImageTexture
 static var _shop_atlas: ImageTexture
 static var _action_atlas: ImageTexture
@@ -652,6 +659,14 @@ static func draw_refresh(ci: CanvasItem, pos: Vector2, modulate: Color = Color.W
 		_refresh_atlas = ImageTexture.create_from_image(make_atlas(REFRESH, RES_SIZE))
 	ci.draw_texture_rect_region(_refresh_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
 			Rect2(0, 0, RES_SIZE, RES_SIZE), modulate)
+
+
+## Rysuje pinezkę (PIN, PIN_SIZE×PIN_SIZE) lewym górnym rogiem w `pos`: przypiętą (`on`) albo szary obrys.
+static func draw_pin(ci: CanvasItem, pos: Vector2, on: bool) -> void:
+	if _pin_atlas == null:
+		_pin_atlas = ImageTexture.create_from_image(make_atlas(PIN, PIN_SIZE))
+	ci.draw_texture_rect_region(_pin_atlas, Rect2(pos.floor(), Vector2(PIN_SIZE, PIN_SIZE)),
+			Rect2((0 if on else 1) * PIN_SIZE, 0, PIN_SIZE, PIN_SIZE))
 
 
 ## Rysuje kłódkę (LOCK, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
