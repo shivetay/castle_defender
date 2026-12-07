@@ -100,6 +100,8 @@ class Report:
 	var revenge_s := -1
 	## Ten atak był Odwetem napastnika za mój wcześniejszy atak.
 	var was_revenge := false
+	## Nagrody napastnika na pokaz przy nicku (#832, ADR 0108).
+	var showcase := Showcase.new()
 
 
 ## Odpowiedź `defense_history` ({"rows": [...]}), od najnowszej. Wiersze bez poprawnego id, wyniku
@@ -127,6 +129,7 @@ static func parse_history(data: Variant) -> Array[Report]:
 		r.revenge_s = parse_revenge_s(d.get("revenge_s"))
 		var was: Variant = d.get("was_revenge")
 		r.was_revenge = was is bool and was as bool
+		r.showcase = Showcase.parse(d.get("showcase"))
 		out.append(r)
 	return out
 

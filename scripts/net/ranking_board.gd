@@ -32,6 +32,8 @@ class Row:
 	var is_me := false
 	## Liga bieżąca w trwającym sezonie (#640, 0 Drewniana..5 Cesarska); -1 poza sezonem i w PvE.
 	var league := -1
+	## Nagrody na pokaz przy nicku (#832, ADR 0108).
+	var showcase := Showcase.new()
 
 
 static func request(kind: int) -> Dictionary:
@@ -59,6 +61,7 @@ static func row_from(raw: Dictionary) -> Row:
 	var lg: Variant = raw.get("league")
 	if _is_number(lg) and int(lg) >= 0 and int(lg) <= SeasonState.TOP_LEAGUE:
 		r.league = int(lg)
+	r.showcase = Showcase.parse(raw.get("showcase"))
 	return r
 
 

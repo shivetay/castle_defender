@@ -45,6 +45,8 @@ const TAB_PAD := 10
 const LIST_Y := PANEL_TOP + PixelUi.RIBBON_H - PixelUi.RIBBON_RISE + 1
 ## Wiersz w ramce 26 px (portret 22 na tarczy) i 1 px odstępu.
 const ROW_H := 27
+## Indeks linii z nickiem w row_lines (rysowana z nagrodami na pokaz, ShowcaseLine).
+const NAME_LINE := 1
 ## Wiersze i strzałki od ramki panelu.
 const LIST_INSET := PixelUi.PANEL_BORDER + 2
 ## Szerokość kolumny z miejscem (najwyżej „99999.” mieści się w kolumnie i nie zachodzi na portret).
@@ -327,13 +329,19 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float) -> i
 static func row_lines(r: RankingBoard.Row, w: int) -> Array:
 	var points := str(r.points)
 	var text_x := PLACE_W + PortraitArt.SIZE + 3
-	var text_w := w - text_x - PixelFont.text_width(points) - 6 - (badge_w() if r.league >= 0 else 0)
+	var text_w := name_width(r, w)
 	return [
 		[Vector2(PLACE_W - 2 - PixelFont.text_width("%d." % r.place), 9), "%d." % r.place, place_color(r.place)],
 		[Vector2(text_x, 4), TargetPicker.fit(r.player_name, text_w), Palette.INK],
 		[Vector2(text_x, 13), TargetPicker.fit(r.castle_name, text_w), Palette.THATCH[2]],
 		[Vector2(w - 4 - PixelFont.text_width(points), 9), points, Palette.INK],
 	]
+
+
+## Szerokość linii z nickiem i nazwą zamku: od portretu do odznaki ligi albo punktów.
+static func name_width(r: RankingBoard.Row, w: int) -> int:
+	return w - PLACE_W - PortraitArt.SIZE - 3 - PixelFont.text_width(str(r.points)) - 6 \
+			- (badge_w() if r.league >= 0 else 0)
 
 
 ## Miejsce na odznakę ligi (#640) przed punktami: odznaka i odstęp.
@@ -498,11 +506,18 @@ func _draw_row(r: Rect2, row: RankingBoard.Row) -> void:
 		draw_rect(r.grow(-2), Palette.FLAG_ACCENTS[clampi(ta, 0, Palette.FLAG_ACCENTS.size() - 1)])
 	PixelUi.crest(self, crest_rect(r), ta)
 	draw_texture(PortraitArt.ruler_texture(row.ruler), r.position + Vector2(PLACE_W, 1))
-	for line: Array in row_lines(row, int(r.size.x)):
+	var lines := row_lines(row, int(r.size.x))
+	for k in lines.size():
+		var line: Array = lines[k]
 		var col := line[2] as Color
 		if row.is_me:
 			col = Palette.INK
-		PixelFont.draw_text(self, r.position + (line[0] as Vector2), line[1] as String, col)
+		if k == NAME_LINE:
+			# nick z herbem, odznaką i tytułem na pokaz (#832, ADR 0108)
+			ShowcaseLine.draw(self, r.position + (line[0] as Vector2), row.showcase, row.player_name,
+					name_width(row, int(r.size.x)), col)
+		else:
+			PixelFont.draw_text(self, r.position + (line[0] as Vector2), line[1] as String, col)
 	PixelIcons.draw_league_badge(self, badge_pos(r, row), row.league)
 
 

@@ -59,9 +59,8 @@ const TILE_TOP := PixelUi.RIBBON_H - PixelUi.RIBBON_RISE + 3
 const INSET := 4
 ## Strzałki stron przy rzędzie kafelków, gdy wszystkie się nie mieszczą.
 const ARROW_W := 12
-## Herb na kafelku i mały herb w podglądzie.
+## Herb na kafelku.
 const CREST_TILE := Vector2(20, 24)
-const CREST_SMALL := Vector2(9, 11)
 ## Znak „na pokazie” w prawym górnym rogu kafelka.
 const MARK := 4
 const LINE_H := PixelFont.LINE
@@ -328,7 +327,7 @@ static func detail_top() -> float:
 ## Linia podglądu „Inni widzą” na dole panelu.
 static func preview_rect(view: Vector2, left: float, right: float) -> Rect2:
 	var inner := inner_rect(view, left, right)
-	return Rect2(inner.position.x, inner.end.y - CREST_SMALL.y, inner.size.x, CREST_SMALL.y)
+	return Rect2(inner.position.x, inner.end.y - ShowcaseLine.CREST.y, inner.size.x, ShowcaseLine.CREST.y)
 
 
 static func action_rect(view: Vector2, right: float) -> Rect2:
@@ -537,24 +536,10 @@ func _draw_pennant(at: Vector2, league: int) -> void:
 		draw_rect(Rect2(at.x + 1, at.y + y, w, 1), Palette.LEAGUE_SHADES[league] if y >= 3 else Palette.LEAGUES[league])
 
 
-## Podgląd „Inni widzą”: mały herb, odznaka, nick i tytuł z pokazu serwera.
+## Podgląd „Inni widzą”: nick z nagrodami z pokazu serwera, tak jak w Rankingu i na karcie celu (ShowcaseLine).
 func _draw_preview(r: Rect2) -> void:
-	var sc := state.showcase
-	PixelFont.draw_text(self, Vector2(r.position.x, r.position.y + 2), PREVIEW_LABEL, Palette.WOOD[3])
+	PixelFont.draw_text(self, Vector2(r.position.x, r.position.y + ShowcaseLine.CREST_RISE), PREVIEW_LABEL,
+			Palette.WOOD[3])
 	var x := r.position.x + PixelFont.text_width(PREVIEW_LABEL) + 4
-	var crest_league := int(sc.get("crest_league", -1))
-	if crest_league >= 0:
-		PixelUi.season_crest(self, Rect2(Vector2(x, r.position.y), CREST_SMALL), crest_league,
-				int(sc.get("crest_season", 1)), PixelUi.theme_age)
-		x += CREST_SMALL.x + 2
-	var badge_kind := TreasuryNet.BADGE_KINDS.find(str(sc.get("badge_kind", "")))
-	var badge_league := int(sc.get("badge_league", -1))
-	if badge_league >= 0 or badge_kind > 0:
-		PixelIcons.draw_badge(self, Vector2(x, r.position.y + 2), maxi(0, badge_kind), badge_league)
-		x += PixelIcons.LEAGUE_BADGE_SIZE.x + 2
-	var title_league := int(sc.get("title_league", -1))
-	if title_league >= 0:
-		var word := title_word(title_league)
-		PixelFont.draw_text(self, Vector2(x, r.position.y + 2), word, Palette.LEAGUES[title_league])
-		x += PixelFont.text_width(word) + 4
-	PixelFont.draw_text(self, Vector2(x, r.position.y + 2), PixelFont._fit(nickname, int(r.end.x - x)), Palette.INK)
+	ShowcaseLine.draw(self, Vector2(x, r.position.y + ShowcaseLine.CREST_RISE), Showcase.parse(state.showcase), nickname,
+			int(r.end.x - x), Palette.INK)
