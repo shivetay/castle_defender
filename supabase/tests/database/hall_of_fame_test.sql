@@ -48,7 +48,7 @@ grant execute on function pg_temp.top() to authenticated, service_role;
 select is(private.season_default_settings() ->> 'top_reward', 'ruler', 'domyślna nagroda główna: władcy');
 select ok(private.season_settings_ok(private.season_default_settings() - 'top_reward'),
   'ustawienia bez top_reward przechodzą (starszy panel)');
-select ok(not private.season_settings_ok(private.season_default_settings() || '{"top_reward": "general"}'),
+select ok(not private.season_settings_ok(private.season_default_settings() || '{"top_reward": "skin"}'),
   'nieznany rodzaj nagrody odrzucony');
 select ok(not private.season_settings_ok(private.season_default_settings() || '{"top_reward": 1}'),
   'rodzaj nagrody nie tekstem odrzucony');

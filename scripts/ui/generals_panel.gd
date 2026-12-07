@@ -2,6 +2,7 @@ class_name GeneralsPanel
 extends Node2D
 ## Generałowie (#31) z karty Dworu, na przyciemnionym zamku. Zakładki osiągniętych epok I, II, III… (#598,
 ## ADR 0052), otwiera się zakładka epoki zamku (albo najwyższej niższej, która ma już generałów); kropka na zakładce znaczy, że służy w niej twój generał.
+## Gdy gracz ma unikalnych generałów (nagroda top 4, #826), za zakładkami epok jest zakładka TOP z nimi (do 4 wierszy).
 ## W zakładce po wierszu na generała epoki (do 3 zwykłych i 1 ze sklepu na końcu, Generals.kinds_in_age)
 ## z portretem, imieniem (#595), poziomem, doświadczeniem i perkami. Niezwerbowany ma przygaszony portret
 ## i specjalizację zamiast poziomu. Przycisk wiersza werbuje generała za złoto, szkoli go na kolejny
@@ -51,6 +52,10 @@ const DONE_LABEL := "Najwyższy poz."
 const TRAIN_LABEL := "Wyszkol"
 const SHOP_LABEL := "Targ"
 const SHOP_TAG := " (ze sklepu)"
+const UNIQUE_TAG := " (top 4)"
+## Zakładka unikalnych generałów (#826): numer za epokami, napis na zakładce.
+const UNIQUE_TAB := 9
+const UNIQUE_TAB_LABEL := "TOP"
 const FULL_LABEL := "Limit %d/%d"
 const DISMISS_LABEL := "Zwolnij"
 const RESERVE_LABEL := "Zdejmij"
@@ -58,14 +63,14 @@ const RESTORE_LABEL := "Przywróć %d Zł"
 const RESERVE_STATUS := "W rezerwie · Poz. %d · PD %d"
 const CONFIRM_TITLE := "Zwolnić: %s?"
 const RESERVE_TITLE := "Zdjąć: %s?"
-## Skutki zwolnienia na ekranie potwierdzenia: zwykły generał i kupiony w sklepie.
+## Skutki zwolnienia na ekranie potwierdzenia: zwykły generał oraz kupiony w sklepie albo unikalny.
 const DISMISS_LINES: Array[String] = ["Złoto i PD przepadną.", "Ponowna rekrutacja od poz. 1 za %d Zł."]
 const RESERVE_LINES: Array[String] = ["Trafi do rezerwy z poziomem, PD i perkiem.", "Powrót na miejsce: %d Zł."]
 const EMPTY_TAB := "Generałowie tej epoki wkrótce"
 
 var generals: Generals
 var age := 0
-## Wybrana zakładka (epoka 0..age).
+## Wybrana zakładka (epoka 0..age albo UNIQUE_TAB).
 var tab := 0
 var screen := Screen.LIST
 ## Generał, któremu gracz wybiera perk (ekran PERKS) albo którego zwalnia (ekran CONFIRM).
@@ -110,14 +115,14 @@ static func confirm_back_rect(view: Vector2) -> Rect2:
 	return Rect2(confirm_rect(view).position + Vector2(BUTTON_SIZE.x + GAP, 0), BUTTON_SIZE)
 
 
-## Napis drugiego przycisku: Zwolnij (zwykły) albo Zdejmij (ze sklepu, do rezerwy).
+## Napis drugiego przycisku: Zwolnij (zwykły) albo Zdejmij (ze sklepu albo unikalny, do rezerwy).
 static func dismiss_label(kind: int) -> String:
-	return RESERVE_LABEL if Generals.is_shop(kind) else DISMISS_LABEL
+	return RESERVE_LABEL if Generals.is_kept(kind) else DISMISS_LABEL
 
 
 ## Tytuł i dwie linie skutków na ekranie potwierdzenia zwolnienia generała `kind`.
 static func confirm_texts(kind: int) -> Array[String]:
-	var shop := Generals.is_shop(kind)
+	var shop := Generals.is_kept(kind)
 	var lines := RESERVE_LINES if shop else DISMISS_LINES
 	var cost := Generals.RESTORE_GOLD if shop else Generals.RECRUIT_GOLD
 	return [(RESERVE_TITLE if shop else CONFIRM_TITLE) % Generals.full_name(kind), lines[0], lines[1] % cost]
@@ -136,19 +141,39 @@ static func close_rect(view: Vector2) -> Rect2:
 	return Hud.right_corner_rect(view, view.x - Hud.CORNER_INSET)
 
 
-## Zakładki epok I … `castle_age`, wyśrodkowane pod tytułem.
-static func tab_rects(view: Vector2, castle_age: int) -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	var n := maxi(castle_age, 0) + 1
-	var x0 := floorf((view.x - (n * TAB_W + (n - 1) * TAB_GAP)) / 2.0)
-	for a in n:
-		out.append(Rect2(x0 + a * (TAB_W + TAB_GAP), TAB_Y, TAB_W, TAB_H))
+## Zakładki po kolei: epoki I … `castle_age`, a za nimi UNIQUE_TAB, gdy gracz ma unikalnych generałów.
+static func tab_ids(g: Generals, castle_age: int) -> Array[int]:
+	var out: Array[int] = []
+	for a in maxi(castle_age, 0) + 1:
+		out.append(a)
+	if g != null and not g.unique_owned().is_empty():
+		out.append(UNIQUE_TAB)
 	return out
 
 
-## Czy w epoce `a` służy choć jeden generał gracza (kropka na zakładce).
-static func tab_has_general(g: Generals, a: int) -> bool:
-	for k in Generals.kinds_in_age(a):
+## Prostokąty zakładek `ids` (tab_ids), wyśrodkowane pod tytułem.
+static func tab_rects(view: Vector2, ids: Array[int]) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var n := ids.size()
+	var x0 := floorf((view.x - (n * TAB_W + (n - 1) * TAB_GAP)) / 2.0)
+	for i in n:
+		out.append(Rect2(x0 + i * (TAB_W + TAB_GAP), TAB_Y, TAB_W, TAB_H))
+	return out
+
+
+## Napis zakładki `id`: epoka albo TOP.
+static func tab_label(id: int) -> String:
+	return UNIQUE_TAB_LABEL if id == UNIQUE_TAB else BotRoster.age_name(id)
+
+
+## Generałowie w zakładce `id`: epoki (Generals.kinds_in_age) albo unikalni, których gracz ma.
+static func tab_kinds(g: Generals, id: int) -> Array[int]:
+	return g.unique_owned() if id == UNIQUE_TAB else Generals.kinds_in_age(id)
+
+
+## Czy w zakładce `id` służy choć jeden generał gracza (kropka na zakładce).
+static func tab_has_general(g: Generals, id: int) -> bool:
+	for k in tab_kinds(g, id):
 		if g.has_general(k):
 			return true
 	return false
@@ -181,7 +206,7 @@ static func text_left() -> int:
 ## Pierwsza linia wiersza: imię i funkcja, z dopiskiem przy generale ataku i przy generale ze sklepu.
 static func row_title(g: Generals, kind: int) -> String:
 	return Generals.full_name(kind) + (" (atak)" if g.attack_kind == kind else "") \
-			+ (SHOP_TAG if Generals.is_shop(kind) else "")
+			+ (SHOP_TAG if Generals.is_shop(kind) else "") + (UNIQUE_TAG if Generals.is_unique(kind) else "")
 
 
 ## Napis przycisku wiersza generała `kind`: Werbuj, Targ, Limit, Wyszkol, Perk, Najwyższy poz. albo Przywróć
@@ -249,16 +274,17 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		if confirm_rect(view).has_point(p):
 			return Target.CONFIRM
 		return Target.CLOSE if confirm_back_rect(view).has_point(p) else Target.NONE
-	var kinds := Generals.kinds_in_age(tab)
+	var kinds := tab_kinds(generals, tab)
 	for i in kinds.size():
 		if row_button(view, i).has_point(p):
 			return Target.ROW + kinds[i]
 		if generals.has_general(kinds[i]) and dismiss_button(view, i).has_point(p):
 			return Target.DISMISS + kinds[i]
-	var tabs := tab_rects(view, age)
-	for a in tabs.size():
-		if tabs[a].has_point(p):
-			return Target.TAB + a
+	var ids := tab_ids(generals, age)
+	var tabs := tab_rects(view, ids)
+	for i in tabs.size():
+		if tabs[i].has_point(p):
+			return Target.TAB + ids[i]
 	return Target.CLOSE if close_rect(view).has_point(p) else Target.NONE
 
 
@@ -346,14 +372,15 @@ func _draw() -> void:
 		_draw_confirm(view)
 		return
 	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
-	var tabs := tab_rects(view, age)
-	for a in tabs.size():
-		PixelUi.tab(self, tabs[a], BotRoster.age_name(a), PixelUi.theme_age, a == tab, _pressed == Target.TAB + a)
-		if tab_has_general(generals, a):
-			draw_rect(Rect2(tabs[a].end.x - 4, tabs[a].position.y + 2, 2, 2), Palette.VALID)
+	var ids := tab_ids(generals, age)
+	var tabs := tab_rects(view, ids)
+	for i in tabs.size():
+		PixelUi.tab(self, tabs[i], tab_label(ids[i]), PixelUi.theme_age, ids[i] == tab, _pressed == Target.TAB + ids[i])
+		if tab_has_general(generals, ids[i]):
+			draw_rect(Rect2(tabs[i].end.x - 4, tabs[i].position.y + 2, 2, 2), Palette.VALID)
 	var x := text_left()
 	var w := text_w(view)
-	var kinds := Generals.kinds_in_age(tab)
+	var kinds := tab_kinds(generals, tab)
 	if kinds.is_empty():
 		PixelFont.draw_centered(self, Rect2(0, ROW_Y, view.x, ROW_H), EMPTY_TAB, Palette.THATCH[1])
 	for i in kinds.size():

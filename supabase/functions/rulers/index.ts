@@ -1,9 +1,12 @@
-// rulers (#870, #816, ADR 0112): władcy gracza. Id gracza zawsze z tokenu, nigdy z treści żądania.
-// - `{"action": "state"}` → `ruler_state`: odblokowani władcy (z `usable` w trwającym sezonie), trwający sezon, wybór
-//   na sezon i draft, w którym gracz jest (sezon, miejsce, termin, kolejność, warianty, czy rozliczony).
+// rulers (#870, #816, ADR 0112; #826, ADR 0115): władcy gracza i draft nagrody top 4. Id gracza zawsze z tokenu, nigdy
+// z treści żądania.
+// - `{"action": "state"}` → `ruler_state`: odblokowani władcy (z `usable` w trwającym sezonie), zdobyci unikalni
+//   generałowie, trwający sezon, wybór na sezon i draft, w którym gracz jest (rodzaj `ruler` albo `general`, sezon,
+//   miejsce, termin, kolejność, warianty, czy rozliczony).
 // - `{"action": "choose", "ruler": "wodz"}` → `ruler_choose`: wybór władcy na trwający sezon, raz na sezon.
-// - `{"action": "prefs", "prefs": ["wodz", "komes"]}` → `ruler_draft_prefs`: kolejność władców w drafcie top 4.
-// Przepuszcza tylko znane pola i znane identyfikatory władców. Bez id gracza w logach.
+// - `{"action": "prefs", "prefs": ["wodz", "komes"]}` → `ruler_draft_prefs`: kolejność wariantów w drafcie top 4
+//   (władcy albo rodzaje unikalnych generałów jako tekst, np. `["15", "12"]`; który rodzaj, wie serwer).
+// Przepuszcza tylko znane pola i znane identyfikatory. Bez id gracza w logach.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -21,6 +24,14 @@ const KEYS: Record<string, Set<string>> = {
 
 const SEASON_RULERS = new Set(["wojewoda", "starosta", "komes", "wodz"]);
 const RULERS = new Set(["kasztelan", ...SEASON_RULERS]);
+// unikalni generałowie (private.unique_general_kinds, w grze Generals.UNIQUE)
+const UNIQUE_GENERALS = new Set([12, 13, 14, 15]);
+// warianty draftu każdego rodzaju nagrody (private.draft_variants)
+const DRAFT_VARIANTS: Record<string, Set<string>> = {
+  ruler: SEASON_RULERS,
+  general: new Set([...UNIQUE_GENERALS].map(String)),
+};
+const DRAFT_ANY = new Set([...DRAFT_VARIANTS.ruler!, ...DRAFT_VARIANTS.general!]);
 const PREFS_MAX = 4;
 
 // błędy z RPC (raise exception ... P0001) → kod HTTP
@@ -99,7 +110,7 @@ Deno.serve(async (req) => {
   if (action === "prefs") {
     const prefs = b.prefs;
     if (!Array.isArray(prefs) || prefs.length < 1 || prefs.length > PREFS_MAX ||
-      prefs.some((p) => typeof p !== "string" || !SEASON_RULERS.has(p)) || new Set(prefs).size !== prefs.length) {
+      prefs.some((p) => typeof p !== "string" || !DRAFT_ANY.has(p)) || new Set(prefs).size !== prefs.length) {
       return json({ error: "bad_prefs" }, 400);
     }
     const { error } = await admin.rpc("ruler_draft_prefs", { p_player: player, p_prefs: prefs });
@@ -118,6 +129,7 @@ Deno.serve(async (req) => {
   return json({
     now: int(d.now, 0, Number.MAX_SAFE_INTEGER) ?? 0,
     unlocked: cleanUnlocked(d.unlocked),
+    generals: cleanGenerals(d.generals),
     season: int(d.season, 1, 100000),
     chosen: typeof d.chosen === "string" && RULERS.has(d.chosen) ? d.chosen : null,
     draft: cleanDraft(d.draft),
@@ -134,8 +146,25 @@ function int(v: unknown, lo: number, hi: number): number | null {
   return Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi ? v as number : null;
 }
 
-function rulerList(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && SEASON_RULERS.has(x)) : [];
+function variantList(v: unknown, allowed: Set<string>): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && allowed.has(x)) : [];
+}
+
+function cleanGenerals(raw: unknown): Obj[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const out: Obj[] = [];
+  for (const item of raw) {
+    const g = obj(item);
+    const kind = int(g?.kind, 0, 1000);
+    const season = int(g?.season, 1, 100000);
+    if (kind === null || !UNIQUE_GENERALS.has(kind) || season === null) {
+      continue;
+    }
+    out.push({ kind, season });
+  }
+  return out;
 }
 
 function cleanUnlocked(raw: unknown): Obj[] {
@@ -159,17 +188,19 @@ function cleanDraft(raw: unknown): Obj | null {
   const season = int(d?.season, 1, 100000);
   const place = int(d?.place, 1, 100);
   const closesAt = int(d?.closes_at, 0, Number.MAX_SAFE_INTEGER);
-  if (d === null || d.kind !== "ruler" || season === null || place === null || closesAt === null) {
+  const kind = typeof d?.kind === "string" ? d.kind : "";
+  const allowed = DRAFT_VARIANTS[kind];
+  if (d === null || allowed === undefined || season === null || place === null || closesAt === null) {
     return null;
   }
   return {
     season,
-    kind: "ruler",
+    kind,
     place,
     closes_at: closesAt,
     resolved: d.resolved === true,
-    prefs: rulerList(d.prefs),
-    variants: rulerList(d.variants),
+    prefs: variantList(d.prefs, allowed),
+    variants: variantList(d.variants, allowed),
   };
 }
 

@@ -11,6 +11,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Nagrody za fale po samouczku (06.12.2026, #843): Dr/Ka/Ży 10/6/10 za wroga razy epoka, bez złota; po 1 towarze do produkcji na 5 wrogów z towarów epoki; licznik serwera zamiast numeru z telefonu, 5 nagród na dobę, wygrana po 30 s; liczby TYMCZASOWE. [[ADR/0104-nagrody-fal-po-samouczku|ADR 0104]].
 - Nieskończone fale Oblężenia (06.12.2026, #753, #491): od fali 6 skład bazowy epoki (15 jednostek) rośnie o 20% na falę do 80 wrogów, potem reset do kolejnej epoki (I→IV, potem pułap); epoka wroga z numeru fali; bez nagrody i bez serwera; liczby TYMCZASOWE. [[ADR/0103-nieskonczone-fale-oblezenia|ADR 0103]].
 - Nagroda top 4 (05.12.2026, #816, #822): co sezon Sala chwały i trofeum zwycięzcy z numerem miejsca; nagroda główna według planu (S2 generałowie, S3 władcy, S4 skórka Dworu), draft przy 4 wariantach, gracz z kompletem odpada; próg Złotej; wydanie po 48 h przeglądu admina; usunięte konto jako „Gracz usunięty”. [[ADR/0100-nagroda-top-4-sala-chwaly|ADR 0100]].
+- Unikalni generałowie Sezonu 2 (07.12.2026, #826): Mistrz łuku, Mistrz ognia, Strażnik bramy, Mistrz tarcz z epoki I, bez minusa, jak generał ze sklepu (rezerwa, bez rekrutacji), na stałe w `player_generals`, draft `general`. [[ADR/0115-unikalni-generalowie-sezonu-2|ADR 0115]].
 - Progi sezonu (05.12.2026, #639, #814): ligi 900/1050/1150/1250/1400, minimum 10 ataków PvP (najwyżej 3 na cel), aktywność 3 ataki w ostatnich 7 dniach (spadek o ligę), skrzynka za 5 wygranych w tygodniu (300/300/300 × epoka, 20 zł), awans 20–50 zł powyżej ligi startowej, władca tylko dla top 4 od Złotej; ustawienia w danych sezonu, zamrożone od zamykania. [[ADR/0099-progi-sezonu|ADR 0099]].
 - Trofeum sezonu na zamku (07.12.2026, #822): rodzaj budynku 50 z sezonem i ligą w zapisie, tylko z kolekcji; w bitwie przechodnie i nie jest celem; stawiane z kategorii „Trofea” bez kosztu, jedno na sezon; na razie kształt Sezonu 1 (kamień z cyfrą), liga barwi znak. [[ADR/0109-trofeum-sezonu-na-zamku|ADR 0109]].
 - Nagrody lig na serwerze i przy nicku (07.12.2026, #641): jedna tabela `player_rewards`, przyznanie przy rozliczeniu; do Skarbca (#832) widać herb, odznakę i proporzec z ostatniego sezonu z minimum udziału; top 10 PvE bez wymogu PvP; tytuł od rozliczenia sezonu do rozliczenia następnego. [[ADR/0108-nagrody-lig-na-serwerze-i-przy-nicku|ADR 0108]].
@@ -95,7 +96,6 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 ## Pytania otwarte
 
 - [ ] Łup złota z PvP i jego limity: [[Ekonomia i złoto]].
-- [ ] Sezony (#45): unikalni generałowie Sezonu 2 ([[ADR/0100-nagroda-top-4-sala-chwaly|ADR 0100]]), [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]].
 - [ ] Samouczek: czy #185 wystarczy, a mini-highlight UI (#251) idzie osobno?
 - [ ] Efekt G7 Prawo targowe: Targ nie jest budynkiem ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), do ustalenia w #103.
 

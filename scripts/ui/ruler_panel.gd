@@ -9,7 +9,8 @@ extends Node2D
 ## okienka. Pod graczem i zamkiem linia z ligą i Elo. Na prawo od Poczty kufer Skarbca (#832) z kropką alertu, gdy
 ## w kolekcji jest nagroda z sezonu, którego gracz jeszcze w Skarbcu nie oglądał.
 ## Władcy sezonowi (#871): na dole przycisk „Wybierz władcę” (serwer nie ma jeszcze wyboru na sezon, a gracz ma
-## odblokowanych władców) albo „Draft władców” (gracz jest w trwającym drafcie top 4).
+## odblokowanych władców) albo tytuł draftu („Draft władców”, „Draft generałów”, #826), gdy gracz jest w trwającym
+## drafcie top 4.
 
 signal closed
 signal mail_pressed
@@ -23,7 +24,6 @@ signal treasury_pressed
 enum Target { NONE = -1, CLOSE = 100, MAIL = 101, SEASON = 102, ACTION = 103, TREASURY = 104 }
 
 const CHOOSE_ACTION := "Wybierz władcę"
-const DRAFT_ACTION := "Draft władców"
 const ACTION_SIZE := Vector2(76, 14)
 
 ## Przyciski-ikony w górnych rogach okienka (#673): cel dotyku 14×14 px, ICON_INSET px od wewnętrznej

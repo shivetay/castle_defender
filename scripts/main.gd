@@ -892,10 +892,16 @@ func _on_season_loaded(state: SeasonState, ok: bool) -> void:
 # --- Władcy sezonowi (#871, ADR 0112) ----------------------------------------------------------------
 
 ## Stan władców z serwera: ekran „Nowy sezon”, przycisk w poczcie i w panelu władcy. Władca w profilu idzie za
-## wyborem na serwerze (np. po reinstalacji), żeby zapis zamku nie trafiał na `ruler_locked`.
+## wyborem na serwerze (np. po reinstalacji), żeby zapis zamku nie trafiał na `ruler_locked`. Unikalni generałowie
+## zdobyci w drafcie (#826) dochodzą do składu albo rezerwy, także po reinstalacji.
 func _on_rulers_loaded(state: RulerNet.State, ok: bool) -> void:
 	if not ok:
 		return
+	var added := false
+	for kind: int in state.generals:
+		added = generals.add_unique(kind) == Generals.Result.OK or added
+	if added:
+		_save()
 	new_season_panel.set_rulers(state)
 	mail_panel.draft_open = state.draft_open(state.server_now(Time.get_ticks_msec()))
 	mail_panel.queue_redraw()
@@ -918,12 +924,12 @@ func _ruler_action(state: RulerNet.State) -> String:
 	if state == null:
 		return ""
 	if state.draft_open(state.server_now(Time.get_ticks_msec())):
-		return RulerPanel.DRAFT_ACTION
+		return RulerNet.draft_title(state.draft_kind)
 	return RulerPanel.CHOOSE_ACTION if state.can_choose() else ""
 
 
 func _on_ruler_action() -> void:
-	if ruler_panel.action_label == RulerPanel.DRAFT_ACTION:
+	if ruler_panel.action_label != RulerPanel.CHOOSE_ACTION:
 		_open_ruler_draft()
 		return
 	hud.overlay = true
@@ -3755,7 +3761,7 @@ func _on_general_dismiss(kind: int) -> void:
 	var r := generals.dismiss(kind)
 	if r == Generals.Result.OK and defense.commander == kind:
 		defense.commander = -1
-	_general_done(r, ("%s w rezerwie" if Generals.is_shop(kind) else "%s zwolniony") % Generals.full_name(kind))
+	_general_done(r, ("%s w rezerwie" if Generals.is_kept(kind) else "%s zwolniony") % Generals.full_name(kind))
 
 
 ## Przywrócenie z rezerwy na wolne miejsce za Generals.RESTORE_GOLD (#788).

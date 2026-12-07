@@ -946,7 +946,8 @@ func handle_rulers(call: int, result: int, code: int, body: String) -> void:
 			ruler_chosen.emit(ruler, error)
 		RulerCall.PREFS:
 			var error := edge_error(result, code, body)
-			var prefs := RulerNet.parse_prefs(SupabaseConfig.parse_json(body)) if error.is_empty() else [] as Array[String]
+			var kind := rulers.draft_kind if rulers != null else RulerNet.KIND_RULER
+			var prefs := RulerNet.parse_prefs(SupabaseConfig.parse_json(body), kind) if error.is_empty() else [] as Array[String]
 			if error.is_empty() and prefs.is_empty():
 				error = REJECTED_ERROR
 			if error.is_empty() and rulers != null:

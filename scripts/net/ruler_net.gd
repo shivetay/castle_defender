@@ -3,10 +3,15 @@ extends RefCounted
 ## Władcy gracza z serwera (#871, ADR 0112): kontrakt Edge Function `rulers`. Odblokowania, wybór na sezon i draft
 ## liczy i zapisuje wyłącznie serwer; klient je pokazuje i wysyła tylko prośbę o wybór albo kolejność w drafcie.
 ## Odpowiedź jest niezaufana: nieznane identyfikatory władców i liczby spoza zakresu odpadają.
+## Draft top 4 ma rodzaj nagrody (#826, ADR 0115): władcy sezonowi (`ruler`) albo unikalni generałowie (`general`,
+## warianty to rodzaje Generals.UNIQUE zapisane tekstem, np. "12").
 
 const PATH := "/functions/v1/rulers"
-## Tytuł listu z serwera do top 4 po sezonie (`private.season_draft_tick`); na nim jest przycisk kolejności.
+const KIND_RULER := "ruler"
+const KIND_GENERAL := "general"
+## Tytuły listu z serwera do top 4 po sezonie (`private.draft_title`); na nim jest przycisk kolejności.
 const DRAFT_TITLE := "Draft władców"
+const DRAFT_GENERALS_TITLE := "Draft generałów"
 const MAX_SEASON := 100000
 ## Rozsądna górna granica czasu Unix (rok 2100).
 const MAX_TIME_S := 4102444800
@@ -14,6 +19,7 @@ const MAX_TIME_S := 4102444800
 const DRAFT_RUNNING := "Draft trwa, wynik przyjdzie w poczcie"
 const DRAFT_WON := "Draft: dołącza %s"
 const DRAFT_NONE := "Draft: tym razem bez nowego władcy"
+const DRAFT_NONE_GENERAL := "Draft: tym razem bez nowego generała"
 
 const ERRORS := {
 	"ruler_locked": "Tego władcy jeszcze nie masz",
@@ -34,6 +40,8 @@ class State:
 	var received_ms := 0
 	## Odblokowani władcy sezonowi (Rulers.SEASONAL) i sezon draftu, z którego każdy przyszedł.
 	var unlocked: Dictionary[String, int] = {}
+	## Unikalni generałowie z draftu (Generals.UNIQUE) i sezon, z którego każdy przyszedł (#826).
+	var generals: Dictionary[int, int] = {}
 	## Władcy do wyboru w trwającym sezonie (odblokowani przed jego startem).
 	var usable: Array[String] = []
 	## Sezon zamku na serwerze, 0 = brak.
@@ -42,6 +50,7 @@ class State:
 	var chosen := ""
 	## Draft, w którym gracz jest (ostatni rozliczony sezon, miejsce w top 4).
 	var has_draft := false
+	var draft_kind := KIND_RULER
 	var draft_season := 0
 	var draft_place := 0
 	var draft_closes_at := 0
@@ -68,21 +77,24 @@ class State:
 	func draft_open(at_s: int) -> bool:
 		return has_draft and not draft_resolved and at_s < draft_closes_at
 
-	## Kolejność w oknie draftu: zapisane preferencje, potem reszta w stałej kolejności, bez posiadanych władców.
+	## Sezon draftu, z którego gracz ma wariant `id` rodzaju draftu; 0, gdy go nie ma.
+	func won_in(id: String) -> int:
+		if draft_kind == KIND_GENERAL:
+			return generals.get(int(id), 0) if id.is_valid_int() else 0
+		return unlocked.get(id, 0)
+
+	## Kolejność w oknie draftu: zapisane preferencje, potem reszta w stałej kolejności, bez posiadanych wariantów.
 	func draft_order() -> Array[String]:
 		var out: Array[String] = []
-		for id in draft_prefs:
-			if not unlocked.has(id) and not out.has(id):
-				out.append(id)
-		for id in Rulers.SEASONAL:
-			if not unlocked.has(id) and not out.has(id):
+		for id: String in draft_prefs + RulerNet.variants(draft_kind):
+			if won_in(id) == 0 and not out.has(id):
 				out.append(id)
 		return out
 
-	## Władca z draftu sezonu `season_number`; pusty, gdy gracz nic z niego nie dostał.
+	## Wariant z draftu sezonu `season_number`; pusty, gdy gracz nic z niego nie dostał.
 	func draft_win(season_number: int) -> String:
-		for id in Rulers.SEASONAL:
-			if unlocked.get(id, 0) == season_number:
+		for id in RulerNet.variants(draft_kind):
+			if won_in(id) == season_number:
 				return id
 		return ""
 
@@ -93,11 +105,50 @@ class State:
 		if not draft_resolved:
 			return DRAFT_RUNNING
 		var won := draft_win(draft_season)
-		return DRAFT_NONE if won.is_empty() else DRAFT_WON % Rulers.ruler_name(won)
+		if won.is_empty():
+			return DRAFT_NONE_GENERAL if draft_kind == KIND_GENERAL else DRAFT_NONE
+		return DRAFT_WON % RulerNet.variant_name(draft_kind, won)
 
 	## Władca do zamku po odmowie `ruler_locked`: wybór z serwera albo Kasztelan.
 	func locked_fix() -> String:
 		return chosen if Rulers.is_known(chosen) else Rulers.DEFAULT
+
+
+## Warianty draftu rodzaju `kind` w stałej kolejności.
+static func variants(kind: String) -> Array[String]:
+	if kind != KIND_GENERAL:
+		return Rulers.SEASONAL.duplicate()
+	var out: Array[String] = []
+	for k in Generals.count():
+		if Generals.is_unique(k):
+			out.append(str(k))
+	return out
+
+
+## Imię wariantu do napisów: władca albo generał z imieniem.
+static func variant_name(kind: String, id: String) -> String:
+	if kind == KIND_GENERAL:
+		return Generals.full_name(int(id))
+	return Rulers.ruler_name(id)
+
+
+## Perk wariantu do wiersza draftu.
+static func variant_perk(kind: String, id: String) -> String:
+	if kind == KIND_GENERAL:
+		return Generals.MAIN_PERKS[int(id)]
+	return Rulers.perk_text(id)
+
+
+## Portret wariantu do wiersza draftu.
+static func variant_texture(kind: String, id: String) -> ImageTexture:
+	if kind == KIND_GENERAL:
+		return PortraitArt.general_texture(int(id))
+	return PortraitArt.ruler_texture(id)
+
+
+## Tytuł draftu rodzaju `kind` (list, okno kolejności, przycisk w panelu władcy).
+static func draft_title(kind: String) -> String:
+	return DRAFT_GENERALS_TITLE if kind == KIND_GENERAL else DRAFT_TITLE
 
 
 static func state_request() -> Dictionary:
@@ -136,6 +187,17 @@ static func parse_state(data: Variant, ticks_ms: int = 0) -> State:
 			s.unlocked[id] = season
 			if u.get("usable") == true:
 				s.usable.append(id)
+	raw = d.get("generals")
+	if raw is Array:
+		for item: Variant in raw as Array:
+			if not item is Dictionary:
+				continue
+			var g := item as Dictionary
+			var kind := _int(g.get("kind"), 0, Generals.count() - 1, -1)
+			var season := _int(g.get("season"), 1, MAX_SEASON, -1)
+			if kind < 0 or not Generals.is_unique(kind) or season < 0 or s.generals.has(kind):
+				continue
+			s.generals[kind] = season
 	s.season = _int(d.get("season"), 1, MAX_SEASON, 0)
 	var chosen := str(d.get("chosen")) if d.get("chosen") is String else ""
 	s.chosen = chosen if s.season > 0 and Rulers.is_known(chosen) else ""
@@ -151,14 +213,16 @@ static func _read_draft(s: State, raw: Variant) -> void:
 	var season := _int(r.get("season"), 1, MAX_SEASON, -1)
 	var place := _int(r.get("place"), 1, 100, -1)
 	var closes := _int(r.get("closes_at"), 1, MAX_TIME_S, -1)
-	if r.get("kind") != "ruler" or season < 0 or place < 0 or closes < 0:
+	var kind := str(r.get("kind"))
+	if kind not in [KIND_RULER, KIND_GENERAL] or season < 0 or place < 0 or closes < 0:
 		return
 	s.has_draft = true
+	s.draft_kind = kind
 	s.draft_season = season
 	s.draft_place = place
 	s.draft_closes_at = closes
 	s.draft_resolved = r.get("resolved") == true
-	s.draft_prefs = parse_prefs({"prefs": r.get("prefs")})
+	s.draft_prefs = parse_prefs({"prefs": r.get("prefs")}, kind)
 
 
 ## Wybrany władca z odpowiedzi `choose`; pusty, gdy odpowiedź się nie nadaje.
@@ -169,14 +233,15 @@ static func parse_choose(data: Variant) -> String:
 	return id if Rulers.is_known(id) else ""
 
 
-## Kolejność z odpowiedzi `prefs`; pusta, gdy odpowiedź się nie nadaje.
-static func parse_prefs(data: Variant) -> Array[String]:
+## Kolejność draftu rodzaju `kind` z odpowiedzi `prefs`; pusta, gdy odpowiedź się nie nadaje.
+static func parse_prefs(data: Variant, kind: String) -> Array[String]:
 	var out: Array[String] = []
 	if not data is Dictionary or not (data as Dictionary).get("prefs") is Array:
 		return out
+	var allowed := variants(kind)
 	for v: Variant in (data as Dictionary).get("prefs") as Array:
-		var id := str(v)
-		if Rulers.is_seasonal(id) and not out.has(id):
+		var id := str(v) if v is String else ""
+		if allowed.has(id) and not out.has(id):
 			out.append(id)
 	return out
 
@@ -201,7 +266,7 @@ static func error_text(code: String) -> String:
 
 ## Czy list to zaproszenie do draftu (tytuł ustala serwer).
 static func is_draft_letter(m: MailNet.Message) -> bool:
-	return m != null and m.title == DRAFT_TITLE
+	return m != null and (m.title == DRAFT_TITLE or m.title == DRAFT_GENERALS_TITLE)
 
 
 static func _int(v: Variant, lo: int, hi: int, fallback: int) -> int:

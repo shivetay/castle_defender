@@ -63,7 +63,7 @@ create temp table started on commit drop as
     '00000000-0000-0000-0000-0000000031b1', null, '[[0, 10], [0, 10]]', 41);
 
 -- ---- zły rodzaj generała: odrzucony, atak zostaje niezatwierdzony ----
-select throws_ok(format($$select * from public.launch_attack('00000000-0000-0000-0000-0000000031a1', %L, %L, 13)$$,
+select throws_ok(format($$select * from public.launch_attack('00000000-0000-0000-0000-0000000031a1', %L, %L, 16)$$,
     (select attack_id from started), (select v from ok_plan)), 'P0001', 'bad_general', 'rodzaj spoza gry');
 select throws_ok(format($$select * from public.launch_attack('00000000-0000-0000-0000-0000000031a1', %L, %L, -1)$$,
     (select attack_id from started), (select v from ok_plan)), 'P0001', 'bad_general', 'ujemny rodzaj');

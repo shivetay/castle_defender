@@ -23,13 +23,14 @@ extends RefCounted
 ## dowodzi; przywrócenie na wolne miejsce kosztuje RESTORE_GOLD. Wydatki zwolnionych i przywrócenia liczy
 ## serwer z różnicy zapisów (migracja `generals_reserve`).
 
+## Unikalni (#826, ADR 0115): BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER (UNIQUE).
 enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MOTTE_WARDEN, MERCENARY_KNIGHT,
-		SIEGE_MASTER, CASTELLAN, CROSSBOW_MASTER, COMMANDER }
+		SIEGE_MASTER, CASTELLAN, CROSSBOW_MASTER, COMMANDER, BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER }
 ## Perki dodatkowe z puli epok I–III (poziom 3, #790: Natchniony i Mistrz pułapek z epoki III). Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
 enum Perk { NONE = -1, FAST_MARCH, CAREFUL, INSPIRED, TRAP_MASTER }
 enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, PERK_SET, PERK_LOCKED, NO_MANOR,
-	NO_PVP_GOLD, SHOP_ONLY, NOT_RESERVED }
+	NO_PVP_GOLD, SHOP_ONLY, NOT_RESERVED, REWARD_ONLY }
 
 const R := EconomyConfig.Res
 
@@ -39,18 +40,18 @@ enum Spec { ATTACK, DEFENSE, SCOUT, MORALE }
 
 const NAMES: Array[String] = ["Wódz drużyny", "Łowczy", "Budowniczy kopców", "Wieszcz", "Mistrz konnicy",
 		"Mistrz taranów", "Strażnik motte", "Rycerz najemny", "Mistrz oblężniczy", "Kasztelan", "Mistrz kuszników",
-		"Komtur"]
+		"Komtur", "Mistrz łuku", "Mistrz ognia", "Strażnik bramy", "Mistrz tarcz"]
 ## Stałe, neutralne imiona (#595, ADR 0055), bez narodowości. Gracz ich nie zmienia, a w zapisie zostaje
 ## tylko rodzaj, więc imię nie trafia na serwer.
 const GIVEN_NAMES: Array[String] = ["Aren", "Borr", "Cael", "Dain", "Evar", "Fenn", "Garr", "Hale", "Iven", "Joren",
-		"Kael", "Lorn"]
+		"Kael", "Lorn", "Maren", "Nolt", "Osric", "Piran"]
 ## Krótkie nazwy na przyciskach (do ok. 60 px).
 const SHORT_NAMES: Array[String] = ["Wódz", "Łowczy", "Budown.", "Wieszcz", "M. konn.", "M. tar.", "Strażnik",
-		"Rycerz", "M. obl.", "Kasztel.", "M. kusz.", "Komtur"]
+		"Rycerz", "M. obl.", "Kasztel.", "M. kusz.", "Komtur", "M. łuku", "M. ognia", "Str. br.", "M. tarcz"]
 ## Specjalizacje rodzajów (Spec), pierwsza jest główna (tło portretu). Łowczy dostanie zwiad z bonusem (#768).
 const SPECS: Array[Array] = [[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.MORALE], [Spec.ATTACK],
 		[Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE],
-		[Spec.ATTACK]]
+		[Spec.ATTACK], [Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE]]
 const SPEC_NAMES: Array[String] = ["atak", "obrona", "zwiad", "morale"]
 ## Perk główny (poziom 1).
 const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrzydlenie 20% szybciej",
@@ -58,11 +59,18 @@ const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrz
 		"Szarża konnicy +15% obrażeń", "Taran +20% w bramy, Kot osłania o 20%",
 		"Baszta przy kopcu, kopiec +15%", "Ciężka piechota +10% życia",
 		"Artyleria +20% w umocnienia", "Umocnienia +10%, morale min. 50", "Kusznik +15% obrażeń",
-		"Ciężka piech. +10% życia, +10 morale"]
+		"Ciężka piech. +10% życia, +10 morale", "Łucznik i oszczepnik +15% obrażeń",
+		"Podpalacz +25% obrażeń w budynki", "Brama +25% wytrzymałości", "Tarczownik -20% od strzał"]
 ## Od której epoki generała da się zrekrutować (0 = I).
-const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2]
+const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0]
 ## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
-const SHOP: Array[bool] = [false, false, false, true, false, false, false, true, false, false, false, true]
+const SHOP: Array[bool] = [false, false, false, true, false, false, false, true, false, false, false, true, false, false,
+		false, false]
+## Unikalny generał (#826, ADR 0100, ADR 0115): nagroda główna top 4 Sezonu 2, zdobywa się go w drafcie na stałe. Działa jak
+## generał ze sklepu (bez rekrutacji w Dworze, rezerwa), ale nie da się go kupić. Serwer przepuszcza go tylko zdobytego
+## (`public.player_generals`); gra dopisuje zdobytych z odpowiedzi `rulers` (`add_unique`).
+const UNIQUE: Array[bool] = [false, false, false, false, false, false, false, false, false, false, false, false, true,
+		true, true, true]
 
 const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny", "Natchniony", "Mistrz pułapek"]
 const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał", "+10 morale za budynek/machinę",
@@ -126,12 +134,19 @@ const COMMANDER_MORALE := 10
 ## ×1,3 obrażeń pułapek obrońcy (Wilczy dół, Kolczatka, Kłody, Wrząca smoła i płonięcie po smole), tylko w obronie.
 const INSPIRED_MORALE := 10
 const TRAP_MASTER_PERCENT := 130
+## Unikalni generałowie (#826, ADR 0115, TYMCZASOWE): Łucznik, Łucznik refleksyjny i Oszczepnik ×1,15 obrażeń (jednostki
+## i budynki); Podpalacz ×1,25 obrażeń w budynki; komendant obrony Strażnik bramy: brama ×1,25 wytrzymałości;
+## Tarczownik dostaje od strzał ×0,8.
+const BOW_MASTER_PERCENT := 115
+const FIRE_LORD_PERCENT := 125
+const GATE_WARDEN_HP_PERCENT := 125
+const SHIELD_MASTER_ARROW_PERCENT := 80
 
 const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał już służy",
 		"Brakuje złota", "Nie ma takiego generała", "Najwyższy poziom w tej wersji",
 		"Za mało doświadczenia", "Perk dodatkowy od poziomu 3", "Perk już wybrany",
 		"Ten perk od późniejszej epoki", "Najpierw zbuduj Dwór", "Brakuje złota z PvP",
-		"Tego generała kupisz w Targu", "Tego generała nie ma w rezerwie"]
+		"Tego generała kupisz w Targu", "Tego generała nie ma w rezerwie", "Tego generała zdobywa się w drafcie"]
 
 
 ## Generał gracza: rodzaj, poziom 1..MAX_LEVEL, doświadczenie i perk dodatkowy (Perk.NONE do wyboru).
@@ -171,12 +186,23 @@ static func is_shop(kind: int) -> bool:
 	return kind >= 0 and kind < count() and SHOP[kind]
 
 
-## Rodzaje epoki `age` (KIND_AGE) w kolejności panelu (#598): najpierw zwykli, na końcu ze sklepu.
+## Czy generał `kind` jest unikalny (UNIQUE, nagroda top 4).
+static func is_unique(kind: int) -> bool:
+	return kind >= 0 and kind < count() and UNIQUE[kind]
+
+
+## Czy generał `kind` nie werbuje się w Dworze i po zdjęciu czeka w rezerwie: ze sklepu albo unikalny.
+static func is_kept(kind: int) -> bool:
+	return is_shop(kind) or is_unique(kind)
+
+
+## Rodzaje epoki `age` (KIND_AGE) w kolejności panelu (#598): najpierw zwykli, na końcu ze sklepu. Bez unikalnych
+## (mają w panelu własną zakładkę, `unique_owned`).
 static func kinds_in_age(age: int) -> Array[int]:
 	var out: Array[int] = []
 	for shop: bool in [false, true]:
 		for k in count():
-			if KIND_AGE[k] == age and SHOP[k] == shop:
+			if KIND_AGE[k] == age and SHOP[k] == shop and not UNIQUE[k]:
 				out.append(k)
 	return out
 
@@ -241,7 +267,7 @@ func has_general(kind: int) -> bool:
 	return get_general(kind) != null
 
 
-## Generał ze sklepu `kind` w rezerwie albo null.
+## Generał ze sklepu albo unikalny `kind` w rezerwie albo null.
 func reserved(kind: int) -> General:
 	for g in reserve:
 		if g.kind == kind:
@@ -254,11 +280,11 @@ func owns(kind: int) -> bool:
 	return has_general(kind) or reserved(kind) != null
 
 
-## Rodzaje do rekrutacji w Dworze w epoce `age`, których gracz jeszcze nie ma (bez generałów ze sklepu).
+## Rodzaje do rekrutacji w Dworze w epoce `age`, których gracz jeszcze nie ma (bez generałów ze sklepu i unikalnych).
 func recruitable(age: int) -> Array[int]:
 	var out: Array[int] = []
 	for k in count():
-		if KIND_AGE[k] <= age and not SHOP[k] and not has_general(k):
+		if KIND_AGE[k] <= age and not SHOP[k] and not UNIQUE[k] and not has_general(k):
 			out.append(k)
 	return out
 
@@ -286,6 +312,8 @@ func recruit_problem(kind: int, age: int, economy: Economy, has_manor: bool = tr
 		return Result.UNKNOWN
 	if SHOP[kind]:
 		return Result.SHOP_ONLY
+	if UNIQUE[kind]:
+		return Result.REWARD_ONLY
 	if not has_manor:
 		return Result.NO_MANOR
 	if has_general(kind):
@@ -313,6 +341,31 @@ func add_bought(kind: int) -> int:
 	return Result.OK
 
 
+## Unikalni generałowie, których gracz ma (na miejscu albo w rezerwie), w kolejności rodzajów.
+func unique_owned() -> Array[int]:
+	var out: Array[int] = []
+	for k in count():
+		if UNIQUE[k] and owns(k):
+			out.append(k)
+	return out
+
+
+## Unikalny generał zdobyty w drafcie (#826, odpowiedź `rulers`): dopisany od poziomu 1 bez opłaty, na wolne miejsce,
+## a przy pełnym składzie do rezerwy. Serwer przyjmuje go tylko zdobytego. Zwraca Result (TAKEN, gdy już jest).
+func add_unique(kind: int) -> int:
+	if not is_unique(kind):
+		return Result.UNKNOWN
+	if owns(kind):
+		return Result.TAKEN
+	var g := General.new()
+	g.kind = kind
+	if roster.size() >= MAX:
+		reserve.append(g)
+	else:
+		roster.append(g)
+	return Result.OK
+
+
 ## Czemu generała ze sklepu `kind` nie da się teraz kupić za `price_gold` (Result: TAKEN, FULL, NO_GOLD), albo OK.
 ## Rozstrzyga i tak serwer.
 func buy_problem(kind: int, price_gold: int, economy: Economy) -> int:
@@ -336,14 +389,14 @@ func recruit(kind: int, age: int, economy: Economy, has_manor: bool = true) -> i
 	return Result.OK
 
 
-## Zwolnienie generała `kind` z miejsca (#788): zwykły znika na dobre, kupiony w sklepie idzie do rezerwy.
+## Zwolnienie generała `kind` z miejsca (#788): zwykły znika na dobre, kupiony w sklepie i unikalny (#826) idą do rezerwy.
 ## Zdejmuje go z dowództwa ataku (komendanta obrony zdejmuje main.gd). Zwraca Result.
 func dismiss(kind: int) -> int:
 	var g := get_general(kind)
 	if g == null:
 		return Result.UNKNOWN
 	roster.erase(g)
-	if is_shop(kind):
+	if is_kept(kind):
 		reserve.append(g)
 	if attack_kind == kind:
 		attack_kind = -1
@@ -528,7 +581,7 @@ func load_data(d: Dictionary) -> int:
 	if raw_reserve is Array:
 		for e: Variant in raw_reserve as Array:
 			var g := general_from(e)
-			if g == null or not is_shop(g.kind) or owns(g.kind):
+			if g == null or not is_kept(g.kind) or owns(g.kind):
 				skipped += 1
 				continue
 			reserve.append(g)
