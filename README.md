@@ -1428,7 +1428,11 @@ migracja `season_standings` (tabela sezonu `admin_season_standings` liczona tymi
 wspólne `private.season_standing_rows`, na projekcie `castle_defender`) i Edge Function `admin_seasons` (wdrożona); strona „Sezony” idzie
 osobnym PR-em w `castle_defender_admin`, a wykluczenie z top 4 w #853. Nagrody w trakcie sezonu (#814) są w kodzie: skrzynka tygodnia za 5 zaliczonych wygranych PvP i złoto za pierwszy awans
 do ligi, pocztą od serwera, liczby w ustawieniach sezonu (pola w panelu osobnym PR-em w `castle_defender_admin`);
-migracja `season_rewards` jest na projekcie `castle_defender`. Nagrody końca sezonu (#815, #641, #816) i ekran „Nowy sezon” (#640) osobno.
+migracja `season_rewards` jest na projekcie `castle_defender`. Skrzynia na nowy sezon (#815) jest w kodzie: `season_tick` zapisuje graczowi `season_perks` (liga z ostatniego
+rozliczonego sezonu albo skrzynia powitalna, darmowy generał od Żelaznej, +1 miejsce w kolejce przez 14 dni od Stalowej)
+i wysyła 3 paczki w dniach 1–3 (400/400/400 i 30 zł, paczki 2 i 3 razy mnożnik ligi ×1,0–×2,0), liczby w ustawieniach
+sezonu; migracja `season_chest` jest na projekcie `castle_defender`. Użycie generała (#863) i miejsca w kolejce (#864)
+w grze, władcy (#816) i ekran „Nowy sezon” (#640) osobno.
 Trofeum sezonu na zamku (#822, ADR 0109) jest w kodzie: rozliczenie sezonu daje trofeum w kolorze ligi każdemu
 z minimum udziału, gra pobiera kolekcję z `player_rewards` i stawia trofeum z zakładki Trofea w panelu Buduj (bez
 kosztu i kolejki, jedno na sezon, rozbiórka zwraca je do kolekcji). W bitwie to pusta kratka. Serwer przyjmuje zamek
