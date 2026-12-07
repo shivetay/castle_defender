@@ -23,6 +23,8 @@ const PLAYERS_PATH := "/rest/v1/players"
 ## Reset zamku przy „Zacznij od nowa” (#560, ADR 0050): Edge Function usuwa zamek, a gra zakłada go od nowa.
 const RESET_PATH := "/functions/v1/castle_reset"
 const SELECT_OWN := "map_seed,save_version,revision,data"
+## Sezon zamku i początek łańcucha seedów po zerowaniu przez sezon (#813, ADR 0107), z własnego wiersza `players`.
+const SELECT_SEASON := "castle_season,season_seed"
 ## Odpowiedź na zapis zamku: nowa rewizja i łup PvP, który serwer scalił z zapasami (#274).
 ## Najwięcej wpisów rozliczenia strat w jednej odpowiedzi (#427): kilka ataków po 8 oddziałów.
 const MAX_ARMY_APPLIED := 64
@@ -63,10 +65,17 @@ class SyncState:
 	var restore_pending := false
 	## Ostatni nick wysłany do `players.nickname` (żeby nie wysyłać go przy każdym zapisie).
 	var nickname := ""
+	## Sezon, z którego jest zamek na telefonie (#813); -1: nieznany (zamek sprzed sezonów albo przed pierwszym
+	## założeniem zamku na tym telefonie).
+	var season := -1
 
 	func to_dict() -> Dictionary:
 		return {"player_id": player_id, "revision": revision, "force_push": force_push,
-				"restore_pending": restore_pending, "nickname": nickname}
+				"restore_pending": restore_pending, "nickname": nickname, "season": season}
+
+	## Sezon zamku na telefonie dla konta `user_id`; stan innego konta liczy się jak brak stanu.
+	func season_for(user_id: String) -> int:
+		return season if player_id == user_id else -1
 
 	## Czy na konto `user_id` czeka nieskończone przywrócenie zamku.
 	func restore_pending_for(user_id: String) -> bool:
@@ -83,6 +92,7 @@ class SyncState:
 		s.force_push = bool(d.get("force_push", false))
 		s.restore_pending = bool(d.get("restore_pending", false))
 		s.nickname = str(d.get("nickname", ""))
+		s.season = maxi(-1, int(d.get("season", -1)))
 		return s
 
 	func save(path: String = PATH) -> Error:
@@ -115,6 +125,33 @@ static func update_body(save_version: int, data: Dictionary) -> Dictionary:
 ## Ścieżka REST do własnego wiersza zamku (filtr po `player_id`).
 static func own_path(player_id: String) -> String:
 	return "%s?player_id=eq.%s" % [CASTLES_PATH, player_id]
+
+
+## Odczyt sezonu zamku z własnego wiersza `players` (#813), gdy serwer nie ma zamku.
+static func season_path(player_id: String) -> String:
+	return "%s?id=eq.%s&select=%s" % [PLAYERS_PATH, player_id, SELECT_SEASON]
+
+
+## Liczba z pola wiersza albo 0, gdy pola nie ma albo jest null.
+static func row_int(row: Dictionary, key: String) -> int:
+	var value: Variant = row.get(key)
+	return int(value) if value is int or value is float else 0
+
+
+## Sezon zamku z wiersza `players` (0: zamek sprzed sezonów).
+static func castle_season(row: Dictionary) -> int:
+	return maxi(0, row_int(row, "castle_season"))
+
+
+## Zerowanie przez sezon (#813, ADR 0107): `[numer sezonu, początek łańcucha seedów]`, gdy serwer wyzerował zamek
+## w sezonie innym niż ten, z którego jest zamek na telefonie (`local_season`); pusta tablica, gdy nie.
+## Nowy zamek dostaje seed z `WorldSeed.first_playable(początek)`, a serwer przyjmie tylko seed z tego łańcucha.
+static func season_reset(row: Dictionary, local_season: int) -> PackedInt64Array:
+	var season := castle_season(row)
+	var first := row_int(row, "season_seed")
+	if season <= 0 or not is_valid_map_seed(first) or season == local_season:
+		return PackedInt64Array()
+	return PackedInt64Array([season, first])
 
 
 ## Odczyt własnego zamku: seed, wersja formatu, rewizja i dane (do przywrócenia).

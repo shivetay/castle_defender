@@ -105,6 +105,8 @@ func test_reset_ok_next_start_inserts_fresh_castle() -> bool:
 	_sync(next)
 	assert_eq(_last_call(next), SupabaseClient.CastleCall.GET, "najpierw odczyt zamku")
 	_reply(next, 200, [])
+	assert_eq(_last_call(next), SupabaseClient.CastleCall.SEASON, "potem sezon zamku (#813)")
+	_reply(next, 200, [{"castle_season": null, "season_seed": null}])
 	assert_eq(_last_call(next), SupabaseClient.CastleCall.INSERT, "świeży zamek przez INSERT")
 	var body: Dictionary = next.sent_requests[next.sent_requests.size() - 1]["body"]
 	assert_eq(int(body["map_seed"]), SEED, "ten sam seed terenu")

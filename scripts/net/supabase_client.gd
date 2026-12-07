@@ -108,6 +108,9 @@ signal tax_claimed(claim: Dictionary, error: String)
 signal account_lost
 ## Odpowiedź serwera na reset zamku (#560, Edge Function `castle_reset`): pusty `error` to sukces.
 signal castle_reset_done(error: String)
+## Start sezonu wyzerował zamek na serwerze (#813, ADR 0107): synchronizacja stoi, dopóki gracz nie przyjmie nowego
+## sezonu (`accept_season`). Nowy zamek dostaje seed z `WorldSeed.first_playable(first_seed)`.
+signal season_reset(season: int, first_seed: int)
 ## Odpowiedź na zgłoszenie błędu (#452): wynik BugReport.Result.
 signal bug_report_sent(result: int)
 
@@ -116,7 +119,7 @@ enum State { DISABLED, CONNECTING, ONLINE, OFFLINE }
 enum Outcome { OK, REJECTED, NETWORK }
 enum Call { NONE, SIGNUP, REFRESH }
 ## Kroki synchronizacji zamku (#23): odczyt, założenie, zapis z rewizją, obrona i nick.
-enum CastleCall { NONE, GET, INSERT, PUSH, DEFENSE_PATCH, DEFENSE_INSERT, NICKNAME }
+enum CastleCall { NONE, GET, INSERT, PUSH, DEFENSE_PATCH, DEFENSE_INSERT, NICKNAME, SEASON }
 ## Żądanie ataku na gracza w toku (#240).
 enum AttackCall { NONE, START, FINISH, LAUNCH, REPLAY, WAVE_START, WAVE_FINISH }
 ## Żądanie zwiadu w toku (#28).
@@ -275,6 +278,8 @@ var _defense_dirty := false
 var _pull_revision := -1
 ## Konto, dla którego w tej sesji odczytano zamek z serwera (pusty: trzeba odczytać).
 var _checked_user := ""
+## Konto, dla którego w tej sesji serwer potwierdził, że brak zamku nie jest zerowaniem przez sezon (#813).
+var _season_user := ""
 ## Rewizja na serwerze, od której idzie następny zapis.
 var _base_revision := -1
 ## Odliczanie do następnego zapisu (s).
@@ -497,6 +502,7 @@ func accept_google_account() -> bool:
 	sync_state.revision = -1
 	sync_state.force_push = false
 	sync_state.restore_pending = true
+	sync_state.season = -1
 	sync_state.save(sync_path)
 	_checked_user = ""
 	_base_revision = -1
@@ -1491,8 +1497,10 @@ func handle_reset(result: int, code: int, body: String) -> void:
 	_reset_pending = false
 	var error := edge_error(result, code, body)
 	if error.is_empty():
+		var season := sync_state.season_for(user_id())
 		sync_state = CastleSync.SyncState.new()
 		sync_state.player_id = user_id()
+		sync_state.season = season
 		sync_state.save(sync_path)
 		_castle_dirty = false
 		_defense_dirty = false
@@ -1762,6 +1770,8 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 				_castle_send_nickname()
 		CastleCall.DEFENSE_INSERT:
 			_castle_send_nickname()
+		CastleCall.SEASON:
+			_castle_on_season(CastleSync.first_row(rows))
 		CastleCall.NICKNAME:
 			sync_state.nickname = _sent_nickname
 			sync_state.save(sync_path)
@@ -1810,10 +1820,11 @@ func _castle_on_get(row: Dictionary) -> bool:
 		action = CastleSync.Action.PULL
 	match action:
 		CastleSync.Action.INSERT:
-			_castle_dirty = false
-			_capture_sent()
-			_castle_send(CastleCall.INSERT, HTTPClient.METHOD_POST, CastleSync.insert_path(),
-					CastleSync.insert_body(uid, _castle_map_seed, _sent_save_version, _sent_data), true)
+			if _season_user != uid:
+				# brak zamku na serwerze może być zerowaniem przez sezon (#813): najpierw sezon zamku
+				_castle_send(CastleCall.SEASON, HTTPClient.METHOD_GET, CastleSync.season_path(uid), {}, false)
+				return false
+			_castle_insert()
 		CastleSync.Action.PUSH:
 			_base_revision = int(row.get("revision", 0))
 			_push_wait = 0.0
@@ -1828,6 +1839,7 @@ func _castle_on_get(row: Dictionary) -> bool:
 			if sync_state.player_id != uid:
 				sync_state.player_id = uid
 				sync_state.revision = -1
+				sync_state.season = -1
 			sync_state.restore_pending = true
 			sync_state.save(sync_path)
 			var id := CastleSync.identity_from_row(row)
@@ -1838,6 +1850,47 @@ func _castle_on_get(row: Dictionary) -> bool:
 			_checked_user = ""
 			_castle_dirty = false
 	return false
+
+
+func _castle_insert() -> void:
+	_castle_dirty = false
+	_capture_sent()
+	_castle_send(CastleCall.INSERT, HTTPClient.METHOD_POST, CastleSync.insert_path(),
+			CastleSync.insert_body(user_id(), _castle_map_seed, _sent_save_version, _sent_data), true)
+
+
+## Sezon zamku z serwera (#813), gdy serwer nie ma zamku: po zerowaniu przez nowy sezon synchronizacja stoi
+## do `accept_season`, a inaczej telefon zapamiętuje sezon i zakłada zamek.
+func _castle_on_season(row: Dictionary) -> void:
+	var uid := user_id()
+	var reset := CastleSync.season_reset(row, sync_state.season_for(uid))
+	if not reset.is_empty():
+		_castle_hold = true
+		_castle_dirty = false
+		_defense_dirty = false
+		season_reset.emit(int(reset[0]), int(reset[1]))
+		return
+	_season_user = uid
+	var season := CastleSync.castle_season(row)
+	if season > 0 and season != sync_state.season_for(uid):
+		_note_season(season)
+	_castle_insert()
+
+
+## Gracz przyjął nowy sezon (#813): zamek na telefonie jest już z sezonu `season`, więc po przeładowaniu sceny
+## świeży zamek idzie przez INSERT zamiast znowu zgłaszać zerowanie.
+func accept_season(season: int) -> void:
+	_note_season(season)
+
+
+func _note_season(season: int) -> void:
+	var uid := user_id()
+	if sync_state.player_id != uid:
+		sync_state.player_id = uid
+		sync_state.revision = -1
+		sync_state.restore_pending = false
+	sync_state.season = season
+	sync_state.save(sync_path)
 
 
 func _castle_push() -> void:
@@ -1863,6 +1916,8 @@ func _defense_push() -> void:
 ## Zamek na serwerze ma rewizję `revision` i jest zgodny z telefonem.
 func _castle_saved(revision: int) -> void:
 	_base_revision = revision
+	if sync_state.player_id != user_id():
+		sync_state.season = -1
 	sync_state.player_id = user_id()
 	sync_state.revision = revision
 	sync_state.force_push = false
@@ -1930,9 +1985,9 @@ func _castle_failed(call: int, code: int) -> void:
 		# zamek już jest (`23505`, np. założony z innego telefonu): czytamy go i decydujemy od nowa
 		_castle_conflict()
 		return
-	if call == CastleCall.GET or call == CastleCall.INSERT or call == CastleCall.PUSH:
+	if call == CastleCall.GET or call == CastleCall.SEASON or call == CastleCall.INSERT or call == CastleCall.PUSH:
 		_castle_dirty = true
-	if call == CastleCall.GET or call == CastleCall.INSERT:
+	if call == CastleCall.GET or call == CastleCall.SEASON or call == CastleCall.INSERT:
 		_checked_user = ""
 	if call == CastleCall.DEFENSE_PATCH or call == CastleCall.DEFENSE_INSERT or call == CastleCall.NICKNAME:
 		# zamek już jest na serwerze, a start_attack kopiuje obronę z defense_layouts: ponowić obronę
