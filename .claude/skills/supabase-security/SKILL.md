@@ -45,12 +45,18 @@ i `supabase:supabase-postgres-best-practices`, jeśli są dostępne.
 10. **Wgrywanie na projekt w chmurze wyłącznie za zgodą właścicielki**, za każdym razem, z nazwą
     projektu. Po wgraniu: `get_advisors` (security i performance) i testy RLS na projekcie
     w transakcji, która się cofa.
+11. **Wersja migracji na projekcie = numer z nazwy pliku w repo.** Workflow „Wdrożenie funkcji Edge”
+    porównuje numery i nie wdroży funkcji, gdy któregoś z repo brakuje na projekcie. `apply_migration`
+    z MCP zapisuje własny znacznik czasu, więc zaraz po nim, w tej samej sesji, ustaw wersję z pliku:
+    `update supabase_migrations.schema_migrations set version = '<wersja z pliku>' where version = '<nadana>' and name = '<nazwa>';`
+    i sprawdź `list_migrations`. Nie zmieniaj nazwy pliku na numer z projektu. Nie uruchamiaj
+    `supabase db push`, gdy migracja jest już na projekcie pod innym numerem, bo wgrasz ją drugi raz;
+    najpierw popraw numer w historii.
 
 ## Każda zmiana schematu
 
-1. Nowa migracja w `supabase/migrations/` (nazwa z `supabase migration new` albo wersja z historii
-   projektu, gdy migrację wgrano przez MCP). Nigdy nie edytuj migracji już wgranej na projekt;
-   zmiana to nowa migracja.
+1. Nowa migracja w `supabase/migrations/` (nazwa z `supabase migration new`). Nigdy nie edytuj
+   migracji już wgranej na projekt; zmiana to nowa migracja.
 2. W tej samej migracji: tabela, `enable row level security`, `revoke`, `grant`, polityki.
 3. Testy w `supabase/tests/database/*.sql` (pgTAP). Dla każdej tabeli co najmniej:
    - właściciel czyta i zapisuje swoje,
