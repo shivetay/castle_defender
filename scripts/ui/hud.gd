@@ -68,8 +68,10 @@ signal tax_pressed
 signal help_pressed
 ## Statystyki z karty Dworu (#564): panel gospodarki, zbrojowni i wojska.
 signal stats_pressed
+## Kwatera weteranów z karty Donżonu (#817, ADR 0113): ekran Wojsko na jednostce dziedzictwa.
+signal veterans_pressed
 
-enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP }
+enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
 enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, RESOURCE = 50, CARD = 100 }
 
@@ -96,6 +98,10 @@ const CARD_LABELS: Array[String] = ["Ulepsz", "Rozbierz", "Zamknij"]
 ## „?” w prawym górnym rogu karty budynku wojskowego (#770): kwadrat 12×12 (minimum celu z CLAUDE.md).
 const HELP_LABEL := "?"
 const HELP_SIZE := 12
+## Kwatera weteranów (#817, ADR 0113): przycisk pod opisem karty Donżonu u gracza z odblokowaną jednostką
+## dziedzictwa, wyśrodkowany, na VETERANS_LINES linii opisu (wysokość jak BUTTON_SIZE).
+const VETERANS_LABEL := "Kwatera weteranów"
+const VETERANS_LINES := 2
 ## Karta Strażnicy (#177): z niej rusza się na fale samouczka (Oblężenie) i na zamki botów (Wyprawa),
 ## a Ranking pokazuje tabelę PvP (#27). Strażnica ma jeden poziom i nie da się jej rozebrać, więc nie
 ## ma Ulepsz ani Rozbierz.
@@ -195,6 +201,8 @@ var card_pve := false
 var card_seal := false
 ## Karta donżonu (#232): sam Zamknij, bo donżonu nie można ulepszyć ani rozebrać.
 var card_plain := false
+## Przycisk Kwatery weteranów pod opisem karty Donżonu (#817): tylko z odblokowaną jednostką dziedzictwa.
+var card_veterans := false
 ## Przycisk Sprawdź niedostępny (trwa odliczanie).
 var card_check_disabled := false
 ## Przycisk Domknij niedostępny (brak wykrytych luk).
@@ -439,6 +447,8 @@ static func card_label(button: int) -> String:
 			return SEAL_LABEL
 		CardButton.STATS:
 			return STATS_LABEL
+		CardButton.VETERANS:
+			return VETERANS_LABEL
 	return CARD_LABELS[2]
 
 
@@ -572,6 +582,14 @@ static func card_help_rect(panel: Rect2) -> Rect2:
 	return Rect2(panel.end.x - PixelUi.PANEL_BORDER - HELP_SIZE, panel.position.y + 2, HELP_SIZE, HELP_SIZE)
 
 
+## Kwatera weteranów (#817) na karcie Donżonu: wyśrodkowana jak karta, na ostatnich VETERANS_LINES liniach opisu,
+## 5 px nad rzędem przycisków (row_y), tam gdzie card_panel kończy opis.
+static func card_veterans_rect(view: Vector2) -> Rect2:
+	var w := float(PixelFont.text_width(VETERANS_LABEL) + 12)
+	var h := float(VETERANS_LINES * PixelFont.LINE)
+	return Rect2(floorf((view.x - w) / 2.0), row_y(view) - 5 - h, w, h)
+
+
 ## Szerokość tekstu karty (opis, „Daje:”) przy jej przyciskach.
 static func card_text_width(rects: Array[Rect2]) -> int:
 	return int(maxf(rects[-1].end.x - rects[0].position.x + 8, CARD_MIN_W)) - 8
@@ -582,6 +600,8 @@ func card_panel_now(view: Vector2) -> Rect2:
 	var width := card_text_width(card_rects(view, card_pve, card_seal, card_plain,
 			card_generals, card_no_demolish))
 	var count := card_output_rows(card_output, width).size() + card_lines(card_info, card_needs, width).size()
+	if card_veterans:
+		count += VETERANS_LINES
 	return card_panel(view, count, card_pve, card_seal, card_plain, card_generals,
 			card_no_demolish)
 
@@ -899,6 +919,8 @@ func _target_at(p: Vector2) -> int:
 	var view := get_viewport_rect().size
 	if card_help and is_card_open() and not battle and card_help_rect(card_panel_now(view)).has_point(p):
 		return Target.CARD + CardButton.HELP
+	if card_veterans and is_card_open() and not battle and card_veterans_rect(view).has_point(p):
+		return Target.CARD + CardButton.VETERANS
 	return target_at(p, view, content_left, content_right, building, is_card_open(), battle, card_pve,
 			card_seal, card_plain, shows_segment(), shows_age_switch(), skip_shown, card_generals,
 			card_no_demolish, shows_battle_portrait())
@@ -1032,6 +1054,8 @@ func _activate(t: int) -> void:
 				stats_pressed.emit()
 			CardButton.HELP:
 				help_pressed.emit()
+			CardButton.VETERANS:
+				veterans_pressed.emit()
 			CardButton.CHECK:
 				if not card_check_disabled:
 					check_pressed.emit()

@@ -143,6 +143,9 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 			PixelFont.draw_text(hud, at, lines[i], Palette.VALID if hud.card_needs_ok else Palette.ACCENT)
 		else:
 			Hud.draw_highlighted(hud, at, lines[i], Palette.WOOD[3], hud.card_info_missing, Palette.ACCENT)
+	if hud.card_veterans:
+		PixelUi.framed_button(hud, Hud.card_veterans_rect(view), Hud.VETERANS_LABEL, hud.age,
+				pressed == Hud.Target.CARD + Hud.CardButton.VETERANS, false)
 	# przyciski z napisem, potem ikony (#770), a wciśnięta ikona na końcu: jej dymek z nazwą zachodzi na sąsiadów
 	var icons: Array[int] = []
 	for i in rects.size():

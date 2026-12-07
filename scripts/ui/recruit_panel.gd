@@ -127,6 +127,20 @@ func open() -> void:
 	select(selected)
 
 
+## Otwiera ekran na zakładce epoki jednostki `unit` z nią zaznaczoną (Kwatera weteranów z karty Donżonu, #817).
+## Jednostka spoza listy (np. z późniejszej epoki, -1) zostawia zakładkę bieżącej epoki i jej pierwszą jednostkę.
+func open_unit(unit: int) -> void:
+	open()
+	if unit < 0 or UnitTypes.age(unit) >= era_count(age):
+		return
+	era_tab = UnitTypes.age(unit)
+	var list := units()
+	if list.has(unit):
+		select(unit)
+	elif not list.is_empty():
+		select(list[0])
+
+
 ## Wybiera jednostkę i domyślny oddział: pierwszy jej oddział z wolnym miejscem albo nowy.
 func select(unit: int) -> void:
 	selected = unit
