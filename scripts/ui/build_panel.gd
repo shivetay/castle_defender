@@ -104,6 +104,8 @@ var research: Research
 var economy: Economy
 ## Perk władcy (#32): Budowniczy skraca czas budowy w opisie tak jak w kolejce.
 var ruler_perk: int = RulerPerks.Perk.NONE
+## Władca sezonowy zamku (#872): Komes wydłuża budowę gospodarki, więc czas w opisie bierze go pod uwagę.
+var ruler := ""
 ## Epoka zamku: linia „Do:” wytwórcy pokazuje jednostki tej i wcześniejszych epok (#503), a kafelki
 ## i podzakładki tylko budynki do tej epoki (#562).
 var age := 0
@@ -476,7 +478,7 @@ static func shows_count(kind: int) -> bool:
 ## z wybranej epoki (#664); nazwa, koszt i czas (suma poziomów od startu rodzaju) idą za nim. 0: start rodzaju.
 ## `built`: liczba już zbudowanych na początku opisu (#672, „Zbudowane: N”); −1 bez licznika.
 static func detail_lines(kind: int, r: Research, e: Economy, width: int,
-		perk: int = RulerPerks.Perk.NONE, current_age: int = 0, level: int = 0, built: int = -1) -> Array:
+		perk: int = RulerPerks.Perk.NONE, current_age: int = 0, level: int = 0, built: int = -1, ruler: String = "") -> Array:
 	var out: Array = []
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var size := BuildingTypes.size_of(kind)
@@ -486,7 +488,7 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 	var cost := BuildConfig.new_cost(kind, lv)
 	var missing := Hud.missing_tokens(cost, e.amounts) if e != null else PackedStringArray()
 	var cost_line := "Koszt: %s, %s" % [Hud.cost_text(cost), Hud.time_text(
-			RulerPerks.build_time_ms(BuildConfig.new_time_ms(kind, lv), perk))]
+			BuildQueue.time_ms(BuildConfig.new_time_ms(kind, lv), kind, perk, ruler))]
 	for l in PixelFont.wrap(cost_line, width, 2):
 		# brakujące surowce na czerwono (4. pole: fragmenty do wyróżnienia)
 		out.append([l, Palette.INK, "", missing])
@@ -637,7 +639,7 @@ func _draw() -> void:
 	var x := content_left + TEXT_IN
 	var lines := detail_lines(selected, research, economy, int(content_right - content_left) - 2 * TEXT_IN, ruler_perk, age,
 			BuildConfig.age_start_level(selected, build_age),
-			built_count(built_kinds, selected) if shows_count(selected) else -1)
+			built_count(built_kinds, selected) if shows_count(selected) else -1, ruler)
 	var y := box.position.y + BODY_Y
 	for i in lines.size():
 		var l: Array = lines[i]

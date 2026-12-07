@@ -68,6 +68,9 @@ var orders: Array[Order] = []
 var last_building := 0
 var last_squad := 0
 var _next_squad := 1
+## Władca sezonowy gracza (#872, Rulers.innate_id): Wojewoda skraca szkolenie i podnosi utrzymanie armii. Ustawia go
+## main z profilu; nie trafia do zapisu.
+var ruler := ""
 
 
 ## Zakłada oddział z `count` wyszkolonymi jednostkami i zwraca jego id.
@@ -350,7 +353,7 @@ func upkeep_used() -> int:
 		n += s.count * UnitTypes.upkeep(s.unit)
 	for o in orders:
 		n += UnitTypes.upkeep(o.unit)
-	return n
+	return Rulers.upkeep(n, ruler)
 
 
 ## Ile żywności na godzinę zjada wyszkolona armia (#214). Szkoleni jeszcze nie jedzą, ale liczą
@@ -359,7 +362,7 @@ func army_upkeep() -> int:
 	var n := 0
 	for s in squads:
 		n += s.count * UnitTypes.upkeep(s.unit)
-	return n
+	return Rulers.upkeep(n, ruler)
 
 
 ## Dezercja z głodu (#214): za każde pełne RecruitmentConfig.DESERT_MS na zerze żywności
@@ -412,7 +415,7 @@ static func fit_attack(army: Array, grid: BuildGrid, research: Research) -> Arra
 		var e := entry as Array
 		units += int(e[1])
 		upkeep += int(e[1]) * UnitTypes.upkeep(int(e[0]))
-		if units > slots or upkeep > food:
+		if units > slots or Rulers.upkeep(upkeep, grid.ruler) > food:
 			break
 		out.append(e)
 	return out
@@ -507,7 +510,7 @@ func start(unit: int, building_id: int, squad_id: int, grid: BuildGrid, economy:
 	o.unit = unit
 	o.building_id = building_id
 	o.squad_id = squad_id
-	o.duration_ms = RecruitmentConfig.train_ms(unit, level)
+	o.duration_ms = Rulers.train_ms(RecruitmentConfig.train_ms(unit, level), ruler)
 	o.start_ms = now_ms if queue_of(building_id).is_empty() else -1
 	orders.append(o)
 	last_building = building_id

@@ -108,7 +108,7 @@ static func _sim_version_mismatch(job: Dictionary, project: int) -> Dictionary:
 
 
 ## Kształt jak `attack_replay`: id (albo attack_id), seedy, castle, defense, army, plan, techs,
-## general, ruler_perk, doctrine (#107). Claimed result/loot/finished_at zawsze zastępowane placeholderami.
+## general, ruler_perk, doctrine (#107), attacker_ruler i defender_ruler (#872). Claimed result/loot/finished_at zawsze zastępowane placeholderami.
 static func _normalize(job: Dictionary) -> Dictionary:
 	var out := job.duplicate(true)
 	var id: Variant = out.get("id")

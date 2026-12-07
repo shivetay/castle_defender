@@ -116,7 +116,7 @@ func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_
 		for res in cost.size():
 			economy.add(res, cost[res])
 		return Result.NO_PLACE
-	_append(placed_id, kind, level, cost, now_ms, grid.ruler_perk, true)
+	_append(placed_id, kind, level, cost, now_ms, grid, true)
 	return Result.OK
 
 
@@ -197,7 +197,7 @@ func _order_segment(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, l
 		ids.append(id)
 	grid.link_segment(ids)
 	placed_id = ids[0]
-	_append(placed_id, kind, level, cost, now_ms, grid.ruler_perk, true)
+	_append(placed_id, kind, level, cost, now_ms, grid, true)
 	var o: Order = orders.back()
 	o.extra_ids.assign(ids.slice(1))
 	o.duration_ms *= ids.size()
@@ -236,7 +236,7 @@ func order_upgrade(grid: BuildGrid, economy: Economy, building_id: int, now_ms: 
 	var cost := BuildConfig.segment_cost(kind, level, ids.size())
 	if not economy.spend(cost):
 		return Result.NO_RESOURCES
-	_append(building_id, kind, level, cost, now_ms, grid.ruler_perk)
+	_append(building_id, kind, level, cost, now_ms, grid)
 	if ids.size() > 1:
 		var o: Order = orders.back()
 		o.extra_ids.assign(ids.slice(1))
@@ -256,8 +256,14 @@ static func missing_techs(kind: int, level: int, research: Research) -> Array[St
 ## Czas zlecenia z BuildConfig.time_ms, a dla nowego budynku (`fresh`) suma poziomów od startu rodzaju
 ## (BuildConfig.new_time_ms, #664); perk władcy Budowniczy (#32) skraca cały czas o 10% w chwili zlecenia,
 ## więc zmiana perka nie przelicza budów, które już czekają w kolejce.
-func _append(building_id: int, kind: int, level: int, cost: Array[int], now_ms: int,
-		perk: int = RulerPerks.Perk.NONE, fresh: bool = false) -> void:
+## Czas budowy `base_ms` rodzaju `kind` z perkiem władcy `perk` (Budowniczy -10%, #32) i władcą `ruler` (Komes: Gospodarka
+## +10%, #872), w dół do pełnych ms. Ten sam czas pokazują karty i panel budowy.
+static func time_ms(base_ms: int, kind: int, perk: int = RulerPerks.Perk.NONE, ruler: String = "") -> int:
+	return Rulers.build_ms(RulerPerks.build_time_ms(base_ms, perk), kind, ruler)
+
+
+func _append(building_id: int, kind: int, level: int, cost: Array[int], now_ms: int, grid: BuildGrid,
+		fresh: bool = false) -> void:
 	var o := Order.new()
 	o.building_id = building_id
 	o.kind = kind
@@ -265,7 +271,7 @@ func _append(building_id: int, kind: int, level: int, cost: Array[int], now_ms: 
 	o.cost = cost
 	o.new_building = fresh
 	var base := BuildConfig.new_time_ms(kind, level) if fresh else BuildConfig.time_ms(kind, level)
-	o.duration_ms = RulerPerks.build_time_ms(base, perk)
+	o.duration_ms = time_ms(base, kind, grid.ruler_perk, grid.ruler)
 	if orders.is_empty():
 		o.start_ms = now_ms
 	orders.append(o)

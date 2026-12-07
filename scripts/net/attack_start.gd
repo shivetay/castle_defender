@@ -91,6 +91,7 @@ static func parse_response(data: Variant) -> Dictionary:
 				out["general"] = d.get("general")
 				out["ruler_perk"] = d.get("ruler_perk")
 				out["doctrine"] = d.get("doctrine")  # doktryna zamku atakującego (#107)
+				out["attacker_ruler"] = d.get("attacker_ruler")  # władca sezonowy (#872; surowy, sprawdza Rulers.innate_id)
 				out["side"] = d.get("side")  # strona startu (#601; surowa, sprawdza AttackPlan.from_server)
 				# #427: straty armii odejmie serwer (bez pola: starszy serwer, telefon odejmuje sam)
 				out["server_losses"] = d.get("server_losses") == true

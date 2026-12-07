@@ -45,6 +45,9 @@ var defender_generals: Generals
 ## Perk władcy atakującego z serwera (#32; z zamku atakującego na serwerze przy zatwierdzeniu planu):
 ## Zdobywca wzmacnia bitwę, Łupieżca podnosi łup. Perk obrońcy siedzi w kopii jego zamku (grid.ruler_perk).
 var attacker_ruler_perk: int = RulerPerks.Perk.NONE
+## Władca sezonowy atakującego z serwera (#872; zapisany w ataku przy starcie): Wódz daje morale na start i obcina łup.
+## Władcę obrońcy serwer podaje osobno (`defender_ruler`), a apply_launch wpisuje go do kopii zamku (grid.ruler).
+var attacker_ruler := ""
 ## Doktryna zamku atakującego z serwera (#107; z zamku atakującego na serwerze przy zatwierdzeniu planu):
 ## Rycerska wzmacnia konnicę, Kupiecka podnosi łup. Doktryna obrońcy siedzi w kopii jego zamku (grid.doctrine).
 var attacker_doctrine: int = CastleDoctrine.Doctrine.NONE
@@ -164,12 +167,14 @@ func apply_launch(launch: Dictionary) -> bool:
 	var state := SaveGame.from_dict(save, READ_MS)
 	if state == null or state.grid.keep_id() == 0:
 		return false
+	state.grid.ruler = Rulers.innate_id(launch.get("defender_ruler"))
 	defense = state.defense
 	research = state.research
 	plan = server_plan
 	attacker_research = AttackLaunch.research_of(techs)
 	attacker_general = Generals.general_from(launch.get("general"))
 	attacker_ruler_perk = ruler_perk_from(launch.get("ruler_perk"))
+	attacker_ruler = Rulers.innate_id(launch.get("attacker_ruler"))
 	attacker_doctrine = doctrine_from(launch.get("doctrine"))
 	server_losses = launch.get("server_losses") == true
 	defender_generals = state.generals
@@ -224,6 +229,7 @@ func create_battle() -> Battle:
 	b.set_general(Battle.Side.ATTACKER, attacker_general)
 	b.set_general(Battle.Side.DEFENDER, defense.commander_general(defender_generals))
 	b.set_ruler_perk(Battle.Side.ATTACKER, attacker_ruler_perk)
+	b.set_ruler(Battle.Side.ATTACKER, attacker_ruler)
 	b.set_doctrine(Battle.Side.ATTACKER, attacker_doctrine)
 	if waves.x > 0:
 		b.set_waves(waves.x, waves.y)  # rezerwy (#691); fale sprawdził już waves_from
@@ -247,7 +253,7 @@ static func doctrine_from(v: Variant) -> int:
 ## Wynik skończonej bitwy z łupem z kopii zapasów, przyciętym do capacity ocalałych (jak `end_attack`).
 func result_of(b: Battle) -> BattleResult:
 	var r := BattleResult.of(b)
-	r.compute_player_loot(stash, attacker_ruler_perk, attacker_doctrine)
+	r.compute_player_loot(stash, attacker_ruler_perk, attacker_doctrine, attacker_ruler)
 	r.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)))  # rezerwy spoza bitwy nie (#691)
 	return r
 
