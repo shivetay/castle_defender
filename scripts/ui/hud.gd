@@ -98,10 +98,9 @@ const CARD_LABELS: Array[String] = ["Ulepsz", "Rozbierz", "Zamknij"]
 ## „?” w prawym górnym rogu karty budynku wojskowego (#770): kwadrat 12×12 (minimum celu z CLAUDE.md).
 const HELP_LABEL := "?"
 const HELP_SIZE := 12
-## Kwatera weteranów (#817, ADR 0113): przycisk pod opisem karty Donżonu u gracza z odblokowaną jednostką
-## dziedzictwa, wyśrodkowany, na VETERANS_LINES linii opisu (wysokość jak BUTTON_SIZE).
+## Kwatera weteranów (#817, ADR 0113): przycisk w rzędzie karty Donżonu, zaraz przed X, u gracza z odblokowaną
+## jednostką dziedzictwa (wysokość jak BUTTON_SIZE, szerokość z napisu).
 const VETERANS_LABEL := "Kwatera weteranów"
-const VETERANS_LINES := 2
 ## Karta Strażnicy (#177): z niej rusza się na fale samouczka (Oblężenie) i na zamki botów (Wyprawa),
 ## a Ranking pokazuje tabelę PvP (#27). Strażnica ma jeden poziom i nie da się jej rozebrać, więc nie
 ## ma Ulepsz ani Rozbierz.
@@ -582,12 +581,11 @@ static func card_help_rect(panel: Rect2) -> Rect2:
 	return Rect2(panel.end.x - PixelUi.PANEL_BORDER - HELP_SIZE, panel.position.y + 2, HELP_SIZE, HELP_SIZE)
 
 
-## Kwatera weteranów (#817) na karcie Donżonu: wyśrodkowana jak karta, na ostatnich VETERANS_LINES liniach opisu,
-## 5 px nad rzędem przycisków (row_y), tam gdzie card_panel kończy opis.
+## Kwatera weteranów (#817) na karcie Donżonu (sam X, CardButton.CLOSE): w rzędzie przycisków zaraz przed X.
 static func card_veterans_rect(view: Vector2) -> Rect2:
-	var w := float(PixelFont.text_width(VETERANS_LABEL) + 12)
-	var h := float(VETERANS_LINES * PixelFont.LINE)
-	return Rect2(floorf((view.x - w) / 2.0), row_y(view) - 5 - h, w, h)
+	var close := card_rects(view, false, false, true)[0]
+	var w := float(PixelFont.text_width(VETERANS_LABEL) + 8)
+	return Rect2(close.position.x - BUTTON_GAP - w, close.position.y, w, close.size.y)
 
 
 ## Szerokość tekstu karty (opis, „Daje:”) przy jej przyciskach.
@@ -600,10 +598,16 @@ func card_panel_now(view: Vector2) -> Rect2:
 	var width := card_text_width(card_rects(view, card_pve, card_seal, card_plain,
 			card_generals, card_no_demolish))
 	var count := card_output_rows(card_output, width).size() + card_lines(card_info, card_needs, width).size()
-	if card_veterans:
-		count += VETERANS_LINES
-	return card_panel(view, count, card_pve, card_seal, card_plain, card_generals,
+	var panel := card_panel(view, count, card_pve, card_seal, card_plain, card_generals,
 			card_no_demolish)
+	return card_panel_around(panel, card_veterans_rect(view)) if card_veterans else panel
+
+
+## Tło karty `panel` poszerzone po równo w obie strony tak, by zmieściło `extra` (Kwatera weteranów przed X, #817)
+## z marginesem 4 px; środek karty zostaje na miejscu.
+static func card_panel_around(panel: Rect2, extra: Rect2) -> Rect2:
+	var grow := maxf(0.0, panel.position.x - (extra.position.x - 4.0))
+	return panel.grow_individual(grow, 0.0, grow, 0.0)
 
 
 ## Cel pod punktem `p` w danym stanie interfejsu. Przyciski karty to CARD + CardButton.

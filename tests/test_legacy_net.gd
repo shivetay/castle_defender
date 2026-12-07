@@ -126,7 +126,7 @@ func test_banner_texture_cache() -> bool:
 	return true
 
 
-## Przycisk Kwatery weteranów: tylko na karcie Donżonu z odblokowaniem; cel dotyku pod opisem, nad przyciskami.
+## Przycisk Kwatery weteranów: tylko na karcie Donżonu z odblokowaniem; w rzędzie przycisków zaraz przed X.
 func test_card_button() -> bool:
 	var l := LegacyUnits.new()
 	assert_true(not Main.veteran_quarters_visible(K.KEEP, false, l), "bez odblokowania karta bez zmian")
@@ -139,11 +139,13 @@ func test_card_button() -> bool:
 	assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku ≥ 12×12")
 	assert_true(PixelFont.text_width(Hud.VETERANS_LABEL) <= int(r.size.x) - 4, "napis mieści się w przycisku")
 	var rows := Hud.card_rects(VIEW, false, false, true)
-	assert_true(r.end.y < rows[0].position.y, "nad rzędem przycisków")
+	assert_eq(r.position.y, rows[0].position.y, "w rzędzie przycisków")
+	assert_eq(r.end.x + Hud.BUTTON_GAP, rows[0].position.x, "zaraz przed X")
 	var lines := Hud.card_lines(Main.KEEP_INFO, "", Hud.card_text_width(rows)).size()
-	var panel := Hud.card_panel(VIEW, lines + Hud.VETERANS_LINES, false, false, true)
+	var plain := Hud.card_panel(VIEW, lines, false, false, true)
+	var panel := Hud.card_panel_around(plain, r)
 	assert_true(panel.encloses(r), "w karcie")
-	assert_true(r.position.y >= panel.position.y + 13 + lines * PixelFont.LINE, "pod opisem")
+	assert_eq(panel.get_center().x, plain.get_center().x, "środek karty bez zmian")
 	assert_true(r.position.x >= Hud.CORNER_INSET and r.end.x <= VIEW.x - Hud.CORNER_INSET, "z dala od krawędzi")
 	assert_eq(Hud.card_label(Hud.CardButton.VETERANS), Hud.VETERANS_LABEL, "napis przycisku")
 	return true
