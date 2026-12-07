@@ -438,4 +438,6 @@ static func ruler_entry() -> Entry:
 	e.body.append("Na starcie sezonu wybierasz władcę z odblokowanych. Wybór zostaje do końca sezonu.")
 	for id in Rulers.SEASONAL:
 		e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.innate_perk(id)])
+	e.body.append("Perk działa w każdej bitwie: w obronie zamku liczy się jego władca, w ataku władca atakującego.")
+	e.body.append("Łup Wodza maleje tylko w ataku na gracza. Czas budowy Komesa dotyczy budynków z Gospodarki.")
 	return e
