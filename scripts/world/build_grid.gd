@@ -45,7 +45,7 @@ var trap_cells: Dictionary[Vector2i, int] = {}
 var segments: Dictionary[int, Array] = {}
 ## Trofea sezonu na zamku (#822, ADR 0109): id budynku TROPHY → (sezon, liga 0..5). Zapisywane w save_data
 ## jako dwa ostatnie pola wpisu budynku; serwer przyjmuje tylko trofea z kolekcji gracza, jedno na sezon.
-var trophies: Dictionary[int, Vector2i] = {}
+var trophies: Dictionary[int, Vector3i] = {}
 var _next_id := 1
 
 
@@ -1103,7 +1103,7 @@ func draw_order() -> Array[int]:
 
 
 ## Stan do zapisu: budynki w kolejności id, każdy jako [id, rodzaj, poziom, x, y, szer., wys.], a trofeum (#822)
-## dodatkowo [..., sezon, liga].
+## dodatkowo [..., sezon, liga], trofeum zwycięzcy (#877) jeszcze [..., miejsce].
 ## Teren nie jest zapisywany, bo odtwarza się z seeda.
 func save_data() -> Dictionary:
 	var list: Array = []
@@ -1115,6 +1115,8 @@ func save_data() -> Dictionary:
 		var entry: Array = [id, kinds[id], levels[id], r.position.x, r.position.y, r.size.x, r.size.y]
 		if trophies.has(id):
 			entry.append_array([trophies[id].x, trophies[id].y])
+			if trophies[id].z > 0:
+				entry.append(trophies[id].z)
 		list.append(entry)
 	var segs: Array = []
 	for id in ids:
@@ -1144,7 +1146,8 @@ func load_data(d: Dictionary) -> int:
 			skipped += 1
 			continue
 		if kind == BuildingTypes.Kind.TROPHY:
-			# trofeum (#822): 1×1 z sezonem i ligą; bez nich albo drugie z tego samego sezonu jest pomijane
+			# trofeum (#822): 1×1 z sezonem i ligą (zwycięzcy też z miejscem, #877); bez nich albo drugie z tego samego
+			# sezonu jest pomijane
 			var meta := _trophy_meta(e)
 			if rect.size != Vector2i.ONE or meta.x < 1 or has_trophy(meta.x):
 				skipped += 1
@@ -1160,14 +1163,20 @@ func load_data(d: Dictionary) -> int:
 	return skipped
 
 
-## Sezon i liga trofeum z wpisu zapisu (pola 7 i 8) albo (0, 0), gdy ich brak lub są złe.
-static func _trophy_meta(e: Array) -> Vector2i:
-	if e.size() < 9 or not (e[7] is float or e[7] is int) or not (e[8] is float or e[8] is int):
-		return Vector2i.ZERO
+## Sezon, liga i miejsce trofeum z wpisu zapisu (pola 7, 8 i 9; bez pola 9 trofeum ligowe z miejscem 0) albo
+## (0, 0, 0), gdy ich brak lub są złe. Jak `check_castle_trophies` na serwerze: 9 albo 10 pól, miejsce 1..100.
+static func _trophy_meta(e: Array) -> Vector3i:
+	if e.size() < 9 or e.size() > 10 or not (e[7] is float or e[7] is int) or not (e[8] is float or e[8] is int):
+		return Vector3i.ZERO
 	var league := int(e[8])
 	if league < 0 or league > 5:
-		return Vector2i.ZERO
-	return Vector2i(maxi(int(e[7]), 0), league)
+		return Vector3i.ZERO
+	var place := 0
+	if e.size() == 10:
+		if not (e[9] is float or e[9] is int) or int(e[9]) < 1 or int(e[9]) > TrophyNet.MAX_PLACE:
+			return Vector3i.ZERO
+		place = int(e[9])
+	return Vector3i(maxi(int(e[7]), 0), league, place)
 
 
 ## Czy na zamku stoi trofeum sezonu `season` (#822): najwyżej jedno na sezon.
@@ -1185,14 +1194,16 @@ func can_place_trophy(c: Vector2i) -> bool:
 	return can_place(r, BuildingTypes.Kind.TROPHY) and trap_under(r) < 0 and not is_fort_gap_any(c)
 
 
-## Stawia od razu trofeum sezonu `season` w wariancie ligi `league` (#822, bez kolejki i kosztu). Zwraca id albo 0,
-## gdy kratka się nie nadaje albo trofeum tego sezonu już stoi.
-func place_trophy(c: Vector2i, season: int, league: int) -> int:
-	if season < 1 or league < 0 or league > 5 or has_trophy(season) or not can_place_trophy(c):
+## Stawia od razu trofeum sezonu `season` w wariancie ligi `league` (#822, bez kolejki i kosztu); `place` 1..100 to
+## trofeum zwycięzcy z miejscem w top 4 (#877), 0 trofeum ligowe. Zwraca id albo 0, gdy kratka się nie nadaje
+## albo trofeum tego sezonu już stoi.
+func place_trophy(c: Vector2i, season: int, league: int, place_in_top: int = 0) -> int:
+	if season < 1 or league < 0 or league > 5 or place_in_top < 0 or place_in_top > TrophyNet.MAX_PLACE \
+			or has_trophy(season) or not can_place_trophy(c):
 		return 0
 	var id := place(Rect2i(c, Vector2i.ONE), BuildingTypes.Kind.TROPHY, 1)
 	if id != 0:
-		trophies[id] = Vector2i(season, league)
+		trophies[id] = Vector3i(season, league, place_in_top)
 	return id
 
 

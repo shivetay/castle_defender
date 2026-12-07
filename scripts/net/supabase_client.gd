@@ -40,6 +40,8 @@ signal scout_reports_loaded(rows: Array[Dictionary], ok: bool)
 ## Odpowiedź `ranking` (#27): wiersze tabeli rodzaju `kind` (RankingBoard.Kind). `ok` false: błąd sieci
 ## albo serwera.
 signal ranking_loaded(kind: int, rows: Array[RankingBoard.Row], ok: bool)
+## Odpowiedź `ranking` z Salą chwały (#877, RankingBoard.Kind.HALL). `ok` false: błąd sieci albo serwera.
+signal hall_loaded(board: HallOfFame.Board, ok: bool)
 ## Odpowiedź `season` (#640, SeasonState.parse_response); `state` null, gdy `ok` false (błąd sieci albo serwera)
 ## albo odpowiedź się nie nadaje.
 signal season_loaded(state: SeasonState, ok: bool)
@@ -268,7 +270,7 @@ var _news_pending := false
 ## Najwcześniejsze następne pobranie wieści (Time.get_ticks_msec): po sukcesie REFRESH_S, po błędzie RETRY_S[3].
 var _news_next_ticks := 0
 ## Kolekcja trofeów sezonu (#822, ADR 0109): (sezon, liga), tylko w pamięci; serwer po połączeniu i co REFRESH_S.
-var trophies: Array[Vector2i] = []
+var trophies: Array[Vector3i] = []
 var _trophies_http: HTTPRequest
 var _trophies_pending := false
 ## Najwcześniejsze następne pobranie trofeów (Time.get_ticks_msec): po sukcesie REFRESH_S, po błędzie RETRY_S[3].
@@ -806,8 +808,8 @@ func handle_targets(result: int, code: int, body: String) -> void:
 	targets_found.emit(TargetSearch.parse_response(SupabaseConfig.parse_json(body)), true, false)
 
 
-## Tabela rankingu `kind` (RankingBoard.Kind, #27); wynik przychodzi w `ranking_loaded`. False, gdy
-## nie ma sieci. Gdy trwa żądanie innego rodzaju, ten idzie zaraz po nim.
+## Tabela rankingu `kind` (RankingBoard.Kind, #27); wynik przychodzi w `ranking_loaded`, a Sala chwały (#877)
+## w `hall_loaded`. False, gdy nie ma sieci. Gdy trwa żądanie innego rodzaju, ten idzie zaraz po nim.
 func load_ranking(kind: int) -> bool:
 	if not is_online() or user_id().is_empty():
 		return false
@@ -836,7 +838,10 @@ func handle_ranking(result: int, code: int, body: String) -> void:
 	_ranking_kind = -1
 	if kind < 0:
 		return
-	if outcome_of(result, code) != Outcome.OK:
+	var ok := outcome_of(result, code) == Outcome.OK
+	if kind == RankingBoard.Kind.HALL:
+		hall_loaded.emit(HallOfFame.parse_response(SupabaseConfig.parse_json(body)) if ok else HallOfFame.Board.new(), ok)
+	elif not ok:
 		ranking_loaded.emit(kind, [] as Array[RankingBoard.Row], false)
 	else:
 		ranking_loaded.emit(kind, RankingBoard.parse_response(SupabaseConfig.parse_json(body), kind), true)

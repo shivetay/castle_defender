@@ -192,8 +192,8 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		_draw_site(img, kind, mask)
 		return img
 	if kind == BuildingTypes.Kind.TROPHY:
-		# Trofeum sezonu (#822, ADR 0109): poziom rysunku to liga + 1 (CastleView.display_level), bez epok
-		draw_trophy(img, trophy_league(level))
+		# Trofeum sezonu (#822, ADR 0109): poziom rysunku niesie ligę i miejsce zwycięzcy (trophy_level), bez epok
+		draw_trophy(img, trophy_league(level), trophy_place(level))
 		_apply_state(img, kind, state, mask)
 		return img
 	if AgeIvBuildingArt.draws_wall(kind, level):
@@ -331,19 +331,67 @@ static func draw_veteran_banner(img: Image, league: int) -> void:
 	PixelCanvas.px(img, mast - 4, 2, Palette.LEAGUE_SHADES[league])
 
 
-## Liga trofeum z poziomu rysunku (liga + 1, CastleView.display_level): 0..5.
+## Trofeum zwycięzcy (#877, ADR 0100): ten sam kamień, ale zamiast „I” ciemna tabliczka (p, kolor obrysu) z cyfrą
+## miejsca w kolorze ligi (c), a 1. miejsce ma złoty wierzchołek (L i M w wierszu 1 w kolorach Złotej ligi).
+const TROPHY_TOP_ROWS: Array[String] = [
+	"..OOOO..",
+	".OLLLMO.",
+	".OpppDO.",
+	".OpppDO.",
+	".OpppDO.",
+	".OpppDO.",
+	"ObbbbbbO",
+	"OOOOOOOO",
+]
+## Cyfry miejsc 1..4 na tabliczce (3×4, wiersze 2..5, kolumny 2..4).
+const TROPHY_DIGITS: Array = [
+	[".#.", "##.", ".#.", ".#."],
+	["##.", "..#", ".#.", "###"],
+	["###", ".##", "..#", "###"],
+	["#.#", "#.#", "###", "..#"],
+]
+## Liga, której kolory ma złoty wierzchołek 1. miejsca (Złota).
+const TROPHY_GOLD := 4
+## Miejsca z własnym rysunkiem (cyfra); dalsze miejsca rysują się jak trofeum ligowe.
+const TROPHY_PLACES := 4
+## Poziomów rysunku na każde miejsce (0 ligowe, 1..TROPHY_PLACES zwycięzcy): po jednym na ligę.
+const TROPHY_LEAGUE_LEVELS := 6
+## Najwyższy poziom rysunku trofeum (BuildingTextures.art_level).
+const TROPHY_MAX_LEVEL := TROPHY_LEAGUE_LEVELS * (TROPHY_PLACES + 1)
+
+
+## Poziom rysunku trofeum ligi `league` i miejsca `place` (0 ligowe): liga + 1, a miejsce 1..4 dokłada po 6.
+static func trophy_level(league: int, place: int = 0) -> int:
+	var p := place if place >= 1 and place <= TROPHY_PLACES else 0
+	return clampi(league, 0, TROPHY_LEAGUE_LEVELS - 1) + 1 + p * TROPHY_LEAGUE_LEVELS
+
+
+## Liga trofeum z poziomu rysunku (trophy_level): 0..5.
 static func trophy_league(level: int) -> int:
-	return clampi(level - 1, 0, Palette.LEAGUES.size() - 1)
+	return posmod(maxi(level, 1) - 1, TROPHY_LEAGUE_LEVELS)
 
 
-## Trofeum w wariancie ligi `league` na obrazie 8×8 (lewy górny róg).
-static func draw_trophy(img: Image, league: int) -> void:
+## Miejsce trofeum zwycięzcy z poziomu rysunku (trophy_level): 1..4 albo 0 dla ligowego.
+static func trophy_place(level: int) -> int:
+	return clampi((maxi(level, 1) - 1) / TROPHY_LEAGUE_LEVELS, 0, TROPHY_PLACES)
+
+
+## Trofeum w wariancie ligi `league` na obrazie 8×8 (lewy górny róg); `place` 1..4 to trofeum zwycięzcy z cyfrą.
+static func draw_trophy(img: Image, league: int, place: int = 0) -> void:
 	var l := clampi(league, 0, Palette.LEAGUES.size() - 1)
+	var top := place >= 1 and place <= TROPHY_PLACES
 	var cols := {"O": Palette.STONE_DARK[0], "D": Palette.STONE_DARK[1], "M": Palette.STONE_DARK[2],
-		"L": Palette.STONE_DARK[3], "c": Palette.LEAGUES[l], "b": Palette.LEAGUE_SHADES[l]}
-	for y in TROPHY_ROWS.size():
-		for x in TROPHY_ROWS[y].length():
-			var ch := TROPHY_ROWS[y][x]
+		"L": Palette.STONE_DARK[3], "c": Palette.LEAGUES[l], "b": Palette.LEAGUE_SHADES[l], "p": Palette.STONE_DARK[0]}
+	if top and place == 1:
+		# złoty wierzchołek: L i M są w TROPHY_TOP_ROWS tylko w wierszu 1
+		cols["L"] = Palette.LEAGUES[TROPHY_GOLD]
+		cols["M"] = Palette.LEAGUE_SHADES[TROPHY_GOLD]
+	var rows := TROPHY_TOP_ROWS if top else TROPHY_ROWS
+	for y in rows.size():
+		for x in rows[y].length():
+			var ch := rows[y][x]
+			if top and y >= 2 and y <= 5 and x >= 2 and x <= 4 and (TROPHY_DIGITS[place - 1][y - 2] as String)[x - 2] == "#":
+				ch = "c"
 			if cols.has(ch):
 				img.set_pixel(x, y, cols[ch] as Color)
 

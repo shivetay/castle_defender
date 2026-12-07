@@ -16,7 +16,7 @@ extends Node2D
 
 signal place_requested(kind: int, age: int)
 ## Postaw w zakładce Trofea (#822): trofeum Sezonu `season` w wariancie ligi `league`.
-signal trophy_requested(season: int, league: int)
+signal trophy_requested(season: int, league: int, place: int)
 signal closed
 
 enum Target { NONE = -1, CLOSE = 1, PLACE = 2, BUILD_AGE = 50, TAB = 100, AGE_TAB = 150, TILE = 200 }
@@ -124,16 +124,17 @@ var content_right := 320.0 - Hud.CORNER_INSET
 var hint_target: int = Target.NONE
 ## Rodzaje budynków zamku (BuildGrid.kinds: id → rodzaj) do licznika zbudowanych (#672); ustawia main przy otwarciu.
 var built_kinds: Dictionary[int, int] = {}
-## Kolekcja trofeów sezonu (#822): (sezon, liga), najnowszy pierwszy (TrophyNet.parse); ustawia main.
-var trophies: Array[Vector2i] = []
+## Kolekcja trofeów sezonu (#822): (sezon, liga, miejsce zwycięzcy albo 0), najnowszy pierwszy (TrophyNet.parse);
+## ustawia main.
+var trophies: Array[Vector3i] = []
 ## Sezony trofeów, które już stoją na zamku (BuildGrid.trophies); ustawia main przy otwarciu.
 var placed_seasons: Array[int] = []
 ## Zaznaczone trofeum w zakładce Trofea (indeks w `trophies`).
 var trophy_pick := 0
 
 var _pressed: int = Target.NONE
-## Rysunki trofeów lig (indeks = liga), robione raz.
-static var _trophy_tex: Array[ImageTexture] = []
+## Rysunki trofeów (poziom rysunku BuildingArt.trophy_level → tekstura), robione raz.
+static var _trophy_tex: Dictionary[int, ImageTexture] = {}
 
 
 func open() -> void:
@@ -178,9 +179,9 @@ func in_trophies() -> bool:
 	return category == TROPHY_TAB
 
 
-## Zaznaczone trofeum (sezon, liga) albo (0, 0), gdy kolekcja jest pusta.
-func picked_trophy() -> Vector2i:
-	return trophies[trophy_pick] if trophy_pick >= 0 and trophy_pick < trophies.size() else Vector2i.ZERO
+## Zaznaczone trofeum (sezon, liga, miejsce) albo (0, 0, 0), gdy kolekcja jest pusta.
+func picked_trophy() -> Vector3i:
+	return trophies[trophy_pick] if trophy_pick >= 0 and trophy_pick < trophies.size() else Vector3i.ZERO
 
 
 ## Czy Postaw w zakładce Trofea stawia zaznaczone trofeum: jest w kolekcji i jeszcze nie stoi na zamku.
@@ -513,29 +514,34 @@ static func trophy_label(season: int) -> String:
 	return "Sezon %d" % season
 
 
-## Linie szczegółów trofeum `t` (sezon, liga) jak detail_lines: tytuł na wstędze ze stanem (w kolekcji albo na
-## zamku), liga i opis, zawinięte do `width` px. Pusta kolekcja (`t.x` = 0): jak zdobyć trofeum.
-static func trophy_lines(t: Vector2i, placed: bool, width: int) -> Array:
+## Linie szczegółów trofeum `t` (sezon, liga, miejsce) jak detail_lines: tytuł na wstędze ze stanem (w kolekcji albo
+## na zamku), liga (u zwycięzcy z miejscem, #877) i opis, zawinięte do `width` px. Pusta kolekcja (`t.x` = 0): jak
+## zdobyć trofeum.
+static func trophy_lines(t: Vector3i, placed: bool, width: int) -> Array:
 	var out: Array = []
 	if t.x <= 0:
 		out.append([TROPHY_EMPTY_TITLE, Palette.INK, ""])
 		for l in PixelFont.wrap(TROPHY_EMPTY_TEXT, width, DETAIL_LINES - 1):
 			out.append([l, Palette.THATCH[2], ""])
 		return out
-	out.append(["Trofeum Sezonu %d" % t.x, Palette.INK, TROPHY_PLACED if placed else TROPHY_OWNED])
-	out.append(["Liga: %s" % TrophyNet.league_name(t.y), Palette.INK, ""])
+	out.append([TrophyNet.title(t.x, t.z), Palette.INK, TROPHY_PLACED if placed else TROPHY_OWNED])
+	if t.z > 0:
+		out.append(["%s w top 4, liga: %s" % [TrophyNet.place_name(t.z), TrophyNet.league_name(t.y)], Palette.INK, ""])
+	else:
+		out.append(["Liga: %s" % TrophyNet.league_name(t.y), Palette.INK, ""])
 	for l in PixelFont.wrap(TROPHY_TEXT, width, DETAIL_LINES - 2):
 		out.append([l, Palette.THATCH[2], ""])
 	return out
 
 
-## Rysunek trofeum ligi `league` (BuildingArt, poziom = liga + 1 jak na mapie), robiony raz.
-static func trophy_texture(league: int) -> ImageTexture:
-	if _trophy_tex.is_empty():
-		for l in Palette.LEAGUES.size():
-			_trophy_tex.append(ImageTexture.create_from_image(BuildingArt.make_image(BuildingTypes.Kind.TROPHY, l + 1,
-					BuildingTypes.State.INTACT)))
-	return _trophy_tex[clampi(league, 0, _trophy_tex.size() - 1)]
+## Rysunek trofeum ligi `league` (`place` > 0: trofeum zwycięzcy, #877) jak na mapie (BuildingArt.trophy_level),
+## robiony raz.
+static func trophy_texture(league: int, place: int = 0) -> ImageTexture:
+	var level := BuildingArt.trophy_level(league, place)
+	if not _trophy_tex.has(level):
+		_trophy_tex[level] = ImageTexture.create_from_image(BuildingArt.make_image(BuildingTypes.Kind.TROPHY, level,
+				BuildingTypes.State.INTACT))
+	return _trophy_tex[level]
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -569,7 +575,7 @@ func _activate(t: int) -> void:
 		if can_place_trophy():
 			visible = false
 			var pick := picked_trophy()
-			trophy_requested.emit(pick.x, pick.y)
+			trophy_requested.emit(pick.x, pick.y, pick.z)
 	elif t == Target.TAB + TROPHY_TAB:
 		category = TROPHY_TAB
 		trophy_pick = 0
@@ -674,7 +680,7 @@ func _draw_trophies(view: Vector2, theme: int) -> void:
 		var r := tiles[i]
 		var on := i == trophy_pick or _pressed == Target.TILE + i
 		PixelUi.frame(self, r, theme, on)
-		draw_texture(trophy_texture(trophies[i].y), r.position + Vector2(TROPHY_IN, floorf((r.size.y - 8) / 2.0)))
+		draw_texture(trophy_texture(trophies[i].y, trophies[i].z), r.position + Vector2(TROPHY_IN, floorf((r.size.y - 8) / 2.0)))
 		var text := Rect2(r.position.x + TROPHY_W, r.position.y, r.size.x - TROPHY_W, r.size.y)
 		PixelFont.draw_centered(self, text, trophy_label(trophies[i].x), Palette.INK, on)
 	var box := detail_box(view, content_left, content_right)
