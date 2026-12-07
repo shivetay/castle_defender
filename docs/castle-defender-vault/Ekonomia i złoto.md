@@ -90,18 +90,19 @@ Propozycja:
 ## Reklamy i zakupy
 
 - Reklamy tylko z nagrodą, włączane przyciskiem, nigdy wymuszone ani pełnoekranowe ([[Model wydania]]). Złoto za reklamę to 2–3 obejrzenia dziennie. Nagrodę przyznaje serwer po weryfikacji AdMob SSV (`ad_reward`, [[Backend PvP]]).
-- Zakupy przez Google Play Billing, propozycja oferty:
-  - paczki złota w 3–4 progach (ceny w PLN do ustalenia),
-  - pierwszy zakup z bonusem (np. ×2 złota z pierwszej paczki),
-  - karta miesięczna: złoto od razu i porcja dziennie przez 30 dni, odbierana w grze,
-  - pakiet startowy „wesprzyj twórcę” ze złotem i kosmetycznym sztandarem (#174, [[Otwarte pytania]]).
+- Zakupy przez Google Play Billing ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]), za flagą `purchases`, tylko po zalogowaniu kontem Google:
+  - v1: 3 paczki złota 50, 150 i 400 zł (TYMCZASOWE 4,99, 12,99 i 29,99 PLN), każda najwyżej 3 razy w tygodniu,
+    razem najwyżej 500 kupionego złota na sezon; 48 h przed końcem sezonu sprzedaż stoi,
+  - później: generałowie tylko za pieniądze (unikalni, ale równi), władcy z puli kupieckiej i kosmetyka, jako
+    trwałe odblokowania przechodzące przez sezony,
+  - poza planem: karta miesięczna, bonus za pierwszy zakup, przepustka, „bez reklam”.
 - Ceny pokazane w złocie i w walucie sklepu. Bez losowych paczek i bez sztucznych ponagleń w stylu „oferta znika za 5 min”.
 
 ## Wymagania dla backendu
 
 - Saldo złota trzyma serwer. Propozycja: księga transakcji `gold_ledger` (konto, zmiana ±, źródło, id źródła, czas). Zapis tylko przez funkcje z `service_role`, gracz czyta wyłącznie własne wiersze (RLS), a saldo wynika z sumy. Do decyzji, czy księga zastępuje `private.ruler_gold_left`, czy go zasila.
 - Każdy wydatek złota idzie przez Edge Function albo RPC (np. `gold_spend`) z kluczem idempotencji. Klient nie odejmuje złota sam.
-- Zakupy: Edge Function weryfikuje token zakupu w Google Play Developer API, przyznaje złoto raz na token i obsługuje zwroty z powiadomień Google (Real-time Developer Notifications). Konto serwisowe Google tylko w sekrecie, nigdy w kliencie.
+- Zakupy: Edge Function weryfikuje token zakupu w Google Play Developer API, przyznaje złoto raz na token i obsługuje zwroty z powiadomień Google (Real-time Developer Notifications). Konto serwisowe Google tylko w sekrecie, nigdy w kliencie. Zwrot za złoto niczego nie zabiera, zwrot za trwałe odblokowanie zabiera odblokowanie, po 3 zwrotach w sezonie blokada zakupów ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
 - Reklamy: `ad_reward` z AdMob SSV, nonce i nagrody w `ad_rewards`, oferty w `shop_offers` z limitem doby [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]].
 - Limity dzienne liczy serwer na swoim zegarze: złoto z PvP, z reklam i skracanie czasu.
 - Analityka bilansu: dzienne sumy źródeł i wydatków złota (agregaty, bez danych osobowych) oraz alarm na konta z nienaturalnym przyrostem złota.
@@ -117,10 +118,10 @@ Propozycja:
 - [ ] Ile ukrytych technologii na epokę i czy da się je odkryć bez złota, np. osiągnięciem?
 - [ ] Jednostki za złoto: osobne jednostki czy warianty istniejących z innym profilem?
 - [x] Perki za złoto: władca raz, przez zamianę na perk z S14 za 500 zł ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]]); linii nie da się zmienić.
-- [ ] Kosmetyka za złoto: [[Roadmapa do 1.0]] mówi dziś, że kosmetyki się nie kupuje. Zmieniamy?
-- [ ] Ceny paczek, karta miesięczna i bonus za pierwszy zakup.
-- [ ] Zwrot zakupu, gdy złoto jest już wydane: saldo na minus czy blokada wydatków?
-- [ ] Gdzie w UI: zakładka złota w sklepie w Targu ([[ADR/0014-sklep-darmowe-oferty-z-odnowieniem|ADR 0014]])?
-- [ ] Kiedy w roadmapie: zakupy przed zamkniętymi testami (0.1) czy później?
+- [x] Kosmetyka: będzie też do kupienia za pieniądze, osobny ticket ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]). Za złoto z gry: otwarte.
+- [x] Ceny paczek: 3 paczki, TYMCZASOWE; karta miesięczna i bonus za pierwszy zakup poza planem ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
+- [x] Zwrot zakupu przy wydanym złocie: nic nie zabieramy, blokada zakupów po 3 zwrotach w sezonie ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
+- [x] UI: osobna grupa płatnych ofert w sklepie w Targu ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
+- [x] Termin: testy z testerami licencji w zamkniętych testach (#37) ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
 
 Powiązane: [[Model wydania]], [[Balans]], [[Władca i generałowie]], [[Drzewko technologiczne]], [[Backend PvP]], [[Serwer]], [[Otwarte pytania]]

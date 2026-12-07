@@ -104,6 +104,9 @@ signal news_loaded(ok: bool)
 signal trophies_loaded(ok: bool)
 ## Odblokowane jednostki dziedzictwa z serwera (#817): ok false przy błędzie; `legacy` zostaje wtedy bez zmian.
 signal legacy_loaded(ok: bool)
+## Skarbiec (#832): stan po pobraniu albo po zmianie wyboru, albo kod błędu (`error`, pusty przy sukcesie; stan
+## null). `treasury` zostaje przy błędzie bez zmian.
+signal treasury_loaded(state: TreasuryNet.State, error: String)
 ## Logowanie kontem Google (#292) skończyło się wynikiem `result` (GoogleAuth.Result): LINKED, gdy gość
 ## jest już powiązany z Google (to samo konto), albo błąd. Konto i połączenie z serwerem się nie zmieniają.
 signal google_done(result: int)
@@ -217,6 +220,11 @@ var _rulers_call: int = RulerCall.NONE
 var _rulers_next: Dictionary = {}
 ## Ostatni stan władców z serwera (tylko w pamięci); null przed pierwszą odpowiedzią i po zmianie konta.
 var rulers: RulerNet.State = null
+## Skarbiec (#832) idzie osobnym połączeniem, naraz jedno żądanie (pobranie albo wybór).
+var _treasury: HTTPRequest
+var _treasury_busy := false
+## Ostatni stan Skarbca z serwera; null przed pierwszą odpowiedzią i po zmianie konta.
+var treasury: TreasuryNet.State = null
 ## Ostatnie obrony (#99) idą osobnym połączeniem, naraz jedno żądanie.
 var _defenses: HTTPRequest
 var _defenses_pending := false
@@ -356,6 +364,8 @@ var legacy_requests := 0
 var season_requests := 0
 ## Żądania władców bez sieci (testy): {"call", "body"}.
 var ruler_requests: Array[Dictionary] = []
+## Żądania Skarbca bez sieci (testy): treść żądania.
+var treasury_requests: Array[Dictionary] = []
 var _sent_save_version := 0
 var _sent_data: Dictionary = {}
 var _sent_defense: Dictionary = {}
@@ -407,6 +417,10 @@ func _ready() -> void:
 	_rulers.timeout = TIMEOUT_S
 	add_child(_rulers)
 	_rulers.request_completed.connect(_on_rulers_completed)
+	_treasury = HTTPRequest.new()
+	_treasury.timeout = TIMEOUT_S
+	add_child(_treasury)
+	_treasury.request_completed.connect(_on_treasury_completed)
 	_defenses = HTTPRequest.new()
 	_defenses.timeout = TIMEOUT_S
 	add_child(_defenses)
@@ -588,6 +602,7 @@ func accept_google_account() -> bool:
 	_legacy_next_ticks = 0
 	season = null  # stan sezonu innego konta (#640)
 	rulers = null  # i władcy (#871)
+	treasury = null  # i Skarbiec (#832)
 	_rulers_next = {}
 	_season_next_ticks = 0
 	google_switched.emit()
@@ -978,6 +993,59 @@ func _rulers_send(call: int, body: Dictionary) -> bool:
 func _on_rulers_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_rulers(_rulers_call, result, code, body.get_string_from_utf8())
+
+
+## Stan Skarbca (#832, Edge Function `showcase`); wynik w `treasury_loaded`. False: brak sieci albo żądanie Skarbca
+## jeszcze trwa.
+func load_treasury() -> bool:
+	return _treasury_send(TreasuryNet.state_request())
+
+
+## Zmiana wyboru w Skarbcu (#832, treść z TreasuryNet.*_request); nowy stan w `treasury_loaded`. False: brak sieci
+## albo żądanie Skarbca jeszcze trwa.
+func pick_showcase(body: Dictionary) -> bool:
+	return _treasury_send(body)
+
+
+## Czy żądanie Skarbca jest w drodze.
+func is_treasury_busy() -> bool:
+	return _treasury_busy
+
+
+## Obsługa odpowiedzi `showcase` (bez sieci, wołana też z testów): udany stan trafia do `treasury`.
+func handle_treasury(result: int, code: int, body: String) -> void:
+	_treasury_busy = false
+	var error := edge_error(result, code, body)
+	var state: TreasuryNet.State = null
+	if error.is_empty():
+		state = TreasuryNet.parse_state(SupabaseConfig.parse_json(body))
+		if state == null:
+			error = REJECTED_ERROR
+		else:
+			treasury = state
+	treasury_loaded.emit(state, error)
+
+
+func _treasury_send(body: Dictionary) -> bool:
+	if _treasury_busy or not is_online() or user_id().is_empty():
+		return false
+	_treasury_busy = true
+	if fake_transport:
+		treasury_requests.append(body)
+		return true
+	if _treasury == null:
+		_treasury_busy = false
+		return false
+	var err := _treasury.request(config.url + TreasuryNet.PATH, rest_headers(), HTTPClient.METHOD_POST,
+			JSON.stringify(body))
+	if err != OK:
+		handle_treasury(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_treasury_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_treasury(result, code, body.get_string_from_utf8())
 
 
 ## Obrony gracza zakończone po `since_s` (unix s); wynik przychodzi w `defenses_loaded`. False, gdy
@@ -2284,6 +2352,7 @@ func _account_lost() -> void:
 	_legacy_next_ticks = 0
 	season = null
 	rulers = null
+	treasury = null
 	_rulers_next = {}
 	_season_next_ticks = 0
 	_failures += 1

@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Płatności Google Play (07.12.2026, #174): v1 to 3 paczki złota za PLN za flagą `purchases`, tylko po logowaniu Google, 3 na tydzień na paczkę i 500 zł na sezon, sprzedaż stoi 48 h przed końcem sezonu; weryfikacja tokenu i RTDN na serwerze, zwrot zabiera tylko trwałe odblokowania, blokada po 3 zwrotach; później generałowie tylko za pieniądze (unikalni, ale równi), władcy kupieccy i kosmetyka jako trwałe odblokowania; wtyczka `GodotGooglePlayBilling`. [[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]].
 - Władcy na serwerze (07.12.2026, #816, #870): draft równoległy na preferencjach przez 48 h po zamknięciu sezonu, potem przydział w kolejności miejsc; władca z draftu od kolejnego sezonu, wybór raz na sezon, `ruler_locked` przy zapisie zamku; odblokowania i wybór w tabelach serwera. [[ADR/0112-wladcy-odblokowania-draft-wybor-na-sezon|ADR 0112]].
 - Pierwszy start bez zwiadu, drugi po zwiadzie (07.12.2026, #834): pierwszą stronę startu ataku gracz wybiera na każdej krawędzi z lądem także bez zwiadu; zwiad daje drugi start naraz na odsłoniętej stronie innej niż pierwsza, każdy oddział 1. fali wybiera start 1 albo 2, rezerwy z pierwszego; na botach jeden start; pole `side2` i klucz `second`, serwer sprawdza odsłonięcie, nowy `sim_version`. [[ADR/0110-pierwszy-start-bez-zwiadu-drugi-po-zwiadzie|ADR 0110]].
 - Liga i sezon w grze (07.12.2026, #640): Tablica dostaje zakładkę „Sezon” (odliczanie, liga, Elo, próg, postępy, drabinka) obok Wieści, odznaka ligi w panelu władcy i w wierszu Rankingu w Strażnicy, ekran „Nowy sezon” z wynikiem i nagrodami poprzedniego sezonu zamiast okienka; stan z serwera przez Edge Function `season` z zegarem serwera. [[ADR/0111-liga-i-sezon-w-grze|ADR 0111]].
@@ -94,7 +95,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Pytania otwarte
 
-- [ ] Zakupy w grze są ustalone (29.11.2026); pakiet „wóz” i skrócenie budowy ustalone w [[ADR/0053-sklep-pakiety-i-skrocenie-budowy|ADR 0053]] (02.12.2026); otwarte zostają pakiet startowy / „wesprzyj twórcę”, karta miesięczna, łup złota z PvP i limity: [[Ekonomia i złoto]]. Ticket sklepu: #174.
+- [ ] Łup złota z PvP i jego limity: [[Ekonomia i złoto]].
 - [ ] Samouczek: czy #185 wystarczy, a mini-highlight UI (#251) idzie osobno?
 - [ ] Efekt G7 Prawo targowe: Targ nie jest budynkiem ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), do ustalenia w #103.
 

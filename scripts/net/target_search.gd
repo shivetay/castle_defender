@@ -48,6 +48,8 @@ class Target:
 	var strength := -1
 	## Odwet (#41): id ataku na zamek gracza, który ten atak mści; pusty dla zwykłego celu.
 	var revenge_of := ""
+	## Nagrody obrońcy na pokaz przy nicku (#832, ADR 0108); bot bez nagród.
+	var showcase := Showcase.new()
 
 	## Klucz celu (raporty zwiadu, #28).
 	func key() -> String:
@@ -78,6 +80,7 @@ static func target_from_row(row: Dictionary) -> Target:
 	t.footprint = parse_footprint(row.get("footprint", []))
 	t.loot = _parse_loot(row.get("loot", []))
 	t.strength = parse_strength(row.get("strength"))
+	t.showcase = Showcase.parse(row.get("showcase"))
 	return t
 
 

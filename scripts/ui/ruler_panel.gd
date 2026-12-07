@@ -6,7 +6,8 @@ extends Node2D
 ## się tu: odblokowuje go badanie (RulerPerks), a linie i zamianę widać w Badaniach. Dotyk obsługują Poczta
 ## (#411) ze zwojem w lewym górnym rogu okienka (z kropką alertu, gdy są nowe wiadomości), pod nią odznaka ligi
 ## w trwającym sezonie (#640, ADR 0111), która otwiera Tablicę na zakładce Sezon, i Zamknij z X w prawym górnym rogu
-## okienka. Pod graczem i zamkiem linia z ligą i Elo.
+## okienka. Pod graczem i zamkiem linia z ligą i Elo. Na prawo od Poczty kufer Skarbca (#832) z kropką alertu, gdy
+## w kolekcji jest nagroda z sezonu, którego gracz jeszcze w Skarbcu nie oglądał.
 ## Władcy sezonowi (#871): na dole przycisk „Wybierz władcę” (serwer nie ma jeszcze wyboru na sezon, a gracz ma
 ## odblokowanych władców) albo tytuł draftu („Draft władców”, „Draft generałów”, #826), gdy gracz jest w trwającym
 ## drafcie top 4.
@@ -17,8 +18,10 @@ signal mail_pressed
 signal season_pressed
 ## Dotknięto przycisku władców sezonowych (#871).
 signal action_pressed
+## Dotknięto kufra Skarbca (#832).
+signal treasury_pressed
 
-enum Target { NONE = -1, CLOSE = 100, MAIL = 101, SEASON = 102, ACTION = 103 }
+enum Target { NONE = -1, CLOSE = 100, MAIL = 101, SEASON = 102, ACTION = 103, TREASURY = 104 }
 
 const CHOOSE_ACTION := "Wybierz władcę"
 const ACTION_SIZE := Vector2(76, 14)
@@ -50,6 +53,8 @@ var research: Research
 var age := 0
 ## Nowe wiadomości w poczcie (czerwona kropka na zwoju).
 var mail_news := false
+## Nowa nagroda w Skarbcu (#832, czerwona kropka na kufrze).
+var treasury_news := false
 ## Liga w trwającym sezonie (#640, 0 Drewniana..5 Cesarska) i linia z ligą i Elo; -1: bez odznaki i linii.
 var league := -1
 var league_line := ""
@@ -82,6 +87,12 @@ func close() -> void:
 static func mail_rect(box: Rect2) -> Rect2:
 	var inner := box.grow(-PixelUi.PANEL_BORDER - ICON_INSET)
 	return Rect2(inner.position, ICON_BUTTON)
+
+
+## Skarbiec (#832): kufer na prawo od Poczty.
+static func treasury_rect(box: Rect2) -> Rect2:
+	var mail := mail_rect(box)
+	return Rect2(mail.position + Vector2(ICON_BUTTON.x + ICON_INSET, 0), ICON_BUTTON)
 
 
 ## Odznaka ligi (#640): pod zwojem poczty, przy lewej krawędzi okienka `box`.
@@ -193,6 +204,8 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		return Target.CLOSE
 	if mail_rect(box).has_point(p):
 		return Target.MAIL
+	if treasury_rect(box).has_point(p):
+		return Target.TREASURY
 	if league >= 0 and season_rect(box).has_point(p):
 		return Target.SEASON
 	if not action_label.is_empty() and action_rect(box).has_point(p):
@@ -212,6 +225,9 @@ func activate(t: int) -> void:
 	elif t == Target.ACTION:
 		visible = false
 		action_pressed.emit()
+	elif t == Target.TREASURY:
+		visible = false
+		treasury_pressed.emit()
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -261,6 +277,11 @@ func _draw() -> void:
 	PixelIcons.draw_scroll(self, PixelUi.icon_pos(mail, PixelIcons.SIZE))
 	if mail_news:
 		PixelUi.alert_dot(self, mail)
+	var treasury := treasury_rect(box)
+	Hud.paint_button(self, treasury, "", _pressed == Target.TREASURY, false)
+	PixelIcons.draw_treasury(self, treasury)
+	if treasury_news:
+		PixelUi.alert_dot(self, treasury)
 	if league >= 0:
 		var season_r := season_rect(box)
 		Hud.paint_button(self, season_r, "", _pressed == Target.SEASON, false)

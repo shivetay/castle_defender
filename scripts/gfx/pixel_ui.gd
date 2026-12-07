@@ -274,6 +274,69 @@ static func crest(ci: CanvasItem, r: Rect2, age: int) -> void:
 		ci.draw_rect(Rect2(p, Vector2.ONE), c[3])
 
 
+## Herb gracza (#832, ADR 0108) w prostokącie `r` w kształcie tarczy jak `crest`: ramka epoki, pole w kolorze
+## sezonu `season` (Palette.SEASON_CRESTS cyklicznie) i godło ligi `league` w jej kolorze (Palette.LEAGUES):
+## Drewniana gładki, Kamienna pas, Żelazna krzyż, Stalowa szachownica, Złota korona, Cesarska orzeł.
+## Rozmiar dowolny (kafelek Skarbca, mały herb przy nicku); godło liczy się z wnętrza tarczy.
+static func season_crest(ci: CanvasItem, r: Rect2, league: int, season: int, age: int) -> void:
+	var c := frame_ramp(age)
+	_crest_rows(ci, r, Palette.SHADOW)
+	_crest_rows(ci, r.grow(-1), c[2])
+	var field := r.grow(-2)
+	var cols := Palette.SEASON_CRESTS
+	_crest_rows(ci, field, cols[posmod(maxi(season, 1) - 1, cols.size())])
+	if league < 0 or league >= Palette.LEAGUES.size():
+		return
+	var mark: Color = Palette.LEAGUES[league]
+	var cx := int(floorf(field.get_center().x))
+	var w := int(field.size.x)
+	var h := int(field.size.y)
+	var top := int(field.position.y)
+	var unit := maxi(1, w / 6)
+	match league:
+		1:
+			_crest_band(ci, field, top + h * 2 / 5, maxi(1, h / 5), mark)
+		2:
+			_crest_band(ci, field, top + h * 2 / 5, unit, mark)
+			ci.draw_rect(Rect2(cx - unit / 2, top, unit, h - 1), mark)
+		3:
+			var cell := maxi(1, w / 5)
+			for y in h:
+				var half := crest_half(field, y)
+				for x in range(cx - half, cx + half):
+					if (floori(float(x - cx + w) / cell) + floori(float(y) / cell)) % 2 == 0:
+						ci.draw_rect(Rect2(x, top + y, 1, 1), mark)
+		4:
+			var cw := maxi(3, w / 2 + (1 - w / 2 % 2))
+			var ch := maxi(2, h / 4)
+			var x0 := cx - cw / 2
+			var y0 := top + h / 5
+			ci.draw_rect(Rect2(x0, y0 + ch / 2, cw, ch - ch / 2 + 1), mark)
+			for x in [x0, cx, x0 + cw - 1]:
+				ci.draw_rect(Rect2(x, y0, 1, ch / 2 + 1), mark)
+		5:
+			var y0 := top + h / 6
+			var bw := maxi(1, w / 6)
+			ci.draw_rect(Rect2(cx - bw / 2, y0, bw, h / 2), mark)
+			ci.draw_rect(Rect2(cx - w / 3, y0 + h / 8, 2 * (w / 3), maxi(1, h / 8)), mark)
+			ci.draw_rect(Rect2(cx - w / 3, y0 + h / 8, maxi(1, w / 8), maxi(1, h / 5)), mark)
+			ci.draw_rect(Rect2(cx + w / 3 - maxi(1, w / 8), y0 + h / 8, maxi(1, w / 8), maxi(1, h / 5)), mark)
+	# blask na lewej krawędzi pola
+	for y in h:
+		var half := crest_half(field, y)
+		if half > 1:
+			ci.draw_rect(Rect2(cx - half, top + y, 1, 1), Color(Palette.INK, DIM_TINT))
+
+
+## Poziomy pas `height` px od wiersza `y` przez całą szerokość tarczy `field`.
+static func _crest_band(ci: CanvasItem, field: Rect2, y: int, height: int, col: Color) -> void:
+	var cx := floorf(field.get_center().x)
+	for dy in height:
+		var half := crest_half(field, y - int(field.position.y) + dy)
+		if half > 0:
+			ci.draw_rect(Rect2(cx - half, y + dy, 2 * half, 1), col)
+
+
 ## Wstęga z tytułem w kolorze proporców epoki, wysunięta nad górną krawędź panelu `owner`: przy jego lewym
 ## rogu (karta budynku) albo wyśrodkowana (`centered`, okienka). Z `icon` (PixelIcons.BATTLE) albo `shop_icon`
 ## (PixelIcons.SHOP_ICONS, grupy sklepu) przed tytułem stoi ikona 12×12, wystająca 1 px nad wstęgę.
