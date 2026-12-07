@@ -40,6 +40,9 @@ signal scout_reports_loaded(rows: Array[Dictionary], ok: bool)
 ## Odpowiedź `ranking` (#27): wiersze tabeli rodzaju `kind` (RankingBoard.Kind). `ok` false: błąd sieci
 ## albo serwera.
 signal ranking_loaded(kind: int, rows: Array[RankingBoard.Row], ok: bool)
+## Odpowiedź `season` (#640, SeasonState.parse_response); `state` null, gdy `ok` false (błąd sieci albo serwera)
+## albo odpowiedź się nie nadaje.
+signal season_loaded(state: SeasonState, ok: bool)
 ## Ostatnie obrony gracza (#99, DefenseLog.parse_response): zniszczone budynki i koniec ataku.
 ## `ok` false: błąd sieci albo serwera.
 signal defenses_loaded(rows: Array[Dictionary], ok: bool)
@@ -187,6 +190,9 @@ var _attack_call: int = AttackCall.NONE
 var _ranking: HTTPRequest
 var _ranking_kind := -1
 var _ranking_next := -1
+## Stan sezonu (#640) idzie osobnym połączeniem, naraz jedno żądanie.
+var _season: HTTPRequest
+var _season_busy := false
 ## Ostatnie obrony (#99) idą osobnym połączeniem, naraz jedno żądanie.
 var _defenses: HTTPRequest
 var _defenses_pending := false
@@ -356,6 +362,10 @@ func _ready() -> void:
 	_ranking.timeout = TIMEOUT_S
 	add_child(_ranking)
 	_ranking.request_completed.connect(_on_ranking_completed)
+	_season = HTTPRequest.new()
+	_season.timeout = TIMEOUT_S
+	add_child(_season)
+	_season.request_completed.connect(_on_season_completed)
 	_defenses = HTTPRequest.new()
 	_defenses.timeout = TIMEOUT_S
 	add_child(_defenses)
@@ -781,6 +791,38 @@ func handle_ranking(result: int, code: int, body: String) -> void:
 	_ranking_next = -1
 	if next >= 0:
 		load_ranking(next)
+
+
+## Stan sezonu gracza (#640); wynik przychodzi w `season_loaded`. False, gdy nie ma sieci. Prośba w trakcie
+## żądania nic nie wysyła (odpowiedź i tak przyjdzie).
+func load_season() -> bool:
+	if not is_online() or user_id().is_empty():
+		return false
+	if _season_busy:
+		return true
+	_season_busy = true
+	if fake_transport:
+		sent_requests.append({"path": SeasonState.PATH, "body": SeasonState.request()})
+		return true
+	if _season == null:
+		_season_busy = false
+		return false
+	var err := _season.request(config.url + SeasonState.PATH, rest_headers(), HTTPClient.METHOD_POST,
+			JSON.stringify(SeasonState.request()))
+	if err != OK:
+		handle_season(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+## Obsługa odpowiedzi `season` (bez sieci, wołana też z testów).
+func handle_season(result: int, code: int, body: String) -> void:
+	if not _season_busy:
+		return
+	_season_busy = false
+	var state: SeasonState = null
+	if outcome_of(result, code) == Outcome.OK:
+		state = SeasonState.parse_response(SupabaseConfig.parse_json(body), Time.get_ticks_msec())
+	season_loaded.emit(state, state != null)
 
 
 ## Obrony gracza zakończone po `since_s` (unix s); wynik przychodzi w `defenses_loaded`. False, gdy
@@ -1725,6 +1767,11 @@ func _on_attack_completed(result: int, code: int, _headers: PackedStringArray, b
 func _on_ranking_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_ranking(result, code, body.get_string_from_utf8())
+
+
+func _on_season_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_season(result, code, body.get_string_from_utf8())
 
 
 func _on_defenses_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
