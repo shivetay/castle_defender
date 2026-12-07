@@ -2,7 +2,7 @@ extends TestCase
 ## Liga i sezon w grze (#640): odpowiedź `season` (dane niezaufane), fazy sezonu i odliczanie od zegara serwera,
 ## liga w wierszu rankingu, żądania klienta i zgodność liczb gry z migracją serwera.
 
-const MIGRATION := "res://supabase/migrations/20261218100000_season_me.sql"
+const MIGRATION := "res://supabase/migrations/20261218110000_season_me.sql"
 const SEASONS_MIGRATION := "res://supabase/migrations/20261214100000_seasons.sql"
 const UID := "00000000-0000-0000-0000-0000000006a1"
 const SESSION_PATH := "user://test_season_session.json"
