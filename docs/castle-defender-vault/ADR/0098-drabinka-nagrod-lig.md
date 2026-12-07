@@ -1,6 +1,7 @@
 # ADR 0098: Drabinka nagród lig
 
 - **Status:** przyjęty
+- **Zmieniony przez:** [[ADR/0113-kwatera-w-donzonie-harcownik-trzech-lig|ADR 0113]] (Harcownik dla Stalowej, Złotej i Cesarskiej, trzy proporce)
 - **Data:** 2026-12-05
 - **Issue:** #641, #815, #817 (epik #45)
 

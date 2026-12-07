@@ -127,6 +127,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
+| `20261221100000_legacy_units` | #817 (PR A) | jednostki dziedzictwa: `player_rewards.unit`, rodzaj `legacy_unit`, `private.season_legacy_unit`, nowa `grant_season_rewards`. Wgrać przed rozliczeniem Sezonu 1, inaczej Harcownika nikt nie dostanie |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
