@@ -11,8 +11,10 @@ extends RefCounted
 ## budynek spoza słownika jest cały. Bez tego zburzony odcinek muru wyglądał w bitwie na cały,
 ## a jednostki przechodziły przez wyłom, którego nie było widać.
 ## `hidden` (id → true) to budynki pominięte, np. zakryte mgłą w planie ataku (#28).
+## `banner`: liga proporca Kwatery weteranów na Donżonie (#817, ADR 0113), -1 bez proporca. Ma go tylko własny zamek
+## gracza: odblokowań przeciwnika gra nie zna.
 static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTextures,
-		states: Dictionary = {}, hidden: Dictionary = {}) -> void:
+		states: Dictionary = {}, hidden: Dictionary = {}, banner: int = -1) -> void:
 	for id in grid.draw_order():
 		if hidden.has(id):
 			continue
@@ -32,7 +34,7 @@ static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTe
 		var kind := grid.kinds[id]
 		draw_wall_stubs(ci, grid, textures, id, states, hidden)
 		var tex := textures.draw_building(kind, display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
-				grid.wall_mask(id), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id))
+				grid.wall_mask(id), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id), banner)
 		ci.draw_texture(tex, Vector2(draw_origin(grid, id)))
 		draw_eaves(ci, grid, textures, id, states, hidden)
 

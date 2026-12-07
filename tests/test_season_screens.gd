@@ -78,8 +78,11 @@ func test_ladder_rows() -> bool:
 	assert_eq(SeasonLadder.multiplier_text(200), "×2,0", "pełny")
 	assert_eq(SeasonLadder.row_text(s, 0), "skrzynia ×1,0, odznaka, herb, trofeum", "Drewniana")
 	assert_eq(SeasonLadder.row_text(s, 2), "skrzynia ×1,4, herb w krzyż, darmowy generał", "Żelazna")
-	assert_eq(SeasonLadder.row_text(s, 3), "skrzynia ×1,6, herb w szachownicę, +1 kolejka", "Stalowa")
+	assert_eq(SeasonLadder.row_text(s, 3), "skrzynia ×1,6, herb w kratę, +1 kolejka, Harcownik",
+			"Stalowa z Harcownikiem (ADR 0113)")
 	assert_eq(SeasonLadder.row_text(s, 4), "skrzynia ×1,8, herb z koroną, Harcownik, tytuł", "Złota")
+	assert_true(SeasonLadder.earned(s, 3).has("Harcownik w Kwaterze weteranów"), "Stalowa dostaje Harcownika")
+	assert_true(not ", ".join(SeasonLadder.earned(s, 2)).contains("Harcownik"), "Żelazna bez Harcownika")
 	assert_eq(SeasonLadder.threshold(s, 0), 0, "Drewniana od zera")
 	assert_eq(SeasonLadder.threshold(s, 5), 1400, "Cesarska")
 	assert_eq(SeasonLadder.threshold(null, 3), -1, "bez sezonu")
