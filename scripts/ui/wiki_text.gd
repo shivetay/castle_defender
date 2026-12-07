@@ -1,7 +1,7 @@
 class_name WikiText
 extends RefCounted
 ## Hasła Wiki (#803, ekran z Ustawień): wszystko liczone z danych gry, bez osobnego tekstu do pilnowania.
-## Działy: jednostki, budynki, klasy i przewagi (z regułami: drzewce, bełty, Odwet), towary, generałowie. Wiki pokazuje wszystkie epoki; hasło ma epokę,
+## Działy: jednostki, budynki, klasy i przewagi (z regułami: drzewce, bełty, dziedzictwo, Odwet), towary, generałowie. Wiki pokazuje wszystkie epoki; hasło ma epokę,
 ## a panel przygasza te, do których gracz jeszcze nie doszedł. Hasła jednostek są bez liczb (decyzja właścicielki):
 ## epoka, gdzie się szkoli, ciąg produkcyjny (towar → wytwórca → z czego), kogo bije i kto ją kontruje.
 
@@ -303,6 +303,13 @@ static func class_entries() -> Array[Entry]:
 	bolt.body.append("Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piechotę.")
 	bolt.body.append("Jednostki: %s." % _join(_names(UnitTypes.ARMOR_PIERCING)))
 	out.append(bolt)
+	var legacy := Entry.new("Dziedzictwo", -1)
+	legacy.body.append("Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon.")
+	legacy.body.append("W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy." %
+			UnitTypes.MAX_LEGACY_SQUADS)
+	legacy.body.append("Harcownik rzuca w biegu, odskakuje przed zwarciem i nie bije budynków.")
+	legacy.body.append("Jednostki: %s." % _join(_names(UnitTypes.LEGACY)))
+	out.append(legacy)
 	out.append(revenge_entry())
 	out.append(start_entry())
 	out.append(season_entry())
