@@ -3675,7 +3675,7 @@ func _on_castle_reset_done(error: String) -> void:
 	_start_over()
 
 
-## Start sezonu wyzerował zamek na serwerze (#813, ADR 0107). Ekran „Nowy sezon” (#640, ADR 0110) pokazuje wynik
+## Start sezonu wyzerował zamek na serwerze (#813, ADR 0107). Ekran „Nowy sezon” (#640, ADR 0111) pokazuje wynik
 ## i nagrody poprzedniego sezonu; zapis na telefonie znika dopiero po „Zaczynam”. Nowy zamek dostaje seed z łańcucha
 ## sezonu (seed gracza w profilu), którego pilnuje serwer.
 func _on_season_reset(season: int, first_seed: int) -> void:

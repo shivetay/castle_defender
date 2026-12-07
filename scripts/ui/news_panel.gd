@@ -1,7 +1,7 @@
 class_name NewsPanel
 extends Node2D
 ## Tablica (#707, ADR 0085): modal po dotknięciu Tablicy, na przyciemnionym zamku. Panel w ramce epoki z tytułem
-## na wstędze i zakładkami nad panelem: Wieści i Sezon (#640, ADR 0110).
+## na wstędze i zakładkami nad panelem: Wieści i Sezon (#640, ADR 0111).
 ## Lista: wiersz w ramce z tytułem i datą, najnowsza wieść na górze, przewijana przeciągnięciem albo strzałkami.
 ## Dotknięcie wiersza pokazuje treść, Wróć wraca do listy, a z listy zamyka panel. Otwarcie Wieści oznacza wszystkie
 ## jako obejrzane (sygnał `seen`), więc herold przy Tablicy znika. Tablica nie otwiera poczty (ta jest u władcy).

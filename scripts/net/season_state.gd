@@ -7,7 +7,7 @@ extends RefCounted
 ## na telefonie od jej przyjścia (`server_now`), więc przestawiony zegar telefonu go nie zmienia.
 
 const PATH := "/functions/v1/season"
-## Co tyle sekund klient odświeża stan, gdy jest w sieci (ADR 0110: 10 minut).
+## Co tyle sekund klient odświeża stan, gdy jest w sieci (ADR 0111: 10 minut).
 const REFRESH_S := 600
 const LEAGUE_COUNT := 6
 const TOP_LEAGUE := LEAGUE_COUNT - 1

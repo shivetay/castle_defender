@@ -1,6 +1,6 @@
 class_name SeasonLadder
 extends RefCounted
-## Drabinka nagród lig (ADR 0098) do pokazania w zakładce „Sezon” i na ekranie „Nowy sezon” (#640, ADR 0110).
+## Drabinka nagród lig (ADR 0098) do pokazania w zakładce „Sezon” i na ekranie „Nowy sezon” (#640, ADR 0111).
 ## Tylko informacja: nagrody liczy i wydaje serwer (`season_perks`, `player_rewards`, poczta). Mnożnik skrzyni,
 ## liga darmowego generała i miejsca w kolejce pochodzą z ustawień sezonu (SeasonState), reszta z ADR 0098.
 @warning_ignore_start("integer_division")

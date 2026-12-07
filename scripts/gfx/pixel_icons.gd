@@ -346,7 +346,7 @@ const CHEST_SIZE := 10
 const CHEST: Array = [["..........", ".kkkkkkkk.", "kmwwwwwwmk", "kmwwwwwwmk", "kkkkTTkkkk", "klllyTlllk",
 		"klllkklllk", "kllllllllk", "kmmmmmmmmk", ".kkkkkkkk."]]
 static var _chest_atlas: ImageTexture
-## Odznaka ligi (#640, ADR 0110): tarcza 7×8 w kolorach ligi. `o` obrys i `s` cień (Palette.LEAGUE_SHADES),
+## Odznaka ligi (#640, ADR 0111): tarcza 7×8 w kolorach ligi. `o` obrys i `s` cień (Palette.LEAGUE_SHADES),
 ## `f` wypełnienie (Palette.LEAGUES), `h` blask (INK). Atlas ma 6 odznak obok siebie, indeks = liga.
 const LEAGUE_BADGE_SIZE := Vector2i(7, 8)
 const LEAGUE_BADGE: Array[String] = ["ooooooo", "ohffffo", "ohfffso", "offffso", "offffso", ".offso.", "..oso..",

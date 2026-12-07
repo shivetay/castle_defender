@@ -1,6 +1,6 @@
 class_name SeasonText
 extends RefCounted
-## Teksty zakładki „Sezon”, odznaki ligi i ekranu „Nowy sezon” (#640, ADR 0110) ze stanu z serwera (SeasonState).
+## Teksty zakładki „Sezon”, odznaki ligi i ekranu „Nowy sezon” (#640, ADR 0111) ze stanu z serwera (SeasonState).
 ## Bez rysowania, żeby testy sprawdzały każdy wariant i jego szerokość w 8 px foncie.
 @warning_ignore_start("integer_division")
 

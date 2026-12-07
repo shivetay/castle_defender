@@ -5,7 +5,7 @@ extends Node2D
 ## a pod listwą perk z badań, który teraz działa: jego nazwa i opis premii (bez perka nic). Perka nie wybiera
 ## się tu: odblokowuje go badanie (RulerPerks), a linie i zamianę widać w Badaniach. Dotyk obsługują Poczta
 ## (#411) ze zwojem w lewym górnym rogu okienka (z kropką alertu, gdy są nowe wiadomości), pod nią odznaka ligi
-## w trwającym sezonie (#640, ADR 0110), która otwiera Tablicę na zakładce Sezon, i Zamknij z X w prawym górnym rogu
+## w trwającym sezonie (#640, ADR 0111), która otwiera Tablicę na zakładce Sezon, i Zamknij z X w prawym górnym rogu
 ## okienka. Pod graczem i zamkiem linia z ligą i Elo.
 
 signal closed

@@ -1,6 +1,6 @@
 class_name NewSeasonPanel
 extends Node2D
-## Ekran „Nowy sezon” (#640, ADR 0110): po zalogowaniu, gdy serwer wyzerował zamek na start sezonu (#813). Na całym
+## Ekran „Nowy sezon” (#640, ADR 0111): po zalogowaniu, gdy serwer wyzerował zamek na start sezonu (#813). Na całym
 ## ekranie panel w ramce epoki z numerem sezonu na wstędze, wynikiem poprzedniego sezonu z odznaką ligi i nagrodami
 ## z drabinki (albo powitaniem i skrzynią powitalną), końcem nowego sezonu i przyciskiem „Zaczynam”. Dopiero on
 ## kasuje zamek na telefonie (main). Stan sezonu dochodzi z serwera (SeasonState); zanim przyjdzie, panel mówi, że

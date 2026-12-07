@@ -1,4 +1,4 @@
-# ADR 0110: Liga i sezon w grze: stan sezonu z serwera, liga w rankingu, zakładka „Sezon” i ekran „Nowy sezon”
+# ADR 0111: Liga i sezon w grze: stan sezonu z serwera, liga w rankingu, zakładka „Sezon” i ekran „Nowy sezon”
 
 - **Status:** przyjęty
 - **Data:** 2026-12-07
