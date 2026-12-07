@@ -127,3 +127,11 @@ func test_server_error_message_is_not_network() -> bool:
 			"brak sieci zostaje")
 	assert_true(server != AttackStart.error_message(SupabaseClient.NETWORK_ERROR), "różne komunikaty")
 	return true
+
+
+## #639: koniec sezonu ma własny komunikat, który mieści się w pasku.
+func test_season_closing_message() -> bool:
+	var msg := AttackStart.error_message(AttackStart.SEASON_CLOSING)
+	assert_true(msg != AttackStart.error_message("nieznany"), "własny komunikat")
+	assert_true(PixelFont.text_width(msg) <= 320 - 8, "komunikat mieści się")
+	return true

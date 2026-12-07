@@ -67,6 +67,8 @@ const ERRORS: Record<string, number> = {
   revenge_not_found: 404,
   revenge_taken: 409,
   revenge_cooldown: 409,
+  // #639 (ADR 0106): godzina przed końcem sezonu i do rozliczenia bez nowych ataków na graczy
+  season_closing: 409,
 };
 
 Deno.serve(async (req) => {
