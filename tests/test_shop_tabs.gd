@@ -82,6 +82,38 @@ func test_pin_key_separates_ads() -> bool:
 	ad.ad = true
 	assert_eq(ShopPanel.pin_key(shop), 4, "oferta sklepu: id")
 	assert_eq(ShopPanel.pin_key(ad), -4, "reklama: ujemne id, bez kolizji z ofertą sklepu")
+	for key: int in [1, 4, 2000, 999999, -1, -4, -2000, -999999]:
+		var t := ShopPanel.pin_target(key)
+		assert_true(t < ShopPanel.Target.PIN, "cel pinezki %d poniżej PIN" % key)
+		assert_eq(ShopPanel.pin_from_target(t), key, "klucz %d z celu" % key)
+	assert_true(ShopPanel.pin_target(4) != ShopPanel.pin_target(-4), "sklep i reklama o tym samym id: różne cele")
+	return true
+
+
+func test_pin_ad_card() -> bool:
+	var panel := ShopPanel.new()
+	panel.open(Economy.new(0))
+	panel.set_groups([] as Array[ShopNet.Group], true)
+	var ads := AdNet.parse_catalog([{"group_id": 7, "group_name": "Reklamy", "sort_order": 100, "offer_id": 2004,
+			"slot": 1, "name": "", "kind": ShopNet.Kind.BUILD, "build_minutes": 30, "daily_limit": 6, "used_today": 0,
+			"total_today": 0, "total_limit": 15, "day_ends_at": "2026-12-07T23:00:00+00:00",
+			"server_now": "2026-12-07T20:00:00+00:00"}], 0)
+	panel.set_ads(ads, true)
+	var asked: Array = []
+	panel.claim_requested.connect(func(id: int) -> void: asked.append(id))
+	panel.ad_requested.connect(func(id: int, res: int) -> void: asked.append([id, res]))
+	var view := Vector2(320, 180)
+	var card := ShopPanel.card_rect(view, 0, 0)
+	var t := panel.target_at(ShopPanel.pin_rect(card).get_center(), view)
+	assert_eq(t, ShopPanel.pin_target(-2004), "dotyk pinezki reklamy")
+	panel.activate(t)
+	assert_eq(panel.pins, [-2004] as Array[int], "reklama przypięta ujemnym kluczem")
+	assert_true(asked.is_empty(), "pinezka nie odbiera i nie startuje reklamy")
+	panel.activate(ShopPanel.Target.TAB + T.PINNED)
+	assert_eq(_ids(panel.shown_groups()), [[7, [2004]]], "reklama w Przypiętych")
+	panel.activate(t)
+	assert_true(panel.pins.is_empty() and asked.is_empty(), "odpięta, dalej bez odbioru")
+	panel.free()
 	return true
 
 
@@ -104,12 +136,12 @@ func test_panel_tabs_and_pins() -> bool:
 	panel.activate(ShopPanel.Target.TAB + T.GOLD)
 	assert_eq(panel.tab, T.GOLD, "dotknięcie zakładki")
 	assert_eq(_ids(panel.shown_groups()), [[1, [11]]], "lista Złota")
-	panel.activate(ShopPanel.Target.PIN - 11)
+	panel.activate(ShopPanel.pin_target(11))
 	assert_eq(panel.pins, [11] as Array[int], "przypięte")
 	assert_eq(saved, [[11]], "zapis pinów")
 	panel.activate(ShopPanel.Target.TAB + T.PINNED)
 	assert_eq(_ids(panel.shown_groups()), [[1, [11]]], "zakładka Przypięte")
-	panel.activate(ShopPanel.Target.PIN - 11)
+	panel.activate(ShopPanel.pin_target(11))
 	assert_true(panel.pins.is_empty(), "odpięte")
 	assert_true(panel.shown_groups().is_empty(), "pusta zakładka Przypięte")
 	assert_eq(panel.empty_text(), ShopPanel.EMPTY_PINNED, "podpowiedź pinezki")
@@ -139,7 +171,7 @@ func test_pin_limit() -> bool:
 	panel.open(Economy.new(0))
 	panel.set_groups(_catalog(), true)
 	panel.pins = [1, 2, 3, 4, 5, 6] as Array[int]
-	panel.activate(ShopPanel.Target.PIN - 10)
+	panel.activate(ShopPanel.pin_target(10))
 	assert_eq(panel.pins.size(), ShopPanel.MAX_PINS, "najwyżej MAX_PINS")
 	assert_true(not panel.pins.has(10), "siódmy pin nie wchodzi")
 	assert_eq(panel.status, ShopPanel.PINS_FULL % ShopPanel.MAX_PINS, "komunikat limitu")
@@ -202,7 +234,7 @@ func test_pin_on_card_layout() -> bool:
 	panel.open(Economy.new(0))
 	panel.set_groups(_catalog(), true)
 	var first := ShopPanel.card_rect(view, 0, 0)
-	assert_eq(panel.target_at(ShopPanel.pin_rect(first).get_center(), view), ShopPanel.Target.PIN - 10, "dotyk pinezki")
+	assert_eq(panel.target_at(ShopPanel.pin_rect(first).get_center(), view), ShopPanel.pin_target(10), "dotyk pinezki")
 	assert_eq(panel.target_at(ShopPanel.button_rect(first).get_center(), view), ShopPanel.Target.CARD + 10,
 			"przycisk karty dalej działa")
 	var tabs := ShopPanel.tab_rects(view)

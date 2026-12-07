@@ -25,7 +25,8 @@ signal ad_requested(offer_id: int, resource: int)
 ## Gracz przypiął albo odpiął ofertę (#860): cała lista do zapisu w profilu.
 signal pins_changed(pins: Array[int])
 
-## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; PIN - pin_key: pinezka karty.
+## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; pin_target(pin_key): pinezka
+## karty, zawsze poniżej PIN (także ujemny klucz reklamy).
 enum Target { NONE = -1, CHOICE = 10, TAB = 20, CLOSE = 100, CARD = 1000, PIN = -1000 }
 enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED }
 ## Zakładki Targu (#860) od lewej; Dekoracje czekają na oferty dekoracji (na razie puste).
@@ -181,6 +182,18 @@ static func category(o: ShopNet.Offer) -> int:
 ## Klucz pinezki: id oferty sklepu, a oferty za reklamę z ujemnym id (osobna tabela, id mogą się powtarzać).
 static func pin_key(o: ShopNet.Offer) -> int:
 	return -o.id if o.ad else o.id
+
+
+## Cel dotyku pinezki dla klucza `key` (pin_key): PIN - 2·id dla oferty sklepu, PIN - 2·id - 1 dla reklamy, więc
+## każdy klucz daje cel poniżej PIN i nie miesza się z CARD ani z innymi celami.
+static func pin_target(key: int) -> int:
+	return Target.PIN - (2 * key if key > 0 else -2 * key + 1)
+
+
+## Klucz pinezki z celu dotyku (odwrotność pin_target).
+static func pin_from_target(t: int) -> int:
+	var n := Target.PIN - t
+	return n / 2 if n % 2 == 0 else -(n - 1) / 2
 
 
 ## Grupy zakładki `t` w kolejności `list`: tylko pasujące oferty (Przypięte: klucze z `pins`), pusta grupa znika.
@@ -511,7 +524,7 @@ func target_at(p: Vector2, view: Vector2) -> int:
 			if card.size.x <= 0:
 				continue
 			if pin_rect(card).has_point(p):
-				return Target.PIN - pin_key(g.offers[i])
+				return pin_target(pin_key(g.offers[i]))
 			if g.offers[i].id == choosing_offer:
 				for res in ShopNet.BOOST_RESOURCES:
 					if choice_rect(card, res).has_point(p):
@@ -530,7 +543,7 @@ func activate(t: int) -> void:
 		select_tab(t - Target.TAB)
 		return
 	if t < Target.PIN:
-		toggle_pin(Target.PIN - t)
+		toggle_pin(pin_from_target(t))
 		return
 	if pending_offer != 0:
 		return
