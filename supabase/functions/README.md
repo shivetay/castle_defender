@@ -32,5 +32,9 @@ Edge Functions (Deno / TypeScript) wywoływane z klienta lub crona.
 `FCM_SERVICE_ACCOUNT` (JSON konta serwisowego Firebase, ustawia właścicielka: `supabase secrets set`).
 Bez sekretu push się nie wysyła. Do logów tylko kody błędów, bez tokenów urządzeń.
 
+`_shared/attack_rulers.ts` (#872, ADR 0112): władcy sezonowi ataku (`attacks.attacker_ruler`, `defender_ruler`,
+zapisani przy starcie). `start_attack` (zamek-bot z planem: `attacker_ruler`), `launch_attack` i `attack_replay`
+(oba pola) oddają ich w odpowiedzi; błąd odczytu to 500, bo bitwa bez władców nie zgodziłaby się z workerem.
+
 Nowe funkcje: bez sekretów w repo; wynik/łup/ranking nie ufaj payloadom z klienta
 (skill `pvp-anti-cheat`).

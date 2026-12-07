@@ -5,6 +5,7 @@
 // i planem (kto atakował, gra tu nie potrzebuje).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { attackRulers } from "../_shared/attack_rulers.ts";
 import { clientOutdated } from "../_shared/client_version.ts";
 
 const cors = {
@@ -79,6 +80,10 @@ Deno.serve(async (req) => {
   if (!row) {
     return json({ error: "replay_failed" }, 500);
   }
+  const rulers = await attackRulers(admin, attackId);
+  if (!rulers) {
+    return json({ error: "replay_failed" }, 500);
+  }
   return json({
     id: attackId,
     map_seed: row.map_seed,
@@ -99,6 +104,9 @@ Deno.serve(async (req) => {
     side: row.side ?? null,
     // #834: drugi start ataku (null: bez drugiego startu, powtórka jak dotąd)
     side2: row.side2 ?? null,
+    // #872: władcy sezonowi obu stron z chwili startu (null: powtórka jak dotąd)
+    attacker_ruler: rulers.attacker_ruler,
+    defender_ruler: rulers.defender_ruler,
     result: row.result ?? {},
     loot: row.loot ?? [0, 0, 0, 0],
     finished_at: row.finished_at,

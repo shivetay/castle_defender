@@ -19,6 +19,7 @@
 // oddaje zapisaną stronę (`side`, bez klucza: domyślna). Przy ataku na gracza stronę wybiera się dopiero w launch_attack.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { attackRulers } from "../_shared/attack_rulers.ts";
 import { clientOutdated } from "../_shared/client_version.ts";
 import { MAX_GENERAL } from "../_shared/generals.ts";
 
@@ -271,6 +272,12 @@ Deno.serve(async (req) => {
       if (row.side != null) {
         payload.side = row.side;
       }
+      // #872: władca sezonowy atakującego z chwili startu (Wódz w bitwie z botem)
+      const rulers = await attackRulers(admin, row.attack_id);
+      if (!rulers) {
+        return json({ error: "start_failed" }, 500);
+      }
+      payload.attacker_ruler = rulers.attacker_ruler;
     }
   }
   return json(payload);
