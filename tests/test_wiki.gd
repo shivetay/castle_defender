@@ -169,6 +169,12 @@ func test_class_entries() -> bool:
 	var legacy := _text(_find(classes, "Dziedzictwo"))
 	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
 	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")
+	assert_true(legacy.contains("Stalowa, Złota i Cesarska"), "trzy ligi Harcownika (ADR 0113)")
+	assert_true(legacy.contains(Hud.VETERANS_LABEL) and legacy.contains("Donżonu"), "Kwatera weteranów na karcie Donżonu")
+	assert_true(legacy.contains("proporzec"), "proporzec według ligi")
+	var keep := _text(_find(WikiText.building_entries(), BuildingTypes.name_of(BuildingTypes.Kind.KEEP)))
+	assert_true(keep.contains("Kwaterę weteranów"), "opis Donżonu wspomina Kwaterę (#817)")
+	assert_true(keep.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Donżon szkoli Harcownika")
 	return true
 
 

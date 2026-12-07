@@ -308,6 +308,12 @@ static func class_entries() -> Array[Entry]:
 	legacy.body.append("W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy." %
 			UnitTypes.MAX_LEGACY_SQUADS)
 	legacy.body.append("Harcownik rzuca w biegu, odskakuje przed zwarciem i nie bije budynków.")
+	var leagues := PackedStringArray(TrophyNet.LEAGUE_NAMES.slice(SeasonLadder.VETERAN_LEAGUE))
+	var last := leagues[leagues.size() - 1]
+	leagues.remove_at(leagues.size() - 1)
+	legacy.body.append("W Sezonie 1 Harcownika dostają ligi %s i %s." % [", ".join(leagues), last])
+	legacy.body.append("Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie." % Hud.VETERANS_LABEL)
+	legacy.body.append("Na Donżonie powiewa wtedy proporzec w kolorze najlepszej ligi.")
 	legacy.body.append("Jednostki: %s." % _join(_names(UnitTypes.LEGACY)))
 	out.append(legacy)
 	out.append(revenge_entry())

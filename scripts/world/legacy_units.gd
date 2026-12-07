@@ -25,3 +25,20 @@ func has(unit: int) -> bool:
 ## Najlepsza liga wariantu jednostki `unit` albo -1 bez odblokowania.
 func league(unit: int) -> int:
 	return int(unlocked.get(unit, -1))
+
+
+## Najlepsza liga spośród odblokowanych jednostek albo -1 bez odblokowania: kolor proporca Kwatery weteranów na
+## Donżonie (BuildingArt.draw_veteran_banner).
+func best_league() -> int:
+	var best := -1
+	for l: int in unlocked.values():
+		best = maxi(best, l)
+	return best
+
+
+## Pierwsza odblokowana jednostka w kolejności UnitTypes.LEGACY albo -1: ją zaznacza Kwatera weteranów (#817).
+func first_unit() -> int:
+	for unit in UnitTypes.LEGACY:
+		if has(unit):
+			return unit
+	return -1
