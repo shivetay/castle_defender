@@ -77,11 +77,12 @@ static func units_title(kind: int) -> String:
 
 
 ## Łańcuchy ewolucji jednostek budynku `kind` z epoki `age` i wcześniejszych (#770): każdy to jednostki od
-## najstarszej do najnowszej (UnitTypes.successor), w kolejności RecruitPanel.units_for. Późniejszych epok nie ma.
+## najstarszej do najnowszej (UnitTypes.successor), w kolejności RecruitPanel.units_for. Późniejszych epok nie ma,
+## a jednostek dziedzictwa (#817) też nie: ma je sekcja Kwatery weteranów na karcie Donżonu (ADR 0113).
 static func unit_chains(kind: int, age: int) -> Array:
 	var out: Array = []
 	for unit in RecruitPanel.units_for(kind):
-		if UnitTypes.age(unit) > age:
+		if UnitTypes.age(unit) > age or UnitTypes.is_legacy(unit):
 			continue
 		var prev := UnitTypes.predecessor(unit)
 		if not out.is_empty() and prev >= 0 and (out[-1] as Array).back() == prev:
