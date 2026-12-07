@@ -7,6 +7,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
+import { cleanShowcase } from "../_shared/showcase.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -78,6 +79,8 @@ Deno.serve(async (req) => {
     ruler: String(row.ruler ?? ""),
     points: Number(row.points ?? 0),
     is_me: row.is_me === true,
+    // #641: herb, odznaka i tytuł za ligę
+    showcase: cleanShowcase(row.showcase),
   }));
   return json({ kind: b.kind, rows });
 });
