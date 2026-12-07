@@ -205,7 +205,19 @@ static func building_entries() -> Array[Entry]:
 		var e := Entry.new(BuildingTypes.name_of(kind), BuildPanel.age_of(kind))
 		e.body = building_body(kind)
 		out.append(e)
+	out.append(trophy_entry())
 	return out
+
+
+## Trofeum sezonu (#822, ADR 0109): budynek spoza panelu Buduj (zakładka Trofea), z regułami, których nie ma w danych.
+static func trophy_entry() -> Entry:
+	var e := Entry.new(BuildingTypes.name_of(BuildingTypes.Kind.TROPHY), -1)
+	e.body.append("%s." % BuildPanel.DESCRIPTIONS[BuildingTypes.Kind.TROPHY])
+	e.body.append("Dostajesz je po sezonie z minimum udziału, jedno na sezon. Kolor znaku i cokołu to liga na koniec sezonu.")
+	e.body.append("Stawiasz je z zakładki Trofea w panelu Buduj: bez kosztu i kolejki, najwyżej jedno trofeum danego sezonu.")
+	e.body.append("W bitwie to pusta kratka: nie jest celem, wojsko przez nie przechodzi.")
+	e.body.append("Rozbiórka zwraca je do kolekcji. Nowy sezon i Zacznij od nowa zdejmują trofea z zamku, kolekcja zostaje.")
+	return e
 
 
 static func building_body(kind: int) -> PackedStringArray:

@@ -97,6 +97,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.SIEGE_WORKSHOP: "Jeden na zamek; machiny wymagają swoich technologii",
 	BuildingTypes.Kind.TAX_COLLECTOR: "Jeden na zamek; złoto co dobę do skrzyni przy portrecie",
 	BuildingTypes.Kind.WATCHTOWER: "Oblężenie: 5 fal samouczka, potem fale bez końca z nagrodą",
+	BuildingTypes.Kind.TROPHY: "Nagroda za sezon PvP, kolor ligi; ozdoba bez premii",
 }
 
 var research: Research
