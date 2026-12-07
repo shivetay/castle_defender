@@ -112,11 +112,8 @@ func test_edge_cell_rules() -> bool:
 		_put(t, Vector2i(7, y), TerrainMap.Tile.WATER)
 	assert_eq(AttackSide.edge_cell(t, S.EAST), AttackSide.NONE, "cała krawędź w wodzie")
 	assert_eq(AttackSide.start_cell(t, S.EAST), Vector2i(3, 7), "strona bez lądu: atak z drogi")
-	assert_eq(AttackSide.available(t, [S.NORTH, S.EAST, S.SOUTH, S.WEST] as Array[int]),
-			[S.NORTH, S.SOUTH, S.WEST] as Array[int], "strona w wodzie niedostępna")
-	assert_eq(AttackSide.available(t, [] as Array[int]), [S.SOUTH] as Array[int], "bez zwiadu tylko domyślna")
-	assert_eq(AttackSide.available(t, [S.WEST] as Array[int]), [S.SOUTH, S.WEST] as Array[int],
-			"domyślna i odsłonięta")
+	assert_eq(AttackSide.available(t), [S.NORTH, S.SOUTH, S.WEST] as Array[int],
+			"pierwszy start bez zwiadu: każda strona z lądem (#834), w wodzie niedostępna")
 	return true
 
 
@@ -267,15 +264,13 @@ func test_player_castle_sides() -> bool:
 	for r: Rect2i in _start(map_seed, [])["footprint"]:
 		box = r if not box.has_area() else box.merge(r)
 	assert_eq(pc.castle_box, box, "zabudowa z zarysu")
-	var t := pc.target.grid.terrain
-	assert_eq(pc.sides(), AttackSide.available(t, [] as Array[int]), "bez zwiadu tylko domyślna")
+	assert_eq(pc.scouted_sides(), [] as Array[int], "bez zwiadu żadna strona odsłonięta")
 	pc = PlayerCastle.from_start(_start(map_seed, [box.position.x, box.position.y, box.size.x, box.size.y]),
 			[[0, 3]], 0)
-	assert_eq(pc.sides(), AttackSide.available(t, [0, 1, 2, 3] as Array[int]), "pełny zwiad: wszystkie z lądem")
+	assert_eq(pc.scouted_sides(), [0, 1, 2, 3] as Array[int], "pełny zwiad: wszystkie strony")
 	var west := [box.position.x, box.position.y + (box.size.y >> 1), 1, 1]
 	pc = PlayerCastle.from_start(_start(map_seed, west), [[0, 3]], 0)
-	assert_true(pc.sides().has(AttackSide.default_side(t)), "domyślna zawsze")
-	assert_true(pc.sides().has(S.WEST) or AttackSide.edge_cell(t, S.WEST) == AttackSide.NONE, "odsłonięty zachód")
+	assert_eq(pc.scouted_sides(), [S.WEST] as Array[int], "odsłonięty zachód")
 	return true
 
 

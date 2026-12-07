@@ -20,7 +20,7 @@ func test_side_button_layout() -> bool:
 	assert_eq(AttackPanel.target_at(r.get_center(), view, left, right, 3), AttackPanel.Target.SIDE, "dotknięcie startu")
 	assert_eq(AttackPanel.target_at(Vector2(r.end.x + 2, r.get_center().y), view, left, right, 3),
 			AttackPanel.Target.NONE, "obok przycisku mapa")
-	for text: String in [AttackPanel.SIDE_NOTE_SCOUT, AttackPanel.SIDE_NOTE_WATER]:
+	for text: String in [AttackPanel.SIDE_NOTE_WATER, AttackPanel.SIDE2_NOTE_SCOUT, AttackPanel.SIDE2_NOTE_BOT]:
 		assert_true(PixelFont.text_width(text) <= right - left, "notka „%s” w pasku" % text)
 	return true
 
@@ -38,7 +38,7 @@ func _panel(sides: Array[int]) -> AttackPanel:
 func test_side_button_cycles_and_moves_spawn() -> bool:
 	var panel := _panel([] as Array[int])
 	var t := panel.planner.bot.grid.terrain
-	var sides := AttackSide.available(t, [0, 1, 2, 3] as Array[int])
+	var sides := AttackSide.available(t)
 	panel.sides = sides
 	var def := AttackSide.default_side(t)
 	var messages: Array[String] = []
@@ -66,7 +66,7 @@ func test_single_side_only_explains() -> bool:
 	panel.hint.connect(func(m: String) -> void: hints.append(m))
 	panel.activate(AttackPanel.Target.SIDE)
 	assert_eq(panel.planner.plan.side, -1, "strona bez zmian")
-	assert_eq(hints, [AttackPanel.SIDE_NOTE_SCOUT] as Array[String], "notka zamiast zmiany")
+	assert_eq(hints, [AttackPanel.SIDE_NOTE_WATER] as Array[String], "notka zamiast zmiany")
 	panel.planner.free()
 	panel.free()
 	return true

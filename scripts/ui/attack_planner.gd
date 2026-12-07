@@ -31,6 +31,7 @@ const HOLD_DRAG := "Przenieś postój: upuść na trawę"
 const END_HIT := 6
 ## Napis znacznika startu ataku na mapie (#601).
 const START_BADGE := "Start"
+const START2_BADGE := "Start 2"
 ## Mgła (#28, #355, #828): chmury nad całym obszarem zamku, bez zarysów budynków.
 ## Margines mgły wokół zabudowy, w kratkach (#355).
 const FOG_MARGIN := 1
@@ -325,7 +326,8 @@ static func fire_hold(o: AttackPlan.Order, b: BotCastle, unit: int, research: Re
 	var id := target_id(b.grid, goal) if goal != AttackPlan.NO_TARGET else 0
 	if id == 0:
 		return AttackPlan.NO_TARGET
-	return Battle.fire_hold_cell(b.spawn, grid.buildings[id], r, grid.terrain.size, free, UnitTypes.min_range(unit))
+	return Battle.fire_hold_cell(entry_of(o, b), grid.buildings[id], r, grid.terrain.size, free,
+			UnitTypes.min_range(unit))
 
 
 ## Czy `world` (piksele świata) trafia w obszar postoju Ostrzału `hold` (3×3 kratki, więcej niż 12×12 px
@@ -391,7 +393,7 @@ static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2
 		out_hold.append_array(o.waypoints)
 		out_hold.append(goal_cell)
 		return out_hold
-	var out: Array[Vector2i] = [b.spawn]
+	var out: Array[Vector2i] = [entry_of(o, b)]
 	if o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
 		# Tabor: sama trasa, z podglądem przenoszonego postoju
 		out.append_array(o.waypoints)
@@ -401,7 +403,7 @@ static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2
 	var goal := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
 	if o.manoeuvre == AttackPlan.Manoeuvre.FLANK and o.waypoints.is_empty() and goal != AttackPlan.NO_TARGET:
 		# ten sam punkt obejścia, który wyznaczy bitwa (Battle.set_plan)
-		out.append(Battle.flank_point_between(b.spawn, goal, o.flank_left, b.grid.terrain.size))
+		out.append(Battle.flank_point_between(entry_of(o, b), goal, o.flank_left, b.grid.terrain.size))
 	out.append_array(o.waypoints)
 	if goal != AttackPlan.NO_TARGET:
 		out.append(goal)
@@ -429,6 +431,12 @@ static func line_pixels(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	return out
 
 
+## Wejście oddziału z rozkazem `o` na mapie planu: drugi start (#834) dla oddziału z `second`, gdy plan go ma
+## (b.spawn2), inaczej pierwszy, jak w bitwie (Battle.start_of).
+static func entry_of(o: AttackPlan.Order, b: BotCastle) -> Vector2i:
+	return b.spawn2 if o.second and b.spawn2 != AttackSide.NONE else b.spawn
+
+
 static func cell_center_px(c: Vector2i) -> Vector2i:
 	@warning_ignore("integer_division")
 	return c * TerrainMap.CELL + Vector2i.ONE * (TerrainMap.CELL / 2)
@@ -438,16 +446,16 @@ static func cell_center_px(c: Vector2i) -> Vector2i:
 ## oddziałów idą od wejścia w głąb mapy, a numer oddziału stoi na samym wejściu): przy lewej i prawej krawędzi pod
 ## strefą (przy dolnym rogu nad nią), bo nad strefą przy krawędzi stoi kolumna HUD z przyciskiem strony (review #762),
 ## przy górnej i dolnej na prawo od niej (przy prawym rogu na lewo). Cały znacznik leży na mapie `size`×`size` kratek.
-static func start_badge_center(spawn: Vector2i, size: int) -> Vector2i:
+static func start_badge_center(spawn: Vector2i, size: int, label: String = START_BADGE) -> Vector2i:
 	var c := cell_center_px(spawn)
-	var half := PlanMarks.badge_rect(Vector2i.ZERO, START_BADGE).size / 2
+	var half := PlanMarks.badge_rect(Vector2i.ZERO, label).size / 2
 	var reach := (ZONE_RADIUS + 1) * TerrainMap.CELL
 	var px := size * TerrainMap.CELL
 	if spawn.x == 0 or spawn.x == size - 1:
 		c.y += reach + half.y if c.y + reach + 2 * half.y <= px else -(reach + half.y)
 	else:
 		c.x += reach + half.x if c.x + reach + 2 * half.x <= px else -(reach + half.x)
-	var r := PlanMarks.badge_rect(c, START_BADGE)
+	var r := PlanMarks.badge_rect(c, label)
 	c.x += maxi(0, -r.position.x) - maxi(0, r.end.x - px)
 	c.y += maxi(0, -r.position.y) - maxi(0, r.end.y - px)
 	return c
@@ -473,10 +481,14 @@ func _draw() -> void:
 	else:
 		CastleView.draw_buildings(self, bot.grid, textures, states)
 	PlanMarks.zone(self, zone_rect(bot.spawn, bot.grid.terrain.size), Palette.VALID, 0.15)
+	if bot.spawn2 != AttackSide.NONE:
+		PlanMarks.zone(self, zone_rect(bot.spawn2, bot.grid.terrain.size), Palette.VALID, 0.15)
 	if plan == null or not show_plan:
 		return
-	# znacznik startu (#601): strona wejścia armii, przy krawędzi mapy wsunięty w mapę
+	# znacznik startu (#601): strona wejścia armii, przy krawędzi mapy wsunięty w mapę; drugi start (#834) obok swojej
 	PlanMarks.badge(self, start_badge_center(bot.spawn, bot.grid.terrain.size), START_BADGE, Palette.VALID)
+	if bot.spawn2 != AttackSide.NONE:
+		PlanMarks.badge(self, start_badge_center(bot.spawn2, bot.grid.terrain.size, START2_BADGE), START2_BADGE, Palette.VALID)
 	# najpierw pozostałe oddziały, na wierzchu wybrany
 	for o in plan.orders:
 		if o.squad != selected:

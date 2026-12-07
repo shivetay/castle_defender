@@ -27,7 +27,7 @@ var battle_seed := 0
 ## Co odsłonił zwiad (#28, z serwera); plan pokazuje tylko to, resztę zamku zakrywa mgła (#355).
 var intel := ScoutIntel.new()
 ## Prostokąt zabudowy z zarysu w `start_attack` (cały zamek z chwili startu, jak `castle_rects` kopii na serwerze):
-## jego przekątne dzielą strony odsłonięte zwiadem (#601, AttackSide.revealed).
+## jego przekątne dzielą strony odsłonięte zwiadem (#601, AttackSide.revealed; drugi start #834).
 var castle_box := Rect2i()
 ## Zamek-cel dla planu i bitwy: siatka, donżon jako cel, wejście z drogi i załoga obrońcy.
 var target: BotCastle
@@ -103,10 +103,10 @@ static func from_start(start: Dictionary, sent_army: Array, now_s: int, age: int
 	return pc if pc.target != null else null
 
 
-## Strony startu do wyboru w planie (#601, ADR 0084): domyślna (z drogi) i odsłonięte przez zwiad z `start_attack`
-## (ten sam raport, który serwer sprawdza w `launch_attack`), tylko z lądem na krawędzi.
-func sides() -> Array[int]:
-	return AttackSide.available(target.grid.terrain, AttackSide.revealed(castle_box, intel.region))
+## Strony odsłonięte zwiadem z `start_attack` (#601; ten sam raport, który serwer sprawdza w `launch_attack`): tylko
+## na nich może stać drugi start (#834, ADR 0110, AttackSide.second_options).
+func scouted_sides() -> Array[int]:
+	return AttackSide.revealed(castle_box, intel.region)
 
 
 ## Zamek-cel planu przed zatwierdzeniem (#28): teren z `map_seed`, zarys budynków jako zaślepki
@@ -139,14 +139,14 @@ func is_launched() -> bool:
 ## Pełne kopie zamku i obrony z `launch_attack` (#28, AttackLaunch.parse_response): siatka planu
 ## zmienia się na prawdziwy zamek (ten sam teren, więc cele i trasy planu zostają), a bitwa ma
 ## załogę, zadania, pułapki i badania obrońcy oraz plan i badania atakującego zapisane na serwerze (#29), a armia
-## wchodzi ze strony zapisanej przy planie (`side`, #601).
+## wchodzi ze strony zapisanej przy planie (`side`, #601), a oddziały z drugiego startu z `side2` (#834).
 ## False, gdy kopia jest nieczytelna, bez donżonu albo bez poprawnego planu dla armii ze startu.
 func apply_launch(launch: Dictionary) -> bool:
 	var castle: Variant = launch.get("castle")
 	if not castle is Dictionary or str(launch.get("id", attack_id)) != attack_id:
 		return false
 	var server_plan := AttackPlan.from_server(launch.get("plan"), AttackPlan.plan_squads(army.size(), waves),
-			launch.get("side"))
+			launch.get("side"), launch.get("side2"))
 	if server_plan == null:
 		return false
 	var techs := AttackLaunch.parse_techs(launch.get("techs"))

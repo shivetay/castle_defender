@@ -13,7 +13,9 @@ static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPl
 		general: Generals.General, ruler_perk: int, doctrine: int = CastleDoctrine.Doctrine.NONE,
 		waves: Vector2i = Vector2i.ZERO) -> Battle:
 	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, spawn_of(bot, plan), battle_seed)
-	b.set_plan(AttackPlan.from_dict(plan.to_dict()))
+	var copy := AttackPlan.from_dict(plan.to_dict())
+	copy.side2 = -1  # na zamku-bocie drugiego startu nie ma (#834, ADR 0110)
+	b.set_plan(copy)
 	b.apply_research(Battle.Side.ATTACKER, research)  # A1 topory i A2 łuki atakującego (#12)
 	b.set_general(Battle.Side.ATTACKER, general)  # generał ataku (#31)
 	b.set_ruler_perk(Battle.Side.ATTACKER, ruler_perk)  # Zdobywca (#32)

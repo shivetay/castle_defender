@@ -35,6 +35,12 @@ extends RefCounted
 ## Strona startu (#601, ADR 0084): `side` to krawędź mapy, z której wchodzi armia (AttackSide.Side), a -1 to strona
 ## domyślna (droga wejścia). Pole dotyczy całego planu, a nie rozkazu, i idzie do serwera tylko po wyborze innej
 ## strony (osobny klucz `side` w żądaniu, put_side), więc plan bez wyboru wygląda jak dotąd.
+## Pierwszą stronę gracz wybiera dowolnie, także bez zwiadu (#834, ADR 0110).
+##
+## Drugi start (#834, ADR 0110): `side2` to druga krawędź, z której wchodzą oddziały z rozkazem `second`, tylko na
+## stronie odsłoniętej zwiadem (na zamku-bocie go nie ma); -1: bez drugiego startu. `side2` idzie w osobnym kluczu
+## żądania `launch_attack` (put_second), a `second` w rozkazie tylko przy oddziale ze startu 2 i tylko z `side2`.
+## Rezerwy (#691) wchodzą zawsze z pierwszego startu.
 ##
 ## Na machiny (#692, ADR 0087): konnica bije najbliższy oddział machin obrońcy (BattleConfig.HUNT_TARGETS), a bez
 ## machin najbliższego obrońcę, do którego dojedzie; nie burzy murów ani budynków. Gdy nie ma ani machin, ani
@@ -94,7 +100,7 @@ const CELL_MAX := 63
 ## `escort` (#106) wysyła tylko Osłona: rozkaz bez niego przejdzie też przez starszy serwer. `hold` (#730)
 ## wysyła tylko Ostrzał z ręcznym postojem.
 const ORDER_KEYS: Array[String] = ["squad", "manoeuvre", "target", "waypoints", "start", "start_value", "retreat",
-		"flank_left", "escort", "hold"]
+		"flank_left", "escort", "hold", "second"]
 
 
 class Order:
@@ -115,11 +121,15 @@ class Order:
 	var escort := 0
 	## Ostrzał (#730): ręczny postój strzelców; NO_TARGET = postój liczy bitwa (#314).
 	var hold := Vector2i(-1, -1)
+	## Drugi start (#834): oddział wchodzi ze strony `side2` planu (bez niej z pierwszego startu).
+	var second := false
 
 
 var orders: Array[Order] = []
 ## Strona startu (AttackSide.Side) albo -1: domyślna.
 var side := -1
+## Drugi start (#834, AttackSide.Side) albo -1: bez drugiego startu.
+var side2 := -1
 
 
 static func max_squads(age: int) -> int:
@@ -350,10 +360,14 @@ func to_dict() -> Dictionary:
 			d["escort"] = o.escort  # tylko Osłona (#106): bez klucza plan przejdzie też przez starszy serwer
 		if o.manoeuvre == Manoeuvre.RANGED and o.hold != NO_TARGET:
 			d["hold"] = [o.hold.x, o.hold.y]  # tylko Ostrzał z ręcznym postojem (#730)
+		if o.second and side2 >= 0:
+			d["second"] = true  # tylko oddział ze startu 2 (#834), i tylko gdy plan ma drugi start
 		list.append(d)
 	var out := {"orders": list}
 	if side >= 0:
 		out["side"] = side  # strona startu (#601) tylko po wyborze
+	if side2 >= 0:
+		out["side2"] = side2  # drugi start (#834) tylko po wyborze
 	return out
 
 
@@ -369,6 +383,19 @@ func put_side(d: Dictionary) -> void:
 		d["side"] = side
 
 
+## Dopisuje drugi start (#834) do żądania `launch_attack` `d`, tylko gdy plan go ma. Na zamek-bota (start_attack)
+## nie idzie: tam drugiego startu nie ma.
+func put_second(d: Dictionary) -> void:
+	if side2 >= 0:
+		d["side2"] = side2
+
+
+## Czy oddział `squad` wchodzi z drugiego startu (#834): ma rozkaz `second`, a plan drugi start.
+func enters_second(squad: int) -> bool:
+	var o := order_for(squad)
+	return side2 >= 0 and o != null and o.second
+
+
 ## Strona startu z serwera (#601): brak pola (null) to -1 (domyślna), liczba 0..3 to strona, a coś innego -2.
 static func side_from(raw: Variant) -> int:
 	if raw == null:
@@ -382,13 +409,15 @@ static func side_from(raw: Variant) -> int:
 ## osłona i start po oddziale tylko w 1..`squads` (z falami ataku `squads` to 1. fala, plan_squads, #691),
 ## liczby całkowite w zakresach gry, bez obcych kluczy. Null, gdy coś się nie zgadza (bez wyjątków
 ## i bez częściowego planu: powtórka z innego planu wyglądałaby inaczej niż bitwa atakującego).
-## `side_raw`: strona startu zapisana na serwerze (#601, side_from), osobno od rozkazów.
-static func from_server(raw: Variant, squads: int, side_raw: Variant = null) -> AttackPlan:
+## `side_raw`: strona startu zapisana na serwerze (#601, side_from), osobno od rozkazów; `side2_raw` to drugi
+## start (#834, tak samo). Rozkaz z `second` bez drugiego startu albo drugi start równy pierwszemu to zły plan.
+static func from_server(raw: Variant, squads: int, side_raw: Variant = null, side2_raw: Variant = null) -> AttackPlan:
 	if not raw is Array or (raw as Array).is_empty() or (raw as Array).size() > squads:
 		return null
 	var p := AttackPlan.new()
 	p.side = side_from(side_raw)
-	if p.side < -1:
+	p.side2 = side_from(side2_raw)
+	if p.side < -1 or p.side2 < -1 or (p.side2 >= 0 and p.side2 == p.side):
 		return null
 	for e: Variant in raw as Array:
 		if not e is Dictionary:
@@ -410,6 +439,9 @@ static func from_server(raw: Variant, squads: int, side_raw: Variant = null) -> 
 		var hold := _cell(d.get("hold"), false) if d.has("hold") else NO_TARGET
 		if d.has("hold") and (hold.x < 0 or m != Manoeuvre.RANGED):
 			return null
+		# drugi start (#834): tylko `true` i tylko w planie z drugim startem
+		if d.has("second") and (not d.get("second") is bool or not d.get("second") or p.side2 < 0):
+			return null
 		# start po oddziale tylko po oddziale planu (#691: nie po rezerwie, która jest poza planem)
 		var waits := start_kind == Start.AFTER_SQUAD and (start_value < 1 or start_value > squads)
 		if squad < 0 or m < 0 or start_kind < 0 or start_value < 0 or retreat < 0 or escort < 0 or target.x < -1 \
@@ -428,6 +460,7 @@ static func from_server(raw: Variant, squads: int, side_raw: Variant = null) -> 
 		o.flank_left = flank as bool
 		o.escort = escort
 		o.hold = hold
+		o.second = d.has("second")
 	return p
 
 
@@ -463,6 +496,7 @@ static func _cell(v: Variant, allow_none: bool) -> Vector2i:
 static func from_dict(d: Dictionary) -> AttackPlan:
 	var p := AttackPlan.new()
 	p.side = maxi(-1, side_from(d.get("side")))
+	p.side2 = maxi(-1, side_from(d.get("side2")))
 	for e: Variant in d.get("orders", []) as Array:
 		if not e is Dictionary:
 			continue
@@ -477,6 +511,7 @@ static func from_dict(d: Dictionary) -> AttackPlan:
 		o.retreat_percent = int(od.get("retreat", 0))
 		o.flank_left = bool(od.get("flank_left", true))
 		o.escort = int(od.get("escort", 0))
+		o.second = od.get("second") is bool and od.get("second")
 		var h: Variant = od.get("hold")
 		if o.manoeuvre == Manoeuvre.RANGED and h is Array and (h as Array).size() == 2:
 			o.hold = Vector2i(int((h as Array)[0]), int((h as Array)[1]))
