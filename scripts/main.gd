@@ -2463,7 +2463,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	var intel := _scout_intel(bot, player, army)
 	# plan i kafelki tylko dla 1. fali, a panel mówi, ile oddziałów czeka w rezerwie (#691)
 	var front := _plan_front(army, player)
-	planner.open(bot, attack_plan, army.slice(0, front), grid.age(), intel)
+	planner.open(bot, attack_plan, army.slice(0, front), grid.age(), intel, _target_banner(player))
 	attack_panel.reserves = army.size() - front
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
 	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
@@ -3529,7 +3529,7 @@ func _on_replay_loaded(data: Dictionary, error: String) -> void:
 	_replay = r
 	_replaying = true
 	replay_panel.visible = false
-	planner.open(r.target(), AttackPlan.new(), r.castle.army, grid.age(), ScoutIntel.new())
+	planner.open(r.target(), AttackPlan.new(), r.castle.army, grid.age(), ScoutIntel.new(), _banner_league())
 	planner.show_plan = false
 	camera.look_at_world(Vector2(r.target().grid.buildings[r.target().objective].get_center() * TerrainMap.CELL))
 	_quick = false
@@ -4341,6 +4341,16 @@ func _banner_league() -> int:
 		if i >= 0:
 			return state.legacy[i].z
 	return net.legacy.best_league()
+
+
+## Proporzec na Donżonie zamku gracza `player` (#832): z pokazu jego karty celu; bot i cel spoza kart bez proporca.
+func _target_banner(player: PlayerCastle) -> int:
+	if player == null:
+		return -1
+	for t in target_picker.targets:
+		if t.player_id == player.defender_id:
+			return t.showcase.banner_league()
+	return -1
 
 
 ## Poczta z panelu władcy (#411): tylko online, skrzynka z serwera. Gdy pobranie już trwa, panel dostanie je
