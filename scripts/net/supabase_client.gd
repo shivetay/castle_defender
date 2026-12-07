@@ -190,9 +190,12 @@ var _attack_call: int = AttackCall.NONE
 var _ranking: HTTPRequest
 var _ranking_kind := -1
 var _ranking_next := -1
-## Stan sezonu (#640) idzie osobnym połączeniem, naraz jedno żądanie.
+## Stan sezonu (#640) idzie osobnym połączeniem, naraz jedno żądanie; odświeżany co SeasonState.REFRESH_S.
 var _season: HTTPRequest
 var _season_busy := false
+var _season_next_ticks := 0
+## Ostatni stan sezonu z serwera (tylko w pamięci); null przed pierwszą odpowiedzią i po zmianie konta.
+var season: SeasonState = null
 ## Ostatnie obrony (#99) idą osobnym połączeniem, naraz jedno żądanie.
 var _defenses: HTTPRequest
 var _defenses_pending := false
@@ -319,6 +322,8 @@ var flag_requests := 0
 var news_requests := 0
 ## Testy: pobrania kolekcji trofeów (#822) poza `sent_requests`.
 var trophy_requests := 0
+## Testy: pobrania stanu sezonu (#640) poza `sent_requests`, bo odświeżanie idzie samo co kilka minut.
+var season_requests := 0
 var _sent_save_version := 0
 var _sent_data: Dictionary = {}
 var _sent_defense: Dictionary = {}
@@ -442,6 +447,8 @@ func _process(delta: float) -> void:
 		load_news()
 	if state == State.ONLINE and not _trophies_pending and ticks >= _trophies_next_ticks:
 		load_trophies()
+	if state == State.ONLINE and not _season_busy and ticks >= _season_next_ticks:
+		load_season()
 	if ticks >= _errors_next_ticks:
 		send_errors()
 	if state == State.ONLINE and _mail_call == MailCall.NONE:
@@ -535,6 +542,8 @@ func accept_google_account() -> bool:
 	_castle_hold = true  # do przeładowania nic nie idzie na serwer nowego konta
 	trophies.clear()  # kolekcja innego konta (#822)
 	_trophies_next_ticks = 0
+	season = null  # stan sezonu innego konta (#640)
+	_season_next_ticks = 0
 	google_switched.emit()
 	return true
 
@@ -801,8 +810,9 @@ func load_season() -> bool:
 	if _season_busy:
 		return true
 	_season_busy = true
+	_season_next_ticks = Time.get_ticks_msec() + RETRY_S[3] * 1000
 	if fake_transport:
-		sent_requests.append({"path": SeasonState.PATH, "body": SeasonState.request()})
+		season_requests += 1
 		return true
 	if _season == null:
 		_season_busy = false
@@ -814,7 +824,8 @@ func load_season() -> bool:
 	return true
 
 
-## Obsługa odpowiedzi `season` (bez sieci, wołana też z testów).
+## Obsługa odpowiedzi `season` (bez sieci, wołana też z testów): stan do `season`, następne pobranie za
+## SeasonState.REFRESH_S. Przy błędzie stan zostaje, a ponowna próba idzie po RETRY_S[3].
 func handle_season(result: int, code: int, body: String) -> void:
 	if not _season_busy:
 		return
@@ -822,6 +833,9 @@ func handle_season(result: int, code: int, body: String) -> void:
 	var state: SeasonState = null
 	if outcome_of(result, code) == Outcome.OK:
 		state = SeasonState.parse_response(SupabaseConfig.parse_json(body), Time.get_ticks_msec())
+	if state != null:
+		season = state
+		_season_next_ticks = Time.get_ticks_msec() + SeasonState.REFRESH_S * 1000
 	season_loaded.emit(state, state != null)
 
 
@@ -2077,6 +2091,8 @@ func _account_lost() -> void:
 	_conflicts = 0
 	trophies.clear()
 	_trophies_next_ticks = 0
+	season = null
+	_season_next_ticks = 0
 	_failures += 1
 	_retry_left = float(retry_delay(_failures))
 	_set_state(State.OFFLINE)

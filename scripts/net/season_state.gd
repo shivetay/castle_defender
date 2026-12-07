@@ -7,6 +7,8 @@ extends RefCounted
 ## na telefonie od jej przyjścia (`server_now`), więc przestawiony zegar telefonu go nie zmienia.
 
 const PATH := "/functions/v1/season"
+## Co tyle sekund klient odświeża stan, gdy jest w sieci (ADR 0111: 10 minut).
+const REFRESH_S := 600
 const LEAGUE_COUNT := 6
 const TOP_LEAGUE := LEAGUE_COUNT - 1
 ## Od godziny przed końcem serwer nie zaczyna ataków na graczy (`attacks_season_closing`).
@@ -215,7 +217,7 @@ func seconds_left(at_s: int) -> int:
 	return 0
 
 
-## Liga, której odznakę pokazuje HUD w chwili `at_s`; -1 poza trwającym sezonem.
+## Liga, której odznakę pokazuje panel władcy w chwili `at_s`; -1 poza trwającym sezonem.
 func badge_league(at_s: int) -> int:
 	var p := phase(at_s)
 	if not has_me or (p != Phase.RUNNING and p != Phase.CLOSING):

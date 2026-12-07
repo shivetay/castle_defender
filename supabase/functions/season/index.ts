@@ -1,4 +1,4 @@
-// season (#640): stan sezonu gracza dla zakładki „Sezon” na Tablicy, odznaki ligi w HUD i ekranu „Nowy sezon”.
+// season (#640): stan sezonu gracza dla zakładki „Sezon” na Tablicy, odznaki ligi w panelu władcy i ekranu „Nowy sezon”.
 // Woła `season_me` z id gracza z tokenu, nigdy z treści żądania. Treść: `{}`.
 // Odpowiedź: {"now", "last_settled", "season", "me", "prev", "perks"} (czasy w sekundach Unix); przepuszcza tylko
 // znane pola z liczbami w zakresie. Niczego nie zapisuje.

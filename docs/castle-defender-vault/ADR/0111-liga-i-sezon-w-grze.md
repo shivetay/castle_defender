@@ -39,8 +39,9 @@ sezon (#815) są na `main`, ale gracz nie widzi w grze ani ligi, ani czasu do ko
 - Odliczanie: „Koniec za 12 d 4 h”, poniżej doby „3 h 20 min”. W ostatniej godzinie „Sezon się zamyka”. W przerwie
   „Przerwa. Sezon N za …” albo „Przerwa między sezonami”, a przed pierwszym sezonem „Sezony jeszcze się nie
   zaczęły”.
-- HUD: odznaka bieżącej ligi przy portrecie władcy w trwającym sezonie (bez bitwy: Kamienna). W przerwie jej nie ma.
-  Dotknięcie odznaki otwiera Tablicę na zakładce „Sezon”.
+- Panel władcy (po dotknięciu portretu): odznaka bieżącej ligi pod zwojem poczty i linia z ligą i Elo w trwającym
+  sezonie (bez bitwy: Kamienna). W przerwie ich nie ma. Dotknięcie odznaki otwiera Tablicę na zakładce „Sezon”.
+  Na samym portrecie w HUD odznaki nie ma (decyzja właścicielki po makietach).
 - Ranking w Strażnicy: mała odznaka ligi w wierszu.
 - Ekran „Nowy sezon” zastępuje okienko „Sezon N”, a zamek kasuje się po „Zaczynam”. Pokazuje wynik poprzedniego
   sezonu i nagrody z drabinki. Bez minimum udziału: „Bez nagród ligi, za mało ataków”. Pierwszy sezon albo brak
@@ -56,7 +57,7 @@ sezon (#815) są na `main`, ale gracz nie widzi w grze ani ligi, ani czasu do ko
 - **Liczniki dla jednego gracza w osobnych funkcjach i test zgodności** (wybrane).
   **Filtr na `season_standing_rows`**: odrzucone, bo liczy wszystkich graczy przy każdym odświeżeniu, a zmiana
   sygnatury dotyka rozliczenia.
-- **Liga bez spadku w rankingu i HUD** (wybrane): spadek za aktywność liczy dopiero rozliczenie, a zakładka „Sezon”
+- **Liga bez spadku w rankingu i panelu władcy** (wybrane): spadek za aktywność liczy dopiero rozliczenie, a zakładka „Sezon”
   pokazuje licznik aktywności jako ostrzeżenie.
 - **Dwa PR-y w stosie** (wybrane): serwer i warstwa sieci, potem ekrany.
 

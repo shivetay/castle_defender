@@ -108,7 +108,7 @@ func test_phases_and_countdown() -> bool:
 	return true
 
 
-## Odznaka w HUD i próg następnej ligi.
+## Odznaka w panelu władcy i próg następnej ligi.
 func test_badge_and_next_threshold() -> bool:
 	var s := _parse({"now": NOW, "season": _season(), "me": _me(1180, 3)})
 	assert_eq(s.badge_league(NOW), 3, "odznaka w trwającym sezonie")
@@ -139,7 +139,8 @@ func test_ranking_row_league() -> bool:
 	return true
 
 
-## Klient: żądanie bez treści, naraz jedno, odpowiedź do sygnału, błąd serwera bez stanu.
+## Klient: stan idzie sam po zalogowaniu i co SeasonState.REFRESH_S, naraz jedno żądanie, bez treści; odpowiedź do
+## sygnału i do `season`, błąd serwera nie kasuje ostatniego stanu.
 func test_client_requests() -> bool:
 	SupabaseSession.clear(SESSION_PATH)
 	var c := SupabaseClient.new()
@@ -155,14 +156,18 @@ func test_client_requests() -> bool:
 	var got: Array = []
 	c.season_loaded.connect(func(state: SeasonState, ok: bool) -> void:
 		got.append([state != null and state.has_season, ok]))
-	c.sent_requests.clear()
-	assert_true(c.load_season(), "żądanie idzie")
+	assert_eq(SeasonState.PATH, "/functions/v1/season", "ścieżka Edge Function")
+	assert_eq(SeasonState.request(), {}, "pusta treść")
+	c._process(0.0)
+	assert_eq(c.season_requests, 1, "po zalogowaniu stan idzie sam")
 	assert_true(c.load_season(), "drugie w trakcie")
-	assert_eq(c.sent_requests.size(), 1, "naraz jedno żądanie")
-	assert_eq(c.sent_requests[0]["path"], SeasonState.PATH, "ścieżka Edge Function")
-	assert_eq(c.sent_requests[0]["body"], {}, "pusta treść")
+	c._process(0.0)
+	assert_eq(c.season_requests, 1, "naraz jedno żądanie")
 	c.handle_season(HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"now": NOW, "season": _season()}))
 	assert_eq(got, [[true, true]], "stan sezonu")
+	assert_true(c.season != null and c.season.number == 2, "stan zostaje w kliencie")
+	c._process(0.0)
+	assert_eq(c.season_requests, 1, "następne pobranie dopiero za SeasonState.REFRESH_S")
 	c.handle_season(HTTPRequest.RESULT_SUCCESS, 200, "{}")
 	assert_eq(got.size(), 1, "odpowiedź bez żądania pominięta")
 	assert_true(c.load_season(), "kolejne żądanie")
@@ -171,6 +176,7 @@ func test_client_requests() -> bool:
 	assert_true(c.load_season(), "jeszcze jedno")
 	c.handle_season(HTTPRequest.RESULT_SUCCESS, 200, "{\"season\": null}")
 	assert_eq(got[2], [false, false], "odpowiedź bez zegara serwera")
+	assert_true(c.season != null and c.season.number == 2, "błąd nie kasuje ostatniego stanu")
 	SupabaseSession.clear(SESSION_PATH)
 	SaveGame.delete(SYNC_PATH)
 	c.free()
