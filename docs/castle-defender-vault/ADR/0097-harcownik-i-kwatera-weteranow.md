@@ -1,7 +1,7 @@
 # ADR 0097: Harcownik, jednostka dziedzictwa Sezonu 1, i Kwatera weteranów
 
 - **Status:** przyjęty
-- **Zmieniony przez:** [[ADR/0098-drabinka-nagrod-lig|ADR 0098]] (Harcownik tylko od Złotej, proporzec złoty i purpurowy)
+- **Zmieniony przez:** [[ADR/0098-drabinka-nagrod-lig|ADR 0098]] (Harcownik tylko od Złotej, proporzec złoty i purpurowy), [[ADR/0113-kwatera-w-donzonie-harcownik-trzech-lig|ADR 0113]] (Kwatera w Donżonie, Harcownik od Stalowej, bez „omija wolne cele”)
 - **Data:** 2026-12-05
 - **Issue:** #817 (epik #45, powiązane #556)
 
