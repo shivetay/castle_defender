@@ -304,6 +304,7 @@ static func class_entries() -> Array[Entry]:
 	bolt.body.append("Jednostki: %s." % _join(_names(UnitTypes.ARMOR_PIERCING)))
 	out.append(bolt)
 	out.append(revenge_entry())
+	out.append(season_entry())
 	return out
 
 
@@ -399,3 +400,16 @@ static func revenge_entry() -> Entry:
 	revenge.body.append("Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.")
 	revenge.body.append("Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet.")
 	return revenge
+
+
+## Sezony i ligi (#640, ADR 0111): reguły PvP spoza danych gry, obok Odwetu. Bez liczb, bo progi, minimum ataków
+## i nagrody ustawia każdy sezon (zakładka „Sezon” na Tablicy pokazuje bieżące).
+static func season_entry() -> Entry:
+	var season := Entry.new("Sezony i ligi", -1)
+	season.body.append("Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s." % [
+			SeasonLadder.NAMES_GEN[0], SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE]])
+	season.body.append("Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig.")
+	season.body.append("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada.")
+	season.body.append("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie.")
+	season.body.append("Nowy sezon zaczyna zamek od nowa na nowym terenie, a nagrody za ligę czekają w poczcie.")
+	return season

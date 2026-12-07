@@ -322,6 +322,8 @@ var flag_requests := 0
 var news_requests := 0
 ## Testy: pobrania kolekcji trofeów (#822) poza `sent_requests`.
 var trophy_requests := 0
+## Testy: pobrania stanu sezonu (#640) poza `sent_requests`, bo odświeżanie idzie samo co kilka minut.
+var season_requests := 0
 var _sent_save_version := 0
 var _sent_data: Dictionary = {}
 var _sent_defense: Dictionary = {}
@@ -810,7 +812,7 @@ func load_season() -> bool:
 	_season_busy = true
 	_season_next_ticks = Time.get_ticks_msec() + RETRY_S[3] * 1000
 	if fake_transport:
-		sent_requests.append({"path": SeasonState.PATH, "body": SeasonState.request()})
+		season_requests += 1
 		return true
 	if _season == null:
 		_season_busy = false
