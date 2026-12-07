@@ -50,12 +50,16 @@ static func art_level(level: int, kind: int = -1) -> int:
 	return Ages.total_level(Ages.of_level(lv), 1)
 
 
+## Poziomów rysunku w kluczu cache: poziomy epok i poziomy trofeum (liga i miejsce zwycięzcy, #877), żeby klucz
+## jednego rodzaju nie wchodził na następny.
+const LEVEL_SLOTS := maxi(Ages.MAX_TOTAL_LEVEL, BuildingArt.TROPHY_MAX_LEVEL)
+
 ## `cells` (obrys w kratkach, BuildingArt.footprint) odróżnia budynek ze starszego zapisu w starym
 ## rozmiarze od nowego (#340). Każdy bok mieści się w 0–7 kratkach.
 static func key(kind: int, level: int, state: int, mask: int, vertical: bool = false, lean: int = 0,
 		cells: Vector2i = Vector2i.ZERO) -> int:
 	var c := BuildingArt.footprint(kind, cells)
-	var k := ((((kind * (Ages.MAX_TOTAL_LEVEL + 1) + level) * 4 + state) * 16 + mask) * 2 + (1 if vertical else 0)) * 5 + lean
+	var k := ((((kind * (LEVEL_SLOTS + 1) + level) * 4 + state) * 16 + mask) * 2 + (1 if vertical else 0)) * 5 + lean
 	return (k * 8 + c.x) * 8 + c.y
 
 
