@@ -1426,7 +1426,9 @@ w trwającym sezonie z limitem 3 zmian na parę kont, `season_closing` godzinę 
 Edge Function `start_attack` (kod `season_closing`) są na projekcie `castle_defender`. Odczyty panelu (#440) są w kodzie:
 migracja `season_standings` (tabela sezonu `admin_season_standings` liczona tymi samymi regułami co rozliczenie,
 wspólne `private.season_standing_rows`, na projekcie `castle_defender`) i Edge Function `admin_seasons` (wdrożona); strona „Sezony” idzie
-osobnym PR-em w `castle_defender_admin`, a wykluczenie z top 4 w #853. Nagrody (#814, #815, #641, #816) i ekran „Nowy sezon” (#640) osobno.
+osobnym PR-em w `castle_defender_admin`, a wykluczenie z top 4 w #853. Nagrody w trakcie sezonu (#814) są w kodzie: skrzynka tygodnia za 5 zaliczonych wygranych PvP i złoto za pierwszy awans
+do ligi, pocztą od serwera, liczby w ustawieniach sezonu (pola w panelu osobnym PR-em w `castle_defender_admin`);
+migracja `season_rewards` jest na projekcie `castle_defender`. Nagrody końca sezonu (#815, #641, #816) i ekran „Nowy sezon” (#640) osobno.
 Zerowanie zamków na start sezonu (#813, ADR 0107) jest w kodzie: `season_tick` zeruje zamek, ranking PvE, boosty,
 tarczę i paczki sprzed sezonu (gracz z atakiem w toku po jego końcu), `players.castle_season` i `season_seed`,
 nowy zamek tylko z seedem z łańcucha `WorldSeed.first_playable`, a gra przed nowym zamkiem pokazuje okienko „Sezon N”.

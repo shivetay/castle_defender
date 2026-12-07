@@ -44,7 +44,8 @@ $$;
 create function pg_temp.cfg() returns jsonb language sql as $$
   select '{"league_min": [900, 1050, 1150, 1250, 1400], "min_attacks": 10, "target_cap": 3,
     "activity_attacks": 3, "activity_days": 7, "top_league": 4, "top_count": 4, "elo_pair_cap": 3,
-    "flag_wins": 5, "soft_reset": 0.3}'::jsonb
+    "flag_wins": 5, "soft_reset": 0.3, "week_wins": 5, "week_crate_res": 300, "week_crate_gold": 20,
+    "week_crate_days": 7, "league_gold": [0, 20, 30, 40, 50]}'::jsonb
 $$;
 create function pg_temp.rating(p_id uuid) returns integer language sql as $$
   select attack_rating from public.players where id = p_id
