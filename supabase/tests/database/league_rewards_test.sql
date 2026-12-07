@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(26);
+select plan(29);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -112,8 +112,13 @@ select throws_ok($$delete from public.player_rewards where player_id = '00000000
 select throws_ok($$select private.grant_season_rewards(1)$$, '42501', null, 'gracz nie przyzna sobie nagród');
 select throws_ok($$select private.player_showcase('00000000-0000-0000-0000-0000000641b1')$$, '42501', null,
   'gracz nie czyta cudzego pokazu z private');
+select pg_temp.as_player('00000000-0000-0000-0000-0000000641b1');
+select is(public.my_showcase(), '{"crest_season": 1, "crest_league": 1, "badge_league": 1, "pennant_league": 1}'::jsonb,
+  'my_showcase daje to samo co private.player_showcase');
 select pg_temp.as_player('00000000-0000-0000-0000-0000000641c1');
 select is(public.my_showcase(), '{}'::jsonb, 'bez nagród my_showcase pusty');
+select ok(not (select prosecdef from pg_proc where oid = 'public.my_showcase()'::regprocedure),
+  'my_showcase bez SECURITY DEFINER');
 reset role;
 set local role anon;
 select throws_ok($$select * from public.player_rewards$$, '42501', null, 'anon nie czyta nagród');
@@ -128,6 +133,12 @@ select is((select status from public.seasons where number = 2), 'settled', 'Sezo
 select is(private.player_showcase('00000000-0000-0000-0000-0000000641a1'),
   '{"crest_season": 1, "crest_league": 4, "badge_league": 4, "pennant_league": 4}'::jsonb,
   'po kolejnym rozliczeniu tytuł wygasa, herb zostaje');
+set local role authenticated;
+select pg_temp.as_player('00000000-0000-0000-0000-0000000641a1');
+select is(public.my_showcase(), '{"crest_season": 1, "crest_league": 4, "badge_league": 4, "pennant_league": 4}'::jsonb,
+  'my_showcase: tytuł wygasa tak samo');
+reset role;
+select pg_temp.as_server();
 
 -- ---- usunięcie konta ----
 delete from auth.users where id = '00000000-0000-0000-0000-0000000641a1';
