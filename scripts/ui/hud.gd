@@ -639,6 +639,8 @@ func cancel_demolish() -> void:
 
 ## Pytanie na pasku przy pierwszym dotknięciu Rozbierz (#573); `cells` > 1 to odcinek wału lub palisady.
 static func demolish_confirm_text(kind: int, level: int, cells: int) -> String:
+	if kind == BuildingTypes.Kind.TROPHY:
+		return "Zdjąć trofeum? Wróci do kolekcji"
 	if cells > 1:
 		return "Rozebrać cały odcinek (%d kratki)? Surowce nie wrócą" % cells
 	return "Rozebrać %s? Surowce nie wrócą" % BuildingTypes.short_name_of(kind, level)

@@ -10,6 +10,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
+import { cleanShowcase } from "../_shared/showcase.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -114,6 +115,8 @@ Deno.serve(async (req) => {
     footprint: Array.isArray(row.footprint) ? row.footprint.slice(0, MAX_FOOTPRINT) : [],
     loot: Array.isArray(row.loot) ? row.loot : [],
     strength: Number.isInteger(row.strength) ? row.strength : null,
+    // #641: herb, odznaka, tytuł i proporzec ligi na Dworze celu
+    showcase: cleanShowcase(row.showcase),
   }));
   return json({ targets });
 });

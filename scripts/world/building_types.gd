@@ -74,6 +74,10 @@ enum Kind {
 	STAKES,
 	## Powroźnik (#819, G29, ADR 0101): lina z lnu dla Taranu i Perriery; pierwszy wytwórca epoki II, od poziomu 6.
 	ROPEMAKER,
+	## Trofeum sezonu (#822, ADR 0109): ozdoba 1×1 z kolekcji gracza (sezon i liga w zapisie, BuildGrid.trophies),
+	## bez poziomów, kosztu i kolejki. Poza paskiem budowy: stawia się z zakładki trofeów w panelu budowy. W bitwie
+	## jest jak pusta kratka (Battle): przechodnie i nie jest celem.
+	TROPHY,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -123,7 +127,7 @@ const NAMES: Array[String] = ["Wał ziemny", "Palisada", "Brama drewniana", "Wie
 		"Fosa sucha", "Kopiec", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża sygnałowa", "Młyn", "Targ",
 		"Węglarz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat kuszniczy", "Fosa wodna",
 		"Pomost strzelecki", "Baszta okrągła", "Kapliczka", "Rusznikarnia", "Prochownia", "Tablica",
-		"Warsztat oblężniczy", "Poborca podatkowy", "Częstokół", "Powroźnik"]
+		"Warsztat oblężniczy", "Poborca podatkowy", "Częstokół", "Powroźnik", "Trofeum sezonu"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chata", "Dwór",
 		"Myśliwy", "Garbarnia", "Zbrojarz", "Drzewcarz", "Cięciwy", "Łukmistrz", "Strzały", "Rymarz", "Smolarnia",
@@ -131,7 +135,7 @@ const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chat
 		"Tropiciele", "Strażnica", "Komenda", "Magazyn", "Fosa", "Kopiec", "Spichlerz", "Studnia", "Kamień",
 		"Sygnałowa", "Młyn", "Targ", "Węglarz", "Kopalnia",
 		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna", "Pomost", "Okrągła", "Kapliczka", "Rusznik", "Prochownia",
-		"Tablica", "Machiny", "Poborca", "Częstokół", "Powroźnik"]
+		"Tablica", "Machiny", "Poborca", "Częstokół", "Powroźnik", "Trofeum"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -142,7 +146,7 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(3, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(3, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(4, 4), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2),
-		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2)]
+		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Częstokół (#390) stoi za Fosą wodną. Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
@@ -287,13 +291,19 @@ static func one_per_castle(kind: int) -> bool:
 ## stawkę podnosi epoka zamku, ADR 0090) też się nie ulepszają.
 static func has_levels(kind: int) -> bool:
 	return kind != Kind.WATCHTOWER and kind != Kind.KEEP and kind != Kind.MARKET and kind != Kind.NOTICE_BOARD \
-			and kind != Kind.TAX_COLLECTOR
+			and kind != Kind.TAX_COLLECTOR and kind != Kind.TROPHY
 
 
 ## Czy budynek jest w bitwie tylko przeszkodą (#408): blokuje drogę, ale nie ma wytrzymałości, nie jest
 ## celem i nie da się go zburzyć. Tak stoją Targ i Tablica (#707).
 static func is_obstacle(kind: int) -> bool:
 	return kind == Kind.MARKET or kind == Kind.NOTICE_BOARD
+
+
+## Czy budynek jest w bitwie jak pusta kratka (#822, ADR 0109): przechodni, bez wytrzymałości i nie jest celem.
+## Tak stoi Trofeum sezonu, ozdoba bez wpływu na bitwę.
+static func is_decoration(kind: int) -> bool:
+	return kind == Kind.TROPHY
 
 
 ## Liczba rodzajów, które gracz stawia z panelu budowy (bez Dworu i donżonu).
