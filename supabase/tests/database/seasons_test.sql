@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(54);
+select plan(56);
 
 -- A = a1, B = b1, C = c1, D = d1 (gracze), F = f1 (admin)
 insert into auth.users (id) values
@@ -224,6 +224,8 @@ select is((select action from public.season_audit where season = 2 order by id d
 -- ---- pg_cron i usunięcie konta ----
 reset role;
 select is((select schedule from cron.job where jobname = 'season_tick'), '* * * * *', 'cron co minutę');
+select has_index('public', 'season_audit', 'season_audit_season_idx', 'indeks klucza obcego logu');
+select has_index('public', 'season_pairs', 'season_pairs_low_idx', 'indeks klucza obcego pary');
 delete from auth.users where id = '00000000-0000-0000-0000-0000000639a1';
 select is((select count(*)::int from public.season_results where player_id = '00000000-0000-0000-0000-0000000639a1'),
   0, 'usunięcie konta kasuje wynik sezonu');
