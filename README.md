@@ -1419,6 +1419,11 @@ Siła celu PvP jako przedział z serwera (#293) jest w kodzie. Migracja `target_
 Odwet (#41, ADR 0105) jest w kodzie: przycisk w Historii obron, raz na 24 h atak na napastnika z ostatniej doby
 mimo jego tarczy i Elo, w tej samej epoce, bez złota. Migracja `revenge` i nowe wersje Edge Functions `start_attack`,
 `find_targets` i `defense_history` są na projekcie `castle_defender` (starsza wersja gry pomija nowe pola).
+Sezony na serwerze (#639, ADR 0106) są w kodzie: tabele `seasons`, `season_results`, `season_pairs` i `season_audit`,
+akcje admina `admin_season_*` (utwórz, przesuń koniec, zakończ teraz, anuluj, ustawienia, oznaczone pary), Elo tylko
+w trwającym sezonie z limitem 3 zmian na parę kont, `season_closing` godzinę przed końcem i rozliczenie przez pg_cron
+(ligi, spadek za brak aktywności, minimum udziału, top 4, miękki reset 0,3). Migracja `seasons` i nowa wersja
+Edge Function `start_attack` czekają na wgranie. Panel (#440), nagrody (#814, #815, #641, #816) i ekran „Nowy sezon” (#640) osobno.
 Push o ataku (#30, ADR 0012), część serwerowa, jest w kodzie: tabela `push_tokens` (bez dostępu klienta), Edge Function `push_token` i wysyłka przez FCM z `finish_attack`, raz na atak. Migracja `push_tokens`, nowa Edge Function `push_token` i nowa wersja `finish_attack` są na projekcie; sekret `FCM_SERVICE_ACCOUNT` czeka na projekt Firebase (bez niego push się nie wysyła). Wtyczka Android i lokalne powiadomienie o końcu budowy idą w kolejnych PR-ach.
 Push o ataku (#30, ADR 0012), część kliencka, jest w kodzie: własna wtyczka Androida DunholdPush
 (Kotlin w `tools/android/push_plugin`, AAR budowany w CI przez `.github/scripts/build_push_plugin.sh`,
