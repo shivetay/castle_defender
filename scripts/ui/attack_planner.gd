@@ -59,6 +59,8 @@ var drag_end_cell := AttackPlan.NO_TARGET
 var drag_hold_cell := AttackPlan.NO_TARGET
 ## Co odsłonił zwiad (#28); pusty obszar = cały zamek we mgle.
 var intel := ScoutIntel.new()
+## Liga proporca Kwatery weteranów na Donżonie celu (#817, #832: z pokazu obrońcy); -1 bez proporca (bot).
+var banner := -1
 ## Chmury mgły (#828) liczone raz przy otwarciu planu i ich położenie na mapie w pikselach; null = bez mgły.
 var _fog_tex: ImageTexture
 var _fog_at := Vector2i.ZERO
@@ -67,8 +69,9 @@ var _fog_at := Vector2i.ZERO
 ## Otwiera plan dla zamku `target` i oddziałów `army`. Rozkazy dla brakujących oddziałów to
 ## Szturm frontalny; rozkazy oddziałów spoza armii wypadają.
 func open(target: BotCastle, attack_plan: AttackPlan, army: Array, current_age: int,
-		scout: ScoutIntel = null) -> void:
+		scout: ScoutIntel = null, banner_league: int = -1) -> void:
 	intel = scout if scout != null else ScoutIntel.new()
+	banner = banner_league
 	if bot != target or _terrain_age != terrain_age(target):
 		_terrain_age = terrain_age(target)
 		_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(target.grid.terrain, _terrain_age))
@@ -476,10 +479,10 @@ func _draw() -> void:
 		# najpierw mgła, na niej odsłonięte budynki: budynek częściowo w obszarze zwiadu widać w całości
 		if _fog_tex != null:
 			draw_texture(_fog_tex, Vector2(_fog_at))
-		CastleView.draw_buildings(self, bot.grid, textures, states, hidden_ids(bot.grid, intel))
+		CastleView.draw_buildings(self, bot.grid, textures, states, hidden_ids(bot.grid, intel), banner)
 		_draw_intel()
 	else:
-		CastleView.draw_buildings(self, bot.grid, textures, states)
+		CastleView.draw_buildings(self, bot.grid, textures, states, {}, banner)
 	PlanMarks.zone(self, zone_rect(bot.spawn, bot.grid.terrain.size), Palette.VALID, 0.15)
 	if bot.spawn2 != AttackSide.NONE:
 		PlanMarks.zone(self, zone_rect(bot.spawn2, bot.grid.terrain.size), Palette.VALID, 0.15)

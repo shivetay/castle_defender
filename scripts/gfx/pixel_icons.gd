@@ -347,12 +347,31 @@ const CHEST_SIZE := 10
 const CHEST: Array = [["..........", ".kkkkkkkk.", "kmwwwwwwmk", "kmwwwwwwmk", "kkkkTTkkkk", "klllyTlllk",
 		"klllkklllk", "kllllllllk", "kmmmmmmmmk", ".kkkkkkkk."]]
 static var _chest_atlas: ImageTexture
+## Kufer Skarbca (#832) 10×10 na przycisku w okienku władcy: drewniany kufer z okutym zamkiem, na wieku czerwona
+## tarcza herbowa z blaskiem (inna sylwetka niż skrzynia Poborcy CHEST).
+const TREASURY_SIZE := 10
+const TREASURY: Array = [["...xxxxx..", "...xiaax..", ".kkkxaxkk.", "kwwwwxwwwk", "kllllllllk", "kkkkTTkkkk",
+		"kmmmyTmmmk", "kmmmkkmmmk", "kmmmmmmmmk", ".kkkkkkkk."]]
+static var _treasury_atlas: ImageTexture
 ## Odznaka ligi (#640, ADR 0111): tarcza 7×8 w kolorach ligi. `o` obrys i `s` cień (Palette.LEAGUE_SHADES),
 ## `f` wypełnienie (Palette.LEAGUES), `h` blask (INK). Atlas ma 6 odznak obok siebie, indeks = liga.
 const LEAGUE_BADGE_SIZE := Vector2i(7, 8)
 const LEAGUE_BADGE: Array[String] = ["ooooooo", "ohffffo", "ohfffso", "offffso", "offffso", ".offso.", "..oso..",
 	"...o..."]
 static var _league_atlas: ImageTexture
+## Odznaki spoza lig (#832, ADR 0108) w kształcie odznaki ligi: „Pionier” (zielona tarcza z jasną gwiazdą) i top 10
+## PvE (czerwona tarcza ze złotym znakiem). Indeks = TreasuryNet.BadgeKind - 1. `o` obrys, `s` cień, `f` pole,
+## `h` blask, `m` znak.
+const SPECIAL_BADGES: Array = [
+	["ooooooo", "ohffffo", "ohfmfso", "ofmmmso", "offmfso", ".offso.", "..oso..", "...o..."],
+	["ooooooo", "ohffffo", "ohmfmso", "ofmmmso", "offmfso", ".offso.", "..oso..", "...o..."],
+]
+## Kolory odznak spoza lig: [obrys i cień, pole, znak].
+const SPECIAL_BADGE_COLORS: Array = [
+	[Palette.GRASS[0], Palette.GRASS[2], Palette.INK],
+	[Palette.ROOF_TILE_RED[0], Palette.ACCENT, Palette.THATCH[2]],
+]
+static var _special_badge_atlas: ImageTexture
 static var _unit_atlas: ImageTexture
 ## Klepsydra 7×7 (#673) przy czasie budowy w tekście (PixelFont.TIME_MARK): drewniane denka, piasek u góry
 ## i usypany u dołu, strużka w szyjce.
@@ -611,6 +630,56 @@ static func draw_league_badge(ci: CanvasItem, pos: Vector2, league: int) -> void
 	var size := Vector2(LEAGUE_BADGE_SIZE)
 	ci.draw_texture_rect_region(_league_atlas, Rect2(pos.floor(), size),
 			Rect2(league * LEAGUE_BADGE_SIZE.x, 0, size.x, size.y))
+
+
+static func make_special_badge_atlas() -> Image:
+	var w := LEAGUE_BADGE_SIZE.x
+	var img := Image.create(w * SPECIAL_BADGES.size(), LEAGUE_BADGE_SIZE.y, false, Image.FORMAT_RGBA8)
+	for i in SPECIAL_BADGES.size():
+		var rows: Array = SPECIAL_BADGES[i]
+		var cols: Array = SPECIAL_BADGE_COLORS[i]
+		for y in rows.size():
+			var row: String = rows[y]
+			for x in row.length():
+				var col := Color(0, 0, 0, 0)
+				match row[x]:
+					"o", "s":
+						col = cols[0]
+					"f":
+						col = cols[1]
+					"m":
+						col = cols[2]
+					"h":
+						col = Palette.INK
+					_:
+						continue
+				img.set_pixel(i * w + x, y, col)
+	return img
+
+
+## Rysuje odznakę z kolekcji (#832) lewym górnym rogiem w `pos`: odznakę ligi `league` dla TreasuryNet.BadgeKind.LEAGUE,
+## inaczej „Pioniera” albo top 10 PvE. Nieznany rodzaj nic nie rysuje.
+static func draw_badge(ci: CanvasItem, pos: Vector2, kind: int, league: int = -1) -> void:
+	if kind == TreasuryNet.BadgeKind.LEAGUE:
+		draw_league_badge(ci, pos, league)
+		return
+	var i := kind - 1
+	if i < 0 or i >= SPECIAL_BADGES.size():
+		return
+	if _special_badge_atlas == null:
+		_special_badge_atlas = ImageTexture.create_from_image(make_special_badge_atlas())
+	var size := Vector2(LEAGUE_BADGE_SIZE)
+	ci.draw_texture_rect_region(_special_badge_atlas, Rect2(pos.floor(), size), Rect2(i * LEAGUE_BADGE_SIZE.x, 0,
+			size.x, size.y))
+
+
+## Rysuje kufer Skarbca (TREASURY) na środku prostokąta `r` (#832).
+static func draw_treasury(ci: CanvasItem, r: Rect2) -> void:
+	if _treasury_atlas == null:
+		_treasury_atlas = ImageTexture.create_from_image(make_atlas(TREASURY))
+	var at := (r.position + (r.size - Vector2(TREASURY_SIZE, TREASURY_SIZE)) / 2).floor()
+	ci.draw_texture_rect_region(_treasury_atlas, Rect2(at, Vector2(TREASURY_SIZE, TREASURY_SIZE)),
+			Rect2(0, 0, TREASURY_SIZE, TREASURY_SIZE))
 
 
 ## Rysuje zwój poczty (SCROLL) lewym górnym rogiem w `pos` na ciemnym tle SIZE+2, żeby był widoczny na każdym tle.

@@ -222,6 +222,9 @@ const TRAP: Color = UI[6]
 const IMPERIAL: Array[Color] = [Color("5a2a6e"), Color("a46ac4")]
 const LEAGUES: Array[Color] = [WOOD[3], STONE[2], PORTRAIT[2], UI[2], THATCH[2], IMPERIAL[1]]
 const LEAGUE_SHADES: Array[Color] = [WOOD[1], STONE[0], PORTRAIT[0], AWNING[4], THATCH[1], IMPERIAL[0]]
+## Pole herbu gracza według sezonu (#832, ADR 0108): 6 kolorów cyklicznie od Sezonu 1 (czerwień), z palet epok,
+## żeby godło ligi (Palette.LEAGUES) odcinało się od pola: czerwień, błękit, zieleń, purpura, łupek, brąz.
+const SEASON_CRESTS: Array[Color] = [ROOF_TILE_RED[1], WATER[1], GRASS[1], IMPERIAL[0], SLATE[1], WOOD[1]]
 
 ## Mgła wojny w planie ataku (#828): jasne, dzienne chmury od cienia pod kłębem (0) do błysku na wierzchu (4).
 ## Lekko chłodne i przygaszone, żeby odcinały się od ciemnej trawy, ale nie świeciły jak tekst UI.

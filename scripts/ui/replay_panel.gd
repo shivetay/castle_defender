@@ -33,6 +33,8 @@ const NEXT := -4
 const REVENGE := 1000
 ## Przycisk Odwetu: dwie linie fontu na wysokość wiersza.
 const REVENGE_W := 34
+## O ile herb pokazu wystaje nad drugą linię wiersza (ShowcaseLine): wiersz ma ROW_H.
+const DETAIL_RISE := 1
 const REVENGE_LABEL := "Odwet"
 const TITLE := "Historia obron"
 const CLOSE_LABEL := "Wróć"
@@ -171,6 +173,12 @@ static func detail_text(r: DefenseLog.Report) -> String:
 	return "%s  Siła %d  %s" % [r.nickname, r.army_power, defense]
 
 
+## Szerokość drugiej linii wiersza `row`: do przycisku Odwetu albo końca wiersza.
+static func detail_width(row: Rect2, rep: DefenseLog.Report) -> int:
+	var right := revenge_rect(row).position.x if rep.revenge_s >= 0 else row.end.x
+	return int(right - row.position.x) - 6
+
+
 static func shields_width() -> int:
 	return 3 * SHIELD_W + 2 * SHIELD_GAP
 
@@ -243,8 +251,6 @@ func _draw_row(r: Rect2, rep: DefenseLog.Report, bias: int, pressed: bool, reven
 	var ink: Color = Palette.INK if rep.has_replay else Palette.LOCKED[0]
 	PixelFont.draw_text(self, Vector2(r.position.x + 3, r.position.y + 1), row_text(rep, bias),
 			Palette.ACCENT if rep.result.won and rep.has_replay else ink)
-	PixelFont.draw_text(self, Vector2(r.position.x + 3, r.position.y + 1 + PixelFont.LINE), detail_text(rep),
-			Palette.WOOD[3] if rep.has_replay else ink)
 	var right := r.end.x
 	if rep.revenge_s >= 0:
 		var b := revenge_rect(r)
@@ -257,6 +263,10 @@ func _draw_row(r: Rect2, rep: DefenseLog.Report, bias: int, pressed: bool, reven
 			PixelFont.draw_centered(self, Rect2(b.position.x, b.position.y + 2 + PixelFont.LINE, b.size.x,
 					PixelFont.LINE), wait, Palette.LOCKED[0])
 	var x0 := int(right) - 3 - shields_width()
+	# nick napastnika z herbem, odznaką i tytułem na pokaz (#832, ADR 0108), do przycisku Odwetu; herb wystaje
+	# o DETAIL_RISE, żeby zmieścić się w wierszu (nad nim cyfry daty, bez ogonków)
+	ShowcaseLine.draw(self, Vector2(r.position.x + 3, r.position.y + 1 + PixelFont.LINE), rep.showcase, detail_text(rep),
+			detail_width(r, rep), Palette.WOOD[3] if rep.has_replay else ink, DETAIL_RISE)
 	for i in 3:
 		_draw_shield(Vector2i(x0 + i * (SHIELD_W + SHIELD_GAP), int(r.position.y) + 3), rep.result.stars[i])
 
