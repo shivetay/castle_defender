@@ -333,8 +333,10 @@ func test_second_button_locked_explains() -> bool:
 # --- Serwer -------------------------------------------------------------------------------------
 
 func test_migration_markers() -> bool:
+	assert_true(not AttackPlan.ORDER_KEYS.has(AttackPlan.SECOND_KEY), "check_plan bez klucza drugiego startu")
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja istnieje")
+	assert_true(sql.contains("e ? '%s'" % AttackPlan.SECOND_KEY), "check_second_plan zna klucz")
 	assert_true(sql.contains("SECOND_SIM_VERSION = %d" % AttackSide.SECOND_SIM_VERSION), "wersja symulacji")
 	assert_true(sql.contains("< %d" % AttackSide.SECOND_SIM_VERSION), "sprawdzenie wersji w launch_attack")
 	assert_true(sql.contains("NORTH = 0, EAST = 1, SOUTH = 2, WEST = 3"), "numery stron")

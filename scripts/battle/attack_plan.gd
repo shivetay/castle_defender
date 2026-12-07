@@ -100,7 +100,10 @@ const CELL_MAX := 63
 ## `escort` (#106) wysyła tylko Osłona: rozkaz bez niego przejdzie też przez starszy serwer. `hold` (#730)
 ## wysyła tylko Ostrzał z ręcznym postojem.
 const ORDER_KEYS: Array[String] = ["squad", "manoeuvre", "target", "waypoints", "start", "start_value", "retreat",
-		"flank_left", "escort", "hold", "second"]
+		"flank_left", "escort", "hold"]
+## Klucz drugiego startu w rozkazie (#834): poza ORDER_KEYS (kontrakt z `private.check_plan`), bo serwer sprawdza go
+## osobno w `private.check_second_plan` i tylko przy ataku na gracza.
+const SECOND_KEY := "second"
 
 
 class Order:
@@ -361,7 +364,7 @@ func to_dict() -> Dictionary:
 		if o.manoeuvre == Manoeuvre.RANGED and o.hold != NO_TARGET:
 			d["hold"] = [o.hold.x, o.hold.y]  # tylko Ostrzał z ręcznym postojem (#730)
 		if o.second and side2 >= 0:
-			d["second"] = true  # tylko oddział ze startu 2 (#834), i tylko gdy plan ma drugi start
+			d[SECOND_KEY] = true  # tylko oddział ze startu 2 (#834), i tylko gdy plan ma drugi start
 		list.append(d)
 	var out := {"orders": list}
 	if side >= 0:
@@ -424,7 +427,7 @@ static func from_server(raw: Variant, squads: int, side_raw: Variant = null, sid
 			return null
 		var d := e as Dictionary
 		for k: Variant in d.keys():
-			if not ORDER_KEYS.has(str(k)):
+			if not ORDER_KEYS.has(str(k)) and str(k) != SECOND_KEY:
 				return null
 		var squad := _int_in(d.get("squad"), 1, squads)
 		var m := _int_in(d.get("manoeuvre"), 0, MANOEUVRE_NAMES.size() - 1)
@@ -440,7 +443,7 @@ static func from_server(raw: Variant, squads: int, side_raw: Variant = null, sid
 		if d.has("hold") and (hold.x < 0 or m != Manoeuvre.RANGED):
 			return null
 		# drugi start (#834): tylko `true` i tylko w planie z drugim startem
-		if d.has("second") and (not d.get("second") is bool or not d.get("second") or p.side2 < 0):
+		if d.has(SECOND_KEY) and (not d.get(SECOND_KEY) is bool or not d.get(SECOND_KEY) or p.side2 < 0):
 			return null
 		# start po oddziale tylko po oddziale planu (#691: nie po rezerwie, która jest poza planem)
 		var waits := start_kind == Start.AFTER_SQUAD and (start_value < 1 or start_value > squads)
@@ -460,7 +463,7 @@ static func from_server(raw: Variant, squads: int, side_raw: Variant = null, sid
 		o.flank_left = flank as bool
 		o.escort = escort
 		o.hold = hold
-		o.second = d.has("second")
+		o.second = d.has(SECOND_KEY)
 	return p
 
 
@@ -511,7 +514,7 @@ static func from_dict(d: Dictionary) -> AttackPlan:
 		o.retreat_percent = int(od.get("retreat", 0))
 		o.flank_left = bool(od.get("flank_left", true))
 		o.escort = int(od.get("escort", 0))
-		o.second = od.get("second") is bool and od.get("second")
+		o.second = od.get(SECOND_KEY) is bool and od.get(SECOND_KEY)
 		var h: Variant = od.get("hold")
 		if o.manoeuvre == Manoeuvre.RANGED and h is Array and (h as Array).size() == 2:
 			o.hold = Vector2i(int((h as Array)[0]), int((h as Array)[1]))
