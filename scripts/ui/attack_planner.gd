@@ -182,13 +182,20 @@ static func next_retreat(percent: int) -> int:
 	return RETREAT_STEPS[(i + 1) % RETREAT_STEPS.size()]
 
 
+## Budynek na kratce `cell`, który może być celem rozkazu, albo 0. Trofeum sezonu (#822) w bitwie jest jak pusta
+## kratka, więc dotknięcie go działa jak dotknięcie trawy.
+static func target_id(grid: BuildGrid, cell: Vector2i) -> int:
+	var id := grid.building_at(cell)
+	return 0 if id != 0 and BuildingTypes.is_decoration(grid.kinds[id]) else id
+
+
 ## Dotknięcie kratki `cell` mapy celu: budynek staje się celem rozkazu, trawa dodaje punkt trasy
 ## (czwarty punkt zaczyna trasę od nowa). Tabor (#235) nie ma celu-budynku: ostatni punkt trasy
 ## to postój Wozu. Zwraca komunikat dla paska.
 static func tap(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout: ScoutIntel = null) -> String:
 	if not grid.terrain.in_bounds(cell):
 		return HINT
-	var id := grid.building_at(cell)
+	var id := target_id(grid, cell)
 	if id != 0 and o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
 		return WAGON_HINT
 	if id != 0:
@@ -231,14 +238,14 @@ static func hit_end(o: AttackPlan.Order, b: BotCastle, world: Vector2, half: flo
 ## Zwraca komunikat dla paska.
 static func set_end(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout: ScoutIntel = null) -> String:
 	if o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
-		if not grid.terrain.in_bounds(cell) or grid.building_at(cell) != 0 \
+		if not grid.terrain.in_bounds(cell) or target_id(grid, cell) != 0 \
 				or grid.terrain.get_tile(cell) == TerrainMap.Tile.WATER or o.waypoints.is_empty():
 			return WAGON_HINT
 		o.waypoints[-1] = cell
 		return "Postój Wozu przeniesiony"
 	if not grid.terrain.in_bounds(cell):
 		return "Koniec trasy: wskaż budynek"
-	var id := grid.building_at(cell)
+	var id := target_id(grid, cell)
 	if id == 0:
 		return "Koniec trasy: wskaż budynek"
 	o.target = cell
@@ -310,12 +317,12 @@ static func fire_hold(o: AttackPlan.Order, b: BotCastle, unit: int, research: Re
 	if r < BattleConfig.RANGED_MIN_RANGE:
 		return AttackPlan.NO_TARGET
 	var grid := b.grid
-	var free := func(c: Vector2i) -> bool: return grid.terrain.is_walkable(c) and grid.building_at(c) == 0
+	var free := func(c: Vector2i) -> bool: return grid.terrain.is_walkable(c) and target_id(grid, c) == 0
 	var manual := hold_override if hold_override != AttackPlan.NO_TARGET else o.hold
 	if manual != AttackPlan.NO_TARGET:
 		return Battle.manual_hold_cell(manual, grid.terrain.size, free)
 	var goal := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
-	var id := b.grid.building_at(goal) if goal != AttackPlan.NO_TARGET else 0
+	var id := target_id(b.grid, goal) if goal != AttackPlan.NO_TARGET else 0
 	if id == 0:
 		return AttackPlan.NO_TARGET
 	return Battle.fire_hold_cell(b.spawn, grid.buildings[id], r, grid.terrain.size, free, UnitTypes.min_range(unit))
@@ -337,11 +344,11 @@ static func set_hold(o: AttackPlan.Order, b: BotCastle, cell: Vector2i, unit: in
 	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED:
 		return HINT
 	var grid := b.grid
-	if not grid.terrain.in_bounds(cell) or not grid.terrain.is_walkable(cell) or grid.building_at(cell) != 0:
+	if not grid.terrain.in_bounds(cell) or not grid.terrain.is_walkable(cell) or target_id(grid, cell) != 0:
 		return HOLD_BAD
 	o.hold = cell
 	var goal := end_cell(o, b)
-	var id := grid.building_at(goal) if goal != AttackPlan.NO_TARGET else 0
+	var id := target_id(grid, goal) if goal != AttackPlan.NO_TARGET else 0
 	if id != 0 and unit >= 0 and not Battle.cell_rect_in_range(cell, grid.buildings[id],
 			maxi(BattleConfig.RANGED_MIN_RANGE, unit_range(unit, research)), UnitTypes.min_range(unit)):
 		return HOLD_OUT_OF_RANGE
@@ -377,7 +384,7 @@ static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2
 	if hold != AttackPlan.NO_TARGET:
 		var out_hold: Array[Vector2i] = [hold]
 		var goal_cell := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
-		var id := b.grid.building_at(goal_cell)
+		var id := target_id(b.grid, goal_cell)
 		var reach := maxi(BattleConfig.RANGED_MIN_RANGE, unit_reach)
 		if o.waypoints.is_empty() and id != 0 and Battle.cell_rect_in_range(hold, b.grid.buildings[id], reach, unit_near):
 			return out_hold
@@ -535,7 +542,7 @@ static func fog_rects(area: Rect2i, region: Rect2i) -> Array[Rect2i]:
 ## Ramka celu na kratce `cell` (#355): odsłonięty budynek w całości, ukryty tylko jako ta kratka,
 ## żeby mgła nie zdradzała kształtu; pusta kratka bez ramki.
 static func target_frame(grid: BuildGrid, scout: ScoutIntel, cell: Vector2i) -> Rect2i:
-	var id := grid.building_at(cell)
+	var id := target_id(grid, cell)
 	if id == 0:
 		return ScoutIntel.NONE
 	var r := grid.buildings[id]

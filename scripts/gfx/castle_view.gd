@@ -38,8 +38,11 @@ static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTe
 
 
 ## Poziom, z którym budynek `id` się rysuje. Tablica (#707, ADR 0085) stoi zawsze na poziomie 1, ale wygląda jak
-## w epoce zamku (pierwszy poziom epoki Dworu); reszta rysuje się na swoim poziomie.
+## w epoce zamku (pierwszy poziom epoki Dworu). Trofeum sezonu (#822) rysuje się na poziomie liga + 1
+## (BuildingArt.trophy_league); reszta na swoim poziomie.
 static func display_level(grid: BuildGrid, id: int) -> int:
+	if grid.kinds[id] == BuildingTypes.Kind.TROPHY:
+		return (grid.trophies.get(id, Vector2i.ZERO) as Vector2i).y + 1
 	if grid.kinds[id] == BuildingTypes.Kind.NOTICE_BOARD and grid.levels[id] > 0:
 		return Ages.total_level(grid.age(), 1)
 	return grid.levels[id]

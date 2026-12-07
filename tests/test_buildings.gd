@@ -11,7 +11,8 @@ func _palette_set(age: int = 0, buildings: bool = true) -> Dictionary:
 		allowed[col.to_rgba32()] = true
 	if buildings:
 		# budynki MVP, pole lnu i wał (#667) biorą trawę z podłoża (Palette.TERRAIN_GRASS), wodę i ziemię ścieżek
-		for col: Color in Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN:
+		# Trofeum sezonu (#822) ma znak i cokół w kolorach lig
+		for col: Color in Palette.BUILDING + Palette.BUILDING_AGES + Palette.TERRAIN + Palette.LEAGUES + Palette.LEAGUE_SHADES:
 			allowed[col.to_rgba32()] = true
 	if age >= 1:
 		for col: Color in Palette.AGE_II:
@@ -517,8 +518,8 @@ func _lit(img: Image, ramp: Array[Color]) -> int:
 
 
 func test_manor_is_not_on_toolbar() -> bool:
-	assert_eq(BuildingTypes.buildable_count(), BuildingTypes.count() - 5,
-			"pasek bez Dworu, donżonu, Strażnicy, Targu i Tablicy")
+	assert_eq(BuildingTypes.buildable_count(), BuildingTypes.count() - 6,
+			"pasek bez Dworu, donżonu, Strażnicy, Targu, Tablicy i Trofeum sezonu")
 	assert_true(not BuildingTypes.BUILD_BAR.has(BuildingTypes.Kind.NOTICE_BOARD), "Tablicy nie ma na pasku (#707)")
 	assert_true(not BuildingTypes.BUILD_BAR.has(BuildingTypes.Kind.MARKET), "Targu nie ma na pasku (#408)")
 	assert_eq(BuildingTypes.Kind.MARKET, 33, "Targ na końcu rodzajów (stare zapisy bez zmian)")
