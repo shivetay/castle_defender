@@ -2292,7 +2292,8 @@ func _open_attack(index: int) -> void:
 	if changed:
 		for o in attack_plan.orders:
 			AttackPlanner.clear(o)
-		attack_plan.side = -1  # strona startu (#601) dotyczy tamtego zamku
+		attack_plan.side = -1  # strona startu (#601) i drugi start (#834) dotyczą tamtego zamku
+		attack_plan.side2 = -1
 	_open_target(_bot(), null)
 
 
@@ -2303,6 +2304,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 		for o in attack_plan.orders:
 			AttackPlanner.clear(o)  # cele i trasy z innego zamku nie pasują do tej mapy
 		attack_plan.side = -1
+		attack_plan.side2 = -1
 	_player = player
 	_open_sides(bot, player)
 	var army := player.army if player != null else _attack_army()
@@ -2332,16 +2334,19 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	queue_redraw()
 
 
-## Strony startu ataku (#601, ADR 0084): na zamku gracza domyślna i odsłonięte zwiadem, na zamku-bocie wszystkie
-## z lądem. Strona planu spoza listy wraca do domyślnej, a wejście na mapie planu idzie ze strony planu.
+## Strony startu ataku (#601, #834, ADR 0110): pierwszy start na każdej stronie z lądem, drugi tylko na zamku gracza
+## na stronie odsłoniętej zwiadem. Strona planu spoza listy wraca do domyślnej, drugi start spoza listy znika,
+## a wejście na mapie planu idzie ze strony planu.
 func _open_sides(bot: BotCastle, player: PlayerCastle) -> void:
 	var terrain := bot.grid.terrain
-	var sides := player.sides() if player != null else AttackSide.available(terrain, [0, 1, 2, 3] as Array[int])
+	var sides := AttackSide.available(terrain)
 	if not sides.has(AttackSide.current(attack_plan, terrain)):
 		attack_plan.side = -1
 	bot.spawn = AttackSide.start_cell(terrain, attack_plan.side)
 	attack_panel.sides = sides
-	attack_panel.side_note = AttackPanel.SIDE_NOTE_SCOUT if player != null else AttackPanel.SIDE_NOTE_WATER
+	attack_panel.scouted = player.scouted_sides() if player != null else ([] as Array[int])
+	attack_panel.on_bot = player == null
+	attack_panel.fit_second()
 
 
 ## Bitwa na zamku-bocie `bot` z armią `army`, przed planem i badaniami.

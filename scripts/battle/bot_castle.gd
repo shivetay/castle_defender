@@ -19,6 +19,9 @@ var grid: BuildGrid
 var objective := 0
 ## Miejsce wejścia atakującego (droga przy krawędzi mapy), środek strefy rozstawienia.
 var spawn := Vector2i.ZERO
+## Drugi start na ekranie planu (#834, AttackSide.second_cell; ustawia AttackPanel) albo (-1, -1). Bitwa liczy go
+## sama z planu (Battle.set_plan).
+var spawn2 := Vector2i(-1, -1)
 ## Załoga: oddziały [rodzaj, liczba] jak w Battle.create_squads.
 var defenders: Array = []
 
