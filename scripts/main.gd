@@ -52,6 +52,11 @@ const NOTICE_BOARD_NO_ROOM := "Zrób miejsce 2×2 na Tablicę"
 const DEFAULT_MESSAGE := Hud.VIEW_MESSAGE
 ## Linia karty Strażnicy (#177): jeden poziom, więc zamiast kosztu ulepszenia krótki opis.
 const WATCHTOWER_INFO := "Fale, wyprawy i rankingi"
+## Komunikaty trofeum sezonu (#822): tryb budowy, zła kratka i rozbiórka.
+const TROPHY_BUILD_MESSAGE := "Trofeum Sezonu %d: bez kosztu, staje od razu"
+const TROPHY_NO_PLACE := "Tu nie postawisz trofeum"
+const TROPHY_PLACED_MESSAGE := "Trofeum Sezonu %d stoi na zamku"
+const TROPHY_REMOVED_MESSAGE := "Trofeum wróciło do kolekcji"
 ## Linia karty donżonu (#232): bez ulepszeń i rozbiórki, strzela jak wieża.
 const KEEP_INFO := "Cel ataku, strzela ze strzelcem"
 ## Opis karty Targu (#408).
@@ -325,6 +330,8 @@ var _cursor := Rect2i()
 var _cursor_ok := true
 ## Podgląd budowy w trybie budowy (#509, ADR 0040): ramka bez kosztu do Buduj; null, gdy go nie ma.
 var _preview: BuildPreview
+## Trofeum sezonu (sezon, liga) wybrane w zakładce Trofea (#822) do postawienia w trybie budowy; (0, 0): brak.
+var _trophy := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -511,6 +518,7 @@ func _ready() -> void:
 	build_panel.visible = false
 	layer.add_child(build_panel)
 	build_panel.place_requested.connect(_on_place_requested)
+	build_panel.trophy_requested.connect(_on_trophy_requested)
 	build_panel.closed.connect(_on_build_panel_closed)
 
 	queue_panel = QueuePanel.new()
@@ -677,6 +685,7 @@ func _ready() -> void:
 	net.shop_claimed.connect(_on_shop_claimed)
 	net.mail_loaded.connect(_on_mail_loaded)
 	net.news_loaded.connect(_on_news_loaded)
+	net.trophies_loaded.connect(_on_trophies_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
 	net.tax_claimed.connect(_on_tax_claimed)
@@ -1313,6 +1322,12 @@ func _on_tapped(world_pos: Vector2) -> void:
 ## Ramka i komunikat podglądu budowy w jego obecnym miejscu: koszt i czas, gdy budynek tu stanie,
 ## albo powód, dla którego nie stanie (jak przy dawnej nieudanej próbie).
 func _refresh_preview() -> void:
+	if _preview.kind == BuildingTypes.Kind.TROPHY:
+		_cursor = Rect2i(_preview.anchor, Vector2i.ONE)
+		_cursor_ok = trophy_fits(grid, _preview.anchor, _trophy)
+		hud.message = TROPHY_BUILD_MESSAGE % _trophy.x if _cursor_ok else TROPHY_NO_PLACE
+		queue_redraw()
+		return
 	_cursor = _preview.frame(grid)
 	var result := _preview.check(grid, economy, queue, research)
 	_cursor_ok = result == BuildQueue.Result.OK
@@ -1364,6 +1379,9 @@ func _on_preview_confirmed() -> void:
 		return
 	_tick()
 	var p := _preview
+	if p.kind == BuildingTypes.Kind.TROPHY:
+		_place_trophy(p.anchor)
+		return
 	var result := queue.order_build(grid, economy, p.anchor, p.kind, _now_ms(), research, p.length, p.vertical, p.age)
 	if result != BuildQueue.Result.OK:
 		_refresh_preview()
@@ -1374,6 +1392,26 @@ func _on_preview_confirmed() -> void:
 	_cursor = grid.segment_rect(queue.placed_id)
 	hud.message = "Budowa: %s, %s" % [BuildingTypes.name_of(p.kind, research, queue.orders.back().level),
 			Hud.format_time(queue.orders.back().duration_ms)]
+	_save()
+	queue_redraw()
+
+
+## Czy trofeum `trophy` (sezon, liga) stanie na kratce `cell`: wolna kratka poza luką umocnień, a trofeum tego
+## sezonu jeszcze nie stoi (#822).
+static func trophy_fits(g: BuildGrid, cell: Vector2i, trophy: Vector2i) -> bool:
+	return trophy.x > 0 and not g.has_trophy(trophy.x) and g.can_place_trophy(cell)
+
+
+## Buduj w podglądzie trofeum (#822): staje od razu, bez kosztu i kolejki; tryb budowy się kończy (jedno na sezon).
+func _place_trophy(cell: Vector2i) -> void:
+	var id := grid.place_trophy(cell, _trophy.x, _trophy.y) if trophy_fits(grid, cell, _trophy) else 0
+	if id == 0:
+		_refresh_preview()
+		return
+	var season := _trophy.x
+	_trophy = Vector2i.ZERO
+	hud.set_building(false)
+	hud.message = TROPHY_PLACED_MESSAGE % season
 	_save()
 	queue_redraw()
 
@@ -1403,6 +1441,9 @@ func _on_build_panel_opened() -> void:
 	build_panel.ruler_perk = grid.ruler_perk
 	build_panel.manor_level = grid.manor_level()
 	build_panel.built_kinds = grid.kinds
+	build_panel.trophies = net.trophies
+	build_panel.placed_seasons = placed_seasons(grid)
+	net.load_trophies()
 	hud.hide_card()
 	hud.overlay = true
 	build_panel.select(hud.selected_kind)
@@ -1411,10 +1452,34 @@ func _on_build_panel_opened() -> void:
 	queue_redraw()
 
 
+## Sezony trofeów, które stoją na zamku (#822).
+static func placed_seasons(g: BuildGrid) -> Array[int]:
+	var out: Array[int] = []
+	for t: Vector2i in g.trophies.values():
+		out.append(t.x)
+	return out
+
+
+## Nowa kolekcja trofeów z serwera (#822): otwarty panel budowy od razu ją pokazuje.
+func _on_trophies_loaded(ok: bool) -> void:
+	if ok and build_panel.visible:
+		build_panel.trophies = net.trophies
+		build_panel.trophy_pick = clampi(build_panel.trophy_pick, 0, maxi(0, net.trophies.size() - 1))
+
+
+## Postaw w zakładce Trofea (#822): tryb budowy trofeum Sezonu `season` w wariancie ligi `league`; dotknięcie mapy
+## pokazuje podgląd, Buduj stawia je od razu.
+func _on_trophy_requested(season: int, league: int) -> void:
+	_on_place_requested(BuildingTypes.Kind.TROPHY)
+	_trophy = Vector2i(season, league)
+	hud.message = TROPHY_BUILD_MESSAGE % season
+
+
 ## Postaw z panelu budowy: tryb budowy z wybranym budynkiem od epoki `age` (#664), kolejne dotknięcia mapy
 ## go stawiają. Gdy budynek staje od kilku epok, kolumna ma przycisk epoki (Hud.build_ages).
 func _on_place_requested(kind: int, age: int = -1) -> void:
 	_close_preview()
+	_trophy = Vector2i.ZERO
 	hud.overlay = false
 	hud.selected_kind = kind
 	hud.build_ages = BuildConfig.build_ages(kind, grid.manor_level(), research)
@@ -1452,6 +1517,8 @@ func _on_build_panel_closed() -> void:
 ## wału, palisady albo fosy z `length` kratek (#371, #665) ma koszt z dopłatą w złocie i czas ×długość. `level`: poziom
 ## startowy z wybranej epoki (#664, ADR 0064), z nazwą tej epoki i sumą kosztów i czasów; 0 to start rodzaju.
 static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1, level: int = 0) -> String:
+	if kind == BuildingTypes.Kind.TROPHY:
+		return "%s: bez kosztu, staje od razu" % BuildingTypes.NAMES[kind]
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var n := length if BuildingTypes.has_segments(kind) else 1
 	return "%s: %s, %s" % [BuildingTypes.name_of(kind, null, lv), Hud.cost_text(BuildConfig.new_cost(kind, lv, n)),
@@ -1512,6 +1579,7 @@ func _on_build_mode_changed(building: bool) -> void:
 	hud.hide_card()
 	_close_preview()
 	if not building:
+		_trophy = Vector2i.ZERO
 		hud.build_ages.clear()
 		hud.build_age = -1
 		hud.message = DEFAULT_MESSAGE
@@ -4293,6 +4361,9 @@ func _refresh_card() -> void:
 		# skrzynia Poborcy (#372): stan z serwera, odbiór przy portrecie władcy
 		hud.card_info = TaxNet.card_info(_tax, TaxCollector.rate(grid.age()), Time.get_ticks_msec(), _tax_known)
 		hud.card_info_missing = PackedStringArray()
+	elif kind == BuildingTypes.Kind.TROPHY:
+		hud.card_info = trophy_card_info(grid.trophies.get(_selected_id, Vector2i.ZERO) as Vector2i)
+		hud.card_info_missing = PackedStringArray()
 	elif kind == BuildingTypes.Kind.SCOUT_HOUSE and level >= 1 and not pending:
 		# raport zwiadu jest w budynku (#28): misja w drodze albo ostatni raport
 		hud.card_info = scout_card_info(scouting, _now_ms())
@@ -4302,8 +4373,10 @@ func _refresh_card() -> void:
 				else Hud.missing_tokens(BuildConfig.segment_cost(kind, level + 1, length), economy.amounts)
 	hud.card_needs = upgrade_needs(kind, level, grid.manor_level(), pending, research)
 	hud.card_needs_ok = upgrade_needs_ok(kind, level, grid.manor_level(), pending, research)
-	hud.show_card(segment_title(BuildingTypes.name_of(kind, research, level), length), status, can_upgrade, pending,
-			middle_enabled)
+	var title := segment_title(BuildingTypes.name_of(kind, research, level), length)
+	if kind == BuildingTypes.Kind.TROPHY:
+		title = trophy_title((grid.trophies.get(_selected_id, Vector2i.ZERO) as Vector2i).x)
+	hud.show_card(title, status, can_upgrade, pending, middle_enabled)
 	queue_redraw()
 
 
@@ -4353,6 +4426,16 @@ static func segment_title(name: String, length: int) -> String:
 ## Karta z samym Zamknij (#232): donżon, chyba że ma zlecenie ulepszenia ze starego zapisu, wtedy zwykła karta
 ## z Anuluj (review #244). Targ i Tablica kart nie mają: dotknięcie otwiera Sklep albo Wieści (#759, #707), a karta
 ## Tablicy w budowie to zwykła karta z Anuluj.
+## Tytuł karty trofeum Sezonu `season` (#822).
+static func trophy_title(season: int) -> String:
+	return "Trofeum Sezonu %d" % season
+
+
+## Linia karty trofeum (#822): liga i że to ozdoba.
+static func trophy_card_info(trophy: Vector2i) -> String:
+	return "Liga %s, ozdoba bez premii" % TrophyNet.league_name(trophy.y)
+
+
 static func plain_card(kind: int, pending: bool) -> bool:
 	return kind == BuildingTypes.Kind.KEEP and not pending
 
@@ -4518,6 +4601,7 @@ func _on_demolish_armed() -> void:
 func _on_middle_button() -> void:
 	_tick()
 	var title := BuildingTypes.NAMES[grid.kinds[_selected_id]]
+	var trophy := grid.kinds[_selected_id] == BuildingTypes.Kind.TROPHY
 	if queue.has_order(_selected_id):
 		queue.cancel(grid, economy, _selected_id, _now_ms())
 		_refresh_card()
@@ -4540,7 +4624,7 @@ func _on_middle_button() -> void:
 	# rozebrany Magazyn od razu zmniejsza pojemność (nadmiar przepada)
 	economy.refresh_capacity(grid)
 	_deselect()
-	hud.message = "Rozebrano: %s" % title
+	hud.message = TROPHY_REMOVED_MESSAGE if trophy else "Rozebrano: %s" % title
 	if grid.market_id() == 0:
 		_ensure_market()
 	if grid.notice_board_id() == 0:

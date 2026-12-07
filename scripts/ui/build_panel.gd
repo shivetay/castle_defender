@@ -11,8 +11,12 @@ extends Node2D
 ## nazwa, kafelek, koszt i czas idą za wybraną epoką, a Postaw przekazuje ją do trybu budowy.
 ## Opis zaznaczonego budynku zaczyna się od liczby już stojących na mapie (#672, „Zbudowane: N”), poza
 ## elementami linii umocnień (UNCOUNTED_KINDS).
+## Ostatnia, wąska zakładka z ikoną (#822, ADR 0109) to Trofea: kolekcja trofeów sezonu z serwera, kafelek na sezon.
+## Postaw stawia trofeum bez kosztu i kolejki (main.gd); trofeum, które już stoi na zamku, ma Postaw wyłączone.
 
 signal place_requested(kind: int, age: int)
+## Postaw w zakładce Trofea (#822): trofeum Sezonu `season` w wariancie ligi `league`.
+signal trophy_requested(season: int, league: int)
 signal closed
 
 enum Target { NONE = -1, CLOSE = 1, PLACE = 2, BUILD_AGE = 50, TAB = 100, AGE_TAB = 150, TILE = 200 }
@@ -48,6 +52,18 @@ const PLACE_LABEL := "Postaw"
 ## Szerokość przycisku przełącznika epoki nowego budynku (#664, I/II/III/IV w dolnym rzędzie, bez napisu przed nim).
 const BUILD_AGE_W := 18
 const CLOSE_LABEL := "Zamknij"
+## Zakładka Trofea (#822): za kategoriami budynków, wąska, z ikoną trofeum w kolorze ligi TROPHY_ICON_LEAGUE.
+const TROPHY_TAB := 4
+const TROPHY_TAB_W := 16
+const TROPHY_ICON_LEAGUE := 4
+## Rysunek trofeum na kafelku: odstęp od lewej krawędzi i miejsce przed napisem.
+const TROPHY_IN := 3
+const TROPHY_W := TROPHY_IN + 8 + 1
+const TROPHY_EMPTY_TITLE := "Trofea sezonu"
+const TROPHY_EMPTY_TEXT := "Trofeum dostajesz po sezonie z minimum udziału. Kolor zależy od ligi. Postawisz je na zamku z tej zakładki."
+const TROPHY_TEXT := "Bez kosztu, staje od razu. Ozdoba: bez premii, nie jest celem ataku. Rozbiórka zwraca je do kolekcji."
+const TROPHY_OWNED := "W kolekcji"
+const TROPHY_PLACED := "Na zamku"
 ## Elementy linii umocnień bez licznika zbudowanych (#672, decyzja właścicielki): stawia się ich dużo kratka po kratce.
 const UNCOUNTED_KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISADE, BuildingTypes.Kind.GATE,
 		BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.PLATFORM, BuildingTypes.Kind.STAKES]
@@ -104,8 +120,16 @@ var content_right := 320.0 - Hud.CORNER_INSET
 var hint_target: int = Target.NONE
 ## Rodzaje budynków zamku (BuildGrid.kinds: id → rodzaj) do licznika zbudowanych (#672); ustawia main przy otwarciu.
 var built_kinds: Dictionary[int, int] = {}
+## Kolekcja trofeów sezonu (#822): (sezon, liga), najnowszy pierwszy (TrophyNet.parse); ustawia main.
+var trophies: Array[Vector2i] = []
+## Sezony trofeów, które już stoją na zamku (BuildGrid.trophies); ustawia main przy otwarciu.
+var placed_seasons: Array[int] = []
+## Zaznaczone trofeum w zakładce Trofea (indeks w `trophies`).
+var trophy_pick := 0
 
 var _pressed: int = Target.NONE
+## Rysunki trofeów lig (indeks = liga), robione raz.
+static var _trophy_tex: Array[ImageTexture] = []
 
 
 func open() -> void:
@@ -122,6 +146,9 @@ func close() -> void:
 ## Zaznacza `kind`; budynek z epoki wyższej niż epoka gracza (#562) zamienia na pierwszy widoczny
 ## w jego kategorii.
 func select(kind: int) -> void:
+	if kind == BuildingTypes.Kind.TROPHY:
+		category = TROPHY_TAB
+		return
 	category = maxi(0, BuildingTypes.category(kind))
 	if age_of(kind) > age:
 		age_tab = 0
@@ -142,6 +169,27 @@ func build_ages(kind: int) -> Array[int]:
 	return BuildConfig.build_ages(kind, manor_level, research)
 
 
+## Czy otwarta jest zakładka Trofea.
+func in_trophies() -> bool:
+	return category == TROPHY_TAB
+
+
+## Zaznaczone trofeum (sezon, liga) albo (0, 0), gdy kolekcja jest pusta.
+func picked_trophy() -> Vector2i:
+	return trophies[trophy_pick] if trophy_pick >= 0 and trophy_pick < trophies.size() else Vector2i.ZERO
+
+
+## Czy Postaw w zakładce Trofea stawia zaznaczone trofeum: jest w kolekcji i jeszcze nie stoi na zamku.
+func can_place_trophy() -> bool:
+	var t := picked_trophy()
+	return t.x > 0 and not placed_seasons.has(t.x)
+
+
+## Liczba epok przełącznika budowy zaznaczonego budynku; w zakładce Trofea bez przełącznika.
+func _age_count() -> int:
+	return 0 if in_trophies() else build_ages(selected).size()
+
+
 ## Domyślna epoka budowy `kind`: najwyższa dostępna (epoka zamku), a bez dostępnych epoka rodzaju.
 func default_age(kind: int) -> int:
 	var ages := build_ages(kind)
@@ -159,12 +207,14 @@ func _process(_delta: float) -> void:
 
 # --- Układ -----------------------------------------------------------------------------------
 
+## Zakładki kategorii budynków, a za nimi przy prawej krawędzi wąska zakładka Trofea (indeks TROPHY_TAB, #822).
 static func tab_rects(left: float, right: float) -> Array[Rect2]:
 	var n := BuildingTypes.CATEGORY_NAMES.size()
-	var w := floorf((right - left - (n - 1) * GAP) / n)
+	var w := floorf((right - left - TROPHY_TAB_W - n * GAP) / n)
 	var out: Array[Rect2] = []
 	for i in n:
 		out.append(Rect2(left + i * (w + GAP), TAB_Y, w, TAB_H))
+	out.append(Rect2(right - TROPHY_TAB_W, TAB_Y, TROPHY_TAB_W, TAB_H))
 	return out
 
 
@@ -264,8 +314,9 @@ static func build_age_rects(view: Vector2, left: float, right: float, count: int
 
 ## Prostokąt elementu `t` przy pokazanej kategorii `shown`, podzakładce epoki `age`, epoce gracza
 ## `player_age` i `age_count` epokach budowy zaznaczonego budynku; pusty, gdy go nie ma.
+## `tile_count`: liczba kafelków, gdy nie wynika z kategorii (zakładka Trofea, #822); −1: z shown_kinds.
 static func target_rect(t: int, view: Vector2, left: float, right: float, shown: int, age: int = 0,
-		player_age: int = Ages.COUNT - 1, age_count: int = 0) -> Rect2:
+		player_age: int = Ages.COUNT - 1, age_count: int = 0, tile_count: int = -1) -> Rect2:
 	if t == Target.CLOSE:
 		return close_rect(view, right)
 	if t == Target.PLACE:
@@ -274,7 +325,8 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, shown:
 		var builds := build_age_rects(view, left, right, age_count)
 		return builds[t - Target.BUILD_AGE] if t - Target.BUILD_AGE < builds.size() else Rect2()
 	if t >= Target.TILE:
-		var tiles := tile_rects(grid_left(left, shown, player_age), right, shown_kinds(shown, age, player_age).size())
+		var count := tile_count if tile_count >= 0 else shown_kinds(shown, age, player_age).size()
+		var tiles := tile_rects(grid_left(left, shown, player_age), right, count)
 		return tiles[t - Target.TILE] if t - Target.TILE < tiles.size() else Rect2()
 	if t >= Target.AGE_TAB:
 		if not has_age_tabs(shown, player_age):
@@ -288,7 +340,7 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, shown:
 
 
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, shown: int, age: int = 0,
-		player_age: int = Ages.COUNT - 1, age_count: int = 0) -> int:
+		player_age: int = Ages.COUNT - 1, age_count: int = 0, tile_count: int = -1) -> int:
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
 	if place_rect(view, right).has_point(p):
@@ -303,7 +355,8 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, show
 		var age_hit := Hud.hit(age_tab_rects(left, player_age), p)
 		if age_hit >= 0:
 			return Target.AGE_TAB + age_hit
-	var tile := Hud.hit(tile_rects(grid_left(left, shown, player_age), right, shown_kinds(shown, age, player_age).size()), p)
+	var count := tile_count if tile_count >= 0 else shown_kinds(shown, age, player_age).size()
+	var tile := Hud.hit(tile_rects(grid_left(left, shown, player_age), right, count), p)
 	if tile >= 0:
 		return Target.TILE + tile
 	return Target.NONE
@@ -451,6 +504,36 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 	return out
 
 
+## Napis kafelka trofeum Sezonu `season`.
+static func trophy_label(season: int) -> String:
+	return "Sezon %d" % season
+
+
+## Linie szczegółów trofeum `t` (sezon, liga) jak detail_lines: tytuł na wstędze ze stanem (w kolekcji albo na
+## zamku), liga i opis, zawinięte do `width` px. Pusta kolekcja (`t.x` = 0): jak zdobyć trofeum.
+static func trophy_lines(t: Vector2i, placed: bool, width: int) -> Array:
+	var out: Array = []
+	if t.x <= 0:
+		out.append([TROPHY_EMPTY_TITLE, Palette.INK, ""])
+		for l in PixelFont.wrap(TROPHY_EMPTY_TEXT, width, DETAIL_LINES - 1):
+			out.append([l, Palette.THATCH[2], ""])
+		return out
+	out.append(["Trofeum Sezonu %d" % t.x, Palette.INK, TROPHY_PLACED if placed else TROPHY_OWNED])
+	out.append(["Liga: %s" % TrophyNet.league_name(t.y), Palette.INK, ""])
+	for l in PixelFont.wrap(TROPHY_TEXT, width, DETAIL_LINES - 2):
+		out.append([l, Palette.THATCH[2], ""])
+	return out
+
+
+## Rysunek trofeum ligi `league` (BuildingArt, poziom = liga + 1 jak na mapie), robiony raz.
+static func trophy_texture(league: int) -> ImageTexture:
+	if _trophy_tex.is_empty():
+		for l in Palette.LEAGUES.size():
+			_trophy_tex.append(ImageTexture.create_from_image(BuildingArt.make_image(BuildingTypes.Kind.TROPHY, l + 1,
+					BuildingTypes.State.INTACT)))
+	return _trophy_tex[clampi(league, 0, _trophy_tex.size() - 1)]
+
+
 # --- Dotyk -------------------------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
@@ -464,7 +547,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, category, age_tab, age,
-			build_ages(selected).size())
+			_age_count(), trophies.size() if in_trophies() else -1)
 	if touch.pressed:
 		_pressed = t
 		return
@@ -476,7 +559,17 @@ func _input(event: InputEvent) -> void:
 
 
 func _activate(t: int) -> void:
-	if t >= Target.TILE:
+	if in_trophies() and t >= Target.TILE:
+		trophy_pick = t - Target.TILE
+	elif in_trophies() and t == Target.PLACE:
+		if can_place_trophy():
+			visible = false
+			var pick := picked_trophy()
+			trophy_requested.emit(pick.x, pick.y)
+	elif t == Target.TAB + TROPHY_TAB:
+		category = TROPHY_TAB
+		trophy_pick = 0
+	elif t >= Target.TILE:
 		_select_kind(shown_kinds(category, age_tab, age)[t - Target.TILE])
 	elif t >= Target.AGE_TAB:
 		age_tab = t - Target.AGE_TAB
@@ -508,7 +601,13 @@ func _draw() -> void:
 	PixelUi.panel(self, grid_box(content_left, content_right), theme)
 	var tabs := tab_rects(content_left, content_right)
 	for i in tabs.size():
-		PixelUi.tab(self, tabs[i], BuildingTypes.CATEGORY_NAMES[i], theme, i == category, _pressed == Target.TAB + i)
+		var name := BuildingTypes.CATEGORY_NAMES[i] if i < TROPHY_TAB else ""
+		PixelUi.tab(self, tabs[i], name, theme, i == category, _pressed == Target.TAB + i)
+	var icon := tabs[TROPHY_TAB]
+	draw_texture(trophy_texture(TROPHY_ICON_LEAGUE), (icon.position + (icon.size - Vector2(8, 8)) / 2.0).floor())
+	if in_trophies():
+		_draw_trophies(view, theme)
+		return
 	if has_age_tabs(category, age):
 		var age_tabs := age_tab_rects(content_left, age)
 		for i in age_tabs.size():
@@ -561,3 +660,31 @@ func _draw() -> void:
 	var hint := target_rect(hint_target, view, content_left, content_right, category, age_tab, age, ages.size())
 	if hint.has_area():
 		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
+
+
+## Zakładka Trofea (#822): kafelek na trofeum z kolekcji (rysunek w kolorze ligi i sezon), niżej szczegóły
+## zaznaczonego i Postaw, wyłączone, gdy trofeum już stoi na zamku albo kolekcja jest pusta.
+func _draw_trophies(view: Vector2, theme: int) -> void:
+	var tiles := tile_rects(content_left, content_right, trophies.size())
+	for i in trophies.size():
+		var r := tiles[i]
+		var on := i == trophy_pick or _pressed == Target.TILE + i
+		PixelUi.frame(self, r, theme, on)
+		draw_texture(trophy_texture(trophies[i].y), r.position + Vector2(TROPHY_IN, floorf((r.size.y - 8) / 2.0)))
+		var text := Rect2(r.position.x + TROPHY_W, r.position.y, r.size.x - TROPHY_W, r.size.y)
+		PixelFont.draw_centered(self, text, trophy_label(trophies[i].x), Palette.INK, on)
+	var box := detail_box(view, content_left, content_right)
+	PixelUi.panel(self, box, theme)
+	var pick := picked_trophy()
+	var lines := trophy_lines(pick, placed_seasons.has(pick.x), int(content_right - content_left) - 2 * TEXT_IN)
+	var y := box.position.y + BODY_Y
+	for i in lines.size():
+		var l: Array = lines[i]
+		if i == 0:
+			PixelUi.ribbon(self, box, l[0] as String, theme)
+			PixelFont.draw_right(self, content_right - TEXT_IN, box.position.y + 4, l[2] as String, Palette.THATCH[2], true)
+			continue
+		PixelFont.draw_text(self, Vector2(content_left + TEXT_IN, y), l[0] as String, l[1] as Color)
+		y += LINE_STEP
+	Hud.paint_button(self, place_rect(view, content_right), PLACE_LABEL, _pressed == Target.PLACE, not can_place_trophy())
+	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)

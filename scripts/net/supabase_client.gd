@@ -86,6 +86,8 @@ signal boosts_loaded(boosts: Array[PackedInt64Array], ok: bool)
 signal flags_loaded(ok: bool)
 ## Wieści na Tablicy z serwera (#761): ok false przy błędzie; lista w `news` zostaje wtedy bez zmian.
 signal news_loaded(ok: bool)
+## Kolekcja trofeów sezonu z serwera (#822): ok false przy błędzie; lista w `trophies` zostaje wtedy bez zmian.
+signal trophies_loaded(ok: bool)
 ## Logowanie kontem Google (#292) skończyło się wynikiem `result` (GoogleAuth.Result): LINKED, gdy gość
 ## jest już powiązany z Google (to samo konto), albo błąd. Konto i połączenie z serwerem się nie zmieniają.
 signal google_done(result: int)
@@ -237,6 +239,12 @@ var _news_http: HTTPRequest
 var _news_pending := false
 ## Najwcześniejsze następne pobranie wieści (Time.get_ticks_msec): po sukcesie REFRESH_S, po błędzie RETRY_S[3].
 var _news_next_ticks := 0
+## Kolekcja trofeów sezonu (#822, ADR 0109): (sezon, liga), tylko w pamięci; serwer po połączeniu i co REFRESH_S.
+var trophies: Array[Vector2i] = []
+var _trophies_http: HTTPRequest
+var _trophies_pending := false
+## Najwcześniejsze następne pobranie trofeów (Time.get_ticks_msec): po sukcesie REFRESH_S, po błędzie RETRY_S[3].
+var _trophies_next_ticks := 0
 var _push_pending := false
 ## Raporty błędów z gry (#500, ADR 0048): kolejka w loggerze (ustawia go main.gd), paczka idzie osobnym połączeniem
 ## najwyżej co ErrorReports.SEND_INTERVAL_S i od razu przy `flush()`. Naraz jedna paczka.
@@ -303,6 +311,8 @@ var tax_requests: Array[Dictionary] = []
 var flag_requests := 0
 ## Testy: pobrania wieści (#761) poza `sent_requests`.
 var news_requests := 0
+## Testy: pobrania kolekcji trofeów (#822) poza `sent_requests`.
+var trophy_requests := 0
 var _sent_save_version := 0
 var _sent_data: Dictionary = {}
 var _sent_defense: Dictionary = {}
@@ -398,6 +408,10 @@ func _ready() -> void:
 	_news_http.timeout = TIMEOUT_S
 	add_child(_news_http)
 	_news_http.request_completed.connect(_on_news_completed)
+	_trophies_http = HTTPRequest.new()
+	_trophies_http.timeout = TIMEOUT_S
+	add_child(_trophies_http)
+	_trophies_http.request_completed.connect(_on_trophies_completed)
 	_errors_http = HTTPRequest.new()
 	_errors_http.timeout = TIMEOUT_S
 	add_child(_errors_http)
@@ -416,6 +430,8 @@ func _process(delta: float) -> void:
 		load_flags()
 	if state == State.ONLINE and not _news_pending and ticks >= _news_next_ticks:
 		load_news()
+	if state == State.ONLINE and not _trophies_pending and ticks >= _trophies_next_ticks:
+		load_trophies()
 	if ticks >= _errors_next_ticks:
 		send_errors()
 	if state == State.ONLINE and _mail_call == MailCall.NONE:
@@ -507,6 +523,8 @@ func accept_google_account() -> bool:
 	_checked_user = ""
 	_base_revision = -1
 	_castle_hold = true  # do przeładowania nic nie idzie na serwer nowego konta
+	trophies.clear()  # kolekcja innego konta (#822)
+	_trophies_next_ticks = 0
 	google_switched.emit()
 	return true
 
@@ -1299,6 +1317,43 @@ func _on_news_completed(result: int, code: int, _headers: PackedStringArray, bod
 	handle_news(result, code, body.get_string_from_utf8())
 
 
+## Pobiera kolekcję trofeów sezonu z `public.player_rewards` (#822); wynik w `trophies_loaded`. False: brak sieci
+## albo pobranie już trwa.
+func load_trophies() -> bool:
+	if _trophies_pending or not is_online() or user_id().is_empty():
+		return false
+	_trophies_pending = true
+	_trophies_next_ticks = Time.get_ticks_msec() + RETRY_S[3] * 1000
+	if fake_transport:
+		trophy_requests += 1
+		return true
+	if _trophies_http == null:
+		_trophies_pending = false
+		return false
+	var err := _trophies_http.request(config.url + TrophyNet.LIST_PATH, rest_headers(), HTTPClient.METHOD_GET)
+	if err != OK:
+		handle_trophies(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+## Obsługa odpowiedzi z kolekcją trofeów (bez sieci, wołana też z testów): lista do `trophies`, następne pobranie
+## za REFRESH_S. Przy błędzie lista zostaje, a ponowna próba idzie po RETRY_S[3].
+func handle_trophies(result: int, code: int, body: String) -> void:
+	_trophies_pending = false
+	var rows: Variant = SupabaseConfig.parse_json(body) if outcome_of(result, code) == Outcome.OK else null
+	if not rows is Array:
+		trophies_loaded.emit(false)
+		return
+	trophies = TrophyNet.parse(rows)
+	_trophies_next_ticks = Time.get_ticks_msec() + TrophyNet.REFRESH_S * 1000
+	trophies_loaded.emit(true)
+
+
+func _on_trophies_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_trophies(result, code, body.get_string_from_utf8())
+
+
 ## Wysyła paczkę raportów błędów (#500, Edge Function `client_errors`); odpowiedź w `handle_errors`. False: brak
 ## loggera, sieci albo sesji, pusta kolejka albo poprzednia paczka jeszcze idzie. Paczka bez sieci czeka w kolejce.
 func send_errors() -> bool:
@@ -1973,6 +2028,8 @@ func _account_lost() -> void:
 	_base_revision = -1
 	_pull_revision = -1
 	_conflicts = 0
+	trophies.clear()
+	_trophies_next_ticks = 0
 	_failures += 1
 	_retry_left = float(retry_delay(_failures))
 	_set_state(State.OFFLINE)
