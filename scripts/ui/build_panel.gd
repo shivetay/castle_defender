@@ -74,6 +74,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.GATE: "Przejście w linii umocnień",
 	BuildingTypes.Kind.TOWER: "Strzela do atakujących (strzały ze zbrojowni)",
 	BuildingTypes.Kind.ROUND_TOWER: "Odporniejsza, najpierw bije wroga pod murem; od epoki IV z działem (O11)",
+	BuildingTypes.Kind.MARKET: "Sklep z ofertami w zakładkach; pinezka przypina ofertę",
 	BuildingTypes.Kind.FISHER: "Stawiany tylko tuż przy rzece",
 	BuildingTypes.Kind.MILL: "Więcej żywności; przy rzece, od epoki II",
 	BuildingTypes.Kind.ROPEMAKER: "Od epoki II; lina z lnu dla Taranu i Perriery",

@@ -624,6 +624,8 @@ func _ready() -> void:
 	shop_panel.closed.connect(_on_overlay_closed)
 	shop_panel.claim_requested.connect(_on_shop_claim)
 	shop_panel.ad_requested.connect(_on_ad_requested)
+	shop_panel.pins = PlayerProfile.read_shop_pins(PlayerProfile.PATH)
+	shop_panel.pins_changed.connect(_on_shop_pins_changed)
 	season_ruler_panel = SeasonRulerPanel.new()
 	season_ruler_panel.visible = false
 	layer.add_child(season_ruler_panel)
@@ -4290,6 +4292,13 @@ func _on_shop_pressed() -> void:
 		shop_panel.set_ads(_ad_catalog, _ad_catalog != null)
 		_ads_catalog_due = true
 	hud.message = "Targ: darmowe oferty"
+
+
+## Pinezka w Targu (#860): przypięte oferty tylko w profilu telefonu.
+func _on_shop_pins_changed(pins: Array[int]) -> void:
+	var err := PlayerProfile.write_shop_pins(PlayerProfile.PATH, pins)
+	if err != OK:
+		push_warning("Nie udało się zapisać przypiętych ofert: %s" % error_string(err))
 
 
 ## Odbierz w sklepie: nagrodę daje dopiero serwer (`shop_claim`).
