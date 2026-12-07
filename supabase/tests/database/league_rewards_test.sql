@@ -80,8 +80,9 @@ select ok(not exists (select 1 from public.player_rewards where kind = 'pve_top1
 update public.players set attack_games = 1 where id = '00000000-0000-0000-0000-0000000641a1';
 set local role service_role;
 select is(private.player_showcase('00000000-0000-0000-0000-0000000641a1'),
-  '{"crest_season": 1, "crest_league": 4, "badge_league": 4, "pennant_league": 4, "title_league": 4}'::jsonb,
-  'pokaz Złotej: herb, odznaka, proporzec i tytuł');
+  '{"crest_season": 1, "crest_league": 4, "badge_league": 4, "pennant_league": 4, "title_league": 4,
+    "legacy": {"38": 4}}'::jsonb,
+  'pokaz Złotej: herb, odznaka, proporzec, tytuł i Harcownik (#832)');
 select is(private.player_showcase('00000000-0000-0000-0000-0000000641b1'),
   '{"crest_season": 1, "crest_league": 1, "badge_league": 1, "pennant_league": 1}'::jsonb, 'pokaz Kamiennej bez tytułu');
 select is(private.player_showcase('00000000-0000-0000-0000-0000000641c1'), '{}'::jsonb, 'bez nagród pusty pokaz');
@@ -101,7 +102,7 @@ reset role;
 set local role authenticated;
 select pg_temp.as_player('00000000-0000-0000-0000-0000000641a1');
 select is(public.my_showcase(), '{"crest_season": 1, "crest_league": 4, "badge_league": 4, "pennant_league": 4,
-  "title_league": 4}'::jsonb, 'my_showcase: własny pokaz z tokenu');
+  "title_league": 4, "legacy": {"38": 4}}'::jsonb, 'my_showcase: własny pokaz z tokenu');
 select is((select count(*)::int from public.player_rewards), 6, 'gracz czyta tylko swoje nagrody');
 select throws_ok($$insert into public.player_rewards (player_id, season, kind, league)
     values ('00000000-0000-0000-0000-0000000641a1', 1, 'crest', 5)$$, '42501', null, 'gracz nie dopisze nagrody');
@@ -131,12 +132,12 @@ insert into public.seasons (starts_at, ends_at) values (now() - interval '1 day 
 select private.season_tick();
 select is((select status from public.seasons where number = 2), 'settled', 'Sezon 2 rozliczony');
 select is(private.player_showcase('00000000-0000-0000-0000-0000000641a1'),
-  '{"crest_season": 1, "crest_league": 4, "badge_league": 4, "pennant_league": 4}'::jsonb,
+  '{"crest_season": 1, "crest_league": 4, "badge_league": 4, "pennant_league": 4, "legacy": {"38": 4}}'::jsonb,
   'po kolejnym rozliczeniu tytuł wygasa, herb zostaje');
 set local role authenticated;
 select pg_temp.as_player('00000000-0000-0000-0000-0000000641a1');
-select is(public.my_showcase(), '{"crest_season": 1, "crest_league": 4, "badge_league": 4, "pennant_league": 4}'::jsonb,
-  'my_showcase: tytuł wygasa tak samo');
+select is(public.my_showcase(), '{"crest_season": 1, "crest_league": 4, "badge_league": 4, "pennant_league": 4,
+  "legacy": {"38": 4}}'::jsonb, 'my_showcase: tytuł wygasa tak samo');
 reset role;
 select pg_temp.as_server();
 
