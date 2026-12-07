@@ -20,6 +20,8 @@ static func paint(hud: Hud) -> void:
 	if hud.shows_tax():
 		PixelIcons.draw_chest(hud, Hud.tax_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty())),
 				pressed == Hud.Target.TAX)
+	if hud.shows_league():
+		_league(hud, pressed == Hud.Target.LEAGUE)
 	if hud.overlay:
 		pass
 	elif hud.is_card_open() and not hud.battle:
@@ -74,6 +76,16 @@ static func _portrait(hud: Hud, active: bool) -> void:
 		hud.draw_texture(tex, pr.position, Color(Palette.SHADOW, PixelUi.DIM_TINT))
 	if hud.mail_news:
 		PixelIcons.draw_scroll(hud, Hud.mail_badge_pos(pr))
+
+
+## Odznaka ligi (#640) pod portretem na ciemnym tle, przyciemniona pod palcem.
+static func _league(hud: Hud, active: bool) -> void:
+	var r := Hud.league_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty()))
+	hud.draw_rect(r, Color(Palette.SHADOW, 0.8))
+	var size := Vector2(PixelIcons.LEAGUE_BADGE_SIZE)
+	PixelIcons.draw_league_badge(hud, (r.position + (r.size - size) / 2).floor(), hud.league_badge)
+	if active:
+		hud.draw_rect(r, Color(Palette.SHADOW, PixelUi.DIM_TINT))
 
 
 ## Kolumna przycisków trybu przy prawej krawędzi: z ikonami przy oglądaniu zamku, z napisami w budowie

@@ -217,6 +217,8 @@ var shop_panel: ShopPanel
 var mail_panel: MailPanel
 ## Tablica (#707, ADR 0085): Wieści; najwyższe obejrzane id z NewsBoard.PATH (herold, gdy jest nowsza).
 var news_panel: NewsPanel
+## Ekran „Nowy sezon” (#640) po zerowaniu zamku na start sezonu.
+var new_season_panel: NewSeasonPanel
 ## Wiki (#803) z Ustawień: hasła o jednostkach, budynkach, klasach, towarach i generałach.
 var wiki_panel: WikiPanel
 var _news_seen := 0
@@ -603,6 +605,7 @@ func _ready() -> void:
 	layer.add_child(news_panel)
 	news_panel.closed.connect(_on_overlay_closed)
 	news_panel.seen.connect(_on_news_seen)
+	news_panel.season_requested.connect(_on_season_requested)
 	wiki_panel = WikiPanel.new()
 	wiki_panel.visible = false
 	layer.add_child(wiki_panel)
@@ -616,11 +619,15 @@ func _ready() -> void:
 	shop_panel.closed.connect(_on_overlay_closed)
 	shop_panel.claim_requested.connect(_on_shop_claim)
 	shop_panel.ad_requested.connect(_on_ad_requested)
+	new_season_panel = NewSeasonPanel.new()
+	new_season_panel.visible = false
+	layer.add_child(new_season_panel)
 	info_popup = InfoPopup.new()
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
 	hud.portrait_pressed.connect(_on_portrait_pressed)
 	hud.tax_pressed.connect(_on_tax_pressed)
+	hud.league_pressed.connect(_open_season)
 	tutorial_state = PlayerProfile.read_tutorial(PlayerProfile.PATH)
 	if pve_cleared >= PveWaves.COUNT and tutorial_state != TutorialHints.State.DONE:
 		_set_tutorial(TutorialHints.State.DONE)  # 5 fal już obronionych: samouczek się więcej nie pokaże
@@ -696,6 +703,7 @@ func _ready() -> void:
 	net.account_lost.connect(_on_account_lost)
 	net.castle_reset_done.connect(_on_castle_reset_done)
 	net.season_reset.connect(_on_season_reset)
+	net.season_loaded.connect(_on_season_loaded)
 	net.bug_report_sent.connect(settings_panel.show_bug_result)
 	add_child(net)
 	_add_rewarded()
@@ -818,6 +826,43 @@ func _open_news() -> void:
 	hud.message = "Wieści z Tablicy"
 
 
+## Dotknięcie odznaki ligi w HUD (#640): Tablica na zakładce Sezon.
+func _open_season() -> void:
+	_deselect()
+	hud.overlay = true
+	news_panel.open(_news_list(), NewsPanel.Tab.SEASON)
+	hud.message = "Sezon i ligi"
+
+
+## Zakładka Sezon (#640): ostatni znany stan od razu, świeży z serwera, gdy przyjdzie.
+func _on_season_requested() -> void:
+	var asked := net != null and net.load_season()
+	var state: SeasonState = net.season if net != null else null
+	var note := ""
+	if state == null:
+		note = SeasonText.LOADING if asked else SeasonText.OFFLINE
+	news_panel.set_season(state, note)
+
+
+## Stan sezonu z serwera (#640): zakładka Sezon, ekran „Nowy sezon” i odznaka ligi w HUD.
+func _on_season_loaded(state: SeasonState, ok: bool) -> void:
+	if ok:
+		news_panel.set_season(state)
+		new_season_panel.set_state(state)
+	elif net.season == null:
+		news_panel.set_season(null, SeasonText.FAILED)
+	_update_league_badge()
+
+
+## Odznaka ligi pod portretem (#640): liga w trwającym sezonie, inaczej bez odznaki.
+func _update_league_badge() -> void:
+	var state: SeasonState = net.season if net != null else null
+	var badge := state.badge_league(state.server_now(Time.get_ticks_msec())) if state != null else -1
+	if badge != hud.league_badge:
+		hud.league_badge = badge
+		hud.queue_redraw()
+
+
 ## Gracz otworzył Wieści: obejrzane do `latest_id`, herold znika. Zapis to jedna liczba w NewsBoard.PATH.
 func _on_news_seen(latest_id: int) -> void:
 	if latest_id <= _news_seen:
@@ -832,6 +877,7 @@ func _on_news_seen(latest_id: int) -> void:
 func _process(_delta: float) -> void:
 	_tick()
 	_pump_ads()
+	_update_league_badge()
 	# mieszkańcy i straż schodzą z widoku na czas bitwy na własnym zamku; flagi znikają ze zburzonych budynków
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
@@ -3640,16 +3686,14 @@ func _on_castle_reset_done(error: String) -> void:
 	_start_over()
 
 
-const SEASON_LINES: Array[String] = ["Zaczyna się nowy sezon.", "Zamek zaczyna od nowa", "na nowym terenie."]
-
-
-## Start sezonu wyzerował zamek na serwerze (#813, ADR 0107). Zapis na telefonie znika dopiero po zamknięciu
-## okienka; nowy zamek dostaje seed z łańcucha sezonu (seed gracza w profilu), którego pilnuje serwer.
-## Ekran „Nowy sezon” z ligą i nagrodami (#640) zastąpi to okienko.
+## Start sezonu wyzerował zamek na serwerze (#813, ADR 0107). Ekran „Nowy sezon” (#640, ADR 0110) pokazuje wynik
+## i nagrody poprzedniego sezonu; zapis na telefonie znika dopiero po „Zaczynam”. Nowy zamek dostaje seed z łańcucha
+## sezonu (seed gracza w profilu), którego pilnuje serwer.
 func _on_season_reset(season: int, first_seed: int) -> void:
-	info_popup.get_parent().move_child(info_popup, -1)  # nad panelami
-	info_popup.open("Sezon %d" % season, PackedStringArray(SEASON_LINES))
-	info_popup.closed.connect(_on_season_accepted.bind(season, first_seed), CONNECT_ONE_SHOT)
+	new_season_panel.get_parent().move_child(new_season_panel, -1)  # nad panelami
+	new_season_panel.open(season, net.season)
+	new_season_panel.accepted.connect(_on_season_accepted.bind(season, first_seed), CONNECT_ONE_SHOT)
+	net.load_season()  # wynik poprzedniego sezonu i uprawnienia nowego
 
 
 func _on_season_accepted(season: int, first_seed: int) -> void:
