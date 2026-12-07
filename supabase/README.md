@@ -77,7 +77,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
-| `20261216100000_season_chest` | (#815) | po `season_rewards`; zmienia `season_tick`, `season_settings_ok` i `season_default_settings`, dopisuje klucze skrzyni do istniejących sezonów. Gdy sezon już trwa, jego gracze dostaną skrzynię w pierwszym ticku po wgraniu. Panel z polami skrzyni dopiero po wgraniu (inaczej zapis ustawień kończy się `bad_settings`) |
+| `20261216110000_season_chest` | (#815) | po `season_rewards`; zmienia `season_tick`, `season_settings_ok` i `season_default_settings`, dopisuje klucze skrzyni do istniejących sezonów. Gdy sezon już trwa, jego gracze dostaną skrzynię w pierwszym ticku po wgraniu. Panel z polami skrzyni dopiero po wgraniu (inaczej zapis ustawień kończy się `bad_settings`) |
 | `20261201120000_castle_push_speed` | #520 (#483) | wgrana 30.11.2026 przez MCP, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261201140000_halberdier_pavisier` | #522 (#466) | wgrana 30.11.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
 | `20261201170000_queue_slots` | #530 (#447) | wgrana 1.12.2026 przez MCP za zgodą właścicielki, numer w historii poprawiony na numer pliku (MCP nadał `20261201073621`). Treść 5 funkcji zgodna z plikiem (md5), pgTAP 22/22 na projekcie w transakcji, która się cofnęła. Pliku nie zmieniaj przed merge'em (poprawki nową migracją); po merge'u usuń wiersz |
