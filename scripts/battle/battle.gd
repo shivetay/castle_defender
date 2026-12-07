@@ -446,19 +446,25 @@ func apply_research(side: int, research: Research) -> void:
 
 ## Wytrzymałość umocnień obrońcy przed startem bitwy: palisada z O2 Zaostrzone pale (#12), a wał,
 ## palisada i Kopiec z komendantem Budowniczym kopców (#31), a baszta przy Kopcu i Kopiec ze Strażnikiem motte
-## (#600), a wał, palisada, Pomost, brama i baszty z Kasztelanem (#789). Zawsze od bazowej wytrzymałości, więc
-## ponowne wywołanie nie mnoży premii drugi raz (review #187).
+## (#600), a wał, palisada, Pomost, brama i baszty z Kasztelanem (#789), a brama ze Strażnikiem bramy (#826). Zawsze od
+## bazowej wytrzymałości, więc ponowne wywołanie nie mnoży premii drugi raz (review #187).
 func _fortify() -> void:
 	var mounds := general_is(Side.DEFENDER, Generals.Kind.MOUND_BUILDER)
 	var motte := general_is(Side.DEFENDER, Generals.Kind.MOTTE_WARDEN)
 	var castellan := general_is(Side.DEFENDER, Generals.Kind.CASTELLAN)
+	var warden := general_is(Side.DEFENDER, Generals.Kind.GATE_WARDEN)
 	for id: int in structures:
 		var st := structures[id]
 		var motte_part := motte and is_motte(st)
 		var castellan_part := castellan and fortification(st.kind)
-		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND or motte_part or castellan_part):
+		var gate_part := warden and st.kind == BuildingTypes.Kind.GATE
+		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND or motte_part or castellan_part
+				or gate_part):
 			continue
 		st.max_hp = st.base_hp
+		if gate_part:
+			@warning_ignore("integer_division")
+			st.max_hp = st.max_hp * Generals.GATE_WARDEN_HP_PERCENT / 100
 		if castellan_part:
 			@warning_ignore("integer_division")
 			st.max_hp = st.max_hp * Generals.CASTELLAN_HP_PERCENT / 100
@@ -1709,7 +1715,10 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 		dmg = dmg * Generals.MOTTE_ARCHER_PERCENT / 100  # Strażnik motte (#600): strzelcy na baszcie i Kopcu
 	if ranged and general_perk(enemy.side, Generals.Perk.CAREFUL):
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): −15% od strzał
-	dmg = _crossbow_master(f, dmg)
+	if ranged and enemy.unit == UnitTypes.Unit.SHIELDBEARER and general_is(enemy.side, Generals.Kind.SHIELD_MASTER):
+		@warning_ignore("integer_division")
+		dmg = dmg * Generals.SHIELD_MASTER_ARROW_PERCENT / 100  # Mistrz tarcz (#826): Tarczownik od strzał
+	dmg = _bow_master(f, _crossbow_master(f, dmg))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
@@ -1718,6 +1727,15 @@ func _crossbow_master(f: Fighter, dmg: int) -> int:
 	if f.unit == UnitTypes.Unit.CROSSBOWMAN and general_is(f.side, Generals.Kind.CROSSBOW_MASTER):
 		@warning_ignore("integer_division")
 		return dmg * Generals.CROSSBOW_MASTER_PERCENT / 100
+	return dmg
+
+
+## Mistrz łuku (#826): Łucznik, Łucznik refleksyjny i Oszczepnik strony, którą dowodzi, biją o BOW_MASTER_PERCENT%
+## mocniej (jednostki i budynki).
+func _bow_master(f: Fighter, dmg: int) -> int:
+	if BattleConfig.BOW_MASTER_UNITS.has(f.unit) and general_is(f.side, Generals.Kind.BOW_MASTER):
+		@warning_ignore("integer_division")
+		return dmg * Generals.BOW_MASTER_PERCENT / 100
 	return dmg
 
 
@@ -1796,7 +1814,10 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 	if f.unit == UnitTypes.Unit.RAM and s.kind == BuildingTypes.Kind.GATE and general_is(f.side, Generals.Kind.RAM_MASTER):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.RAM_GATE_PERCENT / 100
-	dmg = _crossbow_master(f, _siege_master(f, s, dmg))
+	if f.unit == UnitTypes.Unit.FIRE_RAISER and general_is(f.side, Generals.Kind.FIRE_LORD):
+		@warning_ignore("integer_division")
+		dmg = dmg * Generals.FIRE_LORD_PERCENT / 100  # Mistrz ognia (#826): Podpalacz w budynki
+	dmg = _bow_master(f, _crossbow_master(f, _siege_master(f, s, dmg)))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 

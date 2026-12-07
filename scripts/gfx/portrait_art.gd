@@ -167,6 +167,10 @@ const GENERAL_LEGEND := {
 ## Epoka III (#789): Iven w skórzanej czapce, z brodą, w kaftanie z rzemieniami i z drewnianym młotem po prawej, siwy Joren
 ## z siwą brodą w czerwonym płaszczu na kolczudze, Kael w kapalinie z kuszą po lewej, Lorn (Komtur ze sklepu) w hełmie
 ## garnczkowym z krzyżem na wizurze i w jasnym płaszczu z czarnym krzyżem.
+## Unikalni (#826, ADR 0115, złoty pierścień i złote akcenty z seasonal_legend): Maren w zielonym kapeluszu ze złotym
+## piórem, z kołczanem za prawym ramieniem; Nolt w skórzanej czapce, z wąsem i z płonącą pochodnią; Osric w hełmie
+## z nosalem i złotą opaską, z brodą i złotym kluczem bramy na kolczudze; Piran w hełmie z czerwonym grzebieniem,
+## z okrągłą tarczą ze złotym umbem po lewej i w czerwonym płaszczu.
 const GENERAL_PATTERNS := {
 	Generals.Kind.CHIEF: [
 		"......................",
@@ -456,6 +460,102 @@ const GENERAL_PATTERNS := {
 		".KGGGGGGGGKGGGGGGGGgK.",
 		".KGGGGGGGGKGGGGGGGGgK.",
 	],
+	Generals.Kind.BOW_MASTER: [
+		"......................",
+		"......................",
+		"...........yY.........",
+		"........KKKYyKK.......",
+		".......KccccYcK.......",
+		"......KCccccccdK......",
+		".....KKCCCCCCCdKK.....",
+		"......KbSssssSbK..xr..",
+		"......KbsKssKsbK.xrK..",
+		"......KbssssSsbK.xOK..",
+		"......KbsssSssbK.KOK..",
+		".......KSsKKsSK.KOK...",
+		"........KSssSK.KOK....",
+		"....KCccKKKKccKOKK....",
+		"...KCccccccccoOKCdK...",
+		"..KCCccccccoOcccCdK...",
+		"..KCcccccoOccccccdK...",
+		".KCCccccoOcccccccddK..",
+		".KCcccyoOccccccccddK..",
+		".KCccccccccccccccddK..",
+		".KCccccccccccccccddK..",
+		".KCccccccccccccccddK..",
+	],
+	Generals.Kind.FIRE_LORD: [
+		"......................",
+		"......................",
+		"......................",
+		".........KKKK.........",
+		".......KKwwwwKK.......",
+		"......KwwWwwwwwK......",
+		"......KWWWWWWWWK..r...",
+		"......KSsssssssK.rRr..",
+		"......KssKssKsSKrYyR..",
+		"......KsssssSssKrYyR..",
+		"......KsbsssbsSK.RyK..",
+		"......KsbbbbbbsK.KoK..",
+		".......KSsKKsSK..KoK..",
+		"........KSssSK..KsK...",
+		"....KwwwKKKKwwwKssK...",
+		"...KWwwwwwwwwwwwKoK...",
+		"..KWwwwKwwwwKwwwKoK...",
+		"..KWwwwwKwwKwwwwwwdK..",
+		".KWwwwwwwKKwwwwwwwwdK.",
+		".KWwwwwwwwwwwwwwwwwdK.",
+		".KWwwwwwwbwwwwwwwwwdK.",
+		".KWwwwwwwwwwwwwwwwwdK.",
+	],
+	Generals.Kind.GATE_WARDEN: [
+		"......................",
+		"......................",
+		"..........KK..........",
+		"........KKMLKK........",
+		".......KLMMMMmK.......",
+		"......KLMMMMMMmK......",
+		"......KyYyyyyYyK......",
+		"......KSsKmKsSsK......",
+		"......KsssmsssSK......",
+		"......KssssmsssK......",
+		"......KBsssssBBK......",
+		"......KBBBKKBBBK......",
+		".......KBBBBBBK.......",
+		"........KBBBBK........",
+		"....KMLMKKKKKMLMK.....",
+		"...KMLMmKTTTKmMLMK....",
+		"..KMmMmKTKmKyKMmMmK...",
+		"..KvmMmKyKmKyKmMmVK...",
+		".KvvMmMmKyyyKmMmVVVK..",
+		".KvvvMmMmKTKMmMmVVVK..",
+		".KvvvvMmMKyTKMmVVVVK..",
+		".KvvvvvMmKyKmMVVVVVK..",
+	],
+	Generals.Kind.SHIELD_MASTER: [
+		"......................",
+		"......................",
+		"..........RR..........",
+		".........KrrK.........",
+		"........KMrrMK........",
+		".......KLMMMMmK.......",
+		"......KLMMMMMMmK......",
+		"......KmmmmmmmmK......",
+		"......KSsKssKsSK......",
+		"......KssssSsssK......",
+		"...KKKKsssssssSK......",
+		"..KvVVvKSsKKsSK.......",
+		"..KvVVVvKSssSK........",
+		"..KVVyYVvKssK.........",
+		"..KVyTyVvKKKMLMK......",
+		"..KVVyYVvMmMMMmMLK....",
+		"..KvVVVvKMmMmMmMmrK...",
+		"...KvVvKrMmMmMmMmrRK..",
+		"...KKKKrrMmMmMmMrrRRK.",
+		".KrrrrrrrrMmMmMrrrrRK.",
+		".KrrrrrrrrrMmMrrrrrRK.",
+		".KrrrrrrrrrrMrrrrrrRK.",
+	],
 }
 
 ## Puste miejsce na ekranie wyboru władcy: szara sylwetka głowy i ramion.
@@ -509,10 +609,13 @@ static func _seasonal_legend() -> Dictionary:
 	return out
 
 
-## Portret generała `kind`: srebrny pierścień, tło według głównej specjalizacji. Nieznany rodzaj: Wódz.
+## Portret generała `kind`: srebrny pierścień, tło według głównej specjalizacji. Unikalny (#826): złoty pierścień
+## i legenda ze złotem, jak władcy sezonowi. Nieznany rodzaj: Wódz.
 static func general_image(kind: int) -> Image:
 	var k := kind if GENERAL_PATTERNS.has(kind) else Generals.Kind.CHIEF
 	var back := Palette.GENERAL_BACKS[Generals.specs(k)[0]]
+	if Generals.is_unique(k):
+		return _circle(GENERAL_PATTERNS[k], seasonal_legend, back, Palette.THATCH[1])
 	return _circle(GENERAL_PATTERNS[k], GENERAL_LEGEND, back, Palette.GENERAL_RING)
 
 

@@ -132,7 +132,7 @@ func test_save_round_trip_and_bad_entries() -> bool:
 	assert_eq(back.load_data(JSON.parse_string(JSON.stringify(gs.save_data())) as Dictionary), 0, "nic nie pominięto")
 	assert_eq(back.save_data(), gs.save_data(), "ten sam stan po JSON")
 	assert_eq(back.attack_kind, G.HUNTSMAN, "generał ataku")
-	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": 13}, "x",
+	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": Generals.count()}, "x",
 			{"kind": 2, "level": 2, "perk": 1}], "attack": 1}
 	assert_eq(back.load_data(raw), 3, "powtórzony, nieznany i zły wpis pominięte")
 	assert_eq(back.get_general(G.CHIEF).level, Generals.MAX_LEVEL, "poziom przycięty do MVP")
@@ -484,14 +484,20 @@ func test_general_portrait_uses_palette_only() -> bool:
 	allowed.append_array(Palette.GENERAL_BACKS)
 	for c: Color in PortraitArt.GENERAL_LEGEND.values():
 		allowed.append(c)
+	## Unikalni (#826): złoty pierścień i złote akcenty z legendy władców sezonowych.
+	var unique_allowed: Array[Color] = allowed.duplicate()
+	unique_allowed.append(Palette.THATCH[1])
+	for c: Color in PortraitArt.seasonal_legend.values():
+		unique_allowed.append(c)
 	for k in Generals.count():
 		var img := PortraitArt.general_image(k)
+		var ok_colors := unique_allowed if Generals.is_unique(k) else allowed
 		for y in PortraitArt.SIZE:
 			for x in PortraitArt.SIZE:
 				var c := img.get_pixel(x, y)
 				if c.a == 0.0:
 					continue
-				assert_true(allowed.has(c), "kolor %s portretu %d (%d,%d) z palety" % [c.to_html(), k, x, y])
+				assert_true(ok_colors.has(c), "kolor %s portretu %d (%d,%d) z palety" % [c.to_html(), k, x, y])
 	assert_eq(PortraitArt.general_image(G.CHIEF).get_pixel(4, 5),
 			Palette.GENERAL_BACKS[Generals.Spec.ATTACK], "tło ataku")
 	assert_eq(PortraitArt.general_image(G.MOUND_BUILDER).get_pixel(4, 5),
@@ -523,7 +529,7 @@ func test_panel_tabs_fit_for_ages_i_and_iii() -> bool:
 	var view := Vector2(320, 180)
 	var gs := Generals.new()
 	for castle_age: int in [0, 2]:
-		var tabs := GeneralsPanel.tab_rects(view, castle_age)
+		var tabs := GeneralsPanel.tab_rects(view, GeneralsPanel.tab_ids(gs, castle_age))
 		assert_eq(tabs.size(), castle_age + 1, "zakładki epok do %d" % castle_age)
 		var p := GeneralsPanel.new()
 		p.open(gs, castle_age)
@@ -578,7 +584,11 @@ func test_panel_rows_shop_and_full_roster() -> bool:
 			assert_true(not seen_shop or Generals.is_shop(k), "generał ze sklepu na końcu")
 			seen_shop = seen_shop or Generals.is_shop(k)
 		all.append_array(kinds)
-	assert_eq(all.size(), Generals.count(), "każdy rodzaj w jednej zakładce")
+	var owner := Generals.new()
+	for k in Generals.count():
+		owner.add_unique(k)
+	all.append_array(GeneralsPanel.tab_kinds(owner, GeneralsPanel.UNIQUE_TAB))
+	assert_eq(all.size(), Generals.count(), "każdy rodzaj w jednej zakładce, unikalni w TOP")
 	assert_eq(Generals.MESSAGES.size(), Generals.Result.size(), "komunikat dla każdego wyniku")
 	assert_eq(GeneralsPanel.button_label(null, true, 0), GeneralsPanel.SHOP_LABEL, "ze sklepu: Targ")
 	assert_eq(GeneralsPanel.button_label(null, true, Generals.MAX), GeneralsPanel.SHOP_LABEL, "Targ także przy 3/3")
