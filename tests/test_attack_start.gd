@@ -135,3 +135,12 @@ func test_season_closing_message() -> bool:
 	assert_true(msg != AttackStart.error_message("nieznany"), "własny komunikat")
 	assert_true(PixelFont.text_width(msg) <= 320 - 8, "komunikat mieści się")
 	return true
+
+
+## #813: zamek czekający na zerowanie sezonu ma własny komunikat, który mieści się w pasku.
+func test_season_reset_pending_message() -> bool:
+	var msg := AttackStart.error_message(AttackStart.SEASON_RESET_PENDING)
+	assert_true(msg != AttackStart.error_message("nieznany"), "własny komunikat")
+	assert_true(msg != AttackStart.error_message(AttackStart.SEASON_CLOSING), "inny niż zamykanie sezonu")
+	assert_true(PixelFont.text_width(msg) <= 320 - 8, "komunikat mieści się")
+	return true

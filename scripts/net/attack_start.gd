@@ -17,6 +17,8 @@ const REVENGE_TAKEN := "revenge_taken"
 const REVENGE_COOLDOWN := "revenge_cooldown"
 ## Odmowa: od godziny przed końcem sezonu do rozliczenia nie zaczyna się atak na gracza (#639, ADR 0106).
 const SEASON_CLOSING := "season_closing"
+## Odmowa: zamek gracza albo celu czeka na zerowanie na start sezonu (#813, ADR 0107).
+const SEASON_RESET_PENDING := "season_reset_pending"
 
 
 ## Treść żądania ataku na zamek-bota (`bot_idx` 0..BotRoster.COUNT-1). Z planem (#413, ADR 0016) serwer
@@ -172,6 +174,8 @@ static func error_message(code: String) -> String:
 			return "Odwet tylko raz na dobę"
 		SEASON_CLOSING:
 			return "Sezon się kończy. Ataki na graczy w nowym sezonie"
+		SEASON_RESET_PENDING:
+			return "Nowy sezon się zaczyna. Spróbuj za minutę"
 		SupabaseClient.NETWORK_ERROR:
 			return "Brak połączenia z serwerem. Spróbuj później"
 	# SupabaseClient.SERVER_ERROR (5xx, #561), REJECTED_ERROR i nieznane kody
