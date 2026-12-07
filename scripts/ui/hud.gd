@@ -64,8 +64,6 @@ signal resource_pressed(res: int)
 signal portrait_pressed
 ## Dotknięto skrzyni Poborcy podatkowego (#372) obok portretu: odbiór złota.
 signal tax_pressed
-## Dotknięto odznaki ligi pod portretem (#640): Tablica na zakładce Sezon.
-signal league_pressed
 ## Dotknięto „?” na karcie budynku wojskowego (#770): okienko z jednostkami budynku.
 signal help_pressed
 ## Statystyki z karty Dworu (#564): panel gospodarki, zbrojowni i wojska.
@@ -73,7 +71,7 @@ signal stats_pressed
 
 enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
-enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, LEAGUE = 25, RESOURCE = 50, CARD = 100 }
+enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, RESOURCE = 50, CARD = 100 }
 
 const BAR_H := 12
 ## Bok skrzyni Poborcy obok portretu (#372): najmniejszy cel dotyku 12×12.
@@ -230,8 +228,6 @@ var defence_alert := false
 var mail_news := false
 ## Złoto w skrzyni Poborcy podatkowego według serwera (#372, ADR 0090); od 1 zł skrzynia stoi obok portretu.
 var tax_gold := 0
-## Liga bieżąca w trwającym sezonie (#640, ADR 0110, 0 Drewniana..5 Cesarska): odznaka pod portretem; -1 bez odznaki.
-var league_badge := -1
 ## Napis przycisku tempa, np. „Tempo ×2”.
 var speed_label := "Tempo ×1"
 ## Generał strony gracza w bitwie (#597, Generals.Kind; -1: bez generała): portret pod Tempem, a Pomiń pod portretem.
@@ -893,8 +889,6 @@ func _target_at(p: Vector2) -> int:
 		return Target.PORTRAIT
 	if shows_tax() and tax_rect(portrait_rect(content_left, not goal_text.is_empty())).has_point(p):
 		return Target.TAX
-	if shows_league() and league_rect(portrait_rect(content_left, not goal_text.is_empty())).has_point(p):
-		return Target.LEAGUE
 	if shows_preview():
 		# kolumna trybu budowy ma pierwszeństwo przed strzałką przesuniętą pod nią
 		var column := target_at(p, get_viewport_rect().size, content_left, content_right, building, false, battle, false,
@@ -961,16 +955,6 @@ func shows_portrait() -> bool:
 ## Skrzynia Poborcy (#372, ADR 0090): cel dotyku 12×12 tuż na prawo od portretu, na wysokości jego środka.
 static func tax_rect(portrait: Rect2) -> Rect2:
 	return Rect2(portrait.end.x + 2, portrait.position.y + floorf((portrait.size.y - TAX_SIZE) / 2), TAX_SIZE, TAX_SIZE)
-
-
-## Odznaka ligi (#640): cel dotyku 12×12 pod portretem, na środku jego szerokości.
-static func league_rect(portrait: Rect2) -> Rect2:
-	return Rect2(portrait.position.x + floorf((portrait.size.x - TAX_SIZE) / 2), portrait.end.y + 2, TAX_SIZE, TAX_SIZE)
-
-
-## Odznakę widać razem z portretem w trwającym sezonie.
-func shows_league() -> bool:
-	return shows_portrait() and league_badge >= 0
 
 
 ## Skrzynię widać razem z portretem, gdy czeka w niej co najmniej 1 zł.
@@ -1103,8 +1087,6 @@ func _activate(t: int) -> void:
 		portrait_pressed.emit()
 	elif t == Target.TAX:
 		tax_pressed.emit()
-	elif t == Target.LEAGUE:
-		league_pressed.emit()
 
 
 # --- Rysowanie ---------------------------------------------------------------------------------

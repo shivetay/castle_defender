@@ -594,6 +594,7 @@ func _ready() -> void:
 	layer.add_child(ruler_panel)
 	ruler_panel.closed.connect(_on_overlay_closed)
 	ruler_panel.mail_pressed.connect(_on_mail_pressed)
+	ruler_panel.season_pressed.connect(_open_season)
 	mail_panel = MailPanel.new()
 	mail_panel.visible = false
 	layer.add_child(mail_panel)
@@ -627,7 +628,6 @@ func _ready() -> void:
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
 	hud.portrait_pressed.connect(_on_portrait_pressed)
 	hud.tax_pressed.connect(_on_tax_pressed)
-	hud.league_pressed.connect(_open_season)
 	tutorial_state = PlayerProfile.read_tutorial(PlayerProfile.PATH)
 	if pve_cleared >= PveWaves.COUNT and tutorial_state != TutorialHints.State.DONE:
 		_set_tutorial(TutorialHints.State.DONE)  # 5 fal już obronionych: samouczek się więcej nie pokaże
@@ -826,7 +826,7 @@ func _open_news() -> void:
 	hud.message = "Wieści z Tablicy"
 
 
-## Dotknięcie odznaki ligi w HUD (#640): Tablica na zakładce Sezon.
+## Dotknięcie odznaki ligi w panelu władcy (#640): Tablica na zakładce Sezon.
 func _open_season() -> void:
 	_deselect()
 	hud.overlay = true
@@ -844,23 +844,13 @@ func _on_season_requested() -> void:
 	news_panel.set_season(state, note)
 
 
-## Stan sezonu z serwera (#640): zakładka Sezon, ekran „Nowy sezon” i odznaka ligi w HUD.
+## Stan sezonu z serwera (#640): zakładka Sezon i ekran „Nowy sezon”.
 func _on_season_loaded(state: SeasonState, ok: bool) -> void:
 	if ok:
 		news_panel.set_season(state)
 		new_season_panel.set_state(state)
 	elif net.season == null:
 		news_panel.set_season(null, SeasonText.FAILED)
-	_update_league_badge()
-
-
-## Odznaka ligi pod portretem (#640): liga w trwającym sezonie, inaczej bez odznaki.
-func _update_league_badge() -> void:
-	var state: SeasonState = net.season if net != null else null
-	var badge := state.badge_league(state.server_now(Time.get_ticks_msec())) if state != null else -1
-	if badge != hud.league_badge:
-		hud.league_badge = badge
-		hud.queue_redraw()
 
 
 ## Gracz otworzył Wieści: obejrzane do `latest_id`, herold znika. Zapis to jedna liczba w NewsBoard.PATH.
@@ -877,7 +867,6 @@ func _on_news_seen(latest_id: int) -> void:
 func _process(_delta: float) -> void:
 	_tick()
 	_pump_ads()
-	_update_league_badge()
 	# mieszkańcy i straż schodzą z widoku na czas bitwy na własnym zamku; flagi znikają ze zburzonych budynków
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
@@ -4045,8 +4034,10 @@ func _on_portrait_pressed() -> void:
 	_cursor = Rect2i()
 	hud.overlay = true
 	ruler_panel.mail_news = hud.mail_news
+	var season: SeasonState = net.season if net != null else null
+	var league := season.badge_league(season.server_now(Time.get_ticks_msec())) if season != null else -1
 	ruler_panel.open(identity.ruler, "Gracz: %s · Zamek: %s" % [identity.player_name, identity.castle_name],
-			research, grid.age())
+			research, grid.age(), league, SeasonText.league_line(season) if league >= 0 else "")
 	hud.message = "Złoto: %d" % economy.amounts[EconomyConfig.Res.GOLD]
 
 

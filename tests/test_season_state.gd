@@ -108,7 +108,7 @@ func test_phases_and_countdown() -> bool:
 	return true
 
 
-## Odznaka w HUD i próg następnej ligi.
+## Odznaka w panelu władcy i próg następnej ligi.
 func test_badge_and_next_threshold() -> bool:
 	var s := _parse({"now": NOW, "season": _season(), "me": _me(1180, 3)})
 	assert_eq(s.badge_league(NOW), 3, "odznaka w trwającym sezonie")

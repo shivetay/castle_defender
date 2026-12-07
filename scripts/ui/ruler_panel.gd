@@ -4,13 +4,16 @@ extends Node2D
 ## na wstędze imię władcy, pod nią portret (2×) na tarczy herbowej, gracz i zamek, perk wrodzony (tylko gdy władca go ma),
 ## a pod listwą perk z badań, który teraz działa: jego nazwa i opis premii (bez perka nic). Perka nie wybiera
 ## się tu: odblokowuje go badanie (RulerPerks), a linie i zamianę widać w Badaniach. Dotyk obsługują Poczta
-## (#411) ze zwojem w lewym górnym rogu okienka (z kropką alertu, gdy są nowe wiadomości) i Zamknij z X
-## w prawym górnym rogu okienka.
+## (#411) ze zwojem w lewym górnym rogu okienka (z kropką alertu, gdy są nowe wiadomości), pod nią odznaka ligi
+## w trwającym sezonie (#640, ADR 0110), która otwiera Tablicę na zakładce Sezon, i Zamknij z X w prawym górnym rogu
+## okienka. Pod graczem i zamkiem linia z ligą i Elo.
 
 signal closed
 signal mail_pressed
+## Dotknięto odznaki ligi (#640): Tablica na zakładce Sezon.
+signal season_pressed
 
-enum Target { NONE = -1, CLOSE = 100, MAIL = 101 }
+enum Target { NONE = -1, CLOSE = 100, MAIL = 101, SEASON = 102 }
 
 ## Przyciski-ikony w górnych rogach okienka (#673): cel dotyku 14×14 px, ICON_INSET px od wewnętrznej
 ## krawędzi ramki.
@@ -39,10 +42,16 @@ var research: Research
 var age := 0
 ## Nowe wiadomości w poczcie (czerwona kropka na zwoju).
 var mail_news := false
+## Liga w trwającym sezonie (#640, 0 Drewniana..5 Cesarska) i linia z ligą i Elo; -1: bez odznaki i linii.
+var league := -1
+var league_line := ""
 var _pressed: int = Target.NONE
 
 
-func open(id: String, line: String, castle_research: Research, castle_age: int) -> void:
+func open(id: String, line: String, castle_research: Research, castle_age: int, league_now: int = -1,
+		league_text: String = "") -> void:
+	league = league_now
+	league_line = league_text if league_now >= 0 else ""
 	ruler_id = id
 	ruler_name = Rulers.ruler_name(id)
 	player_line = line
@@ -63,6 +72,12 @@ func close() -> void:
 static func mail_rect(box: Rect2) -> Rect2:
 	var inner := box.grow(-PixelUi.PANEL_BORDER - ICON_INSET)
 	return Rect2(inner.position, ICON_BUTTON)
+
+
+## Odznaka ligi (#640): pod zwojem poczty, przy lewej krawędzi okienka `box`.
+static func season_rect(box: Rect2) -> Rect2:
+	var mail := mail_rect(box)
+	return Rect2(mail.position + Vector2(0, ICON_BUTTON.y + ICON_INSET), ICON_BUTTON)
 
 
 ## Zamknij (#658): X w prawym górnym rogu okienka `box`.
@@ -119,9 +134,12 @@ static func effect_line(r: Research, castle_age: int) -> String:
 	return RulerPerks.DESC[p] if RulerPerks.is_known(p) else ""
 
 
-## Linie pod portretem: [tekst, kolor]. Gracz i zamek oraz perk wrodzony (gdy władca go ma).
-static func head_lines(line: String, innate: String) -> Array[Array]:
+## Linie pod portretem: [tekst, kolor]. Gracz i zamek, liga z Elo w trwającym sezonie (#640) i perk wrodzony
+## (gdy władca go ma).
+static func head_lines(line: String, innate: String, league_text: String = "") -> Array[Array]:
 	var out: Array[Array] = [[line, Palette.THATCH[2]]]
+	if not league_text.is_empty():
+		out.append([league_text, Palette.INK])
 	if not innate.is_empty():
 		out.append([innate, Palette.INK])
 	return out
@@ -146,7 +164,7 @@ static func info_lines(line: String, innate: String, r: Research, castle_age: in
 
 ## Okienko dla obecnych linii władcy na ekranie `view`.
 func box_for(view: Vector2) -> Rect2:
-	return box_rect(view, head_lines(player_line, innate_text).size(), perk_lines(research, age).size())
+	return box_rect(view, head_lines(player_line, innate_text, league_line).size(), perk_lines(research, age).size())
 
 
 func target_at(p: Vector2, view: Vector2) -> int:
@@ -155,6 +173,8 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		return Target.CLOSE
 	if mail_rect(box).has_point(p):
 		return Target.MAIL
+	if league >= 0 and season_rect(box).has_point(p):
+		return Target.SEASON
 	return Target.NONE
 
 
@@ -164,6 +184,9 @@ func activate(t: int) -> void:
 	elif t == Target.MAIL:
 		visible = false
 		mail_pressed.emit()
+	elif t == Target.SEASON:
+		visible = false
+		season_pressed.emit()
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -197,7 +220,7 @@ func _draw() -> void:
 	if research == null:
 		return
 	var view := get_viewport_rect().size
-	var head := head_lines(player_line, innate_text)
+	var head := head_lines(player_line, innate_text, league_line)
 	var perk := perk_lines(research, age)
 	var box := box_rect(view, head.size(), perk.size())
 	PixelUi.popup(self, view, box, ruler_name)
@@ -213,6 +236,11 @@ func _draw() -> void:
 	PixelIcons.draw_scroll(self, PixelUi.icon_pos(mail, PixelIcons.SIZE))
 	if mail_news:
 		PixelUi.alert_dot(self, mail)
+	if league >= 0:
+		var season_r := season_rect(box)
+		Hud.paint_button(self, season_r, "", _pressed == Target.SEASON, false)
+		PixelIcons.draw_league_badge(self, (season_r.get_center() - Vector2(PixelIcons.LEAGUE_BADGE_SIZE) / 2).floor(),
+				league)
 	var close_r := close_rect(box)
 	Hud.paint_button(self, close_r, "", _pressed == Target.CLOSE, false)
 	_draw_cross(close_r)

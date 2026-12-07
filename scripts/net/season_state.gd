@@ -217,7 +217,7 @@ func seconds_left(at_s: int) -> int:
 	return 0
 
 
-## Liga, której odznakę pokazuje HUD w chwili `at_s`; -1 poza trwającym sezonem.
+## Liga, której odznakę pokazuje panel władcy w chwili `at_s`; -1 poza trwającym sezonem.
 func badge_league(at_s: int) -> int:
 	var p := phase(at_s)
 	if not has_me or (p != Phase.RUNNING and p != Phase.CLOSING):
