@@ -387,6 +387,18 @@ static func good_entries() -> Array[Entry]:
 
 # --- Generałowie -------------------------------------------------------------------------------
 
+const GENERAL_UNIQUE := "Nagroda top 4 sezonu: zdobywa się go w drafcie, na stałe."
+const GENERAL_SHOP := "Do kupienia w Targu."
+const GENERAL_RECRUIT := "Werbunek w Dworze za złoto."
+
+
+## Skąd się bierze generał `kind`: draft top 4 (#826), Targ albo Dwór.
+static func _general_source(kind: int) -> String:
+	if Generals.is_unique(kind):
+		return GENERAL_UNIQUE
+	return GENERAL_SHOP if Generals.SHOP[kind] else GENERAL_RECRUIT
+
+
 static func general_entries() -> Array[Entry]:
 	var out: Array[Entry] = []
 	for kind in Generals.NAMES.size():
@@ -396,7 +408,7 @@ static func general_entries() -> Array[Entry]:
 			specs.append(Generals.SPEC_NAMES[spec])
 		e.body.append("%s, najlepszy w: %s." % [Ages.age_name(Generals.KIND_AGE[kind]), _join(specs)])
 		e.body.append("Perk: %s." % Generals.MAIN_PERKS[kind])
-		e.body.append("Do kupienia w Targu." if Generals.SHOP[kind] else "Werbunek w Dworze za złoto.")
+		e.body.append(_general_source(kind))
 		out.append(e)
 	var perks := Entry.new("Perki dodatkowe", -1)
 	perks.body.append("Generał wybiera jeden perk dodatkowy na poziomie %d." % Generals.PERK_LEVEL)

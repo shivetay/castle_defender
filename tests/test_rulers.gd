@@ -280,13 +280,55 @@ func test_panel_layout() -> bool:
 	for id in Rulers.SEASONAL:
 		assert_true(PixelFont.text_width(Rulers.perk_text(id)) <= SeasonRulerPanel.row_text_width(),
 				"%s: perk w wierszu bez ucinania" % id)
-	for text: String in [RulerNet.DRAFT_RUNNING, RulerNet.DRAFT_NONE, RulerNet.DRAFT_WON % "Wojewoda",
-			SeasonRulerPanel.CHOOSE_HINT]:
+	for kind in Generals.count():
+		if Generals.is_unique(kind):
+			assert_true(PixelFont.text_width(Generals.MAIN_PERKS[kind]) <= SeasonRulerPanel.row_text_width(),
+					"%s: perk w wierszu bez ucinania" % Generals.NAMES[kind])
+			assert_true(PixelFont.text_width("4. " + Generals.full_name(kind)) <= SeasonRulerPanel.row_text_width(),
+					"%s: imię w wierszu" % Generals.NAMES[kind])
+			var won := RulerNet.DRAFT_WON % Generals.full_name(kind)
+			assert_true(PixelFont.text_width(won) <= NewSeasonPanel.text_width(), "„%s” mieści się" % won)
+	for text: String in [RulerNet.DRAFT_RUNNING, RulerNet.DRAFT_NONE, RulerNet.DRAFT_NONE_GENERAL,
+			RulerNet.DRAFT_WON % "Wojewoda", SeasonRulerPanel.CHOOSE_HINT]:
 		assert_true(PixelFont.text_width(text) <= NewSeasonPanel.text_width(), "„%s” mieści się" % text)
 	for label: String in [SeasonRulerPanel.CHOOSE_LABEL, SeasonRulerPanel.SAVE_LABEL, MailPanel.DRAFT_LABEL,
-			RulerPanel.CHOOSE_ACTION, RulerPanel.DRAFT_ACTION]:
+			RulerPanel.CHOOSE_ACTION, RulerNet.DRAFT_TITLE, RulerNet.DRAFT_GENERALS_TITLE]:
 		assert_true(PixelFont.text_width(label) + 4 <= SeasonRulerPanel.BUTTON_SIZE.x, "„%s” na przycisku" % label)
 	assert_true(PixelFont.text_width(SeasonRulerPanel.DRAFT_INFO % [4, "1 d 23 h"]) <= VIEW.x - 16, "informacja o drafcie")
+	return true
+
+
+## Draft unikalnych generałów (#826, ADR 0115): posiadani z serwera, kolejność bez nich, linia wyniku, list i okno.
+func test_general_draft() -> bool:
+	var r := _response(null, false)
+	r["generals"] = [{"kind": 12, "season": 2}, {"kind": 3, "season": 1}, {"kind": 99, "season": 1}, {"kind": 13},
+		"x", {"kind": 12, "season": 1}]
+	r["draft"] = {"season": 2, "kind": "general", "place": 1, "closes_at": NOW + 60, "resolved": false,
+		"prefs": ["14", "wodz", 15, "12"], "variants": ["12", "13", "14", "15"]}
+	var s := RulerNet.parse_state(r)
+	assert_eq(s.generals, {12: 2} as Dictionary[int, int], "tylko unikalni z sezonem, bez powtórek")
+	assert_eq(s.draft_kind, RulerNet.KIND_GENERAL, "rodzaj draftu")
+	assert_eq(s.draft_prefs, ["14", "12"] as Array[String], "kolejność tylko z generałów, tekstem")
+	assert_eq(s.draft_order(), ["14", "13", "15"] as Array[String], "preferencje, reszta, bez posiadanych")
+	assert_eq(s.draft_line(2), RulerNet.DRAFT_RUNNING, "draft trwa")
+	r["draft"]["resolved"] = true
+	assert_eq(RulerNet.parse_state(r).draft_line(2), RulerNet.DRAFT_WON % Generals.full_name(12), "wygrany generał")
+	r["generals"] = []
+	assert_eq(RulerNet.parse_state(r).draft_line(2), RulerNet.DRAFT_NONE_GENERAL, "bez nowego generała")
+	assert_eq(RulerNet.parse_prefs({"prefs": ["13", "wodz"]}, RulerNet.KIND_GENERAL), ["13"] as Array[String],
+			"odpowiedź prefs generałów")
+	assert_eq(RulerNet.parse_prefs({"prefs": ["13", "wodz"]}, RulerNet.KIND_RULER), ["wodz"] as Array[String],
+			"odpowiedź prefs władców")
+	assert_eq(RulerNet.draft_title(RulerNet.KIND_GENERAL), RulerNet.DRAFT_GENERALS_TITLE, "tytuł")
+	assert_true(RulerNet.is_draft_letter(MailNet.message_from({"id": 1, "title": RulerNet.DRAFT_GENERALS_TITLE,
+		"body": "Jesteś w top 4."})), "list draftu generałów")
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261224100000_unique_generals.sql")
+	assert_true(sql.contains("'%s'" % RulerNet.DRAFT_GENERALS_TITLE), "tytuł listu jak na serwerze")
+	var p := SeasonRulerPanel.new()
+	p.open_draft(s, s.received_ms)
+	assert_eq(p.order, ["14", "13", "15"] as Array[String], "okno: generałowie bez posiadanych")
+	assert_eq(p.draft_kind(), RulerNet.KIND_GENERAL, "okno zna rodzaj")
+	p.free()
 	return true
 
 

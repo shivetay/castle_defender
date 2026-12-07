@@ -24,7 +24,7 @@ const KEYS: Record<string, Set<string>> = {
 
 const SEASON_RULERS = new Set(["wojewoda", "starosta", "komes", "wodz"]);
 const RULERS = new Set(["kasztelan", ...SEASON_RULERS]);
-// unikalni generałowie (private.unique_general_kinds; w grze Generals.UNIQUE, gdy rodzaje 12–15 dojdą do katalogu)
+// unikalni generałowie (private.unique_general_kinds, w grze Generals.UNIQUE)
 const UNIQUE_GENERALS = new Set([12, 13, 14, 15]);
 // warianty draftu każdego rodzaju nagrody (private.draft_variants)
 const DRAFT_VARIANTS: Record<string, Set<string>> = {

@@ -61,7 +61,7 @@ func test_only_from_age_iii() -> bool:
 			"Komtur na końcu panelu")
 	assert_eq(gs.recruit_problem(G.COMMANDER, 2, e), Generals.Result.SHOP_ONLY, "Komtur tylko z Targu")
 	assert_eq(gs.recruit(G.CASTELLAN, 2, e), Generals.Result.OK, "Kasztelan w epoce III")
-	assert_eq(Generals.GIVEN_NAMES.slice(8), ["Iven", "Joren", "Kael", "Lorn"] as Array[String], "imiona z planu")
+	assert_eq(Generals.GIVEN_NAMES.slice(8, 12), ["Iven", "Joren", "Kael", "Lorn"] as Array[String], "imiona z planu")
 	assert_eq(Generals.specs(G.CROSSBOW_MASTER), [Generals.Spec.ATTACK, Generals.Spec.DEFENSE] as Array[int],
 			"Mistrz kuszników od ataku i obrony")
 	assert_eq(Generals.specs(G.CASTELLAN), [Generals.Spec.DEFENSE] as Array[int], "Kasztelan od obrony")

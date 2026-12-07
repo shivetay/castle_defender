@@ -186,6 +186,11 @@ const NO_BUILDING_UNITS: Array[int] = [UnitTypes.Unit.HARCOWNIK]
 ## Pierwsza wersja symulacji z Harcownikiem (kod wersji gry, ADR 0008): wydanie 0.12.0. Starszy pack nie zna jednostki
 ## 38, więc serwer odrzuca atak z Harcownikiem ze starszą wersją (`unsupported_version`, migracja `*_harcownik.sql`).
 const HARCOWNIK_SIM_VERSION := 1200
+## Unikalni generałowie (#826, ADR 0115): wersja symulacji z perkami generałów 12–15 (wydanie 0.12.0, jak Harcownik).
+## Serwer odrzuca atak z unikalnym generałem przy starszej wersji (`private.attacks_check_unique_general`).
+const UNIQUE_GENERALS_SIM_VERSION := 1200
+## Mistrz łuku (#826): łucznicy i oszczepnicy, którym dodaje obrażeń.
+const BOW_MASTER_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_ARCHER, UnitTypes.Unit.JAVELINEER]
 ## Podpalacz: trafiony drewniany budynek płonie tyle sekund i traci tyle punktów na sekundę. TYMCZASOWE.
 const FIRE_S := 10
 const FIRE_DAMAGE_PER_S := 4

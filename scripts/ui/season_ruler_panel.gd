@@ -4,8 +4,9 @@ extends Node2D
 ## - Wybór władcy na sezon (z panelu władcy, gdy serwer nie ma jeszcze wyboru, a gracz ma odblokowanych): rząd
 ##   portretów (Kasztelan i odblokowani przed startem sezonu), nazwa i perk zaznaczonego, Wróć i Wybierz.
 ##   Wybór jest ostateczny do końca sezonu; zapisuje go serwer.
-## - Kolejność w drafcie top 4 (z listu „Draft władców” albo z panelu władcy, dopóki draft trwa): wiersze z portretem,
-##   nazwą i perkiem, bez posiadanych władców; ▲ przesuwa władcę o miejsce wyżej, Zapisz wysyła kolejność.
+## - Kolejność w drafcie top 4 (z listu „Draft władców” / „Draft generałów” albo z panelu władcy, dopóki draft trwa):
+##   wiersze z portretem, nazwą i perkiem, bez posiadanych wariantów (władców albo unikalnych generałów, #826);
+##   ▲ przesuwa wariant o miejsce wyżej, Zapisz wysyła kolejność.
 ## Rysowanie rzędu portretów (pick_rects, draw_pick) wykorzystuje też ekran „Nowy sezon”.
 
 signal closed
@@ -16,7 +17,6 @@ enum Mode { CHOOSE, DRAFT }
 enum Target { NONE = -1, BACK = 100, OK = 101, PICK = 1000, UP = 2000 }
 
 const CHOOSE_TITLE := "Władca na sezon"
-const DRAFT_TITLE := "Draft władców"
 const CHOOSE_HINT := "Wybór zostaje do końca sezonu"
 const BACK_LABEL := "Wróć"
 const CHOOSE_LABEL := "Wybierz"
@@ -97,6 +97,11 @@ func prefs_done(error: String) -> void:
 	busy = false
 	status = SAVED if error.is_empty() else RulerNet.error_text(error)
 	queue_redraw()
+
+
+## Rodzaj nagrody w drafcie (RulerNet.KIND_*).
+func draft_kind() -> String:
+	return state.draft_kind if state != null else RulerNet.KIND_RULER
 
 
 func draft_is_open() -> bool:
@@ -249,7 +254,7 @@ static func draw_ruler_info(ci: CanvasItem, view: Vector2, y: float, id: String,
 func _draw() -> void:
 	var view := _view()
 	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
-	var title := CHOOSE_TITLE if mode == Mode.CHOOSE else DRAFT_TITLE
+	var title := CHOOSE_TITLE if mode == Mode.CHOOSE else RulerNet.draft_title(draft_kind())
 	PixelFont.draw_centered(self, Rect2(0, 5, view.x, 10), title.to_upper(), Palette.THATCH[2])
 	draw_rect(Rect2(floorf(view.x / 2.0) - 20, 15, 40, 1), Palette.WOOD[2])
 	if mode == Mode.CHOOSE:
@@ -275,12 +280,13 @@ func _draw_draft(view: Vector2) -> void:
 		var r := row_rect(view, i)
 		draw_rect(r, Color(Palette.WOOD[0], 0.9))
 		var id := order[i]
-		draw_texture(PortraitArt.ruler_texture(id), r.position + Vector2(1, 0))
+		draw_texture(RulerNet.variant_texture(draft_kind(), id), r.position + Vector2(1, 0))
 		var x := r.position.x + PortraitArt.SIZE + 5
-		PixelFont.draw_text(self, Vector2(x, r.position.y + 2), "%d. %s" % [i + 1, Rulers.ruler_name(id)],
+		PixelFont.draw_text(self, Vector2(x, r.position.y + 2),
+				PixelFont._fit("%d. %s" % [i + 1, RulerNet.variant_name(draft_kind(), id)], row_text_width()),
 				Palette.THATCH[2])
 		PixelFont.draw_text(self, Vector2(x, r.position.y + 2 + PixelFont.LINE + 1),
-				PixelFont._fit(Rulers.perk_text(id), row_text_width()), Palette.INK)
+				PixelFont._fit(RulerNet.variant_perk(draft_kind(), id), row_text_width()), Palette.INK)
 		if i > 0 and draft_is_open():
 			PixelUi.framed_arrow_button(self, up_rect(view, i), Vector2i.UP, PixelUi.theme_age, _pressed == Target.UP + i)
 	if status.is_empty():
