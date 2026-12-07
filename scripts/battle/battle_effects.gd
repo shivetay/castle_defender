@@ -51,7 +51,7 @@ static func missile_for(unit: int) -> int:
 	if unit == Battle.FX_GUN:
 		return Missile.BALL
 	match unit:
-		UnitTypes.Unit.JAVELINEER:
+		UnitTypes.Unit.JAVELINEER, UnitTypes.Unit.HARCOWNIK:
 			return Missile.JAVELIN
 		UnitTypes.Unit.FIRE_RAISER, UnitTypes.Unit.FIRE_MASTER:
 			return Missile.POT
