@@ -685,6 +685,7 @@ func _ready() -> void:
 	net.google_switched.connect(_on_google_switched)
 	net.account_lost.connect(_on_account_lost)
 	net.castle_reset_done.connect(_on_castle_reset_done)
+	net.season_reset.connect(_on_season_reset)
 	net.bug_report_sent.connect(settings_panel.show_bug_result)
 	add_child(net)
 	_add_rewarded()
@@ -3560,6 +3561,27 @@ func _on_castle_reset_done(error: String) -> void:
 	if not error.is_empty():
 		settings_panel.show_reset_error(SettingsPanel.reset_message(error))
 		return
+	_start_over()
+
+
+const SEASON_LINES: Array[String] = ["Zaczyna się nowy sezon.", "Zamek zaczyna od nowa", "na nowym terenie."]
+
+
+## Start sezonu wyzerował zamek na serwerze (#813, ADR 0107). Zapis na telefonie znika dopiero po zamknięciu
+## okienka; nowy zamek dostaje seed z łańcucha sezonu (seed gracza w profilu), którego pilnuje serwer.
+## Ekran „Nowy sezon” z ligą i nagrodami (#640) zastąpi to okienko.
+func _on_season_reset(season: int, first_seed: int) -> void:
+	info_popup.get_parent().move_child(info_popup, -1)  # nad panelami
+	info_popup.open("Sezon %d" % season, PackedStringArray(SEASON_LINES))
+	info_popup.closed.connect(_on_season_accepted.bind(season, first_seed), CONNECT_ONE_SHOT)
+
+
+func _on_season_accepted(season: int, first_seed: int) -> void:
+	_restoring = true  # stary zamek nie zapisuje się już ani nie idzie na serwer
+	var err := PlayerProfile.write_seed(PlayerProfile.PATH, first_seed)
+	if err != OK:
+		push_warning("Nie udało się zapisać seeda sezonu: %s" % error_string(err))
+	net.accept_season(season)
 	_start_over()
 
 
