@@ -346,6 +346,12 @@ const CHEST_SIZE := 10
 const CHEST: Array = [["..........", ".kkkkkkkk.", "kmwwwwwwmk", "kmwwwwwwmk", "kkkkTTkkkk", "klllyTlllk",
 		"klllkklllk", "kllllllllk", "kmmmmmmmmk", ".kkkkkkkk."]]
 static var _chest_atlas: ImageTexture
+## Odznaka ligi (#640, ADR 0111): tarcza 7×8 w kolorach ligi. `o` obrys i `s` cień (Palette.LEAGUE_SHADES),
+## `f` wypełnienie (Palette.LEAGUES), `h` blask (INK). Atlas ma 6 odznak obok siebie, indeks = liga.
+const LEAGUE_BADGE_SIZE := Vector2i(7, 8)
+const LEAGUE_BADGE: Array[String] = ["ooooooo", "ohffffo", "ohfffso", "offffso", "offffso", ".offso.", "..oso..",
+	"...o..."]
+static var _league_atlas: ImageTexture
 static var _unit_atlas: ImageTexture
 ## Klepsydra 7×7 (#673) przy czasie budowy w tekście (PixelFont.TIME_MARK): drewniane denka, piasek u góry
 ## i usypany u dołu, strużka w szyjce.
@@ -564,6 +570,39 @@ static func draw_good(ci: CanvasItem, pos: Vector2, good: int) -> void:
 		_goods_atlas = ImageTexture.create_from_image(make_atlas(GOODS))
 	ci.draw_texture_rect_region(_goods_atlas, Rect2(pos.floor(), Vector2(SIZE, SIZE)),
 			Rect2(good * SIZE, 0, SIZE, SIZE))
+
+
+## Atlas odznak lig: liga `l` w kolumnie l × LEAGUE_BADGE_SIZE.x.
+static func make_league_atlas() -> Image:
+	var w := LEAGUE_BADGE_SIZE.x
+	var img := Image.create(w * Palette.LEAGUES.size(), LEAGUE_BADGE_SIZE.y, false, Image.FORMAT_RGBA8)
+	for l in Palette.LEAGUES.size():
+		for y in LEAGUE_BADGE.size():
+			var row := LEAGUE_BADGE[y]
+			for x in row.length():
+				var col := Color(0, 0, 0, 0)
+				match row[x]:
+					"o", "s":
+						col = Palette.LEAGUE_SHADES[l]
+					"f":
+						col = Palette.LEAGUES[l]
+					"h":
+						col = Palette.INK
+					_:
+						continue
+				img.set_pixel(l * w + x, y, col)
+	return img
+
+
+## Rysuje odznakę ligi `league` (0..5) lewym górnym rogiem w `pos`; inna liga nic nie rysuje.
+static func draw_league_badge(ci: CanvasItem, pos: Vector2, league: int) -> void:
+	if league < 0 or league >= Palette.LEAGUES.size():
+		return
+	if _league_atlas == null:
+		_league_atlas = ImageTexture.create_from_image(make_league_atlas())
+	var size := Vector2(LEAGUE_BADGE_SIZE)
+	ci.draw_texture_rect_region(_league_atlas, Rect2(pos.floor(), size),
+			Rect2(league * LEAGUE_BADGE_SIZE.x, 0, size.x, size.y))
 
 
 ## Rysuje zwój poczty (SCROLL) lewym górnym rogiem w `pos` na ciemnym tle SIZE+2, żeby był widoczny na każdym tle.

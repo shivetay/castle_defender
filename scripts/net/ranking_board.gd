@@ -29,6 +29,8 @@ class Row:
 	var points := 0
 	## Wiersz gracza, który ogląda tabelę.
 	var is_me := false
+	## Liga bieżąca w trwającym sezonie (#640, 0 Drewniana..5 Cesarska); -1 poza sezonem i w PvE.
+	var league := -1
 
 
 static func request(kind: int) -> Dictionary:
@@ -53,6 +55,9 @@ static func row_from(raw: Dictionary) -> Row:
 	var points: Variant = raw.get("points")
 	r.points = clampi(int(points) if _is_number(points) else 0, 0, MAX_POINTS)
 	r.is_me = raw.get("is_me") == true
+	var lg: Variant = raw.get("league")
+	if _is_number(lg) and int(lg) >= 0 and int(lg) <= SeasonState.TOP_LEAGUE:
+		r.league = int(lg)
 	return r
 
 

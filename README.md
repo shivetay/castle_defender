@@ -1432,14 +1432,19 @@ migracja `season_rewards` jest na projekcie `castle_defender`. Skrzynia na nowy 
 rozliczonego sezonu albo skrzynia powitalna, darmowy generał od Żelaznej, +1 miejsce w kolejce przez 14 dni od Stalowej)
 i wysyła 3 paczki w dniach 1–3 (400/400/400 i 30 zł, paczki 2 i 3 razy mnożnik ligi ×1,0–×2,0), liczby w ustawieniach
 sezonu; migracja `season_chest` jest na projekcie `castle_defender`. Użycie generała (#863) i miejsca w kolejce (#864)
-w grze, władcy (#816) i ekran „Nowy sezon” (#640) osobno.
+w grze i władcy (#816) osobno.
+Liga i sezon w grze (#640, ADR 0111) są w kodzie: Tablica ma zakładkę „Sezon” (odliczanie od zegara serwera, liga z Elo,
+próg następnej, postępy, drabinka nagród lig), odznaka ligi stoi w panelu władcy i w wierszach Rankingu, a okienko
+„Sezon N” zastępuje ekran „Nowy sezon” z wynikiem i nagrodami poprzedniego sezonu. Stan idzie z Edge Function `season`
+(`season_me`) po zalogowaniu i co 10 minut; `pvp_ranking` ma kolumnę `league`. Migracja `season_me` i funkcje `season`
+oraz nowa `ranking` czekają na wgranie na projekt `castle_defender`.
 Trofeum sezonu na zamku (#822, ADR 0109) jest w kodzie: rozliczenie sezonu daje trofeum w kolorze ligi każdemu
 z minimum udziału, gra pobiera kolekcję z `player_rewards` i stawia trofeum z zakładki Trofea w panelu Buduj (bez
 kosztu i kolejki, jedno na sezon, rozbiórka zwraca je do kolekcji). W bitwie to pusta kratka. Serwer przyjmuje zamek
 tylko z trofeami z kolekcji (migracja `season_trophies`, na projekcie `castle_defender`). Wariant top 4 dojdzie z #825.
 Zerowanie zamków na start sezonu (#813, ADR 0107) jest w kodzie: `season_tick` zeruje zamek, ranking PvE, boosty,
 tarczę i paczki sprzed sezonu (gracz z atakiem w toku po jego końcu), `players.castle_season` i `season_seed`,
-nowy zamek tylko z seedem z łańcucha `WorldSeed.first_playable`, a gra przed nowym zamkiem pokazuje okienko „Sezon N”.
+nowy zamek tylko z seedem z łańcucha `WorldSeed.first_playable`, a gra przed nowym zamkiem pokazuje ekran „Nowy sezon” (#640).
 Migracja `season_castle_reset` i nowa wersja `start_attack` (kod `season_reset_pending`) są na projekcie `castle_defender`.
 Push o ataku (#30, ADR 0012), część serwerowa, jest w kodzie: tabela `push_tokens` (bez dostępu klienta), Edge Function `push_token` i wysyłka przez FCM z `finish_attack`, raz na atak. Migracja `push_tokens`, nowa Edge Function `push_token` i nowa wersja `finish_attack` są na projekcie; sekret `FCM_SERVICE_ACCOUNT` czeka na projekt Firebase (bez niego push się nie wysyła). Wtyczka Android i lokalne powiadomienie o końcu budowy idą w kolejnych PR-ach.
 Push o ataku (#30, ADR 0012), część kliencka, jest w kodzie: własna wtyczka Androida DunholdPush
