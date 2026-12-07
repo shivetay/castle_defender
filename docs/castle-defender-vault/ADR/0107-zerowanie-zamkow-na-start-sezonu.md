@@ -49,18 +49,20 @@ generałowie i jednostki dziedzictwa (ich tabele dojdą w #641, #816, #817; zero
 **Seed**
 
 - `base` = pierwsze 31 bitów `md5(numer sezonu || ':' || id gracza)`, a 0 zamienia się na 1337. Serwer zapisuje go
-  w `players.reset_map_seed`.
-- INSERT zamku z `castle_season` równym bieżącemu sezonowi przechodzi tylko z seedem z łańcucha `base`:
+  w nowej kolumnie `players.season_seed` (`reset_map_seed` zostaje dla „Zacznij od nowa”).
+- Gdy `season_seed` jest ustawiony, INSERT zamku przechodzi tylko z seedem z łańcucha `base`:
   `base`, `next_candidate(base, 1..31)` albo 1337 (`map_seed_changed`). `hash2` jest w SQL z zawijaniem 64-bitowym
   jak w GDScript. Zgodność pilnują te same wektory w testach GDScript i pgTAP.
-- „Zacznij od nowa” w trakcie sezonu działa jak dotąd: ten sam seed, raz na 10 minut.
+- „Zacznij od nowa” w trakcie sezonu działa jak dotąd: ten sam seed, raz na 10 minut. Reset zamku założonego
+  po zerowaniu kasuje `season_seed`, a bez zamku na serwerze łańcuch sezonu zostaje.
 
 **Klient**
 
-- `CastleSync` czyta `castle_season` i `reset_map_seed` z wiersza gracza. Gdy numer różni się od zapisanego
-  na telefonie, a serwer nie ma zamku, `decide` zwraca nową akcję: zamek wyzerowany przez sezon.
-- Gra pokazuje komunikat „Nowy sezon N” z OK, a dopiero potem kasuje lokalny zapis i zakłada nowy zamek
-  z `first_playable(base)`. Komunikat to miejsce na ekran „Nowy sezon” z #640.
+- Gdy serwer nie ma zamku, `CastleSync` przed INSERT czyta `castle_season` i `season_seed` z wiersza gracza.
+  Gdy `season_seed` jest ustawiony, a numer sezonu różni się od zapisanego na telefonie, synchronizacja stoi,
+  a gra dostaje sygnał `season_reset`.
+- Gra pokazuje okienko „Sezon N”, a po jego zamknięciu zapisuje `base` jako seed gracza w profilu, kasuje lokalny
+  zapis i zakłada nowy zamek z `first_playable(base)`. Komunikat to miejsce na ekran „Nowy sezon” z #640.
 
 ## Rozważane opcje
 
@@ -76,8 +78,9 @@ generałowie i jednostki dziedzictwa (ich tabele dojdą w #641, #816, #817; zero
 
 ## Konsekwencje
 
-- `players` ma nową kolumnę serwerową `castle_season` (kasuje się z kontem). `reset_map_seed` dostaje nowe znaczenie
-  po starcie sezonu: `base` łańcucha, a nie stary seed.
+- `players` ma dwie nowe kolumny serwerowe, `castle_season` i `season_seed` (kasują się z kontem).
+- Gracz czekający na zerowanie (atak w toku przy starcie) nie zaczyna ataku i nie jest celem (`season_reset_pending`,
+  409 w `start_attack`). Anulowanie sezonu po starcie nie przywraca zamków.
 - Gracz po starcie sezonu traci zamek, ranking PvE, boosty, tarczę i nieodebrane paczki. Elo i ligi liczy #639.
 - `season_tick` robi więcej w jednej transakcji. Przy dużej liczbie graczy trzeba będzie dzielić zerowanie na partie.
 - Skrzynia na nowy sezon (#815) wysyła paczki po `begun_at`, więc nie wygasają.
