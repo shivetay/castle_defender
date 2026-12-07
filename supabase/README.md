@@ -128,6 +128,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 | Migracja | PR | Uwagi |
 |---|---|---|
 | `20261221100000_legacy_units` | #817 (PR A) | jednostki dziedzictwa: `player_rewards.unit`, rodzaj `legacy_unit`, `private.season_legacy_unit`, nowa `grant_season_rewards`. Wgrać przed rozliczeniem Sezonu 1, inaczej Harcownika nikt nie dostanie |
+| `20261221110000_hall_of_fame` | #880 (#876, #825) | Sala chwały (`hall_of_fame`), wykluczenie z top 4 (`season_results.top_excluded`, `admin_season_top4_exclude`), `player_rewards.place` i rodzaj `top_trophy`, 10. pole trofeum, klucz `top_reward`, nowe `top4_draft` i `season_draft_tick`. Po `legacy_units` (ograniczenia `player_rewards` zostawiają oba rodzaje). Razem z nią Edge Function `ranking` (`hall`). Wgrać przed rozliczeniem draftu Sezonu 1 (48 h po zamknięciu), inaczej top 4 nie trafi do Sali chwały |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 

@@ -1,4 +1,4 @@
-# ADR 0113: Sala chwały na serwerze: wpis po 48 h, wykluczenie z top 4 i trofeum zwycięzcy
+# ADR 0114: Sala chwały na serwerze: wpis po 48 h, wykluczenie z top 4 i trofeum zwycięzcy
 
 - **Status:** przyjęty
 - **Data:** 2026-12-07
@@ -77,7 +77,7 @@ Fakty z kodu:
 
 ## Konsekwencje
 
-- Migracja `20261221100000_hall_of_fame.sql`: tabela z RLS, `top_excluded` z wyzwalaczami, `top_trophy`, 10. pole
+- Migracja `20261221110000_hall_of_fame.sql`: tabela z RLS, `top_excluded` z wyzwalaczami, `top_trophy`, 10. pole
   trofeum, klucz `top_reward`, Sala chwały i trofeum w `season_draft_tick`, testy pgTAP.
 - Edge Function `ranking` dostaje rodzaj `hall`.
 - #877: zakładka Sala chwały w ekranie rankingu, „O co gramy”, trofeum zwycięzcy na zamku i wiki.

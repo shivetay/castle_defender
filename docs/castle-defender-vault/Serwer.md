@@ -70,7 +70,7 @@ raz na 10 minut i nie w trakcie ataku ([[ADR/0050-reset-zamku-na-serwerze|ADR 00
 Start sezonu zeruje zamki tą samą funkcją w `season_tick`, a nowy zamek dostaje seed z łańcucha od `base`
 z numeru sezonu i id gracza ([[ADR/0107-zerowanie-zamkow-na-start-sezonu|ADR 0107]]).
 
-Sala chwały (`hall_of_fame`) i trofeum zwycięzcy (`player_rewards.top_trophy`) zapisuje `season_draft_tick` po 48 h od zamknięcia sezonu, razem z draftem. Do tego czasu admin może wykluczyć gracza z top 4 (`admin_season_top4_exclude`, wpis w `season_audit`), a serwer przelicza `top_place` ([[ADR/0113-sala-chwaly-wykluczenie-trofeum-zwyciezcy|ADR 0113]]).
+Sala chwały (`hall_of_fame`) i trofeum zwycięzcy (`player_rewards.top_trophy`) zapisuje `season_draft_tick` po 48 h od zamknięcia sezonu, razem z draftem. Do tego czasu admin może wykluczyć gracza z top 4 (`admin_season_top4_exclude`, wpis w `season_audit`), a serwer przelicza `top_place` ([[ADR/0114-sala-chwaly-wykluczenie-trofeum-zwyciezcy|ADR 0114]]).
 
 Rutyna po merge feature’a, który rusza backend (na **staging**):
 

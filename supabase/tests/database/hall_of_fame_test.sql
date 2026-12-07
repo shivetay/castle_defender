@@ -1,4 +1,4 @@
--- Testy Sali chwały i nagrody top 4 na serwerze (#876, #825, migracja `*_hall_of_fame.sql`, ADR 0100, ADR 0113),
+-- Testy Sali chwały i nagrody top 4 na serwerze (#876, #825, migracja `*_hall_of_fame.sql`, ADR 0100, ADR 0114),
 -- `supabase test db` (pgTAP).
 -- Kryteria: top 4 od Złotej w Sali chwały dopiero po 48 h, razem z draftem i trofeum zwycięzcy z miejscem.
 -- Admin w ciągu 48 h wyklucza gracza z top 4 (i cofa wykluczenie): miejsca się przesuwają, kolejny gracz od Złotej

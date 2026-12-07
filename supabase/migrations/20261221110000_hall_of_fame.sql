@@ -1,4 +1,4 @@
--- Sala chwały i nagroda top 4 na serwerze (#876, #825, ADR 0100, ADR 0113).
+-- Sala chwały i nagroda top 4 na serwerze (#876, #825, ADR 0100, ADR 0114).
 --
 -- - `public.hall_of_fame (season, place, player_id, league)`: top 4 od Złotej każdego sezonu na zawsze. Wpis powstaje
 --   po 48 h od zamknięcia sezonu, razem z rozliczeniem draftu, już po wykluczeniach. Brak wiersza to puste miejsce
@@ -23,7 +23,7 @@
 -- Ustawienia: rodzaj nagrody głównej
 -- ---------------------------------------------------------------------------------------------
 
--- Jak w `20261216120000_season_chest.sql`, plus `top_reward` (ADR 0100, 0113).
+-- Jak w `20261216120000_season_chest.sql`, plus `top_reward` (ADR 0100, 0114).
 create or replace function private.season_default_settings()
 returns jsonb
 language sql
@@ -91,7 +91,7 @@ create table public.hall_of_fame (
   primary key (season, place)
 );
 comment on table public.hall_of_fame is
-  'Sala chwały (#825, ADR 0100, 0113): top 4 od Złotej każdego sezonu, po 48 h przeglądu. player_id null: konto usunięte. Pisze tylko serwer.';
+  'Sala chwały (#825, ADR 0100, 0114): top 4 od Złotej każdego sezonu, po 48 h przeglądu. player_id null: konto usunięte. Pisze tylko serwer.';
 create index hall_of_fame_player_idx on public.hall_of_fame (player_id);
 
 alter table public.hall_of_fame enable row level security;
@@ -104,17 +104,18 @@ create policy "hall_of_fame: odczyt własnego" on public.hall_of_fame
 create policy "hall_of_fame: odczyt admina" on public.hall_of_fame
   for select to authenticated using ((select public.is_admin()));
 
+-- Jak w `20261221100000_legacy_units.sql` (#817), plus `top_trophy`.
 alter table public.player_rewards add column place smallint check (place between 1 and 100);
 alter table public.player_rewards drop constraint player_rewards_kind_check;
 alter table public.player_rewards add constraint player_rewards_kind_check
-  check (kind in ('crest', 'league_badge', 'pioneer', 'pve_top10', 'title', 'trophy', 'top_trophy'));
+  check (kind in ('crest', 'league_badge', 'pioneer', 'pve_top10', 'title', 'trophy', 'legacy_unit', 'top_trophy'));
 alter table public.player_rewards drop constraint player_rewards_league_kind_check;
 alter table public.player_rewards add constraint player_rewards_league_kind_check
-  check ((kind in ('crest', 'league_badge', 'title', 'trophy', 'top_trophy')) = (league is not null));
+  check ((kind in ('crest', 'league_badge', 'title', 'trophy', 'legacy_unit', 'top_trophy')) = (league is not null));
 alter table public.player_rewards add constraint player_rewards_place_kind_check
   check ((kind = 'top_trophy') = (place is not null));
 comment on table public.player_rewards is
-  'Nagrody za sezon (#641, ADR 0108; #822; #825): herb, odznaka ligi, Pionier, top 10 PvE epoki, tytuł, trofeum sezonu, trofeum zwycięzcy. league 0 Drewniana..5 Cesarska, age: epoka top 10 PvE, place: miejsce w top 4. Pisze tylko serwer.';
+  'Nagrody za sezon (#641, ADR 0108; #822; #817; #825): herb, odznaka ligi, Pionier, top 10 PvE epoki, tytuł, trofeum sezonu, jednostka dziedzictwa, trofeum zwycięzcy. league 0 Drewniana..5 Cesarska, age: epoka top 10 PvE, unit: jednostka dziedzictwa, place: miejsce w top 4. Pisze tylko serwer.';
 
 -- ---------------------------------------------------------------------------------------------
 -- Wykluczenie z top 4
@@ -122,7 +123,7 @@ comment on table public.player_rewards is
 
 alter table public.season_results add column top_excluded boolean not null default false;
 comment on column public.season_results.top_excluded is
-  'Wykluczenie z top 4 przez admina w ciągu 48 h po zamknięciu sezonu (#825, ADR 0100, 0113). Nagrody lig bez zmian.';
+  'Wykluczenie z top 4 przez admina w ciągu 48 h po zamknięciu sezonu (#825, ADR 0100, 0114). Nagrody lig bez zmian.';
 
 grant update (top_excluded) on public.season_results to authenticated;
 create policy "season_results: admin wyklucza" on public.season_results
@@ -218,7 +219,7 @@ begin
 end;
 $$;
 comment on function private.season_results_guard() is
-  'Wykluczenie z top 4 (#825, ADR 0113): tylko ostatni rozliczony sezon, do settled_at + 48 h i przed draftem, tylko kandydat do top 4.';
+  'Wykluczenie z top 4 (#825, ADR 0114): tylko ostatni rozliczony sezon, do settled_at + 48 h i przed draftem, tylko kandydat do top 4.';
 revoke all on function private.season_results_guard() from public, anon, authenticated;
 
 create trigger season_results_guard
@@ -245,7 +246,7 @@ begin
 end;
 $$;
 comment on function private.season_results_excluded() is
-  'Wykluczenie z top 4 (#825, ADR 0113): przeliczenie top_place, log w season_audit i list o drafcie do nowych w top 4.';
+  'Wykluczenie z top 4 (#825, ADR 0114): przeliczenie top_place, log w season_audit i list o drafcie do nowych w top 4.';
 revoke all on function private.season_results_excluded() from public, anon, authenticated;
 
 create trigger season_results_excluded
@@ -275,7 +276,7 @@ begin
 end;
 $$;
 comment on function public.admin_season_top4_exclude(integer, uuid, boolean) is
-  'Nagroda top 4 (#825, ADR 0100, 0113): wykluczenie gracza z top 4 albo cofnięcie, do settled_at + 48 h. Tylko admin.';
+  'Nagroda top 4 (#825, ADR 0100, 0114): wykluczenie gracza z top 4 albo cofnięcie, do settled_at + 48 h. Tylko admin.';
 revoke all on function public.admin_season_top4_exclude(integer, uuid, boolean) from public, anon;
 grant execute on function public.admin_season_top4_exclude(integer, uuid, boolean) to authenticated;
 
@@ -487,7 +488,7 @@ as $$
     ), '[]'::jsonb))
 $$;
 comment on function public.hall_of_fame_list(uuid) is
-  'Sala chwały (#825, ADR 0100, 0113): wpisy z nickiem i ligą (bez id), własny wpis i rodzaj nagrody głównej otwartego sezonu. Tylko service_role (Edge Function ranking).';
+  'Sala chwały (#825, ADR 0100, 0114): wpisy z nickiem i ligą (bez id), własny wpis i rodzaj nagrody głównej otwartego sezonu. Tylko service_role (Edge Function ranking).';
 revoke all on function public.hall_of_fame_list(uuid) from public, anon, authenticated;
 grant execute on function public.hall_of_fame_list(uuid) to service_role;
 grant execute on function private.season_top_reward(integer) to service_role;
