@@ -1,7 +1,7 @@
 -- Testy generałów epoki III (#789, migracja `*_generals_age_iii.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: katalog ma rodzaje 8..11 z epoki III, Komtur (11) jest ze sklepu; zamek epoki II nie zachowa ich w zapisie
 -- ani nie wyśle do bitwy, zamek epoki III tak; Komtura bez zakupu zapis zdejmuje; oferty Komtura zamek epoki II nie kupi
--- (age_locked), a zamek epoki III tak; Kasztelan jako komendant obrony jest w zakresie, rodzaj 12 już nie.
+-- (age_locked), a zamek epoki III tak; Kasztelan jako komendant obrony jest w zakresie, rodzaj spoza katalogu (16) już nie.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -35,7 +35,7 @@ select is(array(select private.general_age(k) from generate_series(8, 11) k), '{
   'rodzaje 8..11 z epoki III');
 select is(array(select private.general_is_shop(k) from generate_series(8, 11) k), '{f, f, f, t}'::boolean[],
   'tylko Komtur ze sklepu');
-select is(private.general_max(), 11, 'zakres rodzaju do 11');
+select is(private.general_max(), 15, 'zakres rodzaju do 15 (unikalni #826)');
 
 -- ---- zamek epoki II i III ----
 create temp table c789 on commit drop as select
@@ -54,7 +54,7 @@ select is(private.checked_generals('00000000-0000-0000-0000-0000000789b1',
 select is(jsonb_array_length(private.checked_generals('00000000-0000-0000-0000-0000000789b1',
     '{"roster": [{"kind": 11, "level": 1}]}', 2) -> 'roster'), 0, 'Komtur bez zakupu odpada');
 select is(private.defense_problem('{"defense": {"commander": 9}}'), null, 'Kasztelan jako komendant');
-select is(private.defense_problem('{"defense": {"commander": 12}}'), 'bad_defense', 'rodzaj 12 poza katalogiem');
+select is(private.defense_problem('{"defense": {"commander": 16}}'), 'bad_defense', 'rodzaj 16 poza katalogiem');
 
 -- ---- oferta Komtura ----
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000789f1", "role": "authenticated",
