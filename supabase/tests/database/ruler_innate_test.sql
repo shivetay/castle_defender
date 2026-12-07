@@ -109,9 +109,12 @@ select throws_ok(format($$select * from public.end_attack('00000000-0000-0000-00
 select lives_ok(format($$select * from public.end_attack('00000000-0000-0000-0000-0000000872a1', %L,
     '{"won": true, "percent": 60, "stars": [false, true, true]}', '[54, 0, 0, 0]', '[10, 10]')$$,
     (select attack_id from started)), 'Wódz: 90% limitu przyjęte');
+-- attack_loot woła tylko serwer (właściciel funkcji), jak w `castle_doctrine_test.sql`
+reset role;
 select is(private.attack_loot((select a from public.attacks a where a.id = (select attack_id from started)),
     true, 60, '[10, 10]'), array[33, 33, 33, 0], 'łup z workera z Wodzem: po 54, przycięty do udźwigu 100');
 
+set local role service_role;
 -- ---- Wojewoda w utrzymaniu: 52 toporniki jedzą 60 (mieści się), 53 jedzą 61 (ponad 60) ----
 select lives_ok($$insert into public.attacks (attacker_id, bot_idx, battle_seed, map_seed, attacker_army)
   values ('00000000-0000-0000-0000-0000000872c1', 0, 1, 1, '[[0, 10], [0, 10], [0, 10], [0, 10], [0, 10], [0, 2]]')$$,
