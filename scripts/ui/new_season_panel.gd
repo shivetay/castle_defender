@@ -5,9 +5,15 @@ extends Node2D
 ## z drabinki (albo powitaniem i skrzynią powitalną), końcem nowego sezonu i przyciskiem „Zaczynam”. Dopiero on
 ## kasuje zamek na telefonie (main). Stan sezonu dochodzi z serwera (SeasonState); zanim przyjdzie, panel mówi, że
 ## wczytuje wyniki. Łapie wszystkie dotknięcia, więc nic nie trafia do mapy ani HUD.
+## Władcy (#871, ADR 0112): pod wynikami linia o drafcie poprzedniego sezonu. Gracz z odblokowanymi władcami po „Dalej”
+## wybiera władcę na sezon (Kasztelan zaznaczony); „Zaczynam” wysyła wybór na serwer i czeka na odpowiedź.
 
-## Gracz dotknął „Zaczynam”.
+## Gracz zaczyna sezon (po wyborze władcy, gdy był).
 signal accepted
+## Gracz wybrał władcę na sezon; main wysyła wybór i odpowiada przez choose_done.
+signal ruler_picked(ruler: String)
+
+enum Page { RESULTS, CHOOSE }
 
 const WIDTH := 266
 const PANEL_TOP := Hud.BAR_H + 15
@@ -15,18 +21,33 @@ const LINE_H := PixelFont.LINE + 1
 const START_W := 64
 const BADGE_GAP := 2
 const LOADING := "Wczytuję wyniki sezonu"
+const NEXT := "Dalej"
+const BUSY := "..."
 
 ## Numer sezonu, który się zaczyna (z serwera, #813).
 var number := 0
 var state: SeasonState = null
+## Władcy gracza z serwera (#871); null, zanim przyjdą.
+var rulers: RulerNet.State = null
+var page: int = Page.RESULTS
+var selected := Rulers.DEFAULT
+## Wybór czeka na serwer.
+var busy := false
+var status := ""
 
 var _pressed := false
+var _pressed_pick := -1
 
 
 func open(season_number: int, season_state: SeasonState) -> void:
 	number = season_number
 	state = season_state
+	page = Page.RESULTS
+	selected = Rulers.DEFAULT
+	busy = false
+	status = ""
 	_pressed = false
+	_pressed_pick = -1
 	visible = true
 	queue_redraw()
 
@@ -35,6 +56,58 @@ func set_state(season_state: SeasonState) -> void:
 	if season_state != null:
 		state = season_state
 		queue_redraw()
+
+
+func set_rulers(rulers_state: RulerNet.State) -> void:
+	if rulers_state != null:
+		rulers = rulers_state
+		queue_redraw()
+
+
+## Czy gracz wybiera władcę przed startem: serwer nie ma wyboru, a gracz ma odblokowanych władców.
+func wants_choice() -> bool:
+	return rulers != null and rulers.can_choose()
+
+
+func choices() -> Array[String]:
+	return rulers.choices() if rulers != null else [Rulers.DEFAULT] as Array[String]
+
+
+func start_label() -> String:
+	if busy:
+		return BUSY
+	return NEXT if page == Page.RESULTS and wants_choice() else SeasonText.NEW_SEASON_START
+
+
+## Odpowiedź serwera na wybór władcy: sukces (albo wybór już zapisany wcześniej) zaczyna sezon, inny błąd zostaje
+## na ekranie i „Zaczynam” spróbuje jeszcze raz.
+func choose_done(error: String) -> void:
+	busy = false
+	if error.is_empty() or error == "ruler_chosen":
+		finish()
+		return
+	status = RulerNet.error_text(error)
+	queue_redraw()
+
+
+func finish() -> void:
+	visible = false
+	accepted.emit()
+
+
+func _start() -> void:
+	if busy:
+		return
+	if page == Page.RESULTS and wants_choice():
+		page = Page.CHOOSE
+		queue_redraw()
+	elif page == Page.CHOOSE:
+		busy = true
+		status = ""
+		queue_redraw()
+		ruler_picked.emit(selected)
+	else:
+		finish()
 
 
 # --- Układ (bez stanu, testy) ------------------------------------------------------------------
@@ -66,7 +139,8 @@ static func max_lines(view: Vector2) -> int:
 
 ## Linie panelu: [tekst, kolor, odznaka ligi albo -1]. Nagłówek z ligą poprzedniego sezonu, nagrody, koniec sezonu
 ## i zdanie o nowym zamku; bez stanu z serwera tylko „wczytuję”.
-static func lines(season_state: SeasonState, season_number: int) -> Array:
+## Pod wynikami linia o drafcie władców poprzedniego sezonu (#871), gdy gracz w nim był.
+static func lines(season_state: SeasonState, season_number: int, rulers_state: RulerNet.State = null) -> Array:
 	var out: Array = []
 	if season_state == null:
 		out.append([LOADING, Palette.WOOD[3], -1])
@@ -75,8 +149,23 @@ static func lines(season_state: SeasonState, season_number: int) -> Array:
 		out.append([SeasonText.new_season_header(season_state, season_number), Palette.THATCH[2], badge])
 		for line in SeasonText.new_season_lines(season_state, season_number):
 			out.append([line, Palette.INK, -1])
+	if rulers_state != null:
+		var prev := season_state.prev_season if season_state != null and season_state.has_prev else season_number - 1
+		var draft := rulers_state.draft_line(prev)
+		if not draft.is_empty():
+			out.append([draft, Palette.THATCH[2], -1])
 	out.append([SeasonText.NEW_SEASON_RESET, Palette.WOOD[3], -1])
 	return out
+
+
+## Portrety na stronie wyboru władcy, pod linią podpowiedzi.
+static func pick_rects(view: Vector2, count: int) -> Array[Rect2]:
+	return SeasonRulerPanel.pick_rects(view.x / 2.0, first_line_y() + LINE_H + 3, count)
+
+
+## Pierwsza linia pod portretami (nazwa i perk zaznaczonego władcy).
+static func info_y(view: Vector2) -> float:
+	return pick_rects(view, 1)[0].end.y + 5
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -88,18 +177,37 @@ func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch == null:
 		return
-	var hit := start_rect(get_viewport_rect().size).has_point(touch.position)
+	var view := get_viewport_rect().size
+	var hit := start_rect(view).has_point(touch.position)
+	var pick := pick_at(touch.position, view)
 	if touch.pressed:
 		_pressed = hit
+		_pressed_pick = pick
 		queue_redraw()
 		return
 	var was := _pressed
+	var was_pick := _pressed_pick
 	_pressed = false
+	_pressed_pick = -1
 	queue_redraw()
 	if was and hit:
 		SoundFx.click()
-		visible = false
-		accepted.emit()
+		_start()
+	elif was_pick >= 0 and was_pick == pick and not busy:
+		SoundFx.click()
+		selected = choices()[pick]
+		status = ""
+
+
+## Portret pod punktem `p` na stronie wyboru; -1 poza nimi.
+func pick_at(p: Vector2, view: Vector2) -> int:
+	if page != Page.CHOOSE:
+		return -1
+	var rects := pick_rects(view, choices().size())
+	for i in rects.size():
+		if rects[i].has_point(p):
+			return i
+	return -1
 
 
 # --- Rysowanie ---------------------------------------------------------------------------------
@@ -111,9 +219,27 @@ func _draw() -> void:
 	var box := box_rect(view)
 	PixelUi.panel(self, box, ta)
 	PixelUi.ribbon(self, box, SeasonText.new_season_title(number), ta, true)
+	if page == Page.CHOOSE:
+		_draw_choose(view)
+	else:
+		_draw_results(view, box)
+	PixelUi.accent_button(self, start_rect(view), start_label(), ta, _pressed)
+
+
+func _draw_choose(view: Vector2) -> void:
+	PixelFont.draw_centered(self, Rect2(0, first_line_y(), view.x, PixelFont.LINE), SeasonRulerPanel.CHOOSE_HINT,
+			Palette.WOOD[3])
+	SeasonRulerPanel.draw_pick(self, pick_rects(view, choices().size()), choices(), selected, _pressed_pick)
+	SeasonRulerPanel.draw_ruler_info(self, view, info_y(view), selected, text_width())
+	if not status.is_empty():
+		PixelFont.draw_centered(self, Rect2(0, info_y(view) + 2 * LINE_H + 2, view.x, PixelFont.LINE),
+				PixelFont._fit(status, text_width()), Palette.ACCENT)
+
+
+func _draw_results(view: Vector2, box: Rect2) -> void:
 	var x := box.position.x + PixelUi.PANEL_BORDER + PixelUi.PANEL_PAD
 	var y := first_line_y()
-	var all := lines(state, number)
+	var all := lines(state, number, rulers)
 	for i in mini(all.size(), max_lines(view)):
 		var line := all[i] as Array
 		var at := Vector2(x, y)
@@ -122,4 +248,3 @@ func _draw() -> void:
 			at.x += PixelIcons.LEAGUE_BADGE_SIZE.x + BADGE_GAP
 		PixelFont.draw_text(self, at, line[0] as String, line[1] as Color)
 		y += LINE_H
-	PixelUi.accent_button(self, start_rect(view), SeasonText.NEW_SEASON_START, ta, _pressed)

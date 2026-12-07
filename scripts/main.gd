@@ -219,6 +219,8 @@ var mail_panel: MailPanel
 var news_panel: NewsPanel
 ## Ekran „Nowy sezon” (#640) po zerowaniu zamku na start sezonu.
 var new_season_panel: NewSeasonPanel
+## Władcy sezonowi (#871): wybór na sezon z panelu władcy i kolejność w drafcie.
+var season_ruler_panel: SeasonRulerPanel
 ## Wiki (#803) z Ustawień: hasła o jednostkach, budynkach, klasach, towarach i generałach.
 var wiki_panel: WikiPanel
 var _news_seen := 0
@@ -595,12 +597,14 @@ func _ready() -> void:
 	ruler_panel.closed.connect(_on_overlay_closed)
 	ruler_panel.mail_pressed.connect(_on_mail_pressed)
 	ruler_panel.season_pressed.connect(_open_season)
+	ruler_panel.action_pressed.connect(_on_ruler_action)
 	mail_panel = MailPanel.new()
 	mail_panel.visible = false
 	layer.add_child(mail_panel)
 	mail_panel.closed.connect(_on_overlay_closed)
 	mail_panel.claim_requested.connect(_on_mail_claim)
 	mail_panel.read_requested.connect(_on_mail_read)
+	mail_panel.draft_requested.connect(_open_ruler_draft)
 	news_panel = NewsPanel.new()
 	news_panel.visible = false
 	layer.add_child(news_panel)
@@ -620,9 +624,16 @@ func _ready() -> void:
 	shop_panel.closed.connect(_on_overlay_closed)
 	shop_panel.claim_requested.connect(_on_shop_claim)
 	shop_panel.ad_requested.connect(_on_ad_requested)
+	season_ruler_panel = SeasonRulerPanel.new()
+	season_ruler_panel.visible = false
+	layer.add_child(season_ruler_panel)
+	season_ruler_panel.closed.connect(_on_overlay_closed)
+	season_ruler_panel.choose_requested.connect(_on_season_ruler_choose)
+	season_ruler_panel.prefs_requested.connect(_on_ruler_prefs)
 	new_season_panel = NewSeasonPanel.new()
 	new_season_panel.visible = false
 	layer.add_child(new_season_panel)
+	new_season_panel.ruler_picked.connect(_on_new_season_ruler)
 	info_popup = InfoPopup.new()
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
@@ -704,6 +715,10 @@ func _ready() -> void:
 	net.castle_reset_done.connect(_on_castle_reset_done)
 	net.season_reset.connect(_on_season_reset)
 	net.season_loaded.connect(_on_season_loaded)
+	net.rulers_loaded.connect(_on_rulers_loaded)
+	net.ruler_chosen.connect(_on_ruler_chosen)
+	net.ruler_prefs_saved.connect(season_ruler_panel.prefs_done)
+	net.ruler_locked.connect(_on_ruler_locked)
 	net.bug_report_sent.connect(settings_panel.show_bug_result)
 	add_child(net)
 	_add_rewarded()
@@ -849,8 +864,109 @@ func _on_season_loaded(state: SeasonState, ok: bool) -> void:
 	if ok:
 		news_panel.set_season(state)
 		new_season_panel.set_state(state)
+		net.load_rulers()  # władcy odświeżają się razem z sezonem (#871)
 	elif net.season == null:
 		news_panel.set_season(null, SeasonText.FAILED)
+
+
+# --- Władcy sezonowi (#871, ADR 0112) ----------------------------------------------------------------
+
+## Stan władców z serwera: ekran „Nowy sezon”, przycisk w poczcie i w panelu władcy. Władca w profilu idzie za
+## wyborem na serwerze (np. po reinstalacji), żeby zapis zamku nie trafiał na `ruler_locked`.
+func _on_rulers_loaded(state: RulerNet.State, ok: bool) -> void:
+	if not ok:
+		return
+	new_season_panel.set_rulers(state)
+	mail_panel.draft_open = state.draft_open(state.server_now(Time.get_ticks_msec()))
+	mail_panel.queue_redraw()
+	if ruler_panel.visible:
+		ruler_panel.action_label = _ruler_action(state)
+		ruler_panel.queue_redraw()
+	if identity == null or new_season_panel.visible:
+		return
+	var want := identity.ruler
+	if not state.chosen.is_empty():
+		want = state.chosen
+	elif state.season > 0 and Rulers.is_seasonal(identity.ruler):
+		want = Rulers.DEFAULT
+	if want != identity.ruler:
+		_set_ruler(want, true)
+
+
+## Napis przycisku władców w panelu władcy: draft ma pierwszeństwo przed wyborem; pusty bez żadnego.
+func _ruler_action(state: RulerNet.State) -> String:
+	if state == null:
+		return ""
+	if state.draft_open(state.server_now(Time.get_ticks_msec())):
+		return RulerPanel.DRAFT_ACTION
+	return RulerPanel.CHOOSE_ACTION if state.can_choose() else ""
+
+
+func _on_ruler_action() -> void:
+	if ruler_panel.action_label == RulerPanel.DRAFT_ACTION:
+		_open_ruler_draft()
+		return
+	hud.overlay = true
+	season_ruler_panel.get_parent().move_child(season_ruler_panel, -1)
+	season_ruler_panel.open_choose(net.rulers)
+
+
+func _open_ruler_draft() -> void:
+	hud.overlay = true
+	season_ruler_panel.get_parent().move_child(season_ruler_panel, -1)
+	season_ruler_panel.open_draft(net.rulers, Time.get_ticks_msec())
+
+
+func _on_season_ruler_choose(ruler: String) -> void:
+	if not net.choose_ruler(ruler):
+		season_ruler_panel.choose_done(SupabaseClient.NETWORK_ERROR)
+
+
+func _on_ruler_prefs(order: Array[String]) -> void:
+	if not net.save_ruler_prefs(order):
+		season_ruler_panel.prefs_done(SupabaseClient.NETWORK_ERROR)
+
+
+## Wybór na ekranie „Nowy sezon”. Bez sieci sezon zaczyna się bez wyboru, a władcę gracz wybierze potem w panelu władcy.
+func _on_new_season_ruler(ruler: String) -> void:
+	if not net.choose_ruler(ruler):
+		new_season_panel.finish()
+
+
+## Odpowiedź na wybór władcy. Na ekranie „Nowy sezon” władcę wpisuje do profilu dopiero start sezonu (stary zamek
+## nie idzie już na serwer); z panelu władcy władca trafia od razu do profilu i zamku.
+func _on_ruler_chosen(ruler: String, error: String) -> void:
+	if new_season_panel.visible:
+		new_season_panel.choose_done(error)
+		return
+	if error.is_empty():
+		_set_ruler(ruler, true)
+	elif error == "ruler_chosen":
+		net.load_rulers()
+	season_ruler_panel.choose_done(error)
+
+
+## Serwer odrzucił władcę w zamku: władca z wyboru na serwerze, a gdy to ten sam, Kasztelan (zawsze przechodzi).
+func _on_ruler_locked() -> void:
+	var fix := net.rulers.locked_fix() if net.rulers != null else Rulers.DEFAULT
+	if identity == null:
+		return
+	_set_ruler(fix if fix != identity.ruler else Rulers.DEFAULT, true)
+	net.load_rulers()
+
+
+## Władca w profilu i w HUD-zie; z `save` zamek idzie od razu na serwer z nowym władcą.
+func _set_ruler(id: String, save: bool) -> void:
+	if identity == null:
+		return
+	identity.ruler = id
+	var err := PlayerProfile.write_identity(PlayerProfile.PATH, identity)
+	if err != OK:
+		push_warning("Nie udało się zapisać władcy w profilu: %s" % error_string(err))
+	hud.ruler_id = id
+	hud.queue_redraw()
+	if save:
+		_save()
 
 
 ## Gracz otworzył Wieści: obejrzane do `latest_id`, herold znika. Zapis to jedna liczba w NewsBoard.PATH.
@@ -3686,12 +3802,16 @@ func _on_castle_reset_done(error: String) -> void:
 func _on_season_reset(season: int, first_seed: int) -> void:
 	new_season_panel.get_parent().move_child(new_season_panel, -1)  # nad panelami
 	new_season_panel.open(season, net.season)
+	new_season_panel.set_rulers(net.rulers)
 	new_season_panel.accepted.connect(_on_season_accepted.bind(season, first_seed), CONNECT_ONE_SHOT)
 	net.load_season()  # wynik poprzedniego sezonu i uprawnienia nowego
+	net.load_rulers()  # odblokowani władcy i wynik draftu (#871)
 
 
 func _on_season_accepted(season: int, first_seed: int) -> void:
 	_restoring = true  # stary zamek nie zapisuje się już ani nie idzie na serwer
+	# nowy zamek idzie z władcą wybranym na serwerze, a bez wyboru z Kasztelanem (#871, `ruler_locked`)
+	_set_ruler(net.rulers.locked_fix() if net.rulers != null else Rulers.DEFAULT, false)
 	var err := PlayerProfile.write_seed(PlayerProfile.PATH, first_seed)
 	if err != OK:
 		push_warning("Nie udało się zapisać seeda sezonu: %s" % error_string(err))
@@ -4041,8 +4161,11 @@ func _on_portrait_pressed() -> void:
 	ruler_panel.mail_news = hud.mail_news
 	var season: SeasonState = net.season if net != null else null
 	var league := season.badge_league(season.server_now(Time.get_ticks_msec())) if season != null else -1
+	ruler_panel.action_label = _ruler_action(net.rulers if net != null else null)
 	ruler_panel.open(identity.ruler, "Gracz: %s · Zamek: %s" % [identity.player_name, identity.castle_name],
 			research, grid.age(), league, SeasonText.league_line(season) if league >= 0 else "")
+	if net != null:
+		net.load_rulers()
 	hud.message = "Złoto: %d" % economy.amounts[EconomyConfig.Res.GOLD]
 
 
@@ -4052,6 +4175,8 @@ func _on_mail_pressed() -> void:
 	_tick()
 	hud.overlay = true
 	mail_panel.open(economy)
+	var rulers: RulerNet.State = net.rulers if net != null else null
+	mail_panel.draft_open = rulers != null and rulers.draft_open(rulers.server_now(Time.get_ticks_msec()))
 	hud.message = "Poczta od twórców"
 	if net == null or not net.is_online():
 		mail_panel.show_offline()
