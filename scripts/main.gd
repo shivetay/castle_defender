@@ -825,6 +825,8 @@ func _process(_delta: float) -> void:
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
 	ambient.states = battle_states if own_battle else _ruin_states
+	# pochodnie (#850) tylko na własnym zamku: plan ataku i powtórka rysują zamek celu
+	ambient.torches_shown = not planner.visible
 	# gwar zamku (#476) tylko na własnym zamku, bez bitwy, nakładek, ekranu tytułowego i tła
 	sound.in_castle = battle_view == null and not hud.overlay and not _in_background \
 		and not is_instance_valid(_title_layer)

@@ -21,7 +21,7 @@ Zamek z góry pod kątem 3/4 (top-down z widoczną przednią ścianą murów). T
 4. Budynki: `draw_building(typ, poziom, stan)` z prymitywów (ściana, dach, okna co 3 px, belki, flaga). Pod budynkami wytwórców (także epok III–IV), stajni, studni, kamieniołomu i młyna leży podwórze z ubitej ziemi, osobną warstwą pod cieniem ([[ADR/0067-czytelne-budynki-z-gory-i-mroczna-paleta|ADR 0067]]).
 5. Jednostki: ludziki 3×5 px, kolor tułowia = frakcja, 2 klatki chodu.
 6. Efekty: dym, strzały (linia 1 px), kule z cieniem, pył, ogień z cząsteczek.
-7. Atmosfera: pora dnia (tint), deszcz, śnieg, mgła o świcie.
+7. Atmosfera: pora dnia (tint), deszcz, śnieg, mgła o świcie. Nocą (#850) pochodnie: słaba łuna w schodkach pikseli przy drzwiach budynków, co 4. kratkę muru od strony Dworu i jedno światło na wieży, bramie i strażnicy; osobna warstwa nad nocnym tintem, pełna siła nocą, połowa o zmierzchu i świcie, tylko na własnym zamku (`TorchLights`).
 
 ## Proceduralny wygląd bez assetów
 - Paleta 12–16 kolorów na epokę: I brązy i zieleń, III szarości wapienia i ciemnoczerwona dachówka (`AGE_III`: trawa, ziemia i cień jak w I–II, wapienna rampa 4 odcienie, dachówka 3, ciemnoczerwony akcent na chorągiewkach; [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), IV chłodny szary kamień i łupek (`AGE_IV`: trawa, ziemia i cień jak w I–III, szary kamień 4 odcienie, łupek 3, ceglany akcent; [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]), VI ceglana czerwień i piaskowiec.
