@@ -33,9 +33,9 @@ var _eaves: Dictionary[Vector3i, ImageTexture] = {}
 ## (poziom 16: układ III.5 w chłodnym kamieniu pod łupkiem, #667).
 static func art_level(level: int, kind: int = -1) -> int:
 	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
-	# Trofeum sezonu (#822): poziom rysunku to liga + 1, bez epok
+	# Trofeum sezonu (#822): poziom rysunku niesie ligę i miejsce zwycięzcy (BuildingArt.trophy_level), bez epok
 	if kind == BuildingTypes.Kind.TROPHY:
-		return clampi(lv, 0, Palette.LEAGUES.size())
+		return clampi(level, 0, BuildingArt.TROPHY_MAX_LEVEL)
 	if AgeIvBuildingArt.draws(kind, lv) or AgeIvBuildingArt.draws_wall(kind, lv):
 		return lv
 	# epoka IV (#667, ADR 0071): jeden rysunek na całą epokę, układ III.5 w materiałach epoki IV (Dwór ma własny)

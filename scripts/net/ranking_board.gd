@@ -8,9 +8,10 @@ extends RefCounted
 ## w onboardingu (TargetSearch.safe_name), liczby są przycinane, a nieznany władca daje domyślny portret.
 
 const PATH := "/functions/v1/ranking"
-enum Kind { ATTACK, DEFENSE, PVE }
+## HALL to Sala chwały (#877): ta sama Edge Function, ale odpowiedź czyta HallOfFame.
+enum Kind { ATTACK, DEFENSE, PVE, HALL }
 ## Rodzaj rankingu w żądaniu i odpowiedzi, w kolejności Kind.
-const KIND_KEYS: Array[String] = ["attack", "defense", "pve"]
+const KIND_KEYS: Array[String] = ["attack", "defense", "pve", HallOfFame.KIND_KEY]
 ## Tyle najlepszych pokazuje tabela (RANKING_TOP w migracji), plus własny wiersz.
 const TOP := 20
 const MAX_ROWS := TOP + 1

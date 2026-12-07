@@ -8,27 +8,33 @@ extends Node2D
 ## miejsca 1–3 w kolorach medali, strzałki przewijania przy liście i Wróć jako strzała. Punkty liczy serwer
 ## (RankingBoard), panel tylko je pokazuje. Lista przewija się przeciąganiem o całe wiersze.
 ## Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
+## Czwarta zakładka, Chwała (#877, ADR 0100, 0114), to Sala chwały: top 4 każdego rozliczonego sezonu od najnowszego,
+## w krótszych wierszach (miejsce, odznaka ligi z sezonu, nick), nad nimi linia „O co gramy” z nagrodą główną
+## otwartego sezonu. Salę daje ta sama Edge Function (HallOfFame), dla wszystkich epok naraz.
 @warning_ignore_start("integer_division")
 
-## Gracz przełączył widok: main prosi serwer o tabelę tego rodzaju (RankingBoard.Kind).
+## Gracz przełączył widok: main prosi serwer o tabelę tego rodzaju (RankingBoard.Kind, także Salę chwały).
 signal kind_changed(kind: int)
 ## Nowy komunikat do dolnego paska HUD-u (miejsce gracza, wczytywanie, błąd).
 signal message_changed(text: String)
 signal closed
 
-enum Target { NONE = -1, ATTACK, DEFENSE, PVE, CLOSE, UP, DOWN }
+enum Target { NONE = -1, ATTACK, DEFENSE, PVE, HALL, CLOSE, UP, DOWN }
 enum Load { OFFLINE, LOADING, DONE, FAILED }
 
 ## Tytuł według RankingBoard.Kind.
-const TITLES: Array[String] = ["Ranking PvP", "Ranking PvP", "Ranking PvE"]
+const TITLES: Array[String] = ["Ranking PvP", "Ranking PvP", "Ranking PvE", "Sala chwały"]
 const LOAD_TEXTS: Array[String] = ["Bez sieci", "Wczytuję...", "", "Brak odpowiedzi"]
 const OFFLINE_MESSAGE := "Ranking wymaga połączenia z serwerem"
 const LOADING_MESSAGE := "Wczytuję ranking"
 const FAILED_MESSAGE := "Serwer nie odpowiada, spróbuj później"
 const EMPTY_TEXTS: Array[String] = ["Nikt w tej epoce nie atakował graczy",
-	"Nikt w tej epoce nie bronił się przed graczem", "Nikt w tej epoce nie zdobył zamku-bota"]
+	"Nikt w tej epoce nie bronił się przed graczem", "Nikt w tej epoce nie zdobył zamku-bota",
+	"Sala chwały jest pusta"]
+## Druga linia pustej Sali chwały.
+const HALL_EMPTY_HINT := "Top 4 sezonu trafia tu 48 h po jego końcu"
 ## Przyciski widoków w kolejności RankingBoard.Kind (i Target).
-const TAB_LABELS: Array[String] = ["Atak", "Obrona", "PvE"]
+const TAB_LABELS: Array[String] = ["Atak", "Obrona", "PvE", "Chwała"]
 const CLOSE_LABEL := "Wróć"
 ## Górna krawędź panelu: zakładki stoją na niej, wstęga z tytułem wystaje nad nią.
 const PANEL_TOP := Hud.BAR_H + 15
@@ -45,11 +51,15 @@ const PLACE_W := 26
 ## Tarcza herbowa za portretem (#673, jak w widoku władcy).
 const CREST_SIZE := Vector2(PortraitArt.SIZE + 2, 24)
 ## Strzałki przewijania 12×12 w kolumnie przy prawej ramce, między nimi pasek przewijania.
+## Wiersz Sali chwały: linia tekstu z odznaką ligi (8 px) i 2 px odstępu.
+const HALL_ROW_H := 10
 const ARROW := 12
 const SCROLLBAR_W := 2
 
 var kind: int = RankingBoard.Kind.ATTACK
 var rows: Array[RankingBoard.Row] = []
+## Sala chwały (widok HALL).
+var hall := HallOfFame.Board.new()
 var load: int = Load.OFFLINE
 var age := 0
 ## Pierwszy widoczny wiersz.
@@ -61,12 +71,15 @@ var _pressed: int = Target.NONE
 var _drag := 0.0
 ## Tabele trzech widoków (Atak, Obrona, PvE) z tego otwarcia: przełączenie widoku nie czeka drugi raz na serwer.
 var _cache: Dictionary[int, Array] = {}
+## Sala chwały z tego otwarcia; null, gdy jeszcze nie przyszła.
+var _hall_cache: HallOfFame.Board
 
 
 ## Otwiera ranking `kind` dla epoki `player_age`; `online`: main poprosi serwer (kind_changed).
 func open(player_age: int, online: bool, start_kind: int = RankingBoard.Kind.ATTACK) -> void:
 	age = player_age
 	_cache.clear()
+	_hall_cache = null
 	visible = true
 	_pressed = Target.NONE
 	_show(start_kind, online)
@@ -85,6 +98,19 @@ func set_rows(for_kind: int, new_rows: Array[RankingBoard.Row], ok: bool) -> voi
 	queue_redraw()
 
 
+## Odpowiedź serwera z Salą chwały (#877); gdy gracz jest w innym widoku, trafia tylko do pamięci.
+func set_hall(board: HallOfFame.Board, ok: bool) -> void:
+	if ok:
+		_hall_cache = board
+	if kind != RankingBoard.Kind.HALL or load != Load.LOADING:
+		return
+	load = Load.DONE if ok else Load.FAILED
+	hall = board if ok else HallOfFame.Board.new()
+	scroll = 0
+	message_changed.emit(message())
+	queue_redraw()
+
+
 func close() -> void:
 	visible = false
 	closed.emit()
@@ -98,7 +124,7 @@ func status_text() -> String:
 func message() -> String:
 	match load:
 		Load.DONE:
-			return RankingBoard.summary(rows, kind)
+			return HallOfFame.summary(hall) if kind == RankingBoard.Kind.HALL else RankingBoard.summary(rows, kind)
 		Load.LOADING:
 			return LOADING_MESSAGE
 		Load.FAILED:
@@ -110,7 +136,10 @@ func _show(new_kind: int, online: bool) -> void:
 	kind = new_kind
 	scroll = 0
 	_drag = 0.0
-	if _cache.has(kind):
+	if kind == RankingBoard.Kind.HALL and _hall_cache != null:
+		hall = _hall_cache
+		load = Load.DONE
+	elif _cache.has(kind):
 		# nowa lista: `rows` bywa tą samą tablicą co tabela innego widoku w pamięci
 		var cached: Array[RankingBoard.Row] = []
 		cached.assign(_cache[kind])
@@ -119,6 +148,7 @@ func _show(new_kind: int, online: bool) -> void:
 		scroll = start_scroll(rows, visible_rows(_view()))
 	else:
 		rows = [] as Array[RankingBoard.Row]
+		hall = HallOfFame.Board.new()
 		load = Load.LOADING if online else Load.OFFLINE
 		if online:
 			kind_changed.emit(kind)
@@ -144,6 +174,8 @@ func _process(_delta: float) -> void:
 # --- Układ (bez stanu, testy) ------------------------------------------------------------------
 
 static func title_text(player_age: int, for_kind: int = RankingBoard.Kind.ATTACK) -> String:
+	if for_kind == RankingBoard.Kind.HALL:
+		return TITLES[for_kind]  # Sala chwały jest wspólna dla wszystkich epok
 	return "%s: %s" % [TITLES[clampi(for_kind, 0, TITLES.size() - 1)], TargetSearch.age_label(player_age)]
 
 
@@ -160,6 +192,22 @@ static func list_bottom(view: Vector2) -> float:
 ## Ile całych wierszy mieści się w panelu pod wstęgą.
 static func visible_rows(view: Vector2) -> int:
 	return maxi(1, int((list_bottom(view) - LIST_Y + 1) / ROW_H))
+
+
+## Pierwszy wiersz Sali chwały: pod linią „O co gramy”, gdy jest.
+static func hall_top(has_reward: bool) -> float:
+	return LIST_Y + (HALL_ROW_H if has_reward else 0)
+
+
+## Ile wierszy Sali chwały mieści się w panelu.
+static func hall_visible_rows(view: Vector2, has_reward: bool) -> int:
+	return maxi(1, int((list_bottom(view) - hall_top(has_reward) + 1) / HALL_ROW_H))
+
+
+## Wiersz `i` Sali chwały, tej samej szerokości co wiersz rankingu.
+static func hall_row_rect(i: int, left: float, right: float, has_reward: bool) -> Rect2:
+	var r := row_rect(0, left, right)
+	return Rect2(r.position.x, hall_top(has_reward) + i * HALL_ROW_H, r.size.x, HALL_ROW_H - 1)
 
 
 static func max_scroll(count: int, shown: int) -> int:
@@ -221,7 +269,7 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 static func target_at(p: Vector2, view: Vector2, left: float, right: float) -> int:
 	for k in TAB_LABELS.size():
 		if tab_rect(k, right).has_point(p):
-			return k  # Target.ATTACK, DEFENSE i PVE mają numery RankingBoard.Kind
+			return k  # Target.ATTACK, DEFENSE, PVE i HALL mają numery RankingBoard.Kind
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
 	if up_rect(right).has_point(p):
@@ -255,23 +303,53 @@ static func badge_pos(r: Rect2, row: RankingBoard.Row) -> Vector2:
 	return r.position + Vector2(points_x - badge_w(), 8)
 
 
-## Nowe przewinięcie po przeciągnięciu o `dy` px (w górę przewija w dół listy), o całe wiersze;
+## Linie wiersza Sali chwały [pozycja względem wiersza, tekst, kolor]: nagłówek „Sezon N” albo miejsce i nick
+## (po odznace ligi), przycięty do szerokości `w`. Puste miejsce i usunięte konto są przygaszone.
+static func hall_lines(l: HallOfFame.Line, w: int) -> Array:
+	if l.place == 0:
+		return [[Vector2(2, 1), "Sezon %d" % l.season, Palette.THATCH[2]]]
+	var text_x := PLACE_W + badge_w()
+	var col := Palette.WOOD[3] if l.empty or l.deleted else Palette.INK
+	return [
+		[Vector2(PLACE_W - 2 - PixelFont.text_width("%d." % l.place), 1), "%d." % l.place, place_color(l.place)],
+		[Vector2(text_x, 1), TargetPicker.fit(l.player_name, w - text_x - 2), col],
+	]
+
+
+## Odznaka ligi w wierszu Sali chwały: między miejscem a nickiem.
+static func hall_badge_pos(r: Rect2) -> Vector2:
+	return r.position + Vector2(PLACE_W, 1)
+
+
+## Nowe przewinięcie po przeciągnięciu o `dy` px (w górę przewija w dół listy), o całe wiersze wysokości `row_h`;
 ## zwraca [przewinięcie, reszta przeciągnięcia].
-static func drag_scroll(current: int, acc: float, dy: float, count: int, shown: int) -> Array:
+static func drag_scroll(current: int, acc: float, dy: float, count: int, shown: int, row_h: int = ROW_H) -> Array:
 	var total := acc + dy
-	var steps := int(total / ROW_H)  # w stronę zera, więc reszta ma ten sam znak co przeciągnięcie
+	var steps := int(total / row_h)  # w stronę zera, więc reszta ma ten sam znak co przeciągnięcie
 	var next := clampi(current - steps, 0, max_scroll(count, shown))
-	return [next, total - steps * ROW_H]
+	return [next, total - steps * row_h]
+
+
+## Liczba wierszy bieżącego widoku.
+func _count() -> int:
+	return hall.lines.size() if kind == RankingBoard.Kind.HALL else rows.size()
+
+
+## Ile wierszy bieżącego widoku mieści się w panelu.
+func _shown(view: Vector2) -> int:
+	if kind == RankingBoard.Kind.HALL:
+		return hall_visible_rows(view, not hall.top_reward_text.is_empty())
+	return visible_rows(view)
 
 
 func _activate(t: int) -> void:
 	match t:
-		Target.ATTACK, Target.DEFENSE, Target.PVE:
+		Target.ATTACK, Target.DEFENSE, Target.PVE, Target.HALL:
 			if t != kind:
 				_show(t, load != Load.OFFLINE)
 		Target.UP, Target.DOWN:
-			var shown := visible_rows(_view())
-			scroll = clampi(scroll + (1 if t == Target.DOWN else -1), 0, max_scroll(rows.size(), shown))
+			var shown := _shown(_view())
+			scroll = clampi(scroll + (1 if t == Target.DOWN else -1), 0, max_scroll(_count(), shown))
 		Target.CLOSE:
 			close()
 	queue_redraw()
@@ -286,7 +364,8 @@ func _input(event: InputEvent) -> void:
 	var drag := event as InputEventScreenDrag
 	if drag != null:
 		get_viewport().set_input_as_handled()
-		var res := drag_scroll(scroll, _drag, drag.relative.y, rows.size(), visible_rows(view))
+		var row_h := HALL_ROW_H if kind == RankingBoard.Kind.HALL else ROW_H
+		var res := drag_scroll(scroll, _drag, drag.relative.y, _count(), _shown(view), row_h)
 		_drag = res[1] as float
 		if res[0] as int != scroll:
 			scroll = res[0] as int
@@ -323,14 +402,25 @@ func _draw() -> void:
 	for k in TAB_LABELS.size():
 		PixelUi.tab(self, tab_rect(k, content_right), TAB_LABELS[k], ta, k == kind, _pressed == k)
 	PixelUi.ribbon(self, box, title_text(age, kind), ta)
-	var shown := visible_rows(view)
+	var shown := _shown(view)
 	var list := Rect2(box.position.x, LIST_Y, box.size.x, list_bottom(view) - LIST_Y)
-	if load == Load.DONE and rows.is_empty():
-		PixelFont.draw_centered(self, list, EMPTY_TEXTS[kind], Palette.WOOD[3])
+	if load == Load.DONE and _count() == 0:
+		if kind == RankingBoard.Kind.HALL:
+			_draw_hall_reward()
+			PixelFont.draw_centered(self, list.grow_individual(0, 0, 0, -PixelFont.LINE), EMPTY_TEXTS[kind], Palette.WOOD[3])
+			PixelFont.draw_centered(self, list.grow_individual(0, -PixelFont.LINE, 0, 0), HALL_EMPTY_HINT, Palette.WOOD[3])
+		else:
+			PixelFont.draw_centered(self, list, EMPTY_TEXTS[kind], Palette.WOOD[3])
 	elif load != Load.DONE:
 		PixelFont.draw_centered(self, list, status_text(), Palette.WOOD[3])
-	for i in mini(shown, rows.size() - scroll):
-		_draw_row(row_rect(i, content_left, content_right), rows[scroll + i])
+	elif kind == RankingBoard.Kind.HALL:
+		_draw_hall_reward()
+		var has_reward := not hall.top_reward_text.is_empty()
+		for i in mini(shown, hall.lines.size() - scroll):
+			_draw_hall_row(hall_row_rect(i, content_left, content_right, has_reward), hall.lines[scroll + i])
+	else:
+		for i in mini(shown, rows.size() - scroll):
+			_draw_row(row_rect(i, content_left, content_right), rows[scroll + i])
 	_draw_scroll(view, shown)
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, ta,
 			_pressed == Target.CLOSE, false)
@@ -353,9 +443,35 @@ func _draw_row(r: Rect2, row: RankingBoard.Row) -> void:
 	PixelIcons.draw_league_badge(self, badge_pos(r, row), row.league)
 
 
+## Linia „O co gramy” nad Salą chwały (nagroda główna otwartego sezonu).
+func _draw_hall_reward() -> void:
+	if hall.top_reward_text.is_empty():
+		return
+	var r := hall_row_rect(0, content_left, content_right, false)
+	PixelFont.draw_text(self, r.position + Vector2(2, 1), TargetPicker.fit(hall.top_reward_text, int(r.size.x) - 4),
+			Palette.THATCH[2])
+
+
+## Wiersz Sali chwały: nagłówek sezonu z kreską pod spodem albo miejsce; własny wpis w kolorze proporców epoki.
+func _draw_hall_row(r: Rect2, l: HallOfFame.Line) -> void:
+	var ta := PixelUi.theme_age
+	if l.place == 0:
+		draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), PixelUi.frame_ramp(ta)[0])
+	elif l.is_me:
+		draw_rect(r, Palette.FLAG_ACCENTS[clampi(ta, 0, Palette.FLAG_ACCENTS.size() - 1)])
+	for line: Array in hall_lines(l, int(r.size.x)):
+		var col := line[2] as Color
+		if l.is_me:
+			col = Palette.INK
+		PixelFont.draw_text(self, r.position + (line[0] as Vector2), line[1] as String, col)
+	if l.league >= 0:
+		PixelIcons.draw_league_badge(self, hall_badge_pos(r), l.league)
+
+
 ## Strzałki przewijania i pasek między nimi, gdy wiersze się nie mieszczą.
 func _draw_scroll(view: Vector2, shown: int) -> void:
-	if rows.size() <= shown:
+	var count := _count()
+	if count <= shown:
 		return
 	var ta := PixelUi.theme_age
 	var up := up_rect(content_right)
@@ -366,6 +482,6 @@ func _draw_scroll(view: Vector2, shown: int) -> void:
 	var top := up.end.y + 2
 	var h := down.position.y - 2 - top
 	draw_rect(Rect2(x, top, SCROLLBAR_W, h), PixelUi.frame_ramp(ta)[0])
-	var thumb := maxi(4, int(h) * shown / rows.size())
-	var y := top + (h - thumb) * scroll / max_scroll(rows.size(), shown)
+	var thumb := maxi(4, int(h) * shown / count)
+	var y := top + (h - thumb) * scroll / max_scroll(count, shown)
 	draw_rect(Rect2(x, y, SCROLLBAR_W, thumb), Palette.THATCH[2])
