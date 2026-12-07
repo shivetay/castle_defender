@@ -21,7 +21,7 @@ Wersja 1.0 to pełna gra na Google Play: wszystkie 6 epok, cała zawartość z t
 | PvE | kampania z 4 lokacjami (wzgórze, wyspa, zakole rzeki, przełęcz), po 6 oblężeń na lokację, bez państw i nazw historycznych |
 | Wydarzenia | tygodniowe: jeden wspólny zamek-bot, który atakują wszyscy, z rankingiem najlepszych planów; weekendowe premie (np. 2× łup) |
 | Retencja | zadania dzienne (3 na dzień) i tygodniowe, osiągnięcia (ok. 50), nagroda za codzienne logowanie przez 7 dni |
-| Kosmetyka | sztandary, kolory dachów i murów, wzory tarcz; zdobywane w lidze, osiągnięciach i wydarzeniach (nie kupowane, zgodnie z modelem wydania) |
+| Kosmetyka | sztandary, kolory dachów i murów, wzory tarcz; zdobywane w lidze, osiągnięciach i wydarzeniach, a część także do kupienia za pieniądze ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]) |
 | Onboarding | samouczek pierwszych 10 minut (budowa, obrona, pierwszy atak na bota), krótkie podpowiedzi przy wejściu do każdej epoki |
 | Balans | statystyki jednostek, koszty i czasy w tabelach Supabase, zmieniane bez aktualizacji aplikacji; telemetria wyników bitew (procent wygranych na jednostkę i manewr) |
 | Bezpieczeństwo | weryfikacja każdej bitwy PvP przez Godot headless, limity tempa żądań, zgłaszanie podejrzanych wyników |
