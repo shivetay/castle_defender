@@ -52,7 +52,7 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Każdy z top 4 (co najmniej w Złotej) dostaje co sezon wpis w Sali chwały i trofeum zwycięzcy z numerem miejsca ([[ADR/0100-nagroda-top-4-sala-chwaly|ADR 0100]]).
 - Nagroda główna zmienia się według planu na 3 sezony: Sezon 2 unikalni generałowie (draft), Sezon 3 nowi władcy, Sezon 4 skórka Dworu. Gracz z kompletem wariantów odpada z draftu. Nagrody top 4 wychodzą 48 h po zamknięciu sezonu, po przeglądzie admina.
 - Sala chwały i trofeum zwycięzcy powstają po 48 h, razem z draftem, już po przeglądzie. Admin w tym czasie wyklucza gracza z top 4 (i może to cofnąć): miejsca przesuwają się w górę, a kolejny gracz od Złotej wchodzi do draftu. Usunięte konto zostaje w Sali jako „Gracz usunięty”. Rodzaj nagrody głównej to klucz `top_reward` w ustawieniach sezonu, pokazywany w grze na podium pod skrzynią „Nagrody top 4” w zakładce Chwała ([[ADR/0114-sala-chwaly-wykluczenie-trofeum-zwyciezcy|ADR 0114]]).
-- Unikalny generał: zasady generała ze sklepu (epoka I, własne imię, portret i perk, limit 3, od poziomu 1 w każdym sezonie), tylko dla zwycięzcy. Lista do ustalenia.
+- Unikalny generał: zasady generała ze sklepu (epoka I, własne imię, portret i perk, limit 3, od poziomu 1 w każdym sezonie, rezerwa), tylko dla zwycięzcy, nie do kupienia. Sezon 2: Mistrz łuku Maren (łucznik i oszczepnik +15% obrażeń), Ogniomistrz Nolt (ogień podpalacza +25% w budynki), Strażnik bramy Orin (brama i wieże bramne +20% wytrzymałości), Mistrz tarcz Pell (tarczownik −20% od strzał). Zdobyty zostaje na stałe (`player_generals`) i dołącza od razu po drafcie; listy „Draft generałów” i „Nowy generał” ([[ADR/0115-unikalni-generalowie-sezonu-2|ADR 0115]]).
 
 ## Poczta władcy
 
