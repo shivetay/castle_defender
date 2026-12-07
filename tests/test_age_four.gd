@@ -267,8 +267,9 @@ func test_manor_age_four_art() -> bool:
 func test_other_buildings_share_one_age_four_art() -> bool:
 	for kind in BuildingTypes.count():
 		# Dwór, budowle epoki IV (Rusznikarnia, #620, AgeIvBuildingArt) i Mur obniżony (#613) mają własny rysunek
-		# na każdym poziomie (test_lowered_wall)
-		if kind == K.MANOR or AgeIvBuildingArt.draws(kind, 16) or AgeIvBuildingArt.draws_wall(kind, 16):
+		# na każdym poziomie (test_lowered_wall); trofeum (#822, #877) ma poziomy rysunku z ligi i miejsca, bez epok
+		if kind == K.MANOR or kind == K.TROPHY or AgeIvBuildingArt.draws(kind, 16) \
+				or AgeIvBuildingArt.draws_wall(kind, 16):
 			continue
 		var iii := BuildingArt.make_image(kind, 15, BuildingTypes.State.INTACT, 0b1010)
 		var first := BuildingArt.make_image(kind, 16, BuildingTypes.State.INTACT, 0b1010)
@@ -282,11 +283,12 @@ func test_other_buildings_share_one_age_four_art() -> bool:
 	return true
 
 
-## Klucz tekstury nie myli poziomów 16–20 z kolejnym rodzajem budynku.
+## Klucz tekstury nie myli poziomów 16–20 (i poziomów rysunku trofeum do 30, #877) z kolejnym rodzajem budynku.
 func test_texture_keys_are_unique_up_to_level_20() -> bool:
 	var keys := {}
 	for kind in BuildingTypes.count():
-		for level in range(0, Ages.MAX_TOTAL_LEVEL + 1):
+		var top := BuildingArt.TROPHY_MAX_LEVEL if kind == K.TROPHY else Ages.MAX_TOTAL_LEVEL
+		for level in range(0, top + 1):
 			var key := BuildingTextures.key(kind, level, BuildingTypes.State.INTACT, 0)
 			assert_true(not keys.has(key), "klucz rodzaju %d poziomu %d jest jedyny" % [kind, level])
 			keys[key] = true
