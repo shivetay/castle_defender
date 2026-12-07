@@ -197,7 +197,9 @@ wygodą i tempem. Szczegóły są w skillach `supabase-security`, `pvp-anti-chea
   testów RLS nie jest gotowa.
 - Migracje i inne zmiany na projekcie Supabase w chmurze robisz wyłącznie za zgodą właścicielki,
   za każdym razem, z nazwą projektu. Po wgraniu uruchom doradców (`get_advisors`) i testy RLS na
-  projekcie w transakcji, która się cofa.
+  projekcie w transakcji, która się cofa. Wersja migracji w historii projektu musi być numerem z nazwy
+  pliku; po `apply_migration` z MCP poprawiasz ją od razu (skill `supabase-security`, punkt 11), bo inaczej
+  wdrożenie funkcji Edge stanie.
 - Dane graczy: zbieraj tylko to, czego gra potrzebuje, każde nowe pole opisz w PR i kasuj je razem
   z kontem. Bez danych osobowych, tokenów i całych odpowiedzi API w logach (`print`, `push_warning`).
 - Nowe usługi zewnętrzne (reklamy, push, logowanie Google) i zmiany uprawnień Androida
