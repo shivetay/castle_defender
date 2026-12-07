@@ -128,6 +128,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 | Migracja | PR | Uwagi |
 |---|---|---|
 | `20261221100000_legacy_units` | #817 (PR A) | jednostki dziedzictwa: `player_rewards.unit`, rodzaj `legacy_unit`, `private.season_legacy_unit`, nowa `grant_season_rewards`. Wgrać przed rozliczeniem Sezonu 1, inaczej Harcownika nikt nie dostanie |
+| `20261222100000_harcownik` | #817 (PR B) | Harcownik (rodzaj 38) we wszystkich tabelach jednostek; wyzwalacze `attacks_check_legacy` (najwyżej 1 oddział dziedzictwa, tylko odblokowany, `sim_version` ≥ 1200) i `castles_check_legacy` (`legacy_not_owned`). Wgrać po `20261221100000_legacy_units`, razem z wydaniem 0.12.0 i packiem weryfikacji 1200 |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
