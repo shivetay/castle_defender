@@ -11,13 +11,14 @@ extends RefCounted
 ## stoi w garnizonie, wypada; oddział, którego gracz na ekranie jeszcze nie widział (np. świeżo wyszkolona
 ## balista), dochodzi na koniec 2. fali, jeśli się mieści. Bez wyboru fale wypełniają się w kolejności zamku.
 
-enum Limit { OK, AGE, ARMY, FOOD }
+enum Limit { OK, AGE, ARMY, FOOD, LEGACY }
 
 ## Komunikaty, gdy zaznaczenie kolejnego oddziału przekroczyłoby limit (pasek HUD, font 8 px).
 const LIMIT_MESSAGES: Dictionary = {
 	Limit.AGE: "Fala pełna: limit oddziałów epoki",
 	Limit.ARMY: "Limit armii: odznacz inny oddział",
 	Limit.FOOD: "Brak żywności: odznacz inny oddział",
+	Limit.LEGACY: "Najwyżej 1 oddział dziedzictwa",
 }
 ## Zabezpieczenie zapisu: więcej id (w jednej liście) nie wczytujemy.
 const MAX_IDS := 64
@@ -40,10 +41,11 @@ static func limit_of(recruitment: Recruitment, ids: Array[int], limits: Array[in
 
 
 ## Pierwszy limit z `limits` (caps), który przekraczają fale `w` (listy id): fala ponad oddziały epoki, potem obie
-## fale razem ponad miejsca albo utrzymanie; inaczej Limit.OK.
+## fale razem ponad oddziały dziedzictwa (#817, UnitTypes.MAX_LEGACY_SQUADS), miejsca albo utrzymanie; inaczej Limit.OK.
 static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int]) -> int:
 	var units := 0
 	var upkeep := 0
+	var legacy := 0
 	for wave: Array in w:
 		if wave.size() > limits[0]:
 			return Limit.AGE
@@ -53,6 +55,9 @@ static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int]) 
 				continue
 			units += s.count
 			upkeep += s.count * UnitTypes.upkeep(s.unit)
+			legacy += 1 if UnitTypes.is_legacy(s.unit) else 0
+	if legacy > UnitTypes.MAX_LEGACY_SQUADS:
+		return Limit.LEGACY
 	if units > limits[1]:
 		return Limit.ARMY
 	if Rulers.upkeep(upkeep, recruitment.ruler) > limits[2]:

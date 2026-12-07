@@ -120,9 +120,9 @@ static func _preview(hud: Hud, view: Vector2, pressed: int) -> void:
 ## Karta budynku: tytuł i stan, opis z brakującymi surowcami na czerwono, „Wymaga: …”, rząd przycisków.
 static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 	var rects := Hud.card_rects(view, hud.card_pve, hud.card_seal, hud.card_plain,
-			hud.card_generals, hud.card_no_demolish)
+			hud.card_generals, hud.card_no_demolish, hud.card_veterans)
 	var buttons := Hud.card_buttons(hud.card_pve, hud.card_seal, hud.card_plain,
-			hud.card_generals, hud.card_no_demolish)
+			hud.card_generals, hud.card_no_demolish, hud.card_veterans)
 	var width := Hud.card_text_width(rects)
 	var lines := Hud.card_lines(hud.card_info, hud.card_needs, width)
 	var rows := Hud.card_output_rows(hud.card_output, width)
@@ -209,7 +209,8 @@ static func _output(hud: Hud, at: Vector2, rows: Array) -> void:
 static func _hint(hud: Hud, view: Vector2) -> void:
 	var hint := Hud.target_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.building, hud.is_card_open(),
 			hud.battle, hud.card_pve, hud.card_seal, hud.card_plain, hud.shows_segment(),
-			hud.shows_age_switch(), hud.skip_shown, hud.card_generals, hud.card_no_demolish, hud.shows_battle_portrait())
+			hud.shows_age_switch(), hud.skip_shown, hud.card_generals, hud.card_no_demolish, hud.shows_battle_portrait(),
+			hud.card_veterans)
 	if hud.shows_preview() and Hud.PREVIEW_TARGETS.has(hud.hint_target):
 		hint = Hud.preview_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.preview_frame)
 	if hint.has_area():

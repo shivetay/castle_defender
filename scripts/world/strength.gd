@@ -33,6 +33,11 @@ const FORT_HP_DIVISOR := 50
 const TOWER_ATTACK_WEIGHT := 3
 
 
+## Premia do siły jednostki ponad HP i atak (#817, TYMCZASOWE): Harcownik rzuca w biegu i odskakuje przed zwarciem,
+## więc jest wart więcej, niż mówią jego 60 HP (14, w garnizonie 15).
+const POWER_BONUS := {UnitTypes.Unit.HARCOWNIK: 3}
+
+
 ## Siła jednej jednostki rodzaju `unit` (UnitTypes.Unit); 0 dla nieznanego rodzaju.
 static func unit_power(unit: int, hp_percent: int = 100) -> int:
 	if unit < 0 or unit >= UnitTypes.count() or UnitTypes.attack(unit) <= 0:
@@ -40,7 +45,7 @@ static func unit_power(unit: int, hp_percent: int = 100) -> int:
 	@warning_ignore("integer_division")
 	var hp := UnitTypes.hp(unit) * hp_percent / 100
 	@warning_ignore("integer_division")
-	return (hp + ATTACK_WEIGHT * UnitTypes.attack(unit)) / UNIT_DIVISOR
+	return (hp + ATTACK_WEIGHT * UnitTypes.attack(unit)) / UNIT_DIVISOR + int(POWER_BONUS.get(unit, 0))
 
 
 ## Siła jednostki w obronie zamku: jak unit_power, ale artyleria (#105, ADR 0046) i Wóz bojowy (#627, ADR 0080)

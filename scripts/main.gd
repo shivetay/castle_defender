@@ -585,6 +585,7 @@ func _ready() -> void:
 	stats_panel.refresh_requested.connect(_refresh_stats)
 	hud.stats_pressed.connect(_on_stats_opened)
 	hud.help_pressed.connect(_on_card_help)
+	hud.veterans_pressed.connect(_on_veterans_opened)
 	settings_panel = SettingsPanel.new()
 	settings_panel.visible = false
 	layer.add_child(settings_panel)
@@ -678,6 +679,7 @@ func _ready() -> void:
 	recruit_panel.limit_pressed.connect(_on_army_limit_info)
 	net = SupabaseClient.new()
 	net.error_logger = error_logger
+	recruitment.legacy = net.legacy  # odblokowania dziedzictwa z serwera (#817), jedna instancja
 	# start bez zapisu (reinstalacja): zamek z serwera ma pierwszeństwo przed nowym (#23)
 	net.local_fresh = saved == null
 	net.state_changed.connect(_on_net_state)
@@ -707,6 +709,7 @@ func _ready() -> void:
 	net.mail_loaded.connect(_on_mail_loaded)
 	net.news_loaded.connect(_on_news_loaded)
 	net.trophies_loaded.connect(_on_trophies_loaded)
+	net.legacy_loaded.connect(_on_legacy_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
 	net.tax_claimed.connect(_on_tax_claimed)
@@ -3652,6 +3655,28 @@ func _on_army_opened() -> void:
 	queue_redraw()
 
 
+## Kwatera weteranów z karty Donżonu (#817): ekran Wojsko na zakładce epoki pierwszej odblokowanej jednostki
+## dziedzictwa, z nią zaznaczoną. Szkolenie idzie jak z Wojska (Recruitment pilnuje odblokowania i epoki).
+func _on_veterans_opened() -> void:
+	_tick()
+	_selected_id = 0
+	hud.hide_card()
+	_cursor = Rect2i()
+	hud.overlay = true
+	recruit_panel.open_unit(net.legacy.first_unit())
+	hud.message = Hud.VETERANS_LABEL
+	queue_redraw()
+
+
+## Odblokowania dziedzictwa z serwera (#817): proporzec na Donżonie i Kwatera weteranów na otwartej karcie.
+func _on_legacy_loaded(ok: bool) -> void:
+	if not ok:
+		return
+	if _selected_id != 0:
+		_refresh_card()
+	queue_redraw()
+
+
 ## „?” na karcie (#770, #803): jednostki budynku wojskowego do epoki gracza albo odbiorcy towarów wytwórcy.
 ## Karta zostaje.
 func _on_card_help() -> void:
@@ -4538,6 +4563,7 @@ func _refresh_card() -> void:
 	hud.card_pve = level >= 1 and kind == BuildingTypes.Kind.WATCHTOWER
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
 	hud.card_plain = plain_card(kind, pending)
+	hud.card_veterans = veteran_quarters_visible(kind, pending, net.legacy if net != null else null)
 	hud.card_check_disabled = seal_check.is_busy()
 	hud.card_seal_disabled = not seal_check.has_selection()
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
@@ -4626,6 +4652,12 @@ static func trophy_card_info(trophy: Vector3i) -> String:
 
 static func plain_card(kind: int, pending: bool) -> bool:
 	return kind == BuildingTypes.Kind.KEEP and not pending
+
+
+## Czy karta budynku `kind` ma przycisk Kwatery weteranów (#817, ADR 0113): karta Donżonu (plain_card) u gracza
+## z co najmniej jedną odblokowaną jednostką dziedzictwa. Bez odblokowania karta zostaje bez zmian.
+static func veteran_quarters_visible(kind: int, pending: bool, legacy: LegacyUnits) -> bool:
+	return plain_card(kind, pending) and legacy != null and not legacy.unlocked.is_empty()
 
 
 ## Linia karty Komendy umocnień (#199): odliczanie Sprawdź, wynik albo zachęta do sprawdzenia.
@@ -4839,7 +4871,8 @@ func _draw() -> void:
 	if _grid_shown:
 		draw_texture(_grid_tex, Vector2.ZERO)
 	# w bitwie stany z bitwy; poza nią ruiny po ataku PvP (#99)
-	CastleView.draw_buildings(self, grid, textures, battle_states if battle_view != null and not _on_target_map() else _ruin_states)
+	CastleView.draw_buildings(self, grid, textures, battle_states if battle_view != null and not _on_target_map() else _ruin_states,
+			{}, net.legacy.best_league() if net != null else -1)
 	if not queue.orders.is_empty():
 		_draw_progress(queue.orders[0].building_id)
 		for extra in queue.orders[0].extra_ids:

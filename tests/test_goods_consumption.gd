@@ -7,8 +7,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261130200000_goods_consumption.sql"
 ## Najnowsza wersja `private.goods_recipe_inputs` i `private.goods_balance` (#819: lina z Powroźnika).
 const RECIPES_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
-## Najnowsze towary jednostek `private.unit_goods_cost` (#819: Taran i Perriera z liną).
-const UNITS_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
+## Najnowsze towary jednostek `private.unit_goods_cost` (#817: Harcownik z oszczepami).
+const UNITS_MIGRATION := "res://supabase/migrations/20261222100000_harcownik.sql"
 
 
 ## {towar: ilość} jak w migracji: klucze rosnąco, np. {"6": 1, "8": 1}, pusty słownik to {}.

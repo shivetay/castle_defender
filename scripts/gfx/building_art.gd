@@ -318,6 +318,19 @@ const TROPHY_ROWS: Array[String] = [
 ]
 
 
+## Proporzec Kwatery weteranów na Donżonie (#817, ADR 0113): w prawym górnym rogu rysunku Donżonu (każda epoka)
+## maszt z ciemnego drewna, a od niego płachta ku środkowi w kolorze ligi `league` z cieniem (Palette.LEAGUES,
+## LEAGUE_SHADES). Proporzec epoki II stoi w lewym górnym rogu, więc się nie gryzą. Liga spoza 0..5 nic nie rysuje.
+static func draw_veteran_banner(img: Image, league: int) -> void:
+	if league < 0 or league >= Palette.LEAGUES.size():
+		return
+	var mast := img.get_width() - 3
+	PixelCanvas.rect(img, Rect2i(mast, 1, 1, 5), Palette.WOOD[0])
+	PixelCanvas.rect(img, Rect2i(mast - 4, 1, 4, 2), Palette.LEAGUES[league])
+	PixelCanvas.rect(img, Rect2i(mast - 3, 3, 3, 1), Palette.LEAGUE_SHADES[league])
+	PixelCanvas.px(img, mast - 4, 2, Palette.LEAGUE_SHADES[league])
+
+
 ## Trofeum zwycięzcy (#877, ADR 0100): ten sam kamień, ale zamiast „I” ciemna tabliczka (p, kolor obrysu) z cyfrą
 ## miejsca w kolorze ligi (c), a 1. miejsce ma złoty wierzchołek (L i M w wierszu 1 w kolorach Złotej ligi).
 const TROPHY_TOP_ROWS: Array[String] = [

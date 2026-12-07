@@ -68,8 +68,10 @@ signal tax_pressed
 signal help_pressed
 ## Statystyki z karty Dworu (#564): panel gospodarki, zbrojowni i wojska.
 signal stats_pressed
+## Kwatera weteranów z karty Donżonu (#817, ADR 0113): ekran Wojsko na jednostce dziedzictwa.
+signal veterans_pressed
 
-enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP }
+enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
 enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, RESOURCE = 50, CARD = 100 }
 
@@ -96,6 +98,9 @@ const CARD_LABELS: Array[String] = ["Ulepsz", "Rozbierz", "Zamknij"]
 ## „?” w prawym górnym rogu karty budynku wojskowego (#770): kwadrat 12×12 (minimum celu z CLAUDE.md).
 const HELP_LABEL := "?"
 const HELP_SIZE := 12
+## Kwatera weteranów (#817, ADR 0113): przycisk w rzędzie karty Donżonu, zaraz przed X, u gracza z odblokowaną
+## jednostką dziedzictwa (wysokość jak BUTTON_SIZE, szerokość z napisu); rząd zostaje wyśrodkowany.
+const VETERANS_LABEL := "Kwatera weteranów"
 ## Karta Strażnicy (#177): z niej rusza się na fale samouczka (Oblężenie) i na zamki botów (Wyprawa),
 ## a Ranking pokazuje tabelę PvP (#27). Strażnica ma jeden poziom i nie da się jej rozebrać, więc nie
 ## ma Ulepsz ani Rozbierz.
@@ -195,6 +200,8 @@ var card_pve := false
 var card_seal := false
 ## Karta donżonu (#232): sam Zamknij, bo donżonu nie można ulepszyć ani rozebrać.
 var card_plain := false
+## Przycisk Kwatery weteranów pod opisem karty Donżonu (#817): tylko z odblokowaną jednostką dziedzictwa.
+var card_veterans := false
 ## Przycisk Sprawdź niedostępny (trwa odliczanie).
 var card_check_disabled := false
 ## Przycisk Domknij niedostępny (brak wykrytych luk).
@@ -398,10 +405,12 @@ static func menu_icon(t: int) -> int:
 ## donżon: sam Zamknij (#232); Dwór: Ulepsz, Rozbierz, Generałowie, Statystyki, Zamknij (#564).
 ## `no_demolish` (#770) usuwa Rozbierz z karty budynku, którego nie da się rozebrać.
 static func card_buttons(pve: bool = false, seal: bool = false, plain: bool = false, manor: bool = false,
-		no_demolish: bool = false) -> Array[int]:
+		no_demolish: bool = false, veterans: bool = false) -> Array[int]:
 	var out := _card_buttons(pve, seal, plain, manor)
 	if no_demolish:
 		out.erase(CardButton.DEMOLISH)
+	if veterans:
+		out.insert(out.find(CardButton.CLOSE), CardButton.VETERANS)  # Kwatera weteranów (#817) zaraz przed X
 	return out
 
 
@@ -439,6 +448,8 @@ static func card_label(button: int) -> String:
 			return SEAL_LABEL
 		CardButton.STATS:
 			return STATS_LABEL
+		CardButton.VETERANS:
+			return VETERANS_LABEL
 	return CARD_LABELS[2]
 
 
@@ -455,13 +466,15 @@ static func card_icon(button: int) -> bool:
 
 ## Rozmiar przycisku karty: ikona w STATS_BUTTON_SIZE albo napis w BUTTON_SIZE.
 static func card_button_size(button: int) -> Vector2:
+	if button == CardButton.VETERANS:
+		return Vector2(PixelFont.text_width(VETERANS_LABEL) + 8, BUTTON_SIZE.y)
 	return STATS_BUTTON_SIZE if card_icon(button) else BUTTON_SIZE
 
 
 ## Przyciski karty budynku, wyśrodkowane nad paskiem komunikatu.
 static func card_rects(view: Vector2, pve: bool = false, seal: bool = false, plain: bool = false,
-		manor: bool = false, no_demolish: bool = false) -> Array[Rect2]:
-	var buttons := card_buttons(pve, seal, plain, manor, no_demolish)
+		manor: bool = false, no_demolish: bool = false, veterans: bool = false) -> Array[Rect2]:
+	var buttons := card_buttons(pve, seal, plain, manor, no_demolish, veterans)
 	var total := (buttons.size() - 1) * BUTTON_GAP
 	for b in buttons:
 		total += card_button_size(b).x
@@ -553,8 +566,8 @@ static func card_needs_lines(needs: String, width: int) -> PackedStringArray:
 ## Tło karty z `lines` liniami opisu: tytuł, opis, przyciski; co najmniej CARD_MIN_W szerokie,
 ## wyśrodkowane nad przyciskami.
 static func card_panel(view: Vector2, line_count: int, pve: bool = false, seal: bool = false,
-		plain: bool = false, manor: bool = false, no_demolish: bool = false) -> Rect2:
-	var rects := card_rects(view, pve, seal, plain, manor, no_demolish)
+		plain: bool = false, manor: bool = false, no_demolish: bool = false, veterans: bool = false) -> Rect2:
+	var rects := card_rects(view, pve, seal, plain, manor, no_demolish, veterans)
 	var span := rects[-1].end.x - rects[0].position.x + 8
 	var w := maxf(span, CARD_MIN_W)
 	var top := rects[0].position.y - 13 - PixelFont.LINE * maxi(1, line_count) - 5
@@ -563,8 +576,8 @@ static func card_panel(view: Vector2, line_count: int, pve: bool = false, seal: 
 
 ## Przycisk karty (CardButton) na miejscu `i`.
 static func card_button(i: int, pve: bool = false, seal: bool = false, plain: bool = false,
-		manor: bool = false, no_demolish: bool = false) -> int:
-	return card_buttons(pve, seal, plain, manor, no_demolish)[i]
+		manor: bool = false, no_demolish: bool = false, veterans: bool = false) -> int:
+	return card_buttons(pve, seal, plain, manor, no_demolish, veterans)[i]
 
 
 ## „?” karty (#770) w prawym górnym rogu panelu `panel`, w ramce, na wysokości statusu.
@@ -580,10 +593,10 @@ static func card_text_width(rects: Array[Rect2]) -> int:
 ## Tło otwartej karty: rozmiar z bieżącego opisu, rzędu „Daje:” i przycisków (to samo rysuje HudPainter).
 func card_panel_now(view: Vector2) -> Rect2:
 	var width := card_text_width(card_rects(view, card_pve, card_seal, card_plain,
-			card_generals, card_no_demolish))
+			card_generals, card_no_demolish, card_veterans))
 	var count := card_output_rows(card_output, width).size() + card_lines(card_info, card_needs, width).size()
 	return card_panel(view, count, card_pve, card_seal, card_plain, card_generals,
-			card_no_demolish)
+			card_no_demolish, card_veterans)
 
 
 ## Cel pod punktem `p` w danym stanie interfejsu. Przyciski karty to CARD + CardButton.
@@ -591,12 +604,12 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_b
 		in_battle: bool = false, pve_card: bool = false, seal_card: bool = false, plain_card: bool = false,
 		segment: bool = false, age_switch: bool = false, skip: bool = false, manor_card: bool = false,
 		no_demolish: bool = false,
-		general: bool = false) -> int:
+		general: bool = false, veterans: bool = false) -> int:
 	if card_open and not in_battle:
 		var i := hit(card_rects(view, pve_card, seal_card, plain_card, manor_card,
-				no_demolish), p)
+				no_demolish, veterans), p)
 		return Target.CARD + card_button(i, pve_card, seal_card, plain_card, manor_card,
-				no_demolish) if i >= 0 else Target.NONE
+				no_demolish, veterans) if i >= 0 else Target.NONE
 	if shows_settings(is_building, false, in_battle) and settings_rect(view, right).has_point(p):
 		return Target.SETTINGS
 	var targets := column_targets(is_building, in_battle, segment, age_switch, skip)
@@ -901,7 +914,7 @@ func _target_at(p: Vector2) -> int:
 		return Target.CARD + CardButton.HELP
 	return target_at(p, view, content_left, content_right, building, is_card_open(), battle, card_pve,
 			card_seal, card_plain, shows_segment(), shows_age_switch(), skip_shown, card_generals,
-			card_no_demolish, shows_battle_portrait())
+			card_no_demolish, shows_battle_portrait(), card_veterans)
 
 
 ## Prostokąt przycisku `t` (kolumna w danym trybie, Ustawienia w prawym dolnym rogu albo karta,
@@ -910,16 +923,16 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, is_bui
 		in_battle: bool = false, pve_card: bool = false, seal_card: bool = false, plain_card: bool = false,
 		segment: bool = false, age_switch: bool = false, skip: bool = false, manor_card: bool = false,
 		no_demolish: bool = false,
-		general: bool = false) -> Rect2:
+		general: bool = false, veterans: bool = false) -> Rect2:
 	if t == Target.NONE:
 		return Rect2()
 	if card_open and not in_battle:
 		if t < Target.CARD:
 			return Rect2()
-		var i := card_buttons(pve_card, seal_card, plain_card, manor_card, no_demolish) \
+		var i := card_buttons(pve_card, seal_card, plain_card, manor_card, no_demolish, veterans) \
 				.find(t - Target.CARD)
 		return card_rects(view, pve_card, seal_card, plain_card, manor_card,
-				no_demolish)[i] if i >= 0 else Rect2()
+				no_demolish, veterans)[i] if i >= 0 else Rect2()
 	if t == Target.SETTINGS:
 		return settings_rect(view, right) if shows_settings(is_building, false, in_battle) else Rect2()
 	var i := column_targets(is_building, in_battle, segment, age_switch, skip).find(t)
@@ -1032,6 +1045,8 @@ func _activate(t: int) -> void:
 				stats_pressed.emit()
 			CardButton.HELP:
 				help_pressed.emit()
+			CardButton.VETERANS:
+				veterans_pressed.emit()
 			CardButton.CHECK:
 				if not card_check_disabled:
 					check_pressed.emit()

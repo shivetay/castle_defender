@@ -55,12 +55,21 @@ static func art_level(level: int, kind: int = -1) -> int:
 const LEVEL_SLOTS := maxi(Ages.MAX_TOTAL_LEVEL, BuildingArt.TROPHY_MAX_LEVEL)
 
 ## `cells` (obrys w kratkach, BuildingArt.footprint) odróżnia budynek ze starszego zapisu w starym
-## rozmiarze od nowego (#340). Każdy bok mieści się w 0–7 kratkach.
+## rozmiarze od nowego (#340). Każdy bok mieści się w 0–7 kratkach. `banner`: liga proporca Kwatery weteranów na
+## Donżonie (#817, -1 bez proporca).
 static func key(kind: int, level: int, state: int, mask: int, vertical: bool = false, lean: int = 0,
-		cells: Vector2i = Vector2i.ZERO) -> int:
+		cells: Vector2i = Vector2i.ZERO, banner: int = -1) -> int:
 	var c := BuildingArt.footprint(kind, cells)
 	var k := ((((kind * (LEVEL_SLOTS + 1) + level) * 4 + state) * 16 + mask) * 2 + (1 if vertical else 0)) * 5 + lean
-	return (k * 8 + c.x) * 8 + c.y
+	return ((k * 8 + c.x) * 8 + c.y) * (Palette.LEAGUES.size() + 1) + banner + 1
+
+
+## Liga proporca Kwatery weteranów (#817), od której zależy rysunek: tylko cały (nieuszkodzony) Donżon po budowie
+## i liga 0..5; inaczej -1.
+static func banner_of(kind: int, level: int, state: int, banner: int) -> int:
+	if kind != BuildingTypes.Kind.KEEP or level < 1 or state != BuildingTypes.State.INTACT:
+		return -1
+	return banner if banner >= 0 and banner < Palette.LEAGUES.size() else -1
 
 
 ## Klucz cache dla wariantu po sprowadzeniu parametrów do tych, od których zależy rysunek.
@@ -75,16 +84,20 @@ static func _key_of(kind: int, level: int, state: int, mask: int, vertical: bool
 ## Tekstura budynku. Maska N/E/S/W liczy się tylko dla wału, palisady i Fosy wodnej (#446), `vertical` tylko dla bramy.
 ## `lean`: przybudówka przy murze (BuildingArt.Lean, #149), tylko dla rodzajów z BuildingArt.can_lean.
 ## `cells`: obrys budynku w kratkach (BuildGrid.cells_of, #340); zero to rozmiar rodzaju.
+## `banner`: liga proporca Kwatery weteranów na Donżonie (#817, banner_of); proporzec rysuje się na gotowym obrazie
+## i ma własny wpis w cache, więc powstaje raz na ligę.
 func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTACT, mask: int = 0,
-		vertical: bool = false, lean: int = 0, cells: Vector2i = Vector2i.ZERO) -> ImageTexture:
+		vertical: bool = false, lean: int = 0, cells: Vector2i = Vector2i.ZERO, banner: int = -1) -> ImageTexture:
 	var m := mask if BuildingTypes.has_mask(kind) else 0
 	var v := vertical and kind == BuildingTypes.Kind.GATE
 	var lv := art_level(level, kind)
 	var ln := lean if BuildingArt.can_lean(kind) and lv >= 1 else 0
-	var k := key(kind, lv, state, m, v, ln, cells)
+	var b := banner_of(kind, lv, state, banner)
+	var k := key(kind, lv, state, m, v, ln, cells, b)
 	var tex: ImageTexture = _cache.get(k)
 	if tex == null:
 		var img := BuildingArt.make_image(kind, lv, state, m, v, ln, BuildingArt.footprint(kind, cells))
+		BuildingArt.draw_veteran_banner(img, b)
 		tex = ImageTexture.create_from_image(img)
 		_cache[k] = tex
 		_used[k] = img.get_used_rect()

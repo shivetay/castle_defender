@@ -173,6 +173,19 @@ const O2_PALISADE_HP_PERCENT := 120
 const GARRISON_HP_PERCENT := 120
 ## Jeździec omija wolne cele (szybkość do tej wartości), chyba że stoją tuż obok.
 const RIDER_IGNORES_SPEED := 2
+## Harcownik (#817, ADR 0113), TYMCZASOWE: cel jak u strzelca (najbliższa wroga jednostka), rzut oszczepem z zasięgu
+## także w biegu, a gdy wrogich jednostek już nie ma, stoi w miejscu. Gdy wróg z bronią do zwarcia (zasięg poniżej
+## RANGED_MIN_RANGE) podejdzie na SKIRMISH_TRIGGER_CELLS kratki, odskakuje o SKIRMISH_JUMP_CELLS kratki od niego drogą
+## omijającą budynki, najwyżej raz na SKIRMISH_COOLDOWN_TICKS kroków symulacji (4 s); w tym czasie walczy normalnie.
+const SKIRMISHERS: Array[int] = [UnitTypes.Unit.HARCOWNIK]
+const SKIRMISH_TRIGGER_CELLS := 1
+const SKIRMISH_JUMP_CELLS := 2
+const SKIRMISH_COOLDOWN_TICKS := 4 * TICK_HZ
+## Jednostki, które nie biją budynków (#817): ani na drodze, ani jako cel manewru.
+const NO_BUILDING_UNITS: Array[int] = [UnitTypes.Unit.HARCOWNIK]
+## Pierwsza wersja symulacji z Harcownikiem (kod wersji gry, ADR 0008): wydanie 0.12.0. Starszy pack nie zna jednostki
+## 38, więc serwer odrzuca atak z Harcownikiem ze starszą wersją (`unsupported_version`, migracja `*_harcownik.sql`).
+const HARCOWNIK_SIM_VERSION := 1200
 ## Podpalacz: trafiony drewniany budynek płonie tyle sekund i traci tyle punktów na sekundę. TYMCZASOWE.
 const FIRE_S := 10
 const FIRE_DAMAGE_PER_S := 4

@@ -24,12 +24,12 @@ extends RefCounted
 ## wtedy start_any() wybiera budynek danego rodzaju z najkrótszą kolejką.
 
 enum Result { OK, NO_BUILDING, NEEDS_TECH, WRONG_AGE, QUEUE_FULL, ARMY_FULL, NO_RESOURCES, NO_GOODS,
-		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP }
+		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP, NOT_UNLOCKED }
 
 const MESSAGES: Array[String] = ["", "Brak budynku do szkolenia", "Najpierw zbadaj technologię",
 		"Wymaga późniejszej epoki", "Kolejka szkolenia pełna", "Limit armii pełny: dotknij „Wojsko … (?)”", "Brak surowców",
 		"Brak towarów", "Oddział pełny", "W oddziale jest inny rodzaj jednostek", "Tylko w epoce I",
-		"Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”"]
+		"Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”", "Jednostka dziedzictwa: zdobądź ją w sezonie"]
 
 ## Id „nowego oddziału” przy zleceniu szkolenia.
 const NEW_SQUAD := 0
@@ -71,6 +71,9 @@ var _next_squad := 1
 ## Władca sezonowy gracza (#872, Rulers.innate_id): Wojewoda skraca szkolenie i podnosi utrzymanie armii. Ustawia go
 ## main z profilu; nie trafia do zapisu.
 var ruler := ""
+## Odblokowane jednostki dziedzictwa (#817): bez wpisu Donżon ich nie szkoli. Ustawia je main z serwera; nie trafia
+## do zapisu.
+var legacy := LegacyUnits.new()
 
 
 ## Zakłada oddział z `count` wyszkolonymi jednostkami i zwraca jego id.
@@ -462,6 +465,8 @@ static func buildings_for(unit: int, grid: BuildGrid) -> Array[int]:
 
 ## Czy jednostkę można w ogóle szkolić (technologia, epoka, budynek), bez kosztu i limitów.
 func availability(unit: int, grid: BuildGrid, research: Research, age: int) -> Result:
+	if UnitTypes.is_legacy(unit) and not legacy.has(unit):
+		return Result.NOT_UNLOCKED  # jednostka dziedzictwa tylko po odblokowaniu za sezon (#817)
 	if UnitTypes.age(unit) > age:
 		return Result.WRONG_AGE
 	if UnitTypes.ERA_I_ONLY.has(unit) and age > 0:

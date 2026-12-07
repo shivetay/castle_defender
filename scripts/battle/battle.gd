@@ -149,6 +149,11 @@ var _sortie_out: Dictionary[int, bool] = {}
 ## Na machiny (#692): klucz oddziału (_squad_key) → id ściganego wroga (0: brak) i tick następnego wyboru celu.
 var _hunt_prey: Dictionary[int, int] = {}
 var _hunt_pick_at: Dictionary[int, int] = {}
+## Harcownik (#817, ADR 0113): kratka odskoku jednostki (id → kratka) i krok, od którego wolno odskoczyć znowu.
+var _jump_to: Dictionary[int, Vector2i] = {}
+var _jump_ready: Dictionary[int, int] = {}
+## Oddziały dziedzictwa obrońcy poza pierwszym (#817, UnitTypes.MAX_LEGACY_SQUADS): stoją i nie walczą.
+var _idle_legacy: Dictionary[int, bool] = {}
 ## Pułapki obrońcy (#100) w kolejności z ustawień obrony.
 var traps: Array[TrapState] = []
 ## Fosa sucha obrońcy (#35): kratka → poziom fosy. Fosa nie jest budynkiem bitwy (structures): nie
@@ -361,7 +366,12 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 	var center := grid.buildings[objective_id].get_center() if grid.buildings.has(objective_id) else Vector2i(spawn)
 	var home := Vector2i(center) + Vector2i(0, 2)
 	var anchors: Array[Vector2i] = []
+	var legacy := 0
 	for i in defenders.size():
+		if UnitTypes.is_legacy(int((defenders[i] as Array)[0])):
+			if legacy >= UnitTypes.MAX_LEGACY_SQUADS:
+				b._idle_legacy[i + 1] = true  # w obronie walczy tylko pierwszy oddział dziedzictwa (#817)
+			legacy += 1
 		var o: DefensePlan.Order = defender_orders[i] if i < defender_orders.size() else null
 		if o != null and o.task == DefensePlan.Task.GARRISON:
 			b.garrison[i + 1] = true  # garnizon Dworu (#81): przy donżonie, z premią wytrzymałości
@@ -1224,6 +1234,9 @@ func _act(f: Fighter) -> void:
 	if f.aboard != 0:
 		_ride(f)  # w Wieży oblężniczej (#458): jedzie z nią, także przy złamanym morale, aż wysiądzie
 		return
+	if f.side == Side.DEFENDER and _idle_legacy.has(f.squad):
+		f.target = 0  # drugi oddział dziedzictwa w obronie nie walczy (#817)
+		return
 	if routed(f):
 		# wycofanie (#98): bez walki na swoją kratkę wycofania, drogą omijającą żywe budynki
 		f.target = 0
@@ -1246,6 +1259,8 @@ func _act(f: Fighter) -> void:
 	if f.side == Side.DEFENDER and (BattleConfig.ARTILLERY.has(f.unit) or BattleConfig.SIEGE_TOWERS.has(f.unit)):
 		f.target = 0  # artyleria i Wieża oblężnicza w obronie nie walczą (#105, ADR 0046)
 		return
+	if BattleConfig.SKIRMISHERS.has(f.unit) and _skirmish_act(f):
+		return
 	if f.unit == UnitTypes.Unit.CARPENTER:
 		# Cieśla (#105, ADR 0046): w ataku kładka na fosie, w obronie naprawy, bez zadania w planie
 		if f.side == Side.ATTACKER and _build_bridge(f):
@@ -1264,6 +1279,129 @@ func _act(f: Fighter) -> void:
 		_wall_act(f)
 		return
 	_default_act(f)
+
+
+## Harcownik (#817, ADR 0113): odskok przed wrogiem do zwarcia (z rzutem w biegu), a w ataku cel jak u strzelca bez
+## manewru z planu (plan daje tylko chwilę startu): najbliższa wroga jednostka, rzut z zasięgu, inaczej marsz do niej
+## drogą omijającą budynki. Bez wrogich jednostek stoi w miejscu. Obrońca poza odskokiem wykonuje swoje zadanie
+## jak konnica (false).
+func _skirmish_act(f: Fighter) -> bool:
+	if _skirmish_jump(f):
+		return true
+	if f.side == Side.DEFENDER:
+		return false
+	var o := _order(f)
+	var key := _squad_key(f.side, f.squad)
+	if o != null and not _sq_started.has(key):
+		if not _start_ready(o):
+			_hold(f)  # czeka na starcie, ale oddaje wrogom w zasięgu
+			return true
+		_sq_started[key] = true
+	var enemy := _skirmish_target(f)
+	if enemy == null:
+		f.target = 0  # zostały same budynki: stoi
+		return true
+	f.target = enemy.id
+	if _in_range(f, enemy.x, enemy.y, range_of(f)):
+		_strike_unit(f, enemy)
+		return true
+	_walk(f, enemy.cell(), enemy.x, enemy.y, false, _retreat_astar)
+	return true
+
+
+## Najbliższa żywa wroga jednostka bez limitu wzroku (poza jadącymi w Wieży oblężniczej); przy remisie niższe id.
+func _skirmish_target(f: Fighter) -> Fighter:
+	var best: Fighter = null
+	var best_d := 0
+	for o in fighters:
+		if o.side == f.side or not o.alive() or o.aboard != 0:
+			continue
+		var d := _dist2(f.x, f.y, o.x, o.y)
+		if best == null or d < best_d:
+			best = o
+			best_d = d
+	return best
+
+
+## Odskok Harcownika (#817): trwa, aż jednostka dojdzie na kratkę odskoku albo minie odnowienie, a w biegu rzuca
+## w wroga w zasięgu. Nowy odskok zaczyna się, gdy wróg do zwarcia stoi najwyżej SKIRMISH_TRIGGER_CELLS kratki obok,
+## odnowienie minęło i jest dokąd odskoczyć. Na stanowisku (mur, donżon) nie odskakuje. True: jednostka odskakuje.
+func _skirmish_jump(f: Fighter) -> bool:
+	if f.wall != 0:
+		return false
+	if _jump_to.has(f.id):
+		var at := _jump_to[f.id]
+		if f.cell() != at and tick < int(_jump_ready.get(f.id, 0)):
+			_jump_step(f, at)
+			return true
+		_jump_to.erase(f.id)
+		f.path.clear()
+	if tick < int(_jump_ready.get(f.id, 0)):
+		return false
+	var melee := _melee_near(f)
+	if melee == null:
+		return false
+	var to := _jump_cell(f, melee)
+	if to.x < 0:
+		return false
+	_jump_to[f.id] = to
+	_jump_ready[f.id] = tick + BattleConfig.SKIRMISH_COOLDOWN_TICKS
+	f.path.clear()
+	_jump_step(f, to)
+	return true
+
+
+## Krok odskoku na kratkę `to` drogą omijającą budynki, z rzutem w najbliższego wroga w zasięgu (rzut w biegu).
+func _jump_step(f: Fighter, to: Vector2i) -> void:
+	var near := _enemy_for(f)
+	if near != null and _in_range(f, near.x, near.y, range_of(f)):
+		f.target = near.id
+		_strike_unit(f, near)
+	_walk(f, to, to.x * BattleConfig.SUB + BattleConfig.SUB / 2, to.y * BattleConfig.SUB + BattleConfig.SUB / 2, false,
+			_retreat_astar)
+
+
+## Najbliższy żywy wróg z bronią do zwarcia (zasięg poniżej RANGED_MIN_RANGE, z atakiem, nie na murze i nie w Wieży)
+## najwyżej SKIRMISH_TRIGGER_CELLS kratki od `f`, albo null; przy remisie niższe id.
+func _melee_near(f: Fighter) -> Fighter:
+	var r := BattleConfig.SKIRMISH_TRIGGER_CELLS * BattleConfig.SUB
+	var best: Fighter = null
+	var best_d := 0
+	for o in fighters:
+		if o.side == f.side or not o.alive() or o.aboard != 0 or o.wall != 0 or UnitTypes.attack(o.unit) <= 0 \
+				or range_of(o) >= BattleConfig.RANGED_MIN_RANGE:
+			continue
+		var d := _dist2(f.x, f.y, o.x, o.y)
+		if d <= r * r and (best == null or d < best_d):
+			best = o
+			best_d = d
+	return best
+
+
+## Kratka odskoku `f` od wroga `enemy`: SKIRMISH_JUMP_CELLS kratki dalej od niego (po skosie, a gdy się nie da,
+## wzdłuż jednej osi), wolna i osiągalna drogą omijającą budynki w najwyżej 2 × SKIRMISH_JUMP_CELLS krokach.
+## Na tej samej kratce co wróg kierunek bierze się z pozycji w podjednostkach, a potem z kratki wycofania.
+## Bez takiej kratki (-1, -1).
+func _jump_cell(f: Fighter, enemy: Fighter) -> Vector2i:
+	var c := f.cell()
+	var away := Vector2i(signi(c.x - enemy.cell().x), signi(c.y - enemy.cell().y))
+	if away == Vector2i.ZERO:
+		away = Vector2i(signi(f.x - enemy.x), signi(f.y - enemy.y))
+	if away == Vector2i.ZERO:
+		away = Vector2i(signi(f.rally.x - c.x), signi(f.rally.y - c.y))
+	if away == Vector2i.ZERO:
+		away = Vector2i(0, 1)
+	var jump := BattleConfig.SKIRMISH_JUMP_CELLS
+	for d: Vector2i in [away, Vector2i(away.x, 0), Vector2i(0, away.y)]:
+		if d == Vector2i.ZERO:
+			continue
+		var to := c + d * jump
+		if not _free_ground(to) or _retreat_astar.is_point_solid(to):
+			continue
+		var path := _retreat_astar.get_id_path(c, to)
+		if path.size() >= 2 and path.size() - 1 <= 2 * jump:
+			return to
+	return Vector2i(-1, -1)
 
 
 ## Zachowanie bez rozkazu: obrońca broni posterunku, atakujący idzie na cel bitwy, Taran na bramę.
@@ -1629,8 +1767,8 @@ func _behind_shields(target: Fighter) -> bool:
 
 
 func _strike_structure(f: Fighter, s: Structure) -> void:
-	if f.cooldown > 0:
-		return
+	if f.cooldown > 0 or BattleConfig.NO_BUILDING_UNITS.has(f.unit):
+		return  # Harcownik (#817) budynków nie bije
 	f.cooldown = reload_of(f)
 	if BattleConfig.AREA_UNITS.has(f.unit):
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
