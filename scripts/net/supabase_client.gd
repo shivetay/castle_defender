@@ -69,6 +69,15 @@ signal wave_finished(reward: Array[int], reward_wave: int, error: String)
 ## Serwer odrzucił zapis zamku spoza limitów surowców (#274, HTTP 422). Po tym sygnale zamek wraca
 ## z serwera (`castle_restored`), a gdy na serwerze go nie ma, synchronizacja stoi do końca sesji.
 signal castle_rejected
+## Serwer odrzucił zapis zamku z władcą spoza wyboru na sezon (#871, `ruler_locked`, ADR 0112). Zamek nie wraca
+## z serwera: main poprawia władcę w profilu i zapisuje zamek od nowa.
+signal ruler_locked
+## Stan władców gracza (#871, RulerNet.parse_state); `state` null, gdy `ok` false (błąd sieci albo serwera).
+signal rulers_loaded(state: RulerNet.State, ok: bool)
+## Odpowiedź na wybór władcy na sezon (#871): wybrany władca albo kod błędu (`error`, pusty przy sukcesie).
+signal ruler_chosen(ruler: String, error: String)
+## Odpowiedź na kolejność w drafcie (#871): zapisana kolejność albo kod błędu.
+signal ruler_prefs_saved(prefs: Array[String], error: String)
 ## Polityka wersji z serwera (#336): `policy` null, gdy nie przyszła (brak sieci, zła odpowiedź).
 signal version_policy_loaded(policy: ClientVersion.Policy, ok: bool)
 ## Serwer odrzucił wersję gry (`update_required`, HTTP 426): gra ma się zablokować do aktualizacji.
@@ -135,6 +144,7 @@ enum ShopCall { NONE, CATALOG, CLAIM }
 enum AdCall { NONE, CATALOG, START, POLL, BOOSTS }
 ## Żądanie poczty w toku (#411).
 enum MailCall { NONE, INBOX, CLAIM, READ }
+enum RulerCall { NONE, STATE, CHOOSE, PREFS }
 ## Żądanie skrzyni Poborcy w toku (#372).
 enum TaxCall { NONE, STATUS, CLAIM }
 ## Żądanie logowania Google w toku (#292): powiązanie, logowanie innym kontem, wylogowanie odrzuconego.
@@ -196,6 +206,13 @@ var _season_busy := false
 var _season_next_ticks := 0
 ## Ostatni stan sezonu z serwera (tylko w pamięci); null przed pierwszą odpowiedzią i po zmianie konta.
 var season: SeasonState = null
+## Władcy gracza (#871) idą osobnym połączeniem, naraz jedno żądanie.
+var _rulers: HTTPRequest
+var _rulers_call: int = RulerCall.NONE
+## Wybór albo kolejność, które czekają, aż skończy się pobieranie stanu ({"call", "body"}; pusty: nic).
+var _rulers_next: Dictionary = {}
+## Ostatni stan władców z serwera (tylko w pamięci); null przed pierwszą odpowiedzią i po zmianie konta.
+var rulers: RulerNet.State = null
 ## Ostatnie obrony (#99) idą osobnym połączeniem, naraz jedno żądanie.
 var _defenses: HTTPRequest
 var _defenses_pending := false
@@ -324,6 +341,8 @@ var news_requests := 0
 var trophy_requests := 0
 ## Testy: pobrania stanu sezonu (#640) poza `sent_requests`, bo odświeżanie idzie samo co kilka minut.
 var season_requests := 0
+## Żądania władców bez sieci (testy): {"call", "body"}.
+var ruler_requests: Array[Dictionary] = []
 var _sent_save_version := 0
 var _sent_data: Dictionary = {}
 var _sent_defense: Dictionary = {}
@@ -371,6 +390,10 @@ func _ready() -> void:
 	_season.timeout = TIMEOUT_S
 	add_child(_season)
 	_season.request_completed.connect(_on_season_completed)
+	_rulers = HTTPRequest.new()
+	_rulers.timeout = TIMEOUT_S
+	add_child(_rulers)
+	_rulers.request_completed.connect(_on_rulers_completed)
 	_defenses = HTTPRequest.new()
 	_defenses.timeout = TIMEOUT_S
 	add_child(_defenses)
@@ -543,6 +566,8 @@ func accept_google_account() -> bool:
 	trophies.clear()  # kolekcja innego konta (#822)
 	_trophies_next_ticks = 0
 	season = null  # stan sezonu innego konta (#640)
+	rulers = null  # i władcy (#871)
+	_rulers_next = {}
 	_season_next_ticks = 0
 	google_switched.emit()
 	return true
@@ -837,6 +862,97 @@ func handle_season(result: int, code: int, body: String) -> void:
 		season = state
 		_season_next_ticks = Time.get_ticks_msec() + SeasonState.REFRESH_S * 1000
 	season_loaded.emit(state, state != null)
+
+
+## Stan władców gracza (#871, Edge Function `rulers`); wynik w `rulers_loaded`. False: brak sieci albo inne żądanie
+## władców jeszcze trwa. Wybór i kolejność wysłane w trakcie pobierania stanu idą zaraz po nim.
+func load_rulers() -> bool:
+	return _rulers_send(RulerCall.STATE, RulerNet.state_request())
+
+
+## Wybór władcy na trwający sezon (#871); odpowiedź w `ruler_chosen`. False: brak sieci albo inne żądanie trwa.
+func choose_ruler(ruler: String) -> bool:
+	return _rulers_send(RulerCall.CHOOSE, RulerNet.choose_request(ruler))
+
+
+## Kolejność władców w drafcie (#871); odpowiedź w `ruler_prefs_saved`. False: brak sieci albo inne żądanie trwa.
+func save_ruler_prefs(order: Array[String]) -> bool:
+	return _rulers_send(RulerCall.PREFS, RulerNet.prefs_request(order))
+
+
+## Czy żądanie władców jest w drodze.
+func is_rulers_pending() -> bool:
+	return _rulers_call != RulerCall.NONE
+
+
+## Obsługa odpowiedzi `rulers` (bez sieci, wołana też z testów). Udany wybór i kolejność trafiają też do `rulers`,
+## a błąd nie kasuje ostatniego stanu.
+func handle_rulers(call: int, result: int, code: int, body: String) -> void:
+	_rulers_call = RulerCall.NONE
+	match call:
+		RulerCall.STATE:
+			var state: RulerNet.State = null
+			if outcome_of(result, code) == Outcome.OK:
+				state = RulerNet.parse_state(SupabaseConfig.parse_json(body), Time.get_ticks_msec())
+			if state != null:
+				rulers = state
+			rulers_loaded.emit(state, state != null)
+		RulerCall.CHOOSE:
+			var error := edge_error(result, code, body)
+			var ruler := RulerNet.parse_choose(SupabaseConfig.parse_json(body)) if error.is_empty() else ""
+			if error.is_empty() and ruler.is_empty():
+				error = REJECTED_ERROR
+			if error.is_empty() and rulers != null:
+				rulers.chosen = ruler
+			ruler_chosen.emit(ruler, error)
+		RulerCall.PREFS:
+			var error := edge_error(result, code, body)
+			var prefs := RulerNet.parse_prefs(SupabaseConfig.parse_json(body)) if error.is_empty() else [] as Array[String]
+			if error.is_empty() and prefs.is_empty():
+				error = REJECTED_ERROR
+			if error.is_empty() and rulers != null:
+				rulers.draft_prefs = prefs
+			ruler_prefs_saved.emit(prefs, error)
+	if not _rulers_next.is_empty():
+		var next := _rulers_next
+		_rulers_next = {}
+		if not _rulers_send(int(next["call"]), next["body"] as Dictionary):
+			_rulers_failed(int(next["call"]))
+
+
+## Żądanie, które nie wyszło po pobraniu stanu: odpowiedź jak przy braku sieci.
+func _rulers_failed(call: int) -> void:
+	if call == RulerCall.CHOOSE:
+		ruler_chosen.emit("", NETWORK_ERROR)
+	elif call == RulerCall.PREFS:
+		ruler_prefs_saved.emit([] as Array[String], NETWORK_ERROR)
+
+
+func _rulers_send(call: int, body: Dictionary) -> bool:
+	if not is_online() or user_id().is_empty():
+		return false
+	if _rulers_call != RulerCall.NONE:
+		# zapis czeka na koniec pobierania stanu; drugi zapis naraz nie idzie
+		if _rulers_call != RulerCall.STATE or call == RulerCall.STATE or not _rulers_next.is_empty():
+			return false
+		_rulers_next = {"call": call, "body": body}
+		return true
+	_rulers_call = call
+	if fake_transport:
+		ruler_requests.append({"call": call, "body": body})
+		return true
+	if _rulers == null:
+		_rulers_call = RulerCall.NONE
+		return false
+	var err := _rulers.request(config.url + RulerNet.PATH, rest_headers(), HTTPClient.METHOD_POST, JSON.stringify(body))
+	if err != OK:
+		handle_rulers(call, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_rulers_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_rulers(_rulers_call, result, code, body.get_string_from_utf8())
 
 
 ## Obrony gracza zakończone po `since_s` (unix s); wynik przychodzi w `defenses_loaded`. False, gdy
@@ -1835,6 +1951,9 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			# wiersza gracza nie ma, więc żaden zapis już nie przejdzie (#501): bez pętli konfliktów
 			_account_lost()
 			return
+		if code == CastleSync.REJECTED_HTTP and call == CastleCall.PUSH and body.contains(CastleSync.RULER_LOCKED):
+			_castle_ruler_locked()
+			return
 		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT):
 			_castle_rejected(call)
 			return
@@ -2072,6 +2191,14 @@ func _castle_rejected(call: int) -> void:
 	_castle_pump()
 
 
+## Serwer odrzucił władcę w zamku (#871, `ruler_locked`): ten sam zapis nie przejdzie, a zamek na telefonie jest
+## dobry poza władcą. Nic nie idzie, dopóki main nie poprawi władcy i nie zapisze zamku od nowa (`sync_castle`).
+func _castle_ruler_locked() -> void:
+	_failures_castle = 0
+	_castle_dirty = false
+	ruler_locked.emit()
+
+
 ## Konta nie ma już na serwerze albo nie da się go odzyskać (#501, ADR 0034). Sesja i stan synchronizacji
 ## znikają z telefonu, a stary zamek nie idzie już na serwer (do końca sesji). Nowe konto gościa powstaje
 ## po przerwie; gra zwykle wcześniej przeładowuje scenę (`account_lost`) i nowy klient zakłada je od razu.
@@ -2092,6 +2219,8 @@ func _account_lost() -> void:
 	trophies.clear()
 	_trophies_next_ticks = 0
 	season = null
+	rulers = null
+	_rulers_next = {}
 	_season_next_ticks = 0
 	_failures += 1
 	_retry_left = float(retry_delay(_failures))
