@@ -1,6 +1,6 @@
 -- Liga i sezon w grze (#640, ustalenia w issue).
 --
--- - `public.season_me(gracz)`: stan sezonu dla zakładki „Sezon” na Tablicy, odznaki ligi w HUD i ekranu
+-- - `public.season_me(gracz)`: stan sezonu dla zakładki „Sezon” na Tablicy, odznaki ligi w panelu władcy i ekranu
 --   „Nowy sezon”: zegar serwera, trwający albo zaplanowany sezon z ustawieniami, które gra pokazuje, własne Elo
 --   i liga, zaliczone ataki, ataki z ostatnich dni sezonu, wygrane w tygodniu do skrzynki, wynik z ostatniego
 --   rozliczonego sezonu i uprawnienia z `season_perks`. Woła ją tylko service_role z Edge Function `season`
