@@ -20,14 +20,16 @@ zamku.
 ## Decyzja
 
 **Czwórka** (epoka I, budżet zwykłego generała, bez minusa; każdy perk działa na parametr, którego nie ruszają obecni
-generałowie epoki I; imiona dalej alfabetem):
+generałowie epoki I; imiona M, N, O, P spoza planu generałów epok IV–VI, bo Orin i Pell są tam zajęte; nazwa
+„Ogniomistrz” jest zajęta przez jednostkę z Prochowni, więc generał 13 to Mistrz ognia; wież bramnych w grze nie ma,
+więc Strażnik bramy wzmacnia samą bramę, za to o 25%):
 
 | Rodzaj | Nazwa | Imię | Specjalizacja | Perk główny |
 |---|---|---|---|---|
 | 12 | Mistrz łuku | Maren | atak | Łucznik i oszczepnik +15% obrażeń |
-| 13 | Ogniomistrz | Nolt | atak | Ogień podpalacza +25% obrażeń w budynki |
-| 14 | Strażnik bramy | Orin | obrona | Brama i wieże bramne +20% wytrzymałości |
-| 15 | Mistrz tarcz | Pell | atak, obrona | Tarczownik −20% obrażeń od strzał |
+| 13 | Mistrz ognia | Nolt | atak | Ogień podpalacza +25% obrażeń w budynki |
+| 14 | Strażnik bramy | Osric | obrona | Brama +25% wytrzymałości |
+| 15 | Mistrz tarcz | Piran | atak, obrona | Tarczownik −20% obrażeń od strzał |
 
 **Portrety:** 4 wzory 22×22 w stylu portretów generałów, tło według specjalizacji, złota obwódka jak u władców
 sezonowych. Makieta idzie do akceptacji przed kodem.

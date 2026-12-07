@@ -1,6 +1,6 @@
 -- Unikalni generałowie Sezonu 2 (#826, ADR 0100, ADR 0115): nagroda główna top 4, draft `general`.
 --
--- - Rodzaje 12 Mistrz łuku, 13 Ogniomistrz, 14 Strażnik bramy, 15 Mistrz tarcz: `private.unique_general_kinds()`
+-- - Rodzaje 12 Mistrz łuku, 13 Mistrz ognia, 14 Strażnik bramy, 15 Mistrz tarcz: `private.unique_general_kinds()`
 --   (Generals.UNIQUE w grze). Do katalogu (`private.generals_catalog`, epoka I, nie ze sklepu) dopisze je migracja
 --   klienta z danymi, perkami i portretami; do tego czasu zapis zamku i atak ich nie przyjmują (poza katalogiem).
 -- - `private.general_is_shop` znaczy od teraz „nie werbuje się w Dworze”: generał ze sklepu albo unikalny. Tak jak
@@ -78,8 +78,8 @@ immutable
 set search_path = ''
 as $$
   select case p_kind
-    when 12 then 'Mistrz łuku Maren' when 13 then 'Ogniomistrz Nolt' when 14 then 'Strażnik bramy Orin'
-    when 15 then 'Mistrz tarcz Pell' else 'Generał' end
+    when 12 then 'Mistrz łuku Maren' when 13 then 'Mistrz ognia Nolt' when 14 then 'Strażnik bramy Osric'
+    when 15 then 'Mistrz tarcz Piran' else 'Generał' end
 $$;
 revoke all on function private.unique_general_title(integer) from public, anon, authenticated;
 

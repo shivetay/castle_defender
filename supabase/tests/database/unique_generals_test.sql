@@ -93,7 +93,7 @@ select is((select count(*)::int from public.player_rulers where season = 1
 select is((select count(*)::int from public.mail_messages where title = 'Nowy generał'
     and recipient_id::text like '00000000-0000-0000-0000-0000000826%'), 4, 'list do każdego zwycięzcy');
 select ok((select body from public.mail_messages where title = 'Nowy generał'
-    and recipient_id = '00000000-0000-0000-0000-0000000826a1') like '%generała: Mistrz tarcz Pell.%',
+    and recipient_id = '00000000-0000-0000-0000-0000000826a1') like '%generała: Mistrz tarcz Piran.%',
   'list z imieniem generała');
 select is((select count(*)::int from public.hall_of_fame where season = 1), 4, 'Sala chwały jak przy władcach');
 select is(public.ruler_state('00000000-0000-0000-0000-0000000826a1') -> 'generals',
