@@ -278,8 +278,6 @@ end;
 $$;
 
 comment on function private.checked_generals(uuid, jsonb, integer) is
-  'Generałowie z zapisu zamku (skład i rezerwa kupionych, #788) przycięci do złota i PD, które gracz mógł zdobyć według serwera (#31), bez wydatków na zwolnionych, do katalogu i do epoki zamku p_age (#596).';
-comment on function private.checked_generals(uuid, jsonb, integer) is
   'Generałowie z zapisu zamku (skład i rezerwa kupionych i unikalnych, #788, #826) przycięci do złota i PD, które gracz mógł zdobyć według serwera (#31), bez wydatków na zwolnionych, do katalogu, do epoki zamku p_age (#596) i do zdobytych unikalnych.';
 revoke all on function private.checked_generals(uuid, jsonb, integer) from public, anon, authenticated;
 
