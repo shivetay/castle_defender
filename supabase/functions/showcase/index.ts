@@ -1,5 +1,8 @@
-// showcase (Skarbiec, #832): wybór nagród, które gracz pokazuje innym. Id gracza zawsze z tokenu, nigdy z treści żądania.
-// `{"action": "pick", "slot": ..., ...}` → `showcase_pick`, odpowiedź `{"showcase": {...}}` (nowy pokaz):
+// showcase (Skarbiec, #832): kolekcja nagród gracza i wybór, które pokazuje innym. Id gracza zawsze z tokenu, nigdy
+// z treści żądania. Obie akcje odpowiadają stanem Skarbca (`cleanState`): herby, odznaki, tytuł, który obowiązuje,
+// jednostki dziedzictwa, wybory i pokaz.
+// `{"action": "state"}` → `showcase_state`.
+// `{"action": "pick", "slot": ..., ...}` → `showcase_pick`:
 // - `{"slot": "crest", "season": 2}`: herb z sezonu; bez `season` herb domyślny (ostatni);
 // - `{"slot": "badge", "kind": "league_badge" | "pioneer" | "pve_top10", "season": 1}`: odznaka; bez obu domyślna;
 // - `{"slot": "title", "hidden": true}`: ukrycie albo pokazanie tytułu;
@@ -16,6 +19,7 @@ const cors = {
 };
 
 const KEYS: Record<string, Set<string>> = {
+  state: new Set(["action"]),
   crest: new Set(["action", "slot", "season"]),
   badge: new Set(["action", "slot", "kind", "season"]),
   title: new Set(["action", "slot", "hidden"]),
@@ -24,6 +28,10 @@ const KEYS: Record<string, Set<string>> = {
 
 const BADGES = new Set(["league_badge", "pioneer", "pve_top10"]);
 const SEASON_MAX = 100000;
+const UNIT_MAX = 255;
+const AGE_MAX = 3;
+// najwięcej wierszy na listę (sezon co 4 tygodnie: kilkadziesiąt lat gry)
+const LIST_MAX = 200;
 
 // błędy z RPC (raise exception ... P0001) → kod HTTP
 const ERRORS: Record<string, number> = {
@@ -70,10 +78,10 @@ Deno.serve(async (req) => {
     return json({ error: "invalid_body" }, 400);
   }
   const b = body as Record<string, unknown>;
-  if (b.action !== "pick") {
+  if (b.action !== "pick" && b.action !== "state") {
     return json({ error: "bad_action" }, 400);
   }
-  const slot = typeof b.slot === "string" ? b.slot : "";
+  const slot = b.action === "state" ? "state" : typeof b.slot === "string" && b.slot !== "state" ? b.slot : "";
   const allowed = KEYS[slot];
   if (!allowed) {
     return json({ error: "bad_pick" }, 400);
@@ -100,6 +108,11 @@ Deno.serve(async (req) => {
     return json({ error: "update_required" }, 426);
   }
 
+  if (slot === "state") {
+    const { data, error } = await admin.rpc("showcase_state", { p_player: userData.user.id });
+    return error ? failure(slot, error) : json(cleanState(data));
+  }
+
   const { data, error } = await admin.rpc("showcase_pick", {
     p_player: userData.user.id,
     p_slot: slot,
@@ -110,8 +123,90 @@ Deno.serve(async (req) => {
   if (error) {
     return failure(slot, error);
   }
-  return json({ showcase: cleanShowcase(data) });
+  return json(cleanState(data));
 });
+
+type Obj = Record<string, unknown>;
+
+function obj(raw: unknown): Obj | null {
+  return typeof raw === "object" && raw !== null && !Array.isArray(raw) ? raw as Obj : null;
+}
+
+function int(v: unknown, lo: number, hi: number): number | null {
+  return Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi ? v as number : null;
+}
+
+function list(v: unknown): unknown[] {
+  return Array.isArray(v) ? v.slice(0, LIST_MAX) : [];
+}
+
+// Stan Skarbca: tylko znane klucze z liczbami w zakresie; zły wpis odpada.
+function cleanState(raw: unknown): Obj {
+  const d = obj(raw) ?? {};
+  const crests: number[][] = [];
+  for (const c of list(d.crests)) {
+    const season = Array.isArray(c) ? int(c[0], 1, SEASON_MAX) : null;
+    const league = Array.isArray(c) ? int(c[1], 0, 5) : null;
+    if (season !== null && league !== null) {
+      crests.push([season, league]);
+    }
+  }
+  const badges: Obj[] = [];
+  for (const item of list(d.badges)) {
+    const x = obj(item);
+    const season = int(x?.season, 1, SEASON_MAX);
+    if (x === null || season === null) {
+      continue;
+    }
+    if (x.kind === "league_badge" && int(x.league, 0, 5) !== null) {
+      badges.push({ kind: x.kind, season, league: x.league });
+    } else if (x.kind === "pioneer") {
+      badges.push({ kind: x.kind, season });
+    } else if (x.kind === "pve_top10" && int(x.age, 0, AGE_MAX) !== null) {
+      badges.push({ kind: x.kind, season, age: x.age });
+    }
+  }
+  const t = obj(d.title);
+  const titleSeason = int(t?.season, 1, SEASON_MAX);
+  const titleLeague = int(t?.league, 0, 5);
+  const legacy: Obj[] = [];
+  for (const item of list(d.legacy)) {
+    const x = obj(item);
+    const season = int(x?.season, 1, SEASON_MAX);
+    const unit = int(x?.unit, 0, UNIT_MAX);
+    const league = int(x?.league, 0, 5);
+    if (season !== null && unit !== null && league !== null) {
+      legacy.push({ season, unit, league });
+    }
+  }
+  const p = obj(d.picks) ?? {};
+  const picks: Obj = { title_hidden: p.title_hidden === true };
+  const crestPick = int(p.crest_season, 1, SEASON_MAX);
+  if (crestPick !== null) {
+    picks.crest_season = crestPick;
+  }
+  const badgeSeason = int(p.badge_season, 1, SEASON_MAX);
+  if (typeof p.badge_kind === "string" && BADGES.has(p.badge_kind) && badgeSeason !== null) {
+    picks.badge_kind = p.badge_kind;
+    picks.badge_season = badgeSeason;
+  }
+  const legacyPicks: Record<string, number> = {};
+  for (const [unit, season] of Object.entries(obj(d.legacy_picks) ?? {}).slice(0, LIST_MAX)) {
+    const s = int(season, 1, SEASON_MAX);
+    if (/^\d+$/.test(unit) && Number(unit) <= UNIT_MAX && s !== null) {
+      legacyPicks[String(Number(unit))] = s;
+    }
+  }
+  return {
+    crests,
+    badges,
+    title: titleSeason !== null && titleLeague !== null ? { season: titleSeason, league: titleLeague } : null,
+    legacy,
+    picks,
+    legacy_picks: legacyPicks,
+    showcase: cleanShowcase(d.showcase),
+  };
+}
 
 function failure(slot: string, error: { code?: string; message?: string; details?: string }): Response {
   if (error.code === "P0001") {
