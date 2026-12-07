@@ -62,6 +62,8 @@ const ERRORS: Record<string, number> = {
   // #413: zatwierdzenie planu ataku na bota (launch_attack w begin_bot_attack)
   bad_plan: 400,
   bad_general: 400,
+  // #826: unikalny generał ataku niezdobyty w drafcie (private.attacks_check_unique_general)
+  general_not_owned: 403,
   unsupported_version: 409,
   bad_side: 400,
   // #41 (ADR 0105): Odwet za atak `revenge_of` (private.revenge_target)

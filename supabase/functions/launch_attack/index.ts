@@ -44,6 +44,8 @@ const ERRORS: Record<string, number> = {
   attack_expired: 409,
   bad_plan: 400,
   bad_general: 400,
+  // #826: unikalny generał ataku niezdobyty w drafcie (private.attacks_check_unique_general)
+  general_not_owned: 403,
   unsupported_version: 409,
   bad_side: 400,
   side_hidden: 409,
