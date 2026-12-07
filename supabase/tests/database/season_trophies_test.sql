@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(19);
+select plan(22);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -120,7 +120,17 @@ select throws_ok($$select pg_temp.push('00000000-0000-0000-0000-0000000822c1',
 select throws_ok($$insert into public.player_rewards (player_id, season, kind, league)
     values ('00000000-0000-0000-0000-0000000822c1', 1, 'trophy', 0)$$, '42501', null,
   'gracz nie dopisze sobie trofeum do kolekcji');
+select throws_ok($$select * from private.castle_trophies('{}'::jsonb)$$, '42501', null,
+  'gracz nie woła private.castle_trophies');
 reset role;
+set local role anon;
+select throws_ok($$select * from private.castle_trophies('{}'::jsonb)$$, '42501', null,
+  'anon nie woła private.castle_trophies');
+reset role;
+-- check_castle_trophies to funkcja wyzwalacza: bez EXECUTE dla graczy
+select ok(not has_function_privilege('authenticated', 'private.check_castle_trophies()', 'execute')
+    and not has_function_privilege('anon', 'private.check_castle_trophies()', 'execute'),
+  'gracz i anon bez EXECUTE na private.check_castle_trophies');
 
 -- ---- serwer pisze stan zaufany ----
 select pg_temp.as_server();
