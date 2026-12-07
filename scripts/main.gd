@@ -215,6 +215,11 @@ var ruler_panel: RulerPanel
 var shop_panel: ShopPanel
 ## Poczta władcy (#411) z panelu władcy; ostatnia skrzynka z serwera (do zwoju przy portrecie).
 var mail_panel: MailPanel
+## Skarbiec (#832) z okienka władcy.
+var treasury_panel: TreasuryPanel
+## Stan Skarbca z pliku (offline) i konto, dla którego go wczytano.
+var _treasury_file: TreasuryNet.State = null
+var _treasury_file_user := "-"
 ## Tablica (#707, ADR 0085): Wieści; najwyższe obejrzane id z NewsBoard.PATH (herold, gdy jest nowsza).
 var news_panel: NewsPanel
 ## Ekran „Nowy sezon” (#640) po zerowaniu zamku na start sezonu.
@@ -606,6 +611,13 @@ func _ready() -> void:
 	mail_panel.claim_requested.connect(_on_mail_claim)
 	mail_panel.read_requested.connect(_on_mail_read)
 	mail_panel.draft_requested.connect(_open_ruler_draft)
+	treasury_panel = TreasuryPanel.new()
+	treasury_panel.visible = false
+	layer.add_child(treasury_panel)
+	treasury_panel.closed.connect(_on_overlay_closed)
+	treasury_panel.pick_requested.connect(_on_treasury_pick)
+	treasury_panel.trophy_requested.connect(_on_treasury_trophy)
+	ruler_panel.treasury_pressed.connect(_open_treasury)
 	news_panel = NewsPanel.new()
 	news_panel.visible = false
 	layer.add_child(news_panel)
@@ -711,6 +723,7 @@ func _ready() -> void:
 	net.mail_loaded.connect(_on_mail_loaded)
 	net.news_loaded.connect(_on_news_loaded)
 	net.trophies_loaded.connect(_on_trophies_loaded)
+	net.treasury_loaded.connect(_on_treasury_loaded)
 	net.legacy_loaded.connect(_on_legacy_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
@@ -4203,6 +4216,7 @@ func _on_portrait_pressed() -> void:
 	_cursor = Rect2i()
 	hud.overlay = true
 	ruler_panel.mail_news = hud.mail_news
+	ruler_panel.treasury_news = _treasury_news()
 	var season: SeasonState = net.season if net != null else null
 	var league := season.badge_league(season.server_now(Time.get_ticks_msec())) if season != null else -1
 	ruler_panel.action_label = _ruler_action(net.rulers if net != null else null)
@@ -4210,7 +4224,123 @@ func _on_portrait_pressed() -> void:
 			research, grid.age(), league, SeasonText.league_line(season) if league >= 0 else "")
 	if net != null:
 		net.load_rulers()
+		net.load_treasury()  # kropka nowej nagrody na kufrze Skarbca (#832)
 	hud.message = "Złoto: %d" % economy.amounts[EconomyConfig.Res.GOLD]
+
+
+# --- Skarbiec (#832) ---------------------------------------------------------------------------
+
+## Stan Skarbca: z serwera, a bez niego z pliku tego konta (kolekcja widoczna offline). Plik czyta się raz na konto,
+## bo proporzec na Donżonie pyta o stan w każdej klatce.
+func _treasury_state() -> TreasuryNet.State:
+	if net == null:
+		return null
+	if net.treasury != null:
+		return net.treasury
+	var user := net.user_id()
+	if user != _treasury_file_user:
+		_treasury_file_user = user
+		_treasury_file = TreasuryNet.cached_state(TreasuryNet.CACHE_PATH, user)
+	return _treasury_file
+
+
+## Najnowszy sezon w Skarbcu (kolekcja i trofea).
+func _treasury_newest() -> int:
+	var state := _treasury_state()
+	var newest := state.newest_season() if state != null else 0
+	if net != null:
+		for t in net.trophies:
+			newest = maxi(newest, t.x)
+	return newest
+
+
+## Kropka na kufrze: w Skarbcu jest nagroda z sezonu, którego gracz jeszcze nie oglądał.
+func _treasury_news() -> bool:
+	if net == null:
+		return false
+	return _treasury_newest() > TreasuryNet.seen_season(TreasuryNet.CACHE_PATH, net.user_id())
+
+
+## Kufer w okienku władcy: Skarbiec z ostatnim stanem, odświeżany z serwera; kropka znika.
+func _open_treasury() -> void:
+	_tick()
+	hud.overlay = true
+	treasury_panel.trophies = net.trophies if net != null else [] as Array[Vector3i]
+	treasury_panel.placed_seasons = placed_seasons(grid)
+	treasury_panel.rulers = _treasury_rulers()
+	var owned: Array[int] = []
+	for k in Generals.NAMES.size():
+		if generals.has_general(k):
+			owned.append(k)
+	treasury_panel.generals = owned
+	treasury_panel.nickname = identity.player_name if identity != null else ""
+	var online := net != null and net.is_online()
+	treasury_panel.open(_treasury_state(), online)
+	if online and (net.load_treasury() or net.is_treasury_busy()):
+		treasury_panel.busy = true
+	_mark_treasury_seen()
+	hud.message = TreasuryPanel.TITLE
+
+
+## Władcy w Skarbcu: Kasztelan i odblokowani w drafcie, w kolejności Rulers.SEASONAL.
+func _treasury_rulers() -> Array[String]:
+	var out: Array[String] = [Rulers.DEFAULT]
+	var state: RulerNet.State = net.rulers if net != null else null
+	if state != null:
+		for id in Rulers.SEASONAL:
+			if state.unlocked.has(id):
+				out.append(id)
+	return out
+
+
+func _mark_treasury_seen() -> void:
+	if net == null or net.user_id().is_empty():
+		return
+	var newest := _treasury_newest()
+	if newest > TreasuryNet.seen_season(TreasuryNet.CACHE_PATH, net.user_id()):
+		if TreasuryNet.write_cache(TreasuryNet.CACHE_PATH, net.user_id(), null, newest) != OK:
+			push_warning("Nie udało się zapisać Skarbca na telefonie")
+
+
+func _on_treasury_pick(body: Dictionary) -> void:
+	if net == null or not net.pick_showcase(body):
+		treasury_panel.set_state(null, SupabaseClient.NETWORK_ERROR)
+
+
+## Postaw w zakładce Trofea Skarbca: zwykły tryb budowy trofeum (ADR 0109).
+func _on_treasury_trophy(season: int, league: int, place: int) -> void:
+	_on_overlay_closed()
+	_on_trophy_requested(season, league, place)
+
+
+## Stan Skarbca z serwera: do pliku (offline), do otwartego panelu, kropka na kufrze i proporzec na Donżonie.
+func _on_treasury_loaded(state: TreasuryNet.State, error: String) -> void:
+	if state != null and net != null:
+		var seen := TreasuryNet.seen_season(TreasuryNet.CACHE_PATH, net.user_id())
+		if treasury_panel.visible:
+			seen = maxi(seen, state.newest_season())
+		if TreasuryNet.write_cache(TreasuryNet.CACHE_PATH, net.user_id(), state, seen) != OK:
+			push_warning("Nie udało się zapisać Skarbca na telefonie")
+	if treasury_panel.visible:
+		treasury_panel.set_state(state, error)
+	if ruler_panel.visible:
+		ruler_panel.treasury_news = _treasury_news()
+		ruler_panel.queue_redraw()
+	if state != null:
+		queue_redraw()
+
+
+## Liga proporca Kwatery weteranów na Donżonie (#817): wariant wybrany w Skarbcu (#832), inaczej najlepsza liga.
+func _banner_league() -> int:
+	if net == null:
+		return -1
+	var unit := net.legacy.first_unit()
+	var state := _treasury_state()
+	if unit >= 0 and state != null:
+		var i := state.shown_legacy(unit)
+		if i >= 0:
+			return state.legacy[i].z
+	return net.legacy.best_league()
 
 
 ## Poczta z panelu władcy (#411): tylko online, skrzynka z serwera. Gdy pobranie już trwa, panel dostanie je
@@ -4881,7 +5011,7 @@ func _draw() -> void:
 		draw_texture(_grid_tex, Vector2.ZERO)
 	# w bitwie stany z bitwy; poza nią ruiny po ataku PvP (#99)
 	CastleView.draw_buildings(self, grid, textures, battle_states if battle_view != null and not _on_target_map() else _ruin_states,
-			{}, net.legacy.best_league() if net != null else -1)
+			{}, _banner_league())
 	if not queue.orders.is_empty():
 		_draw_progress(queue.orders[0].building_id)
 		for extra in queue.orders[0].extra_ids:
