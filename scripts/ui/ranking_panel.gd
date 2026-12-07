@@ -235,13 +235,24 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float) -> i
 static func row_lines(r: RankingBoard.Row, w: int) -> Array:
 	var points := str(r.points)
 	var text_x := PLACE_W + PortraitArt.SIZE + 3
-	var text_w := w - text_x - PixelFont.text_width(points) - 6
+	var text_w := w - text_x - PixelFont.text_width(points) - 6 - (badge_w() if r.league >= 0 else 0)
 	return [
 		[Vector2(PLACE_W - 2 - PixelFont.text_width("%d." % r.place), 9), "%d." % r.place, place_color(r.place)],
 		[Vector2(text_x, 4), TargetPicker.fit(r.player_name, text_w), Palette.INK],
 		[Vector2(text_x, 13), TargetPicker.fit(r.castle_name, text_w), Palette.THATCH[2]],
 		[Vector2(w - 4 - PixelFont.text_width(points), 9), points, Palette.INK],
 	]
+
+
+## Miejsce na odznakę ligi (#640) przed punktami: odznaka i odstęp.
+static func badge_w() -> int:
+	return PixelIcons.LEAGUE_BADGE_SIZE.x + 3
+
+
+## Odznaka ligi w wierszu `r` (#640): na wysokości punktów, tuż przed nimi.
+static func badge_pos(r: Rect2, row: RankingBoard.Row) -> Vector2:
+	var points_x := r.size.x - 4 - PixelFont.text_width(str(row.points))
+	return r.position + Vector2(points_x - badge_w(), 8)
 
 
 ## Nowe przewinięcie po przeciągnięciu o `dy` px (w górę przewija w dół listy), o całe wiersze;
@@ -325,7 +336,8 @@ func _draw() -> void:
 			_pressed == Target.CLOSE, false)
 
 
-## Wiersz w ramce epoki: własny w kolorze proporców z tekstem w INK, portret na tarczy herbowej.
+## Wiersz w ramce epoki: własny w kolorze proporców z tekstem w INK, portret na tarczy herbowej, odznaka ligi
+## przed punktami w trwającym sezonie (#640).
 func _draw_row(r: Rect2, row: RankingBoard.Row) -> void:
 	var ta := PixelUi.theme_age
 	PixelUi.frame(self, r, ta)
@@ -338,6 +350,7 @@ func _draw_row(r: Rect2, row: RankingBoard.Row) -> void:
 		if row.is_me:
 			col = Palette.INK
 		PixelFont.draw_text(self, r.position + (line[0] as Vector2), line[1] as String, col)
+	PixelIcons.draw_league_badge(self, badge_pos(r, row), row.league)
 
 
 ## Strzałki przewijania i pasek między nimi, gdy wiersze się nie mieszczą.

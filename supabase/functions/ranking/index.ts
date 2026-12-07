@@ -1,7 +1,7 @@
 // ranking (#27, #242): tabela rankingu w epoce gracza: PvP osobno za atak i za obronę albo PvE (punkty
 // za zamki-boty). Id gracza idzie wyłącznie z tokenu, nigdy z treści żądania.
 // Treść: {"kind": "attack" | "defense" | "pve"}.
-// Odpowiedź: {"kind", "rows": [{place, nickname, castle_name, ruler, points, is_me}]}: 20 najlepszych
+// Odpowiedź: {"kind", "rows": [{place, nickname, castle_name, ruler, points, is_me, showcase, league}]}: 20 najlepszych
 // z `pvp_ranking` albo `pve_ranking` i własny wiersz gracza, gdy jest niżej. Bez id innych graczy.
 // Niczego nie zapisuje.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -81,6 +81,10 @@ Deno.serve(async (req) => {
     is_me: row.is_me === true,
     // #641: herb, odznaka i tytuł za ligę
     showcase: cleanShowcase(row.showcase),
+    // #640: liga bieżąca w trwającym sezonie (0 Drewniana..5 Cesarska), poza nim i w PvE null
+    league: Number.isInteger(row.league) && (row.league as number) >= 0 && (row.league as number) <= 5
+      ? row.league
+      : null,
   }));
   return json({ kind: b.kind, rows });
 });

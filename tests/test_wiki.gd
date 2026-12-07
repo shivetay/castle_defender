@@ -1,5 +1,5 @@
 extends TestCase
-## Wiki (#803): hasła z danych gry dla każdej jednostki, budynku, towaru i generała, reguły PvP (Odwet, #41), hasła jednostek bez liczb,
+## Wiki (#803): hasła z danych gry dla każdej jednostki, budynku, towaru i generała, reguły PvP (Odwet, #41; Sezony i ligi, #640), hasła jednostek bez liczb,
 ## a lista, zakładki i treść mieszczą się na ekranie 320×180.
 
 const U := UnitTypes.Unit
@@ -39,7 +39,8 @@ func test_every_item_has_entry() -> bool:
 	return true
 
 
-## Reguła PvP spoza danych gry w dziale Klasy: Odwet (#41, ADR 0105) bez złota, raz na dobę, z Historii obron.
+## Reguły PvP spoza danych gry w dziale Klasy: Odwet (#41, ADR 0105) bez złota, raz na dobę, z Historii obron;
+## Sezony i ligi (#640, ADR 0111).
 func test_pvp_entries() -> bool:
 	var e := _find(WikiText.entries(S.CLASSES), "Odwet")
 	assert_true(e != null, "hasło Odwet")
@@ -48,6 +49,13 @@ func test_pvp_entries() -> bool:
 	assert_true(text.contains("Historii obron"), "gdzie jest przycisk")
 	assert_true(text.contains("nie złoto"), "bez złota")
 	assert_eq(e.age, -1, "bez epoki")
+	var season := _find(WikiText.entries(S.CLASSES), "Sezony i ligi")
+	assert_true(season != null, "hasło Sezony i ligi (#640)")
+	text = _text(season)
+	assert_true(text.contains("zakładka Sezon") and text.contains("panelu władcy"), "gdzie widać sezon i ligę")
+	assert_true(text.contains("od Drewnianej do Cesarskiej"), "nazwy lig")
+	assert_true(text.contains("minimum ataków") and text.contains("spada"), "minimum i aktywność")
+	assert_eq(season.age, -1, "bez epoki")
 	return true
 
 
