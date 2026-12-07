@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Władcy na serwerze (07.12.2026, #816, #870): draft równoległy na preferencjach przez 48 h po zamknięciu sezonu, potem przydział w kolejności miejsc; władca z draftu od kolejnego sezonu, wybór raz na sezon, `ruler_locked` przy zapisie zamku; odblokowania i wybór w tabelach serwera. [[ADR/0112-wladcy-odblokowania-draft-wybor-na-sezon|ADR 0112]].
 - Liga i sezon w grze (07.12.2026, #640): Tablica dostaje zakładkę „Sezon” (odliczanie, liga, Elo, próg, postępy, drabinka) obok Wieści, odznaka ligi w panelu władcy i w wierszu Rankingu w Strażnicy, ekran „Nowy sezon” z wynikiem i nagrodami poprzedniego sezonu zamiast okienka; stan z serwera przez Edge Function `season` z zegarem serwera. [[ADR/0111-liga-i-sezon-w-grze|ADR 0111]].
 - Nagrody za fale po samouczku (06.12.2026, #843): Dr/Ka/Ży 10/6/10 za wroga razy epoka, bez złota; po 1 towarze do produkcji na 5 wrogów z towarów epoki; licznik serwera zamiast numeru z telefonu, 5 nagród na dobę, wygrana po 30 s; liczby TYMCZASOWE. [[ADR/0104-nagrody-fal-po-samouczku|ADR 0104]].
 - Nieskończone fale Oblężenia (06.12.2026, #753, #491): od fali 6 skład bazowy epoki (15 jednostek) rośnie o 20% na falę do 80 wrogów, potem reset do kolejnej epoki (I→IV, potem pułap); epoka wroga z numeru fali; bez nagrody i bez serwera; liczby TYMCZASOWE. [[ADR/0103-nieskonczone-fale-oblezenia|ADR 0103]].
