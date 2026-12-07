@@ -16,7 +16,12 @@ const LEGEND := {
 	"T": Palette.THATCH[2],
 }
 
-## Wzory portretów według id władcy (Rulers). Nieznany władca dostaje portret domyślnego.
+## Wzory portretów według id władcy (Rulers). Nieznany władca dostaje portret domyślnego. Władcy sezonowi (#816,
+## ADR 0096) mają obrys i cieniowanie jak generałowie (seasonal_legend), ale tło i złoty pierścień władcy:
+## Wojewoda w hełmie ze złotą opaską i nosalem, w kolczudze i czerwonym płaszczu, z buławą po prawej; Starosta
+## w niebieskim kołpaku z piórem i futrzanym otokiem, z wąsem, w zielonym żupanie ze złotym łańcuchem; Komes ze złotą
+## opaską na długich włosach, z wąsem, w czerwonym płaszczu spiętym złotą fibulą; Wódz w kapturze z wilczej skóry
+## z uszami, z czerwonymi pasami barwy pod oczami i w futrze na ramionach.
 const PATTERNS := {
 	Rulers.DEFAULT: [
 		"......................",
@@ -41,6 +46,101 @@ const PATTERNS := {
 		"...aaaaaaaaaaaaAaaa...",
 		"..aaaaaaaaaaaaaaAaaa..",
 		"..aaaaaaaaaaaaaaaaaa..",
+	],	Rulers.WOJEWODA: [
+		"......................",
+		"......................",
+		".........KKKK.........",
+		".......KKLMMmKK.......",
+		"......KLMMMMMmmK......",
+		"......KLMMMMMMmK......",
+		".....KxxxxxxxxxxK.....",
+		"......KSsKmmKsSK..KK..",
+		"......KsssmmsssK.KxxK.",
+		"......KSssssssSK.KxyK.",
+		"......KbsbbbbsbK..KK..",
+		"......KbbbKKbbbK..Ko..",
+		".......KbBBbbbK...Ko..",
+		"........KbbbbK....Ko..",
+		"....KrrKmMmmMKrrK.Ko..",
+		"...KrrKMLMmMLMKrrKso..",
+		"..KrrrKMmMmMmMKrrKss..",
+		"..KrrrKMmMxMmMKrrRKK..",
+		".KrrrrKmMmMmMmKrrRRK..",
+		".KrrrrKMmMmMmMKrrRRRK.",
+		".KrrrrrKmMmMmKrrrRRRK.",
+		".KrrrrrKMmMmMKrrrRRRK.",
+	],
+	Rulers.STAROSTA: [
+		"......................",
+		"..............GK......",
+		".............GGK......",
+		"........KKKKGGK.......",
+		".......KvvvvGvvK......",
+		"......KvvvvvvVVVK.....",
+		"......KfFfFfFfFfK.....",
+		"......KSssssssSSK.....",
+		"......KsKssssKsK......",
+		"......KsssSsssSK......",
+		"......KbbbssbbbK......",
+		"......KbsKKKKsbK......",
+		".......KSssssSK.......",
+		"........KSssSK........",
+		"....KKccKSssSKccKK....",
+		"...KcccxKKKKKKxcccK...",
+		"..KccccxccccccxccddK..",
+		"..KcccccxccccxcccddK..",
+		".KccccccxxxxxxccccddK.",
+		".KcccccccccTcccccdddK.",
+		".KcccccccccxcccccdddK.",
+		".KcccccccccTcccccdddK.",
+	],
+	Rulers.KOMES: [
+		"......................",
+		"......................",
+		"........KKKKKK........",
+		".......KbbBBbbbK......",
+		"......KbbbbBBbbbK.....",
+		"......KxxyxxxyxxK.....",
+		"......KbSssssssbK.....",
+		"......KbsKssKssbK.....",
+		"......KbsssSsssbK.....",
+		"......KbSsssssSbK.....",
+		"......KbSbbbbbSbK.....",
+		"......KbSsssssSbK.....",
+		".......KbSsssSbK......",
+		"........KbSSbK........",
+		"....KKwwKKssKKwwKK....",
+		"...KRrrrwwKKwwwrrRK...",
+		"..KRrrrrrwwwwwrrrRRK..",
+		"..KRrrrrxYxwwwrrrRRK..",
+		".KRRrrrrrxwwwwrrrrRRK.",
+		".KRrrrrrrrwwwwrrrrRRK.",
+		".KRrrrrrrrwwwwwrrrRRK.",
+		".KRrrrrrrrwwwwwrrrRRK.",
+	],
+	Rulers.WODZ: [
+		"......................",
+		"........K....K........",
+		".......KgK..KgK.......",
+		".......KggKKggK.......",
+		"......KgGGggGGgK......",
+		".....KgGgggggggGK.....",
+		".....KgKKgggggKKgK....",
+		".....KgSssssssSSgK....",
+		".....KgsKsssKssgK.....",
+		".....KgrrssSsrrgK.....",
+		".....KgSsssssSSgK.....",
+		".....KbgSsKKsSSgbK....",
+		".....KbgKSssSSKgbK....",
+		".....KbxgKKKKKgxbK....",
+		"....KgbbggggggggbgK...",
+		"...KgGgbGgggGgggbGgK..",
+		"..KgGgggGgFFFgGgggGgK.",
+		"..KgGggGgFFFFFgGgGggK.",
+		".KggGgggFFwwwFFggGgggK",
+		".KgGggGgFwwwwwFgGgGggK",
+		".KggGgggFwwwwwFggGgggK",
+		".KgGggGgFwwwwwFgGgGggK",
 	],
 }
 
@@ -383,6 +483,9 @@ const LOCKED_PATTERN: Array[String] = [
 	"..xxxxxxxxxxxxxxxxxx..",
 	"..xxxxxxxxxxxxxxxxxx..",
 ]
+## Legenda władców sezonowych: legenda generałów i dwa odcienie złota (y ciemne, Y jasne, T łańcuch).
+static var seasonal_legend: Dictionary = _seasonal_legend()
+
 ## Klucz portretu generała w cache (id władców to słowa, więc się nie pokrywają).
 const GENERAL_KEY := "_general_%d"
 ## Klucz pustego miejsca w cache (żaden władca nie ma takiego id).
@@ -393,8 +496,17 @@ static var _cache: Dictionary[String, ImageTexture] = {}
 
 ## Obraz portretu: wzór w kole o średnicy SIZE, pierścień i obrys na brzegu, poza kołem przezroczysto.
 static func ruler_image(ruler_id: String) -> Image:
-	var rows: Array = PATTERNS.get(ruler_id, PATTERNS[Rulers.DEFAULT])
-	return _circle(rows, LEGEND, Palette.WATER[1], Palette.THATCH[1])
+	var id := ruler_id if PATTERNS.has(ruler_id) else Rulers.DEFAULT
+	var legend: Dictionary = seasonal_legend if Rulers.is_seasonal(id) else LEGEND
+	return _circle(PATTERNS[id], legend, Palette.WATER[1], Palette.THATCH[1])
+
+
+static func _seasonal_legend() -> Dictionary:
+	var out: Dictionary = GENERAL_LEGEND.duplicate()
+	out["y"] = Palette.THATCH[1]
+	out["Y"] = Palette.THATCH[0]
+	out["T"] = Palette.THATCH[2]
+	return out
 
 
 ## Portret generała `kind`: srebrny pierścień, tło według głównej specjalizacji. Nieznany rodzaj: Wódz.
