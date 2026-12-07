@@ -125,6 +125,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 | Migracja | PR | Uwagi |
 |---|---|---|
+| `20261219100000_season_rulers` | #870 (#816) | władcy: `player_rulers`, `season_rulers`, `season_draft_prefs`, `private.season_drafts`, wyzwalacz `castles_check_ruler`, cron `season_draft`, RPC dla Edge Function `rulers` i `admin_ruler_choices`. Edge Function `rulers` wdroży workflow po merge'u; przed wgraniem migracji jej wywołania kończą się `rulers_failed` (klient jej jeszcze nie woła, #871) |
 
 Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
