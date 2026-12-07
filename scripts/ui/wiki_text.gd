@@ -1,7 +1,7 @@
 class_name WikiText
 extends RefCounted
 ## Hasła Wiki (#803, ekran z Ustawień): wszystko liczone z danych gry, bez osobnego tekstu do pilnowania.
-## Działy: jednostki, budynki, klasy i przewagi (z regułami: drzewce, bełty, Odwet), towary, generałowie. Wiki pokazuje wszystkie epoki; hasło ma epokę,
+## Działy: jednostki, budynki, klasy i przewagi (z regułami: drzewce, bełty, dziedzictwo, Odwet), towary, generałowie. Wiki pokazuje wszystkie epoki; hasło ma epokę,
 ## a panel przygasza te, do których gracz jeszcze nie doszedł. Hasła jednostek są bez liczb (decyzja właścicielki):
 ## epoka, gdzie się szkoli, ciąg produkcyjny (towar → wytwórca → z czego), kogo bije i kto ją kontruje.
 
@@ -215,6 +215,7 @@ static func trophy_entry() -> Entry:
 	e.body.append("%s." % BuildPanel.DESCRIPTIONS[BuildingTypes.Kind.TROPHY])
 	e.body.append("Dostajesz je po sezonie z minimum udziału, jedno na sezon. Kolor znaku i cokołu to liga na koniec sezonu.")
 	e.body.append("Stawiasz je z zakładki Trofea w panelu Buduj: bez kosztu i kolejki, najwyżej jedno trofeum danego sezonu.")
+	e.body.append("Top 4 sezonu dostaje też trofeum zwycięzcy z cyfrą miejsca, a 1. miejsce ma złoty wierzchołek.")
 	e.body.append("W bitwie to pusta kratka: nie jest celem, wojsko przez nie przechodzi.")
 	e.body.append("Rozbiórka zwraca je do kolekcji. Nowy sezon i Zacznij od nowa zdejmują trofea z zamku, kolekcja zostaje.")
 	return e
@@ -303,9 +304,23 @@ static func class_entries() -> Array[Entry]:
 	bolt.body.append("Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piechotę.")
 	bolt.body.append("Jednostki: %s." % _join(_names(UnitTypes.ARMOR_PIERCING)))
 	out.append(bolt)
+	var legacy := Entry.new("Dziedzictwo", -1)
+	legacy.body.append("Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon.")
+	legacy.body.append("W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy." %
+			UnitTypes.MAX_LEGACY_SQUADS)
+	legacy.body.append("Harcownik rzuca w biegu, odskakuje przed zwarciem i nie bije budynków.")
+	var leagues := PackedStringArray(TrophyNet.LEAGUE_NAMES.slice(SeasonLadder.VETERAN_LEAGUE))
+	var last := leagues[leagues.size() - 1]
+	leagues.remove_at(leagues.size() - 1)
+	legacy.body.append("W Sezonie 1 Harcownika dostają ligi %s i %s." % [", ".join(leagues), last])
+	legacy.body.append("Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie." % Hud.VETERANS_LABEL)
+	legacy.body.append("Na Donżonie powiewa wtedy proporzec w kolorze najlepszej ligi.")
+	legacy.body.append("Jednostki: %s." % _join(_names(UnitTypes.LEGACY)))
+	out.append(legacy)
 	out.append(revenge_entry())
 	out.append(start_entry())
 	out.append(season_entry())
+	out.append(hall_entry())
 	out.append(ruler_entry())
 	return out
 
@@ -424,6 +439,19 @@ static func season_entry() -> Entry:
 	season.body.append("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie.")
 	season.body.append("Nowy sezon zaczyna zamek od nowa na nowym terenie, a nagrody za ligę czekają w poczcie.")
 	return season
+
+
+## Sala chwały (#877, ADR 0100, 0114): kto do niej trafia i kiedy, spoza danych gry, obok Sezonów.
+static func hall_entry() -> Entry:
+	var e := Entry.new("Sala chwały", -1)
+	e.body.append("Ranking, zakładka Chwała: top 4 każdego sezonu z miejscem, nickiem i odznaką ligi, na zawsze.")
+	e.body.append("Trafia tu top 4 z ligi od %s wzwyż, 48 h po końcu sezonu. Bez takiego gracza miejsce jest puste." %
+			SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE - 1])
+	e.body.append("Po usunięciu konta wpis zostaje jako „%s”, bez nicku i odznaki." % HallOfFame.DELETED_NAME)
+	e.body.append("Skrzynia „%s” nad listą pokazuje podium z nagrodami top 4 trwającego sezonu." %
+			RankingPanel.CHEST_LABEL)
+	e.body.append("Top 4 dostaje też trofeum zwycięzcy z miejscem. Stawiasz je na zamku z zakładki Trofea.")
+	return e
 
 
 ## Władcy sezonowi (#871, ADR 0096, 0112): zasady draftu i wyboru spoza danych gry, obok Sezonów. Lista władców

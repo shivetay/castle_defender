@@ -57,6 +57,15 @@ func test_pvp_entries() -> bool:
 	assert_true(text.contains("od Drewnianej do Cesarskiej"), "nazwy lig")
 	assert_true(text.contains("minimum ataków") and text.contains("spada"), "minimum i aktywność")
 	assert_eq(season.age, -1, "bez epoki")
+	var hall := _find(WikiText.entries(S.CLASSES), "Sala chwały")
+	assert_true(hall != null, "hasło Sala chwały (#877)")
+	text = _text(hall)
+	assert_true(text.contains("zakładka Chwała") and text.contains(RankingPanel.CHEST_LABEL) and text.contains("podium"),
+			"gdzie jest Sala i nagrody top 4")
+	assert_true(text.contains("od Złotej") and text.contains("48 h") and text.contains("puste"), "próg, czas i puste miejsce")
+	assert_true(text.contains(HallOfFame.DELETED_NAME), "usunięte konto")
+	assert_true(text.contains("trofeum zwycięzcy"), "trofeum zwycięzcy")
+	assert_eq(hall.age, -1, "bez epoki")
 	return true
 
 
@@ -138,6 +147,7 @@ func test_building_entries() -> bool:
 	assert_true(trophy != null, "hasło Trofeum sezonu (#822)")
 	var text := _text(trophy)
 	assert_true(text.contains("zakładki Trofea") and text.contains("bez kosztu"), "skąd i za ile")
+	assert_true(text.contains("trofeum zwycięzcy z cyfrą miejsca"), "wariant zwycięzcy (#877)")
 	assert_true(text.contains("nie jest celem") and text.contains("do kolekcji"), "bitwa i rozbiórka")
 	assert_eq(trophy.age, -1, "bez epoki")
 	return true
@@ -168,6 +178,15 @@ func test_class_entries() -> bool:
 	assert_true(ranged.contains("Kontruje ją: lekka, szybka"), "strzelców kontrują lekka i szybka")
 	assert_true(ranged.contains(UnitTypes.unit_name(U.ARCHER)), "Łucznik w klasie strzeleckiej")
 	assert_true(_find(classes, "Inżynieria") != null and _find(classes, "Drzewce") != null, "inżynieria i drzewce")
+	var legacy := _text(_find(classes, "Dziedzictwo"))
+	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
+	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")
+	assert_true(legacy.contains("Stalowa, Złota i Cesarska"), "trzy ligi Harcownika (ADR 0113)")
+	assert_true(legacy.contains(Hud.VETERANS_LABEL) and legacy.contains("Donżonu"), "Kwatera weteranów na karcie Donżonu")
+	assert_true(legacy.contains("proporzec"), "proporzec według ligi")
+	var keep := _text(_find(WikiText.building_entries(), BuildingTypes.name_of(BuildingTypes.Kind.KEEP)))
+	assert_true(keep.contains("Kwaterę weteranów"), "opis Donżonu wspomina Kwaterę (#817)")
+	assert_true(keep.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Donżon szkoli Harcownika")
 	return true
 
 

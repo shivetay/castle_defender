@@ -40,6 +40,8 @@ signal scout_reports_loaded(rows: Array[Dictionary], ok: bool)
 ## Odpowiedź `ranking` (#27): wiersze tabeli rodzaju `kind` (RankingBoard.Kind). `ok` false: błąd sieci
 ## albo serwera.
 signal ranking_loaded(kind: int, rows: Array[RankingBoard.Row], ok: bool)
+## Odpowiedź `ranking` z Salą chwały (#877, RankingBoard.Kind.HALL). `ok` false: błąd sieci albo serwera.
+signal hall_loaded(board: HallOfFame.Board, ok: bool)
 ## Odpowiedź `season` (#640, SeasonState.parse_response); `state` null, gdy `ok` false (błąd sieci albo serwera)
 ## albo odpowiedź się nie nadaje.
 signal season_loaded(state: SeasonState, ok: bool)
@@ -100,6 +102,8 @@ signal flags_loaded(ok: bool)
 signal news_loaded(ok: bool)
 ## Kolekcja trofeów sezonu z serwera (#822): ok false przy błędzie; lista w `trophies` zostaje wtedy bez zmian.
 signal trophies_loaded(ok: bool)
+## Odblokowane jednostki dziedzictwa z serwera (#817): ok false przy błędzie; `legacy` zostaje wtedy bez zmian.
+signal legacy_loaded(ok: bool)
 ## Logowanie kontem Google (#292) skończyło się wynikiem `result` (GoogleAuth.Result): LINKED, gdy gość
 ## jest już powiązany z Google (to samo konto), albo błąd. Konto i połączenie z serwerem się nie zmieniają.
 signal google_done(result: int)
@@ -266,11 +270,18 @@ var _news_pending := false
 ## Najwcześniejsze następne pobranie wieści (Time.get_ticks_msec): po sukcesie REFRESH_S, po błędzie RETRY_S[3].
 var _news_next_ticks := 0
 ## Kolekcja trofeów sezonu (#822, ADR 0109): (sezon, liga), tylko w pamięci; serwer po połączeniu i co REFRESH_S.
-var trophies: Array[Vector2i] = []
+var trophies: Array[Vector3i] = []
 var _trophies_http: HTTPRequest
 var _trophies_pending := false
 ## Najwcześniejsze następne pobranie trofeów (Time.get_ticks_msec): po sukcesie REFRESH_S, po błędzie RETRY_S[3].
 var _trophies_next_ticks := 0
+## Odblokowane jednostki dziedzictwa (#817, ADR 0113), tylko w pamięci; serwer po połączeniu i co REFRESH_S. Jedna
+## instancja na całą grę: main daje ją rekrutacji, karcie Donżonu i proporcowi.
+var legacy := LegacyUnits.new()
+var _legacy_http: HTTPRequest
+var _legacy_pending := false
+## Najwcześniejsze następne pobranie odblokowań (Time.get_ticks_msec): po sukcesie REFRESH_S, po błędzie RETRY_S[3].
+var _legacy_next_ticks := 0
 var _push_pending := false
 ## Raporty błędów z gry (#500, ADR 0048): kolejka w loggerze (ustawia go main.gd), paczka idzie osobnym połączeniem
 ## najwyżej co ErrorReports.SEND_INTERVAL_S i od razu przy `flush()`. Naraz jedna paczka.
@@ -339,6 +350,8 @@ var flag_requests := 0
 var news_requests := 0
 ## Testy: pobrania kolekcji trofeów (#822) poza `sent_requests`.
 var trophy_requests := 0
+## Testy: pobrania odblokowań dziedzictwa (#817) poza `sent_requests`.
+var legacy_requests := 0
 ## Testy: pobrania stanu sezonu (#640) poza `sent_requests`, bo odświeżanie idzie samo co kilka minut.
 var season_requests := 0
 ## Żądania władców bez sieci (testy): {"call", "body"}.
@@ -450,6 +463,10 @@ func _ready() -> void:
 	_trophies_http.timeout = TIMEOUT_S
 	add_child(_trophies_http)
 	_trophies_http.request_completed.connect(_on_trophies_completed)
+	_legacy_http = HTTPRequest.new()
+	_legacy_http.timeout = TIMEOUT_S
+	add_child(_legacy_http)
+	_legacy_http.request_completed.connect(_on_legacy_completed)
 	_errors_http = HTTPRequest.new()
 	_errors_http.timeout = TIMEOUT_S
 	add_child(_errors_http)
@@ -470,6 +487,8 @@ func _process(delta: float) -> void:
 		load_news()
 	if state == State.ONLINE and not _trophies_pending and ticks >= _trophies_next_ticks:
 		load_trophies()
+	if state == State.ONLINE and not _legacy_pending and ticks >= _legacy_next_ticks:
+		load_legacy()
 	if state == State.ONLINE and not _season_busy and ticks >= _season_next_ticks:
 		load_season()
 	if ticks >= _errors_next_ticks:
@@ -565,6 +584,8 @@ func accept_google_account() -> bool:
 	_castle_hold = true  # do przeładowania nic nie idzie na serwer nowego konta
 	trophies.clear()  # kolekcja innego konta (#822)
 	_trophies_next_ticks = 0
+	legacy.unlocked.clear()  # odblokowania innego konta (#817)
+	_legacy_next_ticks = 0
 	season = null  # stan sezonu innego konta (#640)
 	rulers = null  # i władcy (#871)
 	_rulers_next = {}
@@ -787,8 +808,8 @@ func handle_targets(result: int, code: int, body: String) -> void:
 	targets_found.emit(TargetSearch.parse_response(SupabaseConfig.parse_json(body)), true, false)
 
 
-## Tabela rankingu `kind` (RankingBoard.Kind, #27); wynik przychodzi w `ranking_loaded`. False, gdy
-## nie ma sieci. Gdy trwa żądanie innego rodzaju, ten idzie zaraz po nim.
+## Tabela rankingu `kind` (RankingBoard.Kind, #27); wynik przychodzi w `ranking_loaded`, a Sala chwały (#877)
+## w `hall_loaded`. False, gdy nie ma sieci. Gdy trwa żądanie innego rodzaju, ten idzie zaraz po nim.
 func load_ranking(kind: int) -> bool:
 	if not is_online() or user_id().is_empty():
 		return false
@@ -817,7 +838,10 @@ func handle_ranking(result: int, code: int, body: String) -> void:
 	_ranking_kind = -1
 	if kind < 0:
 		return
-	if outcome_of(result, code) != Outcome.OK:
+	var ok := outcome_of(result, code) == Outcome.OK
+	if kind == RankingBoard.Kind.HALL:
+		hall_loaded.emit(HallOfFame.parse_response(SupabaseConfig.parse_json(body)) if ok else HallOfFame.Board.new(), ok)
+	elif not ok:
 		ranking_loaded.emit(kind, [] as Array[RankingBoard.Row], false)
 	else:
 		ranking_loaded.emit(kind, RankingBoard.parse_response(SupabaseConfig.parse_json(body), kind), true)
@@ -1526,6 +1550,43 @@ func _on_trophies_completed(result: int, code: int, _headers: PackedStringArray,
 	handle_trophies(result, code, body.get_string_from_utf8())
 
 
+## Pobiera odblokowane jednostki dziedzictwa z `public.player_rewards` (#817); wynik w `legacy_loaded`. False: brak
+## sieci albo pobranie już trwa.
+func load_legacy() -> bool:
+	if _legacy_pending or not is_online() or user_id().is_empty():
+		return false
+	_legacy_pending = true
+	_legacy_next_ticks = Time.get_ticks_msec() + RETRY_S[3] * 1000
+	if fake_transport:
+		legacy_requests += 1
+		return true
+	if _legacy_http == null:
+		_legacy_pending = false
+		return false
+	var err := _legacy_http.request(config.url + LegacyNet.LIST_PATH, rest_headers(), HTTPClient.METHOD_GET)
+	if err != OK:
+		handle_legacy(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+## Obsługa odpowiedzi z odblokowaniami (bez sieci, wołana też z testów): wiersze do `legacy`, następne pobranie
+## za REFRESH_S. Przy błędzie odblokowania zostają, a ponowna próba idzie po RETRY_S[3].
+func handle_legacy(result: int, code: int, body: String) -> void:
+	_legacy_pending = false
+	var rows: Variant = SupabaseConfig.parse_json(body) if outcome_of(result, code) == Outcome.OK else null
+	if not rows is Array:
+		legacy_loaded.emit(false)
+		return
+	LegacyNet.fill(legacy, rows)
+	_legacy_next_ticks = Time.get_ticks_msec() + LegacyNet.REFRESH_S * 1000
+	legacy_loaded.emit(true)
+
+
+func _on_legacy_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_legacy(result, code, body.get_string_from_utf8())
+
+
 ## Wysyła paczkę raportów błędów (#500, Edge Function `client_errors`); odpowiedź w `handle_errors`. False: brak
 ## loggera, sieci albo sesji, pusta kolejka albo poprzednia paczka jeszcze idzie. Paczka bez sieci czeka w kolejce.
 func send_errors() -> bool:
@@ -2218,6 +2279,8 @@ func _account_lost() -> void:
 	_conflicts = 0
 	trophies.clear()
 	_trophies_next_ticks = 0
+	legacy.unlocked.clear()
+	_legacy_next_ticks = 0
 	season = null
 	rulers = null
 	_rulers_next = {}

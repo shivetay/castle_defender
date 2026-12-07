@@ -33,6 +33,7 @@ enum Unit {
 	FIELD_GUN, CULVERIN, BOMBARD,
 	WAR_WAGON,
 	KNIGHT,
+	HARCOWNIK,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -135,6 +136,10 @@ const UNITS: Array = [
 	# (BattleConfig.CHARGE_UNITS). Ewolucja Kopijnika (EVOLUTIONS). Żywność TYMCZASOWA.
 	["Rycerz konny", C.FAST, 2, 240, 30, 1, 5, "A51", K.STABLE, {R.FOOD: 25},
 			{G.HORSE: 1, G.SADDLE: 1, G.PLATE_ARMOR: 1, G.LANCE: 1, G.SWORD: 1}],
+	# Jednostka dziedzictwa Sezonu 1 (#817, ADR 0097, ADR 0113): konny oszczepnik epoki I, statystyki stałe. Szkoli go
+	# Donżon (Kwatera weteranów) bez badań, tylko po odblokowaniu (LEGACY, LegacyUnits). Koszt jak Jeździec plus
+	# 2 oszczepy, bez złota. Rzut w biegu, odskok i brak ataku na budynki: BattleConfig.SKIRMISHERS. TYMCZASOWE.
+	["Harcownik", C.FAST, 0, 60, 10, 3, 6, "", K.KEEP, {R.FOOD: 15}, {G.HORSE: 1, G.SADDLE: 1, G.JAVELIN: 2}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -146,12 +151,12 @@ const AGE_GOODS_COST := {
 }
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
-## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
+## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny, Harcownik) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046).
 ## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_siege_engineering.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -159,10 +164,10 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
 ## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622),
 ## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626), Wóz bojowy 4 (#627), Rycerz konny 2
-## jak konnica (#469). Decyzja
+## jak konnica (#469), Harcownik 2 (#817). Decyzja
 ## balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
-		1, 2, 1, 1, 4, 6, 8, 4, 2]
+		1, 2, 1, 1, 4, 6, 8, 4, 2, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -187,7 +192,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
-		"Taraśnica", "Kolubryna", "Bombarda", "Wóz bojowy", "Rycerz"]
+		"Taraśnica", "Kolubryna", "Bombarda", "Wóz bojowy", "Rycerz", "Harcownik"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -229,6 +234,7 @@ const ROLES: Array[String] = [
 	"Kula 120 z 3-10 kratek co 7 s. Bije tylko mury, palisady i bramy.",
 	"Ruchoma osłona: 4 najbliższych strzelców obok dostaje −50% od strzał i kul. Strzela z 4 kratek.",
 	"Ciężka jazda w zbroi płytowej. Pierwsze uderzenie to szarża ×2. Następca Kopijnika.",
+	"Konny oszczepnik: rzuca w biegu i odskakuje przed zwarciem. Nie bije budynków.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.
@@ -314,6 +320,18 @@ static func carry(unit: int) -> int:
 ## Utrzymanie jednej jednostki w żywności na godzinę (#214).
 static func upkeep(unit: int) -> int:
 	return UPKEEP[unit] if unit >= 0 and unit < UPKEEP.size() else 0
+
+
+## Jednostki dziedzictwa (#817, ADR 0095, ADR 0113): szkoli je Donżon tylko po odblokowaniu za sezon (LegacyUnits).
+## W ataku najwyżej MAX_LEGACY_SQUADS oddział (AttackPick, AttackPlan, serwer `bad_army`), a w obronie walczy tylko
+## pierwszy oddział dziedzictwa w kolejności armii (Battle). Tę samą listę ma serwer (migracja `*_harcownik.sql`).
+const LEGACY: Array[int] = [Unit.HARCOWNIK]
+const MAX_LEGACY_SQUADS := 1
+
+
+## Czy `unit` to jednostka dziedzictwa (LEGACY).
+static func is_legacy(unit: int) -> bool:
+	return LEGACY.has(unit)
 
 
 ## Jednostki tylko do zwiadu (#648): nie idą do ataku ani do obrony (ScoutConfig.SCOUT_UNITS).

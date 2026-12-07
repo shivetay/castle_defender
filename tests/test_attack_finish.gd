@@ -4,8 +4,8 @@ extends TestCase
 
 const U := UnitTypes.Unit
 const MIGRATION := "res://supabase/migrations/20261119183238_finish_attack.sql"
-## Najnowsza wersja `private.unit_carry` i `private.unit_count` (Rycerz konny, #469).
-const CARRY_MIGRATION := "res://supabase/migrations/20261208120000_knight.sql"
+## Najnowsza wersja `private.unit_carry` i `private.unit_count` (Harcownik, #817).
+const CARRY_MIGRATION := "res://supabase/migrations/20261222100000_harcownik.sql"
 
 
 ## Piechota 5, konnica 10, taran 0; więcej ocalałych daje więcej capacity.

@@ -66,7 +66,7 @@ const CLASSES: Array = [
 ## nad głową i krok w biegu), #623, ogniomistrz (garnek z prochem i smołą w płomieniu), #625, a działa (#626):
 ## taraśnica (krótka lufa na lekkim łożu), kolubryna (długa lufa na łożu z kołami) i bombarda (gruba lufa z wylotem
 ## na ciężkim łożu), oraz wóz bojowy (wysoka ściana z desek ze strzelnicą i lufą nad burtą, na kołach), #627, rycerz
-## konny (garnczkowy hełm ze szparą i czerwonym pióropuszem), #469.
+## konny (garnczkowy hełm ze szparą i czerwonym pióropuszem), #469, harcownik (oszczep wbity w podkowę), #817.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -106,6 +106,7 @@ const UNITS: Array = [
 	[".eEe.", "eiiie", "eEEEe", "kmmmk", "k...k"],
 	["fEEe.", "lwwwm", "lwfwm", "lwwwm", "k...k"],
 	["..r..", ".fEe.", "fiiie", "fEEEe", ".Eee."],
+	["...f.", "..l..", "fl.Ee", "f...e", ".Eee."],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,

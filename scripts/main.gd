@@ -336,7 +336,7 @@ var _cursor_ok := true
 ## Podgląd budowy w trybie budowy (#509, ADR 0040): ramka bez kosztu do Buduj; null, gdy go nie ma.
 var _preview: BuildPreview
 ## Trofeum sezonu (sezon, liga) wybrane w zakładce Trofea (#822) do postawienia w trybie budowy; (0, 0): brak.
-var _trophy := Vector2i.ZERO
+var _trophy := Vector3i.ZERO
 
 
 func _ready() -> void:
@@ -585,6 +585,7 @@ func _ready() -> void:
 	stats_panel.refresh_requested.connect(_refresh_stats)
 	hud.stats_pressed.connect(_on_stats_opened)
 	hud.help_pressed.connect(_on_card_help)
+	hud.veterans_pressed.connect(_on_veterans_opened)
 	settings_panel = SettingsPanel.new()
 	settings_panel.visible = false
 	layer.add_child(settings_panel)
@@ -680,6 +681,7 @@ func _ready() -> void:
 	recruit_panel.limit_pressed.connect(_on_army_limit_info)
 	net = SupabaseClient.new()
 	net.error_logger = error_logger
+	recruitment.legacy = net.legacy  # odblokowania dziedzictwa z serwera (#817), jedna instancja
 	# start bez zapisu (reinstalacja): zamek z serwera ma pierwszeństwo przed nowym (#23)
 	net.local_fresh = saved == null
 	net.state_changed.connect(_on_net_state)
@@ -687,6 +689,7 @@ func _ready() -> void:
 	net.targets_found.connect(_on_targets_found)
 	net.revenge_found.connect(_on_revenge_found)
 	net.ranking_loaded.connect(ranking_panel.set_rows)
+	net.hall_loaded.connect(ranking_panel.set_hall)
 	net.attack_started.connect(_on_player_attack_started)
 	net.attack_finished.connect(_on_attack_finished)
 	net.attack_launched.connect(_on_player_launched)
@@ -708,6 +711,7 @@ func _ready() -> void:
 	net.mail_loaded.connect(_on_mail_loaded)
 	net.news_loaded.connect(_on_news_loaded)
 	net.trophies_loaded.connect(_on_trophies_loaded)
+	net.legacy_loaded.connect(_on_legacy_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
 	net.tax_claimed.connect(_on_tax_claimed)
@@ -1559,9 +1563,9 @@ func _on_preview_confirmed() -> void:
 	queue_redraw()
 
 
-## Czy trofeum `trophy` (sezon, liga) stanie na kratce `cell`: wolna kratka poza luką umocnień, a trofeum tego
+## Czy trofeum `trophy` (sezon, liga, miejsce) stanie na kratce `cell`: wolna kratka poza luką umocnień, a trofeum tego
 ## sezonu jeszcze nie stoi (#822).
-static func trophy_fits(g: BuildGrid, cell: Vector2i, trophy: Vector2i) -> bool:
+static func trophy_fits(g: BuildGrid, cell: Vector2i, trophy: Vector3i) -> bool:
 	return trophy.x > 0 and not g.has_trophy(trophy.x) and g.can_place_trophy(cell)
 
 
@@ -1569,17 +1573,17 @@ static func trophy_fits(g: BuildGrid, cell: Vector2i, trophy: Vector2i) -> bool:
 ## Trofeum spoza aktualnej kolekcji z serwera (np. kolekcja innego konta po zmianie) nie staje (review #865).
 func _place_trophy(cell: Vector2i) -> void:
 	if not net.trophies.has(_trophy):
-		_trophy = Vector2i.ZERO
+		_trophy = Vector3i.ZERO
 		hud.set_building(false)
 		hud.message = TROPHY_NOT_OWNED
 		queue_redraw()
 		return
-	var id := grid.place_trophy(cell, _trophy.x, _trophy.y) if trophy_fits(grid, cell, _trophy) else 0
+	var id := grid.place_trophy(cell, _trophy.x, _trophy.y, _trophy.z) if trophy_fits(grid, cell, _trophy) else 0
 	if id == 0:
 		_refresh_preview()
 		return
 	var season := _trophy.x
-	_trophy = Vector2i.ZERO
+	_trophy = Vector3i.ZERO
 	hud.set_building(false)
 	hud.message = TROPHY_PLACED_MESSAGE % season
 	_save()
@@ -1626,7 +1630,7 @@ func _on_build_panel_opened() -> void:
 ## Sezony trofeów, które stoją na zamku (#822).
 static func placed_seasons(g: BuildGrid) -> Array[int]:
 	var out: Array[int] = []
-	for t: Vector2i in g.trophies.values():
+	for t: Vector3i in g.trophies.values():
 		out.append(t.x)
 	return out
 
@@ -1638,11 +1642,11 @@ func _on_trophies_loaded(ok: bool) -> void:
 		build_panel.trophy_pick = clampi(build_panel.trophy_pick, 0, maxi(0, net.trophies.size() - 1))
 
 
-## Postaw w zakładce Trofea (#822): tryb budowy trofeum Sezonu `season` w wariancie ligi `league`; dotknięcie mapy
-## pokazuje podgląd, Buduj stawia je od razu.
-func _on_trophy_requested(season: int, league: int) -> void:
+## Postaw w zakładce Trofea (#822): tryb budowy trofeum Sezonu `season` w wariancie ligi `league` (`place` > 0:
+## trofeum zwycięzcy z miejscem, #877); dotknięcie mapy pokazuje podgląd, Buduj stawia je od razu.
+func _on_trophy_requested(season: int, league: int, place: int) -> void:
 	_on_place_requested(BuildingTypes.Kind.TROPHY)
-	_trophy = Vector2i(season, league)
+	_trophy = Vector3i(season, league, place)
 	hud.message = TROPHY_BUILD_MESSAGE % season
 
 
@@ -1650,7 +1654,7 @@ func _on_trophy_requested(season: int, league: int) -> void:
 ## go stawiają. Gdy budynek staje od kilku epok, kolumna ma przycisk epoki (Hud.build_ages).
 func _on_place_requested(kind: int, age: int = -1) -> void:
 	_close_preview()
-	_trophy = Vector2i.ZERO
+	_trophy = Vector3i.ZERO
 	hud.overlay = false
 	hud.selected_kind = kind
 	hud.build_ages = BuildConfig.build_ages(kind, grid.manor_level(), research)
@@ -1751,7 +1755,7 @@ func _on_build_mode_changed(building: bool) -> void:
 	hud.hide_card()
 	_close_preview()
 	if not building:
-		_trophy = Vector2i.ZERO
+		_trophy = Vector3i.ZERO
 		hud.build_ages.clear()
 		hud.build_age = -1
 		hud.message = DEFAULT_MESSAGE
@@ -2101,9 +2105,13 @@ func _on_ranking_pressed() -> void:
 	queue_redraw()
 
 
-## Widok rankingu bez tabeli w pamięci: prośba do serwera (wynik w `ranking_loaded`).
+## Widok rankingu bez tabeli w pamięci: prośba do serwera (wynik w `ranking_loaded`, Sala chwały w `hall_loaded`).
 func _on_ranking_kind(kind: int) -> void:
-	if net == null or not net.load_ranking(kind):
+	if net != null and net.load_ranking(kind):
+		return
+	if kind == RankingBoard.Kind.HALL:
+		ranking_panel.set_hall(HallOfFame.Board.new(), false)
+	else:
 		ranking_panel.set_rows(kind, [] as Array[RankingBoard.Row], false)
 
 
@@ -3649,6 +3657,28 @@ func _on_army_opened() -> void:
 	queue_redraw()
 
 
+## Kwatera weteranów z karty Donżonu (#817): ekran Wojsko na zakładce epoki pierwszej odblokowanej jednostki
+## dziedzictwa, z nią zaznaczoną. Szkolenie idzie jak z Wojska (Recruitment pilnuje odblokowania i epoki).
+func _on_veterans_opened() -> void:
+	_tick()
+	_selected_id = 0
+	hud.hide_card()
+	_cursor = Rect2i()
+	hud.overlay = true
+	recruit_panel.open_unit(net.legacy.first_unit())
+	hud.message = Hud.VETERANS_LABEL
+	queue_redraw()
+
+
+## Odblokowania dziedzictwa z serwera (#817): proporzec na Donżonie i Kwatera weteranów na otwartej karcie.
+func _on_legacy_loaded(ok: bool) -> void:
+	if not ok:
+		return
+	if _selected_id != 0:
+		_refresh_card()
+	queue_redraw()
+
+
 ## „?” na karcie (#770, #803): jednostki budynku wojskowego do epoki gracza albo odbiorcy towarów wytwórcy.
 ## Karta zostaje.
 func _on_card_help() -> void:
@@ -4542,6 +4572,7 @@ func _refresh_card() -> void:
 	hud.card_pve = level >= 1 and kind == BuildingTypes.Kind.WATCHTOWER
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
 	hud.card_plain = plain_card(kind, pending)
+	hud.card_veterans = veteran_quarters_visible(kind, pending, net.legacy if net != null else null)
 	hud.card_check_disabled = seal_check.is_busy()
 	hud.card_seal_disabled = not seal_check.has_selection()
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
@@ -4556,7 +4587,7 @@ func _refresh_card() -> void:
 		hud.card_info = TaxNet.card_info(_tax, TaxCollector.rate(grid.age()), Time.get_ticks_msec(), _tax_known)
 		hud.card_info_missing = PackedStringArray()
 	elif kind == BuildingTypes.Kind.TROPHY:
-		hud.card_info = trophy_card_info(grid.trophies.get(_selected_id, Vector2i.ZERO) as Vector2i)
+		hud.card_info = trophy_card_info(grid.trophies.get(_selected_id, Vector3i.ZERO) as Vector3i)
 		hud.card_info_missing = PackedStringArray()
 	elif kind == BuildingTypes.Kind.SCOUT_HOUSE and level >= 1 and not pending:
 		# raport zwiadu jest w budynku (#28): misja w drodze albo ostatni raport
@@ -4569,7 +4600,8 @@ func _refresh_card() -> void:
 	hud.card_needs_ok = upgrade_needs_ok(kind, level, grid.manor_level(), pending, research)
 	var title := segment_title(BuildingTypes.name_of(kind, research, level), length)
 	if kind == BuildingTypes.Kind.TROPHY:
-		title = trophy_title((grid.trophies.get(_selected_id, Vector2i.ZERO) as Vector2i).x)
+		var t := grid.trophies.get(_selected_id, Vector3i.ZERO) as Vector3i
+		title = TrophyNet.title(t.x, t.z)
 	hud.show_card(title, status, can_upgrade, pending, middle_enabled)
 	queue_redraw()
 
@@ -4620,18 +4652,21 @@ static func segment_title(name: String, length: int) -> String:
 ## Karta z samym Zamknij (#232): donżon, chyba że ma zlecenie ulepszenia ze starego zapisu, wtedy zwykła karta
 ## z Anuluj (review #244). Targ i Tablica kart nie mają: dotknięcie otwiera Sklep albo Wieści (#759, #707), a karta
 ## Tablicy w budowie to zwykła karta z Anuluj.
-## Tytuł karty trofeum Sezonu `season` (#822).
-static func trophy_title(season: int) -> String:
-	return "Trofeum Sezonu %d" % season
-
-
-## Linia karty trofeum (#822): liga i że to ozdoba.
-static func trophy_card_info(trophy: Vector2i) -> String:
+## Linia karty trofeum (#822): liga i że to ozdoba; trofeum zwycięzcy (#877) zamiast tego miejsce i liga.
+static func trophy_card_info(trophy: Vector3i) -> String:
+	if trophy.z > 0:
+		return "%s, liga %s" % [TrophyNet.place_name(trophy.z), TrophyNet.league_name(trophy.y)]
 	return "Liga %s, ozdoba bez premii" % TrophyNet.league_name(trophy.y)
 
 
 static func plain_card(kind: int, pending: bool) -> bool:
 	return kind == BuildingTypes.Kind.KEEP and not pending
+
+
+## Czy karta budynku `kind` ma przycisk Kwatery weteranów (#817, ADR 0113): karta Donżonu (plain_card) u gracza
+## z co najmniej jedną odblokowaną jednostką dziedzictwa. Bez odblokowania karta zostaje bez zmian.
+static func veteran_quarters_visible(kind: int, pending: bool, legacy: LegacyUnits) -> bool:
+	return plain_card(kind, pending) and legacy != null and not legacy.unlocked.is_empty()
 
 
 ## Linia karty Komendy umocnień (#199): odliczanie Sprawdź, wynik albo zachęta do sprawdzenia.
@@ -4845,7 +4880,8 @@ func _draw() -> void:
 	if _grid_shown:
 		draw_texture(_grid_tex, Vector2.ZERO)
 	# w bitwie stany z bitwy; poza nią ruiny po ataku PvP (#99)
-	CastleView.draw_buildings(self, grid, textures, battle_states if battle_view != null and not _on_target_map() else _ruin_states)
+	CastleView.draw_buildings(self, grid, textures, battle_states if battle_view != null and not _on_target_map() else _ruin_states,
+			{}, net.legacy.best_league() if net != null else -1)
 	if not queue.orders.is_empty():
 		_draw_progress(queue.orders[0].building_id)
 		for extra in queue.orders[0].extra_ids:

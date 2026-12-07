@@ -264,10 +264,15 @@ static func missing(m: int, unit: int, age: int, research: Research = null) -> S
 ## inaczej powód po polsku (dla ekranu planu, #17).
 ## Z `research` (badania atakującego) sprawdza też technologie manewrów (#12); bez badań je pomija.
 ## Z `units` (rodzaj jednostek każdego oddziału, od oddziału 1) sprawdza też, czy oddział umie
-## wykonać swój manewr.
+## wykonać swój manewr, i limit oddziałów dziedzictwa (#817, UnitTypes.MAX_LEGACY_SQUADS).
 func problem(squad_count: int, age: int, research: Research = null, units: Array[int] = []) -> String:
 	if squad_count > max_squads(age):
 		return "Za dużo oddziałów: najwyżej %d" % max_squads(age)
+	var legacy := 0
+	for unit in units:
+		legacy += 1 if UnitTypes.is_legacy(unit) else 0
+	if legacy > UnitTypes.MAX_LEGACY_SQUADS:
+		return "Najwyżej %d oddział dziedzictwa" % UnitTypes.MAX_LEGACY_SQUADS
 	for o in orders:
 		if o.squad < 1 or o.squad > squad_count:
 			return "Rozkaz dla nieistniejącego oddziału"
