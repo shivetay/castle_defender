@@ -314,7 +314,7 @@ static func class_entries() -> Array[Entry]:
 	leagues.remove_at(leagues.size() - 1)
 	legacy.body.append("W Sezonie 1 Harcownika dostają ligi %s i %s." % [", ".join(leagues), last])
 	legacy.body.append("Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie." % Hud.VETERANS_LABEL)
-	legacy.body.append("Na Donżonie powiewa wtedy proporzec w kolorze najlepszej ligi.")
+	legacy.body.append("Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej.")
 	legacy.body.append("Jednostki: %s." % _join(_names(UnitTypes.LEGACY)))
 	out.append(legacy)
 	out.append(revenge_entry())
@@ -428,7 +428,7 @@ static func start_entry() -> Entry:
 	return start
 
 
-## Sezony i ligi (#640, ADR 0111): reguły PvP spoza danych gry, obok Odwetu. Bez liczb, bo progi, minimum ataków
+## Sezony i ligi (#640, ADR 0111), ze Skarbcem (#832, ADR 0108): reguły PvP spoza danych gry, obok Odwetu. Bez liczb, bo progi, minimum ataków
 ## i nagrody ustawia każdy sezon (zakładka „Sezon” na Tablicy pokazuje bieżące).
 static func season_entry() -> Entry:
 	var season := Entry.new("Sezony i ligi", -1)
@@ -437,6 +437,9 @@ static func season_entry() -> Entry:
 	season.body.append("Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig.")
 	season.body.append("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada.")
 	season.body.append("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie.")
+	season.body.append(("%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł"
+			+ " i proporzec, które widzą inni, i stawiasz trofea na zamku.") % TreasuryPanel.TITLE)
+	season.body.append("Bez połączenia kolekcję widać, ale wyboru nie zmienisz.")
 	season.body.append("Nowy sezon zaczyna zamek od nowa na nowym terenie, a nagrody za ligę czekają w poczcie.")
 	return season
 

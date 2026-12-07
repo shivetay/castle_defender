@@ -1,0 +1,80 @@
+class_name Showcase
+extends RefCounted
+## Nagrody na pokaz innego gracza (#641, ADR 0108; Skarbiec #832): pole `showcase` w odpowiedziach `ranking`,
+## `find_targets` i `defense_history` oraz w stanie Skarbca. Serwer liczy je z kolekcji i wyborów gracza,
+## a `_shared/showcase.ts` przepuszcza tylko znane klucze; tu te same granice, bo klient nie ufa odpowiedzi.
+## Brak klucza albo zła wartość: bez tej nagrody (-1).
+
+const AGE_MAX := 3
+const SEASON_MAX := 100000
+const LEGACY_MAX := 16
+
+## Herb: sezon (od 1) i liga (0 Drewniana..5 Cesarska); liga -1: bez herbu.
+var crest_season := 0
+var crest_league := -1
+## Odznaka (TreasuryNet.BadgeKind): ligi z `badge_league`, „Pionier” albo top 10 PvE z epoką `badge_age`; -1: bez.
+var badge_kind := -1
+var badge_league := -1
+var badge_age := -1
+## Tytuł „Złoty”/„Cesarski” z ligi; -1: bez albo ukryty.
+var title_league := -1
+## Proporzec Kwatery weteranów: jednostka dziedzictwa → liga wariantu.
+var legacy: Dictionary[int, int] = {}
+
+
+static func _league(v: Variant) -> int:
+	if not (v is int or v is float):
+		return -1
+	var f := float(v)
+	return int(f) if is_finite(f) and f == floorf(f) and f >= 0.0 and f <= SeasonState.TOP_LEAGUE else -1
+
+
+static func _whole(v: Variant, lo: int, hi: int) -> int:
+	if not (v is int or v is float):
+		return lo - 1
+	var f := float(v)
+	return int(f) if is_finite(f) and f == floorf(f) and f >= lo and f <= hi else lo - 1
+
+
+## Pokaz z pola `showcase`; zawsze obiekt (pusty, gdy pole złe albo go nie ma).
+static func parse(raw: Variant) -> Showcase:
+	var s := Showcase.new()
+	if not raw is Dictionary:
+		return s
+	var d := raw as Dictionary
+	var season := _whole(d.get("crest_season"), 1, SEASON_MAX)
+	var crest := _league(d.get("crest_league"))
+	if season >= 1 and crest >= 0:
+		s.crest_season = season
+		s.crest_league = crest
+	s.badge_league = _league(d.get("badge_league"))
+	if s.badge_league >= 0:
+		s.badge_kind = TreasuryNet.BadgeKind.LEAGUE
+	else:
+		var kind := TreasuryNet.BADGE_KINDS.find(str(d.get("badge_kind", "")))
+		if kind == TreasuryNet.BadgeKind.PIONEER:
+			s.badge_kind = kind
+		elif kind == TreasuryNet.BadgeKind.PVE_TOP10:
+			s.badge_age = _whole(d.get("badge_age"), 0, AGE_MAX)
+			if s.badge_age >= 0:
+				s.badge_kind = kind
+	s.title_league = _league(d.get("title_league"))
+	if d.get("legacy") is Dictionary:
+		var lg := d.get("legacy") as Dictionary
+		for key: Variant in lg.keys():
+			if s.legacy.size() >= LEGACY_MAX:
+				break
+			var unit := str(key).to_int() if str(key).is_valid_int() else -1
+			var league := _league(lg[key])
+			if UnitTypes.LEGACY.has(unit) and league >= 0:
+				s.legacy[unit] = league
+	return s
+
+
+## Liga proporca Kwatery weteranów na Donżonie: pierwsza jednostka dziedzictwa w kolejności UnitTypes.LEGACY,
+## jak na własnym zamku (LegacyUnits.first_unit); -1 bez proporca.
+func banner_league() -> int:
+	for unit in UnitTypes.LEGACY:
+		if legacy.has(unit):
+			return legacy[unit]
+	return -1

@@ -1,10 +1,22 @@
-// Nagrody za ligę na pokaz (#641, ADR 0108): pole `showcase` z `private.player_showcase` (ranking, karta celu,
-// historia obron). Funkcje przepuszczają tylko znane klucze z liczbami w zakresie, więc nic więcej o graczu nie wychodzi.
-// Liga 0 Drewniana..5 Cesarska, sezon od 1.
+// Nagrody na pokaz (#641, ADR 0108; Skarbiec #832): pole `showcase` z `private.player_showcase` (ranking, karta celu,
+// historia obron) i odpowiedź funkcji `showcase`. Funkcje przepuszczają tylko znane klucze z liczbami w zakresie
+// i znane rodzaje odznak, więc nic więcej o graczu nie wychodzi. Liga 0 Drewniana..5 Cesarska, sezon od 1,
+// epoka 0..3, jednostka dziedzictwa: rodzaj jednostki z UnitTypes.
 
 const LEAGUE_KEYS = ["crest_league", "badge_league", "pennant_league", "title_league"] as const;
+const BADGE_KINDS = new Set(["pioneer", "pve_top10"]);
+const AGE_MAX = 3;
+const UNIT_MAX = 255;
+const LEGACY_MAX = 16;
 
-export type Showcase = Partial<Record<(typeof LEAGUE_KEYS)[number] | "crest_season", number>>;
+export type Showcase = Partial<Record<(typeof LEAGUE_KEYS)[number] | "crest_season" | "badge_age", number>> & {
+  badge_kind?: string;
+  legacy?: Record<string, number>;
+};
+
+function league(v: unknown): v is number {
+  return Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 5;
+}
 
 export function cleanShowcase(raw: unknown): Showcase {
   const out: Showcase = {};
@@ -14,8 +26,8 @@ export function cleanShowcase(raw: unknown): Showcase {
   const r = raw as Record<string, unknown>;
   for (const key of LEAGUE_KEYS) {
     const v = r[key];
-    if (Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 5) {
-      out[key] = v as number;
+    if (league(v)) {
+      out[key] = v;
     }
   }
   const season = r.crest_season;
@@ -23,6 +35,29 @@ export function cleanShowcase(raw: unknown): Showcase {
     out.crest_season = season as number;
   } else {
     delete out.crest_league;
+  }
+  // odznaka spoza lig: zamiast badge_league, top 10 PvE z epoką
+  if (typeof r.badge_kind === "string" && BADGE_KINDS.has(r.badge_kind) && out.badge_league === undefined) {
+    const age = r.badge_age;
+    if (r.badge_kind === "pioneer") {
+      out.badge_kind = "pioneer";
+    } else if (Number.isInteger(age) && (age as number) >= 0 && (age as number) <= AGE_MAX) {
+      out.badge_kind = "pve_top10";
+      out.badge_age = age as number;
+    }
+  }
+  const legacy = r.legacy;
+  if (typeof legacy === "object" && legacy !== null && !Array.isArray(legacy)) {
+    const units: Record<string, number> = {};
+    for (const [unit, v] of Object.entries(legacy as Record<string, unknown>).slice(0, LEGACY_MAX)) {
+      const n = Number(unit);
+      if (/^\d+$/.test(unit) && n <= UNIT_MAX && league(v)) {
+        units[String(n)] = v;
+      }
+    }
+    if (Object.keys(units).length > 0) {
+      out.legacy = units;
+    }
   }
   return out;
 }

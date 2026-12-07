@@ -127,7 +127,7 @@ która je zmienia, musi wyjść od wersji z gałęzi.
 
 Brak.
 
-Stan na 2026-12-01, po wgraniu `20261202112000_mining`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
+Stan na 2026-12-07, po wgraniu `20261223100000_showcase_picks` (#886, #832). Weszła na `main` przed wgraniem, więc przez chwilę była niewgrana, a workflow „Wdrożenie funkcji Edge” po merge'u słusznie się zatrzymał. Wgrana 7.12.2026 przez MCP na prośbę właścicielki, numer w historii poprawiony na numer pliku (MCP nadał `20261207215756`). Treść 4 funkcji zgodna z plikiem (md5 `prosrc`). Na projekcie w transakcji, która się cofnęła: domyślny pokaz jak dotąd, wybór herbu, „Pioniera”, ukrycie tytułu i proporzec zmieniają pokaz, nagroda spoza kolekcji to `reward_not_owned`, `my_showcase` równa pokazowi, gracz widzi tylko swój wiersz, gracz i anon bez zapisu i wywołania RPC (`42501`), kaskada po usunięciu konta. Doradcy: przy nowych tabelach tylko uwagi jak przy każdej tabeli z odczytem własnym i admina. Potem ponowne uruchomienie workflow wdrożyło funkcje z #886, w tym nową `showcase`. Gdy plik migracji trafi na `main`, a nie zostanie od razu wgrany, dopisz go tutaj (wersja, nazwa, PR), a po wgraniu usuń.
 
 ### Pliki spoza tego repo
 
