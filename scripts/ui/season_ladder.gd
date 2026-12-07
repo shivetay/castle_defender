@@ -9,11 +9,14 @@ extends RefCounted
 const NAMES: Array[String] = TrophyNet.LEAGUE_NAMES
 ## Dopełniacz do zdań „do ligi …” i „Złota od …”.
 const NAMES_GEN: Array[String] = ["Drewnianej", "Kamiennej", "Żelaznej", "Stalowej", "Złotej", "Cesarskiej"]
-## Wzór herbu ligi (ADR 0098).
-const CRESTS: Array[String] = ["herb", "herb z pasem", "herb w krzyż", "herb w szachownicę", "herb z koroną",
+## Wzór herbu ligi (ADR 0098). Stalowa „w kratę” (szachownica), żeby wiersz drabinki z Harcownikiem (ADR 0113)
+## zmieścił się bez przycinania.
+const CRESTS: Array[String] = ["herb", "herb z pasem", "herb w krzyż", "herb w kratę", "herb z koroną",
 	"herb z orłem"]
-## Od tej ligi Harcownik (ADR 0098, zmienia ADR 0097) i tytuł „Złoty” / „Cesarski” (ADR 0108).
-const VETERAN_LEAGUE := 4
+## Od tej ligi Harcownik (Stalowa, Złota i Cesarska w Sezonie 1, ADR 0113, zmienia ADR 0098).
+const VETERAN_LEAGUE := 3
+## Od tej ligi tytuł „Złoty” / „Cesarski” (ADR 0108).
+const TITLE_LEAGUE := 4
 ## Mnożnik skrzyni, gdy odpowiedź nie ma `chest_mult` (ADR 0098, procent).
 const DEFAULT_CHEST: Array[int] = [100, 120, 140, 160, 180, 200]
 
@@ -53,6 +56,7 @@ static func extras(state: SeasonState, league: int) -> PackedStringArray:
 		out.append("+1 kolejka")
 	if league >= VETERAN_LEAGUE:
 		out.append("Harcownik")
+	if league >= TITLE_LEAGUE:
 		out.append("tytuł")
 	return out
 
@@ -85,6 +89,8 @@ static func earned(state: SeasonState, league: int) -> PackedStringArray:
 	if league >= slot:
 		var days := state.slot_days if state != null and state.has_season else 14
 		out.append("+1 miejsce w kolejce na %d dni" % days)
-	if league >= VETERAN_LEAGUE:
+	if league >= TITLE_LEAGUE:
 		out.append("Harcownik i tytuł %s" % ("Cesarski" if league >= SeasonState.TOP_LEAGUE else "Złoty"))
+	elif league >= VETERAN_LEAGUE:
+		out.append("Harcownik w Kwaterze weteranów")
 	return out
