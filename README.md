@@ -1427,6 +1427,10 @@ Edge Function `start_attack` (kod `season_closing`) są na projekcie `castle_def
 migracja `season_standings` (tabela sezonu `admin_season_standings` liczona tymi samymi regułami co rozliczenie,
 wspólne `private.season_standing_rows`, na projekcie `castle_defender`) i Edge Function `admin_seasons` (wdrożona); strona „Sezony” idzie
 osobnym PR-em w `castle_defender_admin`, a wykluczenie z top 4 w #853. Nagrody (#814, #815, #641, #816) i ekran „Nowy sezon” (#640) osobno.
+Zerowanie zamków na start sezonu (#813, ADR 0107) jest w kodzie: `season_tick` zeruje zamek, ranking PvE, boosty,
+tarczę i paczki sprzed sezonu (gracz z atakiem w toku po jego końcu), `players.castle_season` i `season_seed`,
+nowy zamek tylko z seedem z łańcucha `WorldSeed.first_playable`, a gra przed nowym zamkiem pokazuje okienko „Sezon N”.
+Migracja `season_castle_reset` i nowa wersja `start_attack` (kod `season_reset_pending`) są na projekcie `castle_defender`.
 Push o ataku (#30, ADR 0012), część serwerowa, jest w kodzie: tabela `push_tokens` (bez dostępu klienta), Edge Function `push_token` i wysyłka przez FCM z `finish_attack`, raz na atak. Migracja `push_tokens`, nowa Edge Function `push_token` i nowa wersja `finish_attack` są na projekcie; sekret `FCM_SERVICE_ACCOUNT` czeka na projekt Firebase (bez niego push się nie wysyła). Wtyczka Android i lokalne powiadomienie o końcu budowy idą w kolejnych PR-ach.
 Push o ataku (#30, ADR 0012), część kliencka, jest w kodzie: własna wtyczka Androida DunholdPush
 (Kotlin w `tools/android/push_plugin`, AAR budowany w CI przez `.github/scripts/build_push_plugin.sh`,

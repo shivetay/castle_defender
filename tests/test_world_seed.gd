@@ -47,6 +47,19 @@ func test_retry_sequence_is_deterministic() -> bool:
 	return true
 
 
+## #813 (ADR 0107): te same wektory sprawdza pgTAP (`season_castle_reset_test.sql`), bo serwer liczy łańcuch
+## seedów sezonu własną kopią `hash2` w SQL.
+func test_seed_chain_matches_server_vectors() -> bool:
+	assert_eq(PixelCanvas.hash2(1, 1, 0x5eed5), 889606337, "hash2(1, 1, 0x5eed5)")
+	assert_eq(PixelCanvas.hash2(WorldSeed.MAX_SEED, 31, 0x5eed5), 2078961476, "hash2 z zawijaniem 64-bitowym")
+	assert_eq(PixelCanvas.hash2(1999999999, 13, 0x5eed5), 884613809, "hash2(1999999999, 13, 0x5eed5)")
+	assert_eq(PixelCanvas.hash2(0x5eed, 0, 0), 1825898090, "hash2(0x5eed, 0, 0)")
+	assert_eq(WorldSeed.next_candidate(123456789, 1), 1802468919, "kandydat 1")
+	assert_eq(WorldSeed.next_candidate(123456789, 2), 336834156, "kandydat 2")
+	assert_eq(WorldSeed.next_candidate(123456789, 31), 37614623, "kandydat 31")
+	return true
+
+
 func test_map_without_room_for_manor_is_rejected() -> bool:
 	var map := TerrainMap.generate(WorldSeed.FALLBACK_SEED)
 	var mid := map.center()

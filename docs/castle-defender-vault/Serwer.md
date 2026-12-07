@@ -67,6 +67,8 @@ zawsze ([[ADR/0036-zapis-zamku-pomija-niezmienione-czesci|ADR 0036]]). Koszt zap
 „Zacznij od nowa” na koncie z sesją idzie przez Edge Function `castle_reset` i `public.reset_castle`: serwer usuwa
 zamek, obronę, łup czekający i zwiad gracza, a gra zakłada nowy zamek przez INSERT z tym samym seedem. Reset działa
 raz na 10 minut i nie w trakcie ataku ([[ADR/0050-reset-zamku-na-serwerze|ADR 0050]]).
+Start sezonu zeruje zamki tą samą funkcją w `season_tick`, a nowy zamek dostaje seed z łańcucha od `base`
+z numeru sezonu i id gracza ([[ADR/0107-zerowanie-zamkow-na-start-sezonu|ADR 0107]]).
 
 Rutyna po merge feature’a, który rusza backend (na **staging**):
 

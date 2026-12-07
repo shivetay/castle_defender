@@ -60,6 +60,13 @@ func _last(c: SupabaseClient) -> Dictionary:
 	return c.sent_requests[c.sent_requests.size() - 1] if not c.sent_requests.is_empty() else {}
 
 
+## Serwer nie ma zamku (pusta odpowiedź GET), a sezon zamku z `players` nie jest zerowaniem przez sezon (#813).
+func _reply_no_castle(c: SupabaseClient, season: Variant = null) -> void:
+	_reply(c, 200, [])
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.SEASON, "najpierw sezon zamku")
+	_reply(c, 200, [{"castle_season": season, "season_seed": null}])
+
+
 func _sync(c: SupabaseClient, n: int = 1, can_push: bool = true) -> void:
 	c.sync_castle(SEED, SaveGame.FORMAT_VERSION, {"n": n}, {"traps": [n]}, "Mieszko" if can_push else "",
 			can_push)
@@ -421,7 +428,7 @@ func test_rejected_push_restores_from_server() -> bool:
 func test_rejected_insert_stops_sync() -> bool:
 	var c := _client()
 	_sync(c, 1)
-	_reply(c, 200, [])
+	_reply_no_castle(c)
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.INSERT, "założenie")
 	assert_true((_last(c)["path"] as String).ends_with("select=revision,loot_applied,goods_applied,army_applied,doctrine_paid,doctrine_changed_at"), "z łupem w odpowiedzi")
 	_reply(c, 422, {"code": "PT422", "message": "over_capacity"})
@@ -475,7 +482,7 @@ func test_insert_only_with_identity() -> bool:
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.GET, "bez tożsamości tylko odczyt")
 	_sync(c, 2, true)
 	assert_eq(c.sent_requests.size(), sent + 1, "po onboardingu odczyt od nowa")
-	_reply(c, 200, [])
+	_reply_no_castle(c)
 	var insert := _last(c)
 	assert_eq(int(insert["call"]), SupabaseClient.CastleCall.INSERT, "założenie zamku")
 	assert_eq((insert["body"] as Dictionary)["map_seed"], SEED, "z seedem terenu")
@@ -539,7 +546,7 @@ func test_missing_player_on_insert_drops_account() -> bool:
 	var lost: Array[int] = [0]
 	c.account_lost.connect(func() -> void: lost[0] += 1)
 	_sync(c, 1)
-	_reply(c, 200, [])
+	_reply_no_castle(c)
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.INSERT, "założenie zamku")
 	var sent := c.sent_requests.size()
 	_reply(c, 409, {"code": "23503", "details": "Key is not present in table \"players\".",
@@ -563,7 +570,7 @@ func test_duplicate_on_insert_still_rereads() -> bool:
 	var lost: Array[int] = [0]
 	c.account_lost.connect(func() -> void: lost[0] += 1)
 	_sync(c, 1)
-	_reply(c, 200, [])
+	_reply_no_castle(c)
 	_reply(c, 409, {"code": "23505", "message": "duplicate key value violates unique constraint"})
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.GET, "konflikt: ponowny odczyt")
 	assert_eq(lost[0], 0, "konto zostaje")
@@ -578,4 +585,104 @@ func test_player_missing_reads_postgres_code() -> bool:
 	assert_true(not SupabaseClient.player_missing(400, JSON.stringify({"code": "23503"})), "tylko 409")
 	assert_true(not SupabaseClient.player_missing(409, "<html>"), "bez JSON")
 	assert_true(not SupabaseClient.player_missing(409, JSON.stringify({"code": 23503})), "kod jako tekst")
+	return true
+
+
+func test_season_reset_from_players_row() -> bool:
+	assert_eq(CastleSync.season_reset({"castle_season": 2, "season_seed": 4242}, 1), PackedInt64Array([2, 4242]),
+			"zamek z poprzedniego sezonu: zerowanie")
+	assert_eq(CastleSync.season_reset({"castle_season": 2, "season_seed": 4242}, -1), PackedInt64Array([2, 4242]),
+			"zamek sprzed sezonów: zerowanie")
+	assert_eq(CastleSync.season_reset({"castle_season": 2, "season_seed": 4242}, 2), PackedInt64Array(),
+			"zamek już z tego sezonu")
+	assert_eq(CastleSync.season_reset({"castle_season": 2, "season_seed": null}, -1), PackedInt64Array(),
+			"nowe konto w sezonie: bez seeda sezonu")
+	assert_eq(CastleSync.season_reset({"castle_season": null, "season_seed": null}, -1), PackedInt64Array(),
+			"przed sezonami")
+	assert_eq(CastleSync.season_reset({}, -1), PackedInt64Array(), "brak wiersza")
+	assert_true(CastleSync.season_path(UID).contains("id=eq." + UID), "własny wiersz players")
+	assert_true(CastleSync.season_path(UID).ends_with("select=castle_season,season_seed"), "tylko kolumny sezonu")
+	return true
+
+
+func test_sync_state_keeps_season() -> bool:
+	SaveGame.delete(SYNC_PATH)
+	var s := CastleSync.SyncState.load_from(SYNC_PATH)
+	assert_eq(s.season_for(UID), -1, "bez pliku: sezon nieznany")
+	s.player_id = UID
+	s.season = 3
+	s.save(SYNC_PATH)
+	var back := CastleSync.SyncState.load_from(SYNC_PATH)
+	assert_eq(back.season_for(UID), 3, "sezon wraca")
+	assert_eq(back.season_for(OTHER), -1, "sezon innego konta się nie liczy")
+	SaveGame.delete(SYNC_PATH)
+	return true
+
+
+## Start sezonu wyzerował zamek (#813): telefon nie zakłada starego zamku, tylko zgłasza nowy sezon i czeka.
+## Po przyjęciu sezonu i przeładowaniu sceny świeży zamek idzie przez INSERT.
+func test_season_reset_holds_sync_until_accepted() -> bool:
+	var c := _client(5)
+	var got: Array = []
+	c.season_reset.connect(func(season: int, first: int) -> void: got.append([season, first]))
+	_sync(c, 1)
+	_reply(c, 200, [])
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.SEASON, "serwer bez zamku: sezon zamku")
+	assert_eq(int(_last(c)["method"]), HTTPClient.METHOD_GET, "odczyt")
+	_reply(c, 200, [{"castle_season": 2, "season_seed": 4242}])
+	assert_eq(got, [[2, 4242]], "nowy sezon z początkiem łańcucha seedów")
+	var sent := c.sent_requests.size()
+	_sync(c, 2)
+	c.flush()
+	assert_eq(c.sent_requests.size(), sent, "stary zamek nie idzie na serwer")
+	c.accept_season(2)
+	assert_eq(CastleSync.SyncState.load_from(SYNC_PATH).season_for(UID), 2, "sezon przyjęty na telefonie")
+	SupabaseSession.clear(SESSION_PATH)
+	c.free()
+	# po przeładowaniu sceny: zapisu nie ma, sync.json zostaje
+	var next := SupabaseClient.new()
+	next.setup(SupabaseConfig.parse(JSON.stringify({
+		"url": "https://abc.supabase.co", "publishable_key": "sb_publishable_test123",
+	})), SESSION_PATH, SYNC_PATH)
+	next.sync_state = CastleSync.SyncState.load_from(SYNC_PATH)
+	next.fake_transport = true
+	next.local_fresh = true
+	next.handle_auth(SupabaseClient.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({
+		"access_token": "t1", "refresh_token": "r1", "expires_in": 3600,
+		"user": {"id": UID, "is_anonymous": true},
+	}))
+	var again: Array = []
+	next.season_reset.connect(func(season: int, _f: int) -> void: again.append(season))
+	_sync(next, 1)
+	_reply(next, 200, [])
+	_reply(next, 200, [{"castle_season": 2, "season_seed": 4242}])
+	assert_eq(again.size(), 0, "sezon już przyjęty")
+	assert_eq(int(_last(next)["call"]), SupabaseClient.CastleCall.INSERT, "świeży zamek przez INSERT")
+	_done(next)
+	return true
+
+
+## Brak zamku poza zerowaniem (nowe konto w sezonie): telefon zapamiętuje sezon i zakłada zamek.
+func test_new_account_in_season_inserts() -> bool:
+	var c := _client()
+	var got: Array = []
+	c.season_reset.connect(func(season: int, _f: int) -> void: got.append(season))
+	_sync(c, 1)
+	_reply_no_castle(c, 2)
+	assert_eq(got.size(), 0, "bez zgłoszenia sezonu")
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.INSERT, "założenie zamku")
+	assert_eq(c.sync_state.season_for(UID), 2, "sezon zamku zapamiętany")
+	_done(c)
+	return true
+
+
+## Błąd odczytu sezonu: zamek nie powstaje w ciemno, a po przerwie odczyt zaczyna się od nowa.
+func test_season_read_failure_retries_from_get() -> bool:
+	var c := _client()
+	_sync(c, 1)
+	_reply(c, 200, [])
+	c.handle_castle_rest(SupabaseClient.CastleCall.SEASON, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	assert_true(c._castle_dirty, "zapis czeka")
+	assert_eq(c._checked_user, "", "zamek do odczytu od nowa")
+	_done(c)
 	return true
