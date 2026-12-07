@@ -322,7 +322,7 @@ func test_general_draft() -> bool:
 	assert_eq(RulerNet.draft_title(RulerNet.KIND_GENERAL), RulerNet.DRAFT_GENERALS_TITLE, "tytuł")
 	assert_true(RulerNet.is_draft_letter(MailNet.message_from({"id": 1, "title": RulerNet.DRAFT_GENERALS_TITLE,
 		"body": "Jesteś w top 4."})), "list draftu generałów")
-	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261223100000_unique_generals.sql")
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261224100000_unique_generals.sql")
 	assert_true(sql.contains("'%s'" % RulerNet.DRAFT_GENERALS_TITLE), "tytuł listu jak na serwerze")
 	var p := SeasonRulerPanel.new()
 	p.open_draft(s, s.received_ms)

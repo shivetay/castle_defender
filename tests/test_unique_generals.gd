@@ -10,8 +10,8 @@ const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 const UNIQUE: Array[int] = [Generals.Kind.BOW_MASTER, Generals.Kind.FIRE_LORD, Generals.Kind.GATE_WARDEN,
 	Generals.Kind.SHIELD_MASTER]
-const MIGRATION := "res://supabase/migrations/20261223100000_unique_generals.sql"
-const CATALOG := "res://supabase/migrations/20261223110000_unique_generals_catalog.sql"
+const MIGRATION := "res://supabase/migrations/20261224100000_unique_generals.sql"
+const CATALOG := "res://supabase/migrations/20261224110000_unique_generals_catalog.sql"
 const RULERS_EDGE := "res://supabase/functions/rulers/index.ts"
 
 
