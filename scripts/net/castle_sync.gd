@@ -33,6 +33,8 @@ const SELECT_PUSH := "revision,loot_applied,goods_applied,army_applied,doctrine_
 ## Kod HTTP, którym serwer odrzuca zapis zamku spoza limitów surowców (#274, SQLSTATE PT422 w wyzwalaczu
 ## `castles_resources`). Telefon przywraca wtedy zamek z serwera, zamiast ponawiać ten sam zapis.
 const REJECTED_HTTP := 422
+## Kod odmowy w treści odpowiedzi 422, gdy w zamku jest władca spoza wyboru na sezon (#871, `ruler_locked`).
+const RULER_LOCKED := "ruler_locked"
 ## Pole w `castles.data` z tożsamością gracza z onboardingu (#228).
 const PROFILE_KEY := "profile"
 

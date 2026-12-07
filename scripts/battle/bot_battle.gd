@@ -9,9 +9,10 @@ extends RefCounted
 ## Bitwa z botem `bot` armią `army` ([rodzaj, liczba]): zamek z BotRoster, plan (kopia: bitwa nie zmienia
 ## zapisanego planu), badania, generał, perk władcy i doktryna zamku atakującego (#107). Fale ataku `waves`
 ## (#691, AttackPlan.waves_from; ZERO bez rezerw) wpuszczają rezerwy; null, gdy łamią limity (Battle.set_waves).
+## `ruler`: władca sezonowy atakującego (#872, Wódz: morale na start).
 static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPlan, research: Research,
 		general: Generals.General, ruler_perk: int, doctrine: int = CastleDoctrine.Doctrine.NONE,
-		waves: Vector2i = Vector2i.ZERO) -> Battle:
+		waves: Vector2i = Vector2i.ZERO, ruler: String = "") -> Battle:
 	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, spawn_of(bot, plan), battle_seed)
 	var copy := AttackPlan.from_dict(plan.to_dict())
 	copy.side2 = -1  # na zamku-bocie drugiego startu nie ma (#834, ADR 0110)
@@ -19,6 +20,7 @@ static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPl
 	b.apply_research(Battle.Side.ATTACKER, research)  # A1 topory i A2 łuki atakującego (#12)
 	b.set_general(Battle.Side.ATTACKER, general)  # generał ataku (#31)
 	b.set_ruler_perk(Battle.Side.ATTACKER, ruler_perk)  # Zdobywca (#32)
+	b.set_ruler(Battle.Side.ATTACKER, ruler)  # Wódz (#872)
 	b.set_doctrine(Battle.Side.ATTACKER, doctrine)  # Rycerska (#107)
 	if waves.x > 0 and not b.set_waves(waves.x, waves.y):
 		return null
@@ -46,7 +48,7 @@ static func from_start(bot: BotCastle, army: Array, start: Dictionary) -> Battle
 	var techs: Array[String] = AttackLaunch.parse_techs(start.get("techs"))
 	return create(bot, army, int(start.get("battle_seed", 0)), plan, AttackLaunch.research_of(techs),
 			Generals.general_from(start.get("general")), PlayerCastle.ruler_perk_from(start.get("ruler_perk")),
-			PlayerCastle.doctrine_from(start.get("doctrine")), waves)
+			PlayerCastle.doctrine_from(start.get("doctrine")), waves, Rulers.innate_id(start.get("attacker_ruler")))
 
 
 ## Seed bitwy bez sieci (jak przed #413): z seeda zamku i numeru celu.

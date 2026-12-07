@@ -7,13 +7,21 @@ extends Node2D
 ## (#411) ze zwojem w lewym górnym rogu okienka (z kropką alertu, gdy są nowe wiadomości), pod nią odznaka ligi
 ## w trwającym sezonie (#640, ADR 0111), która otwiera Tablicę na zakładce Sezon, i Zamknij z X w prawym górnym rogu
 ## okienka. Pod graczem i zamkiem linia z ligą i Elo.
+## Władcy sezonowi (#871): na dole przycisk „Wybierz władcę” (serwer nie ma jeszcze wyboru na sezon, a gracz ma
+## odblokowanych władców) albo „Draft władców” (gracz jest w trwającym drafcie top 4).
 
 signal closed
 signal mail_pressed
 ## Dotknięto odznaki ligi (#640): Tablica na zakładce Sezon.
 signal season_pressed
+## Dotknięto przycisku władców sezonowych (#871).
+signal action_pressed
 
-enum Target { NONE = -1, CLOSE = 100, MAIL = 101, SEASON = 102 }
+enum Target { NONE = -1, CLOSE = 100, MAIL = 101, SEASON = 102, ACTION = 103 }
+
+const CHOOSE_ACTION := "Wybierz władcę"
+const DRAFT_ACTION := "Draft władców"
+const ACTION_SIZE := Vector2(76, 14)
 
 ## Przyciski-ikony w górnych rogach okienka (#673): cel dotyku 14×14 px, ICON_INSET px od wewnętrznej
 ## krawędzi ramki.
@@ -45,6 +53,8 @@ var mail_news := false
 ## Liga w trwającym sezonie (#640, 0 Drewniana..5 Cesarska) i linia z ligą i Elo; -1: bez odznaki i linii.
 var league := -1
 var league_line := ""
+## Napis przycisku władców sezonowych (#871); pusty: bez przycisku.
+var action_label := ""
 var _pressed: int = Target.NONE
 
 
@@ -88,12 +98,21 @@ static func close_rect(box: Rect2) -> Rect2:
 
 ## Okienko z `head` liniami pod portretem i `perk` liniami perka z badań (0, gdy perka nie ma), wyśrodkowane
 ## nad dolnym paskiem HUD-u.
-static func box_rect(view: Vector2, head: int, perk: int) -> Rect2:
+## Z `action` na dole jest jeszcze przycisk władców sezonowych.
+static func box_rect(view: Vector2, head: int, perk: int, action: bool = false) -> Rect2:
 	var h := PAD + int(CREST_SIZE.y) + GAP + head * LINE_H + PAD
 	if perk > 0:
 		h += 2 * RULE_GAP + 2 + perk * LINE_H
+	if action:
+		h += int(ACTION_SIZE.y) + GAP
 	var area := Hud.backdrop_rect(view)
 	return Rect2(floorf((view.x - WIDTH) / 2.0), floorf(area.position.y + (area.size.y - h) / 2.0), WIDTH, h)
+
+
+## Przycisk władców sezonowych (#871) na środku dołu okienka `box`.
+static func action_rect(box: Rect2) -> Rect2:
+	return Rect2(Vector2(floorf(box.get_center().x - ACTION_SIZE.x / 2.0), box.end.y - PAD - ACTION_SIZE.y),
+			ACTION_SIZE)
 
 
 ## Tarcza herbowa u góry okienka `box`, pod wstęgą z imieniem.
@@ -164,7 +183,8 @@ static func info_lines(line: String, innate: String, r: Research, castle_age: in
 
 ## Okienko dla obecnych linii władcy na ekranie `view`.
 func box_for(view: Vector2) -> Rect2:
-	return box_rect(view, head_lines(player_line, innate_text, league_line).size(), perk_lines(research, age).size())
+	return box_rect(view, head_lines(player_line, innate_text, league_line).size(), perk_lines(research, age).size(),
+			not action_label.is_empty())
 
 
 func target_at(p: Vector2, view: Vector2) -> int:
@@ -175,6 +195,8 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		return Target.MAIL
 	if league >= 0 and season_rect(box).has_point(p):
 		return Target.SEASON
+	if not action_label.is_empty() and action_rect(box).has_point(p):
+		return Target.ACTION
 	return Target.NONE
 
 
@@ -187,6 +209,9 @@ func activate(t: int) -> void:
 	elif t == Target.SEASON:
 		visible = false
 		season_pressed.emit()
+	elif t == Target.ACTION:
+		visible = false
+		action_pressed.emit()
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -222,7 +247,7 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 	var head := head_lines(player_line, innate_text, league_line)
 	var perk := perk_lines(research, age)
-	var box := box_rect(view, head.size(), perk.size())
+	var box := box_for(view)
 	PixelUi.popup(self, view, box, ruler_name)
 	PixelUi.crest(self, crest_rect(box), PixelUi.theme_age)
 	draw_texture_rect(PortraitArt.ruler_texture(ruler_id), portrait_rect(box), false)
@@ -241,6 +266,8 @@ func _draw() -> void:
 		Hud.paint_button(self, season_r, "", _pressed == Target.SEASON, false)
 		PixelIcons.draw_league_badge(self, (season_r.get_center() - Vector2(PixelIcons.LEAGUE_BADGE_SIZE) / 2).floor(),
 				league)
+	if not action_label.is_empty():
+		Hud.paint_button(self, action_rect(box), action_label, _pressed == Target.ACTION, false)
 	var close_r := close_rect(box)
 	Hud.paint_button(self, close_r, "", _pressed == Target.CLOSE, false)
 	_draw_cross(close_r)

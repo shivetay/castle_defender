@@ -219,6 +219,8 @@ var mail_panel: MailPanel
 var news_panel: NewsPanel
 ## Ekran „Nowy sezon” (#640) po zerowaniu zamku na start sezonu.
 var new_season_panel: NewSeasonPanel
+## Władcy sezonowi (#871): wybór na sezon z panelu władcy i kolejność w drafcie.
+var season_ruler_panel: SeasonRulerPanel
 ## Wiki (#803) z Ustawień: hasła o jednostkach, budynkach, klasach, towarach i generałach.
 var wiki_panel: WikiPanel
 var _news_seen := 0
@@ -595,12 +597,14 @@ func _ready() -> void:
 	ruler_panel.closed.connect(_on_overlay_closed)
 	ruler_panel.mail_pressed.connect(_on_mail_pressed)
 	ruler_panel.season_pressed.connect(_open_season)
+	ruler_panel.action_pressed.connect(_on_ruler_action)
 	mail_panel = MailPanel.new()
 	mail_panel.visible = false
 	layer.add_child(mail_panel)
 	mail_panel.closed.connect(_on_overlay_closed)
 	mail_panel.claim_requested.connect(_on_mail_claim)
 	mail_panel.read_requested.connect(_on_mail_read)
+	mail_panel.draft_requested.connect(_open_ruler_draft)
 	news_panel = NewsPanel.new()
 	news_panel.visible = false
 	layer.add_child(news_panel)
@@ -620,9 +624,16 @@ func _ready() -> void:
 	shop_panel.closed.connect(_on_overlay_closed)
 	shop_panel.claim_requested.connect(_on_shop_claim)
 	shop_panel.ad_requested.connect(_on_ad_requested)
+	season_ruler_panel = SeasonRulerPanel.new()
+	season_ruler_panel.visible = false
+	layer.add_child(season_ruler_panel)
+	season_ruler_panel.closed.connect(_on_overlay_closed)
+	season_ruler_panel.choose_requested.connect(_on_season_ruler_choose)
+	season_ruler_panel.prefs_requested.connect(_on_ruler_prefs)
 	new_season_panel = NewSeasonPanel.new()
 	new_season_panel.visible = false
 	layer.add_child(new_season_panel)
+	new_season_panel.ruler_picked.connect(_on_new_season_ruler)
 	info_popup = InfoPopup.new()
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
@@ -647,6 +658,7 @@ func _ready() -> void:
 	settings_panel.bug_report_submitted.connect(_on_bug_report_submitted)
 	if identity != null:
 		hud.ruler_id = identity.ruler
+		_sync_ruler()
 	else:
 		# pierwsze uruchomienie: najpierw wybór władcy, potem imię i nazwa zamku, nad wszystkim innym
 		# (ostatnie dziecko)
@@ -704,6 +716,10 @@ func _ready() -> void:
 	net.castle_reset_done.connect(_on_castle_reset_done)
 	net.season_reset.connect(_on_season_reset)
 	net.season_loaded.connect(_on_season_loaded)
+	net.rulers_loaded.connect(_on_rulers_loaded)
+	net.ruler_chosen.connect(_on_ruler_chosen)
+	net.ruler_prefs_saved.connect(season_ruler_panel.prefs_done)
+	net.ruler_locked.connect(_on_ruler_locked)
 	net.bug_report_sent.connect(settings_panel.show_bug_result)
 	add_child(net)
 	_add_rewarded()
@@ -849,8 +865,117 @@ func _on_season_loaded(state: SeasonState, ok: bool) -> void:
 	if ok:
 		news_panel.set_season(state)
 		new_season_panel.set_state(state)
+		net.load_rulers()  # władcy odświeżają się razem z sezonem (#871)
 	elif net.season == null:
 		news_panel.set_season(null, SeasonText.FAILED)
+
+
+# --- Władcy sezonowi (#871, ADR 0112) ----------------------------------------------------------------
+
+## Stan władców z serwera: ekran „Nowy sezon”, przycisk w poczcie i w panelu władcy. Władca w profilu idzie za
+## wyborem na serwerze (np. po reinstalacji), żeby zapis zamku nie trafiał na `ruler_locked`.
+func _on_rulers_loaded(state: RulerNet.State, ok: bool) -> void:
+	if not ok:
+		return
+	new_season_panel.set_rulers(state)
+	mail_panel.draft_open = state.draft_open(state.server_now(Time.get_ticks_msec()))
+	mail_panel.queue_redraw()
+	if ruler_panel.visible:
+		ruler_panel.action_label = _ruler_action(state)
+		ruler_panel.queue_redraw()
+	if identity == null or new_season_panel.visible:
+		return
+	var want := identity.ruler
+	if not state.chosen.is_empty():
+		want = state.chosen
+	elif state.season > 0 and Rulers.is_seasonal(identity.ruler):
+		want = Rulers.DEFAULT
+	if want != identity.ruler:
+		_set_ruler(want, true)
+
+
+## Napis przycisku władców w panelu władcy: draft ma pierwszeństwo przed wyborem; pusty bez żadnego.
+func _ruler_action(state: RulerNet.State) -> String:
+	if state == null:
+		return ""
+	if state.draft_open(state.server_now(Time.get_ticks_msec())):
+		return RulerPanel.DRAFT_ACTION
+	return RulerPanel.CHOOSE_ACTION if state.can_choose() else ""
+
+
+func _on_ruler_action() -> void:
+	if ruler_panel.action_label == RulerPanel.DRAFT_ACTION:
+		_open_ruler_draft()
+		return
+	hud.overlay = true
+	season_ruler_panel.get_parent().move_child(season_ruler_panel, -1)
+	season_ruler_panel.open_choose(net.rulers)
+
+
+func _open_ruler_draft() -> void:
+	hud.overlay = true
+	season_ruler_panel.get_parent().move_child(season_ruler_panel, -1)
+	season_ruler_panel.open_draft(net.rulers, Time.get_ticks_msec())
+
+
+func _on_season_ruler_choose(ruler: String) -> void:
+	if not net.choose_ruler(ruler):
+		season_ruler_panel.choose_done(SupabaseClient.NETWORK_ERROR)
+
+
+func _on_ruler_prefs(order: Array[String]) -> void:
+	if not net.save_ruler_prefs(order):
+		season_ruler_panel.prefs_done(SupabaseClient.NETWORK_ERROR)
+
+
+## Wybór na ekranie „Nowy sezon”. Bez sieci sezon zaczyna się bez wyboru, a władcę gracz wybierze potem w panelu władcy.
+func _on_new_season_ruler(ruler: String) -> void:
+	if not net.choose_ruler(ruler):
+		new_season_panel.finish()
+
+
+## Odpowiedź na wybór władcy. Na ekranie „Nowy sezon” władcę wpisuje do profilu dopiero start sezonu (stary zamek
+## nie idzie już na serwer); z panelu władcy władca trafia od razu do profilu i zamku.
+func _on_ruler_chosen(ruler: String, error: String) -> void:
+	if new_season_panel.visible:
+		new_season_panel.choose_done(error)
+		return
+	if error.is_empty():
+		_set_ruler(ruler, true)
+	elif error == "ruler_chosen":
+		net.load_rulers()
+	season_ruler_panel.choose_done(error)
+
+
+## Serwer odrzucił władcę w zamku: władca z wyboru na serwerze, a gdy to ten sam, Kasztelan (zawsze przechodzi).
+func _on_ruler_locked() -> void:
+	var fix := net.rulers.locked_fix() if net.rulers != null else Rulers.DEFAULT
+	if identity == null:
+		return
+	_set_ruler(fix if fix != identity.ruler else Rulers.DEFAULT, true)
+	net.load_rulers()
+
+
+## Perk wrodzony władcy z profilu (#872) w zamku i w armii: produkcja, czas budowy, obrona, szkolenie i utrzymanie.
+func _sync_ruler() -> void:
+	var id := Rulers.innate_id(identity.ruler) if identity != null else ""
+	grid.ruler = id
+	recruitment.ruler = id
+
+
+## Władca w profilu i w HUD-zie; z `save` zamek idzie od razu na serwer z nowym władcą.
+func _set_ruler(id: String, save: bool) -> void:
+	if identity == null:
+		return
+	identity.ruler = id
+	var err := PlayerProfile.write_identity(PlayerProfile.PATH, identity)
+	if err != OK:
+		push_warning("Nie udało się zapisać władcy w profilu: %s" % error_string(err))
+	hud.ruler_id = id
+	_sync_ruler()
+	hud.queue_redraw()
+	if save:
+		_save()
 
 
 ## Gracz otworzył Wieści: obejrzane do `latest_id`, herold znika. Zapis to jedna liczba w NewsBoard.PATH.
@@ -1369,7 +1494,7 @@ func _refresh_preview() -> void:
 	_cursor_ok = result == BuildQueue.Result.OK
 	if _cursor_ok:
 		hud.message = build_message(_preview.kind, grid.ruler_perk, _preview.length,
-				BuildQueue.new_level(_preview.kind, _preview.age))
+				BuildQueue.new_level(_preview.kind, _preview.age), grid.ruler)
 	else:
 		hud.message = _build_problem(result, _preview)
 	queue_redraw()
@@ -1462,7 +1587,7 @@ func _place_trophy(cell: Vector2i) -> void:
 ## Anuluj w podglądzie (#509): zamyka podgląd, tryb budowy zostaje.
 func _on_preview_discarded() -> void:
 	_close_preview()
-	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
 
 
 func _close_preview() -> void:
@@ -1471,9 +1596,9 @@ func _close_preview() -> void:
 	queue_redraw()
 
 
-## Czas budowy poziomu `level` z perkiem władcy `perk` (Budowniczy -10%, #32), jak w kolejce.
-static func _build_time(kind: int, level: int, perk: int = RulerPerks.Perk.NONE) -> int:
-	return RulerPerks.build_time_ms(BuildConfig.time_ms(kind, level), perk)
+## Czas budowy poziomu `level` z perkiem władcy `perk` (Budowniczy -10%, #32) i władcą `ruler` (Komes, #872), jak w kolejce.
+static func _build_time(kind: int, level: int, perk: int = RulerPerks.Perk.NONE, ruler: String = "") -> int:
+	return BuildQueue.time_ms(BuildConfig.time_ms(kind, level), kind, perk, ruler)
 
 
 ## Panel budowy (Buduj w trybie oglądania albo Zmień w trybie budowy).
@@ -1482,6 +1607,7 @@ func _on_build_panel_opened() -> void:
 	_selected_id = 0
 	_close_preview()
 	build_panel.ruler_perk = grid.ruler_perk
+	build_panel.ruler = grid.ruler
 	build_panel.manor_level = grid.manor_level()
 	build_panel.built_kinds = grid.kinds
 	build_panel.trophies = net.trophies
@@ -1528,7 +1654,7 @@ func _on_place_requested(kind: int, age: int = -1) -> void:
 	hud.build_ages = BuildConfig.build_ages(kind, grid.manor_level(), research)
 	hud.build_age = age
 	hud.set_building(true)
-	hud.message = build_message(kind, grid.ruler_perk, hud.build_length(), _build_level())
+	hud.message = build_message(kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
 	queue_redraw()
 
 
@@ -1544,7 +1670,7 @@ func _on_build_age_changed() -> void:
 		_preview.age = hud.build_age
 		_refresh_preview()
 		return
-	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
 	queue_redraw()
 
 
@@ -1552,26 +1678,27 @@ func _on_build_age_changed() -> void:
 ## budynku z jego kosztem w komunikacie; otwarty przez Buduj wraca do oglądania (review #160).
 func _on_build_panel_closed() -> void:
 	hud.overlay = false
-	hud.message = closed_message(hud.building, hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
+	hud.message = closed_message(hud.building, hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
 	queue_redraw()
 
 
 ## Komunikat trybu budowy: nazwa, koszt i czas wybranego budynku (z perkiem władcy `perk`). Odcinek
 ## wału, palisady albo fosy z `length` kratek (#371, #665) ma koszt z dopłatą w złocie i czas ×długość. `level`: poziom
 ## startowy z wybranej epoki (#664, ADR 0064), z nazwą tej epoki i sumą kosztów i czasów; 0 to start rodzaju.
-static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1, level: int = 0) -> String:
+static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1, level: int = 0,
+		ruler: String = "") -> String:
 	if kind == BuildingTypes.Kind.TROPHY:
 		return "%s: bez kosztu, staje od razu" % BuildingTypes.NAMES[kind]
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var n := length if BuildingTypes.has_segments(kind) else 1
 	return "%s: %s, %s" % [BuildingTypes.name_of(kind, null, lv), Hud.cost_text(BuildConfig.new_cost(kind, lv, n)),
-			Hud.format_time(RulerPerks.build_time_ms(BuildConfig.new_time_ms(kind, lv), perk) * n)]
+			Hud.format_time(BuildQueue.time_ms(BuildConfig.new_time_ms(kind, lv), kind, perk, ruler) * n)]
 
 
 ## Komunikat po zamknięciu panelu budowy bez Postaw.
 static func closed_message(building: bool, kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1,
-		level: int = 0) -> String:
-	return build_message(kind, perk, length, level) if building else DEFAULT_MESSAGE
+		level: int = 0, ruler: String = "") -> String:
+	return build_message(kind, perk, length, level, ruler) if building else DEFAULT_MESSAGE
 
 
 ## Czy Rybak albo Młyn nie staje tylko przez brak wody: ten sam prostokąt bez warunku wody byłby wolny
@@ -1612,7 +1739,7 @@ func _on_segment_changed() -> void:
 		_refresh_preview()
 		return
 	_close_preview()
-	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level())
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
 	queue_redraw()
 
 
@@ -2466,7 +2593,7 @@ func _on_attack_launched() -> void:
 func _local_bot_battle(bot: BotCastle, army: Array) -> Battle:
 	return BotBattle.create(bot, army, BotBattle.local_seed(bot, attack_target),
 			AttackPlan.from_dict(attack_plan.to_dict()), research, generals.attack_general(), grid.ruler_perk,
-			grid.doctrine, _attack_waves(army))
+			grid.doctrine, _attack_waves(army), grid.ruler)
 
 
 ## Odpowiedź startu wyprawy (#413): bitwa z danych serwera, a gdy start nie przeszedł, bez serwera. Gracz,
@@ -3686,12 +3813,16 @@ func _on_castle_reset_done(error: String) -> void:
 func _on_season_reset(season: int, first_seed: int) -> void:
 	new_season_panel.get_parent().move_child(new_season_panel, -1)  # nad panelami
 	new_season_panel.open(season, net.season)
+	new_season_panel.set_rulers(net.rulers)
 	new_season_panel.accepted.connect(_on_season_accepted.bind(season, first_seed), CONNECT_ONE_SHOT)
 	net.load_season()  # wynik poprzedniego sezonu i uprawnienia nowego
+	net.load_rulers()  # odblokowani władcy i wynik draftu (#871)
 
 
 func _on_season_accepted(season: int, first_seed: int) -> void:
 	_restoring = true  # stary zamek nie zapisuje się już ani nie idzie na serwer
+	# nowy zamek idzie z władcą wybranym na serwerze, a bez wyboru z Kasztelanem (#871, `ruler_locked`)
+	_set_ruler(net.rulers.locked_fix() if net.rulers != null else Rulers.DEFAULT, false)
 	var err := PlayerProfile.write_seed(PlayerProfile.PATH, first_seed)
 	if err != OK:
 		push_warning("Nie udało się zapisać seeda sezonu: %s" % error_string(err))
@@ -3718,6 +3849,7 @@ func _on_onboarding_finished(id: PlayerProfile.Identity) -> void:
 		return
 	identity = id
 	hud.ruler_id = id.ruler
+	_sync_ruler()
 	onboarding.queue_free()
 	onboarding = null
 	hud.overlay = false
@@ -4041,8 +4173,11 @@ func _on_portrait_pressed() -> void:
 	ruler_panel.mail_news = hud.mail_news
 	var season: SeasonState = net.season if net != null else null
 	var league := season.badge_league(season.server_now(Time.get_ticks_msec())) if season != null else -1
+	ruler_panel.action_label = _ruler_action(net.rulers if net != null else null)
 	ruler_panel.open(identity.ruler, "Gracz: %s · Zamek: %s" % [identity.player_name, identity.castle_name],
 			research, grid.age(), league, SeasonText.league_line(season) if league >= 0 else "")
+	if net != null:
+		net.load_rulers()
 	hud.message = "Złoto: %d" % economy.amounts[EconomyConfig.Res.GOLD]
 
 
@@ -4052,6 +4187,8 @@ func _on_mail_pressed() -> void:
 	_tick()
 	hud.overlay = true
 	mail_panel.open(economy)
+	var rulers: RulerNet.State = net.rulers if net != null else null
+	mail_panel.draft_open = rulers != null and rulers.draft_open(rulers.server_now(Time.get_ticks_msec()))
 	hud.message = "Poczta od twórców"
 	if net == null or not net.is_online():
 		mail_panel.show_offline()
@@ -4400,7 +4537,7 @@ func _refresh_card() -> void:
 	hud.card_seal_disabled = not seal_check.has_selection()
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
 	var length := grid.segment_ids(_selected_id).size()
-	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length)
+	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length, grid.ruler)
 	hud.card_output = card_output(kind, level, research, grid.age())
 	if hud.card_seal and not pending:
 		hud.card_info = seal_card_info(seal_check, _now_ms())
@@ -4514,7 +4651,7 @@ static func scout_card_info(s: Scouting, now_ms: int) -> String:
 ## (upgrade_needs).
 ## `length`: liczba kratek odcinka wału albo palisady (#371); koszt i czas to suma kratek.
 static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool,
-		perk: int = RulerPerks.Perk.NONE, length: int = 1) -> String:
+		perk: int = RulerPerks.Perk.NONE, length: int = 1, ruler: String = "") -> String:
 	if pending:
 		return "Trwa budowa"
 	if kind == BuildingTypes.Kind.KEEP:
@@ -4530,7 +4667,7 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 	if Ages.is_age_step(level + 1):
 		verb = "Przebuduj" if kind == BuildingTypes.Kind.MANOR else Ages.age_name(Ages.of_level(level + 1))
 	return "%s: %s, %s%s" % [verb, Hud.cost_text(BuildConfig.segment_cost(kind, level + 1, length)),
-			Hud.time_text(_build_time(kind, level + 1, perk) * length), BuildQueue.capacity_gain_text(kind, level + 1)]
+			Hud.time_text(_build_time(kind, level + 1, perk, ruler) * length), BuildQueue.capacity_gain_text(kind, level + 1)]
 
 
 ## Linia karty z wymaganiami następnego poziomu (po teście na telefonie), np. „Wymaga: Dwór poz. 3
@@ -4625,7 +4762,7 @@ func _on_seal_pressed() -> void:
 	if result == BuildQueue.Result.OK:
 		seal_check.prune(grid)
 		hud.message = "Uszczelnianie: %s, %s" % [BuildingTypes.NAMES[kind],
-				Hud.format_time(_build_time(kind, BuildConfig.start_level(kind), grid.ruler_perk))]
+				Hud.format_time(_build_time(kind, BuildConfig.start_level(kind), grid.ruler_perk, grid.ruler))]
 		_save()
 	elif result == BuildQueue.Result.NEEDS_TECH:
 		hud.message = _tech_hint(kind)

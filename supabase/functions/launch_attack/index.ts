@@ -21,6 +21,7 @@
 // i oddaje zapisany drugi start w odpowiedzi (`side2`, null: bez drugiego startu).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { attackRulers } from "../_shared/attack_rulers.ts";
 import { clientOutdated } from "../_shared/client_version.ts";
 import { MAX_GENERAL } from "../_shared/generals.ts";
 
@@ -151,6 +152,10 @@ Deno.serve(async (req) => {
   if (!row) {
     return json({ error: "launch_failed" }, 500);
   }
+  const rulers = await attackRulers(admin, attackId);
+  if (!rulers) {
+    return json({ error: "launch_failed" }, 500);
+  }
   return json({
     id: attackId,
     castle: row.castle ?? {},
@@ -166,6 +171,9 @@ Deno.serve(async (req) => {
     side: row.side ?? null,
     // #834: drugi start zapisany na serwerze (null: bez drugiego startu)
     side2: row.side2 ?? null,
+    // #872: władcy sezonowi obu stron z chwili startu
+    attacker_ruler: rulers.attacker_ruler,
+    defender_ruler: rulers.defender_ruler,
   });
 });
 

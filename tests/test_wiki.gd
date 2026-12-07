@@ -1,6 +1,6 @@
 extends TestCase
 ## Wiki (#803): hasła z danych gry dla każdej jednostki, budynku, towaru i generała, reguły PvP (Odwet, #41; Start ataku, #834;
-## Sezony i ligi, #640), hasła jednostek bez liczb,
+## Sezony i ligi, #640; Władcy, #871), hasła jednostek bez liczb,
 ## a lista, zakładki i treść mieszczą się na ekranie 320×180.
 
 const U := UnitTypes.Unit
@@ -68,6 +68,21 @@ func test_start_entry() -> bool:
 	assert_true(text.contains("Bez zwiadu też"), "pierwszy start bez zwiadu")
 	assert_true(text.contains("drugi start"), "drugi start po zwiadzie")
 	assert_true(text.contains("zamku-bocie jest jeden start"), "na bocie jeden start")
+	assert_eq(e.age, -1, "bez epoki")
+	return true
+
+
+## Władcy (#871, ADR 0112): Kasztelan zawsze, draft top 4 od Złotej przez 48 h, wybór do końca sezonu, perki z Rulers.
+func test_ruler_entry() -> bool:
+	var e := _find(WikiText.entries(S.CLASSES), "Władcy")
+	assert_true(e != null, "hasło Władcy")
+	var text := _text(e)
+	assert_true(text.contains("Kasztelan jest zawsze dostępny"), "Kasztelan")
+	assert_true(text.contains("od Złotej") and text.contains("48 h"), "draft top 4")
+	assert_true(text.contains("do końca sezonu"), "wybór bez zmiany")
+	for id in Rulers.SEASONAL:
+		assert_true(text.contains("%s: %s" % [Rulers.ruler_name(id), Rulers.innate_perk(id)]), "%s z perkiem" % id)
+	assert_true(text.contains("w każdej bitwie") and text.contains("w ataku na gracza"), "gdzie działają perki (#872)")
 	assert_eq(e.age, -1, "bez epoki")
 	return true
 

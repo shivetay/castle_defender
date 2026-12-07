@@ -38,22 +38,25 @@ func _init(now_ms: int = 0) -> void:
 
 ## Produkcja na godzinę dla zamku z siatki `grid`: gród plus budynki produkcyjne, razy premie
 ## ze zbadanych technologii (`research`, np. G1 +20% drewna) i z perka władcy Gospodarny (+10 punktów
-## procentowych do premii, #32). Budynek w ruinie po ataku PvP
+## procentowych do premii, #32) i z władcy Starosty (+15 punktów do drewna i kamienia, #872). Budynek w ruinie po ataku PvP
 ## (`grid.ruined`, #99) daje Ruins.PRODUCTION_PERCENT swojej produkcji.
 static func rates(grid: BuildGrid, research: Research = null) -> Array[int]:
 	var out: Array[int] = []
 	out.assign(EconomyConfig.BASE_PER_HOUR)
 	var perk_bonus := 0
 	var mill_bonus := 0
+	var ruler := ""
 	if grid != null:
 		_add_buildings(grid, out)
 		perk_bonus = RulerPerks.production_bonus(grid.ruler_perk)
 		mill_bonus = mill_percent(grid)
-	if research != null or perk_bonus > 0 or mill_bonus > 0:
+		ruler = grid.ruler
+	if research != null or perk_bonus > 0 or mill_bonus > 0 or not ruler.is_empty():
 		for res in out.size():
 			var percent := research.production_percent(res) if research != null else 100
 			if res == EconomyConfig.Res.FOOD:
 				percent += mill_bonus
+			percent += Rulers.production_bonus(res, ruler)
 			@warning_ignore("integer_division")
 			out[res] = out[res] * (percent + perk_bonus) / 100
 	return out

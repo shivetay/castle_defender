@@ -4,18 +4,22 @@ extends Node2D
 ## (tytuł i stan: „Nowa”, „Nagroda”, „Odebrane”), przewijana przeciągnięciem po całym wierszu. Dotknięcie otwiera
 ## wiadomość: tytuł, treść, nagroda z ikonami surowców, czas do wygaśnięcia i Odbierz. Otwarcie oznacza wiadomość
 ## jako przeczytaną (serwer), a nagrodę daje dopiero serwer (`mail_claim`). Poczta działa tylko online.
+## List „Draft władców” (#871) ma, dopóki draft trwa, przycisk Kolejność, który otwiera okno kolejności w drafcie.
 
 signal closed
 signal claim_requested(message_id: int)
 signal read_requested(message_id: int)
+## Dotknięto Kolejność na liście „Draft władców” (#871).
+signal draft_requested
 
-enum Target { NONE = -1, CLOSE = 100, BACK = 101, CLAIM = 102, ROW = 1000 }
+enum Target { NONE = -1, CLOSE = 100, BACK = 101, CLAIM = 102, DRAFT = 103, ROW = 1000 }
 
 const TITLE := "Poczta"
 const CLOSE_LABEL := "Zamknij"
 const BACK_LABEL := "Wróć"
 const CLAIM_LABEL := "Odbierz"
 const CLAIMED_LABEL := "Odebrane"
+const DRAFT_LABEL := "Kolejność"
 const LOADING := "Wczytywanie poczty..."
 const EMPTY := "Brak wiadomości"
 const NEW_TAG := "Nowa"
@@ -42,6 +46,8 @@ var open_id := 0
 var pending_claim := 0
 ## Linia nad przyciskami: wynik ostatniego odbioru albo błąd.
 var status := ""
+## Draft władców trwa (#871): list „Draft władców” ma przycisk Kolejność.
+var draft_open := false
 ## Pierwszy widoczny wiersz listy.
 var first := 0
 var _pressed: int = Target.NONE
@@ -182,13 +188,24 @@ func _opened() -> MailNet.Message:
 	return MailNet.find(messages, open_id) if open_id != 0 else null
 
 
+## Czy otwarta wiadomość `m` ma drugi przycisk: Odbierz (nagroda) albo Kolejność (draft władców).
+func has_second(m: MailNet.Message) -> bool:
+	return m.has_reward() or has_draft_button(m)
+
+
+func has_draft_button(m: MailNet.Message) -> bool:
+	return draft_open and RulerNet.is_draft_letter(m)
+
+
 func target_at(p: Vector2, view: Vector2) -> int:
 	var m := _opened()
 	if m != null:
-		if close_rect(view, m.has_reward()).has_point(p):
+		if close_rect(view, has_second(m)).has_point(p):
 			return Target.BACK
 		if m.has_reward() and claim_rect(view).has_point(p):
 			return Target.CLAIM
+		if has_draft_button(m) and claim_rect(view).has_point(p):
+			return Target.DRAFT
 		return Target.NONE
 	if close_rect(view, false).has_point(p):
 		return Target.CLOSE
@@ -213,6 +230,9 @@ func activate(t: int) -> void:
 			queue_redraw()
 		Target.CLAIM:
 			_claim()
+		Target.DRAFT:
+			visible = false
+			draft_requested.emit()
 		_:
 			if t >= Target.ROW and t - Target.ROW < messages.size():
 				open_message(messages[t - Target.ROW].id)
@@ -339,7 +359,9 @@ func _draw_message(view: Vector2, m: MailNet.Message) -> void:
 	if not status.is_empty():
 		var col := Palette.VALID if status.begins_with("Odebrano") else Palette.ACCENT
 		PixelFont.draw_centered(self, Rect2(0, info + 9, view.x, 10), PixelFont._fit(status, w), col)
-	Hud.paint_button(self, close_rect(view, m.has_reward()), BACK_LABEL, _pressed == Target.BACK, false)
+	Hud.paint_button(self, close_rect(view, has_second(m)), BACK_LABEL, _pressed == Target.BACK, false)
+	if has_draft_button(m):
+		Hud.paint_button(self, claim_rect(view), DRAFT_LABEL, _pressed == Target.DRAFT, false)
 	if m.has_reward():
 		Hud.paint_button(self, claim_rect(view), claim_label(m, pending_claim), _pressed == Target.CLAIM,
 				m.claimed or pending_claim != 0)

@@ -32,7 +32,8 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `mail_panel.gd` | Poczta władcy (#411): lista wiadomości, wiadomość z nagrodą i Odbierz, Poczta wymaga połączenia |
 | `news_panel.gd` | Tablica (#707, ADR 0085): modal z zakładką Wieści, lista z datą, treść wieści, Wróć; otwarcie oznacza wieści jako obejrzane |
 | `stats_panel.gd` | Statystyki z karty Dworu (#564): zakładki Gospodarka, Zbrojownia i Wojsko, wiersze liczone z danych zamku, odświeżane co sekundę |
-| `ruler_panel.gd` | Widok władcy z portretu: okienko w ramce epoki ze wstęgą z imieniem, portret na tarczy herbowej, perk z badań pod listwą, Poczta i Zamknij w górnych rogach okienka (#32, #658, #673) |
+| `ruler_panel.gd` | Widok władcy z portretu: okienko w ramce epoki ze wstęgą z imieniem, portret na tarczy herbowej, perk z badań pod listwą, Poczta i Zamknij w górnych rogach okienka, na dole „Wybierz władcę” albo „Draft władców” (#32, #658, #673, #871) |
+| `season_ruler_panel.gd` | Władcy sezonowi (#871): wybór władcy na sezon i okno kolejności w drafcie top 4 z ▲ i Zapisz |
 | `update_panel.gd` | Okno aktualizacji (#336): komunikat o nowej wersji (Aktualizuj / Później) albo ekran blokady (Aktualizuj / Sprawdź ponownie) |
 
 Orkiestracja trybów: `scripts/main.gd`. Ikony/rysunki UI: `scripts/gfx/pixel_icons.gd`, `pixel_font.gd`.

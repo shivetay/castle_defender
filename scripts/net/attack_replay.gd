@@ -39,6 +39,7 @@ static func parse_response(data: Variant) -> Dictionary:
 			"castle": castle as Dictionary, "defense": defense as Dictionary if defense is Dictionary else {},
 			"army": army, "plan": d.get("plan"), "techs": AttackLaunch.parse_techs(d.get("techs")),
 			"general": d.get("general"), "ruler_perk": d.get("ruler_perk"), "doctrine": d.get("doctrine"),
+			"attacker_ruler": d.get("attacker_ruler"), "defender_ruler": d.get("defender_ruler"),
 			"front": d.get("front"), "squad_limit": d.get("squad_limit"), "side": d.get("side"),
 			"side2": d.get("side2"), "result": result,
 			"loot": DefenseLog.parse_loot(d.get("loot")), "at_s": maxi(0, at_s)}

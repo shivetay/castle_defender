@@ -424,6 +424,31 @@ func test_rejected_push_restores_from_server() -> bool:
 	return true
 
 
+## Władca spoza wyboru na sezon (#871, `ruler_locked`, też HTTP 422): zamek nie wraca z serwera, a ten sam zapis
+## nie idzie ponownie; następny zapis gry (z poprawionym władcą) idzie od tej samej rewizji.
+func test_ruler_locked_push_waits_for_fix() -> bool:
+	var c := _client(5)
+	var locked: Array = []
+	var rejected: Array = []
+	c.ruler_locked.connect(func() -> void: locked.append(true))
+	c.castle_rejected.connect(func() -> void: rejected.append(true))
+	_sync(c, 1)
+	_reply(c, 200, [_row(5)])
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "zapis")
+	_reply(c, 422, {"code": "PT422", "message": CastleSync.RULER_LOCKED})
+	assert_eq(locked.size(), 1, "gra dostaje sygnał o władcy")
+	assert_eq(rejected.size(), 0, "bez przywracania zamku z serwera")
+	var sent := c.sent_requests.size()
+	c._process(SupabaseClient.PUSH_INTERVAL_S + 0.1)
+	assert_eq(c.sent_requests.size(), sent, "ten sam zapis nie wraca")
+	_sync(c, 2)
+	c._process(SupabaseClient.PUSH_INTERVAL_S + 0.1)
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "poprawiony zamek idzie")
+	assert_true((_last(c)["path"] as String).contains("revision=eq.5"), "od tej samej rewizji")
+	_done(c)
+	return true
+
+
 ## Odrzucone założenie zamku (na serwerze nic nie ma): synchronizacja stoi, bez pętli zapisów.
 func test_rejected_insert_stops_sync() -> bool:
 	var c := _client()

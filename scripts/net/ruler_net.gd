@@ -1,0 +1,212 @@
+class_name RulerNet
+extends RefCounted
+## Władcy gracza z serwera (#871, ADR 0112): kontrakt Edge Function `rulers`. Odblokowania, wybór na sezon i draft
+## liczy i zapisuje wyłącznie serwer; klient je pokazuje i wysyła tylko prośbę o wybór albo kolejność w drafcie.
+## Odpowiedź jest niezaufana: nieznane identyfikatory władców i liczby spoza zakresu odpadają.
+
+const PATH := "/functions/v1/rulers"
+## Tytuł listu z serwera do top 4 po sezonie (`private.season_draft_tick`); na nim jest przycisk kolejności.
+const DRAFT_TITLE := "Draft władców"
+const MAX_SEASON := 100000
+## Rozsądna górna granica czasu Unix (rok 2100).
+const MAX_TIME_S := 4102444800
+
+const DRAFT_RUNNING := "Draft trwa, wynik przyjdzie w poczcie"
+const DRAFT_WON := "Draft: dołącza %s"
+const DRAFT_NONE := "Draft: tym razem bez nowego władcy"
+
+const ERRORS := {
+	"ruler_locked": "Tego władcy jeszcze nie masz",
+	"ruler_chosen": "Władca na ten sezon już wybrany",
+	"no_season": "Sezon jeszcze się nie zaczął",
+	"draft_closed": "Draft już zamknięty",
+	"not_in_draft": "Nie jesteś w drafcie",
+}
+const ERROR_OTHER := "Nie udało się, spróbuj później"
+const NO_CONNECTION := "Brak połączenia"
+
+
+## Stan władców gracza z odpowiedzi `state`.
+class State:
+	extends RefCounted
+	## Zegar serwera w chwili odpowiedzi i czas na telefonie (ms, Time.get_ticks_msec) w chwili jej przyjęcia.
+	var now_s := 0
+	var received_ms := 0
+	## Odblokowani władcy sezonowi (Rulers.SEASONAL) i sezon draftu, z którego każdy przyszedł.
+	var unlocked: Dictionary[String, int] = {}
+	## Władcy do wyboru w trwającym sezonie (odblokowani przed jego startem).
+	var usable: Array[String] = []
+	## Sezon zamku na serwerze, 0 = brak.
+	var season := 0
+	## Wybór na sezon; pusty, gdy gracz jeszcze nie wybrał.
+	var chosen := ""
+	## Draft, w którym gracz jest (ostatni rozliczony sezon, miejsce w top 4).
+	var has_draft := false
+	var draft_season := 0
+	var draft_place := 0
+	var draft_closes_at := 0
+	var draft_resolved := false
+	var draft_prefs: Array[String] = []
+
+	## Zegar serwera teraz: czas z odpowiedzi plus to, co upłynęło na telefonie od jej przyjścia.
+	func server_now(ticks_ms: int) -> int:
+		return now_s + maxi(0, ticks_ms - received_ms) / 1000
+
+	## Czy gracz może jeszcze wybrać władcę na sezon: sezon jest, wyboru nie ma, a jest kogo wybrać poza Kasztelanem.
+	func can_choose() -> bool:
+		return season > 0 and chosen.is_empty() and not usable.is_empty()
+
+	## Władcy do wyboru po kolei: Kasztelan, a za nim odblokowani przed startem sezonu.
+	func choices() -> Array[String]:
+		var out: Array[String] = [Rulers.DEFAULT]
+		for id in Rulers.SEASONAL:
+			if usable.has(id):
+				out.append(id)
+		return out
+
+	## Czy kolejność w drafcie da się jeszcze zmienić w chwili `at_s` (zegar serwera).
+	func draft_open(at_s: int) -> bool:
+		return has_draft and not draft_resolved and at_s < draft_closes_at
+
+	## Kolejność w oknie draftu: zapisane preferencje, potem reszta w stałej kolejności, bez posiadanych władców.
+	func draft_order() -> Array[String]:
+		var out: Array[String] = []
+		for id in draft_prefs:
+			if not unlocked.has(id) and not out.has(id):
+				out.append(id)
+		for id in Rulers.SEASONAL:
+			if not unlocked.has(id) and not out.has(id):
+				out.append(id)
+		return out
+
+	## Władca z draftu sezonu `season_number`; pusty, gdy gracz nic z niego nie dostał.
+	func draft_win(season_number: int) -> String:
+		for id in Rulers.SEASONAL:
+			if unlocked.get(id, 0) == season_number:
+				return id
+		return ""
+
+	## Linia o drafcie poprzedniego sezonu na ekranie „Nowy sezon”; pusta, gdy gracz w nim nie był.
+	func draft_line(prev_season: int) -> String:
+		if not has_draft or draft_season != prev_season:
+			return ""
+		if not draft_resolved:
+			return DRAFT_RUNNING
+		var won := draft_win(draft_season)
+		return DRAFT_NONE if won.is_empty() else DRAFT_WON % Rulers.ruler_name(won)
+
+	## Władca do zamku po odmowie `ruler_locked`: wybór z serwera albo Kasztelan.
+	func locked_fix() -> String:
+		return chosen if Rulers.is_known(chosen) else Rulers.DEFAULT
+
+
+static func state_request() -> Dictionary:
+	return {"action": "state"}
+
+
+static func choose_request(ruler: String) -> Dictionary:
+	return {"action": "choose", "ruler": ruler}
+
+
+static func prefs_request(order: Array[String]) -> Dictionary:
+	return {"action": "prefs", "prefs": order}
+
+
+## Stan z odpowiedzi `state` albo null, gdy odpowiedź się nie nadaje (brak zegara serwera).
+static func parse_state(data: Variant, ticks_ms: int = 0) -> State:
+	if not data is Dictionary:
+		return null
+	var d := data as Dictionary
+	var now := _int(d.get("now"), 1, MAX_TIME_S, -1)
+	if now < 0:
+		return null
+	var s := State.new()
+	s.now_s = now
+	s.received_ms = ticks_ms
+	var raw: Variant = d.get("unlocked")
+	if raw is Array:
+		for item: Variant in raw as Array:
+			if not item is Dictionary:
+				continue
+			var u := item as Dictionary
+			var id := str(u.get("ruler", ""))
+			var season := _int(u.get("season"), 1, MAX_SEASON, -1)
+			if not Rulers.is_seasonal(id) or season < 0 or s.unlocked.has(id):
+				continue
+			s.unlocked[id] = season
+			if u.get("usable") == true:
+				s.usable.append(id)
+	s.season = _int(d.get("season"), 1, MAX_SEASON, 0)
+	var chosen := str(d.get("chosen")) if d.get("chosen") is String else ""
+	s.chosen = chosen if s.season > 0 and Rulers.is_known(chosen) else ""
+	_read_draft(s, d.get("draft"))
+	return s
+
+
+## Draft gracza z odpowiedzi; bez pełnych danych (sezon, miejsce, termin) gracza w drafcie nie ma.
+static func _read_draft(s: State, raw: Variant) -> void:
+	if not raw is Dictionary:
+		return
+	var r := raw as Dictionary
+	var season := _int(r.get("season"), 1, MAX_SEASON, -1)
+	var place := _int(r.get("place"), 1, 100, -1)
+	var closes := _int(r.get("closes_at"), 1, MAX_TIME_S, -1)
+	if r.get("kind") != "ruler" or season < 0 or place < 0 or closes < 0:
+		return
+	s.has_draft = true
+	s.draft_season = season
+	s.draft_place = place
+	s.draft_closes_at = closes
+	s.draft_resolved = r.get("resolved") == true
+	s.draft_prefs = parse_prefs({"prefs": r.get("prefs")})
+
+
+## Wybrany władca z odpowiedzi `choose`; pusty, gdy odpowiedź się nie nadaje.
+static func parse_choose(data: Variant) -> String:
+	if not data is Dictionary:
+		return ""
+	var id := str((data as Dictionary).get("ruler", ""))
+	return id if Rulers.is_known(id) else ""
+
+
+## Kolejność z odpowiedzi `prefs`; pusta, gdy odpowiedź się nie nadaje.
+static func parse_prefs(data: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if not data is Dictionary or not (data as Dictionary).get("prefs") is Array:
+		return out
+	for v: Variant in (data as Dictionary).get("prefs") as Array:
+		var id := str(v)
+		if Rulers.is_seasonal(id) and not out.has(id):
+			out.append(id)
+	return out
+
+
+## Kolejność `order` z władcą na miejscu `i` przesuniętym o jedno wyżej (pierwszy zostaje).
+static func move_up(order: Array[String], i: int) -> Array[String]:
+	var out: Array[String] = order.duplicate()
+	if i <= 0 or i >= out.size():
+		return out
+	var id: String = out[i]
+	out[i] = out[i - 1]
+	out[i - 1] = id
+	return out
+
+
+## Tekst błędu dla gracza z kodu odpowiedzi.
+static func error_text(code: String) -> String:
+	if code == SupabaseClient.NETWORK_ERROR:
+		return NO_CONNECTION
+	return str(ERRORS.get(code, ERROR_OTHER))
+
+
+## Czy list to zaproszenie do draftu (tytuł ustala serwer).
+static func is_draft_letter(m: MailNet.Message) -> bool:
+	return m != null and m.title == DRAFT_TITLE
+
+
+static func _int(v: Variant, lo: int, hi: int, fallback: int) -> int:
+	if v is float and is_equal_approx(v as float, roundf(v as float)):
+		v = int(v as float)
+	if not v is int or (v as int) < lo or (v as int) > hi:
+		return fallback
+	return v as int

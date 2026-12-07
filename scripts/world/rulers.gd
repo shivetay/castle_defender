@@ -2,21 +2,54 @@ class_name Rulers
 extends RefCounted
 ## Władcy zamku (#228). Na start każdy gracz dostaje domyślnego władcę bez żadnych premii, żeby
 ## wybór postaci nie blokował pierwszej synchronizacji zamku (#23). Każdy władca ma najwyżej jeden perk
-## wrodzony (#308, ADR 0002) z osobnej puli, innej niż perki z technologii (RulerPerks); pula i nowi władcy
-## dojdą osobnym zadaniem. Perk z technologii gracz odblokowuje badaniem niezależnie od władcy.
+## wrodzony (#308, ADR 0002) z osobnej puli, innej niż perki z technologii (RulerPerks). Perk z technologii gracz
+## odblokowuje badaniem niezależnie od władcy.
+## Władcy sezonowi (#816, ADR 0096, 0112): Wojewoda, Starosta, Komes i Wódz, bez imion i bez płci. Top 4 od Złotej
+## dostaje ich w drafcie po sezonie, a gracz wybiera jednego na start kolejnego sezonu (serwer, RulerNet). Identyfikatory
+## są takie same jak na serwerze. Liczby perków są tymczasowe (ADR 0096); działają w grze od #872: w bitwie
+## (Battle.set_ruler, BuildGrid.ruler obrońcy), w łupie z PvP (BattleResult), w szkoleniu i utrzymaniu armii (Recruitment),
+## w produkcji (Economy.rates) i w czasie budowy (BuildQueue). Te same liczby liczy serwer (migracja `*_ruler_innate_perks.sql`).
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"
 
+const WOJEWODA := "wojewoda"
+const STAROSTA := "starosta"
+const KOMES := "komes"
+const WODZ := "wodz"
+## Władcy sezonowi w stałej kolejności draftu (jak `private.season_ruler_ids` na serwerze).
+const SEASONAL: Array[String] = [WOJEWODA, STAROSTA, KOMES, WODZ]
+
 ## Nazwy władców w UI.
 const NAMES := {
 	DEFAULT: "Kasztelan",
+	WOJEWODA: "Wojewoda",
+	STAROSTA: "Starosta",
+	KOMES: "Komes",
+	WODZ: "Wódz",
 }
 
-## Perk wrodzony władcy (#308): nazwa perka albo pusty napis. Domyślny władca nie ma żadnego.
+## Perk wrodzony władcy (#308): plus i minus jedną linią albo pusty napis. Domyślny władca nie ma żadnego.
 const INNATE := {
 	DEFAULT: "",
+	WOJEWODA: "Szkolenie -20% czasu, żywność armii +15%",
+	STAROSTA: "Drewno i kamień +15%, morale obrony -10",
+	KOMES: "Pułapki +20%, budowa gospodarcza +10% czasu",
+	WODZ: "Morale ataku +10 na start, łup z PvP -10%",
 }
+
+## Wojewoda: czas szkolenia jednostek (bez generałów) w procentach i utrzymanie armii w procentach, w górę.
+const WOJEWODA_TRAIN_PERCENT := 80
+const WOJEWODA_UPKEEP_PERCENT := 115
+## Starosta: punkty procentowe produkcji drewna i kamienia (jak Gospodarny) i morale załogi na start bitwy.
+const STAROSTA_PRODUCTION_BONUS := 15
+const STAROSTA_DEFENSE_MORALE := -10
+## Komes: obrażenia pułapek obrońcy i czas budowy budynków z kategorii Gospodarka, w procentach.
+const KOMES_TRAP_PERCENT := 120
+const KOMES_BUILD_PERCENT := 110
+## Wódz: morale oddziałów atakującego na start bitwy i łup z PvP w procentach (po Łupieżcy, przed doktryną).
+const WODZ_ATTACK_MORALE := 10
+const WODZ_LOOT_PERCENT := 90
 
 ## Miejsca na ekranie wyboru władcy w onboardingu: dostępni władcy po kolei, reszta to puste,
 ## szare miejsca na postacie, które dojdą z #31 i #32.
@@ -38,6 +71,10 @@ static func perk_text(id: String) -> String:
 	return NO_PERKS if innate.is_empty() else innate
 
 
+static func is_seasonal(id: String) -> bool:
+	return SEASONAL.has(id)
+
+
 static func is_known(id: String) -> bool:
 	return NAMES.has(id)
 
@@ -49,3 +86,67 @@ static func ruler_name(id: String) -> String:
 ## Perk wrodzony władcy; pusty napis dla domyślnego i nieznanego.
 static func innate_perk(id: String) -> String:
 	return str(INNATE.get(id, ""))
+
+
+## Władca z danych (profil, odpowiedź serwera): znany identyfikator albo pusty napis. Kasztelan bez perka też jest pusty.
+static func innate_id(v: Variant) -> String:
+	var id := str(v) if v is String else ""
+	return id if is_seasonal(id) else ""
+
+
+## Morale oddziałów atakującego z władcą `id` na start bitwy (Wódz).
+static func attack_morale(id: String) -> int:
+	return WODZ_ATTACK_MORALE if id == WODZ else 0
+
+
+## Morale załogi obrońcy z władcą `id` na start bitwy (Starosta, ujemne).
+static func defense_morale(id: String) -> int:
+	return STAROSTA_DEFENSE_MORALE if id == STAROSTA else 0
+
+
+## Obrażenia pułapki `dmg` obrońcy z władcą `id` (Komes +20%, w dół).
+static func trap_damage(dmg: int, id: String) -> int:
+	if id != KOMES:
+		return dmg
+	@warning_ignore("integer_division")
+	return dmg * KOMES_TRAP_PERCENT / 100
+
+
+## Łup z PvP atakującego z władcą `id` (Wódz -10%, w dół), jak `end_attack`.
+static func pvp_loot(amount: int, id: String) -> int:
+	if id != WODZ:
+		return amount
+	@warning_ignore("integer_division")
+	return amount * WODZ_LOOT_PERCENT / 100
+
+
+## Czas szkolenia jednostki `duration_ms` z władcą `id` (Wojewoda -20%, w dół do pełnych ms), jak `private.train_plan`.
+static func train_ms(duration_ms: int, id: String) -> int:
+	if id != WOJEWODA:
+		return duration_ms
+	@warning_ignore("integer_division")
+	return duration_ms * WOJEWODA_TRAIN_PERCENT / 100
+
+
+## Utrzymanie armii `food` Ży/h z władcą `id` (Wojewoda +15%, w górę), jak `begin_attack`.
+static func upkeep(food: int, id: String) -> int:
+	if id != WOJEWODA or food <= 0:
+		return food
+	@warning_ignore("integer_division")
+	return (food * WOJEWODA_UPKEEP_PERCENT + 99) / 100
+
+
+## Punkty procentowe produkcji surowca `res` z władcą `id` (Starosta: drewno i kamień), jak `private.production_max`.
+static func production_bonus(res: int, id: String) -> int:
+	if id == STAROSTA and (res == EconomyConfig.Res.WOOD or res == EconomyConfig.Res.STONE):
+		return STAROSTA_PRODUCTION_BONUS
+	return 0
+
+
+## Czas budowy `duration_ms` budynku `kind` z władcą `id` (Komes: Gospodarka +10%, w dół do pełnych ms). Serwer
+## nie sprawdza wolniejszej budowy, więc liczy tylko telefon.
+static func build_ms(duration_ms: int, kind: int, id: String) -> int:
+	if id != KOMES or BuildingTypes.category(kind) != BuildingTypes.Category.ECONOMY:
+		return duration_ms
+	@warning_ignore("integer_division")
+	return duration_ms * KOMES_BUILD_PERCENT / 100

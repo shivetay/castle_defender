@@ -55,7 +55,7 @@ static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int]) 
 			upkeep += s.count * UnitTypes.upkeep(s.unit)
 	if units > limits[1]:
 		return Limit.ARMY
-	if upkeep > limits[2]:
+	if Rulers.upkeep(upkeep, recruitment.ruler) > limits[2]:
 		return Limit.FOOD
 	return Limit.OK
 

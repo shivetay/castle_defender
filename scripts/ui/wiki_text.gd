@@ -306,6 +306,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(revenge_entry())
 	out.append(start_entry())
 	out.append(season_entry())
+	out.append(ruler_entry())
 	return out
 
 
@@ -423,3 +424,20 @@ static func season_entry() -> Entry:
 	season.body.append("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie.")
 	season.body.append("Nowy sezon zaczyna zamek od nowa na nowym terenie, a nagrody za ligę czekają w poczcie.")
 	return season
+
+
+## Władcy sezonowi (#871, ADR 0096, 0112): zasady draftu i wyboru spoza danych gry, obok Sezonów. Lista władców
+## i perki liczą się z Rulers.
+static func ruler_entry() -> Entry:
+	var e := Entry.new("Władcy", -1)
+	e.body.append("%s jest zawsze dostępny i nie ma perka. Nowych władców daje draft po sezonie." % Rulers.ruler_name(
+			Rulers.DEFAULT))
+	e.body.append("Top 4 sezonu z ligi od %s wzwyż przez 48 h ustawia kolejność władców w poczcie albo panelu władcy." %
+			SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE - 1])
+	e.body.append("Serwer przydziela ich według miejsc, każdego władcę jednej osobie. Posiadanych się nie dostaje.")
+	e.body.append("Na starcie sezonu wybierasz władcę z odblokowanych. Wybór zostaje do końca sezonu.")
+	for id in Rulers.SEASONAL:
+		e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.innate_perk(id)])
+	e.body.append("Perk działa w każdej bitwie: w obronie zamku liczy się jego władca, w ataku władca atakującego.")
+	e.body.append("Łup Wodza maleje tylko w ataku na gracza. Czas budowy Komesa dotyczy budynków z Gospodarki.")
+	return e
