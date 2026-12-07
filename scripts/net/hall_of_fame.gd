@@ -2,8 +2,9 @@ class_name HallOfFame
 extends RefCounted
 ## Sala chwały (#877, ADR 0100, 0114): odpowiedź Edge Function `ranking` z `{"kind": "hall"}`. Serwer zwraca top 4
 ## każdego rozliczonego sezonu (wpis 48 h po zamknięciu, już po wykluczeniach) i rodzaj nagrody głównej otwartego
-## sezonu („O co gramy”). Wiersze opisują innych graczy, więc są niezaufane: nick przechodzi przez
-## TargetSearch.safe_name, liczby mają granice jak na serwerze, a powtórzone miejsce odpada. Gra układa z nich listę
+## sezonu (podium pod skrzynią). Wiersze opisują innych graczy, więc są niezaufane: nick przechodzi przez
+## TargetSearch.safe_name, liczby mają granice jak na serwerze, a powtórzone miejsce odpada. Nagrodę główną gra
+## pokazuje na podium pod skrzynią w zakładce Chwała (RankingPanel). Gra układa z nich listę
 ## do panelu: nagłówek sezonu, potem miejsca od 1, a miejsce bez wiersza (nikt nie spełnił progu) jest puste.
 
 ## Rodzaj w odpowiedzi `ranking` (żądanie: RankingBoard.request(RankingBoard.Kind.HALL)).
@@ -14,8 +15,8 @@ const PLACES := 4
 const MAX_PLACE := 100
 ## Najwięcej sezonów na liście (najnowsze).
 const MAX_SEASONS := 50
-## „O co gramy” według `top_reward` (`private.top_reward_kinds`); nieznany rodzaj nie ma linii.
-const TOP_REWARD_TEXTS := {"ruler": "O co gramy: top 4 wybiera nowych władców"}
+## Nagroda główna na stopniu podium według `top_reward` (`private.top_reward_kinds`); nieznany rodzaj nie ma skrzyni.
+const TOP_REWARD_TEXTS := {"ruler": "Władca z draftu"}
 const DELETED_NAME := "Gracz usunięty"
 ## Font nie ma pauzy, więc łączniki.
 const EMPTY_NAME := "- nikt nie spełnił progu -"
@@ -41,7 +42,7 @@ class Line:
 ## Sala z jednej odpowiedzi.
 class Board:
 	extends RefCounted
-	## Linia „O co gramy”; pusta, gdy nie trwa sezon albo rodzaj jest nieznany.
+	## Nagroda główna top 4 otwartego sezonu na podium; pusta, gdy nie trwa sezon albo rodzaj jest nieznany.
 	var top_reward_text := ""
 	var lines: Array[Line] = []
 

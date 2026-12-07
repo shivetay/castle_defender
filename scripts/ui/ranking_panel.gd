@@ -9,8 +9,9 @@ extends Node2D
 ## (RankingBoard), panel tylko je pokazuje. Lista przewija się przeciąganiem o całe wiersze.
 ## Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 ## Czwarta zakładka, Chwała (#877, ADR 0100, 0114), to Sala chwały: top 4 każdego rozliczonego sezonu od najnowszego,
-## w krótszych wierszach (miejsce, odznaka ligi z sezonu, nick), nad nimi linia „O co gramy” z nagrodą główną
-## otwartego sezonu. Salę daje ta sama Edge Function (HallOfFame), dla wszystkich epok naraz.
+## w krótszych wierszach (miejsce, odznaka ligi z sezonu, nick), nad nimi skrzynia „Nagrody top 4”: dotknięcie
+## pokazuje podium z nagrodami top 4 otwartego sezonu (trofeum zwycięzcy z miejscem i nagroda główna), a następne
+## dotknięcie w dowolnym miejscu (także Wróć) je zamyka. Salę daje ta sama Edge Function (HallOfFame), dla wszystkich epok naraz.
 @warning_ignore_start("integer_division")
 
 ## Gracz przełączył widok: main prosi serwer o tabelę tego rodzaju (RankingBoard.Kind, także Salę chwały).
@@ -19,7 +20,7 @@ signal kind_changed(kind: int)
 signal message_changed(text: String)
 signal closed
 
-enum Target { NONE = -1, ATTACK, DEFENSE, PVE, HALL, CLOSE, UP, DOWN }
+enum Target { NONE = -1, ATTACK, DEFENSE, PVE, HALL, CLOSE, UP, DOWN, CHEST }
 enum Load { OFFLINE, LOADING, DONE, FAILED }
 
 ## Tytuł według RankingBoard.Kind.
@@ -53,6 +54,17 @@ const CREST_SIZE := Vector2(PortraitArt.SIZE + 2, 24)
 ## Strzałki przewijania 12×12 w kolumnie przy prawej ramce, między nimi pasek przewijania.
 ## Wiersz Sali chwały: linia tekstu z odznaką ligi (8 px) i 2 px odstępu.
 const HALL_ROW_H := 10
+## Skrzynia z nagrodami top 4 nad Salą: cel dotyku 12×12 i napis obok, potem 1 px odstępu.
+const CHEST := 12
+const CHEST_LABEL := "Nagrody top 4"
+## Podium (#877): tytuł, stopnie w kolejności od lewej (2, 1, 3, 4) i ich wysokości według miejsca, stopka.
+const PODIUM_TITLE := "Nagrody top 4 w tym sezonie"
+const PODIUM_ORDER: Array[int] = [2, 1, 3, 4]
+const PODIUM_STEP_H: Array[int] = [30, 24, 18, 12]
+const PODIUM_GAP := 3
+const PODIUM_FOOT := "Sala chwały i trofeum dla top 4 od Złotej, 48 h po końcu sezonu"
+## Liga, w której kolorach rysuje się trofeum zwycięzcy na podium (Złota, próg top 4).
+const PODIUM_LEAGUE := 4
 const ARROW := 12
 const SCROLLBAR_W := 2
 
@@ -64,6 +76,8 @@ var load: int = Load.OFFLINE
 var age := 0
 ## Pierwszy widoczny wiersz.
 var scroll := 0
+## Podium z nagrodami top 4 otwarte nad Salą chwały.
+var podium_open := false
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 
@@ -81,6 +95,7 @@ func open(player_age: int, online: bool, start_kind: int = RankingBoard.Kind.ATT
 	_cache.clear()
 	_hall_cache = null
 	visible = true
+	podium_open = false
 	_pressed = Target.NONE
 	_show(start_kind, online)
 
@@ -134,6 +149,7 @@ func message() -> String:
 
 func _show(new_kind: int, online: bool) -> void:
 	kind = new_kind
+	podium_open = false
 	scroll = 0
 	_drag = 0.0
 	if kind == RankingBoard.Kind.HALL and _hall_cache != null:
@@ -194,9 +210,37 @@ static func visible_rows(view: Vector2) -> int:
 	return maxi(1, int((list_bottom(view) - LIST_Y + 1) / ROW_H))
 
 
-## Pierwszy wiersz Sali chwały: pod linią „O co gramy”, gdy jest.
+## Pierwszy wiersz Sali chwały: pod skrzynią z nagrodami, gdy jest.
 static func hall_top(has_reward: bool) -> float:
-	return LIST_Y + (HALL_ROW_H if has_reward else 0)
+	return LIST_Y + (CHEST + 1 if has_reward else 0)
+
+
+## Skrzynia z nagrodami top 4 przy lewym rogu listy, razem z napisem (cel dotyku).
+static func chest_rect(left: float) -> Rect2:
+	return Rect2(left + LIST_INSET, LIST_Y, CHEST + 3 + PixelFont.text_width(CHEST_LABEL), CHEST)
+
+
+## Okno podium: całe wnętrze panelu pod wstęgą.
+static func podium_rect(view: Vector2, left: float, right: float) -> Rect2:
+	return Rect2(left + LIST_INSET, LIST_Y, right - left - 2 * LIST_INSET, list_bottom(view) - LIST_Y)
+
+
+## Linie stopki podium zawinięte do szerokości okna.
+static func podium_foot(box: Rect2) -> PackedStringArray:
+	return PixelFont.wrap(PODIUM_FOOT, int(box.size.x) - 8, 2)
+
+
+## Stopnie podium w oknie `box` (indeks = miejsce - 1): kolumny w kolejności PODIUM_ORDER, nad stopką.
+static func podium_steps(box: Rect2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	out.resize(PODIUM_ORDER.size())
+	var col_w := floorf((box.size.x - 8 - PODIUM_GAP * (PODIUM_ORDER.size() - 1)) / PODIUM_ORDER.size())
+	var base := box.end.y - 3 - podium_foot(box).size() * PixelFont.LINE - 2
+	for i in PODIUM_ORDER.size():
+		var place := PODIUM_ORDER[i]
+		var h := PODIUM_STEP_H[place - 1]
+		out[place - 1] = Rect2(box.position.x + 4 + i * (col_w + PODIUM_GAP), base - h, col_w, h)
+	return out
 
 
 ## Ile wierszy Sali chwały mieści się w panelu.
@@ -335,6 +379,11 @@ func _count() -> int:
 	return hall.lines.size() if kind == RankingBoard.Kind.HALL else rows.size()
 
 
+## Czy nad Salą stoi skrzynia z nagrodami (trwa sezon ze znaną nagrodą główną).
+func has_chest() -> bool:
+	return kind == RankingBoard.Kind.HALL and load == Load.DONE and not hall.top_reward_text.is_empty()
+
+
 ## Ile wierszy bieżącego widoku mieści się w panelu.
 func _shown(view: Vector2) -> int:
 	if kind == RankingBoard.Kind.HALL:
@@ -347,6 +396,8 @@ func _activate(t: int) -> void:
 		Target.ATTACK, Target.DEFENSE, Target.PVE, Target.HALL:
 			if t != kind:
 				_show(t, load != Load.OFFLINE)
+		Target.CHEST:
+			podium_open = has_chest()
 		Target.UP, Target.DOWN:
 			var shown := _shown(_view())
 			scroll = clampi(scroll + (1 if t == Target.DOWN else -1), 0, max_scroll(_count(), shown))
@@ -377,7 +428,16 @@ func _input(event: InputEvent) -> void:
 	if touch.position.y < Hud.BAR_H or touch.position.y >= view.y - Hud.BAR_H:
 		return
 	get_viewport().set_input_as_handled()
+	if podium_open:
+		# podium zamyka dotknięcie w dowolnym miejscu, także Wróć (ranking zostaje otwarty)
+		if not touch.pressed:
+			podium_open = false
+			SoundFx.click()
+			queue_redraw()
+		return
 	var t := target_at(touch.position, view, content_left, content_right)
+	if t == Target.NONE and has_chest() and chest_rect(content_left).has_point(touch.position):
+		t = Target.CHEST
 	if touch.pressed:
 		_pressed = t
 		_drag = 0.0
@@ -406,7 +466,7 @@ func _draw() -> void:
 	var list := Rect2(box.position.x, LIST_Y, box.size.x, list_bottom(view) - LIST_Y)
 	if load == Load.DONE and _count() == 0:
 		if kind == RankingBoard.Kind.HALL:
-			_draw_hall_reward()
+			_draw_chest()
 			PixelFont.draw_centered(self, list.grow_individual(0, 0, 0, -PixelFont.LINE), EMPTY_TEXTS[kind], Palette.WOOD[3])
 			PixelFont.draw_centered(self, list.grow_individual(0, -PixelFont.LINE, 0, 0), HALL_EMPTY_HINT, Palette.WOOD[3])
 		else:
@@ -414,14 +474,17 @@ func _draw() -> void:
 	elif load != Load.DONE:
 		PixelFont.draw_centered(self, list, status_text(), Palette.WOOD[3])
 	elif kind == RankingBoard.Kind.HALL:
-		_draw_hall_reward()
+		_draw_chest()
 		var has_reward := not hall.top_reward_text.is_empty()
 		for i in mini(shown, hall.lines.size() - scroll):
 			_draw_hall_row(hall_row_rect(i, content_left, content_right, has_reward), hall.lines[scroll + i])
 	else:
 		for i in mini(shown, rows.size() - scroll):
 			_draw_row(row_rect(i, content_left, content_right), rows[scroll + i])
-	_draw_scroll(view, shown)
+	if podium_open:
+		_draw_podium(podium_rect(view, content_left, content_right))
+	else:
+		_draw_scroll(view, shown)
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, ta,
 			_pressed == Target.CLOSE, false)
 
@@ -443,13 +506,39 @@ func _draw_row(r: Rect2, row: RankingBoard.Row) -> void:
 	PixelIcons.draw_league_badge(self, badge_pos(r, row), row.league)
 
 
-## Linia „O co gramy” nad Salą chwały (nagroda główna otwartego sezonu).
-func _draw_hall_reward() -> void:
+## Skrzynia „Nagrody top 4” nad Salą chwały, gdy trwa sezon ze znaną nagrodą główną.
+func _draw_chest() -> void:
 	if hall.top_reward_text.is_empty():
 		return
-	var r := hall_row_rect(0, content_left, content_right, false)
-	PixelFont.draw_text(self, r.position + Vector2(2, 1), TargetPicker.fit(hall.top_reward_text, int(r.size.x) - 4),
+	var r := chest_rect(content_left)
+	var on := _pressed == Target.CHEST or podium_open
+	PixelIcons.draw_chest(self, Rect2(r.position, Vector2(CHEST, CHEST)), on)
+	PixelFont.draw_text(self, r.position + Vector2(CHEST + 3, 2), CHEST_LABEL, Palette.THATCH[2], on)
+
+
+## Podium z nagrodami top 4 (#877): okno w ramce epoki na liście, stopnie 2–1–3–4 z numerem miejsca (kolory medali
+## giną na drewnie stopnia, więc INK), nad każdym
+## trofeum zwycięzcy z tym miejscem (w kolorach Złotej) i nagroda główna, pod nimi stopka z progiem i czasem.
+func _draw_podium(box: Rect2) -> void:
+	var ta := PixelUi.theme_age
+	PixelUi.panel(self, box, ta)
+	PixelFont.draw_centered(self, Rect2(box.position.x, box.position.y + 3, box.size.x, PixelFont.LINE), PODIUM_TITLE,
 			Palette.THATCH[2])
+	var steps := podium_steps(box)
+	var words := PixelFont.wrap(hall.top_reward_text, int(steps[0].size.x), 2)
+	for place in range(1, steps.size() + 1):
+		var s := steps[place - 1]
+		PixelUi.frame(self, s, ta)
+		PixelFont.draw_centered(self, s, "%d." % place, Palette.INK)
+		var trophy_y := s.position.y - 10
+		draw_texture(BuildPanel.trophy_texture(PODIUM_LEAGUE, place), Vector2(floorf(s.get_center().x - 4), trophy_y))
+		for i in words.size():
+			var y := trophy_y - 2 - (words.size() - i) * PixelFont.LINE
+			PixelFont.draw_centered(self, Rect2(s.position.x, y, s.size.x, PixelFont.LINE), words[i], Palette.INK)
+	var foot := podium_foot(box)
+	for i in foot.size():
+		var y := box.end.y - 3 - (foot.size() - i) * PixelFont.LINE
+		PixelFont.draw_centered(self, Rect2(box.position.x, y, box.size.x, PixelFont.LINE), foot[i], Palette.WOOD[3])
 
 
 ## Wiersz Sali chwały: nagłówek sezonu z kreską pod spodem albo miejsce; własny wpis w kolorze proporców epoki.

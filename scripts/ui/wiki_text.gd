@@ -435,7 +435,8 @@ static func hall_entry() -> Entry:
 	e.body.append("Trafia tu top 4 z ligi od %s wzwyż, 48 h po końcu sezonu. Bez takiego gracza miejsce jest puste." %
 			SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE - 1])
 	e.body.append("Po usunięciu konta wpis zostaje jako „%s”, bez nicku i odznaki." % HallOfFame.DELETED_NAME)
-	e.body.append("Linia „O co gramy” mówi, jaką nagrodę główną dostanie top 4 trwającego sezonu.")
+	e.body.append("Skrzynia „%s” nad listą pokazuje podium z nagrodami top 4 trwającego sezonu." %
+			RankingPanel.CHEST_LABEL)
 	e.body.append("Top 4 dostaje też trofeum zwycięzcy z miejscem. Stawiasz je na zamku z zakładki Trofea.")
 	return e
 

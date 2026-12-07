@@ -25,7 +25,7 @@ func test_parse_builds_seasons() -> bool:
 		_row(1, 1, "Ala", 5), _row(1, 3, "Ola", 4, false, true), _row(2, 2, null, null, true),
 		_row(2, 1, "Ewa<b>", 4),
 	])
-	assert_eq(b.top_reward_text, HallOfFame.TOP_REWARD_TEXTS["ruler"], "O co gramy: władcy")
+	assert_eq(b.top_reward_text, HallOfFame.TOP_REWARD_TEXTS["ruler"], "nagroda główna: władca z draftu")
 	var got: Array = []
 	for l in b.lines:
 		got.append([l.season, l.place, l.player_name, l.league, l.empty, l.deleted, l.is_me])
@@ -51,7 +51,7 @@ func test_parse_rejects_bad_rows() -> bool:
 		_row(0, 1), _row(1, 0), _row(1, HallOfFame.MAX_PLACE + 1), _row(1.5, 1), _row("1", 1), "zły",
 		_row(1, 1, "Ala", 9), _row(1, 1, "Druga"), _row(1, 2, "", 4), _row(1, 3, "X", 4, true, true),
 	], "skórka")
-	assert_eq(b.top_reward_text, "", "nieznana nagroda: bez linii")
+	assert_eq(b.top_reward_text, "", "nieznana nagroda: bez skrzyni")
 	assert_eq(b.lines.size(), 1 + HallOfFame.PLACES, "jeden sezon z czterema miejscami")
 	assert_eq(b.lines[1].player_name, "Ala", "pierwszy wiersz miejsca 1, drugi odpada")
 	assert_eq(b.lines[1].league, -1, "zła liga: bez odznaki")
@@ -60,7 +60,7 @@ func test_parse_rejects_bad_rows() -> bool:
 	assert_eq(HallOfFame.summary(b), "Top 4 od Złotej trafia tu 48 h po końcu sezonu", "bez własnego wpisu")
 	var wide := _board([_row(1, 6)], null)
 	assert_eq(wide.lines.size(), 7, "miejsce 6: nagłówek i miejsca 1–6")
-	assert_eq(wide.top_reward_text, "", "poza sezonem bez O co gramy")
+	assert_eq(wide.top_reward_text, "", "poza sezonem bez skrzyni")
 	assert_eq(HallOfFame.parse_response({"kind": "attack", "rows": [_row(1, 1)]}).lines.size(), 0, "inny rodzaj: pusto")
 	assert_eq(HallOfFame.parse_response(null).lines.size(), 0, "nie słownik: pusto")
 	var many: Array = []
@@ -122,6 +122,12 @@ func test_panel_hall_tab() -> bool:
 	assert_eq(p.load, RankingPanel.Load.DONE, "Sala wczytana")
 	assert_eq(p.message(), "Twoje wpisy w Sali chwały: 1", "komunikat")
 	var shown := RankingPanel.hall_visible_rows(VIEW, true)
+	assert_true(p.has_chest(), "trwa sezon: skrzynia")
+	p._activate(RankingPanel.Target.CHEST)
+	assert_true(p.podium_open, "skrzynia otwiera podium")
+	p._activate(RankingPanel.Target.ATTACK)
+	assert_true(not p.podium_open, "zmiana widoku zamyka podium")
+	p._activate(RankingPanel.Target.HALL)
 	p._activate(RankingPanel.Target.DOWN)
 	assert_eq(p.scroll, 1, "przewijanie o wiersz Sali")
 	p._activate(RankingPanel.Target.ATTACK)
@@ -132,6 +138,8 @@ func test_panel_hall_tab() -> bool:
 			[3, 0.0], "przeciąganie o wiersze Sali")
 	p.open(0, true)
 	p._activate(RankingPanel.Target.HALL)
+	p._activate(RankingPanel.Target.CHEST)
+	assert_true(not p.podium_open, "przed wczytaniem bez podium")
 	p.set_hall(HallOfFame.Board.new(), false)
 	assert_eq(p.load, RankingPanel.Load.FAILED, "błąd")
 	assert_eq(p.message(), RankingPanel.FAILED_MESSAGE, "komunikat błędu")
@@ -158,7 +166,31 @@ func test_hall_layout_fits() -> bool:
 		assert_true(not last.intersects(RankingPanel.up_rect(b.y)) and not last.intersects(RankingPanel.down_rect(VIEW, b.y)),
 				"obok strzałek")
 	var w := int(RankingPanel.hall_row_rect(0, b.x, b.y, true).size.x)
-	assert_true(PixelFont.text_width(HallOfFame.TOP_REWARD_TEXTS["ruler"]) <= w - 4, "O co gramy mieści się")
+	var chest := RankingPanel.chest_rect(b.x)
+	assert_true(chest.size.x >= 12 and chest.size.y >= 12, "skrzynia: cel dotyku 12×12")
+	assert_true(chest.end.y <= RankingPanel.hall_top(true), "skrzynia nad pierwszym wierszem")
+	assert_true(chest.end.x <= RankingPanel.up_rect(b.y).position.x, "skrzynia z dala od strzałek")
+	assert_eq(RankingPanel.target_at(chest.get_center(), VIEW, b.x, b.y), RankingPanel.Target.NONE,
+			"skrzynia nie nachodzi na inne cele")
+	var box := RankingPanel.podium_rect(VIEW, b.x, b.y)
+	var steps := RankingPanel.podium_steps(box)
+	assert_eq(steps.size(), 4, "cztery stopnie")
+	assert_true(steps[0].size.y > steps[1].size.y and steps[1].size.y > steps[2].size.y
+			and steps[2].size.y > steps[3].size.y, "1. najwyżej, 4. najniżej")
+	assert_true(steps[1].end.x < steps[0].position.x and steps[0].end.x < steps[2].position.x
+			and steps[2].end.x < steps[3].position.x, "kolejność 2–1–3–4 od lewej")
+	var words := PixelFont.wrap(HallOfFame.TOP_REWARD_TEXTS["ruler"], int(steps[0].size.x), 2)
+	for wd: String in words:
+		assert_true(PixelFont.text_width(wd) <= steps[0].size.x, "„%s” mieści się nad stopniem" % wd)
+	var top := steps[0].position.y - 10 - 2 - words.size() * PixelFont.LINE
+	assert_true(top >= box.position.y + 3 + PixelFont.LINE, "nagroda pod tytułem podium")
+	assert_true(PixelFont.text_width(RankingPanel.PODIUM_TITLE) <= box.size.x - 8, "tytuł podium mieści się")
+	var foot := RankingPanel.podium_foot(box)
+	assert_eq(" ".join(foot), RankingPanel.PODIUM_FOOT, "stopka cała, bez ucięcia")
+	for line: String in foot:
+		assert_true(PixelFont.text_width(line) <= box.size.x - 8, "„%s” mieści się" % line)
+	for s: Rect2 in steps:
+		assert_true(box.encloses(s), "stopień w oknie")
 	for text: String in [RankingPanel.EMPTY_TEXTS[RankingBoard.Kind.HALL], RankingPanel.HALL_EMPTY_HINT,
 			HallOfFame.summary(_board([])), "Twoje wpisy w Sali chwały: 50"]:
 		assert_true(PixelFont.text_width(text) <= int(b.y - b.x), "„%s” mieści się" % text)

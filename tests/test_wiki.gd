@@ -60,7 +60,8 @@ func test_pvp_entries() -> bool:
 	var hall := _find(WikiText.entries(S.CLASSES), "Sala chwały")
 	assert_true(hall != null, "hasło Sala chwały (#877)")
 	text = _text(hall)
-	assert_true(text.contains("zakładka Chwała") and text.contains("O co gramy"), "gdzie jest Sala i nagroda główna")
+	assert_true(text.contains("zakładka Chwała") and text.contains(RankingPanel.CHEST_LABEL) and text.contains("podium"),
+			"gdzie jest Sala i nagrody top 4")
 	assert_true(text.contains("od Złotej") and text.contains("48 h") and text.contains("puste"), "próg, czas i puste miejsce")
 	assert_true(text.contains(HallOfFame.DELETED_NAME), "usunięte konto")
 	assert_true(text.contains("trofeum zwycięzcy"), "trofeum zwycięzcy")
