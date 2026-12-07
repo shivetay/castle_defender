@@ -1,6 +1,6 @@
 # ADR 0055: Generałowie: 3 na epokę, generał ze sklepu za złoto, imię i portret
 
-- **Status:** przyjęty
+- **Status:** przyjęty; generałów tylko za pieniądze dodaje [[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]
 - **Data:** 2026-12-02
 - **Issue:** #589
 

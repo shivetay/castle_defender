@@ -2,7 +2,7 @@
 
 Gra jest darmowa, a jedyne reklamy to reklamy z nagrodą, które gracz włącza sam przyciskiem. Nie ma bannerów ani reklam pełnoekranowych pokazywanych automatycznie.
 
-Od 29.11.2026 obok reklam są też dobrowolne zakupy w grze. Kupuje się złoto, które daje czas, wygodę i alternatywne ścieżki, ale nie siłę ponad graczy niepłacących: [[Ekonomia i złoto]].
+Od 29.11.2026 obok reklam są też dobrowolne zakupy w grze. Kupuje się złoto, które daje czas, wygodę i alternatywne ścieżki, ale nie siłę ponad graczy niepłacących: [[Ekonomia i złoto]]. Później także rzeczy unikalne, ale równe: generałowie tylko za pieniądze, władcy kupieccy i kosmetyka ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
 
 | Nagroda za obejrzenie | Efekt | Limit dziennie |
 | --- | --- | --- |
