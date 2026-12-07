@@ -1431,8 +1431,12 @@ do ligi, pocztą od serwera, liczby w ustawieniach sezonu (pola w panelu osobnym
 migracja `season_rewards` jest na projekcie `castle_defender`. Skrzynia na nowy sezon (#815) jest w kodzie: `season_tick` zapisuje graczowi `season_perks` (liga z ostatniego
 rozliczonego sezonu albo skrzynia powitalna, darmowy generał od Żelaznej, +1 miejsce w kolejce przez 14 dni od Stalowej)
 i wysyła 3 paczki w dniach 1–3 (400/400/400 i 30 zł, paczki 2 i 3 razy mnożnik ligi ×1,0–×2,0), liczby w ustawieniach
-sezonu; migracja `season_chest` jest na projekcie `castle_defender`. Użycie generała i miejsca w kolejce w grze, odznaki (#641), władcy (#816)
-i ekran „Nowy sezon” (#640) osobno.
+sezonu; migracja `season_chest` jest na projekcie `castle_defender`. Użycie generała (#863) i miejsca w kolejce (#864)
+w grze, władcy (#816) i ekran „Nowy sezon” (#640) osobno.
+Trofeum sezonu na zamku (#822, ADR 0109) jest w kodzie: rozliczenie sezonu daje trofeum w kolorze ligi każdemu
+z minimum udziału, gra pobiera kolekcję z `player_rewards` i stawia trofeum z zakładki Trofea w panelu Buduj (bez
+kosztu i kolejki, jedno na sezon, rozbiórka zwraca je do kolekcji). W bitwie to pusta kratka. Serwer przyjmuje zamek
+tylko z trofeami z kolekcji (migracja `season_trophies`, na projekcie `castle_defender`). Wariant top 4 dojdzie z #825.
 Zerowanie zamków na start sezonu (#813, ADR 0107) jest w kodzie: `season_tick` zeruje zamek, ranking PvE, boosty,
 tarczę i paczki sprzed sezonu (gracz z atakiem w toku po jego końcu), `players.castle_season` i `season_seed`,
 nowy zamek tylko z seedem z łańcucha `WorldSeed.first_playable`, a gra przed nowym zamkiem pokazuje okienko „Sezon N”.

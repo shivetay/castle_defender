@@ -8,6 +8,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
+import { cleanShowcase } from "../_shared/showcase.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -71,6 +72,8 @@ Deno.serve(async (req) => {
     // #41: za ile sekund można pomścić atak (0 teraz, null wcale) i czy atak był Odwetem
     revenge_s: Number.isInteger(row.revenge_s) ? row.revenge_s : null,
     was_revenge: row.was_revenge === true,
+    // #641: herb, odznaka i tytuł napastnika za ligę
+    showcase: cleanShowcase(row.showcase),
   }));
   return json({ rows });
 });

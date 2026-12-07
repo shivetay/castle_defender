@@ -39,6 +39,9 @@ var trap_cells: Dictionary[Vector2i, int] = {}
 ## (Array[int], 2..BuildConfig.SEGMENT_MAX). Odcinek ulepsza się i rozbiera w całości; brama albo wieża
 ## na jego kratce go skraca (remove). Zapisywane w save_data.
 var segments: Dictionary[int, Array] = {}
+## Trofea sezonu na zamku (#822, ADR 0109): id budynku TROPHY → (sezon, liga 0..5). Zapisywane w save_data
+## jako dwa ostatnie pola wpisu budynku; serwer przyjmuje tylko trofea z kolekcji gracza, jedno na sezon.
+var trophies: Dictionary[int, Vector2i] = {}
 var _next_id := 1
 
 
@@ -1062,6 +1065,7 @@ func remove(id: int) -> bool:
 	buildings.erase(id)
 	kinds.erase(id)
 	levels.erase(id)
+	trophies.erase(id)
 	return true
 
 
@@ -1094,7 +1098,8 @@ func draw_order() -> Array[int]:
 	return ids
 
 
-## Stan do zapisu: budynki w kolejności id, każdy jako [id, rodzaj, poziom, x, y, szer., wys.].
+## Stan do zapisu: budynki w kolejności id, każdy jako [id, rodzaj, poziom, x, y, szer., wys.], a trofeum (#822)
+## dodatkowo [..., sezon, liga].
 ## Teren nie jest zapisywany, bo odtwarza się z seeda.
 func save_data() -> Dictionary:
 	var list: Array = []
@@ -1103,7 +1108,10 @@ func save_data() -> Dictionary:
 	ids.sort()
 	for id in ids:
 		var r := buildings[id]
-		list.append([id, kinds[id], levels[id], r.position.x, r.position.y, r.size.x, r.size.y])
+		var entry: Array = [id, kinds[id], levels[id], r.position.x, r.position.y, r.size.x, r.size.y]
+		if trophies.has(id):
+			entry.append_array([trophies[id].x, trophies[id].y])
+		list.append(entry)
 	var segs: Array = []
 	for id in ids:
 		if segments.has(id) and int(segments[id][0]) == id:
@@ -1131,14 +1139,57 @@ func load_data(d: Dictionary) -> int:
 		if id <= 0 or buildings.has(id) or kind < 0 or kind >= BuildingTypes.count() or not can_place(rect, kind):
 			skipped += 1
 			continue
+		if kind == BuildingTypes.Kind.TROPHY:
+			# trofeum (#822): 1×1 z sezonem i ligą; bez nich albo drugie z tego samego sezonu jest pomijane
+			var meta := _trophy_meta(e)
+			if rect.size != Vector2i.ONE or meta.x < 1 or has_trophy(meta.x):
+				skipped += 1
+				continue
+			trophies[id] = meta
 		buildings[id] = rect
 		kinds[id] = kind
-		levels[id] = clampi(int(e[2]), 0, Ages.MAX_TOTAL_LEVEL)
+		levels[id] = 1 if kind == BuildingTypes.Kind.TROPHY else clampi(int(e[2]), 0, Ages.MAX_TOTAL_LEVEL)
 		_fill(rect, id)
 		max_id = maxi(max_id, id)
 	_next_id = maxi(int(d.get("next_id", 1)), max_id + 1)
 	_load_segments(d.get("segments", []) as Array)
 	return skipped
+
+
+## Sezon i liga trofeum z wpisu zapisu (pola 7 i 8) albo (0, 0), gdy ich brak lub są złe.
+static func _trophy_meta(e: Array) -> Vector2i:
+	if e.size() < 9 or not (e[7] is float or e[7] is int) or not (e[8] is float or e[8] is int):
+		return Vector2i.ZERO
+	var league := int(e[8])
+	if league < 0 or league > 5:
+		return Vector2i.ZERO
+	return Vector2i(maxi(int(e[7]), 0), league)
+
+
+## Czy na zamku stoi trofeum sezonu `season` (#822): najwyżej jedno na sezon.
+func has_trophy(season: int) -> bool:
+	for id in trophies:
+		if trophies[id].x == season:
+			return true
+	return false
+
+
+## Czy trofeum może stanąć na kratce `c` (#822): wolna kratka pod budynek 1×1, bez pułapki i nie w luce umocnień
+## (trofeum jest w bitwie przechodnie, więc zasłoniłoby lukę przed Sprawdź szczelność).
+func can_place_trophy(c: Vector2i) -> bool:
+	var r := Rect2i(c, Vector2i.ONE)
+	return can_place(r, BuildingTypes.Kind.TROPHY) and trap_under(r) < 0 and not is_fort_gap_any(c)
+
+
+## Stawia od razu trofeum sezonu `season` w wariancie ligi `league` (#822, bez kolejki i kosztu). Zwraca id albo 0,
+## gdy kratka się nie nadaje albo trofeum tego sezonu już stoi.
+func place_trophy(c: Vector2i, season: int, league: int) -> int:
+	if season < 1 or league < 0 or league > 5 or has_trophy(season) or not can_place_trophy(c):
+		return 0
+	var id := place(Rect2i(c, Vector2i.ONE), BuildingTypes.Kind.TROPHY, 1)
+	if id != 0:
+		trophies[id] = Vector2i(season, league)
+	return id
 
 
 ## Odcinki z zapisu (#371): tylko 2..SEGMENT_MAX istniejących kratek wału, palisady albo fosy jednego rodzaju

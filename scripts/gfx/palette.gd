@@ -216,6 +216,13 @@ const SIDE_ATTACKER: Color = ACCENT
 ## Pułapki na mapie planu (#673): pomarańcz, żeby nie myliły się z czerwonym zablokowanym miejscem.
 const TRAP: Color = UI[6]
 
+## Kolory lig (#822, ADR 0108, ADR 0109; indeks = liga 0 Drewniana..5 Cesarska): jasny ton (LEAGUES) i ciemny
+## (LEAGUE_SHADES). Drewno, kamień, ciemne żelazo, stal z błękitem, złoto z rampy strzechy i purpura Cesarskiej,
+## jedyna nowa barwa (IMPERIAL: ciemna, jasna).
+const IMPERIAL: Array[Color] = [Color("5a2a6e"), Color("a46ac4")]
+const LEAGUES: Array[Color] = [WOOD[3], STONE[2], PORTRAIT[2], UI[2], THATCH[2], IMPERIAL[1]]
+const LEAGUE_SHADES: Array[Color] = [WOOD[1], STONE[0], PORTRAIT[0], AWNING[4], THATCH[1], IMPERIAL[0]]
+
 ## Mgła wojny w planie ataku (#828): jasne, dzienne chmury od cienia pod kłębem (0) do błysku na wierzchu (4).
 ## Lekko chłodne i przygaszone, żeby odcinały się od ciemnej trawy, ale nie świeciły jak tekst UI.
 const FOG_CLOUD: Array[Color] = [Color("5e6577"), Color("858c9c"), Color("aab0bc"), Color("cacdd4"), Color("e6e7e4")]
