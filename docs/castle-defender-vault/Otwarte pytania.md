@@ -95,6 +95,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Push o ataku rozstrzygniętym przez serwer (29.11.2026, #457): sweep `pg_cron` + `pg_net` → Edge Function `attack_push` z sekretem z Vault, okno 6 h, 100 ataków na minutę, także porzucone ataki, bez pusha do atakującego i bez flagi. [[ADR/0029-push-po-wyniku-workera|ADR 0029]].
 - Raporty błędów z gry (01.12.2026, #500): logger Godota (błędy skryptów, silnika i shaderów, bez ostrzeżeń), domyślnie włączone z przełącznikiem w Ustawieniach, `player_id` z kaskadą, 100 wierszy na gracza na godzinę, retencja 30 dni, odczyt tylko admin, bez flagi. [[ADR/0048-raporty-bledow-z-gry|ADR 0048]].
 - Zgłoszenia błędów od graczy (02.12.2026, #452): formularz w Ustawieniach (ekran Konto), opis 10–500 znaków z kategorią i kontekstem bez danych osobowych, RPC z graczem z tokenu, 3 na godzinę i 10 na dobę, statusy w panelu admina, zamknięte usuwane po 90 dniach, bez flagi. [[ADR/0056-zgloszenia-bledow-od-graczy|ADR 0056]].
+- Lista podejrzanych kont (08.12.2026, #432): widok liczony z `attacks` (bez nowej tabeli), próg ≥ 3 `mismatch` albo ≥ 20 % przy ≥ 5 zweryfikowanych atakach w 7 dniach, tylko atakujący, wyniki według `sim_version` nad listą, zakładka „Podejrzane konta” w panelu admina przez RPC z `is_admin()`, bez kar. [[ADR/0122-lista-podejrzanych-kont-z-niezgodnosci-weryfikacji|ADR 0122]].
 
 ## Pytania otwarte
 

@@ -24,7 +24,7 @@ Wersja 1.0 to pełna gra na Google Play: wszystkie 6 epok, cała zawartość z t
 | Kosmetyka | sztandary, kolory dachów i murów, wzory tarcz; zdobywane w lidze, osiągnięciach i wydarzeniach, a część także do kupienia za pieniądze ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]) |
 | Onboarding | samouczek pierwszych 10 minut (budowa, obrona, pierwszy atak na bota), krótkie podpowiedzi przy wejściu do każdej epoki |
 | Balans | statystyki jednostek, koszty i czasy w tabelach Supabase, zmieniane bez aktualizacji aplikacji; telemetria wyników bitew (procent wygranych na jednostkę i manewr) |
-| Bezpieczeństwo | weryfikacja każdej bitwy PvP przez Godot headless, limity tempa żądań, zgłaszanie podejrzanych wyników |
+| Bezpieczeństwo | weryfikacja każdej bitwy PvP przez Godot headless, limity tempa żądań, zgłaszanie podejrzanych wyników (lista kont z powtarzającymi się niezgodnościami weryfikacji w panelu admina, [[ADR/0122-lista-podejrzanych-kont-z-niezgodnosci-weryfikacji\|ADR 0122]]) |
 | Grafika i dźwięk | tryb Kronika, pogoda, animacja przebudowy przy zmianie epoki, proceduralna muzyka i efekty dźwiękowe, paleta dla daltonistów |
 | Konto i ustawienia | powiązanie z Google, zapis w chmurze, język PL i EN, głośność, powiadomienia do wyboru |
 | Sklep Google Play | polityka prywatności i RODO, zgody na reklamy (Google UMP), klasyfikacja wiekowa, test przedpremierowy, zgłaszanie błędów z gry |
