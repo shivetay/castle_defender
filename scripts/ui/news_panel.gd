@@ -47,7 +47,7 @@ var tab: int = Tab.NEWS
 var entries: Array[NewsBoard.Entry] = []
 ## Stan sezonu z serwera (null: jeszcze nie przyszedł albo nie przyszedł wcale; wtedy `season_note`).
 var season: SeasonState = null
-var season_note := SeasonText.LOADING
+var season_note := Lang.t(SeasonText.LOADING)
 ## Otwarta wieść (0: lista).
 var open_id := 0
 ## Pierwszy widoczny wiersz.
@@ -152,8 +152,8 @@ static func row_rect(i: int, left: float, right: float) -> Rect2:
 static func tab_rect(k: int, right: float) -> Rect2:
 	var x := right - PixelUi.PANEL_BORDER
 	for i in range(TAB_LABELS.size() - 1, k - 1, -1):
-		x -= PixelFont.text_width(TAB_LABELS[i]) + TAB_PAD + (Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0)
-	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(TAB_LABELS[k]) + TAB_PAD, TAB_H)
+		x -= PixelFont.text_width(Lang.t(TAB_LABELS[i])) + TAB_PAD + (Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0)
+	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(Lang.t(TAB_LABELS[k])) + TAB_PAD, TAB_H)
 
 
 static func up_rect(right: float) -> Rect2:
@@ -280,7 +280,7 @@ func _draw() -> void:
 	var box := panel_rect(view, content_left, content_right)
 	PixelUi.panel(self, box, ta)
 	for k in TAB_LABELS.size():
-		PixelUi.tab(self, tab_rect(k, content_right), TAB_LABELS[k], ta, k == tab, _pressed == Target.TAB + k)
+		PixelUi.tab(self, tab_rect(k, content_right), Lang.t(TAB_LABELS[k]), ta, k == tab, _pressed == Target.TAB + k)
 	var e := _opened()
 	if tab == Tab.SEASON:
 		_draw_season(view, box)
@@ -288,16 +288,16 @@ func _draw() -> void:
 		_draw_entry(view, box, e)
 	else:
 		_draw_list(view, box)
-	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, ta,
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)
 
 
 func _draw_list(view: Vector2, box: Rect2) -> void:
 	var ta := PixelUi.theme_age
-	PixelUi.ribbon(self, box, TITLE, ta)
+	PixelUi.ribbon(self, box, Lang.t(TITLE), ta)
 	if entries.is_empty():
 		var list := Rect2(box.position.x, LIST_Y, box.size.x, list_bottom(view) - LIST_Y)
-		PixelFont.draw_centered(self, list, EMPTY, Palette.WOOD[3])
+		PixelFont.draw_centered(self, list, Lang.t(EMPTY), Palette.WOOD[3])
 		return
 	var shown := visible_rows(view)
 	for row in mini(shown, entries.size() - scroll):

@@ -143,9 +143,9 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, play
 ## Komunikat po zdobyciu: odblokowany zamek `i`, np. „Odblokowany: 2. Bobrowa Wola”, a pierwszy
 ## zamek nowej epoki z jej numerem.
 static func unlock_text(i: int) -> String:
-	var text := "Odblokowany: " + BotRoster.title(i)
+	var text := Lang.t("Odblokowany:") + " " + BotRoster.title(i)
 	if BotRoster.rank_of(i) == 0 and BotRoster.age_of(i) > 0:
-		text += " (epoka %s)" % BotRoster.age_name(BotRoster.age_of(i))
+		text += " " + Lang.t("(epoka %s)") % BotRoster.age_name(BotRoster.age_of(i))
 	return text
 
 
@@ -161,10 +161,10 @@ static func detail_lines(i: int, beaten_count: int, width: int, player_age: int 
 		["Trudność %d/%d, epoka %s, %s" % [BotRoster.rank_of(i) + 1, BotRoster.COUNT_PER_AGE,
 				BotRoster.age_name(BotRoster.age_of(i)), state], Palette.THATCH[2]],
 	]
-	for line in PixelFont.wrap("Załoga: " + BotRoster.defenders_text(i), width, 2):
+	for line in PixelFont.wrap(Lang.t("Załoga:") + " " + BotRoster.defenders_text(i), width, 2):
 		out.append([line, Palette.WOOD[3]])
 	if not BotRoster.is_unlocked(i, beaten_count):
-		out[-1] = [LOCKED_TEXT, Palette.ACCENT]
+		out[-1] = [Lang.t(LOCKED_TEXT), Palette.ACCENT]
 	var wait := BotRoster.wait_text(beaten_count, player_age)
 	if not wait.is_empty():
 		out[-1] = [wait, Palette.ACCENT]
@@ -233,7 +233,7 @@ func _draw() -> void:
 	var tabs := tab_rects(content_right, player_age)
 	for a in tabs.size():
 		PixelUi.tab(self, tabs[a], BotRoster.age_name(a), age, a == age_tab, _pressed == Target.TAB + a)
-	PixelUi.ribbon(self, box, TITLE, age, true)
+	PixelUi.ribbon(self, box, Lang.t(TITLE), age, true)
 	var tiles := tile_rects(content_left, content_right)
 	var first := BotRoster.first_of_age(age_tab)
 	for k in tiles.size():
@@ -244,9 +244,9 @@ func _draw() -> void:
 	for line: Array in detail_lines(selected, beaten, detail_width(content_left, content_right), player_age):
 		PixelFont.draw_text(self, Vector2(x, y), line[0] as String, line[1] as Color)
 		y += PixelFont.LINE + 1
-	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, PLAN_LABEL, age,
+	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, Lang.t(PLAN_LABEL), age,
 			_pressed == Target.PLAN, not BotRoster.is_unlocked(selected, beaten), true)
-	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, age,
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), age,
 			_pressed == Target.CLOSE, false)
 
 

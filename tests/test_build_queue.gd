@@ -259,6 +259,6 @@ func test_texts_fit_on_screen() -> bool:
 	# szerokość tła karty, nie rzędu przycisków: od #770 przyciski-ikony są węższe niż karta (CARD_MIN_W)
 	var card := Hud.card_panel(Vector2(320, 180), 1)
 	var status_w := PixelFont.text_width("budowa 11:59:59")
-	assert_true(PixelFont.text_width("Brama drewniana") + status_w + 12 <= card.size.x,
+	assert_true(PixelFont.text_width("Wrota grodowe") + status_w + 12 <= card.size.x,
 			"tytuł i czas budowy mieszczą się na karcie")
 	return true

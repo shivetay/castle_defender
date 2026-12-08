@@ -52,7 +52,7 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 
 
 func test_buildings() -> bool:
-	assert_eq(BuildingTypes.NAMES[K.CHARCOAL_BURNER], "Węglarz", "nazwa Węglarza")
+	assert_eq(BuildingTypes.NAMES[K.CHARCOAL_BURNER], "Mielerz", "nazwa Mielerza")
 	assert_eq(BuildingTypes.NAMES[K.ORE_MINE], "Kopalnia rudy", "nazwa Kopalni")
 	assert_true(K.CHARCOAL_BURNER > K.MARKET and K.ORE_MINE > K.MARKET, "na końcu rodzajów (stare zapisy bez zmian)")
 	for kind: int in [K.CHARCOAL_BURNER, K.ORE_MINE]:
@@ -64,15 +64,15 @@ func test_buildings() -> bool:
 		assert_true(BuildingTypes.has_levels(kind), "ulepsza się: %d" % kind)
 		var tech := BuildConfig.required_tech(kind)
 		assert_true(TechTree.effect(tech).begins_with("budynek " + BuildingTypes.NAMES[kind]), "%s odblokowuje" % tech)
-	assert_eq(BuildConfig.required_tech(K.CHARCOAL_BURNER), "G22", "Węglarz po G22")
+	assert_eq(BuildConfig.required_tech(K.CHARCOAL_BURNER), "G22", "Mielerz po G22")
 	assert_eq(BuildConfig.required_tech(K.ORE_MINE), "G23", "Kopalnia po G23")
-	assert_eq(BuildConfig.BASE_COST[K.CHARCOAL_BURNER], [80, 20, 20, 0], "koszt bazowy Węglarza")
+	assert_eq(BuildConfig.BASE_COST[K.CHARCOAL_BURNER], [80, 20, 20, 0], "koszt bazowy Mielerza")
 	assert_eq(BuildConfig.BASE_COST[K.ORE_MINE], [100, 40, 30, 0], "koszt bazowy Kopalni")
-	assert_eq(BuildConfig.cost(K.CHARCOAL_BURNER, 11), [2560, 640, 640, 0] as Array[int], "Węglarz III.1")
+	assert_eq(BuildConfig.cost(K.CHARCOAL_BURNER, 11), [2560, 640, 640, 0] as Array[int], "Mielerz III.1")
 	assert_eq(BuildConfig.cost(K.ORE_MINE, 11), [3200, 1280, 960, 0] as Array[int], "Kopalnia III.1")
-	assert_eq(BuildConfig.BASE_TIME_S[K.CHARCOAL_BURNER], 45, "czas Węglarza")
+	assert_eq(BuildConfig.BASE_TIME_S[K.CHARCOAL_BURNER], 45, "czas Mielerza")
 	assert_eq(BuildConfig.BASE_TIME_S[K.ORE_MINE], 50, "czas Kopalni")
-	assert_true(BuildingTypes.is_wooden_at(K.CHARCOAL_BURNER, 11), "Węglarz z drewna")
+	assert_true(BuildingTypes.is_wooden_at(K.CHARCOAL_BURNER, 11), "Mielerz z drewna")
 	assert_true(not BuildingTypes.is_wooden_at(K.ORE_MINE, 11), "Kopalnia z kamienia")
 	assert_true(not BuildingTypes.needs_water(K.ORE_MINE), "Kopalnia bez wymagań terenu")
 	return true
@@ -94,9 +94,9 @@ func test_goods() -> bool:
 	assert_eq(GoodsConfig.NAMES[G.CHARCOAL], "Węgiel drzewny", "nazwa węgla")
 	assert_eq(GoodsConfig.NAMES[G.IRON], "Żelazo", "nazwa żelaza")
 	assert_eq(GoodsConfig.capacity(G.IRON), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
-	assert_eq(GoodsConfig.producer_name(G.CHARCOAL), "Węglarz", "węgiel z Węglarza")
+	assert_eq(GoodsConfig.producer_name(G.CHARCOAL), "Mielerz", "węgiel z Mielerza")
 	assert_eq(GoodsConfig.producer_name(G.IRON), "Kopalnia rudy", "żelazo z Kopalni")
-	assert_eq(GoodsConfig.PRODUCER_KINDS[K.CHARCOAL_BURNER], "charcoal_burner", "Węglarz to wytwórca")
+	assert_eq(GoodsConfig.PRODUCER_KINDS[K.CHARCOAL_BURNER], "charcoal_burner", "Mielerz to wytwórca")
 	assert_eq(GoodsConfig.PRODUCER_KINDS[K.ORE_MINE], "ore_mine", "Kopalnia to wytwórca")
 	assert_true(GoodsConfig.PRODUCERS.find("charcoal_burner") < GoodsConfig.PRODUCERS.find("ore_mine"),
 			"węgiel liczy się przed jego zużyciem")
@@ -207,7 +207,7 @@ func test_save_keeps_iron_and_reads_old_saves() -> bool:
 
 
 func test_panels_show_usage_and_stock() -> bool:
-	assert_eq(BuildPanel.input_usage(K.CHARCOAL_BURNER), "51 Dr/h", "Węglarz zużywa drewno")
+	assert_eq(BuildPanel.input_usage(K.CHARCOAL_BURNER), "51 Dr/h", "Mielerz zużywa drewno")
 	assert_eq(BuildPanel.input_usage(K.ORE_MINE), "16 Ka/h, 8 węgiel drzewny/h", "Kopalnia zużywa kamień i węgiel")
 	assert_eq(BuildPanel.input_usage(K.TANNERY), "", "wytwórcy epoki I bez tej linii")
 	assert_true(BuildPanel.describe(K.CHARCOAL_BURNER).contains("Zużywa: 51 Dr/h"), "w opisie budynku")

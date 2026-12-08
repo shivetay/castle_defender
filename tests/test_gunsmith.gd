@@ -55,19 +55,19 @@ func _recipe() -> int:
 
 
 func test_building() -> bool:
-	assert_eq(BuildingTypes.NAMES[K.GUNSMITH], "Rusznikarnia", "nazwa")
-	assert_eq(BuildingTypes.SHORT_NAMES[K.GUNSMITH], "Rusznik", "napis na kafelku")
+	assert_eq(BuildingTypes.NAMES[K.GUNSMITH], "Puszkarz", "nazwa")
+	assert_eq(BuildingTypes.SHORT_NAMES[K.GUNSMITH], "Puszkarz", "napis na kafelku")
 	assert_eq(K.GUNSMITH, K.CHAPEL + 1, "na końcu rodzajów (stare zapisy bez zmian)")
 	assert_eq(K.GUNSMITH, 43, "rodzaj 43, jak na serwerze")
 	assert_eq(BuildingTypes.size_of(K.GUNSMITH), Vector2i(2, 2), "2×2")
 	assert_eq(BuildingTypes.category(K.GUNSMITH), BuildingTypes.Category.PRODUCERS, "w Wytwórcach")
 	assert_eq(BuildingTypes.BUILD_BAR.find(K.GUNSMITH), BuildingTypes.BUILD_BAR.find(K.CROSSBOW_WORKSHOP) + 1,
-			"na pasku budowy za Warsztatem kuszniczym")
+			"na pasku budowy za Warsztatem samostrzałów")
 	assert_eq(BuildConfig.start_level(K.GUNSMITH), Ages.total_level(3, 1), "od poziomu 1 epoki IV")
 	assert_eq(Ages.level_status(BuildConfig.start_level(K.GUNSMITH)), "poziom 1/5, epoka IV", "na ekranie 1/5")
 	assert_true(BuildingTypes.has_levels(K.GUNSMITH), "ulepsza się")
-	assert_eq(BuildConfig.required_tech(K.GUNSMITH), "A55", "Rusznikarnia po A55")
-	assert_eq(TechTree.effect("A55"), "budynek Rusznikarnia, jednostka Hakownik (następca Kusznika)", "opis A55 (od #622 z Hakownikiem)")
+	assert_eq(BuildConfig.required_tech(K.GUNSMITH), "A55", "Puszkarz po A55")
+	assert_eq(TechTree.effect("A55"), "budynek Puszkarz, jednostka Hakownik (następca Kusznika)", "opis A55 (od #622 z Hakownikiem)")
 	assert_eq(BuildConfig.BASE_COST[K.GUNSMITH], [120, 80, 30, 0], "koszt bazowy")
 	assert_eq(BuildConfig.cost(K.GUNSMITH, 16), [11160, 7440, 2790, 0] as Array[int], "koszt IV.1")
 	assert_eq(BuildConfig.BASE_TIME_S[K.GUNSMITH], 65, "czas poziomu bazowego")
@@ -91,8 +91,8 @@ func test_goods() -> bool:
 	assert_true(GoodsConfig.count() >= 31, "co najmniej 31 towarów (#621 dokłada kolejne)")
 	assert_eq(GoodsConfig.NAMES[G.ARQUEBUS], "Hakownica", "nazwa")
 	assert_eq(GoodsConfig.capacity(G.ARQUEBUS), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
-	assert_eq(GoodsConfig.producer_name(G.ARQUEBUS), "Rusznikarnia", "hakownica z Rusznikarni")
-	assert_eq(GoodsConfig.PRODUCER_KINDS[K.GUNSMITH], "gunsmith", "Rusznikarnia to wytwórca")
+	assert_eq(GoodsConfig.producer_name(G.ARQUEBUS), "Puszkarz", "hakownica z Puszkarza")
+	assert_eq(GoodsConfig.PRODUCER_KINDS[K.GUNSMITH], "gunsmith", "Puszkarz to wytwórca")
 	assert_true(GoodsConfig.PRODUCERS.find("ore_mine") < GoodsConfig.PRODUCERS.find("gunsmith"),
 			"Kopalnia rudy przed Rusznikarnią")
 	return true
@@ -172,7 +172,7 @@ func test_save_keeps_goods_and_reads_old_saves() -> bool:
 
 
 func test_panels_show_usage_and_stock() -> bool:
-	assert_eq(BuildPanel.input_usage(K.GUNSMITH), "13 Dr/h, 26 żelazo/h", "Rusznikarnia zużywa drewno i żelazo")
+	assert_eq(BuildPanel.input_usage(K.GUNSMITH), "13 Dr/h, 26 żelazo/h", "Puszkarz zużywa drewno i żelazo")
 	assert_true(BuildPanel.describe(K.GUNSMITH, 3).contains("Robi: Hakownica"), "opis: co robi")
 	var g := Goods.new()
 	g.amounts[G.ARQUEBUS] = 6
@@ -214,7 +214,7 @@ func test_art_each_level_and_state() -> bool:
 	for other: int in [K.FORGE, K.ARMORER, K.CROSSBOW_WORKSHOP]:
 		assert_true(BuildingArt.make_image(other, 16, BuildingTypes.State.INTACT).get_data()
 				!= BuildingArt.make_image(K.GUNSMITH, 16, BuildingTypes.State.INTACT).get_data(),
-				"Rusznikarnia nie wygląda jak %s" % BuildingTypes.NAMES[other])
+				"Puszkarz nie wygląda jak %s" % BuildingTypes.NAMES[other])
 	var again := BuildingArt.make_image(K.GUNSMITH, 18, BuildingTypes.State.CRACKED)
 	assert_eq(again.get_data(), BuildingArt.make_image(K.GUNSMITH, 18, BuildingTypes.State.CRACKED).get_data(),
 			"rysunek deterministyczny")
@@ -229,8 +229,8 @@ func test_icon() -> bool:
 
 
 func test_tech_links() -> bool:
-	assert_true(TechLinks.outputs("A55").has(G.ARQUEBUS), "A55: Rusznikarnia robi hakownice")
-	assert_true(TechLinks.inputs("A55").has(G.IRON), "A55: Rusznikarnia bierze żelazo")
+	assert_true(TechLinks.outputs("A55").has(G.ARQUEBUS), "A55: Puszkarz robi hakownice")
+	assert_true(TechLinks.inputs("A55").has(G.IRON), "A55: Puszkarz bierze żelazo")
 	return true
 
 
@@ -242,7 +242,7 @@ func test_server_knows_gunsmith_and_goods() -> bool:
 	assert_true(sql.contains("b.kind = %d and b.level between 1 and 15" % K.GUNSMITH), "bez poziomów 1–15")
 	assert_true(sql.contains("when b.kind = %d then 16" % K.GUNSMITH), "bilans kosztu i kolejka od 16")
 	assert_true(sql.contains("when n.kind = %d then 16" % K.GUNSMITH), "czas budowy od 16")
-	assert_true(sql.contains("\"%d\": \"A55\"" % K.GUNSMITH), "Rusznikarnia wymaga A55 na serwerze")
+	assert_true(sql.contains("\"%d\": \"A55\"" % K.GUNSMITH), "Puszkarz wymaga A55 na serwerze")
 	assert_true(sql.contains("\"%d\": [120, 80, 30, 0]" % K.GUNSMITH), "koszt bazowy na serwerze")
 	assert_true(sql.contains("GOODS_COUNT = 31"), "liczba towarów na serwerze")
 	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30"), "starsze klienty z 22–30 towarami przechodzą")

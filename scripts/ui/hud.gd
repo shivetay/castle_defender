@@ -236,7 +236,7 @@ var mail_news := false
 ## Złoto w skrzyni Poborcy podatkowego według serwera (#372, ADR 0090); od 1 zł skrzynia stoi obok portretu.
 var tax_gold := 0
 ## Napis przycisku tempa, np. „Tempo ×2”.
-var speed_label := "Tempo ×1"
+var speed_label := Lang.t("Tempo ×1")
 ## Generał strony gracza w bitwie (#597, Generals.Kind; -1: bez generała): portret pod Tempem, a Pomiń pod portretem.
 var battle_general := -1
 ## Szybka bitwa (#260): przycisk Pomiń pod tempem (tylko bitwa przez serwer, poza samouczkiem i powtórką),
@@ -429,28 +429,28 @@ static func _card_buttons(pve: bool, seal: bool, plain: bool, manor: bool) -> Ar
 static func card_label(button: int) -> String:
 	match button:
 		CardButton.UPGRADE:
-			return CARD_LABELS[0]
+			return Lang.t(CARD_LABELS[0])
 		CardButton.DEMOLISH:
-			return CARD_LABELS[1]
+			return Lang.t(CARD_LABELS[1])
 		CardButton.GENERALS:
-			return GENERALS_LABEL
+			return Lang.t(GENERALS_LABEL)
 		CardButton.HELP:
 			return HELP_LABEL
 		CardButton.SIEGE:
-			return SIEGE_LABEL
+			return Lang.t(SIEGE_LABEL)
 		CardButton.ATTACK:
-			return EXPEDITION_LABEL
+			return Lang.t(EXPEDITION_LABEL)
 		CardButton.RANKING:
-			return RANKING_LABEL
+			return Lang.t(RANKING_LABEL)
 		CardButton.CHECK:
-			return CHECK_LABEL
+			return Lang.t(CHECK_LABEL)
 		CardButton.SEAL:
-			return SEAL_LABEL
+			return Lang.t(SEAL_LABEL)
 		CardButton.STATS:
-			return STATS_LABEL
+			return Lang.t(STATS_LABEL)
 		CardButton.VETERANS:
-			return VETERANS_LABEL
-	return CARD_LABELS[2]
+			return Lang.t(VETERANS_LABEL)
+	return Lang.t(CARD_LABELS[2])
 
 
 ## Przyciski kart z samą ikoną 12×12 w węższym przycisku, nazwa w dymku po wciśnięciu: Statystyki (#564)
@@ -467,7 +467,7 @@ static func card_icon(button: int) -> bool:
 ## Rozmiar przycisku karty: ikona w STATS_BUTTON_SIZE albo napis w BUTTON_SIZE.
 static func card_button_size(button: int) -> Vector2:
 	if button == CardButton.VETERANS:
-		return Vector2(PixelFont.text_width(VETERANS_LABEL) + 8, BUTTON_SIZE.y)
+		return Vector2(PixelFont.text_width(Lang.t(VETERANS_LABEL)) + 8, BUTTON_SIZE.y)
 	return STATS_BUTTON_SIZE if card_icon(button) else BUTTON_SIZE
 
 
@@ -513,7 +513,7 @@ static func output_item_width(item: Array) -> int:
 ## wcięciem): tablica rzędów, każdy to tablica pozycji. Pusta, gdy budynek nic nie daje.
 static func card_output_rows(output: Array, width: int) -> Array:
 	var rows: Array = []
-	var indent := PixelFont.text_width(OUTPUT_LABEL) + OUTPUT_GAP
+	var indent := PixelFont.text_width(Lang.t(OUTPUT_LABEL)) + OUTPUT_GAP
 	var row: Array = []
 	var x := indent
 	for item: Array in output:
@@ -653,10 +653,10 @@ func cancel_demolish() -> void:
 ## Pytanie na pasku przy pierwszym dotknięciu Rozbierz (#573); `cells` > 1 to odcinek wału lub palisady.
 static func demolish_confirm_text(kind: int, level: int, cells: int) -> String:
 	if kind == BuildingTypes.Kind.TROPHY:
-		return "Zdjąć trofeum? Wróci do kolekcji"
+		return Lang.t("Zdjąć trofeum? Wróci do kolekcji")
 	if cells > 1:
-		return "Rozebrać cały odcinek (%d kratki)? Surowce nie wrócą" % cells
-	return "Rozebrać %s? Surowce nie wrócą" % BuildingTypes.short_name_of(kind, level)
+		return Lang.t("Rozebrać cały odcinek (%d kratki)? Surowce nie wrócą") % cells
+	return Lang.t("Rozebrać %s? Surowce nie wrócą") % BuildingTypes.short_name_of(kind, level)
 
 
 func is_card_open() -> bool:
@@ -773,8 +773,8 @@ func build_length() -> int:
 ## Napis przycisku długości albo orientacji odcinka.
 static func segment_label(t: int, length: int, vertical: bool) -> String:
 	if t == Target.LENGTH:
-		return LENGTH_LABELS[clampi(length, 1, LENGTH_LABELS.size()) - 1]
-	return VERTICAL_LABEL if vertical else HORIZONTAL_LABEL
+		return Lang.t(LENGTH_LABELS[clampi(length, 1, LENGTH_LABELS.size()) - 1])
+	return Lang.t(VERTICAL_LABEL) if vertical else Lang.t(HORIZONTAL_LABEL)
 
 
 # --- Teksty ------------------------------------------------------------------------------------
@@ -801,7 +801,7 @@ static func time_text(ms: int) -> String:
 ## Polegli w pasku komunikatu po fali (#164), a ranni, którzy wrócili do oddziałów (#108), w dopisku „(+N)”:
 ## pełne „ranni: N” nie mieści się obok nagrody.
 static func fallen_text(fallen: int, healed: int) -> String:
-	var text := "polegli: %d" % fallen
+	var text := Lang.t("polegli: %d") % fallen
 	return text + " (+%d)" % healed if healed > 0 else text
 
 
@@ -988,7 +988,7 @@ static func goal_rect(left: float, right: float, icons: bool = true) -> Rect2:
 
 ## Napis przycisku Kolejka: z liczbą zleceń budowy i szkolenia, gdy coś trwa.
 static func queue_label(count: int) -> String:
-	return QUEUE_LABEL if count <= 0 else "%s %d" % [QUEUE_LABEL, count]
+	return Lang.t(QUEUE_LABEL) if count <= 0 else "%s %d" % [Lang.t(QUEUE_LABEL), count]
 
 
 func _input(event: InputEvent) -> void:
@@ -1122,45 +1122,45 @@ static func alert_rect(r: Rect2) -> Rect2:
 
 ## Napis przycisku szybkiej bitwy (#260): Pomiń, a po pierwszym dotknięciu koszt w złocie z pytajnikiem.
 static func skip_label(confirm: bool) -> String:
-	return SKIP_CONFIRM_LABEL % BattleConfig.QUICK_BATTLE_GOLD if confirm else SKIP_LABEL
+	return Lang.t(SKIP_CONFIRM_LABEL) % BattleConfig.QUICK_BATTLE_GOLD if confirm else Lang.t(SKIP_LABEL)
 
 
 ## Pytanie na pasku po pierwszym dotknięciu Pomiń (#260).
 static func skip_confirm_text() -> String:
-	return "Pominąć bitwę za %d zł? Dotknij jeszcze raz" % BattleConfig.QUICK_BATTLE_GOLD
+	return Lang.t("Pominąć bitwę za %d zł? Dotknij jeszcze raz") % BattleConfig.QUICK_BATTLE_GOLD
 
 
 ## Komunikat, gdy gracza nie stać na szybką bitwę (#260).
 static func skip_denied_text() -> String:
-	return "Za mało złota: szybka bitwa kosztuje %d zł" % BattleConfig.QUICK_BATTLE_GOLD
+	return Lang.t("Za mało złota: szybka bitwa kosztuje %d zł") % BattleConfig.QUICK_BATTLE_GOLD
 
 
 static func column_label(t: int) -> String:
 	match t:
 		Target.BUILD:
-			return BUILD_LABEL
+			return Lang.t(BUILD_LABEL)
 		Target.RESEARCH:
-			return RESEARCH_LABEL
+			return Lang.t(RESEARCH_LABEL)
 		Target.ARMY:
-			return ARMY_LABEL
+			return Lang.t(ARMY_LABEL)
 		Target.SIEGE:
-			return SIEGE_LABEL
+			return Lang.t(SIEGE_LABEL)
 		Target.ATTACK:
-			return ATTACK_LABEL
+			return Lang.t(ATTACK_LABEL)
 		Target.DEFENCE:
-			return DEFENCE_LABEL
+			return Lang.t(DEFENCE_LABEL)
 		Target.QUEUE:
-			return QUEUE_LABEL
+			return Lang.t(QUEUE_LABEL)
 		Target.SETTINGS:
-			return SETTINGS_LABEL
+			return Lang.t(SETTINGS_LABEL)
 		Target.DONE:
-			return DONE_LABEL
+			return Lang.t(DONE_LABEL)
 		Target.CHANGE:
-			return CHANGE_LABEL
+			return Lang.t(CHANGE_LABEL)
 		Target.CANCEL:
-			return CANCEL_LABEL
+			return Lang.t(CANCEL_LABEL)
 		Target.SKIP:
-			return SKIP_LABEL
+			return Lang.t(SKIP_LABEL)
 	return ""
 
 

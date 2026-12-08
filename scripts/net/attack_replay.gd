@@ -72,9 +72,9 @@ static func error_message(code: String) -> String:
 	match code:
 		"replay_missing":
 			# kopie i plan znikają 30 dni po ataku (#484, ADR 0039); ten sam kod mają ataki sprzed #29
-			return "Powtórka tej obrony wygasła"
+			return Lang.t("Powtórka tej obrony wygasła")
 		"attack_not_found":
-			return "Nie ma już tej obrony"
+			return Lang.t("Nie ma już tej obrony")
 		SupabaseClient.NETWORK_ERROR:
-			return "Brak połączenia: spróbuj później"
-	return "Serwer nie oddał powtórki"
+			return Lang.t("Brak połączenia: spróbuj później")
+	return Lang.t("Serwer nie oddał powtórki")

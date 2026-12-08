@@ -157,7 +157,7 @@ func test_goods() -> bool:
 	assert_eq(GoodsConfig.producer_name(G.POWDER), "Prochownia", "proch z Prochowni")
 	assert_eq(GoodsConfig.PRODUCER_KINDS[K.POWDER_HOUSE], "powder_house", "Prochownia to wytwórca")
 	assert_true(GoodsConfig.PRODUCERS.find("charcoal_burner") < GoodsConfig.PRODUCERS.find("powder_house"),
-			"Węglarz przed Prochownią")
+			"Mielerz przed Prochownią")
 	return true
 
 

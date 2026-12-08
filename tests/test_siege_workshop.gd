@@ -45,7 +45,7 @@ func _castle(manor: int = 5) -> Dictionary:
 
 
 func test_building_table() -> bool:
-	assert_eq(BuildingTypes.NAMES[K.SIEGE_WORKSHOP], "Warsztat oblężniczy", "nazwa")
+	assert_eq(BuildingTypes.NAMES[K.SIEGE_WORKSHOP], "Warsztat machin", "nazwa")
 	assert_eq(K.SIEGE_WORKSHOP, 46, "rodzaj 46, za Tablicą (stare zapisy bez zmian)")
 	assert_eq(BuildingTypes.NAMES.size(), BuildingTypes.SHORT_NAMES.size(), "krótka nazwa dla każdego rodzaju")
 	assert_eq(BuildingTypes.SIZES.size(), BuildingTypes.count(), "rozmiar dla każdego rodzaju")
@@ -55,15 +55,15 @@ func test_building_table() -> bool:
 	assert_true(BuildingTypes.is_wooden(K.SIEGE_WORKSHOP), "z drewna (topór i ogień mają premię)")
 	assert_true(BuildingTypes.has_levels(K.SIEGE_WORKSHOP), "ma poziomy")
 	assert_true(BuildingTypes.one_per_castle(K.SIEGE_WORKSHOP), "jeden na zamek")
-	assert_true(not BuildingTypes.one_per_castle(K.BARRACKS), "Koszar może być więcej")
+	assert_true(not BuildingTypes.one_per_castle(K.BARRACKS), "Kwater może być więcej")
 	assert_true(PixelFont.text_width(BuildingTypes.SHORT_NAMES[K.SIEGE_WORKSHOP])
 			<= PixelFont.text_width(BuildingTypes.SHORT_NAMES[K.ARCHERY_RANGE]), "krótka nazwa mieści się na kafelku")
 	return true
 
 
 func test_cost_time_and_no_tech() -> bool:
-	assert_eq(BuildConfig.cost(K.SIEGE_WORKSHOP, 1), BuildConfig.cost(K.BARRACKS, 1), "koszt jak Koszary")
-	assert_eq(BuildConfig.time_ms(K.SIEGE_WORKSHOP, 1), BuildConfig.time_ms(K.BARRACKS, 1), "czas jak Koszary")
+	assert_eq(BuildConfig.cost(K.SIEGE_WORKSHOP, 1), BuildConfig.cost(K.BARRACKS, 1), "koszt jak Kwatery")
+	assert_eq(BuildConfig.time_ms(K.SIEGE_WORKSHOP, 1), BuildConfig.time_ms(K.BARRACKS, 1), "czas jak Kwatery")
 	assert_eq(BuildConfig.required_tech(K.SIEGE_WORKSHOP), "", "bez technologii")
 	assert_true(BuildConfig.is_unlocked(K.SIEGE_WORKSHOP, Research.new()), "od startu epoki I")
 	assert_eq(BuildConfig.start_level(K.SIEGE_WORKSHOP), 1, "od poziomu 1")
@@ -77,13 +77,13 @@ func test_machines_train_in_workshop() -> bool:
 	for u: int in [U.FIELD_GUN, U.CULVERIN, U.BOMBARD]:
 		assert_eq(UnitTypes.building(u), K.POWDER_HOUSE, "%s zostaje w Prochowni" % UnitTypes.unit_name(u))
 	for u: int in [U.DIGGER, U.CARPENTER, U.LADDERMAN]:
-		assert_eq(UnitTypes.building(u), K.BARRACKS, "%s zostaje w Koszarach" % UnitTypes.unit_name(u))
+		assert_eq(UnitTypes.building(u), K.BARRACKS, "%s zostaje w Kwaterach" % UnitTypes.unit_name(u))
 	assert_eq(UnitTypes.building(U.MINER), K.FORGE, "Górnik zostaje w Kuźni")
 	var listed := RecruitPanel.units_for(K.SIEGE_WORKSHOP)
 	assert_eq(listed.size(), MACHINES.size(), "Warsztat szkoli tylko machiny")
 	for u in MACHINES:
 		assert_true(listed.has(u), "%s na liście Warsztatu" % UnitTypes.unit_name(u))
-		assert_true(not RecruitPanel.units_for(K.BARRACKS).has(u), "%s nie w Koszarach" % UnitTypes.unit_name(u))
+		assert_true(not RecruitPanel.units_for(K.BARRACKS).has(u), "%s nie w Kwaterach" % UnitTypes.unit_name(u))
 		assert_true(not RecruitPanel.units_for(K.FORGE).has(u), "%s nie w Kuźni" % UnitTypes.unit_name(u))
 	return true
 
@@ -93,7 +93,7 @@ func test_ram_needs_workshop() -> bool:
 	var grid: BuildGrid = c["grid"]
 	var rec := Recruitment.new()
 	grid.place_kind(_free_cell(grid, K.BARRACKS), K.BARRACKS, 1)
-	assert_eq(rec.availability(U.RAM, grid, c["r"], 1), Recruitment.Result.NO_BUILDING, "Koszary już nie szkolą Tarana")
+	assert_eq(rec.availability(U.RAM, grid, c["r"], 1), Recruitment.Result.NO_BUILDING, "Kwatery już nie szkolą Tarana")
 	var workshop := grid.place_kind(_free_cell(grid, K.SIEGE_WORKSHOP), K.SIEGE_WORKSHOP, 1)
 	assert_eq(rec.availability(U.RAM, grid, c["r"], 1), Recruitment.Result.OK, "Taran z Warsztatu")
 	assert_eq(rec.availability(U.RAM, grid, Research.new(), 1), Recruitment.Result.NEEDS_TECH, "Taran dalej wymaga A6")
@@ -124,7 +124,7 @@ func test_one_per_castle() -> bool:
 	assert_eq(BuildQueue.MESSAGES.size(), BuildQueue.Result.size(), "komunikat dla każdego wyniku")
 	var barracks := _free_cell(grid, K.BARRACKS)
 	assert_eq(queue.check_build(grid, c["e"], barracks, K.BARRACKS, Research.new()), BuildQueue.Result.OK,
-			"Koszar limit nie dotyczy")
+			"Kwater limit nie dotyczy")
 	return true
 
 
@@ -149,7 +149,7 @@ func test_old_machine_orders_dropped_on_load() -> bool:
 	var before: Array[int] = (c["e"] as Economy).amounts.duplicate()
 	assert_eq(rec.load_data(data, grid, T0), 2, "dwa zlecenia machin pominięte")
 	assert_eq(rec.orders.size(), 1, "zostaje Topornik")
-	assert_eq(rec.orders[0].unit, U.AXE_WARRIOR, "Topornik w Koszarach")
+	assert_eq(rec.orders[0].unit, U.AXE_WARRIOR, "Topornik w Kwaterach")
 	assert_eq(rec.orders[0].start_ms, T0, "Topornik jest teraz pierwszy i rusza od razu")
 	assert_eq(rec.army_of(U.RAM), 2, "wyszkolone Tarany zostają")
 	assert_true(rec.squads_of(U.TREBUCHET).is_empty(), "pusty oddział Trebusza bez zlecenia znika")

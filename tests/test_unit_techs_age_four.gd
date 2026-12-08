@@ -41,11 +41,11 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_true(not TechTree.COST_FACTOR.has(code), "%s ma zwykły koszt epoki" % code)
 		assert_true(not Battle.battle_tech_codes().has(code), "%s nie działa jeszcze w bitwie" % code)
 		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia jeszcze produkcji" % code)
-	assert_eq(TechTree.effect("A55"), "budynek Rusznikarnia, jednostka Hakownik (następca Kusznika)",
-			"A55: Rusznikarnia (#620) i Hakownik (#622)")
+	assert_eq(TechTree.effect("A55"), "budynek Puszkarz, jednostka Hakownik (następca Kusznika)",
+			"A55: Puszkarz (#620) i Hakownik (#622)")
 	assert_eq(TechTree.effect("A24"), "jednostka Pikinier (następca Halabardnika)", "A24: Pikinier (#622)")
 	assert_eq(TechTree.effect("A54"), "jednostka Ogniomistrz: garnki z prochem i smołą", "A54: Ogniomistrz (#625)")
-	assert_eq(TechTree.effect("A52"), "jednostka Drab (następca Wojownika z toporem)", "A52: Drab (#623)")
+	assert_eq(TechTree.effect("A52"), "jednostka Drab (następca Topornika)", "A52: Drab (#623)")
 	assert_eq(TechTree.age("A12"), 2, "A12 Proch strzelniczy zostaje w epoce III (#607)")
 	assert_true(TechTree.is_key("A12"), "A12 dalej kluczowa ★")
 	return true

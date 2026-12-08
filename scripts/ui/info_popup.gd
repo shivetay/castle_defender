@@ -73,7 +73,7 @@ func open_units(kind: int, age: int) -> void:
 
 
 static func units_title(kind: int) -> String:
-	return "%s: jednostki" % BuildingTypes.name_of(kind)
+	return Lang.t("%s: jednostki") % BuildingTypes.name_of(kind)
 
 
 ## Łańcuchy ewolucji jednostek budynku `kind` z epoki `age` i wcześniejszych (#770): każdy to jednostki od
@@ -121,7 +121,7 @@ func open_consumers(kind: int, age: int) -> void:
 
 
 static func consumers_title(kind: int) -> String:
-	return "%s: odbiorcy" % BuildingTypes.name_of(kind)
+	return Lang.t("%s: odbiorcy") % BuildingTypes.name_of(kind)
 
 
 ## Towary, które wytwórca `producer` (klucz GoodsConfig.PRODUCER_NAMES) robi albo bierze (`outputs` false) w epoce
@@ -188,7 +188,7 @@ static func consumer_name_width(row: Array) -> int:
 
 ## Napis towaru w okienku odbiorców, np. „20 Strzały”, a bez liczby (wejście wytwórcy) sama nazwa.
 static func good_label(good: int, count: int) -> String:
-	return GoodsConfig.NAMES[good] if count <= 0 else "%d %s" % [count, GoodsConfig.NAMES[good]]
+	return Lang.t(GoodsConfig.NAMES[good]) if count <= 0 else "%d %s" % [count, Lang.t(GoodsConfig.NAMES[good])]
 
 
 ## Szerokość towaru w okienku odbiorców: ikona i napis.
@@ -328,7 +328,7 @@ func _draw() -> void:
 	for i in lines.size():
 		PixelFont.draw_text(self, r.position + Vector2(PAD, PAD + 10 + i * PixelFont.LINE), lines[i], Palette.WOOD[3])
 	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),
-			HINT, Palette.WOOD[2])
+			Lang.t(HINT), Palette.WOOD[2])
 
 
 func _draw_units(view: Vector2) -> void:
@@ -343,7 +343,7 @@ func _draw_units(view: Vector2) -> void:
 		PixelIcons.draw_unit_badge(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), int(item[0]))
 		PixelFont.draw_text(self, at + Vector2(UNIT_ICON_W, 0), UnitTypes.unit_name(int(item[0])), Palette.INK)
 	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),
-			HINT, Palette.WOOD[2])
+			Lang.t(HINT), Palette.WOOD[2])
 
 
 func _draw_consumers(view: Vector2) -> void:
@@ -363,4 +363,4 @@ func _draw_consumers(view: Vector2) -> void:
 				PixelFont.draw_text(self, at + Vector2(GOOD_ICON_W, 0), good_label(int(item[1]), int(item[4])),
 						Palette.WOOD[3])
 	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),
-			HINT, Palette.WOOD[2])
+			Lang.t(HINT), Palette.WOOD[2])

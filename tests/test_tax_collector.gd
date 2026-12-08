@@ -42,7 +42,7 @@ func _castle() -> Dictionary:
 
 func test_building_table() -> bool:
 	assert_eq(BuildingTypes.NAMES[K.TAX_COLLECTOR], "Poborca podatkowy", "nazwa")
-	assert_eq(K.TAX_COLLECTOR, 47, "rodzaj 47, za Warsztatem oblężniczym (stare zapisy bez zmian)")
+	assert_eq(K.TAX_COLLECTOR, 47, "rodzaj 47, za Warsztatem machin (stare zapisy bez zmian)")
 	assert_eq(BuildingTypes.NAMES.size(), K.size(), "nazwa dla każdego rodzaju")
 	assert_eq(BuildingTypes.SHORT_NAMES.size(), K.size(), "krótka nazwa dla każdego rodzaju")
 	assert_eq(BuildingTypes.SIZES.size(), K.size(), "rozmiar dla każdego rodzaju")
@@ -58,8 +58,8 @@ func test_building_table() -> bool:
 
 
 func test_cost_time_and_tech() -> bool:
-	assert_eq(BuildConfig.cost(K.TAX_COLLECTOR, 1), BuildConfig.cost(K.BARRACKS, 1), "koszt jak Koszary")
-	assert_eq(BuildConfig.time_ms(K.TAX_COLLECTOR, 1), BuildConfig.time_ms(K.BARRACKS, 1), "czas jak Koszary")
+	assert_eq(BuildConfig.cost(K.TAX_COLLECTOR, 1), BuildConfig.cost(K.BARRACKS, 1), "koszt jak Kwatery")
+	assert_eq(BuildConfig.time_ms(K.TAX_COLLECTOR, 1), BuildConfig.time_ms(K.BARRACKS, 1), "czas jak Kwatery")
 	assert_eq(BuildConfig.required_tech(K.TAX_COLLECTOR), "G28", "wymaga G28 Podatki")
 	assert_true(not BuildConfig.is_unlocked(K.TAX_COLLECTOR, Research.new()), "bez G28 zablokowany")
 	assert_true(BuildConfig.is_unlocked(K.TAX_COLLECTOR, _g28()), "z G28 odblokowany")

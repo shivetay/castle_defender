@@ -33,7 +33,7 @@ const SUFFIX_RATE := "/h"
 const FULL_NOTE := "pełny"
 ## Złoto z Poborcy podatkowego na dobę (#372).
 const TAX_NOTE := "+%d/24 h"
-const MISSING_PREFIX := "brak: "
+const MISSING_PREFIX := "brak:"
 const QUEUE_NOTE := "+%d po kolejce"
 const TRAINING_NOTE := "+%d w szkoleniu"
 
@@ -180,12 +180,12 @@ static func missing_inputs(grid: BuildGrid, economy: Economy, goods: Goods, res_
 		var missing := ""
 		for res: int in row_def[3] as Dictionary:
 			if economy.amounts[res] < int((row_def[3] as Dictionary)[res]) and res_rates[res] <= 0:
-				missing = EconomyConfig.NAMES[res]
+				missing = Lang.t(EconomyConfig.NAMES[res])
 				break
 		if missing.is_empty():
 			for g: int in row_def[4] as Dictionary:
 				if goods.amounts[g] < int((row_def[4] as Dictionary)[g]) and not made[g]:
-					missing = GoodsConfig.NAMES[g]
+					missing = Lang.t(GoodsConfig.NAMES[g])
 					break
 		for g: int in row_def[5] as Dictionary:
 			if missing.is_empty():
@@ -216,7 +216,7 @@ static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan,
 		out.append([Rulers.ruler_name(grid.ruler), innate])
 	var commander := plan.commander_general(gens) if plan != null else null
 	if commander != null and commander.kind == Generals.Kind.CHIEF:
-		out.append(["Komendant: %s" % Generals.SHORT_NAMES[Generals.Kind.CHIEF], Generals.CHIEF_MORALE])
+		out.append(["Komendant: %s" % Lang.short(Generals.SHORT_NAMES[Generals.Kind.CHIEF]), Generals.CHIEF_MORALE])
 	return out
 
 
@@ -297,12 +297,12 @@ static func economy_rows(grid: BuildGrid, research: Research, economy: Economy, 
 		if EconomyConfig.is_capped(res):
 			value = "%d/%d" % [have, caps[res]]
 			if have >= caps[res]:
-				note += " " + FULL_NOTE
+				note += " " + Lang.t(FULL_NOTE)
 		elif res == EconomyConfig.Res.GOLD and TaxCollector.has_collector(grid):
-			var tax := TAX_NOTE % TaxCollector.rate(grid.age())
+			var tax := Lang.t(TAX_NOTE) % TaxCollector.rate(grid.age())
 			note = tax if rates[res] == 0 else "%s %s" % [note, tax]
 			col = Palette.VALID
-		out.append(row(Icon.RES, res, EconomyConfig.NAMES[res], value, note, col))
+		out.append(row(Icon.RES, res, Lang.t(EconomyConfig.NAMES[res]), value, note, col))
 	return out
 
 
@@ -319,30 +319,30 @@ static func armory_rows(grid: BuildGrid, research: Research, economy: Economy, g
 		var note := rate_text(rates[g]) if rates[g] != 0 else ""
 		var col := rate_color(rates[g])
 		if missing.has(g):
-			note = (note + " " if not note.is_empty() else "") + MISSING_PREFIX + str(missing[g])
+			note = (note + " " if not note.is_empty() else "") + Lang.t(MISSING_PREFIX) + " " + str(missing[g])
 			col = Palette.ACCENT
-		out.append(row(Icon.GOOD, g, GoodsConfig.NAMES[g], str(goods.amounts[g]), note, col))
+		out.append(row(Icon.GOOD, g, Lang.t(GoodsConfig.NAMES[g]), str(goods.amounts[g]), note, col))
 	return out
 
 
 ## Wojsko: armia i utrzymanie, siła z przyrostem po kolejce, morale załogi z rozbiciem i jednostki.
 static func army_rows(grid: BuildGrid, research: Research, r: Recruitment, plan: DefensePlan, gens: Generals,
 		queue: BuildQueue) -> Array:
-	var out: Array = [header("Armia")]
+	var out: Array = [header(Lang.t("Armia"))]
 	var training := r.orders.size()
-	out.append(row(Icon.MENU, AttackPanel.ARMY_ICON, "Żołnierze", "%d/%d" % [r.army_size(), Recruitment.army_limit(grid)],
-			TRAINING_NOTE % training if training > 0 else "", Palette.VALID))
+	out.append(row(Icon.MENU, AttackPanel.ARMY_ICON, Lang.t("Żołnierze"), "%d/%d" % [r.army_size(), Recruitment.army_limit(grid)],
+			Lang.t(TRAINING_NOTE) % training if training > 0 else "", Palette.VALID))
 	var upkeep_limit := Recruitment.upkeep_limit(grid, research)
-	out.append(row(Icon.RES, EconomyConfig.Res.FOOD, "Utrzymanie", "%d/%d" % [r.upkeep_used(), upkeep_limit],
-			"żywność" + SUFFIX_RATE, Palette.ACCENT if r.upkeep_used() > upkeep_limit else Palette.WOOD[3]))
+	out.append(row(Icon.RES, EconomyConfig.Res.FOOD, Lang.t("Utrzymanie"), "%d/%d" % [r.upkeep_used(), upkeep_limit],
+			Lang.t("żywność") + SUFFIX_RATE, Palette.ACCENT if r.upkeep_used() > upkeep_limit else Palette.WOOD[3]))
 	var army_gain := army_growth(r)
-	out.append(row(Icon.MENU, AttackPanel.ARMY_ICON, "Siła armii", str(Strength.army(r)),
-			QUEUE_NOTE % army_gain if army_gain > 0 else "", Palette.VALID))
+	out.append(row(Icon.MENU, AttackPanel.ARMY_ICON, Lang.t("Siła armii"), str(Strength.army(r)),
+			Lang.t(QUEUE_NOTE) % army_gain if army_gain > 0 else "", Palette.VALID))
 	var defense_gain := defense_growth(r, plan, grid, queue)
-	out.append(row(Icon.MENU, AttackPanel.DEFENCE_ICON, "Siła obrony", str(Strength.defense(r, plan, grid)),
-			QUEUE_NOTE % defense_gain if defense_gain > 0 else "", Palette.VALID))
+	out.append(row(Icon.MENU, AttackPanel.DEFENCE_ICON, Lang.t("Siła obrony"), str(Strength.defense(r, plan, grid)),
+			Lang.t(QUEUE_NOTE) % defense_gain if defense_gain > 0 else "", Palette.VALID))
 	var parts := morale_parts(grid, research, plan, gens)
-	out.append(header("Morale załogi: %d/%d" % [morale(parts), BattleConfig.MORALE_MAX]))
+	out.append(header(Lang.t("Morale załogi: %d/%d") % [morale(parts), BattleConfig.MORALE_MAX]))
 	for i in parts.size():
 		var v := int(parts[i][1])
 		out.append(row(Icon.NONE, 0, parts[i][0] as String, str(v) if i == 0 else "%+d" % v))
@@ -351,10 +351,10 @@ static func army_rows(grid: BuildGrid, research: Research, r: Recruitment, plan:
 		var n := r.army_of(u)
 		var t := r.in_training(u)
 		if n > 0 or t > 0:
-			units.append(row(Icon.UNIT, u, UnitTypes.unit_name(u), str(n), TRAINING_NOTE % t if t > 0 else "",
+			units.append(row(Icon.UNIT, u, UnitTypes.unit_name(u), str(n), Lang.t(TRAINING_NOTE) % t if t > 0 else "",
 					Palette.VALID))
 	if not units.is_empty():
-		out.append(header("Jednostki"))
+		out.append(header(Lang.t("Jednostki")))
 		out.append_array(units)
 	return out
 
@@ -393,12 +393,12 @@ static func row_rect(i: int, left: float, right: float) -> Rect2:
 static func tab_rect(k: int, right: float) -> Rect2:
 	var x := right - PixelUi.PANEL_BORDER
 	for i in range(TAB_LABELS.size() - 1, k - 1, -1):
-		x -= PixelFont.text_width(TAB_LABELS[i]) + TAB_PAD + (Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0)
-	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(TAB_LABELS[k]) + TAB_PAD, TAB_H)
+		x -= PixelFont.text_width(Lang.t(TAB_LABELS[i])) + TAB_PAD + (Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0)
+	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(Lang.t(TAB_LABELS[k])) + TAB_PAD, TAB_H)
 
 
 static func ribbon_rect(view: Vector2, left: float, right: float) -> Rect2:
-	return PixelUi.ribbon_rect(panel_rect(view, left, right), TITLE)
+	return PixelUi.ribbon_rect(panel_rect(view, left, right), Lang.t(TITLE))
 
 
 static func up_rect(right: float) -> Rect2:
@@ -505,17 +505,17 @@ func _draw() -> void:
 	var box := panel_rect(view, content_left, content_right)
 	PixelUi.panel(self, box, ta)
 	for k in TAB_LABELS.size():
-		PixelUi.tab(self, tab_rect(k, content_right), TAB_LABELS[k], ta, k == tab, _pressed == k)
-	PixelUi.ribbon(self, box, TITLE, ta)
+		PixelUi.tab(self, tab_rect(k, content_right), Lang.t(TAB_LABELS[k]), ta, k == tab, _pressed == k)
+	PixelUi.ribbon(self, box, Lang.t(TITLE), ta)
 	var list := rows()
 	var shown := visible_rows(view)
 	if list.is_empty():
 		PixelFont.draw_centered(self, Rect2(box.position.x, LIST_Y, box.size.x, list_bottom(view) - LIST_Y),
-				EMPTY_TEXTS[tab], Palette.WOOD[3])
+				Lang.t(EMPTY_TEXTS[tab]), Palette.WOOD[3])
 	for i in mini(shown, list.size() - scroll):
 		_draw_row(row_rect(i, content_left, content_right), list[scroll + i] as Array)
 	_draw_scroll(view, shown, list.size())
-	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, ta,
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)
 
 

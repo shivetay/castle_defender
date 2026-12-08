@@ -92,7 +92,7 @@ func test_chain_hunter_tannery_saddler() -> bool:
 	goods.update(T0 + 10 * HOUR, castle, e)
 	assert_true(goods.amounts[G.LEATHER] + goods.amounts[G.SADDLE] + goods.amounts[G.HARNESS] > 0, "skóra przeszła łańcuch")
 	assert_true(goods.amounts[G.SADDLE] > 0, "Rymarz zrobił siodła")
-	assert_true(e.amounts[R.FOOD] > food, "Chata myśliwego daje też trochę żywności")
+	assert_true(e.amounts[R.FOOD] > food, "Chata łowczego daje też trochę żywności")
 	return true
 
 
@@ -170,18 +170,18 @@ func test_recipes_follow_note() -> bool:
 			"polearm":
 				assert_true(res_in.has(R.WOOD) and res_in.has(R.STONE), "Drzewcarz: drewno + kamień")
 			"stable":
-				assert_eq(res_in.keys(), [R.FOOD], "Stajnia: z żywności")
+				assert_eq(res_in.keys(), [R.FOOD], "Masztalnia: z żywności")
 			"tar_kiln":
 				assert_eq(res_in.keys(), [R.WOOD], "Smolarnia: z drewna")
 			"hunter":
-				assert_true(res_in.is_empty() and goods_in.is_empty(), "Chata myśliwego: z lasu")
+				assert_true(res_in.is_empty() and goods_in.is_empty(), "Chata łowczego: z lasu")
 		if out.has(G.REFLEX_BOW):
 			assert_eq(int(row[1]), 3, "łuk refleksyjny od poziomu 3")
 			assert_true(goods_in.has(G.LEATHER) and goods_in.has(G.BOWSTRING), "łuk refleksyjny: cięciwa + skóra")
 	var wet := false
 	for row: Array in GoodsConfig.RECIPES:
 		wet = wet or (row[0] == "leatherworker" and (row[5] as Dictionary).has(G.WET_HIDE))
-	assert_true(wet, "mokre skóry na Taran od Wytwórcy zbroi skórzanych")
+	assert_true(wet, "mokre skóry na Taran od Skórnika")
 	return true
 
 

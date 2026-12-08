@@ -24,7 +24,7 @@ func test_state_follows_research() -> bool:
 func test_missing_building_locks_tile() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	var r := Research.new()
-	assert_eq(ResearchPanel.tile_state(r, "A2", 0, grid), S.LOCKED, "A2 bez Koszar niedostępna")
+	assert_eq(ResearchPanel.tile_state(r, "A2", 0, grid), S.LOCKED, "A2 bez Kwater niedostępna")
 	return true
 
 

@@ -62,7 +62,7 @@ static func is_known(d: int) -> bool:
 
 
 static func doctrine_name(d: int) -> String:
-	return NAMES[d] if is_known(d) else ""
+	return Lang.t(NAMES[d]) if is_known(d) else ""
 
 
 static func effect(d: int) -> String:
@@ -149,16 +149,16 @@ func apply_server(paid: int, at_s: int) -> void:
 static func message(r: Result, target: int, left_s: int = 0) -> String:
 	match r:
 		Result.OK:
-			return "Doktryna %s" % doctrine_name(target)
+			return Lang.t("Doktryna %s") % doctrine_name(target)
 		Result.NO_TECH:
-			return "Najpierw zbadaj %s Doktryna" % TECH
+			return Lang.t("Najpierw zbadaj %s Doktryna") % TECH
 		Result.SAME:
-			return "Ta doktryna już działa"
+			return Lang.t("Ta doktryna już działa")
 		Result.COOLDOWN:
-			return "Zmiana doktryny za %s" % Hud.format_time(left_s * 1000)
+			return Lang.t("Zmiana doktryny za %s") % Hud.format_time(left_s * 1000)
 		Result.NO_GOLD:
-			return "Zmiana doktryny kosztuje %d zł" % CHANGE_GOLD
-	return "Nieznana doktryna"
+			return Lang.t("Zmiana doktryny kosztuje %d zł") % CHANGE_GOLD
+	return Lang.t("Nieznana doktryna")
 
 
 # --- Efekty (bitwa, łup, nagrody) ---------------------------------------------------------------

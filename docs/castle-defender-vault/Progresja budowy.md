@@ -1,5 +1,7 @@
 # Progresja budowy
 
+Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i-marka-dunholm|ADR 0117]] (#400).
+
 Poziomy są narastające: epoka I to poziomy 1–5, II 6–10, III 11–15, IV 16–20 (Dwór i budynki, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]). Przejście do kolejnej epoki wymaga Dworu na ostatnim poziomie epoki (I → II: 5, II → III: 10, III → IV: 15) oraz konkretnych technologii (I → II: **trzy**, po jednej z Obrony, Gospodarki i Ataku; II → III: **G6**, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]; III → IV: **A12**, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]). Ticket: #34, #38.
 
 ## Zasada projektowa
@@ -7,11 +9,11 @@ Poziomy są narastające: epoka I to poziomy 1–5, II 6–10, III 11–15, IV 1
 
 ## Zasady
 - Poziom zamku = poziom Dworu (siedziba władcy, administracja, garnizon). Dwór zmienia nazwę i wygląd z epoką: Dwór grodowy (I–II) → Dom kasztelana (III–IV) → Dom komendanta (V–VI).
-- Osobno stoi **donżon**, ostatnia linia obrony i cel każdego ataku: Wieża grodowa (I) → Wieża na kopcu (II) → Donżon (III–V) → Cytadela (VI). Jego upadek albo zdobycie kończy bitwę zwycięstwem atakującego. Donżonu się nie ulepsza: stoi na pierwszym poziomie epoki (1 / 6 / 11 / 16, na karcie „poziom 1 / 2 / 3 / 4”, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]) i rośnie sam, za darmo, gdy Dwór kończy przebudowę na nową epokę ([[ADR/0027-donzon-rosnie-z-epoka|ADR 0027]]).
+- Osobno stoi **donżon**, ostatnia linia obrony i cel każdego ataku: Donżon (I) → Wieża na kopcu (II) → Donżon (III–V) → Cytadela (VI). Jego upadek albo zdobycie kończy bitwę zwycięstwem atakującego. Donżonu się nie ulepsza: stoi na pierwszym poziomie epoki (1 / 6 / 11 / 16, na karcie „poziom 1 / 2 / 3 / 4”, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]) i rośnie sam, za darmo, gdy Dwór kończy przebudowę na nową epokę ([[ADR/0027-donzon-rosnie-z-epoka|ADR 0027]]).
 - Każdy budynek ma poziomy narastające (w epoce III 11–15) i nie może mieć wyższego poziomu niż zamek. Wyjątek: budynek, który pojawia się dopiero w epoce II (pierwszy: Młyn), stawia się od razu na poziomie narastającym 6 i ulepsza do 10 ([[ADR/0011-budynki-epoki-ii-od-poziomu-6|ADR 0011]], #102).
 - Każdy poziom zmienia wygląd budynku (wyższa wieża, więcej okien, lepszy materiał) i daje premię: wytrzymałość, zasięg, produkcja albo nowa jednostka.
 - Koszt i czas to **jedna ciągła krzywa przez poziomy narastająco** (`BuildConfig`, [[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]], #262): koszt 100 / 150 / 250 / 400 / 600% kosztu poziomu 1 w epoce I i dalej 850 / 1150 / 1500 / 1950 / 2500% w epoce II; czas ×1 / 3 / 10 / 30 / 90 i dalej ×130 / 180 / 240 / 320 / 420. Na przejściu epoki nic nie tanieje. Umocnienia (wał, palisada, fosa, brama) w epoce II biorą połowę przyrostu krzywej ponad poziom 5 (×110, 135, 165, 205, 255). Epoka III (poziomy 11–15, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]): koszt 3200 / 4000 / 5000 / 6200 / 7600%, czas ×550 / 700 / 880 / 1100 / 1350. Epoka IV (poziomy 16–20, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]): koszt 9300 / 11300 / 13700 / 16500 / 19800%, czas ×1650 / 2000 / 2400 / 2900 / 3500. Liczby epok II–IV są tymczasowe; szczegóły: [[Balans]].
-- Rozmiar mówi o roli budynku: Koszary 3×3; Dom drużyny, Strzelnica, Stajnia, Magazyn, Pole lnu, Pole i spichlerz i Kamieniołom 3×2; reszta 2×2, umocnienia i fosa 1×1, brama 3×1. Budynek postawiony wcześniej zostaje w starym rozmiarze ([[ADR/0005-rozmiary-budynkow|ADR 0005]], #340).
+- Rozmiar mówi o roli budynku: Kwatery 3×3; Dwór drużyny, Plac łuczniczy, Masztalnia, Magazyn, Pole lnu, Pole i spichlerz i Kamieniołom 3×2; reszta 2×2, umocnienia i fosa 1×1, brama 3×1. Budynek postawiony wcześniej zostaje w starym rozmiarze ([[ADR/0005-rozmiary-budynkow|ADR 0005]], #340).
 - Technologie są w 5 gałęziach drzewka. Przejście epoki opiera się na konkretnych techach kluczowych ★ (I → II: O1, G1, A7). Pełna lista: [[Drzewko technologiczne]].
 
 ## Budynki a epoka
@@ -42,16 +44,16 @@ samego budynku; czas dla zwykłych budynków, umocnienia mają łagodniejszą kr
   istniejącej: płaci wtedy całą drogę od poziomu 1 **naraz, jednym zleceniem**, i nie może przerosnąć Dworu
   ([[ADR/0064-nowy-budynek-od-wybranej-epoki-zamku|ADR 0064]], #664). Na karcie budowy i w trybie budowy wybiera
   epokę (od epoki rodzaju do epoki Dworu, domyślnie epoka zamku), a budynek staje od razu na jej pierwszym
-  poziomie (1 / 6 / 11 / 16, np. Palisada jako Mur kurtynowy na 11 za 2530 Dr i 630 Ży, sumę poziomów 1–11).
+  poziomie (1 / 6 / 11 / 16, np. Ostrokół jako Mur kurtynowy na 11 za 2530 Dr i 630 Ży, sumę poziomów 1–11).
   Wcześniejszej epoki nie blokujemy; epoka, której poziomy wymagają technologii (Kaplica: U3), pojawia się dopiero
-  po jej zbadaniu. Rodzaj nowej epoki (Młyn, Węglarz) liczy sumę od swojego poziomu startowego.
+  po jej zbadaniu. Rodzaj nowej epoki (Młyn, Mielerz) liczy sumę od swojego poziomu startowego.
 - Liczby epok II i III są tymczasowe; zmiana krzywej zmienia tabelę, ale nie zasadę (skok ≤ suma od zera).
 
 ## Technologie a epoka
 - Technologie następnej epoki są dostępne dopiero po odblokowaniu wcześniejszych technologii blokujących / wymaganych (prerequisites w kolumnie „Wymaga” oraz techy kluczowe przejścia).
 - Nie da się badać techów z wyższej epoki przed spełnieniem warunków przejścia.
 
-## Przykład: Palisada w epokach I i II (liczby z kodu)
+## Przykład: Ostrokół w epokach I i II (liczby z kodu)
 
 Koszt poziomu 1: 20 Dr i 5 Ży, czas 10 s. W epoce II czas umocnień to połowa przyrostu krzywej ponad poziom 5.
 
@@ -70,8 +72,8 @@ Koszt poziomu 1: 20 Dr i 5 Ży, czas 10 s. W epoce II czas umocnień to połowa 
 
 ## Typowe czasy budowy (z kodu)
 
-Zwykłe budynki mają czas poziomu 1 od 30 s (Studnia, Pole lnu) do 90 s (Wieża grodowa); Wieża 60 s,
-Chata drwala 45 s. Dwór ma własną tabelę.
+Zwykłe budynki mają czas poziomu 1 od 30 s (Studnia, Pole lnu) do 90 s (Donżon); Wieża 60 s,
+Chata rębacza 45 s. Dwór ma własną tabelę.
 
 | Epoka | Poziom 1 | Poziom 5 | Dwór (przejście i poziom 5) |
 | --- | --- | --- | --- |

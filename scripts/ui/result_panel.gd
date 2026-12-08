@@ -115,8 +115,8 @@ static func close_rect(view: Vector2, count: int = MAX_LINES) -> Rect2:
 ## Tytuł okna: wynik dla atakującego albo (`as_defender`) dla obrońcy.
 static func title(r: BattleResult, as_defender: bool) -> String:
 	if as_defender:
-		return DEFENSE_WIN_TITLE if r.won else DEFENSE_LOSS_TITLE
-	return WIN_TITLE if r.won else LOSS_TITLE
+		return Lang.t(DEFENSE_WIN_TITLE) if r.won else Lang.t(DEFENSE_LOSS_TITLE)
+	return Lang.t(WIN_TITLE) if r.won else Lang.t(LOSS_TITLE)
 
 
 ## Czy bitwa poszła dobrze dla gracza: atakujący wygrał albo obrońca się obronił.
@@ -148,7 +148,7 @@ static func bar_fill(bar: Rect2, percent: int) -> Rect2:
 
 
 static func destruction_text(r: BattleResult) -> String:
-	return "Zniszczenia: %d%%" % r.percent
+	return Lang.t("Zniszczenia: %d%%") % r.percent
 
 
 ## Kafelek celu `i` (0..2) w oknie `p`; trzy kafelki stoją na środku.
@@ -166,7 +166,7 @@ static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock
 	if not scout.is_empty():
 		out.append([PixelIcons.ACTION_SCOUT, [[scout, Palette.THATCH[2]]]])
 	var loot := Hud.cost_text(gained)
-	out.append([-1, [[("Stracony łup: " if as_defender else "Łup: ") + (loot if not loot.is_empty() else "brak"),
+	out.append([-1, [[(Lang.t("Stracony łup:") + " " if as_defender else Lang.t("Łup:") + " ") + (loot if not loot.is_empty() else Lang.t("brak")),
 			Palette.THATCH[2]]]])
 	var losses: Array = []
 	if fallen_count > 0:
@@ -183,7 +183,7 @@ static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock
 ## Czy linia to odblokowany zamek albo koniec kampanii (a nie np. notka kronikarza).
 static func is_unlock(text: String) -> bool:
 	for prefix in UNLOCK_PREFIXES:
-		if text.begins_with(prefix):
+		if text.begins_with(Lang.t(prefix)):
 			return true
 	return false
 
@@ -246,7 +246,7 @@ func _draw() -> void:
 	if with_general:
 		GeneralCard.draw_medal(self, portrait_rect(p), general)
 	PixelFont.draw_centered(self, result_rect(p, with_general),
-			GOOD_TEXT if good else BAD_TEXT, Palette.THATCH[2] if good else Palette.ACCENT, true)
+			Lang.t(GOOD_TEXT) if good else Lang.t(BAD_TEXT), Palette.THATCH[2] if good else Palette.ACCENT, true)
 	_draw_bar(p, age)
 	for i in 3:
 		_draw_goal(goal_rect(p, i), i, result.stars[i], age)
@@ -261,7 +261,7 @@ func _draw() -> void:
 			PixelFont.draw_text(self, Vector2(x, y + 2), part[0] as String, part[1] as Color)
 			x += PixelFont.text_width(part[0] as String) + PART_GAP
 		y += LINE_STEP
-	PixelUi.accent_button(self, close_rect(view, report.size()), DEFENSE_LABEL if defender else CLOSE_LABEL, age, _pressed)
+	PixelUi.accent_button(self, close_rect(view, report.size()), Lang.t(DEFENSE_LABEL) if defender else Lang.t(CLOSE_LABEL), age, _pressed)
 
 
 func _line_count() -> int:
@@ -285,7 +285,7 @@ func _draw_goal(r: Rect2, i: int, met: bool, age: int) -> void:
 	PixelIcons.draw_battle(self, at, PixelIcons.BATTLE_SWORD,
 			Color.WHITE if met else Color(1, 1, 1, PixelUi.ICON_DISABLED_ALPHA))
 	PixelFont.draw_centered(self, Rect2(r.position.x, r.position.y + 14, r.size.x, PixelFont.LINE),
-			BattleResult.STAR_NAMES[i], Palette.INK if met else Palette.WOOD[2])
+			Lang.t(BattleResult.STAR_NAMES[i]), Palette.INK if met else Palette.WOOD[2])
 	if met:
 		PixelUi.mark(self, Vector2(r.end.x - 6, r.position.y + 2), ResearchPanel.CHECK_MARK,
 				Palette.ACCENT if defender else Palette.VALID)

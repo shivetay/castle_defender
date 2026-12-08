@@ -65,7 +65,7 @@ func open(rec: Recruitment, available: Array[int], selected: Array, caps: Array[
 	_pressed = Target.NONE
 	if is_inside_tree():
 		fit_bounds(get_viewport_rect().size, Hud.safe_area_in_view(get_viewport()))
-	hint.emit(HINT)
+	hint.emit(Lang.t(HINT))
 	queue_redraw()
 
 
@@ -115,7 +115,7 @@ static func page_rect(view: Vector2, left: float) -> Rect2:
 
 ## Napis zakładki fali `i`, np. „Fala 1 2/3”: oddziały fali względem limitu epoki.
 static func tab_label(i: int, count: int, limit: int) -> String:
-	return "Fala %d %d/%d" % [i + 1, count, limit]
+	return Lang.t("Fala %d %d/%d") % [i + 1, count, limit]
 
 
 ## Zakładka fali `i` w wierszu tytułu przy prawej krawędzi treści. Szerokość z najdłuższego napisu (pełna fala),
@@ -175,7 +175,7 @@ static func counter_text(rec: Recruitment, w: Array, caps: Array[int]) -> String
 			if s != null:
 				units += s.count
 				upkeep += s.count * UnitTypes.upkeep(s.unit)
-	return "Razem: jedn. %d/%d, Ży %d/%d" % [units, caps[1], upkeep, caps[2]]
+	return Lang.t("Razem: jedn. %d/%d, Ży %d/%d") % [units, caps[1], upkeep, caps[2]]
 
 
 ## Oddziały na bieżącej stronie.
@@ -226,7 +226,7 @@ func _activate(t: int) -> void:
 		var i := t - Target.ROW
 		if i < rows.size():
 			var why := toggle(rows[i])
-			hint.emit(why if not why.is_empty() else HINT)
+			hint.emit(why if not why.is_empty() else Lang.t(HINT))
 	elif t == Target.TAB or t == Target.TAB + 1:
 		active = t - Target.TAB
 	elif t == Target.PAGE:
@@ -236,7 +236,7 @@ func _activate(t: int) -> void:
 			visible = false
 			confirmed.emit([(waves[0] as Array).duplicate(), (waves[1] as Array).duplicate()])
 		else:
-			hint.emit(EMPTY_HINT)
+			hint.emit(Lang.t(EMPTY_HINT))
 	elif t == Target.CLOSE:
 		close()
 	queue_redraw()
@@ -276,7 +276,7 @@ func _input(event: InputEvent) -> void:
 func _draw() -> void:
 	var view := get_viewport_rect().size
 	draw_rect(Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H), Color(Palette.SHADOW, PixelUi.DIM_PANEL))
-	PixelFont.draw_text(self, Vector2(content_left, Hud.BAR_H + 2), TITLE, Palette.THATCH[2])
+	PixelFont.draw_text(self, Vector2(content_left, Hud.BAR_H + 2), Lang.t(TITLE), Palette.THATCH[2])
 	for i in 2:
 		PixelUi.tab(self, tab_rect(i, content_right, limits[0]), tab_label(i, (waves[i] as Array).size(), limits[0]),
 				PixelUi.theme_age, i == active, _pressed == Target.TAB + i)
@@ -290,8 +290,8 @@ func _draw() -> void:
 	var pages := page_count(ids.size())
 	if pages > 1:
 		Hud.paint_button(self, page_rect(view, content_left), "%d/%d" % [page + 1, pages], _pressed == Target.PAGE, false)
-	Hud.paint_button(self, next_rect(view, content_right), NEXT_LABEL, _pressed == Target.NEXT, not can_confirm())
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, next_rect(view, content_right), Lang.t(NEXT_LABEL), _pressed == Target.NEXT, not can_confirm())
+	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 
 
 ## Wiersz oddziału `id` (makieta #691): w aktywnej fali zielony z numerem fali w kwadracie VALID, w drugiej fali

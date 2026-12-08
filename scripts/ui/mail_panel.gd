@@ -113,7 +113,7 @@ func claim_done(claim: Dictionary) -> void:
 		m.claimed = true
 	var reward: Array[int] = []
 	reward.assign(claim.get("reward", []) as Array)
-	status = "Odebrano: %s" % MailNet.reward_text(reward)
+	status = Lang.t("Odebrano: %s") % MailNet.reward_text(reward)
 	queue_redraw()
 
 
@@ -137,8 +137,8 @@ func has_news() -> bool:
 ## Stan wiersza listy: „Nagroda” (do odebrania), „Odebrane”, „Nowa” albo nic.
 static func row_tag(m: MailNet.Message) -> String:
 	if m.has_reward():
-		return CLAIMED_LABEL if m.claimed else REWARD_TAG
-	return "" if m.read else NEW_TAG
+		return Lang.t(CLAIMED_LABEL) if m.claimed else Lang.t(REWARD_TAG)
+	return "" if m.read else Lang.t(NEW_TAG)
 
 
 ## Napis przycisku odbioru; pusty, gdy wiadomość nie ma nagrody.
@@ -146,8 +146,8 @@ static func claim_label(m: MailNet.Message, pending: int) -> String:
 	if not m.has_reward():
 		return ""
 	if m.claimed:
-		return CLAIMED_LABEL
-	return "..." if pending == m.id else CLAIM_LABEL
+		return Lang.t(CLAIMED_LABEL)
+	return "..." if pending == m.id else Lang.t(CLAIM_LABEL)
 
 
 # --- Układ --------------------------------------------------------------------------------------
@@ -243,7 +243,7 @@ func _claim() -> void:
 	if m == null or not m.has_reward() or m.claimed or pending_claim != 0:
 		return
 	if economy != null and not MailNet.fits_storage(m.reward, economy.amounts, economy.capacities):
-		status = MailNet.STORAGE_FULL
+		status = Lang.t(MailNet.STORAGE_FULL)
 		queue_redraw()
 		return
 	pending_claim = m.id
@@ -303,18 +303,18 @@ func _draw() -> void:
 	if m != null:
 		_draw_message(view, m)
 		return
-	PixelFont.draw_centered(self, Rect2(0, 5, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
+	PixelFont.draw_centered(self, Rect2(0, 5, view.x, 10), Lang.t(TITLE).to_upper(), Palette.THATCH[2])
 	draw_rect(Rect2(floorf(view.x / 2.0) - 20, 15, 40, 1), Palette.WOOD[2])
 	var list := Rect2(0, LIST_TOP, view.x, list_bottom(view) - LIST_TOP)
 	if offline:
-		PixelFont.draw_centered(self, list, MailNet.NO_CONNECTION, Palette.ACCENT)
+		PixelFont.draw_centered(self, list, Lang.t(MailNet.NO_CONNECTION), Palette.ACCENT)
 	elif loading:
-		PixelFont.draw_centered(self, list, LOADING, Palette.INK)
+		PixelFont.draw_centered(self, list, Lang.t(LOADING), Palette.INK)
 	elif messages.is_empty():
-		PixelFont.draw_centered(self, list, EMPTY, Palette.INK)
+		PixelFont.draw_centered(self, list, Lang.t(EMPTY), Palette.INK)
 	else:
 		_draw_rows(view)
-	Hud.paint_button(self, close_rect(view, false), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, close_rect(view, false), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 
 
 func _draw_rows(view: Vector2) -> void:
@@ -352,16 +352,16 @@ func _draw_message(view: Vector2, m: MailNet.Message) -> void:
 		y += PixelFont.LINE + 1
 	var info := buttons_y(view) - 20
 	if m.has_reward():
-		PixelFont.draw_text(self, Vector2(left, info), PixelFont._fit(REWARD_PREFIX + MailNet.reward_text(m.reward), w),
+		PixelFont.draw_text(self, Vector2(left, info), PixelFont._fit(Lang.t(REWARD_PREFIX) + MailNet.reward_text(m.reward), w),
 				Palette.THATCH[2])
 	if m.left_ms > 0 and not m.claimed:
-		PixelFont.draw_right(self, left + w, info, EXPIRES % ShopNet.countdown(m.left_ms), Palette.WOOD[3])
+		PixelFont.draw_right(self, left + w, info, Lang.t(EXPIRES) % ShopNet.countdown(m.left_ms), Palette.WOOD[3])
 	if not status.is_empty():
 		var col := Palette.VALID if status.begins_with("Odebrano") else Palette.ACCENT
 		PixelFont.draw_centered(self, Rect2(0, info + 9, view.x, 10), PixelFont._fit(status, w), col)
-	Hud.paint_button(self, close_rect(view, has_second(m)), BACK_LABEL, _pressed == Target.BACK, false)
+	Hud.paint_button(self, close_rect(view, has_second(m)), Lang.t(BACK_LABEL), _pressed == Target.BACK, false)
 	if has_draft_button(m):
-		Hud.paint_button(self, claim_rect(view), DRAFT_LABEL, _pressed == Target.DRAFT, false)
+		Hud.paint_button(self, claim_rect(view), Lang.t(DRAFT_LABEL), _pressed == Target.DRAFT, false)
 	if m.has_reward():
 		Hud.paint_button(self, claim_rect(view), claim_label(m, pending_claim), _pressed == Target.CLAIM,
 				m.claimed or pending_claim != 0)

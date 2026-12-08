@@ -32,13 +32,13 @@ func test_only_available_units_are_listed() -> bool:
 	var rec := Recruitment.new()
 	var res := Research.new()
 	var list := RecruitPanel.trainable_units(-1, rec, grid, res, 0)
-	assert_true(not list.is_empty(), "coś da się szkolić w Koszarach")
+	assert_true(not list.is_empty(), "coś da się szkolić w Kwaterach")
 	for unit: int in list:
 		assert_eq(rec.availability(unit, grid, res, 0), Recruitment.Result.OK,
 				"%s na liście tylko, gdy da się szkolić" % UnitTypes.unit_name(unit))
-	assert_true(list.has(U.AXE_WARRIOR), "Wojownik z toporem: Koszary bez badań")
+	assert_true(list.has(U.AXE_WARRIOR), "Topornik: Kwatery bez badań")
 	assert_true(not list.has(U.ARCHER), "Łucznik ukryty bez Strzelnicy")
-	assert_true(not list.has(U.SHIELDBEARER), "Tarczownik ukryty bez A21 i Domu drużyny")
+	assert_true(not list.has(U.SHIELDBEARER), "Tarczownik ukryty bez A21 i Dworu drużyny")
 	for unit in UnitTypes.count():
 		if UnitTypes.age(unit) > 0:
 			assert_true(not list.has(unit), "%s z wyższej epoki ukryty" % UnitTypes.unit_name(unit))
@@ -77,10 +77,10 @@ func test_owned_locked_unit_stays_visible() -> bool:
 	var rec := Recruitment.new()
 	var res := Research.new()
 	assert_true(RecruitPanel.trainable_units(-1, rec, grid, res, 0).has(U.PEASANT) \
-			== (rec.availability(U.PEASANT, grid, res, 0) == Recruitment.Result.OK), "Chłop w epoce I wg dostępności")
-	assert_true(not RecruitPanel.trainable_units(-1, rec, grid, res, 1).has(U.PEASANT), "Chłop po epoce I ukryty")
+			== (rec.availability(U.PEASANT, grid, res, 0) == Recruitment.Result.OK), "Kmieć w epoce I wg dostępności")
+	assert_true(not RecruitPanel.trainable_units(-1, rec, grid, res, 1).has(U.PEASANT), "Kmieć po epoce I ukryty")
 	rec.add_squad(U.PEASANT, 3)
-	assert_true(RecruitPanel.trainable_units(-1, rec, grid, res, 1).has(U.PEASANT), "posiadany Chłop zostaje")
+	assert_true(RecruitPanel.trainable_units(-1, rec, grid, res, 1).has(U.PEASANT), "posiadany Kmieć zostaje")
 	assert_true(not RecruitPanel.trainable_units(-1, rec, grid, res, 0).has(U.ARCHER), "Łucznik ukryty")
 	rec.add_squad(U.ARCHER, 1)
 	assert_true(RecruitPanel.trainable_units(-1, rec, grid, res, 0).has(U.ARCHER), "posiadany Łucznik zostaje")
@@ -104,9 +104,9 @@ func test_building_card_hides_train_without_units() -> bool:
 	var grid := _grid()
 	var rec := Recruitment.new()
 	var res := Research.new()
-	assert_true(RecruitPanel.recruits_now(K.BARRACKS, rec, grid, res, 0), "Koszary: jest kogo szkolić")
+	assert_true(RecruitPanel.recruits_now(K.BARRACKS, rec, grid, res, 0), "Kwatery: jest kogo szkolić")
 	grid.place_kind(_free_cell(grid, K.WARBAND_HOUSE), K.WARBAND_HOUSE, 1)
-	assert_true(not RecruitPanel.recruits_now(K.WARBAND_HOUSE, rec, grid, res, 0), "Dom drużyny bez A21: bez Szkol")
+	assert_true(not RecruitPanel.recruits_now(K.WARBAND_HOUSE, rec, grid, res, 0), "Dwór drużyny bez A21: bez Szkol")
 	res.done["A21"] = true
 	assert_true(RecruitPanel.recruits_now(K.WARBAND_HOUSE, rec, grid, res, 0), "po A21 Szkol wraca")
 	assert_true(not RecruitPanel.recruits_now(K.MANOR, rec, grid, res, 0), "Dwór nie szkoli")
@@ -129,7 +129,7 @@ func test_locked_units_of_current_age_are_hinted_at_the_end() -> bool:
 	for unit in UnitTypes.count():
 		if UnitTypes.age(unit) > 0:
 			assert_true(not list.has(unit), "%s z wyższej epoki nadal ukryty" % UnitTypes.unit_name(unit))
-	assert_true(not RecruitPanel.visible_units(-1, rec, grid, res, 1).has(U.PEASANT), "Chłop po epoce I ukryty")
+	assert_true(not RecruitPanel.visible_units(-1, rec, grid, res, 1).has(U.PEASANT), "Kmieć po epoce I ukryty")
 	assert_true(not RecruitPanel.visible_units(K.BARRACKS, rec, grid, res, 0).has(U.ARCHER),
 			"w trybie budynku tylko jego jednostki")
 	return true
@@ -151,5 +151,5 @@ func test_selecting_locked_unit_disables_train() -> bool:
 	var rec := Recruitment.new()
 	var res := Research.new()
 	assert_eq(RecruitPanel.state_text(rec, U.SHIELDBEARER, grid, res, 0), "zbadaj A21", "pierwszy brak: badanie")
-	assert_eq(RecruitPanel.state_text(rec, U.ARCHER, grid, res, 0), "brak: Strzelnica", "potem budynek")
+	assert_eq(RecruitPanel.state_text(rec, U.ARCHER, grid, res, 0), "brak: Plac łuczniczy", "potem budynek")
 	return true

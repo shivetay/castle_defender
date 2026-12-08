@@ -161,7 +161,7 @@ static func reward_text(reward: Array[int]) -> String:
 
 ## Tekst błędu odbioru dla gracza.
 static func error_text(code: String) -> String:
-	return str(ERROR_TEXT.get(code, "Odbiór nieudany"))
+	return str(Lang.t(str(ERROR_TEXT.get(code, Lang.t("Odbiór nieudany")))))
 
 
 ## Tekst z panelu admina tylko ze znaków fontu: nieznany znak to „?”, znak ikony też (żeby admin nie wstawił ikon

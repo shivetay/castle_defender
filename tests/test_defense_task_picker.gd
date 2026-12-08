@@ -131,7 +131,7 @@ func test_pages_and_texts_fit() -> bool:
 	var r := AttackPanel.pick_rect(b.y, b.x, 0)
 	var text_w := int(r.end.x - AttackPanel.PICK_IN - PixelIcons.RES_SIZE - (r.position.x + AttackPanel.PICK_IN)) - 2
 	for t in DefensePlan.TASK_NAMES.size():
-		assert_true(PixelFont.text_width(DefensePlan.TASK_NAMES[t] + DefensePanel.DEFAULT_MARK) <= text_w,
+		assert_true(PixelFont.text_width(DefensePlan.TASK_NAMES[t] + " " + DefensePanel.DEFAULT_MARK) <= text_w,
 				"nazwa mieści się: %s" % DefensePlan.TASK_NAMES[t])
 		assert_true(PixelFont.text_width(DefensePlan.TASK_DESC[t]) <= text_w, "opis mieści się: %s" % DefensePlan.TASK_DESC[t])
 		for cls in [C.RANGED, C.LIGHT]:

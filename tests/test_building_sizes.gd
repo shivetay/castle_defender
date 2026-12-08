@@ -14,7 +14,7 @@ const GOLDEN_2X2 := "eb028938c0be4ab67dfb8c42d7bd545c"
 
 
 func test_size_table() -> bool:
-	assert_eq(BuildingTypes.size_of(K.BARRACKS), Vector2i(3, 3), "Koszary 3×3")
+	assert_eq(BuildingTypes.size_of(K.BARRACKS), Vector2i(3, 3), "Kwatery 3×3")
 	for kind in GROWN_3X2:
 		assert_eq(BuildingTypes.size_of(kind), Vector2i(3, 2), "%s 3×2" % BuildingTypes.NAMES[kind])
 	for kind: int in [K.RAMPART, K.PALISADE, K.DRY_MOAT]:
@@ -24,7 +24,7 @@ func test_size_table() -> bool:
 		assert_eq(BuildingTypes.size_of(kind), Vector2i(2, 2), "%s 2×2" % BuildingTypes.NAMES[kind])
 	var barracks := BuildingTypes.size_of(K.BARRACKS)
 	var hut := BuildingTypes.size_of(K.LUMBER_HUT)
-	assert_true(barracks.x * barracks.y > hut.x * hut.y, "Koszary większe od Chaty drwala")
+	assert_true(barracks.x * barracks.y > hut.x * hut.y, "Kwatery większe od Chaty rębacza")
 	return true
 
 
@@ -67,8 +67,8 @@ func test_textures_follow_rect() -> bool:
 	var tex := BuildingTextures.new()
 	var big := tex.draw_building(K.BARRACKS, 3)
 	var old := tex.draw_building(K.BARRACKS, 3, BuildingTypes.State.INTACT, 0, false, 0, Vector2i(2, 2))
-	assert_eq(Vector2i(big.get_size()), Vector2i(24, 24), "nowe Koszary 24×24 px")
-	assert_eq(Vector2i(old.get_size()), Vector2i(16, 16), "Koszary ze starego zapisu 16×16 px")
+	assert_eq(Vector2i(big.get_size()), Vector2i(24, 24), "nowe Kwatery 24×24 px")
+	assert_eq(Vector2i(old.get_size()), Vector2i(16, 16), "Kwatery ze starego zapisu 16×16 px")
 	assert_true(big != old, "osobne tekstury w cache")
 	assert_eq(tex.used_rect(K.BARRACKS, 3, 0, 0, false, 0, Vector2i(2, 2)), old.get_image().get_used_rect(),
 			"zamalowany prostokąt starego rozmiaru")
@@ -87,16 +87,16 @@ func _grid() -> BuildGrid:
 func test_placement_uses_footprint() -> bool:
 	var grid := _grid()
 	var spot := grid.spot_near(DefensePlan.keep_center(grid), K.BARRACKS, 20)
-	assert_eq(spot.size, Vector2i(3, 3), "miejsce na Koszary 3×3")
+	assert_eq(spot.size, Vector2i(3, 3), "miejsce na Kwatery 3×3")
 	var cands := grid.placement_candidates(spot.position, K.BARRACKS, true)
 	assert_true(not cands.is_empty(), "są kandydaci")
 	for r in cands:
-		assert_eq(r.size, Vector2i(3, 3), "kandydat Koszar 3×3")
+		assert_eq(r.size, Vector2i(3, 3), "kandydat Kwater 3×3")
 	var id := grid.place(spot, K.BARRACKS, 1)
-	assert_true(id != 0, "Koszary stoją")
+	assert_true(id != 0, "Kwatery stoją")
 	for dy in 3:
 		for dx in 3:
-			assert_eq(grid.building_at(spot.position + Vector2i(dx, dy)), id, "kratka Koszar %d,%d" % [dx, dy])
+			assert_eq(grid.building_at(spot.position + Vector2i(dx, dy)), id, "kratka Kwater %d,%d" % [dx, dy])
 	return true
 
 
@@ -105,7 +105,7 @@ func test_old_save_keeps_rect() -> bool:
 	var spot := grid.spot_near(DefensePlan.keep_center(grid), K.BARRACKS, 20)
 	var old := Rect2i(spot.position, Vector2i(2, 2))
 	var id := grid.place(old, K.BARRACKS, 2)
-	assert_true(id != 0, "stare Koszary 2×2 (jak w zapisie sprzed #340)")
+	assert_true(id != 0, "stare Kwatery 2×2 (jak w zapisie sprzed #340)")
 	var loaded := BuildGrid.new(grid.terrain)
 	assert_eq(loaded.load_data(grid.save_data()), 0, "nic nie pominięte")
 	assert_eq(loaded.buildings[id], old, "prostokąt z zapisu")

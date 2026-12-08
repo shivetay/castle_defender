@@ -108,7 +108,7 @@ func test_fires_only_with_o11_level_16_and_powder_house() -> bool:
 	assert_true(_gun_shots(_battle(16, ["O11"], true), 60 * BattleConfig.TICK_HZ) > 0, "z O11, poz. 16 i Prochownią strzela")
 	assert_eq(_gun_shots(_battle(16, ["O11"], false), 60 * BattleConfig.TICK_HZ), 0, "bez Prochowni nie")
 	assert_eq(_gun_shots(_battle(16, [], true), 60 * BattleConfig.TICK_HZ), 0, "bez O11 nie")
-	assert_eq(_gun_shots(_battle(15, ["O11"], true), 60 * BattleConfig.TICK_HZ), 0, "Baszta okrągła III.5 nie")
+	assert_eq(_gun_shots(_battle(15, ["O11"], true), 60 * BattleConfig.TICK_HZ), 0, "Basteja III.5 nie")
 	return true
 
 

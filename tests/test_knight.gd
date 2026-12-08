@@ -60,20 +60,20 @@ func _battle() -> Battle:
 
 func test_stats_costs_and_tech_from_note() -> bool:
 	var k := U.KNIGHT
-	assert_eq(UnitTypes.unit_name(k), "Rycerz konny", "nazwa")
+	assert_eq(UnitTypes.unit_name(k), "Rycerz", "nazwa")
 	assert_eq(UnitTypes.unit_class(k), C.FAST, "szybka")
 	assert_eq(UnitTypes.age(k), 2, "epoka III")
-	assert_eq(UnitTypes.building(k), K.STABLE, "Stajnia")
+	assert_eq(UnitTypes.building(k), K.STABLE, "Masztalnia")
 	assert_eq(UnitTypes.required_tech(k), "A51", "A51 Rycerstwo")
 	assert_eq([UnitTypes.hp(k), UnitTypes.attack(k), UnitTypes.attack_range(k), UnitTypes.speed(k)], [240, 30, 1, 5],
-			"Rycerz konny z notatki Jednostki")
+			"Rycerz z notatki Jednostki")
 	assert_eq(UnitTypes.resource_cost(k), {R.FOOD: 25}, "25 żywności")
 	assert_eq(UnitTypes.goods_cost(k), {G.HORSE: 1, G.SADDLE: 1, G.PLATE_ARMOR: 1, G.LANCE: 1, G.SWORD: 1},
 			"koń, siodło, zbroja płytowa, kopia i miecz")
 	assert_eq(UnitTypes.goods_cost(k, 3), UnitTypes.goods_cost(k), "w epoce IV ten sam koszt")
 	assert_eq([UnitTypes.upkeep(k), UnitTypes.carry(k), RecruitmentConfig.TRAIN_TIME_S[k]], [2, 10, 75],
 			"utrzymanie 2/h, udźwig 10, 75 s")
-	assert_true(TechTree.effect("A51").contains("Rycerz konny") and not TechTree.effect("A51").contains("wkrótce"),
+	assert_true(TechTree.effect("A51").contains("Rycerz") and not TechTree.effect("A51").contains("wkrótce"),
 			"A51 odblokowuje Rycerza")
 	return true
 
@@ -121,7 +121,7 @@ func test_recruit_only_in_age_three_with_goods() -> bool:
 
 ## Ewolucja (ADR 0091, ADR 0062): Kopijnik → Rycerz konny; Kopijnik dalej do szkolenia, Rycerz zaraz za nim.
 func test_evolution_keeps_lancer() -> bool:
-	assert_eq(UnitTypes.successor(U.LANCER), U.KNIGHT, "Kopijnik → Rycerz konny")
+	assert_eq(UnitTypes.successor(U.LANCER), U.KNIGHT, "Kopijnik → Rycerz")
 	assert_eq(UnitTypes.predecessor(U.KNIGHT), U.LANCER, "Rycerz po Kopijniku")
 	var c := _castle()
 	var grid: BuildGrid = c[0]

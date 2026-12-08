@@ -62,10 +62,10 @@ func _put(f: Battle.Fighter, c: Vector2i) -> void:
 func test_stats_costs_and_tech() -> bool:
 	assert_eq(U.WAR_WAGON, 36, "rodzaj 36, jak na serwerze")
 	var u := U.WAR_WAGON
-	assert_eq(UnitTypes.unit_name(u), "Wóz bojowy", "nazwa z notatki")
+	assert_eq(UnitTypes.unit_name(u), "Wóz wojenny", "nazwa z notatki")
 	assert_eq(UnitTypes.unit_class(u), UnitTypes.ENGINEERING, "inżynieria")
 	assert_eq(UnitTypes.age(u), 3, "epoka IV")
-	assert_eq(UnitTypes.building(u), K.SIEGE_WORKSHOP, "z Warsztatu oblężniczego (#662, ADR 0089)")
+	assert_eq(UnitTypes.building(u), K.SIEGE_WORKSHOP, "z Warsztatu machin (#662, ADR 0089)")
 	assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.attack_range(u), UnitTypes.speed(u)], [350, 6, 4, 1],
 			"statystyki z notatki")
 	assert_eq(UnitTypes.required_tech(u), "A25", "po A25")
@@ -87,7 +87,7 @@ func test_tech_a25() -> bool:
 	assert_eq(TechTree.requires("A25"), ["A12"] as Array[String], "A25 po A12")
 	assert_eq(TechTree.branch("A25"), TechTree.Branch.ATTACK, "gałąź ataku")
 	assert_true(not TechTree.is_key("A25") and not TechTree.COST_FACTOR.has("A25"), "zwykła technologia epoki IV")
-	assert_true(TechTree.effect("A25").contains("Wóz bojowy"), "opis A25")
+	assert_true(TechTree.effect("A25").contains("Wóz wojenny"), "opis A25")
 	var codes := TechTree.codes()
 	assert_eq(codes.find("A25"), codes.find("A14") + 1, "A25 za A14")
 	return true
@@ -120,7 +120,7 @@ func test_recruit_needs_tech_workshop_and_goods() -> bool:
 				Recruitment.Result.OK, "z żelazem, koniem i uprzężą")
 		assert_eq([goods.amounts[G.IRON], goods.amounts[G.HORSE], goods.amounts[G.HARNESS], e.amounts[R.WOOD]],
 				[0, 0, 0, 880], "zeszło 20 żelaza, koń, uprząż i 120 drewna")
-		assert_true(RecruitPanel.units_for(K.SIEGE_WORKSHOP).has(U.WAR_WAGON), "Warsztat szkoli Wóz bojowy")
+		assert_true(RecruitPanel.units_for(K.SIEGE_WORKSHOP).has(U.WAR_WAGON), "Warsztat szkoli Wóz wojenny")
 		runs.append([rec.save_data(), goods.amounts.duplicate(), e.amounts.duplicate()])
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	return true

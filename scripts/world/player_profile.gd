@@ -89,7 +89,7 @@ static func check_name(text: String, min_len: int, max_len: int) -> int:
 static func error_text(label: String, err: int, min_len: int, max_len: int) -> String:
 	if err == NameError.OK:
 		return ""
-	var text := str(NAME_ERRORS[err])
+	var text := str(Lang.t(NAME_ERRORS[err]))
 	if err == NameError.TOO_SHORT:
 		text = text % min_len
 	elif err == NameError.TOO_LONG:
@@ -223,6 +223,19 @@ static func write_sound(path: String, on: bool) -> Error:
 	return _write(path, {"sound": on})
 
 
+## Język wybrany w Ustawieniach (#64): indeks GameLanguage albo -1, gdy gracz go nie wybierał
+## (wtedy gra bierze język telefonu). Zły wpis też daje -1.
+static func read_language(path: String) -> int:
+	var v: Variant = read(path).get("language", -1)
+	if (v is int or v is float) and v == floorf(float(v)):
+		return int(v)
+	return -1
+
+
+static func write_language(path: String, index: int) -> Error:
+	return _write(path, {"language": index})
+
+
 ## Przełącznik „Raporty błędów” (#500, ADR 0048): domyślnie włączony.
 static func read_error_reports(path: String) -> bool:
 	return read(path).get("error_reports", true) != false
@@ -254,7 +267,7 @@ static func write_shop_pins(path: String, pins: Array[int]) -> Error:
 
 ## Pola profilu, które należą do telefonu, a nie do konta: zostają po utracie konta (#501).
 const DEVICE_KEYS: Array[String] = ["push_consent", "push_declined_s", "push_attacks", "push_build", "sound",
-		"error_reports", "shop_pins"]
+		"error_reports", "shop_pins", "language"]
 
 
 ## Konta nie ma już na serwerze (#501, ADR 0034): profil traci seed, tożsamość, samouczek i datę

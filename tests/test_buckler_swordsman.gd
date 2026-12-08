@@ -44,7 +44,7 @@ func test_stats_costs_and_tech_from_note() -> bool:
 	assert_eq(UnitTypes.unit_name(u), "Puklerznik", "nazwa")
 	assert_eq(UnitTypes.unit_class(u), C.LIGHT, "lekka")
 	assert_eq(UnitTypes.age(u), 2, "epoka III")
-	assert_eq(UnitTypes.building(u), K.BARRACKS, "Koszary")
+	assert_eq(UnitTypes.building(u), K.BARRACKS, "Kwatery")
 	assert_eq(UnitTypes.required_tech(u), "A50", "A50 Szermierka z puklerzem")
 	assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.attack_range(u), UnitTypes.speed(u)], [60, 13, 1, 4],
 			"Puklerznik z notatki Jednostki")
@@ -74,7 +74,7 @@ func test_sword_from_forge_shield_from_leatherworker() -> bool:
 			iron[good] = int((row[4] as Dictionary).get(G.IRON, 0))
 			maker[good] = String(row[0])
 	assert_eq(maker[G.SWORD], "forge", "miecz z Kuźni")
-	assert_eq(maker[G.SHIELD], "leatherworker", "tarcza od Wytwórcy zbroi skórzanych")
+	assert_eq(maker[G.SHIELD], "leatherworker", "tarcza od Skórnika")
 	assert_eq(int(iron[G.SWORD]) + int(iron[G.SHIELD]), 1, "1 żelazo na Puklerznika")
 	return true
 
@@ -122,7 +122,7 @@ func test_new_tile_in_barracks() -> bool:
 	var r := _research(["A50", "A6"])
 	var units := RecruitPanel.trainable_units(K.BARRACKS, rec, grid, r, 2)
 	for u: int in [U.AXE_WARRIOR, U.JAVELINEER, U.SPEARMAN, U.BUCKLER_SWORDSMAN]:
-		assert_true(units.has(u), "%s w Koszarach w epoce III" % UnitTypes.unit_name(u))
+		assert_true(units.has(u), "%s w Kwaterach w epoce III" % UnitTypes.unit_name(u))
 	assert_true(not RecruitPanel.trainable_units(K.BARRACKS, rec, grid, r, 1).has(U.BUCKLER_SWORDSMAN), "w epoce II nie")
 	var light_age_three := false
 	for u in UnitTypes.count():

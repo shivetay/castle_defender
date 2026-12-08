@@ -273,7 +273,7 @@ static func draw_squad(ci: CanvasItem, sq: Dictionary, side: int, top: Vector2i)
 		PixelIcons.draw_unit(ci, Vector2(at + Vector2i.ONE), unit)
 	else:
 		# jednostka bez ikony: pierwsza litera nazwy
-		PixelFont.draw_centered(ci, Rect2(at.x, at.y, BADGE, BADGE), UnitTypes.SHORT_NAMES[unit].left(1), Palette.INK)
+		PixelFont.draw_centered(ci, Rect2(at.x, at.y, BADGE, BADGE), Lang.short(UnitTypes.SHORT_NAMES[unit]).left(1), Palette.INK)
 	ci.draw_rect(Rect2(at.x, at.y + BADGE, BADGE, BAR_H), Palette.SHADOW)
 	ci.draw_rect(Rect2(at.x, at.y + BADGE, hp_fill(sq), BAR_H), Palette.VALID)
 	var text := str(int(sq["alive"]))

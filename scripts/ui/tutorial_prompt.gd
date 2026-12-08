@@ -15,7 +15,7 @@ const GAP := 4
 const TEXT_Y := 40
 const LINES: Array[String] = [
 	"Samouczek podświetli, co dotknąć,",
-	"żeby postawić Koszary i wyszkolić",
+	"żeby postawić Kwatery i wyszkolić",
 	"pierwszych żołnierzy.",
 ]
 const QUESTION := "Wyłączyć samouczek?"
@@ -94,9 +94,9 @@ func _draw() -> void:
 	PixelUi.divider(self, floorf(view.x / 2.0), 36)
 	for i in LINES.size():
 		PixelFont.draw_centered(self, Rect2(0, TEXT_Y + i * PixelFont.LINE, view.x, 10), LINES[i], Palette.INK)
-	PixelFont.draw_centered(self, Rect2(0, question_y(), view.x, 10), QUESTION, Palette.THATCH[2])
+	PixelFont.draw_centered(self, Rect2(0, question_y(), view.x, 10), Lang.t(QUESTION), Palette.THATCH[2])
 	var rects := button_rects(view)
 	var ts := targets()
 	for i in rects.size():
-		Hud.paint_button(self, rects[i], LABELS[ts[i]] as String, _pressed == ts[i], false)
-	PixelFont.draw_centered(self, Rect2(0, rects[-1].end.y + 4, view.x, 10), LATER_NOTE, Palette.WOOD[3])
+		Hud.paint_button(self, rects[i], Lang.t(LABELS[ts[i]] as String), _pressed == ts[i], false)
+	PixelFont.draw_centered(self, Rect2(0, rects[-1].end.y + 4, view.x, 10), Lang.t(LATER_NOTE), Palette.WOOD[3])

@@ -75,7 +75,7 @@ const COST_LABEL := "Koszt"
 const PROD_LABEL := "Prod."
 const PROD_TITLE := "Produkcja cywilna"
 const PROD_STATE := "wytwórcy"
-const PROD_EMPTY := "Brak wytwórców. Postaw Chatę drwala lub Drzewcarza (Buduj)."
+const PROD_EMPTY := "Brak wytwórców. Postaw Chatę rębacza lub Drzewcarza (Buduj)."
 const STOCK_LABEL := "Zapas"
 const STOCK_TITLE := "Zbrojownia"
 const STOCK_STATE := "zapas"
@@ -311,7 +311,7 @@ static func requirement_items(unit: int, e: Economy, g: Goods, castle_age: int =
 ## Napis pozycji kosztu: „masz/trzeba”, przy towarze z nazwą („0/1 Włócznia”), gdy `named`; surowiec ma tylko ikonę.
 static func requirement_text(item: Array, named: bool = true) -> String:
 	var text := "%d/%d" % [int(item[2]), int(item[3])]
-	return text if item[0] or not named else "%s %s" % [text, GoodsConfig.NAMES[int(item[1])]]
+	return text if item[0] or not named else "%s %s" % [text, Lang.t(GoodsConfig.NAMES[int(item[1])])]
 
 
 static func requirement_width(item: Array, named: bool = true) -> int:
@@ -321,7 +321,7 @@ static func requirement_width(item: Array, named: bool = true) -> int:
 
 ## Szerokość rzędu kosztu z napisem REQ_LABEL.
 static func requirement_row_width(items: Array, named: bool) -> int:
-	var w := PixelFont.text_width(REQ_LABEL)
+	var w := PixelFont.text_width(Lang.t(REQ_LABEL))
 	for item: Array in items:
 		w += REQ_GAP + requirement_width(item, named)
 	return w
@@ -380,7 +380,7 @@ static func squad_options(r: Recruitment, unit: int) -> Array[int]:
 ## jednostki wyszkolone i w szkoleniu, rozmiar oddziału).
 static func squad_label(r: Recruitment, unit: int, squad_id: int) -> String:
 	if squad_id == Recruitment.NEW_SQUAD:
-		return NEW_SQUAD_LABEL
+		return Lang.t(NEW_SQUAD_LABEL)
 	var list := r.squads_of(unit)
 	for i in list.size():
 		if list[i].id == squad_id:
@@ -471,20 +471,20 @@ static func stock_cells(r: Rect2, count: int) -> Array[Vector2]:
 static func mode_button_label(mode: int) -> String:
 	match mode:
 		DetailMode.COST:
-			return INFO_LABEL
+			return Lang.t(INFO_LABEL)
 		DetailMode.INFO:
-			return PROD_LABEL
+			return Lang.t(PROD_LABEL)
 		DetailMode.PRODUCTION:
-			return STOCK_LABEL
+			return Lang.t(STOCK_LABEL)
 		_:
-			return COST_LABEL
+			return Lang.t(COST_LABEL)
 
 
 ## Linie opisu jednostki [tekst, kolor, tekst z prawej] pod linią nazwy: rola (zawinięta) i przewagi.
 static func info_lines(unit: int, width: int, room: int) -> Array:
 	var out: Array = []
 	var counters := PixelFont.wrap(UnitTypes.counters_text(unit), width, 2)
-	for l in PixelFont.wrap(UnitTypes.ROLES[unit], width, maxi(1, room - counters.size())):
+	for l in PixelFont.wrap(Lang.t(UnitTypes.ROLES[unit]), width, maxi(1, room - counters.size())):
 		out.append([l, Palette.THATCH[2], ""])
 	for l in counters:
 		if out.size() < room:
@@ -501,13 +501,13 @@ static func limit_rect(left: float, right: float) -> Rect2:
 ## zajęte miejsca względem limitu i utrzymanie (Ży/h) względem produkcji żywności. Znak zapytania
 ## mówi, że licznik da się dotknąć.
 static func title_text(r: Recruitment, g: BuildGrid, res: Research = null) -> String:
-	return "Wojsko %d/%d Ży %d/%d (?)" % [r.army_size() + r.orders.size(), Recruitment.army_limit(g),
+	return Lang.t("Wojsko %d/%d Ży %d/%d (?)") % [r.army_size() + r.orders.size(), Recruitment.army_limit(g),
 			r.upkeep_used(), Recruitment.upkeep_limit(g, res)]
 
 
 ## Wskaźnik siły armii (#263), np. „Siła 145”: suma sił wyszkolonych jednostek (Strength.army).
 static func strength_text(r: Recruitment) -> String:
-	return "Siła %d" % Strength.army(r)
+	return Lang.t("Siła %d") % Strength.army(r)
 
 
 ## Lewy górny róg wskaźnika siły: tuż za połową wiersza tytułu (licznik armii), albo Vector2(-1, -1),
@@ -540,7 +540,7 @@ static func civilian_texts(g: BuildGrid) -> PackedStringArray:
 				n += 1
 				sum += int(per_level[clampi(g.levels[id], 1, per_level.size()) - 1])
 		if n > 0:
-			out.append("%s ×%d: +%d %s/h" % [BuildingTypes.NAMES[kind], n, sum, EconomyConfig.SHORT_NAMES[res]])
+			out.append("%s ×%d: +%d %s/h" % [Lang.t(BuildingTypes.NAMES[kind]), n, sum, EconomyConfig.SHORT_NAMES[res]])
 	var by_producer := Goods.producers(g)
 	for producer: String in GoodsConfig.PRODUCERS:
 		var levels: Array = by_producer.get(producer, [])
@@ -567,7 +567,7 @@ static func civilian_texts(g: BuildGrid) -> PackedStringArray:
 				continue
 			for good: int in row[5] as Dictionary:
 				if goods_rate.has(good):
-					parts.append("%s %d/h" % [GoodsConfig.NAMES[good], int(goods_rate[good])])
+					parts.append("%s %d/h" % [Lang.t(GoodsConfig.NAMES[good]), int(goods_rate[good])])
 					goods_rate.erase(good)
 		for res: int in EconomyConfig.count():
 			if res_rate.has(res):
@@ -582,7 +582,7 @@ static func civilian_lines(g: BuildGrid, width: int, room: int) -> Array:
 	var out: Array = []
 	var texts := civilian_texts(g)
 	if texts.is_empty():
-		for l in PixelFont.wrap(PROD_EMPTY, width, room):
+		for l in PixelFont.wrap(Lang.t(PROD_EMPTY), width, room):
 			out.append([l, Palette.THATCH[2], ""])
 		return out
 	for text in texts:
@@ -631,7 +631,7 @@ static func stock_texts(g: Goods) -> PackedStringArray:
 		return out
 	for good in stock_goods():
 		if good < g.amounts.size() and g.amounts[good] > 0:
-			out.append("%d %s" % [g.amounts[good], GoodsConfig.NAMES[good]])
+			out.append("%d %s" % [g.amounts[good], Lang.t(GoodsConfig.NAMES[good])])
 	return out
 
 
@@ -642,10 +642,10 @@ static func ammo_warning(g: Goods, bolts: bool) -> String:
 	var no_arrows := g.fire_rate_percent() < 100
 	var no_bolts := bolts and g.bolt_fire_rate_percent() < 100
 	if no_arrows and no_bolts:
-		return NO_AMMO_WARNING
+		return Lang.t(NO_AMMO_WARNING)
 	if no_arrows:
-		return NO_ARROWS_WARNING
-	return NO_BOLTS_WARNING if no_bolts else ""
+		return Lang.t(NO_ARROWS_WARNING)
+	return Lang.t(NO_BOLTS_WARNING) if no_bolts else ""
 
 
 ## Linie zapasu zbrojowni [tekst, kolor, ""] pod tytułem trybu; podpowiedź, gdy pusto. Pierwsza linia to
@@ -659,7 +659,7 @@ static func stock_lines(g: Goods, width: int, room: int, bolts: bool = false) ->
 		room -= out.size()
 	var texts := stock_texts(g)
 	if texts.is_empty():
-		for l in PixelFont.wrap(STOCK_EMPTY, width, room):
+		for l in PixelFont.wrap(Lang.t(STOCK_EMPTY), width, room):
 			out.append([l, Palette.THATCH[2], ""])
 		return out
 	for l in PixelFont.wrap(", ".join(texts), width, room):
@@ -708,13 +708,13 @@ static func state_text(r: Recruitment, unit: int, g: BuildGrid, res: Research, c
 		Recruitment.Result.WRONG_AGE:
 			return TechTree.age_label(UnitTypes.age(unit))
 		Recruitment.Result.ERA_PASSED:
-			return "tylko epoka I"
+			return Lang.t("tylko epoka I")
 		Recruitment.Result.NEEDS_TECH:
-			return "zbadaj %s" % UnitTypes.required_tech(unit)
+			return Lang.t("zbadaj %s") % UnitTypes.required_tech(unit)
 		Recruitment.Result.NO_BUILDING:
 			var kind := UnitTypes.building(unit)
-			return "brak: %s" % (BuildingTypes.NAMES[kind] if kind >= 0 else "budynku")
-	return "w armii %d" % r.army_of(unit)
+			return Lang.t("brak: %s") % (Lang.t(BuildingTypes.NAMES[kind]) if kind >= 0 else Lang.t("budynku"))
+	return Lang.t("w armii %d") % r.army_of(unit)
 
 
 ## Koszt w zamku epoki `castle_age` jako tekst, np. „10 Ży, 1 Łuk, 20 Strzały”.
@@ -725,7 +725,7 @@ static func cost_text(unit: int, castle_age: int = 0) -> String:
 		parts.append("%d %s" % [int(res_cost[res]), EconomyConfig.SHORT_NAMES[res]])
 	var goods_cost := UnitTypes.goods_cost(unit, castle_age)
 	for good: int in goods_cost:
-		parts.append("%d %s" % [int(goods_cost[good]), GoodsConfig.NAMES[good]])
+		parts.append("%d %s" % [int(goods_cost[good]), Lang.t(GoodsConfig.NAMES[good])])
 	return ", ".join(parts)
 
 
@@ -745,12 +745,12 @@ static func missing_text(unit: int, g: Goods, castle_age: int = 0) -> String:
 			groups[maker] = []  # Array, bo PackedStringArray w słowniku to kopia
 			makers.append(maker)
 		var n := int(missing[good])
-		(groups[maker] as Array).append(GoodsConfig.NAMES[good] if n == 1 else "%d %s" % [n, GoodsConfig.NAMES[good]])
+		(groups[maker] as Array).append(Lang.t(GoodsConfig.NAMES[good]) if n == 1 else "%d %s" % [n, Lang.t(GoodsConfig.NAMES[good])])
 	var parts: PackedStringArray = []
 	for maker in makers:
 		var goods_list := ", ".join(PackedStringArray(groups[maker] as Array))
 		parts.append(goods_list if maker.is_empty() else "%s (%s)" % [goods_list, maker])
-	return "Brak: " + ", ".join(parts)
+	return Lang.t("Brak:") + " " + ", ".join(parts)
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -840,10 +840,10 @@ func _draw() -> void:
 	if not list.is_empty() or detail_mode == DetailMode.PRODUCTION or detail_mode == DetailMode.STOCK:
 		_draw_details()
 	var can_train := train_check() == Recruitment.Result.OK
-	Hud.paint_button(self, train_rect(view, content_right), TRAIN_LABEL, _pressed == Target.TRAIN, not can_train)
+	Hud.paint_button(self, train_rect(view, content_right), Lang.t(TRAIN_LABEL), _pressed == Target.TRAIN, not can_train)
 	Hud.paint_button(self, info_rect(view, content_left), mode_button_label(detail_mode),
 			_pressed == Target.INFO or detail_mode != DetailMode.COST, false)
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 	_draw_stock(view)
 	var hint := hint_rect(hint_target, view, content_left, content_right, list.size())
 	if hint.has_area():
@@ -853,7 +853,7 @@ func _draw() -> void:
 ## Napis pustej listy, łamany na szerokość ekranu.
 func _draw_empty() -> void:
 	var y := float(GRID_Y)
-	for line in PixelFont.wrap(EMPTY_TEXT, int(content_right - content_left)):
+	for line in PixelFont.wrap(Lang.t(EMPTY_TEXT), int(content_right - content_left)):
 		PixelFont.draw_text(self, Vector2(content_left, y), line, Palette.WOOD[3])
 		y += LINE_STEP
 
@@ -891,7 +891,7 @@ func _draw_tile(r: Rect2, unit: int, active: bool) -> void:
 	var icon_y := r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)
 	PixelIcons.draw_unit_badge(self, Vector2(r.position.x + 2, icon_y), unit)
 	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
-	var name: String = UnitTypes.SHORT_NAMES[unit]
+	var name: String = Lang.short(UnitTypes.SHORT_NAMES[unit])
 	var army := recruitment.army_of(unit)
 	var training := recruitment.in_training(unit)
 	# nazwa wyśrodkowana między ikoną klasy a licznikiem albo kłódką (#673)
@@ -913,13 +913,13 @@ func _draw_details() -> void:
 	var right := content_right - TEXT_IN
 	var width := int(right - left)
 	var ruler := recruitment.ruler if recruitment != null else ""
-	var cost := "%s, utrzym. %d Ży/h" % [Hud.time_text(Rulers.train_ms(RecruitmentConfig.train_ms(selected, 1), ruler)),
+	var cost := Lang.t("%s, utrzym. %d Ży/h") % [Hud.time_text(Rulers.train_ms(RecruitmentConfig.train_ms(selected, 1), ruler)),
 			UnitTypes.upkeep(selected)]
 	var extra := missing_text(selected, goods, age)
 	var extra_col: Color = Palette.ACCENT
 	var queued := recruitment.orders.size()
 	if extra.is_empty() and queued > 0:
-		extra = "W szkoleniu: %d" % queued
+		extra = Lang.t("W szkoleniu: %d") % queued
 		extra_col = Palette.WOOD[3]
 	var state := state_text(recruitment, selected, grid, research, age)
 	# w trybie kosztu jedna linia idzie na rząd kosztu z ikonami (#673)
@@ -929,11 +929,11 @@ func _draw_details() -> void:
 		lines = lines.slice(0, 1) + info_lines(selected, width, DETAIL_LINES - 1)
 		req_at = -1
 	elif detail_mode == DetailMode.PRODUCTION:
-		lines = detail_lines(PROD_TITLE, PROD_STATE, "", "", Palette.INK, width).slice(0, 1)
+		lines = detail_lines(Lang.t(PROD_TITLE), Lang.t(PROD_STATE), "", "", Palette.INK, width).slice(0, 1)
 		lines.append_array(civilian_lines(grid, width, DETAIL_LINES - 1))
 		req_at = -1
 	elif detail_mode == DetailMode.STOCK:
-		lines = detail_lines(STOCK_TITLE, STOCK_STATE, "", "", Palette.INK, width).slice(0, 1)
+		lines = detail_lines(Lang.t(STOCK_TITLE), Lang.t(STOCK_STATE), "", "", Palette.INK, width).slice(0, 1)
 		lines.append_array(stock_lines(goods, width, DETAIL_LINES - 1, age >= BOLT_AGE))
 		req_at = -1
 	var y := float(DETAIL_Y)
@@ -959,8 +959,8 @@ func _draw_requirements(at: Vector2, right: float) -> void:
 ## Rząd kosztu z pozycji `items` (requirement_items) od `at` do `right`; za pozycjami opcjonalny `suffix`
 ## (np. czas z klepsydrą) w kolorze treści. Wspólny dla Wojska i Badań (#673).
 static func draw_requirements(ci: CanvasItem, at: Vector2, right: float, items: Array, suffix: String = "") -> void:
-	PixelFont.draw_text(ci, at, REQ_LABEL, Palette.THATCH[2])
-	var x := at.x + PixelFont.text_width(REQ_LABEL) + REQ_GAP
+	PixelFont.draw_text(ci, at, Lang.t(REQ_LABEL), Palette.THATCH[2])
+	var x := at.x + PixelFont.text_width(Lang.t(REQ_LABEL)) + REQ_GAP
 	var room := int(right - at.x) - (REQ_GAP + PixelFont.text_width(suffix) if not suffix.is_empty() else 0)
 	var named := requirement_named(items, room)
 	for item: Array in items:

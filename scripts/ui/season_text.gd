@@ -20,8 +20,8 @@ static func duration(seconds: int) -> String:
 	if s >= 86400:
 		return "%d d %d h" % [s / 86400, (s % 86400) / 3600]
 	if s >= 3600:
-		return "%d h %d min" % [s / 3600, (s % 3600) / 60]
-	return "%d min" % maxi(1, s / 60)
+		return Lang.t("%d h %d min") % [s / 3600, (s % 3600) / 60]
+	return Lang.t("%d min") % maxi(1, s / 60)
 
 
 ## Wiersz stanu sezonu w chwili `at_s`: odliczanie do końca albo startu, zamykanie, przerwa.
@@ -29,31 +29,31 @@ static func status(state: SeasonState, at_s: int) -> String:
 	var left := state.seconds_left(at_s)
 	match state.phase(at_s):
 		SeasonState.Phase.RUNNING:
-			return "Koniec za %s" % duration(left)
+			return Lang.t("Koniec za %s") % duration(left)
 		SeasonState.Phase.CLOSING:
-			return CLOSING
+			return Lang.t(CLOSING)
 		SeasonState.Phase.PLANNED:
 			if left <= 0:
-				return "Sezon %d zaraz się zacznie" % state.number
+				return Lang.t("Sezon %d zaraz się zacznie") % state.number
 			if state.last_settled > 0:
-				return "Przerwa. Sezon %d za %s" % [state.number, duration(left)]
-			return "Sezon %d za %s" % [state.number, duration(left)]
+				return Lang.t("Przerwa. Sezon %d za %s") % [state.number, duration(left)]
+			return Lang.t("Sezon %d za %s") % [state.number, duration(left)]
 		SeasonState.Phase.BREAK:
-			return BREAK
-	return NONE
+			return Lang.t(BREAK)
+	return Lang.t(NONE)
 
 
 ## Tytuł panelu: numer sezonu albo samo „Sezon”.
 static func title(state: SeasonState, at_s: int) -> String:
 	var p := state.phase(at_s) if state != null else SeasonState.Phase.NONE
 	if p == SeasonState.Phase.RUNNING or p == SeasonState.Phase.CLOSING:
-		return "Sezon %d" % state.number
-	return "Sezon"
+		return Lang.t("Sezon %d") % state.number
+	return Lang.t("Sezon")
 
 
 ## Liga i Elo gracza: „Liga Stalowa, Elo 1180”.
 static func league_line(state: SeasonState) -> String:
-	return "Liga %s, Elo %d" % [SeasonLadder.league_name(state.league), state.rating]
+	return Lang.t("Liga %s, Elo %d") % [SeasonLadder.league_name(state.league), state.rating]
 
 
 ## Próg następnej ligi: „Złota od 1250 Elo”; w Cesarskiej pusty napis.
@@ -61,7 +61,7 @@ static func next_line(state: SeasonState) -> String:
 	var t := state.next_threshold()
 	if t < 0:
 		return ""
-	return "%s od %d Elo" % [SeasonLadder.league_name(state.league + 1), t]
+	return Lang.t("%s od %d Elo") % [SeasonLadder.league_name(state.league + 1), t]
 
 
 ## Postępy w sezonie: [tekst, czy spełnione]. Minimum udziału, aktywność z ostatnich dni i wygrane tygodnia.
@@ -79,17 +79,17 @@ static func progress(state: SeasonState) -> Array:
 # --- Ekran „Nowy sezon” ------------------------------------------------------------------------
 
 static func new_season_title(number: int) -> String:
-	return "Sezon %d" % number
+	return Lang.t("Sezon %d") % number
 
 
 ## Pierwsza linia: powitanie albo wynik poprzedniego sezonu.
 static func new_season_header(state: SeasonState, number: int) -> String:
 	if state == null or not state.has_prev:
-		return "Witaj w Sezonie %d" % number
+		return Lang.t("Witaj w Sezonie %d") % number
 	if state.prev_top_place > 0:
-		return "Sezon %d: %d. miejsce, liga %s" % [state.prev_season, state.prev_top_place,
+		return Lang.t("Sezon %d: %d. miejsce, liga %s") % [state.prev_season, state.prev_top_place,
 			SeasonLadder.league_name(state.prev_league)]
-	return "Sezon %d: liga %s" % [state.prev_season, SeasonLadder.league_name(state.prev_league)]
+	return Lang.t("Sezon %d: liga %s") % [state.prev_season, SeasonLadder.league_name(state.prev_league)]
 
 
 ## Linie pod nagłówkiem: co gracz dostaje na nowy sezon.
@@ -97,15 +97,15 @@ static func new_season_lines(state: SeasonState, number: int) -> PackedStringArr
 	var out := PackedStringArray()
 	if state == null or not state.has_prev or not state.prev_eligible:
 		if state != null and state.has_prev:
-			out.append("Bez nagród ligi, za mało ataków (%d/%d)" % [state.prev_attacks, state.min_attacks])
-		out.append("Skrzynia powitalna czeka w poczcie")
+			out.append(Lang.t("Bez nagród ligi, za mało ataków (%d/%d)") % [state.prev_attacks, state.min_attacks])
+		out.append(Lang.t("Skrzynia powitalna czeka w poczcie"))
 	else:
 		if state.prev_demoted:
-			out.append("Za mało ataków na koniec sezonu: liga niżej")
+			out.append(Lang.t("Za mało ataków na koniec sezonu: liga niżej"))
 		out.append_array(SeasonLadder.earned(state, state.prev_league))
 	var end := ""
 	if state != null and state.has_season and state.number == number:
-		end = "Sezon %d trwa do %s" % [number, end_date(state.ends_at)]
+		end = Lang.t("Sezon %d trwa do %s") % [number, end_date(state.ends_at)]
 	if not end.is_empty():
 		out.append(end)
 	return out

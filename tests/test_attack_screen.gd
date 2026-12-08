@@ -63,7 +63,7 @@ func test_map_taps_set_target_and_route() -> bool:
 	for id: int in bot.grid.kinds:
 		if bot.grid.kinds[id] == K.GATE:
 			gate_cell = bot.grid.buildings[id].position
-	assert_eq(AttackPlanner.tap(o, bot.grid, gate_cell), "Cel: Brama drewniana", "budynek to cel")
+	assert_eq(AttackPlanner.tap(o, bot.grid, gate_cell), "Cel: Wrota grodowe", "budynek to cel")
 	assert_eq(o.target, gate_cell, "cel zapisany")
 	var grass: Array[Vector2i] = []
 	for y in range(bot.spawn.y - 8, bot.spawn.y):
@@ -117,7 +117,7 @@ func test_end_point_can_be_repositioned() -> bool:
 	for id: int in bot.grid.kinds:
 		if bot.grid.kinds[id] == K.GATE:
 			gate_cell = bot.grid.buildings[id].position
-	assert_eq(AttackPlanner.set_end(o, bot.grid, gate_cell), "Cel: Brama drewniana", "upuść na bramę")
+	assert_eq(AttackPlanner.set_end(o, bot.grid, gate_cell), "Cel: Wrota grodowe", "upuść na bramę")
 	assert_eq(o.target, gate_cell, "cel zmieniony")
 	assert_eq(AttackPlanner.arrow_cells(o, bot)[-1], gate_cell, "strzałka kończy się na bramie")
 	assert_eq(AttackPlanner.set_end(o, bot.grid, grass_near(bot)), "Koniec trasy: wskaż budynek", "trawa odrzucona")
@@ -211,11 +211,11 @@ func test_attack_on_bot_follows_the_plan() -> bool:
 ## Manewry według jednostek (po teście na telefonie Chłopi mieli Ostrzał z dystansu): Ostrzał tylko
 ## z zasięgiem, Podpalenie tylko Podpalacz, Drabiny piechota, Taranowanie Taran i piechota.
 func test_manoeuvres_follow_units() -> bool:
-	assert_true(not AttackPlan.unit_can(M.RANGED, U.PEASANT), "Chłop nie strzela")
+	assert_true(not AttackPlan.unit_can(M.RANGED, U.PEASANT), "Kmieć nie strzela")
 	assert_true(AttackPlan.unit_can(M.RANGED, U.ARCHER) and AttackPlan.unit_can(M.RANGED, U.JAVELINEER),
 			"Łucznik i Oszczepnik strzelają")
 	assert_true(AttackPlan.unit_can(M.FIRE, U.FIRE_RAISER) and not AttackPlan.unit_can(M.FIRE, U.AXE_WARRIOR),
-			"podpala tylko Podpalacz")
+			"podpala tylko Żagwiarz")
 	assert_true(AttackPlan.unit_can(M.LADDERS, U.PEASANT) and not AttackPlan.unit_can(M.LADDERS, U.RIDER),
 			"drabiny: piechota tak, konnica nie")
 	assert_true(AttackPlan.unit_can(M.RAM_GATE, U.RAM) and not AttackPlan.unit_can(M.FLANK, U.RAM), "Taran")
@@ -224,7 +224,7 @@ func test_manoeuvres_follow_units() -> bool:
 		assert_eq(AttackPlan.unit_can(M.CONVOY, u), u == U.WAGON, "%d: Tabor tylko dla Wozu" % u)
 	assert_eq(AttackPlan.missing(M.CONVOY, -1, 0), "tylko Wóz", "Tabor bez znanej jednostki niedostępny")
 	assert_eq(AttackPlanner.next_manoeuvre(M.CONVOY, 0, null, U.WAGON), M.CONVOY, "Wóz: tylko Tabor")
-	assert_eq(AttackPlanner.next_manoeuvre(M.FRONTAL, 0, null, U.PEASANT), M.FLANK, "Chłop: po szturmie oskrzydlenie")
+	assert_eq(AttackPlanner.next_manoeuvre(M.FRONTAL, 0, null, U.PEASANT), M.FLANK, "Kmieć: po szturmie oskrzydlenie")
 	assert_eq(AttackPlan.missing(M.RANGED, U.PEASANT, 0), "tylko strzelcy", "powód: jednostka")
 	assert_eq(AttackPlan.missing(M.RANGED, U.ARCHER, 0), "", "Łucznik: dostępny")
 	var r := Research.new()
@@ -232,7 +232,7 @@ func test_manoeuvres_follow_units() -> bool:
 	assert_true(AttackPlan.missing(M.FLANK, U.PEASANT, 0, r).contains("A4"), "powód: badanie")
 	var p := AttackPlan.new()
 	p.add(1, M.RANGED)
-	assert_true(not p.problem(1, 0, null, [U.PEASANT] as Array[int]).is_empty(), "plan: Chłopi z Ostrzałem odrzucony")
+	assert_true(not p.problem(1, 0, null, [U.PEASANT] as Array[int]).is_empty(), "plan: Kmiecie z Ostrzałem odrzucony")
 	assert_eq(p.problem(1, 0, null, [U.ARCHER] as Array[int]), "", "Łucznicy z Ostrzałem w porządku")
 	AttackPlanner.fit_plan(p, 1, [U.PEASANT] as Array[int])
 	assert_eq(p.order_for(1).manoeuvre, M.FRONTAL, "zły manewr po zmianie armii wraca do szturmu")
@@ -315,7 +315,7 @@ func test_ranged_shows_hold_area() -> bool:
 	var battle := Battle.create_squads(bot.grid, bot.objective, [[U.ARCHER, 3]], [], bot.spawn, 1)
 	var keep: Battle.Structure = battle.structures[bot.objective]
 	assert_eq(battle._fire_hold_cell(99, keep, battle.range_of(battle.fighters[0])), hold, "ten sam punkt co w bitwie")
-	assert_eq(AttackPlanner.fire_hold(o, bot, U.PEASANT), AttackPlan.NO_TARGET, "Chłop bez postoju")
+	assert_eq(AttackPlanner.fire_hold(o, bot, U.PEASANT), AttackPlan.NO_TARGET, "Kmieć bez postoju")
 	var reach := AttackPlanner.unit_range(U.ARCHER)
 	assert_eq(AttackPlanner.arrow_cells(o, bot, AttackPlan.NO_TARGET, hold, reach), [hold] as Array[Vector2i],
 			"bez linii marszu: tylko obszar postoju")

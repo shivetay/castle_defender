@@ -17,6 +17,8 @@ signal tutorial_changed(on: bool)
 signal push_changed(attacks: bool, build: bool)
 ## Gracz włączył albo wyłączył dźwięk (#475).
 signal sound_changed(on: bool)
+## Gracz przełączył język (#64): indeks GameLanguage (PL, EN).
+signal language_changed(index: int)
 ## Gracz chce zalogować się kontem Google (#292).
 signal google_requested
 ## Gracz włączył albo wyłączył raporty błędów (#500, ekran Konto).
@@ -134,7 +136,8 @@ const PUSH_BUILD_OFF := "Koniec budowy: wył."
 const PUSH_UNAVAILABLE := "Powiadomienia działają w grze na Androidzie"
 ## Języki do wyboru (#64). Na razie gra mówi tylko po polsku, angielski to zapowiedź.
 const LANGUAGES: Array[String] = ["polski", "English"]
-const ENGLISH_LATER := "English: wkrótce, na razie po polsku"
+## Podpowiedź po przełączeniu języka, w wybranym języku (indeks GameLanguage): zmiana działa po restarcie (#64).
+const RESTART_HINTS: Array[String] = ["Uruchom grę ponownie, by zmienić język", "Restart the game to apply"]
 const OFFLINE_NOTE := "Gra offline, zapis na telefonie"
 ## Stan połączenia z serwerem (#22) według SupabaseClient.State: DISABLED, CONNECTING, ONLINE, OFFLINE.
 const NET_NOTES: Array[String] = [
@@ -209,7 +212,7 @@ func open() -> void:
 func open_account() -> void:
 	open()
 	screen = Screen.ACCOUNT
-	hint = GOOGLE_WAIT if google_busy else _account_note()
+	hint = Lang.t(GOOGLE_WAIT) if google_busy else _account_note()
 	queue_redraw()
 
 
@@ -234,7 +237,7 @@ func show_google_result(result: int, linked: bool, detail: String = "") -> void:
 ## Konto Google ma inny zamek: pytanie, czy go wczytać.
 func ask_account_switch() -> void:
 	screen = Screen.CONFIRM_ACCOUNT
-	hint = ACCOUNT_SWITCH_WARNING
+	hint = Lang.t(ACCOUNT_SWITCH_WARNING)
 	_pressed = Target.NONE
 	queue_redraw()
 
@@ -242,14 +245,14 @@ func ask_account_switch() -> void:
 func _answer_switch(yes: bool) -> void:
 	screen = Screen.ACCOUNT
 	google_busy = yes
-	hint = GOOGLE_WAIT if yes else _account_note()
+	hint = Lang.t(GOOGLE_WAIT) if yes else _account_note()
 	account_switch_answered.emit(yes)
 
 
 ## Reset zamku poszedł na serwer (#560): okno potwierdzenia czeka na odpowiedź.
 func show_reset_wait() -> void:
 	reset_busy = true
-	hint = RESET_WAIT
+	hint = Lang.t(RESET_WAIT)
 	queue_redraw()
 
 
@@ -264,14 +267,14 @@ func show_reset_error(message: String) -> void:
 static func reset_message(error: String) -> String:
 	match error:
 		SupabaseClient.NETWORK_ERROR:
-			return RESET_OFFLINE
+			return Lang.t(RESET_OFFLINE)
 		"attack_in_progress":
-			return RESET_ATTACK
+			return Lang.t(RESET_ATTACK)
 		"reset_rate_limited":
-			return RESET_LIMIT
+			return Lang.t(RESET_LIMIT)
 		"update_required":
-			return RESET_UPDATE
-	return RESET_FAILED
+			return Lang.t(RESET_UPDATE)
+	return Lang.t(RESET_FAILED)
 
 
 ## Wynik zgłoszenia błędu (#452, BugReport.Result). Po wysłaniu formularz się czyści i wraca na ekran Konto.
@@ -332,18 +335,18 @@ func _on_bug_text_changed(text: String) -> void:
 
 func _send_bug_report() -> void:
 	if bug_busy:
-		hint = BUG_WAIT
+		hint = Lang.t(BUG_WAIT)
 	elif not BugReport.is_valid(bug_text):
 		hint = BugReport.message(BugReport.Result.TOO_SHORT)
 	else:
 		focus_bug_field(false)
 		bug_busy = true
-		hint = BUG_WAIT
+		hint = Lang.t(BUG_WAIT)
 		bug_report_submitted.emit(BugReport.clean_description(bug_text), bug_category)
 
 
 func _account_note() -> String:
-	return ACCOUNT_LINKED if account_linked else ACCOUNT_GUEST
+	return Lang.t(ACCOUNT_LINKED) if account_linked else Lang.t(ACCOUNT_GUEST)
 
 
 ## Przyciski ekranu od góry.
@@ -505,48 +508,48 @@ func toggle_state(t: int) -> int:
 ## Napis na przycisku z ikoną: nazwa bez „: wł./wył.” (stan pokazuje lampka), język bez nazwy (flagi).
 func button_name(t: int) -> String:
 	match t:
-		Target.LANGUAGE: return "Język"
-		Target.SOUND: return "Dźwięk"
-		Target.TUTORIAL: return "Samouczek"
-		Target.PUSH_ATTACKS: return "Ataki"
-		Target.PUSH_BUILD: return "Koniec budowy"
-		Target.ERROR_REPORTS: return "Raporty błędów"
+		Target.LANGUAGE: return Lang.t("Język")
+		Target.SOUND: return Lang.t("Dźwięk")
+		Target.TUTORIAL: return Lang.t("Samouczek")
+		Target.PUSH_ATTACKS: return Lang.t("Ataki")
+		Target.PUSH_BUILD: return Lang.t("Koniec budowy")
+		Target.ERROR_REPORTS: return Lang.t("Raporty błędów")
 	return label(t)
 
 
 func label(t: int) -> String:
 	if t == Target.LANGUAGE:
-		return "Język: %s" % LANGUAGES[language]
+		return Lang.t("Język: %s") % LANGUAGES[language]
 	if t == Target.TUTORIAL:
-		return TUTORIAL_ON if tutorial_on else TUTORIAL_OFF
+		return Lang.t(TUTORIAL_ON) if tutorial_on else Lang.t(TUTORIAL_OFF)
 	if t == Target.SOUND:
-		return SOUND_ON if sound_on else SOUND_OFF
+		return Lang.t(SOUND_ON) if sound_on else Lang.t(SOUND_OFF)
 	if t == Target.PUSH_ATTACKS:
-		return PUSH_ATTACKS_ON if push_attacks else PUSH_ATTACKS_OFF
+		return Lang.t(PUSH_ATTACKS_ON) if push_attacks else Lang.t(PUSH_ATTACKS_OFF)
 	if t == Target.PUSH_BUILD:
-		return PUSH_BUILD_ON if push_build else PUSH_BUILD_OFF
+		return Lang.t(PUSH_BUILD_ON) if push_build else Lang.t(PUSH_BUILD_OFF)
 	if t == Target.ERROR_REPORTS:
-		return ERROR_REPORTS_ON if error_reports else ERROR_REPORTS_OFF
+		return Lang.t(ERROR_REPORTS_ON) if error_reports else Lang.t(ERROR_REPORTS_OFF)
 	if t == Target.GOOGLE_SIGN_IN:
-		return GOOGLE_CHANGE if account_linked else GOOGLE_SIGN_IN
+		return Lang.t(GOOGLE_CHANGE) if account_linked else Lang.t(GOOGLE_SIGN_IN)
 	if t == Target.BUG_CATEGORY:
-		return BUG_CATEGORY % BugReport.category_label(bug_category)
+		return Lang.t(BUG_CATEGORY) % BugReport.category_label(bug_category)
 	if t == Target.CONFIRM_YES and screen == Screen.CONFIRM_TUTORIAL:
-		return TUTORIAL_YES
+		return Lang.t(TUTORIAL_YES)
 	if t == Target.CONFIRM_YES and screen == Screen.CONFIRM_ACCOUNT:
-		return ACCOUNT_SWITCH_YES
-	return LABELS.get(t, "")
+		return Lang.t(ACCOUNT_SWITCH_YES)
+	return Lang.t(str(LABELS.get(t, "")))
 
 
 ## Nagłówek ekranu: tytuł ustawień albo pytanie potwierdzenia.
 func head() -> String:
 	match screen:
 		Screen.CONFIRM:
-			return CONFIRM_TEXT
+			return Lang.t(CONFIRM_TEXT)
 		Screen.CONFIRM_TUTORIAL:
-			return TUTORIAL_CONFIRM_TEXT
+			return Lang.t(TUTORIAL_CONFIRM_TEXT)
 		Screen.CONFIRM_ACCOUNT:
-			return ACCOUNT_SWITCH_TEXT
+			return Lang.t(ACCOUNT_SWITCH_TEXT)
 	return title_of(screen)
 
 
@@ -554,20 +557,20 @@ func head() -> String:
 static func title_of(s: int) -> String:
 	match s:
 		Screen.CONFIRM:
-			return LABELS[Target.NEW_GAME]
+			return Lang.t(LABELS[Target.NEW_GAME])
 		Screen.CONFIRM_TUTORIAL:
-			return "Samouczek"
+			return Lang.t("Samouczek")
 		Screen.NOTIFY:
-			return NOTIFY_TITLE
+			return Lang.t(NOTIFY_TITLE)
 		Screen.ACCOUNT, Screen.CONFIRM_ACCOUNT:
-			return ACCOUNT_TITLE
+			return Lang.t(ACCOUNT_TITLE)
 		Screen.BUG_REPORT:
-			return BUG_TITLE
-	return TITLE
+			return Lang.t(BUG_TITLE)
+	return Lang.t(TITLE)
 
 
 static func net_note(s: int) -> String:
-	return NET_NOTES[clampi(s, 0, NET_NOTES.size() - 1)]
+	return Lang.t(NET_NOTES[clampi(s, 0, NET_NOTES.size() - 1)])
 
 
 ## Stopka w jednej linii: stan połączenia i wersja gry.
@@ -577,7 +580,7 @@ static func footer_text(s: int) -> String:
 
 ## Wersja gry z project.godot, np. „Wersja 0.3.0”.
 static func version_text() -> String:
-	return "Wersja %s" % str(ProjectSettings.get_setting("application/config/version", "?"))
+	return Lang.t("Wersja %s") % str(ProjectSettings.get_setting("application/config/version", "?"))
 
 
 ## Wynik dotknięcia przycisku `t`: przełącza ekrany albo wysyła sygnał do gry.
@@ -588,8 +591,8 @@ func activate(t: int) -> void:
 	match t:
 		Target.LANGUAGE:
 			language = (language + 1) % LANGUAGES.size()
-			if language != 0:
-				hint = ENGLISH_LATER
+			hint = RESTART_HINTS[language]
+			language_changed.emit(language)
 		Target.SOUND:
 			sound_on = not sound_on
 			sound_changed.emit(sound_on)
@@ -601,10 +604,10 @@ func activate(t: int) -> void:
 			if ad_privacy_available:
 				ad_privacy_requested.emit()
 			else:
-				hint = AD_PRIVACY_UNAVAILABLE
+				hint = Lang.t(AD_PRIVACY_UNAVAILABLE)
 		Target.NEW_GAME:
 			screen = Screen.CONFIRM
-			hint = RESET_WARNING
+			hint = Lang.t(RESET_WARNING)
 		Target.TUTORIAL:
 			if tutorial_on:
 				screen = Screen.CONFIRM_TUTORIAL
@@ -613,30 +616,30 @@ func activate(t: int) -> void:
 				tutorial_changed.emit(true)
 		Target.ACCOUNT:
 			screen = Screen.ACCOUNT
-			hint = GOOGLE_WAIT if google_busy else _account_note()
+			hint = Lang.t(GOOGLE_WAIT) if google_busy else _account_note()
 		Target.GOOGLE_SIGN_IN:
 			if google_busy:
-				hint = GOOGLE_WAIT
+				hint = Lang.t(GOOGLE_WAIT)
 			elif not google_available:
-				hint = GOOGLE_UNAVAILABLE
+				hint = Lang.t(GOOGLE_UNAVAILABLE)
 			else:
 				google_busy = true
-				hint = GOOGLE_WAIT
+				hint = Lang.t(GOOGLE_WAIT)
 				google_requested.emit()
 		Target.ERROR_REPORTS:
 			error_reports = not error_reports
-			hint = ERROR_REPORTS_NOTE
+			hint = Lang.t(ERROR_REPORTS_NOTE)
 			error_reports_changed.emit(error_reports)
 		Target.ACCOUNT_BACK:
 			screen = Screen.SETTINGS
 		Target.BUG_REPORT:
 			screen = Screen.BUG_REPORT
-			hint = BUG_WAIT if bug_busy else BUG_PRIVACY
+			hint = Lang.t(BUG_WAIT) if bug_busy else Lang.t(BUG_PRIVACY)
 		Target.BUG_CATEGORY:
 			bug_category = BugReport.next_category(bug_category)
-			hint = BUG_PRIVACY
+			hint = Lang.t(BUG_PRIVACY)
 		Target.BUG_FIELD:
-			hint = BUG_PRIVACY
+			hint = Lang.t(BUG_PRIVACY)
 			focus_bug_field(true)
 		Target.BUG_SEND:
 			_send_bug_report()
@@ -651,13 +654,13 @@ func activate(t: int) -> void:
 				screen = Screen.SETTINGS
 				tutorial_changed.emit(false)
 			elif reset_busy:
-				hint = RESET_WAIT
+				hint = Lang.t(RESET_WAIT)
 			else:
-				hint = RESET_WARNING
+				hint = Lang.t(RESET_WARNING)
 				new_game_requested.emit()
 		Target.CONFIRM_NO, Target.NOTIFY_BACK:
 			if screen == Screen.CONFIRM and reset_busy:
-				hint = RESET_WAIT  # odpowiedź serwera i tak przyjdzie; okno zostaje do niej
+				hint = Lang.t(RESET_WAIT)  # odpowiedź serwera i tak przyjdzie; okno zostaje do niej
 			elif screen == Screen.CONFIRM_ACCOUNT:
 				_answer_switch(false)
 			else:
@@ -665,7 +668,7 @@ func activate(t: int) -> void:
 		Target.NOTIFY:
 			screen = Screen.NOTIFY
 			if not push_available:
-				hint = PUSH_UNAVAILABLE
+				hint = Lang.t(PUSH_UNAVAILABLE)
 		Target.PUSH_ATTACKS:
 			push_attacks = not push_attacks
 			push_changed.emit(push_attacks, push_build)
@@ -808,7 +811,7 @@ func _draw_bug_field(r: Rect2) -> void:
 	if bug_focused:
 		CastleView.draw_frame(self, Rect2i(r), Palette.INK)
 	if bug_text.strip_edges().is_empty() and not bug_focused:
-		PixelFont.draw_text(self, r.position + Vector2(3, 3), BUG_PLACEHOLDER, Palette.WOOD[2])
+		PixelFont.draw_text(self, r.position + Vector2(3, 3), Lang.t(BUG_PLACEHOLDER), Palette.WOOD[2])
 	else:
 		var lines := bug_lines(bug_text)
 		for i in lines.size():

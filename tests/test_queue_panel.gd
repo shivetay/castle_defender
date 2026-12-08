@@ -38,7 +38,7 @@ func test_building_rows_follow_queue() -> bool:
 	var half := T0 + BuildConfig.time_ms(K.TOWER, 1) / 2
 	var rows := QueuePanel.building_rows(q, half)
 	assert_eq(rows.size(), 2, "dwa zlecenia")
-	assert_eq(rows[0]["title"], "Wieża drewniana", "pierwsze w kolejności wykonania")
+	assert_eq(rows[0]["title"], "Stołp drewniany", "pierwsze w kolejności wykonania")
 	assert_eq(rows[0]["level"], "nowy", "nowy budynek")
 	assert_eq(int(rows[0]["progress"]), 500, "postęp pierwszego: połowa")
 	assert_true(not bool(rows[0]["waiting"]), "pierwsze w budowie")
@@ -48,7 +48,7 @@ func test_building_rows_follow_queue() -> bool:
 	assert_eq(int(rows[1]["progress"]), -1, "czekające bez paska")
 	assert_eq(rows[1]["time"], Hud.format_time(q.remaining_ms(hut, half)), "czas czekającego po pierwszym")
 	assert_eq(QueuePanel.footer_text(QueuePanel.Tab.BUILDINGS, q, Recruitment.new(), grid), "Kolejka: 2/4", "zajęte miejsca")
-	assert_eq(QueuePanel.confirm_text(q, tower), "Anulować Wieża? Zwrot: %s" % Hud.cost_text(BuildConfig.cost(K.TOWER, 1)),
+	assert_eq(QueuePanel.confirm_text(q, tower), "Anulować Stołp? Zwrot: %s" % Hud.cost_text(BuildConfig.cost(K.TOWER, 1)),
 			"potwierdzenie podaje zwrot")
 	# najdroższe zlecenia każdego budynku mieszczą się w pasku komunikatu
 	for kind in BuildingTypes.NAMES.size():
@@ -89,7 +89,7 @@ func test_cancel_needs_confirmation() -> bool:
 		q.cancel(grid, e, id, T0 + 1000))
 	panel.activate(QueuePanel.Target.CANCEL + 0)
 	assert_eq(cancelled.size(), 0, "pierwsze dotknięcie tylko pyta")
-	assert_true(asked.size() == 1 and asked[0].begins_with("Anulować Wieża?"), "komunikat z pytaniem")
+	assert_true(asked.size() == 1 and asked[0].begins_with("Anulować Stołp?"), "komunikat z pytaniem")
 	assert_eq(panel.confirm_id, tower, "czeka na potwierdzenie")
 	panel.activate(QueuePanel.Target.TAB + 1)
 	assert_eq(panel.confirm_id, 0, "inny przycisk kasuje pytanie")
@@ -123,9 +123,9 @@ func test_unit_rows_grouped_by_building() -> bool:
 	assert_eq(r.start(U.ARCHER, range_id, Recruitment.NEW_SQUAD, grid, e, goods, research, 0, T0), Recruitment.Result.OK,
 			"łucznik w Strzelnicy")
 	assert_eq(r.start(U.PEASANT, barracks2, Recruitment.NEW_SQUAD, grid, e, goods, research, 0, T0), Recruitment.Result.OK,
-			"chłop w drugich Koszarach")
+			"chłop w drugich Kwaterach")
 	assert_eq(r.start(U.PEASANT, barracks, Recruitment.NEW_SQUAD, grid, e, goods, research, 0, T0), Recruitment.Result.OK,
-			"chłop w Koszarach")
+			"chłop w Kwaterach")
 	assert_eq(r.start(U.PEASANT, barracks, r.last_squad, grid, e, goods, research, 0, T0), Recruitment.Result.OK,
 			"drugi chłop czeka")
 	var rows := QueuePanel.unit_rows(r, grid, T0 + 5000)
@@ -133,7 +133,7 @@ func test_unit_rows_grouped_by_building() -> bool:
 	for row in rows:
 		titles.append(("# " if bool(row["header"]) else "") + (row["title"] as String))
 	var peasant := UnitTypes.SHORT_NAMES[U.PEASANT]
-	assert_eq(titles, ["# Koszary", peasant, peasant, "# Koszary 2", peasant, "# Strzelnica", UnitTypes.SHORT_NAMES[U.ARCHER]]
+	assert_eq(titles, ["# Kwatery żołdaków", peasant, peasant, "# Kwatery żołdaków 2", peasant, "# Plac łuczniczy", UnitTypes.SHORT_NAMES[U.ARCHER]]
 			as Array[String], "grupy w kolejności budynków klas, w grupie po id")
 	assert_true(int(rows[1]["progress"]) > 0, "trwające szkolenie z paskiem")
 	assert_eq(int(rows[2]["progress"]), -1, "czekające bez paska")
@@ -165,7 +165,7 @@ func test_empty_tabs_and_layout() -> bool:
 				"%s mieści się przed kolumną poziomu" % BuildingTypes.NAMES[kind])
 	for unit in UnitTypes.count():
 		assert_true(PixelFont.text_width(UnitTypes.SHORT_NAMES[unit]) <= QueuePanel.TITLE_W, "jednostka mieści się")
-	assert_eq(QueuePanel.row_title(K.LEATHERWORKER), "Zbrojarz", "za długa nazwa: skrót")
+	assert_eq(QueuePanel.row_title(K.CROSSBOW_WORKSHOP), "Kusze", "za długa nazwa: skrót")
 	assert_true(QueuePanel.SECOND_X + PixelFont.text_width("poz. 4→5") + PixelFont.text_width("czeka 1:30:00") + QueuePanel.CANCEL_W + 12 <= b.y - b.x,
 			"poziom, czas i Anuluj w jednym wierszu")
 	# cele dotyku

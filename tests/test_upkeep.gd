@@ -117,7 +117,7 @@ func test_cavalry_needs_more_room() -> bool:
 	assert_eq(rec.free_upkeep(grid, r), 1, "zostaje 1 Ży/h")
 	assert_eq(rec.start(U.RIDER, stable, Recruitment.NEW_SQUAD, grid, c["e"], c["goods"], r, 0, T0),
 			Recruitment.Result.NO_UPKEEP, "Jeździec (2) się nie mieści")
-	assert_eq(_train(rec, c), Recruitment.Result.OK, "Chłop (1) tak")
+	assert_eq(_train(rec, c), Recruitment.Result.OK, "Kmieć (1) tak")
 	return true
 
 

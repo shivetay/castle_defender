@@ -43,21 +43,21 @@ func test_scout_stats_from_the_note() -> bool:
 	assert_eq(UnitTypes.speed(U.SCOUT), 5, "szybkość 5")
 	assert_eq(UnitTypes.required_tech(U.SCOUT), "S3", "wymaga S3")
 	assert_eq(UnitTypes.building(U.SCOUT), K.SCOUT_HOUSE, "szkoli się w Domu zwiadowców")
-	assert_eq(UnitTypes.building(U.TRACKER), K.SCOUT_HOUSE, "Tropiciel w Chacie tropicieli (#28)")
+	assert_eq(UnitTypes.building(U.TRACKER), K.SCOUT_HOUSE, "Tropiciel w Stanicy zwiadu (#28)")
 	assert_eq(UnitTypes.goods_cost(U.SCOUT), {G.HORSE: 1, G.SADDLE: 1}, "koń i siodło, bez metalu")
 	assert_eq(UnitTypes.unit_class(U.TRACKER), RecruitmentConfig.UnitClass.SPECIAL, "Tropiciel zostaje osobną jednostką")
 	return true
 
 
 func test_scout_house_needs_s1_and_becomes_scout_house_with_s3() -> bool:
-	assert_eq(BuildConfig.required_tech(K.SCOUT_HOUSE), "S1", "Chata tropicieli wymaga S1 (#28)")
-	assert_eq(BuildingTypes.NAMES[K.SCOUT_HOUSE], "Chata tropicieli", "nazwa w epoce I")
+	assert_eq(BuildConfig.required_tech(K.SCOUT_HOUSE), "S1", "Stanica zwiadu wymaga S1 (#28)")
+	assert_eq(BuildingTypes.NAMES[K.SCOUT_HOUSE], "Stanica zwiadu", "nazwa w epoce I")
 	var s3 := Research.new()
 	s3.done["S1"] = true
-	assert_eq(BuildingTypes.name_of(K.SCOUT_HOUSE, s3), "Chata tropicieli", "bez S3 chata")
+	assert_eq(BuildingTypes.name_of(K.SCOUT_HOUSE, s3), "Stanica zwiadu", "bez S3 chata")
 	s3.done["S3"] = true
 	assert_eq(BuildingTypes.name_of(K.SCOUT_HOUSE, s3), "Dom zwiadowców", "po S3 Dom zwiadowców")
-	assert_eq(BuildingTypes.name_of(K.BARRACKS, s3), "Koszary", "inne budynki bez zmian")
+	assert_eq(BuildingTypes.name_of(K.BARRACKS, s3), "Kwatery żołdaków", "inne budynki bez zmian")
 	assert_eq(TechTree.age("S3"), 1, "S3 z epoki II")
 	assert_eq(TechTree.requires("S3"), ["S1"] as Array[String], "S3 po S1 Tropiciele")
 	assert_eq(BuildingTypes.category(K.SCOUT_HOUSE), BuildingTypes.Category.MILITARY, "w zakładce Wojsko")
@@ -87,9 +87,9 @@ func test_scout_trains_only_in_scout_house_with_horse_and_saddle() -> bool:
 	var goods: Goods = rich[1]
 	var rec := Recruitment.new()
 	assert_eq(RecruitPanel.units_for(K.SCOUT_HOUSE), [U.TRACKER, U.SCOUT] as Array[int], "Tropiciel i Zwiadowca")
-	assert_true(not RecruitPanel.units_for(K.STABLE).has(U.SCOUT), "Stajnia nie szkoli Zwiadowcy")
+	assert_true(not RecruitPanel.units_for(K.STABLE).has(U.SCOUT), "Masztalnia nie szkoli Zwiadowcy")
 	assert_eq(rec.availability(U.SCOUT, grid, r, 1), RES.NO_BUILDING, "bez Domu zwiadowców")
-	assert_eq(rec.start(U.SCOUT, stable, Recruitment.NEW_SQUAD, grid, e, goods, r, 1, T0), RES.NO_BUILDING, "nie w Stajni")
+	assert_eq(rec.start(U.SCOUT, stable, Recruitment.NEW_SQUAD, grid, e, goods, r, 1, T0), RES.NO_BUILDING, "nie w Masztalni")
 	var house := grid.place_kind(_free_cell(grid, K.SCOUT_HOUSE), K.SCOUT_HOUSE, 1)
 	assert_eq(rec.availability(U.SCOUT, grid, r, 0), RES.WRONG_AGE, "w epoce I jeszcze nie")
 	assert_eq(rec.availability(U.SCOUT, grid, Research.new(), 1), RES.NEEDS_TECH, "bez S3 nie")

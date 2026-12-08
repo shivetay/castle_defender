@@ -91,7 +91,7 @@ func test_unit_chains_up_to_player_age() -> bool:
 			"epoka IV: dwa łańcuchy")
 	assert_true(not InfoPopup.has_units(K.FORGE, 1), "Kuźnia w epoce II nic nie szkoli")
 	assert_true(InfoPopup.has_units(K.FORGE, 2), "Kuźnia w epoce III: machiny")
-	assert_true(not InfoPopup.has_units(K.LUMBER_HUT, 3), "Chata drwala bez „?”")
+	assert_true(not InfoPopup.has_units(K.LUMBER_HUT, 3), "Chata rębacza bez „?”")
 	for age in Ages.COUNT:
 		for chain: Array in InfoPopup.unit_chains(K.BARRACKS, age):
 			for u: int in chain:
@@ -116,7 +116,7 @@ func test_unit_layout_fits() -> bool:
 	var layout := InfoPopup.unit_layout([[U.ARCHER, U.REFLEX_ARCHER]], width)
 	assert_eq(layout.size(), 2, "dwie pozycje")
 	assert_true(bool((layout[1] as Array)[3]), "strzałka przed następcą")
-	assert_eq(InfoPopup.units_title(K.ARCHERY_RANGE), "Strzelnica: jednostki", "tytuł")
+	assert_eq(InfoPopup.units_title(K.ARCHERY_RANGE), "Plac łuczniczy: jednostki", "tytuł")
 	return true
 
 
@@ -131,12 +131,12 @@ func test_consumer_rows_units() -> bool:
 	var arrows := false
 	for row: Array in fletcher:
 		for g: Array in row[2] as Array:
-			assert_true(int(g[0]) == GoodsConfig.Good.ARROW, "epoka I: Strzałmistrz robi tylko strzały")
+			assert_true(int(g[0]) == GoodsConfig.Good.ARROW, "epoka I: Grotnik robi tylko strzały")
 			arrows = arrows or (int(row[0]) == I.UNIT and int(g[1]) > 0)
 	assert_true(arrows, "jednostka z liczbą strzał")
 	assert_true(not InfoPopup.consumer_rows(K.FLETCHER, 3).is_empty(), "epoka IV: kule i bełty")
-	assert_true(InfoPopup.consumer_rows(K.BARRACKS, 3).is_empty(), "Koszary nie są wytwórcą")
-	assert_true(InfoPopup.consumer_rows(K.LUMBER_HUT, 3).is_empty(), "Chata drwala nie jest wytwórcą towarów")
+	assert_true(InfoPopup.consumer_rows(K.BARRACKS, 3).is_empty(), "Kwatery nie są wytwórcą")
+	assert_true(InfoPopup.consumer_rows(K.LUMBER_HUT, 3).is_empty(), "Chata rębacza nie jest wytwórcą towarów")
 	return true
 
 
@@ -153,17 +153,17 @@ func test_consumer_rows_buildings() -> bool:
 		for g: Array in row[2] as Array:
 			assert_eq(int(g[1]), 0, "bez liczby przy wytwórcy")
 	assert_true(kinds.has(K.TANNERY) and kinds.has(K.BOWSTRING) and kinds.has(K.FLETCHER),
-			"Garbarnia, Cięciwiarz, Strzałmistrz")
+			"Garbarnia, Cięciwiarz, Grotnik")
 	assert_true(not kinds.has(K.HUNTER), "bez siebie")
-	assert_true(InfoPopup.consumer_rows(K.CHARCOAL_BURNER, 1).is_empty(), "epoka II: Węglarza jeszcze nie ma")
+	assert_true(InfoPopup.consumer_rows(K.CHARCOAL_BURNER, 1).is_empty(), "epoka II: Mielerza jeszcze nie ma")
 	var charcoal: Array[int] = []
 	for row: Array in InfoPopup.consumer_rows(K.CHARCOAL_BURNER, 2):
 		charcoal.append(int(row[1]))
 	assert_true(charcoal.has(K.ORE_MINE) and not charcoal.has(K.POWDER_HOUSE), "epoka III: Kopalnia, bez Prochowni")
 	assert_true(InfoPopup.has_help(K.HUNTER, 0), "„?” na karcie myśliwego")
 	assert_true(InfoPopup.has_help(K.ARCHERY_RANGE, 0), "„?” na karcie Strzelnicy")
-	assert_true(not InfoPopup.has_help(K.LUMBER_HUT, 3), "Chata drwala bez „?”")
-	assert_eq(InfoPopup.consumers_title(K.HUNTER), "Chata myśliwego: odbiorcy", "tytuł")
+	assert_true(not InfoPopup.has_help(K.LUMBER_HUT, 3), "Chata rębacza bez „?”")
+	assert_eq(InfoPopup.consumers_title(K.HUNTER), "Chata łowczego: odbiorcy", "tytuł")
 	return true
 
 

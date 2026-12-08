@@ -166,8 +166,8 @@ func shown_groups() -> Array[ShopNet.Group]:
 ## Napis pustej listy: cały katalog pusty, pusta zakładka Przypięte albo pusta kategoria.
 func empty_text() -> String:
 	if all_groups().is_empty():
-		return EMPTY
-	return EMPTY_PINNED if tab == Tab.PINNED else EMPTY_TAB
+		return Lang.t(EMPTY)
+	return Lang.t(EMPTY_PINNED) if tab == Tab.PINNED else Lang.t(EMPTY_TAB)
 
 
 ## Zakładka oferty (#860) z jej typu: generał ze sklepu, złoto, a reszta (surowce, wóz, skrócenie, ×2) to Surowce.
@@ -228,7 +228,7 @@ static func start_tab(list: Array[ShopNet.Group], pin_keys: Array[int]) -> int:
 func ad_done(claim: Dictionary) -> void:
 	pending_offer = 0
 	choosing_offer = 0
-	status = "Odebrano: " + ShopNet.reward_text(claim) if not claim.is_empty() else "Odebrano nagrodę"
+	status = Lang.t("Odebrano:") + " " + ShopNet.reward_text(claim) if not claim.is_empty() else Lang.t("Odebrano nagrodę")
 	queue_redraw()
 
 
@@ -255,7 +255,7 @@ func claim_done(claim: Dictionary, now_ms: int) -> void:
 	if o != null:
 		var wait := int(claim.get("wait_ms", 0))
 		o.ready_at_ms = now_ms + wait if wait > 0 else 0
-	status = "Odebrano: " + ShopNet.reward_text(claim)
+	status = Lang.t("Odebrano:") + " " + ShopNet.reward_text(claim)
 	queue_redraw()
 
 
@@ -343,23 +343,23 @@ static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int
 ## Napis przycisku karty w danym stanie.
 static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 	if o.ad and state == CardState.READY:
-		return "%s %d/%d" % [AdNet.WATCH_LABEL, o.used_today, o.daily_limit]
+		return "%s %d/%d" % [Lang.t(AdNet.WATCH_LABEL), o.used_today, o.daily_limit]
 	if o.kind == ShopNet.Kind.GENERAL and state == CardState.READY:
-		return BUY_LABEL % o.price_gold
+		return Lang.t(BUY_LABEL) % o.price_gold
 	match state:
 		CardState.LIMIT:
-			return LIMIT_LABEL
+			return Lang.t(LIMIT_LABEL)
 		CardState.COOLDOWN:
 			return ShopNet.countdown(o.ready_at_ms - now_ms)
 		CardState.FULL:
-			return ShopNet.STORAGE_FULL
+			return Lang.t(ShopNet.STORAGE_FULL)
 		CardState.BUSY:
 			return "..."
 		CardState.NO_BUILD:
-			return NO_BUILD_LABEL
+			return Lang.t(NO_BUILD_LABEL)
 		CardState.OWNED:
-			return OWNED_LABEL
-	return CLAIM_LABEL
+			return Lang.t(OWNED_LABEL)
+	return Lang.t(CLAIM_LABEL)
 
 
 # --- Układ --------------------------------------------------------------------------------------
@@ -576,7 +576,7 @@ func activate(t: int) -> void:
 	if o.ad and st == CardState.READY:
 		if o.kind == ShopNet.Kind.BOOST and o.resource < 0:
 			choosing_offer = o.id
-			status = "Wybierz surowiec"
+			status = Lang.t("Wybierz surowiec")
 			queue_redraw()
 			return
 		pending_offer = o.id
@@ -585,7 +585,7 @@ func activate(t: int) -> void:
 		ad_requested.emit(o.id, -1)
 		return
 	if st == CardState.FULL or st == CardState.NO_BUILD:
-		status = ShopNet.STORAGE_FULL if st == CardState.FULL else ShopNet.NO_BUILD_TEXT
+		status = Lang.t(ShopNet.STORAGE_FULL) if st == CardState.FULL else Lang.t(ShopNet.NO_BUILD_TEXT)
 		queue_redraw()
 		return
 	if st != CardState.READY:
@@ -612,7 +612,7 @@ func toggle_pin(key: int) -> void:
 	if pins.has(key):
 		pins.erase(key)
 	elif pins.size() >= MAX_PINS:
-		status = PINS_FULL % MAX_PINS
+		status = Lang.t(PINS_FULL) % MAX_PINS
 		queue_redraw()
 		return
 	else:
@@ -678,12 +678,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var view := _view()
 	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
-	PixelUi.ribbon(self, title_owner(view), TITLE, PixelUi.theme_age, true)
+	PixelUi.ribbon(self, title_owner(view), Lang.t(TITLE), PixelUi.theme_age, true)
 	var list := Rect2(0, LIST_TOP, view.x, list_bottom(view) - LIST_TOP)
 	if offline:
-		PixelFont.draw_centered(self, list, ShopNet.NO_CONNECTION, Palette.ACCENT)
+		PixelFont.draw_centered(self, list, Lang.t(ShopNet.NO_CONNECTION), Palette.ACCENT)
 	elif loading:
-		PixelFont.draw_centered(self, list, LOADING, Palette.INK)
+		PixelFont.draw_centered(self, list, Lang.t(LOADING), Palette.INK)
 	else:
 		_draw_tabs(view)
 		if shown_groups().is_empty():
@@ -691,11 +691,12 @@ func _draw() -> void:
 		else:
 			_draw_groups(view)
 	if not status.is_empty() and not offline:
-		var col := Palette.VALID if status.begins_with("Odebrano") else Palette.INK if status == "Wybierz surowiec" \
+		var claimed := status.begins_with(Lang.t("Odebrano:")) or status == Lang.t("Odebrano nagrodę")
+		var col := Palette.VALID if claimed else Palette.INK if status == Lang.t("Wybierz surowiec") \
 				else Palette.ACCENT
 		PixelFont.draw_right(self, close_rect(view).position.x - 4, close_rect(view).position.y + 3,
 				PixelFont._fit(status, int(close_rect(view).position.x) - 8), col)
-	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 
 
 func _draw_tabs(view: Vector2) -> void:
@@ -703,7 +704,7 @@ func _draw_tabs(view: Vector2) -> void:
 	for i in tabs.size():
 		var active := i == tab
 		var pressed := _pressed == Target.TAB + i
-		PixelUi.tab(self, tabs[i], TAB_LABELS[i], PixelUi.theme_age, active, pressed)
+		PixelUi.tab(self, tabs[i], Lang.t(TAB_LABELS[i]), PixelUi.theme_age, active, pressed)
 		if i == Tab.PINNED:
 			var r := tabs[i] if active else Rect2(tabs[i].position + Vector2(0, PixelUi.TAB_DROP),
 					tabs[i].size - Vector2(0, PixelUi.TAB_DROP))
@@ -755,7 +756,7 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 			draw_texture(PortraitArt.general_texture(o.general), portrait_pos(r), Color.WHITE if owned or state == CardState.READY \
 					or state == CardState.BUSY else Palette.LOCKED[1])
 			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w() - PIN_W), Palette.INK)
-			PixelFont.draw_text(self, row, PixelFont._fit(Generals.MAIN_PERKS[o.general], general_text_w()), Palette.THATCH[2])
+			PixelFont.draw_text(self, row, PixelFont._fit(Lang.t(Generals.MAIN_PERKS[o.general]), general_text_w()), Palette.THATCH[2])
 		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST:
 			# ikona typu w prawym górnym rogu, nazwa obok niej
 			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)

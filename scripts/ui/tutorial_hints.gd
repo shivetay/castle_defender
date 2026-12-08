@@ -46,7 +46,7 @@ const PULSE_MS := 400
 
 ## Podpowiedzi zamiast tekstu celu w krokach, w których nie ma przycisku do podświetlenia.
 const MAP_TIP := "Dotknij wolnego pola na mapie"
-const WAIT_BUILD_TIP := "Koszary się budują, poczekaj"
+const WAIT_BUILD_TIP := "Kwatery się budują, poczekaj"
 const WAIT_TRAIN_TIP := "Żołnierze się szkolą, poczekaj"
 
 
@@ -207,11 +207,11 @@ static func recruit_target(s: int, ui: Ui) -> int:
 static func tip(s: int) -> String:
 	match s:
 		Step.MAP:
-			return MAP_TIP
+			return Lang.t(MAP_TIP)
 		Step.WAIT_BUILD:
-			return WAIT_BUILD_TIP
+			return Lang.t(WAIT_BUILD_TIP)
 		Step.WAIT_TRAIN:
-			return WAIT_TRAIN_TIP
+			return Lang.t(WAIT_TRAIN_TIP)
 	return ""
 
 
