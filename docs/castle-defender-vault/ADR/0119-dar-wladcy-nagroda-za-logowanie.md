@@ -1,0 +1,62 @@
+# ADR 0119: Dar władcy, nagroda za codzienne logowanie z kołem jarmarcznym
+
+- **Status:** przyjęty
+- **Data:** 2026-12-08
+- **Issue:** #49
+
+## Kontekst
+
+Roadmapa do 1.0 ma w retencji „nagrodę za codzienne logowanie przez 7 dni”, a w [[Ekonomia i złoto]] wiersz
+„Logowanie dzienne” był tylko propozycją. Nagroda daje surowce, złoto, towary i przyspieszenie budowy, więc dotyka
+ekonomii i pokrycia złota władcy (`private.ruler_gold_left`). Klient nie jest zaufany: telefon z cofniętym zegarem
+albo zmienioną odpowiedzią nie może odbierać daru częściej ani wybierać wyniku koła.
+
+## Decyzja
+
+- **Doba i seria na serwerze.** Gracz odbiera dar online, raz na dobę. Doba zaczyna się o północy Europe/Warsaw
+  według zegara serwera (`private.ad_day_start`, jak limity reklam). Opuszczony dzień cofa serię do dnia 1, po dniu 7
+  cykl zaczyna się od nowa. Seria przechodzi przez sezony (`login_reward_streaks` nie zależy od zamku).
+- **Nagrody.** Dzień 1 to stała paczka (10 zł, 200 drewna, 200 kamienia). Dni 2–7 losuje serwer (`random()` w
+  `public.login_reward_claim`) i zapisuje wynik w `login_reward_claims`. Telefon dostaje pola dnia bez wag i animuje
+  koło do pola z odpowiedzi. Gdy dzień ma jedno pole, okno pokazuje paczkę z przyciskiem „Odbierz” zamiast koła.
+  Surowce rosną razem z numerem epoki zamku. Towary pochodzą z puli epoki zamku i wcześniejszych. Amunicja liczy się
+  ×3. Płatnego dodatkowego zakręcenia nie ma.
+- **Dostarczenie.** Surowce, złoto i towary trafiają do `castle_loot_pending` (towary w kolumnie `goods`). Telefon
+  dolicza je przy najbliższym zapisie zamku, a nadmiar ponad magazyn i zbrojownię przepada. Okno ostrzega o tym przed
+  odbiorem. Złoto daru wchodzi do `private.ruler_gold_left`, liczone od początku zamku (`castle_epoch`).
+- **Przyspieszenie budowy** to procent pozostałego czasu budowy w toku, tak jak reklama `BUILD_PERCENT`, i idzie przez
+  `castle_build_bonus`. Bez budowy na serwerze czeka do 7 dni. Kolejne czekające przyspieszenia sumują się, najwyżej
+  do 100%. Gdy gracz zleci budowę, telefon po zapisie zamku woła akcję `build`.
+- **Konfiguracja** to jeden wiersz jsonb w `login_reward_settings`. Twarde granice pilnuje `CHECK` z funkcją
+  `private.login_reward_config_problem`:
+  - złoto 0–100, surowiec 0–5000, towar 0–100;
+  - przyspieszenie 5–50%, waga 1–100;
+  - 2–8 pól koła na dzień.
+
+  Klient nie ma do tabeli żadnego dostępu. Flagi admina nie ma. Panel admina (#911) dopisze funkcje
+  `admin_login_reward_*` z `is_admin()` i dziennikiem zmian. Zapis idzie wtedy przez `security definer` w `private`
+  albo `service_role`, bo `CHECK` woła funkcje z `private`.
+- **Dostęp.** Wszystkie trzy funkcje (`login_reward_status`, `login_reward_claim`, `login_reward_build`) są tylko dla
+  `service_role` i działają przez Edge Function `login_reward`, która bierze id gracza z tokenu. Odbiór blokuje
+  wiersz gracza (`for update`), więc dwa równoległe żądania nie dadzą dwóch nagród. Unikalny klucz
+  `(player_id, day_key)` w `login_reward_claims` pilnuje tego samego na poziomie bazy. Gracz czyta przez RLS swoją
+  serię i swoje odbiory, ale nie może do nich pisać.
+- **Okno w grze.** Otwiera się samo przy pierwszym wejściu online w dobie serwera (doba zapisana w profilu konta,
+  `gift_day`). Na górze jest pasek 7 dni, a koło jest rysowane w kodzie z palety i podświetla pola zamiast się
+  obracać. Komunikaty:
+  - stale: „Odbierz codziennie, inaczej wracasz do dnia 1”;
+  - raz po przerwie: „Seria przerwana, zaczynasz od dnia 1”.
+
+  Przy portrecie władcy stoi ikona daru, z kropką, gdy dar czeka.
+
+## Konsekwencje
+
+- Pule i szanse na start (dni 2–7) są **tymczasowe**. Właścicielka zmienia je w tabeli albo w panelu admina (#911)
+  bez nowej wersji aplikacji, a hasło Wiki jest bez liczb.
+- Gdy gracz dostanie dar bez zapisanego zamku, dostaje `no_castle` i okno prosi o zapis. Nowy gracz odbiera dar po
+  pierwszym zapisie.
+- Usunięcie konta kasuje serię i odbiory kaskadą z `players`. Reset zamku i nowy sezon kasują odbiory sprzed
+  `castle_epoch`, a seria zostaje.
+- Losowanie na serwerze nie jest deterministyczne. Wynik jest jednak zapisany, a stan go zwraca, więc telefon pokazuje
+  zawsze to samo pole.
+- Zadania dzienne (#912) są osobnym systemem i mogą korzystać z tej samej doby (`login_reward_today`).
