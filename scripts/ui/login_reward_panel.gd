@@ -21,7 +21,6 @@ const WARNING := "Odbierz codziennie, inaczej wracasz do dnia 1"
 const BROKEN := "Seria przerwana, zaczynasz od dnia 1"
 const OVERFLOW := "Pełny magazyn lub zbrojownia: nadmiar przepadnie"
 const SPINNING := "Koło się kręci..."
-const PRIZES := "Do wygrania"
 const DAY_PACK := "Paczka dnia"
 const WON := "Wygrana"
 const TODAY := "Dzisiejszy dar"
@@ -36,12 +35,11 @@ const LINE_H := PixelFont.LINE + 1
 ## Pasek dni: 7 kratek 30×12 co 4 px.
 const DAY_SIZE := Vector2(30, 12)
 const DAY_GAP := 4
-## Odstęp ikon nagród od koła, szerokość znaczka koloru pola i ikony z odstępem przed liczbą.
-const DETAIL_GAP := 8
+## Odstęp kolumn pól od koła, szerokość znaczka koloru pola, ikona z odstępem przed liczbą i odstęp po liczbie.
+const SIDE_GAP := 4
 const SWATCH_W := 3
 const ICON_STEP := PixelIcons.RES_SIZE + 2
-## Najwięcej wierszy ikon w jednej kolumnie (dalej druga kolumna).
-const DETAIL_ROWS := 6
+const ITEM_GAP := 3
 const MAIN_W := 56
 const BUTTON_GAP := 3
 ## Animacja: czas zakręcenia i pełne okrążenia przed polem z serwera.
@@ -166,35 +164,49 @@ static func spin_frame(elapsed_ms: int, target: int, count: int) -> int:
 	return (start + int(floor(steps * (1.0 - (1.0 - p) * (1.0 - p))))) % n
 
 
-## Dwie linie pod kołem: [tekst, kolor]. Pierwsza: raz przerwana seria, inaczej ostrzeżenie o serii. Druga: błąd,
-## pełny magazyn przed odbiorem, czekające przyspieszenie albo czas do następnego daru.
+## Linie informacji pod kołem: [tekst, kolor]. Pierwsza: raz przerwana seria, inaczej ostrzeżenie o serii; przy
+## wyniku na kole (`result_line`) jej miejsce zajmuje wiersz wyniku. Druga: błąd, kręcenie, pełny magazyn przed
+## odbiorem, czekające przyspieszenie albo czas do następnego daru.
 static func info_lines(s: LoginRewardNet.Status, spinning_now: bool, will_overflow: bool, err: String,
-		ticks: int) -> Array:
+		ticks: int, result_line: bool) -> Array:
 	var out: Array = []
 	if s == null:
 		return out
-	out.append([Lang.t(BROKEN), Palette.ACCENT] if s.broken else [Lang.t(WARNING), Palette.WOOD[3]])
+	if not result_line:
+		out.append([Lang.t(BROKEN), Palette.ACCENT] if s.broken else [Lang.t(WARNING), Palette.WOOD[3]])
 	if not err.is_empty():
 		out.append([err, Palette.ACCENT])
+	elif spinning_now:
+		out.append([Lang.t(SPINNING), Palette.THATCH[2]])
 	elif s.can_claim() and will_overflow:
 		out.append([Lang.t(OVERFLOW), Palette.THATCH[2]])
-	elif s.build_pending > 0 and not spinning_now:
+	elif s.build_pending > 0:
 		out.append([Lang.t(PENDING) % s.build_pending, Palette.WOOD[3]])
-	elif not s.can_claim() and s.next_ms(ticks) >= 0 and not spinning_now:
+	elif not s.can_claim() and s.next_ms(ticks) >= 0:
 		out.append([Lang.t(NEXT) % Hud.format_time(s.next_ms(ticks)), Palette.WOOD[3]])
 	return out
 
 
-## Nagłówek ikon obok koła: kręcenie, wygrana (z nazwą paczki, gdy jest), dzisiejszy dar, paczka dnia albo pola
-## do wygrania.
-static func detail_title(s: LoginRewardNet.Status, spinning_now: bool, fresh: bool) -> String:
-	if spinning_now:
-		return Lang.t(SPINNING)
+## Napis przed ikonami wyniku: wygrana albo dzisiejszy dar (z nazwą paczki, gdy jest), przed odbiorem paczka dnia.
+static func result_title(s: LoginRewardNet.Status, fresh: bool) -> String:
 	if s.result != null:
 		var title := Lang.t(WON if fresh else TODAY)
 		var name := s.fields[s.result.slot].name
 		return title if name.is_empty() else "%s: %s" % [title, name]
-	return Lang.t(PRIZES) if s.is_wheel() else Lang.t(DAY_PACK)
+	return Lang.t(DAY_PACK)
+
+
+## Szerokość ikony z liczbą w wierszu.
+static func item_width(item: LoginRewardNet.Item) -> int:
+	return ICON_STEP + PixelFont.text_width(item.text)
+
+
+## Szerokość wiersza: napis (pusty: bez) i ikony z liczbami z odstępami.
+static func line_width(title: String, items: Array[LoginRewardNet.Item]) -> int:
+	var w := 0 if title.is_empty() else PixelFont.text_width(title) + ITEM_GAP
+	for i in items.size():
+		w += item_width(items[i]) + (ITEM_GAP if i > 0 else 0)
+	return w
 
 
 # --- Układ (bez stanu, testy) ------------------------------------------------------------------
@@ -222,10 +234,10 @@ static func day_rect(view: Vector2, i: int) -> Rect2:
 	return Rect2(Vector2(x, first_line_y()), DAY_SIZE)
 
 
-## Koło (i skrzynka paczki dnia) pod paskiem dni, z miejscem na wskaźnik nad obręczą.
+## Koło (i skrzynka paczki dnia) na środku okna w poziomie, pod paskiem dni, z miejscem na wskaźnik nad obręczą.
 static func wheel_rect(view: Vector2) -> Rect2:
 	var top := day_rect(view, 0).end.y + 3 + FairWheel.POINTER_SIZE - FairWheel.POINTER_OVERLAP
-	return Rect2(content_left(view), top, FairWheel.SIZE, FairWheel.SIZE)
+	return Rect2(floorf((view.x - FairWheel.SIZE) / 2), top, FairWheel.SIZE, FairWheel.SIZE)
 
 
 ## Wskaźnik na środku nad kołem.
@@ -250,20 +262,28 @@ static func crate_rect(view: Vector2) -> Rect2:
 	return Rect2(at, FairWheel.CRATE_SIZE)
 
 
-## Miejsce na ikony nagród na prawo od koła: od wskaźnika do linii informacji.
-static func detail_rect(view: Vector2) -> Rect2:
+## Pola na stronach koła: prawa kolumna ma pierwsze pola (prawa połowa koła od góry), lewa resztę.
+static func side_counts(count: int) -> Vector2i:
+	var right := (count + 1) / 2
+	return Vector2i(right, count - right)
+
+
+## Wiersz pola `i` z `count`: prawa kolumna od góry w kolejności pól, lewa od góry od ostatniego pola (jak na kole,
+## zgodnie z ruchem wskazówek), obie wyśrodkowane w pionie na kole.
+static func prize_row(view: Vector2, i: int, count: int) -> Rect2:
 	var wr := wheel_rect(view)
-	var left := wr.end.x + DETAIL_GAP
-	var top := pointer_pos(view).y
-	return Rect2(left, top, content_left(view) + text_width() - left, info_y(view) - 1 - top)
+	var sides := side_counts(count)
+	var top := wr.position.y + floorf((FairWheel.SIZE - sides.x * LINE_H) / 2.0)
+	var left := content_left(view)
+	if i < sides.x:
+		var x := wr.end.x + SIDE_GAP
+		return Rect2(x, top + i * LINE_H, left + text_width() - x, LINE_H)
+	return Rect2(left, top + (count - 1 - i) * LINE_H, wr.position.x - SIDE_GAP - left, LINE_H)
 
 
-## Wiersz `i` z `total` ikon nagród (pod nagłówkiem): do DETAIL_ROWS na całą szerokość, przy większej liczbie
-## w dwóch kolumnach po DETAIL_ROWS.
-static func detail_row(view: Vector2, i: int, total: int) -> Rect2:
-	var d := detail_rect(view)
-	var w := d.size.x if total <= DETAIL_ROWS else floorf(d.size.x / 2)
-	return Rect2(d.position.x + (i / DETAIL_ROWS) * w, d.position.y + (1 + i % DETAIL_ROWS) * LINE_H, w, LINE_H)
+## Wiersz wyniku pod skrzynką paczki dnia: napis, a pod nim ikony z liczbami.
+static func crate_lines_y(view: Vector2) -> float:
+	return crate_rect(view).end.y + 1
 
 
 ## Pierwsza z dwóch linii informacji, nad dolną krawędzią panelu.
@@ -388,9 +408,11 @@ func _draw() -> void:
 			_draw_wheel(view, ticks)
 		else:
 			_draw_crate(view)
-		_draw_detail(view, ticks)
+		var line_on_wheel := _draw_prizes(view, ticks)
 		var y := info_y(view)
-		for line: Array in info_lines(status, spinning(ticks), overflow, error, ticks):
+		if line_on_wheel:
+			y += LINE_H
+		for line: Array in info_lines(status, spinning(ticks), overflow, error, ticks, line_on_wheel):
 			PixelFont.draw_text(self, Vector2(content_left(view), y), PixelFont._fit(line[0] as String, text_width()),
 					line[1] as Color)
 			y += LINE_H
@@ -424,61 +446,65 @@ func _draw_wheel(view: Vector2, ticks: int) -> void:
 	draw_texture(_pointer, pointer_pos(view))
 
 
-## Paczka dnia: drewniana skrzynka z ikonami nagród na wieku.
+## Paczka dnia: drewniana skrzynka na środku (nagrody w wierszu pod nią).
 func _draw_crate(view: Vector2) -> void:
 	if _crate == null:
 		_crate = ImageTexture.create_from_image(FairWheel.crate_image())
-	var r := crate_rect(view)
-	draw_texture(_crate, r.position)
-	var items := LoginRewardNet.field_items(status.fields[0])
-	var n := mini(items.size(), 3)
-	var x := r.position.x + floorf((r.size.x - n * ICON_STEP + 2) / 2.0)
-	var y := r.position.y + floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)
-	for i in n:
-		draw_rect(Rect2(x + i * ICON_STEP - 1, y - 1, PixelIcons.RES_SIZE + 2, PixelIcons.RES_SIZE + 2),
-				Color(Palette.SHADOW, PixelUi.DIM_TINT))
-		FairWheel.draw_icon(self, Vector2(x + i * ICON_STEP, y), items[i].icon, items[i].sub)
+	draw_texture(_crate, crate_rect(view).position)
 
 
-## Ikony z ilościami obok koła: nagłówek, a pod nim pola do wygrania (z kolorem pola), pole pod wskaźnikiem
-## w trakcie kręcenia, wygrana albo paczka dnia.
-func _draw_detail(view: Vector2, ticks: int) -> void:
-	var d := detail_rect(view)
+## Nagrody: na kole pola w kolumnach po bokach (ze znaczkiem koloru pola), a wynik w wierszu wyśrodkowanym nad
+## przyciskami (w trakcie kręcenia pole pod wskaźnikiem); przy paczce dnia napis i ikony pod skrzynką. True, gdy
+## wiersz wyniku zajął pierwszą linię informacji.
+func _draw_prizes(view: Vector2, ticks: int) -> bool:
 	var spin := spinning(ticks)
-	PixelFont.draw_text(self, d.position, PixelFont._fit(detail_title(status, spin, result != null), int(d.size.x)),
-			Palette.THATCH[2] if status.result != null or spin else Palette.INK)
-	if status.result != null and not spin:
-		_draw_items(view, LoginRewardNet.result_items(status.result))
-	elif spin:
-		_draw_items(view, LoginRewardNet.field_items(status.fields[pointer_slot(ticks)]))
-	elif not status.is_wheel():
-		_draw_items(view, LoginRewardNet.field_items(status.fields[0]))
-	else:
-		for i in status.fields.size():
-			var r := detail_row(view, i, status.fields.size())
-			var count := status.fields.size()
-			draw_rect(Rect2(r.position.x, r.position.y + 1, SWATCH_W, PixelIcons.RES_SIZE), Palette.WOOD[0])
-			draw_rect(Rect2(r.position.x, r.position.y + 2, SWATCH_W - 1, PixelIcons.RES_SIZE - 2),
-					FairWheel.paint(i, count))
-			_draw_inline(LoginRewardNet.field_items(status.fields[i]),
-					Vector2(r.position.x + SWATCH_W + 2, r.position.y), r.end.x)
+	var box := box_rect(view)
+	if not status.is_wheel():
+		var y := crate_lines_y(view)
+		PixelFont.draw_centered(self, Rect2(box.position.x, y, box.size.x, PixelFont.LINE),
+				PixelFont._fit(result_title(status, result != null), text_width()), Palette.THATCH[2])
+		var items := LoginRewardNet.result_items(status.result) if status.result != null \
+				else LoginRewardNet.field_items(status.fields[0])
+		_draw_centered("", items, y + LINE_H, box, Palette.INK)
+		return false
+	var count := status.fields.size()
+	for i in count:
+		var r := prize_row(view, i, count)
+		draw_rect(Rect2(r.position.x, r.position.y + 1, SWATCH_W, PixelIcons.RES_SIZE), Palette.WOOD[0])
+		draw_rect(Rect2(r.position.x, r.position.y + 2, SWATCH_W - 1, PixelIcons.RES_SIZE - 2), FairWheel.paint(i, count))
+		_draw_inline(LoginRewardNet.field_items(status.fields[i]), Vector2(r.position.x + SWATCH_W + 2, r.position.y),
+				r.end.x)
+	if spin:
+		_draw_centered("", LoginRewardNet.field_items(status.fields[pointer_slot(ticks)]), info_y(view), box,
+				Palette.INK)
+		return true
+	if status.result != null:
+		_draw_centered(result_title(status, result != null), LoginRewardNet.result_items(status.result), info_y(view),
+				box, Palette.INK)
+		return true
+	return false
 
 
-## Ikony z liczbami jedna pod drugą (do dwóch kolumn).
-func _draw_items(view: Vector2, items: Array[LoginRewardNet.Item]) -> void:
-	for i in mini(items.size(), 2 * DETAIL_ROWS):
-		var r := detail_row(view, i, items.size())
-		FairWheel.draw_icon(self, r.position + Vector2(0, 1), items[i].icon, items[i].sub)
-		PixelFont.draw_text(self, r.position + Vector2(ICON_STEP, 0),
-				PixelFont._fit(items[i].text, int(r.size.x) - ICON_STEP), Palette.INK)
+## Wiersz wyśrodkowany w panelu `box` na wysokości `y`: napis `title` (kolor THATCH[2]) i ikony z liczbami
+## w kolorze `col`. Za długi napis odpada, ikony zostają.
+func _draw_centered(title: String, items: Array[LoginRewardNet.Item], y: float, box: Rect2, col: Color) -> void:
+	var head := title if line_width(title, items) <= text_width() else ""
+	var x := box.position.x + floorf((box.size.x - line_width(head, items)) / 2.0)
+	if not head.is_empty():
+		PixelFont.draw_text(self, Vector2(x, y), head, Palette.THATCH[2])
+		x += PixelFont.text_width(head) + ITEM_GAP
+	for item in items:
+		FairWheel.draw_icon(self, Vector2(x, y + 1), item.icon, item.sub)
+		PixelFont.draw_text(self, Vector2(x + ICON_STEP, y), item.text, col)
+		x += item_width(item) + ITEM_GAP
 
 
 ## Ikony z liczbami w jednym wierszu (pole koła), do prawej granicy `right`.
 func _draw_inline(items: Array[LoginRewardNet.Item], at: Vector2, right: float) -> void:
 	var x := at.x
 	for item in items:
-		var w := ICON_STEP + PixelFont.text_width(item.text) + 3
-		if x + w > right + 2:
+		var w := item_width(item) + ITEM_GAP
+		if x + w > right + ITEM_GAP:
 			return
 		FairWheel.draw_icon(self, Vector2(x, at.y + 1), item.icon, item.sub)
 		PixelFont.draw_text(self, Vector2(x + ICON_STEP, at.y), item.text, Palette.WOOD[3])
