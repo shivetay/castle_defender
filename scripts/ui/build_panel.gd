@@ -91,6 +91,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.STAKES: "Rani konnicę wroga i spowalnia ją 2×; do II.5",
 	BuildingTypes.Kind.PLATFORM: "Na wale: 2 łuczników z premią zasięgu",
 	BuildingTypes.Kind.MOUND: "Stołp przy nim strzela dalej, strzelcy +1",
+	BuildingTypes.Kind.SEAL_HOUSE: "Sprawdza szczelność umocnień i wskazuje luki do domknięcia",
 	BuildingTypes.Kind.WELL: "Woda do gaszenia pożarów (zadanie obrony)",
 	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne (wykrywanie zwiadu wkrótce)",
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3)",
@@ -371,7 +372,7 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, show
 # --- Teksty ------------------------------------------------------------------------------------
 
 ## Co budynek daje, z danych gry: produkcja surowca, towary wytwórcy z jednostkami, do których idą
-## (do epoki `current_age`, #503), szkolone jednostki i opis z DESCRIPTIONS. `level`: poziom startowy
+## (do epoki `current_age`, #503; półprodukt bez jednostek: wytwórcy, którzy go biorą), szkolone jednostki i opis z DESCRIPTIONS. `level`: poziom startowy
 ## z wybranej epoki (#664); produkcja, pojemność i zużycie liczą się od niego (#841). 0: start rodzaju.
 static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
@@ -404,6 +405,14 @@ static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 				fed.append(Lang.short(UnitTypes.SHORT_NAMES[u]))
 		if not fed.is_empty():
 			parts.append(Lang.t("Do:") + " " + ", ".join(fed))
+		else:
+			# półprodukt (skóra, len): bez jednostek karta mówi, którzy wytwórcy go biorą
+			var makers: PackedStringArray = []
+			for row: Array in InfoPopup.consumer_rows(kind, current_age):
+				if int(row[0]) == InfoPopup.Item.BUILDING:
+					makers.append(BuildingTypes.name_of(int(row[1])))
+			if not makers.is_empty():
+				parts.append(Lang.t("Dla:") + " " + ", ".join(makers))
 		var usage := input_usage(kind, lv)
 		if not usage.is_empty():
 			parts.append(Lang.t("Zużywa:") + " " + usage)

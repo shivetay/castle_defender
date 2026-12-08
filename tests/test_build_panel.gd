@@ -73,6 +73,13 @@ func test_details_show_cost_requirement_and_effect() -> bool:
 	assert_true(BuildPanel.describe(K.LUMBER_HUT).contains("Dr/h"), "chata rębacza daje drewno")
 	assert_true(BuildPanel.describe(K.BARRACKS).contains("Szkoli:"), "Kwatery szkolą")
 	assert_true(BuildPanel.describe(K.BOWYER).contains("poz. 3"), "łuk refleksyjny od poziomu 3")
+	var tannery := BuildPanel.describe(K.TANNERY)
+	assert_true(tannery.contains("Dla:") and tannery.contains(BuildingTypes.name_of(K.LEATHERWORKER)), "Garbarz: skóra dla Skórnika")
+	assert_true(BuildPanel.describe(K.FLAX_FIELD).contains(BuildingTypes.name_of(K.BOWSTRING)), "Pole lnu: len dla cięciw")
+	assert_true(not BuildPanel.describe(K.BOWYER).contains("Dla:"), "z jednostkami bez linii wytwórców")
+	for kind in BuildingTypes.BUILD_BAR:
+		assert_true(not BuildPanel.describe(kind, Ages.COUNT - 1).is_empty(),
+				"opis na karcie: %s" % BuildingTypes.name_of(kind))
 	e.amounts[EconomyConfig.Res.WOOD] = 0
 	var poor := BuildPanel.detail_lines(K.TOWER, r, e, 296)
 	var wood := "%d Dr" % BuildConfig.cost(K.TOWER, 1)[EconomyConfig.Res.WOOD]
