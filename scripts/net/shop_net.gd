@@ -11,8 +11,15 @@ extends RefCounted
 ## raz, a generała dopisuje gra po odpowiedzi serwera (złoto i generał wchodzą do zapisu zamku).
 ## Czas odnowienia liczy serwer: odliczanie bierze różnicę `next_available_at - server_now` z tej samej odpowiedzi,
 ## więc zegar telefonu nic nie zmienia. Nagrodę dopisuje serwer do zamku (`castle_loot_pending` → `loot_applied`).
+## Wóz kupca (#268, ADR 0120) ma osobny katalog (`public.merchant_catalog`, tylko w czasie wizyty) i ten sam odbiór:
+## każda oferta raz na wizytę (`bought`), z opcjonalną ceną w złocie z gry przy każdym rodzaju.
 
 const CATALOG_PATH := "/rest/v1/rpc/shop_catalog"
+const MERCHANT_PATH := "/rest/v1/rpc/merchant_catalog"
+## Flaga wizyty wozu kupca (ADR 0021, 0120): włączona i z oboma końcami okna.
+const MERCHANT_FLAG := "offer.merchant_wagon"
+## Wizyta najdłużej 30 dni (jak odnowienie): dalszy koniec z serwera jest przycinany.
+const MAX_VISIT_MS := 43200 * 60 * 1000
 const CLAIM_PATH := "/functions/v1/shop_claim"
 ## Granice z migracji `*_shop.sql`: MAX_OFFERS = 3 na grupę, nazwa do 24 znaków. Ilość do AMOUNT_MAX, bo tyle
 ## mieści kolumna `integer` w bazie (bez górnej granicy w CHECK od #33).
@@ -32,6 +39,7 @@ const BUNDLE_NAME := "Wóz z zapasami"
 const BUILD_NAME := "Skrócenie budowy"
 const BUILD_PERCENT_NAME := "Przyspieszenie budowy"
 const BOOST_NAME := "Podwójne zbiory"
+const MERCHANT_NAME := "Wóz kupca"
 const NO_BUILD_TEXT := "Nic się nie buduje"
 ## Odnowienie najdłużej 30 dni (COOLDOWN_MAX = 43200 minut).
 const MAX_WAIT_MS := 43200 * 60 * 1000
@@ -49,6 +57,7 @@ const ERROR_TEXT := {
 	"already_owned": "Ten generał już służy",
 	"roster_full": "Masz już 3 generałów",
 	"no_gold": "Brakuje złota",
+	"bought": "Już kupione u tego kupca",
 	"update_required": "Zaktualizuj grę",
 	"network": NO_CONNECTION,
 }
@@ -78,7 +87,10 @@ class Offer:
 	var boost_minutes := 0
 	## Generał ze sklepu (tylko Kind.GENERAL): rodzaj (Generals.Kind, SHOP) i cena w złocie z gry.
 	var general := -1
+	## Cena w złocie z gry: generał ze sklepu zawsze, oferta wozu kupca (#268) opcjonalnie; 0: bez ceny.
 	var price_gold := 0
+	## Oferta wozu kupca (#268) kupiona już w tej wizycie.
+	var bought := false
 	## Oferta za reklamę (#33): limit doby i licznik dzisiejszych odbiorów zamiast odnowienia.
 	var ad := false
 	var daily_limit := 0
@@ -96,6 +108,13 @@ class Group:
 	## Ikona grupy z panelu admina (indeks PixelIcons.SHOP_ICONS, #673); -1: bez ikony.
 	var icon := -1
 	var offers: Array[Offer] = []
+
+
+## Wizyta wozu kupca (#268): oferty grupy wozu i chwila odjazdu (ms na zegarze `now_ms` z parse_merchant).
+class Visit:
+	extends RefCounted
+	var group: Group
+	var leaves_at_ms := 0
 
 
 static func claim_request(offer_id: int) -> Dictionary:
@@ -150,7 +169,50 @@ static func offer_from(r: Dictionary, now_ms: int) -> Offer:
 	var wait := wait_ms(r.get("next_available_at"), r.get("server_now"))
 	o.ready_at_ms = now_ms + wait if wait > 0 else 0
 	o.icon = icon_from(r.get("icon"))
+	if o.kind != Kind.GENERAL:
+		o.price_gold = maxi(0, _int(r.get("price_gold"), 0))
+	o.bought = r.get("bought") == true
 	return o
+
+
+## Wizyta z odpowiedzi `merchant_catalog` albo null, gdy wozu nie ma (pusta odpowiedź, zły koniec wizyty, brak ofert).
+## Jedna grupa wozu, najwyżej MAX_OFFERS ofert w kolejności serwera; odjazd z różnicy `visit_ends_at - server_now`.
+static func parse_merchant(rows: Variant, now_ms: int) -> Visit:
+	if not rows is Array:
+		return null
+	var v := Visit.new()
+	for raw: Variant in rows as Array:
+		if not raw is Dictionary:
+			continue
+		var r := raw as Dictionary
+		var offer := offer_from(r, now_ms)
+		if offer == null or _int(r.get("group_id"), -1) <= 0:
+			continue
+		if v.group == null:
+			var left := visit_left_ms(r.get("visit_ends_at"), r.get("server_now"))
+			if left <= 0:
+				return null
+			v.leaves_at_ms = now_ms + left
+			v.group = Group.new()
+			v.group.id = _int(r.get("group_id"), -1)
+			v.group.name = local_name(r, "group_name")
+			if v.group.name.is_empty():
+				v.group.name = Lang.t(MERCHANT_NAME)
+			v.group.icon = icon_from(r.get("group_icon"))
+		if v.group.offers.size() < MAX_OFFERS:
+			v.group.offers.append(offer)
+	return v if v.group != null else null
+
+
+## Czas do odjazdu wozu (ms) z dwóch czasów serwera, najwyżej MAX_VISIT_MS; 0, gdy wizyta minęła albo czasy są złe.
+static func visit_left_ms(ends_at: Variant, server_now: Variant) -> int:
+	if not ends_at is String or not server_now is String:
+		return 0
+	var a := iso_ms(ends_at as String)
+	var b := iso_ms(server_now as String)
+	if a < 0 or b < 0:
+		return 0
+	return clampi(a - b, 0, MAX_VISIT_MS)
 
 
 ## Indeks ikony sklepu z klucza w katalogu (`icon`, `group_icon`); -1, gdy pole jest puste, nie jest tekstem
@@ -343,7 +405,7 @@ static func iso_ms(text: String) -> int:
 
 
 ## Odpowiedź `shop_claim`: {offer_id, kind, resource, amount, bundle, build_minutes, general, price_gold, wait_ms}
-## albo pusty słownik, gdy zła.
+## albo pusty słownik, gdy zła. `price_gold` 0: bez ceny (cena oferty wozu kupca #268 jest opcjonalna).
 static func parse_claim(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
@@ -352,6 +414,8 @@ static func parse_claim(data: Variant) -> Dictionary:
 	var o := Offer.new()
 	if id <= 0 or not _reward_into(o, d):
 		return {}
+	if o.kind != Kind.GENERAL:
+		o.price_gold = maxi(0, _int(d.get("price_gold"), 0))
 	return {"offer_id": id, "kind": o.kind, "resource": o.resource, "amount": o.amount, "bundle": o.bundle,
 			"build_minutes": o.build_minutes, "general": o.general, "price_gold": o.price_gold,
 			"wait_ms": wait_ms(d.get("next_available_at"), d.get("claimed_at"))}

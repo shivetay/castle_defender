@@ -30,6 +30,11 @@ const NIGHT_START := 1290
 const NIGHT_END := 300
 ## Kolory ubrań mieszkańców (z palety epoki I).
 const TUNICS: Array[Color] = [Palette.WOOD[2], Palette.THATCH[0], Palette.WATER[1], Palette.EARTH[3]]
+## Wóz kupca (#268): WAGON_SIZE px z kołami, kupiec stoi MERCHANT_GAP px na lewo od wozu. Cel dotyku obejmuje
+## wóz i kupca z zapasem, co najmniej 12×12 px (CLAUDE.md).
+const WAGON_SIZE := Vector2i(14, 9)
+const MERCHANT_GAP := 4
+const WAGON_HIT_PAD := 2
 
 var grid: BuildGrid
 var textures: BuildingTextures
@@ -39,6 +44,8 @@ var life := true
 var states: Dictionary = {}
 ## Herold przy Tablicy (#707, ADR 0085): main włącza go, gdy jest wieść nowsza od obejrzanej (NewsBoard.has_news).
 var herald := false
+## Wóz kupca przy Targu (#268, ADR 0120): main stawia go na czas wizyty (SupabaseClient.is_merchant_here).
+var wagon := false
 ## Pochodnie nocą (#850): main gasi je na mapie celu ataku (plan, powtórka), bo tam nie ma pory dnia.
 var torches_shown := true
 
@@ -120,6 +127,8 @@ func _draw() -> void:
 		_draw_patrols()
 		if herald:
 			_draw_herald()
+		if wagon:
+			_draw_wagon()
 	_draw_flags()
 	_draw_smoke()
 
@@ -445,6 +454,58 @@ func _draw_herald() -> void:
 	var sy := at.y + (0 if up else 1)
 	draw_rect(Rect2(at.x + 3, sy, 2, 3 if up else 2), Palette.PLASTER[1])
 	draw_rect(Rect2(at.x + 3, sy, 2, 1), Palette.PLASTER[0])
+
+
+## Miejsce wozu kupca w pikselach mapy (lewy górny róg budy): w prawym dolnym rogu Targu, kołami na jego dolnej
+## krawędzi, albo (-1, -1) bez Targu.
+static func wagon_spot(g: BuildGrid) -> Vector2i:
+	var id := g.market_id()
+	if id == 0:
+		return Vector2i(-1, -1)
+	var r := g.buildings[id]
+	return Vector2i(r.end.x * TerrainMap.CELL - WAGON_SIZE.x - 1, r.end.y * TerrainMap.CELL - WAGON_SIZE.y)
+
+
+## Cel dotyku wozu z kupcem w pikselach mapy; pusty bez Targu.
+static func wagon_rect(g: BuildGrid) -> Rect2:
+	var at := wagon_spot(g)
+	if at.x < 0:
+		return Rect2()
+	var r := Rect2(Vector2(at.x - MERCHANT_GAP, at.y), Vector2(WAGON_SIZE.x + MERCHANT_GAP, WAGON_SIZE.y))
+	return r.grow(WAGON_HIT_PAD)
+
+
+## Wóz kupca (#268): buda z płótna z czerwonym pasem, skrzynia z desek, dwa koła i dyszel, a obok kupiec w żółtym
+## kaftanie, który co pół sekundy macha ręką (dwie klatki). Wóz stoi, więc koła się nie kręcą.
+func _draw_wagon() -> void:
+	var at := wagon_spot(grid)
+	if at.x < 0:
+		return
+	draw_rect(Rect2(at.x + 1, at.y + 8, 12, 1), Color(Palette.SHADOW, 0.35))
+	# buda: łuk płótna, jaśniejszy wierzch, czerwony pas kupca
+	draw_rect(Rect2(at.x + 3, at.y, 7, 1), Palette.PLASTER[0])
+	draw_rect(Rect2(at.x + 2, at.y + 1, 9, 3), Palette.PLASTER[1])
+	draw_rect(Rect2(at.x + 3, at.y + 1, 7, 1), Palette.PLASTER[0])
+	draw_rect(Rect2(at.x + 6, at.y, 1, 4), Palette.ACCENT)
+	# skrzynia z desek i dyszel
+	draw_rect(Rect2(at.x + 1, at.y + 4, 11, 3), Palette.WOOD[2])
+	draw_rect(Rect2(at.x + 1, at.y + 4, 11, 1), Palette.WOOD[3])
+	draw_rect(Rect2(at.x + 1, at.y + 6, 11, 1), Palette.WOOD[1])
+	draw_rect(Rect2(at.x + 12, at.y + 6, 2, 1), Palette.WOOD[1])
+	# koła z piastą
+	for wx: int in [2, 8]:
+		draw_rect(Rect2(at.x + wx, at.y + 6, 3, 2), Palette.WOOD[0])
+		draw_rect(Rect2(at.x + wx + 1, at.y + 6, 1, 1), Palette.THATCH[0])
+	# kupiec
+	var m := Vector2i(at.x - MERCHANT_GAP, at.y + 4)
+	draw_rect(Rect2(m.x, m.y + 4, 3, 1), Color(Palette.SHADOW, 0.35))
+	draw_rect(Rect2(m.x, m.y + 1, 2, 2), Palette.THATCH[2])  # kaftan
+	draw_rect(Rect2(m.x, m.y, 2, 1), Palette.SKIN)  # głowa
+	draw_rect(Rect2(m.x, m.y - 1, 2, 1), Palette.ACCENT)  # czapka
+	draw_rect(Rect2(m.x, m.y + 3, 1, 1), Palette.WOOD[0])
+	draw_rect(Rect2(m.x + 1, m.y + 3, 1, 1), Palette.WOOD[0])
+	var wave := (_tick / 4) % 2 == 0
+	draw_rect(Rect2(m.x + 2, m.y - 1 if wave else m.y + 1, 1, 2), Palette.SKIN)  # ręka: macha albo opuszczona
 
 
 func _draw_person(at: Vector2i, right: bool, tunic: Color) -> void:

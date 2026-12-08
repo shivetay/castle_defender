@@ -15,6 +15,8 @@ const ENGINEERING_NAME := "inżynieria"
 const NONE := "brak"
 ## Grupa budynków, które zamek ma od startu (bez kategorii w panelu Buduj).
 const STARTING_GROUP := "budynek startowy zamku"
+## Wóz kupca (#268, ADR 0120): reguła spoza danych gry w haśle Targu.
+const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie."
 
 
 ## Hasło: tytuł, epoka (0 = I; -1: bez epoki), ikona na liście i akapity treści (panel łamie je na szerokość).
@@ -228,6 +230,8 @@ static func building_body(kind: int) -> PackedStringArray:
 	out.append("%s, %s." % [Ages.age_name(BuildPanel.age_of(kind)), group])
 	if BuildPanel.DESCRIPTIONS.has(kind):
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
+	if kind == BuildingTypes.Kind.MARKET:
+		out.append(Lang.t(MERCHANT_TEXT))
 	var tech: String = BuildConfig.REQUIRED_TECH.get(kind, "")
 	if not tech.is_empty():
 		out.append(Lang.t("Wymaga badania: %s.") % TechTree.tech_name(tech))
