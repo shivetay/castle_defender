@@ -20,6 +20,11 @@ static func paint(hud: Hud) -> void:
 	if hud.shows_tax():
 		PixelIcons.draw_chest(hud, Hud.tax_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty())),
 				pressed == Hud.Target.TAX)
+	if hud.shows_gift():
+		var gift := Hud.gift_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty()), hud.shows_tax())
+		PixelIcons.draw_gift(hud, gift, pressed == Hud.Target.GIFT)
+		if hud.gift == 2:
+			PixelUi.alert_dot(hud, gift)
 	if hud.overlay:
 		pass
 	elif hud.is_card_open() and not hud.battle:

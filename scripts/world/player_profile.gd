@@ -265,6 +265,17 @@ static func write_shop_pins(path: String, pins: Array[int]) -> Error:
 	return _write(path, {"shop_pins": pins.slice(0, ShopPanel.MAX_PINS)})
 
 
+## Doba serwera (Europe/Warsaw, „RRRR-MM-DD”), w której okno Daru władcy (#49) otworzyło się samo: drugi raz tej doby
+## już nie. Pole konta, nie telefonu (znika z resetem konta). Bez pola: okno jeszcze się nie otwierało.
+static func read_gift_day(path: String) -> String:
+	var v: Variant = read(path).get("gift_day", "")
+	return v as String if v is String else ""
+
+
+static func write_gift_day(path: String, day_key: String) -> Error:
+	return _write(path, {"gift_day": day_key})
+
+
 ## Pola profilu, które należą do telefonu, a nie do konta: zostają po utracie konta (#501).
 const DEVICE_KEYS: Array[String] = ["push_consent", "push_declined_s", "push_attacks", "push_build", "sound",
 		"error_reports", "shop_pins", "language"]

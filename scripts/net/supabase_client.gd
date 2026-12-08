@@ -124,6 +124,12 @@ signal mail_claimed(claim: Dictionary, error: String)
 signal tax_loaded(status: TaxNet.Status, ok: bool)
 ## Odbiór skrzyni Poborcy (#372): TaxNet.parse_claim albo kod błędu (`error`, pusty przy sukcesie).
 signal tax_claimed(claim: Dictionary, error: String)
+## Dar władcy (#49, ADR 0119): stan z serwera albo `ok` = false (brak sieci, błąd, dar niedostępny).
+signal login_reward_loaded(status: LoginRewardNet.Status, ok: bool)
+## Odbiór Daru władcy: wynik albo kod błędu (`error`, pusty przy sukcesie).
+signal login_reward_claimed(result: LoginRewardNet.Result, error: String)
+## Czekające przyspieszenie Daru zastosowane do budowy w toku: minuty albo kod błędu.
+signal login_reward_built(minutes: int, error: String)
 ## Konta nie ma już na serwerze (#501, ADR 0034): sesja i stan synchronizacji są skasowane, a stary zamek
 ## nie idzie już na serwer. Gra kasuje zapis i profil i zaczyna od zera na nowym koncie gościa.
 signal account_lost
@@ -252,6 +258,11 @@ var _tax: HTTPRequest
 var _tax_call: int = TaxCall.NONE
 ## Najwcześniejsze następne pobranie stanu skrzyni (Time.get_ticks_msec): po połączeniu od razu, potem co REFRESH_S.
 var _tax_next_ticks := 0
+## Dar władcy (#49) idzie osobnym połączeniem, naraz jedno żądanie (LoginRewardNet.Action).
+var _gift: HTTPRequest
+var _gift_call: int = LoginRewardNet.Action.NONE
+## Najwcześniejsze następne pobranie stanu daru: po połączeniu od razu, potem co LoginRewardNet.REFRESH_S.
+var _gift_next_ticks := 0
 ## Reset zamku (#560) idzie osobnym połączeniem, naraz jedno żądanie. Na jego czas synchronizacja zamku stoi.
 var _reset: HTTPRequest
 var _reset_pending := false
@@ -352,6 +363,8 @@ var sent_requests: Array[Dictionary] = []
 var mail_requests: Array[Dictionary] = []
 ## Testy: żądania skrzyni Poborcy (#372) poza `sent_requests`, bo stan pobiera się sam po połączeniu.
 var tax_requests: Array[Dictionary] = []
+## Testy: żądania Daru władcy (#49) poza `sent_requests` (action, body).
+var gift_requests: Array[Dictionary] = []
 ## Testy: pobrania flag (#280) poza `sent_requests`, żeby nie mieszały się z kolejnością synchronizacji.
 var flag_requests := 0
 ## Testy: pobrania wieści (#761) poza `sent_requests`.
@@ -449,6 +462,10 @@ func _ready() -> void:
 	_tax.timeout = TIMEOUT_S
 	add_child(_tax)
 	_tax.request_completed.connect(_on_tax_completed)
+	_gift = HTTPRequest.new()
+	_gift.timeout = TIMEOUT_S
+	add_child(_gift)
+	_gift.request_completed.connect(_on_gift_completed)
 	_reset = HTTPRequest.new()
 	_reset.timeout = TIMEOUT_S
 	add_child(_reset)
@@ -514,6 +531,8 @@ func _process(delta: float) -> void:
 			load_mail()
 	if state == State.ONLINE and _tax_call == TaxCall.NONE and ticks >= _tax_next_ticks:
 		load_tax()
+	if state == State.ONLINE and _gift_call == LoginRewardNet.Action.NONE and ticks >= _gift_next_ticks:
+		load_login_reward()
 	if _push_wait > 0.0:
 		_push_wait -= delta
 		if _push_wait <= 0.0:
@@ -1499,6 +1518,82 @@ func _tax_send(call: int, path: String) -> bool:
 func _on_tax_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_tax(_tax_call, result, code, body.get_string_from_utf8())
+
+
+## Stan Daru władcy (#49, akcja `status`); odpowiedź w `login_reward_loaded`. False: brak sieci albo inne żądanie
+## daru jeszcze trwa.
+func load_login_reward() -> bool:
+	var ok := _gift_send(LoginRewardNet.Action.STATUS)
+	if ok:
+		_gift_next_ticks = Time.get_ticks_msec() + RETRY_S[3] * 1000
+	return ok
+
+
+## Stan daru przy następnej klatce (powrót do aplikacji, nowa doba, zlecona budowa).
+func refresh_login_reward() -> void:
+	_gift_next_ticks = 0
+
+
+## Odbiór Daru władcy (losowanie na serwerze); odpowiedź w `login_reward_claimed`. False: brak sieci albo inne
+## żądanie daru jeszcze trwa.
+func claim_login_reward() -> bool:
+	return _gift_send(LoginRewardNet.Action.CLAIM)
+
+
+## Czekające przyspieszenie daru do budowy w toku; odpowiedź w `login_reward_built`.
+func apply_login_reward_build() -> bool:
+	return _gift_send(LoginRewardNet.Action.BUILD)
+
+
+## Obsługa odpowiedzi daru (bez sieci, wołana też z testów). Po odbiorze i przyspieszeniu stan pobiera się od nowa.
+func handle_login_reward(call: int, result: int, code: int, body: String) -> void:
+	_gift_call = LoginRewardNet.Action.NONE
+	match call:
+		LoginRewardNet.Action.STATUS:
+			var status: LoginRewardNet.Status = null
+			if outcome_of(result, code) == Outcome.OK:
+				status = LoginRewardNet.parse_status(SupabaseConfig.parse_json(body), Time.get_ticks_msec())
+			if status == null:
+				login_reward_loaded.emit(null, false)
+				return
+			_gift_next_ticks = Time.get_ticks_msec() + LoginRewardNet.REFRESH_S * 1000
+			login_reward_loaded.emit(status, true)
+		LoginRewardNet.Action.CLAIM:
+			var error := edge_error(result, code, body)
+			var won := LoginRewardNet.parse_claim(SupabaseConfig.parse_json(body)) if error.is_empty() else null
+			if error.is_empty() and won == null:
+				error = REJECTED_ERROR
+			_gift_next_ticks = 0
+			login_reward_claimed.emit(won, error)
+		LoginRewardNet.Action.BUILD:
+			var error := edge_error(result, code, body)
+			var minutes := LoginRewardNet.parse_build(SupabaseConfig.parse_json(body)) if error.is_empty() else -1
+			if error.is_empty() and minutes < 0:
+				error = REJECTED_ERROR
+			_gift_next_ticks = 0
+			login_reward_built.emit(maxi(minutes, 0), error)
+
+
+func _gift_send(action: int) -> bool:
+	if _gift_call != LoginRewardNet.Action.NONE or not is_online() or user_id().is_empty():
+		return false
+	_gift_call = action
+	var body := LoginRewardNet.request_body(action)
+	if fake_transport:
+		gift_requests.append({"action": action, "body": body})
+		return true
+	if _gift == null:
+		_gift_call = LoginRewardNet.Action.NONE
+		return false
+	var err := _gift.request(config.url + LoginRewardNet.PATH, rest_headers(), HTTPClient.METHOD_POST, body)
+	if err != OK:
+		handle_login_reward(action, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_gift_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_login_reward(_gift_call, result, code, body.get_string_from_utf8())
 
 
 ## Czy treść albo funkcja `key` ma być teraz widoczna (#280): flaga z serwera lub cache, inaczej stan domyślny

@@ -64,6 +64,8 @@ signal resource_pressed(res: int)
 signal portrait_pressed
 ## Dotknięto skrzyni Poborcy podatkowego (#372) obok portretu: odbiór złota.
 signal tax_pressed
+## Dotknięto Daru władcy przy portrecie (#49).
+signal gift_pressed
 ## Dotknięto „?” na karcie budynku wojskowego (#770): okienko z jednostkami budynku.
 signal help_pressed
 ## Statystyki z karty Dworu (#564): panel gospodarki, zbrojowni i wojska.
@@ -73,7 +75,7 @@ signal veterans_pressed
 
 enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
-enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, RESOURCE = 50, CARD = 100 }
+enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, GIFT = 25, RESOURCE = 50, CARD = 100 }
 
 const BAR_H := 12
 ## Bok skrzyni Poborcy obok portretu (#372): najmniejszy cel dotyku 12×12.
@@ -235,6 +237,8 @@ var defence_alert := false
 var mail_news := false
 ## Złoto w skrzyni Poborcy podatkowego według serwera (#372, ADR 0090); od 1 zł skrzynia stoi obok portretu.
 var tax_gold := 0
+## Dar władcy (#49, ADR 0119): 0 ukryty (offline, brak statusu), 1 widoczny, 2 dar czeka (czerwona kropka).
+var gift := 0
 ## Napis przycisku tempa, np. „Tempo ×2”.
 var speed_label := Lang.t("Tempo ×1")
 ## Generał strony gracza w bitwie (#597, Generals.Kind; -1: bez generała): portret pod Tempem, a Pomiń pod portretem.
@@ -902,6 +906,8 @@ func _target_at(p: Vector2) -> int:
 		return Target.PORTRAIT
 	if shows_tax() and tax_rect(portrait_rect(content_left, not goal_text.is_empty())).has_point(p):
 		return Target.TAX
+	if shows_gift() and gift_rect(portrait_rect(content_left, not goal_text.is_empty()), shows_tax()).has_point(p):
+		return Target.GIFT
 	if shows_preview():
 		# kolumna trybu budowy ma pierwszeństwo przed strzałką przesuniętą pod nią
 		var column := target_at(p, get_viewport_rect().size, content_left, content_right, building, false, battle, false,
@@ -973,6 +979,19 @@ static func tax_rect(portrait: Rect2) -> Rect2:
 ## Skrzynię widać razem z portretem, gdy czeka w niej co najmniej 1 zł.
 func shows_tax() -> bool:
 	return shows_portrait() and tax_gold > 0
+
+
+## Dar władcy (#49): cel 12×12 na prawo od portretu, za skrzynią Poborcy, gdy ta stoi.
+static func gift_rect(portrait: Rect2, tax_shown: bool) -> Rect2:
+	var r := tax_rect(portrait)
+	if tax_shown:
+		r.position.x += TAX_SIZE + 2
+	return r
+
+
+## Dar widać razem z portretem, gdy telefon zna status daru z serwera.
+func shows_gift() -> bool:
+	return shows_portrait() and gift > 0
 
 
 ## Portret generała pod Tempem (#597): w bitwie z generałem strony gracza.
@@ -1102,6 +1121,8 @@ func _activate(t: int) -> void:
 		portrait_pressed.emit()
 	elif t == Target.TAX:
 		tax_pressed.emit()
+	elif t == Target.GIFT:
+		gift_pressed.emit()
 
 
 # --- Rysowanie ---------------------------------------------------------------------------------

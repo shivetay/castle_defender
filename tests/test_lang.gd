@@ -132,7 +132,7 @@ func test_panel_texts_have_english() -> bool:
 	for list: Array[String] in [BuildQueue.MESSAGES, Research.MESSAGES, Recruitment.MESSAGES, Scouting.MESSAGES,
 			Generals.MESSAGES, RulerPerks.DESC]:
 		texts.append_array(list)
-	for d: Dictionary in [Rulers.INNATE, AdNet.ERROR_TEXT, MailNet.ERROR_TEXT, TaxNet.ERROR_TEXT, ShopNet.ERROR_TEXT,
+	for d: Dictionary in [Rulers.INNATE, AdNet.ERROR_TEXT, MailNet.ERROR_TEXT, TaxNet.ERROR_TEXT, LoginRewardNet.ERROR_TEXT, ShopNet.ERROR_TEXT,
 			RulerNet.ERRORS, GoogleAuth.MESSAGES, BugReport.MESSAGES, BugReport.CATEGORY_LABELS, PlayerProfile.NAME_ERRORS,
 			AttackPick.LIMIT_MESSAGES]:
 		for v: Variant in d.values():
@@ -164,6 +164,8 @@ func test_english_buttons_fit() -> bool:
 		[ResultPanel.BUTTON.x, [ResultPanel.CLOSE_LABEL, ResultPanel.DEFENSE_LABEL]],
 		[SiegePrompt.BUTTON.x, [SiegePrompt.START_LABEL, SiegePrompt.BACK_LABEL]],
 		[DefenseNotice.BUTTON.x, [DefenseNotice.HISTORY_LABEL]],
+		[LoginRewardPanel.MAIN_W, [LoginRewardPanel.SPIN_LABEL, LoginRewardPanel.TAKE_LABEL, LoginRewardPanel.TAKEN_LABEL]],
+		[Hud.BUTTON_SIZE.x, [LoginRewardPanel.CLOSE_LABEL]],
 		[SettingsPanel.CONFIRM_BUTTON.x, [SettingsPanel.LABELS[SettingsPanel.Target.CONFIRM_YES],
 				SettingsPanel.LABELS[SettingsPanel.Target.CONFIRM_NO], SettingsPanel.TUTORIAL_YES, SettingsPanel.ACCOUNT_SWITCH_YES]],
 	]
