@@ -2,8 +2,9 @@ class_name WikiText
 extends RefCounted
 ## Hasła Wiki (#803, ekran z Ustawień): wszystko liczone z danych gry, bez osobnego tekstu do pilnowania.
 ## Działy: jednostki, budynki, klasy i przewagi (z regułami: drzewce, bełty, dziedzictwo, Odwet), towary, generałowie. Wiki pokazuje wszystkie epoki; hasło ma epokę,
-## a panel przygasza te, do których gracz jeszcze nie doszedł. Hasła jednostek są bez liczb (decyzja właścicielki):
-## epoka, gdzie się szkoli, ciąg produkcyjny (towar → wytwórca → z czego), kogo bije i kto ją kontruje.
+## a panel przygasza te, do których gracz jeszcze nie doszedł. Hasło jednostki: epoka, gdzie się szkoli, ludzie w oddziale
+## i koszt miejsca (#919), ciąg produkcyjny (towar → wytwórca → z czego), kogo bije i kto ją kontruje. Liczby są tylko
+## w liniach oddziału i kosztu, reszta hasła jest bez liczb (decyzja właścicielki).
 
 enum Section { UNITS, BUILDINGS, CLASSES, GOODS, GENERALS }
 ## Ikona wiersza na liście: bez ikony, jednostka (PixelIcons.draw_unit_badge) albo towar (PixelIcons.draw_good).
@@ -103,6 +104,7 @@ static func unit_body(unit: int) -> PackedStringArray:
 	var next := UnitTypes.successor(unit)
 	if next >= 0:
 		out.append(Lang.t("Rozwija się w: %s.") % UnitTypes.unit_name(next))
+	out.append(squad_line(unit))
 	out.append_array(chain_lines(unit))
 	out.append_array(counter_lines(unit))
 	if UnitTypes.SCOUT_ONLY.has(unit):
@@ -112,26 +114,40 @@ static func unit_body(unit: int) -> PackedStringArray:
 	return out
 
 
-## Ciąg produkcyjny jednostki bez liczb: surowce, a potem każdy towar z wytwórcą i tym, z czego go robi.
-## Towary z kosztu w zamku epoki jednostki; jednostka, która w późniejszej epoce płaci innym towarem
-## (UnitTypes.AGE_GOODS_COST), ma dopisek.
+## Oddział jednostki (#919): do ilu miejsc, ilu ludzi na miejsce i ilu w pełnym oddziale (RecruitmentConfig.men);
+## machiny i wozy w sztukach.
+static func squad_line(unit: int) -> String:
+	if RecruitmentConfig.PIECE_UNITS.has(unit):
+		return Lang.t("Oddział: do %d sztuk.") % RecruitmentConfig.SQUAD_SIZE
+	return Lang.t("Oddział: do %d miejsc po %d ludzi, pełny to %d ludzi.") % [RecruitmentConfig.SQUAD_SIZE,
+			RecruitmentConfig.men_per_unit(unit), RecruitmentConfig.men(unit, RecruitmentConfig.SQUAD_SIZE)]
+
+
+## Koszt z ilościami: surowce, potem towary, np. „Żywność 15, Łuk 1, Strzały 30”.
+static func cost_text(res: Dictionary, goods: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	for r: int in res:
+		parts.append("%s %d" % [Lang.t(EconomyConfig.NAMES[r]), int(res[r])])
+	for g: int in goods:
+		parts.append("%s %d" % [Lang.t(GoodsConfig.NAMES[g]), int(goods[g])])
+	return _join(parts)
+
+
+## Koszt jednego miejsca (#919, jak w panelu szkolenia), a potem ciąg produkcyjny bez liczb: każdy towar z wytwórcą
+## i tym, z czego go robi. Towary z kosztu w zamku epoki jednostki; jednostka, która w późniejszej epoce płaci innym
+## towarem (UnitTypes.AGE_GOODS_COST), ma dopisek z ilościami.
 static func chain_lines(unit: int) -> PackedStringArray:
 	var out: PackedStringArray = []
-	var res: PackedStringArray = []
-	for r: int in UnitTypes.resource_cost(unit):
-		res.append(Lang.t(EconomyConfig.NAMES[r]))
-	out.append(Lang.t("Surowce: %s.") % _join(res))
 	var goods := UnitTypes.goods_cost(unit, UnitTypes.age(unit))
+	var label := "Koszt sztuki: %s." if RecruitmentConfig.PIECE_UNITS.has(unit) else "Koszt miejsca: %s."
+	out.append(Lang.t(label) % cost_text(UnitTypes.resource_cost(unit), goods))
 	if goods.is_empty():
 		out.append(Lang.t("Towary: brak."))
 	for good: int in goods:
 		out.append(good_chain(good, UnitTypes.age(unit)))
 	if UnitTypes.AGE_GOODS_COST.has(unit):
 		var row: Array = UnitTypes.AGE_GOODS_COST[unit]
-		var later: PackedStringArray = []
-		for good: int in row[1] as Dictionary:
-			later.append(Lang.t(GoodsConfig.NAMES[good]))
-		out.append(Lang.t("W zamku epoki %s zamiast tego: %s.") % [ROMAN[int(row[0])], ", ".join(later)])
+		out.append(Lang.t("W zamku epoki %s zamiast tego: %s.") % [ROMAN[int(row[0])], cost_text({}, row[1] as Dictionary)])
 	return out
 
 

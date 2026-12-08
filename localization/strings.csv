@@ -1795,7 +1795,10 @@ Rozwija się z: %s.,Upgrades from: %s.
 Rozwija się w: %s.,Upgrades into: %s.
 Tylko zwiad: nie idzie do ataku i nie broni zamku.,Scouting only: does not attack and does not defend the castle.
 Tylko w ataku: nie broni zamku.,Attack only: does not defend the castle.
-Surowce: %s.,Resources: %s.
+Koszt miejsca: %s.,Cost per slot: %s.
+Koszt sztuki: %s.,Cost per piece: %s.
+Oddział: do %d sztuk.,Squad: up to %d pieces.
+"Oddział: do %d miejsc po %d ludzi, pełny to %d ludzi.","Squad: up to %d slots of %d men, %d men when full."
 Towary: brak.,Goods: none.
 W zamku epoki %s zamiast tego: %s.,"In an age %s castle, instead: %s."
 "%s: %s, z: %s.","%s: %s, from: %s."
