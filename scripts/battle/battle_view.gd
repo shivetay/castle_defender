@@ -1,8 +1,8 @@
 class_name BattleView
 extends Node2D
 ## Widok bitwy na mapie zamku (#15). Jednostki nie są ludzikami: jeden oddział to ikona klasy
-## na ciemnym tle z ramką w kolorze strony, liczba żywych jednostek, nad ikoną pasek morale (#98)
-## i pod nią pasek zdrowia oddziału. Pod odznakami efekty (#101): pociski, pył, ogień i dym.
+## na ciemnym tle z ramką w kolorze strony, nad ikoną pasek morale (#98) i pod nią pasek zdrowia oddziału.
+## Bez liczby jednostek przy odznace: miejsce w oddziale to grupa ludzi (#862, ADR 0121), więc „7” myliło. Pod odznakami efekty (#101): pociski, pył, ogień i dym.
 ## Symulacja liczy się w _physics_process w stałym kroku (BattleConfig.TICK_HZ), a rysowanie
 ## tylko czyta jej stan, więc widok nie wpływa na przebieg.
 ## Po teście na telefonie (jednostki „przechodziły przez cały mur”):
@@ -185,7 +185,7 @@ static func layout(squads: Array[Dictionary], rows: Dictionary = {}, free: Dicti
 	var out: Array[Vector2i] = []
 	for sq in squads:
 		var key: int = int(sq.get("key", -1))
-		var base := Rect2i(badge_origin(sq), badge_size(sq))
+		var base := Rect2i(badge_origin(sq), badge_size())
 		var prev: int = int(rows.get(key, 0))
 		var order: Array[int] = [prev]
 		for k in squads.size() + 1:
@@ -224,9 +224,9 @@ static func _row_free(base: Rect2i, row: int, placed: Array[Rect2i]) -> bool:
 	return true
 
 
-## Odznaka z liczbą i paskiem zdrowia, w pikselach.
-static func badge_size(sq: Dictionary) -> Vector2i:
-	return Vector2i(BADGE + PixelFont.text_width(str(int(sq["alive"]))) + 2, ROW - 1)
+## Odznaka z paskami morale i zdrowia, w pikselach.
+static func badge_size() -> Vector2i:
+	return Vector2i(BADGE, ROW - 1)
 
 
 ## Szerokość wypełnienia paska morale (0..BADGE).
@@ -276,6 +276,3 @@ static func draw_squad(ci: CanvasItem, sq: Dictionary, side: int, top: Vector2i)
 		PixelFont.draw_centered(ci, Rect2(at.x, at.y, BADGE, BADGE), Lang.short(UnitTypes.SHORT_NAMES[unit]).left(1), Palette.INK)
 	ci.draw_rect(Rect2(at.x, at.y + BADGE, BADGE, BAR_H), Palette.SHADOW)
 	ci.draw_rect(Rect2(at.x, at.y + BADGE, hp_fill(sq), BAR_H), Palette.VALID)
-	var text := str(int(sq["alive"]))
-	ci.draw_rect(Rect2(at.x + BADGE, at.y, PixelFont.text_width(text) + 2, BADGE), Palette.SHADOW)
-	PixelFont.draw_text(ci, Vector2(at.x + BADGE + 1, at.y - 1), text, col)

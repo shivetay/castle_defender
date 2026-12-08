@@ -1117,7 +1117,8 @@ w sekcji „Następny etap”.
   prezentacja: kwadrat `7/10`, symulacja, limity, zapis i serwer liczą miejsca. Sumy wojska (Wojsko, kolejka,
   okienko limitu, Statystyki, skład wyprawy), polegli i ranni, dezerterzy, wrogowie fali i cele samouczka są w ludziach.
   Lekki rebalans: strzelcy ×1,5 i lekka piechota ×1,25 w żywności, towarach i utrzymaniu (migracja `army_scale`,
-  wgrywana razem z wydaniem klienta). Wiki ma hasło „Oddział i ludzie”.
+  wgrana na projekt). Odznaka oddziału w bitwie nie ma już liczby jednostek, a opis szkolenia pokazuje „1 → 15 ludzi”.
+  Wiki ma hasło „Oddział i ludzie”.
 - **Flagi z panelu admina** (#280, ADR 0021): klient czyta `public.feature_flags` po połączeniu i co 15 minut
   (`scripts/net/feature_flags.gd`, `SupabaseClient.is_feature_active`), okno od–do na czasie serwera, cache na
   telefonie. Bez wiersza `feature.*` jest włączone, `offer.*` i `event.*` wyłączone; na razie żadna funkcja
