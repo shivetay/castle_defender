@@ -48,7 +48,7 @@ func test_stats_costs_and_tech_from_note() -> bool:
 	assert_eq(UnitTypes.required_tech(u), "A50", "A50 Szermierka z puklerzem")
 	assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.attack_range(u), UnitTypes.speed(u)], [60, 13, 1, 4],
 			"Puklerznik z notatki Jednostki")
-	assert_eq(UnitTypes.resource_cost(u), {R.FOOD: 15}, "15 żywności")
+	assert_eq(UnitTypes.resource_cost(u), {R.FOOD: 19}, "19 żywności (lekka ×1,25, #862)")
 	assert_eq(UnitTypes.goods_cost(u), {G.SWORD: 1, G.SHIELD: 1}, "miecz i drewniana tarcza")
 	assert_eq(UnitTypes.upkeep(u), 1, "utrzymanie 1/h jak piechota")
 	assert_eq(UnitTypes.carry(u), 5, "udźwig jak piechota")
@@ -106,7 +106,7 @@ func test_recruit_only_with_goods() -> bool:
 				Recruitment.Result.OK, "z mieczem i tarczą")
 		for good: int in cost:
 			assert_eq(goods.amounts[good], 1, "%s: zeszło" % GoodsConfig.NAMES[good])
-		assert_eq(e.amounts[R.FOOD], 985, "zeszło 15 żywności")
+		assert_eq(e.amounts[R.FOOD], 981, "zeszło 19 żywności")
 		runs.append([rec.save_data(), goods.amounts.duplicate(), e.amounts.duplicate()])
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	return true

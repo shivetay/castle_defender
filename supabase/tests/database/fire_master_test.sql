@@ -18,7 +18,7 @@ select is(private.unit_class(32), 4, 'Ogniomistrz: klasa specjalna');
 select is(private.unit_res_cost(32), '{0, 0, 15, 0}'::bigint[], 'Ogniomistrz: 15 żywności');
 select is(private.unit_goods_cost(32), '{"20": 2, "35": 2}'::jsonb, 'Ogniomistrz: 2 smoły i 2 prochu');
 select is(private.unit_goods_cost(39), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
-select is(private.unit_goods_cost(30), '{"30": 1, "34": 10, "35": 2}'::jsonb, 'Hakownik dalej z prochem');
+select is(private.unit_goods_cost(30), '{"30": 1, "34": 15, "35": 3}'::jsonb, 'Hakownik dalej z prochem (#862)');
 select is(private.unit_goods_cost(31), '{"31": 1}'::jsonb, 'Drab bez zmian');
 select is(private.unit_rules() -> 32, '[3, "A54", 44]'::jsonb, 'Ogniomistrz: epoka IV, A54, Prochownia');
 select is(private.train_ms(32, 1), 60000::bigint, 'Ogniomistrz: 60 s na poziomie 1');

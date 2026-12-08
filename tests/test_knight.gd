@@ -4,6 +4,9 @@ extends TestCase
 ## uderzeniu jak u Kopijnika, łamana przez Pikiniera, z premią Mistrza konnicy. Następca Kopijnika, który zostaje
 ## do szkolenia (ADR 0062). Bez towarów nie ma rekrutacji. Ten sam seed daje tę samą bitwę.
 
+## Utrzymanie sprzed skali armii (#862): ta migracja ma jeszcze starą tabelę.
+const ArmyScale := preload("res://tests/test_army_scale.gd")
+
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const G := GoodsConfig.Good
@@ -213,7 +216,7 @@ func test_server_migration_knows_knight() -> bool:
 	# 38 rodzajów w tej migracji; od #817 (Harcownik) najnowsze tabele są w *_harcownik.sql
 	assert_true(sql.contains("UNIT_COUNT = 38"), "liczba jednostek w komentarzu")
 	assert_true(sql.contains("as $$ select 38 $$"), "liczba w private.unit_count")
-	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
+	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", ArmyScale.UPKEEP_BEFORE_862],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
 		var first: Array = (pair[1] as Array).slice(0, 38)
 		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),

@@ -42,23 +42,26 @@ const ENGINEERING := -1
 ## Wiersz: [nazwa, klasa, epoka (0 = I), HP, atak, zasięg, szybkość, technologia, budynek rekrutacji
 ## (-1: budynku jeszcze nie ma), koszt w surowcach {Res: n}, koszt w towarach {Good: n}].
 ## Statystyki z notatki Jednostki; koszty w towarach z notatek, ilości surowców tymczasowe.
+## Skala armii (#862, ADR 0121): jedno miejsce to kilku ludzi (RecruitmentConfig.men_per_unit), więc koszt
+## strzelców (20 ludzi) i lekkiej piechoty (15) wzrósł: × (1 + (ludzi / 10 − 1) / 2), czyli ×1,5 i ×1,25.
+## Żywność zaokrąglona do całości, towary i utrzymanie w połowie w dół, nie do zera. Reszta bez zmian.
 ## Machiny bez prochu (Taran, Kot, artyleria epok I–III, Wieża oblężnicza, Wóz bojowy) szkoli Warsztat oblężniczy
 ## (#662, ADR 0089); działa zostają w Prochowni, a Kopacz, Cieśla, Drabiniarz i Górnik w Koszarach i Kuźni.
 const UNITS: Array = [
-	["Topornik", C.LIGHT, 0, 60, 10, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.STONE_AXE: 1}],
-	["Oszczepnik", C.LIGHT, 0, 45, 8, 3, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.JAVELIN: 2}],
-	["Łucznik", C.RANGED, 0, 35, 7, 6, 3, "", K.ARCHERY_RANGE, {R.FOOD: 10}, {G.BOW: 1, G.ARROW: 20}],
+	["Topornik", C.LIGHT, 0, 60, 10, 1, 3, "", K.BARRACKS, {R.FOOD: 13}, {G.STONE_AXE: 1}],
+	["Oszczepnik", C.LIGHT, 0, 45, 8, 3, 3, "", K.BARRACKS, {R.FOOD: 13}, {G.JAVELIN: 2}],
+	["Łucznik", C.RANGED, 0, 35, 7, 6, 3, "", K.ARCHERY_RANGE, {R.FOOD: 15}, {G.BOW: 1, G.ARROW: 30}],
 	["Tarczownik", C.HEAVY, 0, 90, 5, 1, 2, "A21", K.WARBAND_HOUSE, {R.FOOD: 10},
 			{G.SHIELD: 1, G.LEATHER_ARMOR: 1}],
 	["Żagwiarz", C.SPECIAL, 0, 35, 4, 3, 3, "A3", K.TAR_KILN, {R.FOOD: 10}, {G.PITCH: 2}],
 	# Tropiciel szkoli się w Chacie tropicieli (#28) i chodzi na zwiad (Scouting).
 	["Tropiciel", C.SPECIAL, 0, 25, 0, 0, 5, "S1", K.SCOUT_HOUSE, {R.FOOD: 15}, {G.RAW_HIDE: 2}],
 	["Jeździec", C.FAST, 0, 90, 12, 1, 6, "A7", K.STABLE, {R.FOOD: 15}, {G.HORSE: 1, G.SADDLE: 1}],
-	["Włócznik", C.LIGHT, 1, 70, 9, 2, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.SPEAR: 1}],
+	["Włócznik", C.LIGHT, 1, 70, 9, 2, 3, "", K.BARRACKS, {R.FOOD: 13}, {G.SPEAR: 1}],
 	["Drużynnik", C.HEAVY, 1, 110, 11, 1, 2, "A46", K.WARBAND_HOUSE, {R.FOOD: 15},
 			{G.GAMBESON: 1, G.LEATHER_ARMOR: 1, G.SHIELD: 1}],
-	["Strzelec z łukiem refleksyjnym", C.RANGED, 1, 40, 9, 7, 3, "A47", K.ARCHERY_RANGE, {R.FOOD: 10},
-			{G.REFLEX_BOW: 1, G.ARROW: 20}],
+	["Strzelec z łukiem refleksyjnym", C.RANGED, 1, 40, 9, 7, 3, "A47", K.ARCHERY_RANGE, {R.FOOD: 15},
+			{G.REFLEX_BOW: 1, G.ARROW: 30}],
 	["Kopijnik", C.FAST, 1, 140, 22, 1, 5, "A22", K.STABLE, {R.FOOD: 20},
 			{G.HORSE: 1, G.SADDLE: 1, G.LANCE: 1}],
 	# Taran od #819 (ADR 0101) płaci też linę od Powroźnika. TYMCZASOWE.
@@ -66,7 +69,7 @@ const UNITS: Array = [
 	["Kopacz", ENGINEERING, 0, 40, 2, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {}],
 	# Jednostka poziomu 0 (po teście na telefonie): bez technologii i bez towarów, tylko w epoce I.
 	# Statystyki TYMCZASOWE, decyzja właściciela.
-	["Kmieć", C.LIGHT, 0, 40, 5, 1, 3, "", K.BARRACKS, {R.FOOD: 5}, {}],
+	["Kmieć", C.LIGHT, 0, 40, 5, 1, 3, "", K.BARRACKS, {R.FOOD: 6}, {}],
 	# Konny zwiad epoki II (#92): statystyki z notatki Jednostki, koszt z notatki Klasy jednostek
 	# i produkcja (koń ze Stajni, siodło od Rymarza); ilość żywności TYMCZASOWA.
 	["Zwiadowca", C.SPECIAL, 1, 35, 2, 1, 5, "S3", K.SCOUT_HOUSE, {R.FOOD: 15}, {G.HORSE: 1, G.SADDLE: 1}],
@@ -83,11 +86,11 @@ const UNITS: Array = [
 			{G.HALBERD: 1, G.CHAIN_MAIL: 1}],
 	# Strzelec epoki III na żelazie (#467, ADR 0041): statystyki z notatki Jednostki, kusza z Warsztatu
 	# kuszniczego, bełty od Strzałmistrza (2 żelaza pośrednio). Żywność TYMCZASOWA.
-	["Kusznik", C.RANGED, 2, 45, 16, 7, 2, "A8", K.ARCHERY_RANGE, {R.FOOD: 15}, {G.CROSSBOW: 1, G.BOLT: 10}],
+	["Kusznik", C.RANGED, 2, 45, 16, 7, 2, "A8", K.ARCHERY_RANGE, {R.FOOD: 23}, {G.CROSSBOW: 1, G.BOLT: 15}],
 	# Lekka epoki III (#468, ADR 0044): statystyki z notatki Jednostki, miecz z Kuźni (1 żelazo), puklerz to drewniana
 	# Tarcza od Wytwórcy zbroi skórzanych, a w zamku epoki IV puklerz żelazny z Kuźni (AGE_GOODS_COST, #534).
 	# Nikogo nie zastępuje. Żywność TYMCZASOWA.
-	["Puklerznik", C.LIGHT, 2, 60, 13, 1, 4, "A50", K.BARRACKS, {R.FOOD: 15}, {G.SWORD: 1, G.SHIELD: 1}],
+	["Puklerznik", C.LIGHT, 2, 60, 13, 1, 4, "A50", K.BARRACKS, {R.FOOD: 19}, {G.SWORD: 1, G.SHIELD: 1}],
 	# Inżynieria epok I–II (#105, ADR 0046): statystyki z notatki Jednostki, koszty TYMCZASOWE, bez nowych towarów.
 	# Cieśla stawia kładki na fosie i naprawia palisady w obronie, Drabiniarz skraca wspinanie po drabinach,
 	# Kot (bez ataku) osłania machiny i kopaczy przed strzałami i smołą (BattleConfig).
@@ -110,12 +113,12 @@ const UNITS: Array = [
 	# Ewolucje Halabardnika i Kusznika (EVOLUTIONS). Żywność i proch TYMCZASOWE.
 	["Pikinier", C.HEAVY, 3, 90, 12, 2, 2, "A24", K.WARBAND_HOUSE, {R.FOOD: 20},
 			{G.PIKE: 1, G.BREASTPLATE: 1}],
-	["Hakownik", C.RANGED, 3, 45, 24, 5, 2, "A55", K.ARCHERY_RANGE, {R.FOOD: 15},
-			{G.ARQUEBUS: 1, G.BULLET: 10, G.POWDER: 2}],
+	["Hakownik", C.RANGED, 3, 45, 24, 5, 2, "A55", K.ARCHERY_RANGE, {R.FOOD: 23},
+			{G.ARQUEBUS: 1, G.BULLET: 15, G.POWDER: 3}],
 	# Lekka epoki IV (#623, ADR 0075): statystyki z notatki Jednostki, topór żelazny z Kuźni (1 żelazo pośrednio). Tani
 	# najemnik, wspina się po drabinach o 30% szybciej i bije drewno toporem jak Topornik (BattleConfig.AXE_UNITS).
 	# Ewolucja Wojownika z toporem (EVOLUTIONS). Żywność TYMCZASOWA.
-	["Drab", C.LIGHT, 3, 70, 14, 1, 4, "A52", K.BARRACKS, {R.FOOD: 10}, {G.IRON_AXE: 1}],
+	["Drab", C.LIGHT, 3, 70, 14, 1, 4, "A52", K.BARRACKS, {R.FOOD: 13}, {G.IRON_AXE: 1}],
 	# Specjalna epoki IV (#625, ADR 0077): rzuca garnki z prochem i smołą (obszar 3×3 jak Mangonela, ×2 przeciw drewnu,
 	# podpala drewno; BattleConfig.FIRE_POT_UNITS). Szkoli się w Prochowni z prochu i smoły. Tylko do ataku
 	# (NOT_IN_DEFENSE). Statystyki, żywność i towary TYMCZASOWE.
@@ -164,10 +167,10 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
 ## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622),
 ## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626), Wóz bojowy 4 (#627), Rycerz konny 2
-## jak konnica (#469), Harcownik 2 (#817). Decyzja
+## jak konnica (#469), Harcownik 2 (#817). Skala armii (#862, ADR 0121): Kusznik i Hakownik 3. Decyzja
 ## balansowa właścicielki, TYMCZASOWE.
-const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
-		1, 2, 1, 1, 4, 6, 8, 4, 2, 2]
+const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 3, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
+		1, 3, 1, 1, 4, 6, 8, 4, 2, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]

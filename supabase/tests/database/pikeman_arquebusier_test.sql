@@ -15,19 +15,19 @@ select is(private.unit_count(), 39, '39 rodzajów jednostek (Pikinier 29, Hakown
 select is(private.unit_carry(29), 5, 'Pikinier: udźwig 5');
 select is(private.unit_carry(30), 5, 'Hakownik: udźwig 5');
 select is(private.unit_upkeep(29), 1, 'Pikinier: utrzymanie 1/h');
-select is(private.unit_upkeep(30), 2, 'Hakownik: utrzymanie 2/h');
+select is(private.unit_upkeep(30), 3, 'Hakownik: utrzymanie 3/h (skala armii, #862)');
 select is(private.unit_class(29), 1, 'Pikinier: klasa ciężka');
 select is(private.unit_class(30), 2, 'Hakownik: klasa strzelecka');
 select is(private.unit_res_cost(29), '{0, 0, 20, 0}'::bigint[], 'Pikinier: 20 żywności');
-select is(private.unit_res_cost(30), '{0, 0, 15, 0}'::bigint[], 'Hakownik: 15 żywności');
+select is(private.unit_res_cost(30), '{0, 0, 23, 0}'::bigint[], 'Hakownik: 23 żywności (#862)');
 select is(private.unit_goods_cost(29), '{"32": 1, "33": 1}'::jsonb, 'Pikinier: pika i napierśnik');
-select is(private.unit_goods_cost(30), '{"30": 1, "34": 10, "35": 2}'::jsonb, 'Hakownik: hakownica, 10 kul i 2 prochu (od #616)');
+select is(private.unit_goods_cost(30), '{"30": 1, "34": 15, "35": 3}'::jsonb, 'Hakownik: hakownica, 15 kul i 3 prochu (#862)');
 select is(private.unit_goods_cost(39), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 29, '[3, "A24", 19]'::jsonb, 'Pikinier: epoka IV, A24, Dom drużyny');
 select is(private.unit_rules() -> 30, '[3, "A55", 20]'::jsonb, 'Hakownik: epoka IV, A55, Strzelnica');
 select is(private.train_ms(29, 1), 70000::bigint, 'Pikinier: 70 s na poziomie 1');
 select is(private.train_ms(30, 20), 6250::bigint, 'Hakownik: 75 s / 12 na poziomie 20');
-select is(private.unit_goods_cost(18), '{"28": 1, "29": 10}'::jsonb, 'Kusznik bez zmian');
+select is(private.unit_goods_cost(18), '{"28": 1, "29": 15}'::jsonb, 'Kusznik: kusza i 15 bełtów (#862)');
 
 -- ---- siła obrony ----
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 29, 10], [2, 30, 10]]}}', null), 310,
@@ -57,7 +57,7 @@ select is(private.castle_army_problem(pg_temp.army(15, '["O1", "G1", "A7", "G6",
 -- ---- bilans towarów (ADR 0035) ----
 select is((select array_agg(b.need_units order by b.good) filter (where b.good in (30, 32, 33, 34))
     from private.goods_balance('{}', '{"recruitment": {"squads": [[1, 29, 5], [2, 30, 2]]}}', '[]', 0) b),
-  '{2, 5, 5, 20}'::bigint[], '5 Pikinierów i 2 Hakowników: 2 hakownice, 5 pik, 5 napierśników i 20 kul');
+  '{2, 5, 5, 30}'::bigint[], '5 Pikinierów i 2 Hakowników: 2 hakownice, 5 pik, 5 napierśników i 30 kul');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
@@ -123,16 +123,16 @@ select lives_ok($$insert into public.castles (player_id, map_seed, save_version,
   ('00000000-0000-0000-0000-0000000a6221', 77, 8, pg_temp.castle('[]', '{}'))$$,
   'gracz zakłada zamek epoki IV z Domem drużyny, Strzelnicą, A24 i A55');
 reset role;
--- w zbrojowni 3 piki, 2 napierśniki, 2 hakownice, 15 kul i 2 prochu (od #616)
-select pg_temp.server_goods('{"32": 3, "33": 2, "30": 2, "34": 15, "35": 2}');
+-- w zbrojowni 3 piki, 2 napierśniki, 2 hakownice, 20 kul i 3 prochu (#862)
+select pg_temp.server_goods('{"32": 3, "33": 2, "30": 2, "34": 20, "35": 3}');
 select pg_temp.age_castle(interval '1 hour');
 set local role authenticated;
-select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 29, 3]]', '{"30": 2, "34": 15, "35": 2}')
+select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 29, 3]]', '{"30": 2, "34": 20, "35": 3}')
   where player_id = '00000000-0000-0000-0000-0000000a6221'$$, 'PT422', 'unit_no_goods',
   '3 Pikinierów z 2 napierśników odrzuconych');
 select throws_ok($$update public.castles set data = pg_temp.castle('[[2, 30, 2]]', '{"32": 3, "33": 2}')
   where player_id = '00000000-0000-0000-0000-0000000a6221'$$, 'PT422', 'unit_no_goods',
-  '2 Hakowników z 15 kul odrzuconych');
+  '2 Hakowników z 20 kul odrzuconych');
 select lives_ok($$update public.castles set data = pg_temp.castle('[[1, 29, 2], [2, 30, 1]]', '{"32": 1, "30": 1, "34": 5}')
   where player_id = '00000000-0000-0000-0000-0000000a6221'$$,
   '2 Pikinierów i Hakownik z towarów w zbrojowni przechodzą');

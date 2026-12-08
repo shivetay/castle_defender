@@ -7,8 +7,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261130200000_goods_consumption.sql"
 ## Najnowsza wersja `private.goods_recipe_inputs` i `private.goods_balance` (#819: lina z Powroźnika).
 const RECIPES_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
-## Najnowsze towary jednostek `private.unit_goods_cost` (#817: Harcownik z oszczepami).
-const UNITS_MIGRATION := "res://supabase/migrations/20261222100000_harcownik.sql"
+## Najnowsze towary jednostek `private.unit_goods_cost` (#862: skala armii, więcej strzał, bełtów i kul).
+const UNITS_MIGRATION := "res://supabase/migrations/20261229100000_army_scale.sql"
 
 
 ## {towar: ilość} jak w migracji: klucze rosnąco, np. {"6": 1, "8": 1}, pusty słownik to {}.
@@ -37,8 +37,8 @@ func test_unit_goods_match_game() -> bool:
 	var units := _list(costs)
 	assert_true(sql.contains("UNIT_GOODS_COST = " + units), "towary jednostek w komentarzu")
 	assert_true(sql.contains("'" + units + "'::jsonb"), "towary jednostek w funkcji")
-	assert_eq(_dict(UnitTypes.goods_cost(2)), "{\"%d\": 1, \"%d\": 20}" % [GoodsConfig.Good.BOW, GoodsConfig.Good.ARROW],
-			"Łucznik: łuk i 20 strzał")
+	assert_eq(_dict(UnitTypes.goods_cost(2)), "{\"%d\": 1, \"%d\": 30}" % [GoodsConfig.Good.BOW, GoodsConfig.Good.ARROW],
+			"Łucznik: łuk i 30 strzał (#862)")
 	return true
 
 

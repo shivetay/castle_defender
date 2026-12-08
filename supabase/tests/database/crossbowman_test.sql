@@ -13,11 +13,11 @@ select plan(27);
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 39, '39 rodzajów jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38)');
 select is(private.unit_carry(18), 5, 'udźwig jak piechota');
-select is(private.unit_upkeep(18), 2, 'utrzymanie 2/h');
+select is(private.unit_upkeep(18), 3, 'utrzymanie 3/h (skala armii, #862)');
 select is(private.unit_class(18), 2, 'klasa strzelecka');
-select is(private.unit_res_cost(18), '{0, 0, 15, 0}'::bigint[], 'Kusznik: 15 żywności');
-select is(private.unit_goods_cost(18), '{"28": 1, "29": 10}'::jsonb, 'Kusznik: kusza i 10 bełtów');
-select is(private.unit_goods_cost(2), '{"15": 1, "17": 20}'::jsonb, 'Łucznik bez zmian');
+select is(private.unit_res_cost(18), '{0, 0, 23, 0}'::bigint[], 'Kusznik: 23 żywności (#862)');
+select is(private.unit_goods_cost(18), '{"28": 1, "29": 15}'::jsonb, 'Kusznik: kusza i 15 bełtów (#862)');
+select is(private.unit_goods_cost(2), '{"15": 1, "17": 30}'::jsonb, 'Łucznik: łuk i 30 strzał (#862)');
 select is(private.unit_goods_cost(39), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 18, '[2, "A8", 20]'::jsonb, 'Kusznik: epoka III, A8, Strzelnica');
 select is(private.train_ms(18, 1), 45000::bigint, 'czas szkolenia na poziomie 1');
@@ -48,7 +48,7 @@ select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A4
 -- ---- bilans towarów (ADR 0035) ----
 select is((select array_agg(b.need_units order by b.good) filter (where b.good in (28, 29))
     from private.goods_balance('{}', '{"recruitment": {"squads": [[1, 18, 5]]}}', '[]', 0) b),
-  '{5, 50}'::bigint[], '5 Kuszników: 5 kusz i 50 bełtów');
+  '{5, 75}'::bigint[], '5 Kuszników: 5 kusz i 75 bełtów');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
@@ -112,16 +112,16 @@ select lives_ok($$insert into public.castles (player_id, map_seed, save_version,
   ('00000000-0000-0000-0000-0000000a4671', 77, 8, pg_temp.castle('[]', '{}'))$$,
   'gracz zakłada zamek epoki III ze Strzelnicą i A8');
 reset role;
--- w zbrojowni 3 kusze i 25 bełtów
-select pg_temp.server_goods('{"28": 3, "29": 25}');
+-- w zbrojowni 3 kusze i 40 bełtów
+select pg_temp.server_goods('{"28": 3, "29": 40}');
 select pg_temp.age_castle(interval '1 hour');
 set local role authenticated;
 select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 18, 3]]', '{}')
   where player_id = '00000000-0000-0000-0000-0000000a4671'$$, 'PT422', 'unit_no_goods',
-  '3 Kuszników z 25 bełtów odrzuconych');
-select lives_ok($$update public.castles set data = pg_temp.castle('[[1, 18, 2]]', '{"28": 1, "29": 5}')
+  '3 Kuszników z 40 bełtów odrzuconych');
+select lives_ok($$update public.castles set data = pg_temp.castle('[[1, 18, 2]]', '{"28": 1, "29": 10}')
   where player_id = '00000000-0000-0000-0000-0000000a4671'$$,
-  '2 Kuszników z 2 kusz i 20 bełtów przechodzi');
+  '2 Kuszników z 2 kusz i 30 bełtów przechodzi');
 select is((select data -> 'recruitment' -> 'squads' from public.castles where player_id = '00000000-0000-0000-0000-0000000a4671'),
   '[[1, 18, 2]]'::jsonb, 'oddziały zapisane');
 select is_empty($$update public.castles set data = pg_temp.castle('[[1, 18, 2]]', '{}')

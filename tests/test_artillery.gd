@@ -5,6 +5,9 @@ extends TestCase
 ## (co 6 s), nigdy jednostek. W obronie artyleria nie walczy i ma siłę 0. Ten sam seed daje tę samą bitwę, a serwer
 ## zna te same tabele i technologie (migracja `*_artillery.sql`).
 
+## Utrzymanie sprzed skali armii (#862): ta migracja ma jeszcze starą tabelę.
+const ArmyScale := preload("res://tests/test_army_scale.gd")
+
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const M := AttackPlan.Manoeuvre
@@ -305,7 +308,7 @@ func test_server_migration_knows_artillery() -> bool:
 	assert_true(sql.contains("UNIT_COUNT = 27"), "liczba jednostek w komentarzu")
 	assert_true(sql.contains("as $$ select 27 $$"), "liczba w private.unit_count")
 	for key: String in ["CARRY", "UPKEEP", "TRAIN_TIME_S"]:
-		var arr: Array = UnitTypes.CARRY if key == "CARRY" else (UnitTypes.UPKEEP if key == "UPKEEP" else RecruitmentConfig.TRAIN_TIME_S)
+		var arr: Array = UnitTypes.CARRY if key == "CARRY" else (ArmyScale.UPKEEP_BEFORE_862 if key == "UPKEEP" else RecruitmentConfig.TRAIN_TIME_S)
 		arr = arr.slice(0, 27)
 		assert_true(sql.contains("%s = %s" % [key, str(arr)]) and sql.contains("array%s" % str(arr)), key)
 	assert_true(sql.contains("[0, \"A35\", %d], [1, \"A36\", %d], [2, \"A9\", %d], [2, \"A9\", %d]]" % [

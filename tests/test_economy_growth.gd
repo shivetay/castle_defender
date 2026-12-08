@@ -6,8 +6,8 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
-## Najnowsze tabele jednostek (#817: Harcownik, ADR 0113).
-const UNITS_MIGRATION := "res://supabase/migrations/20261222100000_harcownik.sql"
+## Najnowsze koszty i utrzymanie jednostek (#862: skala armii, ADR 0121).
+const UNITS_MIGRATION := "res://supabase/migrations/20261229100000_army_scale.sql"
 ## Najnowsza wersja `private.consumption_max` (#534: drewno puklerza żelaznego).
 const MILL_MIGRATION := "res://supabase/migrations/20261204230000_iron_buckler.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #819 z Powroźnikiem).

@@ -222,8 +222,8 @@ func test_panels_and_hakownik_powder() -> bool:
 	var g := Goods.new()
 	g.amounts[G.POWDER] = 6
 	assert_true(RecruitPanel.stock_texts(g).has("6 Proch"), "proch w zapasie zbrojowni")
-	assert_eq(UnitTypes.goods_cost(U.ARQUEBUSIER), {G.ARQUEBUS: 1, G.BULLET: 10, G.POWDER: 2},
-			"Hakownik zużywa 2 prochu")
+	assert_eq(UnitTypes.goods_cost(U.ARQUEBUSIER), {G.ARQUEBUS: 1, G.BULLET: 15, G.POWDER: 3},
+			"Hakownik zużywa 3 prochu (#862)")
 	return true
 
 
