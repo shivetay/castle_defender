@@ -279,10 +279,10 @@ static func counters_text(unit: int) -> String:
 	var parts: PackedStringArray = []
 	var strong := PackedStringArray()
 	for c in strong_against(unit):
-		strong.append(RecruitmentConfig.CLASS_NAMES[c])
+		strong.append(Lang.t(RecruitmentConfig.CLASS_NAMES[c]))
 	var weak := PackedStringArray()
 	for c in weak_against(unit):
-		weak.append(RecruitmentConfig.CLASS_NAMES[c] + (" (drzewce)" if c == C.LIGHT and unit_class(unit) == C.FAST else ""))
+		weak.append(Lang.t(RecruitmentConfig.CLASS_NAMES[c]) + (" (drzewce)" if c == C.LIGHT and unit_class(unit) == C.FAST else ""))
 	parts.append("Silny: " + (", ".join(strong) if not strong.is_empty() else "—"))
 	parts.append("Słaby: " + (", ".join(weak) if not weak.is_empty() else "—"))
 	return ". ".join(parts) + "."
@@ -368,7 +368,7 @@ static func predecessor(unit: int) -> int:
 
 
 static func unit_name(unit: int) -> String:
-	return UNITS[unit][0] as String
+	return Lang.t(UNITS[unit][0] as String)
 
 
 ## Klasa jednostki (RecruitmentConfig.UnitClass) albo ENGINEERING.

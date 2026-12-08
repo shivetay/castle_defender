@@ -205,7 +205,7 @@ static func in_branch(branch: int) -> Array[String]:
 
 static func tech_name(code: String) -> String:
 	var row := _row(code)
-	return row[1] as String if row.size() > 0 else code
+	return Lang.t(row[1] as String) if row.size() > 0 else code
 
 
 static func branch(code: String) -> int:

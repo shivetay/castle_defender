@@ -285,7 +285,7 @@ func _draw_goal(r: Rect2, i: int, met: bool, age: int) -> void:
 	PixelIcons.draw_battle(self, at, PixelIcons.BATTLE_SWORD,
 			Color.WHITE if met else Color(1, 1, 1, PixelUi.ICON_DISABLED_ALPHA))
 	PixelFont.draw_centered(self, Rect2(r.position.x, r.position.y + 14, r.size.x, PixelFont.LINE),
-			BattleResult.STAR_NAMES[i], Palette.INK if met else Palette.WOOD[2])
+			Lang.t(BattleResult.STAR_NAMES[i]), Palette.INK if met else Palette.WOOD[2])
 	if met:
 		PixelUi.mark(self, Vector2(r.end.x - 6, r.position.y + 2), ResearchPanel.CHECK_MARK,
 				Palette.ACCENT if defender else Palette.VALID)

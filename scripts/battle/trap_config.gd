@@ -68,13 +68,13 @@ static func limit(manor_level: int) -> int:
 ## Pusty napis, gdy pułapkę `kind` można postawić (epoka, technologia, budynki); inaczej powód.
 static func requirement_problem(kind: int, grid: BuildGrid, research: Research, age: int) -> String:
 	if AGE[kind] > age:
-		return "%s: %s" % [NAMES[kind], TechTree.age_label(AGE[kind])]
+		return "%s: %s" % [Lang.t(NAMES[kind]), TechTree.age_label(AGE[kind])]
 	var tech := TECH[kind]
 	if research == null or not research.is_done(tech):
-		return "%s: zbadaj %s %s" % [NAMES[kind], tech, TechTree.tech_name(tech)]
+		return "%s: zbadaj %s %s" % [Lang.t(NAMES[kind]), tech, TechTree.tech_name(tech)]
 	for b: int in BUILDINGS[kind]:
 		if not grid.has_built(b):
-			return "%s: postaw %s" % [NAMES[kind], BuildingTypes.NAMES[b]]
+			return "%s: postaw %s" % [Lang.t(NAMES[kind]), Lang.t(BuildingTypes.NAMES[b])]
 	return ""
 
 
@@ -85,5 +85,5 @@ static func cost_text(kind: int) -> String:
 	var parts: PackedStringArray = [Hud.cost_text(cost)]
 	var goods: Dictionary = GOODS_COST[kind]
 	for good: int in goods:
-		parts.append("%d %s" % [int(goods[good]), GoodsConfig.NAMES[good]])
+		parts.append("%d %s" % [int(goods[good]), Lang.t(GoodsConfig.NAMES[good])])
 	return ", ".join(parts)

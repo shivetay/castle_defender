@@ -363,7 +363,7 @@ static func task_missing(task: int, age: int, has_well: bool = false, research: 
 	if TASK_AGE[task] > age:
 		parts.append("epoka %s" % ["I", "II", "III", "IV", "V", "VI"][clampi(TASK_AGE[task], 0, 5)])
 	if task == Task.FIREFIGHT and not has_well:
-		parts.append(BuildingTypes.NAMES[BuildingTypes.Kind.WELL])
+		parts.append(Lang.t(BuildingTypes.NAMES[BuildingTypes.Kind.WELL]))
 	var tech: String = TASK_TECH[task]
 	if not tech.is_empty() and (research == null or not research.is_done(tech)):
 		parts.append("%s %s" % [tech, TechTree.tech_name(tech)])
@@ -457,7 +457,7 @@ static func post_problem(grid: BuildGrid, cell: Vector2i) -> String:
 		return "Załoga nie stanie w wodzie"
 	var id := grid.building_at(cell)
 	if id != 0:
-		return "Tu stoi %s" % BuildingTypes.NAMES[grid.kinds[id]]
+		return "Tu stoi %s" % Lang.t(BuildingTypes.NAMES[grid.kinds[id]])
 	return ""
 
 
@@ -629,7 +629,7 @@ func trap_place_problem(grid: BuildGrid, kind: int, cell: Vector2i) -> String:
 			for d: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 				if wall_post(grid, cell + d) and here > (cell + d - keep).length_squared():
 					return ""
-			return "%s: tuż przed wałem albo ostrokołem, od zewnątrz" % TrapConfig.NAMES[kind]
+			return "%s: tuż przed wałem albo ostrokołem, od zewnątrz" % Lang.t(TrapConfig.NAMES[kind])
 		TrapConfig.Place.NEAR_WALL:
 			for dy in range(-1, 2):
 				for dx in range(-1, 2):
@@ -638,7 +638,7 @@ func trap_place_problem(grid: BuildGrid, kind: int, cell: Vector2i) -> String:
 					if id != 0 and grid.levels[id] >= 1 and (BuildingTypes.is_wall(grid.kinds[id]) \
 							or BuildingTypes.is_tower(grid.kinds[id])):
 						return ""
-			return "%s: przy murze albo wieży" % TrapConfig.NAMES[kind]
+			return "%s: przy murze albo wieży" % Lang.t(TrapConfig.NAMES[kind])
 		TrapConfig.Place.BEFORE_GATE:
 			for d: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 				var n := cell + d
@@ -646,7 +646,7 @@ func trap_place_problem(grid: BuildGrid, kind: int, cell: Vector2i) -> String:
 				if id != 0 and grid.kinds[id] == BuildingTypes.Kind.GATE and grid.levels[id] >= 1 \
 						and here > (grid.buildings[id].get_center() - keep).length_squared():
 					return ""
-			return "%s: tuż przed bramą, od zewnątrz" % TrapConfig.NAMES[kind]
+			return "%s: tuż przed bramą, od zewnątrz" % Lang.t(TrapConfig.NAMES[kind])
 	return ""
 
 

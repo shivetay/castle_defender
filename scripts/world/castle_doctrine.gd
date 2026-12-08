@@ -62,7 +62,7 @@ static func is_known(d: int) -> bool:
 
 
 static func doctrine_name(d: int) -> String:
-	return NAMES[d] if is_known(d) else ""
+	return Lang.t(NAMES[d]) if is_known(d) else ""
 
 
 static func effect(d: int) -> String:

@@ -84,7 +84,7 @@ static func first_of_age(age: int) -> int:
 
 ## „5. Lisi Jar”: ranga w epoce i nazwa.
 static func title(i: int) -> String:
-	return "%d. %s" % [rank_of(i) + 1, NAMES[clampi(i, 0, COUNT - 1)]]
+	return "%d. %s" % [rank_of(i) + 1, Lang.t(NAMES[clampi(i, 0, COUNT - 1)])]
 
 
 static func age_name(age: int) -> String:
@@ -260,5 +260,5 @@ static func unlocked_target(target: int, beaten: int) -> int:
 static func defenders_text(i: int) -> String:
 	var parts: Array[String] = []
 	for d: Array in defenders(i):
-		parts.append("%d %s" % [int(d[1]), UnitTypes.SHORT_NAMES[int(d[0])]])
+		parts.append("%d %s" % [int(d[1]), Lang.short(UnitTypes.SHORT_NAMES[int(d[0])])])
 	return ", ".join(parts)

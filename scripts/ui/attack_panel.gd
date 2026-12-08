@@ -191,7 +191,7 @@ static func draw_squad_tile(ci: CanvasItem, r: Rect2, unit: int, label: String, 
 	if PixelIcons.unit_region(unit).has_area():
 		PixelIcons.draw_unit_badge(ci, Vector2(mark_x, r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)), unit)
 	else:
-		PixelFont.draw_text(ci, Vector2(mark_x, text_y), UnitTypes.SHORT_NAMES[unit].left(1), Palette.INK)
+		PixelFont.draw_text(ci, Vector2(mark_x, text_y), Lang.short(UnitTypes.SHORT_NAMES[unit]).left(1), Palette.INK)
 	var text_left := mark_x + PixelIcons.SIZE + 1
 	var text_right := r.end.x - TILE_IN - 3
 	var x := maxf(text_left, text_left + floorf((text_right - text_left - PixelFont.text_width(label)) / 2.0))
@@ -252,12 +252,12 @@ static func card_loot(army: Array) -> String:
 
 ## Napis przycisku strony obozu (#601, #400): „Obóz: Północ”.
 static func side_label(side: int) -> String:
-	return "Obóz: %s" % AttackSide.NAMES[clampi(side, 0, AttackSide.NAMES.size() - 1)]
+	return "Obóz: %s" % Lang.t(AttackSide.NAMES[clampi(side, 0, AttackSide.NAMES.size() - 1)])
 
 
 ## Napis przycisku drugiego obozu (#834, #400): „Obóz 2: Wschód” albo „Obóz 2: brak”.
 static func side2_label(side2: int) -> String:
-	return "Obóz 2: %s" % (AttackSide.NAMES[side2] if side2 >= 0 and side2 < AttackSide.NAMES.size() else "brak")
+	return "Obóz 2: %s" % (Lang.t(AttackSide.NAMES[side2]) if side2 >= 0 and side2 < AttackSide.NAMES.size() else "brak")
 
 
 ## Napis przycisku startu wybranego oddziału (#834): „Wejście: start 1” albo „Wejście: start 2”.
@@ -306,7 +306,7 @@ static func info_title(o: AttackPlan.Order, squads: Array) -> String:
 	if o.squad < 1 or o.squad > squads.size():
 		return "%d. %s" % [o.squad, manoeuvre]
 	var unit := int((squads[o.squad - 1] as Array)[0])
-	return "%d. %s: %s" % [o.squad, UnitTypes.SHORT_NAMES[unit], manoeuvre]
+	return "%d. %s: %s" % [o.squad, Lang.short(UnitTypes.SHORT_NAMES[unit]), manoeuvre]
 
 
 ## Start i odwrót po prawej w opisie; gdy nie mieszczą się w `room` px obok nazwy, odwrót bez słowa „strat”.
@@ -758,7 +758,7 @@ func choose(m: int) -> void:
 		return
 	var why := missing_for(m)
 	if not why.is_empty():
-		hint.emit("%s: %s" % [AttackPlan.MANOEUVRE_NAMES[m], why])
+		hint.emit("%s: %s" % [Lang.t(AttackPlan.MANOEUVRE_NAMES[m]), why])
 		return
 	if AttackPlan.uses_escort(m):
 		var units := AttackPlanner.unit_list(planner.squads)
@@ -875,7 +875,7 @@ static func reason_line(m: int, unit: int, why: String) -> String:
 
 ## Napis wstęgi listy manewrów: „Manewry: 1. Topornik”.
 static func picker_title(squad: int, unit: int) -> String:
-	return "%s: %d. %s" % [PICK_TITLE, squad, UnitTypes.SHORT_NAMES[unit]] if unit >= 0 else PICK_TITLE
+	return "%s: %d. %s" % [PICK_TITLE, squad, Lang.short(UnitTypes.SHORT_NAMES[unit])] if unit >= 0 else PICK_TITLE
 
 
 ## Lista manewrów w panelu ze wstęgą (#673): każdy manewr w ramce epoki z nazwą i opisem; wybrany
@@ -900,7 +900,7 @@ func _draw_picker() -> void:
 			continue
 		var why := missing_for(m)
 		var locked := not why.is_empty()
-		draw_pick_row(self, r, AttackPlan.MANOEUVRE_NAMES[m],
+		draw_pick_row(self, r, Lang.t(AttackPlan.MANOEUVRE_NAMES[m]),
 				AttackPlan.MANOEUVRE_DESC[m] if not locked else reason_line(m, unit, why), o.manoeuvre == m, locked, pressed)
 
 

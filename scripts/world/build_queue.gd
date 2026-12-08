@@ -207,7 +207,7 @@ func _order_segment(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, l
 ## Komunikat dla gracza po zleceniu z wynikiem `result`; przy TRAP z nazwą pułapki z ostatniego order_build().
 func message(result: Result) -> String:
 	if result == Result.TRAP and blocking_trap >= 0:
-		return "%s: %s" % [MESSAGES[result], TrapConfig.NAMES[blocking_trap]]
+		return "%s: %s" % [MESSAGES[result], Lang.t(TrapConfig.NAMES[blocking_trap])]
 	return MESSAGES[result]
 
 

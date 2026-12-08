@@ -83,9 +83,10 @@ func test_language_path() -> bool:
 	assert_eq(m.label(T.LANGUAGE), "Język: polski", "domyślnie polski")
 	m.activate(T.LANGUAGE)
 	assert_eq(m.label(T.LANGUAGE), "Język: English", "wybór angielskiego")
-	assert_eq(m.hint, SettingsPanel.ENGLISH_LATER, "angielski wkrótce")
+	assert_eq(m.hint, SettingsPanel.RESTART_HINTS[1], "restart po angielsku")
 	m.activate(T.LANGUAGE)
 	assert_eq(m.label(T.LANGUAGE), "Język: polski", "z powrotem polski")
+	assert_eq(m.hint, SettingsPanel.RESTART_HINTS[0], "restart po polsku")
 	m.free()
 	return true
 
@@ -130,7 +131,7 @@ func test_layout_fits_the_screen() -> bool:
 	assert_eq(back.position.x, SettingsPanel.box_rect(VIEW, S.NOTIFY).position.x + PixelUi.PANEL_BORDER + SettingsPanel.CORNER_INSET,
 			"Wróć w lewym rogu")
 	assert_eq(SettingsPanel.slot(S.SETTINGS, T.NEW_GAME), Vector2i(1, 3), "Zacznij od nowa osobno na dole drugiej kolumny")
-	for t: String in [SettingsPanel.TITLE.to_upper(), SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.ENGLISH_LATER,
+	for t: String in [SettingsPanel.TITLE.to_upper(), SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.RESTART_HINTS[0], SettingsPanel.RESTART_HINTS[1],
 			SettingsPanel.SOUND_ON, SettingsPanel.SOUND_OFF, SettingsPanel.OFFLINE_NOTE, SettingsPanel.version_text(),
 			CommunityLink.OPENING, CommunityLink.FAILED, SettingsPanel.NOTIFY_TITLE.to_upper(),
 			SettingsPanel.PUSH_UNAVAILABLE, SettingsPanel.ACCOUNT_TITLE.to_upper(), SettingsPanel.ACCOUNT_SWITCH_TEXT,

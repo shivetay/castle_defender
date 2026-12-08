@@ -259,7 +259,7 @@ static func row_perks(g: Generals, kind: int) -> String:
 	var gen := g.get_general(kind) if g.has_general(kind) else g.reserved(kind)
 	var text := Generals.MAIN_PERKS[kind]
 	if gen != null and gen.perk != Generals.Perk.NONE:
-		text = "%s; %s" % [text, Generals.PERK_NAMES[gen.perk]]
+		text = "%s; %s" % [text, Lang.t(Generals.PERK_NAMES[gen.perk])]
 	return text
 
 
@@ -421,6 +421,6 @@ func _draw_perks(view: Vector2) -> void:
 	var perks := Generals.perks_for(age)
 	for i in perks.size():
 		var p := perks[i]
-		Hud.paint_button(self, perk_rect(view, i), "%s: %s" % [Generals.PERK_NAMES[p], Generals.PERK_DESC[p]],
+		Hud.paint_button(self, perk_rect(view, i), "%s: %s" % [Lang.t(Generals.PERK_NAMES[p]), Generals.PERK_DESC[p]],
 				_pressed == Target.PERK + p, false)
 	Hud.paint_button(self, back_rect(view, perks.size()), BACK_LABEL, _pressed == Target.CLOSE, false)

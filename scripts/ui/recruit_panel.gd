@@ -311,7 +311,7 @@ static func requirement_items(unit: int, e: Economy, g: Goods, castle_age: int =
 ## Napis pozycji kosztu: „masz/trzeba”, przy towarze z nazwą („0/1 Włócznia”), gdy `named`; surowiec ma tylko ikonę.
 static func requirement_text(item: Array, named: bool = true) -> String:
 	var text := "%d/%d" % [int(item[2]), int(item[3])]
-	return text if item[0] or not named else "%s %s" % [text, GoodsConfig.NAMES[int(item[1])]]
+	return text if item[0] or not named else "%s %s" % [text, Lang.t(GoodsConfig.NAMES[int(item[1])])]
 
 
 static func requirement_width(item: Array, named: bool = true) -> int:
@@ -540,7 +540,7 @@ static func civilian_texts(g: BuildGrid) -> PackedStringArray:
 				n += 1
 				sum += int(per_level[clampi(g.levels[id], 1, per_level.size()) - 1])
 		if n > 0:
-			out.append("%s ×%d: +%d %s/h" % [BuildingTypes.NAMES[kind], n, sum, EconomyConfig.SHORT_NAMES[res]])
+			out.append("%s ×%d: +%d %s/h" % [Lang.t(BuildingTypes.NAMES[kind]), n, sum, EconomyConfig.SHORT_NAMES[res]])
 	var by_producer := Goods.producers(g)
 	for producer: String in GoodsConfig.PRODUCERS:
 		var levels: Array = by_producer.get(producer, [])
@@ -567,7 +567,7 @@ static func civilian_texts(g: BuildGrid) -> PackedStringArray:
 				continue
 			for good: int in row[5] as Dictionary:
 				if goods_rate.has(good):
-					parts.append("%s %d/h" % [GoodsConfig.NAMES[good], int(goods_rate[good])])
+					parts.append("%s %d/h" % [Lang.t(GoodsConfig.NAMES[good]), int(goods_rate[good])])
 					goods_rate.erase(good)
 		for res: int in EconomyConfig.count():
 			if res_rate.has(res):
@@ -631,7 +631,7 @@ static func stock_texts(g: Goods) -> PackedStringArray:
 		return out
 	for good in stock_goods():
 		if good < g.amounts.size() and g.amounts[good] > 0:
-			out.append("%d %s" % [g.amounts[good], GoodsConfig.NAMES[good]])
+			out.append("%d %s" % [g.amounts[good], Lang.t(GoodsConfig.NAMES[good])])
 	return out
 
 
@@ -713,7 +713,7 @@ static func state_text(r: Recruitment, unit: int, g: BuildGrid, res: Research, c
 			return "zbadaj %s" % UnitTypes.required_tech(unit)
 		Recruitment.Result.NO_BUILDING:
 			var kind := UnitTypes.building(unit)
-			return "brak: %s" % (BuildingTypes.NAMES[kind] if kind >= 0 else "budynku")
+			return "brak: %s" % (Lang.t(BuildingTypes.NAMES[kind]) if kind >= 0 else "budynku")
 	return "w armii %d" % r.army_of(unit)
 
 
@@ -725,7 +725,7 @@ static func cost_text(unit: int, castle_age: int = 0) -> String:
 		parts.append("%d %s" % [int(res_cost[res]), EconomyConfig.SHORT_NAMES[res]])
 	var goods_cost := UnitTypes.goods_cost(unit, castle_age)
 	for good: int in goods_cost:
-		parts.append("%d %s" % [int(goods_cost[good]), GoodsConfig.NAMES[good]])
+		parts.append("%d %s" % [int(goods_cost[good]), Lang.t(GoodsConfig.NAMES[good])])
 	return ", ".join(parts)
 
 
@@ -745,7 +745,7 @@ static func missing_text(unit: int, g: Goods, castle_age: int = 0) -> String:
 			groups[maker] = []  # Array, bo PackedStringArray w słowniku to kopia
 			makers.append(maker)
 		var n := int(missing[good])
-		(groups[maker] as Array).append(GoodsConfig.NAMES[good] if n == 1 else "%d %s" % [n, GoodsConfig.NAMES[good]])
+		(groups[maker] as Array).append(Lang.t(GoodsConfig.NAMES[good]) if n == 1 else "%d %s" % [n, Lang.t(GoodsConfig.NAMES[good])])
 	var parts: PackedStringArray = []
 	for maker in makers:
 		var goods_list := ", ".join(PackedStringArray(groups[maker] as Array))
@@ -891,7 +891,7 @@ func _draw_tile(r: Rect2, unit: int, active: bool) -> void:
 	var icon_y := r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)
 	PixelIcons.draw_unit_badge(self, Vector2(r.position.x + 2, icon_y), unit)
 	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
-	var name: String = UnitTypes.SHORT_NAMES[unit]
+	var name: String = Lang.short(UnitTypes.SHORT_NAMES[unit])
 	var army := recruitment.army_of(unit)
 	var training := recruitment.in_training(unit)
 	# nazwa wyśrodkowana między ikoną klasy a licznikiem albo kłódką (#673)

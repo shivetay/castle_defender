@@ -180,12 +180,12 @@ static func missing_inputs(grid: BuildGrid, economy: Economy, goods: Goods, res_
 		var missing := ""
 		for res: int in row_def[3] as Dictionary:
 			if economy.amounts[res] < int((row_def[3] as Dictionary)[res]) and res_rates[res] <= 0:
-				missing = EconomyConfig.NAMES[res]
+				missing = Lang.t(EconomyConfig.NAMES[res])
 				break
 		if missing.is_empty():
 			for g: int in row_def[4] as Dictionary:
 				if goods.amounts[g] < int((row_def[4] as Dictionary)[g]) and not made[g]:
-					missing = GoodsConfig.NAMES[g]
+					missing = Lang.t(GoodsConfig.NAMES[g])
 					break
 		for g: int in row_def[5] as Dictionary:
 			if missing.is_empty():
@@ -216,7 +216,7 @@ static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan,
 		out.append([Rulers.ruler_name(grid.ruler), innate])
 	var commander := plan.commander_general(gens) if plan != null else null
 	if commander != null and commander.kind == Generals.Kind.CHIEF:
-		out.append(["Komendant: %s" % Generals.SHORT_NAMES[Generals.Kind.CHIEF], Generals.CHIEF_MORALE])
+		out.append(["Komendant: %s" % Lang.short(Generals.SHORT_NAMES[Generals.Kind.CHIEF]), Generals.CHIEF_MORALE])
 	return out
 
 
@@ -302,7 +302,7 @@ static func economy_rows(grid: BuildGrid, research: Research, economy: Economy, 
 			var tax := TAX_NOTE % TaxCollector.rate(grid.age())
 			note = tax if rates[res] == 0 else "%s %s" % [note, tax]
 			col = Palette.VALID
-		out.append(row(Icon.RES, res, EconomyConfig.NAMES[res], value, note, col))
+		out.append(row(Icon.RES, res, Lang.t(EconomyConfig.NAMES[res]), value, note, col))
 	return out
 
 
@@ -321,7 +321,7 @@ static func armory_rows(grid: BuildGrid, research: Research, economy: Economy, g
 		if missing.has(g):
 			note = (note + " " if not note.is_empty() else "") + MISSING_PREFIX + str(missing[g])
 			col = Palette.ACCENT
-		out.append(row(Icon.GOOD, g, GoodsConfig.NAMES[g], str(goods.amounts[g]), note, col))
+		out.append(row(Icon.GOOD, g, Lang.t(GoodsConfig.NAMES[g]), str(goods.amounts[g]), note, col))
 	return out
 
 

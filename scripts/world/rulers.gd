@@ -80,7 +80,7 @@ static func is_known(id: String) -> bool:
 
 
 static func ruler_name(id: String) -> String:
-	return str(NAMES.get(id, NAMES[DEFAULT]))
+	return Lang.t(str(NAMES.get(id, NAMES[DEFAULT])))
 
 
 ## Perk wrodzony władcy; pusty napis dla domyślnego i nieznanego.

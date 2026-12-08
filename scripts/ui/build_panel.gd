@@ -389,7 +389,7 @@ static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 		for row: Array in GoodsConfig.RECIPES:
 			if row[0] == producer:
 				for good: int in row[5] as Dictionary:
-					var name := GoodsConfig.NAMES[good]
+					var name := Lang.t(GoodsConfig.NAMES[good])
 					# ten sam towar z innego przepisu (np. strzały z żelaznym grotem, #465) już jest na liście
 					if goods.has(name):
 						continue
@@ -401,7 +401,7 @@ static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 		var fed: PackedStringArray = []
 		for u in TechLinks.units_fed_by(kind):
 			if UnitTypes.age(u) <= current_age:
-				fed.append(UnitTypes.SHORT_NAMES[u])
+				fed.append(Lang.short(UnitTypes.SHORT_NAMES[u]))
 		if not fed.is_empty():
 			parts.append("Do: " + ", ".join(fed))
 		var usage := input_usage(kind, lv)
@@ -411,7 +411,7 @@ static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 	if not units.is_empty():
 		var names: PackedStringArray = []
 		for u in units:
-			names.append(UnitTypes.SHORT_NAMES[u])
+			names.append(Lang.short(UnitTypes.SHORT_NAMES[u]))
 		parts.append("Szkoli: " + ", ".join(names))
 	if DESCRIPTIONS.has(kind):
 		parts.append(DESCRIPTIONS[kind] as String)
@@ -446,7 +446,7 @@ static func input_usage(kind: int, level: int = 0) -> String:
 			parts.append("%d %s/h" % [res_use[res], EconomyConfig.SHORT_NAMES[res]])
 	for good in goods_use.size():
 		if goods_use[good] > 0:
-			parts.append("%d %s/h" % [goods_use[good], GoodsConfig.NAMES[good].to_lower()])
+			parts.append("%d %s/h" % [goods_use[good], Lang.t(GoodsConfig.NAMES[good]).to_lower()])
 	return ", ".join(parts)
 
 
@@ -612,7 +612,7 @@ func _draw() -> void:
 	PixelUi.panel(self, grid_box(content_left, content_right), theme)
 	var tabs := tab_rects(content_left, content_right)
 	for i in tabs.size():
-		var name := BuildingTypes.CATEGORY_NAMES[i] if i < TROPHY_TAB else ""
+		var name := Lang.t(BuildingTypes.CATEGORY_NAMES[i]) if i < TROPHY_TAB else ""
 		PixelUi.tab(self, tabs[i], name, theme, i == category, _pressed == Target.TAB + i)
 	var icon := tabs[TROPHY_TAB]
 	draw_texture(trophy_texture(TROPHY_ICON_LEAGUE), (icon.position + (icon.size - Vector2(8, 8)) / 2.0).floor())

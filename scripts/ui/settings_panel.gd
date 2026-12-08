@@ -136,8 +136,8 @@ const PUSH_BUILD_OFF := "Koniec budowy: wył."
 const PUSH_UNAVAILABLE := "Powiadomienia działają w grze na Androidzie"
 ## Języki do wyboru (#64). Na razie gra mówi tylko po polsku, angielski to zapowiedź.
 const LANGUAGES: Array[String] = ["polski", "English"]
-## Po angielsku, bo widzi ją gracz, który wybrał angielski, a napisów EN jeszcze nie ma (#64).
-const ENGLISH_LATER := "English: coming soon, Polish for now"
+## Podpowiedź po przełączeniu języka, w wybranym języku (indeks GameLanguage): zmiana działa po restarcie (#64).
+const RESTART_HINTS: Array[String] = ["Uruchom grę ponownie, by zmienić język", "Restart the game to apply"]
 const OFFLINE_NOTE := "Gra offline, zapis na telefonie"
 ## Stan połączenia z serwerem (#22) według SupabaseClient.State: DISABLED, CONNECTING, ONLINE, OFFLINE.
 const NET_NOTES: Array[String] = [
@@ -591,8 +591,7 @@ func activate(t: int) -> void:
 	match t:
 		Target.LANGUAGE:
 			language = (language + 1) % LANGUAGES.size()
-			if language != GameLanguage.PL:
-				hint = ENGLISH_LATER
+			hint = RESTART_HINTS[language]
 			language_changed.emit(language)
 		Target.SOUND:
 			sound_on = not sound_on

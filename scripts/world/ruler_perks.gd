@@ -89,7 +89,7 @@ static func is_known(p: int) -> bool:
 
 
 static func perk_name(p: int) -> String:
-	return NAMES[p] if is_known(p) else "brak"
+	return Lang.t(NAMES[p]) if is_known(p) else "brak"
 
 
 ## Linia technologii perkowej `code` (0..LINES.size() - 1) albo -1, gdy to nie technologia linii.

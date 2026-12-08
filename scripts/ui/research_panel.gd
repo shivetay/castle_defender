@@ -348,7 +348,7 @@ static func requires_text(code: String, max_width: int) -> String:
 	var building := ResearchConfig.research_building(code)
 	var head: PackedStringArray = []
 	if building != BuildingTypes.Kind.MANOR:
-		head.append(BuildingTypes.NAMES[building])
+		head.append(Lang.t(BuildingTypes.NAMES[building]))
 	if reqs.is_empty() and head.is_empty():
 		return "Bez wymagań"
 	var named := head.duplicate()
@@ -360,7 +360,7 @@ static func requires_text(code: String, max_width: int) -> String:
 	## Za wąsko: skrót budynku (np. „Kwatery” zamiast „Kwatery żołdaków”, #400) i same kody technologii.
 	var short: PackedStringArray = []
 	if building != BuildingTypes.Kind.MANOR:
-		short.append(BuildingTypes.SHORT_NAMES[building])
+		short.append(Lang.short(BuildingTypes.SHORT_NAMES[building]))
 	short.append_array(PackedStringArray(reqs))
 	return fit_text("Wymaga: " + ", ".join(short), max_width)
 
@@ -489,7 +489,7 @@ func _draw() -> void:
 	PixelUi.panel(self, BuildPanel.grid_box(content_left, content_right), theme)
 	var tabs := tab_rects(content_left, content_right)
 	for i in tabs.size():
-		PixelUi.tab(self, tabs[i], TechTree.BRANCH_NAMES[i], theme, i == branch, _pressed == Target.TAB + i)
+		PixelUi.tab(self, tabs[i], Lang.t(TechTree.BRANCH_NAMES[i]), theme, i == branch, _pressed == Target.TAB + i)
 		var mark := tab_marker(i, reqs, next, linked)
 		if i != branch and mark.a > 0.0:
 			# powiązanie w innej gałęzi: pasek w kolorze ramki na dole zakładki (review #157)
@@ -579,7 +579,7 @@ func _draw_tile(r: Rect2, code: String, active: bool, frame: Color) -> void:
 	var label := code
 	if code == CastleDoctrine.TECH and state == TileState.DONE and doctrine != null \
 			and CastleDoctrine.is_known(doctrine.active):
-		label = CastleDoctrine.SHORT_NAMES[doctrine.active]  # aktywna doktryna (#107)
+		label = Lang.short(CastleDoctrine.SHORT_NAMES[doctrine.active])  # aktywna doktryna (#107)
 	PixelFont.draw_centered(self, r, label, col)
 	if TechTree.is_key(code):
 		draw_rect(Rect2(r.end.x - 3, r.position.y + 1, 2, 2), Palette.ACCENT)
@@ -712,7 +712,7 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 	# brakujący budynek badań na czerwono, jak brakujące surowce
 	var missing_building := PackedStringArray()
 	if grid != null and not Research.has_building(code, grid) and not r.is_done(code):
-		missing_building.append(BuildingTypes.NAMES[ResearchConfig.research_building(code)])
+		missing_building.append(Lang.t(BuildingTypes.NAMES[ResearchConfig.research_building(code)]))
 	links.append([requires_text(code, width), Palette.INK, "", missing_building])
 	var gives := gives_text(code, width)
 	if not gives.is_empty():
@@ -770,12 +770,12 @@ static func gives_text(code: String, max_width: int) -> String:
 static func gives_names(code: String, short: bool) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for unit in TechLinks.units_of(code):
-		out.append(UnitTypes.SHORT_NAMES[unit] if short else UnitTypes.unit_name(unit))
+		out.append(Lang.short(UnitTypes.SHORT_NAMES[unit]) if short else UnitTypes.unit_name(unit))
 	var effect := TechTree.effect(code)
 	for kind in TechLinks.buildings_of(code):
 		if effect.contains(BuildingTypes.NAMES[kind]):
 			continue
-		out.append(BuildingTypes.SHORT_NAMES[kind] if short else BuildingTypes.NAMES[kind])
+		out.append(Lang.short(BuildingTypes.SHORT_NAMES[kind]) if short else Lang.t(BuildingTypes.NAMES[kind]))
 	return out
 
 

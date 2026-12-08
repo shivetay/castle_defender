@@ -160,7 +160,7 @@ static func bot_target(i: int) -> Target:
 	t.is_bot = true
 	t.bot_idx = i
 	t.player_name = "Zamek-bot"
-	t.castle_name = BotRoster.NAMES[i]
+	t.castle_name = Lang.t(BotRoster.NAMES[i])
 	t.age = BotRoster.age_of(i)
 	t.map_seed = BotRoster.seed_of(i)
 	t.loot = BattleResult.estimate_bot_loot(i)

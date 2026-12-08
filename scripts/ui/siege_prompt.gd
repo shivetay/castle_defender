@@ -93,7 +93,7 @@ static func goods_text(goods: Dictionary) -> String:
 	var names: PackedStringArray = []
 	var n := 0
 	for good: int in goods:
-		names.append(GoodsConfig.NAMES[good])
+		names.append(Lang.t(GoodsConfig.NAMES[good]))
 		n = maxi(n, int(goods[good]))
 	return "Towary: po %d %s" % [n, ", ".join(names)]
 

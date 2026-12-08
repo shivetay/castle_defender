@@ -23,7 +23,7 @@ const DEFAULT_CHEST: Array[int] = [100, 120, 140, 160, 180, 200]
 
 ## Nazwa ligi `league` (0..5); spoza zakresu pusty napis.
 static func league_name(league: int) -> String:
-	return NAMES[league] if league >= 0 and league < NAMES.size() else ""
+	return Lang.t(NAMES[league]) if league >= 0 and league < NAMES.size() else ""
 
 
 ## Procent skrzyni ligi `league` z ustawień sezonu (albo z ADR 0098).
@@ -80,7 +80,7 @@ static func threshold(state: SeasonState, league: int) -> int:
 static func earned(state: SeasonState, league: int) -> PackedStringArray:
 	var percent := state.perk_chest_mult if state != null and state.has_perks else chest_percent(state, league)
 	var out := PackedStringArray(["Skrzynia sezonu %s w poczcie" % multiplier_text(percent)])
-	out.append("Odznaka i %s ligi %s" % [CRESTS[clampi(league, 0, CRESTS.size() - 1)], NAMES_GEN[league]])
+	out.append("Odznaka i %s ligi %s" % [CRESTS[clampi(league, 0, CRESTS.size() - 1)], Lang.t(NAMES_GEN[league])])
 	out.append("Trofeum sezonu na zamek")
 	var general := state.general_league if state != null and state.has_season else 2
 	var slot := state.slot_league if state != null and state.has_season else 3

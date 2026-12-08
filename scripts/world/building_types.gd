@@ -204,27 +204,27 @@ static func count() -> int:
 ## Bez `research` i `level` nazwa z NAMES.
 static func name_of(kind: int, research: Research = null, level: int = 0) -> String:
 	if kind == Kind.SCOUT_HOUSE and research != null and research.is_done("S3"):
-		return SCOUT_HOUSE_S3_NAME
+		return Lang.t(SCOUT_HOUSE_S3_NAME)
 	if Ages.of_level(level) >= 3 and AGE_IV_NAMES.has(kind):
-		return AGE_IV_NAMES[kind]
+		return Lang.t(AGE_IV_NAMES[kind])
 	if Ages.of_level(level) >= 2 and AGE_III_NAMES.has(kind):
-		return AGE_III_NAMES[kind]
+		return Lang.t(AGE_III_NAMES[kind])
 	if kind == Kind.KEEP and Ages.of_level(level) == 1:
-		return KEEP_AGE_II_NAME
+		return Lang.t(KEEP_AGE_II_NAME)
 	if kind == Kind.CHAPEL and Ages.of_level(level) >= 1:
-		return CHAPEL_AGE_II_NAME
-	return NAMES[kind]
+		return Lang.t(CHAPEL_AGE_II_NAME)
+	return Lang.t(NAMES[kind])
 
 
 ## Krótka nazwa (kafelki, kolejka) z uwzględnieniem poziomu, jak name_of.
 static func short_name_of(kind: int, level: int = 0) -> String:
 	if Ages.of_level(level) >= 3 and AGE_IV_SHORT_NAMES.has(kind):
-		return AGE_IV_SHORT_NAMES[kind]
+		return Lang.short(AGE_IV_SHORT_NAMES[kind])
 	if Ages.of_level(level) >= 2 and AGE_III_SHORT_NAMES.has(kind):
-		return AGE_III_SHORT_NAMES[kind]
+		return Lang.short(AGE_III_SHORT_NAMES[kind])
 	if kind == Kind.CHAPEL and Ages.of_level(level) >= 1:
-		return CHAPEL_AGE_II_NAME
-	return SHORT_NAMES[kind]
+		return Lang.short(CHAPEL_AGE_II_NAME)
+	return Lang.short(SHORT_NAMES[kind])
 
 
 ## Czy budynek jest z drewna (wszystko poza wałem ziemnym, polem lnu, fosą suchą i wodną, #446, kopcem, studnią,

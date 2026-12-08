@@ -279,12 +279,12 @@ func problem(squad_count: int, age: int, research: Research = null, units: Array
 		if o.manoeuvre < 0 or o.manoeuvre >= MANOEUVRE_NAMES.size():
 			return "Nieznany manewr"
 		if MANOEUVRE_AGE[o.manoeuvre] > age:
-			return "%s: wymaga późniejszej epoki" % MANOEUVRE_NAMES[o.manoeuvre]
+			return "%s: wymaga późniejszej epoki" % Lang.t(MANOEUVRE_NAMES[o.manoeuvre])
 		var unit := units[o.squad - 1] if o.squad >= 1 and o.squad <= units.size() else -1
 		if research != null and not manoeuvre_unlocked(o.manoeuvre, research, unit):
 			return tech_hint(o.manoeuvre, unit)
 		if o.squad <= units.size() and not unit_can(o.manoeuvre, units[o.squad - 1]):
-			return "Oddział %d, %s: %s" % [o.squad, MANOEUVRE_NAMES[o.manoeuvre], UNIT_HINTS[o.manoeuvre]]
+			return "Oddział %d, %s: %s" % [o.squad, Lang.t(MANOEUVRE_NAMES[o.manoeuvre]), UNIT_HINTS[o.manoeuvre]]
 		if o.manoeuvre == Manoeuvre.COVER and (o.escort < 1 or o.escort > squad_count or o.escort == o.squad):
 			return "Oddział %d: wskaż oddział do osłony" % o.squad
 		if o.manoeuvre == Manoeuvre.SIEGE and (o.escort < 1 or o.escort > squad_count or o.escort == o.squad \
@@ -352,7 +352,7 @@ static func manoeuvre_unlocked(m: int, research: Research, unit: int = -1) -> bo
 ## Komunikat o brakującej technologii manewru, np. „Oskrzydlenie: zbadaj A4 Taktyka oskrzydlenia”.
 static func tech_hint(m: int, unit: int = -1) -> String:
 	var tech := manoeuvre_tech(m, unit)
-	return "%s: zbadaj %s %s" % [MANOEUVRE_NAMES[m], tech, TechTree.tech_name(tech)]
+	return "%s: zbadaj %s %s" % [Lang.t(MANOEUVRE_NAMES[m]), tech, TechTree.tech_name(tech)]
 
 
 func to_dict() -> Dictionary:

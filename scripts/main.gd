@@ -1533,7 +1533,7 @@ func _refresh_preview() -> void:
 func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 	var blocker := p.blocker(grid)
 	if blocker != 0:
-		return "Tu stoi %s" % BuildingTypes.NAMES[grid.kinds[blocker]]
+		return "Tu stoi %s" % Lang.t(BuildingTypes.NAMES[grid.kinds[blocker]])
 	if result == BuildQueue.Result.NEEDS_TECH and BuildConfig.is_unlocked(p.kind, research):
 		# technologia poziomu po drodze do epoki budowy (#664), np. U3 dla Kaplicy
 		var level := BuildQueue.new_level(p.kind, p.age)
@@ -1545,7 +1545,7 @@ func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 	if result == BuildQueue.Result.NEEDS_TECH:
 		return _tech_hint(p.kind)
 	if result == BuildQueue.Result.NO_PLACE and _lacks_water(p.anchor, p.kind):
-		return WATER_HINT % BuildingTypes.NAMES[p.kind]
+		return WATER_HINT % Lang.t(BuildingTypes.NAMES[p.kind])
 	if result == BuildQueue.Result.NO_PLACE and p.kind == BuildingTypes.Kind.PLATFORM:
 		return PLATFORM_HINT
 	return queue.message(result)
@@ -1717,7 +1717,7 @@ func _on_build_panel_closed() -> void:
 static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1, level: int = 0,
 		ruler: String = "") -> String:
 	if kind == BuildingTypes.Kind.TROPHY:
-		return "%s: bez kosztu, staje od razu" % BuildingTypes.NAMES[kind]
+		return "%s: bez kosztu, staje od razu" % Lang.t(BuildingTypes.NAMES[kind])
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var n := length if BuildingTypes.has_segments(kind) else 1
 	return "%s: %s, %s" % [BuildingTypes.name_of(kind, null, lv), Hud.cost_text(BuildConfig.new_cost(kind, lv, n)),
@@ -1742,7 +1742,7 @@ func _lacks_water(cell: Vector2i, kind: int) -> bool:
 ## Komunikat o brakującej technologii, np. „Chata myśliwego: zbadaj G18 Łowiectwo”.
 func _tech_hint(kind: int) -> String:
 	var tech := BuildConfig.required_tech(kind)
-	return "%s: zbadaj %s %s" % [BuildingTypes.NAMES[kind], tech, TechTree.tech_name(tech)]
+	return "%s: zbadaj %s %s" % [Lang.t(BuildingTypes.NAMES[kind]), tech, TechTree.tech_name(tech)]
 
 
 func _select(id: int) -> void:
@@ -3625,7 +3625,7 @@ func _on_queue_cancel(id: int) -> void:
 	var o := queue.order_for(id)
 	if o == null:
 		return
-	var title := BuildingTypes.NAMES[o.kind]
+	var title := Lang.t(BuildingTypes.NAMES[o.kind])
 	queue.cancel(grid, economy, id, _now_ms())
 	hud.message = "Anulowano: %s, surowce wróciły" % title
 	if grid.market_id() == 0:
@@ -3757,7 +3757,7 @@ func _on_general_promote(kind: int) -> void:
 
 func _on_general_perk(kind: int, perk: int) -> void:
 	var r := generals.choose_perk(kind, perk, grid.age())
-	_general_done(r, "%s: %s" % [Generals.full_name(kind) if kind >= 0 else "", Generals.PERK_NAMES[perk]])
+	_general_done(r, "%s: %s" % [Generals.full_name(kind) if kind >= 0 else "", Lang.t(Generals.PERK_NAMES[perk])])
 
 
 ## Zwolnienie z miejsca (#788): zwykły znika, kupiony idzie do rezerwy; schodzi też z dowództwa obrony.
@@ -3787,9 +3787,9 @@ func _on_train_requested(unit: int, squad_id: int) -> void:
 	var now := _now_ms()
 	var result := recruitment.start_any(unit, squad_id, grid, economy, goods, research, grid.age(), now)
 	if result == Recruitment.Result.OK:
-		hud.message = "Szkolenie: %s, oddział %s (%s)" % [UnitTypes.SHORT_NAMES[unit],
+		hud.message = "Szkolenie: %s, oddział %s (%s)" % [Lang.short(UnitTypes.SHORT_NAMES[unit]),
 				RecruitPanel.squad_label(recruitment, unit, recruitment.last_squad),
-				BuildingTypes.NAMES[grid.kinds[recruitment.last_building]]]
+				Lang.t(BuildingTypes.NAMES[grid.kinds[recruitment.last_building]])]
 		# kolejne jednostki domyślnie do tego samego oddziału, póki ma miejsce
 		var keep := recruitment.free_in_squad(recruitment.last_squad) > 0
 		recruit_panel.target_squad = recruitment.last_squad if keep else recruitment.default_squad(unit)
@@ -3807,7 +3807,7 @@ func _on_resource_info(res: int) -> void:
 	var boost_left := economy.boost_end_ms(res, economy.last_update_ms) - economy.last_update_ms
 	if boost_left > 0:
 		lines.append("Podwójne zbiory: jeszcze %s" % ShopNet.countdown(boost_left))
-	info_popup.open(EconomyConfig.NAMES[res], lines)
+	info_popup.open(Lang.t(EconomyConfig.NAMES[res]), lines)
 
 
 ## Okienko limitu armii z ekranu Wojsko: skąd bierze się limit i jak go podnieść.
@@ -4127,8 +4127,8 @@ func _write_push_consent(consent: int) -> void:
 
 
 ## Przełącznik Dźwięk w Ustawieniach (#475): zapisany w profilu, działa od razu.
+## Wybór języka zapisuje się od razu, a działa po restarcie gry (#64): panele i tekstury nie przerysowują się w locie.
 func _on_language_changed(index: int) -> void:
-	GameLanguage.apply(index)
 	GameLanguage.save_index(index)
 
 
@@ -4790,7 +4790,7 @@ static func card_output(kind: int, level: int, research: Research = null, age: i
 		for good: int in row[5] as Dictionary:
 			if not seen.has(good):
 				seen.append(good)
-				out.append([Hud.OUTPUT_GOOD, good, GoodsConfig.NAMES[good]])
+				out.append([Hud.OUTPUT_GOOD, good, Lang.t(GoodsConfig.NAMES[good])])
 	return out
 
 
@@ -4960,7 +4960,7 @@ func _on_seal_pressed() -> void:
 	var result := queue.order_build(grid, economy, cell, kind, _now_ms(), research)
 	if result == BuildQueue.Result.OK:
 		seal_check.prune(grid)
-		hud.message = "Uszczelnianie: %s, %s" % [BuildingTypes.NAMES[kind],
+		hud.message = "Uszczelnianie: %s, %s" % [Lang.t(BuildingTypes.NAMES[kind]),
 				Hud.format_time(_build_time(kind, BuildConfig.start_level(kind), grid.ruler_perk, grid.ruler))]
 		_save()
 	elif result == BuildQueue.Result.NEEDS_TECH:
@@ -4984,7 +4984,7 @@ func _on_demolish_armed() -> void:
 ## Środkowy przycisk karty: Anuluj dla budynku w kolejce, inaczej Rozbierz (Dworu i donżonu nie można).
 func _on_middle_button() -> void:
 	_tick()
-	var title := BuildingTypes.NAMES[grid.kinds[_selected_id]]
+	var title := Lang.t(BuildingTypes.NAMES[grid.kinds[_selected_id]])
 	var trophy := grid.kinds[_selected_id] == BuildingTypes.Kind.TROPHY
 	if queue.has_order(_selected_id):
 		queue.cancel(grid, economy, _selected_id, _now_ms())

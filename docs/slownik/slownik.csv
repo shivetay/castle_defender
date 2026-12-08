@@ -320,7 +320,7 @@ general_spec.1,generałowie,obrona,,defence,,OK,EN draft,29,34,,
 general_spec.2,generałowie,zwiad,,scouting,,OK,EN draft,24,37,,
 general_spec.3,generałowie,morale,,morale,,OK,EN draft,30,30,,
 doctrine.0,doktryny,Rycerska,Ryc,Knightly,Kni,OK,EN draft,13,13,,
-doctrine.1,doktryny,Murów,Mur,Walls,Wal,OK,EN draft,15,15,,
+doctrine.1,doktryny,Murów,Mur,Walls,Wall,OK,EN draft,15,20,ryzyko ucięcia,
 doctrine.2,doktryny,Kupiecka,Kup,Mercantile,Mer,OK,EN draft,14,15,,
 star.0,wynik,Brama zdobyta,,Gate taken,,OK,EN draft,61,45,,
 star.1,wynik,Połowa zamku,,Half the castle,,OK,EN draft,59,68,,
@@ -336,7 +336,7 @@ age.year,epoki,Epoka I · 550 r.,,Age I · AD 550,,OK,EN draft,61,54,,
 category.fortifications,kategorie,Umocnienia,,Fortifications,,OK,EN draft,48,64,ryzyko ucięcia,
 category.economy,kategorie,Gospodarka,,Economy,,OK,EN draft,49,34,,
 category.producers,kategorie,Wytwórcy,,Crafts,,OK,EN draft,38,28,,
-category.military,kategorie,Wojsko,,Military,,OK,EN draft,30,36,,
+category.military,kategorie,Wojsko,,Army,,OK,EN draft,30,19,,
 category.trophies,kategorie,Trofea,,Trophies,,OK,EN draft,28,37,,
 ui.hud.build,ui,Buduj,,Build,,OK,EN draft,24,23,,
 ui.hud.siege,ui,Oblężenie,,Siege,,OK,EN draft,43,23,,
@@ -381,7 +381,7 @@ ui.research.doctrine,ui,Doktryna: %s,,Doctrine: %s,,OK,EN draft,51,51,,
 ui.wiki,ui,Wiki,,Wiki,,OK,EN draft,18,18,,
 ui.shop.collect,ui,Odbierz,,Collect,,OK,EN draft,33,33,,
 ui.shop.buy,ui,Kup %d Zł,,Buy %d Gd,,OK,EN draft,37,38,,
-ui.news.board,ui,Tablica,,Board,,OK,EN draft,32,24,,
+ui.news.board,ui,Tablica,,Notice board,,OK,EN draft,32,55,,
 ui.news.news,ui,Wieści,,News,,OK,EN draft,28,20,,
 ui.news.season,ui,Sezon,,Season,,OK,EN draft,24,29,,
 ui.mail,ui,Poczta,,Mail,,OK,EN draft,28,19,,
@@ -534,3 +534,27 @@ bot.76,boty,Żelazny Bastion,,Iron Bastion,,OK,EN draft,69,54,,epoka IV
 bot.77,boty,Twierdza Hetmańska,,Hetman's Fortress,,OK,EN draft,86,78,,epoka IV
 bot.78,boty,Gwiaździsta Twierdza,,Star Fortress,,OK,EN draft,94,60,,epoka IV
 bot.79,boty,Twierdza Koronna,,Crown Fortress,,OK,EN draft,76,67,,epoka IV
+side.0,atak,Północ,,North,,OK,EN draft,29,23,,strona obozu (AttackSide)
+side.1,atak,Wschód,,East,,OK,EN draft,30,18,,strona obozu (AttackSide)
+side.2,atak,Południe,,South,,OK,EN draft,38,23,,strona obozu (AttackSide)
+side.3,atak,Zachód,,West,,OK,EN draft,29,19,,strona obozu (AttackSide)
+league_gen.0,ligi,Drewnianej,,Wooden,,OK,EN draft,49,30,,dopełniacz („do ligi …”)
+league_gen.1,ligi,Kamiennej,,Stone,,OK,EN draft,44,23,,dopełniacz („do ligi …”)
+league_gen.2,ligi,Żelaznej,,Iron,,OK,EN draft,39,18,,dopełniacz („do ligi …”)
+league_gen.3,ligi,Stalowej,,Steel,,OK,EN draft,39,23,,dopełniacz („do ligi …”)
+league_gen.4,ligi,Złotej,,Golden,,OK,EN draft,28,29,,dopełniacz („do ligi …”)
+league_gen.5,ligi,Cesarskiej,,Imperial,,OK,EN draft,48,38,,dopełniacz („do ligi …”)
+building.age.curtain_wall,budynki,Mur kurtynowy,,Curtain wall,,OK,EN draft,61,56,,nazwa zależna od epoki / technologii
+building.age.square_tower,budynki,Baszta czworoboczna,,Square tower,,OK,EN draft,92,57,,nazwa zależna od epoki / technologii
+building.age.portcullis_gate,budynki,Brama z broną,,Portcullis gate,,OK,EN draft,61,69,,nazwa zależna od epoki / technologii
+building.age.castellan_house,budynki,Dom kasztelana,,Castellan's house,,OK,EN draft,67,78,,nazwa zależna od epoki / technologii
+building.age.low_wall,budynki,Mur obniżony i pogrubiony,,Low thick wall,,OK,EN draft,114,65,,nazwa zależna od epoki / technologii
+building.age.artillery_tower,budynki,Baszta artyleryjska,,Artillery tower,,OK,EN draft,88,69,,nazwa zależna od epoki / technologii
+building.age.chapel,budynki,Kaplica,,Chapel,,OK,EN draft,33,29,,nazwa zależna od epoki / technologii
+building.age.motte_tower,budynki,Wieża na kopcu,,Motte tower,,OK,EN draft,65,51,,nazwa zależna od epoki / technologii
+building.s3.scout_house,budynki,Dom zwiadowców,,Scouts' house,,OK,EN draft,70,58,,nazwa zależna od epoki / technologii
+building.age.wall,budynki,,Mur,,Wall,OK,EN draft,15,20,,skrót zależny od epoki
+building.age.tower,budynki,,Baszta,,Tower,OK,EN draft,28,24,,skrót zależny od epoki
+building.age.gate,budynki,,Brama,,Gate,OK,EN draft,25,18,,skrót zależny od epoki
+building.age.rondel,budynki,,Rondel,,Rondel,OK,EN draft,29,29,,skrót zależny od epoki
+building.age.chapel,budynki,,Kaplica,,Chapel,OK,EN draft,33,29,,skrót zależny od epoki

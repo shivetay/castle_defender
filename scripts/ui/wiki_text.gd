@@ -84,7 +84,7 @@ static func unit_entries() -> Array[Entry]:
 ## Nazwa klasy jednostki, z inżynierią dla machin (UnitTypes.ENGINEERING).
 static func class_name_of(unit: int) -> String:
 	var c := UnitTypes.unit_class(unit)
-	return ENGINEERING_NAME if c == UnitTypes.ENGINEERING else RecruitmentConfig.CLASS_NAMES[c]
+	return ENGINEERING_NAME if c == UnitTypes.ENGINEERING else Lang.t(RecruitmentConfig.CLASS_NAMES[c])
 
 
 static func unit_body(unit: int) -> PackedStringArray:
@@ -117,7 +117,7 @@ static func chain_lines(unit: int) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var res: PackedStringArray = []
 	for r: int in UnitTypes.resource_cost(unit):
-		res.append(EconomyConfig.NAMES[r])
+		res.append(Lang.t(EconomyConfig.NAMES[r]))
 	out.append("Surowce: %s." % _join(res))
 	var goods := UnitTypes.goods_cost(unit, UnitTypes.age(unit))
 	if goods.is_empty():
@@ -128,7 +128,7 @@ static func chain_lines(unit: int) -> PackedStringArray:
 		var row: Array = UnitTypes.AGE_GOODS_COST[unit]
 		var later: PackedStringArray = []
 		for good: int in row[1] as Dictionary:
-			later.append(GoodsConfig.NAMES[good])
+			later.append(Lang.t(GoodsConfig.NAMES[good]))
 		out.append("W zamku epoki %s zamiast tego: %s." % [ROMAN[int(row[0])], ", ".join(later)])
 	return out
 
@@ -138,8 +138,8 @@ static func good_chain(good: int, age: int) -> String:
 	var inputs := good_inputs(good, age)
 	var maker := GoodsConfig.producer_name(good)
 	if inputs.is_empty():
-		return "%s: %s." % [GoodsConfig.NAMES[good], maker]
-	return "%s: %s, z: %s." % [GoodsConfig.NAMES[good], maker, ", ".join(inputs)]
+		return "%s: %s." % [Lang.t(GoodsConfig.NAMES[good]), maker]
+	return "%s: %s, z: %s." % [Lang.t(GoodsConfig.NAMES[good]), maker, ", ".join(inputs)]
 
 
 ## Wejścia (surowce i towary) przepisów, które dają towar `good` do epoki `age` (próg poziomu przepisu), bez powtórzeń;
@@ -150,11 +150,11 @@ static func good_inputs(good: int, age: int = Ages.COUNT - 1) -> PackedStringArr
 		if not (row[5] as Dictionary).has(good) or Ages.of_level(int(row[1])) > age:
 			continue
 		for r: int in row[3] as Dictionary:
-			if not out.has(EconomyConfig.NAMES[r]):
-				out.append(EconomyConfig.NAMES[r])
+			if not out.has(Lang.t(EconomyConfig.NAMES[r])):
+				out.append(Lang.t(EconomyConfig.NAMES[r]))
 		for g: int in row[4] as Dictionary:
-			if not out.has(GoodsConfig.NAMES[g]):
-				out.append(GoodsConfig.NAMES[g])
+			if not out.has(Lang.t(GoodsConfig.NAMES[g])):
+				out.append(Lang.t(GoodsConfig.NAMES[g]))
 	return out
 
 
@@ -166,12 +166,12 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		return out
 	var strong: PackedStringArray = []
 	for c in UnitTypes.strong_against(unit):
-		strong.append(RecruitmentConfig.CLASS_NAMES[c])
-	if UnitTypes.ARMOR_PIERCING.has(unit) and not strong.has(RecruitmentConfig.CLASS_NAMES[RecruitmentConfig.UnitClass.HEAVY]):
-		strong.append(RecruitmentConfig.CLASS_NAMES[RecruitmentConfig.UnitClass.HEAVY])
+		strong.append(Lang.t(RecruitmentConfig.CLASS_NAMES[c]))
+	if UnitTypes.ARMOR_PIERCING.has(unit) and not strong.has(Lang.t(RecruitmentConfig.CLASS_NAMES[RecruitmentConfig.UnitClass.HEAVY])):
+		strong.append(Lang.t(RecruitmentConfig.CLASS_NAMES[RecruitmentConfig.UnitClass.HEAVY]))
 	var weak: PackedStringArray = []
 	for c in UnitTypes.weak_against(unit):
-		weak.append(RecruitmentConfig.CLASS_NAMES[c] + (" (drzewce)" if c == RecruitmentConfig.UnitClass.LIGHT
+		weak.append(Lang.t(RecruitmentConfig.CLASS_NAMES[c]) + (" (drzewce)" if c == RecruitmentConfig.UnitClass.LIGHT
 				and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.FAST else ""))
 	out.append("Dobrze bije: %s." % _join(strong))
 	out.append("Kontruje ją: %s." % _join(weak))
@@ -224,7 +224,7 @@ static func trophy_entry() -> Entry:
 static func building_body(kind: int) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var cat := BuildingTypes.category(kind)
-	var group := STARTING_GROUP if cat < 0 else BuildingTypes.CATEGORY_NAMES[cat].to_lower()
+	var group := STARTING_GROUP if cat < 0 else Lang.t(BuildingTypes.CATEGORY_NAMES[cat]).to_lower()
 	out.append("%s, %s." % [Ages.age_name(BuildPanel.age_of(kind)), group])
 	if BuildPanel.DESCRIPTIONS.has(kind):
 		out.append("%s." % BuildPanel.DESCRIPTIONS[kind])
@@ -233,7 +233,7 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append("Wymaga badania: %s." % TechTree.tech_name(tech))
 	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
 		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
-		out.append("Daje: %s." % EconomyConfig.NAMES[int(prod[0])])
+		out.append("Daje: %s." % Lang.t(EconomyConfig.NAMES[int(prod[0])]))
 	var producer: String = GoodsConfig.PRODUCER_KINDS.get(kind, "")
 	if not producer.is_empty():
 		var made: PackedStringArray = []
@@ -242,14 +242,14 @@ static func building_body(kind: int) -> PackedStringArray:
 			if row[0] != producer:
 				continue
 			for g: int in row[5] as Dictionary:
-				if not made.has(GoodsConfig.NAMES[g]):
-					made.append(GoodsConfig.NAMES[g])
+				if not made.has(Lang.t(GoodsConfig.NAMES[g])):
+					made.append(Lang.t(GoodsConfig.NAMES[g]))
 			for r: int in row[3] as Dictionary:
-				if not inputs.has(EconomyConfig.NAMES[r]):
-					inputs.append(EconomyConfig.NAMES[r])
+				if not inputs.has(Lang.t(EconomyConfig.NAMES[r])):
+					inputs.append(Lang.t(EconomyConfig.NAMES[r]))
 			for g: int in row[4] as Dictionary:
-				if not inputs.has(GoodsConfig.NAMES[g]):
-					inputs.append(GoodsConfig.NAMES[g])
+				if not inputs.has(Lang.t(GoodsConfig.NAMES[g])):
+					inputs.append(Lang.t(GoodsConfig.NAMES[g]))
 		out.append("Robi: %s." % _join(made))
 		out.append("Z: %s." % _join(inputs))
 		var units: PackedStringArray = []
@@ -363,7 +363,7 @@ static func _producer_kind(producer: String) -> int:
 static func good_entries() -> Array[Entry]:
 	var out: Array[Entry] = []
 	for good in GoodsConfig.count():
-		var e := Entry.new(GoodsConfig.NAMES[good], good_age(good), Icon.GOOD, good)
+		var e := Entry.new(Lang.t(GoodsConfig.NAMES[good]), good_age(good), Icon.GOOD, good)
 		e.body.append("Robi: %s." % _join(PackedStringArray([GoodsConfig.producer_name(good)])))
 		e.body.append("Z: %s." % _join(good_inputs(good)))
 		var units: PackedStringArray = []
@@ -402,10 +402,10 @@ static func _general_source(kind: int) -> String:
 static func general_entries() -> Array[Entry]:
 	var out: Array[Entry] = []
 	for kind in Generals.NAMES.size():
-		var e := Entry.new(Generals.NAMES[kind], Generals.KIND_AGE[kind])
+		var e := Entry.new(Lang.t(Generals.NAMES[kind]), Generals.KIND_AGE[kind])
 		var specs: PackedStringArray = []
 		for spec: int in Generals.SPECS[kind]:
-			specs.append(Generals.SPEC_NAMES[spec])
+			specs.append(Lang.t(Generals.SPEC_NAMES[spec]))
 		e.body.append("%s, najlepszy w: %s." % [Ages.age_name(Generals.KIND_AGE[kind]), _join(specs)])
 		e.body.append("Perk: %s." % Generals.MAIN_PERKS[kind])
 		e.body.append(_general_source(kind))
@@ -413,7 +413,7 @@ static func general_entries() -> Array[Entry]:
 	var perks := Entry.new("Perki dodatkowe", -1)
 	perks.body.append("Generał wybiera jeden perk dodatkowy na poziomie %d." % Generals.PERK_LEVEL)
 	for p in Generals.PERK_NAMES.size():
-		perks.body.append("%s (%s): %s." % [Generals.PERK_NAMES[p], Ages.age_name(Generals.PERK_AGE[p]),
+		perks.body.append("%s (%s): %s." % [Lang.t(Generals.PERK_NAMES[p]), Ages.age_name(Generals.PERK_AGE[p]),
 				Generals.PERK_DESC[p]])
 	perks.body.append("Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały.")
 	out.append(perks)
@@ -445,7 +445,7 @@ static func start_entry() -> Entry:
 static func season_entry() -> Entry:
 	var season := Entry.new("Sezony i ligi", -1)
 	season.body.append("Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s." % [
-			SeasonLadder.NAMES_GEN[0], SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE]])
+			Lang.t(SeasonLadder.NAMES_GEN[0]), Lang.t(SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE])])
 	season.body.append("Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig.")
 	season.body.append("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada.")
 	season.body.append("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie.")
@@ -461,7 +461,7 @@ static func hall_entry() -> Entry:
 	var e := Entry.new("Sala chwały", -1)
 	e.body.append("Ranking, zakładka Chwała: top 4 każdego sezonu z miejscem, nickiem i odznaką ligi, na zawsze.")
 	e.body.append("Trafia tu top 4 z ligi od %s wzwyż, 48 h po końcu sezonu. Bez takiego gracza miejsce jest puste." %
-			SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE - 1])
+			Lang.t(SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE - 1]))
 	e.body.append("Po usunięciu konta wpis zostaje jako „%s”, bez nicku i odznaki." % HallOfFame.DELETED_NAME)
 	e.body.append("Skrzynia „%s” nad listą pokazuje podium z nagrodami top 4 trwającego sezonu." %
 			RankingPanel.CHEST_LABEL)
@@ -476,7 +476,7 @@ static func ruler_entry() -> Entry:
 	e.body.append("%s jest zawsze dostępny i nie ma perka. Nowych władców daje draft po sezonie." % Rulers.ruler_name(
 			Rulers.DEFAULT))
 	e.body.append("Top 4 sezonu z ligi od %s wzwyż przez 48 h ustawia kolejność władców w poczcie albo panelu władcy." %
-			SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE - 1])
+			Lang.t(SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE - 1]))
 	e.body.append("Serwer przydziela ich według miejsc, każdego władcę jednej osobie. Posiadanych się nie dostaje.")
 	e.body.append("Na starcie sezonu wybierasz władcę z odblokowanych. Wybór zostaje do końca sezonu.")
 	for id in Rulers.SEASONAL:

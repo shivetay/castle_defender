@@ -1,7 +1,7 @@
 # Słownik gry PL → EN
 
-`slownik.csv` to kanoniczne nazwy widoczne dla gracza i szkice angielskie (#400). Jest wejściem do lokalizacji (#64).
-Na razie nie korzysta z niego `TranslationServer`. Decyzje i niespójności opisuje notka
+`slownik.csv` to kanoniczne nazwy widoczne dla gracza i szkice angielskie (#400). Jest wejściem do lokalizacji (#64):
+nazwy z niego trafiają do [`localization/strings.csv`](../../localization/strings.csv), którego używa gra. Decyzje i niespójności opisuje notka
 [Słownik](../castle-defender-vault/Słownik.md) w vaultcie.
 
 ## Kolumny
@@ -23,4 +23,4 @@ Na razie nie korzysta z niego `TranslationServer`. Decyzje i niespójności opis
 Pozycje z danych gry (`EconomyConfig`, `Ages`, `BuildingTypes`, `GoodsConfig`, `UnitTypes`, `RecruitmentConfig`, `AttackPlan`,
 `DefensePlan`, `TrapConfig`, `TechTree`, `Rulers`, `RulerPerks`, `Generals`, `CastleDoctrine`, `BattleResult`) mają klucze
 z enumów, więc nowa jednostka czy budynek to nowy wiersz z kluczem z enumu. Pozostałe wiersze (UI, wyniki, ligi, Skarbiec, boty `bot.<indeks w BotRoster.NAMES>`)
-dopisuje się ręcznie. Przy zmianie nazwy w kodzie zmieniasz `pl` i `status_pl` w tym pliku.
+dopisuje się ręcznie. Przy zmianie nazwy w kodzie zmieniasz `pl` i `status_pl` w tym pliku, a tłumaczenie także w `localization/strings.csv`.

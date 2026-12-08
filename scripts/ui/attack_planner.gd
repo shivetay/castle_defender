@@ -261,7 +261,7 @@ static func set_end(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout:
 static func target_text(grid: BuildGrid, id: int, scout: ScoutIntel = null) -> String:
 	if scout != null and not scout.shows(grid.buildings[id]):
 		return HIDDEN_TARGET
-	return "Cel: %s" % BuildingTypes.NAMES[grid.kinds[id]]
+	return "Cel: %s" % Lang.t(BuildingTypes.NAMES[grid.kinds[id]])
 
 
 static func clear(o: AttackPlan.Order) -> void:
@@ -288,7 +288,7 @@ static func retreat_text(percent: int) -> String:
 
 ## Opis rozkazu na pasku nad oddziałami: [manewr, start i odwrót].
 static func describe(o: AttackPlan.Order) -> Array[String]:
-	var name := AttackPlan.MANOEUVRE_NAMES[o.manoeuvre]
+	var name := Lang.t(AttackPlan.MANOEUVRE_NAMES[o.manoeuvre])
 	if o.manoeuvre == AttackPlan.Manoeuvre.COVER and o.escort > 0:
 		name = "Osłona oddziału %d" % o.escort
 	elif o.manoeuvre == AttackPlan.Manoeuvre.SIEGE and o.escort > 0:

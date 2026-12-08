@@ -209,7 +209,7 @@ static func kinds_in_age(age: int) -> Array[int]:
 
 ## Imię i funkcja, np. „Aren, Wódz drużyny”.
 static func full_name(kind: int) -> String:
-	return "%s, %s" % [GIVEN_NAMES[kind], NAMES[kind]]
+	return "%s, %s" % [GIVEN_NAMES[kind], Lang.t(NAMES[kind])]
 
 
 ## Specjalizacje rodzaju `kind` (Spec), główna pierwsza.
@@ -224,7 +224,7 @@ static func specs(kind: int) -> Array[int]:
 static func spec_label(kind: int) -> String:
 	var parts: PackedStringArray = []
 	for s in specs(kind):
-		parts.append(SPEC_NAMES[s])
+		parts.append(Lang.t(SPEC_NAMES[s]))
 	var text := ", ".join(parts)
 	return text.left(1).to_upper() + text.substr(1)
 

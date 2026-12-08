@@ -177,7 +177,7 @@ func detail(t: int, i: int) -> PackedStringArray:
 		Tab.CRESTS:
 			var c := state.crests[i]
 			return PackedStringArray([_upper_first(SeasonLadder.CRESTS[c.y]),
-				"Liga %s, Sezon %d%s" % [SeasonLadder.NAMES[c.y], c.x, shown]])
+				"Liga %s, Sezon %d%s" % [Lang.t(SeasonLadder.NAMES[c.y]), c.x, shown]])
 		Tab.BADGES:
 			if is_title(i):
 				return PackedStringArray([title_word(state.title.y, true),
@@ -185,7 +185,7 @@ func detail(t: int, i: int) -> PackedStringArray:
 			var b := state.badges[i]
 			match b.kind:
 				TreasuryNet.BadgeKind.LEAGUE:
-					return PackedStringArray(["Odznaka ligi %s" % SeasonLadder.NAMES_GEN[b.league],
+					return PackedStringArray(["Odznaka ligi %s" % Lang.t(SeasonLadder.NAMES_GEN[b.league]),
 						"Sezon %d%s" % [b.season, shown]])
 				TreasuryNet.BadgeKind.PIONEER:
 					return PackedStringArray(["Odznaka Pionier", "Za Sezon %d%s" % [b.season, shown]])
@@ -193,7 +193,7 @@ func detail(t: int, i: int) -> PackedStringArray:
 				b.season, shown]])
 		Tab.UNITS:
 			var v := state.legacy[i]
-			return PackedStringArray(["%s, proporzec ligi %s" % [UnitTypes.unit_name(v.y), SeasonLadder.NAMES_GEN[v.z]],
+			return PackedStringArray(["%s, proporzec ligi %s" % [UnitTypes.unit_name(v.y), Lang.t(SeasonLadder.NAMES_GEN[v.z])],
 				"Sezon %d · Kwatera weteranów%s" % [v.x, shown]])
 		Tab.TROPHIES:
 			var tr := trophies[i]
@@ -204,7 +204,7 @@ func detail(t: int, i: int) -> PackedStringArray:
 		Tab.RULERS:
 			if i < rulers.size():
 				return PackedStringArray([Rulers.ruler_name(rulers[i]), RULER_NOTE])
-			return PackedStringArray([Generals.NAMES[generals[i - rulers.size()]], GENERAL_NOTE])
+			return PackedStringArray([Lang.t(Generals.NAMES[generals[i - rulers.size()]]), GENERAL_NOTE])
 	return PackedStringArray()
 
 

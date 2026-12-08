@@ -155,7 +155,7 @@ static func perk_top(box: Rect2, head: int) -> float:
 ## Nazwa perka z technologii, który działa w zamku z epoki `castle_age`; pusta, gdy perka jeszcze nie ma.
 static func tech_name(r: Research, castle_age: int) -> String:
 	var p := RulerPerks.from_research(r, castle_age)
-	return RulerPerks.NAMES[p] if RulerPerks.is_known(p) else ""
+	return Lang.t(RulerPerks.NAMES[p]) if RulerPerks.is_known(p) else ""
 
 
 ## Opis premii perka z technologii; pusty, gdy perka jeszcze nie ma.

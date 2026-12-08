@@ -188,7 +188,7 @@ static func consumer_name_width(row: Array) -> int:
 
 ## Napis towaru w okienku odbiorców, np. „20 Strzały”, a bez liczby (wejście wytwórcy) sama nazwa.
 static func good_label(good: int, count: int) -> String:
-	return GoodsConfig.NAMES[good] if count <= 0 else "%d %s" % [count, GoodsConfig.NAMES[good]]
+	return Lang.t(GoodsConfig.NAMES[good]) if count <= 0 else "%d %s" % [count, Lang.t(GoodsConfig.NAMES[good])]
 
 
 ## Szerokość towaru w okienku odbiorców: ikona i napis.

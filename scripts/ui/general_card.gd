@@ -58,7 +58,7 @@ static func lines(g: Generals, kind: int, none_text: String) -> Array[String]:
 	var out: Array[String] = [Generals.label(gen), "Specjalizacja: %s" % Generals.spec_label(kind).to_lower(),
 			Generals.MAIN_PERKS[kind]]
 	if gen.perk != Generals.Perk.NONE:
-		out.append("%s: %s" % [Generals.PERK_NAMES[gen.perk], Generals.PERK_DESC[gen.perk]])
+		out.append("%s: %s" % [Lang.t(Generals.PERK_NAMES[gen.perk]), Generals.PERK_DESC[gen.perk]])
 	return out
 
 

@@ -227,7 +227,7 @@ static func default_name(o: Offer) -> String:
 			return BOOST_NAME
 		Kind.GENERAL:
 			return Generals.full_name(o.general)
-	return EconomyConfig.NAMES[o.resource]
+	return Lang.t(EconomyConfig.NAMES[o.resource])
 
 
 ## Zawartość pakietu na karcie („300 Dr 200 Ka 200 Ży”; skróty surowców rysują się jako ikony): jeden wiersz

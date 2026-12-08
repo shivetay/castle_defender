@@ -26,6 +26,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `info_popup.gd` / `info_text.gd` | Karty info i teksty |
 | `settings_panel.gd` | Ustawienia w okienku epoki z ikonami: język (flagi), dźwięk, samouczek, powiadomienia, konto Google, Discord, Zacznij od nowa; potwierdzenia jako okienka (#177, #673) |
 | `game_language.gd` | Język gry (#64): telefon po polsku → PL, każdy inny → EN; wybór z Ustawień w profilu gracza (`language`) ma pierwszeństwo; ustawia `TranslationServer` |
+| `lang.gd` | Tłumaczenie napisów (#64): `Lang.t(pl)` i `Lang.short(pl)` (skróty, klucz `skrót:`); klucz to polski tekst, EN z `localization/strings.csv`; brak EN → polski |
 | `onboarding_panel.gd` | Pierwsze uruchomienie: imię gracza, nazwa zamku, domyślny władca (#228) (okienko w ramce epoki, #673) |
 | `tutorial_hints.gd` / `tutorial_prompt.gd` | Mini-samouczek: podświetlenie kolejnego dotknięcia i pytanie o wyłączenie (#251) |
 | `sync_curtain.gd` / `sync_loader_panel.gd` | Zasłona ładowania przy synchronizacji z serwerem: każdy start z serwerem i przywracanie zamku, bez migania (#316, #502) |

@@ -147,7 +147,7 @@ static func unit_rows(r: Recruitment, g: BuildGrid, now: int) -> Array[Dictionar
 	var seen: Dictionary[int, int] = {}
 	for id in ids:
 		var kind: int = g.kinds.get(id, -1)
-		var name := BuildingTypes.NAMES[kind] if kind >= 0 else "?"
+		var name := Lang.t(BuildingTypes.NAMES[kind]) if kind >= 0 else "?"
 		seen[kind] = int(seen.get(kind, 0)) + 1
 		if seen[kind] > 1:
 			name += " %d" % seen[kind]
@@ -163,7 +163,7 @@ static func unit_rows(r: Recruitment, g: BuildGrid, now: int) -> Array[Dictionar
 				progress = clampi((now - o.start_ms) * 1000 / o.duration_ms, 0, 1000)
 			out.append({
 				"header": false,
-				"title": UnitTypes.SHORT_NAMES[o.unit],
+				"title": Lang.short(UnitTypes.SHORT_NAMES[o.unit]),
 				"squad": "oddz. " + RecruitPanel.squad_label(r, o.unit, o.squad_id),
 				"time": Hud.format_time(t - now),
 				"progress": progress,
@@ -198,7 +198,7 @@ static func confirm_text(q: BuildQueue, id: int) -> String:
 	var o := q.order_for(id)
 	if o == null:
 		return ""
-	return "Anulować %s? Zwrot: %s" % [BuildingTypes.SHORT_NAMES[o.kind], Hud.cost_text(o.cost)]
+	return "Anulować %s? Zwrot: %s" % [Lang.short(BuildingTypes.SHORT_NAMES[o.kind]), Hud.cost_text(o.cost)]
 
 
 # --- Układ ----------------------------------------------------------------------------------------
