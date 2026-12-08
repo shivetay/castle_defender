@@ -151,17 +151,17 @@ static func squad_rect(view: Vector2, left: float, i: int) -> Rect2:
 
 ## Napis rezerwy za 1. falą (#691): „Rezerwa: M oddz.”.
 static func reserve_text(m: int) -> String:
-	return "Rezerwa: %d oddz." % m
+	return Lang.t("Rezerwa: %d oddz.") % m
 
 
 ## Napis rezerwy, który mieści się za kafelkami `tiles` oddziałów 1. fali: pełny, bez „oddz.” (epoka III) albo
 ## skrót „Rez. M”, gdy kafelków jest dużo (epoki IV–VI).
 static func reserve_fit(view: Vector2, left: float, right: float, tiles: int, m: int) -> String:
 	var from := squad_rect(view, left, tiles).position.x
-	for text: String in [reserve_text(m), "Rezerwa: %d" % m]:
+	for text: String in [reserve_text(m), Lang.t("Rezerwa: %d") % m]:
 		if from + PixelFont.text_width(text) <= right:
 			return text
-	return "Rez. %d" % m
+	return Lang.t("Rez. %d") % m
 
 
 ## Miejsce napisu `text` rezerwy w wierszu kafelków, dosunięte do prawej krawędzi treści.
@@ -239,30 +239,30 @@ static func attack_kind_of(g: Generals) -> int:
 
 ## Dymek premii generała ataku pod kartą (#597).
 static func bubble_rect(left: float, g: Generals) -> Rect2:
-	return GeneralCard.bubble_rect(card_rect(left), GeneralCard.lines(g, attack_kind_of(g), NO_GENERAL).size(),
+	return GeneralCard.bubble_rect(card_rect(left), GeneralCard.lines(g, attack_kind_of(g), Lang.t(NO_GENERAL)).size(),
 			GeneralCard.can_change(g))
 
 
 ## Łup na karcie, np. „Łup 115 (+100)”: wszyscy, a w nawiasie wozy.
 static func card_loot(army: Array) -> String:
-	var text := "Łup %d" % BattleResult.army_capacity(army)
+	var text := Lang.t("Łup %d") % BattleResult.army_capacity(army)
 	var wagons := BattleResult.wagon_capacity(army)
 	return text + (" (+%d)" % wagons if wagons > 0 else "")
 
 
 ## Napis przycisku strony obozu (#601, #400): „Obóz: Północ”.
 static func side_label(side: int) -> String:
-	return "Obóz: %s" % Lang.t(AttackSide.NAMES[clampi(side, 0, AttackSide.NAMES.size() - 1)])
+	return Lang.t("Obóz: %s") % Lang.t(AttackSide.NAMES[clampi(side, 0, AttackSide.NAMES.size() - 1)])
 
 
 ## Napis przycisku drugiego obozu (#834, #400): „Obóz 2: Wschód” albo „Obóz 2: brak”.
 static func side2_label(side2: int) -> String:
-	return "Obóz 2: %s" % (Lang.t(AttackSide.NAMES[side2]) if side2 >= 0 and side2 < AttackSide.NAMES.size() else "brak")
+	return Lang.t("Obóz 2: %s") % (Lang.t(AttackSide.NAMES[side2]) if side2 >= 0 and side2 < AttackSide.NAMES.size() else Lang.t("brak"))
 
 
 ## Napis przycisku startu wybranego oddziału (#834): „Wejście: start 1” albo „Wejście: start 2”.
 static func entry_label(second: bool) -> String:
-	return "Wejście: obóz %d" % (2 if second else 1)
+	return Lang.t("Wejście: obóz %d") % (2 if second else 1)
 
 
 ## Przycisk strony startu (#601): pod kartą generała, szeroki na najdłuższy napis trzech przycisków stron (#834)
@@ -314,7 +314,7 @@ static func info_right(o: AttackPlan.Order, room: int) -> String:
 	var full: String = AttackPlanner.describe(o)[1]
 	if PixelFont.text_width(full) <= room or o.retreat_percent <= 0:
 		return full
-	return "Start: %s  Odwrót: %d%%" % [AttackPlanner.start_text(o), o.retreat_percent]
+	return Lang.t("Start: %s  Odwrót: %d%%") % [AttackPlanner.start_text(o), o.retreat_percent]
 
 
 ## Stan rozkazu oddziału `squad` na kafelku (#673): 1 gotowy (ma cel i nie ma problemu), -1 problem
@@ -342,15 +342,15 @@ static func strength(squads: Array) -> int:
 
 
 static func strength_text(squads: Array) -> String:
-	return "Siła ataku %d" % strength(squads)
+	return Lang.t("Siła ataku %d") % strength(squads)
 
 
 ## Komunikat po zmianie generała ataku.
 static func general_message(g: Generals) -> String:
 	if g.roster.is_empty():
-		return "Najpierw zwerbuj generała w Dworze"
+		return Lang.t("Najpierw zwerbuj generała w Dworze")
 	var gen := g.get_general(g.attack_kind)
-	return "Generał ataku: %s" % Generals.label(gen) if gen != null else "Atak bez generała"
+	return Lang.t("Generał ataku: %s") % Generals.label(gen) if gen != null else Lang.t("Atak bez generała")
 
 
 ## Panel listy manewrów (#673): od górnego paska (z miejscem na wstęgę) do kolumny przycisków, w wysokości
@@ -516,7 +516,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_pressed = Target.NONE
 			_swallow_release = true
-			hint.emit(AttackPlanner.HINT)
+			hint.emit(Lang.t(AttackPlanner.HINT))
 			return
 	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, planner.squads.size(),
 				entry_shown())
@@ -533,7 +533,7 @@ func _input(event: InputEvent) -> void:
 			_drag_index = touch.index
 			planner.drag_end_cell = AttackPlanner.end_cell(o, planner.bot)
 			planner.queue_redraw()
-			hint.emit("Przenieś koniec: upuść na budynek")
+			hint.emit(Lang.t("Przenieś koniec: upuść na budynek"))
 			return
 		# obszar postoju Ostrzału (#730): przeciągnięcie ustawia ręczny postój
 		var hold := AttackPlanner.fire_hold(o, planner.bot, planner.unit_of(o.squad), planner.research) \
@@ -545,7 +545,7 @@ func _input(event: InputEvent) -> void:
 			_drag_index = touch.index
 			planner.drag_hold_cell = hold
 			planner.queue_redraw()
-			hint.emit(AttackPlanner.HOLD_DRAG)
+			hint.emit(Lang.t(AttackPlanner.HOLD_DRAG))
 		return
 	var was := _pressed
 	_pressed = Target.NONE
@@ -629,7 +629,7 @@ func activate(t: int) -> void:
 	if t >= Target.SQUAD:
 		picking = false
 		planner.selected = t - Target.SQUAD + 1
-		changed.emit("Oddział %d: %s" % [planner.selected, AttackPlanner.HINT])
+		changed.emit(Lang.t("Oddział %d: %s") % [planner.selected, Lang.t(AttackPlanner.HINT)])
 		return
 	match t:
 		Target.ATTACK:
@@ -659,20 +659,20 @@ func activate(t: int) -> void:
 		Target.MANOEUVRE:
 			picking = not picking
 			pick_page = 0
-			hint.emit("Oddział %d: wybierz manewr" % o.squad if picking else AttackPlanner.HINT)
+			hint.emit(Lang.t("Oddział %d: wybierz manewr") % o.squad if picking else Lang.t(AttackPlanner.HINT))
 		Target.START:
 			AttackPlanner.next_start(o, planner.squads.size())
-			changed.emit("Start: %s" % AttackPlanner.start_text(o))
+			changed.emit(Lang.t("Start: %s") % AttackPlanner.start_text(o))
 		Target.RETREAT:
 			o.retreat_percent = AttackPlanner.next_retreat(o.retreat_percent)
-			changed.emit("Odwrót: %s" % AttackPlanner.retreat_text(o.retreat_percent))
+			changed.emit(Lang.t("Odwrót: %s") % AttackPlanner.retreat_text(o.retreat_percent))
 		Target.CLEAR:
 			AttackPlanner.clear(o)
-			changed.emit(CLEARED_RANGED if o.manoeuvre == AttackPlan.Manoeuvre.RANGED else CLEARED)
+			changed.emit(Lang.t(CLEARED_RANGED) if o.manoeuvre == AttackPlan.Manoeuvre.RANGED else Lang.t(CLEARED))
 		Target.ENTRY:
 			if planner.plan.side2 >= 0:
 				o.second = not o.second
-				changed.emit("Oddział %d: %s" % [o.squad, entry_label(o.second)])
+				changed.emit(Lang.t("Oddział %d: %s") % [o.squad, entry_label(o.second)])
 
 
 ## Bieżąca strona startu planu (#601) na mapie celu.
@@ -687,7 +687,7 @@ func next_side() -> void:
 	if planner == null or planner.plan == null or planner.bot == null:
 		return
 	if sides.size() <= 1:
-		hint.emit(SIDE_NOTE_WATER)
+		hint.emit(Lang.t(SIDE_NOTE_WATER))
 		return
 	var terrain := planner.bot.grid.terrain
 	AttackSide.choose(planner.plan, terrain, AttackSide.next(sides, current_side()))
@@ -720,7 +720,7 @@ func next_second() -> void:
 		return
 	var options := second_options()
 	if options.is_empty():
-		hint.emit(SIDE2_NOTE_BOT if on_bot else SIDE2_NOTE_SCOUT)
+		hint.emit(Lang.t(SIDE2_NOTE_BOT) if on_bot else Lang.t(SIDE2_NOTE_SCOUT))
 		return
 	planner.plan.side2 = AttackSide.next_second(options, planner.plan.side2)
 	fit_second()
@@ -744,7 +744,7 @@ func missing_for(m: int) -> String:
 func next_page() -> void:
 	var pages := page_count(_all_picks().size())
 	pick_page = (pick_page + 1) % pages
-	hint.emit("Manewry: strona %d z %d" % [pick_page + 1, pages])
+	hint.emit(Lang.t("Manewry: strona %d z %d") % [pick_page + 1, pages])
 	queue_redraw()
 
 
@@ -770,8 +770,8 @@ func choose(m: int) -> void:
 		if o.escort == 0:
 			o.manoeuvre = was  # rozkaz bez zmian
 			o.escort = was_escort
-			hint.emit("Osłona: potrzebny drugi oddział" if m == AttackPlan.Manoeuvre.COVER \
-					else "Wieża oblężnicza: potrzebny oddział z Wieżą")
+			hint.emit(Lang.t("Osłona: potrzebny drugi oddział") if m == AttackPlan.Manoeuvre.COVER \
+					else Lang.t("Wieża oblężnicza: potrzebny oddział z Wieżą"))
 			return
 	else:
 		o.escort = 0
@@ -789,9 +789,9 @@ func _draw() -> void:
 	for i in COLUMN.size():
 		var r := column_button_rect(content_right, i)
 		if COLUMN[i] == Target.ATTACK:
-			PixelUi.accent_button(self, r, LABELS[i], PixelUi.theme_age, _pressed == COLUMN[i])
+			PixelUi.accent_button(self, r, Lang.t(LABELS[i]), PixelUi.theme_age, _pressed == COLUMN[i])
 		else:
-			Hud.paint_button(self, r, LABELS[i], _pressed == COLUMN[i], false)
+			Hud.paint_button(self, r, Lang.t(LABELS[i]), _pressed == COLUMN[i], false)
 	if not picking:
 		_draw_card()
 		_draw_side()
@@ -818,7 +818,7 @@ func _draw() -> void:
 		_draw_picker()
 	elif bubble:
 		var box := bubble_rect(content_left, generals)
-		GeneralCard.draw_bubble(self, box, GeneralCard.lines(generals, attack_kind_of(generals), NO_GENERAL),
+		GeneralCard.draw_bubble(self, box, GeneralCard.lines(generals, attack_kind_of(generals), Lang.t(NO_GENERAL)),
 				GeneralCard.can_change(generals), _pressed == Target.CHANGE)
 
 
@@ -870,12 +870,12 @@ func _draw_side_button(r: Rect2, text: String, locked: bool, target: int) -> voi
 ## (stała niezdolność), inaczej „Wymaga: …” (epoka, badanie).
 static func reason_line(m: int, unit: int, why: String) -> String:
 	var unit_ok := unit < 0 or AttackPlan.unit_can(m, unit)
-	return ("Wymaga: " if unit_ok else "Niedostępne: ") + why
+	return (Lang.t("Wymaga:") + " " if unit_ok else Lang.t("Niedostępne:") + " ") + why
 
 
 ## Napis wstęgi listy manewrów: „Manewry: 1. Topornik”.
 static func picker_title(squad: int, unit: int) -> String:
-	return "%s: %d. %s" % [PICK_TITLE, squad, Lang.short(UnitTypes.SHORT_NAMES[unit])] if unit >= 0 else PICK_TITLE
+	return "%s: %d. %s" % [Lang.t(PICK_TITLE), squad, Lang.short(UnitTypes.SHORT_NAMES[unit])] if unit >= 0 else Lang.t(PICK_TITLE)
 
 
 ## Lista manewrów w panelu ze wstęgą (#673): każdy manewr w ramce epoki z nazwą i opisem; wybrany
@@ -901,15 +901,15 @@ func _draw_picker() -> void:
 		var why := missing_for(m)
 		var locked := not why.is_empty()
 		draw_pick_row(self, r, Lang.t(AttackPlan.MANOEUVRE_NAMES[m]),
-				AttackPlan.MANOEUVRE_DESC[m] if not locked else reason_line(m, unit, why), o.manoeuvre == m, locked, pressed)
+				Lang.t(AttackPlan.MANOEUVRE_DESC[m]) if not locked else reason_line(m, unit, why), o.manoeuvre == m, locked, pressed)
 
 
 ## Wiersz „Więcej” listy wyboru (#106) ze stroną `page` (od 0) z `pages`; też na liście zadań obrony (#731).
 static func draw_more_row(ci: CanvasItem, r: Rect2, page: int, pages: int, pressed: bool) -> void:
 	var at := r.position + Vector2(PICK_IN, 2)
 	PixelUi.frame(ci, r, PixelUi.theme_age, pressed)
-	PixelFont.draw_text(ci, at, MORE_LABEL, Palette.INK)
-	PixelFont.draw_text(ci, at + Vector2(0, PixelFont.LINE), "strona %d z %d" % [page + 1, pages], Palette.THATCH[2])
+	PixelFont.draw_text(ci, at, Lang.t(MORE_LABEL), Palette.INK)
+	PixelFont.draw_text(ci, at + Vector2(0, PixelFont.LINE), Lang.t("strona %d z %d") % [page + 1, pages], Palette.THATCH[2])
 
 
 ## Wiersz listy wyboru (manewry, zadania obrony #731) w ramce epoki: nazwa `title` i pod nią `line` (opis albo

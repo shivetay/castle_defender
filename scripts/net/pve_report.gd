@@ -122,7 +122,7 @@ func locked() -> bool:
 
 ## Komunikat porażki do okna wyniku: przy zablokowanym bocie powód odmowy.
 func failed_message() -> String:
-	return AttackStart.error_message(AttackStart.BOT_LOCKED) if _locked else FAILED_MESSAGE
+	return AttackStart.error_message(AttackStart.BOT_LOCKED) if _locked else Lang.t(FAILED_MESSAGE)
 
 
 ## Zaległy wynik wyprawy z pliku (#425, PendingFinish): ta sama treść idzie na serwer jeszcze raz

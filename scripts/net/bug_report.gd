@@ -55,7 +55,7 @@ static func next_category(category: String) -> String:
 
 
 static func category_label(category: String) -> String:
-	return str(CATEGORY_LABELS.get(category, CATEGORY_LABELS["other"]))
+	return Lang.t(str(CATEGORY_LABELS.get(category, CATEGORY_LABELS["other"])))
 
 
 ## Kod języka dla indeksu z SettingsPanel.LANGUAGES.
@@ -91,4 +91,4 @@ static func result_of(result: int, code: int, body: String) -> int:
 
 
 static func message(result: int) -> String:
-	return str(MESSAGES.get(result, MESSAGES[Result.REJECTED]))
+	return Lang.t(str(MESSAGES.get(result, MESSAGES[Result.REJECTED])))

@@ -134,7 +134,7 @@ static func revenge_rect(row: Rect2) -> Rect2:
 
 ## Czas do Odwetu pod napisem przycisku: pełne godziny w górę, np. „za 4h”; pusty, gdy Odwet jest dostępny.
 static func revenge_wait_text(s: int) -> String:
-	return "" if s <= 0 else "za %dh" % ceili(s / 3600.0)
+	return "" if s <= 0 else Lang.t("za %dh") % ceili(s / 3600.0)
 
 
 ## Cel pod punktem na stronie `pg` listy `obrony`: indeks obrony na liście, REVENGE + indeks (przycisk Odwetu),
@@ -163,14 +163,14 @@ static func target_at(p: Vector2, view: Vector2, list: Array[DefenseLog.Report],
 static func row_text(r: DefenseLog.Report, bias_min: int) -> String:
 	var t := Time.get_datetime_dict_from_unix_time(r.at_s + bias_min * 60)
 	var text := "%02d.%02d %02d:%02d %s %d%%" % [int(t["day"]), int(t["month"]), int(t["hour"]), int(t["minute"]),
-			LOST if r.result.won else HELD, r.result.percent]
-	return text + " " + REVENGE_LABEL if r.was_revenge else text
+			Lang.t(LOST) if r.result.won else Lang.t(HELD), r.result.percent]
+	return text + " " + Lang.t(REVENGE_LABEL) if r.was_revenge else text
 
 
 ## Druga linia wiersza: nick napastnika, siła jego armii i siła obrony jego zamku.
 static func detail_text(r: DefenseLog.Report) -> String:
-	var defense := DEFENSE_UNKNOWN if r.defense < 0 else "%s %s" % [DEFENSE_LABEL, Strength.range_text(r.defense)]
-	return "%s  Siła %d  %s" % [r.nickname, r.army_power, defense]
+	var defense := Lang.t(DEFENSE_UNKNOWN) if r.defense < 0 else "%s %s" % [Lang.t(DEFENSE_LABEL), Strength.range_text(r.defense)]
+	return Lang.t("%s  Siła %d  %s") % [r.nickname, r.army_power, defense]
 
 
 ## Szerokość drugiej linii wiersza `row`: do przycisku Odwetu albo końca wiersza.
@@ -191,10 +191,10 @@ static func shield_color(taken: bool) -> Color:
 static func status_text(st: int, count: int) -> String:
 	match st:
 		State.LOADING:
-			return LOADING_TEXT
+			return Lang.t(LOADING_TEXT)
 		State.FAILED:
-			return FAILED_TEXT
-	return EMPTY_TEXT if count == 0 else ""
+			return Lang.t(FAILED_TEXT)
+	return Lang.t(EMPTY_TEXT) if count == 0 else ""
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -228,7 +228,7 @@ func _input(event: InputEvent) -> void:
 func _draw() -> void:
 	var view := get_viewport_rect().size
 	var p := panel_rect(view)
-	PixelUi.popup(self, view, p, TITLE, PixelIcons.BATTLE_SHIELD)
+	PixelUi.popup(self, view, p, Lang.t(TITLE), PixelIcons.BATTLE_SHIELD)
 	var status := status_text(state, reports.size())
 	if not status.is_empty():
 		PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 50, p.size.x, 10), status, Palette.INK)
@@ -240,7 +240,7 @@ func _draw() -> void:
 			var idx := page * PER_PAGE + i
 			if idx < mini(reports.size(), DefenseLog.REPORTS_LIMIT):
 				_draw_row(row_rect(view, i), reports[idx], bias, _pressed == idx, _pressed == REVENGE + idx)
-	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == CLOSE, false)
+	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == CLOSE, false)
 	if pages > 1:
 		Hud.paint_button(self, prev_rect(view), "<", _pressed == PREV, page == 0)
 		Hud.paint_button(self, next_rect(view), ">", _pressed == NEXT, page >= pages - 1)
@@ -256,10 +256,10 @@ func _draw_row(r: Rect2, rep: DefenseLog.Report, bias: int, pressed: bool, reven
 		var b := revenge_rect(r)
 		right = b.position.x
 		var wait := revenge_wait_text(rep.revenge_s)
-		Hud.paint_button(self, b, "" if not wait.is_empty() else REVENGE_LABEL, revenge_pressed, not wait.is_empty())
+		Hud.paint_button(self, b, "" if not wait.is_empty() else Lang.t(REVENGE_LABEL), revenge_pressed, not wait.is_empty())
 		if not wait.is_empty():
 			PixelFont.draw_centered(self, Rect2(b.position.x, b.position.y + 2, b.size.x, PixelFont.LINE),
-					REVENGE_LABEL, Palette.LOCKED[0])
+					Lang.t(REVENGE_LABEL), Palette.LOCKED[0])
 			PixelFont.draw_centered(self, Rect2(b.position.x, b.position.y + 2 + PixelFont.LINE, b.size.x,
 					PixelFont.LINE), wait, Palette.LOCKED[0])
 	var x0 := int(right) - 3 - shields_width()

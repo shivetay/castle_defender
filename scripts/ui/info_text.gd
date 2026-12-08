@@ -17,14 +17,14 @@ static func resource(res: int, grid: BuildGrid, research: Research, amounts: Arr
 	var have := amounts[res] if res < amounts.size() else 0
 	var cap := Economy.capacities_for(grid)[res]
 	if EconomyConfig.is_capped(res):
-		out.append("Zapas: %d z %d (magazyn)" % [have, cap])
+		out.append(Lang.t("Zapas: %d z %d (magazyn)") % [have, cap])
 	else:
-		out.append("Zapas: %d, bez limitu magazynu" % have)
+		out.append(Lang.t("Zapas: %d, bez limitu magazynu") % have)
 	var army := upkeep if res == EconomyConfig.Res.FOOD else 0
 	var rate := Economy.net_rates(grid, research, army)[res]
-	out.append("Produkcja: %+d na godzinę" % rate)
+	out.append(Lang.t("Produkcja: %+d na godzinę") % rate)
 	if EconomyConfig.BASE_PER_HOUR[res] > 0:
-		out.append("- gród: +%d" % EconomyConfig.BASE_PER_HOUR[res])
+		out.append(Lang.t("- gród: +%d") % EconomyConfig.BASE_PER_HOUR[res])
 	var ruin_loss := 0
 	for kind: int in producers(res):
 		var n := 0
@@ -41,38 +41,38 @@ static func resource(res: int, grid: BuildGrid, research: Research, amounts: Arr
 		if n > 0:
 			out.append("- %s ×%d: +%d" % [Lang.t(BuildingTypes.NAMES[kind]), n, sum])
 	if ruin_loss > 0:
-		out.append("- ruiny po ataku: -%d" % ruin_loss)
+		out.append(Lang.t("- ruiny po ataku: -%d") % ruin_loss)
 	var percent := research.production_percent(res) if research != null else 100
 	if percent != 100:
-		out.append("- badania: %+d%%" % (percent - 100))
+		out.append(Lang.t("- badania: %+d%%") % (percent - 100))
 	var perk_bonus := RulerPerks.production_bonus(grid.ruler_perk)
 	if perk_bonus > 0:
-		out.append("- władca %s: %+d%%" % [RulerPerks.perk_name(grid.ruler_perk), perk_bonus])
+		out.append(Lang.t("- władca %s: %+d%%") % [RulerPerks.perk_name(grid.ruler_perk), perk_bonus])
 	var innate := Rulers.production_bonus(res, grid.ruler)
 	if innate > 0:
 		out.append("- %s: %+d%%" % [Rulers.ruler_name(grid.ruler), innate])
 	if army > 0:
-		out.append("- utrzymanie armii: -%d" % army)
+		out.append(Lang.t("- utrzymanie armii: -%d") % army)
 	if rate < 0 and have <= 0:
-		out.append("Brak żywności: z głodu odchodzą jednostki")
+		out.append(Lang.t("Brak żywności: z głodu odchodzą jednostki"))
 	elif rate < 0:
 		@warning_ignore("integer_division")
-		out.append("Zapas skończy się za %s" % Hud.format_time(have * Economy.MS_PER_HOUR / -rate))
-		out.append("Potem z głodu odchodzą jednostki")
+		out.append(Lang.t("Zapas skończy się za %s") % Hud.format_time(have * Economy.MS_PER_HOUR / -rate))
+		out.append(Lang.t("Potem z głodu odchodzą jednostki"))
 	if EconomyConfig.is_capped(res):
 		var room := cap - have
 		if room <= 0:
-			out.append("Magazyn pełny: produkcja czeka, aż wydasz")
+			out.append(Lang.t("Magazyn pełny: produkcja czeka, aż wydasz"))
 		elif rate > 0:
 			@warning_ignore("integer_division")
-			out.append("Magazyn pełny za %s" % Hud.format_time(room * Economy.MS_PER_HOUR / rate))
+			out.append(Lang.t("Magazyn pełny za %s") % Hud.format_time(room * Economy.MS_PER_HOUR / rate))
 		out.append(storage_line(grid, res))
 	var makers: PackedStringArray = []
 	for kind: int in producers(res):
 		makers.append(Lang.t(BuildingTypes.NAMES[kind]))
 	if not makers.is_empty():
-		out.append("Więcej daje: %s (postaw albo ulepsz)" % ", ".join(makers))
-	out.append(LOOT_LINE)
+		out.append(Lang.t("Więcej daje: %s (postaw albo ulepsz)") % ", ".join(makers))
+	out.append(Lang.t(LOOT_LINE))
 	return out
 
 
@@ -85,9 +85,9 @@ static func storage_line(grid: BuildGrid, res: int) -> String:
 		if grid.kinds[id] == BuildingTypes.Kind.WAREHOUSE and grid.levels[id] >= 1:
 			n += 1
 	if n == 0:
-		return "Pojemność: Dwór %d; więcej mieści Magazyn" % base
+		return Lang.t("Pojemność: Dwór %d; więcej mieści Magazyn") % base
 	var extra := Economy.capacities_for(grid)[res] - base
-	return "Pojemność: Dwór %d, Magazyn ×%d: +%d" % [base, n, extra]
+	return Lang.t("Pojemność: Dwór %d, Magazyn ×%d: +%d") % [base, n, extra]
 
 
 ## Budynki, które produkują surowiec `res` (EconomyConfig.BUILDING_PRODUCTION), w stałej kolejności.
@@ -106,11 +106,11 @@ static func army(grid: BuildGrid, recruitment: Recruitment, research: Research =
 	var out: PackedStringArray = []
 	var limit := Recruitment.army_limit(grid)
 	var used := recruitment.army_size() + recruitment.orders.size()
-	out.append("W armii %d, w szkoleniu %d, limit %d" % [recruitment.army_size(), recruitment.orders.size(), limit])
+	out.append(Lang.t("W armii %d, w szkoleniu %d, limit %d") % [recruitment.army_size(), recruitment.orders.size(), limit])
 	if used >= limit:
-		out.append("Limit pełny: nikogo więcej nie wyszkolisz")
-	out.append("Limit to suma:")
-	out.append("- Dwór poz. %s: +%d" % [Ages.short_level(grid.manor_level()),
+		out.append(Lang.t("Limit pełny: nikogo więcej nie wyszkolisz"))
+	out.append(Lang.t("Limit to suma:"))
+	out.append(Lang.t("- Dwór poz. %s: +%d") % [Ages.short_level(grid.manor_level()),
 			RecruitmentConfig.manor_army(grid.manor_level())])
 	# Koszary zliczone w jednej linii jak chaty w okienku surowca, więc okienko nie rośnie z ich liczbą
 	var barracks := 0
@@ -120,17 +120,17 @@ static func army(grid: BuildGrid, recruitment: Recruitment, research: Research =
 			barracks += 1
 			levels += Ages.bonus_level(grid.levels[id])
 	if barracks == 0:
-		out.append("- Kwatery: brak")
+		out.append(Lang.t("- Kwatery: brak"))
 	else:
-		out.append("- Kwatery ×%d (poziomy razem %d): +%d" % [barracks, levels, RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL * levels])
+		out.append(Lang.t("- Kwatery ×%d (poziomy razem %d): +%d") % [barracks, levels, RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL * levels])
 	var manor := grid.manor_level()
 	var manor_gain := RecruitmentConfig.manor_army(mini(manor + 1, Ages.MAX_TOTAL_LEVEL)) \
 			- RecruitmentConfig.manor_army(manor)
 	if manor_gain > 0:
-		out.append("Więcej miejsc: ulepsz Dwór (+%d za poziom)" % manor_gain)
-		out.append("albo postaw i ulepszaj Kwatery (+%d za poziom)" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
+		out.append(Lang.t("Więcej miejsc: ulepsz Dwór (+%d za poziom)") % manor_gain)
+		out.append(Lang.t("albo postaw i ulepszaj Kwatery (+%d za poziom)") % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
 	else:
-		out.append("Więcej miejsc: ulepszaj Kwatery (+%d za poziom)" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
+		out.append(Lang.t("Więcej miejsc: ulepszaj Kwatery (+%d za poziom)") % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
 	out.append_array(upkeep(grid, recruitment, research))
 	return out
 
@@ -140,19 +140,19 @@ static func upkeep(grid: BuildGrid, recruitment: Recruitment, research: Research
 	var out: PackedStringArray = []
 	var used := recruitment.upkeep_used()
 	var limit := Recruitment.upkeep_limit(grid, research)
-	out.append("Utrzymanie: %d z %d Ży/h produkcji" % [used, limit])
+	out.append(Lang.t("Utrzymanie: %d z %d Ży/h produkcji") % [used, limit])
 	# jedzenie i dezercja zależą tylko od wyszkolonej armii; szkoleni tylko rezerwują limit
 	if recruitment.army_upkeep() > limit:
-		out.append("Za mało żywności: nie wyszkolisz nikogo, armia")
-		out.append("je zapas, a gdy go zabraknie, odchodzi")
+		out.append(Lang.t("Za mało żywności: nie wyszkolisz nikogo, armia"))
+		out.append(Lang.t("je zapas, a gdy go zabraknie, odchodzi"))
 	elif used > limit:
-		out.append("Za mało żywności: nikogo więcej nie wyszkolisz")
+		out.append(Lang.t("Za mało żywności: nikogo więcej nie wyszkolisz"))
 	elif used >= limit:
-		out.append("Utrzymanie pełne: nikogo więcej nie wyszkolisz")
-	out.append("Jednostka je %d Ży/h, konna %d, taran %d" % [UnitTypes.upkeep(UnitTypes.Unit.AXE_WARRIOR),
+		out.append(Lang.t("Utrzymanie pełne: nikogo więcej nie wyszkolisz"))
+	out.append(Lang.t("Jednostka je %d Ży/h, konna %d, taran %d") % [UnitTypes.upkeep(UnitTypes.Unit.AXE_WARRIOR),
 			UnitTypes.upkeep(UnitTypes.Unit.RIDER), UnitTypes.upkeep(UnitTypes.Unit.RAM)])
 	var names: PackedStringArray = []
 	for kind in producers(EconomyConfig.Res.FOOD):
 		names.append(Lang.t(BuildingTypes.NAMES[kind]))
-	out.append("Więcej: postaw i ulepszaj %s" % ", ".join(names))
+	out.append(Lang.t("Więcej: postaw i ulepszaj %s") % ", ".join(names))
 	return out

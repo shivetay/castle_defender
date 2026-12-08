@@ -76,7 +76,7 @@ func choices() -> Array[String]:
 func start_label() -> String:
 	if busy:
 		return BUSY
-	return NEXT if page == Page.RESULTS and wants_choice() else SeasonText.NEW_SEASON_START
+	return Lang.t(NEXT) if page == Page.RESULTS and wants_choice() else Lang.t(SeasonText.NEW_SEASON_START)
 
 
 ## Odpowiedź serwera na wybór władcy: sukces (albo wybór już zapisany wcześniej) zaczyna sezon, inny błąd zostaje
@@ -143,7 +143,7 @@ static func max_lines(view: Vector2) -> int:
 static func lines(season_state: SeasonState, season_number: int, rulers_state: RulerNet.State = null) -> Array:
 	var out: Array = []
 	if season_state == null:
-		out.append([LOADING, Palette.WOOD[3], -1])
+		out.append([Lang.t(LOADING), Palette.WOOD[3], -1])
 	else:
 		var badge := season_state.prev_league if season_state.has_prev else -1
 		out.append([SeasonText.new_season_header(season_state, season_number), Palette.THATCH[2], badge])
@@ -154,7 +154,7 @@ static func lines(season_state: SeasonState, season_number: int, rulers_state: R
 		var draft := rulers_state.draft_line(prev)
 		if not draft.is_empty():
 			out.append([draft, Palette.THATCH[2], -1])
-	out.append([SeasonText.NEW_SEASON_RESET, Palette.WOOD[3], -1])
+	out.append([Lang.t(SeasonText.NEW_SEASON_RESET), Palette.WOOD[3], -1])
 	return out
 
 
@@ -227,7 +227,7 @@ func _draw() -> void:
 
 
 func _draw_choose(view: Vector2) -> void:
-	PixelFont.draw_centered(self, Rect2(0, first_line_y(), view.x, PixelFont.LINE), SeasonRulerPanel.CHOOSE_HINT,
+	PixelFont.draw_centered(self, Rect2(0, first_line_y(), view.x, PixelFont.LINE), Lang.t(SeasonRulerPanel.CHOOSE_HINT),
 			Palette.WOOD[3])
 	SeasonRulerPanel.draw_pick(self, pick_rects(view, choices().size()), choices(), selected, _pressed_pick)
 	SeasonRulerPanel.draw_ruler_info(self, view, info_y(view), selected, text_width())

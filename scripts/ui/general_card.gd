@@ -43,7 +43,7 @@ static func plate_rect(medal: Rect2) -> Rect2:
 ## Imię na plakietce: samo imię generała `kind`, którego gracz ma, albo „Brak”.
 static func short_name(g: Generals, kind: int) -> String:
 	if g == null or kind < 0 or not g.has_general(kind):
-		return NONE_NAME
+		return Lang.t(NONE_NAME)
 	return Generals.GIVEN_NAMES[kind]
 
 
@@ -51,14 +51,14 @@ static func short_name(g: Generals, kind: int) -> String:
 ## Linie dymka dla generała `kind`; `none_text` to napis bez generała („Atak bez generała”).
 static func lines(g: Generals, kind: int, none_text: String) -> Array[String]:
 	if g == null or g.roster.is_empty():
-		return [NO_ROSTER]
+		return [Lang.t(NO_ROSTER)]
 	var gen := g.get_general(kind) if kind >= 0 else null
 	if gen == null:
 		return [none_text]
-	var out: Array[String] = [Generals.label(gen), "Specjalizacja: %s" % Generals.spec_label(kind).to_lower(),
-			Generals.MAIN_PERKS[kind]]
+	var out: Array[String] = [Generals.label(gen), Lang.t("Specjalizacja: %s") % Generals.spec_label(kind).to_lower(),
+			Lang.t(Generals.MAIN_PERKS[kind])]
 	if gen.perk != Generals.Perk.NONE:
-		out.append("%s: %s" % [Lang.t(Generals.PERK_NAMES[gen.perk]), Generals.PERK_DESC[gen.perk]])
+		out.append("%s: %s" % [Lang.t(Generals.PERK_NAMES[gen.perk]), Lang.t(Generals.PERK_DESC[gen.perk])])
 	return out
 
 
@@ -105,7 +105,7 @@ static func draw_medal(ci: CanvasItem, medal: Rect2, kind: int) -> void:
 	var plate := plate_rect(medal)
 	ci.draw_rect(plate, Palette.GENERAL_RING if owned else Palette.LOCKED[0])
 	ci.draw_rect(plate.grow(-1), Palette.SHADOW)
-	PixelFont.draw_centered(ci, plate, Generals.GIVEN_NAMES[kind] if owned else NONE_NAME,
+	PixelFont.draw_centered(ci, plate, Generals.GIVEN_NAMES[kind] if owned else Lang.t(NONE_NAME),
 			Palette.INK if owned else Palette.WOOD[3])
 
 
@@ -116,4 +116,4 @@ static func draw_bubble(ci: CanvasItem, bubble: Rect2, text: Array[String], chan
 		PixelFont.draw_text(ci, line_pos(bubble, i), ResearchPanel.fit_text(text[i], line_w()),
 				Palette.INK if i == 0 else Palette.THATCH[2])
 	if change:
-		Hud.paint_button(ci, change_rect(bubble), CHANGE_LABEL, pressed, false)
+		Hud.paint_button(ci, change_rect(bubble), Lang.t(CHANGE_LABEL), pressed, false)

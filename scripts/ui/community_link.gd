@@ -11,4 +11,4 @@ const FAILED := "Nie udało się otworzyć linku"
 
 ## Otwiera link w systemie; zwraca komunikat dla gracza.
 static func open_discord() -> String:
-	return OPENING if OS.shell_open(DISCORD_URL) == OK else FAILED
+	return Lang.t(OPENING) if OS.shell_open(DISCORD_URL) == OK else Lang.t(FAILED)

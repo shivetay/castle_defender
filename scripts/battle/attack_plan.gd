@@ -247,12 +247,12 @@ static func default_manoeuvre(unit: int) -> int:
 ## bez sprawdzania jednostki.
 static func missing(m: int, unit: int, age: int, research: Research = null) -> String:
 	if m == Manoeuvre.CONVOY and unit != UnitTypes.Unit.WAGON:
-		return UNIT_HINTS[m]  # Tabor tylko dla Wozu, także bez znanej jednostki
+		return Lang.t(UNIT_HINTS[m])  # Tabor tylko dla Wozu, także bez znanej jednostki
 	if unit >= 0 and not unit_can(m, unit):
-		return UNIT_HINTS[m]  # epoka ani badanie tego nie zmienią
+		return Lang.t(UNIT_HINTS[m])  # epoka ani badanie tego nie zmienią
 	var parts: PackedStringArray = []
 	if MANOEUVRE_AGE[m] > age:
-		parts.append("epoka %s" % ["I", "II", "III", "IV", "V", "VI"][clampi(MANOEUVRE_AGE[m], 0, 5)])
+		parts.append(Lang.t("epoka %s") % ["I", "II", "III", "IV", "V", "VI"][clampi(MANOEUVRE_AGE[m], 0, 5)])
 	if research != null and not manoeuvre_unlocked(m, research, unit):
 		var tech := manoeuvre_tech(m, unit)
 		parts.append("%s %s" % [tech, TechTree.tech_name(tech)])
@@ -267,51 +267,51 @@ static func missing(m: int, unit: int, age: int, research: Research = null) -> S
 ## wykonać swój manewr, i limit oddziałów dziedzictwa (#817, UnitTypes.MAX_LEGACY_SQUADS).
 func problem(squad_count: int, age: int, research: Research = null, units: Array[int] = []) -> String:
 	if squad_count > max_squads(age):
-		return "Za dużo oddziałów: najwyżej %d" % max_squads(age)
+		return Lang.t("Za dużo oddziałów: najwyżej %d") % max_squads(age)
 	var legacy := 0
 	for unit in units:
 		legacy += 1 if UnitTypes.is_legacy(unit) else 0
 	if legacy > UnitTypes.MAX_LEGACY_SQUADS:
-		return "Najwyżej %d oddział dziedzictwa" % UnitTypes.MAX_LEGACY_SQUADS
+		return Lang.t("Najwyżej %d oddział dziedzictwa") % UnitTypes.MAX_LEGACY_SQUADS
 	for o in orders:
 		if o.squad < 1 or o.squad > squad_count:
-			return "Rozkaz dla nieistniejącego oddziału"
+			return Lang.t("Rozkaz dla nieistniejącego oddziału")
 		if o.manoeuvre < 0 or o.manoeuvre >= MANOEUVRE_NAMES.size():
-			return "Nieznany manewr"
+			return Lang.t("Nieznany manewr")
 		if MANOEUVRE_AGE[o.manoeuvre] > age:
-			return "%s: wymaga późniejszej epoki" % Lang.t(MANOEUVRE_NAMES[o.manoeuvre])
+			return Lang.t("%s: wymaga późniejszej epoki") % Lang.t(MANOEUVRE_NAMES[o.manoeuvre])
 		var unit := units[o.squad - 1] if o.squad >= 1 and o.squad <= units.size() else -1
 		if research != null and not manoeuvre_unlocked(o.manoeuvre, research, unit):
 			return tech_hint(o.manoeuvre, unit)
 		if o.squad <= units.size() and not unit_can(o.manoeuvre, units[o.squad - 1]):
-			return "Oddział %d, %s: %s" % [o.squad, Lang.t(MANOEUVRE_NAMES[o.manoeuvre]), UNIT_HINTS[o.manoeuvre]]
+			return Lang.t("Oddział %d, %s: %s") % [o.squad, Lang.t(MANOEUVRE_NAMES[o.manoeuvre]), Lang.t(UNIT_HINTS[o.manoeuvre])]
 		if o.manoeuvre == Manoeuvre.COVER and (o.escort < 1 or o.escort > squad_count or o.escort == o.squad):
-			return "Oddział %d: wskaż oddział do osłony" % o.squad
+			return Lang.t("Oddział %d: wskaż oddział do osłony") % o.squad
 		if o.manoeuvre == Manoeuvre.SIEGE and (o.escort < 1 or o.escort > squad_count or o.escort == o.squad \
 				or (o.escort <= units.size() and not escort_fits(o.manoeuvre, units[o.escort - 1]))):
-			return "Oddział %d: wskaż oddział z Wieżą oblężniczą" % o.squad
+			return Lang.t("Oddział %d: wskaż oddział z Wieżą oblężniczą") % o.squad
 		# Wybicie wyłomu (#459): rodzaju budynku na kratce plan nie sprawdza, bo poza zwiadem gracz go nie zna
 		# (#28); bitwa bez odcinka muru na celu prowadzi oddział jak Szturm frontalny.
 		if o.manoeuvre == Manoeuvre.BREACH and o.target == NO_TARGET:
-			return "Oddział %d: wskaż odcinek muru lub bramę" % o.squad
+			return Lang.t("Oddział %d: wskaż odcinek muru lub bramę") % o.squad
 		if o.manoeuvre == Manoeuvre.MINE and o.target == NO_TARGET:
-			return "Oddział %d: wskaż odcinek muru" % o.squad  # Podkop (#460): rodzaj sprawdza bitwa, jak wyżej
+			return Lang.t("Oddział %d: wskaż odcinek muru") % o.squad  # Podkop (#460): rodzaj sprawdza bitwa, jak wyżej
 		if o.manoeuvre == Manoeuvre.CONVOY and o.waypoints.is_empty():
-			return "Oddział %d: wyznacz trasę Wozu" % o.squad
+			return Lang.t("Oddział %d: wyznacz trasę Wozu") % o.squad
 		if o.waypoints.size() > MAX_WAYPOINTS:
-			return "Najwyżej %d punkty trasy" % MAX_WAYPOINTS
+			return Lang.t("Najwyżej %d punkty trasy") % MAX_WAYPOINTS
 		if o.retreat_percent < 0 or o.retreat_percent > 100:
-			return "Odwrót: od 0 do 100% strat"
+			return Lang.t("Odwrót: od 0 do 100% strat")
 		if o.start == Start.AFTER_SECONDS and o.start_value < 0:
-			return "Start: czas nie może być ujemny"
+			return Lang.t("Start: czas nie może być ujemny")
 		if o.start == Start.AFTER_SQUAD:
 			if o.start_value < 1 or o.start_value > squad_count or o.start_value == o.squad:
-				return "Start: wskaż inny oddział"
+				return Lang.t("Start: wskaż inny oddział")
 			if _waits_in_cycle(o.squad):
-				return "Start: oddziały czekają na siebie nawzajem"
+				return Lang.t("Start: oddziały czekają na siebie nawzajem")
 	for i in mini(units.size(), squad_count):  # rezerwy (#691) za 1. falą dostają rozkaz w bitwie
 		if units[i] == UnitTypes.Unit.WAGON and order_for(i + 1) == null:
-			return "Oddział %d: wyznacz trasę Wozu" % (i + 1)
+			return Lang.t("Oddział %d: wyznacz trasę Wozu") % (i + 1)
 	return ""
 
 
@@ -352,7 +352,7 @@ static func manoeuvre_unlocked(m: int, research: Research, unit: int = -1) -> bo
 ## Komunikat o brakującej technologii manewru, np. „Oskrzydlenie: zbadaj A4 Taktyka oskrzydlenia”.
 static func tech_hint(m: int, unit: int = -1) -> String:
 	var tech := manoeuvre_tech(m, unit)
-	return "%s: zbadaj %s %s" % [Lang.t(MANOEUVRE_NAMES[m]), tech, TechTree.tech_name(tech)]
+	return Lang.t("%s: zbadaj %s %s") % [Lang.t(MANOEUVRE_NAMES[m]), tech, TechTree.tech_name(tech)]
 
 
 func to_dict() -> Dictionary:

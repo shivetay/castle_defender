@@ -50,15 +50,15 @@ func choose(t: int) -> void:
 
 ## „Oblężenie: fala 3/5”, po samouczku „Oblężenie: fala 27 (wróg epoki II)”.
 static func title_text(wave: int) -> String:
-	var title := "Oblężenie: fala " + PveWaves.label(wave)
+	var title := Lang.t("Oblężenie: fala") + " " + PveWaves.label(wave)
 	if PveWaves.is_tutorial(wave):
 		return title
-	return "%s (wróg epoki %s)" % [title, BotRoster.ROMAN[PveWaves.enemy_age(wave)]]
+	return Lang.t("%s (wróg epoki %s)") % [title, BotRoster.ROMAN[PveWaves.enemy_age(wave)]]
 
 
 ## „Wróg: 5 jednostek”.
 static func enemy_text(wave: int) -> String:
-	return "Wróg: %d %s" % [PveWaves.size(wave), units_word(PveWaves.size(wave))]
+	return Lang.t("Wróg: %d %s") % [PveWaves.size(wave), units_word(PveWaves.size(wave))]
 
 
 static func units_word(n: int) -> String:
@@ -82,8 +82,8 @@ static func army_text(wave: int) -> String:
 ## „Nagroda: 200 Dr 150 Ka 200 Ży 20 Zł” albo OFFLINE_REWARD, gdy fala samouczka pójdzie bez serwera.
 static func reward_text(reward: Array[int]) -> String:
 	if reward.is_empty():
-		return OFFLINE_REWARD
-	return "Nagroda: " + Hud.cost_text(reward)
+		return Lang.t(OFFLINE_REWARD)
+	return Lang.t("Nagroda:") + " " + Hud.cost_text(reward)
 
 
 ## „Towary: po 16 Surowe skóry, Kość, Ścięgna, Pióra, Len” (ta sama liczba każdego) albo pusty tekst.
@@ -95,7 +95,7 @@ static func goods_text(goods: Dictionary) -> String:
 	for good: int in goods:
 		names.append(Lang.t(GoodsConfig.NAMES[good]))
 		n = maxi(n, int(goods[good]))
-	return "Towary: po %d %s" % [n, ", ".join(names)]
+	return Lang.t("Towary: po %d %s") % [n, ", ".join(names)]
 
 
 ## Linie treści zawinięte do szerokości panelu: wróg, skład (najwyżej MAX_ARMY_LINES linie), nagroda i towary
@@ -168,7 +168,7 @@ func _draw() -> void:
 	for i in lines.size():
 		PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + TEXT_TOP + i * PixelFont.LINE, p.size.x, 10),
 				lines[i], Palette.INK)
-	Hud.paint_button(self, start_rect(view), START_LABEL, _pressed == START, false)
-	Hud.paint_button(self, back_rect(view), BACK_LABEL, _pressed == BACK, false)
+	Hud.paint_button(self, start_rect(view), Lang.t(START_LABEL), _pressed == START, false)
+	Hud.paint_button(self, back_rect(view), Lang.t(BACK_LABEL), _pressed == BACK, false)
 	if hint:
 		TutorialHints.draw_frame(self, start_rect(view), Time.get_ticks_msec())

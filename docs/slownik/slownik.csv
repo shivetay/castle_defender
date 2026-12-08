@@ -370,7 +370,7 @@ ui.target.random,ui,Losuj,,Random,,OK,EN draft,24,30,,
 ui.ranking.pvp,ui,Ranking PvP,,PvP ranking,,OK,EN draft,52,52,,
 ui.ranking.pve,ui,Ranking PvE,,PvE ranking,,OK,EN draft,52,52,,
 ui.replay.history,ui,Historia obron,,Defence log,,OK,EN draft,64,52,,
-ui.replay.revenge,ui,Odwet,,Revenge,,OK,EN draft,24,35,,
+ui.replay.revenge,ui,Odwet,,Avenge,,OK,EN draft,24,30,,„Revenge” nie mieści się na przycisku 34 px
 ui.recruit.armory,ui,Zbrojownia,,Armoury,,OK,EN draft,49,34,,
 ui.recruit.civil,ui,Produkcja cywilna,,Civil goods,,OK,EN draft,81,51,,
 ui.queue.buildings,ui,Budynki,,Buildings,,OK,EN draft,32,42,,
@@ -400,7 +400,7 @@ ui.settings.offline,ui,"Gra offline, zapis na telefonie",,"Offline, saved on thi
 plan.camp,atak,Obóz,,Camp,,poprawione (PL),EN draft,19,20,,"dawniej „Start” (miejsce wejścia armii, ADR 0117)"
 plan.camp2,atak,Obóz 2,,Camp 2,,poprawione (PL),EN draft,26,27,,
 plan.order_start,atak,Start,,Start,,OK,EN draft,22,22,,"czas rozkazu, nie miejsce"
-plan.manoeuvre,atak,Manewr,,Manoeuvre,,OK,EN draft,31,46,ryzyko ucięcia,
+plan.manoeuvre,atak,Manewr,,Orders,,OK,EN draft,31,29,,„Manoeuvre” nie mieści się na przycisku 48 px
 plan.retreat,atak,Odwrót,,Retreat,,OK,EN draft,29,32,,
 plan.clear,atak,Wyczyść,,Clear,,OK,EN draft,33,24,,
 plan.attack,atak,Atakuj,,Attack!,,OK,EN draft,28,29,,
@@ -446,7 +446,7 @@ season.chest,skarbiec,Skrzynia sezonu,,Season chest,,OK,EN draft,70,56,,
 season.hall,skarbiec,Sala chwały,,Hall of fame,,OK,EN draft,52,56,,
 season.glory,skarbiec,Chwała,,Glory,,OK,EN draft,30,23,,
 season.top4,skarbiec,Nagrody top 4,,Top 4 rewards,,OK,EN draft,57,59,,
-wiki.revenge,wiki,Odwet,,Revenge,,OK,EN draft,24,35,,
+wiki.revenge,wiki,Odwet,,Avenge,,OK,EN draft,24,30,,ten sam klucz co przycisk
 wiki.camp,wiki,Obóz ataku,,Attack camp,,poprawione (PL),EN draft,46,51,,dawniej „Start ataku”
 wiki.seasons,wiki,Sezony i ligi,,Seasons and leagues,,OK,EN draft,56,90,ryzyko ucięcia,
 wiki.rulers,wiki,Władcy,,Rulers,,OK,EN draft,29,29,,

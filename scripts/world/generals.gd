@@ -546,7 +546,7 @@ func next_attack(commander: int = -1) -> int:
 
 ## Krótki opis generała, np. „Aren, Wódz drużyny, poz. 2”.
 static func label(g: General) -> String:
-	return "%s, poz. %d" % [full_name(g.kind), g.level] if g != null else "brak"
+	return Lang.t("%s, poz. %d") % [full_name(g.kind), g.level] if g != null else Lang.t("brak")
 
 
 func save_data() -> Dictionary:

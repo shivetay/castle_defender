@@ -172,7 +172,7 @@ static func capacity(_good: int) -> int:
 static func producer_name(good: int) -> String:
 	for row: Array in RECIPES:
 		if (row[5] as Dictionary).has(good):
-			return PRODUCER_NAMES[row[0]] as String
+			return Lang.t(PRODUCER_NAMES[row[0]] as String)
 	return ""
 
 

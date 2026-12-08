@@ -125,7 +125,7 @@ func test_missing_input_marks_stalled_goods() -> bool:
 	assert_eq(rows.size(), 2, "zużywane skóry i wyprawiona skóra")
 	assert_eq(rows[0][2], GoodsConfig.NAMES[G.RAW_HIDE], "skóry z ujemnym tempem")
 	assert_eq(rows[1][2], GoodsConfig.NAMES[G.LEATHER], "potem wyprawiona skóra")
-	assert_true((rows[1][5] as String).ends_with(StatsPanel.MISSING_PREFIX + GoodsConfig.NAMES[G.RAW_HIDE]),
+	assert_true((rows[1][5] as String).ends_with(StatsPanel.MISSING_PREFIX + " " + GoodsConfig.NAMES[G.RAW_HIDE]),
 		"dopisek o braku")
 	assert_eq(rows[1][6], Palette.ACCENT, "brak na czerwono")
 	assert_true(StatsPanel.armory_rows(_castle(), null, e, Goods.new(T0), Recruitment.new(), T0).is_empty(),

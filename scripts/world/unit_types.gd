@@ -275,16 +275,16 @@ static func weak_against(unit: int) -> Array[int]:
 ## Linia przewag do ekranu Wojsko, np. „Silny: strzelecka. Słaby: ciężka, strzelecka.”
 static func counters_text(unit: int) -> String:
 	if unit_class(unit) == ENGINEERING:
-		return "Inżynieria: bez przewag klas."
+		return Lang.t("Inżynieria: bez przewag klas.")
 	var parts: PackedStringArray = []
 	var strong := PackedStringArray()
 	for c in strong_against(unit):
 		strong.append(Lang.t(RecruitmentConfig.CLASS_NAMES[c]))
 	var weak := PackedStringArray()
 	for c in weak_against(unit):
-		weak.append(Lang.t(RecruitmentConfig.CLASS_NAMES[c]) + (" (drzewce)" if c == C.LIGHT and unit_class(unit) == C.FAST else ""))
-	parts.append("Silny: " + (", ".join(strong) if not strong.is_empty() else "—"))
-	parts.append("Słaby: " + (", ".join(weak) if not weak.is_empty() else "—"))
+		weak.append(Lang.t(RecruitmentConfig.CLASS_NAMES[c]) + (" " + Lang.t("(drzewce)") if c == C.LIGHT and unit_class(unit) == C.FAST else ""))
+	parts.append(Lang.t("Silny:") + " " + (", ".join(strong) if not strong.is_empty() else "—"))
+	parts.append(Lang.t("Słaby:") + " " + (", ".join(weak) if not weak.is_empty() else "—"))
 	return ". ".join(parts) + "."
 
 
