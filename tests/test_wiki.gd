@@ -268,3 +268,19 @@ func test_body_fits() -> bool:
 			for line in WikiPanel.body_lines(e, LEFT, RIGHT):
 				assert_true(PixelFont.text_width(line) <= width, "%s: linia w szerokości" % e.title)
 	return true
+
+
+## Po angielsku (#64) hasła, zakładki i treść są bez polskich liter, a zakładki mieszczą się w panelu.
+func test_english_wiki() -> bool:
+	Lang.load_translations()
+	Lang.locale = "en"
+	var polish := RegEx.create_from_string("[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
+	for section in WikiText.SECTION_NAMES.size():
+		assert_true(polish.search(Lang.t(WikiText.SECTION_NAMES[section])) == null, "zakładka %d" % section)
+		for e in WikiText.entries(section):
+			assert_true(polish.search(e.title) == null, "tytuł %s" % e.title)
+			var m := polish.search(_text(e))
+			assert_true(m == null, "%s: %s" % [e.title, _text(e) if m == null else _text(e).substr(maxi(0, m.get_start() - 30), 60)])
+	assert_true(WikiPanel.tab_rect(0, RIGHT).position.x > LEFT, "zakładki EN w panelu")
+	Lang.locale = "pl"
+	return true

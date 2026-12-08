@@ -74,20 +74,20 @@ static func parse_reports(data: Variant) -> Array[Dictionary]:
 static func error_message(code: String) -> String:
 	match code:
 		"scout_busy":
-			return "Zwiadowcy są już w drodze"
+			return Lang.t("Zwiadowcy są już w drodze")
 		"no_building":
-			return "Serwer nie widzi Stanicy zwiadu"
+			return Lang.t("Serwer nie widzi Stanicy zwiadu")
 		"no_tech":
-			return "Serwer nie widzi badania S1"
+			return Lang.t("Serwer nie widzi badania S1")
 		"no_scouts", "attacker_no_castle":
-			return "Serwer nie zna jeszcze Twoich zwiadowców"
+			return Lang.t("Serwer nie zna jeszcze Twoich zwiadowców")
 		"rate_limited":
-			return "Za dużo zwiadów na dobę"
+			return Lang.t("Za dużo zwiadów na dobę")
 		"target_out_of_range", "target_not_found":
-			return "Ten cel jest już niedostępny"
+			return Lang.t("Ten cel jest już niedostępny")
 		SupabaseClient.NETWORK_ERROR:
-			return "Brak połączenia z serwerem. Spróbuj później"
-	return "Serwer nie przyjął zwiadu. Spróbuj później"
+			return Lang.t("Brak połączenia z serwerem. Spróbuj później")
+	return Lang.t("Serwer nie przyjął zwiadu. Spróbuj później")
 
 
 ## Liczba całkowita z JSON w zakresie lo..hi albo -1.

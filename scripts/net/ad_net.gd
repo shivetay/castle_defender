@@ -113,7 +113,7 @@ static func parse_catalog(rows: Variant, now_ms: int) -> Catalog:
 			g.id = gid
 			g.name = ShopNet.safe_text(str(r.get("group_name", "")))
 			if g.name.is_empty():
-				g.name = "Reklamy"
+				g.name = Lang.t("Reklamy")
 			g.icon = ShopNet.icon_from(r.get("group_icon"))
 			by_id[gid] = g
 			out.groups.append(g)
@@ -224,7 +224,7 @@ static func parse_boosts(rows: Variant) -> Array[PackedInt64Array]:
 
 ## Tekst błędu dla gracza.
 static func error_text(code: String) -> String:
-	return str(ERROR_TEXT.get(code, "Nagroda nieprzyznana"))
+	return str(Lang.t(str(ERROR_TEXT.get(code, Lang.t("Nagroda nieprzyznana")))))
 
 
 ## Kod z serwera tylko z małych liter i podkreślników, do 32 znaków; inaczej pusty.

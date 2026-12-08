@@ -30,6 +30,11 @@ static func load_translations() -> void:
 static func t(pl: String) -> String:
 	if locale == "pl" or pl.is_empty():
 		return pl
+	var core := pl.strip_edges()
+	if core != pl:
+		# spacje na brzegach („Łup z ataku: ”) zostają, a klucz w CSV jest bez nich
+		var at := pl.find(core)
+		return pl.left(at) + t(core) + pl.substr(at + core.length())
 	var out := String(TranslationServer.translate(pl))
 	return out if not out.is_empty() else pl
 

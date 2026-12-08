@@ -1153,7 +1153,8 @@ w sekcji „Następny etap”.
   tło w kolorze cienia z palety), bo grafika startowa musiałaby być plikiem PNG.
 - `scripts/ui/settings_panel.gd` (`SettingsPanel`, #177): po ekranie tytułowym gra wchodzi do zamku
   (pierwsze uruchomienie zaczyna się od onboardingu z #228). Ustawienia pod zębatką na dole kolumny HUD-u: Język polski/English
-  (angielski jako zapowiedź #64), Dźwięk: wł./wył. (#475), Samouczek: wł./wył. (#251), Discord (#360), Zacznij od nowa (z potwierdzeniem; na koncie
+  (#64: telefon po polsku dostaje PL, każdy inny EN, wybór w Ustawieniach wygrywa po restarcie; `Lang.t` tłumaczy
+  z `localization/strings.csv`, kluczem jest polski tekst, a brak EN daje polski; newsy i listy z serwera zostają po polsku), Dźwięk: wł./wył. (#475), Samouczek: wł./wył. (#251), Discord (#360), Zacznij od nowa (z potwierdzeniem; na koncie
   najpierw reset zamku na serwerze, #560, potem usuwa zapis i przeładowuje scenę, mapa zostaje ta sama, bo seed należy do gracza) i Zamknij. Stopka: gra offline
   z zapisem na telefonie i wersja z `project.godot`. Gra nie łączy się z siecią przy starcie.
 - Dźwięk interfejsu (#475, ADR 0031, `scripts/audio/sound_fx.gd`, `SoundFx`): krótki klik przy każdym przycisku

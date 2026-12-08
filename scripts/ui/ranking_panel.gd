@@ -134,7 +134,7 @@ func close() -> void:
 
 
 func status_text() -> String:
-	return LOAD_TEXTS[load]
+	return Lang.t(LOAD_TEXTS[load])
 
 
 ## Komunikat do dolnego paska: miejsce gracza albo zachęta, a bez tabeli stan wczytywania.
@@ -143,10 +143,10 @@ func message() -> String:
 		Load.DONE:
 			return HallOfFame.summary(hall) if kind == RankingBoard.Kind.HALL else RankingBoard.summary(rows, kind)
 		Load.LOADING:
-			return LOADING_MESSAGE
+			return Lang.t(LOADING_MESSAGE)
 		Load.FAILED:
-			return FAILED_MESSAGE
-	return OFFLINE_MESSAGE
+			return Lang.t(FAILED_MESSAGE)
+	return Lang.t(OFFLINE_MESSAGE)
 
 
 func _show(new_kind: int, online: bool) -> void:
@@ -193,8 +193,8 @@ func _process(_delta: float) -> void:
 
 static func title_text(player_age: int, for_kind: int = RankingBoard.Kind.ATTACK) -> String:
 	if for_kind == RankingBoard.Kind.HALL:
-		return TITLES[for_kind]  # Sala chwały jest wspólna dla wszystkich epok
-	return "%s: %s" % [TITLES[clampi(for_kind, 0, TITLES.size() - 1)], TargetSearch.age_label(player_age)]
+		return Lang.t(TITLES[for_kind])  # Sala chwały jest wspólna dla wszystkich epok
+	return "%s: %s" % [Lang.t(TITLES[clampi(for_kind, 0, TITLES.size() - 1)]), TargetSearch.age_label(player_age)]
 
 
 ## Panel listy: od PANEL_TOP do 3 px nad rzędem przycisków.
@@ -219,7 +219,7 @@ static func hall_top(has_reward: bool) -> float:
 
 ## Skrzynia z nagrodami top 4 przy lewym rogu listy, razem z napisem (cel dotyku).
 static func chest_rect(left: float) -> Rect2:
-	return Rect2(left + LIST_INSET, LIST_Y, CHEST + 3 + PixelFont.text_width(CHEST_LABEL), CHEST)
+	return Rect2(left + LIST_INSET, LIST_Y, CHEST + 3 + PixelFont.text_width(Lang.t(CHEST_LABEL)), CHEST)
 
 
 ## Okno podium: całe wnętrze panelu pod wstęgą.
@@ -229,7 +229,7 @@ static func podium_rect(view: Vector2, left: float, right: float) -> Rect2:
 
 ## Linie stopki podium zawinięte do szerokości okna.
 static func podium_foot(box: Rect2) -> PackedStringArray:
-	return PixelFont.wrap(PODIUM_FOOT, int(box.size.x) - 8, 2)
+	return PixelFont.wrap(Lang.t(PODIUM_FOOT), int(box.size.x) - 8, 2)
 
 
 ## Stopnie podium w oknie `box` (indeks = miejsce - 1): kolumny w kolejności PODIUM_ORDER, nad stopką.
@@ -277,8 +277,8 @@ static func row_rect(i: int, left: float, right: float) -> Rect2:
 static func tab_rect(k: int, right: float) -> Rect2:
 	var x := right - PixelUi.PANEL_BORDER
 	for i in range(TAB_LABELS.size() - 1, k - 1, -1):
-		x -= PixelFont.text_width(TAB_LABELS[i]) + TAB_PAD + (Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0)
-	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(TAB_LABELS[k]) + TAB_PAD, TAB_H)
+		x -= PixelFont.text_width(Lang.t(TAB_LABELS[i])) + TAB_PAD + (Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0)
+	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(Lang.t(TAB_LABELS[k])) + TAB_PAD, TAB_H)
 
 
 ## Wstęga z tytułem przy lewym rogu panelu (wyśrodkowana nachodziłaby na zakładki).
@@ -359,7 +359,7 @@ static func badge_pos(r: Rect2, row: RankingBoard.Row) -> Vector2:
 ## (po odznace ligi), przycięty do szerokości `w`. Puste miejsce i usunięte konto są przygaszone.
 static func hall_lines(l: HallOfFame.Line, w: int) -> Array:
 	if l.place == 0:
-		return [[Vector2(2, 1), "Sezon %d" % l.season, Palette.THATCH[2]]]
+		return [[Vector2(2, 1), Lang.t("Sezon %d") % l.season, Palette.THATCH[2]]]
 	var text_x := PLACE_W + badge_w()
 	var col := Palette.WOOD[3] if l.empty or l.deleted else Palette.INK
 	return [
@@ -468,17 +468,17 @@ func _draw() -> void:
 	var box := panel_rect(view, content_left, content_right)
 	PixelUi.panel(self, box, ta)
 	for k in TAB_LABELS.size():
-		PixelUi.tab(self, tab_rect(k, content_right), TAB_LABELS[k], ta, k == kind, _pressed == k)
+		PixelUi.tab(self, tab_rect(k, content_right), Lang.t(TAB_LABELS[k]), ta, k == kind, _pressed == k)
 	PixelUi.ribbon(self, box, title_text(age, kind), ta)
 	var shown := _shown(view)
 	var list := Rect2(box.position.x, LIST_Y, box.size.x, list_bottom(view) - LIST_Y)
 	if load == Load.DONE and _count() == 0:
 		if kind == RankingBoard.Kind.HALL:
 			_draw_chest()
-			PixelFont.draw_centered(self, list.grow_individual(0, 0, 0, -PixelFont.LINE), EMPTY_TEXTS[kind], Palette.WOOD[3])
-			PixelFont.draw_centered(self, list.grow_individual(0, -PixelFont.LINE, 0, 0), HALL_EMPTY_HINT, Palette.WOOD[3])
+			PixelFont.draw_centered(self, list.grow_individual(0, 0, 0, -PixelFont.LINE), Lang.t(EMPTY_TEXTS[kind]), Palette.WOOD[3])
+			PixelFont.draw_centered(self, list.grow_individual(0, -PixelFont.LINE, 0, 0), Lang.t(HALL_EMPTY_HINT), Palette.WOOD[3])
 		else:
-			PixelFont.draw_centered(self, list, EMPTY_TEXTS[kind], Palette.WOOD[3])
+			PixelFont.draw_centered(self, list, Lang.t(EMPTY_TEXTS[kind]), Palette.WOOD[3])
 	elif load != Load.DONE:
 		PixelFont.draw_centered(self, list, status_text(), Palette.WOOD[3])
 	elif kind == RankingBoard.Kind.HALL:
@@ -493,7 +493,7 @@ func _draw() -> void:
 		_draw_podium(podium_rect(view, content_left, content_right))
 	else:
 		_draw_scroll(view, shown)
-	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, ta,
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)
 
 
@@ -528,7 +528,7 @@ func _draw_chest() -> void:
 	var r := chest_rect(content_left)
 	var on := _pressed == Target.CHEST or podium_open
 	PixelIcons.draw_chest(self, Rect2(r.position, Vector2(CHEST, CHEST)), on)
-	PixelFont.draw_text(self, r.position + Vector2(CHEST + 3, 2), CHEST_LABEL, Palette.THATCH[2], on)
+	PixelFont.draw_text(self, r.position + Vector2(CHEST + 3, 2), Lang.t(CHEST_LABEL), Palette.THATCH[2], on)
 
 
 ## Podium z nagrodami top 4 (#877): okno w ramce epoki na liście, stopnie 2–1–3–4 z numerem miejsca (kolory medali
@@ -537,7 +537,7 @@ func _draw_chest() -> void:
 func _draw_podium(box: Rect2) -> void:
 	var ta := PixelUi.theme_age
 	PixelUi.panel(self, box, ta)
-	PixelFont.draw_centered(self, Rect2(box.position.x, box.position.y + 3, box.size.x, PixelFont.LINE), PODIUM_TITLE,
+	PixelFont.draw_centered(self, Rect2(box.position.x, box.position.y + 3, box.size.x, PixelFont.LINE), Lang.t(PODIUM_TITLE),
 			Palette.THATCH[2])
 	var steps := podium_steps(box)
 	var words := PixelFont.wrap(hall.top_reward_text, int(steps[0].size.x), 2)
