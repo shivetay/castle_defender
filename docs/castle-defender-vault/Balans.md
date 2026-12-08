@@ -12,25 +12,25 @@ Powiązane: [[Jednostki]], [[Klasy jednostek i produkcja]], [[Progresja budowy]]
 
 ### 1.1 Jednostki — rekrutacja i utrzymanie
 
-Koszt rekrutacji = surowce + towary ze zbrojowni. **Nie ma osobnego złota za żołnierza** (złoto idzie na generałów). Utrzymanie (#214 / #247): Ży/h na jednostkę; suma ≤ produkcja żywności zamku. Limit miejsc (Dwór + Koszary) działa osobno.
+Skala armii (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): jedno miejsce w oddziale to kilku ludzi (strzelcy 20, lekka 15, ciężka 10, szybka 5, specjalni i inżynierowie 2, machiny 1 sztuka), tylko w UI; z tej skali koszty strzelców ×1,5 i lekkiej piechoty ×1,25 (żywność, towary, utrzymanie). Koszt rekrutacji = surowce + towary ze zbrojowni. **Nie ma osobnego złota za żołnierza** (złoto idzie na generałów). Utrzymanie (#214 / #247): Ży/h na jednostkę; suma ≤ produkcja żywności zamku. Limit miejsc (Dwór + Koszary) działa osobno.
 
 **Atak a obrona (#691, [[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]):** limit oddziałów epoki (3–6) dawał atakowi ok. 36% liczebności obrońcy od epoki II. Atak może wysłać 2 fale po limit epoki (rezerwa wchodzi na miejsce rozbitego lub wycofanego oddziału), więc liczebnością dochodzi do obrońcy; przewaga obrony zostaje w umocnieniach. Cel: pełna armia z dobrym planem wygrywa ~40–50% (TYMCZASOWE, do pomiaru).
 
 | Jednostka | Epoka | Surowce | Towary | Utrzym. Ży/h | Czas szkol. poz.1 | Vault vs kod |
 | --- | --- | --- | --- | --- | --- | --- |
-| Chłop | I* | 5 Ży | — | 1 | 10 s | tylko w kodzie (epoka I only); vault bez osobnej tabeli kosztów |
-| Wojownik z toporem | I | 10 Ży | 1 topór kamienny | 1 | 20 s | zgodne z [[Klasy jednostek i produkcja]] (towary); ilości Ży tymczasowe w kodzie |
-| Oszczepnik | I | 10 Ży | 2 oszczepy | 1 | 20 s | j.w. |
-| Łucznik | I | 10 Ży | 1 łuk + 20 strzał | 1 | 25 s | vault: „10 Ży + 1 łuk + 20 strzał” — **zgodne** |
+| Chłop | I* | 6 Ży ([[ADR/0121-skala-armii-ludzie-na-miejsce\|ADR 0121]]) | — | 1 | 10 s | tylko w kodzie (epoka I only); vault bez osobnej tabeli kosztów |
+| Wojownik z toporem | I | 13 Ży ([[ADR/0121-skala-armii-ludzie-na-miejsce\|ADR 0121]]) | 1 topór kamienny | 1 | 20 s | zgodne z [[Klasy jednostek i produkcja]] (towary); ilości Ży tymczasowe w kodzie |
+| Oszczepnik | I | 13 Ży | 2 oszczepy | 1 | 20 s | j.w. |
+| Łucznik | I | 15 Ży | 1 łuk + 30 strzał | 1 | 25 s | skala armii [[ADR/0121-skala-armii-ludzie-na-miejsce\|ADR 0121]] (było 10 Ży + 20 strzał) |
 | Tarczownik | I | 10 Ży | 1 tarcza + 1 zbroja skórzana | 1 | 40 s | zgodne (A21) |
 | Podpalacz | I | 10 Ży | 2 smoła | 1 | 30 s | zgodne |
 | Tropiciel | I | 15 Ży | 2 surowe skóry | 1 | 30 s | zgodne (S1, Chata tropicieli) |
 | Jeździec | I | 15 Ży | 1 koń + 1 siodło | 2 | 45 s | zgodne |
 | Kopacz | I | 10 Ży | — | 1 | 15 s | zgodne |
 | Wóz | I | 40 Dr | 1 koń + 1 uprząż | 2 | 45 s | vault [[Jednostki]] ma carry/utrzymanie — **zgodne** |
-| Włócznik | II | 10 Ży | 1 włócznia | 1 | 25 s | zgodne |
+| Włócznik | II | 13 Ży | 1 włócznia | 1 | 25 s | zgodne |
 | Drużynnik w przeszywanicy | II | 15 Ży | przeszywanica + zbroja sk. + tarcza | 1 | 50 s | zgodne |
-| Strzelec z łukiem refleksyjnym | II | 10 Ży | łuk refl. + 20 strzał | 1 | 35 s | zgodne |
+| Strzelec z łukiem refleksyjnym | II | 15 Ży | łuk refl. + 30 strzał | 1 | 35 s | zgodne |
 | Kopijnik | II | 20 Ży | koń + siodło + kopia | 2 | 60 s | zgodne |
 | Taran | II | 60 Dr | 2 mokre skóry + 1 lina ([[ADR/0101-powroznik-i-lina\|ADR 0101]]) | 0 | 90 s | zgodne (jawnie 0 Ży) |
 | Zwiadowca | II | 15 Ży | koń + siodło | 2 | 40 s | zgodne (S3) |
