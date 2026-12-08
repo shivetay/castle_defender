@@ -1,5 +1,5 @@
 -- Testy Daru władcy (#49, ADR 0119, migracja `*_login_reward.sql`), pgTAP.
--- Kryteria: ustawienia z twardymi granicami (CHECK), gracz ich nie czyta; gracz nie woła status, claim ani build
+-- Kryteria: ustawienia z twardymi granicami (wyzwalacz z #911), gracz ich nie czyta; gracz nie woła status, claim ani build
 -- i nie pisze serii ani odbiorów, czyta tylko własne; odbiór raz na dobę Europe/Warsaw, seria 1..7 i od nowa,
 -- opuszczona doba wraca do dnia 1; losowanie z wag i pul epoki na serwerze, wynik zapisany; nagroda do
 -- castle_loot_pending (surowce, złoto, towary), złoto w budżecie złota; przyspieszenie od razu przy budowie,
@@ -93,7 +93,7 @@ select throws_ok($$insert into public.login_reward_settings (id, config) select 
 -- ---- gracz: brak dostępu do ustawień, funkcji i zapisu ----
 select pg_temp.as_a();
 set local role authenticated;
-select throws_ok($$select config from public.login_reward_settings$$, '42501', null, 'gracz nie czyta ustawień (wag)');
+select is_empty($$select config from public.login_reward_settings$$, 'gracz nie czyta ustawień (wag, RLS admina z #911)');
 select throws_ok($$select * from public.login_reward_status('00000000-0000-0000-0000-0000000049a1')$$, '42501', null,
   'gracz nie woła login_reward_status');
 select throws_ok($$select * from public.login_reward_claim('00000000-0000-0000-0000-0000000049a1')$$, '42501', null,
