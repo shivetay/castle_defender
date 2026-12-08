@@ -383,6 +383,10 @@ static var _unit_atlas: ImageTexture
 ## i usypany u dołu, strużka w szyjce.
 const HOURGLASS: Array = [["kwwwwwk", ".kTTTk.", "..kTk..", "...T...", "..kLk..", ".kLTLk.", "kwwwwwk"]]
 static var _hourglass_atlas: ImageTexture
+## Dar władcy (#49) 7×7: miecz po skosie (losowa broń: stalowa głownia, złoty jelec, drewniana rękojeść) i skrzynka
+## z deskami (losowy towar do produkcji). Rysuje je FairWheel na kole i w oknie daru.
+const SWORD: Array = [["......f", ".....fE", "....fEe", ".T.fEe.", "..TEe..", ".mkT...", "mk..T.."]]
+const CRATE: Array = [["kkkkkkk", "klwwwlk", "kmkkkmk", "kwlwlwk", "kwwlwwk", "kmlwlmk", "kkkkkkk"]]
 ## Dwie strzałki 7×7 w przeciwne strony (Losuj w Wyprawie): górna w prawo, dolna w lewo, w kolorze napisów (INK).
 const REFRESH: Array = [["....i..", "iiiiii.", "....i..", ".......", "..i....", ".iiiiii", "..i...."]]
 static var _refresh_atlas: ImageTexture

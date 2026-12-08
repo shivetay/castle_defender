@@ -246,42 +246,96 @@ static func _range(v: Variant) -> Vector2i:
 	return Vector2i(a, b)
 
 
-## Opis pola w jednej linii, np. „Paczka Myśliwego: +10 Surowe skóry +400 Dr” albo „Towar do produkcji 5-15”.
-static func field_text(f: Field) -> String:
-	var parts: PackedStringArray = []
+## Rodzaj ikony nagrody (FairWheel.icon_texture): surowiec, towar, losowy towar do produkcji, losowa broń,
+## przyspieszenie budowy, paczka kilku surowców.
+enum Icon { RES, GOOD, PRODUCTION, WEAPONS, BUILD, PACK }
+## Waga wartości przy wyborze ikony pola na kole: sztuka złota, towaru, losowego towaru i broni wobec surowca.
+const ICON_WEIGHT := {Icon.RES: 1, Icon.GOOD: 50, Icon.PRODUCTION: 40, Icon.WEAPONS: 50, Icon.PACK: 1}
+const GOLD_WEIGHT := 20
+
+
+## Jedna nagroda z ikoną i krótką liczbą, np. (RES, drewno, „400”), (WEAPONS, 0, „5-15”), (BUILD, 0, „-10%”).
+class Item:
+	extends RefCounted
+	var icon: int = Icon.RES
+	var sub := 0
+	var text := ""
+
+	func _init(kind: int, index: int, label: String) -> void:
+		icon = kind
+		sub = index
+		text = label
+
+
+## Nagrody pola po kolei: surowce i złoto, stałe towary, losowy towar, broń, przyspieszenie.
+static func field_items(f: Field) -> Array[Item]:
+	var out: Array[Item] = []
 	for i in 4:
 		if f.amounts[i] > 0:
-			parts.append("+%d %s" % [f.amounts[i], EconomyConfig.SHORT_NAMES[i]])
+			out.append(Item.new(Icon.RES, i, str(f.amounts[i])))
 	for good: int in f.goods:
-		parts.append("+%d %s" % [int(f.goods[good]), Lang.t(GoodsConfig.NAMES[good])])
+		out.append(Item.new(Icon.GOOD, good, str(int(f.goods[good]))))
 	if f.production.y > 0:
-		parts.append(Lang.t("Towar do produkcji %s") % _span(f.production))
+		out.append(Item.new(Icon.PRODUCTION, 0, _span(f.production)))
 	if f.weapons.y > 0:
-		parts.append(Lang.t("Broń %s") % _span(f.weapons))
+		out.append(Item.new(Icon.WEAPONS, 0, _span(f.weapons)))
 	if f.build > 0:
-		parts.append(Lang.t("Budowa -%d%%") % f.build)
-	var text := " ".join(parts)
-	return text if f.name.is_empty() else "%s: %s" % [f.name, text]
+		out.append(Item.new(Icon.BUILD, 0, "-%d%%" % f.build))
+	return out
+
+
+## Ikona pola na kole: przyspieszenie, a poza nim nagroda o największej wartości (paczka, gdy dwa i więcej
+## surowców razem są warte najwięcej).
+static func main_icon(f: Field) -> Item:
+	if f.build > 0:
+		return Item.new(Icon.BUILD, 0, "")
+	var best := Item.new(Icon.PACK, 0, "")
+	var best_value := -1
+	var res_count := 0
+	var res_sum := 0
+	var res_top := 0
+	for i in 3:
+		if f.amounts[i] > 0:
+			res_count += 1
+			res_sum += f.amounts[i]
+			if f.amounts[i] > f.amounts[res_top] or f.amounts[res_top] == 0:
+				res_top = i
+	if res_count > 0:
+		best = Item.new(Icon.PACK, 0, "") if res_count > 1 else Item.new(Icon.RES, res_top, "")
+		best_value = res_sum
+	var gold := f.amounts[EconomyConfig.Res.GOLD] * GOLD_WEIGHT
+	if gold > best_value:
+		best = Item.new(Icon.RES, EconomyConfig.Res.GOLD, "")
+		best_value = gold
+	for good: int in f.goods:
+		if int(f.goods[good]) * int(ICON_WEIGHT[Icon.GOOD]) > best_value:
+			best = Item.new(Icon.GOOD, good, "")
+			best_value = int(f.goods[good]) * int(ICON_WEIGHT[Icon.GOOD])
+	for kind: int in [Icon.PRODUCTION, Icon.WEAPONS]:
+		var r: Vector2i = f.production if kind == Icon.PRODUCTION else f.weapons
+		if r.y > 0 and (r.x + r.y) / 2 * int(ICON_WEIGHT[kind]) > best_value:
+			best = Item.new(kind, 0, "")
+			best_value = (r.x + r.y) / 2 * int(ICON_WEIGHT[kind])
+	return best
 
 
 static func _span(r: Vector2i) -> String:
 	return str(r.x) if r.x == r.y else "%d-%d" % [r.x, r.y]
 
 
-## Nagroda z wyniku w jednej linii, np. „+200 Dr +200 Ka +10 Zł”, „+12 Strzały”, „Budowa -14 min”.
-static func result_text(r: Result) -> String:
-	var parts: PackedStringArray = []
+## Nagrody z wyniku: surowce, złoto i towary w przyznanych ilościach, przyspieszenie w minutach albo w procentach,
+## gdy czeka na budowę.
+static func result_items(r: Result) -> Array[Item]:
+	var out: Array[Item] = []
 	for i in 4:
 		if r.amounts[i] > 0:
-			parts.append("+%d %s" % [r.amounts[i], EconomyConfig.SHORT_NAMES[i]])
+			out.append(Item.new(Icon.RES, i, str(r.amounts[i])))
 	for good: int in r.goods:
-		parts.append("+%d %s" % [int(r.goods[good]), Lang.t(GoodsConfig.NAMES[good])])
+		out.append(Item.new(Icon.GOOD, good, str(int(r.goods[good]))))
 	if r.build_percent > 0:
-		if r.build_minutes > 0:
-			parts.append(Lang.t("Budowa %s") % ShopNet.build_text(r.build_minutes))
-		else:
-			parts.append(Lang.t("Budowa -%d%% czeka na budowę") % r.build_percent)
-	return " ".join(parts)
+		out.append(Item.new(Icon.BUILD, 0, ShopNet.build_text(r.build_minutes) if r.build_minutes > 0
+				else "-%d%%" % r.build_percent))
+	return out
 
 
 ## Czy nagroda któregoś pola może się nie zmieścić (magazyn albo zbrojownia): okno uprzedza przed odbiorem,

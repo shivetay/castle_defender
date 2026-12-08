@@ -1878,16 +1878,9 @@ Nie udało się odebrać daru,Could not take the gift
 "Seria przerwana, zaczynasz od dnia 1","Streak broken, you start from day 1"
 Pełny magazyn lub zbrojownia: nadmiar przepadnie,Storage or armoury full: the excess is lost
 Koło się kręci...,The wheel is spinning...
-Wygrana: %s,Won: %s
-Dziś: %s,Today: %s
 Następny dar za %s,Next gift in %s
 Przyspieszenie budowy -%d%% czeka na budowę,Build speed-up -%d%% waits for a build
-Dzień %d,Day %d
-Towar do produkcji %s,Production good %s
-Broń %s,Weapons %s
-Budowa -%d%%,Build -%d%%
 Budowa %s,Build %s
-Budowa -%d%% czeka na budowę,Build -%d%% waits for a build
 "Raz na dobę, online, odbierasz dar. Doba zaczyna się o północy czasu polskiego.","Once a day, online, you take a gift. The day starts at midnight Polish time."
 "Seria trwa %d dni, potem zaczyna się od nowa. Opuszczony dzień cofa ją do dnia 1.","The streak lasts %d days, then starts again. A missed day takes it back to day 1."
 Dzień 1 to stała paczka. W inne dni kręcisz kołem jarmarcznym albo dostajesz losową paczkę.,Day 1 is a fixed pack. On other days you spin the fair wheel or get a random pack.
@@ -1895,3 +1888,7 @@ Dzień 1 to stała paczka. W inne dni kręcisz kołem jarmarcznym albo dostajesz
 Nagroda trafia do magazynu i zbrojowni. Nadmiar ponad pojemność przepada.,The reward goes to storage and the armoury. Anything over capacity is lost.
 Przyspieszenie skraca budowę w toku. Bez budowy czeka na nią do 7 dni.,A speed-up shortens the build in progress. Without a build it waits up to 7 days.
 Okno otwiera się samo przy pierwszym wejściu w dobie; potem dar jest przy portrecie władcy.,The window opens by itself on your first visit of the day; then the gift sits by the ruler's portrait.
+Do wygrania,Up for grabs
+Paczka dnia,Today's pack
+Wygrana,Won
+Dzisiejszy dar,Today's gift

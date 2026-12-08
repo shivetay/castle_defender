@@ -91,8 +91,7 @@ func test_parse_claim_and_build() -> bool:
 			"build_percent": null, "build_minutes": 0, "build_pending": false})
 	assert_true(r != null, "wynik dnia 1")
 	assert_eq(r.amounts, [200, 200, 0, 10] as Array[int], "pakiet dnia 1")
-	assert_eq(LoginRewardNet.result_text(r), "+200 %s +200 %s +10 %s" % [EconomyConfig.SHORT_NAMES[0],
-			EconomyConfig.SHORT_NAMES[1], EconomyConfig.SHORT_NAMES[3]], "tekst nagrody")
+	assert_eq(_items(LoginRewardNet.result_items(r)), ["0.0:200", "0.1:200", "0.3:10"], "ikony nagrody")
 	var arrows := LoginRewardNet.parse_claim({"day": 4, "slot": 0, "fields": 1, "reward": [0, 0, 0, 0],
 			"goods": {"11": 30}})
 	assert_eq(arrows.goods, {11: 30}, "amunicja ×3 mieści się w granicy")
@@ -105,28 +104,54 @@ func test_parse_claim_and_build() -> bool:
 	var build := LoginRewardNet.parse_claim({"day": 6, "slot": 1, "fields": 5, "reward": [0, 0, 0, 0],
 			"build_percent": 10, "build_minutes": 14, "build_pending": false})
 	assert_eq(build.build_minutes, 14, "minuty od razu")
-	assert_true(LoginRewardNet.result_text(build).contains("14"), "minuty w tekście")
+	assert_eq(_items(LoginRewardNet.result_items(build)), ["4.0:%s" % ShopNet.build_text(14)], "minuty przy klepsydrze")
 	var pending := LoginRewardNet.parse_claim({"day": 6, "slot": 1, "fields": 5, "reward": [0, 0, 0, 0],
 			"build_percent": 10, "build_minutes": 0, "build_pending": true})
 	assert_true(pending.build_pending, "czeka na budowę")
-	assert_eq(LoginRewardNet.result_text(pending), Lang.t("Budowa -%d%% czeka na budowę") % 10, "tekst czekania")
+	assert_eq(_items(LoginRewardNet.result_items(pending)), ["4.0:-10%"], "procent czeka na budowę")
 	assert_eq(LoginRewardNet.parse_build({"build_minutes": 30, "build_percent": 10}), 30, "minuty przyspieszenia")
 	assert_eq(LoginRewardNet.parse_build({"build_minutes": 0}), -1, "zero minut to błąd")
 	assert_eq(LoginRewardNet.parse_build(null), -1, "brak odpowiedzi")
 	return true
 
 
-## Nazwy pól z panelu admina przechodzą przez znaki fontu i mają limit długości.
-func test_field_text() -> bool:
+## Ikony z ilościami: „ikona.podindeks:liczba” (LoginRewardNet.Icon).
+static func _items(items: Array[LoginRewardNet.Item]) -> Array[String]:
+	var out: Array[String] = []
+	for item in items:
+		out.append("%d.%d:%s" % [item.icon, item.sub, item.text])
+	return out
+
+
+## Pole to ikony z liczbami zamiast tekstu; nazwa paczki z panelu admina ma limit długości.
+func test_field_items() -> bool:
 	var f := LoginRewardNet.parse_field({"name": "Paczka Myśliwego", "goods": {"0": 10}, "wood": 400})
-	assert_eq(LoginRewardNet.field_text(f), "Paczka Myśliwego: +400 %s +10 %s" % [EconomyConfig.SHORT_NAMES[0],
-			Lang.t(GoodsConfig.NAMES[0])], "paczka z nazwą")
+	assert_eq(_items(LoginRewardNet.field_items(f)), ["0.0:400", "1.0:10"], "paczka: drewno i towar")
 	var p := LoginRewardNet.parse_field({"production": [5, 15]})
-	assert_eq(LoginRewardNet.field_text(p), Lang.t("Towar do produkcji %s") % "5-15", "zakres towaru")
-	var w := LoginRewardNet.parse_field({"weapons": [20, 20]})
-	assert_eq(LoginRewardNet.field_text(w), Lang.t("Broń %s") % "20", "stała liczba broni")
+	assert_eq(_items(LoginRewardNet.field_items(p)), ["2.0:5-15"], "zakres towaru")
+	var w := LoginRewardNet.parse_field({"weapons": [20, 20], "build": 10})
+	assert_eq(_items(LoginRewardNet.field_items(w)), ["3.0:20", "4.0:-10%"], "broń i przyspieszenie")
 	var long := LoginRewardNet.parse_field({"name": "x".repeat(60), "gold": 5})
 	assert_true(long.name.length() <= LoginRewardNet.NAME_MAX, "nazwa przycięta")
+	return true
+
+
+## Ikona pola na kole: przyspieszenie, inaczej nagroda warta najwięcej, paczka dla kilku surowców.
+func test_main_icon() -> bool:
+	var cases := [
+		[{"wood": 300}, "0.0"],
+		[{"gold": 15}, "0.3"],
+		[{"wood": 250, "stone": 250}, "5.0"],
+		[{"build": 10, "gold": 50}, "4.0"],
+		[{"goods": {"5": 10}, "food": 400}, "1.5"],
+		[{"weapons": [5, 5], "wood": 200}, "3.0"],
+		[{"gold": 50, "wood": 300, "stone": 300}, "0.3"],
+		[{"wood": 1000, "stone": 1000, "food": 1000, "gold": 20}, "5.0"],
+		[{"production": [5, 15]}, "2.0"],
+	]
+	for c: Array in cases:
+		var item := LoginRewardNet.main_icon(LoginRewardNet.parse_field(c[0]))
+		assert_eq("%d.%d" % [item.icon, item.sub], c[1], "ikona pola %s" % str(c[0]))
 	return true
 
 
@@ -153,71 +178,93 @@ func test_overflow_warning() -> bool:
 
 # --- Okno -------------------------------------------------------------------------------------------
 
-## Animacja kończy się dokładnie na polu z serwera, krok po kroku (bez obrotu sprite'a).
+## Klatki koła: wielokrotność liczby pól, środek każdego pola dokładnie pod wskaźnikiem.
+func test_wheel_frames() -> bool:
+	for count in range(2, LoginRewardNet.MAX_FIELDS + 1):
+		var n := FairWheel.frames(count)
+		assert_true(n >= FairWheel.MIN_FRAMES and n % count == 0 and (n / count) % 2 == 0, "%d klatek dla %d pól" % [n, count])
+		for slot in count:
+			var f := FairWheel.target_frame(slot, count)
+			assert_true(f >= 0 and f < n, "klatka w obrocie")
+			assert_eq(FairWheel.pointer_sector(f, count), slot, "pole %d/%d pod wskaźnikiem" % [slot + 1, count])
+		for i in count:
+			assert_true(FairWheel.paint(i, count) != FairWheel.paint((i + 1) % count, count), "sąsiednie pola różne")
+	return true
+
+
+## Animacja rusza z pierwszego pola, robi co najmniej dwa okrążenia i staje na polu z serwera.
 func test_spin_lands_on_server_slot() -> bool:
 	for count in range(2, LoginRewardNet.MAX_FIELDS + 1):
+		var n := FairWheel.frames(count)
 		for target in count:
-			assert_eq(LoginRewardPanel.spin_index(LoginRewardPanel.SPIN_MS, target, count), target,
-					"koło %d staje na polu %d" % [count, target])
-			assert_eq(LoginRewardPanel.spin_index(0, target, count), 0, "start od pierwszego pola")
-			var prev := 0
-			var moves := 0
-			for t in range(0, LoginRewardPanel.SPIN_MS, 40):
-				var i := LoginRewardPanel.spin_index(t, target, count)
-				assert_true(i >= 0 and i < count, "pole w kole")
-				if i != prev:
-					moves += 1
-				prev = i
-			assert_true(moves >= LoginRewardPanel.SPIN_LOOPS * count - 1, "co najmniej dwa okrążenia")
-	assert_eq(LoginRewardPanel.spin_index(500, 0, 1), 0, "paczka dnia bez koła")
+			assert_eq(LoginRewardPanel.spin_frame(LoginRewardPanel.SPIN_MS, target, count),
+					FairWheel.target_frame(target, count), "koło %d staje na polu %d" % [count, target])
+			assert_eq(LoginRewardPanel.spin_frame(0, target, count), FairWheel.target_frame(0, count), "start z pola 1")
+			var prev := LoginRewardPanel.spin_frame(0, target, count)
+			var moved := 0
+			for t in range(0, LoginRewardPanel.SPIN_MS, 10):
+				var f := LoginRewardPanel.spin_frame(t, target, count)
+				assert_true(f >= 0 and f < n, "klatka w obrocie")
+				moved += posmod(f - prev, n)
+				prev = f
+			moved += posmod(FairWheel.target_frame(target, count) - prev, n)
+			assert_true(moved >= LoginRewardPanel.SPIN_LOOPS * n, "co najmniej dwa okrążenia, zgodnie z zegarem")
 	return true
 
 
-## Pola koła idą od góry zgodnie z ruchem wskazówek, a numer pola leży w swoim polu.
-func test_wheel_sectors() -> bool:
-	assert_eq(LoginRewardPanel.sector_of(0.5, -10.0, 4), 0, "góra to pole 1")
-	assert_eq(LoginRewardPanel.sector_of(10.0, 0.5, 4), 1, "prawo to pole 2")
-	assert_eq(LoginRewardPanel.sector_of(-0.5, 10.0, 4), 2, "dół to pole 3")
-	assert_eq(LoginRewardPanel.sector_of(-10.0, -0.5, 4), 3, "lewo to pole 4")
-	var wr := LoginRewardPanel.wheel_rect(VIEW)
-	var c := wr.position + Vector2((LoginRewardPanel.WHEEL_SIZE - 1) / 2.0, (LoginRewardPanel.WHEEL_SIZE - 1) / 2.0)
-	for count in range(2, LoginRewardNet.MAX_FIELDS + 1):
-		for i in count:
-			var at := LoginRewardPanel.number_pos(wr, i, count)
-			assert_eq(at, at.floor(), "numer w całych pikselach")
-			var d := at - c
-			assert_eq(LoginRewardPanel.sector_of(d.x, d.y, count), i, "numer %d/%d w swoim polu" % [i + 1, count])
-	return true
-
-
-## Koło rysuje się z palety, ten sam obraz dla tych samych danych; nakładka tylko na podświetlonym polu.
-func test_wheel_image_deterministic() -> bool:
-	var a := LoginRewardPanel.wheel_image(6)
-	var b := LoginRewardPanel.wheel_image(6)
-	assert_eq(a.get_data(), b.get_data(), "deterministyczne")
-	assert_eq(a.get_size(), Vector2i(LoginRewardPanel.WHEEL_SIZE, LoginRewardPanel.WHEEL_SIZE), "rozmiar koła")
-	var lit := LoginRewardPanel.wheel_image(6, 1)
-	var half := (LoginRewardPanel.WHEEL_SIZE - 1) / 2
-	assert_true(lit.get_pixel(half + 12, half - 4).a > 0.0, "podświetlone pole 2")
-	assert_eq(lit.get_pixel(half + 1, half - 15).a, 0.0, "pole 1 bez nakładki")
+## Koło z kodu: ten sam obraz dla tych samych pól, kolory tylko z palety, przezroczyste rogi, obrót zmienia obraz.
+func test_wheel_image() -> bool:
+	var s := LoginRewardNet.parse_status(_status_data(), 0)
+	var icons := LoginRewardPanel.wheel_icons(s)
+	var a := FairWheel.frame_image(icons, 0)
+	assert_eq(a.get_data(), FairWheel.frame_image(icons, 0).get_data(), "deterministyczne")
+	assert_eq(a.get_size(), Vector2i(FairWheel.SIZE, FairWheel.SIZE), "rozmiar koła")
 	assert_eq(a.get_pixel(0, 0).a, 0.0, "róg poza kołem przezroczysty")
+	assert_true(a.get_data() != FairWheel.frame_image(icons, 3).get_data(), "inna klatka obrotu")
+	var allowed := {}
+	for list: Array in [Palette.WOOD, Palette.STONE, Palette.FAIR_PAINT, PixelIcons.LEGEND.values()]:
+		for col: Color in list:
+			allowed[col.to_rgba32()] = true
+	for img: Image in [a, FairWheel.stand_image(), FairWheel.crate_image(), FairWheel.pointer_image()]:
+		for y in img.get_height():
+			for x in img.get_width():
+				var col := img.get_pixel(x, y)
+				if col.a > 0.0:
+					assert_true(allowed.has(col.to_rgba32()), "kolor z palety w (%d, %d)" % [x, y])
+					if not allowed.has(col.to_rgba32()):
+						return true
 	return true
 
 
-## Okno mieści się w 320×180, przyciski mają co najmniej 12×12, nie nachodzą na siebie i stoją z dala od krawędzi.
+## Okno mieści się w 320×180: koło ze stojakiem i ikony nad liniami informacji, przyciski co najmniej 12×12,
+## osobno i z dala od krawędzi.
 func test_panel_layout_fits() -> bool:
 	var box := LoginRewardPanel.box_rect(VIEW)
+	var inner := box.grow(-PixelUi.PANEL_BORDER)
 	assert_true(box.position.x >= 0 and box.end.x <= VIEW.x and box.end.y <= VIEW.y, "panel na ekranie")
 	for i in LoginRewardNet.DAYS:
 		var r := LoginRewardPanel.day_rect(VIEW, i)
 		assert_true(r.position.x > box.position.x and r.end.x < box.end.x, "dzień %d w panelu" % (i + 1))
 		assert_eq(r.position, r.position.floor(), "całe piksele")
+	var day_end := LoginRewardPanel.day_rect(VIEW, 0).end.y
 	var wr := LoginRewardPanel.wheel_rect(VIEW)
-	assert_true(wr.position.y >= LoginRewardPanel.day_rect(VIEW, 0).end.y, "koło pod paskiem dni")
-	var last := LoginRewardPanel.row_rect(VIEW, LoginRewardNet.MAX_FIELDS - 1, true)
-	assert_true(last.end.x <= box.end.x - PixelUi.PANEL_BORDER, "lista w panelu")
-	var info_end := LoginRewardPanel.info_y(VIEW) + 2 * LoginRewardPanel.LINE_H
-	assert_true(info_end <= box.end.y - PixelUi.PANEL_BORDER, "dwie linie informacji w panelu")
+	var pointer := Rect2(LoginRewardPanel.pointer_pos(VIEW), Vector2(FairWheel.POINTER_SIZE, FairWheel.POINTER_SIZE))
+	var info := LoginRewardPanel.info_y(VIEW)
+	for r: Rect2 in [wr, pointer, LoginRewardPanel.stand_rect(VIEW), LoginRewardPanel.crate_rect(VIEW),
+			LoginRewardPanel.detail_rect(VIEW)]:
+		assert_eq(r.position, r.position.floor(), "całe piksele")
+		assert_true(inner.encloses(r), "%s w panelu" % str(r))
+		assert_true(r.position.y > day_end and r.end.y <= info, "%s między dniami a informacją" % str(r))
+	assert_true(pointer.end.y > wr.position.y, "wskaźnik zachodzi na obręcz")
+	var d := LoginRewardPanel.detail_rect(VIEW)
+	assert_true(d.position.x >= wr.end.x and not d.intersects(wr), "ikony obok koła")
+	for total in [LoginRewardPanel.DETAIL_ROWS, 2 * LoginRewardPanel.DETAIL_ROWS]:
+		for i in total:
+			var row := LoginRewardPanel.detail_row(VIEW, i, total)
+			assert_true(d.encloses(row), "wiersz ikon %d/%d w miejscu" % [i, total])
+			if i > 0:
+				assert_true(not row.intersects(LoginRewardPanel.detail_row(VIEW, i - 1, total)), "wiersze osobno")
+	assert_true(info + 2 * LoginRewardPanel.LINE_H <= inner.end.y, "dwie linie informacji w panelu")
 	var main := LoginRewardPanel.button_rect(VIEW, LoginRewardPanel.Btn.MAIN)
 	var close := LoginRewardPanel.button_rect(VIEW, LoginRewardPanel.Btn.CLOSE)
 	for r: Rect2 in [main, close]:
@@ -228,27 +275,37 @@ func test_panel_layout_fits() -> bool:
 		assert_true(PixelFont.text_width(Lang.t(label)) <= int(main.size.x) - 4, "„%s” mieści się" % label)
 	for text: String in [LoginRewardPanel.WARNING, LoginRewardPanel.BROKEN, LoginRewardPanel.OVERFLOW]:
 		assert_true(PixelFont.text_width(Lang.t(text)) <= LoginRewardPanel.text_width(), "„%s” mieści się" % text)
+	for text: String in [LoginRewardPanel.SPINNING, LoginRewardPanel.PRIZES, LoginRewardPanel.DAY_PACK,
+			LoginRewardPanel.TODAY]:
+		assert_true(PixelFont.text_width(Lang.t(text)) <= int(d.size.x), "„%s” mieści się" % text)
 	assert_eq(LoginRewardPanel.button_at(VIEW, main.get_center()), LoginRewardPanel.Btn.MAIN, "dotyk Zakręć")
 	assert_eq(LoginRewardPanel.button_at(VIEW, Vector2(1, 1)), -1, "dotyk obok")
 	return true
 
 
-## Linie informacji: ostrzeżenie o serii, raz przerwana seria, pełny magazyn przed odbiorem, wynik po kole.
+## Linie informacji: ostrzeżenie o serii, raz przerwana seria, pełny magazyn przed odbiorem, przyspieszenie czeka;
+## nagłówek ikon: pola do wygrania, kręcenie, wygrana z nazwą paczki.
 func test_info_lines() -> bool:
 	var s := LoginRewardNet.parse_status(_status_data(), 0)
-	var lines := LoginRewardPanel.info_lines(s, false, false, false, "", 0)
+	var lines := LoginRewardPanel.info_lines(s, false, false, "", 0)
 	assert_eq(lines[0][0], Lang.t(LoginRewardPanel.WARNING), "ostrzeżenie o serii")
+	assert_eq(LoginRewardPanel.detail_title(s, false, false), Lang.t(LoginRewardPanel.PRIZES), "pola do wygrania")
 	s.broken = true
-	lines = LoginRewardPanel.info_lines(s, false, false, true, "", 0)
+	lines = LoginRewardPanel.info_lines(s, false, true, "", 0)
 	assert_eq(lines[0][0], Lang.t(LoginRewardPanel.BROKEN), "przerwana seria")
 	assert_eq(lines[1][0], Lang.t(LoginRewardPanel.OVERFLOW), "nadmiar przepadnie")
 	var done := LoginRewardNet.parse_status(_status_data(true), 0)
-	lines = LoginRewardPanel.info_lines(done, true, true, false, "", 0)
-	assert_eq(lines.size(), 1, "w trakcie kręcenia bez wyniku")
-	assert_eq(lines[0][0], Lang.t(LoginRewardPanel.SPINNING), "koło się kręci")
-	lines = LoginRewardPanel.info_lines(done, false, true, false, "", 0)
-	assert_true((lines[0][0] as String).begins_with(Lang.t(LoginRewardPanel.WON).trim_suffix("%s")), "wygrana")
+	assert_eq(LoginRewardPanel.detail_title(done, true, true), Lang.t(LoginRewardPanel.SPINNING), "koło się kręci")
+	assert_eq(LoginRewardPanel.detail_title(done, false, true), Lang.t(LoginRewardPanel.WON), "wygrana")
+	assert_eq(LoginRewardPanel.detail_title(done, false, false), Lang.t(LoginRewardPanel.TODAY), "dzisiejszy dar")
+	lines = LoginRewardPanel.info_lines(done, false, false, "", 0)
 	assert_eq(lines[1][0], Lang.t(LoginRewardPanel.PENDING) % 10, "przyspieszenie czeka")
+	done.fields[3].name = "Kołowrót"
+	assert_eq(LoginRewardPanel.detail_title(done, false, true), Lang.t(LoginRewardPanel.WON) + ": Kołowrót",
+			"nazwa paczki przy wygranej")
+	var one := LoginRewardNet.parse_status({"day": 1, "claimed": false, "broken": false,
+			"fields": [{"wood": 200, "stone": 200, "gold": 10}]}, 0)
+	assert_eq(LoginRewardPanel.detail_title(one, false, false), Lang.t(LoginRewardPanel.DAY_PACK), "paczka dnia")
 	return true
 
 
@@ -269,7 +326,7 @@ func test_panel_flow() -> bool:
 	assert_eq(panel.main_label(), Lang.t(LoginRewardPanel.TAKEN_LABEL), "Odebrane")
 	var t := Time.get_ticks_msec()
 	assert_true(panel.spinning(t), "koło się kręci")
-	assert_eq(panel.lit_slot(t + LoginRewardPanel.SPIN_MS), 2, "staje na polu z serwera")
+	assert_eq(panel.pointer_slot(t + LoginRewardPanel.SPIN_MS), 2, "staje na polu z serwera")
 	var one := LoginRewardNet.parse_status({"day": 1, "claimed": false, "broken": false,
 			"fields": [{"wood": 200, "stone": 200, "gold": 10}]}, 0)
 	panel.open(one, true, false)

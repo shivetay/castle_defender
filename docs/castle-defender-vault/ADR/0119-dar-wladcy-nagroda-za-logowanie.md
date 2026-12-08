@@ -42,8 +42,11 @@ albo zmienioną odpowiedzią nie może odbierać daru częściej ani wybierać w
   `(player_id, day_key)` w `login_reward_claims` pilnuje tego samego na poziomie bazy. Gracz czyta przez RLS swoją
   serię i swoje odbiory, ale nie może do nich pisać.
 - **Okno w grze.** Otwiera się samo przy pierwszym wejściu online w dobie serwera (doba zapisana w profilu konta,
-  `gift_day`). Na górze jest pasek 7 dni, a koło jest rysowane w kodzie z palety i podświetla pola zamiast się
-  obracać. Komunikaty:
+  `gift_day`). Na górze jest pasek 7 dni. Pod nim stoi drewniane koło jarmarczne na stojaku, lekko zniszczone
+  (obręcz z desek, żelazne kołki, wskaźnik u góry, wyblakła farba pól, pęknięcia i odpryski z `PixelCanvas.hash2`).
+  Na polach są ikony nagród, a obok koła ikony z ilościami zamiast tekstu. Sprite'a się nie obraca: każda klatka
+  obrotu jest osobną teksturą liczoną raz z kąta (`FairWheel`), a animacja zwalnia i staje na polu z serwera pod
+  wskaźnikiem. Dzień z jednym polem pokazuje drewnianą skrzynkę z ikonami. Komunikaty:
   - stale: „Odbierz codziennie, inaczej wracasz do dnia 1”;
   - raz po przerwie: „Seria przerwana, zaczynasz od dnia 1”.
 
