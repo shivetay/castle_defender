@@ -357,7 +357,10 @@ static func requires_text(code: String, max_width: int) -> String:
 	var text := "Wymaga: " + ", ".join(named)
 	if PixelFont.text_width(text) <= max_width:
 		return text
-	var short := head.duplicate()
+	## Za wąsko: skrót budynku (np. „Kwatery” zamiast „Kwatery żołdaków”, #400) i same kody technologii.
+	var short: PackedStringArray = []
+	if building != BuildingTypes.Kind.MANOR:
+		short.append(BuildingTypes.SHORT_NAMES[building])
 	short.append_array(PackedStringArray(reqs))
 	return fit_text("Wymaga: " + ", ".join(short), max_width)
 

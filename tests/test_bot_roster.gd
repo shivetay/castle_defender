@@ -100,7 +100,7 @@ func test_age_three_castles() -> bool:
 		for id: int in bot.grid.kinds:
 			assert_eq(bot.grid.levels[id], BotRoster.building_level(i), "%d: każdy budynek na poziomie zamku" % i)
 		var kinds := _kinds(bot)
-		assert_eq(kinds.has(K.WATER_MOAT), k >= BotRoster.WATER_MOAT_FROM_RANK, "%d: fosa wodna od rangi 10" % i)
+		assert_eq(kinds.has(K.WATER_MOAT), k >= BotRoster.WATER_MOAT_FROM_RANK, "%d: fosa zalewowa od rangi 10" % i)
 	assert_eq(BotRoster.building_level(first + BotRoster.COUNT_PER_AGE - 1), 15,
 			"ostatni zamek epoki III na poziomie III.5")
 	var keep := BotRoster.generate(first)
@@ -128,12 +128,12 @@ func test_age_four_castles() -> bool:
 		assert_eq(BotRoster.age_of(i), 3, "%d: epoka IV" % i)
 		assert_eq(BotRoster.structure_of(i), BotRoster.MAX_STRUCTURE, "%d: pełna konstrukcja" % i)
 		assert_eq(BotRoster.building_level(i), 16 + k / 4, "%d: poziom 16 + ranga/4" % i)
-		assert_true(BotRoster.has_water_moat(i), "%d: fosa wodna od rangi 0" % i)
+		assert_true(BotRoster.has_water_moat(i), "%d: fosa zalewowa od rangi 0" % i)
 		var bot := BotRoster.generate(i)
 		for id: int in bot.grid.kinds:
 			assert_eq(bot.grid.levels[id], BotRoster.building_level(i), "%d: każdy budynek na poziomie zamku" % i)
 		var kinds := _kinds(bot)
-		assert_true(kinds.has(K.WATER_MOAT), "%d: fosa wodna przed bramą" % i)
+		assert_true(kinds.has(K.WATER_MOAT), "%d: fosa zalewowa przed bramą" % i)
 		assert_true(not kinds.has(K.ROUND_TOWER), "%d: bez Baszt artyleryjskich" % i)
 		for d: Array in BotRoster.defenders(i):
 			assert_true(not UnitTypes.NOT_IN_DEFENSE.has(int(d[0])), "%d: tylko jednostki obrony" % i)
@@ -215,7 +215,7 @@ func test_ages_recruit_buildings_and_outer_wall() -> bool:
 	assert_eq(BotRoster.inner_wall_of(1), K.RAMPART, "zamek 2: wał")
 	assert_eq(BotRoster.inner_wall_of(BotRoster.OUTER_WALL_FROM + 1), K.PALISADE, "z zewnętrznym wałem: palisada")
 	assert_true(BotRoster.recruit_buildings(2).is_empty() and BotRoster.recruit_buildings(3).has(K.BARRACKS),
-			"Koszary od zamku 4")
+			"Kwatery od zamku 4")
 	return true
 
 

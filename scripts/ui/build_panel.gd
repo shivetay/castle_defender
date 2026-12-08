@@ -69,7 +69,7 @@ const UNCOUNTED_KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.K
 		BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.PLATFORM, BuildingTypes.Kind.STAKES]
 ## Opisy budynków, których działania nie da się wyczytać z danych produkcji i rekrutacji.
 const DESCRIPTIONS := {
-	BuildingTypes.Kind.RAMPART: "Umocnienie z ziemi, łączy się z palisadą",
+	BuildingTypes.Kind.RAMPART: "Umocnienie z ziemi, łączy się z ostrokołem",
 	BuildingTypes.Kind.PALISADE: "Umocnienie z bali, łączy się z wałem",
 	BuildingTypes.Kind.GATE: "Przejście w linii umocnień",
 	BuildingTypes.Kind.TOWER: "Strzela do atakujących (strzały ze zbrojowni)",
@@ -90,7 +90,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.WATER_MOAT: "Taran nie przejedzie, piechota 4× wolniej",
 	BuildingTypes.Kind.STAKES: "Rani konnicę wroga i spowalnia ją 2×; do II.5",
 	BuildingTypes.Kind.PLATFORM: "Na wale: 2 łuczników z premią zasięgu",
-	BuildingTypes.Kind.MOUND: "Wieża przy nim strzela dalej, strzelcy +1",
+	BuildingTypes.Kind.MOUND: "Stołp przy nim strzela dalej, strzelcy +1",
 	BuildingTypes.Kind.WELL: "Woda do gaszenia pożarów (zadanie obrony)",
 	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne (wykrywanie zwiadu wkrótce)",
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3)",

@@ -150,7 +150,7 @@ static func error_message(code: String) -> String:
 		"army_not_owned", "attacker_no_castle", "attacker_not_found":
 			return "Serwer nie zna jeszcze Twojej armii. Spróbuj za chwilę"
 		"army_over_limit":
-			return "Armia ponad limit miejsc. Ulepsz Dwór albo Koszary"
+			return "Armia ponad limit miejsc. Ulepsz Dwór albo Kwatery"
 		"castle_invalid":
 			return "Serwer nie przyjął stanu zamku. Spróbuj za chwilę"
 		"army_over_upkeep":
@@ -164,7 +164,7 @@ static func error_message(code: String) -> String:
 		"unsupported_version":
 			return "Ta wersja nie może atakować. Zaktualizuj grę"
 		"side_hidden", "bad_side":
-			return "Zwiad nie odsłonił tej strony. Zmień start"
+			return "Zwiad nie odsłonił tej strony. Zmień obóz"
 		BOT_LOCKED:
 			return "Najpierw zdobądź poprzedni zamek z siecią"
 		REVENGE_NOT_FOUND:

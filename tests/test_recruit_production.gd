@@ -41,7 +41,7 @@ func test_civilian_texts_use_building_and_recipe_rates() -> bool:
 	var texts := RecruitPanel.civilian_texts(grid)
 	assert_true(texts.size() >= 2, "chata i drzewcarz")
 	var wood := 60 + 90
-	assert_true(texts[0].contains("Chata drwala ×2") and texts[0].contains("+%d Dr/h" % wood),
+	assert_true(texts[0].contains("Chata rębacza ×2") and texts[0].contains("+%d Dr/h" % wood),
 			"drewno z obu chat: %s" % texts[0])
 	var axe_rate := 0
 	for recipe in GoodsConfig.RECIPES.size():
@@ -71,7 +71,7 @@ func test_civilian_texts_include_fisher_and_hunter() -> bool:
 	var texts := RecruitPanel.civilian_texts(grid)
 	var joined := " | ".join(texts)
 	assert_true(joined.contains("Rybak") and joined.contains("+40 Ży/h"), "rybak poz. 1: %s" % joined)
-	assert_true(joined.contains("Chata myśliwego") and joined.contains("Surowe skóry"),
+	assert_true(joined.contains("Chata łowczego") and joined.contains("Surowe skóry"),
 			"myśliwy z towarami: %s" % joined)
 	assert_true(joined.contains("+%d Ży/h" % (6 * 2)) or joined.contains("Ży/h"),
 			"myśliwy dokłada żywność z przepisu: %s" % joined)

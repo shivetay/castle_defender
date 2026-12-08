@@ -72,14 +72,14 @@ func test_pvp_entries() -> bool:
 	return true
 
 
-## Start ataku (#834, ADR 0110): pierwszy start bez zwiadu, drugi po zwiadzie, na bocie jeden.
+## Obóz ataku (#834, ADR 0110, #400): pierwszy obóz bez zwiadu, drugi po zwiadzie, na bocie jeden.
 func test_start_entry() -> bool:
-	var e := _find(WikiText.entries(S.CLASSES), "Start ataku")
-	assert_true(e != null, "hasło Start ataku")
+	var e := _find(WikiText.entries(S.CLASSES), "Obóz ataku")
+	assert_true(e != null, "hasło Obóz ataku")
 	var text := _text(e)
-	assert_true(text.contains("Bez zwiadu też"), "pierwszy start bez zwiadu")
-	assert_true(text.contains("drugi start"), "drugi start po zwiadzie")
-	assert_true(text.contains("zamku-bocie jest jeden start"), "na bocie jeden start")
+	assert_true(text.contains("Bez zwiadu też"), "pierwszy obóz bez zwiadu")
+	assert_true(text.contains("drugi obóz"), "drugi obóz po zwiadzie")
+	assert_true(text.contains("zamku-bocie jest jeden obóz"), "na bocie jeden obóz")
 	assert_eq(e.age, -1, "bez epoki")
 	return true
 
@@ -128,7 +128,7 @@ func test_unit_entry_without_numbers() -> bool:
 	var archer := _text(_find(WikiText.entries(S.UNITS), UnitTypes.unit_name(U.ARCHER)))
 	assert_true(archer.contains("Epoka I"), "epoka")
 	assert_true(archer.contains("Łuk: Łukmistrz"), "łuk od Łukmistrza")
-	assert_true(archer.contains("Strzały: Strzałmistrz, z: Drewno, Kość, Pióra."), "strzały w epoce I bez żelaza")
+	assert_true(archer.contains("Strzały: Grotnik, z: Drewno, Kość, Pióra."), "strzały w epoce I bez żelaza")
 	assert_true(archer.contains("Dobrze bije:") and archer.contains("Kontruje ją:"), "przewagi")
 	var digits := RegEx.create_from_string("[0-9]")
 	for e in WikiText.entries(S.UNITS):
@@ -182,7 +182,7 @@ func test_good_entries() -> bool:
 			assert_true(not _text(e).contains("—"), "%s: font nie ma pauzy" % e.title)
 	assert_eq(WikiText.good_age(G.BOW), 0, "łuk od epoki I")
 	assert_eq(WikiText.good_age(G.IRON), 2, "żelazo od epoki III")
-	assert_eq(WikiText.good_age(G.BOLT), 2, "bełty od epoki III (Strzałmistrz poz. 11)")
+	assert_eq(WikiText.good_age(G.BOLT), 2, "bełty od epoki III (Grotnik poz. 11)")
 	assert_eq(WikiText.good_age(G.POWDER), 3, "proch od epoki IV")
 	return true
 

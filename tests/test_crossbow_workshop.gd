@@ -54,7 +54,7 @@ func _recipe(producer: String, good: int, input: int) -> int:
 
 
 func test_building() -> bool:
-	assert_eq(BuildingTypes.NAMES[K.CROSSBOW_WORKSHOP], "Warsztat kuszniczy", "nazwa warsztatu")
+	assert_eq(BuildingTypes.NAMES[K.CROSSBOW_WORKSHOP], "Warsztat samostrzałów", "nazwa warsztatu")
 	assert_eq(BuildingTypes.SHORT_NAMES[K.CROSSBOW_WORKSHOP], "Kusze", "napis na kafelku")
 	assert_eq(K.CROSSBOW_WORKSHOP, K.ARMORER + 1, "na końcu rodzajów (stare zapisy bez zmian)")
 	assert_eq(BuildingTypes.size_of(K.CROSSBOW_WORKSHOP), Vector2i(2, 2), "2×2")
@@ -65,8 +65,8 @@ func test_building() -> bool:
 	assert_eq(Ages.level_status(BuildConfig.start_level(K.CROSSBOW_WORKSHOP)), "poziom 1/5, epoka III", "na ekranie 1/5")
 	assert_true(BuildingTypes.has_levels(K.CROSSBOW_WORKSHOP), "ulepsza się")
 	assert_eq(BuildConfig.required_tech(K.CROSSBOW_WORKSHOP), "A8", "warsztat po A8")
-	assert_true(TechTree.effect("A8").begins_with("budynek Warsztat kuszniczy"), "A8 odblokowuje warsztat")
-	assert_eq(TechTree.effect("A8"), "budynek Warsztat kuszniczy, jednostka Pawężnik (następca Tarczownika), jednostka Kusznik",
+	assert_true(TechTree.effect("A8").begins_with("budynek Warsztat samostrzałów"), "A8 odblokowuje warsztat")
+	assert_eq(TechTree.effect("A8"), "budynek Warsztat samostrzałów, jednostka Pawężnik (następca Tarczownika), jednostka Kusznik",
 			"opis A8 (Pawężnik od #466, Kusznik od #467)")
 	assert_eq(BuildConfig.BASE_COST[K.CROSSBOW_WORKSHOP], [100, 60, 30, 0], "koszt bazowy")
 	assert_eq(BuildConfig.cost(K.CROSSBOW_WORKSHOP, 11), [3200, 1920, 960, 0] as Array[int], "koszt III.1")
@@ -92,8 +92,8 @@ func test_goods() -> bool:
 	assert_eq(GoodsConfig.NAMES[G.CROSSBOW], "Kusza", "nazwa kuszy")
 	assert_eq(GoodsConfig.NAMES[G.BOLT], "Bełty", "nazwa bełtów")
 	assert_eq(GoodsConfig.capacity(G.BOLT), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
-	assert_eq(GoodsConfig.producer_name(G.CROSSBOW), "Warsztat kuszniczy", "kusza z warsztatu")
-	assert_eq(GoodsConfig.producer_name(G.BOLT), "Strzałmistrz", "bełty od Strzałmistrza")
+	assert_eq(GoodsConfig.producer_name(G.CROSSBOW), "Warsztat samostrzałów", "kusza z warsztatu")
+	assert_eq(GoodsConfig.producer_name(G.BOLT), "Grotnik", "bełty od Grotnika")
 	assert_eq(GoodsConfig.PRODUCER_KINDS[K.CROSSBOW_WORKSHOP], "crossbow_workshop", "warsztat to wytwórca")
 	for before: String in ["ore_mine", "bowstring"]:
 		assert_true(GoodsConfig.PRODUCERS.find(before) < GoodsConfig.PRODUCERS.find("crossbow_workshop"),
@@ -261,7 +261,7 @@ func test_panels_show_usage_and_stock() -> bool:
 			"warsztat zużywa drewno, cięciwy i żelazo")
 	assert_true(BuildPanel.describe(K.CROSSBOW_WORKSHOP).contains("Robi: Kusza"), "opis: co robi")
 	assert_true(BuildPanel.describe(K.FLETCHER).contains("Robi: Strzały, Bełty (poz. III.1)"),
-			"Strzałmistrz: bełty od III.1")
+			"Grotnik: bełty od III.1")
 	var g := Goods.new()
 	g.amounts[G.CROSSBOW] = 6
 	g.amounts[G.BOLT] = 20
@@ -336,6 +336,6 @@ func test_server_knows_workshop_and_goods() -> bool:
 func test_tech_links() -> bool:
 	assert_true(TechLinks.outputs("A8").has(G.CROSSBOW), "A8: warsztat robi kusze")
 	assert_true(TechLinks.inputs("A8").has(G.IRON) and TechLinks.inputs("A8").has(G.BOWSTRING), "A8: żelazo i cięciwy")
-	assert_true(TechLinks.outputs("A42").has(G.BOLT), "A42: Strzałmistrz robi bełty")
-	assert_true(TechLinks.inputs("A42").has(G.IRON), "A42: Strzałmistrz bierze żelazo")
+	assert_true(TechLinks.outputs("A42").has(G.BOLT), "A42: Grotnik robi bełty")
+	assert_true(TechLinks.inputs("A42").has(G.IRON), "A42: Grotnik bierze żelazo")
 	return true

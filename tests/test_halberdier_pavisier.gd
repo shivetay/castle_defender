@@ -56,7 +56,7 @@ func test_stats_costs_and_techs_from_note() -> bool:
 	for unit: int in [U.PAVISIER, U.HALBERDIER]:
 		assert_eq(UnitTypes.unit_class(unit), C.HEAVY, "%s: ciężka" % UnitTypes.unit_name(unit))
 		assert_eq(UnitTypes.age(unit), 2, "%s: epoka III" % UnitTypes.unit_name(unit))
-		assert_eq(UnitTypes.building(unit), K.WARBAND_HOUSE, "%s: Dom drużyny" % UnitTypes.unit_name(unit))
+		assert_eq(UnitTypes.building(unit), K.WARBAND_HOUSE, "%s: Dwór drużyny" % UnitTypes.unit_name(unit))
 		assert_eq(UnitTypes.resource_cost(unit), {R.FOOD: 20}, "%s: 20 żywności" % UnitTypes.unit_name(unit))
 		assert_eq(UnitTypes.upkeep(unit), 1, "utrzymanie jak piechota")
 		assert_eq(UnitTypes.carry(unit), 5, "udźwig jak piechota")
@@ -155,7 +155,7 @@ func test_evolution_keeps_old_unit_trainable() -> bool:
 	r.done["A23"] = true
 	assert_eq(rec.availability(U.GAMBESON_WARRIOR, grid, r, 2), Recruitment.Result.OK, "A23: Drużynnik dalej do szkolenia")
 	assert_eq(RecruitPanel.trainable_units(K.WARBAND_HOUSE, rec, grid, r, 2),
-			[U.SHIELDBEARER, U.PAVISIER, U.GAMBESON_WARRIOR, U.HALBERDIER] as Array[int], "Dom drużyny w epoce III ma 4 kafelki")
+			[U.SHIELDBEARER, U.PAVISIER, U.GAMBESON_WARRIOR, U.HALBERDIER] as Array[int], "Dwór drużyny w epoce III ma 4 kafelki")
 	var e := Economy.new(T0)
 	e.amounts[R.FOOD] = 1000
 	var goods := Goods.new(T0)
@@ -168,7 +168,7 @@ func test_evolution_keeps_old_unit_trainable() -> bool:
 	# następca stoi zaraz za poprzednikiem na liście budynku
 	var order := RecruitPanel.units_for(K.WARBAND_HOUSE)
 	assert_eq(order, [U.SHIELDBEARER, U.PAVISIER, U.GAMBESON_WARRIOR, U.HALBERDIER, U.PIKEMAN] as Array[int],
-			"kolejność w Domu drużyny (od #622 z Pikinierem za Halabardnikiem)")
+			"kolejność w Dworu drużyny (od #622 z Pikinierem za Halabardnikiem)")
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "lista globalna ma każdą jednostkę raz")
 	return true
 

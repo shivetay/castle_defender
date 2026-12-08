@@ -76,7 +76,7 @@ func test_fletcher_gets_iron_last() -> bool:
 	var producers := {"forge": _levels([11]), "fletcher": _levels([11])}
 	g.advance(HOUR, producers, _rich())
 	assert_eq(g.amounts[G.SWORD] + g.amounts[G.HALBERD], 16, "Kuźnia: 8 mieczy i 8 halabard")
-	assert_eq(g.amounts[G.ARROW] + g.amounts[G.BOLT], 40, "Strzałmistrz: reszta, 4 cykle")
+	assert_eq(g.amounts[G.ARROW] + g.amounts[G.BOLT], 40, "Grotnik: reszta, 4 cykle")
 	assert_eq(g.amounts[G.IRON], 0, "całe żelazo zużyte")
 	return true
 

@@ -50,7 +50,7 @@ const MORE_LABEL := "Dalej"
 const HINT := "Wybierz oddział i dotknij kratki w strefie"
 const AT_KEEP := "przy donżonie"
 ## Podpowiedzi Obrony murów (#399): piechota tylko na wał i palisadę, strzelcy też na wieżę i Kopiec.
-const WALL_HINT := "Obrona murów: dotknij wału lub palisady"
+const WALL_HINT := "Obrona murów: dotknij wału lub ostrokołu"
 const WALL_HINT_RANGED := "Obrona murów: dotknij muru, wieży lub kopca"
 ## Wstęga listy zadań (#731), jak AttackPanel.PICK_TITLE.
 const PICK_TITLE := "Zadania"
@@ -377,7 +377,7 @@ func tap(grid: BuildGrid, cell: Vector2i) -> String:
 	if trap_mode:
 		return tap_trap(grid, cell)
 	if squads.is_empty():
-		return "Najpierw wyszkol wojsko: Koszary i Wojsko"
+		return "Najpierw wyszkol wojsko: Kwatery i Wojsko"
 	var holder := plan.squad_at(cell)
 	if holder != 0 and holder != selected_id() and ids.has(holder):
 		select(ids.find(holder))
@@ -409,7 +409,7 @@ func tap(grid: BuildGrid, cell: Vector2i) -> String:
 			return "Wypad: dotknij bramy"
 		var behind := DefensePlan.section_post(grid, id)
 		if behind == DefensePlan.NO_POST:
-			return "Brama: brak miejsca od środka"
+			return "Wrota: brak miejsca od środka"
 		o.post = behind
 		return "Oddział %d: wypad przez bramę" % (selected + 1)
 	if o != null and o.task == DefensePlan.Task.WALL:

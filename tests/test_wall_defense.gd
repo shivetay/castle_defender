@@ -227,7 +227,7 @@ func test_panel_wall_task() -> bool:
 	var grass := cells[2] + Vector2i.LEFT * 2
 	if not DefensePlan.post_problem(grid, grass).is_empty():
 		grass = cells[2] + Vector2i.RIGHT * 2
-	assert_eq(panel.tap(grid, grass), "Obrona murów: dotknij wału lub palisady", "trawa: podpowiedź")
+	assert_eq(panel.tap(grid, grass), "Obrona murów: dotknij wału lub ostrokołu", "trawa: podpowiedź")
 	assert_eq(p.post_for(5), NO, "trawa nie ustawia miejsca")
 	assert_eq(panel.tap(grid, cells[1]), "Oddział 1: na murze, %s" % BuildingTypes.NAMES[K.PALISADE], "mur")
 	assert_eq(p.post_for(5), cells[1], "miejsce na murze")
@@ -243,7 +243,7 @@ func test_panel_wall_task() -> bool:
 	assert_eq(archers.describe(0)[1], "domyślnie: Obrona murów", "strzelcy domyślnie")
 	archers.choose(T.WALL)
 	assert_eq(archers.tap(grid, grass), "Obrona murów: dotknij muru, wieży lub kopca", "podpowiedź strzelców")
-	for text: String in ["Obrona murów: dotknij muru, wieży lub kopca", "Obrona murów: dotknij wału lub palisady",
+	for text: String in ["Obrona murów: dotknij muru, wieży lub kopca", "Obrona murów: dotknij wału lub ostrokołu",
 			"Oddział 1: domyślnie: Obrona murów"]:
 		assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "mieści się w 320 px: %s" % text)
 	archers.free()

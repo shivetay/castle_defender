@@ -35,10 +35,10 @@ func _rich() -> Array:
 
 
 func test_wagon_stats() -> bool:
-	assert_eq(UnitTypes.unit_name(U.WAGON), "Wóz", "nazwa")
+	assert_eq(UnitTypes.unit_name(U.WAGON), "Wóz taborowy", "nazwa")
 	assert_eq(UnitTypes.age(U.WAGON), 0, "epoka I")
 	assert_eq(UnitTypes.required_tech(U.WAGON), "", "bez badań")
-	assert_eq(UnitTypes.building(U.WAGON), K.STABLE, "szkoli się w Stajni")
+	assert_eq(UnitTypes.building(U.WAGON), K.STABLE, "szkoli się w Masztalni")
 	assert_eq(UnitTypes.attack(U.WAGON), 0, "nie walczy")
 	assert_eq(UnitTypes.hp(U.WAGON), 120, "120 HP")
 	assert_eq(UnitTypes.speed(U.WAGON), 2, "wolny")
@@ -60,9 +60,9 @@ func test_wagon_needs_stable() -> bool:
 	var goods: Goods = rich[1]
 	var rec := Recruitment.new()
 	var r := Research.new()
-	assert_eq(rec.availability(U.WAGON, grid, r, 0), RES.NO_BUILDING, "bez Stajni nie")
+	assert_eq(rec.availability(U.WAGON, grid, r, 0), RES.NO_BUILDING, "bez Masztalni nie")
 	assert_eq(rec.start(U.WAGON, barracks, Recruitment.NEW_SQUAD, grid, e, goods, r, 0, T0), RES.NO_BUILDING,
-			"nie w Koszarach")
+			"nie w Kwaterach")
 	var stable := grid.place_kind(_free_cell(grid, K.STABLE), K.STABLE, 1)
 	assert_eq(rec.availability(U.WAGON, grid, r, 0), RES.OK, "ze Stajnią w epoce I bez badań")
 	goods.amounts[G.HARNESS] = 0

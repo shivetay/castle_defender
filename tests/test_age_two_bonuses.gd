@@ -38,9 +38,9 @@ func test_bonuses_never_drop() -> bool:
 
 
 func test_age_two_trains_faster() -> bool:
-	assert_eq(RecruitmentConfig.train_ms(0, 5), 10000, "topornik w Koszarach 5: 10 s")
-	assert_eq(RecruitmentConfig.train_ms(0, 6), 8695, "Koszary II.1: 230 procent")
-	assert_eq(RecruitmentConfig.train_ms(0, 10), 5000, "Koszary II.5: 400 procent")
+	assert_eq(RecruitmentConfig.train_ms(0, 5), 10000, "topornik w Kwaterach 5: 10 s")
+	assert_eq(RecruitmentConfig.train_ms(0, 6), 8695, "Kwatery II.1: 230 procent")
+	assert_eq(RecruitmentConfig.train_ms(0, 10), 5000, "Kwatery II.5: 400 procent")
 	return true
 
 

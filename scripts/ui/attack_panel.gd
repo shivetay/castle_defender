@@ -84,8 +84,8 @@ const SIDE_ARROW: Array[String] = ["X..", "XX.", "XXX", "XX.", "X.."]
 ## Notka przy jednej dostępnej stronie: pozostałe krawędzie to woda.
 const SIDE_NOTE_WATER := "Inne strony odcina woda"
 ## Notki wyszarzonego drugiego startu (#834): na gracza bez zwiadu innej strony i na zamku-bocie.
-const SIDE2_NOTE_SCOUT := "Drugi start: zwiad innej strony"
-const SIDE2_NOTE_BOT := "Na zamku-bocie jeden start"
+const SIDE2_NOTE_SCOUT := "Drugi obóz: zwiad innej strony"
+const SIDE2_NOTE_BOT := "Na zamku-bocie jeden obóz"
 
 var planner: AttackPlanner
 ## Generałowie gracza (#31) i komendant obrony (nie dowodzi też atakiem); ustawia je main.gd.
@@ -250,19 +250,19 @@ static func card_loot(army: Array) -> String:
 	return text + (" (+%d)" % wagons if wagons > 0 else "")
 
 
-## Napis przycisku strony startu (#601): „Start: Północ”.
+## Napis przycisku strony obozu (#601, #400): „Obóz: Północ”.
 static func side_label(side: int) -> String:
-	return "Start: %s" % AttackSide.NAMES[clampi(side, 0, AttackSide.NAMES.size() - 1)]
+	return "Obóz: %s" % AttackSide.NAMES[clampi(side, 0, AttackSide.NAMES.size() - 1)]
 
 
-## Napis przycisku drugiego startu (#834): „Start 2: Wschód” albo „Start 2: brak”.
+## Napis przycisku drugiego obozu (#834, #400): „Obóz 2: Wschód” albo „Obóz 2: brak”.
 static func side2_label(side2: int) -> String:
-	return "Start 2: %s" % (AttackSide.NAMES[side2] if side2 >= 0 and side2 < AttackSide.NAMES.size() else "brak")
+	return "Obóz 2: %s" % (AttackSide.NAMES[side2] if side2 >= 0 and side2 < AttackSide.NAMES.size() else "brak")
 
 
 ## Napis przycisku startu wybranego oddziału (#834): „Wejście: start 1” albo „Wejście: start 2”.
 static func entry_label(second: bool) -> String:
-	return "Wejście: start %d" % (2 if second else 1)
+	return "Wejście: obóz %d" % (2 if second else 1)
 
 
 ## Przycisk strony startu (#601): pod kartą generała, szeroki na najdłuższy napis trzech przycisków stron (#834)

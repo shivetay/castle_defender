@@ -278,7 +278,7 @@ func test_keep_shoots_with_ranged_garrison() -> bool:
 	var grid := _castle()
 	var spawn := BotCastle.edge_road(grid.terrain)
 	for id: int in grid.kinds:
-		assert_true(grid.kinds[id] != K.TOWER, "bez wieży drewnianej")
+		assert_true(grid.kinds[id] != K.TOWER, "bez stołpu drewnianego")
 	# załoga: 4 kratki donżonu, piąty łucznik i topornicy pod donżonem
 	var g := Battle.for_castle_squads(grid, [[U.AXE_WARRIOR, 1]], [[U.ARCHER, 5], [U.AXE_WARRIOR, 2]], spawn, 5)
 	var gk := g.structures[g.objective]

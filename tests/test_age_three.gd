@@ -147,7 +147,7 @@ func test_nothing_cheaper_or_shorter_on_10_to_11() -> bool:
 ## Premie poziomów 11–15 (ADR 0022): tabela z PR, każda ma 15 wartości i nic nie spada.
 func test_age_three_bonus_tables() -> bool:
 	var prod: Dictionary = EconomyConfig.BUILDING_PRODUCTION
-	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(10, 15), [500, 570, 640, 720, 800], "Chata drwala 11–15")
+	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(10, 15), [500, 570, 640, 720, 800], "Chata rębacza 11–15")
 	assert_eq((prod[K.FARM][1] as Array).slice(10, 15), [500, 570, 640, 720, 800], "Pole 11–15")
 	assert_eq((prod[K.FISHER][1] as Array).slice(10, 15), [350, 400, 450, 510, 570], "Rybak 11–15")
 	assert_eq((prod[K.QUARRY][1] as Array).slice(10, 15), [350, 400, 450, 510, 570], "Kamieniołom 11–15")

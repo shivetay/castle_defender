@@ -29,19 +29,21 @@ func _has_color(img: Image, ramp: Array[Color]) -> bool:
 
 
 func test_names_from_level_11() -> bool:
-	assert_eq(BuildingTypes.name_of(K.PALISADE, null, 10), "Palisada", "II.5: Palisada")
+	assert_eq(BuildingTypes.name_of(K.PALISADE, null, 10), "Ostrokół", "II.5: Palisada")
 	assert_eq(BuildingTypes.name_of(K.PALISADE, null, 11), "Mur kurtynowy", "III.1: Mur kurtynowy")
 	assert_eq(BuildingTypes.name_of(K.TOWER, null, 15), "Baszta czworoboczna", "III.5: Baszta czworoboczna")
 	assert_eq(BuildingTypes.name_of(K.GATE, null, 11), "Brama z broną", "III.1: Brama z broną")
 	assert_eq(BuildingTypes.name_of(K.KEEP, null, 12), "Donżon", "III.2: Donżon")
-	assert_eq(BuildingTypes.name_of(K.RAMPART, null, 13), "Wał ziemny", "wał bez zmiany nazwy")
-	assert_eq(BuildingTypes.name_of(K.DRY_MOAT, null, 13), "Fosa sucha", "fosa bez zmiany nazwy")
-	assert_eq(BuildingTypes.name_of(K.BARRACKS, null, 14), "Koszary", "inne budynki bez zmiany nazwy")
-	assert_eq(BuildingTypes.name_of(K.PALISADE), "Palisada", "bez poziomu: nazwa z epoki I")
+	assert_eq(BuildingTypes.name_of(K.RAMPART, null, 13), "Wał grodowy", "wał bez zmiany nazwy")
+	assert_eq(BuildingTypes.name_of(K.DRY_MOAT, null, 13), "Suchy rów", "fosa bez zmiany nazwy")
+	assert_eq(BuildingTypes.name_of(K.BARRACKS, null, 14), "Kwatery żołdaków", "inne budynki bez zmiany nazwy")
+	assert_eq(BuildingTypes.name_of(K.PALISADE), "Ostrokół", "bez poziomu: nazwa z epoki I")
 	assert_eq(BuildingTypes.short_name_of(K.PALISADE, 11), "Mur", "skrót Muru kurtynowego")
 	assert_eq(BuildingTypes.short_name_of(K.TOWER, 11), "Baszta", "skrót Baszty")
-	assert_eq(BuildingTypes.short_name_of(K.TOWER, 10), "Wieża", "skrót epoki II bez zmian")
-	var longest := PixelFont.text_width("Wytwórca zbroi skórzanych")
+	assert_eq(BuildingTypes.short_name_of(K.TOWER, 10), "Stołp", "skrót epoki II bez zmian")
+	var longest := 0
+	for name: String in BuildingTypes.NAMES:
+		longest = maxi(longest, PixelFont.text_width(name))
 	for kind: int in [K.PALISADE, K.TOWER, K.GATE, K.KEEP]:
 		assert_true(PixelFont.text_width(BuildingTypes.name_of(kind, null, 15)) <= longest,
 				"%s nie dłuższa niż najdłuższa nazwa" % BuildingTypes.name_of(kind, null, 15))

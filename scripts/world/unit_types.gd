@@ -45,17 +45,17 @@ const ENGINEERING := -1
 ## Machiny bez prochu (Taran, Kot, artyleria epok I–III, Wieża oblężnicza, Wóz bojowy) szkoli Warsztat oblężniczy
 ## (#662, ADR 0089); działa zostają w Prochowni, a Kopacz, Cieśla, Drabiniarz i Górnik w Koszarach i Kuźni.
 const UNITS: Array = [
-	["Wojownik z toporem", C.LIGHT, 0, 60, 10, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.STONE_AXE: 1}],
+	["Topornik", C.LIGHT, 0, 60, 10, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.STONE_AXE: 1}],
 	["Oszczepnik", C.LIGHT, 0, 45, 8, 3, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.JAVELIN: 2}],
 	["Łucznik", C.RANGED, 0, 35, 7, 6, 3, "", K.ARCHERY_RANGE, {R.FOOD: 10}, {G.BOW: 1, G.ARROW: 20}],
 	["Tarczownik", C.HEAVY, 0, 90, 5, 1, 2, "A21", K.WARBAND_HOUSE, {R.FOOD: 10},
 			{G.SHIELD: 1, G.LEATHER_ARMOR: 1}],
-	["Podpalacz", C.SPECIAL, 0, 35, 4, 3, 3, "A3", K.TAR_KILN, {R.FOOD: 10}, {G.PITCH: 2}],
+	["Żagwiarz", C.SPECIAL, 0, 35, 4, 3, 3, "A3", K.TAR_KILN, {R.FOOD: 10}, {G.PITCH: 2}],
 	# Tropiciel szkoli się w Chacie tropicieli (#28) i chodzi na zwiad (Scouting).
 	["Tropiciel", C.SPECIAL, 0, 25, 0, 0, 5, "S1", K.SCOUT_HOUSE, {R.FOOD: 15}, {G.RAW_HIDE: 2}],
 	["Jeździec", C.FAST, 0, 90, 12, 1, 6, "A7", K.STABLE, {R.FOOD: 15}, {G.HORSE: 1, G.SADDLE: 1}],
 	["Włócznik", C.LIGHT, 1, 70, 9, 2, 3, "", K.BARRACKS, {R.FOOD: 10}, {G.SPEAR: 1}],
-	["Drużynnik w przeszywanicy", C.HEAVY, 1, 110, 11, 1, 2, "A46", K.WARBAND_HOUSE, {R.FOOD: 15},
+	["Drużynnik", C.HEAVY, 1, 110, 11, 1, 2, "A46", K.WARBAND_HOUSE, {R.FOOD: 15},
 			{G.GAMBESON: 1, G.LEATHER_ARMOR: 1, G.SHIELD: 1}],
 	["Strzelec z łukiem refleksyjnym", C.RANGED, 1, 40, 9, 7, 3, "A47", K.ARCHERY_RANGE, {R.FOOD: 10},
 			{G.REFLEX_BOW: 1, G.ARROW: 20}],
@@ -66,14 +66,14 @@ const UNITS: Array = [
 	["Kopacz", ENGINEERING, 0, 40, 2, 1, 3, "", K.BARRACKS, {R.FOOD: 10}, {}],
 	# Jednostka poziomu 0 (po teście na telefonie): bez technologii i bez towarów, tylko w epoce I.
 	# Statystyki TYMCZASOWE, decyzja właściciela.
-	["Chłop", C.LIGHT, 0, 40, 5, 1, 3, "", K.BARRACKS, {R.FOOD: 5}, {}],
+	["Kmieć", C.LIGHT, 0, 40, 5, 1, 3, "", K.BARRACKS, {R.FOOD: 5}, {}],
 	# Konny zwiad epoki II (#92): statystyki z notatki Jednostki, koszt z notatki Klasy jednostek
 	# i produkcja (koń ze Stajni, siodło od Rymarza); ilość żywności TYMCZASOWA.
 	["Zwiadowca", C.SPECIAL, 1, 35, 2, 1, 5, "S3", K.SCOUT_HOUSE, {R.FOOD: 15}, {G.HORSE: 1, G.SADDLE: 1}],
 	# Wóz łupowy (#235): logistyka, nie walczy, podnosi capacity łupu. Szkoli się w Stajni (koń
 	# ze Stajni, uprząż od Rymarza), od epoki I bez badań. Liczby TYMCZASOWE, decyzja właścicielki.
 	# To nie Wóz bojowy z epoki IV (WAR_WAGON, A25, Kuźnia).
-	["Wóz", C.SPECIAL, 0, 120, 0, 0, 2, "", K.STABLE, {R.WOOD: 40}, {G.HORSE: 1, G.HARNESS: 1}],
+	["Wóz taborowy", C.SPECIAL, 0, 120, 0, 0, 2, "", K.STABLE, {R.WOOD: 40}, {G.HORSE: 1, G.HARNESS: 1}],
 	# Ciężkie epoki III na żelazie (#466): statystyki z notatki Jednostki, kolczuga od Płatnerza (ADR 0033),
 	# pawęż to tarcza od Wytwórcy zbroi skórzanych, halabarda z Kuźni. Żywność TYMCZASOWA.
 	# Ewolucje Tarczownika i Drużynnika (EVOLUTIONS, ADR 0038).
@@ -129,12 +129,12 @@ const UNITS: Array = [
 	# Wóz bojowy epoki IV (#627, ADR 0080): statystyki z notatki Jednostki. Ruchoma osłona: najwyżej 4 najbliższych
 	# strzelców obok dostaje mniej obrażeń od strzał, kul i smoły (BattleConfig.WAR_WAGON_*), a sam strzela jak strzelec.
 	# Szkoli się w Warsztacie oblężniczym (#662) po A25 Tabor wozowy; koń ze Stajni i uprząż od Rymarza jak u Wozu. Koszty TYMCZASOWE.
-	["Wóz bojowy", ENGINEERING, 3, 350, 6, 4, 1, "A25", K.SIEGE_WORKSHOP, {R.WOOD: 120},
+	["Wóz wojenny", ENGINEERING, 3, 350, 6, 4, 1, "A25", K.SIEGE_WORKSHOP, {R.WOOD: 120},
 			{G.IRON: 20, G.HORSE: 1, G.HARNESS: 1}],
 	# Ciężka konnica epoki III (#469, ADR 0091): statystyki z notatki Jednostki. Koń ze Stajni, siodło od Rymarza, zbroja
 	# płytowa od Płatnerza, kopia od Drzewcarza i miecz z Kuźni (4 żelaza pośrednio). Szarża jak u Kopijnika
 	# (BattleConfig.CHARGE_UNITS). Ewolucja Kopijnika (EVOLUTIONS). Żywność TYMCZASOWA.
-	["Rycerz konny", C.FAST, 2, 240, 30, 1, 5, "A51", K.STABLE, {R.FOOD: 25},
+	["Rycerz", C.FAST, 2, 240, 30, 1, 5, "A51", K.STABLE, {R.FOOD: 25},
 			{G.HORSE: 1, G.SADDLE: 1, G.PLATE_ARMOR: 1, G.LANCE: 1, G.SWORD: 1}],
 	# Jednostka dziedzictwa Sezonu 1 (#817, ADR 0097, ADR 0113): konny oszczepnik epoki I, statystyki stałe. Szkoli go
 	# Donżon (Kwatera weteranów) bez badań, tylko po odblokowaniu (LEGACY, LegacyUnits). Koszt jak Jeździec plus
@@ -188,20 +188,20 @@ const EVOLUTIONS: Dictionary = {
 }
 
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
-const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarczownik", "Podpalacz", "Tropiciel",
-		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Chłop", "Zwiadowca", "Wóz",
+const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarczownik", "Żagwiarz", "Tropiciel",
+		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Kmieć", "Zwiadowca", "Wóz",
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
-		"Taraśnica", "Kolubryna", "Bombarda", "Wóz bojowy", "Rycerz", "Harcownik"]
+		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
-	"Piechota z toporem. Rąbie bramy i palisady (×1,5 przeciw drewnu).",
+	"Piechota z toporem. Rąbie wrota i ostrokoły (×1,5 przeciw drewnu).",
 	"Rzuca oszczepami z 3 kratek, zanim wróg podejdzie.",
 	"Strzela z łuku z 6 kratek. Słaby wręcz.",
 	"Ściana tarcz: −40% obrażeń od strzał dla siebie i sąsiadów.",
 	"Podpala drewniane budynki; płoną 10 s.",
-	"Tropiciel. Nie walczy, chodzi na zwiad z Chaty tropicieli.",
+	"Tropiciel. Nie walczy, chodzi na zwiad ze Stanicy zwiadu.",
 	"Szybki jeździec. Omija wolną piechotę i dopada strzelców.",
 	"Włócznia z 2 kratek, ×2 obrażeń przeciw konnicy.",
 	"Ciężka piechota w przeszywanicy: −25% obrażeń wręcz, trzyma wyłom.",
@@ -216,13 +216,13 @@ const ROLES: Array[String] = [
 	"Halabarda z 2 kratek, ×2 obrażeń przeciw konnicy. Następca Drużynnika.",
 	"Kusza z 7 kratek: bełt przebija pancerz ciężkich, ale przeładowanie trwa 2 s. Kryj go Pawężnikiem.",
 	"Szybki szermierz z mieczem i puklerzem. Dopada strzelców (×1,5 wręcz).",
-	"Stawia kładkę na fosie w 10 s. W obronie sam naprawia palisady i bramy.",
+	"Stawia kładkę na fosie w 10 s. W obronie sam naprawia ostrokoły i wrota.",
 	"Przy nim wspinanie po drabinie trwa 2 s zamiast 3 s.",
 	"Nie walczy. Taran, Kopacz i Cieśla obok niego: −60% obrażeń od strzał i smoły.",
 	"Ciężki bełt z 2-8 kratek co 2 s. Bije jednostki, przebija ścianę tarcz.",
-	"Machina naciągowa z 3-8 kratek: najpierw palisady i drewno, obszar 3×3 (jednostki 50%), co 3 s.",
+	"Machina naciągowa z 3-8 kratek: najpierw ostrokoły i drewno, obszar 3×3 (jednostki 50%), co 3 s.",
 	"Bije budynki wewnątrz murów z 3-9 kratek, obszar 3×3 (jednostki 50%), co 4 s.",
-	"Kamień 80 z 4-12 kratek co 6 s. Bije tylko mury, palisady i bramy.",
+	"Kamień 80 z 4-12 kratek co 6 s. Bije tylko mury, ostrokoły i wrota.",
 	"Nie walczy. Jedzie pod mur i przyjmuje ostrzał (wejście na mur wkrótce).",
 	"Bije wręcz jak lekka piechota (podkop wkrótce). Kot osłania go przed strzałami.",
 	"Pika z 2 kratek, ×2 przeciw konnicy. Łamie szarżę. Następca Halabardnika.",
@@ -231,7 +231,7 @@ const ROLES: Array[String] = [
 	"Rzuca garnki z prochem i smołą: obszar 3×3, ×2 przeciw drewnu, podpala drewno.",
 	"Lekkie działo polowe: kula z 2-9 kratek co 3 s w jednostki i budynki.",
 	"Daleki ostrzał z 4-13 kratek co 5 s: najpierw budynki, potem jednostki.",
-	"Kula 120 z 3-10 kratek co 7 s. Bije tylko mury, palisady i bramy.",
+	"Kula 120 z 3-10 kratek co 7 s. Bije tylko mury, ostrokoły i wrota.",
 	"Ruchoma osłona: 4 najbliższych strzelców obok dostaje −50% od strzał i kul. Strzela z 4 kratek.",
 	"Ciężka jazda w zbroi płytowej. Pierwsze uderzenie to szarża ×2. Następca Kopijnika.",
 	"Konny oszczepnik: rzuca w biegu i odskakuje przed zwarciem. Nie bije budynków.",

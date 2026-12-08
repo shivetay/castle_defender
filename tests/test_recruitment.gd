@@ -82,11 +82,11 @@ func test_only_in_building_of_its_class() -> bool:
 	var c := _castle()
 	var rec := Recruitment.new()
 	assert_eq(rec.start(U.ARCHER, c["barracks"], Recruitment.NEW_SQUAD, c["grid"], c["e"], c["goods"], c["r"], 0, T0),
-			Recruitment.Result.NO_BUILDING, "Łucznik nie w Koszarach")
+			Recruitment.Result.NO_BUILDING, "Łucznik nie w Kwaterach")
 	assert_eq(rec.start(U.AXE_WARRIOR, c["barracks"], Recruitment.NEW_SQUAD, c["grid"], c["e"], c["goods"], c["r"], 0, T0),
-			Recruitment.Result.OK, "Topornik w Koszarach")
+			Recruitment.Result.OK, "Topornik w Kwaterach")
 	assert_eq(rec.start(U.RIDER, 0, Recruitment.NEW_SQUAD, c["grid"], c["e"], c["goods"], c["r"], 0, T0), Recruitment.Result.NO_BUILDING,
-			"bez Stajni nie ma Jeźdźca")
+			"bez Masztalni nie ma Jeźdźca")
 	return true
 
 
@@ -96,7 +96,7 @@ func test_availability_reasons() -> bool:
 	var none := Research.new()
 	assert_eq(rec.availability(U.SHIELDBEARER, c["grid"], none, 0), Recruitment.Result.NEEDS_TECH, "Tarczownik bez A21")
 	assert_eq(rec.availability(U.SPEARMAN, c["grid"], c["r"], 0), Recruitment.Result.WRONG_AGE, "Włócznik w epoce II")
-	assert_eq(rec.availability(U.TRACKER, c["grid"], c["r"], 0), Recruitment.Result.NO_BUILDING, "Tropiciel: brak Chaty tropicieli")
+	assert_eq(rec.availability(U.TRACKER, c["grid"], c["r"], 0), Recruitment.Result.NO_BUILDING, "Tropiciel: brak Stanicy zwiadu")
 	assert_eq(rec.availability(U.AXE_WARRIOR, c["grid"], none, 0), Recruitment.Result.OK, "Topornik od razu")
 	assert_eq(RecruitPanel.state_text(rec, U.SHIELDBEARER, c["grid"], none, 0), "zbadaj A21", "powód na ekranie")
 	return true
@@ -128,7 +128,7 @@ func test_army_limit_counts_training_units() -> bool:
 	var rec := Recruitment.new()
 	var limit := Recruitment.army_limit(grid)
 	assert_eq(limit, RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0] * 5 + RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL,
-			"Dwór 5 i Koszary 1")
+			"Dwór 5 i Kwatery 1")
 	# Rybak daje żywność na całą armię (#214), więc test sprawdza sam limit miejsc (od #105 każda jednostka je)
 	grid.place_kind(_free_cell(grid, K.FISHER), K.FISHER, 5)
 	assert_true(Recruitment.upkeep_limit(grid, c["r"]) >= limit, "żywności na całą armię")
@@ -181,12 +181,12 @@ func test_panel_modes_and_layout() -> bool:
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "globalnie wszystkie jednostki")
 	assert_eq(RecruitPanel.units_for(K.BARRACKS), [U.PEASANT, U.AXE_WARRIOR, U.MERCENARY, U.JAVELINEER, U.SPEARMAN,
 			U.DIGGER, U.BUCKLER_SWORDSMAN, U.CARPENTER, U.LADDERMAN] as Array[int],
-			"Koszary: lekka piechota i ludzie-inżynierowie (Puklerznik #468; Cieśla, Drabiniarz, #105; Drab #623); machiny"
+			"Kwatery: lekka piechota i ludzie-inżynierowie (Puklerznik #468; Cieśla, Drabiniarz, #105; Drab #623); machiny"
 			+ " od #662 w Warsztacie oblężniczym")
 	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.KNIGHT, U.WAGON] as Array[int],
-			"Stajnia: konnica i Wóz (Rycerz konny #469)")
+			"Masztalnia: konnica i Wóz (Rycerz #469)")
 	assert_true(not RecruitPanel.recruits(K.MANOR), "Dwór nie szkoli")
-	assert_true(RecruitPanel.recruits(K.TAR_KILN), "Smolarnia szkoli Podpalacza")
+	assert_true(RecruitPanel.recruits(K.TAR_KILN), "Smolarnia szkoli Żagwiarza")
 	var b := Hud.content_bounds(VIEW, Rect2())
 	# widok wszystkich jednostek ma zakładki epok (#105): każda epoka mieści się w 3 kolumnach i MAX_ROWS rzędach
 	var all_units := RecruitPanel.units_for(-1)
@@ -338,9 +338,9 @@ func test_engineering_trains_in_its_building() -> bool:
 	var rec := Recruitment.new()
 	var args: Array = [c["grid"], c["e"], c["goods"], c["r"], 1, T0]
 	assert_eq(rec.callv("start", [U.DIGGER, c["barracks"], Recruitment.NEW_SQUAD] + args), Recruitment.Result.OK,
-			"Kopacz w Koszarach")
+			"Kopacz w Kwaterach")
 	assert_eq(rec.callv("start", [U.RAM, c["barracks"], Recruitment.NEW_SQUAD] + args), Recruitment.Result.NO_BUILDING,
-			"Taran już nie w Koszarach (#662)")
+			"Taran już nie w Kwaterach (#662)")
 	var grid: BuildGrid = c["grid"]
 	var workshop := grid.place_kind(_free_cell(grid, K.SIEGE_WORKSHOP), K.SIEGE_WORKSHOP, 1)
 	assert_eq(rec.callv("start", [U.RAM, workshop, Recruitment.NEW_SQUAD] + args), Recruitment.Result.OK,
@@ -394,7 +394,7 @@ func test_peasant_needs_no_tech_and_no_goods() -> bool:
 	assert_eq(rec.start(U.PEASANT, barracks, Recruitment.NEW_SQUAD, grid, e, goods, Research.new(), 1, T0),
 			Recruitment.Result.ERA_PASSED, "start w epoce II")
 	assert_eq(RecruitPanel.units_for(-1)[0], U.PEASANT, "pierwszy na liście Wojsko")
-	assert_eq(RecruitPanel.units_for(K.BARRACKS)[0], U.PEASANT, "pierwszy w Koszarach")
+	assert_eq(RecruitPanel.units_for(K.BARRACKS)[0], U.PEASANT, "pierwszy w Kwaterach")
 	assert_eq(Recruitment.MESSAGES.size(), Recruitment.Result.size(), "komunikat dla każdego wyniku")
 	return true
 
@@ -439,7 +439,7 @@ func test_wrap_splits_on_words() -> bool:
 func test_missing_goods_fit_in_two_lines() -> bool:
 	var g := Goods.new(T0)
 	var miss := RecruitPanel.missing_text(U.GAMBESON_WARRIOR, g)
-	assert_eq(miss.count("Wytwórca zbroi skórzanych"), 1, "budynek raz na grupę")
+	assert_eq(miss.count("Skórnik"), 1, "budynek raz na grupę")
 	assert_true(miss.contains("Przeszywanica") and miss.contains("Tarcza") and miss.contains("Zbroja skórzana"), "wszystkie towary")
 	for width: int in [240, 296]:
 		for unit in UnitTypes.count():

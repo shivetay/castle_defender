@@ -62,7 +62,7 @@ func _battle(grid: BuildGrid, attackers: Array, defenders: Array, orders: Array[
 func test_definitions_and_build_panel() -> bool:
 	assert_eq(BuildingTypes.NAMES.size(), BuildingTypes.SHORT_NAMES.size(), "nazwy i skróty")
 	assert_eq(BuildingTypes.NAMES.size(), BuildingTypes.SIZES.size(), "nazwy i rozmiary")
-	var names: Array[String] = ["Fosa sucha", "Kopiec", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża sygnałowa"]
+	var names: Array[String] = ["Suchy rów", "Gródek stożkowaty", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża ogniowa"]
 	for i in NEW_KINDS.size():
 		var kind := NEW_KINDS[i]
 		assert_eq(BuildingTypes.NAMES[kind], names[i], "nazwa rodzaju %d" % kind)
@@ -80,7 +80,7 @@ func test_definitions_and_build_panel() -> bool:
 	assert_eq(BuildingTypes.category(K.FARM), BuildingTypes.Category.ECONOMY, "Pole w Gospodarce")
 	assert_eq(BuildingTypes.category(K.WELL), BuildingTypes.Category.ECONOMY, "Studnia w Gospodarce")
 	assert_eq(BuildingTypes.category(K.QUARRY), BuildingTypes.Category.ECONOMY, "Kamieniołom w Gospodarce")
-	assert_eq(BuildingTypes.category(K.SIGNAL_TOWER), BuildingTypes.Category.MILITARY, "Wieża sygnałowa w Wojsku")
+	assert_eq(BuildingTypes.category(K.SIGNAL_TOWER), BuildingTypes.Category.MILITARY, "Wieża ogniowa w Wojsku")
 	for kind: int in [K.DRY_MOAT, K.MOUND, K.WELL, K.QUARRY]:
 		assert_true(not BuildingTypes.is_wooden(kind), "%s nie płonie" % BuildingTypes.NAMES[kind])
 	assert_true(BuildingTypes.is_wooden(K.FARM) and BuildingTypes.is_wooden(K.SIGNAL_TOWER), "spichlerz i wieża z drewna")
@@ -92,7 +92,7 @@ func test_definitions_and_build_panel() -> bool:
 func test_required_techs() -> bool:
 	assert_eq(BuildConfig.required_tech(K.MOUND), "O1", "Kopiec po O1")
 	assert_eq(BuildConfig.required_tech(K.QUARRY), "G4", "Kamieniołom po G4")
-	assert_eq(BuildConfig.required_tech(K.SIGNAL_TOWER), "S2", "Wieża sygnałowa po S2")
+	assert_eq(BuildConfig.required_tech(K.SIGNAL_TOWER), "S2", "Wieża ogniowa po S2")
 	for kind: int in [K.DRY_MOAT, K.FARM, K.WELL]:
 		assert_eq(BuildConfig.required_tech(kind), "", "%s od początku epoki I" % BuildingTypes.NAMES[kind])
 	assert_true(not BuildConfig.is_unlocked(K.MOUND, Research.new()), "bez O1 nie ma Kopca")
@@ -104,10 +104,10 @@ func test_required_techs() -> bool:
 ## Wieża sygnałowa bada gałąź Specjalne od epoki I (decyzja z 17.11). Budynek nie bada technologii,
 ## która go odblokowuje: S2 bada Dwór, a S3 Chata tropicieli (odblokowana przez S1, #28).
 func test_signal_tower_researches_special() -> bool:
-	assert_eq(ResearchConfig.research_building("S1"), K.SIGNAL_TOWER, "S1 w Wieży sygnałowej")
+	assert_eq(ResearchConfig.research_building("S1"), K.SIGNAL_TOWER, "S1 w Wieży ogniowej")
 	assert_eq(ResearchConfig.research_building("S2"), K.MANOR, "S2 w Dworze, bo odblokowuje Wieżę")
-	assert_eq(ResearchConfig.research_building("S3"), K.SCOUT_HOUSE, "S3 w Chacie tropicieli (#28)")
-	assert_eq(UnitTypes.building(U.TRACKER), K.SCOUT_HOUSE, "Tropiciel w Chacie tropicieli, nie w Wieży sygnałowej")
+	assert_eq(ResearchConfig.research_building("S3"), K.SCOUT_HOUSE, "S3 w Stanicy zwiadu (#28)")
+	assert_eq(UnitTypes.building(U.TRACKER), K.SCOUT_HOUSE, "Tropiciel w Stanicy zwiadu, nie w Wieży ogniowej")
 	return true
 
 
@@ -257,7 +257,7 @@ func test_firefighting_at_well() -> bool:
 				battle._burn(s)
 		if put_out < 0 and b.structures[hut].burning == 0:
 			put_out = t
-	assert_true(put_out >= 0, "Chłopi ugasili chatę")
+	assert_true(put_out >= 0, "Kmiecie ugasili chatę")
 	assert_true(ref.structures[hut].burning == 0 and ref.structures[hut].hp < b.structures[hut].hp,
 			"bez Studni chata płonęła do końca")
 	assert_true(put_out < BattleConfig.FIRE_S * BattleConfig.TICK_HZ - BattleConfig.TICK_HZ, "szybciej niż sam ogień")
@@ -291,7 +291,7 @@ func test_firefight_task_in_panel_and_save() -> bool:
 	assert_true(DefensePanel.task_options(light, 0, true).has(T.FIREFIGHT), "piechota lekka gasi przy Studni")
 	assert_true(not DefensePanel.task_options(RecruitmentConfig.UnitClass.RANGED, 0, true).has(T.FIREFIGHT),
 			"strzelcy nie gaszą")
-	assert_eq(UnitTypes.unit_class(U.PEASANT), light, "Chłop to piechota lekka")
+	assert_eq(UnitTypes.unit_class(U.PEASANT), light, "Kmieć to piechota lekka")
 	assert_eq(DefensePlan.TASK_NAMES[T.FIREFIGHT], "Gaszenie pożarów", "nazwa zadania")
 	var p := DefensePlan.new()
 	var o := p.set_task(4, T.FIREFIGHT)

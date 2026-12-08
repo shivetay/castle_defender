@@ -9,7 +9,7 @@ const C := RecruitmentConfig.UnitClass
 
 func test_mvp_units_and_their_classes() -> bool:
 	assert_eq(UnitTypes.count(), 39,
-			"13 jednostek MVP (Plan MVP), Chłop epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria, Wieża oblężnicza i Górnik (#105), Pikinier i Hakownik (#622), Drab (#623), Ogniomistrz (#625), działa epoki IV (#626), Wóz bojowy (#627), Rycerz konny (#469), Harcownik (#817)")
+			"13 jednostek MVP (Plan MVP), Kmieć epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria, Wieża oblężnicza i Górnik (#105), Pikinier i Hakownik (#622), Drab (#623), Ogniomistrz (#625), działa epoki IV (#626), Wóz wojenny (#627), Rycerz (#469), Harcownik (#817)")
 	var expected := {
 		U.AXE_WARRIOR: C.LIGHT, U.JAVELINEER: C.LIGHT, U.SPEARMAN: C.LIGHT,
 		U.SHIELDBEARER: C.HEAVY, U.GAMBESON_WARRIOR: C.HEAVY,
@@ -44,8 +44,8 @@ func test_units_train_in_their_class_building() -> bool:
 		if expected >= 0 and not UnitTypes.is_legacy(unit):
 			assert_eq(UnitTypes.building(unit), expected, "%s: budynek swojej klasy" % UnitTypes.unit_name(unit))
 	assert_eq(UnitTypes.building(U.HARCOWNIK), BuildingTypes.Kind.KEEP, "Harcownik: jednostka dziedzictwa z Donżonu (#817)")
-	assert_eq(UnitTypes.building(U.FIRE_RAISER), BuildingTypes.Kind.TAR_KILN, "Podpalacz w Smolarni")
-	assert_eq(UnitTypes.building(U.TRACKER), BuildingTypes.Kind.SCOUT_HOUSE, "Tropiciel: Chata tropicieli (#28)")
+	assert_eq(UnitTypes.building(U.FIRE_RAISER), BuildingTypes.Kind.TAR_KILN, "Żagwiarz w Smolarni")
+	assert_eq(UnitTypes.building(U.TRACKER), BuildingTypes.Kind.SCOUT_HOUSE, "Tropiciel: Stanica zwiadu (#28)")
 	return true
 
 

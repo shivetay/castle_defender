@@ -1,10 +1,12 @@
 # Jednostki
 
+Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i-marka-dunholm|ADR 0117]] (#400).
+
 63 jednostki od ok. 500 r. do 1815 r., w 6 typach: piechota, strzelcy, konnica, specjalne, inżynieria i artyleria. Piechota, strzelcy i konnica atakują i bronią. Inżynieria i artyleria polowa działają w ataku; w obronie artylerię zastępują działa w basztach i bastionach, a cieśle i pionierzy naprawiają mury w trakcie bitwy.
 
 Przewagi: piechota z włóczniami, halabardami i pikami jest silna przeciw konnicy; konnica przeciw strzelcom i artylerii; strzelcy przeciw zwykłej piechocie; artyleria przeciw murom i budynkom; inżynieria otwiera drogę (fosy, bramy, mury). HP = wytrzymałość, Atak = obrażenia na uderzenie lub strzał, Zasięg w kratkach siatki, Szybkość 1–6. Kolumna „Wymaga” to kod z [[Drzewko technologiczne]], manewry w [[Manewry i zadania]].
 
-Jednostki specjalne działają tylko we własnym kontekście ([[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]]): Tropiciel i Zwiadowca chodzą tylko na zwiad, nie atakują i nie bronią. Wóz, Kopacz, Podpalacz, Taran, Kot, artyleria i Wieża oblężnicza idą do ataku, ale nie bronią zamku. Cieśla, Drabiniarz i Górnik atakują i bronią się jak lekka piechota. W Wojsku widać wszystkich.
+Jednostki specjalne działają tylko we własnym kontekście ([[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]]): Tropiciel i Zwiadowca chodzą tylko na zwiad, nie atakują i nie bronią. Wóz, Kopacz, Żagwiarz, Taran, Kot, artyleria i Wieża oblężnicza idą do ataku, ale nie bronią zamku. Cieśla, Drabiniarz i Górnik atakują i bronią się jak lekka piechota. W Wojsku widać wszystkich.
 
 Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szybka, specjalna), a rekrutacja zużywa towary z budynków produkcyjnych: [[Klasy jednostek i produkcja]].
 
@@ -12,46 +14,46 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Wojownik z toporem | piechota | 60 | 10 | 1 | 3 | szturm, ×1,5 obrażeń przeciw drewnu | — | Koszary |
-| Oszczepnik | piechota | 45 | 8 | 3 | 3 | rzuca oszczepami przed starciem wręcz | — | Koszary |
-| Tarczownik | piechota | 90 | 5 | 1 | 2 | ściana tarcz, −40% obrażeń od strzał dla siebie i sąsiadów | A21 | Dom drużyny |
-| Procarz | strzelcy | 30 | 5 | 5 | 3 | tani ostrzał | — | Strzelnica |
-| Łucznik | strzelcy | 35 | 7 | 6 | 3 | ostrzał z dystansu; od A47 obok niego Strzelec z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]], [[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]) | — | Strzelnica |
-| Podpalacz | specjalne | 35 | 4 + ogień | 3 | 3 | podpala drewniane budowle | A3 | Smolarnia |
-| Tropiciel | specjalne | 25 | — | — | 5 | zwiad przed atakiem | S1 | osobny budynek zwiadu (do ustalenia; nie Wieża sygnałowa) |
-| Jeździec | konnica | 90 | 12 | 1 | 6 | szybki, omija wolne cele | A7 | Stajnia |
+| Topornik | piechota | 60 | 10 | 1 | 3 | szturm, ×1,5 obrażeń przeciw drewnu | — | Kwatery |
+| Oszczepnik | piechota | 45 | 8 | 3 | 3 | rzuca oszczepami przed starciem wręcz | — | Kwatery |
+| Tarczownik | piechota | 90 | 5 | 1 | 2 | ściana tarcz, −40% obrażeń od strzał dla siebie i sąsiadów | A21 | Dwór drużyny |
+| Procarz | strzelcy | 30 | 5 | 5 | 3 | tani ostrzał | — | Plac łuczniczy |
+| Łucznik | strzelcy | 35 | 7 | 6 | 3 | ostrzał z dystansu; od A47 obok niego Strzelec z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]], [[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]) | — | Plac łuczniczy |
+| Żagwiarz | specjalne | 35 | 4 + ogień | 3 | 3 | podpala drewniane budowle | A3 | Smolarnia |
+| Tropiciel | specjalne | 25 | — | — | 5 | zwiad przed atakiem | S1 | osobny budynek zwiadu (do ustalenia; nie Wieża ogniowa) |
+| Jeździec | konnica | 90 | 12 | 1 | 6 | szybki, omija wolne cele | A7 | Masztalnia |
 
 ## Epoka II — Zamek drewniano-ziemny (1050–1200)
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Włócznik | piechota | 70 | 9 | 2 | 3 | ×2 obrażeń przeciw konnicy | — | Koszary |
-| Kopijnik | konnica | 140 | 22 | 1 | 5 | szarża: ×2 obrażeń w pierwszym uderzeniu | A22 | Stajnia |
+| Włócznik | piechota | 70 | 9 | 2 | 3 | ×2 obrażeń przeciw konnicy | — | Kwatery |
+| Kopijnik | konnica | 140 | 22 | 1 | 5 | szarża: ×2 obrażeń w pierwszym uderzeniu | A22 | Masztalnia |
 | Zwiadowca | specjalne | 35 | 2 | — | 5 | zwiad z większym zasięgiem | S3 | Dom zwiadowców |
 
 ## Epoka III — Zamek kamienny (1200–1400)
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kusznik | strzelcy | 45 | 16 | 7 | 2 | przebija pancerz (×1,5 przeciw ciężkiej), przeładowuje 2 s; nowa jednostka obok Strzelca z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]]) | A8 | Strzelnica |
-| Pawężnik | piechota | 110 | 4 | 1 | 2 | stawia pawęż, osłania kuszników; następca Tarczownika, który zostaje do szkolenia ([[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]) | A8 | Dom drużyny |
-| Halabardnik | piechota | 85 | 15 | 2 | 3 | silny przeciw konnicy i rycerzom; następca Drużynnika, który zostaje do szkolenia ([[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]) | A23 | Dom drużyny |
+| Kusznik | strzelcy | 45 | 16 | 7 | 2 | przebija pancerz (×1,5 przeciw ciężkiej), przeładowuje 2 s; nowa jednostka obok Strzelca z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]]) | A8 | Plac łuczniczy |
+| Pawężnik | piechota | 110 | 4 | 1 | 2 | stawia pawęż, osłania kuszników; następca Tarczownika, który zostaje do szkolenia ([[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]) | A8 | Dwór drużyny |
+| Halabardnik | piechota | 85 | 15 | 2 | 3 | silny przeciw konnicy i rycerzom; następca Drużynnika, który zostaje do szkolenia ([[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]) | A23 | Dwór drużyny |
 
 ## Epoka IV — Zamek późnogotycki (1400–1550)
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hakownik | strzelcy | 45 | 24 | 5 | 2 | pierwsza broń palna, przeładowuje 2 s; następca Kusznika, który zostaje do szkolenia ([[ADR/0072-pikinier-i-hakownik-ewolucje-epoki-iv|ADR 0072]]) | A55 (Rusznikarstwo, wymaga A12) | Strzelnica |
-| Pikinier | piechota | 90 | 12 | 2 | 2 | zatrzymuje szarże konnicy (×2 przeciw konnicy, szarża na nim bez ×2); następca Halabardnika, który zostaje do szkolenia ([[ADR/0072-pikinier-i-hakownik-ewolucje-epoki-iv|ADR 0072]]) | A24 | Dom drużyny |
+| Hakownik | strzelcy | 45 | 24 | 5 | 2 | pierwsza broń palna, przeładowuje 2 s; następca Kusznika, który zostaje do szkolenia ([[ADR/0072-pikinier-i-hakownik-ewolucje-epoki-iv|ADR 0072]]) | A55 (Puszkarstwo, wymaga A12) | Plac łuczniczy |
+| Pikinier | piechota | 90 | 12 | 2 | 2 | zatrzymuje szarże konnicy (×2 przeciw konnicy, szarża na nim bez ×2); następca Halabardnika, który zostaje do szkolenia ([[ADR/0072-pikinier-i-hakownik-ewolucje-epoki-iv|ADR 0072]]) | A24 | Dwór drużyny |
 
 ## Epoka V — Fortyfikacja bastionowa (1550–1700)
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Muszkieter | strzelcy | 55 | 30 | 6 | 2 | salwy, dobra obrona drogi krytej | A15 | Arsenał |
-| Husarz | konnica | 200 | 34 | 2 | 5 | najsilniejsza szarża, łamie szyk pikinierów | A26 | Stajnia |
-| Rajtar | konnica | 130 | 20 | 2 | 5 | strzela z pistoletów i odjeżdża | A27 | Stajnia |
-| Dragon | konnica | 110 | 22 | 5 | 5 | dojeżdża konno, strzela pieszo | A27 | Stajnia |
+| Husarz | konnica | 200 | 34 | 2 | 5 | najsilniejsza szarża, łamie szyk pikinierów | A26 | Masztalnia |
+| Rajtar | konnica | 130 | 20 | 2 | 5 | strzela z pistoletów i odjeżdża | A27 | Masztalnia |
+| Dragon | konnica | 110 | 22 | 5 | 5 | dojeżdża konno, strzela pieszo | A27 | Masztalnia |
 
 ## Epoka VI — Twierdza napoleońska (1700–1815)
 
@@ -60,36 +62,36 @@ Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szy
 | Fizylier | piechota | 75 | 30 | 6 | 3 | piechota liniowa: salwa i bagnet | A17 | Arsenał |
 | Woltyżer | strzelcy | 50 | 26 | 8 | 4 | szyk rozproszony, −30% obrażeń od artylerii | A29 | Arsenał |
 | Grenadier | piechota | 110 | 38 | 3 | 3 | szturm na kazamaty i reduty, granaty | A19 | Sztab |
-| Ułan | konnica | 140 | 30 | 2 | 6 | lanca, pościg za strzelcami | A28 | Stajnia |
-| Kirasjer | konnica | 220 | 36 | 1 | 5 | ciężka szarża w kirysie | A28 | Stajnia |
+| Ułan | konnica | 140 | 30 | 2 | 6 | lanca, pościg za strzelcami | A28 | Masztalnia |
+| Kirasjer | konnica | 220 | 36 | 1 | 5 | ciężka szarża w kirysie | A28 | Masztalnia |
 
 ## Inżynieria (wszystkie epoki)
 
 | Jednostka | Epoka | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kopacz | I | 40 | 2 | 1 | 3 | zasypuje kratkę fosy w 10 s, robi przejście dla innych | — | Koszary |
-| Wóz | I | 120 | — | — | 2 | wóz na łup: unosi 50 surowców (piechota 5, konnica 10), nie walczy, w planie ataku jedzie trasą (Tabor) z opóźnieniem 20 s; koń i uprząż, utrzymanie 2 Ży/h (#235, liczby tymczasowe). To nie Wóz bojowy | — | Stajnia |
-| Cieśla | I | 45 | 3 | 1 | 3 | stawia kładkę przez fosę w 10 s (kratka bez spowolnienia i kolców, Taran dalej nie przejedzie fosy wodnej); w obronie sam naprawia palisadę i bramę do 6 kratek, 2 HP/s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | — | Koszary |
-| Drabiniarz | II | 50 | 4 | 1 | 3 | niesie drabiny: do 2 kratek od niego wspinanie trwa 2 s zamiast 3 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A5 | Koszary |
-| Taran | II | 300 | 40 (tylko bramy) | 1 | 1 | niszczy bramy | A6 | Warsztat oblężniczy, lina od Powroźnika ([[ADR/0101-powroznik-i-lina\|ADR 0101]]; [[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
-| Kot (szałas oblężniczy) | II | 250 | — | — | 1 | ruchomy dach: Taran, Kopacz, Cieśla i Górnik do 1 kratki od Kota −60% obrażeń od strzał i smoły; jedzie przy taranie manewrem Osłona ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A6 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
-| Wieża oblężnicza | III | 400 | — | — | 1 | wprowadza 6 piechurów na mur | A10 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Kopacz | I | 40 | 2 | 1 | 3 | zasypuje kratkę fosy w 10 s, robi przejście dla innych | — | Kwatery |
+| Wóz | I | 120 | — | — | 2 | wóz na łup: unosi 50 surowców (piechota 5, konnica 10), nie walczy, w planie ataku jedzie trasą (Tabor) z opóźnieniem 20 s; koń i uprząż, utrzymanie 2 Ży/h (#235, liczby tymczasowe). To nie Wóz wojenny | — | Masztalnia |
+| Cieśla | I | 45 | 3 | 1 | 3 | stawia kładkę przez fosę w 10 s (kratka bez spowolnienia i kolców, Taran dalej nie przejedzie fosy zalewowej); w obronie sam naprawia palisadę i bramę do 6 kratek, 2 HP/s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | — | Kwatery |
+| Drabiniarz | II | 50 | 4 | 1 | 3 | niesie drabiny: do 2 kratek od niego wspinanie trwa 2 s zamiast 3 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A5 | Kwatery |
+| Taran | II | 300 | 40 (tylko bramy) | 1 | 1 | niszczy bramy | A6 | Warsztat machin, lina od Powroźnika ([[ADR/0101-powroznik-i-lina\|ADR 0101]]; [[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Kot (szałas oblężniczy) | II | 250 | — | — | 1 | ruchomy dach: Taran, Kopacz, Cieśla i Górnik do 1 kratki od Kota −60% obrażeń od strzał i smoły; jedzie przy taranie manewrem Osłona ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A6 | Warsztat machin ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Wieża oblężnicza | III | 400 | — | — | 1 | wprowadza 6 piechurów na mur | A10 | Warsztat machin ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Górnik | III | 60 | 6 | 1 | 2 | powolny podkop pod mur (manewr Podkop) | A30 | Kuźnia |
-| Wóz bojowy | IV | 350 | 6 | 4 | 1 | ruchoma osłona dla 4 strzelców: 4 najbliżsi strzelcy o kratkę od wozu dostają −50% od strzał, kul i smoły (nie wręcz); strzela jak strzelec, Osłona po A25 bez przejmowania strzałów, w obronie nie walczy; 120 drewna, 20 żelaza, koń i uprząż (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A25 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Wóz wojenny | IV | 350 | 6 | 4 | 1 | ruchoma osłona dla 4 strzelców: 4 najbliżsi strzelcy o kratkę od wozu dostają −50% od strzał, kul i smoły (nie wręcz); strzela jak strzelec, Osłona po A25 bez przejmowania strzałów, w obronie nie walczy; 120 drewna, 20 żelaza, koń i uprząż (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A25 | Warsztat machin ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Pionier | IV | 65 | 6 | 1 | 2 | stawia szaniec z koszy, artyleria za nim −40% obrażeń; w obronie naprawia mury | A31 | Kuźnia |
 | Saper | V | 70 | 10 | 1 | 2 | szybki podkop pod bastion, rozbraja pułapki | A16 | Arsenał |
 | Petardier | V | 55 | 150 (tylko bramy, jednorazowo) | 1 | 3 | wysadza bramę petardą | A32 | Arsenał |
 | Minier | VI | 70 | 250 (mury, jednorazowo) | 1 | 2 | mina prochowa pod bastionem lub kazamatą | A33 | Sztab |
-| Pontonier | VI | 70 | — | — | 2 | buduje most przez fosę wodną w 20 s | A34 | Sztab |
+| Pontonier | VI | 70 | — | — | 2 | buduje most przez fosę zalewową w 20 s | A34 | Sztab |
 
 ## Artyleria (wszystkie epoki)
 
 | Jednostka | Epoka | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Balista | I | 60 | 18 | 2–8 | 1 | ciężki bełt, przebija tarcze (ignoruje ścianę tarcz), co 2 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A35 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
-| Perriera | II | 80 | 22 (obszar) | 3–8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Warsztat oblężniczy, lina od Powroźnika ([[ADR/0101-powroznik-i-lina\|ADR 0101]]; [[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
-| Mangonela | III | 100 | 30 (obszar) | 3–9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
-| Trebusz | III | 150 | 80 (mury) | 4–12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Warsztat oblężniczy ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Balista | I | 60 | 18 | 2–8 | 1 | ciężki bełt, przebija tarcze (ignoruje ścianę tarcz), co 2 s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]) | A35 | Warsztat machin ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Perriera | II | 80 | 22 (obszar) | 3–8 | 1 | machina naciągowa, najpierw palisada i drewno, obszar 3×3 (jednostki 50%), co 3 s | A36 | Warsztat machin, lina od Powroźnika ([[ADR/0101-powroznik-i-lina\|ADR 0101]]; [[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Mangonela | III | 100 | 30 (obszar) | 3–9 | 1 | ostrzał budynków wewnątrz murów, obszar 3×3, co 4 s | A9 | Warsztat machin ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
+| Trebusz | III | 150 | 80 (mury) | 4–12 | 1 | bije tylko mury, palisady i bramy, wybija wyłomy, co 6 s | A9 | Warsztat machin ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Taraśnica | IV | 90 | 30 | 2–9 | 2 | lekkie działo polowe: kula co 3 s w jednostki i budynki na drodze; 60 drewna, 15 żelaza, 2 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
 | Kolubryna | IV | 120 | 45 | 4–13 | 2 | daleki ostrzał co 5 s: najbliższy budynek, bez niego wróg; Wybicie wyłomu; 80 drewna, 25 żelaza, 3 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A14 | Prochownia |
 | Bombarda | IV | 200 | 120 (mury) | 3–10 | 1 | kruszy wysokie mury: tylko mury, palisady i bramy co 7 s; Wybicie wyłomu; 150 drewna, 40 żelaza, 5 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
@@ -114,17 +116,17 @@ Odblokowuje je na stałe sezon (próg ligi ustalany na sezon, w Sezonie 1 Stalow
 
 | Jednostka | Epoka | Klasa | HP | Atak | Zasięg | Szybkość | Rola | Budynek | Towary |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Drużynnik w przeszywanicy | II | ciężka | 110 | 11 | 1 | 2 | trzyma wyłom, −25% obrażeń wręcz | Dom drużyny | przeszywanica, zbroja skórzana i tarcza (Wytwórca zbroi skórzanych) |
-| Strzelec z łukiem refleksyjnym | II | strzelecka | 40 | 9 | 7 | 3 | dalszy i mocniejszy strzał niż Łucznik | Strzelnica | łuk refleksyjny (Łukmistrz 3), strzały |
-| Puklerznik | III | lekka | 60 | 13 | 1 | 4 | szybki szermierz, ×1,5 obrażeń przeciw strzelcom w zwarciu (z przewag klasy lekkiej); w grze od #468, A50 ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]]) | Koszary | miecz (Kuźnia, żelazo), puklerz: w epoce III drewniana tarcza (Wytwórca zbroi skórzanych), od epoki IV puklerz żelazny z Kuźni (#534, [[ADR/0079-sprzet-jednostki-wedlug-epoki-zamku|ADR 0079]]; statystyki bez zmian, #748) |
-| Rycerz konny | III | szybka | 240 | 30 | 1 | 5 | ciężka szarża w zbroi płytowej (×2 w pierwszym uderzeniu, łamie się na Pikinierze); następca Kopijnika, który zostaje do szkolenia; w grze od #469, A51 ([[ADR/0091-rycerz-konny-ewolucja-kopijnika|ADR 0091]]) | Stajnia | koń, siodło (Rymarz), zbroja płytowa (Płatnerz), kopia (Drzewcarz), miecz (Kuźnia); 4 żelaza pośrednio |
+| Drużynnik | II | ciężka | 110 | 11 | 1 | 2 | trzyma wyłom, −25% obrażeń wręcz | Dwór drużyny | przeszywanica, zbroja skórzana i tarcza (Skórnik) |
+| Strzelec z łukiem refleksyjnym | II | strzelecka | 40 | 9 | 7 | 3 | dalszy i mocniejszy strzał niż Łucznik | Plac łuczniczy | łuk refleksyjny (Łukmistrz 3), strzały |
+| Puklerznik | III | lekka | 60 | 13 | 1 | 4 | szybki szermierz, ×1,5 obrażeń przeciw strzelcom w zwarciu (z przewag klasy lekkiej); w grze od #468, A50 ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]]) | Kwatery | miecz (Kuźnia, żelazo), puklerz: w epoce III drewniana tarcza (Skórnik), od epoki IV puklerz żelazny z Kuźni (#534, [[ADR/0079-sprzet-jednostki-wedlug-epoki-zamku|ADR 0079]]; statystyki bez zmian, #748) |
+| Rycerz | III | szybka | 240 | 30 | 1 | 5 | ciężka szarża w zbroi płytowej (×2 w pierwszym uderzeniu, łamie się na Pikinierze); następca Kopijnika, który zostaje do szkolenia; w grze od #469, A51 ([[ADR/0091-rycerz-konny-ewolucja-kopijnika|ADR 0091]]) | Masztalnia | koń, siodło (Rymarz), zbroja płytowa (Płatnerz), kopia (Drzewcarz), miecz (Kuźnia); 4 żelaza pośrednio |
 | Cyrulik | III | specjalna | 40 | — | 2 | 3 | leczy 3 HP/s jednostki w promieniu 2 | Kaplica | zioła i opatrunki (Zielarnia) |
-| Drab | IV | lekka | 70 | 14 | 1 | 4 | tani najemnik, wspina się po drabinach o 30% szybciej (także obok Drabiniarza), topór ×1,5 przeciw drewnu i A1 jak Wojownik z toporem; następca Wojownika z toporem, który zostaje do szkolenia ([[ADR/0075-drab-ewolucja-topornika|ADR 0075]]) | Koszary | broń (Kuźnia, żelazo) |
-| Strzelec konny | IV | szybka | 100 | 15 | 6 | 5 | strzela z kuszy w ruchu, nęka strzelców | Stajnia | koń, kusza (Warsztat kuszniczy), bełty |
+| Drab | IV | lekka | 70 | 14 | 1 | 4 | tani najemnik, wspina się po drabinach o 30% szybciej (także obok Drabiniarza), topór ×1,5 przeciw drewnu i A1 jak Topornik; następca Topornika, który zostaje do szkolenia ([[ADR/0075-drab-ewolucja-topornika|ADR 0075]]) | Kwatery | broń (Kuźnia, żelazo) |
+| Strzelec konny | IV | szybka | 100 | 15 | 6 | 5 | strzela z kuszy w ruchu, nęka strzelców | Masztalnia | koń, kusza (Warsztat samostrzałów), bełty |
 | Ogniomistrz | IV | specjalna | 50 | 20 + ogień (obszar) | 4 | 3 | rzuca garnki z prochem i smołą: obszar 3×3, ×2 przeciw drewnu, podpala drewno; tylko do ataku (#625, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | Prochownia | proch, smoła |
-| Hajduk | V | lekka | 75 | 20 | 4 | 4 | szabla i rusznica, strzela i dobija wręcz | Koszary | broń palna (Rusznikarnia), proch |
-| Gwardzista z partyzaną | V | ciężka | 150 | 24 | 2 | 2 | kirys, osłania muszkieterów przed konnicą | Dom drużyny | kirys (Płatnerz, żelazo), partyzana (Kuźnia) |
-| Strzelec wyborowy | V | specjalna | 45 | 45 | 10 | 2 | gwintówka, celuje w komendanta, kanonierów i obsługę dział | Arsenał | gwintówka (Rusznikarnia), proch |
+| Hajduk | V | lekka | 75 | 20 | 4 | 4 | szabla i rusznica, strzela i dobija wręcz | Kwatery | broń palna (Puszkarz), proch |
+| Gwardzista z partyzaną | V | ciężka | 150 | 24 | 2 | 2 | kirys, osłania muszkieterów przed konnicą | Dwór drużyny | kirys (Płatnerz, żelazo), partyzana (Kuźnia) |
+| Strzelec wyborowy | V | specjalna | 45 | 45 | 10 | 2 | gwintówka, celuje w komendanta, kanonierów i obsługę dział | Arsenał | gwintówka (Puszkarz), proch |
 | Dobosz | VI | specjalna | 40 | — | — | 3 | bęben: +20% szybkości ataku i morale oddziałów w promieniu 3 | Sztab | bęben (Rymarz) |
 
 Wymagane technologie nowych jednostek są do dopisania w [[Drzewko technologiczne]].

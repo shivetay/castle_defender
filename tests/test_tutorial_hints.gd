@@ -25,7 +25,7 @@ func test_barracks_path() -> bool:
 	var research := Research.new()
 	var r := Recruitment.new()
 	var goal := TutorialGoals.current(0, grid, research, r)
-	assert_eq(goal, TutorialHints.GOAL_BARRACKS, "pierwszy cel: Koszary")
+	assert_eq(goal, TutorialHints.GOAL_BARRACKS, "pierwszy cel: Kwatery")
 	var ui := TutorialHints.Ui.new()
 	assert_eq(TutorialHints.step(goal, ui), S.HUD_BUILD, "najpierw Buduj")
 	assert_eq(TutorialHints.hud_target(S.HUD_BUILD), Hud.Target.BUILD, "przycisk Buduj w HUD")
@@ -41,10 +41,10 @@ func test_barracks_path() -> bool:
 	ui.build_category = TutorialHints.ARMY_CATEGORY
 	ui.build_selected = BuildingTypes.in_category(TutorialHints.ARMY_CATEGORY)[0]
 	if ui.build_selected != K.BARRACKS:
-		assert_eq(TutorialHints.step(goal, ui), S.BUILD_TILE, "kafelek Koszar")
+		assert_eq(TutorialHints.step(goal, ui), S.BUILD_TILE, "kafelek Kwater")
 		var t := TutorialHints.build_target(S.BUILD_TILE)
 		assert_eq(BuildingTypes.in_category(TutorialHints.ARMY_CATEGORY)[t - BuildPanel.Target.TILE], K.BARRACKS,
-				"wskazany kafelek to Koszary")
+				"wskazany kafelek to Kwatery")
 	ui.build_selected = K.BARRACKS
 	assert_eq(TutorialHints.step(goal, ui), S.BUILD_PLACE, "Postaw")
 	assert_eq(TutorialHints.build_target(S.BUILD_PLACE), BuildPanel.Target.PLACE, "przycisk Postaw")
@@ -63,7 +63,7 @@ func test_barracks_path() -> bool:
 	assert_eq(TutorialHints.step(goal, ui), S.HUD_DONE, "inny budynek: Gotowe i od nowa")
 	ui.selected_kind = K.BARRACKS
 	ui.barracks_placed = true
-	assert_eq(TutorialHints.step(goal, ui), S.HUD_DONE, "Koszary w kolejce: Gotowe")
+	assert_eq(TutorialHints.step(goal, ui), S.HUD_DONE, "Kwatery w kolejce: Gotowe")
 	assert_eq(TutorialHints.hud_target(S.HUD_DONE), Hud.Target.DONE, "przycisk Gotowe")
 	ui.building = false
 	assert_eq(TutorialHints.step(goal, ui), S.WAIT_BUILD, "czekanie na budowę")
@@ -94,9 +94,9 @@ func test_six_soldiers_path() -> bool:
 	ui.recruit_open = true
 	ui.recruit_units = RecruitPanel.units_for(-1)
 	ui.recruit_selected = U.AXE_WARRIOR
-	assert_eq(TutorialHints.step(goal, ui), S.RECRUIT_TILE, "kafelek Chłopa")
+	assert_eq(TutorialHints.step(goal, ui), S.RECRUIT_TILE, "kafelek Kmiecia")
 	var t := TutorialHints.recruit_target(S.RECRUIT_TILE, ui)
-	assert_eq(ui.recruit_units[t - RecruitPanel.Target.TILE], U.PEASANT, "wskazany kafelek to Chłop")
+	assert_eq(ui.recruit_units[t - RecruitPanel.Target.TILE], U.PEASANT, "wskazany kafelek to Kmieć")
 	ui.recruit_selected = U.PEASANT
 	for queued in 6:
 		ui.training = queued
@@ -125,7 +125,7 @@ func test_no_hint_on_other_screens() -> bool:
 	assert_eq(TutorialHints.step(TutorialHints.GOAL_ARMY, ui), S.NONE, "inny ekran")
 	ui.other_open = false
 	ui.recruit_open = true
-	assert_eq(TutorialHints.step(TutorialHints.GOAL_BARRACKS, ui), S.NONE, "Wojsko przed Koszarami")
+	assert_eq(TutorialHints.step(TutorialHints.GOAL_BARRACKS, ui), S.NONE, "Wojsko przed Kwaterami")
 	ui.recruit_open = false
 	ui.build_open = true
 	assert_eq(TutorialHints.step(TutorialHints.GOAL_ARMY, ui), S.NONE, "panel budowy przy szkoleniu")
@@ -171,7 +171,7 @@ func test_hint_rects_on_screen() -> bool:
 	assert_eq(Hud.target_at(rects[3].get_center(), VIEW, b.x, b.y, false, true, false, true),
 			Hud.Target.CARD + Hud.CardButton.CLOSE, "krzyżyk Zamknij na karcie Strażnicy")
 	assert_eq(BuildPanel.target_at(rects[6].get_center(), VIEW, b.x, b.y, TutorialHints.ARMY_CATEGORY),
-			TutorialHints.build_target(S.BUILD_TILE), "kafelek Koszar")
+			TutorialHints.build_target(S.BUILD_TILE), "kafelek Kwater")
 	assert_eq(RecruitPanel.target_at(rects[-1].get_center(), VIEW, b.x, b.y, units.size()), RecruitPanel.Target.TRAIN,
 			"Szkol")
 	assert_true(not Hud.target_rect(Hud.Target.BUILD, VIEW, b.x, b.y, true, false).has_area(),

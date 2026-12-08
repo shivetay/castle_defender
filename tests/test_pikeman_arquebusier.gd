@@ -62,7 +62,7 @@ func test_stats_costs_and_techs_from_note() -> bool:
 	assert_eq(UnitTypes.unit_name(p), "Pikinier", "nazwa")
 	assert_eq(UnitTypes.unit_class(p), C.HEAVY, "ciężka")
 	assert_eq(UnitTypes.age(p), 3, "epoka IV")
-	assert_eq(UnitTypes.building(p), K.WARBAND_HOUSE, "Dom drużyny")
+	assert_eq(UnitTypes.building(p), K.WARBAND_HOUSE, "Dwór drużyny")
 	assert_eq(UnitTypes.required_tech(p), "A24", "A24 Pika")
 	assert_eq([UnitTypes.hp(p), UnitTypes.attack(p), UnitTypes.attack_range(p), UnitTypes.speed(p)], [90, 12, 2, 2],
 			"Pikinier z notatki Jednostki")
@@ -75,7 +75,7 @@ func test_stats_costs_and_techs_from_note() -> bool:
 	assert_eq(UnitTypes.unit_class(a), C.RANGED, "strzelecka")
 	assert_eq(UnitTypes.age(a), 3, "epoka IV")
 	assert_eq(UnitTypes.building(a), K.ARCHERY_RANGE, "Strzelnica")
-	assert_eq(UnitTypes.required_tech(a), "A55", "A55 Rusznikarstwo")
+	assert_eq(UnitTypes.required_tech(a), "A55", "A55 Puszkarstwo")
 	assert_eq([UnitTypes.hp(a), UnitTypes.attack(a), UnitTypes.attack_range(a), UnitTypes.speed(a)], [45, 24, 5, 2],
 			"Hakownik z notatki Jednostki")
 	assert_eq(UnitTypes.resource_cost(a), {R.FOOD: 15}, "15 żywności")
@@ -161,7 +161,7 @@ func test_evolutions_keep_older_units() -> bool:
 	assert_eq(house.find(U.PIKEMAN), house.find(U.HALBERDIER) + 1, "Pikinier zaraz za Halabardnikiem")
 	var archery := RecruitPanel.units_for(K.ARCHERY_RANGE)
 	assert_eq(archery, [U.ARCHER, U.REFLEX_ARCHER, U.CROSSBOWMAN, U.ARQUEBUSIER] as Array[int], "kolejność w Strzelnicy")
-	assert_eq(house.size(), 5, "Dom drużyny ma 5 kafelków")
+	assert_eq(house.size(), 5, "Dwór drużyny ma 5 kafelków")
 	assert_true(RecruitPanel.trainable_units(K.ARCHERY_RANGE, rec, grid, r, 3).has(U.ARQUEBUSIER), "Hakownik w epoce IV")
 	assert_true(not RecruitPanel.trainable_units(K.ARCHERY_RANGE, rec, grid, r, 2).has(U.ARQUEBUSIER),
 			"Hakownik nie w epoce III")
