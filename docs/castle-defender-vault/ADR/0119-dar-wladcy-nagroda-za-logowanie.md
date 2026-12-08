@@ -52,6 +52,14 @@ albo zmienioną odpowiedzią nie może odbierać daru częściej ani wybierać w
 
   Przy portrecie władcy stoi ikona daru, z kropką, gdy dar czeka.
 
+- **Szczegóły potwierdzone przez właścicielkę (08.12.2026, komentarz w #49).** Liczby zostają TYMCZASOWE do balansu.
+  - Dzień 5 ma cztery paczki o równych wagach (po 25), a dzień 7 trzy (34/33/33).
+  - Dni 3 i 4 mają jedno pole losowe, więc zamiast koła okno pokazuje paczkę z przyciskiem „Odbierz”.
+  - Czekające przyspieszenia budowy sumują się, najwyżej do 100%.
+  - Amunicja ×3 dotyczy tylko towarów losowanych z puli (dzień 4, Arsenał), nie stałych towarów w paczkach.
+  - Pule towarów epok (do produkcji i broń) są jak w migracji.
+  - Konta gości też dostają dar.
+
 ## Konsekwencje
 
 - Pule i szanse na start (dni 2–7) są **tymczasowe**. Właścicielka zmienia je w tabeli albo w panelu admina (#911)
