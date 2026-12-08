@@ -133,8 +133,8 @@ static func tab_rect(k: int, right: float) -> Rect2:
 	var names := WikiText.SECTION_NAMES
 	var x := right - PixelUi.PANEL_BORDER
 	for i in range(names.size() - 1, k - 1, -1):
-		x -= PixelFont.text_width(names[i]) + TAB_PAD + (Hud.BUTTON_GAP if i < names.size() - 1 else 0)
-	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(names[k]) + TAB_PAD, TAB_H)
+		x -= PixelFont.text_width(Lang.t(names[i])) + TAB_PAD + (Hud.BUTTON_GAP if i < names.size() - 1 else 0)
+	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(Lang.t(names[k])) + TAB_PAD, TAB_H)
 
 
 static func up_rect(right: float) -> Rect2:
@@ -262,14 +262,14 @@ func _draw() -> void:
 	var box := panel_rect(view, content_left, content_right)
 	PixelUi.panel(self, box, ta)
 	for k in WikiText.SECTION_NAMES.size():
-		PixelUi.tab(self, tab_rect(k, content_right), WikiText.SECTION_NAMES[k], ta, k == tab, _pressed == Target.TAB + k)
-	PixelUi.ribbon(self, box, TITLE, ta)
+		PixelUi.tab(self, tab_rect(k, content_right), Lang.t(WikiText.SECTION_NAMES[k]), ta, k == tab, _pressed == Target.TAB + k)
+	PixelUi.ribbon(self, box, Lang.t(TITLE), ta)
 	if open_index >= 0:
 		_draw_entry(view, box, entries[open_index])
 	else:
 		_draw_list(view)
 	_draw_scroll(view)
-	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, ta,
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)
 
 
