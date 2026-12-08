@@ -2,7 +2,7 @@
 
 - **Status:** przyjęty
 - **Data:** 2026-12-08
-- **Issue:** #49
+- **Issue:** #49, panel admina #911
 
 ## Kontekst
 
@@ -27,15 +27,21 @@ albo zmienioną odpowiedzią nie może odbierać daru częściej ani wybierać w
 - **Przyspieszenie budowy** to procent pozostałego czasu budowy w toku, tak jak reklama `BUILD_PERCENT`, i idzie przez
   `castle_build_bonus`. Bez budowy na serwerze czeka do 7 dni. Kolejne czekające przyspieszenia sumują się, najwyżej
   do 100%. Gdy gracz zleci budowę, telefon po zapisie zamku woła akcję `build`.
-- **Konfiguracja** to jeden wiersz jsonb w `login_reward_settings`. Twarde granice pilnuje `CHECK` z funkcją
+- **Konfiguracja** to jeden wiersz jsonb w `login_reward_settings`. Twarde granice pilnuje funkcja
   `private.login_reward_config_problem`:
   - złoto 0–100, surowiec 0–5000, towar 0–100;
   - przyspieszenie 5–50%, waga 1–100;
   - 2–8 pól koła na dzień.
 
-  Klient nie ma do tabeli żadnego dostępu. Flagi admina nie ma. Panel admina (#911) dopisze funkcje
-  `admin_login_reward_*` z `is_admin()` i dziennikiem zmian. Zapis idzie wtedy przez `security definer` w `private`
-  albo `service_role`, bo `CHECK` woła funkcje z `private`.
+  Gracz nie czyta ustawień (wagi są tajne). Flagi admina nie ma.
+- **Panel admina (#911).** Zakładka „Dar władcy” w `castle_defender_admin` zmienia ustawienia przez RPC
+  `admin_login_reward_*` (odczyt, pola dnia, mnożnik epoki, log), wzorem sezonów: funkcje są `security invoker`,
+  sprawdzają `public.is_admin()`, a admin pisze kolumnę `config` przez RLS. Granic nie pilnuje już `CHECK`, tylko
+  wyzwalacz BEFORE `security definer` w `private` (ten sam kod błędu `23514`, także dla `service_role`), bo `CHECK`
+  woła funkcję z `private` uprawnieniami piszącego, a `authenticated` nie ma dostępu do tego schematu. Funkcji
+  `security definer` wołanej przez klienta nie dodajemy (doradca Supabase, #858). Dzień 1 to w panelu zawsze jedna
+  paczka surowców i złota. Każda zmiana trafia do `login_reward_audit` (kto, kiedy, dzień, przed i po), który czyta
+  tylko admin. Zmiana działa od następnego zakręcenia; wylosowane nagrody zostają.
 - **Dostęp.** Wszystkie trzy funkcje (`login_reward_status`, `login_reward_claim`, `login_reward_build`) są tylko dla
   `service_role` i działają przez Edge Function `login_reward`, która bierze id gracza z tokenu. Odbiór blokuje
   wiersz gracza (`for update`), więc dwa równoległe żądania nie dadzą dwóch nagród. Unikalny klucz
@@ -51,7 +57,7 @@ albo zmienioną odpowiedzią nie może odbierać daru częściej ani wybierać w
 
 ## Konsekwencje
 
-- Pule i szanse na start (dni 2–7) są **tymczasowe**. Właścicielka zmienia je w tabeli albo w panelu admina (#911)
+- Pule i szanse na start (dni 2–7) są **tymczasowe**. Właścicielka zmienia je w panelu admina (#911)
   bez nowej wersji aplikacji, a hasło Wiki jest bez liczb.
 - Gdy gracz dostanie dar bez zapisanego zamku, dostaje `no_castle` i okno prosi o zapis. Nowy gracz odbiera dar po
   pierwszym zapisie.
