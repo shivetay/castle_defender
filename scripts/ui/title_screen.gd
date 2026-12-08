@@ -67,7 +67,7 @@ static func label(t: int) -> String:
 		Target.PLAY:
 			return PLAY_LABEL
 		Target.GOOGLE:
-			return SettingsPanel.ACCOUNT_TITLE
+			return Lang.t(SettingsPanel.ACCOUNT_TITLE)
 	return CommunityLink.LABEL
 
 

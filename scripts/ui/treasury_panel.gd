@@ -197,7 +197,7 @@ func detail(t: int, i: int) -> PackedStringArray:
 				"Sezon %d · Kwatera weteranów%s" % [v.x, shown]])
 		Tab.TROPHIES:
 			var tr := trophies[i]
-			var where := BuildPanel.TROPHY_PLACED if placed_seasons.has(tr.x) else BuildPanel.TROPHY_OWNED
+			var where := Lang.t(BuildPanel.TROPHY_PLACED) if placed_seasons.has(tr.x) else Lang.t(BuildPanel.TROPHY_OWNED)
 			var place := TrophyNet.place_name(tr.z)
 			return PackedStringArray([TrophyNet.title(tr.x, tr.z), "Liga %s%s · %s" % [TrophyNet.league_name(tr.y),
 				", " + place if not place.is_empty() else "", where]])

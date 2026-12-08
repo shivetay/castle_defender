@@ -212,7 +212,7 @@ static func building_entries() -> Array[Entry]:
 ## Trofeum sezonu (#822, ADR 0109): budynek spoza panelu Buduj (zakładka Trofea), z regułami, których nie ma w danych.
 static func trophy_entry() -> Entry:
 	var e := Entry.new(BuildingTypes.name_of(BuildingTypes.Kind.TROPHY), -1)
-	e.body.append("%s." % BuildPanel.DESCRIPTIONS[BuildingTypes.Kind.TROPHY])
+	e.body.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[BuildingTypes.Kind.TROPHY]))
 	e.body.append("Dostajesz je po sezonie z minimum udziału, jedno na sezon. Kolor znaku i cokołu to liga na koniec sezonu.")
 	e.body.append("Stawiasz je z zakładki Trofea w panelu Buduj: bez kosztu i kolejki, najwyżej jedno trofeum danego sezonu.")
 	e.body.append("Top 4 sezonu dostaje też trofeum zwycięzcy z cyfrą miejsca, a 1. miejsce ma złoty wierzchołek.")
@@ -227,7 +227,7 @@ static func building_body(kind: int) -> PackedStringArray:
 	var group := STARTING_GROUP if cat < 0 else Lang.t(BuildingTypes.CATEGORY_NAMES[cat]).to_lower()
 	out.append("%s, %s." % [Ages.age_name(BuildPanel.age_of(kind)), group])
 	if BuildPanel.DESCRIPTIONS.has(kind):
-		out.append("%s." % BuildPanel.DESCRIPTIONS[kind])
+		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
 	var tech: String = BuildConfig.REQUIRED_TECH.get(kind, "")
 	if not tech.is_empty():
 		out.append("Wymaga badania: %s." % TechTree.tech_name(tech))
@@ -313,7 +313,7 @@ static func class_entries() -> Array[Entry]:
 	var last := leagues[leagues.size() - 1]
 	leagues.remove_at(leagues.size() - 1)
 	legacy.body.append("W Sezonie 1 Harcownika dostają ligi %s i %s." % [", ".join(leagues), last])
-	legacy.body.append("Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie." % Hud.VETERANS_LABEL)
+	legacy.body.append("Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie." % Lang.t(Hud.VETERANS_LABEL))
 	legacy.body.append("Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej.")
 	legacy.body.append("Jednostki: %s." % _join(_names(UnitTypes.LEGACY)))
 	out.append(legacy)

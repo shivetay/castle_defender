@@ -3689,7 +3689,7 @@ func _on_veterans_opened() -> void:
 	_cursor = Rect2i()
 	hud.overlay = true
 	recruit_panel.open_unit(net.legacy.first_unit())
-	hud.message = Hud.VETERANS_LABEL
+	hud.message = Lang.t(Hud.VETERANS_LABEL)
 	queue_redraw()
 
 
@@ -3733,7 +3733,7 @@ func _on_stats_opened() -> void:
 	hud.overlay = true
 	stats_panel.open()
 	_refresh_stats()
-	hud.message = StatsPanel.MESSAGE
+	hud.message = Lang.t(StatsPanel.MESSAGE)
 	queue_redraw()
 
 
@@ -3842,11 +3842,11 @@ func _on_settings_opened() -> void:
 func _on_new_game() -> void:
 	if net != null and net.needs_server_reset():
 		if not net.is_online():
-			settings_panel.show_reset_error(SettingsPanel.RESET_OFFLINE)
+			settings_panel.show_reset_error(Lang.t(SettingsPanel.RESET_OFFLINE))
 		elif net.reset_castle():
 			settings_panel.show_reset_wait()
 		else:
-			settings_panel.show_reset_error(SettingsPanel.RESET_BUSY)
+			settings_panel.show_reset_error(Lang.t(SettingsPanel.RESET_BUSY))
 		return
 	# bez konta: nowa gra nadpisze zamek na serwerze, jeśli konto powstanie później (#23)
 	if net != null:

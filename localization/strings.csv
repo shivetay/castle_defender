@@ -66,7 +66,6 @@ Dwór drużyny,Retinue hall
 Działowa Góra,Cannon Hill
 Dzicza Skała,Boar Rock
 Dębowe Wzgórze,Oak Hill
-"English: wkrótce, na razie po polsku",English: coming soon
 Epoka I,Age I
 Epoka I · 550 r.,Age I · AD 550
 Epoka II,Age II
@@ -629,3 +628,376 @@ skrót:Łowczy,Huntsman
 skrót:Łucznik,Archer
 skrót:Łukmistrz,Bowyer
 skrót:Żagwiarz,Firebrand
++%d pojemności,+%d capacity
+(poz. %s),(lvl %s)
+Robi:,Makes:
+Do:,For:
+Zużywa:,Uses:
+Szkoli:,Trains:
+dostępny,available
+zbadaj %s,research %s
+"Koszt: %s, %s","Cost: %s, %s"
+Wymaga: %s %s,Needs: %s %s
+Zbudowane: %d,Built: %d
+Sezon %d,Season %d
+Tempo ×1,Speed ×1
+Zdjąć trofeum? Wróci do kolekcji,Remove trophy? It returns to the collection
+Rozebrać cały odcinek (%d kratki)? Surowce nie wrócą,Demolish the whole section (%d tiles)? No refund
+Rozebrać %s? Surowce nie wrócą,Demolish %s? No refund
+polegli: %d,fallen: %d
+Pominąć bitwę za %d zł? Dotknij jeszcze raz,Skip the battle for %d gold? Tap again
+Za mało złota: szybka bitwa kosztuje %d zł,Not enough gold: quick battle costs %d gold
+%s: jednostki,%s: units
+%s: odbiorcy,%s: users
+Zapas: %d z %d (magazyn),Stock: %d of %d (storage)
+"Zapas: %d, bez limitu magazynu","Stock: %d, no storage limit"
+Produkcja: %+d na godzinę,Production: %+d per hour
+- gród: +%d,- fort: +%d
+- ruiny po ataku: -%d,- ruins after attack: -%d
+- badania: %+d%%,- research: %+d%%
+- władca %s: %+d%%,- ruler %s: %+d%%
+- utrzymanie armii: -%d,- army upkeep: -%d
+Brak żywności: z głodu odchodzą jednostki,No food: starving units desert
+Zapas skończy się za %s,Stock runs out in %s
+Potem z głodu odchodzą jednostki,Then starving units desert
+"Magazyn pełny: produkcja czeka, aż wydasz",Storage full: production waits until you spend
+Magazyn pełny za %s,Storage full in %s
+Więcej daje: %s (postaw albo ulepsz),More from: %s (build or upgrade)
+Pojemność: Dwór %d; więcej mieści Magazyn,Capacity: Manor %d; a Storehouse holds more
+"Pojemność: Dwór %d, Magazyn ×%d: +%d","Capacity: Manor %d, Storehouse ×%d: +%d"
+"W armii %d, w szkoleniu %d, limit %d","In army %d, training %d, limit %d"
+Limit pełny: nikogo więcej nie wyszkolisz,Limit reached: you cannot train more
+Limit to suma:,The limit adds up:
+- Dwór poz. %s: +%d,- Manor lvl %s: +%d
+- Kwatery: brak,- Quarters: none
+- Kwatery ×%d (poziomy razem %d): +%d,- Quarters ×%d (levels total %d): +%d
+Więcej miejsc: ulepsz Dwór (+%d za poziom),More room: upgrade the Manor (+%d per level)
+albo postaw i ulepszaj Kwatery (+%d za poziom),or build and upgrade Quarters (+%d per level)
+Więcej miejsc: ulepszaj Kwatery (+%d za poziom),More room: upgrade Quarters (+%d per level)
+Utrzymanie: %d z %d Ży/h produkcji,Upkeep: %d of %d Ży/h produced
+"Za mało żywności: nie wyszkolisz nikogo, armia","Too little food: you cannot train, the army"
+"je zapas, a gdy go zabraknie, odchodzi",eats the stock and deserts when it runs out
+Za mało żywności: nikogo więcej nie wyszkolisz,Too little food: you cannot train more
+Utrzymanie pełne: nikogo więcej nie wyszkolisz,Upkeep full: you cannot train more
+"Jednostka je %d Ży/h, konna %d, taran %d","A unit eats %d Ży/h, mounted %d, ram %d"
+Więcej: postaw i ulepszaj %s,More: build and upgrade %s
+nowy,new
+poz. %s→%s,lvl %s→%s
+oddz.,sqd
+Kolejka: %d/%d,Queue: %d/%d
+Armia: %d/%d,Army: %d/%d
++%d zł,+%d gold
+Anulować %s? Zwrot: %s,Cancel %s? Refund: %s
+czeka %s,waits %s
+Wojsko %d/%d Ży %d/%d (?),Army %d/%d Ży %d/%d (?)
+Siła %d,Power %d
+tylko epoka I,Age I only
+brak: %s,missing: %s
+budynku,building
+w armii %d,in army %d
+Brak:,Missing:
+"%s, utrzym. %d Ży/h","%s, upkeep %d Ży/h"
+W szkoleniu: %d,Training: %d
+w toku %s,running %s
+w kolejce %d,queued %d
+poziom %d/%d,level %d/%d
+inny perk władcy,other ruler perk
+brak budynku,no building
+dostępna,available
+", poziom %d",", level %d"
+Premia +%d%%,Bonus +%d%%
+"%s, następny poziom +%d%%","%s, next level +%d%%"
+Strefa +%d %s,Zone +%d %s
+"%s, następny poziom +%d","%s, next level +%d"
+Bez wymagań,No requirements
+Wymaga:,Needs:
+Darmowy wybór,Free choice
+za %s,in %s
+%d zł,%d gold
+"Doktryna: %s, zmiana %d zł","Doctrine: %s, change %d gold"
+"Doktryna: brak, pierwszy wybór darmowy","Doctrine: none, first choice free"
+"Trwa: %s %s, %s","Now: %s %s, %s"
+%s; kolejka %d/%d%s,%s; queue %d/%d%s
+(kluczowa),(key)
+Odblokowuje:,Unlocks:
+Powiązane:,Related:
+Odblokowuje: %s; powiązane: %s,Unlocks: %s; related: %s
+odbl.,unl.
+powiąz.,rel.
+Daje: %s; %s,Gives: %s; %s
+Daje:,Gives:
+Język,Language
+Dźwięk,Sound
+Ataki,Attacks
+Koniec budowy,Build done
+Raporty błędów,Error reports
+Język: %s,Language: %s
+Wersja %s,Version %s
+Armia,Army
+Żołnierze,Soldiers
+Utrzymanie,Upkeep
+żywność,food
+Siła armii,Army power
+Siła obrony,Defence power
+Morale załogi: %d/%d,Garrison morale: %d/%d
+Inżynieria: bez przewag klas.,Engineering: no class advantages.
+(drzewce),(polearms)
+Silny:,Strong:
+Słaby:,Weak:
+%d zł?,%d gold?
+Na pewno,Sure?
+1 kratka,1 tile
+2 kratki,2 tiles
+3 kratki,3 tiles
+Poziomo,Across
+Pionowo,Down
+Cel:,Goal:
+Brak wytwórców tej epoki,No crafts in this age
+Trofea sezonu,Season trophies
+Trofeum dostajesz po sezonie z minimum udziału. Kolor zależy od ligi. Postawisz je na zamku z tej zakładki.,You get a trophy after a season you took part in. Its colour shows your league. Place it on your castle from this tab.
+"Bez kosztu, staje od razu. Ozdoba: bez premii, nie jest celem ataku. Rozbiórka zwraca je do kolekcji.","Free, placed at once. Decoration: no bonus, not an attack target. Demolishing returns it to the collection."
+W kolekcji,Collected
+Na zamku,Placed
+"Umocnienie z ziemi, łączy się z ostrokołem","Earth fortification, joins the stockade"
+"Umocnienie z bali, łączy się z wałem","Log fortification, joins the rampart"
+Przejście w linii umocnień,A way through the fortifications
+Strzela do atakujących (strzały ze zbrojowni),Shoots attackers (arrows from the armoury)
+"Odporniejsza, najpierw bije wroga pod murem; od epoki IV z działem (O11)","Tougher, hits foes at the wall first; a cannon from Age IV (O11)"
+Sklep z ofertami w zakładkach; pinezka przypina ofertę,Shop with offers in tabs; the pin keeps an offer
+Stawiany tylko tuż przy rzece,Built only right by the river
+"Więcej żywności; przy rzece, od epoki II","More food; by the river, from Age II"
+Od epoki II; lina z lnu dla Taranu i Perriery,From Age II; flax rope for the Ram and Perrier
+Od epoki III; węgiel idzie do Kopalni rudy,From Age III; charcoal goes to the Ore mine
+Od epoki III; żelazo dla ciężkich jednostek,From Age III; iron for heavy units
+"Od epoki III; broń z żelaza, bez żelaza stoi","From Age III; iron weapons, idle without iron"
+Od epoki III; pancerze z żelaza i skóry,From Age III; armour from iron and leather
+"Od epoki III; kusze z drewna, żelaza i cięciwy","From Age III; crossbows from wood, iron and string"
+Od epoki IV; hakownice z żelaza i drewna,From Age IV; hook guns from iron and wood
+"Od epoki IV; proch z węgla i kamienia, wybucha","From Age IV; powder from charcoal and stone, explodes"
+"Większy limit drewna, kamienia i żywności","Higher limit for wood, stone and food"
+Rów: wróg idzie w nim 2× wolniej,Ditch: foes cross it 2× slower
+"Taran nie przejedzie, piechota 4× wolniej","Rams cannot cross, infantry 4× slower"
+Rani konnicę wroga i spowalnia ją 2×; do II.5,Wounds enemy cavalry and slows it 2×; up to II.5
+Na wale: 2 łuczników z premią zasięgu,On the rampart: 2 archers with a range bonus
+"Stołp przy nim strzela dalej, strzelcy +1","A tower next to it shoots further, shooters +1"
+Woda do gaszenia pożarów (zadanie obrony),Water to put out fires (defence task)
+Bada Specjalne (wykrywanie zwiadu wkrótce),Researches Special (scout detection soon)
+Morale załogi +1 za poziom; od II Kaplica (U3),Garrison morale +1 per level; Chapel from II (U3)
+Tropiciele: zwiad z ekranu Wyprawy,Trackers: scouting from the Raid screen
+Jeden na zamek; machiny wymagają swoich technologii,One per castle; engines need their own research
+Jeden na zamek; złoto co dobę do skrzyni przy portrecie,One per castle; daily gold to the chest by the portrait
+Cel ataku. Po nagrodzie za sezon ma Kwaterę weteranów na karcie,Attack target. After a season reward its card has Veterans' quarters
+"Oblężenie: 5 fal samouczka, potem fale bez końca z nagrodą","Siege: 5 tutorial waves, then endless waves with rewards"
+"Nagroda za sezon PvP, kolor ligi; ozdoba bez premii","PvP season reward in league colour; decoration, no bonus"
+Dalej,Next
+Reklama,Ad
+Nic się nie buduje,Nothing is being built
+Nikt się nie szkoli,Nobody is training
+Koszt:,Cost:
+Nowy,New
+Koszt,Cost
+Prod.,Prod.
+wytwórcy,crafts
+Brak wytwórców. Postaw Chatę rębacza lub Drzewcarza (Buduj).,No crafts. Build a Woodcutter's hut or a Shaftmaker (Build).
+Zapas,Stock
+zapas,stock
+Pusto. Wyprodukuj broń i zbroję u wytwórców (Buduj).,Empty. Make weapons and armour in crafts (Build).
+Brak strzał: wieże i łucznicy 2× wolniej,No arrows: towers and archers 2× slower
+Brak bełtów: kusznicy 2× wolniej,No bolts: crossbowmen 2× slower
+Brak strzał i bełtów: ostrzał 2× wolniej,No arrows or bolts: shooting 2× slower
+Brak jednostek do szkolenia. Zbadaj technologię lub postaw budynek.,No units to train. Research a technology or build a building.
+Brak technologii tej epoki,No research in this age
+Zacząć od nowa? Obecny zapis zniknie.,Start over? Your current save will be lost.
+"Złoto, wojsko i postęp przepadną","Gold, army and progress will be lost"
+Zaczynam od nowa...,Starting over...
+Bez sieci nie zaczniesz od nowa,You need a connection to start over
+"Trwa zapis zamku, spróbuj za chwilę","Saving the castle, try again shortly"
+"Trwa atak, spróbuj za chwilę","Attack in progress, try again shortly"
+Od nowa najwyżej raz na 10 minut,Start over at most once per 10 minutes
+Zaktualizuj grę w sklepie,Update the game in the store
+"Serwer odmówił, spróbuj później","Server refused, try later"
+Samouczek: wł.,Tutorial: on
+Samouczek: wył.,Tutorial: off
+"Tak, wyłącz","Yes, turn off"
+Dźwięk: wł.,Sound: on
+Dźwięk: wył.,Sound: off
+Zgody na reklamy,Ad consent
+Reklamy działają w grze na Androidzie,Ads work in the Android game
+Zacznij od nowa,Start over
+"Tak, od nowa","Yes, start over"
+Nie,No
+Wyślij,Send
+Zaloguj Google,Google sign-in
+Zmień konto,Switch account
+Konto gościa: zamek tylko na tym telefonie,Guest account: castle on this phone only
+Zamek zapisany na koncie Google,Castle saved to your Google account
+Logowanie Google działa w grze na Androidzie,Google sign-in works in the Android game
+Logowanie...,Signing in...
+Na koncie Google jest inny zamek. Wczytać?,Your Google account has another castle. Load it?
+Zamek z tego telefonu przepadnie,The castle on this phone will be lost
+"Tak, wczytaj","Yes, load"
+Raporty błędów: wł.,Error reports: on
+Raporty błędów: wył.,Error reports: off
+Błędy gry bez danych osobowych,"Game errors, no personal data"
+Rodzaj: %s,Type: %s
+"Dotknij, by opisać błąd",Tap to describe the bug
+Nie wpisuj danych osobowych,Do not enter personal data
+Wysyłanie...,Sending...
+Ataki: wł.,Attacks: on
+Ataki: wył.,Attacks: off
+Koniec budowy: wł.,Build done: on
+Koniec budowy: wył.,Build done: off
+Powiadomienia działają w grze na Androidzie,Notifications work in the Android game
+Łączenie z serwerem...,Connecting to server...
+Połączono z serwerem,Connected to server
+"Brak sieci, gra offline","No connection, playing offline"
+Też: łup z Wypraw i nagrody za fale Oblężenia,Also: Raid loot and Siege wave rewards
+"Dotknij, aby zamknąć",Tap to close
+Statystyki zamku: stan na teraz,Castle statistics: as of now
+"Zbrojownia pusta, żaden wytwórca nie pracuje","Armoury empty, no craft is working"
+pełny,full
++%d/24 h,+%d/24 h
+brak:,missing:
++%d po kolejce,+%d after queue
++%d w szkoleniu,+%d training
+"Piechota z toporem. Rąbie wrota i ostrokoły (×1,5 przeciw drewnu).",Infantry with an axe. Hacks gates and stockades (×1.5 against wood).
+"Rzuca oszczepami z 3 kratek, zanim wróg podejdzie.",Throws javelins from 3 tiles before the foe closes in.
+Strzela z łuku z 6 kratek. Słaby wręcz.,Shoots a bow from 6 tiles. Weak in melee.
+Ściana tarcz: −40% obrażeń od strzał dla siebie i sąsiadów.,Shield wall: −40% arrow damage for itself and neighbours.
+Podpala drewniane budynki; płoną 10 s.,Sets wooden buildings alight; they burn 10 s.
+"Tropiciel. Nie walczy, chodzi na zwiad ze Stanicy zwiadu.","Tracker. Does not fight, scouts from the Scouts' outpost."
+Szybki jeździec. Omija wolną piechotę i dopada strzelców.,Fast rider. Slips past slow infantry and catches shooters.
+"Włócznia z 2 kratek, ×2 obrażeń przeciw konnicy.","Spear from 2 tiles, ×2 damage against cavalry."
+"Ciężka piechota w przeszywanicy: −25% obrażeń wręcz, trzyma wyłom.","Heavy infantry in a gambeson: −25% melee damage, holds the breach."
+Strzela dalej i mocniej niż Łucznik (7 kratek).,Shoots further and harder than the Archer (7 tiles).
+Ciężka jazda. Pierwsze uderzenie to szarża ×2.,Heavy cavalry. The first blow is a ×2 charge.
+"Bije tylko bramy, ale bardzo mocno. Bardzo wolny.","Hits only gates, but very hard. Very slow."
+Kopie wyłomy i przygotowuje podkopy. Słaby w walce.,Digs breaches and prepares saps. Weak in combat.
+"Pospolite ruszenie: tanie, bez towarów i badań, tylko w epoce I.","Levy: cheap, no goods or research, Age I only."
+Konny zwiad z większym zasięgiem niż Tropiciel. W walce słaby.,Mounted scout with more range than the Tracker. Weak in combat.
+"Wóz na łup: unosi 50 surowców (piechota 5). Nie walczy, jedzie trasą z planu.","Loot wagon: carries 50 resources (infantry 5). Does not fight, follows the planned route."
+Stawia pawęż: −40% obrażeń od strzał dla siebie i sąsiadów. Następca Tarczownika.,Sets a pavise: −40% arrow damage for itself and neighbours. Succeeds the Shieldbearer.
+"Halabarda z 2 kratek, ×2 obrażeń przeciw konnicy. Następca Drużynnika.","Halberd from 2 tiles, ×2 damage against cavalry. Succeeds the Retainer."
+"Kusza z 7 kratek: bełt przebija pancerz ciężkich, ale przeładowanie trwa 2 s. Kryj go Pawężnikiem.","Crossbow from 7 tiles: bolts pierce heavy armour, but reloading takes 2 s. Cover him with a Pavisier."
+"Szybki szermierz z mieczem i puklerzem. Dopada strzelców (×1,5 wręcz).",Quick swordsman with sword and buckler. Catches shooters (×1.5 melee).
+Stawia kładkę na fosie w 10 s. W obronie sam naprawia ostrokoły i wrota.,Bridges a moat in 10 s. In defence he repairs stockades and gates.
+Przy nim wspinanie po drabinie trwa 2 s zamiast 3 s.,"Near him, climbing a ladder takes 2 s instead of 3 s."
+"Nie walczy. Taran, Kopacz i Cieśla obok niego: −60% obrażeń od strzał i smoły.","Does not fight. Ram, Digger and Carpenter beside it: −60% damage from arrows and pitch."
+"Ciężki bełt z 2-8 kratek co 2 s. Bije jednostki, przebija ścianę tarcz.","Heavy bolt from 2-8 tiles every 2 s. Hits units, pierces a shield wall."
+"Machina naciągowa z 3-8 kratek: najpierw ostrokoły i drewno, obszar 3×3 (jednostki 50%), co 3 s.","Torsion engine, 3-8 tiles: stockades and wood first, 3×3 area (units 50%), every 3 s."
+"Bije budynki wewnątrz murów z 3-9 kratek, obszar 3×3 (jednostki 50%), co 4 s.","Hits buildings inside the walls from 3-9 tiles, 3×3 area (units 50%), every 4 s."
+"Kamień 80 z 4-12 kratek co 6 s. Bije tylko mury, ostrokoły i wrota.","Stone 80 from 4-12 tiles every 6 s. Hits only walls, stockades and gates."
+Nie walczy. Jedzie pod mur i przyjmuje ostrzał (wejście na mur wkrótce).,Does not fight. Rolls to the wall and draws fire (wall boarding soon).
+Bije wręcz jak lekka piechota (podkop wkrótce). Kot osłania go przed strzałami.,Fights in melee like light infantry (sapping soon). A Mantlet shields him from arrows.
+"Pika z 2 kratek, ×2 przeciw konnicy. Łamie szarżę. Następca Halabardnika.","Pike from 2 tiles, ×2 against cavalry. Breaks charges. Succeeds the Halberdier."
+"Hakownica z 5 kratek, mocny strzał, ale wolne przeładowanie. Następca Kusznika.","Hook gun from 5 tiles, strong shot but slow reload. Succeeds the Crossbowman."
+"Tani najemnik z toporem: po drabinie o 30% szybciej, ×1,5 przeciw drewnu. Następca Topornika.","Cheap mercenary with an axe: 30% faster up ladders, ×1.5 against wood. Succeeds the Axeman."
+"Rzuca garnki z prochem i smołą: obszar 3×3, ×2 przeciw drewnu, podpala drewno.","Throws pots of powder and pitch: 3×3 area, ×2 against wood, sets wood alight."
+Lekkie działo polowe: kula z 2-9 kratek co 3 s w jednostki i budynki.,Light field gun: shot from 2-9 tiles every 3 s at units and buildings.
+"Daleki ostrzał z 4-13 kratek co 5 s: najpierw budynki, potem jednostki.","Long-range fire from 4-13 tiles every 5 s: buildings first, then units."
+"Kula 120 z 3-10 kratek co 7 s. Bije tylko mury, ostrokoły i wrota.","Shot 120 from 3-10 tiles every 7 s. Hits only walls, stockades and gates."
+Ruchoma osłona: 4 najbliższych strzelców obok dostaje −50% od strzał i kul. Strzela z 4 kratek.,Mobile cover: the 4 nearest shooters take −50% from arrows and shot. Shoots from 4 tiles.
+Ciężka jazda w zbroi płytowej. Pierwsze uderzenie to szarża ×2. Następca Kopijnika.,Heavy cavalry in plate armour. The first blow is a ×2 charge. Succeeds the Lancer.
+Konny oszczepnik: rzuca w biegu i odskakuje przed zwarciem. Nie bije budynków.,Mounted javelineer: throws on the move and pulls back before melee. Does not hit buildings.
+konnica ataku +20% szybkości i obrażeń,attacking cavalry +20% speed and damage
+"wytrzymałość murów, baszt i strażnic +15%","walls, towers and watch posts +15% durability"
+"łup PvP +15%, złoto z botów i fal +10%","PvP loot +15%, gold from bots and waves +10%"
+Wyłączyć samouczek?,Turn off the tutorial?
+wojownicy z toporem i drabi +15% obrażeń przeciw drewnu,axe warriors and landsknechts +15% damage against wood
+łucznicy +20% zasięgu,archers +20% range
+"jednostka Żagwiarz, manewr Podpalenie","unit Firebrand, manoeuvre Arson"
+manewr Oskrzydlenie,manoeuvre Flanking
+"jednostka Jeździec, konnica +25% szybkości, warunek przejścia I → II","unit Rider, cavalry +25% speed, needed for I → II"
+"jednostka Tarczownik, manewr Osłona (od epoki II)","unit Shieldbearer, manoeuvre Cover (from Age II)"
+budynek Skórnik,building Leatherworker
+budynek Drzewcarz,building Shaftmaker
+budynek Cięciwiarz,building Stringmaker
+budynek Łukmistrz,building Bowyer
+"budynek Grotnik, zapas strzał dla wież","building Fletcher, arrow stock for towers"
+"budynek Rymarz (siodła, uprząż)","building Saddler (saddles, harness)"
+budynek Plac łuczniczy (rekrutacja strzelców),building Archery ground (recruits shooters)
+budynek Dwór drużyny (rekrutacja ciężkich),building Retinue hall (recruits heavies)
+jednostka Balista,unit Ballista
+"manewr Szturm z drabinami, jednostka Drabiniarz","manoeuvre Escalade, unit Ladderman"
+"jednostka Taran, manewr Taranowanie bramy, jednostka Kot","unit Ram, manoeuvre Ram the gate, unit Mantlet"
+jednostka Kopijnik,unit Lancer
+jednostka Drużynnik,unit Retainer
+jednostka Strzelec z łukiem refleksyjnym (następca Łucznika),unit Recurve archer (succeeds the Archer)
+jednostka Perriera,unit Perrier
+manewr konnicy Na machiny,cavalry manoeuvre Engine hunt
+budynek Kuźnia: miecze i halabardy z żelaza,building Forge: iron swords and halberds
+budynek Płatnerz: kolczugi i zbroje płytowe z żelaza,building Armourer: iron mail and plate armour
+jednostka Puklerznik,unit Buckler man
+jednostka Rycerz (następca Kopijnika),unit Knight (succeeds the Lancer)
+"budynek Warsztat samostrzałów, jednostka Pawężnik (następca Tarczownika), jednostka Kusznik","building Crossbow workshop, unit Pavisier (succeeds the Shieldbearer), unit Crossbowman"
+jednostka Halabardnik (następca Drużynnika),unit Halberdier (succeeds the Retainer)
+manewr Fałszywy atak,manoeuvre Feint
+"jednostki Mangonela i Trebusz, manewr Wybicie wyłomu","units Mangonel and Trebuchet, manoeuvre Breach"
+"warunek przejścia III → IV, broń palna w epoce IV","needed for III → IV, firearms in Age IV"
+"jednostka Wieża oblężnicza, manewr Wieża oblężnicza","unit Siege tower, manoeuvre Siege tower"
+"jednostka Górnik, manewr Podkop","unit Miner, manoeuvre Sapping"
+jednostka Pikinier (następca Halabardnika),unit Pikeman (succeeds the Halberdier)
+jednostka Drab (następca Topornika),unit Landsknecht (succeeds the Axeman)
+jednostka Strzelec konny (efekt wkrótce),unit Mounted archer (effect soon)
+jednostka Ogniomistrz: garnki z prochem i smołą,unit Master gunner: pots of powder and pitch
+"budynek Puszkarz, jednostka Hakownik (następca Kusznika)","building Gunsmith, unit Hook gunner (succeeds the Crossbowman)"
+jednostki Taraśnica i Bombarda,units Field gun and Bombard
+"jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi","unit Culverin, guns +30% damage against stone"
+jednostka Wóz wojenny: ruchoma osłona dla 4 strzelców,unit War wagon: mobile cover for 4 shooters
+"perk władcy: +10% obrażeń w ataku, wyklucza inne perki","ruler perk: +10% attack damage, excludes other perks"
+perk władcy: Zdobywca i +15% łupu z PvP,ruler perk: Conqueror and +15% PvP loot
+perk władcy: Łupieżca i machiny +15% HP w ataku,ruler perk: Plunderer and engines +15% HP in attack
+perk władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana perka za 500 zł,ruler perk: +10% attack damage and squad healing; perk swap for 500 gold
+"budynek Gródek stożkowaty, warunek przejścia I → II","building Motte mound, needed for I → II"
+"ostrokół +20% wytrzymałości, budynek Kasztelania","stockade +20% durability, building Castellany"
+suchy rów rani wrogów,dry ditch wounds foes
+strefa obrony +1 kratka na poziom,defence zone +1 tile per level
+"perk władcy: budynki +10% wytrzymałości, wyklucza inne perki","ruler perk: buildings +10% durability, excludes other perks"
+perk władcy: budynki +15% wytrzymałości,ruler perk: buildings +15% durability
+perk władcy: budynki +20% wytrzymałości,ruler perk: buildings +20% durability
+perk władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana perka za 500 zł,ruler perk: buildings +15% durability and +15 garrison morale; perk swap for 500 gold
+budynek Zasieki: rani i spowalnia konnicę,building Abatis: wounds and slows cavalry
+drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał,wooden galleries: posted defenders -10% arrow damage
+zadanie konnicy Na machiny,cavalry task Engine hunt
+obrońcy na stanowisku -25% obrażeń od strzał,posted defenders -25% arrow damage
+"Brama z broną: po wyłamaniu opada brona (+50% HP), raz","Portcullis gate: when broken the portcullis drops (+50% HP), once"
+"budynek Basteja: odporniejsza, najpierw bije wroga pod murem","building Round bastion: tougher, hits foes at the wall first"
+smoła i kamienie pod murem (efekt wkrótce),pitch and stones at the wall (effect soon)
+"budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław","building Flooded moat: rams cannot cross, infantry swims"
+zadanie obrony Rezerwa,defence task Reserve
+zadanie obrony Odwrót do donżonu,defence task Fall back to keep
+"Baszta artyleryjska (od poz. 16): działo, gdy stoi Prochownia",Artillery tower (from lvl 16): a cannon when a Powder house stands
+budynek Barbakan (wkrótce),building Barbican (soon)
+Mur obniżony (od poz. 16): -40% obrażeń od kul (efekt wkrótce),Low wall (from lvl 16): -40% damage from shot (effect soon)
+"+20% drewna, warunek przejścia I → II","+20% wood, needed for I → II"
++15% żywności,+15% food
+budynek Chata łowczego,building Huntsman's lodge
+budynek Garbarnia,building Tannery
+budynek Pole lnu,building Flax field
+budynek Rybak przy rzece,building Fisherman by the river
+budynek Smolarnia,building Tar kiln
+budynek Kamieniołom,building Quarry
+budynek Poborca podatkowy: złoto co dobę do skrzyni,building Tax collector: daily gold to the chest
+budynek Młyn: +4–20% żywności (#388),building Mill: +4–20% food
+warunek przejścia II → III,needed for II → III
+budynek Powroźnik: lina z lnu dla Taranu i Perriery,building Ropemaker: flax rope for the Ram and Perrier
+budynek Mielerz: węgiel drzewny z drewna (#462),building Charcoal clamp: charcoal from wood
+budynek Kopalnia rudy: żelazo z kamienia i węgla (#462),building Ore mine: iron from stone and charcoal
+budynek Prochownia: proch z węgla drzewnego i kamienia,building Powder house: powder from charcoal and stone
++25% kamienia,+25% stone
+"perk władcy: +10% produkcji, wyklucza inne perki","ruler perk: +10% production, excludes other perks"
+perk władcy: Gospodarny i budowa -10% czasu,ruler perk: Thrifty and -10% build time
+perk władcy: Budowniczy i +10% złota z botów i fal PvE,ruler perk: Builder and +10% gold from bots and PvE waves
+"+5 morale załogi, budynek Kapliczka","+5 garrison morale, building Shrine"
+10% rannych wraca do służby po bitwie,10% of the wounded return after battle
+"+10 morale załogi, Kapliczka staje się Kaplicą","+10 garrison morale, the Shrine becomes a Chapel"
+"budynek Zielarnia, jednostka Cyrulik (efekt wkrótce)","building Herb garden, unit Barber-surgeon (effect soon)"
+"perk władcy: +10 morale załogi, wyklucza inne perki","ruler perk: +10 garrison morale, excludes other perks"
+perk władcy: +15 morale załogi,ruler perk: +15 garrison morale
+perk władcy: +20 morale załogi,ruler perk: +20 garrison morale
+"budynek Stanica zwiadu, jednostka Tropiciel, zwiad odsłania 20% zamku przeciwnika","building Scouts' outpost, unit Tracker, scouting reveals 20% of the enemy castle"
+budynek Wieża ogniowa,building Beacon tower
+"Stanica zwiadu staje się Domem zwiadowców, jednostka Zwiadowca, zwiad +10% zasięgu i szansy","Scouts' outpost becomes Scouts' house, unit Scout, scouting +10% range and chance"
+"doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka","castle doctrine to pick: Knightly, Walls or Mercantile"
+pozwala zamienić perk władcy na silniejszy: A63 albo O29,lets you swap the ruler perk for a stronger one: A63 or O29
+1 darmowy sabotaż na dzień bez reklamy (efekt wkrótce),1 free sabotage a day without an ad (effect soon)

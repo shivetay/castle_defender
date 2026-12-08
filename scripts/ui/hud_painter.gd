@@ -59,8 +59,8 @@ static func _resources(hud: Hud) -> void:
 static func _goal(hud: Hud) -> void:
 	var r := Hud.goal_rect(hud.content_left, hud.content_right, Hud.uses_icons(hud.building, hud.battle))
 	PixelUi.dim(hud, r, PixelUi.DIM)
-	PixelFont.draw_text(hud, r.position + Vector2(2, 1), Hud.GOAL_PREFIX, Palette.THATCH[2], true)
-	var prefix_w := PixelFont.text_width(Hud.GOAL_PREFIX)
+	PixelFont.draw_text(hud, r.position + Vector2(2, 1), Lang.t(Hud.GOAL_PREFIX), Palette.THATCH[2], true)
+	var prefix_w := PixelFont.text_width(Lang.t(Hud.GOAL_PREFIX))
 	PixelFont.draw_text(hud, r.position + Vector2(3 + prefix_w + 2, 1),
 			ResearchPanel.fit_text(hud.goal_text, int(r.size.x) - prefix_w - 8), Palette.INK, true)
 
@@ -111,7 +111,7 @@ static func _preview(hud: Hud, view: Vector2, pressed: int) -> void:
 	for t in Hud.PREVIEW_TARGETS:
 		var r := Hud.preview_rect(t, view, hud.content_left, hud.content_right, hud.preview_frame)
 		if t == Hud.Target.CONFIRM or t == Hud.Target.DISCARD:
-			PixelUi.framed_button(hud, r, Hud.CONFIRM_LABEL if t == Hud.Target.CONFIRM else Hud.DISCARD_LABEL, hud.age,
+			PixelUi.framed_button(hud, r, Lang.t(Hud.CONFIRM_LABEL) if t == Hud.Target.CONFIRM else Lang.t(Hud.DISCARD_LABEL), hud.age,
 					pressed == t, false)
 		else:
 			PixelUi.framed_arrow_button(hud, r, Hud.arrow_dir(t), hud.age, pressed == t)
@@ -169,17 +169,17 @@ static func _card_icon(hud: Hud, r: Rect2, button: int, active: bool) -> void:
 		Hud.CardButton.CLOSE:
 			PixelUi.close_icon_button(hud, r, Hud.card_label(button), hud.age, active)
 		Hud.CardButton.STATS:
-			PixelUi.action_button(hud, r, PixelIcons.ACTION_STATS, Hud.STATS_LABEL, hud.age, active, false)
+			PixelUi.action_button(hud, r, PixelIcons.ACTION_STATS, Lang.t(Hud.STATS_LABEL), hud.age, active, false)
 		Hud.CardButton.GENERALS:
-			PixelUi.action_button(hud, r, PixelIcons.ACTION_GENERALS, Hud.GENERALS_LABEL, hud.age, active, false)
+			PixelUi.action_button(hud, r, PixelIcons.ACTION_GENERALS, Lang.t(Hud.GENERALS_LABEL), hud.age, active, false)
 		Hud.CardButton.UPGRADE:
 			PixelUi.action_button(hud, r, PixelIcons.ACTION_UPGRADE, Hud.card_label(button), hud.age, active,
 					not hud.card_can_upgrade)
 		Hud.CardButton.DEMOLISH:
 			var icon := PixelIcons.ACTION_BACK if hud.card_cancel else PixelIcons.ACTION_DEMOLISH
-			var label := Hud.CANCEL_LABEL if hud.card_cancel else Hud.card_label(button)
+			var label := Lang.t(Hud.CANCEL_LABEL) if hud.card_cancel else Hud.card_label(button)
 			if hud.demolish_confirm:
-				label = Hud.DEMOLISH_CONFIRM_LABEL
+				label = Lang.t(Hud.DEMOLISH_CONFIRM_LABEL)
 			PixelUi.action_button(hud, r, icon, label, hud.age, active, not hud.card_middle_enabled)
 			if hud.demolish_confirm:
 				CastleView.draw_frame(hud, Rect2i(r), Palette.ACCENT)
@@ -189,8 +189,8 @@ static func _card_icon(hud: Hud, r: Rect2, button: int, active: bool) -> void:
 static func _output(hud: Hud, at: Vector2, rows: Array) -> void:
 	if rows.is_empty():
 		return
-	PixelFont.draw_text(hud, at, Hud.OUTPUT_LABEL, Palette.THATCH[2])
-	var indent := PixelFont.text_width(Hud.OUTPUT_LABEL) + Hud.OUTPUT_GAP
+	PixelFont.draw_text(hud, at, Lang.t(Hud.OUTPUT_LABEL), Palette.THATCH[2])
+	var indent := PixelFont.text_width(Lang.t(Hud.OUTPUT_LABEL)) + Hud.OUTPUT_GAP
 	for r in rows.size():
 		var x := at.x + indent
 		var y := at.y + r * PixelFont.LINE
