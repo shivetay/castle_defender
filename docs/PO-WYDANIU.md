@@ -270,6 +270,21 @@ group by 1, 2 order by 1, 2;
 - `mismatch_24h` > 0 → telefon i serwer liczą bitwę inaczej. W trybie `shadow` gracze nic nie tracą,
   ale to sygnał do zgłoszenia issue (z `attack_id`, bez danych graczy).
 
+Podejrzane konta (#432, ADR 0122): w panelu admina zakładka „Podejrzane konta” (okno 7 albo 30 dni), a w SQL Editorze:
+
+```sql
+select * from private.suspicious_players order by mismatch_pvp + mismatch_bot desc;  -- 7 dni
+select * from private.suspicious_players_in(30);                                      -- 30 dni
+select * from private.verification_by_version_in(7) order by sim_version desc;
+```
+
+- Na liście jest atakujący z co najmniej 3 `mismatch` albo 20 % `mismatch` przy co najmniej 5 zweryfikowanych
+  atakach. Obrońca i porzucony atak rozstrzygnięty przez serwer się nie liczą.
+- Najpierw spójrz na wyniki według `sim_version`. Gdy `mismatch` jednej wersji ma wielu graczy, to błąd wydania
+  (issue z `attack_id`), a nie oszuści.
+- Lista nie karze automatycznie. Atak z `recent_mismatch_ids` porównasz przez `claimed_result` i `verified_result`
+  w `public.attacks`. Decyzja o koncie jest ręczna.
+
 Na koniec zamknij issues, które to wydanie domknęło.
 
 ---
