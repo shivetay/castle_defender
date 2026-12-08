@@ -1,5 +1,7 @@
 # Manewry i zadania
 
+Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i-marka-dunholm|ADR 0117]] (#400).
+
 Bitwą nikt nie steruje. Plan ataku i obrona składają się z zapisanych zadań, które oddziały wykonują same.
 
 Kto idzie do ataku, wybiera gracz przed planem na ekranie Skład wyprawy, w limitach oddziałów epoki, miejsc i utrzymania; wybór zostaje w zapisie ([[ADR/0063-gracz-wybiera-sklad-wyprawy|ADR 0063]]). Skład ma najwyżej 2 fale po limit epoki oddziałów; 2. fala to rezerwa, która wchodzi z punktu startu (po 6 s), gdy oddział z pola zginie albo się wycofa, i dziedziczy rozkaz pierwszego oddziału 1. fali tego samego rodzaju (albo klasy, albo domyślny) ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]).
@@ -17,9 +19,9 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Oskrzydlenie | obchodzi zamek bokiem i uderza w wybrany odcinek z flanki | I |
 | Szturm z drabinami | wchodzi na mur w wybranym miejscu, omija bramę (piechota i Drabiniarz, który idzie ze wspinającymi się, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]) | II |
 | Taranowanie bramy | taran pod osłoną piechoty idzie na bramę | II |
-| Osłona | idzie przy wskazanym oddziale tempem wolniejszego; wieże i strzelcy celujący do 2 kratek od osłony biją osłonę (piechota z A21, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]; Kot i Taran z samym A6, bez A21, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]; Wóz bojowy z samym A25, nie przejmuje strzałów, tylko osłania 4 strzelców obok, [[ADR/0080-woz-bojowy\|ADR 0080]]) | II |
+| Osłona | idzie przy wskazanym oddziale tempem wolniejszego; wieże i strzelcy celujący do 2 kratek od osłony biją osłonę (piechota z A21, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]; Kot i Taran z samym A6, bez A21, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]; Wóz wojenny z samym A25, nie przejmuje strzałów, tylko osłania 4 strzelców obok, [[ADR/0080-woz-bojowy\|ADR 0080]]) | II |
 | Fałszywy atak | 15 s walki przy wskazanym odcinku ściąga Rezerwę, potem powrót na start, który liczy się jako wykonanie zadania (A11, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
-| Wieża oblężnicza | piechota lekka i ciężka wskazuje oddział z Wieżą (`escort`); do 6 piechurów jedzie w środku nietrafialnych, reszta obok jak Osłona; Wieża przy murze wysadza 1 piechura na sekundę za mur, a padnięta po drodze wysadza ich do Szturmu z drabinami; fosa wodna ją zatrzymuje (A10, TYMCZASOWE, #458, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | III |
+| Wieża oblężnicza | piechota lekka i ciężka wskazuje oddział z Wieżą (`escort`); do 6 piechurów jedzie w środku nietrafialnych, reszta obok jak Osłona; Wieża przy murze wysadza 1 piechura na sekundę za mur, a padnięta po drodze wysadza ich do Szturmu z drabinami; fosa zalewowa ją zatrzymuje (A10, TYMCZASOWE, #458, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | III |
 | Wybicie wyłomu | Perriera, Mangonela i Trebusz (od #626 też Kolubryna i Bombarda, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]) podchodzą na pełny zasięg od wskazanego odcinka wału, palisady, Pomostu albo bramy i biją tylko go; upadek odcinka to wykonane zadanie, potem zwykły wybór celów (A9, #459, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | III |
 | Podkop | Górnik kopie pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po 60 górniko-sekundach odcinek wali się w wyłom; od V szybsi saperzy (A30, TYMCZASOWE, #460, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | III |
 | Na machiny | konnica bije najbliższy oddział machin obrońcy (bez Wieży oblężniczej), a bez nich najbliższego obrońcę, do którego dojedzie; budynków nie burzy, bez celu walczy jak Szturm frontalny (A64, #692, [[ADR/0087-konnica-na-machiny\|ADR 0087]]) | II |
@@ -27,7 +29,7 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 
 ## Zadania obrony
 
-Zadania obrony dostają tylko oddziały, które bronią zamku. Zwiad, Wóz, Kopacz, Podpalacz, Taran, Kot, artyleria i Wieża oblężnicza nie są na ekranie Obrona i nie stają do bitwy obronnej ([[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]]).
+Zadania obrony dostają tylko oddziały, które bronią zamku. Zwiad, Wóz, Kopacz, Żagwiarz, Taran, Kot, artyleria i Wieża oblężnicza nie są na ekranie Obrona i nie stają do bitwy obronnej ([[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]]).
 
 | Zadanie | Co robi załoga | Od epoki |
 | --- | --- | --- |

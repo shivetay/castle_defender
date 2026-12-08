@@ -1,8 +1,10 @@
 # Klasy jednostek i łańcuchy produkcji
 
+Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i-marka-dunholm|ADR 0117]] (#400).
+
 Każda epoka ma jednostki w 5 klasach bojowych: **lekka**, **ciężka**, **strzelecka**, **szybka** (konnica) i **specjalna**. Inżynieria i artyleria zostają osobnymi typami ([[Jednostki]]). Jednostki z wcześniejszych epok zostają dostępne, ale każda epoka dokłada co najmniej jedną własną jednostkę w każdej klasie.
 
-Rekrutacja wymaga dwóch rzeczy: **budynku rekrutacji swojej klasy** (Koszary, Dom drużyny, Strzelnica, Stajnia albo budynek jednostki specjalnej) i **towarów** z budynków produkcyjnych. Bez towaru jednostki nie da się wyszkolić.
+Rekrutacja wymaga dwóch rzeczy: **budynku rekrutacji swojej klasy** (Kwatery, Dwór drużyny, Plac łuczniczy, Masztalnia albo budynek jednostki specjalnej) i **towarów** z budynków produkcyjnych. Bez towaru jednostki nie da się wyszkolić.
 
 ## Metal w epokach
 
@@ -20,9 +22,9 @@ Epoki I–II opierają się na drewnie, skórze, kości i kamieniu. Od epoki III
 | Klasa | Rola w bitwie | Silna przeciw | Słaba przeciw | Typowy towar (I–II → III+) |
 | --- | --- | --- | --- | --- |
 | Lekka | tania, szybka piechota, zajmuje mury i zasypuje luki | strzelcom w zwarciu | ciężkiej, konnicy | broń od Drzewcarza → broń z Kuźni |
-| Ciężka | trzyma linię, osłania innych, szturm na bramę | lekkiej, konnicy (drzewcowe) | strzelcom z bronią palną, artylerii | zbroje skórzane i tarcze (Wytwórca zbroi skórzanych) → od III żelazne pancerze (Płatnerz) |
+| Ciężka | trzyma linię, osłania innych, szturm na bramę | lekkiej, konnicy (drzewcowe) | strzelcom z bronią palną, artylerii | zbroje skórzane i tarcze (Skórnik) → od III żelazne pancerze (Płatnerz) |
 | Strzelecka | ostrzał z dystansu, obrona murów | lekkiej, ciężkiej bez tarcz | szybkiej | łuki i strzały z kościanymi grotami → kusze, broń palna, proch |
-| Szybka | szarża, flanki, pościg za strzelcami i artylerią | strzelcom, artylerii | ciężkiej z drzewcami | koń (Stajnia) + siodło (Rymarz) → + żelazna zbroja |
+| Szybka | szarża, flanki, pościg za strzelcami i artylerią | strzelcom, artylerii | ciężkiej z drzewcami | koń (Masztalnia) + siodło (Rymarz) → + żelazna zbroja |
 | Specjalna | zwiad, ogień, leczenie, morale, precyzyjne cele | zależnie od jednostki | zależnie od jednostki | własny surowiec, patrz niżej |
 
 ## Jednostki według epok i klas
@@ -31,9 +33,9 @@ Pogrubione = nowa jednostka. Statystyki nowych jednostek są w [[Jednostki]].
 
 | Epoka | Lekka | Ciężka | Strzelecka | Szybka | Specjalna |
 | --- | --- | --- | --- | --- | --- |
-| I. Gród | Wojownik z toporem, Oszczepnik | Tarczownik | Łucznik, Procarz | Jeździec (przeniesiony z II) | Podpalacz, Tropiciel |
-| II. Drewniano-ziemny | Włócznik | **Drużynnik w przeszywanicy** | **Strzelec z łukiem refleksyjnym** | Kopijnik | Zwiadowca |
-| III. Kamienny | **Puklerznik** | Pawężnik, Halabardnik | Kusznik | **Rycerz konny** | **Cyrulik** |
+| I. Gród | Topornik, Oszczepnik | Tarczownik | Łucznik, Procarz | Jeździec (przeniesiony z II) | Żagwiarz, Tropiciel |
+| II. Drewniano-ziemny | Włócznik | **Drużynnik** | **Strzelec z łukiem refleksyjnym** | Kopijnik | Zwiadowca |
+| III. Kamienny | **Puklerznik** | Pawężnik, Halabardnik | Kusznik | **Rycerz** | **Cyrulik** |
 | IV. Późnogotycki | **Drab** | Pikinier | Hakownik | **Strzelec konny** | **Ogniomistrz** |
 | V. Bastionowy | **Hajduk** | **Gwardzista z partyzaną** | Muszkieter | Husarz, Rajtar, Dragon | **Strzelec wyborowy** |
 | VI. Napoleoński | Woltyżer | Grenadier | Fizylier | Ułan, Kirasjer | **Dobosz** |
@@ -42,14 +44,14 @@ Pogrubione = nowa jednostka. Statystyki nowych jednostek są w [[Jednostki]].
 
 | Jednostka | Epoka | Wymaga | Skąd |
 | --- | --- | --- | --- |
-| Podpalacz | I | smoła, pochodnie | Smolarnia |
-| Tropiciel | I | skóry (płaszcz, buty), prowiant | Chata myśliwego, Pole i spichlerz |
-| Zwiadowca | II | koń, siodło | Stajnia, Rymarz |
+| Żagwiarz | I | smoła, pochodnie | Smolarnia |
+| Tropiciel | I | skóry (płaszcz, buty), prowiant | Chata łowczego, Pole i spichlerz |
+| Zwiadowca | II | koń, siodło | Masztalnia, Rymarz |
 | Cyrulik | III | zioła i opatrunki | Zielarnia (nowa) |
 | Ogniomistrz | IV | proch, smoła | Prochownia, Smolarnia |
-| Strzelec wyborowy | V | gwintówka (żelazo), proch | Rusznikarnia, Prochownia |
+| Strzelec wyborowy | V | gwintówka (żelazo), proch | Puszkarz, Prochownia |
 | Dobosz | VI | bęben (skóra + drewno) | Rymarz |
-| Taran (inżynieria) | II | drewno, mokre skóry na dach (chronią przed ogniem), lina | Wytwórca zbroi skórzanych, Powroźnik ([[ADR/0101-powroznik-i-lina\|ADR 0101]]) |
+| Taran (inżynieria) | II | drewno, mokre skóry na dach (chronią przed ogniem), lina | Skórnik, Powroźnik ([[ADR/0101-powroznik-i-lina\|ADR 0101]]) |
 
 ## Budynki według klas
 
@@ -57,35 +59,35 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 
 | Klasa | Rekrutacja | Wyposażenie w epokach I–II | Wyposażenie od epoki III |
 | --- | --- | --- | --- |
-| Lekka | Koszary (od I) | Drzewcarz: włócznie, oszczepy, topory z kamiennymi głowicami | Kuźnia: miecze, topory, broń drzewcowa z żelazem |
-| Ciężka | Dom drużyny (od I) | Garbarnia → Wytwórca zbroi skórzanych: zbroje skórzane, przeszywanice, tarcze | Płatnerz: kolczugi, zbroje płytowe, kirysy |
-| Strzelecka | Strzelnica (od I), od V Arsenał dla broni palnej | Cięciwiarz (cięciwy) → Łukmistrz (łuki) + Strzałmistrz (strzały) | Warsztat kuszniczy (III), Rusznikarnia + Prochownia (IV+), Strzałmistrz robi bełty i kule |
-| Szybka | Stajnia (od I) | Stajnia (konie) + Rymarz (siodła, uprząż) | + Płatnerz dla ciężkiej konnicy, Rusznikarnia dla rajtarów i dragonów |
-| Specjalna | własny budynek każdej jednostki | Podpalacz: Smolarnia; Tropiciel: osobny budynek zwiadu (nie Wieża sygnałowa, decyzja z 20.11.2026); Zwiadowca: Dom zwiadowców | Cyrulik: Kaplica + Zielarnia; Ogniomistrz: Prochownia; Strzelec wyborowy: Arsenał; Dobosz: Sztab |
+| Lekka | Kwatery (od I) | Drzewcarz: włócznie, oszczepy, topory z kamiennymi głowicami | Kuźnia: miecze, topory, broń drzewcowa z żelazem |
+| Ciężka | Dwór drużyny (od I) | Garbarnia → Skórnik: zbroje skórzane, przeszywanice, tarcze | Płatnerz: kolczugi, zbroje płytowe, kirysy |
+| Strzelecka | Plac łuczniczy (od I), od V Arsenał dla broni palnej | Cięciwiarz (cięciwy) → Łukmistrz (łuki) + Grotnik (strzały) | Warsztat samostrzałów (III), Puszkarz + Prochownia (IV+), Grotnik robi bełty i kule |
+| Szybka | Masztalnia (od I) | Masztalnia (konie) + Rymarz (siodła, uprząż) | + Płatnerz dla ciężkiej konnicy, Puszkarz dla rajtarów i dragonów |
+| Specjalna | własny budynek każdej jednostki | Żagwiarz: Smolarnia; Tropiciel: osobny budynek zwiadu (nie Wieża ogniowa, decyzja z 20.11.2026); Zwiadowca: Dom zwiadowców | Cyrulik: Kaplica + Zielarnia; Ogniomistrz: Prochownia; Strzelec wyborowy: Arsenał; Dobosz: Sztab |
 
 ## Budynki produkcyjne i towary
 
 | Budynek | Epoka | Towar | Z czego | Potrzebny dla |
 | --- | --- | --- | --- | --- |
-| Chata myśliwego (myśliwy) | I | surowe skóry, kość, ścięgna, pióra (+ trochę żywności) | las wokół zamku | Garbarnia, Strzałmistrz (groty, lotki), Cięciwiarz, Tropiciel |
-| Garbarnia | I | wyprawiona skóra | surowe skóry | Wytwórca zbroi skórzanych, Rymarz, Łukmistrz (od poz. 3) |
-| Wytwórca zbroi skórzanych | I | zbroje skórzane, przeszywanice, tarcze obite skórą, mokre skóry na Taran | skóra + drewno | ciężkie I–II (Tarczownik, Drużynnik), Pawężnik, Taran |
-| Drzewcarz | I | włócznie, oszczepy, kopie, topory z kamiennymi głowicami | drewno + kamień | lekkie I–II (Wojownik z toporem, Oszczepnik, Włócznik), Kopijnik |
-| Cięciwiarz | I | cięciwy | ścięgna z Chaty myśliwego albo len z Pola lnu | Łukmistrz, od III Warsztat kuszniczy |
+| Chata łowczego (myśliwy) | I | surowe skóry, kość, ścięgna, pióra (+ trochę żywności) | las wokół zamku | Garbarnia, Grotnik (groty, lotki), Cięciwiarz, Tropiciel |
+| Garbarnia | I | wyprawiona skóra | surowe skóry | Skórnik, Rymarz, Łukmistrz (od poz. 3) |
+| Skórnik | I | zbroje skórzane, przeszywanice, tarcze obite skórą, mokre skóry na Taran | skóra + drewno | ciężkie I–II (Tarczownik, Drużynnik), Pawężnik, Taran |
+| Drzewcarz | I | włócznie, oszczepy, kopie, topory z kamiennymi głowicami | drewno + kamień | lekkie I–II (Topornik, Oszczepnik, Włócznik), Kopijnik |
+| Cięciwiarz | I | cięciwy | ścięgna z Chaty łowczego albo len z Pola lnu | Łukmistrz, od III Warsztat samostrzałów |
 | Powroźnik | II | lina (#819, [[ADR/0101-powroznik-i-lina\|ADR 0101]]) | 3 lnu z Pola lnu → 1 lina | Taran (1), Perriera (2) |
 | Łukmistrz (wytwórca łuków) | I | łuki; od poz. 3 łuki refleksyjne | drewno + cięciwa (+ skóra od poz. 3) | Łucznik, Strzelec z łukiem refleksyjnym |
-| Strzałmistrz (wytwórca strzał) | I | strzały z grotami z kości i krzemienia i lotkami z piór; od III żelazne groty i bełty (od poziomu 11, #465); od IV kule (od poziomu 16, #621) | drewno + kość/kamień; od III żelazo | strzelcy; zapas strzał dla wież w obronie |
+| Grotnik (wytwórca strzał) | I | strzały z grotami z kości i krzemienia i lotkami z piór; od III żelazne groty i bełty (od poziomu 11, #465); od IV kule (od poziomu 16, #621) | drewno + kość/kamień; od III żelazo | strzelcy; zapas strzał dla wież w obronie |
 | Rymarz | I | siodła, uprząż, bębny | skóra + drewno | wszyscy z klasy szybkiej, Zwiadowca, Dobosz |
-| Smolarnia | I | smoła | drewno | Podpalacz, Ogniomistrz, machikuły (III) |
-| Stajnia | I | konie | żywność | klasa szybka, Zwiadowca, Artyleria konna |
-| Węglarz | III | węgiel drzewny | drewno | Kopalnia rudy, Kuźnia, Prochownia |
-| Kopalnia rudy | III | żelazo | kamień + węgiel drzewny | Kuźnia, Płatnerz, Warsztat kuszniczy, Strzałmistrz; od IV Rusznikarnia |
-| Kuźnia (kowal) | III | broń z żelaza: od III miecze i halabardy (#463), od IV topory żelazne, piki i puklerze żelazne (od poziomu 16, #621, #534) | żelazo + drewno | lekkie od III (Puklerznik, Drab, Hajduk), Halabardnik, Pikinier, Warsztat kuszniczy |
-| Płatnerz | III | kolczugi, zbroje płytowe; od IV napierśniki (od poziomu 16, #621); od V kirysy | żelazo + skóra (bez złota, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | ciężkie od III: Halabardnik, Pikinier, Gwardzista, Grenadier; ciężka konnica: Rycerz konny, Husarz, Kirasjer |
-| Warsztat kuszniczy | III | kusze (#465, A8) | drewno + żelazo + cięciwa | Kusznik, Strzelec konny |
+| Smolarnia | I | smoła | drewno | Żagwiarz, Ogniomistrz, machikuły (III) |
+| Masztalnia | I | konie | żywność | klasa szybka, Zwiadowca, Artyleria konna |
+| Mielerz | III | węgiel drzewny | drewno | Kopalnia rudy, Kuźnia, Prochownia |
+| Kopalnia rudy | III | żelazo | kamień + węgiel drzewny | Kuźnia, Płatnerz, Warsztat samostrzałów, Grotnik; od IV Puszkarz |
+| Kuźnia (kowal) | III | broń z żelaza: od III miecze i halabardy (#463), od IV topory żelazne, piki i puklerze żelazne (od poziomu 16, #621, #534) | żelazo + drewno | lekkie od III (Puklerznik, Drab, Hajduk), Halabardnik, Pikinier, Warsztat samostrzałów |
+| Płatnerz | III | kolczugi, zbroje płytowe; od IV napierśniki (od poziomu 16, #621); od V kirysy | żelazo + skóra (bez złota, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | ciężkie od III: Halabardnik, Pikinier, Gwardzista, Grenadier; ciężka konnica: Rycerz, Husarz, Kirasjer |
+| Warsztat samostrzałów | III | kusze (#465, A8) | drewno + żelazo + cięciwa | Kusznik, Strzelec konny |
 | Zielarnia | III | zioła, opatrunki | żywność | Cyrulik |
 | Prochownia | IV | proch | 2 węgla drzewnego + 1 kamień → 1 proch, bez złota (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | broń palna, artyleria IV+, Ogniomistrz, Grenadier |
-| Rusznikarnia | IV | broń palna ręczna: od IV hakownice (#620) | żelazo + drewno | Hakownik, Muszkieter, Hajduk, Rajtar, Dragon, Strzelec wyborowy, Fizylier, Woltyżer |
+| Puszkarz | IV | broń palna ręczna: od IV hakownice (#620) | żelazo + drewno | Hakownik, Muszkieter, Hajduk, Rajtar, Dragon, Strzelec wyborowy, Fizylier, Woltyżer |
 | Odlewnia dział | V | działa, podwaja wydobycie żelaza | żelazo + kamień + złoto (złoto do zmiany przy tickecie, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | artyleria V–VI |
 
 ## Zasady
@@ -93,27 +95,27 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 - Wytwórcy nie zużywają ani nie dają złota ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]). Złoto zostaje walutą czasu i wygody.
 
 - Ewolucja ([[ADR/0038-ewolucja-jednostek-zastepuje-starsza-w-rekrutacji|ADR 0038]], #466): następca staje na liście za starszą jednostką (Tarczownik → Pawężnik po A8, Drużynnik → Halabardnik po A23), a starszą da się dalej szkolić ([[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]], #663). Pawężnik = 20 żywności + tarcza + kolczuga, Halabardnik = 20 żywności + halabarda + kolczuga (liczby tymczasowe). Wytyczne kolejnych ścieżek: #519.
-- Rycerz konny ([[ADR/0091-rycerz-konny-ewolucja-kopijnika|ADR 0091]], #469): Kopijnik → Rycerz konny po A51; Kopijnik zostaje do szkolenia. Rycerz = 25 żywności + koń + siodło + zbroja płytowa + kopia + miecz (4 żelaza), utrzymanie 2/h, szarża ×2 jak Kopijnik. Liczby tymczasowe. Powrót konia do magazynu: #795.
-- Epoka IV ([[ADR/0075-drab-ewolucja-topornika|ADR 0075]], #623): Wojownik z toporem → Drab po A52; Topornik zostaje do szkolenia. Drab = 10 żywności + topór żelazny (1 żelazo). Liczby tymczasowe.
+- Rycerz ([[ADR/0091-rycerz-konny-ewolucja-kopijnika|ADR 0091]], #469): Kopijnik → Rycerz po A51; Kopijnik zostaje do szkolenia. Rycerz = 25 żywności + koń + siodło + zbroja płytowa + kopia + miecz (4 żelaza), utrzymanie 2/h, szarża ×2 jak Kopijnik. Liczby tymczasowe. Powrót konia do magazynu: #795.
+- Epoka IV ([[ADR/0075-drab-ewolucja-topornika|ADR 0075]], #623): Topornik → Drab po A52; Topornik zostaje do szkolenia. Drab = 10 żywności + topór żelazny (1 żelazo). Liczby tymczasowe.
 - Epoka IV ([[ADR/0072-pikinier-i-hakownik-ewolucje-epoki-iv|ADR 0072]], #622): Halabardnik → Pikinier po A24, Kusznik → Hakownik po A55; starsi zostają do szkolenia. Pikinier = 20 żywności + pika + napierśnik (3 żelaza), Hakownik = 15 żywności + hakownica + 10 kul (3 żelaza) + 2 prochu (od #616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]). Liczby tymczasowe.
 - Ogniomistrz ([[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]], #625) = 15 żywności + 2 prochu + 2 smoły, utrzymanie 1/h, udźwig 5, szkolenie 60 s, A54, Prochownia. Tylko do ataku; garnek bije obszar 3×3, ×2 przeciw drewnu i podpala drewno. Liczby tymczasowe.
-- Kusznik ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]], #467) = 15 żywności + kusza + 10 bełtów (2 żelaza pośrednio, liczby tymczasowe), utrzymanie 2/h. Łucznik → Strzelec z łukiem refleksyjnym po A47; Kusznik to osobny kafelek, a Łucznik zostaje do szkolenia, więc Strzelnica w epoce III ma 3 kafelki ([[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]).
-- Puklerznik ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]], #468) = 15 żywności + miecz z Kuźni + tarcza od Wytwórcy zbroi skórzanych (1 żelazo pośrednio, liczby tymczasowe), utrzymanie 1/h, A50, Koszary. Nowy kafelek bez ewolucji. Metalowy puklerz z Kuźni w późniejszej epoce: #534.
+- Kusznik ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]], #467) = 15 żywności + kusza + 10 bełtów (2 żelaza pośrednio, liczby tymczasowe), utrzymanie 2/h. Łucznik → Strzelec z łukiem refleksyjnym po A47; Kusznik to osobny kafelek, a Łucznik zostaje do szkolenia, więc Plac łuczniczy w epoce III ma 3 kafelki ([[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]).
+- Puklerznik ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]], #468) = 15 żywności + miecz z Kuźni + tarcza od Skórnika (1 żelazo pośrednio, liczby tymczasowe), utrzymanie 1/h, A50, Kwatery. Nowy kafelek bez ewolucji. Metalowy puklerz z Kuźni w późniejszej epoce: #534.
 - Towar trafia do magazynu zbrojowni (limit jak przy surowcach). Rekrutacja zużywa towar, np. Łucznik = 10 żywności + 1 łuk + 20 strzał, Tarczownik = 10 żywności + 1 tarcza + 1 skórzany pancerz.
 - Poziom budynku produkcyjnego przyspiesza produkcję i odblokowuje lepszy towar (np. Łukmistrz 3 → łuk refleksyjny).
-- Wieże i strzelcy w obronie zużywają zapas strzał. Pusty magazyn strzał = obrońcy strzelają o 50% wolniej. To daje atakującemu cel dla Podpalacza i Sabotażu.
-- Konie ze Stajni wracają do magazynu, jeśli jeździec przeżyje bitwę.
+- Wieże i strzelcy w obronie zużywają zapas strzał. Pusty magazyn strzał = obrońcy strzelają o 50% wolniej. To daje atakującemu cel dla Żagwiarza i Sabotażu.
+- Konie ze Masztalni wracają do magazynu, jeśli jeździec przeżyje bitwę.
 - Serwer liczy zużycie towarów przy rekrutacji, pułapkach i u wytwórców: zapis z jednostką bez towarów albo z bronią bez żelaza jest odrzucany ([[ADR/0035-serwer-liczy-dolna-granice-zuzycia-towarow|ADR 0035]]).
 - Liczby (koszty, tempo produkcji, limity) to decyzje balansowe; klient i serwer trzymają te same tablice. Stan z kodu: [[Balans]] (#262 / #384 zamknięte; jednostki bez zmian w pierwszej passie).
 
 ## Zmiany względem wcześniejszych notatek
 
-- Jeździec i Stajnia przechodzą z epoki II do I, żeby epoka I miała jednostkę szybką (zatwierdzone 13.11).
-- Koszary przechodzą z epoki II do I. Każda klasa ma własny budynek rekrutacji: Koszary (lekka), Dom drużyny (ciężka, nowy), Strzelnica (strzelecka, nowa), Stajnia (szybka).
+- Jeździec i Masztalnia przechodzą z epoki II do I, żeby epoka I miała jednostkę szybką (zatwierdzone 13.11).
+- Kwatery przechodzą z epoki II do I. Każda klasa ma własny budynek rekrutacji: Kwatery (lekka), Dwór drużyny (ciężka, nowy), Plac łuczniczy (strzelecka, nowa), Masztalnia (szybka).
 - Kuźnia zostaje w epoce III; epoki I–II nie zużywają metalu.
 - Żelazo pojawia się wcześniej niż w roadmapie: z Kopalni rudy od epoki III (wcześniej: dopiero w V), Odlewnia w V podwaja wydobycie.
-- 12 nowych jednostek (łącznie 63) i 16 nowych budynków: Dom drużyny, Strzelnica, Chata myśliwego, Garbarnia, Wytwórca zbroi skórzanych, Drzewcarz, Cięciwiarz, Łukmistrz, Strzałmistrz, Rymarz, Smolarnia (I), Kopalnia rudy, Warsztat kuszniczy, Płatnerz, Zielarnia (III), Rusznikarnia (IV).
-- MVP dostaje: Dom drużyny, Strzelnicę, Chatę myśliwego, Garbarnię, Wytwórcę zbroi skórzanych, Drzewcarza, Cięciwiarza, Łukmistrza, Strzałmistrza, Rymarza i Smolarnię oraz jednostki Drużynnik w przeszywanicy, Strzelec z łukiem refleksyjnym i Kopijnik.
+- 12 nowych jednostek (łącznie 63) i 16 nowych budynków: Dwór drużyny, Plac łuczniczy, Chata łowczego, Garbarnia, Skórnik, Drzewcarz, Cięciwiarz, Łukmistrz, Grotnik, Rymarz, Smolarnia (I), Kopalnia rudy, Warsztat samostrzałów, Płatnerz, Zielarnia (III), Puszkarz (IV).
+- MVP dostaje: Dwór drużyny, Plac łuczniczy, Chatę łowczego, Garbarnię, Skórnika, Drzewcarza, Cięciwiarza, Łukmistrza, Grotnika, Rymarza i Smolarnię oraz jednostki Drużynnik, Strzelec z łukiem refleksyjnym i Kopijnik.
 
 Technologie odblokowujące te budynki: A38–A59, G18–G24, U13 w [[Drzewko technologiczne]].
 
