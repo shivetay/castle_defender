@@ -281,6 +281,23 @@ static func prize_row(view: Vector2, i: int, count: int) -> Rect2:
 	return Rect2(left, top + (count - 1 - i) * LINE_H, wr.position.x - SIDE_GAP - left, LINE_H)
 
 
+## Znaczek koloru pola `i` od strony koła: w prawej kolumnie na początku wiersza, w lewej na końcu (lustrzanie).
+static func swatch_rect(view: Vector2, i: int, count: int) -> Rect2:
+	var r := prize_row(view, i, count)
+	var x := r.position.x if i < side_counts(count).x else r.end.x - SWATCH_W
+	return Rect2(x, r.position.y + 1, SWATCH_W, PixelIcons.RES_SIZE)
+
+
+## Ile pierwszych ikon z liczbami mieści się w szerokości `width`.
+static func fit_items(items: Array[LoginRewardNet.Item], width: float) -> int:
+	var w := -ITEM_GAP
+	for i in items.size():
+		w += item_width(items[i]) + ITEM_GAP
+		if w > width:
+			return i
+	return items.size()
+
+
 ## Wiersz wyniku pod skrzynką paczki dnia: napis, a pod nim ikony z liczbami.
 static func crate_lines_y(view: Vector2) -> float:
 	return crate_rect(view).end.y + 1
@@ -470,10 +487,16 @@ func _draw_prizes(view: Vector2, ticks: int) -> bool:
 	var count := status.fields.size()
 	for i in count:
 		var r := prize_row(view, i, count)
-		draw_rect(Rect2(r.position.x, r.position.y + 1, SWATCH_W, PixelIcons.RES_SIZE), Palette.WOOD[0])
-		draw_rect(Rect2(r.position.x, r.position.y + 2, SWATCH_W - 1, PixelIcons.RES_SIZE - 2), FairWheel.paint(i, count))
-		_draw_inline(LoginRewardNet.field_items(status.fields[i]), Vector2(r.position.x + SWATCH_W + 2, r.position.y),
-				r.end.x)
+		var sw := swatch_rect(view, i, count)
+		var right_side := i < side_counts(count).x
+		draw_rect(sw, Palette.WOOD[0])
+		draw_rect(Rect2(sw.position.x + (0 if right_side else 1), sw.position.y + 1, SWATCH_W - 1, sw.size.y - 2),
+				FairWheel.paint(i, count))
+		var items := LoginRewardNet.field_items(status.fields[i])
+		var room := r.size.x - SWATCH_W - 2
+		items = items.slice(0, fit_items(items, room))
+		var x := sw.end.x + 2 if right_side else sw.position.x - 2 - line_width("", items)
+		_draw_inline(items, Vector2(x, r.position.y))
 	if spin:
 		_draw_centered("", LoginRewardNet.field_items(status.fields[pointer_slot(ticks)]), info_y(view), box,
 				Palette.INK)
@@ -499,13 +522,11 @@ func _draw_centered(title: String, items: Array[LoginRewardNet.Item], y: float, 
 		x += item_width(item) + ITEM_GAP
 
 
-## Ikony z liczbami w jednym wierszu (pole koła), do prawej granicy `right`.
-func _draw_inline(items: Array[LoginRewardNet.Item], at: Vector2, right: float) -> void:
+## Ikony z liczbami w jednym wierszu (pole koła) od punktu `at`.
+func _draw_inline(items: Array[LoginRewardNet.Item], at: Vector2) -> void:
 	var x := at.x
 	for item in items:
 		var w := item_width(item) + ITEM_GAP
-		if x + w > right + ITEM_GAP:
-			return
 		FairWheel.draw_icon(self, Vector2(x, at.y + 1), item.icon, item.sub)
 		PixelFont.draw_text(self, Vector2(x + ICON_STEP, at.y), item.text, Palette.WOOD[3])
 		x += w

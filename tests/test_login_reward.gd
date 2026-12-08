@@ -267,8 +267,18 @@ func test_panel_layout_fits() -> bool:
 			assert_true(inner.encloses(row) and not row.intersects(wr), "pole %d/%d obok koła" % [i, count])
 			assert_true(row.position.y >= wr.position.y and row.end.y <= wr.end.y, "pole %d/%d przy kole" % [i, count])
 			assert_true((row.position.x > wr.end.x) == (i < sides.x), "pierwsze pola po prawej")
+			var sw := LoginRewardPanel.swatch_rect(VIEW, i, count)
+			assert_true(row.encloses(sw), "znaczek w wierszu")
+			var gap := sw.position.x - wr.end.x if i < sides.x else wr.position.x - sw.end.x
+			assert_eq(gap, float(LoginRewardPanel.SIDE_GAP), "znaczek %d/%d przy kole, symetrycznie" % [i, count])
 			for j in i:
 				assert_true(not row.intersects(LoginRewardPanel.prize_row(VIEW, j, count)), "wiersze osobno")
+	var long_items: Array[LoginRewardNet.Item] = []
+	for k in 4:
+		long_items.append(LoginRewardNet.Item.new(LoginRewardNet.Icon.RES, 0, "1000"))
+	var room := LoginRewardPanel.prize_row(VIEW, 0, 8).size.x
+	var fit := LoginRewardPanel.fit_items(long_items, room)
+	assert_true(fit < 4 and LoginRewardPanel.line_width("", long_items.slice(0, fit)) <= room, "długi wiersz przycięty")
 	assert_true(LoginRewardPanel.prize_row(VIEW, 7, 8).position.y < LoginRewardPanel.prize_row(VIEW, 4, 8).position.y,
 			"lewa kolumna od ostatniego pola, jak na kole")
 	var crate_y := LoginRewardPanel.crate_lines_y(VIEW)
