@@ -1,7 +1,7 @@
 extends TestCase
 ## Pikinier i Hakownik epoki IV (#622, ADR 0072). Pikinier (A24, Dom drużyny) to pika z Kuźni i napierśnik
 ## od Płatnerza, ×2 przeciw konnicy, a szarża Kopijnika się na nim łamie. Hakownik (A55, Strzelnica) to hakownica
-## z Rusznikarni i 10 kul od Strzałmistrza, z wolnym przeładowaniem. Następcy Halabardnika i Kusznika, którzy zostają
+## z Rusznikarni i 15 kul od Strzałmistrza, z wolnym przeładowaniem. Następcy Halabardnika i Kusznika, którzy zostają
 ## do szkolenia (ADR 0062). Bez towaru nie ma rekrutacji. Ten sam seed daje tę samą bitwę.
 
 const U := UnitTypes.Unit
@@ -78,10 +78,10 @@ func test_stats_costs_and_techs_from_note() -> bool:
 	assert_eq(UnitTypes.required_tech(a), "A55", "A55 Puszkarstwo")
 	assert_eq([UnitTypes.hp(a), UnitTypes.attack(a), UnitTypes.attack_range(a), UnitTypes.speed(a)], [45, 24, 5, 2],
 			"Hakownik z notatki Jednostki")
-	assert_eq(UnitTypes.resource_cost(a), {R.FOOD: 15}, "15 żywności")
-	assert_eq(UnitTypes.goods_cost(a), {G.ARQUEBUS: 1, G.BULLET: 10, G.POWDER: 2}, "hakownica, 10 kul i 2 prochu (od #616)")
-	assert_eq([UnitTypes.upkeep(a), UnitTypes.carry(a), RecruitmentConfig.TRAIN_TIME_S[a]], [2, 5, 75],
-			"utrzymanie 2/h, udźwig 5, 75 s")
+	assert_eq(UnitTypes.resource_cost(a), {R.FOOD: 23}, "23 żywności (strzelecka ×1,5, #862)")
+	assert_eq(UnitTypes.goods_cost(a), {G.ARQUEBUS: 1, G.BULLET: 15, G.POWDER: 3}, "hakownica, 15 kul i 3 prochu (#862)")
+	assert_eq([UnitTypes.upkeep(a), UnitTypes.carry(a), RecruitmentConfig.TRAIN_TIME_S[a]], [3, 5, 75],
+			"utrzymanie 3/h (#862), udźwig 5, 75 s")
 	for code in ["A24", "A55"]:
 		assert_true(not TechTree.effect(code).contains("wkrótce"), "%s ma już efekt" % code)
 	assert_true(TechTree.effect("A24").contains("Pikinier"), "A24 odblokowuje Pikiniera")
@@ -89,7 +89,7 @@ func test_stats_costs_and_techs_from_note() -> bool:
 	return true
 
 
-## Pika (1 żelazo) i napierśnik (2 żelaza): 3 żelaza na Pikiniera; hakownica (2) i 10 kul (1): 3 na Hakownika.
+## Pika (1 żelazo) i napierśnik (2 żelaza): 3 żelaza na Pikiniera; hakownica (2) i 15 kul (1, partia w dół): 3 na Hakownika.
 func test_iron_per_unit() -> bool:
 	var iron := {}
 	var made := {}
@@ -138,7 +138,7 @@ func test_recruit_only_in_age_four_with_goods() -> bool:
 					Recruitment.Result.OK, "%s z towarami" % UnitTypes.unit_name(unit))
 			for good: int in cost:
 				assert_eq(goods.amounts[good], 1, "%s: zeszło" % GoodsConfig.NAMES[good])
-		assert_eq(e.amounts[R.FOOD], 1000 - 20 - 15, "zeszło 20 + 15 żywności")
+		assert_eq(e.amounts[R.FOOD], 1000 - 20 - 23, "zeszło 20 + 23 żywności")
 		runs.append([rec.save_data(), goods.amounts.duplicate(), e.amounts.duplicate()])
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	return true

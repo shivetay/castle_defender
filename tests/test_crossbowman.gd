@@ -59,9 +59,9 @@ func test_stats_costs_and_tech_from_note() -> bool:
 	assert_eq(UnitTypes.required_tech(u), "A8", "A8 Kusza z korbą")
 	assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.attack_range(u), UnitTypes.speed(u)], [45, 16, 7, 2],
 			"Kusznik z notatki Jednostki")
-	assert_eq(UnitTypes.resource_cost(u), {R.FOOD: 15}, "15 żywności")
-	assert_eq(UnitTypes.goods_cost(u), {G.CROSSBOW: 1, G.BOLT: 10}, "kusza i 10 bełtów")
-	assert_eq(UnitTypes.upkeep(u), 2, "utrzymanie 2/h (decyzja właścicielki)")
+	assert_eq(UnitTypes.resource_cost(u), {R.FOOD: 23}, "23 żywności (strzelecka ×1,5, #862)")
+	assert_eq(UnitTypes.goods_cost(u), {G.CROSSBOW: 1, G.BOLT: 15}, "kusza i 15 bełtów (#862)")
+	assert_eq(UnitTypes.upkeep(u), 3, "utrzymanie 3/h (#862)")
 	assert_eq(UnitTypes.carry(u), 5, "udźwig jak piechota")
 	assert_eq(RecruitmentConfig.TRAIN_TIME_S[u], 45, "45 s szkolenia")
 	assert_true(TechTree.effect("A8").contains("Kusznik") and not TechTree.effect("A8").contains("wkrótce"),
@@ -69,7 +69,7 @@ func test_stats_costs_and_tech_from_note() -> bool:
 	return true
 
 
-## Kusza (1 żelazo) i 10 bełtów (1 żelazo) od Warsztatu i Strzałmistrza: 2 żelaza pośrednio.
+## Kusza (1 żelazo) i 15 bełtów (1 żelazo, partia w dół) od Warsztatu i Strzałmistrza: 2 żelaza pośrednio.
 func test_crossbowman_uses_two_iron() -> bool:
 	var iron := {}
 	var made := {}
@@ -115,7 +115,7 @@ func test_recruit_only_with_goods() -> bool:
 				Recruitment.Result.OK, "z kuszą i bełtami")
 		for good: int in cost:
 			assert_eq(goods.amounts[good], 1, "%s: zeszło" % GoodsConfig.NAMES[good])
-		assert_eq(e.amounts[R.FOOD], 985, "zeszło 15 żywności")
+		assert_eq(e.amounts[R.FOOD], 977, "zeszło 23 żywności")
 		runs.append([rec.save_data(), goods.amounts.duplicate(), e.amounts.duplicate()])
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	return true
@@ -142,7 +142,7 @@ func test_archer_evolves_and_crossbowman_is_new() -> bool:
 	# od #622 za Kusznikiem stoi jego następca Hakownik (epoka IV)
 	assert_eq(RecruitPanel.units_for(K.ARCHERY_RANGE), [U.ARCHER, U.REFLEX_ARCHER, U.CROSSBOWMAN, U.ARQUEBUSIER] as Array[int],
 			"kolejność w Strzelnicy")
-	assert_eq(RecruitPanel.state_text(rec, U.ARCHER, grid, r, 2), "w armii 0", "zwykły stan, bez wskazania następcy")
+	assert_eq(RecruitPanel.state_text(rec, U.ARCHER, grid, r, 2), "w armii 0 ludzi", "zwykły stan, bez wskazania następcy")
 	rec.add_squad(U.ARCHER, 3)
 	assert_eq(rec.army_of(U.ARCHER), 3, "wyszkoleni Łucznicy zostają w armii")
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "lista globalna ma każdą jednostkę raz")

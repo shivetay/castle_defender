@@ -14,7 +14,7 @@ select is(private.unit_count(), 39, '39 rodzajów jednostek (Drab 31, od #625 Og
 select is(private.unit_carry(31), 5, 'Drab: udźwig 5');
 select is(private.unit_upkeep(31), 1, 'Drab: utrzymanie 1/h');
 select is(private.unit_class(31), 0, 'Drab: klasa lekka');
-select is(private.unit_res_cost(31), '{0, 0, 10, 0}'::bigint[], 'Drab: 10 żywności');
+select is(private.unit_res_cost(31), '{0, 0, 13, 0}'::bigint[], 'Drab: 13 żywności (skala armii, #862)');
 select is(private.unit_goods_cost(31), '{"31": 1}'::jsonb, 'Drab: topór żelazny');
 select is(private.unit_goods_cost(39), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 31, '[3, "A52", 18]'::jsonb, 'Drab: epoka IV, A52, Koszary');

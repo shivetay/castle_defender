@@ -64,8 +64,8 @@ func test_training_spends_cost_and_finishes_in_time() -> bool:
 	var rec := Recruitment.new()
 	assert_eq(rec.start(U.ARCHER, c["range_a"], Recruitment.NEW_SQUAD, c["grid"], e, goods, c["r"], 0, T0), Recruitment.Result.OK, "start")
 	assert_eq(goods.amounts[G.BOW], 499, "łuk zszedł")
-	assert_eq(goods.amounts[G.ARROW], 480, "20 strzał zeszło")
-	assert_eq(e.amounts[EconomyConfig.Res.FOOD], 990, "10 żywności zeszło")
+	assert_eq(goods.amounts[G.ARROW], 470, "30 strzał zeszło (#862)")
+	assert_eq(e.amounts[EconomyConfig.Res.FOOD], 985, "15 żywności zeszło (#862)")
 	assert_eq(rec.start(U.ARCHER, c["range_a"], Recruitment.NEW_SQUAD, c["grid"], e, goods, c["r"], 0, T0), Recruitment.Result.OK, "drugi w kolejce")
 	var t := RecruitmentConfig.train_ms(U.ARCHER, 1)
 	assert_eq(rec.update(T0 + t - 1), [] as Array[int], "jeszcze trwa")
@@ -387,7 +387,7 @@ func test_peasant_needs_no_tech_and_no_goods() -> bool:
 	var food := e.amounts[EconomyConfig.Res.FOOD]
 	assert_eq(rec.start(U.PEASANT, barracks, Recruitment.NEW_SQUAD, grid, e, goods, Research.new(), 0, T0),
 			Recruitment.Result.OK, "od startu, bez badań i pustą zbrojownią")
-	assert_eq(e.amounts[EconomyConfig.Res.FOOD], food - 5, "zeszło 5 żywności (review #158)")
+	assert_eq(e.amounts[EconomyConfig.Res.FOOD], food - 6, "zeszło 6 żywności (review #158, #862)")
 	assert_eq(rec.availability(U.PEASANT, grid, Research.new(), 1), Recruitment.Result.ERA_PASSED, "w epoce II już nie")
 	assert_eq(rec.check(U.PEASANT, barracks, Recruitment.NEW_SQUAD, grid, e, goods, Research.new(), 1),
 			Recruitment.Result.ERA_PASSED, "check w epoce II")

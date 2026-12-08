@@ -82,7 +82,7 @@ func test_six_soldiers_path() -> bool:
 	var research := Research.new()
 	var r := Recruitment.new()
 	var goal := TutorialGoals.current(0, grid, research, r)
-	assert_eq(goal, TutorialHints.GOAL_ARMY, "cel: 6 żołnierzy")
+	assert_eq(goal, TutorialHints.GOAL_ARMY, "cel: 90 żołnierzy")
 	var ui := TutorialHints.Ui.new()
 	ui.barracks_placed = true
 	assert_eq(TutorialHints.step(goal, ui), S.HUD_ARMY, "przycisk Wojsko")
@@ -98,17 +98,18 @@ func test_six_soldiers_path() -> bool:
 	var t := TutorialHints.recruit_target(S.RECRUIT_TILE, ui)
 	assert_eq(ui.recruit_units[t - RecruitPanel.Target.TILE], U.PEASANT, "wskazany kafelek to Kmieć")
 	ui.recruit_selected = U.PEASANT
+	var men := RecruitmentConfig.men_per_unit(U.PEASANT)
 	for queued in 6:
-		ui.training = queued
+		ui.training = queued * men
 		assert_eq(TutorialHints.step(goal, ui), S.RECRUIT_TRAIN, "Szkol, w kolejce %d" % queued)
 	assert_eq(TutorialHints.recruit_target(S.RECRUIT_TRAIN, ui), RecruitPanel.Target.TRAIN, "przycisk Szkol")
-	ui.training = 6
+	ui.training = 6 * men
 	assert_eq(TutorialHints.step(goal, ui), S.NONE, "6 w kolejce: bez dalszych wskazań na ekranie")
 	ui.recruit_open = false
 	assert_eq(TutorialHints.step(goal, ui), S.WAIT_TRAIN, "czekanie na szkolenie")
-	ui.training = 2
-	ui.army = 4
-	assert_eq(TutorialHints.missing(ui), 0, "4 w armii i 2 w szkoleniu to 6")
+	ui.training = 2 * men
+	ui.army = 4 * men
+	assert_eq(TutorialHints.missing(ui), 0, "4 Chłopów w armii i 2 w szkoleniu to 90 ludzi (#862)")
 	r.add_squad(U.PEASANT, 6)
 	var next := TutorialGoals.current(0, grid, research, r)
 	assert_true(next != TutorialHints.GOAL_ARMY, "cel spełniony, kolejny z TutorialGoals")

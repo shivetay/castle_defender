@@ -4,6 +4,9 @@ extends TestCase
 ## budynki w obszarze, które jeszcze nie płoną. Kamienia nie podpala. Bez prochu i smoły nie ma rekrutacji.
 ## Ten sam seed daje tę samą bitwę.
 
+## Utrzymanie sprzed skali armii (#862): ta migracja ma jeszcze starą tabelę.
+const ArmyScale := preload("res://tests/test_army_scale.gd")
+
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const G := GoodsConfig.Good
@@ -211,7 +214,7 @@ func test_server_migration_knows_fire_master() -> bool:
 	# 33 rodzaje w tej migracji; od #626 (działa) najnowsze tabele są w *_artillery_age_four.sql
 	assert_true(sql.contains("UNIT_COUNT = 33"), "liczba jednostek w komentarzu")
 	assert_true(sql.contains("as $$ select 33 $$"), "liczba w private.unit_count")
-	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
+	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", ArmyScale.UPKEEP_BEFORE_862],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
 		var first: Array = (pair[1] as Array).slice(0, 33)
 		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),

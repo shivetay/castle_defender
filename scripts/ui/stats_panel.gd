@@ -330,8 +330,11 @@ static func army_rows(grid: BuildGrid, research: Research, r: Recruitment, plan:
 		queue: BuildQueue) -> Array:
 	var out: Array = [header(Lang.t("Armia"))]
 	var training := r.orders.size()
-	out.append(row(Icon.MENU, AttackPanel.ARMY_ICON, Lang.t("Żołnierze"), "%d/%d" % [r.army_size(), Recruitment.army_limit(grid)],
-			Lang.t(TRAINING_NOTE) % training if training > 0 else "", Palette.VALID))
+	# ludzie według klasy (#862, ADR 0121), a limit dalej w miejscach oddziałów
+	out.append(row(Icon.MENU, AttackPanel.ARMY_ICON, Lang.t("Żołnierze"), str(r.army_men()),
+			Lang.t(TRAINING_NOTE) % r.training_men() if training > 0 else "", Palette.VALID))
+	out.append(row(Icon.MENU, AttackPanel.ARMY_ICON, Lang.t("Miejsca w armii"),
+			"%d/%d" % [r.army_size() + training, Recruitment.army_limit(grid)]))
 	var upkeep_limit := Recruitment.upkeep_limit(grid, research)
 	out.append(row(Icon.RES, EconomyConfig.Res.FOOD, Lang.t("Utrzymanie"), "%d/%d" % [r.upkeep_used(), upkeep_limit],
 			Lang.t("żywność") + SUFFIX_RATE, Palette.ACCENT if r.upkeep_used() > upkeep_limit else Palette.WOOD[3]))
@@ -351,8 +354,8 @@ static func army_rows(grid: BuildGrid, research: Research, r: Recruitment, plan:
 		var n := r.army_of(u)
 		var t := r.in_training(u)
 		if n > 0 or t > 0:
-			units.append(row(Icon.UNIT, u, UnitTypes.unit_name(u), str(n), Lang.t(TRAINING_NOTE) % t if t > 0 else "",
-					Palette.VALID))
+			units.append(row(Icon.UNIT, u, UnitTypes.unit_name(u), str(RecruitmentConfig.men(u, n)),
+					Lang.t(TRAINING_NOTE) % RecruitmentConfig.men(u, t) if t > 0 else "", Palette.VALID))
 	if not units.is_empty():
 		out.append(header(Lang.t("Jednostki")))
 		out.append_array(units)

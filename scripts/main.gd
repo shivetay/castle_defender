@@ -138,7 +138,7 @@ var _ruin_states: Dictionary = {}
 var _battle_wave := -1
 ## Oddziały armii w kolejności oddziałów bitwy, do rozliczenia strat po fali (#164).
 var _battle_ids: Array[int] = []
-## Ranni, którzy wrócili po ostatnim _apply_losses (#108).
+## Ranni, którzy wrócili po ostatnim _apply_losses (#108), w ludziach (#862).
 var _healed := 0
 ## Skład ataku (oddziały [rodzaj, liczba]) z chwili startu bitwy, do capacity łupu (#25).
 var _battle_army: Array = []
@@ -308,7 +308,7 @@ var _player_army: Array = []
 var _finish_body: Dictionary = {}
 var _finish_result: BattleResult
 var _finish_fallen := 0
-## Ranni, którzy wrócili po ataku na gracza (#108); po wznowieniu wyniku z pliku 0 (bez linii w oknie).
+## Ranni (ludzie, #862), którzy wrócili po ataku na gracza (#108); po wznowieniu wyniku z pliku 0 (bez linii w oknie).
 var _finish_healed := 0
 ## Generał ataku z bitwy (#597) do portretu w oknie wyniku po odpowiedzi serwera; -1 po wznowieniu z pliku.
 var _finish_general := -1
@@ -1418,7 +1418,7 @@ func _tick() -> void:
 		hud.message = Lang.t("Wyszkolono: %s") % UnitTypes.unit_name(unit)
 	# głód na końcu, żeby „Ukończono” ani „Wyszkolono” z tej samej klatki go nie przykryły
 	if not deserted.is_empty():
-		hud.message = Lang.t("Głód: z armii odeszło %d (brak żywności)") % deserted.size()
+		hud.message = Lang.t("Głód: z armii odeszło %s (brak żywności)") % RecruitmentConfig.men_text(RecruitmentConfig.men_of_units(deserted))
 	# jedno powiadomienie na klatkę z budową, badaniem, szkoleniem albo głodem (#475)
 	if not done.is_empty() or research_done or not trained.is_empty() or not deserted.is_empty():
 		SoundFx.notify()
@@ -1881,9 +1881,10 @@ func _on_siege_confirmed() -> void:
 	queue_redraw()
 
 
-## „Fala 3/5: 5 wrogów idzie na donżon”, po samouczku „Fala 27: 15 wrogów idzie na donżon”.
+## „Fala 3/5: 75 wrogów idzie na donżon”, po samouczku „Fala 27: 225 wrogów idzie na donżon” (ludzie, #862).
 static func wave_start_message(wave: int) -> String:
-	return Lang.t("Fala %s: %d wrogów idzie na donżon") % [PveWaves.label(wave), PveWaves.size(wave)]
+	return Lang.t("Fala %s: %d wrogów idzie na donżon") % [PveWaves.label(wave),
+			RecruitmentConfig.men_in(PveWaves.squads(wave))]
 
 
 ## Dlaczego nie da się zacząć fali, albo pusty tekst. Samouczek uczy rekrutacji: bez wojska fala
@@ -1997,8 +1998,9 @@ func _update_battle() -> void:
 	# polegli znikają z armii, ocalali (także wycofani) wracają do swoich oddziałów (#164), a z nimi ranni (#108)
 	var survivors := b.survivors(Battle.Side.DEFENDER)
 	var alive := recruitment.with_wounded(_battle_ids, survivors, research.wounded_percent())
-	var healed := Recruitment.returned(survivors, alive)
-	var fallen := recruitment.apply_losses(_battle_ids, alive)
+	var healed := recruitment.men_returned(_battle_ids, survivors, alive)
+	var fallen := recruitment.men_lost(_battle_ids, alive)
+	recruitment.apply_losses(_battle_ids, alive)
 	var won := b.winner == Battle.Winner.DEFENDER
 	# Nagrodę dopisuje tylko serwer (#288): komunikat pokazuje tę, która czeka na przyjęcie wyniku, a do
 	# magazynu wchodzi z odpowiedzi na najbliższy zapis (`loot_applied`). Fala bez sieci odblokowuje
@@ -2849,13 +2851,17 @@ func _release_pve_unlock(apply: bool, line: String = "") -> void:
 
 ## Straty po bitwie (#164): przy `server_losses` (#427, ADR 0019) polegli czekają na rozliczenie z serwera.
 ## Ranni wracają do oddziałów przed stratami (#108, ADR 0058), więc w `held` czekają polegli po leczeniu, tak jak
-## policzy serwer; ilu wróciło, zostaje w `_healed`. `alive` (ocalali z bitwy) idzie do serwera bez zmian.
+## policzy serwer; ilu ludzi wróciło, zostaje w `_healed`. `alive` (ocalali z bitwy) idzie do serwera bez zmian.
+## Zwraca, ilu ludzi poległo (#862), do komunikatów i okna wyniku.
 func _apply_losses(server: bool, attack_id: String, alive: Array[int]) -> int:
 	var back := recruitment.with_wounded(_battle_ids, alive, research.wounded_percent())
-	_healed = Recruitment.returned(alive, back)
+	_healed = recruitment.men_returned(_battle_ids, alive, back)
+	var fallen := recruitment.men_lost(_battle_ids, back)
 	if server and not attack_id.is_empty():
-		return recruitment.apply_losses_held(attack_id, _battle_ids, back, _now_ms())
-	return recruitment.apply_losses(_battle_ids, back)
+		recruitment.apply_losses_held(attack_id, _battle_ids, back, _now_ms())
+	else:
+		recruitment.apply_losses(_battle_ids, back)
+	return fallen
 
 
 ## Serwer odjął poległych przy zapisie zamku (#427, CastleSync.army_from_rows).
@@ -4259,8 +4265,8 @@ func _tutorial_ui() -> TutorialHints.Ui:
 	ui.recruit_units = recruit_panel.units()
 	ui.recruit_selected = recruit_panel.selected
 	ui.barracks_placed = grid.kinds.values().has(BuildingTypes.Kind.BARRACKS)
-	ui.army = recruitment.army_size()
-	ui.training = recruitment.orders.size()
+	ui.army = recruitment.army_men()
+	ui.training = recruitment.training_men()
 	return ui
 
 

@@ -5,6 +5,9 @@ extends TestCase
 ## nie sumują. Wóz sam strzela jak strzelec, w obronie nie walczy, a w manewrze Osłona (po A25) idzie przy oddziale,
 ## ale strzałów nie przejmuje. Serwer zna wóz, A25 i regułę Osłony (migracja `*_war_wagon.sql`).
 
+## Utrzymanie sprzed skali armii (#862): ta migracja ma jeszcze starą tabelę.
+const ArmyScale := preload("res://tests/test_army_scale.gd")
+
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const G := GoodsConfig.Good
@@ -276,7 +279,7 @@ func test_server_migration_knows_war_wagon() -> bool:
 	# 37 rodzajów w tej migracji; od #469 (Rycerz konny) najnowsze tabele są w *_knight.sql
 	assert_true(sql.contains("UNIT_COUNT = 37"), "liczba jednostek w komentarzu")
 	assert_true(sql.contains("as $$ select 37 $$"), "liczba w private.unit_count")
-	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
+	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", ArmyScale.UPKEEP_BEFORE_862],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
 		var first: Array = (pair[1] as Array).slice(0, 37)
 		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),

@@ -70,9 +70,9 @@ select is((select b.need_all from private.goods_balance('{"grid": {"buildings": 
   16::bigint, '8 prochu: zużyte 16 węgla drzewnego');
 
 -- ---- Hakownik zużywa proch ----
-select is(private.unit_goods_cost(30), '{"30": 1, "34": 10, "35": 2}'::jsonb, 'Hakownik: hakownica, 10 kul i 2 prochu');
+select is(private.unit_goods_cost(30), '{"30": 1, "34": 15, "35": 3}'::jsonb, 'Hakownik: hakownica, 15 kul i 3 prochu (#862)');
 select is((select b.need_units from private.goods_balance('{}', '{"recruitment": {"squads": [[1, 30, 7]]}}', '[]', 0) b
-    where b.good = 35), 14::bigint, '7 Hakowników: 14 prochu');
+    where b.good = 35), 21::bigint, '7 Hakowników: 21 prochu');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.

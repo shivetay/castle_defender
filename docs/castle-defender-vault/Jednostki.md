@@ -10,6 +10,8 @@ Jednostki specjalne działają tylko we własnym kontekście ([[ADR/0061-jednost
 
 Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szybka, specjalna), a rekrutacja zużywa towary z budynków produkcyjnych: [[Klasy jednostek i produkcja]].
 
+Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): oddział ma do 10 miejsc, a jedno miejsce to kilku ludzi według klasy: strzelecka 20, lekka 15, ciężka 10, szybka 5, specjalna 2, inżynierowie 2, machiny i wozy 1 sztuka. Pełny oddział Łuczników to 200 ludzi. To tylko prezentacja: statystyki z tabel to siła całego miejsca, a limity i bitwa liczą miejsca.
+
 ## Epoka I — Gród (ok. 500–1050)
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |

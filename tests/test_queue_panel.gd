@@ -141,7 +141,8 @@ func test_unit_rows_grouped_by_building() -> bool:
 	assert_eq(rows[2]["time"], Hud.format_time(r.remaining_ms(barracks, T0 + 5000)), "czas ostatniego = koniec kolejki budynku")
 	assert_true((rows[1]["squad"] as String).begins_with("oddz. "), "oddział docelowy")
 	assert_eq(QueuePanel.footer_text(QueuePanel.Tab.UNITS, BuildQueue.new(), r, grid),
-			"Armia: 0/%d (+4)" % Recruitment.army_limit(grid), "armia względem limitu i w szkoleniu")
+			"Armia: 0 ludzi, 0/%d (+%d)" % [Recruitment.army_limit(grid), r.training_men()],
+			"armia w ludziach, miejsca względem limitu i ludzie w szkoleniu (#862)")
 	return true
 
 

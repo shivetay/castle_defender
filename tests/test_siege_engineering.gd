@@ -6,6 +6,9 @@ extends TestCase
 ## Taran je 5 Ży/h. Ten sam seed daje tę samą bitwę, a serwer zna te same tabele (migracje `*_siege_engineering.sql`
 ## i `*_cover_engines.sql`). Wojsko ma w widoku wszystkich jednostek zakładki epok.
 
+## Utrzymanie sprzed skali armii (#862): ta migracja ma jeszcze starą tabelę.
+const ArmyScale := preload("res://tests/test_army_scale.gd")
+
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const M := AttackPlan.Manoeuvre
@@ -640,7 +643,7 @@ func test_server_migration_knows_new_units() -> bool:
 	assert_true(sql.contains("as $$ select 23 $$"), "liczba w private.unit_count")
 	assert_true(sql.contains("CARRY = %s" % str(UnitTypes.CARRY.slice(0, 23))) and sql.contains("array%s" % str(UnitTypes.CARRY.slice(0, 23))),
 			"udźwig")
-	assert_true(sql.contains("UPKEEP = %s" % str(UnitTypes.UPKEEP.slice(0, 23))) and sql.contains("array%s" % str(UnitTypes.UPKEEP.slice(0, 23))),
+	assert_true(sql.contains("UPKEEP = %s" % str(ArmyScale.UPKEEP_BEFORE_862.slice(0, 23))) and sql.contains("array%s" % str(ArmyScale.UPKEEP_BEFORE_862.slice(0, 23))),
 			"utrzymanie (Taran 5)")
 	assert_true(sql.contains("TRAIN_TIME_S = %s" % str(RecruitmentConfig.TRAIN_TIME_S.slice(0, 23)))
 			and sql.contains("array%s" % str(RecruitmentConfig.TRAIN_TIME_S.slice(0, 23))), "czasy szkolenia")

@@ -4,6 +4,9 @@ extends TestCase
 ## Wojownika z toporem, który zostaje do szkolenia (ADR 0062). Bez topora nie ma rekrutacji. Ten sam seed daje
 ## tę samą bitwę.
 
+## Utrzymanie sprzed skali armii (#862): ta migracja ma jeszcze starą tabelę.
+const ArmyScale := preload("res://tests/test_army_scale.gd")
+
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const G := GoodsConfig.Good
@@ -82,7 +85,7 @@ func test_stats_costs_and_tech_from_note() -> bool:
 	assert_eq(UnitTypes.required_tech(d), "A52", "A52 Zaciąg drabów")
 	assert_eq([UnitTypes.hp(d), UnitTypes.attack(d), UnitTypes.attack_range(d), UnitTypes.speed(d)], [70, 14, 1, 4],
 			"Drab z notatki Jednostki")
-	assert_eq(UnitTypes.resource_cost(d), {R.FOOD: 10}, "10 żywności")
+	assert_eq(UnitTypes.resource_cost(d), {R.FOOD: 13}, "13 żywności (lekka ×1,25, #862)")
 	assert_eq(UnitTypes.goods_cost(d), {G.IRON_AXE: 1}, "topór żelazny")
 	assert_eq([UnitTypes.upkeep(d), UnitTypes.carry(d), RecruitmentConfig.TRAIN_TIME_S[d]], [1, 5, 25],
 			"utrzymanie 1/h, udźwig 5, 25 s")
@@ -112,7 +115,7 @@ func test_recruit_only_in_age_four_with_axe() -> bool:
 		assert_eq(rec.start(U.MERCENARY, barracks, Recruitment.NEW_SQUAD, grid, e, goods, research, 3, T0),
 				Recruitment.Result.OK, "z toporem")
 		assert_eq(goods.amounts[G.IRON_AXE], 1, "zeszedł jeden topór")
-		assert_eq(e.amounts[R.FOOD], 990, "zeszło 10 żywności")
+		assert_eq(e.amounts[R.FOOD], 987, "zeszło 13 żywności (lekka ×1,25, #862)")
 		runs.append([rec.save_data(), goods.amounts.duplicate(), e.amounts.duplicate()])
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	return true
@@ -245,7 +248,7 @@ func test_server_migration_knows_mercenary() -> bool:
 	# 32 rodzaje w tej migracji; od #625 (Ogniomistrz) najnowsze tabele są w *_fire_master.sql
 	assert_true(sql.contains("UNIT_COUNT = 32"), "liczba jednostek w komentarzu")
 	assert_true(sql.contains("as $$ select 32 $$"), "liczba w private.unit_count")
-	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
+	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", ArmyScale.UPKEEP_BEFORE_862],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
 		var first: Array = (pair[1] as Array).slice(0, 32)
 		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),

@@ -56,9 +56,9 @@ class Entry:
 	var bot := false
 	## Numer zamku-bota albo -1 (atak na gracza albo wynik bez znanego zamku).
 	var bot_idx := -1
-	## Polegli atakującego do okna wyniku po poprawce serwera.
+	## Polegli atakującego w ludziach (#862) do okna wyniku po poprawce serwera.
 	var fallen := 0
-	## Ranni, którzy wrócili do oddziałów (#108), do tego samego okna; plik sprzed #108 bez pola: 0.
+	## Ranni w ludziach (#862), którzy wrócili do oddziałów (#108), do tego samego okna; plik sprzed #108 bez pola: 0.
 	var healed := 0
 	## Czas dodania (s, Unix).
 	var added_unix := 0

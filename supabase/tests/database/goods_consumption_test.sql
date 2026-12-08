@@ -81,7 +81,7 @@ insert into public.castles (player_id, map_seed, save_version, data)
 
 -- ---- funkcje bilansu ----
 
-select is(private.unit_goods_cost(2), '{"15": 1, "17": 20}'::jsonb, 'Łucznik: łuk i 20 strzał');
+select is(private.unit_goods_cost(2), '{"15": 1, "17": 30}'::jsonb, 'Łucznik: łuk i 30 strzał (skala armii, #862)');
 select is(private.unit_goods_cost(99), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.trap_goods_cost(3), '{"17": 5, "20": 1}'::jsonb, 'pułapka 3: smoła i 5 strzał');
 

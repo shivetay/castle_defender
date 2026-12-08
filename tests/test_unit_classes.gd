@@ -73,7 +73,7 @@ func test_costs_use_goods_without_metal() -> bool:
 		for good: int in UnitTypes.goods_cost(unit):
 			assert_true(good >= 0 and good < GoodsConfig.count(), "%s: znany towar" % UnitTypes.unit_name(unit))
 	var G := GoodsConfig.Good
-	assert_eq(UnitTypes.goods_cost(U.ARCHER), {G.BOW: 1, G.ARROW: 20}, "Łucznik: łuk i 20 strzał (notatka)")
+	assert_eq(UnitTypes.goods_cost(U.ARCHER), {G.BOW: 1, G.ARROW: 30}, "Łucznik: łuk i 30 strzał (#862)")
 	assert_eq(UnitTypes.goods_cost(U.SHIELDBEARER), {G.SHIELD: 1, G.LEATHER_ARMOR: 1}, "Tarczownik: tarcza i zbroja")
 	assert_eq(UnitTypes.goods_cost(U.RIDER), {G.HORSE: 1, G.SADDLE: 1}, "Jeździec: koń i siodło")
 	return true

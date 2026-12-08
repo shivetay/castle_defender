@@ -497,12 +497,12 @@ static func limit_rect(left: float, right: float) -> Rect2:
 	return Rect2(left, TITLE_Y - 2, floorf((right - left) / 2.0), 12)
 
 
-## Tytuł ekranu z licznikiem armii i utrzymaniem w żywności (#214), np. „Wojsko 12/12 Ży 12/20 (?)”:
-## zajęte miejsca względem limitu i utrzymanie (Ży/h) względem produkcji żywności. Znak zapytania
-## mówi, że licznik da się dotknąć.
+## Tytuł ekranu z licznikiem armii i utrzymaniem w żywności (#214), np. „Wojsko 180 (12/12) Ży 12/20 (?)”:
+## ludzie wyszkoleni i w szkoleniu (#862), w nawiasie zajęte miejsca względem limitu i utrzymanie (Ży/h)
+## względem produkcji żywności. Znak zapytania mówi, że licznik da się dotknąć.
 static func title_text(r: Recruitment, g: BuildGrid, res: Research = null) -> String:
-	return Lang.t("Wojsko %d/%d Ży %d/%d (?)") % [r.army_size() + r.orders.size(), Recruitment.army_limit(g),
-			r.upkeep_used(), Recruitment.upkeep_limit(g, res)]
+	return Lang.t("Wojsko %d (%d/%d) Ży %d/%d (?)") % [r.army_men() + r.training_men(), r.army_size() + r.orders.size(),
+			Recruitment.army_limit(g), r.upkeep_used(), Recruitment.upkeep_limit(g, res)]
 
 
 ## Wskaźnik siły armii (#263), np. „Siła 145”: suma sił wyszkolonych jednostek (Strength.army).
@@ -714,7 +714,7 @@ static func state_text(r: Recruitment, unit: int, g: BuildGrid, res: Research, c
 		Recruitment.Result.NO_BUILDING:
 			var kind := UnitTypes.building(unit)
 			return Lang.t("brak: %s") % (Lang.t(BuildingTypes.NAMES[kind]) if kind >= 0 else Lang.t("budynku"))
-	return Lang.t("w armii %d") % r.army_of(unit)
+	return Lang.t("w armii %s") % RecruitmentConfig.count_text(unit, r.army_of(unit))
 
 
 ## Koszt w zamku epoki `castle_age` jako tekst, np. „10 Ży, 1 Łuk, 20 Strzały”.

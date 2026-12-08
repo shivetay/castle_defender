@@ -8,13 +8,9 @@ const U := UnitTypes.Unit
 
 func test_texts() -> bool:
 	assert_eq(SiegePrompt.title_text(0), "Oblężenie: fala 1/%d" % PveWaves.COUNT, "tytuł")
-	assert_eq(SiegePrompt.enemy_text(0), "Wróg: 3 jednostki", "fala 1")
-	assert_eq(SiegePrompt.enemy_text(1), "Wróg: 5 jednostek", "fala 2")
-	assert_eq(SiegePrompt.units_word(1), "jednostka", "1")
-	assert_eq(SiegePrompt.units_word(22), "jednostki", "22")
-	assert_eq(SiegePrompt.units_word(12), "jednostek", "12")
-	assert_eq(SiegePrompt.army_text(2), "3 %s, 2 %s" % [UnitTypes.unit_name(U.PEASANT), UnitTypes.unit_name(U.AXE_WARRIOR)],
-			"skład fali 3")
+	assert_eq(SiegePrompt.enemy_text(0), "Wróg: %d ludzi" % RecruitmentConfig.men_in(PveWaves.squads(0)), "fala 1 w ludziach")
+	assert_eq(SiegePrompt.army_text(2), "%d %s, %d %s" % [RecruitmentConfig.men(U.PEASANT, 3), UnitTypes.unit_name(U.PEASANT),
+			RecruitmentConfig.men(U.AXE_WARRIOR, 2), UnitTypes.unit_name(U.AXE_WARRIOR)], "skład fali 3 w ludziach")
 	var reward := PveWaves.reward(2)
 	assert_eq(SiegePrompt.reward_text(reward), "Nagroda: " + Hud.cost_text(reward), "nagroda")
 	assert_eq(SiegePrompt.reward_text([] as Array[int]), SiegePrompt.OFFLINE_REWARD, "bez sieci")

@@ -56,26 +56,16 @@ static func title_text(wave: int) -> String:
 	return Lang.t("%s (wróg epoki %s)") % [title, BotRoster.ROMAN[PveWaves.enemy_age(wave)]]
 
 
-## „Wróg: 5 jednostek”.
+## „Wróg: 75 ludzi”: ludzie według klasy (#862, ADR 0121).
 static func enemy_text(wave: int) -> String:
-	return Lang.t("Wróg: %d %s") % [PveWaves.size(wave), units_word(PveWaves.size(wave))]
+	return Lang.t("Wróg: %s") % RecruitmentConfig.men_text(RecruitmentConfig.men_in(PveWaves.squads(wave)))
 
 
-static func units_word(n: int) -> String:
-	if n == 1:
-		return "jednostka"
-	var last := n % 10
-	var tens := n % 100
-	if last >= 2 and last <= 4 and (tens < 12 or tens > 14):
-		return "jednostki"
-	return "jednostek"
-
-
-## Skład fali w jednej linii, np. „3 Chłop, 2 Topornik”.
+## Skład fali w jednej linii w ludziach (#862), np. „45 Kmieć, 30 Topornik”.
 static func army_text(wave: int) -> String:
 	var parts: PackedStringArray = []
 	for sq: Array in PveWaves.squads(wave):
-		parts.append("%d %s" % [int(sq[1]), UnitTypes.unit_name(int(sq[0]))])
+		parts.append("%d %s" % [RecruitmentConfig.men(int(sq[0]), int(sq[1])), UnitTypes.unit_name(int(sq[0]))])
 	return ", ".join(parts)
 
 

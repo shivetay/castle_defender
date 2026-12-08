@@ -4,6 +4,9 @@ extends TestCase
 ## wręcz jak lekka piechota, broni zamku i jest osłaniany przez Kota (podkop to #460). Ten sam seed daje tę samą bitwę,
 ## a serwer zna te same tabele i technologie (migracja `*_siege_tower_miner.sql`).
 
+## Utrzymanie sprzed skali armii (#862): ta migracja ma jeszcze starą tabelę.
+const ArmyScale := preload("res://tests/test_army_scale.gd")
+
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const M := AttackPlan.Manoeuvre
@@ -284,7 +287,7 @@ func test_server_migration_knows_new_units() -> bool:
 	# 29 rodzajów w tej migracji; od #622 (Pikinier i Hakownik) najnowsze tabele są w *_pikeman_arquebusier.sql
 	assert_true(sql.contains("UNIT_COUNT = 29"), "liczba jednostek w komentarzu")
 	assert_true(sql.contains("as $$ select 29 $$"), "liczba w private.unit_count")
-	for pair: Array in [["CARRY", UnitTypes.CARRY.slice(0, 29)], ["UPKEEP", UnitTypes.UPKEEP.slice(0, 29)],
+	for pair: Array in [["CARRY", UnitTypes.CARRY.slice(0, 29)], ["UPKEEP", ArmyScale.UPKEEP_BEFORE_862.slice(0, 29)],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S.slice(0, 29)]]:
 		assert_true(sql.contains("%s = %s" % [pair[0], str(pair[1])]) and sql.contains("array%s" % str(pair[1])), pair[0] as String)
 	assert_true(sql.contains("[2, \"A10\", %d], [2, \"A30\", %d]]" % [K.FORGE, K.FORGE]), "reguły Wieży i Górnika")

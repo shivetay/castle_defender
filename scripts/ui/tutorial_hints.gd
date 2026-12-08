@@ -1,6 +1,6 @@
 class_name TutorialHints
 extends RefCounted
-## Mini-samouczek UI (#251): przy pierwszych celach TutorialGoals (Postaw Koszary, Wyszkol 6 żołnierzy)
+## Mini-samouczek UI (#251): przy pierwszych celach TutorialGoals (Postaw Koszary, Wyszkol 90 żołnierzy)
 ## podświetla element, w który trzeba teraz dotknąć: Buduj → zakładka Wojsko → kafelek Koszar →
 ## Postaw → mapa → Buduj w podglądzie (#509) → Gotowe, potem Wojsko → Chłop → Szkol. Krok wynika wyłącznie z bieżącego celu i stanu
 ## interfejsu (Ui), więc nie trzeba go zapisywać, a po spełnieniu celu wskazanie samo przechodzi dalej.
@@ -36,7 +36,7 @@ enum State { ASK, ON, OFF, DONE }
 
 const BARRACKS := BuildingTypes.Kind.BARRACKS
 const PEASANT := UnitTypes.Unit.PEASANT
-## Cele z GOALS, które mają wskazania (indeksy): Postaw Koszary, Wyszkol 6 żołnierzy.
+## Cele z GOALS, które mają wskazania (indeksy): Postaw Koszary, Wyszkol 90 żołnierzy.
 const GOAL_BARRACKS := 0
 const GOAL_ARMY := 1
 ## Zakładka Wojsko w panelu budowy.
@@ -71,7 +71,7 @@ class Ui:
 	var recruit_selected := -1
 	## Czy w zamku stoi (albo czeka w kolejce) Koszary.
 	var barracks_placed := false
-	## Armia razem z jednostkami w szkoleniu.
+	## Ludzie w armii i w szkoleniu (#862, Recruitment.army_men i training_men).
 	var army := 0
 	var training := 0
 
@@ -144,7 +144,7 @@ static func _army_step(ui: Ui) -> int:
 	return Step.HUD_ARMY
 
 
-## Ilu żołnierzy brakuje do celu „Wyszkol 6” po doliczeniu tych w szkoleniu.
+## Ilu żołnierzy (ludzi) brakuje do celu „Wyszkol 90” po doliczeniu tych w szkoleniu.
 static func missing(ui: Ui) -> int:
 	var need := int((TutorialGoals.GOALS[GOAL_ARMY] as Array)[3])
 	return maxi(0, need - ui.army - ui.training)

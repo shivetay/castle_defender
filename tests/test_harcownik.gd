@@ -5,6 +5,9 @@ extends TestCase
 ## W ataku najwyżej 1 oddział dziedzictwa, w obronie walczy tylko pierwszy. Serwer zna te same liczby
 ## (migracja `*_harcownik.sql`). Ten sam seed daje tę samą bitwę.
 
+## Utrzymanie sprzed skali armii (#862): ta migracja ma jeszcze starą tabelę.
+const ArmyScale := preload("res://tests/test_army_scale.gd")
+
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const G := GoodsConfig.Good
@@ -311,7 +314,7 @@ func test_server_migration_knows_harcownik() -> bool:
 	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
 	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
-	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
+	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", ArmyScale.UPKEEP_BEFORE_862],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
 		assert_true(sql.contains("%s = %s" % [pair[0], str(pair[1])]) and sql.contains("array%s" % str(pair[1])),
 				pair[0] as String)
