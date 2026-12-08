@@ -1,6 +1,6 @@
 extends TestCase
 ## Wiki (#803): hasła z danych gry dla każdej jednostki, budynku, towaru i generała, reguły PvP (Odwet, #41; Start ataku, #834;
-## Sezony i ligi, #640; Władcy, #871), hasła jednostek bez liczb,
+## Sezony i ligi, #640; Władcy, #871), hasła jednostek z liczbami tylko w oddziale i koszcie (#919),
 ## a lista, zakładki i treść mieszczą się na ekranie 320×180.
 
 const U := UnitTypes.Unit
@@ -138,16 +138,29 @@ func test_units_sorted_by_age() -> bool:
 	return true
 
 
-## Hasło jednostki (decyzja właścicielki): epoka, ciąg produkcyjny, kogo bije i kto kontruje, bez liczb.
-func test_unit_entry_without_numbers() -> bool:
+## Hasło jednostki (decyzja właścicielki, #919): epoka, oddział i koszt miejsca z liczbami, ciąg produkcyjny,
+## kogo bije i kto kontruje; liczby tylko w liniach oddziału i kosztu.
+func test_unit_entry_numbers() -> bool:
 	var archer := _text(_find(WikiText.entries(S.UNITS), UnitTypes.unit_name(U.ARCHER)))
 	assert_true(archer.contains("Epoka I"), "epoka")
+	assert_true(archer.contains("Oddział: do 10 miejsc po 20 ludzi, pełny to 200 ludzi."), "ludzie w oddziale")
+	assert_true(archer.contains("Koszt miejsca: Żywność 15, Łuk 1, Strzały 30."), "koszt miejsca z towarami")
 	assert_true(archer.contains("Łuk: Łukmistrz"), "łuk od Łukmistrza")
 	assert_true(archer.contains("Strzały: Grotnik, z: Drewno, Kość, Pióra."), "strzały w epoce I bez żelaza")
 	assert_true(archer.contains("Dobrze bije:") and archer.contains("Kontruje ją:"), "przewagi")
+	var ram := _text(_find(WikiText.entries(S.UNITS), UnitTypes.unit_name(U.RAM)))
+	assert_true(ram.contains("Oddział: do 10 sztuk."), "machina w sztukach")
+	assert_true(ram.contains("Koszt sztuki: Drewno 60, Mokre skóry 2, Lina 1."), "koszt sztuki")
+	var buckler := _text(_find(WikiText.entries(S.UNITS), UnitTypes.unit_name(U.BUCKLER_SWORDSMAN)))
+	assert_true(buckler.contains("W zamku epoki IV zamiast tego: Miecz 1, Puklerz żelazny 1."), "koszt w epoce IV")
 	var digits := RegEx.create_from_string("[0-9]")
 	for e in WikiText.entries(S.UNITS):
-		assert_true(digits.search(_text(e).replace("Epoka", "")) == null, "%s: bez liczb" % e.title)
+		assert_true(_text(e).contains("Oddział: do ") and (_text(e).contains("Koszt miejsca: ")
+				or _text(e).contains("Koszt sztuki: ")), "%s: oddział i koszt" % e.title)
+		for line in e.body:
+			if line.begins_with("Oddział:") or line.begins_with("Koszt ") or line.begins_with("W zamku epoki"):
+				continue
+			assert_true(digits.search(line.replace("Epoka", "")) == null, "%s: bez liczb poza kosztem: %s" % [e.title, line])
 	return true
 
 
