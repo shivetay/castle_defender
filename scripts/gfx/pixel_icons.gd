@@ -353,6 +353,12 @@ const TREASURY_SIZE := 10
 const TREASURY: Array = [["...xxxxx..", "...xiaax..", ".kkkxaxkk.", "kwwwwxwwwk", "kllllllllk", "kkkkTTkkkk",
 		"kmmmyTmmmk", "kmmmkkmmmk", "kmmmmmmmmk", ".kkkkkkkk."]]
 static var _treasury_atlas: ImageTexture
+## Dar władcy (#49, ADR 0119) 10×10 przy portrecie: czerwona szkatuła przewiązana złotą wstęgą z kokardą (inna
+## sylwetka niż skrzynia Poborcy CHEST i kufer Skarbca TREASURY).
+const GIFT_SIZE := 10
+const GIFT: Array = [["..TT..TT..", ".T.yTTy.T.", "kkkkTTkkkk", "kRRRTyRRrk", "kkkkTTkkkk", ".kRRTyRrk.",
+		".kRRTyRrk.", ".kRRTyRrk.", ".kRRTyRrk.", ".kkkkkkkk."]]
+static var _gift_atlas: ImageTexture
 ## Odznaka ligi (#640, ADR 0111): tarcza 7×8 w kolorach ligi. `o` obrys i `s` cień (Palette.LEAGUE_SHADES),
 ## `f` wypełnienie (Palette.LEAGUES), `h` blask (INK). Atlas ma 6 odznak obok siebie, indeks = liga.
 const LEAGUE_BADGE_SIZE := Vector2i(7, 8)
@@ -377,6 +383,10 @@ static var _unit_atlas: ImageTexture
 ## i usypany u dołu, strużka w szyjce.
 const HOURGLASS: Array = [["kwwwwwk", ".kTTTk.", "..kTk..", "...T...", "..kLk..", ".kLTLk.", "kwwwwwk"]]
 static var _hourglass_atlas: ImageTexture
+## Dar władcy (#49) 7×7: miecz po skosie (losowa broń: stalowa głownia, złoty jelec, drewniana rękojeść) i skrzynka
+## z deskami (losowy towar do produkcji). Rysuje je FairWheel na kole i w oknie daru.
+const SWORD: Array = [["......f", ".....fE", "....fEe", ".T.fEe.", "..TEe..", ".mkT...", "mk..T.."]]
+const CRATE: Array = [["kkkkkkk", "klwwwlk", "kmkkkmk", "kwlwlwk", "kwwlwwk", "kmlwlmk", "kkkkkkk"]]
 ## Dwie strzałki 7×7 w przeciwne strony (Losuj w Wyprawie): górna w prawo, dolna w lewo, w kolorze napisów (INK).
 const REFRESH: Array = [["....i..", "iiiiii.", "....i..", ".......", "..i....", ".iiiiii", "..i...."]]
 static var _refresh_atlas: ImageTexture
@@ -702,6 +712,20 @@ static func draw_chest(ci: CanvasItem, r: Rect2, active: bool = false) -> void:
 	ci.draw_texture_rect_region(_chest_atlas, Rect2(at, Vector2(CHEST_SIZE, CHEST_SIZE)), src)
 	if active:
 		ci.draw_texture_rect_region(_chest_atlas, Rect2(at, Vector2(CHEST_SIZE, CHEST_SIZE)), src,
+				Color(Palette.SHADOW, PixelUi.DIM_TINT))
+
+
+## Rysuje Dar władcy (GIFT) na środku prostokąta `r` z ciemnym tłem na cały `r`, jak skrzynię Poborcy;
+## `active` przyciemnia go pod palcem.
+static func draw_gift(ci: CanvasItem, r: Rect2, active: bool = false) -> void:
+	if _gift_atlas == null:
+		_gift_atlas = ImageTexture.create_from_image(make_atlas(GIFT))
+	ci.draw_rect(r, Color(Palette.SHADOW, 0.8))
+	var at := (r.position + (r.size - Vector2(GIFT_SIZE, GIFT_SIZE)) / 2).floor()
+	var src := Rect2(0, 0, GIFT_SIZE, GIFT_SIZE)
+	ci.draw_texture_rect_region(_gift_atlas, Rect2(at, Vector2(GIFT_SIZE, GIFT_SIZE)), src)
+	if active:
+		ci.draw_texture_rect_region(_gift_atlas, Rect2(at, Vector2(GIFT_SIZE, GIFT_SIZE)), src,
 				Color(Palette.SHADOW, PixelUi.DIM_TINT))
 
 

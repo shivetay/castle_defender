@@ -1103,6 +1103,15 @@ w sekcji „Następny etap”.
   z najbliższym zapisem zamku (`castle_loot_pending`). Karta budynku pokazuje złoto w skrzyni i czas do następnej
   doby, a Gospodarka w statystykach Dworu stawkę na dobę. Migracja `tax_collector` i funkcja `tax_claim` są na projekcie
   `castle_defender` (4.12.2026), więc klient może wyjść po merge'u.
+- **Dar władcy** (#49, ADR 0119): nagroda za codzienne logowanie. Raz na dobę Europe/Warsaw, online, gracz odbiera dar;
+  seria trwa 7 dni, opuszczony dzień cofa ją do dnia 1, po dniu 7 cykl zaczyna się od nowa, a seria przechodzi przez
+  sezony. Dzień 1 to stała paczka (10 zł, 200 Dr, 200 Ka), dni 2–7 losuje serwer z puli w `login_reward_settings`
+  (koło jarmarczne albo paczka; surowce × epoka, towary z epoki zamku i wcześniejszych, amunicja ×3; pule
+  tymczasowe). Nagroda idzie przez `castle_loot_pending` (nadmiar ponad magazyn przepada, okno ostrzega), a
+  przyspieszenie budowy skraca budowę w toku albo czeka na nią do 7 dni. Okno otwiera się samo przy pierwszym wejściu
+  w dobie, potem dar stoi przy portrecie (kropka, gdy czeka). Edge Function `login_reward` (`status`, `claim`,
+  `build`), funkcje tylko dla `service_role`. Kolejność wdrożenia: migracja `login_reward`, funkcja `login_reward`,
+  potem klient; bez nich ikona daru się nie pokazuje. Konfigurację zmieni panel admina (#911).
 - **Flagi z panelu admina** (#280, ADR 0021): klient czyta `public.feature_flags` po połączeniu i co 15 minut
   (`scripts/net/feature_flags.gd`, `SupabaseClient.is_feature_active`), okno od–do na czasie serwera, cache na
   telefonie. Bez wiersza `feature.*` jest włączone, `offer.*` i `event.*` wyłączone; na razie żadna funkcja

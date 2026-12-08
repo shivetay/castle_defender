@@ -125,6 +125,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania\|0116]] | Płatności Google Play: złoto za PLN, trwałe odblokowania, weryfikacja na serwerze | przyjęty | #174 |
 | [[ADR/0117-staropolskie-nazwy-i-marka-dunholm\|0117]] | Staropolskie nazwy budynków i jednostek, obóz ataku, marka Dunholm | przyjęty | #400 |
 | [[ADR/0118-nazwy-ofert-targu-po-angielsku\|0118]] | Nazwy grup i ofert Targu po polsku i angielsku | przyjęty | #451 |
+| [[ADR/0119-dar-wladcy-nagroda-za-logowanie\|0119]] | Dar władcy: nagroda za logowanie przez 7 dni z kołem jarmarcznym | przyjęty | #49 |
 | [[ADR/0120-woz-kupca-wizyta-z-panelu-admina\|0120]] | Wóz kupca: wizyta z panelu admina i sprzedaż przez serwer | przyjęty | #268 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396).

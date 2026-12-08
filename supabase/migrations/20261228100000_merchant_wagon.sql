@@ -11,7 +11,7 @@
 -- - opcjonalna cena w złocie z gry (`price_gold`, od 1) przy każdym rodzaju: serwer sprawdza złoto z zamku razem
 --   z łupem czekającym (`no_gold`) i zdejmuje cenę przez łup czekający, jak przy generale ze sklepu (#599).
 -- Cena w złocie poza generałem jest tylko w grupie wozu (`price_merchant_only`), więc Targ działa jak dotąd.
--- Górna granica złota (`private.ruler_gold_left`, jak w `*_generals_reserve.sql`) odejmuje każdą zapłaconą cenę,
+-- Górna granica złota (`private.ruler_gold_left`, jak w `*_login_reward.sql`) odejmuje każdą zapłaconą cenę,
 -- a nie tylko cenę generała, żeby zapis zamku nie mógł oddać złota wydanego u kupca (`gold_unbacked`).
 --
 -- Uprawnienia: `merchant` czyta `authenticated`, ustawia tylko admin przy dodaniu grupy (RLS `public.is_admin()`),
@@ -349,7 +349,7 @@ grant execute on function public.claim_offer(uuid, bigint) to service_role;
 -- Górna granica złota: cena z wozu kupca
 -- ---------------------------------------------------------------------------------------------
 
--- Jak w `*_generals_reserve.sql`, z ceną każdej zapłaconej oferty (generał i wóz kupca) zamiast tylko generała.
+-- Jak w `*_login_reward.sql` (Dar władcy, #49), z ceną każdej zapłaconej oferty (generał i wóz kupca) zamiast tylko generała.
 create or replace function private.ruler_gold_left(p_player uuid, p_generals jsonb, p_paid integer)
 returns bigint
 language sql
@@ -373,6 +373,9 @@ as $$
     -- Poborca podatkowy (#372): złoto wypłacone ze skrzyni przez claim_tax; reset zamku kasuje wiersz
     -- zamku razem z sumą, więc liczy się od nowa
     + coalesce((select t.paid from public.castle_tax t where t.player_id = p_player), 0)
+    -- Dar władcy (#49): złoto z odbiorów od początku liczenia zamku
+    + coalesce((select sum(l.reward[4]) from public.login_reward_claims l
+        where l.player_id = p_player and l.claimed_at >= private.castle_epoch(p_player)), 0)
     -- generałowie w składzie i w rezerwie (#788, kupieni z zamku na serwerze zostają): rekrutacja 50 tylko
     -- zwykłego, sklepowy jest opłacony ceną z odbioru
     - coalesce((select sum((private.general_spend(e.kind, e.level, e.xp))[1])

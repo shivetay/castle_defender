@@ -226,6 +226,10 @@ const LEAGUE_SHADES: Array[Color] = [WOOD[1], STONE[0], PORTRAIT[0], AWNING[4], 
 ## żeby godło ligi (Palette.LEAGUES) odcinało się od pola: czerwień, błękit, zieleń, purpura, łupek, brąz.
 const SEASON_CRESTS: Array[Color] = [ROOF_TILE_RED[1], WATER[1], GRASS[1], IMPERIAL[0], SLATE[1], WOOD[1]]
 
+## Koło jarmarczne Daru władcy (#49, ADR 0119): wyblakła farba pól (czerwień, ochra, błękit, zieleń), łuszcząca się
+## do drewna (WOOD), na zmianę w kolejności pól.
+const FAIR_PAINT: Array[Color] = [Color("a5584a"), Color("c49a58"), Color("5e7c92"), Color("6c8a58")]
+
 ## Mgła wojny w planie ataku (#828): jasne, dzienne chmury od cienia pod kłębem (0) do błysku na wierzchu (4).
 ## Lekko chłodne i przygaszone, żeby odcinały się od ciemnej trawy, ale nie świeciły jak tekst UI.
 const FOG_CLOUD: Array[Color] = [Color("5e6577"), Color("858c9c"), Color("aab0bc"), Color("cacdd4"), Color("e6e7e4")]
