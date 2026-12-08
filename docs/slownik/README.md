@@ -9,7 +9,7 @@ Na razie nie korzysta z niego `TranslationServer`. Decyzje i niespójności opis
 | Kolumna | Znaczenie |
 | --- | --- |
 | `klucz` | stabilny klucz tłumaczenia: `building.<rodzaj>`, `unit.<rodzaj>`, `good.<towar>`, `tech.<kod>` itd., z nazw enumów w kodzie |
-| `sekcja` | grupa jak w #400 (surowce, epoki, budynki, towary, jednostki, manewry, zadania, pułapki, badania, władcy, generałowie, doktryny, wynik, ui, atak, obrona, ligi, skarbiec, wiki, branding) |
+| `sekcja` | grupa jak w #400 (surowce, epoki, budynki, towary, jednostki, manewry, zadania, pułapki, badania, władcy, generałowie, doktryny, wynik, ui, atak, obrona, ligi, skarbiec, wiki, branding, boty) |
 | `pl`, `pl_skrot` | nazwa pełna i skrót na kafelku, tak jak w kodzie |
 | `en`, `en_skrot` | szkic angielski (skrót tylko tam, gdzie gra ma skrót PL) |
 | `status_pl` | `OK` albo `poprawione (PL)`, czyli nazwa zmieniona w #400 ([ADR 0117](../castle-defender-vault/ADR/0117-staropolskie-nazwy-i-marka-dunholm.md)) |
@@ -22,5 +22,5 @@ Na razie nie korzysta z niego `TranslationServer`. Decyzje i niespójności opis
 
 Pozycje z danych gry (`EconomyConfig`, `Ages`, `BuildingTypes`, `GoodsConfig`, `UnitTypes`, `RecruitmentConfig`, `AttackPlan`,
 `DefensePlan`, `TrapConfig`, `TechTree`, `Rulers`, `RulerPerks`, `Generals`, `CastleDoctrine`, `BattleResult`) mają klucze
-z enumów, więc nowa jednostka czy budynek to nowy wiersz z kluczem z enumu. Pozostałe wiersze (UI, wyniki, ligi, Skarbiec)
+z enumów, więc nowa jednostka czy budynek to nowy wiersz z kluczem z enumu. Pozostałe wiersze (UI, wyniki, ligi, Skarbiec, boty `bot.<indeks w BotRoster.NAMES>`)
 dopisuje się ręcznie. Przy zmianie nazwy w kodzie zmieniasz `pl` i `status_pl` w tym pliku.

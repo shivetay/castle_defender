@@ -454,3 +454,83 @@ wiki.extra_perks,wiki,Perki dodatkowe,,Extra perks,,OK,EN draft,71,51,,
 wiki.engineering,wiki,Inżynieria,,Engineering,,OK,EN draft,45,52,,
 wiki.polearms,wiki,Drzewce,,Polearms,,OK,EN draft,35,40,,
 wiki.bolts,wiki,Bełty,,Bolts,,OK,EN draft,22,23,,
+bot.0,boty,Gródek,,Little Fort,,OK,EN draft,29,48,,epoka I
+bot.1,boty,Bobrowa Wola,,Beaverfield,,OK,EN draft,59,54,,epoka I
+bot.2,boty,Lisi Jar,,Fox Hollow,,OK,EN draft,35,48,,epoka I
+bot.3,boty,Kamienny Bród,,Stoneford,,OK,EN draft,61,43,,epoka I
+bot.4,boty,Wilcze Doły,,Wolfpits,,OK,EN draft,51,38,,epoka I
+bot.5,boty,Sokola Góra,,Falcon Hill,,OK,EN draft,52,51,,epoka I
+bot.6,boty,Mszany Gród,,Mossy Fort,,OK,EN draft,52,46,,epoka I
+bot.7,boty,Zbójecki Gród,,Brigands' Fort,,OK,EN draft,61,62,,epoka I
+bot.8,boty,Bielsko Stare,,Old Bielsko,,OK,EN draft,60,51,,epoka I
+bot.9,boty,Czarny Las,,Blackwood,,OK,EN draft,46,45,,epoka I
+bot.10,boty,Dębowe Wzgórze,,Oak Hill,,OK,EN draft,69,36,,epoka I
+bot.11,boty,Jastrzębiec,,Hawkstead,,OK,EN draft,52,44,,epoka I
+bot.12,boty,Krucza Skała,,Raven Rock,,OK,EN draft,57,48,,epoka I
+bot.13,boty,Niedźwiedzi Kąt,,Bear's Nook,,OK,EN draft,69,49,,epoka I
+bot.14,boty,Orle Gniazdo,,Eagle's Nest,,OK,EN draft,56,53,,epoka I
+bot.15,boty,Żelazny Bród,,Ironford,,OK,EN draft,56,38,,epoka I
+bot.16,boty,Wronia Wieża,,Crow Tower,,OK,EN draft,57,48,,epoka I
+bot.17,boty,Turzy Róg,,Aurochs Horn,,OK,EN draft,40,57,,epoka I
+bot.18,boty,Smocza Jama,,Dragon's Den,,OK,EN draft,54,54,,epoka I
+bot.19,boty,Gród Pięciu Wież,,Fort of Five Towers,,OK,EN draft,73,87,,epoka I
+bot.20,boty,Brzozowy Gród,,Birch Fort,,OK,EN draft,62,45,,epoka II
+bot.21,boty,Kozi Gród,,Goat Fort,,OK,EN draft,41,40,,epoka II
+bot.22,boty,Sowia Góra,,Owl Hill,,OK,EN draft,47,37,,epoka II
+bot.23,boty,Głęboki Rów,,Deep Ditch,,OK,EN draft,52,45,,epoka II
+bot.24,boty,Jelenia Struga,,Stag Brook,,OK,EN draft,65,46,,epoka II
+bot.25,boty,Grodzisko Nowe,,New Hillfort,,OK,EN draft,67,56,,epoka II
+bot.26,boty,Mglisty Bród,,Misty Ford,,OK,EN draft,55,45,,epoka II
+bot.27,boty,Bursztynowa Wola,,Amberfield,,OK,EN draft,77,49,,epoka II
+bot.28,boty,Kamienica,,Stonehouse,,OK,EN draft,43,48,,epoka II
+bot.29,boty,Ognisty Wał,,Fire Rampart,,OK,EN draft,50,56,,epoka II
+bot.30,boty,Rogaty Gród,,Horned Fort,,OK,EN draft,50,51,,epoka II
+bot.31,boty,Srebrny Potok,,Silver Brook,,OK,EN draft,60,57,,epoka II
+bot.32,boty,Dzicza Skała,,Boar Rock,,OK,EN draft,56,42,,epoka II
+bot.33,boty,Strażnica Graniczna,,Border Watch,,OK,EN draft,89,57,,epoka II
+bot.34,boty,Książęcy Gród,,Duke's Fort,,OK,EN draft,60,48,,epoka II
+bot.35,boty,Wysoki Wał,,High Rampart,,OK,EN draft,47,56,,epoka II
+bot.36,boty,Gród nad Wisłą,,Fort on the Vistula,,OK,EN draft,65,85,,epoka II
+bot.37,boty,Biały Gród,,White Fort,,OK,EN draft,45,45,,epoka II
+bot.38,boty,Złota Brama,,Golden Gate,,OK,EN draft,52,51,,epoka II
+bot.39,boty,Stołeczny Gród,,Capital Fort,,OK,EN draft,65,54,,epoka II
+bot.40,boty,Kamienny Gród,,Stone Fort,,OK,EN draft,61,45,,epoka III
+bot.41,boty,Biała Baszta,,White Tower,,OK,EN draft,55,51,,epoka III
+bot.42,boty,Zamek nad Przełomem,,Castle at the Gorge,,OK,EN draft,93,85,,epoka III
+bot.43,boty,Orla Warownia,,Eagle Stronghold,,OK,EN draft,63,76,,epoka III
+bot.44,boty,Wapienna Skała,,Limestone Rock,,OK,EN draft,67,66,,epoka III
+bot.45,boty,Rycerski Zamek,,Knights' Castle,,OK,EN draft,66,66,,epoka III
+bot.46,boty,Smolna Brama,,Tar Gate,,OK,EN draft,59,35,,epoka III
+bot.47,boty,Szara Warownia,,Grey Stronghold,,OK,EN draft,68,70,,epoka III
+bot.48,boty,Zamek Kasztelański,,Castellan's Castle,,OK,EN draft,86,82,,epoka III
+bot.49,boty,Wysoka Baszta,,High Tower,,OK,EN draft,61,46,,epoka III
+bot.50,boty,Kruczy Zamek,,Raven Castle,,OK,EN draft,57,57,,epoka III
+bot.51,boty,Mur Graniczny,,Border Wall,,OK,EN draft,61,53,,epoka III
+bot.52,boty,Żelazna Brama,,Iron Gate,,OK,EN draft,63,40,,epoka III
+bot.53,boty,Zamek na Skale,,Castle on the Rock,,OK,EN draft,66,81,,epoka III
+bot.54,boty,Królewska Baszta,,King's Tower,,OK,EN draft,77,53,,epoka III
+bot.55,boty,Stara Warownia,,Old Stronghold,,OK,EN draft,67,66,,epoka III
+bot.56,boty,Gniazdo Rycerzy,,Knights' Nest,,OK,EN draft,69,56,,epoka III
+bot.57,boty,Zamek Trzech Wież,,Castle of Three Towers,,OK,EN draft,80,101,ryzyko ucięcia,epoka III
+bot.58,boty,Kamienna Korona,,Stone Crown,,OK,EN draft,72,52,,epoka III
+bot.59,boty,Twierdza Królewska,,Royal Fortress,,OK,EN draft,87,65,,epoka III
+bot.60,boty,Ceglany Zamek,,Brick Castle,,OK,EN draft,62,55,,epoka IV
+bot.61,boty,Prochowa Baszta,,Powder Tower,,OK,EN draft,72,58,,epoka IV
+bot.62,boty,Szaniec Graniczny,,Border Redoubt,,OK,EN draft,79,66,,epoka IV
+bot.63,boty,Rondel nad Rzeką,,River Rondel,,OK,EN draft,75,57,,epoka IV
+bot.64,boty,Zamek Hetmański,,Hetman's Castle,,OK,EN draft,72,68,,epoka IV
+bot.65,boty,Twierdza Nadbrzeżna,,Riverside Fortress,,OK,EN draft,91,85,,epoka IV
+bot.66,boty,Działowa Góra,,Cannon Hill,,OK,EN draft,62,51,,epoka IV
+bot.67,boty,Kamienny Bastion,,Stone Bastion,,OK,EN draft,74,59,,epoka IV
+bot.68,boty,Warownia Starosty,,Starost's Stronghold,,OK,EN draft,80,91,,epoka IV
+bot.69,boty,Zamek na Wyspie,,Island Castle,,OK,EN draft,70,60,,epoka IV
+bot.70,boty,Czarna Bombarda,,Black Bombard,,OK,EN draft,73,63,,epoka IV
+bot.71,boty,Wały Królewskie,,Royal Ramparts,,OK,EN draft,72,66,,epoka IV
+bot.72,boty,Twierdza Pogranicza,,Borderland Fortress,,OK,EN draft,90,91,,epoka IV
+bot.73,boty,Bastion Wschodni,,Eastern Bastion,,OK,EN draft,75,69,,epoka IV
+bot.74,boty,Zamek Wojewody,,Voivode's Castle,,OK,EN draft,69,74,,epoka IV
+bot.75,boty,Ognista Brama,,Fire Gate,,OK,EN draft,61,40,,epoka IV
+bot.76,boty,Żelazny Bastion,,Iron Bastion,,OK,EN draft,69,54,,epoka IV
+bot.77,boty,Twierdza Hetmańska,,Hetman's Fortress,,OK,EN draft,86,78,,epoka IV
+bot.78,boty,Gwiaździsta Twierdza,,Star Fortress,,OK,EN draft,94,60,,epoka IV
+bot.79,boty,Twierdza Koronna,,Crown Fortress,,OK,EN draft,76,67,,epoka IV
