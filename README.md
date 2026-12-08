@@ -1049,6 +1049,12 @@ w sekcji „Następny etap”.
   (Edge Function `shop_claim`, migracje `market` i `shop`), nagroda przychodzi z najbliższym zapisem zamku.
   Kolejność wdrożenia: poprawka panelu admina (bez `updated_by`), migracje `market` i `shop`, funkcja
   `shop_claim`, podniesienie `min_code`, dopiero potem klient.
+- **Wóz kupca** (#268, ADR 0120): na czas wizyty ustawionej w panelu admina (zakładka Wóz, flaga
+  `offer.merchant_wagon` z oboma końcami okna) na Targu stoi wóz z kupcem. Dotknięcie wozu otwiera panel Targu
+  w trybie wozu: do 3 ofert specjalnych z grupy `merchant`, „Odjeżdża za …”, opcjonalna cena w złocie z gry
+  („Kup N Zł”), każda oferta raz na wizytę („Kupione”). Sprzedaje serwer (`merchant_catalog`, `shop_claim`,
+  migracja `merchant_wagon`). Kolejność wdrożenia: migracja `merchant_wagon`, funkcja `shop_claim`, panel admina
+  z zakładką Wóz, dopiero potem wizyta.
 - **Tablica i Wieści** (#707, ADR 0085): Tablica (2×2) stoi od startu przy Dworze, po Targu, jedna, bez poziomów,
   rozbiórki i przenoszenia; stary zapis dostaje ją przy wczytaniu, a bez wolnego 2×2 HUD prosi „Zrób miejsce 2×2
   na Tablicę”. Rysuje się w materiałach epoki zamku (`CastleView.display_level`), choć stoi na poziomie 1. W bitwie

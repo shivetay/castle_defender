@@ -56,6 +56,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | --- | --- | --- |
 | Szkolenie generałów | rekrutacja 50, poziom 2: 80, poziom 3: 150, poziomy 4 i 5: np. 300 i 500 | do awansu potrzebne też PD z bitew; złoto bez PD nic nie daje |
 | Generał ze sklepu | 1 na epokę, cena w złocie z panelu admina | działa jak zwykły generał i zajmuje miejsce w limicie 3 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu\|ADR 0055]]) |
+| Wóz kupca | opcjonalna cena w złocie przy każdej ofercie z panelu admina | tylko w czasie wizyty, każda oferta raz na wizytę; sprzedaje serwer ([[ADR/0120-woz-kupca-wizyta-z-panelu-admina\|ADR 0120]]) |
 | Szybka bitwa (pominięcie oglądania) | 5 zł za bitwę: PvP, wyprawa, fala PvE (TYMCZASOWE) | wynik ten sam co po obejrzeniu; serwer liczy opłatę w granicy złota ([[ADR/0082-szybka-bitwa-za-zloto\|ADR 0082]]) |
 | Skrócenie budowy, badania, szkolenia | 1 zł za każde rozpoczęte 5 min do 1 h, potem 1 zł za 10 min; dokończenie od razu po cenie pozostałego czasu | dzienny limit, np. 24 h skróconego czasu; wymagań nie omija |
 | Ukryte technologie | badanie: złoto (np. 100–300 w epokach I–II) plus surowce | sidegrade, bez ★, nie liczy się do przejścia epoki |
