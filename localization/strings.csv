@@ -1786,3 +1786,82 @@ Ulepsz Dwór do poziomu 2,Upgrade the Manor to level 2
 Wyszkol 10 Toporników,Train 10 Axemen
 Wyszkol 6 Łuczników,Train 6 Archers
 Wyszkol 6 Oszczepników,Train 6 Javelineers
+E. %s,Age %s
+"%s, klasa %s.","%s, class %s."
+Szkoli się w: %s.,Trained in: %s.
+Wymaga badania: %s.,Requires research: %s.
+Rozwija się z: %s.,Upgrades from: %s.
+Rozwija się w: %s.,Upgrades into: %s.
+Tylko zwiad: nie idzie do ataku i nie broni zamku.,Scouting only: does not attack and does not defend the castle.
+Tylko w ataku: nie broni zamku.,Attack only: does not defend the castle.
+Surowce: %s.,Resources: %s.
+Towary: brak.,Goods: none.
+W zamku epoki %s zamiast tego: %s.,"In an age %s castle, instead: %s."
+"%s: %s, z: %s.","%s: %s, from: %s."
+"Machina: bez przewag klas, bije budynki i umocnienia.","Siege engine: no class advantages, hits buildings and fortifications."
+Dobrze bije: %s.,Strong against: %s.
+Kontruje ją: %s.,Countered by: %s.
+Drzewce: mocno bije konnicę.,Polearm: hits cavalry hard.
+Bełt przebija pancerz: mocno bije ciężką piechotę.,Bolts pierce armour: hits heavy infantry hard.
+"Dostajesz je po sezonie z minimum udziału, jedno na sezon. Kolor znaku i cokołu to liga na koniec sezonu.","You get one after a season if you took part enough, one per season. The colour of the sign and plinth is your league at season end."
+"Stawiasz je z zakładki Trofea w panelu Buduj: bez kosztu i kolejki, najwyżej jedno trofeum danego sezonu.","Place it from the Trophies tab in the Build panel: no cost or queue, at most one trophy per season."
+"Top 4 sezonu dostaje też trofeum zwycięzcy z cyfrą miejsca, a 1. miejsce ma złoty wierzchołek.",The season's top 4 also get a winner's trophy with their place number; 1st place has a golden top.
+"W bitwie to pusta kratka: nie jest celem, wojsko przez nie przechodzi.","In battle it is an empty tile: not a target, troops walk through it."
+"Rozbiórka zwraca je do kolekcji. Nowy sezon i Zacznij od nowa zdejmują trofea z zamku, kolekcja zostaje.",Demolishing returns it to the collection. A new season and Start over remove trophies from the castle; the collection stays.
+Daje: %s.,Gives: %s.
+Robi: %s.,Makes: %s.
+Z: %s.,From: %s.
+Dla jednostek: %s.,For units: %s.
+Dla wytwórców: %s.,For makers: %s.
+Szkoli: %s.,Trains: %s.
+Klasa %s,Class: %s
+"Bez przewag klas: każda jednostka ma swoje zadanie (zwiad, ogień, wozy).","No class advantages: each unit has its own job (scouting, fire, wagons)."
+Jednostki: %s.,Units: %s.
+"Machiny i działa: bez przewag klas, biją budynki i umocnienia.","Siege engines and cannons: no class advantages, they hit buildings and fortifications."
+"Jednostki z drzewcem mocno biją konnicę, choć same są lekką albo ciężką piechotą.","Units with polearms hit cavalry hard, although they are light or heavy infantry."
+Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piechotę.,Bolts pierce armour: crossbowmen hit heavy infantry harder than other ranged units.
+Dziedzictwo,Legacy
+"Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon.","Legacy units are earned in a season, not by research. The Keep trains them."
+W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.,At most %d legacy squad in an attack. In defence only the first one fights.
+"Harcownik rzuca w biegu, odskakuje przed zwarciem i nie bije budynków.","The Skirmisher throws on the run, backs off from melee and does not hit buildings."
+W Sezonie 1 Harcownika dostają ligi %s i %s.,In Season 1 the Skirmisher goes to the %s and %s leagues.
+"Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie.","Once unlocked, the Keep card has a %s button that opens training."
+"Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej.","The Keep then flies a pennant in the colour of the league chosen in the Treasury, by default the best one."
+Biorą jednostki: %s.,Used by units: %s.
+Biorą wytwórcy: %s.,Used by makers: %s.
+"%s, najlepszy w: %s.","%s, best at: %s."
+Perk: %s.,Perk: %s.
+Generał wybiera jeden perk dodatkowy na poziomie %d.,A general picks one extra perk at level %d.
+Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały.,A general commands the whole attack or the whole defence; their perks work on all squads.
+"Raz na dobę możesz zaatakować gracza, który napadł Twój zamek w ciągu ostatniej doby, nawet gdy ma tarczę.","Once a day you can attack a player who raided your castle in the last 24 hours, even if they have a shield."
+"Przycisk Odwet jest w Historii obron. Napastnik musi być w Twojej epoce, a każdy atak pomścisz raz.","The Avenge button is in the Defence log. The attacker must be in your age, and each attack can be avenged once."
+"Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.","Revenge gives wood, stone and food, but no gold. Ranking changes as usual."
+"Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet.",Revenge cannot be avenged. The attacker sees in their log that it was revenge.
+"Na planie ataku wybierasz krawędź mapy, na której armia rozbija obóz i skąd wchodzi. Bez zwiadu też.",On the attack plan you choose the map edge where your army makes camp and enters from. Even without scouting.
+"Zwiad daje drugi obóz na stronie, którą odsłonił. Przy każdym oddziale wybierasz obóz 1 albo 2.",Scouting gives a second camp on the side it revealed. For each squad you choose camp 1 or 2.
+Rezerwy wchodzą z pierwszego obozu. Na zamku-bocie jest jeden obóz.,Reserves enter from the first camp. Against a bot castle there is one camp.
+"Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.","A season lasts a few weeks. Your league depends on attack or defence Elo, from %s to %s."
+"Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig.","Notice board, Season tab: time left, your league, the next threshold, progress and league rewards."
+Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada.,You get league rewards after the minimum number of attacks in a season. Without attacks in the last days your league drops.
+Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie.,Your league badge shows in the ruler panel and in the Ranking. Weekly wins give a chest in the mail.
+"%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł i proporzec, które widzą inni, i stawiasz trofea na zamku.","%s next to Mail in the ruler window keeps season rewards. There you choose the crest, badge, title and pennant others see, and place trophies on your castle."
+"Bez połączenia kolekcję widać, ale wyboru nie zmienisz.",Offline you can see the collection but cannot change your choice.
+"Nowy sezon zaczyna zamek od nowa na nowym terenie, a nagrody za ligę czekają w poczcie.","A new season starts your castle over on new terrain, and league rewards wait in the mail."
+"Ranking, zakładka Chwała: top 4 każdego sezonu z miejscem, nickiem i odznaką ligi, na zawsze.","Ranking, Glory tab: the top 4 of every season with place, nickname and league badge, forever."
+"Trafia tu top 4 z ligi od %s wzwyż, 48 h po końcu sezonu. Bez takiego gracza miejsce jest puste.","The top 4 from the %s league and up get in, 48 h after the season ends. Without such a player the place stays empty."
+"Po usunięciu konta wpis zostaje jako „%s”, bez nicku i odznaki.","After an account is deleted the entry stays as ""%s"", without nickname or badge."
+Skrzynia „%s” nad listą pokazuje podium z nagrodami top 4 trwającego sezonu.,"The ""%s"" chest above the list shows the podium with the top 4 rewards of the current season."
+Top 4 dostaje też trofeum zwycięzcy z miejscem. Stawiasz je na zamku z zakładki Trofea.,The top 4 also get a winner's trophy with their place. Place it on your castle from the Trophies tab.
+%s jest zawsze dostępny i nie ma perka. Nowych władców daje draft po sezonie.,%s is always available and has no perk. New rulers come from the draft after a season.
+Top 4 sezonu z ligi od %s wzwyż przez 48 h ustawia kolejność władców w poczcie albo panelu władcy.,The season's top 4 from the %s league and up set their ruler order in the mail or ruler panel for 48 h.
+"Serwer przydziela ich według miejsc, każdego władcę jednej osobie. Posiadanych się nie dostaje.","The server assigns them by place, each ruler to one person. You do not get ones you already own."
+Na starcie sezonu wybierasz władcę z odblokowanych. Wybór zostaje do końca sezonu.,At the start of a season you choose a ruler from those unlocked. The choice lasts until the season ends.
+"Perk działa w każdej bitwie: w obronie zamku liczy się jego władca, w ataku władca atakującego.","The perk works in every battle: in defence the castle's ruler counts, in attack the attacker's ruler."
+Łup Wodza maleje tylko w ataku na gracza. Czas budowy Komesa dotyczy budynków z Gospodarki.,The Warlord's loot penalty applies only when attacking players. The Comes's build time applies to Economy buildings.
+Klasy,Classes
+Towary,Goods
+inżynieria,engineering
+budynek startowy zamku,starting castle building
+"Nagroda top 4 sezonu: zdobywa się go w drafcie, na stałe.","Season top 4 reward: won in the draft, for good."
+Do kupienia w Targu.,For sale in the Market.
+Werbunek w Dworze za złoto.,Recruited in the Manor for gold.
