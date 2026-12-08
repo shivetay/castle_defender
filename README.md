@@ -64,7 +64,7 @@ w sekcji „Następny etap”.
   (złoto i PD nie wracają), a kupiony w sklepie trafia do rezerwy (`Generals.reserve`) z poziomem, PD i perkiem
   i wraca na wolne miejsce za 50 zł. Rezerwa nie dowodzi. Serwer liczy wydatki zwolnionych i przywrócenia
   z różnicy zapisów zamku (migracja `generals_reserve`, kolumny `generals_dropped` i `generals_restored`),
-  więc zwolnienie nie podnosi górnej granicy złota i PD. Migracja czeka na wgranie przed APK.
+  więc zwolnienie nie podnosi górnej granicy złota i PD. Migracja jest na projekcie `castle_defender`.
 
 - Perki władcy (#32, etap 11 #133, `scripts/world/ruler_perks.gd`, `RulerPerks`, panel `scripts/ui/ruler_panel.gd`):
   1 miejsce na perk i 6 perków MVP z notatki, wybieranych po dotknięciu portretu władcy w HUD-zie. Zdobywca
@@ -1422,8 +1422,8 @@ Wybór strony startu ataku po zwiadzie (#601, ADR 0084) jest w kodzie: przycisk 
 przełącza krawędź, z której wchodzi armia. Domyślna to krawędź z drogą wejścia; na gracza dochodzą strony, których
 trójkąt zabudowy przeciął obszar zwiadu z ostatniej doby, a na zamkach-botach wszystkie z lądem. Serwer przyjmuje
 tylko stronę odsłoniętą zwiadem zapisanym na serwerze (migracja `attack_side`, nowe wersje Edge Functions
-`launch_attack`, `start_attack` i `attack_replay`). Migracja, Edge Functions i pack weryfikacji nowego `sim_version`
-czekają na wgranie przed APK.
+`launch_attack`, `start_attack` i `attack_replay`). Migracja i Edge Functions są na projekcie `castle_defender`,
+a pack weryfikacji nowego `sim_version` trafia na VPS z wydaniem (`docs/PO-WYDANIU.md`).
 Raport i powtórka obrony (#29) są w kodzie. Migracja `attack_replay`, nowa wersja Edge Function
 `launch_attack` (z planem) i nowa `attack_replay` są na projekcie. Stara wersja gry nie zatwierdzi już
 ataku na gracza (`bad_plan`), więc trzeba grać z APK z #29 lub nowszego. Stara funkcja SQL
@@ -1453,7 +1453,7 @@ Liga i sezon w grze (#640, ADR 0111) są w kodzie: Tablica ma zakładkę „Sezo
 próg następnej, postępy, drabinka nagród lig), odznaka ligi stoi w panelu władcy i w wierszach Rankingu, a okienko
 „Sezon N” zastępuje ekran „Nowy sezon” z wynikiem i nagrodami poprzedniego sezonu. Stan idzie z Edge Function `season`
 (`season_me`) po zalogowaniu i co 10 minut; `pvp_ranking` ma kolumnę `league`. Migracja `season_me` i funkcje `season`
-oraz nowa `ranking` czekają na wgranie na projekt `castle_defender`.
+oraz nowa `ranking` są na projekcie `castle_defender`.
 Trofeum sezonu na zamku (#822, ADR 0109) jest w kodzie: rozliczenie sezonu daje trofeum w kolorze ligi każdemu
 z minimum udziału, gra pobiera kolekcję z `player_rewards` i stawia trofeum z zakładki Trofea w panelu Buduj (bez
 kosztu i kolejki, jedno na sezon, rozbiórka zwraca je do kolekcji). W bitwie to pusta kratka. Serwer przyjmuje zamek
@@ -1492,31 +1492,24 @@ zamku z serwera; dlatego przy wydaniu klienta z #262 `min_code` podnosi się od 
 Życie w zamku (#36) jest w kodzie; płynność na słabszym telefonie (próg 30 FPS) i czytelność nocy
 zostają do ręcznego testu. Pozostałe budynki MVP z #35 są w kodzie (Fosa sucha, Kopiec, Pole i spichlerz, Studnia, Kamieniołom,
 Wieża sygnałowa); migracja `farm_food` jest na projekcie. Sklep w Targu z darmowymi ofertami (#408, część #174)
-jest w kodzie, razem z pakietami „wóz” i skróceniem budowy (#577; migracja `shop_bundles_speedup` i nowa `shop_claim` czekają na wgranie); panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy zostają w #174. Reklamy z nagrodą (#33, ADR 0074) mają część serwerową w kodzie: migracja `ad_rewards` (oferty za reklamę w sklepie, nonce, okna ×2 produkcji w bilansie zapisu, bez górnych granic ofert) i Edge Function `ad_reward` (nonce i SSV) czekają na wgranie; wtyczka Androida DunholdAds (AdMob rewarded i zgody UMP, `tools/android/ads_plugin`, AAR przez `.github/scripts/build_ads_plugin.sh`, identyfikatory z `config/admob.cfg` albo zmiennych `ADMOB_APP_ID` i `ADMOB_REWARDED_UNIT`, bez nich testowe id Google) jest w kodzie, klient też (sekcja reklam w Targu z licznikiem doby i wyborem surowca ×2, przycisk Reklama w Kolejce przy budowie w toku, okna ×2 w ekonomii z zielonymi liczbami na pasku surowców, nagroda dopiero po potwierdzeniu serwera; `scripts/net/ad_net.gd`, `scripts/net/rewarded_ads.gd`), a formularz w panelu idzie kolejnym PR-em. Flaga `ads` zostaje wyłączona do wydania klienta. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, migracja `mill` czeka na wgranie na projekt przed wydaniem klienta (bez niej serwer odrzuci zapis z Młynem jako budynek bez technologii i z nieznanym G5); Pomost strzelecki (#389) jest w kodzie, a migracja `archer_platform` jest na projekcie `castle_defender`
+jest w kodzie, razem z pakietami „wóz” i skróceniem budowy (#577; migracja `shop_bundles_speedup` i nowa `shop_claim` są na projekcie); panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy zostają w #174. Reklamy z nagrodą (#33, ADR 0074) mają część serwerową w kodzie: migracja `ad_rewards` (oferty za reklamę w sklepie, nonce, okna ×2 produkcji w bilansie zapisu, bez górnych granic ofert) i Edge Function `ad_reward` (nonce i SSV) są na projekcie `castle_defender`; wtyczka Androida DunholdAds (AdMob rewarded i zgody UMP, `tools/android/ads_plugin`, AAR przez `.github/scripts/build_ads_plugin.sh`, identyfikatory z `config/admob.cfg` albo zmiennych `ADMOB_APP_ID` i `ADMOB_REWARDED_UNIT`, bez nich testowe id Google) jest w kodzie, klient też (sekcja reklam w Targu z licznikiem doby i wyborem surowca ×2, przycisk Reklama w Kolejce przy budowie w toku, okna ×2 w ekonomii z zielonymi liczbami na pasku surowców, nagroda dopiero po potwierdzeniu serwera; `scripts/net/ad_net.gd`, `scripts/net/rewarded_ads.gd`), a formularz w panelu idzie kolejnym PR-em. Flaga `ads` zostaje wyłączona do wydania klienta. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, a migracja `mill` jest na projekcie `castle_defender`; Pomost strzelecki (#389) jest w kodzie, a migracja `archer_platform` jest na projekcie `castle_defender`
 (01.12.2026, za zgodą właścicielki, numer w historii jak w pliku); Kaplica (#391) i Częstokół (#390, migracja `stakes` wgrana 04.12.2026) są w kodzie, a Powroźnik z liną (#819) jest pierwszym wytwórcą epoki II (migracja `ropemaker` wgrana 05.12.2026); dalej zasięg
 Domu zwiadowców (#392). Donżon strzela jak wieża,
 gdy stoją na nim strzelcy obrońcy, i nie ma już ulepszeń; z wieży i donżonu strzelcy sięgają dalej (#232).
 Etap 11 (#133) zaczynają generałowie (#31) w kodzie. Migracje `attack_general` i `general_budget` oraz nowe wersje Edge Functions
-`launch_attack` i `attack_replay` czekają na wgranie na projekt **przed** wydaniem klienta: wdrożona
-`launch_attack` odrzuca żądanie z generałem (`unknown_field`). Komendant zdobywa PD tylko w obronie fali PvE;
+`launch_attack` i `attack_replay` są na projekcie `castle_defender`. Komendant zdobywa PD tylko w obronie fali PvE;
 PD z obron PvP, generałowie z poziomami 4–5 i pozostała dziewiątka postaci zostają na kolejne zadania,
 a perki władcy (#32) są w kodzie: migracja `ruler_perk` i nowe wersje Edge Functions `launch_attack`
-i `attack_replay` (pole `ruler_perk`) czekają na wgranie na projekt. Bez nich klient działa, ale atakujący
-gra bez perka w ataku na gracza, a serwer nie sprawdza perka przy zapisie zamku. Miejsca 2 i 3 oraz
+i `attack_replay` (pole `ruler_perk`) są na projekcie `castle_defender`. Miejsca 2 i 3 oraz
 pozostałe 13 perków zostają na kolejne zadania.
-Dwór z epokami i garnizon (#81) domyka etap 4: migracja `garrison` (nowa wersja `begin_attack`) czeka na
-wgranie na projekt. Bez niej klient działa (nie wysyła garnizonu), ale serwer nie odrzuci armii z garnizonem
-od zmodyfikowanego klienta. Bilans surowców (#282, migracja `economy_growth`) czeka na wgranie razem z wydaniem
-klienta: stara wersja gry dolicza łup z bota sama, więc po migracji jej zapisy po wyprawie trafią na odrzut
-i przywrócenie zamku z serwera (łup i tak dojdzie z `loot_applied`). Fale PvE przez serwer (#288, migracja
-`pve_wave_results` i nowa Edge Function `pve_wave`) czekają na wgranie razem z wydaniem klienta: stara wersja
-gry dolicza nagrodę fali sama, więc po migracji taki zapis trafi na odrzut i przywrócenie zamku z serwera
-(bez nagrody). Wygląd Dworu w epokach IV–VI dojdzie z tymi epokami (#43, #46, #51).
+Dwór z epokami i garnizon (#81) domyka etap 4: migracja `garrison` (nowa wersja `begin_attack`) jest na
+projekcie `castle_defender`. Bilans surowców (#282, migracja `economy_growth`) i fale PvE przez serwer (#288,
+migracja `pve_wave_results` i Edge Function `pve_wave`) też są na projekcie: stara wersja gry, która dolicza
+łup z bota albo nagrodę fali sama, trafia z takim zapisem na odrzut i przywrócenie zamku z serwera. Wygląd Dworu w epokach IV–VI dojdzie z tymi epokami (#43, #46, #51).
 Szkielet epoki III (#104, ADR 0022) jest w kodzie: poziomy 11–15, przejście II → III z Dworem II.5 i G6, krzywa
 i premie do poziomu 15, paleta `AGE_III` i Dwór z rysunkiem na każdym poziomie epoki III. Migracja `age_three_balance`
-czeka na wgranie na projekt (tylko za zgodą właścicielki) w dniu wydania klienta z #104, a `min_code` podnosi się
-tego samego dnia; wydanie dostaje nowy `sim_version` (ADR 0008), bo umocnienia na poziomach 11–15 zmieniają bitwę.
-Bez migracji serwer odrzuci zapis z poziomem 11+ (`bad_building`). Kolejność epoki III (#38): po #104 idzie
+jest na projekcie `castle_defender`; wydanie dostaje nowy `sim_version` (ADR 0008), bo umocnienia na poziomach 11–15 zmieniają bitwę.
+Kolejność epoki III (#38): po #104 idzie
 #102 (budynki epoki II), potem #103 (budynki i rysunki epoki III), #93, #105/#106, #39/#40/#107/#108 i #433
 (boty epoki III) przed wydaniem.
 Budynki epoki III (#103) idą w 9 PR-ach (ADR 0026). Pierwszy, kamienny wygląd i nazwy od poziomu 11 z kamieniem
@@ -1586,8 +1579,7 @@ działa dalej, ale jego nowy Puklerznik w zamku epoki IV dostaje `unit_no_goods`
 Działa epoki IV (#626) są w kodzie. Migracja `artillery_age_four` jest na projekcie `castle_defender` (4.12.2026, za zgodą
 właścicielki), więc serwer przyjmuje zapis zamku z działami i z A13/A14. Działa zmieniają
 bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji. Utrzymanie dział w złocie wejdzie z #535.
-Wóz bojowy (#627) jest w kodzie. Migracja `war_wagon` czeka na zgodę właścicielki na wgranie; do tego czasu serwer
-odrzuca zapis zamku z wozem albo z A25. Osłona wozem zmienia bitwę, więc wydanie dostaje nowy `sim_version` i pack
+Wóz bojowy (#627) jest w kodzie. Migracja `war_wagon` jest na projekcie `castle_defender`. Osłona wozem zmienia bitwę, więc wydanie dostaje nowy `sim_version` i pack
 weryfikacji. Utrzymanie wozu w złocie wejdzie z #535.
 Rycerz konny (#469) jest w kodzie. Migracja `knight` jest na projekcie `castle_defender` (4.12.2026, za zgodą
 właścicielki, numer w historii jak w pliku), więc nowy klient może zapisywać jednostkę 37; starszy klient działa dalej. Szarża Rycerza zmienia bitwę, więc wydanie dostaje nowy `sim_version` i pack weryfikacji.
