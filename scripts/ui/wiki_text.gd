@@ -324,6 +324,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(season_entry())
 	out.append(hall_entry())
 	out.append(ruler_entry())
+	out.append(gift_entry())
 	return out
 
 
@@ -473,6 +474,20 @@ static func hall_entry() -> Entry:
 
 ## Władcy sezonowi (#871, ADR 0096, 0112): zasady draftu i wyboru spoza danych gry, obok Sezonów. Lista władców
 ## i perki liczą się z Rulers.
+## Dar władcy (#49, ADR 0119): nagroda za codzienne logowanie, zasady serii bez liczb nagród (pule zmienia serwer).
+static func gift_entry() -> Entry:
+	var e := Entry.new(Lang.t("Dar władcy"), -1)
+	e.body.append(Lang.t("Raz na dobę, online, odbierasz dar. Doba zaczyna się o północy czasu polskiego."))
+	e.body.append(Lang.t("Seria trwa %d dni, potem zaczyna się od nowa. Opuszczony dzień cofa ją do dnia 1.") %
+			LoginRewardNet.DAYS)
+	e.body.append(Lang.t("Dzień 1 to stała paczka. W inne dni kręcisz kołem jarmarcznym albo dostajesz losową paczkę."))
+	e.body.append(Lang.t("Wynik losuje serwer, koło tylko go pokazuje. Surowce rosną z epoką zamku."))
+	e.body.append(Lang.t("Nagroda trafia do magazynu i zbrojowni. Nadmiar ponad pojemność przepada."))
+	e.body.append(Lang.t("Przyspieszenie skraca budowę w toku. Bez budowy czeka na nią do 7 dni."))
+	e.body.append(Lang.t("Okno otwiera się samo przy pierwszym wejściu w dobie; potem dar jest przy portrecie władcy."))
+	return e
+
+
 static func ruler_entry() -> Entry:
 	var e := Entry.new(Lang.t("Władcy"), -1)
 	e.body.append(Lang.t("%s jest zawsze dostępny i nie ma perka. Nowych władców daje draft po sezonie.") % Rulers.ruler_name(

@@ -99,6 +99,21 @@ func test_ruler_entry() -> bool:
 	return true
 
 
+## Dar władcy (#49, ADR 0119): raz na dobę online, seria 7 dni z powrotem do dnia 1, losowanie na serwerze, nadmiar
+## przepada, przyspieszenie czeka na budowę.
+func test_gift_entry() -> bool:
+	var e := _find(WikiText.entries(S.CLASSES), "Dar władcy")
+	assert_true(e != null, "hasło Dar władcy")
+	var text := _text(e)
+	assert_true(text.contains("Raz na dobę, online") and text.contains("o północy czasu polskiego"), "doba")
+	assert_true(text.contains("Seria trwa %d dni" % LoginRewardNet.DAYS) and text.contains("do dnia 1"), "seria")
+	assert_true(text.contains("Wynik losuje serwer"), "losowanie na serwerze")
+	assert_true(text.contains("Nadmiar ponad pojemność przepada"), "nadmiar")
+	assert_true(text.contains("do 7 dni"), "przyspieszenie czeka")
+	assert_eq(e.age, -1, "bez epoki")
+	return true
+
+
 ## Generał mówi, skąd się go bierze: unikalni z draftu top 4 (#826), reszta z Targu albo z Dworu.
 func test_general_source() -> bool:
 	for kind in Generals.count():
