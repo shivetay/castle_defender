@@ -18,6 +18,7 @@ extends Node2D
 ##   budynkach, których nie da się rozebrać, #770), przy Dworze Generałowie i Statystyki, przy Strażnicy
 ##   Oblężenie, Wyprawa i Ranking, przy Komendzie umocnień Sprawdź i Domknij (#199), i Zamknij, wyśrodkowane
 ##   nad paskiem komunikatu; budynek wojskowy ma „?” w prawym górnym rogu (jednostki budynku, #770).
+## Pod portretem władcy okrągła pieczęć reklamy (#33): jedno dotknięcie od razu pokazuje reklamę z nagrodą.
 ## Dotknięcia przycisków nie trafiają do kamery. Gdy otwarty jest ekran
 ## na całą mapę (np. drzewko badań, `overlay`), HUD rysuje tylko górny i dolny pasek.
 ## Tu są układ (prostokąty), stan i dotyk; wygląd rysuje HudPainter zestawem PixelUi (ADR 0065).
@@ -66,6 +67,8 @@ signal portrait_pressed
 signal tax_pressed
 ## Dotknięto Daru władcy przy portrecie (#49).
 signal gift_pressed
+## Pieczęć reklamy pod portretem (#33): reklama z nagrodą od razu, za pierwszą wolną ofertę z katalogu.
+signal ad_pressed
 ## Dotknięto „?” na karcie budynku wojskowego (#770): okienko z jednostkami budynku.
 signal help_pressed
 ## Statystyki z karty Dworu (#564): panel gospodarki, zbrojowni i wojska.
@@ -75,11 +78,15 @@ signal veterans_pressed
 
 enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
-enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, GIFT = 25, RESOURCE = 50, CARD = 100 }
+enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, GIFT = 25, AD = 26, RESOURCE = 50, CARD = 100 }
 
 const BAR_H := 12
 ## Bok skrzyni Poborcy obok portretu (#372): najmniejszy cel dotyku 12×12.
 const TAX_SIZE := 12.0
+## Pieczęć reklamy (#33): okrąg PixelIcons.AD_SEAL_SIZE pod portretem, odstęp od portretu i rytm błysku pierścienia.
+const AD_GAP := 3
+const AD_GLOW_PERIOD_MS := 1600
+const AD_GLOW_MS := 400
 ## Margines treści od lewej i prawej krawędzi ekranu. Zaokrąglone narożniki telefonów ucinają
 ## ok. 10 px logicznych przy samej górze i dole, a Android nie zgłasza ich jako strefy
 ## niebezpiecznej, więc margines jest stały; wycięcia (np. na kamerę) dokładają do niego.
@@ -239,6 +246,10 @@ var mail_news := false
 var tax_gold := 0
 ## Dar władcy (#49, ADR 0119): 0 ukryty (offline, brak statusu), 1 widoczny, 2 dar czeka (czerwona kropka).
 var gift := 0
+## Pieczęć reklamy (#33): AdSeal.HIDDEN bez reklam (flaga `ads`, wtyczka, katalog), READY z wolną ofertą (błyszczy),
+## SPENT przygaszona, gdy na dziś nie ma oferty do obejrzenia.
+enum AdSeal { HIDDEN, READY, SPENT }
+var ad_seal: int = AdSeal.HIDDEN
 ## Napis przycisku tempa, np. „Tempo ×2”.
 var speed_label := Lang.t("Tempo ×1")
 ## Generał strony gracza w bitwie (#597, Generals.Kind; -1: bez generała): portret pod Tempem, a Pomiń pod portretem.
@@ -908,6 +919,8 @@ func _target_at(p: Vector2) -> int:
 		return Target.TAX
 	if shows_gift() and gift_rect(portrait_rect(content_left, not goal_text.is_empty()), shows_tax()).has_point(p):
 		return Target.GIFT
+	if shows_ad() and ad_rect(portrait_rect(content_left, not goal_text.is_empty())).has_point(p):
+		return Target.AD
 	if shows_preview():
 		# kolumna trybu budowy ma pierwszeństwo przed strzałką przesuniętą pod nią
 		var column := target_at(p, get_viewport_rect().size, content_left, content_right, building, false, battle, false,
@@ -992,6 +1005,22 @@ static func gift_rect(portrait: Rect2, tax_shown: bool) -> Rect2:
 ## Dar widać razem z portretem, gdy telefon zna status daru z serwera.
 func shows_gift() -> bool:
 	return shows_portrait() and gift > 0
+
+
+## Pieczęć reklamy (#33): okrąg pod portretem, wyśrodkowany na nim (cel dotyku 16×16).
+static func ad_rect(portrait: Rect2) -> Rect2:
+	var size := float(PixelIcons.AD_SEAL_SIZE)
+	return Rect2(portrait.position.x + floorf((portrait.size.x - size) / 2), portrait.end.y + AD_GAP, size, size)
+
+
+## Pieczęć widać razem z portretem, gdy gra pokazuje reklamy.
+func shows_ad() -> bool:
+	return shows_portrait() and ad_seal != AdSeal.HIDDEN
+
+
+## Czy pierścień pieczęci błyszczy w chwili `ticks_ms` (tylko wygląd; krótki błysk co AD_GLOW_PERIOD_MS).
+static func ad_glows(ticks_ms: int) -> bool:
+	return ticks_ms % AD_GLOW_PERIOD_MS < AD_GLOW_MS
 
 
 ## Portret generała pod Tempem (#597): w bitwie z generałem strony gracza.
@@ -1123,6 +1152,8 @@ func _activate(t: int) -> void:
 		tax_pressed.emit()
 	elif t == Target.GIFT:
 		gift_pressed.emit()
+	elif t == Target.AD:
+		ad_pressed.emit()
 
 
 # --- Rysowanie ---------------------------------------------------------------------------------

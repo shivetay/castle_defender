@@ -359,6 +359,20 @@ const GIFT_SIZE := 10
 const GIFT: Array = [["..TT..TT..", ".T.yTTy.T.", "kkkkTTkkkk", "kRRRTyRRrk", "kkkkTTkkkk", ".kRRTyRrk.",
 		".kRRTyRrk.", ".kRRTyRrk.", ".kRRTyRrk.", ".kkkkkkkk."]]
 static var _gift_atlas: ImageTexture
+## Pieczęć reklamy (#33) 16×16 pod portretem władcy: okrągła pieczęć z czerwonego wosku z wytłoczonym pierścieniem
+## i złotym rogiem herolda (herold ogłasza wieści). Druga klatka to błysk: pierścień świeci złotem, gdy reklama czeka.
+const AD_SEAL_SIZE := 16
+const AD_SEAL: Array = [
+	[".....xxxxxx.....", "...xxaaaaaaxx...", "..xTaarrrraaax..", ".xTarraaaarraax.", ".xTyaaaaaaaTrax.",
+		"xarTtaaaaaTTarRx", "xaraTTaaaTyTRrRx", "xaratTTtTTyTRrRx", "xaraaytTTtyTRrRx", "xaraaayyyRTTRrRx",
+		"xaraaaaaRRRTRrRx", ".xaraaaRRRRRrRx.", ".xaarrRRRRrrRRx.", "..xaaRrrrrRRRx..", "...xxRRRRRRxx...",
+		".....xxxxxx....."],
+	[".....xxxxxx.....", "...xxaaaaaaxx...", "..xTaaTTTTaaax..", ".xTaTTaaaaTTaax.", ".xTyaaaaaaaTTax.",
+		"xaTTtaaaaaTTaTRx", "xaTaTTaaaTyTRTRx", "xaTatTTtTTyTRTRx", "xaTaaytTTtyTRTRx", "xaTaaayyyRTTRTRx",
+		"xaTaaaaaRRRTRTRx", ".xaTaaaRRRRRTRx.", ".xaaTTRRRRTTRRx.", "..xaaRTTTTRRRx..", "...xxRRRRRRxx...",
+		".....xxxxxx....."],
+]
+static var _ad_seal_atlas: ImageTexture
 ## Odznaka ligi (#640, ADR 0111): tarcza 7×8 w kolorach ligi. `o` obrys i `s` cień (Palette.LEAGUE_SHADES),
 ## `f` wypełnienie (Palette.LEAGUES), `h` blask (INK). Atlas ma 6 odznak obok siebie, indeks = liga.
 const LEAGUE_BADGE_SIZE := Vector2i(7, 8)
@@ -727,6 +741,20 @@ static func draw_gift(ci: CanvasItem, r: Rect2, active: bool = false) -> void:
 	if active:
 		ci.draw_texture_rect_region(_gift_atlas, Rect2(at, Vector2(GIFT_SIZE, GIFT_SIZE)), src,
 				Color(Palette.SHADOW, PixelUi.DIM_TINT))
+
+
+## Rysuje pieczęć reklamy (AD_SEAL) w kwadracie `r` AD_SEAL_SIZE×AD_SEAL_SIZE, bez tła (jest okrągła): `glow` to klatka
+## z błyszczącym pierścieniem, `active` przyciemnia ją pod palcem, a `spent` (limit doby wyczerpany) mocniej.
+static func draw_ad_seal(ci: CanvasItem, r: Rect2, glow: bool, active: bool = false, spent: bool = false) -> void:
+	if _ad_seal_atlas == null:
+		_ad_seal_atlas = ImageTexture.create_from_image(make_atlas(AD_SEAL))
+	var dst := Rect2(r.position.floor(), Vector2(AD_SEAL_SIZE, AD_SEAL_SIZE))
+	var src := Rect2((AD_SEAL_SIZE if glow and not spent else 0), 0, AD_SEAL_SIZE, AD_SEAL_SIZE)
+	ci.draw_texture_rect_region(_ad_seal_atlas, dst, src)
+	if spent:
+		ci.draw_texture_rect_region(_ad_seal_atlas, dst, src, Color(Palette.SHADOW, PixelUi.DIM_LIGHT))
+	if active:
+		ci.draw_texture_rect_region(_ad_seal_atlas, dst, src, Color(Palette.SHADOW, PixelUi.DIM_TINT))
 
 
 ## Rysuje klepsydrę (HOURGLASS, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
