@@ -11,6 +11,62 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.12.0] - 2026-12-08
+
+### Dodane
+
+- Karta wytwórcy: „?” z odbiorcami towarów (#803) (#805)
+- Atak: piechota i strzelcy burzą baszty, które ich ostrzeliwują (#756) (#808)
+- Technologie epoki IV: Kopalnie i Sieć szpiegów (#609) (#810)
+- Mgła wojny jak chmury (#828) (#831)
+- Powroźnik: lina, pierwszy towar epoki II (#819) (#829)
+- Generałowie epoki III: Mistrz oblężniczy, Kasztelan, Mistrz kuszników i Komtur (#789) (#836)
+- Kolejka badań z miejscami za złoto (#527) (#839)
+- Dobór przeciwnika według Elo ataku i obrony (#811) (#844)
+- Oblężenie: fale bez końca po samouczku (#753) (#842)
+- Znaczniki progresji: czas do epoki i poziomu Dworu (#812) (#846)
+- Odwet: atak na napastnika mimo tarczy (#41) (#847)
+- Noc: łuna pochodni przy budynkach, murach i wieżach (#850) (#851)
+- Sezony na serwerze: ligi, limit Elo pary, zamykanie i rozliczenie (#639) (#849)
+- Sezon: skrzynka tygodnia i złoto za awans do ligi (#814) (#855)
+- Nagrody za ligę na serwerze: herb, odznaka, tytuł, Pionier, top 10 PvE (#641) (#858)
+- Skrzynia na nowy sezon w poczcie i skrzynia powitalna (#815) (#859)
+- Sezon w grze: stan sezonu z serwera i liga w rankingu (#640) (#867)
+- Władcy na serwerze: odblokowania, draft top 4 i wybór na sezon (#873)
+- Nowi władcy w grze: wybór na Nowy sezon i draft w poczcie (#871) (#874)
+- Targ: zakładki kategorii ofert i przypinanie (#860) (#882)
+- Jednostki dziedzictwa: odblokowanie na serwerze (#817) (#879)
+- Skarbiec: wybór nagród na pokaz na serwerze (#832) (#886)
+- Skarbiec: wybór herbu, odznaki, tytułu i proporca w okienku władcy (#832) (#891)
+- Unikalni generałowie na serwerze: zdobycie w drafcie top 4 i odmowy (#826) (#887)
+- Ustawienia: automatyczny wybór języka (#64) (#904)
+- Targ: nazwy grup i ofert po angielsku z panelu admina (#451) (#910)
+- Dar władcy: codzienna nagroda za logowanie z kołem jarmarcznym (#49) (#913)
+- Wóz kupca ze specjalnymi ofertami (#268) (#915)
+- Armia: jedno miejsce w oddziale to kilku ludzi (#862) (#917)
+- Bitwa: odznaka oddziału bez liczby, przy szkoleniu „1 → N ludzi” (#862) (#918)
+- Wiki: ludzie w oddziale i koszt jednostki (#919) (#920)
+- Pieczęć reklamy pod portretem władcy (#921)
+- Lista podejrzanych kont z niezgodności weryfikacji (#432) (#922)
+
+### Zmienione
+
+- Kamera: bez zoomu 4× (#806) (#807)
+- Sezony: zamki od zera i nagrody dziedzictwa (ADR 0095) (#818)
+- Sezony: władcy Sezonu 1 dla top 4 (ADR 0096) (#820)
+- Sezony: Harcownik i Kwatera weteranów (ADR 0097) (#821)
+- Sezony: Sala chwały i nagroda top 4 (ADR 0100) (#827)
+- Supabase README: usunięte wiersze wgranych migracji generałów epoki III (#838)
+- ADR: płatności Google Play, złoto za PLN i trwałe odblokowania (#890)
+- README: migracje i funkcje Edge są już na projekcie (#916)
+
+### Naprawione
+
+- Zakup generała nie cofa zamku z serwera (#801) (#802)
+- Budynki przy murach: okap do lica muru (#830) (#833)
+- Budowa: produkcja budynku z wybranej epoki (#841) (#848)
+- Atak: dowolna strona startu bez zwiadu, drugi start po zwiadzie (#834) (#868)
+
 ## [0.11.0] - 2026-12-04
 
 ### Dodane
