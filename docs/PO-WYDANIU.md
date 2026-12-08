@@ -29,6 +29,8 @@ echo "V=$V SIM=$SIM PREV=${PREV:-brak}"
 `PREV=brak` oznacza pierwszy tag. Wtedy pomiń polecenia z `$PREV`: migracje i Edge Functions sprawdzasz
 w Dashboardzie (Database → Migrations, Edge Functions).
 
+Po wdrożeniu zapisz przebieg w `docs/wdrozenia/<wersja>.md` (godziny, wyniki, co zostało, uwagi), wzór: `docs/wdrozenia/0.12.0.md`.
+
 Sekretów (hasło roli `verifier`, klucz wysyłania Androida, `service_role`) nie wklejasz do issue,
 PR, czatu ani logów.
 
