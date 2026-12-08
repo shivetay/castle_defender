@@ -665,7 +665,8 @@ Magazyn pełny za %s,Storage full in %s
 Więcej daje: %s (postaw albo ulepsz),More from: %s (build or upgrade)
 Pojemność: Dwór %d; więcej mieści Magazyn,Capacity: Manor %d; a Storehouse holds more
 "Pojemność: Dwór %d, Magazyn ×%d: +%d","Capacity: Manor %d, Storehouse ×%d: +%d"
-"W armii %d, w szkoleniu %d, limit %d","In army %d, training %d, limit %d"
+"W armii %s, w szkoleniu %s","In army %s, training %s"
+Miejsca: %d z %d,Slots: %d of %d
 Limit pełny: nikogo więcej nie wyszkolisz,Limit reached: you cannot train more
 Limit to suma:,The limit adds up:
 - Dwór poz. %s: +%d,- Manor lvl %s: +%d
@@ -685,16 +686,16 @@ nowy,new
 poz. %s→%s,lvl %s→%s
 oddz.,sqd
 Kolejka: %d/%d,Queue: %d/%d
-Armia: %d/%d,Army: %d/%d
+"Armia: %s, %d/%d","Army: %s, %d/%d"
 +%d zł,+%d gold
 Anulować %s? Zwrot: %s,Cancel %s? Refund: %s
 czeka %s,waits %s
-Wojsko %d/%d Ży %d/%d (?),Army %d/%d Ży %d/%d (?)
+Wojsko %d (%d/%d) Ży %d/%d (?),Army %d (%d/%d) Ży %d/%d (?)
 Siła %d,Power %d
 tylko epoka I,Age I only
 brak: %s,missing: %s
 budynku,building
-w armii %d,in army %d
+w armii %s,in army %s
 Brak:,Missing:
 "%s, utrzym. %d Ży/h","%s, upkeep %d Ży/h"
 W szkoleniu: %d,Training: %d
@@ -1030,7 +1031,7 @@ Tu już jest pułapka,There is a trap here already
 "%s: tuż przed bramą, od zewnątrz",%s: just outside a gate
 Wszystkie zamki zdobyte!,All castles taken!
 Fala %d %d/%d,Wave %d %d/%d
-"Razem: jedn. %d/%d, Ży %d/%d","Total: units %d/%d, Ży %d/%d"
+"Razem: %s, miejsca %d/%d, Ży %d/%d","Total: %s, slots %d/%d, Ży %d/%d"
 Rezerwa: %d oddz.,Reserve: %d sqd
 Rezerwa: %d,Reserve: %d
 Rez. %d,Res. %d
@@ -1136,7 +1137,7 @@ Stracony łup:,Loot lost:
 Łup:,Loot:
 Oblężenie: fala,Siege: wave
 %s (wróg epoki %s),%s (Age %s foe)
-Wróg: %d %s,Foe: %d %s
+Wróg: %s,Foe: %s
 Nagroda:,Reward:
 Towary: po %d %s,Goods: %d %s each
 "%s, poz. %d","%s, lvl %d"
@@ -1267,7 +1268,7 @@ Zamek zaatakowany: w odbudowie %d bud.,Castle attacked: rebuilding %d bldg.
 "Ukończono: %s, poziom %s","Finished: %s, level %s"
 Zbadano: %s,Researched: %s
 Wyszkolono: %s,Trained: %s
-Głód: z armii odeszło %d (brak żywności),Hunger: %d left the army (no food)
+Głód: z armii odeszło %s (brak żywności),Hunger: %s left the army (no food)
 Obrona szczelna,Defences sealed
 "Wykryte luki: %d, dotknij luki","Gaps found: %d, tap a gap"
 Bad. %s,Res. %s
@@ -1764,11 +1765,11 @@ Brak surowców na zwiad,Not enough resources to scout
 Tego celu nie da się zwiadować,This target cannot be scouted
 Obroń swój gród,Defend your fort
 "Postaw Kwatery (Buduj, Wojsko)","Build Quarters (Build, Army)"
-Wyszkol 6 żołnierzy (Wojsko),Train 6 soldiers (Army)
-Wyszkol 10 żołnierzy (Wojsko),Train 10 soldiers (Army)
+Wyszkol 90 żołnierzy (Wojsko),Train 90 soldiers (Army)
+Wyszkol 150 żołnierzy (Wojsko),Train 150 soldiers (Army)
 Zbadaj A39 Drzewcarstwo (Badania),Research A39 Shaftmaking (Research)
 "Postaw Drzewcarza (Buduj, Wytwórcy)","Build a Shaftmaker (Build, Crafts)"
-Wyszkol 4 Toporników,Train 4 Axemen
+Wyszkol 60 Toporników,Train 60 Axemen
 Zbadaj G18 Łowiectwo (Badania),Research G18 Hunting (Research)
 Postaw Chatę łowczego,Build a Huntsman's lodge
 Zbadaj A40 Cięciwy ze ścięgien,Research A40 Sinew strings
@@ -1779,13 +1780,13 @@ Zbadaj A42 Strzałmistrzostwo,Research A42 Fletching
 Postaw Grotnika,Build a Fletcher
 Zbadaj A44 Ćwiczenia strzeleckie,Research A44 Archery drill
 Postaw Plac łuczniczy,Build an Archery ground
-Wyszkol 4 Łuczników,Train 4 Archers
+Wyszkol 80 Łuczników,Train 80 Archers
 Postaw bramę na drodze do donżonu,Build a gate on the road to the keep
 Postaw 4 odcinki ostrokołu przy wrotach,Build 4 stockade sections by the gate
 Ulepsz Dwór do poziomu 2,Upgrade the Manor to level 2
-Wyszkol 10 Toporników,Train 10 Axemen
-Wyszkol 6 Łuczników,Train 6 Archers
-Wyszkol 6 Oszczepników,Train 6 Javelineers
+Wyszkol 150 Toporników,Train 150 Axemen
+Wyszkol 120 Łuczników,Train 120 Archers
+Wyszkol 90 Oszczepników,Train 90 Javelineers
 E. %s,Age %s
 "%s, klasa %s.","%s, class %s."
 Szkoli się w: %s.,Trained in: %s.
@@ -1899,3 +1900,13 @@ Okno otwiera się samo przy pierwszym wejściu w dobie; potem dar jest przy port
 Paczka dnia,Today's pack
 Wygrana,Won
 Dzisiejszy dar,Today's gift
+1 człowiek,1 man
+%d ludzi,%d men
+%d szt.,%d pcs.
+Miejsca w armii,Army slots
+Oddział i ludzie,Squad and men
+"Oddział ma do %d miejsc jednej jednostki. Jedno miejsce to kilku ludzi, zależnie od klasy.","A squad has up to %d slots of one unit. One slot is several men, depending on the class."
+Ludzi na miejsce: %s. Machiny i wozy liczą się w sztukach.,Men per slot: %s. Engines and wagons count as pieces.
+"Pełny oddział Łuczników to %d ludzi, a pół oddziału %d.","A full squad of Archers is %d men, half a squad %d."
+"Limit armii i Garnizon liczą miejsca. Siła w bitwie zależy od miejsc, nie od liczby ludzi.","Army limit and Garrison count slots. Battle strength depends on slots, not on the number of men."
+"Strzelcy i lekka piechota kosztują więcej, bo ich miejsce to więcej ludzi.","Ranged units and light infantry cost more, because their slot holds more men."

@@ -52,8 +52,64 @@ const GARRISON_PER_MANOR_LEVEL := 4
 const DESERT_MS := 3600 * 1000
 ## Najwięcej jednostek w jednym oddziale (oddział ma jeden rodzaj jednostek). TYMCZASOWE.
 const SQUAD_SIZE := 10
+## Skala armii (#862, ADR 0121): jedno miejsce w oddziale to tylu ludzi, zależnie od klasy (indeks = UnitClass).
+## To tylko prezentacja: symulacja, limity, zapis i serwer liczą miejsca, a HP i atak jednostki są siłą całej grupy.
+## Lekka 15, ciężka 10, strzelecka 20, szybka 5, specjalna 2.
+const MEN_PER_CLASS: Array[int] = [15, 10, 20, 5, 2]
+## Inżynieria bez machin (Kopacz, Cieśla, Drabiniarz, Górnik): ludzie jak specjalni.
+const MEN_PER_ENGINEER := 2
+## Machiny i wozy liczą się w sztukach: jedno miejsce to jedna machina (Wóz taborowy jest w klasie specjalnej).
+const PIECE_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.WAGON, UnitTypes.Unit.MANTLET,
+		UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
+		UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
+		UnitTypes.Unit.WAR_WAGON]
 ## Jak długo gra pamięta poległych czekających na rozliczenie z serwera (#427): doba.
 const HELD_TTL_MS := 86400000
+
+
+## Ilu ludzi to jedno miejsce jednostki `unit` w oddziale (#862): machina 1, inżynier 2, reszta według klasy.
+## Zły rodzaj: 0.
+static func men_per_unit(unit: int) -> int:
+	if unit < 0 or unit >= UnitTypes.count():
+		return 0
+	if PIECE_UNITS.has(unit):
+		return 1
+	var c := UnitTypes.unit_class(unit)
+	return MEN_PER_ENGINEER if c == UnitTypes.ENGINEERING else MEN_PER_CLASS[c]
+
+
+## Ilu ludzi to `count` miejsc jednostki `unit`.
+static func men(unit: int, count: int) -> int:
+	return men_per_unit(unit) * maxi(0, count)
+
+
+## Ludzie w wierszach [[rodzaj, liczba], ...] (armia wyprawy, fala, oddziały z serwera). Zły wiersz: 0.
+static func men_in(rows: Array) -> int:
+	var n := 0
+	for row: Variant in rows:
+		if row is Array and (row as Array).size() >= 2:
+			n += men(int((row as Array)[0]), int((row as Array)[1]))
+	return n
+
+
+## Ludzie w liście rodzajów, po jednym miejscu na wpis (np. dezerterzy z Recruitment.starve).
+static func men_of_units(units: Array[int]) -> int:
+	var n := 0
+	for unit in units:
+		n += men_per_unit(unit)
+	return n
+
+
+## Ludzie jako tekst w UI, np. „150 ludzi”, „1 człowiek”.
+static func men_text(n: int) -> String:
+	return Lang.t("1 człowiek") if n == 1 else Lang.t("%d ludzi") % n
+
+
+## Liczba `count` miejsc jednostki `unit` jako tekst: machiny w sztukach („2 szt.”), reszta w ludziach.
+static func count_text(unit: int, count: int) -> String:
+	if PIECE_UNITS.has(unit):
+		return Lang.t("%d szt.") % maxi(0, count)
+	return men_text(men(unit, count))
 
 
 ## Budynek rekrutacji klasy albo -1 (klasa specjalna).

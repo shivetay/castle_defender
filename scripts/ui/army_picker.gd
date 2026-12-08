@@ -164,18 +164,22 @@ static func row_text(unit: int, count: int) -> String:
 	return "%s: %d" % [UnitTypes.unit_name(unit), count]
 
 
-## Licznik pod listą dla obu fal `w`, np. „Razem: jedn. 15/20, Ży 15/20” (jednostki i żywność względem limitów).
+## Licznik pod listą dla obu fal `w`, np. „Razem: 225 ludzi, miejsca 15/20, Ży 15/20”: ludzie (#862), miejsca
+## i żywność względem limitów.
 ## PixelFont rysuje skrót „Ży” ikoną żywności.
 static func counter_text(rec: Recruitment, w: Array, caps: Array[int]) -> String:
 	var units := 0
+	var men := 0
 	var upkeep := 0
 	for wave: Array in w:
 		for id: int in wave:
 			var s := rec.squad(id)
 			if s != null:
 				units += s.count
+				men += RecruitmentConfig.men(s.unit, s.count)
 				upkeep += s.count * UnitTypes.upkeep(s.unit)
-	return Lang.t("Razem: jedn. %d/%d, Ży %d/%d") % [units, caps[1], upkeep, caps[2]]
+	return Lang.t("Razem: %s, miejsca %d/%d, Ży %d/%d") % [RecruitmentConfig.men_text(men), units, caps[1], upkeep,
+			caps[2]]
 
 
 ## Oddziały na bieżącej stronie.

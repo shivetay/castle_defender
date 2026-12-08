@@ -13,14 +13,15 @@ extends RefCounted
 enum Check { BUILT, RESEARCHED, ARMY, UNIT, WALLS, MANOR, SIEGE }
 
 ## [przed falą (0 = pierwsza), rodzaj sprawdzenia, parametr, ilość, tekst]. Parametr: rodzaj budynku,
-## kod technologii albo jednostka.
+## kod technologii albo jednostka. Armia i jednostki liczą się w ludziach (#862, ADR 0121): 90 żołnierzy to 6 Chłopów
+## (lekka, 15 na miejsce), 60 Toporników to 4 miejsca, 80 Łuczników też 4 miejsca (20 na miejsce).
 const GOALS: Array = [
 	[0, Check.BUILT, BuildingTypes.Kind.BARRACKS, 1, "Postaw Kwatery (Buduj, Wojsko)"],
-	[0, Check.ARMY, 0, 6, "Wyszkol 6 żołnierzy (Wojsko)"],
-	[1, Check.ARMY, 0, 10, "Wyszkol 10 żołnierzy (Wojsko)"],
+	[0, Check.ARMY, 0, 90, "Wyszkol 90 żołnierzy (Wojsko)"],
+	[1, Check.ARMY, 0, 150, "Wyszkol 150 żołnierzy (Wojsko)"],
 	[2, Check.RESEARCHED, "A39", 1, "Zbadaj A39 Drzewcarstwo (Badania)"],
 	[2, Check.BUILT, BuildingTypes.Kind.POLEARM, 1, "Postaw Drzewcarza (Buduj, Wytwórcy)"],
-	[2, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 4, "Wyszkol 4 Toporników"],
+	[2, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 60, "Wyszkol 60 Toporników"],
 	[3, Check.RESEARCHED, "G18", 1, "Zbadaj G18 Łowiectwo (Badania)"],
 	[3, Check.BUILT, BuildingTypes.Kind.HUNTER, 1, "Postaw Chatę łowczego"],
 	[3, Check.RESEARCHED, "A40", 1, "Zbadaj A40 Cięciwy ze ścięgien"],
@@ -31,13 +32,13 @@ const GOALS: Array = [
 	[3, Check.BUILT, BuildingTypes.Kind.FLETCHER, 1, "Postaw Grotnika"],
 	[3, Check.RESEARCHED, "A44", 1, "Zbadaj A44 Ćwiczenia strzeleckie"],
 	[3, Check.BUILT, BuildingTypes.Kind.ARCHERY_RANGE, 1, "Postaw Plac łuczniczy"],
-	[3, Check.UNIT, UnitTypes.Unit.ARCHER, 4, "Wyszkol 4 Łuczników"],
+	[3, Check.UNIT, UnitTypes.Unit.ARCHER, 80, "Wyszkol 80 Łuczników"],
 	[3, Check.BUILT, BuildingTypes.Kind.GATE, 1, "Postaw bramę na drodze do donżonu"],
 	[3, Check.WALLS, 0, 4, "Postaw 4 odcinki ostrokołu przy wrotach"],
 	[4, Check.MANOR, 0, 2, "Ulepsz Dwór do poziomu 2"],
-	[4, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 10, "Wyszkol 10 Toporników"],
-	[4, Check.UNIT, UnitTypes.Unit.ARCHER, 6, "Wyszkol 6 Łuczników"],
-	[4, Check.UNIT, UnitTypes.Unit.JAVELINEER, 6, "Wyszkol 6 Oszczepników"],
+	[4, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 150, "Wyszkol 150 Toporników"],
+	[4, Check.UNIT, UnitTypes.Unit.ARCHER, 120, "Wyszkol 120 Łuczników"],
+	[4, Check.UNIT, UnitTypes.Unit.JAVELINEER, 90, "Wyszkol 90 Oszczepników"],
 ]
 
 
@@ -84,9 +85,9 @@ static func is_met(g: Array, grid: BuildGrid, research: Research, recruitment: R
 		Check.RESEARCHED:
 			return research != null and research.is_done(g[2] as String)
 		Check.ARMY:
-			return recruitment.army_size() >= need
+			return recruitment.army_men() >= need
 		Check.UNIT:
-			return recruitment.army_of(int(g[2])) >= need
+			return recruitment.men_of(int(g[2])) >= need
 		Check.WALLS:
 			var n := 0
 			for id: int in grid.kinds:

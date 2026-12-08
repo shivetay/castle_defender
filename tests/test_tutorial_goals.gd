@@ -55,10 +55,10 @@ func _satisfy(g: Array, grid: BuildGrid, research: Research, r: Recruitment) -> 
 		G.RESEARCHED:
 			research.done[g[2] as String] = true
 		G.ARMY:
-			r.add_squad(U.PEASANT, int(g[3]) - r.army_size())
+			r.add_squad(U.PEASANT, _slots(U.PEASANT, int(g[3]) - r.army_men()))
 		G.UNIT:
-			while r.army_of(int(g[2])) < int(g[3]):
-				r.add_squad(int(g[2]), mini(RecruitmentConfig.SQUAD_SIZE, int(g[3]) - r.army_of(int(g[2]))))
+			while r.men_of(int(g[2])) < int(g[3]):
+				r.add_squad(int(g[2]), mini(RecruitmentConfig.SQUAD_SIZE, _slots(int(g[2]), int(g[3]) - r.men_of(int(g[2])))))
 		G.WALLS:
 			var c := DefensePlan.keep_center(grid)
 			var n := 0
@@ -71,6 +71,31 @@ func _satisfy(g: Array, grid: BuildGrid, research: Research, r: Recruitment) -> 
 		G.MANOR:
 			while grid.manor_level() < int(g[3]):
 				grid.upgrade(grid.manor_id())
+
+
+## Ile miejsc jednostki `unit` daje co najmniej `men` ludzi (#862).
+static func _slots(unit: int, men: int) -> int:
+	var per := RecruitmentConfig.men_per_unit(unit)
+	@warning_ignore("integer_division")
+	return maxi(0, (men + per - 1) / per)
+
+
+## Progi armii i jednostek są w ludziach (#862, ADR 0121): te same miejsca co przed zmianą skali.
+func test_goals_count_men() -> bool:
+	var slots := {1: [U.PEASANT, 6], 2: [U.PEASANT, 10], 5: [U.AXE_WARRIOR, 4], 16: [U.ARCHER, 4], 20: [U.AXE_WARRIOR, 10],
+			21: [U.ARCHER, 6], 22: [U.JAVELINEER, 6]}
+	for i: int in slots:
+		var g: Array = TutorialGoals.GOALS[i]
+		var want: Array = slots[i]
+		assert_eq(int(g[3]), RecruitmentConfig.men(int(want[0]), int(want[1])), "cel %d: %s" % [i, g[4]])
+		assert_true((g[4] as String).contains(str(g[3])), "liczba w tekście celu %d" % i)
+	var grid := _castle()
+	var r := Recruitment.new()
+	r.add_squad(U.PEASANT, 5)
+	assert_true(not TutorialGoals.is_met(TutorialGoals.GOALS[1], grid, Research.new(), r), "5 Chłopów to 75 ludzi")
+	r.add_squad(U.PEASANT, 1)
+	assert_true(TutorialGoals.is_met(TutorialGoals.GOALS[1], grid, Research.new(), r), "6 Chłopów to 90 ludzi")
+	return true
 
 
 func test_goals_lead_through_all_waves() -> bool:
@@ -112,9 +137,9 @@ func test_goals_follow_the_wave() -> bool:
 	grid.place(grid.spot_near(grid.buildings[grid.manor_id()].position, K.BARRACKS, 40), K.BARRACKS, 1)
 	var id := r.add_squad(U.PEASANT, 6)
 	assert_eq(TutorialGoals.text(0, grid, research, r), "Stróża: Oblężenie, fala 1 z 5", "przed falą 1 nic więcej")
-	assert_eq(TutorialGoals.text(1, grid, research, r), "Wyszkol 10 żołnierzy (Wojsko)", "po fali 1 kolejny cel")
+	assert_eq(TutorialGoals.text(1, grid, research, r), "Wyszkol 150 żołnierzy (Wojsko)", "po fali 1 kolejny cel")
 	r.apply_losses([id] as Array[int], [2] as Array[int])
-	assert_eq(TutorialGoals.text(0, grid, research, r), "Wyszkol 6 żołnierzy (Wojsko)", "po stratach znów szkolenie")
+	assert_eq(TutorialGoals.text(0, grid, research, r), "Wyszkol 90 żołnierzy (Wojsko)", "po stratach znów szkolenie")
 	return true
 
 

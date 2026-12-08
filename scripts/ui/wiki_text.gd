@@ -300,6 +300,7 @@ static func class_entries() -> Array[Entry]:
 	eng.body.append(Lang.t("Machiny i działa: bez przewag klas, biją budynki i umocnienia."))
 	eng.body.append(Lang.t("Jednostki: %s.") % _join(_units_of_class(UnitTypes.ENGINEERING)))
 	out.append(eng)
+	out.append(squad_entry())
 	var pole := Entry.new(Lang.t("Drzewce"), -1)
 	pole.body.append(Lang.t("Jednostki z drzewcem mocno biją konnicę, choć same są lekką albo ciężką piechotą."))
 	pole.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.ANTI_CAVALRY)))
@@ -330,6 +331,25 @@ static func class_entries() -> Array[Entry]:
 	out.append(ruler_entry())
 	out.append(gift_entry())
 	return out
+
+
+## Skala oddziału (#862, ADR 0121): miejsca w oddziale, ludzie na miejsce według klasy i co liczy limit.
+static func squad_entry() -> Entry:
+	var e := Entry.new(Lang.t("Oddział i ludzie"), -1)
+	e.body.append(Lang.t("Oddział ma do %d miejsc jednej jednostki. Jedno miejsce to kilku ludzi, zależnie od klasy.")
+			% RecruitmentConfig.SQUAD_SIZE)
+	var per: PackedStringArray = []
+	for c in RecruitmentConfig.CLASS_NAMES.size():
+		per.append("%s %d" % [Lang.t(RecruitmentConfig.CLASS_NAMES[c]), RecruitmentConfig.MEN_PER_CLASS[c]])
+	per.append("%s %d" % [Lang.t(ENGINEERING_NAME), RecruitmentConfig.MEN_PER_ENGINEER])
+	e.body.append(Lang.t("Ludzi na miejsce: %s. Machiny i wozy liczą się w sztukach.") % ", ".join(per))
+	@warning_ignore("integer_division")
+	e.body.append(Lang.t("Pełny oddział Łuczników to %d ludzi, a pół oddziału %d.") % [
+			RecruitmentConfig.men(UnitTypes.Unit.ARCHER, RecruitmentConfig.SQUAD_SIZE),
+			RecruitmentConfig.men(UnitTypes.Unit.ARCHER, RecruitmentConfig.SQUAD_SIZE / 2)])
+	e.body.append(Lang.t("Limit armii i Garnizon liczą miejsca. Siła w bitwie zależy od miejsc, nie od liczby ludzi."))
+	e.body.append(Lang.t("Strzelcy i lekka piechota kosztują więcej, bo ich miejsce to więcej ludzi."))
+	return e
 
 
 static func _units_of_class(c: int) -> PackedStringArray:

@@ -177,13 +177,15 @@ static func _kind_rank(g: BuildGrid, id: int) -> int:
 	return i if i >= 0 else RECRUIT_ORDER.size()
 
 
-## Tekst pod listą: zajęte miejsca w kolejce budowy albo armia względem limitu.
+## Tekst pod listą: zajęte miejsca w kolejce budowy albo armia: ludzie (#862) i miejsca względem limitu,
+## np. „Armia: 225 ludzi, 15/20 (+30)” (w nawiasie ludzie w szkoleniu).
 static func footer_text(t: int, q: BuildQueue, r: Recruitment, g: BuildGrid) -> String:
 	if t == Tab.BUILDINGS:
 		return Lang.t("Kolejka: %d/%d") % [q.orders.size(), q.capacity()]
-	var text := Lang.t("Armia: %d/%d") % [r.army_size(), Recruitment.army_limit(g)]
+	var text := Lang.t("Armia: %s, %d/%d") % [RecruitmentConfig.men_text(r.army_men()), r.army_size(),
+			Recruitment.army_limit(g)]
 	if not r.orders.is_empty():
-		text += " (+%d)" % r.orders.size()
+		text += " (+%d)" % r.training_men()
 	return text
 
 

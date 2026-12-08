@@ -18,9 +18,9 @@ const WAIT_MESSAGE := "Najpierw wysyłam wynik ataku"
 
 ## Treść `finish_attack` (AttackFinish.request); pusta, gdy nic nie czeka.
 var body: Dictionary = {}
-## Polegli atakującego do okna wyniku (straty są już w zapisie gry).
+## Polegli atakującego w ludziach (#862) do okna wyniku (straty są już w zapisie gry).
 var fallen := 0
-## Ranni, którzy wrócili do oddziałów (#108), do okna wyniku; plik sprzed #108 bez pola: 0.
+## Ranni w ludziach (#862), którzy wrócili do oddziałów (#108), do okna wyniku; plik sprzed #108 bez pola: 0.
 var healed := 0
 ## Wynik wyprawy na zamek-bota (#425): wraca na serwer drogą rankingu PvE, bez okna wyniku i bez ruin.
 var bot := false

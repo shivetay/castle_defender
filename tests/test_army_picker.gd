@@ -78,7 +78,7 @@ func test_counter_fits_and_counts() -> bool:
 	var a := rec.add_squad(U.AXE_WARRIOR, 10)
 	var b := rec.add_squad(U.BALLISTA, 1)
 	var text := ArmyPicker.counter_text(rec, [[a], [b]], [8, 999, 999] as Array[int])
-	assert_eq(text, "Razem: jedn. 11/999, Ży 13/999", "jednostki i żywność obu fal")
+	assert_eq(text, "Razem: 151 ludzi, miejsca 11/999, Ży 13/999", "ludzie (#862), miejsca i żywność obu fal")
 	assert_true(PixelFont.text_width(text) <= int(RIGHT - LEFT), "licznik mieści się w 320 px")
 	for t: String in [ArmyPicker.HINT, ArmyPicker.EMPTY_HINT]:
 		assert_true(PixelFont.text_width(t) <= int(RIGHT - LEFT), "podpowiedź mieści się: %s" % t)

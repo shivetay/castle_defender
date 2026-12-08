@@ -247,8 +247,8 @@ func test_army_rows_and_determinism() -> bool:
 			UnitTypes.unit_name(U.AXE_WARRIOR)]:
 		assert_true(labels.has(want), "wiersz %s" % want)
 	var axe := rows[labels.find(UnitTypes.unit_name(U.AXE_WARRIOR))] as Array
-	assert_eq(axe[4], "4", "wyszkoleni")
-	assert_eq(axe[5], StatsPanel.TRAINING_NOTE % 1, "w szkoleniu")
+	assert_eq(axe[4], "60", "wyszkoleni w ludziach (#862)")
+	assert_eq(axe[5], StatsPanel.TRAINING_NOTE % 15, "w szkoleniu w ludziach")
 	var strength := rows[labels.find("Siła armii")] as Array
 	assert_eq(strength[4], str(Strength.army(r)), "siła teraz")
 	assert_eq(strength[5], StatsPanel.QUEUE_NOTE % Strength.unit_power(U.AXE_WARRIOR), "przyrost po kolejce")

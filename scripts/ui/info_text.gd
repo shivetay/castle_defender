@@ -106,7 +106,10 @@ static func army(grid: BuildGrid, recruitment: Recruitment, research: Research =
 	var out: PackedStringArray = []
 	var limit := Recruitment.army_limit(grid)
 	var used := recruitment.army_size() + recruitment.orders.size()
-	out.append(Lang.t("W armii %d, w szkoleniu %d, limit %d") % [recruitment.army_size(), recruitment.orders.size(), limit])
+	# ludzie według klasy (#862, ADR 0121); limit liczy miejsca w oddziałach
+	out.append(Lang.t("W armii %s, w szkoleniu %s") % [RecruitmentConfig.men_text(recruitment.army_men()),
+			RecruitmentConfig.men_text(recruitment.training_men())])
+	out.append(Lang.t("Miejsca: %d z %d") % [used, limit])
 	if used >= limit:
 		out.append(Lang.t("Limit pełny: nikogo więcej nie wyszkolisz"))
 	out.append(Lang.t("Limit to suma:"))

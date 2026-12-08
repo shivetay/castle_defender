@@ -219,10 +219,10 @@ func test_title_shows_upkeep() -> bool:
 	rec.add_squad(U.RIDER, 10)
 	rec.add_squad(U.RIDER, 10)
 	var title := RecruitPanel.title_text(rec, grid, c["r"])
-	assert_eq(title, "Wojsko %d/%d Ży %d/%d (?)" % [20, Recruitment.army_limit(grid), rec.upkeep_used(),
-			Recruitment.upkeep_limit(grid, c["r"])], "miejsca i utrzymanie")
+	assert_eq(title, "Wojsko %d (%d/%d) Ży %d/%d (?)" % [100, 20, Recruitment.army_limit(grid), rec.upkeep_used(),
+			Recruitment.upkeep_limit(grid, c["r"])], "ludzie (#862), miejsca i utrzymanie")
 	var limit := RecruitPanel.limit_rect(Hud.CORNER_INSET, 320 - Hud.CORNER_INSET)
-	assert_true(PixelFont.text_width("Wojsko 100/100 Ży 999/999 (?)") <= limit.size.x, "długi tytuł się mieści")
+	assert_true(PixelFont.text_width("Wojsko 2000 (100/100) Ży 999/999 (?)") <= limit.size.x, "długi tytuł się mieści")
 	return true
 
 

@@ -55,7 +55,8 @@ func test_per_squad() -> bool:
 	var alive: Array[int] = [1, 1, 0]
 	var back := r.with_wounded(ids, alive, 10)
 	assert_eq(back, [1, 1, 1] as Array[int], "9 i 9 bez zwrotu, 10 poległych w trzecim: 1 wraca")
-	assert_eq(Recruitment.returned(alive, back), 1, "wrócił jeden ranny")
+	assert_eq(r.men_returned(ids, alive, back), RecruitmentConfig.men_per_unit(U.AXE_WARRIOR), "wrócił jeden ranny: ludzie jednego miejsca")
+	assert_eq(r.men_lost(ids, back), 27 * RecruitmentConfig.men_per_unit(U.AXE_WARRIOR), "polegli w ludziach (#862)")
 	assert_eq(r.with_wounded(ids, alive, 0), alive, "bez technologii bez zmian")
 	assert_eq(r.with_wounded(ids, alive, 10), back, "determinizm: te same dane, ten sam wynik")
 	var unknown: Array[int] = [9]

@@ -223,18 +223,32 @@ func with_wounded(ids: Array[int], alive: Array[int], percent: int) -> Array[int
 	return out
 
 
+## Ilu ludzi (#862) zginie, gdy oddział `ids[i]` zostanie z `alive[i]` jednostkami, jak w apply_losses. Liczy się
+## przed stratami, bo potrzebuje rodzajów oddziałów; nieznany oddział nic nie daje.
+func men_lost(ids: Array[int], alive: Array[int]) -> int:
+	var n := 0
+	for i in mini(ids.size(), alive.size()):
+		var s := squad(ids[i])
+		if s != null:
+			n += RecruitmentConfig.men(s.unit, s.count - clampi(alive[i], 0, s.count))
+	return n
+
+
+## Ilu ludzi z rannych wraca (#862): różnica między ocalałymi po leczeniu (`healed`) a z bitwy (`alive`)
+## w oddziałach `ids`, według rodzaju oddziału (jak returned, ale w ludziach).
+func men_returned(ids: Array[int], alive: Array[int], healed: Array[int]) -> int:
+	var n := 0
+	for i in mini(ids.size(), mini(alive.size(), healed.size())):
+		var s := squad(ids[i])
+		if s != null:
+			n += RecruitmentConfig.men(s.unit, healed[i] - alive[i])
+	return n
+
+
 ## Ilu z `fallen` poległych w jednym oddziale wraca po bitwie przy `percent` (zaokrąglone w dół, jak serwer).
 static func wounded_back(fallen: int, percent: int) -> int:
 	@warning_ignore("integer_division")
 	return maxi(0, fallen) * clampi(percent, 0, 100) / 100
-
-
-## Ilu rannych wróciło: różnica między ocalałymi po leczeniu (`healed`) a z bitwy (`alive`).
-static func returned(alive: Array[int], healed: Array[int]) -> int:
-	var n := 0
-	for i in mini(alive.size(), healed.size()):
-		n += maxi(0, healed[i] - alive[i])
-	return n
 
 
 ## Straty po bitwie, które odejmie serwer (#427, ADR 0019): jak apply_losses, a polegli czekają w `held`
@@ -331,6 +345,27 @@ func army_size() -> int:
 	var n := 0
 	for s in squads:
 		n += s.count
+	return n
+
+
+## Ilu ludzi jednostki `unit` jest w armii (#862, RecruitmentConfig.men_per_unit).
+func men_of(unit: int) -> int:
+	return RecruitmentConfig.men(unit, army_of(unit))
+
+
+## Ilu ludzi jest w wyszkolonej armii (#862).
+func army_men() -> int:
+	var n := 0
+	for s in squads:
+		n += RecruitmentConfig.men(s.unit, s.count)
+	return n
+
+
+## Ilu ludzi jest w szkoleniu (#862).
+func training_men() -> int:
+	var n := 0
+	for o in orders:
+		n += RecruitmentConfig.men_per_unit(o.unit)
 	return n
 
 
