@@ -238,6 +238,17 @@ const MAIL_REWARD_PREFIX := "Z poczty: "
 var _tax: TaxNet.Status = null
 var _tax_known := false
 var _tax_reward_due := false
+## Dar władcy (#49, ADR 0119): okno, ostatni stan z serwera i nagroda w drodze do zapisu zamku.
+var login_reward_panel: LoginRewardPanel
+var _gift: LoginRewardNet.Status = null
+var _gift_reward_due := false
+## Chwila (Time.get_ticks_msec) próby przyłożenia czekającego przyspieszenia daru do budowy w toku; -1: brak.
+## Zapis zamku z nowym zleceniem musi najpierw dojść na serwer, więc próba idzie po GIFT_BUILD_DELAY_MS.
+var _gift_build_at := -1
+## Serwer nie widział budowy w toku (`no_build`): kolejna próba dopiero przy nowym zleceniu, nie z każdego stanu daru.
+var _gift_build_wait := false
+const GIFT_REWARD_PREFIX := "Dar władcy: "
+const GIFT_BUILD_DELAY_MS := 20000
 ## Serwer przyjął odbiór oferty: najbliższy łup z zapisu zamku to nagroda ze sklepu (komunikat).
 var _shop_reward_due := false
 const SHOP_REWARD_PREFIX := "Ze sklepu: "
@@ -624,6 +635,11 @@ func _ready() -> void:
 	news_panel.closed.connect(_on_overlay_closed)
 	news_panel.seen.connect(_on_news_seen)
 	news_panel.season_requested.connect(_on_season_requested)
+	login_reward_panel = LoginRewardPanel.new()
+	login_reward_panel.visible = false
+	layer.add_child(login_reward_panel)
+	login_reward_panel.closed.connect(_on_overlay_closed)
+	login_reward_panel.claim_requested.connect(_on_gift_claim)
 	wiki_panel = WikiPanel.new()
 	wiki_panel.visible = false
 	layer.add_child(wiki_panel)
@@ -654,6 +670,7 @@ func _ready() -> void:
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
 	hud.portrait_pressed.connect(_on_portrait_pressed)
 	hud.tax_pressed.connect(_on_tax_pressed)
+	hud.gift_pressed.connect(_open_gift)
 	tutorial_state = PlayerProfile.read_tutorial(PlayerProfile.PATH)
 	if pve_cleared >= PveWaves.COUNT and tutorial_state != TutorialHints.State.DONE:
 		_set_tutorial(TutorialHints.State.DONE)  # 5 fal już obronionych: samouczek się więcej nie pokaże
@@ -732,6 +749,9 @@ func _ready() -> void:
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
 	net.tax_claimed.connect(_on_tax_claimed)
+	net.login_reward_loaded.connect(_on_gift_loaded)
+	net.login_reward_claimed.connect(_on_gift_claimed)
+	net.login_reward_built.connect(_on_gift_built)
 	net.google_done.connect(_on_google_done)
 	net.google_conflict.connect(_on_google_conflict)
 	net.google_switched.connect(_on_google_switched)
@@ -1021,6 +1041,7 @@ func _on_news_seen(latest_id: int) -> void:
 func _process(_delta: float) -> void:
 	_tick()
 	_pump_ads()
+	_pump_gift()
 	# mieszkańcy i straż schodzą z widoku na czas bitwy na własnym zamku; flagi znikają ze zburzonych budynków
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
@@ -1076,6 +1097,7 @@ func _notification(what: int) -> void:
 			_maybe_check_version()
 			if net != null:
 				net.refresh_tax()
+				net.refresh_login_reward()
 			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0023)
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			# Android potrafi zabić aplikację w tle bez ostrzeżenia, więc zapis idzie przy wyjściu
@@ -1583,6 +1605,7 @@ func _on_preview_confirmed() -> void:
 	hud.message = Lang.t("Budowa: %s, %s") % [BuildingTypes.name_of(p.kind, research, queue.orders.back().level),
 			Hud.format_time(queue.orders.back().duration_ms)]
 	_save()
+	_schedule_gift_build()
 	queue_redraw()
 
 
@@ -3218,6 +3241,8 @@ func _on_loot_applied(delta: Array[int]) -> void:
 		text = Lang.t(MAIL_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
 	elif _tax_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
 		text = Lang.t(TaxNet.CLAIMED_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
+	elif _gift_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
+		text = Lang.t(GIFT_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
 	elif _ad_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
 		text = Lang.t(AD_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
 	elif _general_paid_due and text.begins_with(Lang.t(LOSS_PREFIX)):
@@ -3228,6 +3253,7 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	_mail_reward_due = false
 	_general_paid_due = false
 	_tax_reward_due = false
+	_gift_reward_due = false
 	if not text.is_empty():
 		hud.message = text
 	_save()
@@ -4648,6 +4674,119 @@ static func ruler_info(id: PlayerProfile.Identity) -> PackedStringArray:
 func _on_overlay_closed() -> void:
 	hud.overlay = false
 	hud.message = DEFAULT_MESSAGE
+	_maybe_open_gift()
+
+
+# --- Dar władcy (#49, ADR 0119) ----------------------------------------------------------------
+
+## Stan daru z serwera: ikona przy portrecie (kropka, gdy dar czeka), okno samo raz na dobę serwera, a czekające
+## przyspieszenie idzie do budowy w toku. Bez sieci zostaje ostatni znany stan.
+func _on_gift_loaded(status: LoginRewardNet.Status, ok: bool) -> void:
+	if not ok:
+		if _gift == null:
+			hud.gift = 0
+		return
+	_gift = status
+	hud.gift = 2 if status.can_claim() else 1
+	if login_reward_panel.visible:
+		login_reward_panel.set_status(status)
+	if status.build_pending > 0 and not queue.orders.is_empty() and _gift_build_at < 0 and not _gift_build_wait:
+		_gift_build_at = Time.get_ticks_msec()
+	_maybe_open_gift()
+
+
+## Okno otwiera się samo przy pierwszym wejściu online w danej dobie serwera, gdy dar czeka (dzień zapisany
+## w profilu, więc drugi raz tej doby już nie), i nie przykrywa bitwy, onboardingu ani innego ekranu.
+func _maybe_open_gift() -> void:
+	if _gift == null or not _gift.can_claim() or _gift.day_key.is_empty() or identity == null:
+		return
+	if not _can_show_notice() or PlayerProfile.read_gift_day(PlayerProfile.PATH) == _gift.day_key:
+		return
+	var err := PlayerProfile.write_gift_day(PlayerProfile.PATH, _gift.day_key)
+	if err != OK:
+		push_warning("Nie udało się zapisać dnia Daru władcy: %s" % error_string(err))
+	_open_gift()
+
+
+## Ikona przy portrecie albo samo okno po wejściu: stan z ostatniej odpowiedzi, odświeżany przy otwarciu.
+func _open_gift() -> void:
+	_tick()
+	_deselect()
+	hud.overlay = true
+	var online := net != null and net.is_online()
+	login_reward_panel.open(_gift, online, _gift_overflow())
+	hud.message = Lang.t(LoginRewardPanel.TITLE)
+	if online:
+		net.refresh_login_reward()
+
+
+## Czy któreś pole może przepełnić magazyn albo zbrojownię (okno uprzedza przed odbiorem).
+func _gift_overflow() -> bool:
+	if _gift == null:
+		return false
+	return LoginRewardNet.overflow_warning(_gift.fields, economy.amounts, economy.capacities, goods.amounts)
+
+
+## Zakręć / Odbierz: zamek idzie najpierw na serwer (dar wymaga zapisanego zamku), losuje tylko serwer.
+func _on_gift_claim() -> void:
+	_tick()
+	_save()
+	if net == null or not net.claim_login_reward():
+		login_reward_panel.claim_done(null, "network")
+
+
+## Wynik odbioru: koło kręci się do pola z serwera. Surowce, złoto i towary przychodzą z najbliższym zapisem
+## zamku (`loot_applied`, `goods_applied`), minuty przyspieszenia gra stosuje od razu do zlecenia w toku.
+func _on_gift_claimed(won: LoginRewardNet.Result, error: String) -> void:
+	login_reward_panel.claim_done(won, error)
+	if not error.is_empty():
+		if login_reward_panel.visible:
+			return
+		hud.message = LoginRewardNet.error_text(error)
+		return
+	_tick()
+	hud.gift = 1
+	_gift_reward_due = won.amounts.any(func(n: int) -> bool: return n > 0)
+	if won.build_minutes > 0:
+		queue.speed_up(won.build_minutes * 60000, _now_ms())
+		_tick()
+	_save()
+	if net != null:
+		net.flush()
+
+
+## Zlecona budowa: czekające przyspieszenie daru idzie do niej, gdy zapis zamku dojdzie na serwer.
+func _schedule_gift_build() -> void:
+	_gift_build_wait = false
+	if _gift != null and _gift.build_pending > 0 and _gift_build_at < 0:
+		_gift_build_at = Time.get_ticks_msec() + GIFT_BUILD_DELAY_MS
+
+
+## Co klatkę: próba przyłożenia czekającego przyspieszenia, gdy minął czas na zapis zamku.
+func _pump_gift() -> void:
+	if _gift_build_at < 0 or Time.get_ticks_msec() < _gift_build_at or net == null or not net.is_online():
+		return
+	if _gift == null or _gift.build_pending <= 0 or queue.orders.is_empty():
+		_gift_build_at = -1
+		return
+	if net.apply_login_reward_build():
+		_gift_build_at = -1
+
+
+## Czekające przyspieszenie zastosowane przez serwer: te same minuty skracają zlecenie w toku na telefonie.
+## Bez budowy na serwerze (zapis jeszcze nie doszedł) próba wraca przy następnym zleceniu albo stanie daru.
+func _on_gift_built(minutes: int, error: String) -> void:
+	if error == "no_build":
+		_gift_build_wait = true
+	if not error.is_empty() or minutes <= 0:
+		return
+	_tick()
+	queue.speed_up(minutes * 60000, _now_ms())
+	hud.message = Lang.t(GIFT_REWARD_PREFIX) + Lang.t("Budowa %s") % ShopNet.build_text(minutes)
+	if _gift != null:
+		_gift.build_pending = 0
+	_tick()
+	_save()
 
 
 func _on_research_requested(code: String) -> void:
