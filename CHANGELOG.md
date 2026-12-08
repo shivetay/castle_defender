@@ -11,6 +11,13 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.12.1] - 2026-12-08
+
+### Naprawione
+
+- Rekrutacja generała za złoto nie cofa zamku (#925) (#926)
+- Karta budowy: opisy Kasztelanii, Garbarza i Pola lnu (#927)
+
 ## [0.12.0] - 2026-12-08
 
 ### Dodane
