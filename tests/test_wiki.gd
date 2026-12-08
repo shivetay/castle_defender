@@ -182,6 +182,8 @@ func test_building_entries() -> bool:
 	assert_true(bowyer.contains(UnitTypes.unit_name(U.ARCHER)), "dla Łucznika")
 	var hunter := _text(_find(buildings, BuildingTypes.name_of(K.HUNTER)))
 	assert_true(hunter.contains("Dla wytwórców:") and hunter.contains(BuildingTypes.name_of(K.TANNERY)), "półprodukt")
+	var seal := _text(_find(buildings, BuildingTypes.name_of(K.SEAL_HOUSE)))
+	assert_true(seal.contains("szczelność umocnień"), "Kasztelania: co robi")
 	var range_text := _text(_find(buildings, BuildingTypes.name_of(K.ARCHERY_RANGE)))
 	assert_true(range_text.contains("Szkoli:") and range_text.contains(UnitTypes.unit_name(U.ARCHER)), "Strzelnica")
 	var watch := _text(_find(buildings, BuildingTypes.name_of(K.WATCHTOWER)))

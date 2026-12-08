@@ -632,6 +632,7 @@ skrót:Żagwiarz,Firebrand
 (poz. %s),(lvl %s)
 Robi:,Makes:
 Do:,For:
+Dla:,Used by:
 Zużywa:,Uses:
 Szkoli:,Trains:
 dostępny,available
@@ -766,6 +767,7 @@ Strzela do atakujących (strzały ze zbrojowni),Shoots attackers (arrows from th
 "Odporniejsza, najpierw bije wroga pod murem; od epoki IV z działem (O11)","Tougher, hits foes at the wall first; a cannon from Age IV (O11)"
 Sklep z ofertami w zakładkach; pinezka przypina ofertę,Shop with offers in tabs; the pin keeps an offer
 Stawiany tylko tuż przy rzece,Built only right by the river
+Sprawdza szczelność umocnień i wskazuje luki do domknięcia,Checks the defence ring and shows gaps to close
 "Więcej żywności; przy rzece, od epoki II","More food; by the river, from Age II"
 Od epoki II; lina z lnu dla Taranu i Perriery,From Age II; flax rope for the Ram and Perrier
 Od epoki III; węgiel idzie do Kopalni rudy,From Age III; charcoal goes to the Ore mine
