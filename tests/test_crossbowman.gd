@@ -142,7 +142,7 @@ func test_archer_evolves_and_crossbowman_is_new() -> bool:
 	# od #622 za Kusznikiem stoi jego następca Hakownik (epoka IV)
 	assert_eq(RecruitPanel.units_for(K.ARCHERY_RANGE), [U.ARCHER, U.REFLEX_ARCHER, U.CROSSBOWMAN, U.ARQUEBUSIER] as Array[int],
 			"kolejność w Strzelnicy")
-	assert_eq(RecruitPanel.state_text(rec, U.ARCHER, grid, r, 2), "w armii 0 ludzi", "zwykły stan, bez wskazania następcy")
+	assert_eq(RecruitPanel.state_text(rec, U.ARCHER, grid, r, 2), "1 → 20 ludzi", "zwykły stan: ludzie z jednego szkolenia (#862)")
 	rec.add_squad(U.ARCHER, 3)
 	assert_eq(rec.army_of(U.ARCHER), 3, "wyszkoleni Łucznicy zostają w armii")
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "lista globalna ma każdą jednostkę raz")
