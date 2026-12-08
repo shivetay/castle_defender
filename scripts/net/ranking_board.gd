@@ -51,7 +51,7 @@ static func row_from(raw: Dictionary) -> Row:
 	var r := Row.new()
 	r.place = mini(int(place), MAX_PLACE)
 	var name := TargetSearch.safe_name(str(raw.get("nickname", "")), PlayerProfile.NAME_MAX)
-	r.player_name = name if not name.is_empty() else "Gracz"
+	r.player_name = name if not name.is_empty() else Lang.t("Gracz")
 	r.castle_name = castle
 	var ruler := str(raw.get("ruler", ""))
 	r.ruler = ruler if Rulers.is_known(ruler) else Rulers.DEFAULT
@@ -106,12 +106,12 @@ static func my_row(rows: Array[Row]) -> Row:
 static func summary(rows: Array[Row], kind: int) -> String:
 	var me := my_row(rows)
 	if me != null:
-		return "Twoje miejsce: %d., punkty: %d" % [me.place, me.points]
+		return Lang.t("Twoje miejsce: %d., punkty: %d") % [me.place, me.points]
 	if kind == Kind.ATTACK:
-		return "Zaatakuj gracza, żeby wejść do rankingu"
+		return Lang.t("Zaatakuj gracza, żeby wejść do rankingu")
 	if kind == Kind.PVE:
-		return "Zdobądź zamek-bota, żeby wejść do rankingu"
-	return "Wejdziesz po pierwszym ataku na Twój zamek"
+		return Lang.t("Zdobądź zamek-bota, żeby wejść do rankingu")
+	return Lang.t("Wejdziesz po pierwszym ataku na Twój zamek")
 
 
 static func _is_number(v: Variant) -> bool:

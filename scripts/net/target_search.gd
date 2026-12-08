@@ -70,7 +70,7 @@ static func target_from_row(row: Dictionary) -> Target:
 		return null
 	var t := Target.new()
 	t.player_id = id
-	t.player_name = name if not name.is_empty() else "Gracz"
+	t.player_name = name if not name.is_empty() else Lang.t("Gracz")
 	t.castle_name = castle
 	var ruler := str(row.get("ruler", ""))
 	t.ruler = ruler if Rulers.is_known(ruler) else Rulers.DEFAULT
@@ -159,7 +159,7 @@ static func bot_target(i: int) -> Target:
 	var t := Target.new()
 	t.is_bot = true
 	t.bot_idx = i
-	t.player_name = "Zamek-bot"
+	t.player_name = Lang.t("Zamek-bot")
 	t.castle_name = Lang.t(BotRoster.NAMES[i])
 	t.age = BotRoster.age_of(i)
 	t.map_seed = BotRoster.seed_of(i)
@@ -195,7 +195,7 @@ static func fill(players: Array[Target], beaten: int, player_age: int = BotRoste
 
 ## Epoka rzymską liczbą, np. „Epoka II”.
 static func age_label(age: int) -> String:
-	return "Epoka " + BotRoster.age_name(age)
+	return Lang.t("Epoka") + " " + BotRoster.age_name(age)
 
 
 ## Nazwa po czyszczeniu; pusta, gdy ma znaki spoza fontu albo jest za długa (po przycięciu do

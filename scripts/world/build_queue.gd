@@ -207,8 +207,8 @@ func _order_segment(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, l
 ## Komunikat dla gracza po zleceniu z wynikiem `result`; przy TRAP z nazwą pułapki z ostatniego order_build().
 func message(result: Result) -> String:
 	if result == Result.TRAP and blocking_trap >= 0:
-		return "%s: %s" % [MESSAGES[result], Lang.t(TrapConfig.NAMES[blocking_trap])]
-	return MESSAGES[result]
+		return "%s: %s" % [Lang.t(MESSAGES[result]), Lang.t(TrapConfig.NAMES[blocking_trap])]
+	return Lang.t(MESSAGES[result])
 
 
 ## Zleca ulepszenie budynku o 1 poziom. Budynek nie może przerosnąć Dworu. Przebudowa Dworu
@@ -415,21 +415,21 @@ func upgrade_hint(grid: BuildGrid, building_id: int, research: Research = null) 
 	var kind := grid.kinds[building_id]
 	var next := grid.levels[building_id] + 1
 	if has_order(building_id):
-		return "W kolejce: poziom %s" % Ages.short_level(order_for(building_id).level)
+		return Lang.t("W kolejce: poziom %s") % Ages.short_level(order_for(building_id).level)
 	if kind == BuildingTypes.Kind.KEEP:
-		return KEEP_HINT
+		return Lang.t(KEEP_HINT)
 	if not BuildingTypes.has_levels(kind):
-		return NO_LEVELS_HINT
+		return Lang.t(NO_LEVELS_HINT)
 	if next > BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
-		return MESSAGES[Result.MAX_LEVEL]
+		return Lang.t(MESSAGES[Result.MAX_LEVEL])
 	if next > BuildConfig.max_level(kind, grid.manor_level()):
 		if Ages.is_age_step(next):
-			return "%s: najpierw przebuduj Dwór" % Ages.age_name(Ages.of_level(next))
-		return "Poziom %s wymaga Dworu na poziomie %s" % [Ages.short_level(next), Ages.short_level(next)]
+			return Lang.t("%s: najpierw przebuduj Dwór") % Ages.age_name(Ages.of_level(next))
+		return Lang.t("Poziom %s wymaga Dworu na poziomie %s") % [Ages.short_level(next), Ages.short_level(next)]
 	var techs := missing_techs(kind, next, research)
 	if not techs.is_empty():
-		return "%s wymaga technologii %s" % [Ages.age_name(Ages.of_level(next)), ", ".join(techs)]
-	var title := Ages.age_name(Ages.of_level(next)) if Ages.is_age_step(next) else "Ulepszenie"
+		return Lang.t("%s wymaga technologii %s") % [Ages.age_name(Ages.of_level(next)), ", ".join(techs)]
+	var title := Ages.age_name(Ages.of_level(next)) if Ages.is_age_step(next) else Lang.t("Ulepszenie")
 	var n := grid.segment_ids(building_id).size()
 	return "%s: %s, %s%s" % [title, Hud.cost_text(BuildConfig.segment_cost(kind, next, n)),
 			Hud.format_time(BuildConfig.time_ms(kind, next) * n), capacity_gain_text(kind, next)]
@@ -442,7 +442,7 @@ static func capacity_gain_text(kind: int, level: int) -> String:
 	# poziomy epoki II (#34) nie dokładają jeszcze miejsca (balans w #262), więc bez „+0 miejsca”
 	if kind != BuildingTypes.Kind.WAREHOUSE or gain <= 0:
 		return ""
-	return ", +%d miejsca" % gain
+	return Lang.t(", +%d miejsca") % gain
 
 
 ## Postęp zlecenia w budowie, 0..1000 (‰). 0 dla czekających i budynków bez zlecenia.

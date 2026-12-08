@@ -1254,3 +1254,535 @@ Wszyscy -15% od strzał,All -15% from arrows
 Pułapki +30% (obrona),Traps +30% (defence)
 Odblokowany,Unlocked
 Wszystkie zamki,All castles
+Wybierz władcę i nazwij zamek,Choose a ruler and name your castle
+Witaj z powrotem:,Welcome back:
+Zamek wrócił z serwera,Castle restored from the server
+Podgląd bitwy,Battle preview
+Targ stanął przy Dworze,A Market now stands by the Manor
+Tablica stanęła przy Dworze,A Notice board now stands by the Manor
+Wieści z Tablicy,News from the Notice board
+Sezon i ligi,Season and leagues
+Podczas nieobecności:,While you were away:
+Zamek zaatakowany: w odbudowie %d bud.,Castle attacked: rebuilding %d bldg.
+"Ukończono: %s, poziom %s","Finished: %s, level %s"
+Zbadano: %s,Researched: %s
+Wyszkolono: %s,Trained: %s
+Głód: z armii odeszło %d (brak żywności),Hunger: %d left the army (no food)
+Obrona szczelna,Defences sealed
+"Wykryte luki: %d, dotknij luki","Gaps found: %d, tap a gap"
+Bad. %s,Res. %s
+%s! Budynki z poz. 5 wejdą w nową epokę,%s! Level 5 buildings can enter the new age
+%s wymaga technologii %s,%s needs research %s
+"Budowa: %s, %s","Building: %s, %s"
+Wybierz budynek,Pick a building
+"%s: bez kosztu, staje od razu","%s: free, placed at once"
+Fala %s: %d wrogów idzie na donżon,Wave %s: %d foes march on the keep
+Tempo x%d,Speed x%d
+"Fala %d obroniona, %s. Bez nagrody","Wave %d held, %s. No reward"
+Fala %d obroniona poza serwerem: bez nagrody,Wave %d held offline: no reward
+"Fala %d obroniona, %s. +%s","Wave %d held, %s. +%s"
+Fala %d obroniona! +%s,Wave %d held! +%s
+"Fala %d przegrana, %s. Wzmocnij obronę","Wave %d lost, %s. Strengthen your defence"
+Fala %d przegrana: wzmocnij obronę,Wave %d lost: strengthen your defence
+Fala %d,Wave %d
+Powtórka,Replay
+Całe wojsko w garnizonie Dworu: zmień w Obronie,The whole army garrisons the Manor: change it in Defence
+Wybierz cel ataku,Pick an attack target
+Za mało złota na nowe cele,Not enough gold for new targets
+Brak sieci: złoto zostaje,No connection: gold kept
+Za często: złoto zostaje,Too often: gold kept
+Brak odpowiedzi: złoto zostaje,No reply: gold kept
+Nowe cele: -%d złota,New targets: -%d gold
+Zwiad w drodze: %s,Scouts on the way: %s
+Zwiad wrócił: czekam na raport,Scouts back: waiting for the report
+Bez zwiadu: zamek zakryje mgła,No scouting: fog hides the castle
+Zwiad na gracza: wymaga sieci,Scouting a player needs a connection
+Zwiadowcy w drodze: %s,Scouts on the way: %s
+"%d zwiad., %d%% zamku, koszt %s","%d scouts, %d%% of castle, cost %s"
+"Zwiad wyruszył: %s, %s","Scouts set out: %s, %s"
+Poczekaj chwilę na serwer,Wait a moment for the server
+Wysyłam zwiad: %s,Sending scouts: %s
+Zdobyte: %d z %d zamków,Taken: %d of %d castles
+Łączę z zamkiem: %s,Connecting to castle: %s
+Zamek gracza jest nieczytelny. Wybierz inny cel,The player's castle cannot be read. Pick another target
+Zamek gracza: zaplanuj atak w %d min,Player's castle: plan the attack within %d min
+W ataku %d z %d oddziałów,%d of %d squads attacking
+Zatwierdzam plan na serwerze,Confirming the plan with the server
+Atak: %d oddziały ruszają,Attack: %d squads move out
+Atak: oddział rusza,Attack: the squad moves out
+Armia się zmieniła: wybierz cel jeszcze raz,The army changed: pick the target again
+Plan trwał za długo: wybierz cel jeszcze raz,Planning took too long: pick the target again
+· Generał +%d PD,· General +%d XP
+Wysyłam wynik ataku...,Sending the attack result...
+"Brak połączenia, ponawiam wynik...","No connection, retrying the result..."
+Wynik ataku dotarł na serwer,Attack result reached the server
+Zmiana zapasów:,Stock change:
+Serwer odrzucił stan zamku,The server rejected the castle state
+Wybierz obronę do obejrzenia,Pick a defence to watch
+Szukam napastnika...,Looking for the attacker...
+Odwet: zaplanuj atak na %s,Avenge: plan an attack on %s
+Wczytuję powtórkę...,Loading the replay...
+Powtórka jest nieczytelna,The replay cannot be read
+Powtórka: atak na twój zamek,Replay: attack on your castle
+Budowa i szkolenie,Building and training
+"Anulowano: %s, surowce wróciły","Cancelled: %s, resources refunded"
+"Nowe miejsce w kolejce za %d zł, kolejka %d","New queue slot for %d gold, queue %d"
+Wybierz technologię,Pick a technology
+Wybierz jednostkę,Pick a unit
+Złoto: %d,Gold: %d
+Do służby: %s,Enlisted: %s
+%s wyszkolony: poziom %d,%s trained: level %d
+%s w rezerwie,%s in reserve
+%s zwolniony,%s dismissed
+Wraca do służby: %s,Back in service: %s
+"Szkolenie: %s, oddział %s (%s)","Training: %s, squad %s (%s)"
+Podwójne zbiory: jeszcze %s,Double harvest: %s left
+Limit armii,Army limit
+"Witaj, %s!","Welcome, %s!"
+Dźwięk włączony,Sound on
+Dźwięk wyłączony,Sound off
+Raporty błędów włączone,Error reports on
+Raporty błędów wyłączone,Error reports off
+Samouczek włączony,Tutorial on
+Samouczek wyłączony,Tutorial off
+Gracz: %s · Zamek: %s,Player: %s · Castle: %s
+Poczta od twórców,Mail from the makers
+Targ: darmowe oferty,Market: free offers
+Sklep:,Shop:
+Poczekaj na koniec reklamy,Wait for the ad to end
+Reklama...,Ad...
+Nagroda za reklamę przyznana,Ad reward granted
+Gracz: %s,Player: %s
+Zamek: %s,Castle: %s
+Premie: brak,Bonuses: none
+Premie: %s,Bonuses: %s
+Do kolejki: %s,Queued: %s
+"Badanie: %s, %s","Research: %s, %s"
+Anulowano: %s,Cancelled: %s
+"Nowe miejsce w kolejce badań za %d zł, czeka %d","New research slot for %d gold, waiting %d"
+za %d zł,for %d gold
+budowa %s,building %s
+odbudowa %s,rebuilding %s
+poziom %d,level %d
+"%s, liga %s","%s, league %s"
+"Liga %s, ozdoba bez premii","League %s, decoration, no bonus"
+Sprawdzanie: %s,Checking: %s
+"Luki: %d, dotknij luki na mapie","Gaps: %d, tap a gap on the map"
+"Zwiad: %s, %s","Scouts: %s, %s"
+Trwa budowa,Under construction
+Najwyższy poziom,Top level
+Przebuduj,Rebuild
+Wymaga: tylko surowców,Needs: resources only
+Wymaga: %s (zbadane),Needs: %s (researched)
+Wymaga: %s,Needs: %s
+Wymaga: Dwór poz. %s (masz %s),Needs: Manor lvl %s (you have %s)
+"Ulepszanie do poziomu %s, %s","Upgrading to level %s, %s"
+Najpierw zbuduj Kasztelanię,Build a Castellany first
+Trwa sprawdzanie szczelności,Seal check in progress
+"Sprawdzanie szczelności, %s","Checking the seal, %s"
+Najpierw Sprawdź szczelność,Run Check first
+Dotknij czerwonej luki na mapie,Tap a red gap on the map
+"Uszczelnianie: %s, %s","Sealing: %s, %s"
+Tego budynku nie można rozebrać,This building cannot be demolished
+Rozebrano: %s,Demolished: %s
+Wybrano lukę: Domknij,Gap selected: Seal
+Atak trwał za długo: bez łupu,The attack took too long: no loot
+Brak sieci: wynik wyślę później,No connection: result will be sent later
+Zaktualizuj grę: wynik wyślę później,Update the game: result will be sent later
+Serwer odrzucił wynik: bez łupu,The server rejected the result: no loot
+%s (poz. %d),%s (lvl %d)
+Odbiór nieudany,Claim failed
+Ten zamek ktoś teraz atakuje. Wybierz inny cel,Someone is attacking this castle now. Pick another target
+Zamek jest pod tarczą. Wybierz inny cel,The castle is shielded. Pick another target
+Ten zamek zaatakujesz znowu dopiero po dobie,You can attack this castle again after a day
+Ten cel jest już niedostępny. Szukaj jeszcze raz,This target is gone. Search again
+Za dużo ataków naraz. Poczekaj chwilę,Too many attacks at once. Wait a moment
+Serwer nie zna jeszcze Twojej armii. Spróbuj za chwilę,The server does not know your army yet. Try shortly
+Armia ponad limit miejsc. Ulepsz Dwór albo Kwatery,Army over its limit. Upgrade the Manor or Quarters
+Serwer nie przyjął stanu zamku. Spróbuj za chwilę,The server did not accept the castle state. Try shortly
+"Armia zje więcej, niż daje żywność. Postaw Rybaka",The army eats more than you produce. Build a Fisherman
+Serwer nie przyjął tej armii. Sprawdź oddziały,The server did not accept this army. Check your squads
+Serwer nie zatwierdził planu. Spróbuj jeszcze raz,The server did not confirm the plan. Try again
+Ta wersja nie może atakować. Zaktualizuj grę,This version cannot attack. Update the game
+Zwiad nie odsłonił tej strony. Zmień obóz,Scouting did not reveal this side. Change camp
+Najpierw zdobądź poprzedni zamek z siecią,First take the previous castle online
+Tego ataku nie da się już pomścić,This attack can no longer be avenged
+Ten atak już pomściłeś,You have already avenged this attack
+Odwet tylko raz na dobę,Avenge only once a day
+Sezon się kończy. Ataki na graczy w nowym sezonie,The season is ending. Player attacks in the new season
+Nowy sezon się zaczyna. Spróbuj za minutę,A new season is starting. Try in a minute
+Brak połączenia z serwerem. Spróbuj później,No connection to the server. Try later
+Serwer nie przyjął ataku. Spróbuj później,The server did not accept the attack. Try later
+Zwiadowcy są już w drodze,Scouts are already on the way
+Serwer nie widzi Stanicy zwiadu,The server sees no Scouts' outpost
+Serwer nie widzi badania S1,The server sees no S1 research
+Serwer nie zna jeszcze Twoich zwiadowców,The server does not know your scouts yet
+Za dużo zwiadów na dobę,Too many scouting runs today
+Ten cel jest już niedostępny,This target is gone
+Serwer nie przyjął zwiadu. Spróbuj później,The server did not accept the scouting. Try later
+Gracz,Player
+"Twoje miejsce: %d., punkty: %d","Your place: %d, points: %d"
+"Zaatakuj gracza, żeby wejść do rankingu",Attack a player to enter the ranking
+"Zdobądź zamek-bota, żeby wejść do rankingu",Take a bot castle to enter the ranking
+Wejdziesz po pierwszym ataku na Twój zamek,You enter after the first attack on your castle
+Powtórka tej obrony wygasła,This defence replay has expired
+Nie ma już tej obrony,This defence is gone
+Brak połączenia: spróbuj później,No connection: try later
+Serwer nie oddał powtórki,The server returned no replay
+Oferty,Offers
+-%d%% min %s,-%d%% min %s
+budowy,build time
+%d min,%d min
+%d h %d min,%d h %d min
+Reklamy,Ads
+Nagroda nieprzyznana,Reward not granted
+Trofeum zwycięzcy S%d,S%d winner's trophy
+Trofeum Sezonu %d,Season %d trophy
+%d. miejsce,place %d
+Twoje wpisy w Sali chwały: %d,Your Hall of fame entries: %d
+Top 4 od Złotej trafia tu 48 h po końcu sezonu,Top 4 from Golden land here 48 h after the season ends
+Zamek-bot,Bot castle
+Epoka,Age
+Nie udało się odebrać podatków,Could not collect taxes
+Skrzynia: +%d zł/24 h od zapisu zamku,Chest: +%d gold/24 h from castle save
+Skrzynia wymaga połączenia,The chest needs a connection
+"Skrzynia pełna: %d zł, odbierz przy portrecie","Chest full: %d gold, collect at the portrait"
+", +%d zł za %s",", +%d gold in %s"
+W skrzyni %d zł%s,%d gold in the chest%s
+Koniec za %s,Ends in %s
+Sezon %d zaraz się zacznie,Season %d is about to start
+Przerwa. Sezon %d za %s,Break. Season %d in %s
+Sezon %d za %s,Season %d in %s
+"Liga %s, Elo %d","League %s, Elo %d"
+%s od %d Elo,%s from %d Elo
+Witaj w Sezonie %d,Welcome to Season %d
+"Sezon %d: %d. miejsce, liga %s","Season %d: place %d, league %s"
+Sezon %d: liga %s,Season %d: league %s
+"Bez nagród ligi, za mało ataków (%d/%d)","No league rewards, too few attacks (%d/%d)"
+Skrzynia powitalna czeka w poczcie,A welcome chest waits in your mail
+Za mało ataków na koniec sezonu: liga niżej,Too few attacks at season end: league down
+Sezon %d trwa do %s,Season %d runs until %s
+Tytuł,Title
+"Liga %s, Sezon %d%s","League %s, Season %d%s"
+"Z Sezonu %d, do końca następnego%s","From Season %d, until the end of the next%s"
+Sezon %d%s,Season %d%s
+Za Sezon %d%s,For Season %d%s
+"%s, Sezon %d%s","%s, Season %d%s"
+Sezon %d · Kwatera weteranów%s,Season %d · Veterans' quarters%s
+Liga %s%s · %s,League %s%s · %s
+Cesarski,Imperial
+Złoty,Golden
+Tytuł %s,Title %s
+Odebrano: %s,Claimed: %s
+darmowy generał,free general
++1 kolejka,+1 queue
+tytuł,title
+Odznaka i %s ligi %s,Badge and %s of the %s league
+Trofeum sezonu na zamek,Season trophy for your castle
+Darmowy generał ze sklepu,Free general from the shop
++1 miejsce w kolejce na %d dni,+1 queue slot for %d days
+Harcownik i tytuł %s,Skirmisher and title %s
+Harcownik w Kwaterze weteranów,Skirmisher in the Veterans' quarters
+Odebrano:,Claimed:
+Odebrano nagrodę,Reward claimed
+Wybierz surowiec,Pick a resource
+W kolejce: poziom %s,Queued: level %s
+%s: najpierw przebuduj Dwór,%s: rebuild the Manor first
+Poziom %s wymaga Dworu na poziomie %s,Level %s needs a level %s Manor
+Ulepszenie,Upgrade
+", +%d miejsca",", +%d slots"
+"Koniec samouczka, %s. Bez nagrody","Tutorial over, %s. No reward"
+Samouczek ukończony poza serwerem: bez nagrody,Tutorial finished offline: no reward
+"Koniec samouczka, %s. +%s","Tutorial over, %s. +%s"
+Samouczek ukończony! +%s,Tutorial finished! +%s
+"Stróża: Oblężenie, fala %d z %d","Watch post: Siege, wave %d of %d"
+Doktryna %s,Doctrine %s
+Najpierw zbadaj %s Doktryna,First research %s Doctrine
+Ta doktryna już działa,This doctrine is already active
+Zmiana doktryny za %s,Doctrine change in %s
+Zmiana doktryny kosztuje %d zł,A doctrine change costs %d gold
+Nieznana doktryna,Unknown doctrine
+Najpierw postaw: %s,First build: %s
+Zwiad w drodze,Scouts on the way
+Zwiad: %d%% zamku,Scouting: %d%% of castle
+Zwiad: bez danych,Scouting: no data
+Bez zwiadu,No scouting
+Zwiad nieudany,Scouting failed
+Zwiad %d%%,Scouted %d%%
+Zwiad: część,Scouting: partial
+Atak bez zwiadu,Attack without scouting
+Atak ze zwiadem (%d%%),Attack with scouting (%d%%)
+Atak ze zwiadem,Attack with scouting
+"Zwiad: %d%% zamku, wrócili %d/%d","Scouting: %d%% of castle, %d/%d returned"
+"Zwiad częściowy: %d%%, wrócili %d/%d","Partial scouting: %d%%, %d/%d returned"
+"Zwiad wykryty: bez danych, wrócili %d/%d","Scouts spotted: no data, %d/%d returned"
+Zwiad nieudany: zginęli %d/%d,Scouting failed: %d/%d died
+Z poczty:,From mail:
+Ze sklepu:,From the shop:
+Za generała:,For a general:
+Za reklamę:,For an ad:
+Atak porzucony: ten zamek znowu po dobie,Attack abandoned: this castle again after a day
+Łup z ataku:,Attack loot:
+Straty z najazdu:,Raid losses:
+Nagroda za falę:,Wave reward:
+Logowanie anulowane,Sign-in cancelled
+Brak konta Google na telefonie,No Google account on this phone
+"Brak sieci, spróbuj później","No connection, try later"
+Logowanie Google niedostępne,Google sign-in unavailable
+"Nie udało się zalogować, spróbuj później","Sign-in failed, try later"
+Budowa zakończona,Building finished
+Najpierw wysyłam wynik ataku,Sending the attack result first
+Poczta wymaga połączenia,Mail needs a connection
+Zwolnij miejsce w magazynie,Free up storage space
+Nagroda już odebrana,Reward already claimed
+Wiadomość wygasła,Message expired
+Brak nagrody,No reward
+Zamek jeszcze nie na serwerze,Castle not on the server yet
+Zaktualizuj grę,Update the game
+Wynik wyprawy wyślę po połączeniu,Raid result will be sent once online
+Wynik wyprawy dotarł na serwer,Raid result reached the server
+Łączę z serwerem...,Connecting to the server...
+Wóz z zapasami,Supply wagon
+Skrócenie budowy,Build shortcut
+Przyspieszenie budowy,Build speed-up
+Podwójne zbiory,Double harvest
+Brak połączenia,No connection
+Magazyn pełny,Storage full
+Oferta się odnawia,Offer is renewing
+Oferta już niedostępna,Offer no longer available
+Generał z późniejszej epoki,General from a later age
+Ten generał już służy,This general already serves
+Masz już 3 generałów,You already have 3 generals
+Brakuje złota,Not enough gold
+Obejrzyj,Watch
+Reklamy wyłączone,Ads are off
+Limit na dziś,Today's limit reached
+Dzienny limit reklam,Daily ad limit
+"Za dużo prób, poczekaj","Too many tries, wait"
+Konto jeszcze nie na serwerze,Account not on the server yet
+Reklama obejrzana za późno,Ad watched too late
+Reklamy tylko na telefonie,Ads only on a phone
+Brak zgody na reklamy,No consent for ads
+"Brak reklamy, spróbuj później","No ad available, try later"
+"Reklama przerwana, bez nagrody","Ad interrupted, no reward"
+Serwer nie potwierdził nagrody,The server did not confirm the reward
+Draft generałów,General draft
+"Draft trwa, wynik przyjdzie w poczcie","Draft in progress, the result comes by mail"
+Draft: dołącza %s,Draft: %s joins
+Draft: tym razem bez nowego władcy,Draft: no new ruler this time
+Draft: tym razem bez nowego generała,Draft: no new general this time
+Tego władcy jeszcze nie masz,You do not have this ruler yet
+Władca na ten sezon już wybrany,The ruler for this season is already chosen
+Sezon jeszcze się nie zaczął,The season has not started yet
+Draft już zamknięty,The draft is closed
+Nie jesteś w drafcie,You are not in the draft
+"Nie udało się, spróbuj później","That failed, try later"
+Gracz usunięty,Deleted player
+- nikt nie spełnił progu -,- nobody met the bar -
+Inne,Other
+Awaria,Crash
+Ekran,Screen
+Bitwa,Battle
+Zapis,Save
+"Dziękujemy, zgłoszenie wysłane","Thank you, report sent"
+Opisz błąd (co najmniej 10 znaków),Describe the bug (at least 10 characters)
+Bez sieci nie wyślesz zgłoszenia,You need a connection to send a report
+"Limit zgłoszeń, spróbuj później","Report limit, try later"
+Serwer odrzucił zgłoszenie,The server rejected the report
+Kronikarz spisuje bitwę: łup w drodze,The chronicler is recording the battle: loot on the way
+Negocjujemy warunki kapitulacji...,Negotiating terms of surrender...
+Kronikarz potwierdził: łup w skarbcu,The chronicler confirmed: loot in the treasury
+Kapitulacja podpisana:,Surrender signed:
+Kronikarz poprawił przebieg bitwy,The chronicler corrected the battle
+Kronika zaginęła: bez łupu,The chronicle was lost: no loot
+Kronikarz dokończył bitwę pod Twoją nieobecność,The chronicler finished the battle while you were away
+Bitwa przerwana: bez łupu,Battle interrupted: no loot
+Podatki:,Taxes:
+Skrzynia jest pusta,The chest is empty
+Na Tablicy nie ma jeszcze wieści,No news on the Notice board yet
+Wczytuję wyniki sezonu,Loading season results
+NOWA WERSJA,NEW VERSION
+WYMAGANA AKTUALIZACJA,UPDATE REQUIRED
+Aktualizuj,Update
+Później,Later
+Sprawdź ponownie,Check again
+Wybór zostaje do końca sezonu,The choice stays until season end
+Zapisz,Save
+Miejsce %d · koniec za %s,Place %d · ends in %s
+Draft zamknięty,Draft closed
+Kolejność zapisana,Order saved
+Drugi obóz: zwiad innej strony,Second camp: scout another side
+Na zamku-bocie jeden obóz,One camp on a bot castle
+Wczytuję sezon,Loading the season
+Sezon wymaga połączenia z serwerem,The season needs a server connection
+"Serwer nie odpowiada, spróbuj później","The server is not replying, try later"
+Sezony jeszcze się nie zaczęły,Seasons have not started yet
+Przerwa między sezonami,Break between seasons
+Sezon się zamyka,The season is closing
+Zaczynam,Starting
+Zamek zaczyna od nowa na nowym terenie.,Your castle starts over on new land.
+"Nie, prowadź","No, guide me"
+Zmienisz to w Ustawieniach,You can change this in Settings
+"Chcesz wiedzieć, gdy ktoś zaatakuje Twój zamek?",Want to know when someone attacks your castle?
+Tak,Yes
+Nie teraz,Not now
+Dotknij wolnego pola na mapie,Tap a free spot on the map
+"Kwatery się budują, poczekaj","Quarters are being built, wait"
+"Żołnierze się szkolą, poczekaj","Soldiers are training, wait"
+· przy nicku,· by your name
+Wczytywanie skarbca...,Loading the treasury...
+Skarbiec wymaga połączenia,The treasury needs a connection
+Inni widzą:,Others see:
+Władcę wybierasz na starcie sezonu,You pick a ruler at season start
+Generałów wybierasz w Dworze,You pick generals at the Manor
+Herb dostajesz po sezonie z minimum udziału.,You get a crest after a season you took part in.
+Odznakę ligi dostajesz po sezonie z minimum udziału.,You get a league badge after a season you took part in.
+Jednostkę dziedzictwa dają najwyższe ligi sezonu.,Legacy units come from the top season leagues.
+Trofeum dostajesz po sezonie z minimum udziału.,You get a trophy after a season you took part in.
+Tej nagrody nie masz w kolekcji,This reward is not in your collection
+Nie udało się zmienić wyboru,Could not change the choice
+Bez sieci,Offline
+Wczytuję...,Loading...
+Brak odpowiedzi,No reply
+Ranking wymaga połączenia z serwerem,The ranking needs a server connection
+Wczytuję ranking,Loading the ranking
+Nikt w tej epoce nie atakował graczy,Nobody in this age has attacked players
+Nikt w tej epoce nie bronił się przed graczem,Nobody in this age has defended against a player
+Nikt w tej epoce nie zdobył zamku-bota,Nobody in this age has taken a bot castle
+Sala chwały jest pusta,The Hall of fame is empty
+Top 4 sezonu trafia tu 48 h po jego końcu,The season's top 4 land here 48 h after it ends
+PvE,PvE
+Nagrody top 4 w tym sezonie,Top 4 rewards this season
+"Sala chwały i trofeum dla top 4 od Złotej, 48 h po końcu sezonu","Hall of fame and trophy for top 4 from Golden, 48 h after the season"
+Odebrane,Claimed
+Kolejność,Order
+Wczytywanie poczty...,Loading mail...
+Brak wiadomości,No messages
+Nowa,New
+Nagroda,Reward
+Wygasa za %s,Expires in %s
+Otwieram Discorda...,Opening Discord...
+Nie udało się otworzyć linku,Could not open the link
+"Dotknij portretu, by zobaczyć premie",Tap a portrait to see bonuses
+"Nie udało się zapisać, spróbuj znowu","Could not save, try again"
+Imię,Name
+Zamek,Castle
+"dotknij, by wpisać",tap to type
+herb z pasem,crest with a band
+herb w krzyż,cross crest
+herb w kratę,chequered crest
+herb z koroną,crowned crest
+herb z orłem,eagle crest
+Brak budowy,Nothing building
+Służy,Serving
+Wczytywanie ofert...,Loading offers...
+"Brak ofert, zajrzyj później","No offers, look in later"
+Surowce,Resources
+Dekoracje,Decorations
+Brak ofert w tej kategorii,No offers in this category
+Przypnij ofertę pinezką na karcie,Pin an offer with the pin on its card
+Najwyżej %d przypiętych ofert,At most %d pinned offers
+Kolejka budowy pełna,Build queue full
+Brak surowców,Not enough resources
+Najpierw ulepsz Dwór,Upgrade the Manor first
+Ten budynek już czeka w kolejce,This building is already queued
+Tu nie można budować,You cannot build here
+Brak budynku,No building
+Najpierw zbadaj technologię,Research the technology first
+Tu stoi pułapka,A trap stands here
+Za mało złota na dłuższy odcinek,Not enough gold for a longer section
+Kolejka ma już wszystkie miejsca,The queue has all its slots
+Za mało złota na miejsce w kolejce,Not enough gold for a queue slot
+Ten budynek już stoi na zamku,This building already stands in your castle
+Wybierz Oblężenie albo Wyprawę,Pick Siege or Raid
+Donżonu nie ulepszysz ani nie rozbierzesz,The keep cannot be upgraded or demolished
+Fala pełna: limit oddziałów epoki,Wave full: the age's squad limit
+Limit armii: odznacz inny oddział,Army limit: deselect another squad
+Brak żywności: odznacz inny oddział,No food: deselect another squad
+Najwyżej 1 oddział dziedzictwa,At most 1 legacy squad
+Nie ma takiego generała,No such general
+Najwyższy poziom w tej wersji,Top level in this version
+Za mało doświadczenia,Not enough experience
+Perk dodatkowy od poziomu 3,Extra perk from level 3
+Perk już wybrany,Perk already chosen
+Ten perk od późniejszej epoki,This perk comes in a later age
+Najpierw zbuduj Dwór,Build the Manor first
+Brakuje złota z PvP,Not enough PvP gold
+Tego generała kupisz w Targu,Buy this general at the Market
+Tego generała nie ma w rezerwie,This general is not in reserve
+Tego generała zdobywa się w drafcie,This general comes from the draft
++10% obrażeń w ataku,+10% attack damage
+"+10% obrażeń, +15% łupu z PvP","+10% damage, +15% PvP loot"
+Budynki +10% wytrz.,Buildings +10% dur.
++10% produkcji,+10% production
+"+10% produkcji, budowa -10% czasu","+10% production, -10% build time"
++10 morale załogi,+10 garrison morale
+Budynki +15% wytrz.,Buildings +15% dur.
++15 morale załogi,+15 garrison morale
+"Łupieżca, machiny +15% HP","Plunderer, engines +15% HP"
+Budynki +20% wytrz.,Buildings +20% dur.
+"Budowniczy, +10% złota z PvE","Builder, +10% PvE gold"
++20 morale załogi,+20 garrison morale
+"+10% obrażeń, leczenie","+10% damage, healing"
+"Budynki +15%, +15 morale","Buildings +15%, +15 morale"
+za krótkie (min. %d znaki),too short (min. %d characters)
+za długie (maks. %d znaków),too long (max. %d characters)
+"tylko litery, cyfry, spacja i -","letters, digits, space and - only"
+Brak budynku do szkolenia,No building to train in
+Wymaga późniejszej epoki,Needs a later age
+Kolejka szkolenia pełna,Training queue full
+Limit armii pełny: dotknij „Wojsko … (?)”,"Army limit full: tap ""Army … (?)"""
+Brak towarów,Not enough goods
+Oddział pełny,Squad full
+W oddziale jest inny rodzaj jednostek,The squad holds another unit type
+Tylko w epoce I,Age I only
+Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”,"Not enough food for upkeep: tap ""Army … (?)"""
+Jednostka dziedzictwa: zdobądź ją w sezonie,Legacy unit: earn it in a season
+"Szkolenie -20% czasu, żywność armii +15%","Training -20% time, army food +15%"
+"Drewno i kamień +15%, morale obrony -10","Wood and stone +15%, defence morale -10"
+"Pułapki +20%, budowa gospodarcza +10% czasu","Traps +20%, economy building +10% time"
+"Morale ataku +10 na start, łup z PvP -10%","Attack morale +10 at start, PvP loot -10%"
+Brak premii,No bonuses
+Wkrótce,Soon
+Nowi władcy dojdą później,More rulers will come later
+Kolejka badań pełna,Research queue full
+Już zbadane,Already researched
+Najpierw zbadaj wymagane technologie,Research the required technologies first
+Nieznana technologia,Unknown technology
+Najpierw postaw budynek badań,Build the research building first
+Najwyższy poziom w tej epoce,Top level in this age
+Wybrano już perk władcy,A ruler perk is already chosen
+Już w kolejce badań,Already in the research queue
+Perk władcy bez kolejki,Ruler perks skip the queue
+Nie ma w kolejce,Not in the queue
+Kupiono już wszystkie miejsca,All slots already bought
+Za mało złota,Not enough gold
+Najpierw zbuduj Stanicę zwiadu,Build a Scouts' outpost first
+Najpierw zbadaj S1 Tropiciele,Research S1 Trackers first
+Brak zwiadowców: wyszkol Tropiciela,No scouts: train a Tracker
+Brak surowców na zwiad,Not enough resources to scout
+Tego celu nie da się zwiadować,This target cannot be scouted
+Obroń swój gród,Defend your fort
+"Postaw Kwatery (Buduj, Wojsko)","Build Quarters (Build, Army)"
+Wyszkol 6 żołnierzy (Wojsko),Train 6 soldiers (Army)
+Wyszkol 10 żołnierzy (Wojsko),Train 10 soldiers (Army)
+Zbadaj A39 Drzewcarstwo (Badania),Research A39 Shaftmaking (Research)
+"Postaw Drzewcarza (Buduj, Wytwórcy)","Build a Shaftmaker (Build, Crafts)"
+Wyszkol 4 Toporników,Train 4 Axemen
+Zbadaj G18 Łowiectwo (Badania),Research G18 Hunting (Research)
+Postaw Chatę łowczego,Build a Huntsman's lodge
+Zbadaj A40 Cięciwy ze ścięgien,Research A40 Sinew strings
+Postaw Cięciwiarza,Build a Stringmaker
+Zbadaj A41 Łukmistrzostwo,Research A41 Bowyery
+Postaw Łukmistrza,Build a Bowyer
+Zbadaj A42 Strzałmistrzostwo,Research A42 Fletching
+Postaw Grotnika,Build a Fletcher
+Zbadaj A44 Ćwiczenia strzeleckie,Research A44 Archery drill
+Postaw Plac łuczniczy,Build an Archery ground
+Wyszkol 4 Łuczników,Train 4 Archers
+Postaw bramę na drodze do donżonu,Build a gate on the road to the keep
+Postaw 4 odcinki ostrokołu przy wrotach,Build 4 stockade sections by the gate
+Ulepsz Dwór do poziomu 2,Upgrade the Manor to level 2
+Wyszkol 10 Toporników,Train 10 Axemen
+Wyszkol 6 Łuczników,Train 6 Archers
+Wyszkol 6 Oszczepników,Train 6 Javelineers

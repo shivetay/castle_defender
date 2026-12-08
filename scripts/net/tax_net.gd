@@ -77,19 +77,19 @@ static func parse_claim(data: Variant) -> Dictionary:
 
 ## Komunikat błędu odbioru dla gracza.
 static func error_text(code: String) -> String:
-	return ERROR_TEXT.get(code, "Nie udało się odebrać podatków") as String
+	return Lang.t(str(ERROR_TEXT.get(code, Lang.t("Nie udało się odebrać podatków")))) as String
 
 
 ## Linia karty Poborcy: złoto w skrzyni i odliczanie do następnej doby. Bez odpowiedzi serwera (`known` false)
 ## prośba o sieć; serwer bez skrzyni (zegar rusza z zapisem zamku z gotowym Poborcą) daje stawkę i czekanie.
 static func card_info(status: Status, rate: int, ticks: int, known: bool) -> String:
 	if status == null:
-		return "Skrzynia: +%d zł/24 h od zapisu zamku" % rate if known else "Skrzynia wymaga połączenia"
+		return Lang.t("Skrzynia: +%d zł/24 h od zapisu zamku") % rate if known else Lang.t("Skrzynia wymaga połączenia")
 	if status.is_full():
-		return "Skrzynia pełna: %d zł, odbierz przy portrecie" % status.gold
+		return Lang.t("Skrzynia pełna: %d zł, odbierz przy portrecie") % status.gold
 	var next := status.next_ms(ticks)
-	var wait := "" if next < 0 else ", +%d zł za %s" % [status.rate, Hud.format_time(next)]
-	return "W skrzyni %d zł%s" % [status.gold, wait]
+	var wait := "" if next < 0 else Lang.t(", +%d zł za %s") % [status.rate, Hud.format_time(next)]
+	return Lang.t("W skrzyni %d zł%s") % [status.gold, wait]
 
 
 static func _int(v: Variant, fallback: int) -> int:

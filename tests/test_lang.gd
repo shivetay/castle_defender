@@ -129,8 +129,19 @@ func test_panel_texts_have_english() -> bool:
 	for list: Array[String] in [AttackPlan.MANOEUVRE_DESC, AttackPlan.UNIT_HINTS, DefensePlan.TASK_DESC, Generals.MAIN_PERKS,
 			Generals.PERK_DESC, ResultPanel.UNLOCK_PREFIXES]:
 		texts.append_array(list)
+	for list: Array[String] in [BuildQueue.MESSAGES, Research.MESSAGES, Recruitment.MESSAGES, Scouting.MESSAGES,
+			Generals.MESSAGES, RulerPerks.DESC]:
+		texts.append_array(list)
+	for d: Dictionary in [Rulers.INNATE, AdNet.ERROR_TEXT, MailNet.ERROR_TEXT, TaxNet.ERROR_TEXT, ShopNet.ERROR_TEXT,
+			RulerNet.ERRORS, GoogleAuth.MESSAGES, BugReport.MESSAGES, BugReport.CATEGORY_LABELS, PlayerProfile.NAME_ERRORS,
+			AttackPick.LIMIT_MESSAGES]:
+		for v: Variant in d.values():
+			texts.append(str(v))
+	for g: Array in TutorialGoals.GOALS:
+		texts.append(g[4] as String)
 	for s in texts:
-		assert_true(Lang.has_en(s), "EN dla „%s”" % s)
+		if not s.strip_edges().is_empty():
+			assert_true(Lang.has_en(s.strip_edges()), "EN dla „%s”" % s)
 	return true
 
 

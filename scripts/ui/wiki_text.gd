@@ -407,14 +407,14 @@ static func general_entries() -> Array[Entry]:
 		for spec: int in Generals.SPECS[kind]:
 			specs.append(Lang.t(Generals.SPEC_NAMES[spec]))
 		e.body.append("%s, najlepszy w: %s." % [Ages.age_name(Generals.KIND_AGE[kind]), _join(specs)])
-		e.body.append("Perk: %s." % Generals.MAIN_PERKS[kind])
+		e.body.append("Perk: %s." % Lang.t(Generals.MAIN_PERKS[kind]))
 		e.body.append(_general_source(kind))
 		out.append(e)
 	var perks := Entry.new("Perki dodatkowe", -1)
 	perks.body.append("Generał wybiera jeden perk dodatkowy na poziomie %d." % Generals.PERK_LEVEL)
 	for p in Generals.PERK_NAMES.size():
 		perks.body.append("%s (%s): %s." % [Lang.t(Generals.PERK_NAMES[p]), Ages.age_name(Generals.PERK_AGE[p]),
-				Generals.PERK_DESC[p]])
+				Lang.t(Generals.PERK_DESC[p])])
 	perks.body.append("Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały.")
 	out.append(perks)
 	return out
@@ -450,7 +450,7 @@ static func season_entry() -> Entry:
 	season.body.append("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada.")
 	season.body.append("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie.")
 	season.body.append(("%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł"
-			+ " i proporzec, które widzą inni, i stawiasz trofea na zamku.") % TreasuryPanel.TITLE)
+			+ " i proporzec, które widzą inni, i stawiasz trofea na zamku.") % Lang.t(TreasuryPanel.TITLE))
 	season.body.append("Bez połączenia kolekcję widać, ale wyboru nie zmienisz.")
 	season.body.append("Nowy sezon zaczyna zamek od nowa na nowym terenie, a nagrody za ligę czekają w poczcie.")
 	return season
@@ -462,9 +462,9 @@ static func hall_entry() -> Entry:
 	e.body.append("Ranking, zakładka Chwała: top 4 każdego sezonu z miejscem, nickiem i odznaką ligi, na zawsze.")
 	e.body.append("Trafia tu top 4 z ligi od %s wzwyż, 48 h po końcu sezonu. Bez takiego gracza miejsce jest puste." %
 			Lang.t(SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE - 1]))
-	e.body.append("Po usunięciu konta wpis zostaje jako „%s”, bez nicku i odznaki." % HallOfFame.DELETED_NAME)
+	e.body.append("Po usunięciu konta wpis zostaje jako „%s”, bez nicku i odznaki." % Lang.t(HallOfFame.DELETED_NAME))
 	e.body.append("Skrzynia „%s” nad listą pokazuje podium z nagrodami top 4 trwającego sezonu." %
-			RankingPanel.CHEST_LABEL)
+			Lang.t(RankingPanel.CHEST_LABEL))
 	e.body.append("Top 4 dostaje też trofeum zwycięzcy z miejscem. Stawiasz je na zamku z zakładki Trofea.")
 	return e
 

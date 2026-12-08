@@ -111,7 +111,7 @@ func set_state(s: TreasuryNet.State, error: String) -> void:
 		state = s
 		online = true
 	elif not error.is_empty():
-		notice = str(ERROR_TEXTS.get(error, ERROR_TEXT))
+		notice = str(Lang.t(str(ERROR_TEXTS.get(error, Lang.t(ERROR_TEXT)))))
 		if error == SupabaseClient.NETWORK_ERROR:
 			online = false
 	queue_redraw()
@@ -160,7 +160,7 @@ func caption(t: int, i: int) -> String:
 		Tab.CRESTS:
 			return "S%d" % state.crests[i].x
 		Tab.BADGES:
-			return "Tytuł" if is_title(i) else "S%d" % state.badges[i].season
+			return Lang.t("Tytuł") if is_title(i) else "S%d" % state.badges[i].season
 		Tab.UNITS:
 			return "S%d" % state.legacy[i].x
 		Tab.TROPHIES:
@@ -172,39 +172,39 @@ func caption(t: int, i: int) -> String:
 func detail(t: int, i: int) -> PackedStringArray:
 	if i < 0 or i >= item_count(t):
 		return PackedStringArray()
-	var shown := SHOWN_NOTE if is_shown(t, i) else ""
+	var shown := Lang.t(SHOWN_NOTE) if is_shown(t, i) else ""
 	match t:
 		Tab.CRESTS:
 			var c := state.crests[i]
-			return PackedStringArray([_upper_first(SeasonLadder.CRESTS[c.y]),
-				"Liga %s, Sezon %d%s" % [Lang.t(SeasonLadder.NAMES[c.y]), c.x, shown]])
+			return PackedStringArray([_upper_first(Lang.t(SeasonLadder.CRESTS[c.y])),
+				Lang.t("Liga %s, Sezon %d%s") % [Lang.t(SeasonLadder.NAMES[c.y]), c.x, shown]])
 		Tab.BADGES:
 			if is_title(i):
 				return PackedStringArray([title_word(state.title.y, true),
-					"Z Sezonu %d, do końca następnego%s" % [state.title.x, shown]])
+					Lang.t("Z Sezonu %d, do końca następnego%s") % [state.title.x, shown]])
 			var b := state.badges[i]
 			match b.kind:
 				TreasuryNet.BadgeKind.LEAGUE:
 					return PackedStringArray(["Odznaka ligi %s" % Lang.t(SeasonLadder.NAMES_GEN[b.league]),
-						"Sezon %d%s" % [b.season, shown]])
+						Lang.t("Sezon %d%s") % [b.season, shown]])
 				TreasuryNet.BadgeKind.PIONEER:
-					return PackedStringArray(["Odznaka Pionier", "Za Sezon %d%s" % [b.season, shown]])
-			return PackedStringArray(["Odznaka top 10 PvE", "%s, Sezon %d%s" % [TargetSearch.age_label(b.age),
+					return PackedStringArray(["Odznaka Pionier", Lang.t("Za Sezon %d%s") % [b.season, shown]])
+			return PackedStringArray(["Odznaka top 10 PvE", Lang.t("%s, Sezon %d%s") % [TargetSearch.age_label(b.age),
 				b.season, shown]])
 		Tab.UNITS:
 			var v := state.legacy[i]
 			return PackedStringArray(["%s, proporzec ligi %s" % [UnitTypes.unit_name(v.y), Lang.t(SeasonLadder.NAMES_GEN[v.z])],
-				"Sezon %d · Kwatera weteranów%s" % [v.x, shown]])
+				Lang.t("Sezon %d · Kwatera weteranów%s") % [v.x, shown]])
 		Tab.TROPHIES:
 			var tr := trophies[i]
 			var where := Lang.t(BuildPanel.TROPHY_PLACED) if placed_seasons.has(tr.x) else Lang.t(BuildPanel.TROPHY_OWNED)
 			var place := TrophyNet.place_name(tr.z)
-			return PackedStringArray([TrophyNet.title(tr.x, tr.z), "Liga %s%s · %s" % [TrophyNet.league_name(tr.y),
+			return PackedStringArray([TrophyNet.title(tr.x, tr.z), Lang.t("Liga %s%s · %s") % [TrophyNet.league_name(tr.y),
 				", " + place if not place.is_empty() else "", where]])
 		Tab.RULERS:
 			if i < rulers.size():
-				return PackedStringArray([Rulers.ruler_name(rulers[i]), RULER_NOTE])
-			return PackedStringArray([Lang.t(Generals.NAMES[generals[i - rulers.size()]]), GENERAL_NOTE])
+				return PackedStringArray([Rulers.ruler_name(rulers[i]), Lang.t(RULER_NOTE)])
+			return PackedStringArray([Lang.t(Generals.NAMES[generals[i - rulers.size()]]), Lang.t(GENERAL_NOTE)])
 	return PackedStringArray()
 
 
@@ -214,8 +214,8 @@ static func _upper_first(text: String) -> String:
 
 ## Tytuł z ligi: „Złoty” albo „Cesarski” (`full`: „Tytuł Złoty”).
 static func title_word(league: int, full: bool = false) -> String:
-	var word := "Cesarski" if league >= SeasonState.TOP_LEAGUE else "Złoty"
-	return "Tytuł %s" % word if full else word
+	var word := Lang.t("Cesarski") if league >= SeasonState.TOP_LEAGUE else Lang.t("Złoty")
+	return Lang.t("Tytuł %s") % word if full else word
 
 
 ## Przycisk dla kafelka `i` zakładki `t`: [napis, czy aktywny]; pusty napis: bez przycisku.
@@ -224,13 +224,13 @@ func action(t: int, i: int) -> Array:
 		return ["", false]
 	if t == Tab.TROPHIES:
 		var placed := placed_seasons.has(trophies[i].x)
-		return [PLACED_LABEL if placed else PLACE_LABEL, not placed]
+		return [Lang.t(PLACED_LABEL) if placed else Lang.t(PLACE_LABEL), not placed]
 	var can := online and not busy
 	if t == Tab.BADGES and is_title(i):
-		return [SHOW_LABEL if state.title_hidden else HIDE_LABEL, can]
+		return [Lang.t(SHOW_LABEL) if state.title_hidden else Lang.t(HIDE_LABEL), can]
 	if is_shown(t, i):
-		return [PICKED_LABEL, false]
-	return [PICK_LABEL, can]
+		return [Lang.t(PICKED_LABEL), false]
+	return [Lang.t(PICK_LABEL), can]
 
 
 ## Treść żądania dla przycisku kafelka `i` zakładki `t` (pusta: Postaw trofeum albo brak zmiany).
@@ -252,7 +252,7 @@ func status_line() -> String:
 	if not notice.is_empty():
 		return notice
 	if not online and tab != Tab.TROPHIES and tab != Tab.RULERS and item_count(tab) > 0:
-		return OFFLINE_TEXT
+		return Lang.t(OFFLINE_TEXT)
 	return ""
 
 
@@ -275,8 +275,8 @@ static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
 static func tab_rect(k: int, right: float) -> Rect2:
 	var x := right - PixelUi.PANEL_BORDER
 	for i in range(TAB_LABELS.size() - 1, k - 1, -1):
-		x -= PixelFont.text_width(TAB_LABELS[i]) + TAB_PAD + (Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0)
-	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(TAB_LABELS[k]) + TAB_PAD, TAB_H)
+		x -= PixelFont.text_width(Lang.t(TAB_LABELS[i])) + TAB_PAD + (Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0)
+	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(Lang.t(TAB_LABELS[k])) + TAB_PAD, TAB_H)
 
 
 ## Wnętrze treści panelu.
@@ -435,12 +435,12 @@ func _draw() -> void:
 	var box := panel_rect(view, content_left, content_right)
 	PixelUi.panel(self, box, ta)
 	for k in TAB_LABELS.size():
-		PixelUi.tab(self, tab_rect(k, content_right), TAB_LABELS[k], ta, k == tab, _pressed == Target.TAB + k)
-	PixelUi.ribbon(self, box, TITLE, ta)
+		PixelUi.tab(self, tab_rect(k, content_right), Lang.t(TAB_LABELS[k]), ta, k == tab, _pressed == Target.TAB + k)
+	PixelUi.ribbon(self, box, Lang.t(TITLE), ta)
 	var inner := inner_rect(view, content_left, content_right)
 	var count := item_count(tab)
 	if state == null and tab != Tab.TROPHIES and tab != Tab.RULERS:
-		PixelFont.draw_centered(self, inner, LOADING_TEXT if online else NO_DATA_TEXT, Palette.WOOD[3])
+		PixelFont.draw_centered(self, inner, Lang.t(LOADING_TEXT) if online else Lang.t(NO_DATA_TEXT), Palette.WOOD[3])
 	elif count == 0:
 		PixelFont.draw_centered(self, inner, EMPTY_TEXTS[tab], Palette.WOOD[3])
 	else:
@@ -465,7 +465,7 @@ func _draw() -> void:
 			PixelUi.accent_button(self, r, a[0] as String, ta, _pressed == Target.ACTION)
 		else:
 			PixelUi.framed_button(self, r, a[0] as String, ta, false, true)
-	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, ta,
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)
 
 
@@ -538,8 +538,8 @@ func _draw_pennant(at: Vector2, league: int) -> void:
 
 ## Podgląd „Inni widzą”: nick z nagrodami z pokazu serwera, tak jak w Rankingu i na karcie celu (ShowcaseLine).
 func _draw_preview(r: Rect2) -> void:
-	PixelFont.draw_text(self, Vector2(r.position.x, r.position.y + ShowcaseLine.CREST_RISE), PREVIEW_LABEL,
+	PixelFont.draw_text(self, Vector2(r.position.x, r.position.y + ShowcaseLine.CREST_RISE), Lang.t(PREVIEW_LABEL),
 			Palette.WOOD[3])
-	var x := r.position.x + PixelFont.text_width(PREVIEW_LABEL) + 4
+	var x := r.position.x + PixelFont.text_width(Lang.t(PREVIEW_LABEL)) + 4
 	ShowcaseLine.draw(self, Vector2(x, r.position.y + ShowcaseLine.CREST_RISE), Showcase.parse(state.showcase), nickname,
 			int(r.end.x - x), Palette.INK)

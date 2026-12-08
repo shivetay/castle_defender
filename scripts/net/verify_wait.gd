@@ -252,8 +252,8 @@ static func confirmed_message(e: Entry, won: bool, beaten: int) -> String:
 ## Komunikat potwierdzenia dla numeru zamku-bota (`bot_idx` -1: atak na gracza albo nieznany zamek).
 static func bot_message(bot_idx: int, won: bool, beaten: int) -> String:
 	if unlocks_bot(bot_idx, won, beaten) and beaten + 1 < BotRoster.COUNT:
-		return CAPITULATION_PREFIX + BotRoster.title(beaten + 1)
-	return CONFIRMED_MESSAGE
+		return Lang.t(CAPITULATION_PREFIX) + BotRoster.title(beaten + 1)
+	return Lang.t(CONFIRMED_MESSAGE)
 
 
 func to_dict() -> Dictionary:
