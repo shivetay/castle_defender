@@ -6,7 +6,8 @@
 // zapis zamku (`loot_applied`). Skrócenie budowy (kind 2) czeka w `private.castle_build_bonus` na najbliższy
 // zapis zamku (migracja *_shop_bundles_speedup.sql). Ponowienie przed końcem odnowienia kończy się `cooldown`
 // bez drugiej nagrody. Generał ze sklepu (kind 5, #599, migracja *_shop_general.sql) zwraca też `general`
-// i `price_gold`; generała dopisuje telefon, a zapis zamku przepuszcza go tylko z tym odbiorem.
+// i `price_gold`; generała dopisuje telefon, a zapis zamku przepuszcza go tylko z tym odbiorem. Oferta wozu kupca
+// (#268, migracja *_merchant_wagon.sql) działa tylko w czasie wizyty, raz na wizytę (`bought`), z opcjonalną ceną.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -28,6 +29,7 @@ const ERRORS: Record<string, number> = {
   already_owned: 409,
   roster_full: 409,
   no_gold: 409,
+  bought: 409,
   offer_unavailable: 404,
   player_not_found: 404,
 };

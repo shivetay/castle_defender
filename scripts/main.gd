@@ -255,6 +255,12 @@ const SHOP_REWARD_PREFIX := "Ze sklepu: "
 ## Kupiony generał ze sklepu (#599): najbliższa strata z zapisu zamku to jego cena zdjęta przez serwer (komunikat).
 var _general_paid_due := false
 const GENERAL_PAID_PREFIX := "Za generała: "
+## Zakup u kupca (#268): najbliższa zmiana zapasów z zapisu zamku to towar i cena z wozu (komunikat).
+var _merchant_due := false
+const MERCHANT_PREFIX := "Od kupca: "
+## Wóz kupca przy Targu (#268): sprawdzany co WAGON_CHECK_S s z flag (wizyta kończy się bez nowych flag).
+const WAGON_CHECK_S := 1.0
+var _wagon_check_left := 0.0
 ## Reklamy z nagrodą (#33, ADR 0074): przebieg reklamy, ostatni katalog ofert za reklamę (null: jeszcze nieznany),
 ## zaległe pobrania (katalog, okna ×2) do najbliższej wolnej chwili kanału reklam i komunikat łupu za reklamę.
 var rewarded: RewardedAds
@@ -740,6 +746,7 @@ func _ready() -> void:
 	net.castle_rejected.connect(_on_castle_rejected)
 	net.push_token_saved.connect(_on_push_token_saved)
 	net.shop_loaded.connect(shop_panel.set_groups)
+	net.merchant_loaded.connect(shop_panel.set_merchant)
 	net.shop_claimed.connect(_on_shop_claimed)
 	net.mail_loaded.connect(_on_mail_loaded)
 	net.news_loaded.connect(_on_news_loaded)
@@ -1038,9 +1045,13 @@ func _on_news_seen(latest_id: int) -> void:
 	_update_herald()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_tick()
 	_pump_ads()
+	_wagon_check_left -= delta
+	if _wagon_check_left <= 0.0:
+		_wagon_check_left = WAGON_CHECK_S
+		ambient.wagon = net != null and net.is_merchant_here()
 	_pump_gift()
 	# mieszkańcy i straż schodzą z widoku na czas bitwy na własnym zamku; flagi znikają ze zburzonych budynków
 	var own_battle := battle_view != null and not _on_target_map()
@@ -1505,6 +1516,9 @@ func _on_tapped(world_pos: Vector2) -> void:
 	var cell := Vector2i((world_pos / TerrainMap.CELL).floor())
 	var id := grid.building_at(cell)
 	if not hud.building:
+		if ambient.wagon and AmbientView.wagon_rect(grid).has_point(world_pos):
+			_on_merchant_pressed()  # wóz kupca (#268) stoi na Targu: dotknięcie wozu otwiera jego oferty
+			return
 		if _try_select_gap(world_pos):
 			return
 		if id != 0 and grid.kinds[id] == BuildingTypes.Kind.NOTICE_BOARD and not queue.has_order(id):
@@ -3247,6 +3261,9 @@ func _on_loot_applied(delta: Array[int]) -> void:
 		text = Lang.t(AD_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
 	elif _general_paid_due and text.begins_with(Lang.t(LOSS_PREFIX)):
 		text = Lang.t(GENERAL_PAID_PREFIX) + text.substr(Lang.t(LOSS_PREFIX).length())
+	elif _merchant_due and not text.is_empty():
+		text = Lang.t(MERCHANT_PREFIX) + text.substr(text.find(": ") + 2)
+	_merchant_due = false
 	_wave_reward_due = false
 	_shop_reward_due = false
 	_ad_reward_due = false
@@ -4505,6 +4522,21 @@ func _on_shop_pressed() -> void:
 	hud.message = Lang.t("Targ: darmowe oferty")
 
 
+## Wóz kupca (#268, ADR 0120): ten sam panel co Targ w trybie wozu, tylko online, oferty z serwera w czasie wizyty.
+func _on_merchant_pressed() -> void:
+	_tick()
+	_selected_id = 0
+	hud.hide_card()
+	_cursor = Rect2i()
+	hud.overlay = true
+	shop_panel.generals = generals
+	shop_panel.castle_age = grid.age()
+	shop_panel.open_merchant(economy, queue)
+	if net == null or not net.load_merchant():
+		shop_panel.show_offline()
+	hud.message = Lang.t("Wóz kupca: oferty specjalne")
+
+
 ## Pinezka w Targu (#860): przypięte oferty tylko w profilu telefonu.
 func _on_shop_pins_changed(pins: Array[int]) -> void:
 	var err := PlayerProfile.write_shop_pins(PlayerProfile.PATH, pins)
@@ -4527,6 +4559,15 @@ func _on_shop_claim(offer_id: int) -> void:
 		_save()
 		if net != null:
 			net.flush()
+	elif o != null and o.price_gold > 0:
+		# oferta wozu kupca z ceną (#268): złoto według telefonu, a serwer sprawdza je w zapisie sprzed zakupu
+		_tick()
+		if economy.amounts[EconomyConfig.Res.GOLD] < o.price_gold:
+			shop_panel.claim_failed("no_gold")
+			return
+		_save()
+		if net != null:
+			net.flush()
 	if net == null or not net.claim_offer(offer_id):
 		shop_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
@@ -4539,9 +4580,14 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 		shop_panel.claim_failed(error)
 		if error == "cooldown" and net != null:
 			net.load_shop()  # odliczanie z serwera
+		elif error in ["bought", "offer_unavailable"] and shop_panel.merchant and net != null:
+			net.load_merchant()  # stan wozu z serwera (kupione, odjazd)
 		return
 	_tick()
+	var from_merchant := shop_panel.merchant
 	shop_panel.claim_done(claim, _now_ms())
+	if from_merchant and int(claim.get("price_gold", 0)) > 0 and int(claim.get("kind", -1)) != ShopNet.Kind.GENERAL:
+		_merchant_due = true  # towar i cena przychodzą razem w zmianie zapasów
 	if int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.GENERAL:
 		# generał ze sklepu (#599): gra dopisuje go, a cenę zdejmuje serwer przy zapisie poniżej (loot_applied)
 		generals.add_bought(int(claim.get("general", -1)))

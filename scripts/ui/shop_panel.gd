@@ -17,6 +17,9 @@ extends Node2D
 ## liczy klient z typu oferty, a grupa z panelu admina pokazuje w zakładce tylko pasujące oferty, pod tą samą nazwą.
 ## Pinezka w lewym górnym rogu karty przypina ofertę (najwyżej MAX_PINS, zapis w profilu telefonu przez `pins_changed`).
 ## Pierwsze otwarcie w sesji zaczyna od Przypiętych, gdy jest tam coś z katalogu, a potem Targ pamięta zakładkę.
+## Wóz kupca (#268, ADR 0120) to ten sam panel w trybie `merchant`: wstęga „Wóz kupca”, bez zakładek i pinezek,
+## w miejscu zakładek „Odjeżdża za 2 h”, jedna grupa ofert wozu. Oferta z ceną ma „Kup 100 Zł”, a kupiona
+## w tej wizycie przygaszone „Kupione”. Po odjeździe lista znika.
 
 signal closed
 signal claim_requested(offer_id: int)
@@ -28,7 +31,7 @@ signal pins_changed(pins: Array[int])
 ## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; pin_target(pin_key): pinezka
 ## karty, zawsze poniżej PIN (także ujemny klucz reklamy).
 enum Target { NONE = -1, CHOICE = 10, TAB = 20, CLOSE = 100, CARD = 1000, PIN = -1000 }
-enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED }
+enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT }
 ## Zakładki Targu (#860) od lewej; Dekoracje czekają na oferty dekoracji (na razie puste).
 enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS }
 
@@ -39,6 +42,10 @@ const NO_BUILD_LABEL := "Brak budowy"
 const LIMIT_LABEL := "Limit na dziś"
 const BUY_LABEL := "Kup %d Zł"
 const OWNED_LABEL := "Służy"
+const MERCHANT_TITLE := "Wóz kupca"
+const BOUGHT_LABEL := "Kupione"
+const LEAVES := "Odjeżdża za %s"
+const LEFT := "Wóz kupca odjechał"
 ## Ikona Kolejki w PixelIcons.MENU (klepsydra) na karcie skrócenia budowy.
 const HOURGLASS_ICON := 4
 const LOADING := "Wczytywanie ofert..."
@@ -98,6 +105,9 @@ var ads: AdNet.Catalog
 var choosing_offer := 0
 var loading := false
 var offline := false
+## Tryb wozu kupca (#268): oferty wozu zamiast Targu, do odjazdu `leaves_at_ms` (zegar `_now_ms`).
+var merchant := false
+var leaves_at_ms := 0
 ## Linia pod listą: wynik ostatniego odbioru albo błąd.
 var status := ""
 ## Oferta, której odbiór czeka na serwer (0: żadna).
@@ -121,9 +131,17 @@ func open(castle_economy: Economy, castle_queue: BuildQueue = null) -> void:
 	status = ""
 	pending_offer = 0
 	first = 0
+	merchant = false
+	leaves_at_ms = 0
 	visible = true
 	_pressed = Target.NONE
 	queue_redraw()
+
+
+## Otwiera panel jako wóz kupca (#268): oferty przyjdą w set_merchant.
+func open_merchant(castle_economy: Economy, castle_queue: BuildQueue = null) -> void:
+	open(castle_economy, castle_queue)
+	merchant = true
 
 
 func close() -> void:
@@ -143,6 +161,21 @@ func set_groups(loaded: Array[ShopNet.Group], ok: bool) -> void:
 	queue_redraw()
 
 
+## Katalog wozu z serwera (`merchant_loaded`); null: wozu nie ma (odjechał), `ok` = false: brak połączenia.
+func set_merchant(visit: ShopNet.Visit, ok: bool) -> void:
+	if not merchant:
+		return
+	loading = false
+	offline = not ok
+	groups = []
+	leaves_at_ms = 0
+	if visit != null:
+		groups = for_age([visit.group] as Array[ShopNet.Group], castle_age)
+		leaves_at_ms = visit.leaves_at_ms
+	first = 0
+	queue_redraw()
+
+
 ## Oferty za reklamę z serwera (#33); null albo `ok` = false chowa sekcję reklam.
 func set_ads(catalog: AdNet.Catalog, ok: bool) -> void:
 	ads = catalog if ok else null
@@ -158,13 +191,22 @@ func all_groups() -> Array[ShopNet.Group]:
 	return out
 
 
-## Grupy na liście aktywnej zakładki.
+## Grupy na liście aktywnej zakładki; wóz kupca bez zakładek, a po odjeździe pusty.
 func shown_groups() -> Array[ShopNet.Group]:
+	if merchant:
+		return groups if not departed(_now_ms()) else [] as Array[ShopNet.Group]
 	return tab_groups(all_groups(), tab, pins)
+
+
+## Czy wóz kupca już odjechał (albo nie przyjechał) według zegara `now_ms`.
+func departed(now_ms: int) -> bool:
+	return merchant and now_ms >= leaves_at_ms
 
 
 ## Napis pustej listy: cały katalog pusty, pusta zakładka Przypięte albo pusta kategoria.
 func empty_text() -> String:
+	if merchant:
+		return Lang.t(LEFT)
 	if all_groups().is_empty():
 		return Lang.t(EMPTY)
 	return Lang.t(EMPTY_PINNED) if tab == Tab.PINNED else Lang.t(EMPTY_TAB)
@@ -252,7 +294,9 @@ func show_offline() -> void:
 func claim_done(claim: Dictionary, now_ms: int) -> void:
 	pending_offer = 0
 	var o := find_offer(groups, int(claim.get("offer_id", 0)))
-	if o != null:
+	if o != null and merchant:
+		o.bought = true
+	elif o != null:
 		var wait := int(claim.get("wait_ms", 0))
 		o.ready_at_ms = now_ms + wait if wait > 0 else 0
 	status = Lang.t("Odebrano:") + " " + ShopNet.reward_text(claim)
@@ -296,6 +340,8 @@ static func card_state(o: ShopNet.Offer, now_ms: int, amounts: Array[int], caps:
 		building: bool = true, owned: bool = false) -> int:
 	if pending != 0 and o.id == pending:
 		return CardState.BUSY
+	if o.bought:
+		return CardState.BOUGHT
 	if o.kind == ShopNet.Kind.GENERAL:
 		# generał ze sklepu: raz, bez odnowienia; miejsce i złoto sprawdza main przed zakupem, a rozstrzyga serwer
 		return CardState.OWNED if owned else CardState.READY
@@ -344,7 +390,7 @@ static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int
 static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 	if o.ad and state == CardState.READY:
 		return "%s %d/%d" % [Lang.t(AdNet.WATCH_LABEL), o.used_today, o.daily_limit]
-	if o.kind == ShopNet.Kind.GENERAL and state == CardState.READY:
+	if o.price_gold > 0 and state == CardState.READY:
 		return Lang.t(BUY_LABEL) % o.price_gold
 	match state:
 		CardState.LIMIT:
@@ -359,6 +405,8 @@ static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 			return Lang.t(NO_BUILD_LABEL)
 		CardState.OWNED:
 			return Lang.t(OWNED_LABEL)
+		CardState.BOUGHT:
+			return Lang.t(BOUGHT_LABEL)
 	return Lang.t(CLAIM_LABEL)
 
 
@@ -507,10 +555,11 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		return Target.CLOSE
 	if loading or offline:
 		return Target.NONE
-	var tabs := tab_rects(view)
-	for i in tabs.size():
-		if tabs[i].has_point(p):
-			return Target.TAB + i
+	if not merchant:
+		var tabs := tab_rects(view)
+		for i in tabs.size():
+			if tabs[i].has_point(p):
+				return Target.TAB + i
 	var list := shown_groups()
 	var shown := visible_groups(view.y)
 	for row in shown:
@@ -523,7 +572,7 @@ func target_at(p: Vector2, view: Vector2) -> int:
 			var card := rects[i]
 			if card.size.x <= 0:
 				continue
-			if pin_rect(card).has_point(p):
+			if not merchant and pin_rect(card).has_point(p):
 				return pin_target(pin_key(g.offers[i]))
 			if g.offers[i].id == choosing_offer:
 				for res in ShopNet.BOOST_RESOURCES:
@@ -563,8 +612,8 @@ func activate(t: int) -> void:
 		return
 	var now := _now_ms()
 	var st := card_state(o, now, _amounts(), _caps(), pending_offer, _building(), _owned(o))
-	if st == CardState.OWNED:
-		status = ShopNet.error_text("already_owned")
+	if st == CardState.OWNED or st == CardState.BOUGHT:
+		status = ShopNet.error_text("already_owned" if st == CardState.OWNED else "bought")
 		queue_redraw()
 		return
 	if o.ad and st == CardState.READY and ads != null and ads.total_used_up():
@@ -678,14 +727,17 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var view := _view()
 	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
-	PixelUi.ribbon(self, title_owner(view), Lang.t(TITLE), PixelUi.theme_age, true)
+	PixelUi.ribbon(self, title_owner(view), Lang.t(MERCHANT_TITLE if merchant else TITLE), PixelUi.theme_age, true)
 	var list := Rect2(0, LIST_TOP, view.x, list_bottom(view) - LIST_TOP)
 	if offline:
 		PixelFont.draw_centered(self, list, Lang.t(ShopNet.NO_CONNECTION), Palette.ACCENT)
 	elif loading:
 		PixelFont.draw_centered(self, list, Lang.t(LOADING), Palette.INK)
 	else:
-		_draw_tabs(view)
+		if merchant:
+			_draw_leaves(view)
+		else:
+			_draw_tabs(view)
 		if shown_groups().is_empty():
 			PixelFont.draw_centered(self, list, empty_text(), Palette.INK)
 		else:
@@ -697,6 +749,18 @@ func _draw() -> void:
 		PixelFont.draw_right(self, close_rect(view).position.x - 4, close_rect(view).position.y + 3,
 				PixelFont._fit(status, int(close_rect(view).position.x) - 8), col)
 	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
+
+
+## Wóz kupca (#268): w rzędzie zakładek czas do odjazdu.
+func _draw_leaves(view: Vector2) -> void:
+	var left := leaves_at_ms - _now_ms()
+	if left > 0:
+		PixelFont.draw_centered(self, leaves_rect(view), Lang.t(LEAVES) % ShopNet.countdown(left), Palette.THATCH[2])
+
+
+## Rząd zakładek: w trybie wozu miejsce na czas do odjazdu.
+static func leaves_rect(view: Vector2) -> Rect2:
+	return Rect2(cards_left(view), TAB_Y, row_width(), TAB_H)
 
 
 func _draw_tabs(view: Vector2) -> void:
@@ -744,7 +808,8 @@ func _draw_groups(view: Vector2) -> void:
 
 func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 	PixelUi.panel(self, r, PixelUi.theme_age)
-	PixelIcons.draw_pin(self, pin_icon_pos(r), pins.has(pin_key(o)))
+	if not merchant:
+		PixelIcons.draw_pin(self, pin_icon_pos(r), pins.has(pin_key(o)))
 	var name_at := r.position + Vector2(name_left(), NAME_Y)
 	var row := r.position + Vector2(CARD_PAD, AMOUNT_Y)
 	if o.icon >= 0 and o.kind != ShopNet.Kind.GENERAL:

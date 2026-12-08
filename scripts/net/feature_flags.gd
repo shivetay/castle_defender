@@ -84,6 +84,12 @@ func is_active(key: String) -> bool:
 	return is_active_key(key, _wall_ms(), Time.get_ticks_msec())
 
 
+## Czy flaga `key` ma oba końce okna (wizyta wozu kupca #268 wymaga obu, ADR 0120); false bez wiersza.
+func has_window(key: String) -> bool:
+	var f: Flag = _flags.get(key)
+	return f != null and f.starts_ms >= 0 and f.ends_ms >= 0
+
+
 func metadata(key: String) -> Dictionary:
 	var f: Flag = _flags.get(key)
 	return f.metadata.duplicate(true) if f != null else {}

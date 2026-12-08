@@ -1865,6 +1865,14 @@ budynek startowy zamku,starting castle building
 "Nagroda top 4 sezonu: zdobywa się go w drafcie, na stałe.","Season top 4 reward: won in the draft, for good."
 Do kupienia w Targu.,For sale in the Market.
 Werbunek w Dworze za złoto.,Recruited in the Manor for gold.
+Już kupione u tego kupca,Already bought from this merchant
+Wóz kupca,Merchant wagon
+Kupione,Bought
+Odjeżdża za %s,Leaves in %s
+Wóz kupca odjechał,The merchant wagon has left
+Wóz kupca: oferty specjalne,Merchant wagon: special offers
+Od kupca:,From the merchant:
+"Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie.","Sometimes a Merchant wagon stops at the Market with special offers you will not find there. Tap the wagon to see them. You can buy each one once per visit, and the wagon leaves at the time shown in its window."
 Dar władcy,Ruler's gift
 Dar władcy:,Ruler's gift:
 Zakręć,Spin

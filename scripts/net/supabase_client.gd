@@ -88,6 +88,8 @@ signal update_required
 signal push_token_saved(ok: bool)
 ## Katalog sklepu w Targu (#408): grupy ofert albo `ok` = false (brak sieci, błąd).
 signal shop_loaded(groups: Array[ShopNet.Group], ok: bool)
+## Katalog wozu kupca (#268): wizyta albo null, gdy wozu nie ma; `ok` = false: brak połączenia.
+signal merchant_loaded(visit: ShopNet.Visit, ok: bool)
 ## Odbiór oferty (#408): ShopNet.parse_claim albo kod błędu (`error`, pusty przy sukcesie).
 signal shop_claimed(claim: Dictionary, error: String)
 ## Reklamy z nagrodą (#33): katalog (`ok` = false: brak połączenia), nonce przed reklamą (`error` pusty: przyjęty),
@@ -152,7 +154,7 @@ enum AttackCall { NONE, START, FINISH, LAUNCH, REPLAY, WAVE_START, WAVE_FINISH }
 ## Żądanie zwiadu w toku (#28).
 enum ScoutCall { NONE, SEND, REPORTS }
 ## Żądanie sklepu w toku (#408).
-enum ShopCall { NONE, CATALOG, CLAIM }
+enum ShopCall { NONE, CATALOG, CLAIM, MERCHANT }
 
 enum AdCall { NONE, CATALOG, START, POLL, BOOSTS }
 ## Żądanie poczty w toku (#411).
@@ -1263,6 +1265,18 @@ func load_shop() -> bool:
 	return _shop_send(ShopCall.CATALOG, ShopNet.CATALOG_PATH, {})
 
 
+## Katalog wozu kupca (#268, `public.merchant_catalog`); odpowiedź w `merchant_loaded`. False: brak sieci albo inne
+## żądanie sklepu jeszcze trwa.
+func load_merchant() -> bool:
+	return _shop_send(ShopCall.MERCHANT, ShopNet.MERCHANT_PATH, {})
+
+
+## Czy wóz kupca stoi teraz przy zamku (#268, ADR 0120): flaga wizyty aktywna i z oboma końcami okna. Tylko
+## widoczność; ofertę sprzedaje serwer, tylko w czasie wizyty.
+func is_merchant_here() -> bool:
+	return flags.is_active(ShopNet.MERCHANT_FLAG) and flags.has_window(ShopNet.MERCHANT_FLAG)
+
+
 ## Odbiór oferty `offer_id` (#408, Edge Function `shop_claim`); odpowiedź w `shop_claimed`. False: brak sieci albo
 ## inne żądanie sklepu jeszcze trwa.
 func claim_offer(offer_id: int) -> bool:
@@ -1282,6 +1296,9 @@ func handle_shop(call: int, result: int, code: int, body: String) -> void:
 			shop_loaded.emit([] as Array[ShopNet.Group], false)
 			return
 		shop_loaded.emit(ShopNet.parse_catalog(SupabaseConfig.parse_json(body), _now_ms()), true)
+	elif call == ShopCall.MERCHANT:
+		var ok := outcome_of(result, code) == Outcome.OK
+		merchant_loaded.emit(ShopNet.parse_merchant(SupabaseConfig.parse_json(body), _now_ms()) if ok else null, ok)
 	elif call == ShopCall.CLAIM:
 		var error := edge_error(result, code, body)
 		var claim := ShopNet.parse_claim(SupabaseConfig.parse_json(body)) if error.is_empty() else {}
