@@ -199,6 +199,9 @@ select is((select row(amounts, goods)::text from public.castle_loot_pending
   'surowce i towary czekają na zapis zamku');
 
 -- ---- przyspieszenie budowy ----
+-- wcześniejszy odbiór z koła startowej konfiguracji mógł wylosować przyspieszenie (random()), więc test startuje od zera
+update public.login_reward_streaks set build_percent = 0, build_until = null
+  where player_id = '00000000-0000-0000-0000-0000000049a1';
 update public.login_reward_settings set config = pg_temp.config('{"weight": 1, "build": 10}');
 select pg_temp.next_day();
 set local role service_role;
