@@ -61,9 +61,9 @@ func test_moat_segment_cost() -> bool:
 	var one := BuildConfig.new_cost(K.WATER_MOAT, lv)
 	var three := BuildConfig.new_cost(K.WATER_MOAT, lv, 3)
 	for res in [R.WOOD, R.STONE, R.FOOD]:
-		assert_eq(three[res], one[res] * 3, "fosa wodna: materiały ×3")
-	assert_eq(three[R.GOLD], one[R.GOLD] * 3 + BuildConfig.SEGMENT_GOLD[2], "fosa wodna: dopłata 5 zł")
-	assert_eq(BuildConfig.segment_cost(K.DRY_MOAT, 1, 2), [10, 0, 30, 2] as Array[int], "fosa sucha: ×2 + 2 zł")
+		assert_eq(three[res], one[res] * 3, "fosa zalewowa: materiały ×3")
+	assert_eq(three[R.GOLD], one[R.GOLD] * 3 + BuildConfig.SEGMENT_GOLD[2], "fosa zalewowa: dopłata 5 zł")
+	assert_eq(BuildConfig.segment_cost(K.DRY_MOAT, 1, 2), [10, 0, 30, 2] as Array[int], "suchy rów: ×2 + 2 zł")
 	return true
 
 
@@ -133,7 +133,7 @@ func test_preview_and_hud_for_moat() -> bool:
 	var grid := _grid()
 	var c := _free_start(grid, K.WATER_MOAT, 3, false)
 	var p := BuildPreview.new(c, K.WATER_MOAT, 3, false)
-	assert_true(p.is_segment(), "podgląd fosy wodnej z 3 kratek")
+	assert_true(p.is_segment(), "podgląd fosy zalewowej z 3 kratek")
 	assert_eq(p.frame(grid), Rect2i(c, Vector2i(3, 1)), "ramka 3×1")
 	p.reshape(2, true)
 	assert_eq(p.frame(grid), Rect2i(c, Vector2i(1, 2)), "ramka 1×2 po zmianie")

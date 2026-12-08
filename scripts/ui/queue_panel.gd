@@ -128,7 +128,7 @@ static func row_title(kind: int, level: int = 0) -> String:
 ## (`new_building`, #664, np. Mur kurtynowy od razu na 11).
 static func level_text(level: int, kind: int = -1, new_building: bool = false) -> String:
 	var first := BuildConfig.start_level(kind) if kind >= 0 else 1
-	return "nowy" if new_building or level <= first else "poz. %s→%s" % [Ages.short_level(level - 1), Ages.short_level(level)]
+	return Lang.t("nowy") if new_building or level <= first else Lang.t("poz. %s→%s") % [Ages.short_level(level - 1), Ages.short_level(level)]
 
 
 ## Wiersze zakładki Jednostki: nagłówek grupy {header: true, title} i zlecenia {title, squad, time,
@@ -147,7 +147,7 @@ static func unit_rows(r: Recruitment, g: BuildGrid, now: int) -> Array[Dictionar
 	var seen: Dictionary[int, int] = {}
 	for id in ids:
 		var kind: int = g.kinds.get(id, -1)
-		var name := BuildingTypes.NAMES[kind] if kind >= 0 else "?"
+		var name := Lang.t(BuildingTypes.NAMES[kind]) if kind >= 0 else "?"
 		seen[kind] = int(seen.get(kind, 0)) + 1
 		if seen[kind] > 1:
 			name += " %d" % seen[kind]
@@ -163,8 +163,8 @@ static func unit_rows(r: Recruitment, g: BuildGrid, now: int) -> Array[Dictionar
 				progress = clampi((now - o.start_ms) * 1000 / o.duration_ms, 0, 1000)
 			out.append({
 				"header": false,
-				"title": UnitTypes.SHORT_NAMES[o.unit],
-				"squad": "oddz. " + RecruitPanel.squad_label(r, o.unit, o.squad_id),
+				"title": Lang.short(UnitTypes.SHORT_NAMES[o.unit]),
+				"squad": Lang.t("oddz.") + " " + RecruitPanel.squad_label(r, o.unit, o.squad_id),
 				"time": Hud.format_time(t - now),
 				"progress": progress,
 				"waiting": i > 0,
@@ -180,8 +180,8 @@ static func _kind_rank(g: BuildGrid, id: int) -> int:
 ## Tekst pod listą: zajęte miejsca w kolejce budowy albo armia względem limitu.
 static func footer_text(t: int, q: BuildQueue, r: Recruitment, g: BuildGrid) -> String:
 	if t == Tab.BUILDINGS:
-		return "Kolejka: %d/%d" % [q.orders.size(), q.capacity()]
-	var text := "Armia: %d/%d" % [r.army_size(), Recruitment.army_limit(g)]
+		return Lang.t("Kolejka: %d/%d") % [q.orders.size(), q.capacity()]
+	var text := Lang.t("Armia: %d/%d") % [r.army_size(), Recruitment.army_limit(g)]
 	if not r.orders.is_empty():
 		text += " (+%d)" % r.orders.size()
 	return text
@@ -190,7 +190,7 @@ static func footer_text(t: int, q: BuildQueue, r: Recruitment, g: BuildGrid) -> 
 ## Napis na przycisku zakupu miejsca, np. „+100 zł”; pusty, gdy kupiono już wszystkie miejsca.
 static func buy_label(q: BuildQueue) -> String:
 	var price := q.next_slot_price()
-	return "" if price < 0 else "+%d zł" % price
+	return "" if price < 0 else Lang.t("+%d zł") % price
 
 
 ## Komunikat przy pierwszym dotknięciu Anuluj, np. „Anulować Wieża? Zwrot: 120 Dr 40 Ka 40 Ży”.
@@ -198,7 +198,7 @@ static func confirm_text(q: BuildQueue, id: int) -> String:
 	var o := q.order_for(id)
 	if o == null:
 		return ""
-	return "Anulować %s? Zwrot: %s" % [BuildingTypes.SHORT_NAMES[o.kind], Hud.cost_text(o.cost)]
+	return Lang.t("Anulować %s? Zwrot: %s") % [Lang.short(BuildingTypes.SHORT_NAMES[o.kind]), Hud.cost_text(o.cost)]
 
 
 # --- Układ ----------------------------------------------------------------------------------------
@@ -374,24 +374,24 @@ func _draw() -> void:
 	var tabs := tab_rects(content_left, content_right)
 	var counts: Array[int] = [queue.orders.size(), recruitment.orders.size()]
 	for i in tabs.size():
-		var label := TAB_NAMES[i] if counts[i] == 0 else "%s (%d)" % [TAB_NAMES[i], counts[i]]
+		var label := Lang.t(TAB_NAMES[i]) if counts[i] == 0 else "%s (%d)" % [Lang.t(TAB_NAMES[i]), counts[i]]
 		Hud.paint_button(self, tabs[i], label, i == tab or _pressed == Target.TAB + i, false)
 	var list := rows()
 	if list.is_empty():
-		PixelFont.draw_text(self, Vector2(content_left, LIST_Y + 2), EMPTY_TEXTS[tab], Palette.WOOD[3])
-		Hud.paint_button(self, action_rect(view, content_right), ACTION_LABELS[tab], _pressed == Target.ACTION, false)
+		PixelFont.draw_text(self, Vector2(content_left, LIST_Y + 2), Lang.t(EMPTY_TEXTS[tab]), Palette.WOOD[3])
+		Hud.paint_button(self, action_rect(view, content_right), Lang.t(ACTION_LABELS[tab]), _pressed == Target.ACTION, false)
 	var fit := rows_fit(view)
 	for slot in mini(fit, list.size() - first):
 		_draw_row(row_rect(content_left, content_right, slot), list[first + slot], first + slot)
 	if list.size() > fit:
-		Hud.paint_button(self, more_rect(view, content_right), MORE_LABEL, _pressed == Target.MORE, false)
+		Hud.paint_button(self, more_rect(view, content_right), Lang.t(MORE_LABEL), _pressed == Target.MORE, false)
 	if tab == Tab.BUILDINGS and queue.next_slot_price() >= 0:
 		Hud.paint_button(self, buy_rect(view, content_right, list.size()), buy_label(queue), _pressed == Target.BUY, false)
 	if shows_ad():
-		Hud.paint_button(self, ad_rect(view, content_right), "..." if ad_busy else AD_LABEL, _pressed == Target.AD, ad_busy)
+		Hud.paint_button(self, ad_rect(view, content_right), "..." if ad_busy else Lang.t(AD_LABEL), _pressed == Target.AD, ad_busy)
 	var foot_y := Hud.row_y(view) + 4
 	PixelFont.draw_text(self, Vector2(content_left, foot_y), footer_text(tab, queue, recruitment, grid), Palette.INK)
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 
 
 func _draw_row(r: Rect2, row: Dictionary, i: int) -> void:
@@ -407,11 +407,11 @@ func _draw_row(r: Rect2, row: Dictionary, i: int) -> void:
 	if tab == Tab.BUILDINGS:
 		var c := cancel_rect(r)
 		var confirming := confirm_id == int(row["id"])
-		Hud.paint_button(self, c, CONFIRM_LABEL if confirming else CANCEL_LABEL, _pressed == Target.CANCEL + i, false)
+		Hud.paint_button(self, c, Lang.t(CONFIRM_LABEL) if confirming else Lang.t(CANCEL_LABEL), _pressed == Target.CANCEL + i, false)
 		if confirming:
 			CastleView.draw_frame(self, Rect2i(c), Palette.ACCENT)
 		right = c.position.x - 4
-	var time: String = "czeka %s" % row["time"] if bool(row["waiting"]) else row["time"] as String
+	var time: String = Lang.t("czeka %s") % row["time"] if bool(row["waiting"]) else row["time"] as String
 	PixelFont.draw_right(self, right, r.position.y + 3, time, Palette.WOOD[3] if bool(row["waiting"]) else Palette.INK)
 	var progress := int(row["progress"])
 	if progress >= 0:

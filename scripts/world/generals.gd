@@ -55,12 +55,12 @@ const SPECS: Array[Array] = [[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec
 const SPEC_NAMES: Array[String] = ["atak", "obrona", "zwiad", "morale"]
 ## Perk główny (poziom 1).
 const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrzydlenie 20% szybciej",
-		"Wał, palisada, kopiec +15% wytrz.", "+15 morale, straty morale -20%",
+		"Wał, ostrokół, kopiec +15% wytrz.", "+15 morale, straty morale -20%",
 		"Szarża konnicy +15% obrażeń", "Taran +20% w bramy, Kot osłania o 20%",
 		"Baszta przy kopcu, kopiec +15%", "Ciężka piechota +10% życia",
 		"Artyleria +20% w umocnienia", "Umocnienia +10%, morale min. 50", "Kusznik +15% obrażeń",
 		"Ciężka piech. +10% życia, +10 morale", "Łucznik i oszczepnik +15% obrażeń",
-		"Podpalacz +25% obrażeń w budynki", "Brama +25% wytrzymałości", "Tarczownik -20% od strzał"]
+		"Żagwiarz +25% obrażeń w budynki", "Wrota +25% wytrzymałości", "Tarczownik -20% od strzał"]
 ## Od której epoki generała da się zrekrutować (0 = I).
 const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0]
 ## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
@@ -209,7 +209,7 @@ static func kinds_in_age(age: int) -> Array[int]:
 
 ## Imię i funkcja, np. „Aren, Wódz drużyny”.
 static func full_name(kind: int) -> String:
-	return "%s, %s" % [GIVEN_NAMES[kind], NAMES[kind]]
+	return "%s, %s" % [GIVEN_NAMES[kind], Lang.t(NAMES[kind])]
 
 
 ## Specjalizacje rodzaju `kind` (Spec), główna pierwsza.
@@ -224,7 +224,7 @@ static func specs(kind: int) -> Array[int]:
 static func spec_label(kind: int) -> String:
 	var parts: PackedStringArray = []
 	for s in specs(kind):
-		parts.append(SPEC_NAMES[s])
+		parts.append(Lang.t(SPEC_NAMES[s]))
 	var text := ", ".join(parts)
 	return text.left(1).to_upper() + text.substr(1)
 
@@ -546,7 +546,7 @@ func next_attack(commander: int = -1) -> int:
 
 ## Krótki opis generała, np. „Aren, Wódz drużyny, poz. 2”.
 static func label(g: General) -> String:
-	return "%s, poz. %d" % [full_name(g.kind), g.level] if g != null else "brak"
+	return Lang.t("%s, poz. %d") % [full_name(g.kind), g.level] if g != null else Lang.t("brak")
 
 
 func save_data() -> Dictionary:

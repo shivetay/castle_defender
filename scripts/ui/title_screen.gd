@@ -65,10 +65,10 @@ static func target_at(p: Vector2, view: Vector2) -> int:
 static func label(t: int) -> String:
 	match t:
 		Target.PLAY:
-			return PLAY_LABEL
+			return Lang.t(PLAY_LABEL)
 		Target.GOOGLE:
-			return SettingsPanel.ACCOUNT_TITLE
-	return CommunityLink.LABEL
+			return Lang.t(SettingsPanel.ACCOUNT_TITLE)
+	return Lang.t(CommunityLink.LABEL)
 
 
 func _ready() -> void:

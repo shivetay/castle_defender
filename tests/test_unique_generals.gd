@@ -141,7 +141,7 @@ func test_fire_lord_fire_raiser_vs_buildings() -> bool:
 	var unit := b.unit_damage(fire, enemy)
 	var axe_hit := b.structure_hit(axe, pal)
 	b.set_general(SIDE.ATTACKER, _general(G.FIRE_LORD))
-	assert_true(building > 0, "Podpalacz bije palisadę")
+	assert_true(building > 0, "Żagwiarz bije palisadę")
 	assert_eq(b.structure_hit(fire, pal), building * Generals.FIRE_LORD_PERCENT / 100, "+25% w budynki")
 	assert_eq(b.unit_damage(fire, enemy), unit, "w jednostki bez premii")
 	assert_eq(b.structure_hit(axe, pal), axe_hit, "inni bez premii")

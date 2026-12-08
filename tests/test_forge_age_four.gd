@@ -35,7 +35,7 @@ func test_goods() -> bool:
 	assert_eq(GoodsConfig.producer_name(G.IRON_AXE), "Kuźnia", "topór z Kuźni")
 	assert_eq(GoodsConfig.producer_name(G.PIKE), "Kuźnia", "pika z Kuźni")
 	assert_eq(GoodsConfig.producer_name(G.BREASTPLATE), "Płatnerz", "napierśnik od Płatnerza")
-	assert_eq(GoodsConfig.producer_name(G.BULLET), "Strzałmistrz", "kule od Strzałmistrza")
+	assert_eq(GoodsConfig.producer_name(G.BULLET), "Grotnik", "kule od Grotnika")
 	return true
 
 
@@ -158,7 +158,7 @@ func test_panels() -> bool:
 	assert_true(BuildPanel.describe(BuildingTypes.Kind.FORGE).contains("Topór żelazny (poz. IV.1), Pika (poz. IV.1)"),
 			"Kuźnia: nowe towary z poziomem")
 	assert_true(BuildPanel.describe(BuildingTypes.Kind.ARMORER).contains("Napierśnik (poz. IV.1)"), "Płatnerz")
-	assert_true(BuildPanel.describe(BuildingTypes.Kind.FLETCHER).contains("Kule (poz. IV.1)"), "Strzałmistrz")
+	assert_true(BuildPanel.describe(BuildingTypes.Kind.FLETCHER).contains("Kule (poz. IV.1)"), "Grotnik")
 	var g := Goods.new()
 	g.amounts[G.IRON_AXE] = 2
 	g.amounts[G.PIKE] = 3

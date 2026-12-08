@@ -30,8 +30,8 @@ const HOLD_DRAG := "Przenieś postój: upuść na trawę"
 ## Połowa celu dotyku końca strzałki (min. 12×12 px logicznych).
 const END_HIT := 6
 ## Napis znacznika startu ataku na mapie (#601).
-const START_BADGE := "Start"
-const START2_BADGE := "Start 2"
+const START_BADGE := "Obóz"
+const START2_BADGE := "Obóz 2"
 ## Mgła (#28, #355, #828): chmury nad całym obszarem zamku, bez zarysów budynków.
 ## Margines mgły wokół zabudowy, w kratkach (#355).
 const FOG_MARGIN := 1
@@ -198,20 +198,20 @@ static func target_id(grid: BuildGrid, cell: Vector2i) -> int:
 ## to postój Wozu. Zwraca komunikat dla paska.
 static func tap(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout: ScoutIntel = null) -> String:
 	if not grid.terrain.in_bounds(cell):
-		return HINT
+		return Lang.t(HINT)
 	var id := target_id(grid, cell)
 	if id != 0 and o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
-		return WAGON_HINT
+		return Lang.t(WAGON_HINT)
 	if id != 0:
 		o.target = cell
 		return target_text(grid, id, scout)
 	if grid.terrain.get_tile(cell) == TerrainMap.Tile.WATER:
-		return "Trasa nie prowadzi przez wodę"
+		return Lang.t("Trasa nie prowadzi przez wodę")
 	if o.waypoints.size() >= AttackPlan.MAX_WAYPOINTS:
 		o.waypoints.clear()
 	o.waypoints.append(cell)
-	var label := "Marsz od postoju" if o.manoeuvre == AttackPlan.Manoeuvre.RANGED else "Trasa"
-	return "%s: punkt %d z %d" % [label, o.waypoints.size(), AttackPlan.MAX_WAYPOINTS]
+	var label := Lang.t("Marsz od postoju") if o.manoeuvre == AttackPlan.Manoeuvre.RANGED else Lang.t("Trasa")
+	return Lang.t("%s: punkt %d z %d") % [label, o.waypoints.size(), AttackPlan.MAX_WAYPOINTS]
 
 
 ## Kratka końca strzałki: wskazany cel albo środek donżonu (domyślny koniec). Tabor: ostatni punkt
@@ -244,14 +244,14 @@ static func set_end(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout:
 	if o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
 		if not grid.terrain.in_bounds(cell) or target_id(grid, cell) != 0 \
 				or grid.terrain.get_tile(cell) == TerrainMap.Tile.WATER or o.waypoints.is_empty():
-			return WAGON_HINT
+			return Lang.t(WAGON_HINT)
 		o.waypoints[-1] = cell
-		return "Postój Wozu przeniesiony"
+		return Lang.t("Postój Wozu przeniesiony")
 	if not grid.terrain.in_bounds(cell):
-		return "Koniec trasy: wskaż budynek"
+		return Lang.t("Koniec trasy: wskaż budynek")
 	var id := target_id(grid, cell)
 	if id == 0:
-		return "Koniec trasy: wskaż budynek"
+		return Lang.t("Koniec trasy: wskaż budynek")
 	o.target = cell
 	return target_text(grid, id, scout)
 
@@ -260,8 +260,8 @@ static func set_end(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout:
 ## Bez `scout` (np. testy, stary kod) rodzaj zawsze widać.
 static func target_text(grid: BuildGrid, id: int, scout: ScoutIntel = null) -> String:
 	if scout != null and not scout.shows(grid.buildings[id]):
-		return HIDDEN_TARGET
-	return "Cel: %s" % BuildingTypes.NAMES[grid.kinds[id]]
+		return Lang.t(HIDDEN_TARGET)
+	return Lang.t("Cel: %s") % Lang.t(BuildingTypes.NAMES[grid.kinds[id]])
 
 
 static func clear(o: AttackPlan.Order) -> void:
@@ -276,26 +276,26 @@ static func start_text(o: AttackPlan.Order) -> String:
 	var wagon := o.manoeuvre == AttackPlan.Manoeuvre.CONVOY
 	match o.start:
 		AttackPlan.Start.AFTER_SECONDS:
-			return "po %d s" % (maxi(o.start_value, AttackPlan.WAGON_DELAY_S) if wagon else o.start_value)
+			return Lang.t("po %d s") % (maxi(o.start_value, AttackPlan.WAGON_DELAY_S) if wagon else o.start_value)
 		AttackPlan.Start.AFTER_SQUAD:
-			return "po oddz. %d" % o.start_value
-	return "po %d s" % AttackPlan.WAGON_DELAY_S if wagon else "od razu"
+			return Lang.t("po oddz. %d") % o.start_value
+	return Lang.t("po %d s") % AttackPlan.WAGON_DELAY_S if wagon else Lang.t("od razu")
 
 
 static func retreat_text(percent: int) -> String:
-	return "nigdy" if percent <= 0 else "%d%% strat" % percent
+	return "nigdy" if percent <= 0 else Lang.t("%d%% strat") % percent
 
 
 ## Opis rozkazu na pasku nad oddziałami: [manewr, start i odwrót].
 static func describe(o: AttackPlan.Order) -> Array[String]:
-	var name := AttackPlan.MANOEUVRE_NAMES[o.manoeuvre]
+	var name := Lang.t(AttackPlan.MANOEUVRE_NAMES[o.manoeuvre])
 	if o.manoeuvre == AttackPlan.Manoeuvre.COVER and o.escort > 0:
-		name = "Osłona oddziału %d" % o.escort
+		name = Lang.t("Osłona oddziału %d") % o.escort
 	elif o.manoeuvre == AttackPlan.Manoeuvre.SIEGE and o.escort > 0:
-		name = "Wieża oddziału %d" % o.escort
+		name = Lang.t("Wieża oddziału %d") % o.escort
 	elif o.manoeuvre == AttackPlan.Manoeuvre.RANGED and o.hold != AttackPlan.NO_TARGET:
-		name = MANUAL_HOLD_NAME
-	return [name, "Start: %s  Odwrót: %s" % [start_text(o), retreat_text(o.retreat_percent)]]
+		name = Lang.t(MANUAL_HOLD_NAME)
+	return [name, Lang.t("Start: %s  Odwrót: %s") % [start_text(o), retreat_text(o.retreat_percent)]]
 
 
 ## Zasięg jednostki `unit` w kratkach, jak w bitwie (Battle.range_of): łucznicy z badaniem A2
@@ -347,17 +347,17 @@ static func hit_hold(hold: Vector2i, size: int, world: Vector2) -> bool:
 ## ale postój ustawia.
 static func set_hold(o: AttackPlan.Order, b: BotCastle, cell: Vector2i, unit: int, research: Research = null) -> String:
 	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED:
-		return HINT
+		return Lang.t(HINT)
 	var grid := b.grid
 	if not grid.terrain.in_bounds(cell) or not grid.terrain.is_walkable(cell) or target_id(grid, cell) != 0:
-		return HOLD_BAD
+		return Lang.t(HOLD_BAD)
 	o.hold = cell
 	var goal := end_cell(o, b)
 	var id := target_id(grid, goal) if goal != AttackPlan.NO_TARGET else 0
 	if id != 0 and unit >= 0 and not Battle.cell_rect_in_range(cell, grid.buildings[id],
 			maxi(BattleConfig.RANGED_MIN_RANGE, unit_range(unit, research)), UnitTypes.min_range(unit)):
-		return HOLD_OUT_OF_RANGE
-	return HOLD_SET
+		return Lang.t(HOLD_OUT_OF_RANGE)
+	return Lang.t(HOLD_SET)
 
 
 ## Kratki w zasięgu oddziału z jednostkami `unit` stojącego na postoju `hold` (#730), z badaniami atakującego
@@ -449,7 +449,7 @@ static func cell_center_px(c: Vector2i) -> Vector2i:
 ## oddziałów idą od wejścia w głąb mapy, a numer oddziału stoi na samym wejściu): przy lewej i prawej krawędzi pod
 ## strefą (przy dolnym rogu nad nią), bo nad strefą przy krawędzi stoi kolumna HUD z przyciskiem strony (review #762),
 ## przy górnej i dolnej na prawo od niej (przy prawym rogu na lewo). Cały znacznik leży na mapie `size`×`size` kratek.
-static func start_badge_center(spawn: Vector2i, size: int, label: String = START_BADGE) -> Vector2i:
+static func start_badge_center(spawn: Vector2i, size: int, label: String = Lang.t(START_BADGE)) -> Vector2i:
 	var c := cell_center_px(spawn)
 	var half := PlanMarks.badge_rect(Vector2i.ZERO, label).size / 2
 	var reach := (ZONE_RADIUS + 1) * TerrainMap.CELL
@@ -489,9 +489,9 @@ func _draw() -> void:
 	if plan == null or not show_plan:
 		return
 	# znacznik startu (#601): strona wejścia armii, przy krawędzi mapy wsunięty w mapę; drugi start (#834) obok swojej
-	PlanMarks.badge(self, start_badge_center(bot.spawn, bot.grid.terrain.size), START_BADGE, Palette.VALID)
+	PlanMarks.badge(self, start_badge_center(bot.spawn, bot.grid.terrain.size), Lang.t(START_BADGE), Palette.VALID)
 	if bot.spawn2 != AttackSide.NONE:
-		PlanMarks.badge(self, start_badge_center(bot.spawn2, bot.grid.terrain.size, START2_BADGE), START2_BADGE, Palette.VALID)
+		PlanMarks.badge(self, start_badge_center(bot.spawn2, bot.grid.terrain.size, Lang.t(START2_BADGE)), Lang.t(START2_BADGE), Palette.VALID)
 	# najpierw pozostałe oddziały, na wierzchu wybrany
 	for o in plan.orders:
 		if o.squad != selected:

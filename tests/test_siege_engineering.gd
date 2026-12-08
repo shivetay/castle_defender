@@ -129,7 +129,7 @@ func test_recruit_in_barracks_by_age_and_tech() -> bool:
 	var rec := Recruitment.new()
 	var none := _research([])
 	assert_eq(rec.availability(U.MANTLET, grid, _research(["A6"]), 1), Recruitment.Result.NO_BUILDING,
-			"Kot bez Warsztatu oblężniczego nie (#662)")
+			"Kot bez Warsztatu machin nie (#662)")
 	grid.place_kind(_free_cell(grid, K.SIEGE_WORKSHOP), K.SIEGE_WORKSHOP, 1)
 	assert_eq(rec.availability(U.CARPENTER, grid, none, 0), Recruitment.Result.OK, "Cieśla od epoki I bez badań")
 	assert_eq(rec.availability(U.LADDERMAN, grid, _research(["A5"]), 0), Recruitment.Result.WRONG_AGE, "Drabiniarz od epoki II")
@@ -138,8 +138,8 @@ func test_recruit_in_barracks_by_age_and_tech() -> bool:
 	assert_eq(rec.availability(U.MANTLET, grid, none, 1), Recruitment.Result.NEEDS_TECH, "Kot bez A6 nie")
 	assert_eq(rec.availability(U.MANTLET, grid, _research(["A6"]), 1), Recruitment.Result.OK, "Kot z A6")
 	for u: int in [U.CARPENTER, U.LADDERMAN]:
-		assert_true(RecruitPanel.units_for(K.BARRACKS).has(u), "%s na liście Koszar" % UnitTypes.unit_name(u))
-	assert_true(RecruitPanel.units_for(K.SIEGE_WORKSHOP).has(U.MANTLET), "Kot na liście Warsztatu oblężniczego")
+		assert_true(RecruitPanel.units_for(K.BARRACKS).has(u), "%s na liście Kwater" % UnitTypes.unit_name(u))
+	assert_true(RecruitPanel.units_for(K.SIEGE_WORKSHOP).has(U.MANTLET), "Kot na liście Warsztatu machin")
 	return true
 
 
@@ -224,12 +224,12 @@ func test_bridge_on_water_moat_keeps_ram_out() -> bool:
 	_put(carp, cell)
 	for i in BattleConfig.BRIDGE_BUILD_S * BattleConfig.TICK_HZ:
 		b.step()
-	assert_true(b.bridges.has(cell), "kładka na fosie wodnej")
+	assert_true(b.bridges.has(cell), "kładka na fosie zalewowej")
 	_put(axe, cell)
 	var x0 := axe.x
 	b._move_toward(axe, axe.x + 10 * BattleConfig.SUB, axe.y)
 	assert_eq(axe.x - x0, b.step_of(axe), "po kładce bez pływania")
-	assert_true(b._ram_astar.is_point_solid(cell), "Taran dalej nie przejedzie fosy wodnej")
+	assert_true(b._ram_astar.is_point_solid(cell), "Taran dalej nie przejedzie fosy zalewowej")
 	return true
 
 

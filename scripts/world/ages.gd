@@ -96,7 +96,7 @@ static func year(age: int, manor_level: int) -> int:
 
 ## Napis epoki, np. „Epoka II”.
 static func age_name(age: int) -> String:
-	return NAMES[clampi(age, 0, NAMES.size() - 1)]
+	return Lang.t(NAMES[clampi(age, 0, NAMES.size() - 1)])
 
 
 ## Napis na pasku, np. „Epoka I · 550 r.”. `manor_level` to poziom w obrębie epoki (1–5).

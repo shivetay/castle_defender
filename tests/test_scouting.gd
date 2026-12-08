@@ -55,7 +55,7 @@ func test_config_numbers_are_consistent() -> bool:
 			assert_eq(sum, 100, "szanse sumują się do 100")
 	var base := ScoutConfig.chances(false, 0)
 	assert_true(ScoutConfig.chances(true, 0)[O.SUCCESS] > base[O.SUCCESS], "S3 poprawia szansę sukcesu")
-	assert_true(ScoutConfig.chances(false, 1)[O.SUCCESS] < base[O.SUCCESS], "Wieża sygnałowa celu wykrywa zwiad")
+	assert_true(ScoutConfig.chances(false, 1)[O.SUCCESS] < base[O.SUCCESS], "Wieża ogniowa celu wykrywa zwiad")
 	assert_eq(ScoutConfig.reveal_percent(0, 1, false), 20, "S1: krótki zwiad odsłania 20% zamku")
 	assert_true(ScoutConfig.reveal_percent(2, 1, false) > ScoutConfig.reveal_percent(0, 1, false), "dłuższy zwiad: więcej")
 	assert_eq(ScoutConfig.reveal_percent(0, 1, true), 30, "S3: +10% zasięgu")
@@ -79,7 +79,7 @@ func test_cannot_send_without_building_tech_scouts_or_resources() -> bool:
 	assert_eq(_send(s, c), RES.NO_SCOUTS, "bez zwiadowców w budynku nie da się wysłać zwiadu")
 	var no_house := _castle()
 	no_house["grid"] = BuildGrid.new(TerrainMap.generate(1337))
-	assert_eq(_send(s, no_house), RES.NO_BUILDING, "bez Chaty tropicieli")
+	assert_eq(_send(s, no_house), RES.NO_BUILDING, "bez Stanicy zwiadu")
 	var no_tech := _castle()
 	no_tech["r"] = Research.new()
 	assert_eq(_send(s, no_tech), RES.NO_TECH, "zwiad wymaga S1")
@@ -256,8 +256,8 @@ func test_plan_hides_buildings_outside_the_region() -> bool:
 	var intel := ScoutIntel.new()
 	intel.region = keep
 	assert_true(not AttackPlanner.hidden_ids(bot.grid, intel).has(bot.objective), "odsłonięty donżon widać")
-	assert_eq(AttackPlanner.tap(o, bot.grid, keep.position, intel), "Cel: Wieża grodowa", "odsłonięty: z rodzajem")
-	assert_eq(AttackPlanner.tap(o, bot.grid, keep.position), "Cel: Wieża grodowa", "bez mgły (stary kod): z rodzajem")
+	assert_eq(AttackPlanner.tap(o, bot.grid, keep.position, intel), "Cel: Donżon", "odsłonięty: z rodzajem")
+	assert_eq(AttackPlanner.tap(o, bot.grid, keep.position), "Cel: Donżon", "bez mgły (stary kod): z rodzajem")
 	# miejsca załogi bota z początku bitwy
 	var b := Battle.create_squads(bot.grid, bot.objective, [[U.AXE_WARRIOR, 2]], bot.defenders, bot.spawn, 5)
 	var posts := ScoutIntel.defender_posts(b)

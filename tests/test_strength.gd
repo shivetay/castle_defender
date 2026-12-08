@@ -226,7 +226,7 @@ func test_server_weights_match_game() -> bool:
 	var forts_sql := FileAccess.get_file_as_string(FORTS_MIGRATION)
 	assert_true(forts_sql.contains("FORT_POWER = " + forts) and forts_sql.contains("array" + forts), "siła umocnień")
 	assert_eq(Strength.FORTS, [K.RAMPART, K.PALISADE, K.GATE, K.TOWER, K.PLATFORM, K.ROUND_TOWER] as Array[int],
-			"umocnienia 0..3, Pomost 40 i Baszta okrągła 41 jak w SQL")
+			"umocnienia 0..3, Pomost 40 i Basteja 41 jak w SQL")
 	assert_true(K.RAMPART == 0 and K.TOWER == 3 and K.PLATFORM == 40 and K.ROUND_TOWER == 41
 			and forts_sql.contains("(b.kind between 0 and 3 or b.kind in (40, 41))"), "rodzaje umocnień w SQL")
 	assert_true(forts_sql.contains("fort_power[(case when b.kind = 40 then 4 when b.kind = 41 then 5 else b.kind end) * %d + least(b.lv, %d)]" % [

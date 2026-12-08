@@ -266,7 +266,7 @@ func test_fire_targets_wooden_buildings() -> bool:
 	assert_true(b._sq_done.has(key), "pierwszy cel płonie")
 	assert_true(burned > 0, "drewniany budynek trafiony")
 	assert_eq((b.structures[c[1]] as Battle.Structure).hp, (b.structures[c[1]] as Battle.Structure).max_hp,
-			"podpalacze nie idą na donżon, tylko na najbliższe drewno")
+			"żagwiarze nie idą na donżon, tylko na najbliższe drewno")
 	return true
 
 

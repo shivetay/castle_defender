@@ -27,5 +27,9 @@ static func save_index(index: int, path: String = PlayerProfile.PATH) -> void:
 		push_warning("Nie zapisano wyboru języka")
 
 
+## Ustawia język napisów (Lang) i TranslationServer. Wołane raz przy starcie gry.
 static func apply(index: int) -> void:
-	TranslationServer.set_locale(CODES[clampi(index, 0, CODES.size() - 1)])
+	var code := CODES[clampi(index, 0, CODES.size() - 1)]
+	Lang.load_translations()
+	TranslationServer.set_locale(code)
+	Lang.locale = code

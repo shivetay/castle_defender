@@ -68,7 +68,7 @@ static func at_slot(slot: int) -> String:
 ## Perk wrodzony władcy jednym tekstem, np. „Brak premii”.
 static func perk_text(id: String) -> String:
 	var innate := innate_perk(id)
-	return NO_PERKS if innate.is_empty() else innate
+	return Lang.t(NO_PERKS) if innate.is_empty() else innate
 
 
 static func is_seasonal(id: String) -> bool:
@@ -80,12 +80,12 @@ static func is_known(id: String) -> bool:
 
 
 static func ruler_name(id: String) -> String:
-	return str(NAMES.get(id, NAMES[DEFAULT]))
+	return Lang.t(str(NAMES.get(id, NAMES[DEFAULT])))
 
 
 ## Perk wrodzony władcy; pusty napis dla domyślnego i nieznanego.
 static func innate_perk(id: String) -> String:
-	return str(INNATE.get(id, ""))
+	return str(Lang.t(str(INNATE.get(id, ""))))
 
 
 ## Władca z danych (profil, odpowiedź serwera): znany identyfikator albo pusty napis. Kasztelan bez perka też jest pusty.

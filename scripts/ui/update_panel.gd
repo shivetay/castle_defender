@@ -128,7 +128,7 @@ func _draw() -> void:
 		return
 	var view := get_viewport_rect().size
 	PixelUi.dim(self, Rect2(Vector2.ZERO, view), 1.0 if mode == Mode.HARD else PixelUi.DIM_PANEL)
-	PixelFont.draw_centered(self, Rect2(0, TITLE_Y, view.x, 10), TITLES[mode] as String, Palette.THATCH[2])
+	PixelFont.draw_centered(self, Rect2(0, TITLE_Y, view.x, 10), Lang.t(TITLES[mode] as String), Palette.THATCH[2])
 	PixelUi.divider(self, floorf(view.x / 2.0), TITLE_Y + 12)
 	var lines := lines_for(mode)
 	for i in lines.size():
@@ -136,7 +136,7 @@ func _draw() -> void:
 	var rects := button_rects(view, mode)
 	var ts := targets(mode)
 	for i in rects.size():
-		Hud.paint_button(self, rects[i], LABELS[ts[i]] as String, _pressed == ts[i], false)
+		Hud.paint_button(self, rects[i], Lang.t(LABELS[ts[i]] as String), _pressed == ts[i], false)
 	var bottom := rects[-1].end.y + 4
 	if not note.is_empty():
 		PixelFont.draw_centered(self, Rect2(0, bottom, view.x, 10), note, Palette.THATCH[2])

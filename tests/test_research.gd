@@ -290,9 +290,9 @@ func test_panel_texts() -> bool:
 	r.start("A1", 0, _rich_economy(), T0)
 	assert_eq(ResearchPanel.state_text(r, "A1", 0, T0 + r.duration_ms - 1000), "w toku 0:01", "w toku")
 	assert_eq(ResearchPanel.requires_text("G1", 300), "Bez wymagań", "bez wymagań (Gospodarka bada Dwór)")
-	assert_eq(ResearchPanel.requires_text("A1", 300), "Wymaga: Koszary", "Atak: budynek badań (#165)")
-	assert_eq(ResearchPanel.requires_text("A7", 300), "Wymaga: Koszary, A2 Łuk kompozytowy, A43 Rymarstwo", "z nazwami")
-	assert_eq(ResearchPanel.requires_text("A7", 130), "Wymaga: Koszary, A2, A43", "za wąsko: same kody")
+	assert_eq(ResearchPanel.requires_text("A1", 300), "Wymaga: Kwatery żołdaków", "Atak: budynek badań (#165)")
+	assert_eq(ResearchPanel.requires_text("A7", 300), "Wymaga: Kwatery żołdaków, A2 Łuk kompozytowy, A43 Rymarstwo", "z nazwami")
+	assert_eq(ResearchPanel.requires_text("A7", 130), "Wymaga: Kwatery, A2, A43", "za wąsko: same kody")
 	assert_true(PixelFont.text_width(ResearchPanel.requires_text("A7", 60)) <= 60, "jeszcze węziej: przycięte (review #157)")
 	var long := ResearchPanel.fit_text(TechTree.effect("A42"), 100)
 	assert_true(PixelFont.text_width(long) <= 100 and long.ends_with("..."), "długi efekt przycięty")
@@ -382,14 +382,14 @@ func test_loaded_active_research_needs_requirements() -> bool:
 ## reszta w Dworze, który stoi zawsze; S3 bada Chata tropicieli (od S1), która po nim staje się Domem zwiadowców.
 func test_research_needs_branch_building() -> bool:
 	const K := BuildingTypes.Kind
-	assert_eq(ResearchConfig.research_building("A1"), K.BARRACKS, "Atak: Koszary")
-	assert_eq(ResearchConfig.research_building("A22"), K.BARRACKS, "Atak epoki II: Koszary")
+	assert_eq(ResearchConfig.research_building("A1"), K.BARRACKS, "Atak: Kwatery")
+	assert_eq(ResearchConfig.research_building("A22"), K.BARRACKS, "Atak epoki II: Kwatery")
 	assert_eq(ResearchConfig.research_building("O1"), K.MANOR, "Obrona: Dwór")
 	assert_eq(ResearchConfig.research_building("G4"), K.MANOR, "Gospodarka: Dwór")
 	assert_eq(ResearchConfig.research_building("U1"), K.MANOR, "Użyteczne: Dwór")
-	assert_eq(ResearchConfig.research_building("S1"), K.SIGNAL_TOWER, "Specjalne epoki I: Wieża sygnałowa (#35)")
-	assert_eq(ResearchConfig.research_building("S2"), K.MANOR, "S2 nie wymaga Wieży sygnałowej, którą odblokowuje")
-	assert_eq(ResearchConfig.research_building("S3"), K.SCOUT_HOUSE, "S3 bada Chata tropicieli, którą odblokowuje S1 (#28)")
+	assert_eq(ResearchConfig.research_building("S1"), K.SIGNAL_TOWER, "Specjalne epoki I: Wieża ogniowa (#35)")
+	assert_eq(ResearchConfig.research_building("S2"), K.MANOR, "S2 nie wymaga Wieży ogniowej, którą odblokowuje")
+	assert_eq(ResearchConfig.research_building("S3"), K.SCOUT_HOUSE, "S3 bada Stanica zwiadu, którą odblokowuje S1 (#28)")
 	for code in TechTree.codes():
 		var kind := ResearchConfig.research_building(code)
 		assert_true(BuildConfig.required_tech(kind) != code, "%s: budynek badań nie zależy od samej technologii" % code)
@@ -397,24 +397,24 @@ func test_research_needs_branch_building() -> bool:
 	grid.place(grid.manor_spot(64), K.MANOR, 1)
 	var r := Research.new()
 	var e := _rich_economy()
-	assert_eq(r.check("A1", 0, grid), Research.Result.NO_BUILDING, "bez Koszar Atak zablokowany")
+	assert_eq(r.check("A1", 0, grid), Research.Result.NO_BUILDING, "bez Kwater Atak zablokowany")
 	assert_eq(r.start("A1", 0, e, T0, grid), Research.Result.NO_BUILDING, "i nie startuje")
 	assert_true(not r.is_busy(), "nic się nie bada")
-	assert_eq(Research.building_hint("A1"), "Najpierw postaw: Koszary", "komunikat")
+	assert_eq(Research.building_hint("A1"), "Najpierw postaw: Kwatery żołdaków", "komunikat")
 	assert_eq(ResearchPanel.state_text(r, "A1", 0, T0, grid), "brak budynku", "stan na ekranie")
-	assert_eq(r.check("G1", 0, grid), Research.Result.OK, "Gospodarka bez Koszar działa")
+	assert_eq(r.check("G1", 0, grid), Research.Result.OK, "Gospodarka bez Kwater działa")
 	var spot := grid.spot_near(grid.buildings[grid.manor_id()].position, K.BARRACKS, 20)
 	var barracks := grid.place(spot, K.BARRACKS, 0)
-	assert_eq(r.check("A1", 0, grid), Research.Result.NO_BUILDING, "plac budowy Koszar jeszcze nie wystarcza")
+	assert_eq(r.check("A1", 0, grid), Research.Result.NO_BUILDING, "plac budowy Kwater jeszcze nie wystarcza")
 	grid.upgrade(barracks)
-	assert_eq(r.check("A1", 0, grid), Research.Result.OK, "gotowe Koszary odblokowują Atak")
+	assert_eq(r.check("A1", 0, grid), Research.Result.OK, "gotowe Kwatery odblokowują Atak")
 	assert_eq(r.start("A1", 0, e, T0, grid), Research.Result.OK, "badanie startuje")
 	var lines := ResearchPanel.detail_lines(Research.new(), "A1", 0, T0, 296, [], BuildGrid.new(grid.terrain))
 	var found := false
 	for l: Array in lines:
-		if (l[0] as String).begins_with("Wymaga: Koszary") and l.size() > 3 and (l[3] as PackedStringArray).has("Koszary"):
+		if (l[0] as String).begins_with("Wymaga: Kwatery") and l.size() > 3 and (l[3] as PackedStringArray).has("Kwatery żołdaków"):
 			found = true
-	assert_true(found, "szczegóły: brakujące Koszary na czerwono")
+	assert_true(found, "szczegóły: brakujące Kwatery żołdaków na czerwono")
 	return true
 
 

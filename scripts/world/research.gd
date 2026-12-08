@@ -209,7 +209,7 @@ static func has_building(code: String, grid: BuildGrid) -> bool:
 
 ## Komunikat o brakującym budynku badań, np. „Najpierw postaw: Koszary”.
 static func building_hint(code: String) -> String:
-	return "Najpierw postaw: %s" % BuildingTypes.NAMES[ResearchConfig.research_building(code)]
+	return Lang.t("Najpierw postaw: %s") % Lang.t(BuildingTypes.NAMES[ResearchConfig.research_building(code)])
 
 
 ## Rozpoczyna badanie: pobiera koszt i zapamiętuje czas zakończenia. Gdy coś już się bada, dodaje

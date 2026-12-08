@@ -15,7 +15,7 @@ func test_every_buildable_kind_is_in_exactly_one_category() -> bool:
 		assert_eq(found, 1, "%s w jednej kategorii" % BuildingTypes.NAMES[kind])
 	assert_eq(BuildingTypes.category(K.TOWER), BuildingTypes.Category.DEFENSE, "wieża: umocnienia")
 	assert_eq(BuildingTypes.category(K.BOWYER), BuildingTypes.Category.PRODUCERS, "Łukmistrz: wytwórcy")
-	assert_eq(BuildingTypes.category(K.BARRACKS), BuildingTypes.Category.MILITARY, "Koszary: wojsko")
+	assert_eq(BuildingTypes.category(K.BARRACKS), BuildingTypes.Category.MILITARY, "Kwatery: wojsko")
 	return true
 
 
@@ -70,8 +70,8 @@ func test_details_show_cost_requirement_and_effect() -> bool:
 	assert_true(text.contains("Wymaga: G18"), "wymagana technologia")
 	assert_true(text.contains("zbadaj G18"), "stan: zablokowany")
 	assert_true(BuildPanel.describe(K.HUNTER).contains("Surowe skóry"), "co robi myśliwy")
-	assert_true(BuildPanel.describe(K.LUMBER_HUT).contains("Dr/h"), "chata drwala daje drewno")
-	assert_true(BuildPanel.describe(K.BARRACKS).contains("Szkoli:"), "Koszary szkolą")
+	assert_true(BuildPanel.describe(K.LUMBER_HUT).contains("Dr/h"), "chata rębacza daje drewno")
+	assert_true(BuildPanel.describe(K.BARRACKS).contains("Szkoli:"), "Kwatery szkolą")
 	assert_true(BuildPanel.describe(K.BOWYER).contains("poz. 3"), "łuk refleksyjny od poziomu 3")
 	e.amounts[EconomyConfig.Res.WOOD] = 0
 	var poor := BuildPanel.detail_lines(K.TOWER, r, e, 296)
@@ -174,7 +174,7 @@ func test_producer_age_tabs() -> bool:
 		all += BuildPanel.shown_kinds(P, age).size()
 		assert_eq(BuildPanel.age_tab_label(age), ["I", "II", "III", "IV"][age], "napis podzakładki")
 	assert_eq(all, BuildingTypes.in_category(P).size(), "każdy wytwórca w jednej podzakładce")
-	assert_true(BuildPanel.shown_kinds(P, 0).has(K.HUNTER), "Chata myśliwego w epoce I")
+	assert_true(BuildPanel.shown_kinds(P, 0).has(K.HUNTER), "Chata łowczego w epoce I")
 	assert_eq(BuildPanel.shown_kinds(P, 2), [K.CHARCOAL_BURNER, K.ORE_MINE, K.FORGE, K.ARMORER,
 			K.CROSSBOW_WORKSHOP] as Array[int],
 			"epoka III: łańcuch żelaza")
@@ -211,7 +211,7 @@ func test_producer_age_tab_selection() -> bool:
 	panel._activate(BuildPanel.Target.TILE + 3)
 	assert_eq(panel.selected, K.ARMORER, "Płatnerz z podzakładki III")
 	panel._activate(BuildPanel.Target.TILE + 4)
-	assert_eq(panel.selected, K.CROSSBOW_WORKSHOP, "Warsztat kuszniczy za Płatnerzem")
+	assert_eq(panel.selected, K.CROSSBOW_WORKSHOP, "Warsztat samostrzałów za Płatnerzem")
 	panel._activate(BuildPanel.Target.TAB + BuildingTypes.Category.DEFENSE)
 	assert_eq(panel.age_tab, 0, "zmiana kategorii wraca do epoki I")
 	panel.free()
@@ -223,7 +223,7 @@ func test_producer_names_units_it_feeds() -> bool:
 	assert_true(BuildPanel.describe(K.BOWYER, 0).contains("Do: Łucznik"), "Łukmistrz w epoce I: do Łucznika")
 	assert_true(not BuildPanel.describe(K.BOWYER, 0).contains("Strz. refl."), "Strzelec z epoki II jeszcze ukryty")
 	assert_true(BuildPanel.describe(K.BOWYER, 1).contains("Strz. refl."), "w epoce II widać Strzelca")
-	assert_true(not BuildPanel.describe(K.BARRACKS, 0).contains("Do:"), "Koszary nie są wytwórcą")
+	assert_true(not BuildPanel.describe(K.BARRACKS, 0).contains("Do:"), "Kwatery nie są wytwórcą")
 	return true
 
 
@@ -238,7 +238,7 @@ func test_hides_buildings_of_higher_ages() -> bool:
 	assert_true(BuildPanel.shown_kinds(C.ECONOMY, 0, 1).has(K.MILL), "epoka II: Młyn")
 	var def1 := BuildPanel.shown_kinds(C.DEFENSE, 0, 1)
 	assert_true(not def1.has(K.WATER_MOAT) and not def1.has(K.ROUND_TOWER), "epoka II: bez budynków epoki III")
-	assert_true(BuildPanel.shown_kinds(C.DEFENSE, 0, 2).has(K.ROUND_TOWER), "epoka III: Baszta okrągła")
+	assert_true(BuildPanel.shown_kinds(C.DEFENSE, 0, 2).has(K.ROUND_TOWER), "epoka III: Basteja")
 	for player_age in Ages.COUNT:
 		for cat in BuildingTypes.CATEGORY_NAMES.size():
 			for tab in player_age + 1:
@@ -314,7 +314,7 @@ func test_framed_panels_hold_their_content() -> bool:
 			if BuildPanel.has_age_tabs(cat):
 				for t in BuildPanel.age_tab_rects(b.x):
 					assert_true(inner_grid.encloses(t), "podzakładka epoki w ramce panelu")
-	assert_true(PixelUi.ribbon_rect(detail, "Chata myśliwego (2×2)").position.y > grid.end.y, "wstęga pod panelem kafelków")
+	assert_true(PixelUi.ribbon_rect(detail, "Chata łowczego (2×2)").position.y > grid.end.y, "wstęga pod panelem kafelków")
 	assert_true(detail.end.y <= VIEW.y - Hud.BAR_H, "szczegóły nad dolnym paskiem")
 	var inner := detail.grow(-PixelUi.PANEL_BORDER)
 	var place := BuildPanel.place_rect(VIEW, b.y)

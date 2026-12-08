@@ -115,7 +115,7 @@ func test_lancer_charges_only_once() -> bool:
 func test_axe_is_stronger_against_wood() -> bool:
 	var axe := UnitTypes.attack(U.AXE_WARRIOR)
 	assert_eq(Battle.structure_damage(U.AXE_WARRIOR, K.PALISADE), axe * 3 / 2, "palisada: ×1,5")
-	assert_eq(Battle.structure_damage(U.AXE_WARRIOR, K.RAMPART), axe, "wał ziemny: bez premii")
+	assert_eq(Battle.structure_damage(U.AXE_WARRIOR, K.RAMPART), axe, "wał grodowy: bez premii")
 	assert_eq(Battle.structure_damage(U.JAVELINEER, K.PALISADE), UnitTypes.attack(U.JAVELINEER), "oszczep bez premii")
 	return true
 

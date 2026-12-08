@@ -153,7 +153,7 @@ func test_nothing_cheaper_or_shorter_on_15_to_16() -> bool:
 ## Premie poziomów 16–20 rosną w tempie 11–15 (ADR 0060): każda tabela ma 20 wartości i nic nie spada.
 func test_age_four_bonus_tables() -> bool:
 	var prod: Dictionary = EconomyConfig.BUILDING_PRODUCTION
-	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(15), [890, 980, 1080, 1180, 1290], "Chata drwala 16–20")
+	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(15), [890, 980, 1080, 1180, 1290], "Chata rębacza 16–20")
 	assert_eq((prod[K.FISHER][1] as Array).slice(15), [630, 700, 770, 850, 930], "Rybak 16–20")
 	assert_eq(EconomyConfig.WAREHOUSE_CAPACITY.slice(15), [17500, 20000, 23000, 26000, 29500], "Magazyn 16–20")
 	assert_eq(GoodsConfig.LEVEL_PERCENT.slice(15), [1350, 1450, 1550, 1650, 1750], "tempo wytwórców 16–20")

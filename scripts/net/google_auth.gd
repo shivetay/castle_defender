@@ -106,4 +106,4 @@ static func message_with_detail(result: int, detail: String) -> String:
 
 
 static func message(result: int) -> String:
-	return str(MESSAGES.get(result, MESSAGES[Result.FAILED]))
+	return Lang.t(str(MESSAGES.get(result, MESSAGES[Result.FAILED])))

@@ -353,5 +353,5 @@ func test_segment_card_texts() -> bool:
 	assert_true(info.contains(Hud.format_time(3 * BuildConfig.time_ms(K.PALISADE, 2))), "karta: czas ×3")
 	assert_eq(MAIN.segment_title("Palisada", 3), "Palisada (3 kratki)", "tytuł karty odcinka")
 	assert_eq(MAIN.segment_title("Palisada", 1), "Palisada", "pojedyncza kratka bez dopisku")
-	assert_true(PixelFont.text_width(MAIN.segment_title("Wał ziemny", 3)) <= 200, "tytuł mieści się na karcie")
+	assert_true(PixelFont.text_width(MAIN.segment_title("Wał grodowy", 3)) <= 200, "tytuł mieści się na karcie")
 	return true

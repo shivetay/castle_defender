@@ -133,7 +133,7 @@ func test_battle_places_defenders_on_posts() -> bool:
 		assert_true(_cheb(f.post, post) <= 1, "łucznicy wokół posterunku")
 		assert_true(_cheb(f.cell(), post) <= 1, "i tam zaczynają bitwę")
 	for f in _fighters(b, Battle.Side.DEFENDER, 1):
-		assert_true(_cheb(f.post, keep) <= 3, "Chłopi bez posterunku przy donżonie")
+		assert_true(_cheb(f.post, keep) <= 3, "Kmiecie bez posterunku przy donżonie")
 	var plain := Battle.for_castle_squads(grid, [[U.PEASANT, 2]], defenders, spawn, 5)
 	for f in _fighters(plain, Battle.Side.DEFENDER, 2):
 		assert_true(_cheb(f.post, keep) <= 3, "bez układu wszyscy przy donżonie")
@@ -189,7 +189,7 @@ func test_panel_taps_set_and_select_posts() -> bool:
 	var ids: Array[int] = [4, 9]
 	panel.open(p, [[U.PEASANT, 5], [U.ARCHER, 3]], ids)
 	assert_eq(panel.selected_id(), 4, "na start pierwszy oddział")
-	assert_eq(panel.describe(0), ["1. Chłop ×5", DefensePanel.AT_KEEP] as Array[String], "opis: przy donżonie")
+	assert_eq(panel.describe(0), ["1. Kmieć ×5", DefensePanel.AT_KEEP] as Array[String], "opis: przy donżonie")
 	assert_eq(panel.tap(grid, cells[0]), "Oddział 1: obrona odcinka", "dotknięcie trawy")
 	assert_eq(p.post_for(4), cells[0], "posterunek oddziału 1")
 	assert_eq(panel.describe(0)[1], "Obrona odcinka", "opis: zadanie")
@@ -205,7 +205,7 @@ func test_panel_taps_set_and_select_posts() -> bool:
 	assert_eq(p.post_for(9), cells[1], "inne posterunki zostają")
 	var empty := DefensePanel.new()
 	empty.open(DefensePlan.new(), [], [] as Array[int])
-	assert_eq(empty.tap(grid, cells[0]), "Najpierw wyszkol wojsko: Koszary i Wojsko", "bez wojska")
+	assert_eq(empty.tap(grid, cells[0]), "Najpierw wyszkol wojsko: Kwatery i Wojsko", "bez wojska")
 	panel.free()
 	empty.free()
 	return true

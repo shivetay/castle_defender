@@ -254,22 +254,22 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, tile
 ## Stan technologii po polsku, np. „zbadana”, „w toku 0:42”, „w kolejce 2”, „Epoka II”.
 static func state_text(r: Research, code: String, current_age: int, now: int, grid: BuildGrid = null) -> String:
 	if r.active == code:
-		return "w toku %s" % Hud.format_time(r.remaining_ms(now))
+		return Lang.t("w toku %s") % Hud.format_time(r.remaining_ms(now))
 	if r.queue.has(code):
-		return "w kolejce %d" % (r.queue.find(code) + 1)
+		return Lang.t("w kolejce %d") % (r.queue.find(code) + 1)
 	if r.is_done(code):
 		if TechTree.is_leveled(code):
-			return "poziom %d/%d" % [r.level(code), TechTree.max_level(code, current_age)]
+			return Lang.t("poziom %d/%d") % [r.level(code), TechTree.max_level(code, current_age)]
 		return "zbadana"
 	if RulerPerks.is_locked(code, r.done, r.active):
-		return "inny perk władcy"
+		return Lang.t("inny perk władcy")
 	if TechTree.age(code) > current_age:
 		return TechTree.age_label(TechTree.age(code))
 	if not r.missing(code).is_empty():
 		return "zablokowana"
 	if grid != null and not Research.has_building(code, grid):
-		return "brak budynku"
-	return "dostępna"
+		return Lang.t("brak budynku")
+	return Lang.t("dostępna")
 
 
 ## Kod i nazwa technologii, przy doktrynie z poziomami z poziomem: obecnym albo (`next`) tym,
@@ -281,7 +281,7 @@ static func title_of(r: Research, code: String, next: bool = false) -> String:
 		if next:
 			lv += 1
 		if lv > 1:
-			title += ", poziom %d" % lv
+			title += Lang.t(", poziom %d") % lv
 	return title
 
 
@@ -293,10 +293,10 @@ static func level_text(r: Research, code: String, current_age: int) -> String:
 	if not TechTree.is_leveled(code) or base <= 0:
 		return ""
 	var lv := r.level(code)
-	var now_text := "Premia +%d%%" % r.doctrine_percent(code, base) if lv > 0 else "Premia +%d%%" % base
+	var now_text := Lang.t("Premia +%d%%") % r.doctrine_percent(code, base) if lv > 0 else Lang.t("Premia +%d%%") % base
 	if lv == 0 or lv >= TechTree.max_level(code, current_age):
 		return now_text if lv > 0 else ""
-	return "%s, następny poziom +%d%%" % [now_text, base + TechTree.DOCTRINE_LEVEL_PERCENT * lv]
+	return Lang.t("%s, następny poziom +%d%%") % [now_text, base + TechTree.DOCTRINE_LEVEL_PERCENT * lv]
 
 
 ## Premia O25 Wysunięte straże (#342) jako tekst, np. „Strefa +2 kratki, następny poziom +3”; pusty
@@ -306,10 +306,10 @@ static func reach_text(r: Research, current_age: int) -> String:
 	var lv := r.level(code)
 	if lv == 0:
 		return ""
-	var now_text := "Strefa +%d %s" % [lv * DefensePlan.RADIUS_PER_TECH_LEVEL, _cells(lv * DefensePlan.RADIUS_PER_TECH_LEVEL)]
+	var now_text := Lang.t("Strefa +%d %s") % [lv * DefensePlan.RADIUS_PER_TECH_LEVEL, _cells(lv * DefensePlan.RADIUS_PER_TECH_LEVEL)]
 	if lv >= TechTree.max_level(code, current_age):
 		return now_text
-	return "%s, następny poziom +%d" % [now_text, (lv + 1) * DefensePlan.RADIUS_PER_TECH_LEVEL]
+	return Lang.t("%s, następny poziom +%d") % [now_text, (lv + 1) * DefensePlan.RADIUS_PER_TECH_LEVEL]
 
 
 ## „kratka”, „kratki” albo „kratek” po liczbie `n`.
@@ -348,18 +348,21 @@ static func requires_text(code: String, max_width: int) -> String:
 	var building := ResearchConfig.research_building(code)
 	var head: PackedStringArray = []
 	if building != BuildingTypes.Kind.MANOR:
-		head.append(BuildingTypes.NAMES[building])
+		head.append(Lang.t(BuildingTypes.NAMES[building]))
 	if reqs.is_empty() and head.is_empty():
-		return "Bez wymagań"
+		return Lang.t("Bez wymagań")
 	var named := head.duplicate()
 	for req in reqs:
 		named.append("%s %s" % [req, TechTree.tech_name(req)])
-	var text := "Wymaga: " + ", ".join(named)
+	var text := Lang.t("Wymaga:") + " " + ", ".join(named)
 	if PixelFont.text_width(text) <= max_width:
 		return text
-	var short := head.duplicate()
+	## Za wąsko: skrót budynku (np. „Kwatery” zamiast „Kwatery żołdaków”, #400) i same kody technologii.
+	var short: PackedStringArray = []
+	if building != BuildingTypes.Kind.MANOR:
+		short.append(Lang.short(BuildingTypes.SHORT_NAMES[building]))
 	short.append_array(PackedStringArray(reqs))
-	return fit_text("Wymaga: " + ", ".join(short), max_width)
+	return fit_text(Lang.t("Wymaga:") + " " + ", ".join(short), max_width)
 
 
 ## Tekst przycięty do szerokości `max_width` (z wielokropkiem „...”).
@@ -458,18 +461,18 @@ static func pick_status(state: CastleDoctrine, d: int, now_s: int) -> String:
 	if state.active == d:
 		return "aktywna"
 	if state.price() == 0:
-		return "Darmowy wybór"
+		return Lang.t("Darmowy wybór")
 	var left := state.cooldown_left_s(now_s)
 	if left > 0:
-		return "za %s" % Hud.format_time(left * 1000)
-	return "%d zł" % state.price()
+		return Lang.t("za %s") % Hud.format_time(left * 1000)
+	return Lang.t("%d zł") % state.price()
 
 
 ## Linia szczegółów zbadanego S5 (#107): aktywna doktryna albo zachęta do wyboru.
 static func doctrine_text(state: CastleDoctrine) -> String:
 	if CastleDoctrine.is_known(state.active):
-		return "Doktryna: %s, zmiana %d zł" % [CastleDoctrine.doctrine_name(state.active), CastleDoctrine.CHANGE_GOLD]
-	return "Doktryna: brak, pierwszy wybór darmowy"
+		return Lang.t("Doktryna: %s, zmiana %d zł") % [CastleDoctrine.doctrine_name(state.active), CastleDoctrine.CHANGE_GOLD]
+	return Lang.t("Doktryna: brak, pierwszy wybór darmowy")
 
 
 # --- Rysowanie ---------------------------------------------------------------------------------
@@ -486,7 +489,7 @@ func _draw() -> void:
 	PixelUi.panel(self, BuildPanel.grid_box(content_left, content_right), theme)
 	var tabs := tab_rects(content_left, content_right)
 	for i in tabs.size():
-		PixelUi.tab(self, tabs[i], TechTree.BRANCH_NAMES[i], theme, i == branch, _pressed == Target.TAB + i)
+		PixelUi.tab(self, tabs[i], Lang.t(TechTree.BRANCH_NAMES[i]), theme, i == branch, _pressed == Target.TAB + i)
 		var mark := tab_marker(i, reqs, next, linked)
 		if i != branch and mark.a > 0.0:
 			# powiązanie w innej gałęzi: pasek w kolorze ramki na dole zakładki (review #157)
@@ -502,7 +505,7 @@ func _draw() -> void:
 	var codes := shown_codes(branch)
 	var left := grid_left(content_left, age)
 	if codes.is_empty():
-		PixelFont.draw_text(self, Vector2(left, GRID_Y + 3), EMPTY_AGE_LABEL, Palette.THATCH[2])
+		PixelFont.draw_text(self, Vector2(left, GRID_Y + 3), Lang.t(EMPTY_AGE_LABEL), Palette.THATCH[2])
 	var tiles := tile_rects(left, content_right, codes.size())
 	for i in codes.size():
 		var frame := link_color(codes[i], reqs, next, linked, research.is_done(codes[i]))
@@ -517,36 +520,36 @@ func _draw() -> void:
 			and economy != null and economy.can_afford(research.cost_of(selected))
 	var label := start_label(research, selected)
 	if can_open_picker():
-		label = PICK_LABEL
+		label = Lang.t(PICK_LABEL)
 		can_start = true
 	elif research.queue.has(selected):
 		can_start = true
 	Hud.paint_button(self, start_rect(view, content_right), label, _pressed == Target.START, not can_start)
 	if research.next_slot_price() >= 0:
 		Hud.paint_button(self, buy_rect(view, content_right), buy_label(research), _pressed == Target.BUY, false)
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 
 
 ## Napis na przycisku w miejscu Badaj (#527): Anuluj przy czekającej technologii, Do kolejki, gdy coś się bada,
 ## Ulepsz przy kolejnym poziomie doktryny, inaczej Badaj.
 static func start_label(r: Research, code: String) -> String:
 	if r.queue.has(code):
-		return CANCEL_LABEL
+		return Lang.t(CANCEL_LABEL)
 	if r.is_busy() and r.active != code:
-		return QUEUE_LABEL
-	return LEVEL_UP_LABEL if r.is_level_up(code) else START_LABEL
+		return Lang.t(QUEUE_LABEL)
+	return Lang.t(LEVEL_UP_LABEL) if r.is_level_up(code) else Lang.t(START_LABEL)
 
 
 ## Napis na przycisku zakupu miejsca kolejki badań, np. „+100 zł”; pusty, gdy kupiono już wszystkie.
 static func buy_label(r: Research) -> String:
 	var price := r.next_slot_price()
-	return "" if price < 0 else "+%d zł" % price
+	return "" if price < 0 else Lang.t("+%d zł") % price
 
 
 ## Linia trwającego badania z kolejką (#527), np. „Trwa: A1 Łucznictwo 0:42; kolejka 1/2: G2”.
 static func queue_text(r: Research, now: int) -> String:
-	var text := "Trwa: %s %s, %s" % [r.active, TechTree.tech_name(r.active), Hud.format_time(r.remaining_ms(now))]
-	return "%s; kolejka %d/%d%s" % [text, r.queue.size(), r.waiting_capacity(),
+	var text := Lang.t("Trwa: %s %s, %s") % [r.active, TechTree.tech_name(r.active), Hud.format_time(r.remaining_ms(now))]
+	return Lang.t("%s; kolejka %d/%d%s") % [text, r.queue.size(), r.waiting_capacity(),
 			"" if r.queue.is_empty() else ": " + ", ".join(PackedStringArray(r.queue))]
 
 
@@ -576,7 +579,7 @@ func _draw_tile(r: Rect2, code: String, active: bool, frame: Color) -> void:
 	var label := code
 	if code == CastleDoctrine.TECH and state == TileState.DONE and doctrine != null \
 			and CastleDoctrine.is_known(doctrine.active):
-		label = CastleDoctrine.SHORT_NAMES[doctrine.active]  # aktywna doktryna (#107)
+		label = Lang.short(CastleDoctrine.SHORT_NAMES[doctrine.active])  # aktywna doktryna (#107)
 	PixelFont.draw_centered(self, r, label, col)
 	if TechTree.is_key(code):
 		draw_rect(Rect2(r.end.x - 3, r.position.y + 1, 2, 2), Palette.ACCENT)
@@ -691,10 +694,10 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 	var head: Array = []
 	var title := title_of(r, code)
 	if TechTree.is_key(code):
-		title += " (kluczowa)"
+		title += " " + Lang.t("(kluczowa)")
 	var state := state_text(r, code, current_age, now, grid)
 	head.append([fit_text(title, width - PixelFont.text_width(state) - 6), Palette.INK, state])
-	var effect := PixelFont.wrap(TechTree.effect(code), width, 2)
+	var effect := PixelFont.wrap(Lang.t(TechTree.effect(code)), width, 2)
 	var bonus := level_text(r, code, current_age)
 	if not bonus.is_empty():
 		head.append([fit_text(bonus, width), Palette.VALID, ""])
@@ -709,32 +712,32 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 	# brakujący budynek badań na czerwono, jak brakujące surowce
 	var missing_building := PackedStringArray()
 	if grid != null and not Research.has_building(code, grid) and not r.is_done(code):
-		missing_building.append(BuildingTypes.NAMES[ResearchConfig.research_building(code)])
+		missing_building.append(Lang.t(BuildingTypes.NAMES[ResearchConfig.research_building(code)]))
 	links.append([requires_text(code, width), Palette.INK, "", missing_building])
 	var gives := gives_text(code, width)
 	if not gives.is_empty():
 		links.append([gives, Palette.THATCH[2], ""])
 	var next := r.visible_of(TechLinks.unlocks(code), current_age)
 	if not next.is_empty():
-		links.append([codes_text("Odblokowuje: ", next, width), Palette.THATCH[2], ""])
+		links.append([codes_text(Lang.t("Odblokowuje:") + " ", next, width), Palette.THATCH[2], ""])
 	var linked := r.visible_of(TechLinks.related(code), current_age)
 	if not linked.is_empty():
-		links.append([codes_text("Powiązane: ", linked, width), Palette.WATER[2], ""])
+		links.append([codes_text(Lang.t("Powiązane:") + " ", linked, width), Palette.WATER[2], ""])
 	# brak miejsca: odblokowuje i powiązane w jednej linii, same kody
 	var first_link := 2 if not gives.is_empty() else 1
 	if head.size() + 1 + links.size() > DETAIL_LINES and not next.is_empty() and not linked.is_empty():
 		links.resize(first_link)
-		links.append([fit_text("Odblokowuje: %s; powiązane: %s" % [", ".join(PackedStringArray(next)),
+		links.append([fit_text(Lang.t("Odblokowuje: %s; powiązane: %s") % [", ".join(PackedStringArray(next)),
 				", ".join(PackedStringArray(linked))], width), Palette.THATCH[2], ""])
 	# dalej brak miejsca: „Daje” (krótkie nazwy) dzieli linię z resztą powiązań, same kody (#503)
 	if head.size() + 1 + links.size() > DETAIL_LINES and links.size() > 2 and not gives.is_empty():
 		var rest := PackedStringArray()
 		if not next.is_empty():
-			rest.append("odbl. " + ", ".join(PackedStringArray(next)))
+			rest.append(Lang.t("odbl.") + " " + ", ".join(PackedStringArray(next)))
 		if not linked.is_empty():
-			rest.append("powiąz. " + ", ".join(PackedStringArray(linked)))
+			rest.append(Lang.t("powiąz.") + " " + ", ".join(PackedStringArray(linked)))
 		links.resize(1)
-		links.append([fit_text("Daje: %s; %s" % [", ".join(gives_names(code, true)), "; ".join(rest)], width),
+		links.append([fit_text(Lang.t("Daje: %s; %s") % [", ".join(gives_names(code, true)), "; ".join(rest)], width),
 				Palette.THATCH[2], ""])
 	var tail: Array = []
 	if r.is_busy() and r.active != code:
@@ -756,10 +759,10 @@ static func gives_text(code: String, max_width: int) -> String:
 	var full := gives_names(code, false)
 	if full.is_empty():
 		return ""
-	var text := "Daje: " + ", ".join(full)
+	var text := Lang.t("Daje:") + " " + ", ".join(full)
 	if PixelFont.text_width(text) <= max_width:
 		return text
-	return fit_text("Daje: " + ", ".join(gives_names(code, true)), max_width)
+	return fit_text(Lang.t("Daje:") + " " + ", ".join(gives_names(code, true)), max_width)
 
 
 ## Nazwy jednostek i budynków, które daje technologia `code` (pełne albo krótkie). Budynek, który
@@ -767,12 +770,12 @@ static func gives_text(code: String, max_width: int) -> String:
 static func gives_names(code: String, short: bool) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for unit in TechLinks.units_of(code):
-		out.append(UnitTypes.SHORT_NAMES[unit] if short else UnitTypes.unit_name(unit))
+		out.append(Lang.short(UnitTypes.SHORT_NAMES[unit]) if short else UnitTypes.unit_name(unit))
 	var effect := TechTree.effect(code)
 	for kind in TechLinks.buildings_of(code):
 		if effect.contains(BuildingTypes.NAMES[kind]):
 			continue
-		out.append(BuildingTypes.SHORT_NAMES[kind] if short else BuildingTypes.NAMES[kind])
+		out.append(Lang.short(BuildingTypes.SHORT_NAMES[kind]) if short else Lang.t(BuildingTypes.NAMES[kind]))
 	return out
 
 
@@ -827,7 +830,7 @@ func _draw_picker() -> void:
 		var y := r.position.y + 2
 		var name_col: Color = Palette.VALID if doctrine.active == d else Palette.INK
 		PixelFont.draw_text(self, Vector2(x, y), fit_text(CastleDoctrine.doctrine_name(d), text_w), name_col)
-		var lines := PixelFont.wrap(CastleDoctrine.effect(d), text_w, PICK_LINES - 2)
+		var lines := PixelFont.wrap(Lang.t(CastleDoctrine.effect(d)), text_w, PICK_LINES - 2)
 		for i in lines.size():
 			PixelFont.draw_text(self, Vector2(x, y + (i + 1) * PixelFont.LINE), lines[i],
 					Palette.WOOD[3] if not enabled else Palette.INK)

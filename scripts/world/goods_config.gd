@@ -60,12 +60,12 @@ const PRODUCERS: Array[String] = ["hunter", "flax_field", "tannery", "bowstring"
 		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine", "forge",
 		"armorer", "crossbow_workshop", "gunsmith", "powder_house", "ropemaker"]
 const PRODUCER_NAMES := {
-	"hunter": "Chata myśliwego", "flax_field": "Pole lnu", "tannery": "Garbarnia",
-	"bowstring": "Cięciwiarz", "polearm": "Drzewcarz", "bowyer": "Łukmistrz", "fletcher": "Strzałmistrz",
-	"leatherworker": "Wytwórca zbroi skórzanych", "saddler": "Rymarz", "tar_kiln": "Smolarnia",
-	"stable": "Stajnia", "charcoal_burner": "Węglarz", "ore_mine": "Kopalnia rudy", "forge": "Kuźnia",
-	"armorer": "Płatnerz", "crossbow_workshop": "Warsztat kuszniczy",
-	"gunsmith": "Rusznikarnia", "powder_house": "Prochownia", "ropemaker": "Powroźnik",
+	"hunter": "Chata łowczego", "flax_field": "Pole lnu", "tannery": "Garbarnia",
+	"bowstring": "Cięciwiarz", "polearm": "Drzewcarz", "bowyer": "Łukmistrz", "fletcher": "Grotnik",
+	"leatherworker": "Skórnik", "saddler": "Rymarz", "tar_kiln": "Smolarnia",
+	"stable": "Masztalnia", "charcoal_burner": "Mielerz", "ore_mine": "Kopalnia rudy", "forge": "Kuźnia",
+	"armorer": "Płatnerz", "crossbow_workshop": "Warsztat samostrzałów",
+	"gunsmith": "Puszkarz", "powder_house": "Prochownia", "ropemaker": "Powroźnik",
 }
 ## Rodzaj budynku (BuildingTypes.Kind) → wytwórca (#90, Pole lnu #122, Stajnia #91).
 const PRODUCER_KINDS := {
@@ -172,7 +172,7 @@ static func capacity(_good: int) -> int:
 static func producer_name(good: int) -> String:
 	for row: Array in RECIPES:
 		if (row[5] as Dictionary).has(good):
-			return PRODUCER_NAMES[row[0]] as String
+			return Lang.t(PRODUCER_NAMES[row[0]] as String)
 	return ""
 
 

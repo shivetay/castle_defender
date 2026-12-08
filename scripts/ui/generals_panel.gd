@@ -51,8 +51,8 @@ const CONFIRM_Y := 60
 const DONE_LABEL := "Najwyższy poz."
 const TRAIN_LABEL := "Wyszkol"
 const SHOP_LABEL := "Targ"
-const SHOP_TAG := " (ze sklepu)"
-const UNIQUE_TAG := " (top 4)"
+const SHOP_TAG := "(ze sklepu)"
+const UNIQUE_TAG := "(top 4)"
 ## Zakładka unikalnych generałów (#826): numer za epokami, napis na zakładce.
 const UNIQUE_TAB := 9
 const UNIQUE_TAB_LABEL := "TOP"
@@ -117,7 +117,7 @@ static func confirm_back_rect(view: Vector2) -> Rect2:
 
 ## Napis drugiego przycisku: Zwolnij (zwykły) albo Zdejmij (ze sklepu albo unikalny, do rezerwy).
 static func dismiss_label(kind: int) -> String:
-	return RESERVE_LABEL if Generals.is_kept(kind) else DISMISS_LABEL
+	return Lang.t(RESERVE_LABEL) if Generals.is_kept(kind) else Lang.t(DISMISS_LABEL)
 
 
 ## Tytuł i dwie linie skutków na ekranie potwierdzenia zwolnienia generała `kind`.
@@ -125,7 +125,7 @@ static func confirm_texts(kind: int) -> Array[String]:
 	var shop := Generals.is_kept(kind)
 	var lines := RESERVE_LINES if shop else DISMISS_LINES
 	var cost := Generals.RESTORE_GOLD if shop else Generals.RECRUIT_GOLD
-	return [(RESERVE_TITLE if shop else CONFIRM_TITLE) % Generals.full_name(kind), lines[0], lines[1] % cost]
+	return [(Lang.t(RESERVE_TITLE) if shop else Lang.t(CONFIRM_TITLE)) % Generals.full_name(kind), Lang.t(lines[0]), Lang.t(lines[1]) % cost]
 
 
 ## Zakładka na start: epoka zamku, a gdy jej generałów jeszcze nie ma, najwyższa niższa z generałami.
@@ -205,16 +205,16 @@ static func text_left() -> int:
 
 ## Pierwsza linia wiersza: imię i funkcja, z dopiskiem przy generale ataku i przy generale ze sklepu.
 static func row_title(g: Generals, kind: int) -> String:
-	return Generals.full_name(kind) + (" (atak)" if g.attack_kind == kind else "") \
-			+ (SHOP_TAG if Generals.is_shop(kind) else "") + (UNIQUE_TAG if Generals.is_unique(kind) else "")
+	return Generals.full_name(kind) + (" " + Lang.t("(atak)") if g.attack_kind == kind else "") \
+			+ (" " + Lang.t(SHOP_TAG) if Generals.is_shop(kind) else "") + (" " + Lang.t(UNIQUE_TAG) if Generals.is_unique(kind) else "")
 
 
 ## Napis przycisku wiersza generała `kind`: Werbuj, Targ, Limit, Wyszkol, Perk, Najwyższy poz. albo Przywróć
 ## (generał w rezerwie, #788).
 static func row_label(g: Generals, kind: int) -> String:
 	if g.reserved(kind) != null:
-		return FULL_LABEL % [g.roster.size(), Generals.MAX] if g.roster.size() >= Generals.MAX \
-				else RESTORE_LABEL % Generals.RESTORE_GOLD
+		return Lang.t(FULL_LABEL) % [g.roster.size(), Generals.MAX] if g.roster.size() >= Generals.MAX \
+				else Lang.t(RESTORE_LABEL) % Generals.RESTORE_GOLD
 	return button_label(g.get_general(kind), Generals.is_shop(kind), g.roster.size())
 
 
@@ -222,15 +222,15 @@ static func row_label(g: Generals, kind: int) -> String:
 static func button_label(gen: Generals.General, shop: bool, roster: int) -> String:
 	if gen == null:
 		if shop:
-			return SHOP_LABEL
+			return Lang.t(SHOP_LABEL)
 		if roster >= Generals.MAX:
-			return FULL_LABEL % [roster, Generals.MAX]
-		return "Werbuj %d Zł" % Generals.RECRUIT_GOLD
+			return Lang.t(FULL_LABEL) % [roster, Generals.MAX]
+		return Lang.t("Werbuj %d Zł") % Generals.RECRUIT_GOLD
 	if gen.level >= Generals.PERK_LEVEL and gen.perk == Generals.Perk.NONE:
-		return "Wybierz perk"
+		return Lang.t("Wybierz perk")
 	if gen.level >= Generals.MAX_LEVEL:
-		return DONE_LABEL
-	return TRAIN_LABEL
+		return Lang.t(DONE_LABEL)
+	return Lang.t(TRAIN_LABEL)
 
 
 ## Druga linia wiersza: poziom i doświadczenie albo specjalizacja niezwerbowanego.
@@ -238,13 +238,13 @@ static func row_status(g: Generals, kind: int) -> String:
 	var gen := g.get_general(kind)
 	var kept := g.reserved(kind)
 	if kept != null:
-		return RESERVE_STATUS % [kept.level, kept.xp]
+		return Lang.t(RESERVE_STATUS) % [kept.level, kept.xp]
 	if gen == null:
-		return "Specjalizacja: %s" % Generals.spec_label(kind).to_lower()
+		return Lang.t("Specjalizacja: %s") % Generals.spec_label(kind).to_lower()
 	if gen.level >= Generals.MAX_LEVEL:
-		return "Poz. %d · PD %d" % [gen.level, gen.xp]
-	var pvp := " z PvP" if gen.level + 1 > Generals.PVE_LEVEL else ""
-	return "Poz. %d · PD %d/%d · %d Zł%s" % [gen.level, gen.xp, Generals.LEVEL_XP[gen.level + 1],
+		return Lang.t("Poz. %d · PD %d") % [gen.level, gen.xp]
+	var pvp := " " + Lang.t("z PvP") if gen.level + 1 > Generals.PVE_LEVEL else ""
+	return Lang.t("Poz. %d · PD %d/%d · %d Zł%s") % [gen.level, gen.xp, Generals.LEVEL_XP[gen.level + 1],
 			Generals.LEVEL_GOLD[gen.level + 1], pvp]
 
 
@@ -257,9 +257,9 @@ static func row_dimmed(g: Generals, kind: int) -> bool:
 ## Trzecia linia: perk główny i dodatkowy.
 static func row_perks(g: Generals, kind: int) -> String:
 	var gen := g.get_general(kind) if g.has_general(kind) else g.reserved(kind)
-	var text := Generals.MAIN_PERKS[kind]
+	var text := Lang.t(Generals.MAIN_PERKS[kind])
 	if gen != null and gen.perk != Generals.Perk.NONE:
-		text = "%s; %s" % [text, Generals.PERK_NAMES[gen.perk]]
+		text = "%s; %s" % [text, Lang.t(Generals.PERK_NAMES[gen.perk])]
 	return text
 
 
@@ -371,7 +371,7 @@ func _draw() -> void:
 	if screen == Screen.CONFIRM:
 		_draw_confirm(view)
 		return
-	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
+	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), Lang.t(TITLE).to_upper(), Palette.THATCH[2])
 	var ids := tab_ids(generals, age)
 	var tabs := tab_rects(view, ids)
 	for i in tabs.size():
@@ -382,7 +382,7 @@ func _draw() -> void:
 	var w := text_w(view)
 	var kinds := tab_kinds(generals, tab)
 	if kinds.is_empty():
-		PixelFont.draw_centered(self, Rect2(0, ROW_Y, view.x, ROW_H), EMPTY_TAB, Palette.THATCH[1])
+		PixelFont.draw_centered(self, Rect2(0, ROW_Y, view.x, ROW_H), Lang.t(EMPTY_TAB), Palette.THATCH[1])
 	for i in kinds.size():
 		var k := kinds[i]
 		var y := ROW_Y + i * ROW_H
@@ -399,28 +399,28 @@ func _draw() -> void:
 				row_dimmed(generals, k))
 		if owned:
 			Hud.paint_button(self, dismiss_button(view, i), dismiss_label(k), _pressed == Target.DISMISS + k, false)
-	Hud.paint_button(self, close_rect(view), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 
 
 ## Potwierdzenie zwolnienia (#788): portret, pytanie, dwie linie skutków, przycisk zwolnienia i Wróć.
 func _draw_confirm(view: Vector2) -> void:
 	var texts := confirm_texts(perk_kind)
-	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), TITLE.to_upper(), Palette.THATCH[2])
+	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), Lang.t(TITLE).to_upper(), Palette.THATCH[2])
 	draw_texture(PortraitArt.general_texture(perk_kind),
 			Vector2(floorf((view.x - PortraitArt.SIZE) / 2.0), CONFIRM_PORTRAIT_Y))
 	for i in texts.size():
 		PixelFont.draw_centered(self, Rect2(0, CONFIRM_Y + i * PixelFont.LINE, view.x, PixelFont.LINE), texts[i],
 				Palette.INK if i == 0 else Palette.THATCH[2])
 	Hud.paint_button(self, confirm_rect(view), dismiss_label(perk_kind), _pressed == Target.CONFIRM, false)
-	Hud.paint_button(self, confirm_back_rect(view), BACK_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, confirm_back_rect(view), Lang.t(BACK_LABEL), _pressed == Target.CLOSE, false)
 
 
 func _draw_perks(view: Vector2) -> void:
 	var name := Generals.full_name(perk_kind) if perk_kind >= 0 else ""
-	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), PERK_TITLE % name, Palette.THATCH[2])
+	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), Lang.t(PERK_TITLE) % name, Palette.THATCH[2])
 	var perks := Generals.perks_for(age)
 	for i in perks.size():
 		var p := perks[i]
-		Hud.paint_button(self, perk_rect(view, i), "%s: %s" % [Generals.PERK_NAMES[p], Generals.PERK_DESC[p]],
+		Hud.paint_button(self, perk_rect(view, i), "%s: %s" % [Lang.t(Generals.PERK_NAMES[p]), Lang.t(Generals.PERK_DESC[p])],
 				_pressed == Target.PERK + p, false)
-	Hud.paint_button(self, back_rect(view, perks.size()), BACK_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, back_rect(view, perks.size()), Lang.t(BACK_LABEL), _pressed == Target.CLOSE, false)

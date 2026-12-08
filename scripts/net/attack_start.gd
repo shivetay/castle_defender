@@ -138,46 +138,46 @@ static func terrain_map(map_seed: int) -> TerrainMap:
 static func error_message(code: String) -> String:
 	match code:
 		"target_busy":
-			return "Ten zamek ktoś teraz atakuje. Wybierz inny cel"
+			return Lang.t("Ten zamek ktoś teraz atakuje. Wybierz inny cel")
 		"target_shielded":
-			return "Zamek jest pod tarczą. Wybierz inny cel"
+			return Lang.t("Zamek jest pod tarczą. Wybierz inny cel")
 		"target_recent":
-			return "Ten zamek zaatakujesz znowu dopiero po dobie"
+			return Lang.t("Ten zamek zaatakujesz znowu dopiero po dobie")
 		"target_out_of_range", "target_not_found", "defense_invalid":
-			return "Ten cel jest już niedostępny. Szukaj jeszcze raz"
+			return Lang.t("Ten cel jest już niedostępny. Szukaj jeszcze raz")
 		"rate_limited":
-			return "Za dużo ataków naraz. Poczekaj chwilę"
+			return Lang.t("Za dużo ataków naraz. Poczekaj chwilę")
 		"army_not_owned", "attacker_no_castle", "attacker_not_found":
-			return "Serwer nie zna jeszcze Twojej armii. Spróbuj za chwilę"
+			return Lang.t("Serwer nie zna jeszcze Twojej armii. Spróbuj za chwilę")
 		"army_over_limit":
-			return "Armia ponad limit miejsc. Ulepsz Dwór albo Koszary"
+			return Lang.t("Armia ponad limit miejsc. Ulepsz Dwór albo Kwatery")
 		"castle_invalid":
-			return "Serwer nie przyjął stanu zamku. Spróbuj za chwilę"
+			return Lang.t("Serwer nie przyjął stanu zamku. Spróbuj za chwilę")
 		"army_over_upkeep":
-			return "Armia zje więcej, niż daje żywność. Postaw Rybaka"
+			return Lang.t("Armia zje więcej, niż daje żywność. Postaw Rybaka")
 		"bad_army":
-			return "Serwer nie przyjął tej armii. Sprawdź oddziały"
+			return Lang.t("Serwer nie przyjął tej armii. Sprawdź oddziały")
 		"attack_expired":
-			return "Plan trwał za długo: wybierz cel jeszcze raz"
+			return Lang.t("Plan trwał za długo: wybierz cel jeszcze raz")
 		"not_launched":
-			return "Serwer nie zatwierdził planu. Spróbuj jeszcze raz"
+			return Lang.t("Serwer nie zatwierdził planu. Spróbuj jeszcze raz")
 		"unsupported_version":
-			return "Ta wersja nie może atakować. Zaktualizuj grę"
+			return Lang.t("Ta wersja nie może atakować. Zaktualizuj grę")
 		"side_hidden", "bad_side":
-			return "Zwiad nie odsłonił tej strony. Zmień start"
+			return Lang.t("Zwiad nie odsłonił tej strony. Zmień obóz")
 		BOT_LOCKED:
-			return "Najpierw zdobądź poprzedni zamek z siecią"
+			return Lang.t("Najpierw zdobądź poprzedni zamek z siecią")
 		REVENGE_NOT_FOUND:
-			return "Tego ataku nie da się już pomścić"
+			return Lang.t("Tego ataku nie da się już pomścić")
 		REVENGE_TAKEN:
-			return "Ten atak już pomściłeś"
+			return Lang.t("Ten atak już pomściłeś")
 		REVENGE_COOLDOWN:
-			return "Odwet tylko raz na dobę"
+			return Lang.t("Odwet tylko raz na dobę")
 		SEASON_CLOSING:
-			return "Sezon się kończy. Ataki na graczy w nowym sezonie"
+			return Lang.t("Sezon się kończy. Ataki na graczy w nowym sezonie")
 		SEASON_RESET_PENDING:
-			return "Nowy sezon się zaczyna. Spróbuj za minutę"
+			return Lang.t("Nowy sezon się zaczyna. Spróbuj za minutę")
 		SupabaseClient.NETWORK_ERROR:
-			return "Brak połączenia z serwerem. Spróbuj później"
+			return Lang.t("Brak połączenia z serwerem. Spróbuj później")
 	# SupabaseClient.SERVER_ERROR (5xx, #561), REJECTED_ERROR i nieznane kody
-	return "Serwer nie przyjął ataku. Spróbuj później"
+	return Lang.t("Serwer nie przyjął ataku. Spróbuj później")

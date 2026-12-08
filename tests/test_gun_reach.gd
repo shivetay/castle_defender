@@ -69,12 +69,12 @@ func test_no_ring_without_gun() -> bool:
 			"bez O11 pusto")
 	assert_eq(DefensePanel.gun_reach(_castle(16, true), null), [] as Array[Vector2i], "bez badań pusto")
 	assert_eq(DefensePanel.gun_reach(_castle(16, false), o11), [] as Array[Vector2i], "bez Prochowni pusto")
-	assert_eq(DefensePanel.gun_reach(_castle(15, true), o11), [] as Array[Vector2i], "Baszta okrągła III.5 pusto")
+	assert_eq(DefensePanel.gun_reach(_castle(15, true), o11), [] as Array[Vector2i], "Basteja III.5 pusto")
 	return true
 
 
 func test_artillery_tower_shared_with_battle() -> bool:
-	assert_true(Battle.artillery_tower(K.ROUND_TOWER, 16), "Baszta okrągła od poziomu 16")
+	assert_true(Battle.artillery_tower(K.ROUND_TOWER, 16), "Basteja od poziomu 16")
 	assert_true(not Battle.artillery_tower(K.ROUND_TOWER, 15), "poziom 15 to jeszcze nie artyleryjska")
 	assert_true(not Battle.artillery_tower(K.TOWER, 16), "zwykła wieża bez działa")
 	return true

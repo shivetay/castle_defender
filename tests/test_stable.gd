@@ -22,12 +22,12 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 
 
 func test_stable_is_available_in_age_one_without_research() -> bool:
-	assert_eq(BuildConfig.required_tech(K.STABLE), "", "Stajnia bez technologii")
+	assert_eq(BuildConfig.required_tech(K.STABLE), "", "Masztalnia bez technologii")
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	var q := BuildQueue.new()
 	var e := Economy.new(T0)
 	assert_eq(q.order_build(grid, e, _free_cell(grid, K.STABLE), K.STABLE, T0, Research.new()), BuildQueue.Result.OK,
-			"Stajnia staje od początku gry")
+			"Masztalnia staje od początku gry")
 	var slot := BuildingTypes.BUILD_BAR.find(K.STABLE)
 	assert_eq(BuildingTypes.BUILD_BAR[slot - 1], K.SADDLER, "na pasku obok Rymarza (łańcuch konnicy)")
 	return true
@@ -36,7 +36,7 @@ func test_stable_is_available_in_age_one_without_research() -> bool:
 func test_stable_breeds_horses_from_food() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	var id := grid.place_kind(_free_cell(grid, K.STABLE), K.STABLE)
-	assert_true(id > 0, "Stajnia stoi")
+	assert_true(id > 0, "Masztalnia stoi")
 	var goods := Goods.new(T0)
 	var e := Economy.new(T0)
 	var food := e.amounts[R.FOOD]

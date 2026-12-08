@@ -69,7 +69,7 @@ const UNCOUNTED_KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.K
 		BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.PLATFORM, BuildingTypes.Kind.STAKES]
 ## Opisy budynków, których działania nie da się wyczytać z danych produkcji i rekrutacji.
 const DESCRIPTIONS := {
-	BuildingTypes.Kind.RAMPART: "Umocnienie z ziemi, łączy się z palisadą",
+	BuildingTypes.Kind.RAMPART: "Umocnienie z ziemi, łączy się z ostrokołem",
 	BuildingTypes.Kind.PALISADE: "Umocnienie z bali, łączy się z wałem",
 	BuildingTypes.Kind.GATE: "Przejście w linii umocnień",
 	BuildingTypes.Kind.TOWER: "Strzela do atakujących (strzały ze zbrojowni)",
@@ -90,7 +90,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.WATER_MOAT: "Taran nie przejedzie, piechota 4× wolniej",
 	BuildingTypes.Kind.STAKES: "Rani konnicę wroga i spowalnia ją 2×; do II.5",
 	BuildingTypes.Kind.PLATFORM: "Na wale: 2 łuczników z premią zasięgu",
-	BuildingTypes.Kind.MOUND: "Wieża przy nim strzela dalej, strzelcy +1",
+	BuildingTypes.Kind.MOUND: "Stołp przy nim strzela dalej, strzelcy +1",
 	BuildingTypes.Kind.WELL: "Woda do gaszenia pożarów (zadanie obrony)",
 	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne (wykrywanie zwiadu wkrótce)",
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3)",
@@ -270,7 +270,7 @@ static func age_tab_rects(left: float, player_age: int = Ages.COUNT - 1) -> Arra
 
 ## Napis podzakładki: numer epoki rzymski („I”, „II”, „III”).
 static func age_tab_label(age: int) -> String:
-	return Ages.age_name(age).trim_prefix("Epoka ")
+	return Ages.age_name(age).get_slice(" ", 1)
 
 
 static func tile_rects(left: float, right: float, count: int) -> Array[Rect2]:
@@ -381,7 +381,7 @@ static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 		var rates: Array = prod[1]
 		parts.append("+%d %s/h" % [int(rates[clampi(lv, 1, rates.size()) - 1]), EconomyConfig.SHORT_NAMES[int(prod[0])]])
 	if kind == BuildingTypes.Kind.WAREHOUSE:
-		parts.append("+%d pojemności" % EconomyConfig.WAREHOUSE_CAPACITY[
+		parts.append(Lang.t("+%d pojemności") % EconomyConfig.WAREHOUSE_CAPACITY[
 				clampi(lv, 1, EconomyConfig.WAREHOUSE_CAPACITY.size()) - 1])
 	var producer: String = GoodsConfig.PRODUCER_KINDS.get(kind, "")
 	if not producer.is_empty():
@@ -389,32 +389,32 @@ static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 		for row: Array in GoodsConfig.RECIPES:
 			if row[0] == producer:
 				for good: int in row[5] as Dictionary:
-					var name := GoodsConfig.NAMES[good]
+					var name := Lang.t(GoodsConfig.NAMES[good])
 					# ten sam towar z innego przepisu (np. strzały z żelaznym grotem, #465) już jest na liście
 					if goods.has(name):
 						continue
 					if int(row[1]) > 1:
-						name += " (poz. %s)" % Ages.short_level(int(row[1]))
+						name += " " + Lang.t("(poz. %s)") % Ages.short_level(int(row[1]))
 					if not goods.has(name):
 						goods.append(name)
-		parts.append("Robi: " + ", ".join(goods))
+		parts.append(Lang.t("Robi:") + " " + ", ".join(goods))
 		var fed: PackedStringArray = []
 		for u in TechLinks.units_fed_by(kind):
 			if UnitTypes.age(u) <= current_age:
-				fed.append(UnitTypes.SHORT_NAMES[u])
+				fed.append(Lang.short(UnitTypes.SHORT_NAMES[u]))
 		if not fed.is_empty():
-			parts.append("Do: " + ", ".join(fed))
+			parts.append(Lang.t("Do:") + " " + ", ".join(fed))
 		var usage := input_usage(kind, lv)
 		if not usage.is_empty():
-			parts.append("Zużywa: " + usage)
+			parts.append(Lang.t("Zużywa:") + " " + usage)
 	var units := RecruitPanel.units_for(kind)
 	if not units.is_empty():
 		var names: PackedStringArray = []
 		for u in units:
-			names.append(UnitTypes.SHORT_NAMES[u])
-		parts.append("Szkoli: " + ", ".join(names))
+			names.append(Lang.short(UnitTypes.SHORT_NAMES[u]))
+		parts.append(Lang.t("Szkoli:") + " " + ", ".join(names))
 	if DESCRIPTIONS.has(kind):
-		parts.append(DESCRIPTIONS[kind] as String)
+		parts.append(Lang.t(DESCRIPTIONS[kind] as String))
 	return ". ".join(parts)
 
 
@@ -446,15 +446,15 @@ static func input_usage(kind: int, level: int = 0) -> String:
 			parts.append("%d %s/h" % [res_use[res], EconomyConfig.SHORT_NAMES[res]])
 	for good in goods_use.size():
 		if goods_use[good] > 0:
-			parts.append("%d %s/h" % [goods_use[good], GoodsConfig.NAMES[good].to_lower()])
+			parts.append("%d %s/h" % [goods_use[good], Lang.t(GoodsConfig.NAMES[good]).to_lower()])
 	return ", ".join(parts)
 
 
 ## Stan budynku w panelu: „dostępny” albo co go blokuje.
 static func state_text(kind: int, r: Research) -> String:
 	if BuildConfig.is_unlocked(kind, r):
-		return "dostępny"
-	return "zbadaj %s" % BuildConfig.required_tech(kind)
+		return Lang.t("dostępny")
+	return Lang.t("zbadaj %s") % BuildConfig.required_tech(kind)
 
 
 ## Napis kafelka: krótka nazwa budynku na poziomie startowym `level` (np. „Mur” od epoki III, #664).
@@ -490,7 +490,7 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 	out.append([ResearchPanel.fit_text(title, width - PixelFont.text_width(state) - 6), Palette.INK, state])
 	var cost := BuildConfig.new_cost(kind, lv)
 	var missing := Hud.missing_tokens(cost, e.amounts) if e != null else PackedStringArray()
-	var cost_line := "Koszt: %s, %s" % [Hud.cost_text(cost), Hud.time_text(
+	var cost_line := Lang.t("Koszt: %s, %s") % [Hud.cost_text(cost), Hud.time_text(
 			BuildQueue.time_ms(BuildConfig.new_time_ms(kind, lv), kind, perk, ruler))]
 	for l in PixelFont.wrap(cost_line, width, 2):
 		# brakujące surowce na czerwono (4. pole: fragmenty do wyróżnienia)
@@ -498,13 +498,13 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 	var tech := BuildConfig.required_tech(kind)
 	if not tech.is_empty():
 		var done := r != null and r.is_done(tech)
-		out.append([ResearchPanel.fit_text("Wymaga: %s %s" % [tech, TechTree.tech_name(tech)], width),
+		out.append([ResearchPanel.fit_text(Lang.t("Wymaga: %s %s") % [tech, TechTree.tech_name(tech)], width),
 				Palette.VALID if done else Palette.ACCENT, ""])
 	var room := DETAIL_LINES - out.size()
 	if room > 0:
 		var text := describe(kind, current_age, lv)
 		if built >= 0:
-			text = "Zbudowane: %d" % built + (". " + text if not text.is_empty() else "")
+			text = Lang.t("Zbudowane: %d") % built + (". " + text if not text.is_empty() else "")
 		for l in PixelFont.wrap(text, width, room):
 			out.append([l, Palette.THATCH[2], ""])
 	return out
@@ -512,7 +512,7 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 
 ## Napis kafelka trofeum Sezonu `season`.
 static func trophy_label(season: int) -> String:
-	return "Sezon %d" % season
+	return Lang.t("Sezon %d") % season
 
 
 ## Linie szczegółów trofeum `t` (sezon, liga, miejsce) jak detail_lines: tytuł na wstędze ze stanem (w kolekcji albo
@@ -521,16 +521,16 @@ static func trophy_label(season: int) -> String:
 static func trophy_lines(t: Vector3i, placed: bool, width: int) -> Array:
 	var out: Array = []
 	if t.x <= 0:
-		out.append([TROPHY_EMPTY_TITLE, Palette.INK, ""])
-		for l in PixelFont.wrap(TROPHY_EMPTY_TEXT, width, DETAIL_LINES - 1):
+		out.append([Lang.t(TROPHY_EMPTY_TITLE), Palette.INK, ""])
+		for l in PixelFont.wrap(Lang.t(TROPHY_EMPTY_TEXT), width, DETAIL_LINES - 1):
 			out.append([l, Palette.THATCH[2], ""])
 		return out
-	out.append([TrophyNet.title(t.x, t.z), Palette.INK, TROPHY_PLACED if placed else TROPHY_OWNED])
+	out.append([TrophyNet.title(t.x, t.z), Palette.INK, Lang.t(TROPHY_PLACED) if placed else Lang.t(TROPHY_OWNED)])
 	if t.z > 0:
 		out.append(["%s w top 4, liga: %s" % [TrophyNet.place_name(t.z), TrophyNet.league_name(t.y)], Palette.INK, ""])
 	else:
 		out.append(["Liga: %s" % TrophyNet.league_name(t.y), Palette.INK, ""])
-	for l in PixelFont.wrap(TROPHY_TEXT, width, DETAIL_LINES - 2):
+	for l in PixelFont.wrap(Lang.t(TROPHY_TEXT), width, DETAIL_LINES - 2):
 		out.append([l, Palette.THATCH[2], ""])
 	return out
 
@@ -612,7 +612,7 @@ func _draw() -> void:
 	PixelUi.panel(self, grid_box(content_left, content_right), theme)
 	var tabs := tab_rects(content_left, content_right)
 	for i in tabs.size():
-		var name := BuildingTypes.CATEGORY_NAMES[i] if i < TROPHY_TAB else ""
+		var name := Lang.t(BuildingTypes.CATEGORY_NAMES[i]) if i < TROPHY_TAB else ""
 		PixelUi.tab(self, tabs[i], name, theme, i == category, _pressed == Target.TAB + i)
 	var icon := tabs[TROPHY_TAB]
 	draw_texture(trophy_texture(TROPHY_ICON_LEAGUE), (icon.position + (icon.size - Vector2(8, 8)) / 2.0).floor())
@@ -626,7 +626,7 @@ func _draw() -> void:
 	var kinds := shown_kinds(category, age_tab, age)
 	var left := grid_left(content_left, category, age)
 	if kinds.is_empty():
-		PixelFont.draw_text(self, Vector2(left, GRID_Y + 3), EMPTY_AGE_LABEL, Palette.THATCH[2])
+		PixelFont.draw_text(self, Vector2(left, GRID_Y + 3), Lang.t(EMPTY_AGE_LABEL), Palette.THATCH[2])
 	var tiles := tile_rects(left, content_right, kinds.size())
 	for i in kinds.size():
 		var locked := not BuildConfig.is_unlocked(kinds[i], research)
@@ -666,8 +666,8 @@ func _draw() -> void:
 		PixelUi.framed_button(self, age_rects[i], age_tab_label(ages[i]), theme,
 				ages[i] == build_age or _pressed == Target.BUILD_AGE + i, false)
 	var can_place := BuildConfig.is_unlocked(selected, research)
-	Hud.paint_button(self, place_rect(view, content_right), PLACE_LABEL, _pressed == Target.PLACE, not can_place)
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, place_rect(view, content_right), Lang.t(PLACE_LABEL), _pressed == Target.PLACE, not can_place)
+	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 	var hint := target_rect(hint_target, view, content_left, content_right, category, age_tab, age, ages.size())
 	if hint.has_area():
 		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
@@ -697,5 +697,5 @@ func _draw_trophies(view: Vector2, theme: int) -> void:
 			continue
 		PixelFont.draw_text(self, Vector2(content_left + TEXT_IN, y), l[0] as String, l[1] as Color)
 		y += LINE_STEP
-	Hud.paint_button(self, place_rect(view, content_right), PLACE_LABEL, _pressed == Target.PLACE, not can_place_trophy())
-	Hud.paint_button(self, close_rect(view, content_right), CLOSE_LABEL, _pressed == Target.CLOSE, false)
+	Hud.paint_button(self, place_rect(view, content_right), Lang.t(PLACE_LABEL), _pressed == Target.PLACE, not can_place_trophy())
+	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)

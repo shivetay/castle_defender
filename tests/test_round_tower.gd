@@ -103,7 +103,7 @@ func _duel(kind: int, attackers: Array) -> Array:
 
 
 func test_building() -> bool:
-	assert_eq(BuildingTypes.NAMES[K.ROUND_TOWER], "Baszta okrągła", "nazwa")
+	assert_eq(BuildingTypes.NAMES[K.ROUND_TOWER], "Basteja", "nazwa")
 	assert_eq(K.ROUND_TOWER, K.PLATFORM + 1, "na końcu rodzajów (stare zapisy bez zmian)")
 	assert_eq(BuildingTypes.size_of(K.ROUND_TOWER), Vector2i(2, 2), "2×2 jak Baszta czworoboczna")
 	assert_eq(BuildingTypes.category(K.ROUND_TOWER), BuildingTypes.Category.DEFENSE, "w Umocnieniach")
@@ -172,7 +172,7 @@ func test_round_tower_hits_wall_foot_first() -> bool:
 	var s: Battle.Structure = d[1]
 	var open: Battle.Fighter = d[2]
 	var foot: Battle.Fighter = d[3]
-	assert_true(s != null, "baszta okrągła w bitwie")
+	assert_true(s != null, "basteja w bitwie")
 	assert_eq(s.max_hp, BattleConfig.building_hp(K.ROUND_TOWER, 11), "wytrzymałość z BattleConfig")
 	assert_true(open != foot, "dwóch różnych atakujących")
 	var open_hp := open.hp
@@ -224,7 +224,7 @@ func test_deterministic() -> bool:
 	assert_eq(sums[0], sums[1], "ten sam seed, ta sama suma kontrolna")
 	var sq := _battle(_tower_with_wall(K.TOWER)[0], army, [[U.ARCHER, 3]], 91)
 	sq.run(BattleConfig.TICK_HZ * 60)
-	assert_true(sq.checksum() != sums[0], "baszta okrągła i czworoboczna dają inny przebieg")
+	assert_true(sq.checksum() != sums[0], "basteja i czworoboczna dają inny przebieg")
 	return true
 
 

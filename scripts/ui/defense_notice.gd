@@ -52,7 +52,7 @@ static func text(fresh: Array[DefenseLog.Report]) -> String:
 		if r.result.won:
 			lost += 1
 	var held := fresh.size() - lost
-	return "Zaatakowano Cię %d× od ostatniej wizyty (%d %s, %d %s)" % [fresh.size(),
+	return Lang.t("Zaatakowano Cię %d× od ostatniej wizyty (%d %s, %d %s)") % [fresh.size(),
 			held, _plural(held, "odparty", "odparte", "odpartych"), lost, _plural(lost, "zdobyty", "zdobyte", "zdobytych")]
 
 
@@ -117,9 +117,9 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 	var count := lines.size()
 	var p := panel_rect(view, count)
-	PixelUi.popup(self, view, p, TITLE, PixelIcons.BATTLE_SHIELD)
+	PixelUi.popup(self, view, p, Lang.t(TITLE), PixelIcons.BATTLE_SHIELD)
 	for i in mini(count, MAX_LINES):
 		PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + TEXT_Y + i * PixelFont.LINE, p.size.x,
 				PixelFont.LINE), lines[i], Palette.INK)
-	Hud.paint_button(self, history_rect(view, count), HISTORY_LABEL, _pressed == HISTORY, false)
+	Hud.paint_button(self, history_rect(view, count), Lang.t(HISTORY_LABEL), _pressed == HISTORY, false)
 	Hud.paint_button(self, ok_rect(view, count), OK_LABEL, _pressed == OK, false)

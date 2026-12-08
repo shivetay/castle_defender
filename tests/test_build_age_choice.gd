@@ -62,7 +62,7 @@ func test_build_ages_from_first_age_to_manor() -> bool:
 	assert_eq(BuildConfig.build_ages(K.TOWER, 16, null), [0, 1, 2, 3] as Array[int], "Wieża w epoce IV")
 	assert_eq(BuildConfig.build_ages(K.MILL, 11, null), [1, 2] as Array[int], "Młyn od epoki II")
 	assert_eq(BuildConfig.build_ages(K.MILL, 5, null), [] as Array[int], "Młyn przed epoką II: brak")
-	assert_eq(BuildConfig.build_ages(K.CHARCOAL_BURNER, 11, null), [2] as Array[int], "Węglarz tylko epoka III")
+	assert_eq(BuildConfig.build_ages(K.CHARCOAL_BURNER, 11, null), [2] as Array[int], "Mielerz tylko epoka III")
 	var u1 := _research(["U1"] as Array[String])
 	assert_eq(BuildConfig.build_ages(K.CHAPEL, 11, u1), [0] as Array[int], "Kapliczka bez U3 tylko epoka I")
 	var u3 := _research(["U1", "U3"] as Array[String])
@@ -128,7 +128,7 @@ func test_default_age_keeps_first_level() -> bool:
 	assert_eq(q.orders[0].level, 1, "bez wyboru epoki: poziom startowy rodzaju")
 	assert_eq(q.order_build(grid, e, _free_cell(grid, K.LUMBER_HUT), K.LUMBER_HUT, T0, null, 1, false, 0),
 			BuildQueue.Result.OK, "wcześniejsza epoka nie jest zablokowana")
-	assert_eq(q.orders[1].level, 1, "Chata drwala poziom 1 w epoce III")
+	assert_eq(q.orders[1].level, 1, "Chata rębacza poziom 1 w epoce III")
 	return true
 
 
@@ -233,9 +233,9 @@ func test_build_panel_follows_chosen_age() -> bool:
 	assert_true((lines[0][0] as String).begins_with("Mur kurtynowy"), "nazwa epoki III: %s" % lines[0][0])
 	assert_true((lines[1][0] as String).contains(Hud.cost_text([2530, 0, 630, 0] as Array[int])), "koszt sumy: %s" % lines[1][0])
 	var old := BuildPanel.detail_lines(K.PALISADE, null, e, 296, RulerPerks.Perk.NONE, 2, 1)
-	assert_true((old[0][0] as String).begins_with("Palisada"), "epoka I: Palisada")
+	assert_true((old[0][0] as String).begins_with("Ostrokół"), "epoka I: Ostrokół")
 	assert_eq(BuildPanel.tile_label(K.PALISADE, 11), "Mur", "kafelek: krótka nazwa epoki")
-	assert_eq(BuildPanel.tile_label(K.PALISADE, 1), "Palisada", "kafelek epoki I")
+	assert_eq(BuildPanel.tile_label(K.PALISADE, 1), "Ostrokół", "kafelek epoki I")
 	return true
 
 
@@ -243,7 +243,7 @@ func test_build_panel_follows_chosen_age() -> bool:
 func test_build_panel_production_follows_chosen_age() -> bool:
 	var lv := Ages.total_level(2, 1)
 	var rate := int((EconomyConfig.BUILDING_PRODUCTION[K.LUMBER_HUT][1] as Array)[lv - 1])
-	assert_true(BuildPanel.describe(K.LUMBER_HUT, 2, lv).contains("+%d Dr/h" % rate), "Chata drwala z epoki III")
+	assert_true(BuildPanel.describe(K.LUMBER_HUT, 2, lv).contains("+%d Dr/h" % rate), "Chata rębacza z epoki III")
 	assert_true(BuildPanel.describe(K.LUMBER_HUT, 0, 1).contains("+60 Dr/h"), "epoka I: poziom 1")
 	assert_true(BuildPanel.describe(K.LUMBER_HUT).contains("+60 Dr/h"), "bez poziomu: start rodzaju")
 	var cap := EconomyConfig.WAREHOUSE_CAPACITY[lv - 1]
@@ -282,7 +282,7 @@ func test_build_panel_selects_castle_age_by_default() -> bool:
 	panel.select(K.PALISADE)
 	assert_eq(panel.build_age, 2, "domyślnie epoka zamku")
 	panel.select(K.CHARCOAL_BURNER)
-	assert_eq(panel.build_age, 2, "Węglarz: epoka III")
+	assert_eq(panel.build_age, 2, "Mielerz: epoka III")
 	panel.free()
 	return true
 
@@ -357,7 +357,7 @@ func test_server_counts_new_building_range() -> bool:
 	# Rusznikarnia (#620) stoi od 16 w nowszej migracji (`*_gunsmith.sql`)
 	var gunsmith := FileAccess.get_file_as_string("res://supabase/migrations/20261203190000_gunsmith.sql")
 	assert_true(gunsmith.contains("when b.kind = %d then %d else 1 end" % [K.GUNSMITH, BuildConfig.start_level(K.GUNSMITH)]),
-			"Rusznikarnia od 16 na serwerze")
+			"Puszkarz od 16 na serwerze")
 	# Prochownia (#616) stoi od 16 razem z Rusznikarnią w `*_powder_house.sql`
 	var powder := FileAccess.get_file_as_string("res://supabase/migrations/20261204190000_powder_house.sql")
 	assert_true(powder.contains("when b.kind in (%d, %d) then %d else 1 end" % [K.GUNSMITH, K.POWDER_HOUSE,

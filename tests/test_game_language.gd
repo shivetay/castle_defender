@@ -51,8 +51,10 @@ func test_apply_sets_locale() -> bool:
 	var before := TranslationServer.get_locale()
 	GameLanguage.apply(GameLanguage.EN)
 	assert_eq(TranslationServer.get_locale(), "en", "locale angielski")
+	assert_eq(Lang.locale, "en", "napisy po angielsku")
 	GameLanguage.apply(GameLanguage.PL)
 	assert_eq(TranslationServer.get_locale(), "pl", "locale polski")
+	assert_eq(Lang.locale, "pl", "napisy po polsku")
 	TranslationServer.set_locale(before)
 	return true
 
@@ -66,6 +68,6 @@ func test_settings_button_reports_choice() -> bool:
 	m.activate(SettingsPanel.Target.LANGUAGE)
 	m.activate(SettingsPanel.Target.LANGUAGE)
 	assert_eq(got, [GameLanguage.PL, GameLanguage.EN] as Array[int], "sygnał przy każdym przełączeniu")
-	assert_eq(m.hint, SettingsPanel.ENGLISH_LATER, "angielski: podpowiedź")
+	assert_eq(m.hint, SettingsPanel.RESTART_HINTS[GameLanguage.EN], "angielski: restart po angielsku")
 	m.free()
 	return true

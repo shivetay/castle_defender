@@ -66,7 +66,7 @@ static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int]) 
 
 
 static func limit_message(limit: int) -> String:
-	return LIMIT_MESSAGES.get(limit, "") as String
+	return Lang.t(str(LIMIT_MESSAGES.get(limit, ""))) as String
 
 
 ## Armia [rodzaj, liczba] oddziałów `ids` w tej samej kolejności (dla bitwy i `start_attack`).

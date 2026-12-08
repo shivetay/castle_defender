@@ -15,27 +15,27 @@ enum Check { BUILT, RESEARCHED, ARMY, UNIT, WALLS, MANOR, SIEGE }
 ## [przed falą (0 = pierwsza), rodzaj sprawdzenia, parametr, ilość, tekst]. Parametr: rodzaj budynku,
 ## kod technologii albo jednostka.
 const GOALS: Array = [
-	[0, Check.BUILT, BuildingTypes.Kind.BARRACKS, 1, "Postaw Koszary (Buduj, Wojsko)"],
+	[0, Check.BUILT, BuildingTypes.Kind.BARRACKS, 1, "Postaw Kwatery (Buduj, Wojsko)"],
 	[0, Check.ARMY, 0, 6, "Wyszkol 6 żołnierzy (Wojsko)"],
 	[1, Check.ARMY, 0, 10, "Wyszkol 10 żołnierzy (Wojsko)"],
 	[2, Check.RESEARCHED, "A39", 1, "Zbadaj A39 Drzewcarstwo (Badania)"],
 	[2, Check.BUILT, BuildingTypes.Kind.POLEARM, 1, "Postaw Drzewcarza (Buduj, Wytwórcy)"],
-	[2, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 4, "Wyszkol 4 Wojowników z toporem"],
+	[2, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 4, "Wyszkol 4 Toporników"],
 	[3, Check.RESEARCHED, "G18", 1, "Zbadaj G18 Łowiectwo (Badania)"],
-	[3, Check.BUILT, BuildingTypes.Kind.HUNTER, 1, "Postaw Chatę myśliwego"],
+	[3, Check.BUILT, BuildingTypes.Kind.HUNTER, 1, "Postaw Chatę łowczego"],
 	[3, Check.RESEARCHED, "A40", 1, "Zbadaj A40 Cięciwy ze ścięgien"],
 	[3, Check.BUILT, BuildingTypes.Kind.BOWSTRING, 1, "Postaw Cięciwiarza"],
 	[3, Check.RESEARCHED, "A41", 1, "Zbadaj A41 Łukmistrzostwo"],
 	[3, Check.BUILT, BuildingTypes.Kind.BOWYER, 1, "Postaw Łukmistrza"],
 	[3, Check.RESEARCHED, "A42", 1, "Zbadaj A42 Strzałmistrzostwo"],
-	[3, Check.BUILT, BuildingTypes.Kind.FLETCHER, 1, "Postaw Strzałmistrza"],
+	[3, Check.BUILT, BuildingTypes.Kind.FLETCHER, 1, "Postaw Grotnika"],
 	[3, Check.RESEARCHED, "A44", 1, "Zbadaj A44 Ćwiczenia strzeleckie"],
-	[3, Check.BUILT, BuildingTypes.Kind.ARCHERY_RANGE, 1, "Postaw Strzelnicę"],
+	[3, Check.BUILT, BuildingTypes.Kind.ARCHERY_RANGE, 1, "Postaw Plac łuczniczy"],
 	[3, Check.UNIT, UnitTypes.Unit.ARCHER, 4, "Wyszkol 4 Łuczników"],
 	[3, Check.BUILT, BuildingTypes.Kind.GATE, 1, "Postaw bramę na drodze do donżonu"],
-	[3, Check.WALLS, 0, 4, "Postaw 4 odcinki palisady przy bramie"],
+	[3, Check.WALLS, 0, 4, "Postaw 4 odcinki ostrokołu przy wrotach"],
 	[4, Check.MANOR, 0, 2, "Ulepsz Dwór do poziomu 2"],
-	[4, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 10, "Wyszkol 10 Wojowników z toporem"],
+	[4, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 10, "Wyszkol 10 Toporników"],
 	[4, Check.UNIT, UnitTypes.Unit.ARCHER, 6, "Wyszkol 6 Łuczników"],
 	[4, Check.UNIT, UnitTypes.Unit.JAVELINEER, 6, "Wyszkol 6 Oszczepników"],
 ]
@@ -46,11 +46,11 @@ const GOALS: Array = [
 static func done_message(reward: Array[int], fallen: int, healed: int = 0) -> String:
 	if reward.is_empty():  # ostatnia fala poza serwerem (#288): bez nagrody
 		if fallen > 0:
-			return "Koniec samouczka, %s. Bez nagrody" % Hud.fallen_text(fallen, healed)
-		return "Samouczek ukończony poza serwerem: bez nagrody"
+			return Lang.t("Koniec samouczka, %s. Bez nagrody") % Hud.fallen_text(fallen, healed)
+		return Lang.t("Samouczek ukończony poza serwerem: bez nagrody")
 	if fallen > 0:
-		return "Koniec samouczka, %s. +%s" % [Hud.fallen_text(fallen, healed), Hud.cost_text(reward)]
-	return "Samouczek ukończony! +%s" % Hud.cost_text(reward)
+		return Lang.t("Koniec samouczka, %s. +%s") % [Hud.fallen_text(fallen, healed), Hud.cost_text(reward)]
+	return Lang.t("Samouczek ukończony! +%s") % Hud.cost_text(reward)
 
 
 ## Indeks bieżącego celu w GOALS albo -1, gdy celem jest Oblężenie (albo samouczek jest skończony).
@@ -72,8 +72,8 @@ static func text(cleared: int, grid: BuildGrid, research: Research, recruitment:
 		return ""
 	var i := current(cleared, grid, research, recruitment)
 	if i < 0:
-		return "Strażnica: Oblężenie, fala %d z %d" % [cleared + 1, PveWaves.COUNT]
-	return GOALS[i][4] as String
+		return Lang.t("Stróża: Oblężenie, fala %d z %d") % [cleared + 1, PveWaves.COUNT]
+	return Lang.t(GOALS[i][4] as String)
 
 
 static func is_met(g: Array, grid: BuildGrid, research: Research, recruitment: Recruitment) -> bool:

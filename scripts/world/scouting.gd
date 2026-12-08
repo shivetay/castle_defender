@@ -17,7 +17,7 @@ enum Result { OK, NO_BUILDING, NO_TECH, NO_SCOUTS, BUSY, NO_RESOURCES, BAD_TARGE
 ## Stan zwiadu na jeden cel (#576): bez zwiadu, misja w drodze, raport z danymi, raport bez danych.
 enum Mark { NONE, BUSY, INTEL, NO_INTEL }
 
-const MESSAGES: Array[String] = ["", "Najpierw zbuduj Chatę tropicieli", "Najpierw zbadaj S1 Tropiciele",
+const MESSAGES: Array[String] = ["", "Najpierw zbuduj Stanicę zwiadu", "Najpierw zbadaj S1 Tropiciele",
 		"Brak zwiadowców: wyszkol Tropiciela", "Zwiadowcy są już w drodze", "Brak surowców na zwiad",
 		"Tego celu nie da się zwiadować"]
 ## Technologia bazowa zwiadu i ta, która go poprawia.
@@ -112,12 +112,12 @@ func mark_for(target_key: String) -> int:
 static func card_text(mark: int, percent: int) -> String:
 	match mark:
 		Mark.BUSY:
-			return "Zwiad w drodze"
+			return Lang.t("Zwiad w drodze")
 		Mark.INTEL:
-			return "Zwiad: %d%% zamku" % percent
+			return Lang.t("Zwiad: %d%% zamku") % percent
 		Mark.NO_INTEL:
-			return "Zwiad: bez danych"
-	return "Bez zwiadu"
+			return Lang.t("Zwiad: bez danych")
+	return Lang.t("Bez zwiadu")
 
 
 
@@ -125,19 +125,19 @@ static func card_text(mark: int, percent: int) -> String:
 ## Krótka linia zwiadu na karcie generała (#673), z tych samych danych co plan_short, np. „Zwiad 35%”.
 static func plan_short(intel: ScoutIntel, rep: Report) -> String:
 	if intel == null or intel.is_empty():
-		return "Zwiad nieudany" if rep != null else "Bez zwiadu"
+		return Lang.t("Zwiad nieudany") if rep != null else Lang.t("Bez zwiadu")
 	if rep != null and rep.has_intel():
-		return "Zwiad %d%%" % rep.percent
-	return "Zwiad: część"
+		return Lang.t("Zwiad %d%%") % rep.percent
+	return Lang.t("Zwiad: część")
 
 
 ## Linia okna wyniku (#576): czy atak szedł ze zwiadem, z tych samych danych co plan_short.
 static func result_note(intel: ScoutIntel, rep: Report) -> String:
 	if intel == null or intel.is_empty():
-		return "Atak bez zwiadu"
+		return Lang.t("Atak bez zwiadu")
 	if rep != null and rep.has_intel():
-		return "Atak ze zwiadem (%d%%)" % rep.percent
-	return "Atak ze zwiadem"
+		return Lang.t("Atak ze zwiadem (%d%%)") % rep.percent
+	return Lang.t("Atak ze zwiadem")
 
 
 ## Gotowa Chata tropicieli (poziom ≥ 1).
@@ -365,12 +365,12 @@ static func _return_units(recruitment: Recruitment, units: Dictionary[int, int],
 static func report_text(rep: Report) -> String:
 	match rep.outcome:
 		ScoutConfig.Outcome.SUCCESS:
-			return "Zwiad: %d%% zamku, wrócili %d/%d" % [rep.percent, rep.returned, rep.sent]
+			return Lang.t("Zwiad: %d%% zamku, wrócili %d/%d") % [rep.percent, rep.returned, rep.sent]
 		ScoutConfig.Outcome.PARTIAL:
-			return "Zwiad częściowy: %d%%, wrócili %d/%d" % [rep.percent, rep.returned, rep.sent]
+			return Lang.t("Zwiad częściowy: %d%%, wrócili %d/%d") % [rep.percent, rep.returned, rep.sent]
 		ScoutConfig.Outcome.ESCAPED:
-			return "Zwiad wykryty: bez danych, wrócili %d/%d" % [rep.returned, rep.sent]
-	return "Zwiad nieudany: zginęli %d/%d" % [rep.sent - rep.returned, rep.sent]
+			return Lang.t("Zwiad wykryty: bez danych, wrócili %d/%d") % [rep.returned, rep.sent]
+	return Lang.t("Zwiad nieudany: zginęli %d/%d") % [rep.sent - rep.returned, rep.sent]
 
 
 # --- Zapis ------------------------------------------------------------------------------------

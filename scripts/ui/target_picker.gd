@@ -45,7 +45,7 @@ const REFRESH_LABEL := "Losuj"
 const STRENGTH_LABEL := "Siła"
 const UNKNOWN_STRENGTH_TEXT := "Siła ?"
 ## Karta Odwetu (#41): przedrostek nazwy zamku.
-const REVENGE_PREFIX := "Odwet: "
+const REVENGE_PREFIX := "Odwet:"
 ## Górna krawędź wstęgi z tytułem (#673), tuż pod górnym paskiem.
 const TITLE_Y := Hud.BAR_H + 1
 const CARD_Y := Hud.BAR_H + 15
@@ -165,7 +165,7 @@ func refresh_enabled() -> bool:
 
 
 static func refresh_label(cost: int) -> String:
-	return "%s %d" % [REFRESH_LABEL, cost]
+	return "%s %d" % [Lang.t(REFRESH_LABEL), cost]
 
 
 func close() -> void:
@@ -176,8 +176,8 @@ func close() -> void:
 
 func status_text() -> String:
 	if search == Search.DONE and not targets.is_empty() and targets[0].is_bot:
-		return NO_PLAYERS_TEXT
-	return SEARCH_TEXTS[search]
+		return Lang.t(NO_PLAYERS_TEXT)
+	return Lang.t(SEARCH_TEXTS[search])
 
 
 func selected_target() -> TargetSearch.Target:
@@ -310,7 +310,7 @@ static func card_lines(t: TargetSearch.Target, w: int, mark: Vector2i = Vector2i
 
 ## Nazwa zamku na karcie; przy Odwecie (#41) z przedrostkiem „Odwet:”.
 static func castle_text(t: TargetSearch.Target) -> String:
-	return t.castle_name if t.revenge_of.is_empty() else REVENGE_PREFIX + t.castle_name
+	return t.castle_name if t.revenge_of.is_empty() else Lang.t(REVENGE_PREFIX) + " " + t.castle_name
 
 
 ## Stan zwiadu na cel `t` (#576): (Scouting.Mark, procent); cel bez wpisu jest bez zwiadu.
@@ -320,7 +320,7 @@ func scout_mark(t: TargetSearch.Target) -> Vector2i:
 
 ## Napis siły na karcie jako przedział, np. „Siła 200-250”, albo „Siła ?”, gdy jej nie znamy.
 static func strength_text(t: TargetSearch.Target) -> String:
-	return UNKNOWN_STRENGTH_TEXT if t.strength < 0 else "%s %s" % [STRENGTH_LABEL, Strength.range_text(t.strength)]
+	return Lang.t(UNKNOWN_STRENGTH_TEXT) if t.strength < 0 else "%s %s" % [Lang.t(STRENGTH_LABEL), Strength.range_text(t.strength)]
 
 
 ## Jedna linia najwyżej `width` px (z „...”, gdy się nie mieści); pusty tekst zostaje pusty.
@@ -400,11 +400,11 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 	var age := PixelUi.theme_age
 	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
-	PixelUi.ribbon(self, title_owner(content_left, content_right), TITLE, age, true)
+	PixelUi.ribbon(self, title_owner(content_left, content_right), Lang.t(TITLE), age, true)
 	var cards := card_rects(content_left, content_right)
 	for i in mini(cards.size(), targets.size()):
 		_draw_card(cards[i], targets[i], i)
-	PixelUi.action_button(self, bots_rect(view, content_left), PixelIcons.ACTION_MAP, BOTS_LABEL, age,
+	PixelUi.action_button(self, bots_rect(view, content_left), PixelIcons.ACTION_MAP, Lang.t(BOTS_LABEL), age,
 			_pressed == Target.BOTS, false)
 	if scout_time_open:
 		var time_rect := scout_time_rect(view, content_left)
@@ -412,7 +412,7 @@ func _draw() -> void:
 		PixelUi.frame(self, time_rect, age, time_active)
 		for at in hourglass_positions(time_rect, scout_duration, time_active):
 			PixelIcons.draw_hourglass(self, at)
-	PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT, SCOUT_LABEL,
+	PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT, Lang.t(SCOUT_LABEL),
 			age, _pressed == Target.SCOUT, not scout_enabled)
 	# Losuj to dwie strzałki z ceną w złocie (prośba właścicielki), nazwa zostaje w REFRESH_LABEL dla komunikatów
 	PixelUi.icon_cost_button(self, refresh_rect(view, content_left),
@@ -428,9 +428,9 @@ func _draw() -> void:
 		PixelFont.draw_text(self, Vector2(content_left, SCOUT_Y + i * (PixelFont.LINE + 1)), fit(scout_lines[i], w),
 				Palette.THATCH[2] if i == 0 else Palette.THATCH[1])
 	# Planuj i Wróć na końcu: dymek wciśniętego przycisku idzie w lewo nad sąsiada
-	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, PLAN_LABEL, age,
+	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, Lang.t(PLAN_LABEL), age,
 			_pressed == Target.PLAN, not plan_enabled(), true)
-	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, CLOSE_LABEL, age,
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), age,
 			_pressed == Target.CLOSE, false)
 
 

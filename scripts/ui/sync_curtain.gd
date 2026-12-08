@@ -25,7 +25,7 @@ const LINES: Array[String] = [
 	"Rozkręcamy życie na zamku",
 	"Kowal rozpala palenisko",
 	"Strażnicy obejmują warty",
-	"Chłopi wracają z pól",
+	"Kmiecie wracają z pól",
 	"Kronikarz spisuje dzieje grodu",
 	"Liczymy worki w spichlerzu",
 	"Łucznicy napinają cięciwy",

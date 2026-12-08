@@ -42,14 +42,14 @@ func _ring(grid: BuildGrid, o: Vector2i, side: int, skip: Array[Vector2i] = []) 
 
 
 func test_seal_house_is_buildable_defense() -> bool:
-	assert_eq(BuildingTypes.NAMES[K.SEAL_HOUSE], "Komenda umocnień", "nazwa")
-	assert_eq(BuildingTypes.SHORT_NAMES[K.SEAL_HOUSE], "Komenda", "krótka")
+	assert_eq(BuildingTypes.NAMES[K.SEAL_HOUSE], "Kasztelania", "nazwa")
+	assert_eq(BuildingTypes.SHORT_NAMES[K.SEAL_HOUSE], "Kasztelania", "krótka")
 	assert_eq(BuildingTypes.size_of(K.SEAL_HOUSE), Vector2i(2, 2), "2×2")
 	assert_eq(BuildingTypes.category(K.SEAL_HOUSE), BuildingTypes.Category.DEFENSE, "Umocnienia")
 	assert_true(BuildingTypes.BUILD_BAR.has(K.SEAL_HOUSE), "na pasku budowy")
 	assert_eq(BuildingTypes.Kind.SEAL_HOUSE, 24, "za Strażnicą (stare zapisy bez zmian)")
 	assert_eq(BuildConfig.required_tech(K.SEAL_HOUSE), "O2", "z technologii O2 Zaostrzone pale")
-	assert_true(TechTree.effect("O2").contains("Komenda umocnień"), "efekt O2 mówi o Komendzie")
+	assert_true(TechTree.effect("O2").contains("Kasztelania"), "efekt O2 mówi o Komendzie")
 	assert_true(not BuildConfig.is_unlocked(K.SEAL_HOUSE, Research.new()), "bez O2 zablokowana")
 	assert_true(BuildingArt.make_image(K.SEAL_HOUSE, 1, 0).get_used_rect().has_area(), "rysunek")
 	var e := _rich_economy()

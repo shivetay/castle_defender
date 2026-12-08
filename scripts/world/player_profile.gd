@@ -89,7 +89,7 @@ static func check_name(text: String, min_len: int, max_len: int) -> int:
 static func error_text(label: String, err: int, min_len: int, max_len: int) -> String:
 	if err == NameError.OK:
 		return ""
-	var text := str(NAME_ERRORS[err])
+	var text := str(Lang.t(NAME_ERRORS[err]))
 	if err == NameError.TOO_SHORT:
 		text = text % min_len
 	elif err == NameError.TOO_LONG:

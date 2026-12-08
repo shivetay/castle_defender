@@ -305,7 +305,7 @@ func test_water_moat_blocks_tower() -> bool:
 			b.step()
 			touched = touched or b.tower_wall(tower) != null
 		if moat:
-			assert_true(not b.water_moat.is_empty(), "fosa wodna w bitwie")
+			assert_true(not b.water_moat.is_empty(), "fosa zalewowa w bitwie")
 			assert_true(b._ram_astar.is_point_solid(Vector2i(ring.position.x - 1, ring.position.y + 2)), "fosa nieprzejezdna")
 			assert_eq(tower.cell(), start, "Wieża stoi za fosą")
 			assert_true(not touched, "Wieża nie dotknęła muru")

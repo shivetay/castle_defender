@@ -71,7 +71,7 @@ func test_expected_defence_holds_and_weak_falls() -> bool:
 func test_first_wave_fits_starting_army() -> bool:
 	var defence: Array = PveWaves.EXPECTED_DEFENCE[0]
 	assert_eq(defence.size(), 1, "jeden oddział")
-	assert_eq(int((defence[0] as Array)[0]), U.PEASANT, "same Chłopy, bez badań")
+	assert_eq(int((defence[0] as Array)[0]), U.PEASANT, "same Kmiecie, bez badań")
 	assert_true(int((defence[0] as Array)[1]) <= Recruitment.army_limit(_castle()), "mieści się w limicie wojska na starcie")
 	return true
 
@@ -89,7 +89,7 @@ func test_wave_battle_is_deterministic() -> bool:
 
 
 func test_siege_button_rules_and_speed() -> bool:
-	assert_eq(MAIN.siege_problem(0, 5), "Najpierw wyszkol wojsko: Koszary i Wojsko", "bez wojska fala nie rusza")
+	assert_eq(MAIN.siege_problem(0, 5), "Najpierw wyszkol wojsko: Kwatery i Wojsko", "bez wojska fala nie rusza")
 	assert_eq(MAIN.siege_problem(1, 5), "", "z oddziałem rusza")
 	assert_eq(MAIN.next_speed(1), 2, "1 → 2")
 	assert_eq(MAIN.next_speed(2), 4, "2 → 4")
@@ -130,7 +130,7 @@ func test_fallen_leave_the_army_survivors_keep_horses() -> bool:
 	assert_eq(fallen, 10 - alive[0] - alive[1], "polegli to różnica")
 	assert_true(fallen > 0, "fala 5 kosztuje straty")
 	assert_eq(rec.army_of(U.RIDER), alive[0], "ocalali Jeźdźcy zostają (z końmi)")
-	assert_eq(rec.army_of(U.PEASANT), alive[1], "ocalali Chłopi zostają")
+	assert_eq(rec.army_of(U.PEASANT), alive[1], "ocalali Kmiecie zostają")
 	assert_true(rec.squad(empty) == null, "pusty oddział bez szkolenia znika")
 	# ten sam seed, te same straty
 	var again := Battle.for_castle_squads(grid, PveWaves.squads(4), [[U.RIDER, 4], [U.PEASANT, 6]], _spawn(grid),

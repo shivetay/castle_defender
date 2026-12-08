@@ -127,7 +127,7 @@ func test_damage_rules() -> bool:
 	assert_eq(BattleConfig.FIRE_POT_UNITS, [U.FIRE_MASTER] as Array[int], "garnki ma tylko Ogniomistrz")
 	assert_eq(BattleConfig.FIRE_POT_VS_WOOD_PERCENT, 200, "×2 przeciw drewnu")
 	assert_true(BuildingTypes.is_wooden_at(K.PALISADE, 5) and not BuildingTypes.is_wooden_at(K.GUNSMITH, 16),
-			"palisada z drewna, Rusznikarnia z kamienia")
+			"palisada z drewna, Puszkarz z kamienia")
 	assert_eq(Battle.structure_damage(U.FIRE_MASTER, K.PALISADE, 5), 40, "palisada ×2")
 	assert_eq(Battle.structure_damage(U.FIRE_MASTER, K.GUNSMITH, 16), 20, "kamień bez premii")
 	assert_eq(BattleEffects.missile_for(U.FIRE_MASTER), BattleEffects.missile_for(U.FIRE_RAISER), "leci garnek")
@@ -199,7 +199,7 @@ func test_icon_and_texts() -> bool:
 			assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "kolor z legendy (palety)")
 			pixels += 0 if ch == "." else 1
 	assert_true(pixels >= 8, "ikona ma treść")
-	assert_true(PixelIcons.UNITS[U.FIRE_MASTER] != PixelIcons.UNITS[U.FIRE_RAISER], "inna niż Podpalacza")
+	assert_true(PixelIcons.UNITS[U.FIRE_MASTER] != PixelIcons.UNITS[U.FIRE_RAISER], "inna niż Żagwiarza")
 	assert_true(PixelFont.text_width(UnitTypes.SHORT_NAMES[U.FIRE_MASTER]) <= 60, "krótka nazwa mieści się na kafelku")
 	return true
 
