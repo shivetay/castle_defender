@@ -46,11 +46,11 @@ const GOALS: Array = [
 static func done_message(reward: Array[int], fallen: int, healed: int = 0) -> String:
 	if reward.is_empty():  # ostatnia fala poza serwerem (#288): bez nagrody
 		if fallen > 0:
-			return "Koniec samouczka, %s. Bez nagrody" % Hud.fallen_text(fallen, healed)
-		return "Samouczek ukończony poza serwerem: bez nagrody"
+			return Lang.t("Koniec samouczka, %s. Bez nagrody") % Hud.fallen_text(fallen, healed)
+		return Lang.t("Samouczek ukończony poza serwerem: bez nagrody")
 	if fallen > 0:
-		return "Koniec samouczka, %s. +%s" % [Hud.fallen_text(fallen, healed), Hud.cost_text(reward)]
-	return "Samouczek ukończony! +%s" % Hud.cost_text(reward)
+		return Lang.t("Koniec samouczka, %s. +%s") % [Hud.fallen_text(fallen, healed), Hud.cost_text(reward)]
+	return Lang.t("Samouczek ukończony! +%s") % Hud.cost_text(reward)
 
 
 ## Indeks bieżącego celu w GOALS albo -1, gdy celem jest Oblężenie (albo samouczek jest skończony).
@@ -72,8 +72,8 @@ static func text(cleared: int, grid: BuildGrid, research: Research, recruitment:
 		return ""
 	var i := current(cleared, grid, research, recruitment)
 	if i < 0:
-		return "Stróża: Oblężenie, fala %d z %d" % [cleared + 1, PveWaves.COUNT]
-	return GOALS[i][4] as String
+		return Lang.t("Stróża: Oblężenie, fala %d z %d") % [cleared + 1, PveWaves.COUNT]
+	return Lang.t(GOALS[i][4] as String)
 
 
 static func is_met(g: Array, grid: BuildGrid, research: Research, recruitment: Recruitment) -> bool:

@@ -103,11 +103,11 @@ class State:
 		if not has_draft or draft_season != prev_season:
 			return ""
 		if not draft_resolved:
-			return DRAFT_RUNNING
+			return Lang.t(DRAFT_RUNNING)
 		var won := draft_win(draft_season)
 		if won.is_empty():
-			return DRAFT_NONE_GENERAL if draft_kind == KIND_GENERAL else DRAFT_NONE
-		return DRAFT_WON % RulerNet.variant_name(draft_kind, won)
+			return Lang.t(DRAFT_NONE_GENERAL) if draft_kind == KIND_GENERAL else Lang.t(DRAFT_NONE)
+		return Lang.t(DRAFT_WON) % RulerNet.variant_name(draft_kind, won)
 
 	## Władca do zamku po odmowie `ruler_locked`: wybór z serwera albo Kasztelan.
 	func locked_fix() -> String:
@@ -135,7 +135,7 @@ static func variant_name(kind: String, id: String) -> String:
 ## Perk wariantu do wiersza draftu.
 static func variant_perk(kind: String, id: String) -> String:
 	if kind == KIND_GENERAL:
-		return Generals.MAIN_PERKS[int(id)]
+		return Lang.t(Generals.MAIN_PERKS[int(id)])
 	return Rulers.perk_text(id)
 
 
@@ -148,7 +148,7 @@ static func variant_texture(kind: String, id: String) -> ImageTexture:
 
 ## Tytuł draftu rodzaju `kind` (list, okno kolejności, przycisk w panelu władcy).
 static func draft_title(kind: String) -> String:
-	return DRAFT_GENERALS_TITLE if kind == KIND_GENERAL else DRAFT_TITLE
+	return Lang.t(DRAFT_GENERALS_TITLE) if kind == KIND_GENERAL else Lang.t(DRAFT_TITLE)
 
 
 static func state_request() -> Dictionary:
@@ -260,8 +260,8 @@ static func move_up(order: Array[String], i: int) -> Array[String]:
 ## Tekst błędu dla gracza z kodu odpowiedzi.
 static func error_text(code: String) -> String:
 	if code == SupabaseClient.NETWORK_ERROR:
-		return NO_CONNECTION
-	return str(ERRORS.get(code, ERROR_OTHER))
+		return Lang.t(NO_CONNECTION)
+	return str(Lang.t(str(ERRORS.get(code, Lang.t(ERROR_OTHER)))))
 
 
 ## Czy list to zaproszenie do draftu (tytuł ustala serwer).

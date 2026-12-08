@@ -686,7 +686,7 @@ func _ready() -> void:
 		onboarding.finished.connect(_on_onboarding_finished)
 		onboarding.open()
 		hud.overlay = true
-		hud.message = "Wybierz władcę i nazwij zamek"
+		hud.message = Lang.t("Wybierz władcę i nazwij zamek")
 	if identity != null:
 		_ask_tutorial()
 	if _account_lost_notice:
@@ -752,10 +752,10 @@ func _ready() -> void:
 	_add_title_screen()
 	_add_update_panel()
 	if saved != null:
-		_catch_up("Witaj z powrotem: ")
+		_catch_up(Lang.t("Witaj z powrotem:") + " ")
 	if _restored_from_server:
 		_restored_from_server = false
-		hud.message = "Zamek wrócił z serwera"
+		hud.message = Lang.t("Zamek wrócił z serwera")
 	_save()
 	if OS.is_debug_build() and OS.get_cmdline_user_args().has(BATTLE_PREVIEW_ARG):
 		_start_battle_preview()
@@ -780,7 +780,7 @@ func _start_battle_preview() -> void:
 	view.battle.set_general(Battle.Side.DEFENDER, defense.commander_general(generals))
 	view.battle.set_ammo(goods)  # jak w fali PvE: zbrojownia gracza (#504)
 	add_child(view)
-	hud.message = "Podgląd bitwy"
+	hud.message = Lang.t("Podgląd bitwy")
 
 
 ## Wejście na mapę: pierwsza kratka drogi na krawędzi (BotCastle.edge_road).
@@ -821,7 +821,7 @@ func _ensure_market() -> void:
 	if grid.market_id() != 0:
 		return
 	if grid.place_market():
-		hud.message = "Targ stanął przy Dworze"
+		hud.message = Lang.t("Targ stanął przy Dworze")
 		queue_redraw()
 	else:
 		hud.message = MARKET_NO_ROOM
@@ -832,7 +832,7 @@ func _ensure_notice_board() -> void:
 	if grid.notice_board_id() != 0:
 		return
 	if grid.place_notice_board():
-		hud.message = "Tablica stanęła przy Dworze"
+		hud.message = Lang.t("Tablica stanęła przy Dworze")
 		queue_redraw()
 	else:
 		hud.message = NOTICE_BOARD_NO_ROOM
@@ -862,7 +862,7 @@ func _open_news() -> void:
 	_deselect()
 	hud.overlay = true
 	news_panel.open(_news_list())
-	hud.message = "Wieści z Tablicy"
+	hud.message = Lang.t("Wieści z Tablicy")
 
 
 ## Dotknięcie odznaki ligi w panelu władcy (#640): Tablica na zakładce Sezon.
@@ -870,7 +870,7 @@ func _open_season() -> void:
 	_deselect()
 	hud.overlay = true
 	news_panel.open(_news_list(), NewsPanel.Tab.SEASON)
-	hud.message = "Sezon i ligi"
+	hud.message = Lang.t("Sezon i ligi")
 
 
 ## Zakładka Sezon (#640): ostatni znany stan od razu, świeży z serwera, gdy przyjdzie.
@@ -879,7 +879,7 @@ func _on_season_requested() -> void:
 	var state: SeasonState = net.season if net != null else null
 	var note := ""
 	if state == null:
-		note = SeasonText.LOADING if asked else SeasonText.OFFLINE
+		note = Lang.t(SeasonText.LOADING) if asked else Lang.t(SeasonText.OFFLINE)
 	news_panel.set_season(state, note)
 
 
@@ -890,7 +890,7 @@ func _on_season_loaded(state: SeasonState, ok: bool) -> void:
 		new_season_panel.set_state(state)
 		net.load_rulers()  # władcy odświeżają się razem z sezonem (#871)
 	elif net.season == null:
-		news_panel.set_season(null, SeasonText.FAILED)
+		news_panel.set_season(null, Lang.t(SeasonText.FAILED))
 
 
 # --- Władcy sezonowi (#871, ADR 0112) ----------------------------------------------------------------
@@ -929,7 +929,7 @@ func _ruler_action(state: RulerNet.State) -> String:
 		return ""
 	if state.draft_open(state.server_now(Time.get_ticks_msec())):
 		return RulerNet.draft_title(state.draft_kind)
-	return RulerPanel.CHOOSE_ACTION if state.can_choose() else ""
+	return Lang.t(RulerPanel.CHOOSE_ACTION) if state.can_choose() else ""
 
 
 func _on_ruler_action() -> void:
@@ -1071,7 +1071,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_RESUMED:
 			_in_background = false
 			_cancel_build_notices()
-			_catch_up("Podczas nieobecności: ")
+			_catch_up(Lang.t("Podczas nieobecności:") + " ")
 			_load_defenses()
 			_maybe_check_version()
 			if net != null:
@@ -1289,7 +1289,7 @@ func _on_defenses_loaded(rows: Array[Dictionary], ok: bool) -> void:
 		added = ruins.add(row["ids"] as Array[int], int(row["at_ms"]), grid.age()) or added
 	ruins.prune(now, grid)
 	if added and not ruins.is_empty():
-		hud.message = "Zamek zaatakowany: w odbudowie %d bud." % ruins.ends.size()
+		hud.message = Lang.t("Zamek zaatakowany: w odbudowie %d bud.") % ruins.ends.size()
 	_refresh_ruins(now)
 
 
@@ -1368,13 +1368,13 @@ func _tick() -> void:
 	if not deserted.is_empty():
 		_save()
 	for o in done:
-		hud.message = "Ukończono: %s, poziom %s" % [BuildingTypes.name_of(o.kind, research, o.level), Ages.short_level(o.level)]
+		hud.message = Lang.t("Ukończono: %s, poziom %s") % [BuildingTypes.name_of(o.kind, research, o.level), Ages.short_level(o.level)]
 		if o.kind == BuildingTypes.Kind.MANOR and Ages.is_age_step(o.level):
 			_on_new_age(now)
 	# koniec badania to zmiana trwającego kodu (poziom doktryny był zbadany już wcześniej)
 	var research_done := not researching.is_empty() and research.active != researching and research.is_done(researching)
 	if research_done:
-		hud.message = "Zbadano: %s" % ResearchPanel.title_of(research, researching)
+		hud.message = Lang.t("Zbadano: %s") % ResearchPanel.title_of(research, researching)
 		_save()
 	if research_panel != null:
 		research_panel.now_ms = now
@@ -1382,10 +1382,10 @@ func _tick() -> void:
 		queue_panel.now_ms = now
 	var trained := recruitment.update(now)
 	for unit in trained:
-		hud.message = "Wyszkolono: %s" % UnitTypes.unit_name(unit)
+		hud.message = Lang.t("Wyszkolono: %s") % UnitTypes.unit_name(unit)
 	# głód na końcu, żeby „Ukończono” ani „Wyszkolono” z tej samej klatki go nie przykryły
 	if not deserted.is_empty():
-		hud.message = "Głód: z armii odeszło %d (brak żywności)" % deserted.size()
+		hud.message = Lang.t("Głód: z armii odeszło %d (brak żywności)") % deserted.size()
 	# jedno powiadomienie na klatkę z budową, badaniem, szkoleniem albo głodem (#475)
 	if not done.is_empty() or research_done or not trained.is_empty() or not deserted.is_empty():
 		SoundFx.notify()
@@ -1409,9 +1409,9 @@ func _tick() -> void:
 			SoundFx.notify()
 			seal_check.prune(grid)
 			if seal_check.gaps.is_empty():
-				hud.message = "Obrona szczelna"
+				hud.message = Lang.t("Obrona szczelna")
 			else:
-				hud.message = "Wykryte luki: %d, dotknij luki" % seal_check.gaps.size()
+				hud.message = Lang.t("Wykryte luki: %d, dotknij luki") % seal_check.gaps.size()
 			_save()
 		elif seal_check.revealed:
 			seal_check.prune(grid)
@@ -1420,7 +1420,7 @@ func _tick() -> void:
 	hud.queue_text = ""
 	hud.queue_count = queue.orders.size() + recruitment.orders.size()
 	_refresh_tutorial()
-	hud.research_text = "" if not research.is_busy() else "Bad. %s" % Hud.format_time(research.remaining_ms(now))
+	hud.research_text = "" if not research.is_busy() else Lang.t("Bad. %s") % Hud.format_time(research.remaining_ms(now))
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
 	hud.age = Ages.of_level(grid.manor_level())
 	PixelUi.theme_age = hud.age
@@ -1461,7 +1461,7 @@ func _on_new_age(now_ms: int) -> void:
 	recruit_panel.age = age
 	build_panel.age = age
 	_age_anim_start_ms = now_ms
-	hud.message = "%s! Budynki z poz. 5 wejdą w nową epokę" % Ages.age_name(age)
+	hud.message = Lang.t("%s! Budynki z poz. 5 wejdą w nową epokę") % Ages.age_name(age)
 
 
 ## Dotknięcie mapy. W trybie oglądania zaznacza budynek (albo zamyka kartę), w trybie budowy
@@ -1533,7 +1533,7 @@ func _refresh_preview() -> void:
 func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 	var blocker := p.blocker(grid)
 	if blocker != 0:
-		return "Tu stoi %s" % Lang.t(BuildingTypes.NAMES[grid.kinds[blocker]])
+		return Lang.t("Tu stoi %s") % Lang.t(BuildingTypes.NAMES[grid.kinds[blocker]])
 	if result == BuildQueue.Result.NEEDS_TECH and BuildConfig.is_unlocked(p.kind, research):
 		# technologia poziomu po drodze do epoki budowy (#664), np. U3 dla Kaplicy
 		var level := BuildQueue.new_level(p.kind, p.age)
@@ -1541,7 +1541,7 @@ func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 		for lv in range(BuildConfig.start_level(p.kind), level + 1):
 			for code in BuildQueue.missing_techs(p.kind, lv, research):
 				techs.append(code)
-		return "%s wymaga technologii %s" % [BuildingTypes.name_of(p.kind, research, level), ", ".join(techs)]
+		return Lang.t("%s wymaga technologii %s") % [BuildingTypes.name_of(p.kind, research, level), ", ".join(techs)]
 	if result == BuildQueue.Result.NEEDS_TECH:
 		return _tech_hint(p.kind)
 	if result == BuildQueue.Result.NO_PLACE and _lacks_water(p.anchor, p.kind):
@@ -1580,7 +1580,7 @@ func _on_preview_confirmed() -> void:
 	_preview = null
 	_cursor_ok = true
 	_cursor = grid.segment_rect(queue.placed_id)
-	hud.message = "Budowa: %s, %s" % [BuildingTypes.name_of(p.kind, research, queue.orders.back().level),
+	hud.message = Lang.t("Budowa: %s, %s") % [BuildingTypes.name_of(p.kind, research, queue.orders.back().level),
 			Hud.format_time(queue.orders.back().duration_ms)]
 	_save()
 	queue_redraw()
@@ -1646,7 +1646,7 @@ func _on_build_panel_opened() -> void:
 	hud.overlay = true
 	build_panel.select(hud.selected_kind)
 	build_panel.open()
-	hud.message = "Wybierz budynek"
+	hud.message = Lang.t("Wybierz budynek")
 	queue_redraw()
 
 
@@ -1717,7 +1717,7 @@ func _on_build_panel_closed() -> void:
 static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1, level: int = 0,
 		ruler: String = "") -> String:
 	if kind == BuildingTypes.Kind.TROPHY:
-		return "%s: bez kosztu, staje od razu" % Lang.t(BuildingTypes.NAMES[kind])
+		return Lang.t("%s: bez kosztu, staje od razu") % Lang.t(BuildingTypes.NAMES[kind])
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var n := length if BuildingTypes.has_segments(kind) else 1
 	return "%s: %s, %s" % [BuildingTypes.name_of(kind, null, lv), Hud.cost_text(BuildConfig.new_cost(kind, lv, n)),
@@ -1742,7 +1742,7 @@ func _lacks_water(cell: Vector2i, kind: int) -> bool:
 ## Komunikat o brakującej technologii, np. „Chata myśliwego: zbadaj G18 Łowiectwo”.
 func _tech_hint(kind: int) -> String:
 	var tech := BuildConfig.required_tech(kind)
-	return "%s: zbadaj %s %s" % [Lang.t(BuildingTypes.NAMES[kind]), tech, TechTree.tech_name(tech)]
+	return Lang.t("%s: zbadaj %s %s") % [Lang.t(BuildingTypes.NAMES[kind]), tech, TechTree.tech_name(tech)]
 
 
 func _select(id: int) -> void:
@@ -1846,7 +1846,7 @@ func _on_siege_confirmed() -> void:
 
 ## „Fala 3/5: 5 wrogów idzie na donżon”, po samouczku „Fala 27: 15 wrogów idzie na donżon”.
 static func wave_start_message(wave: int) -> String:
-	return "Fala %s: %d wrogów idzie na donżon" % [PveWaves.label(wave), PveWaves.size(wave)]
+	return Lang.t("Fala %s: %d wrogów idzie na donżon") % [PveWaves.label(wave), PveWaves.size(wave)]
 
 
 ## Dlaczego nie da się zacząć fali, albo pusty tekst. Samouczek uczy rekrutacji: bez wojska fala
@@ -1855,7 +1855,7 @@ static func siege_problem(squads: int, keep_id: int) -> String:
 	if keep_id == 0:
 		return KEEP_NO_ROOM
 	if squads == 0:
-		return "Najpierw wyszkol wojsko: Kwatery i Wojsko"
+		return Lang.t("Najpierw wyszkol wojsko: Kwatery i Wojsko")
 	return ""
 
 
@@ -1920,7 +1920,7 @@ static func next_speed(speed: int) -> int:
 
 
 static func speed_label(speed: int) -> String:
-	return "Tempo x%d" % speed
+	return Lang.t("Tempo x%d") % speed
 
 
 ## Pasek i koniec fali: czas do limitu w prawym górnym rogu, po końcu wynik, nagroda i zapis.
@@ -1930,24 +1930,24 @@ static func wave_end_message(wave: int, won: bool, reward: Array[int], fallen: i
 	var losses := Hud.fallen_text(fallen, healed)
 	if won and reward.is_empty():
 		if fallen > 0:
-			return "Fala %d obroniona, %s. Bez nagrody" % [wave + 1, losses]
-		return "Fala %d obroniona poza serwerem: bez nagrody" % (wave + 1)
+			return Lang.t("Fala %d obroniona, %s. Bez nagrody") % [wave + 1, losses]
+		return Lang.t("Fala %d obroniona poza serwerem: bez nagrody") % (wave + 1)
 	if won:
 		if fallen > 0:
-			return "Fala %d obroniona, %s. +%s" % [wave + 1, losses, Hud.cost_text(reward)]
-		return "Fala %d obroniona! +%s" % [wave + 1, Hud.cost_text(reward)]
+			return Lang.t("Fala %d obroniona, %s. +%s") % [wave + 1, losses, Hud.cost_text(reward)]
+		return Lang.t("Fala %d obroniona! +%s") % [wave + 1, Hud.cost_text(reward)]
 	if fallen > 0:
-		return "Fala %d przegrana, %s. Wzmocnij obronę" % [wave + 1, losses]
-	return "Fala %d przegrana: wzmocnij obronę" % (wave + 1)
+		return Lang.t("Fala %d przegrana, %s. Wzmocnij obronę") % [wave + 1, losses]
+	return Lang.t("Fala %d przegrana: wzmocnij obronę") % (wave + 1)
 
 
 func _update_battle() -> void:
 	var b := battle_view.battle
 	_update_skip()
 	var left_ms := (BattleConfig.time_limit_ticks() - b.tick) * 1000 / BattleConfig.TICK_HZ
-	var label := "Atak" if _attacking else "Fala %d" % (_battle_wave + 1)
+	var label := Lang.t("Atak") if _attacking else Lang.t("Fala %d") % (_battle_wave + 1)
 	if _replaying:
-		label = "Powtórka"
+		label = Lang.t("Powtórka")
 	hud.queue_text = "%s %s" % [label, Hud.format_time(left_ms)]
 	if b.winner == Battle.Winner.NONE:
 		return
@@ -1999,10 +1999,10 @@ func _update_battle() -> void:
 ## Komunikat, gdy do ataku nie ma kogo wysłać: bez wojska albo cała armia w garnizonie Dworu (#81).
 func _no_army_message() -> String:
 	if not recruitment.attack_squads().is_empty():
-		return "Całe wojsko w garnizonie Dworu: zmień w Obronie"
+		return Lang.t("Całe wojsko w garnizonie Dworu: zmień w Obronie")
 	if not recruitment.battle_squads().is_empty():
 		return NO_ATTACKERS  # sam zwiad (#648)
-	return "Najpierw wyszkol wojsko: Kwatery i Wojsko"
+	return Lang.t("Najpierw wyszkol wojsko: Kwatery i Wojsko")
 
 
 ## Garnizon Dworu (#81) zostaje w zamku, a skład wybiera gracz (#653, #659, ADR 0063).
@@ -2072,7 +2072,7 @@ func _on_army_pick_closed() -> void:
 		bot_picker.visible = true
 	else:
 		target_picker.visible = true
-	hud.message = "Wybierz cel ataku"
+	hud.message = Lang.t("Wybierz cel ataku")
 	queue_redraw()
 
 
@@ -2111,7 +2111,7 @@ func _open_expedition(revenge: TargetSearch.Target) -> void:
 	_refresh_scout_lines()
 	_refresh_targets_button()
 	hud.overlay = true
-	hud.message = "Wybierz cel ataku"
+	hud.message = Lang.t("Wybierz cel ataku")
 	queue_redraw()
 
 
@@ -2163,14 +2163,14 @@ func _on_targets_refresh() -> void:
 	_tick()
 	_refresh_targets_button()
 	if not target_refresh.can_afford(economy, _today()):
-		hud.message = "Za mało złota na nowe cele"
+		hud.message = Lang.t("Za mało złota na nowe cele")
 		return
 	if not target_picker.refresh_enabled():
 		return
 	target_picker.begin_refresh()
 	if not net.find_targets():
 		target_picker.set_players([] as Array[TargetSearch.Target], false)
-		hud.message = "Brak sieci: złoto zostaje"
+		hud.message = Lang.t("Brak sieci: złoto zostaje")
 	_refresh_targets_button()
 
 
@@ -2185,13 +2185,13 @@ func _on_targets_found(players: Array[TargetSearch.Target], ok: bool, limited: b
 		_tick()
 		var cost := target_refresh.cost(_today())
 		if not ok:
-			hud.message = "Za często: złoto zostaje" if limited else "Brak odpowiedzi: złoto zostaje"
+			hud.message = Lang.t("Za często: złoto zostaje") if limited else Lang.t("Brak odpowiedzi: złoto zostaje")
 		elif target_refresh.pay(economy, _today()):
-			hud.message = "Nowe cele: -%d złota" % cost
+			hud.message = Lang.t("Nowe cele: -%d złota") % cost
 			_save()
 		else:
 			ok = false
-			hud.message = "Za mało złota na nowe cele"
+			hud.message = Lang.t("Za mało złota na nowe cele")
 	target_picker.set_players(players, ok, limited)
 	_refresh_targets_button()
 
@@ -2235,22 +2235,22 @@ static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Res
 	var rep := s.report_for(t.key())
 	if s.is_busy() and s.mission.target_key == t.key():
 		var left := s.remaining_ms(now_ms)
-		out.append("Zwiad w drodze: %s" % Hud.format_time(left) if left > 0 else "Zwiad wrócił: czekam na raport")
+		out.append(Lang.t("Zwiad w drodze: %s") % Hud.format_time(left) if left > 0 else Lang.t("Zwiad wrócił: czekam na raport"))
 	elif rep != null:
 		out.append(Scouting.report_text(rep))
 	else:
-		out.append("Bez zwiadu: zamek zakryje mgła")
+		out.append(Lang.t("Bez zwiadu: zamek zakryje mgła"))
 	if not t.is_bot and not online:
 		# zwiad na gracza liczy serwer (#28)
-		out.append("Zwiad na gracza: wymaga sieci")
+		out.append(Lang.t("Zwiad na gracza: wymaga sieci"))
 	elif check != Scouting.Result.OK:
 		if s.is_busy() and s.mission.target_key != t.key():
-			out.append("Zwiadowcy w drodze: %s" % s.mission.target_name)
+			out.append(Lang.t("Zwiadowcy w drodze: %s") % s.mission.target_name)
 		else:
-			out.append(Scouting.MESSAGES[check])
+			out.append(Lang.t(Scouting.MESSAGES[check]))
 	else:
 		var n := Scouting.count_of(units)
-		out.append("%d zwiad., %d%% zamku, koszt %s" % [n, ScoutConfig.reveal_percent(duration, n, s3),
+		out.append(Lang.t("%d zwiad., %d%% zamku, koszt %s") % [n, ScoutConfig.reveal_percent(duration, n, s3),
 				Hud.cost_text(ScoutConfig.cost(n))])
 	return out
 
@@ -2264,10 +2264,10 @@ func _on_scout_requested(t: TargetSearch.Target, duration: int) -> void:
 	var r := scouting.send(t.key(), t.castle_name, duration, world_seed, _now_ms(), grid, research, recruitment,
 			economy)
 	if r == Scouting.Result.OK:
-		hud.message = "Zwiad wyruszył: %s, %s" % [t.castle_name, Hud.format_time(ScoutConfig.duration_ms(duration))]
+		hud.message = Lang.t("Zwiad wyruszył: %s, %s") % [t.castle_name, Hud.format_time(ScoutConfig.duration_ms(duration))]
 		_save()
 	else:
-		hud.message = Scouting.MESSAGES[r]
+		hud.message = Lang.t(Scouting.MESSAGES[r])
 	_refresh_scout_lines()
 
 
@@ -2276,18 +2276,18 @@ func _on_scout_requested(t: TargetSearch.Target, duration: int) -> void:
 func _send_player_scout(t: TargetSearch.Target, duration: int) -> void:
 	var check := scouting.check(grid, research, recruitment, economy)
 	if check != Scouting.Result.OK:
-		hud.message = Scouting.MESSAGES[check]
+		hud.message = Lang.t(Scouting.MESSAGES[check])
 		return
 	if net == null or identity == null or not net.is_online():
 		hud.message = ScoutNet.error_message(SupabaseClient.NETWORK_ERROR)
 		return
 	net.flush()
 	if not net.send_scout(t.player_id, duration):
-		hud.message = "Poczekaj chwilę na serwer"
+		hud.message = Lang.t("Poczekaj chwilę na serwer")
 		return
 	_scout_target = t
 	_scout_duration = duration
-	hud.message = "Wysyłam zwiad: %s" % t.castle_name
+	hud.message = Lang.t("Wysyłam zwiad: %s") % t.castle_name
 
 
 func _on_scout_sent(send: Dictionary, error: String) -> void:
@@ -2301,7 +2301,7 @@ func _on_scout_sent(send: Dictionary, error: String) -> void:
 	_tick()
 	scouting.start_remote(str(send["id"]), t.key(), t.castle_name, _scout_duration,
 			send["units"] as Dictionary[int, int], int(send["remaining_s"]) * 1000, _now_ms(), recruitment, economy)
-	hud.message = "Zwiad wyruszył: %s, %s" % [t.castle_name, Hud.format_time(int(send["remaining_s"]) * 1000)]
+	hud.message = Lang.t("Zwiad wyruszył: %s, %s") % [t.castle_name, Hud.format_time(int(send["remaining_s"]) * 1000)]
 	_save()
 	_refresh_scout_lines()
 
@@ -2372,14 +2372,14 @@ func _open_bot_list() -> void:
 	bot_picker.open(bots_beaten, attack_target, grid.age())
 	var wait := BotRoster.wait_text(bots_beaten, grid.age())
 	hud.message = wait if not wait.is_empty() \
-			else "Zdobyte: %d z %d zamków" % [mini(bots_beaten, BotRoster.COUNT), BotRoster.COUNT]
+			else Lang.t("Zdobyte: %d z %d zamków") % [mini(bots_beaten, BotRoster.COUNT), BotRoster.COUNT]
 	queue_redraw()
 
 
 ## Wróć z listy botów: z powrotem do 3 celów.
 func _on_bot_list_closed() -> void:
 	target_picker.visible = true
-	hud.message = "Wybierz cel ataku"
+	hud.message = Lang.t("Wybierz cel ataku")
 	queue_redraw()
 
 
@@ -2398,16 +2398,16 @@ func _on_player_target(target: TargetSearch.Target) -> void:
 	if _pending.blocks_start(true):
 		# nowy start porzuciłby atak z zaległym wynikiem (review #283)
 		_resume_finish()
-		hud.message = PendingFinish.WAIT_MESSAGE
+		hud.message = Lang.t(PendingFinish.WAIT_MESSAGE)
 		return
 	# serwer sprawdza armię z kopii zamku na serwerze: najpierw zaległy zapis (#23)
 	net.flush()
 	if not net.start_attack(target.player_id, army, _attack_front(), target.revenge_of):
-		hud.message = "Poczekaj chwilę na serwer"
+		hud.message = Lang.t("Poczekaj chwilę na serwer")
 		return
 	_starting = true
 	_player_army = army
-	hud.message = "Łączę z zamkiem: %s" % target.castle_name
+	hud.message = Lang.t("Łączę z zamkiem: %s") % target.castle_name
 
 
 func _on_player_attack_started(start: Dictionary, error: String) -> void:
@@ -2439,10 +2439,10 @@ func _on_player_attack_started(start: Dictionary, error: String) -> void:
 		return
 	var pc := PlayerCastle.from_start(start, _player_army, _now_s(), grid.age())
 	if pc == null:
-		hud.message = "Zamek gracza jest nieczytelny. Wybierz inny cel"
+		hud.message = Lang.t("Zamek gracza jest nieczytelny. Wybierz inny cel")
 		return
 	_open_target(pc.target, pc)
-	hud.message = "Zamek gracza: zaplanuj atak w %d min" % PlayerCastle.PLAN_LIMIT_MIN
+	hud.message = Lang.t("Zamek gracza: zaplanuj atak w %d min") % PlayerCastle.PLAN_LIMIT_MIN
 
 
 ## Planuj: ekran planu na wybranym zamku-bocie.
@@ -2490,7 +2490,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	if all <= army.size():
 		hud.message = Lang.t(AttackPlanner.HINT)
 	else:
-		hud.message = "W ataku %d z %d oddziałów" % [army.size(), all]
+		hud.message = Lang.t("W ataku %d z %d oddziałów") % [army.size(), all]
 	queue_redraw()
 
 
@@ -2595,12 +2595,12 @@ func _on_attack_launched() -> void:
 			hud.message = AttackStart.error_message(SupabaseClient.NETWORK_ERROR)
 			return
 		_launching = true
-		hud.message = "Zatwierdzam plan na serwerze"
+		hud.message = Lang.t("Zatwierdzam plan na serwerze")
 		return
 	if _player == null and _pending.blocks_start(net != null and net.is_online()):
 		# start wyprawy na serwerze porzuciłby atak z zaległym wynikiem (review #283)
 		_resume_finish()
-		hud.message = PendingFinish.WAIT_MESSAGE
+		hud.message = Lang.t(PendingFinish.WAIT_MESSAGE)
 		return
 	if _player == null and _bot_waiting:
 		return  # bitwa z botem czeka już na start na serwerze (#413)
@@ -2615,7 +2615,7 @@ func _on_attack_launched() -> void:
 		# #413: seed bitwy, plan, badania, generał i perk z serwera; worker policzy tę samą bitwę
 		_bot_waiting = true
 		_bot_start_serial += 1
-		hud.message = PveReport.CONNECTING_MESSAGE
+		hud.message = Lang.t(PveReport.CONNECTING_MESSAGE)
 		get_tree().create_timer(PveReport.START_WAIT_S).timeout.connect(
 				_on_bot_start_timeout.bind(_bot_start_serial))
 		return
@@ -2674,7 +2674,7 @@ func _begin_battle(b: Battle) -> void:
 	hud.battle = true
 	hud.battle_general = Hud.general_kind_of(b, Battle.Side.ATTACKER)  # generał ataku gracza (#597)
 	hud.speed_label = speed_label(battle_view.speed)
-	hud.message = "Atak: %d oddziały ruszają" % army.size() if army.size() > 1 else "Atak: oddział rusza"
+	hud.message = Lang.t("Atak: %d oddziały ruszają") % army.size() if army.size() > 1 else Lang.t("Atak: oddział rusza")
 	_save()
 
 
@@ -2687,7 +2687,7 @@ func _on_player_launched(launch: Dictionary, error: String) -> void:
 		hud.message = AttackStart.error_message(error)
 		return
 	if not _player.apply_launch(launch):
-		hud.message = "Zamek gracza jest nieczytelny. Wybierz inny cel"
+		hud.message = Lang.t("Zamek gracza jest nieczytelny. Wybierz inny cel")
 		return
 	# ten sam teren i te same kratki: cele i trasy planu zostają, bitwa rysuje prawdziwy zamek
 	planner.bot = _player.target
@@ -2699,9 +2699,9 @@ func _on_player_launched(launch: Dictionary, error: String) -> void:
 ## (serwer liczy ocalałych względem niej), a plan nie może trwać dłużej niż PlayerCastle.PLAN_LIMIT_S.
 static func player_attack_problem(player: PlayerCastle, army: Array, now_s: int) -> String:
 	if army != player.army:
-		return "Armia się zmieniła: wybierz cel jeszcze raz"
+		return Lang.t("Armia się zmieniła: wybierz cel jeszcze raz")
 	if not player.can_launch(now_s):
-		return "Plan trwał za długo: wybierz cel jeszcze raz"
+		return Lang.t("Plan trwał za długo: wybierz cel jeszcze raz")
 	return ""
 
 
@@ -2715,7 +2715,7 @@ func _general_xp(b: Battle, pvp: bool) -> void:
 
 ## Dopisek do komunikatu po bitwie: doświadczenie generała (#31).
 static func xp_note(xp: int) -> String:
-	return " · Generał +%d PD" % xp
+	return " " + Lang.t("· Generał +%d PD") % xp
 
 
 ## Koniec ataku: polegli znikają z armii, a pierwsze zdobycie zamku odblokowuje kolejny, mocniejszy
@@ -2749,14 +2749,14 @@ func _finish_attack(b: Battle) -> void:
 	var hold := first and online
 	var unlock := ""
 	if hold:
-		unlock = VerifyWait.BOT_PENDING_NOTE
+		unlock = Lang.t(VerifyWait.BOT_PENDING_NOTE)
 		_pve_unlock = attack_target
 	elif first:
 		unlock = _unlock_line(bots_beaten + 1)
 	elif _pve.failed():
 		unlock = _pve.failed_message()  # serwer odrzucił start wyprawy
 	elif not online:
-		unlock = PveReport.OFFLINE_MESSAGE
+		unlock = Lang.t(PveReport.OFFLINE_MESSAGE)
 	if first and not hold:
 		_unlock_bot(bots_beaten)
 	_fit_attack_target()  # licznik z serwera mógł zejść w trakcie bitwy (#386)
@@ -2864,7 +2864,7 @@ func _finish_player_attack(b: Battle) -> void:
 func _send_finish() -> void:
 	_finish_tries += 1
 	if net != null and net.finish_attack(_finish_body):
-		hud.message = "Wysyłam wynik ataku..."
+		hud.message = Lang.t("Wysyłam wynik ataku...")
 		return
 	_on_player_attack_finished({}, SupabaseClient.NETWORK_ERROR)
 
@@ -2879,7 +2879,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	if _finish_result == null:
 		return
 	if error == SupabaseClient.NETWORK_ERROR and _finish_tries < AttackFinish.RETRIES:
-		hud.message = "Brak połączenia, ponawiam wynik..."
+		hud.message = Lang.t("Brak połączenia, ponawiam wynik...")
 		get_tree().create_timer(AttackFinish.RETRY_S).timeout.connect(_send_finish)
 		return
 	var r := _finish_result
@@ -2898,7 +2898,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 		_pending = PendingFinish.new()
 		PendingFinish.clear()
 	var got: Array[int] = []
-	var note := "Wynik ataku dotarł na serwer" if resumed else ""
+	var note := Lang.t("Wynik ataku dotarł na serwer") if resumed else ""
 	var status := str(finish.get("status", ""))
 	if error.is_empty() and status == AttackFinish.VERIFYING:
 		# #417 (ADR 0023): wynik czeka na weryfikację; okno pokazuje łup z telefonu jako oczekujący, a złoto
@@ -2906,11 +2906,11 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 		_verify.add(body, false, -1, _finish_fallen, _now_unix(), _finish_healed)
 		_keep_verify()
 		got = PveReport.shown_loot(r.loot, true)
-		note = VerifyWait.PENDING_NOTE
+		note = Lang.t(VerifyWait.PENDING_NOTE)
 	elif error.is_empty() and status == AttackFinish.FAILED:
 		r.loot.fill(0)
 		got = PveReport.shown_loot(r.loot, false)
-		note = VerifyWait.LOST_MESSAGE
+		note = Lang.t(VerifyWait.LOST_MESSAGE)
 	elif error.is_empty():
 		var loot := finish["loot"] as Array[int]
 		r.loot = loot
@@ -3007,14 +3007,14 @@ func _on_verify_finished(finish: Dictionary, error: String) -> void:
 			_verify.retry_later(e, _now_unix())
 		VerifyWait.Outcome.LOST:
 			_verify.remove(e.attack_id())
-			hud.message = VerifyWait.LOST_MESSAGE
+			hud.message = Lang.t(VerifyWait.LOST_MESSAGE)
 		VerifyWait.Outcome.DROPPED:
 			_verify.remove(e.attack_id())
 			if not e.interrupted:
 				hud.message = AttackFinish.error_note(error)  # przerwana bitwa nie wysłała wyniku do odrzucenia
 		VerifyWait.Outcome.ABANDONED:
 			_verify.remove(e.attack_id())
-			hud.message = VerifyWait.ABANDONED_MESSAGE
+			hud.message = Lang.t(VerifyWait.ABANDONED_MESSAGE)
 		VerifyWait.Outcome.RESOLVED:
 			_verify.remove(e.attack_id())
 			_verify_resolved(e, finish)
@@ -3044,7 +3044,7 @@ func _verify_resolved(e: VerifyWait.Entry, finish: Dictionary) -> void:
 		hud.message = ""
 		hud.overlay = true
 		SoundFx.notify()
-		result_panel.show_result(server, loot.duplicate(), 0, VerifyWait.RESOLVED_NOTE)
+		result_panel.show_result(server, loot.duplicate(), 0, Lang.t(VerifyWait.RESOLVED_NOTE))
 	else:
 		hud.message = message
 	_save()
@@ -3069,9 +3069,9 @@ func _verify_confirmed(e: VerifyWait.Entry, finish: Dictionary, corrected: bool)
 		hud.message = ""
 		hud.overlay = true
 		SoundFx.notify()
-		result_panel.show_result(server, loot.duplicate(), e.fallen, VerifyWait.CORRECTED_NOTE, "", e.healed)
+		result_panel.show_result(server, loot.duplicate(), e.fallen, Lang.t(VerifyWait.CORRECTED_NOTE), "", e.healed)
 	else:
-		hud.message = VerifyWait.CORRECTED_NOTE if corrected else message
+		hud.message = Lang.t(VerifyWait.CORRECTED_NOTE) if corrected else message
 	_save()
 	net.flush()  # zapis od razu: odpowiedź na niego przynosi łup (#274)
 
@@ -3157,7 +3157,7 @@ func _on_pve_finished(error: String, finish: Dictionary = {}) -> void:
 	# #425: bez sieci (albo przed aktualizacją gry) wynik zostaje w pliku i wróci na serwer później
 	if error == SupabaseClient.NETWORK_ERROR or error == ClientVersion.UPDATE_REQUIRED_ERROR:
 		_resume_poll_s = Time.get_ticks_msec() / 1000.0 + RESUME_POLL_S
-		hud.message = PveReport.QUEUED_MESSAGE
+		hud.message = Lang.t(PveReport.QUEUED_MESSAGE)
 		_release_pve_unlock(true)  # wynik poza serwerem na razie: kampania jak bez sieci (#386 wyrówna)
 		return
 	var body := _pending.body if _pending.bot else {}
@@ -3173,8 +3173,8 @@ func _on_pve_finished(error: String, finish: Dictionary = {}) -> void:
 		_pve_unlock = -1
 		return
 	if error.is_empty() and status == AttackFinish.FAILED:
-		_release_pve_unlock(false, VerifyWait.LOST_MESSAGE)
-		hud.message = VerifyWait.LOST_MESSAGE
+		_release_pve_unlock(false, Lang.t(VerifyWait.LOST_MESSAGE))
+		hud.message = Lang.t(VerifyWait.LOST_MESSAGE)
 		return
 	var won := true
 	if error.is_empty() and finish.get("result") is BattleResult:
@@ -3195,9 +3195,9 @@ func _on_pve_finished(error: String, finish: Dictionary = {}) -> void:
 				hud.message = message
 				resumed = false  # komunikat kapitulacji zamiast „Wynik wyprawy dotarł na serwer”
 	if resumed and error.is_empty():
-		hud.message = PveReport.RESUMED_MESSAGE
+		hud.message = Lang.t(PveReport.RESUMED_MESSAGE)
 	if _pve.failed():
-		hud.message = PveReport.FAILED_MESSAGE
+		hud.message = Lang.t(PveReport.FAILED_MESSAGE)
 		return
 	if error.is_empty() and net != null:
 		_save()
@@ -3210,18 +3210,18 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	_tick()
 	var got := economy.apply_delta(delta)
 	var text := loot_message(got)
-	if _wave_reward_due and text.begins_with(LOOT_PREFIX):
-		text = WAVE_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
-	elif _shop_reward_due and text.begins_with(LOOT_PREFIX):
-		text = SHOP_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
-	elif _mail_reward_due and text.begins_with(LOOT_PREFIX):
-		text = MAIL_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
-	elif _tax_reward_due and text.begins_with(LOOT_PREFIX):
-		text = TaxNet.CLAIMED_PREFIX + text.substr(LOOT_PREFIX.length())
-	elif _ad_reward_due and text.begins_with(LOOT_PREFIX):
-		text = AD_REWARD_PREFIX + text.substr(LOOT_PREFIX.length())
-	elif _general_paid_due and text.begins_with(LOSS_PREFIX):
-		text = GENERAL_PAID_PREFIX + text.substr(LOSS_PREFIX.length())
+	if _wave_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
+		text = Lang.t(WAVE_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
+	elif _shop_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
+		text = Lang.t(SHOP_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
+	elif _mail_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
+		text = Lang.t(MAIL_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
+	elif _tax_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
+		text = Lang.t(TaxNet.CLAIMED_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
+	elif _ad_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
+		text = Lang.t(AD_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
+	elif _general_paid_due and text.begins_with(Lang.t(LOSS_PREFIX)):
+		text = Lang.t(GENERAL_PAID_PREFIX) + text.substr(Lang.t(LOSS_PREFIX).length())
 	_wave_reward_due = false
 	_shop_reward_due = false
 	_ad_reward_due = false
@@ -3266,7 +3266,7 @@ static func loot_message(got: Array[int]) -> String:
 			gained = gained or got[res] > 0
 	if parts.is_empty():
 		return ""
-	var prefix := "Zmiana zapasów: " if lost and gained else (LOSS_PREFIX if lost else LOOT_PREFIX)
+	var prefix := Lang.t("Zmiana zapasów:") + " " if lost and gained else (LOSS_PREFIX if lost else Lang.t(LOOT_PREFIX))
 	return prefix + " ".join(parts)
 
 
@@ -3361,7 +3361,7 @@ func _on_wave_finished(reward: Array[int], reward_wave: int, error: String) -> v
 
 ## Serwer odrzucił stan zamku spoza limitów surowców (#274): zamek wraca z serwera.
 func _on_castle_rejected() -> void:
-	hud.message = "Serwer odrzucił stan zamku"
+	hud.message = Lang.t("Serwer odrzucił stan zamku")
 
 
 # --- Ustawienia obrony (#19) -------------------------------------------------------------------------
@@ -3415,7 +3415,7 @@ func _open_history() -> void:
 	_save()
 	replay_panel.open()
 	hud.overlay = true
-	hud.message = "Wybierz obronę do obejrzenia"
+	hud.message = Lang.t("Wybierz obronę do obejrzenia")
 	if net == null or not net.is_online():
 		replay_panel.show_reports([] as Array[DefenseLog.Report], false)
 		return
@@ -3488,9 +3488,9 @@ func _on_revenge_requested(attack_id: String) -> void:
 		hud.message = AttackStart.error_message(SupabaseClient.NETWORK_ERROR)
 		return
 	if not net.find_revenge(attack_id):
-		hud.message = "Poczekaj chwilę na serwer"
+		hud.message = Lang.t("Poczekaj chwilę na serwer")
 		return
-	hud.message = "Szukam napastnika..."
+	hud.message = Lang.t("Szukam napastnika...")
 
 
 ## Karta Odwetu z serwera: Historia obron ustępuje ekranowi celów z kartą napastnika.
@@ -3508,17 +3508,17 @@ func _on_revenge_found(target: TargetSearch.Target, error: String) -> void:
 	_history_from_notice = false
 	_open_expedition(target)
 	if target_picker.visible:
-		hud.message = "Odwet: zaplanuj atak na %s" % target.castle_name
+		hud.message = Lang.t("Odwet: zaplanuj atak na %s") % target.castle_name
 
 
 func _on_replay_requested(attack_id: String) -> void:
 	if _replay_loading or battle_view != null:
 		return
 	if net == null or not net.load_replay(attack_id):
-		hud.message = "Poczekaj chwilę na serwer"
+		hud.message = Lang.t("Poczekaj chwilę na serwer")
 		return
 	_replay_loading = true
-	hud.message = "Wczytuję powtórkę..."
+	hud.message = Lang.t("Wczytuję powtórkę...")
 
 
 ## Dane powtórki z serwera: bitwa liczy się od nowa na kopii zamku z chwili ataku, na mapie celu
@@ -3534,7 +3534,7 @@ func _on_replay_loaded(data: Dictionary, error: String) -> void:
 		return
 	var r := BattleReplay.from_response(data)
 	if r == null:
-		hud.message = "Powtórka jest nieczytelna"
+		hud.message = Lang.t("Powtórka jest nieczytelna")
 		return
 	_replay = r
 	_replaying = true
@@ -3552,7 +3552,7 @@ func _on_replay_loaded(data: Dictionary, error: String) -> void:
 	# komendant gracza z kopii zamku w chwili ataku (#597)
 	hud.battle_general = Hud.general_kind_of(battle_view.battle, Battle.Side.DEFENDER)
 	hud.speed_label = speed_label(battle_view.speed)
-	hud.message = "Powtórka: atak na twój zamek"
+	hud.message = Lang.t("Powtórka: atak na twój zamek")
 	queue_redraw()
 
 
@@ -3615,7 +3615,7 @@ func _on_queue_opened() -> void:
 	_refresh_queue_ad()
 	_ads_catalog_due = _ads_visible()
 	queue_panel.open()
-	hud.message = "Budowa i szkolenie"
+	hud.message = Lang.t("Budowa i szkolenie")
 	queue_redraw()
 
 
@@ -3627,7 +3627,7 @@ func _on_queue_cancel(id: int) -> void:
 		return
 	var title := Lang.t(BuildingTypes.NAMES[o.kind])
 	queue.cancel(grid, economy, id, _now_ms())
-	hud.message = "Anulowano: %s, surowce wróciły" % title
+	hud.message = Lang.t("Anulowano: %s, surowce wróciły") % title
 	if grid.market_id() == 0:
 		_ensure_market()
 	if grid.notice_board_id() == 0:
@@ -3644,7 +3644,7 @@ func _on_queue_buy_slot() -> void:
 	if result != BuildQueue.Result.OK:
 		hud.message = queue.message(result)
 		return
-	hud.message = "Nowe miejsce w kolejce za %d zł, kolejka %d" % [price, queue.capacity()]
+	hud.message = Lang.t("Nowe miejsce w kolejce za %d zł, kolejka %d") % [price, queue.capacity()]
 	_save()
 	queue_redraw()
 
@@ -3664,7 +3664,7 @@ func _on_research_opened() -> void:
 	_cursor = Rect2i()
 	hud.overlay = true
 	research_panel.open()
-	hud.message = "Wybierz technologię"
+	hud.message = Lang.t("Wybierz technologię")
 	queue_redraw()
 
 
@@ -3676,7 +3676,7 @@ func _on_army_opened() -> void:
 	_cursor = Rect2i()
 	hud.overlay = true
 	recruit_panel.open()
-	hud.message = "Wybierz jednostkę"
+	hud.message = Lang.t("Wybierz jednostkę")
 	queue_redraw()
 
 
@@ -3720,7 +3720,7 @@ func _on_generals_opened() -> void:
 	_cursor = Rect2i()
 	hud.overlay = true
 	generals_panel.open(generals, grid.age())
-	hud.message = "Złoto: %d" % economy.amounts[EconomyConfig.Res.GOLD]
+	hud.message = Lang.t("Złoto: %d") % economy.amounts[EconomyConfig.Res.GOLD]
 	queue_redraw()
 
 
@@ -3745,14 +3745,14 @@ func _refresh_stats() -> void:
 func _on_general_recruit(kind: int) -> void:
 	_tick()
 	var r := generals.recruit(kind, grid.age(), economy, grid.manor_level() >= 1)
-	_general_done(r, "Do służby: %s" % Generals.full_name(kind))
+	_general_done(r, Lang.t("Do służby: %s") % Generals.full_name(kind))
 
 
 func _on_general_promote(kind: int) -> void:
 	_tick()
 	var r := generals.promote(kind, economy)
 	var g := generals.get_general(kind)
-	_general_done(r, "%s wyszkolony: poziom %d" % [Generals.full_name(kind), g.level if g != null else 1])
+	_general_done(r, Lang.t("%s wyszkolony: poziom %d") % [Generals.full_name(kind), g.level if g != null else 1])
 
 
 func _on_general_perk(kind: int, perk: int) -> void:
@@ -3765,18 +3765,18 @@ func _on_general_dismiss(kind: int) -> void:
 	var r := generals.dismiss(kind)
 	if r == Generals.Result.OK and defense.commander == kind:
 		defense.commander = -1
-	_general_done(r, ("%s w rezerwie" if Generals.is_kept(kind) else "%s zwolniony") % Generals.full_name(kind))
+	_general_done(r, (Lang.t("%s w rezerwie") if Generals.is_kept(kind) else Lang.t("%s zwolniony")) % Generals.full_name(kind))
 
 
 ## Przywrócenie z rezerwy na wolne miejsce za Generals.RESTORE_GOLD (#788).
 func _on_general_restore(kind: int) -> void:
 	_tick()
 	var r := generals.restore(kind, economy)
-	_general_done(r, "Wraca do służby: %s" % Generals.full_name(kind))
+	_general_done(r, Lang.t("Wraca do służby: %s") % Generals.full_name(kind))
 
 
 func _general_done(result: int, ok_message: String) -> void:
-	hud.message = ok_message if result == Generals.Result.OK else Generals.MESSAGES[result]
+	hud.message = ok_message if result == Generals.Result.OK else Lang.t(Generals.MESSAGES[result])
 	if result == Generals.Result.OK:
 		_save()
 	generals_panel.queue_redraw()
@@ -3787,7 +3787,7 @@ func _on_train_requested(unit: int, squad_id: int) -> void:
 	var now := _now_ms()
 	var result := recruitment.start_any(unit, squad_id, grid, economy, goods, research, grid.age(), now)
 	if result == Recruitment.Result.OK:
-		hud.message = "Szkolenie: %s, oddział %s (%s)" % [Lang.short(UnitTypes.SHORT_NAMES[unit]),
+		hud.message = Lang.t("Szkolenie: %s, oddział %s (%s)") % [Lang.short(UnitTypes.SHORT_NAMES[unit]),
 				RecruitPanel.squad_label(recruitment, unit, recruitment.last_squad),
 				Lang.t(BuildingTypes.NAMES[grid.kinds[recruitment.last_building]])]
 		# kolejne jednostki domyślnie do tego samego oddziału, póki ma miejsce
@@ -3797,7 +3797,7 @@ func _on_train_requested(unit: int, squad_id: int) -> void:
 	elif result == Recruitment.Result.NO_GOODS:
 		hud.message = RecruitPanel.missing_text(unit, goods, grid.age())
 	else:
-		hud.message = Recruitment.MESSAGES[result]
+		hud.message = Lang.t(Recruitment.MESSAGES[result])
 
 
 ## Okienko surowca z górnego paska: zapas, produkcja z rozbiciem i jak zdobyć więcej.
@@ -3806,13 +3806,13 @@ func _on_resource_info(res: int) -> void:
 	var lines := InfoText.resource(res, grid, research, economy.amounts, recruitment.army_upkeep())
 	var boost_left := economy.boost_end_ms(res, economy.last_update_ms) - economy.last_update_ms
 	if boost_left > 0:
-		lines.append("Podwójne zbiory: jeszcze %s" % ShopNet.countdown(boost_left))
+		lines.append(Lang.t("Podwójne zbiory: jeszcze %s") % ShopNet.countdown(boost_left))
 	info_popup.open(Lang.t(EconomyConfig.NAMES[res]), lines)
 
 
 ## Okienko limitu armii z ekranu Wojsko: skąd bierze się limit i jak go podnieść.
 func _on_army_limit_info() -> void:
-	info_popup.open("Limit armii", InfoText.army(grid, recruitment, research))
+	info_popup.open(Lang.t("Limit armii"), InfoText.army(grid, recruitment, research))
 
 
 ## Wiki z Ustawień (#803): Ustawienia znikają bez sygnału `closed` (mapa zostaje przykryta), a Wróć z listy Wiki
@@ -3832,7 +3832,7 @@ func _on_settings_opened() -> void:
 	_cursor = Rect2i()
 	hud.overlay = true
 	settings_panel.open()
-	hud.message = "Ustawienia"
+	hud.message = Lang.t("Ustawienia")
 	queue_redraw()
 
 
@@ -3900,7 +3900,7 @@ func _on_onboarding_finished(id: PlayerProfile.Identity) -> void:
 	var err := PlayerProfile.write_identity(PlayerProfile.PATH, id)
 	if err != OK:
 		push_warning("Nie udało się zapisać profilu gracza: %s" % error_string(err))
-		onboarding.show_error(OnboardingPanel.SAVE_ERROR)
+		onboarding.show_error(Lang.t(OnboardingPanel.SAVE_ERROR))
 		return
 	identity = id
 	hud.ruler_id = id.ruler
@@ -3908,7 +3908,7 @@ func _on_onboarding_finished(id: PlayerProfile.Identity) -> void:
 	onboarding.queue_free()
 	onboarding = null
 	hud.overlay = false
-	hud.message = "Witaj, %s!" % id.player_name
+	hud.message = Lang.t("Witaj, %s!") % id.player_name
 	_save()
 	_ask_tutorial()
 
@@ -4137,7 +4137,7 @@ func _on_sound_changed(on: bool) -> void:
 	var err := PlayerProfile.write_sound(PlayerProfile.PATH, on)
 	if err != OK:
 		push_warning("Nie udało się zapisać ustawienia dźwięku: %s" % error_string(err))
-	hud.message = "Dźwięk włączony" if on else "Dźwięk wyłączony"
+	hud.message = Lang.t("Dźwięk włączony") if on else Lang.t("Dźwięk wyłączony")
 
 
 ## Przełącznik Raporty błędów w Ustawieniach (#500): zapisany w profilu; wyłączenie od razu czyści kolejkę.
@@ -4146,7 +4146,7 @@ func _on_error_reports_changed(on: bool) -> void:
 	var err := PlayerProfile.write_error_reports(PlayerProfile.PATH, on)
 	if err != OK:
 		push_warning("Nie udało się zapisać ustawienia raportów błędów: %s" % error_string(err))
-	hud.message = "Raporty błędów włączone" if on else "Raporty błędów wyłączone"
+	hud.message = Lang.t("Raporty błędów włączone") if on else Lang.t("Raporty błędów wyłączone")
 
 
 ## Zgłoszenie błędu z Ustawień (#452, ADR 0056): opis i kategoria z formularza, kontekst (wersja, platforma, język,
@@ -4167,7 +4167,7 @@ func _exit_tree() -> void:
 func _on_tutorial_changed(on: bool) -> void:
 	_set_tutorial(TutorialHints.State.ON if on else TutorialHints.State.OFF)
 	settings_panel.tutorial_on = on
-	hud.message = "Samouczek włączony" if on else "Samouczek wyłączony"
+	hud.message = Lang.t("Samouczek włączony") if on else Lang.t("Samouczek wyłączony")
 	_refresh_tutorial()
 
 
@@ -4235,12 +4235,12 @@ func _on_portrait_pressed() -> void:
 	var season: SeasonState = net.season if net != null else null
 	var league := season.badge_league(season.server_now(Time.get_ticks_msec())) if season != null else -1
 	ruler_panel.action_label = _ruler_action(net.rulers if net != null else null)
-	ruler_panel.open(identity.ruler, "Gracz: %s · Zamek: %s" % [identity.player_name, identity.castle_name],
+	ruler_panel.open(identity.ruler, Lang.t("Gracz: %s · Zamek: %s") % [identity.player_name, identity.castle_name],
 			research, grid.age(), league, SeasonText.league_line(season) if league >= 0 else "")
 	if net != null:
 		net.load_rulers()
 		net.load_treasury()  # kropka nowej nagrody na kufrze Skarbca (#832)
-	hud.message = "Złoto: %d" % economy.amounts[EconomyConfig.Res.GOLD]
+	hud.message = Lang.t("Złoto: %d") % economy.amounts[EconomyConfig.Res.GOLD]
 
 
 # --- Skarbiec (#832) ---------------------------------------------------------------------------
@@ -4294,7 +4294,7 @@ func _open_treasury() -> void:
 	if online and (net.load_treasury() or net.is_treasury_busy()):
 		treasury_panel.busy = true
 	_mark_treasury_seen()
-	hud.message = TreasuryPanel.TITLE
+	hud.message = Lang.t(TreasuryPanel.TITLE)
 
 
 ## Władcy w Skarbcu: Kasztelan i odblokowani w drafcie, w kolejności Rulers.SEASONAL.
@@ -4376,7 +4376,7 @@ func _on_mail_pressed() -> void:
 	mail_panel.open(economy)
 	var rulers: RulerNet.State = net.rulers if net != null else null
 	mail_panel.draft_open = rulers != null and rulers.draft_open(rulers.server_now(Time.get_ticks_msec()))
-	hud.message = "Poczta od twórców"
+	hud.message = Lang.t("Poczta od twórców")
 	if net == null or not net.is_online():
 		mail_panel.show_offline()
 	elif net.load_mail():
@@ -4476,7 +4476,7 @@ func _on_shop_pressed() -> void:
 	elif _ads_visible():
 		shop_panel.set_ads(_ad_catalog, _ad_catalog != null)
 		_ads_catalog_due = true
-	hud.message = "Targ: darmowe oferty"
+	hud.message = Lang.t("Targ: darmowe oferty")
 
 
 ## Pinezka w Targu (#860): przypięte oferty tylko w profilu telefonu.
@@ -4523,7 +4523,7 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 		hud.message = ShopNet.reward_text(claim)
 	elif int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.BUILD:
 		queue.speed_up(int(claim.get("build_minutes", 0)) * 60000, _now_ms())
-		hud.message = "Sklep: " + ShopNet.reward_text(claim)
+		hud.message = Lang.t("Sklep:") + " " + ShopNet.reward_text(claim)
 		_tick()  # ukończenie budowy nadpisuje komunikat
 	else:
 		_shop_reward_due = true
@@ -4548,7 +4548,7 @@ func _add_rewarded() -> void:
 ## Zgody na reklamy z Ustawień: formularz Google UMP (wtyczka); w trakcie reklamy tylko komunikat.
 func _on_ad_privacy_requested() -> void:
 	if not rewarded.show_privacy_options():
-		hud.message = "Poczekaj na koniec reklamy"
+		hud.message = Lang.t("Poczekaj na koniec reklamy")
 
 
 ## Czy gra pokazuje reklamy: flaga `ads` z panelu admina i wtyczka z eksportu (telefon z Androidem).
@@ -4595,7 +4595,7 @@ func _on_ad_requested(offer_id: int, resource: int) -> void:
 		_on_ad_finished(offer_id, {}, "too_many_pending")
 		return
 	if rewarded.busy():
-		hud.message = "Reklama..."
+		hud.message = Lang.t("Reklama...")
 
 
 ## Wynik reklamy z serwera: nagrodę gra pokazuje i stosuje dopiero po potwierdzeniu SSV. Surowce przychodzą
@@ -4618,18 +4618,18 @@ func _on_ad_finished(offer_id: int, claim: Dictionary, error: String) -> void:
 	match int(claim.get("kind", -1)):
 		ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT:
 			queue.speed_up(int(claim.get("build_minutes", 0)) * 60000, _now_ms())
-			hud.message = AD_REWARD_PREFIX + ShopNet.reward_text(claim)
+			hud.message = Lang.t(AD_REWARD_PREFIX) + ShopNet.reward_text(claim)
 			_tick()  # ukończenie budowy nadpisuje komunikat
 		ShopNet.Kind.BOOST:
 			_boosts_due = true
-			hud.message = AD_REWARD_PREFIX + ShopNet.reward_text(claim)
+			hud.message = Lang.t(AD_REWARD_PREFIX) + ShopNet.reward_text(claim)
 		ShopNet.Kind.RESOURCE, ShopNet.Kind.BUNDLE:
 			_ad_reward_due = true
-			hud.message = "Nagroda za reklamę przyznana"
+			hud.message = Lang.t("Nagroda za reklamę przyznana")
 		_:
 			# serwer przyznał nagrodę, ale bez czytelnej kopii: stan i tak przyjdzie z serwera
 			_boosts_due = true
-			hud.message = "Nagroda za reklamę przyznana"
+			hud.message = Lang.t("Nagroda za reklamę przyznana")
 	_save()
 	if net != null:
 		net.flush()
@@ -4639,9 +4639,9 @@ func _on_ad_finished(offer_id: int, claim: Dictionary, error: String) -> void:
 static func ruler_info(id: PlayerProfile.Identity) -> PackedStringArray:
 	var innate := Rulers.innate_perk(id.ruler)
 	return PackedStringArray([
-		"Gracz: %s" % id.player_name,
-		"Zamek: %s" % id.castle_name,
-		"Premie: brak" if innate.is_empty() else "Premie: %s" % innate,
+		Lang.t("Gracz: %s") % id.player_name,
+		Lang.t("Zamek: %s") % id.castle_name,
+		Lang.t("Premie: brak") if innate.is_empty() else Lang.t("Premie: %s") % innate,
 	])
 
 
@@ -4656,21 +4656,21 @@ func _on_research_requested(code: String) -> void:
 	if result == Research.Result.NO_BUILDING:
 		hud.message = Research.building_hint(code)
 	elif result == Research.Result.OK and research.queue.has(code):
-		hud.message = "Do kolejki: %s" % ResearchPanel.title_of(research, code, true)
+		hud.message = Lang.t("Do kolejki: %s") % ResearchPanel.title_of(research, code, true)
 		_save()
 	elif result == Research.Result.OK:
-		hud.message = "Badanie: %s, %s" % [ResearchPanel.title_of(research, code, true), Hud.format_time(research.duration_ms)]
+		hud.message = Lang.t("Badanie: %s, %s") % [ResearchPanel.title_of(research, code, true), Hud.format_time(research.duration_ms)]
 		_save()
 	else:
-		hud.message = Research.MESSAGES[result]
+		hud.message = Lang.t(Research.MESSAGES[result])
 
 
 ## Anulowanie czekającego badania (#527, ADR 0102): koszt wraca od razu.
 func _on_research_cancel(code: String) -> void:
 	_tick()
 	var result := research.cancel(code, economy)
-	hud.message = "Anulowano: %s" % ResearchPanel.title_of(research, code, true) \
-			if result == Research.Result.OK else Research.MESSAGES[result]
+	hud.message = Lang.t("Anulowano: %s") % ResearchPanel.title_of(research, code, true) \
+			if result == Research.Result.OK else Lang.t(Research.MESSAGES[result])
 	if result == Research.Result.OK:
 		_save()
 
@@ -4681,9 +4681,9 @@ func _on_research_buy_slot() -> void:
 	var price := research.next_slot_price()
 	var result := research.buy_slot(economy)
 	if result != Research.Result.OK:
-		hud.message = Research.MESSAGES[result]
+		hud.message = Lang.t(Research.MESSAGES[result])
 		return
-	hud.message = "Nowe miejsce w kolejce badań za %d zł, czeka %d" % [price, research.waiting_capacity()]
+	hud.message = Lang.t("Nowe miejsce w kolejce badań za %d zł, czeka %d") % [price, research.waiting_capacity()]
 	_save()
 
 
@@ -4699,7 +4699,7 @@ func _on_doctrine_requested(target: int) -> void:
 		return
 	grid.doctrine = doctrine.active
 	if price > 0:
-		hud.message += " za %d zł" % price
+		hud.message += " " + Lang.t("za %d zł") % price
 	_save()
 	queue_redraw()
 
@@ -4715,9 +4715,9 @@ func _refresh_card() -> void:
 	if kind == BuildingTypes.Kind.KEEP:
 		status = keep_status(level)
 	if pending:
-		status = "budowa %s" % Hud.format_time(queue.remaining_ms(_selected_id, _now_ms()))
+		status = Lang.t("budowa %s") % Hud.format_time(queue.remaining_ms(_selected_id, _now_ms()))
 	elif ruins.is_ruined(_selected_id, _now_ms()):
-		status = "odbudowa %s" % Hud.format_time(ruins.remaining_ms(_selected_id, _now_ms()))
+		status = Lang.t("odbudowa %s") % Hud.format_time(ruins.remaining_ms(_selected_id, _now_ms()))
 	var can_upgrade := not pending and level < BuildConfig.max_level(kind, grid.manor_level()) \
 			and BuildQueue.missing_techs(kind, level + 1, research).is_empty()
 	var middle_enabled := pending or not BuildingTypes.is_unique(kind)
@@ -4796,7 +4796,7 @@ static func card_output(kind: int, level: int, research: Research = null, age: i
 
 ## Poziom donżonu na karcie (#103, ADR 0027): numer epoki, „poziom 1 / 2 / 3”.
 static func keep_status(level: int) -> String:
-	return "poziom %d" % (Ages.of_level(level) + 1)
+	return Lang.t("poziom %d") % (Ages.of_level(level) + 1)
 
 
 ## Tytuł karty odcinka wału albo palisady (#371), np. „Palisada (3 kratki)”; pojedyncza kratka bez dopisku.
@@ -4810,8 +4810,8 @@ static func segment_title(name: String, length: int) -> String:
 ## Linia karty trofeum (#822): liga i że to ozdoba; trofeum zwycięzcy (#877) zamiast tego miejsce i liga.
 static func trophy_card_info(trophy: Vector3i) -> String:
 	if trophy.z > 0:
-		return "%s, liga %s" % [TrophyNet.place_name(trophy.z), TrophyNet.league_name(trophy.y)]
-	return "Liga %s, ozdoba bez premii" % TrophyNet.league_name(trophy.y)
+		return Lang.t("%s, liga %s") % [TrophyNet.place_name(trophy.z), TrophyNet.league_name(trophy.y)]
+	return Lang.t("Liga %s, ozdoba bez premii") % TrophyNet.league_name(trophy.y)
 
 
 static func plain_card(kind: int, pending: bool) -> bool:
@@ -4827,20 +4827,20 @@ static func veteran_quarters_visible(kind: int, pending: bool, legacy: LegacyUni
 ## Linia karty Komendy umocnień (#199): odliczanie Sprawdź, wynik albo zachęta do sprawdzenia.
 static func seal_card_info(check: SealCheck, now_ms: int) -> String:
 	if check.is_busy():
-		return "Sprawdzanie: %s" % Hud.format_time(check.remaining_ms(now_ms))
+		return Lang.t("Sprawdzanie: %s") % Hud.format_time(check.remaining_ms(now_ms))
 	if check.revealed:
 		if check.gaps.is_empty():
-			return "Obrona szczelna"
+			return Lang.t("Obrona szczelna")
 		if check.has_selection():
 			return SEAL_SELECTED_INFO
-		return "Luki: %d, dotknij luki na mapie" % check.gaps.size()
+		return Lang.t("Luki: %d, dotknij luki na mapie") % check.gaps.size()
 	return SEAL_HOUSE_INFO
 
 
 ## Linia karty Chaty tropicieli (#28): zwiad w drodze, ostatni raport albo podpowiedź.
 static func scout_card_info(s: Scouting, now_ms: int) -> String:
 	if s.is_busy():
-		return "Zwiad: %s, %s" % [s.mission.target_name, Hud.format_time(s.remaining_ms(now_ms))]
+		return Lang.t("Zwiad: %s, %s") % [s.mission.target_name, Hud.format_time(s.remaining_ms(now_ms))]
 	if not s.reports.is_empty():
 		return Scouting.report_text(s.reports[-1])
 	return SCOUT_HOUSE_INFO
@@ -4852,7 +4852,7 @@ static func scout_card_info(s: Scouting, now_ms: int) -> String:
 static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool,
 		perk: int = RulerPerks.Perk.NONE, length: int = 1, ruler: String = "") -> String:
 	if pending:
-		return "Trwa budowa"
+		return Lang.t("Trwa budowa")
 	if kind == BuildingTypes.Kind.KEEP:
 		return KEEP_INFO
 	if kind == BuildingTypes.Kind.MARKET:
@@ -4860,11 +4860,11 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 	if not BuildingTypes.has_levels(kind):
 		return WATCHTOWER_INFO
 	if level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
-		return "Najwyższy poziom"
+		return Lang.t("Najwyższy poziom")
 	# poziom 5 → 1 następnej epoki (#34): Dwór się przebudowuje, inne budynki wchodzą w epokę
-	var verb := "Ulepsz"
+	var verb := Lang.t("Ulepsz")
 	if Ages.is_age_step(level + 1):
-		verb = "Przebuduj" if kind == BuildingTypes.Kind.MANOR else Ages.age_name(Ages.of_level(level + 1))
+		verb = Lang.t("Przebuduj") if kind == BuildingTypes.Kind.MANOR else Ages.age_name(Ages.of_level(level + 1))
 	return "%s: %s, %s%s" % [verb, Hud.cost_text(BuildConfig.segment_cost(kind, level + 1, length)),
 			Hud.time_text(_build_time(kind, level + 1, perk, ruler) * length), BuildQueue.capacity_gain_text(kind, level + 1)]
 
@@ -4881,20 +4881,20 @@ static func upgrade_needs(kind: int, level: int, manor_level: int, pending: bool
 	if kind == BuildingTypes.Kind.MANOR:
 		var techs := BuildConfig.level_techs(kind, level + 1)
 		if techs.is_empty():
-			return "Wymaga: tylko surowców"
+			return Lang.t("Wymaga: tylko surowców")
 		# przebudowa na nową epokę: brakujące technologie z nazwą, a gdy wszystkie są, same kody
 		var missing := BuildQueue.missing_techs(kind, level + 1, research)
 		if missing.is_empty():
-			return "Wymaga: %s (zbadane)" % ", ".join(techs)
+			return Lang.t("Wymaga: %s (zbadane)") % ", ".join(techs)
 		var names: PackedStringArray = []
 		for code in missing:
 			names.append("%s %s" % [code, TechTree.tech_name(code)])
-		return "Wymaga: %s" % ", ".join(names)
+		return Lang.t("Wymaga: %s") % ", ".join(names)
 	# przebudowa Kapliczki na Kaplicę (#391): najpierw brakująca technologia (U3 Wiara)
 	var lacking := BuildQueue.missing_techs(kind, level + 1, research)
 	if not lacking.is_empty():
-		return "Wymaga: %s %s" % [lacking[0], TechTree.tech_name(lacking[0])]
-	return "Wymaga: Dwór poz. %s (masz %s)" % [Ages.short_level(level + 1), Ages.short_level(manor_level)]
+		return Lang.t("Wymaga: %s %s") % [lacking[0], TechTree.tech_name(lacking[0])]
+	return Lang.t("Wymaga: Dwór poz. %s (masz %s)") % [Ages.short_level(level + 1), Ages.short_level(manor_level)]
 
 
 ## Czy wymagania następnego poziomu są spełnione (kolor linii „Wymaga:”: zielony albo czerwony).
@@ -4909,12 +4909,12 @@ func _on_upgrade() -> void:
 	var result := queue.order_upgrade(grid, economy, _selected_id, _now_ms(), research)
 	if result == BuildQueue.Result.OK:
 		var o := queue.order_for(_selected_id)
-		hud.message = "Ulepszanie do poziomu %s, %s" % [Ages.short_level(o.level), Hud.format_time(o.duration_ms)]
+		hud.message = Lang.t("Ulepszanie do poziomu %s, %s") % [Ages.short_level(o.level), Hud.format_time(o.duration_ms)]
 		_save()
 	elif result == BuildQueue.Result.NEEDS_MANOR or result == BuildQueue.Result.NEEDS_TECH:
 		hud.message = queue.upgrade_hint(grid, _selected_id, research)
 	else:
-		hud.message = BuildQueue.MESSAGES[result]
+		hud.message = Lang.t(BuildQueue.MESSAGES[result])
 	_refresh_card()
 
 
@@ -4923,13 +4923,13 @@ func _on_check_pressed() -> void:
 	_tick()
 	if not grid.buildings.has(_selected_id) or grid.kinds[_selected_id] != BuildingTypes.Kind.SEAL_HOUSE \
 			or grid.levels[_selected_id] < 1:
-		hud.message = "Najpierw zbuduj Kasztelanię"
+		hud.message = Lang.t("Najpierw zbuduj Kasztelanię")
 		return
 	if not seal_check.start(_now_ms()):
-		hud.message = "Trwa sprawdzanie szczelności"
+		hud.message = Lang.t("Trwa sprawdzanie szczelności")
 		_refresh_card()
 		return
-	hud.message = "Sprawdzanie szczelności, %s" % Hud.format_time(SealCheck.DURATION_MS)
+	hud.message = Lang.t("Sprawdzanie szczelności, %s") % Hud.format_time(SealCheck.DURATION_MS)
 	_save()
 	_refresh_card()
 	queue_redraw()
@@ -4940,19 +4940,19 @@ func _on_seal_pressed() -> void:
 	_tick()
 	if not grid.buildings.has(_selected_id) or grid.kinds[_selected_id] != BuildingTypes.Kind.SEAL_HOUSE \
 			or grid.levels[_selected_id] < 1:
-		hud.message = "Najpierw zbuduj Kasztelanię"
+		hud.message = Lang.t("Najpierw zbuduj Kasztelanię")
 		return
 	seal_check.prune(grid)
 	if not seal_check.revealed:
-		hud.message = "Najpierw Sprawdź szczelność"
+		hud.message = Lang.t("Najpierw Sprawdź szczelność")
 		_refresh_card()
 		return
 	if seal_check.gaps.is_empty():
-		hud.message = "Obrona szczelna"
+		hud.message = Lang.t("Obrona szczelna")
 		_refresh_card()
 		return
 	if not seal_check.has_selection():
-		hud.message = "Dotknij czerwonej luki na mapie"
+		hud.message = Lang.t("Dotknij czerwonej luki na mapie")
 		_refresh_card()
 		return
 	var cell := seal_check.selected
@@ -4960,7 +4960,7 @@ func _on_seal_pressed() -> void:
 	var result := queue.order_build(grid, economy, cell, kind, _now_ms(), research)
 	if result == BuildQueue.Result.OK:
 		seal_check.prune(grid)
-		hud.message = "Uszczelnianie: %s, %s" % [Lang.t(BuildingTypes.NAMES[kind]),
+		hud.message = Lang.t("Uszczelnianie: %s, %s") % [Lang.t(BuildingTypes.NAMES[kind]),
 				Hud.format_time(_build_time(kind, BuildConfig.start_level(kind), grid.ruler_perk, grid.ruler))]
 		_save()
 	elif result == BuildQueue.Result.NEEDS_TECH:
@@ -4989,7 +4989,7 @@ func _on_middle_button() -> void:
 	if queue.has_order(_selected_id):
 		queue.cancel(grid, economy, _selected_id, _now_ms())
 		_refresh_card()
-		hud.message = "Anulowano: %s, surowce wróciły" % title
+		hud.message = Lang.t("Anulowano: %s, surowce wróciły") % title
 		if grid.market_id() == 0:
 			_ensure_market()
 		if grid.notice_board_id() == 0:
@@ -4997,7 +4997,7 @@ func _on_middle_button() -> void:
 		_save()
 		return
 	if BuildingTypes.is_unique(grid.kinds[_selected_id]):
-		hud.message = "Tego budynku nie można rozebrać"
+		hud.message = Lang.t("Tego budynku nie można rozebrać")
 		return
 	_cursor = grid.segment_rect(_selected_id)
 	_cursor_ok = true
@@ -5008,7 +5008,7 @@ func _on_middle_button() -> void:
 	# rozebrany Magazyn od razu zmniejsza pojemność (nadmiar przepada)
 	economy.refresh_capacity(grid)
 	_deselect()
-	hud.message = TROPHY_REMOVED_MESSAGE if trophy else "Rozebrano: %s" % title
+	hud.message = TROPHY_REMOVED_MESSAGE if trophy else Lang.t("Rozebrano: %s") % title
 	if grid.market_id() == 0:
 		_ensure_market()
 	if grid.notice_board_id() == 0:
@@ -5071,7 +5071,7 @@ func _try_select_gap(world_pos: Vector2) -> bool:
 	var gap := seal_check.gap_near(world_pos, SEAL_TAP_TOLERANCE)
 	if gap == SealCheck.NO_GAP or not seal_check.select(gap):
 		return false
-	hud.message = "Wybrano lukę: Domknij"
+	hud.message = Lang.t("Wybrano lukę: Domknij")
 	_save()
 	_refresh_card()
 	queue_redraw()

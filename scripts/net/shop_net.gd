@@ -124,7 +124,7 @@ static func parse_catalog(rows: Variant, now_ms: int) -> Array[Group]:
 			g.id = gid
 			g.name = safe_text(str(r.get("group_name", "")))
 			if g.name.is_empty():
-				g.name = "Oferty"
+				g.name = Lang.t("Oferty")
 			g.icon = icon_from(r.get("group_icon"))
 			by_id[gid] = g
 			out.append(g)
@@ -218,13 +218,13 @@ static func bundle_from(v: Variant) -> Array[int]:
 static func default_name(o: Offer) -> String:
 	match o.kind:
 		Kind.BUNDLE:
-			return BUNDLE_NAME
+			return Lang.t(BUNDLE_NAME)
 		Kind.BUILD:
-			return BUILD_NAME
+			return Lang.t(BUILD_NAME)
 		Kind.BUILD_PERCENT:
-			return BUILD_PERCENT_NAME
+			return Lang.t(BUILD_PERCENT_NAME)
 		Kind.BOOST:
-			return BOOST_NAME
+			return Lang.t(BOOST_NAME)
 		Kind.GENERAL:
 			return Generals.full_name(o.general)
 	return Lang.t(EconomyConfig.NAMES[o.resource])
@@ -272,7 +272,7 @@ static func build_text(minutes: int) -> String:
 
 ## Skrócenie procentowe na karcie: „-25% min 15 min”.
 static func build_percent_text(percent: int, minutes: int) -> String:
-	return "-%d%% min %s" % [percent, countdown(minutes * 60000)]
+	return Lang.t("-%d%% min %s") % [percent, countdown(minutes * 60000)]
 
 
 ## Okno ×2 na karcie: „×2 Dr 1 h”, a bez surowca (wybór gracza) „×2 na 1 h”.
@@ -292,12 +292,12 @@ static func reward_text(claim: Dictionary) -> String:
 					parts.append("+%d %s" % [bundle[i], EconomyConfig.SHORT_NAMES[i]])
 			return " ".join(parts)
 		Kind.BUILD, Kind.BUILD_PERCENT:
-			return build_text(int(claim.get("build_minutes", 0))) + " budowy"
+			return build_text(int(claim.get("build_minutes", 0))) + " " + Lang.t("budowy")
 		Kind.BOOST:
 			return boost_text(clampi(int(claim.get("resource", 0)), 0, BOOST_RESOURCES - 1), int(claim.get("boost_minutes", 0)))
 		Kind.GENERAL:
 			var kind := int(claim.get("general", -1))
-			return "Do służby: %s" % Generals.full_name(kind) if Generals.is_shop(kind) else "Generał"
+			return Lang.t("Do służby: %s") % Generals.full_name(kind) if Generals.is_shop(kind) else Lang.t("Generał")
 	return "+%d %s" % [int(claim.get("amount", 0)), EconomyConfig.SHORT_NAMES[clampi(int(claim.get("resource", 0)), 0, 3)]]
 
 
@@ -359,7 +359,7 @@ static func parse_claim(data: Variant) -> Dictionary:
 
 ## Tekst błędu odbioru dla gracza.
 static func error_text(code: String) -> String:
-	return str(ERROR_TEXT.get(code, "Odbiór nieudany"))
+	return str(Lang.t(str(ERROR_TEXT.get(code, Lang.t("Odbiór nieudany")))))
 
 
 ## Odliczanie odnowienia: „2 h 15 min”, „2 h”, „15 min”, „3 d 4 h”; pełne minuty w górę (59 s to „1 min”).
@@ -377,8 +377,8 @@ static func countdown(ms: int) -> String:
 		hours %= 24
 		return "%d d" % days if hours == 0 else "%d d %d h" % [days, hours]
 	if hours == 0:
-		return "%d min" % minutes
-	return "%d h" % hours if minutes == 0 else "%d h %d min" % [hours, minutes]
+		return Lang.t("%d min") % minutes
+	return "%d h" % hours if minutes == 0 else Lang.t("%d h %d min") % [hours, minutes]
 
 
 ## Nazwa z panelu admina tylko ze znaków fontu (bez znaku ikony), najwyżej NAME_MAX znaków.

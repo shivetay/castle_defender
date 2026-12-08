@@ -91,7 +91,7 @@ static func parse_response(data: Variant) -> Board:
 				gap.season = s
 				gap.place = p
 				gap.empty = true
-				gap.player_name = EMPTY_NAME
+				gap.player_name = Lang.t(EMPTY_NAME)
 				board.lines.append(gap)
 	return board
 
@@ -110,10 +110,10 @@ static func entry_from(raw: Dictionary) -> Line:
 	e.deleted = raw.get("deleted") == true
 	e.is_me = not e.deleted and raw.get("is_me") == true
 	if e.deleted:
-		e.player_name = DELETED_NAME
+		e.player_name = Lang.t(DELETED_NAME)
 		return e
 	var name := TargetSearch.safe_name(str(raw.get("nickname", "")), PlayerProfile.NAME_MAX)
-	e.player_name = name if not name.is_empty() else "Gracz"
+	e.player_name = name if not name.is_empty() else Lang.t("Gracz")
 	var lg: Variant = raw.get("league")
 	if _is_whole(lg) and int(lg) >= 0 and int(lg) <= SeasonState.TOP_LEAGUE:
 		e.league = int(lg)
@@ -127,8 +127,8 @@ static func summary(board: Board) -> String:
 		if l.is_me:
 			mine += 1
 	if mine > 0:
-		return "Twoje wpisy w Sali chwały: %d" % mine
-	return "Top 4 od Złotej trafia tu 48 h po końcu sezonu"
+		return Lang.t("Twoje wpisy w Sali chwały: %d") % mine
+	return Lang.t("Top 4 od Złotej trafia tu 48 h po końcu sezonu")
 
 
 static func _is_whole(v: Variant) -> bool:

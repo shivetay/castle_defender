@@ -23,7 +23,7 @@ func _init() -> void:
 
 
 func open() -> void:
-	lines = PixelFont.wrap(QUESTION, int(SIZE.x) - 2 * PixelUi.PANEL_PAD)
+	lines = PixelFont.wrap(Lang.t(QUESTION), int(SIZE.x) - 2 * PixelUi.PANEL_PAD)
 	_pressed = -1
 	visible = true
 	queue_redraw()
@@ -85,9 +85,9 @@ func _input(event: InputEvent) -> void:
 func _draw() -> void:
 	var view := get_viewport_rect().size
 	var p := panel_rect(view)
-	PixelUi.popup(self, view, p, TITLE)
+	PixelUi.popup(self, view, p, Lang.t(TITLE))
 	for i in mini(lines.size(), 3):
 		PixelFont.draw_centered(self, Rect2(p.position.x, p.position.y + 15 + i * PixelFont.LINE, p.size.x, 10), lines[i],
 				Palette.INK)
-	Hud.paint_button(self, yes_rect(view), YES_LABEL, _pressed == YES, false)
-	Hud.paint_button(self, later_rect(view), LATER_LABEL, _pressed == LATER, false)
+	Hud.paint_button(self, yes_rect(view), Lang.t(YES_LABEL), _pressed == YES, false)
+	Hud.paint_button(self, later_rect(view), Lang.t(LATER_LABEL), _pressed == LATER, false)

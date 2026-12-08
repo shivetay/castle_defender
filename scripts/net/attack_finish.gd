@@ -98,10 +98,10 @@ const RETRY_S := 3.0
 static func error_note(code: String) -> String:
 	match code:
 		"attack_expired":
-			return "Atak trwał za długo: bez łupu"
+			return Lang.t("Atak trwał za długo: bez łupu")
 		SupabaseClient.NETWORK_ERROR:
-			return "Brak sieci: wynik wyślę później"
+			return Lang.t("Brak sieci: wynik wyślę później")
 		ClientVersion.UPDATE_REQUIRED_ERROR:
 			# #336: wynik czeka w PendingFinish i wróci na serwer po aktualizacji gry
-			return "Zaktualizuj grę: wynik wyślę później"
-	return "Serwer odrzucił wynik: bez łupu"
+			return Lang.t("Zaktualizuj grę: wynik wyślę później")
+	return Lang.t("Serwer odrzucił wynik: bez łupu")

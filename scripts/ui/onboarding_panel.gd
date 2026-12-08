@@ -228,10 +228,10 @@ func choose() -> bool:
 ## Nazwa i linie informacji o zaznaczonym miejscu; przed dotknięciem sama podpowiedź RULER_HINT.
 func slot_info() -> PackedStringArray:
 	if selected_slot < 0:
-		return PackedStringArray([RULER_HINT])
+		return PackedStringArray([Lang.t(RULER_HINT)])
 	var id := Rulers.at_slot(selected_slot)
 	if id.is_empty():
-		return PackedStringArray([Rulers.LOCKED_NAME, Rulers.LOCKED_INFO])
+		return PackedStringArray([Lang.t(Rulers.LOCKED_NAME), Lang.t(Rulers.LOCKED_INFO)])
 	return PackedStringArray([Rulers.ruler_name(id), Rulers.perk_text(id)])
 
 
@@ -239,10 +239,10 @@ func slot_info() -> PackedStringArray:
 func validation_error() -> String:
 	var err := PlayerProfile.check_name(player_name, PlayerProfile.NAME_MIN, PlayerProfile.NAME_MAX)
 	if err != PlayerProfile.NameError.OK:
-		return PlayerProfile.error_text(FIELD_LABELS[Field.PLAYER], err, PlayerProfile.NAME_MIN, PlayerProfile.NAME_MAX)
+		return PlayerProfile.error_text(Lang.t(FIELD_LABELS[Field.PLAYER]), err, PlayerProfile.NAME_MIN, PlayerProfile.NAME_MAX)
 	err = PlayerProfile.check_name(castle_name, PlayerProfile.CASTLE_MIN, PlayerProfile.CASTLE_MAX)
 	if err != PlayerProfile.NameError.OK:
-		return PlayerProfile.error_text(FIELD_LABELS[Field.CASTLE], err, PlayerProfile.CASTLE_MIN,
+		return PlayerProfile.error_text(Lang.t(FIELD_LABELS[Field.CASTLE]), err, PlayerProfile.CASTLE_MIN,
 				PlayerProfile.CASTLE_MAX)
 	return ""
 
@@ -351,7 +351,7 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 	var box := box_rect(view)
 	var age := PixelUi.theme_age
-	PixelUi.popup(self, view, box, RULER_TITLE if screen == Screen.RULER else TITLE, PixelIcons.BATTLE_CROWN)
+	PixelUi.popup(self, view, box, Lang.t(RULER_TITLE) if screen == Screen.RULER else Lang.t(TITLE), PixelIcons.BATTLE_CROWN)
 	if screen == Screen.RULER:
 		_draw_rulers(view, box, age)
 		return
@@ -359,7 +359,7 @@ func _draw() -> void:
 	PixelUi.frame(self, back, age, _pressed == Target.CHANGE_RULER)
 	PixelIcons.draw_action(self, PixelUi.icon_pos(back, PixelIcons.HUD_MENU_SIZE), PixelIcons.ACTION_BACK)
 	PixelFont.draw_centered(self, Rect2(box.position.x, box.position.y + SUBTITLE_Y, box.size.x, PixelFont.LINE),
-			SUBTITLE, Palette.WOOD[3])
+			Lang.t(SUBTITLE), Palette.WOOD[3])
 	var crest := names_crest_rect(view)
 	PixelUi.crest(self, crest, age)
 	draw_texture(PortraitArt.ruler_texture(ruler), crest.position + PORTRAIT_INSET)
@@ -368,13 +368,13 @@ func _draw() -> void:
 	if not hint.is_empty():
 		PixelFont.draw_centered(self, Rect2(box.position.x, box.position.y + HINT_Y, box.size.x, PixelFont.LINE),
 				hint, Palette.ACCENT)
-	PixelUi.accent_button(self, button_rect(view), START_LABEL, age, _pressed == Target.START)
+	PixelUi.accent_button(self, button_rect(view), Lang.t(START_LABEL), age, _pressed == Target.START)
 
 
 ## Pole w wklęsłej ramce epoki (jak Zgłoś błąd w Ustawieniach); pole z klawiaturą ma złotą obwódkę i kursor.
 func _draw_field(view: Vector2, f: int, age: int) -> void:
 	var r := field_rect(view, f)
-	PixelFont.draw_text(self, Vector2(r.position.x - LABEL_W, r.position.y + 3), FIELD_LABELS[f], Palette.INK)
+	PixelFont.draw_text(self, Vector2(r.position.x - LABEL_W, r.position.y + 3), Lang.t(FIELD_LABELS[f]), Palette.INK)
 	var active := focused == f
 	PixelUi.frame(self, r, age, true)
 	if active:
@@ -382,7 +382,7 @@ func _draw_field(view: Vector2, f: int, age: int) -> void:
 	var text := field_text(f)
 	var at := Vector2(r.position.x + 3, r.position.y + 3)
 	if text.is_empty() and not active:
-		PixelFont.draw_text(self, at, PLACEHOLDER, Palette.WOOD[2])
+		PixelFont.draw_text(self, at, Lang.t(PLACEHOLDER), Palette.WOOD[2])
 		return
 	PixelFont.draw_text(self, at, text, Palette.INK)
 	if active:
@@ -418,6 +418,6 @@ func _draw_rulers(view: Vector2, box: Rect2, age: int) -> void:
 				PixelFont.LINE), info[i], col)
 	var button := button_rect(view)
 	if can_choose():
-		PixelUi.accent_button(self, button, CHOOSE_LABEL, age, _pressed == Target.CHOOSE)
+		PixelUi.accent_button(self, button, Lang.t(CHOOSE_LABEL), age, _pressed == Target.CHOOSE)
 	else:
-		PixelUi.framed_button(self, button, CHOOSE_LABEL, age, false, true)
+		PixelUi.framed_button(self, button, Lang.t(CHOOSE_LABEL), age, false, true)

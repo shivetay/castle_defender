@@ -207,11 +207,11 @@ static func recruit_target(s: int, ui: Ui) -> int:
 static func tip(s: int) -> String:
 	match s:
 		Step.MAP:
-			return MAP_TIP
+			return Lang.t(MAP_TIP)
 		Step.WAIT_BUILD:
-			return WAIT_BUILD_TIP
+			return Lang.t(WAIT_BUILD_TIP)
 		Step.WAIT_TRAIN:
-			return WAIT_TRAIN_TIP
+			return Lang.t(WAIT_TRAIN_TIP)
 	return ""
 
 

@@ -45,19 +45,19 @@ static func extras(state: SeasonState, league: int) -> PackedStringArray:
 	var out := PackedStringArray()
 	if league == 0:
 		out.append("odznaka")
-	out.append(CRESTS[clampi(league, 0, CRESTS.size() - 1)])
+	out.append(Lang.t(CRESTS[clampi(league, 0, CRESTS.size() - 1)]))
 	if league == 0:
 		out.append("trofeum")
 	var general := state.general_league if state != null and state.has_season else 2
 	var slot := state.slot_league if state != null and state.has_season else 3
 	if league == general:
-		out.append("darmowy generał")
+		out.append(Lang.t("darmowy generał"))
 	if league == slot:
-		out.append("+1 kolejka")
+		out.append(Lang.t("+1 kolejka"))
 	if league >= VETERAN_LEAGUE:
-		out.append("Harcownik")
+		out.append(Lang.t("Harcownik"))
 	if league >= TITLE_LEAGUE:
-		out.append("tytuł")
+		out.append(Lang.t("tytuł"))
 	return out
 
 
@@ -80,17 +80,17 @@ static func threshold(state: SeasonState, league: int) -> int:
 static func earned(state: SeasonState, league: int) -> PackedStringArray:
 	var percent := state.perk_chest_mult if state != null and state.has_perks else chest_percent(state, league)
 	var out := PackedStringArray(["Skrzynia sezonu %s w poczcie" % multiplier_text(percent)])
-	out.append("Odznaka i %s ligi %s" % [CRESTS[clampi(league, 0, CRESTS.size() - 1)], Lang.t(NAMES_GEN[league])])
-	out.append("Trofeum sezonu na zamek")
+	out.append(Lang.t("Odznaka i %s ligi %s") % [Lang.t(CRESTS[clampi(league, 0, CRESTS.size() - 1)]), Lang.t(NAMES_GEN[league])])
+	out.append(Lang.t("Trofeum sezonu na zamek"))
 	var general := state.general_league if state != null and state.has_season else 2
 	var slot := state.slot_league if state != null and state.has_season else 3
 	if league >= general:
-		out.append("Darmowy generał ze sklepu")
+		out.append(Lang.t("Darmowy generał ze sklepu"))
 	if league >= slot:
 		var days := state.slot_days if state != null and state.has_season else 14
-		out.append("+1 miejsce w kolejce na %d dni" % days)
+		out.append(Lang.t("+1 miejsce w kolejce na %d dni") % days)
 	if league >= TITLE_LEAGUE:
-		out.append("Harcownik i tytuł %s" % ("Cesarski" if league >= SeasonState.TOP_LEAGUE else "Złoty"))
+		out.append(Lang.t("Harcownik i tytuł %s") % (Lang.t("Cesarski") if league >= SeasonState.TOP_LEAGUE else Lang.t("Złoty")))
 	elif league >= VETERAN_LEAGUE:
-		out.append("Harcownik w Kwaterze weteranów")
+		out.append(Lang.t("Harcownik w Kwaterze weteranów"))
 	return out

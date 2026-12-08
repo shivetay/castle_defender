@@ -161,7 +161,7 @@ static func tech_name(r: Research, castle_age: int) -> String:
 ## Opis premii perka z technologii; pusty, gdy perka jeszcze nie ma.
 static func effect_line(r: Research, castle_age: int) -> String:
 	var p := RulerPerks.from_research(r, castle_age)
-	return RulerPerks.DESC[p] if RulerPerks.is_known(p) else ""
+	return Lang.t(RulerPerks.DESC[p]) if RulerPerks.is_known(p) else ""
 
 
 ## Linie pod portretem: [tekst, kolor]. Gracz i zamek, liga z Elo w trwającym sezonie (#640) i perk wrodzony

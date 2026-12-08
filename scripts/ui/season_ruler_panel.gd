@@ -95,7 +95,7 @@ func choose_done(error: String) -> void:
 ## Odpowiedź serwera na kolejność.
 func prefs_done(error: String) -> void:
 	busy = false
-	status = SAVED if error.is_empty() else RulerNet.error_text(error)
+	status = Lang.t(SAVED) if error.is_empty() else RulerNet.error_text(error)
 	queue_redraw()
 
 
@@ -112,7 +112,7 @@ func draft_is_open() -> bool:
 func ok_label() -> String:
 	if busy:
 		return BUSY_LABEL
-	return CHOOSE_LABEL if mode == Mode.CHOOSE else SAVE_LABEL
+	return Lang.t(CHOOSE_LABEL) if mode == Mode.CHOOSE else Lang.t(SAVE_LABEL)
 
 
 func ok_enabled() -> bool:
@@ -254,7 +254,7 @@ static func draw_ruler_info(ci: CanvasItem, view: Vector2, y: float, id: String,
 func _draw() -> void:
 	var view := _view()
 	PixelUi.screen_backdrop(self, Hud.backdrop_rect(view))
-	var title := CHOOSE_TITLE if mode == Mode.CHOOSE else RulerNet.draft_title(draft_kind())
+	var title := Lang.t(CHOOSE_TITLE) if mode == Mode.CHOOSE else RulerNet.draft_title(draft_kind())
 	PixelFont.draw_centered(self, Rect2(0, 5, view.x, 10), title.to_upper(), Palette.THATCH[2])
 	draw_rect(Rect2(floorf(view.x / 2.0) - 20, 15, 40, 1), Palette.WOOD[2])
 	if mode == Mode.CHOOSE:
@@ -264,12 +264,12 @@ func _draw() -> void:
 	if not status.is_empty():
 		var col := Palette.VALID if status == SAVED else Palette.ACCENT
 		PixelFont.draw_centered(self, Rect2(0, status_y(view), view.x, PixelFont.LINE), status, col)
-	Hud.paint_button(self, back_rect(view), BACK_LABEL, _pressed == Target.BACK, false)
+	Hud.paint_button(self, back_rect(view), Lang.t(BACK_LABEL), _pressed == Target.BACK, false)
 	Hud.paint_button(self, ok_rect(view), ok_label(), _pressed == Target.OK, not ok_enabled())
 
 
 func _draw_choose(view: Vector2) -> void:
-	PixelFont.draw_centered(self, Rect2(0, LIST_TOP, view.x, PixelFont.LINE), CHOOSE_HINT, Palette.WOOD[3])
+	PixelFont.draw_centered(self, Rect2(0, LIST_TOP, view.x, PixelFont.LINE), Lang.t(CHOOSE_HINT), Palette.WOOD[3])
 	var rects := pick_rects(view.x / 2.0, choose_row_y(), choices.size())
 	draw_pick(self, rects, choices, selected, _pressed - Target.PICK if _pressed >= Target.PICK else -1)
 	draw_ruler_info(self, view, choose_row_y() + PICK_SIZE.y + 6, selected, int(ROW_W))
@@ -290,7 +290,7 @@ func _draw_draft(view: Vector2) -> void:
 		if i > 0 and draft_is_open():
 			PixelUi.framed_arrow_button(self, up_rect(view, i), Vector2i.UP, PixelUi.theme_age, _pressed == Target.UP + i)
 	if status.is_empty():
-		var info := DRAFT_INFO % [place, ShopNet.countdown(seconds_left * 1000)] if draft_is_open() else DRAFT_CLOSED
+		var info := Lang.t(DRAFT_INFO) % [place, ShopNet.countdown(seconds_left * 1000)] if draft_is_open() else Lang.t(DRAFT_CLOSED)
 		PixelFont.draw_centered(self, Rect2(0, status_y(view), view.x, PixelFont.LINE), info, Palette.WOOD[3])
 
 
