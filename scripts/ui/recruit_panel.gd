@@ -702,7 +702,7 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 
 # --- Teksty ------------------------------------------------------------------------------------
 
-## Dlaczego jednostki nie da się szkolić albo ile jest jej w armii.
+## Dlaczego jednostki nie da się szkolić albo ilu ludzi daje jedno szkolenie, np. „1 → 15 ludzi” (#862).
 static func state_text(r: Recruitment, unit: int, g: BuildGrid, res: Research, current_age: int) -> String:
 	match r.availability(unit, g, res, current_age):
 		Recruitment.Result.WRONG_AGE:
@@ -714,7 +714,7 @@ static func state_text(r: Recruitment, unit: int, g: BuildGrid, res: Research, c
 		Recruitment.Result.NO_BUILDING:
 			var kind := UnitTypes.building(unit)
 			return Lang.t("brak: %s") % (Lang.t(BuildingTypes.NAMES[kind]) if kind >= 0 else Lang.t("budynku"))
-	return Lang.t("w armii %s") % RecruitmentConfig.count_text(unit, r.army_of(unit))
+	return Lang.t("1 → %s") % RecruitmentConfig.count_text(unit, 1)
 
 
 ## Koszt w zamku epoki `castle_age` jako tekst, np. „10 Ży, 1 Łuk, 20 Strzały”.

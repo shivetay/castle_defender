@@ -202,8 +202,8 @@ func test_badges_do_not_overlap() -> bool:
 	var origins := BattleView.layout(squads)
 	for i in origins.size():
 		for j in range(i + 1, origins.size()):
-			var a := Rect2i(origins[i], BattleView.badge_size(squads[i]))
-			var b := Rect2i(origins[j], BattleView.badge_size(squads[j]))
+			var a := Rect2i(origins[i], BattleView.badge_size())
+			var b := Rect2i(origins[j], BattleView.badge_size())
 			assert_true(not a.intersects(b), "odznaki %d i %d nie nachodzą na siebie" % [i, j])
 	assert_eq(origins, BattleView.layout(squads), "układ odznak stały")
 	return true

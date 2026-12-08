@@ -695,7 +695,7 @@ Siła %d,Power %d
 tylko epoka I,Age I only
 brak: %s,missing: %s
 budynku,building
-w armii %s,in army %s
+1 → %s,1 → %s
 Brak:,Missing:
 "%s, utrzym. %d Ży/h","%s, upkeep %d Ży/h"
 W szkoleniu: %d,Training: %d

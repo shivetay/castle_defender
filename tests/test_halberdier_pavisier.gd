@@ -163,7 +163,7 @@ func test_evolution_keeps_old_unit_trainable() -> bool:
 		goods.amounts[good] = 10
 	assert_eq(rec.start(U.SHIELDBEARER, c[1], Recruitment.NEW_SQUAD, grid, e, goods, r, 2, T0),
 			Recruitment.Result.OK, "start starszej jednostki po A8 działa")
-	assert_eq(RecruitPanel.state_text(rec, U.SHIELDBEARER, grid, r, 2), "w armii 0 ludzi", "zwykły stan, bez wskazania następcy")
+	assert_eq(RecruitPanel.state_text(rec, U.SHIELDBEARER, grid, r, 2), "1 → 10 ludzi", "zwykły stan: ludzie z jednego szkolenia (#862)")
 	assert_eq(Recruitment.MESSAGES.size(), Recruitment.Result.size(), "komunikat dla każdego wyniku")
 	# następca stoi zaraz za poprzednikiem na liście budynku
 	var order := RecruitPanel.units_for(K.WARBAND_HOUSE)

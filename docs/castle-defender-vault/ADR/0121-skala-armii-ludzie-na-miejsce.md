@@ -9,7 +9,7 @@
 Oddział ma do 10 jednostek jednego rodzaju (`RecruitmentConfig.SQUAD_SIZE`), a gra pokazywała wszędzie liczbę
 jednostek: „Wojsko 12/12”, „Armia: 30/40”, „polegli: 3”, „Wyszkol 6 żołnierzy”. Właścicielka chce, żeby armia
 wyglądała na większą: kwadrat oddziału ma oznaczać grupę ludzi, ale bez dorysowywania nowych sylwetek na mapie
-i odznak w bitwie. Liczby jednostek trafiają też do serwera (armia w `public.castles`, polegli, weryfikacja
+i odznak w bitwie (liczbę przy odznace właścicielka kazała potem usunąć). Liczby jednostek trafiają też do serwera (armia w `public.castles`, polegli, weryfikacja
 bitew), więc zmiana samej liczby jednostek w symulacji wymagałaby migracji zapisów, nowego balansu i nowego
 `sim_version`. Prototyp z makietą ekranów i tabelą kosztów ustalono w grillu 08.12.2026.
 
@@ -21,7 +21,11 @@ bitew), więc zmiana samej liczby jednostek w symulacji wymagałaby migracji zap
   w sztukach: 1 na miejsce. Pełny oddział Łuczników 10/10 to 200 ludzi, 5/10 to 100.
 - To tylko prezentacja. Symulacja bitwy, miejsca, limit armii i garnizonu, zapis, sieć i weryfikacja liczą miejsca
   jak dotąd. HP i atak jednostki to siła całej grupy ludzi. Zapisy i powtórki PvP się nie zmieniają.
-- Kwadrat oddziału (`7/10`) i odznaka w bitwie się nie zmieniają, przy oddziale nie ma licznika ludzi.
+- Kwadrat oddziału (`7/10`) na liście wojska się nie zmienia, przy oddziale nie ma licznika ludzi. Odznaka oddziału
+  w bitwie (atak i Oblężenie) traci liczbę żywych jednostek („10”, „7”), bo myliła z ludźmi; zostają ikona i paski
+  morale i zdrowia (decyzja właścicielki po review, 08.12.2026).
+- Przy szkoleniu jednostki opis pokazuje, ilu ludzi daje jedno szkolenie: „1 → 15 ludzi”, machiny „1 → 1 szt.”.
+  Zamiast tego znika „w armii …” przy wybranej jednostce.
 - Sumy „ile mam wojska” są w ludziach: tytuł Wojska („Wojsko 180 (12/12)”), stopka kolejki, okienko limitu
   („W armii … ludzi”, a pod spodem miejsca), Statystyki, licznik wyboru wyprawy, polegli i ranni po fali i ataku,
   dezerterzy z głodu, liczba wrogów fali Oblężenia i skład fali. Polegli liczą się według rodzaju oddziału.
