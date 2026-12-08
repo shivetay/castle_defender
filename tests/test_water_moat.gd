@@ -79,7 +79,7 @@ func _step_from(b: Battle, side: int, c: Vector2i) -> int:
 
 
 func test_building() -> bool:
-	assert_eq(BuildingTypes.NAMES[K.WATER_MOAT], "Fosa wodna", "nazwa")
+	assert_eq(BuildingTypes.NAMES[K.WATER_MOAT], "Fosa zalewowa", "nazwa")
 	assert_eq(K.WATER_MOAT, K.CROSSBOW_WORKSHOP + 1, "na końcu rodzajów (stare zapisy bez zmian)")
 	assert_eq(BuildingTypes.size_of(K.WATER_MOAT), Vector2i(1, 1), "odcinek 1×1")
 	assert_eq(BuildingTypes.category(K.WATER_MOAT), BuildingTypes.Category.DEFENSE, "w Umocnieniach")
@@ -131,8 +131,8 @@ func test_ram_cannot_cross() -> bool:
 	var id := grid.place(Rect2i(c, Vector2i.ONE), K.WATER_MOAT, 11)
 	var b := _battle(grid, [[U.RAM, 1], [U.AXE_WARRIOR, 1]], [[U.RIDER, 1]])
 	assert_true(not b.structures.has(id), "fosa nie jest budynkiem bitwy")
-	assert_eq(b.water_moat.get(c, 0), 11, "kratka fosy wodnej z poziomem")
-	assert_true(not b.moat.has(c), "to nie fosa sucha (bez kolców O3)")
+	assert_eq(b.water_moat.get(c, 0), 11, "kratka fosy zalewowej z poziomem")
+	assert_true(not b.moat.has(c), "to nie suchy rów (bez kolców O3)")
 	assert_true(b._structure_at(c) == null, "nie blokuje drogi pieszym")
 	assert_true(b._ram_astar.is_point_solid(c), "Taran nie przejedzie")
 	assert_true(not b._astar.is_point_solid(c), "piechota przejdzie")
@@ -144,7 +144,7 @@ func test_ram_cannot_cross() -> bool:
 	var dry := _castle()
 	dry.place(Rect2i(c, Vector2i.ONE), K.DRY_MOAT, 11)
 	var bd := _battle(dry, [[U.RAM, 1]], [])
-	assert_true(not bd._ram_astar.is_point_solid(c), "Fosa sucha: Taran przejedzie")
+	assert_true(not bd._ram_astar.is_point_solid(c), "Suchy rów: Taran przejedzie")
 	return true
 
 
@@ -165,7 +165,7 @@ func test_slows_attackers_only() -> bool:
 	var dry := _castle()
 	dry.place(Rect2i(c, Vector2i.ONE), K.DRY_MOAT, 11)
 	assert_eq(_step_from(_battle(dry, [[U.AXE_WARRIOR, 1]], []), SIDE.ATTACKER, c),
-			free * BattleConfig.MOAT_SPEED_PERCENT / 100, "Fosa sucha dalej 2× wolniej")
+			free * BattleConfig.MOAT_SPEED_PERCENT / 100, "Suchy rów dalej 2× wolniej")
 	return true
 
 
@@ -181,7 +181,7 @@ func test_no_spikes() -> bool:
 	for i in BattleConfig.TICK_HZ * 3:
 		_put(a, c)
 		b.step()
-	assert_eq(a.hp, hp, "3 s w fosie wodnej z O3: bez ran")
+	assert_eq(a.hp, hp, "3 s w fosie zalewowej z O3: bez ran")
 	return true
 
 
@@ -202,7 +202,7 @@ func test_deterministic() -> bool:
 		other.place(Rect2i(c + Vector2i(dx, 0), Vector2i.ONE), K.DRY_MOAT, 12)
 	var bd := _battle(other, [[U.RAM, 1], [U.AXE_WARRIOR, 6]], [[U.ARCHER, 3], [U.RIDER, 2]], 91)
 	var bw := _battle(grid, [[U.RAM, 1], [U.AXE_WARRIOR, 6]], [[U.ARCHER, 3], [U.RIDER, 2]], 91)
-	assert_true(bd.checksum() != bw.checksum(), "fosa wodna i sucha dają inny stan bitwy")
+	assert_true(bd.checksum() != bw.checksum(), "fosa zalewowa i sucha dają inny stan bitwy")
 	return true
 
 

@@ -629,7 +629,7 @@ func trap_place_problem(grid: BuildGrid, kind: int, cell: Vector2i) -> String:
 			for d: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 				if wall_post(grid, cell + d) and here > (cell + d - keep).length_squared():
 					return ""
-			return "%s: tuż przed wałem albo palisadą, od zewnątrz" % TrapConfig.NAMES[kind]
+			return "%s: tuż przed wałem albo ostrokołem, od zewnątrz" % TrapConfig.NAMES[kind]
 		TrapConfig.Place.NEAR_WALL:
 			for dy in range(-1, 2):
 				for dx in range(-1, 2):

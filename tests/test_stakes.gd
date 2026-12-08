@@ -88,7 +88,7 @@ func _loss_on(b: Battle, side: int, c: Vector2i, seconds: int) -> int:
 
 
 func test_building_data() -> bool:
-	assert_eq(BuildingTypes.NAMES[K.STAKES], "Częstokół", "nazwa")
+	assert_eq(BuildingTypes.NAMES[K.STAKES], "Zasieki", "nazwa")
 	assert_eq(K.STAKES, K.TAX_COLLECTOR + 1, "na końcu rodzajów (stare zapisy bez zmian)")
 	assert_eq(BuildingTypes.size_of(K.STAKES), Vector2i(1, 1), "kratka 1×1")
 	assert_eq(BuildingTypes.category(K.STAKES), BuildingTypes.Category.DEFENSE, "w Umocnieniach")
@@ -113,7 +113,7 @@ func test_building_data() -> bool:
 
 
 func test_o4_in_tree() -> bool:
-	assert_eq(TechTree.tech_name("O4"), "Częstokół", "nazwa")
+	assert_eq(TechTree.tech_name("O4"), "Zasieki", "nazwa")
 	assert_eq(TechTree.branch("O4"), TechTree.Branch.DEFENSE, "Obrona")
 	assert_eq(TechTree.age("O4"), 1, "epoka II")
 	assert_eq(TechTree.requires("O4"), ["O3"] as Array[String], "wymaga O3")
@@ -156,7 +156,7 @@ func test_not_a_battle_building() -> bool:
 	var id := grid.place(Rect2i(c, Vector2i.ONE), K.STAKES, 7)
 	var b := _battle(grid, [[U.RAM, 1], [U.RIDER, 1]], [])
 	assert_true(not b.structures.has(id), "nie jest budynkiem bitwy (nie da się zburzyć)")
-	assert_eq(b.stakes.get(c, 0), 7, "kratka Częstokołu z poziomem")
+	assert_eq(b.stakes.get(c, 0), 7, "kratka Zasieków z poziomem")
 	assert_true(not b.moat.has(c) and not b.water_moat.has(c), "to nie fosa")
 	assert_true(b._structure_at(c) == null, "nie blokuje drogi")
 	assert_true(not b._astar.is_point_solid(c), "piechota przejdzie")
@@ -205,7 +205,7 @@ func test_wounds_attacking_cavalry_only() -> bool:
 		var grid := _castle()
 		grid.place(Rect2i(c, Vector2i.ONE), K.STAKES, level)
 		var b := _battle(grid, [[U.RIDER, 1]], [])
-		assert_eq(_loss_on(b, SIDE.ATTACKER, c, 2), 2 * expected[i], "poziom %d: 2 s na Częstokole" % level)
+		assert_eq(_loss_on(b, SIDE.ATTACKER, c, 2), 2 * expected[i], "poziom %d: 2 s na Zasiekach" % level)
 	var grid := _castle()
 	grid.place(Rect2i(c, Vector2i.ONE), K.STAKES, 10)
 	assert_eq(_loss_on(_battle(grid, [[U.AXE_WARRIOR, 1]], []), SIDE.ATTACKER, c, 3), 0, "piechota bez ran")
@@ -233,7 +233,7 @@ func test_deterministic() -> bool:
 	assert_eq(hp[0], hp[1], "ten sam seed, te same straty")
 	var plain := _castle()
 	assert_true(_battle(plain, [[U.RIDER, 1]], [], 91).checksum() != _battle(grid, [[U.RIDER, 1]], [], 91).checksum(),
-			"Częstokół zmienia stan bitwy")
+			"Zasieki zmienia stan bitwy")
 	return true
 
 

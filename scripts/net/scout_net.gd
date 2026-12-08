@@ -76,7 +76,7 @@ static func error_message(code: String) -> String:
 		"scout_busy":
 			return "Zwiadowcy są już w drodze"
 		"no_building":
-			return "Serwer nie widzi Chaty tropicieli"
+			return "Serwer nie widzi Stanicy zwiadu"
 		"no_tech":
 			return "Serwer nie widzi badania S1"
 		"no_scouts", "attacker_no_castle":

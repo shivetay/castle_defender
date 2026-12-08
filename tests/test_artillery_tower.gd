@@ -44,12 +44,12 @@ func _first(b: Battle, kind: int) -> Battle.Structure:
 # --- Nazwy ----------------------------------------------------------------------------------------------
 
 func test_names_from_level_16() -> bool:
-	assert_eq(BuildingTypes.name_of(K.ROUND_TOWER, null, 15), "Baszta okrągła", "III.5: Baszta okrągła")
-	assert_eq(BuildingTypes.short_name_of(K.ROUND_TOWER, 15), "Okrągła", "III.5: krótka nazwa")
+	assert_eq(BuildingTypes.name_of(K.ROUND_TOWER, null, 15), "Basteja", "III.5: Basteja")
+	assert_eq(BuildingTypes.short_name_of(K.ROUND_TOWER, 15), "Basteja", "III.5: krótka nazwa")
 	for lv in range(16, 21):
 		assert_eq(BuildingTypes.name_of(K.ROUND_TOWER, null, lv), "Baszta artyleryjska", "poziom %d" % lv)
 		assert_eq(BuildingTypes.short_name_of(K.ROUND_TOWER, lv), "Rondel", "krótka nazwa na poziomie %d" % lv)
-	assert_eq(BuildingTypes.name_of(K.ROUND_TOWER, _research(["O11"]), 15), "Baszta okrągła",
+	assert_eq(BuildingTypes.name_of(K.ROUND_TOWER, _research(["O11"]), 15), "Basteja",
 			"O11 nie zmienia nazwy przed epoką IV")
 	assert_eq(BuildingTypes.name_of(K.TOWER, null, 16), "Baszta czworoboczna", "Baszta czworoboczna bez zmian")
 	assert_true(TechTree.effect("O11").contains("Baszta artyleryjska"), "O11 opisuje Basztę artyleryjską")
@@ -67,10 +67,10 @@ func test_own_art_on_every_age_iv_level() -> bool:
 		var data := BuildingArt.make_image(K.ROUND_TOWER, lv, BuildingTypes.State.INTACT).get_data()
 		assert_eq(BuildingArt.make_image(K.ROUND_TOWER, lv, BuildingTypes.State.INTACT).get_data(), data,
 				"poziom %d: ten sam rysunek za każdym razem" % lv)
-		assert_true(data != round, "poziom %d inny niż Baszta okrągła III.5" % lv)
+		assert_true(data != round, "poziom %d inny niż Basteja III.5" % lv)
 		assert_true(not seen.has(data), "poziom %d inny niż niższe poziomy IV" % lv)
 		seen.append(data)
-	assert_eq(BuildingTextures.art_level(14, K.ROUND_TOWER), 14, "Baszta okrągła III bez zmian")
+	assert_eq(BuildingTextures.art_level(14, K.ROUND_TOWER), 14, "Basteja III bez zmian")
 	assert_eq(BuildingTextures.art_level(18, K.TOWER), 16, "Baszta czworoboczna IV dalej jednym rysunkiem")
 	return true
 
@@ -93,7 +93,7 @@ func test_gun_slot_needs_level_16_and_o11() -> bool:
 	var plain := _battle(16, [])
 	assert_eq(plain.gun_slots(_first(plain, K.ROUND_TOWER)), 0, "bez O11 bez miejsca")
 	var old := _battle(15, ["O11"])
-	assert_eq(old.gun_slots(_first(old, K.ROUND_TOWER)), 0, "Baszta okrągła III.5 bez miejsca")
+	assert_eq(old.gun_slots(_first(old, K.ROUND_TOWER)), 0, "Basteja III.5 bez miejsca")
 	return true
 
 

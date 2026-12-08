@@ -78,7 +78,7 @@ func test_stats_costs_and_tech_from_note() -> bool:
 	assert_eq(UnitTypes.unit_name(d), "Drab", "nazwa")
 	assert_eq(UnitTypes.unit_class(d), C.LIGHT, "lekka")
 	assert_eq(UnitTypes.age(d), 3, "epoka IV")
-	assert_eq(UnitTypes.building(d), K.BARRACKS, "Koszary")
+	assert_eq(UnitTypes.building(d), K.BARRACKS, "Kwatery")
 	assert_eq(UnitTypes.required_tech(d), "A52", "A52 Zaciąg drabów")
 	assert_eq([UnitTypes.hp(d), UnitTypes.attack(d), UnitTypes.attack_range(d), UnitTypes.speed(d)], [70, 14, 1, 4],
 			"Drab z notatki Jednostki")

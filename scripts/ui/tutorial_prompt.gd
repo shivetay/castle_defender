@@ -15,7 +15,7 @@ const GAP := 4
 const TEXT_Y := 40
 const LINES: Array[String] = [
 	"Samouczek podświetli, co dotknąć,",
-	"żeby postawić Koszary i wyszkolić",
+	"żeby postawić Kwatery i wyszkolić",
 	"pierwszych żołnierzy.",
 ]
 const QUESTION := "Wyłączyć samouczek?"

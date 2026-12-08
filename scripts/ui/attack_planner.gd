@@ -30,8 +30,8 @@ const HOLD_DRAG := "Przenieś postój: upuść na trawę"
 ## Połowa celu dotyku końca strzałki (min. 12×12 px logicznych).
 const END_HIT := 6
 ## Napis znacznika startu ataku na mapie (#601).
-const START_BADGE := "Start"
-const START2_BADGE := "Start 2"
+const START_BADGE := "Obóz"
+const START2_BADGE := "Obóz 2"
 ## Mgła (#28, #355, #828): chmury nad całym obszarem zamku, bez zarysów budynków.
 ## Margines mgły wokół zabudowy, w kratkach (#355).
 const FOG_MARGIN := 1

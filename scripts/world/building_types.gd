@@ -92,7 +92,7 @@ const AGE_III_NAMES: Dictionary[int, String] = {
 }
 ## Dwór od poziomu 11 to Dom kasztelana (#447, ADR 0042): sama nazwa, rysunek zostaje.
 const AGE_III_SHORT_NAMES: Dictionary[int, String] = {
-	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon", Kind.MANOR: "Kasztelania",
+	Kind.PALISADE: "Mur", Kind.TOWER: "Baszta", Kind.GATE: "Brama", Kind.KEEP: "Donżon", Kind.MANOR: "Dwór",
 }
 ## Nazwy epoki IV (#613): od poziomu 16 Mur kurtynowy staje się niższym i grubszym Murem obniżonym i pogrubionym.
 ## Odporność na kule (−40%) daje mu O13 (#612, ADR 0076). Krótka nazwa zostaje z AGE_III_SHORT_NAMES („Mur”).
@@ -120,22 +120,22 @@ const E := 2
 const S := 4
 const W := 8
 
-const NAMES: Array[String] = ["Wał ziemny", "Palisada", "Brama drewniana", "Wieża drewniana", "Chata drwala", "Dwór",
-		"Chata myśliwego", "Garbarnia", "Wytwórca zbroi skórzanych", "Drzewcarz", "Cięciwiarz", "Łukmistrz",
-		"Strzałmistrz", "Rymarz", "Smolarnia", "Pole lnu", "Rybak", "Stajnia", "Koszary", "Dom drużyny", "Strzelnica",
-		"Wieża grodowa", "Chata tropicieli", "Strażnica", "Komenda umocnień", "Magazyn",
-		"Fosa sucha", "Kopiec", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża sygnałowa", "Młyn", "Targ",
-		"Węglarz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat kuszniczy", "Fosa wodna",
-		"Pomost strzelecki", "Baszta okrągła", "Kapliczka", "Rusznikarnia", "Prochownia", "Tablica",
-		"Warsztat oblężniczy", "Poborca podatkowy", "Częstokół", "Powroźnik", "Trofeum sezonu"]
+const NAMES: Array[String] = ["Wał grodowy", "Ostrokół", "Wrota grodowe", "Stołp drewniany", "Chata rębacza", "Dwór",
+		"Chata łowczego", "Garbarnia", "Skórnik", "Drzewcarz", "Cięciwiarz", "Łukmistrz",
+		"Grotnik", "Rymarz", "Smolarnia", "Pole lnu", "Rybak", "Masztalnia", "Kwatery żołdaków", "Dwór drużyny", "Plac łuczniczy",
+		"Donżon", "Stanica zwiadu", "Stróża", "Kasztelania", "Magazyn",
+		"Suchy rów", "Gródek stożkowaty", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża ogniowa", "Młyn", "Targ",
+		"Mielerz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat samostrzałów", "Fosa zalewowa",
+		"Hurdycja", "Basteja", "Kapliczka", "Puszkarz", "Prochownia", "Tablica",
+		"Warsztat machin", "Poborca podatkowy", "Zasieki", "Powroźnik", "Trofeum sezonu"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
-const SHORT_NAMES: Array[String] = ["Wał", "Palisada", "Brama", "Wieża", "Chata", "Dwór",
-		"Myśliwy", "Garbarnia", "Zbrojarz", "Drzewcarz", "Cięciwy", "Łukmistrz", "Strzały", "Rymarz", "Smolarnia",
-		"Len", "Rybak", "Stajnia", "Koszary", "Drużyna", "Strzelnica", "Donżon",
-		"Tropiciele", "Strażnica", "Komenda", "Magazyn", "Fosa", "Kopiec", "Spichlerz", "Studnia", "Kamień",
-		"Sygnałowa", "Młyn", "Targ", "Węglarz", "Kopalnia",
-		"Kuźnia", "Płatnerz", "Kusze", "Fosa wodna", "Pomost", "Okrągła", "Kapliczka", "Rusznik", "Prochownia",
-		"Tablica", "Machiny", "Poborca", "Częstokół", "Powroźnik", "Trofeum"]
+const SHORT_NAMES: Array[String] = ["Wał", "Ostrokół", "Wrota", "Stołp", "Rębacz", "Dwór",
+		"Łowczy", "Garbarnia", "Skórnik", "Drzewcarz", "Cięciwy", "Łukmistrz", "Grotnik", "Rymarz", "Smolarnia",
+		"Len", "Rybak", "Masztalnia", "Kwatery", "Drużyna", "Strzelnica", "Donżon",
+		"Zwiad", "Stróża", "Kasztelania", "Magazyn", "Przekop", "Kopiec", "Spichlerz", "Studnia", "Kamień",
+		"Ogniowa", "Młyn", "Targ", "Mielerz", "Kopalnia",
+		"Kuźnia", "Płatnerz", "Kusze", "Fosa", "Hurdycja", "Basteja", "Kapliczka", "Puszkarz", "Prochownia",
+		"Tablica", "Machiny", "Poborca", "Zasieki", "Powroźnik", "Trofeum"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.

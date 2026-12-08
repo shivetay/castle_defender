@@ -45,10 +45,10 @@ func test_keep_level_per_age() -> bool:
 
 
 func test_keep_names() -> bool:
-	assert_eq(BuildingTypes.name_of(K.KEEP, null, 1), "Wieża grodowa", "epoka I")
+	assert_eq(BuildingTypes.name_of(K.KEEP, null, 1), "Donżon", "epoka I")
 	assert_eq(BuildingTypes.name_of(K.KEEP, null, 6), "Wieża na kopcu", "epoka II")
 	assert_eq(BuildingTypes.name_of(K.KEEP, null, 11), "Donżon", "epoka III")
-	assert_eq(BuildingTypes.name_of(K.TOWER, null, 6), "Wieża drewniana", "Wieża epoki II bez zmiany nazwy")
+	assert_eq(BuildingTypes.name_of(K.TOWER, null, 6), "Stołp drewniany", "Wieża epoki II bez zmiany nazwy")
 	assert_true(PixelFont.text_width(QueuePanel.row_title(K.KEEP, 6)) <= QueuePanel.TITLE_W, "nazwa mieści się w kolejce")
 	return true
 

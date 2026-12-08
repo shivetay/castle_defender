@@ -79,8 +79,8 @@ const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze"
 		"Górnicy kopią pod murem aż do wyłomu", "Bije machiny wroga, bez nich szturm"]
 ## Komunikat, gdy jednostka oddziału nie umie wykonać manewru (po teście na telefonie Chłopi mieli
 ## Ostrzał z dystansu).
-const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Podpalacze", "nie Taran ani Wóz",
-		"piechota lub Drabiniarz", "Taran lub piechota", "tylko Wóz", "piechota, Kot, Taran, Wóz bojowy",
+const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiarze", "nie Taran ani Wóz",
+		"piechota lub Drabiniarz", "Taran lub piechota", "tylko Wóz", "piechota, Kot, Taran, Wóz wojenny",
 		"nie Taran, Wóz, artyleria ani Wieża", "tylko machiny bez Balisty", "tylko piechota",
 		"tylko Górnik", "tylko konnica"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,

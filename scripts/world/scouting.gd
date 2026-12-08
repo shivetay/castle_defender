@@ -17,7 +17,7 @@ enum Result { OK, NO_BUILDING, NO_TECH, NO_SCOUTS, BUSY, NO_RESOURCES, BAD_TARGE
 ## Stan zwiadu na jeden cel (#576): bez zwiadu, misja w drodze, raport z danymi, raport bez danych.
 enum Mark { NONE, BUSY, INTEL, NO_INTEL }
 
-const MESSAGES: Array[String] = ["", "Najpierw zbuduj Chatę tropicieli", "Najpierw zbadaj S1 Tropiciele",
+const MESSAGES: Array[String] = ["", "Najpierw zbuduj Stanicę zwiadu", "Najpierw zbadaj S1 Tropiciele",
 		"Brak zwiadowców: wyszkol Tropiciela", "Zwiadowcy są już w drodze", "Brak surowców na zwiad",
 		"Tego celu nie da się zwiadować"]
 ## Technologia bazowa zwiadu i ta, która go poprawia.

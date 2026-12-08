@@ -118,13 +118,13 @@ func test_production_matches_game() -> bool:
 			RulerPerks.THRIFTY_PRODUCTION_BONUS]), "perk Gospodarny w funkcji")
 	# żywność Chaty myśliwego z pierwszego przepisu
 	var hunter: Array = GoodsConfig.RECIPES[0]
-	assert_eq(hunter[0], "hunter", "pierwszy przepis to Chata myśliwego")
-	assert_eq(_producer_kind("hunter"), BuildingTypes.Kind.HUNTER, "wytwórca to Chata myśliwego")
+	assert_eq(hunter[0], "hunter", "pierwszy przepis to Chata łowczego")
+	assert_eq(_producer_kind("hunter"), BuildingTypes.Kind.HUNTER, "wytwórca to Chata łowczego")
 	var food := int((hunter[6] as Dictionary).get(R.FOOD, 0))
 	assert_true(sql.contains("HUNTER_FOOD = %d" % food), "żywność na cykl w komentarzu")
 	assert_true(balance.contains("sum(%d * (%d * (array%s)[b.level] / 100))" % [food, int(hunter[2]),
 			_list(GoodsConfig.LEVEL_PERCENT)]), "przepis w funkcji")
-	assert_true(balance.contains("where b.kind = %d), 0)" % BuildingTypes.Kind.HUNTER), "rodzaj Chaty myśliwego w funkcji")
+	assert_true(balance.contains("where b.kind = %d), 0)" % BuildingTypes.Kind.HUNTER), "rodzaj Chaty łowczego w funkcji")
 	assert_true(sql.contains("START = %s" % _list(EconomyConfig.START)), "zapasy nowej gry w komentarzu")
 	assert_true(sql.contains("v_old_amounts := array%s;" % _list(EconomyConfig.START)), "zapasy nowej gry w wyzwalaczu")
 	return true

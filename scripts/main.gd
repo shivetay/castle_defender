@@ -36,7 +36,7 @@ const UPDATE_STORE_NOTE := "Nie udało się otworzyć sklepu"
 ## Komunikat, gdy Rybak nie styka się z wodą (#122).
 const WATER_HINT := "%s musi stać tuż przy rzece"
 ## Pomost strzelecki (#389) staje tylko na gotowym odcinku Wału ziemnego.
-const PLATFORM_HINT := "Pomost stawiasz na gotowym wale ziemnym"
+const PLATFORM_HINT := "Hurdycję stawiasz na gotowym wale grodowym"
 ## Strzałka podglądu budowy na krawędzi mapy (#509).
 const PREVIEW_EDGE_MESSAGE := "Dalej jest już koniec mapy"
 const KEEP_NO_ROOM := "Brak miejsca na donżon: rozbierz coś obok Dworu"
@@ -809,7 +809,7 @@ func _place_watchtower() -> void:
 	if spot.has_area():
 		grid.place(spot, BuildingTypes.Kind.WATCHTOWER)
 	else:
-		push_warning("Brak miejsca na Strażnicę")
+		push_warning("Brak miejsca na Stróżę")
 
 
 ## Po zwolnieniu miejsca (rozbiórka, anulowana budowa) brakujący Targ staje sam (#408).
@@ -1851,7 +1851,7 @@ static func siege_problem(squads: int, keep_id: int) -> String:
 	if keep_id == 0:
 		return KEEP_NO_ROOM
 	if squads == 0:
-		return "Najpierw wyszkol wojsko: Koszary i Wojsko"
+		return "Najpierw wyszkol wojsko: Kwatery i Wojsko"
 	return ""
 
 
@@ -1998,7 +1998,7 @@ func _no_army_message() -> String:
 		return "Całe wojsko w garnizonie Dworu: zmień w Obronie"
 	if not recruitment.battle_squads().is_empty():
 		return NO_ATTACKERS  # sam zwiad (#648)
-	return "Najpierw wyszkol wojsko: Koszary i Wojsko"
+	return "Najpierw wyszkol wojsko: Kwatery i Wojsko"
 
 
 ## Garnizon Dworu (#81) zostaje w zamku, a skład wybiera gracz (#653, #659, ADR 0063).
@@ -4914,7 +4914,7 @@ func _on_check_pressed() -> void:
 	_tick()
 	if not grid.buildings.has(_selected_id) or grid.kinds[_selected_id] != BuildingTypes.Kind.SEAL_HOUSE \
 			or grid.levels[_selected_id] < 1:
-		hud.message = "Najpierw zbuduj Komendę umocnień"
+		hud.message = "Najpierw zbuduj Kasztelanię"
 		return
 	if not seal_check.start(_now_ms()):
 		hud.message = "Trwa sprawdzanie szczelności"
@@ -4931,7 +4931,7 @@ func _on_seal_pressed() -> void:
 	_tick()
 	if not grid.buildings.has(_selected_id) or grid.kinds[_selected_id] != BuildingTypes.Kind.SEAL_HOUSE \
 			or grid.levels[_selected_id] < 1:
-		hud.message = "Najpierw zbuduj Komendę umocnień"
+		hud.message = "Najpierw zbuduj Kasztelanię"
 		return
 	seal_check.prune(grid)
 	if not seal_check.revealed:

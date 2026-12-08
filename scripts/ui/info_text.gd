@@ -120,17 +120,17 @@ static func army(grid: BuildGrid, recruitment: Recruitment, research: Research =
 			barracks += 1
 			levels += Ages.bonus_level(grid.levels[id])
 	if barracks == 0:
-		out.append("- Koszary: brak")
+		out.append("- Kwatery: brak")
 	else:
-		out.append("- Koszary ×%d (poziomy razem %d): +%d" % [barracks, levels, RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL * levels])
+		out.append("- Kwatery ×%d (poziomy razem %d): +%d" % [barracks, levels, RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL * levels])
 	var manor := grid.manor_level()
 	var manor_gain := RecruitmentConfig.manor_army(mini(manor + 1, Ages.MAX_TOTAL_LEVEL)) \
 			- RecruitmentConfig.manor_army(manor)
 	if manor_gain > 0:
 		out.append("Więcej miejsc: ulepsz Dwór (+%d za poziom)" % manor_gain)
-		out.append("albo postaw i ulepszaj Koszary (+%d za poziom)" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
+		out.append("albo postaw i ulepszaj Kwatery (+%d za poziom)" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
 	else:
-		out.append("Więcej miejsc: ulepszaj Koszary (+%d za poziom)" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
+		out.append("Więcej miejsc: ulepszaj Kwatery (+%d za poziom)" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
 	out.append_array(upkeep(grid, recruitment, research))
 	return out
 

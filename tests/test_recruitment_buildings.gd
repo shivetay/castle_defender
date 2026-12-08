@@ -20,10 +20,10 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 
 
 func test_each_class_has_its_building() -> bool:
-	assert_eq(RecruitmentConfig.building_for(C.LIGHT), K.BARRACKS, "lekka: Koszary")
-	assert_eq(RecruitmentConfig.building_for(C.HEAVY), K.WARBAND_HOUSE, "ciężka: Dom drużyny")
+	assert_eq(RecruitmentConfig.building_for(C.LIGHT), K.BARRACKS, "lekka: Kwatery")
+	assert_eq(RecruitmentConfig.building_for(C.HEAVY), K.WARBAND_HOUSE, "ciężka: Dwór drużyny")
 	assert_eq(RecruitmentConfig.building_for(C.RANGED), K.ARCHERY_RANGE, "strzelecka: Strzelnica")
-	assert_eq(RecruitmentConfig.building_for(C.FAST), K.STABLE, "szybka: Stajnia")
+	assert_eq(RecruitmentConfig.building_for(C.FAST), K.STABLE, "szybka: Masztalnia")
 	assert_eq(RecruitmentConfig.building_for(C.SPECIAL), -1, "specjalna: budynek każdej jednostki osobno")
 	for unit_class: int in [C.LIGHT, C.HEAVY, C.RANGED, C.FAST]:
 		assert_eq(RecruitmentConfig.class_of(RecruitmentConfig.building_for(unit_class)), unit_class,
@@ -39,8 +39,8 @@ func test_manor_does_not_recruit() -> bool:
 
 
 func test_technologies_from_tree() -> bool:
-	assert_eq(BuildConfig.required_tech(K.BARRACKS), "", "Koszary od początku epoki I")
-	assert_eq(BuildConfig.required_tech(K.WARBAND_HOUSE), "A45", "Dom drużyny: A45 Drużyna")
+	assert_eq(BuildConfig.required_tech(K.BARRACKS), "", "Kwatery od początku epoki I")
+	assert_eq(BuildConfig.required_tech(K.WARBAND_HOUSE), "A45", "Dwór drużyny: A45 Drużyna")
 	assert_eq(BuildConfig.required_tech(K.ARCHERY_RANGE), "A44", "Strzelnica: A44 Ćwiczenia strzeleckie")
 	for kind: int in [K.WARBAND_HOUSE, K.ARCHERY_RANGE]:
 		assert_true(TechTree.effect(BuildConfig.required_tech(kind)).begins_with("budynek " + BuildingTypes.NAMES[kind]),
@@ -50,11 +50,11 @@ func test_technologies_from_tree() -> bool:
 	var e := Economy.new(T0)
 	var r := Research.new()
 	assert_eq(q.order_build(grid, e, _free_cell(grid, K.BARRACKS), K.BARRACKS, T0, r), BuildQueue.Result.OK,
-			"Koszary bez badań")
+			"Kwatery bez badań")
 	assert_eq(q.order_build(grid, e, _free_cell(grid, K.ARCHERY_RANGE), K.ARCHERY_RANGE, T0, r),
 			BuildQueue.Result.NEEDS_TECH, "Strzelnica bez A44 nie")
 	assert_eq(q.order_build(grid, e, _free_cell(grid, K.WARBAND_HOUSE), K.WARBAND_HOUSE, T0, r),
-			BuildQueue.Result.NEEDS_TECH, "Dom drużyny bez A45 nie (review PR 145)")
+			BuildQueue.Result.NEEDS_TECH, "Dwór drużyny bez A45 nie (review PR 145)")
 	r.done["A45"] = true
 	assert_eq(q.order_build(grid, e, _free_cell(grid, K.WARBAND_HOUSE), K.WARBAND_HOUSE, T0, r),
 			BuildQueue.Result.OK, "po A45 tak")

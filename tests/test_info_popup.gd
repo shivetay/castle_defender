@@ -21,8 +21,8 @@ func test_resource_info_shows_production() -> bool:
 	assert_eq(wood[0], "Zapas: 400 z 1000 (magazyn)", "zapas")
 	assert_eq(wood[1], "Produkcja: +%d na godzinę" % Economy.rates(grid)[R.WOOD], "produkcja")
 	assert_true(wood.has("- gród: +20"), "gród")
-	assert_true(wood.has("- Chata drwala ×2: +150"), "chaty z poziomami 1 i 2")
-	assert_true(wood.has("Więcej daje: Chata drwala (postaw albo ulepsz)"), "jak zdobyć więcej")
+	assert_true(wood.has("- Chata rębacza ×2: +150"), "chaty z poziomami 1 i 2")
+	assert_true(wood.has("Więcej daje: Chata rębacza (postaw albo ulepsz)"), "jak zdobyć więcej")
 	assert_true(" ".join(InfoText.resource(R.STONE, grid, null, amounts)).contains("Magazyn pełny:"), "pełny magazyn")
 	var r := Research.new()
 	r.done["G1"] = true
@@ -38,11 +38,11 @@ func test_army_info_explains_limit() -> bool:
 	grid.place_kind(_spot(grid, K.MANOR), K.MANOR, 1)
 	var rec := Recruitment.new()
 	var text := " | ".join(InfoText.army(grid, rec))
-	assert_true(text.contains("- Dwór poz. 1: +10") and text.contains("- Koszary: brak"), "bez Koszar: %s" % text)
+	assert_true(text.contains("- Dwór poz. 1: +10") and text.contains("- Kwatery: brak"), "bez Kwater: %s" % text)
 	grid.place_kind(_spot(grid, K.BARRACKS), K.BARRACKS, 1)
 	text = " | ".join(InfoText.army(grid, rec))
-	assert_true(text.contains("limit 12") and text.contains("- Koszary ×1 (poziomy razem 1): +2"), "Dwór i Koszary: %s" % text)
-	assert_true(text.contains("ulepsz Dwór") and text.contains("Koszary"), "jak podnieść")
+	assert_true(text.contains("limit 12") and text.contains("- Kwatery ×1 (poziomy razem 1): +2"), "Dwór i Kwatery: %s" % text)
+	assert_true(text.contains("ulepsz Dwór") and text.contains("Kwatery"), "jak podnieść")
 	return true
 
 
@@ -56,8 +56,8 @@ func test_popup_and_touch_targets_fit() -> bool:
 	var army := InfoText.army(grid, Recruitment.new())
 	var barracks_lines := 0
 	for line in army:
-		barracks_lines += int(line.begins_with("- Koszary"))
-	assert_eq(barracks_lines, 1, "12 Koszar w jednej linii")
+		barracks_lines += int(line.begins_with("- Kwatery"))
+	assert_eq(barracks_lines, 1, "12 Kwater w jednej linii")
 	assert_true(Recruitment.MESSAGES[Recruitment.Result.ARMY_FULL].contains("Wojsko"), "komunikat wskazuje licznik Wojsko")
 	var huge := InfoPopup.box_rect(VIEW, 100)
 	assert_true(huge.position.y >= Hud.BAR_H and huge.end.y <= VIEW.y - Hud.BAR_H, "100 linii: okienko dalej między paskami")

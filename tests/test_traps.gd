@@ -64,11 +64,11 @@ func test_requirements_and_places() -> bool:
 	var bare := BuildGrid.new(TerrainMap.generate(WorldSeed.first_playable(1337)))
 	bare.place(bare.manor_spot(64), K.MANOR, 1)
 	bare.place(bare.keep_spot(64), K.KEEP, 1)
-	assert_eq(TrapConfig.requirement_problem(TK.PIT, bare, r, 0), "Wilczy dół: postaw Chata myśliwego", "budynek")
+	assert_eq(TrapConfig.requirement_problem(TK.PIT, bare, r, 0), "Wilczy dół: postaw Chata łowczego", "budynek")
 	assert_eq(TrapConfig.requirement_problem(TK.PIT, g, r, 0), "", "spełnione")
 	var all := _research_all()
 	assert_eq(TrapConfig.requirement_problem(TK.CALTROPS, bare, all, 0), "", "Kolczatka: sama technologia O2")
-	assert_eq(TrapConfig.requirement_problem(TK.FIRE_ARROWS, g, all, 0), "", "Płonące strzały: Strzałmistrz i Smolarnia")
+	assert_eq(TrapConfig.requirement_problem(TK.FIRE_ARROWS, g, all, 0), "", "Płonące strzały: Grotnik i Smolarnia")
 	assert_eq(TrapConfig.requirement_problem(TK.PITCH, g, all, 0), "Wrząca smoła: Epoka II", "smoła od epoki II")
 	assert_eq(TrapConfig.requirement_problem(TK.PITCH, g, all, 1), "", "w epoce II tak")
 	for k in TrapConfig.count():
@@ -213,7 +213,7 @@ func test_fire_arrows_boost_and_ignite_ram() -> bool:
 	_put(axe, c + Vector2i(2, 0))
 	archer.cooldown = 0
 	b._strike_unit(archer, axe)
-	assert_eq(axe.fire, 0, "topornik nie płonie (podpala tylko Taran i Podpalacza)")
+	assert_eq(axe.fire, 0, "topornik nie płonie (podpala tylko Taran i Żagwiarza)")
 	var hp := ram.hp
 	for t in 2 * BattleConfig.TICK_HZ:
 		b.tick += 1

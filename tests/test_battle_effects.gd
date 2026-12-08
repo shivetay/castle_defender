@@ -92,7 +92,7 @@ func test_missile_flies_from_shooter_to_target() -> bool:
 	assert_true(BattleEffects.missile_height(it, 10 + it[2] / 2) > 0, "w połowie lotu nad cieniem")
 	assert_eq(BattleEffects.missile_for(U.ARCHER), BattleEffects.Missile.ARROW, "łucznik: strzała")
 	assert_eq(BattleEffects.missile_for(Battle.FX_TOWER), BattleEffects.Missile.ARROW, "wieża: strzała")
-	assert_eq(BattleEffects.missile_for(U.FIRE_RAISER), BattleEffects.Missile.POT, "podpalacz: garnek smoły")
+	assert_eq(BattleEffects.missile_for(U.FIRE_RAISER), BattleEffects.Missile.POT, "żagwiarz: garnek smoły")
 	var arrow := PackedInt32Array([BattleEffects.Kind.MISSILE, 0, 8, 0, 0, 30, 0, BattleEffects.Missile.ARROW])
 	assert_eq(BattleEffects.missile_height(arrow, 4), 0, "strzała leci płasko")
 	var line := BattleEffects.streak(Vector2i(10, 5), Vector2i(0, 5), Vector2i(30, 5), BattleEffects.ARROW_LEN)
@@ -151,7 +151,7 @@ func test_fire_spreads_to_neighbouring_wood() -> bool:
 	b._burn(s[manor])
 	assert_eq(s[p1].burning, BattleConfig.FIRE_S * BattleConfig.TICK_HZ, "sąsiednia palisada się zajmuje")
 	assert_eq(s[p2].burning, 0, "dalszy odcinek jeszcze nie")
-	assert_eq(s[earth].burning, 0, "wał ziemny nie płonie")
+	assert_eq(s[earth].burning, 0, "wał grodowy nie płonie")
 	for i in spread_ticks:
 		b._burn(s[p1])
 	assert_true(s[p2].burning > 0, "ogień idzie dalej po palisadzie")
