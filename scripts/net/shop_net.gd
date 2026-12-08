@@ -122,7 +122,7 @@ static func parse_catalog(rows: Variant, now_ms: int) -> Array[Group]:
 				continue
 			var g := Group.new()
 			g.id = gid
-			g.name = safe_text(str(r.get("group_name", "")))
+			g.name = local_name(r, "group_name")
 			if g.name.is_empty():
 				g.name = Lang.t("Oferty")
 			g.icon = icon_from(r.get("group_icon"))
@@ -144,7 +144,7 @@ static func offer_from(r: Dictionary, now_ms: int) -> Offer:
 	if not _reward_into(o, r):
 		return null
 	o.slot = clampi(_int(r.get("slot"), 1), 1, MAX_OFFERS)
-	o.name = safe_text(str(r.get("name", "")))
+	o.name = local_name(r, "name")
 	if o.name.is_empty():
 		o.name = default_name(o)
 	var wait := wait_ms(r.get("next_available_at"), r.get("server_now"))
@@ -379,6 +379,17 @@ static func countdown(ms: int) -> String:
 	if hours == 0:
 		return Lang.t("%d min") % minutes
 	return "%d h" % hours if minutes == 0 else Lang.t("%d h %d min") % [hours, minutes]
+
+
+## Nazwa z wiersza katalogu w języku gracza (#451, ADR 0118): po angielsku `<pole>_en`, a gdy jest puste
+## (brak tłumaczenia albo starszy serwer), polska. Obie po safe_text; pusty wynik: nazwa domyślna u wołającego.
+static func local_name(r: Dictionary, field: String) -> String:
+	if Lang.locale == "en":
+		var raw: Variant = r.get(field + "_en")
+		var en := safe_text(raw as String) if raw is String else ""
+		if not en.is_empty():
+			return en
+	return safe_text(str(r.get(field, "")))
 
 
 ## Nazwa z panelu admina tylko ze znaków fontu (bez znaku ikony), najwyżej NAME_MAX znaków.

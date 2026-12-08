@@ -25,6 +25,8 @@ Bitwa liczy się w stałym kroku 30 Hz, na liczbach całkowitych (bez floatów w
 ## Reklamy z nagrodą: Google AdMob
 W grze wtyczka AdMob dla Godot 4, tylko format rewarded, z oknem zgód Google UMP. Przed reklamą gra prosi Edge Function `ad_reward` o jednorazowy nonce (`ad_start`: flaga `ads`, limity doby, zamek). AdMob po obejrzeniu wywołuje weryfikację po stronie serwera (Server-Side Verification) na `ad_reward` z nonce w `custom_data`. Funkcja sprawdza podpis kluczami Google, a `ad_grant` przyznaje nagrodę raz na transakcję i zapisuje ją w `ad_rewards`. Gra czyta wynik z własnego wiersza `ad_rewards`. Oferty za reklamę ustawia panel admina w sklepie (`shop_offers.ad`, katalog `ad_catalog`), a okna ×2 produkcji są w `castle_boosts` ([[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]]). Szczegóły nagród: [[Model wydania]].
 
+Nazwy grup i ofert Targu mają wersję polską (`name`, wymagana) i angielską (`name_en`, opcjonalna). `shop_catalog` zwraca obie, a gra pokazuje tę w języku gracza, bez EN polską ([[ADR/0118-nazwy-ofert-targu-po-angielsku|ADR 0118]]).
+
 Alternatywa: Nakama (open source serwer gier z SDK dla Godot). Ma wbudowane rankingi i matchmaking, ale trzeba go samemu hostować, więc na start jest cięższy.
 
 Powiązane: [[Stack technologiczny]], [[Serwer]], [[Koncept gry]], [[Ekonomia i złoto]], [[ADR/README|ADR]]

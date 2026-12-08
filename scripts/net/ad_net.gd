@@ -111,7 +111,7 @@ static func parse_catalog(rows: Variant, now_ms: int) -> Catalog:
 				continue
 			var g := ShopNet.Group.new()
 			g.id = gid
-			g.name = ShopNet.safe_text(str(r.get("group_name", "")))
+			g.name = ShopNet.local_name(r, "group_name")
 			if g.name.is_empty():
 				g.name = Lang.t("Reklamy")
 			g.icon = ShopNet.icon_from(r.get("group_icon"))
@@ -137,7 +137,7 @@ static func offer_from(r: Dictionary) -> ShopNet.Offer:
 	o.daily_limit = limit
 	o.used_today = clampi(_int(r.get("used_today"), 0), 0, limit)
 	o.slot = clampi(_int(r.get("slot"), 1), 1, ShopNet.MAX_OFFERS)
-	o.name = ShopNet.safe_text(str(r.get("name", "")))
+	o.name = ShopNet.local_name(r, "name")
 	if o.name.is_empty():
 		o.name = ShopNet.default_name(o)
 	o.icon = ShopNet.icon_from(r.get("icon"))
