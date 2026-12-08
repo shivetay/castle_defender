@@ -432,6 +432,52 @@ func test_shop_cards_for_ads() -> bool:
 	return true
 
 
+## Pieczęć reklamy na zamku (#33): pierwsza oferta katalogu do odebrania bez wyboru, w kolejności z admina.
+func test_quick_ad_offer() -> bool:
+	var amounts: Array[int] = [500, 0, 0, 0]
+	var caps: Array[int] = [500, 500, 500, 0]
+	var cat := AdNet.parse_catalog([
+		_row(1, ShopNet.Kind.BOOST, {"boost_minutes": 60}),
+		_row(2, ShopNet.Kind.RESOURCE, {"resource": 0, "amount": 100, "slot": 2}),
+		_row(3, ShopNet.Kind.BUILD, {"build_minutes": 30, "slot": 3}),
+		_row(4, ShopNet.Kind.RESOURCE, {"group_id": 8, "resource": 1, "amount": 100, "used_today": 6}),
+		_row(5, ShopNet.Kind.BOOST, {"group_id": 8, "boost_minutes": 60, "resource": 2, "slot": 2}),
+	], 0)
+	assert_eq(ShopPanel.quick_ad_offer(cat, amounts, caps, true).id, 3,
+			"bez ×2 do wyboru i drewna bez miejsca: skrócenie budowy")
+	assert_eq(ShopPanel.quick_ad_offer(cat, amounts, caps, false).id, 5, "bez budowy: ×2 ze stałym surowcem")
+	cat.groups[1].offers[1].used_today = 6
+	assert_true(ShopPanel.quick_ad_offer(cat, amounts, caps, false) == null, "nic do obejrzenia")
+	amounts[0] = 0
+	assert_eq(ShopPanel.quick_ad_offer(cat, amounts, caps, false).id, 2, "drewno z miejscem w magazynie")
+	cat.total_today = cat.total_limit
+	assert_true(ShopPanel.quick_ad_offer(cat, amounts, caps, true) == null, "łączny limit doby")
+	assert_true(ShopPanel.quick_ad_offer(null, amounts, caps, true) == null, "bez katalogu")
+	return true
+
+
+## Pieczęć stoi pod portretem w całych pikselach, ma cel dotyku co najmniej 12×12 i nie wchodzi na skrzynię ani dar.
+func test_hud_ad_seal_rect() -> bool:
+	for goal: bool in [false, true]:
+		var portrait := Hud.portrait_rect(12, goal)
+		var r := Hud.ad_rect(portrait)
+		assert_eq(r.position, r.position.floor(), "całe piksele")
+		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku")
+		assert_true(r.position.y >= portrait.end.y, "pod portretem")
+		assert_true(not r.intersects(Hud.tax_rect(portrait)) and not r.intersects(Hud.gift_rect(portrait, true)),
+				"obok skrzyni i daru")
+	var hud := Hud.new()
+	hud.ruler_id = "x"
+	assert_true(not hud.shows_ad(), "domyślnie ukryta")
+	hud.ad_seal = Hud.AdSeal.READY
+	assert_true(hud.shows_ad(), "z reklamami widoczna")
+	hud.battle = true
+	assert_true(not hud.shows_ad(), "w bitwie ukryta")
+	hud.free()
+	assert_true(Hud.ad_glows(0) and not Hud.ad_glows(Hud.AD_GLOW_MS), "błysk na początku okresu")
+	return true
+
+
 func test_shop_panel_boost_choice() -> bool:
 	var panel := ShopPanel.new()
 	var e := _economy()

@@ -386,6 +386,20 @@ static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int
 	return CardState.FULL
 
 
+## Oferta dla pieczęci reklamy na zamku (#33): pierwsza w kolejności katalogu (panel admina), którą da się odebrać
+## bez wyboru (ad_card_state READY, bez ×2 z surowcem do wyboru); null: nic na dziś albo brak katalogu.
+static func quick_ad_offer(catalog: AdNet.Catalog, amounts: Array[int], caps: Array[int], building: bool) -> ShopNet.Offer:
+	if catalog == null or catalog.total_used_up():
+		return null
+	for g in catalog.groups:
+		for o in g.offers:
+			if o.kind == ShopNet.Kind.BOOST and o.resource < 0:
+				continue
+			if ad_card_state(o, amounts, caps, building) == CardState.READY:
+				return o
+	return null
+
+
 ## Napis przycisku karty w danym stanie.
 static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 	if o.ad and state == CardState.READY:

@@ -269,6 +269,8 @@ var _ads_catalog_due := false
 var _boosts_due := false
 var _ad_reward_due := false
 const AD_REWARD_PREFIX := "Za reklamę: "
+## Pieczęć reklamy pod portretem (#33) bez oferty do obejrzenia (magazyn pełny, brak budowy, limity ofert).
+const AD_SEAL_EMPTY := "Teraz nic do odebrania za reklamę"
 ## Porzucony atak na gracza (#240): start na serwerze liczy się jak atak na ten zamek przez dobę.
 const ABANDONED_MESSAGE := "Atak porzucony: ten zamek znowu po dobie"
 ## Początek komunikatu o łupie z serwera i jego wersja dla nagrody za falę PvE (#288).
@@ -677,6 +679,7 @@ func _ready() -> void:
 	hud.portrait_pressed.connect(_on_portrait_pressed)
 	hud.tax_pressed.connect(_on_tax_pressed)
 	hud.gift_pressed.connect(_open_gift)
+	hud.ad_pressed.connect(_on_ad_seal_pressed)
 	tutorial_state = PlayerProfile.read_tutorial(PlayerProfile.PATH)
 	if pve_cleared >= PveWaves.COUNT and tutorial_state != TutorialHints.State.DONE:
 		_set_tutorial(TutorialHints.State.DONE)  # 5 fal już obronionych: samouczek się więcej nie pokaże
@@ -1452,6 +1455,7 @@ func _tick() -> void:
 		seal_check.clear()
 	hud.queue_text = ""
 	hud.queue_count = queue.orders.size() + recruitment.orders.size()
+	_refresh_ad_seal()
 	_refresh_tutorial()
 	hud.research_text = "" if not research.is_busy() else Lang.t("Bad. %s") % Hud.format_time(research.remaining_ms(now))
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
@@ -4621,6 +4625,7 @@ func _add_rewarded() -> void:
 	settings_panel.ad_privacy_requested.connect(_on_ad_privacy_requested)
 	net.ads_loaded.connect(_on_ads_loaded)
 	net.boosts_loaded.connect(_on_boosts_loaded)
+	net.flags_loaded.connect(_on_flags_for_ads)
 
 
 ## Zgody na reklamy z Ustawień: formularz Google UMP (wtyczka); w trakcie reklamy tylko komunikat.
@@ -4650,6 +4655,37 @@ func _on_ads_loaded(catalog: AdNet.Catalog, ok: bool) -> void:
 	if shop_panel.visible and _ads_visible():
 		shop_panel.set_ads(_ad_catalog, _ad_catalog != null)
 	_refresh_queue_ad()
+	_refresh_ad_seal()
+
+
+## Flagi z serwera po wejściu online (#33): włączona flaga `ads` bez katalogu ofert pobiera go dla pieczęci.
+func _on_flags_for_ads(ok: bool) -> void:
+	if ok and _ad_catalog == null and _ads_visible():
+		_ads_catalog_due = true
+
+
+## Pieczęć reklamy pod portretem (#33): ukryta bez reklam albo katalogu, błyszczy z ofertą do obejrzenia,
+## przygaszona bez niej (ShopPanel.quick_ad_offer według stanu telefonu; rozstrzyga i tak serwer).
+func _refresh_ad_seal() -> void:
+	if _ad_catalog == null or not _ads_visible():
+		hud.ad_seal = Hud.AdSeal.HIDDEN
+		return
+	var o := ShopPanel.quick_ad_offer(_ad_catalog, economy.amounts, economy.capacities, not queue.orders.is_empty())
+	hud.ad_seal = Hud.AdSeal.READY if o != null else Hud.AdSeal.SPENT
+
+
+## Dotknięcie pieczęci (#33): od razu reklama za pierwszą wolną ofertę z katalogu, bez wyboru nagrody.
+func _on_ad_seal_pressed() -> void:
+	if rewarded != null and rewarded.busy():
+		hud.message = Lang.t("Poczekaj na koniec reklamy")
+		return
+	_tick()
+	var o := ShopPanel.quick_ad_offer(_ad_catalog, economy.amounts, economy.capacities, not queue.orders.is_empty())
+	if o == null:
+		var total := _ad_catalog != null and _ad_catalog.total_used_up()
+		hud.message = AdNet.error_text("total_limit") if total else Lang.t(AD_SEAL_EMPTY)
+		return
+	_on_ad_requested(o.id, -1)
 
 
 ## Okna ×2 z serwera: produkcja do teraz po starych oknach, dalej po nowych.

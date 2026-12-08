@@ -25,6 +25,10 @@ static func paint(hud: Hud) -> void:
 		PixelIcons.draw_gift(hud, gift, pressed == Hud.Target.GIFT)
 		if hud.gift == 2:
 			PixelUi.alert_dot(hud, gift)
+	if hud.shows_ad():
+		var spent := hud.ad_seal == Hud.AdSeal.SPENT
+		PixelIcons.draw_ad_seal(hud, Hud.ad_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty())),
+				Hud.ad_glows(Time.get_ticks_msec()), pressed == Hud.Target.AD, spent)
 	if hud.overlay:
 		pass
 	elif hud.is_card_open() and not hud.battle:
