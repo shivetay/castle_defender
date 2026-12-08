@@ -668,6 +668,10 @@ func _ready() -> void:
 	add_child(sound)
 	settings_panel.sound_on = sound.enabled
 	settings_panel.sound_changed.connect(_on_sound_changed)
+	# język (#64): wybór z Ustawień, a bez niego z telefonu (polski → PL, każdy inny → EN)
+	settings_panel.language = GameLanguage.load_index(OS.get_locale_language())
+	GameLanguage.apply(settings_panel.language)
+	settings_panel.language_changed.connect(_on_language_changed)
 	settings_panel.error_reports = error_logger.is_enabled()
 	settings_panel.error_reports_changed.connect(_on_error_reports_changed)
 	settings_panel.bug_report_submitted.connect(_on_bug_report_submitted)
@@ -4123,6 +4127,11 @@ func _write_push_consent(consent: int) -> void:
 
 
 ## Przełącznik Dźwięk w Ustawieniach (#475): zapisany w profilu, działa od razu.
+func _on_language_changed(index: int) -> void:
+	GameLanguage.apply(index)
+	GameLanguage.save_index(index)
+
+
 func _on_sound_changed(on: bool) -> void:
 	sound.enabled = on
 	var err := PlayerProfile.write_sound(PlayerProfile.PATH, on)

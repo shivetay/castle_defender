@@ -17,6 +17,8 @@ signal tutorial_changed(on: bool)
 signal push_changed(attacks: bool, build: bool)
 ## Gracz włączył albo wyłączył dźwięk (#475).
 signal sound_changed(on: bool)
+## Gracz przełączył język (#64): indeks GameLanguage (PL, EN).
+signal language_changed(index: int)
 ## Gracz chce zalogować się kontem Google (#292).
 signal google_requested
 ## Gracz włączył albo wyłączył raporty błędów (#500, ekran Konto).
@@ -134,7 +136,8 @@ const PUSH_BUILD_OFF := "Koniec budowy: wył."
 const PUSH_UNAVAILABLE := "Powiadomienia działają w grze na Androidzie"
 ## Języki do wyboru (#64). Na razie gra mówi tylko po polsku, angielski to zapowiedź.
 const LANGUAGES: Array[String] = ["polski", "English"]
-const ENGLISH_LATER := "English: wkrótce, na razie po polsku"
+## Po angielsku, bo widzi ją gracz, który wybrał angielski, a napisów EN jeszcze nie ma (#64).
+const ENGLISH_LATER := "English: coming soon, Polish for now"
 const OFFLINE_NOTE := "Gra offline, zapis na telefonie"
 ## Stan połączenia z serwerem (#22) według SupabaseClient.State: DISABLED, CONNECTING, ONLINE, OFFLINE.
 const NET_NOTES: Array[String] = [
@@ -588,8 +591,9 @@ func activate(t: int) -> void:
 	match t:
 		Target.LANGUAGE:
 			language = (language + 1) % LANGUAGES.size()
-			if language != 0:
+			if language != GameLanguage.PL:
 				hint = ENGLISH_LATER
+			language_changed.emit(language)
 		Target.SOUND:
 			sound_on = not sound_on
 			sound_changed.emit(sound_on)
