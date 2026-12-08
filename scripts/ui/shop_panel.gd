@@ -755,7 +755,7 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 			draw_texture(PortraitArt.general_texture(o.general), portrait_pos(r), Color.WHITE if owned or state == CardState.READY \
 					or state == CardState.BUSY else Palette.LOCKED[1])
 			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w() - PIN_W), Palette.INK)
-			PixelFont.draw_text(self, row, PixelFont._fit(Generals.MAIN_PERKS[o.general], general_text_w()), Palette.THATCH[2])
+			PixelFont.draw_text(self, row, PixelFont._fit(Lang.t(Generals.MAIN_PERKS[o.general]), general_text_w()), Palette.THATCH[2])
 		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST:
 			# ikona typu w prawym górnym rogu, nazwa obok niej
 			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)

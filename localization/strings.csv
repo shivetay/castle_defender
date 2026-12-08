@@ -175,7 +175,7 @@ Machikuły,Machicolations
 Machina naciągowa,Torsion engine
 Machiny przeciwwagowe,Counterweight engines
 Magazyn,Storehouse
-Manewr,Manoeuvre
+Manewr,Orders
 Mangonela,Mangonel
 Masztalnia,Horse yard
 Mglisty Bród,Misty Ford
@@ -214,7 +214,7 @@ Obóz,Camp
 Obóz 2,Camp 2
 Obóz ataku,Attack camp
 Odbierz,Collect
-Odwet,Revenge
+Odwet,Avenge
 Odwody,Reserves
 Odwrót,Retreat
 Odwrót do donżonu,Fall back to keep
@@ -1001,3 +1001,256 @@ budynek Wieża ogniowa,building Beacon tower
 "doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka","castle doctrine to pick: Knightly, Walls or Mercantile"
 pozwala zamienić perk władcy na silniejszy: A63 albo O29,lets you swap the ruler perk for a stronger one: A63 or O29
 1 darmowy sabotaż na dzień bez reklamy (efekt wkrótce),1 free sabotage a day without an ad (effect soon)
+epoka %s,Age %s
+Za dużo oddziałów: najwyżej %d,Too many squads: at most %d
+Najwyżej %d oddział dziedzictwa,At most %d legacy squad
+Rozkaz dla nieistniejącego oddziału,Order for a missing squad
+Nieznany manewr,Unknown manoeuvre
+%s: wymaga późniejszej epoki,%s: needs a later age
+"Oddział %d, %s: %s","Squad %d, %s: %s"
+Oddział %d: wskaż oddział do osłony,Squad %d: pick a squad to cover
+Oddział %d: wskaż oddział z Wieżą oblężniczą,Squad %d: pick a squad with a Siege tower
+Oddział %d: wskaż odcinek muru lub bramę,Squad %d: pick a wall section or gate
+Oddział %d: wskaż odcinek muru,Squad %d: pick a wall section
+Oddział %d: wyznacz trasę Wozu,Squad %d: set the Wagon's route
+Najwyżej %d punkty trasy,At most %d route points
+Odwrót: od 0 do 100% strat,Retreat: 0 to 100% losses
+Start: czas nie może być ujemny,Start: time cannot be negative
+Start: wskaż inny oddział,Start: pick another squad
+Start: oddziały czekają na siebie nawzajem,Start: squads wait for each other
+%s: zbadaj %s %s,%s: research %s %s
+nieznane zadanie,unknown task
+Poza mapą,Off the map
+Za daleko od donżonu: najwyżej %d kratek,Too far from the keep: at most %d tiles
+Załoga nie stanie w wodzie,The crew cannot stand in water
+Tu stoi %s,%s stands here
+Tu już jest pułapka,There is a trap here already
+"%s: tuż przed wałem albo ostrokołem, od zewnątrz",%s: just outside a rampart or stockade
+%s: przy murze albo wieży,%s: by a wall or tower
+"%s: tuż przed bramą, od zewnątrz",%s: just outside a gate
+Wszystkie zamki zdobyte!,All castles taken!
+Fala %d %d/%d,Wave %d %d/%d
+"Razem: jedn. %d/%d, Ży %d/%d","Total: units %d/%d, Ży %d/%d"
+Rezerwa: %d oddz.,Reserve: %d sqd
+Rezerwa: %d,Reserve: %d
+Rez. %d,Res. %d
+Łup %d,Loot %d
+Obóz: %s,Camp: %s
+Obóz 2: %s,Camp 2: %s
+brak,none
+Wejście: obóz %d,Entry: camp %d
+Start: %s  Odwrót: %d%%,Start: %s  Retreat: %d%%
+Siła ataku %d,Attack power %d
+Najpierw zwerbuj generała w Dworze,First recruit a general at the Manor
+Generał ataku: %s,Attack general: %s
+Atak bez generała,Attack without a general
+Przenieś koniec: upuść na budynek,Move the end: drop on a building
+Oddział %d: %s,Squad %d: %s
+Oddział %d: wybierz manewr,Squad %d: pick a manoeuvre
+Start: %s,Start: %s
+Odwrót: %s,Retreat: %s
+Manewry: strona %d z %d,Manoeuvres: page %d of %d
+Osłona: potrzebny drugi oddział,Cover: needs a second squad
+Wieża oblężnicza: potrzebny oddział z Wieżą,Siege tower: needs a squad with a Tower
+Niedostępne:,Unavailable:
+strona %d z %d,page %d of %d
+Trasa nie prowadzi przez wodę,The route cannot cross water
+Marsz od postoju,March from the halt
+Trasa,Route
+%s: punkt %d z %d,%s: point %d of %d
+Postój Wozu przeniesiony,Wagon halt moved
+Koniec trasy: wskaż budynek,Route end: pick a building
+Cel: %s,Target: %s
+po %d s,after %d s
+po oddz. %d,after sqd %d
+od razu,at once
+%d%% strat,%d%% losses
+Osłona oddziału %d,Cover for squad %d
+Wieża oddziału %d,Tower of squad %d
+Start: %s  Odwrót: %s,Start: %s  Retreat: %s
+Odblokowany:,Unlocked:
+(epoka %s),(Age %s)
+Załoga:,Garrison:
+"Zaatakowano Cię %d× od ostatniej wizyty (%d %s, %d %s)","You were attacked %d× since your last visit (%d %s, %d %s)"
+Siła obrony %d,Defence power %d
+Komendant: brak,Commander: none
+Komendant: %s,Commander: %s
+%s: dotknij mapy,%s: tap the map
+Patrol 1/%d: dodaj punkt,Patrol 1/%d: add a point
+Patrol %d/%d pkt,Patrol %d/%d pts
+Na murze,On the wall
+Na kopcu,On the mound
+Na wieży,On the tower
+domyślnie: wypad,default: sortie
+domyślnie: %s,default: %s
+domyślnie: na murze,default: on the wall
+domyślnie: przy bramie,default: at the gate
+na murze,on the wall
+na kopcu,on the mound
+na wieży,on the tower
+Najpierw wyszkol wojsko: Kwatery i Wojsko,Train an army first: Quarters and Army
+"Przy donżonie: zmień Zadanie, żeby wskazać miejsce",Guard the keep: change the Task to pick a spot
+"Garnizon Dworu: zmień Zadanie, żeby wskazać miejsce",Manor garrison: change the Task to pick a spot
+"Rezerwa czeka przy donżonie: zmień Zadanie, żeby wskazać miejsce",The reserve waits at the keep: change the Task to pick a spot
+Gaszenie: dotknij Studni,Firefighting: tap a Well
+Studnia: brak miejsca obok,Well: no room next to it
+Oddział %d: gasi pożary przy Studni,Squad %d: fights fires at the Well
+Wypad: dotknij bramy,Sortie: tap a gate
+Wrota: brak miejsca od środka,Gate: no room inside
+Oddział %d: wypad przez bramę,Squad %d: sortie through the gate
+"Oddział %d: %s, %s","Squad %d: %s, %s"
+%s: brak miejsca od środka,%s: no room inside
+"Oddział %d: patrol, punkt %d z %d","Squad %d: patrol, point %d of %d"
+na machiny,engine hunt
+przed murami,before the walls
+"Oddział %d: obrona odcinka, %s","Squad %d: hold the line, %s"
+Oddział %d: obrona odcinka,Squad %d: hold the line
+Usunięto: %s,Removed: %s
+Limit pułapek: %d (wyższy Dwór da więcej),Trap limit: %d (a higher Manor gives more)
+Brak surowców: %s,Not enough resources: %s
+Brak towarów: %s,Not enough goods: %s
+Postawiono: %s (%d/%d),Placed: %s (%d/%d)
+Obrona odcinka: dotknij kratki lub muru,Hold the line: tap a tile or wall
+"Patrol: dotknij trawy, do 3 punktów","Patrol: tap grass, up to 3 points"
+Przed murami: dotknij trawy,Before the walls: tap grass
+Na machiny: dotknij trawy,Engine hunt: tap grass
+Odwrót: dotknij posterunku,Retreat: tap a post
+Garnizon pełny,Garrison full
+Zadania: strona %d z %d,Tasks: page %d of %d
+Oddział %d: Garnizon Dworu %s,Squad %d: Manor garrison %s
+Wieże: najpierw %s,Towers: first %s
+Zasięg wież: %s,Tower range: %s
+widać,shown
+Oddział %d: wybierz zadanie,Squad %d: pick a task
+Specjalizacja: %s,Speciality: %s
+(atak),(attack)
+Werbuj %d Zł,Recruit %d Zł
+Wybierz perk,Pick a perk
+Poz. %d · PD %d,Lvl %d · XP %d
+z PvP,from PvP
+Poz. %d · PD %d/%d · %d Zł%s,Lvl %d · XP %d/%d · %d Zł%s
+za %dh,in %dh
+%s  Siła %d  %s,%s  Power %d  %s
+Zniszczenia: %d%%,Damage: %d%%
+Stracony łup:,Loot lost:
+Łup:,Loot:
+Oblężenie: fala,Siege: wave
+%s (wróg epoki %s),%s (Age %s foe)
+Wróg: %d %s,Foe: %d %s
+Nagroda:,Reward:
+Towary: po %d %s,Goods: %d %s each
+"%s, poz. %d","%s, lvl %d"
+Skład wyprawy,Raid party
+Dotknij oddział: do fali albo z fali,Tap a squad: into or out of the wave
+Dodaj co najmniej jeden oddział do fali 1,Add at least one squad to wave 1
+Manewry,Manoeuvres
+Cel i trasa wyczyszczone,Target and route cleared
+"Wyczyszczone, postój: auto","Cleared, halt: auto"
+Inne strony odcina woda,Water cuts off the other sides
+"Dotknij budynku: cel, trawy: punkt trasy",Tap a building: target; grass: route point
+Cel: nieznany budynek,Target: unknown building
+"Wóz: dotknij trawy, ostatni punkt to postój","Wagon: tap grass, the last point is the halt"
+Ostrzał: postój ręczny,Volley: manual halt
+Postój: ręczny,Halt: manual
+"Postój tylko na lądzie, poza budynkiem","Halt only on land, off buildings"
+Postój: ręczny. Cel poza zasięgiem,Halt: manual. Target out of range
+Przenieś postój: upuść na trawę,Move the halt: drop on grass
+Zablokowany: najpierw zdobądź poprzedni,Locked: take the previous one first
+Atak na zamek,Attack on your castle
+Historia,History
+Obrona bez komendanta,Defence without a commander
+Wybierz pułapkę i dotknij kratki,Pick a trap and tap a tile
+Wybierz oddział i dotknij kratki w strefie,Pick a squad and tap a tile in the zone
+przy donżonie,at the keep
+Obrona murów: dotknij wału lub ostrokołu,Man the walls: tap a rampart or stockade
+"Obrona murów: dotknij muru, wieży lub kopca","Man the walls: tap a wall, tower or mound"
+Zadania,Tasks
+(domyślne),(default)
+Brak,None
+Perk dodatkowy: %s,Extra perk: %s
+Najwyższy poz.,Top level
+Wyszkol,Train
+(ze sklepu),(from shop)
+(top 4),(top 4)
+Limit %d/%d,Limit %d/%d
+Zwolnij,Dismiss
+Przywróć %d Zł,Restore %d Zł
+W rezerwie · Poz. %d · PD %d,In reserve · Lvl %d · XP %d
+Zwolnić: %s?,Dismiss %s?
+Zdjąć: %s?,Bench %s?
+Generałowie tej epoki wkrótce,Generals of this age coming soon
+Wczytuję obrony...,Loading defences...
+Nikt jeszcze nie atakował,Nobody has attacked yet
+Brak połączenia z serwerem,No connection to the server
+Odparty,Repelled
+Zdobyty,Taken
+Obr.,Def.
+Obr. ?,Def. ?
+Do obrony,To defence
+Nagroda: tylko z siecią,Reward: online only
+Bez sieci: boty,Offline: bots
+Szukam graczy...,Looking for players...
+Brak odpowiedzi: boty,No reply: bots
+Za często: boty,Too often: bots
+Brak graczy: boty,No players: bots
+Siła,Power
+Siła ?,Power ?
+Odwet:,Revenge:
+"Idzie na cel i burzy, co stoi na drodze","Goes for the target, smashing what is in the way"
+Punkt ostrzału; marsz tylko bez wroga w zasięgu,Firing point; marches only with no foe in range
+Podpala drewniane budynki,Sets wooden buildings alight
+Obchodzi obronę bokiem,Goes round the defence on the flank
+Wchodzi na mur po drabinach,Climbs the wall on ladders
+"Taran bije bramę, piechota go osłania","The ram hits the gate, infantry guards it"
+Wóz jedzie trasą i czeka na łup,The wagon follows the route and waits for loot
+Idzie przy oddziale i bierze ostrzał,Walks beside a squad and draws fire
+Ściąga obronę i wraca po 15 s,Draws the defence and returns after 15 s
+Machiny biją wskazany mur aż do wyłomu,Engines pound the chosen wall until it breaches
+Piechota jedzie w Wieży i wchodzi na mur,Infantry rides the Tower and boards the wall
+Górnicy kopią pod murem aż do wyłomu,Miners dig under the wall until it breaches
+"Bije machiny wroga, bez nich szturm","Hits enemy engines, then assaults"
+nie Wóz,not the Wagon
+tylko strzelcy,ranged only
+tylko Żagwiarze,Firebrands only
+nie Taran ani Wóz,not the Ram or Wagon
+piechota lub Drabiniarz,infantry or Ladderman
+Taran lub piechota,Ram or infantry
+tylko Wóz,Wagon only
+"piechota, Kot, Taran, Wóz wojenny","infantry, Mantlet, Ram, War wagon"
+"nie Taran, Wóz, artyleria ani Wieża","not Ram, Wagon, artillery or Tower"
+tylko machiny bez Balisty,"engines only, not the Ballista"
+tylko piechota,infantry only
+tylko Górnik,Miner only
+tylko konnica,cavalry only
+"Stoi przy odcinku i bije, kto podejdzie",Holds a section and hits whoever comes
+Krąży między 2-3 punktami trasy,Walks between 2-3 route points
+Czeka za bramą i wyjeżdża na wroga,Waits behind the gate and rides out
+Stoi przy donżonie i go broni,Stands by the keep and guards it
+"Stoi przed murami, bije wroga obok","Stands before the walls, hits foes nearby"
+Czeka przy Studni i gasi pożary,Waits at the Well and puts out fires
+"Stacjonuje w Dworze, ma więcej życia","Stationed in the Manor, more health"
+Staje na murze i broni go z góry,Stands on the wall and defends it from above
+"Czeka przy donżonie, rusza na wyłom","Waits at the keep, rushes to a breach"
+"Broni posterunku, po wyłomie do donżonu","Holds a post, falls back to the keep on a breach"
+"Piechota +10% obrażeń, +10 morale","Infantry +10% damage, +10 morale"
+Oskrzydlenie 20% szybciej,Flanking 20% faster
+"Wał, ostrokół, kopiec +15% wytrz.","Rampart, stockade, mound +15% dur."
+"+15 morale, straty morale -20%","+15 morale, morale loss -20%"
+Szarża konnicy +15% obrażeń,Cavalry charge +15% damage
+"Taran +20% w bramy, Kot osłania o 20%","Ram +20% on gates, Mantlet covers 20%"
+"Baszta przy kopcu, kopiec +15%","Tower by a mound, mound +15%"
+Ciężka piechota +10% życia,Heavy infantry +10% health
+Artyleria +20% w umocnienia,Artillery +20% on fortifications
+"Umocnienia +10%, morale min. 50","Fortifications +10%, morale min. 50"
+Kusznik +15% obrażeń,Crossbowman +15% damage
+"Ciężka piech. +10% życia, +10 morale","Heavy inf. +10% health, +10 morale"
+Łucznik i oszczepnik +15% obrażeń,Archer and javelineer +15% damage
+Żagwiarz +25% obrażeń w budynki,Firebrand +25% damage to buildings
+Wrota +25% wytrzymałości,Gates +25% durability
+Tarczownik -20% od strzał,Shieldbearer -20% from arrows
+Wszyscy +1 szybkości,All +1 speed
+Wszyscy -15% od strzał,All -15% from arrows
++10 morale za budynek/machinę,+10 morale per building/engine
+Pułapki +30% (obrona),Traps +30% (defence)
+Odblokowany,Unlocked
+Wszystkie zamki,All castles

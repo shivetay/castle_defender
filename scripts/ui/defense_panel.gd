@@ -55,7 +55,7 @@ const WALL_HINT_RANGED := "Obrona murów: dotknij muru, wieży lub kopca"
 ## Wstęga listy zadań (#731), jak AttackPanel.PICK_TITLE.
 const PICK_TITLE := "Zadania"
 ## Dopisek przy zadaniu domyślnym oddziału bez ustawionego zadania (#731).
-const DEFAULT_MARK := " (domyślne)"
+const DEFAULT_MARK := "(domyślne)"
 const SQUAD_TILE := AttackPanel.SQUAD_TILE
 const INFO_H := AttackPanel.INFO_H
 ## Napis kafelka pułapki: wcięcie od lewej ramki (znak pułapki albo kłódka), jak w kafelku oddziału.
@@ -171,7 +171,10 @@ static func column(traps_shown: bool) -> Array[int]:
 
 
 static func column_labels(traps_shown: bool) -> Array[String]:
-	return TRAP_LABELS if traps_shown else LABELS
+	var out: Array[String] = []
+	for s in TRAP_LABELS if traps_shown else LABELS:
+		out.append(Lang.t(s))
+	return out
 
 
 ## Cel pod punktem; `count` to liczba kafelków (oddziałów albo rodzajów pułapek w trybie pułapek).
@@ -277,7 +280,7 @@ static func _rows(grid: BuildGrid, inside: Dictionary[Vector2i, bool]) -> Array[
 ## Zwraca komunikat.
 static func next_commander(p: DefensePlan, g: Generals) -> String:
 	if g == null or g.roster.is_empty():
-		return "Najpierw zwerbuj generała w Dworze"
+		return Lang.t("Najpierw zwerbuj generała w Dworze")
 	p.next_commander(g, g.attack_kind)
 	return commander_text(p, g)
 
@@ -289,13 +292,13 @@ static func commander_of(p: DefensePlan) -> int:
 
 ## Dymek premii komendanta pod kartą (#597).
 static func bubble_rect(left: float, p: DefensePlan, g: Generals) -> Rect2:
-	return GeneralCard.bubble_rect(AttackPanel.card_rect(left), GeneralCard.lines(g, commander_of(p), NO_COMMANDER).size(),
+	return GeneralCard.bubble_rect(AttackPanel.card_rect(left), GeneralCard.lines(g, commander_of(p), Lang.t(NO_COMMANDER)).size(),
 			GeneralCard.can_change(g))
 
 
 ## Wskaźnik siły obrony (#263), np. „Siła obrony 245”: załoga, pułapki i umocnienia (Strength.defense).
 static func strength_text(r: Recruitment, p: DefensePlan, g: BuildGrid) -> String:
-	return "Siła obrony %d" % Strength.defense(r, p, g)
+	return Lang.t("Siła obrony %d") % Strength.defense(r, p, g)
 
 
 ## Lewy górny róg siły obrony na karcie komendanta (#597): pierwsza linia obok okręgu, jak siła ataku.
@@ -306,29 +309,29 @@ static func strength_pos(left: float) -> Vector2:
 ## Opis komendanta: „Komendant: brak” albo „Komendant: Wódz drużyny, poz. 2”.
 static func commander_text(p: DefensePlan, g: Generals) -> String:
 	if p.commander < 0 or g == null or not g.has_general(p.commander):
-		return "Komendant: brak"
-	return "Komendant: %s" % Generals.label(g.get_general(p.commander))
+		return Lang.t("Komendant: brak")
+	return Lang.t("Komendant: %s") % Generals.label(g.get_general(p.commander))
 
 
 ## Zadanie oddziału jako tekst: „przy donżonie”, „Obrona odcinka”, „Patrol 2/3 pkt”; bez miejsca
 ## z prośbą o dotknięcie mapy.
 static func task_text(o: DefensePlan.Order, g: BuildGrid = null) -> String:
 	if o == null:
-		return AT_KEEP
+		return Lang.t(AT_KEEP)
 	if o.task == DefensePlan.Task.KEEP or o.task == DefensePlan.Task.GARRISON or o.task == DefensePlan.Task.RESERVE:
 		return Lang.t(DefensePlan.TASK_NAMES[o.task])
 	if o.post == DefensePlan.NO_POST:
-		return "%s: dotknij mapy" % Lang.t(DefensePlan.TASK_NAMES[o.task])
+		return Lang.t("%s: dotknij mapy") % Lang.t(DefensePlan.TASK_NAMES[o.task])
 	if o.task == DefensePlan.Task.PATROL:
 		if o.route.is_empty():
-			return "Patrol 1/%d: dodaj punkt" % (DefensePlan.MAX_ROUTE + 1)
-		return "Patrol %d/%d pkt" % [o.route.size() + 1, DefensePlan.MAX_ROUTE + 1]
+			return Lang.t("Patrol 1/%d: dodaj punkt") % (DefensePlan.MAX_ROUTE + 1)
+		return Lang.t("Patrol %d/%d pkt") % [o.route.size() + 1, DefensePlan.MAX_ROUTE + 1]
 	var station := o.task == DefensePlan.Task.HOLD or o.task == DefensePlan.Task.WALL
 	if station and g != null and DefensePlan.wall_post(g, o.post):
-		return "Na murze"
+		return Lang.t("Na murze")
 	if station and g != null and DefensePlan.station_post(g, o.post):
 		var on := g.building_at(o.post)
-		return "Na kopcu" if on != 0 and g.kinds[on] == BuildingTypes.Kind.MOUND else "Na wieży"
+		return Lang.t("Na kopcu") if on != 0 and g.kinds[on] == BuildingTypes.Kind.MOUND else Lang.t("Na wieży")
 	return Lang.t(DefensePlan.TASK_NAMES[o.task])
 
 
@@ -337,14 +340,14 @@ static func task_text(o: DefensePlan.Order, g: BuildGrid = null) -> String:
 static func default_text(g: BuildGrid, unit_class: int, current_age: int) -> String:
 	var o := DefensePlan.default_order(g, unit_class, current_age) if g != null else null
 	if o == null:
-		return AT_KEEP
+		return Lang.t(AT_KEEP)
 	if o.task == DefensePlan.Task.SORTIE:
-		return "domyślnie: wypad"
+		return Lang.t("domyślnie: wypad")
 	if o.task == DefensePlan.Task.WALL:
-		return "domyślnie: %s" % Lang.t(DefensePlan.TASK_NAMES[DefensePlan.Task.WALL])
+		return Lang.t("domyślnie: %s") % Lang.t(DefensePlan.TASK_NAMES[DefensePlan.Task.WALL])
 	if DefensePlan.wall_post(g, o.post):
-		return "domyślnie: na murze"
-	return "domyślnie: przy bramie"
+		return Lang.t("domyślnie: na murze")
+	return Lang.t("domyślnie: przy bramie")
 
 
 func unit_class_of(i: int) -> int:
@@ -364,8 +367,8 @@ func describe(i: int) -> Array[String]:
 ## Gdzie stoi oddział na stanowisku `cell` (mur, wieża albo Kopiec), małą literą do komunikatu.
 static func station_where(grid: BuildGrid, cell: Vector2i) -> String:
 	if DefensePlan.wall_post(grid, cell):
-		return "na murze"
-	return "na kopcu" if grid.kinds[grid.building_at(cell)] == BuildingTypes.Kind.MOUND else "na wieży"
+		return Lang.t("na murze")
+	return Lang.t("na kopcu") if grid.kinds[grid.building_at(cell)] == BuildingTypes.Kind.MOUND else Lang.t("na wieży")
 
 
 ## Dotknięcie kratki `cell` własnego zamku. Miejsce innego oddziału go wybiera. Odcinek umocnień
@@ -377,60 +380,60 @@ func tap(grid: BuildGrid, cell: Vector2i) -> String:
 	if trap_mode:
 		return tap_trap(grid, cell)
 	if squads.is_empty():
-		return "Najpierw wyszkol wojsko: Kwatery i Wojsko"
+		return Lang.t("Najpierw wyszkol wojsko: Kwatery i Wojsko")
 	var holder := plan.squad_at(cell)
 	if holder != 0 and holder != selected_id() and ids.has(holder):
 		select(ids.find(holder))
-		return "Oddział %d: %s" % [selected + 1, task_text(plan.order_for(holder), grid)]
+		return Lang.t("Oddział %d: %s") % [selected + 1, task_text(plan.order_for(holder), grid)]
 	var o := plan.order_for(selected_id())
 	var patrol := o != null and o.task == DefensePlan.Task.PATROL
 	# Na machiny (#692) stoi na kratce trawy jak Przed murami
 	var field := o != null and (o.task == DefensePlan.Task.FIELD or o.task == DefensePlan.Task.HUNT)
 	var id := grid.building_at(cell) if grid.terrain.in_bounds(cell) else 0
 	if o != null and o.task == DefensePlan.Task.KEEP:
-		return "Przy donżonie: zmień Zadanie, żeby wskazać miejsce"
+		return Lang.t("Przy donżonie: zmień Zadanie, żeby wskazać miejsce")
 	if o != null and o.task == DefensePlan.Task.GARRISON:
-		return "Garnizon Dworu: zmień Zadanie, żeby wskazać miejsce"
+		return Lang.t("Garnizon Dworu: zmień Zadanie, żeby wskazać miejsce")
 	if o != null and o.task == DefensePlan.Task.RESERVE:
-		return "Rezerwa czeka przy donżonie: zmień Zadanie, żeby wskazać miejsce"
+		return Lang.t("Rezerwa czeka przy donżonie: zmień Zadanie, żeby wskazać miejsce")
 	if o != null and o.task == DefensePlan.Task.FIREFIGHT:
 		# Gaszenie pożarów (#35) wskazuje się Studnią: oddział czeka tuż przy niej
 		if id == 0 or grid.kinds[id] != BuildingTypes.Kind.WELL or grid.levels[id] < 1 \
 				or not DefensePlan.zone(grid).has_point(cell):
-			return "Gaszenie: dotknij Studni"
+			return Lang.t("Gaszenie: dotknij Studni")
 		var beside := DefensePlan.section_post(grid, id)
 		if beside == DefensePlan.NO_POST:
-			return "Studnia: brak miejsca obok"
+			return Lang.t("Studnia: brak miejsca obok")
 		o.post = beside
-		return "Oddział %d: gasi pożary przy Studni" % (selected + 1)
+		return Lang.t("Oddział %d: gasi pożary przy Studni") % (selected + 1)
 	if o != null and o.task == DefensePlan.Task.SORTIE:
 		# Wypad konnicy wskazuje się bramą: oddział czeka tuż za nią, od strony donżonu
 		if id == 0 or grid.kinds[id] != BuildingTypes.Kind.GATE or not DefensePlan.zone(grid).has_point(cell):
-			return "Wypad: dotknij bramy"
+			return Lang.t("Wypad: dotknij bramy")
 		var behind := DefensePlan.section_post(grid, id)
 		if behind == DefensePlan.NO_POST:
-			return "Wrota: brak miejsca od środka"
+			return Lang.t("Wrota: brak miejsca od środka")
 		o.post = behind
-		return "Oddział %d: wypad przez bramę" % (selected + 1)
+		return Lang.t("Oddział %d: wypad przez bramę") % (selected + 1)
 	if o != null and o.task == DefensePlan.Task.WALL:
 		# Obrona murów (#399): strzelcy na mur, wieżę albo Kopiec, piechota tylko na wał i palisadę
 		var cls := unit_class_of(selected)
 		if not DefensePlan.wall_task_post(grid, cell, cls):
-			return WALL_HINT_RANGED if cls == RecruitmentConfig.UnitClass.RANGED else WALL_HINT
+			return Lang.t(WALL_HINT_RANGED) if cls == RecruitmentConfig.UnitClass.RANGED else Lang.t(WALL_HINT)
 		plan.set_post(selected_id(), cell)
-		return "Oddział %d: %s, %s" % [selected + 1, station_where(grid, cell), Lang.t(BuildingTypes.NAMES[grid.kinds[id]])]
+		return Lang.t("Oddział %d: %s, %s") % [selected + 1, station_where(grid, cell), Lang.t(BuildingTypes.NAMES[grid.kinds[id]])]
 	if not patrol and not field and DefensePlan.station_post(grid, cell) \
 			and unit_class_of(selected) == RecruitmentConfig.UnitClass.RANGED:
 		# strzelcy stają na samym murze (#20), na wieży (#232) albo na Kopcu (#35)
 		plan.set_post(selected_id(), cell)
-		return "Oddział %d: %s, %s" % [selected + 1, station_where(grid, cell), Lang.t(BuildingTypes.NAMES[grid.kinds[id]])]
+		return Lang.t("Oddział %d: %s, %s") % [selected + 1, station_where(grid, cell), Lang.t(BuildingTypes.NAMES[grid.kinds[id]])]
 	# odcinek umocnień przyciąga tylko Obronę odcinka; punkt patrolu stawia się na trawie (review #181)
 	var section := ""
 	if not patrol and not field and id != 0 and DefensePlan.is_section(grid.kinds[id]) and DefensePlan.zone(grid).has_point(cell):
 		section = Lang.t(BuildingTypes.NAMES[grid.kinds[id]])
 		cell = DefensePlan.section_post(grid, id)
 		if cell == DefensePlan.NO_POST:
-			return "%s: brak miejsca od środka" % section
+			return Lang.t("%s: brak miejsca od środka") % section
 	var problem := DefensePlan.post_problem(grid, cell)
 	if not problem.is_empty():
 		return problem
@@ -440,13 +443,13 @@ func tap(grid: BuildGrid, cell: Vector2i) -> String:
 			o.route.clear()
 		else:
 			o.route.append(cell)
-		return "Oddział %d: patrol, punkt %d z %d" % [selected + 1, o.route.size() + 1, DefensePlan.MAX_ROUTE + 1]
+		return Lang.t("Oddział %d: patrol, punkt %d z %d") % [selected + 1, o.route.size() + 1, DefensePlan.MAX_ROUTE + 1]
 	plan.set_post(selected_id(), cell)
 	if field:
-		return "Oddział %d: %s" % [selected + 1, "na machiny" if o.task == DefensePlan.Task.HUNT else "przed murami"]
+		return Lang.t("Oddział %d: %s") % [selected + 1, Lang.t("na machiny") if o.task == DefensePlan.Task.HUNT else Lang.t("przed murami")]
 	if not section.is_empty():
-		return "Oddział %d: obrona odcinka, %s" % [selected + 1, section]
-	return "Oddział %d: obrona odcinka" % (selected + 1)
+		return Lang.t("Oddział %d: obrona odcinka, %s") % [selected + 1, section]
+	return Lang.t("Oddział %d: obrona odcinka") % (selected + 1)
 
 
 ## Dotknięcie kratki w trybie pułapek (#100): pułapka na kratce znika (bez zwrotu kosztu), inaczej
@@ -455,13 +458,13 @@ func tap_trap(grid: BuildGrid, cell: Vector2i) -> String:
 	var existing := plan.trap_at(cell)
 	if existing != null:
 		plan.remove_trap(cell)
-		return "Usunięto: %s" % Lang.t(TrapConfig.NAMES[existing.kind])
+		return Lang.t("Usunięto: %s") % Lang.t(TrapConfig.NAMES[existing.kind])
 	var problem := TrapConfig.requirement_problem(trap_kind, grid, research, age)
 	if not problem.is_empty():
 		return problem
 	var limit := TrapConfig.limit(grid.manor_level())
 	if plan.traps.size() >= limit:
-		return "Limit pułapek: %d (wyższy Dwór da więcej)" % limit
+		return Lang.t("Limit pułapek: %d (wyższy Dwór da więcej)") % limit
 	problem = plan.trap_place_problem(grid, trap_kind, cell)
 	if not problem.is_empty():
 		return problem
@@ -469,17 +472,17 @@ func tap_trap(grid: BuildGrid, cell: Vector2i) -> String:
 	cost.assign(TrapConfig.COST[trap_kind])
 	var needed: Dictionary = TrapConfig.GOODS_COST[trap_kind]
 	if economy != null and not economy.can_afford(cost):
-		return "Brak surowców: %s" % TrapConfig.cost_text(trap_kind)
+		return Lang.t("Brak surowców: %s") % TrapConfig.cost_text(trap_kind)
 	if goods != null:
 		for good: int in needed:
 			if goods.amounts[good] < int(needed[good]):
-				return "Brak towarów: %s" % TrapConfig.cost_text(trap_kind)
+				return Lang.t("Brak towarów: %s") % TrapConfig.cost_text(trap_kind)
 	if economy != null:
 		economy.spend(cost)
 	if goods != null:
 		goods.take(needed)
 	plan.add_trap(trap_kind, cell)
-	return "Postawiono: %s (%d/%d)" % [Lang.t(TrapConfig.NAMES[trap_kind]), plan.traps.size(), limit]
+	return Lang.t("Postawiono: %s (%d/%d)") % [Lang.t(TrapConfig.NAMES[trap_kind]), plan.traps.size(), limit]
 
 
 ## Opis wybranej pułapki na pasku nad kafelkami: [nazwa; zajęte miejsca albo „zablokowana”]. Koszt rysuje
@@ -506,7 +509,7 @@ static func pick_list(unit_class: int) -> Array[int]:
 
 ## Napis wstęgi listy zadań: „Zadania: 1. Topornik”.
 static func picker_title(index: int, unit: int) -> String:
-	return "%s: %d. %s" % [PICK_TITLE, index + 1, Lang.short(UnitTypes.SHORT_NAMES[unit])] if unit >= 0 else PICK_TITLE
+	return "%s: %d. %s" % [Lang.t(PICK_TITLE), index + 1, Lang.short(UnitTypes.SHORT_NAMES[unit])] if unit >= 0 else Lang.t(PICK_TITLE)
 
 
 ## Co dotknąć na mapie po wyborze zadania `task` bez miejsca (#731) dla klasy `unit_class`; pusty napis:
@@ -514,21 +517,21 @@ static func picker_title(index: int, unit: int) -> String:
 static func place_hint(task: int, unit_class: int) -> String:
 	match task:
 		DefensePlan.Task.HOLD:
-			return "Obrona odcinka: dotknij kratki lub muru"
+			return Lang.t("Obrona odcinka: dotknij kratki lub muru")
 		DefensePlan.Task.WALL:
-			return WALL_HINT_RANGED if unit_class == RecruitmentConfig.UnitClass.RANGED else WALL_HINT
+			return Lang.t(WALL_HINT_RANGED) if unit_class == RecruitmentConfig.UnitClass.RANGED else Lang.t(WALL_HINT)
 		DefensePlan.Task.PATROL:
-			return "Patrol: dotknij trawy, do 3 punktów"
+			return Lang.t("Patrol: dotknij trawy, do 3 punktów")
 		DefensePlan.Task.SORTIE:
-			return "Wypad: dotknij bramy"
+			return Lang.t("Wypad: dotknij bramy")
 		DefensePlan.Task.FIELD:
-			return "Przed murami: dotknij trawy"
+			return Lang.t("Przed murami: dotknij trawy")
 		DefensePlan.Task.HUNT:
-			return "Na machiny: dotknij trawy"
+			return Lang.t("Na machiny: dotknij trawy")
 		DefensePlan.Task.FIREFIGHT:
-			return "Gaszenie: dotknij Studni"
+			return Lang.t("Gaszenie: dotknij Studni")
 		DefensePlan.Task.RETREAT:
-			return "Odwrót: dotknij posterunku"
+			return Lang.t("Odwrót: dotknij posterunku")
 	return ""
 
 
@@ -550,13 +553,13 @@ func task_missing(task: int) -> String:
 		return why
 	if task == DefensePlan.Task.GARRISON and (recruitment == null
 			or not plan.garrison_fits(selected_id(), recruitment, castle)):
-		return ("Garnizon pełny " + garrison_text()).strip_edges()
+		return (Lang.t("Garnizon pełny") + " " + garrison_text()).strip_edges()
 	return ""
 
 
 ## Druga linia wiersza zablokowanego zadania: „Wymaga: …”, a przy pełnym Dworze sam stan garnizonu.
 static func lock_line(task: int, why: String) -> String:
-	return why if task == DefensePlan.Task.GARRISON and why.begins_with("Garnizon") else "Wymaga: " + why
+	return why if task == DefensePlan.Task.GARRISON and why.begins_with(Lang.t("Garnizon pełny")) else Lang.t("Wymaga:") + " " + why
 
 
 ## Wiersze otwartej listy wybranego oddziału (bieżąca strona, z AttackPanel.MORE przy kilku stronach).
@@ -572,7 +575,7 @@ func _all_picks() -> Array[int]:
 func next_page() -> void:
 	var pages := AttackPanel.page_count(_all_picks().size())
 	pick_page = (pick_page + 1) % pages
-	hint.emit("Zadania: strona %d z %d" % [pick_page + 1, pages])
+	hint.emit(Lang.t("Zadania: strona %d z %d") % [pick_page + 1, pages])
 	queue_redraw()
 
 
@@ -585,12 +588,12 @@ func choose(task: int) -> void:
 		return
 	var why := task_missing(task)
 	if not why.is_empty():
-		hint.emit(why if why.begins_with("Garnizon") else "%s: %s" % [Lang.t(DefensePlan.TASK_NAMES[task]), why])
+		hint.emit(why if why.begins_with(Lang.t("Garnizon pełny")) else "%s: %s" % [Lang.t(DefensePlan.TASK_NAMES[task]), why])
 		return
 	picking = false
 	var o := plan.set_task(selected_id(), task)
 	if o.task == DefensePlan.Task.GARRISON:
-		changed.emit("Oddział %d: Garnizon Dworu %s" % [selected + 1, garrison_text()])
+		changed.emit(Lang.t("Oddział %d: Garnizon Dworu %s") % [selected + 1, garrison_text()])
 		return
 	if o.task == DefensePlan.Task.SORTIE or o.task == DefensePlan.Task.FIREFIGHT:
 		o.post = DefensePlan.NO_POST  # brama albo Studnia do wskazania
@@ -601,7 +604,7 @@ func choose(task: int) -> void:
 	if o.post == DefensePlan.NO_POST and not place.is_empty():
 		changed.emit(place)
 		return
-	changed.emit("Oddział %d: %s" % [selected + 1, task_text(o, castle)])
+	changed.emit(Lang.t("Oddział %d: %s") % [selected + 1, task_text(o, castle)])
 
 
 ## Zajęte miejsca garnizonu Dworu i pojemność (#81), np. „8/12”.
@@ -612,7 +615,7 @@ func garrison_text() -> String:
 
 
 static func tower_text(priority: int) -> String:
-	return "Wieże: najpierw %s" % Lang.t(DefensePlan.TOWER_PRIORITY_NAMES[priority])
+	return Lang.t("Wieże: najpierw %s") % Lang.t(DefensePlan.TOWER_PRIORITY_NAMES[priority])
 
 
 ## Wybiera oddział `i` i przewija pasek tak, żeby było go widać.
@@ -710,7 +713,7 @@ func _picker_input(touch: InputEventScreenTouch) -> bool:
 			get_viewport().set_input_as_handled()
 			_pressed = Target.NONE
 			_swallow_release = true
-			hint.emit(HINT)
+			hint.emit(Lang.t(HINT))
 			return true
 	return false
 
@@ -726,20 +729,20 @@ func activate(t: int) -> void:
 		return
 	if t == Target.TRAPS:
 		trap_mode = true
-		changed.emit(TRAP_HINT)
+		changed.emit(Lang.t(TRAP_HINT))
 		return
 	if t == Target.CREW:
 		trap_mode = false
-		changed.emit(HINT)
+		changed.emit(Lang.t(HINT))
 		return
 	if t >= Target.SQUAD:
 		select(t - Target.SQUAD)
-		changed.emit("Oddział %d: %s" % [selected + 1, HINT])
+		changed.emit(Lang.t("Oddział %d: %s") % [selected + 1, Lang.t(HINT)])
 		return
 	match t:
 		Target.MORE:
 			first = next_first(squads.size(), tiles_fit(content_left, content_right), first)
-			changed.emit(HINT)
+			changed.emit(Lang.t(HINT))
 		Target.BACK:
 			back_requested.emit()
 		Target.REPLAYS:
@@ -750,7 +753,7 @@ func activate(t: int) -> void:
 			changed.emit(next_commander(plan, generals))
 		Target.REACH:
 			show_tower_reach = not show_tower_reach
-			changed.emit("Zasięg wież: %s" % ("widać" if show_tower_reach else "ukryty"))
+			changed.emit(Lang.t("Zasięg wież: %s") % (Lang.t("widać") if show_tower_reach else "ukryty"))
 		Target.TOWERS:
 			plan.tower_priority = (plan.tower_priority + 1) % DefensePlan.TOWER_PRIORITY_NAMES.size()
 			changed.emit(tower_text(plan.tower_priority))
@@ -758,11 +761,11 @@ func activate(t: int) -> void:
 			if selected_id() != 0:
 				picking = not picking
 				pick_page = 0
-				hint.emit("Oddział %d: wybierz zadanie" % (selected + 1) if picking else HINT)
+				hint.emit(Lang.t("Oddział %d: wybierz zadanie") % (selected + 1) if picking else Lang.t(HINT))
 		Target.CLEAR:
 			if selected_id() != 0:
 				plan.clear_post(selected_id())
-				changed.emit("Oddział %d: %s" % [selected + 1, default_text(castle, unit_class_of(selected), age)])
+				changed.emit(Lang.t("Oddział %d: %s") % [selected + 1, default_text(castle, unit_class_of(selected), age)])
 
 
 func _draw() -> void:
@@ -771,7 +774,7 @@ func _draw() -> void:
 	_draw_screen()
 	if bubble and not trap_mode and not picking:
 		var box := bubble_rect(content_left, plan, generals)
-		GeneralCard.draw_bubble(self, box, GeneralCard.lines(generals, commander_of(plan), NO_COMMANDER),
+		GeneralCard.draw_bubble(self, box, GeneralCard.lines(generals, commander_of(plan), Lang.t(NO_COMMANDER)),
 				GeneralCard.can_change(generals), _pressed == Target.CHANGE)
 
 
@@ -797,7 +800,7 @@ func _draw_screen() -> void:
 	if not trap_mode and not picking:
 		_draw_card()
 		# włączony zasięg wież: przycisk wciśnięty
-		Hud.paint_button(self, reach_rect(content_left), REACH_LABEL, _pressed == Target.REACH or show_tower_reach, false)
+		Hud.paint_button(self, reach_rect(content_left), Lang.t(REACH_LABEL), _pressed == Target.REACH or show_tower_reach, false)
 	if not trap_mode and squads.is_empty():
 		return
 	PixelUi.panel(self, panel_rect(view, content_left, content_right), PixelUi.theme_age)
@@ -813,7 +816,7 @@ func _draw_screen() -> void:
 	for slot in shown.size():
 		_draw_tile(tile_rect(view, content_left, slot), shown[slot])
 	if squads.size() > fit:
-		Hud.paint_button(self, tile_rect(view, content_left, shown.size()), MORE_LABEL, _pressed == Target.MORE, false)
+		Hud.paint_button(self, tile_rect(view, content_left, shown.size()), Lang.t(MORE_LABEL), _pressed == Target.MORE, false)
 	if picking:
 		_draw_picker()
 
@@ -837,8 +840,8 @@ func _draw_picker() -> void:
 			continue
 		var why := task_missing(task)
 		var chosen := task == current
-		var title: String = Lang.t(DefensePlan.TASK_NAMES[task]) + (DEFAULT_MARK if chosen and defaulted else "")
-		AttackPanel.draw_pick_row(self, r, title, DefensePlan.TASK_DESC[task] if why.is_empty() else lock_line(task, why),
+		var title: String = Lang.t(DefensePlan.TASK_NAMES[task]) + (" " + Lang.t(DEFAULT_MARK) if chosen and defaulted else "")
+		AttackPanel.draw_pick_row(self, r, title, Lang.t(DefensePlan.TASK_DESC[task]) if why.is_empty() else lock_line(task, why),
 				chosen, not why.is_empty(), pressed)
 
 

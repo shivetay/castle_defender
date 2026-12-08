@@ -2488,7 +2488,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	# skład wybrał gracz na ekranie Skład wyprawy (#653, ADR 0063); pasek mówi, ilu zostaje w domu
 	var all := recruitment.attack_squads(defense.garrison_ids()).size()
 	if all <= army.size():
-		hud.message = AttackPlanner.HINT
+		hud.message = Lang.t(AttackPlanner.HINT)
 	else:
 		hud.message = "W ataku %d z %d oddziałów" % [army.size(), all]
 	queue_redraw()
@@ -2778,7 +2778,7 @@ func _finish_attack(b: Battle) -> void:
 
 ## Linia odblokowania w oknie wyniku, gdy zdobytych jest już `beaten` zamków.
 static func _unlock_line(beaten: int) -> String:
-	return "Wszystkie zamki zdobyte!" if beaten >= BotRoster.COUNT else BotPicker.unlock_text(beaten)
+	return Lang.t("Wszystkie zamki zdobyte!") if beaten >= BotRoster.COUNT else BotPicker.unlock_text(beaten)
 
 
 ## Pierwsza wygrana z zamkiem `bot` (#26): odblokowuje kolejny, a następna Wyprawa idzie od razu na nowy zamek.
@@ -3386,7 +3386,7 @@ func _on_defence_pressed() -> void:
 	defense_panel.open(defense, army, recruitment.defense_ids(), grid, grid.age())
 	hud.overlay = true
 	camera.look_at_world(Vector2(DefensePlan.keep_center(grid) * TerrainMap.CELL))
-	hud.message = DefensePanel.HINT
+	hud.message = Lang.t(DefensePanel.HINT)
 	queue_redraw()
 
 

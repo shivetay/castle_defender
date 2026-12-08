@@ -126,6 +126,9 @@ func test_panel_texts_have_english() -> bool:
 		texts.append(str(v))
 	for row: Array in TechTree.TECHS:
 		texts.append(row[6] as String)
+	for list: Array[String] in [AttackPlan.MANOEUVRE_DESC, AttackPlan.UNIT_HINTS, DefensePlan.TASK_DESC, Generals.MAIN_PERKS,
+			Generals.PERK_DESC, ResultPanel.UNLOCK_PREFIXES]:
+		texts.append_array(list)
 	for s in texts:
 		assert_true(Lang.has_en(s), "EN dla „%s”" % s)
 	return true
@@ -141,6 +144,15 @@ func test_english_buttons_fit() -> bool:
 		[QueuePanel.CANCEL_W, [QueuePanel.CANCEL_LABEL, QueuePanel.CONFIRM_LABEL, QueuePanel.AD_LABEL, QueuePanel.MORE_LABEL]],
 		[RecruitPanel.BUTTON_SIZE.x, [RecruitPanel.TRAIN_LABEL, RecruitPanel.INFO_LABEL, RecruitPanel.COST_LABEL,
 				RecruitPanel.PROD_LABEL, RecruitPanel.STOCK_LABEL, RecruitPanel.NEW_SQUAD_LABEL]],
+		[Hud.BUTTON_SIZE.x, AttackPanel.LABELS + DefensePanel.LABELS + DefensePanel.TRAP_LABELS + [AttackPanel.MORE_LABEL,
+				DefensePanel.MORE_LABEL]],
+		[GeneralsPanel.BUTTON_SIZE.x, [GeneralsPanel.CLOSE_LABEL, GeneralsPanel.BACK_LABEL, GeneralsPanel.DONE_LABEL,
+				GeneralsPanel.TRAIN_LABEL, GeneralsPanel.SHOP_LABEL, GeneralsPanel.DISMISS_LABEL, GeneralsPanel.RESERVE_LABEL]],
+		[ReplayPanel.REVENGE_W, [ReplayPanel.REVENGE_LABEL]],
+		[ReplayPanel.BUTTON.x, [ReplayPanel.CLOSE_LABEL]],
+		[ResultPanel.BUTTON.x, [ResultPanel.CLOSE_LABEL, ResultPanel.DEFENSE_LABEL]],
+		[SiegePrompt.BUTTON.x, [SiegePrompt.START_LABEL, SiegePrompt.BACK_LABEL]],
+		[DefenseNotice.BUTTON.x, [DefenseNotice.HISTORY_LABEL]],
 		[SettingsPanel.CONFIRM_BUTTON.x, [SettingsPanel.LABELS[SettingsPanel.Target.CONFIRM_YES],
 				SettingsPanel.LABELS[SettingsPanel.Target.CONFIRM_NO], SettingsPanel.TUTORIAL_YES, SettingsPanel.ACCOUNT_SWITCH_YES]],
 	]
