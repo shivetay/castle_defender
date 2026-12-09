@@ -408,6 +408,52 @@ func test_flow_failures() -> bool:
 	return true
 
 
+## Serwer sprawdza budowę i magazyn w kopii zamku (#929): świeże zlecenie idzie na serwer od razu, a nonce czeka na
+## zapis zamku, najdłużej SYNC_TIMEOUT_MS. Bez niewysłanych zmian nonce idzie od razu (test_flow_grants_only_after_server).
+func test_flow_waits_for_castle_sync() -> bool:
+	var f := _flow()
+	var net := f[0] as SupabaseClient
+	var plugin := f[1] as FakeAds
+	var ads := f[2] as RewardedAds
+	var done := f[3] as Array
+	net.sync_state.player_id = UID
+	net.sync_state.revision = 5
+	net.sync_state.nickname = "Mieszko"
+	net.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, {}, "Mieszko", true)
+	assert_true(net.is_castle_unsent(), "zlecenie budowy jeszcze nie na serwerze")
+	plugin.consented = true
+	plugin.loaded = true
+	ads.watch(5)
+	assert_eq(ads.step, RewardedAds.Step.SYNCING, "reklama wczytana, czeka na zapis zamku")
+	ads.tick(0)
+	net.handle_castle_rest(SupabaseClient.CastleCall.GET, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify([{
+		"map_seed": 4242, "save_version": SaveGame.FORMAT_VERSION, "revision": 5, "data": {"n": 0},
+	}]))
+	assert_eq(int(net.sent_requests[-1]["call"]), SupabaseClient.CastleCall.PUSH, "zamek idzie na serwer")
+	ads.tick(100)
+	assert_eq(ads.step, RewardedAds.Step.SYNCING, "zapis w drodze: dalej bez nonce")
+	net.handle_castle_rest(SupabaseClient.CastleCall.PUSH, HTTPRequest.RESULT_SUCCESS, 200, "[{\"revision\": 6}]")
+	assert_true(not net.is_castle_unsent(), "zamek na serwerze")
+	ads.tick(200)
+	assert_eq(ads.step, RewardedAds.Step.STARTING, "nonce po zapisie zamku")
+	assert_eq(int((net.sent_requests[-1]["body"] as Dictionary)["offer_id"]), 5, "prośba o nonce")
+	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 409, "{\"error\": \"daily_limit\"}")
+	assert_eq(done[-1][2], "daily_limit", "koniec próby")
+	# zapis nie dochodzi (poprzedni w drodze): po SYNC_TIMEOUT_MS nonce idzie mimo to, decyduje serwer
+	net.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 2}, {}, "Mieszko", true)
+	plugin.loaded = true
+	ads.watch(5)
+	assert_eq(ads.step, RewardedAds.Step.SYNCING, "znowu czeka")
+	ads.tick(1000)
+	ads.tick(1000 + RewardedAds.SYNC_TIMEOUT_MS - 1)
+	assert_eq(ads.step, RewardedAds.Step.SYNCING, "przed końcem czasu bez nonce")
+	ads.tick(1000 + RewardedAds.SYNC_TIMEOUT_MS)
+	assert_eq(ads.step, RewardedAds.Step.STARTING, "po czasie nonce mimo to")
+	_free(f)
+	SaveGame.delete(SYNC_PATH)
+	return true
+
+
 # --- Targ i Kolejka -------------------------------------------------------------------------------------
 
 func test_shop_cards_for_ads() -> bool:

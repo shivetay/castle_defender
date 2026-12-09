@@ -2,7 +2,9 @@ class_name RewardedAds
 extends Node
 ## Reklama z nagrodą od dotknięcia do wyniku z serwera (#33, ADR 0074), nad wtyczką Androida `DunholdAds`
 ## (`tools/android/ads_plugin/`) i SupabaseClient.
-## Kolejność: zgody UMP (`request_consent`) → wczytanie reklamy → nonce z serwera (`ad_reward`, sprawdza flagę,
+## Kolejność: zgody UMP (`request_consent`) → wczytanie reklamy → zapis zamku na serwerze (#929: serwer sprawdza
+## budowę i magazyn w kopii zamku, a zamek idzie najwyżej co SupabaseClient.PUSH_INTERVAL_S, więc próba wysyła go od
+## razu i czeka na niego najwyżej SYNC_TIMEOUT_MS) → nonce z serwera (`ad_reward`, sprawdza flagę,
 ## limity, zamek i warunek oferty) → reklama z `user_id` i nonce dla SSV → po zamknięciu odczyt własnego wiersza
 ## `ad_rewards` co AdNet.POLL_EVERY_MS przez AdNet.POLL_TIMEOUT_MS. Telefon nie dolicza niczego sam: wynik
 ## (`finished`) niesie kopię nagrody z serwera albo kod błędu (AdNet.ERROR_TEXT). Sygnał wtyczki `reward_earned`
@@ -12,9 +14,11 @@ extends Node
 ## Koniec próby: `claim` jak AdNet.claim_from (pusty przy błędzie), `error` pusty przy nagrodzie.
 signal finished(offer_id: int, claim: Dictionary, error: String)
 
-enum Step { IDLE, CONSENT, LOADING, STARTING, SHOWING, POLLING }
+enum Step { IDLE, CONSENT, LOADING, SYNCING, STARTING, SHOWING, POLLING }
 
 const SINGLETON := "DunholdAds"
+## Najdłuższe czekanie na zapis zamku przed prośbą o nonce; potem prośba idzie mimo to i decyduje serwer.
+const SYNC_TIMEOUT_MS := 8000
 
 var client: SupabaseClient
 ## Wtyczka Androida albo atrapa w testach (te same metody i sygnały); null: reklamy niedostępne.
@@ -26,6 +30,8 @@ var nonce := ""
 var _poll_until := 0
 var _poll_next := 0
 var _poll_sent := false
+## Koniec czekania na zapis zamku (zegar monotoniczny); -1: ustala go pierwszy `tick` w kroku SYNCING.
+var _sync_until := -1
 
 
 ## Podłącza klienta Supabase i wtyczkę (domyślnie singleton `DunholdAds`, jeśli eksport go zawiera).
@@ -66,6 +72,8 @@ func watch(id: int, res: int = -1) -> bool:
 	if not available():
 		_finish({}, "no_plugin")
 		return true
+	if client != null:
+		client.flush()  # zamek ze świeżym zleceniem idzie na serwer, zanim ten sprawdzi budowę (#929)
 	if bool(plugin.call("can_request_ads")):
 		_load()
 	else:
@@ -85,6 +93,12 @@ func show_privacy_options() -> bool:
 
 ## Odpytywanie wyniku; `now_ms` z zegara monotonicznego (Time.get_ticks_msec).
 func tick(now_ms: int) -> void:
+	if step == Step.SYNCING:
+		if _sync_until < 0:
+			_sync_until = now_ms + SYNC_TIMEOUT_MS
+		if now_ms >= _sync_until or client == null or not client.is_castle_unsent():
+			_start()
+		return
 	if step != Step.POLLING or _poll_sent:
 		return
 	if now_ms >= _poll_until:
@@ -119,6 +133,15 @@ func _on_consent_finished(can_request: bool) -> void:
 func _on_ad_loaded() -> void:
 	if step != Step.LOADING:
 		return
+	if client != null and client.is_castle_unsent():
+		step = Step.SYNCING
+		_sync_until = -1
+		return
+	_start()
+
+
+## Prośba o nonce: serwer sprawdza flagę, limity, zamek i warunek oferty.
+func _start() -> void:
 	step = Step.STARTING
 	if client == null or not client.start_ad(offer_id, resource):
 		_finish({}, SupabaseClient.NETWORK_ERROR)
