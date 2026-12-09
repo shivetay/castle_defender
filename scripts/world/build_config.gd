@@ -174,7 +174,7 @@ const MANOR_TIME_S: Array[int] = [0, 0, 0, 0, 0,
 ## Odcinki wału i palisady (#371): najdłuższy odcinek stawiany jednym zleceniem i dopłata w złocie
 ## za długość 1, 2, 3 (indeks = długość − 1). Materiały i czas liczą się ×długość. TYMCZASOWE.
 const SEGMENT_MAX := 3
-const SEGMENT_GOLD: Array[int] = [0, 2, 5]
+const SEGMENT_GOLD: Array[int] = [0, 1, 3]
 
 ## Kolejka budowy: jeden budowniczy, a za nim do 3 czekających zleceń.
 const BUILDERS := 1

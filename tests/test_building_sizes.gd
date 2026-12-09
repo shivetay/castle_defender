@@ -9,9 +9,9 @@ const GROWN_3X2: Array[int] = [K.WARBAND_HOUSE, K.ARCHERY_RANGE, K.STABLE, K.WAR
 ## Suma MD5 obrazów 2×2 (poziomy 0–6, 4 stany, 5 stron przybudówki): wszystkie rodzaje 2×2 oraz powiększone
 ## rodzaje narysowane w starym rozmiarze 2×2. Strażnik przypadkowych zmian rysunku; nowa wartość po celowym
 ## przerysowaniu budynków epoki I (#667, ADR 0067), budynków MVP w tym samym stylu (#667, krok 4) i budynków
-## epok II–IV z obrysem BUILDING_OUTLINE i znakami epok w nowych rampach (#667, krok 5, ADR 0071) oraz po licach
-## od południa na Wieży, Wieży grodowej i Strażnicy (ADR 0067).
-const GOLDEN_2X2 := "e9c34fd595255f29fc6b6d7c7f8e97e8"
+## epok II–IV z obrysem BUILDING_OUTLINE i znakami epok w nowych rampach (#667, krok 5, ADR 0071), potem placu
+## budowy bez odstępu od strony muru (#940) i lic od południa na Wieży, Wieży grodowej i Strażnicy (#938, ADR 0067).
+const GOLDEN_2X2 := "d6a1084e4cc04e331bc77a0d99b22df4"
 
 
 func test_size_table() -> bool:

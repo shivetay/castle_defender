@@ -138,6 +138,40 @@ func test_building_stays_on_its_cells_next_to_wall() -> bool:
 	return true
 
 
+## Przyklejanie tylko o jedną kratkę prosto do muru (#940): budynek nie zjeżdża wzdłuż linii, a stojący już przy
+## murze zostaje w dotkniętym miejscu, nawet gdy styka się z nim tylko jedną kratką.
+func test_stick_moves_one_cell_toward_wall_only() -> bool:
+	var grid := _grid(true)
+	assert_true(o.x >= 0, "wolne pole na mapie")
+	# koniec linii (k = 11): budynek pod końcem muru, wystający za niego, styka się jedną kratką
+	var touching := grid.placement_for(o + Vector2i(11, 8), K.TANNERY, true)
+	assert_eq(touching, Rect2i(o + Vector2i(11, 8), Vector2i(2, 2)), "już przy murze: bez przesuwania wzdłuż linii")
+	var gap := grid.placement_for(o + Vector2i(11, 9), K.TANNERY, true)
+	assert_eq(gap, Rect2i(o + Vector2i(11, 8), Vector2i(2, 2)), "kratka odstępu: tylko o jedną kratkę w górę")
+	# za końcem linii (k = 12..13): mur tylko po skosie, więc budynek zostaje tam, gdzie dotknięto
+	var past := grid.placement_for(o + Vector2i(12, 9), K.TANNERY, true)
+	assert_eq(past, Rect2i(o + Vector2i(12, 9), Vector2i(2, 2)), "mur po skosie: bez przyklejania")
+	return true
+
+
+## Plac budowy przy murze (#940): nie ma odstępu od strony muru i dostaje okap, więc koniec palisady dochodzi
+## do placu bez pasa trawy, jak do gotowego budynku.
+func test_site_meets_wall_without_gap() -> bool:
+	var grid := _grid(true)
+	var site := grid.place(Rect2i(o + Vector2i(12, 7), Vector2i(2, 2)), K.TANNERY, 0)
+	assert_true(site != 0, "plac budowy za końcem palisady")
+	assert_eq(CastleView.lean_of(grid, site), L.WEST, "mur od zachodu")
+	var plain := BuildingArt.make_image(K.TANNERY, 0, 0)
+	var west := BuildingArt.make_image(K.TANNERY, 0, 0, 0, false, L.WEST)
+	assert_true(plain.get_pixel(0, 4).a < 0.5, "zwykły plac z odstępem od krawędzi")
+	assert_true(west.get_pixel(0, 4).a >= 0.5, "plac przy murze dochodzi do krawędzi")
+	var t := BuildingTextures.new()
+	var wall := grid.building_at(o + Vector2i(11, 7))
+	var eave := t.eave(K.TANNERY, 0, 0, L.WEST, grid.cells_of(site), K.PALISADE, 1, 0, grid.wall_mask(wall), 0)
+	assert_true(eave != null, "okap placu zakrywa szparę do końca muru")
+	return true
+
+
 static func _alpha(img: Image) -> PackedByteArray:
 	var out := PackedByteArray()
 	for y in img.get_height():

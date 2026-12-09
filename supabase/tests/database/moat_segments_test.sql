@@ -1,6 +1,6 @@
 -- Testy odcinków Fosy suchej i Fosy wodnej (#665, migracja `*_moat_segments.sql`), uruchamiane przez `supabase test db`
 -- (pgTAP). Kryteria: kratki z `extra_ids` przy fosie są opłacone jak zlecenie z kolejki, odcinek 3 kratek Fosy suchej
--- kosztuje materiały ×3 i 5 zł, zapis bez tego kosztu jest odrzucony, zlecenie w toku trwa czas ×3, Fosa wodna też
+-- kosztuje materiały ×3 i 3 zł, zapis bez tego kosztu jest odrzucony, zlecenie w toku trwa czas ×3, Fosa wodna też
 -- tworzy odcinek, a mieszany odcinek (fosa sucha z wodną albo z wałem) się nie liczy. Te same liczby liczy
 -- `tests/test_moat_segments.gd`. Gracz nie woła funkcji serwera.
 begin;
@@ -42,7 +42,7 @@ create function pg_temp.sites() returns jsonb language sql as $$
   select '[[10, 26, 0, 20, 20, 1, 1], [11, 26, 0, 21, 20, 1, 1], [12, 26, 0, 22, 20, 1, 1]]'::jsonb
 $$;
 create function pg_temp.segment() returns jsonb language sql as $$
-  select '[{"building_id": 10, "extra_ids": [11, 12], "kind": 26, "level": 1, "cost": [15, 0, 45, 5],
+  select '[{"building_id": 10, "extra_ids": [11, 12], "kind": 26, "level": 1, "cost": [15, 0, 45, 3],
     "duration_ms": 15000, "start_ms": 0}]'::jsonb
 $$;
 grant execute on function pg_temp.sites() to authenticated;
@@ -50,19 +50,19 @@ grant execute on function pg_temp.segment() to authenticated;
 
 -- ---- funkcje ----
 select is((select array[cardinality(s.extra_ids), s.gold] from private.segment_orders(
-    pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) s), '{2, 5}'::bigint[],
-  'fosa sucha: odcinek 3 kratek i 5 zł');
+    pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) s), '{2, 3}'::bigint[],
+  'fosa sucha: odcinek 3 kratek i 3 zł');
 select is((select count(*) from private.build_paid(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) p
     where p.queued), 3::bigint, 'trzy kratki opłacone jak zlecenie');
 select is(private.queue_head_ms(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())), 15000::bigint,
   'zlecenie w toku: 5 s × 3 kratki');
 select is((select f.spend from private.build_flow(pg_temp.castle('[0, 0, 0, 0]'),
-    pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) f), '{15, 0, 45, 5}'::bigint[],
-  'wydatek odcinka fosy: materiały ×3 i 5 zł');
+    pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) f), '{15, 0, 45, 3}'::bigint[],
+  'wydatek odcinka fosy: materiały ×3 i 3 zł');
 select is((select array[cardinality(s.extra_ids), s.gold] from private.segment_orders(pg_temp.castle('[0, 0, 0, 0]',
     '[[10, 39, 0, 20, 20, 1, 1], [11, 39, 0, 21, 20, 1, 1]]'::jsonb,
-    '[{"building_id": 10, "extra_ids": [11], "level": 11}]'::jsonb)) s), '{1, 2}'::bigint[],
-  'fosa wodna: odcinek 2 kratek i 2 zł');
+    '[{"building_id": 10, "extra_ids": [11], "level": 11}]'::jsonb)) s), '{1, 1}'::bigint[],
+  'fosa wodna: odcinek 2 kratek i 1 zł');
 select is((select s.extra_ids from private.segment_orders(pg_temp.castle('[0, 0, 0, 0]',
     pg_temp.sites() || '[[13, 39, 0, 23, 20, 1, 1], [14, 0, 0, 24, 20, 1, 1]]'::jsonb,
     '[{"building_id": 10, "extra_ids": [13, 14], "level": 1}]'::jsonb)) s), '{}'::bigint[],
@@ -78,8 +78,8 @@ select throws_ok($$select pg_temp.push(pg_temp.castle('[495, 300, 285, 50]', pg_
   'PT422', 'economy_too_fast', 'odcinek fosy z kosztem jednej kratki odrzucony');
 select throws_ok($$select pg_temp.push(pg_temp.castle('[485, 300, 255, 50]', pg_temp.sites(), pg_temp.segment()))$$,
   'PT422', 'economy_too_fast', 'odcinek fosy bez dopłaty w złocie odrzucony');
-select lives_ok($$select pg_temp.push(pg_temp.castle('[485, 300, 255, 45]', pg_temp.sites(), pg_temp.segment()))$$,
-  'odcinek fosy 3 kratek: materiały ×3 i 5 zł');
+select lives_ok($$select pg_temp.push(pg_temp.castle('[485, 300, 255, 47]', pg_temp.sites(), pg_temp.segment()))$$,
+  'odcinek fosy 3 kratek: materiały ×3 i 3 zł');
 select lives_ok($$select pg_temp.push(pg_temp.castle('[500, 300, 300, 50]'))$$,
   'anulowanie: pełny zwrot ze złotem');
 reset role;

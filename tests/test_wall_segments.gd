@@ -34,8 +34,8 @@ func _castle() -> Array:
 
 func test_segment_cost_adds_gold() -> bool:
 	assert_eq(BuildConfig.segment_cost(K.RAMPART, 1, 1), BuildConfig.cost(K.RAMPART, 1), "1 kratka: koszt jak dziś")
-	assert_eq(BuildConfig.segment_cost(K.RAMPART, 1, 2), [20, 0, 20, 2] as Array[int], "2 kratki: ×2 + 2 zł")
-	assert_eq(BuildConfig.segment_cost(K.PALISADE, 1, 3), [60, 0, 15, 5] as Array[int], "3 kratki: ×3 + 5 zł")
+	assert_eq(BuildConfig.segment_cost(K.RAMPART, 1, 2), [20, 0, 20, 1] as Array[int], "2 kratki: ×2 + 1 zł")
+	assert_eq(BuildConfig.segment_cost(K.PALISADE, 1, 3), [60, 0, 15, 3] as Array[int], "3 kratki: ×3 + 3 zł")
 	assert_true(BuildConfig.SEGMENT_GOLD[2] > BuildConfig.SEGMENT_GOLD[1], "3 kratki droższe niż 2")
 	assert_eq(BuildConfig.segment_cost(K.PALISADE, 2, 3), [90, 0, 21, 0] as Array[int], "ulepszenie: suma kratek bez złota")
 	return true
@@ -69,7 +69,7 @@ func test_order_segment_places_n_tiles_in_one_order() -> bool:
 		var id := grid.building_at(c + Vector2i(i, 0))
 		assert_true(id != 0 and grid.kinds[id] == K.PALISADE and grid.levels[id] == 0, "plac budowy %d" % i)
 		assert_true(q.has_order(id), "kratka %d należy do zlecenia" % i)
-	assert_eq(economy.amounts[R.GOLD], int(before[R.GOLD]) - 5, "pobrane 5 zł")
+	assert_eq(economy.amounts[R.GOLD], int(before[R.GOLD]) - 3, "pobrane 3 zł")
 	assert_eq(economy.amounts[R.WOOD], int(before[R.WOOD]) - 60, "pobrane drewno ×3")
 	q.update(T0 + o.duration_ms, grid, economy)
 	for i in 3:
@@ -82,7 +82,7 @@ func test_no_gold_blocks_segment() -> bool:
 	var castle := _castle()
 	var grid: BuildGrid = castle[0]
 	var economy: Economy = castle[1]
-	economy.amounts[R.GOLD] = 4
+	economy.amounts[R.GOLD] = BuildConfig.SEGMENT_GOLD[2] - 1
 	var q := BuildQueue.new()
 	var c := _free_start(grid, K.RAMPART, 3, false)
 	var before := economy.amounts.duplicate()
@@ -215,22 +215,36 @@ func test_build_message_shows_segment_cost() -> bool:
 	return true
 
 
-## Serwer zna te same dopłaty i zasady odcinka (review PR 414, migracja `*_wall_segments.sql`).
+## Serwer zna te same dopłaty i zasady odcinka (review PR 414). Pierwsza wersja `private.segment_orders`
+## (`*_wall_segments.sql`) ustala zasady odcinka, a najnowsza (#936) liczy te same dopłaty co klient.
 func test_server_knows_segment_gold() -> bool:
 	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261127210000_wall_segments.sql")
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("SEGMENT_GOLD = %s" % str(BuildConfig.SEGMENT_GOLD)), "dopłaty w komentarzu")
-	var arr := "(array[%s])" % ", ".join(BuildConfig.SEGMENT_GOLD.map(func(g: int) -> String: return str(g)))
-	assert_true(sql.contains(arr + "[cardinality(s.extra_ids) + 1]"), "dopłaty w funkcji")
 	assert_true(sql.contains("limit %d" % (BuildConfig.SEGMENT_MAX - 1)), "najwyżej SEGMENT_MAX − 1 dodatkowych kratek")
 	assert_true(sql.contains("b.kind in (%d, %d)" % [K.RAMPART, K.PALISADE]), "tylko wał i palisada")
-	# najnowsza wersja segment_orders: kratki także przy ulepszeniu, złoto tylko przy postawieniu
-	var up := FileAccess.get_file_as_string("res://supabase/migrations/20261127220000_wall_segment_upgrades.sql")
-	assert_true(up.contains("SEGMENT_GOLD = %s" % str(BuildConfig.SEGMENT_GOLD)), "ulepszenia: dopłaty w komentarzu")
-	assert_true(up.contains("case when s.level = %d then %s[cardinality(s.extra_ids) + 1] else 0 end" % [
-			BuildConfig.start_level(K.PALISADE), arr]), "złoto tylko przy postawieniu")
-	assert_true(up.contains("limit %d" % (BuildConfig.SEGMENT_MAX - 1)), "ulepszenia: najwyżej 2 dodatkowe kratki")
+	var path := _latest_segment_migration()
+	assert_true(not path.is_empty(), "najnowsza wersja segment_orders jest")
+	var latest := FileAccess.get_file_as_string(path)
+	var arr := "(array[%s])" % ", ".join(BuildConfig.SEGMENT_GOLD.map(func(g: int) -> String: return str(g)))
+	assert_true(latest.contains("SEGMENT_GOLD = %s" % str(BuildConfig.SEGMENT_GOLD)), "dopłaty w komentarzu")
+	assert_true(latest.contains("case when s.built <= 0 then %s[cardinality(s.extra_ids) + 1] else 0 end" % arr),
+			"te same dopłaty, złoto tylko przy postawieniu")
+	assert_true(latest.contains("limit %d" % (BuildConfig.SEGMENT_MAX - 1)), "najwyżej 2 dodatkowe kratki")
 	return true
+
+
+## Ścieżka najnowszej (po nazwie z datą) migracji, która definiuje `private.segment_orders`.
+func _latest_segment_migration() -> String:
+	var dir := "res://supabase/migrations"
+	var files: Array[String] = []
+	files.assign(DirAccess.get_files_at(dir))
+	files.sort()
+	for i in range(files.size() - 1, -1, -1):
+		var path := "%s/%s" % [dir, files[i]]
+		if files[i].ends_with(".sql") and FileAccess.get_file_as_string(path).contains(
+				"create or replace function private.segment_orders("):
+			return path
+	return ""
 
 
 ## Zapis z extra_ids przy budynku, który nie jest odcinkiem (wieża, ulepszenie), ich nie bierze, jak serwer.

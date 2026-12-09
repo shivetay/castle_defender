@@ -1,5 +1,5 @@
 -- Testy odcinków wału i palisady (#371, migracja `*_wall_segments.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: kratki z `extra_ids` są opłacone jak zlecenie z kolejki, odcinek 3 kratek kosztuje materiały ×3 i 5 zł,
+-- Kryteria: kratki z `extra_ids` są opłacone jak zlecenie z kolejki, odcinek 3 kratek kosztuje materiały ×3 i 3 zł,
 -- zapis bez tego kosztu jest odrzucony, anulowanie zwraca całość ze złotem, ukończenie niczego nie dolicza,
 -- zlecenie w toku trwa czas ×N, a `extra_ids` spoza zasad gry (obcy rodzaj, brak budynku, powtórka, ponad 2,
 -- inny budynek niż wał i palisada) się nie liczą. Ulepszenie odcinka (`*_wall_segment_upgrades.sql`) to suma
@@ -44,7 +44,7 @@ create function pg_temp.sites() returns jsonb language sql as $$
   select '[[10, 1, 0, 20, 20, 1, 1], [11, 1, 0, 21, 20, 1, 1], [12, 1, 0, 22, 20, 1, 1]]'::jsonb
 $$;
 create function pg_temp.segment() returns jsonb language sql as $$
-  select '[{"building_id": 10, "extra_ids": [11, 12], "kind": 1, "level": 1, "cost": [60, 0, 15, 5],
+  select '[{"building_id": 10, "extra_ids": [11, 12], "kind": 1, "level": 1, "cost": [60, 0, 15, 3],
     "duration_ms": 30000, "start_ms": 0}]'::jsonb
 $$;
 grant execute on function pg_temp.sites() to authenticated;
@@ -54,9 +54,9 @@ grant execute on function pg_temp.segment() to authenticated;
 select is((select s.extra_ids from private.segment_orders(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) s),
   '{11, 12}'::bigint[], 'odcinek: kratki 11 i 12');
 select is((select s.gold from private.segment_orders(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) s),
-  5::bigint, 'SEGMENT_GOLD: 3 kratki to 5 zł');
+  3::bigint, 'SEGMENT_GOLD: 3 kratki to 3 zł');
 select is((select s.gold from private.segment_orders(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(),
-    '[{"building_id": 10, "extra_ids": [11], "level": 1}]'::jsonb)) s), 2::bigint, '2 kratki to 2 zł');
+    '[{"building_id": 10, "extra_ids": [11], "level": 1}]'::jsonb)) s), 1::bigint, '2 kratki to 1 zł');
 select is((select count(*) from private.build_paid(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) p
     where p.queued), 3::bigint, 'trzy kratki opłacone jak zlecenie');
 select is((select s.extra_ids from private.segment_orders(pg_temp.castle('[0, 0, 0, 0]',
@@ -71,10 +71,10 @@ select is(private.queue_head_ms(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), 
 select is(private.queue_head_ms(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(),
     '[{"building_id": 10, "level": 1}]'::jsonb)), 10000::bigint, 'zwykłe zlecenie: czas jednej kratki');
 select is((select f.spend from private.build_flow(pg_temp.castle('[0, 0, 0, 0]'),
-    pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) f), '{60, 0, 15, 5}'::bigint[],
-  'wydatek odcinka: materiały ×3 i 5 zł');
+    pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) f), '{60, 0, 15, 3}'::bigint[],
+  'wydatek odcinka: materiały ×3 i 3 zł');
 select is((select f.refund from private.build_flow(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment()),
-    pg_temp.castle('[0, 0, 0, 0]')) f), '{60, 0, 15, 5}'::bigint[], 'zwrot za anulowany odcinek: całość ze złotem');
+    pg_temp.castle('[0, 0, 0, 0]')) f), '{60, 0, 15, 3}'::bigint[], 'zwrot za anulowany odcinek: całość ze złotem');
 select is((select f.refund from private.build_flow(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment()),
     pg_temp.castle('[0, 0, 0, 0]', '[[10, 1, 1, 20, 20, 1, 1], [11, 1, 1, 21, 20, 1, 1], [12, 1, 1, 22, 20, 1, 1]]')) f),
   '{0, 0, 0, 0}'::bigint[], 'ukończony odcinek: bez zwrotu');
@@ -83,7 +83,7 @@ select is((select f.spend from private.build_flow(pg_temp.castle('[0, 0, 0, 0]',
   '{0, 0, 0, 0}'::bigint[], 'ukończony odcinek: bez nowego wydatku');
 select is((select array[f.spend[4], f.refund[4]] from private.build_flow(
     pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), '[{"building_id": 10, "level": 1}]'::jsonb),
-    pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) f), '{5, 0}'::bigint[],
+    pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment())) f), '{3, 0}'::bigint[],
   'dopisane kratki do zlecenia: dopłata jak za nowy odcinek');
 
 -- ---- ulepszenie odcinka (*_wall_segment_upgrades.sql) ----
@@ -119,8 +119,8 @@ select throws_ok($$select pg_temp.push(pg_temp.castle('[480, 300, 295, 50]', pg_
   'PT422', 'economy_too_fast', 'odcinek z kosztem jednej kratki odrzucony');
 select throws_ok($$select pg_temp.push(pg_temp.castle('[440, 300, 285, 50]', pg_temp.sites(), pg_temp.segment()))$$,
   'PT422', 'economy_too_fast', 'odcinek bez dopłaty w złocie odrzucony');
-select lives_ok($$select pg_temp.push(pg_temp.castle('[440, 300, 285, 45]', pg_temp.sites(), pg_temp.segment()))$$,
-  'odcinek 3 kratek: materiały ×3 i 5 zł');
+select lives_ok($$select pg_temp.push(pg_temp.castle('[440, 300, 285, 47]', pg_temp.sites(), pg_temp.segment()))$$,
+  'odcinek 3 kratek: materiały ×3 i 3 zł');
 select lives_ok($$select pg_temp.push(pg_temp.castle('[500, 300, 300, 50]'))$$,
   'anulowanie: pełny zwrot ze złotem');
 reset role;
