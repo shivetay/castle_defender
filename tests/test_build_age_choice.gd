@@ -94,7 +94,7 @@ func test_new_cost_and_time_are_sums() -> bool:
 	assert_eq(BuildConfig.new_time_ms(K.TOWER, 1), BuildConfig.time_ms(K.TOWER, 1), "poziom 1 jak dotąd")
 	var seg := BuildConfig.new_cost(K.PALISADE, 11, 3)
 	assert_eq(seg[R.WOOD], 3 * 2530, "odcinek 3 kratek: materiały ×3")
-	assert_eq(seg[R.GOLD], BuildConfig.SEGMENT_GOLD[2], "odcinek 3 kratek: dopłata w złocie jak dziś")
+	assert_eq(seg[R.GOLD], BuildConfig.SEGMENT_GOLD[2], "odcinek 3 kratek: dopłata w złocie jak przy poziomie 1")
 	assert_eq(BuildConfig.new_cost(K.PALISADE, 1, 2), BuildConfig.segment_cost(K.PALISADE, 1, 2), "odcinek z poziomu 1 jak dotąd")
 	return true
 

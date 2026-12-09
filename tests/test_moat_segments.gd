@@ -62,8 +62,8 @@ func test_moat_segment_cost() -> bool:
 	var three := BuildConfig.new_cost(K.WATER_MOAT, lv, 3)
 	for res in [R.WOOD, R.STONE, R.FOOD]:
 		assert_eq(three[res], one[res] * 3, "fosa zalewowa: materiały ×3")
-	assert_eq(three[R.GOLD], one[R.GOLD] * 3 + BuildConfig.SEGMENT_GOLD[2], "fosa zalewowa: dopłata 5 zł")
-	assert_eq(BuildConfig.segment_cost(K.DRY_MOAT, 1, 2), [10, 0, 30, 2] as Array[int], "suchy rów: ×2 + 2 zł")
+	assert_eq(three[R.GOLD], one[R.GOLD] * 3 + BuildConfig.SEGMENT_GOLD[2], "fosa zalewowa: dopłata 3 zł")
+	assert_eq(BuildConfig.segment_cost(K.DRY_MOAT, 1, 2), [10, 0, 30, 1] as Array[int], "suchy rów: ×2 + 1 zł")
 	return true
 
 
@@ -78,7 +78,7 @@ func test_order_dry_moat_segment() -> bool:
 	var o := q.orders[0]
 	assert_eq(o.extra_ids.size(), 2, "dwie dodatkowe kratki")
 	assert_eq(o.duration_ms, 3 * BuildConfig.time_ms(K.DRY_MOAT, 1), "czas ×3")
-	assert_eq(economy.amounts[R.GOLD], int(before[R.GOLD]) - 5, "pobrane 5 zł")
+	assert_eq(economy.amounts[R.GOLD], int(before[R.GOLD]) - 3, "pobrane 3 zł")
 	var ids: Array[int] = []
 	for i in 3:
 		var id := grid.building_at(c + Vector2i(0, i))
@@ -150,13 +150,17 @@ func test_preview_and_hud_for_moat() -> bool:
 	return true
 
 
-## Serwer przyjmuje odcinki obu fos (migracja `*_moat_segments.sql`).
+## Serwer przyjmuje odcinki obu fos (od `*_moat_segments.sql`): najnowsza wersja `private.segment_orders`.
 func test_server_knows_moat_segments() -> bool:
-	var dir := DirAccess.open("res://supabase/migrations")
+	var files: Array[String] = []
+	files.assign(DirAccess.get_files_at("res://supabase/migrations"))
+	files.sort()
 	var path := ""
-	for f in dir.get_files():
-		if f.ends_with("_moat_segments.sql"):
-			path = "res://supabase/migrations/" + f
+	for f in files:
+		var p := "res://supabase/migrations/" + f
+		if f.ends_with(".sql") and FileAccess.get_file_as_string(p).contains(
+				"create or replace function private.segment_orders("):
+			path = p
 	assert_true(not path.is_empty(), "migracja jest")
 	var sql := FileAccess.get_file_as_string(path)
 	assert_true(sql.contains("b.kind in (%d, %d, %d, %d)" % [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.WATER_MOAT]),
