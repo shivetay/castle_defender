@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(29);
+select plan(30);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -95,6 +95,8 @@ select is((select count(*)::int from public.mail_messages where title = 'Nowy ge
 select ok((select body from public.mail_messages where title = 'Nowy generał'
     and recipient_id = '00000000-0000-0000-0000-0000000826a1') like '%generała: Mistrz tarcz Piran.%',
   'list z imieniem generała');
+select ok((select title_en = 'New general' and body_en like '%a general: Shield master Piran.%' from public.mail_messages
+    where title = 'Nowy generał' and recipient_id = '00000000-0000-0000-0000-0000000826a1'), 'list o generale po angielsku');
 select is((select count(*)::int from public.hall_of_fame where season = 1), 4, 'Sala chwały jak przy władcach');
 select is(public.ruler_state('00000000-0000-0000-0000-0000000826a1') -> 'generals',
   '[{"kind": 15, "season": 1}]'::jsonb, 'stan oddaje zdobytych generałów');

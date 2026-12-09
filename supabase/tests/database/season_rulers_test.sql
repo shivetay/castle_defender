@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(42);
+select plan(43);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -118,6 +118,8 @@ select is((select count(*)::int from public.player_rulers where player_id = '000
 select is((select count(*)::int from public.mail_messages where title = 'Nowy władca'), 4, 'list do każdego zwycięzcy');
 select ok((select body from public.mail_messages where title = 'Nowy władca'
     and recipient_id = '00000000-0000-0000-0000-0000000816a1') like '%władcę: Wódz.%', 'list z nazwą władcy');
+select ok((select title_en = 'New ruler' and body_en like '%a ruler: Warlord.%' from public.mail_messages
+    where title = 'Nowy władca' and recipient_id = '00000000-0000-0000-0000-0000000816a1'), 'list o władcy po angielsku');
 select private.season_draft_tick();
 select is((select count(*)::int from public.mail_messages where title in ('Nowy władca', 'Draft władców')), 8,
   'kolejne przebiegi niczego nie powtarzają');
