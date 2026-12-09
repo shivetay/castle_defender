@@ -1,0 +1,43 @@
+# Test verifier on the VPS (ADR 0124): a second worker for the TEST Supabase project only.
+# Lives in its own checkout (/root/castle_defender_test) with its own .env and packs, started on
+# demand by test-env.sh and stopped by a systemd timer. Production (docker-compose.yml in
+# /root/castle_defender) is never touched: other compose project, other image tag, other container.
+#
+#   test-env up 2h --branch main     # build, start, auto-stop after 2 h (max 8 h)
+#   test-env down | status | logs
+#
+# .env next to this file holds VERIFIER_DATABASE_URL of the TEST project (role verifier of that
+# project, never the production password) and SIM_VERSION. test-env.sh refuses a URL with the
+# production project ref.
+name: verifier-test
+
+services:
+  verifier:
+    # Own tag: a build from a feature branch must never replace the production image.
+    image: castle-defender-verifier-test:4.7.2
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # No restart and no systemd unit: after a crash or a VPS reboot the test stays down.
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp/verifier:uid=10001,gid=10001,mode=1777,size=256m
+    volumes:
+      - ./packs:/app/packs:ro
+    # Limits: production keeps priority on the 2 vCPU / 7.7 GB host.
+    cpus: 1.0
+    cpu_shares: 256
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    pids_limit: 256
+    environment:
+      WORKER_ID: vps-test
+      VERIFIER_DATABASE_URL: ${VERIFIER_DATABASE_URL:-}
+      SIM_VERSION: ${SIM_VERSION:-}
+      PACKS_DIR: /app/packs
+      TMPDIR: /tmp/verifier
+      HOME: /tmp/verifier
+      XDG_CACHE_HOME: /tmp/verifier/.cache
+    command: ${VERIFIER_COMMAND:-worker}
+    # No published ports — egress only to the test project's pooler.

@@ -49,6 +49,44 @@ alter role verifier login password '<generated, stored only in server/verifier/.
 Connection string: Supabase pooler with user `verifier.<project-ref>` → `VERIFIER_DATABASE_URL`.
 Rotate: run the same `alter role` with a new password and update `.env`.
 
+## Test environment on the VPS (ADR 0124)
+
+A second worker for the **test** Supabase project (`zghohibhwpkqmfdiqizq`), started on demand and
+stopped by a systemd timer. Production (`/root/castle_defender`, compose project `verifier`) is not
+touched: the test uses its own checkout, compose project `verifier-test`
+(`docker-compose.test.yml`), image `castle-defender-verifier-test:4.7.2` and `WORKER_ID=vps-test`.
+
+Limits: 1 vCPU, `cpu_shares` 256, 1.5 GB RAM without swap, 256 processes. No restart policy and no
+systemd unit: after a crash or a VPS reboot the test stays down.
+
+One-time setup (as root, from the production checkout on `main`):
+
+```bash
+ln -sf /root/castle_defender/server/verifier/test-env.sh /usr/local/bin/test-env
+test-env init          # clones /root/castle_defender_test, creates server/verifier/.env (chmod 600)
+```
+
+Then in `/root/castle_defender_test/server/verifier/.env` set `VERIFIER_DATABASE_URL` to the session
+pooler of the **test** project, user `verifier.zghohibhwpkqmfdiqizq`, with a password generated only
+for that project (`alter role verifier login password '…'` in the test project's SQL editor). Never
+reuse the production password. `test-env` refuses to start when the URL contains the production ref.
+Copy `verify_<n>.pck` and `.sha256` into `/root/castle_defender_test/server/verifier/packs/` and set
+`SIM_VERSION`.
+
+Daily use:
+
+```bash
+test-env up                       # main, stops after 2 h
+test-env up 4h --branch feat/x    # any branch, 1 min to 8 h; `up` again resets the timer
+test-env status                   # commit, container, stop time
+test-env logs                     # last 50 lines; `test-env logs -f` to follow
+test-env down                     # stop now
+```
+
+The test project's queue, `private.sim_versions` and modes (`verification_mode`) are separate from
+production; set them in the test project's SQL editor. Configuration tables are copied from
+production by `tools/copy_test_config.py` (no player data).
+
 ## Image tag
 
 `castle-defender-verifier:4.7.2`

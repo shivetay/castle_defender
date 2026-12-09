@@ -2,9 +2,9 @@
 
 Praktyczny opis backendu Castle Defender / Dunhold: środowiska Supabase, migracje, Edge Functions,
 worker weryfikacji na VPS i kolejność wdrożenia. Szczegóły checklisty po tagu: `docs/PO-WYDANIU.md`
-w repo. Rozdział środowisk: notatka właścicielki o staging/prod (store Project).
+w repo. Rozdział środowisk: [[ADR/0124-srodowisko-testowe-i-droga-wydania|ADR 0124]].
 
-Stan na: 27.11.2026 (Europe/Warsaw).
+Stan na: 9.12.2026 (Europe/Warsaw).
 
 Powiązane: [[Backend PvP]], [[Stack technologiczny]], [[Model wydania]], [[ADR/README|ADR]]
 (szczególnie [[ADR/0006-wymuszenie-aktualizacji-wersji-klienta|0006]],
@@ -15,16 +15,20 @@ Powiązane: [[Backend PvP]], [[Stack technologiczny]], [[Model wydania]], [[ADR/
 
 ## 1. Środowiska
 
+Od 9.12.2026 ([[ADR/0124-srodowisko-testowe-i-droga-wydania|ADR 0124]]):
+
 | Środowisko | Projekt Supabase | Kto łączy | Migracje |
 | --- | --- | --- | --- |
 | **local** | Docker (`supabase start`) | testy pgTAP, CI lokalne | zawsze |
-| **staging** | obecny `castle_defender`, ref `wabeqpqrllwolhsceycd` (SoT; docelowo nazwa `…_staging`) | telefon / debug APK | swobodnie po merge, za zgodą właścicielki |
-| **prod** | **jeszcze nie istnieje** — nowy projekt przy starcie testerów w Play | AAB / Play | tylko przy wydaniu, po smoke na staging |
+| **test** | `zghohibhwpkqmfdiqizq`: schemat z migracji, konfiguracja skopiowana z prod (`tools/copy_test_config.py`), bez graczy | testowy APK, worker `verifier-test` na VPS | po merge'u do `main` |
+| **prod** | `castle_defender`, ref `wabeqpqrllwolhsceycd` | AAB / Play, worker `verifier` na VPS | tylko przy wydaniu, po teście, za zgodą właścicielki |
 
-**Rekomendacja:** obecna baza zostaje stagingiem; produkcji nie promujemy z danych testowych.
-Wzorzec w org. Supabase: `guildBazaar_dev` / `guildBazaar_prod`.
+Test nigdy nie zna haseł ani kluczy produkcji. Kopia konfiguracji to lista dozwolonych tabel (ustawienia,
+wersje, flagi, boty, sezony, sklep, Dar władcy, wieści), `updated_by` jako NULL.
 
-Na jednym projekcie nie da się jednocześnie „swobodnie migrować” i „trzymać prawdziwych graczy”.
+**Droga wydania:** serwer przed klientem, zmiany serwera zgodne wstecz. PR → merge (serwer na test) →
+test (`test-env up`, nowy APK i poprzedni APK na serwerze testowym) → serwer na prod → Play test wewnętrzny
+(ten sam AAB co na produkcję) → produkcja w Play etapami 20% → 100% → `min_code` po 100%.
 
 ---
 
@@ -34,8 +38,9 @@ Na jednym projekcie nie da się jednocześnie „swobodnie migrować” i „trz
   (`config/supabase.example.json` w repo).
 - W kliencie **tylko** klucz publishable (`sb_publishable_…`). Nigdy `service_role` / `sb_secret_…`.
 - CI (debug APK / AAB) zapisuje ten plik ze zmiennych: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
-- Docelowo: debug APK → staging; AAB → osobne zmienne / Environment `production`. Dopóki nie ma
-  splitu, wszystkie APK z Actions wskazują to, co stoi w `vars` — trzymaj tam staging.
+- Docelowo: testowy APK (pakiet `.test`) → test; AAB → prod, przez osobne GitHub Environments `test` i
+  `production` ([[ADR/0124-srodowisko-testowe-i-droga-wydania|ADR 0124]]). Dopóki ich nie ma, wszystkie APK
+  z Actions wskazują to, co stoi w `vars`, czyli prod.
 - Auth: anonimowe na start; konto Google przez token ID z Credential Manager, powiązane z kontem gościa (`link_identity`), a na nowym telefonie logowanie tym kontem przywraca zamek ([[ADR/0032-logowanie-google-przez-credential-manager|ADR 0032]]). Dostawca Google **per projekt** Supabase. Gdy konto zniknie z serwera (409 `23503` przy zakładaniu zamku albo martwy token odświeżania), telefon kasuje zamek i profil i zaczyna od zera na nowym koncie gościa ([[ADR/0034-usuniete-konto-od-zera|ADR 0034]]).
 - Flagi z panelu admina (`public.feature_flags`): klient tylko czyta, okno czasu na czasie serwera, bez wiersza
   `feature.*` włączone, reszta wyłączona; flaga nie przyznaje nagród ([[ADR/0021-flagi-z-panelu-admina|ADR 0021]]).
@@ -72,7 +77,7 @@ z numeru sezonu i id gracza ([[ADR/0107-zerowanie-zamkow-na-start-sezonu|ADR 010
 
 Sala chwały (`hall_of_fame`) i trofeum zwycięzcy (`player_rewards.top_trophy`) zapisuje `season_draft_tick` po 48 h od zamknięcia sezonu, razem z draftem. Do tego czasu admin może wykluczyć gracza z top 4 (`admin_season_top4_exclude`, wpis w `season_audit`), a serwer przelicza `top_place` ([[ADR/0114-sala-chwaly-wykluczenie-trofeum-zwyciezcy|ADR 0114]]).
 
-Rutyna po merge feature’a, który rusza backend (na **staging**):
+Rutyna po merge feature’a, który rusza backend (do czasu automatu na test z [[ADR/0124-srodowisko-testowe-i-droga-wydania|ADR 0124]] ręcznie, na **prod**):
 
 1. Kod w repo — nie edytuj migracji już wgranej.
 2. Opcjonalnie lokalnie: `supabase start` → `supabase test db`.
@@ -100,7 +105,8 @@ Worker Godot headless + Python (`server/verifier/`): odtwarza bitwę i woła
 
 | Element | Uwaga |
 | --- | --- |
-| `VERIFIER_DATABASE_URL` | pooler, user `verifier.<project-ref>` — osobny `.env` / compose dla staging i prod |
+| `VERIFIER_DATABASE_URL` | pooler, user `verifier.<project-ref>` — osobny `.env` / compose dla test i prod |
+| Worker testowy | `/root/castle_defender_test`, compose `verifier-test`, `test-env up [czas] [--branch B]`, sam gaśnie po 2 h (max 8 h), limit 1 vCPU i 1,5 GB, odmawia startu z adresem prod ([[ADR/0124-srodowisko-testowe-i-droga-wydania\|ADR 0124]]) |
 | Pack | `verify_$SIM.pck` z GitHub Release na dysku hosta |
 | `private.sim_versions` | wiersz z `supported = true` **na tym samym** projekcie co worker |
 | Tryb | `shadow` (porównanie) albo `enforce` (łup/ranking z wyniku workera) |
@@ -112,7 +118,7 @@ Worker Godot headless + Python (`server/verifier/`): odtwarza bitwę i woła
 | `army_losses_min_sim` | próg wersji, od której straty armii odejmuje serwer (`0` = wyłączone, domyślnie); włączyć po wdrożeniu migracji i Edge Functions ([[ADR/0019-straty-armii-liczy-serwer\|ADR 0019]]) |
 | Fale PvE | nie idą do workera: wynik `won` z telefonu, nagroda raz na falę i konto (`end_wave`, #288). Ryzyko przyjęte na MVP; wariant twardy, gdy fale staną się powtarzalne, nagroda przestanie być jednorazowa albo suma nagród przekroczy 2× obecną ([[ADR/0024-fale-pve-limit-ekonomiczny\|ADR 0024]]). Fale po samouczku: zasoby i towary z licznika serwera, najwyżej 5 nagród na dobę, wygrana po 30 s ([[ADR/0104-nagrody-fal-po-samouczku\|ADR 0104]]) |
 
-Ryzyka: stagingowy worker piszący do prod; pack bez wiersza `sim_versions` → `unsupported_version`
+Ryzyka: testowy worker piszący do prod (blokuje to `test-env`); pack bez wiersza `sim_versions` → `unsupported_version`
 / ataki `failed`; wspólne hasło między projektami.
 
 ---
@@ -156,13 +162,22 @@ Pułapki z ostatnich PR-ów:
 ## 7. Szybkie komendy
 
 ```bash
-# Staging
-export STAGING_REF=wabeqpqrllwolhsceycd
-supabase link --project-ref "$STAGING_REF"
+# Test (najpierw tu)
+export TEST_REF=zghohibhwpkqmfdiqizq
+supabase link --project-ref "$TEST_REF"
 supabase db push
-supabase functions deploy --project-ref "$STAGING_REF"
+supabase functions deploy --project-ref "$TEST_REF"
+
+# Prod (przy wydaniu, za zgodą właścicielki)
+export PROD_REF=wabeqpqrllwolhsceycd
+supabase link --project-ref "$PROD_REF"
+supabase db push
+supabase functions deploy --project-ref "$PROD_REF"
+
+# Kopia konfiguracji prod → test (bez graczy)
+PROD_DATABASE_URL=... TEST_DATABASE_URL=... python3 tools/copy_test_config.py
 ```
 
-Lokalny klient: `config/supabase.json` → URL i publishable key ze staging.
+Lokalny klient: `config/supabase.json` → URL i publishable key z projektu testowego (do testów) albo prod.
 
 Repo: `supabase/README.md`, `server/verifier/README.md`, `.github/scripts/supabase_config.sh`.
