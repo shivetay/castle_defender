@@ -5,6 +5,9 @@ name: Wydanie
 # Z tagu i ręcznie także pack weryfikacji bitew verify_<sim_version>.pck dla workera na serwerze.
 # Uruchomienie ręczne (workflow_dispatch) buduje APK, AAB i pack jako artefakty, bez Release.
 # Push na main nie buduje niczego: testy przy pushu na main i przy PR robi ci.yml.
+# Środowiska (ADR 0124): debug APK (com.shivetay.dunhold.debug) idzie na projekt testowy dunholm_dev
+# (zmienne środowiska GitHub `test`) z testowymi reklamami Google; AAB do Google Play idzie na produkcję
+# (zmienne repozytorium). Każdy job sprawdza, że jego adres Supabase wskazuje właściwy projekt.
 on:
   push:
     tags: ["v*.*.*"]
@@ -22,6 +25,8 @@ jobs:
     needs: test
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # Zmienne `test` nadpisują SUPABASE_URL i SUPABASE_PUBLISHABLE_KEY z repozytorium.
+    environment: test
     permissions:
       contents: write # tworzenie GitHub Release
     steps:
@@ -57,13 +62,17 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
           } >> "$GITHUB_ENV"
 
-      # Adres i klucz publishable ze zmiennych repozytorium (Settings → Variables), nie z repo.
-      - name: Konfiguracja Supabase
+      # Adres i klucz publishable ze zmiennych środowiska `test` (Settings → Environments), nie z repo.
+      # Bez nich job dostałby zmienne repozytorium, czyli produkcję: wtedy kończy się błędem.
+      - name: Konfiguracja Supabase (test)
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
-        run: bash .github/scripts/supabase_config.sh
+        run: |
+          [[ "$SUPABASE_URL" == "https://zghohibhwpkqmfdiqizq.supabase.co" ]] \
+            || { echo "::error::Debug APK musi wskazywać projekt testowy (środowisko GitHub test)"; exit 1; }
+          bash .github/scripts/supabase_config.sh
 
       - uses: gradle/actions/setup-gradle@v5
         with:
@@ -79,12 +88,9 @@ jobs:
       - name: Wtyczka logowania Google (AAR)
         run: bash .github/scripts/build_google_plugin.sh
 
-      # Reklamy z nagrodą (#33, ADR 0074): AAR i config/admob.cfg ze zmiennych repozytorium (bez nich testowe id
-      # Google, czyli reklamy bez nagród). Urządzenie testowe dodaj w konsoli AdMob, zanim zainstalujesz APK.
-      - name: Wtyczka reklam (AAR)
-        env:
-          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
-          ADMOB_REWARDED_UNIT: ${{ vars.ADMOB_REWARDED_UNIT }}
+      # Reklamy z nagrodą (#33, ADR 0074): debug APK celowo bez ADMOB_APP_ID/ADMOB_REWARDED_UNIT, czyli
+      # z testowymi id Google (ADR 0124): prawdziwe reklamy w buildzie testowym grożą blokadą AdMob.
+      - name: Wtyczka reklam (AAR, testowe id)
         run: bash .github/scripts/build_ads_plugin.sh
 
       - name: Eksport APK
@@ -233,13 +239,17 @@ jobs:
         if: steps.keys.outputs.ok == 'true'
         run: bash .github/scripts/android_sdk_config.sh
 
-      - name: Konfiguracja Supabase
+      # Zmienne repozytorium = produkcja. AAB bez adresu produkcji nie powstaje.
+      - name: Konfiguracja Supabase (produkcja)
         if: steps.keys.outputs.ok == 'true'
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
-        run: bash .github/scripts/supabase_config.sh
+        run: |
+          [[ "$SUPABASE_URL" == "https://wabeqpqrllwolhsceycd.supabase.co" ]] \
+            || { echo "::error::AAB musi wskazywać projekt produkcyjny (zmienna repozytorium SUPABASE_URL)"; exit 1; }
+          bash .github/scripts/supabase_config.sh
 
       - uses: gradle/actions/setup-gradle@v5
         if: steps.keys.outputs.ok == 'true'

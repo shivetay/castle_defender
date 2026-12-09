@@ -1,13 +1,19 @@
 # Po każdym wydaniu: serwer i Google Play
 
 Lista kroków dla właścicielki po każdym wydaniu `vX.Y.Z`. Kolejność ma znaczenie:
-**najpierw serwer (Supabase i VPS), dopiero potem telefony (Google Play)**. Nowy klient
-nie może trafić do graczy, zanim serwer go obsłuży.
+**najpierw test, potem serwer produkcji (Supabase i VPS), dopiero potem telefony (Google Play)**.
+Nowy klient nie może trafić do graczy, zanim serwer go obsłuży, a zmiany serwera muszą działać także
+z poprzednią wersją gry ze sklepu ([ADR 0124](castle-defender-vault/ADR/0124-srodowisko-testowe-i-droga-wydania.md)).
+
+Środowiska: **test** = projekt Supabase `dunholm_dev` (`zghohibhwpkqmfdiqizq`), debug APK
+(`com.shivetay.dunhold.debug`) i worker `verifier-test` na VPS. **prod** = `castle_defender`
+(`wabeqpqrllwolhsceycd`), AAB w Google Play i worker `verifier`.
 
 Gdzie co robisz:
 
 | Krok | Gdzie |
 |---|---|
+| 0. Test przed wydaniem | telefon z debug APK, VPS (`test-env`), przeglądarka |
 | 1. Wydanie w GitHubie | komputer z repo (albo VPS) i przeglądarka |
 | 2. Supabase | komputer z Supabase CLI i Dashboard |
 | 3. Worker | **VPS** (SSH) |
@@ -36,6 +42,42 @@ PR, czatu ani logów.
 
 ---
 
+## 0. Test przed wydaniem
+
+**Gdzie:** VPS (SSH), telefon, przeglądarka. Przed tagiem, na `main` z tym, co ma wejść do wydania.
+
+Migracje i Edge Functions trafiają na test same po każdym merge'u na `main`, który rusza `supabase/`
+(workflow „Wdrożenie Supabase”, cel `test`). Sprawdź, że ostatni przebieg jest zielony.
+
+1. **Konfiguracja jak na prod** (raz na cykl wydania, kasuje też dane testowych graczy zależne od tych tabel):
+
+   ```bash
+   PROD_DATABASE_URL=... TEST_DATABASE_URL=... python3 tools/copy_test_config.py
+   ```
+
+2. **Build testowy:** Actions → **Wydanie** → Run workflow na `main`. Debug APK z tego przebiegu wskazuje bazę
+   testową i ma testowe reklamy Google; pack `verify_$SIM.pck` też jest w artefaktach.
+3. **Worker testowy** na VPS: skopiuj pack do `/root/castle_defender_test/server/verifier/packs/`, ustaw
+   `SIM_VERSION` w tamtym `.env` i dodaj wersję na teście
+   (`insert into private.sim_versions (version, supported) values ($SIM, true);` w SQL Editorze `dunholm_dev`), potem:
+
+   ```bash
+   test-env up 2h
+   ```
+
+4. **Na telefonie z debug APK:** logowanie, budowa, atak na bota, atak PvP między dwoma kontami testowymi,
+   poczta, sklep.
+5. **Zgodność wstecz:** poprzedni debug APK (z poprzedniego wydania) na tym samym serwerze testowym dalej
+   działa. To test „nie zepsujemy graczom ze starą wersją”.
+6. **Weryfikacja** w SQL Editorze `dunholm_dev`: `select * from private.verification_health;` bez
+   `mismatch_24h` i `failed_24h`.
+7. `test-env down` (albo wyłączy się sam).
+
+Płatności, logowanie Google i prawdziwe reklamy sprawdzasz dopiero w kroku 4 (test wewnętrzny Play), bo
+działają tylko w pakiecie ze sklepu.
+
+---
+
 ## 1. Wydanie w GitHubie
 
 **Gdzie:** przeglądarka (GitHub → Actions) i terminal na komputerze z repo albo na VPS (tag i `git diff`).
@@ -51,7 +93,7 @@ PR, czatu ani logów.
 
 4. **Actions → Wydanie** (przebieg z tagu) musi być zielony w całości:
    - **Testy**: CI;
-   - **Debug APK**: APK w GitHub Release;
+   - **Debug APK**: APK w GitHub Release (wskazuje bazę **testową**, nie dla graczy);
    - **Pack weryfikacji (Verifier)**: `verify_$SIM.pck` i `.sha256` w GitHub Release;
    - **AAB do Google Play**: artefakt `dunhold-$V-google-play-aab`. Ostrzeżenie „Brak sekretów”
      oznacza, że w repo brakuje sekretów klucza wysyłania i AAB nie powstał.
@@ -67,6 +109,11 @@ Puste wyjście: kroki 2 i część kroku 3 (build obrazu) możesz pominąć.
 ---
 
 ## 2. Supabase (projekt `castle_defender`)
+
+**Zwykła droga:** Actions → **Wdrożenie Supabase** → Run workflow na `main`, `target: production`,
+„wszystkie” zaznaczone. Job czeka na Twoje zatwierdzenie (środowisko GitHub `production`), potem robi
+`supabase db push` i wgrywa wszystkie Edge Functions. Na produkcję nic nie idzie samo po merge'u.
+Po zielonym przebiegu: Advisors (niżej). Ręczne kroki 2.1 i 2.2 zostają na wypadek awarii CI.
 
 ### 2.1 Migracje
 
@@ -98,10 +145,10 @@ Potem:
 
 **Gdzie:** komputer z repo i Supabase CLI. Nie VPS.
 
-Po merge'u na `main` robi to CI (`.github/workflows/deploy-functions.yml`, sekret `SUPABASE_ACCESS_TOKEN`):
-wdraża zmienione funkcje, ale tylko gdy wszystkie migracje z repo są już na projekcie. Jeśli job padł z komunikatem
-o brakujących migracjach, po `db push` uruchom go ponownie (Actions → „Wdrożenie funkcji Edge” → Run workflow,
-opcja „wszystkie”). Ręczne kroki niżej zostają na wypadek awarii CI.
+Zwykle robi to workflow „Wdrożenie Supabase” (`.github/workflows/deploy-supabase.yml`, sekret
+`SUPABASE_ACCESS_TOKEN`) razem z migracjami: na test sam po merge'u, na produkcję po zatwierdzeniu.
+Funkcje wgrywa tylko wtedy, gdy wszystkie migracje z repo są już na projekcie. Ręczne kroki niżej zostają
+na wypadek awarii CI.
 
 Zmienione funkcje od poprzedniego tagu:
 
@@ -244,7 +291,12 @@ systemctl is-enabled castle-defender-verifier      # enabled: worker wstanie po 
    (opisane w PR jako „Bezpieczeństwo”), najpierw zaktualizuj **Zasady → Bezpieczeństwo danych**
    i politykę prywatności. Bez tego Google może odrzucić wersję.
 6. **Sprawdź i wdróż**, poczekaj na status „Dostępna dla testerów”.
-7. Promocja do szerszego testu (zamknięty, otwarty, produkcja) dopiero po kroku 5 tej listy.
+7. **Na teście wewnętrznym** (ten sam AAB, który pójdzie na produkcję, więc baza prod): płatności
+   (konta testowe licencji), logowanie Google, reklama z nagrodą i jeden pełny atak. Potem krok 5 tej listy.
+8. Przy większym wydaniu opcjonalnie 1–2 dni **testu zamkniętego** dla zaufanej grupy.
+9. **Produkcja etapami:** Promuj wersję → Produkcja → *Wdrażanie etapowe* **20%**. Po 24 h bez problemów
+   (krok 5: `verification_health`, `client_errors`, oceny) zwiększ do **100%**. Przy problemie
+   **Zatrzymaj wdrażanie**: gracze, którzy jeszcze nie zaktualizowali, zostają na poprzedniej wersji.
 
 ---
 
@@ -309,8 +361,9 @@ Zaraz po statusie „Dostępna dla testerów” (albo po publikacji w produkcji)
 update public.client_versions set recommended_code = 600, updated_at = now();  -- tu $SIM
 ```
 
-Po 48 h, gdy wersja jest dostępna dla wszystkich (stopniowe wdrażanie skończone), podnieś minimum.
-Wartość nie może być wyższa niż wersja w sklepie, bo zablokujesz wszystkich:
+Gdy wdrażanie etapowe doszło do **100%** (krok 4.9) i wersja jest dostępna dla wszystkich, podnieś minimum.
+Wartość nie może być wyższa niż wersja w sklepie, bo zablokujesz wszystkich. Wyjątek: wydanie, które łamie
+bilans albo symulację (np. #384), dostaje `min_code` od razu po publikacji w Play:
 
 ```sql
 update public.client_versions set min_code = 600, updated_at = now();  -- tu $SIM

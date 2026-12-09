@@ -38,9 +38,9 @@ test (`test-env up`, nowy APK i poprzedni APK na serwerze testowym) → serwer n
   (`config/supabase.example.json` w repo).
 - W kliencie **tylko** klucz publishable (`sb_publishable_…`). Nigdy `service_role` / `sb_secret_…`.
 - CI (debug APK / AAB) zapisuje ten plik ze zmiennych: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
-- Docelowo: testowy APK (pakiet `.test`) → test; AAB → prod, przez osobne GitHub Environments `test` i
-  `production` ([[ADR/0124-srodowisko-testowe-i-droga-wydania|ADR 0124]]). Dopóki ich nie ma, wszystkie APK
-  z Actions wskazują to, co stoi w `vars`, czyli prod.
+- Debug APK (`com.shivetay.dunhold.debug`) → test (zmienne środowiska GitHub `test`, testowe reklamy Google);
+  AAB → prod (zmienne repozytorium). Job kończy się błędem, gdy adres wskazuje zły projekt
+  ([[ADR/0124-srodowisko-testowe-i-droga-wydania|ADR 0124]]).
 - Auth: anonimowe na start; konto Google przez token ID z Credential Manager, powiązane z kontem gościa (`link_identity`), a na nowym telefonie logowanie tym kontem przywraca zamek ([[ADR/0032-logowanie-google-przez-credential-manager|ADR 0032]]). Dostawca Google **per projekt** Supabase. Gdy konto zniknie z serwera (409 `23503` przy zakładaniu zamku albo martwy token odświeżania), telefon kasuje zamek i profil i zaczyna od zera na nowym koncie gościa ([[ADR/0034-usuniete-konto-od-zera|ADR 0034]]).
 - Flagi z panelu admina (`public.feature_flags`): klient tylko czyta, okno czasu na czasie serwera, bez wiersza
   `feature.*` włączone, reszta wyłączona; flaga nie przyznaje nagród ([[ADR/0021-flagi-z-panelu-admina|ADR 0021]]).
@@ -77,17 +77,20 @@ z numeru sezonu i id gracza ([[ADR/0107-zerowanie-zamkow-na-start-sezonu|ADR 010
 
 Sala chwały (`hall_of_fame`) i trofeum zwycięzcy (`player_rewards.top_trophy`) zapisuje `season_draft_tick` po 48 h od zamknięcia sezonu, razem z draftem. Do tego czasu admin może wykluczyć gracza z top 4 (`admin_season_top4_exclude`, wpis w `season_audit`), a serwer przelicza `top_place` ([[ADR/0114-sala-chwaly-wykluczenie-trofeum-zwyciezcy|ADR 0114]]).
 
-Rutyna po merge feature’a, który rusza backend (do czasu automatu na test z [[ADR/0124-srodowisko-testowe-i-droga-wydania|ADR 0124]] ręcznie, na **prod**):
+Rutyna po merge feature’a, który rusza backend (ręcznie; zwykle robi to CI, patrz niżej):
 
 1. Kod w repo — nie edytuj migracji już wgranej.
 2. Opcjonalnie lokalnie: `supabase start` → `supabase test db`.
 3. `supabase link --project-ref wabeqpqrllwolhsceycd`
 4. Za zgodą właścicielki, z nazwą projektu: `supabase db push`. Najpierw sekcja „Historia migracji
    na produkcji” w `supabase/README.md` (zaległe `migration repair` i migracje niewgrane).
-5. Potem EF: robi to CI po merge'u (`deploy-functions.yml`; czeka, aż wszystkie migracje z repo będą na projekcie,
-   inaczej job pada i po `db push` trzeba go uruchomić ponownie). Ręcznie: `supabase functions deploy … --project-ref …` (najpierw SQL, potem EF — EF może
-   wołać nowe RPC). Przy zmianie `_shared` wgraj wszystkie funkcje.
+5. Potem EF: `supabase functions deploy … --project-ref …` (najpierw SQL, potem EF — EF może wołać nowe RPC).
+   Przy zmianie `_shared` wgraj wszystkie funkcje.
 6. Po wgraniu: Advisors (Security / Performance). RLS testuj w CI / lokalnie, nie „na żywo” na prod.
+
+Od [[ADR/0124-srodowisko-testowe-i-droga-wydania|ADR 0124]] kroki 3–5 robi workflow `deploy-supabase.yml`:
+sam na **test** po merge'u, który rusza `supabase/`, a na **prod** tylko ręcznie (`target: production`) po
+zatwierdzeniu właścicielki. Ręczna droga wyżej zostaje na awarię CI.
 
 Push po wyniku workera ([[ADR/0029-push-po-wyniku-workera|ADR 0029]]): `attack_push` wgrywa się z `--no-verify-jwt`
 (woła ją tylko `pg_cron`). Sekret (co najmniej 32 znaki) ustawia właścicielka w dwóch miejscach: `supabase secrets set PUSH_CRON_SECRET=…`

@@ -43,8 +43,14 @@ VPS (2 vCPU, 7,7 GB RAM) ma dużo zapasu: produkcyjny worker zajmuje ok. 0,6 GB.
    6. Opcjonalnie test zamknięty przy większych wydaniach.
    7. Produkcja w Play etapami: 20%, po 24 h obserwacji 100%.
    8. `min_code` po 100%, z wyjątkiem wydań łamiących bilans lub symulację.
-6. **Build testowy** ma osobny pakiet `com.shivetay.dunhold.test`, instaluje się obok wersji ze sklepu i
-   wskazuje bazę testową. Płatności i logowanie Google sprawdza się w kroku 5 (test wewnętrzny Play).
+6. **Build testowy** to debug APK z istniejącym osobnym pakietem `com.shivetay.dunhold.debug`: instaluje się
+   obok wersji ze sklepu, wskazuje bazę testową (zmienne środowiska GitHub `test`) i ma testowe reklamy Google.
+   Płatności i logowanie Google sprawdza się w kroku 5 (test wewnętrzny Play). AAB bierze zmienne repozytorium
+   (produkcja). Każdy z dwóch jobów kończy się błędem, gdy jego adres Supabase wskazuje inny projekt.
+7. **Wdrożenie Supabase w CI** (`deploy-supabase.yml`): po merge'u na `main`, który rusza `supabase/`,
+   migracje (`supabase db push`) i Edge Functions idą same na test. Na produkcję tylko ręcznie
+   (`target: production`), w środowisku GitHub `production` z zatwierdzeniem właścicielki i tylko z `main`.
+   Supabase CLI instaluje skrypt z przypiętą wersją i sumą SHA-256, bez akcji z Marketplace.
 
 ## Rozważane opcje
 
@@ -54,6 +60,9 @@ VPS (2 vCPU, 7,7 GB RAM) ma dużo zapasu: produkcyjny worker zajmuje ok. 0,6 GB.
 - **Przycisk w GitHub Actions do włączania testu**: wymaga klucza SSH roota w sekretach GitHuba; odrzucony.
 - **Ten sam pakiet dla buildu testowego (Internal App Sharing)**: zastępuje wersję ze sklepu; odrzucony
   na co dzień.
+- **Nowy pakiet `com.shivetay.dunhold.test`**: odrzucony, bo debug APK ma już osobny pakiet `.debug`.
+- **Dwa środowiska GitHub ze wszystkimi zmiennymi**: środowisko nie może usunąć zmiennej, a AAB w `production`
+  czekałby na zatwierdzenie przy każdym buildzie; zmienne repozytorium zostają produkcją, `test` je nadpisuje.
 
 ## Konsekwencje
 
@@ -63,9 +72,9 @@ VPS (2 vCPU, 7,7 GB RAM) ma dużo zapasu: produkcyjny worker zajmuje ok. 0,6 GB.
 - Nowa tabela konfiguracyjna nie trafi na test sama: trzeba ją dopisać do listy w `copy_test_config.py`.
 - Projekt testowy potrzebuje własnych sekretów: hasło roli `verifier`, `PUSH_CRON_SECRET`, Vault
   `project_url`, dostawca Google, klucze płatności.
-- Dalej (osobny PR): `release.yml` z wyborem środowiska (GitHub Environments `test`/`production`),
-  pakiet `.test` dla buildu testowego, `deploy-functions.yml` z automatem na test i zatwierdzeniem na prod,
-  migracje na test w CI, nowa kolejność kroków w `docs/PO-WYDANIU.md`.
+- Debug APK (także ten w GitHub Release) nie łączy się już z produkcją; do gry na prod służy wersja z Play.
+- Migracje na produkcję nie idą już ręcznie z komputera, tylko przez zatwierdzony workflow (ręczna droga
+  zostaje na awarię CI). Kolejność kroków wydania: `docs/PO-WYDANIU.md` (krok 0 „Test przed wydaniem”).
 
 ## Dotknięte notatki
 

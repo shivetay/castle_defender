@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wdrożenie Edge Functions z repo na projekt Supabase (CI po merge'u na main).
+"""Wdrożenie Edge Functions z repo na projekt Supabase (workflow deploy-supabase.yml, ADR 0124).
 
 Bez Supabase CLI i bez dodatkowych zależności: Management API (`api.supabase.com`) z tokenem
 z sekretu `SUPABASE_ACCESS_TOKEN`. Kolejność:
@@ -7,7 +7,7 @@ z sekretu `SUPABASE_ACCESS_TOKEN`. Kolejność:
      w `_shared/` albo w `supabase/config.toml` (verify_jwt) wdraża wszystkie, bo każda paczka ma
      kopię wspólnego kodu. Brak --before (pierwszy push, zerowy SHA) albo --all też wdraża wszystkie.
   2. Blokada migracji: każda migracja z `supabase/migrations/` musi być już wgrana na projekt.
-     Migracje wgrywa ręcznie właścicielka; funkcja wdrożona przed migracją wołałaby RPC, którego
+     Migracje wgrywa wcześniejszy krok workflow (`supabase db push`); funkcja wdrożona przed migracją wołałaby RPC, którego
      jeszcze nie ma, więc wtedy skrypt kończy się błędem i niczego nie wdraża.
   3. Wdrożenie każdej funkcji: `<nazwa>/index.ts` (i inne pliki z jej katalogu) oraz `_shared/*.ts`,
      z verify_jwt z `supabase/config.toml` (domyślnie true, np. attack_push ma false).
