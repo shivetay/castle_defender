@@ -11,6 +11,16 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.13.0] - 2026-12-09
+
+### Dodane
+
+- Dwór: jeden poziom na epokę (#931)
+
+### Naprawione
+
+- Reklama skrócenia budowy widzi budowę zaraz po zleceniu (#929) (#930)
+
 ## [0.12.1] - 2026-12-08
 
 ### Naprawione
