@@ -11,6 +11,16 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.14.1] - 2026-12-09
+
+### Naprawione
+
+- Wdrożenie Supabase z CI przez pooler IPv4 (#944)
+- Przycisk Zgody na reklamy otwiera formularz Google (#945) (#946)
+- Dwór: krótsza przebudowa na kolejną epokę, 8 h na epokę II (#947) (#948)
+- Nowy budynek od późniejszej epoki buduje się krócej (#950) (#951)
+- Angielskie napisy bez polskich wtrąceń i komunikaty gońców zamiast serwera (#949)
+
 ## [0.14.0] - 2026-12-09
 
 ### Zmienione
