@@ -783,6 +783,14 @@ func sync_castle(map_seed: int, save_version: int, data: Dictionary, defense: Di
 	_castle_pump()
 
 
+## Czy zmiany zamku z telefonu jeszcze nie doszły na serwer (#929): stan czeka na wysłanie albo zapis jest w drodze.
+## False, gdy zapisu i tak nie będzie (bez sieci, bez tożsamości, zamek wstrzymany), więc nie warto na niego czekać.
+func is_castle_unsent() -> bool:
+	if update_blocked or _castle_hold or not _can_push or not is_online():
+		return false
+	return _castle_dirty or _castle_call in [CastleCall.GET, CastleCall.INSERT, CastleCall.PUSH]
+
+
 ## Szuka 3 przeciwników (#24, Edge Function `find_targets`); wynik przychodzi w `targets_found`.
 ## False, gdy nie ma sieci albo trwa prośba o kartę Odwetu (#41); gdy poprzednie szukanie jeszcze trwa,
 ## sygnał przyjdzie z tamtego.
