@@ -88,7 +88,7 @@ func test_labels_and_siege_rules() -> bool:
 	assert_eq(MAIN.siege_problem(1, 5), "", "fala po samouczku rusza")
 	var top := PveWaves.reward(PveWaves.MAX_WAVE)
 	assert_eq(MAIN.wave_end_message(PveWaves.COUNT, true, [] as Array[int], 0),
-			"Fala 6 obroniona poza serwerem: bez nagrody", "bez serwera")
+			"Fala 6 obroniona bez gońca: bez nagrody", "bez serwera")
 	for t: String in [MAIN.wave_end_message(PveWaves.MAX_WAVE, true, [] as Array[int], 80),
 			MAIN.wave_end_message(PveWaves.MAX_WAVE, true, top, 80),
 			MAIN.goods_note(MAIN.WAVE_REWARD_PREFIX + "+%s" % Hud.cost_text(top)),

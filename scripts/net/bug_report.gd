@@ -31,9 +31,9 @@ enum Result { OK, TOO_SHORT, OFFLINE, LIMITED, REJECTED }
 const MESSAGES := {
 	Result.OK: "Dziękujemy, zgłoszenie wysłane",
 	Result.TOO_SHORT: "Opisz błąd (co najmniej 10 znaków)",
-	Result.OFFLINE: "Bez sieci nie wyślesz zgłoszenia",
+	Result.OFFLINE: "Bez gońca nie wyślesz zgłoszenia",
 	Result.LIMITED: "Limit zgłoszeń, spróbuj później",
-	Result.REJECTED: "Serwer odrzucił zgłoszenie",
+	Result.REJECTED: "Kancelaria odrzuciła zgłoszenie",
 }
 
 

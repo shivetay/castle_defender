@@ -29,7 +29,7 @@ const ERRORS := {
 	"not_in_draft": "Nie jesteś w drafcie",
 }
 const ERROR_OTHER := "Nie udało się, spróbuj później"
-const NO_CONNECTION := "Brak połączenia"
+const NO_CONNECTION := "Gońcy nie docierają"
 
 
 ## Stan władców gracza z odpowiedzi `state`.

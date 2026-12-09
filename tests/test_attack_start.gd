@@ -122,8 +122,8 @@ func _tiles(map: TerrainMap) -> Array:
 ## #561: błąd serwera przy starcie ataku ma inny komunikat niż brak połączenia.
 func test_server_error_message_is_not_network() -> bool:
 	var server := AttackStart.error_message(SupabaseClient.SERVER_ERROR)
-	assert_eq(server, "Serwer nie przyjął ataku. Spróbuj później", "błąd serwera")
-	assert_eq(AttackStart.error_message(SupabaseClient.NETWORK_ERROR), "Brak połączenia z serwerem. Spróbuj później",
+	assert_eq(server, "Kancelaria nie przyjęła ataku. Spróbuj później", "błąd serwera")
+	assert_eq(AttackStart.error_message(SupabaseClient.NETWORK_ERROR), "Goniec nie dotarł. Spróbuj później",
 			"brak sieci zostaje")
 	assert_true(server != AttackStart.error_message(SupabaseClient.NETWORK_ERROR), "różne komunikaty")
 	return true

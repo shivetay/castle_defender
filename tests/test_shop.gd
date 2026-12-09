@@ -79,7 +79,7 @@ func test_claim_response() -> bool:
 	assert_eq(int(c["wait_ms"]), 3600000, "odnowienie godzinę")
 	assert_true(ShopNet.parse_claim({"offer_id": 7, "resource": 8, "amount": 1}).is_empty(), "zły surowiec")
 	assert_eq(ShopNet.error_text("storage_full"), "Magazyn pełny", "pełny magazyn")
-	assert_eq(ShopNet.error_text("network"), "Brak połączenia", "brak sieci")
+	assert_eq(ShopNet.error_text("network"), "Gońcy nie docierają", "brak sieci")
 	assert_eq(ShopNet.claim_request(7), {"offer_id": 7}, "treść żądania bez id gracza")
 	return true
 

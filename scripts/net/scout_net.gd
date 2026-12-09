@@ -76,18 +76,18 @@ static func error_message(code: String) -> String:
 		"scout_busy":
 			return Lang.t("Zwiadowcy są już w drodze")
 		"no_building":
-			return Lang.t("Serwer nie widzi Stanicy zwiadu")
+			return Lang.t("Kancelaria nie zna Twojej Stanicy zwiadu")
 		"no_tech":
-			return Lang.t("Serwer nie widzi badania S1")
+			return Lang.t("Kancelaria nie zna badania S1")
 		"no_scouts", "attacker_no_castle":
-			return Lang.t("Serwer nie zna jeszcze Twoich zwiadowców")
+			return Lang.t("Kancelaria nie zna jeszcze Twoich zwiadowców")
 		"rate_limited":
 			return Lang.t("Za dużo zwiadów na dobę")
 		"target_out_of_range", "target_not_found":
 			return Lang.t("Ten cel jest już niedostępny")
 		SupabaseClient.NETWORK_ERROR:
-			return Lang.t("Brak połączenia z serwerem. Spróbuj później")
-	return Lang.t("Serwer nie przyjął zwiadu. Spróbuj później")
+			return Lang.t("Goniec nie dotarł. Spróbuj później")
+	return Lang.t("Kancelaria nie przyjęła zwiadu. Spróbuj później")
 
 
 ## Liczba całkowita z JSON w zakresie lo..hi albo -1.

@@ -5,8 +5,8 @@ extends RefCounted
 @warning_ignore_start("integer_division")
 
 const LOADING := "Wczytuję sezon"
-const OFFLINE := "Sezon wymaga połączenia z serwerem"
-const FAILED := "Serwer nie odpowiada, spróbuj później"
+const OFFLINE := "Wieści o sezonie czekają na gońca"
+const FAILED := "Kancelaria milczy, spróbuj później"
 const NONE := "Sezony jeszcze się nie zaczęły"
 const BREAK := "Przerwa między sezonami"
 const CLOSING := "Sezon się zamyka"
@@ -67,11 +67,11 @@ static func next_line(state: SeasonState) -> String:
 ## Postępy w sezonie: [tekst, czy spełnione]. Minimum udziału, aktywność z ostatnich dni i wygrane tygodnia.
 static func progress(state: SeasonState) -> Array:
 	return [
-		["Ataki do nagród ligi: %d/%d" % [mini(state.attacks, state.min_attacks), state.min_attacks],
+		[Lang.t("Ataki do nagród ligi: %d/%d") % [mini(state.attacks, state.min_attacks), state.min_attacks],
 			state.attacks >= state.min_attacks],
-		["Ataki w ostatnich %d dniach: %d/%d" % [state.activity_days, mini(state.late_attacks, state.activity_attacks),
+		[Lang.t("Ataki w ostatnich %d dniach: %d/%d") % [state.activity_days, mini(state.late_attacks, state.activity_attacks),
 			state.activity_attacks], state.late_attacks >= state.activity_attacks],
-		["Wygrane w tygodniu %d: %d/%d do skrzynki" % [state.week, mini(state.week_wins, state.week_wins_need),
+		[Lang.t("Wygrane w tygodniu %d: %d/%d do skrzynki") % [state.week, mini(state.week_wins, state.week_wins_need),
 			state.week_wins_need], state.week_wins >= state.week_wins_need],
 	]
 

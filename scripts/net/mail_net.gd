@@ -22,14 +22,14 @@ const MAX_LEFT_MS := 365 * 24 * 3600 * 1000
 const REFRESH_S := 900
 const UNKNOWN_CHAR := "?"
 
-const NO_CONNECTION := "Poczta wymaga połączenia"
+const NO_CONNECTION := "Poczta wymaga gońców"
 const STORAGE_FULL := "Zwolnij miejsce w magazynie"
 const ERROR_TEXT := {
 	"storage_full": STORAGE_FULL,
 	"already_claimed": "Nagroda już odebrana",
 	"mail_unavailable": "Wiadomość wygasła",
 	"no_reward": "Brak nagrody",
-	"no_castle": "Zamek jeszcze nie na serwerze",
+	"no_castle": "Kancelaria nie zna jeszcze zamku",
 	"update_required": "Zaktualizuj grę",
 	"network": NO_CONNECTION,
 }

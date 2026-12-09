@@ -132,7 +132,7 @@ func _draw() -> void:
 	PixelUi.divider(self, floorf(view.x / 2.0), TITLE_Y + 12)
 	var lines := lines_for(mode)
 	for i in lines.size():
-		PixelFont.draw_centered(self, Rect2(0, TEXT_Y + i * PixelFont.LINE, view.x, 10), lines[i], Palette.INK)
+		PixelFont.draw_centered(self, Rect2(0, TEXT_Y + i * PixelFont.LINE, view.x, 10), Lang.t(lines[i]), Palette.INK)
 	var rects := button_rects(view, mode)
 	var ts := targets(mode)
 	for i in rects.size():

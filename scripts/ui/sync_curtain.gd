@@ -101,4 +101,4 @@ func smith_frame() -> int:
 
 
 func line() -> String:
-	return LINES[int(elapsed / LINE_S) % LINES.size()]
+	return Lang.t(LINES[int(elapsed / LINE_S) % LINES.size()])

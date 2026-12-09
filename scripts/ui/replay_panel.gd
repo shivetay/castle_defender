@@ -40,7 +40,7 @@ const TITLE := "Historia obron"
 const CLOSE_LABEL := "Wróć"
 const LOADING_TEXT := "Wczytuję obrony..."
 const EMPTY_TEXT := "Nikt jeszcze nie atakował"
-const FAILED_TEXT := "Brak połączenia z serwerem"
+const FAILED_TEXT := "Goniec nie dotarł do kancelarii"
 const HELD := "Odparty"
 const LOST := "Zdobyty"
 ## Siła obrony zamku napastnika: przedział z serwera (#293), „?”, gdy zamku już nie ma.

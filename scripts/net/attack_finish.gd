@@ -100,8 +100,8 @@ static func error_note(code: String) -> String:
 		"attack_expired":
 			return Lang.t("Atak trwał za długo: bez łupu")
 		SupabaseClient.NETWORK_ERROR:
-			return Lang.t("Brak sieci: wynik wyślę później")
+			return Lang.t("Brak gońca: wynik wyślę później")
 		ClientVersion.UPDATE_REQUIRED_ERROR:
 			# #336: wynik czeka w PendingFinish i wróci na serwer po aktualizacji gry
 			return Lang.t("Zaktualizuj grę: wynik wyślę później")
-	return Lang.t("Serwer odrzucił wynik: bez łupu")
+	return Lang.t("Kancelaria odrzuciła wynik: bez łupu")

@@ -158,7 +158,7 @@ static func detail_lines(i: int, beaten_count: int, width: int, player_age: int 
 		state = "zablokowany"
 	var out: Array = [
 		[BotRoster.title(i), Palette.INK],
-		["Trudność %d/%d, epoka %s, %s" % [BotRoster.rank_of(i) + 1, BotRoster.COUNT_PER_AGE,
+		[Lang.t("Trudność %d/%d, epoka %s, %s") % [BotRoster.rank_of(i) + 1, BotRoster.COUNT_PER_AGE,
 				BotRoster.age_name(BotRoster.age_of(i)), state], Palette.THATCH[2]],
 	]
 	for line in PixelFont.wrap(Lang.t("Załoga:") + " " + BotRoster.defenders_text(i), width, 2):

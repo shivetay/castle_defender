@@ -88,7 +88,7 @@ func test_claim_response() -> bool:
 	assert_eq(MailNet.read_request(7), {"p_id": 7}, "odczyt po id wiadomości")
 	assert_eq(MailNet.error_text("storage_full"), "Zwolnij miejsce w magazynie", "pełny magazyn")
 	assert_eq(MailNet.error_text("already_claimed"), "Nagroda już odebrana", "drugi odbiór")
-	assert_eq(MailNet.error_text("network"), "Poczta wymaga połączenia", "brak sieci")
+	assert_eq(MailNet.error_text("network"), "Poczta wymaga gońców", "brak sieci")
 	return true
 
 

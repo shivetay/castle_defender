@@ -155,7 +155,7 @@ func test_client_requests() -> bool:
 ## Fala poza serwerem: komunikat bez nagrody, także na koniec samouczka; wszystkie mieszczą się w pasku.
 func test_messages_without_reward_fit() -> bool:
 	var none: Array[int] = []
-	assert_eq(MAIN.wave_end_message(0, true, none, 0), "Fala 1 obroniona poza serwerem: bez nagrody", "bez strat")
+	assert_eq(MAIN.wave_end_message(0, true, none, 0), "Fala 1 obroniona bez gońca: bez nagrody", "bez strat")
 	assert_true(MAIN.wave_end_message(4, true, none, 30).contains("Bez nagrody"), "z poległymi")
 	assert_true(not TutorialGoals.done_message(none, 0).contains("+"), "koniec samouczka bez nagrody")
 	for t: String in [MAIN.wave_end_message(4, true, none, 30), MAIN.wave_end_message(4, true, none, 0),

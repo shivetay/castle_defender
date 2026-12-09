@@ -243,7 +243,7 @@ static func waits_for_age(beaten: int, player_age: int) -> bool:
 static func wait_text(beaten: int, player_age: int) -> String:
 	if not waits_for_age(beaten, player_age):
 		return ""
-	return "Kolejne zamki od epoki " + age_name(age_of(beaten))
+	return Lang.t("Kolejne zamki od epoki %s") % age_name(age_of(beaten))
 
 
 static func is_beaten(i: int, beaten: int) -> bool:

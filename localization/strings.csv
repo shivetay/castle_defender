@@ -11,7 +11,7 @@ Basteja,Round bastion
 Bastion Wschodni,Eastern Bastion
 Baszta artyleryjska,Artillery tower
 Baszta czworoboczna,Square tower
-Bez sieci: wyprawa bez łupu,No connection: raid without loot
+Bez gońca: wyprawa bez łupu,No messenger: raid without loot
 Bełty,Bolts
 Biała Baszta,White Tower
 Biały Gród,White Fort
@@ -71,7 +71,7 @@ Epoka I · 550 r.,Age I · AD 550
 Epoka II,Age II
 Epoka III,Age III
 Epoka IV,Age IV
-Fala poza serwerem: bez nagrody,Offline wave: no reward
+Fala bez gońca: bez nagrody,Unreported wave: no reward
 Fałszywy atak,Feint
 Fosa z kolcami,Spiked ditch
 Fosa zalewowa,Flooded moat
@@ -88,7 +88,7 @@ Gospodarz grodu,Lord of the fort
 Gospodarz grodu II,Lord of the fort II
 Gospodarz grodu III,Lord of the fort III
 Gotowe,Done
-"Gra offline, zapis na telefonie","Offline, saved on this phone"
+"Bez gońców, zapis na telefonie","No messengers, saved on this phone"
 Graj,Play
 Grodzisko Nowe,New Hillfort
 Grotnik,Fletcher
@@ -420,7 +420,7 @@ Wycieczki na machiny,Engine sorties
 Wyczyść,Clear
 Wypad konnicy,Cavalry sortie
 Wyprawa,Raid
-Wyprawa poza serwerem: bez łupu i PvE,"Offline raid: no loot, no PvE"
+Wyprawa bez gońca: bez łupu i PvE,"Unreported raid: no loot, no PvE"
 Wyprawa: wybierz cel,Raid: pick a target
 Wyprawiona skóra,Tanned leather
 Wyroby skórzane,Leatherwork
@@ -466,7 +466,7 @@ Zdobywca,Conqueror
 Zgłoś błąd,Report a bug
 Zielarnia,Herb garden
 Zielarstwo,Herbalism
-Zmiana wymaga połączenia,Changes need a connection
+Zmiana wymaga gońca,Changes need a messenger
 Zmień,Change
 Zrzucane kłody,Falling logs
 Zwiad,Scout
@@ -813,12 +813,12 @@ Brak technologii tej epoki,No research in this age
 Zacząć od nowa? Obecny zapis zniknie.,Start over? Your current save will be lost.
 "Złoto, wojsko i postęp przepadną","Gold, army and progress will be lost"
 Zaczynam od nowa...,Starting over...
-Bez sieci nie zaczniesz od nowa,You need a connection to start over
+Bez gońca nie zaczniesz od nowa,You need a messenger to start over
 "Trwa zapis zamku, spróbuj za chwilę","Saving the castle, try again shortly"
 "Trwa atak, spróbuj za chwilę","Attack in progress, try again shortly"
 Od nowa najwyżej raz na 10 minut,Start over at most once per 10 minutes
 Zaktualizuj grę w sklepie,Update the game in the store
-"Serwer odmówił, spróbuj później","Server refused, try later"
+"Kancelaria odmówiła, spróbuj później","The chancery refused, try later"
 Samouczek: wł.,Tutorial: on
 Samouczek: wył.,Tutorial: off
 "Tak, wyłącz","Yes, turn off"
@@ -851,9 +851,9 @@ Ataki: wył.,Attacks: off
 Koniec budowy: wł.,Build done: on
 Koniec budowy: wył.,Build done: off
 Powiadomienia działają w grze na Androidzie,Notifications work in the Android game
-Łączenie z serwerem...,Connecting to server...
-Połączono z serwerem,Connected to server
-"Brak sieci, gra offline","No connection, playing offline"
+Wysyłam gońca do kancelarii...,Sending a messenger to the chancery...
+Gońcy kursują do kancelarii,Messengers reach the chancery
+"Brak gońców, gra na własną rękę","No messengers, playing on your own"
 Też: łup z Wypraw i nagrody za fale Oblężenia,Also: Raid loot and Siege wave rewards
 "Dotknij, aby zamknąć",Tap to close
 Statystyki zamku: stan na teraz,Castle statistics: as of now
@@ -1184,16 +1184,16 @@ Zdjąć: %s?,Bench %s?
 Generałowie tej epoki wkrótce,Generals of this age coming soon
 Wczytuję obrony...,Loading defences...
 Nikt jeszcze nie atakował,Nobody has attacked yet
-Brak połączenia z serwerem,No connection to the server
+Goniec nie dotarł do kancelarii,The messenger never reached the chancery
 Odparty,Repelled
 Zdobyty,Taken
 Obr.,Def.
 Obr. ?,Def. ?
 Do obrony,To defence
-Nagroda: tylko z siecią,Reward: online only
-Bez sieci: boty,Offline: bots
+Nagroda: tylko z gońcem,Reward: needs a messenger
+Brak gońców: boty,No messengers: bots
 Szukam graczy...,Looking for players...
-Brak odpowiedzi: boty,No reply: bots
+Goniec nie wrócił: boty,No word back: bots
 Za często: boty,Too often: bots
 Brak graczy: boty,No players: bots
 Siła,Power
@@ -1259,7 +1259,7 @@ Odblokowany,Unlocked
 Wszystkie zamki,All castles
 Wybierz władcę i nazwij zamek,Choose a ruler and name your castle
 Witaj z powrotem:,Welcome back:
-Zamek wrócił z serwera,Castle restored from the server
+Zamek wrócił z ksiąg kancelarii,Castle restored from the chancery records
 Podgląd bitwy,Battle preview
 Targ stanął przy Dworze,A Market now stands by the Manor
 Tablica stanęła przy Dworze,A Notice board now stands by the Manor
@@ -1282,7 +1282,7 @@ Wybierz budynek,Pick a building
 Fala %s: %d wrogów idzie na donżon,Wave %s: %d foes march on the keep
 Tempo x%d,Speed x%d
 "Fala %d obroniona, %s. Bez nagrody","Wave %d held, %s. No reward"
-Fala %d obroniona poza serwerem: bez nagrody,Wave %d held offline: no reward
+Fala %d obroniona bez gońca: bez nagrody,"Wave %d held, no messenger: no reward"
 "Fala %d obroniona, %s. +%s","Wave %d held, %s. +%s"
 Fala %d obroniona! +%s,Wave %d held! +%s
 "Fala %d przegrana, %s. Wzmocnij obronę","Wave %d lost, %s. Strengthen your defence"
@@ -1292,35 +1292,35 @@ Powtórka,Replay
 Całe wojsko w garnizonie Dworu: zmień w Obronie,The whole army garrisons the Manor: change it in Defence
 Wybierz cel ataku,Pick an attack target
 Za mało złota na nowe cele,Not enough gold for new targets
-Brak sieci: złoto zostaje,No connection: gold kept
+Brak gońca: złoto zostaje,No messenger: gold kept
 Za często: złoto zostaje,Too often: gold kept
-Brak odpowiedzi: złoto zostaje,No reply: gold kept
+Goniec nie wrócił: złoto zostaje,No word back: gold kept
 Nowe cele: -%d złota,New targets: -%d gold
 Zwiad w drodze: %s,Scouts on the way: %s
 Zwiad wrócił: czekam na raport,Scouts back: waiting for the report
 Bez zwiadu: zamek zakryje mgła,No scouting: fog hides the castle
-Zwiad na gracza: wymaga sieci,Scouting a player needs a connection
+Zwiad na gracza: wymaga gońca,Scouting a player needs a messenger
 Zwiadowcy w drodze: %s,Scouts on the way: %s
 "%d zwiad., %d%% zamku, koszt %s","%d scouts, %d%% of castle, cost %s"
 "Zwiad wyruszył: %s, %s","Scouts set out: %s, %s"
-Poczekaj chwilę na serwer,Wait a moment for the server
+"Goniec w drodze, poczekaj chwilę","Messenger on the way, wait a moment"
 Wysyłam zwiad: %s,Sending scouts: %s
 Zdobyte: %d z %d zamków,Taken: %d of %d castles
 Łączę z zamkiem: %s,Connecting to castle: %s
 Zamek gracza jest nieczytelny. Wybierz inny cel,The player's castle cannot be read. Pick another target
 Zamek gracza: zaplanuj atak w %d min,Player's castle: plan the attack within %d min
 W ataku %d z %d oddziałów,%d of %d squads attacking
-Zatwierdzam plan na serwerze,Confirming the plan with the server
+Goniec wiezie plan do kancelarii,A messenger takes the plan to the chancery
 Atak: %d oddziały ruszają,Attack: %d squads move out
 Atak: oddział rusza,Attack: the squad moves out
 Armia się zmieniła: wybierz cel jeszcze raz,The army changed: pick the target again
 Plan trwał za długo: wybierz cel jeszcze raz,Planning took too long: pick the target again
 · Generał +%d PD,· General +%d XP
 Wysyłam wynik ataku...,Sending the attack result...
-"Brak połączenia, ponawiam wynik...","No connection, retrying the result..."
-Wynik ataku dotarł na serwer,Attack result reached the server
+"Goniec zawrócił, ślę wynik ponownie...","Messenger turned back, resending..."
+Goniec dowiózł wynik ataku,The messenger delivered the attack result
 Zmiana zapasów:,Stock change:
-Serwer odrzucił stan zamku,The server rejected the castle state
+Kancelaria odrzuciła wieści o zamku,The chancery rejected your castle report
 Wybierz obronę do obejrzenia,Pick a defence to watch
 Szukam napastnika...,Looking for the attacker...
 Odwet: zaplanuj atak na %s,Avenge: plan an attack on %s
@@ -1390,9 +1390,9 @@ Tego budynku nie można rozebrać,This building cannot be demolished
 Rozebrano: %s,Demolished: %s
 Wybrano lukę: Domknij,Gap selected: Seal
 Atak trwał za długo: bez łupu,The attack took too long: no loot
-Brak sieci: wynik wyślę później,No connection: result will be sent later
+Brak gońca: wynik wyślę później,No messenger: result goes later
 Zaktualizuj grę: wynik wyślę później,Update the game: result will be sent later
-Serwer odrzucił wynik: bez łupu,The server rejected the result: no loot
+Kancelaria odrzuciła wynik: bez łupu,The chancery rejected the result: no loot
 %s (poz. %d),%s (lvl %d)
 Odbiór nieudany,Claim failed
 Ten zamek ktoś teraz atakuje. Wybierz inny cel,Someone is attacking this castle now. Pick another target
@@ -1400,29 +1400,29 @@ Zamek jest pod tarczą. Wybierz inny cel,The castle is shielded. Pick another ta
 Ten zamek zaatakujesz znowu dopiero po dobie,You can attack this castle again after a day
 Ten cel jest już niedostępny. Szukaj jeszcze raz,This target is gone. Search again
 Za dużo ataków naraz. Poczekaj chwilę,Too many attacks at once. Wait a moment
-Serwer nie zna jeszcze Twojej armii. Spróbuj za chwilę,The server does not know your army yet. Try shortly
+Kancelaria nie zna jeszcze Twojej armii. Spróbuj za chwilę,The chancery does not know your army yet. Try shortly
 Armia ponad limit miejsc. Ulepsz Dwór albo Kwatery,Army over its limit. Upgrade the Manor or Quarters
-Serwer nie przyjął stanu zamku. Spróbuj za chwilę,The server did not accept the castle state. Try shortly
+Kancelaria nie przyjęła wieści o zamku. Spróbuj za chwilę,The chancery refused your castle report. Try shortly
 "Armia zje więcej, niż daje żywność. Postaw Rybaka",The army eats more than you produce. Build a Fisherman
-Serwer nie przyjął tej armii. Sprawdź oddziały,The server did not accept this army. Check your squads
-Serwer nie zatwierdził planu. Spróbuj jeszcze raz,The server did not confirm the plan. Try again
+Kancelaria nie uznała tej armii. Sprawdź oddziały,The chancery rejected this army. Check your squads
+Kancelaria nie zatwierdziła planu. Spróbuj jeszcze raz,The chancery did not seal the plan. Try again
 Ta wersja nie może atakować. Zaktualizuj grę,This version cannot attack. Update the game
 Zwiad nie odsłonił tej strony. Zmień obóz,Scouting did not reveal this side. Change camp
-Najpierw zdobądź poprzedni zamek z siecią,First take the previous castle online
+Najpierw zdobądź poprzedni zamek i poślij gońca,First take the previous castle and send word
 Tego ataku nie da się już pomścić,This attack can no longer be avenged
 Ten atak już pomściłeś,You have already avenged this attack
 Odwet tylko raz na dobę,Avenge only once a day
 Sezon się kończy. Ataki na graczy w nowym sezonie,The season is ending. Player attacks in the new season
 Nowy sezon się zaczyna. Spróbuj za minutę,A new season is starting. Try in a minute
-Brak połączenia z serwerem. Spróbuj później,No connection to the server. Try later
-Serwer nie przyjął ataku. Spróbuj później,The server did not accept the attack. Try later
+Goniec nie dotarł. Spróbuj później,The messenger never arrived. Try later
+Kancelaria nie przyjęła ataku. Spróbuj później,The chancery refused the attack. Try later
 Zwiadowcy są już w drodze,Scouts are already on the way
-Serwer nie widzi Stanicy zwiadu,The server sees no Scouts' outpost
-Serwer nie widzi badania S1,The server sees no S1 research
-Serwer nie zna jeszcze Twoich zwiadowców,The server does not know your scouts yet
+Kancelaria nie zna Twojej Stanicy zwiadu,The chancery has no record of your Scouts' outpost
+Kancelaria nie zna badania S1,The chancery has no record of S1 research
+Kancelaria nie zna jeszcze Twoich zwiadowców,The chancery does not know your scouts yet
 Za dużo zwiadów na dobę,Too many scouting runs today
 Ten cel jest już niedostępny,This target is gone
-Serwer nie przyjął zwiadu. Spróbuj później,The server did not accept the scouting. Try later
+Kancelaria nie przyjęła zwiadu. Spróbuj później,The chancery refused the scouting. Try later
 Gracz,Player
 "Twoje miejsce: %d., punkty: %d","Your place: %d, points: %d"
 "Zaatakuj gracza, żeby wejść do rankingu",Attack a player to enter the ranking
@@ -1430,8 +1430,8 @@ Gracz,Player
 Wejdziesz po pierwszym ataku na Twój zamek,You enter after the first attack on your castle
 Powtórka tej obrony wygasła,This defence replay has expired
 Nie ma już tej obrony,This defence is gone
-Brak połączenia: spróbuj później,No connection: try later
-Serwer nie oddał powtórki,The server returned no replay
+Goniec nie dotarł: spróbuj później,The messenger never arrived: try later
+Kancelaria nie odesłała powtórki,The chancery sent no replay
 Oferty,Offers
 -%d%% min %s,-%d%% min %s
 budowy,build time
@@ -1448,7 +1448,7 @@ Zamek-bot,Bot castle
 Epoka,Age
 Nie udało się odebrać podatków,Could not collect taxes
 Skrzynia: +%d zł/24 h od zapisu zamku,Chest: +%d gold/24 h from castle save
-Skrzynia wymaga połączenia,The chest needs a connection
+Skrzynia czeka na gońca,The chest awaits a messenger
 "Skrzynia pełna: %d zł, odbierz przy portrecie","Chest full: %d gold, collect at the portrait"
 ", +%d zł za %s",", +%d gold in %s"
 W skrzyni %d zł%s,%d gold in the chest%s
@@ -1494,7 +1494,7 @@ W kolejce: poziom %s,Queued: level %s
 Ulepszenie,Upgrade
 ", +%d miejsca",", +%d slots"
 "Koniec samouczka, %s. Bez nagrody","Tutorial over, %s. No reward"
-Samouczek ukończony poza serwerem: bez nagrody,Tutorial finished offline: no reward
+Samouczek ukończony bez gońca: bez nagrody,Tutorial done unreported: no reward
 "Koniec samouczka, %s. +%s","Tutorial over, %s. +%s"
 Samouczek ukończony! +%s,Tutorial finished! +%s
 "Stróża: Oblężenie, fala %d z %d","Watch post: Siege, wave %d of %d"
@@ -1529,26 +1529,26 @@ Straty z najazdu:,Raid losses:
 Nagroda za falę:,Wave reward:
 Logowanie anulowane,Sign-in cancelled
 Brak konta Google na telefonie,No Google account on this phone
-"Brak sieci, spróbuj później","No connection, try later"
+"Goniec nie dotarł, spróbuj później","The messenger never arrived, try later"
 Logowanie Google niedostępne,Google sign-in unavailable
 "Nie udało się zalogować, spróbuj później","Sign-in failed, try later"
 Budowa zakończona,Building finished
 Najpierw wysyłam wynik ataku,Sending the attack result first
-Poczta wymaga połączenia,Mail needs a connection
+Poczta wymaga gońców,Mail needs messengers
 Zwolnij miejsce w magazynie,Free up storage space
 Nagroda już odebrana,Reward already claimed
 Wiadomość wygasła,Message expired
 Brak nagrody,No reward
-Zamek jeszcze nie na serwerze,Castle not on the server yet
+Kancelaria nie zna jeszcze zamku,Your castle is not on record yet
 Zaktualizuj grę,Update the game
-Wynik wyprawy wyślę po połączeniu,Raid result will be sent once online
-Wynik wyprawy dotarł na serwer,Raid result reached the server
-Łączę z serwerem...,Connecting to the server...
+Wynik wyprawy wyślę z gońcem,Raid result goes with the next messenger
+Goniec dowiózł wynik wyprawy,The messenger delivered the raid result
+Wysyłam gońca...,Sending a messenger...
 Wóz z zapasami,Supply wagon
 Skrócenie budowy,Build shortcut
 Przyspieszenie budowy,Build speed-up
 Podwójne zbiory,Double harvest
-Brak połączenia,No connection
+Gońcy nie docierają,No messengers get through
 Magazyn pełny,Storage full
 Oferta się odnawia,Offer is renewing
 Oferta już niedostępna,Offer no longer available
@@ -1561,14 +1561,14 @@ Reklamy wyłączone,Ads are off
 Limit na dziś,Today's limit reached
 Dzienny limit reklam,Daily ad limit
 "Za dużo prób, poczekaj","Too many tries, wait"
-Konto jeszcze nie na serwerze,Account not on the server yet
+Kancelaria nie zna jeszcze konta,The chancery does not know you yet
 Reklama obejrzana za późno,Ad watched too late
 Reklamy tylko na telefonie,Ads only on a phone
 Brak zgody na reklamy,No consent for ads
 "Brak reklamy, spróbuj później","No ad available, try later"
 "Reklama przerwana, bez nagrody","Ad interrupted, no reward"
 Teraz nic do odebrania za reklamę,Nothing to get for an ad right now
-Serwer nie potwierdził nagrody,The server did not confirm the reward
+Kancelaria nie potwierdziła nagrody,The chancery did not confirm the reward
 Draft generałów,General draft
 "Draft trwa, wynik przyjdzie w poczcie","Draft in progress, the result comes by mail"
 Draft: dołącza %s,Draft: %s joins
@@ -1589,9 +1589,9 @@ Bitwa,Battle
 Zapis,Save
 "Dziękujemy, zgłoszenie wysłane","Thank you, report sent"
 Opisz błąd (co najmniej 10 znaków),Describe the bug (at least 10 characters)
-Bez sieci nie wyślesz zgłoszenia,You need a connection to send a report
+Bez gońca nie wyślesz zgłoszenia,You need a messenger to send a report
 "Limit zgłoszeń, spróbuj później","Report limit, try later"
-Serwer odrzucił zgłoszenie,The server rejected the report
+Kancelaria odrzuciła zgłoszenie,The chancery rejected the report
 Kronikarz spisuje bitwę: łup w drodze,The chronicler is recording the battle: loot on the way
 Negocjujemy warunki kapitulacji...,Negotiating terms of surrender...
 Kronikarz potwierdził: łup w skarbcu,The chronicler confirmed: loot in the treasury
@@ -1617,8 +1617,8 @@ Kolejność zapisana,Order saved
 Drugi obóz: zwiad innej strony,Second camp: scout another side
 Na zamku-bocie jeden obóz,One camp on a bot castle
 Wczytuję sezon,Loading the season
-Sezon wymaga połączenia z serwerem,The season needs a server connection
-"Serwer nie odpowiada, spróbuj później","The server is not replying, try later"
+Wieści o sezonie czekają na gońca,Season news awaits a messenger
+"Kancelaria milczy, spróbuj później","The chancery is silent, try later"
 Sezony jeszcze się nie zaczęły,Seasons have not started yet
 Przerwa między sezonami,Break between seasons
 Sezon się zamyka,The season is closing
@@ -1634,7 +1634,7 @@ Dotknij wolnego pola na mapie,Tap a free spot on the map
 "Żołnierze się szkolą, poczekaj","Soldiers are training, wait"
 · przy nicku,· by your name
 Wczytywanie skarbca...,Loading the treasury...
-Skarbiec wymaga połączenia,The treasury needs a connection
+Skarbiec czeka na gońca,The treasury awaits a messenger
 Inni widzą:,Others see:
 Władcę wybierasz na starcie sezonu,You pick a ruler at season start
 Generałów wybierasz w Dworze,You pick generals at the Manor
@@ -1644,10 +1644,10 @@ Jednostkę dziedzictwa dają najwyższe ligi sezonu.,Legacy units come from the 
 Trofeum dostajesz po sezonie z minimum udziału.,You get a trophy after a season you took part in.
 Tej nagrody nie masz w kolekcji,This reward is not in your collection
 Nie udało się zmienić wyboru,Could not change the choice
-Bez sieci,Offline
+Brak gońców,No messengers
 Wczytuję...,Loading...
-Brak odpowiedzi,No reply
-Ranking wymaga połączenia z serwerem,The ranking needs a server connection
+Goniec nie wrócił,No word back
+Ranking czeka na gońca z kancelarii,The ranking awaits a messenger
 Wczytuję ranking,Loading the ranking
 Nikt w tej epoce nie atakował graczy,Nobody in this age has attacked players
 Nikt w tej epoce nie bronił się przed graczem,Nobody in this age has defended against a player
@@ -1765,7 +1765,7 @@ Najpierw zbadaj S1 Tropiciele,Research S1 Trackers first
 Brak zwiadowców: wyszkol Tropiciela,No scouts: train a Tracker
 Brak surowców na zwiad,Not enough resources to scout
 Tego celu nie da się zwiadować,This target cannot be scouted
-Obroń swój gród,Defend your fort
+Obroń swój gród,Defend your stronghold
 "Postaw Kwatery (Buduj, Wojsko)","Build Quarters (Build, Army)"
 Wyszkol 90 żołnierzy (Wojsko),Train 90 soldiers (Army)
 Wyszkol 150 żołnierzy (Wojsko),Train 150 soldiers (Army)
@@ -1882,7 +1882,7 @@ Dar władcy,Ruler's gift
 Dar władcy:,Ruler's gift:
 Zakręć,Spin
 Wczytuję dar,Loading the gift
-Dar władcy wymaga połączenia,The ruler's gift needs a connection
+Dar władcy czeka na gońca,The ruler's gift awaits a messenger
 "Dar już odebrany, wróć jutro","Gift already taken, come back tomorrow"
 Dar czeka na zapis zamku,The gift waits for the castle to save
 Dar władcy jest teraz niedostępny,The ruler's gift is unavailable now
@@ -1914,3 +1914,70 @@ Ludzi na miejsce: %s. Machiny i wozy liczą się w sztukach.,Men per slot: %s. E
 "Pełny oddział Łuczników to %d ludzi, a pół oddziału %d.","A full squad of Archers is %d men, half a squad %d."
 "Limit armii i Garnizon liczą miejsca. Siła w bitwie zależy od miejsc, nie od liczby ludzi.","Army limit and Garrison count slots. Battle strength depends on slots, not on the number of men."
 "Strzelcy i lekka piechota kosztują więcej, bo ich miejsce to więcej ludzi.","Ranged units and light infantry cost more, because their slot holds more men."
+Kancelaria nie zna już Twojego konta.,The chancery no longer knows your account.
+Dotknij budynku albo wybierz Buduj,Tap a building or choose Build
+Nadal potrzebna aktualizacja,An update is still needed
+Nie udało się otworzyć sklepu,Could not open the store
+%s musi stać tuż przy rzece,%s must stand right by the river
+Hurdycję stawiasz na gotowym wale grodowym,Hoardings go on a finished earthen rampart
+Dalej jest już koniec mapy,Beyond this is the edge of the map
+Brak miejsca na donżon: rozbierz coś obok Dworu,No room for the keep: clear space by the Manor
+Zwiad nie atakuje: wyszkol wojsko,Scouts do not attack: train troops
+Zwiad i machiny nie bronią: wyszkol wojsko,Scouts and engines do not defend: train troops
+Zrób miejsce 4×4 na Targ,Clear a 4×4 space for the Market
+Zrób miejsce 2×2 na Tablicę,Clear a 2×2 space for the Notice board
+"Fale, wyprawy i rankingi","Waves, raids and rankings"
+"Trofeum Sezonu %d: bez kosztu, staje od razu","Season %d trophy: free, placed at once"
+Tu nie postawisz trofeum,You cannot place the trophy here
+Trofeum Sezonu %d stoi na zamku,The Season %d trophy stands on your castle
+Trofeum wróciło do kolekcji,The trophy went back to your collection
+Tego trofeum nie ma w kolekcji,This trophy is not in your collection
+"Cel ataku, strzela ze strzelcem","Attack target, shoots with a garrison archer"
+"Darmowe oferty w Sklepie, z odnowieniem","Free Shop offers, renewing"
+Sprawdź szczelność umocnień,Check your defences for gaps
+Zwiad wysyłasz z ekranu Wyprawy,Send scouts from the Raid screen
+Wybrana luka: Domknij ją,Gap selected: Seal it
+Fala bez nagrody: dzisiejsze nagrody fal już były,No wave reward: today's wave rewards are taken
+Powtórka różni się od wyniku,The replay differs from the result
+Konto usunięte,Account removed
+Zaczynasz od nowa.,You start anew.
+Powiadomienia włączysz w Ustawieniach,Turn on notifications in Settings
+Powiadomię Cię o atakach na zamek,I will warn you of attacks on your castle
+Złoto i PD przepadną.,Gold and XP will be lost.
+Ponowna rekrutacja od poz. 1 za %d Zł.,Rehiring starts at lvl 1 for %d Zł.
+"Trafi do rezerwy z poziomem, PD i perkiem.","Goes to the reserve with level, XP and perk."
+Powrót na miejsce: %d Zł.,Returning costs %d Zł.
+Polegli: %d,Fallen: %d
+Ranni wrócili: %d,Wounded returned: %d
+Skrzynia sezonu %s w poczcie,Season chest %s in your mail
+Ataki do nagród ligi: %d/%d,Attacks for league rewards: %d/%d
+Ataki w ostatnich %d dniach: %d/%d,Attacks in the last %d days: %d/%d
+Wygrane w tygodniu %d: %d/%d do skrzynki,Week %d wins: %d/%d for the chest
+Władca: %s,Ruler: %s
+Rozkręcamy życie na zamku,Bringing the castle to life
+Kowal rozpala palenisko,The smith lights the forge
+Strażnicy obejmują warty,The guards take their posts
+Kmiecie wracają z pól,Peasants return from the fields
+Kronikarz spisuje dzieje grodu,The chronicler writes the stronghold's story
+Liczymy worki w spichlerzu,Counting sacks in the granary
+Łucznicy napinają cięciwy,Archers string their bows
+"Sprawdzamy, czy mury stoją",Checking that the walls still stand
+"Samouczek podświetli, co dotknąć,",The tutorial highlights what to tap
+żeby postawić Kwatery i wyszkolić,to build the Quarters and train
+pierwszych żołnierzy.,your first soldiers.
+Jest nowa wersja gry.,A new version of the game is out.
+"Zaktualizuj ją w sklepie, żeby grać",Update it in the store to play
+z innymi na tych samych zasadach.,with others under the same rules.
+Ta wersja gry jest już za stara.,This version of the game is too old.
+"Zaktualizuj grę w sklepie,",Update the game in the store
+żeby grać dalej.,to keep playing.
+Władca z draftu,Ruler from the draft
+"Trudność %d/%d, epoka %s, %s","Difficulty %d/%d, age %s, %s"
+Kolejne zamki od epoki %s,More castles from age %s
+"%s w top 4, liga: %s","%s in the top 4, league: %s"
+Liga: %s,League: %s
+Odznaka ligi %s,Badge of the %s league
+Odznaka Pionier,Pioneer badge
+Odznaka top 10 PvE,Top 10 PvE badge
+"%s, proporzec ligi %s","%s, pennant of the %s league"
+", epoka %s",", age %s"

@@ -210,7 +210,7 @@ static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan,
 		out.append([TechTree.tech_name("U3"), BattleConfig.MORALE_U3_DEFENDERS])
 	var perk := grid.ruler_perk if grid != null else -1
 	if RulerPerks.beloved_morale(perk) > 0:
-		out.append(["Władca: %s" % RulerPerks.perk_name(perk), RulerPerks.beloved_morale(perk)])
+		out.append([Lang.t("Władca: %s") % RulerPerks.perk_name(perk), RulerPerks.beloved_morale(perk)])
 	var innate := Rulers.defense_morale(grid.ruler) if grid != null else 0
 	if innate != 0:
 		out.append([Rulers.ruler_name(grid.ruler), innate])

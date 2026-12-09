@@ -183,7 +183,7 @@ func test_bad_body_is_not_a_session() -> bool:
 
 func test_settings_shows_connection_state() -> bool:
 	assert_eq(SettingsPanel.net_note(C.State.DISABLED), SettingsPanel.OFFLINE_NOTE, "bez serwera")
-	assert_eq(SettingsPanel.net_note(C.State.ONLINE), "Połączono z serwerem", "online")
+	assert_eq(SettingsPanel.net_note(C.State.ONLINE), "Gońcy kursują do kancelarii", "online")
 	for s: int in [C.State.CONNECTING, C.State.OFFLINE]:
 		assert_true(not PixelFont._normalize(SettingsPanel.net_note(s)).contains("?"), "znaki z fontu: %d" % s)
 	for s: int in [C.State.DISABLED, C.State.CONNECTING, C.State.ONLINE, C.State.OFFLINE]:

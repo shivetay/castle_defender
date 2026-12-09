@@ -67,12 +67,12 @@ const CONFIRM_TEXT := "Zacząć od nowa? Obecny zapis zniknie."
 ## „Zacznij od nowa” (#560, ADR 0050): co przepada razem z zamkiem i odpowiedzi serwera na reset.
 const RESET_WARNING := "Złoto, wojsko i postęp przepadną"
 const RESET_WAIT := "Zaczynam od nowa..."
-const RESET_OFFLINE := "Bez sieci nie zaczniesz od nowa"
+const RESET_OFFLINE := "Bez gońca nie zaczniesz od nowa"
 const RESET_BUSY := "Trwa zapis zamku, spróbuj za chwilę"
 const RESET_ATTACK := "Trwa atak, spróbuj za chwilę"
 const RESET_LIMIT := "Od nowa najwyżej raz na 10 minut"
 const RESET_UPDATE := "Zaktualizuj grę w sklepie"
-const RESET_FAILED := "Serwer odmówił, spróbuj później"
+const RESET_FAILED := "Kancelaria odmówiła, spróbuj później"
 const TUTORIAL_CONFIRM_TEXT := TutorialPrompt.QUESTION
 const TUTORIAL_ON := "Samouczek: wł."
 const TUTORIAL_OFF := "Samouczek: wył."
@@ -138,13 +138,13 @@ const PUSH_UNAVAILABLE := "Powiadomienia działają w grze na Androidzie"
 const LANGUAGES: Array[String] = ["polski", "English"]
 ## Podpowiedź po przełączeniu języka, w wybranym języku (indeks GameLanguage): zmiana działa po restarcie (#64).
 const RESTART_HINTS: Array[String] = ["Uruchom grę ponownie, by zmienić język", "Restart the game to apply"]
-const OFFLINE_NOTE := "Gra offline, zapis na telefonie"
+const OFFLINE_NOTE := "Bez gońców, zapis na telefonie"
 ## Stan połączenia z serwerem (#22) według SupabaseClient.State: DISABLED, CONNECTING, ONLINE, OFFLINE.
 const NET_NOTES: Array[String] = [
 	OFFLINE_NOTE,
-	"Łączenie z serwerem...",
-	"Połączono z serwerem",
-	"Brak sieci, gra offline",
+	"Wysyłam gońca do kancelarii...",
+	"Gońcy kursują do kancelarii",
+	"Brak gońców, gra na własną rękę",
 ]
 
 var screen := Screen.SETTINGS

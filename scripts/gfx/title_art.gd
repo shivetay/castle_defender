@@ -804,10 +804,11 @@ static func _make_logo(size: Vector2i) -> Image:
 					PixelCanvas.rect(img, cell.grow(1), Palette.SHADOW)
 				else:
 					PixelCanvas.rect(img, cell, col)
-	var sub_w := PixelFont.text_width(SUBTITLE)
+	var subtitle := Lang.t(SUBTITLE)
+	var sub_w := PixelFont.text_width(subtitle)
 	var sub := Vector2i((size.x - sub_w) >> 1, SUBTITLE_Y)
-	PixelFont.render(img, sub + Vector2i(1, 1), SUBTITLE, Palette.SHADOW)
-	PixelFont.render(img, sub, SUBTITLE, Palette.INK)
+	PixelFont.render(img, sub + Vector2i(1, 1), subtitle, Palette.SHADOW)
+	PixelFont.render(img, sub, subtitle, Palette.INK)
 	return img
 
 

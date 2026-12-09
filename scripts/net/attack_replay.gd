@@ -76,5 +76,5 @@ static func error_message(code: String) -> String:
 		"attack_not_found":
 			return Lang.t("Nie ma już tej obrony")
 		SupabaseClient.NETWORK_ERROR:
-			return Lang.t("Brak połączenia: spróbuj później")
-	return Lang.t("Serwer nie oddał powtórki")
+			return Lang.t("Goniec nie dotarł: spróbuj później")
+	return Lang.t("Kancelaria nie odesłała powtórki")

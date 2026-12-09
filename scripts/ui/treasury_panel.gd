@@ -27,9 +27,9 @@ const SHOW_LABEL := "Pokaż"
 const PLACE_LABEL := "Postaw"
 const PLACED_LABEL := "Na zamku"
 const SHOWN_NOTE := " · przy nicku"
-const OFFLINE_TEXT := "Zmiana wymaga połączenia"
+const OFFLINE_TEXT := "Zmiana wymaga gońca"
 const LOADING_TEXT := "Wczytywanie skarbca..."
-const NO_DATA_TEXT := "Skarbiec wymaga połączenia"
+const NO_DATA_TEXT := "Skarbiec czeka na gońca"
 const PREVIEW_LABEL := "Inni widzą:"
 const RULER_NOTE := "Władcę wybierasz na starcie sezonu"
 const GENERAL_NOTE := "Generałów wybierasz w Dworze"
@@ -43,7 +43,7 @@ const EMPTY_TEXTS: Array[String] = [
 ## Komunikaty błędów zmiany (kod z Edge Function).
 const ERROR_TEXTS := {
 	"reward_not_owned": "Tej nagrody nie masz w kolekcji",
-	SupabaseClient.NETWORK_ERROR: "Brak połączenia z serwerem",
+	SupabaseClient.NETWORK_ERROR: "Goniec nie dotarł do kancelarii",
 }
 const ERROR_TEXT := "Nie udało się zmienić wyboru"
 
@@ -185,15 +185,15 @@ func detail(t: int, i: int) -> PackedStringArray:
 			var b := state.badges[i]
 			match b.kind:
 				TreasuryNet.BadgeKind.LEAGUE:
-					return PackedStringArray(["Odznaka ligi %s" % Lang.t(SeasonLadder.NAMES_GEN[b.league]),
+					return PackedStringArray([Lang.t("Odznaka ligi %s") % Lang.t(SeasonLadder.NAMES_GEN[b.league]),
 						Lang.t("Sezon %d%s") % [b.season, shown]])
 				TreasuryNet.BadgeKind.PIONEER:
-					return PackedStringArray(["Odznaka Pionier", Lang.t("Za Sezon %d%s") % [b.season, shown]])
-			return PackedStringArray(["Odznaka top 10 PvE", Lang.t("%s, Sezon %d%s") % [TargetSearch.age_label(b.age),
+					return PackedStringArray([Lang.t("Odznaka Pionier"), Lang.t("Za Sezon %d%s") % [b.season, shown]])
+			return PackedStringArray([Lang.t("Odznaka top 10 PvE"), Lang.t("%s, Sezon %d%s") % [TargetSearch.age_label(b.age),
 				b.season, shown]])
 		Tab.UNITS:
 			var v := state.legacy[i]
-			return PackedStringArray(["%s, proporzec ligi %s" % [UnitTypes.unit_name(v.y), Lang.t(SeasonLadder.NAMES_GEN[v.z])],
+			return PackedStringArray([Lang.t("%s, proporzec ligi %s") % [UnitTypes.unit_name(v.y), Lang.t(SeasonLadder.NAMES_GEN[v.z])],
 				Lang.t("Sezon %d · Kwatera weteranów%s") % [v.x, shown]])
 		Tab.TROPHIES:
 			var tr := trophies[i]

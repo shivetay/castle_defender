@@ -36,7 +36,7 @@ const ERROR_TEXT := {
 	"no_castle": "Dar czeka na zapis zamku",
 	"reward_unavailable": "Dar władcy jest teraz niedostępny",
 	"update_required": "Zaktualizuj grę",
-	"network": "Dar władcy wymaga połączenia",
+	"network": "Dar władcy czeka na gońca",
 }
 
 
