@@ -116,9 +116,9 @@ func test_age_three_curve() -> bool:
 		assert_eq(BuildConfig.time_mult(kind, 10), 255, "umocnienie %d II.5" % kind)
 		for i in forts.size():
 			assert_eq(BuildConfig.time_mult(kind, 11 + i), forts[i], "umocnienie %d poziom %d" % [kind, 11 + i])
-	# Dwór (ADR 0123): przebudowa na epokę III to suma dawnych poziomów 11–15, czas najwyżej 84 h
+	# Dwór (ADR 0123): przebudowa na epokę III to suma dawnych poziomów 11–15, czas 24 h (#947)
 	assert_eq(BuildConfig.cost(K.MANOR, 15), [27600, 22900, 22900, 0] as Array[int], "przebudowa Dworu na epokę III")
-	assert_eq(BuildConfig.time_ms(K.MANOR, 15), 84 * HOUR, "przebudowa Dworu na III: 84 h")
+	assert_eq(BuildConfig.time_ms(K.MANOR, 15), 24 * HOUR, "przebudowa Dworu na III: 24 h")
 	return true
 
 

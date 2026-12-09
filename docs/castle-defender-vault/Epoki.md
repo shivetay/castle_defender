@@ -10,7 +10,7 @@
 | VI. Twierdza napoleońska | 1700–1815 | artyleria polowa, kolumny piechoty, haubice | forty zewnętrzne, kazamaty, glacis, droga kryta |
 
 ## Przejście epoki (zasady)
-- Dwór ma jeden poziom na epokę i stoi zawsze na jej ostatnim poziomie (5, 10, 15, 20); budynki rosną w epoce do 5 bez Dworu, a przebudowa Dworu kosztuje sumę dawnych pięciu poziomów nowej epoki, najwyżej 84 h (09.12.2026, [[ADR/0123-dwor-jeden-poziom-na-epoke|ADR 0123]]).
+- Dwór ma jeden poziom na epokę i stoi zawsze na jej ostatnim poziomie (5, 10, 15, 20); budynki rosną w epoce do 5 bez Dworu, a przebudowa Dworu kosztuje sumę dawnych pięciu poziomów nowej epoki i trwa 8 h (I → II), 24 h (II → III) albo 48 h (III → IV, #947) (09.12.2026, [[ADR/0123-dwor-jeden-poziom-na-epoke|ADR 0123]]).
 - Wejście w kolejną epokę: konkretne technologie **oraz** Dwór na ostatnim poziomie epoki. I → II: Dwór 5, O1 Sypanie kopców, G1 Karczowanie lasu, A7 Strzemię (decyzja właścicielki 21.11.2026). Ticket: #34. II → III: Dwór 10 (II.5) i G6 Zaprawa wapienna, tylko ta (decyzja 28.11.2026, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]], #38, #104). III → IV: Dwór 15 (III.5) i A12 Proch strzelniczy, tylko ta (decyzja 02.12.2026, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]], #43, #607).
 - Technologie następnej epoki dopiero po odblokowaniu prerequisite / blokujących.
 - Budynki: max poziom w bieżącej epoce → poziomy idą dalej narastająco (epoka III: 11–15, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]; epoka IV: 16–20, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]), z zachowaniem bonusów. Premie liczą się z poziomu narastająco do 10 (w epoce III do 15) ([[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]]).
