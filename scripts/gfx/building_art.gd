@@ -189,7 +189,7 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	var sz := image_size(kind, v, cells)
 	var img := Image.create(sz.x, sz.y, false, Image.FORMAT_RGBA8)
 	if level <= 0:
-		_draw_site(img, kind, mask)
+		_draw_site(img, kind, mask, lean)
 		return img
 	if kind == BuildingTypes.Kind.TROPHY:
 		# Trofeum sezonu (#822, ADR 0109): poziom rysunku niesie ligę i miejsce zwycięzcy (trophy_level), bez epok
@@ -1381,8 +1381,9 @@ static func _draw_flax_field(img: Image, level: int) -> void:
 
 ## Plac budowy (poziom 0) z góry: ubita ziemia na kratkach budynku, belki fundamentu po obwodzie,
 ## słupy rusztowania w rogach z poprzeczką i stos bali. Umocnienia dostają ziemię na kształcie
-## odcinka i rzadkie paliki, więc plac budowy też łączy się z sąsiadami.
-static func _draw_site(img: Image, kind: int, mask: int) -> void:
+## odcinka i rzadkie paliki, więc plac budowy też łączy się z sąsiadami. Przy wale albo palisadzie (`lean`, #940)
+## plac nie ma odstępu od strony muru, więc okap (eave_image) dociąga jego belkę do lica muru jak przy gotowym budynku.
+static func _draw_site(img: Image, kind: int, mask: int, lean: int = Lean.NONE) -> void:
 	if BuildingTypes.is_wall(kind):
 		var f := wall_shape(mask, wall_thickness(kind))
 		for y in CELL:
@@ -1395,6 +1396,8 @@ static func _draw_site(img: Image, kind: int, mask: int) -> void:
 		return
 	var sz := img.get_size()
 	var lot := Rect2i(1, 1, sz.x - 2, sz.y - 2)
+	var dir := lean_dir(lean)
+	lot = lot.grow_individual(int(dir.x < 0), int(dir.y < 0), int(dir.x > 0), int(dir.y > 0))
 	for y in range(lot.position.y, lot.end.y):
 		for x in range(lot.position.x, lot.end.x):
 			var edge := x == lot.position.x or x == lot.end.x - 1 or y == lot.position.y or y == lot.end.y - 1

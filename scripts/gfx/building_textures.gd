@@ -77,7 +77,7 @@ static func _key_of(kind: int, level: int, state: int, mask: int, vertical: bool
 	var m := mask if BuildingTypes.has_mask(kind) else 0
 	var v := vertical and kind == BuildingTypes.Kind.GATE
 	var lv := art_level(level, kind)
-	var ln := lean if BuildingArt.can_lean(kind) and lv >= 1 else 0
+	var ln := lean if BuildingArt.can_lean(kind) else 0
 	return key(kind, lv, state, m, v, ln, cells)
 
 
@@ -91,7 +91,7 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 	var m := mask if BuildingTypes.has_mask(kind) else 0
 	var v := vertical and kind == BuildingTypes.Kind.GATE
 	var lv := art_level(level, kind)
-	var ln := lean if BuildingArt.can_lean(kind) and lv >= 1 else 0
+	var ln := lean if BuildingArt.can_lean(kind) else 0
 	var b := banner_of(kind, lv, state, banner)
 	var k := key(kind, lv, state, m, v, ln, cells, b)
 	var tex: ImageTexture = _cache.get(k)
@@ -219,7 +219,7 @@ func eave(kind: int, level: int, state: int, lean: int, cells: Vector2i, wall_ki
 	if _eaves.has(k):
 		return _eaves[k]
 	var tex: ImageTexture = null
-	if BuildingArt.can_lean(kind) and art_level(level, kind) >= 1:
+	if BuildingArt.can_lean(kind):
 		var img := BuildingArt.eave_image(draw_building(kind, level, state, 0, false, lean, cells).get_image(),
 				draw_building(wall_kind, wall_level, wall_state, wall_mask).get_image(), lean, index)
 		if img != null:
