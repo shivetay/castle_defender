@@ -24,6 +24,7 @@ class FakeAds:
 	signal ad_failed_to_show(code: int)
 	signal reward_earned
 	signal ad_closed(earned: bool)
+	signal privacy_options_closed(error: String)
 	var consented := false
 	var loaded := false
 	var shown: Array = []
@@ -592,6 +593,14 @@ func test_privacy_options() -> bool:
 	ads.step = RewardedAds.Step.SHOWING
 	assert_true(not ads.show_privacy_options(), "nie w trakcie reklamy")
 	assert_eq(fake.privacy_forms, 1, "bez drugiego formularza")
+	# wynik formularza z wtyczki idzie dalej, żeby gracz nie został bez reakcji (#945)
+	var results: Array[String] = []
+	ads.privacy_finished.connect(func(error: String) -> void: results.append(error))
+	for code: String in ["", "privacy_not_required", "privacy_unavailable"]:
+		fake.privacy_options_closed.emit(code)
+	assert_eq(results, ["", "privacy_not_required", "privacy_unavailable"] as Array[String], "kody wyniku formularza")
+	for code: String in results.slice(1):
+		assert_true(AdNet.ERROR_TEXT.has(code), "tekst dla kodu %s" % code)
 	ads.free()
 	fake.free()
 	return true

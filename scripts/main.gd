@@ -4623,6 +4623,7 @@ func _add_rewarded() -> void:
 	add_child(rewarded)
 	rewarded.setup(net)
 	rewarded.finished.connect(_on_ad_finished)
+	rewarded.privacy_finished.connect(_on_ad_privacy_finished)
 	settings_panel.ad_privacy_available = rewarded.available()
 	settings_panel.ad_privacy_requested.connect(_on_ad_privacy_requested)
 	net.ads_loaded.connect(_on_ads_loaded)
@@ -4634,6 +4635,12 @@ func _add_rewarded() -> void:
 func _on_ad_privacy_requested() -> void:
 	if not rewarded.show_privacy_options():
 		hud.message = Lang.t("Poczekaj na koniec reklamy")
+
+
+## Formularz zgód zamknięty (#945): bez formularza (nie wymagany, błąd UMP) komunikat zamiast ciszy.
+func _on_ad_privacy_finished(error: String) -> void:
+	if not error.is_empty():
+		hud.message = AdNet.error_text(error)
 
 
 ## Czy gra pokazuje reklamy: flaga `ads` z panelu admina i wtyczka z eksportu (telefon z Androidem).
