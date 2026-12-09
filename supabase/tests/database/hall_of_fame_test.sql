@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(50);
+select plan(51);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -88,6 +88,9 @@ values
 -- ---- ogłoszenie draftu ----
 select private.season_draft_tick();
 select is((select count(*)::int from public.mail_messages where title = 'Draft władców'), 4, 'list o drafcie do top 4');
+select is((select count(*)::int from public.mail_messages where title = 'Draft władców' and title_en = 'Ruler draft'
+    and body_en like 'You are in the top 4 of Season %' and body like '%Kancelaria przydzieli%'), 4,
+  'list o drafcie także po angielsku');
 
 -- ---- gracz nie wyklucza ----
 select pg_temp.as_player('00000000-0000-0000-0000-0000000825e1');

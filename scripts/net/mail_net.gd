@@ -38,8 +38,11 @@ const ERROR_TEXT := {
 class Message:
 	extends RefCounted
 	var id := 0
+	## Tytuł i treść do pokazania: wersja EN listu serwera, gdy gra jest po angielsku i serwer ją dał.
 	var title := ""
 	var body := ""
+	## Polski tytuł z serwera: po nim gra rozpoznaje listy serwera (np. draft), niezależnie od języka.
+	var key_title := ""
 	## Nagroda w kolejności EconomyConfig.Res albo pusta tablica (wiadomość bez nagrody).
 	var reward: Array[int] = []
 	var read := false
@@ -82,6 +85,14 @@ static func message_from(r: Dictionary) -> Message:
 	m.body = safe_text(r.get("body"), BODY_MAX)
 	if m.title.is_empty() or m.body.is_empty():
 		return null
+	m.key_title = m.title
+	if Lang.locale != "pl":
+		# list serwera po angielsku (`*_mail_english.sql`); list z panelu jest bez wersji EN i zostaje jak jest
+		var title_en := safe_text(r.get("title_en"), TITLE_MAX)
+		var body_en := safe_text(r.get("body_en"), BODY_MAX)
+		if not title_en.is_empty() and not body_en.is_empty():
+			m.title = title_en
+			m.body = body_en
 	m.reward = parse_reward(r.get("reward"))
 	m.read = r.get("read_at") != null
 	m.claimed = r.get("claimed_at") != null and m.has_reward()

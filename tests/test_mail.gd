@@ -50,6 +50,29 @@ func test_text_from_panel_is_safe() -> bool:
 	return true
 
 
+## Listy serwera z wersją EN (`*_mail_english.sql`): po angielsku tytuł i treść EN, po polsku polskie; list bez EN
+## (z panelu) zostaje jak jest; polski tytuł zostaje kluczem do rozpoznania listu (draft).
+func test_english_letters() -> bool:
+	var row := _row(1, RulerNet.DRAFT_TITLE)
+	row["title_en"] = "Ruler draft"
+	row["body_en"] = "You are in the top 4"
+	Lang.load_translations()
+	Lang.locale = "en"
+	var en := MailNet.message_from(row)
+	var panel := MailNet.message_from(_row(2, "Od właścicielki"))
+	var bad := row.duplicate()
+	bad["body_en"] = 5
+	var half := MailNet.message_from(bad)
+	Lang.locale = "pl"
+	var pl := MailNet.message_from(row)
+	assert_eq([en.title, en.body], ["Ruler draft", "You are in the top 4"], "po angielsku wersja EN")
+	assert_true(RulerNet.is_draft_letter(en), "draft rozpoznany po polskim tytule także po angielsku")
+	assert_eq([pl.title, pl.body], [RulerNet.DRAFT_TITLE, "Treść 1"], "po polsku bez zmian")
+	assert_eq(panel.title, "Od właścicielki", "list z panelu bez wersji EN")
+	assert_eq(half.title, RulerNet.DRAFT_TITLE, "zła treść EN: cały list po polsku")
+	return true
+
+
 func test_news_and_row_states() -> bool:
 	var list := MailNet.parse_inbox([
 		_row(1, "Info", null, true),

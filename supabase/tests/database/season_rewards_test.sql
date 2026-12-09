@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(28);
+select plan(29);
 
 -- A = a1 (atakujący), B..G = b1..g1 (cele), H = 1a (gracz z Złotej)
 insert into auth.users (id) values
@@ -139,6 +139,9 @@ set local role authenticated;
 select pg_temp.as_player('00000000-0000-0000-0000-0000000814a1');
 select is((select count(*)::int from public.mail_inbox() where title like 'Awans%' or title = 'Skrzynka tygodnia'), 5,
   'gracz widzi swoje nagrody w poczcie');
+select is((select count(*)::int from public.mail_inbox() where (title like 'Awans%' and title_en like 'Promoted: % league')
+    or (title = 'Skrzynka tygodnia' and title_en = 'Weekly crate' and body_en like 'For % PvP wins in week %')), 5,
+  'nagrody także po angielsku');
 select throws_ok($$select * from private.season_rewards$$, '42501', null, 'gracz nie czyta dziennika wypłat');
 select throws_ok($$update public.mail_messages set reward = '{0, 0, 0, 500}'$$, '42501', null,
   'gracz nie zmieni nagrody');

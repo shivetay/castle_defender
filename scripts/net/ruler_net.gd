@@ -266,7 +266,7 @@ static func error_text(code: String) -> String:
 
 ## Czy list to zaproszenie do draftu (tytuł ustala serwer).
 static func is_draft_letter(m: MailNet.Message) -> bool:
-	return m != null and (m.title == DRAFT_TITLE or m.title == DRAFT_GENERALS_TITLE)
+	return m != null and (m.key_title == DRAFT_TITLE or m.key_title == DRAFT_GENERALS_TITLE)
 
 
 static func _int(v: Variant, lo: int, hi: int, fallback: int) -> int:
