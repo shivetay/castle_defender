@@ -67,7 +67,8 @@ test-env init          # clones /root/castle_defender_test, creates server/verif
 ```
 
 Then in `/root/castle_defender_test/server/verifier/.env` set `VERIFIER_DATABASE_URL` to the session
-pooler of the **test** project, user `verifier.zghohibhwpkqmfdiqizq`, with a password generated only
+pooler of the **test** project (host `aws-1-eu-west-1.pooler.supabase.com`, not the production `aws-0-…`),
+user `verifier.zghohibhwpkqmfdiqizq`, with a password generated only
 for that project (`alter role verifier login password '…'` in the test project's SQL editor). Never
 reuse the production password. `test-env` refuses to start when the URL contains the production ref.
 Copy `verify_<n>.pck` and `.sha256` into `/root/castle_defender_test/server/verifier/packs/` and set
