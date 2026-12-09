@@ -211,8 +211,9 @@ func message(result: Result) -> String:
 	return Lang.t(MESSAGES[result])
 
 
-## Zleca ulepszenie budynku o 1 poziom. Budynek nie może przerosnąć Dworu. Przebudowa Dworu
-## na nową epokę (#34) wymaga technologii kluczowych zbadanych w `research`. Kratka odcinka wału albo
+## Zleca ulepszenie budynku o 1 poziom, a Dworu od razu na następną epokę (BuildConfig.next_level, ADR 0123).
+## Budynek nie może przerosnąć Dworu. Przebudowa Dworu na nową epokę (#34) wymaga technologii kluczowych
+## zbadanych w `research`. Kratka odcinka wału albo
 ## palisady (#371) ulepsza cały odcinek jednym zleceniem: materiały i czas ×długość, bez złota.
 func order_upgrade(grid: BuildGrid, economy: Economy, building_id: int, now_ms: int,
 		research: Research = null) -> Result:
@@ -224,7 +225,7 @@ func order_upgrade(grid: BuildGrid, economy: Economy, building_id: int, now_ms: 
 			return Result.ALREADY_QUEUED
 	building_id = ids[0]
 	var kind := grid.kinds[building_id]
-	var level := grid.levels[building_id] + 1
+	var level := BuildConfig.next_level(kind, grid.levels[building_id])
 	if level > BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
 		return Result.MAX_LEVEL
 	if level > BuildConfig.max_level(kind, grid.manor_level()):
@@ -413,7 +414,7 @@ const KEEP_HINT := "Donżonu nie ulepszysz ani nie rozbierzesz"
 ## brak technologii przejścia epoki albo koszt i czas następnego poziomu.
 func upgrade_hint(grid: BuildGrid, building_id: int, research: Research = null) -> String:
 	var kind := grid.kinds[building_id]
-	var next := grid.levels[building_id] + 1
+	var next := BuildConfig.next_level(kind, grid.levels[building_id])
 	if has_order(building_id):
 		return Lang.t("W kolejce: poziom %s") % Ages.short_level(order_for(building_id).level)
 	if kind == BuildingTypes.Kind.KEEP:
@@ -422,14 +423,14 @@ func upgrade_hint(grid: BuildGrid, building_id: int, research: Research = null) 
 		return Lang.t(NO_LEVELS_HINT)
 	if next > BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
 		return Lang.t(MESSAGES[Result.MAX_LEVEL])
+	# Dwór stoi na ostatnim poziomie epoki (ADR 0123), więc ponad nim jest już tylko następna epoka
 	if next > BuildConfig.max_level(kind, grid.manor_level()):
-		if Ages.is_age_step(next):
-			return Lang.t("%s: najpierw przebuduj Dwór") % Ages.age_name(Ages.of_level(next))
-		return Lang.t("Poziom %s wymaga Dworu na poziomie %s") % [Ages.short_level(next), Ages.short_level(next)]
+		return Lang.t("%s: najpierw przebuduj Dwór") % Ages.age_name(Ages.of_level(next))
 	var techs := missing_techs(kind, next, research)
 	if not techs.is_empty():
 		return Lang.t("%s wymaga technologii %s") % [Ages.age_name(Ages.of_level(next)), ", ".join(techs)]
-	var title := Ages.age_name(Ages.of_level(next)) if Ages.is_age_step(next) else Lang.t("Ulepszenie")
+	var new_age := Ages.of_level(next) > Ages.of_level(grid.levels[building_id])
+	var title := Ages.age_name(Ages.of_level(next)) if new_age else Lang.t("Ulepszenie")
 	var n := grid.segment_ids(building_id).size()
 	return "%s: %s, %s%s" % [title, Hud.cost_text(BuildConfig.segment_cost(kind, next, n)),
 			Hud.format_time(BuildConfig.time_ms(kind, next) * n), capacity_gain_text(kind, next)]
@@ -485,6 +486,11 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 		o.building_id = int(e["building_id"])
 		o.kind = grid.kinds[o.building_id]
 		o.level = clampi(int(e.get("level", 1)), 1, Ages.MAX_TOTAL_LEVEL)
+		# zlecenie Dworu ze starszego zapisu, w którym Dwór rósł co poziom (ADR 0123): siatka podniosła już Dwór
+		# na koniec epoki, więc zlecenie przepada (bez zwrotu: serwer liczy te poziomy jako darmowe)
+		if o.kind == BuildingTypes.Kind.MANOR \
+				and o.level != BuildConfig.next_level(o.kind, int(grid.levels[o.building_id])):
+			continue
 		o.new_building = int(grid.levels.get(o.building_id, -1)) == 0
 		# kratki odcinka (#371): tylko kratki tego samego odcinka wału albo palisady (BuildGrid.segments),
 		# bez powtórzeń i bez głównej; serwer liczy je według tych samych zasad (private.segment_orders)

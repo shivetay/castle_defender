@@ -31,6 +31,15 @@ func _rich_economy() -> Economy:
 	return e
 
 
+## Zapas na przebudowę Dworu na epokę II (ADR 0123: suma dawnych poziomów 6–10) i 1000 złota, z miejscem w magazynie.
+func _transition_economy() -> Economy:
+	var e := Economy.new(T0)
+	e.capacities.assign([100000, 100000, 100000, 0])
+	e.amounts.assign(BuildConfig.cost(K.MANOR, 10))
+	e.amounts[EconomyConfig.Res.GOLD] = 1000
+	return e
+
+
 ## Zamek z Dworem na poziomie `manor` i Chatą drwala na poziomie `hut`. Zwraca [siatka, id chaty].
 func _castle(manor: int, hut: int) -> Array:
 	var grid := _grid()
@@ -60,8 +69,11 @@ func test_levels_count_through_ages() -> bool:
 	assert_eq(Ages.short_level(7), "II.2", "epoka II z numerem")
 	assert_eq(Ages.level_status(4), "poziom 4/5", "karta epoki I")
 	assert_eq(Ages.level_status(6), "poziom 1/5, epoka II", "karta epoki II")
-	assert_eq(Ages.label_for_manor(5), "Epoka I · 750 r.", "Dwór 5 na pasku")
-	assert_eq(Ages.label_for_manor(6), "Epoka II · 1050 r.", "Dwór po przebudowie na pasku")
+	assert_eq(Ages.label_for_manor(5), "Epoka I · 550 r.", "Dwór 5 na pasku")
+	assert_eq(Ages.label_for_manor(10), "Epoka II · 1050 r.", "Dwór po przebudowie na pasku")
+	assert_eq(Ages.age_end(1), 5, "koniec epoki I")
+	assert_eq(Ages.age_end(7), 10, "koniec epoki II")
+	assert_eq(Ages.age_end(0), 5, "plac budowy w epoce I")
 	assert_true(PixelFont.text_width(Ages.label_for_manor(10)) <= PixelFont.text_width(Ages.label_for_manor(5)) + 12,
 			"napis epoki II mieści się obok zegara")
 	return true
@@ -78,17 +90,16 @@ func test_transition_needs_manor_5_and_key_technology() -> bool:
 			"po jednej z Obrony, Gospodarki i Ataku")
 	var none := Research.new()
 	var o1 := _research(["O1", "G1", "A7"] as Array[String])
-	assert_true(not Ages.can_advance(4, o1), "Dwór 4 nie wystarcza")
 	assert_true(not Ages.can_advance(5, none), "bez technologii nie wolno")
 	assert_true(not Ages.can_advance(5, _research(["O1", "G1"] as Array[String])), "bez A7 nie wolno")
 	assert_true(not Ages.can_advance(5, _research(["O1", "A7"] as Array[String])), "bez G1 nie wolno")
 	assert_true(not Ages.can_advance(5, _research(["G1", "A7"] as Array[String])), "bez O1 nie wolno")
 	assert_true(Ages.can_advance(5, o1), "Dwór 5 i trzy technologie: można przebudować")
-	assert_eq(Ages.transition_missing(4, none).size(), 4, "brak Dworu 5 i trzech technologii")
+	assert_eq(Ages.transition_missing(5, none).size(), 3, "brak trzech technologii")
 	assert_true(not Ages.can_advance(6, o1), "epoka II to ostatnia epoka MVP")
 	var c := _castle(5, 1)
 	var grid: BuildGrid = c[0]
-	var economy := _rich_economy()
+	var economy := _transition_economy()
 	var q := BuildQueue.new()
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0), BuildQueue.Result.NEEDS_TECH, "bez badań")
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, none), BuildQueue.Result.NEEDS_TECH, "bez O1")
@@ -97,11 +108,11 @@ func test_transition_needs_manor_5_and_key_technology() -> bool:
 			"podpowiedź mieści się w komunikacie")
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, _research(["O1", "G1"] as Array[String])),
 			BuildQueue.Result.NEEDS_TECH, "bez A7")
-	assert_eq(economy.amounts, [1000, 1000, 1000, 1000] as Array[int], "odmowa nic nie kosztuje")
+	assert_eq(economy.amounts, [9000, 7600, 7600, 1000] as Array[int], "odmowa nic nie kosztuje")
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, o1), BuildQueue.Result.OK, "z O1, G1 i A7 przebudowa rusza")
-	assert_eq(economy.amounts, [0, 0, 0, 1000] as Array[int], "przebudowa mieści się w magazynie grodu")
-	q.update(T0 + DAY, grid, economy, o1)
-	assert_eq(grid.manor_level(), 6, "Dwór na poziomie 1 epoki II")
+	assert_eq(economy.amounts, [0, 0, 0, 1000] as Array[int], "przebudowa kosztuje sumę dawnych poziomów 6–10")
+	q.update(T0 + 4 * DAY, grid, economy, o1)
+	assert_eq(grid.manor_level(), 10, "Dwór od razu na ostatnim poziomie epoki II (ADR 0123)")
 	assert_eq(grid.age(), 1, "zamek w epoce II")
 	return true
 
@@ -118,7 +129,7 @@ func test_building_enters_new_age_from_max_level() -> bool:
 	q.update(T0 + DAY, grid, economy)
 	assert_eq(q.order_upgrade(grid, economy, hut, T0 + DAY), BuildQueue.Result.NEEDS_MANOR, "5 → II.1 dopiero w epoce II")
 	assert_true(q.upgrade_hint(grid, hut).contains("Dwór"), "podpowiedź: przebuduj Dwór")
-	grid.levels[grid.manor_id()] = 6
+	grid.levels[grid.manor_id()] = 10
 	assert_eq(q.order_upgrade(grid, economy, hut, T0 + DAY), BuildQueue.Result.OK, "w epoce II chata wchodzi w nową epokę")
 	q.update(T0 + 2 * DAY, grid, economy)
 	assert_eq(grid.levels[hut], 6, "chata na poziomie 6")
@@ -142,15 +153,18 @@ func test_age_ii_costs_and_times() -> bool:
 	assert_eq(BuildConfig.time_ms(K.PALISADE, 6), BuildConfig.time_ms(K.PALISADE, 1) * 110,
 			"palisada II.1: ×110, dłużej niż palisada 5")
 	assert_eq(BuildConfig.time_ms(K.PALISADE, 10), BuildConfig.time_ms(K.PALISADE, 1) * 255, "palisada II.5: ×255")
-	assert_eq(BuildConfig.cost(K.MANOR, 6), [1000, 1000, 1000, 0] as Array[int], "przebudowa Dworu")
-	assert_eq(BuildConfig.time_ms(K.MANOR, 6), 14 * 3600 * 1000, "przebudowa Dworu: 14 h")
-	assert_eq(BuildConfig.cost(K.MANOR, 10), [2800, 2300, 2300, 0] as Array[int], "Dwór II.5")
-	assert_eq(BuildConfig.time_ms(K.MANOR, 10), 40 * 3600 * 1000, "Dwór II.5: 40 h")
-	assert_eq(BuildConfig.level_techs(K.MANOR, 6), ["O1", "G1", "A7"] as Array[String], "przebudowa wymaga trzech technologii")
-	assert_true(BuildConfig.level_techs(K.MANOR, 7).is_empty(), "dalsze poziomy już nie")
+	# Dwór (ADR 0123): jeden poziom na epokę, przebudowa to suma dawnych poziomów 6–10, czas najwyżej 84 h
+	assert_eq(BuildConfig.next_level(K.MANOR, 5), 10, "przebudowa Dworu prowadzi od razu na koniec epoki II")
+	assert_eq(BuildConfig.next_level(K.MANOR, 20), 20, "po epoce IV dalej nic")
+	assert_eq(BuildConfig.cost(K.MANOR, 6), [0, 0, 0, 0] as Array[int], "środek epoki za darmo")
+	assert_eq(BuildConfig.time_ms(K.MANOR, 6), 0, "środek epoki bez czasu")
+	assert_eq(BuildConfig.cost(K.MANOR, 10), [9000, 7600, 7600, 0] as Array[int], "przebudowa Dworu na epokę II")
+	assert_eq(BuildConfig.time_ms(K.MANOR, 10), 84 * 3600 * 1000, "przebudowa Dworu: 84 h")
+	assert_eq(BuildConfig.level_techs(K.MANOR, 10), ["O1", "G1", "A7"] as Array[String], "przebudowa wymaga trzech technologii")
+	assert_eq(BuildConfig.level_techs(K.MANOR, 15), ["G6"] as Array[String], "przebudowa na III wymaga G6")
 	assert_true(BuildConfig.level_techs(K.TOWER, 6).is_empty(), "inne budynki bez technologii przejścia")
 	for kind in BuildingTypes.count():
-		if not BuildingTypes.has_levels(kind):
+		if not BuildingTypes.has_levels(kind) or kind == K.MANOR:
 			continue
 		# w epoce II czas rośnie dalej z każdym poziomem i jest dłuższy niż ten sam poziom epoki I
 		for local in range(2, Ages.LEVELS_PER_AGE + 1):
@@ -158,8 +172,7 @@ func test_age_ii_costs_and_times() -> bool:
 			assert_true(BuildConfig.time_ms(kind, level) > BuildConfig.time_ms(kind, level - 1),
 					"%s II.%d: czas rośnie" % [BuildingTypes.NAMES[kind], local])
 		for local in range(1, Ages.LEVELS_PER_AGE + 1):
-			if kind != K.MANOR:
-				assert_true(BuildConfig.time_ms(kind, Ages.total_level(1, local)) > BuildConfig.time_ms(kind, local),
+			assert_true(BuildConfig.time_ms(kind, Ages.total_level(1, local)) > BuildConfig.time_ms(kind, local),
 						"%s II.%d dłużej niż %d" % [BuildingTypes.NAMES[kind], local, local])
 	return true
 
@@ -207,19 +220,19 @@ func test_transition_keeps_castle_and_survives_save() -> bool:
 	var hut: int = c[1]
 	var o1 := _research(["O1", "G1", "A7"] as Array[String])
 	var before := grid.buildings.duplicate()
-	var economy := _rich_economy()
+	var economy := _transition_economy()
 	var q := BuildQueue.new()
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, o1), BuildQueue.Result.OK, "przebudowa")
 	var saved_queue := q.save_data()
 	var q2 := BuildQueue.new()
 	q2.load_data(saved_queue, grid, T0)
-	assert_eq(q2.orders[0].level, 6, "zlecenie przebudowy przetrwa zapis")
-	q.update(T0 + DAY, grid, economy, o1)
+	assert_eq(q2.orders[0].level, 10, "zlecenie przebudowy przetrwa zapis")
+	q.update(T0 + 4 * DAY, grid, economy, o1)
 	assert_eq(grid.buildings, before, "żaden budynek nie zniknął ani się nie przesunął")
 	assert_eq(grid.levels[hut], 5, "chata zostaje na poziomie 5")
 	var copy := _grid()
 	copy.load_data(grid.save_data())
-	assert_eq(copy.manor_level(), 6, "Dwór epoki II po odczycie")
+	assert_eq(copy.manor_level(), 10, "Dwór epoki II po odczycie")
 	assert_eq(copy.age(), 1, "epoka po odczycie")
 	assert_eq(copy.levels[hut], 5, "chata po odczycie")
 	var bad := grid.save_data()
@@ -260,4 +273,30 @@ func test_age_ii_art_uses_palettes_and_is_deterministic() -> bool:
 	var textures := BuildingTextures.new()
 	assert_true(textures.draw_building(K.MANOR, 9) != textures.draw_building(K.MANOR, 6), "Dwór epoki II: rysunek na poziom (#81)")
 	assert_true(textures.draw_building(K.MANOR, 6) != textures.draw_building(K.MANOR, 5), "inny niż poziom 5")
+	return true
+
+
+## Stary zapis (ADR 0123): Dwór w środku epoki staje na jej ostatnim poziomie, a zlecenie Dworu, które nie prowadzi
+## na następną epokę, przepada.
+func test_old_save_manor_rises_to_age_end() -> bool:
+	for pair: Array in [[3, 5], [5, 5], [7, 10], [11, 15], [20, 20]]:
+		var c := _castle(5, 1)
+		var grid: BuildGrid = c[0]
+		var saved := grid.save_data()
+		for entry: Array in saved["buildings"] as Array:
+			if int(entry[1]) == K.MANOR:
+				entry[2] = int(pair[0])
+		var copy := _grid()
+		copy.load_data(saved)
+		assert_eq(copy.manor_level(), int(pair[1]), "Dwór %d po odczycie" % int(pair[0]))
+	var old := _castle(5, 1)
+	var g: BuildGrid = old[0]
+	var orders := {"orders": [{"building_id": g.manor_id(), "level": 6, "cost": [1000, 1000, 1000, 0],
+			"duration_ms": 1000, "start_ms": T0}, {"building_id": old[1] as int, "level": 2, "cost": [0, 0, 0, 0],
+			"duration_ms": 1000}]}
+	var q := BuildQueue.new()
+	q.load_data(orders, g, T0)
+	assert_eq(q.orders.size(), 1, "stare zlecenie przebudowy na 6 przepada")
+	assert_eq(q.orders[0].building_id, old[1] as int, "zlecenie chaty zostaje")
+	assert_eq(q.orders[0].start_ms, T0, "chata buduje się od razu")
 	return true

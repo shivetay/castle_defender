@@ -59,7 +59,7 @@ $$;
 select is(private.build_time_ms(3, 1), 60000::bigint, 'Wieża 1: 60 s');
 select is(private.build_time_ms(3, 5), 5400000::bigint, 'Wieża 5: 90 min');
 select is(private.build_time_ms(3, 6), 7800000::bigint, 'Wieża 6 (epoka II, poziom 1): ×130 (#262)');
-select is(private.build_time_ms(5, 5), 43200000::bigint, 'Dwór 5: 12 h');
+select is(private.build_time_ms(5, 5), 0::bigint, 'Dwór 5 stoi od startu, bez czasu (ADR 0123)');
 select is(private.castle_buildings_problem(pg_temp.castle('[[1, 5, 3, 0, 0, 4, 4], [2, 3, 3, 9, 9, 2, 2]]')), null,
   'Wieża na poziomie Dworu');
 select is(private.castle_buildings_problem(pg_temp.castle('[[1, 5, 3, 0, 0, 4, 4], [2, 18, 4, 9, 9, 3, 3]]')),
@@ -97,50 +97,59 @@ select pg_temp.as_d();
 
 select throws_ok(
   $$insert into public.castles (player_id, map_seed, save_version, data)
-    values ('00000000-0000-0000-0000-0000000274d1', 2751, 12, pg_temp.castle('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2]]'))$$,
-  'PT422', 'build_too_fast', 'nowe konto nie założy Dworu 5 (17 h budowy)');
+    values ('00000000-0000-0000-0000-0000000274d1', 2751, 12,
+      pg_temp.castle('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 5, 12, 9, 2, 2],
+        [4, 3, 5, 14, 9, 2, 2], [5, 3, 5, 16, 9, 2, 2], [6, 3, 5, 18, 9, 2, 2]]'))$$,
+  'PT422', 'build_too_fast', 'nowe konto nie założy czterech Wież 5 (ponad 6 h zapasu)');
 select lives_ok(
   $$insert into public.castles (player_id, map_seed, save_version, data)
     values ('00000000-0000-0000-0000-0000000274d1', 2751, 12,
-      pg_temp.castle('[[1, 5, 1, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2]]'))$$,
-  'nowe konto: Dwór i donżon za darmo, Wieża 1 w zapasie gry bez sieci');
+      pg_temp.castle('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2]]'))$$,
+  'nowe konto: Dwór 5 (ADR 0123) i donżon za darmo, Wieża 1 w zapasie gry bez sieci');
+-- Wieża 2 ustawiona przez serwer (bez limitu), żeby jej ulepszenie na 3 trwało 10 min jak dawny Dwór 2
+reset role;
+select set_config('request.jwt.claims', '', true);
+update public.castles set data = pg_temp.castle('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 2, 12, 9, 2, 2]]')
+where player_id = '00000000-0000-0000-0000-0000000274d1';
+set local role authenticated;
+select pg_temp.as_d();
 select throws_ok(
-  $$select pg_temp.push('[[1, 5, 2, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2]]')$$,
-  'PT422', 'build_too_fast', 'Dwór 2 (10 min) zaraz po poprzednim zapisie odrzucony');
-select is((select data -> 'grid' -> 'buildings' -> 0 ->> 2 from public.castles), '1', 'odrzucony zapis niczego nie zmienił');
+  $$select pg_temp.push('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 3, 12, 9, 2, 2]]')$$,
+  'PT422', 'build_too_fast', 'Wieża 3 (10 min) zaraz po poprzednim zapisie odrzucona');
+select is((select data -> 'grid' -> 'buildings' -> 2 ->> 2 from public.castles), '2', 'odrzucony zapis niczego nie zmienił');
 -- review #279: zlecenie wpisane do zapisu nie daje czasu samo z siebie
 select lives_ok(
-  $$select pg_temp.push('[[1, 5, 1, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2]]',
-    '{"queue": {"orders": [{"building_id": 1, "level": 2}]}}')$$,
-  'zapis ze zleceniem Dworu 2 przechodzi');
+  $$select pg_temp.push('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 2, 12, 9, 2, 2]]',
+    '{"queue": {"orders": [{"building_id": 3, "level": 3}]}}')$$,
+  'zapis ze zleceniem Wieży 3 przechodzi');
 select throws_ok(
-  $$select pg_temp.push('[[1, 5, 2, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2]]')$$,
+  $$select pg_temp.push('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 3, 12, 9, 2, 2]]')$$,
   'PT422', 'build_too_fast', 'fikcyjne zlecenie nie skraca budowy');
 reset role;
 select set_config('request.jwt.claims', '', true);  -- serwer przestawia czas poprzedniego zapisu
 select pg_temp.age_castle('00000000-0000-0000-0000-0000000274d1', interval '20 minutes');
 set local role authenticated;
 select pg_temp.as_d();
--- 20 minut pracy nad Dworem 2 przed zapisem: kredyt najwyżej czas tego zlecenia (10 min)
+-- 20 minut pracy nad Wieżą 3 przed zapisem: kredyt najwyżej czas tego zlecenia (10 min)
 select lives_ok(
-  $$select pg_temp.push('[[1, 5, 1, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2]]',
-    '{"queue": {"orders": [{"building_id": 1, "level": 2}]}}')$$,
-  'zapis w trakcie budowy Dworu 2');
+  $$select pg_temp.push('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 2, 12, 9, 2, 2]]',
+    '{"queue": {"orders": [{"building_id": 3, "level": 3}]}}')$$,
+  'zapis w trakcie budowy Wieży 3');
 select is((select build_credit_ms from public.castles), 600000::bigint, 'kredyt: czas zlecenia w toku');
 select lives_ok(
-  $$select pg_temp.push('[[1, 5, 2, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2]]')$$,
-  'Dwór 2 kończy się zaraz po zapisie: praca sprzed zapisu z kredytu');
+  $$select pg_temp.push('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 3, 12, 9, 2, 2]]')$$,
+  'Wieża 3 kończy się zaraz po zapisie: praca sprzed zapisu z kredytu');
 -- tolerancja 5 minut jest łączna, nie na każdy zapis: Wieża 1 to 54 s, piąta mieści się, szósta już nie
 do $$
 begin
-  perform pg_temp.push(('[[1, 5, 2, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2]'
+  perform pg_temp.push(('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 3, 12, 9, 2, 2]'
     || (select string_agg(format(', [%s, 3, 1, %s, 20, 2, 2]', 10 + i, 2 * i), '') from generate_series(1, n) i)
     || ']')::jsonb) from generate_series(1, 5) n;
 end;
 $$;
 select is((select build_credit_ms from public.castles), (-5 * 54000)::bigint, 'pięć Wież na kredyt z tolerancji');
 select throws_ok(
-  $$select pg_temp.push(('[[1, 5, 2, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2]'
+  $$select pg_temp.push(('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 3, 12, 9, 2, 2]'
     || (select string_agg(format(', [%s, 3, 1, %s, 20, 2, 2]', 10 + i, 2 * i), '') from generate_series(1, 6) i)
     || ']')::jsonb)$$,
   'PT422', 'build_too_fast', 'szósta Wieża ponad łączną tolerancję odrzucona');
@@ -151,14 +160,14 @@ set local role authenticated;
 select pg_temp.as_d();
 -- nowy Rybak (rodzaj 16) wymaga G21 (BuildConfig.REQUIRED_TECH); id i rodzaj z poprzedniego zapisu już nie
 select throws_ok(
-  $$select pg_temp.push('[[1, 5, 2, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2], [30, 16, 0, 30, 30, 2, 2]]')$$,
+  $$select pg_temp.push('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 3, 12, 9, 2, 2], [30, 16, 0, 30, 30, 2, 2]]')$$,
   'PT422', 'building_locked', 'nowy Rybak bez G21 odrzucony');
 select lives_ok(
-  $$select pg_temp.push('[[1, 5, 2, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 1, 12, 9, 2, 2], [30, 16, 1, 30, 30, 2, 2]]',
+  $$select pg_temp.push('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2], [3, 3, 3, 12, 9, 2, 2], [30, 16, 1, 30, 30, 2, 2]]',
     '{"research": {"done": ["G21"]}}')$$,
   'Rybak z G21 przechodzi');
 select lives_ok(
-  $$select pg_temp.push('[[1, 5, 1, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2]]')$$,
+  $$select pg_temp.push('[[1, 5, 5, 0, 0, 4, 4], [2, 21, 1, 9, 9, 2, 2]]')$$,
   'niższa zabudowa (nowa gra) przechodzi');
 select throws_ok($$select private.build_need_ms('{}', '{}')$$, '42501', null, 'gracz nie woła funkcji serwera');
 select throws_ok($$update public.castles set build_credit_ms = 999999999$$, '42501', null, 'gracz nie ustawia kredytu');

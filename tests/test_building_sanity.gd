@@ -8,6 +8,8 @@ const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql
 const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 ## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (#819: Powroźnik).
 const MILL_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
+## Najnowsze tabele Dworu w `private.build_time_ms` (ADR 0123: jeden poziom na epokę).
+const MANOR_MIGRATION := "res://supabase/migrations/20270101100000_manor_per_age.sql"
 ## Najnowsza wersja `private.locked_new_building` (#819, Powroźnik z G29).
 const TECH_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
@@ -63,9 +65,11 @@ func test_server_time_constants_match_game() -> bool:
 				BuildConfig.time_mult(K.RAMPART, top_level), str(BuildConfig.TIME_MULT),
 				BuildConfig.TIME_MULT[top_level - 1], BuildConfig.FORT_TIME_PERCENT]),
 				"umocnienia: połowa przyrostu ponad poziom %d w funkcji" % top_level)
-	assert_true(balance.contains("MANOR_TIME_S = %s" % str(BuildConfig.MANOR_TIME_S)), "czasy Dworu")
-	assert_true(balance.contains("when p_kind = %d then (array%s)" % [K.MANOR, str(BuildConfig.MANOR_TIME_S)]),
+	var manor := FileAccess.get_file_as_string(MANOR_MIGRATION)
+	assert_true(manor.contains("MANOR_TIME_S = %s" % str(BuildConfig.MANOR_TIME_S)), "czasy Dworu")
+	assert_true(manor.contains("when p_kind = %d then (array%s)" % [K.MANOR, str(BuildConfig.MANOR_TIME_S)]),
 			"czasy Dworu w funkcji")
+	assert_true(manor.contains("coalesce((array%s)[p_kind + 1], 0)" % base), "czasy innych budynków bez zmian")
 	assert_eq(Ages.LEVELS_PER_AGE, 5, "5 poziomów na epokę jak w funkcji")
 	assert_true(balance.contains("MAX_TOTAL_LEVEL = %d" % Ages.MAX_TOTAL_LEVEL), "najwyższy poziom")
 	assert_true(sql.contains("BUILDERS = %d" % BuildConfig.BUILDERS), "jeden budowniczy")
@@ -145,15 +149,17 @@ func test_required_tech_matches_game() -> bool:
 ## Kolejka w zapisie ma pola, z których serwer liczy zlecenie w toku (`queue.orders[0]`).
 func test_queue_save_has_server_fields() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
-	var manor := grid.place(grid.manor_spot(grid.terrain.size), K.MANOR, 1)
+	var manor := grid.place(grid.manor_spot(grid.terrain.size), K.MANOR, Ages.LEVELS_PER_AGE)
+	var tower := grid.place(grid.spot_near(grid.terrain.center(), K.TOWER, grid.terrain.size), K.TOWER, 1)
 	var q := BuildQueue.new()
 	var e := Economy.new(0)
 	e.amounts.assign([5000, 5000, 5000, 0])
 	e.capacities.assign([10000, 10000, 10000, 0])
-	assert_eq(q.order_upgrade(grid, e, manor, 0), BuildQueue.Result.OK, "Dwór 2 w kolejce")
+	assert_true(tower != 0, "wieża stoi")
+	assert_eq(q.order_upgrade(grid, e, tower, 0), BuildQueue.Result.OK, "Wieża 2 w kolejce")
 	var saved: Dictionary = q.save_data()
 	var first: Dictionary = (saved["orders"] as Array)[0]
-	assert_eq(int(first["building_id"]), manor, "id budynku")
+	assert_eq(int(first["building_id"]), tower, "id budynku")
 	assert_eq(int(first["level"]), 2, "poziom zlecenia")
 	assert_true(_sql().contains("p_castle -> 'queue' -> 'orders' -> 0"), "serwer czyta pierwsze zlecenie")
 	return true

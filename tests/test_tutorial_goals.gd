@@ -68,9 +68,6 @@ func _satisfy(g: Array, grid: BuildGrid, research: Research, r: Recruitment) -> 
 					if n < int(g[3]) and grid.can_place(Rect2i(p, Vector2i.ONE)):
 						grid.place(Rect2i(p, Vector2i.ONE), K.PALISADE, 1)
 						n += 1
-		G.MANOR:
-			while grid.manor_level() < int(g[3]):
-				grid.upgrade(grid.manor_id())
 
 
 ## Ile miejsc jednostki `unit` daje co najmniej `men` ludzi (#862).
@@ -82,8 +79,8 @@ static func _slots(unit: int, men: int) -> int:
 
 ## Progi armii i jednostek są w ludziach (#862, ADR 0121): te same miejsca co przed zmianą skali.
 func test_goals_count_men() -> bool:
-	var slots := {1: [U.PEASANT, 6], 2: [U.PEASANT, 10], 5: [U.AXE_WARRIOR, 4], 16: [U.ARCHER, 4], 20: [U.AXE_WARRIOR, 10],
-			21: [U.ARCHER, 6], 22: [U.JAVELINEER, 6]}
+	var slots := {1: [U.PEASANT, 6], 2: [U.PEASANT, 10], 5: [U.AXE_WARRIOR, 4], 16: [U.ARCHER, 4], 19: [U.AXE_WARRIOR, 10],
+			20: [U.ARCHER, 6], 21: [U.JAVELINEER, 6]}
 	for i: int in slots:
 		var g: Array = TutorialGoals.GOALS[i]
 		var want: Array = slots[i]

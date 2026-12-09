@@ -28,9 +28,10 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 
 
 ## Zamek z Dworem i dużym zapasem surowców (bez limitu w testach kolejki).
+## Zamek z Dworem epoki I: Dwór stoi od startu na poziomie 5 (ADR 0123).
 func _castle() -> Array:
 	var grid := _grid()
-	grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR)
+	grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR, Ages.LEVELS_PER_AGE)
 	var economy := Economy.new(T0)
 	return [grid, economy]
 
@@ -43,8 +44,8 @@ func test_cost_and_time_table() -> bool:
 	assert_eq(BuildConfig.time_ms(K.RAMPART, 1), 5 * SEC, "wał poziom 1: 5 s")
 	assert_eq(BuildConfig.time_ms(K.TOWER, 5), 90 * MIN, "wieża poziom 5: 90 min")
 	assert_eq(BuildConfig.time_ms(K.PALISADE, 3), 100 * SEC, "palisada poziom 3: ×10")
-	assert_eq(BuildConfig.cost(K.MANOR, 2), [300, 200, 200, 0] as Array[int], "dwór poziom 2")
-	assert_eq(BuildConfig.time_ms(K.MANOR, 5), 12 * HOUR, "dwór poziom 5: 12 h")
+	assert_eq(BuildConfig.cost(K.MANOR, 2), [0, 0, 0, 0] as Array[int], "dwór w środku epoki za darmo (ADR 0123)")
+	assert_eq(BuildConfig.time_ms(K.MANOR, 5), 0, "dwór 5 stoi od startu")
 	# każdy koszt mieści się w magazynie, więc każdy poziom da się kupić
 	for kind in BuildingTypes.count():
 		for level in range(1, BuildingTypes.MAX_LEVEL + 1):
@@ -59,7 +60,7 @@ func test_cost_and_time_table() -> bool:
 func test_building_cannot_outgrow_manor() -> bool:
 	assert_eq(BuildConfig.max_level(K.TOWER, 1), 1, "dwór 1: wieża najwyżej 1")
 	assert_eq(BuildConfig.max_level(K.TOWER, 3), 3, "dwór 3: wieża najwyżej 3")
-	assert_eq(BuildConfig.max_level(K.MANOR, 1), Ages.MAX_TOTAL_LEVEL, "dwór bez limitu (do poziomu 5 epoki II)")
+	assert_eq(BuildConfig.max_level(K.MANOR, 1), Ages.MAX_TOTAL_LEVEL, "dwór bez limitu (do poziomu 5 epoki IV)")
 	var c := _castle()
 	var grid: BuildGrid = c[0]
 	var economy: Economy = c[1]
@@ -69,12 +70,22 @@ func test_building_cannot_outgrow_manor() -> bool:
 	var tower := q.placed_id
 	q.update(T0 + HOUR, grid, economy)
 	assert_eq(grid.levels[tower], 1, "wieża gotowa")
-	assert_eq(q.order_upgrade(grid, economy, tower, T0 + HOUR), BuildQueue.Result.NEEDS_MANOR, "wieża 2 wymaga dworu 2")
-	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0 + HOUR), BuildQueue.Result.OK, "dwór 2 zlecony")
-	assert_eq(q.order_upgrade(grid, economy, tower, T0 + HOUR), BuildQueue.Result.NEEDS_MANOR, "dwór w budowie się nie liczy")
+	# Dwór stoi na ostatnim poziomie epoki (ADR 0123): w epoce I wieża rośnie do 5 bez Dworu
+	assert_eq(q.order_upgrade(grid, economy, tower, T0 + HOUR), BuildQueue.Result.OK, "wieża 2 bez ulepszania Dworu")
 	q.update(T0 + 2 * HOUR, grid, economy)
-	assert_eq(grid.manor_level(), 2, "dwór na poziomie 2")
-	assert_eq(q.order_upgrade(grid, economy, tower, T0 + 2 * HOUR), BuildQueue.Result.OK, "teraz wieża 2 wolno")
+	grid.levels[tower] = 5
+	assert_eq(q.order_upgrade(grid, economy, tower, T0 + 2 * HOUR), BuildQueue.Result.NEEDS_MANOR, "wieża II.1 wymaga Dworu epoki II")
+	var keys := Research.new()
+	for code in Ages.transition_techs(0):
+		keys.done[code] = true
+	economy.capacities.assign([100000, 100000, 100000, 0])
+	economy.amounts.assign([20000, 20000, 20000, 0])
+	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0 + 2 * HOUR, keys), BuildQueue.Result.OK, "przebudowa Dworu zlecona")
+	assert_eq(q.order_upgrade(grid, economy, tower, T0 + 2 * HOUR), BuildQueue.Result.NEEDS_MANOR, "dwór w budowie się nie liczy")
+	q.update(T0 + 100 * HOUR, grid, economy, keys)
+	assert_eq(grid.manor_level(), 10, "dwór epoki II")
+	economy.amounts.assign([5000, 5000, 5000, 0])
+	assert_eq(q.order_upgrade(grid, economy, tower, T0 + 100 * HOUR), BuildQueue.Result.OK, "teraz wieża II.1 wolno")
 	return true
 
 
@@ -150,12 +161,13 @@ func test_queue_finishes_while_away() -> bool:
 	var q := BuildQueue.new()
 	q.order_build(grid, economy, _free_cell(grid, K.TOWER), K.TOWER, T0)
 	var tower := q.placed_id
-	q.order_upgrade(grid, economy, grid.manor_id(), T0)
+	q.order_build(grid, economy, _free_cell(grid, K.LUMBER_HUT), K.LUMBER_HUT, T0)
+	var hut := q.placed_id
 	q.order_build(grid, economy, _free_cell(grid, K.PALISADE), K.PALISADE, T0)
 	var done := q.update(T0 + 5 * HOUR, grid, economy)
 	assert_eq(done.size(), 3, "wszystkie trzy ukończone")
 	assert_eq(grid.levels[tower], 1, "wieża")
-	assert_eq(grid.manor_level(), 2, "dwór 2")
+	assert_eq(grid.levels[hut], 1, "chata")
 	assert_true(q.orders.is_empty(), "kolejka pusta")
 	return true
 
@@ -212,12 +224,12 @@ func test_cancel_upgrade_keeps_building() -> bool:
 	var grid: BuildGrid = c[0]
 	var economy: Economy = c[1]
 	var q := BuildQueue.new()
-	var manor := grid.manor_id()
+	var hut := grid.place_kind(_free_cell(grid, K.LUMBER_HUT), K.LUMBER_HUT, 1)
 	var before: Array[int] = economy.amounts.duplicate()
-	q.order_upgrade(grid, economy, manor, T0)
-	assert_true(q.cancel(grid, economy, manor, T0 + MIN), "anulowano ulepszenie dworu")
-	assert_true(grid.buildings.has(manor), "dwór stoi")
-	assert_eq(grid.manor_level(), 1, "poziom bez zmian")
+	q.order_upgrade(grid, economy, hut, T0)
+	assert_true(q.cancel(grid, economy, hut, T0 + MIN), "anulowano ulepszenie chaty")
+	assert_true(grid.buildings.has(hut), "chata stoi")
+	assert_eq(grid.levels[hut], 1, "poziom bez zmian")
 	assert_eq(economy.amounts, before, "zwrot")
 	return true
 

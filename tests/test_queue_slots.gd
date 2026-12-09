@@ -11,7 +11,7 @@ const R := EconomyConfig.Res
 func _castle() -> Array:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	var c := grid.terrain.center()
-	grid.place_kind(c, K.MANOR)
+	grid.place_kind(c, K.MANOR, Ages.LEVELS_PER_AGE)
 	var economy := Economy.new(T0)
 	return [grid, economy]
 
@@ -60,7 +60,7 @@ func test_bought_slot_takes_order() -> bool:
 	var grid: BuildGrid = castle[0]
 	var economy: Economy = castle[1]
 	var q := BuildQueue.new()
-	var manor := grid.manor_id()
+	var tower := grid.place(grid.spot_near(grid.terrain.center(), K.TOWER, grid.terrain.size), K.TOWER, 1)
 	# 4 zlecenia wprost (bez budynków na mapie), żeby kolejka była pełna
 	for i in 4:
 		var o := BuildQueue.Order.new()
@@ -68,11 +68,11 @@ func test_bought_slot_takes_order() -> bool:
 		o.duration_ms = 1000
 		q.orders.append(o)
 	assert_true(q.is_full(), "4 zlecenia: pełna")
-	assert_eq(q.order_upgrade(grid, economy, manor, T0), BuildQueue.Result.QUEUE_FULL, "bez zakupu: pełna")
+	assert_eq(q.order_upgrade(grid, economy, tower, T0), BuildQueue.Result.QUEUE_FULL, "bez zakupu: pełna")
 	economy.amounts = [0, 0, 0, 100] as Array[int]
 	q.buy_slot(economy)
 	assert_true(not q.is_full(), "po zakupie jest miejsce")
-	assert_eq(q.order_upgrade(grid, economy, manor, T0), BuildQueue.Result.NO_RESOURCES,
+	assert_eq(q.order_upgrade(grid, economy, tower, T0), BuildQueue.Result.NO_RESOURCES,
 			"zlecenie przechodzi przez limit kolejki (dalej brakuje surowców)")
 	return true
 

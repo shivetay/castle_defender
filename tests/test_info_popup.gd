@@ -38,11 +38,11 @@ func test_army_info_explains_limit() -> bool:
 	grid.place_kind(_spot(grid, K.MANOR), K.MANOR, 1)
 	var rec := Recruitment.new()
 	var text := " | ".join(InfoText.army(grid, rec))
-	assert_true(text.contains("- Dwór poz. 1: +10") and text.contains("- Kwatery: brak"), "bez Kwater: %s" % text)
+	assert_true(text.contains("- Dwór, Epoka I: +10") and text.contains("- Kwatery: brak"), "bez Kwater: %s" % text)
 	grid.place_kind(_spot(grid, K.BARRACKS), K.BARRACKS, 1)
 	text = " | ".join(InfoText.army(grid, rec))
 	assert_true(text.contains("Miejsca: 0 z 12") and text.contains("- Kwatery ×1 (poziomy razem 1): +2"), "Dwór i Kwatery: %s" % text)
-	assert_true(text.contains("ulepsz Dwór") and text.contains("Kwatery"), "jak podnieść")
+	assert_true(text.contains("przebuduj Dwór") and text.contains("Kwatery"), "jak podnieść")
 	return true
 
 

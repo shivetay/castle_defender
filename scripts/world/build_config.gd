@@ -138,39 +138,38 @@ const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
 const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM, K.STAKES]
 const FORT_TIME_PERCENT := 50
 
-## Dwór (poziom zamku): stoi od startu na poziomie 1, ulepszenia na poziomy 2–5, a dalej epoka II
-## (#34): poziom 6 to przebudowa Dworu na epokę II, czyli przejście I → II, a 7–10 to poziomy 2–5
-## epoki II. Poziom 11 to przebudowa na epokę III (przejście II → III), a 12–15 to poziomy 2–5 epoki III
-## (ADR 0022). Każdy poziom kosztuje i trwa więcej niż poprzedni, a przebudowa na epokę II mieści się
-## w magazynie grodu bez Magazynu. Poziom 16 to przebudowa na epokę IV (przejście III → IV), 17–20 to
-## poziomy 2–5 epoki IV, każdy po 84 h (ADR 0060). Poziomy 6–20 TYMCZASOWE (decyzje właścicielki #262, #104 i #607; 84 h to
-## górna granica czasu).
+## Dwór (poziom zamku, ADR 0123): jeden poziom na epokę. Stoi od startu na poziomie 5 (ostatni poziom epoki I),
+## a przebudowa na kolejną epokę podnosi go od razu o 5: na 10 (przejście I → II), 15 (II → III) i 20 (III → IV).
+## Tabele są po poziomach narastająco jak u innych budynków, bo serwer liczy koszt i czas sumą poziomów między starym
+## a nowym: poziomy w środku epoki są za darmo, a ostatni poziom epoki ma sumę dawnych pięciu poziomów tej epoki
+## (decyzja właścicielki: koszt zsumowany), np. 10 = dawne 6–10. Czas przebudowy to suma dawnych poziomów, ale najwyżej
+## 84 h, czyli górna granica czasu budowy. Liczby TYMCZASOWE (decyzje właścicielki #262, #104 i #607).
 const MANOR_COST: Array = [
 	[0, 0, 0, 0],
-	[300, 200, 200, 0],
-	[500, 350, 350, 0],
-	[750, 550, 550, 0],
-	[1000, 800, 800, 0],
-	[1000, 1000, 1000, 0],
-	[1300, 1100, 1100, 0],
-	[1700, 1400, 1400, 0],
-	[2200, 1800, 1800, 0],
-	[2800, 2300, 2300, 0],
-	[3500, 2900, 2900, 0],
-	[4300, 3600, 3600, 0],
-	[5300, 4400, 4400, 0],
-	[6500, 5400, 5400, 0],
-	[8000, 6600, 6600, 0],
-	[9800, 8100, 8100, 0],
-	[12000, 9900, 9900, 0],
-	[14600, 12000, 12000, 0],
-	[17700, 14600, 14600, 0],
-	[21400, 17600, 17600, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[9000, 7600, 7600, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[27600, 22900, 22900, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[0, 0, 0, 0],
+	[75500, 62200, 62200, 0],
 ]
-const MANOR_TIME_S: Array[int] = [0, 10 * 60, 3600, 4 * 3600, 12 * 3600,
-		14 * 3600, 18 * 3600, 24 * 3600, 30 * 3600, 40 * 3600,
-		48 * 3600, 56 * 3600, 64 * 3600, 72 * 3600, 84 * 3600,
-		84 * 3600, 84 * 3600, 84 * 3600, 84 * 3600, 84 * 3600]
+const MANOR_TIME_S: Array[int] = [0, 0, 0, 0, 0,
+		0, 0, 0, 0, 84 * 3600,
+		0, 0, 0, 0, 84 * 3600,
+		0, 0, 0, 0, 84 * 3600]
 
 ## Odcinki wału i palisady (#371): najdłuższy odcinek stawiany jednym zleceniem i dopłata w złocie
 ## za długość 1, 2, 3 (indeks = długość − 1). Materiały i czas liczą się ×długość. TYMCZASOWE.
@@ -241,6 +240,14 @@ static func time_ms(kind: int, level: int) -> int:
 	if kind == BuildingTypes.Kind.MANOR:
 		return MANOR_TIME_S[lv - 1] * 1000
 	return int(BASE_TIME_S.get(kind, 0)) * time_mult(kind, lv) * 1000
+
+
+## Poziom, na który ulepszenie podnosi budynek `kind` z poziomu `level`: o 1, a Dwór (ADR 0123) od razu na ostatni
+## poziom następnej epoki (5 → 10 → 15 → 20).
+static func next_level(kind: int, level: int) -> int:
+	if kind == BuildingTypes.Kind.MANOR:
+		return mini(Ages.age_end(level) + Ages.LEVELS_PER_AGE, Ages.MAX_TOTAL_LEVEL)
+	return level + 1
 
 
 ## Mnożnik czasu poziomu `level` (narastająco) względem poziomu 1. Umocnienia od epoki II: mnożnik
@@ -341,7 +348,8 @@ static func max_level(kind: int, manor_level: int) -> int:
 ## epokę (technologie kluczowe przejścia, Ages.TRANSITION_TECHS) i przebudowa Kapliczki na Kaplicę
 ## (poziom 6, U3 Wiara, #391).
 static func level_techs(kind: int, level: int) -> Array[String]:
-	if kind == BuildingTypes.Kind.MANOR and Ages.is_age_step(level):
+	# Dwór rośnie tylko przebudową na nową epokę (ADR 0123), więc każdy jego poziom ponad epoką I to przejście
+	if kind == BuildingTypes.Kind.MANOR and Ages.of_level(level) > 0:
 		return Ages.transition_techs(Ages.of_level(level) - 1)
 	if kind == BuildingTypes.Kind.CHAPEL and level == Ages.total_level(1, 1):
 		return CHAPEL_LEVEL_TECHS.duplicate()

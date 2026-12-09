@@ -818,11 +818,12 @@ func _edge_road() -> Vector2i:
 	return BotCastle.edge_road(terrain)
 
 
-## Dwór staje na pierwszym wolnym miejscu najbliżej środka mapy (kolejność stała dla seeda).
+## Dwór staje na pierwszym wolnym miejscu najbliżej środka mapy (kolejność stała dla seeda), od razu na ostatnim
+## poziomie epoki I (ADR 0123).
 func _place_manor() -> void:
 	var spot := grid.manor_spot(terrain.size)
 	if spot.has_area():
-		grid.place(spot, BuildingTypes.Kind.MANOR)
+		grid.place(spot, BuildingTypes.Kind.MANOR, Ages.LEVELS_PER_AGE)
 
 
 ## Donżon (Wieża grodowa, #120) staje obok Dworu: cel każdego ataku. Starsze zapisy dostają go
@@ -1405,7 +1406,8 @@ func _tick() -> void:
 		_save()
 	for o in done:
 		hud.message = Lang.t("Ukończono: %s, poziom %s") % [BuildingTypes.name_of(o.kind, research, o.level), Ages.short_level(o.level)]
-		if o.kind == BuildingTypes.Kind.MANOR and Ages.is_age_step(o.level):
+		# Dwór rośnie tylko przebudową na nową epokę (ADR 0123)
+		if o.kind == BuildingTypes.Kind.MANOR:
 			_on_new_age(now)
 	# koniec badania to zmiana trwającego kodu (poziom doktryny był zbadany już wcześniej)
 	var research_done := not researching.is_empty() and research.active != researching and research.is_done(researching)
@@ -4941,12 +4943,15 @@ func _refresh_card() -> void:
 	var status := Ages.level_status(level) if BuildingTypes.has_levels(kind) else ""
 	if kind == BuildingTypes.Kind.KEEP:
 		status = keep_status(level)
+	elif kind == BuildingTypes.Kind.MANOR:
+		# Dwór ma jeden poziom na epokę (ADR 0123): karta pokazuje samą epokę
+		status = Ages.age_name(Ages.of_level(level))
 	if pending:
 		status = Lang.t("budowa %s") % Hud.format_time(queue.remaining_ms(_selected_id, _now_ms()))
 	elif ruins.is_ruined(_selected_id, _now_ms()):
 		status = Lang.t("odbudowa %s") % Hud.format_time(ruins.remaining_ms(_selected_id, _now_ms()))
 	var can_upgrade := not pending and level < BuildConfig.max_level(kind, grid.manor_level()) \
-			and BuildQueue.missing_techs(kind, level + 1, research).is_empty()
+			and BuildQueue.missing_techs(kind, BuildConfig.next_level(kind, level), research).is_empty()
 	var middle_enabled := pending or not BuildingTypes.is_unique(kind)
 	hud.card_generals = level >= 1 and kind == BuildingTypes.Kind.MANOR
 	hud.card_no_demolish = not pending and BuildingTypes.is_unique(kind)
@@ -4977,7 +4982,7 @@ func _refresh_card() -> void:
 		hud.card_info_missing = PackedStringArray()
 	else:
 		hud.card_info_missing = PackedStringArray() if pending or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL) \
-				else Hud.missing_tokens(BuildConfig.segment_cost(kind, level + 1, length), economy.amounts)
+				else Hud.missing_tokens(BuildConfig.segment_cost(kind, BuildConfig.next_level(kind, level), length), economy.amounts)
 	hud.card_needs = upgrade_needs(kind, level, grid.manor_level(), pending, research)
 	hud.card_needs_ok = upgrade_needs_ok(kind, level, grid.manor_level(), pending, research)
 	var title := segment_title(BuildingTypes.name_of(kind, research, level), length)
@@ -5088,29 +5093,30 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 		return WATCHTOWER_INFO
 	if level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
 		return Lang.t("Najwyższy poziom")
-	# poziom 5 → 1 następnej epoki (#34): Dwór się przebudowuje, inne budynki wchodzą w epokę
+	# poziom 5 → 1 następnej epoki (#34): Dwór się przebudowuje (to jego jedyne ulepszenie, ADR 0123), inne budynki
+	# wchodzą w epokę
+	var next := BuildConfig.next_level(kind, level)
 	var verb := Lang.t("Ulepsz")
-	if Ages.is_age_step(level + 1):
-		verb = Lang.t("Przebuduj") if kind == BuildingTypes.Kind.MANOR else Ages.age_name(Ages.of_level(level + 1))
-	return "%s: %s, %s%s" % [verb, Hud.cost_text(BuildConfig.segment_cost(kind, level + 1, length)),
-			Hud.time_text(_build_time(kind, level + 1, perk, ruler) * length), BuildQueue.capacity_gain_text(kind, level + 1)]
+	if kind == BuildingTypes.Kind.MANOR:
+		verb = Lang.t("Przebuduj")
+	elif Ages.is_age_step(next):
+		verb = Ages.age_name(Ages.of_level(next))
+	return "%s: %s, %s%s" % [verb, Hud.cost_text(BuildConfig.segment_cost(kind, next, length)),
+			Hud.time_text(_build_time(kind, next, perk, ruler) * length), BuildQueue.capacity_gain_text(kind, next)]
 
 
-## Linia karty z wymaganiami następnego poziomu (po teście na telefonie), np. „Wymaga: Dwór poz. 3
-## (masz 2)”; pusta, gdy budynek nie ma następnego poziomu albo jest w budowie. Dwór wymaga tylko
-## surowców, a przebudowa Dworu na nową epokę (#34) technologii kluczowych. Inne budynki wymagają
-## Dworu co najmniej na poziomie, do którego rosną (poziomy epoki II: „II.1”), a Kapliczka na Kaplicę
-## także U3 Wiara (#391).
+## Linia karty z wymaganiami następnego poziomu (po teście na telefonie), np. „Wymaga: Dwór w epoce II”;
+## pusta, gdy budynek nie ma następnego poziomu albo jest w budowie. Przebudowa Dworu na nową epokę (#34,
+## ADR 0123) wymaga technologii kluczowych. Inne budynki wymagają Dworu w epoce poziomu, do którego rosną
+## (w swojej epoce rosną do 5 bez Dworu), a Kapliczka na Kaplicę także U3 Wiara (#391).
 static func upgrade_needs(kind: int, level: int, manor_level: int, pending: bool,
 		research: Research = null) -> String:
 	if pending or not BuildingTypes.has_levels(kind) or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
 		return ""
 	if kind == BuildingTypes.Kind.MANOR:
-		var techs := BuildConfig.level_techs(kind, level + 1)
-		if techs.is_empty():
-			return Lang.t("Wymaga: tylko surowców")
+		var techs := BuildConfig.level_techs(kind, BuildConfig.next_level(kind, level))
 		# przebudowa na nową epokę: brakujące technologie z nazwą, a gdy wszystkie są, same kody
-		var missing := BuildQueue.missing_techs(kind, level + 1, research)
+		var missing := BuildQueue.missing_techs(kind, BuildConfig.next_level(kind, level), research)
 		if missing.is_empty():
 			return Lang.t("Wymaga: %s (zbadane)") % ", ".join(techs)
 		var names: PackedStringArray = []
@@ -5121,14 +5127,16 @@ static func upgrade_needs(kind: int, level: int, manor_level: int, pending: bool
 	var lacking := BuildQueue.missing_techs(kind, level + 1, research)
 	if not lacking.is_empty():
 		return Lang.t("Wymaga: %s %s") % [lacking[0], TechTree.tech_name(lacking[0])]
-	return Lang.t("Wymaga: Dwór poz. %s (masz %s)") % [Ages.short_level(level + 1), Ages.short_level(manor_level)]
+	if level + 1 <= manor_level:
+		return Lang.t("Wymaga: tylko surowców")
+	return Lang.t("Wymaga: Dwór w epoce %s") % TechTree.AGE_NUMERALS[Ages.of_level(level + 1)]
 
 
 ## Czy wymagania następnego poziomu są spełnione (kolor linii „Wymaga:”: zielony albo czerwony).
 static func upgrade_needs_ok(kind: int, level: int, manor_level: int, pending: bool,
 		research: Research = null) -> bool:
 	return pending or (level < BuildConfig.max_level(kind, manor_level)
-			and BuildQueue.missing_techs(kind, level + 1, research).is_empty())
+			and BuildQueue.missing_techs(kind, BuildConfig.next_level(kind, level), research).is_empty())
 
 
 func _on_upgrade() -> void:
