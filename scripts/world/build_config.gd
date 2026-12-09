@@ -171,6 +171,11 @@ const MANOR_TIME_S: Array[int] = [0, 0, 0, 0, 0,
 		0, 0, 0, 0, 84 * 3600,
 		0, 0, 0, 0, 84 * 3600]
 
+## Nowy budynek postawiony od razu w późniejszej epoce (#664, #950) buduje się tyle, co poziom wejścia tej epoki
+## razy NEW_BUILDING_TIME_PERCENT / 100, a nie sumę wszystkich poziomów od startu rodzaju (Wieża od IV.1: 55 h zamiast
+## 127,6 h). Koszt dalej jest sumą (new_cost). Serwer liczy to samo (`private.new_building_ms`). TYMCZASOWE.
+const NEW_BUILDING_TIME_PERCENT := 200
+
 ## Odcinki wału i palisady (#371): najdłuższy odcinek stawiany jednym zleceniem i dopłata w złocie
 ## za długość 1, 2, 3 (indeks = długość − 1). Materiały i czas liczą się ×długość. TYMCZASOWE.
 const SEGMENT_MAX := 3
@@ -324,12 +329,14 @@ static func new_cost(kind: int, level: int, length: int = 1) -> Array[int]:
 	return out
 
 
-## Czas budowy nowego budynku `kind` od razu na poziomie `level` (ms): suma czasów poziomów od start_level.
+## Czas budowy nowego budynku `kind` od razu na poziomie `level` (ms): czas samego poziomu wejścia
+## ×NEW_BUILDING_TIME_PERCENT / 100 (#950), a na start_level czas tego poziomu jak dotąd.
 static func new_time_ms(kind: int, level: int) -> int:
-	var total := 0
-	for lv in range(start_level(kind), maxi(level, start_level(kind)) + 1):
-		total += time_ms(kind, lv)
-	return total
+	var lv := maxi(level, start_level(kind))
+	if lv == start_level(kind):
+		return time_ms(kind, lv)
+	@warning_ignore("integer_division")
+	return time_ms(kind, lv) * NEW_BUILDING_TIME_PERCENT / 100
 
 
 ## Najwyższy poziom budynku `kind` przy Dworze na poziomie `manor_level` (oba narastająco). Budynek

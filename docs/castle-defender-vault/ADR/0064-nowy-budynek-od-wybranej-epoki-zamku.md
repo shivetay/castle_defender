@@ -26,8 +26,10 @@ ale zlecenie w kolejce na placu budowy tylko jako swój poziom.
    przełącznika nie ma.
 2. **Poziom startowy** to pierwszy poziom wybranej epoki: `BuildConfig.age_start_level` = 1 / 6 / 11 / 16, nie niżej
    niż `start_level` rodzaju i nie wyżej niż Dwór (`max_level`).
-3. **Koszt i czas** nowego budynku na poziomie L to suma kosztów i czasów poziomów od `start_level` do L
-   (`BuildConfig.new_cost`, `new_time_ms`), płacona jednym zleceniem, które zajmuje jedno miejsce w kolejce.
+3. **Koszt** nowego budynku na poziomie L to suma kosztów poziomów od `start_level` do L (`BuildConfig.new_cost`),
+   płacona jednym zleceniem, które zajmuje jedno miejsce w kolejce. **Czas** to czas samego poziomu L ×2
+   (`new_time_ms`, `NEW_BUILDING_TIME_PERCENT`, #950, 09.12.2026), a na `start_level` czas tego poziomu; pierwotnie
+   była to suma czasów, przez co Wieża od IV.1 budowała się 127,6 h (teraz 55 h). Serwer: `*_new_building_time.sql`.
    Palisada na 11 kosztuje 2530 Dr i 630 Ży. Odcinek wału albo palisady z 2–3 kratek to suma ×długość plus
    dopłata w złocie jak dotąd. Perk Budowniczy skraca cały czas. Anulowanie oddaje cały koszt.
 4. **Wcześniejszej epoki nie blokujemy:** w epoce III dalej można postawić drewnianą Palisadę na poziomie 1.

@@ -9,6 +9,8 @@ const T := Hud.Target
 const VIEW := Vector2(320, 180)
 const T0 := 1_700_000_000_000
 const MIGRATION := "res://supabase/migrations/20261203150000_build_from_age_level.sql"
+## Czas nowego budynku od późniejszej epoki (#950).
+const TIME_MIGRATION := "res://supabase/migrations/20270104100000_new_building_time.sql"
 
 
 func _research(codes: Array[String]) -> Research:
@@ -81,17 +83,29 @@ func test_age_start_level() -> bool:
 	return true
 
 
-func test_new_cost_and_time_are_sums() -> bool:
+func test_new_cost_is_sum_and_time_is_entry_level() -> bool:
 	assert_eq(BuildConfig.new_cost(K.PALISADE, 11), [2530, 0, 630, 0] as Array[int], "Palisada na 11: suma 1..11")
 	assert_eq(BuildConfig.new_cost(K.PALISADE, 11), _sum_cost(K.PALISADE, 1, 11), "suma kosztów poziomów")
 	assert_eq(BuildConfig.new_cost(K.PALISADE, 1), BuildConfig.cost(K.PALISADE, 1), "poziom 1 jak dotąd")
 	assert_eq(BuildConfig.new_cost(K.MILL, 6), BuildConfig.cost(K.MILL, 6), "Młyn na 6 jak dotąd")
 	assert_eq(BuildConfig.new_cost(K.MILL, 11), _sum_cost(K.MILL, 6, 11), "Młyn na 11: suma 6..11")
-	var time := 0
-	for level in range(1, 12):
-		time += BuildConfig.time_ms(K.PALISADE, level)
-	assert_eq(BuildConfig.new_time_ms(K.PALISADE, 11), time, "czas: suma 1..11")
+	# czas (#950): poziom wejścia ×2, nie suma poziomów od startu rodzaju
+	assert_eq(BuildConfig.new_time_ms(K.PALISADE, 11), 2 * BuildConfig.time_ms(K.PALISADE, 11), "czas: poziom 11 ×2")
+	assert_eq(BuildConfig.new_time_ms(K.PALISADE, 11), 6400 * 1000, "Palisada od III.1: 6400 s (dawniej 13240 s)")
+	assert_eq(BuildConfig.new_time_ms(K.TOWER, 16), 55 * 3600 * 1000, "Wieża od IV.1: 55 h (dawniej 127,6 h)")
 	assert_eq(BuildConfig.new_time_ms(K.TOWER, 1), BuildConfig.time_ms(K.TOWER, 1), "poziom 1 jak dotąd")
+	assert_eq(BuildConfig.new_time_ms(K.MILL, 6), BuildConfig.time_ms(K.MILL, 6), "Młyn na 6 (start rodzaju) jak dotąd")
+	assert_eq(BuildConfig.new_time_ms(K.MILL, 11), 2 * BuildConfig.time_ms(K.MILL, 11), "Młyn od III.1: ×2")
+	for kind in K.size():
+		if not BuildingTypes.has_levels(kind) or kind == K.MANOR:
+			continue
+		for age in Ages.COUNT:
+			var lv := BuildConfig.age_start_level(kind, age)
+			var sum := 0
+			for level in range(BuildConfig.start_level(kind), lv + 1):
+				sum += BuildConfig.time_ms(kind, level)
+			assert_true(BuildConfig.new_time_ms(kind, lv) <= sum, "nie dłużej niż dawna suma: %d od %d" % [kind, lv])
+			assert_true(BuildConfig.new_time_ms(kind, lv) >= BuildConfig.time_ms(kind, lv), "nie krócej niż sam poziom: %d" % kind)
 	var seg := BuildConfig.new_cost(K.PALISADE, 11, 3)
 	assert_eq(seg[R.WOOD], 3 * 2530, "odcinek 3 kratek: materiały ×3")
 	assert_eq(seg[R.GOLD], BuildConfig.SEGMENT_GOLD[2], "odcinek 3 kratek: dopłata w złocie jak przy poziomie 1")
@@ -111,7 +125,7 @@ func test_order_build_from_age_three() -> bool:
 	assert_eq(o.level, 11, "zlecenie na poziom 11")
 	assert_eq(o.cost, [2530, 0, 630, 0] as Array[int], "koszt: suma 1..11")
 	assert_eq(e.amounts[R.WOOD], before[R.WOOD] - 2530, "pobrane drewno")
-	assert_eq(o.duration_ms, BuildConfig.new_time_ms(K.PALISADE, 11), "czas: suma 1..11")
+	assert_eq(o.duration_ms, BuildConfig.new_time_ms(K.PALISADE, 11), "czas: poziom 11 ×2")
 	assert_eq(grid.levels[id], 0, "plac budowy")
 	assert_eq(q.orders.size(), 1, "jedno miejsce w kolejce")
 	q.update(T0 + o.duration_ms, grid, e)
@@ -174,7 +188,7 @@ func test_segment_and_cancel_refund_everything() -> bool:
 	var o: BuildQueue.Order = q.orders[0]
 	assert_eq(o.level, 11, "odcinek na poziom 11")
 	assert_eq(o.cost, BuildConfig.new_cost(K.PALISADE, 11, 3), "suma ×3 plus złoto")
-	assert_eq(o.duration_ms, BuildConfig.new_time_ms(K.PALISADE, 11) * 3, "czas sumy ×3")
+	assert_eq(o.duration_ms, BuildConfig.new_time_ms(K.PALISADE, 11) * 3, "czas wejścia ×3")
 	var ids: Array[int] = [o.building_id]
 	ids.append_array(o.extra_ids)
 	assert_eq(ids.size(), 3, "trzy kratki")
@@ -340,6 +354,18 @@ func test_build_message_follows_age() -> bool:
 	var msg: String = load("res://scripts/main.gd").build_message(K.PALISADE, RulerPerks.Perk.NONE, 1, 11)
 	assert_true(msg.begins_with("Mur kurtynowy"), "nazwa epoki III: %s" % msg)
 	assert_true(msg.contains(Hud.cost_text([2530, 0, 630, 0] as Array[int])), "koszt sumy")
+	return true
+
+
+## Serwer liczy czas nowego budynku jak BuildConfig.new_time_ms (#950): poziom wejścia ×NEW_BUILDING_TIME_PERCENT.
+func test_server_new_building_time() -> bool:
+	var sql := FileAccess.get_file_as_string(TIME_MIGRATION)
+	assert_true(not sql.is_empty(), "migracja jest")
+	assert_true(sql.contains("NEW_BUILDING_TIME_PERCENT = %d" % BuildConfig.NEW_BUILDING_TIME_PERCENT), "procent w komentarzu")
+	for name: String in ["private.new_building_ms", "private.build_need_ms", "private.queue_head_ms"]:
+		assert_true(sql.contains("create or replace function %s(" % name), name)
+	assert_eq(sql.count("* %d / 100" % BuildConfig.NEW_BUILDING_TIME_PERCENT), 1, "procent w new_building_ms")
+	assert_true(sql.contains("then %d else 100 end / 100" % BuildConfig.NEW_BUILDING_TIME_PERCENT), "procent w queue_head_ms")
 	return true
 
 
