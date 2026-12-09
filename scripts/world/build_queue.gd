@@ -254,8 +254,8 @@ static func missing_techs(kind: int, level: int, research: Research) -> Array[St
 	return out
 
 
-## Czas zlecenia z BuildConfig.time_ms, a dla nowego budynku (`fresh`) suma poziomów od startu rodzaju
-## (BuildConfig.new_time_ms, #664); perk władcy Budowniczy (#32) skraca cały czas o 10% w chwili zlecenia,
+## Czas zlecenia z BuildConfig.time_ms, a dla nowego budynku (`fresh`) czas poziomu wejścia ×2
+## (BuildConfig.new_time_ms, #664, #950); perk władcy Budowniczy (#32) skraca cały czas o 10% w chwili zlecenia,
 ## więc zmiana perka nie przelicza budów, które już czekają w kolejce.
 ## Czas budowy `base_ms` rodzaju `kind` z perkiem władcy `perk` (Budowniczy -10%, #32) i władcą `ruler` (Komes: Gospodarka
 ## +10%, #872), w dół do pełnych ms. Ten sam czas pokazują karty i panel budowy.

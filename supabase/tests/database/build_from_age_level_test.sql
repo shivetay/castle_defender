@@ -1,7 +1,7 @@
 -- Testy nowego budynku od wybranej epoki zamku (#664, ADR 0064, migracja `*_build_from_age_level.sql`), uruchamiane
 -- przez `supabase test db` (pgTAP). Kryteria: zlecenie nowego budynku (plac budowy, poziom 0 w siatce) liczy wszystkie
--- poziomy od startu rodzaju do poziomu zlecenia w koszcie (`private.build_paid`, `private.build_flow`) i w czasie
--- zlecenia w toku (`private.queue_head_ms`), tak samo jak postawiony budynek po ukończeniu, więc ukończenie niczego nie
+-- poziomy od startu rodzaju do poziomu zlecenia w koszcie (`private.build_paid`, `private.build_flow`), a czas
+-- zlecenia w toku (`private.queue_head_ms`) to poziom wejścia ×2 (#950), tak samo jak postawiony budynek po ukończeniu, więc ukończenie niczego nie
 -- dolicza, a anulowanie zwraca całość. Ulepszenie liczy dalej jeden poziom, a zlecenie starszego klienta (poziom
 -- startowy rodzaju) to samo co dotąd. Odcinek wału i palisady od epoki III płaci sumę ×3 i dopłatę w złocie. Gracz
 -- nie zapisze nowej Palisady na poziomie 11 taniej niż suma, zapis z sumą przechodzi i przechodzi też ukończenie,
@@ -45,7 +45,7 @@ create function pg_temp.site() returns jsonb language sql as $$
   select '[[10, 1, 0, 20, 20, 1, 1]]'::jsonb
 $$;
 create function pg_temp.order11() returns jsonb language sql as $$
-  select '[{"building_id": 10, "kind": 1, "level": 11, "cost": [2530, 0, 630, 0], "duration_ms": 13240000, "start_ms": 0}]'::jsonb
+  select '[{"building_id": 10, "kind": 1, "level": 11, "cost": [2530, 0, 630, 0], "duration_ms": 6400000, "start_ms": 0}]'::jsonb
 $$;
 grant execute on function pg_temp.site() to authenticated;
 grant execute on function pg_temp.order11() to authenticated;
@@ -67,10 +67,10 @@ select is((select f.refund from private.build_flow(pg_temp.castle('[0, 0, 0, 0]'
 select is((select f.spend from private.build_flow(pg_temp.castle('[0, 0, 0, 0]'),
     pg_temp.castle('[0, 0, 0, 0]', '[[10, 1, 11, 20, 20, 1, 1]]')) f), '{2530, 0, 630, 0}'::bigint[],
   'postawiony budynek bez kolejki: ta sama suma co dotąd');
-select is(private.queue_head_ms(pg_temp.castle('[0, 0, 0, 0]', pg_temp.site(), pg_temp.order11())), 13240000::bigint,
-  'zlecenie w toku: suma czasów 1..11 (10 s × 1324)');
+select is(private.queue_head_ms(pg_temp.castle('[0, 0, 0, 0]', pg_temp.site(), pg_temp.order11())), 6400000::bigint,
+  'zlecenie w toku: czas poziomu 11 ×2 (#950)');
 select is(private.build_need_ms(pg_temp.castle('[0, 0, 0, 0]', pg_temp.site(), pg_temp.order11()),
-    pg_temp.castle('[0, 0, 0, 0]', '[[10, 1, 11, 20, 20, 1, 1]]')), 13240000::bigint,
+    pg_temp.castle('[0, 0, 0, 0]', '[[10, 1, 11, 20, 20, 1, 1]]')), 6400000::bigint,
   'ukończenie potrzebuje tego samego czasu');
 
 -- ---- ulepszenie, starszy klient, rodzaje od wyższej epoki ----
@@ -104,8 +104,8 @@ select is((select f.spend from private.build_flow(pg_temp.castle('[0, 0, 0, 0]')
   'wydatek odcinka: suma 1..11 ×3 i 3 zł');
 select is((select f.refund from private.build_flow(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment11()),
     pg_temp.castle('[0, 0, 0, 0]')) f), '{7590, 0, 1890, 3}'::bigint[], 'anulowany odcinek: zwrot całości ze złotem');
-select is(private.queue_head_ms(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment11())), 39720000::bigint,
-  'odcinek w toku: suma czasów ×3');
+select is(private.queue_head_ms(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment11())), 19200000::bigint,
+  'odcinek w toku: czas wejścia ×3');
 
 -- ---- poziomy i Dwór ----
 select is(private.castle_buildings_problem(pg_temp.castle('[0, 0, 0, 0]', '[[10, 1, 11, 20, 20, 1, 1]]')), null::text,

@@ -487,7 +487,7 @@ static func shows_count(kind: int) -> bool:
 
 ## Linie szczegółów [tekst, kolor, tekst z prawej], zawinięte do `width` px, najwyżej DETAIL_LINES:
 ## nazwa z rozmiarem i stanem, koszt z czasem, wymagana technologia, opis. `level`: poziom startowy
-## z wybranej epoki (#664); nazwa, koszt i czas (suma poziomów od startu rodzaju) idą za nim. 0: start rodzaju.
+## z wybranej epoki (#664); nazwa, koszt (suma poziomów od startu rodzaju) i czas (poziom wejścia ×2, #950) idą za nim. 0: start rodzaju.
 ## `built`: liczba już zbudowanych na początku opisu (#672, „Zbudowane: N”); −1 bez licznika.
 static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 		perk: int = RulerPerks.Perk.NONE, current_age: int = 0, level: int = 0, built: int = -1, ruler: String = "") -> Array:
