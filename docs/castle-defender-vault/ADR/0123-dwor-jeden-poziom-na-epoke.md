@@ -19,7 +19,9 @@ wyżej niż Dwór (`building_over_manor`).
 2. **Koszt przebudowy to suma dawnych poziomów nowej epoki** (drewno/kamień/żywność, bez złota): I → II 9000/7600/7600
    (dawne 6–10), II → III 27600/22900/22900 (11–15), III → IV 75500/62200/62200 (16–20). Dawne poziomy 2–5 epoki I
    przepadają.
-3. **Czas przebudowy to suma dawnych poziomów, najwyżej 84 h** (górna granica czasu budowy), czyli 84 h na każde przejście.
+3. **Czas przebudowy ma własną krzywą: I → II 8 h, II → III 24 h, III → IV 48 h** (#947, 09.12.2026). Pierwotnie była to
+   suma dawnych poziomów, najwyżej 84 h, czyli 84 h na każde przejście; właścicielka uznała to za za długo. Koszt bez zmian.
+   Przebudowy w toku zostają z czasem z chwili zlecenia; migracja `*_manor_upgrade_times.sql` zmienia tylko `private.build_time_ms`.
 4. **Tabele Dworu zostają po 20 poziomach:** poziomy w środku epoki kosztują 0 i budują się w 0 ms, a ostatni poziom
    epoki niesie sumę. Dzięki temu `private.build_paid`, `private.build_need_ms` i `private.queue_head_ms` działają bez
    zmian; migracja `*_manor_per_age.sql` zmienia tylko `private.build_cost` i `private.build_time_ms`.

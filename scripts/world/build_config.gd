@@ -142,8 +142,8 @@ const FORT_TIME_PERCENT := 50
 ## a przebudowa na kolejną epokę podnosi go od razu o 5: na 10 (przejście I → II), 15 (II → III) i 20 (III → IV).
 ## Tabele są po poziomach narastająco jak u innych budynków, bo serwer liczy koszt i czas sumą poziomów między starym
 ## a nowym: poziomy w środku epoki są za darmo, a ostatni poziom epoki ma sumę dawnych pięciu poziomów tej epoki
-## (decyzja właścicielki: koszt zsumowany), np. 10 = dawne 6–10. Czas przebudowy to suma dawnych poziomów, ale najwyżej
-## 84 h, czyli górna granica czasu budowy. Liczby TYMCZASOWE (decyzje właścicielki #262, #104 i #607).
+## (decyzja właścicielki: koszt zsumowany), np. 10 = dawne 6–10. Czas przebudowy ma własną krzywą (#947): 8 h na epokę II,
+## 24 h na III i 48 h na IV. Liczby TYMCZASOWE (decyzje właścicielki #262, #104, #607 i #947).
 const MANOR_COST: Array = [
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
@@ -167,9 +167,9 @@ const MANOR_COST: Array = [
 	[75500, 62200, 62200, 0],
 ]
 const MANOR_TIME_S: Array[int] = [0, 0, 0, 0, 0,
-		0, 0, 0, 0, 84 * 3600,
-		0, 0, 0, 0, 84 * 3600,
-		0, 0, 0, 0, 84 * 3600]
+		0, 0, 0, 0, 8 * 3600,
+		0, 0, 0, 0, 24 * 3600,
+		0, 0, 0, 0, 48 * 3600]
 
 ## Odcinki wału i palisady (#371): najdłuższy odcinek stawiany jednym zleceniem i dopłata w złocie
 ## za długość 1, 2, 3 (indeks = długość − 1). Materiały i czas liczą się ×długość. TYMCZASOWE.

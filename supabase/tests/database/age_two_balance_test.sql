@@ -27,7 +27,7 @@ select is(private.build_time_ms(0, 6), 550000::bigint, 'wał II.1: ×110 (połow
 select is(private.build_time_ms(2, 7), 4050000::bigint, 'brama II.2: ×135');
 select is(private.build_time_ms(26, 8), 825000::bigint, 'fosa II.3: ×165');
 select is(private.build_time_ms(5, 6), 0::bigint, 'Dwór w środku epoki II bez czasu (ADR 0123)');
-select is(private.build_time_ms(5, 10), 302400000::bigint, 'przebudowa Dworu na epokę II: 84 h');
+select is(private.build_time_ms(5, 10), 28800000::bigint, 'przebudowa Dworu na epokę II: 8 h (#947)');
 
 -- ---- premie poziomów 6–10 ----
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 6, 0, 0, 4, 4]]}}'), 58, 'Dwór II.1: 50 + 8');

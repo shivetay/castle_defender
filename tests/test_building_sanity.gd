@@ -9,7 +9,7 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20261202190000_age_four_ba
 ## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (#819: Powroźnik).
 const MILL_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
 ## Najnowsze tabele Dworu w `private.build_time_ms` (ADR 0123: jeden poziom na epokę).
-const MANOR_MIGRATION := "res://supabase/migrations/20270101100000_manor_per_age.sql"
+const MANOR_MIGRATION := "res://supabase/migrations/20270103100000_manor_upgrade_times.sql"
 ## Najnowsza wersja `private.locked_new_building` (#819, Powroźnik z G29).
 const TECH_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
