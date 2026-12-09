@@ -104,10 +104,10 @@ func test_card_shows_upgrade_cost() -> bool:
 ## w liniach karty bez ucinania „...”.
 func test_card_shows_requirements_in_full() -> bool:
 	var main: GDScript = load("res://scripts/main.gd")
-	assert_eq(main.upgrade_needs(K.TOWER, 3, 3, false), "Wymaga: Dwór poz. 4 (masz 3)", "ponad poziom Dworu")
-	assert_eq(main.upgrade_needs(K.TOWER, 1, 3, false), "Wymaga: Dwór poz. 2 (masz 3)", "spełnione")
-	assert_eq(main.upgrade_needs(K.MANOR, 1, 1, false), "Wymaga: tylko surowców", "Dwór")
-	assert_eq(main.upgrade_needs(K.TOWER, 5, 5, false), "Wymaga: Dwór poz. II.1 (masz 5)", "epoka II po przebudowie Dworu")
+	# Dwór stoi na ostatnim poziomie epoki (ADR 0123): w epoce budynek rośnie do 5 bez Dworu
+	assert_eq(main.upgrade_needs(K.TOWER, 3, 5, false), "Wymaga: tylko surowców", "w epoce bez Dworu")
+	assert_eq(main.upgrade_needs(K.TOWER, 5, 5, false), "Wymaga: Dwór w epoce II", "epoka II po przebudowie Dworu")
+	assert_eq(main.upgrade_needs(K.TOWER, 10, 15, false), "Wymaga: tylko surowców", "w epoce III wieża wchodzi w epokę")
 	assert_eq(main.upgrade_needs(K.MANOR, 5, 5, false), "Wymaga: O1 Sypanie kopców, G1 Karczowanie lasu, A7 Strzemię",
 			"przebudowa Dworu (#34)")
 	assert_true(not main.upgrade_needs_ok(K.MANOR, 5, 5, false), "bez technologii na czerwono")
@@ -120,9 +120,10 @@ func test_card_shows_requirements_in_full() -> bool:
 	assert_true(main.upgrade_needs_ok(K.MANOR, 5, 5, false, r), "z technologiami na zielono")
 	assert_eq(main.upgrade_needs(K.TOWER, 20, 20, false), "", "najwyższy poziom: bez linii")
 	assert_eq(main.upgrade_needs(K.TOWER, 1, 3, true), "", "w budowie: bez linii")
-	assert_true(main.upgrade_needs_ok(K.TOWER, 1, 3, false), "wieża 1 przy Dworze 3: zielona")
-	assert_true(not main.upgrade_needs_ok(K.TOWER, 3, 3, false), "wieża 3 przy Dworze 3: czerwona")
-	assert_true(main.upgrade_needs_ok(K.MANOR, 3, 3, false), "Dwór: zielona")
+	assert_true(main.upgrade_needs_ok(K.TOWER, 4, 5, false), "wieża 4 przy Dworze 5: zielona")
+	assert_true(not main.upgrade_needs_ok(K.TOWER, 5, 5, false), "wieża 5 przy Dworze 5: czerwona")
+	r.done["G6"] = true
+	assert_true(main.upgrade_needs_ok(K.MANOR, 10, 10, false, r), "Dwór epoki II z G6: zielona")
 	assert_eq(Hud.card_lines("Ulepsz: 180 Dr 60 Ka, 3:00", "", 70),
 			PackedStringArray(["Ulepsz: 180 Dr", "60 Ka, 3:00"]), "koszt łamie się całymi parami")
 	var view := Vector2(320, 180)

@@ -165,6 +165,16 @@ func place(rect: Rect2i, kind: int = BuildingTypes.Kind.LUMBER_HUT, level: int =
 	return id
 
 
+## Poziom budynku `kind` z zapisu zamku gracza: `level` w granicach 0..MAX_TOTAL_LEVEL, a Dwór (ADR 0123) zawsze
+## na ostatnim poziomie swojej epoki (3 → 5, 7 → 10), bo w starszym zapisie Dwór rósł co poziom. Zamków-botów
+## (BotCastle) to nie dotyczy: nie są zapisywane, a ich układ się nie zmienia.
+static func stored_level(kind: int, level: int) -> int:
+	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
+	if kind == BuildingTypes.Kind.MANOR and lv >= 1:
+		return Ages.age_end(lv)
+	return lv
+
+
 ## Stawia odcinek wału, palisady albo Fosy wodnej bez sprawdzania rodzaju terenu, np. na drodze. Tylko dla
 ## generatora zamków-botów (BotCastle), który tak zamyka pierścień tam, gdzie przecina go droga, i kładzie fosę
 ## przed bramą epoki III (#433). Inne rodzaje budynków dają 0 (review #200). Kratki muszą być na mapie, wolne i bez wody. Zwraca id albo 0.
@@ -202,7 +212,7 @@ func place_outline(rect: Rect2i, kind: int, level: int = 1) -> int:
 	_next_id += 1
 	buildings[id] = rect
 	kinds[id] = kind
-	levels[id] = clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
+	levels[id] = stored_level(kind, level)
 	_fill(rect, id)
 	return id
 
@@ -1007,11 +1017,12 @@ func walls_under(rect: Rect2i) -> Array[int]:
 	return out
 
 
-## Podnosi poziom o 1. Zwraca false, gdy budynku nie ma albo ma już najwyższy poziom.
+## Podnosi poziom jak ulepszenie (BuildConfig.next_level): o 1, a Dwór na następną epokę. Zwraca false, gdy budynku
+## nie ma albo ma już najwyższy poziom.
 func upgrade(id: int) -> bool:
 	if not buildings.has(id) or levels[id] >= Ages.MAX_TOTAL_LEVEL:
 		return false
-	levels[id] += 1
+	levels[id] = mini(BuildConfig.next_level(kinds[id], levels[id]), Ages.MAX_TOTAL_LEVEL)
 	return true
 
 
@@ -1155,7 +1166,7 @@ func load_data(d: Dictionary) -> int:
 			trophies[id] = meta
 		buildings[id] = rect
 		kinds[id] = kind
-		levels[id] = 1 if kind == BuildingTypes.Kind.TROPHY else clampi(int(e[2]), 0, Ages.MAX_TOTAL_LEVEL)
+		levels[id] = 1 if kind == BuildingTypes.Kind.TROPHY else stored_level(kind, int(e[2]))
 		_fill(rect, id)
 		max_id = maxi(max_id, id)
 	_next_id = maxi(int(d.get("next_id", 1)), max_id + 1)

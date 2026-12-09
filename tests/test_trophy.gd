@@ -15,7 +15,7 @@ const Main := preload("res://scripts/main.gd")
 ## Zamek z Dworem na seedzie 1337 i wolne kratki obok Dworu (w stronę miejsca startu atakujących).
 func _grid() -> Array:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
-	var manor := grid.place(grid.manor_spot(64), K.MANOR, 3)
+	var manor := grid.place(grid.manor_spot(64), K.MANOR, 5)
 	return [grid, manor]
 
 

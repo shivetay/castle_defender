@@ -57,12 +57,10 @@ func test_levels_16_to_20_are_age_four() -> bool:
 
 
 func test_year_bar_for_age_four() -> bool:
-	var years: Array[int] = [1430, 1460, 1490, 1520, 1550]
-	for local in range(1, Ages.LEVELS_PER_AGE + 1):
-		assert_eq(Ages.year(3, local), years[local - 1], "rok IV.%d" % local)
-	assert_true(Ages.year(3, 1) > Ages.year(2, Ages.LEVELS_PER_AGE), "rok nie cofa się na przejściu III → IV")
-	assert_eq(Ages.label_for_manor(16), "Epoka IV · 1430 r.", "Dwór IV.1 na pasku")
-	assert_eq(Ages.label_for_manor(20), "Epoka IV · 1550 r.", "Dwór IV.5 na pasku")
+	assert_eq(Ages.year(3), 1430, "rok epoki IV")
+	for age in range(1, Ages.COUNT):
+		assert_true(Ages.year(age) > Ages.year(age - 1), "rok nie cofa się na przejściu epok")
+	assert_eq(Ages.label_for_manor(20), "Epoka IV · 1430 r.", "Dwór epoki IV na pasku")
 	assert_true(PixelFont.text_width(Ages.label_for_manor(20)) <= PixelFont.text_width(Ages.label_for_manor(15)) + 6,
 			"napis epoki IV mieści się obok zegara jak epoki III")
 	return true
@@ -94,7 +92,6 @@ func test_a12_is_transition_tech() -> bool:
 func test_transition_needs_manor_15_and_a12() -> bool:
 	var no_a12 := _research(["O1", "G1", "A7", "G6"] as Array[String])
 	assert_eq(Ages.transition_missing(15, no_a12), PackedStringArray(["A12 Proch strzelniczy"]), "Dwór III.5 bez A12")
-	assert_eq(Ages.transition_missing(14, _research(ALL_KEYS)), PackedStringArray(["Dwór poz. 5"]), "Dwór III.4 z A12")
 	assert_true(Ages.can_advance(15, _research(ALL_KEYS)), "Dwór III.5 i A12: można przejść")
 	assert_eq(Ages.transition_missing(20, _research(ALL_KEYS)), PackedStringArray(["Ostatnia epoka"]), "IV to ostatnia epoka")
 	var grid := _manor_grid(15)
@@ -102,14 +99,14 @@ func test_transition_needs_manor_15_and_a12() -> bool:
 	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, no_a12), BuildQueue.Result.NEEDS_TECH,
 			"bez A12 przebudowa niedostępna")
 	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, _research(ALL_KEYS)), BuildQueue.Result.OK,
-			"z A12 przebudowa na IV.1")
-	assert_eq(q.orders[0].level, 16, "zlecenie na poziom 16")
+			"z A12 przebudowa na epokę IV")
+	assert_eq(q.orders[0].level, 20, "zlecenie od razu na koniec epoki IV (ADR 0123)")
 	q.update(T0 + 100 * HOUR, grid, _rich_economy(), _research(ALL_KEYS))
-	assert_eq(grid.manor_level(), 16, "Dwór IV.1")
+	assert_eq(grid.manor_level(), 20, "Dwór epoki IV")
 	assert_eq(grid.age(), 3, "zamek w epoce IV")
 	var copy := _grid()
 	copy.load_data(grid.save_data())
-	assert_eq(copy.manor_level(), 16, "Dwór IV.1 po odczycie")
+	assert_eq(copy.manor_level(), 20, "Dwór epoki IV po odczycie")
 	assert_eq(copy.age(), 3, "epoka IV po odczycie")
 	return true
 
@@ -131,10 +128,9 @@ func test_age_four_curve() -> bool:
 	for level in range(16, 21):
 		forts.append(BuildConfig.time_mult(K.RAMPART, level))
 	assert_eq(forts, [870, 1045, 1245, 1495, 1795], "umocnienia 16–20: 720 + połowa przyrostu")
-	assert_eq(BuildConfig.cost(K.MANOR, 16), [9800, 8100, 8100, 0] as Array[int], "przebudowa Dworu na IV")
-	assert_eq(BuildConfig.cost(K.MANOR, 20), [21400, 17600, 17600, 0] as Array[int], "Dwór IV.5")
-	for level in range(16, 21):
-		assert_eq(BuildConfig.time_ms(K.MANOR, level), 84 * HOUR, "Dwór poziom %d: 84 h, górna granica" % level)
+	# Dwór (ADR 0123): przebudowa na epokę IV to suma dawnych poziomów 16–20, czas najwyżej 84 h
+	assert_eq(BuildConfig.cost(K.MANOR, 20), [75500, 62200, 62200, 0] as Array[int], "przebudowa Dworu na IV")
+	assert_eq(BuildConfig.time_ms(K.MANOR, 20), 84 * HOUR, "przebudowa Dworu na IV: 84 h, górna granica")
 	assert_eq(BuildConfig.time_ms(K.TOWER, 20), 3500 * 60 * 1000, "Wieża IV.5: 58 h")
 	return true
 
@@ -142,6 +138,9 @@ func test_age_four_curve() -> bool:
 ## Przejście 15 → 16 nic nie skraca ani nie tanieje, dla każdego rodzaju i surowca.
 func test_nothing_cheaper_or_shorter_on_15_to_16() -> bool:
 	for kind in K.size():
+		# Dwór ma jeden poziom na epokę (ADR 0123): jego przebudowy porównuje test_age_balance
+		if kind == K.MANOR:
+			continue
 		var a := BuildConfig.cost(kind, 15)
 		var b := BuildConfig.cost(kind, 16)
 		for res in a.size():

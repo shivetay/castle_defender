@@ -94,11 +94,11 @@ func test_far_cell_needs_higher_manor() -> bool:
 
 ## Poziom O25 nie trafia do zapisu siatki: wynika z badań (SaveGame.from_dict), jak perk władcy.
 func test_save_sets_reach_level() -> bool:
-	var grid := _castle(2)
+	var grid := _castle(5)
 	var d := SaveGame.to_dict(1337, grid, Economy.new(0), BuildQueue.new(), _research(3))
 	var s := SaveGame.from_dict(JSON.parse_string(JSON.stringify(d)) as Dictionary, 0)
 	assert_eq(s.grid.reach_level, 3, "poziom O25 z badań w siatce zamku")
-	assert_eq(DefensePlan.radius(s.grid), 12 + 3, "Dwór 2 i O25 poziom 3")
+	assert_eq(DefensePlan.radius(s.grid), 18 + 3, "Dwór 5 i O25 poziom 3")
 	var none := SaveGame.from_dict(JSON.parse_string(JSON.stringify(
 			SaveGame.to_dict(1337, grid, Economy.new(0), BuildQueue.new(), Research.new()))) as Dictionary, 0)
 	assert_eq(none.grid.reach_level, 0, "bez O25 bez premii")

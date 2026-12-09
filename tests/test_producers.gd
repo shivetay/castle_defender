@@ -124,18 +124,18 @@ func test_bar_slots_map_to_kinds() -> bool:
 
 ## Review PR 140: wytwórca ukończony w trakcie nieobecności produkuje dopiero od chwili ukończenia,
 ## a nie za cały czas nadrabiania (towary liczą się w punktach czasu kolejki budowy). Chata myśliwego
-## czeka w kolejce za ulepszeniem Dworu (10 min), więc staje dopiero po ~10 min nieobecności.
+## czeka w kolejce za Wieżą (60 s), więc staje dopiero po kilku minutach nieobecności.
 func test_producer_finished_during_absence_produces_from_completion() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
-	var manor := grid.place(grid.manor_spot(64), K.MANOR, 1)
+	grid.place(grid.manor_spot(64), K.MANOR, Ages.LEVELS_PER_AGE)
 	var r := Research.new()
 	r.done["G18"] = true
 	var e := Economy.new(T0)
 	var goods := Goods.new(T0)
 	var q := BuildQueue.new()
-	assert_eq(q.order_upgrade(grid, e, manor, T0), BuildQueue.Result.OK, "najpierw Dwór 2")
+	assert_eq(q.order_build(grid, e, _free_cell(grid, K.TOWER), K.TOWER, T0), BuildQueue.Result.OK, "najpierw Wieża")
 	assert_eq(q.order_build(grid, e, _free_cell(grid, K.HUNTER), K.HUNTER, T0, r), BuildQueue.Result.OK, "potem Chata")
-	var built := T0 + BuildConfig.time_ms(K.MANOR, 2) + BuildConfig.time_ms(K.HUNTER, 1)
+	var built := T0 + BuildConfig.time_ms(K.TOWER, 1) + BuildConfig.time_ms(K.HUNTER, 1)
 	var half_hour := HOUR / 2
 	q.update(built + half_hour, grid, e, r, goods)
 	var cycles := GoodsConfig.cycles_per_hour(0, 1) * half_hour / HOUR

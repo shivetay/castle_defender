@@ -55,11 +55,8 @@ func test_levels_11_to_15_are_age_three() -> bool:
 
 
 func test_year_bar_for_age_three() -> bool:
-	var years: Array[int] = [1230, 1270, 1310, 1350, 1400]
-	for local in range(1, Ages.LEVELS_PER_AGE + 1):
-		assert_eq(Ages.year(2, local), years[local - 1], "rok III.%d" % local)
-	assert_eq(Ages.label_for_manor(11), "Epoka III · 1230 r.", "Dwór III.1 na pasku")
-	assert_eq(Ages.label_for_manor(15), "Epoka III · 1400 r.", "Dwór III.5 na pasku")
+	assert_eq(Ages.year(2), 1230, "rok epoki III")
+	assert_eq(Ages.label_for_manor(15), "Epoka III · 1230 r.", "Dwór epoki III na pasku")
 	assert_true(PixelFont.text_width(Ages.label_for_manor(15)) <= PixelFont.text_width(Ages.label_for_manor(10)) + 6,
 			"napis epoki III mieści się obok zegara jak epoki II")
 	return true
@@ -77,12 +74,10 @@ func test_age_three_labels_fit_screen() -> bool:
 func test_transition_needs_manor_10_and_g6() -> bool:
 	assert_eq(Ages.transition_techs(1), ["G6"] as Array[String], "II → III wymaga tylko G6")
 	assert_true(TechTree.is_key("G6") and TechTree.age("G6") == 1, "G6 to technologia kluczowa epoki II")
-	assert_eq(BuildConfig.level_techs(K.MANOR, 11), ["G6"] as Array[String], "przebudowa Dworu na III.1 wymaga G6")
-	assert_true(BuildConfig.level_techs(K.MANOR, 12).is_empty(), "dalsze poziomy już nie")
+	assert_eq(BuildConfig.level_techs(K.MANOR, 15), ["G6"] as Array[String], "przebudowa Dworu na epokę III wymaga G6")
 	assert_true(BuildConfig.level_techs(K.TOWER, 11).is_empty(), "inne budynki bez technologii przejścia")
 	var no_g6 := _research(["O1", "G1", "A7"] as Array[String])
 	assert_eq(Ages.transition_missing(10, no_g6), PackedStringArray(["G6 Zaprawa wapienna"]), "Dwór II.5 bez G6")
-	assert_eq(Ages.transition_missing(9, _research(ALL_KEYS)), PackedStringArray(["Dwór poz. 5"]), "Dwór II.4 z G6")
 	assert_true(Ages.can_advance(10, _research(ALL_KEYS)), "Dwór II.5 i G6: można przejść")
 	assert_eq(Ages.transition_missing(15, _research(ALL_KEYS)), PackedStringArray(["A12 Proch strzelniczy"]),
 			"z III dalej do IV przez A12 (#607)")
@@ -91,14 +86,14 @@ func test_transition_needs_manor_10_and_g6() -> bool:
 	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, no_g6), BuildQueue.Result.NEEDS_TECH,
 			"bez G6 przebudowa niedostępna")
 	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, _research(ALL_KEYS)), BuildQueue.Result.OK,
-			"z G6 przebudowa na III.1")
-	assert_eq(q.orders[0].level, 11, "zlecenie na poziom 11")
+			"z G6 przebudowa na epokę III")
+	assert_eq(q.orders[0].level, 15, "zlecenie od razu na koniec epoki III (ADR 0123)")
 	q.update(T0 + 100 * HOUR, grid, _rich_economy(), _research(ALL_KEYS))
-	assert_eq(grid.manor_level(), 11, "Dwór III.1")
+	assert_eq(grid.manor_level(), 15, "Dwór epoki III")
 	assert_eq(grid.age(), 2, "zamek w epoce III")
 	var copy := _grid()
 	copy.load_data(grid.save_data())
-	assert_eq(copy.manor_level(), 11, "Dwór III.1 po odczycie")
+	assert_eq(copy.manor_level(), 15, "Dwór epoki III po odczycie")
 	return true
 
 
@@ -121,18 +116,18 @@ func test_age_three_curve() -> bool:
 		assert_eq(BuildConfig.time_mult(kind, 10), 255, "umocnienie %d II.5" % kind)
 		for i in forts.size():
 			assert_eq(BuildConfig.time_mult(kind, 11 + i), forts[i], "umocnienie %d poziom %d" % [kind, 11 + i])
-	var manor_cost: Array = [[3500, 2900, 2900, 0], [4300, 3600, 3600, 0], [5300, 4400, 4400, 0],
-			[6500, 5400, 5400, 0], [8000, 6600, 6600, 0]]
-	var manor_h: Array[int] = [48, 56, 64, 72, 84]
-	for i in 5:
-		assert_eq(BuildConfig.cost(K.MANOR, 11 + i), manor_cost[i] as Array[int], "Dwór III.%d" % (i + 1))
-		assert_eq(BuildConfig.time_ms(K.MANOR, 11 + i), manor_h[i] * HOUR, "Dwór III.%d: %d h" % [i + 1, manor_h[i]])
+	# Dwór (ADR 0123): przebudowa na epokę III to suma dawnych poziomów 11–15, czas najwyżej 84 h
+	assert_eq(BuildConfig.cost(K.MANOR, 15), [27600, 22900, 22900, 0] as Array[int], "przebudowa Dworu na epokę III")
+	assert_eq(BuildConfig.time_ms(K.MANOR, 15), 84 * HOUR, "przebudowa Dworu na III: 84 h")
 	return true
 
 
 ## Przejście 10 → 11 nic nie skraca ani nie tanieje, dla każdego rodzaju i surowca.
 func test_nothing_cheaper_or_shorter_on_10_to_11() -> bool:
 	for kind in K.size():
+		# Dwór ma jeden poziom na epokę (ADR 0123): jego przebudowy porównuje test_age_balance
+		if kind == K.MANOR:
+			continue
 		var a := BuildConfig.cost(kind, 10)
 		var b := BuildConfig.cost(kind, 11)
 		for res in a.size():

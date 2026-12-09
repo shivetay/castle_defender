@@ -110,9 +110,9 @@ func test_settings_button_bottom_right() -> bool:
 
 
 func test_age_and_year_follow_manor() -> bool:
-	assert_eq(Ages.year(0, 1), 550, "epoka I zaczyna się w 550")
-	assert_eq(Ages.year(0, 5), 750, "dwór 5: 750")
-	assert_eq(Ages.label(0, 2), "Epoka I · 600 r.", "napis")
+	assert_eq(Ages.year(0), 550, "epoka I zaczyna się w 550")
+	assert_eq(Ages.label(0), "Epoka I · 550 r.", "napis")
+	assert_eq(Ages.label_for_manor(5), "Epoka I · 550 r.", "rok epoki, nie poziomu Dworu (ADR 0123)")
 	assert_eq(Hud.top_right_text("", "Epoka I · 550 r."), "Epoka I · 550 r.", "bez budowy tylko epoka")
 	assert_eq(Hud.top_right_text("0:05", "Epoka I · 550 r."), "0:05  Epoka I · 550 r.", "z budową")
 	return true

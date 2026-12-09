@@ -6,6 +6,8 @@ extends TestCase
 ## koszt mieści się w magazynie, który da się mieć przy Dworze danego poziomu.
 
 const K := BuildingTypes.Kind
+## Ile Magazynów potrzeba na przebudowę Dworu na kolejną epokę (ADR 0123): 4 w epoce I, 5 w epokach II i III.
+const MANOR_WAREHOUSES := 5
 const U := UnitTypes.Unit
 ## Zamek z pełnym układem epoki I (zewnętrzny wał, 4 wieże, budynki rekrutacji): ostatni bot epoki I.
 const LAYOUT_BOT := BotRoster.COUNT_PER_AGE - 1
@@ -89,10 +91,18 @@ func test_duels_are_deterministic() -> bool:
 	return true
 
 
-## Koszt i czas poziomu n+1 nie są mniejsze niż poziomu n, dla każdego rodzaju i surowca, bez wyjątków
-## (#262): umocnienia w epoce II biorą połowę przyrostu krzywej ponad poziom 5.
+## Koszt i czas poziomu n+1 nie są mniejsze niż poziomu n, dla każdego rodzaju i surowca (#262): umocnienia
+## w epoce II biorą połowę przyrostu krzywej ponad poziom 5. Dwór ma jeden poziom na epokę (ADR 0123), więc rosną
+## jego przebudowy na kolejne epoki (poziomy 10, 15, 20).
 func test_cost_and_time_never_drop() -> bool:
+	for age in range(2, Ages.COUNT):
+		var now := BuildConfig.cost(K.MANOR, Ages.total_level(age - 1, Ages.LEVELS_PER_AGE))
+		var next := BuildConfig.cost(K.MANOR, Ages.total_level(age, Ages.LEVELS_PER_AGE))
+		for res in now.size():
+			assert_true(next[res] >= now[res], "przebudowa Dworu na epokę %d surowiec %d" % [age, res])
 	for kind in K.size():
+		if kind == K.MANOR:
+			continue
 		for level in range(1, Ages.MAX_TOTAL_LEVEL):
 			var now := BuildConfig.cost(kind, level)
 			var next := BuildConfig.cost(kind, level + 1)
@@ -105,14 +115,16 @@ func test_cost_and_time_never_drop() -> bool:
 
 
 ## Każdy koszt poziomu mieści się w magazynie osiągalnym przy Dworze tego poziomu (gród plus Magazyn
-## najwyżej na poziomie Dworu). Poziom Dworu L buduje się przy Dworze L - 1.
+## najwyżej na poziomie Dworu). Przebudowa Dworu na epokę (ADR 0123) kosztuje sumę pięciu dawnych poziomów, więc
+## mieści się dopiero z MANOR_WAREHOUSES Magazynami na poziomie Dworu poprzedniej epoki (decyzja właścicielki).
 func test_every_cost_fits_reachable_storage() -> bool:
 	for kind in K.size():
 		for level in range(1, Ages.MAX_TOTAL_LEVEL + 1):
-			var manor := level - 1 if kind == K.MANOR else level
+			var manor := level - Ages.LEVELS_PER_AGE if kind == K.MANOR else level
+			var warehouses := MANOR_WAREHOUSES if kind == K.MANOR else 1
 			var cap := EconomyConfig.CAPACITY[EconomyConfig.Res.WOOD]
 			if manor >= 1:
-				cap += EconomyConfig.WAREHOUSE_CAPACITY[mini(manor, EconomyConfig.WAREHOUSE_CAPACITY.size()) - 1]
+				cap += warehouses * EconomyConfig.WAREHOUSE_CAPACITY[mini(manor, EconomyConfig.WAREHOUSE_CAPACITY.size()) - 1]
 			var c := BuildConfig.cost(kind, level)
 			for res in c.size():
 				if EconomyConfig.is_capped(res):

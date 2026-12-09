@@ -6,11 +6,10 @@ extends RefCounted
 ##
 ## Ścieżka wynika z obrony, z którą fale się wygrywa (PveWaves.EXPECTED_DEFENCE), i z łańcuchów towarów:
 ## Chłopi z Koszar (fale 1–2), toporniki z Drzewcarza (fala 3), łucznicy z Chaty myśliwego, Cięciwiarza,
-## Łukmistrza, Strzałmistrza i Strzelnicy oraz brama z palisadą (fala 4), Dwór 2 dla większej armii
-## i oszczepnicy (fala 5). Nic nie blokuje Oblężenia: cele tylko podpowiadają. Stan liczy się z gry,
+## Łukmistrza, Strzałmistrza i Strzelnicy oraz brama z palisadą (fala 4) i oszczepnicy (fala 5). Nic nie blokuje Oblężenia: cele tylko podpowiadają. Stan liczy się z gry,
 ## więc nie trzeba go zapisywać.
 
-enum Check { BUILT, RESEARCHED, ARMY, UNIT, WALLS, MANOR, SIEGE }
+enum Check { BUILT, RESEARCHED, ARMY, UNIT, WALLS, SIEGE }
 
 ## [przed falą (0 = pierwsza), rodzaj sprawdzenia, parametr, ilość, tekst]. Parametr: rodzaj budynku,
 ## kod technologii albo jednostka. Armia i jednostki liczą się w ludziach (#862, ADR 0121): 90 żołnierzy to 6 Chłopów
@@ -35,7 +34,6 @@ const GOALS: Array = [
 	[3, Check.UNIT, UnitTypes.Unit.ARCHER, 80, "Wyszkol 80 Łuczników"],
 	[3, Check.BUILT, BuildingTypes.Kind.GATE, 1, "Postaw bramę na drodze do donżonu"],
 	[3, Check.WALLS, 0, 4, "Postaw 4 odcinki ostrokołu przy wrotach"],
-	[4, Check.MANOR, 0, 2, "Ulepsz Dwór do poziomu 2"],
 	[4, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 150, "Wyszkol 150 Toporników"],
 	[4, Check.UNIT, UnitTypes.Unit.ARCHER, 120, "Wyszkol 120 Łuczników"],
 	[4, Check.UNIT, UnitTypes.Unit.JAVELINEER, 90, "Wyszkol 90 Oszczepników"],
@@ -94,6 +92,4 @@ static func is_met(g: Array, grid: BuildGrid, research: Research, recruitment: R
 				if BuildingTypes.is_wall(grid.kinds[id]) and grid.levels[id] >= 1:
 					n += 1
 			return n >= need
-		Check.MANOR:
-			return grid.manor_level() >= need
 	return true

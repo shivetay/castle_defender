@@ -3,7 +3,7 @@ extends TestCase
 
 
 func test_ui_texts_use_only_known_glyphs() -> bool:
-	var texts: Array[String] = [Hud.VIEW_MESSAGE, "60 FPS", Ages.label(0, 5),
+	var texts: Array[String] = [Hud.VIEW_MESSAGE, "60 FPS", Ages.label(0),
 			"Podczas nieobecności: +200 Dr +20 Ka", "Tu stoi Stołp drewniany", "poziom 5/5", "budowa 1:30:00",
 			"Tu nie można budować", "Najwyższy poziom", "zażółć gęślą jaźń", "ĄĆĘŁŃÓŚŹŻ 0123456789 .,:;-+/%()!?"]
 	texts.append_array(Hud.CARD_LABELS)

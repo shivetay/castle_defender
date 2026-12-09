@@ -14,9 +14,9 @@ select is(private.build_cost(3, 5), '{720, 240, 240, 0}'::bigint[], 'Wieża 5 be
 select is(private.build_cost(3, 6), '{1020, 340, 340, 0}'::bigint[], 'Wieża II.1: 850 procent');
 select is(private.build_cost(3, 10), '{3000, 1000, 1000, 0}'::bigint[], 'Wieża II.5: 2500 procent');
 select is(private.build_cost(0, 10), '{250, 0, 250, 0}'::bigint[], 'wał II.5: koszt z krzywej');
-select is(private.build_cost(5, 6), '{1000, 1000, 1000, 0}'::bigint[], 'przebudowa Dworu na epokę II');
-select is(private.build_cost(5, 7), '{1300, 1100, 1100, 0}'::bigint[], 'Dwór II.2');
-select is(private.build_cost(5, 10), '{2800, 2300, 2300, 0}'::bigint[], 'Dwór II.5');
+select is(private.build_cost(5, 6), '{0, 0, 0, 0}'::bigint[], 'Dwór w środku epoki II za darmo (ADR 0123)');
+select is(private.build_cost(5, 7), '{0, 0, 0, 0}'::bigint[], 'Dwór II.2 za darmo');
+select is(private.build_cost(5, 10), '{9000, 7600, 7600, 0}'::bigint[], 'przebudowa Dworu na epokę II: suma dawnych 6–10');
 select is(private.build_cost(3, 99), '{23760, 7920, 7920, 0}'::bigint[], 'poziom ponad 20 jak 20 (epoka IV, #607)');
 
 -- ---- czas budowy (BuildConfig.time_ms) ----
@@ -26,8 +26,8 @@ select is(private.build_time_ms(0, 5), 450000::bigint, 'wał 5 w epoce I: pełny
 select is(private.build_time_ms(0, 6), 550000::bigint, 'wał II.1: ×110 (połowa przyrostu ponad poziom 5)');
 select is(private.build_time_ms(2, 7), 4050000::bigint, 'brama II.2: ×135');
 select is(private.build_time_ms(26, 8), 825000::bigint, 'fosa II.3: ×165');
-select is(private.build_time_ms(5, 6), 50400000::bigint, 'przebudowa Dworu: 14 h');
-select is(private.build_time_ms(5, 10), 144000000::bigint, 'Dwór II.5: 40 h');
+select is(private.build_time_ms(5, 6), 0::bigint, 'Dwór w środku epoki II bez czasu (ADR 0123)');
+select is(private.build_time_ms(5, 10), 302400000::bigint, 'przebudowa Dworu na epokę II: 84 h');
 
 -- ---- premie poziomów 6–10 ----
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 6, 0, 0, 4, 4]]}}'), 58, 'Dwór II.1: 50 + 8');

@@ -670,10 +670,10 @@ Pojemność: Dwór %d; więcej mieści Magazyn,Capacity: Manor %d; a Storehouse 
 Miejsca: %d z %d,Slots: %d of %d
 Limit pełny: nikogo więcej nie wyszkolisz,Limit reached: you cannot train more
 Limit to suma:,The limit adds up:
-- Dwór poz. %s: +%d,- Manor lvl %s: +%d
+"- Dwór, %s: +%d","- Manor, %s: +%d"
 - Kwatery: brak,- Quarters: none
 - Kwatery ×%d (poziomy razem %d): +%d,- Quarters ×%d (levels total %d): +%d
-Więcej miejsc: ulepsz Dwór (+%d za poziom),More room: upgrade the Manor (+%d per level)
+Więcej miejsc: przebuduj Dwór (+%d za epokę),More room: rebuild the Manor (+%d per age)
 albo postaw i ulepszaj Kwatery (+%d za poziom),or build and upgrade Quarters (+%d per level)
 Więcej miejsc: ulepszaj Kwatery (+%d za poziom),More room: upgrade Quarters (+%d per level)
 Utrzymanie: %d z %d Ży/h produkcji,Upkeep: %d of %d Ży/h produced
@@ -1378,7 +1378,7 @@ Przebuduj,Rebuild
 Wymaga: tylko surowców,Needs: resources only
 Wymaga: %s (zbadane),Needs: %s (researched)
 Wymaga: %s,Needs: %s
-Wymaga: Dwór poz. %s (masz %s),Needs: Manor lvl %s (you have %s)
+Wymaga: Dwór w epoce %s,Needs: Manor in age %s
 "Ulepszanie do poziomu %s, %s","Upgrading to level %s, %s"
 Najpierw zbuduj Kasztelanię,Build a Castellany first
 Trwa sprawdzanie szczelności,Seal check in progress
@@ -1491,7 +1491,6 @@ Odebrano nagrodę,Reward claimed
 Wybierz surowiec,Pick a resource
 W kolejce: poziom %s,Queued: level %s
 %s: najpierw przebuduj Dwór,%s: rebuild the Manor first
-Poziom %s wymaga Dworu na poziomie %s,Level %s needs a level %s Manor
 Ulepszenie,Upgrade
 ", +%d miejsca",", +%d slots"
 "Koniec samouczka, %s. Bez nagrody","Tutorial over, %s. No reward"
@@ -1786,7 +1785,6 @@ Postaw Plac łuczniczy,Build an Archery ground
 Wyszkol 80 Łuczników,Train 80 Archers
 Postaw bramę na drodze do donżonu,Build a gate on the road to the keep
 Postaw 4 odcinki ostrokołu przy wrotach,Build 4 stockade sections by the gate
-Ulepsz Dwór do poziomu 2,Upgrade the Manor to level 2
 Wyszkol 150 Toporników,Train 150 Axemen
 Wyszkol 120 Łuczników,Train 120 Archers
 Wyszkol 90 Oszczepników,Train 90 Javelineers

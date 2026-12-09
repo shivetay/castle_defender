@@ -68,7 +68,8 @@ const NO_POST := Vector2i(-1, -1)
 ## Posterunek i pułapka stoją najwyżej radius() kratek (w pionie i poziomie) od środka donżonu: obrona
 ## skupia się na donżonie (#19), a strefa przy krawędzi mapy zostaje dla atakującego. Promień (#342,
 ## ADR 0007) to RADIUS przy Dworze 1, RADIUS_PER_MANOR_LEVEL za każdy kolejny poziom Dworu w epoce
-## (w epoce II zostaje jak przy Dworze 5, ADR 0007 i #262) i RADIUS_PER_TECH_LEVEL za każdy poziom
+## (w epoce II zostaje jak przy Dworze 5, ADR 0007 i #262; Dwór stoi zawsze na 5. poziomie epoki, ADR 0123,
+## więc gracz ma od startu pełną premię Dworu) i RADIUS_PER_TECH_LEVEL za każdy poziom
 ## technologii REACH_TECH (O25 Wysunięte straże, BuildGrid.reach_level). Liczby TYMCZASOWE.
 const RADIUS := 10
 const RADIUS_PER_MANOR_LEVEL := 2

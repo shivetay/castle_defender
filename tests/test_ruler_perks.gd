@@ -207,20 +207,21 @@ func test_thrifty_raises_production() -> bool:
 ## Budowniczy: zlecenie budowy trwa 10% krócej; zmiana perka nie przelicza zleceń w kolejce.
 func test_builder_shortens_build_time() -> bool:
 	var grid := _grid()
-	var manor := grid.place(grid.manor_spot(64), K.MANOR, 2)
+	grid.place(grid.manor_spot(64), K.MANOR, Ages.LEVELS_PER_AGE)
+	var tower := grid.place(grid.spot_near(grid.terrain.center(), K.TOWER, 64), K.TOWER, 2)
 	var e := Economy.new(0)
 	e.capacities.fill(1000000)
 	for res in EconomyConfig.count():
 		e.amounts[res] = 100000
 	var q := BuildQueue.new()
 	grid.ruler_perk = P.BUILDER
-	assert_eq(q.order_upgrade(grid, e, manor, 0), BuildQueue.Result.OK, "zlecenie")
-	var plain := BuildConfig.time_ms(K.MANOR, 3)
+	assert_eq(q.order_upgrade(grid, e, tower, 0), BuildQueue.Result.OK, "zlecenie")
+	var plain := BuildConfig.time_ms(K.TOWER, 3)
 	assert_eq(q.orders[0].duration_ms, plain * RulerPerks.BUILDER_TIME_PERCENT / 100, "-10% czasu")
 	grid.ruler_perk = P.NONE
 	assert_eq(q.orders[0].duration_ms, plain * RulerPerks.BUILDER_TIME_PERCENT / 100, "zlecenie zostaje krótsze")
 	var plain_q := BuildQueue.new()
-	assert_eq(plain_q.order_upgrade(grid, e, manor, 0), BuildQueue.Result.OK, "zlecenie bez perka")
+	assert_eq(plain_q.order_upgrade(grid, e, tower, 0), BuildQueue.Result.OK, "zlecenie bez perka")
 	assert_eq(plain_q.orders[0].duration_ms, plain, "bez perka pełny czas")
 	assert_eq(RulerPerks.build_time_ms(plain, P.CONQUEROR), plain, "inny perk bez zmian")
 	return true

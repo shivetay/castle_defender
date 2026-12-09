@@ -10,20 +10,21 @@ select plan(9);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000d7a11');
 
--- Zamek: Dwór `p_manor`, donżon i Kamieniołom 1 (kamień 20 + 40 = 60 na godzinę), zapasy `p_amounts`.
-create function pg_temp.castle(p_amounts jsonb, p_manor integer default 1) returns jsonb language sql as $$
+-- Zamek: Dwór epoki I (5, ADR 0123), donżon i Kamieniołom `p_quarry` (na poziomie 1 kamień 20 + 40 = 60 na godzinę),
+-- zapasy `p_amounts`.
+create function pg_temp.castle(p_amounts jsonb, p_quarry integer default 1) returns jsonb language sql as $$
   select jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Gród'),
     'grid', jsonb_build_object('buildings', jsonb_build_array(
-      jsonb_build_array(1, 5, p_manor, 30, 30, 4, 4), '[2, 21, 1, 40, 40, 2, 2]'::jsonb, '[3, 30, 1, 10, 10, 3, 2]'::jsonb)),
+      '[1, 5, 5, 30, 30, 4, 4]'::jsonb, '[2, 21, 1, 40, 40, 2, 2]'::jsonb, jsonb_build_array(3, 30, p_quarry, 10, 10, 3, 2))),
     'economy', jsonb_build_object('amounts', p_amounts),
     'research', jsonb_build_object('done', '["G1", "G4"]'::jsonb),
     'recruitment', jsonb_build_object('squads', '[]'::jsonb, 'orders', '[]'::jsonb))
 $$;
 grant execute on function pg_temp.castle(jsonb, integer) to authenticated;
 
-create function pg_temp.push(p_amounts jsonb, p_manor integer default 1) returns void language sql as $$
-  update public.castles set data = pg_temp.castle(p_amounts, p_manor) where player_id = '00000000-0000-0000-0000-0000000d7a11'
+create function pg_temp.push(p_amounts jsonb, p_quarry integer default 1) returns void language sql as $$
+  update public.castles set data = pg_temp.castle(p_amounts, p_quarry) where player_id = '00000000-0000-0000-0000-0000000d7a11'
 $$;
 grant execute on function pg_temp.push(jsonb, integer) to authenticated;
 
@@ -78,14 +79,14 @@ reset role;
 select is((select ms from private.castle_build_bonus where player_id = '00000000-0000-0000-0000-0000000d7a11'),
   600000::bigint, 'odrzucony zapis nie zużywa premii');
 
--- ---- build_too_fast: Dwór 2 bez czasu na budowę ----
+-- ---- build_too_fast: Kamieniołom 3 bez czasu na budowę (150 s + 500 s, więcej niż premia i tolerancja) ----
 delete from private.castle_build_bonus where player_id = '00000000-0000-0000-0000-0000000d7a11';
 select private.add_build_bonus('00000000-0000-0000-0000-0000000d7a11', 60000);
 select pg_temp.as_a();
 set local role authenticated;
-select throws_ok($$select pg_temp.push('[500, 300, 300, 50]', 2)$$, 'PT422', 'build_too_fast',
-  'Dwór 2 bez czasu budowy dalej odrzucony tym samym kodem i komunikatem');
-select is(pg_temp.error_of($$select pg_temp.push('[500, 300, 300, 50]', 2)$$), 'PT422 build_too_fast | ',
+select throws_ok($$select pg_temp.push('[500, 300, 300, 50]', 3)$$, 'PT422', 'build_too_fast',
+  'Kamieniołom 3 bez czasu budowy dalej odrzucony tym samym kodem i komunikatem');
+select is(pg_temp.error_of($$select pg_temp.push('[500, 300, 300, 50]', 3)$$), 'PT422 build_too_fast | ',
   'klient nie dostaje szczegółów czasu budowy (są tylko w logu serwera)');
 reset role;
 select ok((select ms from private.castle_build_bonus where player_id = '00000000-0000-0000-0000-0000000d7a11') = 60000,

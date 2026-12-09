@@ -127,12 +127,13 @@ func test_panel_claim_status_for_kinds() -> bool:
 func test_speed_up_shortens_only_current_order() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	var c := grid.terrain.center()
-	grid.place_kind(c, K.MANOR)
+	grid.place_kind(c, K.MANOR, Ages.LEVELS_PER_AGE)
+	var tower := grid.place(grid.spot_near(c, K.TOWER, grid.terrain.size), K.TOWER, 4)
 	var economy := Economy.new(T0)
 	economy.amounts = [100000, 100000, 100000, 1000] as Array[int]
 	var q := BuildQueue.new()
 	assert_true(not q.speed_up(30 * MIN, T0), "pusta kolejka: nic do skrócenia")
-	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0), BuildQueue.Result.OK, "Dwór 2")
+	assert_eq(q.order_upgrade(grid, economy, tower, T0), BuildQueue.Result.OK, "Wieża 5")
 	var head := q.orders[0]
 	var finish := head.finish_ms()
 	assert_true(head.duration_ms > 2 * MIN, "zlecenie dłuższe niż 2 min")

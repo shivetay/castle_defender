@@ -16,9 +16,9 @@ select is(private.build_cost(3, 10), '{3000, 1000, 1000, 0}'::bigint[], 'Wieża 
 select is(private.build_cost(3, 11), '{3840, 1280, 1280, 0}'::bigint[], 'Wieża III.1: 3200 procent');
 select is(private.build_cost(3, 15), '{9120, 3040, 3040, 0}'::bigint[], 'Wieża III.5: 7600 procent');
 select is(private.build_cost(0, 11), '{320, 0, 320, 0}'::bigint[], 'wał III.1: koszt z krzywej');
-select is(private.build_cost(5, 11), '{3500, 2900, 2900, 0}'::bigint[], 'przebudowa Dworu na epokę III');
-select is(private.build_cost(5, 13), '{5300, 4400, 4400, 0}'::bigint[], 'Dwór III.3');
-select is(private.build_cost(5, 15), '{8000, 6600, 6600, 0}'::bigint[], 'Dwór III.5');
+select is(private.build_cost(5, 11), '{0, 0, 0, 0}'::bigint[], 'Dwór w środku epoki III za darmo (ADR 0123)');
+select is(private.build_cost(5, 13), '{0, 0, 0, 0}'::bigint[], 'Dwór III.3 za darmo');
+select is(private.build_cost(5, 15), '{27600, 22900, 22900, 0}'::bigint[], 'przebudowa Dworu na epokę III: suma dawnych 11–15');
 select is(private.build_cost(3, 99), '{23760, 7920, 7920, 0}'::bigint[], 'poziom ponad 20 jak 20 (epoka IV, #607)');
 
 -- ---- czas budowy (BuildConfig.time_ms) ----
@@ -30,8 +30,8 @@ select is(private.build_time_ms(0, 11), 1600000::bigint, 'wał III.1: ×320 (255
 select is(private.build_time_ms(2, 12), 11850000::bigint, 'brama III.2: ×395');
 select is(private.build_time_ms(1, 13), 4850000::bigint, 'palisada III.3: ×485');
 select is(private.build_time_ms(26, 15), 3600000::bigint, 'fosa III.5: ×720');
-select is(private.build_time_ms(5, 11), 172800000::bigint, 'przebudowa Dworu na III: 48 h');
-select is(private.build_time_ms(5, 15), 302400000::bigint, 'Dwór III.5: 84 h');
+select is(private.build_time_ms(5, 11), 0::bigint, 'Dwór w środku epoki III bez czasu (ADR 0123)');
+select is(private.build_time_ms(5, 15), 302400000::bigint, 'przebudowa Dworu na III: 84 h');
 select is(private.build_time_ms(3, 21), 0::bigint, 'poziomu 21 nie ma (epoka IV, #607)');
 
 -- ---- premie poziomów 11–15 ----
@@ -63,8 +63,8 @@ select is(private.defense_strength('{"grid": {"buildings": [[4, 3, 15, 31, 28, 2
 select is((select sum(x.level)::integer from private.build_paid(
     '{"grid": {"buildings": [[1, 1, 11, 0, 0, 1, 1]]}, "queue": {"orders": [{"building_id": 1, "level": 12}]}}') x
     where x.queued), 12, 'zlecenie poziomu 12 w kolejce jest opłacone');
-select is(private.queue_head_ms('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4]]}, "queue": {"orders": [{"building_id": 1, "level": 11}]}}'),
-  172800000::bigint, 'przebudowa Dworu na III w toku: 48 h');
+select is(private.queue_head_ms('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4]]}, "queue": {"orders": [{"building_id": 1, "level": 15}]}}'),
+  302400000::bigint, 'przebudowa Dworu na III w toku: 84 h (ADR 0123)');
 
 -- ---- epoka zamku i przejście II → III ----
 select is(private.castle_age('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6"]}}'),

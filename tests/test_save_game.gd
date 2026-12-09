@@ -21,16 +21,14 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-## Zamek w trakcie gry: Dwór, gotowa chata poziom 2, wieża w budowie i czekający wał.
+## Zamek w trakcie gry: Dwór epoki I, gotowa chata poziom 2, wieża w budowie i czekający wał.
 func _castle() -> Array:
 	var grid := BuildGrid.new(TerrainMap.generate(SEED))
-	grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR)
+	grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR, Ages.LEVELS_PER_AGE)
 	var economy := Economy.new(T0)
 	var q := BuildQueue.new()
 	q.order_build(grid, economy, _free_cell(grid, K.LUMBER_HUT), K.LUMBER_HUT, T0)
 	var hut := q.placed_id
-	q.update(T0 + 60 * 1000, grid, economy)
-	q.order_upgrade(grid, economy, grid.manor_id(), T0 + 60 * 1000)
 	q.update(T0 + 2 * HOUR, grid, economy)
 	q.order_upgrade(grid, economy, hut, T0 + 2 * HOUR)
 	q.order_build(grid, economy, _free_cell(grid, K.TOWER), K.TOWER, T0 + 2 * HOUR + 7)
@@ -56,7 +54,7 @@ func test_round_trip_keeps_state() -> bool:
 	assert_eq(s.world_seed, SEED, "seed")
 	assert_eq(_snapshot(s.grid, s.economy, s.queue), _snapshot(grid, economy, q), "ten sam stan po odczycie")
 	assert_eq(s.queue.orders.size(), 3, "trzy zlecenia")
-	assert_eq(s.grid.manor_level(), 2, "dwór 2")
+	assert_eq(s.grid.manor_level(), 5, "dwór epoki I (ADR 0123)")
 	SaveGame.delete(PATH)
 	return true
 

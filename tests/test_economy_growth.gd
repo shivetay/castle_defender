@@ -16,6 +16,8 @@ const BUILD_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql
 const BONUS_MIGRATION := "res://supabase/migrations/20261209100000_mines_spy_network.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
+## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę).
+const MANOR_MIGRATION := "res://supabase/migrations/20270101100000_manor_per_age.sql"
 const R := EconomyConfig.Res
 
 
@@ -167,8 +169,10 @@ func test_build_cost_matches_game() -> bool:
 	assert_true(sql.contains("v_percent := (array%s)[v_lv];" % _list(BuildConfig.COST_PERCENT)), "krzywa w funkcji")
 	assert_true(sql.contains("* v_percent / 100 from"), "procent w funkcji")
 	var manor := _list(BuildConfig.MANOR_COST)
-	assert_true(sql.contains("MANOR_COST = " + manor), "Dwór w komentarzu")
-	assert_true(sql.contains("('" + manor + "'::jsonb"), "Dwór w funkcji")
+	var manor_sql := FileAccess.get_file_as_string(MANOR_MIGRATION)
+	assert_true(manor_sql.contains("MANOR_COST = " + manor), "Dwór w komentarzu")
+	assert_true(manor_sql.contains("('" + manor + "'::jsonb"), "Dwór w funkcji")
+	assert_true(manor_sql.contains("v_base := '" + costs + "'::jsonb"), "koszty innych budynków bez zmian")
 	assert_eq(BuildConfig.COST_PERCENT.size(), Ages.MAX_TOTAL_LEVEL, "krzywa przez wszystkie poziomy, jak v_lv 1..10")
 	# wzór serwera: koszt bazowy × procent poziomu z krzywej / 100, Dwór z tabeli
 	for kind in BuildingTypes.Kind.size():

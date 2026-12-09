@@ -113,8 +113,7 @@ static func army(grid: BuildGrid, recruitment: Recruitment, research: Research =
 	if used >= limit:
 		out.append(Lang.t("Limit pełny: nikogo więcej nie wyszkolisz"))
 	out.append(Lang.t("Limit to suma:"))
-	out.append(Lang.t("- Dwór poz. %s: +%d") % [Ages.short_level(grid.manor_level()),
-			RecruitmentConfig.manor_army(grid.manor_level())])
+	out.append(Lang.t("- Dwór, %s: +%d") % [Ages.age_name(grid.age()), RecruitmentConfig.manor_army(grid.manor_level())])
 	# Koszary zliczone w jednej linii jak chaty w okienku surowca, więc okienko nie rośnie z ich liczbą
 	var barracks := 0
 	var levels := 0
@@ -127,10 +126,10 @@ static func army(grid: BuildGrid, recruitment: Recruitment, research: Research =
 	else:
 		out.append(Lang.t("- Kwatery ×%d (poziomy razem %d): +%d") % [barracks, levels, RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL * levels])
 	var manor := grid.manor_level()
-	var manor_gain := RecruitmentConfig.manor_army(mini(manor + 1, Ages.MAX_TOTAL_LEVEL)) \
+	var manor_gain := RecruitmentConfig.manor_army(BuildConfig.next_level(BuildingTypes.Kind.MANOR, manor)) \
 			- RecruitmentConfig.manor_army(manor)
 	if manor_gain > 0:
-		out.append(Lang.t("Więcej miejsc: ulepsz Dwór (+%d za poziom)") % manor_gain)
+		out.append(Lang.t("Więcej miejsc: przebuduj Dwór (+%d za epokę)") % manor_gain)
 		out.append(Lang.t("albo postaw i ulepszaj Kwatery (+%d za poziom)") % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
 	else:
 		out.append(Lang.t("Więcej miejsc: ulepszaj Kwatery (+%d za poziom)") % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)

@@ -144,7 +144,7 @@ func test_resources_bar_fits() -> bool:
 	var full: Array[int] = []
 	for res in EconomyConfig.count():
 		full.append(EconomyConfig.CAPACITY[res] if EconomyConfig.is_capped(res) else 99999)
-	var right := PixelFont.text_width(Hud.top_right_text("11:59:59 +3", Ages.label(0, 5)))
+	var right := PixelFont.text_width(Hud.top_right_text("11:59:59 +3", Ages.label(0)))
 	var xs := Hud.resource_layout(full, Hud.CORNER_INSET)
 	assert_eq(xs.size(), EconomyConfig.count() + 1, "pozycja każdej ikony i koniec paska")
 	assert_true(xs[-1] + 6 + right <= 320 - Hud.CORNER_INSET, "pasek surowców, budowa i epoka mieszczą się w 320 px")

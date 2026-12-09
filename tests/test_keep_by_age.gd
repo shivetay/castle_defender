@@ -71,15 +71,14 @@ func test_keep_grows_when_manor_enters_age() -> bool:
 	var grid := _castle(5)
 	var q := BuildQueue.new()
 	var economy := _rich_economy()
-	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, _research()), BuildQueue.Result.OK, "przebudowa na II.1")
+	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, _research()), BuildQueue.Result.OK, "przebudowa na epokę II")
 	q.update(T0 + 100 * HOUR, grid, economy, _research())
-	assert_eq(grid.manor_level(), 6, "Dwór II.1")
+	assert_eq(grid.manor_level(), 10, "Dwór epoki II (ADR 0123)")
 	assert_eq(grid.levels[grid.keep_id()], 6, "donżon epoki II")
 	assert_true(q.orders.is_empty(), "donżon bez zlecenia w kolejce (za darmo)")
-	grid.levels[grid.manor_id()] = 10
 	economy = _rich_economy()
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0 + 100 * HOUR, _research()), BuildQueue.Result.OK,
-			"przebudowa na III.1")
+			"przebudowa na epokę III")
 	q.update(T0 + 300 * HOUR, grid, economy, _research())
 	assert_eq(grid.levels[grid.keep_id()], 11, "Donżon epoki III")
 	assert_true(BattleConfig.building_hp(K.KEEP, 11) > BattleConfig.building_hp(K.KEEP, 6), "wyżej: więcej wytrzymałości")
