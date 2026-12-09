@@ -28,7 +28,7 @@ const LOADER_LAYER := 100
 const UPDATE_LAYER := 110
 ## Ekran tytułowy (#360): nad zasłoną ładowania, pod oknem aktualizacji.
 const TITLE_LAYER := 105
-const UPDATE_OFFLINE_NOTE := "Brak połączenia z serwerem"
+const UPDATE_OFFLINE_NOTE := "Goniec nie dotarł do kancelarii"
 const UPDATE_STILL_NOTE := "Nadal potrzebna aktualizacja"
 const UPDATE_STORE_NOTE := "Nie udało się otworzyć sklepu"
 
@@ -282,7 +282,7 @@ const GOODS_REWARD_NOTE := ", +towary"
 const WAVE_DAILY_LIMIT_ERROR := "wave_daily_limit"
 const WAVE_DAILY_LIMIT_MESSAGE := "Fala bez nagrody: dzisiejsze nagrody fal już były"
 ## Serwer nie przyjął fali albo jej wyniku (#288): nagrody nie ma.
-const WAVE_FAILED_MESSAGE := "Fala poza serwerem: bez nagrody"
+const WAVE_FAILED_MESSAGE := "Fala bez gońca: bez nagrody"
 ## Czy trwająca bitwa to atak (inaczej fala PvE).
 var _attacking := false
 ## Atak na gracza (#240): cel z kopii z serwera (null przy zamku-bocie), czekanie na `start_attack`
@@ -446,8 +446,8 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.economy = economy
 	layer.add_child(hud)
-	hud.message = KEEP_NO_ROOM if keep_missing else (MARKET_NO_ROOM if market_missing \
-			else (NOTICE_BOARD_NO_ROOM if board_missing else DEFAULT_MESSAGE))
+	hud.message = Lang.t(KEEP_NO_ROOM if keep_missing else (MARKET_NO_ROOM if market_missing \
+			else (NOTICE_BOARD_NO_ROOM if board_missing else DEFAULT_MESSAGE)))
 	hud.build_pressed.connect(_on_build_panel_opened)
 	hud.change_pressed.connect(_on_build_panel_opened)
 	hud.build_mode_changed.connect(_on_build_mode_changed)
@@ -718,7 +718,7 @@ func _ready() -> void:
 	if _account_lost_notice:
 		_account_lost_notice = false
 		layer.move_child(info_popup, -1)  # nad onboardingiem
-		info_popup.open(ACCOUNT_LOST_TITLE, PackedStringArray(ACCOUNT_LOST_LINES))
+		info_popup.open(Lang.t(ACCOUNT_LOST_TITLE), PackedStringArray(ACCOUNT_LOST_LINES.map(Lang.t)))
 	hud.resource_pressed.connect(_on_resource_info)
 	recruit_panel.limit_pressed.connect(_on_army_limit_info)
 	net = SupabaseClient.new()
@@ -785,7 +785,7 @@ func _ready() -> void:
 		_catch_up(Lang.t("Witaj z powrotem:") + " ")
 	if _restored_from_server:
 		_restored_from_server = false
-		hud.message = Lang.t("Zamek wrócił z serwera")
+		hud.message = Lang.t("Zamek wrócił z ksiąg kancelarii")
 	_save()
 	if OS.is_debug_build() and OS.get_cmdline_user_args().has(BATTLE_PREVIEW_ARG):
 		_start_battle_preview()
@@ -855,7 +855,7 @@ func _ensure_market() -> void:
 		hud.message = Lang.t("Targ stanął przy Dworze")
 		queue_redraw()
 	else:
-		hud.message = MARKET_NO_ROOM
+		hud.message = Lang.t(MARKET_NO_ROOM)
 
 
 ## Po zwolnieniu miejsca brakująca Tablica staje sama (#707), jak Targ.
@@ -866,7 +866,7 @@ func _ensure_notice_board() -> void:
 		hud.message = Lang.t("Tablica stanęła przy Dworze")
 		queue_redraw()
 	else:
-		hud.message = NOTICE_BOARD_NO_ROOM
+		hud.message = Lang.t(NOTICE_BOARD_NO_ROOM)
 
 
 ## Wieści do Tablicy (#761): z serwera, kopii albo kodu (SupabaseClient.news); bez klienta sieci wpis z kodu.
@@ -964,7 +964,7 @@ func _ruler_action(state: RulerNet.State) -> String:
 
 
 func _on_ruler_action() -> void:
-	if ruler_panel.action_label != RulerPanel.CHOOSE_ACTION:
+	if ruler_panel.action_label != Lang.t(RulerPanel.CHOOSE_ACTION):
 		_open_ruler_draft()
 		return
 	hud.overlay = true
@@ -1221,7 +1221,7 @@ func _add_update_panel() -> void:
 func _check_version() -> void:
 	_version_asked_s = int(Time.get_unix_time_from_system())
 	if not net.check_version() and update_panel.mode == UpdatePanel.Mode.HARD:
-		update_panel.set_note(UPDATE_OFFLINE_NOTE)
+		update_panel.set_note(Lang.t(UPDATE_OFFLINE_NOTE))
 
 
 ## Po powrocie z tła: przy blokadzie zawsze (gracz mógł wrócić ze sklepu), inaczej co godzinę.
@@ -1237,7 +1237,7 @@ func _on_version_policy(policy: ClientVersion.Policy, ok: bool) -> void:
 	if not ok:
 		# bez odpowiedzi zostaje zapamiętana polityka (fail-open, gdy nigdy nie przyszła)
 		if update_panel.mode == UpdatePanel.Mode.HARD:
-			update_panel.set_note(UPDATE_OFFLINE_NOTE)
+			update_panel.set_note(Lang.t(UPDATE_OFFLINE_NOTE))
 		return
 	var was_hard := update_panel.mode == UpdatePanel.Mode.HARD
 	policy.keep_soft_state(version_policy)
@@ -1247,7 +1247,7 @@ func _on_version_policy(policy: ClientVersion.Policy, ok: bool) -> void:
 	_save_version_policy()
 	_apply_version_gate()
 	if was_hard and update_panel.mode == UpdatePanel.Mode.HARD:
-		update_panel.set_note(UPDATE_STILL_NOTE)
+		update_panel.set_note(Lang.t(UPDATE_STILL_NOTE))
 
 
 ## Serwer odrzucił wersję gry (426), choć polityka jeszcze o tym nie wiedziała: blokada od razu.
@@ -1288,7 +1288,7 @@ func _on_update_store() -> void:
 	for url in ClientVersion.store_urls(version_policy):
 		if OS.shell_open(url) == OK:
 			return
-	update_panel.set_note(UPDATE_STORE_NOTE)
+	update_panel.set_note(Lang.t(UPDATE_STORE_NOTE))
 
 
 func _on_net_state(st: int) -> void:
@@ -1557,7 +1557,7 @@ func _refresh_preview() -> void:
 	if _preview.kind == BuildingTypes.Kind.TROPHY:
 		_cursor = Rect2i(_preview.anchor, Vector2i.ONE)
 		_cursor_ok = trophy_fits(grid, _preview.anchor, _trophy)
-		hud.message = TROPHY_BUILD_MESSAGE % _trophy.x if _cursor_ok else TROPHY_NO_PLACE
+		hud.message = Lang.t(TROPHY_BUILD_MESSAGE) % _trophy.x if _cursor_ok else Lang.t(TROPHY_NO_PLACE)
 		queue_redraw()
 		return
 	_cursor = _preview.frame(grid)
@@ -1587,9 +1587,9 @@ func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 	if result == BuildQueue.Result.NEEDS_TECH:
 		return _tech_hint(p.kind)
 	if result == BuildQueue.Result.NO_PLACE and _lacks_water(p.anchor, p.kind):
-		return WATER_HINT % Lang.t(BuildingTypes.NAMES[p.kind])
+		return Lang.t(WATER_HINT) % Lang.t(BuildingTypes.NAMES[p.kind])
 	if result == BuildQueue.Result.NO_PLACE and p.kind == BuildingTypes.Kind.PLATFORM:
-		return PLATFORM_HINT
+		return Lang.t(PLATFORM_HINT)
 	return queue.message(result)
 
 
@@ -1601,7 +1601,7 @@ func _on_preview_moved(dir: Vector2i) -> void:
 	if _preview.move(dir, grid):
 		_refresh_preview()
 	else:
-		hud.message = PREVIEW_EDGE_MESSAGE
+		hud.message = Lang.t(PREVIEW_EDGE_MESSAGE)
 
 
 ## Buduj w podglądzie (#509): zlecenie w miejscu podglądu z dotychczasowymi regułami i kosztem.
@@ -1641,7 +1641,7 @@ func _place_trophy(cell: Vector2i) -> void:
 	if not net.trophies.has(_trophy):
 		_trophy = Vector3i.ZERO
 		hud.set_building(false)
-		hud.message = TROPHY_NOT_OWNED
+		hud.message = Lang.t(TROPHY_NOT_OWNED)
 		queue_redraw()
 		return
 	var id := grid.place_trophy(cell, _trophy.x, _trophy.y, _trophy.z) if trophy_fits(grid, cell, _trophy) else 0
@@ -1651,7 +1651,7 @@ func _place_trophy(cell: Vector2i) -> void:
 	var season := _trophy.x
 	_trophy = Vector3i.ZERO
 	hud.set_building(false)
-	hud.message = TROPHY_PLACED_MESSAGE % season
+	hud.message = Lang.t(TROPHY_PLACED_MESSAGE) % season
 	_save()
 	queue_redraw()
 
@@ -1713,7 +1713,7 @@ func _on_trophies_loaded(ok: bool) -> void:
 func _on_trophy_requested(season: int, league: int, place: int) -> void:
 	_on_place_requested(BuildingTypes.Kind.TROPHY)
 	_trophy = Vector3i(season, league, place)
-	hud.message = TROPHY_BUILD_MESSAGE % season
+	hud.message = Lang.t(TROPHY_BUILD_MESSAGE) % season
 
 
 ## Postaw z panelu budowy: tryb budowy z wybranym budynkiem od epoki `age` (#664), kolejne dotknięcia mapy
@@ -1770,7 +1770,7 @@ static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: i
 ## Komunikat po zamknięciu panelu budowy bez Postaw.
 static func closed_message(building: bool, kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1,
 		level: int = 0, ruler: String = "") -> String:
-	return build_message(kind, perk, length, level, ruler) if building else DEFAULT_MESSAGE
+	return build_message(kind, perk, length, level, ruler) if building else Lang.t(DEFAULT_MESSAGE)
 
 
 ## Czy Rybak albo Młyn nie staje tylko przez brak wody: ten sam prostokąt bez warunku wody byłby wolny
@@ -1799,7 +1799,7 @@ func _select(id: int) -> void:
 func _deselect() -> void:
 	_selected_id = 0
 	hud.hide_card()
-	hud.message = DEFAULT_MESSAGE
+	hud.message = Lang.t(DEFAULT_MESSAGE)
 	queue_redraw()
 
 
@@ -1824,7 +1824,7 @@ func _on_build_mode_changed(building: bool) -> void:
 		_trophy = Vector3i.ZERO
 		hud.build_ages.clear()
 		hud.build_age = -1
-		hud.message = DEFAULT_MESSAGE
+		hud.message = Lang.t(DEFAULT_MESSAGE)
 	queue_redraw()
 
 
@@ -1897,7 +1897,7 @@ static func wave_start_message(wave: int) -> String:
 ## nie rusza (#16). Fale nie mają końca (ADR 0103).
 static func siege_problem(squads: int, keep_id: int) -> String:
 	if keep_id == 0:
-		return KEEP_NO_ROOM
+		return Lang.t(KEEP_NO_ROOM)
 	if squads == 0:
 		return Lang.t("Najpierw wyszkol wojsko: Kwatery i Wojsko")
 	return ""
@@ -1975,7 +1975,7 @@ static func wave_end_message(wave: int, won: bool, reward: Array[int], fallen: i
 	if won and reward.is_empty():
 		if fallen > 0:
 			return Lang.t("Fala %d obroniona, %s. Bez nagrody") % [wave + 1, losses]
-		return Lang.t("Fala %d obroniona poza serwerem: bez nagrody") % (wave + 1)
+		return Lang.t("Fala %d obroniona bez gońca: bez nagrody") % (wave + 1)
 	if won:
 		if fallen > 0:
 			return Lang.t("Fala %d obroniona, %s. +%s") % [wave + 1, losses, Hud.cost_text(reward)]
@@ -2020,7 +2020,7 @@ func _update_battle() -> void:
 		pve_cleared = maxi(pve_cleared, _battle_wave + 1)
 	hud.message = wave_end_message(_battle_wave, won, reward, fallen, healed)
 	if won and _wave_limited:
-		hud.message = WAVE_DAILY_LIMIT_MESSAGE
+		hud.message = Lang.t(WAVE_DAILY_LIMIT_MESSAGE)
 	if won and _battle_wave == PveWaves.COUNT - 1:
 		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
@@ -2046,7 +2046,7 @@ func _no_army_message() -> String:
 	if not recruitment.attack_squads().is_empty():
 		return Lang.t("Całe wojsko w garnizonie Dworu: zmień w Obronie")
 	if not recruitment.battle_squads().is_empty():
-		return NO_ATTACKERS  # sam zwiad (#648)
+		return Lang.t(NO_ATTACKERS)  # sam zwiad (#648)
 	return Lang.t("Najpierw wyszkol wojsko: Kwatery i Wojsko")
 
 
@@ -2215,7 +2215,7 @@ func _on_targets_refresh() -> void:
 	target_picker.begin_refresh()
 	if not net.find_targets():
 		target_picker.set_players([] as Array[TargetSearch.Target], false)
-		hud.message = Lang.t("Brak sieci: złoto zostaje")
+		hud.message = Lang.t("Brak gońca: złoto zostaje")
 	_refresh_targets_button()
 
 
@@ -2230,7 +2230,7 @@ func _on_targets_found(players: Array[TargetSearch.Target], ok: bool, limited: b
 		_tick()
 		var cost := target_refresh.cost(_today())
 		if not ok:
-			hud.message = Lang.t("Za często: złoto zostaje") if limited else Lang.t("Brak odpowiedzi: złoto zostaje")
+			hud.message = Lang.t("Za często: złoto zostaje") if limited else Lang.t("Goniec nie wrócił: złoto zostaje")
 		elif target_refresh.pay(economy, _today()):
 			hud.message = Lang.t("Nowe cele: -%d złota") % cost
 			_save()
@@ -2287,7 +2287,7 @@ static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Res
 		out.append(Lang.t("Bez zwiadu: zamek zakryje mgła"))
 	if not t.is_bot and not online:
 		# zwiad na gracza liczy serwer (#28)
-		out.append(Lang.t("Zwiad na gracza: wymaga sieci"))
+		out.append(Lang.t("Zwiad na gracza: wymaga gońca"))
 	elif check != Scouting.Result.OK:
 		if s.is_busy() and s.mission.target_key != t.key():
 			out.append(Lang.t("Zwiadowcy w drodze: %s") % s.mission.target_name)
@@ -2328,7 +2328,7 @@ func _send_player_scout(t: TargetSearch.Target, duration: int) -> void:
 		return
 	net.flush()
 	if not net.send_scout(t.player_id, duration):
-		hud.message = Lang.t("Poczekaj chwilę na serwer")
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 		return
 	_scout_target = t
 	_scout_duration = duration
@@ -2448,7 +2448,7 @@ func _on_player_target(target: TargetSearch.Target) -> void:
 	# serwer sprawdza armię z kopii zamku na serwerze: najpierw zaległy zapis (#23)
 	net.flush()
 	if not net.start_attack(target.player_id, army, _attack_front(), target.revenge_of):
-		hud.message = Lang.t("Poczekaj chwilę na serwer")
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 		return
 	_starting = true
 	_player_army = army
@@ -2477,7 +2477,7 @@ func _on_player_attack_started(start: Dictionary, error: String) -> void:
 		# gracz wyszedł z Wyprawy przed odpowiedzią: atak na serwerze wygaśnie sam, ale cel i tak
 		# wróci dopiero po dobie, więc gracz ma o tym wiedzieć
 		if error.is_empty() and not _attacking and battle_view == null:
-			hud.message = ABANDONED_MESSAGE
+			hud.message = Lang.t(ABANDONED_MESSAGE)
 		return
 	if not error.is_empty():
 		hud.message = AttackStart.error_message(error)
@@ -2588,7 +2588,7 @@ func _on_attack_back() -> void:
 	_player = null
 	_close_attack()
 	if abandoned:
-		hud.message = ABANDONED_MESSAGE
+		hud.message = Lang.t(ABANDONED_MESSAGE)
 
 
 ## Wróć: koniec planowania, widok własnego zamku. Plan zostaje zapisany.
@@ -2596,7 +2596,7 @@ func _close_attack() -> void:
 	planner.visible = false
 	attack_panel.visible = false
 	hud.overlay = false
-	hud.message = DEFAULT_MESSAGE
+	hud.message = Lang.t(DEFAULT_MESSAGE)
 	camera.look_at_world(Vector2(grid.buildings[grid.manor_id()].get_center() * TerrainMap.CELL))
 	_save()
 	queue_redraw()
@@ -2640,7 +2640,7 @@ func _on_attack_launched() -> void:
 			hud.message = AttackStart.error_message(SupabaseClient.NETWORK_ERROR)
 			return
 		_launching = true
-		hud.message = Lang.t("Zatwierdzam plan na serwerze")
+		hud.message = Lang.t("Goniec wiezie plan do kancelarii")
 		return
 	if _player == null and _pending.blocks_start(net != null and net.is_online()):
 		# start wyprawy na serwerze porzuciłby atak z zaległym wynikiem (review #283)
@@ -2849,7 +2849,7 @@ func _release_pve_unlock(apply: bool, line: String = "") -> void:
 		_unlock_bot(bot)
 		if line.is_empty():
 			line = _unlock_line(bots_beaten)
-	if result_panel.visible and result_panel.unlock_text == VerifyWait.BOT_PENDING_NOTE:
+	if result_panel.visible and result_panel.unlock_text == Lang.t(VerifyWait.BOT_PENDING_NOTE):
 		result_panel.unlock_text = line
 		result_panel.queue_redraw()
 	_save()
@@ -2928,7 +2928,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	if _finish_result == null:
 		return
 	if error == SupabaseClient.NETWORK_ERROR and _finish_tries < AttackFinish.RETRIES:
-		hud.message = Lang.t("Brak połączenia, ponawiam wynik...")
+		hud.message = Lang.t("Goniec zawrócił, ślę wynik ponownie...")
 		get_tree().create_timer(AttackFinish.RETRY_S).timeout.connect(_send_finish)
 		return
 	var r := _finish_result
@@ -2947,7 +2947,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 		_pending = PendingFinish.new()
 		PendingFinish.clear()
 	var got: Array[int] = []
-	var note := Lang.t("Wynik ataku dotarł na serwer") if resumed else ""
+	var note := Lang.t("Goniec dowiózł wynik ataku") if resumed else ""
 	var status := str(finish.get("status", ""))
 	if error.is_empty() and status == AttackFinish.VERIFYING:
 		# #417 (ADR 0023): wynik czeka na weryfikację; okno pokazuje łup z telefonu jako oczekujący, a złoto
@@ -3373,9 +3373,9 @@ func _on_wave_started(start: Dictionary, error: String) -> void:
 	_wave_limited = error == WAVE_DAILY_LIMIT_ERROR
 	_wave_send(_wave.on_started(start, error))
 	if _wave.failed() and _battle_wave < 0:
-		hud.message = WAVE_FAILED_MESSAGE  # fala już się skończyła z obiecaną nagrodą
+		hud.message = Lang.t(WAVE_FAILED_MESSAGE)  # fala już się skończyła z obiecaną nagrodą
 		if _wave_limited:
-			hud.message = WAVE_DAILY_LIMIT_MESSAGE
+			hud.message = Lang.t(WAVE_DAILY_LIMIT_MESSAGE)
 
 
 ## Wysyła wynik fali (pusta treść: nie ma czego wysyłać albo czekamy na start).
@@ -3404,7 +3404,7 @@ func _on_wave_finished(reward: Array[int], reward_wave: int, error: String) -> v
 				func() -> void: _wave_send(_wave.retry_body()))
 		return
 	if _wave.failed():
-		hud.message = WAVE_FAILED_MESSAGE
+		hud.message = Lang.t(WAVE_FAILED_MESSAGE)
 		return
 	if error.is_empty() and reward_wave >= 0:
 		pve_reward_wave = clampi(reward_wave + 1, PveWaves.COUNT, PveWaves.MAX_WAVE)
@@ -3416,7 +3416,7 @@ func _on_wave_finished(reward: Array[int], reward_wave: int, error: String) -> v
 
 ## Serwer odrzucił stan zamku spoza limitów surowców (#274): zamek wraca z serwera.
 func _on_castle_rejected() -> void:
-	hud.message = Lang.t("Serwer odrzucił stan zamku")
+	hud.message = Lang.t("Kancelaria odrzuciła wieści o zamku")
 
 
 # --- Ustawienia obrony (#19) -------------------------------------------------------------------------
@@ -3426,10 +3426,10 @@ func _on_defence_pressed() -> void:
 	_tick()
 	var army := recruitment.defense_squads()
 	if army.is_empty():
-		hud.message = NO_DEFENDERS if not recruitment.battle_squads().is_empty() else _no_army_message()
+		hud.message = Lang.t(NO_DEFENDERS) if not recruitment.battle_squads().is_empty() else _no_army_message()
 		return
 	if grid.keep_id() == 0:
-		hud.message = KEEP_NO_ROOM
+		hud.message = Lang.t(KEEP_NO_ROOM)
 		return
 	_selected_id = 0
 	hud.hide_card()
@@ -3543,7 +3543,7 @@ func _on_revenge_requested(attack_id: String) -> void:
 		hud.message = AttackStart.error_message(SupabaseClient.NETWORK_ERROR)
 		return
 	if not net.find_revenge(attack_id):
-		hud.message = Lang.t("Poczekaj chwilę na serwer")
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 		return
 	hud.message = Lang.t("Szukam napastnika...")
 
@@ -3570,7 +3570,7 @@ func _on_replay_requested(attack_id: String) -> void:
 	if _replay_loading or battle_view != null:
 		return
 	if net == null or not net.load_replay(attack_id):
-		hud.message = Lang.t("Poczekaj chwilę na serwer")
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 		return
 	_replay_loading = true
 	hud.message = Lang.t("Wczytuję powtórkę...")
@@ -3624,7 +3624,7 @@ func _finish_replay(b: Battle) -> void:
 	hud.battle = false
 	hud.battle_general = -1
 	camera.look_at_world(Vector2(DefensePlan.keep_center(grid) * TerrainMap.CELL))
-	var note := "" if replay_matches(BattleResult.of(b), r.result) else REPLAY_MISMATCH
+	var note := "" if replay_matches(BattleResult.of(b), r.result) else Lang.t(REPLAY_MISMATCH)
 	hud.message = ""
 	hud.overlay = true
 	result_panel.show_defense(r.result, r.loot, note, Hud.general_kind_of(b, Battle.Side.DEFENDER))
@@ -3651,7 +3651,7 @@ func _on_result_closed() -> void:
 func _close_defence() -> void:
 	defense_panel.visible = false
 	hud.overlay = false
-	hud.message = DEFAULT_MESSAGE
+	hud.message = Lang.t(DEFAULT_MESSAGE)
 	_save()
 	queue_redraw()
 
@@ -4048,7 +4048,7 @@ func _on_account_switch_answered(yes: bool) -> void:
 
 
 const ACCOUNT_LOST_TITLE := "Konto usunięte"
-const ACCOUNT_LOST_LINES: Array[String] = ["Twoje konto zniknęło z serwera.", "Zaczynasz od nowa."]
+const ACCOUNT_LOST_LINES: Array[String] = ["Kancelaria nie zna już Twojego konta.", "Zaczynasz od nowa."]
 
 
 ## Konta nie ma już na serwerze (#501, ADR 0034): gra zaczyna od zera, jak po świeżej instalacji.
@@ -4106,7 +4106,7 @@ func _on_push_answer(yes: bool) -> void:
 		push.request_permission()
 	else:
 		_write_push_consent(PushNotifications.Consent.DECLINED)
-		hud.message = PUSH_LATER_MESSAGE
+		hud.message = Lang.t(PUSH_LATER_MESSAGE)
 
 
 ## Odmowa w systemie liczy się jak „Nie teraz” (gra zapyta znowu po 7 dniach).
@@ -4114,10 +4114,10 @@ func _on_push_permission(granted: bool) -> void:
 	if granted:
 		_write_push_consent(PushNotifications.Consent.ACCEPTED)
 		push.request_token()
-		hud.message = PUSH_ON_MESSAGE
+		hud.message = Lang.t(PUSH_ON_MESSAGE)
 	else:
 		_write_push_consent(PushNotifications.Consent.DECLINED)
-		hud.message = PUSH_LATER_MESSAGE
+		hud.message = Lang.t(PUSH_LATER_MESSAGE)
 
 
 func _on_push_token(token: String) -> void:
@@ -4770,7 +4770,7 @@ static func ruler_info(id: PlayerProfile.Identity) -> PackedStringArray:
 
 func _on_overlay_closed() -> void:
 	hud.overlay = false
-	hud.message = DEFAULT_MESSAGE
+	hud.message = Lang.t(DEFAULT_MESSAGE)
 	_maybe_open_gift()
 
 
@@ -5071,9 +5071,9 @@ static func seal_card_info(check: SealCheck, now_ms: int) -> String:
 		if check.gaps.is_empty():
 			return Lang.t("Obrona szczelna")
 		if check.has_selection():
-			return SEAL_SELECTED_INFO
+			return Lang.t(SEAL_SELECTED_INFO)
 		return Lang.t("Luki: %d, dotknij luki na mapie") % check.gaps.size()
-	return SEAL_HOUSE_INFO
+	return Lang.t(SEAL_HOUSE_INFO)
 
 
 ## Linia karty Chaty tropicieli (#28): zwiad w drodze, ostatni raport albo podpowiedź.
@@ -5082,7 +5082,7 @@ static func scout_card_info(s: Scouting, now_ms: int) -> String:
 		return Lang.t("Zwiad: %s, %s") % [s.mission.target_name, Hud.format_time(s.remaining_ms(now_ms))]
 	if not s.reports.is_empty():
 		return Scouting.report_text(s.reports[-1])
-	return SCOUT_HOUSE_INFO
+	return Lang.t(SCOUT_HOUSE_INFO)
 
 
 ## Opis karty z kosztem ulepszenia, np. „Ulepsz: 180 Dr 60 Ka 60 Ży, 3:00”. Wymagania są osobno
@@ -5093,11 +5093,11 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 	if pending:
 		return Lang.t("Trwa budowa")
 	if kind == BuildingTypes.Kind.KEEP:
-		return KEEP_INFO
+		return Lang.t(KEEP_INFO)
 	if kind == BuildingTypes.Kind.MARKET:
-		return MARKET_INFO
+		return Lang.t(MARKET_INFO)
 	if not BuildingTypes.has_levels(kind):
-		return WATCHTOWER_INFO
+		return Lang.t(WATCHTOWER_INFO)
 	if level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
 		return Lang.t("Najwyższy poziom")
 	# poziom 5 → 1 następnej epoki (#34): Dwór się przebudowuje (to jego jedyne ulepszenie, ADR 0123), inne budynki
@@ -5250,7 +5250,7 @@ func _on_middle_button() -> void:
 	# rozebrany Magazyn od razu zmniejsza pojemność (nadmiar przepada)
 	economy.refresh_capacity(grid)
 	_deselect()
-	hud.message = TROPHY_REMOVED_MESSAGE if trophy else Lang.t("Rozebrano: %s") % title
+	hud.message = Lang.t(TROPHY_REMOVED_MESSAGE) if trophy else Lang.t("Rozebrano: %s") % title
 	if grid.market_id() == 0:
 		_ensure_market()
 	if grid.notice_board_id() == 0:

@@ -14,7 +14,7 @@ const BACK_LABEL := "Wróć"
 ## Linie treści od górnej krawędzi panelu (pod wstęgą z tytułem).
 const TEXT_TOP := 15
 const MAX_ARMY_LINES := 2
-const OFFLINE_REWARD := "Nagroda: tylko z siecią"
+const OFFLINE_REWARD := "Nagroda: tylko z gońcem"
 const MAX_GOODS_LINES := 2
 const START := 0
 const BACK := 1

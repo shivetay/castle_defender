@@ -25,7 +25,7 @@ const MESSAGES := {
 	Result.LINKED: "Zamek zapisany na koncie Google",
 	Result.CANCELED: "Logowanie anulowane",
 	Result.NO_ACCOUNT: "Brak konta Google na telefonie",
-	Result.NETWORK: "Brak sieci, spróbuj później",
+	Result.NETWORK: "Goniec nie dotarł, spróbuj później",
 	Result.UNAVAILABLE: "Logowanie Google niedostępne",
 	Result.FAILED: "Nie udało się zalogować, spróbuj później",
 }

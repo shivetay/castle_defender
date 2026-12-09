@@ -79,7 +79,7 @@ static func threshold(state: SeasonState, league: int) -> int:
 ## w kolejności drabinki. Mnożnik skrzyni z uprawnień, gdy serwer już je zapisał.
 static func earned(state: SeasonState, league: int) -> PackedStringArray:
 	var percent := state.perk_chest_mult if state != null and state.has_perks else chest_percent(state, league)
-	var out := PackedStringArray(["Skrzynia sezonu %s w poczcie" % multiplier_text(percent)])
+	var out := PackedStringArray([Lang.t("Skrzynia sezonu %s w poczcie") % multiplier_text(percent)])
 	out.append(Lang.t("Odznaka i %s ligi %s") % [Lang.t(CRESTS[clampi(league, 0, CRESTS.size() - 1)]), Lang.t(NAMES_GEN[league])])
 	out.append(Lang.t("Trofeum sezonu na zamek"))
 	var general := state.general_league if state != null and state.has_season else 2

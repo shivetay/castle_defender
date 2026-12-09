@@ -45,13 +45,13 @@ const NO_BUILD_TEXT := "Nic się nie buduje"
 const MAX_WAIT_MS := 43200 * 60 * 1000
 
 ## Komunikaty błędów odbioru (kod z `shop_claim` → tekst w sklepie).
-const NO_CONNECTION := "Brak połączenia"
+const NO_CONNECTION := "Gońcy nie docierają"
 const STORAGE_FULL := "Magazyn pełny"
 const ERROR_TEXT := {
 	"storage_full": STORAGE_FULL,
 	"cooldown": "Oferta się odnawia",
 	"offer_unavailable": "Oferta już niedostępna",
-	"no_castle": "Zamek jeszcze nie na serwerze",
+	"no_castle": "Kancelaria nie zna jeszcze zamku",
 	"no_build": NO_BUILD_TEXT,
 	"age_locked": "Generał z późniejszej epoki",
 	"already_owned": "Ten generał już służy",

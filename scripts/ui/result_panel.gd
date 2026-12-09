@@ -170,9 +170,9 @@ static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock
 			Palette.THATCH[2]]]])
 	var losses: Array = []
 	if fallen_count > 0:
-		losses.append(["Polegli: %d" % fallen_count, Palette.ACCENT])
+		losses.append([Lang.t("Polegli: %d") % fallen_count, Palette.ACCENT])
 	if healed_count > 0:
-		losses.append(["Ranni wrócili: %d" % healed_count, Palette.VALID])
+		losses.append([Lang.t("Ranni wrócili: %d") % healed_count, Palette.VALID])
 	if not losses.is_empty():
 		out.append([-1, losses])
 	if not unlock.is_empty():

@@ -93,7 +93,7 @@ func _draw() -> void:
 	PixelFont.draw_centered(self, Rect2(0, 24, view.x, 10), "SAMOUCZEK", Palette.THATCH[2])
 	PixelUi.divider(self, floorf(view.x / 2.0), 36)
 	for i in LINES.size():
-		PixelFont.draw_centered(self, Rect2(0, TEXT_Y + i * PixelFont.LINE, view.x, 10), LINES[i], Palette.INK)
+		PixelFont.draw_centered(self, Rect2(0, TEXT_Y + i * PixelFont.LINE, view.x, 10), Lang.t(LINES[i]), Palette.INK)
 	PixelFont.draw_centered(self, Rect2(0, question_y(), view.x, 10), Lang.t(QUESTION), Palette.THATCH[2])
 	var rects := button_rects(view)
 	var ts := targets()

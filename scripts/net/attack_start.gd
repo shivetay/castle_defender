@@ -148,25 +148,25 @@ static func error_message(code: String) -> String:
 		"rate_limited":
 			return Lang.t("Za dużo ataków naraz. Poczekaj chwilę")
 		"army_not_owned", "attacker_no_castle", "attacker_not_found":
-			return Lang.t("Serwer nie zna jeszcze Twojej armii. Spróbuj za chwilę")
+			return Lang.t("Kancelaria nie zna jeszcze Twojej armii. Spróbuj za chwilę")
 		"army_over_limit":
 			return Lang.t("Armia ponad limit miejsc. Ulepsz Dwór albo Kwatery")
 		"castle_invalid":
-			return Lang.t("Serwer nie przyjął stanu zamku. Spróbuj za chwilę")
+			return Lang.t("Kancelaria nie przyjęła wieści o zamku. Spróbuj za chwilę")
 		"army_over_upkeep":
 			return Lang.t("Armia zje więcej, niż daje żywność. Postaw Rybaka")
 		"bad_army":
-			return Lang.t("Serwer nie przyjął tej armii. Sprawdź oddziały")
+			return Lang.t("Kancelaria nie uznała tej armii. Sprawdź oddziały")
 		"attack_expired":
 			return Lang.t("Plan trwał za długo: wybierz cel jeszcze raz")
 		"not_launched":
-			return Lang.t("Serwer nie zatwierdził planu. Spróbuj jeszcze raz")
+			return Lang.t("Kancelaria nie zatwierdziła planu. Spróbuj jeszcze raz")
 		"unsupported_version":
 			return Lang.t("Ta wersja nie może atakować. Zaktualizuj grę")
 		"side_hidden", "bad_side":
 			return Lang.t("Zwiad nie odsłonił tej strony. Zmień obóz")
 		BOT_LOCKED:
-			return Lang.t("Najpierw zdobądź poprzedni zamek z siecią")
+			return Lang.t("Najpierw zdobądź poprzedni zamek i poślij gońca")
 		REVENGE_NOT_FOUND:
 			return Lang.t("Tego ataku nie da się już pomścić")
 		REVENGE_TAKEN:
@@ -178,6 +178,6 @@ static func error_message(code: String) -> String:
 		SEASON_RESET_PENDING:
 			return Lang.t("Nowy sezon się zaczyna. Spróbuj za minutę")
 		SupabaseClient.NETWORK_ERROR:
-			return Lang.t("Brak połączenia z serwerem. Spróbuj później")
+			return Lang.t("Goniec nie dotarł. Spróbuj później")
 	# SupabaseClient.SERVER_ERROR (5xx, #561), REJECTED_ERROR i nieznane kody
-	return Lang.t("Serwer nie przyjął ataku. Spróbuj później")
+	return Lang.t("Kancelaria nie przyjęła ataku. Spróbuj później")

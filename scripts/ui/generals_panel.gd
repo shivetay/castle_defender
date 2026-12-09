@@ -251,7 +251,7 @@ static func row_status(g: Generals, kind: int) -> String:
 ## Przycisk wiersza przygaszony: najwyższy poziom albo pełny skład.
 static func row_dimmed(g: Generals, kind: int) -> bool:
 	var label := row_label(g, kind)
-	return label == DONE_LABEL or label.begins_with("Limit")
+	return label == Lang.t(DONE_LABEL) or label.begins_with("Limit")
 
 
 ## Trzecia linia: perk główny i dodatkowy.

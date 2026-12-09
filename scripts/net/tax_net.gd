@@ -17,7 +17,7 @@ const CLAIMED_PREFIX := "Podatki: "
 const ERROR_TEXT := {
 	"tax_empty": "Skrzynia jest pusta",
 	"update_required": "Zaktualizuj grę",
-	"network": "Skrzynia wymaga połączenia",
+	"network": "Skrzynia czeka na gońca",
 }
 
 
@@ -84,7 +84,7 @@ static func error_text(code: String) -> String:
 ## prośba o sieć; serwer bez skrzyni (zegar rusza z zapisem zamku z gotowym Poborcą) daje stawkę i czekanie.
 static func card_info(status: Status, rate: int, ticks: int, known: bool) -> String:
 	if status == null:
-		return Lang.t("Skrzynia: +%d zł/24 h od zapisu zamku") % rate if known else Lang.t("Skrzynia wymaga połączenia")
+		return Lang.t("Skrzynia: +%d zł/24 h od zapisu zamku") % rate if known else Lang.t("Skrzynia czeka na gońca")
 	if status.is_full():
 		return Lang.t("Skrzynia pełna: %d zł, odbierz przy portrecie") % status.gold
 	var next := status.next_ms(ticks)

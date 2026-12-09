@@ -46,7 +46,7 @@ static func done_message(reward: Array[int], fallen: int, healed: int = 0) -> St
 	if reward.is_empty():  # ostatnia fala poza serwerem (#288): bez nagrody
 		if fallen > 0:
 			return Lang.t("Koniec samouczka, %s. Bez nagrody") % Hud.fallen_text(fallen, healed)
-		return Lang.t("Samouczek ukończony poza serwerem: bez nagrody")
+		return Lang.t("Samouczek ukończony bez gońca: bez nagrody")
 	if fallen > 0:
 		return Lang.t("Koniec samouczka, %s. +%s") % [Hud.fallen_text(fallen, healed), Hud.cost_text(reward)]
 	return Lang.t("Samouczek ukończony! +%s") % Hud.cost_text(reward)

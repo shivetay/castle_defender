@@ -81,7 +81,7 @@ static func transition_missing(manor_level: int, research: Research) -> PackedSt
 	var out: PackedStringArray = []
 	var age := of_level(manor_level)
 	if age >= COUNT - 1:
-		out.append("Ostatnia epoka")
+		out.append(Lang.t("Ostatnia epoka"))
 		return out
 	for code in transition_techs(age):
 		if research == null or not research.is_done(code):
@@ -123,7 +123,7 @@ static func short_level(level: int) -> String:
 
 ## Stan poziomu na karcie budynku, np. „poziom 3/5” albo „poziom 1/5, epoka II”.
 static func level_status(level: int) -> String:
-	var text := "poziom %d/%d" % [local_level(level), LEVELS_PER_AGE]
+	var text := Lang.t("poziom %d/%d") % [local_level(level), LEVELS_PER_AGE]
 	if of_level(level) > 0:
-		text += ", epoka %s" % TechTree.AGE_NUMERALS[of_level(level)]
+		text += Lang.t(", epoka %s") % TechTree.AGE_NUMERALS[of_level(level)]
 	return text

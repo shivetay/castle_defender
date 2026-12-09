@@ -27,7 +27,7 @@ const TODAY := "Dzisiejszy dar"
 const NEXT := "Następny dar za %s"
 const PENDING := "Przyspieszenie budowy -%d%% czeka na budowę"
 const LOADING := "Wczytuję dar"
-const OFFLINE := "Dar władcy wymaga połączenia"
+const OFFLINE := "Dar władcy czeka na gońca"
 
 const WIDTH := 272
 const PANEL_TOP := Hud.BAR_H + 15

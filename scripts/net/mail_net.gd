@@ -22,14 +22,14 @@ const MAX_LEFT_MS := 365 * 24 * 3600 * 1000
 const REFRESH_S := 900
 const UNKNOWN_CHAR := "?"
 
-const NO_CONNECTION := "Poczta wymaga połączenia"
+const NO_CONNECTION := "Poczta wymaga gońców"
 const STORAGE_FULL := "Zwolnij miejsce w magazynie"
 const ERROR_TEXT := {
 	"storage_full": STORAGE_FULL,
 	"already_claimed": "Nagroda już odebrana",
 	"mail_unavailable": "Wiadomość wygasła",
 	"no_reward": "Brak nagrody",
-	"no_castle": "Zamek jeszcze nie na serwerze",
+	"no_castle": "Kancelaria nie zna jeszcze zamku",
 	"update_required": "Zaktualizuj grę",
 	"network": NO_CONNECTION,
 }
@@ -38,8 +38,11 @@ const ERROR_TEXT := {
 class Message:
 	extends RefCounted
 	var id := 0
+	## Tytuł i treść do pokazania: wersja EN listu serwera, gdy gra jest po angielsku i serwer ją dał.
 	var title := ""
 	var body := ""
+	## Polski tytuł z serwera: po nim gra rozpoznaje listy serwera (np. draft), niezależnie od języka.
+	var key_title := ""
 	## Nagroda w kolejności EconomyConfig.Res albo pusta tablica (wiadomość bez nagrody).
 	var reward: Array[int] = []
 	var read := false
@@ -82,6 +85,14 @@ static func message_from(r: Dictionary) -> Message:
 	m.body = safe_text(r.get("body"), BODY_MAX)
 	if m.title.is_empty() or m.body.is_empty():
 		return null
+	m.key_title = m.title
+	if Lang.locale != "pl":
+		# list serwera po angielsku (`*_mail_english.sql`); list z panelu jest bez wersji EN i zostaje jak jest
+		var title_en := safe_text(r.get("title_en"), TITLE_MAX)
+		var body_en := safe_text(r.get("body_en"), BODY_MAX)
+		if not title_en.is_empty() and not body_en.is_empty():
+			m.title = title_en
+			m.body = body_en
 	m.reward = parse_reward(r.get("reward"))
 	m.read = r.get("read_at") != null
 	m.claimed = r.get("claimed_at") != null and m.has_reward()

@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(34);
+select plan(35);
 
 -- A Cesarska, B Żelazna, C Stalowa, D Złota bez minimum udziału, E bez wyniku, F nowe konto w Sezonie 2
 insert into auth.users (id) values
@@ -125,6 +125,8 @@ select pg_temp.as_player('00000000-0000-0000-0000-0000000815a1');
 select is((select count(*)::int from public.season_perks), 2, 'gracz czyta swoje wiersze z obu sezonów');
 select is((select count(*)::int from public.mail_inbox() where title like 'Skrzynia sezonu%'), 3,
   'gracz widzi paczki w poczcie');
+select is((select count(*)::int from public.mail_inbox() where title_en like 'Season chest %/3'
+    and body_en like '%Claim it once you have room in storage.'), 3, 'paczki także po angielsku');
 select throws_ok($$update public.season_perks set free_general = true, chest_mult = 500$$, '42501', null,
   'gracz nie zmieni uprawnień');
 select throws_ok($$insert into public.season_perks (season, player_id, league, welcome, chest_mult, chest_from,

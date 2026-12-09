@@ -30,7 +30,7 @@ enum Target { NONE = -1, PLAN = 1, CLOSE = 2, BOTS = 3, SCOUT = 4, SCOUT_TIME = 
 enum Search { OFFLINE, SEARCHING, DONE, FAILED, LIMITED }
 
 const TITLE := "Wyprawa: wybierz cel"
-const SEARCH_TEXTS: Array[String] = ["Bez sieci: boty", "Szukam graczy...", "", "Brak odpowiedzi: boty",
+const SEARCH_TEXTS: Array[String] = ["Brak gońców: boty", "Szukam graczy...", "", "Goniec nie wrócił: boty",
 		"Za często: boty"]
 const NO_PLAYERS_TEXT := "Brak graczy: boty"
 const PLAN_LABEL := "Planuj"

@@ -14,15 +14,15 @@ extends RefCounted
 enum State { IDLE, STARTING, STARTED, FINISHING }
 
 ## Komunikat, gdy wynik nie trafił do rankingu (mieści się w pasku komunikatu).
-const FAILED_MESSAGE := "Wyprawa poza serwerem: bez łupu i PvE"
+const FAILED_MESSAGE := "Wyprawa bez gońca: bez łupu i PvE"
 ## Okno wyniku wyprawy bez sieci (#282).
-const OFFLINE_MESSAGE := "Bez sieci: wyprawa bez łupu"
+const OFFLINE_MESSAGE := "Bez gońca: wyprawa bez łupu"
 ## Wynik wyprawy czeka w pliku na sieć (#425, mieści się w pasku komunikatu).
-const QUEUED_MESSAGE := "Wynik wyprawy wyślę po połączeniu"
+const QUEUED_MESSAGE := "Wynik wyprawy wyślę z gońcem"
 ## Zaległy wynik wyprawy dotarł na serwer (#425).
-const RESUMED_MESSAGE := "Wynik wyprawy dotarł na serwer"
+const RESUMED_MESSAGE := "Goniec dowiózł wynik wyprawy"
 ## Pasek komunikatu, gdy bitwa czeka na start na serwerze (#413).
-const CONNECTING_MESSAGE := "Łączę z serwerem..."
+const CONNECTING_MESSAGE := "Wysyłam gońca..."
 ## Ile sekund bitwa czeka na odpowiedź startu, zanim ruszy bez serwera (#413).
 const START_WAIT_S := 5.0
 

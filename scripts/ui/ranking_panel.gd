@@ -25,10 +25,10 @@ enum Load { OFFLINE, LOADING, DONE, FAILED }
 
 ## Tytuł według RankingBoard.Kind.
 const TITLES: Array[String] = ["Ranking PvP", "Ranking PvP", "Ranking PvE", "Sala chwały"]
-const LOAD_TEXTS: Array[String] = ["Bez sieci", "Wczytuję...", "", "Brak odpowiedzi"]
-const OFFLINE_MESSAGE := "Ranking wymaga połączenia z serwerem"
+const LOAD_TEXTS: Array[String] = ["Brak gońców", "Wczytuję...", "", "Goniec nie wrócił"]
+const OFFLINE_MESSAGE := "Ranking czeka na gońca z kancelarii"
 const LOADING_MESSAGE := "Wczytuję ranking"
-const FAILED_MESSAGE := "Serwer nie odpowiada, spróbuj później"
+const FAILED_MESSAGE := "Kancelaria milczy, spróbuj później"
 const EMPTY_TEXTS: Array[String] = ["Nikt w tej epoce nie atakował graczy",
 	"Nikt w tej epoce nie bronił się przed graczem", "Nikt w tej epoce nie zdobył zamku-bota",
 	"Sala chwały jest pusta"]
@@ -540,7 +540,7 @@ func _draw_podium(box: Rect2) -> void:
 	PixelFont.draw_centered(self, Rect2(box.position.x, box.position.y + 3, box.size.x, PixelFont.LINE), Lang.t(PODIUM_TITLE),
 			Palette.THATCH[2])
 	var steps := podium_steps(box)
-	var words := PixelFont.wrap(hall.top_reward_text, int(steps[0].size.x), 2)
+	var words := PixelFont.wrap(Lang.t(hall.top_reward_text), int(steps[0].size.x), 2)
 	for place in range(1, steps.size() + 1):
 		var s := steps[place - 1]
 		PixelUi.frame(self, s, ta)

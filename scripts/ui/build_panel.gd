@@ -536,9 +536,9 @@ static func trophy_lines(t: Vector3i, placed: bool, width: int) -> Array:
 		return out
 	out.append([TrophyNet.title(t.x, t.z), Palette.INK, Lang.t(TROPHY_PLACED) if placed else Lang.t(TROPHY_OWNED)])
 	if t.z > 0:
-		out.append(["%s w top 4, liga: %s" % [TrophyNet.place_name(t.z), TrophyNet.league_name(t.y)], Palette.INK, ""])
+		out.append([Lang.t("%s w top 4, liga: %s") % [TrophyNet.place_name(t.z), TrophyNet.league_name(t.y)], Palette.INK, ""])
 	else:
-		out.append(["Liga: %s" % TrophyNet.league_name(t.y), Palette.INK, ""])
+		out.append([Lang.t("Liga: %s") % TrophyNet.league_name(t.y), Palette.INK, ""])
 	for l in PixelFont.wrap(Lang.t(TROPHY_TEXT), width, DETAIL_LINES - 2):
 		out.append([l, Palette.THATCH[2], ""])
 	return out

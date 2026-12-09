@@ -262,7 +262,7 @@ func _draw() -> void:
 	else:
 		_draw_draft(view)
 	if not status.is_empty():
-		var col := Palette.VALID if status == SAVED else Palette.ACCENT
+		var col := Palette.VALID if status == Lang.t(SAVED) else Palette.ACCENT
 		PixelFont.draw_centered(self, Rect2(0, status_y(view), view.x, PixelFont.LINE), status, col)
 	Hud.paint_button(self, back_rect(view), Lang.t(BACK_LABEL), _pressed == Target.BACK, false)
 	Hud.paint_button(self, ok_rect(view), ok_label(), _pressed == Target.OK, not ok_enabled())
