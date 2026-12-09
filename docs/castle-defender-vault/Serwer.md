@@ -90,7 +90,9 @@ Rutyna po merge feature’a, który rusza backend (ręcznie; zwykle robi to CI, 
 
 Od [[ADR/0124-srodowisko-testowe-i-droga-wydania|ADR 0124]] kroki 3–5 robi workflow `deploy-supabase.yml`:
 sam na **test** po merge'u, który rusza `supabase/`, a na **prod** tylko ręcznie (`target: production`) po
-zatwierdzeniu właścicielki. Ręczna droga wyżej zostaje na awarię CI.
+zatwierdzeniu właścicielki. Ręczna droga wyżej zostaje na awarię CI. Migracje idą przez session pooler (IPv4,
+`aws-1` dla testu, `aws-0` dla prod), bo runner GitHuba nie ma IPv6; hasło bazy jest w sekrecie
+`SUPABASE_DB_PASSWORD` środowiska `test` i `production`.
 
 Push po wyniku workera ([[ADR/0029-push-po-wyniku-workera|ADR 0029]]): `attack_push` wgrywa się z `--no-verify-jwt`
 (woła ją tylko `pg_cron`). Sekret (co najmniej 32 znaki) ustawia właścicielka w dwóch miejscach: `supabase secrets set PUSH_CRON_SECRET=…`

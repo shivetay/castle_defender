@@ -51,6 +51,9 @@ VPS (2 vCPU, 7,7 GB RAM) ma dużo zapasu: produkcyjny worker zajmuje ok. 0,6 GB.
    migracje (`supabase db push`) i Edge Functions idą same na test. Na produkcję tylko ręcznie
    (`target: production`), w środowisku GitHub `production` z zatwierdzeniem właścicielki i tylko z `main`.
    Supabase CLI instaluje skrypt z przypiętą wersją i sumą SHA-256, bez akcji z Marketplace.
+   Runner GitHuba nie ma IPv6, a bezpośredni adres bazy działa tylko po IPv6, więc `db push` łączy się przez
+   session pooler (IPv4) z hasłem bazy z sekretu `SUPABASE_DB_PASSWORD`, osobnym w środowisku `test`
+   i `production`. Host poolera dla każdego projektu jest wpisany w workflow.
 
 ## Rozważane opcje
 

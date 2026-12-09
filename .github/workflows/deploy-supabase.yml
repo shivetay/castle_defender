@@ -5,7 +5,9 @@ name: Wdrożenie Supabase
 #  - produkcja (castle_defender, wabeqpqrllwolhsceycd): tylko ręcznie (Run workflow → target: production),
 #    w środowisku GitHub `production`, które czeka na zatwierdzenie właścicielki i działa tylko z main.
 # Najpierw migracje, potem funkcje: funkcja przed migracją wołałaby RPC, którego jeszcze nie ma
-# (deploy_functions.py i tak to blokuje). Sekret: SUPABASE_ACCESS_TOKEN (token konta), tylko w tym jobie.
+# (deploy_functions.py i tak to blokuje). Sekrety, tylko w tym jobie: SUPABASE_ACCESS_TOKEN (token konta)
+# i SUPABASE_DB_PASSWORD (hasło bazy, osobne w środowisku `test` i `production`). Runner GitHuba nie ma IPv6,
+# a bezpośredni adres bazy Supabase jest tylko po IPv6, więc migracje idą przez session pooler (IPv4, port 5432).
 on:
   push:
     branches: [main]
@@ -43,6 +45,8 @@ jobs:
     env:
       TARGET: ${{ inputs.target || 'test' }}
       SUPABASE_PROJECT_REF: ${{ inputs.target == 'production' && 'wabeqpqrllwolhsceycd' || 'zghohibhwpkqmfdiqizq' }}
+      # session pooler projektu (Dashboard → Connect → Session pooler); test i produkcja mają różne hosty
+      SUPABASE_POOLER_HOST: ${{ inputs.target == 'production' && 'aws-0-eu-west-1.pooler.supabase.com' || 'aws-1-eu-west-1.pooler.supabase.com' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -57,9 +61,18 @@ jobs:
       - name: Migracje
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          echo "Cel: $TARGET ($SUPABASE_PROJECT_REF)"
-          supabase db push --remote="$SUPABASE_PROJECT_REF" --yes
+          echo "Cel: $TARGET ($SUPABASE_PROJECT_REF przez $SUPABASE_POOLER_HOST)"
+          if [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::error::Brak sekretu SUPABASE_DB_PASSWORD w środowisku $TARGET"
+            exit 1
+          fi
+          # hasło w adresie musi być zakodowane; zakodowaną postać też maskujemy w logu
+          PASSWORD_ENC="$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["SUPABASE_DB_PASSWORD"], safe=""))')"
+          echo "::add-mask::$PASSWORD_ENC"
+          DB_URL="postgresql://postgres.${SUPABASE_PROJECT_REF}:${PASSWORD_ENC}@${SUPABASE_POOLER_HOST}:5432/postgres"
+          supabase db push --remote="$DB_URL" --yes
 
       - name: Edge Functions
         env:

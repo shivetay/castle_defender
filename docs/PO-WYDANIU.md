@@ -145,8 +145,9 @@ Potem:
 
 **Gdzie:** komputer z repo i Supabase CLI. Nie VPS.
 
-Zwykle robi to workflow „Wdrożenie Supabase” (`.github/workflows/deploy-supabase.yml`, sekret
-`SUPABASE_ACCESS_TOKEN`) razem z migracjami: na test sam po merge'u, na produkcję po zatwierdzeniu.
+Zwykle robi to workflow „Wdrożenie Supabase” (`.github/workflows/deploy-supabase.yml`, sekrety
+`SUPABASE_ACCESS_TOKEN` i `SUPABASE_DB_PASSWORD` w środowisku `test` i `production`) razem z migracjami:
+na test sam po merge'u, na produkcję po zatwierdzeniu.
 Funkcje wgrywa tylko wtedy, gdy wszystkie migracje z repo są już na projekcie. Ręczne kroki niżej zostają
 na wypadek awarii CI.
 
