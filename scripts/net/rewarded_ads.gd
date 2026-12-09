@@ -13,6 +13,8 @@ extends Node
 
 ## Koniec próby: `claim` jak AdNet.claim_from (pusty przy błędzie), `error` pusty przy nagrodzie.
 signal finished(offer_id: int, claim: Dictionary, error: String)
+## Formularz zgód z Ustawień zamknięty (#945): `error` pusty, gdy był pokazany, inaczej kod z AdNet.ERROR_TEXT.
+signal privacy_finished(error: String)
 
 enum Step { IDLE, CONSENT, LOADING, SYNCING, STARTING, SHOWING, POLLING }
 
@@ -46,6 +48,7 @@ func setup(supabase: SupabaseClient, ads_plugin: Object = null) -> void:
 		_connect_plugin("ad_failed_to_load", _on_ad_failed_to_load)
 		_connect_plugin("ad_failed_to_show", _on_ad_failed_to_show)
 		_connect_plugin("ad_closed", _on_ad_closed)
+		_connect_plugin("privacy_options_closed", _on_privacy_options_closed)
 	if client != null:
 		client.ad_started.connect(_on_ad_started)
 		client.ad_polled.connect(_on_ad_polled)
@@ -89,6 +92,10 @@ func show_privacy_options() -> bool:
 		return false
 	plugin.call("show_privacy_options")
 	return true
+
+
+func _on_privacy_options_closed(error: String) -> void:
+	privacy_finished.emit(error)
 
 
 ## Odpytywanie wyniku; `now_ms` z zegara monotonicznego (Time.get_ticks_msec).

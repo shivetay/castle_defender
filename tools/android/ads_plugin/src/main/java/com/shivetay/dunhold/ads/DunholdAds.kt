@@ -39,6 +39,9 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
         const val META_UNIT = "dunhold.ads.rewarded_unit"
         /** Testowa jednostka rewarded Google: reklamy działają, ale bez SSV na nasz serwer. */
         const val TEST_UNIT = "ca-app-pub-3940256099942544/5224354917"
+        /** Kody `privacy_options_closed` (AdNet.ERROR_TEXT w grze). */
+        const val PRIVACY_NOT_REQUIRED = "privacy_not_required"
+        const val PRIVACY_UNAVAILABLE = "privacy_unavailable"
     }
 
     private var unitId = ""
@@ -57,7 +60,7 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
         SignalInfo("ad_failed_to_show", Integer::class.javaObjectType),
         SignalInfo("reward_earned"),
         SignalInfo("ad_closed", Boolean::class.javaObjectType),
-        SignalInfo("privacy_options_closed"),
+        SignalInfo("privacy_options_closed", String::class.java),
     )
 
     private fun readMeta(ctx: Context) {
@@ -151,21 +154,43 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
             ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
     }
 
-    /** Formularz zmiany zgód; po zamknięciu sygnał `privacy_options_closed`. */
+    /**
+     * Formularz zmiany zgód (#945). UMP pokazuje go dopiero po `requestConsentInfoUpdate` w tej sesji aplikacji,
+     * a gra prosi o zgody tylko przy pierwszej reklamie, więc stan zgód odświeża się tu przed formularzem.
+     * Po zamknięciu sygnał `privacy_options_closed(kod)`: pusty, gdy formularz był pokazany, [PRIVACY_NOT_REQUIRED],
+     * gdy prawo w kraju gracza go nie wymaga, albo [PRIVACY_UNAVAILABLE] przy błędzie UMP.
+     */
     @UsedByGodot
     fun show_privacy_options() {
         val act = activity
-        if (act == null) {
-            emitSignal("privacy_options_closed")
+        if (act == null || !is_configured()) {
+            emitSignal("privacy_options_closed", PRIVACY_UNAVAILABLE)
             return
         }
         act.runOnUiThread {
-            UserMessagingPlatform.showPrivacyOptionsForm(act) { formError ->
-                if (formError != null) {
-                    Log.w(TAG, "privacy_form ${formError.errorCode}")
+            val info = consentInfo(act)
+            info.requestConsentInfoUpdate(act, ConsentRequestParameters.Builder().build(), {
+                if (info.privacyOptionsRequirementStatus !=
+                    ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+                ) {
+                    emitSignal("privacy_options_closed", PRIVACY_NOT_REQUIRED)
+                    return@requestConsentInfoUpdate
                 }
-                emitSignal("privacy_options_closed")
-            }
+                UserMessagingPlatform.showPrivacyOptionsForm(act) { formError ->
+                    if (formError != null) {
+                        Log.w(TAG, "privacy_form ${formError.errorCode}")
+                        emitSignal("privacy_options_closed", PRIVACY_UNAVAILABLE)
+                        return@showPrivacyOptionsForm
+                    }
+                    if (info.canRequestAds()) {
+                        startAds(act)
+                    }
+                    emitSignal("privacy_options_closed", "")
+                }
+            }, { requestError ->
+                Log.w(TAG, "privacy_update ${requestError.errorCode}")
+                emitSignal("privacy_options_closed", PRIVACY_UNAVAILABLE)
+            })
         }
     }
 

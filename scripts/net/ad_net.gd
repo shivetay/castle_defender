@@ -41,6 +41,8 @@ const ERROR_TEXT := {
 	"no_ad": "Brak reklamy, spróbuj później",
 	"not_watched": "Reklama przerwana, bez nagrody",
 	"timeout": "Serwer nie potwierdził nagrody",
+	"privacy_not_required": "Zgody nie są tu wymagane",
+	"privacy_unavailable": "Formularz zgód niedostępny",
 }
 
 enum Status { PENDING, GRANTED, REJECTED, UNKNOWN }
