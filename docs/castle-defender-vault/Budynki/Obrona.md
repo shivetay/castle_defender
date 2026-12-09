@@ -37,7 +37,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Reduta | VI | działo w zamkniętym szańcu | — |
 | Cytadela | VI | rdzeń twierdzy, odpowiednik donjonu | donjon |
 
-Wał, palisada (mur) oraz Suchy rów i Fosa zalewowa stawia się odcinkami 1, 2 albo 3 kratek jednym zleceniem: materiały i czas ×długość, dopłata 0/2/5 złota (`BuildConfig.SEGMENT_GOLD`), poziomo w prawo albo pionowo w dół od dotkniętej kratki. Odcinek ulepsza się i rozbiera w całości, ma jeden rodzaj (suchy rów nie łączy się w odcinek z wodną ani z wałem), a w bitwie każda kratka zostaje osobnym budynkiem 1×1 (#371, fosy #665).
+Wał, palisada (mur) oraz Suchy rów i Fosa zalewowa stawia się odcinkami 1, 2 albo 3 kratek jednym zleceniem: materiały i czas ×długość, dopłata 0/1/3 złota (`BuildConfig.SEGMENT_GOLD`), poziomo w prawo albo pionowo w dół od dotkniętej kratki. Odcinek ulepsza się i rozbiera w całości, ma jeden rodzaj (suchy rów nie łączy się w odcinek z wodną ani z wałem), a w bitwie każda kratka zostaje osobnym budynkiem 1×1 (#371, fosy #665).
 
 Wał grodowy i Suchy rów od poziomu 11 zmieniają tylko rysunek na kamienny (bez zmiany nazwy). Od poziomu 11 Wał, Mur kurtynowy, Baszta czworoboczna, Donżon i Fosa są z kamienia: topór nie ma przeciw nim premii, a ogień ich nie bierze. Brama z broną zostaje drewniana (wrota). Budynki epoki III wchodzą w 9 PR-ach #103, najpierw kamienny wygląd ([[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11|ADR 0026]]). Pałac kasztelana i Fałszywe stanowiska są nowe (#103); szczegóły: [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]].
 

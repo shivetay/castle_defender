@@ -98,12 +98,12 @@ create function pg_temp.segment11() returns jsonb language sql as $$
   select '[{"building_id": 10, "extra_ids": [11, 12], "kind": 1, "level": 11}]'::jsonb
 $$;
 select is((select s.gold from private.segment_orders(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment11())) s),
-  5::bigint, 'odcinek 3 kratek na 11: dopłata 5 zł jak przy postawieniu');
+  3::bigint, 'odcinek 3 kratek na 11: dopłata 3 zł jak przy postawieniu');
 select is((select f.spend from private.build_flow(pg_temp.castle('[0, 0, 0, 0]'),
-    pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment11())) f), '{7590, 0, 1890, 5}'::bigint[],
-  'wydatek odcinka: suma 1..11 ×3 i 5 zł');
+    pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment11())) f), '{7590, 0, 1890, 3}'::bigint[],
+  'wydatek odcinka: suma 1..11 ×3 i 3 zł');
 select is((select f.refund from private.build_flow(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment11()),
-    pg_temp.castle('[0, 0, 0, 0]')) f), '{7590, 0, 1890, 5}'::bigint[], 'anulowany odcinek: zwrot całości ze złotem');
+    pg_temp.castle('[0, 0, 0, 0]')) f), '{7590, 0, 1890, 3}'::bigint[], 'anulowany odcinek: zwrot całości ze złotem');
 select is(private.queue_head_ms(pg_temp.castle('[0, 0, 0, 0]', pg_temp.sites(), pg_temp.segment11())), 39720000::bigint,
   'odcinek w toku: suma czasów ×3');
 
