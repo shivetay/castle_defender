@@ -11,6 +11,20 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.14.0] - 2026-12-09
+
+### Zmienione
+
+- Środowisko testowe weryfikatora na VPS i kopia konfiguracji do bazy testowej (#933)
+- Debug APK na bazie testowej, wdrożenie Supabase na test i na prod po zatwierdzeniu (#934)
+- Nowa ikona gry: zamek nocą (#941)
+- Tańsze odcinki murów i fos: dopłata 1 zł za 2 kratki, 3 zł za 3 (#936) (#937)
+
+### Naprawione
+
+- Plac budowy przy palisadzie bez szpary, przyklejanie tylko o kratkę (#940) (#942)
+- Lico od południa na bramach, basztach okrągłych, Wieży grodowej i Strażnicy (#938) (#939)
+
 ## [0.13.0] - 2026-12-09
 
 ### Dodane
