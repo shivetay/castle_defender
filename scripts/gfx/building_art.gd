@@ -659,50 +659,89 @@ static func _gate_rect(vertical: bool, a: int, b: int, la: int, lb: int) -> Rect
 
 ## Brama drewniana (3×1) w linii palisady, z góry, w ciemnym drewnie budynków (#667). Poziomy: 1 dwa słupy
 ## i zamknięte skrzydła, 2 z pomostem nad przejazdem, 3 z daszkami na słupach, 4 z izbą bramną pod dachem
-## z desek, 5 ze sztandarami na słupach i okuciami na okapie.
+## z desek, 5 ze sztandarami na słupach i okuciami na skrzydłach.
+## Brama pozioma ma lico od południa jak inne budynki (ADR 0067): czoła słupów i skrzydła wrót z deskami w pionie
+## w rzędach FACE_B..FACE_B + 1. Brama pionowa ma lico na czole południowego słupa (gate_front_rows).
+const GATE_FACE_B := 5
+
+
 static func _draw_gate(img: Image, level: int, vertical: bool) -> void:
 	var length := 3 * CELL
 	var post := 3 if level >= 3 else 2
-	# skrzydła: deski w poprzek linii, szpara pośrodku
+	var face := not vertical
+	# góra skrzydeł: deski w poprzek linii, szpara pośrodku
+	var wing_b0 := 3
 	for a in range(post, length - post):
-		for b in range(3, 5):
-			var col: Color = Palette.TIMBER[2] if b == 3 else Palette.TIMBER[1]
+		for b in range(wing_b0, wing_b0 + 2):
+			var col: Color = Palette.TIMBER[2] if b == wing_b0 else Palette.TIMBER[1]
 			if a == length / 2 or a == length / 2 - 1:
 				col = Palette.BUILDING_OUTLINE if a == length / 2 else Palette.TIMBER[0]
 			_gate_px(img, vertical, a, b, col)
 	if level >= 2:
 		# pomost nad przejazdem: deski wzdłuż bramy
+		var deck_b0 := 1 if face else 2
 		for a in range(post, length - post):
-			for b in range(2, 6):
+			for b in range(deck_b0, deck_b0 + 4):
 				var col: Color = Palette.TIMBER[3] if b % 2 == 0 else Palette.TIMBER[2]
-				if b == 5:
+				if b == deck_b0 + 3:
 					col = Palette.TIMBER[0]
 				_gate_px(img, vertical, a, b, col)
 	# słupy z góry: kwadrat z jasnym rogiem
 	for a0: int in [0, length - post]:
+		var b0 := 3 - (post - 2)
 		for a in range(a0, a0 + post):
-			var b0 := 3 - (post - 2)
-			for b in range(b0, 5):
+			for b in range(b0, b0 + 2 + (post - 2)):
 				var col: Color = Palette.TIMBER[1]
 				if a == a0 or b == b0:
 					col = Palette.TIMBER[3]
 				_gate_px(img, vertical, a, b, col)
 		if level == 3:
-			var r := _gate_rect(vertical, a0, 2, post, 4)
+			var r := _gate_rect(vertical, a0, 1 if face else 2, post, 4)
 			PixelCanvas.roof_hip(img, r, _board_roof(), Palette.TIMBER[0])
+	if face:
+		_gate_face(img, level, length, post)
+	else:
+		# lico bramy pionowej: czoło południowego słupa
+		for a in range(length - 2, length):
+			for b in range(3 - (post - 2), 5):
+				_gate_px(img, vertical, a, b, Palette.TIMBER[1] if a == length - 2 else Palette.TIMBER[0])
 	if level >= 4:
-		var roof := _gate_rect(vertical, 1, 0, length - 2, CELL)
+		var roof := _gate_rect(vertical, 1, 0, length - 2, GATE_FACE_B + 1 if face else CELL)
 		PixelCanvas.roof_gable(img, roof, not vertical, _board_roof(), Palette.TIMBER[0], 7)
+		if face:
+			# izba bramna: pas fasady pod okapem z oknami po bokach przejazdu
+			HouseKit.facade(img, 2, GATE_FACE_B + 1, length - 4, [] as Array[int], [2, length - 7] as Array[int],
+					HouseKit.board_wall())
+			PixelCanvas.rect(img, Rect2i(length / 2 - 2, GATE_FACE_B + 1, 4, 2), Palette.BUILDING_OUTLINE)  # przejazd
 	if level == 5:
 		for a0: int in [0, length - 2]:
-			var r := _gate_rect(vertical, a0, 1, 2, 3)
+			var r := _gate_rect(vertical, a0, 0 if face else 1, 2, 3)
 			PixelCanvas.rect(img, r, Palette.ACCENT)
+		var okucia_b := GATE_FACE_B + 1 if face else CELL - 1
 		for a in range(3, length - 3, 3):
-			_gate_px(img, vertical, a, CELL - 1, Palette.BUILDING_OUTLINE)
+			if face and absi(a - length / 2) <= 2:
+				continue
+			_gate_px(img, vertical, a, okucia_b, Palette.BUILDING_OUTLINE)
+
+
+## Lico bramy poziomej od południa (rzędy GATE_FACE_B i GATE_FACE_B + 1): czoła słupów w cieniu (jasna krawędź od
+## zachodu) i skrzydła wrót z deskami w pionie, szpara pośrodku. Pod pomostem (poziom 2+) górny rząd to belka w cieniu.
+static func _gate_face(img: Image, level: int, length: int, post: int) -> void:
+	for b in range(GATE_FACE_B, GATE_FACE_B + 2):
+		for a in range(post, length - post):
+			var col: Color = Palette.TIMBER[2] if a % 2 == 0 else Palette.TIMBER[1]
+			if b == GATE_FACE_B and level >= 2:
+				col = Palette.TIMBER[0]
+			if a == length / 2:
+				col = Palette.BUILDING_OUTLINE
+			PixelCanvas.px(img, a, b, col)
+		for a0: int in [0, length - post]:
+			for a in range(a0, a0 + post):
+				PixelCanvas.px(img, a, b, Palette.TIMBER[2] if a == a0 else Palette.TIMBER[0])
 
 
 ## Wieża drewniana (2×2) z góry, w ciemnych deskach wojska (#667). Poziomy: 1 pomost z desek na czterech
-## nogach, 2 z balustradą, 3 z obudową z bali i wąską fasadą ze strzelnicą od południa, 4 pod dachem
+## nogach (od południa widać czoło pomostu, przednie nogi i zastrzał), 2 z balustradą, 3 z obudową z bali i wąską fasadą ze strzelnicą od południa, 4 pod dachem
 ## namiotowym z desek, 5 pod szerszym dachem z flagą. Wieża stoi w linii muru, więc nie ma obrysu z has_outline:
 ## obrys rysuje sama, a wpusty palisady (CastleView.draw_wall_stubs) dochodzą do niego.
 static func _draw_tower(img: Image, level: int) -> void:
@@ -716,6 +755,14 @@ static func _draw_tower(img: Image, level: int) -> void:
 			PixelCanvas.frame(img, Rect2i(3, 3, w - 6, w - 7), Palette.TIMBER[1])
 			for c: Vector2i in [Vector2i(3, 3), Vector2i(w - 4, 3), Vector2i(3, w - 5), Vector2i(w - 4, w - 5)]:
 				PixelCanvas.px(img, c.x, c.y, Palette.TIMBER[3])
+		# lico od południa: belka czoła pomostu, pod nią przednie nogi i zastrzał między nimi
+		var front := w - 4
+		PixelCanvas.rect(img, Rect2i(3, front, w - 6, 1), Palette.TIMBER[0])
+		for x0: int in [3, w - 5]:
+			PixelCanvas.rect(img, Rect2i(x0, front + 1, 2, 2), Palette.TIMBER[1])
+			PixelCanvas.px(img, x0, front + 1, Palette.TIMBER[2])
+		for x in range(5, w - 5):
+			PixelCanvas.px(img, x, front + 1 + (1 if x < w / 2 else 0), Palette.TIMBER[1])
 	else:
 		# obudowa z bali: pierścień 2 px z czołami bali na rogach, w środku pomost
 		var body := Rect2i(1, 1, w - 2, w - 5)
@@ -1314,7 +1361,8 @@ static func _draw_horse(img: Image, at: Vector2i, coat: Color) -> void:
 
 ## Wieża grodowa (2×2, donżon epoki I, #120) z góry: najwyższa budowla zamku i cel każdego ataku.
 ## Poziomy: 1 wieża pod dachem namiotowym na ziemnej podmurówce, 2 większa, 3 z gankiem (hurdycją)
-## z desek wokół dachu, 4 z wyższym dachem i belkami ganku, 5 z flagą i proporcem.
+## z desek wokół dachu, 4 z wyższym dachem i belkami ganku, 5 z flagą i proporcem. Od południa pod okapem
+## lico z bali z drzwiami i dwoma oknami, jak fasady domów (ADR 0067).
 static func _draw_keep(img: Image, level: int) -> void:
 	var w := img.get_width()
 	for y in range(1, w - 1):
@@ -1328,20 +1376,26 @@ static func _draw_keep(img: Image, level: int) -> void:
 	var roof: Array[int] = [8, 10, 10, 12, 12]
 	var rs := roof[level - 1]
 	var o := (w - rs) / 2
-	HouseKit.roof(img, Rect2i(o, o, rs, rs), HouseKit.Roof.HIP, Palette.TIMBER, HouseKit.Tex.BOARD, false, 23 + level)
+	HouseKit.roof(img, Rect2i(o, o - 1, rs, rs), HouseKit.Roof.HIP, Palette.TIMBER, HouseKit.Tex.BOARD, false, 23 + level)
+	# lico od południa: ściana z bali pod okapem z drzwiami i oknami (ADR 0067)
+	HouseKit.facade(img, o + 1, o - 1 + rs, rs - 2, [rs / 2 - 2] as Array[int], [0, rs - 3] as Array[int],
+			HouseKit.board_wall())
 	if level == 5:
 		PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 2), Palette.ACCENT)
 		PixelCanvas.rect(img, Rect2i(2, w / 2, 1, 3), Palette.ACCENT)
 
 
 ## Strażnica (2×2, #177) z góry: pomost z desek z balustradą, czatownia pod daszkiem namiotowym
-## z proporcem, kosz z ogniem sygnałowym w rogu i drabina od południa. Ma jeden poziom
+## z proporcem i licem z desek od południa, kosz z ogniem sygnałowym w rogu i drabina od południa. Ma jeden poziom
 ## (BuildingTypes.has_levels), więc rysunek od niego nie zależy.
 static func _draw_watchtower(img: Image) -> void:
 	var w := img.get_width()
 	PixelCanvas.deck(img, Rect2i(1, 1, w - 2, w - 3), true, Palette.TIMBER, 29)
 	PixelCanvas.frame(img, Rect2i(1, 1, w - 2, w - 3), Palette.TIMBER[1])
 	HouseKit.roof(img, Rect2i(4, 3, 8, 8), HouseKit.Roof.HIP, Palette.TIMBER, HouseKit.Tex.BOARD, false, 29)
+	# lico czatowni od południa: ściana z desek ze strzelnicą pod okapem
+	HouseKit.facade(img, 5, 11, 6, [] as Array[int], [] as Array[int], HouseKit.board_wall())
+	PixelCanvas.rect(img, Rect2i(7, 11, 2, 2), Palette.BUILDING_OUTLINE)
 	PixelCanvas.pennant(img, Vector2i(8, 5), Palette.ACCENT)
 	# kosz z ogniem sygnałowym
 	PixelCanvas.rect(img, Rect2i(11, 10, 2, 2), Palette.BUILDING_OUTLINE)

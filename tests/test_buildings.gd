@@ -380,12 +380,13 @@ func test_top_down_fits_cells() -> bool:
 		for x in w:
 			assert_eq(g3.get_pixel(x, y).a > 0.0, g3.get_pixel(w - 1 - x, y).a > 0.0,
 					"brama poziom 3 symetryczna w (%d, %d)" % [x, y])
-	# brama pionowa to ta sama sylwetka z zamienionymi osiami
+	# brama pozioma ma lico od południa na całej długości, pionowa lico na czole południowego słupa (ADR 0067)
 	var h := BuildingArt.make_image(gate, 4, BuildingTypes.State.INTACT)
 	var v := BuildingArt.make_image(gate, 4, BuildingTypes.State.INTACT, 0, true)
-	for y in h.get_height():
-		for x in h.get_width():
-			assert_eq(h.get_pixel(x, y).a > 0.0, v.get_pixel(y, x).a > 0.0, "brama pionowa w (%d, %d)" % [x, y])
+	for x in h.get_width():
+		assert_true(h.get_pixel(x, BuildingArt.GATE_FACE_B + 1).a > 0.0, "brama pozioma: lico w kolumnie %d" % x)
+	assert_eq(v.get_size(), Vector2i(h.get_height(), h.get_width()), "brama pionowa: obraz z zamienionymi osiami")
+	assert_true(v.get_pixel(3, v.get_height() - 1).a > 0.0, "brama pionowa: lico południowego słupa")
 	return true
 
 
