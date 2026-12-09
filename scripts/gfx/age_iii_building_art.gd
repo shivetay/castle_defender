@@ -168,37 +168,62 @@ static func _gate_block(img: Image, vertical: bool, a: int, b: int, la: int, lb:
 ## Brama z broną (3×1, Brama od poziomu 11): dwie kamienne wieżyczki bramne i przejazd z drewnianymi wrotami
 ## w grubości muru. Poziomy: 1 wieżyczki i wrota, 2 żelazna brona w przejeździe, 3 most zwodzony z desek
 ## przed bramą, 4 dachy epoki na wieżyczkach, 5 proporce epoki na wieżyczkach.
+## Brama pozioma ma lico od południa (ADR 0067): czoła wieżyczek z ciosów i wrota (od poziomu 2 brona) w rzędach
+## BuildingArt.GATE_FACE_B..+1, most zwodzony leży w ostatnim rzędzie. Pionowa ma lico na czole południowej wieżyczki.
 static func _draw_gate(img: Image, level: int, vertical: bool, age: int) -> void:
 	var stone := BuildingArt.age_stone(age)
 	var length := 3 * CELL
 	var tower := 6
+	var face := not vertical
+	var fb := BuildingArt.GATE_FACE_B
+	# przejazd z góry: nadproże (jasne), wrota, cień pod licem muru
+	var top_b0 := 1 if face else 2
 	for a in range(tower, length - tower):
-		BuildingArt._gate_px(img, vertical, a, 2, stone[3])
-		BuildingArt._gate_px(img, vertical, a, 5, stone[0])
-		for b in range(3, 5):
-			var col: Color = Palette.TIMBER[2] if b == 3 else Palette.TIMBER[1]
+		BuildingArt._gate_px(img, vertical, a, top_b0, stone[3])
+		BuildingArt._gate_px(img, vertical, a, top_b0 + 3, stone[0])
+		for b in range(top_b0 + 1, top_b0 + 3):
+			var col: Color = Palette.TIMBER[2] if b == top_b0 + 1 else Palette.TIMBER[1]
 			if a == length / 2 or a == length / 2 - 1:
 				col = Palette.BUILDING_OUTLINE if a == length / 2 else Palette.TIMBER[0]
 			BuildingArt._gate_px(img, vertical, a, b, col)
 	if level >= 2:
 		# brona: żelazna krata w poprzek przejazdu, tuż za licem muru
 		for a in range(tower, length - tower):
-			BuildingArt._gate_px(img, vertical, a, 2, Palette.BUILDING_OUTLINE if a % 2 == 0 else Palette.MASONRY[1])
+			BuildingArt._gate_px(img, vertical, a, top_b0, Palette.BUILDING_OUTLINE if a % 2 == 0 else Palette.MASONRY[1])
+	if face:
+		# lico przejazdu: wrota z desek w pionie albo opuszczona brona
+		for b in range(fb, fb + 2):
+			for a in range(tower, length - tower):
+				var col: Color = Palette.TIMBER[2] if a % 2 == 0 else Palette.TIMBER[1]
+				if a == length / 2:
+					col = Palette.BUILDING_OUTLINE
+				if level >= 2:
+					col = Palette.BUILDING_OUTLINE if a % 2 == 0 or b == fb + 1 else Palette.MASONRY[1]
+				PixelCanvas.px(img, a, b, col)
 	if level >= 3:
 		# most zwodzony: deski przed bramą i łańcuchy przy wieżyczkach
+		var bridge_b0 := fb + 2 if face else 6
 		for a in range(tower, length - tower):
-			for b in range(6, CELL):
+			for b in range(bridge_b0, CELL):
 				BuildingArt._gate_px(img, vertical, a, b, Palette.TIMBER[3] if a % 2 == 0 else Palette.TIMBER[2])
-		BuildingArt._gate_px(img, vertical, tower, 6, Palette.MASONRY[1])
-		BuildingArt._gate_px(img, vertical, length - tower - 1, 6, Palette.MASONRY[1])
+		BuildingArt._gate_px(img, vertical, tower, bridge_b0 if face else 6, Palette.MASONRY[1])
+		BuildingArt._gate_px(img, vertical, length - tower - 1, bridge_b0 if face else 6, Palette.MASONRY[1])
 	for a0: int in [0, length - tower]:
-		_gate_block(img, vertical, a0, 1, tower, CELL - 2, stone, 313 + a0)
+		if face:
+			_gate_block(img, vertical, a0, 0, tower, fb, stone, 313 + a0)
+			HouseKit.stone_front(img, a0, fb, tower, 2, stone, 314 + a0)
+			PixelCanvas.rect(img, Rect2i(a0 + tower / 2 - (0 if a0 == 0 else 1), fb, 1, 2), Palette.BUILDING_OUTLINE)  # strzelnica
+		else:
+			_gate_block(img, vertical, a0, 1, tower, CELL - 2, stone, 313 + a0)
 		if level >= 4:
-			var roof := BuildingArt._gate_rect(vertical, a0 + 1, 2, tower - 2, CELL - 4)
+			var roof := BuildingArt._gate_rect(vertical, a0 + 1, 0 if face else 2, tower - 2, fb if face else CELL - 4)
 			HouseKit.roof(img, roof, HouseKit.Roof.HIP, BuildingArt.age_roof(age), BuildingArt.age_roof_tex(age), false, 315 + a0)
 		if level >= 5:
 			var r := BuildingArt._gate_rect(vertical, a0 + 2, 0, 2, 1)
 			PixelCanvas.rect(img, r, BuildingArt.age_flag(age))
+	if not face:
+		# lico bramy pionowej: czoło południowej wieżyczki
+		HouseKit.stone_front(img, 1, length - 2, CELL - 2, 2, stone, 316)
 
 
 ## Baszta czworoboczna (2×2, Wieża od poziomu 11): kamienna wieża na planie kwadratu z licem ze strzelnicą od południa.
@@ -232,7 +257,8 @@ static func _draw_tower(img: Image, level: int, age: int) -> void:
 
 
 ## Baszta okrągła (#444, 2×2, od poziomu 11): niska, szeroka baszta z ciosów na planie koła, z pomostem w środku.
-## Obwód jasny od lewej góry, ciemny od prawego dołu. Poziomy: 1 okrągły trzon i kamienny pomost, 2 pomost z desek,
+## Obwód jasny od lewej góry, ciemny od prawego dołu. Rysuje się jak walec: korona spłaszczona w pionie, a pod nią
+## lico z ciosów od południa ze strzelnicą (_round_front). Poziomy: 1 okrągły trzon i kamienny pomost, 2 pomost z desek,
 ## 3 blanki na obwodzie, 4 stożkowy dach epoki, 5 szerszy dach i proporzec epoki. Obrys rysuje sama.
 static func _draw_round_tower(img: Image, level: int, age: int) -> void:
 	var stone := BuildingArt.age_stone(age)
@@ -245,9 +271,10 @@ static func _draw_round_tower(img: Image, level: int, age: int) -> void:
 	for y in w:
 		for x in w:
 			var dx := 2 * x + 1 - w
-			var dy := 2 * y + 1 - w
+			var dy := round_dy(y, w)
 			var d := dx * dx + dy * dy
 			if d > outer:
+				_round_front(img, x, y, w, outer, stone, level >= 4, 349)
 				continue
 			var col := HouseKit.ashlar(x, y, stone, 347)
 			if d > rim:
@@ -267,8 +294,45 @@ static func _draw_round_tower(img: Image, level: int, age: int) -> void:
 					col = roof_ramp[3]
 			PixelCanvas.px(img, x, y, col)
 	if level == 5:
-		PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 2), BuildingArt.age_flag(age))
+		PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 3), BuildingArt.age_flag(age))
 	BuildingArt._outline_and_light(img)
+
+
+## Rzędy lica walcowej baszty pod koroną (ADR 0067): korona to elipsa spłaszczona w pionie (rzędy 1..w-4), a pod jej
+## dolnym obwodem stoi lico z ciosów wysokie na ROUND_FRONT px.
+const ROUND_FRONT := 2
+
+
+## Odległość w pionie od środka korony walcowej baszty w podwojonych pikselach, rozciągnięta 7/6, żeby korona
+## o promieniu baszty mieściła się w rzędach 1..w-4, a pod nią zostało miejsce na lico.
+static func round_dy(y: int, w: int) -> int:
+	return (2 * y + 1 - (w - 2)) * 7 / 6
+
+
+## Piksel lica walcowej baszty w (x, y) poza koroną o promieniu `outer`: ciosy pod dolnym obwodem korony, jaśniejsze
+## od zachodu i ciemne od wschodu, w najwyższym rzędzie cień okapu (gdy baszta ma dach), w środku strzelnica.
+static func _round_front(img: Image, x: int, y: int, w: int, outer: int, stone: Array[Color], roofed: bool,
+		tex_seed: int) -> void:
+	var dx := 2 * x + 1 - w
+	if round_dy(y, w) <= 0:
+		return
+	for k in range(1, ROUND_FRONT + 1):
+		var dy := round_dy(y - k, w)
+		if dy > 0 and dx * dx + dy * dy <= outer:
+			# walec w cieniu: jaśniej od zachodu, ciemno od wschodu, spoiny co 4 px w dolnym rzędzie
+			var col: Color = stone[1]
+			if dx < -w / 2:
+				col = stone[2]
+			elif dx > w / 3:
+				col = stone[0]
+			elif k == ROUND_FRONT and (x + PixelCanvas.hash2(x / 4, y, tex_seed) % 2) % 4 == 0:
+				col = stone[0]
+			if k == 1 and roofed:
+				col = stone[0]
+			if absi(dx) <= 1:
+				col = Palette.BUILDING_OUTLINE  # strzelnica
+			PixelCanvas.px(img, x, y, col)
+			return
 
 
 ## Donżon (2×2, Wieża grodowa od poziomu 11): najwyższa wieża z ciosów, cel każdego ataku, z licem i drzwiami od

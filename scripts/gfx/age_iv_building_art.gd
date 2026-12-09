@@ -87,7 +87,8 @@ static func draw_lowered_wall(img: Image, level: int, mask: int, state: int) -> 
 ## Obwód jasny od lewej góry, ciemny od prawego dołu, w obwodzie cztery otwory strzelnicze na osiach. Poziomy w epoce:
 ## 1 trzon z otworami i kamienna platforma, 2 platforma z desek i działo w środku (miejsce na działo z O11),
 ## 3 ceglany pas na obwodzie od strony cienia, 4 łupkowy daszek na wewnętrznej części obwodu (środek z działem
-## zostaje otwarty), 5 proporzec epoki IV.
+## zostaje otwarty), 5 proporzec epoki IV. Jak Baszta okrągła rysuje się jak walec: korona spłaszczona w pionie
+## i lico z ciosów od południa (AgeIiiBuildingArt._round_front).
 static func _draw_artillery_tower(img: Image, level: int) -> void:
 	var stone := BuildingArt.age_stone(3)
 	var slate := BuildingArt.age_roof(3)
@@ -98,9 +99,10 @@ static func _draw_artillery_tower(img: Image, level: int) -> void:
 	for y in w:
 		for x in w:
 			var dx := 2 * x + 1 - w
-			var dy := 2 * y + 1 - w
+			var dy := AgeIiiBuildingArt.round_dy(y, w)
 			var d := dx * dx + dy * dy
 			if d > outer:
+				AgeIiiBuildingArt._round_front(img, x, y, w, outer, stone, level >= 4, 616)
 				continue
 			var col := HouseKit.ashlar(x, y, stone, 614)
 			if d > rim:
@@ -122,9 +124,9 @@ static func _draw_artillery_tower(img: Image, level: int) -> void:
 	var c := w / 2
 	if level >= 2:
 		# działo na łożu, lufą ku południowemu otworowi
-		HouseKit.stamp(img, Vector2i(c - 2, c - 2), [".Ob.", "bklb", "bklb", ".lm.", ".mn."] as Array[String])
+		HouseKit.stamp(img, Vector2i(c - 2, c - 3), [".Ob.", "bklb", "bklb", ".lm.", ".mn."] as Array[String])
 	if level >= 5:
-		PixelCanvas.pennant(img, Vector2i(c - 3, c - 3), BuildingArt.age_flag(3))
+		PixelCanvas.pennant(img, Vector2i(c - 3, c - 4), BuildingArt.age_flag(3))
 
 
 ## Hakownica z góry (6×2): długa lufa z ciemnej stali z hakiem u wylotu na drewnianym łożu.
