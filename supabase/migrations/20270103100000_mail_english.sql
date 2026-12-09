@@ -267,7 +267,7 @@ begin
     perform private.season_send_reward(p_season, p_player, 'league', l, 'Awans: liga ' || v_name,
       format('Pierwszy awans do ligi %s w %s. sezonie. Nagroda: %s zł.',
         (array['Kamiennej', 'Żelaznej', 'Stalowej', 'Złotej', 'Cesarskiej'])[l], p_season, v_gold),
-      'Promoted: ' || private.league_name_en(l) || ' league',
+      'Promoted to ' || private.league_name_en(l),
       format('First promotion to the %s league in season %s. Reward: %s gold.',
         private.league_name_en(l), p_season, v_gold),
       array[0, 0, 0, coalesce(v_gold, 0)], 30);

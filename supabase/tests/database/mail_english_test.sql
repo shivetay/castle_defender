@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(15);
+select plan(16);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000949a1'),  -- gracz A
@@ -49,6 +49,9 @@ select throws_ok($$insert into public.mail_messages (recipient_id, batch_id, tit
 select is(private.ruler_title_en('wodz') || '|' || private.unique_general_title_en(15) || '|' || private.draft_title_en('general')
   || '|' || private.league_name_en(0) || '|' || private.league_name_en(5),
   'Warlord|Shield master Piran|General draft|Wooden|Imperial', 'nazwy po angielsku');
+
+select ok((select bool_and(char_length('Promoted to ' || private.league_name_en(l)) <= 24) from generate_series(0, 5) l),
+  'tytuł awansu EN mieści się w 24 znakach dla każdej ligi');
 
 -- ---- gracz czyta swoje, nie cudze ----
 select pg_temp.as_player('00000000-0000-0000-0000-0000000949a1');
