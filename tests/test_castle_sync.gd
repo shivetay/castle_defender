@@ -631,6 +631,19 @@ func test_season_reset_from_players_row() -> bool:
 	return true
 
 
+## Reset, o którym telefon nie wie (#987): tylko przy zamku z telefonu na serwerze, bez „od nowa” offline
+## i z ustawionym `castle_reset_at`.
+func test_reset_unseen() -> bool:
+	var reset_row := {"castle_season": null, "season_seed": null, "castle_reset_at": "2026-12-10T14:01:11Z"}
+	assert_true(CastleSync.reset_unseen(reset_row, 7, false), "zamek był na serwerze, reset jest")
+	assert_true(CastleSync.reset_unseen(reset_row, 0, false), "rewizja 0 to też zamek na serwerze")
+	assert_true(not CastleSync.reset_unseen(reset_row, -1, false), "telefon nie miał zamku na serwerze")
+	assert_true(not CastleSync.reset_unseen(reset_row, 7, true), "„od nowa” offline nadpisuje serwer")
+	assert_true(not CastleSync.reset_unseen({"castle_reset_at": null}, 7, false), "reset nigdy nie był")
+	assert_true(not CastleSync.reset_unseen({}, 7, false), "brak wiersza gracza")
+	return true
+
+
 func test_sync_state_keeps_season() -> bool:
 	SaveGame.delete(SYNC_PATH)
 	var s := CastleSync.SyncState.load_from(SYNC_PATH)
