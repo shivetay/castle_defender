@@ -101,7 +101,7 @@ func test_transition_needs_manor_10_and_g6() -> bool:
 func test_buildings_follow_manor_into_age_three() -> bool:
 	assert_eq(BuildConfig.max_level(K.TOWER, 10), 10, "przy Dworze II.5 wieża najwyżej II.5")
 	assert_eq(BuildConfig.max_level(K.TOWER, 11), 11, "przy Dworze III.1 wieża do III.1")
-	assert_eq(BuildConfig.max_level(K.MANOR, 1), Ages.MAX_TOTAL_LEVEL, "Dwór do ostatniego poziomu gry")
+	assert_eq(BuildConfig.max_level(K.MANOR, 1), Ages.MAX_OPEN_LEVEL, "Dwór do ostatniej otwartej epoki")
 	return true
 
 

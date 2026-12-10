@@ -418,6 +418,10 @@ func upgrade_hint(grid: BuildGrid, building_id: int, research: Research = null) 
 		return Lang.t(KEEP_HINT)
 	if not BuildingTypes.has_levels(kind):
 		return Lang.t(NO_LEVELS_HINT)
+	# epoka V jeszcze zamknięta (Ages.OPEN_COUNT): ani Dwór, ani budynki przy Dworze epoki IV do niej nie wchodzą
+	if next <= Ages.MAX_TOTAL_LEVEL and Ages.of_level(next) >= Ages.OPEN_COUNT \
+			and next > BuildConfig.max_level(kind, grid.manor_level()):
+		return Ages.locked_text()
 	if next > BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
 		return Lang.t(MESSAGES[Result.MAX_LEVEL])
 	# Dwór stoi na ostatnim poziomie epoki (ADR 0123), więc ponad nim jest już tylko następna epoka

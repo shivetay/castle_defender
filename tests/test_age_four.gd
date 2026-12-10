@@ -91,8 +91,7 @@ func test_transition_needs_manor_15_and_a12() -> bool:
 	var no_a12 := _research(["O1", "G1", "A7", "G6"] as Array[String])
 	assert_eq(Ages.transition_missing(15, no_a12), PackedStringArray(["A12 Proch strzelniczy"]), "Dwór III.5 bez A12")
 	assert_true(Ages.can_advance(15, _research(ALL_KEYS)), "Dwór III.5 i A12: można przejść")
-	assert_eq(Ages.transition_missing(20, _research(ALL_KEYS)), PackedStringArray(["O14 Szkoła włoska"]),
-			"IV → V wymaga O14 (#956)")
+	assert_eq(BuildConfig.level_techs(K.MANOR, 25), ["O14"] as Array[String], "IV → V wymaga O14 (#956)")
 	var grid := _manor_grid(15)
 	var q := BuildQueue.new()
 	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, no_a12), BuildQueue.Result.NEEDS_TECH,

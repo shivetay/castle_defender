@@ -101,21 +101,9 @@ func test_o14_is_transition_tech() -> bool:
 
 
 func test_transition_needs_manor_20_and_o14() -> bool:
-	var no_o14 := _research(["O1", "G1", "A7", "G6", "A12"] as Array[String])
-	assert_eq(Ages.transition_missing(20, no_o14), PackedStringArray(["O14 Szkoła włoska"]), "Dwór IV.5 bez O14")
-	assert_true(Ages.can_advance(20, _research(ALL_KEYS)), "Dwór IV.5 i O14: można przejść")
-	assert_eq(Ages.transition_missing(25, _research(ALL_KEYS)), PackedStringArray(["Ostatnia epoka"]), "V to ostatnia epoka")
 	assert_eq(BuildConfig.level_techs(K.MANOR, 25), ["O14"] as Array[String], "przebudowa Dworu na V wymaga O14")
-	var grid := _manor_grid(20)
-	var q := BuildQueue.new()
-	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, no_o14), BuildQueue.Result.NEEDS_TECH,
-			"bez O14 przebudowa niedostępna")
-	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, _research(ALL_KEYS)), BuildQueue.Result.OK,
-			"z O14 przebudowa na epokę V")
-	assert_eq(q.orders[0].level, 25, "zlecenie od razu na koniec epoki V (ADR 0123)")
-	q.update(T0 + 100 * HOUR, grid, _rich_economy(), _research(ALL_KEYS))
-	assert_eq(grid.manor_level(), 25, "Dwór epoki V")
-	assert_eq(grid.age(), 4, "zamek w epoce V")
+	assert_eq(Ages.transition_missing(25, _research(ALL_KEYS)), PackedStringArray(["Ostatnia epoka"]), "V to ostatnia epoka")
+	var grid := _manor_grid(25)
 	var copy := _grid()
 	copy.load_data(grid.save_data())
 	assert_eq(copy.manor_level(), 25, "Dwór epoki V po odczycie")
@@ -123,11 +111,30 @@ func test_transition_needs_manor_20_and_o14() -> bool:
 	return true
 
 
+## Epoka V jeszcze zamknięta (Ages.OPEN_COUNT, decyzja właścicielki): Dwór IV.5 z O14 nie przebudowuje się na V,
+## a przycisk na karcie jest wyłączony.
+func test_age_five_locked_for_manor() -> bool:
+	assert_eq(Ages.OPEN_COUNT, 4, "otwarte epoki I–IV")
+	assert_eq(Ages.transition_missing(20, _research(ALL_KEYS)), PackedStringArray(["Epoka V wkrótce"]),
+			"Dwór IV.5 z O14: epoka V wkrótce")
+	assert_true(not Ages.can_advance(20, _research(ALL_KEYS)), "przejścia IV → V nie ma")
+	var grid := _manor_grid(20)
+	var q := BuildQueue.new()
+	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, _research(ALL_KEYS)), BuildQueue.Result.MAX_LEVEL,
+			"z O14 przebudowa na epokę V zablokowana")
+	assert_true(q.orders.is_empty(), "bez zlecenia")
+	assert_eq(q.upgrade_hint(grid, grid.manor_id(), _research(ALL_KEYS)), "Epoka V wkrótce", "podpowiedź Dworu")
+	var main: GDScript = load("res://scripts/main.gd")
+	assert_eq(main.upgrade_info(K.MANOR, 20, 20, false), "Epoka V wkrótce", "karta Dworu IV.5")
+	assert_true(not main.upgrade_needs_ok(K.MANOR, 20, 20, false, _research(ALL_KEYS)), "przycisk Przebuduj wyłączony")
+	return true
+
+
 ## Budynek nie przerasta Dworu: do epoki V wchodzi dopiero po przebudowie Dworu, a donżon skacze na 21.
 func test_buildings_follow_manor_into_age_five() -> bool:
 	assert_eq(BuildConfig.max_level(K.TOWER, 20), 20, "przy Dworze IV.5 wieża najwyżej IV.5")
 	assert_eq(BuildConfig.max_level(K.TOWER, 25), 25, "przy Dworze V wieża do V.5")
-	assert_eq(BuildConfig.max_level(K.MANOR, 1), 25, "Dwór do V.5")
+	assert_eq(BuildConfig.max_level(K.MANOR, 1), 20, "Dwór do IV.5, epoka V zamknięta")
 	assert_eq(BuildConfig.next_level(K.MANOR, 20), 25, "Dwór IV.5 → V (ADR 0123)")
 	assert_eq(BuildConfig.next_level(K.MANOR, 25), 25, "Dwór V dalej nie rośnie")
 	assert_eq(BuildConfig.age_start_level(K.TOWER, 4), 21, "nowy budynek od epoki V na poziomie 21")
