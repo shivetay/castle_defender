@@ -1,14 +1,14 @@
 extends TestCase
-## Szkielet epoki V (#956, ADR 0125): poziomy 21–25 narastająco (V.1–V.5), przejście IV → V przy Dworze IV.5
+## Szkielet epoki V (#956, ADR 0126): poziomy 21–25 narastająco (V.1–V.5), przejście IV → V przy Dworze IV.5
 ## i technologii O14 Szkoła włoska, krzywa kosztu i czasu do poziomu 25, premie 21–25, paleta AGE_V i Dwór
-## z własnym rysunkiem na każdym poziomie epoki V. Liczby TYMCZASOWE (ADR 0125).
+## z własnym rysunkiem na każdym poziomie epoki V. Liczby TYMCZASOWE (ADR 0126).
 
 const HOUR := 3600 * 1000
 const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
 ## Technologie przejść I → II, II → III, III → IV i IV → V.
 const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12", "O14"]
-const MIGRATION := "res://supabase/migrations/20270106100000_age_five_balance.sql"
+const MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 
 
 func _grid() -> BuildGrid:
@@ -59,7 +59,7 @@ func test_levels_21_to_25_are_age_five() -> bool:
 	return true
 
 
-## Rok na pasku to pierwszy rok epoki (ADR 0123): V.1 = 1580 (lata V.2–V.5 w ADR 0125).
+## Rok na pasku to pierwszy rok epoki (ADR 0123): V.1 = 1580 (lata V.2–V.5 w ADR 0126).
 func test_year_bar_for_age_five() -> bool:
 	assert_eq(Ages.year(4), 1580, "rok epoki V")
 	for age in range(1, Ages.COUNT):
@@ -89,8 +89,9 @@ func test_o14_is_transition_tech() -> bool:
 	assert_eq(Ages.transition_techs(3), ["O14"] as Array[String], "IV → V: tylko O14")
 	assert_true(Ages.transition_techs(4).is_empty(), "z V dalej nie ma przejścia")
 	assert_eq(TechTree.cost_factor("O14"), 1, "koszt i czas zwykłej technologii IV")
-	assert_eq(ResearchConfig.cost(TechTree.age("O14"), 0), ResearchConfig.BASE_COST[3] as Array[int], "koszt epoki IV")
-	assert_eq(ResearchConfig.time_ms(TechTree.age("O14")), 4 * HOUR, "czas epoki IV: 4 h")
+	# koszt i czas z miejsca w drzewku (ADR 0125): ★ z d = 3 w gałęzi Obrona
+	assert_eq(ResearchConfig.tech_cost("O14"), [16200, 27000, 8100, 2700] as Array[int], "koszt z drzewka, głównie kamień")
+	assert_eq(ResearchConfig.tech_time_ms("O14"), 66960 * 1000, "czas z drzewka: 18,6 h")
 	var r := _research(["A12", "O11", "O13"] as Array[String])
 	assert_eq(r.check("O14", 3), Research.Result.OK, "O14 do zbadania w epoce IV")
 	assert_eq(r.check("O14", 2), Research.Result.WRONG_AGE, "w epoce III zablokowana")
@@ -138,7 +139,7 @@ func test_buildings_follow_manor_into_age_five() -> bool:
 	return true
 
 
-## Krzywa 21–25 (ADR 0125), TYMCZASOWA: koszt ok. +20% na poziom, czas w tym samym tempie co 16–20.
+## Krzywa 21–25 (ADR 0126), TYMCZASOWA: koszt ok. +20% na poziom, czas w tym samym tempie co 16–20.
 func test_age_five_curve() -> bool:
 	assert_eq(BuildConfig.COST_PERCENT.slice(20), [23800, 28600, 34300, 41200, 49400], "koszt 21–25")
 	assert_eq(BuildConfig.TIME_MULT.slice(20), [4200, 5050, 6050, 7250, 8700], "czas 21–25")
@@ -197,7 +198,7 @@ func test_age_five_costs_fit_storage() -> bool:
 	return true
 
 
-## Premie poziomów 21–25 rosną w tempie 16–20 (ADR 0125): każda tabela ma 25 wartości i nic nie spada.
+## Premie poziomów 21–25 rosną w tempie 16–20 (ADR 0126): każda tabela ma 25 wartości i nic nie spada.
 func test_age_five_bonus_tables() -> bool:
 	var prod: Dictionary = EconomyConfig.BUILDING_PRODUCTION
 	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(20), [1400, 1520, 1640, 1770, 1900], "Chata rębacza 21–25")
@@ -252,7 +253,8 @@ func test_server_transition_matches_game() -> bool:
 	assert_true(sql.contains("+ %d * least(greatest(b.level - 20, 0), 5)" % RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[4]),
 			"limit armii epoki V w funkcji")
 	assert_true(sql.contains("BASE_TIME_S = %s" % str(ResearchConfig.BASE_TIME_S)), "czasy badań w komentarzu")
-	assert_true(sql.contains("array[60000, 1800000, 7200000, 14400000, 18000000]"), "czasy badań w funkcjach")
+	assert_true(sql.contains("create or replace function private.research_tech()") and sql.contains("\"O14\": ["),
+			"O14 w tabeli kosztu i czasu badań (ADR 0125)")
 	assert_true(sql.contains("when p_age >= 4 then array%s" % str(ResearchConfig.BASE_COST[4])), "koszt badań epoki V")
 	assert_true(sql.contains("DOCTRINE_MAX_LEVEL = %s" % str(TechTree.DOCTRINE_MAX_LEVEL))
 			and sql.contains("(array%s)[least(greatest(coalesce(p_age, 0), 0), 4) + 1]" % str(TechTree.DOCTRINE_MAX_LEVEL)),
@@ -351,7 +353,7 @@ func test_manor_age_five_art() -> bool:
 	return true
 
 
-## Inne budynki na poziomach 21–25 wyglądają jak na IV.5 i mają w cache tę samą teksturę (ADR 0125).
+## Inne budynki na poziomach 21–25 wyglądają jak na IV.5 i mają w cache tę samą teksturę (ADR 0126).
 func test_other_buildings_look_like_iv_5() -> bool:
 	for kind in BuildingTypes.count():
 		if kind == K.MANOR or kind == K.TROPHY:
@@ -377,7 +379,7 @@ func test_texture_keys_are_unique_up_to_level_25() -> bool:
 	return true
 
 
-## Gracz w epoce V nie wysypuje Wyprawy: boty epoki V przyjdą z #966, więc widzi boty do epoki IV (ADR 0125).
+## Gracz w epoce V nie wysypuje Wyprawy: boty epoki V przyjdą z #966, więc widzi boty do epoki IV (ADR 0126).
 func test_bots_and_waves_for_age_five_player() -> bool:
 	assert_eq(BotRoster.AGES, 4, "boty do epoki IV")
 	assert_eq(BotRoster.last_visible(BotRoster.COUNT, 4), BotRoster.COUNT - 1, "gracz V widzi wszystkie boty")

@@ -1,13 +1,18 @@
 class_name ResearchConfig
 extends RefCounted
 ## Koszty i czasy badań w jednym miejscu. Koszt to tablica ilości surowców w kolejności
-## EconomyConfig.Res (drewno, kamień, żywność, złoto). Zmiana balansu badań to zmiana tylko tego pliku.
+## EconomyConfig.Res (drewno, kamień, żywność, złoto). Zmiana balansu badań to zmiana tylko tego pliku
+## i tabeli serwera (`private.research_tech`, test_research_tree_cost pilnuje zgodności).
 ##
-## Koszt i czas technologii są stałe w epoce (BASE_COST, BASE_TIME_S). Drożeją tylko doktryny
-## (TechTree.DOCTRINES, technologie z samą procentową premią): ×1,6 kosztu za każdą wcześniej
-## rozpoczętą doktrynę tej samej epoki (decyzja właścicielki). Bazowe liczby są tymczasowe (balans).
+## Koszt i czas technologii zależą od epoki, miejsca w drzewku i gałęzi (#954, ADR 0125):
+## d = najdłuższy łańcuch wymagań w tej samej epoce (wymaganie z wcześniejszej epoki liczy się jako 1), najwyżej 3;
+## n = liczba wszystkich technologii po drodze (przechodnio), najwyżej 10. Suma kosztu = suma epoki ×
+## (100 + 30·d + 10·n) / 100, czas = czas epoki × (100 + 40·d + 15·n) / 100, kluczowa ★ ×1,5, TechTree.COST_FACTOR
+## (S14) ×3. Skład surowców według gałęzi. Doktryny (TechTree.DOCTRINES) mają wspólny koszt epoki (BASE_COST)
+## i ×1,6 za każdą wcześniej rozpoczętą doktrynę tej samej epoki, bo serwer nie wie, która doktryna opłaciła
+## który krok. Liczby są TYMCZASOWE (balans).
 
-## Koszt pierwszej technologii w epoce (indeks = epoka, 0 = I). TYMCZASOWE.
+## Koszt doktryny epoki (indeks = epoka, 0 = I); jej suma to też suma epoki we wzorze drzewka. TYMCZASOWE.
 const BASE_COST: Array = [
 	[100, 50, 50, 0],
 	[400, 300, 200, 0],
@@ -15,10 +20,30 @@ const BASE_COST: Array = [
 	[6400, 4800, 3200, 0],
 	[25600, 19200, 12800, 0],
 ]
-## Czas technologii epoki w sekundach (epoka III: 2 h, #442; IV: 4 h, ADR 0060; V: 5 h, ADR 0125). TYMCZASOWE.
+## Czas technologii bez wymagań w sekundach (epoka III: 2 h, #442; IV: 4 h, ADR 0060; V: 5 h, ADR 0126). TYMCZASOWE.
 const BASE_TIME_S: Array[int] = [60, 30 * 60, 2 * 60 * 60, 4 * 60 * 60, 5 * 60 * 60]
 ## Wzrost kosztu doktryny na każdą wcześniej rozpoczętą doktrynę tej samej epoki, w procentach (×1,6).
 const COST_STEP_PERCENT := 160
+## Punkty procentowe kosztu i czasu za każdy krok głębokości d i za każde wymaganie po drodze n (ADR 0125).
+const DEPTH_COST_PERCENT := 30
+const REQS_COST_PERCENT := 10
+const DEPTH_TIME_PERCENT := 40
+const REQS_TIME_PERCENT := 15
+const MAX_DEPTH := 3
+const MAX_REQS := 10
+## Mnożnik technologii kluczowej ★ w procentach.
+const KEY_PERCENT := 150
+## Udział surowców w koszcie według gałęzi (indeks = TechTree.Branch), w procentach. W epoce I złoto
+## przechodzi na żywność, bo złota na start prawie nie ma.
+const BRANCH_SHARE: Array = [
+	[45, 15, 30, 10],
+	[30, 50, 15, 5],
+	[50, 25, 25, 0],
+	[20, 15, 50, 15],
+	[25, 15, 30, 30],
+]
+## Koszt zaokrąglony w dół do wielokrotności.
+const COST_ROUND := 5
 ## Jedno badanie naraz (drugie miejsce da U10 Kwatermistrzostwo w epoce V).
 const RESEARCHERS := 1
 ## Kolejka badań (#527, ADR 0102), osobna od kolejki budowy: za trwającym badaniem czeka FREE_WAITING miejsc,
@@ -51,9 +76,8 @@ const BRANCH_BUILDINGS: Array = [
 ]
 
 
-## Koszt technologii epoki `tech_age`. Dla doktryny `step` to liczba doktryn tej epoki rozpoczętych
-## wcześniej; zwykła technologia ma zawsze `step` = 0 (Research.cost_of).
-static func cost(tech_age: int, step: int) -> Array[int]:
+## Koszt doktryny epoki `tech_age`: `step` to liczba poziomów doktryn tej epoki opłaconych wcześniej.
+static func doctrine_cost(tech_age: int, step: int) -> Array[int]:
 	var out: Array[int] = []
 	out.assign(BASE_COST[clampi(tech_age, 0, BASE_COST.size() - 1)])
 	for i in maxi(0, step):
@@ -63,9 +87,72 @@ static func cost(tech_age: int, step: int) -> Array[int]:
 	return out
 
 
-## Czas technologii epoki `tech_age` w milisekundach, stały w epoce.
-static func time_ms(tech_age: int) -> int:
-	return BASE_TIME_S[clampi(tech_age, 0, BASE_TIME_S.size() - 1)] * 1000
+## Koszt technologii `code` z drzewka (bez kroku doktryn): suma epoki razy mnożnik miejsca w drzewku,
+## w składzie gałęzi. Dla doktryny to doctrine_cost epoki z krokiem 0.
+static func tech_cost(code: String) -> Array[int]:
+	var a := clampi(TechTree.age(code), 0, BASE_COST.size() - 1)
+	if TechTree.is_doctrine(code):
+		return doctrine_cost(a, 0)
+	var total := 0
+	for x: int in BASE_COST[a]:
+		total += x
+	@warning_ignore("integer_division")
+	total = total * _percent(code, DEPTH_COST_PERCENT, REQS_COST_PERCENT) / 100
+	var share: Array[int] = []
+	share.assign(BRANCH_SHARE[clampi(TechTree.branch(code), 0, BRANCH_SHARE.size() - 1)])
+	if a == 0:
+		share[EconomyConfig.Res.FOOD] += share[EconomyConfig.Res.GOLD]
+		share[EconomyConfig.Res.GOLD] = 0
+	var out: Array[int] = []
+	for res in share.size():
+		@warning_ignore("integer_division")
+		out.append(total * share[res] / 100 / COST_ROUND * COST_ROUND)
+	return out
+
+
+## Czas technologii `code` w milisekundach: czas epoki razy mnożnik miejsca w drzewku.
+static func tech_time_ms(code: String) -> int:
+	var s: int = BASE_TIME_S[clampi(TechTree.age(code), 0, BASE_TIME_S.size() - 1)]
+	@warning_ignore("integer_division")
+	return s * _percent(code, DEPTH_TIME_PERCENT, REQS_TIME_PERCENT) / 100 * 1000
+
+
+## Mnożnik w procentach: 100 + per_depth·d + per_req·n, potem ★ i TechTree.COST_FACTOR.
+static func _percent(code: String, per_depth: int, per_req: int) -> int:
+	var p := 100 + per_depth * mini(depth(code), MAX_DEPTH) + per_req * mini(reqs_count(code), MAX_REQS)
+	if TechTree.is_key(code):
+		@warning_ignore("integer_division")
+		p = p * KEY_PERCENT / 100
+	return p * TechTree.cost_factor(code)
+
+
+static var _depth: Dictionary = {}
+
+
+## Najdłuższy łańcuch wymagań technologii `code` w jej epoce; wymaganie z wcześniejszej epoki liczy się jako 1.
+static func depth(code: String) -> int:
+	if _depth.has(code):
+		return int(_depth[code])
+	var d := 0
+	for req in TechTree.requires(code):
+		if not TechTree.has(req):
+			continue
+		d = maxi(d, depth(req) + 1 if TechTree.age(req) == TechTree.age(code) else 1)
+	_depth[code] = d
+	return d
+
+
+## Liczba wszystkich technologii, które trzeba zbadać przed `code` (przechodnio, także z wcześniejszych epok).
+static func reqs_count(code: String) -> int:
+	var seen: Dictionary = {}
+	var todo: Array[String] = TechTree.requires(code)
+	while not todo.is_empty():
+		var c: String = todo.pop_back()
+		if seen.has(c) or not TechTree.has(c):
+			continue
+		seen[c] = true
+		todo.append_array(TechTree.requires(c))
+	return seen.size()
 
 
 ## Budynek, w którym bada się technologię `code`: ostatni budynek jej gałęzi dostępny w jej epoce,

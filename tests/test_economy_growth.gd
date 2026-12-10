@@ -5,7 +5,7 @@ extends TestCase
 ## (koszt budowy, produkcja, tempo wytwórców) ma od #262 migracja `*_age_two_balance.sql`.
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
-const BALANCE_MIGRATION := "res://supabase/migrations/20270106100000_age_five_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 ## Najnowsze koszty i utrzymanie jednostek (#862: skala armii, ADR 0121).
 const UNITS_MIGRATION := "res://supabase/migrations/20261229100000_army_scale.sql"
 ## Najnowsza wersja `private.consumption_max` (#534: drewno puklerza żelaznego).
@@ -15,9 +15,9 @@ const BUILD_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia).
 const BONUS_MIGRATION := "res://supabase/migrations/20261209100000_mines_spy_network.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
-const RESEARCH_MIGRATION := "res://supabase/migrations/20270106100000_age_five_balance.sql"
+const RESEARCH_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 ## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę).
-const MANOR_MIGRATION := "res://supabase/migrations/20270106100000_age_five_balance.sql"
+const MANOR_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 const R := EconomyConfig.Res
 
 

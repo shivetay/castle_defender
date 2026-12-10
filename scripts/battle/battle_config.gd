@@ -351,7 +351,7 @@ const MOAT_SPEED_PERCENT := 50
 ## poziomie tak samo. Taran atakującego jej nie przejedzie. TYMCZASOWE.
 const WATER_MOAT_SPEED_PERCENT := 25
 ## O3 Fosa z kolcami: co sekundę tyle HP traci atakujący na kratce fosy, według poziomu fosy 1–25
-## (6–10 to epoka II: #387, ADR 0013; 11–15 epoka III: ADR 0022; 16–20 epoka IV: ADR 0060; 21–25 epoka V: ADR 0125).
+## (6–10 to epoka II: #387, ADR 0013; 11–15 epoka III: ADR 0022; 16–20 epoka IV: ADR 0060; 21–25 epoka V: ADR 0126).
 const MOAT_SPIKE_DAMAGE: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
 		17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
 ## Częstokół (#390, O4, ADR 0092): konnica atakującego na jego kratce idzie z tylu procentami szybkości (−50%)
@@ -360,7 +360,7 @@ const STAKES_SPEED_PERCENT := 50
 const STAKES_DAMAGE: Array[int] = [6, 8, 10, 12, 14]
 ## Kopiec: wieża drewniana albo donżon, które stykają się z nim bokiem, strzelają o tyle kratek dalej
 ## (Kopiec poziomu 1–2: +1, 3–8: +2, 9–13, czyli II.4–III.3: +3, 14–18: +4, 19–23: +5, 24–25: +6; #387, ADR 0013,
-## ADR 0022, ADR 0060, ADR 0125). Strzelcy na samym Kopcu mają +1 (WALL_RANGE_BONUS).
+## ADR 0022, ADR 0060, ADR 0126). Strzelcy na samym Kopcu mają +1 (WALL_RANGE_BONUS).
 const MOUND_RANGE_BONUS: Array[int] = [1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4,
 		4, 4, 4, 5, 5, 5, 5, 5, 6, 6]
 ## Gaszenie pożarów: Studnia obsługuje pożary najwyżej tyle kratek od siebie, a każdy gaszący przy

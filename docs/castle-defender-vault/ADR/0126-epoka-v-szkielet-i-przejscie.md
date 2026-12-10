@@ -1,4 +1,4 @@
-# ADR 0125: Epoka V: szkielet, przejście IV → V i krzywa poziomów 21–25
+# ADR 0126: Epoka V: szkielet, przejście IV → V i krzywa poziomów 21–25
 
 - **Status:** przyjęty
 - **Data:** 2026-12-10
@@ -45,7 +45,10 @@ w tempie ADR 0060.
      1850 … 2250%, wytrzymałość 3410, 3680, 3960, 4250, 4550%, kolejka szkolenia 22 … 26, tempo szkolenia
      1310, 1420, 1540, 1660, 1790%, kolce w fosie 22 … 26, zasięg z Kopca 5, 5, 5, 6, 6, Młyn +64 … +80%.
      Test pilnuje, że koszt każdego poziomu mieści się w grodzie z jednym Magazynem tego poziomu.
-5. **Badania epoki V:** 25600/19200/12800 (×4 jak przy III → IV) i 5 h.
+5. **Badania epoki V:** baza epoki 25600/19200/12800 (suma 57600, ×4 jak przy III → IV) i 5 h. Według
+   [[ADR/0125-koszt-i-czas-badan-z-miejsca-w-drzewku|ADR 0125]] to wspólny koszt doktryn epoki V oraz suma i czas
+   technologii bez wymagań; reszta technologii V drożeje z miejscem w drzewku. O14 (epoka IV) ma wiersz w tabeli
+   serwera `private.research_tech` z kosztem i czasem z tego samego wzoru.
 6. **Limit armii za poziom Dworu w V:** 4, czyli najwyżej 145 + 4 × 5 = 165 z Dworu.
 7. **Najwyższy poziom doktryn:** 5 także w epoce V. Klient i serwer mają jawny wpis na każdą epokę
    (`[3, 5, 5, 5, 5]`).

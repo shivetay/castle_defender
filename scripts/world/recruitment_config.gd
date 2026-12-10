@@ -23,10 +23,10 @@ const CLASS_BUILDING := {
 }
 
 ## Ile jednostek mieści kolejka szkolenia budynku na poziomach 1–25 (narastająco, 6–10 to epoka II:
-## #387, ADR 0013; 11–15 epoka III: ADR 0022; 16–20 epoka IV: ADR 0060; 21–25 epoka V: ADR 0125). TYMCZASOWE.
+## #387, ADR 0013; 11–15 epoka III: ADR 0022; 16–20 epoka IV: ADR 0060; 21–25 epoka V: ADR 0126). TYMCZASOWE.
 const TRAINING_SLOTS: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
 		17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
-## Tempo szkolenia na poziomach 1–25 w procentach tempa poziomu 1 (#387, ADR 0013, ADR 0022, ADR 0060, ADR 0125).
+## Tempo szkolenia na poziomach 1–25 w procentach tempa poziomu 1 (#387, ADR 0013, ADR 0022, ADR 0060, ADR 0126).
 ## Serwer liczy je tak samo w `private.train_ms`. TYMCZASOWE.
 const TRAINING_SPEED_PERCENT: Array[int] = [100, 120, 140, 170, 200, 230, 260, 300, 340, 400,
 		460, 520, 590, 660, 740, 820, 910, 1000, 1100, 1200, 1310, 1420, 1540, 1660, 1790]
@@ -40,7 +40,7 @@ const TRAIN_TIME_S: Array[int] = [20, 20, 25, 40, 30, 30, 45, 25, 50, 35, 60, 90
 		60, 80, 100, 120, 150, 30, 70, 75, 25, 60, 120, 120, 120, 90, 75, 45]
 ## Limit armii (wyszkoleni i szkoleni): za każdy poziom Dworu i za każdy poziom Koszar (#89, #81).
 ## Każdy poziom Dworu daje tyle miejsc, ile wpis jego epoki (indeks = epoka): 10 w epoce I, 8 w epoce II
-## (#262), 6 w epoce III (ADR 0022), 5 w epoce IV (ADR 0060) i 4 w epoce V (ADR 0125), czyli do
+## (#262), 6 w epoce III (ADR 0022), 5 w epoce IV (ADR 0060) i 4 w epoce V (ADR 0126), czyli do
 ## 10 × 5 + 8 × 5 + 6 × 5 + 5 × 5 + 4 × 5 = 165. Koszary tyle samo na każdym poziomie. TYMCZASOWE (poziomy 6–10:
 ## decyzja właścicielki #262, 11–15: #104, 16–20: #607, 21–25: #956).
 const ARMY_PER_MANOR_LEVEL_BY_AGE: Array[int] = [10, 8, 6, 5, 4]

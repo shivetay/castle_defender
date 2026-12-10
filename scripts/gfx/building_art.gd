@@ -182,7 +182,7 @@ static func _eave_px(dir: Vector2i, t: int, j: int) -> Vector2i:
 ## w materiałach epoki IV (#667, ADR 0071): chłodny kamień, łupek i ceglane proporce; jeden rysunek na całą epokę.
 const LAST_DRAWN_LEVEL := 15
 ## Najwyższy poziom z rysunkiem budynku poza Dworem: IV.5. Budynki na poziomach epoki V (21–25) wyglądają jak na IV.5
-## (#956, ADR 0125), dopóki budowle epoki V nie dostaną własnych rysunków; Dwór V ma własny rysunek.
+## (#956, ADR 0126), dopóki budowle epoki V nie dostaną własnych rysunków; Dwór V ma własny rysunek.
 const LAST_ART_LEVEL := 20
 
 
@@ -1029,7 +1029,7 @@ static func _draw_manor_age(img: Image, level: int, age: int) -> void:
 		_turret(img, Rect2i(0, 0, tw, 5), age)
 
 
-## Dwór epoki V (#956, ADR 0125): niski i szeroki dom pod łupkowym dachem, od frontu ceglana kurtyna z narożnikami
+## Dwór epoki V (#956, ADR 0126): niski i szeroki dom pod łupkowym dachem, od frontu ceglana kurtyna z narożnikami
 ## z jasnego piaskowca. Poziomy w epoce: 1 dwór z kominem i proporcem, 2 dłuższy korpus i drugie okno, 3 darniowa
 ## okładzina u stóp kurtyny i tarcze pana przy wejściu, 4 bastion w północno-wschodnim rogu (piaskowcowe czoła
 ## i darń na wale) i drugi proporzec, 5 drugi bastion od zachodu i gzyms z piaskowca nad kurtyną.

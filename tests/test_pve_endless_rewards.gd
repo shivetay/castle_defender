@@ -5,7 +5,7 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261212110000_pve_endless_rewards.sql"
 const FUNCTION := "res://supabase/functions/pve_wave/index.ts"
 ## Najnowsze `private.pve_endless_wave` i `private.pve_wave_goods`: składy i towary po epokach (#956: epoka V).
-const AGES_MIGRATION := "res://supabase/migrations/20270106100000_age_five_balance.sql"
+const AGES_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 
 
 static func _list(a: Array) -> String:

@@ -43,7 +43,7 @@ const ENDLESS_DAILY_REWARDS := 5
 ## Najkrótsza wygrana fala po samouczku, którą przyjmuje serwer (WAVE_ENDLESS_MIN_S).
 const ENDLESS_MIN_S := 30
 ## Składy bazowe fal po samouczku, po epokach (I–V): 8 lekkiej piechoty, 3 strzelców, 3 ciężkiej piechoty, 1 konny.
-## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz. Epoka V (#956, ADR 0125) przesuwa
+## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz. Epoka V (#956, ADR 0126) przesuwa
 ## pułap wzrostu fal na siebie, ale do czasu jednostek epoki V (#966) ma skład i towary epoki IV.
 const AGE_BASES: Array = [
 	[[U.AXE_WARRIOR, 8], [U.JAVELINEER, 3], [U.ARCHER, 3], [U.RIDER, 1]],

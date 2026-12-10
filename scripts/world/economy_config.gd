@@ -15,7 +15,7 @@ const START: Array[int] = [500, 300, 300, 50]
 const CAPACITY: Array[int] = [1000, 1000, 1000, 0]
 ## Ile pojemności dodaje każdy Magazyn na poziomach 1–25 narastająco (drewnu, kamieniowi i żywności
 ## po równo). Magazyny się sumują. Liczby tymczasowe; poziomy 6–10: decyzja właścicielki #262, 11–15
-## (epoka III, ADR 0022), 16–20 (epoka IV, ADR 0060) i 21–25 (epoka V, ADR 0125): tak, żeby koszt każdego poziomu
+## (epoka III, ADR 0022), 16–20 (epoka IV, ADR 0060) i 21–25 (epoka V, ADR 0126): tak, żeby koszt każdego poziomu
 ## mieścił się w grodzie z jednym Magazynem (najdroższy jest Donżon, 150 drewna na poziomie 1).
 const WAREHOUSE_CAPACITY: Array[int] = [500, 750, 1000, 1500, 2000, 2500, 3000, 3500, 4500, 6000,
 		7500, 9000, 11000, 13000, 15000,
@@ -26,7 +26,7 @@ const BASE_PER_HOUR: Array[int] = [20, 20, 20, 0]
 
 ## Produkcja budynków: rodzaj → [surowiec, stawki na godzinę dla poziomów 1–25 narastająco].
 ## Poziomy 6–10 (epoka II) TYMCZASOWE, decyzja właścicielki #262; 11–15 (epoka III, ADR 0022), 16–20 (epoka IV,
-## ADR 0060) i 21–25 (epoka V, ADR 0125) rosną dalej w tempie poprzednich poziomów.
+## ADR 0060) i 21–25 (epoka V, ADR 0126) rosną dalej w tempie poprzednich poziomów.
 const BUILDING_PRODUCTION := {
 	BuildingTypes.Kind.LUMBER_HUT: [Res.WOOD, [60, 90, 120, 160, 200, 240, 280, 330, 380, 440,
 			500, 570, 640, 720, 800, 890, 980, 1080, 1180, 1290, 1400, 1520, 1640, 1770, 1900]],
@@ -42,7 +42,7 @@ const BUILDING_PRODUCTION := {
 }
 
 ## Młyn (#388, ADR 0011): premia do całej produkcji żywności w punktach procentowych dla poziomów
-## od 1 epoki II (narastająco 6–25: 11–15 to epoka III, ADR 0022; 16–20 epoka IV, ADR 0060; 21–25 epoka V, ADR 0125).
+## od 1 epoki II (narastająco 6–25: 11–15 to epoka III, ADR 0022; 16–20 epoka IV, ADR 0060; 21–25 epoka V, ADR 0126).
 ## Liczy się jeden Młyn, ten o najwyższym poziomie. TYMCZASOWE.
 const MILL_FOOD_PERCENT: Array[int] = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60,
 		64, 68, 72, 76, 80]

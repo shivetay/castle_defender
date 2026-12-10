@@ -50,7 +50,7 @@ func test_every_endless_wave_is_capped_and_grows_within_age() -> bool:
 		if not ages_seen.has(age):
 			ages_seen.append(age)
 		var squads := PveWaves.squads(w)
-		# epoka V do czasu własnych jednostek (#966) ma skład epoki IV (ADR 0125)
+		# epoka V do czasu własnych jednostek (#966) ma skład epoki IV (ADR 0126)
 		assert_eq(UnitTypes.age(int((squads[0] as Array)[0])), mini(age, 3), "fala %d: lekka piechota epoki wroga" % (w + 1))
 		for sq: Array in squads:
 			# epoka IV nie ma własnej konnicy: Rycerz konny z epoki III

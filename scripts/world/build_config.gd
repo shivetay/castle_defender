@@ -116,7 +116,7 @@ const FIRST_AGE := {
 const LAST_LEVEL := {K.STAKES: 10}
 ## Koszt poziomu w procentach kosztu poziomu 1, jedna ciągła krzywa przez wszystkie poziomy narastająco
 ## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, epoka III ×32 … ×76 (ADR 0022), epoka IV ×93 … ×198
-## (ADR 0060), epoka V ×238 … ×494 (ADR 0125, +20% na poziom), więc na żadnym przejściu epok nic nie tanieje.
+## (ADR 0060), epoka V ×238 … ×494 (ADR 0126, +20% na poziom), więc na żadnym przejściu epok nic nie tanieje.
 ## Poziomy 6–25 TYMCZASOWE (decyzje właścicielki #262, #104, #607 i #956).
 const COST_PERCENT: Array[int] = [100, 150, 250, 400, 600, 850, 1150, 1500, 1950, 2500,
 		3200, 4000, 5000, 6200, 7600,
@@ -137,7 +137,7 @@ const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
 ## liczą czas jak umocnienia.
 ## TYMCZASOWE (decyzje właścicielki #262, PR #384, #104, #607 i #956). Epoka IV: 720 + (TIME_MULT − 1350) / 2, czyli
 ## ×870, 1045, 1245, 1495, 1795 (ADR 0060); epoka V: 1795 + (TIME_MULT − 3500) / 2, czyli ×2145, 2570, 3070, 3670,
-## 4395 (ADR 0125).
+## 4395 (ADR 0126).
 const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM, K.STAKES]
 const FORT_TIME_PERCENT := 50
 
@@ -145,7 +145,7 @@ const FORT_TIME_PERCENT := 50
 ## a przebudowa na kolejną epokę podnosi go od razu o 5: na 10 (przejście I → II), 15 (II → III), 20 (III → IV)
 ## i 25 (IV → V). Tabele są po poziomach narastająco jak u innych budynków, bo serwer liczy koszt i czas sumą poziomów
 ## między starym a nowym: poziomy w środku epoki są za darmo, a ostatni poziom epoki ma sumę dawnych pięciu poziomów tej
-## epoki (decyzja właścicielki: koszt zsumowany), np. 10 = dawne 6–10. Przebudowa na epokę V (ADR 0125) kosztuje tyle,
+## epoki (decyzja właścicielki: koszt zsumowany), np. 10 = dawne 6–10. Przebudowa na epokę V (ADR 0126) kosztuje tyle,
 ## ile mieści gród z 5 Magazynami na IV.5 (1000 + 5 × 29500), bo suma dalszych poziomów (+20%) by się nie zmieściła.
 ## Czas przebudowy ma własną krzywą (#947): 8 h na epokę II, 24 h na III, 48 h na IV i 84 h na V (górna granica
 ## z ADR 0022). Liczby TYMCZASOWE (decyzje właścicielki #262, #104, #607, #947 i #956).

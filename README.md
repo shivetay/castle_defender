@@ -188,12 +188,12 @@ w sekcji „Następny etap”.
   poziomie epoki IV, inne budynki od poziomu 16 wyglądają jak na III.5 (rysunki: #610). Migracja
   `age_four_balance` powtarza liczby na serwerze (wgrywa właścicielka). Boty epoki IV (#608): 20 zamków
   na poziomach 16–20 do Wyprawy i doboru. Liczby epoki IV są tymczasowe.
-- Szkielet epoki V (#956, ADR 0125): poziomy 21–25 to V.1–V.5 (karta: „poziom 1/5, epoka V”, pasek: 1580 r.).
+- Szkielet epoki V (#956, ADR 0126): poziomy 21–25 to V.1–V.5 (karta: „poziom 1/5, epoka V”, pasek: 1580 r.).
   Przejście IV → V to przebudowa Dworu z IV.5 na V (poziom 25) z technologią O14 ★ Szkoła włoska (nowa technologia
   epoki IV w Obronie, po O11 i O13; 84 h, 148000/122000/122000). Krzywa idzie dalej (koszt 23800–49400%, czas
   ×4200–×8700), umocnienia biorą mnożnik poziomu 20 (×1795) i połowę przyrostu (×2145 … ×4395). Premie 21–25
-  rosną w tempie 16–20, limit armii dostaje 4 za poziom Dworu w epoce V (do 165), badania epoki V kosztują
-  25600/19200/12800 i trwają 5 h, doktryny zostają do poziomu 5, a donżon skacze na poziom 21. Paleta `AGE_V`:
+  rosną w tempie 16–20, limit armii dostaje 4 za poziom Dworu w epoce V (do 165), baza badań epoki V to
+  25600/19200/12800 i 5 h (ADR 0125), doktryny zostają do poziomu 5, a donżon skacze na poziom 21. Paleta `AGE_V`:
   darń (`TURF`), cegła kurtyn (`BRICK_RED`), piaskowiec (`SANDSTONE`) i fioletowy proporzec (`AGE_V_ACCENT`).
   Dwór ma własny rysunek na każdym poziomie epoki V, inne budynki na 21–25 wyglądają jak na IV.5. Fale po
   samouczku mają pułap w epoce V (skład epoki IV do czasu jednostek V). Botów epoki V jeszcze nie ma (#966).

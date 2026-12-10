@@ -1,4 +1,4 @@
--- Testy szkieletu epoki V (#956, ADR 0125), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy szkieletu epoki V (#956, ADR 0126), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: serwer liczy poziomy 21–25 tymi samymi liczbami co gra (koszt i czas z ciągłej krzywej, umocnienia
 -- z połową przyrostu ponad poziom 20, Dwór z tabeli, nowy budynek od epoki V, Magazyn, tempo szkolenia, Młyn,
 -- limit armii i pułapek, siła umocnień, badania epoki V, najwyższy poziom doktryn i fale po samouczku; te same
@@ -10,7 +10,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(56);
+select plan(57);
 
 -- ---- koszt budowy (BuildConfig.cost) ----
 select is(private.build_cost(3, 20), '{23760, 7920, 7920, 0}'::bigint[], 'Wieża IV.5 bez zmian: 19800 procent');
@@ -18,7 +18,7 @@ select is(private.build_cost(3, 21), '{28560, 9520, 9520, 0}'::bigint[], 'Wieża
 select is(private.build_cost(3, 25), '{59280, 19760, 19760, 0}'::bigint[], 'Wieża V.5: 49400 procent');
 select is(private.build_cost(0, 21), '{2380, 0, 2380, 0}'::bigint[], 'wał V.1: koszt z krzywej');
 select is(private.build_cost(5, 21), '{0, 0, 0, 0}'::bigint[], 'Dwór w środku epoki V za darmo (ADR 0123)');
-select is(private.build_cost(5, 25), '{148000, 122000, 122000, 0}'::bigint[], 'przebudowa Dworu na epokę V (ADR 0125)');
+select is(private.build_cost(5, 25), '{148000, 122000, 122000, 0}'::bigint[], 'przebudowa Dworu na epokę V (ADR 0126)');
 
 -- ---- czas budowy (BuildConfig.time_ms) ----
 select is(private.build_time_ms(3, 20), 210000000::bigint, 'Wieża IV.5 bez zmian: 58 h');
@@ -51,7 +51,8 @@ select is(private.defense_strength('{"grid": {"buildings": [[4, 3, 25, 31, 28, 2
 select is(private.research_cost(4, 0), '{25600, 19200, 12800, 0}'::bigint[], 'technologia epoki V: 25600/19200/12800');
 select is(private.research_cost(4, 1), '{40960, 30720, 20480, 0}'::bigint[], 'doktryna epoki V: +60% na poziom');
 select is(private.tech_tree() -> 'O14', '[3, ["O11", "O13"]]'::jsonb, 'O14 Szkoła włoska: epoka IV, wymaga O11 i O13');
-select is(private.research_need_ms('{}'::text[], '{O14}'::text[]), 14400000::numeric, 'O14: czas technologii epoki IV');
+select is(private.research_need_ms('{}'::text[], '{O14}'::text[]), 66960000::numeric, 'O14 ★: czas z miejsca w drzewku (ADR 0125), 18,6 h');
+select is(private.research_tech_cost('O14'), '{16200, 27000, 8100, 2700}'::bigint[], 'O14 ★: koszt Obrony z miejsca w drzewku (ADR 0125)');
 select is(private.doctrine_max_level(4), 5, 'doktryny w epoce V do poziomu 5');
 select is(private.pve_endless_wave(9999), '{4, 80}'::integer[], 'pułap fal: 80 wrogów epoki V');
 select is(private.pve_wave_reward(9999), '{4000, 2400, 4000, 0}'::integer[], 'nagroda fali epoki V: ×5');

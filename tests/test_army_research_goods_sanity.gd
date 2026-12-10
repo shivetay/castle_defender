@@ -7,10 +7,10 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124150000_army_research_goods_sanity.sql"
 ## Czasy badań z epoką III (#442). Drzewko sprawdzamy w najnowszej migracji z `private.tech_tree`
 ## (_latest_tree_migration), żeby kolejna wersja drzewka nie została przy starej migracji.
-const TIME_MIGRATION := "res://supabase/migrations/20270106100000_age_five_balance.sql"
+const TIME_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 const MIGRATIONS_DIR := "res://supabase/migrations"
 ## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20270106100000_age_five_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 ## Najnowsze przepisy i liczba towarów (#819: lina z Powroźnika).
 const GOODS_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
 ## Najnowsze tabele jednostek (#817: Harcownik, ADR 0113).

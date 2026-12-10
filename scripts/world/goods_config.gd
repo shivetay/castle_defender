@@ -153,7 +153,7 @@ const RECIPES: Array = [
 	["ropemaker", 1, 2, {}, {G.FLAX: 3}, {G.ROPE: 1}, {}],
 ]
 ## Tempo poziomów 1–25 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
-## decyzja właścicielki #262, poziomy 11–25 (epoki III–V, ADR 0022, ADR 0060, ADR 0125) dalej o 100 na poziom.
+## decyzja właścicielki #262, poziomy 11–25 (epoki III–V, ADR 0022, ADR 0060, ADR 0126) dalej o 100 na poziom.
 const LEVEL_PERCENT: Array[int] = [100, 150, 200, 275, 350, 425, 500, 575, 650, 750,
 		850, 950, 1050, 1150, 1250, 1350, 1450, 1550, 1650, 1750, 1850, 1950, 2050, 2150, 2250]
 ## Puste strzały w zbrojowni zmniejszają tempo strzelania wież i strzelców do tylu procent.

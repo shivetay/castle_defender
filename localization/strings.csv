@@ -705,7 +705,7 @@ W szkoleniu: %d,Training: %d
 w toku %s,running %s
 w kolejce %d,queued %d
 poziom %d/%d,level %d/%d
-inny perk władcy,other ruler perk
+inna umiejętność,other skill
 brak budynku,no building
 dostępna,available
 ", poziom %d",", level %d"
@@ -950,18 +950,18 @@ jednostka Ogniomistrz: garnki z prochem i smołą,unit Master gunner: pots of po
 jednostki Taraśnica i Bombarda,units Field gun and Bombard
 "jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi","unit Culverin, guns +30% damage against stone"
 jednostka Wóz wojenny: ruchoma osłona dla 4 strzelców,unit War wagon: mobile cover for 4 shooters
-"perk władcy: +10% obrażeń w ataku, wyklucza inne perki","ruler perk: +10% attack damage, excludes other perks"
-perk władcy: Zdobywca i +15% łupu z PvP,ruler perk: Conqueror and +15% PvP loot
-perk władcy: Łupieżca i machiny +15% HP w ataku,ruler perk: Plunderer and engines +15% HP in attack
-perk władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana perka za 500 zł,ruler perk: +10% attack damage and squad healing; perk swap for 500 gold
+"umiejętność władcy: +10% obrażeń w ataku, wyklucza inne umiejętności","ruler skill: +10% attack damage, excludes other skills"
+umiejętność władcy: Zdobywca i +15% łupu z PvP,ruler skill: Conqueror and +15% PvP loot
+umiejętność władcy: Łupieżca i machiny +15% HP w ataku,ruler skill: Plunderer and engines +15% HP in attack
+umiejętność władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana umiejętności za 500 zł,ruler skill: +10% attack damage and squad healing; skill swap for 500 gold
 "budynek Gródek stożkowaty, warunek przejścia I → II","building Motte mound, needed for I → II"
 "ostrokół +20% wytrzymałości, budynek Kasztelania","stockade +20% durability, building Castellany"
 suchy rów rani wrogów,dry ditch wounds foes
 strefa obrony +1 kratka na poziom,defence zone +1 tile per level
-"perk władcy: budynki +10% wytrzymałości, wyklucza inne perki","ruler perk: buildings +10% durability, excludes other perks"
-perk władcy: budynki +15% wytrzymałości,ruler perk: buildings +15% durability
-perk władcy: budynki +20% wytrzymałości,ruler perk: buildings +20% durability
-perk władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana perka za 500 zł,ruler perk: buildings +15% durability and +15 garrison morale; perk swap for 500 gold
+"umiejętność władcy: budynki +10% wytrzymałości, wyklucza inne umiejętności","ruler skill: buildings +10% durability, excludes other skills"
+umiejętność władcy: budynki +15% wytrzymałości,ruler skill: buildings +15% durability
+umiejętność władcy: budynki +20% wytrzymałości,ruler skill: buildings +20% durability
+umiejętność władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana umiejętności za 500 zł,ruler skill: buildings +15% durability and +15 garrison morale; skill swap for 500 gold
 budynek Zasieki: rani i spowalnia konnicę,building Abatis: wounds and slows cavalry
 drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał,wooden galleries: posted defenders -10% arrow damage
 zadanie konnicy Na machiny,cavalry task Engine hunt
@@ -991,21 +991,21 @@ budynek Mielerz: węgiel drzewny z drewna (#462),building Charcoal clamp: charco
 budynek Kopalnia rudy: żelazo z kamienia i węgla (#462),building Ore mine: iron from stone and charcoal
 budynek Prochownia: proch z węgla drzewnego i kamienia,building Powder house: powder from charcoal and stone
 +25% kamienia,+25% stone
-"perk władcy: +10% produkcji, wyklucza inne perki","ruler perk: +10% production, excludes other perks"
-perk władcy: Gospodarny i budowa -10% czasu,ruler perk: Thrifty and -10% build time
-perk władcy: Budowniczy i +10% złota z botów i fal PvE,ruler perk: Builder and +10% gold from bots and PvE waves
+"umiejętność władcy: +10% produkcji, wyklucza inne umiejętności","ruler skill: +10% production, excludes other skills"
+umiejętność władcy: Gospodarny i budowa -10% czasu,ruler skill: Thrifty and -10% build time
+umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE,ruler skill: Builder and +10% gold from bots and PvE waves
 "+5 morale załogi, budynek Kapliczka","+5 garrison morale, building Shrine"
 10% rannych wraca do służby po bitwie,10% of the wounded return after battle
 "+10 morale załogi, Kapliczka staje się Kaplicą","+10 garrison morale, the Shrine becomes a Chapel"
 "budynek Zielarnia, jednostka Cyrulik (efekt wkrótce)","building Herb garden, unit Barber-surgeon (effect soon)"
-"perk władcy: +10 morale załogi, wyklucza inne perki","ruler perk: +10 garrison morale, excludes other perks"
-perk władcy: +15 morale załogi,ruler perk: +15 garrison morale
-perk władcy: +20 morale załogi,ruler perk: +20 garrison morale
+"umiejętność władcy: +10 morale załogi, wyklucza inne umiejętności","ruler skill: +10 garrison morale, excludes other skills"
+umiejętność władcy: +15 morale załogi,ruler skill: +15 garrison morale
+umiejętność władcy: +20 morale załogi,ruler skill: +20 garrison morale
 "budynek Stanica zwiadu, jednostka Tropiciel, zwiad odsłania 20% zamku przeciwnika","building Scouts' outpost, unit Tracker, scouting reveals 20% of the enemy castle"
 budynek Wieża ogniowa,building Beacon tower
 "Stanica zwiadu staje się Domem zwiadowców, jednostka Zwiadowca, zwiad +10% zasięgu i szansy","Scouts' outpost becomes Scouts' house, unit Scout, scouting +10% range and chance"
 "doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka","castle doctrine to pick: Knightly, Walls or Mercantile"
-pozwala zamienić perk władcy na silniejszy: A63 albo O29,lets you swap the ruler perk for a stronger one: A63 or O29
+pozwala zamienić umiejętność władcy na silniejszą: A63 albo O29,lets you swap the ruler skill for a stronger one: A63 or O29
 1 darmowy sabotaż na dzień bez reklamy (efekt wkrótce),1 free sabotage a day without an ad (effect soon)
 epoka %s,Age %s
 Za dużo oddziałów: najwyżej %d,Too many squads: at most %d
@@ -1759,9 +1759,9 @@ Najpierw zbadaj wymagane technologie,Research the required technologies first
 Nieznana technologia,Unknown technology
 Najpierw postaw budynek badań,Build the research building first
 Najwyższy poziom w tej epoce,Top level in this age
-Wybrano już perk władcy,A ruler perk is already chosen
+Wybrano już umiejętność władcy,A ruler skill is already chosen
 Już w kolejce badań,Already in the research queue
-Perk władcy bez kolejki,Ruler perks skip the queue
+Umiejętność władcy bez kolejki,Ruler skills skip the queue
 Nie ma w kolejce,Not in the queue
 Kupiono już wszystkie miejsca,All slots already bought
 Za mało złota,Not enough gold
@@ -1862,11 +1862,11 @@ Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skr
 "Po usunięciu konta wpis zostaje jako „%s”, bez nicku i odznaki.","After an account is deleted the entry stays as ""%s"", without nickname or badge."
 Skrzynia „%s” nad listą pokazuje podium z nagrodami top 4 trwającego sezonu.,"The ""%s"" chest above the list shows the podium with the top 4 rewards of the current season."
 Top 4 dostaje też trofeum zwycięzcy z miejscem. Stawiasz je na zamku z zakładki Trofea.,The top 4 also get a winner's trophy with their place. Place it on your castle from the Trophies tab.
-%s jest zawsze dostępny i nie ma perka. Nowych władców daje draft po sezonie.,%s is always available and has no perk. New rulers come from the draft after a season.
+%s jest zawsze dostępny i nie ma umiejętności. Nowych władców daje draft po sezonie.,%s is always available and has no skill. New rulers come from the draft after a season.
 Top 4 sezonu z ligi od %s wzwyż przez 48 h ustawia kolejność władców w poczcie albo panelu władcy.,The season's top 4 from the %s league and up set their ruler order in the mail or ruler panel for 48 h.
 "Serwer przydziela ich według miejsc, każdego władcę jednej osobie. Posiadanych się nie dostaje.","The server assigns them by place, each ruler to one person. You do not get ones you already own."
 Na starcie sezonu wybierasz władcę z odblokowanych. Wybór zostaje do końca sezonu.,At the start of a season you choose a ruler from those unlocked. The choice lasts until the season ends.
-"Perk działa w każdej bitwie: w obronie zamku liczy się jego władca, w ataku władca atakującego.","The perk works in every battle: in defence the castle's ruler counts, in attack the attacker's ruler."
+"Umiejętność działa w każdej bitwie: w obronie zamku liczy się jego władca, w ataku władca atakującego.","The skill works in every battle: in defence the castle's ruler counts, in attack the attacker's ruler."
 Łup Wodza maleje tylko w ataku na gracza. Czas budowy Komesa dotyczy budynków z Gospodarki.,The Warlord's loot penalty applies only when attacking players. The Comes's build time applies to Economy buildings.
 Klasy,Classes
 Towary,Goods

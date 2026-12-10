@@ -99,7 +99,7 @@ Przebudowa L6 wymaga techów **O1 + G1 + A7** (`Ages.TRANSITION_TECHS`). Mieści
 | Pojemność grodu | 1000 / 1000 / 1000 / ∞ (złoto) | Magazyn +500…+6000 (sumuje się) |
 | Młyn | — | +4 / 8 / 12 / 16 / 20% całej produkcji Ży (§ 1.8) |
 
-Badania (`ResearchConfig`): baza epoki I **100/50/50/0**, 60 s; epoka II **400/300/200/0**, 30 min; koszt stały w epoce, a ×1,6 kosztu tylko dla doktryn (A1, A2, G1, G2: sama procentowa premia) za każdą wcześniejszą doktrynę epoki; czas stały w epoce. Doktryny A1, A2, G1 i G2 mają poziomy (A1 115 → 120 → 125% obrażeń toporów w drewno, A2 120 → 125 → 130% zasięgu łuków, w całych kratkach w dół): +5 pkt proc. premii za poziom, najwyżej 3 w epoce I i 5 w epoce II, każdy poziom kosztuje jak kolejna doktryna epoki. G5 Młyn wodny: epoka II, wymaga G2.
+Badania (`ResearchConfig`): baza epoki I **100/50/50/0**, 60 s; epoka II **400/300/200/0**, 30 min; koszt i czas z miejsca w drzewku i gałęzi od [[ADR/0125-koszt-i-czas-badan-z-miejsca-w-drzewku|ADR 0125]] (baza to technologia bez wymagań), a ×1,6 kosztu tylko dla doktryn (A1, A2, G1, G2: sama procentowa premia) za każdą wcześniejszą doktrynę epoki. Doktryny A1, A2, G1 i G2 mają poziomy (A1 115 → 120 → 125% obrażeń toporów w drewno, A2 120 → 125 → 130% zasięgu łuków, w całych kratkach w dół): +5 pkt proc. premii za poziom, najwyżej 3 w epoce I i 5 w epoce II, każdy poziom kosztuje jak kolejna doktryna epoki. G5 Młyn wodny: epoka II, wymaga G2.
 
 Doktryny zamku S5 ([[ADR/0047-doktryny-zamku-s5|ADR 0047]], tymczasowe): Rycerska ×1,20 szybkości i obrażeń konnicy atakującego, Murów ×1,15 wytrzymałości murów i baszt, Kupiecka ×1,15 łupu z PvP i ×1,10 złota z botów i fal PvE; zmiana 100 zł, blokada 8 h.
 
@@ -197,9 +197,9 @@ Wóz bojowy (#627, [[ADR/0080-woz-bojowy|ADR 0080]], tymczasowe): osłania najwy
 
 Działo w Baszcie artyleryjskiej (#629, [[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]], tymczasowe): z O11 i przy żywej Prochowni, obok strzał baszty; kula 40 obrażeń, zasięg 10 kratek, przeładowanie 5 s, inni atakujący w obszarze 3×3 dostają 50%; najpierw machiny.
 
-### 1.11 Epoka V (ADR 0125, tymczasowe)
+### 1.11 Epoka V (ADR 0126, tymczasowe)
 
-Decyzja z #46 i #956 ([[ADR/0125-epoka-v-szkielet-i-przejscie|ADR 0125]]): poziomy 21–25 to V.1–V.5, krzywa ciągnie się bez spadku na przejściu, w tempie epoki IV (ok. +20% kosztu na poziom). Dwór ma jeden poziom na epokę ([[ADR/0123-dwor-jeden-poziom-na-epoke|ADR 0123]]): 21–24 za darmo, przebudowa na V to poziom 25.
+Decyzja z #46 i #956 ([[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]): poziomy 21–25 to V.1–V.5, krzywa ciągnie się bez spadku na przejściu, w tempie epoki IV (ok. +20% kosztu na poziom). Dwór ma jeden poziom na epokę ([[ADR/0123-dwor-jeden-poziom-na-epoke|ADR 0123]]): 21–24 za darmo, przebudowa na V to poziom 25.
 
 | Poziom | Ekran | Koszt (% kosztu poz. 1) | Czas (× czas poz. 1) | Umocnienia (× czas poz. 1) |
 | --- | --- | --- | --- | --- |
@@ -209,7 +209,7 @@ Decyzja z #46 i #956 ([[ADR/0125-epoka-v-szkielet-i-przejscie|ADR 0125]]): pozio
 | 24 | V.4 | 41200 | ×7250 | ×3670 |
 | 25 | V.5 | 49400 | ×8700 (Wieża 145 h) | ×4395 |
 
-Przebudowa Dworu na V: 148000 / 122000 / 122000 (Dr/Ka/Ży) i 84 h; tyle mieści gród z 5 Magazynami IV.5 (suma pięciu dalszych poziomów by się nie zmieściła). Przejście IV → V: Dwór 20 i O14 ★ Szkoła włoska (tylko ta technologia). Premie 21–25 rosną w tempie 16–20 (Magazyn 35000 … 74000, wytrzymałość 3410 … 4550%, tempo szkolenia 1310 … 1790%, Młyn +64 … +80%). Limit armii: 4 miejsca za poziom Dworu V (najwyżej 165). Badania epoki V: 25600 / 19200 / 12800, 5 h. Doktryny do poziomu 5. Fale po samouczku: pułap wzrostu w epoce V, nagroda ×5, skład i towary jak w IV do czasu jednostek epoki V.
+Przebudowa Dworu na V: 148000 / 122000 / 122000 (Dr/Ka/Ży) i 84 h; tyle mieści gród z 5 Magazynami IV.5 (suma pięciu dalszych poziomów by się nie zmieściła). Przejście IV → V: Dwór 20 i O14 ★ Szkoła włoska (tylko ta technologia). Premie 21–25 rosną w tempie 16–20 (Magazyn 35000 … 74000, wytrzymałość 3410 … 4550%, tempo szkolenia 1310 … 1790%, Młyn +64 … +80%). Limit armii: 4 miejsca za poziom Dworu V (najwyżej 165). Baza badań epoki V: 25600 / 19200 / 12800 i 5 h (doktryny i technologie bez wymagań, reszta z miejsca w drzewku, ADR 0125). Doktryny do poziomu 5. Fale po samouczku: pułap wzrostu w epoce V, nagroda ×5, skład i towary jak w IV do czasu jednostek epoki V.
 
 ---
 

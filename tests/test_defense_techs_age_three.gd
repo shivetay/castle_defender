@@ -156,29 +156,31 @@ func test_o6_battle_is_deterministic() -> bool:
 
 
 func test_age_three_research_cost_and_time() -> bool:
-	assert_eq(ResearchConfig.cost(2, 0), [1600, 1200, 800, 0] as Array[int], "koszt epoki III")
-	assert_eq(ResearchConfig.time_ms(2), 2 * 3600 * 1000, "czas epoki III: 2 h")
+	# liczby z tabeli w #954 (ADR 0125): Obrona płaci głównie kamieniem
 	var r := Research.new()
-	assert_eq(r.cost_of("O6"), [1600, 1200, 800, 0] as Array[int], "O6 po stałym koszcie epoki III")
-	assert_eq(r.cost_of("O10"), [1600, 1200, 800, 0] as Array[int], "O10 też: nie doktryna")
-	assert_eq(r.time_of("O6"), 7200 * 1000, "O6 trwa 2 h")
-	assert_eq(r.cost_of("O5"), ResearchConfig.cost(1, 0), "O5 po koszcie epoki II")
-	assert_eq(r.time_of("O5"), ResearchConfig.time_ms(1), "O5 trwa jak epoka II")
-	# koszt mieści się w grodzie epoki III z jednym Magazynem na poziomie 11 (III.1)
-	var cost := ResearchConfig.cost(2, 0)
-	for res in EconomyConfig.count():
-		if EconomyConfig.is_capped(res):
-			assert_true(cost[res] <= EconomyConfig.CAPACITY[res] + EconomyConfig.WAREHOUSE_CAPACITY[10],
-					"surowiec %d mieści się w Magazynie III.1" % res)
+	assert_eq(r.cost_of("O6"), [1725, 2880, 860, 285] as Array[int], "O6: d = 1, n = 3")
+	assert_eq(r.cost_of("O10"), [2375, 3960, 1185, 395] as Array[int], "O10: d = 2, n = 6")
+	assert_eq(r.time_of("O6"), 13320 * 1000, "O6 trwa 3,7 h")
+	assert_eq(r.cost_of("O5"), [375, 630, 185, 60] as Array[int], "O5 epoki II")
+	assert_eq(r.time_of("O5"), 2790 * 1000, "O5 trwa 46,5 min")
+	# koszt każdej technologii Obrony epoki III mieści się w grodzie z jednym Magazynem na poziomie 11 (III.1)
+	for code in TechTree.in_branch(TechTree.Branch.DEFENSE):
+		if TechTree.age(code) != 2:
+			continue
+		var cost := ResearchConfig.tech_cost(code)
+		for res in EconomyConfig.count():
+			if EconomyConfig.is_capped(res):
+				assert_true(cost[res] <= EconomyConfig.CAPACITY[res] + EconomyConfig.WAREHOUSE_CAPACITY[10],
+						"%s: surowiec %d mieści się w Magazynie III.1" % [code, res])
 	# badanie O6 w epoce III zabiera koszt i kończy się po 2 h
 	var e := Economy.new(T0)
 	for res in EconomyConfig.count():
 		e.amounts[res] = 5000
 	var done := _research(["O1", "G1", "G4", "G6"] as Array[String])
 	assert_eq(done.start("O6", 2, e, T0), Research.Result.OK, "start O6")
-	assert_eq(e.amounts[0], 5000 - 1600, "drewno pobrane")
-	assert_eq(done.update(T0 + 7200 * 1000 - 1), "", "przed 2 h w toku")
-	assert_eq(done.update(T0 + 7200 * 1000), "O6", "po 2 h zbadane")
+	assert_eq(e.amounts[0], 5000 - 1725, "drewno pobrane")
+	assert_eq(done.update(T0 + 13320 * 1000 - 1), "", "przed 3,7 h w toku")
+	assert_eq(done.update(T0 + 13320 * 1000), "O6", "po 3,7 h zbadane")
 	return true
 
 

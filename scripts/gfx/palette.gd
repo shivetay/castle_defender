@@ -65,7 +65,7 @@ const AGE_IV: Array[Color] = [
 const GREY_STONE: Array[Color] = [AGE_IV[8], AGE_IV[9], AGE_IV[10], AGE_IV[11]]
 const SLATE: Array[Color] = [AGE_IV[12], AGE_IV[13], AGE_IV[14]]
 const AGE_IV_ACCENT: Color = AGE_IV[15]
-## Paleta epoki V (twierdza bastionowa, #956, ADR 0125): 16 kolorów. Trawa, ciemne brązy drewna i ziemi oraz cień
+## Paleta epoki V (twierdza bastionowa, #956, ADR 0126): 16 kolorów. Trawa, ciemne brązy drewna i ziemi oraz cień
 ## są wspólne z epokami I–IV (teren się nie zmienia), dochodzi darń na okładzinach wałów, ceglana czerwień kurtyn,
 ## jasny piaskowiec narożników bastionów i fiolet proporców.
 const AGE_V: Array[Color] = [
@@ -90,7 +90,7 @@ const FLAG_ACCENTS: Array[Color] = [ACCENT, AGE_II_ACCENT, AGE_III_ACCENT, AGE_I
 ## ma ciemniejszy, ciepły gont i kamień podmurówki, epoka III lekko szary wapień bez bieli (nadal najjaśniejszy
 ## kamień epok) pod przygaszoną ciemną dachówką, a epoka IV chłodny ciemny kamień pod łupkiem. Rampy mają po 4 tony
 ## (ciemny → jasny). Proporce epoki III są przygaszone, ale jaśniejsze od dachówki, więc czytelne na dachu. Epoka V
-## (#956, ADR 0125) ma piaskowiec narożników, ceglaną czerwień kurtyn i darń okładzin, a dach z łupku epoki IV.
+## (#956, ADR 0126) ma piaskowiec narożników, ceglaną czerwień kurtyn i darń okładzin, a dach z łupku epoki IV.
 const BUILDING_AGES: Array[Color] = [
 	Color("3d3029"), Color("54412f"), Color("6b5540"), Color("84704f"),  # 0–3 gont epoki II
 	Color("4a4743"), Color("625e58"), Color("7b766d"), Color("968f83"),  # 4–7 kamień podmurówki epoki II
@@ -112,7 +112,7 @@ const LIMESTONE_DARK: Array[Color] = [BUILDING_AGES[8], BUILDING_AGES[9], BUILDI
 const ROOF_TILE_DARK: Array[Color] = [BUILDING_AGES[12], BUILDING_AGES[13], BUILDING_AGES[14], BUILDING_AGES[15]]
 const STONE_COLD: Array[Color] = [BUILDING_AGES[17], BUILDING_AGES[18], BUILDING_AGES[19], BUILDING_AGES[20]]
 const ROOF_SLATE: Array[Color] = [BUILDING_AGES[21], BUILDING_AGES[22], BUILDING_AGES[23], BUILDING_AGES[24]]
-## Budowle epoki V (#956, ADR 0125): piaskowiec narożników, cegła kurtyn i darń okładzin, rampy ciemny → jasny.
+## Budowle epoki V (#956, ADR 0126): piaskowiec narożników, cegła kurtyn i darń okładzin, rampy ciemny → jasny.
 const SANDSTONE_DARK: Array[Color] = [BUILDING_AGES[31], BUILDING_AGES[32], BUILDING_AGES[33], BUILDING_AGES[34]]
 const BRICK_CURTAIN: Array[Color] = [BUILDING_AGES[35], BUILDING_AGES[36], BUILDING_AGES[37], BUILDING_AGES[38]]
 const TURF_DARK: Array[Color] = [BUILDING_AGES[39], BUILDING_AGES[40], BUILDING_AGES[41]]

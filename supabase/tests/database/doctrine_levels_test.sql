@@ -63,11 +63,11 @@ select is(private.research_spend(pg_temp.r('{"done": ["G1"], "active": {"code": 
 select is(private.research_spend(pg_temp.r('{"done": ["A39"]}'), pg_temp.r('{"done": ["A39"], "active": {"code": "A39"}}')),
   '{0, 0, 0, 0}'::bigint[], 'zwykła technologia w toku po zbadaniu nie kosztuje drugi raz');
 select is(private.research_level_need_ms(pg_temp.r('{"done": ["G1"]}'), pg_temp.r('{"done": ["G1"], "levels": {"G1": 3}}')),
-  120000::numeric, 'dwa poziomy G1: 2 × 60 s');
+  180000::numeric, 'dwa poziomy G1 ★: 2 × 90 s');
 select is(private.research_level_need_ms(pg_temp.r('{"done": []}'), pg_temp.r('{"done": ["G1"], "levels": {"G1": 2}}')),
-  60000::numeric, 'nowa G1 z poziomem 2: pierwszy poziom liczy research_need_ms, drugi 60 s');
-select is(private.research_head_ms(pg_temp.r('{"done": ["G1"], "active": {"code": "G1"}}')), 60000::bigint,
-  'poziom w toku: kredyt czasu 60 s');
+  90000::numeric, 'nowa G1 z poziomem 2: pierwszy poziom liczy research_need_ms, drugi 90 s');
+select is(private.research_head_ms(pg_temp.r('{"done": ["G1"], "active": {"code": "G1"}}')), 90000::bigint,
+  'poziom w toku: kredyt czasu 90 s');
 
 -- ---- produkcja i limit utrzymania ----
 select is(private.food_production(pg_temp.r('{"done": ["G2"], "levels": {"G2": 3}}')), 25,

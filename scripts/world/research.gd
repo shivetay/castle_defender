@@ -16,8 +16,8 @@ enum Result { OK, BUSY, ALREADY_DONE, WRONG_AGE, MISSING_REQUIREMENTS, NO_RESOUR
 ## Komunikaty dla gracza (indeks = Result).
 const MESSAGES: Array[String] = ["", "Kolejka badań pełna", "Już zbadane", "Wymaga późniejszej epoki",
 		"Najpierw zbadaj wymagane technologie", "Brak surowców", "Nieznana technologia",
-		"Najpierw postaw budynek badań", "Najwyższy poziom w tej epoce", "Wybrano już perk władcy",
-		"Już w kolejce badań", "Perk władcy bez kolejki", "Nie ma w kolejce", "Kupiono już wszystkie miejsca",
+		"Najpierw postaw budynek badań", "Najwyższy poziom w tej epoce", "Wybrano już umiejętność władcy",
+		"Już w kolejce badań", "Umiejętność władcy bez kolejki", "Nie ma w kolejce", "Kupiono już wszystkie miejsca",
 		"Za mało złota"]
 
 ## Zbadane kody (kod → true).
@@ -156,22 +156,20 @@ func doctrine_step(tech_age: int) -> int:
 	return n
 
 
-## Koszt rozpoczęcia technologii `code` przy obecnym stanie badań: stały w epoce, a dla doktryny
-## rośnie z każdą wcześniejszą doktryną tej epoki. Technologia z TechTree.COST_FACTOR (S14, #39) kosztuje
-## wielokrotność, a silniejszy perk władcy przy zamianie dokłada opłatę w złocie (RulerPerks.swap_gold).
+## Koszt rozpoczęcia technologii `code` przy obecnym stanie badań: z miejsca w drzewku (ResearchConfig.tech_cost,
+## ADR 0125), a dla doktryny koszt epoki rosnący z każdą wcześniejszą doktryną tej epoki. Silniejsza umiejętność
+## władcy przy zamianie dokłada opłatę w złocie (RulerPerks.swap_gold).
 func cost_of(code: String) -> Array[int]:
 	var a := TechTree.age(code)
-	var out := ResearchConfig.cost(a, doctrine_step(a) if TechTree.is_doctrine(code) else 0)
-	var factor := TechTree.cost_factor(code)
-	for res in out.size():
-		out[res] *= factor
+	var out := ResearchConfig.doctrine_cost(a, doctrine_step(a)) if TechTree.is_doctrine(code) \
+			else ResearchConfig.tech_cost(code)
 	out[EconomyConfig.Res.GOLD] += RulerPerks.swap_gold(code, done)
 	return out
 
 
-## Czas badania technologii `code`: stały w jej epoce, razy TechTree.COST_FACTOR (S14, #39).
+## Czas badania technologii `code` z miejsca w drzewku (ResearchConfig.tech_time_ms, ADR 0125).
 func time_of(code: String) -> int:
-	return ResearchConfig.time_ms(TechTree.age(code)) * TechTree.cost_factor(code)
+	return ResearchConfig.tech_time_ms(code)
 
 
 ## Czy technologię można teraz zacząć badać w epoce `current_age` (bez sprawdzania surowców).
@@ -238,11 +236,8 @@ func start(code: String, current_age: int, economy: Economy, now_ms: int, grid: 
 func queued_cost(code: String) -> Array[int]:
 	var a := TechTree.age(code)
 	if TechTree.is_doctrine(code):
-		return ResearchConfig.cost(a, doctrine_step(a) - 1)
-	var out := ResearchConfig.cost(a, 0)
-	for res in out.size():
-		out[res] *= TechTree.cost_factor(code)
-	return out
+		return ResearchConfig.doctrine_cost(a, doctrine_step(a) - 1)
+	return ResearchConfig.tech_cost(code)
 
 
 ## Anuluje czekające badanie i zwraca jego koszt (queued_cost). Trwającego badania nie da się anulować.

@@ -530,7 +530,7 @@ static func gift_entry() -> Entry:
 
 static func ruler_entry() -> Entry:
 	var e := Entry.new(Lang.t("Władcy"), -1)
-	e.body.append(Lang.t("%s jest zawsze dostępny i nie ma perka. Nowych władców daje draft po sezonie.") % Rulers.ruler_name(
+	e.body.append(Lang.t("%s jest zawsze dostępny i nie ma umiejętności. Nowych władców daje draft po sezonie.") % Rulers.ruler_name(
 			Rulers.DEFAULT))
 	e.body.append(Lang.t("Top 4 sezonu z ligi od %s wzwyż przez 48 h ustawia kolejność władców w poczcie albo panelu władcy.") %
 			Lang.t(SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE - 1]))
@@ -538,6 +538,6 @@ static func ruler_entry() -> Entry:
 	e.body.append(Lang.t("Na starcie sezonu wybierasz władcę z odblokowanych. Wybór zostaje do końca sezonu."))
 	for id in Rulers.SEASONAL:
 		e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.innate_perk(id)])
-	e.body.append(Lang.t("Perk działa w każdej bitwie: w obronie zamku liczy się jego władca, w ataku władca atakującego."))
+	e.body.append(Lang.t("Umiejętność działa w każdej bitwie: w obronie zamku liczy się jego władca, w ataku władca atakującego."))
 	e.body.append(Lang.t("Łup Wodza maleje tylko w ataku na gracza. Czas budowy Komesa dotyczy budynków z Gospodarki."))
 	return e
