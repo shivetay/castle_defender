@@ -39,9 +39,9 @@ create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) retu
       jsonb_build_array(1, 5, p_manor, 30, 30, 2, 2), jsonb_build_array(2, 18, least(p_manor, 21), 10, 10, 2, 2))),
     'research', jsonb_build_object('done', p_done), 'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb))
 $$;
-select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A12", "G23", "A48", "A55"]', '[[1, 39, 1]]')),
+select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "G23", "A48", "A55"]', '[[1, 39, 1]]')),
   'unit_locked', 'Hajduk bez A56 odrzucony');
-select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A12", "G23", "A48", "A55", "A56"]', '[[1, 39, 1]]')),
+select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "G23", "A48", "A55", "A56"]', '[[1, 39, 1]]')),
   null::text, 'Hajduk z A56 w epoce V przechodzi');
 select is(private.castle_army_problem(pg_temp.army(20, '["O1", "G1", "A56"]', '[[1, 39, 1]]')),
   'unit_age', 'Hajduk w epoce IV odrzucony');
