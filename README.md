@@ -202,6 +202,10 @@ w sekcji „Następny etap”.
   (po G10 i G23), A56 Hajducy (po A55) i A57 Gwardia (po A49 i A24), w podzakładce V każdej gałęzi. Efekty są
   „wkrótce”, dopóki nie podepną ich zadania budynków i jednostek z #46. Migracja `age_five_techs` dopisuje je
   do drzewka i tabeli kosztów serwera, więc zamek epoki IV dostaje `research_age` (wgrywa właścicielka).
+- Odlewnia dział (#960, G13, ADR 0130): budynek 3×2 w Wytwórcach, od V.1, jeden na zamek, koszt jak Prochownia
+  (tymczasowy). Gotowa podwaja żelazo z każdej Kopalni rudy: cykl daje 2 żelaza z tych samych 2 kamieni i węgla,
+  na każdym poziomie Odlewni. Własny rysunek V.1–V.5 (piec z ceglanej czerwieni, hala z piaskowca, lufy na podwórzu).
+  Działa przyjdą osobno. Migracja `foundry` uczy serwer kosztu, poziomów od 21 i ×2 żelaza (wgrywa właścicielka).
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
   ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622),
