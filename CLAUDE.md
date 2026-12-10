@@ -227,7 +227,7 @@ tylko do nich odsyłają, więc aktualizujesz je, gdy zmienia się lista skilli 
 
 ## Skille AI
 
-W `.claude/skills/` jest 14 własnych skilli (4 bezpieczeństwa, 9 pracy z AI i 1 projektowania UI; te dwie ostatnie grupy po angielsku)
+W `.claude/skills/` jest 15 własnych skilli (4 bezpieczeństwa, 9 pracy z AI, 1 projektowania UI i 1 postów w mediach społecznościowych; trzy ostatnie grupy po angielsku)
 i 15 skilli skopiowanych z
 [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills)
 (Apache-2.0, commit `c6ca6c4`, licencja i NOTICE obok). Claude Code wczytuje je sam, gdy pasują
@@ -249,6 +249,7 @@ do zadania. Są pisane pod Godot 4.7, czyli pod naszą wersję.
 | `pvp-anti-cheat` (własny) | klient niezaufany: wynik, łup, ranking i tarcze z serwera, limity |
 | `user-data-privacy` (własny) | dane graczy, RODO, usuwanie konta, logi bez danych osobowych, sekrety |
 | `pixel-ui-design` (własny) | HUD, karty, panele, przyciski i ikony UI w pixel arcie, ramki epok, makieta przed kodem |
+| `social-media-posts` (własny) | posty na Facebooka: komiksy w pixel arcie z kodu, teksty, linki z UTM, planowanie w Upload-Post |
 | `security-review` (własny) | lista kontrolna review z wagą uwag (🔴/🟠/🟡) |
 | `grilling`, `/grill-me` (własne) | wywiad w rundach przed pracą: ticket, niejasna prośba, decyzja projektowa |
 | `adr` (własny) | zapis decyzji w `docs/castle-defender-vault/ADR/` i aktualizacja vaultu |
