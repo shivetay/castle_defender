@@ -197,6 +197,20 @@ Wóz bojowy (#627, [[ADR/0080-woz-bojowy|ADR 0080]], tymczasowe): osłania najwy
 
 Działo w Baszcie artyleryjskiej (#629, [[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]], tymczasowe): z O11 i przy żywej Prochowni, obok strzał baszty; kula 40 obrażeń, zasięg 10 kratek, przeładowanie 5 s, inni atakujący w obszarze 3×3 dostają 50%; najpierw machiny.
 
+### 1.11 Epoka V (ADR 0125, tymczasowe)
+
+Decyzja z #46 i #956 ([[ADR/0125-epoka-v-szkielet-i-przejscie|ADR 0125]]): poziomy 21–25 to V.1–V.5, krzywa ciągnie się bez spadku na przejściu, w tempie epoki IV (ok. +20% kosztu na poziom). Dwór ma jeden poziom na epokę ([[ADR/0123-dwor-jeden-poziom-na-epoke|ADR 0123]]): 21–24 za darmo, przebudowa na V to poziom 25.
+
+| Poziom | Ekran | Koszt (% kosztu poz. 1) | Czas (× czas poz. 1) | Umocnienia (× czas poz. 1) |
+| --- | --- | --- | --- | --- |
+| 21 | V.1 | 23800 | ×4200 | ×2145 |
+| 22 | V.2 | 28600 | ×5050 | ×2570 |
+| 23 | V.3 | 34300 | ×6050 | ×3070 |
+| 24 | V.4 | 41200 | ×7250 | ×3670 |
+| 25 | V.5 | 49400 | ×8700 (Wieża 145 h) | ×4395 |
+
+Przebudowa Dworu na V: 148000 / 122000 / 122000 (Dr/Ka/Ży) i 84 h; tyle mieści gród z 5 Magazynami IV.5 (suma pięciu dalszych poziomów by się nie zmieściła). Przejście IV → V: Dwór 20 i O14 ★ Szkoła włoska (tylko ta technologia). Premie 21–25 rosną w tempie 16–20 (Magazyn 35000 … 74000, wytrzymałość 3410 … 4550%, tempo szkolenia 1310 … 1790%, Młyn +64 … +80%). Limit armii: 4 miejsca za poziom Dworu V (najwyżej 165). Badania epoki V: 25600 / 19200 / 12800, 5 h. Doktryny do poziomu 5. Fale po samouczku: pułap wzrostu w epoce V, nagroda ×5, skład i towary jak w IV do czasu jednostek epoki V.
+
 ---
 
 ## 2. Krótka analiza problemów
