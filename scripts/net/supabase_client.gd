@@ -191,6 +191,8 @@ var state: int = State.DISABLED
 var config: SupabaseConfig
 var session: SupabaseSession
 var session_path := SupabaseSession.PATH
+## Nazwa karty graficznej z `_ready`; na SwiftShader klient nie zakłada konta gościa.
+var video_adapter := ""
 var sync_path := CastleSync.SyncState.PATH
 ## Rewizja zamku na serwerze, od której zaczyna się stan na telefonie (#23).
 var sync_state := CastleSync.SyncState.new()
@@ -404,6 +406,7 @@ func _ready() -> void:
 	if not config.is_ready():
 		_set_state(State.DISABLED)
 		return
+	video_adapter = RenderingServer.get_video_adapter_name()
 	_http = HTTPRequest.new()
 	_http.timeout = TIMEOUT_S
 	add_child(_http)
@@ -568,11 +571,21 @@ func connect_now() -> void:
 		_failures = 0
 		_set_state(State.ONLINE)
 		return
+	if session == null and is_test_renderer(video_adapter):
+		# automat testowy Google Play: gra działa offline i nie zostawia pustego konta gościa
+		_set_state(State.DISABLED)
+		return
 	_set_state(State.CONNECTING)
 	if session != null:
 		_send(Call.REFRESH, REFRESH_PATH, {"refresh_token": session.refresh_token})
 	else:
 		_send(Call.SIGNUP, SIGNUP_PATH, {})
+
+
+## SwiftShader (programowy OpenGL ES) mają tylko emulatory i urządzenia testowe Google Play, które
+## sprawdzają każdy wgrany build; prawdziwy telefon go nie używa (godotengine/godot#109550).
+static func is_test_renderer(adapter: String) -> bool:
+	return adapter.to_lower().contains("swiftshader")
 
 
 # --- Konto Google (#292, ADR 0032) -------------------------------------------------------------
