@@ -13,7 +13,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `queue_panel.gd` | Kolejka budowy; przy budowie w toku przycisk Reklama (skrócenie za reklamę z nagrodą, #33) |
 | `research_panel.gd` | Drzewko badań |
 | `recruit_panel.gd` | Ekran Wojsko / rekrutacja |
-| `attack_panel.gd` / `attack_planner.gd` | Atak i plan manewrów; przycisk „Start: <strona> ▸” i znacznik startu na mapie (#601) |
+| `attack_panel.gd` / `attack_planner.gd` | Atak i plan manewrów; przycisk „Obóz 2: <strona> ▸” (#834) i znacznik startu na mapie (#601) |
 | `defense_panel.gd` | Ustawienia obrony |
 | `target_picker.gd` | Wyprawa: 3 karty celów w ramkach epoki z portretem na tarczy herbowej, gracze z serwera i boty (#24, #673) |
 | `bot_picker.gd` | Pełna lista 20 zamków-botów w panelu epoki z zakładkami epok (#26, #673); Planuj otwiera Skład wyprawy, potem plan (#312, #653) |

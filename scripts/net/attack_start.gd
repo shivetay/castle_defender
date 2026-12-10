@@ -36,7 +36,6 @@ static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null,
 		d["sim_version"] = VerifyJob.project_sim_version()
 		if general >= 0 and general < Generals.count():
 			d["general"] = general
-		plan.put_side(d)  # strona startu (#601): na zamku-bocie każda, tylko po wyborze innej niż domyślna
 	return d
 
 

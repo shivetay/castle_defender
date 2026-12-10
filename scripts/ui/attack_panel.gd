@@ -11,10 +11,9 @@ extends Control
 ## i imieniem (#597, GeneralCard), którego dotknięcie otwiera dymek premii z przyciskiem Zmień.
 ## Obok niego napis o zwiadzie na ten cel (#576), np. „Zwiad: odsłonięte 35% zamku” albo „Bez zwiadu: zamek we mgle”.
 ## Na karcie jest też siła ataku z ikoną hełmu (#604), jak siła obrony z tarczą na karcie komendanta (Obrona).
-## Pod kartą przycisk „Start: <strona> ▸” (#601, #834, ADR 0110) przełącza stronę startu ataku wśród dostępnych
-## (`sides`: każda z lądem, także bez zwiadu). Gdy dostępna jest tylko jedna, przycisk jest wyszarzony, a dotknięcie
-## mówi na pasku, czemu (SIDE_NOTE_WATER). Pod nim „Start 2: <strona>/brak ▸” (#834) przełącza drugi start wśród stron
-## odsłoniętych zwiadem (`scouted`) innych niż pierwszy; bez takich stron (i na zamku-bocie) jest wyszarzony z notką.
+## Pierwszy start ataku jest zawsze domyślny, z drogi u dołu mapy (AttackSide.default_side): gracz go nie wybiera.
+## Pod kartą przycisk „Obóz 2: <strona>/brak ▸” (#834) przełącza drugi start wśród stron odsłoniętych udanym zwiadem
+## (`scouted`) innych niż pierwszy; bez takich stron (i na zamku-bocie) jest wyszarzony z notką.
 ## Przy drugim starcie trzeci przycisk „Wejście: start 1/2 ▸” mówi, z którego startu wchodzi wybrany oddział.
 
 signal attack_requested
@@ -27,7 +26,7 @@ signal hint(message: String)
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
 ## GENERAL: okrąg generała na karcie, CHANGE: Zmień w dymku premii (#597).
 ## SIDE2: drugi start, ENTRY: start wybranego oddziału (#834).
-enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, SIDE, CHANGE, SIDE2, ENTRY, PANEL = 40,
+enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, CHANGE, SIDE2, ENTRY, PANEL = 40,
 		SQUAD = 100,
 		PICK = 200 }
 const COLUMN: Array[int] = [Target.MANOEUVRE, Target.START, Target.RETREAT, Target.CLEAR, Target.ATTACK, Target.BACK]
@@ -75,14 +74,12 @@ const ATTACK_GAP := 3
 const INFO_GAP := 8
 ## Wiersz „Więcej” na liście manewrów (następna strona, #106).
 const MORE := -1
-## Przycisk strony startu (#601): SIDE_GAP px pod kartą generała, napis z SIDE_PAD px marginesu i strzałką ▸
+## Przyciski stron startu (#834): SIDE_GAP px pod kartą generała, napis z SIDE_PAD px marginesu i strzałką ▸
 ## (SIDE_ARROW, 3×5 px) SIDE_ARROW_GAP px za napisem.
 const SIDE_GAP := 3
 const SIDE_PAD := 4
 const SIDE_ARROW_GAP := 2
 const SIDE_ARROW: Array[String] = ["X..", "XX.", "XXX", "XX.", "X.."]
-## Notka przy jednej dostępnej stronie: pozostałe krawędzie to woda.
-const SIDE_NOTE_WATER := "Inne strony odcina woda"
 ## Notki wyszarzonego drugiego startu (#834): na gracza bez zwiadu innej strony i na zamku-bocie.
 const SIDE2_NOTE_SCOUT := "Drugi obóz: zwiad innej strony"
 const SIDE2_NOTE_BOT := "Na zamku-bocie jeden obóz"
@@ -95,8 +92,6 @@ var commander := -1
 var scout_note := ""
 ## Oddziały w rezerwie za 1. falą (#691, ADR 0070): plan ich nie ma, panel pokazuje „Rezerwa: M oddz.”.
 var reserves := 0
-## Strony startu do wyboru (#601, AttackSide.available; ustawia main).
-var sides: Array[int] = []
 ## Strony odsłonięte zwiadem (#834, PlayerCastle.scouted_sides; ustawia main): drugi start tylko na nich.
 var scouted: Array[int] = []
 ## Cel to zamek-bot (#834): drugiego startu nie ma.
@@ -250,11 +245,6 @@ static func card_loot(army: Array) -> String:
 	return text + (" (+%d)" % wagons if wagons > 0 else "")
 
 
-## Napis przycisku strony obozu (#601, #400): „Obóz: Północ”.
-static func side_label(side: int) -> String:
-	return Lang.t("Obóz: %s") % Lang.t(AttackSide.NAMES[clampi(side, 0, AttackSide.NAMES.size() - 1)])
-
-
 ## Napis przycisku drugiego obozu (#834, #400): „Obóz 2: Wschód” albo „Obóz 2: brak”.
 static func side2_label(side2: int) -> String:
 	return Lang.t("Obóz 2: %s") % (Lang.t(AttackSide.NAMES[side2]) if side2 >= 0 and side2 < AttackSide.NAMES.size() else Lang.t("brak"))
@@ -265,24 +255,17 @@ static func entry_label(second: bool) -> String:
 	return Lang.t("Wejście: obóz %d") % (2 if second else 1)
 
 
-## Przycisk strony startu (#601): pod kartą generała, szeroki na najdłuższy napis trzech przycisków stron (#834)
+## Przycisk drugiego startu (#834): pod kartą generała, szeroki na najdłuższy napis obu przycisków stron
 ## ze strzałką, wysoki jak przyciski.
-static func side_rect(left: float) -> Rect2:
+static func side2_rect(left: float) -> Rect2:
 	var labels: Array[String] = [side2_label(-1), entry_label(false), entry_label(true)]
 	for side in AttackSide.NAMES.size():
-		labels.append(side_label(side))
 		labels.append(side2_label(side))
 	var w := 0
 	for text in labels:
 		w = maxi(w, PixelFont.text_width(text))
 	w += 2 * SIDE_PAD + SIDE_ARROW_GAP + SIDE_ARROW[0].length()
 	return Rect2(Vector2(left, card_rect(left).end.y + SIDE_GAP), Vector2(w, Hud.BUTTON_SIZE.y))
-
-
-## Przycisk drugiego startu (#834): SIDE_GAP px pod przyciskiem strony, tej samej wielkości.
-static func side2_rect(left: float) -> Rect2:
-	var r := side_rect(left)
-	return Rect2(r.position + Vector2(0, r.size.y + SIDE_GAP), r.size)
 
 
 ## Przycisk startu wybranego oddziału (#834): SIDE_GAP px pod drugim startem, tej samej wielkości.
@@ -453,8 +436,6 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 		return Target.GENERAL
 	if card_rect(left).has_point(p):
 		return Target.PANEL
-	if side_rect(left).has_point(p):
-		return Target.SIDE
 	if side2_rect(left).has_point(p):
 		return Target.SIDE2
 	if entry and entry_rect(left).has_point(p):
@@ -647,9 +628,6 @@ func activate(t: int) -> void:
 				generals.next_attack(commander)
 				changed.emit(general_message(generals))
 			return
-		Target.SIDE:
-			next_side()
-			return
 		Target.SIDE2:
 			next_second()
 			return
@@ -675,26 +653,11 @@ func activate(t: int) -> void:
 				changed.emit(Lang.t("Oddział %d: %s") % [o.squad, entry_label(o.second)])
 
 
-## Bieżąca strona startu planu (#601) na mapie celu.
+## Strona pierwszego startu na mapie celu: zawsze domyślna, z drogi wejścia (AttackSide.default_side).
 func current_side() -> int:
-	if planner == null or planner.plan == null or planner.bot == null:
+	if planner == null or planner.bot == null:
 		return AttackSide.Side.SOUTH
-	return AttackSide.current(planner.plan, planner.bot.grid.terrain)
-
-
-## Następna dostępna strona startu (#601): zmienia plan i wejście na mapie celu. Przy jednej stronie tylko notka.
-func next_side() -> void:
-	if planner == null or planner.plan == null or planner.bot == null:
-		return
-	if sides.size() <= 1:
-		hint.emit(Lang.t(SIDE_NOTE_WATER))
-		return
-	var terrain := planner.bot.grid.terrain
-	AttackSide.choose(planner.plan, terrain, AttackSide.next(sides, current_side()))
-	# wejście na mapie planu: strzałki, postój Ostrzału i strefa startu liczą się od niego
-	planner.bot.spawn = AttackSide.start_cell(terrain, planner.plan.side)
-	fit_second()
-	changed.emit(side_label(current_side()))
+	return AttackSide.default_side(planner.bot.grid.terrain)
 
 
 ## Strony drugiego startu do wyboru (#834): odsłonięte zwiadem, z lądem, inne niż pierwszy start; na bocie żadna.
@@ -846,10 +809,9 @@ func _draw_card() -> void:
 				Palette.INK if k == 0 else Palette.THATCH[2])
 
 
-## Przyciski stron startu (#601, #834): pierwszy start (przy jednej stronie wyszarzony), drugi start (bez stron
-## odsłoniętych zwiadem wyszarzony) i, przy drugim starcie z wybranym oddziałem, start tego oddziału.
+## Przyciski stron startu (#834): drugi start (bez stron odsłoniętych zwiadem wyszarzony) i, przy drugim starcie
+## z wybranym oddziałem, start tego oddziału.
 func _draw_side() -> void:
-	_draw_side_button(side_rect(content_left), side_label(current_side()), sides.size() <= 1, Target.SIDE)
 	_draw_side_button(side2_rect(content_left), side2_label(planner.plan.side2 if planner.plan != null else -1),
 			second_options().is_empty(), Target.SIDE2)
 	if entry_shown():

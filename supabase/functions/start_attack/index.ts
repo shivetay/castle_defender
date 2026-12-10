@@ -15,8 +15,8 @@
 // #427 (ADR 0019): z planem odpowiedź mówi też (`server_losses`), czy straty armii odejmie serwer.
 // #691 (ADR 0070): armia z rezerwami idzie w kolejności wejścia z `front` (oddziały 1. fali). Limity fal sprawdza
 // begin_attack; odpowiedź oddaje zapisane fale (`front`, `squad_limit`), z których telefon i worker liczą bitwę.
-// #601 (ADR 0084): z planem na zamek-bota żądanie może nieść stronę startu (`side`, 0..3, każda wolna); odpowiedź
-// oddaje zapisaną stronę (`side`, bez klucza: domyślna). Przy ataku na gracza stronę wybiera się dopiero w launch_attack.
+// #601 (ADR 0084): pole `side` (0..3) to pierwsza strona startu na zamek-bota. Od ADR 0127 pierwszy start jest zawsze
+// domyślny i baza odrzuca każde `side` jako `bad_side`; odpowiedź oddaje zapisaną stronę (`side`, bez klucza: domyślna).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { attackRulers } from "../_shared/attack_rulers.ts";

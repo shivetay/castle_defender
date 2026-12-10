@@ -1051,7 +1051,6 @@ Rezerwa: %d oddz.,Reserve: %d sqd
 Rezerwa: %d,Reserve: %d
 Rez. %d,Res. %d
 Łup %d,Loot %d
-Obóz: %s,Camp: %s
 Obóz 2: %s,Camp 2: %s
 brak,none
 Wejście: obóz %d,Entry: camp %d
@@ -1162,7 +1161,6 @@ Dodaj co najmniej jeden oddział do fali 1,Add at least one squad to wave 1
 Manewry,Manoeuvres
 Cel i trasa wyczyszczone,Target and route cleared
 "Wyczyszczone, postój: auto","Cleared, halt: auto"
-Inne strony odcina woda,Water cuts off the other sides
 "Dotknij budynku: cel, trawy: punkt trasy",Tap a building: target; grass: route point
 Cel: nieznany budynek,Target: unknown building
 "Wóz: dotknij trawy, ostatni punkt to postój","Wagon: tap grass, the last point is the halt"
@@ -1857,8 +1855,8 @@ Generał dowodzi całym atakiem albo całą obroną; jego perki działają na ws
 "Przycisk Odwet jest w Historii obron. Napastnik musi być w Twojej epoce, a każdy atak pomścisz raz.","The Avenge button is in the Defence log. The attacker must be in your age, and each attack can be avenged once."
 "Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.","Revenge gives wood, stone and food, but no gold. Ranking changes as usual."
 "Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet.",Revenge cannot be avenged. The attacker sees in their log that it was revenge.
-"Na planie ataku wybierasz krawędź mapy, na której armia rozbija obóz i skąd wchodzi. Bez zwiadu też.",On the attack plan you choose the map edge where your army makes camp and enters from. Even without scouting.
-"Zwiad daje drugi obóz na stronie, którą odsłonił. Przy każdym oddziale wybierasz obóz 1 albo 2.",Scouting gives a second camp on the side it revealed. For each squad you choose camp 1 or 2.
+"Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi.",The first camp is always at the bottom of the map by the road; the army enters from there.
+"Udany zwiad daje drugi obóz na stronie, którą odsłonił. Przy każdym oddziale wybierasz obóz 1 albo 2.",A successful scout gives a second camp on the side it revealed. For each squad you choose camp 1 or 2.
 Rezerwy wchodzą z pierwszego obozu. Na zamku-bocie jest jeden obóz.,Reserves enter from the first camp. Against a bot castle there is one camp.
 "Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.","A season lasts a few weeks. Your league depends on attack or defence Elo, from %s to %s."
 "Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig.","Notice board, Season tab: time left, your league, the next threshold, progress and league rewards."

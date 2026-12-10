@@ -240,7 +240,6 @@ func _panel(scouted: Array[int], on_bot: bool = false) -> AttackPanel:
 	planner.selected = 1
 	var panel := AttackPanel.new()
 	panel.planner = planner
-	panel.sides = AttackSide.available(planner.bot.grid.terrain)
 	panel.scouted = scouted
 	panel.on_bot = on_bot
 	return panel
@@ -255,22 +254,22 @@ func test_second_button_layout() -> bool:
 	var view := Vector2(320, 180)
 	var left := float(Hud.CORNER_INSET)
 	var right := view.x - Hud.CORNER_INSET
-	var rects: Array[Rect2] = [AttackPanel.side_rect(left), AttackPanel.side2_rect(left), AttackPanel.entry_rect(left)]
+	var rects: Array[Rect2] = [AttackPanel.side2_rect(left), AttackPanel.entry_rect(left)]
 	for r in rects:
 		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku co najmniej 12×12")
 		assert_true(r.end.y < AttackPanel.panel_rect(view, left, right).position.y, "nad dolnym panelem")
 		for i in AttackPanel.COLUMN.size():
 			assert_true(not r.intersects(AttackPanel.column_button_rect(right, i)), "bez kolumny przycisków %d" % i)
-	assert_true(not rects[0].intersects(rects[1]) and not rects[1].intersects(rects[2]), "przyciski się nie nakładają")
+	assert_true(not rects[0].intersects(rects[1]), "przyciski się nie nakładają")
 	var w := rects[0].size.x - 2 * AttackPanel.SIDE_PAD - AttackPanel.SIDE_ARROW_GAP - AttackPanel.SIDE_ARROW[0].length()
 	for side in range(-1, 4):
 		assert_true(PixelFont.text_width(AttackPanel.side2_label(side)) <= w, "„%s”" % AttackPanel.side2_label(side))
 	assert_true(PixelFont.text_width(AttackPanel.entry_label(true)) <= w, "napis startu oddziału")
-	assert_eq(AttackPanel.target_at(rects[1].get_center(), view, left, right, 3), AttackPanel.Target.SIDE2,
+	assert_eq(AttackPanel.target_at(rects[0].get_center(), view, left, right, 3), AttackPanel.Target.SIDE2,
 			"dotknięcie drugiego startu")
-	assert_eq(AttackPanel.target_at(rects[2].get_center(), view, left, right, 3), AttackPanel.Target.NONE,
+	assert_eq(AttackPanel.target_at(rects[1].get_center(), view, left, right, 3), AttackPanel.Target.NONE,
 			"bez drugiego startu przycisku oddziału nie ma")
-	assert_eq(AttackPanel.target_at(rects[2].get_center(), view, left, right, 3, true), AttackPanel.Target.ENTRY,
+	assert_eq(AttackPanel.target_at(rects[1].get_center(), view, left, right, 3, true), AttackPanel.Target.ENTRY,
 			"dotknięcie startu oddziału")
 	return true
 
@@ -298,18 +297,6 @@ func test_second_button_cycles_and_entry_toggles() -> bool:
 	assert_eq(panel.planner.plan.side2, -1, "po pełnym kole brak drugiego startu")
 	assert_eq(panel.planner.bot.spawn2, AttackSide.NONE, "i bez znacznika")
 	assert_eq(AttackPlanner.entry_of(o, panel.planner.bot), panel.planner.bot.spawn, "strzałka od pierwszego")
-	_free(panel)
-	return true
-
-
-func test_first_side_onto_second_drops_it() -> bool:
-	var panel := _panel([0, 1, 2, 3] as Array[int])
-	panel.activate(AttackPanel.Target.SIDE2)
-	var side2 := panel.planner.plan.side2
-	while panel.current_side() != side2:
-		panel.activate(AttackPanel.Target.SIDE)
-	assert_eq(panel.planner.plan.side2, -1, "pierwszy start na stronie drugiego: drugi znika")
-	assert_eq(panel.planner.bot.spawn2, AttackSide.NONE, "znacznik też")
 	_free(panel)
 	return true
 
