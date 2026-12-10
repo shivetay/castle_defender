@@ -11,6 +11,37 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.14.2] - 2026-12-10
+
+### Dodane
+
+- Epoka V: przejście z Dworu IV.5 ze Szkołą włoską, poziomy 21–25 i paleta (#956) (#972)
+- Atak: pierwszy start zawsze z dołu mapy, wybór strony tylko po zwiadzie (#974)
+- Kurtyna ziemna z okładziną: mur epoki V odporny na kule z O15 (#958) (#975)
+- Odlewnia dział: podwaja żelazo z Kopalni rudy (#960) (#983)
+- Hajduk: lekka jednostka epoki V z salwą i szablą (#961) (#984)
+- Karta ruiny: stopień zniszczenia i odliczanie odbudowy (#989) (#991)
+
+### Zmienione
+
+- Ogłoszenie nowej wersji na kanale #patch-notes w Discordzie (#971)
+- Władca: umiejętności zamiast perków w drzewku badań (#955)
+
+### Naprawione
+
+- Wdrożenie Supabase z CI przez pooler IPv4 (#944)
+- Przycisk Zgody na reklamy otwiera formularz Google (#945) (#946)
+- Dwór: krótsza przebudowa na kolejną epokę, 8 h na epokę II (#947) (#948)
+- Nowy budynek od późniejszej epoki buduje się krócej (#950) (#951)
+- Angielskie napisy bez polskich wtrąceń i komunikaty gońców zamiast serwera (#949)
+- Pieczęć reklamy nie zużywa ofert z Targu (#977) (#976)
+- Bez pustych kont gościa z urządzeń testowych Google Play (#979) (#978)
+- Panel budowy: Postaw wyłączone, gdy Poborca już stoi (#980) (#982)
+- Wieża i brama nie domykają same luk w murach (#985) (#986)
+- Zacznij od nowa: reset kończy się także po zerwanym połączeniu (#987) (#988)
+- Dwór: przebudowa na epokę V zablokowana do czasu jej ukończenia (#990)
+- Okno wyniku: zabici wrogowie i stracone jednostki (#992) (#993)
+
 ## [0.14.1] - 2026-12-09
 
 ### Naprawione
