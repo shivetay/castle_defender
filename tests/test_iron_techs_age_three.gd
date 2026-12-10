@@ -59,7 +59,7 @@ func test_rows_after_same_age() -> bool:
 		var codes := TechTree.in_branch(TechTree.branch(code))
 		var at := codes.find(code)
 		for i in range(at + 1, codes.size()):
-			assert_true(TechTree.age(codes[i]) >= TechTree.age(code) or TechTree.effect(codes[i]).begins_with("perk władcy"),
+			assert_true(TechTree.age(codes[i]) >= TechTree.age(code) or TechTree.effect(codes[i]).begins_with("umiejętność władcy"),
 					"%s przed %s z wcześniejszej epoki" % [code, codes[i]])
 	return true
 
@@ -83,13 +83,13 @@ func test_age_gating() -> bool:
 	return true
 
 
-## Stały koszt epoki (nie doktryny) i budynek badań gałęzi.
+## Koszt z drzewka (nie doktryny, ADR 0125) i budynek badań gałęzi.
 func test_cost_and_research_building() -> bool:
 	var r := Research.new()
 	for code: String in WANT:
 		var tech_age := int((WANT[code] as Array)[1])
-		assert_eq(r.cost_of(code), ResearchConfig.cost(tech_age, 0), "%s po stałym koszcie epoki" % code)
-		assert_eq(r.time_of(code), ResearchConfig.time_ms(tech_age), "%s trwa jak epoka" % code)
+		assert_eq(r.cost_of(code), ResearchConfig.tech_cost(code), "%s po koszcie z drzewka" % code)
+		assert_true(r.time_of(code) >= ResearchConfig.BASE_TIME_S[tech_age] * 1000, "%s nie krócej niż epoka" % code)
 		var building := K.BARRACKS if TechTree.branch(code) == TechTree.Branch.ATTACK else K.MANOR
 		assert_eq(ResearchConfig.research_building(code), building, "%s: budynek badań gałęzi" % code)
 	return true

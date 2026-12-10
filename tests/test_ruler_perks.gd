@@ -102,7 +102,7 @@ func test_first_perk_tech_locks_other_lines() -> bool:
 	r.update(r.finish_ms())
 	for code: String in ["A60", "A61", "O23", "O24", "U14", "U15"]:
 		assert_eq(r.check(code, 1), RR.RULER_PERK_LOCKED, "%s zablokowana" % code)
-		assert_eq(ResearchPanel.state_text(r, code, 1, 0), "inny perk władcy", "%s: stan na kafelku" % code)
+		assert_eq(ResearchPanel.state_text(r, code, 1, 0), "inna umiejętność", "%s: stan na kafelku" % code)
 	assert_eq(r.check("G26", 0), RR.WRONG_AGE, "poziom 2 dopiero w epoce II")
 	assert_eq(r.check("G26", 1), RR.OK, "w epoce II poziom 2 tej samej linii")
 	assert_eq(r.check("A1", 0), RR.OK, "zwykłe technologie bez zmian")

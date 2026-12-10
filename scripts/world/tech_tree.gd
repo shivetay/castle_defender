@@ -86,18 +86,18 @@ const TECHS: Array = [
 	["A13", "Bombardy", Branch.ATTACK, 3, false, ["A12"], "jednostki Taraśnica i Bombarda"],
 	["A14", "Kule żeliwne", Branch.ATTACK, 3, false, ["A13"], "jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi"],
 	["A25", "Tabor wozowy", Branch.ATTACK, 3, false, ["A12"], "jednostka Wóz wojenny: ruchoma osłona dla 4 strzelców"],
-	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "perk władcy: +10% obrażeń w ataku, wyklucza inne perki"],
-	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "perk władcy: Zdobywca i +15% łupu z PvP"],
-	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "perk władcy: Łupieżca i machiny +15% HP w ataku"],
-	["A63", "Wódz-uzdrowiciel", Branch.ATTACK, 2, false, ["S14"], "perk władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana perka za 500 zł"],
+	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "umiejętność władcy: +10% obrażeń w ataku, wyklucza inne umiejętności"],
+	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "umiejętność władcy: Zdobywca i +15% łupu z PvP"],
+	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "umiejętność władcy: Łupieżca i machiny +15% HP w ataku"],
+	["A63", "Wódz-uzdrowiciel", Branch.ATTACK, 2, false, ["S14"], "umiejętność władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana umiejętności za 500 zł"],
 	["O1", "Sypanie kopców", Branch.DEFENSE, 0, true, [], "budynek Gródek stożkowaty, warunek przejścia I → II"],
 	["O2", "Zaostrzone pale", Branch.DEFENSE, 0, false, [], "ostrokół +20% wytrzymałości, budynek Kasztelania"],
 	["O3", "Fosa z kolcami", Branch.DEFENSE, 0, false, ["O2"], "suchy rów rani wrogów"],
 	["O25", "Wysunięte straże", Branch.DEFENSE, 0, false, [], "strefa obrony +1 kratka na poziom"],
-	["O23", "Gospodarz grodu", Branch.DEFENSE, 0, false, [], "perk władcy: budynki +10% wytrzymałości, wyklucza inne perki"],
-	["O24", "Gospodarz grodu II", Branch.DEFENSE, 1, false, ["O23"], "perk władcy: budynki +15% wytrzymałości"],
-	["O28", "Gospodarz grodu III", Branch.DEFENSE, 2, false, ["O24"], "perk władcy: budynki +20% wytrzymałości"],
-	["O29", "Pan na zamku", Branch.DEFENSE, 2, false, ["S14"], "perk władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana perka za 500 zł"],
+	["O23", "Gospodarz grodu", Branch.DEFENSE, 0, false, [], "umiejętność władcy: budynki +10% wytrzymałości, wyklucza inne umiejętności"],
+	["O24", "Gospodarz grodu II", Branch.DEFENSE, 1, false, ["O23"], "umiejętność władcy: budynki +15% wytrzymałości"],
+	["O28", "Gospodarz grodu III", Branch.DEFENSE, 2, false, ["O24"], "umiejętność władcy: budynki +20% wytrzymałości"],
+	["O29", "Pan na zamku", Branch.DEFENSE, 2, false, ["S14"], "umiejętność władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana umiejętności za 500 zł"],
 	["O4", "Zasieki", Branch.DEFENSE, 1, false, ["O3"], "budynek Zasieki: rani i spowalnia konnicę"],
 	["O5", "Hurdycje", Branch.DEFENSE, 1, false, ["O1"], "drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał"],
 	["O30", "Wycieczki na machiny", Branch.DEFENSE, 1, false, ["O1"], "zadanie konnicy Na machiny"],
@@ -127,27 +127,27 @@ const TECHS: Array = [
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
-	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "perk władcy: +10% produkcji, wyklucza inne perki"],
-	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "perk władcy: Gospodarny i budowa -10% czasu"],
-	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "perk władcy: Budowniczy i +10% złota z botów i fal PvE"],
+	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności"],
+	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
+	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE"],
 	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi, budynek Kapliczka"],
 	["U2", "Zielarstwo", Branch.UTILITY, 0, false, [], "10% rannych wraca do służby po bitwie"],
 	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "+10 morale załogi, Kapliczka staje się Kaplicą"],
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik (efekt wkrótce)"],
-	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "perk władcy: +10 morale załogi, wyklucza inne perki"],
-	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "perk władcy: +15 morale załogi"],
-	["U16", "Ukochany władca III", Branch.UTILITY, 2, false, ["U15"], "perk władcy: +20 morale załogi"],
+	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "umiejętność władcy: +10 morale załogi, wyklucza inne umiejętności"],
+	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "umiejętność władcy: +15 morale załogi"],
+	["U16", "Ukochany władca III", Branch.UTILITY, 2, false, ["U15"], "umiejętność władcy: +20 morale załogi"],
 	["S1", "Tropiciele", Branch.SPECIAL, 0, false, [], "budynek Stanica zwiadu, jednostka Tropiciel, zwiad odsłania 20% zamku przeciwnika"],
 	["S2", "Ogniska sygnałowe", Branch.SPECIAL, 0, false, [], "budynek Wieża ogniowa"],
 	["S3", "Dom zwiadowców", Branch.SPECIAL, 1, false, ["S1"], "Stanica zwiadu staje się Domem zwiadowców, jednostka Zwiadowca, zwiad +10% zasięgu i szansy"],
 	["S5", "Doktryna", Branch.SPECIAL, 2, false, ["S3"], "doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka"],
-	["S14", "Kancelaria władcy", Branch.SPECIAL, 2, false, ["S5"], "pozwala zamienić perk władcy na silniejszy: A63 albo O29"],
+	["S14", "Kancelaria władcy", Branch.SPECIAL, 2, false, ["S5"], "pozwala zamienić umiejętność władcy na silniejszą: A63 albo O29"],
 	["S8", "Sieć szpiegów", Branch.SPECIAL, 3, false, ["S5"], "1 darmowy sabotaż na dzień bez reklamy (efekt wkrótce)"],
 ]
 
 ## Doktryny: technologie, których cały efekt to premia liczbowa (procent ataku, zasięgu, produkcji albo
-## kratki strefy obrony, O25 #342), bez nowych budynków, jednostek i manewrów. Tylko one drożeją z każdą kolejną doktryną tej samej epoki
-## (ResearchConfig.cost); pozostałe technologie mają stały koszt epoki (decyzja właścicielki).
+## kratki strefy obrony, O25 #342), bez nowych budynków, jednostek i manewrów. Mają wspólny koszt epoki i drożeją z każdą kolejną
+## doktryną tej samej epoki (ResearchConfig.doctrine_cost); pozostałe technologie biorą koszt z miejsca w drzewku (ADR 0125).
 const DOCTRINES: Array[String] = ["A1", "A2", "G1", "G2", "O25"]
 ## Doktryny, które da się badać ponownie na kolejne poziomy: gospodarcze (produkcja), ataku (bitwa,
 ## Battle.tech_level; poziom atakującego przychodzi z serwera w `techs` jako „A1:3”) i O25 Wysunięte
@@ -159,8 +159,8 @@ const DOCTRINE_LEVEL_PERCENT := 5
 ## i IV też 5 (#607), jak serwer (`private.doctrine_max_level`).
 const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5, 5, 5]
 
-## Technologie droższe od zwykłych w swojej epoce (#39, ADR 0054): kod → mnożnik kosztu i czasu.
-## S14 Kancelaria władcy kosztuje i trwa 3 razy dłużej niż zwykła technologia epoki III.
+## Technologie droższe, niż wynika z ich miejsca w drzewku (#39, ADR 0054, ADR 0125): kod → mnożnik kosztu i czasu.
+## S14 Kancelaria władcy kosztuje i trwa 3 razy więcej.
 const COST_FACTOR := {"S14": 3}
 
 ## Efekty, które już działają: kod → [surowiec (EconomyConfig.Res), premia do produkcji w %].

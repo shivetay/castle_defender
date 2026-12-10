@@ -118,10 +118,10 @@ select is(private.castle_goods_problem(pg_temp.castle(pg_temp.goods(0, 21))), 'b
 select is(private.castle_goods_problem(pg_temp.castle(pg_temp.goods(1001))), 'goods_over_capacity',
   'towar ponad zbrojownię');
 select is(private.research_need_ms('{}', '{A1}'), 60000::numeric, 'pierwsza technologia epoki I: 60 s');
-select is(private.research_need_ms('{A1}', '{A1,A2,O1}'), 120000::numeric, 'druga i trzecia: po 60 s (czas stały w epoce)');
-select is(private.research_need_ms('{}', '{G6}'), 1800000::numeric, 'pierwsza technologia epoki II: 30 min');
-select is(private.research_need_ms('{}', '{A1,A2,O1,G1,G2,O2,G18,G21,U1}'), 540000::numeric,
-  'nowe konto: 9 technologii to 9 min, mniej niż 6 h zapasu gry bez sieci');
+select is(private.research_need_ms('{A1}', '{A1,A2,O1}'), 150000::numeric, 'A2 60 s i O1 ★ 90 s (ADR 0125)');
+select is(private.research_need_ms('{}', '{G6}'), 4590000::numeric, 'G6 ★ epoki II: 76,5 min (ADR 0125)');
+select is(private.research_need_ms('{}', '{A1,A2,O1,G1,G2,O2,G18,G21,U1}'), 600000::numeric,
+  'nowe konto: 9 technologii to 10 min, mniej niż 6 h zapasu gry bez sieci');
 select is(private.train_ms(0, 1), 20000::bigint, 'topornik w Koszarach 1: 20 s');
 select is(private.train_ms(0, 5), 10000::bigint, 'Koszary 5: dwa razy szybciej');
 select is(private.train_ms(0, 9), 5882::bigint, 'Koszary II.4: 340 procent (#387, *_training_age_two.sql)');
@@ -141,7 +141,7 @@ select throws_ok($$update public.castles set goods_credit = '[9999999]'$$, '4250
 
 -- badania: jeden badacz
 select throws_ok($$select pg_temp.push('{"research": {"done": ["A1", "A2", "O1", "G1", "G2", "O2", "G18"]}}')$$,
-  'PT422', 'research_too_fast', 'sześć technologii (6 min) zaraz po zapisie odrzucone');
+  'PT422', 'research_too_fast', 'sześć technologii (7 min) zaraz po zapisie odrzucone');
 select lives_ok($$select pg_temp.push('{"research": {"done": ["A1", "A2"]}}')$$, 'A2 (1 min) w tolerancji');
 select is((select research_credit_ms from public.castles), -60000::bigint, 'tolerancja schodzi z kredytu');
 select lives_ok($$select pg_temp.push('{"research": {"done": ["A1", "A2"], "active": {"code": "O1"}}}')$$,
@@ -153,8 +153,8 @@ set local role authenticated;
 select pg_temp.as_a();
 select lives_ok($$select pg_temp.push('{"research": {"done": ["A1", "A2"], "active": {"code": "O1"}}}')$$,
   'zapis 10 minut później');
-select is((select research_credit_ms from public.castles), 60000::bigint,
-  'kredyt: najwyżej czas badania w toku (1 min, stały w epoce), nie z zapisu');
+select is((select research_credit_ms from public.castles), 90000::bigint,
+  'kredyt: najwyżej czas badania w toku (O1 ★ 1,5 min), nie z zapisu');
 
 -- wojsko: Koszary 1 szkolą topornika 20 s
 select throws_ok($$select pg_temp.push('{"recruitment": {"squads": [[1, 0, 10], [2, 0, 10], [3, 0, 5]]}}')$$,

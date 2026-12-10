@@ -93,11 +93,11 @@ select throws_ok($$update public.castles set data = pg_temp.castle(15, '["G12"]'
 select lives_ok($$update public.castles set data = pg_temp.castle(16, '[]')
   where player_id = '00000000-0000-0000-0000-0000000a6091'$$, 'gracz zapisuje zamek po przebudowie Dworu na IV.1');
 reset role;
--- dwie technologie epoki IV po 4 h u jednego badacza
-select pg_temp.age_castle(interval '8 hours');
+-- dwie technologie epoki IV u jednego badacza: G12 6,8 h i S8 7,4 h (ADR 0125)
+select pg_temp.age_castle(interval '15 hours');
 set local role authenticated;
 select lives_ok($$update public.castles set data = pg_temp.castle(16, '["G12", "S8"]')
-  where player_id = '00000000-0000-0000-0000-0000000a6091'$$, 'właściciel zamku epoki IV zapisuje G12 i S8 po 8 h');
+  where player_id = '00000000-0000-0000-0000-0000000a6091'$$, 'właściciel zamku epoki IV zapisuje G12 i S8 po 15 h (6,8 h + 7,4 h, ADR 0125)');
 select is_empty($$update public.castles set data = pg_temp.castle(16, '["G12", "S8"]')
   where player_id = '00000000-0000-0000-0000-0000000a6092' returning player_id$$, 'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.production_max('{}', '{}')$$, '42501', null, 'gracz nie wywoła production_max');
