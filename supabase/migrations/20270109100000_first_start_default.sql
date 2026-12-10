@@ -1,4 +1,4 @@
--- ADR 0126: pierwszy start ataku zawsze domyślny (droga u dołu mapy), bez wyboru strony.
+-- ADR 0127: pierwszy start ataku zawsze domyślny (droga u dołu mapy), bez wyboru strony.
 --
 -- Od #834 (ADR 0110) gracz wybierał pierwszą stronę startu (`attacks.attack_side`) na każdej krawędzi, także bez
 -- zwiadu. Teraz pierwszy start jest zawsze domyślny, a inną stronę daje tylko udany zwiad, jako drugi start
@@ -31,10 +31,10 @@ $$;
 revoke all on function private.attack_side_default() from public, anon, authenticated;
 
 comment on function private.attack_side_default() is
-  'ADR 0126: nowy atak bez pierwszej strony startu (attack_side zawsze null, start z drogi). Stare ataki ze stroną bez zmian. Wyzwalacz attacks_side_default.';
+  'ADR 0127: nowy atak bez pierwszej strony startu (attack_side zawsze null, start z drogi). Stare ataki ze stroną bez zmian. Wyzwalacz attacks_side_default.';
 
 create trigger attacks_side_default before insert or update of attack_side on public.attacks
   for each row execute function private.attack_side_default();
 
 comment on column public.attacks.attack_side is
-  'Strona startu ataku (#601): 0 północ, 1 wschód, 2 południe, 3 zachód; null to strona domyślna (droga). Od ADR 0126 nowe ataki mają zawsze null (wyzwalacz attacks_side_default), a stronę mają tylko stare ataki.';
+  'Strona startu ataku (#601): 0 północ, 1 wschód, 2 południe, 3 zachód; null to strona domyślna (droga). Od ADR 0127 nowe ataki mają zawsze null (wyzwalacz attacks_side_default), a stronę mają tylko stare ataki.';

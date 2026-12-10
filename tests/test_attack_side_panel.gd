@@ -1,5 +1,5 @@
 extends TestCase
-## Ekran planu ataku a strona startu (#601, ADR 0126): pierwszy start jest zawsze domyślny (z drogi u dołu mapy),
+## Ekran planu ataku a strona startu (#601, ADR 0127): pierwszy start jest zawsze domyślny (z drogi u dołu mapy),
 ## bez przycisku wyboru; pod kartą generała stoi tylko przycisk drugiego startu (#834). Znacznik startu na mapie.
 
 func test_no_first_side_button() -> bool:

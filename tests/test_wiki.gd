@@ -72,7 +72,7 @@ func test_pvp_entries() -> bool:
 	return true
 
 
-## Obóz ataku (#834, ADR 0110, ADR 0126, #400): pierwszy obóz zawsze u dołu mapy, drugi po udanym zwiadzie, na bocie jeden.
+## Obóz ataku (#834, ADR 0110, ADR 0127, #400): pierwszy obóz zawsze u dołu mapy, drugi po udanym zwiadzie, na bocie jeden.
 func test_start_entry() -> bool:
 	var e := _find(WikiText.entries(S.CLASSES), "Obóz ataku")
 	assert_true(e != null, "hasło Obóz ataku")

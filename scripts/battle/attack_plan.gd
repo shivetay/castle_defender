@@ -32,7 +32,7 @@ extends RefCounted
 ## Podkop (#460, ADR 0049): Górnicy kopią pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po
 ## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom. Cel jest obowiązkowy.
 ##
-## Strona startu (#601, ADR 0126): `side` to krawędź mapy, z której wchodzi armia (AttackSide.Side), a -1 to strona
+## Strona startu (#601, ADR 0127): `side` to krawędź mapy, z której wchodzi armia (AttackSide.Side), a -1 to strona
 ## domyślna (droga wejścia u dołu mapy). Gracz jej nie wybiera, więc plan z gry ma zawsze -1; inną stronę mają tylko
 ## stare ataki z serwera (from_server), które powtórka i weryfikacja muszą odtworzyć bez zmian.
 ##

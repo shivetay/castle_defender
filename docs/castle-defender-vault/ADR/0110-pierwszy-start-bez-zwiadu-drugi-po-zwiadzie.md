@@ -1,6 +1,6 @@
 # ADR 0110: Pierwszy start ataku bez zwiadu, drugi start po zwiadzie
 
-- **Status:** częściowo zastąpiony przez [[ADR/0126-pierwszy-start-zawsze-z-dolu|ADR 0126]] (pkt 1, przycisk pierwszego startu z pkt 10)
+- **Status:** częściowo zastąpiony przez [[ADR/0127-pierwszy-start-zawsze-z-dolu|ADR 0127]] (pkt 1, przycisk pierwszego startu z pkt 10)
 - **Data:** 2026-12-07
 - **Issue:** #834
 

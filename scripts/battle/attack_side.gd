@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## Strona domyślna to krawędź z drogą wejścia (BotCastle.edge_road); bez wyboru atak startuje dokładnie z tej
 ## kratki, więc stare ataki i powtórki się nie zmieniają. Pierwszy start jest zawsze domyślny, gracz go nie wybiera
-## (ADR 0126); inną stronę mają tylko stare ataki z serwera. Udany zwiad daje drugi start (AttackPlan.side2, #834,
+## (ADR 0127); inną stronę mają tylko stare ataki z serwera. Udany zwiad daje drugi start (AttackPlan.side2, #834,
 ## ADR 0110) na stronie odsłoniętej: prostokąt
 ## zabudowy dzielą jego przekątne na 4 trójkąty (N, E, S, W), a strona jest odsłonięta, gdy obszar zwiadu zachodzi
 ## na jej trójkąt (polem większym od zera). Serwer liczy to samo w liczbach całkowitych (`private.side_revealed`,

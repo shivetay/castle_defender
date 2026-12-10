@@ -4,7 +4,7 @@
 -- stronie albo spoza 0..3 (`bad_side`), ze starą wersją symulacji (`unsupported_version`), `second` bez drugiego startu
 -- i `second` inne niż true (`bad_plan`); `begin_bot_attack` odrzuca `second` (na zamku-bocie jeden start); ponowienie
 -- nie zmienia drugiego startu; powtórka i job workera go oddają; gracz nie czyta kolumny i nie woła funkcji. Pierwszy
--- start jest zawsze domyślny (ADR 0126), więc ataki niżej idą bez pierwszej strony (null). Testy
+-- start jest zawsze domyślny (ADR 0127), więc ataki niżej idą bez pierwszej strony (null). Testy
 -- biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -89,8 +89,8 @@ set local role service_role;
 -- ---- atak na gracza ----
 select is(pg_temp.launch('hidden', null, 2), 'side_hidden', 'drugi start na południu nieodsłoniętym');
 select is(pg_temp.stored('hidden'), null::smallint, 'odrzucony drugi start niczego nie zapisuje');
-select is(pg_temp.launch('same', 3, 3), 'bad_side', 'drugi start na pierwszej stronie');
-select is(pg_temp.launch('range', 1, 4), 'bad_side', 'drugi start spoza 0..3');
+select is(pg_temp.launch('same', 3, 3), 'bad_side', 'drugi start na pierwszej stronie (przed wyzwalaczem)');
+select is(pg_temp.launch('range', null, 4), 'bad_side', 'drugi start spoza 0..3');
 select is(pg_temp.launch('old_sim', null, 0, 'true', 1001), 'unsupported_version', 'drugi start ze starą wersją');
 select is(pg_temp.launch('orphan', null, null), 'bad_plan', '`second` bez drugiego startu');
 select is(pg_temp.launch('not_true', null, 0, '1'), 'bad_plan', '`second` tylko jako true');

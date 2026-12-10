@@ -1,4 +1,4 @@
-# ADR 0126: Pierwszy start ataku zawsze z dołu mapy, wybór strony tylko po zwiadzie
+# ADR 0127: Pierwszy start ataku zawsze z dołu mapy, wybór strony tylko po zwiadzie
 
 - **Status:** przyjęty
 - **Data:** 2026-12-10
@@ -21,7 +21,7 @@ pierwszy start po zwiadzie, odpowiedziała: „pierwszy atak zawsze idzie z doł
 3. Klient nie wysyła pola `side` (`AttackPlan.put_side` usunięte), a plan z zapisu gry ani z ekranu planu go nie ma.
    Pole `side` zostaje w `AttackPlan.from_server`, bo powtórka i weryfikacja odtwarzają stare ataki z zapisaną stroną.
 4. Serwer odrzuca każdą pierwszą stronę jako `bad_side`: wyzwalacz `attacks_side_default` na `public.attacks`
-   (migracja `20270107100000_first_start_default.sql`) nie pozwala ustawić `attack_side` na inną niż null. Stare ataki
+   (migracja `20270109100000_first_start_default.sql`) nie pozwala ustawić `attack_side` na inną niż null. Stare ataki
    ze stroną zostają bez zmian. Funkcje startu ataku i Edge Functions się nie zmieniają (znają już `bad_side`).
 5. Bitwa i symulacja się nie zmieniają: atak bez strony startował z drogi już wcześniej, więc nie ma nowego
    `sim_version` ani packa weryfikacji.
