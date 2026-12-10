@@ -106,6 +106,7 @@ Hakownik,Hook gunner
 Halabarda,Halberd
 Halabardnik,Halberdier
 Harcownik,Skirmisher
+Hajduk,Hajduk
 Hartowane topory,Tempered axes
 Herby,Crests
 Historia obron,Defence log
@@ -539,6 +540,7 @@ skrót:Górnik,Miner
 skrót:Hakownik,Gunner
 skrót:Halabard.,Halberd.
 skrót:Harcownik,Skirmisher
+skrót:Hajduk,Hajduk
 skrót:Hurdycja,Hoarding
 skrót:Jeździec,Rider
 skrót:Kamień,Quarry
@@ -910,6 +912,7 @@ Lekkie działo polowe: kula z 2-9 kratek co 3 s w jednostki i budynki.,Light fie
 Ruchoma osłona: 4 najbliższych strzelców obok dostaje −50% od strzał i kul. Strzela z 4 kratek.,Mobile cover: the 4 nearest shooters take −50% from arrows and shot. Shoots from 4 tiles.
 Ciężka jazda w zbroi płytowej. Pierwsze uderzenie to szarża ×2. Następca Kopijnika.,Heavy cavalry in plate armour. The first blow is a ×2 charge. Succeeds the Lancer.
 Konny oszczepnik: rzuca w biegu i odskakuje przed zwarciem. Nie bije budynków.,Mounted javelineer: throws on the move and pulls back before melee. Does not hit buildings.
+"Salwa z rusznicy z 4 kratek, potem szabla wręcz (×1,5 przeciw strzelcom). Następca Puklerznika.","Arquebus shot from 4 tiles, then sabre in melee (×1.5 vs ranged). Succeeds the Buckler man."
 konnica ataku +20% szybkości i obrażeń,attacking cavalry +20% speed and damage
 "wytrzymałość murów, baszt i strażnic +15%","walls, towers and watch posts +15% durability"
 "łup PvP +15%, złoto z botów i fal +10%","PvP loot +15%, gold from bots and waves +10%"
@@ -954,7 +957,7 @@ Gwardia,Guard
 Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul,Revetted earthen curtain (Wall from lvl 21): -55% damage from shot
 "bastiony +25% obrażeń, brak martwych pól (efekt wkrótce)","bastions +25% damage, no dead ground (effect soon)"
 "budynek Odlewnia dział, podwaja wydobycie żelaza","building Cannon foundry, doubles iron mining"
-jednostka Hajduk (wkrótce),unit Hajduk (soon)
+jednostka Hajduk (następca Puklerznika),unit Hajduk (succeeds the Buckler man)
 jednostka Gwardzista z partyzaną (wkrótce),unit Guardsman with partisan (soon)
 "jednostka Wieża oblężnicza, manewr Wieża oblężnicza","unit Siege tower, manoeuvre Siege tower"
 "jednostka Górnik, manewr Podkop","unit Miner, manoeuvre Sapping"
@@ -1827,6 +1830,7 @@ Dobrze bije: %s.,Strong against: %s.
 Kontruje ją: %s.,Countered by: %s.
 Drzewce: mocno bije konnicę.,Polearm: hits cavalry hard.
 Bełt przebija pancerz: mocno bije ciężką piechotę.,Bolts pierce armour: hits heavy infantry hard.
+"Salwa: pierwszy strzał z dystansu, potem walka wręcz.","Opening shot: fires once from range, then fights in melee."
 "Dostajesz je po sezonie z minimum udziału, jedno na sezon. Kolor znaku i cokołu to liga na koniec sezonu.","You get one after a season if you took part enough, one per season. The colour of the sign and plinth is your league at season end."
 "Stawiasz je z zakładki Trofea w panelu Buduj: bez kosztu i kolejki, najwyżej jedno trofeum danego sezonu.","Place it from the Trophies tab in the Build panel: no cost or queue, at most one trophy per season."
 "Top 4 sezonu dostaje też trofeum zwycięzcy z cyfrą miejsca, a 1. miejsce ma złoty wierzchołek.",The season's top 4 also get a winner's trophy with their place number; 1st place has a golden top.
@@ -1845,6 +1849,9 @@ Jednostki: %s.,Units: %s.
 "Kule dział słabiej biją ziemię i Mur obniżony (O13), a najsłabiej Kurtynę ziemną (O15).","Cannonballs do less to earth and the Low thick wall (O13), and least to the Revetted earthen curtain (O15)."
 "Jednostki z drzewcem mocno biją konnicę, choć same są lekką albo ciężką piechotą.","Units with polearms hit cavalry hard, although they are light or heavy infantry."
 Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piechotę.,Bolts pierce armour: crossbowmen hit heavy infantry harder than other ranged units.
+Salwa,Opening shot
+"Jednostka z salwą strzela raz z dystansu, a potem walczy wręcz jak lekka piechota.","A unit with an opening shot fires once from range, then fights in melee like light infantry."
+"Nie umie Ostrzału, bo po salwie nie ma czym strzelać.","It cannot do Volley fire: after the shot it has nothing left to fire."
 Dziedzictwo,Legacy
 "Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon.","Legacy units are earned in a season, not by research. The Keep trains them."
 W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.,At most %d legacy squad in an attack. In defence only the first one fights.

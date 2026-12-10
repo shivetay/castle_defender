@@ -177,7 +177,7 @@ const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_stren
 ## od #626 z działami, od #627 z Wozem bojowym, od #469 z Rycerzem konnym, od #817 z Harcownikiem, od #956 do poziomu 25).
 const FORTS_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 ## Najnowsze tabele jednostek (#817: Harcownik, ADR 0113).
-const UNITS_MIGRATION := "res://supabase/migrations/20261222100000_harcownik.sql"
+const UNITS_MIGRATION := "res://supabase/migrations/20270112100000_hajduk.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
 ## budynki na terenie z seeda 1337, oddziały ze złymi wpisami (powtórzone id, zły rodzaj, liczba ponad
@@ -231,8 +231,9 @@ func test_server_weights_match_game() -> bool:
 			and forts_sql.contains("(b.kind between 0 and 3 or b.kind in (40, 41))"), "rodzaje umocnień w SQL")
 	assert_true(forts_sql.contains("fort_power[(case when b.kind = 40 then 4 when b.kind = 41 then 5 else b.kind end) * %d + least(b.lv, %d)]" % [
 			BattleConfig.LEVEL_HP_PERCENT.size(), BattleConfig.LEVEL_HP_PERCENT.size()]), "poziomy w tablicy umocnień")
-	assert_true(forts_sql.contains("array" + unit) and forts_sql.contains("array" + garrison)
-			and forts_sql.contains("array" + traps) and forts_sql.contains("array" + forts),
+	# najnowsza `private.defense_strength` jest w UNITS_MIGRATION (od #961 *_hajduk.sql)
+	assert_true(units_sql.contains("array" + unit) and units_sql.contains("array" + garrison)
+			and units_sql.contains("array" + traps) and units_sql.contains("array" + forts),
 			"nowa wersja funkcji ma te same wagi jednostek, pułapek i umocnień")
 	assert_true(units_sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "rodzaje jednostek")
 	assert_true(sql.contains("between 0 and %d" % (TrapConfig.count() - 1)), "rodzaje pułapek")

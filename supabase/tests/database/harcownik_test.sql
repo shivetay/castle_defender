@@ -34,12 +34,12 @@ $$;
 grant execute on function pg_temp.push(uuid, jsonb) to authenticated, service_role;
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 39, '39 rodzajów jednostek (Harcownik 38)');
+select is(private.unit_count(), 40, '40 rodzajów jednostek (Harcownik 38, od #961 Hajduk 39)');
 select is(array[private.unit_carry(38), private.unit_upkeep(38), private.unit_class(38)], array[10, 2, 3],
   'udźwig 10, utrzymanie 2, klasa szybka');
 select is(private.unit_res_cost(38), '{0, 0, 15, 0}'::bigint[], '15 żywności, bez złota');
 select is(private.unit_goods_cost(38), '{"11": 2, "18": 1, "21": 1}'::jsonb, '2 oszczepy, siodło i koń');
-select is(private.unit_goods_cost(39), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(40), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 38, '[0, "", 21]'::jsonb, 'epoka I, bez badań, Donżon');
 select is(private.train_ms(38, 1), 45000::bigint, 'szkolenie 45 s jak Jeździec');
 select is(private.defense_strength(pg_temp.castle('[[1, 38, 3]]'), null), 42, 'siła obrony 14 za Harcownika');

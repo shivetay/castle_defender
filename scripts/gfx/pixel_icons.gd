@@ -22,7 +22,7 @@ const LEGEND := {
 	"t": Palette.THATCH[1], "T": Palette.THATCH[2], "y": Palette.THATCH[0],
 	"e": Palette.STONE[0], "E": Palette.STONE[1], "f": Palette.STONE[2],
 	"r": Palette.ROOF_TILE_RED[1], "R": Palette.ROOF_TILE_RED[2],
-	"i": Palette.INK, "x": Palette.SHADOW, "o": Palette.TRAP,
+	"i": Palette.INK, "x": Palette.SHADOW, "o": Palette.TRAP, "v": Palette.AGE_V_ACCENT,
 }
 
 ## Pułapki 6×6 na mapie planu (#673) w kolejności TrapConfig: wilczy dół (kołki w jamie), kolczatka
@@ -66,7 +66,8 @@ const CLASSES: Array = [
 ## nad głową i krok w biegu), #623, ogniomistrz (garnek z prochem i smołą w płomieniu), #625, a działa (#626):
 ## taraśnica (krótka lufa na lekkim łożu), kolubryna (długa lufa na łożu z kołami) i bombarda (gruba lufa z wylotem
 ## na ciężkim łożu), oraz wóz bojowy (wysoka ściana z desek ze strzelnicą i lufą nad burtą, na kołach), #627, rycerz
-## konny (garnczkowy hełm ze szparą i czerwonym pióropuszem), #469, harcownik (oszczep wbity w podkowę), #817.
+## konny (garnczkowy hełm ze szparą i czerwonym pióropuszem), #469, harcownik (oszczep wbity w podkowę), #817, hajduk
+## (szabla skrzyżowana z rusznicą, fioletowa rękojeść i dłonie epoki V), #961.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -107,6 +108,7 @@ const UNITS: Array = [
 	["fEEe.", "lwwwm", "lwfwm", "lwwwm", "k...k"],
 	["..r..", ".fEe.", "fiiie", "fEEEe", ".Eee."],
 	["...f.", "..l..", "fl.Ee", "f...e", ".Eee."],
+	["f...E", ".f.E.", "..v..", ".m.l.", "k...v"],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,

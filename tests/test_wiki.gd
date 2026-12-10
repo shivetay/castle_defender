@@ -165,11 +165,12 @@ func test_unit_entry_numbers() -> bool:
 	return true
 
 
-## Drzewce i bełty mają dopiski w haśle jednostki, machiny są bez przewag klas.
+## Drzewce, bełty i salwa mają dopiski w haśle jednostki, machiny są bez przewag klas.
 func test_unit_special_counters() -> bool:
 	var units := WikiText.entries(S.UNITS)
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.SPEARMAN))).contains("Drzewce"), "Włócznik: drzewce")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.CROSSBOWMAN))).contains("przebija pancerz"), "Kusznik: bełt")
+	assert_true(_text(_find(units, UnitTypes.unit_name(U.HAJDUK))).contains("Salwa"), "Hajduk: salwa (#961)")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.RAM))).contains("bez przewag"), "Taran: machina")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.TRACKER))).contains("Tylko zwiad"), "Tropiciel: zwiad")
 	return true
@@ -232,6 +233,8 @@ func test_class_entries() -> bool:
 	assert_true(ranged.contains(UnitTypes.unit_name(U.ARCHER)), "Łucznik w klasie strzeleckiej")
 	assert_true(_find(classes, "Inżynieria") != null and _find(classes, "Drzewce") != null, "inżynieria i drzewce")
 	assert_true(_text(_find(classes, "Inżynieria")).contains("Kurtynę ziemną (O15)"), "kule a Kurtyna ziemna (#958)")
+	var volley := _text(_find(classes, "Salwa"))
+	assert_true(volley.contains(UnitTypes.unit_name(U.HAJDUK)) and volley.contains("Ostrzału"), "hasło Salwa z Hajdukiem (#961)")
 	var legacy := _text(_find(classes, "Dziedzictwo"))
 	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
 	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")

@@ -14,9 +14,9 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_ba
 ## Najnowsze przepisy i liczba towarów (#819: lina z Powroźnika).
 const GOODS_MIGRATION := "res://supabase/migrations/20261210100000_ropemaker.sql"
 ## Najnowsze tabele jednostek (#817: Harcownik, ADR 0113).
-const UNITS_MIGRATION := "res://supabase/migrations/20261222100000_harcownik.sql"
+const UNITS_MIGRATION := "res://supabase/migrations/20270112100000_hajduk.sql"
 ## Najnowsze `private.unit_rules` (#817: Harcownik w Donżonie, ADR 0113).
-const RULES_MIGRATION := "res://supabase/migrations/20261222100000_harcownik.sql"
+const RULES_MIGRATION := "res://supabase/migrations/20270112100000_hajduk.sql"
 
 
 func _sql() -> String:
