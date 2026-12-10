@@ -251,11 +251,11 @@ static func grid_left(left: float, cat: int, player_age: int = Ages.COUNT - 1) -
 	return left + AGE_TAB_W + GAP if has_age_tabs(cat, player_age) else left
 
 
-## Podzakładki osiągniętych epok: I … `player_age`, jedna pod drugą nad szczegółami. Gdy nie mieszczą się
-## w wysokości kafelka z odstępem GAP (cztery epoki, #607), są niższe, z odstępem 1 px, ale nie niższe niż
-## AGE_TAB_MIN_H (cel dotyku 12×12).
-static func age_tab_rects(left: float, player_age: int = Ages.COUNT - 1) -> Array[Rect2]:
-	var n := clampi(player_age, 0, Ages.COUNT - 1) + 1
+## Podzakładki osiągniętych epok: I … `player_age`, ale nie dalej niż `last_age` (epoka bez budynków nie ma pustej
+## podzakładki, #956), jedna pod drugą nad szczegółami. Gdy nie mieszczą się w wysokości kafelka z odstępem GAP
+## (cztery epoki, #607), są niższe, z odstępem 1 px, ale nie niższe niż AGE_TAB_MIN_H (cel dotyku 12×12).
+static func age_tab_rects(left: float, player_age: int = Ages.COUNT - 1, last_age: int = last_tab_age()) -> Array[Rect2]:
+	var n := clampi(player_age, 0, last_age) + 1
 	var h := TILE_H
 	var gap := GAP
 	var room := DETAIL_Y - 2 - GRID_Y
@@ -267,6 +267,16 @@ static func age_tab_rects(left: float, player_age: int = Ages.COUNT - 1) -> Arra
 	for i in n:
 		out.append(Rect2(left, GRID_Y + i * (h + gap), AGE_TAB_W, h))
 	return out
+
+
+## Ostatnia epoka, od której wchodzi któryś budynek kategorii z podzakładkami (epoka V do czasu budowli epoki V,
+## #956, nie ma podzakładki).
+static func last_tab_age() -> int:
+	var last := 0
+	for cat in AGE_TAB_CATEGORIES:
+		for kind in BuildingTypes.in_category(cat):
+			last = maxi(last, age_of(kind))
+	return last
 
 
 ## Napis podzakładki: numer epoki rzymski („I”, „II”, „III”).

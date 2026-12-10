@@ -19,7 +19,8 @@ func test_tabs_from_age_two() -> bool:
 	assert_true(not ResearchPanel.has_age_tabs(0), "w epoce I bez podzakładek")
 	for a in range(1, Ages.COUNT):
 		assert_true(ResearchPanel.has_age_tabs(a), "podzakładki w epoce %d" % (a + 1))
-		assert_eq(ResearchPanel.age_tab_rects(Hud.CORNER_INSET, a).size(), a + 1, "podzakładka na każdą osiągniętą epokę")
+		assert_eq(ResearchPanel.age_tab_rects(Hud.CORNER_INSET, a).size(), mini(a, ResearchPanel.last_tab_age()) + 1,
+			"podzakładka na każdą osiągniętą epokę z technologiami")
 	var b := Hud.content_bounds(VIEW, Rect2())
 	assert_eq(ResearchPanel.grid_left(b.x, 0), b.x, "w epoce I kafelki od lewej krawędzi")
 	assert_eq(ResearchPanel.grid_left(b.x, 3), b.x + BuildPanel.AGE_TAB_W + ResearchPanel.GAP, "kafelki za kolumną epok")

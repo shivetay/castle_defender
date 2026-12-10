@@ -8,8 +8,10 @@ const MIGRATION := "res://supabase/migrations/20261126065715_doctrine_levels.sql
 const ATTACK_MIGRATION := "res://supabase/migrations/20261126065756_attack_doctrine_levels.sql"
 ## Najnowsza lista doktryn z poziomami (`private.research_leveled`, od #342 z O25).
 const LEVELED_MIGRATION := "res://supabase/migrations/20261127071313_defense_reach.sql"
-## Najnowszy czas poziomów doktryn (`private.research_level_need_ms`, od #442 z epoką III).
-const TIME_MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
+## Najnowszy czas poziomów doktryn (`private.research_level_need_ms`, od #954 z tabeli `private.research_tech`).
+const TIME_MIGRATION := "res://supabase/migrations/20270106100000_research_tree_cost.sql"
+## Najnowszy najwyższy poziom doktryn na epokę (`private.doctrine_max_level`, #956 z epoką V).
+const MAX_LEVEL_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 
 
 func _sql() -> String:
@@ -35,8 +37,8 @@ func test_constants_match_game() -> bool:
 		for n in range(2, TechTree.max_level_any(code) + 1):
 			assert_true(attack.contains("'%s:%d'" % [code, n]), "%s:%d w ograniczeniu kolumny" % [code, n])
 	assert_true(attack.contains("cardinality(attacker_techs) <= %d" % (3 + 2)), "najwyżej 3 kody i 2 poziomy")
-	# najnowsza wersja `private.doctrine_max_level` (#607): wpis na każdą epokę
-	var latest := FileAccess.get_file_as_string(TIME_MIGRATION)
+	# najnowsza wersja `private.doctrine_max_level` (#956): wpis na każdą epokę
+	var latest := FileAccess.get_file_as_string(MAX_LEVEL_MIGRATION)
 	assert_true(latest.contains("DOCTRINE_MAX_LEVEL = %s" % str(TechTree.DOCTRINE_MAX_LEVEL)), "limity epok w komentarzu")
 	assert_eq(TechTree.DOCTRINE_MAX_LEVEL.size(), Ages.COUNT, "wpis na epokę, jak least(..., COUNT - 1) w funkcji")
 	assert_true(latest.contains("select (array%s)[least(greatest(coalesce(p_age, 0), 0), %d) + 1]" % [
@@ -48,11 +50,8 @@ func test_constants_match_game() -> bool:
 	assert_true(sql.contains("+ %d * (greatest(private.tech_level(p_old, t.k)" % step), "premia poziomu w produkcji")
 	assert_true(sql.contains("then 15 + %d * (private.tech_level(p_castle, 'G2') - 1)" % step), "premia G2 w limicie utrzymania")
 	assert_eq(int((TechTree.PRODUCTION_BONUS["G2"] as Array)[1]), 15, "G2 +15% jak w limicie utrzymania")
-	var ms: Array[String] = []
-	for s in ResearchConfig.BASE_TIME_S:
-		ms.append(str(s * 1000))
-	assert_true(FileAccess.get_file_as_string(TIME_MIGRATION).contains(
-			"sum((array[%s])[(private.tech_tree() -> c ->> 0)::integer + 1]" % ", ".join(ms)),
+	# czas poziomu to czas doktryny z tabeli gry (test_research_tree_cost pilnuje tabeli)
+	assert_true(FileAccess.get_file_as_string(TIME_MIGRATION).contains("select coalesce(sum(private.research_tech_ms(c)"),
 			"czas poziomu w funkcji")
 	return true
 

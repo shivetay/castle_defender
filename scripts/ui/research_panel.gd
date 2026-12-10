@@ -101,7 +101,7 @@ func open() -> void:
 	_pressed = Target.NONE
 	picker = false
 	if selected.is_empty() or not _is_shown(selected):
-		age_tab = age if has_age_tabs(age) else 0
+		age_tab = mini(age, last_tab_age()) if has_age_tabs(age) else 0
 		_select_first()
 
 
@@ -153,9 +153,19 @@ static func grid_left(left: float, player_age: int) -> float:
 	return left + BuildPanel.AGE_TAB_W + GAP if has_age_tabs(player_age) else left
 
 
-## Podzakładki osiągniętych epok w tym samym miejscu i rozmiarze co na ekranie budowy.
+## Podzakładki osiągniętych epok w tym samym miejscu i rozmiarze co na ekranie budowy, do ostatniej epoki
+## z technologiami (last_tab_age).
 static func age_tab_rects(left: float, player_age: int) -> Array[Rect2]:
-	return BuildPanel.age_tab_rects(left, player_age)
+	return BuildPanel.age_tab_rects(left, player_age, last_tab_age())
+
+
+## Ostatnia epoka z technologiami w drzewku: epoka bez technologii (V do czasu jej technologii, #956) nie ma
+## pustej podzakładki.
+static func last_tab_age() -> int:
+	var last := 0
+	for code in TechTree.codes():
+		last = maxi(last, TechTree.age(code))
+	return last
 
 
 func _is_shown(code: String) -> bool:

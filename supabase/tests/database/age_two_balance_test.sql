@@ -17,7 +17,7 @@ select is(private.build_cost(0, 10), '{250, 0, 250, 0}'::bigint[], 'wał II.5: k
 select is(private.build_cost(5, 6), '{0, 0, 0, 0}'::bigint[], 'Dwór w środku epoki II za darmo (ADR 0123)');
 select is(private.build_cost(5, 7), '{0, 0, 0, 0}'::bigint[], 'Dwór II.2 za darmo');
 select is(private.build_cost(5, 10), '{9000, 7600, 7600, 0}'::bigint[], 'przebudowa Dworu na epokę II: suma dawnych 6–10');
-select is(private.build_cost(3, 99), '{23760, 7920, 7920, 0}'::bigint[], 'poziom ponad 20 jak 20 (epoka IV, #607)');
+select is(private.build_cost(3, 99), '{59280, 19760, 19760, 0}'::bigint[], 'poziom ponad 25 jak 25 (epoka V, #956)');
 
 -- ---- czas budowy (BuildConfig.time_ms) ----
 select is(private.build_time_ms(3, 5), 5400000::bigint, 'Wieża 5 bez zmian: 90 min');
@@ -34,7 +34,7 @@ select is(private.army_limit('{"grid": {"buildings": [[1, 5, 6, 0, 0, 4, 4]]}}')
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4]]}}'), 90, 'Dwór II.5: 50 + 40');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4], [2, 18, 10, 0, 0, 3, 3]]}}'), 110,
   'Koszary II.5: 2 za każdy z 10 poziomów');
-select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 145, 'poziom Dworu przycięty do 20 (#607)');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 165, 'poziom Dworu przycięty do 25 (#956)');
 select is(private.food_production('{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [2, 28, 10, 0, 0, 2, 2]]}}'), 770,
   'Rybak i Pole II.5: 20 + 310 + 440');
 select is(private.castle_capacity('{"grid": {"buildings": [[1, 25, 6, 0, 0, 2, 2]]}}'), 3500, 'Magazyn II.1: 1000 + 2500');

@@ -112,7 +112,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O11 | Otwory strzelnicze | IV | działa w basztach: Baszta artyleryjska (Basteja od poz. 16, #614) ma z O11 działo, które strzela przy żywej Prochowni (#629, [[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]]) | A12 |
 | O12 | Barbakan | IV | budynek Barbakan (w drzewku od #611, budynek w #615) | O7 |
 | O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule (w drzewku od #611, tabela kul w #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; nazwa i rysunek Muru od poz. 16 w #613) | O11 |
-| O14 | ★ Szkoła włoska | IV | bastiony, warunek przejścia IV → V | O11, O13 |
+| O14 | ★ Szkoła włoska | IV | bastiony, warunek przejścia IV → V (w drzewku od #956, na razie tylko przejście, [[ADR/0126-epoka-v-szkielet-i-przejscie\|ADR 0126]]) | O11, O13 |
 | O15 | Okładziny ziemne | V | kurtyna ziemna z okładziną | O14 |
 | O16 | Rawelin | V | budynek Rawelin | O12, O14 |
 | O17 | Krzyżowy ogień | V | bastiony +25% obrażeń, brak martwych pól | O14 |
