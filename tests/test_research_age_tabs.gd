@@ -19,11 +19,36 @@ func test_tabs_from_age_two() -> bool:
 	assert_true(not ResearchPanel.has_age_tabs(0), "w epoce I bez podzakładek")
 	for a in range(1, Ages.COUNT):
 		assert_true(ResearchPanel.has_age_tabs(a), "podzakładki w epoce %d" % (a + 1))
-		assert_eq(ResearchPanel.age_tab_rects(Hud.CORNER_INSET, a).size(), a + 1, "podzakładka na każdą osiągniętą epokę")
+		assert_eq(ResearchPanel.age_tab_rects(Hud.CORNER_INSET, a).size(), mini(a, ResearchPanel.last_tab_age()) + 1,
+			"podzakładka na każdą osiągniętą epokę z technologiami")
 	var b := Hud.content_bounds(VIEW, Rect2())
 	assert_eq(ResearchPanel.grid_left(b.x, 0), b.x, "w epoce I kafelki od lewej krawędzi")
 	assert_eq(ResearchPanel.grid_left(b.x, 3), b.x + BuildPanel.AGE_TAB_W + ResearchPanel.GAP, "kafelki za kolumną epok")
 	assert_eq(ResearchPanel.age_tab_rects(b.x, 3), BuildPanel.age_tab_rects(b.x, 3), "te same przyciski co w budowie")
+	return true
+
+
+## Pięć podzakładek (epoka V, #957) nie mieści się jedna pod drugą przy 12 px, więc stoją w dwóch kolumnach
+## wierszami (I II, III IV, V), każda co najmniej 12×12, bez nakładania; kafelki zaczynają się za obiema kolumnami.
+func test_age_five_tabs_in_two_columns() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	assert_eq(BuildPanel.age_tab_columns(4), 1, "cztery epoki w jednej kolumnie")
+	assert_eq(BuildPanel.age_tab_columns(5), 2, "pięć epok w dwóch kolumnach")
+	var tabs := ResearchPanel.age_tab_rects(b.x, 4)
+	assert_eq(tabs.size(), 5, "podzakładka na każdą epokę I–V")
+	var room := Rect2(b.x, ResearchPanel.GRID_Y, b.y - b.x, ResearchPanel.DETAIL_Y - 2 - ResearchPanel.GRID_Y)
+	for i in tabs.size():
+		assert_true(tabs[i].size.x >= 12 and tabs[i].size.y >= 12, "podzakładka %d: cel dotyku 12×12" % (i + 1))
+		assert_true(room.encloses(tabs[i]), "podzakładka %d nad szczegółami" % (i + 1))
+		for j in range(i + 1, tabs.size()):
+			assert_true(not tabs[i].intersects(tabs[j]), "podzakładki %d i %d się nie nakładają" % [i + 1, j + 1])
+	assert_eq(tabs[1].position.y, tabs[0].position.y, "II obok I")
+	assert_true(tabs[1].position.x > tabs[0].position.x, "II na prawo od I")
+	assert_eq(tabs[4].position.x, tabs[0].position.x, "V w lewej kolumnie")
+	var left := ResearchPanel.grid_left(b.x, 4)
+	assert_eq(left, b.x + 2 * BuildPanel.AGE_TAB_W + 1 + ResearchPanel.GAP, "kafelki za dwiema kolumnami")
+	for t in tabs:
+		assert_true(t.end.x < left, "kafelki na prawo od podzakładek")
 	return true
 
 

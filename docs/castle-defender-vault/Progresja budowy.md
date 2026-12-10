@@ -2,7 +2,7 @@
 
 Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i-marka-dunholm|ADR 0117]] (#400).
 
-Poziomy są narastające: epoka I to poziomy 1–5, II 6–10, III 11–15, IV 16–20 (Dwór i budynki, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]). Przejście do kolejnej epoki wymaga Dworu na ostatnim poziomie epoki (I → II: 5, II → III: 10, III → IV: 15) oraz konkretnych technologii (I → II: **trzy**, po jednej z Obrony, Gospodarki i Ataku; II → III: **G6**, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]; III → IV: **A12**, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]). Ticket: #34, #38.
+Poziomy są narastające: epoka I to poziomy 1–5, II 6–10, III 11–15, IV 16–20, V 21–25 (Dwór i budynki, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]], [[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]). Przejście do kolejnej epoki wymaga Dworu na ostatnim poziomie epoki (I → II: 5, II → III: 10, III → IV: 15, IV → V: 20) oraz konkretnych technologii (I → II: **trzy**, po jednej z Obrony, Gospodarki i Ataku; II → III: **G6**, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]; III → IV: **A12**, [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]; IV → V: **O14**, [[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]). Ticket: #34, #38.
 
 ## Zasada projektowa
 **Nie niszczymy postępu.** Gracz kontynuuje to, co już ma, i ulepsza, żeby być silniejszym. Przejście epoki nie kasuje zamku, budynków ani zebranych bonusów.
@@ -81,18 +81,19 @@ Chata rębacza 45 s. Dwór ma własną tabelę.
 | II. Zamek drewniano-ziemny | 1 h 5 min – 3 h 15 min | 3 h 30 min – 10 h 30 min | przebudowa 14 h, II.5: 40 h |
 | III (poz. 11–15) | — | ×550 … ×1350 czasu poziomu 1 | Dwór 11–15: 48 h – 84 h ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]) |
 | IV (poz. 16–20) | — | ×1650 … ×3500 czasu poziomu 1 | Dwór 16–20: po 84 h ([[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]) |
-| IV–VI | przedłużenie krzywej, do ustalenia | — | — |
+| V (poz. 21–25) | — | ×4200 … ×8700 czasu poziomu 1 | przebudowa Dworu na V: 84 h ([[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]) |
+| VI | przedłużenie krzywej, do ustalenia | — | — |
 
 ## Wymagania przejścia
 
-Warunki wspólne dla każdego przejścia: **Dwór na ostatnim poziomie epoki** (I → II: 5; II → III: 10; III → IV: 15) + konkretne technologie kluczowe ★ (I → II: **trzy**, po jednej z Obrony, Gospodarki i Ataku). Dawne wymagania „rozbuduj wskazane budynki do X” nie obowiązują — budynki idą własną ścieżką max → lvl 1 w nowej epoce.
+Warunki wspólne dla każdego przejścia: **Dwór na ostatnim poziomie epoki** (I → II: 5; II → III: 10; III → IV: 15; IV → V: 20) + konkretne technologie kluczowe ★ (I → II: **trzy**, po jednej z Obrony, Gospodarki i Ataku). Dawne wymagania „rozbuduj wskazane budynki do X” nie obowiązują — budynki idą własną ścieżką max → lvl 1 w nowej epoce.
 
 | Przejście | Dwór | Technologie | Uwagi |
 | --- | --- | --- | --- |
 | I → II | 5 | O1 ★ Sypanie kopców + G1 ★ Karczowanie lasu + A7 ★ Strzemię (Obrona, Gospodarka, Atak) | MVP / #34 |
 | II → III | 10 (II.5) | G6 ★ Zaprawa wapienna (tylko ta) | [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]], #38 / #104 |
 | III → IV | 15 (III.5) | A12 ★ Proch strzelniczy (tylko ta) | [[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]], #43 / #607 |
-| IV → V | 5 | O14 ★ Szkoła włoska + druga tech (do dopięcia) | poza MVP |
+| IV → V | 20 (IV.5) | O14 ★ Szkoła włoska (tylko ta) | [[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]], #46 / #956 |
 | V → VI | 5 | O19 ★ System fortów zewnętrznych + druga tech (do dopięcia) | poza MVP |
 
 Przejście to osobna budowa / przebudowa Dworu, zakończona animacją — bez kasowania osiągnięć. Po poziomie 5 epoki VI zostaje ranking PvP i kosmetyczne warianty zamku.

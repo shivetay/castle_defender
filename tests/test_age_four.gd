@@ -36,19 +36,17 @@ func _manor_grid(level: int) -> BuildGrid:
 
 
 func test_levels_16_to_20_are_age_four() -> bool:
-	assert_eq(Ages.COUNT, 4, "epoki I–IV")
-	assert_eq(Ages.MAX_TOTAL_LEVEL, 20, "5 poziomów na epokę, 4 epoki")
 	assert_eq(Ages.of_level(15), 2, "poziom 15: epoka III")
 	assert_eq(Ages.of_level(16), 3, "poziom 16: epoka IV")
 	assert_eq(Ages.of_level(20), 3, "poziom 20: epoka IV")
-	assert_eq(Ages.of_level(99), 3, "ponad 20 jak epoka IV")
+
 	for local in range(1, Ages.LEVELS_PER_AGE + 1):
 		var level := Ages.total_level(3, local)
 		assert_eq(level, 15 + local, "IV.%d = %d" % [local, 15 + local])
 		assert_eq(Ages.local_level(level), local, "poziom %d w epoce IV" % level)
 	assert_true(Ages.is_age_step(16) and not Ages.is_age_step(15) and not Ages.is_age_step(17), "15 → 16 zmienia epokę")
 	assert_eq(Ages.bonus_level(20), 20, "premie do poziomu 20")
-	assert_eq(Ages.bonus_level(99), 20, "najwyżej 20")
+
 	assert_eq(Ages.short_level(16), "IV.1", "krótki poziom epoki IV")
 	assert_eq(Ages.level_status(16), "poziom 1/5, epoka IV", "karta epoki IV")
 	assert_eq(Ages.age_name(3), "Epoka IV", "nazwa epoki")
@@ -82,7 +80,7 @@ func test_a12_is_transition_tech() -> bool:
 	assert_true(TechTree.is_key("A12"), "A12 kluczowa (★)")
 	assert_eq(TechTree.requires("A12"), ["A9"] as Array[String], "A12 wymaga A9")
 	assert_eq(Ages.transition_techs(2), ["A12"] as Array[String], "III → IV: tylko A12")
-	assert_true(Ages.transition_techs(3).is_empty(), "z IV dalej nie ma przejścia")
+	assert_eq(Ages.transition_techs(3), ["O14"] as Array[String], "z IV dalej przez O14 (#956)")
 	var r := _research(["A1", "A6", "A9"] as Array[String])
 	assert_eq(r.check("A12", 2), Research.Result.OK, "A12 do zbadania w epoce III")
 	assert_eq(r.check("A12", 1), Research.Result.WRONG_AGE, "w epoce II zablokowana")
@@ -93,7 +91,8 @@ func test_transition_needs_manor_15_and_a12() -> bool:
 	var no_a12 := _research(["O1", "G1", "A7", "G6"] as Array[String])
 	assert_eq(Ages.transition_missing(15, no_a12), PackedStringArray(["A12 Proch strzelniczy"]), "Dwór III.5 bez A12")
 	assert_true(Ages.can_advance(15, _research(ALL_KEYS)), "Dwór III.5 i A12: można przejść")
-	assert_eq(Ages.transition_missing(20, _research(ALL_KEYS)), PackedStringArray(["Ostatnia epoka"]), "IV to ostatnia epoka")
+	assert_eq(Ages.transition_missing(20, _research(ALL_KEYS)), PackedStringArray(["O14 Szkoła włoska"]),
+			"IV → V wymaga O14 (#956)")
 	var grid := _manor_grid(15)
 	var q := BuildQueue.new()
 	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, no_a12), BuildQueue.Result.NEEDS_TECH,
@@ -115,15 +114,15 @@ func test_transition_needs_manor_15_and_a12() -> bool:
 func test_buildings_follow_manor_into_age_four() -> bool:
 	assert_eq(BuildConfig.max_level(K.TOWER, 15), 15, "przy Dworze III.5 wieża najwyżej III.5")
 	assert_eq(BuildConfig.max_level(K.TOWER, 16), 16, "przy Dworze IV.1 wieża do IV.1")
-	assert_eq(BuildConfig.max_level(K.MANOR, 1), 20, "Dwór do IV.5")
+
 	assert_eq(BuildGrid.keep_level_for_age(3), 16, "donżon epoki IV na poziomie 16 (ADR 0027)")
 	return true
 
 
 ## Krzywa 16–20 (ADR 0060), TYMCZASOWA.
 func test_age_four_curve() -> bool:
-	assert_eq(BuildConfig.COST_PERCENT.slice(15), [9300, 11300, 13700, 16500, 19800], "koszt 16–20")
-	assert_eq(BuildConfig.TIME_MULT.slice(15), [1650, 2000, 2400, 2900, 3500], "czas 16–20")
+	assert_eq(BuildConfig.COST_PERCENT.slice(15, 20), [9300, 11300, 13700, 16500, 19800], "koszt 16–20")
+	assert_eq(BuildConfig.TIME_MULT.slice(15, 20), [1650, 2000, 2400, 2900, 3500], "czas 16–20")
 	var forts: Array[int] = []
 	for level in range(16, 21):
 		forts.append(BuildConfig.time_mult(K.RAMPART, level))
@@ -152,16 +151,16 @@ func test_nothing_cheaper_or_shorter_on_15_to_16() -> bool:
 ## Premie poziomów 16–20 rosną w tempie 11–15 (ADR 0060): każda tabela ma 20 wartości i nic nie spada.
 func test_age_four_bonus_tables() -> bool:
 	var prod: Dictionary = EconomyConfig.BUILDING_PRODUCTION
-	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(15), [890, 980, 1080, 1180, 1290], "Chata rębacza 16–20")
-	assert_eq((prod[K.FISHER][1] as Array).slice(15), [630, 700, 770, 850, 930], "Rybak 16–20")
-	assert_eq(EconomyConfig.WAREHOUSE_CAPACITY.slice(15), [17500, 20000, 23000, 26000, 29500], "Magazyn 16–20")
-	assert_eq(GoodsConfig.LEVEL_PERCENT.slice(15), [1350, 1450, 1550, 1650, 1750], "tempo wytwórców 16–20")
-	assert_eq(BattleConfig.LEVEL_HP_PERCENT.slice(15), [2210, 2430, 2660, 2900, 3150], "wytrzymałość 16–20")
-	assert_eq(RecruitmentConfig.TRAINING_SLOTS.slice(15), [17, 18, 19, 20, 21], "kolejka szkolenia 16–20")
-	assert_eq(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(15), [820, 910, 1000, 1100, 1200], "tempo szkolenia 16–20")
-	assert_eq(BattleConfig.MOAT_SPIKE_DAMAGE.slice(15), [17, 18, 19, 20, 21], "kolce w fosie 16–20")
-	assert_eq(BattleConfig.MOUND_RANGE_BONUS.slice(15), [4, 4, 4, 5, 5], "zasięg z Kopca 16–20")
-	assert_eq(EconomyConfig.MILL_FOOD_PERCENT.slice(10), [44, 48, 52, 56, 60], "Młyn IV.1–IV.5")
+	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(15, 20), [890, 980, 1080, 1180, 1290], "Chata rębacza 16–20")
+	assert_eq((prod[K.FISHER][1] as Array).slice(15, 20), [630, 700, 770, 850, 930], "Rybak 16–20")
+	assert_eq(EconomyConfig.WAREHOUSE_CAPACITY.slice(15, 20), [17500, 20000, 23000, 26000, 29500], "Magazyn 16–20")
+	assert_eq(GoodsConfig.LEVEL_PERCENT.slice(15, 20), [1350, 1450, 1550, 1650, 1750], "tempo wytwórców 16–20")
+	assert_eq(BattleConfig.LEVEL_HP_PERCENT.slice(15, 20), [2210, 2430, 2660, 2900, 3150], "wytrzymałość 16–20")
+	assert_eq(RecruitmentConfig.TRAINING_SLOTS.slice(15, 20), [17, 18, 19, 20, 21], "kolejka szkolenia 16–20")
+	assert_eq(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(15, 20), [820, 910, 1000, 1100, 1200], "tempo szkolenia 16–20")
+	assert_eq(BattleConfig.MOAT_SPIKE_DAMAGE.slice(15, 20), [17, 18, 19, 20, 21], "kolce w fosie 16–20")
+	assert_eq(BattleConfig.MOUND_RANGE_BONUS.slice(15, 20), [4, 4, 4, 5, 5], "zasięg z Kopca 16–20")
+	assert_eq(EconomyConfig.MILL_FOOD_PERCENT.slice(10, 15), [44, 48, 52, 56, 60], "Młyn IV.1–IV.5")
 	var tables: Array = [prod[K.LUMBER_HUT][1], prod[K.FARM][1], prod[K.FISHER][1], prod[K.QUARRY][1],
 			EconomyConfig.WAREHOUSE_CAPACITY, GoodsConfig.LEVEL_PERCENT, BattleConfig.LEVEL_HP_PERCENT,
 			RecruitmentConfig.TRAINING_SLOTS, RecruitmentConfig.TRAINING_SPEED_PERCENT, BattleConfig.MOAT_SPIKE_DAMAGE,
@@ -174,13 +173,13 @@ func test_age_four_bonus_tables() -> bool:
 
 
 func test_age_four_army_research_and_doctrines() -> bool:
-	assert_eq(RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE, [10, 8, 6, 5] as Array[int], "miejsca za poziom w epoce")
+	assert_eq(RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE.slice(0, 4), [10, 8, 6, 5], "miejsca za poziom w epokach I–IV")
 	assert_eq(RecruitmentConfig.manor_army(16), 125, "Dwór IV.1: 120 + 5")
 	assert_eq(RecruitmentConfig.manor_army(20), 145, "Dwór IV.5: 120 + 25")
-	assert_eq(RecruitmentConfig.manor_army(99), 145, "ponad 20 jak 20")
+
 	assert_eq(ResearchConfig.BASE_COST[3], [6400, 4800, 3200, 0], "badania epoki IV: 6400/4800/3200")
 	assert_eq(ResearchConfig.BASE_TIME_S[3], 4 * 3600, "badania epoki IV: 4 h")
-	assert_eq(TechTree.DOCTRINE_MAX_LEVEL, [3, 5, 5, 5] as Array[int], "doktryny: wpis na każdą epokę")
+	assert_eq(TechTree.DOCTRINE_MAX_LEVEL.slice(0, 4), [3, 5, 5, 5], "doktryny epok I–IV")
 	assert_eq(TechTree.max_level("A1", 3), 5, "doktryny w epoce IV do poziomu 5")
 	return true
 
@@ -195,11 +194,11 @@ func test_server_transition_matches_game() -> bool:
 			"epoka IV w castle_age")
 	assert_true(sql.contains("if v_manor >= %d and not" % Ages.total_level(3, 1)), "przejście w castle_buildings_problem")
 	assert_true(sql.contains("v_keep bigint := (array[1, 6, 11, 16])"), "donżon do 16")
-	assert_true(sql.contains("ARMY_PER_MANOR_LEVEL_BY_AGE = %s" % str(RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE)),
+	assert_true(sql.contains("ARMY_PER_MANOR_LEVEL_BY_AGE = %s" % str(RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE.slice(0, 4))),
 			"limit armii w komentarzu")
 	assert_true(sql.contains("+ %d * least(greatest(b.level - 15, 0), 5)" % RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[3]),
 			"limit armii epoki IV w funkcji")
-	assert_true(sql.contains("BASE_TIME_S = %s" % str(ResearchConfig.BASE_TIME_S)), "czasy badań w komentarzu")
+	assert_true(sql.contains("BASE_TIME_S = %s" % str(ResearchConfig.BASE_TIME_S.slice(0, 4))), "czasy badań w komentarzu")
 	return true
 
 

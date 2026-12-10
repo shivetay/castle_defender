@@ -50,7 +50,8 @@ func test_every_endless_wave_is_capped_and_grows_within_age() -> bool:
 		if not ages_seen.has(age):
 			ages_seen.append(age)
 		var squads := PveWaves.squads(w)
-		assert_eq(UnitTypes.age(int((squads[0] as Array)[0])), age, "fala %d: lekka piechota epoki wroga" % (w + 1))
+		# epoka V do czasu własnych jednostek (#966) ma skład epoki IV (ADR 0126)
+		assert_eq(UnitTypes.age(int((squads[0] as Array)[0])), mini(age, 3), "fala %d: lekka piechota epoki wroga" % (w + 1))
 		for sq: Array in squads:
 			# epoka IV nie ma własnej konnicy: Rycerz konny z epoki III
 			assert_true(UnitTypes.age(int(sq[0])) <= age, "fala %d: jednostki do epoki wroga" % (w + 1))
@@ -59,7 +60,7 @@ func test_every_endless_wave_is_capped_and_grows_within_age() -> bool:
 			assert_true(PveWaves.size(w + 1) > PveWaves.size(w), "fala %d większa niż %d" % [w + 2, w + 1])
 		elif PveWaves.enemy_age(w + 1) == age + 1:
 			assert_true(PveWaves.size(w + 1) < PveWaves.size(w), "nowa epoka zaczyna od mniejszej fali")
-	assert_eq(ages_seen, [0, 1, 2, 3] as Array[int], "epoki I–IV po kolei")
+	assert_eq(ages_seen, [0, 1, 2, 3, 4] as Array[int], "epoki I–V po kolei")
 	return true
 
 
@@ -70,7 +71,7 @@ func test_last_age_stays_at_cap() -> bool:
 	assert_eq(PveWaves.squads(far), PveWaves.squads(far - 1), "pułap: ten sam skład")
 	assert_true(PveWaves.size(far) <= PveWaves.MAX_ENEMIES and PveWaves.size(far) > PveWaves.MAX_ENEMIES - 10, "blisko 80")
 	assert_eq(_count(far, U.MERCENARY) > 0 and _count(far, U.ARQUEBUSIER) > 0 and _count(far, U.PIKEMAN) > 0
-			and _count(far, U.KNIGHT) > 0, true, "skład epoki IV")
+			and _count(far, U.KNIGHT) > 0, true, "skład epoki IV (epoka V do #966)")
 	return true
 
 

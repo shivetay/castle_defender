@@ -301,7 +301,8 @@ func test_road_render_per_age_is_deterministic_and_from_palette() -> bool:
 				if col.a < 1.0 or not allowed.has(col.to_rgba32()):
 					outside += 1
 		assert_eq(outside, 0, "epoka %d: piksele spoza palety albo dziury" % [age + 1])
-		var ramp: Array = ramps[age]
+		# epoka V (#956) ma płyty jak epoka IV, dopóki nie dostanie własnej drogi
+		var ramp: Array = ramps[mini(age, ramps.size() - 1)]
 		for y in map.size:
 			for x in map.size:
 				var c := Vector2i(x, y)

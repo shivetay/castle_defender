@@ -1,7 +1,8 @@
 extends TestCase
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione.
 ## Są w drzewku z epoką IV i wymaganiami z notatki, bez efektów: Baszta artyleryjska wejdzie w #614, Mur obniżony
-## w #613, Barbakan w #615. O13 bitwa czyta już od #612 (tabela kul), ale działa dopiero z działami (#626). Blokuje je epoka zamku i nie są doktrynami. O14 Szkoła włoska należy do #46.
+## w #613, Barbakan w #615. O13 bitwa czyta już od #612 (tabela kul), ale działa dopiero z działami (#626). Blokuje je epoka zamku i nie są doktrynami. O14 Szkoła włoska (#956)
+## sprawdza tests/test_age_five.gd.
 ## Drzewko serwera (`private.tech_tree`) pilnuje tests/test_army_research_goods_sanity.gd.
 
 const VIEW := Vector2(320, 180)
@@ -42,7 +43,7 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_eq(Battle.battle_tech_codes().has(code), code != "O12", "%s w bitwie: O11 (działo, #614, #629) i O13 (tabela kul, #612)" % code)
 		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia produkcji" % code)
 		assert_eq(ResearchConfig.research_building(code), BuildingTypes.Kind.MANOR, "%s bada Dwór" % code)
-	assert_true(not TechTree.has("O14"), "O14 Szkoła włoska dopiero w #46")
+
 	return true
 
 
@@ -79,9 +80,10 @@ func test_stone_is_main_cost() -> bool:
 	return true
 
 
-## Podzakładka IV gałęzi Obrona to O11–O13; opisy mieszczą się w dwóch liniach szczegółów.
+## Podzakładka IV gałęzi Obrona to O11–O14 (O14 Szkoła włoska, przejście IV → V, #956); opisy mieszczą się w dwóch
+## liniach szczegółów.
 func test_defense_age_four_tab() -> bool:
-	assert_eq(ResearchPanel.codes_in(TechTree.Branch.DEFENSE, 3, 3), ["O11", "O12", "O13"] as Array[String],
+	assert_eq(ResearchPanel.codes_in(TechTree.Branch.DEFENSE, 3, 3), ["O11", "O12", "O13", "O14"] as Array[String],
 			"Obrona w podzakładce IV")
 	var b := Hud.content_bounds(VIEW, Rect2())
 	for code: String in WANT:

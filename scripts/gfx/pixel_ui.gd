@@ -57,8 +57,8 @@ const BAR_EDGE := 2
 
 
 ## Materiał ramek w epoce `age` (ADR 0065): [ciemny, wypełnienie, jasna listwa, nit]. I drewno ze strzechą,
-## II gont z kamieniem, III dachówka z wapieniem, IV łupek z szarym kamieniem. Tekst i statusy mają
-## te same kolory w każdej epoce.
+## II gont z kamieniem, III dachówka z wapieniem, IV łupek z szarym kamieniem, V cegła z piaskowcem (#956). Tekst
+## i statusy mają te same kolory w każdej epoce.
 static func frame_ramp(age: int) -> Array[Color]:
 	match clampi(age, 0, Ages.COUNT - 1):
 		1:
@@ -67,6 +67,8 @@ static func frame_ramp(age: int) -> Array[Color]:
 			return [Palette.ROOF_TILE_RED[0], Palette.ROOF_TILE_RED[1], Palette.LIMESTONE[1], Palette.LIMESTONE[3]]
 		3:
 			return [Palette.SLATE[0], Palette.SLATE[1], Palette.GREY_STONE[1], Palette.GREY_STONE[3]]
+		4:
+			return [Palette.BRICK_RED[0], Palette.BRICK_RED[1], Palette.SANDSTONE[0], Palette.SANDSTONE[1]]
 	return [Palette.WOOD[0], Palette.WOOD[1], Palette.WOOD[3], Palette.THATCH[2]]
 
 
