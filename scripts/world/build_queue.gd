@@ -343,7 +343,7 @@ func update(now_ms: int, grid: BuildGrid, economy: Economy, research: Research =
 			grid.reach_level = DefensePlan.reach_level(research)
 			continue
 		var o: Order = orders.pop_front()
-		# odcinek wału albo palisady (#371): wszystkie kratki kończą się naraz, każda uszczelnia się osobno
+		# odcinek wału albo palisady (#371): wszystkie kratki kończą się naraz
 		for id: int in [o.building_id] + o.extra_ids:
 			if not grid.buildings.has(id):
 				continue
@@ -351,9 +351,6 @@ func update(now_ms: int, grid: BuildGrid, economy: Economy, research: Research =
 			# Dwór w nowej epoce: donżon rośnie razem z nią (#103, ADR 0027)
 			if grid.kinds.get(id, -1) == BuildingTypes.Kind.MANOR:
 				grid.sync_keep_level()
-			# ukończony wał/palisada/brama/wieża domyka krótkie luki do bramy i wieży
-			if o.level >= 1:
-				grid.seal_after_place(id)
 			# ukończony Magazyn mieści więcej od chwili ukończenia
 			economy.refresh_capacity(grid)
 		if not orders.is_empty():

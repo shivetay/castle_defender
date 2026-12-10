@@ -39,6 +39,8 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 
 Wał, palisada (mur) oraz Suchy rów i Fosa zalewowa stawia się odcinkami 1, 2 albo 3 kratek jednym zleceniem: materiały i czas ×długość, dopłata 0/1/3 złota (`BuildConfig.SEGMENT_GOLD`), poziomo w prawo albo pionowo w dół od dotkniętej kratki. Odcinek ulepsza się i rozbiera w całości, ma jeden rodzaj (suchy rów nie łączy się w odcinek z wodną ani z wałem), a w bitwie każda kratka zostaje osobnym budynkiem 1×1 (#371, fosy #665).
 
+Gra nie domyka sama luk w umocnieniach: ukończona wieża, brama ani odcinek nie dostawiają kratek. Gracz stawia każdą kratkę sam i za nią płaci, a luki wskazuje Kasztelania (#985, [[ADR/0132-bez-automatycznego-uszczelniania|ADR 0132]]).
+
 Wał grodowy i Suchy rów od poziomu 11 zmieniają tylko rysunek na kamienny (bez zmiany nazwy). Od poziomu 11 Wał, Mur kurtynowy, Baszta czworoboczna, Donżon i Fosa są z kamienia: topór nie ma przeciw nim premii, a ogień ich nie bierze. Brama z broną zostaje drewniana (wrota). Budynki epoki III wchodzą w 9 PR-ach #103, najpierw kamienny wygląd ([[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11|ADR 0026]]). Pałac kasztelana i Fałszywe stanowiska są nowe (#103); szczegóły: [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]].
 
 ## Pułapki

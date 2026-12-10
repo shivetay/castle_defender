@@ -6,7 +6,8 @@ extends RefCounted
 ## zajmuje już kratki, ale jeszcze nie działa (nie produkuje, rysuje się jako rusztowanie).
 ## Identyfikatory rosną od 1 (0 oznacza wolną kratkę) i nie są używane ponownie.
 
-## Najdłuższa krótka luka (liczba pustych kratek), którą domyka uszczelnienie do bramy/wieży.
+## Najdłuższa krótka luka (liczba pustych kratek) między odcinkiem a bramą/wieżą, którą wykrywa Komenda
+## umocnień (`is_fort_gap`). Gra jej sama nie domyka (#985): gracz stawia kratki i płaci za nie.
 const SEAL_MAX := 2
 
 var terrain: TerrainMap
@@ -221,16 +222,11 @@ func place_outline(rect: Rect2i, kind: int, level: int = 1) -> int:
 ## Brama (3×1) staje środkiem na dotkniętej kratce, a gdy tam się nie mieści, dosuwa się tak,
 ## żeby dotknięta kratka była jej końcem. Staje pionowo (1×3), gdy obok jest pionowa palisada.
 ## Dotknięta droga ustawia bramę w poprzek drogi, z drogą pośrodku.
-## Gotowy odcinek umocnienia (poziom ≥ 1) domyka krótkie luki do bramy i wieży; gotowa brama
-## albo wieża domyka luki od strony istniejących wałów i palisad.
 func place_kind(c: Vector2i, kind: int, level: int = 1, stick: bool = false) -> int:
 	var rect := placement_for(c, kind, stick)
 	if not rect.has_area():
 		return 0
-	var id := place(rect, kind, level)
-	if id != 0 and level >= 1:
-		seal_after_place(id)
-	return id
+	return place(rect, kind, level)
 
 
 ## Czy budynek `kind` może stanąć na odcinkach wału i palisady i je zastąpić: brama i wieża
@@ -803,49 +799,6 @@ func wall_links(c: Vector2i, kind: int) -> int:
 	return n
 
 
-## Po postawieniu gotowego budynku: wał/palisada domyka lukę do bramy/wieży, a brama/wieża
-## domyka luki od strony istniejących odcinków. Plac budowy (poziom 0) nie uszczelnia — dopiero
-## ukończenie w kolejce (BuildQueue) albo place_kind z poziomem ≥ 1.
-func seal_after_place(id: int) -> Array[int]:
-	if not buildings.has(id) or levels[id] < 1:
-		return []
-	var kind := kinds[id]
-	if BuildingTypes.is_wall(kind):
-		return seal_toward_anchors(buildings[id].position, kind, levels[id])
-	if is_fort_anchor(kind):
-		return seal_walls_to_anchor(id)
-	return []
-
-
-## Domknij krótkie luki od kratki odcinka `from` w stronę bramy i wieży: stawia ten sam rodzaj
-## umocnienia na pustych kratkach (1..SEAL_MAX). Nie wypełnia luk między samymi odcinkami.
-## Do wieży tylko wzdłuż zamierzonego odcinka — bez domykania równoległej kratki przy jej boku.
-func seal_toward_anchors(from: Vector2i, kind: int, level: int) -> Array[int]:
-	var placed: Array[int] = []
-	if not BuildingTypes.is_wall(kind):
-		return placed
-	for d: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
-		var empties: Array[Vector2i] = []
-		var p := from + d
-		while empties.size() < SEAL_MAX and terrain.in_bounds(p) and building_at(p) == 0:
-			if not can_place(Rect2i(p, Vector2i.ONE), kind):
-				break
-			empties.append(p)
-			p += d
-		if empties.is_empty():
-			continue
-		var end := building_at(p)
-		if end == 0 or not is_fort_anchor(kinds[end]) or not _connects_dir(kind, end, d):
-			continue
-		if _seal_hits_parallel_tower(empties, d, end):
-			continue
-		for cell in empties:
-			var id := place(Rect2i(cell, Vector2i.ONE), kind, level)
-			if id != 0:
-				placed.append(id)
-	return placed
-
-
 ## Puste kratki będące lukami w umocnieniach (#199): `is_fort_gap` dla wału albo palisady,
 ## w stałej kolejności (wiersz po wierszu).
 func fort_gaps() -> Array[Vector2i]:
@@ -906,20 +859,6 @@ func wall_kind_for_gap(c: Vector2i) -> int:
 	return BuildingTypes.Kind.PALISADE
 
 
-## Domknij krótkie luki wału/palisady dochodzące do bramy albo wieży `anchor_id`.
-func seal_walls_to_anchor(anchor_id: int) -> Array[int]:
-	var placed: Array[int] = []
-	if not buildings.has(anchor_id) or not is_fort_anchor(kinds[anchor_id]):
-		return placed
-	var wall_ids: Array[int] = []
-	wall_ids.assign(buildings.keys())
-	for wid in wall_ids:
-		if not buildings.has(wid) or not BuildingTypes.is_wall(kinds[wid]) or levels[wid] < 1:
-			continue
-		placed.append_array(seal_toward_anchors(buildings[wid].position, kinds[wid], levels[wid]))
-	return placed
-
-
 ## Id budynku na końcu prostej od `from` w kierunku `dir` (przez co najwyżej SEAL_MAX pustych
 ## kratek, na których da się postawić `kind`) albo pusty słownik.
 func _gap_end(from: Vector2i, dir: Vector2i, kind: int) -> Dictionary:
@@ -946,17 +885,6 @@ func _anchor_dir_ok(other_id: int, d: Vector2i) -> bool:
 	if kinds[other_id] != BuildingTypes.Kind.GATE:
 		return true
 	return (d.x == 0) == is_vertical(other_id)
-
-
-## Czy uszczelnianie pustych kratek w kierunku `toward` do kotwicy domknęłoby równoległą
-## kratkę przy boku wieży (pętla 1×1 obok już podłączonego odcinka).
-func _seal_hits_parallel_tower(empties: Array[Vector2i], toward: Vector2i, anchor_id: int) -> bool:
-	if not BuildingTypes.is_tower(kinds[anchor_id]):
-		return false
-	for cell in empties:
-		if _parallel_tower_seal(cell, toward, anchor_id):
-			return true
-	return false
 
 
 ## Kratka `c` na prostej do wieży `tower_id` (kierunek `toward_tower`) leży równolegle do
