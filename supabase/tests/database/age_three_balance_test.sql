@@ -39,7 +39,7 @@ select is(private.army_limit('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4]]}}'
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4]]}}'), 120, 'Dwór III.5: 90 + 30');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4], [2, 18, 15, 0, 0, 3, 3]]}}'), 150,
   'Koszary III.5: 2 za każdy z 15 poziomów');
-select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 145, 'poziom Dworu przycięty do 20 (#607)');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 165, 'poziom Dworu przycięty do 25 (#956)');
 select is(private.food_production('{"grid": {"buildings": [[1, 16, 15, 0, 0, 2, 2], [2, 28, 15, 0, 0, 2, 2]]}}'), 1390,
   'Rybak i Pole III.5: 20 + 570 + 800');
 select is(private.castle_capacity('{"grid": {"buildings": [[1, 25, 11, 0, 0, 2, 2]]}}'), 8500, 'Magazyn III.1: 1000 + 7500');
@@ -84,7 +84,7 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 3
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2], [2, 3, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6"]}}'),
   'building_over_manor', 'Wieża III.1 przy Dworze II.5');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 21, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12"]}}'),
-  'bad_building', 'poziomu 21 nie ma (epoka IV, #607)');
+  'age_locked', 'Dwór 21 bez O14 to epoka V bez technologii przejścia (#956)');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.

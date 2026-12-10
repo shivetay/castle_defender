@@ -34,7 +34,7 @@ select is(private.army_limit('{"grid": {"buildings": [[1, 5, 6, 0, 0, 4, 4]]}}')
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4]]}}'), 90, 'Dwór II.5: 50 + 40');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4], [2, 18, 10, 0, 0, 3, 3]]}}'), 110,
   'Koszary II.5: 2 za każdy z 10 poziomów');
-select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 145, 'poziom Dworu przycięty do 20 (#607)');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 165, 'poziom Dworu przycięty do 25 (#956)');
 select is(private.food_production('{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [2, 28, 10, 0, 0, 2, 2]]}}'), 770,
   'Rybak i Pole II.5: 20 + 310 + 440');
 select is(private.castle_capacity('{"grid": {"buildings": [[1, 25, 6, 0, 0, 2, 2]]}}'), 3500, 'Magazyn II.1: 1000 + 2500');
