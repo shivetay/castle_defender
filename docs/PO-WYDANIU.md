@@ -85,10 +85,12 @@ działają tylko w pakiecie ze sklepu.
 1. **Actions → Przygotuj wydanie → Run workflow** (`patch`, `minor`, `major` albo `X.Y.Z`).
    Workflow otworzy PR „Wydanie X.Y.Z”.
 2. Przejrzyj changelog w tym PR i zmerguj go.
-3. Utwórz i wypchnij tag (od razu tworzy GitHub Release):
+3. Tag robi się sam: po merge'u workflow **Tag wydania** tworzy `v$V` na commicie z merge'a i uruchamia
+   **Wydanie** na tym tagu (od razu tworzy GitHub Release). Sprawdź, że Tag wydania jest zielony. Gdy padnie
+   (np. tag już istnieje albo gałąź PR nie pasuje do wersji), utwórz tag ręcznie:
 
    ```bash
-   git fetch origin && git tag "v$V" origin/main && git push origin "v$V"
+   git fetch origin && git tag -a "v$V" -m "Wydanie $V" origin/main && git push origin "v$V"
    ```
 
 4. **Actions → Wydanie** (przebieg z tagu) musi być zielony w całości:

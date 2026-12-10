@@ -133,7 +133,8 @@ Czego nie da się sprawdzić bez telefonu (dotyk, FPS, APK), zostaje do ręczneg
   Etykieta `bez-changelogu` pomija PR. Ręczny wpis w „Nieopublikowane” to wyjątek dla zmian
   spoza PR-ów.
 - Wersji nie zmieniasz ręcznie. Wydanie przygotowuje workflow „Przygotuj wydanie” albo
-  `python3 tools/version.py bump`. Tagi `v*` i wydania tworzysz wyłącznie na prośbę właściciela,
+  `python3 tools/version.py bump`. Tag `v*` po merge'u PR-a „Wydanie X.Y.Z” tworzy sam
+  workflow „Tag wydania”. Ręcznie tagi `v*` i wydania tworzysz wyłącznie na prośbę właściciela,
   bo tag od razu tworzy GitHub Release.
 - Commity po polsku, w trybie rozkazującym lub z prefiksem etapu, np. `Etap 2: generator terenu 64×64`.
 - Małe, logiczne commity.

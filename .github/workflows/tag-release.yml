@@ -1,0 +1,69 @@
+name: Tag wydania
+
+# Po merge'u PR-a „Wydanie X.Y.Z” (gałąź chore/wydanie-X.Y.Z z workflow Przygotuj wydanie) do main:
+# tag vX.Y.Z na commicie z merge'a i start workflow Wydanie na tym tagu (APK, pack, Release, Discord).
+# Tag wypchnięty tokenem Actions nie uruchamia workflow z `on: push`, dlatego Wydanie startuje przez
+# workflow_dispatch na ref vX.Y.Z; tam github.ref_type == 'tag', więc przebieg robi to samo co po
+# ręcznym tagu. Merge do main robi tylko właścicielka, więc to ona decyduje o wydaniu.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-wydania
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag i start Wydania
+    if: >-
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.head.ref, 'chore/wydanie-') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # tag vX.Y.Z
+      actions: write # workflow_dispatch Wydania
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0 # istniejące tagi
+
+      - name: Wersja zgodna z gałęzią PR
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          VERSION=$(python3 tools/version.py current)
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Zła wersja: $VERSION"; exit 1; }
+          if [[ "$HEAD_REF" != "chore/wydanie-${VERSION}" ]]; then
+            echo "::error::Gałąź PR nie pasuje do wersji ${VERSION} w project.godot; tag pomijam."
+            exit 1
+          fi
+          python3 tools/version.py check --tag "v${VERSION}"
+          if git rev-parse -q --verify "refs/tags/v${VERSION}" >/dev/null; then
+            echo "::error::Tag v${VERSION} już istnieje."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Tag
+        env:
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v${VERSION}" -m "Wydanie ${VERSION}" "$SHA"
+          git push origin "refs/tags/v${VERSION}"
+
+      - name: Start Wydania
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "v${VERSION}"
+          echo "Wydanie v${VERSION} uruchomione: Actions → Wydanie."
