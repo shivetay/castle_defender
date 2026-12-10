@@ -1,5 +1,5 @@
 extends TestCase
-## Kurtyna ziemna z okładziną (#958, ADR 0128): od poziomu 21 mur ma nazwę i rysunek epoki V (6 px, niższy i szerszy
+## Kurtyna ziemna z okładziną (#958, ADR 0129): od poziomu 21 mur ma nazwę i rysunek epoki V (6 px, niższy i szerszy
 ## niż Mur obniżony, na każdym poziomie V.1–V.5 inny), a z O15 obrońcy kule zadają mu 45% obrażeń bez premii A14.
 
 const K := BuildingTypes.Kind

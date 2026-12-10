@@ -4669,17 +4669,18 @@ func _on_flags_for_ads(ok: bool) -> void:
 		_ads_catalog_due = true
 
 
-## Pieczęć reklamy pod portretem (#33): ukryta bez reklam albo katalogu, błyszczy z ofertą do obejrzenia,
-## przygaszona bez niej (ShopPanel.quick_ad_offer według stanu telefonu; rozstrzyga i tak serwer).
+## Pieczęć reklamy pod portretem (#33): ukryta bez reklam, katalogu albo ofert pieczęci (ADR 0128), błyszczy
+## z ofertą do obejrzenia, przygaszona bez niej (ShopPanel.quick_ad_offer według stanu telefonu; rozstrzyga serwer).
 func _refresh_ad_seal() -> void:
-	if _ad_catalog == null or not _ads_visible():
+	if _ad_catalog == null or _ad_catalog.seal_offers.is_empty() or not _ads_visible():
 		hud.ad_seal = Hud.AdSeal.HIDDEN
 		return
 	var o := ShopPanel.quick_ad_offer(_ad_catalog, economy.amounts, economy.capacities, not queue.orders.is_empty())
 	hud.ad_seal = Hud.AdSeal.READY if o != null else Hud.AdSeal.SPENT
 
 
-## Dotknięcie pieczęci (#33): od razu reklama za pierwszą wolną ofertę z katalogu, bez wyboru nagrody.
+## Dotknięcie pieczęci (#33): od razu reklama za pierwszą wolną ofertę pieczęci, bez wyboru nagrody i bez
+## zużywania ofert Targu (ADR 0128).
 func _on_ad_seal_pressed() -> void:
 	if rewarded != null and rewarded.busy():
 		hud.message = Lang.t("Poczekaj na koniec reklamy")
@@ -4687,8 +4688,7 @@ func _on_ad_seal_pressed() -> void:
 	_tick()
 	var o := ShopPanel.quick_ad_offer(_ad_catalog, economy.amounts, economy.capacities, not queue.orders.is_empty())
 	if o == null:
-		var total := _ad_catalog != null and _ad_catalog.total_used_up()
-		hud.message = AdNet.error_text("total_limit") if total else Lang.t(AD_SEAL_EMPTY)
+		hud.message = Lang.t(AD_SEAL_EMPTY)
 		return
 	_on_ad_requested(o.id, -1)
 

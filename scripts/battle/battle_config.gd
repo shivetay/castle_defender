@@ -292,15 +292,15 @@ const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD]
 ## materiału celu. Machin I–III (kamienie, bełty) tabela nie dotyczy. TYMCZASOWE.
 enum HitMaterial { WOOD, EARTH, STONE, LOWERED_WALL, EARTH_CURTAIN }
 ## Procent obrażeń kuli według materiału (indeks HitMaterial): drewno 100, ziemia 60 (pochłania kule), kamień 100,
-## mur obniżony i pogrubiony 60 (O13: −40%), Kurtyna ziemna z okładziną 45 (O15: −55%, #958, ADR 0128).
+## mur obniżony i pogrubiony 60 (O13: −40%), Kurtyna ziemna z okładziną 45 (O15: −55%, #958, ADR 0129).
 const BALL_MATERIAL_PERCENT: Array[int] = [100, 60, 100, 60, 45]
 ## A14 Kule żeliwne: kula strony z A14 zadaje kamieniowi i murowi obniżonemu tyle procent (×1,3; 60% → 78%).
-## Kurtyny ziemnej żeliwo nie kruszy (ADR 0128).
+## Kurtyny ziemnej żeliwo nie kruszy (ADR 0129).
 const A14_STONE_PERCENT := 130
 ## Mur (palisada narastająco) od tego poziomu, czyli od epoki IV, to Mur obniżony i pogrubiony, gdy obrońca
 ## ma O13 (#613 daje mu nazwę i rysunek).
 const LOWERED_WALL_MIN_LEVEL := 16
-## Mur od tego poziomu, czyli od epoki V, to Kurtyna ziemna z okładziną, gdy obrońca ma O15 (#958, ADR 0128).
+## Mur od tego poziomu, czyli od epoki V, to Kurtyna ziemna z okładziną, gdy obrońca ma O15 (#958, ADR 0129).
 ## Bez O15 liczy się jak mur epoki IV (z O13 mur obniżony).
 const EARTH_CURTAIN_MIN_LEVEL := 21
 ## Jednostki strzelające kulami w budynki: Taraśnica, Kolubryna i Bombarda (#626). Działa w basztach (#629) biją

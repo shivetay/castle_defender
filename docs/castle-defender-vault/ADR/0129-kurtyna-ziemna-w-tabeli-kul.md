@@ -1,4 +1,4 @@
-# ADR 0128: Kurtyna ziemna z okładziną w tabeli kul
+# ADR 0129: Kurtyna ziemna z okładziną w tabeli kul
 
 - **Status:** przyjęty
 - **Data:** 2026-12-10

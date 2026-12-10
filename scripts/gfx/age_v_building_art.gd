@@ -1,6 +1,6 @@
 class_name AgeVBuildingArt
 extends RefCounted
-## Budowle epoki V (#958, ADR 0126, ADR 0128) w rzucie z góry, w stylu budynków z #667 (ADR 0071): światło z lewej góry,
+## Budowle epoki V (#958, ADR 0126, ADR 0129) w rzucie z góry, w stylu budynków z #667 (ADR 0071): światło z lewej góry,
 ## kolory wyłącznie z palety AGE_V (darń, ceglana czerwień kurtyn, jasny piaskowiec) i ciemnych brązów wspólnych
 ## z epokami I–IV, faktura z PixelCanvas.hash2. Rysuje się tu Kurtyna ziemna z okładziną (mur od poziomu 21). Rysunek
 ## dostaje poziom w epoce (1–5); stany zniszczeń i gruz dokłada BuildingArt.

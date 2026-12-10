@@ -102,7 +102,7 @@ const AGE_IV_NAMES: Dictionary[int, String] = {
 }
 ## Krótkie nazwy epoki IV (#614), przed AGE_III_SHORT_NAMES.
 const AGE_IV_SHORT_NAMES: Dictionary[int, String] = {Kind.ROUND_TOWER: "Rondel"}
-## Nazwy epoki V (#958, ADR 0128): od poziomu 21 mur to niższa i szersza Kurtyna ziemna z okładziną. Odporność na kule
+## Nazwy epoki V (#958, ADR 0129): od poziomu 21 mur to niższa i szersza Kurtyna ziemna z okładziną. Odporność na kule
 ## (−55%) daje jej O15 (BattleConfig.EARTH_CURTAIN_MIN_LEVEL).
 const AGE_V_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna ziemna z okładziną"}
 ## Krótkie nazwy epoki V (#958), przed AGE_IV_SHORT_NAMES.
