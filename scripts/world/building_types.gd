@@ -102,6 +102,11 @@ const AGE_IV_NAMES: Dictionary[int, String] = {
 }
 ## Krótkie nazwy epoki IV (#614), przed AGE_III_SHORT_NAMES.
 const AGE_IV_SHORT_NAMES: Dictionary[int, String] = {Kind.ROUND_TOWER: "Rondel"}
+## Nazwy epoki V (#958, ADR 0127): od poziomu 21 mur to niższa i szersza Kurtyna ziemna z okładziną. Odporność na kule
+## (−55%) daje jej O15 (BattleConfig.EARTH_CURTAIN_MIN_LEVEL).
+const AGE_V_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna ziemna z okładziną"}
+## Krótkie nazwy epoki V (#958), przed AGE_IV_SHORT_NAMES.
+const AGE_V_SHORT_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna"}
 ## Kapliczka od poziomu 6 (epoka II, #391, ADR 0059) to murowana Kaplica.
 const CHAPEL_AGE_II_NAME := "Kaplica"
 ## Donżon w epoce II (od poziomu 6, ADR 0027): Wieża na kopcu. W epoce III Donżon (AGE_III_NAMES).
@@ -199,12 +204,14 @@ static func count() -> int:
 
 ## Nazwa budynku w UI z uwzględnieniem badań i poziomu: Chata tropicieli (#28) po S3 staje się Domem
 ## zwiadowców (#92), w którym szkolą się też Zwiadowcy, a od poziomu 11 (`level`, narastająco) mury, wieża,
-## brama i donżon mają nazwy epoki III (AGE_III_NAMES), a od poziomu 16 mur i Baszta okrągła nazwy epoki IV
-## (AGE_IV_NAMES, #613, #614).
+## brama i donżon mają nazwy epoki III (AGE_III_NAMES), od poziomu 16 mur i Baszta okrągła nazwy epoki IV
+## (AGE_IV_NAMES, #613, #614), a od poziomu 21 mur nazwę epoki V (AGE_V_NAMES, #958).
 ## Bez `research` i `level` nazwa z NAMES.
 static func name_of(kind: int, research: Research = null, level: int = 0) -> String:
 	if kind == Kind.SCOUT_HOUSE and research != null and research.is_done("S3"):
 		return Lang.t(SCOUT_HOUSE_S3_NAME)
+	if Ages.of_level(level) >= 4 and AGE_V_NAMES.has(kind):
+		return Lang.t(AGE_V_NAMES[kind])
 	if Ages.of_level(level) >= 3 and AGE_IV_NAMES.has(kind):
 		return Lang.t(AGE_IV_NAMES[kind])
 	if Ages.of_level(level) >= 2 and AGE_III_NAMES.has(kind):
@@ -218,6 +225,8 @@ static func name_of(kind: int, research: Research = null, level: int = 0) -> Str
 
 ## Krótka nazwa (kafelki, kolejka) z uwzględnieniem poziomu, jak name_of.
 static func short_name_of(kind: int, level: int = 0) -> String:
+	if Ages.of_level(level) >= 4 and AGE_V_SHORT_NAMES.has(kind):
+		return Lang.short(AGE_V_SHORT_NAMES[kind])
 	if Ages.of_level(level) >= 3 and AGE_IV_SHORT_NAMES.has(kind):
 		return Lang.short(AGE_IV_SHORT_NAMES[kind])
 	if Ages.of_level(level) >= 2 and AGE_III_SHORT_NAMES.has(kind):

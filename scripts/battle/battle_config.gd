@@ -290,15 +290,19 @@ const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD]
 
 ## Tabela obrażeń kul (#612, ADR 0076): działa (kule z prochu) zadają budynkowi tyle procent obrażeń według
 ## materiału celu. Machin I–III (kamienie, bełty) tabela nie dotyczy. TYMCZASOWE.
-enum HitMaterial { WOOD, EARTH, STONE, LOWERED_WALL }
+enum HitMaterial { WOOD, EARTH, STONE, LOWERED_WALL, EARTH_CURTAIN }
 ## Procent obrażeń kuli według materiału (indeks HitMaterial): drewno 100, ziemia 60 (pochłania kule), kamień 100,
-## mur obniżony i pogrubiony 60 (O13: −40%).
-const BALL_MATERIAL_PERCENT: Array[int] = [100, 60, 100, 60]
+## mur obniżony i pogrubiony 60 (O13: −40%), Kurtyna ziemna z okładziną 45 (O15: −55%, #958, ADR 0127).
+const BALL_MATERIAL_PERCENT: Array[int] = [100, 60, 100, 60, 45]
 ## A14 Kule żeliwne: kula strony z A14 zadaje kamieniowi i murowi obniżonemu tyle procent (×1,3; 60% → 78%).
+## Kurtyny ziemnej żeliwo nie kruszy (ADR 0127).
 const A14_STONE_PERCENT := 130
 ## Mur (palisada narastająco) od tego poziomu, czyli od epoki IV, to Mur obniżony i pogrubiony, gdy obrońca
 ## ma O13 (#613 daje mu nazwę i rysunek).
 const LOWERED_WALL_MIN_LEVEL := 16
+## Mur od tego poziomu, czyli od epoki V, to Kurtyna ziemna z okładziną, gdy obrońca ma O15 (#958, ADR 0127).
+## Bez O15 liczy się jak mur epoki IV (z O13 mur obniżony).
+const EARTH_CURTAIN_MIN_LEVEL := 21
 ## Jednostki strzelające kulami w budynki: Taraśnica, Kolubryna i Bombarda (#626). Działa w basztach (#629) biją
 ## tylko jednostki, więc tabela materiałów ich nie dotyczy.
 const BALL_UNITS: Array[int] = [UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD]
@@ -387,14 +391,17 @@ static func moat_spike_damage(level: int) -> int:
 
 ## Materiał budynku `kind` na poziomie `level` (narastająco) dla tabeli kul (#612, ADR 0076): drewno według
 ## BuildingTypes.is_wooden_at; ziemia to Kopiec, Pole lnu, każda fosa (sucha i wodna, w każdej epoce) oraz wał
-## przed epoką III; mur od LOWERED_WALL_MIN_LEVEL z O13 obrońcy (`lowered`) to mur obniżony; reszta to kamień.
-static func material_of(kind: int, level: int, lowered: bool) -> HitMaterial:
+## przed epoką III; mur od EARTH_CURTAIN_MIN_LEVEL z O15 obrońcy (`earth_curtain`) to Kurtyna ziemna, a mur
+## od LOWERED_WALL_MIN_LEVEL z O13 obrońcy (`lowered`) to mur obniżony; reszta to kamień.
+static func material_of(kind: int, level: int, lowered: bool, earth_curtain: bool = false) -> HitMaterial:
 	if BuildingTypes.is_wooden_at(kind, level):
 		return HitMaterial.WOOD
 	if kind == BuildingTypes.Kind.MOUND or kind == BuildingTypes.Kind.FLAX_FIELD or BuildingTypes.is_moat(kind):
 		return HitMaterial.EARTH
 	if kind == BuildingTypes.Kind.RAMPART and Ages.of_level(level) < 2:
 		return HitMaterial.EARTH
+	if kind == BuildingTypes.Kind.PALISADE and earth_curtain and level >= EARTH_CURTAIN_MIN_LEVEL:
+		return HitMaterial.EARTH_CURTAIN
 	if kind == BuildingTypes.Kind.PALISADE and lowered and level >= LOWERED_WALL_MIN_LEVEL:
 		return HitMaterial.LOWERED_WALL
 	return HitMaterial.STONE

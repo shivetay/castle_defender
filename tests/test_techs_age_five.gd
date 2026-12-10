@@ -1,7 +1,8 @@
 extends TestCase
 ## Technologie epoki V (#957): O15 Okładziny ziemne, O17 Krzyżowy ogień, G13 Wielki piec, A56 Hajducy i A57 Gwardia.
 ## Są w drzewku z epoką V i wymaganiami z notatki Drzewko technologiczne, z efektami „wkrótce”, dopóki ich budynków,
-## bastionów i jednostek nie podepną zadania z #46. Blokuje je epoka zamku i nie są doktrynami.
+## bastionów i jednostek nie podepną zadania z #46 (O15 działa od #958: Kurtyna ziemna). Blokuje je epoka zamku
+## i nie są doktrynami.
 ## Drzewko serwera (`private.tech_tree`) pilnuje tests/test_army_research_goods_sanity.gd, a tabelę kosztów
 ## tests/test_research_tree_cost.gd.
 
@@ -38,9 +39,9 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_true(not TechTree.is_key(code), "%s nie jest kluczowa" % code)
 		assert_true(not TechTree.is_doctrine(code) and not TechTree.is_leveled(code), "%s nie jest doktryną" % code)
 		assert_eq(TechTree.max_level(code, 4), 1, "%s ma jeden poziom" % code)
-		assert_true(TechTree.effect(code).ends_with("wkrótce)"), "%s: efekt wejdzie w swoim tickecie" % code)
+		assert_eq(TechTree.effect(code).ends_with("wkrótce)"), code != "O15", "%s: efekt wejdzie w swoim tickecie" % code)
 		assert_true(not TechTree.COST_FACTOR.has(code), "%s bez mnożnika kosztu" % code)
-		assert_true(not Battle.battle_tech_codes().has(code), "%s jeszcze nie działa w bitwie" % code)
+		assert_eq(Battle.battle_tech_codes().has(code), code == "O15", "%s w bitwie tylko O15 (tabela kul, #958)" % code)
 		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia produkcji" % code)
 		var lab := BuildingTypes.Kind.BARRACKS if int(want[0]) == TechTree.Branch.ATTACK else BuildingTypes.Kind.MANOR
 		assert_eq(ResearchConfig.research_building(code), lab, "%s: badanie w budynku gałęzi" % code)

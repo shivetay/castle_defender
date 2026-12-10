@@ -226,6 +226,7 @@ func test_class_entries() -> bool:
 	assert_true(ranged.contains("Kontruje ją: lekka, szybka"), "strzelców kontrują lekka i szybka")
 	assert_true(ranged.contains(UnitTypes.unit_name(U.ARCHER)), "Łucznik w klasie strzeleckiej")
 	assert_true(_find(classes, "Inżynieria") != null and _find(classes, "Drzewce") != null, "inżynieria i drzewce")
+	assert_true(_text(_find(classes, "Inżynieria")).contains("Kurtynę ziemną (O15)"), "kule a Kurtyna ziemna (#958)")
 	var legacy := _text(_find(classes, "Dziedzictwo"))
 	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
 	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")

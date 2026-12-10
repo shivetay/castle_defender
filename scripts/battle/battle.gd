@@ -623,7 +623,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O11", "O13"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O11", "O13", "O15"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -1847,10 +1847,12 @@ func ball_damage(f: Fighter, s: Structure, dmg: int) -> int:
 	return dmg * ball_percent(f.side, s) / 100
 
 
-## Procent obrażeń kuli strony `side` w budynek `s`: materiał z O13 obrońcy (mur obniżony), A14 strony strzelającej.
+## Procent obrażeń kuli strony `side` w budynek `s`: materiał z O13 i O15 obrońcy (mur obniżony, Kurtyna ziemna),
+## A14 strony strzelającej.
 func ball_percent(side: int, s: Structure) -> int:
 	var lowered := has_tech(Side.DEFENDER, "O13")
-	return BattleConfig.ball_percent(BattleConfig.material_of(s.kind, s.level, lowered), has_tech(side, "A14"))
+	var curtain := has_tech(Side.DEFENDER, "O15")
+	return BattleConfig.ball_percent(BattleConfig.material_of(s.kind, s.level, lowered, curtain), has_tech(side, "A14"))
 
 
 ## Płonący budynek traci FIRE_DAMAGE_PER_S punktów co sekundę, aż ogień zgaśnie albo budynek padnie.

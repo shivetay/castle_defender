@@ -28,7 +28,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Mur obniżony i pogrubiony | IV | +odporność na kule: z O13 kule zadają 60% (Mur od poz. 16, #613, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]); niski mur ze skarpą, IV.2 nasyp, IV.3 otwory strzelnicze, IV.4 ceglany pas, IV.5 ganek pod łupkiem | mur kurtynowy |
 | Baszta artyleryjska (rondel) | IV | pierwsze działa obronne: Basteja od poz. 16 (#614), z O11 jedno działo, które przy żywej Prochowni strzela obok strzał: najpierw machiny, kula 40, zasięg 2–10 ([[ADR/0088-minimalny-zasieg-artylerii|ADR 0088]]), co 5 s, obszar 3×3 ([[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]]); gruby obwód z otworami, IV.2 działo na platformie, IV.3 ceglany pas, IV.4 łupkowy daszek, IV.5 proporzec | basteja |
 | Bastion | V | krzyżowy ogień, brak martwych pól | baszta artyleryjska |
-| Kurtyna ziemna z okładziną | V | pochłania kule | mur obniżony |
+| Kurtyna ziemna z okładziną | V | pochłania kule: z O15 kule zadają 45%, A14 bez premii (Mur od poz. 21, #958, [[ADR/0127-kurtyna-ziemna-w-tabeli-kul\|ADR 0127]]); szeroki wał 6 px z darnią i ceglaną okładziną, V.2 gzyms, V.3 przedpiersie, V.4 ławka, V.5 fraise | mur obniżony |
 | Rawelin | V | trójkątne dzieło przed kurtyną | barbakan |
 | Przeciwskarpa i droga kryta | V | strzelcy przed fosą | — |
 | Stok (glacis) | VI | odkryte pole ostrzału, rykoszety | — |
