@@ -198,6 +198,10 @@ w sekcji „Następny etap”.
   Dwór ma własny rysunek na każdym poziomie epoki V, inne budynki na 21–25 wyglądają jak na IV.5. Fale po
   samouczku mają pułap w epoce V (skład epoki IV do czasu jednostek V). Botów epoki V jeszcze nie ma (#966).
   Migracja `age_five_balance` powtarza liczby na serwerze (wgrywa właścicielka). Liczby epoki V są tymczasowe.
+- Technologie epoki V w drzewku (#957): O15 Okładziny ziemne i O17 Krzyżowy ogień (po O14), G13 Wielki piec
+  (po G10 i G23), A56 Hajducy (po A55) i A57 Gwardia (po A49 i A24), w podzakładce V każdej gałęzi. Efekty są
+  „wkrótce”, dopóki nie podepną ich zadania budynków i jednostek z #46. Migracja `age_five_techs` dopisuje je
+  do drzewka i tabeli kosztów serwera, więc zamek epoki IV dostaje `research_age` (wgrywa właścicielka).
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
   ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622),
