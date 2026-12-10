@@ -206,6 +206,10 @@ w sekcji „Następny etap”.
   (tymczasowy). Gotowa podwaja żelazo z każdej Kopalni rudy: cykl daje 2 żelaza z tych samych 2 kamieni i węgla,
   na każdym poziomie Odlewni. Własny rysunek V.1–V.5 (piec z ceglanej czerwieni, hala z piaskowca, lufy na podwórzu).
   Działa przyjdą osobno. Migracja `foundry` uczy serwer kosztu, poziomów od 21 i ×2 żelaza (wgrywa właścicielka).
+- Hajduk (#961, A56, ADR 0131): lekka piechota epoki V z Kwater, następca Puklerznika (ten zostaje do szkolenia).
+  Pierwszy raz strzela z rusznicy z 4 kratek (salwa), potem walczy szablą wręcz jak lekka piechota; Ostrzału nie umie.
+  Koszt (tymczasowy): 19 żywności, hakownica, miecz, 5 kul i proch. Ikona z szablą i rusznicą w fiolecie epoki V, hasło
+  „Salwa” w wiki. Migracja `hajduk` uczy serwer jednostki 39 (epoka V, A56, towary, siła obrony; wgrywa właścicielka).
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
   ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622),

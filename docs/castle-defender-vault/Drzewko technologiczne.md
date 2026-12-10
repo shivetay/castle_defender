@@ -85,7 +85,7 @@ Technologie odblokowują budynki rekrutacji i wytwórców z [[Klasy jednostek i 
 | A53 | Strzelcy konni | IV | jednostka Strzelec konny | A8, A7 |
 | A54 | Ogniomistrzostwo | IV | jednostka Ogniomistrz: garnki z prochem i smołą (#625, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | A12, A3 |
 | A55 | Puszkarstwo | IV | budynek Puszkarz; jednostka Hakownik, następca Kusznika (#622) | A12, A48 |
-| A56 | Hajducy | V | jednostka Hajduk (w drzewku od #957, efekt wkrótce) | A55 |
+| A56 | Hajducy | V | jednostka Hajduk, następca Puklerznika (#961, [[ADR/0131-hajduk-salwa-potem-szabla|ADR 0131]]) | A55 |
 | A57 | Gwardia | V | jednostka Gwardzista z partyzaną (w drzewku od #957, efekt wkrótce) | A49, A24 |
 | A58 | Gwintówka | V | jednostka Strzelec wyborowy | A15 |
 | A59 | Bębny wojskowe | VI | jednostka Dobosz | U8 |
