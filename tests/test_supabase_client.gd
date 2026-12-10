@@ -119,6 +119,26 @@ func test_rejected_refresh_starts_new_account() -> bool:
 	return true
 
 
+## Urządzenie testowe Google Play (SwiftShader) gra offline: bez zapytania o nowe konto gościa.
+func test_test_renderer_skips_guest_signup() -> bool:
+	assert_true(C.is_test_renderer("Google SwiftShader"), "nazwa z Play")
+	assert_true(C.is_test_renderer("SwiftShader Device (Subzero)"), "nazwa z emulatora")
+	assert_true(not C.is_test_renderer("Adreno (TM) 610"), "prawdziwy telefon")
+	assert_true(not C.is_test_renderer(""), "brak nazwy (headless)")
+	var c := _client()
+	var http := HTTPRequest.new()
+	c._http = http
+	c.video_adapter = "Google SwiftShader"
+	c.connect_now()
+	assert_eq(c.state, C.State.DISABLED, "bez konta: offline na stałe")
+	assert_eq(c._pending, C.Call.NONE, "żadnego zapytania signup")
+	c.connect_now()
+	assert_eq(c._pending, C.Call.NONE, "ponowna próba też nic nie wysyła")
+	http.free()
+	c.free()
+	return true
+
+
 ## Sesja przetrwa ponowne uruchomienie: nowy klient czyta ją z pliku i nie zakłada drugiego konta.
 func test_session_survives_restart() -> bool:
 	var c := _client()
