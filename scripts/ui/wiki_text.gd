@@ -314,6 +314,7 @@ static func class_entries() -> Array[Entry]:
 		out.append(e)
 	var eng := Entry.new(Lang.t("Inżynieria"), -1)
 	eng.body.append(Lang.t("Machiny i działa: bez przewag klas, biją budynki i umocnienia."))
+	eng.body.append(Lang.t("Kule dział słabiej biją ziemię i Mur obniżony (O13), a najsłabiej Kurtynę ziemną (O15)."))
 	eng.body.append(Lang.t("Jednostki: %s.") % _join(_units_of_class(UnitTypes.ENGINEERING)))
 	out.append(eng)
 	out.append(squad_entry())

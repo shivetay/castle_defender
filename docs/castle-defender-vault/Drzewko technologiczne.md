@@ -113,7 +113,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O12 | Barbakan | IV | budynek Barbakan (w drzewku od #611, budynek w #615) | O7 |
 | O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule (w drzewku od #611, tabela kul w #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; nazwa i rysunek Muru od poz. 16 w #613) | O11 |
 | O14 | ★ Szkoła włoska | IV | bastiony, warunek przejścia IV → V (w drzewku od #956, na razie tylko przejście, [[ADR/0126-epoka-v-szkielet-i-przejscie\|ADR 0126]]) | O11, O13 |
-| O15 | Okładziny ziemne | V | kurtyna ziemna z okładziną (w drzewku od #957, efekt wkrótce) | O14 |
+| O15 | Okładziny ziemne | V | Kurtyna ziemna z okładziną (Mur od poz. 21): kule zadają 45%, A14 bez premii (#958, [[ADR/0129-kurtyna-ziemna-w-tabeli-kul\|ADR 0129]]) | O14 |
 | O16 | Rawelin | V | budynek Rawelin | O12, O14 |
 | O17 | Krzyżowy ogień | V | bastiony +25% obrażeń, brak martwych pól (w drzewku od #957, efekt wkrótce) | O14 |
 | O18 | Kontrminy | V | zadanie obrony Kontrminy | O15 |

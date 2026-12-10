@@ -1,7 +1,7 @@
 extends TestCase
 ## Tabela obrażeń kul według materiału (#612, ADR 0076): działa zadają budynkowi procent według materiału celu
-## (drewno 100, ziemia 60, kamień 100, mur obniżony z O13 60), A14 Kule żeliwne ×1,3 przeciw kamieniowi i murowi
-## obniżonemu. Machin I–III tabela nie dotyczy. Kula w efektach leci łukiem, bucha dymem i wzbija pył (tylko widok).
+## (drewno 100, ziemia 60, kamień 100, mur obniżony z O13 60, Kurtyna ziemna z O15 45, #958), A14 Kule żeliwne ×1,3
+## przeciw kamieniowi i murowi obniżonemu. Machin I–III tabela nie dotyczy. Kula w efektach leci łukiem, bucha dymem i wzbija pył (tylko widok).
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
@@ -61,6 +61,7 @@ func test_every_material_pair() -> bool:
 		MAT.EARTH: [60, 60],
 		MAT.STONE: [100, 130],
 		MAT.LOWERED_WALL: [60, 78],
+		MAT.EARTH_CURTAIN: [45, 45],
 	}
 	assert_eq(BattleConfig.BALL_MATERIAL_PERCENT.size(), MAT.size(), "wiersz na każdy materiał")
 	for m: int in want:
@@ -85,6 +86,11 @@ func test_material_of_buildings() -> bool:
 	assert_eq(BattleConfig.material_of(K.PALISADE, 16, false), MAT.STONE, "mur epoki IV bez O13: kamień")
 	assert_eq(BattleConfig.material_of(K.PALISADE, 15, true), MAT.STONE, "z O13, ale przed epoką IV: kamień")
 	assert_eq(BattleConfig.material_of(K.PALISADE, 16, true), MAT.LOWERED_WALL, "mur epoki IV z O13: obniżony")
+	assert_eq(BattleConfig.material_of(K.PALISADE, 21, true, true), MAT.EARTH_CURTAIN, "mur epoki V z O15: kurtyna")
+	assert_eq(BattleConfig.material_of(K.PALISADE, 20, true, true), MAT.LOWERED_WALL, "z O15, ale przed epoką V")
+	assert_eq(BattleConfig.material_of(K.PALISADE, 21, true, false), MAT.LOWERED_WALL, "mur epoki V bez O15, z O13")
+	assert_eq(BattleConfig.material_of(K.PALISADE, 21, false, false), MAT.STONE, "mur epoki V bez O13 i O15")
+	assert_eq(BattleConfig.material_of(K.TOWER, 21, true, true), MAT.STONE, "baszta nie jest kurtyną")
 	assert_eq(BattleConfig.material_of(K.TOWER, 16, true), MAT.STONE, "baszta nie jest murem obniżonym")
 	assert_eq(BattleConfig.material_of(K.ROUND_TOWER, 11, false), MAT.STONE, "basteja: kamień")
 	assert_eq(BattleConfig.material_of(K.KEEP, 11, false), MAT.STONE, "donżon od epoki III: kamień")

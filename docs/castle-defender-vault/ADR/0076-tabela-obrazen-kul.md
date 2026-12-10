@@ -31,6 +31,8 @@ i weryfikuje ją serwer, więc zmiana obrażeń machin I–III zmieniłaby przeb
   | Kamień | 100% | 130% |
   | Mur obniżony (O13) | 60% | 78% |
 
+  Kurtyna ziemna z O15 (45%, A14 bez premii) doszła w [[ADR/0129-kurtyna-ziemna-w-tabeli-kul|ADR 0129]].
+
   A14 mnoży procent przez 130/100 (dzielenie całkowite) przeciw kamieniowi i murowi obniżonemu.
 - Bitwa czyta A14 (strona strzelająca) i O13 (obrońca) z `Battle.battle_tech_codes`. Wpis A14 w drzewku
   i w katalogu serwera dodaje #626 razem z A13. Bez migracji w #612: serwer weryfikuje tą samą symulacją.

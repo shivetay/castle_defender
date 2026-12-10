@@ -195,6 +195,7 @@ Mszany Gród,Mossy Fort
 Mur Graniczny,Border Wall
 Mur kurtynowy,Curtain wall
 Mur obniżony i pogrubiony,Low thick wall
+Kurtyna ziemna z okładziną,Revetted earthen curtain
 Mury obniżone i pogrubione,Low thick walls
 Murów,Walls
 Młyn,Mill
@@ -573,6 +574,7 @@ skrót:Mangonela,Mangonel
 skrót:Masztalnia,Horses
 skrót:Mielerz,Charcoal
 skrót:Mur,Wall
+skrót:Kurtyna,Curtain
 skrót:Młyn,Mill
 skrót:Ogień,Fire
 skrót:Ogniomistrz,M. gunner
@@ -945,7 +947,7 @@ Krzyżowy ogień,Crossfire
 Wielki piec,Blast furnace
 Hajducy,Hajduks
 Gwardia,Guard
-budynek Kurtyna ziemna z okładziną (wkrótce),building Revetted earthen curtain (soon)
+Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul,Revetted earthen curtain (Wall from lvl 21): -55% damage from shot
 "bastiony +25% obrażeń, brak martwych pól (efekt wkrótce)","bastions +25% damage, no dead ground (effect soon)"
 "budynek Odlewnia dział, podwaja wydobycie żelaza (wkrótce)","building Cannon foundry, doubles iron mining (soon)"
 jednostka Hajduk (wkrótce),unit Hajduk (soon)
@@ -1836,6 +1838,7 @@ Klasa %s,Class: %s
 "Bez przewag klas: każda jednostka ma swoje zadanie (zwiad, ogień, wozy).","No class advantages: each unit has its own job (scouting, fire, wagons)."
 Jednostki: %s.,Units: %s.
 "Machiny i działa: bez przewag klas, biją budynki i umocnienia.","Siege engines and cannons: no class advantages, they hit buildings and fortifications."
+"Kule dział słabiej biją ziemię i Mur obniżony (O13), a najsłabiej Kurtynę ziemną (O15).","Cannonballs do less to earth and the Low thick wall (O13), and least to the Revetted earthen curtain (O15)."
 "Jednostki z drzewcem mocno biją konnicę, choć same są lekką albo ciężką piechotą.","Units with polearms hit cavalry hard, although they are light or heavy infantry."
 Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piechotę.,Bolts pierce armour: crossbowmen hit heavy infantry harder than other ranged units.
 Dziedzictwo,Legacy

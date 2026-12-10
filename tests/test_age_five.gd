@@ -356,7 +356,8 @@ func test_manor_age_five_art() -> bool:
 ## Inne budynki na poziomach 21–25 wyglądają jak na IV.5 i mają w cache tę samą teksturę (ADR 0126).
 func test_other_buildings_look_like_iv_5() -> bool:
 	for kind in BuildingTypes.count():
-		if kind == K.MANOR or kind == K.TROPHY:
+		# Dwór V i Kurtyna ziemna (mur od poziomu 21, #958, test_earth_curtain) mają własny rysunek epoki V
+		if kind == K.MANOR or kind == K.TROPHY or AgeVBuildingArt.draws_wall(kind, 21):
 			continue
 		var iv := BuildingArt.make_image(kind, 20, BuildingTypes.State.INTACT, 0b1010)
 		for level in range(21, 26):

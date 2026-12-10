@@ -182,7 +182,7 @@ static func _eave_px(dir: Vector2i, t: int, j: int) -> Vector2i:
 ## w materiałach epoki IV (#667, ADR 0071): chłodny kamień, łupek i ceglane proporce; jeden rysunek na całą epokę.
 const LAST_DRAWN_LEVEL := 15
 ## Najwyższy poziom z rysunkiem budynku poza Dworem: IV.5. Budynki na poziomach epoki V (21–25) wyglądają jak na IV.5
-## (#956, ADR 0126), dopóki budowle epoki V nie dostaną własnych rysunków; Dwór V ma własny rysunek.
+## (#956, ADR 0126), dopóki budowle epoki V nie dostaną własnych rysunków; Dwór V i Kurtyna ziemna (#958) mają własne.
 const LAST_ART_LEVEL := 20
 
 
@@ -198,6 +198,11 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		# Trofeum sezonu (#822, ADR 0109): poziom rysunku niesie ligę i miejsce zwycięzcy (trophy_level), bez epok
 		draw_trophy(img, trophy_league(level), trophy_place(level))
 		_apply_state(img, kind, state, mask)
+		return img
+	if AgeVBuildingArt.draws_wall(kind, level):
+		# Kurtyna ziemna z okładziną (#958): własny rysunek na każdym poziomie 21–25, bez przycięcia do IV.5
+		AgeVBuildingArt.draw_earth_curtain(img, Ages.local_level(level), mask, state)
+		_apply_state(img, kind, state, mask, level)
 		return img
 	if kind != BuildingTypes.Kind.MANOR:
 		level = mini(level, LAST_ART_LEVEL)
@@ -501,8 +506,11 @@ static func _edge(f: PackedByteArray, mask: int, t: int, x: int, y: int) -> int:
 
 
 ## Grubość odcinka umocnienia na ziemi w pikselach. Mur kurtynowy (Palisada od poziomu 11) jest gruby jak wał, a Mur
-## obniżony (od poziomu 16, #613) tak samo, jawnie, a nie przez rysunek epoki III.
+## obniżony (od poziomu 16, #613) tak samo, jawnie, a nie przez rysunek epoki III. Kurtyna ziemna (od poziomu 21, #958)
+## jest szersza.
 static func wall_thickness(kind: int, level: int = 0) -> int:
+	if AgeVBuildingArt.draws_wall(kind, level):
+		return AgeVBuildingArt.WALL_T
 	if AgeIvBuildingArt.draws_wall(kind, level):
 		return AgeIvBuildingArt.WALL_T
 	if kind == BuildingTypes.Kind.RAMPART or kind == BuildingTypes.Kind.PLATFORM or AgeIiiBuildingArt.draws(kind, level):
