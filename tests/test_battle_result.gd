@@ -143,8 +143,8 @@ func test_panel_layout() -> bool:
 	r.won = true
 	var got: Array[int] = [9999, 9999, 9999, 999]
 	var lines := ResultPanel.lines(r, got, 99, "Odblokowany: 20. %s" % BotRoster.NAMES[19], false,
-			"Atak ze zwiadem (100%)", 99)
-	assert_eq(lines.size(), ResultPanel.MAX_LINES, "najdłuższy raport: zwiad, łup, straty, odblokowanie")
+			"Atak ze zwiadem (100%)", 99, 999, 999)
+	assert_eq(lines.size(), ResultPanel.MAX_LINES, "najdłuższy raport: zwiad, łup, polegli, straty bitwy, odblokowanie")
 	var bottom := p.position.y + ResultPanel.LINES_Y + lines.size() * ResultPanel.LINE_STEP
 	assert_true(bottom <= c.position.y, "wiersze nad przyciskiem (%d)" % int(bottom))
 	for line: Array in lines:
@@ -200,6 +200,38 @@ func test_panel_rows() -> bool:
 	assert_eq(int(ResultPanel.lines(r, none, 0, BotPicker.unlock_text(3), true)[1][0]), -1, "u obrońcy bez mapy")
 	r.won = true
 	assert_true(ResultPanel.good_for(r, false) and not ResultPanel.good_for(r, true), "wygrana atakującego")
+	return true
+
+
+## Straty z bitwy (#992): BattleResult.of liczy poległych obu stron, okno pokazuje je w jednym wierszu z perspektywy
+## gracza (u obrońcy odwrotnie), a bez strat wiersza nie ma.
+func test_casualties() -> bool:
+	var b := Battle.new()
+	for spec: Array in [[Battle.Side.ATTACKER, 0], [Battle.Side.ATTACKER, 0], [Battle.Side.ATTACKER, 5],
+			[Battle.Side.DEFENDER, 0], [Battle.Side.DEFENDER, 3]]:
+		var f := Battle.Fighter.new()
+		f.side = int(spec[0])
+		f.hp = int(spec[1])
+		b.fighters.append(f)
+	var r := BattleResult.of(b)
+	assert_eq(r.attackers_killed, 2, "polegli atakujący")
+	assert_eq(r.defenders_killed, 1, "polegli obrońcy")
+	assert_eq(r.to_server().keys(), ["won", "percent", "stars"], "serwer strat nie dostaje")
+	var none: Array[int] = [0, 0, 0, 0]
+	var rows := ResultPanel.lines(r, none, 0, "", false, "", 0, 7, 3)
+	assert_eq(rows.size(), 2, "łup i straty")
+	assert_eq(ResultPanel.line_text(rows[1]), "Zabici wrogowie: 7  Stracone jednostki: 3", "zabici i straceni")
+	assert_eq(((rows[1][1] as Array)[0] as Array)[1], Palette.VALID, "zabici na zielono")
+	assert_eq(((rows[1][1] as Array)[1] as Array)[1], Palette.ACCENT, "straceni na czerwono")
+	assert_eq(ResultPanel.lines(r, none, 0, "", false, "", 0, 0, 0).size(), 1, "bez strat bez wiersza")
+	var panel := ResultPanel.new()
+	panel.show_result(r, [], 0, "")
+	assert_eq([panel.killed, panel.lost], [1, 2], "atakujący: zabici obrońcy, straceni atakujący")
+	panel.show_defense(BattleResult.new(), [], "", -1, r)
+	assert_eq([panel.killed, panel.lost], [2, 1], "obrońca: zabici atakujący, straceni obrońcy")
+	panel.show_defense(BattleResult.new(), [])
+	assert_eq([panel.killed, panel.lost], [0, 0], "raport obrony bez powtórki bez strat")
+	panel.free()
 	return true
 
 

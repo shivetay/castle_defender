@@ -3,11 +3,12 @@ extends Node2D
 ## Okno wyniku ataku (#99) na środku ekranu, w ramce epoki (#673): wstęga z tytułem i mieczem, pod nią
 ## Zwycięstwo albo Porażka, pasek zniszczeń, 3 cele jako kafelki (spełniony jasny z ptaszkiem, brakujący
 ## ciemny), a pod listwą wiersze: zwiad (#576), łup (np. „50 Dr 50 Ka” z ikonami), polegli i ranni, którzy
-## wrócili do oddziałów (#108), w jednym wierszu, i odblokowany zamek. Puste wiersze znikają, okno się skraca.
+## wrócili do oddziałów (#108), w jednym wierszu, zabici wrogowie i stracone jednostki z bitwy (#992) w jednym wierszu
+## i odblokowany zamek. Puste wiersze znikają, okno się skraca.
 ## Dalej zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 ## Raport obrony (#29, po powtórce): ten sam układ z perspektywy obrońcy, czyli tarcza na wstędze, cele
-## atakującego z czerwonym znakiem, czerwony pasek, stracony łup z serwera i przycisk Do obrony, który od razu
-## otwiera ustawienia obrony.
+## atakującego z czerwonym znakiem, czerwony pasek, stracony łup z serwera, straty obu stron z powtórki i przycisk
+## Do obrony, który od razu otwiera ustawienia obrony.
 ## Gdy po stronie gracza dowodził generał (#597), jego medalion (GeneralCard) stoi w lewym górnym rogu obok wyniku
 ## i paska zniszczeń, które przesuwają się w prawo. Medalion nie reaguje na dotyk.
 @warning_ignore_start("integer_division")
@@ -16,7 +17,7 @@ signal closed
 
 ## Szerokość okna i wysokość przy najdłuższym raporcie (MAX_LINES wierszy); krótszy raport daje niższe okno (#673).
 const SIZE := Vector2(256, 144)
-const MAX_LINES := 4
+const MAX_LINES := 5
 ## Margines treści od krawędzi okna.
 const PAD := 8
 ## Linia Zwycięstwo/Porażka pod wstęgą.
@@ -70,6 +71,10 @@ var unlock_text := ""
 var defender := false
 ## Np. „Atak ze zwiadem (35%)” (#576, Scouting.result_note); pusty: bez linii (raport obrony, poprawka wyniku).
 var scout_text := ""
+## Straty z bitwy w jednostkach (#992), z perspektywy gracza: zabici wrogowie i jego stracone jednostki. 0 i 0: bez
+## wiersza (wynik bez bitwy na telefonie, np. poprawka z serwera).
+var killed := 0
+var lost := 0
 
 var _pressed := false
 
@@ -83,6 +88,8 @@ func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock:
 	healed = healed_count
 	unlock_text = unlock
 	scout_text = scout
+	killed = r.defenders_killed
+	lost = r.attackers_killed
 	defender = false
 	visible = true
 	_pressed = false
@@ -90,10 +97,13 @@ func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock:
 
 
 ## Raport obrony po powtórce (#29): wynik i łup z serwera, `note` np. o niezgodnej powtórce, `general_kind`:
-## komendant gracza (#597).
-func show_defense(r: BattleResult, lost: Array[int], note: String = "", general_kind: int = -1) -> void:
-	show_result(r, lost, 0, note, "", 0, general_kind)
+## komendant gracza (#597), `replay`: wynik powtórki na telefonie, z którego są straty obu stron (#992; null: bez nich).
+func show_defense(r: BattleResult, lost_loot: Array[int], note: String = "", general_kind: int = -1,
+		replay: BattleResult = null) -> void:
+	show_result(r, lost_loot, 0, note, "", 0, general_kind)
 	defender = true
+	killed = replay.attackers_killed if replay != null else 0
+	lost = replay.defenders_killed if replay != null else 0
 
 
 func close() -> void:
@@ -159,9 +169,11 @@ static func goal_rect(p: Rect2, i: int) -> Rect2:
 
 
 ## Wiersze pod listwą: [ikona (PixelIcons.ACTION albo -1), [[tekst, kolor], ...]]. U obrońcy (`as_defender`)
-## łup to to, co stracił; polegli i ranni stoją w jednym wierszu; puste wiersze znikają.
+## łup to to, co stracił; polegli i ranni stoją w jednym wierszu, zabici wrogowie (`killed_count`) i stracone
+## jednostki (`lost_count`, #992) w kolejnym; puste wiersze znikają.
 static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String,
-		as_defender: bool = false, scout: String = "", healed_count: int = 0) -> Array:
+		as_defender: bool = false, scout: String = "", healed_count: int = 0, killed_count: int = 0,
+		lost_count: int = 0) -> Array:
 	var out: Array = []
 	if not scout.is_empty():
 		out.append([PixelIcons.ACTION_SCOUT, [[scout, Palette.THATCH[2]]]])
@@ -175,6 +187,9 @@ static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock
 		losses.append([Lang.t("Ranni wrócili: %d") % healed_count, Palette.VALID])
 	if not losses.is_empty():
 		out.append([-1, losses])
+	if killed_count > 0 or lost_count > 0:
+		out.append([-1, [[Lang.t("Zabici wrogowie: %d") % killed_count, Palette.VALID],
+				[Lang.t("Stracone jednostki: %d") % lost_count, Palette.ACCENT]]])
 	if not unlock.is_empty():
 		out.append([PixelIcons.ACTION_MAP if not as_defender and is_unlock(unlock) else -1, [[unlock, Palette.INK]]])
 	return out
@@ -236,7 +251,7 @@ func _draw() -> void:
 		return
 	var view := get_viewport_rect().size
 	var age := PixelUi.theme_age
-	var report := lines(result, got, fallen, unlock_text, defender, scout_text, healed)
+	var report := lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost)
 	var p := panel_rect(view, report.size())
 	# miecz po stronie atakującego, tarcza po stronie obrońcy (#673)
 	PixelUi.popup(self, view, p, title(result, defender),
@@ -265,7 +280,7 @@ func _draw() -> void:
 
 
 func _line_count() -> int:
-	return MAX_LINES if result == null else lines(result, got, fallen, unlock_text, defender, scout_text, healed).size()
+	return MAX_LINES if result == null else lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost).size()
 
 
 ## Pasek zniszczeń: wklęsła ramka, wypełnienie w kolorze proporca (u obrońcy czerwone) i procent na środku.

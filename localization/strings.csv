@@ -1976,6 +1976,8 @@ Ponowna rekrutacja od poz. 1 za %d Zł.,Rehiring starts at lvl 1 for %d Zł.
 Powrót na miejsce: %d Zł.,Returning costs %d Zł.
 Polegli: %d,Fallen: %d
 Ranni wrócili: %d,Wounded returned: %d
+Zabici wrogowie: %d,Enemies killed: %d
+Stracone jednostki: %d,Units lost: %d
 Skrzynia sezonu %s w poczcie,Season chest %s in your mail
 Ataki do nagród ligi: %d/%d,Attacks for league rewards: %d/%d
 Ataki w ostatnich %d dniach: %d/%d,Attacks in the last %d days: %d/%d
