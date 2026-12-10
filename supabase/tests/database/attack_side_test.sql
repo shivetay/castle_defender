@@ -1,15 +1,14 @@
 -- Testy strony startu ataku (#601, ADR 0084, migracja `*_attack_side.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: `private.side_revealed` liczy odsłonięcie jak gra (te same przypadki co AttackSide.SERVER_CASES
--- w `tests/test_attack_side.gd`); `launch_attack` przyjmuje każdą stronę, także bez zwiadu (#834, ADR 0110: zwiad
--- daje tylko drugi start, `second_attack_start_test.sql`), odrzuca stronę spoza 0..3 (`bad_side`) i ze starą wersją
--- symulacji (`unsupported_version`); brak pola to strona domyślna (null) jak dotąd; ponowienie nie zmienia strony;
--- `begin_bot_attack` przyjmuje każdą stronę bez zwiadu; powtórka i job workera oddają stronę; gracz nie czyta kolumny
--- i nie woła funkcji. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
+-- w `tests/test_attack_side.gd`); od ADR 0127 `launch_attack` nie przyjmuje żadnej pierwszej strony (`bad_side`),
+-- także odsłoniętej zwiadem (zwiad daje tylko drugi start, `second_attack_start_test.sql`); ze starą wersją symulacji
+-- nadal `unsupported_version`; brak pola to strona domyślna (null); `begin_bot_attack` też bez strony; powtórka i job
+-- workera oddają stronę starych ataków; gracz nie czyta kolumny i nie woła funkcji. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(34);
+select plan(35);
 
 -- ---- odsłonięcie: te same przypadki co w grze ----
 select is(private.side_revealed(array[0, 0, 5, 5], '[0, 0, 1, 1]', 0), true, 'róg: północ');
@@ -98,17 +97,17 @@ set local role service_role;
 -- ---- atak na gracza ----
 select is(pg_temp.launch('hidden', 4), 'bad_side', 'strona spoza 0..3');
 select is(pg_temp.launch('hidden', -1), 'bad_side', 'ujemna strona');
-select is(pg_temp.launch('hidden', 2), '2', '#834: południe bez zwiadu przyjęte');
-select is(pg_temp.stored('hidden'), 2::smallint, 'strona bez zwiadu zapisana');
-select is(pg_temp.launch('open', 3), '3', 'zachód odsłonięty zwiadem: przyjęty i oddany');
-select is(pg_temp.stored('open'), 3::smallint, 'strona zapisana przy ataku');
-select is(pg_temp.launch('open', 0), '3', 'ponowienie nie zmienia strony');
+select is(pg_temp.launch('hidden', 2), 'bad_side', 'ADR 0127: południe bez zwiadu odrzucone');
+select is(pg_temp.stored('hidden'), null::smallint, 'odrzucona strona niczego nie zapisuje');
+select is(pg_temp.launch('open', 3), 'bad_side', 'ADR 0127: zachód odsłonięty zwiadem też odrzucony');
+select is(pg_temp.stored('open'), null::smallint, 'strona niezapisana');
+select is(pg_temp.launch('open', null), 'null', 'po odrzuceniu atak startuje bez strony');
 select is(pg_temp.launch('plain', null), 'null', 'bez pola: strona domyślna jak dotąd');
 select is(pg_temp.launch('old_sim', 0, 1000), 'unsupported_version', 'strona ze starą wersją symulacji');
-select is(pg_temp.launch('stale', 0), '0', '#834: zwiad sprzed doby nie jest potrzebny');
-select is(pg_temp.launch('detected', 0), '0', '#834: zwiad bez danych nie jest potrzebny');
+select is(pg_temp.launch('stale', 0), 'bad_side', 'ADR 0127: strona po starym zwiadzie odrzucona');
+select is(pg_temp.launch('detected', 0), 'bad_side', 'ADR 0127: strona po zwiadzie bez danych odrzucona');
 
--- ---- zamek-bot: każda strona bez zwiadu ----
+-- ---- zamek-bot: też bez strony (ADR 0127) ----
 create function pg_temp.bot(side int) returns text language plpgsql as $$
 declare
   r record;
@@ -126,12 +125,13 @@ reset role;
 grant execute on function pg_temp.bot(int) to service_role;
 set local role service_role;
 select is(pg_temp.bot(5), 'bad_side', 'bot: strona spoza 0..3');
-select is(pg_temp.bot(1), '1', 'bot: wschód bez zwiadu');
+select is(pg_temp.bot(1), 'bad_side', 'ADR 0127: bot bez wyboru strony');
+select is(pg_temp.bot(null), 'null', 'bot: strona domyślna');
 reset role;
 
--- ---- powtórka i job workera ----
+-- ---- powtórka i job workera: stare ataki ze stroną (zapisaną przed ADR 0127, bez wyzwalaczy) ----
 set local session_replication_role = replica;
-update public.attacks set status = 'finished', finished_at = now(), attacker_techs = '{}',
+update public.attacks set status = 'finished', finished_at = now(), attacker_techs = '{}', attack_side = 3,
   result = '{"won": false, "percent": 0, "stars": [false, false, false]}', loot = array[0, 0, 0, 0]
 where id = (select id from side_attacks where tag = 'open');
 set local session_replication_role = origin;
@@ -144,6 +144,9 @@ create temp table bot_attack on commit drop as
   where a.attacker_id = '00000000-0000-0000-0000-0000000601a1' and a.bot_idx is not null
   order by a.started_at desc limit 1;
 -- w kolejce tylko ten atak (jak po końcu bitwy), od razu do wzięcia
+set local session_replication_role = replica;
+update public.attacks set attack_side = 1 where id = (select id from bot_attack);
+set local session_replication_role = origin;
 delete from private.attack_verifications;
 insert into private.attack_verifications (attack_id, not_before) select id, now() - interval '1 minute' from bot_attack;
 select is((select (private.claim_verification('worker-601') ->> 'side')::int), 1, 'job workera niesie stronę');

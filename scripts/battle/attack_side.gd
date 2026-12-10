@@ -3,8 +3,9 @@ extends RefCounted
 ## Strona startu ataku (#601, ADR 0084): krawędź mapy, z której wchodzi armia atakującego.
 ##
 ## Strona domyślna to krawędź z drogą wejścia (BotCastle.edge_road); bez wyboru atak startuje dokładnie z tej
-## kratki, więc stare ataki i powtórki się nie zmieniają. Pierwszy start gracz wybiera na dowolnej stronie z lądem,
-## także bez zwiadu (#834, ADR 0110). Zwiad daje drugi start (AttackPlan.side2) na stronie odsłoniętej: prostokąt
+## kratki, więc stare ataki i powtórki się nie zmieniają. Pierwszy start jest zawsze domyślny, gracz go nie wybiera
+## (ADR 0127); inną stronę mają tylko stare ataki z serwera. Udany zwiad daje drugi start (AttackPlan.side2, #834,
+## ADR 0110) na stronie odsłoniętej: prostokąt
 ## zabudowy dzielą jego przekątne na 4 trójkąty (N, E, S, W), a strona jest odsłonięta, gdy obszar zwiadu zachodzi
 ## na jej trójkąt (polem większym od zera). Serwer liczy to samo w liczbach całkowitych (`private.side_revealed`,
 ## migracja `*_attack_side.sql`). Na zamkach-botach jest tylko pierwszy start.
@@ -147,17 +148,8 @@ static func start_cell(terrain: TerrainMap, side: int) -> Vector2i:
 	return c if c != NONE else BotCastle.edge_road(terrain)
 
 
-## Strony pierwszego startu (rosnąco, #834): każda z kratką startu, bez względu na zwiad.
-static func available(terrain: TerrainMap) -> Array[int]:
-	var out: Array[int] = []
-	for side in NAMES.size():
-		if edge_cell(terrain, side) != NONE:
-			out.append(side)
-	return out
-
-
 ## Strony drugiego startu (rosnąco, #834): z listy `open` (odsłonięte zwiadem), z kratką startu, inne niż pierwszy
-## start `first` (AttackSide.current).
+## start `first` (default_side).
 static func second_options(terrain: TerrainMap, open: Array[int], first: int) -> Array[int]:
 	var out: Array[int] = []
 	for side in NAMES.size():
@@ -179,21 +171,3 @@ static func next_second(options: Array[int], current: int) -> int:
 static func second_cell(terrain: TerrainMap, side2: int, first_cell: Vector2i) -> Vector2i:
 	var c := edge_cell(terrain, side2) if side2 >= 0 else NONE
 	return NONE if c == first_cell else c
-
-
-## Strona po `current` na liście `sides` (po ostatniej pierwsza; spoza listy: pierwsza).
-static func next(sides: Array[int], current: int) -> int:
-	if sides.is_empty():
-		return current
-	var i := sides.find(current)
-	return sides[(i + 1) % sides.size()] if i >= 0 else sides[0]
-
-
-## Bieżąca strona planu `plan` na terenie `terrain` (bez wyboru: domyślna).
-static func current(plan: AttackPlan, terrain: TerrainMap) -> int:
-	return plan.side if plan.side >= 0 else default_side(terrain)
-
-
-## Ustawia stronę planu; strona domyślna to brak pola (-1), więc plan bez zmiany strony wygląda jak dotąd.
-static func choose(plan: AttackPlan, terrain: TerrainMap, side: int) -> void:
-	plan.side = -1 if side == default_side(terrain) or side < 0 or side > Side.WEST else side

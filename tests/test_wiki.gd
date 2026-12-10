@@ -72,13 +72,14 @@ func test_pvp_entries() -> bool:
 	return true
 
 
-## Obóz ataku (#834, ADR 0110, #400): pierwszy obóz bez zwiadu, drugi po zwiadzie, na bocie jeden.
+## Obóz ataku (#834, ADR 0110, ADR 0127, #400): pierwszy obóz zawsze u dołu mapy, drugi po udanym zwiadzie, na bocie jeden.
 func test_start_entry() -> bool:
 	var e := _find(WikiText.entries(S.CLASSES), "Obóz ataku")
 	assert_true(e != null, "hasło Obóz ataku")
 	var text := _text(e)
-	assert_true(text.contains("Bez zwiadu też"), "pierwszy obóz bez zwiadu")
-	assert_true(text.contains("drugi obóz"), "drugi obóz po zwiadzie")
+	assert_true(text.contains("zawsze u dołu mapy"), "pierwszy obóz bez wyboru")
+	assert_true(not text.contains("Bez zwiadu też"), "bez starej reguły wyboru")
+	assert_true(text.contains("Udany zwiad daje drugi obóz"), "drugi obóz po udanym zwiadzie")
 	assert_true(text.contains("zamku-bocie jest jeden obóz"), "na bocie jeden obóz")
 	assert_eq(e.age, -1, "bez epoki")
 	return true

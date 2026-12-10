@@ -14,7 +14,7 @@ Tekstury generuj raz i cache’uj (`ImageTexture`); nie rysuj przez `set_pixel` 
 | `mvp_building_art.gd` / `age_ii_building_art.gd` | Budynki MVP z #35 (od #667 w stylu ADR 0067: rampy `BUILDING`, trawa z `TERRAIN_GRASS`, podwórze przy studni i kamieniołomie) i budynki epoki II z #102 (Młyn, #388, Kaplica, #391); od ADR 0071 Targ, Młyn i Kaplica w rampach epok |
 | `age_iii_building_art.gd` | Kamienne budowle epoki III (#103) oraz Węglarz, Kopalnia rudy (#462), Kuźnia (#463), Płatnerz (#464), Warsztat kuszniczy (#465), Fosa wodna (#446) i Baszta okrągła (#444); od ADR 0071 w kamieniu i dachu epoki, z rekwizytami wytwórców |
 | `age_iv_building_art.gd` | Budowle epoki IV z własnym rysunkiem na każdym poziomie 16–20: Rusznikarnia (#620, od ADR 0071 z hakownicami pod łupkiem), Prochownia (#616, kamienna komora z beczkami i znakiem ostrzegawczym) |
-| `age_v_building_art.gd` | Budowle epoki V z własnym rysunkiem na każdym poziomie 21–25: Kurtyna ziemna z okładziną (#958, mur od poziomu 21, wał 6 px z darnią i ceglaną okładziną, ADR 0127) |
+| `age_v_building_art.gd` | Budowle epoki V z własnym rysunkiem na każdym poziomie 21–25: Kurtyna ziemna z okładziną (#958, mur od poziomu 21, wał 6 px z darnią i ceglaną okładziną, ADR 0128) |
 | `building_textures.gd` | Cache tekstur budynków, `warm_up()` |
 | `terrain_renderer.gd` | Tekstura terenu z mapy w rampach `Palette.TERRAIN` (#667, ADR 0068): kafelki bazowe przez `blit_rect`, piksele liczone tylko na zboczach, brzegach, mostach i ozdobach; nawierzchnia dróg i most według epoki zamku (`render(map, age)`, ADR 0069: ziemia, żwir, bruk, płyty); `build_grid` to osobna warstwa krzyżyków siatki budowy (tylko w trybie budowy) |
 | `portrait_art.gd` | Portret władcy w okręgu do HUD-u (#228) |

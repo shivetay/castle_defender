@@ -112,8 +112,6 @@ func test_edge_cell_rules() -> bool:
 		_put(t, Vector2i(7, y), TerrainMap.Tile.WATER)
 	assert_eq(AttackSide.edge_cell(t, S.EAST), AttackSide.NONE, "cała krawędź w wodzie")
 	assert_eq(AttackSide.start_cell(t, S.EAST), Vector2i(3, 7), "strona bez lądu: atak z drogi")
-	assert_eq(AttackSide.available(t), [S.NORTH, S.SOUTH, S.WEST] as Array[int],
-			"pierwszy start bez zwiadu: każda strona z lądem (#834), w wodzie niedostępna")
 	return true
 
 
@@ -132,28 +130,15 @@ func test_generated_maps() -> bool:
 	return true
 
 
-func test_next_side_cycles() -> bool:
-	var sides: Array[int] = [S.NORTH, S.SOUTH, S.WEST]
-	assert_eq(AttackSide.next(sides, S.SOUTH), S.WEST, "po południu zachód")
-	assert_eq(AttackSide.next(sides, S.WEST), S.NORTH, "po ostatniej pierwsza")
-	assert_eq(AttackSide.next(sides, S.EAST), S.NORTH, "strona spoza listy: pierwsza")
-	assert_eq(AttackSide.next([S.SOUTH] as Array[int], S.SOUTH), S.SOUTH, "jedna strona zostaje")
-	return true
-
-
 # --- Plan ---------------------------------------------------------------------------------------
 
 func test_plan_round_trip() -> bool:
 	var p := AttackPlan.new()
 	p.add(1, AttackPlan.Manoeuvre.FRONTAL)
 	assert_eq(p.side, -1, "nowy plan: strona domyślna")
-	assert_true(not p.to_dict().has("side"), "bez wyboru pola nie ma")
 	p.side = S.WEST
-	assert_eq(int(p.to_dict()["side"]), S.WEST, "strona w zapisie")
-	assert_eq(AttackPlan.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())) as Dictionary).side, S.WEST,
-			"zapis przez JSON")
-	assert_eq(AttackPlan.from_dict({"orders": []}).side, -1, "stary zapis: domyślna")
-	assert_eq(AttackPlan.from_dict({"orders": [], "side": 9}).side, -1, "zła strona w zapisie: domyślna")
+	assert_true(not p.to_dict().has("side"), "pierwszego startu nie zapisujemy (ADR 0127)")
+	assert_eq(AttackPlan.from_dict({"orders": [], "side": S.WEST}).side, -1, "stary zapis ze stroną: domyślna")
 	return true
 
 
@@ -168,27 +153,13 @@ func test_plan_from_server_side() -> bool:
 	return true
 
 
-func test_requests_carry_side_only_when_chosen() -> bool:
+func test_requests_never_carry_first_side() -> bool:
 	var p := AttackPlan.new()
 	p.add(1, AttackPlan.Manoeuvre.FRONTAL)
-	assert_true(not AttackLaunch.request("a", p).has("side"), "launch bez wyboru")
-	assert_true(not AttackStart.request_bot(0, [[0, 3]], p).has("side"), "bot bez wyboru")
 	p.side = S.NORTH
-	assert_eq(AttackLaunch.request("a", p).get("side"), S.NORTH, "launch ze stroną")
-	assert_eq(AttackStart.request_bot(0, [[0, 3]], p).get("side"), S.NORTH, "bot ze stroną")
+	assert_true(not AttackLaunch.request("a", p).has("side"), "launch bez pierwszej strony (ADR 0127)")
+	assert_true(not AttackStart.request_bot(0, [[0, 3]], p).has("side"), "bot bez pierwszej strony")
 	assert_true(not AttackStart.request_bot(0, [[0, 3]]).has("side"), "bot bez planu")
-	return true
-
-
-func test_choose_normalizes_default() -> bool:
-	var t := _grass()
-	_put(t, Vector2i(3, 7), TerrainMap.Tile.PATH)
-	var p := AttackPlan.new()
-	AttackSide.choose(p, t, S.NORTH)
-	assert_eq(p.side, S.NORTH, "wybrana inna strona")
-	AttackSide.choose(p, t, S.SOUTH)
-	assert_eq(p.side, -1, "strona domyślna to brak pola")
-	assert_eq(AttackSide.current(p, t), S.SOUTH, "bieżąca strona planu")
 	return true
 
 

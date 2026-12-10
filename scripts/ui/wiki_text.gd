@@ -475,11 +475,11 @@ static func revenge_entry() -> Entry:
 	return revenge
 
 
-## Obóz ataku (#601, #834, ADR 0110, #400): reguła planu ataku spoza danych gry, w dziale Klasy obok Odwetu.
+## Obóz ataku (#601, #834, ADR 0110, ADR 0127, #400): reguła planu ataku spoza danych gry, w dziale Klasy obok Odwetu.
 static func start_entry() -> Entry:
 	var start := Entry.new(Lang.t("Obóz ataku"), -1)
-	start.body.append(Lang.t("Na planie ataku wybierasz krawędź mapy, na której armia rozbija obóz i skąd wchodzi. Bez zwiadu też."))
-	start.body.append(Lang.t("Zwiad daje drugi obóz na stronie, którą odsłonił. Przy każdym oddziale wybierasz obóz 1 albo 2."))
+	start.body.append(Lang.t("Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi."))
+	start.body.append(Lang.t("Udany zwiad daje drugi obóz na stronie, którą odsłonił. Przy każdym oddziale wybierasz obóz 1 albo 2."))
 	start.body.append(Lang.t("Rezerwy wchodzą z pierwszego obozu. Na zamku-bocie jest jeden obóz."))
 	return start
 

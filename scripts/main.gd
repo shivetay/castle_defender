@@ -2539,16 +2539,12 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	queue_redraw()
 
 
-## Strony startu ataku (#601, #834, ADR 0110): pierwszy start na każdej stronie z lądem, drugi tylko na zamku gracza
-## na stronie odsłoniętej zwiadem. Strona planu spoza listy wraca do domyślnej, drugi start spoza listy znika,
-## a wejście na mapie planu idzie ze strony planu.
+## Strony startu ataku: pierwszy start zawsze domyślny, z drogi u dołu mapy (gracz go nie wybiera), drugi (#834)
+## tylko na zamku gracza na stronie odsłoniętej udanym zwiadem. Strona ze starego zapisu planu wraca do domyślnej,
+## drugi start spoza listy znika.
 func _open_sides(bot: BotCastle, player: PlayerCastle) -> void:
-	var terrain := bot.grid.terrain
-	var sides := AttackSide.available(terrain)
-	if not sides.has(AttackSide.current(attack_plan, terrain)):
-		attack_plan.side = -1
-	bot.spawn = AttackSide.start_cell(terrain, attack_plan.side)
-	attack_panel.sides = sides
+	attack_plan.side = -1
+	bot.spawn = AttackSide.start_cell(bot.grid.terrain, -1)
 	attack_panel.scouted = player.scouted_sides() if player != null else ([] as Array[int])
 	attack_panel.on_bot = player == null
 	attack_panel.fit_second()
