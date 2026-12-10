@@ -2,7 +2,7 @@ name: Przygotuj wydanie
 
 # Ręcznie (Actions → Przygotuj wydanie → Run workflow): generuje sekcję CHANGELOG.md ze scalonych PR-ów
 # od ostatniego tagu, podbija wersję i otwiera PR "Wydanie X.Y.Z" z gałęzi chore/wydanie-X.Y.Z.
-# Po merge'u tego PR-a właściciel (albo agent na jego prośbę) taguje vX.Y.Z, co uruchamia workflow Wydanie.
+# Po merge'u tego PR-a workflow Tag wydania (tag-release.yml) taguje vX.Y.Z i uruchamia workflow Wydanie.
 on:
   workflow_dispatch:
     inputs:
@@ -53,7 +53,7 @@ jobs:
           {
             echo "Changelog wygenerowany ze scalonych PR-ów od ostatniego tagu. Popraw wpisy w tym PR, jeśli trzeba."
             echo
-            echo "Po merge'u: tag \`v${VERSION}\` uruchomi workflow Wydanie (APK i GitHub Release)."
+            echo "Po merge'u workflow Tag wydania sam utworzy tag \`v${VERSION}\` i uruchomi Wydanie (APK, pack i GitHub Release)."
             echo
             echo "---"
             echo
