@@ -56,8 +56,8 @@ func _research(codes: Array[String]) -> Research:
 
 
 func test_levels_count_through_ages() -> bool:
-	assert_eq(Ages.COUNT, 4, "epoki I–IV (IV jako szkielet, #607)")
-	assert_eq(Ages.MAX_TOTAL_LEVEL, 20, "5 poziomów na epokę")
+	assert_eq(Ages.COUNT, 5, "epoki I–V (V jako szkielet, #956)")
+	assert_eq(Ages.MAX_TOTAL_LEVEL, 25, "5 poziomów na epokę")
 	assert_eq(Ages.of_level(0), 0, "plac budowy w epoce I")
 	assert_eq(Ages.of_level(5), 0, "poziom 5: epoka I")
 	assert_eq(Ages.of_level(6), 1, "poziom 6: epoka II")
@@ -155,7 +155,8 @@ func test_age_ii_costs_and_times() -> bool:
 	assert_eq(BuildConfig.time_ms(K.PALISADE, 10), BuildConfig.time_ms(K.PALISADE, 1) * 255, "palisada II.5: ×255")
 	# Dwór (ADR 0123): jeden poziom na epokę, przebudowa to suma dawnych poziomów 6–10, czas 8 h (#947)
 	assert_eq(BuildConfig.next_level(K.MANOR, 5), 10, "przebudowa Dworu prowadzi od razu na koniec epoki II")
-	assert_eq(BuildConfig.next_level(K.MANOR, 20), 20, "po epoce IV dalej nic")
+	assert_eq(BuildConfig.next_level(K.MANOR, 20), 25, "po epoce IV przebudowa na V (#956)")
+	assert_eq(BuildConfig.next_level(K.MANOR, 25), 25, "po epoce V dalej nic")
 	assert_eq(BuildConfig.cost(K.MANOR, 6), [0, 0, 0, 0] as Array[int], "środek epoki za darmo")
 	assert_eq(BuildConfig.time_ms(K.MANOR, 6), 0, "środek epoki bez czasu")
 	assert_eq(BuildConfig.cost(K.MANOR, 10), [9000, 7600, 7600, 0] as Array[int], "przebudowa Dworu na epokę II")

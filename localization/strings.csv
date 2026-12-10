@@ -71,6 +71,7 @@ Epoka I · 550 r.,Age I · AD 550
 Epoka II,Age II
 Epoka III,Age III
 Epoka IV,Age IV
+Epoka V,Age V
 Fala bez gońca: bez nagrody,Unreported wave: no reward
 Fałszywy atak,Feint
 Fosa z kolcami,Spiked ditch
@@ -345,6 +346,7 @@ Szaniec Graniczny,Border Redoubt
 Szara Warownia,Grey Stronghold
 Szermierka z puklerzem,Sword and buckler
 Szkol,Train
+Szkoła włoska,Italian school
 Sztuka minierska,Mining
 Szturm frontalny,Frontal assault
 Szturm z drabinami,Escalade
@@ -937,6 +939,17 @@ jednostka Halabardnik (następca Drużynnika),unit Halberdier (succeeds the Reta
 manewr Fałszywy atak,manoeuvre Feint
 "jednostki Mangonela i Trebusz, manewr Wybicie wyłomu","units Mangonel and Trebuchet, manoeuvre Breach"
 "warunek przejścia III → IV, broń palna w epoce IV","needed for III → IV, firearms in Age IV"
+"warunek przejścia IV → V, bastiony w epoce V","needed for IV → V, bastions in Age V"
+Okładziny ziemne,Earthwork revetments
+Krzyżowy ogień,Crossfire
+Wielki piec,Blast furnace
+Hajducy,Hajduks
+Gwardia,Guard
+budynek Kurtyna ziemna z okładziną (wkrótce),building Revetted earthen curtain (soon)
+"bastiony +25% obrażeń, brak martwych pól (efekt wkrótce)","bastions +25% damage, no dead ground (effect soon)"
+"budynek Odlewnia dział, podwaja wydobycie żelaza (wkrótce)","building Cannon foundry, doubles iron mining (soon)"
+jednostka Hajduk (wkrótce),unit Hajduk (soon)
+jednostka Gwardzista z partyzaną (wkrótce),unit Guardsman with partisan (soon)
 "jednostka Wieża oblężnicza, manewr Wieża oblężnicza","unit Siege tower, manoeuvre Siege tower"
 "jednostka Górnik, manewr Podkop","unit Miner, manoeuvre Sapping"
 jednostka Pikinier (następca Halabardnika),unit Pikeman (succeeds the Halberdier)

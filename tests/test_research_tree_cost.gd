@@ -3,6 +3,8 @@ extends TestCase
 ## w #954 (wyliczonej skryptem poza grą), a nie z ResearchConfig.
 
 const MIGRATION := "res://supabase/migrations/20270106100000_research_tree_cost.sql"
+## Najnowsza tabela `private.research_tech` (#957: wiersze technologii epoki V).
+const TABLE_MIGRATION := "res://supabase/migrations/20270108100000_age_five_techs.sql"
 
 
 func test_root_tech_costs_like_before() -> bool:
@@ -86,9 +88,9 @@ static func _sum(c: Array[int]) -> int:
 
 ## Tabela serwera (`private.research_tech`) to dokładnie koszt i czas z ResearchConfig dla każdej technologii.
 func test_server_table_matches_game() -> bool:
-	var sql := FileAccess.get_file_as_string(MIGRATION)
+	var sql := FileAccess.get_file_as_string(TABLE_MIGRATION)
 	assert_true(not sql.is_empty(), "migracja istnieje")
-	var start := sql.find("select '{") + "select '".length()
+	var start := sql.find("select '{", sql.find("function private.research_tech()")) + "select '".length()
 	var json: Variant = JSON.parse_string(sql.substr(start, sql.find("}'::jsonb", start) + 1 - start))
 	assert_true(json is Dictionary, "tabela to obiekt JSON")
 	var table := json as Dictionary
@@ -101,9 +103,10 @@ func test_server_table_matches_game() -> bool:
 		for x: Variant in row:
 			got.append(int(x))
 		assert_eq(got, want, "%s w tabeli serwera" % code)
-	# czas przejścia: dotychczasowe stałe czasy epok
+	# czas przejścia: dotychczasowe stałe czasy epok I–IV (technologie epoki V przyszły po zmianie)
 	var legacy: Array[String] = []
-	for s in ResearchConfig.BASE_TIME_S:
+	for s in ResearchConfig.BASE_TIME_S.slice(0, 4):
 		legacy.append(str(s * 1000))
-	assert_true(sql.contains("array[%s]" % ", ".join(legacy)), "stare czasy epok w private.research_legacy_ms")
+	assert_true(FileAccess.get_file_as_string(MIGRATION).contains("array[%s]" % ", ".join(legacy)),
+			"stare czasy epok w private.research_legacy_ms")
 	return true

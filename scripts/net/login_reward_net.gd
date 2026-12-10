@@ -17,7 +17,7 @@ const MAX_FIELDS := 8
 ## Odświeżanie stanu przy otwartej grze (nowa doba, przyspieszenie czekające na budowę).
 const REFRESH_S := 600
 const DAY_S := 24 * 3600
-## Granice z migracji: złoto 0..100, surowiec 0..5000 razy epoka IV, towar 0..100 (amunicja ×5), procent 5..50
+## Granice z migracji: złoto 0..100, surowiec 0..5000 razy numer epoki zamku (do V), towar 0..100 (amunicja ×5), procent 5..50
 ## (czekające sumują się do 100).
 const GOLD_MAX := 100
 const RES_MAX := 5000 * Ages.COUNT

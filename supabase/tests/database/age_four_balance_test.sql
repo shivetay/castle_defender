@@ -29,7 +29,7 @@ select is(private.build_time_ms(2, 17), 31350000::bigint, 'brama IV.2: ×1045');
 select is(private.build_time_ms(26, 20), 8975000::bigint, 'fosa IV.5: ×1795');
 select is(private.build_time_ms(5, 16), 0::bigint, 'Dwór w środku epoki IV bez czasu (ADR 0123)');
 select is(private.build_time_ms(5, 20), 172800000::bigint, 'przebudowa Dworu na IV: 48 h (#947)');
-select is(private.build_time_ms(3, 21), 0::bigint, 'poziomu 21 nie ma');
+select is(private.build_time_ms(3, 26), 0::bigint, 'poziomu 26 nie ma (epoka V, #956)');
 
 -- ---- premie poziomów 16–20 ----
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 16, 0, 0, 4, 4]]}}'), 125, 'Dwór IV.1: 120 + 5');

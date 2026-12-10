@@ -188,6 +188,20 @@ w sekcji „Następny etap”.
   poziomie epoki IV, inne budynki od poziomu 16 wyglądają jak na III.5 (rysunki: #610). Migracja
   `age_four_balance` powtarza liczby na serwerze (wgrywa właścicielka). Boty epoki IV (#608): 20 zamków
   na poziomach 16–20 do Wyprawy i doboru. Liczby epoki IV są tymczasowe.
+- Szkielet epoki V (#956, ADR 0126): poziomy 21–25 to V.1–V.5 (karta: „poziom 1/5, epoka V”, pasek: 1580 r.).
+  Przejście IV → V to przebudowa Dworu z IV.5 na V (poziom 25) z technologią O14 ★ Szkoła włoska (nowa technologia
+  epoki IV w Obronie, po O11 i O13; 84 h, 148000/122000/122000). Krzywa idzie dalej (koszt 23800–49400%, czas
+  ×4200–×8700), umocnienia biorą mnożnik poziomu 20 (×1795) i połowę przyrostu (×2145 … ×4395). Premie 21–25
+  rosną w tempie 16–20, limit armii dostaje 4 za poziom Dworu w epoce V (do 165), baza badań epoki V to
+  25600/19200/12800 i 5 h (ADR 0125), doktryny zostają do poziomu 5, a donżon skacze na poziom 21. Paleta `AGE_V`:
+  darń (`TURF`), cegła kurtyn (`BRICK_RED`), piaskowiec (`SANDSTONE`) i fioletowy proporzec (`AGE_V_ACCENT`).
+  Dwór ma własny rysunek na każdym poziomie epoki V, inne budynki na 21–25 wyglądają jak na IV.5. Fale po
+  samouczku mają pułap w epoce V (skład epoki IV do czasu jednostek V). Botów epoki V jeszcze nie ma (#966).
+  Migracja `age_five_balance` powtarza liczby na serwerze (wgrywa właścicielka). Liczby epoki V są tymczasowe.
+- Technologie epoki V w drzewku (#957): O15 Okładziny ziemne i O17 Krzyżowy ogień (po O14), G13 Wielki piec
+  (po G10 i G23), A56 Hajducy (po A55) i A57 Gwardia (po A49 i A24), w podzakładce V każdej gałęzi. Efekty są
+  „wkrótce”, dopóki nie podepną ich zadania budynków i jednostek z #46. Migracja `age_five_techs` dopisuje je
+  do drzewka i tabeli kosztów serwera, więc zamek epoki IV dostaje `research_age` (wgrywa właścicielka).
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
   ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622),

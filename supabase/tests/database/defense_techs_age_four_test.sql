@@ -15,7 +15,7 @@ select is(private.tech_tree() -> 'O11', '[3, ["A12"]]'::jsonb, 'O11 Otwory strze
 select is(private.tech_tree() -> 'O12', '[3, ["O7"]]'::jsonb, 'O12 Barbakan: epoka IV, wymaga O7');
 select is(private.tech_tree() -> 'O13', '[3, ["O11"]]'::jsonb, 'O13 Mury obniżone i pogrubione: epoka IV, wymaga O11');
 select is(private.tech_tree() -> 'A55', '[3, ["A12", "A48"]]'::jsonb, 'technologie z poprzedniej wersji drzewka zostają');
-select ok(not private.tech_tree() ? 'O14', 'O14 Szkoła włoska jeszcze nie w drzewku (#46)');
+select is(private.tech_tree() -> 'O14', '[3, ["O11", "O13"]]'::jsonb, 'O14 Szkoła włoska: epoka IV, wymaga O11 i O13 (#956)');
 select ok(not exists (select 1 from unnest(array['O11', 'O12', 'O13']) c
     where c = any (private.research_doctrines()) or c = any (private.research_leveled())),
   'nowe technologie nie są doktrynami');
