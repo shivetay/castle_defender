@@ -146,8 +146,8 @@ const TECHS: Array = [
 ]
 
 ## Doktryny: technologie, których cały efekt to premia liczbowa (procent ataku, zasięgu, produkcji albo
-## kratki strefy obrony, O25 #342), bez nowych budynków, jednostek i manewrów. Tylko one drożeją z każdą kolejną doktryną tej samej epoki
-## (ResearchConfig.cost); pozostałe technologie mają stały koszt epoki (decyzja właścicielki).
+## kratki strefy obrony, O25 #342), bez nowych budynków, jednostek i manewrów. Mają wspólny koszt epoki i drożeją z każdą kolejną
+## doktryną tej samej epoki (ResearchConfig.doctrine_cost); pozostałe technologie biorą koszt z miejsca w drzewku (ADR 0125).
 const DOCTRINES: Array[String] = ["A1", "A2", "G1", "G2", "O25"]
 ## Doktryny, które da się badać ponownie na kolejne poziomy: gospodarcze (produkcja), ataku (bitwa,
 ## Battle.tech_level; poziom atakującego przychodzi z serwera w `techs` jako „A1:3”) i O25 Wysunięte
@@ -159,8 +159,8 @@ const DOCTRINE_LEVEL_PERCENT := 5
 ## i IV też 5 (#607), jak serwer (`private.doctrine_max_level`).
 const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5, 5, 5]
 
-## Technologie droższe od zwykłych w swojej epoce (#39, ADR 0054): kod → mnożnik kosztu i czasu.
-## S14 Kancelaria władcy kosztuje i trwa 3 razy dłużej niż zwykła technologia epoki III.
+## Technologie droższe, niż wynika z ich miejsca w drzewku (#39, ADR 0054, ADR 0125): kod → mnożnik kosztu i czasu.
+## S14 Kancelaria władcy kosztuje i trwa 3 razy więcej.
 const COST_FACTOR := {"S14": 3}
 
 ## Efekty, które już działają: kod → [surowiec (EconomyConfig.Res), premia do produkcji w %].

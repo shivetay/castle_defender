@@ -92,39 +92,36 @@ func test_level_three_from_research() -> bool:
 	return true
 
 
-## S14 kosztuje i trwa 3 razy więcej niż zwykła technologia epoki III.
+## S14 kosztuje i trwa 3 razy więcej, niż wynika z jej miejsca w drzewku (ADR 0054, ADR 0125; liczby z #954).
 func test_chancery_costs_triple() -> bool:
 	var r := Research.new()
-	var plain := ResearchConfig.cost(2, 0)
-	var cost := r.cost_of("S14")
-	for res in plain.size():
-		assert_eq(cost[res], plain[res] * 3, "surowiec %d ×3" % res)
-	assert_eq(cost, [4800, 3600, 2400, 0] as Array[int], "4800/3600/2400")
-	assert_eq(r.time_of("S14"), ResearchConfig.time_ms(2) * 3, "6 h")
-	assert_eq(r.time_of("S14"), 6 * 3600 * 1000, "6 h w ms")
-	assert_eq(r.cost_of("S5"), plain, "S5 bez zmian")
-	assert_eq(r.cost_of("A63"), plain, "perk zamiany bez perka z linii: zwykły koszt")
+	assert_eq(r.cost_of("S14"), [5130, 3075, 6155, 6155] as Array[int], "S14 ×3")
+	assert_eq(r.time_of("S14"), 48600 * 1000, "13,5 h")
+	assert_eq(r.cost_of("S5"), ResearchConfig.tech_cost("S5"), "S5 bez mnożnika")
+	assert_eq(r.cost_of("A63"), ResearchConfig.tech_cost("A63"), "umiejętność zamiany bez umiejętności z linii: bez opłaty")
 	return true
 
 
 ## Zamiana perka z linii na perk zamiany kosztuje 500 zł; bez perka z linii jest bez opłaty.
 func test_swap_costs_gold_only_with_line() -> bool:
 	var r := _research(["A60", "A61"])
+	# opłata za zamianę to złoto ponad koszt z drzewka (od ADR 0125 badania epoki III też kosztują złoto)
+	var tree_gold := ResearchConfig.tech_cost("O29")[EconomyConfig.Res.GOLD]
 	var price := r.cost_of("O29")
-	assert_eq(price[EconomyConfig.Res.GOLD], RulerPerks.SWAP_GOLD, "500 zł za zamianę")
+	assert_eq(price[EconomyConfig.Res.GOLD], tree_gold + RulerPerks.SWAP_GOLD, "500 zł za zamianę")
 	assert_eq(RulerPerks.SWAP_GOLD, 500, "liczba z ustaleń")
 	var e := _rich()
 	var gold := e.amounts[EconomyConfig.Res.GOLD]
 	assert_eq(r.start("O29", 2, e, 0), RR.OK, "zamiana na Pana na zamku")
-	assert_eq(e.amounts[EconomyConfig.Res.GOLD], gold - 500, "pobrane 500 zł")
+	assert_eq(e.amounts[EconomyConfig.Res.GOLD], gold - tree_gold - 500, "pobrane 500 zł ponad koszt")
 	r.update(r.finish_ms())
 	assert_eq(RulerPerks.from_research(r, 2), P.LORD, "działa perk zamiany, nie Łupieżca")
 	var poor := _research(["A60"])
 	var empty := _rich()
-	empty.amounts[EconomyConfig.Res.GOLD] = 499
+	empty.amounts[EconomyConfig.Res.GOLD] = ResearchConfig.tech_cost("A63")[EconomyConfig.Res.GOLD] + 499
 	assert_eq(poor.start("A63", 2, empty, 0), RR.NO_RESOURCES, "bez 500 zł nie ma zamiany")
 	var fresh := _research([])
-	assert_eq(fresh.cost_of("A63")[EconomyConfig.Res.GOLD], 0, "zamek bez perka: bez opłaty")
+	assert_eq(fresh.cost_of("A63"), ResearchConfig.tech_cost("A63"), "zamek bez umiejętności: bez opłaty")
 	return true
 
 

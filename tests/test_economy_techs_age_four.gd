@@ -52,14 +52,15 @@ func test_age_gating() -> bool:
 	return true
 
 
-## Koszt i czas jak każda zwykła technologia epoki IV (ResearchConfig.BASE_COST[3], 4 h).
+## Koszt i czas z miejsca w drzewku (ADR 0125), nie krócej niż technologia bez wymagań epoki IV.
 func test_cost_and_time() -> bool:
-	var want_cost: Array[int] = [6400, 4800, 3200, 0]
-	for code: String in WANT:
-		assert_eq(ResearchConfig.time_ms(TechTree.age(code)), 4 * 60 * 60 * 1000, "%s trwa 4 h" % code)
-		assert_eq(ResearchConfig.cost(TechTree.age(code), 0), want_cost, "%s: koszt epoki IV" % code)
 	var r := _research(["G1", "G4", "S1", "S3", "S5"] as Array[String])
-	assert_eq(r.cost_of("G12"), want_cost, "G12 nie drożeje jak doktryna")
+	for code: String in WANT:
+		assert_true(r.time_of(code) >= 4 * 60 * 60 * 1000, "%s trwa co najmniej 4 h" % code)
+		assert_eq(r.cost_of(code), ResearchConfig.tech_cost(code), "%s: koszt z drzewka" % code)
+	var before := r.cost_of("G12")
+	r.done["G2"] = true
+	assert_eq(r.cost_of("G12"), before, "G12 nie drożeje jak doktryna")
 	return true
 
 
