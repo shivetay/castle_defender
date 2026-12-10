@@ -390,8 +390,9 @@ func test_server_counts_new_building_range() -> bool:
 			BuildConfig.start_level(K.POWDER_HOUSE)]), "Prochownia od 16 na serwerze")
 	for kind: int in BuildConfig.FIRST_AGE:
 		# Częstokół (#390) stoi od 6 jak Młyn w `*_stakes.sql` (test_stakes), a Powroźnik (#819) w `*_ropemaker.sql`
-		# (test_ropemaker)
+		# (test_ropemaker), a Odlewnia dział (#960) od 21 w `*_foundry.sql` (test_foundry)
 		assert_true(BuildConfig.start_level(kind) == 6 and kind in [K.MILL, K.STAKES, K.ROPEMAKER] or BuildConfig.start_level(kind) == 11
-				or kind in [K.GUNSMITH, K.POWDER_HOUSE] and BuildConfig.start_level(kind) == 16,
+				or kind in [K.GUNSMITH, K.POWDER_HOUSE] and BuildConfig.start_level(kind) == 16
+				or kind == K.FOUNDRY and BuildConfig.start_level(kind) == 21,
 				"FIRST_AGE w migracji: %d" % kind)
 	return true

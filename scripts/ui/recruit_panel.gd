@@ -556,8 +556,9 @@ static func civilian_texts(g: BuildGrid) -> PackedStringArray:
 				var cph := GoodsConfig.cycles_per_hour(recipe, level)
 				if cph <= 0:
 					continue
+				var factor := GoodsConfig.output_factor(recipe, by_producer)
 				for good: int in row[5] as Dictionary:
-					goods_rate[good] = int(goods_rate.get(good, 0)) + cph * int((row[5] as Dictionary)[good])
+					goods_rate[good] = int(goods_rate.get(good, 0)) + cph * factor * int((row[5] as Dictionary)[good])
 				for res: int in row[6] as Dictionary:
 					res_rate[res] = int(res_rate.get(res, 0)) + cph * int((row[6] as Dictionary)[res])
 		var parts: PackedStringArray = []

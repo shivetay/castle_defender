@@ -264,6 +264,7 @@ Postaw,Place
 Powiadomienia,Notifications
 Powroźnictwo,Ropemaking
 Powroźnik,Ropemaker
+Odlewnia dział,Cannon foundry
 Pozorowany odwrót,Feigned retreat
 Połowa zamku,Half the castle
 Południe,South
@@ -586,6 +587,7 @@ skrót:Perriera,Perrier
 skrót:Pikinier,Pikeman
 skrót:Poborca,Taxman
 skrót:Powroźnik,Ropes
+skrót:Odlewnia,Foundry
 skrót:Prochownia,Powder
 skrót:Przekop,Ditch
 skrót:Puklerznik,Buckler
@@ -781,6 +783,8 @@ Od epoki III; pancerze z żelaza i skóry,From Age III; armour from iron and lea
 "Od epoki III; kusze z drewna, żelaza i cięciwy","From Age III; crossbows from wood, iron and string"
 Od epoki IV; hakownice z żelaza i drewna,From Age IV; hook guns from iron and wood
 "Od epoki IV; proch z węgla i kamienia, wybucha","From Age IV; powder from charcoal and stone, explodes"
+"Od epoki V; podwaja żelazo z Kopalni rudy","From Age V; doubles iron from the Ore mine"
+"Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek.","A finished Cannon foundry doubles iron from every Ore mine: 2 iron from the same stone and charcoal. Only one per castle."
 "Większy limit drewna, kamienia i żywności","Higher limit for wood, stone and food"
 Rów: wróg idzie w nim 2× wolniej,Ditch: foes cross it 2× slower
 "Taran nie przejedzie, piechota 4× wolniej","Rams cannot cross, infantry 4× slower"
@@ -949,7 +953,7 @@ Hajducy,Hajduks
 Gwardia,Guard
 Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul,Revetted earthen curtain (Wall from lvl 21): -55% damage from shot
 "bastiony +25% obrażeń, brak martwych pól (efekt wkrótce)","bastions +25% damage, no dead ground (effect soon)"
-"budynek Odlewnia dział, podwaja wydobycie żelaza (wkrótce)","building Cannon foundry, doubles iron mining (soon)"
+"budynek Odlewnia dział, podwaja wydobycie żelaza","building Cannon foundry, doubles iron mining"
 jednostka Hajduk (wkrótce),unit Hajduk (soon)
 jednostka Gwardzista z partyzaną (wkrótce),unit Guardsman with partisan (soon)
 "jednostka Wieża oblężnicza, manewr Wieża oblężnicza","unit Siege tower, manoeuvre Siege tower"

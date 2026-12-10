@@ -190,7 +190,7 @@ func test_producer_age_tabs() -> bool:
 			"epoka III: łańcuch żelaza")
 	var ages := BuildPanel.age_tab_rects(b.x)
 	assert_eq(ages.size(), BuildPanel.last_tab_age() + 1, "przycisk na epokę z budynkami")
-	assert_eq(BuildPanel.last_tab_age(), 3, "epoka V bez budynków nie ma podzakładki (#956)")
+	assert_eq(BuildPanel.last_tab_age(), 4, "epoka V z Odlewnią dział ma podzakładkę (#960)")
 	var T := BuildPanel.Target
 	for i in ages.size():
 		assert_true(ages[i].size.x >= 12 and ages[i].size.y >= 12, "podzakładka ≥ 12×12")
@@ -356,8 +356,10 @@ func test_lock_icon_and_tile_room() -> bool:
 		for ch in row:
 			assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w legendzie" % ch)
 	var b := Hud.content_bounds(VIEW, Rect2())
-	var w := BuildPanel.tile_rects(BuildPanel.grid_left(b.x, BuildingTypes.Category.PRODUCERS), b.y, 1)[0].size.x
+	# kafelki kategorii z podzakładkami epok są węższe (od Odlewni dział, #960, dwie kolumny podzakładek)
 	for kind in BuildingTypes.BUILD_BAR:
+		var cat := BuildingTypes.category(kind)
+		var w := BuildPanel.tile_rects(BuildPanel.grid_left(b.x, cat), b.y, 1)[0].size.x
 		assert_true(PixelFont.text_width(BuildingTypes.SHORT_NAMES[kind]) <= w - BuildPanel.LOCK_W - 1,
 				"„%s” mieści się obok kłódki" % BuildingTypes.SHORT_NAMES[kind])
 	return true

@@ -25,6 +25,10 @@ func _palette_set(age: int = 0, buildings: bool = true) -> Dictionary:
 	if age >= 3:
 		for col: Color in Palette.AGE_IV:
 			allowed[col.to_rgba32()] = true
+	# budynki epoki V (Odlewnia dział, #960) rysują się też cegłą kurtyn i piaskowcem z AGE_V
+	if age >= 4:
+		for col: Color in Palette.AGE_V:
+			allowed[col.to_rgba32()] = true
 	return allowed
 
 

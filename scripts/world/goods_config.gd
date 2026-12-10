@@ -12,6 +12,7 @@ extends RefCounted
 ## robi proch z węgla drzewnego i kamienia. Od poziomu 16 Kuźnia robi też puklerze żelazne (#534), którymi Puklerznik
 ## płaci w zamku epoki IV zamiast drewnianej Tarczy (UnitTypes.AGE_GOODS_COST).
 ## Powroźnik (#819, ADR 0101), pierwszy wytwórca epoki II, robi z lnu linę dla Taranu i Perriery.
+## Gotowa Odlewnia dział (#960, ADR 0130) podwaja wyjście Kopalni rudy: 2 żelaza z cyklu przy tych samych wejściach.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -80,6 +81,13 @@ const PRODUCER_KINDS := {
 	BuildingTypes.Kind.GUNSMITH: "gunsmith", BuildingTypes.Kind.POWDER_HOUSE: "powder_house",
 	BuildingTypes.Kind.ROPEMAKER: "ropemaker",
 }
+
+## Klucz gotowej Odlewni dział w słowniku wytwórców (Goods.producers): nie jest wytwórcą (nie ma przepisów),
+## ale jej obecność mnoży wyjście Kopalni rudy (output_factor, #960, ADR 0130).
+const FOUNDRY_KEY := "foundry"
+## Wytwórca, którego wyjście mnoży Odlewnia, i mnożnik: ×2 na każdym poziomie Odlewni (decyzja właścicielki, #960).
+const FOUNDRY_PRODUCER := "ore_mine"
+const FOUNDRY_IRON_FACTOR := 2
 
 const R := EconomyConfig.Res
 const G := Good
@@ -174,6 +182,14 @@ static func producer_name(good: int) -> String:
 		if (row[5] as Dictionary).has(good):
 			return Lang.t(PRODUCER_NAMES[row[0]] as String)
 	return ""
+
+
+## Mnożnik wyjścia przepisu `recipe` przy wytwórcach `producers` (jak z Goods.producers): FOUNDRY_IRON_FACTOR dla
+## Kopalni rudy, gdy w zamku stoi gotowa Odlewnia dział (#960), inaczej 1. Wejścia cyklu się nie zmieniają.
+static func output_factor(recipe: int, producers: Dictionary) -> int:
+	if RECIPES[recipe][0] == FOUNDRY_PRODUCER and producers.has(FOUNDRY_KEY):
+		return FOUNDRY_IRON_FACTOR
+	return 1
 
 
 ## Cykle na godzinę przepisu `recipe` w budynku na poziomie `level` (0, gdy poziom za niski).

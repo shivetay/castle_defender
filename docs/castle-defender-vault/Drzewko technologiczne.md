@@ -147,7 +147,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G22 | Węglarstwo | III | budynek Mielerz: węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni | G1 |
 | G23 | Górnictwo rudy | III | budynek Kopalnia rudy, surowiec żelazo | G4, G22 |
 | G12 | Kopalnie | IV | +25% kamienia, zwykła technologia bez poziomów (#609) | G4 |
-| G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza (w drzewku od #957, efekt wkrótce) | G10, G23 |
+| G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza (w drzewku od #957, efekt od #960, [[ADR/0130-odlewnia-podwaja-zelazo\|ADR 0130]]) | G10, G23 |
 | G14 | Manufaktury | V | budowa −15% czasu | G9 |
 | G15 | Bank i weksle | V | +20% złota, łup wroga z Twojego zamku −10% | G7 |
 | G16 | Magazyny kazamatowe | VI | budynek Magazyn kazamatowy | G11 |

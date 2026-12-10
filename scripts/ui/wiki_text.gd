@@ -16,6 +16,8 @@ const ENGINEERING_NAME := "inżynieria"
 const NONE := "brak"
 ## Grupa budynków, które zamek ma od startu (bez kategorii w panelu Buduj).
 const STARTING_GROUP := "budynek startowy zamku"
+## Reguła Odlewni dział (#960, ADR 0130), której dane nie mówią: hasło Odlewni i Kopalni rudy.
+const FOUNDRY_IRON_TEXT := "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek."
 ## Wóz kupca (#268, ADR 0120): reguła spoza danych gry w haśle Targu.
 const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie."
 
@@ -248,6 +250,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))
+	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
+		out.append(Lang.t(FOUNDRY_IRON_TEXT))
 	var tech: String = BuildConfig.REQUIRED_TECH.get(kind, "")
 	if not tech.is_empty():
 		out.append(Lang.t("Wymaga badania: %s.") % TechTree.tech_name(tech))

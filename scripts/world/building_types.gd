@@ -78,6 +78,9 @@ enum Kind {
 	## bez poziomów, kosztu i kolejki. Poza paskiem budowy: stawia się z zakładki trofeów w panelu budowy. W bitwie
 	## jest jak pusta kratka (Battle): przechodnie i nie jest celem.
 	TROPHY,
+	## Odlewnia dział (#960, G13, ADR 0130): murowany wielki piec epoki V, jeden na zamek, od poziomu 21. Gotowa podwaja
+	## żelazo z Kopalni rudy (GoodsConfig.output_factor); sama nie ma jeszcze przepisów.
+	FOUNDRY,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -132,7 +135,7 @@ const NAMES: Array[String] = ["Wał grodowy", "Ostrokół", "Wrota grodowe", "St
 		"Suchy rów", "Gródek stożkowaty", "Pole i spichlerz", "Studnia", "Kamieniołom", "Wieża ogniowa", "Młyn", "Targ",
 		"Mielerz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat samostrzałów", "Fosa zalewowa",
 		"Hurdycja", "Basteja", "Kapliczka", "Puszkarz", "Prochownia", "Tablica",
-		"Warsztat machin", "Poborca podatkowy", "Zasieki", "Powroźnik", "Trofeum sezonu"]
+		"Warsztat machin", "Poborca podatkowy", "Zasieki", "Powroźnik", "Trofeum sezonu", "Odlewnia dział"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Ostrokół", "Wrota", "Stołp", "Rębacz", "Dwór",
 		"Łowczy", "Garbarnia", "Skórnik", "Drzewcarz", "Cięciwy", "Łukmistrz", "Grotnik", "Rymarz", "Smolarnia",
@@ -140,7 +143,7 @@ const SHORT_NAMES: Array[String] = ["Wał", "Ostrokół", "Wrota", "Stołp", "R�
 		"Zwiad", "Stróża", "Kasztelania", "Magazyn", "Przekop", "Kopiec", "Spichlerz", "Studnia", "Kamień",
 		"Ogniowa", "Młyn", "Targ", "Mielerz", "Kopalnia",
 		"Kuźnia", "Płatnerz", "Kusze", "Fosa", "Hurdycja", "Basteja", "Kapliczka", "Puszkarz", "Prochownia",
-		"Tablica", "Machiny", "Poborca", "Zasieki", "Powroźnik", "Trofeum"]
+		"Tablica", "Machiny", "Poborca", "Zasieki", "Powroźnik", "Trofeum", "Odlewnia"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -151,11 +154,11 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(3, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(3, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(4, 4), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2),
-		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1)]
+		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(3, 2)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Częstokół (#390) stoi za Fosą wodną. Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
-## Płatnerz (#464), Warsztat kuszniczy (#465), Rusznikarnia (#620) i Prochownia (#616) za Smolarnią. Powroźnik (#819)
+## Płatnerz (#464), Warsztat kuszniczy (#465), Rusznikarnia (#620), Prochownia (#616) i Odlewnia dział (#960) za Smolarnią. Powroźnik (#819)
 ## stoi za Cięciwiarzem. Fosa wodna (#446) stoi za Fosą suchą, a Pomost
 ## strzelecki (#389) i Baszta okrągła (#444) za Wieżą. Warsztat oblężniczy (#662) za Strzelnicą, a Poborca podatkowy (#372) za Magazynem. Kapliczka (#391)
 ## na końcu, za Wieżą sygnałową.
@@ -163,7 +166,8 @@ const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWE
 		Kind.SEAL_HOUSE, Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL,
 		Kind.WAREHOUSE, Kind.TAX_COLLECTOR, Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.ROPEMAKER, Kind.BOWYER,
 		Kind.FLETCHER, Kind.SADDLER, Kind.STABLE, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE,
-		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.BARRACKS, Kind.WARBAND_HOUSE,
+		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.FOUNDRY, Kind.BARRACKS,
+		Kind.WARBAND_HOUSE,
 		Kind.ARCHERY_RANGE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER, Kind.CHAPEL]
 
 
@@ -178,7 +182,7 @@ const CATEGORIES: Array = [
 			Kind.TAX_COLLECTOR],
 	[Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.ROPEMAKER, Kind.BOWYER,
 			Kind.FLETCHER, Kind.SADDLER, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER,
-			Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE],
+			Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.FOUNDRY],
 	[Kind.BARRACKS, Kind.WARBAND_HOUSE, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE,
 			Kind.SIGNAL_TOWER, Kind.CHAPEL],
 ]
@@ -238,13 +242,13 @@ static func short_name_of(kind: int, level: int = 0) -> String:
 
 ## Czy budynek jest z drewna (wszystko poza wałem ziemnym, polem lnu, fosą suchą i wodną, #446, kopcem, studnią,
 ## kamieniołomem, kopalnią rudy, #462, kuźnią, #463, płatnerzem, #464, warsztatem kuszniczym, #465,
-## rusznikarnią, #620, i prochownią, #616). Topór
+## rusznikarnią, #620, prochownią, #616, i odlewnią dział, #960). Topór
 ## i ogień działają mocniej na drewno (#15). Pomost strzelecki (#389, ADR 0043) stoi na wale i ma jego
 ## reguły: nie płonie, topór nie ma premii. Baszta okrągła (#444) stoi od poziomu 11, więc jest z kamienia.
 static func is_wooden(kind: int) -> bool:
 	return not kind in [Kind.RAMPART, Kind.FLAX_FIELD, Kind.DRY_MOAT, Kind.MOUND, Kind.WELL, Kind.QUARRY,
 			Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.WATER_MOAT, Kind.PLATFORM,
-			Kind.ROUND_TOWER, Kind.GUNSMITH, Kind.POWDER_HOUSE]
+			Kind.ROUND_TOWER, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.FOUNDRY]
 
 
 ## Czy budynek na poziomie `level` (narastająco) jest z drewna: jak is_wooden, ale od poziomu 11 mur,
@@ -290,9 +294,10 @@ static func is_unique(kind: int) -> bool:
 
 
 ## Czy gracz stawia najwyżej jeden budynek tego rodzaju (BuildQueue.Result.ONE_PER_CASTLE): Warsztat oblężniczy
-## (#662, ADR 0089), do którego stoi wiele poziomów, i Poborca podatkowy (#372, ADR 0090).
+## (#662, ADR 0089), do którego stoi wiele poziomów, Poborca podatkowy (#372, ADR 0090) i Odlewnia dział (#960, ADR 0130):
+## druga nie podwoiłaby żelaza jeszcze raz.
 static func one_per_castle(kind: int) -> bool:
-	return kind == Kind.SIEGE_WORKSHOP or kind == Kind.TAX_COLLECTOR
+	return kind == Kind.SIEGE_WORKSHOP or kind == Kind.TAX_COLLECTOR or kind == Kind.FOUNDRY
 
 
 ## Czy budynek ma poziomy do ulepszania. Strażnica (#177) ma jeden poziom (decyzja właścicielki):
