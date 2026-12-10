@@ -36,6 +36,9 @@ extends RefCounted
 ## O4 Częstokół (#390, ADR 0092, epoka II, wymaga O3) stawia Częstokół, który rani i spowalnia konnicę atakującego.
 ## Pozostałe technologie epoki IV (#609): G12 Kopalnie (+25% kamienia, wymaga G4, zwykła technologia, nie doktryna)
 ## i S8 Sieć szpiegów (wymaga S5; efekt, darmowy sabotaż na dzień, wejdzie z sabotażem w #44).
+## Technologie epoki V (#957): O15 Okładziny ziemne i O17 Krzyżowy ogień (wymagają O14), G13 Wielki piec (wymaga G10
+## i G23), A56 Hajducy (wymaga A55) i A57 Gwardia (wymaga A49 i A24). Efekty „wkrótce”: podepną je zadania budynków
+## (Kurtyna ziemna, Odlewnia dział), bastionów i jednostek (Hajduk, Gwardzista) z #46.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -87,6 +90,8 @@ const TECHS: Array = [
 	["A13", "Bombardy", Branch.ATTACK, 3, false, ["A12"], "jednostki Taraśnica i Bombarda"],
 	["A14", "Kule żeliwne", Branch.ATTACK, 3, false, ["A13"], "jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi"],
 	["A25", "Tabor wozowy", Branch.ATTACK, 3, false, ["A12"], "jednostka Wóz wojenny: ruchoma osłona dla 4 strzelców"],
+	["A56", "Hajducy", Branch.ATTACK, 4, false, ["A55"], "jednostka Hajduk (wkrótce)"],
+	["A57", "Gwardia", Branch.ATTACK, 4, false, ["A49", "A24"], "jednostka Gwardzista z partyzaną (wkrótce)"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "umiejętność władcy: +10% obrażeń w ataku, wyklucza inne umiejętności"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "umiejętność władcy: Zdobywca i +15% łupu z PvP"],
 	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "umiejętność władcy: Łupieżca i machiny +15% HP w ataku"],
@@ -113,6 +118,8 @@ const TECHS: Array = [
 	["O12", "Barbakan", Branch.DEFENSE, 3, false, ["O7"], "budynek Barbakan (wkrótce)"],
 	["O13", "Mury obniżone i pogrubione", Branch.DEFENSE, 3, false, ["O11"], "Mur obniżony (od poz. 16): -40% obrażeń od kul (efekt wkrótce)"],
 	["O14", "Szkoła włoska", Branch.DEFENSE, 3, true, ["O11", "O13"], "warunek przejścia IV → V, bastiony w epoce V"],
+	["O15", "Okładziny ziemne", Branch.DEFENSE, 4, false, ["O14"], "budynek Kurtyna ziemna z okładziną (wkrótce)"],
+	["O17", "Krzyżowy ogień", Branch.DEFENSE, 4, false, ["O14"], "bastiony +25% obrażeń, brak martwych pól (efekt wkrótce)"],
 	["G1", "Karczowanie lasu", Branch.ECONOMY, 0, true, [], "+20% drewna, warunek przejścia I → II"],
 	["G2", "Żarna", Branch.ECONOMY, 0, false, [], "+15% żywności"],
 	["G18", "Łowiectwo", Branch.ECONOMY, 0, false, [], "budynek Chata łowczego"],
@@ -129,6 +136,7 @@ const TECHS: Array = [
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
+	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza (wkrótce)"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE"],
