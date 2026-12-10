@@ -88,6 +88,22 @@ func test_one_per_castle() -> bool:
 	return true
 
 
+## Panel budowy (#980): Postaw wyłączone, gdy Poborca już stoi albo jest placem budowy; kafelek zostaje do czytania.
+func test_panel_place_off_when_built() -> bool:
+	var panel := BuildPanel.new()
+	panel.selected = K.TAX_COLLECTOR
+	panel.research = _g28()
+	assert_true(panel.can_place(), "bez Poborcy na zamku Postaw działa")
+	panel.built_kinds = {1: K.MANOR, 2: K.TAX_COLLECTOR}
+	assert_true(not panel.can_place(), "Poborca stoi albo w budowie: Postaw wyłączone")
+	panel.selected = K.BARRACKS
+	panel.built_kinds = {1: K.MANOR, 2: K.BARRACKS}
+	assert_true(BuildConfig.is_unlocked(K.BARRACKS, panel.research) == panel.can_place(),
+			"zwykły budynek: drugi egzemplarz bez ograniczenia")
+	panel.free()
+	return true
+
+
 ## Gotowy Poborca to poziom 1; plac budowy (0) nie liczy się do skrzyni.
 func test_has_collector() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))

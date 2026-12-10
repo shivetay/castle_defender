@@ -97,7 +97,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3)",
 	BuildingTypes.Kind.SCOUT_HOUSE: "Tropiciele: zwiad z ekranu Wyprawy",
 	BuildingTypes.Kind.SIEGE_WORKSHOP: "Jeden na zamek; machiny wymagają swoich technologii",
-	BuildingTypes.Kind.TAX_COLLECTOR: "Jeden na zamek; złoto co dobę do skrzyni przy portrecie",
+	BuildingTypes.Kind.TAX_COLLECTOR: "Jeden na zamek; złoto co dobę",
 	BuildingTypes.Kind.KEEP: "Cel ataku. Po nagrodzie za sezon ma Kwaterę weteranów na karcie",
 	BuildingTypes.Kind.WATCHTOWER: "Oblężenie: 5 fal samouczka, potem fale bez końca z nagrodą",
 	BuildingTypes.Kind.TROPHY: "Nagroda za sezon PvP, kolor ligi; ozdoba bez premii",
@@ -190,6 +190,14 @@ func picked_trophy() -> Vector3i:
 func can_place_trophy() -> bool:
 	var t := picked_trophy()
 	return t.x > 0 and not placed_seasons.has(t.x)
+
+
+## Czy Postaw stawia zaznaczony budynek: odblokowany i, gdy jest jeden na zamek (BuildingTypes.one_per_castle:
+## Poborca, Warsztat oblężniczy, #980), jeszcze nie stoi ani nie jest w budowie (jak BuildQueue.Result.ONE_PER_CASTLE).
+func can_place() -> bool:
+	if not BuildConfig.is_unlocked(selected, research):
+		return false
+	return not (BuildingTypes.one_per_castle(selected) and built_kinds.values().has(selected))
 
 
 ## Liczba epok przełącznika budowy zaznaczonego budynku; w zakładce Trofea bez przełącznika.
@@ -638,7 +646,7 @@ func _activate(t: int) -> void:
 		if t - Target.BUILD_AGE < ages.size():
 			build_age = ages[t - Target.BUILD_AGE]
 	elif t == Target.PLACE:
-		if BuildConfig.is_unlocked(selected, research):
+		if can_place():
 			visible = false
 			place_requested.emit(selected, build_age)
 	elif t == Target.CLOSE:
@@ -707,8 +715,7 @@ func _draw() -> void:
 	for i in age_rects.size():
 		PixelUi.framed_button(self, age_rects[i], age_tab_label(ages[i]), theme,
 				ages[i] == build_age or _pressed == Target.BUILD_AGE + i, false)
-	var can_place := BuildConfig.is_unlocked(selected, research)
-	Hud.paint_button(self, place_rect(view, content_right), Lang.t(PLACE_LABEL), _pressed == Target.PLACE, not can_place)
+	Hud.paint_button(self, place_rect(view, content_right), Lang.t(PLACE_LABEL), _pressed == Target.PLACE, not can_place())
 	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 	var hint := target_rect(hint_target, view, content_left, content_right, category, age_tab, age, ages.size())
 	if hint.has_area():
