@@ -559,7 +559,8 @@ func age() -> int:
 
 ## Prostokąty, które place_kind() próbuje po kolei dla dotkniętej kratki.
 ## Ze `stick` (stawianie przez gracza, #149) zwykły budynek przykleja się do pobliskiej linii umocnień;
-## bez niego (generator zamków, szukanie miejsc) zostaje dokładnie przy kratce.
+## bez niego (generator zamków, szukanie miejsc) zostaje dokładnie przy kratce. Ze `stick` wieża i brama
+## kratkę od siebie dosuwają się bez luki (_gate_tower_slide, ADR 0133).
 func placement_candidates(c: Vector2i, kind: int, stick: bool = false) -> Array[Rect2i]:
 	var size := BuildingTypes.size_of(kind)
 	if BuildingTypes.is_wall(kind):
@@ -571,7 +572,12 @@ func placement_candidates(c: Vector2i, kind: int, stick: bool = false) -> Array[
 			return _stick_candidates(c, kind, size)
 		if BuildingTypes.is_tower(kind) and _is_palisade(c):
 			return _tower_on_wall_candidates(c, size)
-		return [Rect2i(c, size)] as Array[Rect2i]
+		var rect := Rect2i(c, size)
+		if stick and BuildingTypes.is_tower(kind):
+			var slid := _gate_tower_slide(rect, kind)
+			if slid.has_area():
+				return [slid, rect] as Array[Rect2i]
+		return [rect] as Array[Rect2i]
 	var axis := road_axis(c)
 	var vertical := axis == Vector2i.RIGHT
 	if axis == Vector2i.ZERO:
@@ -584,7 +590,46 @@ func placement_candidates(c: Vector2i, kind: int, stick: bool = false) -> Array[
 	# środek na dotkniętej kratce, potem dotknięta kratka jako pierwsza i jako ostatnia
 	for back: int in [1, 0, 2]:
 		out.append(Rect2i(c - along * back, rect_size))
-	return out
+	if not stick:
+		return out
+	var slid: Array[Rect2i] = []
+	for r in out:
+		var s := _gate_tower_slide(r, kind)
+		if s.has_area():
+			slid.append(s)
+	slid.append_array(out)
+	return slid
+
+
+## Położenie `rect` (wieża albo brama stawiana przez gracza) przesunięte o kratkę do bramy albo wieży, od której
+## dzieli je dokładnie jedna pusta kratka w linii bramy (ADR 0133), albo pusty prostokąt. Gra nie stawia darmowej
+## kratki muru w takiej luce (ADR 0132), więc dosuwa sam budynek. Czy przesunięty budynek się zmieści, sprawdza
+## placement_for. Kierunki w stałej kolejności, więc wynik zależy tylko od siatki.
+func _gate_tower_slide(rect: Rect2i, kind: int) -> Rect2i:
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var edge := rect.position + Vector2i(rect.size.x - 1 if d.x > 0 else 0, rect.size.y - 1 if d.y > 0 else 0)
+		var across := Vector2i(absi(d.y), absi(d.x))
+		var span := rect.size.x if d.x == 0 else rect.size.y
+		for i in span:
+			var p := edge + across * i
+			var other := building_at(p + d * 2)
+			if building_at(p + d) == 0 and other != 0 and _slides_to(rect, kind, other, d):
+				return Rect2i(rect.position + d, rect.size)
+	return Rect2i()
+
+
+## Czy budynek `kind` w `rect` dosuwa się w kierunku `d` do budynku `other`: wieża do bramy, brama do wieży,
+## i tylko wzdłuż linii bramy (brama pozioma: w lewo albo w prawo), bo z boku bramy luka nie przepuszcza nikogo
+## przez linię umocnień.
+func _slides_to(rect: Rect2i, kind: int, other: int, d: Vector2i) -> bool:
+	var gate_vertical: bool
+	if BuildingTypes.is_tower(kind) and kinds[other] == BuildingTypes.Kind.GATE:
+		gate_vertical = is_vertical(other)
+	elif kind == BuildingTypes.Kind.GATE and BuildingTypes.is_tower(kinds[other]):
+		gate_vertical = rect.size.y > rect.size.x
+	else:
+		return false
+	return (d.y != 0) == gate_vertical
 
 
 ## Wieża dotknięta na odcinku umocnienia: każde położenie, które obejmuje dotkniętą kratkę, najpierw
