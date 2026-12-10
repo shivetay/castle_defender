@@ -28,6 +28,30 @@ func test_tabs_from_age_two() -> bool:
 	return true
 
 
+## Pięć podzakładek (epoka V, #957) nie mieści się jedna pod drugą przy 12 px, więc stoją w dwóch kolumnach
+## wierszami (I II, III IV, V), każda co najmniej 12×12, bez nakładania; kafelki zaczynają się za obiema kolumnami.
+func test_age_five_tabs_in_two_columns() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	assert_eq(BuildPanel.age_tab_columns(4), 1, "cztery epoki w jednej kolumnie")
+	assert_eq(BuildPanel.age_tab_columns(5), 2, "pięć epok w dwóch kolumnach")
+	var tabs := ResearchPanel.age_tab_rects(b.x, 4)
+	assert_eq(tabs.size(), 5, "podzakładka na każdą epokę I–V")
+	var room := Rect2(b.x, ResearchPanel.GRID_Y, b.y - b.x, ResearchPanel.DETAIL_Y - 2 - ResearchPanel.GRID_Y)
+	for i in tabs.size():
+		assert_true(tabs[i].size.x >= 12 and tabs[i].size.y >= 12, "podzakładka %d: cel dotyku 12×12" % (i + 1))
+		assert_true(room.encloses(tabs[i]), "podzakładka %d nad szczegółami" % (i + 1))
+		for j in range(i + 1, tabs.size()):
+			assert_true(not tabs[i].intersects(tabs[j]), "podzakładki %d i %d się nie nakładają" % [i + 1, j + 1])
+	assert_eq(tabs[1].position.y, tabs[0].position.y, "II obok I")
+	assert_true(tabs[1].position.x > tabs[0].position.x, "II na prawo od I")
+	assert_eq(tabs[4].position.x, tabs[0].position.x, "V w lewej kolumnie")
+	var left := ResearchPanel.grid_left(b.x, 4)
+	assert_eq(left, b.x + 2 * BuildPanel.AGE_TAB_W + 1 + ResearchPanel.GAP, "kafelki za dwiema kolumnami")
+	for t in tabs:
+		assert_true(t.end.x < left, "kafelki na prawo od podzakładek")
+	return true
+
+
 ## Każda gałąź w każdej epoce mieści się w 3 rzędach kafelków nad szczegółami, z kolumną epok i bez niej.
 func test_every_branch_and_age_fits() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())

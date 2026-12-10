@@ -85,8 +85,8 @@ Technologie odblokowują budynki rekrutacji i wytwórców z [[Klasy jednostek i 
 | A53 | Strzelcy konni | IV | jednostka Strzelec konny | A8, A7 |
 | A54 | Ogniomistrzostwo | IV | jednostka Ogniomistrz: garnki z prochem i smołą (#625, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | A12, A3 |
 | A55 | Puszkarstwo | IV | budynek Puszkarz; jednostka Hakownik, następca Kusznika (#622) | A12, A48 |
-| A56 | Hajducy | V | jednostka Hajduk | A55 |
-| A57 | Gwardia | V | jednostka Gwardzista z partyzaną | A49, A24 |
+| A56 | Hajducy | V | jednostka Hajduk (w drzewku od #957, efekt wkrótce) | A55 |
+| A57 | Gwardia | V | jednostka Gwardzista z partyzaną (w drzewku od #957, efekt wkrótce) | A49, A24 |
 | A58 | Gwintówka | V | jednostka Strzelec wyborowy | A15 |
 | A59 | Bębny wojskowe | VI | jednostka Dobosz | U8 |
 
@@ -113,9 +113,9 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O12 | Barbakan | IV | budynek Barbakan (w drzewku od #611, budynek w #615) | O7 |
 | O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule (w drzewku od #611, tabela kul w #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; nazwa i rysunek Muru od poz. 16 w #613) | O11 |
 | O14 | ★ Szkoła włoska | IV | bastiony, warunek przejścia IV → V (w drzewku od #956, na razie tylko przejście, [[ADR/0126-epoka-v-szkielet-i-przejscie\|ADR 0126]]) | O11, O13 |
-| O15 | Okładziny ziemne | V | kurtyna ziemna z okładziną | O14 |
+| O15 | Okładziny ziemne | V | kurtyna ziemna z okładziną (w drzewku od #957, efekt wkrótce) | O14 |
 | O16 | Rawelin | V | budynek Rawelin | O12, O14 |
-| O17 | Krzyżowy ogień | V | bastiony +25% obrażeń, brak martwych pól | O14 |
+| O17 | Krzyżowy ogień | V | bastiony +25% obrażeń, brak martwych pól (w drzewku od #957, efekt wkrótce) | O14 |
 | O18 | Kontrminy | V | zadanie obrony Kontrminy | O15 |
 | O19 | ★ System fortów zewnętrznych | V | warunek przejścia V → VI | O16, O17 |
 | O20 | Glacis | VI | budynek Stok, rykoszety kul | O19 |
@@ -147,7 +147,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G22 | Węglarstwo | III | budynek Mielerz: węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni | G1 |
 | G23 | Górnictwo rudy | III | budynek Kopalnia rudy, surowiec żelazo | G4, G22 |
 | G12 | Kopalnie | IV | +25% kamienia, zwykła technologia bez poziomów (#609) | G4 |
-| G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza | G10, G23 |
+| G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza (w drzewku od #957, efekt wkrótce) | G10, G23 |
 | G14 | Manufaktury | V | budowa −15% czasu | G9 |
 | G15 | Bank i weksle | V | +20% złota, łup wroga z Twojego zamku −10% | G7 |
 | G16 | Magazyny kazamatowe | VI | budynek Magazyn kazamatowy | G11 |

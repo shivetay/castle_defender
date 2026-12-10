@@ -148,9 +148,9 @@ static func codes_in(b: int, tab_age: int, player_age: int) -> Array[String]:
 	return out
 
 
-## Lewa krawędź kafelków: od epoki II za kolumną podzakładek epok.
+## Lewa krawędź kafelków: od epoki II za kolumną podzakładek epok (w epoce V dwie kolumny, #957).
 static func grid_left(left: float, player_age: int) -> float:
-	return left + BuildPanel.AGE_TAB_W + GAP if has_age_tabs(player_age) else left
+	return left + BuildPanel.age_tabs_width(player_age, last_tab_age()) + GAP if has_age_tabs(player_age) else left
 
 
 ## Podzakładki osiągniętych epok w tym samym miejscu i rozmiarze co na ekranie budowy, do ostatniej epoki
