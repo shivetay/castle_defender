@@ -37,8 +37,8 @@ extends RefCounted
 ## Pozostałe technologie epoki IV (#609): G12 Kopalnie (+25% kamienia, wymaga G4, zwykła technologia, nie doktryna)
 ## i S8 Sieć szpiegów (wymaga S5; efekt, darmowy sabotaż na dzień, wejdzie z sabotażem w #44).
 ## Technologie epoki V (#957): O15 Okładziny ziemne i O17 Krzyżowy ogień (wymagają O14), G13 Wielki piec (wymaga G10
-## i G23), A56 Hajducy (wymaga A55) i A57 Gwardia (wymaga A49 i A24). Efekty „wkrótce”: podepną je zadania budynków
-## (Kurtyna ziemna, Odlewnia dział), bastionów i jednostek (Hajduk, Gwardzista) z #46.
+## i G23), A56 Hajducy (wymaga A55) i A57 Gwardia (wymaga A49 i A24). Efekty „wkrótce”: podepną je zadania bastionów
+## i jednostek (Hajduk, Gwardzista) z #46. O15 działa od Kurtyny ziemnej (#958), a G13 od Odlewni dział (#960).
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -136,7 +136,7 @@ const TECHS: Array = [
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
-	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza (wkrótce)"],
+	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE"],

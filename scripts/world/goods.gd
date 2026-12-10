@@ -24,13 +24,16 @@ func _init(now_ms: int = 0) -> void:
 	last_update_ms = now_ms
 
 
-## Wytwórcy w zamku: wytwórca → poziomy jego gotowych budynków (plac budowy nie produkuje).
+## Wytwórcy w zamku: wytwórca → poziomy jego gotowych budynków (plac budowy nie produkuje). Gotowa Odlewnia dział
+## (#960) wchodzi pod GoodsConfig.FOUNDRY_KEY: nie produkuje, ale mnoży wyjście Kopalni rudy (GoodsConfig.output_factor).
 static func producers(grid: BuildGrid) -> Dictionary:
 	var out := {}
 	if grid == null:
 		return out
 	for id: int in grid.buildings:
 		var producer: String = GoodsConfig.PRODUCER_KINDS.get(grid.kinds[id], "")
+		if grid.kinds[id] == BuildingTypes.Kind.FOUNDRY:
+			producer = GoodsConfig.FOUNDRY_KEY
 		if producer.is_empty() or grid.levels[id] < 1:
 			continue
 		if not out.has(producer):
@@ -85,7 +88,7 @@ func advance(ms: int, producers_by_kind: Dictionary, economy: Economy) -> Array[
 		var per_hour := 0
 		for level: int in levels:
 			per_hour += GoodsConfig.cycles_per_hour(recipe, level)
-		_run(recipe, ms, per_hour, economy)
+		_run(recipe, ms, per_hour, economy, GoodsConfig.output_factor(recipe, producers_by_kind))
 	var gained: Array[int] = []
 	for good in amounts.size():
 		gained.append(amounts[good] - before[good])
@@ -100,8 +103,8 @@ func update(now_ms: int, producers_by_kind: Dictionary, economy: Economy) -> Arr
 
 
 ## Wykonuje tyle cykli przepisu, ile przypada na `ms` przy `per_hour`, ale nie więcej, niż
-## pozwalają wejścia i miejsce w zbrojowni.
-func _run(recipe: int, ms: int, per_hour: int, economy: Economy) -> void:
+## pozwalają wejścia i miejsce w zbrojowni. Każdy cykl daje `factor` razy wyjście przepisu (Odlewnia dział, #960).
+func _run(recipe: int, ms: int, per_hour: int, economy: Economy, factor: int) -> void:
 	if per_hour <= 0:
 		_progress[recipe] = 0
 		return
@@ -128,7 +131,8 @@ func _run(recipe: int, ms: int, per_hour: int, economy: Economy) -> void:
 		var room := 0
 		for good: int in goods_out:
 			@warning_ignore("integer_division")
-			room = maxi(room, (GoodsConfig.capacity(good) - amounts[good] + int(goods_out[good]) - 1) / int(goods_out[good]))
+			var per_cycle := int(goods_out[good]) * factor
+			room = maxi(room, (GoodsConfig.capacity(good) - amounts[good] + per_cycle - 1) / per_cycle)
 		n = mini(n, room)
 	if n < cycles:
 		_progress[recipe] = 0  # zatrzymana produkcja nie gromadzi ułamków
@@ -139,7 +143,7 @@ func _run(recipe: int, ms: int, per_hour: int, economy: Economy) -> void:
 	for good: int in goods_in:
 		amounts[good] -= int(goods_in[good]) * n
 	for good: int in goods_out:
-		add(good, int(goods_out[good]) * n)
+		add(good, int(goods_out[good]) * factor * n)
 	for res: int in res_out:
 		economy.add(res, int(res_out[res]) * n)
 

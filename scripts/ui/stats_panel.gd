@@ -127,9 +127,11 @@ static func recipe_cycles(grid: BuildGrid) -> Array[int]:
 	return out
 
 
-## Nominalne tempo towarów na godzinę: wyjścia przepisów minus zużycie przez dalsze przepisy, przy pełnych wejściach.
+## Nominalne tempo towarów na godzinę: wyjścia przepisów (z mnożnikiem Odlewni dział, #960) minus zużycie przez dalsze
+## przepisy, przy pełnych wejściach.
 static func goods_rates(grid: BuildGrid) -> Array[int]:
 	var cycles := recipe_cycles(grid)
+	var producers := Goods.producers(grid)
 	var out: Array[int] = []
 	for g in GoodsConfig.count():
 		out.append(0)
@@ -137,8 +139,9 @@ static func goods_rates(grid: BuildGrid) -> Array[int]:
 		var row_def: Array = GoodsConfig.RECIPES[recipe]
 		for g: int in row_def[4] as Dictionary:
 			out[g] -= int((row_def[4] as Dictionary)[g]) * cycles[recipe]
+		var factor := GoodsConfig.output_factor(recipe, producers)
 		for g: int in row_def[5] as Dictionary:
-			out[g] += int((row_def[5] as Dictionary)[g]) * cycles[recipe]
+			out[g] += int((row_def[5] as Dictionary)[g]) * factor * cycles[recipe]
 	return out
 
 
