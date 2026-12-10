@@ -11,6 +11,6 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | Biuro kartografów | V | zwiad odsłania zasięg ostrzału wrogich dział |
 | Kontrwywiad sztabu | VI | zwiad wroga widzi część załogi w złych miejscach |
 
-Zwiad odsłania też strony zamku celu: obszar zabudowy dzieli się przekątnymi na 4 trójkąty (N, E, S, W), a każda strona, którą przecina obszar zwiadu, jest odsłonięta. Liczy się zwiad z danymi z ostatnich 24 h ([[ADR/0084-wybor-strony-startu-ataku-po-zwiadzie|ADR 0084]]). Pierwszy start atakujący wybiera na każdej stronie także bez zwiadu, a na odsłoniętej stronie zwiad daje drugi start, z którego wchodzą wybrane oddziały ([[ADR/0110-pierwszy-start-bez-zwiadu-drugi-po-zwiadzie|ADR 0110]]).
+Zwiad odsłania też strony zamku celu: obszar zabudowy dzieli się przekątnymi na 4 trójkąty (N, E, S, W), a każda strona, którą przecina obszar zwiadu, jest odsłonięta. Liczy się zwiad z danymi z ostatnich 24 h ([[ADR/0084-wybor-strony-startu-ataku-po-zwiadzie|ADR 0084]]). Pierwszy start jest zawsze z drogi u dołu mapy i atakujący go nie wybiera ([[ADR/0126-pierwszy-start-zawsze-z-dolu|ADR 0126]]). Na odsłoniętej stronie udany zwiad daje drugi start, z którego wchodzą wybrane oddziały ([[ADR/0110-pierwszy-start-bez-zwiadu-drugi-po-zwiadzie|ADR 0110]]); to jedyny sposób, by wybrać miejsce ataku.
 
 Powiązane: [[Koncept gry]], [[Jednostki]]
