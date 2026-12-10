@@ -4,28 +4,30 @@ extends RefCounted
 ## czyli z rozwoju zamku.
 ##
 ## Poziomy budynków liczą się narastająco przez epoki: poziomy 1–5 to epoka I, 6–10 to epoka II,
-## 11–15 to epoka III, 16–20 to epoka IV (na ekranie „poziom 1/5, epoka II”, ADR 0022, ADR 0060). Budynek wchodzi do epoki II dopiero z poziomu 5, bo kolejny
+## 11–15 to epoka III, 16–20 to epoka IV, 21–25 to epoka V (na ekranie „poziom 1/5, epoka II”, ADR 0022, ADR 0060, ADR 0125). Budynek wchodzi do epoki II dopiero z poziomu 5, bo kolejny
 ## poziom po 5 to 6, czyli poziom 1 epoki II. Tak nic nie ginie przy przejściu: zamek, budynki i ich
 ## poziomy zostają, a premie rosną dalej z poziomem (`bonus_level`, #262).
-## Dwór ma jeden poziom na epokę (ADR 0123): stoi zawsze na ostatnim poziomie swojej epoki (5, 10, 15, 20), więc
+## Dwór ma jeden poziom na epokę (ADR 0123): stoi zawsze na ostatnim poziomie swojej epoki (5, 10, 15, 20, 25), więc
 ## budynki rosną w epoce do 5, a poziom następnej epoki blokuje dopiero Dwór. Epoka zamku to epoka Dworu:
-## przebudowa Dworu z 5 na 10 jest przejściem I → II, z 10 na 15 przejściem II → III, a z 15 na 20 przejściem
-## III → IV; każda wymaga technologii kluczowych z TRANSITION_TECHS.
+## przebudowa Dworu z 5 na 10 jest przejściem I → II, z 10 na 15 przejściem II → III, z 15 na 20 przejściem
+## III → IV, a z 20 na 25 przejściem IV → V; każda wymaga technologii kluczowych z TRANSITION_TECHS.
 
-const NAMES: Array[String] = ["Epoka I", "Epoka II", "Epoka III", "Epoka IV"]
-## Liczba epok w grze: I–III, a epoka IV jako szkielet (#607, ADR 0060).
-const COUNT := 4
+const NAMES: Array[String] = ["Epoka I", "Epoka II", "Epoka III", "Epoka IV", "Epoka V"]
+## Liczba epok w grze: I–IV, a epoka V jako szkielet (#956, ADR 0125).
+const COUNT := 5
 ## Poziomy budynku w jednej epoce.
 const LEVELS_PER_AGE := 5
 ## Najwyższy poziom narastająco (poziom 5 ostatniej epoki).
 const MAX_TOTAL_LEVEL := LEVELS_PER_AGE * COUNT
 ## Rok na pasku dla każdej epoki: pierwszy rok epoki (ADR 0123). Epoka II to zamek drewniano-ziemny (od 1050),
-## epoka III zamek murowany (od 1230, ADR 0022), epoka IV zamek późnogotycki (od 1430, ADR 0060).
-const YEARS: Array[int] = [550, 1050, 1230, 1430]
+## epoka III zamek murowany (od 1230, ADR 0022), epoka IV zamek późnogotycki (od 1430, ADR 0060), epoka V twierdza
+## bastionowa (od 1580, ADR 0125).
+const YEARS: Array[int] = [550, 1050, 1230, 1430, 1580]
 ## Technologie kluczowe (★) wymagane do przejścia z epoki `i` do `i + 1`. I → II (decyzja właścicielki,
 ## #34): trzy technologie, po jednej z Obrony, Gospodarki i Ataku: O1 Sypanie kopców, G1 Karczowanie
 ## lasu i A7 Strzemię. II → III (ADR 0022): tylko G6 Zaprawa wapienna. III → IV (ADR 0060): tylko A12 Proch strzelniczy.
-const TRANSITION_TECHS: Array = [["O1", "G1", "A7"], ["G6"], ["A12"]]
+## IV → V (ADR 0125): tylko O14 Szkoła włoska.
+const TRANSITION_TECHS: Array = [["O1", "G1", "A7"], ["G6"], ["A12"], ["O14"]]
 
 
 ## Epoka poziomu narastającego (0 = epoka I). Plac budowy (poziom 0) liczy się jako epoka I.
@@ -60,7 +62,7 @@ static func is_age_step(level: int) -> bool:
 	return level > LEVELS_PER_AGE and local_level(level) == 1
 
 
-## Ostatni poziom epoki poziomu `level` (5, 10, 15, 20): poziom Dworu w tej epoce (ADR 0123). Plac budowy
+## Ostatni poziom epoki poziomu `level` (5, 10, 15, 20, 25): poziom Dworu w tej epoce (ADR 0123). Plac budowy
 ## (poziom 0) liczy się jako epoka I.
 static func age_end(level: int) -> int:
 	return total_level(of_level(level), LEVELS_PER_AGE)

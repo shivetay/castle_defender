@@ -4,6 +4,8 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261212110000_pve_endless_rewards.sql"
 const FUNCTION := "res://supabase/functions/pve_wave/index.ts"
+## Najnowsze `private.pve_endless_wave` i `private.pve_wave_goods`: składy i towary po epokach (#956: epoka V).
+const AGES_MIGRATION := "res://supabase/migrations/20270106100000_age_five_balance.sql"
 
 
 static func _list(a: Array) -> String:
@@ -27,8 +29,10 @@ static func _base_counts() -> Array:
 func test_matches_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
+	var ages_sql := FileAccess.get_file_as_string(AGES_MIGRATION)
 	var bases := _list(_base_counts())
-	assert_true(sql.contains("AGE_BASES = " + bases) and sql.contains("v_bases jsonb := '%s'" % bases), "składy bazowe")
+	assert_true(ages_sql.contains("AGE_BASES = " + bases) and ages_sql.contains("v_bases jsonb := '%s'" % bases),
+			"składy bazowe")
 	assert_true(sql.contains("GROWTH_PERCENT = %d" % PveWaves.GROWTH_PERCENT)
 			and sql.contains("(100 + %d * p_k) + 99) / 100" % PveWaves.GROWTH_PERCENT), "wzrost")
 	assert_true(sql.contains("MAX_ENEMIES = %d" % PveWaves.MAX_ENEMIES) and sql.contains("v_last + 1) <= %d" % PveWaves.MAX_ENEMIES),
@@ -38,7 +42,8 @@ func test_matches_migration() -> bool:
 	assert_true(sql.contains("array[%d * w[2] * (w[1] + 1), %d * w[2] * (w[1] + 1), %d * w[2] * (w[1] + 1), %d]"
 			% [res[0], res[1], res[2], res[3]]), "nagroda za wroga w funkcji")
 	var goods := _list(PveWaves.ENDLESS_GOODS)
-	assert_true(sql.contains("ENDLESS_GOODS = " + goods) and sql.contains("'%s'::jsonb -> w[1]" % goods), "towary epok")
+	assert_true(ages_sql.contains("ENDLESS_GOODS = " + goods) and ages_sql.contains("'%s'::jsonb -> w[1]" % goods),
+			"towary epok")
 	assert_true(sql.contains("GOODS_PER_ENEMIES = %d" % PveWaves.GOODS_PER_ENEMIES)
 			and sql.contains("w[2] / %d" % PveWaves.GOODS_PER_ENEMIES), "towar na wrogów")
 	assert_true(sql.contains("ENDLESS_DAILY_REWARDS = %d" % PveWaves.ENDLESS_DAILY_REWARDS)
@@ -63,5 +68,5 @@ func test_matches_migration() -> bool:
 func test_reference_waves() -> bool:
 	assert_eq(PveWaves.reward(PveWaves.COUNT), [200, 120, 200, 0] as Array[int], "fala 6 (pgTAP: ta sama liczba)")
 	assert_eq(PveWaves.reward(PveWaves.COUNT + 21), [300, 180, 300, 0] as Array[int], "fala 27 (pgTAP)")
-	assert_eq(PveWaves.size(PveWaves.MAX_WAVE), 80, "pułap epoki IV (pgTAP)")
+	assert_eq(PveWaves.size(PveWaves.MAX_WAVE), 80, "pułap epoki V (pgTAP)")
 	return true

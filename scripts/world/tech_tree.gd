@@ -11,12 +11,13 @@ extends RefCounted
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
 ## (docs/castle-defender-vault), w pięciu gałęziach, z epoką, oznaczeniem technologii kluczowej
-## (★, warunek przejścia do następnej epoki, #34: O1, G1 i A7 dla I → II, G6 dla II → III, A12 dla III → IV), efektem i zależnościami.
+## (★, warunek przejścia do następnej epoki, #34: O1, G1 i A7 dla I → II, G6 dla II → III, A12 dla III → IV, O14 dla IV → V),
+## efektem i zależnościami.
 ## Zależności są według notatki, łącznie z jej sekcją „Zmienione zależności”
 ## (A21 ← A38, A3 ← G24, a A7 Strzemię wymaga A2 i A43).
 ## Działają już efekty, które mają w grze na co wpłynąć (PRODUCTION_BONUS, bitwa, jednostki, budynki).
 ## O1, G1 i A7 są warunkami przejścia I → II (Ages.TRANSITION_TECHS, #34), a G6 przejścia II → III (ADR 0022)
-## i A12 Proch strzelniczy przejścia III → IV (#607, ADR 0060).
+## A12 Proch strzelniczy przejścia III → IV (#607, ADR 0060), a O14 Szkoła włoska przejścia IV → V (#956, ADR 0125).
 ## Zwiad S1/S3 działa od #28 (Scouting). S5 Doktryna (#107, ADR 0047) daje wybór doktryny zamku (CastleDoctrine);
 ## to zwykła technologia epoki III, nie jedna z DOCTRINES. Perki władcy epoki III (#39, ADR 0054): poziom 3 linii
 ## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
@@ -40,7 +41,7 @@ enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
 const BRANCH_NAMES: Array[String] = ["Atak", "Obrona", "Gospodarka", "Użyteczne", "Specjalne"]
 ## Numery epok na ekranie (indeks = epoka, 0 = epoka I).
-const AGE_NUMERALS: Array[String] = ["I", "II", "III", "IV"]
+const AGE_NUMERALS: Array[String] = ["I", "II", "III", "IV", "V"]
 
 ## Wiersz: [kod, nazwa, gałąź, epoka (0 = I), kluczowa ★, wymagane kody, efekt].
 ## Kolejność wierszy to kolejność kafelków na ekranie drzewka.
@@ -111,6 +112,7 @@ const TECHS: Array = [
 	["O11", "Otwory strzelnicze", Branch.DEFENSE, 3, false, ["A12"], "Baszta artyleryjska (od poz. 16): działo, gdy stoi Prochownia"],
 	["O12", "Barbakan", Branch.DEFENSE, 3, false, ["O7"], "budynek Barbakan (wkrótce)"],
 	["O13", "Mury obniżone i pogrubione", Branch.DEFENSE, 3, false, ["O11"], "Mur obniżony (od poz. 16): -40% obrażeń od kul (efekt wkrótce)"],
+	["O14", "Szkoła włoska", Branch.DEFENSE, 3, true, ["O11", "O13"], "warunek przejścia IV → V, bastiony w epoce V"],
 	["G1", "Karczowanie lasu", Branch.ECONOMY, 0, true, [], "+20% drewna, warunek przejścia I → II"],
 	["G2", "Żarna", Branch.ECONOMY, 0, false, [], "+15% żywności"],
 	["G18", "Łowiectwo", Branch.ECONOMY, 0, false, [], "budynek Chata łowczego"],
@@ -155,9 +157,9 @@ const DOCTRINES: Array[String] = ["A1", "A2", "G1", "G2", "O25"]
 const LEVELED_DOCTRINES: Array[String] = ["A1", "A2", "G1", "G2", "O25"]
 ## Premia każdego poziomu doktryny ponad pierwszy, w punktach procentowych (poziom 1 to efekt z TECHS).
 const DOCTRINE_LEVEL_PERCENT := 5
-## Najwyższy poziom doktryny w epoce zamku (indeks = epoka): w epoce I 3, w epoce II 5; epoka III
-## i IV też 5 (#607), jak serwer (`private.doctrine_max_level`).
-const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5, 5, 5]
+## Najwyższy poziom doktryny w epoce zamku (indeks = epoka): w epoce I 3, w epoce II 5; epoki III, IV (#607)
+## i V (#956) też 5, jak serwer (`private.doctrine_max_level`).
+const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5, 5, 5, 5]
 
 ## Technologie droższe od zwykłych w swojej epoce (#39, ADR 0054): kod → mnożnik kosztu i czasu.
 ## S14 Kancelaria władcy kosztuje i trwa 3 razy dłużej niż zwykła technologia epoki III.

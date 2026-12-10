@@ -180,6 +180,11 @@ func test_notice_board_art_per_age() -> bool:
 		var b := BuildingArt.make_image(K.NOTICE_BOARD, level, BuildingTypes.State.INTACT)
 		assert_true(not a.is_invisible(), "Tablica epoki %d ma piksele" % (age + 1))
 		assert_eq(a.get_data(), b.get_data(), "ten sam rysunek epoki %d" % (age + 1))
+		# epoka V (#956, ADR 0125): budynki poza Dworem wyglądają jak na IV.5
+		if age >= 4:
+			assert_eq(a.get_data(), BuildingArt.make_image(K.NOTICE_BOARD, 20, BuildingTypes.State.INTACT).get_data(),
+					"epoka %d jak IV.5" % (age + 1))
+			continue
 		for other in images:
 			assert_true(other != a.get_data(), "epoka %d wygląda inaczej niż wcześniejsze" % (age + 1))
 		images.append(a.get_data())

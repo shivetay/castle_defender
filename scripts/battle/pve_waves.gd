@@ -36,17 +36,20 @@ const ENDLESS_GOODS: Array = [
 	[GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.BONE, GoodsConfig.Good.SINEW, GoodsConfig.Good.FEATHER, GoodsConfig.Good.FLAX],
 	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON],
 	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON],
+	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON],
 ]
 ## Nagrodzone fale po samouczku na dobę (serwer, zegar serwera).
 const ENDLESS_DAILY_REWARDS := 5
 ## Najkrótsza wygrana fala po samouczku, którą przyjmuje serwer (WAVE_ENDLESS_MIN_S).
 const ENDLESS_MIN_S := 30
-## Składy bazowe fal po samouczku, po epokach (I–IV): 8 lekkiej piechoty, 3 strzelców, 3 ciężkiej piechoty, 1 konny.
-## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz.
+## Składy bazowe fal po samouczku, po epokach (I–V): 8 lekkiej piechoty, 3 strzelców, 3 ciężkiej piechoty, 1 konny.
+## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz. Epoka V (#956, ADR 0125) przesuwa
+## pułap wzrostu fal na siebie, ale do czasu jednostek epoki V (#966) ma skład i towary epoki IV.
 const AGE_BASES: Array = [
 	[[U.AXE_WARRIOR, 8], [U.JAVELINEER, 3], [U.ARCHER, 3], [U.RIDER, 1]],
 	[[U.SPEARMAN, 8], [U.REFLEX_ARCHER, 3], [U.GAMBESON_WARRIOR, 3], [U.LANCER, 1]],
 	[[U.BUCKLER_SWORDSMAN, 8], [U.CROSSBOWMAN, 3], [U.HALBERDIER, 3], [U.KNIGHT, 1]],
+	[[U.MERCENARY, 8], [U.ARQUEBUSIER, 3], [U.PIKEMAN, 3], [U.KNIGHT, 1]],
 	[[U.MERCENARY, 8], [U.ARQUEBUSIER, 3], [U.PIKEMAN, 3], [U.KNIGHT, 1]],
 ]
 ## Obrona, którą gracz może mieć w danym momencie samouczka (wzorzec do testu balansu): na start

@@ -51,7 +51,7 @@ static func entries(section: int) -> Array[Entry]:
 	return []
 
 
-const ROMAN: Array[String] = ["I", "II", "III", "IV"]
+const ROMAN: Array[String] = ["I", "II", "III", "IV", "V"]
 
 
 ## Napis epoki do wiersza listy, np. „E. III”.
@@ -65,7 +65,7 @@ static func _join(names: PackedStringArray) -> String:
 
 # --- Jednostki ---------------------------------------------------------------------------------
 
-## Jednostki od epoki I do IV, w każdej epoce w kolejności UnitTypes.
+## Jednostki od epoki I do ostatniej, w każdej epoce w kolejności UnitTypes.
 static func unit_order() -> Array[int]:
 	var out: Array[int] = []
 	for age in Ages.COUNT:
