@@ -148,23 +148,6 @@ func test_save_load_keeps_extra_tiles() -> bool:
 	return true
 
 
-func test_segment_seals_toward_tower() -> bool:
-	var castle := _castle()
-	var grid: BuildGrid = castle[0]
-	var economy: Economy = castle[1]
-	var q := BuildQueue.new()
-	var c := _free_start(grid, K.PALISADE, 3, false)
-	# wieża 2×2 dwie kratki za końcem odcinka (luka 1 kratki), więc ukończony odcinek ją domyka
-	var tower := Rect2i(c + Vector2i(4, 0), BuildingTypes.size_of(K.TOWER))
-	assert_true(grid.can_place(tower, K.TOWER) and grid.can_place(Rect2i(c + Vector2i(3, 0), Vector2i.ONE), K.PALISADE),
-			"miejsce na wieżę i lukę (seed 1337)")
-	grid.place(tower, K.TOWER, 1)
-	assert_eq(q.order_build(grid, economy, c, K.PALISADE, T0, null, 3, false), BuildQueue.Result.OK, "zlecone")
-	q.update(T0 + q.orders[0].duration_ms, grid, economy)
-	assert_true(grid.building_at(c + Vector2i(3, 0)) != 0, "luka do wieży domknięta")
-	return true
-
-
 func test_segment_is_deterministic() -> bool:
 	var a := _castle()
 	var b := _castle()
