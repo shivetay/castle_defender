@@ -18,6 +18,8 @@ const POLL_EVERY_MS := 2000
 const POLL_TIMEOUT_MS := 30000
 ## Łączny limit doby z migracji (AD_DAILY_TOTAL = 15), gdy katalog go nie poda.
 const TOTAL_LIMIT := 15
+## Najwięcej ofert pieczęci z katalogu (zapas na wypadek błędu panelu admina, a nie reguła).
+const SEAL_MAX := 10
 
 const WATCH_LABEL := "Obejrzyj"
 const NO_CONNECTION := ShopNet.NO_CONNECTION
@@ -50,7 +52,10 @@ enum Status { PENDING, GRANTED, REJECTED, UNKNOWN }
 
 class Catalog:
 	extends RefCounted
+	## Oferty Targu w grupach; oferty pieczęci (`seal`, ADR 0128) są osobno i Targ ich nie pokazuje.
 	var groups: Array[ShopNet.Group] = []
+	## Oferty pieczęci pod portretem w kolejności serwera: własny limit doby, poza łącznym limitem.
+	var seal_offers: Array[ShopNet.Offer] = []
 	var total_today := 0
 	var total_limit := TOTAL_LIMIT
 	## Koniec doby Europe/Warsaw na zegarze telefonu (ms); 0: nieznany.
@@ -60,8 +65,13 @@ class Catalog:
 	func total_used_up() -> bool:
 		return total_today >= total_limit
 
-	## Serwer przyznał nagrodę za ofertę `offer_id`: liczniki doby rosną (bez czekania na nowy katalog).
+	## Serwer przyznał nagrodę za ofertę `offer_id`: liczniki doby rosną (bez czekania na nowy katalog). Reklama
+	## z pieczęci nie liczy się do łącznego limitu.
 	func note_granted(offer_id: int) -> void:
+		for o in seal_offers:
+			if o.id == offer_id:
+				o.used_today = mini(o.used_today + 1, o.daily_limit)
+				return
 		total_today += 1
 		for g in groups:
 			for o in g.offers:
@@ -87,7 +97,8 @@ static func start_request(offer_id: int, resource: int) -> Dictionary:
 
 
 ## Katalog z odpowiedzi `ad_catalog` w kolejności serwera. Oferta bez limitu doby albo zła jest pomijana, grupy
-## i liczby ofert w grupie jak w ShopNet. `now_ms` to bieżący czas telefonu.
+## i liczby ofert w grupie jak w ShopNet. Oferty z `seal = true` idą do `seal_offers` (do SEAL_MAX),
+## nie do grup Targu. `now_ms` to bieżący czas telefonu.
 static func parse_catalog(rows: Variant, now_ms: int) -> Catalog:
 	var out := Catalog.new()
 	if not rows is Array:
@@ -107,6 +118,10 @@ static func parse_catalog(rows: Variant, now_ms: int) -> Catalog:
 		var gid := _int(r.get("group_id"), -1)
 		var offer := offer_from(r)
 		if gid <= 0 or offer == null:
+			continue
+		if r.get("seal") is bool and r.get("seal") as bool:
+			if out.seal_offers.size() < SEAL_MAX:
+				out.seal_offers.append(offer)
 			continue
 		if not by_id.has(gid):
 			if out.groups.size() >= ShopNet.MAX_GROUPS:

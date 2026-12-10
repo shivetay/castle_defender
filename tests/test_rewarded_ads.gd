@@ -479,27 +479,48 @@ func test_shop_cards_for_ads() -> bool:
 	return true
 
 
-## Pieczęć reklamy na zamku (#33): pierwsza oferta katalogu do odebrania bez wyboru, w kolejności z admina.
+## Pieczęć reklamy na zamku (#33, ADR 0128): pierwsza oferta pieczęci (`seal`) do odebrania bez wyboru, w kolejności
+## z admina. Oferty Targu nie idą do pieczęci, a łączny limit doby jej nie blokuje.
 func test_quick_ad_offer() -> bool:
 	var amounts: Array[int] = [500, 0, 0, 0]
 	var caps: Array[int] = [500, 500, 500, 0]
+	var seal := {"seal": true}
 	var cat := AdNet.parse_catalog([
-		_row(1, ShopNet.Kind.BOOST, {"boost_minutes": 60}),
-		_row(2, ShopNet.Kind.RESOURCE, {"resource": 0, "amount": 100, "slot": 2}),
-		_row(3, ShopNet.Kind.BUILD, {"build_minutes": 30, "slot": 3}),
-		_row(4, ShopNet.Kind.RESOURCE, {"group_id": 8, "resource": 1, "amount": 100, "used_today": 6}),
-		_row(5, ShopNet.Kind.BOOST, {"group_id": 8, "boost_minutes": 60, "resource": 2, "slot": 2}),
+		_row(9, ShopNet.Kind.RESOURCE, {"resource": 3, "amount": 50, "group_id": 6}),
+		_row(1, ShopNet.Kind.BOOST, seal.merged({"boost_minutes": 60})),
+		_row(2, ShopNet.Kind.RESOURCE, seal.merged({"resource": 0, "amount": 100, "slot": 2})),
+		_row(3, ShopNet.Kind.BUILD, seal.merged({"build_minutes": 30, "slot": 3})),
+		_row(4, ShopNet.Kind.RESOURCE, seal.merged({"group_id": 8, "resource": 1, "amount": 100, "used_today": 6})),
+		_row(5, ShopNet.Kind.BOOST, seal.merged({"group_id": 8, "boost_minutes": 60, "resource": 2, "slot": 2})),
 	], 0)
+	assert_eq(cat.groups.size(), 1, "Targ: tylko grupa bez ofert pieczęci")
+	assert_eq(cat.groups[0].offers[0].id, 9, "złoto zostaje w Targu")
+	assert_eq(cat.seal_offers.size(), 5, "oferty pieczęci osobno")
 	assert_eq(ShopPanel.quick_ad_offer(cat, amounts, caps, true).id, 3,
-			"bez ×2 do wyboru i drewna bez miejsca: skrócenie budowy")
+			"bez ×2 do wyboru i drewna bez miejsca: skrócenie budowy, nie złoto z Targu")
 	assert_eq(ShopPanel.quick_ad_offer(cat, amounts, caps, false).id, 5, "bez budowy: ×2 ze stałym surowcem")
-	cat.groups[1].offers[1].used_today = 6
-	assert_true(ShopPanel.quick_ad_offer(cat, amounts, caps, false) == null, "nic do obejrzenia")
+	cat.seal_offers[4].used_today = 6
+	assert_true(ShopPanel.quick_ad_offer(cat, amounts, caps, false) == null, "nic do obejrzenia, złoto z Targu nie")
 	amounts[0] = 0
 	assert_eq(ShopPanel.quick_ad_offer(cat, amounts, caps, false).id, 2, "drewno z miejscem w magazynie")
 	cat.total_today = cat.total_limit
-	assert_true(ShopPanel.quick_ad_offer(cat, amounts, caps, true) == null, "łączny limit doby")
+	assert_eq(ShopPanel.quick_ad_offer(cat, amounts, caps, true).id, 2, "łączny limit Targu nie blokuje pieczęci")
 	assert_true(ShopPanel.quick_ad_offer(null, amounts, caps, true) == null, "bez katalogu")
+	return true
+
+
+## Reklama z pieczęci liczy się tylko do jej oferty: licznik oferty Targu i łączny limit stoją (ADR 0128).
+func test_seal_grant_keeps_market_limits() -> bool:
+	var cat := AdNet.parse_catalog([
+		_row(1, ShopNet.Kind.RESOURCE, {"resource": 3, "amount": 50, "used_today": 1}),
+		_row(2, ShopNet.Kind.RESOURCE, {"resource": 3, "amount": 50, "slot": 2, "seal": true}),
+	], 0)
+	cat.note_granted(2)
+	cat.note_granted(2)
+	assert_eq(cat.seal_offers[0].used_today, 2, "licznik pieczęci rośnie")
+	assert_eq([cat.groups[0].offers[0].used_today, cat.total_today], [1, 2], "Targ i łączny limit bez zmian")
+	cat.note_granted(1)
+	assert_eq([cat.groups[0].offers[0].used_today, cat.total_today], [2, 3], "reklama z Targu jak dawniej")
 	return true
 
 

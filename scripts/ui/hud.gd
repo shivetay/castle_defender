@@ -246,7 +246,7 @@ var mail_news := false
 var tax_gold := 0
 ## Dar władcy (#49, ADR 0119): 0 ukryty (offline, brak statusu), 1 widoczny, 2 dar czeka (czerwona kropka).
 var gift := 0
-## Pieczęć reklamy (#33): AdSeal.HIDDEN bez reklam (flaga `ads`, wtyczka, katalog), READY z wolną ofertą (błyszczy),
+## Pieczęć reklamy (#33): AdSeal.HIDDEN bez reklam (flaga `ads`, wtyczka, katalog, oferta pieczęci), READY z wolną ofertą (błyszczy),
 ## SPENT przygaszona, gdy na dziś nie ma oferty do obejrzenia.
 enum AdSeal { HIDDEN, READY, SPENT }
 var ad_seal: int = AdSeal.HIDDEN
