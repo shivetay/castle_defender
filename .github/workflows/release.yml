@@ -184,6 +184,29 @@ jobs:
           path: build/logs/
           retention-days: 7
 
+  # Ogłoszenie wydania na #patch-notes serwera Dunholm: tytuł i opis z CHANGELOG.md bez adresów
+  # i numerów PR-ów (tools/discord_release.py). Webhook z sekretu DISCORD_RELEASE_WEBHOOK; bez niego
+  # job kończy się ostrzeżeniem. Release tworzony przez GITHUB_TOKEN nie uruchamia innych workflowów,
+  # dlatego to osobny job tutaj, a nie workflow na zdarzeniu `release`.
+  discord:
+    name: Ogłoszenie na Discordzie
+    needs: apk # Release tworzy job apk
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Wysłanie ogłoszenia
+        env:
+          DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+        run: |
+          VERSION=$(python3 tools/version.py current)
+          mkdir -p build
+          python3 tools/version.py notes > build/notes.md
+          python3 tools/discord_release.py --title "Castle Defender ${VERSION}" --notes build/notes.md \
+            $([[ "$VERSION" == 0.* ]] && echo --prerelease)
+
   # Podpisany pakiet AAB do Google Play (test wewnętrzny / zamknięty). Tylko z tagu albo ręcznie,
   # bo potrzebuje klucza wysyłania (upload key) z sekretów repozytorium. AAB nie trafia do Release:
   # wgrywasz go ręcznie w Play Console, Google podpisuje aplikację własnym kluczem (Play App Signing).
