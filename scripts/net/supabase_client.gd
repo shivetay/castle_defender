@@ -1987,19 +1987,24 @@ func handle_reset(result: int, code: int, body: String) -> void:
 	_reset_pending = false
 	var error := edge_error(result, code, body)
 	if error.is_empty():
-		var season := sync_state.season_for(user_id())
-		sync_state = CastleSync.SyncState.new()
-		sync_state.player_id = user_id()
-		sync_state.season = season
-		sync_state.save(sync_path)
-		_castle_dirty = false
-		_defense_dirty = false
-		_force_pull = false
-		_base_revision = -1
+		_forget_castle()
 	else:
 		_castle_hold = _hold_before_reset
 		_castle_pump()
 	castle_reset_done.emit(error)
+
+
+## Zamek tego konta zniknął z serwera po resecie: stan synchronizacji zaczyna od zera (bez sezonu, który zostaje).
+func _forget_castle() -> void:
+	var season := sync_state.season_for(user_id())
+	sync_state = CastleSync.SyncState.new()
+	sync_state.player_id = user_id()
+	sync_state.season = season
+	sync_state.save(sync_path)
+	_castle_dirty = false
+	_defense_dirty = false
+	_force_pull = false
+	_base_revision = -1
 
 
 func _on_reset_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
@@ -2318,8 +2323,9 @@ func _castle_on_get(row: Dictionary) -> bool:
 		action = CastleSync.Action.PULL
 	match action:
 		CastleSync.Action.INSERT:
-			if _season_user != uid:
-				# brak zamku na serwerze może być zerowaniem przez sezon (#813): najpierw sezon zamku
+			if _season_user != uid or sync_state.revision_for(uid) >= 0:
+				# brak zamku na serwerze może być zerowaniem przez sezon (#813) albo resetem bez odpowiedzi (#987):
+				# najpierw wiersz gracza
 				_castle_send(CastleCall.SEASON, HTTPClient.METHOD_GET, CastleSync.season_path(uid), {}, false)
 				return false
 			_castle_insert()
@@ -2367,6 +2373,12 @@ func _castle_on_season(row: Dictionary) -> void:
 		_castle_dirty = false
 		_defense_dirty = false
 		season_reset.emit(int(reset[0]), int(reset[1]))
+		return
+	if CastleSync.reset_unseen(row, sync_state.revision_for(uid), sync_state.force_push):
+		# reset przeszedł, a odpowiedź się zgubiła (#987): gra kończy go jak po zgodzie serwera
+		_castle_hold = true
+		_forget_castle()
+		castle_reset_done.emit("")
 		return
 	_season_user = uid
 	var season := CastleSync.castle_season(row)

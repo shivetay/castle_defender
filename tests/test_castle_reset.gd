@@ -166,6 +166,44 @@ func test_reset_network_error() -> bool:
 	return true
 
 
+## Regresja #987: reset przeszedł na serwerze, ale odpowiedź nie doszła. Telefon zostaje ze starym zapisem; gdy
+## serwer nie ma już zamku, a `players.castle_reset_at` jest ustawione, gra kończy reset zamiast zakładać stary zamek.
+func test_lost_reset_answer_starts_over() -> bool:
+	var c := _client(7)
+	var errors: Array[String] = []
+	c.castle_reset_done.connect(func(e: String) -> void: errors.append(e))
+	c.reset_castle()
+	c.handle_reset(HTTPRequest.RESULT_TIMEOUT, 0, "")
+	assert_eq(errors, [SupabaseClient.NETWORK_ERROR] as Array[String], "telefon nie wie o resecie")
+	_sync(c)
+	assert_eq(_last_call(c), SupabaseClient.CastleCall.GET, "odczyt zamku")
+	_reply(c, 200, [])
+	assert_eq(_last_call(c), SupabaseClient.CastleCall.SEASON, "serwer bez zamku: wiersz gracza")
+	_reply(c, 200, [{"castle_season": null, "season_seed": null, "castle_reset_at": "2026-12-10T14:01:11Z"}])
+	assert_eq(errors, [SupabaseClient.NETWORK_ERROR, ""] as Array[String], "reset zgłoszony jako udany")
+	assert_eq(_last_call(c), SupabaseClient.CastleCall.SEASON, "stary zamek nie idzie przez INSERT")
+	assert_eq(CastleSync.SyncState.load_from(SYNC_PATH).revision_for(UID), -1, "rewizja starego zamku zapomniana")
+	_sync(c, 2)
+	assert_eq(_last_call(c), SupabaseClient.CastleCall.SEASON, "do przeładowania sceny nic nie idzie")
+	_done(c)
+	return true
+
+
+## Zamek zniknął z serwera bez resetu (`castle_reset_at` puste): zostaje dotychczasowy INSERT.
+func test_missing_castle_without_reset_inserts() -> bool:
+	var c := _client(7)
+	var errors: Array[String] = []
+	c.castle_reset_done.connect(func(e: String) -> void: errors.append(e))
+	_sync(c)
+	_reply(c, 200, [])
+	assert_eq(_last_call(c), SupabaseClient.CastleCall.SEASON, "wiersz gracza")
+	_reply(c, 200, [{"castle_season": null, "season_seed": null, "castle_reset_at": null}])
+	assert_eq(_last_call(c), SupabaseClient.CastleCall.INSERT, "zamek z telefonu przez INSERT")
+	assert_eq(errors.size(), 0, "bez zgłoszenia resetu")
+	_done(c)
+	return true
+
+
 ## Okno potwierdzenia: ostrzeżenie o stracie, czekanie na serwer bez drugiego wysłania i bez zamykania,
 ## komunikat po odmowie.
 func test_confirm_waits_for_server() -> bool:

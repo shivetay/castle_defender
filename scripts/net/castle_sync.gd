@@ -23,8 +23,9 @@ const PLAYERS_PATH := "/rest/v1/players"
 ## Reset zamku przy „Zacznij od nowa” (#560, ADR 0050): Edge Function usuwa zamek, a gra zakłada go od nowa.
 const RESET_PATH := "/functions/v1/castle_reset"
 const SELECT_OWN := "map_seed,save_version,revision,data"
-## Sezon zamku i początek łańcucha seedów po zerowaniu przez sezon (#813, ADR 0107), z własnego wiersza `players`.
-const SELECT_SEASON := "castle_season,season_seed"
+## Sezon zamku i początek łańcucha seedów po zerowaniu przez sezon (#813, ADR 0107), z własnego wiersza `players`,
+## oraz chwila ostatniego resetu zamku (#987).
+const SELECT_SEASON := "castle_season,season_seed,castle_reset_at"
 ## Odpowiedź na zapis zamku: nowa rewizja i łup PvP, który serwer scalił z zapasami (#274).
 ## Najwięcej wpisów rozliczenia strat w jednej odpowiedzi (#427): kilka ataków po 8 oddziałów.
 const MAX_ARMY_APPLIED := 64
@@ -154,6 +155,13 @@ static func season_reset(row: Dictionary, local_season: int) -> PackedInt64Array
 	if season <= 0 or not is_valid_map_seed(first) or season == local_season:
 		return PackedInt64Array()
 	return PackedInt64Array([season, first])
+
+
+## Reset zamku, o którym telefon nie wie (#987): telefon miał już zamek na serwerze (`local_revision` ≥ 0, bez
+## „Zacznij od nowa” offline), serwer go nie ma, a wiersz `players` ma ustawione `castle_reset_at`. Wtedy reset
+## przeszedł, tylko odpowiedź nie doszła, i stary zamek z telefonu nie może wrócić na serwer jako nowy.
+static func reset_unseen(row: Dictionary, local_revision: int, force_push: bool) -> bool:
+	return local_revision >= 0 and not force_push and row.get("castle_reset_at") is String
 
 
 ## Odczyt własnego zamku: seed, wersja formatu, rewizja i dane (do przywrócenia).

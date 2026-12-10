@@ -626,7 +626,8 @@ func test_season_reset_from_players_row() -> bool:
 			"przed sezonami")
 	assert_eq(CastleSync.season_reset({}, -1), PackedInt64Array(), "brak wiersza")
 	assert_true(CastleSync.season_path(UID).contains("id=eq." + UID), "własny wiersz players")
-	assert_true(CastleSync.season_path(UID).ends_with("select=castle_season,season_seed"), "tylko kolumny sezonu")
+	assert_true(CastleSync.season_path(UID).ends_with("select=castle_season,season_seed,castle_reset_at"),
+			"tylko kolumny sezonu i resetu")
 	return true
 
 
