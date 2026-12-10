@@ -19,6 +19,11 @@ const COUNT := 5
 const LEVELS_PER_AGE := 5
 ## Najwyższy poziom narastająco (poziom 5 ostatniej epoki).
 const MAX_TOTAL_LEVEL := LEVELS_PER_AGE * COUNT
+## Epoki otwarte dla gracza: I–IV. Epoka V jest jeszcze w budowie (#956), więc przebudowy Dworu na V nie da się
+## zlecić, choć gracz ma już O14 (decyzja właścicielki). Gdy epoka V będzie gotowa, OPEN_COUNT = COUNT.
+const OPEN_COUNT := 4
+## Najwyższy poziom Dworu, który gracz może zbudować: koniec ostatniej otwartej epoki (20).
+const MAX_OPEN_LEVEL := LEVELS_PER_AGE * OPEN_COUNT
 ## Rok na pasku dla każdej epoki: pierwszy rok epoki (ADR 0123). Epoka II to zamek drewniano-ziemny (od 1050),
 ## epoka III zamek murowany (od 1230, ADR 0022), epoka IV zamek późnogotycki (od 1430, ADR 0060), epoka V twierdza
 ## bastionowa (od 1580, ADR 0126).
@@ -85,10 +90,18 @@ static func transition_missing(manor_level: int, research: Research) -> PackedSt
 	if age >= COUNT - 1:
 		out.append(Lang.t("Ostatnia epoka"))
 		return out
+	if age >= OPEN_COUNT - 1:
+		out.append(locked_text())
+		return out
 	for code in transition_techs(age):
 		if research == null or not research.is_done(code):
 			out.append("%s %s" % [code, TechTree.tech_name(code)])
 	return out
+
+
+## Napis na karcie Dworu w ostatniej otwartej epoce, np. „Epoka V wkrótce”.
+static func locked_text() -> String:
+	return Lang.t("%s wkrótce") % age_name(OPEN_COUNT)
 
 
 ## Czy przebudowę Dworu na następną epokę można zlecić.

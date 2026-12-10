@@ -356,11 +356,11 @@ static func new_time_ms(kind: int, level: int) -> int:
 
 ## Najwyższy poziom budynku `kind` przy Dworze na poziomie `manor_level` (oba narastająco). Budynek
 ## nie może przerosnąć zamku, więc do kolejnej epoki wchodzi dopiero po przebudowie Dworu i ze swojego
-## poziomu 5 tej epoki. Sam Dwór nie ma tego ograniczenia. Rodzaj z LAST_LEVEL (Częstokół) nie rośnie ponad swój
-## ostatni poziom.
+## poziomu 5 tej epoki. Sam Dwór rośnie do końca ostatniej otwartej epoki (Ages.MAX_OPEN_LEVEL, epoka V jeszcze
+## zamknięta). Rodzaj z LAST_LEVEL (Częstokół) nie rośnie ponad swój ostatni poziom.
 static func max_level(kind: int, manor_level: int) -> int:
 	if kind == BuildingTypes.Kind.MANOR:
-		return Ages.MAX_TOTAL_LEVEL
+		return Ages.MAX_OPEN_LEVEL
 	if not BuildingTypes.has_levels(kind):
 		return 1
 	return clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL)))
