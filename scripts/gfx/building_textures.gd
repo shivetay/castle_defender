@@ -30,12 +30,15 @@ var _eaves: Dictionary[Vector3i, ImageTexture] = {}
 ## i III oraz kamienne budowle epoki III (#103, AgeIiiBuildingArt: mury, brama, baszta, donżon, wał i fosa).
 ## Młyn i Kaplica (#436) mają własny rysunek na każdym poziomie epoki II, a w epoce III jeden. Budowle epoki IV
 ## (#620, AgeIvBuildingArt) mają własny rysunek na każdym poziomie 16–20, a pozostałe budynki jeden rysunek epoki IV
-## (poziom 16: układ III.5 w chłodnym kamieniu pod łupkiem, #667).
+## (poziom 16: układ III.5 w chłodnym kamieniu pod łupkiem, #667). Poziomy epoki V (21–25) mają rysunek IV.5
+## (BuildingArt.LAST_ART_LEVEL, #956), a Dwór V własny.
 static func art_level(level: int, kind: int = -1) -> int:
 	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
 	# Trofeum sezonu (#822): poziom rysunku niesie ligę i miejsce zwycięzcy (BuildingArt.trophy_level), bez epok
 	if kind == BuildingTypes.Kind.TROPHY:
 		return clampi(level, 0, BuildingArt.TROPHY_MAX_LEVEL)
+	if kind != BuildingTypes.Kind.MANOR:
+		lv = mini(lv, BuildingArt.LAST_ART_LEVEL)
 	if AgeIvBuildingArt.draws(kind, lv) or AgeIvBuildingArt.draws_wall(kind, lv):
 		return lv
 	# epoka IV (#667, ADR 0071): jeden rysunek na całą epokę, układ III.5 w materiałach epoki IV (Dwór ma własny)
@@ -163,7 +166,7 @@ static func find_flags(img: Image) -> Array[Vector4i]:
 
 
 ## Epoka koloru proporca (indeks w Palette.BUILDING_FLAGS: 0 czerwień epoki I, 1 błękit epoki II,
-## 2 przygaszona czerwień epoki III, 3 cegła epoki IV) albo -1 dla innego koloru i spoza obrazu.
+## 2 przygaszona czerwień epoki III, 3 cegła epoki IV, 4 fiolet epoki V) albo -1 dla innego koloru i spoza obrazu.
 static func _accent_of(img: Image, x: int, y: int, size: Vector2i) -> int:
 	if x < 0 or y < 0 or x >= size.x or y >= size.y:
 		return -1

@@ -181,6 +181,9 @@ static func _eave_px(dir: Vector2i, t: int, j: int) -> Vector2i:
 ## Najwyższy poziom, który ma własny układ rysunku (poza Dworem): III.5. Poziomy epoki IV mają układ III.5, ale
 ## w materiałach epoki IV (#667, ADR 0071): chłodny kamień, łupek i ceglane proporce; jeden rysunek na całą epokę.
 const LAST_DRAWN_LEVEL := 15
+## Najwyższy poziom z rysunkiem budynku poza Dworem: IV.5. Budynki na poziomach epoki V (21–25) wyglądają jak na IV.5
+## (#956, ADR 0125), dopóki budowle epoki V nie dostaną własnych rysunków; Dwór V ma własny rysunek.
+const LAST_ART_LEVEL := 20
 
 
 static func make_image(kind: int, level: int, state: int, mask: int = 0, vertical: bool = false,
@@ -196,6 +199,8 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		draw_trophy(img, trophy_league(level), trophy_place(level))
 		_apply_state(img, kind, state, mask)
 		return img
+	if kind != BuildingTypes.Kind.MANOR:
+		level = mini(level, LAST_ART_LEVEL)
 	if AgeIvBuildingArt.draws_wall(kind, level):
 		# Mur obniżony i pogrubiony (#613): własny rysunek na każdym poziomie 16–20
 		AgeIvBuildingArt.draw_lowered_wall(img, Ages.local_level(level), mask, state)
@@ -240,7 +245,9 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		BuildingTypes.Kind.LUMBER_HUT:
 			_draw_hut(img, lv, ln, mirror)
 		BuildingTypes.Kind.MANOR:
-			if age >= 1:
+			if age >= 4:
+				_draw_manor_age_v(img, Ages.local_level(level))
+			elif age >= 1:
 				_draw_manor_age(img, Ages.local_level(level), age)
 			else:
 				_draw_manor(img, lv)
@@ -398,8 +405,8 @@ static func draw_trophy(img: Image, league: int, place: int = 0) -> void:
 
 # --- Materiały epok (#667, ADR 0071) ---------------------------------------------------------
 
-## Kamień budowli epoki `age`: II ciemny kamień podmurówki, III lekko szary wapień, IV chłodny ciemny kamień;
-## w epoce I kamień budynków (MASONRY). Rampy 4 tonów (ciemny → jasny).
+## Kamień budowli epoki `age`: II ciemny kamień podmurówki, III lekko szary wapień, IV chłodny ciemny kamień,
+## V piaskowiec narożników (#956); w epoce I kamień budynków (MASONRY). Rampy 4 tonów (ciemny → jasny).
 static func age_stone(age: int) -> Array[Color]:
 	match age:
 		1:
@@ -408,29 +415,31 @@ static func age_stone(age: int) -> Array[Color]:
 			return Palette.LIMESTONE_DARK
 		3:
 			return Palette.STONE_COLD
+		4:
+			return Palette.SANDSTONE_DARK
 	return Palette.MASONRY
 
 
-## Dach budowli typowych dla epoki `age`: II gont, III ciemna dachówka, IV łupek; w epoce I strzecha.
+## Dach budowli typowych dla epoki `age`: II gont, III ciemna dachówka, IV i V łupek; w epoce I strzecha.
 static func age_roof(age: int) -> Array[Color]:
 	match age:
 		1:
 			return Palette.ROOF_GONT
 		2:
 			return Palette.ROOF_TILE_DARK
-		3:
+		3, 4:
 			return Palette.ROOF_SLATE
 	return Palette.ROOF_THATCH
 
 
-## Faktura dachu epoki (HouseKit.Tex): gont, dachówka albo łupek; w epoce I strzecha.
+## Faktura dachu epoki (HouseKit.Tex): gont, dachówka albo łupek (IV i V); w epoce I strzecha.
 static func age_roof_tex(age: int) -> int:
 	match age:
 		1:
 			return HouseKit.Tex.SHINGLE
 		2:
 			return HouseKit.Tex.TILE
-		3:
+		3, 4:
 			return HouseKit.Tex.SLATE
 	return HouseKit.Tex.THATCH
 
@@ -1018,6 +1027,73 @@ static func _draw_manor_age(img: Image, level: int, age: int) -> void:
 		_turret(img, Rect2i(body.end.x - tw, 0, tw, 5), age)
 	if level >= 5:
 		_turret(img, Rect2i(0, 0, tw, 5), age)
+
+
+## Dwór epoki V (#956, ADR 0125): niski i szeroki dom pod łupkowym dachem, od frontu ceglana kurtyna z narożnikami
+## z jasnego piaskowca. Poziomy w epoce: 1 dwór z kominem i proporcem, 2 dłuższy korpus i drugie okno, 3 darniowa
+## okładzina u stóp kurtyny i tarcze pana przy wejściu, 4 bastion w północno-wschodnim rogu (piaskowcowe czoła
+## i darń na wale) i drugi proporzec, 5 drugi bastion od zachodu i gzyms z piaskowca nad kurtyną.
+static func _draw_manor_age_v(img: Image, level: int) -> void:
+	var stone := Palette.SANDSTONE_DARK
+	var brick := Palette.BRICK_CURTAIN
+	var flag := age_flag(4)
+	var body := Rect2i(2, 3, 12, 6) if level < 2 else Rect2i(1, 3, 14, 6)
+	HouseKit.roof(img, body, HouseKit.Roof.HIP, Palette.ROOF_SLATE, HouseKit.Tex.SLATE, false, 21)
+	var fx := body.position.x
+	var fw := body.size.x
+	var front_y := body.end.y
+	var rows := 3
+	# ceglana kurtyna: górny rząd w cieniu okapu, niżej cegła na zakładkę, cokół ciemniejszy
+	HouseKit.stone_front(img, fx, front_y, fw, rows, brick, 956)
+	# narożniki z piaskowca, 2 px szerokie, jaśniejsze u góry
+	for x: int in [fx, fx + 1, fx + fw - 2, fx + fw - 1]:
+		for j in rows:
+			PixelCanvas.px(img, x, front_y + j, stone[3] if j == 0 else stone[2] if (x + j) % 2 == 0 else stone[1])
+	@warning_ignore("integer_division")
+	var cx := body.position.x + body.size.x / 2 - 1
+	PixelCanvas.rect(img, Rect2i(cx, front_y + 1, 2, 2), Palette.TIMBER[0])  # drzwi
+	var windows: Array[int] = [fx + 3]
+	if level >= 2:
+		windows = [fx + 3, fx + fw - 4]
+	for x in windows:
+		PixelCanvas.px(img, x, front_y + 1, Palette.WINDOW_GLOW[2])
+	HouseKit.chimney(img, chimney_at(body))
+	if level >= 3:
+		# darniowa okładzina u stóp kurtyny i tarcze pana przy wejściu
+		for x in range(fx, fx + fw):
+			PixelCanvas.px(img, x, front_y + rows, Palette.TURF_DARK[1] if x % 3 == 0 else Palette.TURF_DARK[2])
+		for x: int in [cx - 2, cx + 3]:
+			PixelCanvas.px(img, x, front_y + 1, flag)
+	if level >= 5:
+		# gzyms z piaskowca nad kurtyną: co drugi piksel jasny
+		for x in range(fx + 2, fx + fw - 2, 2):
+			PixelCanvas.px(img, x, front_y, stone[3])
+	@warning_ignore("integer_division")
+	var ridge_y := body.position.y + body.size.y / 2
+	PixelCanvas.pennant(img, Vector2i(body.position.x + 1, ridge_y - 1), flag)
+	if level >= 4:
+		PixelCanvas.pennant(img, Vector2i(body.end.x - 11, ridge_y - 1), flag)
+		_bastion(img, Rect2i(body.end.x - 6, 0, 6, 5), false)
+	if level >= 5:
+		_bastion(img, Rect2i(0, 0, 6, 5), true)
+
+
+## Bastion Dworu epoki V z góry: ostrze ku narożnikowi (ścięte rogi od strony korpusu zostają), czoła z piaskowca
+## i darń na wale w środku. `west`: ostrze w lewym górnym rogu.
+static func _bastion(img: Image, r: Rect2i, west: bool) -> void:
+	for j in r.size.y:
+		for i in r.size.x:
+			var di := i if west else r.size.x - 1 - i
+			# ostrze: od narożnika ku korpusowi bastion poszerza się o 1 px na rząd
+			if di + j < 2:
+				continue
+			var x := r.position.x + i
+			var y := r.position.y + j
+			var rim := di + j == 2 or j == r.size.y - 1 or di == r.size.x - 1
+			var col := Palette.SANDSTONE_DARK[2] if rim else Palette.TURF_DARK[2] if (x + y) % 3 == 0 else Palette.TURF_DARK[1]
+			if rim and j == r.size.y - 1:
+				col = Palette.SANDSTONE_DARK[0]
+			PixelCanvas.px(img, x, y, col)
 
 
 ## Wieżyczka Dworu z góry: kamienny trzon (koło ze ściętymi rogami) i dach namiotowy epoki ze szczytem w kolorze
