@@ -58,12 +58,15 @@ func test_rows_order() -> bool:
 	for i in range(1, order.size()):
 		assert_true(codes.find(order[i - 1]) < codes.find(order[i]), "%s przed %s" % [order[i - 1], order[i]])
 	var first := codes.find("A24")
-	var last := codes.find("A25")  # za A55 stoją A13 i A14 (#626, ADR 0078), a za nimi A25 (#627, ADR 0080)
+	# za A55 stoją A13 i A14 (#626, ADR 0078), za nimi A25 (#627, ADR 0080), a dalej epoka V: A56 i A57 (#957)
+	var last := codes.find("A57")
 	for i in codes.size():
 		if i < first:
 			assert_true(TechTree.age(codes[i]) <= 3, "%s przed technologiami epoki IV" % codes[i])
+		elif i > codes.find("A25") and i <= last:
+			assert_eq(TechTree.age(codes[i]), 4, "po A25 technologie epoki V, a jest %s" % codes[i])
 		elif i > last:
-			assert_true(TechTree.effect(codes[i]).begins_with("umiejętność władcy"), "po A25 tylko perki władcy, a jest %s" % codes[i])
+			assert_true(TechTree.effect(codes[i]).begins_with("umiejętność władcy"), "po A57 tylko perki władcy, a jest %s" % codes[i])
 	return true
 
 
