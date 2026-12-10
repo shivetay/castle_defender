@@ -682,8 +682,11 @@ func _base_step(f: Fighter) -> int:
 	return step_len
 
 
-## Zasięg ataku jednostki w kratkach: z UnitTypes, a łuki strony z A2 Łuk kompozytowy +20% (#12).
+## Zasięg ataku jednostki w kratkach: z UnitTypes, a łuki strony z A2 Łuk kompozytowy +20% (#12). Jednostka z salwą
+## (BattleConfig.VOLLEY_UNITS, #961) po pierwszym uderzeniu walczy wręcz.
 func range_of(f: Fighter) -> int:
+	if f.charged and BattleConfig.VOLLEY_UNITS.has(f.unit):
+		return BattleConfig.VOLLEY_MELEE_RANGE
 	var r := UnitTypes.attack_range(f.unit)
 	if (f.unit == UnitTypes.Unit.ARCHER or f.unit == UnitTypes.Unit.REFLEX_ARCHER) and has_tech(f.side, "A2"):
 		@warning_ignore("integer_division")
@@ -1650,9 +1653,10 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 		@warning_ignore("integer_division")
 		dmg = dmg * TrapConfig.FIRE_ARROWS_PERCENT / 100
 		_ignite_arrow_target(enemy)
+	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
 	_hurt(enemy, _roll(dmg))
 	f.charged = true
-	if range_of(f) >= BattleConfig.RANGED_MIN_RANGE:
+	if shot:
 		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
 
 
@@ -1791,12 +1795,12 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 	if BattleConfig.AREA_UNITS.has(f.unit):
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
 		return
+	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
 	s.hp -= _roll(structure_hit(f, s))
 	f.charged = true  # szarża to pierwsze uderzenie w ogóle, także w umocnienie
 	if record_fx:
 		var hx := clampi(f.x, s.rect.position.x * BattleConfig.SUB, s.rect.end.x * BattleConfig.SUB - 1)
 		var hy := clampi(f.y, s.rect.position.y * BattleConfig.SUB, s.rect.end.y * BattleConfig.SUB - 1)
-		var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE
 		_record(Fx.SHOT if ranged else Fx.HIT, f.unit, f.x, f.y, hx, hy)
 	if f.unit == UnitTypes.Unit.FIRE_RAISER and BuildingTypes.is_wooden_at(s.kind, s.level):
 		s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ

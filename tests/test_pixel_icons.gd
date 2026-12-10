@@ -63,7 +63,8 @@ func test_one_icon_per_good() -> bool:
 func test_one_icon_per_unit() -> bool:
 	assert_eq(PixelIcons.UNITS.size(), UnitTypes.UNITS.size(), "ikona dla każdej jednostki")
 	var allowed := {}
-	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.UI:
+	# Hajduk (#961) ma fiolet epoki V (AGE_V_ACCENT).
+	for col: Color in Palette.AGE_I + Palette.AGE_II + Palette.AGE_III + Palette.AGE_V + Palette.UI:
 		allowed[col.to_rgba32()] = true
 	var a := PixelIcons.make_atlas(PixelIcons.UNITS)
 	assert_eq(a.get_data(), PixelIcons.make_atlas(PixelIcons.UNITS).get_data(), "atlas powtarzalny")
