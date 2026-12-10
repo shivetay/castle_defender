@@ -41,7 +41,7 @@ func test_queue_takes_cost_and_starts_after_active() -> bool:
 	assert_eq(r.start("O1", 0, e, T0 + 5), Research.Result.OK, "drugie czeka w kolejce")
 	assert_eq(r.active, "A39", "trwa pierwsze")
 	assert_eq(r.queue, ["O1"] as Array[String], "drugie w kolejce")
-	assert_eq(e.amounts[R.WOOD], before[R.WOOD] - ResearchConfig.cost(0, 0)[R.WOOD], "koszt pobrany przy dodaniu")
+	assert_eq(e.amounts[R.WOOD], before[R.WOOD] - ResearchConfig.tech_cost("O1")[R.WOOD], "koszt pobrany przy dodaniu")
 	assert_eq(r.start("O2", 0, e, T0), Research.Result.BUSY, "kolejka pełna przy 1 miejscu")
 	assert_eq(Research.MESSAGES[Research.Result.BUSY], "Kolejka badań pełna", "komunikat pełnej kolejki")
 	var end := T0 + r.duration_ms
@@ -60,7 +60,7 @@ func test_offline_chain_finishes_both() -> bool:
 	var q := BuildQueue.new()
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	grid.place_kind(grid.terrain.center(), BuildingTypes.Kind.MANOR)
-	q.update(T0 + 2 * ResearchConfig.time_ms(0), grid, e, r)
+	q.update(T0 + ResearchConfig.tech_time_ms("A39") + ResearchConfig.tech_time_ms("O1"), grid, e, r)
 	assert_true(r.is_done("A39") and r.is_done("O1"), "oba zbadane po nieobecności")
 	assert_true(not (r.is_busy()), "badacz wolny")
 	return true
@@ -82,14 +82,14 @@ func test_doctrine_cost_counts_queue_and_refund_is_top_step() -> bool:
 	var e := _economy()
 	r.extra_slots = 1
 	r.start("G1", 0, e, T0)
-	assert_eq(r.cost_of("G2"), ResearchConfig.cost(0, 1), "G2 za trwającą G1: krok 1")
+	assert_eq(r.cost_of("G2"), ResearchConfig.doctrine_cost(0, 1), "G2 za trwającą G1: krok 1")
 	r.start("G2", 0, e, T0)
-	assert_eq(r.cost_of("A39"), ResearchConfig.cost(0, 0), "zwykła technologia bez kroku")
+	assert_eq(r.cost_of("A39"), ResearchConfig.tech_cost("A39"), "zwykła technologia bez kroku")
 	e.amounts[R.WOOD] = 0
 	assert_eq(r.cancel("G2", e), Research.Result.OK, "czekające da się anulować")
-	assert_eq(e.amounts[R.WOOD], ResearchConfig.cost(0, 1)[R.WOOD], "zwrot najwyższego kroku")
+	assert_eq(e.amounts[R.WOOD], ResearchConfig.doctrine_cost(0, 1)[R.WOOD], "zwrot najwyższego kroku")
 	assert_eq(r.cancel("G1", e), Research.Result.NOT_QUEUED, "trwającego nie da się anulować")
-	assert_eq(r.cost_of("G2"), ResearchConfig.cost(0, 1), "po anulowaniu znów krok 1")
+	assert_eq(r.cost_of("G2"), ResearchConfig.doctrine_cost(0, 1), "po anulowaniu znów krok 1")
 	return true
 
 

@@ -61,13 +61,21 @@ func test_age_gating() -> bool:
 	return true
 
 
-## Koszt i czas jak każda zwykła technologia epoki IV (ResearchConfig.BASE_COST[3], 4 h).
+## Koszt i czas z miejsca w drzewku (ADR 0125): bez mnożnika S14, nie krócej niż technologia bez wymagań epoki IV.
 func test_cost_and_time() -> bool:
-	var want_cost: Array[int] = [6400, 4800, 3200, 0]
+	var r := Research.new()
 	for code: String in WANT:
 		assert_eq(TechTree.cost_factor(code), 1, "%s bez mnożnika kosztu" % code)
-		assert_eq(ResearchConfig.time_ms(TechTree.age(code)), 4 * 60 * 60 * 1000, "%s trwa 4 h" % code)
-		assert_eq(ResearchConfig.cost(TechTree.age(code), 0), want_cost, "%s: koszt epoki IV" % code)
+		assert_true(r.time_of(code) >= 4 * 60 * 60 * 1000, "%s trwa co najmniej 4 h" % code)
+		assert_eq(r.cost_of(code), ResearchConfig.tech_cost(code), "%s: koszt z drzewka" % code)
+	return true
+
+
+## Obrona płaci głównie kamieniem (BRANCH_SHARE, ADR 0125).
+func test_stone_is_main_cost() -> bool:
+	for code: String in WANT:
+		var c := ResearchConfig.tech_cost(code)
+		assert_eq(c.max(), c[EconomyConfig.Res.STONE], "%s: najwięcej kamienia" % code)
 	return true
 
 

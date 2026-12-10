@@ -30,14 +30,14 @@ select is(private.research_cost(2, 0), '{1600, 1200, 800, 0}'::bigint[], 'epoka 
 select is(private.research_spend(
     '{"research": {"done": ["O1", "G1", "A7", "G4", "G6"]}}',
     '{"research": {"done": ["O1", "G1", "A7", "G4", "G6", "O6"], "active": {"code": "O8"}}}'),
-  '{3200, 2400, 1600, 0}'::bigint[], 'O6 zbadana i O8 w toku: dwa razy koszt epoki III');
-select is(private.research_need_ms('{}', '{O6}'), 7200000::numeric, 'O6 trwa 2 h');
-select is(private.research_need_ms('{}', '{O5, O6, O7}'), (1800000 + 2 * 7200000)::numeric, 'O5 30 min, O6 i O7 po 2 h');
+  '{3885, 6480, 1940, 645}'::bigint[], 'O6 zbadana i O8 w toku: koszty z drzewka (ADR 0125)');
+select is(private.research_need_ms('{}', '{O6}'), 13320000::numeric, 'O6 trwa 3,7 h');
+select is(private.research_need_ms('{}', '{O5, O6, O7}'), (2790000 + 13320000 + 17280000)::numeric, 'O5 46,5 min, O6 3,7 h, O7 4,8 h');
 select is(private.research_need_ms('{}', '{A1}'), 60000::numeric, 'epoka I bez zmian');
 select is(private.research_head_ms('{"research": {"done": ["O1", "G1", "A7", "G4", "G6"], "active": {"code": "O6"}}}'),
-  7200000::bigint, 'O6 w toku: kredyt najwyżej 2 h');
+  13320000::bigint, 'O6 w toku: kredyt najwyżej 3,7 h');
 select is(private.research_head_ms('{"research": {"done": ["O1"], "active": {"code": "O5"}}}'),
-  1800000::bigint, 'O5 w toku: 30 min');
+  2790000::bigint, 'O5 w toku: 46,5 min');
 
 -- ---- epoka technologii w zapisie ----
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2]]},
@@ -109,7 +109,7 @@ select lives_ok($$update public.castles set data =
 select throws_ok($$update public.castles set data =
   pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6"]')
   where player_id = '00000000-0000-0000-0000-0000000a4201'$$, 'PT422', 'research_too_fast',
-  'O6 zbadana od ręki odrzucona (epoka III trwa 2 h)');
+  'O6 zbadana od ręki odrzucona (O6 trwa 3,7 h)');
 reset role;
 select pg_temp.age_castle(interval '1 hour');
 set local role authenticated;
@@ -118,11 +118,11 @@ select throws_ok($$update public.castles set data =
   where player_id = '00000000-0000-0000-0000-0000000a4201'$$, 'PT422', 'research_too_fast',
   'O6 po godzinie odrzucona');
 reset role;
-select pg_temp.age_castle(interval '2 hours');
+select pg_temp.age_castle(interval '4 hours');
 set local role authenticated;
 select lives_ok($$update public.castles set data =
   pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6"]')
-  where player_id = '00000000-0000-0000-0000-0000000a4201'$$, 'O6 po 2 h w epoce III przechodzi');
+  where player_id = '00000000-0000-0000-0000-0000000a4201'$$, 'O6 po 4 h w epoce III przechodzi');
 select is_empty($$update public.castles set data =
   pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6"]')
   where player_id = '00000000-0000-0000-0000-0000000a4202' returning player_id$$, 'cudzy zamek: 0 wierszy');

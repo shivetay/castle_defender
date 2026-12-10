@@ -57,7 +57,7 @@ func test_s5_is_plain_age_three_tech() -> bool:
 	assert_true(not TechTree.is_doctrine("S5"), "nie należy do TechTree.DOCTRINES")
 	assert_true(not TechTree.is_leveled("S5"), "bez poziomów")
 	var r := _research(["S1", "S3"])
-	assert_eq(r.cost_of("S5"), ResearchConfig.cost(2, 0), "koszt jak każda technologia epoki III")
+	assert_eq(r.cost_of("S5"), [1350, 810, 1620, 1620] as Array[int], "koszt z drzewka: Specjalne epoki III (ADR 0125)")
 	assert_eq(ResearchConfig.research_building("S5"), K.SCOUT_HOUSE, "bada Dom zwiadowców")
 	assert_eq(CastleDoctrine.count(), 3, "trzy doktryny")
 	assert_eq(CastleDoctrine.NAMES, ["Rycerska", "Murów", "Kupiecka"] as Array[String], "nazwy")
