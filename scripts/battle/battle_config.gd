@@ -156,6 +156,11 @@ const CHARGE_PERCENT := 200
 const CHARGE_UNITS: Array[int] = [UnitTypes.Unit.LANCER, UnitTypes.Unit.KNIGHT]
 ## Na tych jednostkach szarża się łamie (#622, ADR 0072): pierwsze uderzenie bez CHARGE_PERCENT, a szarża przepada.
 const CHARGE_STOPPERS: Array[int] = [UnitTypes.Unit.PIKEMAN]
+## Salwa, potem szabla (#961, ADR 0131): te jednostki pierwszy raz uderzają z zasięgu z UnitTypes (Hajduk: rusznica
+## z 4 kratek), a po pierwszym uderzeniu w jednostkę albo budynek (Battle.Fighter.charged) walczą wręcz z zasięgiem
+## VOLLEY_MELEE_RANGE. Jedna salwa na jednostkę w bitwie. Ostrzału (AttackPlan) nie umieją. TYMCZASOWE.
+const VOLLEY_UNITS: Array[int] = [UnitTypes.Unit.HAJDUK]
+const VOLLEY_MELEE_RANGE := 1
 ## Wojownik z toporem: ×1,5 obrażeń przeciw drewnu (budynki poza wałem ziemnym).
 const AXE_VS_WOOD_PERCENT := 150
 ## Jednostki z toporem (×1,5 przeciw drewnu i premia A1): Wojownik z toporem i Drab (#623, ADR 0075).

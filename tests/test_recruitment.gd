@@ -180,8 +180,8 @@ func test_save_round_trip_and_migration() -> bool:
 func test_panel_modes_and_layout() -> bool:
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "globalnie wszystkie jednostki")
 	assert_eq(RecruitPanel.units_for(K.BARRACKS), [U.PEASANT, U.AXE_WARRIOR, U.MERCENARY, U.JAVELINEER, U.SPEARMAN,
-			U.DIGGER, U.BUCKLER_SWORDSMAN, U.CARPENTER, U.LADDERMAN] as Array[int],
-			"Kwatery: lekka piechota i ludzie-inżynierowie (Puklerznik #468; Cieśla, Drabiniarz, #105; Drab #623); machiny"
+			U.DIGGER, U.BUCKLER_SWORDSMAN, U.HAJDUK, U.CARPENTER, U.LADDERMAN] as Array[int],
+			"Kwatery: lekka piechota i ludzie-inżynierowie (Puklerznik #468; Cieśla, Drabiniarz, #105; Drab #623; Hajduk #961); machiny"
 			+ " od #662 w Warsztacie oblężniczym")
 	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.KNIGHT, U.WAGON] as Array[int],
 			"Masztalnia: konnica i Wóz (Rycerz #469)")
@@ -206,7 +206,7 @@ func test_panel_modes_and_layout() -> bool:
 	assert_eq(per_era, UnitTypes.count(), "każda jednostka jest w zakładce swojej epoki")
 	assert_eq(RecruitPanel.era_count(0), 1, "epoka I: jedna zakładka")
 	assert_eq(RecruitPanel.era_count(1), 2, "epoka II: zakładki I i II")
-	assert_eq(RecruitPanel.era_count(5), 4, "zakładki tylko do epoki IV (dalej nie ma jednostek, od #622 Pikinier i Hakownik)")
+	assert_eq(RecruitPanel.era_count(5), 5, "zakładki do epoki V (od #961 Hajduk), epoka VI nie ma jednostek")
 	var eras := RecruitPanel.era_rects(b.y, 4)
 	var limit := RecruitPanel.limit_rect(b.x, b.y)
 	for i in eras.size():

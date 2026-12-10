@@ -183,7 +183,8 @@ func order_for(squad: int) -> Order:
 
 
 ## Czy jednostka `unit` umie wykonać manewr `m`: Ostrzał tylko z zasięgiem co najmniej
-## BattleConfig.RANGED_MIN_RANGE, Podpalenie tylko Podpalacz (tylko on rozpala ogień), Drabiny piechota
+## BattleConfig.RANGED_MIN_RANGE i bez salwy (Hajduk po salwie walczy wręcz, #961), Podpalenie tylko Podpalacz
+## (tylko on rozpala ogień), Drabiny piechota
 ## lekka i ciężka oraz Drabiniarz (#105: idzie ze wspinającymi się i skraca im wspinanie), Fałszywy atak bez
 ## artylerii i Wieży oblężniczej (#105: machiny nie wracają po 15 s), Taranowanie Taran i piechota w osłonie,
 ## Oskrzydlenie każdy poza Taranem,
@@ -198,7 +199,7 @@ static func unit_can(m: int, unit: int) -> bool:
 	var infantry := cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY
 	match m:
 		Manoeuvre.RANGED:
-			return UnitTypes.attack_range(unit) >= BattleConfig.RANGED_MIN_RANGE
+			return UnitTypes.attack_range(unit) >= BattleConfig.RANGED_MIN_RANGE and not BattleConfig.VOLLEY_UNITS.has(unit)
 		Manoeuvre.FIRE:
 			return unit == UnitTypes.Unit.FIRE_RAISER
 		Manoeuvre.FLANK:

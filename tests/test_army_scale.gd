@@ -97,8 +97,9 @@ func test_light_rebalance() -> bool:
 func test_server_migration_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UPKEEP = %s" % str(UnitTypes.UPKEEP)) and sql.contains("array%s" % str(UnitTypes.UPKEEP)),
-			"utrzymanie")
+	# 39 rodzajów w tej migracji; od #961 (Hajduk) najnowsze tabele są w *_hajduk.sql
+	var upkeep := UnitTypes.UPKEEP.slice(0, 39)
+	assert_true(sql.contains("UPKEEP = %s" % str(upkeep)) and sql.contains("array%s" % str(upkeep)), "utrzymanie")
 	for f in ["unit_upkeep", "unit_res_cost", "unit_goods_cost"]:
 		assert_true(sql.contains("revoke all on function private.%s(integer) from public, anon, authenticated" % f), f)
 	assert_true(not sql.contains("to authenticated") and not sql.contains("to anon"), "bez uprawnień dla klienta")

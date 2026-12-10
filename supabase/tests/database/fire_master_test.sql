@@ -11,13 +11,13 @@ set search_path = public, extensions;
 select plan(26);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 39, '39 rodzajów jednostek (Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38)');
+select is(private.unit_count(), 40, '40 rodzajów jednostek (Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39)');
 select is(private.unit_carry(32), 5, 'Ogniomistrz: udźwig 5');
 select is(private.unit_upkeep(32), 1, 'Ogniomistrz: utrzymanie 1/h');
 select is(private.unit_class(32), 4, 'Ogniomistrz: klasa specjalna');
 select is(private.unit_res_cost(32), '{0, 0, 15, 0}'::bigint[], 'Ogniomistrz: 15 żywności');
 select is(private.unit_goods_cost(32), '{"20": 2, "35": 2}'::jsonb, 'Ogniomistrz: 2 smoły i 2 prochu');
-select is(private.unit_goods_cost(39), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(40), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(30), '{"30": 1, "34": 15, "35": 3}'::jsonb, 'Hakownik dalej z prochem (#862)');
 select is(private.unit_goods_cost(31), '{"31": 1}'::jsonb, 'Drab bez zmian');
 select is(private.unit_rules() -> 32, '[3, "A54", 44]'::jsonb, 'Ogniomistrz: epoka IV, A54, Prochownia');

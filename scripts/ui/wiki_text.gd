@@ -199,6 +199,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Drzewce: mocno bije konnicę."))
 	if UnitTypes.ARMOR_PIERCING.has(unit):
 		out.append(Lang.t("Bełt przebija pancerz: mocno bije ciężką piechotę."))
+	if BattleConfig.VOLLEY_UNITS.has(unit):
+		out.append(Lang.t("Salwa: pierwszy strzał z dystansu, potem walka wręcz."))
 	return out
 
 
@@ -330,6 +332,11 @@ static func class_entries() -> Array[Entry]:
 	bolt.body.append(Lang.t("Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piechotę."))
 	bolt.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.ARMOR_PIERCING)))
 	out.append(bolt)
+	var volley := Entry.new(Lang.t("Salwa"), -1)
+	volley.body.append(Lang.t("Jednostka z salwą strzela raz z dystansu, a potem walczy wręcz jak lekka piechota."))
+	volley.body.append(Lang.t("Nie umie Ostrzału, bo po salwie nie ma czym strzelać."))
+	volley.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.VOLLEY_UNITS)))
+	out.append(volley)
 	var legacy := Entry.new(Lang.t("Dziedzictwo"), -1)
 	legacy.body.append(Lang.t("Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon."))
 	legacy.body.append(Lang.t("W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.") %

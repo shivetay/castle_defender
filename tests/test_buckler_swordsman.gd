@@ -112,13 +112,13 @@ func test_recruit_only_with_goods() -> bool:
 	return true
 
 
-## Nowy kafelek w Koszarach (bez ewolucji): epoka III ma jednostkę lekką obok Topornika, Oszczepnika i Włócznika.
+## Nowy kafelek w Koszarach (Puklerznik nikogo nie zastępuje, od #961 ma następcę Hajduka): epoka III ma jednostkę lekką obok Topornika, Oszczepnika i Włócznika.
 func test_new_tile_in_barracks() -> bool:
 	var c := _castle()
 	var grid: BuildGrid = c[0]
 	var rec := Recruitment.new()
 	assert_eq(UnitTypes.predecessor(U.BUCKLER_SWORDSMAN), -1, "Puklerznik nikogo nie zastępuje")
-	assert_eq(UnitTypes.successor(U.BUCKLER_SWORDSMAN), -1, "i nie ma następcy")
+	assert_eq(UnitTypes.successor(U.BUCKLER_SWORDSMAN), U.HAJDUK, "od #961 jego następcą jest Hajduk")
 	var r := _research(["A50", "A6"])
 	var units := RecruitPanel.trainable_units(K.BARRACKS, rec, grid, r, 2)
 	for u: int in [U.AXE_WARRIOR, U.JAVELINEER, U.SPEARMAN, U.BUCKLER_SWORDSMAN]:
