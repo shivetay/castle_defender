@@ -44,10 +44,10 @@ select is(private.castle_research_problem('{"research": {"done": ["A2"], "active
 -- ---- bilans ----
 select is(private.research_spend('{"research": {"done": [], "active": {"code": "A39"}}}',
     '{"research": {"done": [], "active": {"code": "A39"}, "queue": ["O1"]}}'),
-  '{100, 50, 50, 0}'::bigint[], 'dodanie do kolejki kosztuje jak start');
+  '{90, 150, 60, 0}'::bigint[], 'dodanie O1 do kolejki kosztuje jak start');
 select is(private.research_spend('{"research": {"done": [], "active": {"code": "A39"}, "queue": ["O1"]}}',
     '{"research": {"done": [], "active": {"code": "A39"}}}'),
-  '{-100, -50, -50, 0}'::bigint[], 'anulowanie zwraca koszt');
+  '{-90, -150, -60, 0}'::bigint[], 'anulowanie zwraca koszt O1');
 select is(private.research_spend('{"research": {"done": [], "active": {"code": "G1"}, "queue": ["G2"]}}',
     '{"research": {"done": [], "active": {"code": "G1"}}}'),
   '{-160, -80, -80, 0}'::bigint[], 'anulowana doktryna oddaje najwyższy krok (1)');
@@ -99,8 +99,8 @@ select throws_ok($$update public.castles set data = pg_temp.castle('["O1"]', 300
 select throws_ok($$update public.castles set data = pg_temp.castle('["O1", "O2"]', 100, 100, 100)
   where player_id = '00000000-0000-0000-0000-0000000a5271'$$, 'PT422', 'research_queue_full',
   'drugie czekające bez miejsca odrzucone');
-select lives_ok($$update public.castles set data = pg_temp.castle('["O1"]', 200, 150, 150)
-  where player_id = '00000000-0000-0000-0000-0000000a5271'$$, 'właściciel dodaje O1 do kolejki za koszt');
+select lives_ok($$update public.castles set data = pg_temp.castle('["O1"]', 210, 50, 140)
+  where player_id = '00000000-0000-0000-0000-0000000a5271'$$, 'właściciel dodaje O1 do kolejki za koszt 90/150/60');
 select is_empty($$update public.castles set data = pg_temp.castle('["O1"]', 0, 0, 0)
   where player_id = '00000000-0000-0000-0000-0000000a5272' returning player_id$$, 'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.research_queue('{}')$$, '42501', null, 'gracz nie wywoła research_queue');

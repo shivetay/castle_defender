@@ -29,15 +29,15 @@ select ok(not exists (select 1 from unnest(array['G22', 'G23', 'A48', 'A49', 'A5
   'nowe technologie nie są doktrynami');
 
 -- ---- koszt i czas epoki ----
-select is(private.research_need_ms('{}', '{A48}'), 7200000::numeric, 'A48 trwa 2 h (epoka III)');
-select is(private.research_need_ms('{}', '{U2, U3, U13}'), (60000 + 1800000 + 7200000)::numeric,
-  'U2 minuta, U3 30 min, U13 2 h');
+select is(private.research_need_ms('{}', '{A48}'), 20160000::numeric, 'A48 trwa 5,6 h (ADR 0125)');
+select is(private.research_need_ms('{}', '{U2, U3, U13}'), (60000 + 2790000 + 13320000)::numeric,
+  'U2 minuta, U3 46,5 min, U13 3,7 h');
 select is(private.research_spend(
     '{"research": {"done": ["O1", "G1", "A7", "G4", "G6"]}}',
     '{"research": {"done": ["O1", "G1", "A7", "G4", "G6", "G22"], "active": {"code": "G23"}}}'),
-  '{3200, 2400, 1600, 0}'::bigint[], 'G22 zbadana i G23 w toku: dwa razy stały koszt epoki III');
+  '{5940, 2970, 2970, 0}'::bigint[], 'G22 zbadana i G23 w toku: koszty z drzewka (ADR 0125)');
 select is(private.research_head_ms('{"research": {"done": ["G1", "G4", "G22"], "active": {"code": "G23"}}}'),
-  7200000::bigint, 'G23 w toku: kredyt najwyżej 2 h');
+  16200000::bigint, 'G23 w toku: kredyt najwyżej 4,5 h');
 
 -- ---- epoka technologii w zapisie ----
 -- Dwór (rodzaj 5) na poziomie 10 z O1, G1 i A7 to epoka II, na poziomie 11 z G6 epoka III, na poziomie 1 epoka I.

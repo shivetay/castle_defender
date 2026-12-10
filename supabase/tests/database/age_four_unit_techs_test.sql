@@ -22,7 +22,7 @@ select ok(not exists (select 1 from unnest(array['A24', 'A52', 'A53', 'A54', 'A5
   'nowe technologie nie są doktrynami');
 
 -- ---- koszt i czas epoki IV ----
-select is(private.research_need_ms('{}', '{A55}'), 14400000::numeric, 'A55 trwa 4 h (epoka IV)');
+select is(private.research_need_ms('{}', '{A55}'), 39600000::numeric, 'A55 trwa 11 h (ADR 0125)');
 select is(private.research_cost(3, 0), '{6400, 4800, 3200, 0}'::bigint[], 'koszt technologii epoki IV');
 
 -- ---- epoka technologii w zapisie ----
@@ -95,12 +95,12 @@ select lives_ok($$update public.castles set data = pg_temp.castle(16, '["O1", "G
   where player_id = '00000000-0000-0000-0000-0000000a6191'$$, 'gracz zapisuje zamek po przebudowie Dworu na IV.1');
 select throws_ok($$update public.castles set data = pg_temp.castle(16, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55"]')
   where player_id = '00000000-0000-0000-0000-0000000a6191'$$, 'PT422', 'research_too_fast',
-  'A55 zbadana od ręki odrzucona (epoka IV trwa 4 h)');
+  'A55 zbadana od ręki odrzucona (A55 trwa 11 h)');
 reset role;
-select pg_temp.age_castle(interval '4 hours');
+select pg_temp.age_castle(interval '12 hours');
 set local role authenticated;
 select lives_ok($$update public.castles set data = pg_temp.castle(16, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55"]')
-  where player_id = '00000000-0000-0000-0000-0000000a6191'$$, 'właściciel zamku epoki IV zapisuje A55 po 4 h');
+  where player_id = '00000000-0000-0000-0000-0000000a6191'$$, 'właściciel zamku epoki IV zapisuje A55 po 12 h');
 select ok((select (data -> 'research' -> 'done') ? 'A55' from public.castles
     where player_id = '00000000-0000-0000-0000-0000000a6191'), 'A55 w zamku właściciela');
 select is_empty($$update public.castles set data =

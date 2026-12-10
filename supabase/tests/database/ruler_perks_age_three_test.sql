@@ -38,12 +38,12 @@ select is(private.tech_tree() -> 'S14', '[2, ["S5"]]'::jsonb, 'S14: epoka III, w
 select is(private.tech_tree() -> 'A63', '[2, ["S14"]]'::jsonb, 'A63 wymaga S14');
 select is(private.tech_tree() -> 'G27', '[2, ["G26"]]'::jsonb, 'G27 wymaga G26');
 select is(private.research_spend('{"research": {"done": ["S5"]}}', '{"research": {"done": ["S5"], "active": {"code": "S14"}}}'),
-  array[4800, 3600, 2400, 0]::bigint[], 'S14 kosztuje 3 razy więcej');
+  array[5130, 3075, 6155, 6155]::bigint[], 'S14 kosztuje 3 razy więcej niż z drzewka');
 select is(private.research_spend('{"research": {"done": ["S14"]}}', '{"research": {"done": ["S14"], "active": {"code": "A63"}}}'),
-  array[1600, 1200, 800, 0]::bigint[], 'perk zamiany: zwykły koszt (opłatę liczy wyzwalacz)');
-select is(private.research_head_ms('{"research": {"done": ["S5"], "active": {"code": "S14"}}}'), 21600000::bigint,
-  'S14 w toku: 6 h');
-select is(private.research_need_ms('{S5}', '{S5,S14}'), 21600000::numeric, 'S14 zbadane: 6 h');
+  array[3725, 1240, 2480, 825]::bigint[], 'umiejętność zamiany: koszt z drzewka (opłatę liczy wyzwalacz)');
+select is(private.research_head_ms('{"research": {"done": ["S5"], "active": {"code": "S14"}}}'), 48600000::bigint,
+  'S14 w toku: 13,5 h');
+select is(private.research_need_ms('{S5}', '{S5,S14}'), 48600000::numeric, 'S14 zbadane: 13,5 h');
 
 -- ---- zamiana perka: opłata 500 zł ----
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
