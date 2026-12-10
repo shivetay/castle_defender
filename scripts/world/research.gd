@@ -16,8 +16,8 @@ enum Result { OK, BUSY, ALREADY_DONE, WRONG_AGE, MISSING_REQUIREMENTS, NO_RESOUR
 ## Komunikaty dla gracza (indeks = Result).
 const MESSAGES: Array[String] = ["", "Kolejka badań pełna", "Już zbadane", "Wymaga późniejszej epoki",
 		"Najpierw zbadaj wymagane technologie", "Brak surowców", "Nieznana technologia",
-		"Najpierw postaw budynek badań", "Najwyższy poziom w tej epoce", "Wybrano już perk władcy",
-		"Już w kolejce badań", "Perk władcy bez kolejki", "Nie ma w kolejce", "Kupiono już wszystkie miejsca",
+		"Najpierw postaw budynek badań", "Najwyższy poziom w tej epoce", "Wybrano już umiejętność władcy",
+		"Już w kolejce badań", "Umiejętność władcy bez kolejki", "Nie ma w kolejce", "Kupiono już wszystkie miejsca",
 		"Za mało złota"]
 
 ## Zbadane kody (kod → true).

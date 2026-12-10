@@ -59,7 +59,7 @@ func test_rows_after_same_age() -> bool:
 		var codes := TechTree.in_branch(TechTree.branch(code))
 		var at := codes.find(code)
 		for i in range(at + 1, codes.size()):
-			assert_true(TechTree.age(codes[i]) >= TechTree.age(code) or TechTree.effect(codes[i]).begins_with("perk władcy"),
+			assert_true(TechTree.age(codes[i]) >= TechTree.age(code) or TechTree.effect(codes[i]).begins_with("umiejętność władcy"),
 					"%s przed %s z wcześniejszej epoki" % [code, codes[i]])
 	return true
 

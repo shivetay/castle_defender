@@ -63,7 +63,7 @@ func test_rows_order() -> bool:
 		if i < first:
 			assert_true(TechTree.age(codes[i]) <= 3, "%s przed technologiami epoki IV" % codes[i])
 		elif i > last:
-			assert_true(TechTree.effect(codes[i]).begins_with("perk władcy"), "po A25 tylko perki władcy, a jest %s" % codes[i])
+			assert_true(TechTree.effect(codes[i]).begins_with("umiejętność władcy"), "po A25 tylko perki władcy, a jest %s" % codes[i])
 	return true
 
 

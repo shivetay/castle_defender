@@ -139,7 +139,7 @@ func test_swap_locks() -> bool:
 	r.update(r.finish_ms())
 	for code: String in ["U15", "U16", "A60", "O23", "G25", "O29"]:
 		assert_eq(r.check(code, 2), RR.RULER_PERK_LOCKED, "%s zablokowana po zamianie" % code)
-	assert_eq(ResearchPanel.state_text(r, "U15", 2, 0), "inny perk władcy", "stan na kafelku")
+	assert_eq(ResearchPanel.state_text(r, "U15", 2, 0), "inna umiejętność", "stan na kafelku")
 	assert_eq(RulerPerks.from_done(_done(["A63", "O29"]), 2), P.NONE, "oba perki zamiany (zapis spoza gry): brak")
 	assert_eq(RulerPerks.from_done(_done(["U14", "U15", "U16", "A63"]), 2), P.HEALER, "zamiana zastępuje linię")
 	assert_eq(RulerPerks.from_done(_done(["O29"]), 1), P.NONE, "perk zamiany poniżej epoki III nie działa")
