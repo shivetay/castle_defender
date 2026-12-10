@@ -58,7 +58,7 @@ select is(private.army_limit('{"grid": {"buildings": [[1, 5, 3, 0, 0, 4, 4], [2,
   40, 'Dwór 3 i Koszary 2 + 3: 30 + 10');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 0, 0, 0, 4, 4]]}}'), 10, 'Dwór na poziomie 0 liczy się jak 1');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 9, 0, 0, 4, 4], [2, 18, 99, 0, 0, 3, 3]]}}'),
-  122, 'Dwór 9: 50 + 4 × 8, Koszary przycięte do 20 (#607)');
+  132, 'Dwór 9: 50 + 4 × 8, Koszary przycięte do 25 (#956)');
 select is(private.army_limit('{"grid": {"buildings": [[1, 18, 5, 0, 0, 3, 3], [1, 18, 5, 0, 0, 3, 3], [0, 18, 5, 0, 0, 3, 3], [-4, 18, 5, 0, 0, 3, 3]]}}'),
   20, 'powtórzone id i id <= 0 się nie liczą');
 select is(private.army_limit('{"grid": {"buildings": [[2, 5, 5, 0, 0, 4, 4], [1, 5, 1, 0, 0, 4, 4]]}}'),
