@@ -186,3 +186,14 @@ func test_consumer_layout_fits() -> bool:
 					assert_true(int(item[2]) + InfoPopup.good_width(int(item[1]), int(item[4])) <= width,
 							where + ": %s mieści się" % GoodsConfig.NAMES[int(item[1])])
 	return true
+
+
+## Karta ruiny (#989): stopień zniszczenia, a przy budynku z produkcją surowców kara produkcji.
+func test_ruin_card_info() -> bool:
+	assert_eq(MAIN.ruin_card_info(K.TOWER, 70), "W odbudowie po ataku: zniszczony w 70%.", "wieża")
+	assert_eq(MAIN.ruin_card_info(K.LUMBER_HUT, 40),
+			"W odbudowie po ataku: zniszczony w 40%%. Produkcja %d%% do końca odbudowy." % Ruins.PRODUCTION_PERCENT,
+			"chata drwala produkuje mniej")
+	var lines := Hud.card_lines("Zniszczony.\nEpoka II: 120 Dr", "", 200)
+	assert_eq(lines, PackedStringArray(["Zniszczony.", "Epoka II: 120 Dr"]), "ruina w osobnej linii nad opisem")
+	return true

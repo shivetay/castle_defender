@@ -1385,7 +1385,8 @@ Anulowano: %s,Cancelled: %s
 "Nowe miejsce w kolejce badań za %d zł, czeka %d","New research slot for %d gold, waiting %d"
 za %d zł,for %d gold
 budowa %s,building %s
-odbudowa %s,rebuilding %s
+W odbudowie po ataku: zniszczony w %d%%.,Rebuilding after an attack: %d%% destroyed.
+Produkcja %d%% do końca odbudowy.,Production at %d%% until rebuilt.
 poziom %d,level %d
 "%s, liga %s","%s, league %s"
 "Liga %s, ozdoba bez premii","League %s, decoration, no bonus"

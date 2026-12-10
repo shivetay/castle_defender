@@ -61,6 +61,20 @@ func test_add_and_prune() -> bool:
 	return true
 
 
+## Stopień zniszczenia na karcie (#989): 100% w chwili ataku, maleje liniowo, przed końcem co najmniej 1%,
+## poza ruiną 0.
+func test_percent_destroyed() -> bool:
+	var ruins := Ruins.new()
+	ruins.add([7] as Array[int], 1000, 0)
+	assert_eq(ruins.percent_destroyed(7, 1000), 100, "chwila ataku")
+	assert_eq(ruins.percent_destroyed(7, 1000 + HOUR / 2), 50, "połowa odbudowy")
+	assert_eq(ruins.percent_destroyed(7, 1000 + HOUR * 3 / 10), 70, "30% odbudowy")
+	assert_eq(ruins.percent_destroyed(7, 1000 + HOUR - 1), 1, "tuż przed końcem")
+	assert_eq(ruins.percent_destroyed(7, 1000 + HOUR), 0, "odbudowany")
+	assert_eq(ruins.percent_destroyed(8, 1000), 0, "nie w ruinie")
+	return true
+
+
 ## Wygląd w trakcie odbudowy: gruz, wyrwa, pęknięcia, potem cały budynek.
 func test_states_follow_rebuild() -> bool:
 	var ruins := Ruins.new()
