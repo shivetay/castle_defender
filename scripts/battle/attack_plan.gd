@@ -32,10 +32,9 @@ extends RefCounted
 ## Podkop (#460, ADR 0049): Górnicy kopią pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po
 ## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom. Cel jest obowiązkowy.
 ##
-## Strona startu (#601, ADR 0084): `side` to krawędź mapy, z której wchodzi armia (AttackSide.Side), a -1 to strona
-## domyślna (droga wejścia). Pole dotyczy całego planu, a nie rozkazu, i idzie do serwera tylko po wyborze innej
-## strony (osobny klucz `side` w żądaniu, put_side), więc plan bez wyboru wygląda jak dotąd.
-## Pierwszą stronę gracz wybiera dowolnie, także bez zwiadu (#834, ADR 0110).
+## Strona startu (#601, ADR 0126): `side` to krawędź mapy, z której wchodzi armia (AttackSide.Side), a -1 to strona
+## domyślna (droga wejścia u dołu mapy). Gracz jej nie wybiera, więc plan z gry ma zawsze -1; inną stronę mają tylko
+## stare ataki z serwera (from_server), które powtórka i weryfikacja muszą odtworzyć bez zmian.
 ##
 ## Drugi start (#834, ADR 0110): `side2` to druga krawędź, z której wchodzą oddziały z rozkazem `second`, tylko na
 ## stronie odsłoniętej zwiadem (na zamku-bocie go nie ma); -1: bez drugiego startu. `side2` idzie w osobnym kluczu
@@ -129,7 +128,7 @@ class Order:
 
 
 var orders: Array[Order] = []
-## Strona startu (AttackSide.Side) albo -1: domyślna.
+## Strona startu (AttackSide.Side) albo -1: domyślna (stare ataki z serwera mogą mieć inną).
 var side := -1
 ## Drugi start (#834, AttackSide.Side) albo -1: bez drugiego startu.
 var side2 := -1
@@ -372,8 +371,6 @@ func to_dict() -> Dictionary:
 			d[SECOND_KEY] = true  # tylko oddział ze startu 2 (#834), i tylko gdy plan ma drugi start
 		list.append(d)
 	var out := {"orders": list}
-	if side >= 0:
-		out["side"] = side  # strona startu (#601) tylko po wyborze
 	if side2 >= 0:
 		out["side2"] = side2  # drugi start (#834) tylko po wyborze
 	return out
@@ -382,13 +379,6 @@ func to_dict() -> Dictionary:
 ## Rozkazy planu do serwera (#29, `launch_attack`): tablica z to_dict()["orders"].
 func to_server() -> Array:
 	return to_dict()["orders"] as Array
-
-
-## Dopisuje stronę startu (#601) do żądania `d` (`launch_attack`, `start_attack` z planem), tylko gdy gracz
-## wybrał stronę inną niż domyślna: bez klucza żądanie przejdzie też przez starszy serwer.
-func put_side(d: Dictionary) -> void:
-	if side >= 0:
-		d["side"] = side
 
 
 ## Dopisuje drugi start (#834) do żądania `launch_attack` `d`, tylko gdy plan go ma. Na zamek-bota (start_attack)
@@ -503,7 +493,6 @@ static func _cell(v: Variant, allow_none: bool) -> Vector2i:
 ## Plan z danych zapisu (JSON daje liczby jako float, więc wszystko idzie przez int()).
 static func from_dict(d: Dictionary) -> AttackPlan:
 	var p := AttackPlan.new()
-	p.side = maxi(-1, side_from(d.get("side")))
 	p.side2 = maxi(-1, side_from(d.get("side2")))
 	for e: Variant in d.get("orders", []) as Array:
 		if not e is Dictionary:

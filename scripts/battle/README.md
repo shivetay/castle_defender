@@ -18,7 +18,7 @@ Ten sam seed + dane → ten sam przebieg (ważne dla weryfikacji PvP).
 | `trap_config.gd` | Pułapki |
 | `battle_replay.gd` | Powtórka obrony (#29): bitwa z danych `attack_replay` tą samą drogą co u atakującego (`PlayerCastle`) |
 | `scout_intel.gd` | Mgła wojny w planie ataku (#28): fragment zamku odsłonięty przez zwiad |
-| `attack_side.gd` | Strona startu ataku (#601, ADR 0084): strony odsłonięte zwiadem, kratka startu na krawędzi |
+| `attack_side.gd` | Strona startu ataku (#601, ADR 0126): pierwszy start domyślny, drugi na stronie odsłoniętej zwiadem, kratka startu na krawędzi |
 | `bot_castle.gd` / `bot_roster.gd` | Generator zamku i składu bota |
 | `pve_waves.gd` | Fale PvE |
 
