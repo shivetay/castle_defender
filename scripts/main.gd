@@ -3626,10 +3626,11 @@ func _finish_replay(b: Battle) -> void:
 	hud.battle = false
 	hud.battle_general = -1
 	camera.look_at_world(Vector2(DefensePlan.keep_center(grid) * TerrainMap.CELL))
-	var note := "" if replay_matches(BattleResult.of(b), r.result) else Lang.t(REPLAY_MISMATCH)
+	var local := BattleResult.of(b)
+	var note := "" if replay_matches(local, r.result) else Lang.t(REPLAY_MISMATCH)
 	hud.message = ""
 	hud.overlay = true
-	result_panel.show_defense(r.result, r.loot, note, Hud.general_kind_of(b, Battle.Side.DEFENDER))
+	result_panel.show_defense(r.result, r.loot, note, Hud.general_kind_of(b, Battle.Side.DEFENDER), local)
 	queue_redraw()
 
 

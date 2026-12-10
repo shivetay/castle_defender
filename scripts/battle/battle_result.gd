@@ -49,6 +49,10 @@ var destroyed := 0
 var total := 0
 ## Id zniszczonych budynków (bez wału, palisady i Pomostu strzeleckiego), rosnąco: z nich obrońca-gracz odbudowuje zamek (#99, Ruins).
 var destroyed_ids: Array[int] = []
+## Polegli w bitwie (jednostki, #992): obrońcy zabici przez atakującego i atakujący, którzy zginęli. Tylko do okna
+## wyniku; serwer ich nie dostaje (to_server). Rezerwa, która nie weszła na pole (#691), nie ma strat.
+var defenders_killed := 0
+var attackers_killed := 0
 
 
 static func of(b: Battle) -> BattleResult:
@@ -68,6 +72,11 @@ static func of(b: Battle) -> BattleResult:
 	for f in b.fighters:
 		if f.side == Battle.Side.ATTACKER and f.climbed:
 			gate = true
+		if not f.alive():
+			if f.side == Battle.Side.ATTACKER:
+				r.attackers_killed += 1
+			else:
+				r.defenders_killed += 1
 	r.destroyed_ids.sort()
 	r.percent = r.destroyed * 100 / r.total if r.total > 0 else 0
 	r.stars = [gate, r.percent >= STAR_PERCENT, r.won]
