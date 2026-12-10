@@ -16,7 +16,7 @@ extends Node2D
 signal closed
 
 ## Szerokość okna i wysokość przy najdłuższym raporcie (MAX_LINES wierszy); krótszy raport daje niższe okno (#673).
-const SIZE := Vector2(256, 144)
+const SIZE := Vector2(256, 157)
 const MAX_LINES := 5
 ## Margines treści od krawędzi okna.
 const PAD := 8
