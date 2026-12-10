@@ -135,6 +135,8 @@ var battle_states: Dictionary = {}
 var ruins := Ruins.new()
 ## Stany ruin narysowane ostatnio (id → BuildingTypes.State), żeby przerysować mapę tylko przy zmianie.
 var _ruin_states: Dictionary = {}
+## Sekunda odliczania odbudowy na otwartej karcie ruiny (#989), -1 gdy karta nie pokazuje ruiny.
+var _card_ruin_s := -1
 var _battle_wave := -1
 ## Oddziały armii w kolejności oddziałów bitwy, do rozliczenia strat po fali (#164).
 var _battle_ids: Array[int] = []
@@ -1483,6 +1485,10 @@ func _tick() -> void:
 	elif scouting.is_busy() and _selected_id != 0 \
 			and int(grid.kinds.get(_selected_id, -1)) == BuildingTypes.Kind.SCOUT_HOUSE:
 		# odliczanie zwiadu na karcie Chaty tropicieli (#28)
+		_refresh_card()
+	elif _card_ruin_s >= 0 and _selected_id != 0 \
+			and ruin_second(ruins.remaining_ms(_selected_id, now)) != _card_ruin_s:
+		# odliczanie odbudowy i stopień zniszczenia na karcie ruiny (#989), raz na sekundę
 		_refresh_card()
 
 
@@ -4952,7 +4958,8 @@ func _refresh_card() -> void:
 	if pending:
 		status = Lang.t("budowa %s") % Hud.format_time(queue.remaining_ms(_selected_id, _now_ms()))
 	elif ruins.is_ruined(_selected_id, _now_ms()):
-		status = Lang.t("odbudowa %s") % Hud.format_time(ruins.remaining_ms(_selected_id, _now_ms()))
+		# w rogu sam czas do końca odbudowy (#989), co odbudowa znaczy, mówi pierwsza linia treści
+		status = Hud.format_time(ruins.remaining_ms(_selected_id, _now_ms()))
 	var can_upgrade := not pending and level < BuildConfig.max_level(kind, grid.manor_level()) \
 			and BuildQueue.missing_techs(kind, BuildConfig.next_level(kind, level), research).is_empty()
 	var middle_enabled := pending or not BuildingTypes.is_unique(kind)
@@ -4986,6 +4993,11 @@ func _refresh_card() -> void:
 	else:
 		hud.card_info_missing = PackedStringArray() if pending or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL) \
 				else Hud.missing_tokens(BuildConfig.segment_cost(kind, BuildConfig.next_level(kind, level), length), economy.amounts)
+	var now := _now_ms()
+	_card_ruin_s = -1
+	if ruins.is_ruined(_selected_id, now):
+		hud.card_info = ruin_card_info(kind, ruins.percent_destroyed(_selected_id, now)) + "\n" + hud.card_info
+		_card_ruin_s = ruin_second(ruins.remaining_ms(_selected_id, now))
 	hud.card_needs = upgrade_needs(kind, level, grid.manor_level(), pending, research)
 	hud.card_needs_ok = upgrade_needs_ok(kind, level, grid.manor_level(), pending, research)
 	var title := segment_title(BuildingTypes.name_of(kind, research, level), length)
@@ -4994,6 +5006,21 @@ func _refresh_card() -> void:
 		title = TrophyNet.title(t.x, t.z)
 	hud.show_card(title, status, can_upgrade, pending, middle_enabled)
 	queue_redraw()
+
+
+## Pierwsze zdanie karty ruiny po ataku PvP (#989): stopień zniszczenia `percent`, a przy budynku z produkcją
+## surowców także jej kara (Ruins.PRODUCTION_PERCENT) do końca odbudowy.
+static func ruin_card_info(kind: int, percent: int) -> String:
+	var out := Lang.t("W odbudowie po ataku: zniszczony w %d%%.") % percent
+	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
+		out += " " + Lang.t("Produkcja %d%% do końca odbudowy.") % Ruins.PRODUCTION_PERCENT
+	return out
+
+
+## Sekunda odliczania odbudowy na karcie (#989): karta przerysowuje się tylko, gdy ta liczba się zmieni.
+static func ruin_second(remaining_ms: int) -> int:
+	@warning_ignore("integer_division")
+	return (maxi(0, remaining_ms) + 999) / 1000
 
 
 ## Co budynek daje na swoim poziomie `level` (#673), do rzędu „Daje:” karty: surowiec na godzinę (z bonusem

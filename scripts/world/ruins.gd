@@ -88,6 +88,16 @@ func remaining_ms(id: int, now_ms: int) -> int:
 	return ends[id] - now_ms if is_ruined(id, now_ms) else 0
 
 
+## Stopień zniszczenia na karcie budynku (#989): 100 w chwili ataku, maleje liniowo z odbudową, do końca
+## co najmniej 1. Poza ruiną 0.
+func percent_destroyed(id: int, now_ms: int) -> int:
+	var left := remaining_ms(id, now_ms)
+	if left <= 0:
+		return 0
+	var span := maxi(1, ends[id] - starts[id])
+	return (left * 100 + span - 1) / span
+
+
 ## Wygląd budynku w odbudowie: pierwsza trzecia czasu gruz, druga wyrwa, ostatnia pęknięcia.
 func state_of(id: int, now_ms: int) -> int:
 	if not is_ruined(id, now_ms):

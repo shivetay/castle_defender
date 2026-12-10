@@ -545,30 +545,32 @@ static func card_output_rows(output: Array, width: int) -> Array:
 
 
 ## Linie opisu karty: `info` złamane na szerokość `width`, a pod nim linie `needs` (card_needs_lines).
-## Koszt „120 Dr” nie rozrywa się między liniami: liczba i skrót surowca łamią się razem.
+## Koszt „120 Dr” nie rozrywa się między liniami: liczba i skrót surowca łamią się razem. „\n” zaczyna nowy
+## akapit od nowej linii (zdanie o ruinie nad opisem ulepszenia, #989).
 static func card_lines(info: String, needs: String, width: int) -> PackedStringArray:
-	var words := info.split(" ", false)
-	var groups: PackedStringArray = []
-	var i := 0
-	while i < words.size():
-		var w := words[i]
-		var next := words[i + 1] if i + 1 < words.size() else ""
-		if w.is_valid_int() and EconomyConfig.SHORT_NAMES.has(next.trim_suffix(",")):
-			w += " " + next
-			i += 1
-		groups.append(w)
-		i += 1
 	var out: PackedStringArray = []
-	var line := ""
-	for g in groups:
-		var cand := g if line.is_empty() else line + " " + g
-		if line.is_empty() or PixelFont.text_width(cand) <= width:
-			line = cand
-		else:
+	for paragraph in info.split("\n", false):
+		var words := paragraph.split(" ", false)
+		var groups: PackedStringArray = []
+		var i := 0
+		while i < words.size():
+			var w := words[i]
+			var next := words[i + 1] if i + 1 < words.size() else ""
+			if w.is_valid_int() and EconomyConfig.SHORT_NAMES.has(next.trim_suffix(",")):
+				w += " " + next
+				i += 1
+			groups.append(w)
+			i += 1
+		var line := ""
+		for g in groups:
+			var cand := g if line.is_empty() else line + " " + g
+			if line.is_empty() or PixelFont.text_width(cand) <= width:
+				line = cand
+			else:
+				out.append(line)
+				line = g
+		if not line.is_empty():
 			out.append(line)
-			line = g
-	if not line.is_empty():
-		out.append(line)
 	out.append_array(card_needs_lines(needs, width))
 	return out
 
