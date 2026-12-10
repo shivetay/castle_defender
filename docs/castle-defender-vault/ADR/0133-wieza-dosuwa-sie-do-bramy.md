@@ -2,6 +2,7 @@
 
 - **Status:** przyjęty
 - **Data:** 2026-12-10
+- **Issue:** #996
 - **Powiązane:** [[ADR/0132-bez-automatycznego-uszczelniania|ADR 0132]]
 
 ## Kontekst
