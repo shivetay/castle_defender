@@ -5136,9 +5136,10 @@ func _refresh_card() -> void:
 	var length := grid.segment_ids(_selected_id).size()
 	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length, grid.ruler)
 	hud.card_output = card_output(kind, level, research, grid.age())
+	hud.card_info_missing = PackedStringArray() if pending or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL) \
+			else Hud.missing_tokens(BuildConfig.segment_cost(kind, BuildConfig.next_level(kind, level), length), economy.amounts)
 	if hud.card_seal and not pending:
-		hud.card_info = seal_card_info(seal_check, _now_ms())
-		hud.card_info_missing = PackedStringArray()
+		hud.card_info = state_card_info(seal_card_info(seal_check, _now_ms()), kind, level, hud.card_info)
 	elif kind == BuildingTypes.Kind.TAX_COLLECTOR and level >= 1 and not pending:
 		# skrzynia Poborcy (#372): stan z serwera, odbiór przy portrecie władcy
 		hud.card_info = TaxNet.card_info(_tax, TaxCollector.rate(grid.age()), Time.get_ticks_msec(), _tax_known)
@@ -5147,12 +5148,8 @@ func _refresh_card() -> void:
 		hud.card_info = trophy_card_info(grid.trophies.get(_selected_id, Vector3i.ZERO) as Vector3i)
 		hud.card_info_missing = PackedStringArray()
 	elif kind == BuildingTypes.Kind.SCOUT_HOUSE and level >= 1 and not pending:
-		# raport zwiadu jest w budynku (#28): misja w drodze albo ostatni raport
-		hud.card_info = scout_card_info(scouting, _now_ms())
-		hud.card_info_missing = PackedStringArray()
-	else:
-		hud.card_info_missing = PackedStringArray() if pending or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL) \
-				else Hud.missing_tokens(BuildConfig.segment_cost(kind, BuildConfig.next_level(kind, level), length), economy.amounts)
+		# raport zwiadu jest w budynku (#28): misja w drodze albo ostatni raport, pod nim koszt ulepszenia (#1029)
+		hud.card_info = state_card_info(scout_card_info(scouting, _now_ms()), kind, level, hud.card_info)
 	var now := _now_ms()
 	_card_ruin_s = -1
 	if ruins.is_ruined(_selected_id, now):
@@ -5266,6 +5263,15 @@ static func scout_card_info(s: Scouting, now_ms: int) -> String:
 	if not s.reports.is_empty():
 		return Scouting.report_text(s.reports[-1])
 	return Lang.t(SCOUT_HOUSE_INFO)
+
+
+## Opis karty budynku z własnym stanem (raport Stanicy zwiadu, sprawdzanie Komendy umocnień): `state`, a pod nim
+## linia `upgrade` z upgrade_info, żeby gracz widział, ile surowców kosztuje ulepszenie (#1029). Na najwyższym
+## poziomie sam stan.
+static func state_card_info(state: String, kind: int, level: int, upgrade: String) -> String:
+	if level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
+		return state
+	return state + "\n" + upgrade
 
 
 ## Opis karty z kosztem ulepszenia, np. „Ulepsz: 180 Dr 60 Ka 60 Ży, 3:00”. Wymagania są osobno
