@@ -1,7 +1,8 @@
 // scout (#28): zwiad na gracza. Id atakującego idzie wyłącznie z tokenu. Całą walidację i zapis robi
 // `public.begin_scout` (migracja *_scouting.sql): Chata tropicieli, S1 i zwiadowcy z zamku na
 // serwerze, cel z tej samej epoki (#383), naraz jedna misja, 30 na dobę. Wynik losuje się z seeda
-// z kryptograficznego źródła serwera; odpowiedź podaje tylko koniec misji i ilu zwiadowców poszło.
+// z kryptograficznego źródła serwera; odpowiedź podaje tylko koniec misji, ilu zwiadowców poszło i czy zwiad
+// zużył talon z reklamy (#636, ADR 0142: pewny sukces, zwrot kosztu).
 // Wynik i odsłonięte dane daje `scout_reports` po końcu misji.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -103,7 +104,13 @@ Deno.serve(async (req) => {
   }
   // czas do końca w sekundach: klient liczy koniec od swojego zegara, nie od zegara serwera
   const remaining = Math.max(0, Math.ceil((Date.parse(row.ends_at) - Date.now()) / 1000));
-  return json({ id: row.mission_id, remaining_s: remaining, trackers: row.trackers, scouts: row.scouts });
+  return json({
+    id: row.mission_id,
+    remaining_s: remaining,
+    trackers: row.trackers,
+    scouts: row.scouts,
+    voucher: row.voucher === true,
+  });
 });
 
 function known(error: { code?: string; message?: string; details?: string }): string | null {
