@@ -26,7 +26,7 @@ func test_intel_from_server_keeps_only_region_and_valid_entries() -> bool:
 	var i := ScoutIntel.from_server(_intel())
 	assert_eq(i.region, Rect2i(10, 10, 6, 6), "obszar")
 	assert_eq(i.buildings.size(), 2, "budynek spoza obszaru odpada")
-	assert_eq(i.buildings[1], [Rect2i(14, 14, 2, 2), K.TOWER, 3], "rodzaj i poziom")
+	assert_eq(i.buildings[1], [Rect2i(14, 14, 2, 2), K.TOWER, 3, -1], "rodzaj, poziom i brak grotu (#959)")
 	assert_eq(i.squads, [[2, Vector2i(11, 12)]], "oddział spoza obszaru odpada")
 	assert_eq(i.patrols.size(), 1, "patrol z punktem w obszarze")
 	assert_eq(i.traps, [[0, Vector2i(13, 13)]], "zły rodzaj i pułapka spoza obszaru odpadają")
