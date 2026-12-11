@@ -419,7 +419,7 @@ deno_version = 2
 [functions.attack_push]
 verify_jwt = false
 
-# #1013 (ADR 0139): woła ją tylko pg_cron z nagłówkiem X-Push-Secret, bez JWT gracza
+# #1013 (ADR 0140): woła ją tylko pg_cron z nagłówkiem X-Push-Secret, bez JWT gracza
 [functions.merchant_push]
 verify_jwt = false
 

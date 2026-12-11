@@ -531,7 +531,7 @@ zwiad,scouting
 Żelazo,Iron
 Żywność,Food
 skrót:Balista,Ballista
-skrót:Basteja,Bastion
+skrót:Basteja,Rnd bastion
 skrót:Baszta,Tower
 skrót:Bombarda,Bombard
 skrót:Brama,Gate
@@ -970,7 +970,7 @@ Wielki piec,Blast furnace
 Hajducy,Hajduks
 Gwardia,Guard
 Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul,Revetted earthen curtain (Wall from lvl 21): -55% damage from shot
-"bastiony +25% obrażeń, brak martwych pól (efekt wkrótce)","bastions +25% damage, no dead ground (effect soon)"
+"Bastion: +25% obrażeń strzał i kul, najpierw bije wrogów pod murem","Bastion: +25% arrow and cannonball damage, hits foes at the wall first"
 "budynek Odlewnia dział, podwaja wydobycie żelaza","building Cannon foundry, doubles iron mining"
 jednostka Hajduk (następca Puklerznika),unit Hajduk (succeeds the Buckler man)
 jednostka Gwardzista z partyzaną (następca Pikiniera),unit Guardsman with partisan (succeeds the Pikeman)
@@ -2035,3 +2035,19 @@ Odznaka top 10 PvE,Top 10 PvE badge
 ", epoka %s",", age %s"
 %s wkrótce,%s soon
 "Przy stawianiu przycisk orientacji w kolumnie przełącza budynek między 3×2 a 2×3. Ulepszenie zachowuje to ustawienie.","When placing, the orientation button in the column switches the building between 3×2 and 2×3. Upgrades keep that orientation."
+Bastion,Bastion
+skrót:Bastion,Bastion
+Od Dworu,From Manor
+Najpierw dotknij miejsca na Bastion,First tap a spot for the Bastion
+Pn,N
+Pn-Wsch,NE
+Wsch,E
+Pd-Wsch,SE
+Pd,S
+Pd-Zach,SW
+Zach,W
+Pn-Zach,NW
+Limit tych budynków przy tym Dworze,Limit of these buildings for this Manor reached
+"Pięciokątny wał z dwoma działami; kurtyna łączy się z nim tylko od szyi, grot obracasz przy stawianiu","Five-sided rampart with two cannons; the curtain joins it only at the gorge, turn the tip when placing"
+"Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej.","When placing, the orientation button turns the tip by 45° (8 directions); at first the tip points away from the Manor. The curtain joins a Bastion only at its gorge, on the castle side. Manor V.1 allows 2 Bastions, each further Manor level one more."
+"Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem.","Crossfire (O17): Bastion arrows and cannonballs hit 25% harder, and the Bastion hits foes at the wall first."

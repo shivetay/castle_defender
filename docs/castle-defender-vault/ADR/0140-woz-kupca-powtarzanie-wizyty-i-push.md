@@ -1,4 +1,4 @@
-# ADR 0139: Wóz kupca: zapis wizyty przez RPC, powtarzanie i push o przyjeździe
+# ADR 0140: Wóz kupca: zapis wizyty przez RPC, powtarzanie i push o przyjeździe
 
 - **Status:** przyjęty
 - **Data:** 2026-12-11
@@ -42,7 +42,7 @@ Do tego każdą wizytę trzeba było ustawiać ręcznie, a gracz nie wiedział, 
 
 ## Konsekwencje
 
-- Migracja `20270116100000_merchant_visit_repeat_push.sql`, Edge Function `merchant_push`, wspólne `_shared/fcm.ts`.
+- Migracja `20270117100000_merchant_visit_repeat_push.sql`, Edge Function `merchant_push`, wspólne `_shared/fcm.ts`.
 - Panel admina (`castle_defender_admin`): zakładka „Wóz” woła RPC i ma wybór powtarzania; migrację wgrywa się przed panelem.
 - Push o wozie idzie istniejącym kanałem Androida „attacks” (kanały tworzy wtyczka DunholdPush; osobny kanał to zmiana
   wtyczki).

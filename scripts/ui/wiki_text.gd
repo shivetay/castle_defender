@@ -20,6 +20,9 @@ const STARTING_GROUP := "budynek startowy zamku"
 const FOUNDRY_IRON_TEXT := "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek."
 ## Budynek 3×2 obraca się przy stawianiu (#368, BuildingTypes.can_rotate).
 const ROTATE_TEXT := "Przy stawianiu przycisk orientacji w kolumnie przełącza budynek między 3×2 a 2×3. Ulepszenie zachowuje to ustawienie."
+## Bastion (#959, ADR 0139): grot, szyja, limit i O17, czego dane nie mówią.
+const BASTION_TEXT := "Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej."
+const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
 
@@ -260,6 +263,9 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
 	if BuildingTypes.can_rotate(kind):
 		out.append(Lang.t(ROTATE_TEXT))
+	if kind == BuildingTypes.Kind.BASTION:
+		out.append(Lang.t(BASTION_TEXT))
+		out.append(Lang.t(CROSSFIRE_TEXT))
 	var tech: String = BuildConfig.REQUIRED_TECH.get(kind, "")
 	if not tech.is_empty():
 		out.append(Lang.t("Wymaga badania: %s.") % TechTree.tech_name(tech))

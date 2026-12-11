@@ -1,4 +1,4 @@
--- Testy wizyty wozu kupca z panelu admina, powtarzania i pusha (#1013, ADR 0139,
+-- Testy wizyty wozu kupca z panelu admina, powtarzania i pusha (#1013, ADR 0140,
 -- migracja `*_merchant_visit_repeat_push.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: wizytę zapisuje tylko admin przez `set_merchant_visit` (gracz i anon nie), z regułami okna, powtarzania
 -- i długości; seria co tydzień/co miesiąc liczy się od pierwszego przyjazdu w czasie polskim (31. → ostatni dzień

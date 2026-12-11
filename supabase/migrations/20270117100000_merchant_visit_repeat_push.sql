@@ -1,4 +1,4 @@
--- #1013: wóz kupca: zapis wizyty z panelu admina, powtarzanie i push o przyjeździe (ADR 0139, wizyta z ADR 0120).
+-- #1013: wóz kupca: zapis wizyty z panelu admina, powtarzanie i push o przyjeździe (ADR 0140, wizyta z ADR 0120).
 --
 -- 1. Zapis wizyty. Panel admina wołał `update(...).select("key")` na `public.feature_flags`, a PostgREST robi przy
 --    tym `RETURNING feature_flags.*`. Kolumn `id` i `updated_by` nikt poza serwerem nie czyta (`*_feature_flags.sql`),
@@ -137,7 +137,7 @@ begin
 end;
 $$;
 comment on function public.set_merchant_visit(timestamptz, timestamptz, boolean, text) is
-  'Wizyta wozu kupca z panelu admina (#1013, ADR 0139): okno, włączenie i powtarzanie (none, week, month) flagi offer.merchant_wagon. Tylko admin (forbidden), błędy bad_window, bad_repeat, visit_too_long.';
+  'Wizyta wozu kupca z panelu admina (#1013, ADR 0140): okno, włączenie i powtarzanie (none, week, month) flagi offer.merchant_wagon. Tylko admin (forbidden), błędy bad_window, bad_repeat, visit_too_long.';
 revoke all on function public.set_merchant_visit(timestamptz, timestamptz, boolean, text) from public, anon, authenticated;
 grant execute on function public.set_merchant_visit(timestamptz, timestamptz, boolean, text) to authenticated;
 
@@ -278,7 +278,7 @@ begin
 end;
 $$;
 comment on function public.merchant_push_due(integer) is
-  'Push o wozie kupca (#1013, ADR 0139): następna partia tokenów z włączonym przełącznikiem Wóz kupca do pusha przy przyjeździe albo godzinę przed odjazdem, raz na wizytę. Tylko service_role (Edge Function merchant_push).';
+  'Push o wozie kupca (#1013, ADR 0140): następna partia tokenów z włączonym przełącznikiem Wóz kupca do pusha przy przyjeździe albo godzinę przed odjazdem, raz na wizytę. Tylko service_role (Edge Function merchant_push).';
 revoke all on function public.merchant_push_due(integer) from public, anon, authenticated;
 grant execute on function public.merchant_push_due(integer) to service_role;
 
@@ -322,7 +322,7 @@ begin
 end;
 $$;
 comment on function private.merchant_tick() is
-  'Cron (#1013, ADR 0139): co minutę przesuwa wizytę wozu z powtarzaniem i woła Edge Function merchant_push, gdy push czeka. Tylko właściciel (pg_cron).';
+  'Cron (#1013, ADR 0140): co minutę przesuwa wizytę wozu z powtarzaniem i woła Edge Function merchant_push, gdy push czeka. Tylko właściciel (pg_cron).';
 revoke all on function private.merchant_tick() from public, anon, authenticated, service_role;
 
 create extension if not exists pg_cron with schema pg_catalog;

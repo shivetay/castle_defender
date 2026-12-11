@@ -40,9 +40,9 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_true(not TechTree.is_key(code), "%s nie jest kluczowa" % code)
 		assert_true(not TechTree.is_doctrine(code) and not TechTree.is_leveled(code), "%s nie jest doktryną" % code)
 		assert_eq(TechTree.max_level(code, 4), 1, "%s ma jeden poziom" % code)
-		assert_eq(TechTree.effect(code).ends_with("wkrótce)"), not code in ["O15", "G13", "A56", "A57"], "%s: efekt wejdzie w swoim tickecie" % code)
+		assert_eq(TechTree.effect(code).ends_with("wkrótce)"), not code in ["O15", "O17", "G13", "A56", "A57"], "%s: efekt wejdzie w swoim tickecie" % code)
 		assert_true(not TechTree.COST_FACTOR.has(code), "%s bez mnożnika kosztu" % code)
-		assert_eq(Battle.battle_tech_codes().has(code), code == "O15", "%s w bitwie tylko O15 (tabela kul, #958)" % code)
+		assert_eq(Battle.battle_tech_codes().has(code), code in ["O15", "O17"], "%s w bitwie tylko O15 (tabela kul, #958) i O17 (Bastion, #959)" % code)
 		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia produkcji" % code)
 		var lab := BuildingTypes.Kind.BARRACKS if int(want[0]) == TechTree.Branch.ATTACK else BuildingTypes.Kind.MANOR
 		assert_eq(ResearchConfig.research_building(code), lab, "%s: badanie w budynku gałęzi" % code)

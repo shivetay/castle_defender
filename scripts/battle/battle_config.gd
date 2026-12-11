@@ -47,6 +47,8 @@ const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.TOWER: 250,
 	## Baszta okrągła (#444): odporniejsza od czworobocznej. TYMCZASOWE.
 	BuildingTypes.Kind.ROUND_TOWER: 300,
+	## Bastion (#959, ADR 0139): ziemny wał z ceglaną okładziną, mocniejszy od Baszty okrągłej. TYMCZASOWE.
+	BuildingTypes.Kind.BASTION: 350,
 	BuildingTypes.Kind.MANOR: 400,
 	BuildingTypes.Kind.KEEP: 600,
 	## Kopiec (#35): usypana ziemia, trudna do rozkopania.
@@ -329,6 +331,11 @@ const BALL_UNITS: Array[int] = [UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERI
 ## Baszta artyleryjska (#614, Baszta okrągła od poziomu 16) z O11 obrońcy: tyle miejsc na działo (Battle.gun_slots).
 ## Każde miejsce to jedna kula na przeładowanie. TYMCZASOWE.
 const ARTILLERY_TOWER_GUN_SLOTS := 1
+## Bastion (#959, ADR 0139) z O11 obrońcy: dwa miejsca na działa (jak Baszta artyleryjska, Battle.gun_slots).
+const BASTION_GUN_SLOTS := 2
+## O17 Krzyżowy ogień (#959): strzały i kule z Bastionu zadają tyle procent obrażeń, a Bastion bez celu z priorytetu
+## bierze najpierw wroga pod murem (jak Baszta okrągła, brak martwych pól). TYMCZASOWE.
+const CROSSFIRE_PERCENT := 125
 ## Działa obrońcy w Basztach artyleryjskich (#629, ADR 0081): strzelają obok strzał baszty, tylko gdy obrońca ma żywą
 ## Prochownię (TOWER_GUN_SUPPLY_KINDS), bez zużycia prochu. Kula zadaje TOWER_GUN_ATTACK (z rozrzutem) celowi,
 ## a innym atakującym w obszarze 3×3 wokół niego (AREA_RADIUS) AREA_UNIT_PERCENT%. Zasięg w kratkach od środka baszty,

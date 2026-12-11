@@ -1,4 +1,4 @@
-// merchant_push (#1013, ADR 0139): push o wozie kupca przy przyjeździe i godzinę przed odjazdem, raz na wizytę.
+// merchant_push (#1013, ADR 0140): push o wozie kupca przy przyjeździe i godzinę przed odjazdem, raz na wizytę.
 // Woła go wyłącznie `pg_cron` co minutę (`private.merchant_tick` przez pg_net, tylko gdy push czeka), nie klient.
 // Funkcja działa bez weryfikacji JWT (`verify_jwt = false`), a jedynym uwierzytelnieniem jest nagłówek
 // `X-Push-Secret` równy sekretowi `PUSH_CRON_SECRET` (ten sam co w `attack_push`). Bez sekretu albo przy złym
