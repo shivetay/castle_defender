@@ -29,6 +29,13 @@ Decyzje właścicielki (grillowanie w #966, 11.12.2026):
 - **Fala epoki V:** 8 Hajduków, 3 Muszkieterów, 3 Gwardzistów i 1 Rycerz. Rycerz stoi w miejscu Rajtara do #965;
   liczby (8, 3, 3, 1) i pułap wzrostu zostają, więc serwer liczy rozmiar fali jak dotąd.
 - **Towary fali epoki V:** len, surowe skóry, węgiel drzewny, żelazo i proch, każdy po rozmiar fali / 5.
+- **Nic z epoki V przed otwarciem epoki V.** Treść epoki V ma być dostępna dopiero wtedy, gdy da się zlecić przebudowę
+  Dworu na V (`Ages.OPEN_COUNT`). Boty pilnuje epoka zamku (klient pokazuje boty do `grid.age()`, serwer `bot_locked`).
+  Fale szły dotąd przez wszystkie epoki z `AGE_BASES` bez względu na epokę gracza, więc po pułapie epoki IV fala byłaby
+  z epoki V. Teraz idą tylko przez epoki otwarte (`PveWaves.open_ages`, na serwerze `v_ages` w
+  `private.pve_endless_wave` = 4): pułap wzrostu stoi w epoce IV (80 wrogów, nagroda ×4, towary IV), a skład i proch
+  epoki V wejdą razem z otwarciem epoki V. To cofa przesunięcie pułapu na epokę V z
+  [[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]] do czasu otwarcia epoki.
 - **Serwer** (migracja `20270118100000_age_five_bots_and_waves.sql`): wiersze `bot_castles` 80–99, `bots_beaten` do 100,
   `private.pve_wave_goods` z prochem; `start_attack` przyjmuje `bot_idx` 0–99. Bramka epoki bota
   ([[ADR/0083-bot-nie-z-wyzszej-epoki-na-serwerze|ADR 0083]]) zostaje bez zmian, więc boty epoki V atakuje tylko gracz
@@ -47,6 +54,8 @@ Decyzje właścicielki (grillowanie w #966, 11.12.2026):
   Boty epoki V są nowe, więc worker weryfikacji potrzebuje packa z tej wersji gry.
 - Migrację wgrywa właścicielka razem z wydaniem klienta. Starszy klient nie zna botów 80–99 i nie wyśle ich `bot_idx`.
 - PR Rajtara (#965) zmienia tylko jednostkę w `PveWaves.AGE_BASES[4]` (i opis w tym ADR).
+- Otwarcie epoki V to `Ages.OPEN_COUNT = 5` w grze i migracja z `v_ages` = 5 w `private.pve_endless_wave`; test
+  `test_pve_endless_rewards` pilnuje, że obie liczby są równe.
 
 ## Dotknięte notatki
 

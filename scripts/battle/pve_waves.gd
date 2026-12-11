@@ -47,6 +47,8 @@ const ENDLESS_MIN_S := 30
 ## Składy bazowe fal po samouczku, po epokach (I–V): 8 lekkiej piechoty, 3 strzelców, 3 ciężkiej piechoty, 1 konny.
 ## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz. Epoka V (#956, ADR 0126) przesuwa
 ## pułap wzrostu fal na siebie; od #966 ma własne jednostki, a konnym zostaje Rycerz do czasu Rajtara (#965).
+## Fale idą tylko przez epoki otwarte dla gracza (`open_ages`, Ages.OPEN_COUNT): dopóki przebudowy Dworu na V nie da się
+## zlecić, pułap stoi w epoce IV i nikt nie dostaje jednostek ani prochu epoki V (#966, ADR 0141).
 const AGE_BASES: Array = [
 	[[U.AXE_WARRIOR, 8], [U.JAVELINEER, 3], [U.ARCHER, 3], [U.RIDER, 1]],
 	[[U.SPEARMAN, 8], [U.REFLEX_ARCHER, 3], [U.GAMBESON_WARRIOR, 3], [U.LANCER, 1]],
@@ -100,12 +102,18 @@ static func scaled(n: int, k: int) -> int:
 	return (n * (100 + GROWTH_PERCENT * k) + 99) / 100
 
 
+## Epoki fal po samouczku: składy z AGE_BASES, ale tylko epoki otwarte dla gracza (Ages.OPEN_COUNT). Serwer ma tę samą
+## granicę (`v_ages` w `private.pve_endless_wave`).
+static func open_ages() -> int:
+	return mini(AGE_BASES.size(), Ages.OPEN_COUNT)
+
+
 ## Epoka i krok wzrostu fali po samouczku: Vector2i(epoka, k). W epoce I k zaczyna od 1 (fala 6 to fala 5 +20%),
-## w kolejnych od 0. Po ostatniej epoce fale zostają na jej najwyższym kroku w limicie MAX_ENEMIES.
+## w kolejnych od 0. Po ostatniej otwartej epoce (open_ages) fale zostają na jej najwyższym kroku w limicie MAX_ENEMIES.
 static func endless_step(wave: int) -> Vector2i:
 	var left := wave - COUNT
-	var last := AGE_BASES.size() - 1
-	for age in AGE_BASES.size():
+	var last := open_ages() - 1
+	for age in open_ages():
 		var first := _first_step(age)
 		var steps := _last_step(age) - first + 1
 		if left < steps or age == last:

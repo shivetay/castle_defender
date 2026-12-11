@@ -50,9 +50,9 @@ $$;
 select is(private.pve_wave_reward(5), '{200, 120, 200, 0}'::integer[], 'fala 6: 20 wrogów epoki I');
 select is(private.pve_wave_reward(26), '{300, 180, 300, 0}'::integer[], 'fala 27: 15 wrogów epoki II, razy 2');
 select is(private.pve_wave_reward(4), '{500, 300, 500, 50}'::integer[], 'fala samouczka bez zmian');
-select is(private.pve_endless_wave(9999), '{4, 80}'::integer[], 'pułap: 80 wrogów epoki V (#956)');
+select is(private.pve_endless_wave(9999), '{3, 80}'::integer[], 'pułap: 80 wrogów epoki IV, póki epoka V zamknięta (#966)');
 select is(private.pve_wave_goods(5), '{"0": 4, "2": 4, "3": 4, "4": 4, "5": 4}'::jsonb, 'towary fali 6');
-select is(private.pve_wave_goods(9999), '{"0": 16, "5": 16, "22": 16, "23": 16, "35": 16}'::jsonb, 'towary epoki V z prochem (#966)');
+select is(private.pve_wave_goods(9999), '{"0": 16, "5": 16, "22": 16, "23": 16}'::jsonb, 'towary epoki IV, bez prochu, póki epoka V zamknięta (#966)');
 select is(private.pve_wave_goods(4), '{}'::jsonb, 'samouczek bez towarów');
 
 -- ---- zamek po samouczku ----

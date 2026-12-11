@@ -196,8 +196,9 @@ w sekcji „Następny etap”.
   25600/19200/12800 i 5 h (ADR 0125), doktryny zostają do poziomu 5, a donżon skacze na poziom 21. Paleta `AGE_V`:
   darń (`TURF`), cegła kurtyn (`BRICK_RED`), piaskowiec (`SANDSTONE`) i fioletowy proporzec (`AGE_V_ACCENT`).
   Dwór ma własny rysunek na każdym poziomie epoki V, inne budynki na 21–25 wyglądają jak na IV.5. Fale po
-  samouczku mają pułap w epoce V. Od #966 (ADR 0141) fala epoki V to Hajducy, Muszkieterowie, Gwardziści i Rycerz
-  (do Rajtara, #965) i daje też proch, a Wyprawa ma 20 botów epoki V na poziomach 21–25 z Bastionami.
+  samouczku idą tylko przez epoki otwarte (`Ages.OPEN_COUNT`), więc póki epoka V jest zamknięta, pułap stoi w epoce IV.
+  Od #966 (ADR 0141) fala epoki V ma Hajduków, Muszkieterów, Gwardzistów i Rycerza (do Rajtara, #965) i daje też
+  proch, a Wyprawa ma 20 botów epoki V na poziomach 21–25 z Bastionami; jedno i drugie gracz zobaczy dopiero w epoce V.
   Migracja `age_five_balance` powtarza liczby na serwerze (wgrywa właścicielka). Liczby epoki V są tymczasowe.
 - Technologie epoki V w drzewku (#957): O15 Okładziny ziemne i O17 Krzyżowy ogień (po O14), G13 Wielki piec
   (po G10 i G23), A56 Hajducy (po A55) i A57 Gwardia (po A49 i A24), w podzakładce V każdej gałęzi. Efekty są

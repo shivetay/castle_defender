@@ -398,7 +398,7 @@ func test_bots_and_waves_for_age_five_player() -> bool:
 	assert_true(not BotRoster.waits_for_age(BotRoster.COUNT, 4), "kampania nie czeka na epokę")
 	assert_eq(PveWaves.AGE_BASES.size(), Ages.COUNT, "skład fal na każdą epokę")
 	assert_eq(PveWaves.ENDLESS_GOODS.size(), Ages.COUNT, "towary fal na każdą epokę")
-	assert_eq(PveWaves.enemy_age(PveWaves.MAX_WAVE), 4, "pułap wzrostu fal w epoce V")
+	assert_eq(PveWaves.enemy_age(PveWaves.MAX_WAVE), Ages.OPEN_COUNT - 1, "pułap fal w ostatniej otwartej epoce")
 	return true
 
 

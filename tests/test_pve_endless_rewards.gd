@@ -4,10 +4,9 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261212110000_pve_endless_rewards.sql"
 const FUNCTION := "res://supabase/functions/pve_wave/index.ts"
-## Najnowsze `private.pve_endless_wave`: składy po epokach (#956: epoka V).
-const AGES_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze `private.pve_wave_goods`: towary po epokach (#966: proch w epoce V).
-const GOODS_MIGRATION := "res://supabase/migrations/20270118100000_age_five_bots_and_waves.sql"
+## Najnowsze `private.pve_endless_wave` i `private.pve_wave_goods`: składy, epoki otwarte i towary po epokach
+## (#966: proch w epoce V, fale tylko do Ages.OPEN_COUNT).
+const AGES_MIGRATION := "res://supabase/migrations/20270118100000_age_five_bots_and_waves.sql"
 
 
 static func _list(a: Array) -> String:
@@ -44,9 +43,11 @@ func test_matches_migration() -> bool:
 	assert_true(sql.contains("array[%d * w[2] * (w[1] + 1), %d * w[2] * (w[1] + 1), %d * w[2] * (w[1] + 1), %d]"
 			% [res[0], res[1], res[2], res[3]]), "nagroda za wroga w funkcji")
 	var goods := _list(PveWaves.ENDLESS_GOODS)
-	var goods_sql := FileAccess.get_file_as_string(GOODS_MIGRATION)
-	assert_true(goods_sql.contains("ENDLESS_GOODS = " + goods) and goods_sql.contains("'%s'::jsonb -> w[1]" % goods),
+	assert_true(ages_sql.contains("ENDLESS_GOODS = " + goods) and ages_sql.contains("'%s'::jsonb -> w[1]" % goods),
 			"towary epok")
+	assert_true(ages_sql.contains("Ages.OPEN_COUNT = %d" % Ages.OPEN_COUNT)
+			and ages_sql.contains("v_ages integer := least(jsonb_array_length(v_bases), %d);" % Ages.OPEN_COUNT),
+			"fale tylko przez epoki otwarte, jak PveWaves.open_ages")
 	assert_true(sql.contains("GOODS_PER_ENEMIES = %d" % PveWaves.GOODS_PER_ENEMIES)
 			and sql.contains("w[2] / %d" % PveWaves.GOODS_PER_ENEMIES), "towar na wrogów")
 	assert_true(sql.contains("ENDLESS_DAILY_REWARDS = %d" % PveWaves.ENDLESS_DAILY_REWARDS)
@@ -71,5 +72,7 @@ func test_matches_migration() -> bool:
 func test_reference_waves() -> bool:
 	assert_eq(PveWaves.reward(PveWaves.COUNT), [200, 120, 200, 0] as Array[int], "fala 6 (pgTAP: ta sama liczba)")
 	assert_eq(PveWaves.reward(PveWaves.COUNT + 21), [300, 180, 300, 0] as Array[int], "fala 27 (pgTAP)")
-	assert_eq(PveWaves.size(PveWaves.MAX_WAVE), 80, "pułap epoki V (pgTAP)")
+	assert_eq(PveWaves.size(PveWaves.MAX_WAVE), 80, "pułap ostatniej otwartej epoki (pgTAP)")
+	assert_eq(PveWaves.enemy_age(PveWaves.MAX_WAVE), 3, "pułap w epoce IV, póki epoka V zamknięta (pgTAP)")
+	assert_eq(PveWaves.reward(PveWaves.MAX_WAVE), [3200, 1920, 3200, 0] as Array[int], "nagroda na pułapie (pgTAP)")
 	return true

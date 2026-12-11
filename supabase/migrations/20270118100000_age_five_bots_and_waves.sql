@@ -10,10 +10,15 @@
 -- Tabela zostaje tylko do odczytu dla klientów (RLS i uprawnienia z `*_init_pvp_schema.sql`).
 --
 -- Fale PvE po samouczku (PveWaves, ADR 0103): epoka V ma od #966 własne jednostki (Hajduk, Muszkieter, Gwardzista,
--- Rycerz do czasu Rajtara #965) w tych samych liczbach (AGE_BASES bez zmian, `private.pve_endless_wave` zostaje),
--- a jej towary to surowce epok III–IV i proch (decyzja właścicielki, #966):
+-- Rycerz do czasu Rajtara #965) w tych samych liczbach (AGE_BASES bez zmian), a jej towary to surowce epok III–IV
+-- i proch (decyzja właścicielki, #966):
 --   ENDLESS_GOODS = [[0, 2, 3, 4, 5], [0, 2, 3, 4, 5], [5, 0, 22, 23], [5, 0, 22, 23], [5, 0, 22, 23, 35]]
 -- (35 = GoodsConfig.Good.POWDER), każdy po rozmiar fali / 5.
+--   AGE_BASES = [[8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1]] (liczby bez zmian).
+-- Fale idą jednak tylko przez epoki otwarte dla gracza (Ages.OPEN_COUNT = 4, PveWaves.open_ages, ADR 0141): dopóki
+-- przebudowy Dworu na V nie da się zlecić, pułap wzrostu stoi w epoce IV (`v_ages` = 4 w `private.pve_endless_wave`),
+-- więc nikt nie dostaje prochu ani nagrody ×5 epoki V. Do tej pory (`*_age_five_balance.sql`) fale po pułapie epoki IV
+-- przechodziły do epoki V ze składem IV, ale z nagrodą ×5. Migracja, która otworzy epokę V, podnosi `v_ages` do 5.
 --
 -- Zgodność ze starszym klientem: starszy klient nie widzi botów 80–99 (jego BotRoster.COUNT = 80) i nie wyśle
 -- `bot_idx` ponad 79; proch z fali epoki V przyjdzie mu jak każdy towar (`goods_applied`). Nowych danych o graczu nie ma.
@@ -75,8 +80,41 @@ comment on function private.advance_bots_beaten() is
   'Kampania botów (#386, #433, #608, #966): po wygranej z zamkiem bot_idx = players.bots_beaten podbija licznik o 1 (najwyżej 100).';
 
 -- ---------------------------------------------------------------------------------------------
--- Towary fal PvE epoki V z prochem
+-- Fale PvE: tylko epoki otwarte dla gracza; towary epoki V z prochem
 -- ---------------------------------------------------------------------------------------------
+
+-- ciało jak w `20270107100000_age_five_balance.sql`; zmienia się tylko liczba epok fal (v_ages: Ages.OPEN_COUNT)
+create or replace function private.pve_endless_wave(p_wave integer)
+returns integer[]
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  v_bases jsonb := '[[8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1]]';
+  v_ages integer := least(jsonb_array_length(v_bases), 4);
+  v_left integer := p_wave - 5;
+  v_first integer;
+  v_last integer;
+  v_steps integer;
+begin
+  for a in 0 .. v_ages - 1 loop
+    v_first := case when a = 0 then 1 else 0 end;
+    v_last := v_first;
+    while private.pve_endless_total(v_bases -> a, v_last + 1) <= 80 loop
+      v_last := v_last + 1;
+    end loop;
+    v_steps := v_last - v_first + 1;
+    if v_left < v_steps or a = v_ages - 1 then
+      return array[a, private.pve_endless_total(v_bases -> a, v_first + least(v_left, v_steps - 1))];
+    end if;
+    v_left := v_left - v_steps;
+  end loop;
+  return null;
+end;
+$$;
+revoke all on function private.pve_endless_wave(integer) from public, anon, authenticated;
+grant execute on function private.pve_endless_wave(integer) to service_role;
 
 -- ciało jak w `20270107100000_age_five_balance.sql`; zmienia się tylko lista towarów epoki V
 create or replace function private.pve_wave_goods(p_wave integer)
