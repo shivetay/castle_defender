@@ -123,6 +123,18 @@ const FIRST_AGE := {
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.
 const BASTION_LIMIT_FIRST := 2
+## Limit liczby budynków na rodzaj w epokach Dworu I–V (#1025, ADR 0145), z placami budowy i ruinami. Rozbiórka zwalnia
+## miejsce, a zamek, który ma ich więcej z czasów przed limitem, zostaje bez zmian, tylko nie postawi kolejnego.
+## Serwer liczy ten sam limit (`private.building_count_limit`). TYMCZASOWE.
+const COUNT_LIMITS := {
+	K.LUMBER_HUT: [4, 6, 8, 10, 12], K.FARM: [4, 6, 8, 10, 12],
+	K.QUARRY: [4, 6, 8, 10, 12], K.FISHER: [4, 6, 8, 10, 12],
+	K.WAREHOUSE: [5, 6, 7, 8, 9],
+}
+## Miejsca ponad limit za złoto (#1025): najwyżej MAX_BUILDING_SLOTS na rodzaj, na stałe do końca sezonu, po cenach
+## BUILDING_SLOT_GOLD (pierwsze, drugie). Zakup przyjmuje serwer (`castles.building_slots`). TYMCZASOWE.
+const MAX_BUILDING_SLOTS := 2
+const BUILDING_SLOT_GOLD: Array[int] = [300, 800]
 ## Najwyższy poziom rodzaju (narastająco), gdy kończy się przed ostatnią epoką: Częstokół (#390, ADR 0092) tylko
 ## w epoce II, do poziomu 10. Bez wpisu budynek rośnie z Dworem do Ages.MAX_TOTAL_LEVEL.
 const LAST_LEVEL := {K.STAKES: 10}
@@ -376,12 +388,28 @@ static func max_level(kind: int, manor_level: int) -> int:
 
 ## Ile budynków rodzaju `kind` (z placami budowy i ruinami) może stać przy Dworze na poziomie `manor_level`, albo -1 bez
 ## limitu. Bastion (#959): 0 przed epoką V, potem BASTION_LIMIT_FIRST na V.1 i +1 na każdy kolejny poziom Dworu.
-static func count_limit(kind: int, manor_level: int) -> int:
+## Budynki produkcji i Magazyn (#1025, ADR 0145): COUNT_LIMITS dla epoki Dworu plus `slots` miejsc kupionych za złoto.
+static func count_limit(kind: int, manor_level: int, slots: int = 0) -> int:
+	if COUNT_LIMITS.has(kind):
+		var limits: Array = COUNT_LIMITS[kind]
+		return int(limits[Ages.of_level(manor_level)]) + clampi(slots, 0, MAX_BUILDING_SLOTS)
 	if kind != BuildingTypes.Kind.BASTION:
 		return -1
 	if Ages.of_level(manor_level) < int(FIRST_AGE[kind]):
 		return 0
 	return BASTION_LIMIT_FIRST + Ages.local_level(manor_level) - 1
+
+
+## Czy rodzaj `kind` ma limit z epoki Dworu, ponad który można dokupić miejsca za złoto (#1025).
+static func has_building_slots(kind: int) -> bool:
+	return COUNT_LIMITS.has(kind)
+
+
+## Cena kolejnego miejsca ponad limit rodzaju, gdy kupiono już `bought` (#1025); -1 po MAX_BUILDING_SLOTS.
+static func building_slot_price(bought: int) -> int:
+	if bought < 0 or bought >= MAX_BUILDING_SLOTS:
+		return -1
+	return BUILDING_SLOT_GOLD[bought]
 
 
 ## Technologie wymagane do zbudowania poziomu `level` już stojącego budynku: przebudowa Dworu na nową
