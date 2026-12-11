@@ -1883,7 +1883,7 @@ Dziedzictwo,Legacy
 W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.,At most %d legacy squad in an attack. In defence only the first one fights.
 "Harcownik rzuca w biegu, odskakuje przed zwarciem i nie bije budynków.","The Skirmisher throws on the run, backs off from melee and does not hit buildings."
 W Sezonie 1 Harcownika dostają ligi %s i %s.,In Season 1 the Skirmisher goes to the %s and %s leagues.
-"Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie.","Once unlocked, the Keep card has a %s button that opens training."
+"Po odblokowaniu karta Donżonu ma przycisk z hełmem (%s), który otwiera szkolenie.","Once unlocked, the Keep card has a helmet button (%s) that opens training."
 "Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej.","The Keep then flies a pennant in the colour of the league chosen in the Treasury, by default the best one."
 Biorą jednostki: %s.,Used by units: %s.
 Biorą wytwórcy: %s.,Used by makers: %s.
