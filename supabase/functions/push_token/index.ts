@@ -1,6 +1,7 @@
 // push_token (#30, ADR 0012): zapis albo usunięcie tokenu FCM urządzenia gracza. Id gracza idzie wyłącznie
 // z tokenu JWT, nigdy z treści. Klient nie ma uprawnień do `public.push_tokens`, więc to jedyna droga zapisu.
-// Treść: {"token": "<token FCM>", "attacks": true|false} zapisuje token z przełącznikiem „Ataki”,
+// Treść: {"token": "<token FCM>", "attacks": true|false, "merchant": true|false} zapisuje token z przełącznikami
+// „Ataki” i „Wóz kupca” (#1013; starszy klient bez `merchant`: przełącznik wozu zostaje, jaki był),
 // {"token": "<token FCM>", "remove": true} usuwa własny token (wyłączenie powiadomień na urządzeniu).
 // Odpowiedź: {"ok": true}; ponad 20 zapisów na godzinę: 429 {"error": "rate_limited"}. Token nie trafia do logów ani do odpowiedzi.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -49,7 +50,8 @@ Deno.serve(async (req) => {
   const b = body as Record<string, unknown>;
   const keys = Object.keys(b).sort().join(",");
   const remove = keys === "remove,token" && b.remove === true;
-  const register = keys === "attacks,token" && typeof b.attacks === "boolean";
+  const register = (keys === "attacks,token" || (keys === "attacks,merchant,token" && typeof b.merchant === "boolean"))
+    && typeof b.attacks === "boolean";
   if (!remove && !register) {
     return json({ error: "invalid_body" }, 400);
   }
@@ -63,7 +65,12 @@ Deno.serve(async (req) => {
   }
   const { error } = remove
     ? await admin.rpc("push_token_unregister", { p_player: userData.user.id, p_token: b.token })
-    : await admin.rpc("push_token_register", { p_player: userData.user.id, p_token: b.token, p_attacks: b.attacks });
+    : await admin.rpc("push_token_register", {
+      p_player: userData.user.id,
+      p_token: b.token,
+      p_attacks: b.attacks,
+      p_merchant: typeof b.merchant === "boolean" ? b.merchant : null,
+    });
   if (error) {
     // limit 20 zapisów na godzinę (push_token_register, review #402)
     if (error.code === "P0001" && /\brate_limited\b/.test(`${error.message ?? ""} ${error.details ?? ""}`)) {

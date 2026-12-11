@@ -194,8 +194,9 @@ var push_prompt: PushPrompt
 ## Okno przed falą Oblężenia (#753): skład fali i nagroda, fala rusza po „Zacznij”.
 var siege_prompt: SiegePrompt
 var _push_token := ""
-var _push_sent_attacks := -1
-var _push_sending_attacks := -1
+## Przełączniki znane serwerowi (push_switches: Ataki i Wóz kupca), -1: jeszcze nic nie wysłano.
+var _push_sent := -1
+var _push_sending := -1
 var planner: AttackPlanner
 var attack_panel: AttackPanel
 ## Okienko z informacją (produkcja surowca, limit armii).
@@ -693,6 +694,7 @@ func _ready() -> void:
 	settings_panel.tutorial_on = TutorialHints.settings_on(tutorial_state)
 	settings_panel.tutorial_changed.connect(_on_tutorial_changed)
 	settings_panel.push_attacks = PlayerProfile.read_push_attacks(PlayerProfile.PATH)
+	settings_panel.push_merchant = PlayerProfile.read_push_merchant(PlayerProfile.PATH)
 	settings_panel.push_build = PlayerProfile.read_push_build(PlayerProfile.PATH)
 	settings_panel.push_changed.connect(_on_push_switches)
 	# dźwięki interfejsu (#475): klik i powiadomienie, przełącznik w Ustawieniach
@@ -4143,33 +4145,38 @@ func _on_push_permission(granted: bool) -> void:
 
 func _on_push_token(token: String) -> void:
 	_push_token = token
-	_push_sent_attacks = -1
+	_push_sent = -1
 	_push_sync()
 
 
-## Token i przełącznik Ataki idą na serwer, gdy serwer jeszcze nie zna bieżącej wartości.
+## Stan przełączników serwerowych jako liczba (bit 1: Ataki, bit 2: Wóz kupca), do porównania z wysłanym.
+static func push_switches(attacks: bool, merchant: bool) -> int:
+	return int(attacks) | (int(merchant) << 1)
+
+
+## Token i przełączniki Ataki i Wóz kupca idą na serwer, gdy serwer jeszcze nie zna bieżących wartości.
 func _push_sync() -> void:
 	if _push_token.is_empty() or net == null:
 		return
-	var attacks := int(settings_panel.push_attacks)
-	if attacks == _push_sent_attacks:
+	var state := push_switches(settings_panel.push_attacks, settings_panel.push_merchant)
+	if state == _push_sent:
 		return
-	if net.save_push_token(_push_token, attacks == 1):
-		_push_sending_attacks = attacks
+	if net.save_push_token(_push_token, settings_panel.push_attacks, settings_panel.push_merchant):
+		_push_sending = state
 
 
 func _on_push_token_saved(ok: bool) -> void:
 	if ok:
-		_push_sent_attacks = _push_sending_attacks
+		_push_sent = _push_sending
 		_push_sync()  # przełącznik zmieniony w trakcie zapisu
 
 
-## Przełączniki z Ustawień. Włączenie Ataków bez zgody systemu prosi o nią od razu.
-func _on_push_switches(attacks: bool, build: bool) -> void:
-	var err := PlayerProfile.write_push_switches(PlayerProfile.PATH, attacks, build)
+## Przełączniki z Ustawień. Włączenie Ataków albo Wozu kupca bez zgody systemu prosi o nią od razu.
+func _on_push_switches(attacks: bool, merchant: bool, build: bool) -> void:
+	var err := PlayerProfile.write_push_switches(PlayerProfile.PATH, attacks, merchant, build)
 	if err != OK:
 		push_warning("Nie udało się zapisać ustawień powiadomień: %s" % error_string(err))
-	if attacks and push != null and push.is_available() and _push_token.is_empty():
+	if (attacks or merchant) and push != null and push.is_available() and _push_token.is_empty():
 		if push.has_permission():
 			_write_push_consent(PushNotifications.Consent.ACCEPTED)
 			push.request_token()

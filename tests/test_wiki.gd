@@ -201,6 +201,7 @@ func test_building_entries() -> bool:
 	var market := _text(_find(buildings, BuildingTypes.name_of(K.MARKET)))
 	assert_true(market.contains("zakładkach") and market.contains("pinezka"), "Targ: zakładki i pinezka (#860)")
 	assert_true(market.contains("Wóz kupca") and market.contains("raz na wizytę"), "Targ: wóz kupca (#268)")
+	assert_true(market.contains("przełącznik Wóz kupca"), "Targ: push o wozie i jego przełącznik (#1013)")
 	var foundry := _text(_find(buildings, BuildingTypes.name_of(K.FOUNDRY)))
 	assert_true(foundry.contains("podwaja żelazo") and foundry.contains("jedna na zamek"), "Odlewnia: ×2 żelaza (#960)")
 	assert_true(foundry.contains("między 3×2 a 2×3"), "Odlewnia: obracanie 3×2 (#368)")

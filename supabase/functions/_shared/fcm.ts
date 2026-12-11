@@ -41,6 +41,31 @@ export function attackPayload(token: string, won: boolean, percent: number): Rec
   };
 }
 
+export type MerchantKind = "arrive" | "leave";
+
+/** Treść pusha o wozie kupca (#1013): przy przyjeździe albo godzinę przed odjazdem. */
+export function merchantMessage(kind: MerchantKind): { title: string; body: string } {
+  return kind === "arrive"
+    ? { title: "Wóz kupca przyjechał!", body: "Zajrzyj do Targu: oferty czekają tylko do odjazdu." }
+    : { title: "Wóz kupca odjeżdża za godzinę", body: "Ostatnia chwila na oferty w Targu." };
+}
+
+/** Wiadomość FCM v1 o wozie: tag `merchant`, więc push przed odjazdem zastępuje ten o przyjeździe. */
+export function merchantPayload(token: string, kind: MerchantKind): Record<string, unknown> {
+  const { title, body } = merchantMessage(kind);
+  return {
+    message: {
+      token,
+      notification: { title, body },
+      data: { kind: "merchant" },
+      android: {
+        collapse_key: "merchant",
+        notification: { tag: "merchant", channel_id: "attacks" },
+      },
+    },
+  };
+}
+
 /** Czy odpowiedź FCM oznacza martwy token (urządzenie odinstalowało grę albo token jest zły). */
 export function isDeadToken(status: number, body: string): boolean {
   if (status === 404 || body.includes("UNREGISTERED")) {
@@ -110,8 +135,21 @@ async function accessToken(sa: ServiceAccount): Promise<string | null> {
 
 type PushRow = { token: string; won: boolean; percent: number };
 
-/** Wysyła pushe do podanych tokenów; martwe tokeny usuwa `push_token_drop`. Zwraca liczbę udanych wysyłek. */
-async function sendRows(admin: SupabaseClient, sa: ServiceAccount, rows: PushRow[]): Promise<number> {
+/** Wiadomość o ataku z wiersza `attack_push_claim` / `attack_push_due`. */
+function attackRowPayload(row: PushRow): Record<string, unknown> {
+  return attackPayload(row.token, row.won === true, Number(row.percent) || 0);
+}
+
+/**
+ * Wysyła do tokenu każdego wiersza wiadomość z `payload(wiersz)`; martwe tokeny usuwa `push_token_drop`.
+ * Zwraca liczbę udanych wysyłek.
+ */
+async function sendRows<T extends { token: string }>(
+  admin: SupabaseClient,
+  sa: ServiceAccount,
+  rows: T[],
+  payload: (row: T) => Record<string, unknown>,
+): Promise<number> {
   if (rows.length === 0) {
     return 0;
   }
@@ -124,7 +162,7 @@ async function sendRows(admin: SupabaseClient, sa: ServiceAccount, rows: PushRow
     const res = await fetch(url, {
       method: "POST",
       headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
-      body: JSON.stringify(attackPayload(row.token, row.won === true, Number(row.percent) || 0)),
+      body: JSON.stringify(payload(row)),
     });
     if (res.ok) {
       await res.body?.cancel();
@@ -159,7 +197,7 @@ export async function notifyDefender(admin: SupabaseClient, attacker: string, at
       console.error("attack_push_claim rpc", error.code);
       return;
     }
-    await sendRows(admin, sa, Array.isArray(data) ? data as PushRow[] : []);
+    await sendRows(admin, sa, Array.isArray(data) ? data as PushRow[] : [], attackRowPayload);
   } catch (e) {
     console.error("fcm notify", e instanceof Error ? e.name : "error");
   }
@@ -183,7 +221,7 @@ export async function notifyDue(admin: SupabaseClient, limit: number): Promise<{
     }
     const rows = Array.isArray(data) ? data as (PushRow & { attack_id: string })[] : [];
     const attacks = new Set(rows.map((r) => r.attack_id)).size;
-    return { attacks, sent: await sendRows(admin, sa, rows) };
+    return { attacks, sent: await sendRows(admin, sa, rows, attackRowPayload) };
   } catch (e) {
     console.error("fcm sweep", e instanceof Error ? e.name : "error");
     return { attacks: 0, sent: 0 };
