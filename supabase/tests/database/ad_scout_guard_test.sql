@@ -126,7 +126,7 @@ select is((select count(*)::integer from public.ad_rewards where player_id = '00
 select is((select amounts from public.castle_loot_pending where player_id = '00000000-0000-0000-0000-0000000636a1'),
   '{0,0,20,20}'::bigint[], 'zwrot kosztu: 10 Ży i 10 Zł na zwiadowcę');
 -- następny zwiad (po końcu misji) już bez talonu
-update private.scout_missions set ends_at = now() - interval '1 second'
+update private.scout_missions set started_at = now() - interval '11 minutes', ends_at = now() - interval '1 minute'
 where attacker_id = '00000000-0000-0000-0000-0000000636a1';
 set local role service_role;
 create temp table sent2 on commit drop as
