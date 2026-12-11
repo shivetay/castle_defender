@@ -28,8 +28,10 @@ Zwykłe usunięcie wiersza zamku otwiera dwie luki:
   `defense_layouts`, `castle_loot_pending`, `castle_army_pending` i jego misje zwiadu. Potem klient
   zakłada zamek od nowa przez INSERT, jak przy pierwszym uruchomieniu. Tak samo działają już odbiory
   ze sklepu i poczty.
-- Historia ataków, tarcza, ranking PvE i poczta zostają. `players.rating` zostaje, a `players.age`
-  i postęp kampanii botów `players.bots_beaten` (ADR 0015) wracają do 0.
+- Historia ataków, tarcza, ranking PvE i poczta zostają. Elo (`attack_rating`, `defense_rating`
+  z liczbą gier), a z nim liga sezonu, zostaje, a `players.age` i postęp kampanii botów
+  `players.bots_beaten` (ADR 0015) wracają do 0. Ranking PvE (`pve_points`, `pve_wins`) zostaje razem
+  z limitem 24 h na punkty za bota (`private.pve_awards`), więc reset nie nabija punktów PvE (#999).
 - Nowa kolumna `players.castle_reset_at` (pisze ją tylko serwer). `ruler_gold_left` liczy zarobki
   złota od tej chwili, a bilans pierwszego zapisu liczy czas produkcji od
   `coalesce(castle_reset_at, created_at)` (+6 h, jak dotąd). Budżet generałów (złoto i PD z bitew) też
