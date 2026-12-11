@@ -3,9 +3,9 @@
 --
 -- Szkoli go Puszkarz (GUNSMITH = 43, Arsenału nie ma w grze, jak Ogniomistrza Prochownia) po nowej technologii A58
 -- Gwintówka (epoka V, wymaga A15). Koszt: 20 żywności, gwintówka (RIFLE = 41), 10 kul (34) i 2 prochu (35); utrzymanie
--- 1 żywności na godzinę, udźwig 2, szkolenie 80 s, siła obrony 27 (w garnizonie 27). Liczby TYMCZASOWE. Zamek epoki
--- niższej niż V dostaje `unit_age`, a zamek bez A58 `unit_locked` (te same reguły co dotąd, epoka i technologia
--- z `private.unit_rules`). Strzelec wyborowy przeładowuje wolno jak Muszkieter i w swoim zasięgu celuje najpierw
+-- 1 żywności na godzinę, udźwig 5 jak Muszkieter, szkolenie 80 s, siła obrony 27 (w garnizonie 27). Liczby
+-- TYMCZASOWE. Zamek epoki niższej niż V dostaje `unit_age`, a zamek bez A58 `unit_locked` (te same reguły co dotąd,
+-- epoka i technologia z `private.unit_rules`). Strzelec wyborowy przeładowuje wolno jak Muszkieter i w swoim zasięgu celuje najpierw
 -- w machiny, potem w strzelców; to liczy na serwerze ten sam kod GDScript, więc wydanie dostaje nowy `sim_version`.
 --
 -- Drzewko technologii (`private.tech_tree`, TechTree.TECHS: kod → [epoka, wymagane]) dostaje A58 za A15, więc te same
@@ -47,7 +47,7 @@
 --
 -- Tablice jednostek (indeks = UnitTypes.Unit):
 --   UNIT_COUNT = 43
---   CARRY = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 2, 2]
+--   CARRY = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5]
 --   UPKEEP = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 3, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1, 1, 3, 1, 1, 4, 6, 8, 4, 2, 2, 1, 1, 1, 1]
 --   UNIT_CLASS = [0, 0, 2, 1, 4, 4, 3, 0, 1, 2, 3, -1, -1, 0, 4, 4, 1, 1, 2, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 2, 0, 4, -1, -1, -1, -1, 3, 3, 0, 1, 2, 4]
 --   UNIT_COST = [[0, 0, 13, 0], [0, 0, 13, 0], [0, 0, 15, 0], [0, 0, 10, 0], [0, 0, 10, 0], [0, 0, 15, 0], [0, 0, 15, 0], [0, 0, 13, 0], [0, 0, 15, 0], [0, 0, 15, 0], [0, 0, 20, 0], [60, 0, 0, 0], [0, 0, 10, 0], [0, 0, 6, 0], [0, 0, 15, 0], [40, 0, 0, 0], [0, 0, 20, 0], [0, 0, 20, 0], [0, 0, 23, 0], [0, 0, 19, 0], [0, 0, 10, 0], [15, 0, 10, 0], [50, 0, 0, 0], [40, 0, 0, 0], [60, 0, 0, 0], [80, 0, 0, 0], [120, 0, 0, 0], [150, 0, 0, 0], [0, 0, 15, 0], [0, 0, 20, 0], [0, 0, 23, 0], [0, 0, 13, 0], [0, 0, 15, 0], [60, 0, 0, 0], [80, 0, 0, 0], [150, 0, 0, 0], [120, 0, 0, 0], [0, 0, 25, 0], [0, 0, 15, 0], [0, 0, 19, 0], [0, 0, 20, 0], [0, 0, 24, 0], [0, 0, 20, 0]]
@@ -72,7 +72,7 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select coalesce((array[5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 2, 2])[unit + 1], 0)
+  select coalesce((array[5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5])[unit + 1], 0)
 $$;
 
 -- Utrzymanie jednej jednostki w żywności na godzinę (UnitTypes.UPKEEP).

@@ -26,7 +26,7 @@ hakownice od epoki IV.
   V.1–V.5, bez złota ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]). Towar i przepis stoją na końcu list, bo
   zapis indeksuje je pozycją. TYMCZASOWE.
 - **Koszt** (TYMCZASOWE): 24 żywności, muszkiet, 15 kul i 3 prochu (skala armii jak Hakownik). Utrzymanie 1 Ży/h,
-  udźwig 2, szkolenie 80 s (liczba dobrana w implementacji, jak Gwardzista), ludzie na miejsce jak strzelcy.
+  udźwig 5, szkolenie 80 s (liczba dobrana w implementacji, jak Gwardzista), ludzie na miejsce jak strzelcy.
 - **Rysunek:** ikona jednostki z kapeluszem z fioletowym piórem nad muszkietem i ikona muszkietu w zbrojowni, z fioletem
   epoki V (`Palette.AGE_V_ACCENT`).
 - **Serwer:** migracja `20270114100000_musketeer.sql` zna 42 rodzaje jednostek (epoka V, A15, Plac łuczniczy, towary,
@@ -47,7 +47,7 @@ hakownice od epoki IV.
 - Serwer potrzebuje migracji przed klientem z #963: nowy klient zapisuje 41 towarów i może badać A15, a serwer bez
   migracji odrzuci zapis (`bad_goods`). Starszy klient nie zna jednostki 41, towaru 40 ani A15, więc
   jego zapisy przechodzą.
-- Udźwig 2 i utrzymanie 1 odbiegają od Hakownika (5 i 3); do sprawdzenia w balansie epoki V.
+- Udźwig 5 jak Hakownik (decyzja właścicielki). Utrzymanie 1 odbiega od Hakownika (3); do sprawdzenia w balansie epoki V.
 - #1001 doda salwę Muszkieterowi i zmieni opis „salwy” w notatce na zgodny z grą.
 
 ## Dotknięte notatki

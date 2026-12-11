@@ -1,7 +1,7 @@
 -- Testy Strzelca wyborowego (#964, ADR 0136, migracja `*_sharpshooter.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: serwer zna 43 rodzaje jednostek, 42 towary i 106 technologii; Strzelec wyborowy (42) to jednostka
 -- specjalna (klasa 4) epoki V z Puszkarza (43) po A58 Gwintówka (epoka V, wymaga A15). Koszt 20 żywności, gwintówka
--- (41), 10 kul (34) i 2 prochu (35), udźwig 2, utrzymanie 1, szkolenie 80 s, siła obrony 27 (w garnizonie 27).
+-- (41), 10 kul (34) i 2 prochu (35), udźwig 5, utrzymanie 1, szkolenie 80 s, siła obrony 27 (w garnizonie 27).
 -- Gwintówkę robi Puszkarz od poziomu 21 (V.1) z 4 żelaza i drewna, 18 na godzinę na V.1. Bez towarów zapis odpada
 -- (`unit_no_goods`), zamek epoki IV dostaje `unit_age`, a bez A58 `unit_locked`; A58 w epoce IV i bez A15 też odpada.
 -- Te same liczby liczy `tests/test_sharpshooter.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni,
@@ -14,7 +14,7 @@ select plan(48);
 
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (Strzelec wyborowy 42)');
-select is(private.unit_carry(42), 2, 'Strzelec wyborowy: udźwig 2');
+select is(private.unit_carry(42), 5, 'Strzelec wyborowy: udźwig 5 jak Muszkieter');
 select is(private.unit_upkeep(42), 1, 'Strzelec wyborowy: utrzymanie 1 żywności na godzinę');
 select is(private.unit_class(42), 4, 'Strzelec wyborowy to klasa specjalna');
 select is(private.unit_res_cost(42), '{0, 0, 20, 0}'::bigint[], 'Strzelec wyborowy: 20 żywności');
