@@ -373,6 +373,24 @@ func test_same_seed_same_battle() -> bool:
 # --- Serwer ------------------------------------------------------------------------------------------------
 
 ## Migracja serwera ma te same liczby co klient (koszt, czas, technologia, limit).
+## Zwiad (#959): raport serwera niesie grot Bastionu jako siódme pole; zarys w planie ataku patrzy tam samo. Grot spoza
+## 0..7 albo przy innym rodzaju odpada do -1 (grot od Dworu), a wpis z 7 polami innego rodzaju nadal przechodzi.
+func test_scout_intel_carries_facing() -> bool:
+	var intel := ScoutIntel.from_server({"region": [10, 10, 8, 8], "buildings": [
+			[10, 10, 2, 2, K.BASTION, 21, F.SW], [13, 10, 2, 2, K.BASTION, 21, 9], [16, 10, 1, 1, K.TOWER, 5, 3],
+			[10, 13, 2, 2, K.BASTION, 21]]})
+	assert_eq(intel.buildings.size(), 4, "wszystkie wpisy w obszarze")
+	assert_eq(int(intel.buildings[0][3]), F.SW, "grot z raportu")
+	assert_eq(int(intel.buildings[1][3]), -1, "grot 9 odrzucony")
+	assert_eq(int(intel.buildings[2][3]), -1, "wieża bez grotu")
+	assert_eq(int(intel.buildings[3][3]), -1, "stary raport bez grotu")
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var id := grid.place_outline(intel.buildings[0][0] as Rect2i, K.BASTION, 21, int(intel.buildings[0][3]))
+	assert_true(id != 0, "zarys stoi")
+	assert_eq(grid.facing_of(id), F.SW, "zarys z grotem z raportu")
+	return true
+
+
 func test_migration_mirrors_client() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja istnieje")
@@ -381,4 +399,6 @@ func test_migration_mirrors_client() -> bool:
 	assert_true(sql.contains("\"52\": \"O14\""), "technologia O14")
 	assert_true(sql.contains("private.json_int(x.e -> 7, 0, 7)"), "grot 0..7")
 	assert_true(sql.contains("BASTION_LIMIT_FIRST = %d" % BuildConfig.BASTION_LIMIT_FIRST), "limit jak w kliencie")
+	assert_true(sql.contains("create or replace function private.scout_intel("), "zwiad z grotem")
+	assert_true(sql.contains("o.x0 < b.x0 + 2 and o.x0 + o.w > b.x0"), "Bastion nie zachodzi na inne budynki")
 	return true

@@ -8,11 +8,11 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(28);
+select plan(32);
 
 -- ---- koszt i czas od poziomu 21 ----
 select is(private.build_cost(52, 21), '{35700, 28560, 19040, 2380}'::bigint[], 'Bastion V.1: 23800 procent kosztu bazowego');
-select is(private.build_cost(52, 25), '{74100, 59280, 39520, 0}'::bigint[], 'Bastion V.5: 49400 procent');
+select is(private.build_cost(52, 25), '{74100, 59280, 39520, 4940}'::bigint[], 'Bastion V.5: 49400 procent');
 select is(private.build_time_ms(52, 1), 60000::bigint, 'czas poziomu bazowego: 60 s');
 select is(private.build_time_ms(51, 1), 65000::bigint, 'Odlewnia dalej 65 s');
 select is((select count(*) from private.build_paid('{"grid": {"buildings": [[7, 52, 21, 0, 0, 2, 2, 4]]}}') p),
@@ -56,6 +56,21 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 3
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 21, 30, 30, 2, 2], [2, 52, 21, 0, 0, 2, 2, 0],
     [3, 52, 21, 3, 0, 2, 2, 1], [4, 52, 0, 6, 0, 2, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
   'bad_building', 'Dwór V.1: trzeci Bastion odrzucony');
+
+-- ---- nakładanie: Bastion nie zachodzi na inny budynek ----
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 2, 2, 4],
+    [8, 1, 1, 1, 1, 1, 1]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), 'bad_building',
+  'Bastion na kratce muru odrzucony');
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 2, 2, 4],
+    [8, 1, 1, 2, 0, 1, 1]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), null,
+  'mur tuż obok Bastionu przechodzi');
+
+-- ---- zwiad: Bastion z grotem jako siódmym polem, inne budynki po staremu ----
+select is(private.scout_intel('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 2, 2, 3],
+    [8, 3, 5, 3, 0, 1, 1]]}}', '{}', array[0, 0, 4, 4]) -> 'buildings',
+  '[[0, 0, 2, 2, 52, 5, 3], [3, 0, 1, 1, 3, 5]]'::jsonb, 'zwiad: grot Bastionu w raporcie');
+select is(private.scout_intel('{"grid": {"buildings": [[7, 52, 21, 0, 0, 2, 2]]}}', '{}', array[0, 0, 4, 4]) -> 'buildings',
+  '[[0, 0, 2, 2, 52, 5]]'::jsonb, 'zwiad: Bastion bez grotu w zapisie bez siódmego pola');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.

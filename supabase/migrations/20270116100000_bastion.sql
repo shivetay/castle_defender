@@ -7,7 +7,7 @@
 --   (`age_locked`);
 -- - wpis Bastionu w zapisie ma dokładnie 8 pól [id, rodzaj, poziom, x, y, 2, 2, grot]: rozmiar 2×2, grot 0..7
 --   (BuildingTypes.Facing, N..NW zgodnie z ruchem wskazówek zegara). Inny rozmiar, brak grotu albo grot spoza 0..7
---   to `bad_building`;
+--   to `bad_building`, tak samo Bastion, którego 2×2 zachodzi na inny wpis zabudowy;
 -- - limit (BuildConfig.count_limit): BASTION_LIMIT_FIRST = 2 przy Dworze V.1 i o jeden więcej na każdy kolejny poziom
 --   Dworu (6 przy V.5), z placami budowy i ruinami; więcej to `bad_building`. TYMCZASOWE;
 -- - koszt i czas TYMCZASOWE: baza Baszty okrągłej ×2 z drewnem przyciętym do 150, żeby każdy poziom mieścił się
@@ -115,7 +115,8 @@ as $$
 $$;
 revoke all on function private.locked_new_building(jsonb, jsonb) from public, anon, authenticated;
 
--- Poprawność zabudowy: Bastion od poziomu 21, 2×2 z grotem 0..7 i najwyżej tyle, ile pozwala Dwór.
+-- Poprawność zabudowy: Bastion od poziomu 21, 2×2 z grotem 0..7, bez nakładania na inne budynki i najwyżej tyle,
+-- ile pozwala Dwór.
 create or replace function private.castle_buildings_problem(p_castle jsonb)
 returns text
 language plpgsql
@@ -162,6 +163,24 @@ begin
         and private.json_int(x.e -> 1, 0, 2147483647) = 52
         and not (jsonb_array_length(x.e) = 8 and private.json_int(x.e -> 5, 2, 2) is not null
           and private.json_int(x.e -> 6, 2, 2) is not null and private.json_int(x.e -> 7, 0, 7) is not null)) then
+    return 'bad_building';
+  end if;
+  -- Bastion (#959): jego 2×2 nie zachodzi na żaden inny wpis zabudowy (BuildGrid.place stawia tylko na wolnych kratkach,
+  -- a mury pod spodem zastępuje, więc ich wpisów już nie ma)
+  if exists (
+      with r as (
+        select x.ord,
+          private.json_int(x.e -> 1, 0, 2147483647) as kind,
+          private.json_int(x.e -> 3, 0, 63) as x0, private.json_int(x.e -> 4, 0, 63) as y0,
+          private.json_int(x.e -> 5, 1, 64) as w, private.json_int(x.e -> 6, 1, 64) as h
+        from jsonb_array_elements(case when jsonb_typeof(p_castle -> 'grid' -> 'buildings') = 'array'
+            then p_castle -> 'grid' -> 'buildings' else '[]'::jsonb end) with ordinality as x(e, ord)
+        -- case, bo `and` w where nie gwarantuje kolejności, a jsonb_array_length na skalarze rzuca błąd
+        where case when jsonb_typeof(x.e) = 'array' then jsonb_array_length(x.e) >= 7 else false end)
+      select 1 from r b join r o on o.ord <> b.ord
+      where b.kind = 52 and b.x0 is not null and b.y0 is not null
+        and o.x0 is not null and o.y0 is not null and o.w is not null and o.h is not null
+        and o.x0 < b.x0 + 2 and o.x0 + o.w > b.x0 and o.y0 < b.y0 + 2 and o.y0 + o.h > b.y0) then
     return 'bad_building';
   end if;
   -- donżon (KEEP = 21) stoi tylko na pierwszym poziomie epoki: 1, 6, 11, 16 albo 21 (ADR 0027)
@@ -336,3 +355,100 @@ as $$
   cross join lateral generate_series(case when xb.level <= 0 then 1 else s.level end, s.level) as l
 $$;
 revoke all on function private.build_paid(jsonb) from public, anon, authenticated;
+
+-- Zwiad (#959, ADR 0137): odsłonięty Bastion niesie grot, żeby zarys w planie ataku patrzył tam, gdzie prawdziwy
+-- (ScoutIntel.from_server, BuildGrid.place_outline). Wpis budynku [x, y, szer., wys., rodzaj, poziom] dostaje u Bastionu
+-- siódme pole: grot 0..7. Starszy klient bierze tylko wpisy z 6 polami, więc Bastion (którego i tak nie zna) pomija.
+-- Reszta funkcji bez zmian względem `*_scouting.sql`.
+create or replace function private.scout_intel(p_castle jsonb, p_defense jsonb, p_region integer[])
+returns jsonb
+language sql
+immutable
+set search_path = ''
+as $$
+  select case when p_region is null then '{}'::jsonb else jsonb_build_object(
+    'region', to_jsonb(p_region),
+    -- Bastion (#959, ADR 0137) z grotem 0..7 z ósmego pola wpisu jako siódme pole; reszta bez zmian (castle_rects)
+    'buildings', coalesce((
+      select jsonb_agg(case when b.kind = 52 and b.facing is not null
+          then jsonb_build_array(b.x, b.y, b.w, b.h, b.kind, b.level, b.facing)
+          else jsonb_build_array(b.x, b.y, b.w, b.h, b.kind, b.level) end order by b.ord)
+      from (
+        select private.json_int(e.v -> 3, 0, 63)::integer as x,
+          private.json_int(e.v -> 4, 0, 63)::integer as y,
+          private.json_int(e.v -> 5, 1, 64)::integer as w,
+          private.json_int(e.v -> 6, 1, 64)::integer as h,
+          private.json_int(e.v -> 1, 0, 255)::integer as kind,
+          least(greatest(private.json_int(e.v -> 2, -1000, 1000), 0), 5)::integer as level,
+          case when jsonb_array_length(e.v) = 8 then private.json_int(e.v -> 7, 0, 7)::integer end as facing,
+          e.ord
+        from jsonb_array_elements(
+            case when jsonb_typeof(p_castle -> 'grid' -> 'buildings') = 'array'
+              then p_castle -> 'grid' -> 'buildings' else '[]'::jsonb end) with ordinality as e(v, ord)
+        -- CASE, bo SQL nie gwarantuje kolejności warunków w AND (długość skalara rzuca błąd)
+        where e.ord <= 400
+          and case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 7 else false end
+      ) b
+      where b.x is not null and b.y is not null and b.w is not null and b.h is not null
+        and b.kind is not null and b.level is not null
+        and b.x < p_region[1] + p_region[3] and b.x + b.w > p_region[1]
+        and b.y < p_region[2] + p_region[4] and b.y + b.h > p_region[2]), '[]'::jsonb),
+    -- zadania obrony [id oddziału, zadanie, x, y, trasa]; klasa z oddziału w zamku [id, rodzaj, liczba]
+    'squads', coalesce((
+      select jsonb_agg(jsonb_build_array(private.unit_class(s.unit), o.x, o.y) order by o.ord)
+      from (
+        select private.json_int(e.v -> 0, 1, 2147483647) as id,
+          private.json_int(e.v -> 2, 0, 63) as x, private.json_int(e.v -> 3, 0, 63) as y, e.ord
+        from jsonb_array_elements(case when jsonb_typeof(p_defense -> 'orders') = 'array'
+            then p_defense -> 'orders' else '[]'::jsonb end) with ordinality as e(v, ord)
+        where e.ord <= 64
+          and case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 4 else false end
+      ) o
+      join lateral (
+        select private.json_int(q.v -> 1, 0, 15)::integer as unit
+        from jsonb_array_elements(case when jsonb_typeof(p_castle -> 'recruitment' -> 'squads') = 'array'
+            then p_castle -> 'recruitment' -> 'squads' else '[]'::jsonb end) as q(v)
+        where case when jsonb_typeof(q.v) = 'array' then jsonb_array_length(q.v) >= 3 else false end
+          and private.json_int(q.v -> 0, 1, 2147483647) = o.id
+          and coalesce(private.json_int(q.v -> 2, 1, 10), 0) > 0
+        limit 1
+      ) s on s.unit is not null
+      where private.in_rect(p_region, o.x, o.y)), '[]'::jsonb),
+    -- patrol (zadanie 1) z trasą (DefensePlan.MAX_ROUTE = 2 punkty): miejsce startu i trasa, gdy choć jeden punkt jest w obszarze
+    'patrols', coalesce((
+      select jsonb_agg(p.points order by p.ord)
+      from (
+        select e.ord,
+          jsonb_build_array(jsonb_build_array(e.v -> 2, e.v -> 3)) || coalesce((
+            select jsonb_agg(jsonb_build_array(w.v -> 0, w.v -> 1) order by w.ord)
+            from jsonb_array_elements(e.v -> 4) with ordinality as w(v, ord)
+            where w.ord <= 2
+              and case when jsonb_typeof(w.v) = 'array' then jsonb_array_length(w.v) >= 2 else false end
+              and private.json_int(w.v -> 0, 0, 63) is not null and private.json_int(w.v -> 1, 0, 63) is not null
+          ), '[]'::jsonb) as points
+        from jsonb_array_elements(case when jsonb_typeof(p_defense -> 'orders') = 'array'
+            then p_defense -> 'orders' else '[]'::jsonb end) with ordinality as e(v, ord)
+        where e.ord <= 64
+          and case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 5 else false end
+          and private.json_int(e.v -> 1, 0, 10) = 1
+          and jsonb_typeof(e.v -> 4) = 'array' and jsonb_array_length(e.v -> 4) > 0
+          and private.json_int(e.v -> 2, 0, 63) is not null and private.json_int(e.v -> 3, 0, 63) is not null
+      ) p
+      where exists (
+        select 1 from jsonb_array_elements(p.points) as c(v)
+        where private.in_rect(p_region, (c.v ->> 0)::bigint, (c.v ->> 1)::bigint))), '[]'::jsonb),
+    'traps', coalesce((
+      select jsonb_agg(jsonb_build_array(t.kind, t.x, t.y) order by t.ord)
+      from (
+        select private.json_int(e.v -> 0, 0, 31) as kind,
+          private.json_int(e.v -> 1, 0, 63) as x, private.json_int(e.v -> 2, 0, 63) as y, e.ord
+        from jsonb_array_elements(case when jsonb_typeof(p_defense -> 'traps') = 'array'
+            then p_defense -> 'traps' else '[]'::jsonb end) with ordinality as e(v, ord)
+        where e.ord <= 64
+          and case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 3 else false end
+      ) t
+      where t.kind is not null and private.in_rect(p_region, t.x, t.y)), '[]'::jsonb)
+  ) end
+$$;
+revoke all on function private.scout_intel(jsonb, jsonb, integer[]) from public, anon, authenticated;
+grant execute on function private.scout_intel(jsonb, jsonb, integer[]) to service_role;
