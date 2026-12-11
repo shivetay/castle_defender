@@ -6,15 +6,15 @@ extends Node2D
 
 const STEP_MS := 50
 
-var _elapsed_ms := 0
+var _elapsed := 0.0
 var _frame := -1
 
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
-	_elapsed_ms += int(delta * 1000.0)
-	var frame := _elapsed_ms / STEP_MS
+	_elapsed += delta
+	var frame := int(_elapsed * 1000.0) / STEP_MS
 	if frame != _frame:
 		_frame = frame
 		queue_redraw()

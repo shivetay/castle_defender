@@ -133,6 +133,7 @@ static func render(map: TerrainMap, age: int = 0, winter: bool = false) -> Image
 ## Zamiana kolorów podłoża z lata na zimowe (Palette.WINTER_TERRAIN), piksel po pikselu w jednym przebiegu
 ## po danych obrazu. Most, kamyki i obrys zostają.
 static func winterize(img: Image) -> void:
+	assert(img.get_format() == Image.FORMAT_RGBA8, "winterize: tylko obraz RGBA8 z render()")
 	var swap := _winter_swap()
 	var data := img.get_data().to_int32_array()
 	for i in data.size():

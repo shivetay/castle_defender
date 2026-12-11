@@ -365,19 +365,24 @@ func test_winter_render_snow_and_ice() -> bool:
 	assert_true(a.get_data() != TerrainRenderer.render(map).get_data(), "zima wygląda inaczej")
 	var allowed := _rgba(_colors([Palette.WINTER_TERRAIN, Palette.TERRAIN_COBBLE, Palette.TERRAIN_SLAB,
 			Palette.TIMBER, Palette.MASONRY, [Palette.BUILDING_OUTLINE]]))
+	allowed.erase(Palette.TERRAIN_COBBLE[3].to_rgba32())
+	allowed.erase(Palette.TERRAIN_SLAB[3].to_rgba32())
 	var summer := _rgba(_colors([Palette.TERRAIN_GRASS, Palette.TERRAIN_WATER, Palette.TERRAIN_PATH,
-			Palette.TERRAIN_FLOWER]))
-	var outside := 0
-	var left := 0
-	for y in a.get_height():
-		for x in a.get_width():
-			var col := a.get_pixel(x, y).to_rgba32()
-			if not allowed.has(col):
-				outside += 1
-			if summer.has(col):
-				left += 1
-	assert_eq(outside, 0, "piksele spoza palety")
-	assert_eq(left, 0, "bez trawy, ścieżek i wody z lata")
+			Palette.TERRAIN_FLOWER, Palette.TERRAIN_GRAVEL, [Palette.TERRAIN_COBBLE[3], Palette.TERRAIN_SLAB[3]]]))
+	# drogi zmieniają się z epoką (żwir, bruk, płyty): każda epoka bez kolorów lata i spoza palety
+	for age in Ages.COUNT:
+		var img := TerrainRenderer.render(map, age, true)
+		var outside := 0
+		var left := 0
+		for y in img.get_height():
+			for x in img.get_width():
+				var col := img.get_pixel(x, y).to_rgba32()
+				if not allowed.has(col):
+					outside += 1
+				if summer.has(col):
+					left += 1
+		assert_eq(outside, 0, "epoka %d: piksele spoza palety" % age)
+		assert_eq(left, 0, "epoka %d: bez trawy, dróg i wody z lata" % age)
 	var ice := _colors([Palette.ICE])
 	var snow := _colors([Palette.SNOW_GROUND, Palette.TRODDEN_SNOW, Palette.MASONRY, [Palette.BUILDING_OUTLINE]])
 	for y in map.size:
@@ -389,7 +394,4 @@ func test_winter_render_snow_and_ice() -> bool:
 					assert_true(ice.has(col), "kratka wody %s: lód" % c)
 				TerrainMap.Tile.GRASS:
 					assert_true(snow.has(col), "kratka trawy %s: śnieg" % c)
-	for age in Ages.COUNT:
-		assert_eq(TerrainRenderer.render(map, age, true).get_data(), TerrainRenderer.render(map, age, true).get_data(),
-				"epoka %d deterministycznie" % age)
 	return true

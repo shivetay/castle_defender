@@ -104,6 +104,8 @@ func _ready() -> void:
 	add_child(_torch_layer)
 	_torches = TorchLights.new()
 	_torch_layer.add_child(_torches)
+	# śnieg na warstwie 1 jak HUD: Godot rysuje równe warstwy w kolejności drzewa, a main.gd dodaje AmbientView
+	# przed warstwą HUD-u, więc HUD (i wyższe: ładowanie, ekran startowy, aktualizacja) przykrywa płatki
 	_snow_layer = CanvasLayer.new()
 	add_child(_snow_layer)
 	_snow = SnowfallView.new()
