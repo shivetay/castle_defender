@@ -19,13 +19,13 @@ select ok(not exists (select 1 from unnest(array['G12', 'S8']) c
     where c = any (private.research_doctrines()) or c = any (private.research_leveled())),
   'G12 i S8 nie są doktrynami');
 
--- ---- limit produkcji: Kamieniołom III.5 (20 + 570 kamienia na godzinę) ----
+-- ---- limit produkcji: Kamieniołom III.5 (20 + 513 kamienia na godzinę, ADR 0145) ----
 select is(private.production_max('{}',
     '{"grid": {"buildings": [[1, 5, 15, 30, 30, 4, 4], [4, 30, 15, 20, 10, 2, 2]]}, "research": {"done": ["G4"]}}'),
-  '{20, 590, 20, 0}'::bigint[], 'bez G12 kamień 590');
+  '{20, 533, 20, 0}'::bigint[], 'bez G12 kamień 533');
 select is(private.production_max('{}',
     '{"grid": {"buildings": [[1, 5, 15, 30, 30, 4, 4], [4, 30, 15, 20, 10, 2, 2]]}, "research": {"done": ["G4", "G12"]}}'),
-  '{20, 738, 20, 0}'::bigint[], 'z G12 kamień 590 × 125% (737,5, limit zaokrągla w górę), reszta bez zmian');
+  '{20, 666, 20, 0}'::bigint[], 'z G12 kamień 533 × 125% (666,25, limit zaokrągla do najbliższej), reszta bez zmian');
 
 -- ---- epoka technologii w zapisie ----
 -- Dwór (rodzaj 5) na poziomie 16 z A12 to epoka IV, na poziomie 15 epoka III.

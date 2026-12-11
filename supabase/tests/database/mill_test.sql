@@ -40,15 +40,15 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 6, 0,
     "research": {"done": ["O1", "G1", "A7"]}}'), null::text, 'plac budowy Młyna (poziom 0) przechodzi');
 
 -- ---- premia do żywności ----
-select is(private.food_production('{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [7, 32, 6, 0, 0, 2, 2]]}}'), 343,
-  'Rybak II.5 z Młynem II.1: 330 × 104 procent');
-select is(private.food_production('{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [7, 32, 10, 0, 0, 2, 2]]}}'), 396,
-  'z Młynem II.5: 330 × 120 procent');
+select is(private.food_production('{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [7, 32, 6, 0, 0, 2, 2]]}}'), 310,
+  'Rybak II.5 z Młynem II.1: 299 × 104 procent, w dół (ADR 0145)');
+select is(private.food_production('{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [7, 32, 10, 0, 0, 2, 2]]}}'), 358,
+  'z Młynem II.5: 299 × 120 procent, w dół');
 select is(private.food_production(
-    '{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [7, 32, 10, 0, 0, 2, 2], [8, 32, 10, 0, 0, 2, 2]]}}'), 396,
+    '{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [7, 32, 10, 0, 0, 2, 2], [8, 32, 10, 0, 0, 2, 2]]}}'), 358,
   'drugi Młyn się nie sumuje');
 select is(private.production_max('{}', '{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [7, 32, 10, 0, 0, 2, 2]]}}'),
-  '{20, 20, 396, 0}'::bigint[], 'górna granica produkcji z premią Młyna tylko dla żywności');
+  '{20, 20, 359, 0}'::bigint[], 'górna granica produkcji z premią Młyna tylko dla żywności (358,8 zaokrąglone)');
 select is(private.mill_food_percent(5), 0, 'poziom poniżej epoki II nic nie daje');
 
 -- ---- uprawnienia ----
@@ -56,7 +56,7 @@ set local role authenticated;
 select throws_ok($$select private.mill_food_percent(6)$$, '42501', null, 'gracz nie woła mill_food_percent');
 reset role;
 set local role service_role;
-select is(private.food_production('{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [7, 32, 10, 0, 0, 2, 2]]}}'), 396,
+select is(private.food_production('{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [7, 32, 10, 0, 0, 2, 2]]}}'), 358,
   'service_role (begin_attack) liczy limit utrzymania z premią Młyna');
 reset role;
 

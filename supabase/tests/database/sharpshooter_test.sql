@@ -18,7 +18,7 @@ select plan(51);
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (Strzelec wyborowy 42)');
 select is(private.unit_carry(42), 5, 'Strzelec wyborowy: udźwig 5 jak Muszkieter');
-select is(private.unit_upkeep(42), 1, 'Strzelec wyborowy: utrzymanie 1 żywności na godzinę');
+select is(private.unit_upkeep(42), 2, 'Strzelec wyborowy: utrzymanie 2 żywności na godzinę');
 select is(private.unit_class(42), 4, 'Strzelec wyborowy to klasa specjalna');
 select is(private.unit_res_cost(42), '{0, 0, 20, 0}'::bigint[], 'Strzelec wyborowy: 20 żywności');
 select is(private.unit_goods_cost(42), '{"34": 10, "35": 2, "41": 1}'::jsonb, 'Strzelec wyborowy: gwintówka, 10 kul i 2 prochu');

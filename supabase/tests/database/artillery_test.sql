@@ -16,7 +16,7 @@ select is(private.unit_count(), 43, '43 rodzaje jednostek (od #622 Pikinier 29 i
 select is(array[private.unit_carry(23), private.unit_carry(24), private.unit_carry(25), private.unit_carry(26)],
   array[0, 0, 0, 0], 'machiny bez łupu');
 select is(array[private.unit_upkeep(23), private.unit_upkeep(24), private.unit_upkeep(25), private.unit_upkeep(26)],
-  array[3, 5, 6, 8], 'utrzymanie 3, 5, 6 i 8 Ży/h');
+  array[6, 10, 12, 16], 'utrzymanie 6, 10, 12 i 16 Ży/h (×2, ADR 0145)');
 select is(array[private.unit_class(23), private.unit_class(26)], array[-1, -1], 'artyleria poza klasami bojowymi');
 select is(private.unit_res_cost(23), '{40, 0, 0, 0}'::bigint[], 'Balista: 40 drewna');
 select is(private.unit_res_cost(26), '{120, 0, 0, 0}'::bigint[], 'Trebusz: 120 drewna');
@@ -32,7 +32,7 @@ select is(private.unit_rules() -> 25, '[2, "A9", 46]'::jsonb, 'Mangonela: epoka 
 select is(private.unit_rules() -> 26, '[2, "A9", 46]'::jsonb, 'Trebusz: epoka III, A9, Warsztat oblężniczy');
 select is(array[private.train_ms(23, 1), private.train_ms(24, 1), private.train_ms(25, 1), private.train_ms(26, 1)],
   array[60000, 80000, 100000, 120000]::bigint[], 'czasy szkolenia na poziomie 1');
-select is(private.unit_upkeep(22), 4, 'Kot bez zmian');
+select is(private.unit_upkeep(22), 8, 'Kot bez zmian (8 od ADR 0145)');
 
 -- ---- drzewko ----
 select is(private.tech_tree() -> 'A35', '[0, ["A2"]]'::jsonb, 'A35 Balista: epoka I, wymaga A2');

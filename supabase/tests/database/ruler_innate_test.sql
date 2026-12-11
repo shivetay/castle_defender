@@ -46,7 +46,7 @@ select t.id::uuid, (select p.castle_season from public.players p where p.id = t.
 from (values ('00000000-0000-0000-0000-0000000872a1', 'wodz'), ('00000000-0000-0000-0000-0000000872b1', 'komes'),
   ('00000000-0000-0000-0000-0000000872c1', 'wojewoda')) as t(id, ruler);
 
--- Zamek z Dworem, dwoma Koszarami i Rybakiem (żywność 20 + 40 = 60), dwa oddziały po 10 toporników
+-- Zamek z Dworem, dwoma Koszarami i Rybakiem (żywność 20 + 36 = 56, ADR 0145), dwa oddziały po 10 toporników
 create function pg_temp.castle(p_ruler text) returns jsonb language sql as $$
   select jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Gród', 'ruler', p_ruler),
@@ -115,15 +115,15 @@ select is(private.attack_loot((select a from public.attacks a where a.id = (sele
     true, 60, '[10, 10]'), array[33, 33, 33, 0], 'łup z workera z Wodzem: po 54, przycięty do udźwigu 100');
 
 set local role service_role;
--- ---- Wojewoda w utrzymaniu: 52 toporniki jedzą 60 (mieści się), 53 jedzą 61 (ponad 60) ----
+-- ---- Wojewoda w utrzymaniu (topornik je 2, ADR 0145): 24 toporniki jedzą 56 (mieści się), 25 jedzą 58 (ponad 56) ----
 select lives_ok($$insert into public.attacks (attacker_id, bot_idx, battle_seed, map_seed, attacker_army)
-  values ('00000000-0000-0000-0000-0000000872c1', 0, 1, 1, '[[0, 10], [0, 10], [0, 10], [0, 10], [0, 10], [0, 2]]')$$,
-  'Wojewoda: 52 Ży/h × 115% w górę = 60 mieści się');
+  values ('00000000-0000-0000-0000-0000000872c1', 0, 1, 1, '[[0, 10], [0, 10], [0, 4]]')$$,
+  'Wojewoda: 48 Ży/h × 115% w górę = 56 mieści się');
 select throws_ok($$insert into public.attacks (attacker_id, bot_idx, battle_seed, map_seed, attacker_army)
-  values ('00000000-0000-0000-0000-0000000872c1', 0, 2, 1, '[[0, 10], [0, 10], [0, 10], [0, 10], [0, 10], [0, 3]]')$$,
-  'P0001', 'army_over_upkeep', 'Wojewoda: 53 Ży/h × 115% = 61 ponad produkcję');
+  values ('00000000-0000-0000-0000-0000000872c1', 0, 2, 1, '[[0, 10], [0, 10], [0, 5]]')$$,
+  'P0001', 'army_over_upkeep', 'Wojewoda: 50 Ży/h × 115% = 58 ponad produkcję');
 select lives_ok($$insert into public.attacks (attacker_id, bot_idx, battle_seed, map_seed, attacker_army)
-  values ('00000000-0000-0000-0000-0000000872d1', 0, 3, 1, '[[0, 10], [0, 10], [0, 10], [0, 10], [0, 10], [0, 3]]')$$,
+  values ('00000000-0000-0000-0000-0000000872d1', 0, 3, 1, '[[0, 10], [0, 10], [0, 5]]')$$,
   'bez Wojewody wyzwalacz nie sprawdza utrzymania');
 reset role;
 

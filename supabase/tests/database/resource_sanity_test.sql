@@ -45,11 +45,11 @@ update public.players set attack_rating = 62740, defense_rating = 62740, age = 0
 grant select on test_ids to authenticated;
 
 -- Zamek z zapasami `p_amounts` i Magazynem na poziomie `p_wh` (0: bez Magazynu). Dwór 3 i Koszary 3 + 2 dają
--- 40 miejsc, Rybak 1 karmi 3 oddziały toporników (rodzaj 0).
+-- 40 miejsc, Rybak 3 (92 Ży/h, ADR 0145) karmi 3 oddziały toporników (rodzaj 0, 30 × 2 = 60 Ży/h).
 create function pg_temp.castle(p_amounts jsonb, p_wh int default 0) returns jsonb language sql as $$
   select jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Gród'),
-    'grid', jsonb_build_object('buildings', '[[1, 5, 3, 30, 30, 4, 4], [2, 18, 3, 36, 30, 3, 3], [9, 18, 2, 50, 50, 3, 3], [3, 16, 1, 40, 30, 2, 2]]'::jsonb
+    'grid', jsonb_build_object('buildings', '[[1, 5, 3, 30, 30, 4, 4], [2, 18, 3, 36, 30, 3, 3], [9, 18, 2, 50, 50, 3, 3], [3, 16, 3, 40, 30, 2, 2]]'::jsonb
       || case when p_wh > 0 then jsonb_build_array(jsonb_build_array(4, 25, p_wh, 10, 10, 2, 2)) else '[]'::jsonb end),
     'economy', jsonb_build_object('amounts', p_amounts, 'remainder', '[0, 0, 0, 0]'::jsonb, 'last_update_ms', 0),
     'research', jsonb_build_object('done', '["G21"]'::jsonb),  -- Rybak wymaga G21 (#274, etap 4)
