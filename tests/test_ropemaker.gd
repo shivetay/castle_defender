@@ -250,7 +250,7 @@ func test_server_knows_ropemaker_and_rope() -> bool:
 			"bilans kosztu od 6")
 	assert_true(sql.contains("case when n.kind in (%d, %d, %d) then 6" % [K.MILL, K.STAKES, K.ROPEMAKER]),
 			"czas budowy od 6")
-	# 38 towarów w tej migracji; od #962 (kirys i partyzana) najnowsza liczba jest w *_guardsman.sql
+	# 38 towarów w tej migracji; późniejsze migracje podnoszą tę liczbę, aktualną sprawdza test najnowszego towaru
 	assert_true(sql.contains("GOODS_COUNT = 38"), "liczba towarów na serwerze")
 	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30, 31, 35, 36, 37"), "starsze klienty z 22–37 towarami")
 	assert_true(sql.contains("v_n constant integer := 38;"), "bilans liczy wszystkie towary")
