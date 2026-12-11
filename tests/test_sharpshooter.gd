@@ -279,6 +279,7 @@ func _shoot_machine() -> Array:
 	_put(sniper, Vector2i(32, 50))
 	_put(spear, Vector2i(33, 50))
 	_put(kot, Vector2i(32, 44))
+	sniper.cooldown = 0  # odnowienie na starcie bitwy jest losowe (do ATTACK_COOLDOWN_TICKS - 1)
 	var spear_hp := spear.hp
 	var kot_hp := kot.hp
 	for i in 10:
@@ -328,6 +329,7 @@ func test_ram_escort_shoots_enemy_at_the_ram() -> bool:
 	_put(archer, Vector2i(41, 56))
 	assert_eq(b._enemy_for(sniper), archer, "z pierwszeństwa łucznik, daleko od taranu")
 	var spear_hp := spear.hp
+	sniper.cooldown = 0  # odnowienie na starcie bitwy jest losowe, a tu sprawdzamy jeden strzał
 	b._order_ram(sniper, o, Battle._squad_key(SIDE.ATTACKER, 2))
 	assert_eq(sniper.target, spear.id, "osłona celuje we włócznika przy taranie")
 	assert_true(spear.hp < spear_hp, "włócznik przy taranie trafiony")

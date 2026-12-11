@@ -3,7 +3,8 @@
 -- specjalna (klasa 4) epoki V z Puszkarza (43) po A58 Gwintówka (epoka V, wymaga A15). Koszt 20 żywności, gwintówka
 -- (41), 10 kul (34) i 2 prochu (35), udźwig 5, utrzymanie 1, szkolenie 80 s, siła obrony 27 (w garnizonie 27).
 -- Gwintówkę robi Puszkarz od poziomu 21 (V.1) z 4 żelaza i drewna, 18 na godzinę na V.1. Bez towarów zapis odpada
--- (`unit_no_goods`, także z kulami i prochem, ale bez gwintówki), zamek epoki IV dostaje `unit_age`, a bez A58
+-- (`unit_no_goods`; z kulami i prochem, ale bez gwintówki odpada już w bilansie towarów jako `goods_no_inputs`, bo brakującą
+-- gwintówkę musiałby zrobić Puszkarz bez żelaza), zamek epoki IV dostaje `unit_age`, a bez A58
 -- `unit_locked`; A58 w epoce IV i bez A15 też odpada. Gwintówki w zapisie zaraz po poprzednim odpadają jako
 -- `goods_too_fast`, a bez żelaza jako `goods_no_inputs`.
 -- Te same liczby liczy `tests/test_sharpshooter.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni,
@@ -158,12 +159,13 @@ select lives_ok($$insert into public.castles (player_id, map_seed, save_version,
   ('00000000-0000-0000-0000-0000000a9641', 77, 8, pg_temp.castle('[]', '{}'))$$,
   'gracz zakłada zamek epoki V z Puszkarzem i A58');
 reset role;
--- w zbrojowni 20 kul i 4 prochu, ale bez gwintówek (Puszkarz bez żelaza ich nie zrobi)
+-- w zbrojowni 20 kul i 4 prochu, ale bez gwintówek: brakującą gwintówkę serwer liczy jako robotę Puszkarza, a bez żelaza
+-- jej nie zrobi, więc zapis odpada w bilansie towarów (`goods_no_inputs`), zanim dojdzie do kosztu jednostki
 select pg_temp.server_goods('{"34": 20, "35": 4}');
 select pg_temp.age_castle(interval '1 hour');
 set local role authenticated;
 select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 42, 1]]', '{"34": 10, "35": 2}')
-  where player_id = '00000000-0000-0000-0000-0000000a9641'$$, 'PT422', 'unit_no_goods',
+  where player_id = '00000000-0000-0000-0000-0000000a9641'$$, 'PT422', 'goods_no_inputs',
   'Strzelec wyborowy z kulami i prochem, ale bez gwintówki odrzucony');
 reset role;
 -- w zbrojowni 2 gwintówki, 10 kul i 4 prochu; kul nie przybędzie (bez Grotnika), a Puszkarz bez żelaza nie zrobi gwintówek
