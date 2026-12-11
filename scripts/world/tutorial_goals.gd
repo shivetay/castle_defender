@@ -11,8 +11,8 @@ extends RefCounted
 ## i oszczepnicy (fala 5). Nic nie blokuje Oblężenia ani Wyprawy: cele tylko podpowiadają. Stan liczy się z gry
 ## (zdobyte zamki-boty potwierdza serwer), więc nie trzeba go zapisywać.
 
-## Nowe sprawdzenia dopisuje się na końcu.
-enum Check { BUILT, RESEARCHED, ARMY, UNIT, WALLS, SIEGE, DEFENCE, BOTS }
+## Rodzaje sprawdzeń celu (tylko w kodzie, nie trafiają do zapisu).
+enum Check { BUILT, RESEARCHED, ARMY, UNIT, WALLS, DEFENCE, BOTS }
 
 ## [przed falą (0 = pierwsza), rodzaj sprawdzenia, parametr, ilość, tekst]. Parametr: rodzaj budynku,
 ## kod technologii albo jednostka. Armia i jednostki liczą się w ludziach (#862, ADR 0121): 90 żołnierzy to 6 Chłopów
