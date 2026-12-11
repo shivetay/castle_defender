@@ -377,6 +377,10 @@ func _ready() -> void:
 	error_logger = ErrorLogger.new()
 	error_logger.set_enabled(PlayerProfile.read_error_reports(PlayerProfile.PATH))
 	OS.add_logger(error_logger)
+	# motyw sezonowy z cache flag (#729, ADR 0143): raz przy starcie, zanim powstaną tekstury
+	GameTheme.current = GameTheme.load_current()
+	textures.winter = GameTheme.current.has(GameTheme.Part.BUILDINGS)
+	textures.festive = textures.winter and GameTheme.current.has(GameTheme.Part.FESTIVE)
 	var saved := SaveGame.load_state(SaveGame.PATH, _now_ms())
 	_pending = PendingFinish.read()
 	_verify = VerifyWait.read()
@@ -431,6 +435,8 @@ func _ready() -> void:
 	textures.warm_up()
 	ambient = AmbientView.new()
 	ambient.setup(grid, textures)
+	ambient.winter = GameTheme.current.has(GameTheme.Part.TERRAIN)
+	ambient.snowfall = GameTheme.current.has(GameTheme.Part.SNOWFALL)
 	add_child(ambient)
 
 	camera = PanZoomCamera.new()
@@ -1201,6 +1207,9 @@ func _add_title_screen() -> void:
 	var title := TitleScreen.new()
 	title_layer.add_child(title)
 	title.account_linked = net != null and net.is_google_linked()
+	if net != null:
+		# metoda ekranu: Godot sam rozłączy sygnał, gdy ekran zniknie (flagi odświeżają się co 15 min)
+		net.flags_loaded.connect(title.apply_flags.bind(net))
 	title.play_pressed.connect(title_layer.queue_free)
 	title.account_pressed.connect(_on_title_account)
 	title.open()
@@ -1508,7 +1517,8 @@ func _tick() -> void:
 ## Teren w epoce zamku (drogi i most, #667): rysuje się na nowo tylko przy zmianie epoki Dworu.
 func _refresh_terrain() -> void:
 	_terrain_age = grid.age()
-	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain, _terrain_age))
+	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain, _terrain_age,
+			GameTheme.current.has(GameTheme.Part.TERRAIN)))
 
 
 ## Przebudowa Dworu skończona, czyli zamek wszedł w nową epokę (#34). Zamek, budynki i premie
