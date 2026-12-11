@@ -20,7 +20,8 @@ const LEVELS_PER_AGE := 5
 ## Najwyższy poziom narastająco (poziom 5 ostatniej epoki).
 const MAX_TOTAL_LEVEL := LEVELS_PER_AGE * COUNT
 ## Epoki otwarte dla gracza: I–IV. Epoka V jest jeszcze w budowie (#956), więc przebudowy Dworu na V nie da się
-## zlecić, choć gracz ma już O14 (decyzja właścicielki). Gdy epoka V będzie gotowa, OPEN_COUNT = COUNT.
+## zlecić, choć gracz ma już O14 (decyzja właścicielki). Gdy epoka V będzie gotowa, OPEN_COUNT = COUNT, a migracja
+## podnosi `v_ages` w `private.pve_endless_wave` (fale epoki V, PveWaves.open_ages, ADR 0141).
 const OPEN_COUNT := 4
 ## Najwyższy poziom Dworu, który gracz może zbudować: koniec ostatniej otwartej epoki (20).
 const MAX_OPEN_LEVEL := LEVELS_PER_AGE * OPEN_COUNT

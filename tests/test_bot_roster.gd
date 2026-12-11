@@ -1,5 +1,5 @@
 extends TestCase
-## Zamki-boty (#26, #230, #433, #608): 20 na epokę I–IV, lista wspólna dla graczy, rosnąca trudność w epoce,
+## Zamki-boty (#26, #230, #433, #608, #966): 20 na epokę I–V, lista wspólna dla graczy, rosnąca trudność w epoce,
 ## każdy zamek kompletny i deterministyczny, odblokowywanie po kolei, ekran wyboru celu i zapis celu.
 
 const K := BuildingTypes.Kind
@@ -17,7 +17,7 @@ func _kinds(bot: BotCastle) -> Dictionary:
 ## Każdy zamek ma donżon jako cel, Dwór, bramę w pierścieniu, wejście na drodze i załogę.
 func test_every_castle_is_complete() -> bool:
 	assert_eq(BotRoster.COUNT_PER_AGE, 20, "20 zamków na epokę")
-	assert_eq(BotRoster.COUNT, 80, "epoki I–IV: 80 zamków")
+	assert_eq(BotRoster.COUNT, 100, "epoki I–V: 100 zamków")
 	for age in BotRoster.AGES:
 		var n := 0
 		for i in BotRoster.COUNT:
@@ -34,7 +34,9 @@ func test_every_castle_is_complete() -> bool:
 		assert_eq(int(kinds.get(K.MANOR, 0)), 1, "%d: Dwór" % i)
 		assert_true(int(kinds.get(K.GATE, 0)) >= 1, "%d: brama" % i)
 		var inner := BotRoster.inner_wall_of(BotRoster.structure_of(i))
-		assert_true(int(kinds.get(inner, 0)) > 8, "%d: pierścień %s" % [i, BuildingTypes.NAMES[inner]])
+		# Bastiony epoki V (#966) zastępują odcinki pierścienia
+		assert_true(int(kinds.get(inner, 0)) + 2 * int(kinds.get(K.BASTION, 0)) > 8,
+				"%d: pierścień %s" % [i, BuildingTypes.NAMES[inner]])
 		assert_true(bot.grid.terrain.get_tile(bot.spawn) == TerrainMap.Tile.PATH, "%d: wejście na drodze" % i)
 		assert_true(BotRoster.defender_count(i) > 0, "%d: załoga" % i)
 		seeds[BotRoster.seed_of(i)] = true
@@ -44,7 +46,7 @@ func test_every_castle_is_complete() -> bool:
 
 ## Ten sam numer zamku daje zawsze ten sam zamek i załogę (u każdego gracza, bez seeda świata).
 func test_castles_are_deterministic_and_shared() -> bool:
-	for i: int in [0, 7, 19, 20, 39, 40, 59, 60, 79]:
+	for i: int in [0, 7, 19, 20, 39, 40, 59, 60, 79, 80, 99]:
 		var a := BotRoster.generate(i)
 		var b := BotRoster.generate(i)
 		assert_eq(a.grid.save_data(), b.grid.save_data(), "%d: ten sam zamek" % i)
@@ -122,7 +124,8 @@ func test_age_four_castles() -> bool:
 	var first := BotRoster.first_of_age(3)
 	assert_eq(first, 60, "epoka IV od zamku 61")
 	assert_eq(BotRoster.title(first), "1. Ceglany Zamek", "pierwszy zamek epoki IV")
-	assert_eq(BotRoster.title(BotRoster.COUNT - 1), "20. Twierdza Koronna", "ostatni zamek epoki IV")
+	var last := BotRoster.first_of_age(4) - 1
+	assert_eq(BotRoster.title(last), "20. Twierdza Koronna", "ostatni zamek epoki IV")
 	for k in BotRoster.COUNT_PER_AGE:
 		var i := first + k
 		assert_eq(BotRoster.age_of(i), 3, "%d: epoka IV" % i)
@@ -135,9 +138,10 @@ func test_age_four_castles() -> bool:
 		var kinds := _kinds(bot)
 		assert_true(kinds.has(K.WATER_MOAT), "%d: fosa zalewowa przed bramą" % i)
 		assert_true(not kinds.has(K.ROUND_TOWER), "%d: bez Baszt artyleryjskich" % i)
+		assert_true(not kinds.has(K.BASTION), "%d: bez Bastionów" % i)
 		for d: Array in BotRoster.defenders(i):
 			assert_true(not UnitTypes.NOT_IN_DEFENSE.has(int(d[0])), "%d: tylko jednostki obrony" % i)
-	assert_eq(BotRoster.building_level(BotRoster.COUNT - 1), 20, "ostatni zamek na poziomie IV.5")
+	assert_eq(BotRoster.building_level(last), 20, "ostatni zamek na poziomie IV.5")
 	var bot := BotRoster.generate(first)
 	assert_eq(BuildingTypes.name_of(K.PALISADE, null, BotRoster.building_level(first)), "Mur obniżony i pogrubiony",
 			"mur epoki IV")
@@ -145,9 +149,131 @@ func test_age_four_castles() -> bool:
 	# tło: garnizon epoki III rangi 10, potem Drab, Hakownik i Pikinier
 	var base := BotRoster.defenders(BotRoster.first_of_age(2) + BotRoster.AGE_IV_BASE_RANK)
 	assert_eq(BotRoster.defenders(first), base + [[U.MERCENARY, 4]], "zamek 61: tło i 4 Drabów")
-	assert_eq(BotRoster.defenders(BotRoster.COUNT - 1), base + [[U.MERCENARY, 14], [U.ARQUEBUSIER, 14],
+	assert_eq(BotRoster.defenders(last), base + [[U.MERCENARY, 14], [U.ARQUEBUSIER, 14],
 			[U.PIKEMAN, 16]], "zamek 80")
 	assert_true(_power(first) > _power(first - 1) / 2, "epoka IV nie zaczyna od zera")
+	return true
+
+
+## Epoka V (#966): pełna konstrukcja (siła 19), budynki na poziomach 21–25 (21 + ranga/4), mur to Kurtyna ziemna,
+## Fosa wodna przed bramą, bez Baszt artyleryjskich, tło z garnizonu epoki IV rangi 10 i Hajduk, Muszkieter,
+## Gwardzista i Strzelec wyborowy dokładani z rangą.
+func test_age_five_castles() -> bool:
+	var first := BotRoster.first_of_age(4)
+	assert_eq(first, 80, "epoka V od zamku 81")
+	assert_eq(BotRoster.COUNT - 1, 99, "ostatni zamek to 100.")
+	assert_eq(BotRoster.title(first), "1. Ziemny Szaniec", "pierwszy zamek epoki V")
+	assert_eq(BotRoster.title(BotRoster.COUNT - 1), "20. Cytadela Koronna", "ostatni zamek epoki V")
+	for k in BotRoster.COUNT_PER_AGE:
+		var i := first + k
+		assert_eq(BotRoster.age_of(i), 4, "%d: epoka V" % i)
+		assert_eq(BotRoster.structure_of(i), BotRoster.MAX_STRUCTURE, "%d: pełna konstrukcja" % i)
+		assert_eq(BotRoster.building_level(i), 21 + k / 4, "%d: poziom 21 + ranga/4" % i)
+		assert_true(BotRoster.has_water_moat(i), "%d: fosa zalewowa" % i)
+		var bot := BotRoster.generate(i)
+		for id: int in bot.grid.kinds:
+			assert_eq(bot.grid.levels[id], BotRoster.building_level(i), "%d: każdy budynek na poziomie zamku" % i)
+		var kinds := _kinds(bot)
+		assert_true(kinds.has(K.WATER_MOAT), "%d: fosa zalewowa przed bramą" % i)
+		assert_true(not kinds.has(K.ROUND_TOWER), "%d: bez Baszt artyleryjskich" % i)
+		for d: Array in BotRoster.defenders(i):
+			assert_true(not UnitTypes.NOT_IN_DEFENSE.has(int(d[0])), "%d: tylko jednostki obrony" % i)
+	assert_eq(BotRoster.building_level(BotRoster.COUNT - 1), 25, "ostatni zamek na poziomie V.5")
+	assert_eq(BuildingTypes.name_of(K.PALISADE, null, BotRoster.building_level(first)), "Kurtyna ziemna z okładziną",
+			"mur epoki V")
+	# tło: garnizon epoki IV rangi 10, potem Hajduk, Muszkieter, Gwardzista i Strzelec wyborowy
+	var base := BotRoster.defenders(BotRoster.first_of_age(3) + BotRoster.AGE_V_BASE_RANK)
+	assert_eq(BotRoster.defenders(first), base + [[U.HAJDUK, 4]], "zamek 81: tło i 4 Hajduków")
+	assert_eq(BotRoster.defenders(BotRoster.COUNT - 1), base + [[U.HAJDUK, 14], [U.MUSKETEER, 14],
+			[U.GUARDSMAN, 14], [U.SHARPSHOOTER, 11]], "zamek 100")
+	assert_true(_power(first) > _power(first - 1) / 2, "epoka V nie zaczyna od zera")
+	return true
+
+
+## Bastiony zamków epoki V (#966): tyle, ile limit gracza przy poziomie zamku (2 na V.1, 6 na V.5). Najpierw narożniki
+## wewnętrznego pierścienia z grotem po skosie na zewnątrz (od strony bramy najpierw), potem środki boków bez bramy
+## z grotem prosto na zewnątrz. Każdy stoi w linii pierścienia: z obu stron szyi łączy się z nim odcinek kurtyny,
+## baszta albo brama, a pierścień zostaje szczelny (test_inner_ring_is_sealed).
+func test_age_five_bastions() -> bool:
+	assert_eq(BotRoster.bastions_of(BotRoster.first_of_age(4) - 1), 0, "epoka IV: bez Bastionów")
+	var bits: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]
+	var dirs: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	for k in BotRoster.COUNT_PER_AGE:
+		var i := BotRoster.first_of_age(4) + k
+		var n := BotRoster.bastions_of(i)
+		assert_eq(n, 2 + k / 4, "%d: limit gracza przy poziomie zamku" % i)
+		assert_eq(n, BuildConfig.count_limit(K.BASTION, BotRoster.building_level(i)), "%d: jak BuildConfig" % i)
+		var bot := BotRoster.generate(i)
+		var g := bot.grid
+		var ids: Array[int] = []
+		for id: int in g.kinds:
+			if g.kinds[id] == K.BASTION:
+				ids.append(id)
+		ids.sort()
+		assert_eq(ids.size(), n, "%d: %d Bastionów" % [i, n])
+		var gate_up := false
+		for id: int in g.kinds:
+			if g.kinds[id] == K.GATE:
+				gate_up = g.buildings[id].position.y < g.buildings[bot.objective].position.y
+		for j in ids.size():
+			var id := ids[j]
+			var tip := BuildingTypes.FACING_DIRS[g.facing_of(id)]
+			assert_eq(g.buildings[id].size, Vector2i(2, 2), "%d: Bastion 2×2" % i)
+			if j < 4:
+				assert_true(tip.x != 0 and tip.y != 0, "%d: narożny grot po skosie" % i)
+			else:
+				assert_true(tip.x == 0 or tip.y == 0, "%d: grot na boku prosto na zewnątrz" % i)
+				assert_true(tip.y == 0 or (tip.y < 0) != gate_up, "%d: nie na boku z bramą" % i)
+			if j < 2:
+				assert_eq(tip.y < 0, gate_up, "%d: pierwsze dwa od strony bramy" % i)
+			var walls := 0
+			for c: Vector2i in _neighbours(g.buildings[id]):
+				var other := g.building_at(c)
+				if other == 0:
+					continue
+				var kind := g.kinds[other]
+				if kind == K.PALISADE and g.wall_mask(other) & bits[dirs.find(_toward(c, g.buildings[id]))] != 0:
+					walls += 1
+				elif BuildingTypes.is_tower(kind) or kind == K.GATE:
+					walls += 1
+			assert_true(walls >= 2, "%d: Bastion %d w linii pierścienia" % [i, j])
+	return true
+
+
+## Kratki przylegające bokiem do prostokąta `r`.
+func _neighbours(r: Rect2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for x in range(r.position.x, r.end.x):
+		out.append(Vector2i(x, r.position.y - 1))
+		out.append(Vector2i(x, r.end.y))
+	for y in range(r.position.y, r.end.y):
+		out.append(Vector2i(r.position.x - 1, y))
+		out.append(Vector2i(r.end.x, y))
+	return out
+
+
+## Kierunek od kratki `c` (przy boku `r`) do prostokąta `r`.
+func _toward(c: Vector2i, r: Rect2i) -> Vector2i:
+	if c.y < r.position.y:
+		return Vector2i.DOWN
+	if c.y >= r.end.y:
+		return Vector2i.UP
+	return Vector2i.RIGHT if c.x < r.position.x else Vector2i.LEFT
+
+
+## Zamki epoki IV zostają bit w bit takie same po dodaniu epoki V (#966): powtórka starego ataku
+## na serwerze musi dać ten sam wynik.
+func test_age_four_castles_unchanged() -> bool:
+	var md5: Array[String] = [
+		"3f1df775", "bdac764a", "968d3d6b", "bc053ae3", "7b2d47ff", "997b8b85", "b9865838", "7d6f9682", "4ad54069",
+		"350bfe68", "fed5c03e", "6fd57673", "47929e0d", "b2cf9eb6", "0269143d", "ca342f80", "fd77901b", "84556c7a",
+		"32476659", "3c2e0ecc",
+	]
+	var first := BotRoster.first_of_age(3)
+	for k in md5.size():
+		var b := BotRoster.generate(first + k)
+		var text := JSON.stringify([b.grid.save_data(), b.defenders, b.spawn, b.objective])
+		assert_eq(text.md5_text().substr(0, 8), md5[k], "zamek %d bez zmian" % (first + k + 1))
 	return true
 
 
@@ -222,7 +348,7 @@ func test_ages_recruit_buildings_and_outer_wall() -> bool:
 ## Najtrudniejszy zamek da się zaatakować: bitwa kończy się w limicie czasu i daje ten sam wynik.
 func test_hardest_castle_battle_runs() -> bool:
 	var bot := BotRoster.generate(BotRoster.COUNT - 1)
-	assert_eq(BotRoster.age_of(bot.index), 3, "ostatni zamek z epoki IV")
+	assert_eq(BotRoster.age_of(bot.index), 4, "ostatni zamek z epoki V")
 	var army := [[U.AXE_WARRIOR, 10], [U.ARCHER, 10], [U.RIDER, 6]]
 	var seed_value := PixelCanvas.hash2(bot.seed_value, bot.index, 0xa77) & 0x7fffffff
 	var a := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, bot.spawn, seed_value)
@@ -241,7 +367,7 @@ func test_unlocking() -> bool:
 	assert_true(BotRoster.is_unlocked(3, 3) and not BotRoster.is_unlocked(4, 3), "po 3 zdobytych: czwarty")
 	assert_true(BotRoster.is_beaten(2, 3) and not BotRoster.is_beaten(3, 3), "zdobyte to te przed celem")
 	assert_true(not BotRoster.is_unlocked(20, 19) and BotRoster.is_unlocked(20, 20), "epoka II po 20 zamkach")
-	assert_eq(BotRoster.last_unlocked(99), BotRoster.COUNT - 1, "więcej zdobyć niż zamków: ostatni")
+	assert_eq(BotRoster.last_unlocked(150), BotRoster.COUNT - 1, "więcej zdobyć niż zamków: ostatni")
 	assert_true(BotRoster.is_unlocked(BotRoster.COUNT - 1, BotRoster.COUNT), "po wszystkich dalej można atakować")
 	return true
 

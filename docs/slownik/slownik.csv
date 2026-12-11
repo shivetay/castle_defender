@@ -545,6 +545,26 @@ bot.76,boty,Żelazny Bastion,,Iron Bastion,,OK,EN draft,69,54,,epoka IV
 bot.77,boty,Twierdza Hetmańska,,Hetman's Fortress,,OK,EN draft,86,78,,epoka IV
 bot.78,boty,Gwiaździsta Twierdza,,Star Fortress,,OK,EN draft,94,60,,epoka IV
 bot.79,boty,Twierdza Koronna,,Crown Fortress,,OK,EN draft,76,67,,epoka IV
+bot.80,boty,Ziemny Szaniec,,Earthen Sconce,,OK,EN draft,65,66,,epoka V
+bot.81,boty,Reduta Graniczna,,Border Redoubt,,OK,EN draft,75,66,,epoka V
+bot.82,boty,Fort na Mokradłach,,Marsh Fort,,OK,EN draft,85,47,,epoka V
+bot.83,boty,Szaniec Hajducki,,Hajduk Sconce,,OK,EN draft,75,62,,epoka V
+bot.84,boty,Gwiaździsty Fort,,Star Fort,,OK,EN draft,73,40,,epoka V
+bot.85,boty,Twierdza Bastionowa,,Bastion Fortress,,OK,EN draft,90,74,,epoka V
+bot.86,boty,Fort Muszkieterów,,Musketeers' Fort,,OK,EN draft,81,73,,epoka V
+bot.87,boty,Reduta Wschodnia,,Eastern Redoubt,,OK,EN draft,76,70,,epoka V
+bot.88,boty,Cytadela nad Rzeką,,Riverside Citadel,,OK,EN draft,83,79,,epoka V
+bot.89,boty,Fort Saperów,,Sappers' Fort,,OK,EN draft,57,58,,epoka V
+bot.90,boty,Twierdza Gwardii,,Guards' Fortress,,OK,EN draft,75,73,,epoka V
+bot.91,boty,Kurtynowa Warownia,,Curtain Stronghold,,OK,EN draft,87,84,,epoka V
+bot.92,boty,Fort Strzelców,,Riflemen's Fort,,OK,EN draft,66,68,,epoka V
+bot.93,boty,Cytadela Hetmańska,,Hetman's Citadel,,OK,EN draft,85,72,,epoka V
+bot.94,boty,Reduta Królewska,,Royal Redoubt,,OK,EN draft,77,60,,epoka V
+bot.95,boty,Twierdza Prochowa,,Powder Fortress,,OK,EN draft,82,72,,epoka V
+bot.96,boty,Fort Pięciu Bastionów,,Five Bastion Fort,,OK,EN draft,96,77,,epoka V
+bot.97,boty,Cytadela Graniczna,,Border Citadel,,OK,EN draft,84,65,,epoka V
+bot.98,boty,Twierdza Marszałkowska,,Marshal's Fortress,,OK,EN draft,108,84,,epoka V
+bot.99,boty,Cytadela Koronna,,Crown Citadel,,OK,EN draft,75,61,,epoka V
 side.0,atak,Północ,,North,,OK,EN draft,29,23,,strona obozu (AttackSide)
 side.1,atak,Wschód,,East,,OK,EN draft,30,18,,strona obozu (AttackSide)
 side.2,atak,Południe,,South,,OK,EN draft,38,23,,strona obozu (AttackSide)

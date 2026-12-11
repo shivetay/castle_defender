@@ -54,8 +54,8 @@ select is(private.tech_tree() -> 'O14', '[3, ["O11", "O13"]]'::jsonb, 'O14 Szko�
 select is(private.research_need_ms('{}'::text[], '{O14}'::text[]), 66960000::numeric, 'O14 ★: czas z miejsca w drzewku (ADR 0125), 18,6 h');
 select is(private.research_tech_cost('O14'), '{16200, 27000, 8100, 2700}'::bigint[], 'O14 ★: koszt Obrony z miejsca w drzewku (ADR 0125)');
 select is(private.doctrine_max_level(4), 5, 'doktryny w epoce V do poziomu 5');
-select is(private.pve_endless_wave(9999), '{4, 80}'::integer[], 'pułap fal: 80 wrogów epoki V');
-select is(private.pve_wave_reward(9999), '{4000, 2400, 4000, 0}'::integer[], 'nagroda fali epoki V: ×5');
+select is(private.pve_endless_wave(9999), '{3, 80}'::integer[], 'pułap fal w epoce IV, póki epoka V zamknięta (#966)');
+select is(private.pve_wave_reward(9999), '{3200, 1920, 3200, 0}'::integer[], 'nagroda fali na pułapie: ×4 (epoka IV)');
 
 -- ---- epoka zamku i przejście IV → V ----
 select is(private.castle_age('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),

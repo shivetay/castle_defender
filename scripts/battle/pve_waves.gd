@@ -36,7 +36,9 @@ const ENDLESS_GOODS: Array = [
 	[GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.BONE, GoodsConfig.Good.SINEW, GoodsConfig.Good.FEATHER, GoodsConfig.Good.FLAX],
 	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON],
 	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON],
-	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON],
+	# epoka V (#966): surowce epok III–IV i proch
+	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON,
+			GoodsConfig.Good.POWDER],
 ]
 ## Nagrodzone fale po samouczku na dobę (serwer, zegar serwera).
 const ENDLESS_DAILY_REWARDS := 5
@@ -44,13 +46,15 @@ const ENDLESS_DAILY_REWARDS := 5
 const ENDLESS_MIN_S := 30
 ## Składy bazowe fal po samouczku, po epokach (I–V): 8 lekkiej piechoty, 3 strzelców, 3 ciężkiej piechoty, 1 konny.
 ## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz. Epoka V (#956, ADR 0126) przesuwa
-## pułap wzrostu fal na siebie, ale do czasu jednostek epoki V (#966) ma skład i towary epoki IV.
+## pułap wzrostu fal na siebie; od #966 ma własne jednostki, a konnym zostaje Rycerz do czasu Rajtara (#965).
+## Fale idą tylko przez epoki otwarte dla gracza (`open_ages`, Ages.OPEN_COUNT): dopóki przebudowy Dworu na V nie da się
+## zlecić, pułap stoi w epoce IV i nikt nie dostaje jednostek ani prochu epoki V (#966, ADR 0141).
 const AGE_BASES: Array = [
 	[[U.AXE_WARRIOR, 8], [U.JAVELINEER, 3], [U.ARCHER, 3], [U.RIDER, 1]],
 	[[U.SPEARMAN, 8], [U.REFLEX_ARCHER, 3], [U.GAMBESON_WARRIOR, 3], [U.LANCER, 1]],
 	[[U.BUCKLER_SWORDSMAN, 8], [U.CROSSBOWMAN, 3], [U.HALBERDIER, 3], [U.KNIGHT, 1]],
 	[[U.MERCENARY, 8], [U.ARQUEBUSIER, 3], [U.PIKEMAN, 3], [U.KNIGHT, 1]],
-	[[U.MERCENARY, 8], [U.ARQUEBUSIER, 3], [U.PIKEMAN, 3], [U.KNIGHT, 1]],
+	[[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.KNIGHT, 1]],
 ]
 ## Obrona, którą gracz może mieć w danym momencie samouczka (wzorzec do testu balansu): na start
 ## Dwór 1 i Koszary 1 dają limit 12, a Chłop to jedyna jednostka bez badań; potem toporniki (A39),
@@ -98,12 +102,18 @@ static func scaled(n: int, k: int) -> int:
 	return (n * (100 + GROWTH_PERCENT * k) + 99) / 100
 
 
+## Epoki fal po samouczku: składy z AGE_BASES, ale tylko epoki otwarte dla gracza (Ages.OPEN_COUNT). Serwer ma tę samą
+## granicę (`v_ages` w `private.pve_endless_wave`).
+static func open_ages() -> int:
+	return mini(AGE_BASES.size(), Ages.OPEN_COUNT)
+
+
 ## Epoka i krok wzrostu fali po samouczku: Vector2i(epoka, k). W epoce I k zaczyna od 1 (fala 6 to fala 5 +20%),
-## w kolejnych od 0. Po ostatniej epoce fale zostają na jej najwyższym kroku w limicie MAX_ENEMIES.
+## w kolejnych od 0. Po ostatniej otwartej epoce (open_ages) fale zostają na jej najwyższym kroku w limicie MAX_ENEMIES.
 static func endless_step(wave: int) -> Vector2i:
 	var left := wave - COUNT
-	var last := AGE_BASES.size() - 1
-	for age in AGE_BASES.size():
+	var last := open_ages() - 1
+	for age in open_ages():
 		var first := _first_step(age)
 		var steps := _last_step(age) - first + 1
 		if left < steps or age == last:

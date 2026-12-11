@@ -1,14 +1,14 @@
 -- Testy kampanii zamków-botów na serwerze (#386, ADR 0015), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: nowy gracz atakuje tylko bota 0, `begin_attack` odrzuca zamek powyżej `players.bots_beaten`
 -- kodem `bot_locked`, wygrana z kolejnym botem podbija licznik o 1, a przegrana, wygrana ze zdobytym już
--- botem i ponowiony koniec ataku nic nie zmieniają; licznik kończy się na 80 (#433, #608); zamek-bot z epoki
+-- botem i ponowiony koniec ataku nic nie zmieniają; licznik kończy się na 100 (#433, #608, #966); zamek-bot z epoki
 -- wyższej niż gracza jest odrzucony kodem `bot_locked` także przez API (ADR 0083); klient nie zmieni swojego
 -- ani cudzego postępu.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(33);
+select plan(39);
 
 -- Gracze testu są w epoce 9 (bez prawdziwych graczy), bo testy biegną też na projekcie w chmurze,
 -- w transakcji, która się cofa. A = 386a1 gra kampanię, B = 386b1 to obcy gracz.
@@ -139,7 +139,7 @@ select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 59::smallint, tr
 select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
   60::smallint, 'epoki I–III zdobyte: 60 zamków');
 
--- ---- epoka IV (#608): zamek 61 po 60 zdobytych, koniec kampanii na 80 ----
+-- ---- epoka IV (#608): zamek 61 po 60 zdobytych, epoka kończy się na 80 ----
 select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 60::smallint, true), 'finished',
   'A atakuje i zdobywa pierwszy zamek epoki IV');
 select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
@@ -152,9 +152,24 @@ set local role service_role;
 select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 79::smallint, true), 'finished',
   'A wygrywa z ostatnim botem epoki IV');
 select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
-  80::smallint, 'wszystkie 80 zamków zdobyte');
-select is(pg_temp.start_err('00000000-0000-0000-0000-0000000386a1', 80::smallint), 'target_not_found',
-  'zamku 81 nie ma');
+  80::smallint, 'epoki I–IV zdobyte: 80 zamków');
+
+-- ---- epoka V (#966): zamek 81 po 80 zdobytych, koniec kampanii na 100 ----
+select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 80::smallint, true), 'finished',
+  'A atakuje i zdobywa pierwszy zamek epoki V');
+select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
+  81::smallint, 'zamek 81 zdobyty');
+reset role;
+update public.players set bots_beaten = 99 where id = '00000000-0000-0000-0000-0000000386a1';
+update public.attacks set started_at = now() - interval '1 hour'
+where attacker_id = '00000000-0000-0000-0000-0000000386a1';
+set local role service_role;
+select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 99::smallint, true), 'finished',
+  'A wygrywa z ostatnim botem epoki V');
+select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
+  100::smallint, 'wszystkie 100 zamków zdobyte');
+select is(pg_temp.start_err('00000000-0000-0000-0000-0000000386a1', 100::smallint), 'target_not_found',
+  'zamku 101 nie ma');
 
 -- ---- bramka epoki (ADR 0083): bot nie z epoki wyższej niż gracza, mimo odblokowania ----
 reset role;
@@ -171,6 +186,13 @@ update public.players set age = 3 where id = '00000000-0000-0000-0000-0000000386
 set local role service_role;
 select is(pg_temp.start_err('00000000-0000-0000-0000-0000000386a1', 60::smallint), '',
   'gracz epoki IV atakuje bota epoki IV');
+select is(pg_temp.start_err('00000000-0000-0000-0000-0000000386a1', 80::smallint), 'bot_locked',
+  'gracz epoki IV nie atakuje bota epoki V');
+reset role;
+update public.players set age = 4 where id = '00000000-0000-0000-0000-0000000386a1';
+set local role service_role;
+select is(pg_temp.start_err('00000000-0000-0000-0000-0000000386a1', 80::smallint), '',
+  'gracz epoki V atakuje bota epoki V');
 reset role;
 
 select * from finish();

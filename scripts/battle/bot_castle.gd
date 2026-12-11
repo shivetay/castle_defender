@@ -4,15 +4,16 @@ extends RefCounted
 ## w pierścieniu palisady albo wału (BotRoster.inner_wall_of) z bramą od strony drogi, wieże, budynki gospodarcze i rekrutacji poza
 ## pierścieniem, od siły 10 zewnętrzny wał, oraz załoga. `strength` (siła konstrukcji 0–19,
 ## BotRoster.structure_of) wybiera wszystko z BotRoster; BotRoster.generate podmienia załogę na
-## załogę zamku z listy (epoki II–IV), a w epokach III–IV podaje też poziom budynków (11–20) i Fosę wodną
-## przed bramą (#433, #608). Ten sam seed i siła dają zawsze ten sam zamek. Liczby TYMCZASOWE.
+## załogę zamku z listy (epoki II–V), a w epokach III–V podaje też poziom budynków (11–25) i Fosę wodną
+## przed bramą (#433, #608), a w epoce V Bastiony na pierścieniu (#966). Ten sam seed i siła dają zawsze ten sam
+## zamek. Liczby TYMCZASOWE.
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 
 var seed_value := 0
 var strength := 0
-## Numer zamku na liście BotRoster (0–79).
+## Numer zamku na liście BotRoster (0–99).
 var index := 0
 var grid: BuildGrid
 ## Id donżonu: cel ataku.
@@ -34,8 +35,10 @@ static func seed_for(world_seed: int, index: int) -> int:
 
 
 ## `level` < 1: poziom z siły (BotRoster.level_of). `water_moat`: Fosa wodna w przejściu zewnętrznego wału
-## na wprost bramy (Taran jej nie przejedzie, ADR 0037).
-static func generate(seed_value: int, strength: int = 0, level: int = 0, water_moat: bool = false) -> BotCastle:
+## na wprost bramy (Taran jej nie przejedzie, ADR 0037). `bastions`: Bastiony na wewnętrznym pierścieniu (#966,
+## `_place_bastions`).
+static func generate(seed_value: int, strength: int = 0, level: int = 0, water_moat: bool = false,
+		bastions: int = 0) -> BotCastle:
 	var bot := BotCastle.new()
 	bot.seed_value = seed_value
 	bot.strength = maxi(0, strength)
@@ -53,6 +56,7 @@ static func generate(seed_value: int, strength: int = 0, level: int = 0, water_m
 		inner = inner.merge(grid.buildings[bot.objective])
 	var ring := inner.grow(2)
 	var gx := _place_ring(grid, ring, level, bot.spawn, BotRoster.inner_wall_of(bot.strength), true)
+	_place_bastions(grid, ring, level, bot.spawn, bastions)
 	if bot.strength >= BotRoster.OUTER_WALL_FROM:
 		# zewnętrzny wał 2 kratki dalej, z przejściem na wprost bramy
 		var outer := ring.grow(2)
@@ -69,6 +73,36 @@ static func generate(seed_value: int, strength: int = 0, level: int = 0, water_m
 		grid.place(grid.spot_around(ring, kind, 6), kind, level)
 	bot.defenders = BotRoster.defenders(bot.strength)
 	return bot
+
+
+## Bastiony 2×2 na pierścieniu `ring` (#966), najwyżej `count`: najpierw narożniki od strony bramy, potem dalsze,
+## a potem środki boków bez bramy: lewego, prawego i dalszego od bramy. Bastion wystaje na zewnątrz, a jego szyja
+## zastępuje odcinek pierścienia (narożny w rogu, boczny dwa odcinki boku), więc kurtyna łączy się z nią (ADR 0139).
+## Grot narożnego patrzy po skosie, bocznego prosto na zewnątrz. Miejsce, na którym Bastion nie stanie (droga, woda,
+## krawędź mapy), zostaje murem, a Bastion idzie na następne.
+static func _place_bastions(grid: BuildGrid, ring: Rect2i, level: int, spawn: Vector2i, count: int) -> void:
+	if count <= 0:
+		return
+	var f := BuildingTypes.Facing
+	var top: Array = [[Vector2i(ring.position.x - 1, ring.position.y - 1), f.NW],
+			[Vector2i(ring.end.x - 1, ring.position.y - 1), f.NE]]
+	var bottom: Array = [[Vector2i(ring.position.x - 1, ring.end.y - 1), f.SW],
+			[Vector2i(ring.end.x - 1, ring.end.y - 1), f.SE]]
+	var gate_up := spawn.y < ring.get_center().y
+	var spots: Array = top + bottom if gate_up else bottom + top
+	@warning_ignore("integer_division")
+	var mid := ring.position.y + ring.size.y / 2 - 1
+	@warning_ignore("integer_division")
+	var cx := ring.position.x + ring.size.x / 2 - 1
+	spots.append([Vector2i(ring.position.x - 1, mid), f.W])
+	spots.append([Vector2i(ring.end.x - 1, mid), f.E])
+	spots.append([Vector2i(cx, ring.end.y - 1), f.S] if gate_up else [Vector2i(cx, ring.position.y - 1), f.N])
+	var placed := 0
+	for spot: Array in spots:
+		if placed >= count:
+			return
+		if grid.place(Rect2i(spot[0] as Vector2i, Vector2i(2, 2)), K.BASTION, level, int(spot[1])) != 0:
+			placed += 1
 
 
 ## Pierwsza kratka drogi na krawędzi mapy (kolejność stała), a bez drogi środek dolnej krawędzi.

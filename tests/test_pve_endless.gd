@@ -50,28 +50,49 @@ func test_every_endless_wave_is_capped_and_grows_within_age() -> bool:
 		if not ages_seen.has(age):
 			ages_seen.append(age)
 		var squads := PveWaves.squads(w)
-		# epoka V do czasu własnych jednostek (#966) ma skład epoki IV (ADR 0126)
-		assert_eq(UnitTypes.age(int((squads[0] as Array)[0])), mini(age, 3), "fala %d: lekka piechota epoki wroga" % (w + 1))
+		assert_eq(UnitTypes.age(int((squads[0] as Array)[0])), age, "fala %d: lekka piechota epoki wroga" % (w + 1))
 		for sq: Array in squads:
-			# epoka IV nie ma własnej konnicy: Rycerz konny z epoki III
+			# epoka IV nie ma własnej konnicy, a epoka V do Rajtara (#965): Rycerz konny z epoki III
 			assert_true(UnitTypes.age(int(sq[0])) <= age, "fala %d: jednostki do epoki wroga" % (w + 1))
 			assert_true(UnitTypes.in_defense(int(sq[0])), "jednostka bojowa")
 		if PveWaves.enemy_age(w + 1) == age and PveWaves.size(w) < PveWaves.MAX_ENEMIES:
 			assert_true(PveWaves.size(w + 1) > PveWaves.size(w), "fala %d większa niż %d" % [w + 2, w + 1])
 		elif PveWaves.enemy_age(w + 1) == age + 1:
 			assert_true(PveWaves.size(w + 1) < PveWaves.size(w), "nowa epoka zaczyna od mniejszej fali")
-	assert_eq(ages_seen, [0, 1, 2, 3, 4] as Array[int], "epoki I–V po kolei")
+	var open: Array[int] = []
+	for a in PveWaves.open_ages():
+		open.append(a)
+	assert_eq(ages_seen, open, "otwarte epoki po kolei")
 	return true
 
 
 func test_last_age_stays_at_cap() -> bool:
 	var far := PveWaves.MAX_WAVE
-	var age := PveWaves.AGE_BASES.size() - 1
-	assert_eq(PveWaves.enemy_age(far), age, "ostatnia epoka")
+	var age := PveWaves.open_ages() - 1
+	assert_eq(PveWaves.enemy_age(far), age, "ostatnia otwarta epoka")
 	assert_eq(PveWaves.squads(far), PveWaves.squads(far - 1), "pułap: ten sam skład")
 	assert_true(PveWaves.size(far) <= PveWaves.MAX_ENEMIES and PveWaves.size(far) > PveWaves.MAX_ENEMIES - 10, "blisko 80")
+	return true
+
+
+## Epoka V w falach (#966, ADR 0141): skład V to Hajduk, Muszkieter, Gwardzista i Rycerz (do Rajtara, #965), a towary
+## to surowce III–IV i proch. Dopóki przebudowy Dworu na V nie da się zlecić (Ages.OPEN_COUNT), żadna fala nie ma
+## jednostek ani towarów epoki V: pułap stoi w epoce IV.
+func test_age_five_waves_wait_for_open_age() -> bool:
+	var five: Array = PveWaves.AGE_BASES[4]
+	assert_eq(five, [[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.KNIGHT, 1]], "skład epoki V")
+	assert_true((PveWaves.ENDLESS_GOODS[4] as Array).has(GoodsConfig.Good.POWDER), "towary epoki V z prochem")
+	assert_eq(PveWaves.open_ages(), mini(PveWaves.AGE_BASES.size(), Ages.OPEN_COUNT), "fale do epok otwartych")
+	if Ages.OPEN_COUNT > 4:
+		return true
+	for w in range(0, PveWaves.MAX_WAVE + 1, 7):
+		assert_true(PveWaves.enemy_age(w) < Ages.OPEN_COUNT, "fala %d: wróg z otwartej epoki" % (w + 1))
+		for sq: Array in PveWaves.squads(w):
+			assert_true(UnitTypes.age(int(sq[0])) < Ages.OPEN_COUNT, "fala %d: bez jednostek epoki V" % (w + 1))
+		assert_true(not PveWaves.goods_reward(w).has(GoodsConfig.Good.POWDER), "fala %d: bez prochu" % (w + 1))
+	var far := PveWaves.MAX_WAVE
 	assert_eq(_count(far, U.MERCENARY) > 0 and _count(far, U.ARQUEBUSIER) > 0 and _count(far, U.PIKEMAN) > 0
-			and _count(far, U.KNIGHT) > 0, true, "skład epoki IV (epoka V do #966)")
+			and _count(far, U.KNIGHT) > 0, true, "pułap: skład epoki IV")
 	return true
 
 
