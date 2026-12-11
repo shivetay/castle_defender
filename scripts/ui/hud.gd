@@ -768,6 +768,15 @@ func shows_segment() -> bool:
 	return building and BuildingTypes.has_segments(selected_kind)
 
 
+## Wybiera rodzaj do postawienia. Inny rodzaj niż dotąd (np. po Zmień w trwającym trybie budowy) zaczyna
+## od odcinka jednej kratki i orientacji poziomej (#368).
+func select_build_kind(kind: int) -> void:
+	if kind != selected_kind:
+		segment_length = 1
+		segment_vertical = false
+	selected_kind = kind
+
+
 ## Czy w trybie budowy widać sam przycisk orientacji: wybrany budynek 3×2 obraca się do 2×3 (#368).
 func shows_rotate() -> bool:
 	return building and BuildingTypes.can_rotate(selected_kind)
