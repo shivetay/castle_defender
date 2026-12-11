@@ -117,7 +117,9 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 		_flags[k] = find_flags(img)
 		_doors[k] = find_door(img)
 		if winter:
-			SnowCover.apply(img)
+			# mur ciągnący się na północ, pionowa brama i przybudówka oparta od północy: górny brzeg to styk, nie niebo
+			var open_top := m & BuildingTypes.N == 0 and not v and ln != BuildingArt.Lean.NORTH
+			SnowCover.apply(img, open_top, state == BuildingTypes.State.INTACT)
 		tex = ImageTexture.create_from_image(img)
 		_cache[k] = tex
 	return tex

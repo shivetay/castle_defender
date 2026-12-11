@@ -73,7 +73,7 @@ func test_yard_becomes_trodden_snow() -> bool:
 	return true
 
 
-## Zimowe tekstury: osobny cache, drzwi i proporce jak latem (wykryte przed śniegiem), wszystkie piksele z palet.
+## Zimowe tekstury: osobny cache, drzwi i proporce jak latem (wykryte przed śniegiem).
 func test_winter_textures() -> bool:
 	var summer := BuildingTextures.new()
 	var winter := BuildingTextures.new()
@@ -90,4 +90,59 @@ func test_winter_textures() -> bool:
 	assert_true(winter.draw_building(K.LUMBER_HUT, 3) == tex, "ten sam motyw: cache zostaje")
 	winter.winter = false
 	assert_eq(winter.cached_count(), 0, "zmiana motywu czyści cache")
+	return true
+
+
+## Mur ciągnący się na północ (open_top = false): górny brzeg obrazu to styk kratek, bez pasa śniegu.
+## Brzeg pod niebem (przezroczysty piksel wyżej) nadal dostaje śnieg.
+func test_closed_top_has_no_seam_stripe() -> bool:
+	var img := Image.create(4, 6, false, Image.FORMAT_RGBA8)
+	img.fill_rect(Rect2i(0, 0, 4, 6), Palette.MASONRY[0])
+	var open := img.duplicate() as Image
+	SnowCover.apply(open)
+	SnowCover.apply(img, false)
+	assert_eq(open.get_pixel(1, 0), Palette.SNOW_GROUND[SnowCover.EDGE], "otwarta góra: śnieg na brzegu")
+	assert_eq(img.get_pixel(1, 0), Palette.MASONRY[0], "zamknięta góra: rząd 0 bez śniegu")
+	assert_eq(img.get_pixel(1, 1), Palette.MASONRY[0], "zamknięta góra: rząd 1 bez śniegu")
+	var wall := BuildingTextures.new()
+	wall.winter = true
+	var ns := BuildingTypes.N | BuildingTypes.S
+	var pal := wall.draw_building(BuildingTypes.Kind.PALISADE, 3, BuildingTypes.State.INTACT, ns).get_image()
+	var summer := BuildingTextures.new().draw_building(BuildingTypes.Kind.PALISADE, 3, BuildingTypes.State.INTACT,
+			ns).get_image()
+	for x in pal.get_width():
+		if summer.get_pixel(x, 0).a == 1.0 and summer.get_pixel(x, 0) == summer.get_pixel(x, 4):
+			assert_eq(pal.get_pixel(x, 0), pal.get_pixel(x, 4), "palisada N-S: rząd 0 jak rząd 4 (x %d)" % x)
+	return true
+
+
+## Uszkodzony budynek (edges = false): gruz w wyrwach nie bieleje; cień, ziemia i półprzezroczyste piksele zostają.
+func test_damage_and_shadows_keep_colors() -> bool:
+	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	img.set_pixel(1, 1, Palette.MASONRY[0])
+	img.set_pixel(2, 1, Palette.SHADOW)
+	img.set_pixel(1, 2, Palette.EARTH[0])
+	img.set_pixel(2, 2, Color(Palette.SHADOW, 0.45))
+	var half := img.get_pixel(2, 2)
+	var damaged := img.duplicate() as Image
+	SnowCover.apply(damaged, true, false)
+	assert_eq(damaged.get_pixel(1, 1), Palette.MASONRY[0], "gruz bez śniegu na krawędzi")
+	SnowCover.apply(img)
+	assert_eq(img.get_pixel(2, 1), Palette.SHADOW, "cień wyrwy zostaje")
+	assert_eq(img.get_pixel(1, 2), Palette.EARTH[0], "ziemia wyrwy zostaje")
+	assert_eq(img.get_pixel(2, 2), half, "półprzezroczysty cień zostaje")
+	return true
+
+
+## Zieleń na murach i bastionach (darń, trawa wałów) pod śniegiem; strzecha kapliczki w śniegu.
+func test_turf_and_grass_turn_to_snow() -> bool:
+	var img := Image.create(3, 3, false, Image.FORMAT_RGBA8)
+	img.fill_rect(Rect2i(0, 0, 3, 3), Palette.MASONRY[0])
+	img.set_pixel(1, 2, Palette.TURF[0])
+	img.set_pixel(0, 2, Palette.TERRAIN_GRASS[3])
+	img.set_pixel(2, 2, Palette.THATCH[1])
+	SnowCover.apply(img)
+	assert_eq(img.get_pixel(1, 2), Palette.SNOW_GROUND[5], "darń w śniegu")
+	assert_eq(img.get_pixel(0, 2), Palette.SNOW_GROUND[3], "trawa wału jak podłoże zimą")
+	assert_eq(img.get_pixel(2, 2), Palette.SNOW_GROUND[5], "strzecha w śniegu")
 	return true
