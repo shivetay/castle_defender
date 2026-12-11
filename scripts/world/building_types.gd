@@ -81,7 +81,7 @@ enum Kind {
 	## Odlewnia dział (#960, G13, ADR 0130): murowany wielki piec epoki V, jeden na zamek, od poziomu 21. Gotowa podwaja
 	## żelazo z Kopalni rudy (GoodsConfig.output_factor); sama nie ma jeszcze przepisów.
 	FOUNDRY,
-	## Bastion (#959, O14, ADR 0137): pięciokątny wał 2×2 epoki V z ceglaną okładziną, od poziomu 21. Baszta w linii muru
+	## Bastion (#959, O14, ADR 0139): pięciokątny wał 2×2 epoki V z ceglaną okładziną, od poziomu 21. Baszta w linii muru
 	## (is_tower) z grotem w jedną z 8 stron (BuildGrid.facings); kurtyna łączy się z nim tylko od strony szyi (gorge_joins).
 	BASTION,
 }
@@ -368,7 +368,7 @@ static func is_tower(kind: int) -> bool:
 	return kind == Kind.TOWER or kind == Kind.ROUND_TOWER or kind == Kind.BASTION
 
 
-## Kierunek grotu Bastionu (#959, ADR 0137): 8 stron zgodnie z ruchem wskazówek zegara od północy. Numer idzie do zapisu
+## Kierunek grotu Bastionu (#959, ADR 0139): 8 stron zgodnie z ruchem wskazówek zegara od północy. Numer idzie do zapisu
 ## (ósme pole wpisu budynku, BuildGrid.save_data) i na serwer, więc kolejność się nie zmienia.
 enum Facing { N, NE, E, SE, S, SW, W, NW }
 ## Wektor grotu dla każdego Facing (y w dół, jak kratki mapy).

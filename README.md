@@ -223,7 +223,7 @@ w sekcji „Następny etap”.
   potem w strzelców, a bez nich w najbliższego, w ataku i w obronie (hasło „Wyborowy strzał” w wiki). Koszt
   (tymczasowy): 20 żywności, gwintówka, 10 kul i 2 prochu, szkolenie 80 s. Nowy towar od V.1: gwintówka z Puszkarza (4 żelaza i drewno). Migracja `sharpshooter` uczy serwer
   jednostki 42, 42 towarów i A58 (wgrywa właścicielka).
-- Bastion (#959, O14, O17, ADR 0137): pięciokątny budynek 2×2 w Obronie, od V.1, za Basztą okrągłą na pasku. Grot
+- Bastion (#959, O14, O17, ADR 0139): pięciokątny budynek 2×2 w Obronie, od V.1, za Basztą okrągłą na pasku. Grot
   w jedną z 8 stron obraca przycisk orientacji (na początku grot patrzy od Dworu), a kurtyna łączy się z nim tylko od
   szyi. Limit: 2 przy Dworze V.1, +1 na każdy kolejny poziom Dworu. W bitwie strzela jak baszta (×350% wytrzymałości),
   z O11 ma dwa działa, a z O17 Krzyżowy ogień strzały i kule bije o 25% mocniej i najpierw wrogów pod murem. Koszt
@@ -1409,8 +1409,8 @@ i `CHANGELOG.md`.
 |---|---|---|
 | `ci.yml` | każdy push i PR (bez budowy APK) | wersja i changelog, import, kompilacja skryptów, test dymny, testy logiki, testy bazy (pgTAP) |
 | `push-plugin.yml` | push i PR ze zmianami w `tools/android/push_plugin/`, `tools/android/google_plugin/` albo `tools/android/ads_plugin/` (albo ręcznie) | budowa AAR wtyczek push, logowania Google i reklam |
-| `release.yml` | tag `vX.Y.Z` | CI, debug APK, GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji i AAB |
-| `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release |
+| `release.yml` | tag `vX.Y.Z` | CI, debug APK, GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji, AAB i jego wgranie na test wewnętrzny w Google Play (ADR 0138) |
+| `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release; z zaznaczonym `play_internal` AAB idzie też na test wewnętrzny |
 | `prepare-release.yml` | Actions → Przygotuj wydanie → Run workflow | changelog z PR-ów, nowa wersja, PR „Wydanie X.Y.Z” |
 | `dependabot.yml` | co miesiąc | PR z aktualizacjami akcji |
 

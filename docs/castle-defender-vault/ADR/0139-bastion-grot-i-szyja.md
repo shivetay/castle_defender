@@ -1,4 +1,4 @@
-# ADR 0137: Bastion: pięciokąt 2×2 z grotem w 8 stron, kurtyna tylko od szyi
+# ADR 0139: Bastion: pięciokąt 2×2 z grotem w 8 stron, kurtyna tylko od szyi
 
 - **Status:** przyjęty
 - **Data:** 2026-12-11

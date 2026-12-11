@@ -16,7 +16,7 @@ const SHADOW_ALPHA := 0.45
 const KINDS: Array[int] = [BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION]
 ## Wielki piec Odlewni (#960): kwadratowy szyb z cegły w prawej części, `FURNACE` px boku.
 const FURNACE := 7
-## Bastion (#959, ADR 0137): bok rysunku 2×2 i wielokąty korony w pikselach ×2 (środek piksela to nieparzysta liczba).
+## Bastion (#959, ADR 0139): bok rysunku 2×2 i wielokąty korony w pikselach ×2 (środek piksela to nieparzysta liczba).
 ## Grot na Pd: szyja na całej górnej krawędzi, barki na wysokości 6, grot w (8, 14), pod nim 2 px lica skarpy. Grot
 ## narożny na Pd-Wsch: szyja w lewym górnym rogu. Pozostałe strony to obroty o 90° (BASTION_TURN).
 const BASTION_SIZE := 16
@@ -32,7 +32,7 @@ static func draws(kind: int, level: int) -> bool:
 	return level >= 1 and KINDS.has(kind)
 
 
-## Bastion (#959, ADR 0137) z góry, z grotem w stronę `facing` (BuildingTypes.Facing): pięciokątny wał z darnią na
+## Bastion (#959, ADR 0139) z góry, z grotem w stronę `facing` (BuildingTypes.Facing): pięciokątny wał z darnią na
 ## koronie i ceglaną okładziną na czołach i barkach, a od strony szyi (do środka zamku) goły stok ziemny bez okładziny.
 ## Pod krawędziami od południa 2 px lica skarpy; krótki cień dokłada BuildingArt (shadow_offset). Poziomy w epoce: 1 wał
 ## z okładziną, 2 piaskowcowy gzyms, pomost z desek i działo przy grocie, 3 strzelnice w przedpiersiu, 4 piaskowcowe

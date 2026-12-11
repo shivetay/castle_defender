@@ -1,4 +1,4 @@
--- #959: Bastion (O14 Szkoła włoska, O17 Krzyżowy ogień, ADR 0137), pięciokątny budynek 2×2 epoki V z grotem.
+-- #959: Bastion (O14 Szkoła włoska, O17 Krzyżowy ogień, ADR 0139), pięciokątny budynek 2×2 epoki V z grotem.
 --
 -- Decyzje właścicielki (#959, 11.12.2026):
 -- - Bastion (BASTION = 52, BuildingTypes.Kind) stawia się po O14 (`private.locked_new_building`) od razu na poziomie 21
@@ -154,7 +154,7 @@ begin
   if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (51, 52) and b.level between 1 and 20) then
     return 'bad_building';
   end if;
-  -- Bastion (#959, ADR 0137): dokładnie 8 pól [id, rodzaj, poziom, x, y, 2, 2, grot], grot 0..7 (BuildingTypes.Facing)
+  -- Bastion (#959, ADR 0139): dokładnie 8 pól [id, rodzaj, poziom, x, y, 2, 2, grot], grot 0..7 (BuildingTypes.Facing)
   if exists (select 1 from jsonb_array_elements(
         case when jsonb_typeof(p_castle -> 'grid' -> 'buildings') = 'array'
           then p_castle -> 'grid' -> 'buildings' else '[]'::jsonb end) as x(e)
@@ -356,7 +356,7 @@ as $$
 $$;
 revoke all on function private.build_paid(jsonb) from public, anon, authenticated;
 
--- Zwiad (#959, ADR 0137): odsłonięty Bastion niesie grot, żeby zarys w planie ataku patrzył tam, gdzie prawdziwy
+-- Zwiad (#959, ADR 0139): odsłonięty Bastion niesie grot, żeby zarys w planie ataku patrzył tam, gdzie prawdziwy
 -- (ScoutIntel.from_server, BuildGrid.place_outline). Wpis budynku [x, y, szer., wys., rodzaj, poziom] dostaje u Bastionu
 -- siódme pole: grot 0..7. Starszy klient bierze tylko wpisy z 6 polami, więc Bastion (którego i tak nie zna) pomija.
 -- Reszta funkcji bez zmian względem `*_scouting.sql`.
@@ -368,7 +368,7 @@ set search_path = ''
 as $$
   select case when p_region is null then '{}'::jsonb else jsonb_build_object(
     'region', to_jsonb(p_region),
-    -- Bastion (#959, ADR 0137) z grotem 0..7 z ósmego pola wpisu jako siódme pole; reszta bez zmian (castle_rects)
+    -- Bastion (#959, ADR 0139) z grotem 0..7 z ósmego pola wpisu jako siódme pole; reszta bez zmian (castle_rects)
     'buildings', coalesce((
       select jsonb_agg(case when b.kind = 52 and b.facing is not null
           then jsonb_build_array(b.x, b.y, b.w, b.h, b.kind, b.level, b.facing)

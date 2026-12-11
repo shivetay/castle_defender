@@ -1,4 +1,4 @@
--- Testy Bastionu (#959, ADR 0137, migracja `*_bastion.sql`), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy Bastionu (#959, ADR 0139, migracja `*_bastion.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: Bastion (rodzaj 52) kosztuje i buduje się od poziomu 21 (baza [150, 120, 80, 10], 60 s), wymaga O14, stoi
 -- 2×2 z grotem 0..7 w ósmym polu wpisu, a limit to 2 przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu.
 -- Te same liczby liczy `tests/test_bastion.gd`. Właściciel zapisuje swój zamek epoki V z Bastionami, obcy gracz cudzego

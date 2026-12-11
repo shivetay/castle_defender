@@ -47,7 +47,7 @@ var segments: Dictionary[int, Array] = {}
 ## Trofea sezonu na zamku (#822, ADR 0109): id budynku TROPHY → (sezon, liga 0..5). Zapisywane w save_data
 ## jako dwa ostatnie pola wpisu budynku; serwer przyjmuje tylko trofea z kolekcji gracza, jedno na sezon.
 var trophies: Dictionary[int, Vector3i] = {}
-## Kierunek grotu Bastionów (#959, ADR 0137): id budynku BASTION → BuildingTypes.Facing. Zapisywany w save_data jako
+## Kierunek grotu Bastionów (#959, ADR 0139): id budynku BASTION → BuildingTypes.Facing. Zapisywany w save_data jako
 ## ósme pole wpisu budynku; serwer przyjmuje tylko 0..7. Bastion bez wpisu (zarys z planu ataku) patrzy od Dworu.
 var facings: Dictionary[int, int] = {}
 var _next_id := 1

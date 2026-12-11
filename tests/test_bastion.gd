@@ -1,5 +1,5 @@
 extends TestCase
-## Bastion (#959, O14, O17, ADR 0137): pięciokątny budynek 2×2 epoki V z grotem w jedną z 8 stron. Kurtyna łączy się
+## Bastion (#959, O14, O17, ADR 0139): pięciokątny budynek 2×2 epoki V z grotem w jedną z 8 stron. Kurtyna łączy się
 ## z nim tylko od szyi, limit rośnie z poziomem Dworu (2 na V.1, 6 na V.5), grot idzie do zapisu. W bitwie strzela
 ## jak baszta, z O11 ma 2 działa, a z O17 Krzyżowy ogień bije o 25% mocniej i najpierw wrogów pod murem.
 

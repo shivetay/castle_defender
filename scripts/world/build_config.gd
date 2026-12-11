@@ -75,7 +75,7 @@ const BASE_COST := {
 	## Odlewnia dział (#960, ADR 0130): TYMCZASOWY koszt bazowy jak Prochownia; płaci się od poziomu 21, czyli
 	## V.1 = 28560/19040/7140, bez złota.
 	K.FOUNDRY: [120, 80, 30, 0],
-	## Bastion (#959, ADR 0137): TYMCZASOWY koszt bazowy Baszty okrągłej ×2 ([260, 120, 80, 0]) z drewnem przyciętym do 150,
+	## Bastion (#959, ADR 0139): TYMCZASOWY koszt bazowy Baszty okrągłej ×2 ([260, 120, 80, 0]) z drewnem przyciętym do 150,
 	## żeby każdy poziom mieścił się w zamku z jednym Magazynem (ADR 0022); płaci się od poziomu 21, czyli
 	## V.1 = 35700/28560/19040. Do tego 10 złota bazowo (decyzja właścicielki, #959), czyli V.1 = 2380 złota; złoto nie ma
 	## limitu pojemności.
@@ -120,7 +120,7 @@ const FIRST_AGE := {
 	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1, K.ROPEMAKER: 1,
 	K.FOUNDRY: 4, K.BASTION: 4,
 }
-## Limit Bastionów (#959, ADR 0137): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
+## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.
 const BASTION_LIMIT_FIRST := 2
 ## Najwyższy poziom rodzaju (narastająco), gdy kończy się przed ostatnią epoką: Częstokół (#390, ADR 0092) tylko
