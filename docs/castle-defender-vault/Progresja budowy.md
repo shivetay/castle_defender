@@ -81,7 +81,7 @@ Chata rębacza 45 s. Dwór ma własną tabelę.
 | II. Zamek drewniano-ziemny | 1 h 5 min – 3 h 15 min | 3 h 30 min – 10 h 30 min | przebudowa 14 h, II.5: 40 h |
 | III (poz. 11–15) | — | ×550 … ×1350 czasu poziomu 1 | Dwór 11–15: 48 h – 84 h ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]) |
 | IV (poz. 16–20) | — | ×1650 … ×3500 czasu poziomu 1 | Dwór 16–20: po 84 h ([[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]) |
-| V (poz. 21–25) | — | ×4200 … ×8700 czasu poziomu 1 | przebudowa Dworu na V: 84 h ([[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]) |
+| V (poz. 21–25) | — | ×4200 … ×8700 czasu poziomu 1 | przebudowa Dworu na V: 86 h ([[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]], [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]) |
 | VI | przedłużenie krzywej, do ustalenia | — | — |
 
 ## Wymagania przejścia
