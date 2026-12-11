@@ -3,14 +3,16 @@
 -- specjalna (klasa 4) epoki V z Puszkarza (43) po A58 Gwintówka (epoka V, wymaga A15). Koszt 20 żywności, gwintówka
 -- (41), 10 kul (34) i 2 prochu (35), udźwig 5, utrzymanie 1, szkolenie 80 s, siła obrony 27 (w garnizonie 27).
 -- Gwintówkę robi Puszkarz od poziomu 21 (V.1) z 4 żelaza i drewna, 18 na godzinę na V.1. Bez towarów zapis odpada
--- (`unit_no_goods`), zamek epoki IV dostaje `unit_age`, a bez A58 `unit_locked`; A58 w epoce IV i bez A15 też odpada.
+-- (`unit_no_goods`, także z kulami i prochem, ale bez gwintówki), zamek epoki IV dostaje `unit_age`, a bez A58
+-- `unit_locked`; A58 w epoce IV i bez A15 też odpada. Gwintówki w zapisie zaraz po poprzednim odpadają jako
+-- `goods_too_fast`, a bez żelaza jako `goods_no_inputs`.
 -- Te same liczby liczy `tests/test_sharpshooter.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni,
 -- a gracz nie woła funkcji serwera. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(48);
+select plan(51);
 
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (Strzelec wyborowy 42)');
@@ -156,6 +158,14 @@ select lives_ok($$insert into public.castles (player_id, map_seed, save_version,
   ('00000000-0000-0000-0000-0000000a9641', 77, 8, pg_temp.castle('[]', '{}'))$$,
   'gracz zakłada zamek epoki V z Puszkarzem i A58');
 reset role;
+-- w zbrojowni 20 kul i 4 prochu, ale bez gwintówek (Puszkarz bez żelaza ich nie zrobi)
+select pg_temp.server_goods('{"34": 20, "35": 4}');
+select pg_temp.age_castle(interval '1 hour');
+set local role authenticated;
+select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 42, 1]]', '{"34": 10, "35": 2}')
+  where player_id = '00000000-0000-0000-0000-0000000a9641'$$, 'PT422', 'unit_no_goods',
+  'Strzelec wyborowy z kulami i prochem, ale bez gwintówki odrzucony');
+reset role;
 -- w zbrojowni 2 gwintówki, 10 kul i 4 prochu; kul nie przybędzie (bez Grotnika), a Puszkarz bez żelaza nie zrobi gwintówek
 select pg_temp.server_goods('{"34": 10, "35": 4, "41": 2}');
 select pg_temp.age_castle(interval '1 hour');
@@ -170,6 +180,16 @@ select is((select data -> 'recruitment' -> 'squads' from public.castles where pl
   '[[1, 42, 1]]'::jsonb, 'oddział zapisany');
 select is_empty($$update public.castles set data = pg_temp.castle('[[1, 42, 1]]', '{}')
   where player_id = '00000000-0000-0000-0000-0000000a9642' returning player_id$$, 'cudzy zamek: 0 wierszy');
+-- gwintówki z Puszkarza w zapisie: zaraz po poprzednim za szybko, po godzinie bez żelaza (gwintówka to 4 żelaza)
+select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 42, 1]]', '{"35": 2, "41": 9}')
+  where player_id = '00000000-0000-0000-0000-0000000a9641'$$, 'PT422', 'goods_too_fast',
+  '8 gwintówek zaraz po zapisie odrzuconych (Puszkarz V.1 robi 18 na godzinę)');
+reset role;
+select pg_temp.age_castle(interval '1 hour');
+set local role authenticated;
+select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 42, 1]]', '{"35": 2, "41": 9}')
+  where player_id = '00000000-0000-0000-0000-0000000a9641'$$, 'PT422', 'goods_no_inputs',
+  '8 gwintówek po godzinie bez żelaza odrzuconych');
 select throws_ok($$select private.unit_rules()$$, '42501', null, 'gracz nie wywoła unit_rules');
 select throws_ok($$select private.unit_goods_cost(42)$$, '42501', null, 'gracz nie wywoła unit_goods_cost');
 select throws_ok($$select private.goods_recipes()$$, '42501', null, 'gracz nie wywoła goods_recipes');
