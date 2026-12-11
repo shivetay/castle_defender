@@ -156,7 +156,7 @@ select lives_ok($$insert into public.castles (player_id, map_seed, save_version,
   ('00000000-0000-0000-0000-0000000a9641', 77, 8, pg_temp.castle('[]', '{}'))$$,
   'gracz zakłada zamek epoki V z Puszkarzem i A58');
 reset role;
--- w zbrojowni 2 gwintówki, 10 kul i 4 prochu; kul nie przybędzie (bez Strzałmistrza), a gwintówek starczy na 2
+-- w zbrojowni 2 gwintówki, 10 kul i 4 prochu; kul nie przybędzie (bez Grotnika), a Puszkarz bez żelaza nie zrobi gwintówek
 select pg_temp.server_goods('{"34": 10, "35": 4, "41": 2}');
 select pg_temp.age_castle(interval '1 hour');
 set local role authenticated;
