@@ -1403,8 +1403,8 @@ i `CHANGELOG.md`.
 |---|---|---|
 | `ci.yml` | każdy push i PR (bez budowy APK) | wersja i changelog, import, kompilacja skryptów, test dymny, testy logiki, testy bazy (pgTAP) |
 | `push-plugin.yml` | push i PR ze zmianami w `tools/android/push_plugin/`, `tools/android/google_plugin/` albo `tools/android/ads_plugin/` (albo ręcznie) | budowa AAR wtyczek push, logowania Google i reklam |
-| `release.yml` | tag `vX.Y.Z` | CI, debug APK, GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji i AAB |
-| `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release |
+| `release.yml` | tag `vX.Y.Z` | CI, debug APK, GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji, AAB i jego wgranie na test wewnętrzny w Google Play (ADR 0138) |
+| `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release; z zaznaczonym `play_internal` AAB idzie też na test wewnętrzny |
 | `prepare-release.yml` | Actions → Przygotuj wydanie → Run workflow | changelog z PR-ów, nowa wersja, PR „Wydanie X.Y.Z” |
 | `dependabot.yml` | co miesiąc | PR z aktualizacjami akcji |
 

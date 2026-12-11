@@ -1,9 +1,11 @@
 name: Wydanie
 
 # Po wypchnięciu tagu vX.Y.Z: testy, debug APK i GitHub Release z opisem z CHANGELOG.md, a do tego
-# podpisany AAB do Google Play (com.shivetay.dunhold) jako artefakt, jeśli są sekrety klucza wysyłania.
+# podpisany AAB do Google Play (com.shivetay.dunhold) jako artefakt, jeśli są sekrety klucza wysyłania,
+# wgrany od razu na test wewnętrzny (job play-internal, ADR 0138).
 # Z tagu i ręcznie także pack weryfikacji bitew verify_<sim_version>.pck dla workera na serwerze.
-# Uruchomienie ręczne (workflow_dispatch) buduje APK, AAB i pack jako artefakty, bez Release.
+# Uruchomienie ręczne (workflow_dispatch) buduje APK, AAB i pack jako artefakty, bez Release
+# (AAB do Play tylko z zaznaczonym play_internal).
 # Push na main nie buduje niczego: testy przy pushu na main i przy PR robi ci.yml.
 # Środowiska (ADR 0124): debug APK (com.shivetay.dunhold.debug) idzie na projekt testowy dunholm_dev
 # (zmienne środowiska GitHub `test`) z testowymi reklamami Google; AAB do Google Play idzie na produkcję
@@ -12,6 +14,11 @@ on:
   push:
     tags: ["v*.*.*"]
   workflow_dispatch:
+    inputs:
+      play_internal:
+        description: "Wgraj AAB na test wewnętrzny w Google Play (z tagu wgrywa się zawsze)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -209,13 +216,16 @@ jobs:
 
   # Podpisany pakiet AAB do Google Play (test wewnętrzny / zamknięty). Tylko z tagu albo ręcznie,
   # bo potrzebuje klucza wysyłania (upload key) z sekretów repozytorium. AAB nie trafia do Release:
-  # wgrywasz go ręcznie w Play Console, Google podpisuje aplikację własnym kluczem (Play App Signing).
+  # na test wewnętrzny wgrywa go job play-internal, Google podpisuje aplikację własnym kluczem
+  # (Play App Signing).
   aab:
     name: AAB do Google Play
     needs: test
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    outputs:
+      built: ${{ steps.keys.outputs.ok }}
     steps:
       - uses: actions/checkout@v7
 
@@ -324,3 +334,46 @@ jobs:
           name: dunhold-${{ env.VERSION }}-google-play-aab
           path: build/*.aab
           retention-days: 30
+
+  # Wgranie AAB na test wewnętrzny w Google Play (ADR 0138): z tagu zawsze, ręcznie tylko z zaznaczonym
+  # play_internal. Wydanie od razu „completed” z opisem z CHANGELOG.md (pl-PL, bez linków). Konto usługi
+  # play-publisher nie ma uprawnień do produkcji, a skrypt nie przyjmuje tej ścieżki: produkcję
+  # promujesz ręcznie w Play Console. Klucz JSON jest sekretem środowiska `google-play`, które w
+  # ustawieniach repo dopuszcza tylko tagi v*, więc gałąź ani PR go nie odczyta.
+  play-internal:
+    name: Test wewnętrzny w Google Play
+    needs: aab
+    if: >-
+      needs.aab.outputs.built == 'true' &&
+      (github.ref_type == 'tag' || inputs.play_internal)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: google-play
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Biblioteki Google
+        run: python3 -m pip install --disable-pip-version-check -r tools/requirements-play.txt
+
+      - name: Wersja i opis wydania
+        run: |
+          VERSION=$(python3 tools/version.py current)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p build
+          python3 tools/version.py notes > build/notes.md
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dunhold-${{ env.VERSION }}-google-play-aab
+          path: build
+
+      - name: Wgranie na test wewnętrzny
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 tools/play_upload.py --aab "build/dunhold-${VERSION}.aab" --notes build/notes.md \
+            --track internal --status completed --name "$VERSION"
