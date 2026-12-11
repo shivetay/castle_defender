@@ -82,8 +82,8 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Masztalnia | I | konie | żywność | klasa szybka, Zwiadowca, Artyleria konna |
 | Mielerz | III | węgiel drzewny | drewno | Kopalnia rudy, Kuźnia, Prochownia |
 | Kopalnia rudy | III | żelazo | kamień + węgiel drzewny | Kuźnia, Płatnerz, Warsztat samostrzałów, Grotnik; od IV Puszkarz |
-| Kuźnia (kowal) | III | broń z żelaza: od III miecze i halabardy (#463), od IV topory żelazne, piki i puklerze żelazne (od poziomu 16, #621, #534) | żelazo + drewno | lekkie od III (Puklerznik, Drab, Hajduk), Halabardnik, Pikinier, Warsztat samostrzałów |
-| Płatnerz | III | kolczugi, zbroje płytowe; od IV napierśniki (od poziomu 16, #621); od V kirysy | żelazo + skóra (bez złota, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | ciężkie od III: Halabardnik, Pikinier, Gwardzista, Grenadier; ciężka konnica: Rycerz, Husarz, Kirasjer |
+| Kuźnia (kowal) | III | broń z żelaza: od III miecze i halabardy (#463), od IV topory żelazne, piki i puklerze żelazne (od poziomu 16, #621, #534), od V partyzany (od poziomu 21, #962) | żelazo + drewno | lekkie od III (Puklerznik, Drab, Hajduk), Halabardnik, Pikinier, Gwardzista, Warsztat samostrzałów |
+| Płatnerz | III | kolczugi, zbroje płytowe; od IV napierśniki (od poziomu 16, #621); od V kirysy (od poziomu 21, #962) | żelazo + skóra (bez złota, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | ciężkie od III: Halabardnik, Pikinier, Gwardzista, Grenadier; ciężka konnica: Rycerz, Husarz, Kirasjer |
 | Warsztat samostrzałów | III | kusze (#465, A8) | drewno + żelazo + cięciwa | Kusznik, Strzelec konny |
 | Zielarnia | III | zioła, opatrunki | żywność | Cyrulik |
 | Prochownia | IV | proch | 2 węgla drzewnego + 1 kamień → 1 proch, bez złota (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | broń palna, artyleria IV+, Ogniomistrz, Grenadier |
