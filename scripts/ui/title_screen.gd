@@ -98,6 +98,16 @@ func set_theme(t: GameTheme) -> bool:
 	return true
 
 
+## Świeże flagi, gdy ekran startowy jeszcze stoi (#729, ADR 0142): tylko on dostaje nowy motyw od razu,
+## reszta gry zmienia motyw przy następnym uruchomieniu. Podpięte do SupabaseClient.flags_loaded.
+func apply_flags(ok: bool, client: SupabaseClient) -> bool:
+	if not ok or not visible:
+		return false
+	var flags := client.flags
+	return set_theme(GameTheme.from_flags(flags, flags.server_now_ms(
+			int(Time.get_unix_time_from_system() * 1000.0), Time.get_ticks_msec())))
+
+
 func open() -> void:
 	shown_this_run = true
 	visible = true
