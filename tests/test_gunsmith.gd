@@ -46,7 +46,7 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-## Indeks jedynego przepisu Rusznikarni (−1, gdy nie ma).
+## Indeks pierwszego przepisu Rusznikarni, hakownicy (−1, gdy nie ma; od #963 za nim jest muszkiet od V.1).
 func _recipe() -> int:
 	for i in GoodsConfig.RECIPES.size():
 		if GoodsConfig.RECIPES[i][0] == "gunsmith":
@@ -73,7 +73,8 @@ func test_building() -> bool:
 	assert_eq(BuildConfig.BASE_TIME_S[K.GUNSMITH], 65, "czas poziomu bazowego")
 	assert_true(not BuildingTypes.is_wooden_at(K.GUNSMITH, 16), "z kamienia")
 	assert_true(not BuildingTypes.needs_water(K.GUNSMITH), "bez wymagań terenu")
-	assert_eq(BuildPanel.DESCRIPTIONS[K.GUNSMITH], "Od epoki IV; hakownice z żelaza i drewna", "opis w panelu budowy")
+	assert_eq(BuildPanel.DESCRIPTIONS[K.GUNSMITH], "Od epoki IV; hakownice, od V muszkiety z żelaza i drewna",
+			"opis w panelu budowy (od #963 z muszkietami)")
 	return true
 
 

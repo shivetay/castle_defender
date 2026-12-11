@@ -8,8 +8,8 @@ const C := RecruitmentConfig.UnitClass
 
 
 func test_mvp_units_and_their_classes() -> bool:
-	assert_eq(UnitTypes.count(), 41,
-			"13 jednostek MVP (Plan MVP), Kmieć epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria, Wieża oblężnicza i Górnik (#105), Pikinier i Hakownik (#622), Drab (#623), Ogniomistrz (#625), działa epoki IV (#626), Wóz wojenny (#627), Rycerz (#469), Harcownik (#817), Hajduk (#961), Gwardzista (#962)")
+	assert_eq(UnitTypes.count(), 42,
+			"13 jednostek MVP (Plan MVP), Kmieć epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria, Wieża oblężnicza i Górnik (#105), Pikinier i Hakownik (#622), Drab (#623), Ogniomistrz (#625), działa epoki IV (#626), Wóz wojenny (#627), Rycerz (#469), Harcownik (#817), Hajduk (#961), Gwardzista (#962), Muszkieter (#963)")
 	var expected := {
 		U.AXE_WARRIOR: C.LIGHT, U.JAVELINEER: C.LIGHT, U.SPEARMAN: C.LIGHT,
 		U.SHIELDBEARER: C.HEAVY, U.GAMBESON_WARRIOR: C.HEAVY,

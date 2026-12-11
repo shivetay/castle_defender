@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(35);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 41, '41 rodzajów jednostek (działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40)');
+select is(private.unit_count(), 42, '42 rodzajów jednostek (działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41)');
 select is(array[private.unit_carry(33), private.unit_carry(34), private.unit_carry(35)], '{0, 0, 0}'::integer[],
   'działa: udźwig 0');
 select is(array[private.unit_upkeep(33), private.unit_upkeep(34), private.unit_upkeep(35)], '{4, 6, 8}'::integer[],
@@ -25,7 +25,7 @@ select is(private.unit_res_cost(35), '{150, 0, 0, 0}'::bigint[], 'Bombarda: 150 
 select is(private.unit_goods_cost(33), '{"23": 15, "35": 2}'::jsonb, 'Taraśnica: 15 żelaza i 2 prochu');
 select is(private.unit_goods_cost(34), '{"23": 25, "35": 3}'::jsonb, 'Kolubryna: 25 żelaza i 3 prochu');
 select is(private.unit_goods_cost(35), '{"23": 40, "35": 5}'::jsonb, 'Bombarda: 40 żelaza i 5 prochu');
-select is(private.unit_goods_cost(41), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(42), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(32), '{"20": 2, "35": 2}'::jsonb, 'Ogniomistrz bez zmian');
 select is(private.unit_rules() -> 33, '[3, "A13", 44]'::jsonb, 'Taraśnica: epoka IV, A13, Prochownia');
 select is(private.unit_rules() -> 34, '[3, "A14", 44]'::jsonb, 'Kolubryna: epoka IV, A14, Prochownia');

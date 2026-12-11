@@ -11,12 +11,12 @@ const TIME_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balan
 const MIGRATIONS_DIR := "res://supabase/migrations"
 ## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze przepisy i liczba towarów (#962: kirys i partyzana).
-const GOODS_MIGRATION := "res://supabase/migrations/20270113100000_guardsman.sql"
-## Najnowsze tabele jednostek (#962: Gwardzista, ADR 0134).
-const UNITS_MIGRATION := "res://supabase/migrations/20270113100000_guardsman.sql"
-## Najnowsze `private.unit_rules` (#962: Gwardzista w Dworze drużyny, ADR 0134).
-const RULES_MIGRATION := "res://supabase/migrations/20270113100000_guardsman.sql"
+## Najnowsze przepisy i liczba towarów (#963: muszkiet).
+const GOODS_MIGRATION := "res://supabase/migrations/20270114100000_musketeer.sql"
+## Najnowsze tabele jednostek (#963: Muszkieter, ADR 0135).
+const UNITS_MIGRATION := "res://supabase/migrations/20270114100000_musketeer.sql"
+## Najnowsze `private.unit_rules` (#963: Muszkieter na Placu łuczniczym, ADR 0135).
+const RULES_MIGRATION := "res://supabase/migrations/20270114100000_musketeer.sql"
 
 
 func _sql() -> String:
@@ -137,8 +137,8 @@ func test_goods_match_game() -> bool:
 	assert_true(sql.contains("select '" + recipes + "'::jsonb"), "przepisy w funkcji")
 	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów")
 	# zapis starszego klienta (22 towary przed #462, 24 przed #463, 26 przed #464, 28 przed #465, 30 przed #620,
-	# 31 przed #621, 35 przed #616, 36 przed #534, 37 przed #819, 38 przed #962) dalej przechodzi
-	assert_true(sql.contains("jsonb_array_length(v_amounts) not in (22, 24, 26, 28, 30, 31, 35, 36, 37, 38, %d)" % GoodsConfig.count()),
+	# 31 przed #621, 35 przed #616, 36 przed #534, 37 przed #819, 38 przed #962, 40 przed #963) dalej przechodzi
+	assert_true(sql.contains("jsonb_array_length(v_amounts) not in (22, 24, 26, 28, 30, 31, 35, 36, 37, 38, 40, %d)" % GoodsConfig.count()),
 			"liczba towarów w funkcji")
 	assert_eq(sql.count("generate_series(0, %d)" % (GoodsConfig.count() - 1)), 2, "towary w zapasach i planie produkcji")
 	assert_true(sql.contains("ARMORY_CAPACITY = %d" % GoodsConfig.ARMORY_CAPACITY), "pojemność zbrojowni")

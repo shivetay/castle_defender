@@ -39,7 +39,7 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 3
     "research": {"done": ["O1", "G1", "A7", "G6"]}}'), null, 'Powroźnik ulepsza się dalej w epoce III');
 
 -- ---- lina: przepis, zapas i bilans ----
-select is(jsonb_array_length(private.goods_recipes()), 39, '39 przepisów (od #962 z kirysem i partyzaną)');
+select is(jsonb_array_length(private.goods_recipes()), 40, '40 przepisów (od #963 z muszkietem)');
 select is(private.goods_recipes() -> 36, '[49, 1, 2, {"37": 1}]'::jsonb, 'Powroźnik: 2 cykle po 1 linie');
 select is(private.goods_recipe_inputs() -> 36, '{"5": 3}'::jsonb, 'lina: 3 lnu');
 select is(private.goods_recipes() -> 35, '[36, 16, 1, {"36": 1}]'::jsonb, 'puklerz żelazny bez zmian');
@@ -51,7 +51,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
     to_jsonb(array_fill(0, array[37]) || 1001)))), 'goods_over_capacity', 'lina ponad zbrojownię odrzucona');
 select is((select array[min(rate) filter (where good = 37), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 49, 6, 0, 0, 2, 2]]}}')),
-  '{8, 40}'::bigint[], 'tempo Powroźnika II.1: 8 lin na godzinę, plan wszystkich 40 towarów (od #962)');
+  '{8, 41}'::bigint[], 'tempo Powroźnika II.1: 8 lin na godzinę, plan wszystkich 41 towarów (od #963)');
 select is((select min(rate) filter (where good = 37)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 49, 10, 0, 0, 2, 2]]}}')),
   15::bigint, 'tempo Powroźnika II.5: 15 lin na godzinę');

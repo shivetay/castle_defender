@@ -172,6 +172,11 @@ func test_unit_special_counters() -> bool:
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.CROSSBOWMAN))).contains("przebija pancerz"), "Kusznik: bełt")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.HAJDUK))).contains("Salwa"), "Hajduk: salwa (#961)")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.GUARDSMAN))).contains("Drzewce"), "Gwardzista: partyzana to drzewce (#962)")
+	var musketeer := _text(_find(units, UnitTypes.unit_name(U.MUSKETEER)))
+	assert_true(musketeer.contains("Rozwija się z: %s." % UnitTypes.unit_name(U.ARQUEBUSIER)), "Muszkieter: następca Hakownika (#963)")
+	assert_true(not musketeer.contains("Salwa"), "Muszkieter: salwa dopiero w #1001")
+	assert_true(_text(_find(units, UnitTypes.unit_name(U.ARQUEBUSIER))).contains("Rozwija się w: %s." % UnitTypes.unit_name(U.MUSKETEER)),
+			"Hakownik: rozwija się w Muszkietera (#963)")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.RAM))).contains("bez przewag"), "Taran: machina")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.TRACKER))).contains("Tylko zwiad"), "Tropiciel: zwiad")
 	return true

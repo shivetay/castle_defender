@@ -247,22 +247,26 @@ func test_icons_and_texts() -> bool:
 func test_server_migration_knows_guardsman() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
+	# 41 rodzajów i 40 towarów w tej migracji; od #963 (Muszkieter, muszkiet) najnowsze tabele są w *_musketeer.sql
+	const N := 41
+	const GOODS_N := 40
+	assert_true(sql.contains("UNIT_COUNT = %d" % N), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select %d $$" % N), "liczba w private.unit_count")
 	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
-		assert_true(sql.contains("%s = %s" % [pair[0], str(pair[1])]) and sql.contains("array%s" % str(pair[1])),
+		var first: Array = (pair[1] as Array).slice(0, N)
+		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),
 				pair[0] as String)
 	var classes: Array[int] = []
-	for unit in UnitTypes.count():
+	for unit in N:
 		classes.append(UnitTypes.unit_class(unit))
 	assert_true(sql.contains("UNIT_CLASS = %s" % str(classes)) and sql.contains("array%s" % str(classes)), "klasy")
 	assert_true(sql.contains("[4, \"A57\", %d]]" % K.WARBAND_HOUSE), "reguła Gwardzisty: epoka V, A57, Dwór drużyny")
 	assert_true(sql.contains("{\"%d\": 1, \"%d\": 1}]" % [G.CUIRASS, G.PARTISAN]), "towary Gwardzisty")
 	assert_true(sql.contains("[0, 0, 20, 0]]"), "20 żywności")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna Gwardzistę")
-	var power := str(Strength.unit_powers())
-	var garrison := str(Strength.unit_powers(BattleConfig.GARRISON_HP_PERCENT))
+	assert_true(sql.contains("between 0 and %d" % (N - 1)), "siła obrony zna Gwardzistę")
+	var power := str(Strength.unit_powers().slice(0, N))
+	var garrison := str(Strength.unit_powers(BattleConfig.GARRISON_HP_PERCENT).slice(0, N))
 	assert_true(sql.contains("UNIT_POWER = " + power) and sql.contains("array" + power), "siła jednostek")
 	assert_true(sql.contains("GARRISON_UNIT_POWER = " + garrison) and sql.contains("array" + garrison), "siła w garnizonie")
 	assert_eq(Strength.unit_powers()[U.GUARDSMAN], 27, "siła 27")
@@ -274,10 +278,10 @@ func test_server_migration_knows_guardsman() -> bool:
 			"przepisy kirysu i partyzany na końcu")
 	assert_true(sql.contains("{\"%d\": 1, \"%d\": 3}, {\"%d\": 2}]" % [G.LEATHER, G.IRON, G.IRON]), "wejścia kirysu i partyzany")
 	assert_true(sql.contains("[%d, 21, 1, {\"%d\": 4}]]" % [K.FORGE, R.WOOD]), "drewno partyzany w zużyciu surowców")
-	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów")
+	assert_true(sql.contains("GOODS_COUNT = %d" % GOODS_N), "liczba towarów")
 	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30, 31, 35, 36, 37, 38"), "starsze klienty z 22–38 towarami")
-	assert_true(sql.contains("v_n constant integer := %d;" % GoodsConfig.count()), "bilans liczy wszystkie towary")
-	assert_true(sql.contains("generate_series(0, %d)" % (GoodsConfig.count() - 1)), "zapas i plan wszystkich towarów")
+	assert_true(sql.contains("v_n constant integer := %d;" % GOODS_N), "bilans liczy wszystkie towary")
+	assert_true(sql.contains("generate_series(0, %d)" % (GOODS_N - 1)), "zapas i plan wszystkich towarów")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")
 	assert_true(FileAccess.file_exists(PGTAP), "testy pgTAP są")
