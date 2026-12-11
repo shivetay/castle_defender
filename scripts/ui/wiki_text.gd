@@ -24,6 +24,9 @@ const ROTATE_TEXT := "Przy stawianiu przycisk orientacji w kolumnie przełącza 
 const BASTION_TEXT := "Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej."
 const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
+## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
+const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
+const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
 const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
 
 
@@ -259,6 +262,10 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))
+	if kind == BuildingTypes.Kind.WAREHOUSE:
+		out.append(Lang.t(GUARD_AD_TEXT) % [AdNet.GUARD_HOURS, AdNet.GUARD_PROTECTED_PERCENT, BattleResult.PROTECTED_PERCENT])
+	if kind == BuildingTypes.Kind.SCOUT_HOUSE:
+		out.append(Lang.t(VOUCHER_AD_TEXT))
 	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
 	if BuildingTypes.can_rotate(kind):

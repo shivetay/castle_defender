@@ -211,6 +211,12 @@ func test_building_entries() -> bool:
 	assert_true(bastion.contains("Krzyżowy ogień (O17)") and bastion.contains("pod murem"), "Bastion: O17 (#959)")
 	assert_true(bastion.contains("Wymaga badania: Szkoła włoska"), "Bastion: O14")
 	assert_true(not bastion.contains("między 3×2 a 2×3"), "Bastion nie obraca się jak 3×2")
+	var store := _text(_find(buildings, BuildingTypes.name_of(K.WAREHOUSE)))
+	assert_true(store.contains("raz na dobę chroni przez 8 h 60% zapasów przed łupem zamiast 50%"),
+			"Magazyn: ochrona za reklamę (ADR 0144)")
+	var scouts := _text(_find(buildings, BuildingTypes.name_of(K.SCOUT_HOUSE)))
+	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
+			"Chata tropicieli: talon na zwiad (ADR 0144)")
 	var mine := _text(_find(buildings, BuildingTypes.name_of(K.ORE_MINE)))
 	assert_true(mine.contains("Odlewnia dział podwaja"), "Kopalnia rudy: reguła Odlewni (#960)")
 	var trophy := _find(buildings, BuildingTypes.name_of(K.TROPHY))

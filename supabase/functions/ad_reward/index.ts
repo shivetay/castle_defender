@@ -1,7 +1,7 @@
 // ad_reward (#33, ADR 0074): reklamy z nagrodą AdMob z weryfikacją po stronie serwera (SSV).
 //
 // POST (JWT gracza): `{"offer_id": n, "resource": r?}` woła `public.ad_start` (flaga ads, oferta za reklamę,
-// limity doby, zamek, budowa albo miejsce w magazynie, wybór surowca dla ×2) i zwraca nonce, który telefon podaje
+// limity doby, zamek, budowa albo miejsce w magazynie, wybór surowca dla ×2, talon i ochrona) i zwraca nonce, który telefon podaje
 // AdMob jako `custom_data`, razem z `user_id` = id gracza. Id gracza idzie wyłącznie z tokenu.
 // GET (AdMob, bez JWT): callback SSV. Podpis ECDSA sprawdzamy kluczami Google (`ssv.ts`), a dopiero potem
 // `public.ad_grant` przyznaje nagrodę jeden raz na transakcję i nonce. Odpowiedź 200 także przy odmowie
@@ -32,6 +32,9 @@ const ERRORS: Record<string, number> = {
   storage_full: 409,
   no_castle: 409,
   bad_resource: 400,
+  // talon na zwiad czeka albo ochrona magazynu trwa (#636, #638, ADR 0144)
+  voucher_waiting: 409,
+  protection_active: 409,
   too_many_pending: 429,
   offer_unavailable: 404,
   player_not_found: 404,

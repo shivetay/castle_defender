@@ -2083,3 +2083,15 @@ Podpowiedzi: wł.,Tooltips: on
 Podpowiedzi: wył.,Tooltips: off
 Podpowiedzi włączone,Tooltips on
 Podpowiedzi wyłączone,Tooltips off
+Talon na zwiad,Scout voucher
+Ochrona magazynu,Warehouse guard
+Talon już czeka na zwiad,A voucher is already waiting for a scout
+Ochrona magazynu już trwa,Warehouse guard is already on
+"%d zwiad., %d%%, koszt %s, talon: wróci do skarbca","%d scouts, %d%%, cost %s, voucher: refunded"
+Zwiad z talonem: koszt wróci do skarbca,Scout with voucher: cost will be refunded
+Talon na zwiad: następny zwiad pewny, koszt wróci,Scout voucher: next scout is sure to succeed and refunded
+Ochrona magazynu: %d%% zapasów przez %d godz.,Warehouse guard: %d%% of stock for %d h
+Na dziś koniec tej nagrody za reklamę,No more of this ad reward today
+Ochrona %s,Guard %s
+"Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas.","When ads are on, a seal sits in the bottom-right corner of the Warehouse card: one ad a day protects, for %d h, %d%% of stock from looting instead of %d%%. The attacker does not see it, and the card shows the time left."
+"Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca.","When ads are on, a seal appears in the Expedition after tapping Scout: an ad gives a voucher. Your next scout on a player is sure to succeed, and the cost paid when sending returns to the treasury."

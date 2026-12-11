@@ -20,6 +20,12 @@ const POLL_TIMEOUT_MS := 30000
 const TOTAL_LIMIT := 15
 ## Najwięcej ofert pieczęci z katalogu (zapas na wypadek błędu panelu admina, a nie reguła).
 const SEAL_MAX := 10
+## Ochrona magazynu za reklamę (#638, ADR 0144): przez GUARD_HOURS od nagrody magazyn chroni GUARD_PROTECTED_PERCENT
+## zapasów zamiast BattleResult.PROTECTED_PERCENT. Łup liczy serwer (`end_attack`, `attack_loot`, znaczniki
+## w `*_ad_scout_and_guard.sql`); gra pokazuje tylko czas ochrony.
+const GUARD_PROTECTED_PERCENT := 60
+const GUARD_HOURS := 8
+const GUARD_MS := GUARD_HOURS * 3600 * 1000
 
 const WATCH_LABEL := "Obejrzyj"
 const NO_CONNECTION := ShopNet.NO_CONNECTION
@@ -35,6 +41,8 @@ const ERROR_TEXT := {
 	"no_castle": "Kancelaria nie zna jeszcze zamku",
 	"player_not_found": "Kancelaria nie zna jeszcze konta",
 	"bad_resource": "Wybierz surowiec",
+	"voucher_waiting": "Talon już czeka na zwiad",
+	"protection_active": "Ochrona magazynu już trwa",
 	"update_required": "Zaktualizuj grę",
 	"expired": "Reklama obejrzana za późno",
 	"network": NO_CONNECTION,
@@ -48,6 +56,9 @@ const ERROR_TEXT := {
 }
 
 enum Status { PENDING, GRANTED, REJECTED, UNKNOWN }
+## Reklama nagrody PvP (#636, #638): HIDDEN bez oferty, READY do obejrzenia, SPENT po limicie doby, ACTIVE gdy nagroda
+## już działa (talon czeka na zwiad, ochrona trwa) i serwer odmówiłby kolejnej.
+enum PvpAd { HIDDEN, READY, SPENT, ACTIVE }
 
 
 class Catalog:
@@ -60,14 +71,30 @@ class Catalog:
 	var total_limit := TOTAL_LIMIT
 	## Koniec doby Europe/Warsaw na zegarze telefonu (ms); 0: nieznany.
 	var day_ends_ms := 0
+	## Nagrody PvP (ADR 0144), też poza Targiem i poza łącznym limitem: talon na zwiad i ochrona magazynu (pierwsza
+	## oferta każdego rodzaju); null: brak.
+	var scout_offer: ShopNet.Offer
+	var guard_offer: ShopNet.Offer
+	## Niezużyty talon na zwiad według serwera (zużywa go następny zwiad na gracza).
+	var voucher_ready := false
+	## Koniec ochrony magazynu na zegarze telefonu (ms); 0: brak.
+	var guard_ends_ms := 0
 
 	## Czy łączny limit doby jest wyczerpany.
 	func total_used_up() -> bool:
 		return total_today >= total_limit
 
 	## Serwer przyznał nagrodę za ofertę `offer_id`: liczniki doby rosną (bez czekania na nowy katalog). Reklama
-	## z pieczęci nie liczy się do łącznego limitu.
-	func note_granted(offer_id: int) -> void:
+	## z pieczęci i nagrody PvP nie liczą się do łącznego limitu; talon czeka, a ochrona trwa od `now_ms`.
+	func note_granted(offer_id: int, now_ms: int) -> void:
+		if scout_offer != null and scout_offer.id == offer_id:
+			scout_offer.used_today = mini(scout_offer.used_today + 1, scout_offer.daily_limit)
+			voucher_ready = true
+			return
+		if guard_offer != null and guard_offer.id == offer_id:
+			guard_offer.used_today = mini(guard_offer.used_today + 1, guard_offer.daily_limit)
+			guard_ends_ms = now_ms + GUARD_MS
+			return
 		for o in seal_offers:
 			if o.id == offer_id:
 				o.used_today = mini(o.used_today + 1, o.daily_limit)
@@ -77,6 +104,37 @@ class Catalog:
 			for o in g.offers:
 				if o.id == offer_id:
 					o.used_today = mini(o.used_today + 1, o.daily_limit)
+
+	## Rodzaj nagrody PvP (ShopNet.Kind.SCOUT_VOUCHER albo WAREHOUSE_GUARD) za ofertę `offer_id`; -1: inna oferta.
+	func kind_of(offer_id: int) -> int:
+		for o: ShopNet.Offer in [scout_offer, guard_offer]:
+			if o != null and o.id == offer_id:
+				return o.kind
+		return -1
+
+	## Zwiad na gracza zużył talon (odpowiedź `scout`).
+	func use_voucher() -> void:
+		voucher_ready = false
+
+	## Reklama talonu w Wyprawie (PvpAd).
+	func scout_ad() -> PvpAd:
+		if scout_offer == null:
+			return PvpAd.HIDDEN
+		if voucher_ready:
+			return PvpAd.ACTIVE
+		return PvpAd.SPENT if scout_offer.used_today >= scout_offer.daily_limit else PvpAd.READY
+
+	## Ile jeszcze trwa ochrona magazynu na zegarze `now_ms` (ms); 0: nie trwa.
+	func guard_left_ms(now_ms: int) -> int:
+		return maxi(0, guard_ends_ms - now_ms) if guard_ends_ms > 0 else 0
+
+	## Reklama ochrony na karcie Magazynu (PvpAd) na zegarze `now_ms`.
+	func guard_ad(now_ms: int) -> PvpAd:
+		if guard_offer == null:
+			return PvpAd.HIDDEN
+		if guard_left_ms(now_ms) > 0:
+			return PvpAd.ACTIVE
+		return PvpAd.SPENT if guard_offer.used_today >= guard_offer.daily_limit else PvpAd.READY
 
 	## Pierwsza oferta skrócenia budowy (minuty albo procent) z wolnym limitem; null: brak.
 	func speedup_offer() -> ShopNet.Offer:
@@ -97,8 +155,8 @@ static func start_request(offer_id: int, resource: int) -> Dictionary:
 
 
 ## Katalog z odpowiedzi `ad_catalog` w kolejności serwera. Oferta bez limitu doby albo zła jest pomijana, grupy
-## i liczby ofert w grupie jak w ShopNet. Oferty z `seal = true` idą do `seal_offers` (do SEAL_MAX),
-## nie do grup Targu. `now_ms` to bieżący czas telefonu.
+## i liczby ofert w grupie jak w ShopNet. Oferty z `seal = true` idą do `seal_offers` (do SEAL_MAX), a talon i ochrona
+## (ADR 0144) do `scout_offer` i `guard_offer`, nie do grup Targu. `now_ms` to bieżący czas telefonu.
 static func parse_catalog(rows: Variant, now_ms: int) -> Catalog:
 	var out := Catalog.new()
 	if not rows is Array:
@@ -115,9 +173,20 @@ static func parse_catalog(rows: Variant, now_ms: int) -> Catalog:
 			out.total_limit = maxi(1, _int(r.get("total_limit"), TOTAL_LIMIT))
 			var left := ShopNet.wait_ms(r.get("day_ends_at"), r.get("server_now"))
 			out.day_ends_ms = now_ms + left if left > 0 else 0
+			out.voucher_ready = r.get("voucher_ready") is bool and r.get("voucher_ready") as bool
+			var guard := mini(ShopNet.wait_ms(r.get("guard_ends_at"), r.get("server_now")), GUARD_MS)
+			out.guard_ends_ms = now_ms + guard if guard > 0 else 0
 		var gid := _int(r.get("group_id"), -1)
 		var offer := offer_from(r)
 		if gid <= 0 or offer == null:
+			continue
+		if offer.kind == ShopNet.Kind.SCOUT_VOUCHER:
+			if out.scout_offer == null:
+				out.scout_offer = offer
+			continue
+		if offer.kind == ShopNet.Kind.WAREHOUSE_GUARD:
+			if out.guard_offer == null:
+				out.guard_offer = offer
 			continue
 		if r.get("seal") is bool and r.get("seal") as bool:
 			if out.seal_offers.size() < SEAL_MAX:

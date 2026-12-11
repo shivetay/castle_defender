@@ -39,6 +39,8 @@ const BUNDLE_NAME := "Wóz z zapasami"
 const BUILD_NAME := "Skrócenie budowy"
 const BUILD_PERCENT_NAME := "Przyspieszenie budowy"
 const BOOST_NAME := "Podwójne zbiory"
+const SCOUT_VOUCHER_NAME := "Talon na zwiad"
+const WAREHOUSE_GUARD_NAME := "Ochrona magazynu"
 const MERCHANT_NAME := "Wóz kupca"
 const NO_BUILD_TEXT := "Nic się nie buduje"
 ## Odnowienie najdłużej 30 dni (COOLDOWN_MAX = 43200 minut).
@@ -64,8 +66,9 @@ const ERROR_TEXT := {
 
 
 ## Typ oferty jak `shop_offers.kind` w bazie. BUILD_PERCENT i BOOST są tylko za reklamę (#33), GENERAL to generał
-## ze sklepu za złoto (#599).
-enum Kind { RESOURCE, BUNDLE, BUILD, BUILD_PERCENT, BOOST, GENERAL }
+## ze sklepu za złoto (#599). SCOUT_VOUCHER (talon na zwiad) i WAREHOUSE_GUARD (ochrona magazynu) to nagrody za reklamę
+## w PvP (#636, #638, ADR 0144) bez pól nagrody: nie idą do Targu, tylko do Wyprawy i karty Magazynu (AdNet.Catalog).
+enum Kind { RESOURCE, BUNDLE, BUILD, BUILD_PERCENT, BOOST, GENERAL, SCOUT_VOUCHER, WAREHOUSE_GUARD }
 
 
 class Offer:
@@ -253,6 +256,8 @@ static func _reward_into(o: Offer, r: Dictionary, ad: bool = false) -> bool:
 			o.general = _int(r.get("general"), -1)
 			o.price_gold = _int(r.get("price_gold"), 0)
 			return not ad and Generals.is_shop(o.general) and o.price_gold >= 1
+		Kind.SCOUT_VOUCHER, Kind.WAREHOUSE_GUARD:
+			return ad
 	return false
 
 
@@ -289,6 +294,10 @@ static func default_name(o: Offer) -> String:
 			return Lang.t(BOOST_NAME)
 		Kind.GENERAL:
 			return Generals.full_name(o.general)
+		Kind.SCOUT_VOUCHER:
+			return Lang.t(SCOUT_VOUCHER_NAME)
+		Kind.WAREHOUSE_GUARD:
+			return Lang.t(WAREHOUSE_GUARD_NAME)
 	return Lang.t(EconomyConfig.NAMES[o.resource])
 
 
