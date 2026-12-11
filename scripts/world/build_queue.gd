@@ -481,7 +481,8 @@ func save_data() -> Dictionary:
 
 
 ## Wczytuje zlecenia z save_data(). Zlecenie budynku, którego nie ma w siatce, jest pomijane.
-## Pierwsze zlecenie zawsze ma początek pracy, a kolejne czekają. Zwraca liczbę pominiętych.
+## Pierwsze zlecenie zawsze ma początek pracy, a kolejne czekają. Przebudowa Dworu krótsza niż
+## dzisiejszy czas (zlecona przed ADR 0145) wydłuża się do niego (#1028). Zwraca liczbę pominiętych.
 func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 	orders.clear()
 	# miejsca przed zleceniami: od nich zależy, ile zleceń się zmieści
@@ -513,6 +514,11 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 		for amount: Variant in e.get("cost", []) as Array:
 			o.cost.append(maxi(0, int(amount)))
 		o.duration_ms = maxi(0, int(e.get("duration_ms", 0)))
+		# zlecenie Dworu sprzed wolniejszych epok (ADR 0145, #1028) ma krótszy czas, niż dziś wymaga serwer
+		# (private.build_time_ms): wydłuża się do obecnego czasu z perkiem i władcą, ale nigdy się nie skraca
+		if o.kind == BuildingTypes.Kind.MANOR:
+			o.duration_ms = maxi(o.duration_ms,
+					time_ms(BuildConfig.time_ms(o.kind, o.level), o.kind, grid.ruler_perk, grid.ruler))
 		o.start_ms = int(e.get("start_ms", -1)) if orders.is_empty() else -1
 		if orders.is_empty() and o.start_ms < 0:
 			o.start_ms = now_ms

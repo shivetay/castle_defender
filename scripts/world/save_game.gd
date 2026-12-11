@@ -108,13 +108,14 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	# pojemność z Magazynów przed odczytem zapasów, bo odczyt przycina je do pojemności
 	s.economy.refresh_capacity(s.grid)
 	s.economy.load_data(d.get("economy", {}) as Dictionary)
-	s.queue = BuildQueue.new()
-	s.skipped += s.queue.load_data(d.get("queue", {}) as Dictionary, s.grid, now_ms)
 	s.research = Research.new()
 	s.skipped += s.research.load_data(d.get("research", {}) as Dictionary, now_ms)
 	# perk władcy z badań (#308): Gospodarny liczy się w produkcji, Budowniczy w czasie budowy. Stary wpis
 	# `ruler` z perkiem wybranym z listy (#32) się pomija.
 	s.grid.ruler_perk = RulerPerks.from_research(s.research, s.grid.age())
+	# kolejka po perku: wczytanie wydłuża stare zlecenie Dworu do obecnego czasu z perkiem (#1028)
+	s.queue = BuildQueue.new()
+	s.skipped += s.queue.load_data(d.get("queue", {}) as Dictionary, s.grid, now_ms)
 	# zasięg strefy obrony z O25 Wysunięte straże (#342)
 	s.grid.reach_level = DefensePlan.reach_level(s.research)
 	# doktryna zamku (#107): tylko przy zbadanym S5, jak serwer (`private.castle_doctrine`)

@@ -112,3 +112,41 @@ func test_server_migration_matches_game() -> bool:
 		assert_true(sql.contains("revoke all on function private.%s from public, anon, authenticated;" % f), f)
 	assert_true(not sql.contains("to authenticated") and not sql.contains("to anon"), "bez uprawnień dla klienta")
 	return true
+
+
+## Zamek z Dworem na poziomie 5 i Chatą rębacza (id 1) do zleceń z zapisu.
+func _manor_castle() -> BuildGrid:
+	var grid := _castle()
+	grid.buildings[10] = Rect2i()
+	grid.kinds[10] = K.MANOR
+	grid.levels[10] = 5
+	return grid
+
+
+func _load_manor_order(grid: BuildGrid, duration_ms: int) -> BuildQueue:
+	var q := BuildQueue.new()
+	q.load_data({"orders": [{"building_id": 10, "level": 10, "cost": [0, 0, 0, 0], "duration_ms": duration_ms,
+			"start_ms": 0}, {"building_id": 1, "level": 4, "cost": [0, 0, 0, 0], "duration_ms": 1000}]}, grid, 0)
+	return q
+
+
+## Przebudowa Dworu zlecona starym klientem (8 h) wczytuje się z nowym czasem 10 h (#1028), bo serwer liczy już
+## nowe czasy; koniec i postęp liczą się od tego samego początku.
+func test_old_manor_order_stretches_on_load() -> bool:
+	var q := _load_manor_order(_manor_castle(), 8 * HOUR)
+	assert_eq(q.orders[0].duration_ms, 10 * HOUR, "8 h → 10 h")
+	assert_eq(q.orders[0].start_ms, 0, "początek bez zmian")
+	assert_eq(q.orders[0].finish_ms(), 10 * HOUR, "koniec po 10 h")
+	assert_eq(q.progress_permille(10, 4 * HOUR), 400, "postęp z nowego czasu")
+	assert_eq(q.orders[1].duration_ms, 1000, "zlecenie innego budynku bez zmian")
+	return true
+
+
+## Perk Budowniczy skraca wydłużony czas tak jak nowe zlecenie, a dłuższe zlecenie się nie skraca.
+func test_manor_order_stretch_keeps_perk_and_never_shortens() -> bool:
+	var grid := _manor_castle()
+	grid.ruler_perk = RulerPerks.Perk.BUILDER
+	var with_perk := BuildQueue.time_ms(BuildConfig.time_ms(K.MANOR, 10), K.MANOR, RulerPerks.Perk.BUILDER)
+	assert_eq(_load_manor_order(grid, 8 * HOUR).orders[0].duration_ms, with_perk, "8 h → czas z perkiem")
+	assert_eq(_load_manor_order(_manor_castle(), 12 * HOUR).orders[0].duration_ms, 12 * HOUR, "12 h zostaje")
+	return true
