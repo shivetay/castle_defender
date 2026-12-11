@@ -90,6 +90,12 @@ func has_window(key: String) -> bool:
 	return f != null and f.starts_ms >= 0 and f.ends_ms >= 0
 
 
+## Początek okna flagi `key` (ms od epoki); -1: bez początku albo bez wiersza (motywy #729 wybierają później rozpoczęty).
+func starts_ms(key: String) -> int:
+	var f: Flag = _flags.get(key)
+	return f.starts_ms if f != null else -1
+
+
 func metadata(key: String) -> Dictionary:
 	var f: Flag = _flags.get(key)
 	return f.metadata.duplicate(true) if f != null else {}
