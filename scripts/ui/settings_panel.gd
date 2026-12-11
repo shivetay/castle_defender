@@ -2,7 +2,8 @@ class_name SettingsPanel
 extends Node2D
 ## Ustawienia (#177) pod ikoną zębatki w kolumnie HUD-u: okienko w ramce epoki z ikonami (#673) na przyciemnionym zamku. Gra startuje od razu
 ## w zamku (ekran tytułowy #360 pokazuje się tylko przy uruchomieniu), a PvE jest w Strażnicy. Tu jest język (polski, angielski
-## jako zapowiedź #64), dźwięk (#475: klik i powiadomienia wł./wył.), samouczek (#251: wyłączenie z potwierdzeniem, włączenie od razu),
+## jako zapowiedź #64), dźwięk (#475: klik i powiadomienia wł./wył.), podpowiedzi (#758: dymki z nazwą przycisków z ikoną),
+## samouczek (#251: wyłączenie z potwierdzeniem, włączenie od razu),
 ## powiadomienia (#30: przełączniki Ataki i Koniec budowy na osobnym ekranie), konto Google (#292: logowanie
 ## i pytanie, gdy na koncie Google jest inny zamek; bez wylogowania; tam też przełącznik raportów błędów, #500,
 ## i „Zgłoś błąd”, #452: formularz z kategorią i opisem wpisywanym klawiaturą systemową jak w onboardingu),
@@ -17,6 +18,8 @@ signal tutorial_changed(on: bool)
 signal push_changed(attacks: bool, merchant: bool, build: bool)
 ## Gracz włączył albo wyłączył dźwięk (#475).
 signal sound_changed(on: bool)
+## Gracz włączył albo wyłączył dymki z nazwą przycisków z ikoną (#758).
+signal tooltips_changed(on: bool)
 ## Gracz przełączył język (#64): indeks GameLanguage (PL, EN).
 signal language_changed(index: int)
 ## Gracz chce zalogować się kontem Google (#292).
@@ -35,7 +38,7 @@ signal wiki_requested
 enum Screen { SETTINGS, CONFIRM, CONFIRM_TUTORIAL, NOTIFY, ACCOUNT, CONFIRM_ACCOUNT, BUG_REPORT }
 enum Target { NONE = -1, LANGUAGE, SOUND, NEW_GAME, CLOSE, CONFIRM_YES, CONFIRM_NO, TUTORIAL, DISCORD,
 	NOTIFY, PUSH_ATTACKS, PUSH_BUILD, NOTIFY_BACK, ACCOUNT, GOOGLE_SIGN_IN, ACCOUNT_BACK, ERROR_REPORTS,
-	BUG_REPORT, BUG_CATEGORY, BUG_FIELD, BUG_SEND, BUG_BACK, AD_PRIVACY, WIKI, PUSH_MERCHANT }
+	BUG_REPORT, BUG_CATEGORY, BUG_FIELD, BUG_SEND, BUG_BACK, AD_PRIVACY, WIKI, PUSH_MERCHANT, TOOLTIPS }
 
 const TITLE := "Ustawienia"
 ## Okienko w ramce epoki (#673) jak InfoPopup: tytuł ekranu na wstędze, przyciski 120×16 z ikoną 12×12 w dwóch
@@ -79,6 +82,8 @@ const TUTORIAL_OFF := "Samouczek: wył."
 const TUTORIAL_YES := "Tak, wyłącz"
 const SOUND_ON := "Dźwięk: wł."
 const SOUND_OFF := "Dźwięk: wył."
+const TOOLTIPS_ON := "Podpowiedzi: wł."
+const TOOLTIPS_OFF := "Podpowiedzi: wył."
 ## Zgody na reklamy (#33): bez wtyczki reklam (komputer, eksport bez reklam) tylko podpowiedź.
 const AD_PRIVACY := "Zgody na reklamy"
 const AD_PRIVACY_UNAVAILABLE := "Reklamy działają w grze na Androidzie"
@@ -155,6 +160,8 @@ var language := 0
 var tutorial_on := true
 ## Czy dźwięk jest włączony (#475); ustawia go main.gd z profilu.
 var sound_on := true
+## Czy przyciski z ikoną pokazują dymek z nazwą (#758); ustawia go main.gd z profilu.
+var tooltips_on := true
 ## Przełączniki powiadomień (#30); ustawia je main.gd z profilu.
 var push_attacks := true
 var push_merchant := true
@@ -363,7 +370,7 @@ static func targets(s: int) -> Array[int]:
 	if s == Screen.BUG_REPORT:
 		return [Target.BUG_CATEGORY, Target.BUG_FIELD, Target.BUG_SEND, Target.BUG_BACK] as Array[int]
 	return [Target.WIKI, Target.LANGUAGE, Target.SOUND, Target.TUTORIAL, Target.NOTIFY, Target.ACCOUNT, Target.DISCORD,
-			Target.AD_PRIVACY, Target.NEW_GAME, Target.CLOSE] as Array[int]
+			Target.AD_PRIVACY, Target.TOOLTIPS, Target.NEW_GAME, Target.CLOSE] as Array[int]
 
 
 static func is_confirm(s: int) -> bool:
@@ -376,7 +383,7 @@ static func parent_screen(s: int) -> int:
 
 
 ## Miejsce przycisku `t` w siatce ekranu `s`: (kolumna, rząd). Główny ekran ma dwie kolumny: Wiki (#803) na górze
-## pierwszej, Zacznij od nowa na dole drugiej, pod Zgodami na reklamy. Pozostałe ekrany mają jedną kolumnę.
+## pierwszej, Zacznij od nowa na dole drugiej, pod Podpowiedziami (#758) i Zgodami na reklamy. Pozostałe ekrany mają jedną kolumnę.
 static func slot(s: int, t: int) -> Vector2i:
 	if s == Screen.SETTINGS:
 		match t:
@@ -388,7 +395,8 @@ static func slot(s: int, t: int) -> Vector2i:
 			Target.ACCOUNT: return Vector2i(1, 0)
 			Target.DISCORD: return Vector2i(1, 1)
 			Target.AD_PRIVACY: return Vector2i(1, 2)
-			Target.NEW_GAME: return Vector2i(1, 3)
+			Target.TOOLTIPS: return Vector2i(1, 3)
+			Target.NEW_GAME: return Vector2i(1, 4)
 	var rows := targets(s).filter(func(x: int) -> bool: return not CORNER_TARGETS.has(x))
 	return Vector2i(0, rows.find(t))
 
@@ -487,6 +495,7 @@ func icon_of(t: int) -> int:
 	match t:
 		Target.SOUND: return PixelIcons.SETTINGS_SOUND_ON if sound_on else PixelIcons.SETTINGS_SOUND_OFF
 		Target.TUTORIAL: return PixelIcons.SETTINGS_TUTORIAL
+		Target.TOOLTIPS: return PixelIcons.SETTINGS_TOOLTIPS
 		Target.NOTIFY: return PixelIcons.SETTINGS_NOTIFY
 		Target.ACCOUNT, Target.GOOGLE_SIGN_IN: return PixelIcons.SETTINGS_GOOGLE
 		Target.DISCORD: return PixelIcons.SETTINGS_DISCORD
@@ -501,6 +510,7 @@ func icon_of(t: int) -> int:
 func toggle_state(t: int) -> int:
 	match t:
 		Target.SOUND: return int(sound_on)
+		Target.TOOLTIPS: return int(tooltips_on)
 		Target.TUTORIAL: return int(tutorial_on)
 		Target.PUSH_ATTACKS: return int(push_attacks)
 		Target.PUSH_MERCHANT: return int(push_merchant)
@@ -514,6 +524,7 @@ func button_name(t: int) -> String:
 	match t:
 		Target.LANGUAGE: return Lang.t("Język")
 		Target.SOUND: return Lang.t("Dźwięk")
+		Target.TOOLTIPS: return Lang.t("Podpowiedzi")
 		Target.TUTORIAL: return Lang.t("Samouczek")
 		Target.PUSH_ATTACKS: return Lang.t("Ataki")
 		Target.PUSH_MERCHANT: return Lang.t("Wóz kupca")
@@ -529,6 +540,8 @@ func label(t: int) -> String:
 		return Lang.t(TUTORIAL_ON) if tutorial_on else Lang.t(TUTORIAL_OFF)
 	if t == Target.SOUND:
 		return Lang.t(SOUND_ON) if sound_on else Lang.t(SOUND_OFF)
+	if t == Target.TOOLTIPS:
+		return Lang.t(TOOLTIPS_ON) if tooltips_on else Lang.t(TOOLTIPS_OFF)
 	if t == Target.PUSH_ATTACKS:
 		return Lang.t(PUSH_ATTACKS_ON) if push_attacks else Lang.t(PUSH_ATTACKS_OFF)
 	if t == Target.PUSH_MERCHANT:
@@ -603,6 +616,9 @@ func activate(t: int) -> void:
 		Target.SOUND:
 			sound_on = not sound_on
 			sound_changed.emit(sound_on)
+		Target.TOOLTIPS:
+			tooltips_on = not tooltips_on
+			tooltips_changed.emit(tooltips_on)
 		Target.DISCORD:
 			hint = CommunityLink.open_discord()
 		Target.WIKI:

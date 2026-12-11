@@ -703,6 +703,10 @@ func _ready() -> void:
 	add_child(sound)
 	settings_panel.sound_on = sound.enabled
 	settings_panel.sound_changed.connect(_on_sound_changed)
+	# dymki z nazwą przycisków z ikoną (#758), przełącznik Podpowiedzi w Ustawieniach
+	PixelUi.tooltips = PlayerProfile.read_tooltips(PlayerProfile.PATH)
+	settings_panel.tooltips_on = PixelUi.tooltips
+	settings_panel.tooltips_changed.connect(_on_tooltips_changed)
 	# język (#64): wybór z Ustawień, a bez niego z telefonu (polski → PL, każdy inny → EN)
 	settings_panel.language = GameLanguage.load_index(OS.get_locale_language())
 	GameLanguage.apply(settings_panel.language)
@@ -4213,6 +4217,14 @@ func _write_push_consent(consent: int) -> void:
 ## Wybór języka zapisuje się od razu, a działa po restarcie gry (#64): panele i tekstury nie przerysowują się w locie.
 func _on_language_changed(index: int) -> void:
 	GameLanguage.save_index(index)
+
+
+func _on_tooltips_changed(on: bool) -> void:
+	PixelUi.tooltips = on
+	var err := PlayerProfile.write_tooltips(PlayerProfile.PATH, on)
+	if err != OK:
+		push_warning("Nie udało się zapisać ustawienia podpowiedzi: %s" % error_string(err))
+	hud.message = Lang.t("Podpowiedzi włączone") if on else Lang.t("Podpowiedzi wyłączone")
 
 
 func _on_sound_changed(on: bool) -> void:

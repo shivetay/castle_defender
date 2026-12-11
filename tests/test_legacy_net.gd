@@ -140,7 +140,8 @@ func test_card_button() -> bool:
 	var rows := Hud.card_rects(VIEW, false, false, true, false, false, true)
 	var r := rows[0]
 	assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku ≥ 12×12")
-	assert_true(PixelFont.text_width(Hud.VETERANS_LABEL) <= int(r.size.x) - 4, "napis mieści się w przycisku")
+	assert_eq(r.size, Hud.CARD_BUTTON_SIZE, "ikona hełmu w węższym przycisku (#758)")
+	assert_true(r.position.x - PixelFont.text_width(Hud.VETERANS_LABEL) - 8 - PixelUi.TIP_GAP >= 0, "dymek na ekranie")
 	assert_eq(r.end.x + Hud.BUTTON_GAP, rows[1].position.x, "obok X")
 	assert_true(absf((r.position.x + rows[1].end.x) / 2.0 - VIEW.x / 2.0) <= 0.5, "para wyśrodkowana")
 	var lines := Hud.card_lines(Main.KEEP_INFO, "", Hud.card_text_width(rows)).size()

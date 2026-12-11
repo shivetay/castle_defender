@@ -39,6 +39,9 @@ const DIVIDER_W := 60
 ## Epoka, której materiał biorą panele i okienka bez własnego pola epoki (ustawia ją main.gd razem z
 ## Hud.age, jak SoundFx.current). To ustawienie wyglądu, nie stan gry: nie wpływa na symulację ani zapis.
 static var theme_age := 0
+## Dymki z nazwą pod wciśniętym przyciskiem z ikoną (#758): przełącznik Podpowiedzi w Ustawieniach (ustawia go main.gd
+## z profilu telefonu). Też tylko wygląd.
+static var tooltips := true
 
 ## Grubość ramki panelu i karty: obrys, jasna listwa, ciemna listwa.
 const PANEL_BORDER := 3
@@ -115,7 +118,7 @@ static func action_button(ci: CanvasItem, r: Rect2, icon: int, label: String, ag
 	# bez przesunięcia wciśniętego: 12 px ikony w 16 px przycisku dotknęłoby dolnej listwy
 	var at := icon_pos(r, PixelIcons.HUD_MENU_SIZE)
 	PixelIcons.draw_action(ci, at, icon, Color(1, 1, 1, ICON_DISABLED_ALPHA) if disabled else Color.WHITE)
-	if active:
+	if active and tooltips:
 		framed_tooltip_left(ci, r, label, age)
 
 
@@ -182,7 +185,7 @@ static func framed_icon_button(ci: CanvasItem, r: Rect2, icon: int, label: Strin
 	PixelIcons.draw_hud_menu(ci, at, icon)
 	if count > 0:
 		count_badge(ci, r, count)
-	if active:
+	if active and tooltips:
 		framed_tooltip_left(ci, r, label, age)
 
 
