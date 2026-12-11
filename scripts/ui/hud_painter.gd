@@ -89,7 +89,8 @@ static func _portrait(hud: Hud, active: bool) -> void:
 ## i w bitwie; plakietka zleceń przy Kolejce i kropka nowych ataków przy Obronie. W bitwie pod Tempem medalion
 ## generała strony gracza (#597).
 static func _column(hud: Hud, pressed: int) -> void:
-	var targets := Hud.column_targets(hud.building, hud.battle, hud.shows_segment(), hud.shows_age_switch(), hud.skip_shown)
+	var targets := Hud.column_targets(hud.building, hud.battle, hud.shows_segment(), hud.shows_age_switch(), hud.skip_shown,
+			hud.shows_rotate())
 	var icons := Hud.uses_icons(hud.building, hud.battle)
 	var portrait := hud.shows_battle_portrait()
 	if portrait:
@@ -98,8 +99,10 @@ static func _column(hud: Hud, pressed: int) -> void:
 		var t := targets[i]
 		var r := Hud.column_row_rect(hud.content_right, i, icons, portrait)
 		var label := hud.speed_label if t == Hud.Target.SPEED else Hud.column_label(t)
-		if t == Hud.Target.LENGTH or t == Hud.Target.ORIENT:
+		if t == Hud.Target.LENGTH:
 			label = Hud.segment_label(t, hud.segment_length, hud.segment_vertical)
+		if t == Hud.Target.ORIENT:
+			label = hud.orient_label()
 		if t == Hud.Target.AGE:
 			label = Hud.age_label(hud.build_age)
 		if t == Hud.Target.QUEUE:
@@ -219,7 +222,7 @@ static func _hint(hud: Hud, view: Vector2) -> void:
 	var hint := Hud.target_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.building, hud.is_card_open(),
 			hud.battle, hud.card_pve, hud.card_seal, hud.card_plain, hud.shows_segment(),
 			hud.shows_age_switch(), hud.skip_shown, hud.card_generals, hud.card_no_demolish, hud.shows_battle_portrait(),
-			hud.card_veterans)
+			hud.card_veterans, hud.shows_rotate())
 	if hud.shows_preview() and Hud.PREVIEW_TARGETS.has(hud.hint_target):
 		hint = Hud.preview_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.preview_frame)
 	if hint.has_area():

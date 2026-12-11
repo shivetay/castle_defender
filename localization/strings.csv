@@ -2017,3 +2017,4 @@ Odznaka top 10 PvE,Top 10 PvE badge
 "%s, proporzec ligi %s","%s, pennant of the %s league"
 ", epoka %s",", age %s"
 %s wkrótce,%s soon
+"Przy stawianiu przycisk orientacji w kolumnie przełącza budynek między 3×2 a 2×3. Ulepszenie zachowuje to ustawienie.","When placing, the orientation button in the column switches the building between 3×2 and 2×3. Upgrades keep that orientation."

@@ -9,7 +9,8 @@ extends RefCounted
 var anchor: Vector2i
 ## Rodzaj budynku (BuildingTypes.Kind).
 var kind: int
-## Odcinek wału albo palisady (#371): długość i orientacja; dla innych budynków 1.
+## Odcinek wału albo palisady (#371): długość i orientacja; dla innych budynków 1. Orientacja dotyczy też
+## budynku 3×2, który z `vertical` staje jako 2×3 (#368).
 var length: int
 var vertical: bool
 ## Epoka, od której staje nowy budynek (#664, ADR 0064; BuildQueue.order_build), -1: start rodzaju.
@@ -21,7 +22,7 @@ func _init(c: Vector2i, building_kind: int, segment_length: int = 1, segment_ver
 	anchor = c
 	kind = building_kind
 	length = segment_length
-	vertical = segment_vertical
+	vertical = segment_vertical and _orients(building_kind)
 	age = build_age
 
 
@@ -37,11 +38,17 @@ func move(dir: Vector2i, grid: BuildGrid) -> bool:
 
 
 ## Zmienia długość i orientację odcinka w tym samym punkcie zaczepienia (#575): ramka od razu
-## przyjmuje nowy kształt, bez ponownego dotknięcia mapy. Inne budynki zostają przy jednej kratce.
+## przyjmuje nowy kształt, bez ponownego dotknięcia mapy. Inne budynki zostają przy jednej kratce,
+## a budynek 3×2 przyjmuje samą orientację (#368).
 func reshape(segment_length: int, segment_vertical: bool) -> void:
 	var line := BuildingTypes.has_segments(kind)
 	length = clampi(segment_length, 1, BuildConfig.SEGMENT_MAX) if line else 1
-	vertical = segment_vertical and line
+	vertical = segment_vertical and _orients(kind)
+
+
+## Czy rodzaj ma orientację w podglądzie: odcinek umocnień albo budynek 3×2 (#368).
+static func _orients(building_kind: int) -> bool:
+	return BuildingTypes.has_segments(building_kind) or BuildingTypes.can_rotate(building_kind)
 
 
 ## Czy to odcinek wału, palisady albo fosy z kilku kratek.
@@ -64,10 +71,10 @@ func frame(grid: BuildGrid) -> Rect2i:
 	if is_segment():
 		return Rect2i(anchor, Vector2i(1, length) if vertical else Vector2i(length, 1))
 	if blocker(grid) == 0:
-		var rect := grid.placement_for(anchor, kind, true)
+		var rect := grid.placement_for(anchor, kind, true, vertical)
 		if rect != Rect2i():
 			return rect
-	return grid.placement_candidates(anchor, kind, true)[0]
+	return grid.placement_candidates(anchor, kind, true, vertical)[0]
 
 
 ## Wynik zlecenia w tym miejscu bez pobierania kosztu (BuildQueue.check_build). Budynek pod punktem

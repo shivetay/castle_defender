@@ -221,9 +221,9 @@ func place_outline(rect: Rect2i, kind: int, level: int = 1) -> int:
 ## Stawia budynek danego rodzaju na dotkniętej kratce `c`. Zwykle `c` to lewy górny róg.
 ## Brama (3×1) staje środkiem na dotkniętej kratce, a gdy tam się nie mieści, dosuwa się tak,
 ## żeby dotknięta kratka była jej końcem. Staje pionowo (1×3), gdy obok jest pionowa palisada.
-## Dotknięta droga ustawia bramę w poprzek drogi, z drogą pośrodku.
-func place_kind(c: Vector2i, kind: int, level: int = 1, stick: bool = false) -> int:
-	var rect := placement_for(c, kind, stick)
+## Dotknięta droga ustawia bramę w poprzek drogi, z drogą pośrodku. `rotated`: budynek 3×2 jako 2×3 (#368).
+func place_kind(c: Vector2i, kind: int, level: int = 1, stick: bool = false, rotated: bool = false) -> int:
+	var rect := placement_for(c, kind, stick, rotated)
 	if not rect.has_area():
 		return 0
 	return place(rect, kind, level)
@@ -245,8 +245,8 @@ static func is_fort_anchor(kind: int) -> bool:
 ## Pierwsze miejsce, w które place_kind() postawiłby budynek dla kratki `c`, albo pusty prostokąt.
 ## Brama i wieża (replaces_walls) najpierw szukają miejsca bez zastępowania umocnień (luka w linii),
 ## a dopiero potem stawiają się na odcinkach wału albo palisady.
-func placement_for(c: Vector2i, kind: int, stick: bool = false) -> Rect2i:
-	var candidates := placement_candidates(c, kind, stick)
+func placement_for(c: Vector2i, kind: int, stick: bool = false, rotated: bool = false) -> Rect2i:
+	var candidates := placement_candidates(c, kind, stick, rotated)
 	for rect in candidates:
 		if can_place(rect, kind) and trap_under(rect) < 0 and (not replaces_walls(kind) or walls_under(rect).is_empty()) \
 				and _spot_ok(rect, kind):
@@ -339,8 +339,8 @@ func trap_under(rect: Rect2i) -> int:
 
 ## Rodzaj pułapki, przez którą placement_for() nie znalazł miejsca dla `kind` przy kratce `c`:
 ## pod pierwszym wariantem, który bez pułapki byłby wolny. -1, gdy przeszkodą jest coś innego (#341).
-func trap_blocking(c: Vector2i, kind: int, stick: bool = false) -> int:
-	for rect in placement_candidates(c, kind, stick):
+func trap_blocking(c: Vector2i, kind: int, stick: bool = false, rotated: bool = false) -> int:
+	for rect in placement_candidates(c, kind, stick, rotated):
 		if can_place(rect, kind):
 			var trap := trap_under(rect)
 			if trap >= 0:
@@ -560,9 +560,10 @@ func age() -> int:
 ## Prostokąty, które place_kind() próbuje po kolei dla dotkniętej kratki.
 ## Ze `stick` (stawianie przez gracza, #149) zwykły budynek przykleja się do pobliskiej linii umocnień;
 ## bez niego (generator zamków, szukanie miejsc) zostaje dokładnie przy kratce. Ze `stick` wieża i brama
-## kratkę od siebie dosuwają się bez luki (_gate_tower_slide, ADR 0133).
-func placement_candidates(c: Vector2i, kind: int, stick: bool = false) -> Array[Rect2i]:
-	var size := BuildingTypes.size_of(kind)
+## kratkę od siebie dosuwają się bez luki (_gate_tower_slide, ADR 0133). `rotated` (#368) stawia budynek 3×2
+## jako 2×3 (BuildingTypes.placed_size); inne rodzaje go ignorują.
+func placement_candidates(c: Vector2i, kind: int, stick: bool = false, rotated: bool = false) -> Array[Rect2i]:
+	var size := BuildingTypes.placed_size(kind, rotated)
 	if BuildingTypes.is_wall(kind):
 		return _wall_candidates(c, kind)
 	if kind != BuildingTypes.Kind.GATE:

@@ -1728,7 +1728,7 @@ func _on_place_requested(kind: int, age: int = -1) -> void:
 	_close_preview()
 	_trophy = Vector3i.ZERO
 	hud.overlay = false
-	hud.selected_kind = kind
+	hud.select_build_kind(kind)
 	hud.build_ages = BuildConfig.build_ages(kind, grid.manor_level(), research)
 	hud.build_age = age
 	hud.set_building(true)

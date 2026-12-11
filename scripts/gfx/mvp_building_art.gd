@@ -208,11 +208,14 @@ static func draw_well(img: Image, level: int) -> void:
 ## Kamieniołom (3×2, #340): wyrobisko z szarej skały schodzące tarasami w głąb, przy nim podwórze z ciosami gotowymi
 ## do wywózki. W wykopie światło pada odwrotnie niż na bryle: ściana od północy i zachodu jest w cieniu, od południa
 ## i wschodu w świetle. Poziomy: 1 płytkie wyrobisko, 2 drugi taras i stos ciosów, 3 żuraw z bali, 4 rampa z desek
-## do wywózki, 5 drugi stos ciosów i proporzec na żurawiu.
+## do wywózki, 5 drugi stos ciosów i proporzec na żurawiu. Obrócony Kamieniołom (2×3, #368): wyrobisko u góry,
+## podwórze z ciosami pod nim, rampa w dolnym rogu wyrobiska.
 static func draw_quarry(img: Image, level: int) -> void:
 	var size := img.get_size()
 	var extra := size - Vector2i(16, 16)
-	var pit := Rect2i(1, 1, 14 + extra.x / 2, size.y - 4) if level >= 2 else Rect2i(2, 2, 10, 9)
+	var tall := size.y > size.x
+	var pit_h := size.y - 10 if tall else size.y - 4
+	var pit := Rect2i(1, 1, 14 + extra.x / 2, pit_h) if level >= 2 else Rect2i(2, 2, 10, 9)
 	for y in range(pit.position.y, pit.end.y):
 		for x in range(pit.position.x, pit.end.x):
 			var nw := mini(x - pit.position.x, y - pit.position.y)
@@ -230,9 +233,9 @@ static func draw_quarry(img: Image, level: int) -> void:
 			if edge > 0 and PixelCanvas.hash2(x >> 1, y, 253) % 11 == 0:
 				col = Palette.BUILDING_OUTLINE  # szczelina w skale
 			PixelCanvas.px(img, x, y, col)
-	var yard_x := pit.end.x + 1
+	var yard := Vector2i(2, size.y - 6) if tall else Vector2i(pit.end.x + 2, size.y - 6)
 	if level >= 2:
-		_blocks(img, Vector2i(yard_x + 1, size.y - 6))
+		_blocks(img, yard)
 	if level >= 3:
 		# żuraw: słup w rogu wyrobiska i wysięgnik nad nim, hak z liną
 		HouseKit.stamp(img, Vector2i(pit.end.x - 2, 1), ["dc", "cb"] as Array[String])
@@ -241,9 +244,10 @@ static func draw_quarry(img: Image, level: int) -> void:
 		PixelCanvas.px(img, pit.end.x - 8, 5, Palette.TIMBER[0])
 		PixelCanvas.px(img, pit.end.x - 8, 6, Palette.MASONRY[3])
 	if level >= 4:
-		PixelCanvas.deck(img, Rect2i(pit.end.x - 3, pit.end.y - 5, 5, 3), true, Palette.TIMBER, 257)
+		var ramp := Vector2i(pit.end.x - 5, pit.end.y - 3) if tall else Vector2i(pit.end.x - 3, pit.end.y - 5)
+		PixelCanvas.deck(img, Rect2i(ramp, Vector2i(5, 3)), true, Palette.TIMBER, 257)
 	if level == 5:
-		_blocks(img, Vector2i(size.x - 5, 2))
+		_blocks(img, Vector2i(size.x - 7, size.y - 6) if tall else Vector2i(size.x - 5, 2))
 		PixelCanvas.pennant(img, Vector2i(pit.end.x - 2, 0), Palette.ACCENT)
 
 
