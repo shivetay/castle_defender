@@ -219,9 +219,9 @@ w sekcji „Następny etap”.
   24 żywności, muszkiet, 15 kul i 3 prochu, szkolenie 80 s. Nowy towar od V.1: muszkiet z Puszkarza (3 żelaza i drewno).
   Migracja `musketeer` uczy serwer jednostki 41, 41 towarów i A15 (wgrywa właścicielka).
 - Strzelec wyborowy (#964, A58, ADR 0136): jednostka specjalna epoki V z Puszkarza. Gwintówka z 10 kratek, wolne
-  przeładowanie; wśród wrogów w zasięgu celuje najpierw w machiny i działa, potem w strzelców, a bez nich w najbliższego,
-  w ataku i w obronie (hasło „Wyborowy strzał” w wiki). Koszt (tymczasowy): 20 żywności, gwintówka, 10 kul i 2 prochu,
-  szkolenie 80 s. Nowy towar od V.1: gwintówka z Puszkarza (4 żelaza i drewno). Migracja `sharpshooter` uczy serwer
+  przeładowanie; wśród wrogów w zasięgu celuje najpierw w machiny oblężnicze i działa (bez pomocników inżynierii),
+  potem w strzelców, a bez nich w najbliższego, w ataku i w obronie (hasło „Wyborowy strzał” w wiki). Koszt
+  (tymczasowy): 20 żywności, gwintówka, 10 kul i 2 prochu, szkolenie 80 s. Nowy towar od V.1: gwintówka z Puszkarza (4 żelaza i drewno). Migracja `sharpshooter` uczy serwer
   jednostki 42, 42 towarów i A58 (wgrywa właścicielka).
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),

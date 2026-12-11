@@ -19,10 +19,15 @@ towar. Gwintówkę robi według notatki Puszkarz, który od #963 robi też muszk
 - **Statystyki z notatki** (TYMCZASOWE): HP 45, atak 45, zasięg 10, szybkość 2. Wolne przeładowanie jak Hakownik
   i Muszkieter (`BattleConfig.SLOW_RELOAD_UNITS`), pocisk jak bełt w efektach. Bez salwy.
 - **Wyborowy strzał** (`BattleConfig.SNIPER_UNITS`, `Battle._enemy_for`, `Battle._sniper_rank`): wśród żywych wrogów
-  w swoim zasięgu (nie we wzroku) Strzelec wyborowy bierze najpierw wroga klasy inżynieryjnej (machiny i działa),
-  potem klasy strzeleckiej, a bez nich najbliższego wroga jak dotąd. Remis rozstrzyga bliższy, a potem wcześniejszy na
+  w swoim zasięgu (nie we wzroku) Strzelec wyborowy bierze najpierw machinę oblężniczą albo działo
+  (`BattleConfig.SNIPER_PRIORITY_MACHINES`: cała artyleria z `BattleConfig.ARTILLERY` oraz Taran, Kot, Wieża
+  oblężnicza i Wóz wojenny), potem wroga klasy strzeleckiej, a bez nich najbliższego wroga jak dotąd. Pomocnicy
+  z klasy inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik) to ludzie, nie machiny, więc pierwszeństwa nie mają
+  (decyzja właścicielki w review #1004). Remis rozstrzyga bliższy, a potem wcześniejszy na
   liście wojowników, więc wybór jest deterministyczny. Jednostki w wieży oblężniczej się nie liczą (jak dotąd). Działa
-  w ataku i w obronie. Komendanta nie celuje, bo w bitwie go nie ma.
+  w ataku i w obronie. Komendanta nie celuje, bo w bitwie go nie ma. W osłonie taranu (Taranowanie bramy) bije wroga
+  przy taranie: gdy cel z pierwszeństwa stoi dalej od taranu niż `ESCORT_RADIUS`, bierze najbliższego wroga jak reszta
+  osłony (`Battle._enemy_for(f, false)`).
 - **A58 Gwintówka:** gałąź Atak, epoka V, wymaga A15; koszt i czas ze wzoru drzewka
   ([[ADR/0125-koszt-i-czas-badan-z-miejsca-w-drzewku|ADR 0125]]): d = 2, n = 6, czyli 57020 drewna, 19005 kamienia,
   38015 żywności, 12670 złota i 13 h 30 min.
@@ -40,6 +45,9 @@ towar. Gwintówkę robi według notatki Puszkarz, który od #963 robi też muszk
   weryfikatora się nie zmienia, a wydanie dostaje nowy `sim_version` (z wersji gry, jak przy #961).
 
 ## Rozważane opcje
+
+- **Cała klasa inżynieryjna jako machiny:** odrzucona w review #1004. Strzelec tracił strzał na Cieślę czy Kopacza,
+  a miał zdejmować machiny i działa.
 
 - **Puszkarz** (wybrana): bez nowego budynku, broń i jednostka w jednym miejscu, jak Ogniomistrz w Prochowni.
 - **Arsenał z notatki:** odrzucony na teraz. Nowy budynek tylko dla jednej jednostki.
