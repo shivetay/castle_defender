@@ -167,8 +167,8 @@ func test_evolution_keeps_old_unit_trainable() -> bool:
 	assert_eq(Recruitment.MESSAGES.size(), Recruitment.Result.size(), "komunikat dla każdego wyniku")
 	# następca stoi zaraz za poprzednikiem na liście budynku
 	var order := RecruitPanel.units_for(K.WARBAND_HOUSE)
-	assert_eq(order, [U.SHIELDBEARER, U.PAVISIER, U.GAMBESON_WARRIOR, U.HALBERDIER, U.PIKEMAN] as Array[int],
-			"kolejność w Dworu drużyny (od #622 z Pikinierem za Halabardnikiem)")
+	assert_eq(order, [U.SHIELDBEARER, U.PAVISIER, U.GAMBESON_WARRIOR, U.HALBERDIER, U.PIKEMAN, U.GUARDSMAN] as Array[int],
+			"kolejność w Dworu drużyny (od #622 z Pikinierem za Halabardnikiem, od #962 z Gwardzistą za Pikinierem)")
 	assert_eq(RecruitPanel.units_for(-1).size(), UnitTypes.count(), "lista globalna ma każdą jednostkę raz")
 	return true
 

@@ -221,23 +221,26 @@ func test_icon_and_texts() -> bool:
 func test_server_migration_knows_hajduk() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
+	# 40 rodzajów w tej migracji; od #962 (Gwardzista) najnowsze tabele są w *_guardsman.sql
+	const N := 40
+	assert_true(sql.contains("UNIT_COUNT = %d" % N), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select %d $$" % N), "liczba w private.unit_count")
 	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
-		assert_true(sql.contains("%s = %s" % [pair[0], str(pair[1])]) and sql.contains("array%s" % str(pair[1])),
+		var first: Array = (pair[1] as Array).slice(0, N)
+		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),
 				pair[0] as String)
 	var classes: Array[int] = []
-	for unit in UnitTypes.count():
+	for unit in N:
 		classes.append(UnitTypes.unit_class(unit))
 	assert_true(sql.contains("UNIT_CLASS = %s" % str(classes)) and sql.contains("array%s" % str(classes)), "klasy")
 	assert_true(sql.contains("[4, \"A56\", %d]]" % K.BARRACKS), "reguła Hajduka: epoka V, A56, Kwatery")
 	assert_true(sql.contains("{\"%d\": 1, \"%d\": 1, \"%d\": 5, \"%d\": 1}]" % [G.SWORD, G.ARQUEBUS, G.BULLET, G.POWDER]),
 			"towary Hajduka")
 	assert_true(sql.contains("[0, 0, 19, 0]]"), "19 żywności")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna Hajduka")
-	var power := str(Strength.unit_powers())
-	var garrison := str(Strength.unit_powers(BattleConfig.GARRISON_HP_PERCENT))
+	assert_true(sql.contains("between 0 and %d" % (N - 1)), "siła obrony zna Hajduka")
+	var power := str(Strength.unit_powers().slice(0, N))
+	var garrison := str(Strength.unit_powers(BattleConfig.GARRISON_HP_PERCENT).slice(0, N))
 	assert_true(sql.contains("UNIT_POWER = " + power) and sql.contains("array" + power), "siła jednostek")
 	assert_true(sql.contains("GARRISON_UNIT_POWER = " + garrison) and sql.contains("array" + garrison), "siła w garnizonie")
 	var speed := str(RecruitmentConfig.TRAINING_SPEED_PERCENT)

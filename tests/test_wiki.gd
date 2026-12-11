@@ -171,6 +171,7 @@ func test_unit_special_counters() -> bool:
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.SPEARMAN))).contains("Drzewce"), "Włócznik: drzewce")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.CROSSBOWMAN))).contains("przebija pancerz"), "Kusznik: bełt")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.HAJDUK))).contains("Salwa"), "Hajduk: salwa (#961)")
+	assert_true(_text(_find(units, UnitTypes.unit_name(U.GUARDSMAN))).contains("Drzewce"), "Gwardzista: partyzana to drzewce (#962)")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.RAM))).contains("bez przewag"), "Taran: machina")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.TRACKER))).contains("Tylko zwiad"), "Tropiciel: zwiad")
 	return true
