@@ -39,8 +39,9 @@ func _train(rec: Recruitment, c: Dictionary, unit: int = U.PEASANT, age: int = 0
 
 
 ## Zapełnia armię wyszkolonymi chłopami do utrzymania `food` (oddziały po SQUAD_SIZE). Chłop je 2 (ADR 0145), więc
-## `food` jest parzyste.
+## `food` musi być parzyste, inaczej armia jadłaby mniej, niż chce test.
 func _fill(rec: Recruitment, food: int) -> void:
+	assert(food % UnitTypes.upkeep(U.PEASANT) == 0, "_fill: utrzymanie %d nie dzieli się przez chłopa" % food)
 	@warning_ignore("integer_division")
 	var left := food / UnitTypes.upkeep(U.PEASANT)
 	while left > 0:
@@ -206,8 +207,8 @@ func test_upkeep_is_deterministic() -> bool:
 	var b := _castle(3)
 	var ra := Recruitment.new()
 	var rb := Recruitment.new()
-	_fill(ra, 15)
-	_fill(rb, 15)
+	_fill(ra, 16)
+	_fill(rb, 16)
 	assert_eq(Recruitment.upkeep_limit(a["grid"], a["r"]), Recruitment.upkeep_limit(b["grid"], b["r"]), "limit")
 	assert_eq(ra.free_upkeep(a["grid"], a["r"]), rb.free_upkeep(b["grid"], b["r"]), "wolne")
 	assert_eq(_train(ra, a), _train(rb, b), "wynik szkolenia")

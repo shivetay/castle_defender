@@ -228,11 +228,14 @@ Decyzja 11.12.2026 ([[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0
 
 Place budowy i ruiny liczą się do limitu. Zamki ponad limitem zostają, ale nie stawiają nowych.
 
+Armie ponad nowym limitem utrzymania nie mają okresu ochronnego: po wydaniu tracą jednostki z głodu jak zwykle,
+a notatka do wydania o tym ostrzega (decyzja po review PR #1027).
+
 ## 2. Krótka analiza problemów
 
 Fakty z kodu — stan po #384 / #396:
 
-1. **Armia vs żywność.** Limit utrzymania działa (#247), ale piechota kosztuje tylko **1 Ży/h** przy produkcji Pola 60–200/h (i 240–440 w epoce II) + Rybak + baza 20 + opcjonalnie Młyn. Dwór 5 + Koszary 5 ≈ **60 miejsc** — spożywanie nadal nie jest wąskim gardłem przy spamie taniej piechoty.
+1. **Armia vs żywność.** Limit utrzymania działa (#247), ale piechota kosztowała tylko **1 Ży/h** (od [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]] 2 Ży/h, a produkcja Pola −10%) przy produkcji Pola 60–200/h (i 240–440 w epoce II) + Rybak + baza 20 + opcjonalnie Młyn. Dwór 5 + Koszary 5 ≈ **60 miejsc** — spożywanie nadal nie jest wąskim gardłem przy spamie taniej piechoty.
 2. **Złoto prawie nie hamuje armii.** Żołnierze nie biorą Zł; 50 start + łup. Generałowie są tani (50 / 80 / 150). Tempo złota zależy od PvP/PvE, nie od produkcji.
 3. **Epoka II ma ciągłą krzywą i premie** (#262 / #384). Przebudowa 1000/1000/1000 + 14 h; budynki droższe i dłuższe niż I.5; premie 6–10 rosną. Liczby nadal tymczasowe — kolejna passa po playteście.
 4. **Skala czasów = kod.** Vault ([[Progresja budowy]]) idzie za `TIME_MULT` / umocnieniami II (×110…255). Wieża L5 = 90 min; Wieża II.1 = 2 h 10 min.
