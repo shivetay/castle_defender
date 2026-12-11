@@ -164,6 +164,13 @@ func test_build_grid_only_in_build_mode() -> bool:
 	return true
 
 
+func _rgba(cols: Array) -> Dictionary:
+	var out := {}
+	for c: Color in cols:
+		out[c.to_rgba32()] = true
+	return out
+
+
 func _colors(parts: Array) -> Array:
 	var out := []
 	for part: Array in parts:
@@ -347,3 +354,44 @@ static func _next_to_road(map: TerrainMap, c: Vector2i) -> bool:
 		if map.in_bounds(n) and (map.get_tile(n) == TerrainMap.Tile.PATH or map.get_tile(n) == TerrainMap.Tile.BRIDGE):
 			return true
 	return false
+
+
+## Zima (#729, ADR 0142): trawa pod śniegiem, ścieżki z ubitego śniegu, woda skuta lodem. Kolory tylko
+## z palety, bez trawy i wody z lata, deterministycznie; kratki zachowują swój rodzaj (śnieg na trawie, lód na wodzie).
+func test_winter_render_snow_and_ice() -> bool:
+	var map := TerrainMap.generate(42)
+	var a := TerrainRenderer.render(map, 0, true)
+	assert_eq(a.get_data(), TerrainRenderer.render(TerrainMap.generate(42), 0, true).get_data(), "deterministycznie")
+	assert_true(a.get_data() != TerrainRenderer.render(map).get_data(), "zima wygląda inaczej")
+	var allowed := _rgba(_colors([Palette.WINTER_TERRAIN, Palette.TERRAIN_COBBLE, Palette.TERRAIN_SLAB,
+			Palette.TIMBER, Palette.MASONRY, [Palette.BUILDING_OUTLINE]]))
+	allowed.erase(Palette.TERRAIN_COBBLE[3].to_rgba32())
+	allowed.erase(Palette.TERRAIN_SLAB[3].to_rgba32())
+	var summer := _rgba(_colors([Palette.TERRAIN_GRASS, Palette.TERRAIN_WATER, Palette.TERRAIN_PATH,
+			Palette.TERRAIN_FLOWER, Palette.TERRAIN_GRAVEL, [Palette.TERRAIN_COBBLE[3], Palette.TERRAIN_SLAB[3]]]))
+	# drogi zmieniają się z epoką (żwir, bruk, płyty): każda epoka bez kolorów lata i spoza palety
+	for age in Ages.COUNT:
+		var img := TerrainRenderer.render(map, age, true)
+		var outside := 0
+		var left := 0
+		for y in img.get_height():
+			for x in img.get_width():
+				var col := img.get_pixel(x, y).to_rgba32()
+				if not allowed.has(col):
+					outside += 1
+				if summer.has(col):
+					left += 1
+		assert_eq(outside, 0, "epoka %d: piksele spoza palety" % age)
+		assert_eq(left, 0, "epoka %d: bez trawy, dróg i wody z lata" % age)
+	var ice := _colors([Palette.ICE])
+	var snow := _colors([Palette.SNOW_GROUND, Palette.TRODDEN_SNOW, Palette.MASONRY, [Palette.BUILDING_OUTLINE]])
+	for y in map.size:
+		for x in map.size:
+			var c := Vector2i(x, y)
+			var col := a.get_pixelv(c * TerrainMap.CELL + Vector2i(4, 4))
+			match map.get_tile(c):
+				TerrainMap.Tile.WATER:
+					assert_true(ice.has(col), "kratka wody %s: lód" % c)
+				TerrainMap.Tile.GRASS:
+					assert_true(snow.has(col), "kratka trawy %s: śnieg" % c)
+	return true

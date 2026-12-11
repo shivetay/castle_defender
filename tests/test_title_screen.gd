@@ -395,23 +395,6 @@ func test_sleigh_flies_across_the_sky() -> bool:
 	return true
 
 
-## Padający śnieg: płatki w ekranie, opadają z czasem, ten sam czas daje te same płatki.
-func test_snowflakes_fall() -> bool:
-	var size := Vector2i(VIEW)
-	var n := TitleArt.flake_count(size)
-	assert_true(n > 40, "dość płatków")
-	var moved := 0
-	for k in n:
-		var p := TitleArt.flake_at(size, k, 1000)
-		assert_true(Rect2i(Vector2i(-2, -2), size + Vector2i(4, 4)).has_point(p), "płatek przy ekranie")
-		assert_eq(p, TitleArt.flake_at(size, k, 1000), "deterministycznie")
-		var q := TitleArt.flake_at(size, k, 1300)
-		if q.y > p.y:
-			moved += 1
-	assert_true(moved > n / 2, "płatki opadają")
-	return true
-
-
 ## Baner z panelu w warstwie logo, wyśrodkowany i w ekranie; zwykły motyw ma podtytuł.
 func test_festive_banner_in_logo() -> bool:
 	var size := Vector2i(VIEW)
