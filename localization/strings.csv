@@ -531,7 +531,7 @@ zwiad,scouting
 Żelazo,Iron
 Żywność,Food
 skrót:Balista,Ballista
-skrót:Basteja,Bastion
+skrót:Basteja,Rnd bastion
 skrót:Baszta,Tower
 skrót:Bombarda,Bombard
 skrót:Brama,Gate
@@ -2034,7 +2034,9 @@ Odznaka top 10 PvE,Top 10 PvE badge
 %s wkrótce,%s soon
 "Przy stawianiu przycisk orientacji w kolumnie przełącza budynek między 3×2 a 2×3. Ulepszenie zachowuje to ustawienie.","When placing, the orientation button in the column switches the building between 3×2 and 2×3. Upgrades keep that orientation."
 Bastion,Bastion
+skrót:Bastion,Bastion
 Od Dworu,From Manor
+Najpierw dotknij miejsca na Bastion,First tap a spot for the Bastion
 Pn,N
 Pn-Wsch,NE
 Wsch,E

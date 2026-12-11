@@ -41,6 +41,8 @@ const PLATFORM_HINT := "Hurdycję stawiasz na gotowym wale grodowym"
 const PREVIEW_EDGE_MESSAGE := "Dalej jest już koniec mapy"
 ## Krycie Bastionu w ramce podglądu (#959, _draw_facing_ghost): grot widać, a teren pod spodem też.
 const PREVIEW_GHOST_ALPHA := 0.6
+## Obrót grotu Bastionu przed wskazaniem miejsca (#959): grot od Dworu zależy od miejsca, więc najpierw miejsce.
+const FACING_NEEDS_SPOT := "Najpierw dotknij miejsca na Bastion"
 const KEEP_NO_ROOM := "Brak miejsca na donżon: rozbierz coś obok Dworu"
 ## #648: zwiad nie idzie do ataku, a zwiad, Wóz, Kopacz, Podpalacz i machiny nie bronią zamku.
 const NO_ATTACKERS := "Zwiad nie atakuje: wyszkol wojsko"
@@ -1826,12 +1828,14 @@ func _on_segment_changed() -> void:
 
 
 ## Przycisk orientacji przy Bastionie (#959): grot o 45° dalej od tego, który widać w podglądzie (na początku od Dworu).
+## Bez podglądu nie ma miejsca, od którego liczy się grot od Dworu, więc gra prosi najpierw o miejsce (FACING_NEEDS_SPOT).
 func _on_facing_turned() -> void:
-	var now := _preview.facing_on(grid) if _preview != null and _preview.kind == hud.selected_kind else hud.build_facing
-	hud.build_facing = BuildingTypes.next_facing(now)
-	if _preview != null and _preview.kind == hud.selected_kind:
-		_preview.facing = hud.build_facing
-		_refresh_preview()
+	if _preview == null or _preview.kind != hud.selected_kind:
+		hud.message = Lang.t(FACING_NEEDS_SPOT)
+		return
+	hud.build_facing = BuildingTypes.next_facing(_preview.facing_on(grid))
+	_preview.facing = hud.build_facing
+	_refresh_preview()
 	queue_redraw()
 
 
