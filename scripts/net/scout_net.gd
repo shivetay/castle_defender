@@ -32,7 +32,7 @@ static func parse_send(data: Variant) -> Dictionary:
 		units[UnitTypes.Unit.TRACKER] = trackers
 	if scouts > 0:
 		units[UnitTypes.Unit.SCOUT] = scouts
-	# talon z reklamy (#636, ADR 0142): zwiad bez kosztu i z pewnym sukcesem; tylko jawne true
+	# talon z reklamy (#636, ADR 0144): zwiad bez kosztu i z pewnym sukcesem; tylko jawne true
 	var voucher := d.get("voucher") is bool and d.get("voucher") as bool
 	return {"id": id, "remaining_s": remaining, "units": units, "voucher": voucher}
 

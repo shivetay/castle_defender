@@ -32,6 +32,15 @@ func test_tint_follows_time_of_day() -> bool:
 	return true
 
 
+## Zima (#729): ten sam rytm doby, ale chłodniej (mnożnik Palette.WINTER_TINT).
+func test_winter_tint_is_colder() -> bool:
+	for m: int in [2 * 60, 390, 12 * 60, 1200]:
+		var c := AmbientView.tint_at(m, true)
+		assert_eq(c, AmbientView.tint_at(m) * Palette.WINTER_TINT, "minuta %d: tint razy zimowy" % m)
+		assert_true(c.r < AmbientView.tint_at(m).r and c.b <= AmbientView.tint_at(m).b, "chłodniej o %d" % m)
+	return true
+
+
 func test_villagers_stay_home_at_night() -> bool:
 	assert_true(AmbientView.villagers_out(12 * 60), "w dzień na dworze")
 	assert_true(not AmbientView.villagers_out(23 * 60), "w nocy w domach")

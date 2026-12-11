@@ -6,6 +6,7 @@ extends Node2D
 ## Przeładowanie sceny (nowa gra, zamek z serwera) go nie pokazuje ponownie.
 ## Dopóki stoi, łapie każdy dotyk. Warstwy grafiki TitleArt powstają raz dla rozmiaru ekranu,
 ## a scena jest ruchoma (chmury, pioruny, ogień, pociski): co ANIM_STEP_MS rysuje się nowa klatka.
+## Motyw sezonowy (#729, ADR 0143) przychodzi z main.gd; zmiana motywu przebudowuje warstwy.
 
 signal play_pressed
 ## Gracz dotknął ikony Google: ekran się zamknął, main.gd otwiera ekran konta w Ustawieniach (#657).
@@ -33,6 +34,8 @@ var hint := ""
 var account_linked := false
 
 var _pressed: int = Target.NONE
+## Motyw ekranu: na starcie motyw uruchomienia, potem ewentualnie świeży z serwera (set_theme).
+var theme: GameTheme = GameTheme.current
 var _textures := {}
 var _texture_size := Vector2i.ZERO
 var _elapsed := 0.0
@@ -85,6 +88,26 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Ustawia motyw ekranu; true, gdy się zmienił (warstwy powstaną od nowa przy następnym rysowaniu).
+func set_theme(t: GameTheme) -> bool:
+	if t.key() == theme.key():
+		return false
+	theme = t
+	_textures.clear()
+	queue_redraw()
+	return true
+
+
+## Świeże flagi, gdy ekran startowy jeszcze stoi (#729, ADR 0143): tylko on dostaje nowy motyw od razu,
+## reszta gry zmienia motyw przy następnym uruchomieniu. Podpięte do SupabaseClient.flags_loaded.
+func apply_flags(ok: bool, client: SupabaseClient) -> bool:
+	if not ok or not visible:
+		return false
+	var flags := client.flags
+	return set_theme(GameTheme.from_flags(flags, flags.server_now_ms(
+			int(Time.get_unix_time_from_system() * 1000.0), Time.get_ticks_msec())))
+
+
 func open() -> void:
 	shown_this_run = true
 	visible = true
@@ -131,10 +154,10 @@ func _draw() -> void:
 	if _textures.is_empty() or size != _texture_size:
 		_texture_size = size
 		_textures.clear()
-		var layers := TitleArt.make_layers(size)
+		var layers := TitleArt.make_layers(size, theme)
 		for key: String in layers:
 			_textures[key] = ImageTexture.create_from_image(layers[key] as Image)
-	TitleArt.paint(CanvasSink.new(self, _textures), size, maxi(_frame, 0) * ANIM_STEP_MS)
+	TitleArt.paint(CanvasSink.new(self, _textures), size, maxi(_frame, 0) * ANIM_STEP_MS, theme)
 	var rects := button_rects(view)
 	var ts := targets()
 	Hud.paint_button(self, rects[0], label(ts[0]), _pressed == ts[0], false)

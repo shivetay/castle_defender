@@ -289,3 +289,145 @@ func test_discord_link_in_settings() -> bool:
 	assert_eq(m.label(SettingsPanel.Target.DISCORD), CommunityLink.LABEL, "napis")
 	m.free()
 	return true
+
+
+# --- Motyw zimy i świąt (#729, ADR 0143) ---------------------------------------------------------
+
+static func _winter(festive: bool, banner: String = "") -> GameTheme:
+	var meta := {"festive": festive}
+	if not banner.is_empty():
+		meta["banner_pl"] = banner
+	return GameTheme.with_metadata(GameTheme.WINTER, meta)
+
+
+static func _pixels_of(img: Image, col: Color) -> int:
+	var n := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			if img.get_pixel(x, y) == col:
+				n += 1
+	return n
+
+
+## Zima i święta biorą kolory tylko z palet (dochodzi Palette.WINTER), także w klatce z saniami i lampkami.
+func test_winter_art_uses_only_palette_colors() -> bool:
+	var allowed := {}
+	for c: Color in Palette.AGE_I + Palette.AGE_II + Palette.TITLE + Palette.UI + Palette.WINTER:
+		allowed[c.to_rgba32()] = true
+	var size := Vector2i(VIEW)
+	for theme: GameTheme in [_winter(false), _winter(true)]:
+		var layers := TitleArt.make_layers(size, theme)
+		var images: Array[Image] = []
+		for key: String in layers:
+			images.append(layers[key] as Image)
+		for t: int in [0, _first_bolt(), 1200, TitleArt.SLEIGH_FLIGHT_MS / 2]:
+			images.append(TitleArt.make_frame(size, t, layers, theme))
+		var bad := 0
+		for img: Image in images:
+			for y in img.get_height():
+				for x in img.get_width():
+					var c := img.get_pixel(x, y)
+					if c.a != 0.0 and not allowed.has(c.to_rgba32()):
+						bad += 1
+		assert_eq(bad, 0, "piksele spoza palety (%s)" % theme.key())
+	return true
+
+
+func test_winter_art_is_deterministic() -> bool:
+	for theme: GameTheme in [_winter(false), _winter(true)]:
+		for v: Vector2 in [VIEW, TALL]:
+			var a := TitleArt.make_frame(Vector2i(v), 2100, TitleArt.make_layers(Vector2i(v), theme), theme)
+			var b := TitleArt.make_frame(Vector2i(v), 2100, TitleArt.make_layers(Vector2i(v), theme), theme)
+			assert_true(a.get_data() == b.get_data(), "ten sam motyw i czas, ta sama klatka")
+		var normal := TitleArt.make_image(Vector2i(VIEW))
+		assert_true(TitleArt.make_image(Vector2i(VIEW), theme).get_data() != normal.get_data(), "zima wygląda inaczej")
+	return true
+
+
+## Zima bez świąt: oblężenie zostaje, ale bez piorunów; w scenie leży śnieg.
+func test_winter_siege_has_snow_and_no_lightning() -> bool:
+	var size := Vector2i(VIEW)
+	var theme := _winter(false)
+	var layers := TitleArt.make_layers(size, theme)
+	assert_true(not layers.has("bolt0"), "bez warstw pioruna")
+	assert_true(layers.has("catapult0") and layers.has("cloud0"), "oblężenie i chmury zostają")
+	var frame := TitleArt.make_frame(size, _first_bolt(), layers, theme)
+	assert_eq(_pixels_of(frame, Palette.TITLE_BOLT[1]), 0, "piorun nie bije")
+	assert_true(_pixels_of(layers["scene"] as Image, Palette.SNOW[3]) > 200, "śnieg w scenie")
+	assert_eq(_pixels_of(TitleArt.make_layers(size)["scene"] as Image, Palette.SNOW[3]), 0, "zwykła scena bez śniegu")
+	return true
+
+
+## Święta: spokojny gród bez oblężenia, z księżycem, choinką i lampkami.
+func test_festive_scene_is_peaceful() -> bool:
+	var size := Vector2i(VIEW)
+	var theme := _winter(true)
+	var layers := TitleArt.make_layers(size, theme)
+	for key: String in ["catapult0", "soldier0_0_0", "cloud0", "bolt0", "blaze0"]:
+		assert_true(not layers.has(key), "bez warstwy %s" % key)
+	assert_true(layers.has("sleigh"), "sanie Mikołaja")
+	var scene := layers["scene"] as Image
+	assert_true(_pixels_of(scene, Palette.FIR[2]) > 10, "choinka w scenie")
+	assert_true(_pixels_of(layers["sky"] as Image, Palette.MOON[1]) > 100, "księżyc na niebie")
+	var a := TitleArt.make_frame(size, 0, layers, theme)
+	var b := TitleArt.make_frame(size, TitleArt.LIGHTS_MS, layers, theme)
+	var lit := 0
+	for p: Vector2i in TitleArt.fairy_lights(size):
+		assert_true(Rect2i(Vector2i.ZERO, size).has_point(p), "lampka na ekranie")
+		if a.get_pixelv(p) != b.get_pixelv(p):
+			lit += 1
+	assert_true(lit > 0, "lampki mrugają")
+	return true
+
+
+## Sanie przelatują od prawej do lewej co SLEIGH_MS, poza przelotem ich nie ma.
+func test_sleigh_flies_across_the_sky() -> bool:
+	var size := Vector2i(VIEW)
+	assert_eq(TitleArt.sleigh_at(size, TitleArt.SLEIGH_FLIGHT_MS + 10), TitleArt.NO_SHOT, "po przelocie znikają")
+	var start := TitleArt.sleigh_at(size, 0)
+	var mid := TitleArt.sleigh_at(size, TitleArt.SLEIGH_FLIGHT_MS / 2)
+	var late := TitleArt.sleigh_at(size, TitleArt.SLEIGH_FLIGHT_MS - 10)
+	assert_true(start.x >= size.x - 1, "start za prawą krawędzią")
+	assert_true(mid.x < start.x and late.x < mid.x, "lecą w lewo")
+	assert_true(late.x + TitleArt.SLEIGH.x <= 0 or late.x < 10, "kończą za lewą krawędzią")
+	assert_true(mid.y > TitleArt.logo_rect(size.x).end.y - 30 and mid.y + TitleArt.SLEIGH.y < size.y / 2, "lecą wysoko")
+	assert_eq(TitleArt.sleigh_at(size, TitleArt.SLEIGH_MS + 1234), TitleArt.sleigh_at(size, 1234), "co SLEIGH_MS")
+	return true
+
+
+## Baner z panelu w warstwie logo, wyśrodkowany i w ekranie; zwykły motyw ma podtytuł.
+func test_festive_banner_in_logo() -> bool:
+	var size := Vector2i(VIEW)
+	var a := TitleArt.make_layers(size, _winter(true, "Zima w grodzie"))["logo"] as Image
+	var b := TitleArt.make_layers(size, _winter(true, "Mróz"))["logo"] as Image
+	assert_true(a.get_data() != b.get_data(), "baner zmienia logo")
+	var used := a.get_used_rect()
+	assert_true(used.position.x >= Hud.CORNER_INSET and used.end.x <= size.x - Hud.CORNER_INSET, "logo i baner w ekranie")
+	assert_true(_pixels_of(a, Palette.GOLD[1]) > 0, "baner w złocie")
+	assert_eq(_pixels_of(TitleArt.make_layers(size)["logo"] as Image, Palette.GOLD[1]), 0, "zwykły bez banera")
+	return true
+
+
+func test_title_screen_rebuilds_on_theme_change() -> bool:
+	var s := TitleScreen.new()
+	assert_eq(s.theme.key(), GameTheme.current.key(), "start z motywem uruchomienia")
+	assert_true(s.set_theme(_winter(true)), "nowy motyw: przebudowa")
+	assert_true(not s.set_theme(_winter(true)), "ten sam motyw: bez przebudowy")
+	assert_true(s.set_theme(GameTheme.new()), "powrót do zwykłego")
+	s.free()
+	return true
+
+
+## Flagi po zamknięciu ekranu (#729): sygnał jest podpięty do metody ekranu, więc znika razem z nim
+## (bez błędu „previously freed” przy odświeżeniu flag co 15 min); niepowodzenie wczytania nie zmienia motywu.
+func test_flags_signal_dies_with_title_screen() -> bool:
+	var net := SupabaseClient.new()
+	var s := TitleScreen.new()
+	s.theme = _winter(true)
+	assert_true(not s.apply_flags(false, net), "nieudane wczytanie: motyw bez zmian")
+	net.flags_loaded.connect(s.apply_flags.bind(net))
+	assert_eq(net.flags_loaded.get_connections().size(), 1, "podpięte")
+	s.free()
+	assert_eq(net.flags_loaded.get_connections().size(), 0, "rozłączone razem z ekranem")
+	net.free()
+	return true

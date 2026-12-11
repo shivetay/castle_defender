@@ -4,23 +4,32 @@ extends RefCounted
 ## Kolejny cel to pierwszy niespełniony z tych, które dotyczą fali, przed którą stoi gracz (i wcześniejszych);
 ## gdy wszystkie są spełnione, celem jest Oblężenie. Po 5. fali prowadzenie się kończy.
 ##
-## Ścieżka wynika z obrony, z którą fale się wygrywa (PveWaves.EXPECTED_DEFENCE), i z łańcuchów towarów:
-## Chłopi z Koszar (fale 1–2), toporniki z Drzewcarza (fala 3), łucznicy z Chaty myśliwego, Cięciwiarza,
-## Łukmistrza, Strzałmistrza i Strzelnicy oraz brama z palisadą (fala 4) i oszczepnicy (fala 5). Nic nie blokuje Oblężenia: cele tylko podpowiadają. Stan liczy się z gry,
-## więc nie trzeba go zapisywać.
+## Pierwsze 10 minut (#57, ADR 0142) to najkrótsza droga przez całą grę: wojsko z Kwater, pierwszy łańcuch
+## produkcji (A39, Drzewcarz, Toporniki), zadanie obrony na ekranie Obrona i fala 1, a po niej pierwsza Wyprawa
+## na zamek-bota. Dalej ścieżka wynika z obrony, z którą fale się wygrywa (PveWaves.EXPECTED_DEFENCE): łucznicy
+## z Chaty myśliwego, Cięciwiarza, Łukmistrza, Strzałmistrza i Strzelnicy oraz brama z palisadą (fala 4)
+## i oszczepnicy (fala 5). Nic nie blokuje Oblężenia ani Wyprawy: cele tylko podpowiadają. Stan liczy się z gry
+## (zdobyte zamki-boty potwierdza serwer), więc nie trzeba go zapisywać.
 
-enum Check { BUILT, RESEARCHED, ARMY, UNIT, WALLS, SIEGE }
+## Rodzaje sprawdzeń celu (tylko w kodzie, nie trafiają do zapisu).
+enum Check { BUILT, RESEARCHED, ARMY, UNIT, WALLS, DEFENCE, BOTS }
 
 ## [przed falą (0 = pierwsza), rodzaj sprawdzenia, parametr, ilość, tekst]. Parametr: rodzaj budynku,
 ## kod technologii albo jednostka. Armia i jednostki liczą się w ludziach (#862, ADR 0121): 90 żołnierzy to 6 Chłopów
-## (lekka, 15 na miejsce), 60 Toporników to 4 miejsca, 80 Łuczników też 4 miejsca (20 na miejsce).
+## (lekka, 15 na miejsce), 60 Toporników to 4 miejsca, 80 Łuczników też 4 miejsca (20 na miejsce). Obrona liczy
+## oddziały armii z zadaniem ustawionym na ekranie Obrona, a Wyprawa zamki-boty zdobyte po kolei (bots_beaten).
+## Opcjonalny 6. element (review #1017): przed którą falą cel obowiązuje gracza, który zaliczył już falę 1. Cele
+## przeniesione do pierwszych 10 minut (#57) nie cofają go: łańcuch Drzewcarza wraca na falę 3, jak przed #57,
+## a zadanie obrony (PveWaves.COUNT) już go nie dotyczy.
 const GOALS: Array = [
 	[0, Check.BUILT, BuildingTypes.Kind.BARRACKS, 1, "Postaw Kwatery (Buduj, Wojsko)"],
 	[0, Check.ARMY, 0, 90, "Wyszkol 90 żołnierzy (Wojsko)"],
+	[0, Check.RESEARCHED, "A39", 1, "Zbadaj A39 Drzewcarstwo (Badania)", 2],
+	[0, Check.BUILT, BuildingTypes.Kind.POLEARM, 1, "Postaw Drzewcarza (Buduj, Wytwórcy)", 2],
+	[0, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 60, "Wyszkol 60 Toporników", 2],
+	[0, Check.DEFENCE, 0, 1, "Daj oddziałowi zadanie (Obrona)", PveWaves.COUNT],
+	[1, Check.BOTS, 0, 1, "Zdobądź 1. zamek (Stróża, proporzec Wyprawy)"],
 	[1, Check.ARMY, 0, 150, "Wyszkol 150 żołnierzy (Wojsko)"],
-	[2, Check.RESEARCHED, "A39", 1, "Zbadaj A39 Drzewcarstwo (Badania)"],
-	[2, Check.BUILT, BuildingTypes.Kind.POLEARM, 1, "Postaw Drzewcarza (Buduj, Wytwórcy)"],
-	[2, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 60, "Wyszkol 60 Toporników"],
 	[3, Check.RESEARCHED, "G18", 1, "Zbadaj G18 Łowiectwo (Badania)"],
 	[3, Check.BUILT, BuildingTypes.Kind.HUNTER, 1, "Postaw Chatę łowczego"],
 	[3, Check.RESEARCHED, "A40", 1, "Zbadaj A40 Cięciwy ze ścięgien"],
@@ -38,6 +47,8 @@ const GOALS: Array = [
 	[4, Check.UNIT, UnitTypes.Unit.ARCHER, 120, "Wyszkol 120 Łuczników"],
 	[4, Check.UNIT, UnitTypes.Unit.JAVELINEER, 90, "Wyszkol 90 Oszczepników"],
 ]
+## Cel pierwszej Wyprawy (indeks w GOALS): jego wskazania prowadzą przez Stróżę do ataku (TutorialHints).
+const GOAL_FIRST_BOT := 6
 
 
 ## Komunikat po wygranej 5. fali: koniec samouczka z nagrodą (i poległymi z rannymi, #108), jak inne fale
@@ -53,29 +64,38 @@ static func done_message(reward: Array[int], fallen: int, healed: int = 0) -> St
 
 
 ## Indeks bieżącego celu w GOALS albo -1, gdy celem jest Oblężenie (albo samouczek jest skończony).
-static func current(cleared: int, grid: BuildGrid, research: Research, recruitment: Recruitment) -> int:
+## `defense` i `bots_beaten`: ustawienia obrony i zdobyte zamki-boty (cele Obrona i Wyprawa, #57).
+static func current(cleared: int, grid: BuildGrid, research: Research, recruitment: Recruitment,
+		defense: DefensePlan = null, bots_beaten: int = 0) -> int:
 	if cleared >= PveWaves.COUNT:
 		return -1
 	for i in GOALS.size():
 		var g: Array = GOALS[i]
-		if int(g[0]) > cleared:
-			break
-		if not is_met(g, grid, research, recruitment):
+		if wave_of(g, cleared) > cleared:
+			continue
+		if not is_met(g, grid, research, recruitment, defense, bots_beaten):
 			return i
 	return -1
 
 
+## Przed którą falą (0 = pierwsza) cel `g` obowiązuje gracza, który zaliczył `cleared` fal.
+static func wave_of(g: Array, cleared: int) -> int:
+	return int(g[5]) if cleared >= 1 and g.size() > 5 else int(g[0])
+
+
 ## Tekst celu na pasku HUD; pusty, gdy samouczek się skończył.
-static func text(cleared: int, grid: BuildGrid, research: Research, recruitment: Recruitment) -> String:
+static func text(cleared: int, grid: BuildGrid, research: Research, recruitment: Recruitment,
+		defense: DefensePlan = null, bots_beaten: int = 0) -> String:
 	if cleared >= PveWaves.COUNT:
 		return ""
-	var i := current(cleared, grid, research, recruitment)
+	var i := current(cleared, grid, research, recruitment, defense, bots_beaten)
 	if i < 0:
 		return Lang.t("Stróża: Oblężenie, fala %d z %d") % [cleared + 1, PveWaves.COUNT]
 	return Lang.t(GOALS[i][4] as String)
 
 
-static func is_met(g: Array, grid: BuildGrid, research: Research, recruitment: Recruitment) -> bool:
+static func is_met(g: Array, grid: BuildGrid, research: Research, recruitment: Recruitment,
+		defense: DefensePlan = null, bots_beaten: int = 0) -> bool:
 	var need := int(g[3])
 	match int(g[1]):
 		Check.BUILT:
@@ -92,4 +112,17 @@ static func is_met(g: Array, grid: BuildGrid, research: Research, recruitment: R
 				if BuildingTypes.is_wall(grid.kinds[id]) and grid.levels[id] >= 1:
 					n += 1
 			return n >= need
+		Check.DEFENCE:
+			return defense != null and ordered_squads(defense, recruitment) >= need
+		Check.BOTS:
+			return bots_beaten >= need
 	return true
+
+
+## Ile oddziałów armii ma zadanie ustawione na ekranie Obrona (zadania rozwiązanych oddziałów się nie liczą).
+static func ordered_squads(defense: DefensePlan, recruitment: Recruitment) -> int:
+	var n := 0
+	for id: int in defense.orders:
+		if recruitment.squad(id) != null:
+			n += 1
+	return n

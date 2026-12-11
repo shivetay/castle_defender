@@ -24,7 +24,7 @@ const ROTATE_TEXT := "Przy stawianiu przycisk orientacji w kolumnie przełącza 
 const BASTION_TEXT := "Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej."
 const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
-## Nagrody PvP za reklamę (ADR 0142): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
+## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, nad kartą Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
 const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
@@ -373,10 +373,11 @@ static func class_entries() -> Array[Entry]:
 	var last := leagues[leagues.size() - 1]
 	leagues.remove_at(leagues.size() - 1)
 	legacy.body.append(Lang.t("W Sezonie 1 Harcownika dostają ligi %s i %s.") % [", ".join(leagues), last])
-	legacy.body.append(Lang.t("Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie.") % Lang.t(Hud.VETERANS_LABEL))
+	legacy.body.append(Lang.t("Po odblokowaniu karta Donżonu ma przycisk z hełmem (%s), który otwiera szkolenie.") % Lang.t(Hud.VETERANS_LABEL))
 	legacy.body.append(Lang.t("Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej."))
 	legacy.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.LEGACY)))
 	out.append(legacy)
+	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
 	out.append(season_entry())
@@ -498,6 +499,15 @@ static func general_entries() -> Array[Entry]:
 	perks.body.append(Lang.t("Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały."))
 	out.append(perks)
 	return out
+
+
+## Samouczek (#57, ADR 0142, TutorialGoals): pierwsze 10 minut i pierwsza Wyprawa, reguła spoza danych gry obok Odwetu.
+static func tutorial_entry() -> Entry:
+	var e := Entry.new(Lang.t("Samouczek"), -1)
+	e.body.append(Lang.t("Pasek Cel prowadzi przez pierwsze 10 minut: wojsko z Kwater, Drzewcarz i Toporniki, zadanie obrony i pierwsza fala Oblężenia."))
+	e.body.append(Lang.t("Po pierwszej fali ruszasz ze Stróży na Wyprawę na pierwszy zamek kampanii. Ramka pokazuje, czego dotknąć."))
+	e.body.append(Lang.t("Cele tylko podpowiadają i niczego nie blokują. Samouczek wyłączysz w Ustawieniach."))
+	return e
 
 
 ## Odwet (#41, ADR 0105): reguła PvP spoza danych gry. Stoi w dziale Klasy obok innych reguł, bo szósta

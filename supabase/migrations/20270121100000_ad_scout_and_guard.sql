@@ -1,4 +1,4 @@
--- #44: nagrody za reklamy w PvP, na razie dwie (ADR 0142): talon na zwiad (#636) i ochrona magazynu (#638).
+-- #44: nagrody za reklamy w PvP, na razie dwie (ADR 0144): talon na zwiad (#636) i ochrona magazynu (#638).
 --
 -- Obie to oferty za reklamę z nowym rodzajem (`shop_offers.kind`, ShopNet.Kind) i tą samą drogą co reszta reklam
 -- (Edge Function `ad_reward`: `ad_start` → reklama → SSV → `ad_grant`, ADR 0074):
@@ -35,7 +35,7 @@
 alter table public.shop_offers drop constraint shop_offers_kind_check;
 alter table public.shop_offers add constraint shop_offers_kind_check check (kind between 0 and 7);
 
--- KIND 6 talon na zwiad i 7 ochrona magazynu: tylko reklama, bez pól nagrody (stała nagroda z ADR 0142);
+-- KIND 6 talon na zwiad i 7 ochrona magazynu: tylko reklama, bez pól nagrody (stała nagroda z ADR 0144);
 -- pozostałe rodzaje jak w `*_shop_general.sql`
 alter table public.shop_offers drop constraint shop_offers_reward;
 alter table public.shop_offers add constraint shop_offers_reward check (coalesce(
@@ -67,14 +67,14 @@ alter table public.shop_offers add constraint shop_offers_pvp_not_seal check (ki
 alter table public.ad_rewards add column used_at timestamptz;
 alter table public.ad_rewards add constraint ad_rewards_used check (used_at is null or status = 'granted');
 comment on column public.ad_rewards.used_at is
-  'Talon na zwiad (kind 6, #636, ADR 0142): kiedy zwiad go zużył; null: talon czeka. Ustawia tylko begin_scout.';
+  'Talon na zwiad (kind 6, #636, ADR 0144): kiedy zwiad go zużył; null: talon czeka. Ustawia tylko begin_scout.';
 comment on column public.ad_rewards.reward is
   'Nazwa rodzaju przyznanej nagrody (resource, bundle, build, boost, voucher, guard).';
 create index ad_rewards_voucher_idx on public.ad_rewards (player_id) where status = 'granted' and used_at is null;
 
 alter table public.attacks add column defender_guarded boolean not null default false;
 comment on column public.attacks.defender_guarded is
-  'Ochrona magazynu obrońcy przy starcie ataku (#638, ADR 0142): łup z GUARD_PROTECTED_PERCENT = 60 zamiast 50. Gracz nie czyta.';
+  'Ochrona magazynu obrońcy przy starcie ataku (#638, ADR 0144): łup z GUARD_PROTECTED_PERCENT = 60 zamiast 50. Gracz nie czyta.';
 
 -- ---------------------------------------------------------------------------------------------
 -- Limity doby i warunki nagrody
@@ -127,7 +127,7 @@ revoke all on function private.ad_voucher_waiting(uuid) from public, anon, authe
 grant execute on function private.ad_guard_until(uuid), private.ad_voucher_waiting(uuid) to service_role;
 
 -- Powód, dla którego oferta za reklamę nie da teraz nagrody (null: da): budowa dla skróceń, miejsce w magazynie
--- dla surowca i pakietu, niezużyty talon na zwiad i trwająca ochrona magazynu (ADR 0142).
+-- dla surowca i pakietu, niezużyty talon na zwiad i trwająca ochrona magazynu (ADR 0144).
 create or replace function private.ad_offer_problem(p_player uuid, o public.shop_offers, p_castle jsonb)
 returns text
 language plpgsql
@@ -164,7 +164,7 @@ begin
 end;
 $$;
 
--- Nonce przed reklamą: jak w `*_ad_seal_offer.sql`; talon i ochrona też bez łącznego limitu doby (ADR 0142).
+-- Nonce przed reklamą: jak w `*_ad_seal_offer.sql`; talon i ochrona też bez łącznego limitu doby (ADR 0144).
 create or replace function public.ad_start(p_player uuid, p_offer bigint, p_resource smallint)
 returns table (
   nonce uuid,
@@ -221,7 +221,7 @@ begin
   if v_used >= o.daily_limit then
     raise exception 'daily_limit' using errcode = 'P0001';
   end if;
-  -- AD_DAILY_TOTAL = 15, bez ofert pieczęci (ADR 0128), talonu i ochrony (ADR 0142)
+  -- AD_DAILY_TOTAL = 15, bez ofert pieczęci (ADR 0128), talonu i ochrony (ADR 0144)
   v_total := private.ads_used_today(p_player, null);
   if not o.seal and o.kind not in (6, 7) and v_total >= 15 then
     raise exception 'total_limit' using errcode = 'P0001';
@@ -245,7 +245,7 @@ end;
 $$;
 
 -- Nagroda po SSV: jak w `*_ad_seal_offer.sql`; talon i ochrona bez łącznego limitu doby i bez kopii w shop_claims:
--- stanem nagrody jest sam wiersz ad_rewards (talon do `used_at`, ochrona GUARD_HOURS = 8 od `granted_at`, ADR 0142).
+-- stanem nagrody jest sam wiersz ad_rewards (talon do `used_at`, ochrona GUARD_HOURS = 8 od `granted_at`, ADR 0144).
 create or replace function public.ad_grant(p_player uuid, p_nonce uuid, p_transaction text)
 returns table (status text, reason text)
 language plpgsql
@@ -300,7 +300,7 @@ begin
     v_reason := 'no_castle';
   elsif private.ads_used_today(p_player, o.id) >= o.daily_limit then
     v_reason := 'daily_limit';
-  -- AD_DAILY_TOTAL = 15, bez ofert pieczęci (ADR 0128), talonu i ochrony (ADR 0142)
+  -- AD_DAILY_TOTAL = 15, bez ofert pieczęci (ADR 0128), talonu i ochrony (ADR 0144)
   elsif not o.seal and o.kind not in (6, 7) and private.ads_used_today(p_player, null) >= 15 then
     v_reason := 'total_limit';
   else
@@ -426,7 +426,7 @@ as $$
 $$;
 
 comment on function public.ad_catalog() is
-  'Oferty za reklamę z nagrodą (#33): widoczne oferty z ad = true, liczniki doby gracza (oferta i łącznie bez pieczęci), koniec doby Europe/Warsaw, nazwy po angielsku (#451), znacznik pieczęci (ADR 0128), talon na zwiad i koniec ochrony magazynu (ADR 0142).';
+  'Oferty za reklamę z nagrodą (#33): widoczne oferty z ad = true, liczniki doby gracza (oferta i łącznie bez pieczęci), koniec doby Europe/Warsaw, nazwy po angielsku (#451), znacznik pieczęci (ADR 0128), talon na zwiad i koniec ochrony magazynu (ADR 0144).';
 revoke all on function public.ad_catalog() from public, anon, authenticated;
 grant execute on function public.ad_catalog() to authenticated;
 
@@ -551,7 +551,7 @@ begin
   select coalesce((select d.data from public.defense_layouts d where d.player_id = p_defender), '{}'::jsonb)
   into v_defense;
   select count(*) into v_towers from private.castle_buildings(v_castle) b where b.kind = 31 and b.level >= 1;
-  -- talon na zwiad z reklamy (#636, ADR 0142): szukany po wszystkich warunkach, a wyjątek cofa całą wysyłkę, więc
+  -- talon na zwiad z reklamy (#636, ADR 0144): szukany po wszystkich warunkach, a wyjątek cofa całą wysyłkę, więc
   -- talon zużywa tylko zwiad, który wyruszył
   select r.id into v_voucher from public.ad_rewards r
   join public.shop_offers o on o.id = r.offer_id
@@ -609,7 +609,7 @@ end;
 $$;
 
 comment on function public.begin_scout(uuid, uuid, smallint, bigint) is
-  'Zwiad na gracza (#28): Chata tropicieli, S1 i zwiadowcy z zamku atakującego na serwerze, naraz jedna misja, 30 na dobę; wynik z seeda serwera; talon z reklamy (ADR 0142) daje pewny sukces i zwrot kosztu. Tylko dla service_role (Edge Function scout).';
+  'Zwiad na gracza (#28): Chata tropicieli, S1 i zwiadowcy z zamku atakującego na serwerze, naraz jedna misja, 30 na dobę; wynik z seeda serwera; talon z reklamy (ADR 0144) daje pewny sukces i zwrot kosztu. Tylko dla service_role (Edge Function scout).';
 revoke all on function public.begin_scout(uuid, uuid, smallint, bigint) from public, anon, authenticated;
 grant execute on function public.begin_scout(uuid, uuid, smallint, bigint) to service_role;
 
@@ -732,7 +732,7 @@ begin
       -- STASH_BASE = 1000, STASH_STEP = 500
       v_stash := 1000 + 500 * a.bot_idx;
     end if;
-    -- limit z PROTECTED_PERCENT = 50 sprawdza łup z telefonu; ochrona magazynu obrońcy (#638, ADR 0142,
+    -- limit z PROTECTED_PERCENT = 50 sprawdza łup z telefonu; ochrona magazynu obrońcy (#638, ADR 0144,
     -- attacks.defender_guarded) liczy go jeszcze raz z GUARD_PROTECTED_PERCENT = 60 i przycina
     foreach v_protected in array (case when a.defender_guarded then array[50, 60] else array[50] end) loop
       -- PROTECTED_PERCENT = 50, LOOT_PERCENT = 20; dzielenie całkowite jak BattleResult.compute_loot
@@ -896,7 +896,7 @@ begin
       -- STASH_BASE = 1000, STASH_STEP = 500
       v_stash := 1000 + 500 * a.bot_idx;
     end if;
-    -- PROTECTED_PERCENT = 50, a z ochroną magazynu obrońcy (#638, ADR 0142) GUARD_PROTECTED_PERCENT = 60
+    -- PROTECTED_PERCENT = 50, a z ochroną magazynu obrońcy (#638, ADR 0144) GUARD_PROTECTED_PERCENT = 60
     v_loot[i + 1] := v_stash * (100 - case when a.defender_guarded then 60 else 50 end) / 100 * 20 / 100 * v_pct / 100;
     if v_repeat then
       v_loot[i + 1] := v_loot[i + 1] * 50 / 100;
@@ -960,7 +960,7 @@ begin
 end;
 $$;
 comment on function private.attacks_guard() is
-  'Ochrona magazynu (#638, ADR 0142): zapisuje w ataku, czy obrońca miał ochronę przy starcie.';
+  'Ochrona magazynu (#638, ADR 0144): zapisuje w ataku, czy obrońca miał ochronę przy starcie.';
 revoke all on function private.attacks_guard() from public, anon, authenticated;
 
 create trigger attacks_guard

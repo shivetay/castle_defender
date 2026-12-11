@@ -24,7 +24,7 @@ signal scout_requested(target: TargetSearch.Target, duration: int)
 signal scout_changed
 ## Losuj (#313): gracz chce innych celów za złoto; main sprawdza złoto i woła begin_refresh.
 signal refresh_requested
-## Reklama talonu na zwiad (#636, ADR 0142): main puszcza reklamę za ofertę talonu.
+## Reklama talonu na zwiad (#636, ADR 0144): main puszcza reklamę za ofertę talonu.
 signal scout_ad_requested
 
 enum Target { NONE = -1, PLAN = 1, CLOSE = 2, BOTS = 3, SCOUT = 4, SCOUT_TIME = 5, REFRESH = 6, SCOUT_AD = 7, CARD = 100 }
@@ -98,6 +98,8 @@ var refresh_affordable := false
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 
+## Przycisk do podświetlenia przez samouczek (#57, TutorialHints): Target albo NONE.
+var hint_target: int = Target.NONE
 var _pressed: int = Target.NONE
 ## Trwa płatne odświeżenie: stara lista zostaje, a nieudane szukanie przywraca `_search_before`.
 var _refreshing := false
@@ -193,7 +195,7 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var bounds := Hud.content_bounds(get_viewport_rect().size, Hud.safe_area_in_view(get_viewport()))
-	if bounds.x != content_left or bounds.y != content_right:
+	if bounds.x != content_left or bounds.y != content_right or hint_target != Target.NONE:  # puls ramki samouczka
 		content_left = bounds.x
 		content_right = bounds.y
 		queue_redraw()
@@ -427,7 +429,7 @@ func _draw() -> void:
 	for i in mini(cards.size(), targets.size()):
 		_draw_card(cards[i], targets[i], i)
 	PixelUi.action_button(self, bots_rect(view, content_left), PixelIcons.ACTION_MAP, Lang.t(BOTS_LABEL), age,
-			_pressed == Target.BOTS, false)
+			_pressed == Target.BOTS, false, false, hint_target == Target.BOTS)
 	if scout_time_open:
 		var time_rect := scout_time_rect(view, content_left)
 		var time_active := _pressed == Target.SCOUT_TIME
@@ -435,7 +437,7 @@ func _draw() -> void:
 		for at in hourglass_positions(time_rect, scout_duration, time_active):
 			PixelIcons.draw_hourglass(self, at)
 	PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT, Lang.t(SCOUT_LABEL),
-			age, _pressed == Target.SCOUT, not scout_enabled)
+			age, _pressed == Target.SCOUT, not scout_enabled, false, hint_target == Target.SCOUT)
 	# Losuj to dwie strzałki z ceną w złocie (prośba właścicielki), nazwa zostaje w REFRESH_LABEL dla komunikatów
 	PixelUi.icon_cost_button(self, refresh_rect(view, content_left),
 			func(at: Vector2, col: Color) -> void: PixelIcons.draw_refresh(self, at, col),
@@ -454,9 +456,24 @@ func _draw() -> void:
 				Palette.THATCH[2] if i == 0 else Palette.THATCH[1])
 	# Planuj i Wróć na końcu: dymek wciśniętego przycisku idzie w lewo nad sąsiada
 	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, Lang.t(PLAN_LABEL), age,
-			_pressed == Target.PLAN, not plan_enabled(), true)
+			_pressed == Target.PLAN, not plan_enabled(), true, hint_target == Target.PLAN)
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), age,
-			_pressed == Target.CLOSE, false)
+			_pressed == Target.CLOSE, false, false, hint_target == Target.CLOSE)
+	var hint := hint_rect(hint_target, view, content_left, content_right)
+	if hint.has_area():
+		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
+
+
+## Prostokąt celu `t` do podświetlenia przez samouczek (#57): karta, Planuj albo Kampania; pusty dla reszty.
+static func hint_rect(t: int, view: Vector2, left: float, right: float) -> Rect2:
+	if t == Target.PLAN:
+		return plan_rect(view, right)
+	if t == Target.BOTS:
+		return bots_rect(view, left)
+	var cards := card_rects(left, right)
+	if t >= Target.CARD and t - Target.CARD < cards.size():
+		return cards[t - Target.CARD]
+	return Rect2()
 
 
 ## Karta celu w ramce epoki (#673): wybrana (albo wciśnięta) jasna z tekstem w INK; stany zwiadu

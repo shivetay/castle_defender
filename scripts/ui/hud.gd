@@ -77,7 +77,7 @@ signal help_pressed
 signal stats_pressed
 ## Kwatera weteranów z karty Donżonu (#817, ADR 0113): ekran Wojsko na jednostce dziedzictwa.
 signal veterans_pressed
-## Reklama ochrony nad kartą Magazynu (#638, ADR 0142).
+## Reklama ochrony nad kartą Magazynu (#638, ADR 0144).
 signal guard_pressed
 
 enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS,
@@ -113,20 +113,17 @@ const CARD_LABELS: Array[String] = ["Ulepsz", "Rozbierz", "Zamknij"]
 const HELP_LABEL := "?"
 const HELP_SIZE := 12
 ## Kwatera weteranów (#817, ADR 0113): przycisk w rzędzie karty Donżonu, zaraz przed X, u gracza z odblokowaną
-## jednostką dziedzictwa (wysokość jak BUTTON_SIZE, szerokość z napisu); rząd zostaje wyśrodkowany.
+## jednostką dziedzictwa (ikona hełmu, #758); rząd zostaje wyśrodkowany.
 const VETERANS_LABEL := "Kwatera weteranów"
-## Karta Strażnicy (#177): z niej rusza się na fale samouczka (Oblężenie) i na zamki botów (Wyprawa),
-## a Ranking pokazuje tabelę PvP (#27). Strażnica ma jeden poziom i nie da się jej rozebrać, więc nie
-## ma Ulepsz ani Rozbierz.
-const PVE_CARD_LABELS: Array[String] = ["Oblężenie", "Wyprawa", "Ranking", "Zamknij"]
 ## Karta Komendy umocnień (#199): Sprawdź / Domknij obok Ulepsz i Rozbierz.
 const CHECK_LABEL := "Sprawdź"
 const SEAL_LABEL := "Domknij"
 const EXPEDITION_LABEL := "Wyprawa"
 const RANKING_LABEL := "Ranking"
-## Statystyki Dworu (#564): sama ikona wykresu w węższym przycisku, nazwa w dymku po wciśnięciu.
+## Statystyki Dworu (#564): ikona wykresu.
 const STATS_LABEL := "Statystyki"
-const STATS_BUTTON_SIZE := Vector2(20, 16)
+## Przycisk karty budynku (#564, #770, #758): sama ikona 12×12, nazwa w dymku po wciśnięciu (PixelUi.action_button).
+const CARD_BUTTON_SIZE := Vector2(20, 16)
 const ARMY_LABEL := "Wojsko"
 const CANCEL_LABEL := "Anuluj"
 ## Szybka bitwa (#260): napis przycisku i pytanie po pierwszym dotknięciu (z kosztem w złocie).
@@ -485,37 +482,16 @@ static func card_label(button: int) -> String:
 	return Lang.t(CARD_LABELS[2])
 
 
-## Przyciski kart z samą ikoną 12×12 w węższym przycisku, nazwa w dymku po wciśnięciu: Statystyki (#564)
-## oraz Ulepsz, Rozbierz (i Anuluj na jego miejscu), Generałowie na Dworze
-## i Zamknij na każdej karcie (#770). Reszta ma napis.
-const ICON_CARD_BUTTONS: Array[int] = [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.GENERALS, CardButton.STATS,
-		CardButton.CLOSE]
-
-
-static func card_icon(button: int) -> bool:
-	return ICON_CARD_BUTTONS.has(button)
-
-
-## Rozmiar przycisku karty: ikona w STATS_BUTTON_SIZE albo napis w BUTTON_SIZE.
-static func card_button_size(button: int) -> Vector2:
-	if button == CardButton.VETERANS:
-		return Vector2(PixelFont.text_width(Lang.t(VETERANS_LABEL)) + 8, BUTTON_SIZE.y)
-	return STATS_BUTTON_SIZE if card_icon(button) else BUTTON_SIZE
-
-
 ## Przyciski karty budynku, wyśrodkowane nad paskiem komunikatu.
 static func card_rects(view: Vector2, pve: bool = false, seal: bool = false, plain: bool = false,
 		manor: bool = false, no_demolish: bool = false, veterans: bool = false) -> Array[Rect2]:
 	var buttons := card_buttons(pve, seal, plain, manor, no_demolish, veterans)
-	var total := (buttons.size() - 1) * BUTTON_GAP
-	for b in buttons:
-		total += card_button_size(b).x
+	var total := buttons.size() * CARD_BUTTON_SIZE.x + (buttons.size() - 1) * BUTTON_GAP
 	var x := floorf((view.x - total) / 2.0)
 	var out: Array[Rect2] = []
-	for b in buttons:
-		var size := card_button_size(b)
-		out.append(Rect2(Vector2(x, row_y(view)), size))
-		x += size.x + BUTTON_GAP
+	for _b in buttons:
+		out.append(Rect2(Vector2(x, row_y(view)), CARD_BUTTON_SIZE))
+		x += CARD_BUTTON_SIZE.x + BUTTON_GAP
 	return out
 
 

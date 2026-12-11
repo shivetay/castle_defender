@@ -227,6 +227,15 @@ static func write_sound(path: String, on: bool) -> Error:
 	return _write(path, {"sound": on})
 
 
+## Przełącznik Podpowiedzi w Ustawieniach (#758): dymki z nazwą przycisków z ikoną, domyślnie włączony.
+static func read_tooltips(path: String) -> bool:
+	return read(path).get("tooltips", true) != false
+
+
+static func write_tooltips(path: String, on: bool) -> Error:
+	return _write(path, {"tooltips": on})
+
+
 ## Język wybrany w Ustawieniach (#64): indeks GameLanguage albo -1, gdy gracz go nie wybierał
 ## (wtedy gra bierze język telefonu). Zły wpis też daje -1.
 static func read_language(path: String) -> int:
@@ -282,7 +291,7 @@ static func write_gift_day(path: String, day_key: String) -> Error:
 
 ## Pola profilu, które należą do telefonu, a nie do konta: zostają po utracie konta (#501).
 const DEVICE_KEYS: Array[String] = ["push_consent", "push_declined_s", "push_attacks", "push_merchant", "push_build",
-		"sound", "error_reports", "shop_pins", "language"]
+		"sound", "tooltips", "error_reports", "shop_pins", "language"]
 
 
 ## Konta nie ma już na serwerze (#501, ADR 0034): profil traci seed, tożsamość, samouczek i datę

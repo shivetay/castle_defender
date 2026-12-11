@@ -213,10 +213,10 @@ func test_building_entries() -> bool:
 	assert_true(not bastion.contains("między 3×2 a 2×3"), "Bastion nie obraca się jak 3×2")
 	var store := _text(_find(buildings, BuildingTypes.name_of(K.WAREHOUSE)))
 	assert_true(store.contains("raz na dobę chroni przez 8 h 60% zapasów przed łupem zamiast 50%"),
-			"Magazyn: ochrona za reklamę (ADR 0142)")
+			"Magazyn: ochrona za reklamę (ADR 0144)")
 	var scouts := _text(_find(buildings, BuildingTypes.name_of(K.SCOUT_HOUSE)))
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
-			"Chata tropicieli: talon na zwiad (ADR 0142)")
+			"Chata tropicieli: talon na zwiad (ADR 0144)")
 	var mine := _text(_find(buildings, BuildingTypes.name_of(K.ORE_MINE)))
 	assert_true(mine.contains("Odlewnia dział podwaja"), "Kopalnia rudy: reguła Odlewni (#960)")
 	var trophy := _find(buildings, BuildingTypes.name_of(K.TROPHY))
@@ -357,4 +357,18 @@ func test_english_wiki() -> bool:
 			assert_true(m == null, "%s: %s" % [e.title, _text(e) if m == null else _text(e).substr(maxi(0, m.get_start() - 30), 60)])
 	assert_true(WikiPanel.tab_rect(0, RIGHT).position.x > LEFT, "zakładki EN w panelu")
 	Lang.locale = "pl"
+	return true
+
+
+## Samouczek (#57): hasło z pierwszymi 10 minutami i pierwszą Wyprawą, bez epoki.
+func test_tutorial_entry() -> bool:
+	var e := _find(WikiText.entries(S.CLASSES), "Samouczek")
+	assert_true(e != null, "hasło Samouczek")
+	var text := _text(e)
+	assert_true(text.contains("pierwsze 10 minut"), "pierwsze 10 minut")
+	assert_true(text.contains("Drzewcarz i Toporniki"), "pierwszy łańcuch produkcji")
+	assert_true(text.contains("zadanie obrony"), "obrona")
+	assert_true(text.contains("Wyprawę na pierwszy zamek"), "pierwsza Wyprawa")
+	assert_true(text.contains("wyłączysz w Ustawieniach"), "wyłączanie")
+	assert_eq(e.age, -1, "bez epoki")
 	return true

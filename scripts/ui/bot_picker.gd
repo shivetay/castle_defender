@@ -43,6 +43,8 @@ var player_age: int = BotRoster.AGES - 1
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 
+## Przycisk do podświetlenia przez samouczek (#57, TutorialHints): Target albo NONE.
+var hint_target: int = Target.NONE
 var _pressed: int = Target.NONE
 
 
@@ -68,6 +70,8 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	fit_bounds(get_viewport_rect().size, Hud.safe_area_in_view(get_viewport()))
+	if hint_target != Target.NONE:
+		queue_redraw()  # puls ramki samouczka (#57)
 
 
 ## Granice treści z widoku `view` i strefy bezpiecznej `safe`. Zmiana przerysowuje panel (#489:
@@ -245,9 +249,25 @@ func _draw() -> void:
 		PixelFont.draw_text(self, Vector2(x, y), line[0] as String, line[1] as Color)
 		y += PixelFont.LINE + 1
 	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, Lang.t(PLAN_LABEL), age,
-			_pressed == Target.PLAN, not BotRoster.is_unlocked(selected, beaten), true)
+			_pressed == Target.PLAN, not BotRoster.is_unlocked(selected, beaten), true, hint_target == Target.PLAN)
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), age,
-			_pressed == Target.CLOSE, false)
+			_pressed == Target.CLOSE, false, false, hint_target == Target.CLOSE)
+	var hint := hint_rect(hint_target, view, content_left, content_right, player_age)
+	if hint.has_area():
+		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
+
+
+## Prostokąt celu `t` do podświetlenia przez samouczek (#57): zakładka epoki, kafelek albo Planuj; pusty dla reszty.
+static func hint_rect(t: int, view: Vector2, left: float, right: float, player_age: int) -> Rect2:
+	if t == Target.PLAN:
+		return plan_rect(view, right)
+	var tiles := tile_rects(left, right)
+	if t >= Target.TILE:
+		return tiles[t - Target.TILE] if t - Target.TILE < tiles.size() else Rect2()
+	var tabs := tab_rects(right, player_age)
+	if t >= Target.TAB and t - Target.TAB < tabs.size():
+		return tabs[t - Target.TAB]
+	return Rect2()
 
 
 ## Kafelek zamku w ramce epoki (#673): wybrany wciśnięty z obrysem INK, zdobyty z ptaszkiem, zablokowany

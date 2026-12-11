@@ -1,4 +1,4 @@
--- Testy nagród za reklamy w PvP (#44, ADR 0142, migracja `*_ad_scout_and_guard.sql`), pgTAP.
+-- Testy nagród za reklamy w PvP (#44, ADR 0144, migracja `*_ad_scout_and_guard.sql`), pgTAP.
 -- Kryteria: talon na zwiad (kind 6) i ochrona magazynu (kind 7) tylko za reklamę i bez pól nagrody; katalog podaje
 -- oferty, talon i koniec ochrony tylko właścicielowi; nagroda dopiero po SSV, poza łącznym limitem 15, z własnym
 -- limitem doby (3 i 1); najwyżej jeden niezużyty talon (`voucher_waiting`); nieudany zwiad nie zużywa talonu, a udany

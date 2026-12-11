@@ -38,7 +38,8 @@ static func paint(hud: Hud) -> void:
 			_preview(hud, view, pressed)
 		if Hud.shows_settings(hud.building, false, hud.battle):
 			PixelUi.framed_icon_button(hud, Hud.settings_rect(view, hud.content_right), Hud.menu_icon(Hud.Target.SETTINGS),
-					Hud.column_label(Hud.Target.SETTINGS), hud.age, pressed == Hud.Target.SETTINGS, 0)
+					Hud.column_label(Hud.Target.SETTINGS), hud.age, pressed == Hud.Target.SETTINGS, 0,
+					hud.hint_target == Hud.Target.SETTINGS)
 		_column(hud, pressed)
 	if not hud.overlay:
 		_hint(hud, view)
@@ -111,7 +112,7 @@ static func _column(hud: Hud, pressed: int) -> void:
 			label = Hud.skip_label(hud.skip_confirm)
 		if icons:
 			PixelUi.framed_icon_button(hud, r, Hud.menu_icon(t), label, hud.age, pressed == t,
-					hud.queue_count if t == Hud.Target.QUEUE else 0)
+					hud.queue_count if t == Hud.Target.QUEUE else 0, hud.hint_target == t)
 		else:
 			PixelUi.framed_button(hud, r, label, hud.age, pressed == t, t == Hud.Target.SKIP and not hud.skip_enabled)
 		if t == Hud.Target.DEFENCE and hud.defence_alert:
@@ -162,46 +163,55 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 			PixelFont.draw_text(hud, at, lines[i], Palette.VALID if hud.card_needs_ok else Palette.ACCENT)
 		else:
 			Hud.draw_highlighted(hud, at, lines[i], Palette.WOOD[3], hud.card_info_missing, Palette.ACCENT)
-	# przyciski z napisem, potem ikony (#770), a wciśnięta ikona na końcu: jej dymek z nazwą zachodzi na sąsiadów
-	var icons: Array[int] = []
+	# wciśnięta ikona na końcu: jej dymek z nazwą zachodzi na sąsiadów
+	var order: Array[int] = []
 	for i in rects.size():
-		var button := buttons[i]
-		if Hud.card_icon(button):
-			if pressed == Hud.Target.CARD + button:
-				icons.append(i)
-			else:
-				icons.push_front(i)
-			continue
-		var label := Hud.card_label(button)
-		var disabled := (button == Hud.CardButton.CHECK and hud.card_check_disabled) \
-				or (button == Hud.CardButton.SEAL and hud.card_seal_disabled)
-		PixelUi.framed_button(hud, rects[i], label, hud.age, pressed == Hud.Target.CARD + button, disabled)
-	for i in icons:
+		if pressed == Hud.Target.CARD + buttons[i]:
+			order.append(i)
+		else:
+			order.push_front(i)
+	for i in order:
 		_card_icon(hud, rects[i], buttons[i], pressed == Hud.Target.CARD + buttons[i])
 
 
-## Przycisk karty z samą ikoną (#770): Ulepsz (strzała nad murem), Rozbierz (kilof; Anuluj w budowie to strzała
-## Wróć, potwierdzenie rozbiórki ma czerwoną ramkę), Generałowie (buława), Statystyki i Zamknij (krzyżyk).
+## Ikony przycisków kart bez osobnych stanów (#758): Generałowie (buława), Statystyki (wykres), Oblężenie (drabina
+## pod blankami), Wyprawa (proporzec), Ranking (puchar), Sprawdź (lupa), Domknij (kłódka), Kwatera weteranów (hełm).
+const CARD_ICONS := {
+	Hud.CardButton.GENERALS: PixelIcons.ACTION_GENERALS,
+	Hud.CardButton.STATS: PixelIcons.ACTION_STATS,
+	Hud.CardButton.SIEGE: PixelIcons.ACTION_SIEGE,
+	Hud.CardButton.ATTACK: PixelIcons.ACTION_EXPEDITION,
+	Hud.CardButton.RANKING: PixelIcons.ACTION_RANKING,
+	Hud.CardButton.CHECK: PixelIcons.ACTION_CHECK,
+	Hud.CardButton.SEAL: PixelIcons.ACTION_SEAL,
+	Hud.CardButton.VETERANS: PixelIcons.ACTION_VETERANS,
+}
+
+
+## Przycisk karty z samą ikoną (#770, #758): Ulepsz (strzała nad murem), Rozbierz (kilof; Anuluj w budowie to strzała
+## Wróć, potwierdzenie rozbiórki ma czerwoną ramkę), Zamknij (krzyżyk) i reszta z CARD_ICONS.
 ## Nazwa w dymku po wciśnięciu.
 static func _card_icon(hud: Hud, r: Rect2, button: int, active: bool) -> void:
+	var marked := hud.hint_target == Hud.Target.CARD + button
 	match button:
 		Hud.CardButton.CLOSE:
-			PixelUi.close_icon_button(hud, r, Hud.card_label(button), hud.age, active)
-		Hud.CardButton.STATS:
-			PixelUi.action_button(hud, r, PixelIcons.ACTION_STATS, Lang.t(Hud.STATS_LABEL), hud.age, active, false)
-		Hud.CardButton.GENERALS:
-			PixelUi.action_button(hud, r, PixelIcons.ACTION_GENERALS, Lang.t(Hud.GENERALS_LABEL), hud.age, active, false)
+			PixelUi.close_icon_button(hud, r, Hud.card_label(button), hud.age, active, marked)
 		Hud.CardButton.UPGRADE:
 			PixelUi.action_button(hud, r, PixelIcons.ACTION_UPGRADE, Hud.card_label(button), hud.age, active,
-					not hud.card_can_upgrade)
+					not hud.card_can_upgrade, false, marked)
 		Hud.CardButton.DEMOLISH:
 			var icon := PixelIcons.ACTION_BACK if hud.card_cancel else PixelIcons.ACTION_DEMOLISH
 			var label := Lang.t(Hud.CANCEL_LABEL) if hud.card_cancel else Hud.card_label(button)
 			if hud.demolish_confirm:
 				label = Lang.t(Hud.DEMOLISH_CONFIRM_LABEL)
-			PixelUi.action_button(hud, r, icon, label, hud.age, active, not hud.card_middle_enabled)
+			PixelUi.action_button(hud, r, icon, label, hud.age, active, not hud.card_middle_enabled, false, marked)
 			if hud.demolish_confirm:
 				CastleView.draw_frame(hud, Rect2i(r), Palette.ACCENT)
+		_:
+			var disabled := (button == Hud.CardButton.CHECK and hud.card_check_disabled) \
+					or (button == Hud.CardButton.SEAL and hud.card_seal_disabled)
+			PixelUi.action_button(hud, r, CARD_ICONS[button] as int, Hud.card_label(button), hud.age, active, disabled,
+					false, marked)
 
 
 ## Rząd „Daje:” karty (#673): napis w kolorze strzechy, potem ikony surowców i towarów z napisami.

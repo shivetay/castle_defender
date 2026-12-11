@@ -226,7 +226,10 @@ const BATTLE: Array = [
 ## niebieski, zielony i złoty, rosnące w prawo), Ulepsz na karcie budynku (#770: złota strzała nad kamiennym
 ## blokiem muru, czyli rozbudowa), Rozbierz (#770: kilof po skosie, stalowy łuk głowy na drewnianym trzonku)
 ## i Generałowie na karcie Dworu (#770: złota buława hetmańska z żebrami i czerwonym klejnotem; hełm to Wojsko),
-## Zamknij na kartach budynków (#770: dwie jasne, heblowane deski zbite na krzyż żelaznym gwoździem, „zabite deskami”).
+## Zamknij na kartach budynków (#770: dwie jasne, heblowane deski zbite na krzyż żelaznym gwoździem, „zabite deskami”),
+## a od #758 reszta przycisków kart: Oblężenie (drewniana drabina pod kamiennymi blankami), Wyprawa (czerwony proporzec
+## na drzewcu), Ranking (złoty puchar), Sprawdź (lupa w kamiennej oprawie), Domknij (złota kłódka) i Kwatera
+## weteranów (kamienny hełm z nosalem i czerwonym pióropuszem).
 const ACTION_SCOUT := 0
 const ACTION_PLAN := 1
 const ACTION_BACK := 2
@@ -236,6 +239,12 @@ const ACTION_UPGRADE := 5
 const ACTION_DEMOLISH := 6
 const ACTION_GENERALS := 7
 const ACTION_CLOSE := 8
+const ACTION_SIEGE := 9
+const ACTION_EXPEDITION := 10
+const ACTION_RANKING := 11
+const ACTION_CHECK := 12
+const ACTION_SEAL := 13
+const ACTION_VETERANS := 14
 const ACTION: Array = [
 	["............", "............", "...xxxxxx...", ".xxiLLLLixx.", "xiiLSSSSsiix", "xiLSSxxSSsix",
 	 "xiLSSxiSSsix", "xiisSSSSsiix", ".xxisssssxx.", "...xxxxxx...", "............", "............"],
@@ -255,13 +264,25 @@ const ACTION: Array = [
 	 ".xTTyaatTyx.", "..xTyTtyyx..", "...xxTyxx...", "....xwmx....", "....xlmx....", "....xkkx...."],
 	[".xx......xx.", "xtyx....xTtx", "xTtyx..xTtyx", ".xTyyxxTyyx.", "..xTtyTtyx..", "...xTfEyx...",
 	 "...xTEeyx...", "..xTtyTtyx..", ".xTyyxxTyyx.", "xTtyx..xTtyx", ".xxx....xxx.", "............"],
+	["xlxm........", "xlwmxfx..xfx", "xl.mxfxxxxfx", "xlwmxfEEEEex", "xl.mxEEeEEex", "xlwmxeeeeeex",
+	 "xl.mxfEEeEex", "xlwmxEEEEeex", "xl.mxEeEEeex", "xlwmxeeeeeex", "xl.mxEEEEeex", "xxxxxxxxxxxx"],
+	[".xx.........", "xTtx........", ".xlxxxxxx...", ".xlxaaiaax..", ".xlxaaaaaax.", ".xlxaaaaarx.",
+	 ".xlxarrrrx..", ".xlxxxxxx...", ".xlx........", ".xmx........", ".xmx........", ".xxx........"],
+	["............", "..xxxxxxxx..", "xxxiTTTtyxxx", "xTxTTTTtyxtx", "xTxTTTTtyxtx", ".xxTTTttyxx.",
+	 "...xTTtyx...", "....xTyx....", "....xtyx....", "...xxxxxx...", "..xTTTttyx..", "..xxxxxxxx.."],
+	["..xxxxx.....", ".xfLLSSx....", "xfLiLSSsx...", "xfLLSSSsx...", "xfSSSSssx...", "xESSSsssx...",
+	 ".xEssssxwx..", "..xxxxxlwx..", ".......xlwx.", "........xlwx", ".........xmx", "..........x."],
+	["....xxxx....", "...xfEEex...", "..xfx..xex..", "..xEx..xex..", "..xEx..xex..", ".xxxxxxxxxx.",
+	 ".xTiTTTttyx.", ".xTTTxxttyx.", ".xTTTxxttyx.", ".xTTttxtyyx.", ".xtttttyyyx.", ".xxxxxxxxxx."],
+	[".....xx.....", "....xaax....", "...xxRaxx...", "..xfiEEEex..", ".xfiEEEEeex.", ".xfEEEEEeex.",
+	 ".xEEEeEEeex.", ".xxxxEexxxx.", ".xEEx..xeex.", ".xEex..xeex.", "..xx....xx..", "............"],
 ]
 
 ## Ikony 12×12 Ustawień (#673), w stylu HUD_MENU (róg z obrysem SHADOW, żeby odcinał się od drewna), w kolejności SETTINGS_*: dźwięk wł. (róg z falami), dźwięk
 ## wył. (róg z czerwonym krzyżykiem), samouczek (zwój z „?”), powiadomienia (dzwon), konto Google (kształt „G”)
 ## i Discord (kształt pada), oba w INK bez kolorów marek (paleta), Zacznij od nowa (odwrócona klepsydra), zgłoś
-## błąd (zwój z czerwonym „!”), raporty błędów (zwój z wierszami) i Wiki (#803: otwarta księga w skórzanej
-## oprawie z czerwoną zakładką).
+## błąd (zwój z czerwonym „!”), raporty błędów (zwój z wierszami), Wiki (#803: otwarta księga w skórzanej
+## oprawie z czerwoną zakładką) i Podpowiedzi (#758: dymek z dwiema liniami tekstu i ogonkiem).
 const SETTINGS_SOUND_ON := 0
 const SETTINGS_SOUND_OFF := 1
 const SETTINGS_TUTORIAL := 2
@@ -272,6 +293,7 @@ const SETTINGS_RESET := 6
 const SETTINGS_BUG := 7
 const SETTINGS_REPORTS := 8
 const SETTINGS_WIKI := 9
+const SETTINGS_TOOLTIPS := 10
 const SETTINGS: Array = [
 	["............", "..........i.", "......xxx..i", "xx..xxTTix.i", "xTxxTTTiTxi.", ".xTTTTTTtx.i",
 	 "..xxTTtttx.i", "....xxtttx.i", "......xxx.i.", "..........i.", "............", "............"],
@@ -293,6 +315,8 @@ const SETTINGS: Array = [
 	 "..kTTTTTTTk.", "..kTkkkkTTk.", "..kTTTTTTTk.", ".kkkkkkkkkkk", "kTTTTTTTTTyk", ".kkkkkkkkkk."],
 	["............", ".kk..a..kk..", "kiikkakkiiik", "kiTiiaiiTiik", "kiiiiaiiiiik", "kiTTiaiTTiik",
 	 "kiiiiaiiiiik", "kiTTikiTTiik", "kiiiikiiiiik", "kmmmmkmmmmmk", ".kwwwkwwwwk.", "..kkkkkkkk.."],
+	["............", ".kkkkkkkkkk.", "kTTTTTTTTTyk", "kTkkkTkkTTyk", "kTTTTTTTTTyk", "kTkkTkkkkTyk",
+	 "kTTTTTTTTyyk", ".kkkkTTykkk.", "....kTyk....", "....kyk.....", "....kk......", "............"],
 ]
 
 ## Flagi języków 10×8 (#673) w kolejności SettingsPanel.LANGUAGES: Polska (biel i czerwień), angielski

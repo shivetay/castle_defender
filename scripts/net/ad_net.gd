@@ -20,7 +20,7 @@ const POLL_TIMEOUT_MS := 30000
 const TOTAL_LIMIT := 15
 ## Najwięcej ofert pieczęci z katalogu (zapas na wypadek błędu panelu admina, a nie reguła).
 const SEAL_MAX := 10
-## Ochrona magazynu za reklamę (#638, ADR 0142): przez GUARD_HOURS od nagrody magazyn chroni GUARD_PROTECTED_PERCENT
+## Ochrona magazynu za reklamę (#638, ADR 0144): przez GUARD_HOURS od nagrody magazyn chroni GUARD_PROTECTED_PERCENT
 ## zapasów zamiast BattleResult.PROTECTED_PERCENT. Łup liczy serwer (`end_attack`, `attack_loot`, znaczniki
 ## w `*_ad_scout_and_guard.sql`); gra pokazuje tylko czas ochrony.
 const GUARD_PROTECTED_PERCENT := 60
@@ -71,7 +71,7 @@ class Catalog:
 	var total_limit := TOTAL_LIMIT
 	## Koniec doby Europe/Warsaw na zegarze telefonu (ms); 0: nieznany.
 	var day_ends_ms := 0
-	## Nagrody PvP (ADR 0142), też poza Targiem i poza łącznym limitem: talon na zwiad i ochrona magazynu (pierwsza
+	## Nagrody PvP (ADR 0144), też poza Targiem i poza łącznym limitem: talon na zwiad i ochrona magazynu (pierwsza
 	## oferta każdego rodzaju); null: brak.
 	var scout_offer: ShopNet.Offer
 	var guard_offer: ShopNet.Offer
@@ -156,7 +156,7 @@ static func start_request(offer_id: int, resource: int) -> Dictionary:
 
 ## Katalog z odpowiedzi `ad_catalog` w kolejności serwera. Oferta bez limitu doby albo zła jest pomijana, grupy
 ## i liczby ofert w grupie jak w ShopNet. Oferty z `seal = true` idą do `seal_offers` (do SEAL_MAX), a talon i ochrona
-## (ADR 0142) do `scout_offer` i `guard_offer`, nie do grup Targu. `now_ms` to bieżący czas telefonu.
+## (ADR 0144) do `scout_offer` i `guard_offer`, nie do grup Targu. `now_ms` to bieżący czas telefonu.
 static func parse_catalog(rows: Variant, now_ms: int) -> Catalog:
 	var out := Catalog.new()
 	if not rows is Array:

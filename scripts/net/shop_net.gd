@@ -67,7 +67,7 @@ const ERROR_TEXT := {
 
 ## Typ oferty jak `shop_offers.kind` w bazie. BUILD_PERCENT i BOOST są tylko za reklamę (#33), GENERAL to generał
 ## ze sklepu za złoto (#599). SCOUT_VOUCHER (talon na zwiad) i WAREHOUSE_GUARD (ochrona magazynu) to nagrody za reklamę
-## w PvP (#636, #638, ADR 0142) bez pól nagrody: nie idą do Targu, tylko do Wyprawy i karty Magazynu (AdNet.Catalog).
+## w PvP (#636, #638, ADR 0144) bez pól nagrody: nie idą do Targu, tylko do Wyprawy i karty Magazynu (AdNet.Catalog).
 enum Kind { RESOURCE, BUNDLE, BUILD, BUILD_PERCENT, BOOST, GENERAL, SCOUT_VOUCHER, WAREHOUSE_GUARD }
 
 

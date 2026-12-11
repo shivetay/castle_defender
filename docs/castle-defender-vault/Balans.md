@@ -318,7 +318,7 @@ Złoto jako waluta premium (29.11.2026): [[Ekonomia i złoto]].
 | --- | --- | --- |
 | Przyspieszenie budowy / badania | −25% pozostałego czasu (min. −15 min), max 6/dzień | **nie** — bez ads czeka się dłużej na L4–L6 |
 | ×2 produkcji surowca 1 h | max 3/dzień; przyśpiesza zapełnienie Magazynu pod L8+ | **nie** — produkcja bazowa wystarcza na L6 |
-| Talon na zwiad (pewny zwiad bez kosztu, 3/dzień) i ochrona magazynu (60% zamiast 50% na 8 h, 1/dzień), ADR 0142 | wygoda PvP, nie siła stała | **nie** — zwiad i atak działają bez ads |
+| Talon na zwiad (pewny zwiad bez kosztu, 3/dzień) i ochrona magazynu (60% zamiast 50% na 8 h, 1/dzień), ADR 0144 | wygoda PvP, nie siła stała | **nie** — zwiad i atak działają bez ads |
 | (później) skrócenie do ataku / sabotaż | wygoda PvP, nie siła stała | **nie** — atak działa bez ads |
 
 | Sklep (#174) | Propozycja pod C | Soft-lock? |

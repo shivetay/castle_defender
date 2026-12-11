@@ -627,9 +627,9 @@ func test_privacy_options() -> bool:
 	return true
 
 
-# --- Nagrody PvP: talon na zwiad i ochrona magazynu (#636, #638, ADR 0142) ------------------------------
+# --- Nagrody PvP: talon na zwiad i ochrona magazynu (#636, #638, ADR 0144) ------------------------------
 
-const PVP_MIGRATION := "res://supabase/migrations/20270119100000_ad_scout_and_guard.sql"
+const PVP_MIGRATION := "res://supabase/migrations/20270121100000_ad_scout_and_guard.sql"
 const SCOUT_EDGE := "res://supabase/functions/scout/index.ts"
 
 

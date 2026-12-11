@@ -1,4 +1,4 @@
-# ADR 0142: Nagrody PvP za reklamę: talon na zwiad i ochrona magazynu
+# ADR 0144: Nagrody PvP za reklamę: talon na zwiad i ochrona magazynu
 
 - **Status:** przyjęty
 - **Data:** 2026-12-11
@@ -37,7 +37,7 @@ Nagrody działają w PvP, więc klient nie może ich ustawić: liczy je serwer, 
 
 ## Wdrożenie
 
-Migracja `20270119100000_ad_scout_and_guard.sql` wymaga zgody właścicielki na wgranie. Edge Functions `ad_reward`
+Migracja `20270121100000_ad_scout_and_guard.sql` wymaga zgody właścicielki na wgranie. Edge Functions `ad_reward`
 (nowe kody odmów) i `scout` (pole `voucher`) trzeba wdrożyć razem z migracją. Starsza gra nie zna rodzajów 6 i 7
 (`ShopNet._reward_into` je odrzuca), więc ich nie pokaże. Panel admina (`castle_defender_admin`) potrzebuje obsługi
 rodzajów 6 i 7 (nazwa, limit doby, aktywność, bez pól nagrody); kontrakt opisuje nagłówek migracji.

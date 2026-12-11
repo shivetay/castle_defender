@@ -57,7 +57,7 @@ func test_manor_card_has_narrow_stats_button() -> bool:
 		"karta bez akcji ma pierwszeństwo")
 	var b := Hud.content_bounds(VIEW, Rect2(Vector2.ZERO, VIEW))
 	var rects := Hud.card_rects(VIEW, false, false, false, true)
-	assert_eq(rects[3].size, Hud.STATS_BUTTON_SIZE, "węższy przycisk z ikoną")
+	assert_eq(rects[3].size, Hud.CARD_BUTTON_SIZE, "węższy przycisk z ikoną")
 	assert_true(rects[3].size.x >= 12 and rects[3].size.y >= 12, "cel co najmniej 12×12")
 	assert_true(rects[0].position.x >= b.x and rects[-1].end.x <= b.y, "przyciski w granicach treści")
 	for i in range(1, rects.size()):

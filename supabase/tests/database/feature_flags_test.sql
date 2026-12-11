@@ -8,8 +8,8 @@ set search_path = public, extensions;
 
 select plan(24);
 
--- flaga `ads` z migracji `*_ad_rewards.sql` (#33) zmieniałaby liczniki tego testu
-delete from public.feature_flags where key = 'ads';
+-- flaga `ads` z migracji `*_ad_rewards.sql` (#33) i motyw zimy z `*_theme_flags.sql` (#729) zmieniałyby liczniki
+delete from public.feature_flags where key in ('ads', 'event.theme.winter');
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000280f1'),  -- admin

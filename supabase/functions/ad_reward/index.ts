@@ -32,7 +32,7 @@ const ERRORS: Record<string, number> = {
   storage_full: 409,
   no_castle: 409,
   bad_resource: 400,
-  // talon na zwiad czeka albo ochrona magazynu trwa (#636, #638, ADR 0142)
+  // talon na zwiad czeka albo ochrona magazynu trwa (#636, #638, ADR 0144)
   voucher_waiting: 409,
   protection_active: 409,
   too_many_pending: 429,

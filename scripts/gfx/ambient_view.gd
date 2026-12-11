@@ -48,6 +48,10 @@ var herald := false
 var wagon := false
 ## Pochodnie nocą (#850): main gasi je na mapie celu ataku (plan, powtórka), bo tam nie ma pory dnia.
 var torches_shown := true
+## Motyw zimy (#729, ADR 0143): woda skuta lodem (bez błysków) i chłodniejsza pora dnia.
+var winter := false
+## Padający śnieg nad widokiem zamku (#729): warstwa ekranu pod HUD-em; ustawia main.gd z motywu.
+var snowfall := false
 
 ## Kratki wody w kubełkach po fazie błysku (hash2 % GLINT_CYCLE): w danym tyknięciu błyszczą tylko
 ## 3 kubełki, więc rysowanie nie przechodzi po całej rzece (review #191).
@@ -65,6 +69,11 @@ var _tint_wait := 0.0
 ## Pochodnie (#850) na osobnej warstwie nad CanvasModulate, żeby nocny tint ich nie przygasił.
 var _torch_layer: CanvasLayer
 var _torches: TorchLights
+var _snow_layer: CanvasLayer
+## Lampki świąteczne (#729) na warstwie w pikselach mapy nad nocnym tintem, jak pochodnie.
+var _lights_layer: CanvasLayer
+var _lights: FairyLights
+var _snow: SnowfallView
 ## Minuta doby wymuszona w wersji debug: `godot --path . -- --hour=22` (test nocy bez czekania).
 var _forced_minute := -1
 
@@ -98,6 +107,17 @@ func _ready() -> void:
 	add_child(_torch_layer)
 	_torches = TorchLights.new()
 	_torch_layer.add_child(_torches)
+	_lights_layer = CanvasLayer.new()
+	_lights_layer.follow_viewport_enabled = true
+	add_child(_lights_layer)
+	_lights = FairyLights.new()
+	_lights_layer.add_child(_lights)
+	# śnieg na warstwie 1 jak HUD: Godot rysuje równe warstwy w kolejności drzewa, a main.gd dodaje AmbientView
+	# przed warstwą HUD-u, więc HUD (i wyższe: ładowanie, ekran startowy, aktualizacja) przykrywa płatki
+	_snow_layer = CanvasLayer.new()
+	add_child(_snow_layer)
+	_snow = SnowfallView.new()
+	_snow_layer.add_child(_snow)
 	_update_tint()
 
 
@@ -107,6 +127,11 @@ func _process(delta: float) -> void:
 	if _tint_wait <= 0.0:
 		_update_tint()
 	_torch_layer.visible = torches_shown and visible and _torches.strength > 0.0
+	_snow_layer.visible = snowfall and visible
+	# lampki własnego zamku (jak pochodnie): plan ataku i powtórka rysują swoje w AttackPlanner; w bitwie (life
+	# wyłączone) chowają się, bo warstwa leży nad jednostkami, a świeci także w dzień
+	_lights_layer.visible = torches_shown and life and visible and not _lights.spots.is_empty()
+	_lights.glow = _torches.strength
 	var t := int(_time * TICK_HZ)
 	if t != _tick:
 		_tick = t
@@ -120,7 +145,8 @@ func _draw() -> void:
 	if grid == null:
 		return
 	_refresh_layout()
-	_draw_glints()
+	if not winter:
+		_draw_glints()
 	if life:
 		if villagers_out(_minute()):
 			_draw_villagers()
@@ -196,20 +222,23 @@ func _minute() -> int:
 func _update_tint() -> void:
 	_tint_wait = TINT_EVERY_S
 	if _tint != null:
-		_tint.color = tint_at(_minute())
+		_tint.color = tint_at(_minute(), winter)
+		_snow.modulate = _tint.color
 		_torches.strength = TorchLights.strength_at(_minute())
 
 
-## Tint świata o danej minucie doby: płynne przejście między klatkami DAY_KEYS.
-static func tint_at(minute: int) -> Color:
+## Tint świata o danej minucie doby: płynne przejście między klatkami DAY_KEYS; zimą razy Palette.WINTER_TINT.
+static func tint_at(minute: int, cold: bool = false) -> Color:
 	var m := posmod(minute, 1440)
+	var c := Palette.NIGHT_TINT
 	for i in range(1, DAY_KEYS.size()):
 		var b := DAY_KEYS[i]
 		if m <= b.x:
 			var a := DAY_KEYS[i - 1]
 			var t := float(m - a.x) / float(b.x - a.x)
-			return Palette.DAYLIGHT[a.y].lerp(Palette.DAYLIGHT[b.y], t)
-	return Palette.NIGHT_TINT
+			c = Palette.DAYLIGHT[a.y].lerp(Palette.DAYLIGHT[b.y], t)
+			break
+	return c * Palette.WINTER_TINT if cold else c
 
 
 ## Czy mieszkańcy są na dworze (nocą siedzą w domach, straż chodzi dalej).
@@ -240,6 +269,8 @@ func _refresh_layout() -> void:
 	_flags = _flag_spots()
 	if _torches != null:
 		_torches.spots = TorchLights.spots_of(grid, textures, states)
+		_lights.spots = FairyLights.spots_of(grid, textures, states)
+		_lights.queue_redraw()
 
 
 ## Trasy mieszkańców: Vector4i(pierwsza kratka x, ostatnia kratka x, wiersz y, hash). Dwa na trzy gotowe
