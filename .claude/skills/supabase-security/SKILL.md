@@ -42,12 +42,13 @@ i `supabase:supabase-postgres-best-practices`, jeśli są dostępne.
 8. **Widoki** tylko z `with (security_invoker = true)`; zwykły widok omija RLS.
 9. **RPC wołane przez klienta** (`public.*`) mają `security invoker`, walidują argumenty
    i mają `grant execute` tylko dla ról, które ich potrzebują.
-10. **Wgrywanie na projekt w chmurze wyłącznie za zgodą właścicielki**, za każdym razem, z nazwą
-    projektu. Po wgraniu: `get_advisors` (security i performance) i testy RLS na projekcie
-    w transakcji, która się cofa.
-11. **Wersja migracji na projekcie = numer z nazwy pliku w repo.** Workflow „Wdrożenie funkcji Edge”
-    porównuje numery i nie wdroży funkcji, gdy któregoś z repo brakuje na projekcie. `apply_migration`
-    z MCP zapisuje własny znacznik czasu, więc zaraz po nim, w tej samej sesji, ustaw wersję z pliku:
+10. **Migracje wgrywa CI** (workflow „Wdrożenie Supabase”, `deploy-supabase.yml`, zasady w `CLAUDE.md`,
+    sekcja „Bezpieczeństwo”): po merge'u na `main` sam na projekt testowy, na produkcję po zatwierdzeniu
+    właścicielki. Po wdrożeniu: `get_advisors` (security i performance).
+11. **Wersja migracji na projekcie = numer z nazwy pliku w repo.** CI (`supabase db push`) zapisuje ją sam.
+    Dotyczy wyjątku z ręcznym wgraniem: workflow porównuje numery i nie wdroży funkcji, gdy któregoś z repo
+    brakuje na projekcie, a `apply_migration` z MCP zapisuje własny znacznik czasu, więc zaraz po nim,
+    w tej samej sesji, ustaw wersję z pliku:
     `update supabase_migrations.schema_migrations set version = '<wersja z pliku>' where version = '<nadana>' and name = '<nazwa>';`
     i sprawdź `list_migrations`. Nie zmieniaj nazwy pliku na numer z projektu. Nie uruchamiaj
     `supabase db push`, gdy migracja jest już na projekcie pod innym numerem, bo wgrasz ją drugi raz;
@@ -65,7 +66,8 @@ i `supabase:supabase-postgres-best-practices`, jeśli są dostępne.
    - `anon` nie ma dostępu (chyba że tabela jest celowo publiczna, jak `bot_castles`).
 4. Uruchom testy: `supabase test db` albo lokalnie na Postgresie z zaślepką platformy (patrz opis
    PR #196). Bez zielonych testów RLS zmiana nie jest gotowa.
-5. Opisz w PR, co klient może, a czego nie, i jak to sprawdzono.
+5. Opisz w PR, co klient może, a czego nie, i jak to sprawdzono, oraz że migrację wgra CI po merge'u
+   (test sam, produkcja po zatwierdzeniu).
 
 ## Edge Functions (serwer)
 
