@@ -625,3 +625,149 @@ func test_privacy_options() -> bool:
 	ads.free()
 	fake.free()
 	return true
+
+
+# --- Nagrody PvP: talon na zwiad i ochrona magazynu (#636, #638, ADR 0142) ------------------------------
+
+const PVP_MIGRATION := "res://supabase/migrations/20270119100000_ad_scout_and_guard.sql"
+const SCOUT_EDGE := "res://supabase/functions/scout/index.ts"
+
+
+func test_pvp_kinds_only_for_ads() -> bool:
+	var voucher := _row(6, ShopNet.Kind.SCOUT_VOUCHER, {"daily_limit": 3})
+	var guard := _row(7, ShopNet.Kind.WAREHOUSE_GUARD, {"daily_limit": 1})
+	assert_true(ShopNet.offer_from(voucher, 0) == null, "talon nie przechodzi w zwykłym sklepie")
+	assert_true(ShopNet.offer_from(guard, 0) == null, "ochrona nie przechodzi w zwykłym sklepie")
+	assert_eq(AdNet.offer_from(voucher).name, ShopNet.SCOUT_VOUCHER_NAME, "domyślna nazwa talonu")
+	assert_eq(AdNet.offer_from(guard).name, ShopNet.WAREHOUSE_GUARD_NAME, "domyślna nazwa ochrony")
+	return true
+
+
+## Talon i ochrona nie trafiają do Targu, a stan nagród (talon czeka, koniec ochrony) idzie z katalogu.
+func test_pvp_offers_outside_market() -> bool:
+	var now := 1000
+	var cat := AdNet.parse_catalog([
+		_row(1, ShopNet.Kind.RESOURCE, {"resource": 3, "amount": 50, "voucher_ready": true,
+				"guard_ends_at": "2026-12-04T22:00:00+00:00"}),
+		_row(6, ShopNet.Kind.SCOUT_VOUCHER, {"slot": 2, "daily_limit": 3, "used_today": 1}),
+		_row(7, ShopNet.Kind.WAREHOUSE_GUARD, {"slot": 3, "daily_limit": 1}),
+	], now)
+	assert_eq(cat.groups[0].offers.size(), 1, "Targ bez talonu i ochrony")
+	assert_eq([cat.scout_offer.id, cat.guard_offer.id], [6, 7], "oferty nagród PvP osobno")
+	assert_true(cat.voucher_ready, "talon czeka")
+	assert_eq(cat.guard_left_ms(now), 2 * HOUR, "ochrona do końca z czasów serwera")
+	assert_eq(cat.scout_ad(), AdNet.PvpAd.ACTIVE, "talon czeka: bez reklamy")
+	assert_eq(cat.guard_ad(now), AdNet.PvpAd.ACTIVE, "ochrona trwa")
+	assert_eq(cat.guard_ad(now + 2 * HOUR), AdNet.PvpAd.READY, "po ochronie reklama")
+	assert_eq([cat.kind_of(6), cat.kind_of(7), cat.kind_of(1)],
+			[ShopNet.Kind.SCOUT_VOUCHER, ShopNet.Kind.WAREHOUSE_GUARD, -1], "rodzaj nagrody PvP po id oferty")
+	var far := AdNet.parse_catalog([_row(7, ShopNet.Kind.WAREHOUSE_GUARD,
+			{"daily_limit": 1, "guard_ends_at": "2026-12-09T20:00:00+00:00"})], now)
+	assert_eq(far.guard_left_ms(now), AdNet.GUARD_HOURS * HOUR, "ochrona najwyżej GUARD_HOURS")
+	var market := AdNet.parse_catalog([_row(1, ShopNet.Kind.RESOURCE, {"resource": 3, "amount": 50})], now)
+	assert_eq([market.scout_ad(), market.guard_ad(now)], [AdNet.PvpAd.HIDDEN, AdNet.PvpAd.HIDDEN], "bez ofert ukryte")
+	return true
+
+
+## Nagroda PvP po SSV: licznik oferty rośnie, łączny limit stoi (poza 15), talon czeka, ochrona trwa GUARD_HOURS.
+func test_pvp_grant_state() -> bool:
+	var now := 5000
+	var cat := AdNet.parse_catalog([_row(6, ShopNet.Kind.SCOUT_VOUCHER, {"daily_limit": 3}),
+			_row(7, ShopNet.Kind.WAREHOUSE_GUARD, {"slot": 2, "daily_limit": 1})], 0)
+	assert_eq([cat.scout_ad(), cat.guard_ad(now)], [AdNet.PvpAd.READY, AdNet.PvpAd.READY], "do obejrzenia")
+	cat.note_granted(6, now)
+	assert_eq([cat.scout_offer.used_today, cat.total_today, cat.voucher_ready], [1, 2, true], "talon poza łącznym limitem")
+	assert_eq(cat.scout_ad(), AdNet.PvpAd.ACTIVE, "talon czeka na zwiad")
+	cat.use_voucher()
+	assert_eq(cat.scout_ad(), AdNet.PvpAd.READY, "zwiad zużył talon")
+	cat.scout_offer.used_today = 3
+	assert_eq(cat.scout_ad(), AdNet.PvpAd.SPENT, "limit doby talonu")
+	cat.note_granted(7, now)
+	assert_eq([cat.guard_offer.used_today, cat.total_today], [1, 2], "ochrona poza łącznym limitem")
+	assert_eq(cat.guard_left_ms(now), AdNet.GUARD_HOURS * HOUR, "ochrona od nagrody")
+	assert_eq(cat.guard_ad(now + AdNet.GUARD_HOURS * HOUR), AdNet.PvpAd.SPENT, "po ochronie limit doby")
+	return true
+
+
+## Liczby nagród PvP te same w grze i na serwerze (znaczniki w migracji), kody odmów z tekstem.
+func test_pvp_constants_match_server() -> bool:
+	var sql := FileAccess.get_file_as_string(PVP_MIGRATION)
+	assert_true(not sql.is_empty(), "migracja jest")
+	assert_true(sql.contains("GUARD_PROTECTED_PERCENT = %d" % AdNet.GUARD_PROTECTED_PERCENT), "ochrona w komentarzu")
+	assert_true(sql.contains("then array[%d, %d]" % [BattleResult.PROTECTED_PERCENT, AdNet.GUARD_PROTECTED_PERCENT]),
+			"ochrona w end_attack")
+	assert_true(sql.contains("then %d else %d end" % [AdNet.GUARD_PROTECTED_PERCENT, BattleResult.PROTECTED_PERCENT]),
+			"ochrona w attack_loot")
+	assert_true(sql.contains("GUARD_HOURS = %d" % AdNet.GUARD_HOURS), "czas ochrony w komentarzu")
+	assert_true(sql.contains("interval '%d hours'" % AdNet.GUARD_HOURS), "czas ochrony w kodzie SQL")
+	var cost := ScoutConfig.COST_PER_SCOUT
+	assert_true(sql.contains("SCOUT_COST = %s" % str(cost)), "koszt zwiadu w komentarzu")
+	assert_true(sql.contains("array[%d, %d, %d * v_sent, %d * v_sent]" % [cost[0], cost[1], cost[2], cost[3]]),
+			"zwrot kosztu zwiadu z talonem")
+	assert_true(sql.contains("kind = %d" % ShopNet.Kind.SCOUT_VOUCHER) and sql.contains("kind = %d" % ShopNet.Kind.WAREHOUSE_GUARD),
+			"rodzaje ofert jak ShopNet.Kind")
+	var edge := FileAccess.get_file_as_string(EDGE)
+	for code: String in ["voucher_waiting", "protection_active"]:
+		assert_true(edge.contains(code + ": 409"), "kod %s w ad_reward" % code)
+		assert_true(AdNet.ERROR_TEXT.has(code), "tekst dla kodu %s" % code)
+	assert_true(FileAccess.get_file_as_string(SCOUT_EDGE).contains("voucher: row.voucher === true"), "scout oddaje talon")
+	return true
+
+
+## Reklama talonu w Wyprawie stoi nad przyciskiem czasu zwiadu (#636): całe piksele, cel 12×12, bez kolizji.
+func test_target_picker_scout_ad() -> bool:
+	var view := Vector2(320, 180)
+	var left := float(Hud.CORNER_INSET)
+	var right := 320.0 - Hud.CORNER_INSET
+	var r := TargetPicker.scout_ad_rect(view, left)
+	assert_eq(r.position, r.position.floor(), "całe piksele")
+	assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku")
+	var time := TargetPicker.scout_time_rect(view, left)
+	assert_true(r.end.y <= time.position.y and r.position.x >= time.position.x and r.end.x <= time.end.x,
+			"nad przyciskiem czasu")
+	for other: Rect2 in [TargetPicker.refresh_rect(view, left), TargetPicker.scout_rect(view, left, true),
+			TargetPicker.bots_rect(view, left), TargetPicker.plan_rect(view, right)]:
+		assert_true(not r.intersects(other), "bez kolizji z %s" % other)
+	for card: Rect2 in TargetPicker.card_rects(left, right):
+		assert_true(not r.intersects(card), "pod kartami")
+	assert_true(r.position.y >= TargetPicker.SCOUT_Y + 2 * (PixelFont.LINE + 1), "pod liniami zwiadu")
+	var p := r.get_center()
+	assert_eq(TargetPicker.target_at(p, view, left, right, true, true), TargetPicker.Target.SCOUT_AD, "dotknięcie reklamy")
+	assert_eq(TargetPicker.target_at(p, view, left, right, true, false), TargetPicker.Target.NONE, "bez reklamy nic")
+	assert_eq(TargetPicker.target_at(p, view, left, right, false, true), TargetPicker.Target.NONE, "przed Zwiadem nic")
+	var picker := TargetPicker.new()
+	var asked: Array[int] = []
+	picker.scout_ad_requested.connect(func() -> void: asked.append(1))
+	picker.scout_ad = AdNet.PvpAd.READY
+	picker._activate(TargetPicker.Target.SCOUT_AD)
+	assert_eq(asked.size(), 1, "reklama talonu")
+	assert_true(picker.shows_scout_ad() == false, "przed Zwiadem ukryta")
+	picker.scout_time_open = true
+	assert_true(picker.shows_scout_ad(), "po Zwiadzie widoczna")
+	picker.scout_ad = AdNet.PvpAd.ACTIVE
+	assert_true(not picker.shows_scout_ad(), "talon czeka: bez reklamy")
+	picker.free()
+	return true
+
+
+## Ikona reklamy ochrony nad prawym górnym rogiem karty Magazynu (#638): całe piksele, cel 12×12, poza kartą.
+func test_hud_card_guard() -> bool:
+	var view := Vector2(320, 180)
+	var hud := Hud.new()
+	hud.card_title = "Magazyn"
+	var panel := hud.card_panel_now(view)
+	var r := Hud.card_guard_rect(panel)
+	assert_eq(r.position, r.position.floor(), "całe piksele")
+	assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku")
+	assert_true(r.end.y <= panel.position.y and r.end.x <= panel.end.x, "nad kartą, przy prawym rogu")
+	assert_true(r.position.y >= Hud.BAR_H, "pod górnym paskiem")
+	assert_true(not hud.shows_card_guard(), "domyślnie ukryta")
+	hud.card_guard = AdNet.PvpAd.READY
+	assert_true(hud.shows_card_guard(), "z ofertą widoczna")
+	hud.card_guard = AdNet.PvpAd.ACTIVE
+	assert_true(not hud.shows_card_guard(), "w trakcie ochrony czas zamiast ikony")
+	hud.card_guard = AdNet.PvpAd.SPENT
+	hud.battle = true
+	assert_true(not hud.shows_card_guard(), "w bitwie ukryta")
+	hud.free()
+	return true

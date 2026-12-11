@@ -15,7 +15,7 @@ static func request(defender_id: String, duration: int) -> Dictionary:
 	return {"defender_id": defender_id, "duration": clampi(duration, 0, ScoutConfig.duration_count() - 1)}
 
 
-## Odpowiedź `scout`: {id, remaining_s, units {rodzaj: liczba}} albo pusty słownik.
+## Odpowiedź `scout`: {id, remaining_s, units {rodzaj: liczba}, voucher} albo pusty słownik.
 static func parse_send(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
@@ -32,7 +32,9 @@ static func parse_send(data: Variant) -> Dictionary:
 		units[UnitTypes.Unit.TRACKER] = trackers
 	if scouts > 0:
 		units[UnitTypes.Unit.SCOUT] = scouts
-	return {"id": id, "remaining_s": remaining, "units": units}
+	# talon z reklamy (#636, ADR 0142): zwiad bez kosztu i z pewnym sukcesem; tylko jawne true
+	var voucher := d.get("voucher") is bool and d.get("voucher") as bool
+	return {"id": id, "remaining_s": remaining, "units": units, "voucher": voucher}
 
 
 ## Odpowiedź `scout_reports`: lista {id, defender_id, castle_name, finished, remaining_s, outcome,

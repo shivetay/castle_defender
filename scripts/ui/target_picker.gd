@@ -24,8 +24,10 @@ signal scout_requested(target: TargetSearch.Target, duration: int)
 signal scout_changed
 ## Losuj (#313): gracz chce innych celów za złoto; main sprawdza złoto i woła begin_refresh.
 signal refresh_requested
+## Reklama talonu na zwiad (#636, ADR 0142): main puszcza reklamę za ofertę talonu.
+signal scout_ad_requested
 
-enum Target { NONE = -1, PLAN = 1, CLOSE = 2, BOTS = 3, SCOUT = 4, SCOUT_TIME = 5, REFRESH = 6, CARD = 100 }
+enum Target { NONE = -1, PLAN = 1, CLOSE = 2, BOTS = 3, SCOUT = 4, SCOUT_TIME = 5, REFRESH = 6, SCOUT_AD = 7, CARD = 100 }
 ## Stan szukania graczy (napis z prawej od tytułu).
 enum Search { OFFLINE, SEARCHING, DONE, FAILED, LIMITED }
 
@@ -84,6 +86,9 @@ var scout_duration := 1
 var scout_enabled := false
 var scout_time_open := false
 var scout_lines: Array[String] = []
+## Reklama talonu na zwiad (#636, AdNet.PvpAd): pieczęć nad czasem zwiadu po odsłonięciu Zwiadu, przy READY i SPENT;
+## main ukrywa ją (HIDDEN) przy zamku-bocie i bez reklam, a ACTIVE (talon czeka) zastępuje ją napisem w scout_lines.
+var scout_ad: int = AdNet.PvpAd.HIDDEN
 ## Stan zwiadu na kartach (#576, ustawia main): klucz celu → (Scouting.Mark, procent zamku).
 var scout_marks: Dictionary[String, Vector2i] = {}
 ## Losuj (#313): cena następnego odświeżenia, czy gracz jest w sieci i czy stać go na nie (ustawia main).
@@ -269,12 +274,20 @@ static func scout_rect(view: Vector2, left: float, time_open: bool = true) -> Re
 	return Rect2(Vector2(left + slot * (Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP), Hud.row_y(view)), Hud.BUTTON_SIZE)
 
 
+## Reklama talonu (#636): pieczęć 16×16 nad przyciskiem czasu zwiadu, w rzędzie Losuj.
+static func scout_ad_rect(view: Vector2, left: float) -> Rect2:
+	var time := scout_time_rect(view, left)
+	var size := float(PixelIcons.AD_SEAL_SIZE)
+	return Rect2(time.position.x + floorf((time.size.x - size) / 2), refresh_rect(view, left).position.y, size, size)
+
+
 ## Nowe (#313): nad Botami, po lewej, z dala od Planuj (dolny rząd bywa pełny przy czasie zwiadu).
 static func refresh_rect(view: Vector2, left: float) -> Rect2:
 	return Rect2(Vector2(left, Hud.row_y(view) - Hud.BUTTON_SIZE.y - Hud.BUTTON_GAP), Hud.BUTTON_SIZE)
 
 
-static func target_at(p: Vector2, view: Vector2, left: float, right: float, time_open: bool = true) -> int:
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, time_open: bool = true,
+		scout_ad_shown: bool = false) -> int:
 	if plan_rect(view, right).has_point(p):
 		return Target.PLAN
 	if close_rect(view, right).has_point(p):
@@ -287,6 +300,8 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, time
 		return Target.SCOUT
 	if refresh_rect(view, left).has_point(p):
 		return Target.REFRESH
+	if time_open and scout_ad_shown and scout_ad_rect(view, left).has_point(p):
+		return Target.SCOUT_AD
 	var cards := card_rects(left, right)
 	for i in cards.size():
 		if cards[i].has_point(p):
@@ -359,11 +374,18 @@ func _activate(t: int) -> void:
 	elif t == Target.REFRESH:
 		if refresh_enabled():
 			refresh_requested.emit()
+	elif t == Target.SCOUT_AD:
+		scout_ad_requested.emit()
 	elif t == Target.BOTS:
 		bots_pressed.emit()
 	elif t == Target.CLOSE:
 		close()
 	queue_redraw()
+
+
+## Pieczęć talonu widać po odsłonięciu Zwiadu, gdy reklamę da się obejrzeć albo limit doby minął.
+func shows_scout_ad() -> bool:
+	return scout_time_open and (scout_ad == AdNet.PvpAd.READY or scout_ad == AdNet.PvpAd.SPENT)
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -381,7 +403,7 @@ func _input(event: InputEvent) -> void:
 	if touch.position.y < Hud.BAR_H or touch.position.y >= view.y - Hud.BAR_H:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, view, content_left, content_right, scout_time_open)
+	var t := target_at(touch.position, view, content_left, content_right, scout_time_open, shows_scout_ad())
 	if touch.pressed:
 		_pressed = t
 		queue_redraw()
@@ -419,6 +441,9 @@ func _draw() -> void:
 			func(at: Vector2, col: Color) -> void: PixelIcons.draw_refresh(self, at, col),
 			refresh_cost, EconomyConfig.Res.GOLD, age, _pressed == Target.REFRESH, not refresh_enabled(),
 			refresh_online and not refresh_affordable)
+	if shows_scout_ad():
+		PixelIcons.draw_ad_seal(self, scout_ad_rect(view, content_left), true, _pressed == Target.SCOUT_AD,
+				scout_ad == AdNet.PvpAd.SPENT)
 	var status := status_text()
 	if not status.is_empty():
 		var at := status_pos(view, content_right)

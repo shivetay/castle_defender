@@ -2071,3 +2071,13 @@ Fort Pięciu Bastionów,Five Bastion Fort
 Cytadela Graniczna,Border Citadel
 Twierdza Marszałkowska,Marshal's Fortress
 Cytadela Koronna,Crown Citadel
+Talon na zwiad,Scout voucher
+Ochrona magazynu,Warehouse guard
+Talon już czeka na zwiad,A voucher is already waiting for a scout
+Ochrona magazynu już trwa,Warehouse guard is already on
+"%d zwiad., %d%% zamku, z talonem","%d scouts, %d%% of castle, with voucher"
+Zwiad z talonem wyruszył: %s,Scouts with voucher set out: %s
+Talon na zwiad: następny zwiad bez kosztu i pewny,Scout voucher: next scout is free and sure to succeed
+Ochrona magazynu: %d%% zapasów przez %d godz.,Warehouse guard: %d%% of stock for %d h
+Na dziś koniec tej nagrody za reklamę,No more of this ad reward today
+Ochrona %s,Guard %s

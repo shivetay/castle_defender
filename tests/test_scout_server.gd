@@ -41,6 +41,11 @@ func test_scout_responses_are_parsed_and_limited() -> bool:
 	var s := ScoutNet.parse_send({"id": "m1", "remaining_s": 600, "trackers": 3, "scouts": 2})
 	assert_eq(s["units"], {U.TRACKER: 3, U.SCOUT: 2} as Dictionary[int, int], "zwiadowcy z serwera")
 	assert_eq(s["remaining_s"], 600, "czas do końca")
+	assert_eq(s["voucher"], false, "bez talonu")
+	assert_eq(ScoutNet.parse_send({"id": "m1", "remaining_s": 600, "trackers": 1, "scouts": 0, "voucher": true})["voucher"],
+			true, "zwiad zużył talon z reklamy (#636)")
+	assert_eq(ScoutNet.parse_send({"id": "m1", "remaining_s": 600, "trackers": 1, "scouts": 0, "voucher": "tak"})["voucher"],
+			false, "talon tylko z wartości logicznej")
 	assert_true(ScoutNet.parse_send({"id": "m1", "remaining_s": 60, "trackers": 4, "scouts": 4}).is_empty(), "ponad 5")
 	assert_true(ScoutNet.parse_send({"id": "", "remaining_s": 60, "trackers": 1, "scouts": 0}).is_empty(), "bez id")
 	assert_true(ScoutNet.parse_send({"id": "m", "remaining_s": 60, "trackers": 0, "scouts": 0}).is_empty(), "nikt")

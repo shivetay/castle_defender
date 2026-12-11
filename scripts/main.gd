@@ -278,6 +278,12 @@ var _ad_reward_due := false
 const AD_REWARD_PREFIX := "Za reklamę: "
 ## Pieczęć reklamy pod portretem (#33) bez oferty do obejrzenia (magazyn pełny, brak budowy, limity ofert).
 const AD_SEAL_EMPTY := "Teraz nic do odebrania za reklamę"
+## Nagrody PvP za reklamę (#636, #638, ADR 0142): komunikaty po nagrodzie i przy wyczerpanym limicie doby.
+const AD_VOUCHER_GRANTED := "Talon na zwiad: następny zwiad bez kosztu i pewny"
+const AD_GUARD_GRANTED := "Ochrona magazynu: %d%% zapasów przez %d godz."
+const AD_PVP_SPENT := "Na dziś koniec tej nagrody za reklamę"
+## Czas ochrony magazynu nad kartą Magazynu, np. „Ochrona 7:59:59”.
+const AD_GUARD_LEFT := "Ochrona %s"
 ## Porzucony atak na gracza (#240): start na serwerze liczy się jak atak na ten zamek przez dobę.
 const ABANDONED_MESSAGE := "Atak porzucony: ten zamek znowu po dobie"
 ## Początek komunikatu o łupie z serwera i jego wersja dla nagrody za falę PvE (#288).
@@ -503,6 +509,7 @@ func _ready() -> void:
 	target_picker.scout_requested.connect(_on_scout_requested)
 	target_picker.scout_changed.connect(_refresh_scout_lines)
 	target_picker.refresh_requested.connect(_on_targets_refresh)
+	target_picker.scout_ad_requested.connect(_on_scout_ad_pressed)
 	army_picker = ArmyPicker.new()
 	army_picker.visible = false
 	layer.add_child(army_picker)
@@ -688,6 +695,7 @@ func _ready() -> void:
 	hud.tax_pressed.connect(_on_tax_pressed)
 	hud.gift_pressed.connect(_open_gift)
 	hud.ad_pressed.connect(_on_ad_seal_pressed)
+	hud.guard_pressed.connect(_on_guard_ad_pressed)
 	tutorial_state = PlayerProfile.read_tutorial(PlayerProfile.PATH)
 	if pve_cleared >= PveWaves.COUNT and tutorial_state != TutorialHints.State.DONE:
 		_set_tutorial(TutorialHints.State.DONE)  # 5 fal już obronionych: samouczek się więcej nie pokaże
@@ -1467,6 +1475,7 @@ func _tick() -> void:
 	hud.queue_text = ""
 	hud.queue_count = queue.orders.size() + recruitment.orders.size()
 	_refresh_ad_seal()
+	_refresh_card_guard()
 	_refresh_tutorial()
 	hud.research_text = "" if not research.is_busy() else Lang.t("Bad. %s") % Hud.format_time(research.remaining_ms(now))
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
@@ -2174,6 +2183,8 @@ func _open_expedition(revenge: TargetSearch.Target) -> void:
 	# bez tożsamości zamek nie jest na serwerze (#23), więc gracz i tak nie szuka przeciwników
 	var online := net != null and identity != null and net.is_online()
 	target_picker.open(bots_beaten, online, grid.age())
+	# talon na zwiad (#636) z katalogu reklam, świeży przy każdym wejściu do Wyprawy
+	_ads_catalog_due = _ads_visible()
 	_maybe_ask_push()
 	if revenge != null:
 		target_picker.set_players([revenge] as Array[TargetSearch.Target], true)
@@ -2279,13 +2290,17 @@ func _refresh_scout_lines() -> void:
 		target_picker.queue_redraw()
 		return
 	var check := scouting.check(grid, research, recruitment, economy)
-	var lines := scout_lines(t, scouting, check, Scouting.available(recruitment), target_picker.scout_duration,
-			research.is_done(Scouting.BETTER_TECH), _now_ms(), net != null and identity != null and net.is_online())
 	var online := net != null and identity != null and net.is_online()
+	# talon na zwiad (#636) działa tylko na gracza
+	var ad := _ad_catalog.scout_ad() if _ad_catalog != null and _ads_visible() and online and not t.is_bot \
+			else AdNet.PvpAd.HIDDEN
+	var lines := scout_lines(t, scouting, check, Scouting.available(recruitment), target_picker.scout_duration,
+			research.is_done(Scouting.BETTER_TECH), _now_ms(), online, ad == AdNet.PvpAd.ACTIVE)
 	var enabled := (t.is_bot or online) and check == Scouting.Result.OK
-	if lines != target_picker.scout_lines or enabled != target_picker.scout_enabled:
+	if lines != target_picker.scout_lines or enabled != target_picker.scout_enabled or ad != target_picker.scout_ad:
 		target_picker.scout_lines = lines
 		target_picker.scout_enabled = enabled
+		target_picker.scout_ad = ad
 		target_picker.queue_redraw()
 
 
@@ -2301,7 +2316,7 @@ static func scout_marks(targets: Array[TargetSearch.Target], s: Scouting) -> Dic
 ## Dwie linie stanu zwiadu (#28) dla celu `t`: co wiadomo (misja w drodze, raport albo nic) i co
 ## da zwiad teraz (zwiadowcy, procent zamku i koszt) albo czemu się nie da.
 static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Result, units: Dictionary[int, int],
-		duration: int, s3: bool, now_ms: int, online: bool = false) -> Array[String]:
+		duration: int, s3: bool, now_ms: int, online: bool = false, voucher: bool = false) -> Array[String]:
 	var out: Array[String] = []
 	var rep := s.report_for(t.key())
 	if s.is_busy() and s.mission.target_key == t.key():
@@ -2319,6 +2334,10 @@ static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Res
 			out.append(Lang.t("Zwiadowcy w drodze: %s") % s.mission.target_name)
 		else:
 			out.append(Lang.t(Scouting.MESSAGES[check]))
+	elif voucher and not t.is_bot:
+		# talon z reklamy (#636): serwer zwraca koszt i daje pewny sukces
+		var n := Scouting.count_of(units)
+		out.append(Lang.t("%d zwiad., %d%% zamku, z talonem") % [n, ScoutConfig.reveal_percent(duration, n, s3)])
 	else:
 		var n := Scouting.count_of(units)
 		out.append(Lang.t("%d zwiad., %d%% zamku, koszt %s") % [n, ScoutConfig.reveal_percent(duration, n, s3),
@@ -2373,6 +2392,12 @@ func _on_scout_sent(send: Dictionary, error: String) -> void:
 	scouting.start_remote(str(send["id"]), t.key(), t.castle_name, _scout_duration,
 			send["units"] as Dictionary[int, int], int(send["remaining_s"]) * 1000, _now_ms(), recruitment, economy)
 	hud.message = Lang.t("Zwiad wyruszył: %s, %s") % [t.castle_name, Hud.format_time(int(send["remaining_s"]) * 1000)]
+	if bool(send.get("voucher", false)):
+		# talon zużyty (#636): koszt wraca z najbliższym zapisem zamku (castle_loot_pending)
+		hud.message = Lang.t("Zwiad z talonem wyruszył: %s") % t.castle_name
+		_ad_reward_due = true
+		if _ad_catalog != null:
+			_ad_catalog.use_voucher()
 	_save()
 	_refresh_scout_lines()
 
@@ -4693,6 +4718,9 @@ func _on_ads_loaded(catalog: AdNet.Catalog, ok: bool) -> void:
 		shop_panel.set_ads(_ad_catalog, _ad_catalog != null)
 	_refresh_queue_ad()
 	_refresh_ad_seal()
+	_refresh_card_guard()
+	if target_picker.visible:
+		_refresh_scout_lines()
 
 
 ## Flagi z serwera po wejściu online (#33): włączona flaga `ads` bez katalogu ofert pobiera go dla pieczęci.
@@ -4723,6 +4751,44 @@ func _on_ad_seal_pressed() -> void:
 		hud.message = Lang.t(AD_SEAL_EMPTY)
 		return
 	_on_ad_requested(o.id, -1)
+
+
+## Pieczęć talonu w Wyprawie (#636): reklama za ofertę talonu; wynik w _on_ad_finished.
+func _on_scout_ad_pressed() -> void:
+	_watch_pvp_ad(_ad_catalog.scout_ad() if _ad_catalog != null else AdNet.PvpAd.HIDDEN,
+			_ad_catalog.scout_offer if _ad_catalog != null else null)
+
+
+## Pieczęć ochrony nad kartą Magazynu (#638): reklama za ofertę ochrony; wynik w _on_ad_finished.
+func _on_guard_ad_pressed() -> void:
+	_watch_pvp_ad(_ad_catalog.guard_ad(_now_ms()) if _ad_catalog != null else AdNet.PvpAd.HIDDEN,
+			_ad_catalog.guard_offer if _ad_catalog != null else null)
+
+
+## Reklama za nagrodę PvP `offer` w stanie `state` (AdNet.PvpAd); limit i warunki rozstrzyga serwer.
+func _watch_pvp_ad(state: int, offer: ShopNet.Offer) -> void:
+	if rewarded != null and rewarded.busy():
+		hud.message = Lang.t("Poczekaj na koniec reklamy")
+		return
+	if offer == null or state != AdNet.PvpAd.READY:
+		hud.message = Lang.t(AD_PVP_SPENT)
+		return
+	_on_ad_requested(offer.id, -1)
+
+
+## Pieczęć ochrony nad kartą Magazynu (#638, ADR 0142): od poziomu 1, z reklamami; w trakcie ochrony jej czas.
+func _refresh_card_guard() -> void:
+	var guard: int = AdNet.PvpAd.HIDDEN
+	if _selected_id != 0 and _ad_catalog != null and _ads_visible() \
+			and int(grid.kinds.get(_selected_id, -1)) == BuildingTypes.Kind.WAREHOUSE \
+			and int(grid.levels.get(_selected_id, 0)) >= 1:
+		guard = _ad_catalog.guard_ad(_now_ms())
+	var text := Lang.t(AD_GUARD_LEFT) % Hud.format_time(_ad_catalog.guard_left_ms(_now_ms())) \
+			if guard == AdNet.PvpAd.ACTIVE else ""
+	if guard != hud.card_guard or text != hud.card_guard_text:
+		hud.card_guard = guard
+		hud.card_guard_text = text
+		hud.queue_redraw()
 
 
 ## Okna ×2 z serwera: produkcja do teraz po starych oknach, dalej po nowych.
@@ -4761,8 +4827,17 @@ func _on_ad_finished(offer_id: int, claim: Dictionary, error: String) -> void:
 		_ads_catalog_due = _ads_visible()
 		return
 	_tick()
+	var pvp := _ad_catalog.kind_of(offer_id) if _ad_catalog != null else -1
 	if _ad_catalog != null:
-		_ad_catalog.note_granted(offer_id)
+		_ad_catalog.note_granted(offer_id, _now_ms())
+	if pvp == ShopNet.Kind.SCOUT_VOUCHER or pvp == ShopNet.Kind.WAREHOUSE_GUARD:
+		# nagrody PvP (ADR 0142) żyją na serwerze: talon zużywa zwiad, ochronę liczy łup z ataku
+		hud.message = Lang.t(AD_VOUCHER_GRANTED) if pvp == ShopNet.Kind.SCOUT_VOUCHER \
+				else Lang.t(AD_GUARD_GRANTED) % [AdNet.GUARD_PROTECTED_PERCENT, AdNet.GUARD_HOURS]
+		_refresh_card_guard()
+		if target_picker.visible:
+			_refresh_scout_lines()
+		return
 	if shop_panel.visible:
 		shop_panel.ad_done(claim)
 	_refresh_queue_ad()

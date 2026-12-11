@@ -332,6 +332,10 @@ func test_picker_lines_and_buttons() -> bool:
 			"gracz bez sieci")
 	assert_eq(MAIN.scout_lines(player, s, RES.OK, units, 1, false, T0, true)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
 			"gracz online: zwiad przez serwer")
+	assert_eq(MAIN.scout_lines(player, s, RES.OK, units, 1, false, T0, true, true)[1], "2 zwiad., 40% zamku, z talonem",
+			"talon z reklamy (#636): bez kosztu")
+	assert_eq(MAIN.scout_lines(bot, s, RES.OK, units, 1, false, T0, true, true)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
+			"talon nie działa na zamek-bota")
 	var c := _castle()
 	_send(s, c, bot.key(), 0)
 	assert_true((MAIN.scout_lines(bot, s, RES.BUSY, units, 0, false, T0 + 1000)[0] as String).begins_with("Zwiad w drodze"),

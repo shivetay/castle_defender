@@ -77,8 +77,11 @@ signal help_pressed
 signal stats_pressed
 ## Kwatera weteranów z karty Donżonu (#817, ADR 0113): ekran Wojsko na jednostce dziedzictwa.
 signal veterans_pressed
+## Reklama ochrony nad kartą Magazynu (#638, ADR 0142).
+signal guard_pressed
 
-enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS }
+enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS,
+		GUARD }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
 enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, GIFT = 25, AD = 26, RESOURCE = 50, CARD = 100 }
 
@@ -257,6 +260,10 @@ var gift := 0
 ## SPENT przygaszona, gdy na dziś nie ma oferty do obejrzenia.
 enum AdSeal { HIDDEN, READY, SPENT }
 var ad_seal: int = AdSeal.HIDDEN
+## Reklama ochrony magazynu nad kartą Magazynu (#638, AdNet.PvpAd): pieczęć przy READY i SPENT, a w trakcie ochrony
+## (ACTIVE) czas do jej końca (`card_guard_text`).
+var card_guard: int = AdNet.PvpAd.HIDDEN
+var card_guard_text := ""
 ## Napis przycisku tempa, np. „Tempo ×2”.
 var speed_label := Lang.t("Tempo ×1")
 ## Generał strony gracza w bitwie (#597, Generals.Kind; -1: bez generała): portret pod Tempem, a Pomiń pod portretem.
@@ -969,6 +976,8 @@ func _target_at(p: Vector2) -> int:
 			return column
 		return preview_target_at(p, get_viewport_rect().size, content_left, content_right, preview_frame)
 	var view := get_viewport_rect().size
+	if shows_card_guard() and card_guard_rect(card_panel_now(view)).has_point(p):
+		return Target.CARD + CardButton.GUARD
 	if card_help and is_card_open() and not battle and card_help_rect(card_panel_now(view)).has_point(p):
 		return Target.CARD + CardButton.HELP
 	return target_at(p, view, content_left, content_right, building, is_card_open(), battle, card_pve,
@@ -1053,6 +1062,17 @@ static func ad_rect(portrait: Rect2) -> Rect2:
 	return Rect2(portrait.position.x + floorf((portrait.size.x - size) / 2), portrait.end.y + AD_GAP, size, size)
 
 
+## Reklama ochrony magazynu (#638): pieczęć nad prawym górnym rogiem karty `panel`, poza nią (cel 16×16).
+static func card_guard_rect(panel: Rect2) -> Rect2:
+	var size := float(PixelIcons.AD_SEAL_SIZE)
+	return Rect2(panel.end.x - PixelUi.PANEL_BORDER - size, panel.position.y - size - AD_GAP, size, size)
+
+
+## Pieczęć ochrony widać na otwartej karcie poza bitwą, gdy reklamę da się obejrzeć albo limit doby minął.
+func shows_card_guard() -> bool:
+	return is_card_open() and not battle and (card_guard == AdNet.PvpAd.READY or card_guard == AdNet.PvpAd.SPENT)
+
+
 ## Pieczęć widać razem z portretem, gdy gra pokazuje reklamy.
 func shows_ad() -> bool:
 	return shows_portrait() and ad_seal != AdSeal.HIDDEN
@@ -1135,6 +1155,8 @@ func _activate(t: int) -> void:
 				help_pressed.emit()
 			CardButton.VETERANS:
 				veterans_pressed.emit()
+			CardButton.GUARD:
+				guard_pressed.emit()
 			CardButton.CHECK:
 				if not card_check_disabled:
 					check_pressed.emit()
