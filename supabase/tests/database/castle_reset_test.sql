@@ -1,24 +1,33 @@
 -- Testy resetu zamku (#560, ADR 0050), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: świeży zamek zwykłym zapisem na rozbudowany dalej dostaje `economy_hidden` (dlatego reset), a po
 -- resecie INSERT startowego zamku przechodzi strażników; reset usuwa zamek, obronę, łup czekający i zwiad gracza,
--- zeruje epokę i kampanię botów, a ranking zostawia; nowy zamek ma ten sam seed; czas pierwszego zapisu i pokrycie
+-- zeruje epokę i kampanię botów, a ranking zostawia (Elo z liczbą gier, ranking PvE z limitem 24 h na bota i ligę
+-- w `season_me`, #999); nowy zamek ma ten sam seed; czas pierwszego zapisu i pokrycie
 -- złota liczą się od resetu; reset odmawia przy ataku w toku i w weryfikacji, częściej niż raz na 10 minut
 -- i bez gracza; woła go tylko service_role, a gracz nie zmieni kolumn resetu ani nie przeczyta cudzych.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(28);
+select plan(35);
 
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
   ('00000000-0000-0000-0000-0000000560a1'), ('00000000-0000-0000-0000-0000000560b1'),
   ('00000000-0000-0000-0000-0000000560c1'), ('00000000-0000-0000-0000-0000000560d1');
 grant select on test_ids to authenticated;
+-- trwający sezon bez season_tick (ten zerowałby Elo i zamki): `season_me` liczy wtedy ligę gracza (#999); konta
+-- powstają po nim, więc ich zamki należą do sezonu (`players_castle_season`) i ataki nie czekają na zerowanie
+insert into public.seasons (starts_at, ends_at) values (now() - interval '1 day', now() + interval '8 days');
+update public.seasons set begun_at = now() - interval '1 day' where status = 'open';
 insert into auth.users (id) select id from test_ids;
 -- konto A założone miesiąc temu: bez resetu czas pierwszego zapisu liczyłby się od tej chwili
-update public.players set attack_rating = 1200, defense_rating = 1200, age = 1, bots_beaten = 5, created_at = now() - interval '30 days'
+update public.players set attack_rating = 1200, defense_rating = 1200, attack_games = 7, defense_games = 4,
+  pve_points = 85, pve_wins = 6, age = 1, bots_beaten = 5, created_at = now() - interval '30 days'
 where id = '00000000-0000-0000-0000-0000000560a1';
+-- limit 24 h na punkty PvE za bota 0 (#242)
+insert into private.pve_awards (player_id, bot_idx, awarded_at)
+  values ('00000000-0000-0000-0000-0000000560a1', 0, now() - interval '1 hour');
 
 -- Zamek: Dwór 1, donżon i Kamieniołom 1 (kamień 60 na godzinę), zapasy `p_amounts`.
 create function pg_temp.castle(p_amounts jsonb) returns jsonb language sql as $$
@@ -84,6 +93,11 @@ reset role;
 select is(private.ruler_gold_left('00000000-0000-0000-0000-0000000560a1', '{}', 0), 375::bigint,
   'przed resetem pokrycie złota ze startu, fal i łupu (50 + 125 + 200)');
 
+-- liga i Elo w sezonie przed resetem (`season_me` -> 'me', jak w Strażnicy i panelu władcy)
+create temp table me_before on commit drop as
+  select public.season_me('00000000-0000-0000-0000-0000000560a1') -> 'me' as me;
+select is((select me ->> 'rating' from me_before), '1200', 'przed resetem liga liczy się z Elo 1200');
+
 -- reset przez service_role (Edge Function castle_reset)
 set local role service_role;
 select lives_ok($$select public.reset_castle('00000000-0000-0000-0000-0000000560a1')$$, 'service_role resetuje zamek');
@@ -101,6 +115,14 @@ select is((select count(*)::int from public.attacks where attacker_id = '0000000
   'historia ataków zostaje');
 select is((select array[age, bots_beaten, attack_rating, defense_rating] from public.players where id = '00000000-0000-0000-0000-0000000560a1'),
   array[0, 0, 1200, 1200], 'epoka i kampania botów od zera, Elo ataku i obrony zostaje');
+select is((select array[attack_games, defense_games] from public.players where id = '00000000-0000-0000-0000-0000000560a1'),
+  array[7, 4], 'liczba gier PvP zostaje (#999)');
+select is((select array[pve_points, pve_wins] from public.players where id = '00000000-0000-0000-0000-0000000560a1'),
+  array[85, 6], 'ranking PvE zostaje (#999)');
+select is((select count(*)::int from private.pve_awards where player_id = '00000000-0000-0000-0000-0000000560a1'), 1,
+  'limit 24 h na punkty PvE zostaje, więc reset nie nabija rankingu PvE (#999)');
+select is(public.season_me('00000000-0000-0000-0000-0000000560a1') -> 'me', (select me from me_before),
+  'liga i Elo w sezonie takie same jak przed resetem (#999)');
 select is((select reset_map_seed from public.players where id = '00000000-0000-0000-0000-0000000560a1'), 4242::bigint,
   'seed terenu zapamiętany');
 select is((select castle_reset_at from public.players where id = '00000000-0000-0000-0000-0000000560a1'), now(),
@@ -126,6 +148,15 @@ select throws_ok($$insert into public.castles (player_id, map_seed, save_version
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data)
     values ('00000000-0000-0000-0000-0000000560a1', 4242, 12, pg_temp.start_castle('[500, 300, 300, 50]'))$$,
   'startowy zamek po resecie przechodzi strażników');
+-- „Zacznij od nowa” kończy się dopiero zapisem nowego zamku: ranking zostaje też po nim (#999)
+reset role;
+select is((select array[attack_rating, defense_rating, attack_games, defense_games, pve_points, pve_wins]
+    from public.players where id = '00000000-0000-0000-0000-0000000560a1'),
+  array[1200, 1200, 7, 4, 85, 6], 'po zapisie nowego zamku Elo, gry PvP i ranking PvE zostają (#999)');
+select is(public.season_me('00000000-0000-0000-0000-0000000560a1') -> 'me', (select me from me_before),
+  'po zapisie nowego zamku liga i Elo w sezonie bez zmian (#999)');
+select pg_temp.as_player('00000000-0000-0000-0000-0000000560a1');
+set local role authenticated;
 -- wiersz obrony zakłada zapis zamku (castles_sync_defense_layout); klient najpierw robi PATCH i trafia w niego
 select isnt_empty($$update public.defense_layouts set save_version = 12, data = '{}'
     where player_id = '00000000-0000-0000-0000-0000000560a1' returning player_id$$,
