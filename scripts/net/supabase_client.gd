@@ -306,6 +306,8 @@ var _legacy_pending := false
 ## Najwcześniejsze następne pobranie odblokowań (Time.get_ticks_msec): po sukcesie REFRESH_S, po błędzie RETRY_S[3].
 var _legacy_next_ticks := 0
 var _push_pending := false
+## Treść trwającego zapisu tokenu push (do ponowienia bez przełącznika wozu, #1013).
+var _push_body := {}
 ## Raporty błędów z gry (#500, ADR 0048): kolejka w loggerze (ustawia go main.gd), paczka idzie osobnym połączeniem
 ## najwyżej co ErrorReports.SEND_INTERVAL_S i od razu przy `flush()`. Naraz jedna paczka.
 var error_logger: ErrorLogger
@@ -1159,24 +1161,35 @@ func handle_reports(result: int, code: int, body: String) -> void:
 func save_push_token(token: String, attacks: bool, merchant: bool) -> bool:
 	if _push_pending or not is_online() or user_id().is_empty() or not PushNotifications.is_valid_token(token):
 		return false
+	if not fake_transport and _push == null:
+		return false
 	_push_pending = true
-	var body := PushNotifications.save_request(token, attacks, merchant)
+	_send_push(PushNotifications.save_request(token, attacks, merchant))
+	return true
+
+
+func _send_push(body: Dictionary) -> void:
+	_push_body = body
 	if fake_transport:
 		sent_requests.append({"path": PushNotifications.PATH, "body": body})
-		return true
-	if _push == null:
-		_push_pending = false
-		return false
+		return
 	var err := _push.request(config.url + PushNotifications.PATH, rest_headers(), HTTPClient.METHOD_POST,
 			JSON.stringify(body))
 	if err != OK:
 		handle_push(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
-	return true
 
 
 ## Obsługa odpowiedzi zapisu tokenu (bez sieci, wołana też z testów). Treści nie logujemy.
-func handle_push(result: int, code: int, _body: String) -> void:
+## Serwer sprzed #1013 nie zna pola `merchant` (400 `invalid_body`): wtedy raz ponawiamy zapis bez niego, żeby
+## token i Ataki zapisały się mimo to (przełącznik wozu i tak nic tam nie robi).
+func handle_push(result: int, code: int, body: String) -> void:
+	if code == 400 and _push_body.has("merchant") and edge_error(result, code, body) == "invalid_body":
+		var legacy := _push_body.duplicate()
+		legacy.erase("merchant")
+		_send_push(legacy)
+		return
 	_push_pending = false
+	_push_body = {}
 	push_token_saved.emit(outcome_of(result, code) == Outcome.OK)
 
 
