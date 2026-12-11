@@ -750,7 +750,7 @@ func test_target_picker_scout_ad() -> bool:
 	return true
 
 
-## Ikona reklamy ochrony nad prawym górnym rogiem karty Magazynu (#638): całe piksele, cel 12×12, poza kartą.
+## Ikona reklamy ochrony w prawym dolnym rogu karty Magazynu (#638): całe piksele, cel 12×12, w ramce, obok przycisków.
 func test_hud_card_guard() -> bool:
 	var view := Vector2(320, 180)
 	var hud := Hud.new()
@@ -759,8 +759,14 @@ func test_hud_card_guard() -> bool:
 	var r := Hud.card_guard_rect(panel)
 	assert_eq(r.position, r.position.floor(), "całe piksele")
 	assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku")
-	assert_true(r.end.y <= panel.position.y and r.end.x <= panel.end.x, "nad kartą, przy prawym rogu")
-	assert_true(r.position.y >= Hud.BAR_H, "pod górnym paskiem")
+	var inner := panel.grow(-PixelUi.PANEL_BORDER)
+	assert_true(inner.encloses(r), "w ramce karty")
+	assert_true(r.end.x > panel.end.x - 24 and r.end.y > panel.end.y - 24, "w prawym dolnym rogu")
+	# czas ochrony stoi w tym samym miejscu, wyrównany do prawej
+	var timer := Rect2(r.end.x - PixelFont.text_width(Lang.t("Ochrona %s") % "7:59:59"), r.position.y,
+			PixelFont.text_width(Lang.t("Ochrona %s") % "7:59:59"), r.size.y)
+	for b: Rect2 in Hud.card_rects(view):
+		assert_true(not b.intersects(r) and not b.intersects(timer), "nie zasłania przycisków karty")
 	assert_true(not hud.shows_card_guard(), "domyślnie ukryta")
 	hud.card_guard = AdNet.PvpAd.READY
 	assert_true(hud.shows_card_guard(), "z ofertą widoczna")

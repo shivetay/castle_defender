@@ -148,13 +148,13 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 		PixelUi.glyph_button(hud, help, Hud.HELP_LABEL, hud.age, pressed == Hud.Target.CARD + Hud.CardButton.HELP)
 		status_right = help.position.x - 3
 	PixelFont.draw_right(hud, status_right, panel.position.y + 4, hud.card_status, Palette.THATCH[2], true)
-	# ochrona magazynu za reklamę (#638): pieczęć nad prawym rogiem karty, a w trakcie ochrony jej czas
+	# ochrona magazynu za reklamę (#638): pieczęć w prawym dolnym rogu karty, a w trakcie ochrony jej czas
 	var guard := Hud.card_guard_rect(panel)
 	if hud.shows_card_guard():
 		PixelIcons.draw_ad_seal(hud, guard, Hud.ad_glows(Time.get_ticks_msec()),
 				pressed == Hud.Target.CARD + Hud.CardButton.GUARD, hud.card_guard == AdNet.PvpAd.SPENT)
 	elif hud.card_guard == AdNet.PvpAd.ACTIVE and not hud.battle and not hud.card_guard_text.is_empty():
-		PixelFont.draw_right(hud, guard.end.x, guard.end.y - PixelFont.LINE, hud.card_guard_text, Palette.VALID, true)
+		PixelFont.draw_right(hud, guard.end.x, guard.position.y + (guard.size.y - PixelFont.LINE) / 2, hud.card_guard_text, Palette.VALID, true)
 	_output(hud, panel.position + Vector2(5, 13), rows)
 	var needs_from := lines.size() - Hud.card_needs_lines(hud.card_needs, width).size()
 	for i in lines.size():

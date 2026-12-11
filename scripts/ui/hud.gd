@@ -77,7 +77,7 @@ signal help_pressed
 signal stats_pressed
 ## Kwatera weteranów z karty Donżonu (#817, ADR 0113): ekran Wojsko na jednostce dziedzictwa.
 signal veterans_pressed
-## Reklama ochrony nad kartą Magazynu (#638, ADR 0144).
+## Reklama ochrony w rogu karty Magazynu (#638, ADR 0144).
 signal guard_pressed
 
 enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS,
@@ -124,6 +124,9 @@ const RANKING_LABEL := "Ranking"
 const STATS_LABEL := "Statystyki"
 ## Przycisk karty budynku (#564, #770, #758): sama ikona 12×12, nazwa w dymku po wciśnięciu (PixelUi.action_button).
 const CARD_BUTTON_SIZE := Vector2(20, 16)
+## Odstęp rzędu przycisków od dolnej krawędzi karty (card_panel) i pieczęci ochrony od prawej ramki.
+const CARD_ROW_BOTTOM := 4
+const CARD_GUARD_MARGIN := 2
 const ARMY_LABEL := "Wojsko"
 const CANCEL_LABEL := "Anuluj"
 ## Szybka bitwa (#260): napis przycisku i pytanie po pierwszym dotknięciu (z kosztem w złocie).
@@ -257,7 +260,7 @@ var gift := 0
 ## SPENT przygaszona, gdy na dziś nie ma oferty do obejrzenia.
 enum AdSeal { HIDDEN, READY, SPENT }
 var ad_seal: int = AdSeal.HIDDEN
-## Reklama ochrony magazynu nad kartą Magazynu (#638, AdNet.PvpAd): pieczęć przy READY i SPENT, a w trakcie ochrony
+## Reklama ochrony magazynu w prawym dolnym rogu karty Magazynu (#638, AdNet.PvpAd): pieczęć przy READY i SPENT, a w trakcie ochrony
 ## (ACTIVE) czas do jej końca (`card_guard_text`).
 var card_guard: int = AdNet.PvpAd.HIDDEN
 var card_guard_text := ""
@@ -581,7 +584,7 @@ static func card_panel(view: Vector2, line_count: int, pve: bool = false, seal: 
 	var span := rects[-1].end.x - rects[0].position.x + 8
 	var w := maxf(span, CARD_MIN_W)
 	var top := rects[0].position.y - 13 - PixelFont.LINE * maxi(1, line_count) - 5
-	return Rect2(floorf((view.x - w) / 2.0), top, w, rects[0].end.y + 4 - top)
+	return Rect2(floorf((view.x - w) / 2.0), top, w, rects[0].end.y + CARD_ROW_BOTTOM - top)
 
 
 ## Przycisk karty (CardButton) na miejscu `i`.
@@ -1038,10 +1041,12 @@ static func ad_rect(portrait: Rect2) -> Rect2:
 	return Rect2(portrait.position.x + floorf((portrait.size.x - size) / 2), portrait.end.y + AD_GAP, size, size)
 
 
-## Reklama ochrony magazynu (#638): pieczęć nad prawym górnym rogiem karty `panel`, poza nią (cel 16×16).
+## Reklama ochrony magazynu (#638): pieczęć w prawym dolnym rogu w ramce karty `panel`, w rzędzie przycisków
+## (cel 16×16); w trakcie ochrony w tym samym miejscu stoi jej czas.
 static func card_guard_rect(panel: Rect2) -> Rect2:
 	var size := float(PixelIcons.AD_SEAL_SIZE)
-	return Rect2(panel.end.x - PixelUi.PANEL_BORDER - size, panel.position.y - size - AD_GAP, size, size)
+	return Rect2(panel.end.x - PixelUi.PANEL_BORDER - CARD_GUARD_MARGIN - size, panel.end.y - CARD_ROW_BOTTOM - size,
+			size, size)
 
 
 ## Pieczęć ochrony widać na otwartej karcie poza bitwą, gdy reklamę da się obejrzeć albo limit doby minął.

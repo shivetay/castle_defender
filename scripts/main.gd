@@ -282,7 +282,7 @@ const AD_SEAL_EMPTY := "Teraz nic do odebrania za reklamę"
 const AD_VOUCHER_GRANTED := "Talon na zwiad: następny zwiad pewny, koszt wróci"
 const AD_GUARD_GRANTED := "Ochrona magazynu: %d%% zapasów przez %d godz."
 const AD_PVP_SPENT := "Na dziś koniec tej nagrody za reklamę"
-## Czas ochrony magazynu nad kartą Magazynu, np. „Ochrona 7:59:59”.
+## Czas ochrony magazynu w rogu karty Magazynu, np. „Ochrona 7:59:59”.
 const AD_GUARD_LEFT := "Ochrona %s"
 ## Porzucony atak na gracza (#240): start na serwerze liczy się jak atak na ten zamek przez dobę.
 const ABANDONED_MESSAGE := "Atak porzucony: ten zamek znowu po dobie"
@@ -4818,7 +4818,7 @@ func _on_scout_ad_pressed() -> void:
 			_ad_catalog.scout_offer if _ad_catalog != null else null)
 
 
-## Pieczęć ochrony nad kartą Magazynu (#638): reklama za ofertę ochrony; wynik w _on_ad_finished.
+## Pieczęć ochrony w rogu karty Magazynu (#638): reklama za ofertę ochrony; wynik w _on_ad_finished.
 func _on_guard_ad_pressed() -> void:
 	_watch_pvp_ad(_ad_catalog.guard_ad(_now_ms()) if _ad_catalog != null else AdNet.PvpAd.HIDDEN,
 			_ad_catalog.guard_offer if _ad_catalog != null else null)
@@ -4835,7 +4835,7 @@ func _watch_pvp_ad(state: int, offer: ShopNet.Offer) -> void:
 	_on_ad_requested(offer.id, -1)
 
 
-## Pieczęć ochrony nad kartą Magazynu (#638, ADR 0144): od poziomu 1, z reklamami; w trakcie ochrony jej czas.
+## Pieczęć ochrony w rogu karty Magazynu (#638, ADR 0144): od poziomu 1, z reklamami; w trakcie ochrony jej czas.
 func _refresh_card_guard() -> void:
 	var guard: int = AdNet.PvpAd.HIDDEN
 	if _selected_id != 0 and _ad_catalog != null and _ads_visible() \

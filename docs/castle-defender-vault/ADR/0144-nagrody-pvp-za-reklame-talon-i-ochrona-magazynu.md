@@ -24,7 +24,7 @@ Nagrody działają w PvP, więc klient nie może ich ustawić: liczy je serwer, 
    bilans zapisu się nie zmienia, a koszt wraca z najbliższym zapisem. Wymagania zwiadu (Chata tropicieli, S1,
    zwiadowcy, zasięg, jedna misja naraz) zostają. Wysyłka, która się nie udała, nie zużywa talonu. Talon nie działa
    na zamek-bota.
-3. **Ochrona magazynu.** Na karcie Magazynu (poziom 1+) nad prawym rogiem stoi pieczęć reklamy. Nagroda po SSV
+3. **Ochrona magazynu.** Na karcie Magazynu (poziom 1+) w prawym dolnym rogu, w ramce przy przyciskach, stoi pieczęć reklamy. Nagroda po SSV
    chroni przez GUARD_HOURS = 8 od przyznania GUARD_PROTECTED_PERCENT = 60% zapasów zamiast
    BattleResult.PROTECTED_PERCENT = 50%. W trakcie ochrony karta pokazuje czas do końca, a `ad_start` odmawia kodem
    `protection_active`. Atak zapisuje przy starcie, czy obrońca ma ochronę (`attacks.defender_guarded`, wyzwalacz,
