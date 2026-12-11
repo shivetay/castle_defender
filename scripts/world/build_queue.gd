@@ -10,16 +10,19 @@ extends RefCounted
 ## NO_GOLD (#371): materiały są, ale brakuje złota na dopłatę do odcinka 2 albo 3 kratek.
 ## SLOTS_MAX i NO_GOLD_SLOT: zakup miejsca kolejki (#447) po limicie albo bez złota.
 ## ONE_PER_CASTLE (#662): drugi Warsztat oblężniczy (BuildingTypes.one_per_castle).
-## LIMIT (#959): rodzaj ma już tyle budynków, ile pozwala poziom Dworu (BuildConfig.count_limit, Bastion).
+## LIMIT (#959, #1025): rodzaj ma już tyle budynków, ile pozwala poziom Dworu (BuildConfig.count_limit: Bastion,
+## budynki produkcji i Magazyn z kupionymi miejscami).
+## LIMIT_SLOTS_MAX i NO_GOLD_LIMIT_SLOT (#1025): zakup miejsca ponad limit rodzaju po dwóch albo bez złota.
 enum Result { OK, QUEUE_FULL, NO_RESOURCES, MAX_LEVEL, NEEDS_MANOR, ALREADY_QUEUED, NO_PLACE, NOT_FOUND, NEEDS_TECH, TRAP,
-		NO_GOLD, SLOTS_MAX, NO_GOLD_SLOT, ONE_PER_CASTLE, LIMIT }
+		NO_GOLD, SLOTS_MAX, NO_GOLD_SLOT, ONE_PER_CASTLE, LIMIT, LIMIT_SLOTS_MAX, NO_GOLD_LIMIT_SLOT }
 
 ## Komunikaty dla gracza (indeks = Result).
 const MESSAGES: Array[String] = ["", "Kolejka budowy pełna", "Brak surowców", "Najwyższy poziom",
 		"Najpierw ulepsz Dwór", "Ten budynek już czeka w kolejce", "Tu nie można budować", "Brak budynku",
 		"Najpierw zbadaj technologię", "Tu stoi pułapka", "Za mało złota na dłuższy odcinek",
 		"Kolejka ma już wszystkie miejsca", "Za mało złota na miejsce w kolejce", "Ten budynek już stoi na zamku",
-		"Limit tych budynków przy tym Dworze"]
+		"Limit tych budynków przy tym Dworze", "Ten budynek ma już wszystkie dokupione miejsca",
+		"Za mało złota na miejsce ponad limit"]
 
 
 class Order:
@@ -51,6 +54,9 @@ class Order:
 var orders: Array[Order] = []
 ## Miejsca czekające dokupione za złoto (0..BuildConfig.MAX_EXTRA_SLOTS, #447). Zostają na stałe.
 var extra_slots := 0
+## Miejsca ponad limit rodzaju kupione za złoto (#1025, ADR 0145): rodzaj → 1..MAX_BUILDING_SLOTS, tylko rodzaje
+## z BuildConfig.COUNT_LIMITS. W zapisie `queue.building_slots`; serwer przyjmuje zakup i odsyła stan, który zapisał.
+var building_slots: Dictionary[int, int] = {}
 ## Id budynku postawionego przez ostatnie udane order_build().
 var placed_id := 0
 ## Rodzaj pułapki (TrapConfig.Kind), przez którą ostatnie order_build() zwróciło TRAP (#341), inaczej -1.
@@ -81,6 +87,32 @@ func buy_slot(economy: Economy) -> Result:
 	if not economy.spend(cost):
 		return Result.NO_GOLD_SLOT
 	extra_slots += 1
+	return Result.OK
+
+
+## Ile budynków rodzaju `kind` może stać na zamku `grid` z kupionymi miejscami, albo -1 bez limitu (#1025).
+func count_limit(grid: BuildGrid, kind: int) -> int:
+	return BuildConfig.count_limit(kind, grid.manor_level(), int(building_slots.get(kind, 0)))
+
+
+## Cena następnego miejsca ponad limit rodzaju `kind` albo -1: rodzaj bez limitu albo kupione już wszystkie (#1025).
+func next_building_slot_price(kind: int) -> int:
+	if not BuildConfig.has_building_slots(kind):
+		return -1
+	return BuildConfig.building_slot_price(int(building_slots.get(kind, 0)))
+
+
+## Kupuje jedno miejsce ponad limit rodzaju `kind` za złoto (#1025, ADR 0145): całą cenę albo nic. Miejsce zostaje
+## do końca sezonu; serwer liczy cenę jako wydatek złota i zapisuje zakup przy zamku.
+func buy_building_slot(kind: int, economy: Economy) -> Result:
+	var price := next_building_slot_price(kind)
+	if price < 0:
+		return Result.LIMIT_SLOTS_MAX
+	var cost: Array[int] = [0, 0, 0, 0]
+	cost[EconomyConfig.Res.GOLD] = price
+	if not economy.spend(cost):
+		return Result.NO_GOLD_LIMIT_SLOT
+	building_slots[kind] = int(building_slots.get(kind, 0)) + 1
 	return Result.OK
 
 
@@ -140,9 +172,9 @@ func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 	# plac budowy i ruina też się liczą: serwer przyjmie najwyżej jeden taki budynek (`bad_building`)
 	if BuildingTypes.one_per_castle(kind) and grid.kinds.values().has(kind):
 		return Result.ONE_PER_CASTLE
-	# Bastion (#959): limit z poziomu Dworu, też z placami budowy i ruinami (serwer: `bad_building`); limit 0 przed
-	# epoką V to NEEDS_MANOR niżej
-	var limit := BuildConfig.count_limit(kind, grid.manor_level())
+	# Bastion (#959) i budynki produkcji z Magazynem (#1025): limit z poziomu Dworu, też z placami budowy i ruinami
+	# (serwer: `bad_building` i `building_limit`); limit 0 przed epoką V to NEEDS_MANOR niżej
+	var limit := count_limit(grid, kind)
 	if limit > 0 and grid.kinds.values().count(kind) >= limit:
 		return Result.LIMIT
 	# budynek epoki II (ADR 0011) albo od wybranej epoki (ADR 0064) stoi od razu na jej pierwszym poziomie,
@@ -477,15 +509,38 @@ func save_data() -> Dictionary:
 		if not o.extra_ids.is_empty():
 			entry["extra_ids"] = o.extra_ids.duplicate()
 		list.append(entry)
-	return {"orders": list, "extra_slots": extra_slots}
+	var out := {"orders": list, "extra_slots": extra_slots}
+	# miejsca ponad limit (#1025): klucz to rodzaj jako tekst (JSON), bez pola, gdy nic nie kupiono
+	if not building_slots.is_empty():
+		var slots := {}
+		for kind: int in building_slots:
+			slots[str(kind)] = building_slots[kind]
+		out["building_slots"] = slots
+	return out
+
+
+## Miejsca ponad limit z zapisu (#1025): tylko rodzaje z limitem, 1..MAX_BUILDING_SLOTS; reszta odpada.
+static func parse_building_slots(raw: Variant) -> Dictionary[int, int]:
+	var out: Dictionary[int, int] = {}
+	if not raw is Dictionary:
+		return out
+	var d: Dictionary = raw
+	for key: Variant in d:
+		var kind := int(str(key))
+		var n := clampi(int(d[key]), 0, BuildConfig.MAX_BUILDING_SLOTS)
+		if str(kind) == str(key) and BuildConfig.has_building_slots(kind) and n > 0:
+			out[kind] = n
+	return out
 
 
 ## Wczytuje zlecenia z save_data(). Zlecenie budynku, którego nie ma w siatce, jest pomijane.
-## Pierwsze zlecenie zawsze ma początek pracy, a kolejne czekają. Zwraca liczbę pominiętych.
+## Pierwsze zlecenie zawsze ma początek pracy, a kolejne czekają. Przebudowa Dworu krótsza niż
+## dzisiejszy czas (zlecona przed ADR 0145) wydłuża się do niego (#1028). Zwraca liczbę pominiętych.
 func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 	orders.clear()
 	# miejsca przed zleceniami: od nich zależy, ile zleceń się zmieści
 	extra_slots = clampi(int(d.get("extra_slots", 0)), 0, BuildConfig.MAX_EXTRA_SLOTS)
+	building_slots = parse_building_slots(d.get("building_slots", {}))
 	var skipped := 0
 	for entry: Variant in d.get("orders", []) as Array:
 		var e := entry as Dictionary
@@ -513,6 +568,11 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 		for amount: Variant in e.get("cost", []) as Array:
 			o.cost.append(maxi(0, int(amount)))
 		o.duration_ms = maxi(0, int(e.get("duration_ms", 0)))
+		# zlecenie Dworu sprzed wolniejszych epok (ADR 0145, #1028) ma krótszy czas, niż dziś wymaga serwer
+		# (private.build_time_ms): wydłuża się do obecnego czasu z perkiem i władcą, ale nigdy się nie skraca
+		if o.kind == BuildingTypes.Kind.MANOR:
+			o.duration_ms = maxi(o.duration_ms,
+					time_ms(BuildConfig.time_ms(o.kind, o.level), o.kind, grid.ruler_perk, grid.ruler))
 		o.start_ms = int(e.get("start_ms", -1)) if orders.is_empty() else -1
 		if orders.is_empty() and o.start_ms < 0:
 			o.start_ms = now_ms

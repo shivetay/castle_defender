@@ -1,0 +1,215 @@
+extends TestCase
+## Limit budynków produkcji i Magazynu na epokę Dworu (#1025, ADR 0145): Chata drwala, Pole, Kamieniołom i Rybak
+## 4/6/8/10/12, Magazyn 5/6/7/8/9, z placami budowy i ruinami, plus najwyżej 4 miejsca ponad limit za złoto (300, 800, 1500, 2500 zł).
+## Zamek już ponad limitem zostaje, ale nowego budynku ponad limit nie postawi. Te same liczby liczy serwer.
+
+const K := BuildingTypes.Kind
+const MIGRATION := "res://supabase/migrations/20270122100000_building_limits.sql"
+const PRODUCERS: Array[int] = [K.LUMBER_HUT, K.FARM, K.QUARRY, K.FISHER]
+
+
+func _grid(manor: int) -> BuildGrid:
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	grid.place(grid.manor_spot(grid.terrain.size), K.MANOR, manor)
+	return grid
+
+
+## Stawia `n` budynków `kind` na poziomie `level` w wolnych miejscach koło Dworu (bez kolejki).
+func _add(grid: BuildGrid, kind: int, n: int, level: int = 1) -> void:
+	var m := grid.buildings[grid.manor_id()]
+	for i in n:
+		var r := grid.spot_near(m.get_center() as Vector2i + Vector2i(8, 8), kind, 30)
+		assert_true(r != Rect2i(), "miejsce na budynek %d" % i)
+		grid.place(r, kind, level)
+
+
+func _gold(amount: int) -> Economy:
+	var e := Economy.new()
+	for res in EconomyConfig.count():
+		e.amounts[res] = 1_000_000
+		e.capacities[res] = 1_000_000
+	e.amounts[EconomyConfig.Res.GOLD] = amount
+	return e
+
+
+## Wolne miejsce na Chatę drwala daleko od już postawionych.
+func _free(grid: BuildGrid) -> Vector2i:
+	var m := grid.buildings[grid.manor_id()]
+	return grid.spot_near(m.get_center() as Vector2i - Vector2i(8, 8), K.LUMBER_HUT, 30).position
+
+
+# --- Limit ---------------------------------------------------------------------------------------------
+
+func test_count_limit_per_age() -> bool:
+	for kind in PRODUCERS:
+		assert_eq(BuildConfig.count_limit(kind, 1), 4, "%d: epoka I" % kind)
+		assert_eq(BuildConfig.count_limit(kind, 5), 4, "%d: I.5" % kind)
+		assert_eq(BuildConfig.count_limit(kind, 6), 6, "%d: II.1" % kind)
+		assert_eq(BuildConfig.count_limit(kind, 11), 8, "%d: III" % kind)
+		assert_eq(BuildConfig.count_limit(kind, 16), 10, "%d: IV" % kind)
+		assert_eq(BuildConfig.count_limit(kind, 25), 12, "%d: V" % kind)
+	var store: Array[int] = []
+	for manor: int in [1, 6, 11, 16, 21]:
+		store.append(BuildConfig.count_limit(K.WAREHOUSE, manor))
+	assert_eq(store, [5, 6, 7, 8, 9] as Array[int], "Magazyn")
+	assert_eq(BuildConfig.count_limit(K.TOWER, 25), -1, "baszta bez limitu")
+	assert_eq(BuildConfig.count_limit(K.MILL, 25), -1, "Młyn bez limitu")
+	return true
+
+
+func test_count_limit_with_slots() -> bool:
+	assert_eq(BuildConfig.count_limit(K.LUMBER_HUT, 1, 1), 5, "+1 miejsce")
+	assert_eq(BuildConfig.count_limit(K.WAREHOUSE, 25, 2), 11, "+2 miejsca w epoce V")
+	assert_eq(BuildConfig.count_limit(K.FARM, 1, 7), 8, "najwyżej MAX_BUILDING_SLOTS")
+	assert_eq(BuildConfig.count_limit(K.BASTION, 21, 2), 2, "Bastion bez miejsc za złoto")
+	assert_eq(BuildConfig.building_slot_price(0), 300, "pierwsze 300 zł")
+	assert_eq(BuildConfig.building_slot_price(1), 800, "drugie 800 zł")
+	assert_eq(BuildConfig.building_slot_price(2), 1500, "trzecie 1500 zł")
+	assert_eq(BuildConfig.building_slot_price(3), 2500, "czwarte 2500 zł")
+	assert_eq(BuildConfig.building_slot_price(4), -1, "piątego nie ma")
+	assert_true(BuildConfig.has_building_slots(K.QUARRY) and not BuildConfig.has_building_slots(K.BASTION), "rodzaje")
+	return true
+
+
+# --- Kolejka budowy ----------------------------------------------------------------------------------
+
+func test_queue_refuses_over_limit() -> bool:
+	var grid := _grid(1)
+	_add(grid, K.LUMBER_HUT, 3)
+	var e := _gold(0)
+	var queue := BuildQueue.new()
+	assert_eq(queue.order_build(grid, e, _free(grid), K.LUMBER_HUT, 0), BuildQueue.Result.OK, "czwarta: plac budowy")
+	assert_eq(queue.check_build(grid, e, _free(grid), K.LUMBER_HUT), BuildQueue.Result.LIMIT,
+			"piąta przy Dworze I: plac budowy liczy się do limitu")
+	assert_true(not queue.message(BuildQueue.Result.LIMIT).is_empty(), "komunikat limitu")
+	assert_eq(queue.check_build(grid, e, _free(grid), K.FARM), BuildQueue.Result.OK, "inny rodzaj ma swój limit")
+	grid.levels[grid.manor_id()] = 6
+	assert_eq(queue.check_build(grid, e, _free(grid), K.LUMBER_HUT), BuildQueue.Result.OK, "Dwór II: wolno")
+	return true
+
+
+func test_existing_castle_over_limit() -> bool:
+	var grid := _grid(5)
+	_add(grid, K.LUMBER_HUT, 9)
+	var queue := BuildQueue.new()
+	var copy := BuildGrid.new(grid.terrain)
+	copy.load_data(grid.save_data())
+	assert_eq(BuildPanel.built_count(copy.kinds, K.LUMBER_HUT), 9, "stare chaty zostają po wczytaniu")
+	assert_eq(queue.check_build(copy, _gold(0), _free(copy), K.LUMBER_HUT), BuildQueue.Result.LIMIT, "nowej nie postawi")
+	var hut := -1
+	for id: int in copy.kinds:
+		if copy.kinds[id] == K.LUMBER_HUT:
+			hut = id
+	assert_eq(queue.order_upgrade(copy, _gold(0), hut, 0), BuildQueue.Result.OK, "ulepszać może dalej")
+	return true
+
+
+func test_buy_slot() -> bool:
+	var grid := _grid(1)
+	_add(grid, K.LUMBER_HUT, 4)
+	var queue := BuildQueue.new()
+	var poor := _gold(299)
+	assert_eq(queue.next_building_slot_price(K.LUMBER_HUT), 300, "cena pierwszego")
+	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, poor), BuildQueue.Result.NO_GOLD_LIMIT_SLOT, "bez złota")
+	assert_eq(poor.amounts[EconomyConfig.Res.GOLD], 299, "nic nie pobrane")
+	var e := _gold(1100)
+	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, e), BuildQueue.Result.OK, "pierwsze")
+	assert_eq(e.amounts[EconomyConfig.Res.GOLD], 800, "−300 zł")
+	assert_eq(queue.count_limit(grid, K.LUMBER_HUT), 5, "limit 5")
+	assert_eq(queue.check_build(grid, e, _free(grid), K.LUMBER_HUT), BuildQueue.Result.OK, "piąta wolno")
+	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, e), BuildQueue.Result.OK, "drugie")
+	assert_eq(e.amounts[EconomyConfig.Res.GOLD], 0, "−800 zł")
+	var rich := _gold(4000)
+	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, rich), BuildQueue.Result.OK, "trzecie")
+	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, rich), BuildQueue.Result.OK, "czwarte")
+	assert_eq(rich.amounts[EconomyConfig.Res.GOLD], 0, "−1500 i −2500 zł")
+	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, _gold(5000)), BuildQueue.Result.LIMIT_SLOTS_MAX, "piątego nie ma")
+	assert_eq(queue.buy_building_slot(K.TOWER, _gold(5000)), BuildQueue.Result.LIMIT_SLOTS_MAX, "rodzaj bez limitu")
+	grid.levels[grid.manor_id()] = 6
+	assert_eq(queue.count_limit(grid, K.LUMBER_HUT), 10, "miejsca w każdej epoce: 6 + 4")
+	return true
+
+
+func test_slots_save_round_trip() -> bool:
+	var grid := _grid(1)
+	var queue := BuildQueue.new()
+	assert_true(not queue.save_data().has("building_slots"), "bez zakupu bez pola")
+	queue.building_slots = {K.WAREHOUSE: 2, K.FARM: 1}
+	var saved := JSON.parse_string(JSON.stringify(queue.save_data())) as Dictionary
+	var copy := BuildQueue.new()
+	copy.load_data(saved, grid, 0)
+	assert_eq(copy.building_slots, {K.WAREHOUSE: 2, K.FARM: 1} as Dictionary[int, int], "odczyt po JSON")
+	assert_eq(BuildQueue.parse_building_slots({"4": 9, "3": 1, "x": 1, "28": 0}), {K.LUMBER_HUT: 4} as Dictionary[int, int],
+			"przycięte do 4, bez rodzajów bez limitu i zer")
+	assert_eq(BuildQueue.parse_building_slots(5), {} as Dictionary[int, int], "zły typ")
+	return true
+
+
+# --- Panel budowy ---------------------------------------------------------------------------------
+
+func test_panel_limit_and_buy_button() -> bool:
+	var panel := BuildPanel.new()
+	panel.manor_level = 1
+	panel.selected = K.LUMBER_HUT
+	panel.built_kinds = {1: K.LUMBER_HUT, 2: K.LUMBER_HUT, 3: K.LUMBER_HUT}
+	assert_true(not panel.at_limit() and panel.can_place(), "3 z 4: Postaw")
+	assert_eq(panel.slot_price(), -1, "bez przycisku przed limitem")
+	panel.built_kinds[4] = K.LUMBER_HUT
+	assert_true(panel.at_limit() and not panel.can_place(), "4 z 4: limit")
+	assert_eq(panel.slot_price(), 300, "Dokup miejsce za 300 zł")
+	panel.building_slots = {K.LUMBER_HUT: 1}
+	assert_true(not panel.at_limit(), "z kupionym miejscem: 4 z 5")
+	panel.built_kinds[5] = K.LUMBER_HUT
+	assert_eq(panel.slot_price(), 800, "drugie za 800 zł")
+	panel.building_slots = {K.LUMBER_HUT: 2}
+	panel.built_kinds[6] = K.LUMBER_HUT
+	assert_eq(panel.slot_price(), 1500, "trzecie za 1500 zł")
+	panel.building_slots = {K.LUMBER_HUT: 4}
+	panel.built_kinds[7] = K.LUMBER_HUT
+	panel.built_kinds[8] = K.LUMBER_HUT
+	assert_true(panel.at_limit(), "8 z 8")
+	assert_eq(panel.slot_price(), -1, "po czterech bez przycisku")
+	var lines := BuildPanel.slot_confirm_lines(K.LUMBER_HUT)
+	assert_true(lines[1].contains("do końca sezonu"), "okno mówi, jak długo")
+	panel.free()
+	return true
+
+
+func test_panel_buttons_fit() -> bool:
+	var view := Vector2(320, 180)
+	var left := float(Hud.CORNER_INSET)
+	var right := 320.0 - Hud.CORNER_INSET
+	var ages := BuildConfig.build_ages(K.LUMBER_HUT, Ages.MAX_OPEN_LEVEL, null).size()
+	for locale: String in ["pl", "en"]:
+		Lang.locale = locale
+		if locale == "en":
+			Lang.load_translations()
+		for price in BuildConfig.BUILDING_SLOT_GOLD:
+			var r := BuildPanel.slot_rect(view, right, price)
+			assert_true(r.size.x >= 12 and r.size.y >= 12, "%s: cel dotyku" % locale)
+			var age_rects := BuildPanel.build_age_rects(view, left, right, maxi(ages, 2))
+			assert_true(age_rects.back().end.x < r.position.x, "%s: przycisk nie wchodzi na epoki" % locale)
+			assert_true(PixelFont.text_width(Lang.t(BuildPanel.SLOT_YES_LABEL) % price) <= Hud.BUTTON_SIZE.x - 2,
+					"%s: Kup mieści się w przycisku" % locale)
+		for l in BuildPanel.slot_confirm_lines(K.WAREHOUSE):
+			assert_true(PixelFont.text_width(l) <= right - left - 2 * BuildPanel.TEXT_IN, "%s: „%s” w jednej linii" % [locale, l])
+	Lang.locale = "pl"
+	return true
+
+
+# --- Serwer -----------------------------------------------------------------------------------------
+
+func test_server_numbers_match_game() -> bool:
+	var sql := FileAccess.get_file_as_string(MIGRATION)
+	assert_true(sql.contains("PRODUCER_LIMIT = %s" % str(BuildConfig.COUNT_LIMITS[K.LUMBER_HUT])), "znacznik limitu produkcji")
+	assert_true(sql.contains("WAREHOUSE_LIMIT = %s" % str(BuildConfig.COUNT_LIMITS[K.WAREHOUSE])), "znacznik limitu Magazynu")
+	assert_true(sql.contains("BUILDING_SLOT_GOLD = %s" % str(BuildConfig.BUILDING_SLOT_GOLD)), "znacznik cen miejsc")
+	for kind: int in BuildConfig.COUNT_LIMITS:
+		assert_true(sql.contains("'%d'" % kind), "rodzaj %d w migracji" % kind)
+	var sums: Array[int] = [0]
+	for p in BuildConfig.BUILDING_SLOT_GOLD:
+		sums.append(sums.back() + p)
+	assert_true(sql.contains("array%s::bigint[]" % str(sums)), "sumy cen jak w grze")
+	assert_true(sql.contains("array%s::bigint[]" % str(BuildConfig.COUNT_LIMITS[K.FARM])), "limity produkcji w SQL")
+	assert_true(sql.contains("array%s::bigint[]" % str(BuildConfig.COUNT_LIMITS[K.WAREHOUSE])), "limity Magazynu w SQL")
+	return true

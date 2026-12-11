@@ -50,7 +50,7 @@ func test_stats_costs_and_tech_from_note() -> bool:
 			"Puklerznik z notatki Jednostki")
 	assert_eq(UnitTypes.resource_cost(u), {R.FOOD: 19}, "19 żywności (lekka ×1,25, #862)")
 	assert_eq(UnitTypes.goods_cost(u), {G.SWORD: 1, G.SHIELD: 1}, "miecz i drewniana tarcza")
-	assert_eq(UnitTypes.upkeep(u), 1, "utrzymanie 1/h jak piechota")
+	assert_eq(UnitTypes.upkeep(u), 2, "utrzymanie 2/h jak piechota (ADR 0145)")
 	assert_eq(UnitTypes.carry(u), 5, "udźwig jak piechota")
 	assert_eq(RecruitmentConfig.TRAIN_TIME_S[u], 30, "30 s szkolenia")
 	assert_eq(TechTree.effect("A50"), "jednostka Puklerznik", "A50 odblokowuje Puklerznika")

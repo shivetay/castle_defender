@@ -12,8 +12,11 @@ const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.
 const MILL_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #959 z Bastionem).
 const BUILD_MIGRATION := "res://supabase/migrations/20270116100000_bastion.sql"
-## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia).
-const BONUS_MIGRATION := "res://supabase/migrations/20261209100000_mines_spy_network.sql"
+## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji
+## z liczbami ADR 0145).
+const BONUS_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
+## Najnowsze stawki budynków w `private.production_max` (ADR 0145: −10%).
+const PRODUCTION_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 ## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #959 w migracji Bastionu).
@@ -106,8 +109,8 @@ func test_production_matches_game() -> bool:
 	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("BASE_PER_HOUR = %s" % _list(EconomyConfig.BASE_PER_HOUR)), "gród w komentarzu")
 	assert_true(sql.contains("(array%s)[r + 1]" % _list(EconomyConfig.BASE_PER_HOUR)), "gród w funkcji")
-	var balance := _balance_sql()
-	assert_true(not balance.is_empty(), "migracja balansu epoki II jest")
+	var balance := FileAccess.get_file_as_string(PRODUCTION_MIGRATION)
+	assert_true(not balance.is_empty(), "migracja ze stawkami jest")
 	var prod := _production()
 	assert_true(balance.contains("PRODUCTION = " + prod), "budynki w komentarzu")
 	assert_true(balance.contains("'" + prod + "'::jsonb"), "budynki w funkcji")

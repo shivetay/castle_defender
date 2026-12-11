@@ -3,7 +3,7 @@ extends TestCase
 ## (bez spowolnienia i bez kolców O3), w obronie sam naprawia palisady i bramy. Drabiniarz skraca wspinanie po
 ## drabinie z 3 s do 2 s. Kot nie walczy, a Taran, Kopacz i Cieśla obok niego dostają −60% obrażeń od strzał
 ## i smoły. Osłonę mogą wykonać także Kot i Taran (#106) po A6, a Szturm z drabinami także Drabiniarz.
-## Taran je 5 Ży/h. Ten sam seed daje tę samą bitwę, a serwer zna te same tabele (migracje `*_siege_engineering.sql`
+## Taran je 5 Ży/h (od ADR 0145 10). Ten sam seed daje tę samą bitwę, a serwer zna te same tabele (migracje `*_siege_engineering.sql`
 ## i `*_cover_engines.sql`). Wojsko ma w widoku wszystkich jednostek zakładki epok.
 
 ## Utrzymanie sprzed skali armii (#862): ta migracja ma jeszcze starą tabelę.
@@ -96,9 +96,10 @@ func test_units_from_note() -> bool:
 	assert_eq(UnitTypes.unit_name(U.MANTLET + 1), "Balista", "za Kotem artyleria (#105 PR (b))")
 	assert_eq([U.CARPENTER, U.LADDERMAN, U.MANTLET], [20, 21, 22], "indeksy 20–22 (stare zapisy bez zmian)")
 	var expected := {
-		U.CARPENTER: ["Cieśla", 0, 45, 3, 1, 3, "", {R.FOOD: 10}, {}, 1, 5],
-		U.LADDERMAN: ["Drabiniarz", 1, 50, 4, 1, 3, "A5", {R.FOOD: 10, R.WOOD: 15}, {}, 1, 5],
-		U.MANTLET: ["Kot", 1, 250, 0, 0, 1, "A6", {R.WOOD: 50}, {G.WET_HIDE: 2}, 4, 0],
+		# utrzymanie (przedostatnia liczba) ×2 od ADR 0145 (#1025)
+		U.CARPENTER: ["Cieśla", 0, 45, 3, 1, 3, "", {R.FOOD: 10}, {}, 2, 5],
+		U.LADDERMAN: ["Drabiniarz", 1, 50, 4, 1, 3, "A5", {R.FOOD: 10, R.WOOD: 15}, {}, 2, 5],
+		U.MANTLET: ["Kot", 1, 250, 0, 0, 1, "A6", {R.WOOD: 50}, {G.WET_HIDE: 2}, 8, 0],
 	}
 	for u: int in expected:
 		var e: Array = expected[u]
@@ -116,7 +117,7 @@ func test_units_from_note() -> bool:
 		assert_eq(UnitTypes.upkeep(u), e[9], "%s: utrzymanie" % e[0])
 		assert_eq(UnitTypes.carry(u), e[10], "%s: udźwig łupu" % e[0])
 		assert_true(RecruitmentConfig.TRAIN_TIME_S[u] > 0, "%s: czas szkolenia" % e[0])
-	assert_eq(UnitTypes.upkeep(U.RAM), 5, "Taran je 5 Ży/h (było 0)")
+	assert_eq(UnitTypes.upkeep(U.RAM), 10, "Taran je 10 Ży/h (było 0, ×2 z ADR 0145)")
 	assert_eq(Strength.unit_power(U.MANTLET), 0, "Kot bez siły (nie walczy)")
 	assert_eq(Strength.unit_power(U.MANTLET, BattleConfig.GARRISON_HP_PERCENT), 0, "Kot w garnizonie bez siły")
 	assert_true(Strength.unit_power(U.CARPENTER) > 0 and Strength.unit_power(U.LADDERMAN) > 0, "Cieśla i Drabiniarz walczą")

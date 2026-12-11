@@ -153,14 +153,14 @@ func test_age_ii_costs_and_times() -> bool:
 	assert_eq(BuildConfig.time_ms(K.PALISADE, 6), BuildConfig.time_ms(K.PALISADE, 1) * 110,
 			"palisada II.1: ×110, dłużej niż palisada 5")
 	assert_eq(BuildConfig.time_ms(K.PALISADE, 10), BuildConfig.time_ms(K.PALISADE, 1) * 255, "palisada II.5: ×255")
-	# Dwór (ADR 0123): jeden poziom na epokę, przebudowa to suma dawnych poziomów 6–10, czas 8 h (#947)
+	# Dwór (ADR 0123): jeden poziom na epokę, przebudowa to suma dawnych poziomów 6–10, czas 10 h (#947, ADR 0145)
 	assert_eq(BuildConfig.next_level(K.MANOR, 5), 10, "przebudowa Dworu prowadzi od razu na koniec epoki II")
 	assert_eq(BuildConfig.next_level(K.MANOR, 20), 25, "po epoce IV przebudowa na V (#956)")
 	assert_eq(BuildConfig.next_level(K.MANOR, 25), 25, "po epoce V dalej nic")
 	assert_eq(BuildConfig.cost(K.MANOR, 6), [0, 0, 0, 0] as Array[int], "środek epoki za darmo")
 	assert_eq(BuildConfig.time_ms(K.MANOR, 6), 0, "środek epoki bez czasu")
 	assert_eq(BuildConfig.cost(K.MANOR, 10), [9000, 7600, 7600, 0] as Array[int], "przebudowa Dworu na epokę II")
-	assert_eq(BuildConfig.time_ms(K.MANOR, 10), 8 * 3600 * 1000, "przebudowa Dworu na epokę II: 8 h")
+	assert_eq(BuildConfig.time_ms(K.MANOR, 10), 10 * 3600 * 1000, "przebudowa Dworu na epokę II: 10 h")
 	assert_eq(BuildConfig.level_techs(K.MANOR, 10), ["O1", "G1", "A7"] as Array[String], "przebudowa wymaga trzech technologii")
 	assert_eq(BuildConfig.level_techs(K.MANOR, 15), ["G6"] as Array[String], "przebudowa na III wymaga G6")
 	assert_true(BuildConfig.level_techs(K.TOWER, 6).is_empty(), "inne budynki bez technologii przejścia")
@@ -184,7 +184,7 @@ func test_bonuses_grow_in_age_ii() -> bool:
 	var six := _castle(6, 6)
 	var g5: BuildGrid = five[0]
 	var g6: BuildGrid = six[0]
-	assert_eq(Economy.rates(g6), [260, 20, 20, 0] as Array[int], "chata II.1: 240 + gród 20")
+	assert_eq(Economy.rates(g6), [236, 20, 20, 0] as Array[int], "chata II.1: 216 + gród 20 (ADR 0145)")
 	assert_true(Economy.rates(g6)[0] > Economy.rates(g5)[0], "chata II.1 produkuje więcej niż poziom 5")
 	assert_eq(Recruitment.army_limit(g5), 50, "Dwór 5: 50 miejsc")
 	assert_eq(Recruitment.army_limit(g6), 58, "Dwór II.1: 50 + 8")

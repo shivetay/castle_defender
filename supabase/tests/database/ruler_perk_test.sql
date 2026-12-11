@@ -82,10 +82,10 @@ select is(private.castle_research_problem(pg_temp.castle('["A60", "O23", "G25", 
   'technologie perków przechodzą walidację badań');
 
 -- ---- Gospodarny w limicie żywności ----
--- gród 20 + Rybak poziomu 1 (40) = 60; z Gospodarnym 66
-select is(private.food_production(pg_temp.castle('["G25"]')), 66, 'Gospodarny: +10% żywności');
-select is(private.food_production(pg_temp.castle('["G25", "G26"]', true)), 66, 'Budowniczy z Gospodarnym: +10%');
-select is(private.food_production(pg_temp.castle('["A60"]')), 60, 'inny perk: bez premii');
+-- gród 20 + Rybak poziomu 1 (36, ADR 0145) = 56; z Gospodarnym 61 (61,6 w dół)
+select is(private.food_production(pg_temp.castle('["G25"]')), 61, 'Gospodarny: +10% żywności');
+select is(private.food_production(pg_temp.castle('["G25", "G26"]', true)), 61, 'Budowniczy z Gospodarnym: +10%');
+select is(private.food_production(pg_temp.castle('["A60"]')), 56, 'inny perk: bez premii');
 
 -- ---- gracz nie ustawia kolumn serwera ----
 insert into public.castles (player_id, map_seed, save_version, data) values

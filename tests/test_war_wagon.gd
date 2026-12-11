@@ -74,8 +74,8 @@ func test_stats_costs_and_tech() -> bool:
 	assert_eq(UnitTypes.required_tech(u), "A25", "po A25")
 	assert_eq(UnitTypes.resource_cost(u), {R.WOOD: 120}, "120 drewna")
 	assert_eq(UnitTypes.goods_cost(u), {G.IRON: 20, G.HORSE: 1, G.HARNESS: 1}, "żelazo, koń i uprząż")
-	assert_eq([UnitTypes.upkeep(u), UnitTypes.carry(u), RecruitmentConfig.TRAIN_TIME_S[u]], [4, 0, 90],
-			"utrzymanie 4, udźwig 0, szkolenie 90 s")
+	assert_eq([UnitTypes.upkeep(u), UnitTypes.carry(u), RecruitmentConfig.TRAIN_TIME_S[u]], [8, 0, 90],
+			"utrzymanie 8 (ADR 0145), udźwig 0, szkolenie 90 s")
 	assert_true(not UnitTypes.in_defense(u) and UnitTypes.in_attack(u), "tylko do ataku")
 	assert_eq(Strength.defense_power(u), 0, "siła obrony 0")
 	assert_eq(Strength.defense_power(u, BattleConfig.GARRISON_HP_PERCENT), 0, "w garnizonie też 0")

@@ -8,8 +8,9 @@ const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#964: Strzelec wyborowy, ADR 0136).
-const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
+## Najnowsze utrzymanie jednostek i stawki żywności w `private.food_production` (ADR 0145, #1025).
+const UNITS_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
+const FOOD_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
@@ -43,10 +44,11 @@ func test_server_constants_match_game() -> bool:
 			"miejsca za Kwatery")
 	assert_true(sql.contains("FOOD_BASE = %d" % EconomyConfig.BASE_PER_HOUR[R.FOOD]), "żywność grodu")
 	var balance := FileAccess.get_file_as_string(BALANCE_MIGRATION)
+	var food_sql := FileAccess.get_file_as_string(FOOD_MIGRATION)
 	var fisher: Array = EconomyConfig.BUILDING_PRODUCTION[K.FISHER]
 	assert_eq(int(fisher[0]), R.FOOD, "Rybak daje żywność")
-	assert_true(balance.contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
-	assert_true(balance.contains("array%s" % str(fisher[1])), "tabela w private.food_production")
+	assert_true(food_sql.contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
+	assert_true(food_sql.contains("array%s" % str(fisher[1])), "tabela w private.food_production")
 	var g2: Array = TechTree.PRODUCTION_BONUS["G2"]
 	assert_eq(int(g2[0]), R.FOOD, "G2 dotyczy żywności")
 	assert_true(sql.contains("G2 = %d procent" % int(g2[1])), "premia G2")
@@ -71,14 +73,16 @@ func test_server_constants_match_game() -> bool:
 func test_farm_food_on_server() -> bool:
 	var sql := FileAccess.get_file_as_string(BALANCE_MIGRATION)
 	assert_true(not sql.is_empty(), "migracja Pola jest")
+	# stawki od #1025 (ADR 0145: −10%) w nowszej wersji `private.food_production`
+	var food_sql := FileAccess.get_file_as_string(FOOD_MIGRATION)
 	var fisher: Array = EconomyConfig.BUILDING_PRODUCTION[K.FISHER]
 	var farm: Array = EconomyConfig.BUILDING_PRODUCTION[K.FARM]
 	assert_eq(int(farm[0]), R.FOOD, "Pole daje żywność")
 	assert_true(sql.contains("FOOD_BASE = %d" % EconomyConfig.BASE_PER_HOUR[R.FOOD]), "żywność grodu")
-	assert_true(sql.contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
-	assert_true(sql.contains("FARM_FOOD = %s" % str(farm[1])), "stawki Pola")
-	assert_true(sql.contains("when %d then (array%s)" % [K.FISHER, str(fisher[1])]), "tabela Rybaka w funkcji")
-	assert_true(sql.contains("when %d then (array%s)" % [K.FARM, str(farm[1])]), "tabela Pola w funkcji")
+	assert_true(food_sql.contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
+	assert_true(food_sql.contains("FARM_FOOD = %s" % str(farm[1])), "stawki Pola")
+	assert_true(food_sql.contains("when %d then (array%s)" % [K.FISHER, str(fisher[1])]), "tabela Rybaka w funkcji")
+	assert_true(food_sql.contains("when %d then (array%s)" % [K.FARM, str(farm[1])]), "tabela Pola w funkcji")
 	var farm_sql := FileAccess.get_file_as_string(FARM_MIGRATION)
 	assert_true(farm_sql.contains("FISHER = %d, FARM = %d" % [K.FISHER, K.FARM]), "rodzaje budynków")
 	assert_true(farm_sql.contains("G2 = %d procent" % int((TechTree.PRODUCTION_BONUS["G2"] as Array)[1])), "premia G2")
@@ -115,7 +119,8 @@ func test_save_layout_read_by_server() -> bool:
 func test_fit_attack_slot_limit() -> bool:
 	var grid := _grid(2)
 	assert_eq(Recruitment.army_limit(grid), 20, "Dwór 2: 20 miejsc")
-	# Chłopi jedzą 1 Ży/h: 20 mieści się w 20 Ży/h, więc blokuje dopiero limit miejsc (od #105 Taran je 5)
+	# Chłopi jedzą 2 Ży/h (ADR 0145): 20 chłopów je 40, a gród z Rybakiem 1 daje 56, więc blokuje dopiero limit miejsc
+	grid.place_kind(_free_cell(grid, K.FISHER, true), K.FISHER, 1)
 	var army: Array = [[U.PEASANT, 10], [U.PEASANT, 10], [U.PEASANT, 5]]
 	assert_eq(Recruitment.fit_attack(army, grid, Research.new()), [[U.PEASANT, 10], [U.PEASANT, 10]],
 			"trzeci oddział przekroczyłby 20 miejsc i zostaje")
@@ -129,8 +134,9 @@ func test_fit_attack_upkeep_limit() -> bool:
 	var grid := _grid(5)
 	var research := Research.new()
 	assert_eq(Recruitment.upkeep_limit(grid, research), 20, "sam gród: 20 Ży/h")
-	var army: Array = [[U.RIDER, 10], [U.AXE_WARRIOR, 1]]
-	assert_eq(Recruitment.fit_attack(army, grid, research), [[U.RIDER, 10]], "jeźdźcy jedzą 20, topornik już nie")
+	# konny je 4, topornik 2 (ADR 0145)
+	var army: Array = [[U.RIDER, 5], [U.AXE_WARRIOR, 1]]
+	assert_eq(Recruitment.fit_attack(army, grid, research), [[U.RIDER, 5]], "jeźdźcy jedzą 20, topornik już nie")
 	grid.place_kind(_free_cell(grid, K.FISHER, true), K.FISHER, 1)
 	assert_eq(Recruitment.fit_attack(army, grid, research), army, "z Rybakiem całość się mieści")
 	return true

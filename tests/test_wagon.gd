@@ -45,7 +45,7 @@ func test_wagon_stats() -> bool:
 	assert_eq(UnitTypes.resource_cost(U.WAGON), {R.WOOD: 40}, "40 drewna")
 	assert_eq(UnitTypes.goods_cost(U.WAGON), {G.HORSE: 1, G.HARNESS: 1}, "koń i uprząż")
 	assert_eq(UnitTypes.carry(U.WAGON), 50, "unosi 50")
-	assert_eq(UnitTypes.upkeep(U.WAGON), 2, "je jak koń")
+	assert_eq(UnitTypes.upkeep(U.WAGON), 4, "je jak koń (4 od ADR 0145)")
 	assert_true(UnitTypes.carry(U.WAGON) > UnitTypes.carry(U.RIDER), "unosi więcej niż konnica")
 	return true
 

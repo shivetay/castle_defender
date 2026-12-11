@@ -1,7 +1,7 @@
 -- Testy Wieży oblężniczej i Górnika (#105 PR (c), ADR 0046, migracja `*_siege_tower_miner.sql`), uruchamiane przez
 -- `supabase test db` (pgTAP). Kryteria: serwer zna 33 rodzaje jednostek (29 od tej migracji, Pikinier i Hakownik od #622, Drab od #623, Ogniomistrz od #625); Wieża oblężnicza (27) to epoka III, A10, Kuźnia
--- (36), 150 drewna i 2 mokre skóry (9), utrzymanie 10, udźwig 0, siła obrony 0; Górnik (28) epoka III, A30, Kuźnia,
--- 15 żywności, utrzymanie 1, udźwig 5, siła obrony ze wzoru. Drzewko zna A10 (III, A5) i A30 (III, A6). Te same liczby
+-- (36), 150 drewna i 2 mokre skóry (9), utrzymanie 20, udźwig 0, siła obrony 0; Górnik (28) epoka III, A30, Kuźnia,
+-- 15 żywności, utrzymanie 2, udźwig 5, siła obrony ze wzoru. Drzewko zna A10 (III, A5) i A30 (III, A6). Te same liczby
 -- liczy `tests/test_siege_tower_miner.gd`. Gracz nie woła funkcji serwera. Testy biegną też na projekcie w chmurze,
 -- w transakcji, która się cofa.
 begin;
@@ -13,7 +13,7 @@ select plan(22);
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(array[private.unit_carry(27), private.unit_carry(28)], array[0, 5], 'udźwig: Wieża 0, Górnik 5');
-select is(array[private.unit_upkeep(27), private.unit_upkeep(28)], array[10, 1], 'utrzymanie: Wieża 10, Górnik 1');
+select is(array[private.unit_upkeep(27), private.unit_upkeep(28)], array[20, 2], 'utrzymanie: Wieża 20, Górnik 2 (×2 z ADR 0145)');
 select is(array[private.unit_class(27), private.unit_class(28)], array[-1, -1], 'inżynieria poza klasami bojowymi');
 select is(private.unit_res_cost(27), '{150, 0, 0, 0}'::bigint[], 'Wieża: 150 drewna');
 select is(private.unit_res_cost(28), '{0, 0, 15, 0}'::bigint[], 'Górnik: 15 żywności');
@@ -24,7 +24,7 @@ select is(private.unit_rules() -> 27, '[2, "A10", 46]'::jsonb, 'Wieża: epoka II
 select is(private.unit_rules() -> 28, '[2, "A30", 36]'::jsonb, 'Górnik: epoka III, A30, Kuźnia');
 select is(array[private.train_ms(27, 1), private.train_ms(28, 1)], array[150000, 30000]::bigint[],
   'czasy szkolenia na poziomie 1');
-select is(private.unit_upkeep(26), 8, 'Trebusz bez zmian');
+select is(private.unit_upkeep(26), 16, 'Trebusz bez zmian (16 od ADR 0145)');
 
 -- ---- drzewko ----
 select is(private.tech_tree() -> 'A10', '[2, ["A5"]]'::jsonb, 'A10 Wieże oblężnicze: epoka III, wymaga A5');

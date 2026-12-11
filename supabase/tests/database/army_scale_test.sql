@@ -24,9 +24,9 @@ select is(private.unit_goods_cost(30), '{"30": 1, "34": 15, "35": 3}'::jsonb, 'H
 select is(private.unit_goods_cost(1), '{"11": 2}'::jsonb, 'Oszczepnik: 2 oszczepy (2,5 w połowie w dół)');
 
 -- ---- utrzymanie ----
-select is(array[private.unit_upkeep(18), private.unit_upkeep(30)], array[3, 3], 'Kusznik i Hakownik 3 Ży/h');
-select is(array[private.unit_upkeep(0), private.unit_upkeep(2), private.unit_upkeep(6)], array[1, 1, 2],
-  'Topornik, Łucznik i Jeździec bez zmian');
+select is(array[private.unit_upkeep(18), private.unit_upkeep(30)], array[6, 6], 'Kusznik i Hakownik 6 Ży/h (3, od ADR 0145 ×2)');
+select is(array[private.unit_upkeep(0), private.unit_upkeep(2), private.unit_upkeep(6)], array[2, 2, 4],
+  'Topornik, Łucznik i Jeździec bez zmian skali armii (×2 z ADR 0145)');
 
 -- ---- uprawnienia ----
 select ok(not has_function_privilege('authenticated', 'private.unit_res_cost(integer)', 'execute')

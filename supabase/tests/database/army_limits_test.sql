@@ -8,8 +8,9 @@ set search_path = public, extensions;
 
 select plan(24);
 
--- S = a1 (20 toporników, bez budynków), K = a2 (20 jeźdźców, Dwór 2), R = a3 (20 jeźdźców, Dwór 2
--- i Rybak 1), T = a4 (50 taranów i 10 toporników, Dwór 6: epoka II, bo taran wymaga A6, #281; od #105 taran je 5 Ży/h). Ranking w paśmie 80 000 (bez
+-- S = a1 (20 toporników, bez budynków), K = a2 (20 jeźdźców, Dwór 2), R = a3 (20 jeźdźców, Dwór 3
+-- i Rybak 3), T = a4 (50 taranów i 10 toporników, Dwór 6: epoka II, bo taran wymaga A6, #281; od #105 taran je 5 Ży/h,
+-- od ADR 0145 10 Ży/h). Ranking w paśmie 80 000 (bez
 -- prawdziwych graczy), bo testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 create temp table limit_ids (id uuid primary key) on commit drop;
 insert into limit_ids values
@@ -21,7 +22,7 @@ update public.players set attack_rating = 80000, defense_rating = 80000, age = 0
 update public.players set age = 3 where id = '00000000-0000-0000-0000-0000000000a4';
 
 -- budynki [id, rodzaj, poziom, x, y, szer., wys.]: Dwór = 5, Rybak = 16, Koszary = 18;
--- oddziały [id, rodzaj, liczba]: topornik 0 (je 1), jeździec 6 (je 2), taran 11 (je 5, ADR 0046)
+-- oddziały [id, rodzaj, liczba]: topornik 0 (je 2), jeździec 6 (je 4), taran 11 (je 10, ADR 0046, ×2 z ADR 0145)
 insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000000a1', 21, 8, jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Szczupły'),
@@ -33,7 +34,7 @@ insert into public.castles (player_id, map_seed, save_version, data) values
     'recruitment', jsonb_build_object('squads', '[[1, 6, 10], [2, 6, 10]]'::jsonb))),
   ('00000000-0000-0000-0000-0000000000a3', 23, 8, jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Syty'),
-    'grid', jsonb_build_object('buildings', '[[1, 5, 2, 30, 30, 4, 4], [2, 16, 1, 40, 30, 2, 2]]'::jsonb),
+    'grid', jsonb_build_object('buildings', '[[1, 5, 3, 30, 30, 4, 4], [2, 16, 3, 40, 30, 2, 2]]'::jsonb),
     'research', jsonb_build_object('done', '["G18", "G19", "A2", "A43", "A7"]'::jsonb),
     'recruitment', jsonb_build_object('squads', '[[1, 6, 10], [2, 6, 10]]'::jsonb))),
   ('00000000-0000-0000-0000-0000000000a4', 24, 8, jsonb_build_object(
@@ -70,15 +71,15 @@ select is(private.army_limit('{"grid": {"buildings": "nie lista"}}'), 10, 'zły 
 -- ---- produkcja żywności (Recruitment.upkeep_limit) ----
 select is(private.food_production('{}'::jsonb), 20, 'sam gród: 20 Ży/h');
 select is(private.food_production('{"grid": {"buildings": [[1, 16, 1, 0, 0, 2, 2], [2, 16, 3, 0, 0, 2, 2], [3, 16, 0, 0, 0, 2, 2]]}}'),
-  140, 'Rybacy 1 i 3: 20 + 40 + 80, plac budowy nic nie daje');
+  128, 'Rybacy 1 i 3: 20 + 36 + 72 (ADR 0145), plac budowy nic nie daje');
 select is(private.food_production('{"grid": {"buildings": [[1, 16, 1, 0, 0, 2, 2], [2, 16, 3, 0, 0, 2, 2]]}, "research": {"done": ["G1", "G2"]}}'),
-  161, 'G2: +15 procent, w dół');
-select is(private.food_production('{"grid": {"buildings": [[1, 16, 7, 0, 0, 2, 2]]}}'), 220, 'Rybak 7 (epoka II, #262): 20 + 200');
+  147, 'G2: +15 procent, w dół');
+select is(private.food_production('{"grid": {"buildings": [[1, 16, 7, 0, 0, 2, 2]]}}'), 200, 'Rybak 7 (epoka II, #262): 20 + 180');
 select is(private.food_production('{"research": {"done": "G2"}}'), 20, 'zły typ listy badań');
 
 -- ---- utrzymanie jednostek (UnitTypes.UPKEEP) ----
 select is(array[private.unit_upkeep(0), private.unit_upkeep(6), private.unit_upkeep(11), private.unit_upkeep(15)],
-  array[1, 2, 5, 2], 'piechota 1, konnica 2, taran 5 (ADR 0046), Wóz 2');
+  array[2, 4, 10, 4], 'piechota 2, konnica 4, taran 10, Wóz 4 (ADR 0046, ×2 z ADR 0145)');
 
 -- ---- start ataku: limit miejsc ----
 select throws_ok(
@@ -93,19 +94,19 @@ select lives_ok(
 -- ---- start ataku: utrzymanie ----
 select throws_ok(
   $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000a2', null, 0::smallint, '[[6, 10], [6, 10]]', 1)$$,
-  'P0001', 'army_over_upkeep', '20 jeźdźców je 40 przy produkcji 20');
+  'P0001', 'army_over_upkeep', '20 jeźdźców je 80 przy produkcji 20');
 select lives_ok(
-  $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000a2', null, 0::smallint, '[[6, 10]]', 1)$$,
-  '10 jeźdźców je 20 i się mieści');
+  $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000a2', null, 0::smallint, '[[6, 5]]', 1)$$,
+  '5 jeźdźców je 20 i się mieści');
 select lives_ok(
   $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000a3', null, 0::smallint, '[[6, 10], [6, 10]]', 1)$$,
-  'z Rybakiem (60 Ży/h) 20 jeźdźców przechodzi');
+  'z Rybakiem 3 (92 Ży/h) 20 jeźdźców (80 Ży/h) przechodzi');
 select throws_ok(
   $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000a4', null, 0::smallint, '[[11, 10], [11, 10], [11, 10], [11, 10], [11, 10], [0, 10]]', 1)$$,
   'P0001', 'army_over_limit', '60 jednostek ponad 50 miejsc: najpierw limit miejsc');
 select throws_ok(
   $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000a4', null, 0::smallint, '[[11, 10], [11, 10], [11, 10], [11, 10], [11, 10]]', 1)$$,
-  'P0001', 'army_over_upkeep', '50 taranów mieści się w miejscach, ale je 250 Ży/h przy 20 (ADR 0046)');
+  'P0001', 'army_over_upkeep', '50 taranów mieści się w miejscach, ale je 500 Ży/h przy 20 (ADR 0046, ADR 0145)');
 
 reset role;
 select * from finish();

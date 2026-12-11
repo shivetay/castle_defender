@@ -1,6 +1,6 @@
 -- Testy Wozu bojowego (#627, ADR 0080, migracja `*_war_wagon.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: serwer zna 37 rodzajów jednostek; Wóz bojowy (36) to inżynieria epoki IV z Kuźni (36) po A25 Tabor wozowy
--- (epoka IV, po A12). Koszt 120 drewna, 20 żelaza (23), koń (21) i uprząż (19), udźwig 0, utrzymanie 4, szkolenie 90 s,
+-- (epoka IV, po A12). Koszt 120 drewna, 20 żelaza (23), koń (21) i uprząż (19), udźwig 0, utrzymanie 8, szkolenie 90 s,
 -- siła obrony 0. Osłona (manewr 7) oddziałem z wozem wymaga A25 zamiast A21, a Kot i Taran dalej A6. Bez towarów zapis
 -- odpada (`unit_no_goods`), zamek epoki III dostaje `unit_age`, a bez A25 `unit_locked`. Te same liczby liczy
 -- `tests/test_war_wagon.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni, a gracz nie woła funkcji
@@ -14,7 +14,7 @@ select plan(33);
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(private.unit_carry(36), 0, 'Wóz bojowy: udźwig 0');
-select is(private.unit_upkeep(36), 4, 'Wóz bojowy: utrzymanie 4 żywności na godzinę');
+select is(private.unit_upkeep(36), 8, 'Wóz bojowy: utrzymanie 8 żywności na godzinę (ADR 0145)');
 select is(private.unit_class(36), -1, 'Wóz bojowy to inżynieria');
 select is(private.unit_res_cost(36), '{120, 0, 0, 0}'::bigint[], 'Wóz bojowy: 120 drewna');
 select is(private.unit_goods_cost(36), '{"19": 1, "21": 1, "23": 20}'::jsonb, 'Wóz bojowy: uprząż, koń i 20 żelaza');

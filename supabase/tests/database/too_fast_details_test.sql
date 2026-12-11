@@ -10,8 +10,8 @@ select plan(9);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000d7a11');
 
--- Zamek: Dwór epoki I (5, ADR 0123), donżon i Kamieniołom `p_quarry` (na poziomie 1 kamień 20 + 40 = 60 na godzinę),
--- zapasy `p_amounts`.
+-- Zamek: Dwór epoki I (5, ADR 0123), donżon i Kamieniołom `p_quarry` (na poziomie 1 kamień 20 + 36 = 56 na godzinę,
+-- ADR 0145), zapasy `p_amounts`.
 create function pg_temp.castle(p_amounts jsonb, p_quarry integer default 1) returns jsonb language sql as $$
   select jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Gród'),
@@ -59,7 +59,7 @@ $$;
 insert into public.castles (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-0000000d7a11', 7311, 12, pg_temp.castle('[500, 300, 300, 50]'));
 
--- ---- economy_too_fast: kamień o 45 ponad 15 s produkcji (0,25 sztuki), tolerancja 5 minut = 5 + 2 ----
+-- ---- economy_too_fast: kamień o 45 ponad 15 s produkcji (ok. 0,23 sztuki), tolerancja 5 minut = ok. 4,7 + 2 ----
 select pg_temp.age_castle(interval '15 seconds');
 select pg_temp.as_a();
 set local role authenticated;

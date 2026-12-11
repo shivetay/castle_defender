@@ -2095,3 +2095,12 @@ Na dziś koniec tej nagrody za reklamę,No more of this ad reward today
 Ochrona %s,Guard %s
 "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas.","When ads are on, a seal sits in the bottom-right corner of the Warehouse card: one ad a day protects, for %d h, %d%% of stock from looting instead of %d%%. The attacker does not see it, and the card shows the time left."
 "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca.","When ads are on, a seal appears in the Expedition after tapping Scout: an ad gives a voucher. Your next scout on a player is sure to succeed, and the cost paid when sending returns to the treasury."
+Ten budynek ma już wszystkie dokupione miejsca,This building already has all its extra slots
+Za mało złota na miejsce ponad limit,Not enough gold for a slot over the limit
+"Dokup miejsce, %d zł","Buy slot, %d gold"
+Dokupić miejsce: %s?,Buy a slot: %s?
+"Limit +1 w każdej epoce, do końca sezonu.","Limit +1 in every age, until the season ends."
+Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per building.
+"Nowe miejsce za %d zł: %s, limit %d","New slot for %d gold: %s, limit %d"
+"Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do V. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce.","The limit of these buildings grows with the Manor's age: %s in ages I to V. Construction sites and ruins count toward it, and demolishing frees a slot."
+"Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu.","At the limit, the Build panel lets you buy at most %d slots over the limit with gold (%s). A bought slot counts in every age until the season ends."

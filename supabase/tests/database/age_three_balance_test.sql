@@ -31,7 +31,7 @@ select is(private.build_time_ms(2, 12), 11850000::bigint, 'brama III.2: ×395');
 select is(private.build_time_ms(1, 13), 4850000::bigint, 'palisada III.3: ×485');
 select is(private.build_time_ms(26, 15), 3600000::bigint, 'fosa III.5: ×720');
 select is(private.build_time_ms(5, 11), 0::bigint, 'Dwór w środku epoki III bez czasu (ADR 0123)');
-select is(private.build_time_ms(5, 15), 86400000::bigint, 'przebudowa Dworu na III: 24 h (#947)');
+select is(private.build_time_ms(5, 15), 93600000::bigint, 'przebudowa Dworu na III: 26 h (#947, ADR 0145)');
 select is(private.build_time_ms(3, 26), 0::bigint, 'poziomu 26 nie ma (epoka V, #956)');
 
 -- ---- premie poziomów 11–15 ----
@@ -40,13 +40,13 @@ select is(private.army_limit('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4]]}}'
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4], [2, 18, 15, 0, 0, 3, 3]]}}'), 150,
   'Koszary III.5: 2 za każdy z 15 poziomów');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 165, 'poziom Dworu przycięty do 25 (#956)');
-select is(private.food_production('{"grid": {"buildings": [[1, 16, 15, 0, 0, 2, 2], [2, 28, 15, 0, 0, 2, 2]]}}'), 1390,
-  'Rybak i Pole III.5: 20 + 570 + 800');
+select is(private.food_production('{"grid": {"buildings": [[1, 16, 15, 0, 0, 2, 2], [2, 28, 15, 0, 0, 2, 2]]}}'), 1253,
+  'Rybak i Pole III.5: 20 + 513 + 720 (ADR 0145: −10%)');
 select is(private.castle_capacity('{"grid": {"buildings": [[1, 25, 11, 0, 0, 2, 2]]}}'), 8500, 'Magazyn III.1: 1000 + 7500');
 select is(private.castle_capacity('{"grid": {"buildings": [[1, 25, 15, 0, 0, 2, 2]]}}'), 16000, 'Magazyn III.5: 1000 + 15000');
 select is(private.production_max('{}',
     '{"grid": {"buildings": [[1, 5, 15, 30, 30, 4, 4], [3, 4, 15, 10, 10, 2, 2], [4, 30, 15, 20, 10, 2, 2], [5, 6, 15, 10, 20, 2, 2]]}}'),
-  '{820, 590, 170, 0}'::bigint[], 'produkcja III.5: Chata drwala 800, Kamieniołom 570, Chata myśliwego 2 × 75');
+  '{740, 533, 170, 0}'::bigint[], 'produkcja III.5: Chata drwala 720, Kamieniołom 513, Chata myśliwego 2 × 75');
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[1, 5, 15, 30, 30, 4, 4], [6, 17, 15, 10, 20, 3, 3]]}}'),
   '{0, 0, 120, 0}'::bigint[], 'zużycie Stajni III.5: 12 cykli × 10 żywności');
 select is((select g.rate from private.goods_plan('{}', '{"grid": {"buildings": [[1, 5, 15, 30, 30, 4, 4], [5, 6, 15, 10, 20, 2, 2]]}}') g
@@ -64,7 +64,7 @@ select is((select sum(x.level)::integer from private.build_paid(
     '{"grid": {"buildings": [[1, 1, 11, 0, 0, 1, 1]]}, "queue": {"orders": [{"building_id": 1, "level": 12}]}}') x
     where x.queued), 12, 'zlecenie poziomu 12 w kolejce jest opłacone');
 select is(private.queue_head_ms('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4]]}, "queue": {"orders": [{"building_id": 1, "level": 15}]}}'),
-  86400000::bigint, 'przebudowa Dworu na III w toku: 24 h (#947)');
+  93600000::bigint, 'przebudowa Dworu na III w toku: 26 h (#947, ADR 0145)');
 
 -- ---- epoka zamku i przejście II → III ----
 select is(private.castle_age('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6"]}}'),
