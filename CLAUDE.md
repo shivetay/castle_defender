@@ -197,11 +197,13 @@ wygodą i tempem. Szczegóły są w skillach `supabase-security`, `pvp-anti-chea
 - Każda tabela w Supabase ma RLS, jawne i minimalne uprawnienia (także na kolumnach) oraz testy
   pgTAP w `supabase/tests/database`: właściciel tak, obcy gracz nie. Zmiana schematu bez zielonych
   testów RLS nie jest gotowa.
-- Migracje i inne zmiany na projekcie Supabase w chmurze robisz wyłącznie za zgodą właścicielki,
-  za każdym razem, z nazwą projektu. Po wgraniu uruchom doradców (`get_advisors`) i testy RLS na
-  projekcie w transakcji, która się cofa. Wersja migracji w historii projektu musi być numerem z nazwy
-  pliku; po `apply_migration` z MCP poprawiasz ją od razu (skill `supabase-security`, punkt 11), bo inaczej
-  wdrożenie funkcji Edge stanie.
+- Migracje i funkcje Edge wgrywa CI: workflow „Wdrożenie Supabase” (`deploy-supabase.yml`, ADR 0124) sam po
+  merge'u na `main` na projekt testowy, a na produkcję po ręcznym uruchomieniu z `target: production`
+  i zatwierdzeniu właścicielki. Agent migracji nie wgrywa: kończy na PR-ze z migracją i zielonymi testami pgTAP,
+  a w opisie PR pisze, że migrację wgra CI po merge'u. Ręczne zmiany na projekcie w chmurze (MCP, Dashboard)
+  to wyjątek na awarię CI, wyłącznie za zgodą właścicielki, za każdym razem, z nazwą projektu; wtedy po
+  `apply_migration` od razu poprawiasz wersję w historii (skill `supabase-security`, punkt 11). Po wdrożeniu
+  uruchom doradców (`get_advisors`).
 - Dane graczy: zbieraj tylko to, czego gra potrzebuje, każde nowe pole opisz w PR i kasuj je razem
   z kontem. Bez danych osobowych, tokenów i całych odpowiedzi API w logach (`print`, `push_warning`).
 - Nowe usługi zewnętrzne (reklamy, push, logowanie Google) i zmiany uprawnień Androida
