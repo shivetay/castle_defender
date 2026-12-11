@@ -22,7 +22,7 @@ Wersja 1.0 to pełna gra na Google Play: wszystkie 6 epok, cała zawartość z t
 | Wydarzenia | tygodniowe: jeden wspólny zamek-bot, który atakują wszyscy, z rankingiem najlepszych planów; weekendowe premie (np. 2× łup) |
 | Retencja | zadania dzienne (3 na dzień) i tygodniowe, osiągnięcia (ok. 50), nagroda za codzienne logowanie przez 7 dni (Dar władcy z kołem jarmarcznym, [[ADR/0119-dar-wladcy-nagroda-za-logowanie\|ADR 0119]]) |
 | Kosmetyka | sztandary, kolory dachów i murów, wzory tarcz; zdobywane w lidze, osiągnięciach i wydarzeniach, a część także do kupienia za pieniądze ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]) |
-| Onboarding | samouczek pierwszych 10 minut (budowa, obrona, pierwszy atak na bota), krótkie podpowiedzi przy wejściu do każdej epoki |
+| Onboarding | samouczek pierwszych 10 minut (budowa, obrona, pierwszy atak na bota), bez podpowiedzi przy wejściu do epoki ([[ADR/0142-samouczek-pierwszych-10-minut-i-pierwsza-wyprawa\|ADR 0142]]) |
 | Balans | statystyki jednostek, koszty i czasy w tabelach Supabase, zmieniane bez aktualizacji aplikacji; telemetria wyników bitew (procent wygranych na jednostkę i manewr) |
 | Bezpieczeństwo | weryfikacja każdej bitwy PvP przez Godot headless, limity tempa żądań, zgłaszanie podejrzanych wyników (lista kont z powtarzającymi się niezgodnościami weryfikacji w panelu admina, [[ADR/0122-lista-podejrzanych-kont-z-niezgodnosci-weryfikacji\|ADR 0122]]) |
 | Grafika i dźwięk | tryb Kronika, pogoda, animacja przebudowy przy zmianie epoki, proceduralna muzyka i efekty dźwiękowe, paleta dla daltonistów |

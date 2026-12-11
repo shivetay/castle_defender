@@ -93,6 +93,8 @@ var refresh_affordable := false
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 
+## Przycisk do podświetlenia przez samouczek (#57, TutorialHints): Target albo NONE.
+var hint_target: int = Target.NONE
 var _pressed: int = Target.NONE
 ## Trwa płatne odświeżenie: stara lista zostaje, a nieudane szukanie przywraca `_search_before`.
 var _refreshing := false
@@ -188,7 +190,7 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var bounds := Hud.content_bounds(get_viewport_rect().size, Hud.safe_area_in_view(get_viewport()))
-	if bounds.x != content_left or bounds.y != content_right:
+	if bounds.x != content_left or bounds.y != content_right or hint_target != Target.NONE:  # puls ramki samouczka
 		content_left = bounds.x
 		content_right = bounds.y
 		queue_redraw()
@@ -432,6 +434,21 @@ func _draw() -> void:
 			_pressed == Target.PLAN, not plan_enabled(), true)
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), age,
 			_pressed == Target.CLOSE, false)
+	var hint := hint_rect(hint_target, view, content_left, content_right)
+	if hint.has_area():
+		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
+
+
+## Prostokąt celu `t` do podświetlenia przez samouczek (#57): karta, Planuj albo Kampania; pusty dla reszty.
+static func hint_rect(t: int, view: Vector2, left: float, right: float) -> Rect2:
+	if t == Target.PLAN:
+		return plan_rect(view, right)
+	if t == Target.BOTS:
+		return bots_rect(view, left)
+	var cards := card_rects(left, right)
+	if t >= Target.CARD and t - Target.CARD < cards.size():
+		return cards[t - Target.CARD]
+	return Rect2()
 
 
 ## Karta celu w ramce epoki (#673): wybrana (albo wciśnięta) jasna z tekstem w INK; stany zwiadu

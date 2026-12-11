@@ -352,3 +352,17 @@ func test_english_wiki() -> bool:
 	assert_true(WikiPanel.tab_rect(0, RIGHT).position.x > LEFT, "zakładki EN w panelu")
 	Lang.locale = "pl"
 	return true
+
+
+## Samouczek (#57): hasło z pierwszymi 10 minutami i pierwszą Wyprawą, bez epoki.
+func test_tutorial_entry() -> bool:
+	var e := _find(WikiText.entries(S.CLASSES), "Samouczek")
+	assert_true(e != null, "hasło Samouczek")
+	var text := _text(e)
+	assert_true(text.contains("pierwsze 10 minut"), "pierwsze 10 minut")
+	assert_true(text.contains("Drzewcarz i Toporniki"), "pierwszy łańcuch produkcji")
+	assert_true(text.contains("zadanie obrony"), "obrona")
+	assert_true(text.contains("Wyprawę na pierwszy zamek"), "pierwsza Wyprawa")
+	assert_true(text.contains("wyłączysz w Ustawieniach"), "wyłączanie")
+	assert_eq(e.age, -1, "bez epoki")
+	return true

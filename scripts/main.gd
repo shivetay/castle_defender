@@ -364,6 +364,8 @@ var _selected_id := 0
 var _age_anim_start_ms := -1
 var _cursor := Rect2i()
 var _cursor_ok := true
+## Samouczek wskazuje Stróżę na mapie (#57, TutorialHints.Step.MAP_WATCH): pulsująca ramka wokół niej.
+var _watch_hint := false
 ## Podgląd budowy w trybie budowy (#509, ADR 0040): ramka bez kosztu do Buduj; null, gdy go nie ma.
 var _preview: BuildPreview
 ## Trofeum sezonu (sezon, liga) wybrane w zakładce Trofea (#822) do postawienia w trybie budowy; (0, 0): brak.
@@ -4268,28 +4270,62 @@ func _refresh_tutorial() -> void:
 		build_panel.hint_target = BuildPanel.Target.NONE
 	if recruit_panel != null:
 		recruit_panel.hint_target = RecruitPanel.Target.NONE
+	if target_picker != null:
+		target_picker.hint_target = TargetPicker.Target.NONE
+		bot_picker.hint_target = BotPicker.Target.NONE
+		army_picker.hint_target = ArmyPicker.Target.NONE
+		attack_panel.hint_target = AttackPanel.Target.NONE
 	if not TutorialHints.active(tutorial_state, pve_cleared):
 		hud.goal_text = ""
+		_set_watch_hint(false)
 		return
-	hud.goal_text = TutorialGoals.text(pve_cleared, grid, research, recruitment)
-	if build_panel == null or recruit_panel == null:
+	hud.goal_text = TutorialGoals.text(pve_cleared, grid, research, recruitment, defense, bots_beaten)
+	if build_panel == null or recruit_panel == null or target_picker == null:
+		_set_watch_hint(false)
 		return
 	var ui := _tutorial_ui()
-	var s := TutorialHints.step(TutorialGoals.current(pve_cleared, grid, research, recruitment), ui)
+	var s := TutorialHints.step(TutorialGoals.current(pve_cleared, grid, research, recruitment, defense, bots_beaten), ui)
 	var tip := TutorialHints.tip(s)
 	if not tip.is_empty():
 		hud.goal_text = tip
 	hud.hint_target = TutorialHints.hud_target(s)
 	build_panel.hint_target = TutorialHints.build_target(s)
 	recruit_panel.hint_target = TutorialHints.recruit_target(s, ui)
+	target_picker.hint_target = TutorialHints.target_picker_target(s, ui)
+	bot_picker.hint_target = TutorialHints.bot_picker_target(s)
+	army_picker.hint_target = TutorialHints.army_picker_target(s)
+	attack_panel.hint_target = TutorialHints.attack_panel_target(s)
+	_set_watch_hint(s == TutorialHints.Step.MAP_WATCH)
+
+
+## Ramka wokół Stróży na mapie (#57): mapa przerysowuje się co klatkę, póki ramka pulsuje, i raz, gdy znika.
+func _set_watch_hint(on: bool) -> void:
+	if on or _watch_hint:
+		queue_redraw()
+	_watch_hint = on
 
 
 func _tutorial_ui() -> TutorialHints.Ui:
 	var ui := TutorialHints.Ui.new()
 	ui.build_open = build_panel.visible
 	ui.recruit_open = recruit_panel.visible
-	ui.other_open = (hud.overlay or battle_view != null or defense_panel.visible or planner.visible
+	# ekrany Wyprawy (#57) mają własne wskazania, więc nie liczą się jako „inne”
+	ui.targets_open = target_picker.visible
+	ui.bots_open = bot_picker.visible
+	ui.army_open = army_picker.visible
+	ui.army_tab = army_picker.active
+	ui.army_ready = army_picker.can_confirm()
+	ui.plan_open = planner.visible and attack_panel.visible
+	ui.other_open = battle_view != null or ((hud.overlay or defense_panel.visible or planner.visible
 			or tutorial_prompt != null or siege_prompt.visible) and not ui.build_open and not ui.recruit_open
+			and not ui.expedition_open())
+	ui.target_bots.clear()
+	for t: TargetSearch.Target in target_picker.targets:
+		ui.target_bots.append(t.bot_idx if t.is_bot else -1)
+	ui.target_selected = target_picker.selected
+	ui.bots_selected = bot_picker.selected
+	ui.bots_tab = bot_picker.age_tab
+	ui.watch_card_open = hud.is_card_open() and hud.card_pve
 	ui.build_category = build_panel.category
 	ui.build_selected = build_panel.selected
 	ui.building = hud.building
@@ -5345,6 +5381,10 @@ func _draw() -> void:
 		var ok := _selected_id != 0 or _cursor_ok
 		CastleView.draw_frame(self, Rect2i(frame.position * TerrainMap.CELL, frame.size * TerrainMap.CELL),
 				Palette.VALID if ok else Palette.ACCENT)
+	var watch := grid.watchtower_id()
+	if _watch_hint and watch != 0:
+		var r := grid.buildings[watch]
+		TutorialHints.draw_frame(self, Rect2(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL), Time.get_ticks_msec())
 	if defense_panel != null and defense_panel.visible:
 		_draw_defence()
 

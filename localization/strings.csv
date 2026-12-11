@@ -1670,6 +1670,7 @@ Zmienisz to w Ustawieniach,You can change this in Settings
 Tak,Yes
 Nie teraz,Not now
 Dotknij wolnego pola na mapie,Tap a free spot on the map
+Dotknij Stróży na mapie,Tap the Watch post on the map
 "Kwatery się budują, poczekaj","Quarters are being built, wait"
 "Żołnierze się szkolą, poczekaj","Soldiers are training, wait"
 · przy nicku,· by your name
@@ -1812,6 +1813,8 @@ Wyszkol 150 żołnierzy (Wojsko),Train 150 soldiers (Army)
 Zbadaj A39 Drzewcarstwo (Badania),Research A39 Shaftmaking (Research)
 "Postaw Drzewcarza (Buduj, Wytwórcy)","Build a Shaftmaker (Build, Crafts)"
 Wyszkol 60 Toporników,Train 60 Axemen
+Daj oddziałowi zadanie (Obrona),Give a squad a task (Defence)
+"Zdobądź 1. zamek (Stróża, Wyprawa)","Take the 1st castle (Watch post, Raid)"
 Zbadaj G18 Łowiectwo (Badania),Research G18 Hunting (Research)
 Postaw Chatę łowczego,Build a Huntsman's lodge
 Zbadaj A40 Cięciwy ze ścięgien,Research A40 Sinew strings
@@ -2071,3 +2074,6 @@ Fort Pięciu Bastionów,Five Bastion Fort
 Cytadela Graniczna,Border Citadel
 Twierdza Marszałkowska,Marshal's Fortress
 Cytadela Koronna,Crown Citadel
+"Pasek Cel prowadzi przez pierwsze 10 minut: wojsko z Kwater, Drzewcarz i Toporniki, zadanie obrony i pierwsza fala Oblężenia.","The Goal bar guides you through the first 10 minutes: troops from the Quarters, the Shaftmaker and Axemen, a defence task and the first Siege wave."
+"Po pierwszej fali ruszasz ze Stróży na Wyprawę na pierwszy zamek kampanii. Ramka pokazuje, czego dotknąć.","After the first wave you set out from the Watch post on a Raid against the first campaign castle. A frame shows what to tap."
+"Cele tylko podpowiadają i niczego nie blokują. Samouczek wyłączysz w Ustawieniach.","Goals only suggest and block nothing. You can turn the tutorial off in Settings."
