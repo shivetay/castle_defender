@@ -83,8 +83,8 @@ func test_cost_and_time() -> bool:
 func test_age_five_tabs() -> bool:
 	assert_eq(ResearchPanel.codes_in(TechTree.Branch.DEFENSE, 4, 4), ["O15", "O17"] as Array[String], "Obrona V")
 	assert_eq(ResearchPanel.codes_in(TechTree.Branch.ECONOMY, 4, 4), ["G13"] as Array[String], "Gospodarka V")
-	assert_eq(ResearchPanel.codes_in(TechTree.Branch.ATTACK, 4, 4), ["A56", "A57", "A15"] as Array[String],
-			"Atak V (od #963 z A15 Muszkiet)")
+	assert_eq(ResearchPanel.codes_in(TechTree.Branch.ATTACK, 4, 4), ["A56", "A57", "A15", "A58"] as Array[String],
+			"Atak V (od #963 z A15 Muszkiet, od #964 z A58 Gwintówka)")
 	assert_eq(ResearchPanel.last_tab_age(), 4, "ostatnia podzakładka to epoka V")
 	var b := Hud.content_bounds(VIEW, Rect2())
 	for code: String in WANT:

@@ -6,10 +6,10 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#963: Muszkieter, ADR 0135).
-const UNITS_MIGRATION := "res://supabase/migrations/20270114100000_musketeer.sql"
-## Najnowsza wersja `private.consumption_max` (#963: drewno muszkietu).
-const MILL_MIGRATION := "res://supabase/migrations/20270114100000_musketeer.sql"
+## Najnowsze koszty i utrzymanie jednostek (#964: Strzelec wyborowy, ADR 0136).
+const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
+## Najnowsza wersja `private.consumption_max` (#964: drewno gwintówki).
+const MILL_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #960 z Odlewnią dział).
 const BUILD_MIGRATION := "res://supabase/migrations/20270111100000_foundry.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia).
