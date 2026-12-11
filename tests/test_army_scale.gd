@@ -87,7 +87,8 @@ func test_light_rebalance() -> bool:
 	assert_eq(UnitTypes.resource_cost(U.RIDER), {R.FOOD: 15}, "konnica nie tanieje")
 	assert_eq(UnitTypes.upkeep(U.RIDER), 2, "utrzymanie konnicy bez zmian")
 	assert_eq(UnitTypes.resource_cost(U.RAM), {R.WOOD: 60}, "machina bez zmian")
-	for unit in UnitTypes.count():
+	# jednostki sprzed #862 (nowsze, od Hajduka #961, nie mają utrzymania „sprzed”)
+	for unit in UPKEEP_BEFORE_862.size():
 		if RecruitmentConfig.men_per_unit(unit) <= 10:
 			assert_eq(UnitTypes.upkeep(unit), UPKEEP_BEFORE_862[unit], "%s: utrzymanie bez zmian" % UnitTypes.unit_name(unit))
 	return true
