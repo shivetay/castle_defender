@@ -190,13 +190,12 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
-## Piechota i strzelcy 1, konnica (Jeździec, Kopijnik, Zwiadowca) i Wóz (koń) 2, Kusznik 2 (#467, ADR 0041).
-## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
-## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622),
-## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626), Wóz bojowy 4 (#627), Rycerz konny 2
-## jak konnica (#469), Harcownik 2 (#817), Hajduk 1 (#961), Gwardzista 1 (#962), Muszkieter 1 (#963), Strzelec
-## wyborowy 1 (#964). Skala armii (#862, ADR 0121): Kusznik i Hakownik 3. ADR 0145 (#1025): każda liczba wyżej ×2
-## (piechota 2, konnica 4, Taran 10). Decyzja balansowa właścicielki, TYMCZASOWE.
+## Liczby po ADR 0145 (#1025, utrzymanie ×2): piechota i strzelcy 2, konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz
+## konny #469, Harcownik #817) i Wóz (koń) 4, Kusznik i Hakownik 6 (#467, #622, skala armii #862, ADR 0121).
+## Machiny potrzebują obsługi (#105, ADR 0046): Taran 10, Kot 8, Cieśla, Drabiniarz i Górnik 2, Balista 6, Perriera 10,
+## Mangonela 12, Trebusz 16, Wieża oblężnicza 20. Proch: Taraśnica 8, Kolubryna 12, Bombarda 16 (#626), Wóz bojowy 8
+## (#627). Pikinier, Drab, Ogniomistrz, Hajduk, Gwardzista, Muszkieter i Strzelec wyborowy 2 jak piechota.
+## Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2,
 		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2]
 
