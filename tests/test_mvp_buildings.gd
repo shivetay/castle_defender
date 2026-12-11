@@ -117,10 +117,10 @@ func test_farm_and_quarry_produce() -> bool:
 	var farm := grid.place(_spot(grid, K.FARM), K.FARM, 1)
 	assert_true(farm != 0, "Pole stoi")
 	var with_farm := Economy.rates(grid)
-	assert_eq(with_farm[R.FOOD] - base[R.FOOD], 60, "Pole 1: +60 Ży/h")
+	assert_eq(with_farm[R.FOOD] - base[R.FOOD], 54, "Pole 1: +54 Ży/h (ADR 0145)")
 	var quarry := grid.place(_spot(grid, K.QUARRY), K.QUARRY, 3)
 	assert_true(quarry != 0, "Kamieniołom stoi")
-	assert_eq(Economy.rates(grid)[R.STONE] - base[R.STONE], 80, "Kamieniołom 3: +80 Ka/h")
+	assert_eq(Economy.rates(grid)[R.STONE] - base[R.STONE], 72, "Kamieniołom 3: +72 Ka/h (ADR 0145)")
 	grid.place(_spot(grid, K.FARM), K.FARM, 0)
 	assert_eq(Economy.rates(grid)[R.FOOD], with_farm[R.FOOD], "plac budowy Pola nic nie daje")
 	# limit utrzymania (#214) rośnie razem z żywnością z Pola

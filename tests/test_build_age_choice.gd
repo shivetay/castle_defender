@@ -258,8 +258,8 @@ func test_build_panel_production_follows_chosen_age() -> bool:
 	var lv := Ages.total_level(2, 1)
 	var rate := int((EconomyConfig.BUILDING_PRODUCTION[K.LUMBER_HUT][1] as Array)[lv - 1])
 	assert_true(BuildPanel.describe(K.LUMBER_HUT, 2, lv).contains("+%d Dr/h" % rate), "Chata rębacza z epoki III")
-	assert_true(BuildPanel.describe(K.LUMBER_HUT, 0, 1).contains("+60 Dr/h"), "epoka I: poziom 1")
-	assert_true(BuildPanel.describe(K.LUMBER_HUT).contains("+60 Dr/h"), "bez poziomu: start rodzaju")
+	assert_true(BuildPanel.describe(K.LUMBER_HUT, 0, 1).contains("+54 Dr/h"), "epoka I: poziom 1")
+	assert_true(BuildPanel.describe(K.LUMBER_HUT).contains("+54 Dr/h"), "bez poziomu: start rodzaju")
 	var cap := EconomyConfig.WAREHOUSE_CAPACITY[lv - 1]
 	assert_true(BuildPanel.describe(K.WAREHOUSE, 2, lv).contains("+%d pojemności" % cap), "Magazyn z epoki III")
 	var top := Ages.total_level(3, 1)

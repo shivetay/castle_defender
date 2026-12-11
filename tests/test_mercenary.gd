@@ -87,8 +87,8 @@ func test_stats_costs_and_tech_from_note() -> bool:
 			"Drab z notatki Jednostki")
 	assert_eq(UnitTypes.resource_cost(d), {R.FOOD: 13}, "13 żywności (lekka ×1,25, #862)")
 	assert_eq(UnitTypes.goods_cost(d), {G.IRON_AXE: 1}, "topór żelazny")
-	assert_eq([UnitTypes.upkeep(d), UnitTypes.carry(d), RecruitmentConfig.TRAIN_TIME_S[d]], [1, 5, 25],
-			"utrzymanie 1/h, udźwig 5, 25 s")
+	assert_eq([UnitTypes.upkeep(d), UnitTypes.carry(d), RecruitmentConfig.TRAIN_TIME_S[d]], [2, 5, 25],
+			"utrzymanie 2/h (ADR 0145), udźwig 5, 25 s")
 	assert_true(TechTree.effect("A52").contains("Drab") and not TechTree.effect("A52").contains("wkrótce"),
 			"A52 odblokowuje Draba")
 	assert_true(AttackPlan.unit_can(M.LADDERS, d), "idzie w Szturm z drabinami")

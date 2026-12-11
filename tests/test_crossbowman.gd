@@ -61,7 +61,7 @@ func test_stats_costs_and_tech_from_note() -> bool:
 			"Kusznik z notatki Jednostki")
 	assert_eq(UnitTypes.resource_cost(u), {R.FOOD: 23}, "23 żywności (strzelecka ×1,5, #862)")
 	assert_eq(UnitTypes.goods_cost(u), {G.CROSSBOW: 1, G.BOLT: 15}, "kusza i 15 bełtów (#862)")
-	assert_eq(UnitTypes.upkeep(u), 3, "utrzymanie 3/h (#862)")
+	assert_eq(UnitTypes.upkeep(u), 6, "utrzymanie 6/h (#862, ×2 z ADR 0145)")
 	assert_eq(UnitTypes.carry(u), 5, "udźwig jak piechota")
 	assert_eq(RecruitmentConfig.TRAIN_TIME_S[u], 45, "45 s szkolenia")
 	assert_true(TechTree.effect("A8").contains("Kusznik") and not TechTree.effect("A8").contains("wkrótce"),

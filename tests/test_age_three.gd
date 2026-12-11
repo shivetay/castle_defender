@@ -116,9 +116,9 @@ func test_age_three_curve() -> bool:
 		assert_eq(BuildConfig.time_mult(kind, 10), 255, "umocnienie %d II.5" % kind)
 		for i in forts.size():
 			assert_eq(BuildConfig.time_mult(kind, 11 + i), forts[i], "umocnienie %d poziom %d" % [kind, 11 + i])
-	# Dwór (ADR 0123): przebudowa na epokę III to suma dawnych poziomów 11–15, czas 24 h (#947)
+	# Dwór (ADR 0123): przebudowa na epokę III to suma dawnych poziomów 11–15, czas 26 h (#947, ADR 0145)
 	assert_eq(BuildConfig.cost(K.MANOR, 15), [27600, 22900, 22900, 0] as Array[int], "przebudowa Dworu na epokę III")
-	assert_eq(BuildConfig.time_ms(K.MANOR, 15), 24 * HOUR, "przebudowa Dworu na III: 24 h")
+	assert_eq(BuildConfig.time_ms(K.MANOR, 15), 26 * HOUR, "przebudowa Dworu na III: 26 h")
 	return true
 
 
@@ -142,10 +142,10 @@ func test_nothing_cheaper_or_shorter_on_10_to_11() -> bool:
 ## Premie poziomów 11–15 (ADR 0022): tabela z PR, każda ma 15 wartości i nic nie spada.
 func test_age_three_bonus_tables() -> bool:
 	var prod: Dictionary = EconomyConfig.BUILDING_PRODUCTION
-	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(10, 15), [500, 570, 640, 720, 800], "Chata rębacza 11–15")
-	assert_eq((prod[K.FARM][1] as Array).slice(10, 15), [500, 570, 640, 720, 800], "Pole 11–15")
-	assert_eq((prod[K.FISHER][1] as Array).slice(10, 15), [350, 400, 450, 510, 570], "Rybak 11–15")
-	assert_eq((prod[K.QUARRY][1] as Array).slice(10, 15), [350, 400, 450, 510, 570], "Kamieniołom 11–15")
+	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(10, 15), [450, 513, 576, 648, 720], "Chata rębacza 11–15 (−10%, ADR 0145)")
+	assert_eq((prod[K.FARM][1] as Array).slice(10, 15), [450, 513, 576, 648, 720], "Pole 11–15")
+	assert_eq((prod[K.FISHER][1] as Array).slice(10, 15), [315, 360, 405, 459, 513], "Rybak 11–15")
+	assert_eq((prod[K.QUARRY][1] as Array).slice(10, 15), [315, 360, 405, 459, 513], "Kamieniołom 11–15")
 	assert_eq(EconomyConfig.WAREHOUSE_CAPACITY.slice(10, 15), [7500, 9000, 11000, 13000, 15000], "Magazyn 11–15")
 	assert_eq(GoodsConfig.LEVEL_PERCENT.slice(10, 15), [850, 950, 1050, 1150, 1250], "tempo wytwórców 11–15")
 	assert_eq(BattleConfig.LEVEL_HP_PERCENT.slice(10, 15), [1260, 1430, 1610, 1800, 2000], "wytrzymałość 11–15")

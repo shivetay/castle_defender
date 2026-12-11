@@ -7,9 +7,9 @@ const U := UnitTypes.Unit
 const L := AttackPick.Limit
 
 
-## Limity: 3 oddziały (epoka I), 30 miejsc, 30 Ży/h.
+## Limity: 3 oddziały (epoka I), 30 miejsc, 60 Ży/h (30 toporników po 2 Ży/h, ADR 0145).
 func _caps() -> Array[int]:
-	return [3, 30, 30] as Array[int]
+	return [3, 30, 60] as Array[int]
 
 
 ## Repro #653 i #659: 10 toporników, 5 toporników, oszczepnicy, łucznicy i świeża balista.
@@ -54,14 +54,14 @@ func test_limits_name_the_reason() -> bool:
 	assert_eq(AttackPick.limit_of(rec, [1, 2, 3] as Array[int], caps), L.OK, "3 oddziały, 30 jednostek")
 	assert_eq(AttackPick.limit_of(rec, [1, 2, 3, 4] as Array[int], caps), L.AGE, "4. oddział ponad limit epoki")
 	assert_eq(AttackPick.limit_of(rec, [1, 2, 4] as Array[int], [3, 20, 99] as Array[int]), L.ARMY, "25 jednostek na 20 miejsc")
-	# balista je 2 Ży/h: 10 + 2 = 12 ponad 11
-	assert_eq(AttackPick.limit_of(rec, [1, 5] as Array[int], [3, 30, 11] as Array[int]), L.FOOD, "utrzymanie ponad produkcję")
+	# toporniki jedzą 2 Ży/h, balista 6 (ADR 0145): 20 + 6 = 26 ponad 25
+	assert_eq(AttackPick.limit_of(rec, [1, 5] as Array[int], [3, 30, 25] as Array[int]), L.FOOD, "utrzymanie ponad produkcję")
 	assert_eq(AttackPick.limit_of(rec, [] as Array[int], caps), L.OK, "pusty wybór mieści się")
 	var wide: Array[int] = [2, 99, 99]
 	assert_eq(AttackPick.waves_limit(rec, [[1, 2], [3, 4]], wide), L.OK, "dwie fale po limicie epoki")
 	assert_eq(AttackPick.waves_limit(rec, [[1], [2, 3, 4]], wide), L.AGE, "2. fala ponad limit epoki")
 	assert_eq(AttackPick.waves_limit(rec, [[1, 2], [3]], [2, 25, 99] as Array[int]), L.ARMY, "miejsca dla obu fal")
-	assert_eq(AttackPick.waves_limit(rec, [[1], [5]], [2, 99, 11] as Array[int]), L.FOOD, "utrzymanie dla obu fal")
+	assert_eq(AttackPick.waves_limit(rec, [[1], [5]], [2, 99, 25] as Array[int]), L.FOOD, "utrzymanie dla obu fal")
 	for limit: int in [L.AGE, L.ARMY, L.FOOD]:
 		var text := AttackPick.limit_message(limit)
 		assert_true(not text.is_empty() and PixelFont.text_width(text) <= 296, "komunikat %d mieści się w pasku" % limit)
@@ -73,8 +73,8 @@ func test_choice_over_limit_is_trimmed() -> bool:
 	var rec := _army()
 	var pick := AttackPick.new()
 	pick.choose([[1, 2, 3], []], rec.attack_ids())
-	assert_eq(pick.resolve(rec, [] as Array[int], [2, 30, 30] as Array[int]), [1, 2] as Array[int], "limit epoki 2")
-	assert_eq(pick.resolve(rec, [] as Array[int], [3, 15, 30] as Array[int]), [1] as Array[int], "15 miejsc: jeden oddział")
+	assert_eq(pick.resolve(rec, [] as Array[int], [2, 30, 60] as Array[int]), [1, 2] as Array[int], "limit epoki 2")
+	assert_eq(pick.resolve(rec, [] as Array[int], [3, 15, 60] as Array[int]), [1] as Array[int], "15 miejsc: jeden oddział")
 	return true
 
 

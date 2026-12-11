@@ -10,6 +10,7 @@ const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const G := GoodsConfig.Good
 const R := EconomyConfig.Res
+const ArmyScale := preload("res://tests/test_army_scale.gd")
 const C := RecruitmentConfig.UnitClass
 const SIDE := Battle.Side
 const T0 := 1_000_000
@@ -86,8 +87,8 @@ func test_stats_costs_and_tech() -> bool:
 			"Strzelec wyborowy z ustaleń #964")
 	assert_eq(UnitTypes.resource_cost(u), {R.FOOD: 20}, "20 żywności")
 	assert_eq(UnitTypes.goods_cost(u, 4), {G.RIFLE: 1, G.BULLET: 10, G.POWDER: 2}, "gwintówka, 10 kul i 2 prochu")
-	assert_eq([UnitTypes.upkeep(u), UnitTypes.carry(u), RecruitmentConfig.TRAIN_TIME_S[u]], [1, 5, 80],
-			"utrzymanie 1/h, udźwig 5 jak Muszkieter, 80 s")
+	assert_eq([UnitTypes.upkeep(u), UnitTypes.carry(u), RecruitmentConfig.TRAIN_TIME_S[u]], [2, 5, 80],
+			"utrzymanie 2/h (ADR 0145), udźwig 5 jak Muszkieter, 80 s")
 	assert_eq(RecruitmentConfig.men_per_unit(u), RecruitmentConfig.MEN_PER_CLASS[C.SPECIAL], "ludzie jak specjalni")
 	assert_true(UnitTypes.in_attack(u) and UnitTypes.in_defense(u), "atakuje i broni")
 	assert_eq(UnitTypes.successor(u), -1, "bez następcy")
@@ -438,7 +439,7 @@ func test_server_migration_knows_sharpshooter() -> bool:
 	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
 	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
-	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
+	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", ArmyScale.UPKEEP_BEFORE_1025],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
 		assert_true(sql.contains("%s = %s" % [pair[0], str(pair[1])]) and sql.contains("array%s" % str(pair[1])),
 				pair[0] as String)

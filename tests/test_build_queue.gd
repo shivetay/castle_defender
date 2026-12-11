@@ -193,8 +193,8 @@ func test_economy_switches_rates_at_completion() -> bool:
 				q.update(t, grid, economy)
 		runs.append(economy.amounts.duplicate())
 	assert_eq(runs[1], runs[0], "co 7 s = jednym skokiem")
-	# 45 s po 20/h, potem 3 h − 45 s po 80/h (gród 20 + chata 60)
-	var wood: int = EconomyConfig.START[R.WOOD] - 80 + (20 * 45 * SEC + 80 * (3 * HOUR - 45 * SEC)) / HOUR
+	# 45 s po 20/h, potem 3 h − 45 s po 74/h (gród 20 + chata 54, ADR 0145)
+	var wood: int = EconomyConfig.START[R.WOOD] - 80 + (20 * 45 * SEC + 74 * (3 * HOUR - 45 * SEC)) / HOUR
 	assert_eq(runs[0][R.WOOD], wood, "drewno liczone odcinkami")
 	return true
 
