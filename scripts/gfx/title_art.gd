@@ -85,9 +85,6 @@ const MOON_Y := 30
 const LIGHTS_MS := 400
 ## Choinka przed bramą (szerokość, wysokość z pniem).
 const TREE := Vector2i(15, 22)
-## Padający śnieg: jeden płatek na FLAKE_AREA px² ekranu, kołysze się w rytmie FLAKE_SWAY.
-const FLAKE_AREA := 360
-const FLAKE_SWAY: Array[int] = [0, 1, 1, 0]
 ## Zwis girlandy na murze w kolejnych kolumnach (dwa łuki na 8 px).
 const GARLAND_SAG: Array[int] = [0, 1, 1, 2, 2, 1, 1, 0]
 
@@ -248,21 +245,6 @@ static func sleigh_at(size: Vector2i, time_ms: int) -> Vector2i:
 	var u := float(o) / float(SLEIGH_FLIGHT_MS)
 	var x := roundi(lerpf(float(size.x), float(-SLEIGH.x), u))
 	return Vector2i(x, moon_center(size).y - 8 + roundi(sin(u * TAU * 1.5) * 3.0))
-
-
-## Liczba płatków padającego śniegu na ekranie `size`.
-static func flake_count(size: Vector2i) -> int:
-	return size.x * size.y / FLAKE_AREA
-
-
-## Płatek `k` w chwili `time_ms`: opada w swoim tempie, kołysze się i dryfuje w lewo, zawija się w ekranie.
-static func flake_at(size: Vector2i, k: int, time_ms: int) -> Vector2i:
-	var speed := 9 + PixelCanvas.hash2(k, 120, SEED) % 14
-	var h := size.y + 4
-	var y := (PixelCanvas.hash2(k, 121, SEED) % h + time_ms * speed / 1000) % h - 2
-	var sway := FLAKE_SWAY[(time_ms / 500 + PixelCanvas.hash2(k, 122, SEED)) % FLAKE_SWAY.size()]
-	var drift := time_ms * (1 + k % 3) / 1000
-	return Vector2i(posmod(PixelCanvas.hash2(k, 123, SEED) % size.x + sway - drift, size.x), y)
 
 
 # --- Warstwy (raz dla rozmiaru ekranu) ------------------------------------------------------------
@@ -1155,7 +1137,7 @@ static func paint(sink: Sink, size: Vector2i, time_ms: int, theme: GameTheme = n
 		_paint_embers(sink, size, time_ms)
 		_paint_shots(sink, size, time_ms)
 	if winter and t.has(GameTheme.Part.SNOWFALL):
-		_paint_snowfall(sink, size, time_ms)
+		Snowfall.paint(sink.fill, size, time_ms)
 	sink.blit("logo", Vector2i.ZERO)
 
 
@@ -1178,14 +1160,6 @@ static func _paint_lights(sink: Sink, size: Vector2i, time_ms: int) -> void:
 	var n := Palette.FAIRY_LIGHTS.size()
 	for i in lights.size():
 		sink.fill(Rect2i(lights[i], Vector2i.ONE), Palette.FAIRY_LIGHTS[(i + time_ms / LIGHTS_MS) % n])
-
-
-## Padający śnieg: płatki 1 px, co siódmy bliższy (2 px).
-static func _paint_snowfall(sink: Sink, size: Vector2i, time_ms: int) -> void:
-	for k in flake_count(size):
-		var p := flake_at(size, k, time_ms)
-		var near := k % 7 == 0
-		sink.fill(Rect2i(p, Vector2i(2 if near else 1, 1)), Palette.SNOW[3] if near or k % 3 == 0 else Palette.SNOW[2])
 
 
 ## Oblegający przestępują z nogi na nogę (każdy we własnym rytmie), niosący pochodnie mają płomień.

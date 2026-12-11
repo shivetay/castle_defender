@@ -8,6 +8,8 @@ extends RefCounted
 ## (poszarpane przejście z cieniem stoku i jasną krawędzią), brzegi ścieżek i wody, mosty oraz drobne
 ## ozdoby, dzięki czemu mapa 512×512 px generuje się bez widocznego przycięcia.
 ## Siatkę budowy (krzyżyki na rogach kratek trawy) rysuje osobno build_grid, jako warstwę nad terenem.
+## Zimą (motyw z panelu admina, #729, ADR 0142) gotowy obraz przechodzi przez winterize: trawa pod śniegiem,
+## ścieżki i żwir z ubitego śniegu, woda skuta lodem, śnieg na najjaśniejszych kamieniach. Tylko wygląd.
 @warning_ignore_start("integer_division")
 
 const VARIANTS := 8
@@ -75,8 +77,8 @@ class RoadArt:
 		return tiles[TerrainRenderer._path_axis(map, c) * VARIANTS + TerrainRenderer._variant(map, c)].get_pixel(p.x & 7, p.y & 7)
 
 
-## Teren w epoce zamku `age` (0 = I): od niej zależą tylko drogi i most.
-static func render(map: TerrainMap, age: int = 0) -> Image:
+## Teren w epoce zamku `age` (0 = I): od niej zależą tylko drogi i most. `winter`: zimowe podłoże.
+static func render(map: TerrainMap, age: int = 0, winter: bool = false) -> Image:
 	age = clampi(age, 0, Ages.COUNT - 1)
 	var cell := TerrainMap.CELL
 	var img := Image.create(map.size * cell, map.size * cell, false, Image.FORMAT_RGBA8)
@@ -123,7 +125,51 @@ static func render(map: TerrainMap, age: int = 0) -> Image:
 	for y in map.size:
 		for x in map.size:
 			_draw_decor(img, map, Vector2i(x, y))
+	if winter:
+		winterize(img)
 	return img
+
+
+## Zamiana kolorów podłoża z lata na zimowe (Palette.WINTER_TERRAIN), piksel po pikselu w jednym przebiegu
+## po danych obrazu. Most, kamyki i obrys zostają.
+static func winterize(img: Image) -> void:
+	var swap := _winter_swap()
+	var data := img.get_data().to_int32_array()
+	for i in data.size():
+		var to: Variant = swap.get(data[i])
+		if to != null:
+			data[i] = to as int
+	img.set_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, data.to_byte_array())
+
+
+## Słownik koloru lata na kolor zimy, oba jako int32 pikseli RGBA8 (jak w PackedInt32Array obrazu).
+static func _winter_swap() -> Dictionary:
+	var pairs: Array[Array] = []
+	for i in Palette.TERRAIN_GRASS.size():
+		pairs.append([Palette.TERRAIN_GRASS[i], Palette.SNOW_GROUND[i]])
+	for i in Palette.TERRAIN_PATH.size():
+		pairs.append([Palette.TERRAIN_PATH[i], Palette.TRODDEN_SNOW[i]])
+	for i in Palette.TERRAIN_WATER.size():
+		pairs.append([Palette.TERRAIN_WATER[i], Palette.ICE[i]])
+	pairs.append([Palette.TERRAIN_FLOWER[0], Palette.SNOW_GROUND[5]])
+	pairs.append([Palette.TERRAIN_FLOWER[1], Palette.SNOW_GROUND[4]])
+	# żwir: baza i jasny ton jak ubity śnieg, koleina najciemniejsza
+	pairs.append([Palette.TERRAIN_GRAVEL[0], Palette.TRODDEN_SNOW[1]])
+	pairs.append([Palette.TERRAIN_GRAVEL[1], Palette.TRODDEN_SNOW[2]])
+	pairs.append([Palette.TERRAIN_GRAVEL[2], Palette.TRODDEN_SNOW[3]])
+	pairs.append([Palette.TERRAIN_GRAVEL[3], Palette.TRODDEN_SNOW[0]])
+	pairs.append([Palette.TERRAIN_COBBLE[3], Palette.SNOW_GROUND[6]])
+	pairs.append([Palette.TERRAIN_SLAB[3], Palette.SNOW_GROUND[6]])
+	var out := {}
+	for p: Array in pairs:
+		out[_pixel_int(p[0] as Color)] = _pixel_int(p[1] as Color)
+	return out
+
+
+## Kolor jako int32 piksela RGBA8 (bajty R, G, B, A; liczba ze znakiem, jak w to_int32_array).
+static func _pixel_int(c: Color) -> int:
+	var v := c.to_abgr32()
+	return v - (1 << 32) if v >= (1 << 31) else v
 
 
 ## Siatka budowy (#667, ADR 0068): przezroczysty obraz wielkości mapy z krzyżykiem na każdym rogu kratek

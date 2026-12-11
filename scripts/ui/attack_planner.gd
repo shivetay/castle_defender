@@ -74,7 +74,8 @@ func open(target: BotCastle, attack_plan: AttackPlan, army: Array, current_age: 
 	banner = banner_league
 	if bot != target or _terrain_age != terrain_age(target):
 		_terrain_age = terrain_age(target)
-		_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(target.grid.terrain, _terrain_age))
+		_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(target.grid.terrain, _terrain_age,
+				GameTheme.current.has(GameTheme.Part.TERRAIN)))
 	bot = target
 	_render_fog()
 	states = {}

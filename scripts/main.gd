@@ -431,6 +431,8 @@ func _ready() -> void:
 	textures.warm_up()
 	ambient = AmbientView.new()
 	ambient.setup(grid, textures)
+	ambient.winter = GameTheme.current.has(GameTheme.Part.TERRAIN)
+	ambient.snowfall = GameTheme.current.has(GameTheme.Part.SNOWFALL)
 	add_child(ambient)
 
 	camera = PanZoomCamera.new()
@@ -1514,7 +1516,8 @@ func _tick() -> void:
 ## Teren w epoce zamku (drogi i most, #667): rysuje się na nowo tylko przy zmianie epoki Dworu.
 func _refresh_terrain() -> void:
 	_terrain_age = grid.age()
-	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain, _terrain_age))
+	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain, _terrain_age,
+			GameTheme.current.has(GameTheme.Part.TERRAIN)))
 
 
 ## Przebudowa Dworu skończona, czyli zamek wszedł w nową epokę (#34). Zamek, budynki i premie
