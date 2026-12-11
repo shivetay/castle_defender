@@ -108,3 +108,35 @@ func test_hud_orient_button_for_three_by_two() -> bool:
 	hud.free()
 	assert_true(PixelFont.text_width("3×2") <= Hud.BUTTON_SIZE.x - 2, "etykieta mieści się na przycisku")
 	return true
+
+
+## Obrócony Kamieniołom (#368, review #1003): stos ciosów stoi na podwórzu pod wyrobiskiem, w obrazie 16×24,
+## a nie za jego prawą krawędzią: obrys spodu stosu leży niżej niż obrys wyrobiska.
+func test_rotated_quarry_keeps_yard_inside() -> bool:
+	for lv in range(2, 6):
+		var img := BuildingArt.make_image(K.QUARRY, lv, BuildingTypes.State.INTACT, 0, false, 0, Vector2i(2, 3))
+		assert_eq(img.get_size(), Vector2i(16, 24), "obraz 2×3")
+		var row := img.get_height() - 2
+		var ink := 0
+		for x in range(2, 7):
+			if img.get_pixel(x, row).a > 0.0:
+				ink += 1
+		assert_true(ink >= 3, "obrys pod stosem ciosów na poziomie %d" % lv)
+	return true
+
+
+## Wybór innego rodzaju w trwającym trybie budowy (Zmień) zeruje orientację i długość odcinka (review #1003).
+func test_selecting_other_kind_resets_orientation() -> bool:
+	var hud := Hud.new()
+	hud.select_build_kind(K.STABLE)
+	hud.set_building(true)
+	hud.segment_vertical = true
+	hud.select_build_kind(K.STABLE)
+	assert_true(hud.segment_vertical, "ten sam rodzaj zostawia orientację")
+	hud.select_build_kind(K.FARM)
+	assert_true(not hud.segment_vertical, "inny rodzaj zaczyna poziomo")
+	hud.segment_length = 3
+	hud.select_build_kind(K.PALISADE)
+	assert_eq(hud.segment_length, 1, "i od jednej kratki")
+	hud.free()
+	return true
