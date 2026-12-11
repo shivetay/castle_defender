@@ -214,6 +214,10 @@ w sekcji „Następny etap”.
   zostaje do szkolenia). Partyzana to drzewce (×2 przeciw konnicy), szarży nie łamie. Koszt (tymczasowy): 20 żywności,
   kirys i partyzana, szkolenie 80 s. Nowe towary od V.1: kirys z Płatnerza (3 żelaza i skóra) i partyzana z Kuźni
   (2 żelaza i 4 drewna). Migracja `guardsman` uczy serwer jednostki 40 i 40 towarów (wgrywa właścicielka).
+- Muszkieter (#963, A15, ADR 0135): strzelec epoki V z Placu łuczniczego, następca Hakownika (ten zostaje do
+  szkolenia). Muszkiet z 6 kratek, wolne przeładowanie jak Hakownik, salwy jeszcze nie ma (#1001). Koszt (tymczasowy):
+  24 żywności, muszkiet, 15 kul i 3 prochu, szkolenie 80 s. Nowy towar od V.1: muszkiet z Puszkarza (3 żelaza i drewno).
+  Migracja `musketeer` uczy serwer jednostki 41, 41 towarów i A15 (wgrywa właścicielka).
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
   ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622),
