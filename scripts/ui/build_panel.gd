@@ -18,8 +18,10 @@ signal place_requested(kind: int, age: int)
 ## Postaw w zakładce Trofea (#822): trofeum Sezonu `season` w wariancie ligi `league`.
 signal trophy_requested(season: int, league: int, place: int)
 signal closed
+## Potwierdzony zakup miejsca ponad limit rodzaju `kind` za złoto (#1025, ADR 0145).
+signal slot_requested(kind: int)
 
-enum Target { NONE = -1, CLOSE = 1, PLACE = 2, BUILD_AGE = 50, TAB = 100, AGE_TAB = 150, TILE = 200 }
+enum Target { NONE = -1, CLOSE = 1, PLACE = 2, BUY_SLOT = 3, BUILD_AGE = 50, TAB = 100, AGE_TAB = 150, TILE = 200 }
 
 const TAB_Y := ResearchPanel.TAB_Y
 const TAB_H := ResearchPanel.TAB_H
@@ -52,6 +54,15 @@ const PLACE_LABEL := "Postaw"
 ## Szerokość przycisku przełącznika epoki nowego budynku (#664, I/II/III/IV w dolnym rzędzie, bez napisu przed nim).
 const BUILD_AGE_W := 18
 const CLOSE_LABEL := "Zamknij"
+## Limit budynków produkcji (#1025): przycisk zakupu miejsca ponad limit i okno potwierdzenia.
+const LIMIT_LABEL := "Limit %d/%d"
+const SLOT_LABEL := "Dokup miejsce, %d zł"
+const SLOT_TITLE := "Dokupić miejsce: %s?"
+const SLOT_LINES: Array[String] = ["Limit +1 w każdej epoce, do końca sezonu.", "Najwyżej %d miejsca ponad limit na rodzaj."]
+const SLOT_YES_LABEL := "Kup %d Zł"
+const SLOT_BACK_LABEL := "Wróć"
+## Wewnętrzny margines napisu przycisku zakupu miejsca (px z każdej strony).
+const SLOT_PAD := 4
 ## Zakładka Trofea (#822): za kategoriami budynków, wąska, z ikoną trofeum w kolorze ligi TROPHY_ICON_LEAGUE.
 const TROPHY_TAB := 4
 const TROPHY_TAB_W := 16
@@ -135,6 +146,10 @@ var trophies: Array[Vector3i] = []
 var placed_seasons: Array[int] = []
 ## Zaznaczone trofeum w zakładce Trofea (indeks w `trophies`).
 var trophy_pick := 0
+## Miejsca ponad limit kupione za złoto (BuildQueue.building_slots, #1025); ustawia main przy otwarciu i po zakupie.
+var building_slots: Dictionary[int, int] = {}
+## Otwarte okno potwierdzenia zakupu miejsca ponad limit zaznaczonego budynku (#1025).
+var slot_confirm := false
 
 var _pressed: int = Target.NONE
 ## Rysunki trofeów (poziom rysunku BuildingArt.trophy_level → tekstura), robione raz.
@@ -144,6 +159,7 @@ static var _trophy_tex: Dictionary[int, ImageTexture] = {}
 func open() -> void:
 	visible = true
 	_pressed = Target.NONE
+	slot_confirm = false
 	select(selected)
 
 
@@ -171,6 +187,7 @@ func select(kind: int) -> void:
 func _select_kind(kind: int) -> void:
 	selected = kind
 	build_age = default_age(kind)
+	slot_confirm = false
 
 
 ## Epoki, od których można postawić `kind` przy tym Dworze i badaniach (#664).
@@ -197,9 +214,27 @@ func can_place_trophy() -> bool:
 ## Czy Postaw stawia zaznaczony budynek: odblokowany i, gdy jest jeden na zamek (BuildingTypes.one_per_castle:
 ## Poborca, Warsztat oblężniczy, #980), jeszcze nie stoi ani nie jest w budowie (jak BuildQueue.Result.ONE_PER_CASTLE).
 func can_place() -> bool:
-	if not BuildConfig.is_unlocked(selected, research):
+	if not BuildConfig.is_unlocked(selected, research) or at_limit():
 		return false
 	return not (BuildingTypes.one_per_castle(selected) and built_kinds.values().has(selected))
+
+
+## Limit zaznaczonego budynku przy tym Dworze z kupionymi miejscami albo -1 bez limitu (BuildConfig.count_limit).
+func selected_limit() -> int:
+	return BuildConfig.count_limit(selected, manor_level, int(building_slots.get(selected, 0)))
+
+
+## Czy zaznaczony budynek doszedł do limitu (jak BuildQueue.Result.LIMIT): nowego się nie postawi (#959, #1025).
+func at_limit() -> bool:
+	var limit := selected_limit()
+	return limit > 0 and built_count(built_kinds, selected) >= limit
+
+
+## Cena miejsca ponad limit zaznaczonego budynku, gdy doszedł do limitu i można je jeszcze dokupić, inaczej -1 (#1025).
+func slot_price() -> int:
+	if not at_limit() or not BuildConfig.has_building_slots(selected):
+		return -1
+	return BuildConfig.building_slot_price(int(building_slots.get(selected, 0)))
 
 
 ## Liczba epok przełącznika budowy zaznaczonego budynku; w zakładce Trofea bez przełącznika.
@@ -346,6 +381,18 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 static func place_rect(view: Vector2, right: float) -> Rect2:
 	var r := close_rect(view, right)
 	return Rect2(r.position - Vector2(Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP, 0), r.size)
+
+
+## Dokup miejsce (#1025) na lewo od Postaw, w rzędzie Postaw i Zamknij, szerokie na napis z ceną `price`.
+static func slot_rect(view: Vector2, right: float, price: int) -> Rect2:
+	var r := place_rect(view, right)
+	var w := PixelFont.text_width(slot_label(price)) + 2 * SLOT_PAD
+	return Rect2(Vector2(r.position.x - Hud.BUTTON_GAP - w, r.position.y), Vector2(w, r.size.y))
+
+
+## Napis przycisku zakupu miejsca ponad limit za `price` zł.
+static func slot_label(price: int) -> String:
+	return Lang.t(SLOT_LABEL) % price
 
 
 ## Przyciski przełącznika epoki nowego budynku (#664) w dolnym rzędzie panelu szczegółów, od lewego
@@ -609,8 +656,7 @@ func _input(event: InputEvent) -> void:
 	if touch == null:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, category, age_tab, age,
-			_age_count(), trophies.size() if in_trophies() else -1)
+	var t := _target_at(touch.position)
 	if touch.pressed:
 		_pressed = t
 		return
@@ -621,7 +667,29 @@ func _input(event: InputEvent) -> void:
 		_activate(was)
 
 
+## Element pod punktem `p`: w oknie zakupu miejsca (#1025) tylko Kup (PLACE) i Wróć (CLOSE), poza nim też Dokup miejsce.
+func _target_at(p: Vector2) -> int:
+	var view := get_viewport_rect().size
+	if slot_confirm:
+		if place_rect(view, content_right).has_point(p):
+			return Target.PLACE
+		return Target.CLOSE if close_rect(view, content_right).has_point(p) else Target.NONE
+	var price := slot_price() if not in_trophies() else -1
+	if price >= 0 and slot_rect(view, content_right, price).has_point(p):
+		return Target.BUY_SLOT
+	return target_at(p, view, content_left, content_right, category, age_tab, age, _age_count(),
+			trophies.size() if in_trophies() else -1)
+
+
 func _activate(t: int) -> void:
+	if slot_confirm:
+		slot_confirm = false
+		if t == Target.PLACE and slot_price() >= 0:
+			slot_requested.emit(selected)
+		return
+	if t == Target.BUY_SLOT:
+		slot_confirm = true
+		return
 	if in_trophies() and t >= Target.TILE:
 		trophy_pick = t - Target.TILE
 	elif in_trophies() and t == Target.PLACE:
@@ -696,6 +764,9 @@ func _draw() -> void:
 		PixelFont.draw_centered(self, text, label, Palette.INK if on else Palette.WOOD[2], on)
 	var box := detail_box(view, content_left, content_right)
 	PixelUi.panel(self, box, theme)
+	if slot_confirm:
+		_draw_slot_confirm(view, box, theme)
+		return
 	var x := content_left + TEXT_IN
 	var lines := detail_lines(selected, research, economy, int(content_right - content_left) - 2 * TEXT_IN, ruler_perk, age,
 			BuildConfig.age_start_level(selected, build_age),
@@ -705,7 +776,12 @@ func _draw() -> void:
 		var l: Array = lines[i]
 		if i == 0:
 			PixelUi.ribbon(self, box, l[0] as String, theme)
-			PixelFont.draw_right(self, content_right - TEXT_IN, box.position.y + 4, l[2] as String, Palette.THATCH[2], true)
+			# rodzaj przy limicie (#959, #1025): zamiast stanu liczba stojących i limit
+			var state := l[2] as String
+			if at_limit():
+				state = Lang.t(LIMIT_LABEL) % [built_count(built_kinds, selected), selected_limit()]
+			PixelFont.draw_right(self, content_right - TEXT_IN, box.position.y + 4, state,
+					Palette.ACCENT if at_limit() else Palette.THATCH[2], true)
 			continue
 		var tokens: PackedStringArray = l[3] if l.size() > 3 else PackedStringArray()
 		Hud.draw_highlighted(self, Vector2(x, y), l[0] as String, l[1] as Color, tokens, Palette.ACCENT)
@@ -717,11 +793,35 @@ func _draw() -> void:
 	for i in age_rects.size():
 		PixelUi.framed_button(self, age_rects[i], age_tab_label(ages[i]), theme,
 				ages[i] == build_age or _pressed == Target.BUILD_AGE + i, false)
+	var price := slot_price()
+	if price >= 0:
+		Hud.paint_button(self, slot_rect(view, content_right, price), slot_label(price), _pressed == Target.BUY_SLOT,
+				economy != null and economy.amounts[EconomyConfig.Res.GOLD] < price)
 	Hud.paint_button(self, place_rect(view, content_right), Lang.t(PLACE_LABEL), _pressed == Target.PLACE, not can_place())
 	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
-	var hint := target_rect(hint_target, view, content_left, content_right, category, age_tab, age, ages.size())
+	var hint :=target_rect(hint_target, view, content_left, content_right, category, age_tab, age, ages.size())
 	if hint.has_area():
 		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
+
+
+## Tytuł i linie okna zakupu miejsca ponad limit rodzaju `kind` (#1025): na ile i jak długo działa.
+static func slot_confirm_lines(kind: int) -> Array[String]:
+	return [Lang.t(SLOT_TITLE) % BuildingTypes.name_of(kind), Lang.t(SLOT_LINES[0]),
+			Lang.t(SLOT_LINES[1]) % BuildConfig.MAX_BUILDING_SLOTS]
+
+
+## Okno potwierdzenia zakupu miejsca (#1025) w panelu szczegółów: pytanie na wstędze, skutki, Kup za cenę i Wróć.
+func _draw_slot_confirm(view: Vector2, box: Rect2, theme: int) -> void:
+	var texts := slot_confirm_lines(selected)
+	PixelUi.ribbon(self, box, texts[0], theme)
+	var y := box.position.y + BODY_Y
+	for i in range(1, texts.size()):
+		for l in PixelFont.wrap(texts[i], int(content_right - content_left) - 2 * TEXT_IN, 2):
+			PixelFont.draw_text(self, Vector2(content_left + TEXT_IN, y), l, Palette.THATCH[2])
+			y += LINE_STEP
+	Hud.paint_button(self, place_rect(view, content_right), Lang.t(SLOT_YES_LABEL) % maxi(slot_price(), 0),
+			_pressed == Target.PLACE, false)
+	Hud.paint_button(self, close_rect(view, content_right), Lang.t(SLOT_BACK_LABEL), _pressed == Target.CLOSE, false)
 
 
 ## Zakładka Trofea (#822): kafelek na trofeum z kolekcji (rysunek w kolorze ligi i sezon), niżej szczegóły

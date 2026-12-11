@@ -572,6 +572,7 @@ func _ready() -> void:
 	build_panel.place_requested.connect(_on_place_requested)
 	build_panel.trophy_requested.connect(_on_trophy_requested)
 	build_panel.closed.connect(_on_build_panel_closed)
+	build_panel.slot_requested.connect(_on_build_slot_requested)
 
 	queue_panel = QueuePanel.new()
 	queue_panel.queue = queue
@@ -1721,6 +1722,7 @@ func _on_build_panel_opened() -> void:
 	build_panel.ruler = grid.ruler
 	build_panel.manor_level = grid.manor_level()
 	build_panel.built_kinds = grid.kinds
+	build_panel.building_slots = queue.building_slots
 	build_panel.trophies = net.trophies
 	build_panel.placed_seasons = placed_seasons(grid)
 	net.load_trophies()
@@ -3765,6 +3767,22 @@ func _on_queue_buy_slot() -> void:
 		hud.message = queue.message(result)
 		return
 	hud.message = Lang.t("Nowe miejsce w kolejce za %d zł, kolejka %d") % [price, queue.capacity()]
+	_save()
+	queue_redraw()
+
+
+## Zakup miejsca ponad limit rodzaju `kind` za złoto (#1025, ADR 0145), potwierdzony w panelu budowy. Zapis zamku
+## niesie zakup na serwer, który pobiera cenę z bilansu złota i zapisuje miejsce przy zamku.
+func _on_build_slot_requested(kind: int) -> void:
+	_tick()
+	var price := queue.next_building_slot_price(kind)
+	var result := queue.buy_building_slot(kind, economy)
+	if result != BuildQueue.Result.OK:
+		hud.message = queue.message(result)
+		return
+	build_panel.building_slots = queue.building_slots
+	hud.message = Lang.t("Nowe miejsce za %d zł: %s, limit %d") % [price, BuildingTypes.name_of(kind),
+			queue.count_limit(grid, kind)]
 	_save()
 	queue_redraw()
 
