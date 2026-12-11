@@ -4,13 +4,14 @@
 -- 15 kul (34) i 3 prochu (35), udźwig 5, utrzymanie 1, szkolenie 80 s, siła obrony 20 (w garnizonie 21). Muszkiet robi
 -- Puszkarz (43) od poziomu 21 (V.1) z 3 żelaza i drewna, 18 na godzinę na V.1. Bez towarów zapis odpada
 -- (`unit_no_goods`), zamek epoki IV dostaje `unit_age`, a bez A15 `unit_locked`; A15 w epoce IV i bez A13 też odpada.
+-- Muszkiety w zapisie zaraz po poprzednim odpadają jako `goods_too_fast`, a bez żelaza jako `goods_no_inputs`.
 -- Te same liczby liczy `tests/test_musketeer.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni, a gracz
 -- nie woła funkcji serwera. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(47);
+select plan(50);
 
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (Muszkieter 41, od #964 Strzelec wyborowy 42)');
@@ -113,16 +114,20 @@ create trigger castles_economy_free_after after insert or update of data on publ
   for each row execute function pg_temp.economy_free();
 
 -- Zamek epoki V: Dwór V.5, Plac łuczniczy V.1, badania do A15, oddziały `p_squads` i zapas 41 towarów z {towar: ilość}.
-create function pg_temp.castle(p_squads jsonb, p_goods jsonb) returns jsonb language sql as $$
-  select jsonb_build_object('grid',
-      '{"buildings": [[1, 5, 25, 30, 30, 2, 2], [2, 20, 21, 10, 10, 2, 2]]}'::jsonb,
-    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A40", "A41", "A44", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15"]}'::jsonb,
+-- `p_gunsmith` dokłada Puszkarza V.1 (z A55 i jej wymaganiami), który robi muszkiety.
+create function pg_temp.castle(p_squads jsonb, p_goods jsonb, p_gunsmith boolean default false) returns jsonb language sql as $$
+  select jsonb_build_object('grid', jsonb_build_object('buildings',
+      '[[1, 5, 25, 30, 30, 2, 2], [2, 20, 21, 10, 10, 2, 2]]'::jsonb
+        || case when p_gunsmith then '[[3, 43, 21, 20, 20, 2, 2]]'::jsonb else '[]'::jsonb end),
+    'research', jsonb_build_object('done',
+      '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A40", "A41", "A44", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15"]'::jsonb
+        || case when p_gunsmith then '["G22", "G23", "A48", "A55"]'::jsonb else '[]'::jsonb end),
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb),
     'goods', jsonb_build_object('amounts',
       to_jsonb(array(select coalesce((p_goods ->> g::text)::integer, 0) from generate_series(0, 40) g order by g))))
 $$;
-grant execute on function pg_temp.castle(jsonb, jsonb) to authenticated;
+grant execute on function pg_temp.castle(jsonb, jsonb, boolean) to authenticated;
 
 -- Serwer ustawia zapas towarów zamku bez wyzwalaczy (stan zaufany).
 create function pg_temp.server_goods(p_goods jsonb) returns void language plpgsql as $$
@@ -133,19 +138,22 @@ begin
 end;
 $$;
 
-create function pg_temp.age_castle(p_ago interval) returns void language plpgsql as $$
+create function pg_temp.age_castle(p_ago interval, p_player uuid default '00000000-0000-0000-0000-0000000a9631')
+    returns void language plpgsql as $$
 begin
   alter table public.castles disable trigger castles_bump_revision;
-  update public.castles set updated_at = now() - p_ago where player_id = '00000000-0000-0000-0000-0000000a9631';
+  update public.castles set updated_at = now() - p_ago where player_id = p_player;
   alter table public.castles enable trigger castles_bump_revision;
 end;
 $$;
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000a9631'),
-  ('00000000-0000-0000-0000-0000000a9632');
--- konto sprzed 400 dni: zabudowa do Dworu V i badania z czasu gry
+  ('00000000-0000-0000-0000-0000000a9632'),
+  ('00000000-0000-0000-0000-0000000a9633');
+-- konta sprzed 400 i 500 dni: zabudowa do Dworu V (drugie też z Puszkarzem V.1) i badania z czasu gry
 update public.players set created_at = now() - interval '400 days' where id = '00000000-0000-0000-0000-0000000a9631';
+update public.players set created_at = now() - interval '500 days' where id = '00000000-0000-0000-0000-0000000a9633';
 insert into public.castles (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-0000000a9632', 79, 8, '{"grid": {"buildings": [[1, 5, 1, 30, 30, 2, 2]]}}');
 
@@ -169,6 +177,20 @@ select is((select data -> 'recruitment' -> 'squads' from public.castles where pl
   '[[1, 41, 1]]'::jsonb, 'oddział zapisany');
 select is_empty($$update public.castles set data = pg_temp.castle('[[1, 41, 1]]', '{}')
   where player_id = '00000000-0000-0000-0000-0000000a9632' returning player_id$$, 'cudzy zamek: 0 wierszy');
+-- muszkiety z Puszkarza w zapisie: zaraz po poprzednim za szybko, po godzinie bez żelaza (muszkiet to 3 żelaza)
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a9633", "role": "authenticated"}', true);
+select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
+  ('00000000-0000-0000-0000-0000000a9633', 78, 8, pg_temp.castle('[]', '{}', true))$$,
+  'gracz zakłada zamek epoki V z Puszkarzem V.1');
+select throws_ok($$update public.castles set data = pg_temp.castle('[]', '{"40": 8}', true)
+  where player_id = '00000000-0000-0000-0000-0000000a9633'$$, 'PT422', 'goods_too_fast',
+  '8 muszkietów zaraz po zapisie odrzuconych');
+reset role;
+select pg_temp.age_castle(interval '1 hour', '00000000-0000-0000-0000-0000000a9633');
+set local role authenticated;
+select throws_ok($$update public.castles set data = pg_temp.castle('[]', '{"40": 8}', true)
+  where player_id = '00000000-0000-0000-0000-0000000a9633'$$, 'PT422', 'goods_no_inputs',
+  '8 muszkietów po godzinie bez żelaza odrzuconych');
 select throws_ok($$select private.unit_rules()$$, '42501', null, 'gracz nie wywoła unit_rules');
 select throws_ok($$select private.unit_goods_cost(41)$$, '42501', null, 'gracz nie wywoła unit_goods_cost');
 select throws_ok($$select private.goods_recipes()$$, '42501', null, 'gracz nie wywoła goods_recipes');
