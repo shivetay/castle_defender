@@ -35,6 +35,7 @@ enum Unit {
 	KNIGHT,
 	HARCOWNIK,
 	HAJDUK,
+	GUARDSMAN,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -149,6 +150,11 @@ const UNITS: Array = [
 	# Ewolucja Puklerznika (EVOLUTIONS). Żywność i towary TYMCZASOWE.
 	["Hajduk", C.LIGHT, 4, 75, 20, 4, 4, "A56", K.BARRACKS, {R.FOOD: 19},
 			{G.ARQUEBUS: 1, G.SWORD: 1, G.BULLET: 5, G.POWDER: 1}],
+	# Ciężka epoki V (#962, ADR 0134): statystyki z notatki Jednostki. Kirys od Płatnerza i partyzana z Kuźni (5 żelaza
+	# pośrednio, najwięcej w grze). Partyzana to drzewce (ANTI_CAVALRY). Ewolucja Pikiniera (EVOLUTIONS). Żywność
+	# TYMCZASOWA.
+	["Gwardzista z partyzaną", C.HEAVY, 4, 150, 24, 2, 2, "A57", K.WARBAND_HOUSE, {R.FOOD: 20},
+			{G.CUIRASS: 1, G.PARTISAN: 1}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -162,10 +168,10 @@ const AGE_GOODS_COST := {
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny, Harcownik) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_hajduk.sql`),
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_guardsman.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -173,10 +179,10 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
 ## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622),
 ## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626), Wóz bojowy 4 (#627), Rycerz konny 2
-## jak konnica (#469), Harcownik 2 (#817), Hajduk 1 (#961). Skala armii (#862, ADR 0121): Kusznik i Hakownik 3. Decyzja
-## balansowa właścicielki, TYMCZASOWE.
+## jak konnica (#469), Harcownik 2 (#817), Hajduk 1 (#961), Gwardzista 1 (#962). Skala armii (#862, ADR 0121): Kusznik
+## i Hakownik 3. Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 3, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
-		1, 3, 1, 1, 4, 6, 8, 4, 2, 2, 1]
+		1, 3, 1, 1, 4, 6, 8, 4, 2, 2, 1, 1]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -185,7 +191,8 @@ const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 ## za starą jednostką, a starą da się dalej szkolić, także po odblokowaniu następcy (#663, ADR 0062).
 ## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Halabardnik → Pikinier od A24
 ## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wojownik z toporem → Drab od A52 (#623, ADR 0075). Kopijnik → Rycerz konny
-## od A51 (#469, ADR 0091). Puklerznik → Hajduk od A56 (#961, ADR 0131). Wytyczne kolejnych ścieżek: #519.
+## od A51 (#469, ADR 0091). Puklerznik → Hajduk od A56 (#961, ADR 0131). Pikinier → Gwardzista z partyzaną od A57
+## (#962, ADR 0134). Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.AXE_WARRIOR: Unit.MERCENARY,
 	Unit.ARCHER: Unit.REFLEX_ARCHER,
@@ -195,6 +202,7 @@ const EVOLUTIONS: Dictionary = {
 	Unit.CROSSBOWMAN: Unit.ARQUEBUSIER,
 	Unit.LANCER: Unit.KNIGHT,
 	Unit.BUCKLER_SWORDSMAN: Unit.HAJDUK,
+	Unit.PIKEMAN: Unit.GUARDSMAN,
 }
 
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
@@ -202,7 +210,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Kmieć", "Zwiadowca", "Wóz",
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
-		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk"]
+		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -246,6 +254,7 @@ const ROLES: Array[String] = [
 	"Ciężka jazda w zbroi płytowej. Pierwsze uderzenie to szarża ×2. Następca Kopijnika.",
 	"Konny oszczepnik: rzuca w biegu i odskakuje przed zwarciem. Nie bije budynków.",
 	"Salwa z rusznicy z 4 kratek, potem szabla wręcz (×1,5 przeciw strzelcom). Następca Puklerznika.",
+	"Ciężka piechota w kirysie. Partyzana z 2 kratek, ×2 przeciw konnicy. Następca Pikiniera.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.
@@ -299,8 +308,9 @@ static func counters_text(unit: int) -> String:
 	return ". ".join(parts) + "."
 
 
-## Jednostki z drzewcem: ×2 obrażeń przeciw konnicy (Włócznik, Halabardnik i Pikinier w notatce Jednostki).
-const ANTI_CAVALRY: Array[int] = [Unit.SPEARMAN, Unit.HALBERDIER, Unit.PIKEMAN]
+## Jednostki z drzewcem: ×2 obrażeń przeciw konnicy (Włócznik, Halabardnik i Pikinier w notatce Jednostki, Gwardzista
+## z partyzaną od #962).
+const ANTI_CAVALRY: Array[int] = [Unit.SPEARMAN, Unit.HALBERDIER, Unit.PIKEMAN, Unit.GUARDSMAN]
 const ANTI_CAVALRY_PERCENT := 200
 
 ## Bełt przebija pancerz (#467, ADR 0041): przeciw klasie ciężkiej ARMOR_PIERCING_PERCENT zamiast

@@ -13,6 +13,7 @@ extends RefCounted
 ## płaci w zamku epoki IV zamiast drewnianej Tarczy (UnitTypes.AGE_GOODS_COST).
 ## Powroźnik (#819, ADR 0101), pierwszy wytwórca epoki II, robi z lnu linę dla Taranu i Perriery.
 ## Gotowa Odlewnia dział (#960, ADR 0130) podwaja wyjście Kopalni rudy: 2 żelaza z cyklu przy tych samych wejściach.
+## Od poziomu 21 (V.1, #962, ADR 0134) Płatnerz robi kirysy, a Kuźnia partyzany dla Gwardzisty.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -33,6 +34,7 @@ enum Good {
 	POWDER,
 	IRON_BUCKLER,
 	ROPE,
+	CUIRASS, PARTISAN,
 }
 
 const NAMES: Array[String] = [
@@ -50,6 +52,7 @@ const NAMES: Array[String] = [
 	"Proch",
 	"Puklerz żelazny",
 	"Lina",
+	"Kirys", "Partyzana",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -159,6 +162,11 @@ const RECIPES: Array = [
 	## Powroźnik (#819, ADR 0101, epoka II): lina z 3 lnu od pierwszego poziomu (6), 8–15 na godzinę na II.1–II.5. Zjada
 	## 24–45 lnu na godzinę (Pole lnu daje 76–135). Bez złota (ADR 0033). TYMCZASOWE.
 	["ropemaker", 1, 2, {}, {G.FLAX: 3}, {G.ROPE: 1}, {}],
+	## Epoka V (#962, ADR 0134): od poziomu 21 (V.1), obok przepisów epok III–IV. Płatnerz: kirys z 3 żelaza i skóry,
+	## Kuźnia: partyzana z 2 żelaza i 4 drewna, po 18–22 na godzinę na V.1–V.5. Razem 5 żelaza na Gwardzistę, najwięcej
+	## w grze. Na końcu, więc przy braku żelaza biorą je ostatnie. TYMCZASOWE.
+	["armorer", 21, 1, {}, {G.IRON: 3, G.LEATHER: 1}, {G.CUIRASS: 1}, {}],
+	["forge", 21, 1, {R.WOOD: 4}, {G.IRON: 2}, {G.PARTISAN: 1}, {}],
 ]
 ## Tempo poziomów 1–25 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–25 (epoki III–V, ADR 0022, ADR 0060, ADR 0126) dalej o 100 na poziom.

@@ -67,7 +67,8 @@ const CLASSES: Array = [
 ## taraśnica (krótka lufa na lekkim łożu), kolubryna (długa lufa na łożu z kołami) i bombarda (gruba lufa z wylotem
 ## na ciężkim łożu), oraz wóz bojowy (wysoka ściana z desek ze strzelnicą i lufą nad burtą, na kołach), #627, rycerz
 ## konny (garnczkowy hełm ze szparą i czerwonym pióropuszem), #469, harcownik (oszczep wbity w podkowę), #817, hajduk
-## (szabla skrzyżowana z rusznicą, fioletowa rękojeść i dłonie epoki V), #961.
+## (szabla skrzyżowana z rusznicą, fioletowa rękojeść i dłonie epoki V), #961, gwardzista (partyzana z bocznymi
+## ostrzami obok kirysu z fioletowym pasem epoki V), #962.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -109,6 +110,7 @@ const UNITS: Array = [
 	["..r..", ".fEe.", "fiiie", "fEEEe", ".Eee."],
 	["...f.", "..l..", "fl.Ee", "f...e", ".Eee."],
 	["f...E", ".f.E.", "..v..", ".m.l.", "k...v"],
+	["fEf..", ".E...", ".wfEe", ".wEve", ".m.e."],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,
@@ -119,7 +121,8 @@ const UNITS: Array = [
 ## i bełty (dwa krótkie bełty z grotami), #465, oraz hakownica (ukośna lufa na drewnianym łożu z hakiem), #620,
 ## topór żelazny (szeroki stalowy obuch), pika (długie drzewce z małym grotem), napierśnik (stalowy pancerz
 ## tułowia bez hełmu) i kule (trzy stalowe kule), #621, proch (beczułka z lontem i iskrą), #616,
-## puklerz żelazny (okrągła stalowa tarcza z ciemnym umbem), #534, oraz lina (zwój skręconego lnu), #819.
+## puklerz żelazny (okrągła stalowa tarcza z ciemnym umbem), #534, lina (zwój skręconego lnu), #819, oraz kirys
+## (stalowy napierśnik z fioletowym pasem epoki V) i partyzana (drzewce z szerokim grotem i bocznymi ostrzami), #962.
 const GOODS: Array = [
 	["l...m", "lllwm", ".lwm.", "lwwwm", "l...m"],
 	["lwww.", "lllwm", "wllwm", "wwwwm", ".mmmm"],
@@ -159,6 +162,8 @@ const GOODS: Array = [
 	["...a.", ".kmi.", "kwwmk", "kmwmk", ".kkk."],
 	[".fEe.", "fEEEe", "EEiEe", "eEEEe", ".eee."],
 	[".tTt.", "tTyTt", "Ty.yT", "tTyTt", ".tTt."],
+	["f...e", "fEEEe", "fEvEe", ".EEe.", ".eve."],
+	["..fE.", ".fEEf", "..wf.", ".w...", "m...."],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),
