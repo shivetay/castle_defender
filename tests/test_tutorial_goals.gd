@@ -43,9 +43,14 @@ func _fortify(grid: BuildGrid) -> bool:
 	return true
 
 
-## Spełnia cel w stanie gry (do przejścia całej ścieżki w teście).
-func _satisfy(g: Array, grid: BuildGrid, research: Research, r: Recruitment) -> void:
+## Spełnia cel w stanie gry (do przejścia całej ścieżki w teście). `beaten`: jedna liczba, zdobyte zamki-boty.
+func _satisfy(g: Array, grid: BuildGrid, research: Research, r: Recruitment, defense: DefensePlan = null,
+		beaten: Array[int] = [0]) -> void:
 	match int(g[1]):
+		G.DEFENCE:
+			defense.set_task(r.squads[0].id, DefensePlan.Task.KEEP)
+		G.BOTS:
+			beaten[0] += 1
 		G.BUILT:
 			var kind := int(g[2])
 			if kind == K.GATE:
@@ -79,8 +84,8 @@ static func _slots(unit: int, men: int) -> int:
 
 ## Progi armii i jednostek są w ludziach (#862, ADR 0121): te same miejsca co przed zmianą skali.
 func test_goals_count_men() -> bool:
-	var slots := {1: [U.PEASANT, 6], 2: [U.PEASANT, 10], 5: [U.AXE_WARRIOR, 4], 16: [U.ARCHER, 4], 19: [U.AXE_WARRIOR, 10],
-			20: [U.ARCHER, 6], 21: [U.JAVELINEER, 6]}
+	var slots := {1: [U.PEASANT, 6], 4: [U.AXE_WARRIOR, 4], 7: [U.PEASANT, 10], 18: [U.ARCHER, 4], 21: [U.AXE_WARRIOR, 10],
+			22: [U.ARCHER, 6], 23: [U.JAVELINEER, 6]}
 	for i: int in slots:
 		var g: Array = TutorialGoals.GOALS[i]
 		var want: Array = slots[i]
@@ -99,24 +104,27 @@ func test_goals_lead_through_all_waves() -> bool:
 	var grid := _castle()
 	var research := Research.new()
 	var r := Recruitment.new()
-	assert_eq(TutorialGoals.text(0, grid, research, r), "Postaw Kwatery (Buduj, Wojsko)", "pierwszy cel")
+	var defense := DefensePlan.new()
+	var beaten: Array[int] = [0]
+	assert_eq(TutorialGoals.text(0, grid, research, r, defense), "Postaw Kwatery (Buduj, Wojsko)", "pierwszy cel")
 	var seen: Array[String] = []
 	var cleared := 0
 	var guard := 0
 	while cleared < PveWaves.COUNT and guard < 200:
 		guard += 1
-		var i := TutorialGoals.current(cleared, grid, research, r)
-		var shown := TutorialGoals.text(cleared, grid, research, r)
+		var i := TutorialGoals.current(cleared, grid, research, r, defense, beaten[0])
+		var shown := TutorialGoals.text(cleared, grid, research, r, defense, beaten[0])
 		seen.append(shown)
 		if i < 0:
 			assert_eq(shown, "Stróża: Oblężenie, fala %d z %d" % [cleared + 1, PveWaves.COUNT], "po celach Oblężenie")
 			cleared += 1
 		else:
-			_satisfy(TutorialGoals.GOALS[i], grid, research, r)
-			assert_true(TutorialGoals.current(cleared, grid, research, r) != i, "cel „%s” spełniony" % shown)
+			_satisfy(TutorialGoals.GOALS[i], grid, research, r, defense, beaten)
+			assert_true(TutorialGoals.current(cleared, grid, research, r, defense, beaten[0]) != i, "cel „%s” spełniony" % shown)
 	assert_eq(cleared, PveWaves.COUNT, "ścieżka prowadzi do końca")
-	assert_eq(TutorialGoals.text(PveWaves.COUNT, grid, research, r), "", "po 5. fali bez celów")
-	assert_eq(seen.size(), TutorialGoals.GOALS.size() + PveWaves.COUNT, "każdy cel raz, potem Oblężenie przed każdą falą")
+	assert_eq(TutorialGoals.text(PveWaves.COUNT, grid, research, r, defense, beaten[0]), "", "po 5. fali bez celów")
+	# „Wyszkol 150” jest spełnione już przez wojsko z pierwszych 10 minut (90 Chłopów i 60 Toporników)
+	assert_eq(seen.size(), TutorialGoals.GOALS.size() - 1 + PveWaves.COUNT, "każdy cel raz, potem Oblężenie przed każdą falą")
 	# kryterium #185: ścieżka wymaga co najmniej tych rzeczy
 	for kind: int in [K.HUNTER, K.BARRACKS, K.GATE]:
 		assert_true(grid.has_built(kind), "%s na ścieżce" % BuildingTypes.NAMES[kind])
@@ -131,12 +139,73 @@ func test_goals_follow_the_wave() -> bool:
 	var grid := _castle()
 	var research := Research.new()
 	var r := Recruitment.new()
-	grid.place(grid.spot_near(grid.buildings[grid.manor_id()].position, K.BARRACKS, 40), K.BARRACKS, 1)
-	var id := r.add_squad(U.PEASANT, 6)
-	assert_eq(TutorialGoals.text(0, grid, research, r), "Stróża: Oblężenie, fala 1 z 5", "przed falą 1 nic więcej")
-	assert_eq(TutorialGoals.text(1, grid, research, r), "Wyszkol 150 żołnierzy (Wojsko)", "po fali 1 kolejny cel")
+	var defense := DefensePlan.new()
+	for i in 6:
+		_satisfy(TutorialGoals.GOALS[i], grid, research, r, defense)
+	assert_eq(TutorialGoals.text(0, grid, research, r, defense), "Stróża: Oblężenie, fala 1 z 5", "przed falą 1 nic więcej")
+	assert_eq(TutorialGoals.text(1, grid, research, r, defense), "Zdobądź 1. zamek (Stróża, Wyprawa)", "po fali 1 Wyprawa")
+	assert_eq(TutorialGoals.text(1, grid, research, r, defense, 1), "Stróża: Oblężenie, fala 2 z 5", "po zamku fala 2")
+	var id := r.squads[0].id
 	r.apply_losses([id] as Array[int], [2] as Array[int])
-	assert_eq(TutorialGoals.text(0, grid, research, r), "Wyszkol 90 żołnierzy (Wojsko)", "po stratach znów szkolenie")
+	assert_eq(TutorialGoals.text(1, grid, research, r, defense, 1), "Wyszkol 150 żołnierzy (Wojsko)", "po stratach szkolenie")
+	return true
+
+
+## Pierwsze 10 minut (#57): wojsko, łańcuch Drzewcarza, zadanie obrony i fala 1, a po niej pierwsza Wyprawa.
+func test_first_ten_minutes_route() -> bool:
+	var want: Array[String] = ["Postaw Kwatery (Buduj, Wojsko)", "Wyszkol 90 żołnierzy (Wojsko)",
+			"Zbadaj A39 Drzewcarstwo (Badania)", "Postaw Drzewcarza (Buduj, Wytwórcy)", "Wyszkol 60 Toporników",
+			"Daj oddziałowi zadanie (Obrona)"]
+	for i in want.size():
+		assert_eq(int(TutorialGoals.GOALS[i][0]), 0, "„%s” przed falą 1" % want[i])
+		assert_eq(TutorialGoals.GOALS[i][4] as String, want[i], "cel %d" % i)
+	var bot: Array = TutorialGoals.GOALS[TutorialGoals.GOAL_FIRST_BOT]
+	assert_eq(int(bot[1]), G.BOTS, "Wyprawa po celach fali 1")
+	assert_eq(int(bot[0]), 1, "zaraz po fali 1")
+	for i in range(1, TutorialGoals.GOALS.size()):
+		assert_true(int(TutorialGoals.GOALS[i][0]) >= int(TutorialGoals.GOALS[i - 1][0]), "cel %d: fale w kolejności" % i)
+	return true
+
+
+## Cel Obrona liczy tylko oddziały armii z ustawionym zadaniem; zadanie rozwiązanego oddziału się nie liczy.
+func test_defence_goal_counts_ordered_squads() -> bool:
+	var grid := _castle()
+	var r := Recruitment.new()
+	var defense := DefensePlan.new()
+	var g: Array = TutorialGoals.GOALS[5]
+	var id := r.add_squad(U.PEASANT, 6)
+	assert_true(not TutorialGoals.is_met(g, grid, null, r, defense), "bez zadania")
+	assert_true(not TutorialGoals.is_met(g, grid, null, r, null), "bez ustawień obrony")
+	defense.set_task(id + 100, DefensePlan.Task.KEEP)
+	assert_true(not TutorialGoals.is_met(g, grid, null, r, defense), "zadanie oddziału, którego nie ma")
+	defense.set_task(id, DefensePlan.Task.HOLD)
+	assert_true(TutorialGoals.is_met(g, grid, null, r, defense), "oddział z zadaniem")
+	return true
+
+
+## Kryterium #57 (Q15): wojsko z pierwszych 10 minut (90 Chłopów, 60 Toporników) zdobywa 1. zamek-bota bez planu.
+func test_route_army_takes_first_bot() -> bool:
+	var research := Research.new()
+	research.done["A39"] = true
+	var army: Array = [[U.PEASANT, 6], [U.AXE_WARRIOR, 4]]
+	for s in 5:
+		var b := BotBattle.create(BotRoster.generate(0), army, 1000 + s, AttackPlan.new(), research, null,
+				RulerPerks.Perk.NONE)
+		assert_eq(b.run(), W.ATTACKER, "seed %d: 1. zamek zdobyty" % (1000 + s))
+	return true
+
+
+## Kryterium #57 (Q15): obrona z pierwszych 10 minut, bez bramy i palisady, z jednym zadaniem wygrywa falę 1.
+func test_route_defence_wins_first_wave() -> bool:
+	for world_seed: int in [1337, 42, 9001]:
+		var grid := _castle(world_seed)
+		var squads: Array = [[U.PEASANT, 6], [U.AXE_WARRIOR, 4]]
+		var defense := DefensePlan.new()
+		defense.set_task(1, DefensePlan.Task.KEEP)
+		var ids: Array[int] = [1, 2]
+		var b := Battle.for_castle_squads(grid, PveWaves.squads(0), squads, BotCastle.edge_road(grid.terrain),
+				PveWaves.battle_seed(world_seed, 0), null, defense.battle_orders(ids, squads, grid, 0))
+		assert_eq(b.run(), W.DEFENDER, "seed %d: fala 1 odparta" % world_seed)
 	return true
 
 

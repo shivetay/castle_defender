@@ -4271,11 +4271,11 @@ func _refresh_tutorial() -> void:
 	if not TutorialHints.active(tutorial_state, pve_cleared):
 		hud.goal_text = ""
 		return
-	hud.goal_text = TutorialGoals.text(pve_cleared, grid, research, recruitment)
+	hud.goal_text = TutorialGoals.text(pve_cleared, grid, research, recruitment, defense, bots_beaten)
 	if build_panel == null or recruit_panel == null:
 		return
 	var ui := _tutorial_ui()
-	var s := TutorialHints.step(TutorialGoals.current(pve_cleared, grid, research, recruitment), ui)
+	var s := TutorialHints.step(TutorialGoals.current(pve_cleared, grid, research, recruitment, defense, bots_beaten), ui)
 	var tip := TutorialHints.tip(s)
 	if not tip.is_empty():
 		hud.goal_text = tip
