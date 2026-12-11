@@ -26,7 +26,8 @@ grą przez `feature_flags` ([[ADR/0021-flagi-z-panelu-admina|ADR 0021]]) z oknem
    - przełączniki części, domyślnie `true`: `title` (ekran startowy), `terrain` (mapa), `buildings` (budynki),
      `snowfall` (padający śnieg), `festive` (dodatki świąteczne);
    - `banner_pl`, `banner_en`: baner pod logo na ekranie startowym, do 36 znaków. Pusty albo brak oznacza tekst
-     domyślny „Wesołych Świąt!” / „Merry Christmas!”.
+     domyślny „Wesołych Świąt!” / „Merry Christmas!”. Font gry rysuje samodzielne skróty surowców (Dr, Ka, Ży, Zł)
+     jako ikony, więc „100 Zł” w banerze pokaże monetę.
 
    Baza sprawdza typy i długość wyzwalaczem dla kluczy `event.theme.*` (błąd `bad_theme_metadata`). Klient sprawdza
    to samo jeszcze raz (treść z panelu jest niezaufana) i zły wpis zastępuje wartością domyślną.

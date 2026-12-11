@@ -416,3 +416,18 @@ func test_title_screen_rebuilds_on_theme_change() -> bool:
 	assert_true(s.set_theme(GameTheme.new()), "powrót do zwykłego")
 	s.free()
 	return true
+
+
+## Flagi po zamknięciu ekranu (#729): sygnał jest podpięty do metody ekranu, więc znika razem z nim
+## (bez błędu „previously freed” przy odświeżeniu flag co 15 min); niepowodzenie wczytania nie zmienia motywu.
+func test_flags_signal_dies_with_title_screen() -> bool:
+	var net := SupabaseClient.new()
+	var s := TitleScreen.new()
+	s.theme = _winter(true)
+	assert_true(not s.apply_flags(false, net), "nieudane wczytanie: motyw bez zmian")
+	net.flags_loaded.connect(s.apply_flags.bind(net))
+	assert_eq(net.flags_loaded.get_connections().size(), 1, "podpięte")
+	s.free()
+	assert_eq(net.flags_loaded.get_connections().size(), 0, "rozłączone razem z ekranem")
+	net.free()
+	return true
