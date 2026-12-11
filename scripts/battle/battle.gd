@@ -1445,7 +1445,8 @@ func _default_act(f: Fighter) -> void:
 
 
 ## Najbliższy żywy wróg w zasięgu wzroku (zasięg + AGGRO_EXTRA); przy remisie niższe id.
-## Jednostka bez ataku (Tropiciel) nie wdaje się w walkę.
+## Jednostka bez ataku (Tropiciel) nie wdaje się w walkę. Strzelec wyborowy (BattleConfig.SNIPER_UNITS, #964) bierze
+## najpierw machinę, potem strzelca w swoim zasięgu (_sniper_rank), a bez nich najbliższego wroga jak inni.
 func _enemy_for(f: Fighter) -> Fighter:
 	if UnitTypes.attack(f.unit) <= 0 or BattleConfig.WALL_ONLY.has(f.unit):
 		return null  # Trebusz (#105) nie bije jednostek
@@ -1455,6 +1456,11 @@ func _enemy_for(f: Fighter) -> Fighter:
 	var sight := (range_of(f) + extra) * BattleConfig.SUB
 	var rider := f.unit == UnitTypes.Unit.RIDER
 	var reach_walls := f.climbed or range_of(f) >= BattleConfig.RANGED_MIN_RANGE
+	var sniper := BattleConfig.SNIPER_UNITS.has(f.unit)
+	var reach := maxi(1, range_of(f)) * BattleConfig.SUB
+	var aimed: Fighter = null
+	var aimed_rank := 0
+	var aimed_d := 0
 	for o in fighters:
 		if o.side == f.side or not o.alive() or o.aboard != 0:
 			continue
@@ -1469,10 +1475,27 @@ func _enemy_for(f: Fighter) -> Fighter:
 		if rider and UnitTypes.speed(o.unit) <= BattleConfig.RIDER_IGNORES_SPEED \
 				and d > BattleConfig.SUB * BattleConfig.SUB * 2:
 			continue
+		if sniper and d <= reach * reach:
+			var rank := _sniper_rank(o.unit)
+			if rank >= 0 and (aimed == null or rank < aimed_rank or (rank == aimed_rank and d < aimed_d)):
+				aimed = o
+				aimed_rank = rank
+				aimed_d = d
 		if best == null or d < best_d:
 			best = o
 			best_d = d
-	return best
+	return aimed if aimed != null else best
+
+
+## Pierwszeństwo celu Strzelca wyborowego (#964, ADR 0136): 0 machina (klasa inżynieryjna), 1 strzelec (klasa
+## strzelecka), -1 reszta (wtedy zwykły najbliższy wróg).
+static func _sniper_rank(unit: int) -> int:
+	var c := UnitTypes.unit_class(unit)
+	if c == UnitTypes.ENGINEERING:
+		return 0
+	if c == RecruitmentConfig.UnitClass.RANGED:
+		return 1
+	return -1
 
 
 ## Atakujący bez wroga w pobliżu idzie do celu, a budynek na drodze burzy.

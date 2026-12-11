@@ -180,6 +180,10 @@ Muszkiet,Musket
 Muszkieter,Musketeer
 skrót:Muszkieter,Musketeer
 "Muszkiet z 6 kratek, mocny strzał, ale wolne przeładowanie. Następca Hakownika.","Musket from 6 tiles, strong shot but slow reload. Succeeds the Hook gunner."
+Gwintówka,Rifle
+Strzelec wyborowy,Sharpshooter
+skrót:Strz. wyb.,Sharpshooter
+"Gwintówka z 10 kratek: najpierw machiny, potem strzelcy. Wolne przeładowanie.","Rifle from 10 tiles: machines first, then ranged units. Slow reload."
 Lisi Jar,Fox Hollow
 Losuj,Random
 Machikuły,Machicolations
@@ -792,7 +796,7 @@ Od epoki III; żelazo dla ciężkich jednostek,From Age III; iron for heavy unit
 "Od epoki III; broń z żelaza, bez żelaza stoi","From Age III; iron weapons, idle without iron"
 Od epoki III; pancerze z żelaza i skóry,From Age III; armour from iron and leather
 "Od epoki III; kusze z drewna, żelaza i cięciwy","From Age III; crossbows from wood, iron and string"
-"Od epoki IV; hakownice, od V muszkiety z żelaza i drewna","From Age IV; hook guns, from Age V muskets, from iron and wood"
+"Od epoki IV; hakownice, od V muszkiety i gwintówki z żelaza","From Age IV; hook guns, from Age V muskets and rifles, from iron"
 "Od epoki IV; proch z węgla i kamienia, wybucha","From Age IV; powder from charcoal and stone, explodes"
 "Od epoki V; podwaja żelazo z Kopalni rudy","From Age V; doubles iron from the Ore mine"
 "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek.","A finished Cannon foundry doubles iron from every Ore mine: 2 iron from the same stone and charcoal. Only one per castle."
@@ -969,6 +973,7 @@ Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul,Revetted ea
 jednostka Hajduk (następca Puklerznika),unit Hajduk (succeeds the Buckler man)
 jednostka Gwardzista z partyzaną (następca Pikiniera),unit Guardsman with partisan (succeeds the Pikeman)
 jednostka Muszkieter (następca Hakownika),unit Musketeer (succeeds the Hook gunner)
+jednostka Strzelec wyborowy: celuje w machiny i strzelców,unit Sharpshooter: aims at machines and ranged units
 "jednostka Wieża oblężnicza, manewr Wieża oblężnicza","unit Siege tower, manoeuvre Siege tower"
 "jednostka Górnik, manewr Podkop","unit Miner, manoeuvre Sapping"
 jednostka Pikinier (następca Halabardnika),unit Pikeman (succeeds the Halberdier)
@@ -1842,6 +1847,7 @@ Kontruje ją: %s.,Countered by: %s.
 Drzewce: mocno bije konnicę.,Polearm: hits cavalry hard.
 Bełt przebija pancerz: mocno bije ciężką piechotę.,Bolts pierce armour: hits heavy infantry hard.
 "Salwa: pierwszy strzał z dystansu, potem walka wręcz.","Opening shot: fires once from range, then fights in melee."
+"Wyborowy strzał: najpierw machiny, potem strzelcy.","Marksman shot: machines first, then ranged units."
 "Dostajesz je po sezonie z minimum udziału, jedno na sezon. Kolor znaku i cokołu to liga na koniec sezonu.","You get one after a season if you took part enough, one per season. The colour of the sign and plinth is your league at season end."
 "Stawiasz je z zakładki Trofea w panelu Buduj: bez kosztu i kolejki, najwyżej jedno trofeum danego sezonu.","Place it from the Trophies tab in the Build panel: no cost or queue, at most one trophy per season."
 "Top 4 sezonu dostaje też trofeum zwycięzcy z cyfrą miejsca, a 1. miejsce ma złoty wierzchołek.",The season's top 4 also get a winner's trophy with their place number; 1st place has a golden top.
@@ -1863,6 +1869,9 @@ Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piec
 Salwa,Opening shot
 "Jednostka z salwą strzela raz z dystansu, a potem walczy wręcz jak lekka piechota.","A unit with an opening shot fires once from range, then fights in melee like light infantry."
 "Nie umie Ostrzału, bo po salwie nie ma czym strzelać.","It cannot do Volley fire: after the shot it has nothing left to fire."
+Wyborowy strzał,Marksman shot
+"Wśród wrogów w swoim zasięgu celuje najpierw w machiny i działa, potem w strzelców.","Among enemies in its range it aims at machines and guns first, then at ranged units."
+"Bez nich bije najbliższego wroga jak inni. Działa w ataku i w obronie.","Without them it hits the nearest enemy like others. Works in attack and in defence."
 Dziedzictwo,Legacy
 "Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon.","Legacy units are earned in a season, not by research. The Keep trains them."
 W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.,At most %d legacy squad in an attack. In defence only the first one fights.

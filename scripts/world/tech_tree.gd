@@ -40,6 +40,7 @@ extends RefCounted
 ## i G23), A56 Hajducy (wymaga A55) i A57 Gwardia (wymaga A49 i A24). Efekty „wkrótce”: podepną je zadania bastionów
 ## z #46. O15 działa od Kurtyny ziemnej (#958), G13 od Odlewni dział (#960), A56 od Hajduka (#961), a A57 od Gwardzisty (#962).
 ## A15 Muszkiet (#963, ADR 0135, epoka V, wymaga A13) daje Muszkietera, następcę Hakownika.
+## A58 Gwintówka (#964, ADR 0136, epoka V, wymaga A15) daje Strzelca wyborowego z Puszkarza.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -94,6 +95,7 @@ const TECHS: Array = [
 	["A56", "Hajducy", Branch.ATTACK, 4, false, ["A55"], "jednostka Hajduk (następca Puklerznika)"],
 	["A57", "Gwardia", Branch.ATTACK, 4, false, ["A49", "A24"], "jednostka Gwardzista z partyzaną (następca Pikiniera)"],
 	["A15", "Muszkiet", Branch.ATTACK, 4, false, ["A13"], "jednostka Muszkieter (następca Hakownika)"],
+	["A58", "Gwintówka", Branch.ATTACK, 4, false, ["A15"], "jednostka Strzelec wyborowy: celuje w machiny i strzelców"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "umiejętność władcy: +10% obrażeń w ataku, wyklucza inne umiejętności"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "umiejętność władcy: Zdobywca i +15% łupu z PvP"],
 	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "umiejętność władcy: Łupieżca i machiny +15% HP w ataku"],
