@@ -388,11 +388,13 @@ func test_texture_keys_are_unique_up_to_level_25() -> bool:
 	return true
 
 
-## Gracz w epoce V nie wysypuje Wyprawy: boty epoki V przyjdą z #966, więc widzi boty do epoki IV (ADR 0126).
+## Gracz w epoce V ma boty swojej epoki (#966) i fale epoki V; gracz epoki IV nie widzi botów epoki V (ADR 0052).
 func test_bots_and_waves_for_age_five_player() -> bool:
-	assert_eq(BotRoster.AGES, 4, "boty do epoki IV")
+	assert_eq(BotRoster.AGES, Ages.COUNT, "boty na każdą epokę")
 	assert_eq(BotRoster.last_visible(BotRoster.COUNT, 4), BotRoster.COUNT - 1, "gracz V widzi wszystkie boty")
-	assert_eq(BotRoster.age_of(BotRoster.last_visible(BotRoster.COUNT, 4)), 3, "ostatni bot z epoki IV")
+	assert_eq(BotRoster.age_of(BotRoster.last_visible(BotRoster.COUNT, 4)), 4, "ostatni bot z epoki V")
+	assert_eq(BotRoster.age_of(BotRoster.last_visible(BotRoster.COUNT, 3)), 3, "gracz IV: ostatni bot z epoki IV")
+	assert_true(BotRoster.waits_for_age(BotRoster.first_of_age(4), 3), "gracz IV czeka na epokę V")
 	assert_true(not BotRoster.waits_for_age(BotRoster.COUNT, 4), "kampania nie czeka na epokę")
 	assert_eq(PveWaves.AGE_BASES.size(), Ages.COUNT, "skład fal na każdą epokę")
 	assert_eq(PveWaves.ENDLESS_GOODS.size(), Ages.COUNT, "towary fal na każdą epokę")
