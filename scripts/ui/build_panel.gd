@@ -83,7 +83,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.FORGE: "Od epoki III; broń z żelaza, bez żelaza stoi",
 	BuildingTypes.Kind.ARMORER: "Od epoki III; pancerze z żelaza i skóry",
 	BuildingTypes.Kind.CROSSBOW_WORKSHOP: "Od epoki III; kusze z drewna, żelaza i cięciwy",
-	BuildingTypes.Kind.GUNSMITH: "Od epoki IV; hakownice, od V muszkiety z żelaza i drewna",
+	BuildingTypes.Kind.GUNSMITH: "Od epoki IV; hakownice, od V muszkiety i gwintówki z żelaza",
 	BuildingTypes.Kind.POWDER_HOUSE: "Od epoki IV; proch z węgla i kamienia, wybucha",
 	BuildingTypes.Kind.FOUNDRY: "Od epoki V; podwaja żelazo z Kopalni rudy",
 	BuildingTypes.Kind.WAREHOUSE: "Większy limit drewna, kamienia i żywności",

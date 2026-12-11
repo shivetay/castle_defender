@@ -49,7 +49,7 @@ Pogrubione = nowa jednostka. Statystyki nowych jednostek są w [[Jednostki]].
 | Zwiadowca | II | koń, siodło | Masztalnia, Rymarz |
 | Cyrulik | III | zioła i opatrunki | Zielarnia (nowa) |
 | Ogniomistrz | IV | proch, smoła | Prochownia, Smolarnia |
-| Strzelec wyborowy | V | gwintówka (żelazo), proch | Puszkarz, Prochownia |
+| Strzelec wyborowy | V | gwintówka (żelazo), kule, proch | Puszkarz (szkoli go i robi gwintówki, #964), Grotnik, Prochownia |
 | Dobosz | VI | bęben (skóra + drewno) | Rymarz |
 | Taran (inżynieria) | II | drewno, mokre skóry na dach (chronią przed ogniem), lina | Skórnik, Powroźnik ([[ADR/0101-powroznik-i-lina\|ADR 0101]]) |
 
@@ -63,7 +63,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Ciężka | Dwór drużyny (od I) | Garbarnia → Skórnik: zbroje skórzane, przeszywanice, tarcze | Płatnerz: kolczugi, zbroje płytowe, kirysy |
 | Strzelecka | Plac łuczniczy (od I), od V Arsenał dla broni palnej | Cięciwiarz (cięciwy) → Łukmistrz (łuki) + Grotnik (strzały) | Warsztat samostrzałów (III), Puszkarz + Prochownia (IV+), Grotnik robi bełty i kule |
 | Szybka | Masztalnia (od I) | Masztalnia (konie) + Rymarz (siodła, uprząż) | + Płatnerz dla ciężkiej konnicy, Puszkarz dla rajtarów i dragonów |
-| Specjalna | własny budynek każdej jednostki | Żagwiarz: Smolarnia; Tropiciel: osobny budynek zwiadu (nie Wieża ogniowa, decyzja z 20.11.2026); Zwiadowca: Dom zwiadowców | Cyrulik: Kaplica + Zielarnia; Ogniomistrz: Prochownia; Strzelec wyborowy: Arsenał; Dobosz: Sztab |
+| Specjalna | własny budynek każdej jednostki | Żagwiarz: Smolarnia; Tropiciel: osobny budynek zwiadu (nie Wieża ogniowa, decyzja z 20.11.2026); Zwiadowca: Dom zwiadowców | Cyrulik: Kaplica + Zielarnia; Ogniomistrz: Prochownia; Strzelec wyborowy: Puszkarz (w notatce Arsenał, #964); Dobosz: Sztab |
 
 ## Budynki produkcyjne i towary
 
@@ -87,7 +87,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Warsztat samostrzałów | III | kusze (#465, A8) | drewno + żelazo + cięciwa | Kusznik, Strzelec konny |
 | Zielarnia | III | zioła, opatrunki | żywność | Cyrulik |
 | Prochownia | IV | proch | 2 węgla drzewnego + 1 kamień → 1 proch, bez złota (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | broń palna, artyleria IV+, Ogniomistrz, Grenadier |
-| Puszkarz | IV | broń palna ręczna: od IV hakownice (#620), od V muszkiety (od poziomu 21, 3 żelaza i drewno, #963) | żelazo + drewno | Hakownik, Muszkieter, Hajduk, Rajtar, Dragon, Strzelec wyborowy, Fizylier, Woltyżer |
+| Puszkarz | IV | broń palna ręczna: od IV hakownice (#620), od V muszkiety (od poziomu 21, 3 żelaza i drewno, #963) i gwintówki (od poziomu 21, 4 żelaza i drewno, #964) | żelazo + drewno | Hakownik, Muszkieter, Hajduk, Rajtar, Dragon, Strzelec wyborowy, Fizylier, Woltyżer |
 | Odlewnia dział | V | podwaja wydobycie żelaza (od #960: 2 żelaza z cyklu Kopalni rudy, jedna na zamek, [[ADR/0130-odlewnia-podwaja-zelazo|ADR 0130]]); działa później | przy działach: żelazo + kamień + złoto (złoto do zmiany przy tickecie, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | artyleria V–VI |
 
 ## Zasady

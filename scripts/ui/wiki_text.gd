@@ -201,6 +201,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Bełt przebija pancerz: mocno bije ciężką piechotę."))
 	if BattleConfig.VOLLEY_UNITS.has(unit):
 		out.append(Lang.t("Salwa: pierwszy strzał z dystansu, potem walka wręcz."))
+	if BattleConfig.SNIPER_UNITS.has(unit):
+		out.append(Lang.t("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."))
 	return out
 
 
@@ -337,6 +339,12 @@ static func class_entries() -> Array[Entry]:
 	volley.body.append(Lang.t("Nie umie Ostrzału, bo po salwie nie ma czym strzelać."))
 	volley.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.VOLLEY_UNITS)))
 	out.append(volley)
+	var sniper := Entry.new(Lang.t("Wyborowy strzał"), -1)
+	sniper.body.append(Lang.t("Wśród wrogów w swoim zasięgu celuje najpierw w machiny oblężnicze i działa, potem w strzelców."))
+	sniper.body.append(Lang.t("Machiny: %s.") % _join(_names(BattleConfig.SNIPER_PRIORITY_MACHINES)))
+	sniper.body.append(Lang.t("Bez nich bije najbliższego wroga jak inni. Działa w ataku i w obronie."))
+	sniper.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SNIPER_UNITS)))
+	out.append(sniper)
 	var legacy := Entry.new(Lang.t("Dziedzictwo"), -1)
 	legacy.body.append(Lang.t("Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon."))
 	legacy.body.append(Lang.t("W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.") %

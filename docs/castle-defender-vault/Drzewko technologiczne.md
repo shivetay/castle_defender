@@ -87,7 +87,7 @@ Technologie odblokowują budynki rekrutacji i wytwórców z [[Klasy jednostek i 
 | A55 | Puszkarstwo | IV | budynek Puszkarz; jednostka Hakownik, następca Kusznika (#622) | A12, A48 |
 | A56 | Hajducy | V | jednostka Hajduk, następca Puklerznika (#961, [[ADR/0131-hajduk-salwa-potem-szabla|ADR 0131]]) | A55 |
 | A57 | Gwardia | V | jednostka Gwardzista z partyzaną, następca Pikiniera (#962, [[ADR/0134-gwardzista-z-partyzana-nastepca-pikiniera|ADR 0134]]) | A49, A24 |
-| A58 | Gwintówka | V | jednostka Strzelec wyborowy | A15 |
+| A58 | Gwintówka | V | jednostka Strzelec wyborowy: celuje w machiny i strzelców (#964, [[ADR/0136-strzelec-wyborowy-celuje-w-machiny-i-strzelcow\|ADR 0136]]) | A15 |
 | A59 | Bębny wojskowe | VI | jednostka Dobosz | U8 |
 
 Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A3 Pochodnie smolne wymagają G24, A8 Kusza z korbą wymaga A48.

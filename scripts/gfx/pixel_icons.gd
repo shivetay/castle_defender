@@ -69,7 +69,7 @@ const CLASSES: Array = [
 ## konny (garnczkowy hełm ze szparą i czerwonym pióropuszem), #469, harcownik (oszczep wbity w podkowę), #817, hajduk
 ## (szabla skrzyżowana z rusznicą, fioletowa rękojeść i dłonie epoki V), #961, gwardzista (partyzana z bocznymi
 ## ostrzami obok kirysu z fioletowym pasem epoki V), #962, muszkieter (kapelusz z fioletowym piórem epoki V nad
-## poziomym muszkietem), #963.
+## poziomym muszkietem), #963, strzelec wyborowy (celownik z fioletowym środkiem epoki V), #964.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -113,6 +113,7 @@ const UNITS: Array = [
 	["f...E", ".f.E.", "..v..", ".m.l.", "k...v"],
 	["fEf..", ".E...", ".wfEe", ".wEve", ".m.e."],
 	["...v.", ".iiv.", "iiiii", "fEEEw", "...wm"],
+	[".EvE.", "E...E", "v.v.v", "E...E", ".EvE."],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,
@@ -125,7 +126,8 @@ const UNITS: Array = [
 ## tułowia bez hełmu) i kule (trzy stalowe kule), #621, proch (beczułka z lontem i iskrą), #616,
 ## puklerz żelazny (okrągła stalowa tarcza z ciemnym umbem), #534, lina (zwój skręconego lnu), #819, kirys
 ## (stalowy napierśnik z fioletowym pasem epoki V) i partyzana (drzewce z szerokim grotem i bocznymi ostrzami), #962,
-## oraz muszkiet (długa ukośna lufa z wyciorem i fioletowym zamkiem epoki V na drewnianej kolbie), #963.
+## muszkiet (długa ukośna lufa z wyciorem i fioletowym zamkiem epoki V na drewnianej kolbie), #963, oraz gwintówka
+## (pozioma lufa z lunetą i fioletowym zamkiem epoki V nad drewnianą kolbą), #964.
 const GOODS: Array = [
 	["l...m", "lllwm", ".lwm.", "lwwwm", "l...m"],
 	["lwww.", "lllwm", "wllwm", "wwwwm", ".mmmm"],
@@ -168,6 +170,7 @@ const GOODS: Array = [
 	["f...e", "fEEEe", "fEvEe", ".EEe.", ".eve."],
 	["..fE.", ".fEEf", "..wf.", ".w...", "m...."],
 	["....f", "..fE.", "..v..", ".wm..", "wmm.."],
+	["..ii.", "fEEEv", "...wm", "....m", "....."],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),

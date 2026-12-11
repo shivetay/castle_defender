@@ -37,6 +37,7 @@ enum Unit {
 	HAJDUK,
 	GUARDSMAN,
 	MUSKETEER,
+	SHARPSHOOTER,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -161,6 +162,13 @@ const UNITS: Array = [
 	# Szkoli go Plac łuczniczy (Arsenału nie ma w grze). Ewolucja Hakownika (EVOLUTIONS). Żywność i towary TYMCZASOWE.
 	["Muszkieter", C.RANGED, 4, 55, 30, 6, 2, "A15", K.ARCHERY_RANGE, {R.FOOD: 24},
 			{G.MUSKET: 1, G.BULLET: 15, G.POWDER: 3}],
+	# Specjalna epoki V (#964, ADR 0136): statystyki z notatki Jednostki. Gwintówka od Puszkarza (4 żelaza pośrednio),
+	# kule i proch. Przeładowuje wolno jak Muszkieter (BattleConfig.SLOW_RELOAD_UNITS), a w zasięgu celuje najpierw
+	# w machiny oblężnicze i działa (BattleConfig.SNIPER_PRIORITY_MACHINES), potem w strzelców (BattleConfig.SNIPER_UNITS).
+	# Szkoli go Puszkarz (Arsenału nie ma w grze), jak Ogniomistrza Prochownia. Nie jest ewolucją. Żywność i towary
+	# TYMCZASOWE.
+	["Strzelec wyborowy", C.SPECIAL, 4, 45, 45, 10, 2, "A58", K.GUNSMITH, {R.FOOD: 20},
+			{G.RIFLE: 1, G.BULLET: 10, G.POWDER: 2}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -173,11 +181,12 @@ const AGE_GOODS_COST := {
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny, Harcownik) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
-## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 5 jak Hakownik (#963, decyzja właścicielki).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_musketeer.sql`),
+## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 5 jak Hakownik (#963, decyzja właścicielki), Strzelec
+## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_sharpshooter.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -185,10 +194,10 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
 ## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622),
 ## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626), Wóz bojowy 4 (#627), Rycerz konny 2
-## jak konnica (#469), Harcownik 2 (#817), Hajduk 1 (#961), Gwardzista 1 (#962), Muszkieter 1 (#963). Skala armii (#862,
-## ADR 0121): Kusznik i Hakownik 3. Decyzja balansowa właścicielki, TYMCZASOWE.
+## jak konnica (#469), Harcownik 2 (#817), Hajduk 1 (#961), Gwardzista 1 (#962), Muszkieter 1 (#963), Strzelec
+## wyborowy 1 (#964). Skala armii (#862, ADR 0121): Kusznik i Hakownik 3. Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 3, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
-		1, 3, 1, 1, 4, 6, 8, 4, 2, 2, 1, 1, 1]
+		1, 3, 1, 1, 4, 6, 8, 4, 2, 2, 1, 1, 1, 1]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -219,7 +228,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
 		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista",
-		"Muszkieter"]
+		"Muszkieter", "Strz. wyb."]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -265,6 +274,7 @@ const ROLES: Array[String] = [
 	"Salwa z rusznicy z 4 kratek, potem szabla wręcz (×1,5 przeciw strzelcom). Następca Puklerznika.",
 	"Ciężka piechota w kirysie. Partyzana z 2 kratek, ×2 przeciw konnicy. Następca Pikiniera.",
 	"Muszkiet z 6 kratek, mocny strzał, ale wolne przeładowanie. Następca Hakownika.",
+	"Gwintówka z 10 kratek: najpierw machiny, potem strzelcy. Wolne przeładowanie.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.

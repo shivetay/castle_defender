@@ -58,7 +58,7 @@ func test_rows_order() -> bool:
 	for i in range(1, order.size()):
 		assert_true(codes.find(order[i - 1]) < codes.find(order[i]), "%s przed %s" % [order[i - 1], order[i]])
 	var first := codes.find("A24")
-	# za A55 stoją A13 i A14 (#626, ADR 0078), za nimi A25 (#627, ADR 0080), a dalej epoka V: A56, A57 (#957) i A15 (#963);
+	# za A55 stoją A13 i A14 (#626, ADR 0078), za nimi A25 (#627, ADR 0080), a dalej epoka V: A56, A57 (#957), A15 (#963) i A58 (#964);
 	# koniec epoki V liczymy z danych, żeby kolejna technologia epoki V na końcu gałęzi nie psuła testu
 	var last := -1
 	for i in codes.size():

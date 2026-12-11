@@ -188,7 +188,8 @@ func test_good_and_recipe() -> bool:
 	return true
 
 
-## Puszkarz V.1 w godzinę robi 18 hakownic i 18 muszkietów z żelaza; bez żelaza nic. Ten sam stan, ten sam wynik.
+## Puszkarz V.1 w godzinę robi 18 hakownic i 18 muszkietów z żelaza (od #964 też 18 gwintówek); bez żelaza nic.
+## Ten sam stan, ten sam wynik.
 func test_gunsmith_makes_muskets() -> bool:
 	var runs: Array = []
 	for attempt in 2:
@@ -198,7 +199,7 @@ func test_gunsmith_makes_muskets() -> bool:
 		goods.amounts[G.IRON] = 10000
 		goods.update(T0 + HOUR, {"gunsmith": [21] as Array[int]}, e)
 		assert_eq([goods.amounts[G.ARQUEBUS], goods.amounts[G.MUSKET]], [18, 18], "18 hakownic i 18 muszkietów w godzinę")
-		assert_eq(goods.amounts[G.IRON], 10000 - 18 * 2 - 18 * 3, "2 żelaza na hakownicę, 3 na muszkiet")
+		assert_eq(goods.amounts[G.IRON], 10000 - 18 * 2 - 18 * 3 - 18 * 4, "2 żelaza na hakownicę, 3 na muszkiet, 4 na gwintówkę")
 		runs.append(goods.amounts.duplicate())
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	var empty := Goods.new(T0)
@@ -253,22 +254,26 @@ func test_icons_and_texts() -> bool:
 func test_server_migration_knows_musketeer() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek w komentarzu")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
+	# 42 rodzaje i 41 towarów w tej migracji; od #964 (Strzelec wyborowy, gwintówka) najnowsze tabele są w *_sharpshooter.sql
+	const N := 42
+	const GOODS_N := 41
+	assert_true(sql.contains("UNIT_COUNT = %d" % N), "liczba jednostek w komentarzu")
+	assert_true(sql.contains("as $$ select %d $$" % N), "liczba w private.unit_count")
 	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
-		assert_true(sql.contains("%s = %s" % [pair[0], str(pair[1])]) and sql.contains("array%s" % str(pair[1])),
+		var first: Array = (pair[1] as Array).slice(0, N)
+		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),
 				pair[0] as String)
 	var classes: Array[int] = []
-	for unit in UnitTypes.count():
+	for unit in N:
 		classes.append(UnitTypes.unit_class(unit))
 	assert_true(sql.contains("UNIT_CLASS = %s" % str(classes)) and sql.contains("array%s" % str(classes)), "klasy")
 	assert_true(sql.contains("[4, \"A15\", %d]]" % K.ARCHERY_RANGE), "reguła Muszkietera: epoka V, A15, Plac łuczniczy")
 	assert_true(sql.contains("{\"%d\": 15, \"%d\": 3, \"%d\": 1}]" % [G.BULLET, G.POWDER, G.MUSKET]), "towary Muszkietera")
 	assert_true(sql.contains("[0, 0, 24, 0]]"), "24 żywności")
-	assert_true(sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "siła obrony zna Muszkietera")
-	var power := str(Strength.unit_powers())
-	var garrison := str(Strength.unit_powers(BattleConfig.GARRISON_HP_PERCENT))
+	assert_true(sql.contains("between 0 and %d" % (N - 1)), "siła obrony zna Muszkietera")
+	var power := str(Strength.unit_powers().slice(0, N))
+	var garrison := str(Strength.unit_powers(BattleConfig.GARRISON_HP_PERCENT).slice(0, N))
 	assert_true(sql.contains("UNIT_POWER = " + power) and sql.contains("array" + power), "siła jednostek")
 	assert_true(sql.contains("GARRISON_UNIT_POWER = " + garrison) and sql.contains("array" + garrison), "siła w garnizonie")
 	assert_eq(Strength.unit_powers()[U.MUSKETEER], 20, "siła 20")
@@ -276,10 +281,10 @@ func test_server_migration_knows_musketeer() -> bool:
 	assert_true(sql.contains("[%d, 21, 1, {\"%d\": 1}]]" % [K.GUNSMITH, G.MUSKET]), "przepis muszkietu na końcu")
 	assert_true(sql.contains("{\"%d\": 2}, {\"%d\": 3}]" % [G.IRON, G.IRON]), "wejście muszkietu: 3 żelaza")
 	assert_true(sql.contains("[%d, 21, 1, {\"%d\": 1}]]" % [K.GUNSMITH, R.WOOD]), "drewno muszkietu w zużyciu surowców")
-	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów")
+	assert_true(sql.contains("GOODS_COUNT = %d" % GOODS_N), "liczba towarów")
 	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30, 31, 35, 36, 37, 38, 40"), "starsze klienty z 22–40 towarami")
-	assert_true(sql.contains("v_n constant integer := %d;" % GoodsConfig.count()), "bilans liczy wszystkie towary")
-	assert_true(sql.contains("generate_series(0, %d)" % (GoodsConfig.count() - 1)), "zapas i plan wszystkich towarów")
+	assert_true(sql.contains("v_n constant integer := %d;" % GOODS_N), "bilans liczy wszystkie towary")
+	assert_true(sql.contains("generate_series(0, %d)" % (GOODS_N - 1)), "zapas i plan wszystkich towarów")
 	assert_true(sql.contains("\"A15\": [4, [\"A13\"]]"), "A15 w private.tech_tree")
 	var cost := ResearchConfig.tech_cost("A15")
 	assert_true(sql.contains("\"A15\": [%d, %d, %d, %d, %d]" % [cost[0], cost[1], cost[2], cost[3],
