@@ -278,3 +278,26 @@ func test_waves_pass_with_fortifications_and_default_tasks() -> bool:
 					null, DefensePlan.new().battle_orders(ids, squads, grid, 0))
 			assert_eq(b.run(), W.DEFENDER, "seed %d, fala %d: obrona z umocnieniami wygrywa" % [world_seed, w + 1])
 	return true
+
+
+## Review #1017: cele przeniesione do pierwszych 10 minut nie cofają gracza, który zaliczył już falę 1. Zadanie
+## obrony go nie dotyczy, a łańcuch Drzewcarza obowiązuje przed falą 3, jak przed #57.
+func test_new_goals_do_not_pull_back_veterans() -> bool:
+	var grid := _castle()
+	var research := Research.new()
+	var r := Recruitment.new()
+	var defense := DefensePlan.new()
+	_satisfy(TutorialGoals.GOALS[0], grid, research, r)
+	r.add_squad(U.PEASANT, 10)
+	assert_eq(TutorialGoals.text(0, grid, research, r, defense), "Zbadaj A39 Drzewcarstwo (Badania)", "nowy gracz: A39")
+	assert_eq(TutorialGoals.text(1, grid, research, r, defense), "Zdobądź 1. zamek (Stróża, Wyprawa)",
+			"po fali 1 bez cofania do A39 i obrony")
+	assert_eq(TutorialGoals.text(1, grid, research, r, defense, 1), "Stróża: Oblężenie, fala 2 z 5", "dalej fala 2")
+	assert_eq(TutorialGoals.text(2, grid, research, r, defense, 1), "Zbadaj A39 Drzewcarstwo (Badania)",
+			"przed falą 3 łańcuch Drzewcarza jak przed #57")
+	research.done["A39"] = true
+	_satisfy(TutorialGoals.GOALS[3], grid, research, r)
+	_satisfy(TutorialGoals.GOALS[4], grid, research, r)
+	assert_eq(TutorialGoals.text(2, grid, research, r, defense, 1), "Stróża: Oblężenie, fala 3 z 5",
+			"bez zadania obrony po fali 1")
+	return true

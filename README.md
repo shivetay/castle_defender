@@ -756,7 +756,8 @@ w sekcji „Następny etap”.
 - Prowadzenie do 5 fal (#185, `scripts/world/tutorial_goals.gd`): pod górnym paskiem HUD-u pasek „Cel:”
   z kolejnym krokiem, liczonym z gry (bez zapisu). Pierwsze 10 minut (#57, ADR 0142): Kwatery, 90 żołnierzy,
   A39, Drzewcarz, 60 Toporników i zadanie obrony na ekranie Obrona (fala 1), a zaraz po fali 1 pierwsza Wyprawa
-  („Zdobądź 1. zamek”, licznik zdobytych botów z serwera). Dalej 150 żołnierzy (fala 2), łańcuch łuczników (G18,
+  („Zdobądź 1. zamek”, licznik zdobytych botów z serwera). Gracza po fali 1 nowe cele nie cofają: łańcuch
+  Drzewcarza obowiązuje go przed falą 3, a zadania obrony nie ma. Dalej 150 żołnierzy (fala 2), łańcuch łuczników (G18,
   Chata myśliwego, A40, Cięciwiarz, A41, Łukmistrz, A42, Strzałmistrz, A44, Strzelnica), brama na drodze i 4 odcinki
   palisady (fala 4) i armia 10 toporników, 6 łuczników, 6 oszczepników (fala 5). Gdy kroki danej fali są zrobione,
   celem jest Oblężenie. Cele tylko podpowiadają, Oblężenia ani Wyprawy nie blokują. Po 5. fali komunikat sukcesu

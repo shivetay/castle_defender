@@ -24,6 +24,8 @@ przy dwóch pierwszych celach (`TutorialHints`, #251). Fakty z kodu:
 - Zaraz po fali 1 celem jest „Zdobądź 1. zamek (Stróża, Wyprawa)”, spełniony przy `bots_beaten ≥ 1`.
 - Reszta celów zostaje przed falami 2–5 w dotychczasowej kolejności (150 żołnierzy, łańcuch łuczników, brama
   i 4 odcinki ostrokołu, 150 Toporników, 120 Łuczników, 90 Oszczepników). Cele przeniesione wyżej z nich znikają.
+- Gracz, który zaliczył już falę 1, nie jest cofany do nowych celów: łańcuch Drzewcarza obowiązuje go przed falą 3,
+  jak przed tą decyzją, a zadanie obrony go nie dotyczy (review #1017).
 - Fale, ich skład, nagrody i balans się nie zmieniają. Cele tylko podpowiadają i niczego nie blokują.
 - Pulsująca ramka prowadzi przy Kwaterach, wojsku i całej drodze do ataku: Stróża na mapie → Wyprawa na karcie →
   karta 1. zamku (bez niej Kampania i jego kafelek) → Planuj → Dalej → Atakuj. Łańcuch Drzewcarza i obrona mają

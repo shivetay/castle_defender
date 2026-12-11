@@ -18,13 +18,16 @@ enum Check { BUILT, RESEARCHED, ARMY, UNIT, WALLS, SIEGE, DEFENCE, BOTS }
 ## kod technologii albo jednostka. Armia i jednostki liczą się w ludziach (#862, ADR 0121): 90 żołnierzy to 6 Chłopów
 ## (lekka, 15 na miejsce), 60 Toporników to 4 miejsca, 80 Łuczników też 4 miejsca (20 na miejsce). Obrona liczy
 ## oddziały armii z zadaniem ustawionym na ekranie Obrona, a Wyprawa zamki-boty zdobyte po kolei (bots_beaten).
+## Opcjonalny 6. element (review #1017): przed którą falą cel obowiązuje gracza, który zaliczył już falę 1. Cele
+## przeniesione do pierwszych 10 minut (#57) nie cofają go: łańcuch Drzewcarza wraca na falę 3, jak przed #57,
+## a zadanie obrony (PveWaves.COUNT) już go nie dotyczy.
 const GOALS: Array = [
 	[0, Check.BUILT, BuildingTypes.Kind.BARRACKS, 1, "Postaw Kwatery (Buduj, Wojsko)"],
 	[0, Check.ARMY, 0, 90, "Wyszkol 90 żołnierzy (Wojsko)"],
-	[0, Check.RESEARCHED, "A39", 1, "Zbadaj A39 Drzewcarstwo (Badania)"],
-	[0, Check.BUILT, BuildingTypes.Kind.POLEARM, 1, "Postaw Drzewcarza (Buduj, Wytwórcy)"],
-	[0, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 60, "Wyszkol 60 Toporników"],
-	[0, Check.DEFENCE, 0, 1, "Daj oddziałowi zadanie (Obrona)"],
+	[0, Check.RESEARCHED, "A39", 1, "Zbadaj A39 Drzewcarstwo (Badania)", 2],
+	[0, Check.BUILT, BuildingTypes.Kind.POLEARM, 1, "Postaw Drzewcarza (Buduj, Wytwórcy)", 2],
+	[0, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 60, "Wyszkol 60 Toporników", 2],
+	[0, Check.DEFENCE, 0, 1, "Daj oddziałowi zadanie (Obrona)", PveWaves.COUNT],
 	[1, Check.BOTS, 0, 1, "Zdobądź 1. zamek (Stróża, Wyprawa)"],
 	[1, Check.ARMY, 0, 150, "Wyszkol 150 żołnierzy (Wojsko)"],
 	[3, Check.RESEARCHED, "G18", 1, "Zbadaj G18 Łowiectwo (Badania)"],
@@ -68,11 +71,16 @@ static func current(cleared: int, grid: BuildGrid, research: Research, recruitme
 		return -1
 	for i in GOALS.size():
 		var g: Array = GOALS[i]
-		if int(g[0]) > cleared:
-			break
+		if wave_of(g, cleared) > cleared:
+			continue
 		if not is_met(g, grid, research, recruitment, defense, bots_beaten):
 			return i
 	return -1
+
+
+## Przed którą falą (0 = pierwsza) cel `g` obowiązuje gracza, który zaliczył `cleared` fal.
+static func wave_of(g: Array, cleared: int) -> int:
+	return int(g[5]) if cleared >= 1 and g.size() > 5 else int(g[0])
 
 
 ## Tekst celu na pasku HUD; pusty, gdy samouczek się skończył.
