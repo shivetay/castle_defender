@@ -10,7 +10,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(28);
+select plan(31);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000001013f'),  -- admin
@@ -44,6 +44,7 @@ select throws_ok($$select public.set_merchant_visit(now(), now() + interval '1 d
   '42501', 'forbidden', 'gracz nie ustawia wizyty');
 select throws_ok($$select * from public.merchant_push_due(10)$$, '42501', null, 'gracz nie woła merchant_push_due');
 select throws_ok($$select * from private.merchant_pushes$$, '42501', null, 'gracz nie czyta wysyłek pushy');
+select throws_ok($$select private.merchant_tick()$$, '42501', null, 'gracz nie woła ticka');
 reset role;
 set local role anon;
 select throws_ok($$select public.set_merchant_visit(now(), now() + interval '1 day', true, 'none')$$,
@@ -72,6 +73,7 @@ select pg_temp.as_admin();
 set local role authenticated;
 select public.set_merchant_visit(now() - interval '21 days', now() - interval '21 days' + interval '2 hours', true, 'week');
 reset role;
+select private.merchant_tick();
 select ok((select f.ends_at >= now() and f.starts_at > now() - interval '7 days' from public.feature_flags f
   where f.key = 'offer.merchant_wagon'), 'seria z przeszłym oknem wskazuje najbliższą wizytę');
 select is((select f.ends_at - f.starts_at from public.feature_flags f where f.key = 'offer.merchant_wagon'),
@@ -154,6 +156,9 @@ $d$;
 reset role;
 select is((select count(*)::integer from public.merchant_push_got_1013 where token like 'tokM1013%'), 0,
   'push przy przyjeździe raz na wizytę');
+select is((select p.last_token from private.merchant_pushes p
+  where p.kind = 'arrive' and p.visit_start = now() - interval '10 minutes'), null,
+  'po wysyłce kursor (token urządzenia) nie zostaje w bazie');
 
 -- przyjazd 2 h temu (za późno na push przy przyjeździe), odjazd za 30 min: push przed odjazdem
 update public.feature_flags set starts_at = now() - interval '2 hours', ends_at = now() + interval '30 minutes'
@@ -176,6 +181,9 @@ select is((select string_agg(kind, ',') from public.merchant_push_got_1013 where
 
 -- wszystko wysłane: tick nic nie woła
 select is(private.merchant_tick(), 'idle', 'tick bez czekającego pusha nic nie woła');
+select ok((select p.prosecdef = false from pg_proc p where p.oid = 'public.set_merchant_visit(timestamptz, timestamptz, boolean, text)'::regprocedure)
+  and (select p.prosecdef = false from pg_proc p where p.oid = 'public.merchant_push_due(integer)'::regprocedure),
+  'RPC w public są security invoker');
 select is((select count(*)::integer from cron.job where jobname = 'merchant_wagon' and schedule = '* * * * *'), 1,
   'cron co minutę');
 

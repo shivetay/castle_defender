@@ -14,7 +14,8 @@ Do tego każdą wizytę trzeba było ustawiać ręcznie, a gracz nie wiedział, 
 
 1. **Wizytę zapisuje RPC** `public.set_merchant_visit(przyjazd, odjazd, włączona, powtarzanie)`, tylko dla admina
    (`public.is_admin()`, inaczej `forbidden`), z regułami w bazie (`bad_window`, `bad_repeat`, `visit_too_long`).
-   Grantów `feature_flags` nie poszerzamy.
+   RPC jest `security invoker` (zapis grantami i RLS admina), więc grantów `feature_flags` nie poszerzamy. Serię
+   z przeszłym oknem przesuwa najbliższy tick crona (do minuty).
 2. **Powtarzanie: brak, co tydzień, co miesiąc**, w `metadata` flagi (`repeat`, `anchor` = pierwszy przyjazd).
    Wizyta trwa tyle, ile pierwsze okno, i jest krótsza niż okres (tydzień < 7 dni, miesiąc < 28 dni). Kolejne wizyty
    liczą się od `anchor` w czasie polskim: miesiąc to ten sam dzień miesiąca (31. → ostatni dzień krótszego miesiąca,

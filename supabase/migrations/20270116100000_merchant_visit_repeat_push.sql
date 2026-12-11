@@ -3,8 +3,9 @@
 -- 1. Zapis wizyty. Panel admina wołał `update(...).select("key")` na `public.feature_flags`, a PostgREST robi przy
 --    tym `RETURNING feature_flags.*`. Kolumn `id` i `updated_by` nikt poza serwerem nie czyta (`*_feature_flags.sql`),
 --    więc zapis padał na grancie (42501, `permission denied for table feature_flags`), a panel pokazywał „RLS”.
---    Teraz panel woła `public.set_merchant_visit` (tylko admin, `public.is_admin()`), który sam sprawdza okno
---    i powtarzanie. Grantów tabeli nie poszerzamy: uuid admina dalej nie wychodzi do gracza.
+--    Teraz panel woła `public.set_merchant_visit` (security invoker: zapis grantami i RLS admina, jak dotąd, a funkcja
+--    sama sprawdza `public.is_admin()`, okno i powtarzanie). Grantów tabeli nie poszerzamy: uuid admina dalej nie
+--    wychodzi do gracza. Serię z przeszłym oknem przesuwa najbliższy tick crona (do minuty).
 -- 2. Powtarzanie: brak (`none`), co tydzień (`week`), co miesiąc (`month`). Trzymane w `metadata` flagi
 --    (`repeat` i `anchor`, czyli pierwszy przyjazd). Wizyta trwa tyle, ile pierwsze okno, i jest krótsza niż okres
 --    (tydzień: < 7 dni, miesiąc: < 28 dni), więc wizyty na siebie nie zachodzą. Po odjeździe cron przesuwa okno
@@ -21,7 +22,7 @@
 --    Tick woła Edge Function tylko, gdy jakiś push czeka.
 --
 -- Dane gracza: jedno pole urządzenia, `push_tokens.merchant` (przełącznik, kasuje się z tokenem i kontem). `private.merchant_pushes` trzyma tylko początek wizyty, rodzaj pusha i ostatni
--- wysłany token partii (kursor; token kasuje się z kontem, kursor to tylko punkt porównania i znika po 30 dniach).
+-- wysłany token partii (kursor tylko w trakcie wysyłki: po ostatniej partii wraca do null; wiersze znikają po 30 dniach).
 -- pgTAP: `supabase/tests/database/merchant_visit_repeat_test.sql`.
 --
 -- KONTRAKT z panelem admina (`castle_defender_admin`, zakładka Wóz): `rpc('set_merchant_visit', {p_starts, p_ends,
@@ -107,11 +108,11 @@ create function public.set_merchant_visit(p_starts timestamptz, p_ends timestamp
 returns void
 language plpgsql
 volatile
-security definer
+security invoker
 set search_path = ''
 as $$
 begin
-  if not public.is_admin() then
+  if not (select public.is_admin()) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
   if p_starts is null or p_ends is null or p_enabled is null or p_ends <= p_starts then
@@ -132,8 +133,7 @@ begin
       else jsonb_build_object('repeat', p_repeat, 'anchor', p_starts) end)
   on conflict (key) do update set enabled = excluded.enabled, starts_at = excluded.starts_at,
     ends_at = excluded.ends_at, metadata = (f.metadata - 'repeat' - 'anchor') || excluded.metadata;
-  -- seria ustawiona z przeszłym oknem od razu wskazuje następną wizytę
-  perform private.merchant_roll();
+  -- seria ustawiona z przeszłym oknem: następną wizytę wskaże najbliższy tick crona (private.merchant_roll)
 end;
 $$;
 comment on function public.set_merchant_visit(timestamptz, timestamptz, boolean, text) is
@@ -209,14 +209,14 @@ alter table private.merchant_pushes enable row level security;
 revoke all on private.merchant_pushes from public, anon, authenticated;
 grant select, insert, update, delete on private.merchant_pushes to service_role;
 
--- Rodzaj pusha, który teraz czeka (`arrive` przed `leave`), i początek wizyty; null, gdy nic nie czeka.
-create function private.merchant_push_kind(out o_kind text, out o_visit timestamptz)
+-- Rodzaj pusha, który teraz czeka (`arrive` przed `leave`), początek i koniec wizyty; null, gdy nic nie czeka.
+create function private.merchant_push_kind(out o_kind text, out o_visit timestamptz, out o_ends timestamptz)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select k.kind, f.starts_at
+  select k.kind, f.starts_at, f.ends_at
   from public.feature_flags f
   cross join lateral (values (1, 'arrive'), (2, 'leave')) k (ord, kind)
   where f.key = 'offer.merchant_wagon' and f.enabled and f.starts_at is not null and f.ends_at is not null
@@ -230,6 +230,8 @@ as $$
   limit 1
 $$;
 revoke all on function private.merchant_push_kind() from public, anon, authenticated;
+grant execute on function private.merchant_push_kind() to service_role;
+grant execute on function private.merchant_roll() to service_role;
 
 -- Jednorazowo: następna partia (1–500) tokenów z włączonym Wozem kupca do czekającego pusha, z rodzajem i końcem
 -- wizyty. Pusta odpowiedź: nic nie czeka albo partie się skończyły (wtedy push oznaczony jako wysłany).
@@ -237,7 +239,7 @@ create function public.merchant_push_due(p_limit integer)
 returns table (kind text, token text, visit_ends_at timestamptz)
 language plpgsql
 volatile
-security definer
+security invoker
 set search_path = ''
 as $$
 #variable_conflict use_column
@@ -250,11 +252,10 @@ declare
   v_tokens text[];
 begin
   perform private.merchant_roll();
-  select d.o_kind, d.o_visit into v_kind, v_visit from private.merchant_push_kind() d;
+  select d.o_kind, d.o_visit, d.o_ends into v_kind, v_visit, v_ends from private.merchant_push_kind() d;
   if v_kind is null then
     return;
   end if;
-  select f.ends_at into v_ends from public.feature_flags f where f.key = 'offer.merchant_wagon';
   insert into private.merchant_pushes (visit_start, kind) values (v_visit, v_kind) on conflict do nothing;
   -- jedna partia naraz: blokada wiersza wysyłki
   select p.last_token into v_last from private.merchant_pushes p
@@ -266,7 +267,9 @@ begin
     select k.token from public.push_tokens k
     where k.merchant and (v_last is null or k.token collate "C" > v_last collate "C")
     order by k.token collate "C" limit v_limit) t;
-  update private.merchant_pushes p set last_token = coalesce(v_tokens[cardinality(v_tokens)], p.last_token),
+  -- po ostatniej partii kursor (token urządzenia) nie zostaje w bazie
+  update private.merchant_pushes p set
+    last_token = case when coalesce(cardinality(v_tokens), 0) < v_limit then null else v_tokens[cardinality(v_tokens)] end,
     done = coalesce(cardinality(v_tokens), 0) < v_limit
   where p.visit_start = v_visit and p.kind = v_kind;
   -- stare znaczniki (powtarzanie co tydzień) nie rosną bez końca
