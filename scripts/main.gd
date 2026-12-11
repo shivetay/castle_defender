@@ -279,7 +279,7 @@ const AD_REWARD_PREFIX := "Za reklamę: "
 ## Pieczęć reklamy pod portretem (#33) bez oferty do obejrzenia (magazyn pełny, brak budowy, limity ofert).
 const AD_SEAL_EMPTY := "Teraz nic do odebrania za reklamę"
 ## Nagrody PvP za reklamę (#636, #638, ADR 0142): komunikaty po nagrodzie i przy wyczerpanym limicie doby.
-const AD_VOUCHER_GRANTED := "Talon na zwiad: następny zwiad bez kosztu i pewny"
+const AD_VOUCHER_GRANTED := "Talon na zwiad: następny zwiad pewny, koszt wróci"
 const AD_GUARD_GRANTED := "Ochrona magazynu: %d%% zapasów przez %d godz."
 const AD_PVP_SPENT := "Na dziś koniec tej nagrody za reklamę"
 ## Czas ochrony magazynu nad kartą Magazynu, np. „Ochrona 7:59:59”.

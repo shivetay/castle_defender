@@ -86,7 +86,7 @@ class Catalog:
 
 	## Serwer przyznał nagrodę za ofertę `offer_id`: liczniki doby rosną (bez czekania na nowy katalog). Reklama
 	## z pieczęci i nagrody PvP nie liczą się do łącznego limitu; talon czeka, a ochrona trwa od `now_ms`.
-	func note_granted(offer_id: int, now_ms: int = 0) -> void:
+	func note_granted(offer_id: int, now_ms: int) -> void:
 		if scout_offer != null and scout_offer.id == offer_id:
 			scout_offer.used_today = mini(scout_offer.used_today + 1, scout_offer.daily_limit)
 			voucher_ready = true

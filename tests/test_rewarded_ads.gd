@@ -122,7 +122,7 @@ func test_catalog_counters_and_speedup() -> bool:
 	assert_eq([cat.total_today, cat.total_limit], [2, 15], "liczniki doby")
 	assert_eq(cat.day_ends_ms, now + 3 * HOUR, "koniec doby z czasów serwera")
 	assert_eq(cat.speedup_offer().id, 2, "pierwsze skrócenie z wolnym limitem")
-	cat.note_granted(2)
+	cat.note_granted(2, 0)
 	assert_eq([cat.groups[0].offers[1].used_today, cat.total_today], [2, 3], "licznik oferty i łączny")
 	assert_true(cat.speedup_offer() == null, "oba skrócenia wyczerpane")
 	cat.total_today = 15
@@ -515,11 +515,11 @@ func test_seal_grant_keeps_market_limits() -> bool:
 		_row(1, ShopNet.Kind.RESOURCE, {"resource": 3, "amount": 50, "used_today": 1}),
 		_row(2, ShopNet.Kind.RESOURCE, {"resource": 3, "amount": 50, "slot": 2, "seal": true}),
 	], 0)
-	cat.note_granted(2)
-	cat.note_granted(2)
+	cat.note_granted(2, 0)
+	cat.note_granted(2, 0)
 	assert_eq(cat.seal_offers[0].used_today, 2, "licznik pieczęci rośnie")
 	assert_eq([cat.groups[0].offers[0].used_today, cat.total_today], [1, 2], "Targ i łączny limit bez zmian")
-	cat.note_granted(1)
+	cat.note_granted(1, 0)
 	assert_eq([cat.groups[0].offers[0].used_today, cat.total_today], [2, 3], "reklama z Targu jak dawniej")
 	return true
 
@@ -572,7 +572,7 @@ func test_shop_panel_boost_choice() -> bool:
 	panel.ad_failed("not_watched")
 	panel.activate(ShopPanel.Target.CARD + 5)
 	assert_eq(asked[-1], [5, -1], "skrócenie bez wyboru")
-	cat.note_granted(5)
+	cat.note_granted(5, 0)
 	panel.ad_done({"kind": ShopNet.Kind.BUILD, "build_minutes": 30})
 	assert_eq(panel.status, "Odebrano: -30 min budowy", "nagroda pod listą")
 	cat.total_today = cat.total_limit
