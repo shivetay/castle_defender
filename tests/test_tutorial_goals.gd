@@ -143,7 +143,7 @@ func test_goals_follow_the_wave() -> bool:
 	for i in 6:
 		_satisfy(TutorialGoals.GOALS[i], grid, research, r, defense)
 	assert_eq(TutorialGoals.text(0, grid, research, r, defense), "Stróża: Oblężenie, fala 1 z 5", "przed falą 1 nic więcej")
-	assert_eq(TutorialGoals.text(1, grid, research, r, defense), "Zdobądź 1. zamek (Stróża, Wyprawa)", "po fali 1 Wyprawa")
+	assert_eq(TutorialGoals.text(1, grid, research, r, defense), "Zdobądź 1. zamek (Stróża, proporzec Wyprawy)", "po fali 1 Wyprawa")
 	assert_eq(TutorialGoals.text(1, grid, research, r, defense, 1), "Stróża: Oblężenie, fala 2 z 5", "po zamku fala 2")
 	var id := r.squads[0].id
 	r.apply_losses([id] as Array[int], [2] as Array[int])
@@ -290,7 +290,7 @@ func test_new_goals_do_not_pull_back_veterans() -> bool:
 	_satisfy(TutorialGoals.GOALS[0], grid, research, r)
 	r.add_squad(U.PEASANT, 10)
 	assert_eq(TutorialGoals.text(0, grid, research, r, defense), "Zbadaj A39 Drzewcarstwo (Badania)", "nowy gracz: A39")
-	assert_eq(TutorialGoals.text(1, grid, research, r, defense), "Zdobądź 1. zamek (Stróża, Wyprawa)",
+	assert_eq(TutorialGoals.text(1, grid, research, r, defense), "Zdobądź 1. zamek (Stróża, proporzec Wyprawy)",
 			"po fali 1 bez cofania do A39 i obrony")
 	assert_eq(TutorialGoals.text(1, grid, research, r, defense, 1), "Stróża: Oblężenie, fala 2 z 5", "dalej fala 2")
 	assert_eq(TutorialGoals.text(2, grid, research, r, defense, 1), "Zbadaj A39 Drzewcarstwo (Badania)",

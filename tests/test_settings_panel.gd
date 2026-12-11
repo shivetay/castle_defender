@@ -354,3 +354,18 @@ func test_tooltips_switch() -> bool:
 	assert_true(PlayerProfile.DEVICE_KEYS.has("tooltips"), "ustawienie telefonu, zostaje po utracie konta")
 	PlayerProfile.delete(path)
 	return true
+
+
+## Bramka dymku (#758): bez wciśnięcia nigdy; przy wyłączonych Podpowiedziach dymek ma tylko przycisk wskazany ramką
+## samouczka, żeby gracz nie trafiał pierwszy raz na samą ikonę.
+func test_tooltip_gate() -> bool:
+	var was := PixelUi.tooltips
+	PixelUi.tooltips = true
+	assert_true(PixelUi.tip_shown(true, false), "włączone: dymek po wciśnięciu")
+	assert_true(not PixelUi.tip_shown(false, true), "bez wciśnięcia bez dymku")
+	PixelUi.tooltips = false
+	assert_true(not PixelUi.tip_shown(true, false), "wyłączone: bez dymku")
+	assert_true(PixelUi.tip_shown(true, true), "wyłączone, ale wskazany przez samouczek: dymek")
+	assert_true(not PixelUi.tip_shown(false, true), "wyłączone, bez wciśnięcia: bez dymku")
+	PixelUi.tooltips = was
+	return true

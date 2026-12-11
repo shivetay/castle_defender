@@ -28,7 +28,7 @@ const GOALS: Array = [
 	[0, Check.BUILT, BuildingTypes.Kind.POLEARM, 1, "Postaw Drzewcarza (Buduj, Wytwórcy)", 2],
 	[0, Check.UNIT, UnitTypes.Unit.AXE_WARRIOR, 60, "Wyszkol 60 Toporników", 2],
 	[0, Check.DEFENCE, 0, 1, "Daj oddziałowi zadanie (Obrona)", PveWaves.COUNT],
-	[1, Check.BOTS, 0, 1, "Zdobądź 1. zamek (Stróża, Wyprawa)"],
+	[1, Check.BOTS, 0, 1, "Zdobądź 1. zamek (Stróża, proporzec Wyprawy)"],
 	[1, Check.ARMY, 0, 150, "Wyszkol 150 żołnierzy (Wojsko)"],
 	[3, Check.RESEARCHED, "G18", 1, "Zbadaj G18 Łowiectwo (Badania)"],
 	[3, Check.BUILT, BuildingTypes.Kind.HUNTER, 1, "Postaw Chatę łowczego"],

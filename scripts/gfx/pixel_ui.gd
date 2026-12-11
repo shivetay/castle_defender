@@ -43,6 +43,13 @@ static var theme_age := 0
 ## z profilu telefonu). Też tylko wygląd.
 static var tooltips := true
 
+
+## Czy wciśnięty przycisk z ikoną pokazuje dymek z nazwą: przy włączonych Podpowiedziach zawsze, a przy wyłączonych
+## tylko przycisk, który wskazuje ramka samouczka (`marked`), żeby gracz nie trafiał pierwszy raz na samą ikonę
+## (zasada skilla pixel-ui-design, #758).
+static func tip_shown(active: bool, marked: bool) -> bool:
+	return active and (tooltips or marked)
+
 ## Grubość ramki panelu i karty: obrys, jasna listwa, ciemna listwa.
 const PANEL_BORDER := 3
 ## Wysokość wstęgi z tytułem karty i jej wysunięcie nad górną krawędź panelu.
@@ -109,16 +116,17 @@ static func accent_button(ci: CanvasItem, r: Rect2, label: String, age: int, act
 
 
 ## Przycisk akcji 48×16 z ikoną 12×12 (PixelIcons.ACTION) zamiast napisu (#673): `accent` to główna akcja
-## ekranu w kolorze proporca; wciśnięty pokazuje `label` w dymku po lewej, nieaktywny przygasza ikonę.
+## ekranu w kolorze proporca; wciśnięty pokazuje `label` w dymku po lewej (tip_shown, `marked`: wskazuje go
+## ramka samouczka), nieaktywny przygasza ikonę.
 static func action_button(ci: CanvasItem, r: Rect2, icon: int, label: String, age: int, active: bool,
-		disabled: bool, accent: bool = false) -> void:
+		disabled: bool, accent: bool = false, marked: bool = false) -> void:
 	frame(ci, r, age, active, disabled)
 	if accent and not disabled:
 		ci.draw_rect(r.grow(-2), Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)])
 	# bez przesunięcia wciśniętego: 12 px ikony w 16 px przycisku dotknęłoby dolnej listwy
 	var at := icon_pos(r, PixelIcons.HUD_MENU_SIZE)
 	PixelIcons.draw_action(ci, at, icon, Color(1, 1, 1, ICON_DISABLED_ALPHA) if disabled else Color.WHITE)
-	if active and tooltips:
+	if tip_shown(active, marked):
 		framed_tooltip_left(ci, r, label, age)
 
 
@@ -177,15 +185,15 @@ static func cost_button_label(label: String, cost: int, width: float) -> String:
 
 
 ## Przycisk z ikoną 12×12 (PixelIcons.HUD_MENU) w ramce epoki; liczba w plakietce przy lewym dolnym rogu,
-## a wciśnięty pokazuje `label` w dymku po lewej.
+## a wciśnięty pokazuje `label` w dymku po lewej (tip_shown, `marked`: wskazuje go ramka samouczka).
 static func framed_icon_button(ci: CanvasItem, r: Rect2, icon: int, label: String, age: int, active: bool,
-		count: int) -> void:
+		count: int, marked: bool = false) -> void:
 	frame(ci, r, age, active)
 	var at := icon_pos(r, PixelIcons.HUD_MENU_SIZE) + (Vector2(0, 1) if active else Vector2.ZERO)
 	PixelIcons.draw_hud_menu(ci, at, icon)
 	if count > 0:
 		count_badge(ci, r, count)
-	if active and tooltips:
+	if tip_shown(active, marked):
 		framed_tooltip_left(ci, r, label, age)
 
 
@@ -403,8 +411,9 @@ static func close_cross(ci: CanvasItem, r: Rect2) -> void:
 
 ## Przycisk Zamknij kart budynków (#770): deski zbite na krzyż (PixelIcons.ACTION_CLOSE); wciśnięty pokazuje
 ## `label` w dymku po lewej.
-static func close_icon_button(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool) -> void:
-	action_button(ci, r, PixelIcons.ACTION_CLOSE, label, age, active, false)
+static func close_icon_button(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool,
+		marked: bool = false) -> void:
+	action_button(ci, r, PixelIcons.ACTION_CLOSE, label, age, active, false, false, marked)
 
 
 ## Mały kwadratowy przycisk z jednym znakiem (np. „?” na karcie budynku, #770); wciśnięty przesuwa znak o 1 px.
