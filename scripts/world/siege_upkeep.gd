@@ -1,0 +1,51 @@
+class_name SiegeUpkeep
+extends RefCounted
+## Utrzymanie machin oblężniczych w złocie (#535, ADR 0045, ADR 0145). Złoto odejmuje serwer przy zapisie zamku
+## (`private.castle_siege_upkeep`): pełne doby od ostatniego naliczenia, najwyżej MAX_DAYS naraz, według machin
+## z oddziałów (także w garnizonie). Odjęte złoto przychodzi w `loot_applied`, a kwota z zapisu w
+## `castles.siege_upkeep_charged`. Machiny nieopłacone w ostatniej dobie (`castles.siege_unpaid`) nie idą do ataku,
+## ale bronią. Telefon niczego sam nie odlicza: pokazuje koszt na dobę i blokuje nieopłacone machiny w składzie
+## wyprawy. Stawki są te same co w `private.siege_upkeep_rate`.
+
+## Złoto na dobę za jedną małą machinę: Taran, Kot, Balista, Perriera, Wóz bojowy.
+const SMALL_GOLD := 1
+## Złoto na dobę za jedną dużą machinę: Mangonela, Trebusz, Wieża oblężnicza, Taraśnica, Kolubryna, Bombarda.
+const BIG_GOLD := 3
+const SMALL: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.BALLISTA,
+		UnitTypes.Unit.PERRIER, UnitTypes.Unit.WAR_WAGON]
+const BIG: Array[int] = [UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.SIEGE_TOWER,
+		UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD]
+## Najwięcej dób w jednym naliczeniu (TYMCZASOWE); starsze przepadają bez opłaty.
+const MAX_DAYS := 7
+
+
+## Złoto na dobę za jedną jednostkę `unit`; 0 dla jednostek, które nie płacą (ludzie-inżynierowie też).
+static func rate(unit: int) -> int:
+	if SMALL.has(unit):
+		return SMALL_GOLD
+	if BIG.has(unit):
+		return BIG_GOLD
+	return 0
+
+
+## Złoto na dobę za wszystkie wyszkolone machiny w oddziałach `recruitment` (także w garnizonie).
+static func daily_gold(recruitment: Recruitment) -> int:
+	var sum := 0
+	for s in recruitment.squads:
+		sum += s.count * rate(s.unit)
+	return sum
+
+
+## Nieopłacone machiny z odpowiedzi serwera ({"numer": sztuki}) jako {numer: sztuki}; złe wpisy odpadają.
+static func parse_unpaid(raw: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if not raw is Dictionary:
+		return out
+	for key: Variant in raw as Dictionary:
+		var v: Variant = (raw as Dictionary)[key]
+		if not (key is String and (key as String).is_valid_int()) or not (v is int or v is float):
+			continue
+		var unit := int(key)
+		if rate(unit) > 0 and int(v) > 0:
+			out[unit] = int(v)
+	return out

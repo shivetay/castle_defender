@@ -18,11 +18,14 @@
 alter table public.castles
   add column siege_upkeep_at timestamptz,
   add column siege_upkeep_paid bigint not null default 0 check (siege_upkeep_paid >= 0),
-  add column siege_unpaid jsonb not null default '{}'::jsonb check (jsonb_typeof(siege_unpaid) = 'object');
+  add column siege_unpaid jsonb not null default '{}'::jsonb check (jsonb_typeof(siege_unpaid) = 'object'),
+  add column siege_upkeep_charged integer not null default 0 check (siege_upkeep_charged >= 0);
 comment on column public.castles.siege_upkeep_at is
   'Chwila ostatniego naliczenia utrzymania machin (#535, ADR 0145); pisze tylko wyzwalacz castles_siege_upkeep.';
 comment on column public.castles.siege_upkeep_paid is
   'Złoto zapłacone za utrzymanie machin od początku liczenia zamku (#535); pomniejsza private.gold_budget.';
+comment on column public.castles.siege_upkeep_charged is
+  'Złoto odjęte za utrzymanie machin w tym zapisie (#535): telefon oddziela je od łupu w loot_applied (komunikat).';
 comment on column public.castles.siege_unpaid is
   'Machiny nieopłacone w ostatniej naliczonej dobie, {numer jednostki: sztuki} (#535); nie idą do ataku.';
 
@@ -122,11 +125,15 @@ declare
 begin
   if tg_op = 'INSERT' then
     new.siege_upkeep_at := now();
+    new.siege_upkeep_paid := 0;
+    new.siege_upkeep_charged := 0;
+    new.siege_unpaid := '{}'::jsonb;
     return new;
   end if;
   new.siege_upkeep_at := old.siege_upkeep_at;
   new.siege_upkeep_paid := old.siege_upkeep_paid;
   new.siege_unpaid := old.siege_unpaid;
+  new.siege_upkeep_charged := 0;
   if v_role not in ('authenticated', 'anon') or not (new.data ? 'economy') then
     return new;
   end if;
@@ -146,6 +153,7 @@ begin
   if r.charge > 0 then
     new.data := jsonb_set(new.data, '{economy,amounts,3}', to_jsonb(v_gold - r.charge));
     new.siege_upkeep_paid := old.siege_upkeep_paid + r.charge;
+    new.siege_upkeep_charged := r.charge::integer;
     new.loot_applied[4] := coalesce(new.loot_applied[4], 0) - r.charge::integer;
   end if;
   return new;

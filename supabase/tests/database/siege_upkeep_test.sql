@@ -63,10 +63,11 @@ create function pg_temp.push(p_gold integer) returns void language sql as $$
   update public.castles set data = pg_temp.castle(p_gold) where player_id = '00000000-0000-0000-0000-0000000535a1'
 $$;
 grant execute on function pg_temp.push(integer) to authenticated;
-create function pg_temp.state() returns table (gold bigint, at timestamptz, paid bigint, unpaid jsonb, applied integer)
+create function pg_temp.state() returns table (gold bigint, at timestamptz, paid bigint, unpaid jsonb, applied integer,
+  charged integer)
 language sql as $$
   select (c.data -> 'economy' -> 'amounts' ->> 3)::bigint, c.siege_upkeep_at, c.siege_upkeep_paid, c.siege_unpaid,
-    c.loot_applied[4]
+    c.loot_applied[4], c.siege_upkeep_charged
   from public.castles c where c.player_id = '00000000-0000-0000-0000-0000000535a1'
 $$;
 -- cofa licznik o `p_hours` godzin (bez wyzwalaczy)
@@ -99,7 +100,7 @@ set local session_replication_role = origin;
 set local role authenticated;
 select lives_ok($$select pg_temp.push(100)$$, 'zapis po 23 h');
 reset role;
-select is((select row(gold, paid)::text from pg_temp.state()), row(100::bigint, 0::bigint)::text,
+select is((select row(gold, paid, charged)::text from pg_temp.state()), row(100::bigint, 0::bigint, 0)::text,
   'niepełna doba nic nie kosztuje');
 
 -- ---- dwie pełne doby ----
@@ -109,8 +110,8 @@ set local session_replication_role = origin;
 set local role authenticated;
 select lives_ok($$select pg_temp.push(100)$$, 'zapis po 49 h');
 reset role;
-select is((select row(gold, paid, applied, unpaid)::text from pg_temp.state()),
-  row(90::bigint, 10::bigint, -10, '{}'::jsonb)::text, 'dwie doby po 5 złota, strata w loot_applied');
+select is((select row(gold, paid, applied, unpaid, charged)::text from pg_temp.state()),
+  row(90::bigint, 10::bigint, -10, '{}'::jsonb, 10)::text, 'dwie doby po 5 złota, strata w loot_applied i opłata zapisu');
 select ok((select at from pg_temp.state()) between now() - interval '1 hour 1 minute' and now() - interval '59 minutes',
   'licznik przesunięty o pełne doby, reszta godziny zostaje');
 select is(private.gold_budget('00000000-0000-0000-0000-0000000535a1', 0), 165::bigint,

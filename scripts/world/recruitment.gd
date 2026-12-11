@@ -74,6 +74,10 @@ var ruler := ""
 ## Odblokowane jednostki dziedzictwa (#817): bez wpisu Donżon ich nie szkoli. Ustawia je main z serwera; nie trafia
 ## do zapisu.
 var legacy := LegacyUnits.new()
+## Machiny nieopłacone w ostatniej dobie utrzymania (#535, ADR 0145), {rodzaj: sztuki} z odpowiedzi serwera
+## (SiegeUpkeep.parse_unpaid). Nie idą do ataku; liczą się najpierw jako machiny z garnizonu. Zostaje w zapisie
+## lokalnym (bitwa z botem bez sieci), ale nie idzie do `castles.data` (server_data).
+var siege_unpaid: Dictionary = {}
 
 
 ## Zakłada oddział z `count` wyszkolonymi jednostkami i zwraca jego id.
@@ -306,6 +310,8 @@ static func server_data(d: Dictionary) -> Dictionary:
 	var out := d.duplicate(true)
 	var raw: Variant = out.get("held", [])
 	out.erase("held")
+	# nieopłacone machiny (#535) pisze tylko serwer, w osobnej kolumnie
+	out.erase("siege_unpaid")
 	if not raw is Array or (raw as Array).is_empty() or not out.get("squads") is Array:
 		return out
 	var squad_list := out["squads"] as Array
@@ -331,6 +337,12 @@ func _held_index(attack_id: String, id: int) -> int:
 		if str(held[k]["attack"]) == attack_id and int(held[k]["squad"]) == id:
 			return k
 	return -1
+
+
+## Ile machin rodzaju `unit` może iść do ataku po utrzymaniu w złocie (#535): wszystkie wyszkolone minus nieopłacone
+## (serwer liczy tak samo w `private.attacks_siege_unpaid`). Bez opłaty z garnizonu, który i tak nie atakuje.
+func siege_attack_cap(unit: int) -> int:
+	return maxi(0, army_of(unit) - int(siege_unpaid.get(unit, 0)))
 
 
 ## Wyszkolone jednostki rodzaju `unit` we wszystkich oddziałach.
@@ -682,7 +694,11 @@ func save_data() -> Dictionary:
 	var held_list: Array = []
 	for h in held:
 		held_list.append([h["attack"], h["squad"], h["unit"], h["n"], h["at_ms"]])
-	return {"squads": squad_list, "next_squad": _next_squad, "orders": list, "held": held_list}
+	var unpaid: Dictionary = {}
+	for unit: int in siege_unpaid:
+		unpaid[str(unit)] = int(siege_unpaid[unit])
+	return {"squads": squad_list, "next_squad": _next_squad, "orders": list, "held": held_list,
+			"siege_unpaid": unpaid}
 
 
 ## Wczytuje stan z save_data(). Złe oddziały i zlecenia budynków, których nie ma w siatce,
@@ -694,6 +710,7 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 	squads.clear()
 	orders.clear()
 	held.clear()
+	siege_unpaid = SiegeUpkeep.parse_unpaid(d.get("siege_unpaid", {}))
 	_next_squad = 1
 	for entry: Variant in d.get("squads", []) as Array:
 		var e := entry as Array

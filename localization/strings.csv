@@ -2095,3 +2095,13 @@ Na dziś koniec tej nagrody za reklamę,No more of this ad reward today
 Ochrona %s,Guard %s
 "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas.","When ads are on, a seal sits in the bottom-right corner of the Warehouse card: one ad a day protects, for %d h, %d%% of stock from looting instead of %d%%. The attacker does not see it, and the card shows the time left."
 "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca.","When ads are on, a seal appears in the Expedition after tapping Scout: an ad gives a voucher. Your next scout on a player is sure to succeed, and the cost paid when sending returns to the treasury."
+"- utrzymanie machin: -%d na dobę","- siege upkeep: -%d per day"
+"Machina nieopłacona: brak złota","Machine unpaid: no gold"
+"Utrzymanie machin: -%d złota","Siege upkeep: -%d gold"
+"Machina bez opłaty w złocie nie idzie. Odznacz ją","An unpaid machine cannot march. Deselect it"
+"Utrzymanie machin","Siege upkeep"
+"Machiny i działa kosztują złoto co dobę, także w garnizonie: %d za sztukę (%s), %d za sztukę (%s).","Siege engines and guns cost gold every day, also in the garrison: %d each (%s), %d each (%s)."
+"Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz i Górnik nie płacą.","Gold is taken when the castle is saved, for full days, at most %d days at once. Digger, Carpenter, Ladderman and Miner do not pay."
+"Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku, aż opłacisz kolejną dobę.","Without enough gold, small machines are paid first. An unpaid machine does not attack, but it defends the castle until the next day is paid."
+"Koszt na dobę pokazuje okienko złota na górnym pasku.","The gold window on the top bar shows the daily cost."
+"Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin).","Daily gold upkeep: without gold it does not attack, but it defends (see Siege upkeep)."

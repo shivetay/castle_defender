@@ -63,6 +63,9 @@ signal army_applied(applied: Array)
 ## Stan zmian doktryny zamku po zapisie (#107, CastleSync.doctrine_from_rows): płatne zmiany i chwila
 ## ostatniej zmiany według zegara serwera (unix s, 0 bez niej), do blokady zmiany (CastleDoctrine.apply_server).
 signal doctrine_synced(paid: int, at_s: int)
+## Utrzymanie machin (#535, ADR 0145): nieopłacone machiny z wiersza zamku ({rodzaj: sztuki}) i złoto odjęte w tym
+## zapisie. Odjęte złoto jest już poza `loot_applied`, więc telefon odejmuje je tylko stąd.
+signal siege_synced(unpaid: Dictionary, charged: int)
 ## Odpowiedź na start fali PvE (#288, WaveReport.parse_start; pusty słownik przy błędzie).
 signal wave_started(start: Dictionary, error: String)
 ## Odpowiedź na koniec fali PvE (#288): nagroda, którą serwer dopisał do zamku (zera przy przegranej), i fala
@@ -2267,6 +2270,12 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			_castle_send(CastleCall.DEFENSE_PATCH, HTTPClient.METHOD_PATCH, CastleSync.defense_path(user_id()),
 					CastleSync.update_body(_sent_save_version, _sent_defense), true)
 			var delta := CastleSync.loot_from_rows(rows)
+			# utrzymanie machin (#535) idzie osobnym sygnałem z własnym komunikatem, a nie jako strata w łupie
+			var charged := CastleSync.siege_charged_from_rows(rows)
+			delta[EconomyConfig.Res.GOLD] += charged
+			var unpaid: Variant = CastleSync.first_row(rows).get("siege_unpaid")
+			if unpaid != null:
+				siege_synced.emit(SiegeUpkeep.parse_unpaid(unpaid), charged)
 			if delta.any(func(v: int) -> bool: return v != 0):
 				loot_applied.emit(delta)
 			var goods_delta := CastleSync.goods_from_rows(rows)

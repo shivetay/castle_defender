@@ -154,6 +154,8 @@ static func error_message(code: String) -> String:
 			return Lang.t("Kancelaria nie przyjęła wieści o zamku. Spróbuj za chwilę")
 		"army_over_upkeep":
 			return Lang.t("Armia zje więcej, niż daje żywność. Postaw Rybaka")
+		"army_siege_unpaid":
+			return Lang.t("Machina bez opłaty w złocie nie idzie. Odznacz ją")
 		"bad_army":
 			return Lang.t("Kancelaria nie uznała tej armii. Sprawdź oddziały")
 		"attack_expired":
