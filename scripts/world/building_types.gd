@@ -334,6 +334,18 @@ static func size_of(kind: int) -> Vector2i:
 	return SIZES[kind]
 
 
+## Czy gracz może obrócić budynek przy stawianiu (#368): budynki 3×2 stają też jako 2×3. Brama (3×1) obraca się
+## sama w linii umocnień, więc tu jej nie ma.
+static func can_rotate(kind: int) -> bool:
+	return SIZES[kind] == Vector2i(3, 2)
+
+
+## Rozmiar nowego budynku w kratkach z obrotem gracza (#368): `rotated` zamienia boki tylko przy can_rotate.
+static func placed_size(kind: int, rotated: bool) -> Vector2i:
+	var s := size_of(kind)
+	return Vector2i(s.y, s.x) if rotated and can_rotate(kind) else s
+
+
 static func is_wall(kind: int) -> bool:
 	return kind == Kind.RAMPART or kind == Kind.PALISADE
 

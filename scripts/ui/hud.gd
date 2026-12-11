@@ -378,10 +378,11 @@ static func uses_icons(is_building: bool, in_battle: bool = false) -> bool:
 
 ## Przyciski kolumny w danym trybie, od góry.
 ## Przy stawianiu wału albo palisady (`segment`, #371) pod nimi długość i orientacja odcinka, a gdy budynek
-## można postawić od kilku epok (`age_switch`, #664), na końcu przycisk epoki.
+## można postawić od kilku epok (`age_switch`, #664), na końcu przycisk epoki. Budynek 3×2 (`rotate`, #368)
+## ma pod Anuluj sam przycisk orientacji.
 ## W bitwie pod tempem stoi Pomiń szybkiej bitwy (`skip`, #260).
 static func column_targets(is_building: bool, in_battle: bool = false, segment: bool = false,
-		age_switch: bool = false, skip: bool = false) -> Array[int]:
+		age_switch: bool = false, skip: bool = false, rotate: bool = false) -> Array[int]:
 	if in_battle:
 		var battle_targets: Array[int] = [Target.SPEED]
 		if skip:
@@ -391,6 +392,8 @@ static func column_targets(is_building: bool, in_battle: bool = false, segment: 
 		var out: Array[int] = [Target.DONE, Target.CHANGE, Target.CANCEL]
 		if segment:
 			out.append_array([Target.LENGTH, Target.ORIENT])
+		elif rotate:
+			out.append(Target.ORIENT)
 		if age_switch:
 			out.append(Target.AGE)
 		return out
@@ -621,7 +624,7 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_b
 		in_battle: bool = false, pve_card: bool = false, seal_card: bool = false, plain_card: bool = false,
 		segment: bool = false, age_switch: bool = false, skip: bool = false, manor_card: bool = false,
 		no_demolish: bool = false,
-		general: bool = false, veterans: bool = false) -> int:
+		general: bool = false, veterans: bool = false, rotate: bool = false) -> int:
 	if card_open and not in_battle:
 		var i := hit(card_rects(view, pve_card, seal_card, plain_card, manor_card,
 				no_demolish, veterans), p)
@@ -629,7 +632,7 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, is_b
 				no_demolish, veterans) if i >= 0 else Target.NONE
 	if shows_settings(is_building, false, in_battle) and settings_rect(view, right).has_point(p):
 		return Target.SETTINGS
-	var targets := column_targets(is_building, in_battle, segment, age_switch, skip)
+	var targets := column_targets(is_building, in_battle, segment, age_switch, skip, rotate)
 	var icons := uses_icons(is_building, in_battle)
 	for i in targets.size():
 		if column_row_rect(right, i, icons, in_battle and general).has_point(p):
@@ -763,6 +766,20 @@ static func arrow_dir(t: int) -> Vector2i:
 ## Czy w trybie budowy widać przyciski odcinka (wybrany wał, palisada albo fosa, #371, #665).
 func shows_segment() -> bool:
 	return building and BuildingTypes.has_segments(selected_kind)
+
+
+## Czy w trybie budowy widać sam przycisk orientacji: wybrany budynek 3×2 obraca się do 2×3 (#368).
+func shows_rotate() -> bool:
+	return building and BuildingTypes.can_rotate(selected_kind)
+
+
+## Napis przycisku orientacji: przy budynku 3×2 jego rozmiar w kratkach („3×2”, „2×3”, #368),
+## przy odcinku Poziomo albo Pionowo.
+func orient_label() -> String:
+	if BuildingTypes.can_rotate(selected_kind):
+		var s := BuildingTypes.placed_size(selected_kind, segment_vertical)
+		return "%d×%d" % [s.x, s.y]
+	return segment_label(Target.ORIENT, segment_length, segment_vertical)
 
 
 ## Czy w trybie budowy widać przycisk epoki (#664): budynek staje od więcej niż jednej epoki.
@@ -926,7 +943,7 @@ func _target_at(p: Vector2) -> int:
 	if shows_preview():
 		# kolumna trybu budowy ma pierwszeństwo przed strzałką przesuniętą pod nią
 		var column := target_at(p, get_viewport_rect().size, content_left, content_right, building, false, battle, false,
-				false, false, shows_segment(), shows_age_switch())
+				false, false, shows_segment(), shows_age_switch(), false, false, false, false, false, shows_rotate())
 		if column != Target.NONE:
 			return column
 		return preview_target_at(p, get_viewport_rect().size, content_left, content_right, preview_frame)
@@ -935,7 +952,7 @@ func _target_at(p: Vector2) -> int:
 		return Target.CARD + CardButton.HELP
 	return target_at(p, view, content_left, content_right, building, is_card_open(), battle, card_pve,
 			card_seal, card_plain, shows_segment(), shows_age_switch(), skip_shown, card_generals,
-			card_no_demolish, shows_battle_portrait(), card_veterans)
+			card_no_demolish, shows_battle_portrait(), card_veterans, shows_rotate())
 
 
 ## Prostokąt przycisku `t` (kolumna w danym trybie, Ustawienia w prawym dolnym rogu albo karta,
@@ -944,7 +961,7 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, is_bui
 		in_battle: bool = false, pve_card: bool = false, seal_card: bool = false, plain_card: bool = false,
 		segment: bool = false, age_switch: bool = false, skip: bool = false, manor_card: bool = false,
 		no_demolish: bool = false,
-		general: bool = false, veterans: bool = false) -> Rect2:
+		general: bool = false, veterans: bool = false, rotate: bool = false) -> Rect2:
 	if t == Target.NONE:
 		return Rect2()
 	if card_open and not in_battle:
@@ -956,7 +973,7 @@ static func target_rect(t: int, view: Vector2, left: float, right: float, is_bui
 				no_demolish, veterans)[i] if i >= 0 else Rect2()
 	if t == Target.SETTINGS:
 		return settings_rect(view, right) if shows_settings(is_building, false, in_battle) else Rect2()
-	var i := column_targets(is_building, in_battle, segment, age_switch, skip).find(t)
+	var i := column_targets(is_building, in_battle, segment, age_switch, skip, rotate).find(t)
 	return column_row_rect(right, i, uses_icons(is_building, in_battle), in_battle and general) if i >= 0 else Rect2()
 
 

@@ -96,7 +96,8 @@ func has_order(building_id: int) -> bool:
 ## Zleca postawienie budynku `kind` na kratce `c`: pobiera koszt i stawia plac budowy.
 ## Budynek z wymaganą technologią (BuildConfig.REQUIRED_TECH) wymaga jej zbadania w `research`.
 ## Wał i palisada z `length` 2 albo 3 (#371) to odcinek tylu kratek od `c` w prawo (albo w dół przy
-## `vertical`) jednym zleceniem: materiały i czas ×długość plus złoto (BuildConfig.new_cost).
+## `vertical`) jednym zleceniem: materiały i czas ×długość plus złoto (BuildConfig.new_cost). Budynek 3×2
+## z `vertical` staje jako 2×3 (#368, BuildingTypes.can_rotate).
 ## `age` (#664, ADR 0064): epoka, od której staje budynek, czyli od razu na pierwszym poziomie tej epoki
 ## (BuildConfig.age_start_level), za sumę kosztów i czasów poziomów od startu rodzaju; -1 to start rodzaju.
 func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_ms: int,
@@ -110,7 +111,7 @@ func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_
 	var cost := BuildConfig.new_cost(kind, level)
 	if not economy.spend(cost):
 		return Result.NO_RESOURCES
-	placed_id = grid.place_kind(c, kind, 0, true)
+	placed_id = grid.place_kind(c, kind, 0, true, vertical)
 	if placed_id == 0:
 		# bezpiecznik: placement_for i place_kind powinny się zgadzać, ale koszt nie może przepaść
 		for res in cost.size():
@@ -156,10 +157,10 @@ func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 			return Result.NO_GOLD if economy.can_afford(materials) else Result.NO_RESOURCES
 		return Result.OK
 	# gracz stawia: budynek przykleja się do pobliskiej linii umocnień (#149)
-	var rect := grid.placement_for(c, kind, true)
+	var rect := grid.placement_for(c, kind, true, vertical)
 	if rect == Rect2i():
 		# miejsce zajmuje tylko pułapka obrony (#341): gracz dostaje jej nazwę
-		blocking_trap = grid.trap_blocking(c, kind, true)
+		blocking_trap = grid.trap_blocking(c, kind, true, vertical)
 		return Result.TRAP if blocking_trap >= 0 else Result.NO_PLACE
 	# brama w linii umocnień: odcinki w budowie zostają (najpierw trzeba je skończyć albo anulować)
 	for wall in grid.walls_under(rect):
