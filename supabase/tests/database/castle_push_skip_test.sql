@@ -12,7 +12,7 @@ select plan(18);
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000483a1');
 update public.players set attack_rating = 0, defense_rating = 0, age = 0 where id = '00000000-0000-0000-0000-0000000483a1';
 
--- Zamek: Dwór 1, donżon, Chata drwala 1 i Koszary 1 (80 drewna, 20 kamienia i 20 żywności na godzinę),
+-- Zamek: Dwór 1, donżon, Chata drwala 1 i Koszary 1 (74 drewna, 20 kamienia i 20 żywności na godzinę, ADR 0145),
 -- bez wojska; `p_extra` nadpisuje części zapisu.
 create function pg_temp.castle(p_amounts jsonb, p_extra jsonb default '{}') returns jsonb language sql as $$
   select jsonb_build_object(

@@ -9,6 +9,8 @@ const K := BuildingTypes.Kind
 ## Technologie przejść I → II, II → III, III → IV i IV → V.
 const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12", "O14"]
 const MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
+## Najnowsze czasy Dworu w `private.build_time_ms` (ADR 0145, #1025).
+const MANOR_TIME_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
 
 
 func _grid() -> BuildGrid:
@@ -154,9 +156,9 @@ func test_age_five_curve() -> bool:
 	for level in range(21, 26):
 		forts.append(BuildConfig.time_mult(K.RAMPART, level))
 	assert_eq(forts, [2145, 2570, 3070, 3670, 4395], "umocnienia 21–25: 1795 + połowa przyrostu")
-	# Dwór (ADR 0123): przebudowa na epokę V mieści się w grodzie z 5 Magazynami IV.5, czas 84 h (granica z ADR 0022)
+	# Dwór (ADR 0123): przebudowa na epokę V mieści się w grodzie z 5 Magazynami IV.5, czas 86 h (84 h + 2 h z ADR 0145)
 	assert_eq(BuildConfig.cost(K.MANOR, 25), [148000, 122000, 122000, 0] as Array[int], "przebudowa Dworu na V")
-	assert_eq(BuildConfig.time_ms(K.MANOR, 25), 84 * HOUR, "przebudowa Dworu na V: 84 h")
+	assert_eq(BuildConfig.time_ms(K.MANOR, 25), 86 * HOUR, "przebudowa Dworu na V: 86 h")
 	for level in range(21, 25):
 		assert_eq(BuildConfig.cost(K.MANOR, level), [0, 0, 0, 0] as Array[int], "Dwór %d w środku epoki za darmo" % level)
 		assert_eq(BuildConfig.time_ms(K.MANOR, level), 0, "Dwór %d bez czasu" % level)
@@ -208,8 +210,8 @@ func test_age_five_costs_fit_storage() -> bool:
 ## Premie poziomów 21–25 rosną w tempie 16–20 (ADR 0126): każda tabela ma 25 wartości i nic nie spada.
 func test_age_five_bonus_tables() -> bool:
 	var prod: Dictionary = EconomyConfig.BUILDING_PRODUCTION
-	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(20), [1400, 1520, 1640, 1770, 1900], "Chata rębacza 21–25")
-	assert_eq((prod[K.FISHER][1] as Array).slice(20), [1010, 1100, 1190, 1290, 1390], "Rybak 21–25")
+	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(20), [1260, 1368, 1476, 1593, 1710], "Chata rębacza 21–25 (−10%, ADR 0145)")
+	assert_eq((prod[K.FISHER][1] as Array).slice(20), [909, 990, 1071, 1161, 1251], "Rybak 21–25 (−10%, ADR 0145)")
 	assert_eq(EconomyConfig.WAREHOUSE_CAPACITY.slice(20), [35000, 42500, 51000, 61500, 74000], "Magazyn 21–25")
 	assert_eq(GoodsConfig.LEVEL_PERCENT.slice(20), [1850, 1950, 2050, 2150, 2250], "tempo wytwórców 21–25")
 	assert_eq(BattleConfig.LEVEL_HP_PERCENT.slice(20), [3410, 3680, 3960, 4250, 4550], "wytrzymałość 21–25")
@@ -282,7 +284,8 @@ func test_server_tables_match_game() -> bool:
 	for level in range(1, Ages.MAX_TOTAL_LEVEL + 1):
 		@warning_ignore("integer_division")
 		manor_ms.append(BuildConfig.time_ms(K.MANOR, level) / 1000)
-	assert_true(sql.contains("when p_kind = 5 then (array%s)[p_level]" % str(manor_ms)), "czas Dworu")
+	assert_true(FileAccess.get_file_as_string(MANOR_TIME_MIGRATION).contains(
+			"when p_kind = 5 then (array%s)[p_level]" % str(manor_ms)), "czas Dworu")
 	assert_true(sql.contains("MANOR_COST = %s" % str(BuildConfig.MANOR_COST)), "koszt Dworu w komentarzu")
 	assert_true(sql.contains("(array%s)[b.level]" % str(EconomyConfig.WAREHOUSE_CAPACITY)), "Magazyn")
 	assert_true(sql.contains("(array%s)[least(m.level - 5, 20)]" % str(EconomyConfig.MILL_FOOD_PERCENT)), "Młyn")

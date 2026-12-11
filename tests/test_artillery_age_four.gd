@@ -85,10 +85,11 @@ func _wall_loss(b: Battle) -> int:
 
 func test_stats_costs_and_tech() -> bool:
 	assert_eq(GUNS, [33, 34, 35] as Array[int], "rodzaje 33–35, jak na serwerze")
+	# utrzymanie (przedostatnia liczba) ×2 od ADR 0145 (#1025)
 	var expected := {
-		U.FIELD_GUN: ["Taraśnica", [90, 30, 9, 2], "A13", {R.WOOD: 60}, {G.IRON: 15, G.POWDER: 2}, 4, 3],
-		U.CULVERIN: ["Kolubryna", [120, 45, 13, 2], "A14", {R.WOOD: 80}, {G.IRON: 25, G.POWDER: 3}, 6, 5],
-		U.BOMBARD: ["Bombarda", [200, 120, 10, 1], "A13", {R.WOOD: 150}, {G.IRON: 40, G.POWDER: 5}, 8, 7],
+		U.FIELD_GUN: ["Taraśnica", [90, 30, 9, 2], "A13", {R.WOOD: 60}, {G.IRON: 15, G.POWDER: 2}, 8, 3],
+		U.CULVERIN: ["Kolubryna", [120, 45, 13, 2], "A14", {R.WOOD: 80}, {G.IRON: 25, G.POWDER: 3}, 12, 5],
+		U.BOMBARD: ["Bombarda", [200, 120, 10, 1], "A13", {R.WOOD: 150}, {G.IRON: 40, G.POWDER: 5}, 16, 7],
 	}
 	for u: int in expected:
 		var e: Array = expected[u]

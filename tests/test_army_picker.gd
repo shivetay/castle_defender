@@ -19,7 +19,7 @@ func test_toggle_respects_limits() -> bool:
 	var a := rec.add_squad(U.AXE_WARRIOR, 10)
 	var b := rec.add_squad(U.AXE_WARRIOR, 5)
 	var ballista := rec.add_squad(U.BALLISTA, 1)
-	var p := _picker(rec, [[a, b], []], [2, 30, 30] as Array[int])
+	var p := _picker(rec, [[a, b], []], [2, 30, 60] as Array[int])
 	assert_eq(p.toggle(ballista), AttackPick.limit_message(AttackPick.Limit.AGE), "trzeci oddział ponad limit fali")
 	assert_eq(p.waves, [[a, b], []], "wybór bez zmian")
 	assert_eq(p.toggle(a), "", "odznaczenie zawsze przechodzi")
@@ -39,7 +39,7 @@ func test_toggle_moves_between_waves() -> bool:
 	var a := rec.add_squad(U.AXE_WARRIOR, 10)
 	var b := rec.add_squad(U.ARCHER, 5)
 	var c := rec.add_squad(U.AXE_WARRIOR, 5)
-	var p := _picker(rec, [[a, b], []], [2, 30, 30] as Array[int])
+	var p := _picker(rec, [[a, b], []], [2, 30, 60] as Array[int])
 	p.active = 1
 	assert_eq(p.toggle(c), "", "wolny do 2. fali")
 	assert_eq(p.toggle(a), "", "z 1. fali do 2.")
@@ -60,7 +60,7 @@ func test_tabs_switch_and_confirm() -> bool:
 	var rec := Recruitment.new()
 	var a := rec.add_squad(U.AXE_WARRIOR, 10)
 	var b := rec.add_squad(U.ARCHER, 5)
-	var p := _picker(rec, [[a], [b]], [3, 30, 30] as Array[int])
+	var p := _picker(rec, [[a], [b]], [3, 30, 60] as Array[int])
 	var got: Array = []
 	p.confirmed.connect(func(w: Array) -> void: got.append_array(w))
 	p._activate(ArmyPicker.Target.TAB + 1)
@@ -78,7 +78,7 @@ func test_counter_fits_and_counts() -> bool:
 	var a := rec.add_squad(U.AXE_WARRIOR, 10)
 	var b := rec.add_squad(U.BALLISTA, 1)
 	var text := ArmyPicker.counter_text(rec, [[a], [b]], [8, 999, 999] as Array[int])
-	assert_eq(text, "Razem: 151 ludzi, miejsca 11/999, Ży 13/999", "ludzie (#862), miejsca i żywność obu fal")
+	assert_eq(text, "Razem: 151 ludzi, miejsca 11/999, Ży 26/999", "ludzie (#862), miejsca i żywność obu fal (ADR 0145: ×2)")
 	assert_true(PixelFont.text_width(text) <= int(RIGHT - LEFT), "licznik mieści się w 320 px")
 	for t: String in [ArmyPicker.HINT, ArmyPicker.EMPTY_HINT]:
 		assert_true(PixelFont.text_width(t) <= int(RIGHT - LEFT), "podpowiedź mieści się: %s" % t)

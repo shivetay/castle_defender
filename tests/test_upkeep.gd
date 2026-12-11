@@ -38,9 +38,12 @@ func _train(rec: Recruitment, c: Dictionary, unit: int = U.PEASANT, age: int = 0
 	return rec.start(unit, c["barracks"], Recruitment.NEW_SQUAD, c["grid"], c["e"], c["goods"], c["r"], age, T0)
 
 
-## Zapełnia armię wyszkolonymi chłopami do utrzymania `food` (oddziały po SQUAD_SIZE).
+## Zapełnia armię wyszkolonymi chłopami do utrzymania `food` (oddziały po SQUAD_SIZE). Chłop je 2 (ADR 0145), więc
+## `food` musi być parzyste, inaczej armia jadłaby mniej, niż chce test.
 func _fill(rec: Recruitment, food: int) -> void:
-	var left := food
+	assert(food % UnitTypes.upkeep(U.PEASANT) == 0, "_fill: utrzymanie %d nie dzieli się przez chłopa" % food)
+	@warning_ignore("integer_division")
+	var left := food / UnitTypes.upkeep(U.PEASANT)
 	while left > 0:
 		var n := mini(left, RecruitmentConfig.SQUAD_SIZE)
 		rec.add_squad(U.PEASANT, n)
@@ -52,7 +55,7 @@ func test_every_unit_has_upkeep() -> bool:
 	assert_eq(UnitTypes.UPKEEP.size(), UnitTypes.count(), "wpis dla każdej jednostki")
 	for unit in UnitTypes.count():
 		assert_true(UnitTypes.upkeep(unit) >= 0, "%s: nieujemne" % UnitTypes.unit_name(unit))
-	assert_eq(UnitTypes.upkeep(U.RAM), 5, "Taran je 5 Ży/h: machiny potrzebują obsługi (#105, ADR 0046)")
+	assert_eq(UnitTypes.upkeep(U.RAM), 10, "Taran je 10 Ży/h: machiny potrzebują obsługi (#105, ADR 0046, ×2 z ADR 0145)")
 	assert_true(UnitTypes.upkeep(U.RIDER) > UnitTypes.upkeep(U.AXE_WARRIOR), "konny je więcej niż pieszy")
 	return true
 
@@ -113,11 +116,11 @@ func test_cavalry_needs_more_room() -> bool:
 	r.done["A7"] = true
 	var stable := grid.place_kind(_free_cell(grid, K.STABLE), K.STABLE, 5)
 	var rec := Recruitment.new()
-	_fill(rec, Recruitment.upkeep_limit(grid, r) - 1)
-	assert_eq(rec.free_upkeep(grid, r), 1, "zostaje 1 Ży/h")
+	_fill(rec, Recruitment.upkeep_limit(grid, r) - UnitTypes.upkeep(U.PEASANT))
+	assert_eq(rec.free_upkeep(grid, r), 2, "zostają 2 Ży/h")
 	assert_eq(rec.start(U.RIDER, stable, Recruitment.NEW_SQUAD, grid, c["e"], c["goods"], r, 0, T0),
-			Recruitment.Result.NO_UPKEEP, "Jeździec (2) się nie mieści")
-	assert_eq(_train(rec, c), Recruitment.Result.OK, "Kmieć (1) tak")
+			Recruitment.Result.NO_UPKEEP, "Jeździec (4) się nie mieści")
+	assert_eq(_train(rec, c), Recruitment.Result.OK, "Kmieć (2) tak")
 	return true
 
 
@@ -147,9 +150,10 @@ func test_production_drop_blocks_recruitment() -> bool:
 	var c := _castle(5)
 	var grid: BuildGrid = c["grid"]
 	var r: Research = c["r"]
-	var fisher := grid.place_kind(_free_cell(grid, K.FISHER, true), K.FISHER, 2)
+	# Rybak 1: 20 + 36 = 56 Ży/h, podzielne przez utrzymanie konnego (ADR 0145)
+	var fisher := grid.place_kind(_free_cell(grid, K.FISHER, true), K.FISHER, 1)
 	var rec := Recruitment.new()
-	# konni (2 Ży/h), żeby utrzymanie doszło do granicy przed limitem miejsc
+	# konni (4 Ży/h), żeby utrzymanie doszło do granicy przed limitem miejsc
 	@warning_ignore("integer_division")
 	var riders := Recruitment.upkeep_limit(grid, r) / UnitTypes.upkeep(U.RIDER)
 	while riders > 0:
@@ -203,8 +207,8 @@ func test_upkeep_is_deterministic() -> bool:
 	var b := _castle(3)
 	var ra := Recruitment.new()
 	var rb := Recruitment.new()
-	_fill(ra, 15)
-	_fill(rb, 15)
+	_fill(ra, 16)
+	_fill(rb, 16)
 	assert_eq(Recruitment.upkeep_limit(a["grid"], a["r"]), Recruitment.upkeep_limit(b["grid"], b["r"]), "limit")
 	assert_eq(ra.free_upkeep(a["grid"], a["r"]), rb.free_upkeep(b["grid"], b["r"]), "wolne")
 	assert_eq(_train(ra, a), _train(rb, b), "wynik szkolenia")
@@ -293,7 +297,7 @@ func test_no_desertion_without_deficit() -> bool:
 	e.amounts[R.FOOD] = 0
 	e.update(T0 + 10 * HOUR, Economy.net_rates(c["grid"], c["r"], rec.army_upkeep()))
 	assert_eq(rec.starve(e, c["grid"], c["r"]).size(), 0, "nikt nie odchodzi")
-	assert_eq(rec.army_size(), 10, "armia cała")
+	assert_eq(rec.army_size(), 5, "armia cała: 5 chłopów je 10 Ży/h")
 	return true
 
 

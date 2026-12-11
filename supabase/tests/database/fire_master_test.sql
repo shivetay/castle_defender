@@ -13,7 +13,7 @@ select plan(26);
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(private.unit_carry(32), 5, 'Ogniomistrz: udźwig 5');
-select is(private.unit_upkeep(32), 1, 'Ogniomistrz: utrzymanie 1/h');
+select is(private.unit_upkeep(32), 2, 'Ogniomistrz: utrzymanie 2/h (ADR 0145)');
 select is(private.unit_class(32), 4, 'Ogniomistrz: klasa specjalna');
 select is(private.unit_res_cost(32), '{0, 0, 15, 0}'::bigint[], 'Ogniomistrz: 15 żywności');
 select is(private.unit_goods_cost(32), '{"20": 2, "35": 2}'::jsonb, 'Ogniomistrz: 2 smoły i 2 prochu');

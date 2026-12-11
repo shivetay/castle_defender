@@ -16,24 +16,24 @@ Skala armii (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): jedno m
 
 **Atak a obrona (#691, [[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]):** limit oddziałów epoki (3–6) dawał atakowi ok. 36% liczebności obrońcy od epoki II. Atak może wysłać 2 fale po limit epoki (rezerwa wchodzi na miejsce rozbitego lub wycofanego oddziału), więc liczebnością dochodzi do obrońcy; przewaga obrony zostaje w umocnieniach. Cel: pełna armia z dobrym planem wygrywa ~40–50% (TYMCZASOWE, do pomiaru).
 
-| Jednostka | Epoka | Surowce | Towary | Utrzym. Ży/h | Czas szkol. poz.1 | Vault vs kod |
+| Jednostka | Epoka | Surowce | Towary | Utrzym. Ży/h (×2 od [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki\|ADR 0145]]) | Czas szkol. poz.1 | Vault vs kod |
 | --- | --- | --- | --- | --- | --- | --- |
-| Chłop | I* | 6 Ży ([[ADR/0121-skala-armii-ludzie-na-miejsce\|ADR 0121]]) | — | 1 | 10 s | tylko w kodzie (epoka I only); vault bez osobnej tabeli kosztów |
-| Wojownik z toporem | I | 13 Ży ([[ADR/0121-skala-armii-ludzie-na-miejsce\|ADR 0121]]) | 1 topór kamienny | 1 | 20 s | zgodne z [[Klasy jednostek i produkcja]] (towary); ilości Ży tymczasowe w kodzie |
-| Oszczepnik | I | 13 Ży | 2 oszczepy | 1 | 20 s | j.w. |
-| Łucznik | I | 15 Ży | 1 łuk + 30 strzał | 1 | 25 s | skala armii [[ADR/0121-skala-armii-ludzie-na-miejsce\|ADR 0121]] (było 10 Ży + 20 strzał) |
-| Tarczownik | I | 10 Ży | 1 tarcza + 1 zbroja skórzana | 1 | 40 s | zgodne (A21) |
-| Podpalacz | I | 10 Ży | 2 smoła | 1 | 30 s | zgodne |
-| Tropiciel | I | 15 Ży | 2 surowe skóry | 1 | 30 s | zgodne (S1, Chata tropicieli) |
-| Jeździec | I | 15 Ży | 1 koń + 1 siodło | 2 | 45 s | zgodne |
-| Kopacz | I | 10 Ży | — | 1 | 15 s | zgodne |
-| Wóz | I | 40 Dr | 1 koń + 1 uprząż | 2 | 45 s | vault [[Jednostki]] ma carry/utrzymanie — **zgodne** |
-| Włócznik | II | 13 Ży | 1 włócznia | 1 | 25 s | zgodne |
-| Drużynnik w przeszywanicy | II | 15 Ży | przeszywanica + zbroja sk. + tarcza | 1 | 50 s | zgodne |
-| Strzelec z łukiem refleksyjnym | II | 15 Ży | łuk refl. + 30 strzał | 1 | 35 s | zgodne |
-| Kopijnik | II | 20 Ży | koń + siodło + kopia | 2 | 60 s | zgodne |
-| Taran | II | 60 Dr | 2 mokre skóry + 1 lina ([[ADR/0101-powroznik-i-lina\|ADR 0101]]) | 0 | 90 s | zgodne (jawnie 0 Ży) |
-| Zwiadowca | II | 15 Ży | koń + siodło | 2 | 40 s | zgodne (S3) |
+| Chłop | I* | 6 Ży ([[ADR/0121-skala-armii-ludzie-na-miejsce\|ADR 0121]]) | — | 2 | 10 s | tylko w kodzie (epoka I only); vault bez osobnej tabeli kosztów |
+| Wojownik z toporem | I | 13 Ży ([[ADR/0121-skala-armii-ludzie-na-miejsce\|ADR 0121]]) | 1 topór kamienny | 2 | 20 s | zgodne z [[Klasy jednostek i produkcja]] (towary); ilości Ży tymczasowe w kodzie |
+| Oszczepnik | I | 13 Ży | 2 oszczepy | 2 | 20 s | j.w. |
+| Łucznik | I | 15 Ży | 1 łuk + 30 strzał | 2 | 25 s | skala armii [[ADR/0121-skala-armii-ludzie-na-miejsce\|ADR 0121]] (było 10 Ży + 20 strzał) |
+| Tarczownik | I | 10 Ży | 1 tarcza + 1 zbroja skórzana | 2 | 40 s | zgodne (A21) |
+| Podpalacz | I | 10 Ży | 2 smoła | 2 | 30 s | zgodne |
+| Tropiciel | I | 15 Ży | 2 surowe skóry | 2 | 30 s | zgodne (S1, Chata tropicieli) |
+| Jeździec | I | 15 Ży | 1 koń + 1 siodło | 4 | 45 s | zgodne |
+| Kopacz | I | 10 Ży | — | 2 | 15 s | zgodne |
+| Wóz | I | 40 Dr | 1 koń + 1 uprząż | 4 | 45 s | vault [[Jednostki]] ma carry/utrzymanie — **zgodne** |
+| Włócznik | II | 13 Ży | 1 włócznia | 2 | 25 s | zgodne |
+| Drużynnik w przeszywanicy | II | 15 Ży | przeszywanica + zbroja sk. + tarcza | 2 | 50 s | zgodne |
+| Strzelec z łukiem refleksyjnym | II | 15 Ży | łuk refl. + 30 strzał | 2 | 35 s | zgodne |
+| Kopijnik | II | 20 Ży | koń + siodło + kopia | 4 | 60 s | zgodne |
+| Taran | II | 60 Dr | 2 mokre skóry + 1 lina ([[ADR/0101-powroznik-i-lina\|ADR 0101]]) | 10 | 90 s | obsługa machiny 5 Ży ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]), ×2 |
+| Zwiadowca | II | 15 Ży | koń + siodło | 4 | 40 s | zgodne (S3) |
 
 \*Chłop: tylko epoka I (`ERA_I_ONLY`). Carry łupu: piechota 5, konnica/zwiadowca 10, taran 0, wóz 50.
 
@@ -189,11 +189,11 @@ Umocnienia: mnożnik z poziomu 15 (×720) plus połowa przyrostu krzywej ponad t
 
 Obrażenia kul według materiału celu (#612, [[ADR/0076-tabela-obrazen-kul|ADR 0076]], tymczasowe): drewno 100%, ziemia 60%, kamień 100% (z A14 130%), mur obniżony z O13 60% (z A14 78%). Machin I–III tabela nie dotyczy.
 
-Działa epoki IV (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]], tymczasowe): przeładowanie Taraśnica 3 s, Kolubryna 5 s, Bombarda 7 s; koszt 60/80/150 drewna, 15/25/40 żelaza i 2/3/5 prochu; utrzymanie 4/6/8 żywności na godzinę, szkolenie 120 s.
+Działa epoki IV (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]], tymczasowe): przeładowanie Taraśnica 3 s, Kolubryna 5 s, Bombarda 7 s; koszt 60/80/150 drewna, 15/25/40 żelaza i 2/3/5 prochu; utrzymanie 8/12/16 żywności na godzinę (4/6/8 przed [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]), szkolenie 120 s.
 
 Minimalny zasięg artylerii (#751, [[ADR/0088-minimalny-zasieg-artylerii|ADR 0088]], tymczasowe), min–max w kratkach: Balista 2–8, Perriera 3–8, Mangonela 3–9, Trebusz 4–12, Taraśnica 2–9, Kolubryna 4–13, Bombarda 3–10, działo w baszcie 2–10.
 
-Wóz bojowy (#627, [[ADR/0080-woz-bojowy|ADR 0080]], tymczasowe): osłania najwyżej 4 najbliższych strzelców o kratkę od siebie, osłonięty dostaje 50% obrażeń od strzał, kul i smoły; koszt 120 drewna, 20 żelaza, koń i uprząż; utrzymanie 4 żywności na godzinę, szkolenie 90 s.
+Wóz bojowy (#627, [[ADR/0080-woz-bojowy|ADR 0080]], tymczasowe): osłania najwyżej 4 najbliższych strzelców o kratkę od siebie, osłonięty dostaje 50% obrażeń od strzał, kul i smoły; koszt 120 drewna, 20 żelaza, koń i uprząż; utrzymanie 8 żywności na godzinę (4 przed [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]), szkolenie 90 s.
 
 Działo w Baszcie artyleryjskiej (#629, [[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]], tymczasowe): z O11 i przy żywej Prochowni, obok strzał baszty; kula 40 obrażeń, zasięg 10 kratek, przeładowanie 5 s, inni atakujący w obszarze 3×3 dostają 50%; najpierw machiny.
 
@@ -209,7 +209,7 @@ Decyzja z #46 i #956 ([[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]): pozio
 | 24 | V.4 | 41200 | ×7250 | ×3670 |
 | 25 | V.5 | 49400 | ×8700 (Wieża 145 h) | ×4395 |
 
-Przebudowa Dworu na V: 148000 / 122000 / 122000 (Dr/Ka/Ży) i 84 h; tyle mieści gród z 5 Magazynami IV.5 (suma pięciu dalszych poziomów by się nie zmieściła). Przejście IV → V: Dwór 20 i O14 ★ Szkoła włoska (tylko ta technologia). Premie 21–25 rosną w tempie 16–20 (Magazyn 35000 … 74000, wytrzymałość 3410 … 4550%, tempo szkolenia 1310 … 1790%, Młyn +64 … +80%). Limit armii: 4 miejsca za poziom Dworu V (najwyżej 165). Baza badań epoki V: 25600 / 19200 / 12800 i 5 h (doktryny i technologie bez wymagań, reszta z miejsca w drzewku, ADR 0125). Doktryny do poziomu 5. Fale po samouczku: pułap wzrostu w epoce V, nagroda ×5, skład i towary jak w IV do czasu jednostek epoki V.
+Przebudowa Dworu na V: 148000 / 122000 / 122000 (Dr/Ka/Ży) i 86 h (84 h przed [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]); tyle mieści gród z 5 Magazynami IV.5 (suma pięciu dalszych poziomów by się nie zmieściła). Przejście IV → V: Dwór 20 i O14 ★ Szkoła włoska (tylko ta technologia). Premie 21–25 rosną w tempie 16–20 (Magazyn 35000 … 74000, wytrzymałość 3410 … 4550%, tempo szkolenia 1310 … 1790%, Młyn +64 … +80%). Limit armii: 4 miejsca za poziom Dworu V (najwyżej 165). Baza badań epoki V: 25600 / 19200 / 12800 i 5 h (doktryny i technologie bez wymagań, reszta z miejsca w drzewku, ADR 0125). Doktryny do poziomu 5. Fale po samouczku: pułap wzrostu w epoce V, nagroda ×5, skład i towary jak w IV do czasu jednostek epoki V.
 
 ---
 
@@ -228,11 +228,14 @@ Decyzja 11.12.2026 ([[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0
 
 Place budowy i ruiny liczą się do limitu. Zamki ponad limitem zostają, ale nie stawiają nowych.
 
+Armie ponad nowym limitem utrzymania nie mają okresu ochronnego: po wydaniu tracą jednostki z głodu jak zwykle,
+a notatka do wydania o tym ostrzega (decyzja po review PR #1027).
+
 ## 2. Krótka analiza problemów
 
 Fakty z kodu — stan po #384 / #396:
 
-1. **Armia vs żywność.** Limit utrzymania działa (#247), ale piechota kosztuje tylko **1 Ży/h** przy produkcji Pola 60–200/h (i 240–440 w epoce II) + Rybak + baza 20 + opcjonalnie Młyn. Dwór 5 + Koszary 5 ≈ **60 miejsc** — spożywanie nadal nie jest wąskim gardłem przy spamie taniej piechoty.
+1. **Armia vs żywność.** Limit utrzymania działa (#247), ale piechota kosztowała tylko **1 Ży/h** (od [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]] 2 Ży/h, a produkcja Pola −10%) przy produkcji Pola 60–200/h (i 240–440 w epoce II) + Rybak + baza 20 + opcjonalnie Młyn. Dwór 5 + Koszary 5 ≈ **60 miejsc** — spożywanie nadal nie jest wąskim gardłem przy spamie taniej piechoty.
 2. **Złoto prawie nie hamuje armii.** Żołnierze nie biorą Zł; 50 start + łup. Generałowie są tani (50 / 80 / 150). Tempo złota zależy od PvP/PvE, nie od produkcji.
 3. **Epoka II ma ciągłą krzywą i premie** (#262 / #384). Przebudowa 1000/1000/1000 + 14 h; budynki droższe i dłuższe niż I.5; premie 6–10 rosną. Liczby nadal tymczasowe — kolejna passa po playteście.
 4. **Skala czasów = kod.** Vault ([[Progresja budowy]]) idzie za `TIME_MULT` / umocnieniami II (×110…255). Wieża L5 = 90 min; Wieża II.1 = 2 h 10 min.

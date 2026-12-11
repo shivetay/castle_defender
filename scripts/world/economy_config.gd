@@ -26,19 +26,20 @@ const BASE_PER_HOUR: Array[int] = [20, 20, 20, 0]
 
 ## Produkcja budynków: rodzaj → [surowiec, stawki na godzinę dla poziomów 1–25 narastająco].
 ## Poziomy 6–10 (epoka II) TYMCZASOWE, decyzja właścicielki #262; 11–15 (epoka III, ADR 0022), 16–20 (epoka IV,
-## ADR 0060) i 21–25 (epoka V, ADR 0126) rosną dalej w tempie poprzednich poziomów.
+## ADR 0060) i 21–25 (epoka V, ADR 0126) rosną dalej w tempie poprzednich poziomów. ADR 0145 (#1025): wszystkie stawki
+## −10%, zaokrąglone do całych jednostek (bazowe 20/h grodu bez zmian).
 const BUILDING_PRODUCTION := {
-	BuildingTypes.Kind.LUMBER_HUT: [Res.WOOD, [60, 90, 120, 160, 200, 240, 280, 330, 380, 440,
-			500, 570, 640, 720, 800, 890, 980, 1080, 1180, 1290, 1400, 1520, 1640, 1770, 1900]],
+	BuildingTypes.Kind.LUMBER_HUT: [Res.WOOD, [54, 81, 108, 144, 180, 216, 252, 297, 342, 396,
+			450, 513, 576, 648, 720, 801, 882, 972, 1062, 1161, 1260, 1368, 1476, 1593, 1710]],
 	## Rybak (#122): żywność, stawiany tylko przy wodzie. Stawki tymczasowe, w skali Chaty drwala.
-	BuildingTypes.Kind.FISHER: [Res.FOOD, [40, 60, 80, 110, 140, 170, 200, 230, 270, 310,
-			350, 400, 450, 510, 570, 630, 700, 770, 850, 930, 1010, 1100, 1190, 1290, 1390]],
+	BuildingTypes.Kind.FISHER: [Res.FOOD, [36, 54, 72, 99, 126, 153, 180, 207, 243, 279,
+			315, 360, 405, 459, 513, 567, 630, 693, 765, 837, 909, 990, 1071, 1161, 1251]],
 	## Pole i spichlerz (#35): główne źródło żywności epoki I, w skali Chaty drwala. Kamieniołom (#35,
 	## G4): kamień. Stawki tymczasowe, do decyzji balansowej właścicielki.
-	BuildingTypes.Kind.FARM: [Res.FOOD, [60, 90, 120, 160, 200, 240, 280, 330, 380, 440,
-			500, 570, 640, 720, 800, 890, 980, 1080, 1180, 1290, 1400, 1520, 1640, 1770, 1900]],
-	BuildingTypes.Kind.QUARRY: [Res.STONE, [40, 60, 80, 110, 140, 170, 200, 230, 270, 310,
-			350, 400, 450, 510, 570, 630, 700, 770, 850, 930, 1010, 1100, 1190, 1290, 1390]],
+	BuildingTypes.Kind.FARM: [Res.FOOD, [54, 81, 108, 144, 180, 216, 252, 297, 342, 396,
+			450, 513, 576, 648, 720, 801, 882, 972, 1062, 1161, 1260, 1368, 1476, 1593, 1710]],
+	BuildingTypes.Kind.QUARRY: [Res.STONE, [36, 54, 72, 99, 126, 153, 180, 207, 243, 279,
+			315, 360, 405, 459, 513, 567, 630, 693, 765, 837, 909, 990, 1071, 1161, 1251]],
 }
 
 ## Młyn (#388, ADR 0011): premia do całej produkcji żywności w punktach procentowych dla poziomów

@@ -36,7 +36,9 @@ Powody:
 5. **Produkcja −10%** w tabelach Chaty drwala, Pola i spichlerza, Rybaka i Kamieniołomu, na wszystkich poziomach,
    zaokrąglona do całych jednostek. Bazowe 20/h grodu zostaje.
 6. **Utrzymanie jednostek ×2 w żywności** (`UnitTypes.UPKEEP`). Limit utrzymania (najwyżej tyle, ile produkcji żywności)
-   i głód działają jak dotąd.
+   i głód działają jak dotąd. Istniejące armie nie dostają okresu ochronnego ani jednorazowego zapasu żywności: armia
+   ponad nowym limitem traci po wydaniu jednostki z głodu jak zwykle (decyzja właścicielki po review PR #1027).
+   Ostrzeżenie idzie w notatce do wydania.
 7. Wszystkie liczby są **TYMCZASOWE** i liczy je też serwer (stawki, koszty, czasy, limit i miejsca).
 
 ## Rozważane opcje

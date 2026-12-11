@@ -13,7 +13,7 @@ select plan(26);
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(private.unit_carry(39), 5, 'Hajduk: udźwig 5 jak lekka piechota');
-select is(private.unit_upkeep(39), 1, 'Hajduk: utrzymanie 1 żywności na godzinę');
+select is(private.unit_upkeep(39), 2, 'Hajduk: utrzymanie 2 żywności na godzinę');
 select is(private.unit_class(39), 0, 'Hajduk to klasa lekka');
 select is(private.unit_res_cost(39), '{0, 0, 19, 0}'::bigint[], 'Hajduk: 19 żywności');
 select is(private.unit_goods_cost(39), '{"24": 1, "30": 1, "34": 5, "35": 1}'::jsonb,

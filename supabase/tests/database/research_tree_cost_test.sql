@@ -80,7 +80,7 @@ set local role authenticated;
 select lives_ok($$select pg_temp.push('[130, 200, 100, 50]', '{"research": {"done": ["A39", "G18"]}}')$$,
   'A39 (90/30/80) i G18 (100/50/50) po kosztach z drzewka');
 reset role;
--- 3 godziny produkcji: 240 drewna, 60 kamienia i 60 żywności; G19 kosztuje 140/70/70
+-- 3 godziny produkcji: 222 drewna (ADR 0145), 60 kamienia i 60 żywności; G19 kosztuje 140/70/70
 select pg_temp.age_castle(interval '3 hours');
 set local role authenticated;
 select throws_ok($$select pg_temp.push('[270, 210, 110, 50]', '{"research": {"done": ["A39", "G18", "G19"]}}')$$,

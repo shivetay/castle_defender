@@ -12,7 +12,7 @@ select plan(26);
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(private.unit_carry(19), 5, 'udźwig jak piechota');
-select is(private.unit_upkeep(19), 1, 'utrzymanie 1/h');
+select is(private.unit_upkeep(19), 2, 'utrzymanie 2/h (ADR 0145)');
 select is(private.unit_class(19), 0, 'klasa lekka');
 select is(private.unit_res_cost(19), '{0, 0, 19, 0}'::bigint[], 'Puklerznik: 19 żywności (skala armii, #862)');
 select is(private.unit_goods_cost(19), '{"8": 1, "24": 1}'::jsonb, 'Puklerznik: tarcza i miecz');

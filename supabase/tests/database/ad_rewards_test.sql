@@ -39,8 +39,8 @@ create function pg_temp.as_server() returns void language sql as $$
   select set_config('request.jwt.claims', '', true)
 $$;
 
--- Zamek: Dwór 1, donżon, Chata drwala 1 (pojemność 1000; produkcja 80 drewna, 20 kamienia, 20 żywności na godzinę),
--- zapasy `p_amounts`, bez kolejki.
+-- Zamek: Dwór 1, donżon, Chata drwala 1 (pojemność 1000; produkcja 74 drewna (ADR 0145), 20 kamienia, 20 żywności
+-- na godzinę), zapasy `p_amounts`, bez kolejki.
 create function pg_temp.castle(p_amounts jsonb) returns jsonb language sql as $$
   select jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Gród'),
@@ -278,9 +278,9 @@ set local role authenticated;
 select throws_ok($$update public.castles set data = pg_temp.castle('[300, 100, 140, 0]')
     where player_id = '00000000-0000-0000-0000-0000000033a1'$$, 'PT422', 'economy_too_fast',
   'żywność bez okna: dwie godziny produkcji w godzinę odrzucone');
-select lives_ok($$update public.castles set data = pg_temp.castle('[460, 140, 120, 0]')
+select lives_ok($$update public.castles set data = pg_temp.castle('[448, 140, 120, 0]')
     where player_id = '00000000-0000-0000-0000-0000000033a1'$$,
-  'drewno i kamień w oknie ×2: podwójna produkcja przyjęta');
+  'drewno i kamień w oknie ×2: podwójna produkcja przyjęta (2 × 74 drewna, 2 × 20 kamienia)');
 reset role;
 select is(private.boost_overlap_ms('00000000-0000-0000-0000-0000000033a1', 2, now() - interval '1 hour', now()), 0::numeric,
   'żywność bez okna');
