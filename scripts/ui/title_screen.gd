@@ -6,7 +6,7 @@ extends Node2D
 ## Przeładowanie sceny (nowa gra, zamek z serwera) go nie pokazuje ponownie.
 ## Dopóki stoi, łapie każdy dotyk. Warstwy grafiki TitleArt powstają raz dla rozmiaru ekranu,
 ## a scena jest ruchoma (chmury, pioruny, ogień, pociski): co ANIM_STEP_MS rysuje się nowa klatka.
-## Motyw sezonowy (#729, ADR 0142) przychodzi z main.gd; zmiana motywu przebudowuje warstwy.
+## Motyw sezonowy (#729, ADR 0143) przychodzi z main.gd; zmiana motywu przebudowuje warstwy.
 
 signal play_pressed
 ## Gracz dotknął ikony Google: ekran się zamknął, main.gd otwiera ekran konta w Ustawieniach (#657).
@@ -98,7 +98,7 @@ func set_theme(t: GameTheme) -> bool:
 	return true
 
 
-## Świeże flagi, gdy ekran startowy jeszcze stoi (#729, ADR 0142): tylko on dostaje nowy motyw od razu,
+## Świeże flagi, gdy ekran startowy jeszcze stoi (#729, ADR 0143): tylko on dostaje nowy motyw od razu,
 ## reszta gry zmienia motyw przy następnym uruchomieniu. Podpięte do SupabaseClient.flags_loaded.
 func apply_flags(ok: bool, client: SupabaseClient) -> bool:
 	if not ok or not visible:

@@ -1,5 +1,5 @@
 extends TestCase
-## Motywy sezonowe z panelu admina (#729, ADR 0142): wybór motywu z flag `event.theme.*` (okno czasu serwera,
+## Motywy sezonowe z panelu admina (#729, ADR 0143): wybór motywu z flag `event.theme.*` (okno czasu serwera,
 ## później rozpoczęty wygrywa, nieznane pomijane), niezaufane `metadata` (przełączniki części, baner PL/EN),
 ## cache flag przy starcie i migracja z walidacją w bazie.
 
@@ -133,7 +133,7 @@ func test_load_current_reads_flag_cache() -> bool:
 	return true
 
 
-## Baza pilnuje metadata motywów (ADR 0142): wyzwalacz dla `event.theme.*`, limit banera jak w kliencie i wiersz zimy.
+## Baza pilnuje metadata motywów (ADR 0143): wyzwalacz dla `event.theme.*`, limit banera jak w kliencie i wiersz zimy.
 func test_migration_validates_theme_metadata() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(sql.contains("bad_theme_metadata"), "błąd walidacji")

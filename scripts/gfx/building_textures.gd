@@ -2,7 +2,7 @@ class_name BuildingTextures
 extends RefCounted
 ## Cache tekstur budynków. Każda kombinacja (rodzaj, poziom, stan, maska) jest rysowana raz,
 ## przy pierwszym użyciu albo w warm_up(), a potem zwracana z pamięci jako ImageTexture.
-## Zimą (`winter`, motyw z panelu admina, #729, ADR 0142) na każdy obraz idzie SnowCover; drzwi i proporce
+## Zimą (`winter`, motyw z panelu admina, #729, ADR 0143) na każdy obraz idzie SnowCover; drzwi i proporce
 ## wykrywa się przed śniegiem. Motyw należy do całego cache: jego zmiana czyści wszystkie tekstury.
 
 ## Śnieg na budynkach i podwórzach; ustawić przed warm_up().

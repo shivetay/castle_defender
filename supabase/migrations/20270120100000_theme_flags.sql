@@ -1,4 +1,4 @@
--- #729: motywy sezonowe z panelu admina (ADR 0142).
+-- #729: motywy sezonowe z panelu admina (ADR 0143).
 --
 -- Motyw `X` to wiersz `event.theme.X` w `public.feature_flags` (ADR 0021): okno czasu serwera i włączenie jak każda
 -- flaga, a ustawienia w `metadata`. Motywy są w kodzie gry (`scripts/gfx/game_theme.gd`); panel tylko wybiera
@@ -47,7 +47,7 @@ $$;
 
 -- limit banera jak w kliencie: char_length(...) <= 36 (test_game_theme.gd sprawdza tekst tej migracji)
 comment on function private.theme_flags_check() is
-  'Walidacja metadata motywów event.theme.* (#729, ADR 0142): przełączniki boolean, banery char_length <= 36.';
+  'Walidacja metadata motywów event.theme.* (#729, ADR 0143): przełączniki boolean, banery char_length <= 36.';
 
 revoke all on function private.theme_flags_check() from public, anon, authenticated;
 

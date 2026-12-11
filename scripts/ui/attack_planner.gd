@@ -64,7 +64,7 @@ var banner := -1
 ## Chmury mgły (#828) liczone raz przy otwarciu planu i ich położenie na mapie w pikselach; null = bez mgły.
 var _fog_tex: ImageTexture
 var _fog_at := Vector2i.ZERO
-## Lampki świąteczne na zamku celu (#729, ADR 0142: motyw jest globalny), nad budynkami, bez pory dnia.
+## Lampki świąteczne na zamku celu (#729, ADR 0143: motyw jest globalny), nad budynkami, bez pory dnia.
 var _lights := FairyLights.new()
 ## Klucz ostatnio policzonych lampek (cel, stan zniszczeń, mgła): _draw liczy je od nowa tylko po zmianie.
 var _lights_key := 0

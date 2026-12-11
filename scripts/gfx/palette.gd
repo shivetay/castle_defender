@@ -153,7 +153,7 @@ const FIRE: Array[Color] = [TITLE[21], TITLE[22], TITLE[23], TITLE[24], TITLE[25
 const TITLE_FOREST: Array[Color] = [TITLE[26], TITLE[27], TITLE[28]]
 const TITLE_SMOKE: Color = TITLE[29]
 
-## Motyw zimy i świąt (#729, ADR 0142): śnieg nocą od cienia do bieli, zimowe niebo od granatu do mroźnej poświaty,
+## Motyw zimy i świąt (#729, ADR 0143): śnieg nocą od cienia do bieli, zimowe niebo od granatu do mroźnej poświaty,
 ## księżyc, świąteczna czerwień (kubrak Mikołaja, bombki), złoto (gwiazda, płozy, iskry), zieleń choinki i niebieskie
 ## lampki.
 const WINTER: Array[Color] = [
@@ -174,7 +174,7 @@ const FIR: Array[Color] = [WINTER[15], WINTER[16], WINTER[17]]
 ## Lampki na choince i girlandzie: czerwona, złota, niebieska, biała.
 const FAIRY_LIGHTS: Array[Color] = [WINTER[12], WINTER[14], WINTER[18], WINTER[3]]
 
-## Zimowe podłoże zamku (#729, ADR 0142): śnieg zamiast trawy (7 tonów, indeksy jak TERRAIN_GRASS), ubity śnieg
+## Zimowe podłoże zamku (#729, ADR 0143): śnieg zamiast trawy (7 tonów, indeksy jak TERRAIN_GRASS), ubity śnieg
 ## z błotem na ścieżkach i żwirze (indeksy jak TERRAIN_PATH) i lód zamiast wody (indeksy jak TERRAIN_WATER).
 ## Tylko dla TerrainRenderer.winterize; śnieg jest szarobłękitny, żeby budynki odcinały się od podłoża.
 const WINTER_TERRAIN: Array[Color] = [

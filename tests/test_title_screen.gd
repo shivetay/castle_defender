@@ -291,7 +291,7 @@ func test_discord_link_in_settings() -> bool:
 	return true
 
 
-# --- Motyw zimy i świąt (#729, ADR 0142) ---------------------------------------------------------
+# --- Motyw zimy i świąt (#729, ADR 0143) ---------------------------------------------------------
 
 static func _winter(festive: bool, banner: String = "") -> GameTheme:
 	var meta := {"festive": festive}

@@ -1,6 +1,6 @@
 class_name GameTheme
 extends RefCounted
-## Motyw sezonowy z panelu admina (#729, ADR 0142). Motywy są w kodzie gry, panel tylko wybiera i planuje: motyw `X`
+## Motyw sezonowy z panelu admina (#729, ADR 0143). Motywy są w kodzie gry, panel tylko wybiera i planuje: motyw `X`
 ## to flaga `event.theme.X` w `feature_flags` (okno czasu serwera jak każda flaga), a jego ustawienia leżą w `metadata`:
 ## przełączniki części (`title`, `terrain`, `buildings`, `snowfall`, `festive`, domyślnie włączone) i baner na ekranie
 ## startowym (`banner_pl`, `banner_en`). `normal` nie ma flagi: działa, gdy żaden znany motyw nie jest aktywny. Przy
@@ -42,7 +42,7 @@ func winter_title() -> bool:
 	return id == WINTER and has(Part.TITLE)
 
 
-## Świąteczny ekran startowy: spokojny gród, Mikołaj, choinka i baner (ADR 0142 punkt 4).
+## Świąteczny ekran startowy: spokojny gród, Mikołaj, choinka i baner (ADR 0143 punkt 4).
 func festive_title() -> bool:
 	return winter_title() and has(Part.FESTIVE)
 

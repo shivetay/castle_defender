@@ -1,6 +1,6 @@
 class_name Snowfall
 extends RefCounted
-## Padający śnieg motywu zimy (#729, ADR 0142): płatki w ekranie liczone z hasha i czasu, bez stanu, więc ten sam
+## Padający śnieg motywu zimy (#729, ADR 0143): płatki w ekranie liczone z hasha i czasu, bez stanu, więc ten sam
 ## rozmiar i czas dają te same płatki. Każdy płatek opada w swoim tempie, kołysze się, dryfuje w lewo i zawija się
 ## w ekranie. Rysują go zimowy ekran startowy (TitleArt) i widok zamku (SnowfallView), zawsze w całych pikselach.
 

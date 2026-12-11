@@ -8,7 +8,7 @@ extends RefCounted
 ## (poszarpane przejście z cieniem stoku i jasną krawędzią), brzegi ścieżek i wody, mosty oraz drobne
 ## ozdoby, dzięki czemu mapa 512×512 px generuje się bez widocznego przycięcia.
 ## Siatkę budowy (krzyżyki na rogach kratek trawy) rysuje osobno build_grid, jako warstwę nad terenem.
-## Zimą (motyw z panelu admina, #729, ADR 0142) gotowy obraz przechodzi przez winterize: trawa pod śniegiem,
+## Zimą (motyw z panelu admina, #729, ADR 0143) gotowy obraz przechodzi przez winterize: trawa pod śniegiem,
 ## ścieżki i żwir z ubitego śniegu, woda skuta lodem, śnieg na najjaśniejszych kamieniach. Tylko wygląd.
 @warning_ignore_start("integer_division")
 

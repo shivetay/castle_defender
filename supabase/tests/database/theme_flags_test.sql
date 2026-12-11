@@ -1,4 +1,4 @@
--- Testy motywów sezonowych z panelu admina (#729, ADR 0142, migracja `*_theme_flags.sql`), uruchamiane przez
+-- Testy motywów sezonowych z panelu admina (#729, ADR 0143, migracja `*_theme_flags.sql`), uruchamiane przez
 -- `supabase test db`. Kryteria: wiersz zimy jest i jest wyłączony; admin zapisuje dobre ustawienia motywu; zły
 -- `metadata` (typ przełącznika, za długi baner, znak sterujący, obcy klucz, nie obiekt) i rodzaj inny niż `event`
 -- dają `bad_theme_metadata`; inne flagi wyzwalacz przepuszcza; gracz nie zmienia motywu.

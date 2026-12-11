@@ -48,7 +48,7 @@ var herald := false
 var wagon := false
 ## Pochodnie nocą (#850): main gasi je na mapie celu ataku (plan, powtórka), bo tam nie ma pory dnia.
 var torches_shown := true
-## Motyw zimy (#729, ADR 0142): woda skuta lodem (bez błysków) i chłodniejsza pora dnia.
+## Motyw zimy (#729, ADR 0143): woda skuta lodem (bez błysków) i chłodniejsza pora dnia.
 var winter := false
 ## Padający śnieg nad widokiem zamku (#729): warstwa ekranu pod HUD-em; ustawia main.gd z motywu.
 var snowfall := false

@@ -1,5 +1,5 @@
 extends TestCase
-## Lampki świąteczne na budynkach (#729, ADR 0142): girlanda na górnej krawędzi murów, bramy i wież oraz pod okapem
+## Lampki świąteczne na budynkach (#729, ADR 0143): girlanda na górnej krawędzi murów, bramy i wież oraz pod okapem
 ## Dworu, tylko przy motywie z włączonymi „Budynki” i „Święta”. Miejsca wykrywa BuildingTextures raz na teksturę
 ## (przed śniegiem), mruga FairyLights po kolei kolorami Palette.FAIRY_LIGHTS.
 

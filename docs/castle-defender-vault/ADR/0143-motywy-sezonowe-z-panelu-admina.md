@@ -1,4 +1,4 @@
-# ADR 0142: Motywy sezonowe z panelu admina (zima i święta)
+# ADR 0143: Motywy sezonowe z panelu admina (zima i święta)
 
 - **Status:** przyjęty
 - **Data:** 2026-12-11

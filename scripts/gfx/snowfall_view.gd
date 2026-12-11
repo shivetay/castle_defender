@@ -1,6 +1,6 @@
 class_name SnowfallView
 extends Node2D
-## Padający śnieg nad widokiem zamku (#729, ADR 0142): warstwa w pikselach ekranu (CanvasLayer z AmbientView,
+## Padający śnieg nad widokiem zamku (#729, ADR 0143): warstwa w pikselach ekranu (CanvasLayer z AmbientView,
 ## pod HUD-em), płatki ze Snowfall według czasu od startu. Kolor przyciemnia AmbientView tintem pory dnia, bo warstwa
 ## leży poza CanvasModulate świata. Nowa klatka co STEP_MS, żeby nie rysować co klatkę gry.
 

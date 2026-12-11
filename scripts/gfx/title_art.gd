@@ -7,7 +7,7 @@ extends RefCounted
 ## według czasu: chmury płyną (paralaksa), co kilka sekund bije piorun, płoną koksowniki przy bramie,
 ## pochodnie i pożary na murach, lecą płonące pociski, unoszą się iskry i dym, okna migoczą.
 ## Wszystko jest deterministyczne: ten sam rozmiar i ten sam czas dają ten sam obraz (hash2).
-## Motyw zimy (#729, ADR 0142): oblężenie w śniegu, bez piorunów, z padającym śniegiem. Z dodatkami świątecznymi
+## Motyw zimy (#729, ADR 0143): oblężenie w śniegu, bez piorunów, z padającym śniegiem. Z dodatkami świątecznymi
 ## spokojny gród nocą pod księżycem: bez oblegających i pożarów, z choinką, lampkami na murze, saniami Mikołaja
 ## i banerem z panelu admina w miejscu podtytułu.
 

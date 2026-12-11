@@ -16,7 +16,7 @@
 - [ ] Nowe tabele/polityki: RLS, minimalne granty, testy pgTAP (właściciel tak, obcy nie)
 - [ ] Wynik, łup, ranking, tarcze i nagrody liczy albo weryfikuje serwer
 - [ ] Nowe dane o graczu opisane niżej i kasowane razem z kontem; brak danych osobowych w logach
-- [ ] Migracja wgrana na projekt Supabase: nie / tak, na projekt …, za zgodą właścicielki
+- [ ] Migracja: wgra ją CI po merge'u (test sam, produkcja po zatwierdzeniu) / wgrana ręcznie na projekt …, za zgodą właścicielki (awaria CI)
 
 Co klient może, a czego nie (i jak to sprawdzono):
 

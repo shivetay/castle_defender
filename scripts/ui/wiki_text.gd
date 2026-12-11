@@ -366,10 +366,11 @@ static func class_entries() -> Array[Entry]:
 	var last := leagues[leagues.size() - 1]
 	leagues.remove_at(leagues.size() - 1)
 	legacy.body.append(Lang.t("W Sezonie 1 Harcownika dostają ligi %s i %s.") % [", ".join(leagues), last])
-	legacy.body.append(Lang.t("Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie.") % Lang.t(Hud.VETERANS_LABEL))
+	legacy.body.append(Lang.t("Po odblokowaniu karta Donżonu ma przycisk z hełmem (%s), który otwiera szkolenie.") % Lang.t(Hud.VETERANS_LABEL))
 	legacy.body.append(Lang.t("Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej."))
 	legacy.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.LEGACY)))
 	out.append(legacy)
+	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
 	out.append(season_entry())
@@ -491,6 +492,15 @@ static func general_entries() -> Array[Entry]:
 	perks.body.append(Lang.t("Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały."))
 	out.append(perks)
 	return out
+
+
+## Samouczek (#57, ADR 0142, TutorialGoals): pierwsze 10 minut i pierwsza Wyprawa, reguła spoza danych gry obok Odwetu.
+static func tutorial_entry() -> Entry:
+	var e := Entry.new(Lang.t("Samouczek"), -1)
+	e.body.append(Lang.t("Pasek Cel prowadzi przez pierwsze 10 minut: wojsko z Kwater, Drzewcarz i Toporniki, zadanie obrony i pierwsza fala Oblężenia."))
+	e.body.append(Lang.t("Po pierwszej fali ruszasz ze Stróży na Wyprawę na pierwszy zamek kampanii. Ramka pokazuje, czego dotknąć."))
+	e.body.append(Lang.t("Cele tylko podpowiadają i niczego nie blokują. Samouczek wyłączysz w Ustawieniach."))
+	return e
 
 
 ## Odwet (#41, ADR 0105): reguła PvP spoza danych gry. Stoi w dziale Klasy obok innych reguł, bo szósta

@@ -262,3 +262,98 @@ func test_settings_toggle() -> bool:
 	assert_eq(got, [0, 1] as Array[int], "sygnały")
 	m.free()
 	return true
+
+
+## Pierwsza Wyprawa (#57): Stróża na mapie → Wyprawa na karcie → karta 1. zamku → Planuj → Dalej → Atakuj,
+## a bez karty bota droga przez Kampanię.
+func test_first_bot_path() -> bool:
+	var goal := TutorialGoals.GOAL_FIRST_BOT
+	var ui := TutorialHints.Ui.new()
+	assert_eq(TutorialHints.step(goal, ui), S.MAP_WATCH, "najpierw Stróża na mapie")
+	assert_eq(TutorialHints.where(S.MAP_WATCH), TutorialHints.Where.MAP, "ramka na mapie")
+	assert_eq(TutorialHints.tip(S.MAP_WATCH), TutorialHints.WATCH_TIP, "podpowiedź na pasku celu")
+	ui.card_open = true
+	assert_eq(TutorialHints.step(goal, ui), S.CARD_CLOSE, "karta innego budynku: Zamknij")
+	ui.watch_card_open = true
+	assert_eq(TutorialHints.step(goal, ui), S.CARD_EXPEDITION, "karta Stróży: Wyprawa")
+	assert_eq(TutorialHints.hud_target(S.CARD_EXPEDITION), Hud.Target.CARD + Hud.CardButton.ATTACK, "przycisk Wyprawa")
+	ui.card_open = false
+	ui.targets_open = true
+	ui.target_bots = [-1, TutorialHints.FIRST_BOT, 1] as Array[int]
+	ui.target_selected = 0
+	assert_eq(TutorialHints.step(goal, ui), S.TARGET_CARD, "karta 1. zamku")
+	assert_eq(TutorialHints.target_picker_target(S.TARGET_CARD, ui), TargetPicker.Target.CARD + 1, "druga karta")
+	ui.target_selected = 1
+	assert_eq(TutorialHints.step(goal, ui), S.TARGET_PLAN, "Planuj")
+	assert_eq(TutorialHints.target_picker_target(S.TARGET_PLAN, ui), TargetPicker.Target.PLAN, "przycisk Planuj")
+	ui.target_bots = [-1, -1, -1] as Array[int]
+	assert_eq(TutorialHints.step(goal, ui), S.TARGET_BOTS, "sami gracze: Kampania")
+	assert_eq(TutorialHints.target_picker_target(S.TARGET_BOTS, ui), TargetPicker.Target.BOTS, "przycisk Kampania")
+	ui.bots_open = true
+	ui.bots_tab = 1
+	assert_eq(TutorialHints.step(goal, ui), S.LIST_TAB, "Kampania na innej epoce: zakładka I")
+	assert_eq(TutorialHints.bot_picker_target(S.LIST_TAB), BotPicker.Target.TAB, "zakładka epoki I")
+	ui.bots_tab = 0
+	ui.bots_selected = 3
+	assert_eq(TutorialHints.step(goal, ui), S.LIST_TILE, "kafelek 1. zamku")
+	assert_eq(TutorialHints.bot_picker_target(S.LIST_TILE), BotPicker.Target.TILE, "pierwszy kafelek")
+	ui.bots_selected = TutorialHints.FIRST_BOT
+	assert_eq(TutorialHints.step(goal, ui), S.LIST_PLAN, "Planuj na liście")
+	ui.army_open = true
+	assert_eq(TutorialHints.step(goal, ui), S.ARMY_NEXT, "Skład wyprawy: Dalej")
+	assert_eq(TutorialHints.army_picker_target(S.ARMY_NEXT), ArmyPicker.Target.NEXT, "przycisk Dalej")
+	ui.plan_open = true
+	assert_eq(TutorialHints.step(goal, ui), S.PLAN_ATTACK, "plan: Atakuj")
+	assert_eq(TutorialHints.attack_panel_target(S.PLAN_ATTACK), AttackPanel.Target.ATTACK, "przycisk Atakuj")
+	ui.other_open = true
+	assert_eq(TutorialHints.step(goal, ui), S.NONE, "bitwa bez wskazań")
+	# ekrany Wyprawy nie dostają wskazań z celów Kwater i wojska
+	ui.other_open = false
+	assert_eq(TutorialHints.step(TutorialHints.GOAL_BARRACKS, ui), S.NONE, "Kwatery przy otwartej Wyprawie")
+	return true
+
+
+## Ramki Wyprawy (#57) leżą na przyciskach, które obsługują dotyk, i mieszczą się na ekranie 320×180.
+func test_first_bot_rects() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var card := Hud.target_rect(Hud.Target.CARD + Hud.CardButton.ATTACK, VIEW, b.x, b.y, false, true, false, true)
+	assert_eq(Hud.target_at(card.get_center(), VIEW, b.x, b.y, false, true, false, true),
+			Hud.Target.CARD + Hud.CardButton.ATTACK, "Wyprawa na karcie Stróży")
+	var rects: Array[Rect2] = [card]
+	for t: int in [TargetPicker.Target.CARD, TargetPicker.Target.PLAN, TargetPicker.Target.BOTS]:
+		var r := TargetPicker.hint_rect(t, VIEW, b.x, b.y)
+		assert_eq(TargetPicker.target_at(r.get_center(), VIEW, b.x, b.y), t, "ekran celów: %d" % t)
+		rects.append(r)
+	for t: int in [BotPicker.Target.TAB, BotPicker.Target.TILE, BotPicker.Target.PLAN]:
+		var r := BotPicker.hint_rect(t, VIEW, b.x, b.y, 0)
+		assert_eq(BotPicker.target_at(r.get_center(), VIEW, b.x, b.y, 0), t, "Kampania: %d" % t)
+		rects.append(r)
+	rects.append(ArmyPicker.next_rect(VIEW, b.y))
+	rects.append(AttackPanel.column_button_rect(b.y, AttackPanel.COLUMN.find(AttackPanel.Target.ATTACK)))
+	for r in rects:
+		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel ≥ 12×12: %s" % r)
+		var g := r.grow(2)
+		assert_true(g.position.x >= 0 and g.position.y >= 0 and g.end.x <= VIEW.x and g.end.y <= VIEW.y,
+				"ramka na ekranie: %s" % r)
+	return true
+
+
+## Review #1017: pusta 1. fala w Składzie wyprawy (Dalej nieaktywne): ramka na zakładce 1. fali, potem na wierszu.
+func test_army_hint_when_first_wave_empty() -> bool:
+	var ui := TutorialHints.Ui.new()
+	ui.army_open = true
+	ui.army_ready = false
+	ui.army_tab = 1
+	assert_eq(TutorialHints.step(TutorialGoals.GOAL_FIRST_BOT, ui), S.ARMY_TAB, "rezerwy: zakładka 1. fali")
+	assert_eq(TutorialHints.army_picker_target(S.ARMY_TAB), ArmyPicker.Target.TAB, "zakładka 1. fali")
+	ui.army_tab = 0
+	assert_eq(TutorialHints.step(TutorialGoals.GOAL_FIRST_BOT, ui), S.ARMY_ROW, "oddział do 1. fali")
+	assert_eq(TutorialHints.army_picker_target(S.ARMY_ROW), ArmyPicker.Target.ROW, "pierwszy wiersz")
+	var b := Hud.content_bounds(VIEW, Rect2())
+	for t: int in [ArmyPicker.Target.TAB, ArmyPicker.Target.ROW, ArmyPicker.Target.NEXT]:
+		var r := ArmyPicker.hint_rect(t, VIEW, b.x, b.y, 1, 1)
+		assert_eq(ArmyPicker.target_at(r.get_center(), VIEW, b.x, b.y, 1, 1, 1), t, "ramka na celu dotyku %d" % t)
+	assert_true(not ArmyPicker.hint_rect(ArmyPicker.Target.ROW, VIEW, b.x, b.y, 1, 0).has_area(), "bez wiersza bez ramki")
+	ui.army_ready = true
+	assert_eq(TutorialHints.step(TutorialGoals.GOAL_FIRST_BOT, ui), S.ARMY_NEXT, "jest oddział: Dalej")
+	return true

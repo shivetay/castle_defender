@@ -356,7 +356,7 @@ static func _next_to_road(map: TerrainMap, c: Vector2i) -> bool:
 	return false
 
 
-## Zima (#729, ADR 0142): trawa pod śniegiem, ścieżki z ubitego śniegu, woda skuta lodem. Kolory tylko
+## Zima (#729, ADR 0143): trawa pod śniegiem, ścieżki z ubitego śniegu, woda skuta lodem. Kolory tylko
 ## z palety, bez trawy i wody z lata, deterministycznie; kratki zachowują swój rodzaj (śnieg na trawie, lód na wodzie).
 func test_winter_render_snow_and_ice() -> bool:
 	var map := TerrainMap.generate(42)

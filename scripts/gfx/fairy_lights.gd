@@ -1,6 +1,6 @@
 class_name FairyLights
 extends Node2D
-## Lampki świąteczne na budynkach (#729, ADR 0142): girlanda na górnej krawędzi murów, bramy i wież oraz pod okapem
+## Lampki świąteczne na budynkach (#729, ADR 0143): girlanda na górnej krawędzi murów, bramy i wież oraz pod okapem
 ## Dworu, gdy motyw ma włączone „Budynki” i „Święta”. Miejsca wykrywa BuildingTextures raz na teksturę (detect,
 ## przed śniegiem), a ten węzeł rysuje je na osobnej warstwie nad nocnym tintem: kolory Palette.FAIRY_LIGHTS biegną po
 ## girlandzie co BLINK_TICKS tyknięć, a nocą wokół żarówek świeci słaba łuna. Czysta oprawa: nic nie wpływa na symulację.

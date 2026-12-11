@@ -1,5 +1,5 @@
 extends TestCase
-## Padający śnieg (#729, ADR 0142): płatki z hasha, ten sam czas daje te same płatki, opadają i zostają przy ekranie.
+## Padający śnieg (#729, ADR 0143): płatki z hasha, ten sam czas daje te same płatki, opadają i zostają przy ekranie.
 ## Wspólny dla zimowego ekranu startowego (TitleArt) i widoku zamku (SnowfallView).
 
 const VIEW := Vector2i(320, 180)

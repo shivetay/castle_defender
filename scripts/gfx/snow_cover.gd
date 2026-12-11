@@ -1,6 +1,6 @@
 class_name SnowCover
 extends RefCounted
-## Śnieg na budynkach motywu zimy (#729, ADR 0142): jedna nakładka na gotowy obraz budynku, dla wszystkich rodzajów
+## Śnieg na budynkach motywu zimy (#729, ADR 0143): jedna nakładka na gotowy obraz budynku, dla wszystkich rodzajów
 ## i epok (także przyszłych). Dachy (rampy dachów, darń wałów) przechodzą w śnieg tonami od drugiego wzwyż, a najciemniejszy
 ## ton zostaje jako rysunek gonta i kalenicy. Górna krawędź sylwetki (piksel, nad którym nic nie ma) dostaje śnieg.
 ## Jasne tony drewna i kamienia (deski, blanki, płyty widziane z góry) są przyprószone: najjaśniejszy cały, drugi co

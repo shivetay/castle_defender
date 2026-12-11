@@ -1,5 +1,5 @@
 extends TestCase
-## Śnieg na budynkach (#729, ADR 0142): jedna nakładka dla wszystkich budynków i epok. Dachy pod śniegiem (najciemniejszy
+## Śnieg na budynkach (#729, ADR 0143): jedna nakładka dla wszystkich budynków i epok. Dachy pod śniegiem (najciemniejszy
 ## ton zostaje jako rysunek), śnieg na górnych krawędziach sylwetki, podwórza z ubitego śniegu. Sylwetka, drzwi
 ## i proporce bez zmian, kolory tylko z palety, deterministycznie; w cache tekstur zima to osobny zestaw.
 
