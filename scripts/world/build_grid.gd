@@ -47,6 +47,9 @@ var segments: Dictionary[int, Array] = {}
 ## Trofea sezonu na zamku (#822, ADR 0109): id budynku TROPHY → (sezon, liga 0..5). Zapisywane w save_data
 ## jako dwa ostatnie pola wpisu budynku; serwer przyjmuje tylko trofea z kolekcji gracza, jedno na sezon.
 var trophies: Dictionary[int, Vector3i] = {}
+## Kierunek grotu Bastionów (#959, ADR 0137): id budynku BASTION → BuildingTypes.Facing. Zapisywany w save_data jako
+## ósme pole wpisu budynku; serwer przyjmuje tylko 0..7. Bastion bez wpisu (zarys z planu ataku) patrzy od Dworu.
+var facings: Dictionary[int, int] = {}
 var _next_id := 1
 
 
@@ -150,8 +153,9 @@ func _spot_ok(rect: Rect2i, kind: int) -> bool:
 
 
 ## Stawia budynek i zwraca jego id albo 0, gdy miejsce jest niedozwolone.
-## Poziom 0 stawia plac budowy (kolejka budowy podnosi go potem do 1).
-func place(rect: Rect2i, kind: int = BuildingTypes.Kind.LUMBER_HUT, level: int = 1) -> int:
+## Poziom 0 stawia plac budowy (kolejka budowy podnosi go potem do 1). `facing`: grot Bastionu (#959,
+## BuildingTypes.Facing); spoza 0..7 grot od Dworu (default_facing). Inne rodzaje go pomijają.
+func place(rect: Rect2i, kind: int = BuildingTypes.Kind.LUMBER_HUT, level: int = 1, facing: int = -1) -> int:
 	if not can_place(rect, kind) or trap_under(rect) >= 0 or not _spot_ok(rect, kind):
 		return 0
 	if replaces_walls(kind):
@@ -162,8 +166,27 @@ func place(rect: Rect2i, kind: int = BuildingTypes.Kind.LUMBER_HUT, level: int =
 	buildings[id] = rect
 	kinds[id] = kind
 	levels[id] = clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
+	if BuildingTypes.has_facing(kind):
+		facings[id] = facing if facing >= 0 and facing < BuildingTypes.FACING_DIRS.size() else default_facing(rect)
 	_fill(rect, id)
 	return id
+
+
+## Grot Bastionu w prostokącie `rect` przy pierwszym ustawieniu (#959): od środka Dworu w stronę środka bastionu
+## (BuildingTypes.facing_toward, na połówkach kratek), więc szyja patrzy do środka zamku. Bez Dworu na Pd.
+func default_facing(rect: Rect2i) -> int:
+	var manor := manor_id()
+	if manor == 0:
+		return BuildingTypes.Facing.S
+	var m := buildings[manor]
+	return BuildingTypes.facing_toward(m.position * 2 + m.size, rect.position * 2 + rect.size)
+
+
+## Grot Bastionu `id` (#959): zapisany albo, bez wpisu, od Dworu (default_facing).
+func facing_of(id: int) -> int:
+	if facings.has(id):
+		return facings[id]
+	return default_facing(buildings[id]) if buildings.has(id) else BuildingTypes.Facing.S
 
 
 ## Poziom budynku `kind` z zapisu zamku gracza: `level` w granicach 0..MAX_TOTAL_LEVEL, a Dwór (ADR 0123) zawsze
@@ -222,11 +245,13 @@ func place_outline(rect: Rect2i, kind: int, level: int = 1) -> int:
 ## Brama (3×1) staje środkiem na dotkniętej kratce, a gdy tam się nie mieści, dosuwa się tak,
 ## żeby dotknięta kratka była jej końcem. Staje pionowo (1×3), gdy obok jest pionowa palisada.
 ## Dotknięta droga ustawia bramę w poprzek drogi, z drogą pośrodku. `rotated`: budynek 3×2 jako 2×3 (#368).
-func place_kind(c: Vector2i, kind: int, level: int = 1, stick: bool = false, rotated: bool = false) -> int:
+## `facing`: grot Bastionu (#959, place).
+func place_kind(c: Vector2i, kind: int, level: int = 1, stick: bool = false, rotated: bool = false,
+		facing: int = -1) -> int:
 	var rect := placement_for(c, kind, stick, rotated)
 	if not rect.has_area():
 		return 0
-	return place(rect, kind, level)
+	return place(rect, kind, level, facing)
 
 
 ## Czy budynek `kind` może stanąć na odcinkach wału i palisady i je zastąpić: brama i wieża
@@ -789,7 +814,7 @@ func is_fort_gap(c: Vector2i, kind: int) -> bool:
 	var links: Array[Vector2i] = []
 	for d: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 		var other := building_at(c + d)
-		if other != 0 and _connects_dir(kind, other, d):
+		if other != 0 and _connects_dir(kind, other, d, c + d):
 			links.append(d)
 	for i in links.size():
 		for j in range(i + 1, links.size()):
@@ -825,10 +850,13 @@ func _anchor_line_gap(c: Vector2i, kind: int) -> bool:
 		var empty_count: int = int(forward["empties"]) + 1 + int(back["empties"])
 		if empty_count > SEAL_MAX:
 			continue
-		if BuildingTypes.is_wall(kinds[a]) and is_fort_anchor(kinds[b]) and _anchor_dir_ok(b, axis) \
+		# kratka kotwicy na końcu pustek i kierunek do niej od luki (Bastion łączy się tylko od szyi, #959)
+		var at_a := c + axis * (int(forward["empties"]) + 1)
+		var at_b := c - axis * (int(back["empties"]) + 1)
+		if BuildingTypes.is_wall(kinds[a]) and is_fort_anchor(kinds[b]) and _anchor_dir_ok(b, -axis, at_b) \
 				and not _parallel_tower_seal(c, axis, b):
 			return true
-		if BuildingTypes.is_wall(kinds[b]) and is_fort_anchor(kinds[a]) and _anchor_dir_ok(a, -axis) \
+		if BuildingTypes.is_wall(kinds[b]) and is_fort_anchor(kinds[a]) and _anchor_dir_ok(a, axis, at_a) \
 				and not _parallel_tower_seal(c, -axis, a):
 			return true
 	return false
@@ -839,7 +867,7 @@ func wall_links(c: Vector2i, kind: int) -> int:
 	var n := 0
 	for d: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 		var other := building_at(c + d)
-		if other == 0 or not _connects_dir(kind, other, d):
+		if other == 0 or not _connects_dir(kind, other, d, c + d):
 			continue
 		n += 1
 	return n
@@ -920,14 +948,18 @@ func _gap_end(from: Vector2i, dir: Vector2i, kind: int) -> Dictionary:
 	return {"id": building_at(p), "empties": empties}
 
 
-func _connects_dir(wall_kind: int, other_id: int, d: Vector2i) -> bool:
+## Czy odcinek `wall_kind` łączy się z budynkiem `other_id`, którego kratkę `at` ma w kierunku `d`.
+func _connects_dir(wall_kind: int, other_id: int, d: Vector2i, at: Vector2i) -> bool:
 	if not BuildingTypes.connects(wall_kind, kinds[other_id]):
 		return false
-	return _anchor_dir_ok(other_id, d)
+	return _anchor_dir_ok(other_id, d, at)
 
 
-## Z bramą łączy się tylko odcinek leżący na jej osi (nie z boku skrzydeł).
-func _anchor_dir_ok(other_id: int, d: Vector2i) -> bool:
+## Z bramą łączy się tylko odcinek leżący na jej osi (nie z boku skrzydeł). Z Bastionem (#959) tylko odcinek przy boku
+## kratki szyi (BuildingTypes.gorge_joins): `at` to kratka bastionu, do której odcinek dochodzi w kierunku `d`.
+func _anchor_dir_ok(other_id: int, d: Vector2i, at: Vector2i) -> bool:
+	if kinds[other_id] == BuildingTypes.Kind.BASTION:
+		return BuildingTypes.gorge_joins(facing_of(other_id), at - buildings[other_id].position, -d)
 	if kinds[other_id] != BuildingTypes.Kind.GATE:
 		return true
 	return (d.x == 0) == is_vertical(other_id)
@@ -1002,10 +1034,13 @@ func upgrade(id: int) -> bool:
 
 
 ## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) liczy jako
-## sąsiadów sąsiednie odcinki fosy wodnej i suchej (BuildingTypes.has_mask).
+## sąsiadów sąsiednie odcinki fosy wodnej i suchej (BuildingTypes.has_mask). Bastion (#959) zamiast maski ma kierunek
+## grotu (facing_of), od którego zależy jego rysunek.
 func wall_mask(id: int) -> int:
 	if not buildings.has(id) or not BuildingTypes.has_mask(kinds[id]):
 		return 0
+	if kinds[id] == BuildingTypes.Kind.BASTION:
+		return facing_of(id)
 	var c := buildings[id].position
 	var mask := 0
 	var bits: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]
@@ -1019,7 +1054,7 @@ func wall_mask(id: int) -> int:
 			if BuildingTypes.is_moat(kinds[other]):
 				mask |= bits[i]
 			continue
-		if not _connects_dir(kinds[id], other, dirs[i]):
+		if not _connects_dir(kinds[id], other, dirs[i], c + dirs[i]):
 			continue
 		mask |= bits[i]
 	return mask
@@ -1027,7 +1062,7 @@ func wall_mask(id: int) -> int:
 
 ## Odcinki umocnień przylegające do budynku wielokratkowego (poza bramą, która leży w linii).
 ## Każdy wpis to (kratka budynku, bit kierunku do odcinka). Na tych kratkach rysuje się
-## „wpust” palisady, żeby linia dochodziła do korpusu budynku bez szpary.
+## „wpust” palisady, żeby linia dochodziła do korpusu budynku bez szpary. Bastion (#959) ma wpusty tylko od szyi.
 func wall_stubs(id: int) -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
 	if not buildings.has(id) or BuildingTypes.is_wall_line(kinds[id]) or kinds[id] == BuildingTypes.Kind.GATE:
@@ -1041,7 +1076,7 @@ func wall_stubs(id: int) -> Array[Vector3i]:
 			for i in dirs.size():
 				var other := building_at(c + dirs[i])
 				if other != 0 and other != id and BuildingTypes.is_wall(kinds[other]) \
-						and BuildingTypes.connects(kinds[other], kinds[id]):
+						and BuildingTypes.connects(kinds[other], kinds[id]) and _anchor_dir_ok(id, -dirs[i], c):
 					out.append(Vector3i(x, y, bits[i]))
 	return out
 
@@ -1056,6 +1091,7 @@ func remove(id: int) -> bool:
 	kinds.erase(id)
 	levels.erase(id)
 	trophies.erase(id)
+	facings.erase(id)
 	return true
 
 
@@ -1089,7 +1125,7 @@ func draw_order() -> Array[int]:
 
 
 ## Stan do zapisu: budynki w kolejności id, każdy jako [id, rodzaj, poziom, x, y, szer., wys.], a trofeum (#822)
-## dodatkowo [..., sezon, liga], trofeum zwycięzcy (#877) jeszcze [..., miejsce].
+## dodatkowo [..., sezon, liga], trofeum zwycięzcy (#877) jeszcze [..., miejsce], a Bastion (#959) [..., grot].
 ## Teren nie jest zapisywany, bo odtwarza się z seeda.
 func save_data() -> Dictionary:
 	var list: Array = []
@@ -1103,6 +1139,8 @@ func save_data() -> Dictionary:
 			entry.append_array([trophies[id].x, trophies[id].y])
 			if trophies[id].z > 0:
 				entry.append(trophies[id].z)
+		if BuildingTypes.has_facing(kinds[id]):
+			entry.append(facing_of(id))
 		list.append(entry)
 	var segs: Array = []
 	for id in ids:
@@ -1139,6 +1177,13 @@ func load_data(d: Dictionary) -> int:
 				skipped += 1
 				continue
 			trophies[id] = meta
+		if BuildingTypes.has_facing(kind):
+			# Bastion (#959): 2×2 z grotem 0..7 w ósmym polu, jak `private.castle_buildings_problem` na serwerze
+			var facing := _facing_meta(e)
+			if rect.size != BuildingTypes.size_of(kind) or facing < 0:
+				skipped += 1
+				continue
+			facings[id] = facing
 		buildings[id] = rect
 		kinds[id] = kind
 		levels[id] = 1 if kind == BuildingTypes.Kind.TROPHY else stored_level(kind, int(e[2]))
@@ -1163,6 +1208,15 @@ static func _trophy_meta(e: Array) -> Vector3i:
 			return Vector3i.ZERO
 		place = int(e[9])
 	return Vector3i(maxi(int(e[7]), 0), league, place)
+
+
+## Grot Bastionu z wpisu zapisu (pole 7, BuildingTypes.Facing) albo -1, gdy wpis nie ma dokładnie 8 pól albo grot
+## nie jest liczbą całkowitą 0..7 (#959).
+static func _facing_meta(e: Array) -> int:
+	if e.size() != 8 or not (e[7] is float or e[7] is int) or float(e[7]) != floorf(float(e[7])):
+		return -1
+	var f := int(e[7])
+	return f if f >= 0 and f < BuildingTypes.FACING_DIRS.size() else -1
 
 
 ## Czy na zamku stoi trofeum sezonu `season` (#822): najwyżej jedno na sezon.

@@ -59,6 +59,7 @@ building.tax_collector,budynki,Poborca podatkowy,Poborca,Tax collector,Taxman,OK
 building.stakes,budynki,Zasieki,Zasieki,Abatis,Abatis,poprawione (PL),EN draft,32,27,,
 building.ropemaker,budynki,Powroźnik,Powroźnik,Ropemaker,Ropes,OK,EN draft,44,24,,
 building.trophy,budynki,Trofeum sezonu,Trofeum,Season trophy,Trophy,OK,EN draft,34,27,,
+building.bastion,budynki,Bastion,Bastion,Bastion,Bastion,OK,EN draft,32,32,,epoka V (#959); EN skrót jak Basteja
 good.raw_hide,towary,Surowe skóry,,Raw hides,,OK,EN draft,57,42,,
 good.leather,towary,Wyprawiona skóra,,Tanned leather,,OK,EN draft,77,65,,
 good.bone,towary,Kość,,Bone,,OK,EN draft,19,19,,

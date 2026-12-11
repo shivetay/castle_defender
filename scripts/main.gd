@@ -39,6 +39,8 @@ const WATER_HINT := "%s musi stać tuż przy rzece"
 const PLATFORM_HINT := "Hurdycję stawiasz na gotowym wale grodowym"
 ## Strzałka podglądu budowy na krawędzi mapy (#509).
 const PREVIEW_EDGE_MESSAGE := "Dalej jest już koniec mapy"
+## Krycie Bastionu w ramce podglądu (#959, _draw_facing_ghost): grot widać, a teren pod spodem też.
+const PREVIEW_GHOST_ALPHA := 0.6
 const KEEP_NO_ROOM := "Brak miejsca na donżon: rozbierz coś obok Dworu"
 ## #648: zwiad nie idzie do ataku, a zwiad, Wóz, Kopacz, Podpalacz i machiny nie bronią zamku.
 const NO_ATTACKERS := "Zwiad nie atakuje: wyszkol wojsko"
@@ -454,6 +456,7 @@ func _ready() -> void:
 	hud.change_pressed.connect(_on_build_panel_opened)
 	hud.build_mode_changed.connect(_on_build_mode_changed)
 	hud.segment_changed.connect(_on_segment_changed)
+	hud.facing_turned.connect(_on_facing_turned)
 	hud.preview_moved.connect(_on_preview_moved)
 	hud.preview_confirmed.connect(_on_preview_confirmed)
 	hud.preview_discarded.connect(_on_preview_discarded)
@@ -1553,7 +1556,7 @@ func _on_tapped(world_pos: Vector2) -> void:
 		if gap.x >= 0:
 			cell = gap
 	# dotknięcie tylko pokazuje albo przenosi podgląd; zlecenie idzie po Buduj (#509, ADR 0040)
-	_preview = BuildPreview.new(cell, hud.selected_kind, length, hud.segment_vertical, hud.build_age)
+	_preview = BuildPreview.new(cell, hud.selected_kind, length, hud.segment_vertical, hud.build_age, hud.build_facing)
 	_refresh_preview()
 
 
@@ -1620,7 +1623,8 @@ func _on_preview_confirmed() -> void:
 	if p.kind == BuildingTypes.Kind.TROPHY:
 		_place_trophy(p.anchor)
 		return
-	var result := queue.order_build(grid, economy, p.anchor, p.kind, _now_ms(), research, p.length, p.vertical, p.age)
+	var result := queue.order_build(grid, economy, p.anchor, p.kind, _now_ms(), research, p.length, p.vertical, p.age,
+			p.facing_on(grid))
 	if result != BuildQueue.Result.OK:
 		_refresh_preview()
 		hud.message = _build_problem(result, p)
@@ -1818,6 +1822,16 @@ func _on_segment_changed() -> void:
 		return
 	_close_preview()
 	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
+	queue_redraw()
+
+
+## Przycisk orientacji przy Bastionie (#959): grot o 45° dalej od tego, który widać w podglądzie (na początku od Dworu).
+func _on_facing_turned() -> void:
+	var now := _preview.facing_on(grid) if _preview != null and _preview.kind == hud.selected_kind else hud.build_facing
+	hud.build_facing = BuildingTypes.next_facing(now)
+	if _preview != null and _preview.kind == hud.selected_kind:
+		_preview.facing = hud.build_facing
+		_refresh_preview()
 	queue_redraw()
 
 
@@ -5315,12 +5329,22 @@ func _draw() -> void:
 	_draw_seal_gaps()
 	_draw_age_rebuild()
 	var frame := grid.segment_rect(_selected_id) if _selected_id != 0 else _cursor
+	_draw_facing_ghost(frame)
 	if frame.has_area():
 		var ok := _selected_id != 0 or _cursor_ok
 		CastleView.draw_frame(self, Rect2i(frame.position * TerrainMap.CELL, frame.size * TerrainMap.CELL),
 				Palette.VALID if ok else Palette.ACCENT)
 	if defense_panel != null and defense_panel.visible:
 		_draw_defence()
+
+
+## Półprzezroczysty Bastion w ramce podglądu (#959): widać, gdzie patrzy grot, zanim gracz dotknie Buduj.
+func _draw_facing_ghost(frame: Rect2i) -> void:
+	if _preview == null or _selected_id != 0 or not frame.has_area() or not BuildingTypes.has_facing(_preview.kind):
+		return
+	var level := BuildQueue.new_level(_preview.kind, _preview.age)
+	var tex := textures.draw_building(_preview.kind, level, BuildingTypes.State.INTACT, _preview.facing_on(grid))
+	draw_texture(tex, Vector2(frame.position * TerrainMap.CELL), Color(1, 1, 1, PREVIEW_GHOST_ALPHA))
 
 
 ## Czerwone podświetlenie luk po Sprawdź z Komendy umocnień (#199); wybrana luka w ramce tuszu.
