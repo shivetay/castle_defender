@@ -177,7 +177,7 @@ func test_unit_special_counters() -> bool:
 	assert_true(not musketeer.contains("Salwa"), "Muszkieter: salwa dopiero w #1001")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.ARQUEBUSIER))).contains("Rozwija się w: %s." % UnitTypes.unit_name(U.MUSKETEER)),
 			"Hakownik: rozwija się w Muszkietera (#963)")
-	assert_true(_text(_find(units, UnitTypes.unit_name(U.SHARPSHOOTER))).contains("Wyborowy strzał: najpierw machiny, potem strzelcy."),
+	assert_true(_text(_find(units, UnitTypes.unit_name(U.SHARPSHOOTER))).contains("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."),
 			"Strzelec wyborowy: celuje w machiny i strzelców (#964)")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.RAM))).contains("bez przewag"), "Taran: machina")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.TRACKER))).contains("Tylko zwiad"), "Tropiciel: zwiad")
@@ -244,8 +244,11 @@ func test_class_entries() -> bool:
 	var volley := _text(_find(classes, "Salwa"))
 	assert_true(volley.contains(UnitTypes.unit_name(U.HAJDUK)) and volley.contains("Ostrzału"), "hasło Salwa z Hajdukiem (#961)")
 	var sniper := _text(_find(classes, "Wyborowy strzał"))
-	assert_true(sniper.contains(UnitTypes.unit_name(U.SHARPSHOOTER)) and sniper.contains("najpierw w machiny")
+	assert_true(sniper.contains(UnitTypes.unit_name(U.SHARPSHOOTER)) and sniper.contains("najpierw w machiny oblężnicze i działa")
 			and sniper.contains("w ataku i w obronie"), "hasło Wyborowy strzał ze Strzelcem wyborowym (#964)")
+	assert_true(sniper.contains(UnitTypes.unit_name(U.RAM)) and sniper.contains(UnitTypes.unit_name(U.BOMBARD))
+			and not sniper.contains(UnitTypes.unit_name(U.CARPENTER)) and not sniper.contains(UnitTypes.unit_name(U.MINER)),
+			"machiny Strzelca wyborowego bez Cieśli i Górnika (#964)")
 	var legacy := _text(_find(classes, "Dziedzictwo"))
 	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
 	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")

@@ -1847,7 +1847,7 @@ Kontruje ją: %s.,Countered by: %s.
 Drzewce: mocno bije konnicę.,Polearm: hits cavalry hard.
 Bełt przebija pancerz: mocno bije ciężką piechotę.,Bolts pierce armour: hits heavy infantry hard.
 "Salwa: pierwszy strzał z dystansu, potem walka wręcz.","Opening shot: fires once from range, then fights in melee."
-"Wyborowy strzał: najpierw machiny, potem strzelcy.","Marksman shot: machines first, then ranged units."
+"Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy.","Marksman shot: siege engines and guns first, then ranged units."
 "Dostajesz je po sezonie z minimum udziału, jedno na sezon. Kolor znaku i cokołu to liga na koniec sezonu.","You get one after a season if you took part enough, one per season. The colour of the sign and plinth is your league at season end."
 "Stawiasz je z zakładki Trofea w panelu Buduj: bez kosztu i kolejki, najwyżej jedno trofeum danego sezonu.","Place it from the Trophies tab in the Build panel: no cost or queue, at most one trophy per season."
 "Top 4 sezonu dostaje też trofeum zwycięzcy z cyfrą miejsca, a 1. miejsce ma złoty wierzchołek.",The season's top 4 also get a winner's trophy with their place number; 1st place has a golden top.
@@ -1870,7 +1870,8 @@ Salwa,Opening shot
 "Jednostka z salwą strzela raz z dystansu, a potem walczy wręcz jak lekka piechota.","A unit with an opening shot fires once from range, then fights in melee like light infantry."
 "Nie umie Ostrzału, bo po salwie nie ma czym strzelać.","It cannot do Volley fire: after the shot it has nothing left to fire."
 Wyborowy strzał,Marksman shot
-"Wśród wrogów w swoim zasięgu celuje najpierw w machiny i działa, potem w strzelców.","Among enemies in its range it aims at machines and guns first, then at ranged units."
+"Wśród wrogów w swoim zasięgu celuje najpierw w machiny oblężnicze i działa, potem w strzelców.","Among enemies in its range it aims at siege engines and guns first, then at ranged units."
+Machiny: %s.,Engines: %s.
 "Bez nich bije najbliższego wroga jak inni. Działa w ataku i w obronie.","Without them it hits the nearest enemy like others. Works in attack and in defence."
 Dziedzictwo,Legacy
 "Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon.","Legacy units are earned in a season, not by research. The Keep trains them."

@@ -164,8 +164,9 @@ const UNITS: Array = [
 			{G.MUSKET: 1, G.BULLET: 15, G.POWDER: 3}],
 	# Specjalna epoki V (#964, ADR 0136): statystyki z notatki Jednostki. Gwintówka od Puszkarza (4 żelaza pośrednio),
 	# kule i proch. Przeładowuje wolno jak Muszkieter (BattleConfig.SLOW_RELOAD_UNITS), a w zasięgu celuje najpierw
-	# w machiny, potem w strzelców (BattleConfig.SNIPER_UNITS). Szkoli go Puszkarz (Arsenału nie ma w grze), jak
-	# Ogniomistrza Prochownia. Nie jest ewolucją. Żywność i towary TYMCZASOWE.
+	# w machiny oblężnicze i działa (BattleConfig.SNIPER_PRIORITY_MACHINES), potem w strzelców (BattleConfig.SNIPER_UNITS).
+	# Szkoli go Puszkarz (Arsenału nie ma w grze), jak Ogniomistrza Prochownia. Nie jest ewolucją. Żywność i towary
+	# TYMCZASOWE.
 	["Strzelec wyborowy", C.SPECIAL, 4, 45, 45, 10, 2, "A58", K.GUNSMITH, {R.FOOD: 20},
 			{G.RIFLE: 1, G.BULLET: 10, G.POWDER: 2}],
 ]

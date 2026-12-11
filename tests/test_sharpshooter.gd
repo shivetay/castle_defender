@@ -1,7 +1,8 @@
 extends TestCase
 ## Strzelec wyborowy epoki V (#964, ADR 0136): jednostka specjalna z Puszkarza (A58 Gwintówka) z gwintówką, kulami
-## i prochem. Przeładowuje wolno jak Muszkieter. Wśród wrogów w swoim zasięgu celuje najpierw w machiny, potem
-## w strzelców, a bez nich w najbliższego; w ataku i w obronie, bez jednostek w wieży oblężniczej. Bez towarów nie ma
+## i prochem. Przeładowuje wolno jak Muszkieter. Wśród wrogów w swoim zasięgu celuje najpierw w machiny oblężnicze
+## i działa (bez pomocników inżynierii), potem w strzelców, a bez nich w najbliższego; w ataku i w obronie, bez
+## jednostek w wieży oblężniczej. Eskortując taran, bije wroga przy taranie. Bez towarów nie ma
 ## rekrutacji, epoka IV i brak A58 blokują. Gwintówka powstaje od poziomu 21 z żelaza i drewna. Ten sam seed daje tę
 ## samą bitwę.
 
@@ -14,6 +15,7 @@ const SIDE := Battle.Side
 const T0 := 1_000_000
 const HOUR := 3_600_000
 const SPAWN := Vector2i(32, 60)
+const M := AttackPlan.Manoeuvre
 const MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 const PGTAP := "res://supabase/tests/database/sharpshooter_test.sql"
 
@@ -224,6 +226,111 @@ func test_other_ranged_keep_nearest() -> bool:
 	assert_eq(Battle._sniper_rank(U.RAM), 0, "taran to machina")
 	assert_eq(Battle._sniper_rank(U.ARCHER), 1, "łucznik to strzelec")
 	assert_eq(Battle._sniper_rank(U.SPEARMAN), -1, "włócznik bez pierwszeństwa")
+	return true
+
+
+## Machiny to cała artyleria oraz Taran, Kot, Wieża oblężnicza i Wóz wojenny; pomocnicy z klasy inżynieryjnej
+## (Kopacz, Cieśla, Drabiniarz, Górnik) to ludzie bez pierwszeństwa (decyzja właścicielki, #964).
+func test_machines_without_engineering_helpers() -> bool:
+	for unit: int in BattleConfig.ARTILLERY:
+		assert_eq(Battle._sniper_rank(unit), 0, "%s: działo albo machina miotająca" % UnitTypes.unit_name(unit))
+	for unit: int in [U.RAM, U.MANTLET, U.SIEGE_TOWER, U.WAR_WAGON]:
+		assert_eq(Battle._sniper_rank(unit), 0, "%s: machina oblężnicza" % UnitTypes.unit_name(unit))
+	for unit: int in [U.DIGGER, U.CARPENTER, U.LADDERMAN, U.MINER]:
+		assert_eq(UnitTypes.unit_class(unit), UnitTypes.ENGINEERING, "%s z klasy inżynieryjnej" % UnitTypes.unit_name(unit))
+		assert_eq(Battle._sniper_rank(unit), -1, "%s: pomocnik bez pierwszeństwa" % UnitTypes.unit_name(unit))
+	for unit: int in BattleConfig.SNIPER_PRIORITY_MACHINES:
+		assert_eq(UnitTypes.unit_class(unit), UnitTypes.ENGINEERING, "%s: machina z klasy inżynieryjnej" % UnitTypes.unit_name(unit))
+	return true
+
+
+## Cieśla i Górnik bliżej niż łucznik nie odciągają strzału: Strzelec wyborowy bierze łucznika, a bez niego
+## najbliższego pomocnika jak zwykły wróg. W ataku i w obronie.
+func test_helpers_not_preferred_over_ranged() -> bool:
+	for side: int in [SIDE.ATTACKER, SIDE.DEFENDER]:
+		var tag := "atak" if side == SIDE.ATTACKER else "obrona"
+		var mine: Array = [[U.SHARPSHOOTER, 1]]
+		var theirs: Array = [[U.CARPENTER, 1], [U.MINER, 1], [U.ARCHER, 1]]
+		var b := _battle(mine, theirs) if side == SIDE.ATTACKER else _battle(theirs, mine)
+		var other := SIDE.DEFENDER if side == SIDE.ATTACKER else SIDE.ATTACKER
+		_park(b)
+		var sniper: Battle.Fighter = _all(b, side, U.SHARPSHOOTER)[0]
+		var carpenter: Battle.Fighter = _all(b, other, U.CARPENTER)[0]
+		var miner: Battle.Fighter = _all(b, other, U.MINER)[0]
+		var archer: Battle.Fighter = _all(b, other, U.ARCHER)[0]
+		_put(sniper, Vector2i(32, 50))
+		_put(carpenter, Vector2i(33, 50))
+		_put(miner, Vector2i(32, 48))
+		_put(archer, Vector2i(32, 44))
+		assert_eq(b._enemy_for(sniper), archer, "%s: łucznik przed Cieślą i Górnikiem" % tag)
+		_put(archer, Vector2i(1, 1))
+		assert_eq(b._enemy_for(sniper), carpenter, "%s: bez strzelca najbliższy, choćby pomocnik" % tag)
+	return true
+
+
+## Kot i włócznik obok obrońcy: Strzelec wyborowy w krokach bitwy trafia Kota, a bliższego włócznika nie rusza.
+## Ten sam seed daje ten sam przebieg.
+func _shoot_machine() -> Array:
+	var b := _battle([[U.SPEARMAN, 1], [U.MANTLET, 1]], [[U.SHARPSHOOTER, 1]])
+	_park(b)
+	var sniper: Battle.Fighter = _all(b, SIDE.DEFENDER, U.SHARPSHOOTER)[0]
+	var spear: Battle.Fighter = _all(b, SIDE.ATTACKER, U.SPEARMAN)[0]
+	var kot: Battle.Fighter = _all(b, SIDE.ATTACKER, U.MANTLET)[0]
+	_put(sniper, Vector2i(32, 50))
+	_put(spear, Vector2i(33, 50))
+	_put(kot, Vector2i(32, 44))
+	var spear_hp := spear.hp
+	var kot_hp := kot.hp
+	for i in 10:
+		b.step()
+	assert_true(kot.hp < kot_hp, "Kot trafiony")
+	assert_eq(spear.hp, spear_hp, "bliższy włócznik nietknięty")
+	return [kot.hp, spear.hp, sniper.hp, b.checksum()]
+
+
+func test_battle_steps_hit_the_machine() -> bool:
+	assert_eq(_shoot_machine(), _shoot_machine(), "ten sam seed, ten sam przebieg")
+	return true
+
+
+## Taranowanie bramy: Strzelec wyborowy w osłonie taranu bije włócznika przy taranie, choć łucznik z pierwszeństwem
+## stoi w jego zasięgu, ale daleko od taranu (review #1004).
+func test_ram_escort_shoots_enemy_at_the_ram() -> bool:
+	# donżon w pierścieniu palisady z bramą w dolnym boku, jak w test_attack_plan.gd
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var keep := grid.place(grid.keep_spot(64), K.KEEP, 1)
+	var ring := grid.buildings[keep].grow(2)
+	@warning_ignore("integer_division")
+	var gx := ring.position.x + ring.size.x / 2 - 1
+	for x in range(ring.position.x, ring.end.x):
+		for y: int in [ring.position.y, ring.end.y - 1]:
+			if y == ring.end.y - 1 and x >= gx and x < gx + 3:
+				continue
+			grid.place(Rect2i(x, y, 1, 1), K.PALISADE, 1)
+	for y in range(ring.position.y + 1, ring.end.y - 1):
+		for x: int in [ring.position.x, ring.end.x - 1]:
+			grid.place(Rect2i(x, y, 1, 1), K.PALISADE, 1)
+	assert_true(grid.place(Rect2i(gx, ring.end.y - 1, 3, 1), K.GATE, 1) != 0, "brama stoi")
+	var b := Battle.create_squads(grid, keep, [[U.RAM, 1], [U.SHARPSHOOTER, 1]], [[U.SPEARMAN, 1], [U.ARCHER, 1]],
+			SPAWN, 964)
+	var p := AttackPlan.new()
+	p.add(1, M.RAM_GATE)
+	var o := p.add(2, M.RAM_GATE)
+	b.set_plan(p)
+	_park(b)
+	var sniper: Battle.Fighter = _all(b, SIDE.ATTACKER, U.SHARPSHOOTER)[0]
+	var ram: Battle.Fighter = _all(b, SIDE.ATTACKER, U.RAM)[0]
+	var spear: Battle.Fighter = _all(b, SIDE.DEFENDER, U.SPEARMAN)[0]
+	var archer: Battle.Fighter = _all(b, SIDE.DEFENDER, U.ARCHER)[0]
+	_put(sniper, Vector2i(32, 56))
+	_put(ram, Vector2i(32, 50))
+	_put(spear, Vector2i(33, 50))
+	_put(archer, Vector2i(41, 56))
+	assert_eq(b._enemy_for(sniper), archer, "z pierwszeństwa łucznik, daleko od taranu")
+	var spear_hp := spear.hp
+	b._order_ram(sniper, o, Battle._squad_key(SIDE.ATTACKER, 2))
+	assert_eq(sniper.target, spear.id, "osłona celuje we włócznika przy taranie")
+	assert_true(spear.hp < spear_hp, "włócznik przy taranie trafiony")
 	return true
 
 

@@ -164,9 +164,18 @@ const CHARGE_STOPPERS: Array[int] = [UnitTypes.Unit.PIKEMAN]
 const VOLLEY_UNITS: Array[int] = [UnitTypes.Unit.HAJDUK]
 const VOLLEY_MELEE_RANGE := 1
 ## Strzelec wyborowy (#964, ADR 0136): spośród żywych wrogów w swoim zasięgu (Battle.range_of) celuje najpierw
-## w machinę (klasa UnitTypes.ENGINEERING, bez jadących w Wieży oblężniczej), potem w strzelca (klasa strzelecka),
-## a dopiero bez nich w najbliższego wroga jak inni. Przy remisie bliższy, potem niższe id. W ataku i w obronie.
+## w machinę oblężniczą albo działo (SNIPER_PRIORITY_MACHINES, bez jadących w Wieży oblężniczej), potem w strzelca
+## (klasa strzelecka), a dopiero bez nich w najbliższego wroga jak inni. Przy remisie bliższy, potem niższe id.
+## W ataku i w obronie.
 const SNIPER_UNITS: Array[int] = [UnitTypes.Unit.SHARPSHOOTER]
+## Machiny, w które Strzelec wyborowy celuje najpierw (decyzja właścicielki, #964): cała artyleria (ARTILLERY) oraz
+## Taran, Kot, Wieża oblężnicza i Wóz wojenny. Pomocnicy z klasy inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik)
+## to ludzie, nie machiny, więc tu ich nie ma.
+const SNIPER_PRIORITY_MACHINES: Array[int] = [
+	UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
+	UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
+	UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.WAR_WAGON,
+]
 ## Wojownik z toporem: ×1,5 obrażeń przeciw drewnu (budynki poza wałem ziemnym).
 const AXE_VS_WOOD_PERCENT := 150
 ## Jednostki z toporem (×1,5 przeciw drewnu i premia A1): Wojownik z toporem i Drab (#623, ADR 0075).
