@@ -31,22 +31,26 @@ static func draw(img: Image, kind: int, level: int) -> void:
 ## kwadratowy szyb z ceglanej czerwieni epoki V z żarem w gardzieli, a na podwórzu przed nimi dół odlewniczy i świeżo
 ## odlane lufy. Poziomy w epoce: 1 hala i piec z żarem, 2 dół odlewniczy z płynnym metalem i dym z pieca, 3 pierwsza lufa
 ## na podwórzu, 4 piaskowcowe narożniki pieca i druga lufa ze stosem kul, 5 komin hali i proporzec epoki V.
+## Obrócona Odlewnia (2×3, #368): hala na całą szerokość u góry, piec pod nią po lewej, dół i lufy po prawej.
 static func _draw_foundry(img: Image, level: int) -> void:
 	var w := img.get_width()
+	var tall := img.get_height() > w
 	var flag := BuildingArt.age_flag(4)
-	var hall := AgeIiiBuildingArt._shop(img, Rect2i(1, 1, 12, 5), level, 4, HouseKit.Roof.GABLE_EW, 960)
-	var fx := w - FURNACE - 2
-	_furnace(img, Vector2i(fx, 1), level)
+	var hall := AgeIiiBuildingArt._shop(img, Rect2i(1, 1, w - 2 if tall else 12, 5), level, 4, HouseKit.Roof.GABLE_EW, 960)
+	var furnace := Vector2i(1, 9) if tall else Vector2i(w - FURNACE - 2, 1)
+	var yard := Vector2i(9, 10) if tall else Vector2i(2, 11)
+	var barrel := Vector2i(9, 15) if tall else Vector2i(10, 11)
+	_furnace(img, furnace, level)
 	if level >= 2:
-		_casting_pit(img, Rect2i(2, 11, 6, 3))
-		AgeIiiBuildingArt._smoke(img, Vector2i(fx + 2, 4), 2)
+		_casting_pit(img, Rect2i(yard, Vector2i(6, 3)))
+		AgeIiiBuildingArt._smoke(img, furnace + Vector2i(2, 3), 2)
 	if level >= 3:
-		_barrel(img, Vector2i(10, 11))
+		_barrel(img, barrel)
 	if level >= 4:
-		_barrel(img, Vector2i(10, 13))
+		_barrel(img, barrel + Vector2i(0, 2))
 		for i in 3:
-			PixelCanvas.px(img, fx + 1 + i, 12, Palette.MASONRY[1] if i % 2 == 0 else Palette.MASONRY[0])
-		PixelCanvas.px(img, fx + 2, 11, Palette.MASONRY[2])
+			PixelCanvas.px(img, furnace.x + 1 + i, furnace.y + 11, Palette.MASONRY[1] if i % 2 == 0 else Palette.MASONRY[0])
+		PixelCanvas.px(img, furnace.x + 2, furnace.y + 10, Palette.MASONRY[2])
 	if level >= 5:
 		HouseKit.chimney(img, Vector2i(hall.end.x - 4, hall.position.y + 1))
 		PixelCanvas.pennant(img, Vector2i(hall.position.x + 1, 0), flag)
