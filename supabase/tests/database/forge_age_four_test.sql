@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(31);
 
 -- ---- przepisy ----
-select is(jsonb_array_length(private.goods_recipes()), 37, '37 przepisów (od #819 z liną)');
+select is(jsonb_array_length(private.goods_recipes()), 39, '39 przepisów (od #962 z kirysem i partyzaną)');
 select is(private.goods_recipes() -> 30, '[36, 16, 1, {"31": 1}]'::jsonb, 'Kuźnia od 16: topór żelazny');
 select is(private.goods_recipes() -> 31, '[36, 16, 1, {"32": 1}]'::jsonb, 'Kuźnia od 16: pika');
 select is(private.goods_recipes() -> 32, '[37, 16, 1, {"33": 1}]'::jsonb, 'Płatnerz od 16: napierśnik');
@@ -31,8 +31,8 @@ select is((select array[min(rate) filter (where good = 31), min(rate) filter (wh
 select is((select array[min(rate) filter (where good = 31), min(rate) filter (where good = 32),
       min(rate) filter (where good = 33), min(rate) filter (where good = 34), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2], [7, 37, 16, 4, 0, 2, 2],
-      [8, 12, 16, 8, 0, 2, 2]]}}')), '{13, 13, 13, 400, 38}'::bigint[],
-  'IV.1: 13 toporów, 13 pik, 13 napierśników i 400 kul na godzinę, plan 38 towarów (od #819)');
+      [8, 12, 16, 8, 0, 2, 2]]}}')), '{13, 13, 13, 400, 40}'::bigint[],
+  'IV.1: 13 toporów, 13 pik, 13 napierśników i 400 kul na godzinę, plan 40 towarów (od #962)');
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 15, 0, 0, 2, 2]]}}'), '{48, 0, 0, 0}'::bigint[],
   'Kuźnia III.5: drewno tylko mieczy i halabard');
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}'), '{130, 0, 0, 0}'::bigint[],
