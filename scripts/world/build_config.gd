@@ -159,8 +159,8 @@ const FORT_TIME_PERCENT := 50
 ## między starym a nowym: poziomy w środku epoki są za darmo, a ostatni poziom epoki ma sumę dawnych pięciu poziomów tej
 ## epoki (decyzja właścicielki: koszt zsumowany), np. 10 = dawne 6–10. Przebudowa na epokę V (ADR 0126) kosztuje tyle,
 ## ile mieści gród z 5 Magazynami na IV.5 (1000 + 5 × 29500), bo suma dalszych poziomów (+20%) by się nie zmieściła.
-## Czas przebudowy ma własną krzywą (#947): 8 h na epokę II, 24 h na III, 48 h na IV i 84 h na V (górna granica
-## z ADR 0022). Liczby TYMCZASOWE (decyzje właścicielki #262, #104, #607, #947 i #956).
+## Czas przebudowy ma własną krzywą (#947, ADR 0145: +2 h na każdym przejściu): 10 h na epokę II, 26 h na III, 50 h na IV
+## i 86 h na V. Liczby TYMCZASOWE (decyzje właścicielki #262, #104, #607, #947, #956 i #1025).
 const MANOR_COST: Array = [
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
@@ -189,10 +189,10 @@ const MANOR_COST: Array = [
 	[148000, 122000, 122000, 0],
 ]
 const MANOR_TIME_S: Array[int] = [0, 0, 0, 0, 0,
-		0, 0, 0, 0, 8 * 3600,
-		0, 0, 0, 0, 24 * 3600,
-		0, 0, 0, 0, 48 * 3600,
-		0, 0, 0, 0, 84 * 3600]
+		0, 0, 0, 0, 10 * 3600,
+		0, 0, 0, 0, 26 * 3600,
+		0, 0, 0, 0, 50 * 3600,
+		0, 0, 0, 0, 86 * 3600]
 
 ## Nowy budynek postawiony od razu w późniejszej epoce (#664, #950) buduje się tyle, co poziom wejścia tej epoki
 ## razy NEW_BUILDING_TIME_PERCENT / 100, a nie sumę wszystkich poziomów od startu rodzaju (Wieża od IV.1: 55 h zamiast

@@ -195,9 +195,10 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622),
 ## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626), Wóz bojowy 4 (#627), Rycerz konny 2
 ## jak konnica (#469), Harcownik 2 (#817), Hajduk 1 (#961), Gwardzista 1 (#962), Muszkieter 1 (#963), Strzelec
-## wyborowy 1 (#964). Skala armii (#862, ADR 0121): Kusznik i Hakownik 3. Decyzja balansowa właścicielki, TYMCZASOWE.
-const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 3, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
-		1, 3, 1, 1, 4, 6, 8, 4, 2, 2, 1, 1, 1, 1]
+## wyborowy 1 (#964). Skala armii (#862, ADR 0121): Kusznik i Hakownik 3. ADR 0145 (#1025): każda liczba wyżej ×2
+## (piechota 2, konnica 4, Taran 10). Decyzja balansowa właścicielki, TYMCZASOWE.
+const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2,
+		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
