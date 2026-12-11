@@ -98,6 +98,8 @@ var scouted: Array[int] = []
 var on_bot := false
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
+## Przycisk do podświetlenia przez samouczek (#57, TutorialHints): Target albo NONE.
+var hint_target: int = Target.NONE
 var _pressed := Target.NONE
 ## Otwarta lista wyboru manewru i jej strona (od 0).
 var picking := false
@@ -783,6 +785,8 @@ func _draw() -> void:
 		var box := bubble_rect(content_left, generals)
 		GeneralCard.draw_bubble(self, box, GeneralCard.lines(generals, attack_kind_of(generals), Lang.t(NO_GENERAL)),
 				GeneralCard.can_change(generals), _pressed == Target.CHANGE)
+	if hint_target == Target.ATTACK and not picking:
+		TutorialHints.draw_frame(self, column_button_rect(content_right, COLUMN.find(Target.ATTACK)), Time.get_ticks_msec())
 
 
 ## Karta generała (#673, #597): medalion generała z imieniem, a obok na pasku siła ataku, zwiad i łup z ikonami.

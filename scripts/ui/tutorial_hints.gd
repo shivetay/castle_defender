@@ -4,6 +4,8 @@ extends RefCounted
 ## podświetla element, w który trzeba teraz dotknąć: Buduj → zakładka Wojsko → kafelek Koszar →
 ## Postaw → mapa → Buduj w podglądzie (#509) → Gotowe, potem Wojsko → Chłop → Szkol. Krok wynika wyłącznie z bieżącego celu i stanu
 ## interfejsu (Ui), więc nie trzeba go zapisywać, a po spełnieniu celu wskazanie samo przechodzi dalej.
+## Cel pierwszej Wyprawy (#57, ADR 0142) prowadzi przez Stróżę na mapie → Wyprawa na karcie → karta 1. zamku-bota
+## (albo Kampania i jego kafelek) → Planuj → Dalej w Składzie wyprawy → Atakuj w planie ataku.
 ## Dalsze cele mają tylko tekst na pasku celu (#185). Nic niczego nie blokuje: to tylko podpowiedź.
 ##
 ## Gracz może wyłączyć samouczek (okno TutorialPrompt po onboardingu albo Ustawienia). Wybór i to, że
@@ -28,9 +30,20 @@ enum Step {
 	WAIT_TRAIN,
 	## Buduj w podglądzie budowy (#509): po dotknięciu mapy zlecenie idzie dopiero z tego przycisku.
 	HUD_CONFIRM,
+	## Pierwsza Wyprawa (#57): Stróża na mapie, Wyprawa na jej karcie, wybór celu, Skład wyprawy i Atakuj.
+	MAP_WATCH,
+	CARD_EXPEDITION,
+	TARGET_CARD,
+	TARGET_PLAN,
+	TARGET_BOTS,
+	LIST_TAB,
+	LIST_TILE,
+	LIST_PLAN,
+	ARMY_NEXT,
+	PLAN_ATTACK,
 }
 ## Gdzie leży podświetlany element.
-enum Where { NONE, HUD, BUILD_PANEL, RECRUIT_PANEL }
+enum Where { NONE, HUD, BUILD_PANEL, RECRUIT_PANEL, MAP, TARGET_PICKER, BOT_PICKER, ARMY_PICKER, ATTACK_PANEL }
 ## Stan samouczka w profilu: jeszcze nie zapytano, włączony, wyłączony przez gracza, ukończony.
 enum State { ASK, ON, OFF, DONE }
 
@@ -39,6 +52,8 @@ const PEASANT := UnitTypes.Unit.PEASANT
 ## Cele z GOALS, które mają wskazania (indeksy): Postaw Koszary, Wyszkol 90 żołnierzy.
 const GOAL_BARRACKS := 0
 const GOAL_ARMY := 1
+## Zamek-bot pierwszej Wyprawy: pierwszy z kampanii.
+const FIRST_BOT := 0
 ## Zakładka Wojsko w panelu budowy.
 const ARMY_CATEGORY := 3
 ## Puls ramki: pół okresu w ms.
@@ -48,6 +63,7 @@ const PULSE_MS := 400
 const MAP_TIP := "Dotknij wolnego pola na mapie"
 const WAIT_BUILD_TIP := "Kwatery się budują, poczekaj"
 const WAIT_TRAIN_TIP := "Żołnierze się szkolą, poczekaj"
+const WATCH_TIP := "Dotknij Stróży na mapie"
 
 
 ## Stan interfejsu potrzebny do wyboru kroku (ustawia go main.gd co klatkę, a testy ręcznie).
@@ -74,6 +90,20 @@ class Ui:
 	## Ludzie w armii i w szkoleniu (#862, Recruitment.army_men i training_men).
 	var army := 0
 	var training := 0
+	## Pierwsza Wyprawa (#57): otwarta karta Stróży, ekran celów (zamek-bot na każdej karcie albo -1 dla gracza)
+	## i wybrana karta, lista Kampanii (wybrany zamek i zakładka epoki), Skład wyprawy i plan ataku.
+	var watch_card_open := false
+	var targets_open := false
+	var target_bots: Array[int] = []
+	var target_selected := 0
+	var bots_open := false
+	var bots_selected := 0
+	var bots_tab := 0
+	var army_open := false
+	var plan_open := false
+
+	func expedition_open() -> bool:
+		return targets_open or bots_open or army_open or plan_open
 
 
 ## Czy samouczek (cele i wskazania) jest widoczny: włączony albo jeszcze nie zapytany, przed końcem fal.
@@ -97,12 +127,40 @@ static func should_ask(state: int, cleared: int) -> bool:
 static func step(goal: int, ui: Ui) -> int:
 	if ui.other_open:
 		return Step.NONE
+	if goal == TutorialGoals.GOAL_FIRST_BOT:
+		return _first_bot_step(ui)
+	if ui.expedition_open():
+		return Step.NONE
 	match goal:
 		GOAL_BARRACKS:
 			return _barracks_step(ui)
 		GOAL_ARMY:
 			return _army_step(ui)
 	return Step.NONE
+
+
+## Droga do ataku na 1. zamek-bota (#57), od ekranu najbliższego startowi bitwy.
+static func _first_bot_step(ui: Ui) -> int:
+	if ui.plan_open:
+		return Step.PLAN_ATTACK
+	if ui.army_open:
+		return Step.ARMY_NEXT
+	if ui.bots_open:
+		if ui.bots_tab != BotRoster.age_of(FIRST_BOT):
+			return Step.LIST_TAB
+		return Step.LIST_PLAN if ui.bots_selected == FIRST_BOT else Step.LIST_TILE
+	if ui.targets_open:
+		var card := ui.target_bots.find(FIRST_BOT)
+		if card < 0:
+			return Step.TARGET_BOTS  # bez karty zamku-bota (sami gracze): przez Kampanię
+		return Step.TARGET_PLAN if ui.target_selected == card else Step.TARGET_CARD
+	if ui.build_open or ui.recruit_open:
+		return Step.NONE
+	if ui.building:
+		return Step.HUD_DONE
+	if ui.card_open:
+		return Step.CARD_EXPEDITION if ui.watch_card_open else Step.CARD_CLOSE
+	return Step.MAP_WATCH
 
 
 static func _barracks_step(ui: Ui) -> int:
@@ -159,6 +217,18 @@ static func where(s: int) -> int:
 			return Where.BUILD_PANEL
 		Step.RECRUIT_TILE, Step.RECRUIT_TRAIN, Step.RECRUIT_CLOSE:
 			return Where.RECRUIT_PANEL
+		Step.CARD_EXPEDITION:
+			return Where.HUD
+		Step.MAP_WATCH:
+			return Where.MAP
+		Step.TARGET_CARD, Step.TARGET_PLAN, Step.TARGET_BOTS:
+			return Where.TARGET_PICKER
+		Step.LIST_TAB, Step.LIST_TILE, Step.LIST_PLAN:
+			return Where.BOT_PICKER
+		Step.ARMY_NEXT:
+			return Where.ARMY_PICKER
+		Step.PLAN_ATTACK:
+			return Where.ATTACK_PANEL
 	return Where.NONE
 
 
@@ -175,6 +245,8 @@ static func hud_target(s: int) -> int:
 			return Hud.Target.ARMY
 		Step.CARD_CLOSE:
 			return Hud.Target.CARD + Hud.CardButton.CLOSE
+		Step.CARD_EXPEDITION:
+			return Hud.Target.CARD + Hud.CardButton.ATTACK
 	return Hud.Target.NONE
 
 
@@ -202,6 +274,40 @@ static func recruit_target(s: int, ui: Ui) -> int:
 	return RecruitPanel.Target.NONE
 
 
+## Cel na ekranie celów Wyprawy (TargetPicker.Target: karta CARD + i, Planuj, Kampania) albo NONE.
+static func target_picker_target(s: int, ui: Ui) -> int:
+	match s:
+		Step.TARGET_CARD:
+			return TargetPicker.Target.CARD + ui.target_bots.find(FIRST_BOT)
+		Step.TARGET_PLAN:
+			return TargetPicker.Target.PLAN
+		Step.TARGET_BOTS:
+			return TargetPicker.Target.BOTS
+	return TargetPicker.Target.NONE
+
+
+## Cel na liście Kampanii (BotPicker.Target: zakładka TAB + epoka, kafelek TILE + i, Planuj) albo NONE.
+static func bot_picker_target(s: int) -> int:
+	match s:
+		Step.LIST_TAB:
+			return BotPicker.Target.TAB + BotRoster.age_of(FIRST_BOT)
+		Step.LIST_TILE:
+			return BotPicker.Target.TILE + FIRST_BOT - BotRoster.first_of_age(BotRoster.age_of(FIRST_BOT))
+		Step.LIST_PLAN:
+			return BotPicker.Target.PLAN
+	return BotPicker.Target.NONE
+
+
+## Dalej w Składzie wyprawy albo NONE.
+static func army_picker_target(s: int) -> int:
+	return ArmyPicker.Target.NEXT if s == Step.ARMY_NEXT else ArmyPicker.Target.NONE
+
+
+## Atakuj w planie ataku albo NONE.
+static func attack_panel_target(s: int) -> int:
+	return AttackPanel.Target.ATTACK if s == Step.PLAN_ATTACK else AttackPanel.Target.NONE
+
+
 ## Tekst zamiast celu na pasku, gdy krok nie ma przycisku do podświetlenia (mapa, czekanie);
 ## pusty: zostaje tekst celu.
 static func tip(s: int) -> String:
@@ -212,6 +318,8 @@ static func tip(s: int) -> String:
 			return Lang.t(WAIT_BUILD_TIP)
 		Step.WAIT_TRAIN:
 			return Lang.t(WAIT_TRAIN_TIP)
+		Step.MAP_WATCH:
+			return Lang.t(WATCH_TIP)
 	return ""
 
 

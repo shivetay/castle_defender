@@ -45,6 +45,8 @@ var page := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 
+## Przycisk do podświetlenia przez samouczek (#57, TutorialHints): Target albo NONE.
+var hint_target: int = Target.NONE
 var _pressed: int = Target.NONE
 
 
@@ -78,6 +80,8 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	fit_bounds(get_viewport_rect().size, Hud.safe_area_in_view(get_viewport()))
+	if hint_target != Target.NONE:
+		queue_redraw()  # puls ramki samouczka (#57)
 
 
 ## Granice treści z widoku `view` i strefy bezpiecznej `safe` (jak BotPicker.fit_bounds).
@@ -296,6 +300,8 @@ func _draw() -> void:
 		Hud.paint_button(self, page_rect(view, content_left), "%d/%d" % [page + 1, pages], _pressed == Target.PAGE, false)
 	Hud.paint_button(self, next_rect(view, content_right), Lang.t(NEXT_LABEL), _pressed == Target.NEXT, not can_confirm())
 	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
+	if hint_target == Target.NEXT:
+		TutorialHints.draw_frame(self, next_rect(view, content_right), Time.get_ticks_msec())  # samouczek (#57)
 
 
 ## Wiersz oddziału `id` (makieta #691): w aktywnej fali zielony z numerem fali w kwadracie VALID, w drugiej fali
