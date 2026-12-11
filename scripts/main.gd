@@ -4275,14 +4275,13 @@ func _refresh_tutorial() -> void:
 		bot_picker.hint_target = BotPicker.Target.NONE
 		army_picker.hint_target = ArmyPicker.Target.NONE
 		attack_panel.hint_target = AttackPanel.Target.NONE
-	if _watch_hint:
-		_watch_hint = false
-		queue_redraw()  # zdejmuje ramkę ze Stróży
 	if not TutorialHints.active(tutorial_state, pve_cleared):
 		hud.goal_text = ""
+		_set_watch_hint(false)
 		return
 	hud.goal_text = TutorialGoals.text(pve_cleared, grid, research, recruitment, defense, bots_beaten)
 	if build_panel == null or recruit_panel == null or target_picker == null:
+		_set_watch_hint(false)
 		return
 	var ui := _tutorial_ui()
 	var s := TutorialHints.step(TutorialGoals.current(pve_cleared, grid, research, recruitment, defense, bots_beaten), ui)
@@ -4296,9 +4295,14 @@ func _refresh_tutorial() -> void:
 	bot_picker.hint_target = TutorialHints.bot_picker_target(s)
 	army_picker.hint_target = TutorialHints.army_picker_target(s)
 	attack_panel.hint_target = TutorialHints.attack_panel_target(s)
-	_watch_hint = s == TutorialHints.Step.MAP_WATCH
-	if _watch_hint:
-		queue_redraw()  # puls ramki wokół Stróży na mapie (#57)
+	_set_watch_hint(s == TutorialHints.Step.MAP_WATCH)
+
+
+## Ramka wokół Stróży na mapie (#57): mapa przerysowuje się co klatkę, póki ramka pulsuje, i raz, gdy znika.
+func _set_watch_hint(on: bool) -> void:
+	if on or _watch_hint:
+		queue_redraw()
+	_watch_hint = on
 
 
 func _tutorial_ui() -> TutorialHints.Ui:
@@ -4309,6 +4313,8 @@ func _tutorial_ui() -> TutorialHints.Ui:
 	ui.targets_open = target_picker.visible
 	ui.bots_open = bot_picker.visible
 	ui.army_open = army_picker.visible
+	ui.army_tab = army_picker.active
+	ui.army_ready = army_picker.can_confirm()
 	ui.plan_open = planner.visible and attack_panel.visible
 	ui.other_open = battle_view != null or ((hud.overlay or defense_panel.visible or planner.visible
 			or tutorial_prompt != null or siege_prompt.visible) and not ui.build_open and not ui.recruit_open

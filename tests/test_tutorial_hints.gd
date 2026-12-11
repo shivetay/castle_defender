@@ -336,3 +336,24 @@ func test_first_bot_rects() -> bool:
 		assert_true(g.position.x >= 0 and g.position.y >= 0 and g.end.x <= VIEW.x and g.end.y <= VIEW.y,
 				"ramka na ekranie: %s" % r)
 	return true
+
+
+## Review #1017: pusta 1. fala w Składzie wyprawy (Dalej nieaktywne): ramka na zakładce 1. fali, potem na wierszu.
+func test_army_hint_when_first_wave_empty() -> bool:
+	var ui := TutorialHints.Ui.new()
+	ui.army_open = true
+	ui.army_ready = false
+	ui.army_tab = 1
+	assert_eq(TutorialHints.step(TutorialGoals.GOAL_FIRST_BOT, ui), S.ARMY_TAB, "rezerwy: zakładka 1. fali")
+	assert_eq(TutorialHints.army_picker_target(S.ARMY_TAB), ArmyPicker.Target.TAB, "zakładka 1. fali")
+	ui.army_tab = 0
+	assert_eq(TutorialHints.step(TutorialGoals.GOAL_FIRST_BOT, ui), S.ARMY_ROW, "oddział do 1. fali")
+	assert_eq(TutorialHints.army_picker_target(S.ARMY_ROW), ArmyPicker.Target.ROW, "pierwszy wiersz")
+	var b := Hud.content_bounds(VIEW, Rect2())
+	for t: int in [ArmyPicker.Target.TAB, ArmyPicker.Target.ROW, ArmyPicker.Target.NEXT]:
+		var r := ArmyPicker.hint_rect(t, VIEW, b.x, b.y, 1, 1)
+		assert_eq(ArmyPicker.target_at(r.get_center(), VIEW, b.x, b.y, 1, 1, 1), t, "ramka na celu dotyku %d" % t)
+	assert_true(not ArmyPicker.hint_rect(ArmyPicker.Target.ROW, VIEW, b.x, b.y, 1, 0).has_area(), "bez wiersza bez ramki")
+	ui.army_ready = true
+	assert_eq(TutorialHints.step(TutorialGoals.GOAL_FIRST_BOT, ui), S.ARMY_NEXT, "jest oddział: Dalej")
+	return true

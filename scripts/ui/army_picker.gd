@@ -300,8 +300,21 @@ func _draw() -> void:
 		Hud.paint_button(self, page_rect(view, content_left), "%d/%d" % [page + 1, pages], _pressed == Target.PAGE, false)
 	Hud.paint_button(self, next_rect(view, content_right), Lang.t(NEXT_LABEL), _pressed == Target.NEXT, not can_confirm())
 	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
-	if hint_target == Target.NEXT:
-		TutorialHints.draw_frame(self, next_rect(view, content_right), Time.get_ticks_msec())  # samouczek (#57)
+	var hint := hint_rect(hint_target, view, content_left, content_right, limits[0], page_ids().size())
+	if hint.has_area():
+		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())  # samouczek (#57)
+
+
+## Prostokąt celu `t` do podświetlenia przez samouczek (#57): zakładka, wiersz albo Dalej; pusty dla reszty
+## i dla wiersza, którego nie ma na stronie (`rows`).
+static func hint_rect(t: int, view: Vector2, left: float, right: float, limit: int, rows: int) -> Rect2:
+	if t == Target.NEXT:
+		return next_rect(view, right)
+	if t == Target.TAB or t == Target.TAB + 1:
+		return tab_rect(t - Target.TAB, right, limit)
+	if t >= Target.ROW and t - Target.ROW < rows:
+		return row_rect(left, right, t - Target.ROW)
+	return Rect2()
 
 
 ## Wiersz oddziału `id` (makieta #691): w aktywnej fali zielony z numerem fali w kwadracie VALID, w drugiej fali

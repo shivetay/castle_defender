@@ -39,6 +39,8 @@ enum Step {
 	LIST_TAB,
 	LIST_TILE,
 	LIST_PLAN,
+	ARMY_TAB,
+	ARMY_ROW,
 	ARMY_NEXT,
 	PLAN_ATTACK,
 }
@@ -100,6 +102,9 @@ class Ui:
 	var bots_selected := 0
 	var bots_tab := 0
 	var army_open := false
+	## Skład wyprawy: zakładka (0 = 1. fala) i czy Dalej jest aktywne (1. fala nie jest pusta).
+	var army_tab := 0
+	var army_ready := true
 	var plan_open := false
 
 	func expedition_open() -> bool:
@@ -144,7 +149,9 @@ static func _first_bot_step(ui: Ui) -> int:
 	if ui.plan_open:
 		return Step.PLAN_ATTACK
 	if ui.army_open:
-		return Step.ARMY_NEXT
+		if ui.army_ready:
+			return Step.ARMY_NEXT
+		return Step.ARMY_ROW if ui.army_tab == 0 else Step.ARMY_TAB  # pusta 1. fala: najpierw oddział do niej
 	if ui.bots_open:
 		if ui.bots_tab != BotRoster.age_of(FIRST_BOT):
 			return Step.LIST_TAB
@@ -225,7 +232,7 @@ static func where(s: int) -> int:
 			return Where.TARGET_PICKER
 		Step.LIST_TAB, Step.LIST_TILE, Step.LIST_PLAN:
 			return Where.BOT_PICKER
-		Step.ARMY_NEXT:
+		Step.ARMY_TAB, Step.ARMY_ROW, Step.ARMY_NEXT:
 			return Where.ARMY_PICKER
 		Step.PLAN_ATTACK:
 			return Where.ATTACK_PANEL
@@ -298,9 +305,16 @@ static func bot_picker_target(s: int) -> int:
 	return BotPicker.Target.NONE
 
 
-## Dalej w Składzie wyprawy albo NONE.
+## Cel w Składzie wyprawy (ArmyPicker.Target: zakładka 1. fali, pierwszy wiersz, Dalej) albo NONE.
 static func army_picker_target(s: int) -> int:
-	return ArmyPicker.Target.NEXT if s == Step.ARMY_NEXT else ArmyPicker.Target.NONE
+	match s:
+		Step.ARMY_TAB:
+			return ArmyPicker.Target.TAB
+		Step.ARMY_ROW:
+			return ArmyPicker.Target.ROW
+		Step.ARMY_NEXT:
+			return ArmyPicker.Target.NEXT
+	return ArmyPicker.Target.NONE
 
 
 ## Atakuj w planie ataku albo NONE.
