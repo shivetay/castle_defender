@@ -42,6 +42,10 @@ grą przez `feature_flags` ([[ADR/0021-flagi-z-panelu-admina|ADR 0021]]) z oknem
 6. **Śnieg na budynkach to jedna ogólna nakładka.** Po narysowaniu tekstury śnieg z palety kładzie się na górnych
    krawędziach (dachy, blanki) wszystkich budynków wszystkich epok, po wykryciu drzwi i flag. Motyw wchodzi do klucza
    cache tekstur.
+   Przy `buildings` razem z `festive` (decyzja właścicielki z 2026-12-11) mury, brama, wieże, baszty, Strażnica
+   i Dwór mają girlandę lampek: żarówka co 2 px na górnej krawędzi, na Dworze pod okapem. Miejsca wykrywa się raz na
+   teksturę (przed śniegiem), kolory `Palette.FAIRY_LIGHTS` biegną po girlandzie co ok. 0,4 s, a nocą wokół żarówek
+   świeci słaba łuna. Lampki widać na własnym zamku i na zamku celu ataku; uszkodzone budynki ich nie mają.
 7. **Motyw zmienia się przy starcie.** Gra czyta motyw z cache flag przy starcie, a odświeżenie z serwera działa od
    następnego uruchomienia, bez przebudowy tekstur w trakcie gry. Wyjątek: ekran startowy przełącza się od razu, gdy
    odpowiedź przyjdzie, zanim gracz go zamknie.
@@ -66,8 +70,8 @@ grą przez `feature_flags` ([[ADR/0021-flagi-z-panelu-admina|ADR 0021]]) z oknem
 - **Przełączanie motywu w trakcie gry**: odrzucone. Przebudowa wszystkich tekstur w trakcie daje przycięcia na
   telefonie, a motyw zmienia się rzadko.
 - **Przełącznik motywu dla gracza**: na później.
-- **Święta także na mapie (choinka, lampki)**: na później. Mapa i budynki dostają samą zimę, a święta są tylko na
-  ekranie startowym, dzięki czemu motyw zimy może trwać po świętach (admin wyłącza `festive`).
+- **Święta także na mapie**: lampki na murach, wieżach i Dworze przyjęte (punkt 6), choinka na mapie na później.
+  Lampki zależą od `festive`, więc motyw zimy może trwać po świętach bez nich (admin wyłącza `festive`).
 
 ## Konsekwencje
 

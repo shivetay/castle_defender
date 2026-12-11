@@ -11,6 +11,12 @@ var winter := false:
 		if on != winter:
 			winter = on
 			_clear()
+## Lampki świąteczne (FairyLights, #729): miejsca girland wykryte razem z teksturą; ustawić przed warm_up().
+var festive := false:
+	set(on):
+		if on != festive:
+			festive = on
+			_clear()
 
 var _cache: Dictionary[int, ImageTexture] = {}
 ## Zamalowana część obrazu każdej tekstury (do przyklejania budynków do murów, #149).
@@ -31,6 +37,8 @@ var _grounds: Dictionary[int, ImageTexture] = {}
 ## Okapy przybudówek nad szparą przy murze (#830, BuildingArt.eave_image): klucz (klucz budynku, klucz kratki muru,
 ## kierunek i numer kratki boku); null to brak okapu.
 var _eaves: Dictionary[Vector3i, ImageTexture] = {}
+## Lampki świąteczne (#729) z tym samym kluczem co tekstura.
+var _lights: Dictionary[int, Array] = {}
 
 
 ## Poziom rysunku: 0–5 jak poziom w epoce I, a wszystkie poziomy kolejnej epoki to jeden rysunek
@@ -116,9 +124,11 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 		_used[k] = img.get_used_rect()
 		_flags[k] = find_flags(img)
 		_doors[k] = find_door(img)
+		# mur ciągnący się na północ, pionowa brama i przybudówka oparta od północy: górny brzeg to styk, nie niebo
+		var open_top := m & BuildingTypes.N == 0 and not v and ln != BuildingArt.Lean.NORTH
+		var lit := festive and state == BuildingTypes.State.INTACT and FairyLights.has_lights(kind)
+		_lights[k] = FairyLights.detect(img, kind, open_top, _doors[k]) if lit else ([] as Array[Vector3i])
 		if winter:
-			# mur ciągnący się na północ, pionowa brama i przybudówka oparta od północy: górny brzeg to styk, nie niebo
-			var open_top := m & BuildingTypes.N == 0 and not v and ln != BuildingArt.Lean.NORTH
 			SnowCover.apply(img, open_top, state == BuildingTypes.State.INTACT)
 		tex = ImageTexture.create_from_image(img)
 		_cache[k] = tex
@@ -133,6 +143,15 @@ func _clear() -> void:
 	_doors.clear()
 	_grounds.clear()
 	_eaves.clear()
+	_lights.clear()
+
+
+## Lampki świąteczne tekstury (FairyLights.detect) w pikselach obrazu; pusto bez świąt, dla innych rodzajów
+## i uszkodzonych budynków.
+func lights(kind: int, level: int, state: int = BuildingTypes.State.INTACT, mask: int = 0,
+		vertical: bool = false, lean: int = 0, cells: Vector2i = Vector2i.ZERO) -> Array[Vector3i]:
+	draw_building(kind, level, state, mask, vertical, lean, cells)
+	return _lights[_key_of(kind, level, state, mask, vertical, lean, cells)]
 
 
 ## Proporce tekstury budynku (#36), w pikselach obrazu. Zburzony budynek zwykle już ich nie ma.

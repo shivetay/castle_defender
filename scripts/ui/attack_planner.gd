@@ -64,6 +64,14 @@ var banner := -1
 ## Chmury mgły (#828) liczone raz przy otwarciu planu i ich położenie na mapie w pikselach; null = bez mgły.
 var _fog_tex: ImageTexture
 var _fog_at := Vector2i.ZERO
+## Lampki świąteczne na zamku celu (#729, ADR 0142: motyw jest globalny), nad budynkami, bez pory dnia.
+var _lights := FairyLights.new()
+## Klucz ostatnio policzonych lampek (cel, stan zniszczeń, mgła): _draw liczy je od nowa tylko po zmianie.
+var _lights_key := 0
+
+
+func _ready() -> void:
+	add_child(_lights)
 
 
 ## Otwiera plan dla zamku `target` i oddziałów `army`. Rozkazy dla brakujących oddziałów to
@@ -87,6 +95,17 @@ func open(target: BotCastle, attack_plan: AttackPlan, army: Array, current_age: 
 	selected = clampi(selected, 1, maxi(1, squads.size()))
 	visible = true
 	queue_redraw()
+
+
+## Lampki świąteczne celu (#729) liczone od nowa tylko po zmianie celu, zniszczeń albo mgły, a nie przy każdym
+## przerysowaniu planu (przeciąganie strzałek).
+func _refresh_lights(hidden: Dictionary) -> void:
+	var k := [bot.get_instance_id(), bot.grid.levels.hash(), states.hash(), hidden.hash()].hash()
+	if k == _lights_key:
+		return
+	_lights_key = k
+	_lights.spots = FairyLights.spots_of(bot.grid, textures, states, hidden)
+	_lights.queue_redraw()
 
 
 ## Epoka, w której rysuje się teren celu (drogi i most, #667): epoka obrońcy, czyli jego Dworu,
@@ -480,10 +499,13 @@ func _draw() -> void:
 		# najpierw mgła, na niej odsłonięte budynki: budynek częściowo w obszarze zwiadu widać w całości
 		if _fog_tex != null:
 			draw_texture(_fog_tex, Vector2(_fog_at))
-		CastleView.draw_buildings(self, bot.grid, textures, states, hidden_ids(bot.grid, intel), banner)
+		var hidden := hidden_ids(bot.grid, intel)
+		CastleView.draw_buildings(self, bot.grid, textures, states, hidden, banner)
+		_refresh_lights(hidden)
 		_draw_intel()
 	else:
 		CastleView.draw_buildings(self, bot.grid, textures, states, {}, banner)
+		_refresh_lights({})
 	PlanMarks.zone(self, zone_rect(bot.spawn, bot.grid.terrain.size), Palette.VALID, 0.15)
 	if bot.spawn2 != AttackSide.NONE:
 		PlanMarks.zone(self, zone_rect(bot.spawn2, bot.grid.terrain.size), Palette.VALID, 0.15)
