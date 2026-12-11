@@ -2335,9 +2335,10 @@ static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Res
 		else:
 			out.append(Lang.t(Scouting.MESSAGES[check]))
 	elif voucher and not t.is_bot:
-		# talon z reklamy (#636): serwer zwraca koszt i daje pewny sukces
+		# talon z reklamy (#636): koszt schodzi przy wysyłce, a serwer go zwraca (castle_loot_pending)
 		var n := Scouting.count_of(units)
-		out.append(Lang.t("%d zwiad., %d%% zamku, z talonem") % [n, ScoutConfig.reveal_percent(duration, n, s3)])
+		out.append(Lang.t("%d zwiad., %d%%, koszt %s, talon: wróci do skarbca") % [n,
+				ScoutConfig.reveal_percent(duration, n, s3), Hud.cost_text(ScoutConfig.cost(n))])
 	else:
 		var n := Scouting.count_of(units)
 		out.append(Lang.t("%d zwiad., %d%% zamku, koszt %s") % [n, ScoutConfig.reveal_percent(duration, n, s3),
@@ -2394,7 +2395,7 @@ func _on_scout_sent(send: Dictionary, error: String) -> void:
 	hud.message = Lang.t("Zwiad wyruszył: %s, %s") % [t.castle_name, Hud.format_time(int(send["remaining_s"]) * 1000)]
 	if bool(send.get("voucher", false)):
 		# talon zużyty (#636): koszt wraca z najbliższym zapisem zamku (castle_loot_pending)
-		hud.message = Lang.t("Zwiad z talonem wyruszył: %s") % t.castle_name
+		hud.message = Lang.t("Zwiad z talonem: koszt wróci do skarbca")
 		_ad_reward_due = true
 		if _ad_catalog != null:
 			_ad_catalog.use_voucher()
