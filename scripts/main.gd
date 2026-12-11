@@ -377,6 +377,7 @@ func _ready() -> void:
 	OS.add_logger(error_logger)
 	# motyw sezonowy z cache flag (#729, ADR 0142): raz przy starcie, zanim powstaną tekstury
 	GameTheme.current = GameTheme.load_current()
+	textures.winter = GameTheme.current.has(GameTheme.Part.BUILDINGS)
 	var saved := SaveGame.load_state(SaveGame.PATH, _now_ms())
 	_pending = PendingFinish.read()
 	_verify = VerifyWait.read()

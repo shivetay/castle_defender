@@ -2,6 +2,15 @@ class_name BuildingTextures
 extends RefCounted
 ## Cache tekstur budynków. Każda kombinacja (rodzaj, poziom, stan, maska) jest rysowana raz,
 ## przy pierwszym użyciu albo w warm_up(), a potem zwracana z pamięci jako ImageTexture.
+## Zimą (`winter`, motyw z panelu admina, #729, ADR 0142) na każdy obraz idzie SnowCover; drzwi i proporce
+## wykrywa się przed śniegiem. Motyw należy do całego cache: jego zmiana czyści wszystkie tekstury.
+
+## Śnieg na budynkach i podwórzach; ustawić przed warm_up().
+var winter := false:
+	set(on):
+		if on != winter:
+			winter = on
+			_clear()
 
 var _cache: Dictionary[int, ImageTexture] = {}
 ## Zamalowana część obrazu każdej tekstury (do przyklejania budynków do murów, #149).
@@ -104,12 +113,24 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 	if tex == null:
 		var img := BuildingArt.make_image(kind, lv, state, m, v, ln, BuildingArt.footprint(kind, cells))
 		BuildingArt.draw_veteran_banner(img, b)
-		tex = ImageTexture.create_from_image(img)
-		_cache[k] = tex
 		_used[k] = img.get_used_rect()
 		_flags[k] = find_flags(img)
 		_doors[k] = find_door(img)
+		if winter:
+			SnowCover.apply(img)
+		tex = ImageTexture.create_from_image(img)
+		_cache[k] = tex
 	return tex
+
+
+func _clear() -> void:
+	_cache.clear()
+	_used.clear()
+	_shadows.clear()
+	_flags.clear()
+	_doors.clear()
+	_grounds.clear()
+	_eaves.clear()
 
 
 ## Proporce tekstury budynku (#36), w pikselach obrazu. Zburzony budynek zwykle już ich nie ma.
@@ -210,7 +231,10 @@ func ground(kind: int, level: int, lean: int = 0, cells: Vector2i = Vector2i.ZER
 	var tex: ImageTexture = null
 	var lv := art_level(level, kind)
 	if BuildingArt.has_yard(kind, lv):
-		tex = ImageTexture.create_from_image(BuildingArt.yard_image(kind, lv, BuildingArt.footprint(kind, cells)))
+		var img := BuildingArt.yard_image(kind, lv, BuildingArt.footprint(kind, cells))
+		if winter:
+			SnowCover.apply_yard(img)
+		tex = ImageTexture.create_from_image(img)
 	_grounds[k] = tex
 	return tex
 
