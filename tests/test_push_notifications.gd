@@ -37,16 +37,20 @@ func test_token_format() -> bool:
 func test_profile_fields() -> bool:
 	PlayerProfile.delete(PROFILE_PATH)
 	assert_eq(PlayerProfile.read_push_consent(PROFILE_PATH), C.UNASKED, "bez profilu: nie pytano")
-	assert_true(PlayerProfile.read_push_attacks(PROFILE_PATH) and PlayerProfile.read_push_build(PROFILE_PATH),
-			"przełączniki domyślnie włączone")
+	assert_true(PlayerProfile.read_push_attacks(PROFILE_PATH) and PlayerProfile.read_push_merchant(PROFILE_PATH)
+			and PlayerProfile.read_push_build(PROFILE_PATH), "przełączniki domyślnie włączone")
 	assert_eq(PlayerProfile.write_push_consent(PROFILE_PATH, C.DECLINED, 5 * DAY), OK, "zapis odmowy")
 	assert_eq(PlayerProfile.read_push_consent(PROFILE_PATH), C.DECLINED, "odmowa")
 	assert_eq(PlayerProfile.read_push_declined(PROFILE_PATH), 5 * DAY, "czas odmowy")
 	PlayerProfile.write_push_consent(PROFILE_PATH, C.ACCEPTED, 9 * DAY)
 	assert_eq(PlayerProfile.read_push_consent(PROFILE_PATH), C.ACCEPTED, "zgoda")
 	assert_eq(PlayerProfile.read_push_declined(PROFILE_PATH), 5 * DAY, "zgoda nie zmienia czasu odmowy")
-	PlayerProfile.write_push_switches(PROFILE_PATH, false, true)
+	PlayerProfile.write_push_switches(PROFILE_PATH, false, true, true)
 	assert_true(not PlayerProfile.read_push_attacks(PROFILE_PATH), "ataki wył.")
+	assert_true(PlayerProfile.read_push_merchant(PROFILE_PATH), "wóz kupca wł. niezależnie od ataków")
+	PlayerProfile.write_push_switches(PROFILE_PATH, true, false, true)
+	assert_true(PlayerProfile.read_push_attacks(PROFILE_PATH) and not PlayerProfile.read_push_merchant(PROFILE_PATH),
+			"wóz kupca wył., ataki wł.")
 	assert_true(PlayerProfile.read_push_build(PROFILE_PATH), "budowa wł.")
 	assert_true(not PlayerProfile.read(PROFILE_PATH).values().has(TOKEN), "token nie trafia do profilu")
 	PlayerProfile.delete(PROFILE_PATH)
@@ -69,18 +73,18 @@ func test_client_saves_token() -> bool:
 		"url": "https://abc.supabase.co", "publishable_key": "sb_publishable_test123",
 	})), SESSION_PATH, SYNC_PATH)
 	c.fake_transport = true
-	assert_true(not c.save_push_token(TOKEN, true), "offline nic nie idzie")
+	assert_true(not c.save_push_token(TOKEN, true, true), "offline nic nie idzie")
 	c.handle_auth(SupabaseClient.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({
 		"access_token": "t1", "refresh_token": "r1", "expires_in": 3600,
 		"user": {"id": UID, "is_anonymous": true},
 	}))
-	assert_true(not c.save_push_token("zły token", true), "zły token nie idzie")
+	assert_true(not c.save_push_token("zły token", true, true), "zły token nie idzie")
 	var got: Array[bool] = []
 	c.push_token_saved.connect(func(ok: bool) -> void: got.append(ok))
-	assert_true(c.save_push_token(TOKEN, false), "token idzie")
+	assert_true(c.save_push_token(TOKEN, false, true), "token idzie")
 	assert_eq(c.sent_requests[-1]["path"], PushNotifications.PATH, "Edge Function push_token")
-	assert_eq(c.sent_requests[-1]["body"], {"token": TOKEN, "attacks": false}, "token i przełącznik, bez id gracza")
-	assert_true(not c.save_push_token(TOKEN, true), "naraz jeden zapis")
+	assert_eq(c.sent_requests[-1]["body"], {"token": TOKEN, "attacks": false, "merchant": true}, "token i przełączniki, bez id gracza")
+	assert_true(not c.save_push_token(TOKEN, true, true), "naraz jeden zapis")
 	c.handle_push(HTTPRequest.RESULT_SUCCESS, 200, "{\"ok\": true}")
 	c.handle_push(HTTPRequest.RESULT_SUCCESS, 400, "{\"error\": \"bad_token\"}")
 	assert_eq(got, [true, false] as Array[bool], "wynik zapisu")

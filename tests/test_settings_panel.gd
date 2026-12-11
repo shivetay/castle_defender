@@ -54,21 +54,26 @@ func test_new_game_needs_confirmation() -> bool:
 	return true
 
 
-## Powiadomienia (#30): osobny ekran z przełącznikami Ataki i Koniec budowy, Wróć do ustawień.
+## Powiadomienia (#30, #1013): osobny ekran z przełącznikami Ataki, Wóz kupca i Koniec budowy, Wróć do ustawień.
 func test_notification_switches() -> bool:
 	var m := SettingsPanel.new()
 	var seen: Array[Array] = []
-	m.push_changed.connect(func(a: bool, b: bool) -> void: seen.append([a, b]))
+	m.push_changed.connect(func(a: bool, w: bool, b: bool) -> void: seen.append([a, w, b]))
 	m.open()
 	m.activate(T.NOTIFY)
 	assert_eq(m.screen, S.NOTIFY, "ekran powiadomień")
 	assert_eq(m.hint, SettingsPanel.PUSH_UNAVAILABLE, "bez wtyczki podpowiedź")
 	assert_eq(m.label(T.PUSH_ATTACKS), SettingsPanel.PUSH_ATTACKS_ON, "domyślnie ataki wł.")
+	assert_eq(m.label(T.PUSH_MERCHANT), SettingsPanel.PUSH_MERCHANT_ON, "domyślnie wóz kupca wł.")
 	assert_eq(m.label(T.PUSH_BUILD), SettingsPanel.PUSH_BUILD_ON, "domyślnie budowa wł.")
+	assert_true(SettingsPanel.targets(S.NOTIFY).has(T.PUSH_MERCHANT), "przełącznik wozu na ekranie powiadomień")
 	m.activate(T.PUSH_ATTACKS)
 	assert_eq(m.label(T.PUSH_ATTACKS), SettingsPanel.PUSH_ATTACKS_OFF, "ataki wył.")
+	m.activate(T.PUSH_MERCHANT)
+	assert_eq(m.label(T.PUSH_MERCHANT), SettingsPanel.PUSH_MERCHANT_OFF, "wóz kupca wył.")
 	m.activate(T.PUSH_BUILD)
-	assert_eq(seen, [[false, true], [false, false]] as Array[Array], "sygnały z obu przełączników")
+	assert_eq(seen, [[false, true, true], [false, false, true], [false, false, false]] as Array[Array],
+			"sygnały z trzech przełączników")
 	m.activate(T.NOTIFY_BACK)
 	assert_eq(m.screen, S.SETTINGS, "Wróć")
 	m.push_available = true

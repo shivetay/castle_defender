@@ -6,7 +6,7 @@ extends Node
 ## Zgoda: najpierw okienko w grze (PushPrompt) przy pierwszym wejściu na Wyprawę, dopiero po „Tak”
 ## systemowe pytanie (Android 13+). Odmowa w grze albo w systemie wraca najwcześniej po 7 dniach.
 ## Token urządzenia idzie na serwer Edge Function `push_token` (SupabaseClient.save_push_token)
-## razem z przełącznikiem „Ataki”. Token nie trafia do logów ani do zapisu na telefonie.
+## razem z przełącznikami „Ataki” i „Wóz kupca” (#1013). Token nie trafia do logów ani do zapisu na telefonie.
 ## Koniec budowy to lokalne powiadomienie z wtyczki (bez serwera): gra planuje po jednym na każde
 ## zlecenie z kolejki przy wyjściu do tła i kasuje je po powrocie (`build_plan`, `schedule_builds`).
 
@@ -158,6 +158,6 @@ static func is_valid_token(token: String) -> bool:
 	return true
 
 
-## Treść żądania zapisu tokenu z przełącznikiem „Ataki”.
-static func save_request(token: String, attacks: bool) -> Dictionary:
-	return {"token": token, "attacks": attacks}
+## Treść żądania zapisu tokenu z przełącznikami „Ataki” i „Wóz kupca”.
+static func save_request(token: String, attacks: bool, merchant: bool) -> Dictionary:
+	return {"token": token, "attacks": attacks, "merchant": merchant}

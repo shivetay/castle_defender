@@ -13,8 +13,8 @@ signal closed
 signal new_game_requested
 ## Gracz włączył albo (po potwierdzeniu) wyłączył samouczek (#251).
 signal tutorial_changed(on: bool)
-## Gracz przełączył powiadomienia (#30): o atakach (serwer) albo o końcu budowy (telefon).
-signal push_changed(attacks: bool, build: bool)
+## Gracz przełączył powiadomienia (#30, #1013): o atakach i o wozie kupca (serwer) albo o końcu budowy (telefon).
+signal push_changed(attacks: bool, merchant: bool, build: bool)
 ## Gracz włączył albo wyłączył dźwięk (#475).
 signal sound_changed(on: bool)
 ## Gracz przełączył język (#64): indeks GameLanguage (PL, EN).
@@ -35,7 +35,7 @@ signal wiki_requested
 enum Screen { SETTINGS, CONFIRM, CONFIRM_TUTORIAL, NOTIFY, ACCOUNT, CONFIRM_ACCOUNT, BUG_REPORT }
 enum Target { NONE = -1, LANGUAGE, SOUND, NEW_GAME, CLOSE, CONFIRM_YES, CONFIRM_NO, TUTORIAL, DISCORD,
 	NOTIFY, PUSH_ATTACKS, PUSH_BUILD, NOTIFY_BACK, ACCOUNT, GOOGLE_SIGN_IN, ACCOUNT_BACK, ERROR_REPORTS,
-	BUG_REPORT, BUG_CATEGORY, BUG_FIELD, BUG_SEND, BUG_BACK, AD_PRIVACY, WIKI }
+	BUG_REPORT, BUG_CATEGORY, BUG_FIELD, BUG_SEND, BUG_BACK, AD_PRIVACY, WIKI, PUSH_MERCHANT }
 
 const TITLE := "Ustawienia"
 ## Okienko w ramce epoki (#673) jak InfoPopup: tytuł ekranu na wstędze, przyciski 120×16 z ikoną 12×12 w dwóch
@@ -130,6 +130,8 @@ const BUG_SEND_Y := BUG_FIELD_Y + 40 + PixelFont.LINE + 3
 const NOTIFY_TITLE := "Powiadomienia"
 const PUSH_ATTACKS_ON := "Ataki: wł."
 const PUSH_ATTACKS_OFF := "Ataki: wył."
+const PUSH_MERCHANT_ON := "Wóz kupca: wł."
+const PUSH_MERCHANT_OFF := "Wóz kupca: wył."
 const PUSH_BUILD_ON := "Koniec budowy: wł."
 const PUSH_BUILD_OFF := "Koniec budowy: wył."
 ## Podpowiedź, gdy na urządzeniu nie ma pusha (komputer, eksport bez Firebase).
@@ -155,6 +157,7 @@ var tutorial_on := true
 var sound_on := true
 ## Przełączniki powiadomień (#30); ustawia je main.gd z profilu.
 var push_attacks := true
+var push_merchant := true
 var push_build := true
 ## Czy na urządzeniu działa push (PushNotifications.is_available); ustawia go main.gd.
 var push_available := false
@@ -354,7 +357,7 @@ static func targets(s: int) -> Array[int]:
 	if s == Screen.CONFIRM or s == Screen.CONFIRM_TUTORIAL or s == Screen.CONFIRM_ACCOUNT:
 		return [Target.CONFIRM_YES, Target.CONFIRM_NO] as Array[int]
 	if s == Screen.NOTIFY:
-		return [Target.PUSH_ATTACKS, Target.PUSH_BUILD, Target.NOTIFY_BACK] as Array[int]
+		return [Target.PUSH_ATTACKS, Target.PUSH_MERCHANT, Target.PUSH_BUILD, Target.NOTIFY_BACK] as Array[int]
 	if s == Screen.ACCOUNT:
 		return [Target.GOOGLE_SIGN_IN, Target.ERROR_REPORTS, Target.BUG_REPORT, Target.ACCOUNT_BACK] as Array[int]
 	if s == Screen.BUG_REPORT:
@@ -500,6 +503,7 @@ func toggle_state(t: int) -> int:
 		Target.SOUND: return int(sound_on)
 		Target.TUTORIAL: return int(tutorial_on)
 		Target.PUSH_ATTACKS: return int(push_attacks)
+		Target.PUSH_MERCHANT: return int(push_merchant)
 		Target.PUSH_BUILD: return int(push_build)
 		Target.ERROR_REPORTS: return int(error_reports)
 	return -1
@@ -512,6 +516,7 @@ func button_name(t: int) -> String:
 		Target.SOUND: return Lang.t("Dźwięk")
 		Target.TUTORIAL: return Lang.t("Samouczek")
 		Target.PUSH_ATTACKS: return Lang.t("Ataki")
+		Target.PUSH_MERCHANT: return Lang.t("Wóz kupca")
 		Target.PUSH_BUILD: return Lang.t("Koniec budowy")
 		Target.ERROR_REPORTS: return Lang.t("Raporty błędów")
 	return label(t)
@@ -526,6 +531,8 @@ func label(t: int) -> String:
 		return Lang.t(SOUND_ON) if sound_on else Lang.t(SOUND_OFF)
 	if t == Target.PUSH_ATTACKS:
 		return Lang.t(PUSH_ATTACKS_ON) if push_attacks else Lang.t(PUSH_ATTACKS_OFF)
+	if t == Target.PUSH_MERCHANT:
+		return Lang.t(PUSH_MERCHANT_ON) if push_merchant else Lang.t(PUSH_MERCHANT_OFF)
 	if t == Target.PUSH_BUILD:
 		return Lang.t(PUSH_BUILD_ON) if push_build else Lang.t(PUSH_BUILD_OFF)
 	if t == Target.ERROR_REPORTS:
@@ -671,10 +678,13 @@ func activate(t: int) -> void:
 				hint = Lang.t(PUSH_UNAVAILABLE)
 		Target.PUSH_ATTACKS:
 			push_attacks = not push_attacks
-			push_changed.emit(push_attacks, push_build)
+			push_changed.emit(push_attacks, push_merchant, push_build)
+		Target.PUSH_MERCHANT:
+			push_merchant = not push_merchant
+			push_changed.emit(push_attacks, push_merchant, push_build)
 		Target.PUSH_BUILD:
 			push_build = not push_build
-			push_changed.emit(push_attacks, push_build)
+			push_changed.emit(push_attacks, push_merchant, push_build)
 		Target.CLOSE:
 			close()
 	queue_redraw()

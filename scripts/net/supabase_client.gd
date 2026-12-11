@@ -1153,14 +1153,14 @@ func handle_reports(result: int, code: int, body: String) -> void:
 	defense_reports_loaded.emit(DefenseLog.parse_history(SupabaseConfig.parse_json(body)), true)
 
 
-## Zapis tokenu push urządzenia z przełącznikiem „Ataki” (#30, Edge Function `push_token`); odpowiedź
+## Zapis tokenu push urządzenia z przełącznikami „Ataki” i „Wóz kupca” (#30, #1013, Edge Function `push_token`); odpowiedź
 ## w `push_token_saved`. Id gracza serwer bierze z tokenu konta. False: brak sieci, zły token albo
 ## poprzedni zapis jeszcze trwa.
-func save_push_token(token: String, attacks: bool) -> bool:
+func save_push_token(token: String, attacks: bool, merchant: bool) -> bool:
 	if _push_pending or not is_online() or user_id().is_empty() or not PushNotifications.is_valid_token(token):
 		return false
 	_push_pending = true
-	var body := PushNotifications.save_request(token, attacks)
+	var body := PushNotifications.save_request(token, attacks, merchant)
 	if fake_transport:
 		sent_requests.append({"path": PushNotifications.PATH, "body": body})
 		return true

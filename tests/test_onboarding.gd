@@ -266,7 +266,7 @@ func test_reset_account_keeps_only_device_settings() -> bool:
 	PlayerProfile.write_seen_defense(PATH, 1000)
 	PlayerProfile.write_sound(PATH, false)
 	PlayerProfile.write_push_consent(PATH, PushNotifications.Consent.DECLINED, 777)
-	PlayerProfile.write_push_switches(PATH, false, true)
+	PlayerProfile.write_push_switches(PATH, false, false, true)
 	assert_eq(PlayerProfile.reset_account(PATH), OK, "zapis profilu")
 	assert_true(not PlayerProfile.has_identity(PATH), "bez tożsamości: onboarding od nowa")
 	assert_eq(PlayerProfile.read_seed(PATH), 0, "bez seeda: nowa mapa")
@@ -275,7 +275,8 @@ func test_reset_account_keeps_only_device_settings() -> bool:
 	assert_true(not PlayerProfile.read_sound(PATH), "dźwięk zostaje")
 	assert_eq(PlayerProfile.read_push_consent(PATH), PushNotifications.Consent.DECLINED, "zgoda push zostaje")
 	assert_eq(PlayerProfile.read_push_declined(PATH), 777, "data odmowy zostaje")
-	assert_true(not PlayerProfile.read_push_attacks(PATH) and PlayerProfile.read_push_build(PATH), "przełączniki push")
+	assert_true(not PlayerProfile.read_push_attacks(PATH) and not PlayerProfile.read_push_merchant(PATH)
+			and PlayerProfile.read_push_build(PATH), "przełączniki push")
 	PlayerProfile.delete(PATH)
 	return true
 

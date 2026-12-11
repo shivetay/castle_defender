@@ -201,17 +201,21 @@ static func write_push_consent(path: String, consent: int, now_s: int) -> Error:
 	return _write(path, changes)
 
 
-## Przełączniki powiadomień w Ustawieniach (#30): „Ataki” i „Koniec budowy”, domyślnie włączone.
+## Przełączniki powiadomień w Ustawieniach (#30, #1013): „Ataki”, „Wóz kupca” i „Koniec budowy”, domyślnie włączone.
 static func read_push_attacks(path: String) -> bool:
 	return read(path).get("push_attacks", true) != false
+
+
+static func read_push_merchant(path: String) -> bool:
+	return read(path).get("push_merchant", true) != false
 
 
 static func read_push_build(path: String) -> bool:
 	return read(path).get("push_build", true) != false
 
 
-static func write_push_switches(path: String, attacks: bool, build: bool) -> Error:
-	return _write(path, {"push_attacks": attacks, "push_build": build})
+static func write_push_switches(path: String, attacks: bool, merchant: bool, build: bool) -> Error:
+	return _write(path, {"push_attacks": attacks, "push_merchant": merchant, "push_build": build})
 
 
 ## Przełącznik Dźwięk w Ustawieniach (#475): klik i powiadomienia, domyślnie włączony. Tylko na telefonie.
@@ -277,8 +281,8 @@ static func write_gift_day(path: String, day_key: String) -> Error:
 
 
 ## Pola profilu, które należą do telefonu, a nie do konta: zostają po utracie konta (#501).
-const DEVICE_KEYS: Array[String] = ["push_consent", "push_declined_s", "push_attacks", "push_build", "sound",
-		"error_reports", "shop_pins", "language"]
+const DEVICE_KEYS: Array[String] = ["push_consent", "push_declined_s", "push_attacks", "push_merchant", "push_build",
+		"sound", "error_reports", "shop_pins", "language"]
 
 
 ## Konta nie ma już na serwerze (#501, ADR 0034): profil traci seed, tożsamość, samouczek i datę
