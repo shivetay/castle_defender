@@ -25,7 +25,8 @@ Powody:
    4 / 6 / 8 / 10 / 12 w epokach I–V. Magazyn: 5 / 6 / 7 / 8 / 9. Minimum 5 wynika z tego, że przebudowa Dworu ma się
    mieścić w magazynie (ADR 0123, `test_age_balance`). Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia
    miejsce. Inne budynki nie mają limitu.
-2. **Miejsca ponad limit za złoto:** najwyżej +2 na rodzaj przez całą grę. Pierwsze kosztuje **300 zł**, drugie **800 zł**.
+2. **Miejsca ponad limit za złoto:** najwyżej +4 na rodzaj przez całą grę, a cena rośnie z każdym: **300 zł**, **800 zł**,
+   **1500 zł** i **2500 zł** (razem 5100 zł na rodzaj).
    Kupione miejsce zostaje na stałe i dolicza się do limitu każdej epoki. Kupuje się je w BuildPanel, gdy rodzaj osiągnie
    limit, z oknem potwierdzenia. Zakup przyjmuje i zapisuje serwer, klient tylko prosi. Start sezonu zeruje kupione miejsca
    razem z zamkiem i złotem ([[ADR/0107-zerowanie-zamkow-na-start-sezonu|ADR 0107]]), a okno zakupu mówi „do końca sezonu”.
@@ -48,7 +49,8 @@ Powody:
   Weszły wyłącznie jako dodatek.
 - **Utrzymanie w drewnie albo w złocie:** złoto łamie zasady z [[Ekonomia i złoto]] i kontrolę `gold_unbacked`, a nowy
   surowiec utrzymania wymaga nowego UI. Odrzucone na rzecz ×2 w żywności.
-- **Ceny miejsc 100/200 zł** (rekomendacja z grillingu): właścicielka wybrała 300/800 zł.
+- **Ceny miejsc 100/200 zł i najwyżej 2 miejsca** (rekomendacja z grillingu): właścicielka wybrała najpierw 300/800 zł,
+  a po review PR #1026 podniosła limit do 4 miejsc z rosnącą ceną 300/800/1500/2500 zł.
 - **+2 miejsca w każdej epoce:** odrzucone, bo płacący gracz w późnych epokach znów budowałby wszerz.
 
 ## Konsekwencje
@@ -56,7 +58,7 @@ Powody:
 - Gra: epoka II ma przychodzić po kilku dniach, a nie po 2. Liczba producentów ogranicza armię mocniej, bo utrzymanie
   rośnie ×2, a produkcja żywności spada o 10%.
 - Złoto: miejsca ponad limit to świadomy wyjątek od zasady 1 w [[Ekonomia i złoto]]. Płacący gracz kupuje tempo, a nie
-  sufit: najwyżej +2 kopie na rodzaj i na poziomie, który każdy może zbudować.
+  sufit: najwyżej +4 kopie na rodzaj i na poziomie, który każdy może zbudować.
 - Serwer: `private.*` liczy limit z epoki Dworu i kupionych miejsc i odrzuca zapis ponad limit. Zakup miejsca zmniejsza
   bilans złota (`ruler_gold_left`). Stawki, czasy Dworu i utrzymanie wymagają migracji i podbicia `min_code`. Migracje
   na projekcie w chmurze wgrywa się tylko za zgodą właścicielki.

@@ -4,7 +4,8 @@
 -- - limit na rodzaj (BuildConfig.COUNT_LIMITS) w epokach Dworu I–V, z placami budowy i ruinami:
 --   Chata drwala (4), Rybak (16), Pole i spichlerz (28), Kamieniołom (30): PRODUCER_LIMIT = [4, 6, 8, 10, 12];
 --   Magazyn (25): WAREHOUSE_LIMIT = [5, 6, 7, 8, 9]. Inne budynki bez limitu (Bastion ma swój z `*_bastion.sql`);
--- - miejsca ponad limit za złoto: najwyżej 2 na rodzaj, BUILDING_SLOT_GOLD = [300, 800]. Kupione miejsce dolicza się
+-- - miejsca ponad limit za złoto: najwyżej 4 na rodzaj (MAX_BUILDING_SLOTS = 4), cena rośnie z każdym:
+--   BUILDING_SLOT_GOLD = [300, 800, 1500, 2500]. Kupione miejsce dolicza się
 --   do limitu każdej epoki i zostaje do końca sezonu;
 -- - zamek, który już ma więcej budynków rodzaju niż limit, zostaje bez zmian: odrzucany jest tylko zapis, w którym
 --   liczba budynków rodzaju rośnie ponad limit (rozbiórka zwalnia miejsce, ponowna budowa ponad limit już nie).
@@ -12,7 +13,7 @@
 -- Zakup przyjmuje serwer (wzór doktryny z `*_castle_doctrine.sql`):
 -- - telefon prosi o miejsce w zapisie zamku (`data -> queue -> building_slots`, {rodzaj: liczba}) i odejmuje cenę
 --   ze swojego złota. Wyzwalacz `castles_check_building_slots` (przed `castles_check_buildings` i `castles_resources`
---   w kolejności nazw) przyjmuje liczby 0..2 tylko dla rodzajów z limitem (inaczej `bad_queue`, PT422), nie pozwala
+--   w kolejności nazw) przyjmuje liczby 0..4 tylko dla rodzajów z limitem (inaczej `bad_queue`, PT422), nie pozwala
 --   ich zmniejszyć (kupione zostaje) i zapisuje przyjęty stan w `castles.building_slots` oraz z powrotem w zapisie;
 -- - cena nowych miejsc to wydatek złota w bilansie zapisu (`private.build_flow`, `check_castle_resources` woła ją
 --   przy zmianie `queue`): zakup bez odjętego złota albo bez złota na niego to `economy_too_fast`, a złoto odjęte bez
@@ -45,6 +46,38 @@ comment on column public.castles.building_slots is
 -- Funkcje pomocnicze
 -- ---------------------------------------------------------------------------------------------
 
+-- Rodzaje z limitem i miejscami ponad limit (BuildConfig.COUNT_LIMITS): Chata drwala, Rybak, Magazyn, Pole, Kamieniołom.
+-- Jedno miejsce na listę rodzajów, liczbę miejsc i ceny: reszta migracji woła te funkcje.
+create function private.building_slot_kinds()
+returns text[]
+language sql
+immutable
+set search_path = ''
+as $$
+  select array['4', '16', '25', '28', '30']
+$$;
+
+-- Liczba kupionych miejsc rodzaju `p_kind` w `p_slots` ({rodzaj: liczba}), 0..MAX_BUILDING_SLOTS (4); null, gdy wartość
+-- jest spoza zakresu albo nie jest liczbą całkowitą (wyzwalacz odrzuca to jako `bad_queue`).
+create function private.building_slot_count(p_slots jsonb, p_kind text)
+returns bigint
+language sql
+immutable
+set search_path = ''
+as $$
+  select private.json_int(p_slots -> p_kind, 0, 4)
+$$;
+
+-- Złoto za `p_n` miejsc jednego rodzaju: suma BUILDING_SLOT_GOLD narastająco (0 / 300 / 1100 / 2600 / 5100).
+create function private.building_slot_gold_sum(p_n bigint)
+returns bigint
+language sql
+immutable
+set search_path = ''
+as $$
+  select (array[0, 300, 1100, 2600, 5100]::bigint[])[least(greatest(coalesce(p_n, 0), 0), 4) + 1]
+$$;
+
 -- Miejsca ponad limit z zapisu zamku (`queue.building_slots`) albo pusty obiekt.
 create function private.queue_building_slots(p_castle jsonb)
 returns jsonb
@@ -56,16 +89,15 @@ as $$
     then p_castle -> 'queue' -> 'building_slots' else '{}'::jsonb end
 $$;
 
--- Złoto wydane na miejsca ponad limit `p_slots` ({rodzaj: liczba}): BUILDING_SLOT_GOLD narastająco, 0 / 300 / 1100
--- na rodzaj, tylko rodzaje z limitem.
+-- Złoto wydane na miejsca ponad limit `p_slots` ({rodzaj: liczba}), tylko rodzaje z limitem.
 create function private.building_slots_gold(p_slots jsonb)
 returns bigint
 language sql
 immutable
 set search_path = ''
 as $$
-  select coalesce(sum((array[0, 300, 1100]::bigint[])[coalesce(private.json_int(p_slots -> k, 0, 2), 0) + 1]), 0)::bigint
-  from unnest(array['4', '16', '25', '28', '30']) k
+  select coalesce(sum(private.building_slot_gold_sum(coalesce(private.building_slot_count(p_slots, k), 0))), 0)::bigint
+  from unnest(private.building_slot_kinds()) k
   where jsonb_typeof(p_slots) = 'object'
 $$;
 
@@ -80,7 +112,7 @@ as $$
   select case
       when p_kind in (4, 16, 28, 30) then (array[4, 6, 8, 10, 12]::bigint[])[v.age + 1]
       when p_kind = 25 then (array[5, 6, 7, 8, 9]::bigint[])[v.age + 1]
-    end + coalesce(private.json_int(p_slots -> p_kind::text, 0, 2), 0)
+    end + coalesce(private.building_slot_count(p_slots, p_kind::text), 0)
   from (select least(greatest((greatest(coalesce(p_manor, 1), 1) - 1) / 5, 0), 4)::integer as age) v
 $$;
 
@@ -98,13 +130,16 @@ as $$
       order by b.id limit 1), 1) as lv
   )
   select exists (
-    select 1 from m, unnest(array[4, 16, 25, 28, 30]::bigint[]) k
+    select 1 from m, unnest(private.building_slot_kinds()::bigint[]) k
     where (select count(*) from private.castle_levels(p_new) b where b.kind = k)
       > greatest((select count(*) from private.castle_levels(p_old) b where b.kind = k),
         private.building_count_limit(k, m.lv, p_slots))
   )
 $$;
 
+revoke all on function private.building_slot_kinds() from public, anon, authenticated;
+revoke all on function private.building_slot_count(jsonb, text) from public, anon, authenticated;
+revoke all on function private.building_slot_gold_sum(bigint) from public, anon, authenticated;
 revoke all on function private.queue_building_slots(jsonb) from public, anon, authenticated;
 revoke all on function private.building_slots_gold(jsonb) from public, anon, authenticated;
 revoke all on function private.building_count_limit(bigint, bigint, jsonb) from public, anon, authenticated;
@@ -115,7 +150,7 @@ grant execute on function private.building_slots_gold(jsonb) to service_role;
 -- Zakup miejsc przy zapisie zamku
 -- ---------------------------------------------------------------------------------------------
 
--- Przed zapisem zamku: miejsca ponad limit z zapisu, tylko rodzaje z limitem i 0..2 (inaczej `bad_queue`), nigdy mniej
+-- Przed zapisem zamku: miejsca ponad limit z zapisu, tylko rodzaje z limitem i 0..4 (inaczej `bad_queue`), nigdy mniej
 -- niż już kupione. Przyjęty stan trafia do `building_slots` i z powrotem do zapisu; cenę nowych pobiera bilans
 -- (`private.build_flow`). SECURITY DEFINER, bo gracz zapisuje jako `authenticated` i nie woła funkcji `private`.
 create function private.check_castle_building_slots()
@@ -136,13 +171,13 @@ begin
   end if;
   v_want := coalesce(v_want, '{}'::jsonb);
   for k in select jsonb_object_keys(v_want) loop
-    if not (k = any (array['4', '16', '25', '28', '30'])) or private.json_int(v_want -> k, 0, 2) is null then
+    if not (k = any (private.building_slot_kinds())) or private.building_slot_count(v_want, k) is null then
       raise exception 'bad_queue' using errcode = 'PT422';
     end if;
   end loop;
-  foreach k in array array['4', '16', '25', '28', '30'] loop
+  foreach k in array private.building_slot_kinds() loop
     -- kupione miejsce zostaje do końca sezonu: zapis z mniejszą liczbą wraca do przyjętej
-    v_n := greatest(coalesce(private.json_int(v_old -> k, 0, 2), 0), private.json_int(v_want -> k, 0, 2), 0);
+    v_n := greatest(coalesce(private.building_slot_count(v_old, k), 0), private.building_slot_count(v_want, k), 0);
     if v_n > 0 then
       v_out := v_out || jsonb_build_object(k, v_n);
     end if;
@@ -313,7 +348,9 @@ as $$
           and c.claimed_at >= private.castle_epoch(p_player)), 0)
     -- płatne zmiany doktryny (#107): CHANGE_GOLD = 100 za każdą, liczba zapisana przez wyzwalacz
     - 100 * coalesce((select c.doctrine_paid from public.castles c where c.player_id = p_player), 0)
-    -- miejsca ponad limit budynków (#1025): BUILDING_SLOT_GOLD = [300, 800] za każde, zapisane przez wyzwalacz
+    -- miejsca ponad limit budynków (#1025): BUILDING_SLOT_GOLD narastająco, zapisane przez wyzwalacz. Przy zapisie,
+    -- który kupuje miejsce, wiersz zamku ma jeszcze stare `building_slots`, więc ten zapis budżet liczy bez nowego
+    -- zakupu; cenę i tak wymusza bilans (`private.build_flow`: złoto musi zejść o cenę), a kolejny zapis widzi pełny koszt
     - coalesce((select private.building_slots_gold(c.building_slots) from public.castles c where c.player_id = p_player), 0)
     -- zamiana perka władcy (#39): SWAP_GOLD = 500 raz, stan zapisany przez wyzwalacz
     - 500 * coalesce((select case when c.ruler_perk_swap = 2 then 1 else 0 end from public.castles c

@@ -799,7 +799,7 @@ func _draw() -> void:
 				economy != null and economy.amounts[EconomyConfig.Res.GOLD] < price)
 	Hud.paint_button(self, place_rect(view, content_right), Lang.t(PLACE_LABEL), _pressed == Target.PLACE, not can_place())
 	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
-	var hint :=target_rect(hint_target, view, content_left, content_right, category, age_tab, age, ages.size())
+	var hint := target_rect(hint_target, view, content_left, content_right, category, age_tab, age, ages.size())
 	if hint.has_area():
 		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
 

@@ -1,6 +1,6 @@
 extends TestCase
 ## Limit budynków produkcji i Magazynu na epokę Dworu (#1025, ADR 0145): Chata drwala, Pole, Kamieniołom i Rybak
-## 4/6/8/10/12, Magazyn 5/6/7/8/9, z placami budowy i ruinami, plus najwyżej 2 miejsca ponad limit za złoto (300, 800 zł).
+## 4/6/8/10/12, Magazyn 5/6/7/8/9, z placami budowy i ruinami, plus najwyżej 4 miejsca ponad limit za złoto (300, 800, 1500, 2500 zł).
 ## Zamek już ponad limitem zostaje, ale nowego budynku ponad limit nie postawi. Te same liczby liczy serwer.
 
 const K := BuildingTypes.Kind
@@ -60,11 +60,13 @@ func test_count_limit_per_age() -> bool:
 func test_count_limit_with_slots() -> bool:
 	assert_eq(BuildConfig.count_limit(K.LUMBER_HUT, 1, 1), 5, "+1 miejsce")
 	assert_eq(BuildConfig.count_limit(K.WAREHOUSE, 25, 2), 11, "+2 miejsca w epoce V")
-	assert_eq(BuildConfig.count_limit(K.FARM, 1, 5), 6, "najwyżej MAX_BUILDING_SLOTS")
+	assert_eq(BuildConfig.count_limit(K.FARM, 1, 7), 8, "najwyżej MAX_BUILDING_SLOTS")
 	assert_eq(BuildConfig.count_limit(K.BASTION, 21, 2), 2, "Bastion bez miejsc za złoto")
 	assert_eq(BuildConfig.building_slot_price(0), 300, "pierwsze 300 zł")
 	assert_eq(BuildConfig.building_slot_price(1), 800, "drugie 800 zł")
-	assert_eq(BuildConfig.building_slot_price(2), -1, "trzeciego nie ma")
+	assert_eq(BuildConfig.building_slot_price(2), 1500, "trzecie 1500 zł")
+	assert_eq(BuildConfig.building_slot_price(3), 2500, "czwarte 2500 zł")
+	assert_eq(BuildConfig.building_slot_price(4), -1, "piątego nie ma")
 	assert_true(BuildConfig.has_building_slots(K.QUARRY) and not BuildConfig.has_building_slots(K.BASTION), "rodzaje")
 	return true
 
@@ -117,10 +119,14 @@ func test_buy_slot() -> bool:
 	assert_eq(queue.check_build(grid, e, _free(grid), K.LUMBER_HUT), BuildQueue.Result.OK, "piąta wolno")
 	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, e), BuildQueue.Result.OK, "drugie")
 	assert_eq(e.amounts[EconomyConfig.Res.GOLD], 0, "−800 zł")
-	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, _gold(5000)), BuildQueue.Result.LIMIT_SLOTS_MAX, "trzeciego nie ma")
+	var rich := _gold(4000)
+	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, rich), BuildQueue.Result.OK, "trzecie")
+	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, rich), BuildQueue.Result.OK, "czwarte")
+	assert_eq(rich.amounts[EconomyConfig.Res.GOLD], 0, "−1500 i −2500 zł")
+	assert_eq(queue.buy_building_slot(K.LUMBER_HUT, _gold(5000)), BuildQueue.Result.LIMIT_SLOTS_MAX, "piątego nie ma")
 	assert_eq(queue.buy_building_slot(K.TOWER, _gold(5000)), BuildQueue.Result.LIMIT_SLOTS_MAX, "rodzaj bez limitu")
 	grid.levels[grid.manor_id()] = 6
-	assert_eq(queue.count_limit(grid, K.LUMBER_HUT), 8, "miejsca w każdej epoce: 6 + 2")
+	assert_eq(queue.count_limit(grid, K.LUMBER_HUT), 10, "miejsca w każdej epoce: 6 + 4")
 	return true
 
 
@@ -133,8 +139,8 @@ func test_slots_save_round_trip() -> bool:
 	var copy := BuildQueue.new()
 	copy.load_data(saved, grid, 0)
 	assert_eq(copy.building_slots, {K.WAREHOUSE: 2, K.FARM: 1} as Dictionary[int, int], "odczyt po JSON")
-	assert_eq(BuildQueue.parse_building_slots({"4": 9, "3": 1, "x": 1, "28": 0}), {K.LUMBER_HUT: 2} as Dictionary[int, int],
-			"przycięte do 2, bez rodzajów bez limitu i zer")
+	assert_eq(BuildQueue.parse_building_slots({"4": 9, "3": 1, "x": 1, "28": 0}), {K.LUMBER_HUT: 4} as Dictionary[int, int],
+			"przycięte do 4, bez rodzajów bez limitu i zer")
 	assert_eq(BuildQueue.parse_building_slots(5), {} as Dictionary[int, int], "zły typ")
 	return true
 
@@ -157,8 +163,12 @@ func test_panel_limit_and_buy_button() -> bool:
 	assert_eq(panel.slot_price(), 800, "drugie za 800 zł")
 	panel.building_slots = {K.LUMBER_HUT: 2}
 	panel.built_kinds[6] = K.LUMBER_HUT
-	assert_true(panel.at_limit(), "6 z 6")
-	assert_eq(panel.slot_price(), -1, "po dwóch bez przycisku")
+	assert_eq(panel.slot_price(), 1500, "trzecie za 1500 zł")
+	panel.building_slots = {K.LUMBER_HUT: 4}
+	panel.built_kinds[7] = K.LUMBER_HUT
+	panel.built_kinds[8] = K.LUMBER_HUT
+	assert_true(panel.at_limit(), "8 z 8")
+	assert_eq(panel.slot_price(), -1, "po czterech bez przycisku")
 	var lines := BuildPanel.slot_confirm_lines(K.LUMBER_HUT)
 	assert_true(lines[1].contains("do końca sezonu"), "okno mówi, jak długo")
 	panel.free()

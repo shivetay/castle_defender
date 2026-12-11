@@ -133,8 +133,9 @@ const COUNT_LIMITS := {
 }
 ## Miejsca ponad limit za złoto (#1025): najwyżej MAX_BUILDING_SLOTS na rodzaj, na stałe do końca sezonu, po cenach
 ## BUILDING_SLOT_GOLD (pierwsze, drugie). Zakup przyjmuje serwer (`castles.building_slots`). TYMCZASOWE.
-const MAX_BUILDING_SLOTS := 2
-const BUILDING_SLOT_GOLD: Array[int] = [300, 800]
+const MAX_BUILDING_SLOTS := 4
+## Cena kolejnego miejsca rośnie: pierwsze 300 zł, drugie 800, trzecie 1500, czwarte 2500 (decyzja właścicielki, #1025).
+const BUILDING_SLOT_GOLD: Array[int] = [300, 800, 1500, 2500]
 ## Najwyższy poziom rodzaju (narastająco), gdy kończy się przed ostatnią epoką: Częstokół (#390, ADR 0092) tylko
 ## w epoce II, do poziomu 10. Bez wpisu budynek rośnie z Dworem do Ages.MAX_TOTAL_LEVEL.
 const LAST_LEVEL := {K.STAKES: 10}

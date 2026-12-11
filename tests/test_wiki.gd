@@ -217,7 +217,7 @@ func test_building_entries() -> bool:
 	assert_true(store.contains("5/6/7/8/9 w epokach od I do V") and store.contains("ruiny"), "Magazyn: limit (#1025)")
 	var hut := _text(_find(buildings, BuildingTypes.name_of(K.LUMBER_HUT)))
 	assert_true(hut.contains("4/6/8/10/12") and hut.contains("rozbiórka zwalnia"), "Chata drwala: limit (#1025)")
-	assert_true(hut.contains("najwyżej 2 miejsca") and hut.contains("300 zł, 800 zł") and hut.contains("do końca sezonu"),
+	assert_true(hut.contains("najwyżej 4 miejsca") and hut.contains("300 zł, 800 zł, 1500 zł, 2500 zł") and hut.contains("do końca sezonu"),
 			"Chata drwala: miejsca za złoto (#1025)")
 	assert_true(not seal.contains("Limit tych budynków"), "budynek bez limitu bez tej reguły")
 	var scouts := _text(_find(buildings, BuildingTypes.name_of(K.SCOUT_HOUSE)))
