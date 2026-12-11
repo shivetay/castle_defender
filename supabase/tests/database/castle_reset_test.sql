@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(33);
+select plan(35);
 
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
@@ -96,7 +96,7 @@ select is(private.ruler_gold_left('00000000-0000-0000-0000-0000000560a1', '{}', 
 -- liga i Elo w sezonie przed resetem (`season_me` -> 'me', jak w Strażnicy i panelu władcy)
 create temp table me_before on commit drop as
   select public.season_me('00000000-0000-0000-0000-0000000560a1') -> 'me' as me;
-select isnt((select me from me_before), null, 'przed resetem gracz ma ligę i Elo w trwającym sezonie');
+select is((select me ->> 'rating' from me_before), '1200', 'przed resetem liga liczy się z Elo 1200');
 
 -- reset przez service_role (Edge Function castle_reset)
 set local role service_role;
@@ -148,6 +148,15 @@ select throws_ok($$insert into public.castles (player_id, map_seed, save_version
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data)
     values ('00000000-0000-0000-0000-0000000560a1', 4242, 12, pg_temp.start_castle('[500, 300, 300, 50]'))$$,
   'startowy zamek po resecie przechodzi strażników');
+-- „Zacznij od nowa” kończy się dopiero zapisem nowego zamku: ranking zostaje też po nim (#999)
+reset role;
+select is((select array[attack_rating, defense_rating, attack_games, defense_games, pve_points, pve_wins]
+    from public.players where id = '00000000-0000-0000-0000-0000000560a1'),
+  array[1200, 1200, 7, 4, 85, 6], 'po zapisie nowego zamku Elo, gry PvP i ranking PvE zostają (#999)');
+select is(public.season_me('00000000-0000-0000-0000-0000000560a1') -> 'me', (select me from me_before),
+  'po zapisie nowego zamku liga i Elo w sezonie bez zmian (#999)');
+select pg_temp.as_player('00000000-0000-0000-0000-0000000560a1');
+set local role authenticated;
 -- wiersz obrony zakłada zapis zamku (castles_sync_defense_layout); klient najpierw robi PATCH i trafia w niego
 select isnt_empty($$update public.defense_layouts set save_version = 12, data = '{}'
     where player_id = '00000000-0000-0000-0000-0000000560a1' returning player_id$$,
