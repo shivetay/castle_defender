@@ -6,10 +6,10 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#862: skala armii, ADR 0121).
-const UNITS_MIGRATION := "res://supabase/migrations/20270112100000_hajduk.sql"
-## Najnowsza wersja `private.consumption_max` (#534: drewno puklerza żelaznego).
-const MILL_MIGRATION := "res://supabase/migrations/20261204230000_iron_buckler.sql"
+## Najnowsze koszty i utrzymanie jednostek (#962: Gwardzista, ADR 0134).
+const UNITS_MIGRATION := "res://supabase/migrations/20270113100000_guardsman.sql"
+## Najnowsza wersja `private.consumption_max` (#962: drewno partyzany).
+const MILL_MIGRATION := "res://supabase/migrations/20270113100000_guardsman.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #960 z Odlewnią dział).
 const BUILD_MIGRATION := "res://supabase/migrations/20270111100000_foundry.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia).

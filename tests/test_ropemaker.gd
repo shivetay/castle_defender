@@ -99,8 +99,8 @@ func test_cost_fits_warehouse() -> bool:
 
 
 func test_goods() -> bool:
-	assert_eq(G.ROPE, 37, "lina na końcu towarów")
-	assert_eq(GoodsConfig.count(), 38, "38 towarów")
+	assert_eq(G.ROPE, 37, "lina za puklerzem żelaznym (kolejne towary dochodzą na końcu)")
+	assert_true(GoodsConfig.count() >= 38, "co najmniej 38 towarów (od #962 kirys i partyzana)")
 	assert_eq(GoodsConfig.NAMES[G.ROPE], "Lina", "nazwa")
 	assert_eq(GoodsConfig.capacity(G.ROPE), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
 	assert_eq(GoodsConfig.producer_name(G.ROPE), "Powroźnik", "lina od Powroźnika")
@@ -110,10 +110,9 @@ func test_goods() -> bool:
 	return true
 
 
-## Przepis na końcu (ułamki cykli w zapisie są indeksowane pozycją): 3 lnu, bez surowców i złota.
+## Przepis za puklerzem żelaznym (ułamki cykli w zapisie są indeksowane pozycją): 3 lnu, bez surowców i złota.
 func test_recipe() -> bool:
 	var i := _recipe()
-	assert_eq(i, GoodsConfig.RECIPES.size() - 1, "przepis na końcu")
 	assert_eq(i, 36, "za puklerzem żelaznym")
 	assert_eq(GoodsConfig.RECIPES[i], ["ropemaker", 1, 2, {}, {G.FLAX: 3}, {G.ROPE: 1}, {}], "lina")
 	var rates: Array[int] = []
@@ -251,9 +250,10 @@ func test_server_knows_ropemaker_and_rope() -> bool:
 			"bilans kosztu od 6")
 	assert_true(sql.contains("case when n.kind in (%d, %d, %d) then 6" % [K.MILL, K.STAKES, K.ROPEMAKER]),
 			"czas budowy od 6")
-	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów na serwerze")
+	# 38 towarów w tej migracji; od #962 (kirys i partyzana) najnowsza liczba jest w *_guardsman.sql
+	assert_true(sql.contains("GOODS_COUNT = 38"), "liczba towarów na serwerze")
 	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30, 31, 35, 36, 37"), "starsze klienty z 22–37 towarami")
-	assert_true(sql.contains("v_n constant integer := %d;" % GoodsConfig.count()), "bilans liczy wszystkie towary")
+	assert_true(sql.contains("v_n constant integer := 38;"), "bilans liczy wszystkie towary")
 	assert_true(sql.contains("{\"9\": 2, \"37\": 1}"), "Taran z liną na serwerze")
 	assert_true(sql.contains("{\"37\": 2}"), "Perriera z liną na serwerze")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),

@@ -127,7 +127,7 @@ Odblokowuje je na stałe sezon (próg ligi ustalany na sezon, w Sezonie 1 Stalow
 | Strzelec konny | IV | szybka | 100 | 15 | 6 | 5 | strzela z kuszy w ruchu, nęka strzelców | Masztalnia | koń, kusza (Warsztat samostrzałów), bełty |
 | Ogniomistrz | IV | specjalna | 50 | 20 + ogień (obszar) | 4 | 3 | rzuca garnki z prochem i smołą: obszar 3×3, ×2 przeciw drewnu, podpala drewno; tylko do ataku (#625, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | Prochownia | proch, smoła |
 | Hajduk | V | lekka | 75 | 20 | 4 | 4 | szabla i rusznica: pierwszy strzał z 4 kratek (salwa), potem szabla wręcz jak lekka piechota, bez Ostrzału; następca Puklerznika, który zostaje do szkolenia; w grze od #961, A56 ([[ADR/0131-hajduk-salwa-potem-szabla|ADR 0131]]) | Kwatery | hakownica jako rusznica (Puszkarz), miecz jako szabla (Kuźnia), 5 kul, 1 proch; 19 żywności (TYMCZASOWE) |
-| Gwardzista z partyzaną | V | ciężka | 150 | 24 | 2 | 2 | kirys, osłania muszkieterów przed konnicą | Dwór drużyny | kirys (Płatnerz, żelazo), partyzana (Kuźnia) |
+| Gwardzista z partyzaną | V | ciężka | 150 | 24 | 2 | 2 | kirys i partyzana (drzewce: ×2 przeciw konnicy, szarży nie łamie); następca Pikiniera, który zostaje do szkolenia; w grze od #962, A57 ([[ADR/0134-gwardzista-z-partyzana-nastepca-pikiniera|ADR 0134]]) | Dwór drużyny | kirys (Płatnerz, żelazo), partyzana (Kuźnia) |
 | Strzelec wyborowy | V | specjalna | 45 | 45 | 10 | 2 | gwintówka, celuje w komendanta, kanonierów i obsługę dział | Arsenał | gwintówka (Puszkarz), proch |
 | Dobosz | VI | specjalna | 40 | — | — | 3 | bęben: +20% szybkości ataku i morale oddziałów w promieniu 3 | Sztab | bęben (Rymarz) |
 

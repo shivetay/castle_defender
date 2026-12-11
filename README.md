@@ -210,6 +210,10 @@ w sekcji „Następny etap”.
   Pierwszy raz strzela z rusznicy z 4 kratek (salwa), potem walczy szablą wręcz jak lekka piechota; Ostrzału nie umie.
   Koszt (tymczasowy): 19 żywności, hakownica, miecz, 5 kul i proch. Ikona z szablą i rusznicą w fiolecie epoki V, hasło
   „Salwa” w wiki. Migracja `hajduk` uczy serwer jednostki 39 (epoka V, A56, towary, siła obrony; wgrywa właścicielka).
+- Gwardzista z partyzaną (#962, A57, ADR 0134): ciężka piechota epoki V z Dworu drużyny, następca Pikiniera (ten
+  zostaje do szkolenia). Partyzana to drzewce (×2 przeciw konnicy), szarży nie łamie. Koszt (tymczasowy): 20 żywności,
+  kirys i partyzana, szkolenie 80 s. Nowe towary od V.1: kirys z Płatnerza (3 żelaza i skóra) i partyzana z Kuźni
+  (2 żelaza i 4 drewna). Migracja `guardsman` uczy serwer jednostki 40 i 40 towarów (wgrywa właścicielka).
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
   ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622),

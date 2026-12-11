@@ -8,8 +8,8 @@ const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#862: skala armii, ADR 0121).
-const UNITS_MIGRATION := "res://supabase/migrations/20270112100000_hajduk.sql"
+## Najnowsze koszty i utrzymanie jednostek (#962: Gwardzista, ADR 0134).
+const UNITS_MIGRATION := "res://supabase/migrations/20270113100000_guardsman.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res

@@ -106,8 +106,8 @@ func test_goods() -> bool:
 		if row[0] == "forge":
 			for good: int in row[5] as Dictionary:
 				outputs[good] = true
-	assert_eq(outputs.keys(), [G.SWORD, G.HALBERD, G.IRON_AXE, G.PIKE, G.IRON_BUCKLER],
-			"Kuźnia: miecz i halabarda, od IV topór, pika (#621) i puklerz żelazny (#534)")
+	assert_eq(outputs.keys(), [G.SWORD, G.HALBERD, G.IRON_AXE, G.PIKE, G.IRON_BUCKLER, G.PARTISAN],
+			"Kuźnia: miecz i halabarda, od IV topór, pika (#621) i puklerz żelazny (#534), od V partyzana (#962)")
 	return true
 
 
