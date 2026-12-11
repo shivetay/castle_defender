@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(13);
+select plan(14);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000729f1'),  -- admin
@@ -59,6 +59,14 @@ update public.feature_flags set metadata = '{"festive": false}'::jsonb where key
 reset role;
 select is((select metadata from public.feature_flags where key = 'event.theme.winter'),
   '{"banner_pl": "123456789012345678901234567890123456"}'::jsonb, 'gracz nie zmienił motywu');
+
+-- gracz nie doda własnego motywu nawet z dobrymi ustawieniami: RLS (42501), nie tylko wyzwalacz
+select pg_temp.as_player();
+set local role authenticated;
+select throws_ok($$insert into public.feature_flags (key, kind, label, description, enabled, metadata)
+  values ('event.theme.halloween', 'event', 'x', 'x', true, '{"festive": true}')$$,
+  '42501', null, 'gracz nie dodaje motywu');
+reset role;
 
 select * from finish();
 rollback;

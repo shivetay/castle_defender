@@ -1201,7 +1201,8 @@ func _add_title_screen() -> void:
 	title_layer.add_child(title)
 	title.account_linked = net != null and net.is_google_linked()
 	if net != null:
-		net.flags_loaded.connect(_on_flags_for_title.bind(title))
+		# metoda ekranu: Godot sam rozłączy sygnał, gdy ekran zniknie (flagi odświeżają się co 15 min)
+		net.flags_loaded.connect(title.apply_flags.bind(net))
 	title.play_pressed.connect(title_layer.queue_free)
 	title.account_pressed.connect(_on_title_account)
 	title.open()
@@ -1209,14 +1210,6 @@ func _add_title_screen() -> void:
 
 ## Ikona Google na ekranie tytułowym (#657): ekran znika, a Ustawienia otwierają się na Koncie Google,
 ## gdzie działa logowanie i pytanie o inny zamek na koncie.
-## Świeże flagi, gdy ekran startowy jeszcze stoi (#729, ADR 0142): tylko on dostaje nowy motyw od razu,
-## reszta gry zmienia motyw przy następnym uruchomieniu.
-func _on_flags_for_title(ok: bool, title: TitleScreen) -> void:
-	if ok and is_instance_valid(title) and title.visible:
-		title.set_theme(GameTheme.from_flags(net.flags, net.flags.server_now_ms(
-				int(Time.get_unix_time_from_system() * 1000.0), Time.get_ticks_msec())))
-
-
 func _on_title_account() -> void:
 	if is_instance_valid(_title_layer):
 		_title_layer.queue_free()
