@@ -163,12 +163,12 @@ static func _winter_swap() -> Dictionary:
 	pairs.append([Palette.TERRAIN_SLAB[3], Palette.SNOW_GROUND[6]])
 	var out := {}
 	for p: Array in pairs:
-		out[_pixel_int(p[0] as Color)] = _pixel_int(p[1] as Color)
+		out[pixel_int(p[0] as Color)] = pixel_int(p[1] as Color)
 	return out
 
 
 ## Kolor jako int32 piksela RGBA8 (bajty R, G, B, A; liczba ze znakiem, jak w to_int32_array).
-static func _pixel_int(c: Color) -> int:
+static func pixel_int(c: Color) -> int:
 	var v := c.to_abgr32()
 	return v - (1 << 32) if v >= (1 << 31) else v
 

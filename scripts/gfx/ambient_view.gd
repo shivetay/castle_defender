@@ -70,6 +70,9 @@ var _tint_wait := 0.0
 var _torch_layer: CanvasLayer
 var _torches: TorchLights
 var _snow_layer: CanvasLayer
+## Lampki świąteczne (#729) na warstwie w pikselach mapy nad nocnym tintem, jak pochodnie.
+var _lights_layer: CanvasLayer
+var _lights: FairyLights
 var _snow: SnowfallView
 ## Minuta doby wymuszona w wersji debug: `godot --path . -- --hour=22` (test nocy bez czekania).
 var _forced_minute := -1
@@ -104,6 +107,11 @@ func _ready() -> void:
 	add_child(_torch_layer)
 	_torches = TorchLights.new()
 	_torch_layer.add_child(_torches)
+	_lights_layer = CanvasLayer.new()
+	_lights_layer.follow_viewport_enabled = true
+	add_child(_lights_layer)
+	_lights = FairyLights.new()
+	_lights_layer.add_child(_lights)
 	# śnieg na warstwie 1 jak HUD: Godot rysuje równe warstwy w kolejności drzewa, a main.gd dodaje AmbientView
 	# przed warstwą HUD-u, więc HUD (i wyższe: ładowanie, ekran startowy, aktualizacja) przykrywa płatki
 	_snow_layer = CanvasLayer.new()
@@ -120,6 +128,10 @@ func _process(delta: float) -> void:
 		_update_tint()
 	_torch_layer.visible = torches_shown and visible and _torches.strength > 0.0
 	_snow_layer.visible = snowfall and visible
+	# lampki własnego zamku (jak pochodnie): plan ataku i powtórka rysują swoje w AttackPlanner; w bitwie (life
+	# wyłączone) chowają się, bo warstwa leży nad jednostkami, a świeci także w dzień
+	_lights_layer.visible = torches_shown and life and visible and not _lights.spots.is_empty()
+	_lights.glow = _torches.strength
 	var t := int(_time * TICK_HZ)
 	if t != _tick:
 		_tick = t
@@ -257,6 +269,8 @@ func _refresh_layout() -> void:
 	_flags = _flag_spots()
 	if _torches != null:
 		_torches.spots = TorchLights.spots_of(grid, textures, states)
+		_lights.spots = FairyLights.spots_of(grid, textures, states)
+		_lights.queue_redraw()
 
 
 ## Trasy mieszkańców: Vector4i(pierwsza kratka x, ostatnia kratka x, wiersz y, hash). Dwa na trzy gotowe
