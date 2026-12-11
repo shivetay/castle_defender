@@ -23,8 +23,10 @@ Do tego każdą wizytę trzeba było ustawiać ręcznie, a gracz nie wiedział, 
    `starts_at`/`ends_at` na następną wizytę. Gra, `merchant_catalog`, `claim_offer` i „raz na wizytę” (od `starts_at`)
    działają bez zmian, także w starszym kliencie.
 4. **Dwa pushe na wizytę**, każdy raz na wizytę (także powtórzoną): przy przyjeździe (do 1 h spóźnienia) i godzinę przed
-   odjazdem (tylko gdy wizyta trwa dłużej niż godzinę). Odbiorcy: urządzenia z włączonym przełącznikiem „Ataki”,
-   bez zmian w kliencie (najprostsza droga, decyzja właścicielki). Wysyłka jak push o atakach
+   odjazdem (tylko gdy wizyta trwa dłużej niż godzinę). Odbiorcy: urządzenia z włączonym przełącznikiem **„Wóz kupca”**
+   w Ustawieniach → Powiadomienia (`push_tokens.merchant`, domyślnie włączony, niezależny od „Ataki”; decyzja
+   właścicielki). Dotychczasowe urządzenia biorą wartość z Ataków, a zapis tokenu starszego klienta (bez pola
+   `merchant`) przełącznika wozu nie zmienia. Wysyłka jak push o atakach
    ([[ADR/0029-push-po-wyniku-workera|ADR 0029]]): tick → `pg_net` → Edge Function `merchant_push` (sekret
    `PUSH_CRON_SECRET`) → `public.merchant_push_due` (tylko service_role) partiami po 500 tokenów z kursorem.
 
@@ -32,16 +34,19 @@ Do tego każdą wizytę trzeba było ustawiać ręcznie, a gracz nie wiedział, 
 
 - **RPC tylko dla admina** (wybrana) zamiast poprawki samego panelu (update bez `select`): reguły powtarzania są w bazie.
 - **Przesuwanie okna przez cron** (wybrana) zamiast liczenia wizyty w kliencie: starszy klient działa bez zmian.
-- **Osobny przełącznik „Wóz kupca”** w Ustawieniach: odrzucony na teraz; wymaga nowego APK i kanału Androida.
-- **Push do wszystkich tokenów**: odrzucony; wyłączone Ataki na urządzeniu wyłączają też ten push.
+- **Osobny przełącznik „Wóz kupca”** w Ustawieniach (wybrana): gracz wyłącza oferty, a ataki zostawia.
+- **Ten sam przełącznik co Ataki**: odrzucony; gracz nie wyłączyłby samych ofert.
+- **Push do wszystkich tokenów**: odrzucony; gracz musi móc go wyłączyć w grze.
 - **Codziennie / co N dni**: odrzucone na teraz.
 
 ## Konsekwencje
 
 - Migracja `20270116100000_merchant_visit_repeat_push.sql`, Edge Function `merchant_push`, wspólne `_shared/fcm.ts`.
 - Panel admina (`castle_defender_admin`): zakładka „Wóz” woła RPC i ma wybór powtarzania; migrację wgrywa się przed panelem.
-- Push o wozie idzie kanałem Androida „attacks” i znika z przełącznikiem Ataki. Osobny przełącznik to osobna zmiana.
-- Dane gracza: bez nowych pól; `private.merchant_pushes` trzyma tylko początek wizyty, rodzaj i kursor partii (30 dni).
+- Push o wozie idzie istniejącym kanałem Androida „attacks” (kanały tworzy wtyczka DunholdPush; osobny kanał to zmiana
+  wtyczki).
+- Dane gracza: jedno pole urządzenia `push_tokens.merchant` (kasuje się z tokenem i kontem) i `push_merchant` w profilu
+  na telefonie; `private.merchant_pushes` trzyma tylko początek wizyty, rodzaj i kursor partii (30 dni).
 
 ## Dotknięte notatki
 
