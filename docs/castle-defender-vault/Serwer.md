@@ -28,7 +28,8 @@ wersje, flagi, boty, sezony, sklep, Dar władcy, wieści), `updated_by` jako NUL
 
 **Droga wydania:** serwer przed klientem, zmiany serwera zgodne wstecz. PR → merge (serwer na test) →
 test (`test-env up`, nowy APK i poprzedni APK na serwerze testowym) → serwer na prod → Play test wewnętrzny
-(ten sam AAB co na produkcję) → produkcja w Play etapami 20% → 100% → `min_code` po 100%.
+(ten sam AAB co na produkcję, wgrywa go job `play-internal` po zatwierdzeniu,
+[[ADR/0138-automatyczne-wgrywanie-aab-na-test-wewnetrzny|ADR 0138]]) → produkcja w Play etapami 20% → 100% → `min_code` po 100%.
 
 ---
 
@@ -149,7 +150,8 @@ Ryzyka: testowy worker piszący do prod (blokuje to `test-env`); pack bez wiersz
 1. Tag / Release w GitHubie (CI zielone, pack `verify_$SIM.pck` w Release).
 2. Staging: migracje + EF + smoke na debug APK.
 3. Prod (gdy istnieje): te same migracje → EF → VPS pack + `sim_versions` + restart workera.
-4. Dopiero potem AAB / Play z kluczem **prod**.
+4. Dopiero potem AAB / Play z kluczem **prod**: zatwierdzasz job `play-internal` w przebiegu `Wydanie`,
+   który wgrywa AAB na test wewnętrzny ([[ADR/0138-automatyczne-wgrywanie-aab-na-test-wewnetrzny|ADR 0138]]).
 5. Progi `recommended_code` / `min_code` (z wyjątkiem z §5).
 6. Dopiero po wydaniu z #417 i podniesieniu `min_code` włącz `enforce`, osobno dla PvP i botów ([[ADR/0023-klient-czeka-na-wynik-weryfikacji|ADR 0023]]).
 
