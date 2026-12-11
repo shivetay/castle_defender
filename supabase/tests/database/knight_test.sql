@@ -12,14 +12,14 @@ set search_path = public, extensions;
 select plan(25);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 41, '41 rodzajów jednostek (Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40)');
+select is(private.unit_count(), 43, '43 rodzaje jednostek (Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(private.unit_carry(37), 10, 'Rycerz konny: udźwig 10 jak konnica');
 select is(private.unit_upkeep(37), 2, 'Rycerz konny: utrzymanie 2 żywności na godzinę');
 select is(private.unit_class(37), 3, 'Rycerz konny to klasa szybka');
 select is(private.unit_res_cost(37), '{0, 0, 25, 0}'::bigint[], 'Rycerz konny: 25 żywności');
 select is(private.unit_goods_cost(37), '{"12": 1, "18": 1, "21": 1, "24": 1, "27": 1}'::jsonb,
   'Rycerz konny: kopia, siodło, koń, miecz i zbroja płytowa');
-select is(private.unit_goods_cost(41), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(43), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(36), '{"19": 1, "21": 1, "23": 20}'::jsonb, 'Wóz bojowy bez zmian');
 select is(private.unit_goods_cost_at(37, 3), '{"12": 1, "18": 1, "21": 1, "24": 1, "27": 1}'::jsonb,
   'Rycerz konny w epoce IV: ten sam koszt (#534)');

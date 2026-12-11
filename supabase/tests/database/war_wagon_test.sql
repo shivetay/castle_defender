@@ -12,13 +12,13 @@ set search_path = public, extensions;
 select plan(33);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 41, '41 rodzajów jednostek (Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40)');
+select is(private.unit_count(), 43, '43 rodzaje jednostek (Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(private.unit_carry(36), 0, 'Wóz bojowy: udźwig 0');
 select is(private.unit_upkeep(36), 4, 'Wóz bojowy: utrzymanie 4 żywności na godzinę');
 select is(private.unit_class(36), -1, 'Wóz bojowy to inżynieria');
 select is(private.unit_res_cost(36), '{120, 0, 0, 0}'::bigint[], 'Wóz bojowy: 120 drewna');
 select is(private.unit_goods_cost(36), '{"19": 1, "21": 1, "23": 20}'::jsonb, 'Wóz bojowy: uprząż, koń i 20 żelaza');
-select is(private.unit_goods_cost(41), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(43), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(35), '{"23": 40, "35": 5}'::jsonb, 'Bombarda bez zmian');
 select is(private.unit_goods_cost_at(36, 3), '{"19": 1, "21": 1, "23": 20}'::jsonb, 'Wóz bojowy w epoce IV: ten sam koszt (#534)');
 select is(private.unit_goods_cost_at(19, 3), '{"24": 1, "36": 1}'::jsonb, 'Puklerznik w epoce IV dalej z puklerzem żelaznym (#534)');

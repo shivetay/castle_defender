@@ -11,14 +11,14 @@ set search_path = public, extensions;
 select plan(27);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 41, '41 rodzajów jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40)');
+select is(private.unit_count(), 43, '43 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(private.unit_carry(18), 5, 'udźwig jak piechota');
 select is(private.unit_upkeep(18), 3, 'utrzymanie 3/h (skala armii, #862)');
 select is(private.unit_class(18), 2, 'klasa strzelecka');
 select is(private.unit_res_cost(18), '{0, 0, 23, 0}'::bigint[], 'Kusznik: 23 żywności (#862)');
 select is(private.unit_goods_cost(18), '{"28": 1, "29": 15}'::jsonb, 'Kusznik: kusza i 15 bełtów (#862)');
 select is(private.unit_goods_cost(2), '{"15": 1, "17": 30}'::jsonb, 'Łucznik: łuk i 30 strzał (#862)');
-select is(private.unit_goods_cost(41), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(43), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 18, '[2, "A8", 20]'::jsonb, 'Kusznik: epoka III, A8, Strzelnica');
 select is(private.train_ms(18, 1), 45000::bigint, 'czas szkolenia na poziomie 1');
 select is(private.unit_carry(16), 5, 'Pawężnik bez zmian');

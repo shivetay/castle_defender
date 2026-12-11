@@ -8,8 +8,8 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
 const MIGRATION := "res://supabase/migrations/20261121104913_scouting.sql"
-## Najnowsze tabele jednostek (#962: Gwardzista, ADR 0134).
-const UNITS_MIGRATION := "res://supabase/migrations/20270113100000_guardsman.sql"
+## Najnowsze tabele jednostek (#964: Strzelec wyborowy, ADR 0136).
+const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 const UID := "00000000-0000-0000-0000-00000000000a"
 const DEFENDER := "00000000-0000-0000-0000-00000000000b"
 const SESSION_PATH := "user://test_scout_server_session.json"

@@ -3,8 +3,8 @@ extends TestCase
 ## w #954 (wyliczonej skryptem poza grą), a nie z ResearchConfig.
 
 const MIGRATION := "res://supabase/migrations/20270106100000_research_tree_cost.sql"
-## Najnowsza tabela `private.research_tech` (#957: wiersze technologii epoki V).
-const TABLE_MIGRATION := "res://supabase/migrations/20270108100000_age_five_techs.sql"
+## Najnowsza tabela `private.research_tech` (#964: wiersz A58 Gwintówka).
+const TABLE_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 
 
 func test_root_tech_costs_like_before() -> bool:

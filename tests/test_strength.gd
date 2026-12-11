@@ -176,8 +176,8 @@ const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_stren
 ## od #105 z inżynierią, od #444 z Basztą okrągłą, od #622 z Pikinierem i Hakownikiem, od #623 z Drabem, od #625 z Ogniomistrzem,
 ## od #626 z działami, od #627 z Wozem bojowym, od #469 z Rycerzem konnym, od #817 z Harcownikiem, od #956 do poziomu 25).
 const FORTS_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze tabele jednostek (#962: Gwardzista, ADR 0134).
-const UNITS_MIGRATION := "res://supabase/migrations/20270113100000_guardsman.sql"
+## Najnowsze tabele jednostek (#964: Strzelec wyborowy, ADR 0136).
+const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
 ## budynki na terenie z seeda 1337, oddziały ze złymi wpisami (powtórzone id, zły rodzaj, liczba ponad
@@ -231,7 +231,7 @@ func test_server_weights_match_game() -> bool:
 			and forts_sql.contains("(b.kind between 0 and 3 or b.kind in (40, 41))"), "rodzaje umocnień w SQL")
 	assert_true(forts_sql.contains("fort_power[(case when b.kind = 40 then 4 when b.kind = 41 then 5 else b.kind end) * %d + least(b.lv, %d)]" % [
 			BattleConfig.LEVEL_HP_PERCENT.size(), BattleConfig.LEVEL_HP_PERCENT.size()]), "poziomy w tablicy umocnień")
-	# najnowsza `private.defense_strength` jest w UNITS_MIGRATION (od #962 *_guardsman.sql)
+	# najnowsza `private.defense_strength` jest w UNITS_MIGRATION (od #964 *_sharpshooter.sql)
 	assert_true(units_sql.contains("array" + unit) and units_sql.contains("array" + garrison)
 			and units_sql.contains("array" + traps) and units_sql.contains("array" + forts),
 			"nowa wersja funkcji ma te same wagi jednostek, pułapek i umocnień")

@@ -37,7 +37,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna | A13 |
 | A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
 | A25 | Tabor wozowy | IV | jednostka Wóz wojenny i Osłona wozem (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A12 |
-| A15 | Muszkiet | V | jednostka Muszkieter | A13 |
+| A15 | Muszkiet | V | jednostka Muszkieter, następca Hakownika (#963, [[ADR/0135-muszkieter-nastepca-hakownika\|ADR 0135]]) | A13 |
 | A16 | Szkoła saperów | V | jednostka Saper, manewr Podkop | A14 |
 | A17 | Bagnet | V | muszkieterzy walczą też wręcz, +20% w szturmie | A15 |
 | A26 | Kopia husarska | V | jednostka Husarz | A22 |
@@ -87,7 +87,7 @@ Technologie odblokowują budynki rekrutacji i wytwórców z [[Klasy jednostek i 
 | A55 | Puszkarstwo | IV | budynek Puszkarz; jednostka Hakownik, następca Kusznika (#622) | A12, A48 |
 | A56 | Hajducy | V | jednostka Hajduk, następca Puklerznika (#961, [[ADR/0131-hajduk-salwa-potem-szabla|ADR 0131]]) | A55 |
 | A57 | Gwardia | V | jednostka Gwardzista z partyzaną, następca Pikiniera (#962, [[ADR/0134-gwardzista-z-partyzana-nastepca-pikiniera|ADR 0134]]) | A49, A24 |
-| A58 | Gwintówka | V | jednostka Strzelec wyborowy | A15 |
+| A58 | Gwintówka | V | jednostka Strzelec wyborowy: celuje w machiny i strzelców (#964, [[ADR/0136-strzelec-wyborowy-celuje-w-machiny-i-strzelcow\|ADR 0136]]) | A15 |
 | A59 | Bębny wojskowe | VI | jednostka Dobosz | U8 |
 
 Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A3 Pochodnie smolne wymagają G24, A8 Kusza z korbą wymaga A48.

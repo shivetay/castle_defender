@@ -160,7 +160,8 @@ func test_evolutions_keep_older_units() -> bool:
 	var house := RecruitPanel.units_for(K.WARBAND_HOUSE)
 	assert_eq(house.find(U.PIKEMAN), house.find(U.HALBERDIER) + 1, "Pikinier zaraz za Halabardnikiem")
 	var archery := RecruitPanel.units_for(K.ARCHERY_RANGE)
-	assert_eq(archery, [U.ARCHER, U.REFLEX_ARCHER, U.CROSSBOWMAN, U.ARQUEBUSIER] as Array[int], "kolejność w Strzelnicy")
+	assert_eq(archery, [U.ARCHER, U.REFLEX_ARCHER, U.CROSSBOWMAN, U.ARQUEBUSIER, U.MUSKETEER] as Array[int],
+			"kolejność w Strzelnicy (od #963 z Muszkieterem za Hakownikiem)")
 	assert_eq(house.size(), 6, "Dwór drużyny ma 6 kafelków (od #962 z Gwardzistą)")
 	assert_true(RecruitPanel.trainable_units(K.ARCHERY_RANGE, rec, grid, r, 3).has(U.ARQUEBUSIER), "Hakownik w epoce IV")
 	assert_true(not RecruitPanel.trainable_units(K.ARCHERY_RANGE, rec, grid, r, 2).has(U.ARQUEBUSIER),

@@ -142,8 +142,10 @@ const SHIELD_WALL_PERCENT := 60
 ## Jednostki ze ścianą tarcz: Tarczownik i jego następca Pawężnik z pawężą (#466, ADR 0038).
 const SHIELD_WALL_UNITS: Array[int] = [UnitTypes.Unit.SHIELDBEARER, UnitTypes.Unit.PAVISIER]
 ## Wolne przeładowanie (#467, ADR 0041): te jednostki uderzają co SLOW_RELOAD_PERCENT% ATTACK_COOLDOWN_TICKS.
-## Hakownik też (#622, ADR 0072).
-const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.ARQUEBUSIER]
+## Hakownik też (#622, ADR 0072), a Muszkieter jak Hakownik (#963, ADR 0135) i Strzelec wyborowy jak Muszkieter
+## (#964, ADR 0136).
+const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.ARQUEBUSIER,
+		UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER]
 const SLOW_RELOAD_PERCENT := 200
 ## Strzelcy obrońcy, którzy strzelają strzałami ze zbrojowni: bez strzał przeładowują 2× dłużej (#504).
 const ARROW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_ARCHER]
@@ -161,6 +163,19 @@ const CHARGE_STOPPERS: Array[int] = [UnitTypes.Unit.PIKEMAN]
 ## VOLLEY_MELEE_RANGE. Jedna salwa na jednostkę w bitwie. Ostrzału (AttackPlan) nie umieją. TYMCZASOWE.
 const VOLLEY_UNITS: Array[int] = [UnitTypes.Unit.HAJDUK]
 const VOLLEY_MELEE_RANGE := 1
+## Strzelec wyborowy (#964, ADR 0136): spośród żywych wrogów w swoim zasięgu (Battle.range_of) celuje najpierw
+## w machinę oblężniczą albo działo (SNIPER_PRIORITY_MACHINES, bez jadących w Wieży oblężniczej), potem w strzelca
+## (klasa strzelecka), a dopiero bez nich w najbliższego wroga jak inni. Przy remisie bliższy, potem niższe id.
+## W ataku i w obronie.
+const SNIPER_UNITS: Array[int] = [UnitTypes.Unit.SHARPSHOOTER]
+## Machiny, w które Strzelec wyborowy celuje najpierw (decyzja właścicielki, #964): cała artyleria (ARTILLERY) oraz
+## Taran, Kot, Wieża oblężnicza i Wóz wojenny. Pomocnicy z klasy inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik)
+## to ludzie, nie machiny, więc tu ich nie ma.
+const SNIPER_PRIORITY_MACHINES: Array[int] = [
+	UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
+	UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
+	UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.WAR_WAGON,
+]
 ## Wojownik z toporem: ×1,5 obrażeń przeciw drewnu (budynki poza wałem ziemnym).
 const AXE_VS_WOOD_PERCENT := 150
 ## Jednostki z toporem (×1,5 przeciw drewnu i premia A1): Wojownik z toporem i Drab (#623, ADR 0075).

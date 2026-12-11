@@ -11,14 +11,14 @@ set search_path = public, extensions;
 select plan(26);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 41, '41 rodzajów jednostek (Hajduk 39, od #962 Gwardzista 40)');
+select is(private.unit_count(), 43, '43 rodzaje jednostek (Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(private.unit_carry(39), 5, 'Hajduk: udźwig 5 jak lekka piechota');
 select is(private.unit_upkeep(39), 1, 'Hajduk: utrzymanie 1 żywności na godzinę');
 select is(private.unit_class(39), 0, 'Hajduk to klasa lekka');
 select is(private.unit_res_cost(39), '{0, 0, 19, 0}'::bigint[], 'Hajduk: 19 żywności');
 select is(private.unit_goods_cost(39), '{"24": 1, "30": 1, "34": 5, "35": 1}'::jsonb,
   'Hajduk: miecz, hakownica, 5 kul i proch');
-select is(private.unit_goods_cost(41), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(43), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(19), '{"8": 1, "24": 1}'::jsonb, 'Puklerznik bez zmian');
 select is(private.unit_goods_cost_at(39, 4), '{"24": 1, "30": 1, "34": 5, "35": 1}'::jsonb,
   'Hajduk w epoce V: koszt z tabeli (bez AGE_GOODS_COST)');
