@@ -101,11 +101,11 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Raporty błędów z gry (01.12.2026, #500): logger Godota (błędy skryptów, silnika i shaderów, bez ostrzeżeń), domyślnie włączone z przełącznikiem w Ustawieniach, `player_id` z kaskadą, 100 wierszy na gracza na godzinę, retencja 30 dni, odczyt tylko admin, bez flagi. [[ADR/0048-raporty-bledow-z-gry|ADR 0048]].
 - Zgłoszenia błędów od graczy (02.12.2026, #452): formularz w Ustawieniach (ekran Konto), opis 10–500 znaków z kategorią i kontekstem bez danych osobowych, RPC z graczem z tokenu, 3 na godzinę i 10 na dobę, statusy w panelu admina, zamknięte usuwane po 90 dniach, bez flagi. [[ADR/0056-zgloszenia-bledow-od-graczy|ADR 0056]].
 - Lista podejrzanych kont (08.12.2026, #432): widok liczony z `attacks` (bez nowej tabeli), próg ≥ 3 `mismatch` albo ≥ 20 % przy ≥ 5 zweryfikowanych atakach w 7 dniach, tylko atakujący, wyniki według `sim_version` nad listą, zakładka „Podejrzane konta” w panelu admina przez RPC z `is_admin()`, bez kar. [[ADR/0122-lista-podejrzanych-kont-z-niezgodnosci-weryfikacji|ADR 0122]].
+- Samouczek pierwszych 10 minut (11.12.2026, #57): #185 i #251 zostają, przed falą 1 Kwatery, 90 żołnierzy, A39, Drzewcarz, 60 Toporników i zadanie obrony, po fali 1 pierwsza Wyprawa z ramką do Atakuj, bez podpowiedzi epok. [[ADR/0142-samouczek-pierwszych-10-minut-i-pierwsza-wyprawa|ADR 0142]].
 
 ## Pytania otwarte
 
 - [ ] Łup złota z PvP i jego limity: [[Ekonomia i złoto]].
-- [ ] Samouczek: czy #185 wystarczy, a mini-highlight UI (#251) idzie osobno?
 - [ ] Efekt G7 Prawo targowe: Targ nie jest budynkiem ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), do ustalenia w #103.
 
 ## Braki (kod / tickety vs vault)
