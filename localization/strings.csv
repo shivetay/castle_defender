@@ -176,6 +176,10 @@ Partyzana,Partisan
 Gwardzista z partyzaną,Guardsman with partisan
 skrót:Gwardzista,Guardsman
 "Ciężka piechota w kirysie. Partyzana z 2 kratek, ×2 przeciw konnicy. Następca Pikiniera.","Heavy infantry in a cuirass. Partisan from 2 tiles, ×2 vs cavalry. Succeeds the Pikeman."
+Muszkiet,Musket
+Muszkieter,Musketeer
+skrót:Muszkieter,Musketeer
+"Muszkiet z 6 kratek, mocny strzał, ale wolne przeładowanie. Następca Hakownika.","Musket from 6 tiles, strong shot but slow reload. Succeeds the Hook gunner."
 Lisi Jar,Fox Hollow
 Losuj,Random
 Machikuły,Machicolations
@@ -964,6 +968,7 @@ Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul,Revetted ea
 "budynek Odlewnia dział, podwaja wydobycie żelaza","building Cannon foundry, doubles iron mining"
 jednostka Hajduk (następca Puklerznika),unit Hajduk (succeeds the Buckler man)
 jednostka Gwardzista z partyzaną (następca Pikiniera),unit Guardsman with partisan (succeeds the Pikeman)
+jednostka Muszkieter (następca Hakownika),unit Musketeer (succeeds the Hook gunner)
 "jednostka Wieża oblężnicza, manewr Wieża oblężnicza","unit Siege tower, manoeuvre Siege tower"
 "jednostka Górnik, manewr Podkop","unit Miner, manoeuvre Sapping"
 jednostka Pikinier (następca Halabardnika),unit Pikeman (succeeds the Halberdier)

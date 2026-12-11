@@ -142,8 +142,9 @@ const SHIELD_WALL_PERCENT := 60
 ## Jednostki ze ścianą tarcz: Tarczownik i jego następca Pawężnik z pawężą (#466, ADR 0038).
 const SHIELD_WALL_UNITS: Array[int] = [UnitTypes.Unit.SHIELDBEARER, UnitTypes.Unit.PAVISIER]
 ## Wolne przeładowanie (#467, ADR 0041): te jednostki uderzają co SLOW_RELOAD_PERCENT% ATTACK_COOLDOWN_TICKS.
-## Hakownik też (#622, ADR 0072).
-const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.ARQUEBUSIER]
+## Hakownik też (#622, ADR 0072), a Muszkieter jak Hakownik (#963, ADR 0135).
+const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.ARQUEBUSIER,
+		UnitTypes.Unit.MUSKETEER]
 const SLOW_RELOAD_PERCENT := 200
 ## Strzelcy obrońcy, którzy strzelają strzałami ze zbrojowni: bez strzał przeładowują 2× dłużej (#504).
 const ARROW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_ARCHER]

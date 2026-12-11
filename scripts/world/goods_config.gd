@@ -13,7 +13,8 @@ extends RefCounted
 ## płaci w zamku epoki IV zamiast drewnianej Tarczy (UnitTypes.AGE_GOODS_COST).
 ## Powroźnik (#819, ADR 0101), pierwszy wytwórca epoki II, robi z lnu linę dla Taranu i Perriery.
 ## Gotowa Odlewnia dział (#960, ADR 0130) podwaja wyjście Kopalni rudy: 2 żelaza z cyklu przy tych samych wejściach.
-## Od poziomu 21 (V.1, #962, ADR 0134) Płatnerz robi kirysy, a Kuźnia partyzany dla Gwardzisty.
+## Od poziomu 21 (V.1, #962, ADR 0134) Płatnerz robi kirysy, a Kuźnia partyzany dla Gwardzisty, a Puszkarz
+## (#963, ADR 0135) muszkiety dla Muszkietera.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -35,6 +36,7 @@ enum Good {
 	IRON_BUCKLER,
 	ROPE,
 	CUIRASS, PARTISAN,
+	MUSKET,
 }
 
 const NAMES: Array[String] = [
@@ -53,6 +55,7 @@ const NAMES: Array[String] = [
 	"Puklerz żelazny",
 	"Lina",
 	"Kirys", "Partyzana",
+	"Muszkiet",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -167,6 +170,9 @@ const RECIPES: Array = [
 	## w grze. Na końcu, więc przy braku żelaza biorą je ostatnie. TYMCZASOWE.
 	["armorer", 21, 1, {}, {G.IRON: 3, G.LEATHER: 1}, {G.CUIRASS: 1}, {}],
 	["forge", 21, 1, {R.WOOD: 4}, {G.IRON: 2}, {G.PARTISAN: 1}, {}],
+	## Puszkarz od poziomu 21 (V.1, #963, ADR 0135): muszkiet z 3 żelaza i 1 drewna, 18–22 na godzinę na V.1–V.5, obok
+	## hakownic. Na końcu, więc przy braku żelaza bierze je ostatni. TYMCZASOWE.
+	["gunsmith", 21, 1, {R.WOOD: 1}, {G.IRON: 3}, {G.MUSKET: 1}, {}],
 ]
 ## Tempo poziomów 1–25 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–25 (epoki III–V, ADR 0022, ADR 0060, ADR 0126) dalej o 100 na poziom.

@@ -36,6 +36,7 @@ enum Unit {
 	HARCOWNIK,
 	HAJDUK,
 	GUARDSMAN,
+	MUSKETEER,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -155,6 +156,11 @@ const UNITS: Array = [
 	# TYMCZASOWA.
 	["Gwardzista z partyzaną", C.HEAVY, 4, 150, 24, 2, 2, "A57", K.WARBAND_HOUSE, {R.FOOD: 20},
 			{G.CUIRASS: 1, G.PARTISAN: 1}],
+	# Strzelecka epoki V (#963, ADR 0135): statystyki z notatki Jednostki. Muszkiet od Puszkarza (3 żelaza pośrednio),
+	# kule i proch jak u Hakownika, przeładowanie też (BattleConfig.SLOW_RELOAD_UNITS). Salwy jeszcze nie ma (#1001).
+	# Szkoli go Plac łuczniczy (Arsenału nie ma w grze). Ewolucja Hakownika (EVOLUTIONS). Żywność i towary TYMCZASOWE.
+	["Muszkieter", C.RANGED, 4, 55, 30, 6, 2, "A15", K.ARCHERY_RANGE, {R.FOOD: 24},
+			{G.MUSKET: 1, G.BULLET: 15, G.POWDER: 3}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -167,11 +173,11 @@ const AGE_GOODS_COST := {
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny, Harcownik) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
-## (decyzja właścicielki, TYMCZASOWE, ADR 0046).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_guardsman.sql`),
+## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 2 (#963, decyzja właścicielki).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_musketeer.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 2]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -179,10 +185,10 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 5 (było 0), Kot 4, Cieśla i Drabiniarz 1, Balista 3,
 ## Perriera 5, Mangonela 6, Trebusz 8, Wieża oblężnicza 10, Górnik 1. Pikinier 1, Hakownik 2 jak Kusznik (#622),
 ## Drab 1 (#623), Ogniomistrz 1 (#625), Taraśnica 4, Kolubryna 6, Bombarda 8 (#626), Wóz bojowy 4 (#627), Rycerz konny 2
-## jak konnica (#469), Harcownik 2 (#817), Hajduk 1 (#961), Gwardzista 1 (#962). Skala armii (#862, ADR 0121): Kusznik
-## i Hakownik 3. Decyzja balansowa właścicielki, TYMCZASOWE.
+## jak konnica (#469), Harcownik 2 (#817), Hajduk 1 (#961), Gwardzista 1 (#962), Muszkieter 1 (#963). Skala armii (#862,
+## ADR 0121): Kusznik i Hakownik 3. Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 3, 1, 1, 1, 4, 3, 5, 6, 8, 10, 1,
-		1, 3, 1, 1, 4, 6, 8, 4, 2, 2, 1, 1]
+		1, 3, 1, 1, 4, 6, 8, 4, 2, 2, 1, 1, 1]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -192,7 +198,8 @@ const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 ## Łucznik → Strzelec z łukiem refleksyjnym od A47 (#467, ADR 0041). Halabardnik → Pikinier od A24
 ## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wojownik z toporem → Drab od A52 (#623, ADR 0075). Kopijnik → Rycerz konny
 ## od A51 (#469, ADR 0091). Puklerznik → Hajduk od A56 (#961, ADR 0131). Pikinier → Gwardzista z partyzaną od A57
-## (#962, ADR 0134). Wytyczne kolejnych ścieżek: #519.
+## (#962, ADR 0134). Hakownik → Muszkieter od A15 (#963, ADR 0135), więc Kusznik → Hakownik → Muszkieter to łańcuch.
+## Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.AXE_WARRIOR: Unit.MERCENARY,
 	Unit.ARCHER: Unit.REFLEX_ARCHER,
@@ -203,6 +210,7 @@ const EVOLUTIONS: Dictionary = {
 	Unit.LANCER: Unit.KNIGHT,
 	Unit.BUCKLER_SWORDSMAN: Unit.HAJDUK,
 	Unit.PIKEMAN: Unit.GUARDSMAN,
+	Unit.ARQUEBUSIER: Unit.MUSKETEER,
 }
 
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
@@ -210,7 +218,8 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Jeździec", "Włócznik", "Drużynnik", "Strz. refl.", "Kopijnik", "Taran", "Kopacz", "Kmieć", "Zwiadowca", "Wóz",
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
-		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista"]
+		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista",
+		"Muszkieter"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -255,6 +264,7 @@ const ROLES: Array[String] = [
 	"Konny oszczepnik: rzuca w biegu i odskakuje przed zwarciem. Nie bije budynków.",
 	"Salwa z rusznicy z 4 kratek, potem szabla wręcz (×1,5 przeciw strzelcom). Następca Puklerznika.",
 	"Ciężka piechota w kirysie. Partyzana z 2 kratek, ×2 przeciw konnicy. Następca Pikiniera.",
+	"Muszkiet z 6 kratek, mocny strzał, ale wolne przeładowanie. Następca Hakownika.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.
