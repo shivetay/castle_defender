@@ -26,6 +26,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 2. Postęp bez płacenia jest kompletny (zasada z [[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]] i [[Balans]]): przejście epoki, technologie ★, pełny limit armii i generał na poziomie 3 bez zakupów.
 3. Złotem nie przeskakuje się progów: poziomu Dworu, technologii ★, przejścia epoki, miejsc armii ponad Dwór i Koszary ani PD generałów. PD dają tylko bitwy.
 4. Ukryte technologie i jednostki za złoto są **bokiem, a nie stopniem wyżej**. Mają ten sam budżet siły co zwykła technologia albo jednostka tej epoki i wyraźny minus. Zmieniają styl gry, nie jego sufit.
+   Wyjątek (#1025): najwyżej +2 miejsca ponad limit budynków produkcji na rodzaj, za 300 i 800 zł, do końca sezonu. Płacący kupuje tempo, a nie sufit ([[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]).
 5. Płacący gracz wygrywa tempem, nie siłą. Skracanie czasu ma limity dzienne, żeby kupione tempo nie rozjechało doboru PvP w tej samej epoce ([[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce|ADR 0010]]).
 6. Kosmetyka nie zmienia statystyk.
 7. Saldo, nagrody i wydatki złota liczy serwer. Telefon tylko pokazuje i prosi.
