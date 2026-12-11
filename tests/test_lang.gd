@@ -147,7 +147,7 @@ func test_panel_texts_have_english() -> bool:
 
 func test_english_buttons_fit() -> bool:
 	var checks: Array = [
-		[Hud.BUTTON_SIZE.x, Hud.CARD_LABELS + Hud.PVE_CARD_LABELS + [Hud.CHECK_LABEL, Hud.SEAL_LABEL, Hud.STATS_LABEL,
+		[Hud.BUTTON_SIZE.x, Hud.CARD_LABELS + [Hud.STATS_LABEL,
 				Hud.CANCEL_LABEL, Hud.SKIP_LABEL, Hud.DEMOLISH_CONFIRM_LABEL, Hud.CONFIRM_LABEL, Hud.DISCARD_LABEL,
 				Hud.HORIZONTAL_LABEL, Hud.VERTICAL_LABEL, Hud.CHANGE_LABEL, Hud.DONE_LABEL] + Hud.LENGTH_LABELS],
 		[Hud.BUTTON_SIZE.x, [BuildPanel.PLACE_LABEL, BuildPanel.CLOSE_LABEL, ResearchPanel.START_LABEL,

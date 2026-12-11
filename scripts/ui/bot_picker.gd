@@ -249,9 +249,9 @@ func _draw() -> void:
 		PixelFont.draw_text(self, Vector2(x, y), line[0] as String, line[1] as Color)
 		y += PixelFont.LINE + 1
 	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, Lang.t(PLAN_LABEL), age,
-			_pressed == Target.PLAN, not BotRoster.is_unlocked(selected, beaten), true)
+			_pressed == Target.PLAN, not BotRoster.is_unlocked(selected, beaten), true, hint_target == Target.PLAN)
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), age,
-			_pressed == Target.CLOSE, false)
+			_pressed == Target.CLOSE, false, false, hint_target == Target.CLOSE)
 	var hint := hint_rect(hint_target, view, content_left, content_right, player_age)
 	if hint.has_area():
 		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())

@@ -407,7 +407,7 @@ func _draw() -> void:
 	for i in mini(cards.size(), targets.size()):
 		_draw_card(cards[i], targets[i], i)
 	PixelUi.action_button(self, bots_rect(view, content_left), PixelIcons.ACTION_MAP, Lang.t(BOTS_LABEL), age,
-			_pressed == Target.BOTS, false)
+			_pressed == Target.BOTS, false, false, hint_target == Target.BOTS)
 	if scout_time_open:
 		var time_rect := scout_time_rect(view, content_left)
 		var time_active := _pressed == Target.SCOUT_TIME
@@ -415,7 +415,7 @@ func _draw() -> void:
 		for at in hourglass_positions(time_rect, scout_duration, time_active):
 			PixelIcons.draw_hourglass(self, at)
 	PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT, Lang.t(SCOUT_LABEL),
-			age, _pressed == Target.SCOUT, not scout_enabled)
+			age, _pressed == Target.SCOUT, not scout_enabled, false, hint_target == Target.SCOUT)
 	# Losuj to dwie strzałki z ceną w złocie (prośba właścicielki), nazwa zostaje w REFRESH_LABEL dla komunikatów
 	PixelUi.icon_cost_button(self, refresh_rect(view, content_left),
 			func(at: Vector2, col: Color) -> void: PixelIcons.draw_refresh(self, at, col),
@@ -431,9 +431,9 @@ func _draw() -> void:
 				Palette.THATCH[2] if i == 0 else Palette.THATCH[1])
 	# Planuj i Wróć na końcu: dymek wciśniętego przycisku idzie w lewo nad sąsiada
 	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, Lang.t(PLAN_LABEL), age,
-			_pressed == Target.PLAN, not plan_enabled(), true)
+			_pressed == Target.PLAN, not plan_enabled(), true, hint_target == Target.PLAN)
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), age,
-			_pressed == Target.CLOSE, false)
+			_pressed == Target.CLOSE, false, false, hint_target == Target.CLOSE)
 	var hint := hint_rect(hint_target, view, content_left, content_right)
 	if hint.has_area():
 		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())

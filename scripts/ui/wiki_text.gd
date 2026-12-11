@@ -366,7 +366,7 @@ static func class_entries() -> Array[Entry]:
 	var last := leagues[leagues.size() - 1]
 	leagues.remove_at(leagues.size() - 1)
 	legacy.body.append(Lang.t("W Sezonie 1 Harcownika dostają ligi %s i %s.") % [", ".join(leagues), last])
-	legacy.body.append(Lang.t("Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie.") % Lang.t(Hud.VETERANS_LABEL))
+	legacy.body.append(Lang.t("Po odblokowaniu karta Donżonu ma przycisk z hełmem (%s), który otwiera szkolenie.") % Lang.t(Hud.VETERANS_LABEL))
 	legacy.body.append(Lang.t("Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej."))
 	legacy.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.LEGACY)))
 	out.append(legacy)

@@ -1814,7 +1814,7 @@ Zbadaj A39 Drzewcarstwo (Badania),Research A39 Shaftmaking (Research)
 "Postaw Drzewcarza (Buduj, Wytwórcy)","Build a Shaftmaker (Build, Crafts)"
 Wyszkol 60 Toporników,Train 60 Axemen
 Daj oddziałowi zadanie (Obrona),Give a squad a task (Defence)
-"Zdobądź 1. zamek (Stróża, Wyprawa)","Take the 1st castle (Watch post, Raid)"
+"Zdobądź 1. zamek (Stróża, proporzec Wyprawy)","Take the 1st castle (Watch post, Raid pennant)"
 Zbadaj G18 Łowiectwo (Badania),Research G18 Hunting (Research)
 Postaw Chatę łowczego,Build a Huntsman's lodge
 Zbadaj A40 Cięciwy ze ścięgien,Research A40 Sinew strings
@@ -1883,7 +1883,7 @@ Dziedzictwo,Legacy
 W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.,At most %d legacy squad in an attack. In defence only the first one fights.
 "Harcownik rzuca w biegu, odskakuje przed zwarciem i nie bije budynków.","The Skirmisher throws on the run, backs off from melee and does not hit buildings."
 W Sezonie 1 Harcownika dostają ligi %s i %s.,In Season 1 the Skirmisher goes to the %s and %s leagues.
-"Po odblokowaniu karta Donżonu ma przycisk %s, który otwiera szkolenie.","Once unlocked, the Keep card has a %s button that opens training."
+"Po odblokowaniu karta Donżonu ma przycisk z hełmem (%s), który otwiera szkolenie.","Once unlocked, the Keep card has a helmet button (%s) that opens training."
 "Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej.","The Keep then flies a pennant in the colour of the league chosen in the Treasury, by default the best one."
 Biorą jednostki: %s.,Used by units: %s.
 Biorą wytwórcy: %s.,Used by makers: %s.
@@ -2077,3 +2077,8 @@ Cytadela Koronna,Crown Citadel
 "Pasek Cel prowadzi przez pierwsze 10 minut: wojsko z Kwater, Drzewcarz i Toporniki, zadanie obrony i pierwsza fala Oblężenia.","The Goal bar guides you through the first 10 minutes: troops from the Quarters, the Shaftmaker and Axemen, a defence task and the first Siege wave."
 "Po pierwszej fali ruszasz ze Stróży na Wyprawę na pierwszy zamek kampanii. Ramka pokazuje, czego dotknąć.","After the first wave you set out from the Watch post on a Raid against the first campaign castle. A frame shows what to tap."
 "Cele tylko podpowiadają i niczego nie blokują. Samouczek wyłączysz w Ustawieniach.","Goals only suggest and block nothing. You can turn the tutorial off in Settings."
+Podpowiedzi,Tooltips
+Podpowiedzi: wł.,Tooltips: on
+Podpowiedzi: wył.,Tooltips: off
+Podpowiedzi włączone,Tooltips on
+Podpowiedzi wyłączone,Tooltips off

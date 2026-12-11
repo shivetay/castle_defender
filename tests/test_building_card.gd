@@ -9,8 +9,13 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const B := Hud.CardButton
 const VIEW := Vector2(320, 180)
-const CARD_ICON_LABELS: Array[String] = ["Ulepsz", "Rozbierz", "Anuluj", "Na pewno", "Zamknij", "Statystyki",
-		"Generałowie"]
+## Wszystkie układy karty: (pve, seal, plain, manor, no_demolish, veterans).
+const LAYOUTS: Array = [
+	[false, false, false, false, false, false], [true, false, false, false, false, false],
+	[false, true, false, false, false, false], [false, false, true, false, false, false],
+	[false, false, false, true, false, false], [false, false, false, true, true, false],
+	[false, false, true, false, false, true], [false, false, false, false, false, true],
+]
 
 
 func test_unique_building_has_no_demolish() -> bool:
@@ -39,8 +44,8 @@ func test_watchtower_close_is_icon() -> bool:
 	var rects := Hud.card_rects(VIEW, true)
 	var buttons := Hud.card_buttons(true)
 	assert_eq(buttons[-1], B.CLOSE, "Zamknij na końcu")
-	assert_eq(rects[-1].size, Hud.STATS_BUTTON_SIZE, "krzyżyk w węższym przycisku")
-	assert_eq(rects[0].size, Hud.BUTTON_SIZE, "Oblężenie z napisem")
+	for r in rects:
+		assert_eq(r.size, Hud.CARD_BUTTON_SIZE, "ikony w węższych przyciskach (#758)")
 	for i in rects.size():
 		assert_true(rects[i].size.x >= 12 and rects[i].size.y >= 12, "cel ≥ 12×12")
 		assert_true(rects[i].position.x >= 12 and rects[i].end.x <= VIEW.x - 12, "w treści ekranu")
@@ -49,24 +54,35 @@ func test_watchtower_close_is_icon() -> bool:
 	return true
 
 
-## Ulepsz, Rozbierz, Generałowie i Zamknij to ikony na każdej karcie (#770); Sprawdź, Domknij i przyciski
-## Strażnicy mają napisy.
+## Każdy przycisk karty to ikona 12×12 w węższym przycisku (#770, #758): cele ≥ 12×12 w treści ekranu, bez
+## nakładania, a dymek z nazwą (też Anuluj i Na pewno na miejscu Rozbierz) zostaje na ekranie.
 func test_icon_buttons() -> bool:
-	for b in [B.UPGRADE, B.DEMOLISH, B.GENERALS, B.CLOSE, B.STATS]:
-		assert_true(Hud.card_icon(b), "ikona: %d" % b)
-		assert_eq(Hud.card_button_size(b), Hud.STATS_BUTTON_SIZE, "węższy przycisk: %d" % b)
-	for b in [B.SIEGE, B.ATTACK, B.RANKING, B.CHECK, B.SEAL]:
-		assert_true(not Hud.card_icon(b), "napis: %d" % b)
-	assert_eq(PixelIcons.ACTION.size(), PixelIcons.ACTION_CLOSE + 1, "ikony kart w atlasie")
-	var rects := Hud.card_rects(VIEW, false, true)
-	for i in rects.size():
-		assert_true(rects[i].size.x >= 12 and rects[i].size.y >= 12, "cel ≥ 12×12")
-		if i > 0:
-			assert_true(rects[i].position.x >= rects[i - 1].end.x, "bez nakładania")
-	# dymek najbardziej lewego przycisku (Ulepsz) zostaje na ekranie
-	var left := Hud.card_rects(VIEW)[0]
-	for label in CARD_ICON_LABELS:
-		assert_true(left.position.x - PixelFont.text_width(label) - 8 - PixelUi.TIP_GAP >= 0, "dymek na ekranie")
+	assert_eq(PixelIcons.ACTION.size(), PixelIcons.ACTION_VETERANS + 1, "ikony kart w atlasie")
+	for icon: Array in PixelIcons.ACTION:
+		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
+		for row: String in icon:
+			assert_eq(row.length(), PixelIcons.HUD_MENU_SIZE, "12 pikseli")
+			for ch in row:
+				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w LEGEND" % ch)
+	for b in B.values():
+		if b in [B.UPGRADE, B.DEMOLISH, B.CLOSE, B.HELP]:
+			continue
+		assert_true(HudPainter.CARD_ICONS.has(b), "ikona dla przycisku %d" % b)
+	for l: Array in LAYOUTS:
+		var buttons := Hud.card_buttons(l[0], l[1], l[2], l[3], l[4], l[5])
+		var rects := Hud.card_rects(VIEW, l[0], l[1], l[2], l[3], l[4], l[5])
+		for i in rects.size():
+			assert_eq(rects[i].size, Hud.CARD_BUTTON_SIZE, "węższy przycisk %d" % buttons[i])
+			assert_true(rects[i].position.x >= Hud.CORNER_INSET and rects[i].end.x <= VIEW.x - Hud.CORNER_INSET,
+					"w treści ekranu")
+			if i > 0:
+				assert_true(rects[i].position.x >= rects[i - 1].end.x, "bez nakładania")
+			var labels: Array[String] = [Hud.card_label(buttons[i])]
+			if buttons[i] == B.DEMOLISH:
+				labels.append_array([Lang.t(Hud.CANCEL_LABEL), Lang.t(Hud.DEMOLISH_CONFIRM_LABEL)])
+			for label in labels:
+				assert_true(rects[i].position.x - PixelFont.text_width(label) - 8 - PixelUi.TIP_GAP >= 0,
+						"dymek „%s” na ekranie" % label)
 	return true
 
 

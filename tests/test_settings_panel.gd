@@ -11,7 +11,7 @@ const C := preload("res://scripts/net/supabase_client.gd")
 
 
 func test_buttons_and_targets() -> bool:
-	assert_eq(SettingsPanel.targets(S.SETTINGS), [T.WIKI, T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.ACCOUNT, T.DISCORD, T.AD_PRIVACY, T.NEW_GAME, T.CLOSE] as Array[int], "ustawienia")
+	assert_eq(SettingsPanel.targets(S.SETTINGS), [T.WIKI, T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.ACCOUNT, T.DISCORD, T.AD_PRIVACY, T.TOOLTIPS, T.NEW_GAME, T.CLOSE] as Array[int], "ustawienia")
 	assert_eq(SettingsPanel.targets(S.CONFIRM), [T.CONFIRM_YES, T.CONFIRM_NO] as Array[int], "potwierdzenie")
 	var first := SettingsPanel.button_rects(VIEW, S.SETTINGS)[0].get_center()
 	assert_eq(SettingsPanel.target_at(first, VIEW, S.SETTINGS), T.WIKI, "na górze Wiki (#803)")
@@ -135,9 +135,11 @@ func test_layout_fits_the_screen() -> bool:
 	var back := SettingsPanel.target_rect(VIEW, S.NOTIFY, T.NOTIFY_BACK)
 	assert_eq(back.position.x, SettingsPanel.box_rect(VIEW, S.NOTIFY).position.x + PixelUi.PANEL_BORDER + SettingsPanel.CORNER_INSET,
 			"Wróć w lewym rogu")
-	assert_eq(SettingsPanel.slot(S.SETTINGS, T.NEW_GAME), Vector2i(1, 3), "Zacznij od nowa osobno na dole drugiej kolumny")
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.NEW_GAME), Vector2i(1, 4), "Zacznij od nowa osobno na dole drugiej kolumny")
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.TOOLTIPS), Vector2i(1, 3), "Podpowiedzi nad Zacznij od nowa (#758)")
 	for t: String in [SettingsPanel.TITLE.to_upper(), SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.RESTART_HINTS[0], SettingsPanel.RESTART_HINTS[1],
-			SettingsPanel.SOUND_ON, SettingsPanel.SOUND_OFF, SettingsPanel.OFFLINE_NOTE, SettingsPanel.version_text(),
+			SettingsPanel.SOUND_ON, SettingsPanel.SOUND_OFF, SettingsPanel.TOOLTIPS_ON, SettingsPanel.TOOLTIPS_OFF,
+			SettingsPanel.OFFLINE_NOTE, SettingsPanel.version_text(),
 			CommunityLink.OPENING, CommunityLink.FAILED, SettingsPanel.NOTIFY_TITLE.to_upper(),
 			SettingsPanel.PUSH_UNAVAILABLE, SettingsPanel.ACCOUNT_TITLE.to_upper(), SettingsPanel.ACCOUNT_SWITCH_TEXT,
 			SettingsPanel.ACCOUNT_SWITCH_WARNING, SettingsPanel.ACCOUNT_GUEST, SettingsPanel.ACCOUNT_LINKED,
@@ -179,10 +181,7 @@ func test_watchtower_card() -> bool:
 			Hud.Target.CARD + Hud.CardButton.RANKING, "trzeci: Ranking")
 	assert_eq(Hud.target_at(card[3].get_center(), VIEW, b.x, b.y, false, true, false, true),
 			Hud.Target.CARD + Hud.CardButton.CLOSE, "czwarty: Zamknij")
-	assert_true(PixelFont.text_width(MAIN.WATCHTOWER_INFO) <= int(card[-1].end.x - card[0].position.x),
-			"opis mieści się na karcie")
-	for button in Hud.card_buttons(true):
-		assert_true(PixelFont.text_width(Hud.card_label(button)) <= Hud.BUTTON_SIZE.x - 2, "„%s” mieści się" % Hud.card_label(button))
+	assert_true(PixelFont.text_width(MAIN.WATCHTOWER_INFO) <= Hud.card_text_width(card), "opis mieści się na karcie")
 	return true
 
 
@@ -289,7 +288,7 @@ func test_footer_in_one_line() -> bool:
 
 ## Ikony Ustawień i flagi języków (#673): wzory w rozmiarze, znaki z LEGEND, flaga na każdy język.
 func test_settings_icons_and_flags() -> bool:
-	assert_eq(PixelIcons.SETTINGS.size(), PixelIcons.SETTINGS_WIKI + 1, "ikona na każdą stałą")
+	assert_eq(PixelIcons.SETTINGS.size(), PixelIcons.SETTINGS_TOOLTIPS + 1, "ikona na każdą stałą")
 	for icon: Array in PixelIcons.SETTINGS:
 		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
 		for row: String in icon:
@@ -329,4 +328,44 @@ func test_ad_privacy_button() -> bool:
 	assert_eq(m.hint, "", "bez podpowiedzi")
 	assert_eq(m.screen, S.SETTINGS, "zostaje na głównym ekranie")
 	m.free()
+	return true
+
+
+## Podpowiedzi (#758): przełącznik z lampką i ikoną dymku, sygnał dla main.gd; profil telefonu pamięta wybór.
+func test_tooltips_switch() -> bool:
+	var m := SettingsPanel.new()
+	var got: Array[bool] = []
+	m.tooltips_changed.connect(func(on: bool) -> void: got.append(on))
+	assert_eq(m.icon_of(T.TOOLTIPS), PixelIcons.SETTINGS_TOOLTIPS, "ikona dymku")
+	assert_eq(m.toggle_state(T.TOOLTIPS), 1, "domyślnie włączone")
+	assert_eq(m.button_name(T.TOOLTIPS), "Podpowiedzi", "nazwa bez stanu")
+	m.activate(T.TOOLTIPS)
+	assert_eq(got, [false] as Array[bool], "wyłączone")
+	assert_eq(m.toggle_state(T.TOOLTIPS), 0, "lampka zgaszona")
+	assert_eq(m.label(T.TOOLTIPS), SettingsPanel.TOOLTIPS_OFF, "napis ze stanem")
+	m.activate(T.TOOLTIPS)
+	assert_eq(got, [false, true] as Array[bool], "znowu włączone")
+	m.free()
+	var path := "user://test_tooltips_profile.json"
+	PlayerProfile.delete(path)
+	assert_true(PlayerProfile.read_tooltips(path), "bez profilu włączone")
+	assert_eq(PlayerProfile.write_tooltips(path, false), OK, "zapis")
+	assert_true(not PlayerProfile.read_tooltips(path), "wyłączone po restarcie")
+	assert_true(PlayerProfile.DEVICE_KEYS.has("tooltips"), "ustawienie telefonu, zostaje po utracie konta")
+	PlayerProfile.delete(path)
+	return true
+
+
+## Bramka dymku (#758): bez wciśnięcia nigdy; przy wyłączonych Podpowiedziach dymek ma tylko przycisk wskazany ramką
+## samouczka, żeby gracz nie trafiał pierwszy raz na samą ikonę.
+func test_tooltip_gate() -> bool:
+	var was := PixelUi.tooltips
+	PixelUi.tooltips = true
+	assert_true(PixelUi.tip_shown(true, false), "włączone: dymek po wciśnięciu")
+	assert_true(not PixelUi.tip_shown(false, true), "bez wciśnięcia bez dymku")
+	PixelUi.tooltips = false
+	assert_true(not PixelUi.tip_shown(true, false), "wyłączone: bez dymku")
+	assert_true(PixelUi.tip_shown(true, true), "wyłączone, ale wskazany przez samouczek: dymek")
+	assert_true(not PixelUi.tip_shown(false, true), "wyłączone, bez wciśnięcia: bez dymku")
+	PixelUi.tooltips = was
 	return true
