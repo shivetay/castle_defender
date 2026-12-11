@@ -196,6 +196,8 @@ func test_building_entries() -> bool:
 	assert_true(market.contains("Wóz kupca") and market.contains("raz na wizytę"), "Targ: wóz kupca (#268)")
 	var foundry := _text(_find(buildings, BuildingTypes.name_of(K.FOUNDRY)))
 	assert_true(foundry.contains("podwaja żelazo") and foundry.contains("jedna na zamek"), "Odlewnia: ×2 żelaza (#960)")
+	assert_true(foundry.contains("do 2×3"), "Odlewnia: obracanie 3×2 (#368)")
+	assert_true(not seal.contains("do 2×3"), "budynek 2×2 bez obracania")
 	var mine := _text(_find(buildings, BuildingTypes.name_of(K.ORE_MINE)))
 	assert_true(mine.contains("Odlewnia dział podwaja"), "Kopalnia rudy: reguła Odlewni (#960)")
 	var trophy := _find(buildings, BuildingTypes.name_of(K.TROPHY))
