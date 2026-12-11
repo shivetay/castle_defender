@@ -132,8 +132,8 @@ Deno.serve(async (req) => {
   if (b.revenge_of !== undefined && (revengeOf == null || !UUID.test(revengeOf) || defenderId == null)) {
     return json({ error: "bad_target" }, 400);
   }
-  // BotRoster.COUNT = 80 (#230, #433, #608: 20 zamków na epokę I–IV); bazę pilnuje check na bot_castles.idx
-  if (botIdx != null && (botIdx < 0 || botIdx > 79)) {
+  // BotRoster.COUNT = 100 (#230, #433, #608, #966: 20 zamków na epokę I–V); bazę pilnuje check na bot_castles.idx
+  if (botIdx != null && (botIdx < 0 || botIdx > 99)) {
     return json({ error: "bad_bot" }, 400);
   }
   // kształt i zakresy armii sprawdza begin_attack; tu tylko rozmiar żądania

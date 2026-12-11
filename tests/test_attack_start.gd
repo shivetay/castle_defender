@@ -82,10 +82,11 @@ const BOT_MIGRATIONS: Array[String] = [
 	"res://supabase/migrations/20261127130000_bot_castles_per_age.sql",
 	"res://supabase/migrations/20261202100000_bot_castles_age_three.sql",
 	"res://supabase/migrations/20261205120000_bot_castles_age_four.sql",
+	"res://supabase/migrations/20270118100000_age_five_bots_and_waves.sql",
 ]
 
 
-## Wiersze `bot_castles` po wszystkich migracjach (#230, #433, #608): każdy zamek BotRoster ma wiersz z tą samą
+## Wiersze `bot_castles` po wszystkich migracjach (#230, #433, #608, #966): każdy zamek BotRoster ma wiersz z tą samą
 ## nazwą, seedem i epoką (20 na epokę), a zamki 15–19 przeszły do epoki I.
 func test_bot_roster_matches_migrations() -> bool:
 	var row := RegEx.create_from_string("\\((\\d+), '([^']+)', (\\d+), (\\d+)\\)")
@@ -100,7 +101,7 @@ func test_bot_roster_matches_migrations() -> bool:
 		for m in to_age.search_all(sql):
 			for idx in range(int(m.get_string(2)), int(m.get_string(3)) + 1):
 				(rows[idx] as Array)[2] = int(m.get_string(1))
-	assert_eq(rows.size(), BotRoster.COUNT, "80 wierszy")
+	assert_eq(rows.size(), BotRoster.COUNT, "100 wierszy")
 	for i in BotRoster.COUNT:
 		var r: Array = rows.get(i, ["", -1, -1])
 		assert_eq(r[0], BotRoster.NAMES[i], "bot %d: nazwa" % i)
