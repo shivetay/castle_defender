@@ -2,8 +2,8 @@
 // Woła go wyłącznie `pg_cron` co minutę (`private.merchant_tick` przez pg_net, tylko gdy push czeka), nie klient.
 // Funkcja działa bez weryfikacji JWT (`verify_jwt = false`), a jedynym uwierzytelnieniem jest nagłówek
 // `X-Push-Secret` równy sekretowi `PUSH_CRON_SECRET` (ten sam co w `attack_push`). Bez sekretu albo przy złym
-// nagłówku: 401 i nic się nie dzieje. Odbiorców w partiach oddaje `merchant_push_due` (urządzenia z włączonymi
-// Atakami). Odpowiedź: {"tokens": N, "sent": M}. Do logów tylko kody błędów, bez tokenów urządzeń i id graczy.
+// nagłówku: 401 i nic się nie dzieje. Odbiorców w partiach oddaje `merchant_push_due` (urządzenia z włączonym
+// przełącznikiem Wóz kupca). Odpowiedź: {"tokens": N, "sent": M}. Do logów tylko kody błędów, bez tokenów urządzeń i id graczy.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { notifyMerchant } from "../_shared/fcm.ts";

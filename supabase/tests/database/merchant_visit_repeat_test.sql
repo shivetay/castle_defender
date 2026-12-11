@@ -3,18 +3,19 @@
 -- Kryteria: wizytę zapisuje tylko admin przez `set_merchant_visit` (gracz i anon nie), z regułami okna, powtarzania
 -- i długości; seria co tydzień/co miesiąc liczy się od pierwszego przyjazdu w czasie polskim (31. → ostatni dzień
 -- krótszego miesiąca, bez przesuwania; 12:00 polskie przez zmianę czasu), a po odjeździe przesuwa się sama; bez
--- powtarzania okno zostaje. Push: tylko service_role, urządzenia z włączonymi Atakami, raz przy przyjeździe i raz
--- godzinę przed odjazdem; tick bez czekającego pusha nic nie woła; cron co minutę.
+-- powtarzania okno zostaje. Push: tylko service_role, urządzenia z włączonym przełącznikiem Wóz kupca (niezależnym
+-- od Ataków; zapis starszego klienta bez przełącznika go nie zmienia), raz przy przyjeździe i raz godzinę przed
+-- odjazdem; tick bez czekającego pusha nic nie woła; cron co minutę.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(26);
+select plan(28);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000001013f'),  -- admin
-  ('00000000-0000-0000-0000-00000001013a'),  -- gracz z Atakami
-  ('00000000-0000-0000-0000-00000001013b');  -- gracz bez Ataków
+  ('00000000-0000-0000-0000-00000001013a'),  -- gracz z wyłączonym Wozem kupca
+  ('00000000-0000-0000-0000-00000001013b');  -- gracz z Wozem kupca, bez Ataków
 
 create function pg_temp.as_admin() returns void language sql as $$
   select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-00000001013f", "role": "authenticated",
@@ -96,9 +97,19 @@ select is((select f.starts_at from public.feature_flags f where f.key = 'offer.m
 
 -- ---- push ----
 set local role service_role;
-select public.push_token_register('00000000-0000-0000-0000-00000001013a', 'tokM1013A_aaaaaaaaaaaaaaaaaa', true);
-select public.push_token_register('00000000-0000-0000-0000-00000001013b', 'tokM1013B_bbbbbbbbbbbbbbbbbb', false);
+select public.push_token_register('00000000-0000-0000-0000-00000001013a', 'tokM1013A_aaaaaaaaaaaaaaaaaa', true, false);
+select public.push_token_register('00000000-0000-0000-0000-00000001013b', 'tokM1013B_bbbbbbbbbbbbbbbbbb', false, true);
+-- nowy token starszego klienta (bez przełącznika wozu): włączony; potem wyłączony i zapis starszego klienta go zostawia
+select public.push_token_register('00000000-0000-0000-0000-00000001013a', 'tokM1013C_cccccccccccccccccc', true);
 reset role;
+select is((select merchant from public.push_tokens where token = 'tokM1013C_cccccccccccccccccc'), true,
+  'nowy token bez przełącznika wozu: włączony');
+set local role service_role;
+select public.push_token_register('00000000-0000-0000-0000-00000001013a', 'tokM1013C_cccccccccccccccccc', true, false);
+select public.push_token_register('00000000-0000-0000-0000-00000001013a', 'tokM1013C_cccccccccccccccccc', true);
+reset role;
+select is((select merchant from public.push_tokens where token = 'tokM1013C_cccccccccccccccccc'), false,
+  'zapis starszego klienta nie zmienia przełącznika wozu');
 
 -- odbiorcy ze wszystkich partii (na projekcie w chmurze są też prawdziwe tokeny)
 create table public.merchant_push_got_1013 (kind text, token text);
@@ -122,9 +133,11 @@ end;
 $d$;
 reset role;
 select is((select count(*)::integer from public.merchant_push_got_1013
-  where kind = 'arrive' and token = 'tokM1013A_aaaaaaaaaaaaaaaaaa'), 1, 'push przy przyjeździe do urządzenia z Atakami');
-select is((select count(*)::integer from public.merchant_push_got_1013 where token = 'tokM1013B_bbbbbbbbbbbbbbbbbb'), 0,
-  'bez pusha przy wyłączonych Atakach');
+  where kind = 'arrive' and token = 'tokM1013B_bbbbbbbbbbbbbbbbbb'), 1,
+  'push przy przyjeździe do urządzenia z Wozem kupca, także bez Ataków');
+select is((select count(*)::integer from public.merchant_push_got_1013
+  where token in ('tokM1013A_aaaaaaaaaaaaaaaaaa', 'tokM1013C_cccccccccccccccccc')), 0,
+  'bez pusha przy wyłączonym Wozie kupca, także z Atakami');
 delete from public.merchant_push_got_1013;
 set local role service_role;
 do $d$
@@ -158,7 +171,7 @@ begin
 end;
 $d$;
 reset role;
-select is((select string_agg(kind, ',') from public.merchant_push_got_1013 where token = 'tokM1013A_aaaaaaaaaaaaaaaaaa'),
+select is((select string_agg(kind, ',') from public.merchant_push_got_1013 where token = 'tokM1013B_bbbbbbbbbbbbbbbbbb'),
   'leave', 'push godzinę przed odjazdem, bez spóźnionego pusha przy przyjeździe');
 
 -- wszystko wysłane: tick nic nie woła

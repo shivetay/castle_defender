@@ -13,12 +13,14 @@
 --    i „raz na wizytę” (od `starts_at`) działają bez zmian, także w starszym kliencie.
 -- 3. Push: dwa na wizytę, każdy raz na wizytę (także powtórzoną): przy przyjeździe (`arrive`, do 1 h po przyjeździe)
 --    i godzinę przed odjazdem (`leave`, tylko gdy wizyta trwa dłużej niż godzinę). Odbiorcy: urządzenia
---    z włączonym przełącznikiem „Ataki” (`push_tokens.attacks`), bez zmian w kliencie. Wysyłka jak push o atakach
+--    z włączonym przełącznikiem „Wóz kupca” w Ustawieniach (`push_tokens.merchant`, domyślnie włączony; dotychczasowe
+--    urządzenia biorą wartość z Ataków). Starszy klient nie wysyła przełącznika: jego zapis tokenu go nie zmienia.
+--    Wysyłka jak push o atakach
 --    (ADR 0029): `pg_cron` co minutę → `private.merchant_tick()` → `pg_net` → Edge Function `merchant_push`
 --    z sekretem `push_cron_secret` z Vault → `public.merchant_push_due` (tylko service_role) partiami po tokenie.
 --    Tick woła Edge Function tylko, gdy jakiś push czeka.
 --
--- Dane gracza: bez nowych pól. `private.merchant_pushes` trzyma tylko początek wizyty, rodzaj pusha i ostatni
+-- Dane gracza: jedno pole urządzenia, `push_tokens.merchant` (przełącznik, kasuje się z tokenem i kontem). `private.merchant_pushes` trzyma tylko początek wizyty, rodzaj pusha i ostatni
 -- wysłany token partii (kursor; token kasuje się z kontem, kursor to tylko punkt porównania i znika po 30 dniach).
 -- pgTAP: `supabase/tests/database/merchant_visit_repeat_test.sql`.
 --
@@ -143,6 +145,55 @@ grant execute on function public.set_merchant_visit(timestamptz, timestamptz, bo
 -- Push
 -- ---------------------------------------------------------------------------------------------
 
+-- Przełącznik „Wóz kupca” urządzenia, obok „Ataki”. Dotychczasowe urządzenia: jak Ataki (gracz, który wyłączył
+-- powiadomienia o atakach, nie dostaje nagle nowych).
+alter table public.push_tokens add column merchant boolean not null default true;
+comment on column public.push_tokens.merchant is 'Przełącznik „Wóz kupca” na tym urządzeniu (#1013).';
+update public.push_tokens set merchant = attacks;
+
+-- Jak w `*_push_tokens.sql`, z przełącznikiem wozu: null (starszy klient) zostawia zapisany, nowy token: włączony.
+drop function public.push_token_register(uuid, text, boolean);
+create function public.push_token_register(p_player uuid, p_token text, p_attacks boolean,
+  p_merchant boolean default null)
+returns void
+language plpgsql
+volatile
+security invoker
+set search_path = ''
+as $$
+begin
+  if p_player is null or p_token is null or p_attacks is null
+      or char_length(p_token) not between 20 and 512 or p_token !~ '^[A-Za-z0-9_:-]+$' then
+    raise exception 'bad_token' using errcode = 'P0001';
+  end if;
+  -- PUSH_TOKEN_CALLS_PER_HOUR = 20
+  insert into private.push_token_calls as c (player_id, window_start, calls)
+  values (p_player, now(), 1)
+  on conflict (player_id) do update set
+    window_start = case when c.window_start < now() - interval '1 hour' then now() else c.window_start end,
+    calls = case when c.window_start < now() - interval '1 hour' then 1 else c.calls + 1 end;
+  if (select c.calls from private.push_token_calls c where c.player_id = p_player) > 20 then
+    raise exception 'rate_limited' using errcode = 'P0001';
+  end if;
+  delete from public.push_tokens t where t.token = p_token and t.player_id <> p_player;
+  insert into public.push_tokens as t (player_id, token, attacks, merchant, updated_at)
+  values (p_player, p_token, p_attacks, coalesce(p_merchant, true), now())
+  on conflict (player_id, token) do update set attacks = excluded.attacks,
+    merchant = coalesce(p_merchant, t.merchant), updated_at = excluded.updated_at;
+  delete from public.push_tokens t where t.player_id = p_player and t.updated_at < now() - interval '60 days';
+  -- MAX_TOKENS = 5
+  delete from public.push_tokens t
+  where t.player_id = p_player
+    and t.token not in (
+      select k.token from public.push_tokens k where k.player_id = p_player
+      order by k.updated_at desc, k.token limit 5);
+end;
+$$;
+comment on function public.push_token_register(uuid, text, boolean, boolean) is
+  'Zapis tokenu FCM urządzenia gracza z przełącznikami Ataki i Wóz kupca (#30, #1013; null: wóz bez zmian). Tylko service_role (Edge Function push_token).';
+revoke all on function public.push_token_register(uuid, text, boolean, boolean) from public, anon, authenticated;
+grant execute on function public.push_token_register(uuid, text, boolean, boolean) to service_role;
+
 -- Wysyłka pusha danej wizyty: kursor partii (ostatni wysłany token) i znacznik końca.
 create table private.merchant_pushes (
   visit_start timestamptz not null,
@@ -180,7 +231,7 @@ as $$
 $$;
 revoke all on function private.merchant_push_kind() from public, anon, authenticated;
 
--- Jednorazowo: następna partia (1–500) tokenów z włączonymi Atakami do czekającego pusha, z rodzajem i końcem
+-- Jednorazowo: następna partia (1–500) tokenów z włączonym Wozem kupca do czekającego pusha, z rodzajem i końcem
 -- wizyty. Pusta odpowiedź: nic nie czeka albo partie się skończyły (wtedy push oznaczony jako wysłany).
 create function public.merchant_push_due(p_limit integer)
 returns table (kind text, token text, visit_ends_at timestamptz)
@@ -213,7 +264,7 @@ begin
   end if;
   select array_agg(t.token order by t.token collate "C") into v_tokens from (
     select k.token from public.push_tokens k
-    where k.attacks and (v_last is null or k.token collate "C" > v_last collate "C")
+    where k.merchant and (v_last is null or k.token collate "C" > v_last collate "C")
     order by k.token collate "C" limit v_limit) t;
   update private.merchant_pushes p set last_token = coalesce(v_tokens[cardinality(v_tokens)], p.last_token),
     done = coalesce(cardinality(v_tokens), 0) < v_limit
@@ -224,7 +275,7 @@ begin
 end;
 $$;
 comment on function public.merchant_push_due(integer) is
-  'Push o wozie kupca (#1013, ADR 0139): następna partia tokenów z włączonymi Atakami do pusha przy przyjeździe albo godzinę przed odjazdem, raz na wizytę. Tylko service_role (Edge Function merchant_push).';
+  'Push o wozie kupca (#1013, ADR 0139): następna partia tokenów z włączonym przełącznikiem Wóz kupca do pusha przy przyjeździe albo godzinę przed odjazdem, raz na wizytę. Tylko service_role (Edge Function merchant_push).';
 revoke all on function public.merchant_push_due(integer) from public, anon, authenticated;
 grant execute on function public.merchant_push_due(integer) to service_role;
 
