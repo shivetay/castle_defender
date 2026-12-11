@@ -623,7 +623,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O11", "O13", "O15"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O11", "O13", "O15", "O17"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -735,7 +735,7 @@ func step() -> void:
 		if s.hp > 0 and (BuildingTypes.is_tower(s.kind) \
 				or (s.kind == BuildingTypes.Kind.KEEP and keep_manned(s))):
 			_tower_act(s)
-			if s.kind == BuildingTypes.Kind.ROUND_TOWER:
+			if s.kind == BuildingTypes.Kind.ROUND_TOWER or s.kind == BuildingTypes.Kind.BASTION:
 				_gun_act(s)
 		if s.hp > 0 and s.burning > 0:
 			_burn(s)
@@ -4183,8 +4183,8 @@ func _tower_act(s: Structure) -> void:
 	var cy := origin.y
 	var r := tower_range(s) * BattleConfig.SUB
 	# najbliższy w zasięgu, a z priorytetem (#20) najbliższy z wybranej grupy, jeśli jest; Baszta okrągła (#444)
-	# bez celu z priorytetu bierze najbliższego wroga pod murem (brak martwego pola)
-	var flank := s.kind == BuildingTypes.Kind.ROUND_TOWER
+	# i Bastion z O17 (#959) bez celu z priorytetu biorą najbliższego wroga pod murem (brak martwego pola)
+	var flank := s.kind == BuildingTypes.Kind.ROUND_TOWER or crossfire(s)
 	var best: Fighter = null
 	var best_d := 0
 	var pref: Fighter = null
@@ -4226,24 +4226,42 @@ func _tower_act(s: Structure) -> void:
 	if general_perk(best.side, Generals.Perk.CAREFUL):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): wieże też strzelają strzałami
+	dmg = crossfire_damage(s, dmg)  # O17 (#959): Bastion bije mocniej
 	dmg = mantlet_damage(best, dmg)  # Kot (#105): wieża strzela strzałami
 	_hurt(best, _roll(dmg))
 	_record(Fx.SHOT, FX_TOWER, cx, cy, best.x, best.y)
 
 
-## Czy budynek `kind` na poziomie `level` to Baszta artyleryjska (#614): Baszta okrągła od epoki III (poziom 16).
-## Wspólne dla bitwy (gun_slots) i planu obrony (DefensePanel.gun_reach, #784).
+## Czy budynek `s` to Bastion obrońcy z O17 Krzyżowy ogień (#959): +CROSSFIRE_PERCENT obrażeń i ogień pod mur.
+func crossfire(s: Structure) -> bool:
+	return s.kind == BuildingTypes.Kind.BASTION and has_tech(Side.DEFENDER, "O17")
+
+
+## Obrażenia `dmg` strzały albo kuli z budynku `s` po O17 (#959): z Bastionu ×CROSSFIRE_PERCENT / 100, z innych bez zmian.
+func crossfire_damage(s: Structure, dmg: int) -> int:
+	if not crossfire(s):
+		return dmg
+	@warning_ignore("integer_division")
+	return dmg * BattleConfig.CROSSFIRE_PERCENT / 100
+
+
+## Czy budynek `kind` na poziomie `level` ma miejsca na działa (#614): Baszta okrągła od epoki III (poziom 16, Baszta
+## artyleryjska) i Bastion (#959). Wspólne dla bitwy (gun_slots) i planu obrony (DefensePanel.gun_reach, #784).
 static func artillery_tower(kind: int, level: int) -> bool:
+	if kind == BuildingTypes.Kind.BASTION:
+		return level >= 1
 	return kind == BuildingTypes.Kind.ROUND_TOWER and Ages.of_level(level) >= 3
 
 
-## Miejsca na działa obrońcy w budynku `s` (#614): Baszta artyleryjska (artillery_tower) z O11 Otwory
-## strzelnicze obrońcy ma BattleConfig.ARTILLERY_TOWER_GUN_SLOTS, reszta 0. Działa strzelają
-## w _gun_act (#629).
+## Miejsca na działa obrońcy w budynku `s` (#614): z O11 Otwory strzelnicze obrońcy Baszta artyleryjska
+## (artillery_tower) ma BattleConfig.ARTILLERY_TOWER_GUN_SLOTS, Bastion (#959) BASTION_GUN_SLOTS, reszta 0. Działa
+## strzelają w _gun_act (#629).
 func gun_slots(s: Structure) -> int:
-	if artillery_tower(s.kind, s.level) and has_tech(Side.DEFENDER, "O11"):
-		return BattleConfig.ARTILLERY_TOWER_GUN_SLOTS
-	return 0
+	if not artillery_tower(s.kind, s.level) or not has_tech(Side.DEFENDER, "O11"):
+		return 0
+	if s.kind == BuildingTypes.Kind.BASTION:
+		return BattleConfig.BASTION_GUN_SLOTS
+	return BattleConfig.ARTILLERY_TOWER_GUN_SLOTS
 
 
 ## Czy obrońca ma czym nabijać działa (#629, ADR 0081): stoi żywy budynek z BattleConfig.TOWER_GUN_SUPPLY_KINDS
@@ -4307,9 +4325,10 @@ func _gun_act(s: Structure) -> void:
 			break
 		fired = true
 		var c := best.cell()
-		_hurt(best, _roll(mantlet_damage(best, BattleConfig.TOWER_GUN_ATTACK)))
+		var hit := crossfire_damage(s, BattleConfig.TOWER_GUN_ATTACK)  # O17 (#959): kule Bastionu też mocniej
+		_hurt(best, _roll(mantlet_damage(best, hit)))
 		@warning_ignore("integer_division")
-		var splash := BattleConfig.TOWER_GUN_ATTACK * BattleConfig.AREA_UNIT_PERCENT / 100
+		var splash := hit * BattleConfig.AREA_UNIT_PERCENT / 100
 		var ar := BattleConfig.AREA_RADIUS
 		for o in fighters:
 			if o == best or o.side != Side.ATTACKER or not o.alive() or o.aboard != 0:

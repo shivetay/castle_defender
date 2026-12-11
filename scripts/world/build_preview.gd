@@ -15,15 +15,25 @@ var length: int
 var vertical: bool
 ## Epoka, od której staje nowy budynek (#664, ADR 0064; BuildQueue.order_build), -1: start rodzaju.
 var age: int
+## Grot Bastionu (#959, BuildingTypes.Facing) wybrany przyciskiem orientacji; -1: od Dworu w miejscu ramki (facing_on).
+var facing: int
 
 
 func _init(c: Vector2i, building_kind: int, segment_length: int = 1, segment_vertical: bool = false,
-		build_age: int = -1) -> void:
+		build_age: int = -1, build_facing: int = -1) -> void:
 	anchor = c
 	kind = building_kind
 	length = segment_length
 	vertical = segment_vertical and _orients(building_kind)
 	age = build_age
+	facing = build_facing if BuildingTypes.has_facing(building_kind) else -1
+
+
+## Grot, z którym stanie Bastion z podglądu (#959): wybrany albo od Dworu w obecnej ramce; -1 dla innych rodzajów.
+func facing_on(grid: BuildGrid) -> int:
+	if not BuildingTypes.has_facing(kind):
+		return -1
+	return facing if facing >= 0 else grid.default_facing(frame(grid))
 
 
 ## Przesuwa podgląd o jedną kratkę w kierunku `dir`. Poza mapę nie wychodzi: wtedy `false`.

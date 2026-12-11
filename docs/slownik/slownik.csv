@@ -49,7 +49,7 @@ building.armorer,budynki,Płatnerz,Płatnerz,Armourer,Armourer,OK,EN draft,38,40
 building.crossbow_workshop,budynki,Warsztat samostrzałów,Kusze,Crossbow workshop,Crossbows,poprawione (PL),EN draft,24,45,,
 building.water_moat,budynki,Fosa zalewowa,Fosa,Flooded moat,Moat,poprawione (PL),EN draft,19,19,,
 building.platform,budynki,Hurdycja,Hurdycja,Hoarding,Hoarding,poprawione (PL),EN draft,38,38,,
-building.round_tower,budynki,Basteja,Basteja,Round bastion,Bastion,poprawione (PL),EN draft,33,32,,
+building.round_tower,budynki,Basteja,Basteja,Round bastion,Rnd bastion,poprawione (PL),EN draft,33,,,EN skrót odróżnia od Bastionu (#959)
 building.chapel,budynki,Kapliczka,Kapliczka,Shrine,Shrine,OK,EN draft,43,28,,
 building.gunsmith,budynki,Puszkarz,Puszkarz,Gunsmith,Gunsmith,poprawione (PL),EN draft,39,38,,
 building.powder_house,budynki,Prochownia,Prochownia,Powder house,Powder,OK,EN draft,49,30,,
@@ -59,6 +59,7 @@ building.tax_collector,budynki,Poborca podatkowy,Poborca,Tax collector,Taxman,OK
 building.stakes,budynki,Zasieki,Zasieki,Abatis,Abatis,poprawione (PL),EN draft,32,27,,
 building.ropemaker,budynki,Powroźnik,Powroźnik,Ropemaker,Ropes,OK,EN draft,44,24,,
 building.trophy,budynki,Trofeum sezonu,Trofeum,Season trophy,Trophy,OK,EN draft,34,27,,
+building.bastion,budynki,Bastion,Bastion,Bastion,Bastion,OK,EN draft,32,32,,epoka V (#959)
 good.raw_hide,towary,Surowe skóry,,Raw hides,,OK,EN draft,57,42,,
 good.leather,towary,Wyprawiona skóra,,Tanned leather,,OK,EN draft,77,65,,
 good.bone,towary,Kość,,Bone,,OK,EN draft,19,19,,

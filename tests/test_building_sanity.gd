@@ -6,13 +6,13 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (#960: Odlewnia dział).
-const MILL_MIGRATION := "res://supabase/migrations/20270111100000_foundry.sql"
+## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (#959: Bastion).
+const MILL_MIGRATION := "res://supabase/migrations/20270116100000_bastion.sql"
 ## Najnowsze tabele Dworu i umocnień w `private.build_time_ms` (ADR 0123: jeden poziom na epokę; epoka V, ADR 0126;
-## od #960 w migracji Odlewni).
-const MANOR_MIGRATION := "res://supabase/migrations/20270111100000_foundry.sql"
-## Najnowsza wersja `private.locked_new_building` (#960, Odlewnia dział z G13).
-const TECH_MIGRATION := "res://supabase/migrations/20270111100000_foundry.sql"
+## od #959 w migracji Bastionu).
+const MANOR_MIGRATION := "res://supabase/migrations/20270116100000_bastion.sql"
+## Najnowsza wersja `private.locked_new_building` (#959, Bastion z O14).
+const TECH_MIGRATION := "res://supabase/migrations/20270116100000_bastion.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 ## Tablica (#707): jak Targ; najnowsza wersja `private.castle_buildings_problem`.

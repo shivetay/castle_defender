@@ -10,14 +10,16 @@ extends RefCounted
 ## NO_GOLD (#371): materiały są, ale brakuje złota na dopłatę do odcinka 2 albo 3 kratek.
 ## SLOTS_MAX i NO_GOLD_SLOT: zakup miejsca kolejki (#447) po limicie albo bez złota.
 ## ONE_PER_CASTLE (#662): drugi Warsztat oblężniczy (BuildingTypes.one_per_castle).
+## LIMIT (#959): rodzaj ma już tyle budynków, ile pozwala poziom Dworu (BuildConfig.count_limit, Bastion).
 enum Result { OK, QUEUE_FULL, NO_RESOURCES, MAX_LEVEL, NEEDS_MANOR, ALREADY_QUEUED, NO_PLACE, NOT_FOUND, NEEDS_TECH, TRAP,
-		NO_GOLD, SLOTS_MAX, NO_GOLD_SLOT, ONE_PER_CASTLE }
+		NO_GOLD, SLOTS_MAX, NO_GOLD_SLOT, ONE_PER_CASTLE, LIMIT }
 
 ## Komunikaty dla gracza (indeks = Result).
 const MESSAGES: Array[String] = ["", "Kolejka budowy pełna", "Brak surowców", "Najwyższy poziom",
 		"Najpierw ulepsz Dwór", "Ten budynek już czeka w kolejce", "Tu nie można budować", "Brak budynku",
 		"Najpierw zbadaj technologię", "Tu stoi pułapka", "Za mało złota na dłuższy odcinek",
-		"Kolejka ma już wszystkie miejsca", "Za mało złota na miejsce w kolejce", "Ten budynek już stoi na zamku"]
+		"Kolejka ma już wszystkie miejsca", "Za mało złota na miejsce w kolejce", "Ten budynek już stoi na zamku",
+		"Limit tych budynków przy tym Dworze"]
 
 
 class Order:
@@ -100,8 +102,9 @@ func has_order(building_id: int) -> bool:
 ## z `vertical` staje jako 2×3 (#368, BuildingTypes.can_rotate).
 ## `age` (#664, ADR 0064): epoka, od której staje budynek, czyli od razu na pierwszym poziomie tej epoki
 ## (BuildConfig.age_start_level), za sumę kosztów i czasów poziomów od startu rodzaju; -1 to start rodzaju.
+## `facing` (#959): kierunek grotu Bastionu (BuildingTypes.Facing), -1 to grot od Dworu (BuildGrid.default_facing).
 func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_ms: int,
-		research: Research = null, length: int = 1, vertical: bool = false, age: int = -1) -> Result:
+		research: Research = null, length: int = 1, vertical: bool = false, age: int = -1, facing: int = -1) -> Result:
 	var check := check_build(grid, economy, c, kind, research, length, vertical, age)
 	if check != Result.OK:
 		return check
@@ -111,7 +114,7 @@ func order_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int, now_
 	var cost := BuildConfig.new_cost(kind, level)
 	if not economy.spend(cost):
 		return Result.NO_RESOURCES
-	placed_id = grid.place_kind(c, kind, 0, true, vertical)
+	placed_id = grid.place_kind(c, kind, 0, true, vertical, facing)
 	if placed_id == 0:
 		# bezpiecznik: placement_for i place_kind powinny się zgadzać, ale koszt nie może przepaść
 		for res in cost.size():
@@ -137,6 +140,11 @@ func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 	# plac budowy i ruina też się liczą: serwer przyjmie najwyżej jeden taki budynek (`bad_building`)
 	if BuildingTypes.one_per_castle(kind) and grid.kinds.values().has(kind):
 		return Result.ONE_PER_CASTLE
+	# Bastion (#959): limit z poziomu Dworu, też z placami budowy i ruinami (serwer: `bad_building`); limit 0 przed
+	# epoką V to NEEDS_MANOR niżej
+	var limit := BuildConfig.count_limit(kind, grid.manor_level())
+	if limit > 0 and grid.kinds.values().count(kind) >= limit:
+		return Result.LIMIT
 	# budynek epoki II (ADR 0011) albo od wybranej epoki (ADR 0064) stoi od razu na jej pierwszym poziomie,
 	# więc wymaga Dworu w tej epoce i technologii wszystkich poziomów po drodze (Kaplica: U3)
 	var level := new_level(kind, age)

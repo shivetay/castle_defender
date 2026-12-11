@@ -71,8 +71,8 @@ func test_building() -> bool:
 	assert_eq(K.PLATFORM, 40, "numer rodzaju jak w migracji")
 	assert_eq(BuildingTypes.size_of(K.PLATFORM), Vector2i(1, 1), "kratka 1×1")
 	assert_eq(BuildingTypes.category(K.PLATFORM), BuildingTypes.Category.DEFENSE, "w Umocnieniach")
-	assert_eq(BuildingTypes.BUILD_BAR.find(K.PLATFORM), BuildingTypes.BUILD_BAR.find(K.ROUND_TOWER) + 1,
-			"na pasku budowy za basztami (Wieża, Basteja #444)")
+	assert_eq(BuildingTypes.BUILD_BAR.find(K.PLATFORM), BuildingTypes.BUILD_BAR.find(K.BASTION) + 1,
+			"na pasku budowy za basztami (Wieża, Basteja #444, Bastion #959)")
 	assert_eq(BuildConfig.start_level(K.PLATFORM), 1, "od epoki I")
 	assert_eq(BuildConfig.required_tech(K.PLATFORM), "", "bez technologii")
 	assert_true(BuildingTypes.has_levels(K.PLATFORM), "ulepsza się")

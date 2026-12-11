@@ -51,7 +51,7 @@ static func can_lean(kind: int) -> bool:
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
 ## i wytwórcy epoki III z #462–#465 oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
 ## Kapliczka i Kaplica (#391) oraz Częstokół (#390) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) i Prochownia (#616)
-## w AgeIvBuildingArt. Odlewnia dział (#960) rysuje się w AgeVBuildingArt.
+## w AgeIvBuildingArt. Odlewnia dział (#960) i Bastion (#959) rysują się w AgeVBuildingArt.
 static func has_own_art(kind: int) -> bool:
 	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
@@ -59,7 +59,7 @@ static func has_own_art(kind: int) -> bool:
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
 			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.NOTICE_BOARD,
-			BuildingTypes.Kind.STAKES, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.FOUNDRY]
+			BuildingTypes.Kind.STAKES, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -203,6 +203,12 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		# Kurtyna ziemna z okładziną (#958): własny rysunek na każdym poziomie 21–25, bez przycięcia do IV.5
 		AgeVBuildingArt.draw_earth_curtain(img, Ages.local_level(level), mask, state)
 		_apply_state(img, kind, state, mask, level)
+		return img
+	if kind == BuildingTypes.Kind.BASTION:
+		# Bastion (#959): grot z maski (BuildGrid.wall_mask), wyłom w grocie, bez obrysu (łączy się z kurtyną)
+		AgeVBuildingArt.draw_bastion(img, Ages.local_level(level), mask, state)
+		var rest := BuildingTypes.State.CRACKED if state == BuildingTypes.State.BREACHED else state
+		_apply_state(img, kind, rest, mask, level)
 		return img
 	if AgeVBuildingArt.draws(kind, level):
 		# budowle epoki V (#960): własny rysunek na każdym poziomie 21–25, bez przycięcia do IV.5
@@ -1646,7 +1652,7 @@ static func shadow_offset(kind: int) -> Vector2i:
 		return Vector2i.ZERO  # rów nie rzuca cienia (#35, #446), niskie pale Częstokołu (#390) mają własny
 	if BuildingTypes.is_wall_line(kind) or kind in [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MARKET,
-			BuildingTypes.Kind.NOTICE_BOARD]:
+			BuildingTypes.Kind.NOTICE_BOARD, BuildingTypes.Kind.BASTION]:
 		return Vector2i(1, 1)
 	if BuildingTypes.is_tower(kind) or kind in [BuildingTypes.Kind.KEEP, BuildingTypes.Kind.WATCHTOWER,
 			BuildingTypes.Kind.SIGNAL_TOWER]:

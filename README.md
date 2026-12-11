@@ -223,6 +223,12 @@ w sekcji „Następny etap”.
   potem w strzelców, a bez nich w najbliższego, w ataku i w obronie (hasło „Wyborowy strzał” w wiki). Koszt
   (tymczasowy): 20 żywności, gwintówka, 10 kul i 2 prochu, szkolenie 80 s. Nowy towar od V.1: gwintówka z Puszkarza (4 żelaza i drewno). Migracja `sharpshooter` uczy serwer
   jednostki 42, 42 towarów i A58 (wgrywa właścicielka).
+- Bastion (#959, O14, O17, ADR 0139): pięciokątny budynek 2×2 w Obronie, od V.1, za Basztą okrągłą na pasku. Grot
+  w jedną z 8 stron obraca przycisk orientacji (na początku grot patrzy od Dworu), a kurtyna łączy się z nim tylko od
+  szyi. Limit: 2 przy Dworze V.1, +1 na każdy kolejny poziom Dworu. W bitwie strzela jak baszta (×350% wytrzymałości),
+  z O11 ma dwa działa, a z O17 Krzyżowy ogień strzały i kule bije o 25% mocniej i najpierw wrogów pod murem. Koszt
+  i liczby tymczasowe. Własny rysunek V.1–V.5. Migracja `bastion` uczy serwer kosztu, poziomów od 21, grotu 0..7
+  i limitu (wgrywa właścicielka).
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
   ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622),

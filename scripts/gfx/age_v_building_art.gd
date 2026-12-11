@@ -3,22 +3,207 @@ extends RefCounted
 ## Budowle epoki V (#958, ADR 0126, ADR 0129) w rzucie z góry, w stylu budynków z #667 (ADR 0071): światło z lewej góry,
 ## kolory wyłącznie z palety AGE_V (darń, ceglana czerwień kurtyn, jasny piaskowiec) i ciemnych brązów wspólnych
 ## z epokami I–IV, faktura z PixelCanvas.hash2. Rysuje się tu Kurtyna ziemna z okładziną (mur od poziomu 21) i Odlewnia
-## dział (#960), która stoi tylko od poziomu 21, więc ma własny rysunek na każdym poziomie V.1–V.5. Rysunek dostaje poziom
-## w epoce (1–5); stany zniszczeń, obrys i gruz dokłada BuildingArt.
+## dział (#960), która stoi tylko od poziomu 21, więc ma własny rysunek na każdym poziomie V.1–V.5, i Bastion (#959,
+## draw_bastion) z grotem w jedną z 8 stron. Rysunek dostaje poziom w epoce (1–5); stany zniszczeń, obrys i gruz dokłada
+## BuildingArt.
 
 ## Kurtyna ziemna z okładziną (#958): niższa i szersza od Muru obniżonego (AgeIvBuildingArt.WALL_T, 4 px), 6 px na ziemi.
 const WALL_T := 6
 ## Krycie cienia wału na ziemi od południa: wał jest niski, więc cień zamiast lica.
 const SHADOW_ALPHA := 0.45
-## Rodzaje, które rysują się tu na każdym poziomie (poziom w epoce 1–5): Odlewnia dział (#960).
-const KINDS: Array[int] = [BuildingTypes.Kind.FOUNDRY]
+## Rodzaje, które rysują się tu na każdym poziomie (poziom w epoce 1–5): Odlewnia dział (#960) i Bastion (#959, który
+## z grotem i stanem rysuje draw_bastion, a nie draw).
+const KINDS: Array[int] = [BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION]
 ## Wielki piec Odlewni (#960): kwadratowy szyb z cegły w prawej części, `FURNACE` px boku.
 const FURNACE := 7
+## Bastion (#959, ADR 0139): bok rysunku 2×2 i wielokąty korony w pikselach ×2 (środek piksela to nieparzysta liczba).
+## Grot na Pd: szyja na całej górnej krawędzi, barki na wysokości 6, grot w (8, 14), pod nim 2 px lica skarpy. Grot
+## narożny na Pd-Wsch: szyja w lewym górnym rogu. Pozostałe strony to obroty o 90° (BASTION_TURN).
+const BASTION_SIZE := 16
+const BASTION_TIP_S: Array[Vector2i] = [Vector2i(0, 0), Vector2i(32, 0), Vector2i(32, 12), Vector2i(16, 28), Vector2i(0, 12)]
+const BASTION_TIP_SE: Array[Vector2i] = [Vector2i(0, 0), Vector2i(18, 0), Vector2i(20, 8), Vector2i(29, 29), Vector2i(8, 20),
+		Vector2i(0, 18)]
+## Ziarno faktury darni Bastionu (PixelCanvas.hash2).
+const BASTION_SEED := 959
 
 
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj (Odlewnia dział na każdym poziomie).
 static func draws(kind: int, level: int) -> bool:
 	return level >= 1 and KINDS.has(kind)
+
+
+## Bastion (#959, ADR 0139) z góry, z grotem w stronę `facing` (BuildingTypes.Facing): pięciokątny wał z darnią na
+## koronie i ceglaną okładziną na czołach i barkach, a od strony szyi (do środka zamku) goły stok ziemny bez okładziny.
+## Pod krawędziami od południa 2 px lica skarpy; krótki cień dokłada BuildingArt (shadow_offset). Poziomy w epoce: 1 wał
+## z okładziną, 2 piaskowcowy gzyms, pomost z desek i działo przy grocie, 3 strzelnice w przedpiersiu, 4 piaskowcowe
+## narożniki grotu i barków oraz dwa działa na barkach wzdłuż kurtyny, 5 strażnica na grocie i proporzec epoki V.
+## Wyłom przy BREACHED jest w grocie; rysy i gruz dokłada BuildingArt._apply_state.
+static func draw_bastion(img: Image, level: int, facing: int, state: int) -> void:
+	var f := posmod(facing, BuildingTypes.FACING_DIRS.size())
+	var tip_dir := BuildingTypes.FACING_DIRS[f]
+	var m := bastion_mask(f)
+	var n := BASTION_SIZE
+	# lico skarpy pod krawędziami od południa (bez szyi)
+	for y in n:
+		for x in n:
+			if _in(m, x, y):
+				continue
+			if _in(m, x, y - 1) and not _gorge_edge(tip_dir, x, y - 1):
+				img.set_pixel(x, y, Palette.BRICK_RED[0] if (x + y) % 2 == 0 else Palette.BRICK_RED[1])
+			elif _in(m, x, y - 2) and not _gorge_edge(tip_dir, x, y - 2):
+				img.set_pixel(x, y, Palette.BRICK_RED[0])
+	var tip := Vector2i(-1, -1)
+	var best := -BASTION_SIZE * 4
+	var sum := Vector2i.ZERO
+	var count := 0
+	for y in n:
+		for x in n:
+			if not _in(m, x, y):
+				continue
+			var reach := x * tip_dir.x + y * tip_dir.y
+			if reach > best:
+				best = reach
+				tip = Vector2i(x, y)
+			sum += Vector2i(x, y)
+			count += 1
+			img.set_pixel(x, y, _bastion_pixel(m, tip_dir, level, x, y))
+	@warning_ignore("integer_division")
+	var center := Vector2i(sum.x / count, sum.y / count)
+	if level >= 4:
+		# piaskowcowe narożniki: grot i zgięcia czół (barki)
+		for y in n:
+			for x in n:
+				if _in(m, x, y) and _depth(m, x, y) == 0 and not _gorge_edge(tip_dir, x, y) and _open_sides(m, x, y) >= 2:
+					img.set_pixel(x, y, Palette.SANDSTONE[0])
+		img.set_pixel(tip.x, tip.y, Palette.SANDSTONE[1])
+	if level >= 2:
+		_gun(img, center, tip_dir)  # działo czołowe ku grotowi
+	if level >= 4:
+		# dwa działa na barkach, ogień wzdłuż kurtyny (krzyżowy ogień)
+		var cardinal := tip_dir.x == 0 or tip_dir.y == 0
+		var side := Vector2i(tip_dir.y, -tip_dir.x) if cardinal else Vector2i(tip_dir.x, 0)
+		var side2 := -side if cardinal else Vector2i(0, tip_dir.y)
+		_gun(img, center + side * 2 - tip_dir * 2, side)
+		_gun(img, center + side2 * 2 - tip_dir * 2, side2)
+	if level >= 5:
+		# strażnica na grocie i proporzec epoki V przy szyi
+		PixelCanvas.px(img, tip.x - tip_dir.x, tip.y - tip_dir.y, Palette.SLATE[2])
+		PixelCanvas.px(img, tip.x - 2 * tip_dir.x, tip.y - 2 * tip_dir.y, Palette.SANDSTONE[1])
+		PixelCanvas.pennant(img, _pennant_at(tip_dir), BuildingArt.age_flag(4))
+	if state == BuildingTypes.State.BREACHED:
+		# wyłom w grocie: czoło osypane do ziemi
+		for y in n:
+			for x in n:
+				var d := absi(x - tip.x) + absi(y - tip.y)
+				if d <= 3 and img.get_pixel(x, y).a > 0.0:
+					img.set_pixel(x, y, Color(Palette.SHADOW, 0.0) if (x + y) % 2 == 0 else Palette.EARTH[0])
+				elif d == 4 and _in(m, x, y):
+					img.set_pixel(x, y, Palette.SHADOW)
+
+
+## Korona Bastionu z grotem `facing` jako tablica BASTION_SIZE² (1: piksel wału), z wielokąta BASTION_TIP_S
+## albo BASTION_TIP_SE obróconego o 90° zgodnie z ruchem wskazówek zegara tyle razy, ile trzeba.
+static func bastion_mask(facing: int) -> PackedByteArray:
+	var corner := facing % 2 == 1
+	var poly := BASTION_TIP_SE if corner else BASTION_TIP_S
+	var base := BuildingTypes.Facing.SE if corner else BuildingTypes.Facing.S
+	@warning_ignore("integer_division")
+	var turns := posmod(facing - base, 8) / 2
+	var n := BASTION_SIZE
+	var out := PackedByteArray()
+	out.resize(n * n)
+	for y in n:
+		for x in n:
+			# obrót zgodnie z ruchem wskazówek: piksel (x, y) pochodzi z (y, n - 1 - x) rysunku przed obrotem
+			var p := Vector2i(x, y)
+			for t in turns:
+				p = Vector2i(p.y, n - 1 - p.x)
+			out[y * n + x] = 1 if _in_polygon(poly, Vector2i(p.x * 2 + 1, p.y * 2 + 1)) else 0
+	return out
+
+
+## Czy punkt `p` (piksele ×2) leży w wielokącie `poly` (reguła parzystości, liczby całkowite).
+static func _in_polygon(poly: Array[Vector2i], p: Vector2i) -> bool:
+	var inside := false
+	for i in poly.size():
+		var a := poly[i]
+		var b := poly[(i + 1) % poly.size()]
+		if (a.y > p.y) != (b.y > p.y):
+			# p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y), bez dzielenia
+			var lhs := (p.x - a.x) * (b.y - a.y)
+			var rhs := (b.x - a.x) * (p.y - a.y)
+			if (lhs < rhs) if b.y > a.y else (lhs > rhs):
+				inside = not inside
+	return inside
+
+
+static func _in(m: PackedByteArray, x: int, y: int) -> bool:
+	return x >= 0 and y >= 0 and x < BASTION_SIZE and y < BASTION_SIZE and m[y * BASTION_SIZE + x] == 1
+
+
+## Czy piksel (x, y) leży na krawędzi kafla od strony szyi (przeciwnie do grotu `tip_dir`): tam stok bez okładziny.
+static func _gorge_edge(tip_dir: Vector2i, x: int, y: int) -> bool:
+	var last := BASTION_SIZE - 1
+	return (tip_dir.x > 0 and x == 0) or (tip_dir.x < 0 and x == last) or (tip_dir.y > 0 and y == 0) \
+			or (tip_dir.y < 0 and y == last)
+
+
+## Odległość piksela wału od brzegu korony w metryce szachownicy (0: brzeg), najwyżej 4.
+static func _depth(m: PackedByteArray, x: int, y: int) -> int:
+	for d in range(1, 5):
+		for j in range(-d, d + 1):
+			for i in range(-d, d + 1):
+				if not _in(m, x + i, y + j):
+					return d - 1
+	return 4
+
+
+## Ile z 4 sąsiadów piksela (x, y) leży poza koroną.
+static func _open_sides(m: PackedByteArray, x: int, y: int) -> int:
+	var out := 0
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if not _in(m, x + d.x, y + d.y):
+			out += 1
+	return out
+
+
+## Kolor piksela korony Bastionu według odległości od brzegu: okładzina, gzyms, przedpiersie z darni, majdan.
+static func _bastion_pixel(m: PackedByteArray, tip_dir: Vector2i, level: int, x: int, y: int) -> Color:
+	var d := _depth(m, x, y)
+	var gorge := _gorge_edge(tip_dir, x, y)
+	if d == 0 and gorge:
+		return Palette.EARTH[1] if (x + y) % 2 == 1 else Palette.EARTH[2]  # stok szyi, bez okładziny
+	if d == 0:
+		if _in(m, x, y + 1) and _in(m, x + 1, y):
+			return Palette.BRICK_RED[2]  # okładzina od światła
+		return Palette.BRICK_RED[1] if (x + 2 * y) % 3 != 0 else Palette.BRICK_RED[0]
+	if d == 1 and not gorge:
+		if level >= 2:
+			return Palette.SANDSTONE[1] if (x + y) % 2 == 0 else Palette.SANDSTONE[0]  # gzyms
+		return Palette.BRICK_RED[2]
+	if d <= 2:
+		if level >= 3 and d == 2 and (x + y) % 3 == 0:
+			return Palette.BUILDING_OUTLINE  # strzelnica w przedpiersiu
+		return Palette.TURF[0] if PixelCanvas.hash2(x, y, BASTION_SEED) % 3 != 0 else Palette.TURF[1]
+	if level >= 2:
+		return Palette.TIMBER[3] if (y >> 1) % 2 == 0 else Palette.TIMBER[2]  # pomost z desek
+	return Palette.EARTH[2] if (x + y) % 2 == 1 else Palette.EARTH[3]  # majdan z ubitej ziemi
+
+
+## Działo z góry: łoże, lufa i wylot w kierunku `dir`.
+static func _gun(img: Image, at: Vector2i, dir: Vector2i) -> void:
+	PixelCanvas.px(img, at.x, at.y, Palette.TIMBER[0])
+	PixelCanvas.px(img, at.x + dir.x, at.y + dir.y, Palette.BUILDING_OUTLINE)
+	PixelCanvas.px(img, at.x + 2 * dir.x, at.y + 2 * dir.y, Palette.MASONRY[1])
+
+
+## Miejsce proporca Bastionu: przy szyi, po stronie przeciwnej do grotu `tip_dir`.
+static func _pennant_at(tip_dir: Vector2i) -> Vector2i:
+	@warning_ignore("integer_division")
+	var mid := BASTION_SIZE / 2
+	var x := 2 if tip_dir.x > 0 else (BASTION_SIZE - 5 if tip_dir.x < 0 else mid - 2)
+	var y := 1 if tip_dir.y > 0 else (BASTION_SIZE - 6 if tip_dir.y < 0 else mid - 2)
+	return Vector2i(x, y)
 
 
 static func draw(img: Image, kind: int, level: int) -> void:

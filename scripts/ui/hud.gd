@@ -28,6 +28,8 @@ signal change_pressed
 signal build_mode_changed(building: bool)
 ## Zmiana długości albo orientacji odcinka wału/palisady w trybie budowy (#371).
 signal segment_changed
+## Przycisk orientacji przy Bastionie (#959): obrót grotu o 45° (build_facing ustawia gra).
+signal facing_turned
 ## Zmiana epoki, od której staje nowy budynek w trybie budowy (#664, ADR 0064).
 signal build_age_changed
 ## Podgląd budowy (#509): strzałka o kratkę w kierunku `dir`, Buduj i Anuluj podglądu.
@@ -169,6 +171,11 @@ var selected_kind := 0
 ## albo poziomo w prawo od dotkniętej kratki). Trzyma się do wyjścia z trybu budowy.
 var segment_length := 1
 var segment_vertical := false
+## Grot Bastionu (#959, BuildingTypes.Facing) wybrany przyciskiem orientacji; -1: grot od Dworu (BuildGrid.default_facing).
+## Ustawia go gra po facing_turned; zeruje się z innym rodzajem i po wyjściu z trybu budowy.
+var build_facing := -1
+## Napis przycisku orientacji przy Bastionie, zanim gracz obróci grot.
+const FACING_AUTO_LABEL := "Od Dworu"
 ## Epoki, od których można postawić wybrany budynek (BuildConfig.build_ages, #664, ADR 0064), i wybrana z nich.
 ## Ustawia je gra; przy więcej niż jednej epoce kolumna trybu budowy ma przycisk epoki, który je przełącza.
 var build_ages: Array[int] = []
@@ -691,6 +698,7 @@ func set_building(on: bool) -> void:
 	if not on:
 		segment_length = 1
 		segment_vertical = false
+		build_facing = -1
 	build_mode_changed.emit(on)
 
 
@@ -774,17 +782,21 @@ func select_build_kind(kind: int) -> void:
 	if kind != selected_kind:
 		segment_length = 1
 		segment_vertical = false
+		build_facing = -1
 	selected_kind = kind
 
 
-## Czy w trybie budowy widać sam przycisk orientacji: wybrany budynek 3×2 obraca się do 2×3 (#368).
+## Czy w trybie budowy widać sam przycisk orientacji: wybrany budynek 3×2 obraca się do 2×3 (#368), a Bastion obraca
+## grot (#959).
 func shows_rotate() -> bool:
-	return building and BuildingTypes.can_rotate(selected_kind)
+	return building and (BuildingTypes.can_rotate(selected_kind) or BuildingTypes.has_facing(selected_kind))
 
 
-## Napis przycisku orientacji: przy budynku 3×2 jego rozmiar w kratkach („3×2”, „2×3”, #368),
-## przy odcinku Poziomo albo Pionowo.
+## Napis przycisku orientacji: przy budynku 3×2 jego rozmiar w kratkach („3×2”, „2×3”, #368), przy Bastionie strona
+## grotu („Pd-Wsch”) albo Od Dworu przed pierwszym obrotem (#959), przy odcinku Poziomo albo Pionowo.
 func orient_label() -> String:
+	if BuildingTypes.has_facing(selected_kind):
+		return Lang.t(FACING_AUTO_LABEL) if build_facing < 0 else Lang.t(BuildingTypes.FACING_NAMES[build_facing])
 	if BuildingTypes.can_rotate(selected_kind):
 		var s := BuildingTypes.placed_size(selected_kind, segment_vertical)
 		return "%d×%d" % [s.x, s.y]
@@ -1154,6 +1166,8 @@ func _activate(t: int) -> void:
 	elif t == Target.LENGTH:
 		segment_length = segment_length % BuildConfig.SEGMENT_MAX + 1
 		segment_changed.emit()
+	elif t == Target.ORIENT and BuildingTypes.has_facing(selected_kind):
+		facing_turned.emit()
 	elif t == Target.ORIENT:
 		segment_vertical = not segment_vertical
 		segment_changed.emit()
