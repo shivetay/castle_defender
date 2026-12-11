@@ -35,8 +35,8 @@ select is((select row(a.charge, a.unpaid)::text from private.siege_accrue('{"11"
   row(15::bigint, '{}'::jsonb)::text, 'trzy doby');
 select is((select row(a.charge, a.unpaid)::text from private.siege_accrue('{"26": 1, "11": 2}', 4, 1) a),
   row(2::bigint, '{"26": 1}'::jsonb)::text, 'brak złota: najpierw małe, Trebusz stoi, 2 złota zostaje');
-select is((select row(a.charge, a.unpaid)::text from private.siege_accrue('{"11": 2, "26": 1}', 7, 2) a),
-  row(7::bigint, '{"11": 1, "26": 1}'::jsonb)::text,
+select is((select row(a.charge, a.unpaid)::text from private.siege_accrue('{"11": 2, "26": 1}', 6, 2) a),
+  row(6::bigint, '{"11": 1, "26": 1}'::jsonb)::text,
   'doba 1 opłacona (5), w dobie 2 tylko jeden taran; liczy się ostatnia doba');
 select is((select row(a.charge, a.unpaid)::text from private.siege_accrue('{"36": 1, "23": 1}', 1, 1) a),
   row(1::bigint, '{"36": 1}'::jsonb)::text, 'w grupie po numerze: Balista przed Wozem bojowym');
@@ -44,18 +44,19 @@ select is((select row(a.charge, a.unpaid)::text from private.siege_accrue('{"11"
   row(0::bigint, '{}'::jsonb)::text, 'zero dób nic nie kosztuje');
 
 -- ---- gracze i zamki ----
--- A: właściciel z 2 taranami i Trebuszem, B: obcy gracz. Ranking w paśmie 53 500 (bez prawdziwych graczy).
+-- A: właściciel z 2 taranami i Kotem, B: obcy gracz. Ranking w paśmie 53 500 (bez prawdziwych graczy).
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000535a1'),
   ('00000000-0000-0000-0000-0000000535b1');
 update public.players set attack_rating = 53500, defense_rating = 53500, age = 3
 where id in ('00000000-0000-0000-0000-0000000535a1', '00000000-0000-0000-0000-0000000535b1');
 
--- Zamek z Dworem 6, badaniami Tarana, 2 taranami i Trebuszem oraz złotem `p_gold`.
+-- Zamek z Dworem 6 (epoka II), badaniami Tarana i Kota (A6), 2 taranami i Kotem oraz złotem `p_gold`. Machiny
+-- spoza epoki albo badań dałyby w `begin_attack` odmowę `castle_invalid` przed sprawdzeniem utrzymania.
 create function pg_temp.castle(p_gold integer) returns jsonb language sql as $$
   select jsonb_build_object('grid', '{"buildings": [[1, 5, 6, 30, 30, 4, 4]]}'::jsonb,
     'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "A1", "A6"]}'::jsonb,
-    'recruitment', '{"squads": [[1, 11, 2], [2, 26, 1]]}'::jsonb,
+    'recruitment', '{"squads": [[1, 11, 2], [2, 22, 1]]}'::jsonb,
     'economy', jsonb_build_object('amounts', jsonb_build_array(0, 0, 0, p_gold)))
 $$;
 grant execute on function pg_temp.castle(integer) to authenticated;
@@ -111,24 +112,24 @@ set local role authenticated;
 select lives_ok($$select pg_temp.push(100)$$, 'zapis po 49 h');
 reset role;
 select is((select row(gold, paid, applied, unpaid, charged)::text from pg_temp.state()),
-  row(90::bigint, 10::bigint, -10, '{}'::jsonb, 10)::text, 'dwie doby po 5 złota, strata w loot_applied i opłata zapisu');
+  row(94::bigint, 6::bigint, -6, '{}'::jsonb, 6)::text, 'dwie doby po 3 złota, strata w loot_applied i opłata zapisu');
 select ok((select at from pg_temp.state()) between now() - interval '1 hour 1 minute' and now() - interval '59 minutes',
   'licznik przesunięty o pełne doby, reszta godziny zostaje');
-select is(private.gold_budget('00000000-0000-0000-0000-0000000535a1', 0), 165::bigint,
-  'budżet złota: 175 − 10 za utrzymanie');
+select is(private.gold_budget('00000000-0000-0000-0000-0000000535a1', 0), 169::bigint,
+  'budżet złota: 175 − 6 za utrzymanie');
 
 -- ---- długa nieobecność i brak złota: najwyżej 7 dób ----
 set local session_replication_role = replica;
 select pg_temp.rewind(30 * 24);
-update public.castles set data = jsonb_set(data, '{economy,amounts,3}', '33')
+update public.castles set data = jsonb_set(data, '{economy,amounts,3}', '20')
 where player_id = '00000000-0000-0000-0000-0000000535a1';
 set local session_replication_role = origin;
 set local role authenticated;
-select lives_ok($$select pg_temp.push(33)$$, 'zapis po 30 dobach');
+select lives_ok($$select pg_temp.push(20)$$, 'zapis po 30 dobach');
 reset role;
 select is((select row(gold, paid, unpaid)::text from pg_temp.state()),
-  row(1::bigint, 42::bigint, '{"26": 1}'::jsonb)::text,
-  '7 dób z 30: 6 × 5, w 7. dobie tarany za 2, na Trebusza brak 3 złota; Trebusz stoi');
+  row(0::bigint, 26::bigint, '{"22": 1}'::jsonb)::text,
+  '7 dób z 30: 6 × 3, w 7. dobie tarany za ostatnie 2 złota, Kot stoi');
 
 -- ---- gracz nie pisze kolumn serwera, obcy nie zmienia cudzego zamku ----
 set local role authenticated;
@@ -139,14 +140,14 @@ select throws_ok($$update public.castles set siege_unpaid = '{}' where player_id
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000535b1", "role": "authenticated"}', true);
 update public.castles set data = pg_temp.castle(0) where player_id = '00000000-0000-0000-0000-0000000535a1';
 reset role;
-select is((select paid from pg_temp.state()), 42::bigint, 'obcy gracz nie zmienił cudzego zamku');
+select is((select paid from pg_temp.state()), 26::bigint, 'obcy gracz nie zmienił cudzego zamku');
 
 -- ---- start ataku z nieopłaconą machiną ----
--- 1 Trebusz je 8 Ży/h przy 20: mieści się, więc odmowa idzie tylko z utrzymania w złocie
+-- Kot je 4 Ży/h, tarany 10 przy 20: mieszczą się, więc odmowa idzie tylko z utrzymania w złocie
 set local role service_role;
 select throws_ok(
-  $$select * from public.begin_attack('00000000-0000-0000-0000-0000000535a1', null, 0::smallint, '[[26, 1]]', 1)$$,
-  'P0001', 'army_siege_unpaid', 'nieopłacony Trebusz nie idzie do ataku');
+  $$select * from public.begin_attack('00000000-0000-0000-0000-0000000535a1', null, 0::smallint, '[[22, 1]]', 1)$$,
+  'P0001', 'army_siege_unpaid', 'nieopłacony Kot nie idzie do ataku');
 select lives_ok(
   $$select * from public.begin_attack('00000000-0000-0000-0000-0000000535a1', null, 0::smallint, '[[11, 2]]', 1)$$,
   'opłacone tarany idą');

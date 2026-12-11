@@ -6,7 +6,9 @@
 -- Perriera 24, Wóz bojowy 36), duże 3 (Mangonela 25, Trebusz 26, Wieża oblężnicza 27, Taraśnica 33, Kolubryna 34,
 -- Bombarda 35). W każdej dobie najpierw małe, potem duże, w obu grupach po numerze jednostki; saldo nie schodzi
 -- poniżej 0. Opłatę serwer odejmuje z zapasu złota w zapisie i dopisuje do `loot_applied` (telefon ją dolicza, jak
--- stratę po najeździe), a sumę trzyma w `castles.siege_upkeep_paid`, która pomniejsza `private.gold_budget`.
+-- stratę po najeździe), kwotę z tego zapisu podaje w `castles.siege_upkeep_charged` (telefon pokazuje ją osobnym
+-- komunikatem, starszy klient jako stratę), a sumę trzyma w `castles.siege_upkeep_paid`, która pomniejsza
+-- `private.gold_budget`.
 -- Machiny nieopłacone w ostatniej naliczonej dobie (`castles.siege_unpaid`, {numer: sztuki}) nie idą do ataku:
 -- wyzwalacz na `attacks` odrzuca plan błędem `army_siege_unpaid`. Bronią dalej, a nieopłacone liczą się najpierw
 -- jako te z garnizonu.
