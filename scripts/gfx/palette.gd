@@ -153,6 +153,27 @@ const FIRE: Array[Color] = [TITLE[21], TITLE[22], TITLE[23], TITLE[24], TITLE[25
 const TITLE_FOREST: Array[Color] = [TITLE[26], TITLE[27], TITLE[28]]
 const TITLE_SMOKE: Color = TITLE[29]
 
+## Motyw zimy i świąt (#729, ADR 0142): śnieg nocą od cienia do bieli, zimowe niebo od granatu do mroźnej poświaty,
+## księżyc, świąteczna czerwień (kubrak Mikołaja, bombki), złoto (gwiazda, płozy, iskry), zieleń choinki i niebieskie
+## lampki.
+const WINTER: Array[Color] = [
+	Color("4e5a78"), Color("7c89a8"), Color("b4c1d8"), Color("e8eef8"),  # 0–3 śnieg (cień, środek, światło, biel)
+	Color("070b1c"), Color("0e1834"), Color("18284e"), Color("263d68"),  # 4–7 zimowe niebo od góry do horyzontu
+	Color("d8d8bc"), Color("f4f1d8"),  # 8–9 księżyc (cień, tarcza)
+	Color("6a161c"), Color("ad2a2a"), Color("e2543e"),  # 10–12 świąteczna czerwień
+	Color("c8962e"), Color("f4d260"),  # 13–14 złoto
+	Color("0f2a1c"), Color("1a4329"), Color("2b6338"),  # 15–17 zieleń choinki
+	Color("6ec6f2"),  # 18 niebieska lampka
+]
+const SNOW: Array[Color] = [WINTER[0], WINTER[1], WINTER[2], WINTER[3]]
+const WINTER_SKY: Array[Color] = [WINTER[4], WINTER[5], WINTER[6], WINTER[7]]
+const MOON: Array[Color] = [WINTER[8], WINTER[9]]
+const FESTIVE_RED: Array[Color] = [WINTER[10], WINTER[11], WINTER[12]]
+const GOLD: Array[Color] = [WINTER[13], WINTER[14]]
+const FIR: Array[Color] = [WINTER[15], WINTER[16], WINTER[17]]
+## Lampki na choince i girlandzie: czerwona, złota, niebieska, biała.
+const FAIRY_LIGHTS: Array[Color] = [WINTER[12], WINTER[14], WINTER[18], WINTER[3]]
+
 ## Budynki epoki I w rzucie z góry (#667, ADR 0067): mroczniejsze, mniej nasycone rampy tylko dla budynków.
 ## Teren (GRASS, EARTH, WATER) i ramki HUD-u (WOOD, THATCH, ADR 0065) zostają przy AGE_I. Obrys jest chłodny,
 ## prawie czarny, a okna świecą kolorami ognia z ekranu tytułowego (FIRE) w wersji dziennej.

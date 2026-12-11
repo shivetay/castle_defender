@@ -80,6 +80,11 @@ grą przez `feature_flags` ([[ADR/0021-flagi-z-panelu-admina|ADR 0021]]) z oknem
   (3) śnieg na budynkach. Zakładka „Motywy” to osobny PR w `castle_defender_admin`, wydawany przed grą albo razem
   z nią.
 - Halloween i kolejne motywy to dalsze tickety: każdy wymaga kodu i APK.
+- **Jak dodać motyw** (np. Halloween): (1) id w `GameTheme.KNOWN` i jego warianty rysunku (ekran startowy,
+  `TerrainRenderer`, nakładka budynków) z kolorami w nowej rampie `Palette`; (2) migracja z wierszem
+  `event.theme.<id>` (rodzaj `event`, wyłączony); walidację `metadata` daje już wyzwalacz; (3) testy: palety,
+  determinizm, wybór z flag; (4) panel pokaże motyw w zakładce „Motywy” po kluczu `event.theme.*`. Motyw działa
+  u graczy dopiero w APK, które go zna; starsze APK pomijają nieznany klucz i zostają przy `normal`.
 
 ## Dotknięte notatki
 
