@@ -78,9 +78,10 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 func test_units_and_techs_from_note() -> bool:
 	assert_eq([U.SIEGE_TOWER, U.MINER], [27, 28], "dwie nowe jednostki na końcu listy (od #622 za nimi Pikinier i Hakownik)")
 	assert_eq([U.SIEGE_TOWER, U.MINER], [27, 28], "indeksy 27–28 (stare zapisy bez zmian)")
+	# utrzymanie (trzecia liczba od końca) ×2 od ADR 0145 (#1025)
 	var expected := {
-		U.SIEGE_TOWER: ["Wieża oblężnicza", 400, 0, 0, 1, "A10", {R.WOOD: 150}, {G.WET_HIDE: 2}, 10, 0, 150],
-		U.MINER: ["Górnik", 60, 6, 1, 2, "A30", {R.FOOD: 15}, {}, 1, 5, 30],
+		U.SIEGE_TOWER: ["Wieża oblężnicza", 400, 0, 0, 1, "A10", {R.WOOD: 150}, {G.WET_HIDE: 2}, 20, 0, 150],
+		U.MINER: ["Górnik", 60, 6, 1, 2, "A30", {R.FOOD: 15}, {}, 2, 5, 30],
 	}
 	for u: int in expected:
 		var e: Array = expected[u]

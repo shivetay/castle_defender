@@ -73,8 +73,8 @@ select is(private.research_head_ms(pg_temp.r('{"done": ["G1"], "active": {"code"
 select is(private.food_production(pg_temp.r('{"done": ["G2"], "levels": {"G2": 3}}')), 25,
   'gród 20 żywności z G2 poziom 3 (+25%)');
 select is((private.production_max(pg_temp.castle('[0, 0, 0, 0]', pg_temp.r('{"done": ["G1"]}')),
-    pg_temp.castle('[0, 0, 0, 0]', pg_temp.r('{"done": ["G1"], "levels": {"G1": 3}}'))))[1], 104::bigint,
-  'drewno 80 na godzinę z G1 poziom 3 (+30%), wyższy poziom z dwóch zapisów');
+    pg_temp.castle('[0, 0, 0, 0]', pg_temp.r('{"done": ["G1"], "levels": {"G1": 3}}'))))[1], 96::bigint,
+  'drewno 74 na godzinę z G1 poziom 3 (+30%, 96,2), wyższy poziom z dwóch zapisów');
 
 -- ---- walidacja zapisu ----
 select is(private.castle_research_problem(pg_temp.r('{"done": ["G1"], "levels": {"G1": 3}}')), null, 'poziom 3 w epoce I');

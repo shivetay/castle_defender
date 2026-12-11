@@ -1,4 +1,4 @@
--- Utrzymanie machin oblężniczych w złocie (#535, ADR 0045, ADR 0145).
+-- Utrzymanie machin oblężniczych w złocie (#535, ADR 0045, ADR 0146).
 --
 -- Przy każdym zapisie zamku z telefonu serwer nalicza pełne doby (24 h zegara serwera) od ostatniego naliczenia,
 -- najwyżej MAX_DAYS = 7 naraz (TYMCZASOWE; starsze przepadają), według machin z oddziałów poprzedniego zapisu
@@ -23,7 +23,7 @@ alter table public.castles
   add column siege_unpaid jsonb not null default '{}'::jsonb check (jsonb_typeof(siege_unpaid) = 'object'),
   add column siege_upkeep_charged integer not null default 0 check (siege_upkeep_charged >= 0);
 comment on column public.castles.siege_upkeep_at is
-  'Chwila ostatniego naliczenia utrzymania machin (#535, ADR 0145); pisze tylko wyzwalacz castles_siege_upkeep.';
+  'Chwila ostatniego naliczenia utrzymania machin (#535, ADR 0146); pisze tylko wyzwalacz castles_siege_upkeep.';
 comment on column public.castles.siege_upkeep_paid is
   'Złoto zapłacone za utrzymanie machin od początku liczenia zamku (#535); pomniejsza private.gold_budget.';
 comment on column public.castles.siege_upkeep_charged is
@@ -162,7 +162,7 @@ begin
 end;
 $$;
 comment on function private.castle_siege_upkeep() is
-  'Utrzymanie machin (#535, ADR 0145): nalicza pełne doby przy zapisie gracza, odejmuje złoto i zwraca je w loot_applied.';
+  'Utrzymanie machin (#535, ADR 0146): nalicza pełne doby przy zapisie gracza, odejmuje złoto i zwraca je w loot_applied.';
 revoke all on function private.castle_siege_upkeep() from public, anon, authenticated;
 
 create trigger castles_siege_upkeep
@@ -170,7 +170,7 @@ create trigger castles_siege_upkeep
   for each row execute function private.castle_siege_upkeep();
 
 -- ---------------------------------------------------------------------------------------------
--- Pokrycie złota (jak w `*_generals_gold_budget.sql`, minus utrzymanie machin)
+-- Pokrycie złota (jak w `*_building_limits.sql`, minus utrzymanie machin)
 -- ---------------------------------------------------------------------------------------------
 
 create or replace function private.gold_budget(p_player uuid, p_paid integer)
@@ -206,6 +206,10 @@ as $$
           and c.claimed_at >= private.castle_epoch(p_player)), 0)
     -- płatne zmiany doktryny (#107): CHANGE_GOLD = 100 za każdą, liczba zapisana przez wyzwalacz
     - 100 * coalesce((select c.doctrine_paid from public.castles c where c.player_id = p_player), 0)
+    -- miejsca ponad limit budynków (#1025): BUILDING_SLOT_GOLD narastająco, zapisane przez wyzwalacz. Przy zapisie,
+    -- który kupuje miejsce, wiersz zamku ma jeszcze stare `building_slots`, więc ten zapis budżet liczy bez nowego
+    -- zakupu; cenę i tak wymusza bilans (`private.build_flow`: złoto musi zejść o cenę), a kolejny zapis widzi pełny koszt
+    - coalesce((select private.building_slots_gold(c.building_slots) from public.castles c where c.player_id = p_player), 0)
     -- zamiana perka władcy (#39): SWAP_GOLD = 500 raz, stan zapisany przez wyzwalacz
     - 500 * coalesce((select case when c.ruler_perk_swap = 2 then 1 else 0 end from public.castles c
         where c.player_id = p_player), 0)
@@ -259,7 +263,7 @@ begin
 end;
 $$;
 comment on function private.attacks_siege_unpaid() is
-  'Utrzymanie machin (#535, ADR 0145): plan ataku z machiną nieopłaconą w ostatniej dobie dostaje army_siege_unpaid.';
+  'Utrzymanie machin (#535, ADR 0146): plan ataku z machiną nieopłaconą w ostatniej dobie dostaje army_siege_unpaid.';
 revoke all on function private.attacks_siege_unpaid() from public, anon, authenticated;
 
 create trigger attacks_siege_unpaid

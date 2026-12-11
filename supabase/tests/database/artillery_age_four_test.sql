@@ -15,8 +15,8 @@ select plan(35);
 select is(private.unit_count(), 43, '43 rodzaje jednostek (działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(array[private.unit_carry(33), private.unit_carry(34), private.unit_carry(35)], '{0, 0, 0}'::integer[],
   'działa: udźwig 0');
-select is(array[private.unit_upkeep(33), private.unit_upkeep(34), private.unit_upkeep(35)], '{4, 6, 8}'::integer[],
-  'utrzymanie 4, 6 i 8 żywności na godzinę');
+select is(array[private.unit_upkeep(33), private.unit_upkeep(34), private.unit_upkeep(35)], '{8, 12, 16}'::integer[],
+  'utrzymanie 8, 12 i 16 żywności na godzinę (×2, ADR 0145)');
 select is(array[private.unit_class(33), private.unit_class(34), private.unit_class(35)], '{-1, -1, -1}'::integer[],
   'działa to inżynieria');
 select is(private.unit_res_cost(33), '{60, 0, 0, 0}'::bigint[], 'Taraśnica: 60 drewna');

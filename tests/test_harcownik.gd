@@ -82,8 +82,8 @@ func test_stats_costs_and_legacy() -> bool:
 			"60 HP, atak 10, zasięg 3, szybkość 6")
 	assert_eq(UnitTypes.resource_cost(h), {R.FOOD: 15}, "15 żywności jak Jeździec, bez złota")
 	assert_eq(UnitTypes.goods_cost(h), {G.HORSE: 1, G.SADDLE: 1, G.JAVELIN: 2}, "koń, siodło i 2 oszczepy")
-	assert_eq([UnitTypes.upkeep(h), UnitTypes.carry(h), RecruitmentConfig.TRAIN_TIME_S[h]], [2, 10, 45],
-			"utrzymanie 2/h, udźwig 10, 45 s jak Jeździec")
+	assert_eq([UnitTypes.upkeep(h), UnitTypes.carry(h), RecruitmentConfig.TRAIN_TIME_S[h]], [4, 10, 45],
+			"utrzymanie 4/h (ADR 0145), udźwig 10, 45 s jak Jeździec")
 	assert_eq(RecruitmentConfig.TRAIN_TIME_S[h], RecruitmentConfig.TRAIN_TIME_S[U.RIDER], "szkolenie jak Jeździec")
 	assert_eq([Strength.unit_power(h), Strength.unit_power(h, BattleConfig.GARRISON_HP_PERCENT)], [14, 15],
 			"siła 14, w garnizonie 15")

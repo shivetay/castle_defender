@@ -63,7 +63,7 @@ signal army_applied(applied: Array)
 ## Stan zmian doktryny zamku po zapisie (#107, CastleSync.doctrine_from_rows): płatne zmiany i chwila
 ## ostatniej zmiany według zegara serwera (unix s, 0 bez niej), do blokady zmiany (CastleDoctrine.apply_server).
 signal doctrine_synced(paid: int, at_s: int)
-## Utrzymanie machin (#535, ADR 0145): nieopłacone machiny z wiersza zamku ({rodzaj: sztuki}) i złoto odjęte w tym
+## Utrzymanie machin (#535, ADR 0146): nieopłacone machiny z wiersza zamku ({rodzaj: sztuki}) i złoto odjęte w tym
 ## zapisie. Odjęte złoto jest już poza `loot_applied`, więc telefon odejmuje je tylko stąd.
 signal siege_synced(unpaid: Dictionary, charged: int)
 ## Odpowiedź na start fali PvE (#288, WaveReport.parse_start; pusty słownik przy błędzie).

@@ -102,6 +102,24 @@ func test_card_shows_upgrade_cost() -> bool:
 	return true
 
 
+## Karta z własnym stanem (raport Stanicy zwiadu, sprawdzanie Komendy umocnień) nie gubi kosztu ulepszenia
+## (#1029): stan stoi nad linią „Ulepsz: …”, a na najwyższym poziomie zostaje sam.
+func test_state_card_keeps_upgrade_cost() -> bool:
+	var main: GDScript = load("res://scripts/main.gd")
+	var upgrade: String = main.upgrade_info(K.SCOUT_HOUSE, 1, 3, false)
+	assert_eq(main.state_card_info("Zwiad: Gród", K.SCOUT_HOUSE, 1, upgrade), "Zwiad: Gród\n" + upgrade,
+			"raport nad kosztem")
+	assert_true(Hud.card_lines(main.state_card_info("Zwiad: Gród", K.SCOUT_HOUSE, 1, upgrade), "", 1000)
+			.has(upgrade), "koszt w osobnej linii karty")
+	var top := BuildConfig.max_level(K.SCOUT_HOUSE, Ages.MAX_TOTAL_LEVEL)
+	assert_eq(main.state_card_info("Zwiad: Gród", K.SCOUT_HOUSE, top, "Najwyższy poziom"), "Zwiad: Gród",
+			"najwyższy poziom: sam raport")
+	var seal: String = main.upgrade_info(K.SEAL_HOUSE, 1, 3, false)
+	assert_eq(main.state_card_info("Sprawdź szczelność", K.SEAL_HOUSE, 1, seal), "Sprawdź szczelność\n" + seal,
+			"Komenda umocnień: stan nad kosztem")
+	return true
+
+
 ## Karta pokazuje wymagania następnego poziomu (po teście na telefonie), a cały opis mieści się
 ## w liniach karty bez ucinania „...”.
 func test_card_shows_requirements_in_full() -> bool:

@@ -23,12 +23,13 @@ update public.players set bots_beaten = 40 where id in (select id from test_ids)
 update public.players set age = 3 where id = '00000000-0000-0000-0000-0000000000d4';
 
 -- armia: 3 oddziały toporników (rodzaj 0) po 10 i 1 jeźdźców (rodzaj 6) po 10. Budynki [id, rodzaj,
--- poziom, x, y, szer., wys.]: Dwór 3 i Koszary 3 + 2 dają 40 miejsc, Rybak 1 daje 60 Ży/h (utrzymanie 50, #249).
+-- poziom, x, y, szer., wys.]: Dwór 3 i Koszary 3 + 2 dają 40 miejsc, Rybak 3 daje 92 Ży/h (armia ataku najwyżej 2 × 20 + 40 = 80,
+-- #249, ADR 0145).
 -- Budynki najwyżej do Dworu (#274). Jeźdźcy mają A7 z wymaganiami, a oddziały są w kształcie z gry (#281). Dziesięć Magazynów 3 (rodzaj 25) mieści 1000 + 10 × 1000 = 11000, a złoto ma pokrycie w złocie startu i fal (#274).
 insert into public.castles (player_id, map_seed, save_version, data)
 select t.id, 4242, 8, jsonb_build_object(
   'profile', jsonb_build_object('castle_name', 'Gród'),
-  'grid', jsonb_build_object('buildings', '[[1, 5, 3, 30, 30, 4, 4], [2, 18, 3, 36, 30, 3, 3], [3, 16, 1, 40, 30, 2, 2],
+  'grid', jsonb_build_object('buildings', '[[1, 5, 3, 30, 30, 4, 4], [2, 18, 3, 36, 30, 3, 3], [3, 16, 3, 40, 30, 2, 2],
     [4, 25, 3, 10, 10, 2, 2], [5, 25, 3, 13, 10, 2, 2], [6, 25, 3, 16, 10, 2, 2], [7, 25, 3, 19, 10, 2, 2],
     [8, 25, 3, 22, 10, 2, 2], [9, 18, 2, 50, 50, 3, 3], [10, 25, 3, 10, 13, 2, 2], [11, 25, 3, 13, 13, 2, 2],
     [12, 25, 3, 16, 13, 2, 2], [13, 25, 3, 19, 13, 2, 2], [14, 25, 3, 22, 13, 2, 2]]'::jsonb),

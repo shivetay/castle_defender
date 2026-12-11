@@ -8,6 +8,7 @@ const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const G := GoodsConfig.Good
 const R := EconomyConfig.Res
+const ArmyScale := preload("res://tests/test_army_scale.gd")
 const C := RecruitmentConfig.UnitClass
 const SIDE := Battle.Side
 const T0 := 1_000_000
@@ -60,8 +61,8 @@ func test_stats_costs_and_tech_from_note() -> bool:
 			"Muszkieter z notatki Jednostki")
 	assert_eq(UnitTypes.resource_cost(u), {R.FOOD: 24}, "24 żywności")
 	assert_eq(UnitTypes.goods_cost(u, 4), {G.MUSKET: 1, G.BULLET: 15, G.POWDER: 3}, "muszkiet, 15 kul i 3 prochu")
-	assert_eq([UnitTypes.upkeep(u), UnitTypes.carry(u), RecruitmentConfig.TRAIN_TIME_S[u]], [1, 5, 80],
-			"utrzymanie 1/h, udźwig 5 jak Hakownik, 80 s")
+	assert_eq([UnitTypes.upkeep(u), UnitTypes.carry(u), RecruitmentConfig.TRAIN_TIME_S[u]], [2, 5, 80],
+			"utrzymanie 2/h (ADR 0145), udźwig 5 jak Hakownik, 80 s")
 	assert_eq(RecruitmentConfig.men_per_unit(u), RecruitmentConfig.MEN_PER_CLASS[C.RANGED], "ludzie jak strzelcy")
 	assert_true(UnitTypes.in_attack(u) and UnitTypes.in_defense(u), "atakuje i broni")
 	return true
@@ -259,7 +260,7 @@ func test_server_migration_knows_musketeer() -> bool:
 	const GOODS_N := 41
 	assert_true(sql.contains("UNIT_COUNT = %d" % N), "liczba jednostek w komentarzu")
 	assert_true(sql.contains("as $$ select %d $$" % N), "liczba w private.unit_count")
-	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", UnitTypes.UPKEEP],
+	for pair: Array in [["CARRY", UnitTypes.CARRY], ["UPKEEP", ArmyScale.UPKEEP_BEFORE_1025],
 			["TRAIN_TIME_S", RecruitmentConfig.TRAIN_TIME_S]]:
 		var first: Array = (pair[1] as Array).slice(0, N)
 		assert_true(sql.contains("%s = %s" % [pair[0], str(first)]) and sql.contains("array%s" % str(first)),

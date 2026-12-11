@@ -21,7 +21,7 @@ func test_resource_info_shows_production() -> bool:
 	assert_eq(wood[0], "Zapas: 400 z 1000 (magazyn)", "zapas")
 	assert_eq(wood[1], "Produkcja: +%d na godzinę" % Economy.rates(grid)[R.WOOD], "produkcja")
 	assert_true(wood.has("- gród: +20"), "gród")
-	assert_true(wood.has("- Chata rębacza ×2: +150"), "chaty z poziomami 1 i 2")
+	assert_true(wood.has("- Chata rębacza ×2: +135"), "chaty z poziomami 1 i 2 (54 + 81)")
 	assert_true(wood.has("Więcej daje: Chata rębacza (postaw albo ulepsz)"), "jak zdobyć więcej")
 	assert_true(" ".join(InfoText.resource(R.STONE, grid, null, amounts)).contains("Magazyn pełny:"), "pełny magazyn")
 	var r := Research.new()

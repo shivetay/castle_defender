@@ -1,6 +1,6 @@
 class_name SiegeUpkeep
 extends RefCounted
-## Utrzymanie machin oblężniczych w złocie (#535, ADR 0045, ADR 0145). Złoto odejmuje serwer przy zapisie zamku
+## Utrzymanie machin oblężniczych w złocie (#535, ADR 0045, ADR 0146). Złoto odejmuje serwer przy zapisie zamku
 ## (`private.castle_siege_upkeep`): pełne doby od ostatniego naliczenia, najwyżej MAX_DAYS naraz, według machin
 ## z oddziałów (także w garnizonie). Odjęte złoto przychodzi w `loot_applied`, a kwota z zapisu w
 ## `castles.siege_upkeep_charged`. Machiny nieopłacone w ostatniej dobie (`castles.siege_unpaid`) nie idą do ataku,

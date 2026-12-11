@@ -61,12 +61,13 @@ func _squad(b: Battle, side: int, squad: int) -> Array[Battle.Fighter]:
 func test_units_and_techs_from_note() -> bool:
 	assert_eq(UnitTypes.unit_name(U.TREBUCHET + 1), "Wieża oblężnicza", "za artylerią Wieża i Górnik (#105 PR (c))")
 	assert_eq([U.BALLISTA, U.PERRIER, U.MANGONEL, U.TREBUCHET], [23, 24, 25, 26], "indeksy 23–26 (stare zapisy bez zmian)")
+	# utrzymanie (przedostatnia liczba) ×2 od ADR 0145 (#1025)
 	var expected := {
-		U.BALLISTA: ["Balista", 0, 60, 18, 8, "A35", K.SIEGE_WORKSHOP, {R.WOOD: 40}, {G.BOWSTRING: 1}, 3, 60],
+		U.BALLISTA: ["Balista", 0, 60, 18, 8, "A35", K.SIEGE_WORKSHOP, {R.WOOD: 40}, {G.BOWSTRING: 1}, 6, 60],
 		# od #819 (ADR 0101) Perriera płaci też 2 liny od Powroźnika
-		U.PERRIER: ["Perriera", 1, 80, 22, 8, "A36", K.SIEGE_WORKSHOP, {R.WOOD: 60}, {G.ROPE: 2}, 5, 80],
-		U.MANGONEL: ["Mangonela", 2, 100, 30, 9, "A9", K.SIEGE_WORKSHOP, {R.WOOD: 80}, {G.IRON: 10}, 6, 100],
-		U.TREBUCHET: ["Trebusz", 2, 150, 80, 12, "A9", K.SIEGE_WORKSHOP, {R.WOOD: 120}, {G.IRON: 20}, 8, 120],
+		U.PERRIER: ["Perriera", 1, 80, 22, 8, "A36", K.SIEGE_WORKSHOP, {R.WOOD: 60}, {G.ROPE: 2}, 10, 80],
+		U.MANGONEL: ["Mangonela", 2, 100, 30, 9, "A9", K.SIEGE_WORKSHOP, {R.WOOD: 80}, {G.IRON: 10}, 12, 100],
+		U.TREBUCHET: ["Trebusz", 2, 150, 80, 12, "A9", K.SIEGE_WORKSHOP, {R.WOOD: 120}, {G.IRON: 20}, 16, 120],
 	}
 	for u: int in expected:
 		var e: Array = expected[u]

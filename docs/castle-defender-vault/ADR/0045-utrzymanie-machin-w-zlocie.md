@@ -1,6 +1,6 @@
 # ADR 0045: Utrzymanie machin oblężniczych w złocie
 
-- **Status:** zastąpiony przez [[ADR/0145-utrzymanie-machin-odejmuje-serwer|ADR 0145]]
+- **Status:** zastąpiony przez [[ADR/0146-utrzymanie-machin-odejmuje-serwer|ADR 0146]]
 - **Data:** 2026-12-01
 - **Issue:** #535 (z grillowania #105)
 

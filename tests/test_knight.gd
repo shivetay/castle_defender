@@ -74,8 +74,8 @@ func test_stats_costs_and_tech_from_note() -> bool:
 	assert_eq(UnitTypes.goods_cost(k), {G.HORSE: 1, G.SADDLE: 1, G.PLATE_ARMOR: 1, G.LANCE: 1, G.SWORD: 1},
 			"koń, siodło, zbroja płytowa, kopia i miecz")
 	assert_eq(UnitTypes.goods_cost(k, 3), UnitTypes.goods_cost(k), "w epoce IV ten sam koszt")
-	assert_eq([UnitTypes.upkeep(k), UnitTypes.carry(k), RecruitmentConfig.TRAIN_TIME_S[k]], [2, 10, 75],
-			"utrzymanie 2/h, udźwig 10, 75 s")
+	assert_eq([UnitTypes.upkeep(k), UnitTypes.carry(k), RecruitmentConfig.TRAIN_TIME_S[k]], [4, 10, 75],
+			"utrzymanie 4/h (ADR 0145), udźwig 10, 75 s")
 	assert_true(TechTree.effect("A51").contains("Rycerz") and not TechTree.effect("A51").contains("wkrótce"),
 			"A51 odblokowuje Rycerza")
 	return true

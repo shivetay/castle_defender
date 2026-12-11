@@ -87,8 +87,8 @@ func test_stats_costs_and_tech() -> bool:
 			"statystyki")
 	assert_eq(UnitTypes.resource_cost(m), {R.FOOD: 15}, "15 żywności")
 	assert_eq(UnitTypes.goods_cost(m), {G.POWDER: 2, G.PITCH: 2}, "2 prochu i 2 smoły")
-	assert_eq([UnitTypes.upkeep(m), UnitTypes.carry(m), RecruitmentConfig.TRAIN_TIME_S[m]], [1, 5, 60],
-			"utrzymanie 1/h, udźwig 5, 60 s")
+	assert_eq([UnitTypes.upkeep(m), UnitTypes.carry(m), RecruitmentConfig.TRAIN_TIME_S[m]], [2, 5, 60],
+			"utrzymanie 2/h (ADR 0145), udźwig 5, 60 s")
 	assert_eq(TechTree.effect("A54"), "jednostka Ogniomistrz: garnki z prochem i smołą", "A54 odblokowuje Ogniomistrza")
 	assert_true(not UnitTypes.in_defense(m), "tylko do ataku")
 	assert_true(UnitTypes.NOT_IN_DEFENSE.has(m), "na liście NOT_IN_DEFENSE")

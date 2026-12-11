@@ -1,5 +1,5 @@
 extends TestCase
-## Utrzymanie machin w złocie (#535, ADR 0145): stawki jak w `private.siege_upkeep_rate`, koszt na dobę z oddziałów,
+## Utrzymanie machin w złocie (#535, ADR 0146): stawki jak w `private.siege_upkeep_rate`, koszt na dobę z oddziałów,
 ## nieopłacone machiny z serwera, które nie idą do ataku (limit składu wyprawy), zapis lokalny bez wysyłki na serwer,
 ## odpowiedź zapisu zamku i hasło Wiki.
 

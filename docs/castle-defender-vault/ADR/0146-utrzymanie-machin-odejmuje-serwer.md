@@ -1,4 +1,4 @@
-# ADR 0145: Utrzymanie machin odejmuje serwer przy zapisie zamku
+# ADR 0146: Utrzymanie machin odejmuje serwer przy zapisie zamku
 
 - **Status:** przyjęty
 - **Data:** 2026-12-11
@@ -59,4 +59,4 @@ i że serwer oraz klient liczą je osobno. Przy implementacji wyszły dwa fakty 
 - [[Jednostki]]: zdanie o złocie za machiny.
 - [[Otwarte pytania]]: ustalenie w sekcji „Ustalone”.
 - [[ADR/0045-utrzymanie-machin-w-zlocie|ADR 0045]]: status.
-- [[ADR/README|ADR]]: wiersz 0145.
+- [[ADR/README|ADR]]: wiersz 0146.

@@ -75,13 +75,13 @@ Koszt poziomu 1: 20 Dr i 5 Ży, czas 10 s. W epoce II czas umocnień to połowa 
 Zwykłe budynki mają czas poziomu 1 od 30 s (Studnia, Pole lnu) do 90 s (Donżon); Wieża 60 s,
 Chata rębacza 45 s. Dwór ma własną tabelę.
 
-| Epoka | Poziom 1 | Poziom 5 | Dwór (przejście i poziom 5) |
+| Epoka | Poziom 1 | Poziom 5 | Przebudowa Dworu na tę epokę ([[ADR/0123-dwor-jeden-poziom-na-epoke|ADR 0123]], [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]) |
 | --- | --- | --- | --- |
-| I. Gród | 30 s – 1 min 30 s | 45 min – 2 h 15 min | Dwór 5: 12 h |
-| II. Zamek drewniano-ziemny | 1 h 5 min – 3 h 15 min | 3 h 30 min – 10 h 30 min | przebudowa 14 h, II.5: 40 h |
-| III (poz. 11–15) | — | ×550 … ×1350 czasu poziomu 1 | Dwór 11–15: 48 h – 84 h ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]) |
-| IV (poz. 16–20) | — | ×1650 … ×3500 czasu poziomu 1 | Dwór 16–20: po 84 h ([[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]) |
-| V (poz. 21–25) | — | ×4200 … ×8700 czasu poziomu 1 | przebudowa Dworu na V: 84 h ([[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]) |
+| I. Gród | 30 s – 1 min 30 s | 45 min – 2 h 15 min | — (Dwór startuje na poziomie 5) |
+| II. Zamek drewniano-ziemny | 1 h 5 min – 3 h 15 min | 3 h 30 min – 10 h 30 min | 5 → 10: 10 h |
+| III (poz. 11–15) | — | ×550 … ×1350 czasu poziomu 1 | 10 → 15: 26 h ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]) |
+| IV (poz. 16–20) | — | ×1650 … ×3500 czasu poziomu 1 | 15 → 20: 50 h ([[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]) |
+| V (poz. 21–25) | — | ×4200 … ×8700 czasu poziomu 1 | 20 → 25: 86 h ([[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]) |
 | VI | przedłużenie krzywej, do ustalenia | — | — |
 
 ## Wymagania przejścia

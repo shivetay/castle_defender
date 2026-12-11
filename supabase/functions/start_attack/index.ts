@@ -46,7 +46,7 @@ const ERRORS: Record<string, number> = {
   attacker_no_castle: 409,
   army_over_limit: 409,
   army_over_upkeep: 409,
-  // #535: machina nieopłacona w ostatniej dobie utrzymania nie idzie do ataku (ADR 0145)
+  // #535: machina nieopłacona w ostatniej dobie utrzymania nie idzie do ataku (ADR 0146)
   army_siege_unpaid: 409,
   // #274: zamek atakującego na serwerze spoza limitów surowców (zapis sprzed reguł) nie wchodzi do PvP
   castle_invalid: 409,

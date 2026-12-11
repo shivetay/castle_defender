@@ -12,7 +12,7 @@ select plan(39);
 
 -- Ranking w paśmie 66 900 (bez prawdziwych graczy), bo testy biegną też na projekcie w chmurze, w transakcji,
 -- która się cofa. W1: 7 oddziałów po 3 toporniki (Dwór 3, Rybak). W2: 4 × 3 toporniki bez budynków (10 miejsc).
--- W3: 4 × 3 jeźdźców przy Dworze 2 bez Rybaka (20 Ży/h, jeździec je 2). Obcy: gracz bez ataków. Wszyscy w epoce I.
+-- W3: 4 × 3 jeźdźców przy Dworze 2 bez Rybaka (20 Ży/h, jeździec je 4). Obcy: gracz bez ataków. Wszyscy w epoce I.
 create temp table wave_ids (id uuid primary key) on commit drop;
 insert into wave_ids values
   ('00000000-0000-0000-0000-0000000691a1'), ('00000000-0000-0000-0000-0000000691a2'),
@@ -117,7 +117,7 @@ select is(pg_temp.err($$select * from public.begin_attack('00000000-0000-0000-00
   '12 toporników w dwóch falach przy 10 miejscach: miejsca liczą się dla obu fal');
 select is(pg_temp.err($$select * from public.begin_attack('00000000-0000-0000-0000-0000000691a3', null, 0::smallint,
     '[[6, 3], [6, 3], [6, 3], [6, 3]]', 1, 2::smallint)$$), 'army_over_upkeep',
-  '12 jeźdźców je 24 przy 20 Ży/h: utrzymanie liczy się dla obu fal');
+  '12 jeźdźców je 48 przy 20 Ży/h: utrzymanie liczy się dla obu fal');
 select is((select count(*)::int from public.attacks
     where attacker_id in ('00000000-0000-0000-0000-0000000691a2', '00000000-0000-0000-0000-0000000691a3')),
   0, 'odrzucony start niczego nie zapisuje');

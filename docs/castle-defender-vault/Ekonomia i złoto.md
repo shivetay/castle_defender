@@ -26,6 +26,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 2. Postęp bez płacenia jest kompletny (zasada z [[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]] i [[Balans]]): przejście epoki, technologie ★, pełny limit armii i generał na poziomie 3 bez zakupów.
 3. Złotem nie przeskakuje się progów: poziomu Dworu, technologii ★, przejścia epoki, miejsc armii ponad Dwór i Koszary ani PD generałów. PD dają tylko bitwy.
 4. Ukryte technologie i jednostki za złoto są **bokiem, a nie stopniem wyżej**. Mają ten sam budżet siły co zwykła technologia albo jednostka tej epoki i wyraźny minus. Zmieniają styl gry, nie jego sufit.
+   Wyjątek (#1025): najwyżej +4 miejsca ponad limit budynków produkcji na rodzaj, za 300, 800, 1500 i 2500 zł, do końca sezonu. Płacący kupuje tempo, a nie sufit ([[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]).
 5. Płacący gracz wygrywa tempem, nie siłą. Skracanie czasu ma limity dzienne, żeby kupione tempo nie rozjechało doboru PvP w tej samej epoce ([[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce|ADR 0010]]).
 6. Kosmetyka nie zmienia statystyk.
 7. Saldo, nagrody i wydatki złota liczy serwer. Telefon tylko pokazuje i prosi.
@@ -65,7 +66,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Dodatkowe miejsca kolejki budowy | 100, potem każde +25%: 100, 125, 156, 195, razem 576 (TYMCZASOWE) | najwyżej 4 miejsca czekające (kolejka 4 → 8), na stałe, od epoki I; serwer odejmuje je od pokrycia złota ([[ADR/0042-miejsca-kolejki-budowy-za-zloto\|ADR 0042]]) |
 | Dodatkowe miejsca kolejki badań | 100, 125, 156, 195, razem 576 (TYMCZASOWE), osobna pula od budowy | najwyżej 4 miejsca czekające (kolejka badań 1 → 5), na stałe, od epoki I; serwer odejmuje je od pokrycia złota ([[ADR/0102-kolejka-badan-z-miejscami-za-zloto\|ADR 0102]]) |
 | Zamiana perka władcy | 500 zł, raz (TYMCZASOWE) | tylko z S14 (koszt ×3), na A63 albo O29; serwer odejmuje ją od pokrycia złota ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana\|ADR 0054]]) |
-| Utrzymanie machin | małe 1 zł na dobę (Taran, Kot, Balista, Perriera, Wóz bojowy), duże 3 zł (Mangonela, Trebusz, Wieża oblężnicza, Taraśnica, Kolubryna, Bombarda) | odejmuje serwer przy zapisie zamku, najwyżej 7 dób naraz (TYMCZASOWE); bez długu: nieopłacona machina nie idzie do ataku, ale broni ([[ADR/0045-utrzymanie-machin-w-zlocie\|ADR 0045]], [[ADR/0145-utrzymanie-machin-odejmuje-serwer\|ADR 0145]], #535) |
+| Utrzymanie machin | małe 1 zł na dobę (Taran, Kot, Balista, Perriera, Wóz bojowy), duże 3 zł (Mangonela, Trebusz, Wieża oblężnicza, Taraśnica, Kolubryna, Bombarda) | odejmuje serwer przy zapisie zamku, najwyżej 7 dób naraz (TYMCZASOWE); bez długu: nieopłacona machina nie idzie do ataku, ale broni ([[ADR/0045-utrzymanie-machin-w-zlocie\|ADR 0045]], [[ADR/0146-utrzymanie-machin-odejmuje-serwer\|ADR 0146]], #535) |
 | Kosmetyka | sztandary, kolory dachów i murów, portrety | bez statystyk |
 
 ## Ukryte technologie: alternatywna ścieżka

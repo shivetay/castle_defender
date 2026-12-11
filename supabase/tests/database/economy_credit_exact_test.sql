@@ -1,5 +1,5 @@
 -- Testy dokładnego kredytu produkcji (#515), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: seria uczciwych zapisów co 15 s z ułamkową produkcją (telefon przenosi resztę, serwer nie ucina
+-- Kryteria: seria uczciwych zapisów co 45 s z ułamkową produkcją (telefon przenosi resztę, serwer nie ucina
 -- kredytu) przechodzi bez końca, kredyt jest dokładny i nie schodzi poniżej -tolerancji, a zapis z nadmiarem
 -- dalej dostaje `economy_too_fast`. Kolumna kredytu ma typ numeric[], a gracz dalej jej nie zapisuje.
 begin;
@@ -11,8 +11,8 @@ select plan(8);
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000515a1');
 update public.players set attack_rating = 5150, defense_rating = 5150, age = 0 where id = '00000000-0000-0000-0000-0000000515a1';
 
--- Zamek: Dwór 1, donżon i Kamieniołom 1 (kamień 20 + 40 = 60 na godzinę, czyli 1 sztuka na minutę),
--- zapasy `p_amounts`.
+-- Zamek: Dwór 1, donżon i Kamieniołom 1 (kamień 20 + 36 = 56 na godzinę od ADR 0145, czyli 0,7 sztuki
+-- na 45 s), zapasy `p_amounts`.
 create function pg_temp.castle(p_amounts jsonb) returns jsonb language sql as $$
   select jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Gród'),
@@ -42,19 +42,18 @@ create function pg_temp.as_a() returns void language sql as $$
   select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000515a1", "role": "authenticated"}', true)
 $$;
 
--- 60 zapisów co 15 s jak z telefonu: kamień rośnie o 1 co 4 zapisy (0,25 sztuki na zapis, reszta zostaje
--- na telefonie). Z kredytem ucinanym w dół (#515) kamień tracił 0,25 na zapis i zapis odpadał po ~45 zapisach.
+-- 60 zapisów co 45 s jak z telefonu: kamień rośnie o 7 co 10 zapisów (0,7 sztuki na zapis, reszta zostaje
+-- na telefonie). Z kredytem ucinanym w dół (#515) kamień tracił ułamek na każdym zapisie i zapis odpadał
+-- po kilkunastu zapisach.
 create function pg_temp.honest_run(p_saves integer) returns integer language plpgsql as $$
 declare
   v_stone integer := 300;
   v_ok integer := 0;
 begin
   for n in 1 .. p_saves loop
-    perform pg_temp.age_castle(interval '15 seconds');
+    perform pg_temp.age_castle(interval '45 seconds');
     perform pg_temp.as_a();
-    if n % 4 = 0 then
-      v_stone := v_stone + 1;
-    end if;
+    v_stone := 300 + 7 * n / 10;
     begin
       execute 'set local role authenticated';
       perform pg_temp.push(jsonb_build_array(500, v_stone, 300, 50));
@@ -80,22 +79,22 @@ select is((select udt_name::text from information_schema.columns
 insert into public.castles (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-0000000515a1', 5151, 12, pg_temp.castle('[500, 300, 300, 50]'));
 
-select is(pg_temp.honest_run(60), 60, '60 uczciwych zapisów co 15 s z ułamkową produkcją przechodzi');
+select is(pg_temp.honest_run(60), 60, '60 uczciwych zapisów co 45 s z ułamkową produkcją przechodzi');
 select is((select economy_credit[2] from public.castles where player_id = '00000000-0000-0000-0000-0000000515a1'),
   0::numeric, 'kredyt kamienia dokładny po 60 zapisach (bez dryfu w dół)');
-select pg_temp.age_castle(interval '15 seconds');
+select pg_temp.age_castle(interval '45 seconds');
 select pg_temp.as_a();
 set local role authenticated;
-select lives_ok($$select pg_temp.push('[500, 315, 300, 50]')$$, 'kolejny zapis bez przyrostu kamienia');
+select lives_ok($$select pg_temp.push('[500, 342, 300, 50]')$$, 'kolejny zapis bez przyrostu kamienia');
 reset role;
 select is((select economy_credit[2] from public.castles where player_id = '00000000-0000-0000-0000-0000000515a1'),
-  0.25::numeric, 'kredyt trzyma ułamek produkcji (15 s kamienia)');
+  0.7::numeric, 'kredyt trzyma ułamek produkcji (45 s kamienia)');
 
--- nadmiar dalej odrzucony: 30 sztuk kamienia ponad 15 s produkcji (tolerancja to 5 minut, czyli 7 sztuk)
-select pg_temp.age_castle(interval '15 seconds');
+-- nadmiar dalej odrzucony: 30 sztuk kamienia ponad 45 s produkcji (tolerancja to 5 minut i 2, czyli ok. 6,7 sztuki)
+select pg_temp.age_castle(interval '45 seconds');
 select pg_temp.as_a();
 set local role authenticated;
-select throws_ok($$select pg_temp.push('[500, 345, 300, 50]')$$, 'PT422', 'economy_too_fast',
+select throws_ok($$select pg_temp.push('[500, 372, 300, 50]')$$, 'PT422', 'economy_too_fast',
   'kamień ponad produkcję i tolerancję odrzucony');
 select throws_ok($$update public.castles set economy_credit = '{999999, 0, 0, 0}'
     where player_id = '00000000-0000-0000-0000-0000000515a1'$$, '42501', null, 'gracz nie ustawi kredytu produkcji');

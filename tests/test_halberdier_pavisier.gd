@@ -58,7 +58,7 @@ func test_stats_costs_and_techs_from_note() -> bool:
 		assert_eq(UnitTypes.age(unit), 2, "%s: epoka III" % UnitTypes.unit_name(unit))
 		assert_eq(UnitTypes.building(unit), K.WARBAND_HOUSE, "%s: Dwór drużyny" % UnitTypes.unit_name(unit))
 		assert_eq(UnitTypes.resource_cost(unit), {R.FOOD: 20}, "%s: 20 żywności" % UnitTypes.unit_name(unit))
-		assert_eq(UnitTypes.upkeep(unit), 1, "utrzymanie jak piechota")
+		assert_eq(UnitTypes.upkeep(unit), 2, "utrzymanie jak piechota (ADR 0145)")
 		assert_eq(UnitTypes.carry(unit), 5, "udźwig jak piechota")
 		assert_true(TechTree.has(UnitTypes.required_tech(unit)), "technologia jest w drzewku")
 	assert_eq([UnitTypes.hp(U.PAVISIER), UnitTypes.attack(U.PAVISIER), UnitTypes.attack_range(U.PAVISIER),

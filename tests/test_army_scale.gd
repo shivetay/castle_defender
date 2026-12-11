@@ -10,6 +10,9 @@ const MIGRATION := "res://supabase/migrations/20261229100000_army_scale.sql"
 ## Utrzymanie sprzed #862: starsze migracje mają tę tabelę (testy zgodności jednostek z wcześniejszych ticketów).
 const UPKEEP_BEFORE_862: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 4, 3, 5, 6, 8, 10,
 		1, 1, 2, 1, 1, 4, 6, 8, 4, 2, 2]
+## Utrzymanie sprzed #1025 (ADR 0145 podwoił każdą liczbę): migracje sprzed `*_slower_ages_numbers.sql` mają tę tabelę.
+const UPKEEP_BEFORE_1025: Array[int] = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 1, 3, 1, 1, 1, 4, 3, 5, 6, 8, 10,
+		1, 1, 3, 1, 1, 4, 6, 8, 4, 2, 2, 1, 1, 1, 1]
 
 
 ## Ludzie na miejsce według klasy, inżynierowie po 2, machiny i Wóz taborowy w sztukach.
@@ -78,19 +81,19 @@ func test_light_rebalance() -> bool:
 	assert_eq(UnitTypes.resource_cost(U.ARCHER), {R.FOOD: 15}, "Łucznik 15 Ży")
 	assert_eq(UnitTypes.goods_cost(U.ARCHER), {G.BOW: 1, G.ARROW: 30}, "łuk (1,5 w dół) i 30 strzał")
 	assert_eq(UnitTypes.resource_cost(U.CROSSBOWMAN), {R.FOOD: 23}, "Kusznik 23 Ży")
-	assert_eq(UnitTypes.upkeep(U.CROSSBOWMAN), 3, "Kusznik 3 Ży/h")
+	assert_eq(UPKEEP_BEFORE_1025[U.CROSSBOWMAN], 3, "Kusznik 3 Ży/h")
 	assert_eq(UnitTypes.goods_cost(U.ARQUEBUSIER), {G.ARQUEBUS: 1, G.BULLET: 15, G.POWDER: 3}, "Hakownik")
 	assert_eq(UnitTypes.resource_cost(U.AXE_WARRIOR), {R.FOOD: 13}, "Topornik 13 Ży")
 	assert_eq(UnitTypes.resource_cost(U.PEASANT), {R.FOOD: 6}, "Kmieć 6 Ży")
 	assert_eq(UnitTypes.goods_cost(U.JAVELINEER), {G.JAVELIN: 2}, "2,5 oszczepu w połowie w dół")
 	assert_eq(UnitTypes.resource_cost(U.SHIELDBEARER), {R.FOOD: 10}, "ciężka bez zmian")
 	assert_eq(UnitTypes.resource_cost(U.RIDER), {R.FOOD: 15}, "konnica nie tanieje")
-	assert_eq(UnitTypes.upkeep(U.RIDER), 2, "utrzymanie konnicy bez zmian")
+	assert_eq(UPKEEP_BEFORE_1025[U.RIDER], 2, "utrzymanie konnicy bez zmian")
 	assert_eq(UnitTypes.resource_cost(U.RAM), {R.WOOD: 60}, "machina bez zmian")
-	# jednostki sprzed #862 (nowsze, od Hajduka #961, nie mają utrzymania „sprzed”)
+	# jednostki sprzed #862 (nowsze, od Hajduka #961, nie mają utrzymania „sprzed”); liczby sprzed ×2 z #1025
 	for unit in UPKEEP_BEFORE_862.size():
 		if RecruitmentConfig.men_per_unit(unit) <= 10:
-			assert_eq(UnitTypes.upkeep(unit), UPKEEP_BEFORE_862[unit], "%s: utrzymanie bez zmian" % UnitTypes.unit_name(unit))
+			assert_eq(UPKEEP_BEFORE_1025[unit], UPKEEP_BEFORE_862[unit], "%s: utrzymanie bez zmian" % UnitTypes.unit_name(unit))
 	return true
 
 
@@ -98,8 +101,8 @@ func test_light_rebalance() -> bool:
 func test_server_migration_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	# 39 rodzajów w tej migracji; od #961 (Hajduk) najnowsze tabele są w *_hajduk.sql
-	var upkeep := UnitTypes.UPKEEP.slice(0, 39)
+	# 39 rodzajów w tej migracji; od #961 (Hajduk) najnowsze tabele są w *_hajduk.sql, utrzymanie sprzed #1025
+	var upkeep := UPKEEP_BEFORE_1025.slice(0, 39)
 	assert_true(sql.contains("UPKEEP = %s" % str(upkeep)) and sql.contains("array%s" % str(upkeep)), "utrzymanie")
 	for f in ["unit_upkeep", "unit_res_cost", "unit_goods_cost"]:
 		assert_true(sql.contains("revoke all on function private.%s(integer) from public, anon, authenticated" % f), f)

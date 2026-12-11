@@ -74,7 +74,7 @@ var ruler := ""
 ## Odblokowane jednostki dziedzictwa (#817): bez wpisu Donżon ich nie szkoli. Ustawia je main z serwera; nie trafia
 ## do zapisu.
 var legacy := LegacyUnits.new()
-## Machiny nieopłacone w ostatniej dobie utrzymania (#535, ADR 0145), {rodzaj: sztuki} z odpowiedzi serwera
+## Machiny nieopłacone w ostatniej dobie utrzymania (#535, ADR 0146), {rodzaj: sztuki} z odpowiedzi serwera
 ## (SiegeUpkeep.parse_unpaid). Nie idą do ataku; liczą się najpierw jako machiny z garnizonu. Zostaje w zapisie
 ## lokalnym (bitwa z botem bez sieci), ale nie idzie do `castles.data` (server_data).
 var siege_unpaid: Dictionary = {}

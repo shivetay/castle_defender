@@ -68,8 +68,8 @@ func test_stats_costs_and_techs_from_note() -> bool:
 			"Pikinier z notatki Jednostki")
 	assert_eq(UnitTypes.resource_cost(p), {R.FOOD: 20}, "20 żywności")
 	assert_eq(UnitTypes.goods_cost(p), {G.PIKE: 1, G.BREASTPLATE: 1}, "pika i napierśnik")
-	assert_eq([UnitTypes.upkeep(p), UnitTypes.carry(p), RecruitmentConfig.TRAIN_TIME_S[p]], [1, 5, 70],
-			"utrzymanie 1/h, udźwig 5, 70 s")
+	assert_eq([UnitTypes.upkeep(p), UnitTypes.carry(p), RecruitmentConfig.TRAIN_TIME_S[p]], [2, 5, 70],
+			"utrzymanie 2/h (ADR 0145), udźwig 5, 70 s")
 	var a := U.ARQUEBUSIER
 	assert_eq(UnitTypes.unit_name(a), "Hakownik", "nazwa")
 	assert_eq(UnitTypes.unit_class(a), C.RANGED, "strzelecka")
@@ -80,8 +80,8 @@ func test_stats_costs_and_techs_from_note() -> bool:
 			"Hakownik z notatki Jednostki")
 	assert_eq(UnitTypes.resource_cost(a), {R.FOOD: 23}, "23 żywności (strzelecka ×1,5, #862)")
 	assert_eq(UnitTypes.goods_cost(a), {G.ARQUEBUS: 1, G.BULLET: 15, G.POWDER: 3}, "hakownica, 15 kul i 3 prochu (#862)")
-	assert_eq([UnitTypes.upkeep(a), UnitTypes.carry(a), RecruitmentConfig.TRAIN_TIME_S[a]], [3, 5, 75],
-			"utrzymanie 3/h (#862), udźwig 5, 75 s")
+	assert_eq([UnitTypes.upkeep(a), UnitTypes.carry(a), RecruitmentConfig.TRAIN_TIME_S[a]], [6, 5, 75],
+			"utrzymanie 6/h (#862, ADR 0145), udźwig 5, 75 s")
 	for code in ["A24", "A55"]:
 		assert_true(not TechTree.effect(code).contains("wkrótce"), "%s ma już efekt" % code)
 	assert_true(TechTree.effect("A24").contains("Pikinier"), "A24 odblokowuje Pikiniera")

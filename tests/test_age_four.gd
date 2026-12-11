@@ -126,9 +126,9 @@ func test_age_four_curve() -> bool:
 	for level in range(16, 21):
 		forts.append(BuildConfig.time_mult(K.RAMPART, level))
 	assert_eq(forts, [870, 1045, 1245, 1495, 1795], "umocnienia 16–20: 720 + połowa przyrostu")
-	# Dwór (ADR 0123): przebudowa na epokę IV to suma dawnych poziomów 16–20, czas 48 h (#947)
+	# Dwór (ADR 0123): przebudowa na epokę IV to suma dawnych poziomów 16–20, czas 50 h (#947, ADR 0145)
 	assert_eq(BuildConfig.cost(K.MANOR, 20), [75500, 62200, 62200, 0] as Array[int], "przebudowa Dworu na IV")
-	assert_eq(BuildConfig.time_ms(K.MANOR, 20), 48 * HOUR, "przebudowa Dworu na IV: 48 h")
+	assert_eq(BuildConfig.time_ms(K.MANOR, 20), 50 * HOUR, "przebudowa Dworu na IV: 50 h")
 	assert_eq(BuildConfig.time_ms(K.TOWER, 20), 3500 * 60 * 1000, "Wieża IV.5: 58 h")
 	return true
 
@@ -150,8 +150,8 @@ func test_nothing_cheaper_or_shorter_on_15_to_16() -> bool:
 ## Premie poziomów 16–20 rosną w tempie 11–15 (ADR 0060): każda tabela ma 20 wartości i nic nie spada.
 func test_age_four_bonus_tables() -> bool:
 	var prod: Dictionary = EconomyConfig.BUILDING_PRODUCTION
-	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(15, 20), [890, 980, 1080, 1180, 1290], "Chata rębacza 16–20")
-	assert_eq((prod[K.FISHER][1] as Array).slice(15, 20), [630, 700, 770, 850, 930], "Rybak 16–20")
+	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(15, 20), [801, 882, 972, 1062, 1161], "Chata rębacza 16–20 (−10%, ADR 0145)")
+	assert_eq((prod[K.FISHER][1] as Array).slice(15, 20), [567, 630, 693, 765, 837], "Rybak 16–20 (−10%, ADR 0145)")
 	assert_eq(EconomyConfig.WAREHOUSE_CAPACITY.slice(15, 20), [17500, 20000, 23000, 26000, 29500], "Magazyn 16–20")
 	assert_eq(GoodsConfig.LEVEL_PERCENT.slice(15, 20), [1350, 1450, 1550, 1650, 1750], "tempo wytwórców 16–20")
 	assert_eq(BattleConfig.LEVEL_HP_PERCENT.slice(15, 20), [2210, 2430, 2660, 2900, 3150], "wytrzymałość 16–20")

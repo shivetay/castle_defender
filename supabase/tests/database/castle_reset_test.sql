@@ -29,7 +29,7 @@ where id = '00000000-0000-0000-0000-0000000560a1';
 insert into private.pve_awards (player_id, bot_idx, awarded_at)
   values ('00000000-0000-0000-0000-0000000560a1', 0, now() - interval '1 hour');
 
--- Zamek: Dwór 1, donżon i Kamieniołom 1 (kamień 60 na godzinę), zapasy `p_amounts`.
+-- Zamek: Dwór 1, donżon i Kamieniołom 1 (kamień 56 na godzinę, ADR 0145), zapasy `p_amounts`.
 create function pg_temp.castle(p_amounts jsonb) returns jsonb language sql as $$
   select jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Gród'),

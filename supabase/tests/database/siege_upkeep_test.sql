@@ -1,4 +1,4 @@
--- Testy utrzymania machin w złocie (#535, ADR 0145, migracja `*_siege_upkeep.sql`), uruchamiane przez
+-- Testy utrzymania machin w złocie (#535, ADR 0146, migracja `*_siege_upkeep.sql`), uruchamiane przez
 -- `supabase test db` (pgTAP). Kryteria: stawki małe 1, duże 3, ludzie-inżynierowie 0; w każdej dobie najpierw małe,
 -- potem duże, saldo nie schodzi poniżej 0; pierwszy zapis po migracji bez naliczeń wstecz; zapis gracza po pełnych
 -- dobach odejmuje złoto, zwraca je w `loot_applied` i pomniejsza budżet złota; najwyżej 7 dób naraz; gracz nie
@@ -143,7 +143,8 @@ reset role;
 select is((select paid from pg_temp.state()), 26::bigint, 'obcy gracz nie zmienił cudzego zamku');
 
 -- ---- start ataku z nieopłaconą machiną ----
--- Kot je 4 Ży/h, tarany 10 przy 20: mieszczą się, więc odmowa idzie tylko z utrzymania w złocie
+-- Kot je 8 Ży/h, 2 tarany 20 przy 20 (`unit_upkeep` ×2 z `*_slower_ages_numbers.sql`): mieszczą się, więc odmowa
+-- idzie tylko z utrzymania w złocie
 set local role service_role;
 select throws_ok(
   $$select * from public.begin_attack('00000000-0000-0000-0000-0000000535a1', null, 0::smallint, '[[22, 1]]', 1)$$,

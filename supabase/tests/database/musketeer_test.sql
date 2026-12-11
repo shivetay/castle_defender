@@ -16,7 +16,7 @@ select plan(50);
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(private.unit_carry(41), 5, 'Muszkieter: udźwig 5 jak Hakownik');
-select is(private.unit_upkeep(41), 1, 'Muszkieter: utrzymanie 1 żywności na godzinę');
+select is(private.unit_upkeep(41), 2, 'Muszkieter: utrzymanie 2 żywności na godzinę');
 select is(private.unit_class(41), 2, 'Muszkieter to klasa strzelecka');
 select is(private.unit_res_cost(41), '{0, 0, 24, 0}'::bigint[], 'Muszkieter: 24 żywności');
 select is(private.unit_goods_cost(41), '{"34": 15, "35": 3, "40": 1}'::jsonb, 'Muszkieter: muszkiet, 15 kul i 3 prochu');

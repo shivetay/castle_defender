@@ -29,7 +29,7 @@ select is(private.build_time_ms(0, 21), 10725000::bigint, 'wał V.1: ×2145 (179
 select is(private.build_time_ms(2, 22), 77100000::bigint, 'brama V.2: ×2570');
 select is(private.build_time_ms(26, 25), 21975000::bigint, 'fosa V.5: ×4395');
 select is(private.build_time_ms(5, 21), 0::bigint, 'Dwór w środku epoki V bez czasu (ADR 0123)');
-select is(private.build_time_ms(5, 25), 302400000::bigint, 'przebudowa Dworu na V: 84 h');
+select is(private.build_time_ms(5, 25), 309600000::bigint, 'przebudowa Dworu na V: 86 h (ADR 0145)');
 select is(private.build_time_ms(3, 26), 0::bigint, 'poziomu 26 nie ma');
 select is(private.new_building_ms(3, 21), 504000000::bigint, 'nowa Wieża od epoki V: poziom 21 ×200% (#950)');
 
