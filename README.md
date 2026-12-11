@@ -754,18 +754,21 @@ w sekcji „Następny etap”.
   znikają z armii razem z wyposażeniem (Jeździec z koniem), a ocalali, także wycofani, wracają do swoich
   oddziałów (#164). Budynki nie niszczą się na stałe. Skład fal i nagrody są tymczasowe.
 - Prowadzenie do 5 fal (#185, `scripts/world/tutorial_goals.gd`): pod górnym paskiem HUD-u pasek „Cel:”
-  z kolejnym krokiem, liczonym z gry (bez zapisu): Koszary i 6 żołnierzy, np. Chłopów (fala 1), 10 żołnierzy (fala 2),
-  A39 i Drzewcarz z toporami (fala 3), łańcuch łuczników (G18, Chata myśliwego, A40, Cięciwiarz, A41,
-  Łukmistrz, A42, Strzałmistrz, A44, Strzelnica), brama na drodze i 4 odcinki palisady (fala 4), Dwór 2
-  i armia 10 toporników, 6 łuczników, 6 oszczepników (fala 5). Gdy kroki danej fali są zrobione, celem
-  jest Oblężenie. Cele tylko podpowiadają, Oblężenia nie blokują. Po 5. fali komunikat sukcesu z nagrodą i koniec
-  prowadzenia. Test sprawdza, że obrona z tej ścieżki z bramą, palisadą i zadaniami domyślnymi wygrywa
-  każdą falę na kilku mapach.
+  z kolejnym krokiem, liczonym z gry (bez zapisu). Pierwsze 10 minut (#57, ADR 0142): Kwatery, 90 żołnierzy,
+  A39, Drzewcarz, 60 Toporników i zadanie obrony na ekranie Obrona (fala 1), a zaraz po fali 1 pierwsza Wyprawa
+  („Zdobądź 1. zamek”, licznik zdobytych botów z serwera). Dalej 150 żołnierzy (fala 2), łańcuch łuczników (G18,
+  Chata myśliwego, A40, Cięciwiarz, A41, Łukmistrz, A42, Strzałmistrz, A44, Strzelnica), brama na drodze i 4 odcinki
+  palisady (fala 4) i armia 10 toporników, 6 łuczników, 6 oszczepników (fala 5). Gdy kroki danej fali są zrobione,
+  celem jest Oblężenie. Cele tylko podpowiadają, Oblężenia ani Wyprawy nie blokują. Po 5. fali komunikat sukcesu
+  z nagrodą i koniec prowadzenia. Testy sprawdzają, że obrona z tej ścieżki z bramą, palisadą i zadaniami domyślnymi
+  wygrywa każdą falę na kilku mapach, obrona z pierwszych 10 minut odpiera falę 1, a jej wojsko zdobywa 1. zamek-bota.
 - Mini-samouczek UI (#251, `scripts/ui/tutorial_hints.gd`, `TutorialHints`): przy dwóch pierwszych
   celach pulsująca ramka wskazuje kolejne dotknięcie: Buduj → zakładka Wojsko → Koszary → Postaw, potem
   podpowiedź „Dotknij wolnego pola na mapie” i Gotowe; dalej Wojsko (albo Szkol na karcie Koszar) →
   Chłop → Szkol, póki z kolejką brakuje do 6 żołnierzy. Krok liczy się z celu i stanu interfejsu (bez
-  zapisu), więc po spełnieniu celu wskazanie samo przechodzi dalej; dalsze cele mają tylko tekst. Po
+  zapisu), więc po spełnieniu celu wskazanie samo przechodzi dalej. Przy pierwszej Wyprawie (#57) ramka prowadzi
+  przez Stróżę na mapie („Dotknij Stróży na mapie”) → Wyprawa na jej karcie → karta 1. zamku (bez niej Kampania
+  i jego kafelek) → Planuj → Dalej → Atakuj. Pozostałe cele mają tylko tekst. Po
   onboardingu okno `TutorialPrompt` pyta, czy wyłączyć samouczek; wybór (i ukończenie 5 fal) trzyma profil
   gracza (`tutorial` w `user://player.json`), więc Zacznij od nowa nie pokazuje samouczka komuś, kto go już
   przeszedł. W Ustawieniach jest przełącznik Samouczek: wł./wył. (wyłączenie z potwierdzeniem); ukończony
