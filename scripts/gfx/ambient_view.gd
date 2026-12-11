@@ -128,8 +128,9 @@ func _process(delta: float) -> void:
 		_update_tint()
 	_torch_layer.visible = torches_shown and visible and _torches.strength > 0.0
 	_snow_layer.visible = snowfall and visible
-	# lampki własnego zamku (jak pochodnie): plan ataku i powtórka rysują swoje w AttackPlanner
-	_lights_layer.visible = torches_shown and visible and not _lights.spots.is_empty()
+	# lampki własnego zamku (jak pochodnie): plan ataku i powtórka rysują swoje w AttackPlanner; w bitwie (life
+	# wyłączone) chowają się, bo warstwa leży nad jednostkami, a świeci także w dzień
+	_lights_layer.visible = torches_shown and life and visible and not _lights.spots.is_empty()
 	_lights.glow = _torches.strength
 	var t := int(_time * TICK_HZ)
 	if t != _tick:

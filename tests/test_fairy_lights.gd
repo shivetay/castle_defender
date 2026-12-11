@@ -19,8 +19,17 @@ func test_lights_on_walls_gate_towers_and_manor() -> bool:
 	var ew := BuildingTypes.E | BuildingTypes.W
 	for kind: int in [K.PALISADE, K.RAMPART]:
 		assert_true(t.lights(kind, 3, INTACT, ew).size() >= 2, "mur %d: girlanda" % kind)
-	for kind: int in [K.GATE, K.TOWER, K.WATCHTOWER, K.MANOR]:
-		for level: int in [3, 12]:
+	var ns := BuildingTypes.N | BuildingTypes.S
+	for level: int in [3, 11, 16, 21]:
+		for kind: int in [K.PALISADE, K.RAMPART]:
+			assert_true(t.lights(kind, level, INTACT, ew).size() >= 3, "mur %d/%d E-W: girlanda" % [kind, level])
+			assert_true(t.lights(kind, level, INTACT, ns).size() >= 3, "mur %d/%d N-S: girlanda" % [kind, level])
+		assert_true(t.lights(K.GATE, level, INTACT, 0, true).size() >= 3, "pionowa brama %d: girlanda" % level)
+	# baszta stoi od epoki III, Bastion od epoki V
+	var cases := {K.GATE: [3, 12, 16, 21], K.TOWER: [3, 12, 16, 21], K.WATCHTOWER: [3, 12, 16, 21],
+			K.MANOR: [3, 12, 16, 21], K.ROUND_TOWER: [12, 16, 21], K.BASTION: [21]}
+	for kind: int in cases:
+		for level: int in cases[kind]:
 			assert_true(t.lights(kind, level, INTACT).size() >= 3, "%d/%d: girlanda" % [kind, level])
 	for kind: int in [K.LUMBER_HUT, K.KEEP, K.BARRACKS]:
 		assert_true(t.lights(kind, 3, INTACT).is_empty(), "%d: bez lampek" % kind)
@@ -50,7 +59,15 @@ func test_lights_sit_on_the_building() -> bool:
 				assert_true(Rect2i(Vector2i.ZERO, img.get_size()).has_point(Vector2i(s.x, s.y)), "w obrazie")
 				var c := img.get_pixel(s.x, s.y)
 				assert_eq(c.a, 1.0, "%d/%d: lampka na budynku (%d, %d)" % [kind, level, s.x, s.y])
-				assert_true(not Palette.BUILDING_FLAGS.has(c) and c != Palette.TIMBER[0], "nie na proporcu i drzwiach")
+				assert_true(not Palette.BUILDING_FLAGS.has(c), "nie na proporcu")
+				var door := plain.door(kind, level)
+				assert_true(door == BuildingTextures.NO_DOOR or not Rect2i(door, Vector2i(2, 2)).has_point(
+						Vector2i(s.x, s.y)), "nie na drzwiach")
+				if kind != K.MANOR:
+					var top := 0
+					while img.get_pixel(s.x, top).a < 1.0:
+						top += 1
+					assert_true(s.y <= top + 1, "%d/%d: na górnej krawędzi (%d, %d)" % [kind, level, s.x, s.y])
 				assert_true(not cols.has(s.x), "jedna lampka w kolumnie")
 				cols[s.x] = true
 				assert_eq(s.x % 2, 0, "co druga kolumna")
@@ -104,4 +121,9 @@ func test_spots_of_castle() -> bool:
 	for s in own:
 		assert_true(spots.has(Vector3i(origin.x + s.x, origin.y + s.y, s.z)), "lampka Dworu na mapie")
 	assert_true(FairyLights.spots_of(g, t, {}, {manor: true}).size() == spots.size() - own.size(), "ukryty bez lampek")
+	var cracked := FairyLights.spots_of(g, t, {tower: BuildingTypes.State.CRACKED})
+	var tower_own := t.lights(K.TOWER, g.levels[tower], INTACT, g.wall_mask(tower), g.is_vertical(tower),
+			CastleView.lean_of(g, tower), g.cells_of(tower))
+	assert_true(not tower_own.is_empty(), "wieża ma lampki")
+	assert_eq(cracked.size(), spots.size() - tower_own.size(), "uszkodzona wieża bez lampek")
 	return true

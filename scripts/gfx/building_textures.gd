@@ -124,11 +124,11 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 		_used[k] = img.get_used_rect()
 		_flags[k] = find_flags(img)
 		_doors[k] = find_door(img)
+		# mur ciągnący się na północ, pionowa brama i przybudówka oparta od północy: górny brzeg to styk, nie niebo
+		var open_top := m & BuildingTypes.N == 0 and not v and ln != BuildingArt.Lean.NORTH
 		var lit := festive and state == BuildingTypes.State.INTACT and FairyLights.has_lights(kind)
-		_lights[k] = FairyLights.detect(img, kind) if lit else ([] as Array[Vector3i])
+		_lights[k] = FairyLights.detect(img, kind, open_top, _doors[k]) if lit else ([] as Array[Vector3i])
 		if winter:
-			# mur ciągnący się na północ, pionowa brama i przybudówka oparta od północy: górny brzeg to styk, nie niebo
-			var open_top := m & BuildingTypes.N == 0 and not v and ln != BuildingArt.Lean.NORTH
 			SnowCover.apply(img, open_top, state == BuildingTypes.State.INTACT)
 		tex = ImageTexture.create_from_image(img)
 		_cache[k] = tex

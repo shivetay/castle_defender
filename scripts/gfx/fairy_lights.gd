@@ -41,7 +41,8 @@ func _draw() -> void:
 		draw_rect(Rect2(s.x, s.y, 1, 1), col)
 		if glow > 0.0:
 			var halo := Color(col, GLOW_ALPHA * glow)
-			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			# łuna tylko w pionie: lampki co 2 px, więc w poziomie łuny sąsiadów nakładałyby się
+			for d: Vector2i in [Vector2i.UP, Vector2i.DOWN]:
 				draw_rect(Rect2(s.x + d.x, s.y + d.y, 1, 1), halo)
 
 
@@ -66,17 +67,34 @@ static func roof_colors() -> Array[Color]:
 	return out
 
 
-## Lampki na obrazie budynku `kind` (przed śniegiem), w pikselach obrazu, co drugą kolumnę. Dwór: pod okapem dachu,
-## a bez dachu na obrazie jak reszta, na górnej krawędzi sylwetki.
-static func detect(img: Image, kind: int) -> Array[Vector3i]:
+## Lampki na obrazie budynku `kind` (przed śniegiem), w pikselach obrazu. Zwykle co drugą kolumnę na górnej krawędzi
+## sylwetki; Dwór pod okapem dachu (bez dachu na obrazie jak reszta). `open_top` fałsz (mur ciągnący się na północ,
+## pionowa brama, jak w SnowCover): górny brzeg to styk kratek, więc girlanda biegnie co drugi wiersz po zachodniej
+## ścianie. `door`: lewy górny róg drzwi 2×2 (BuildingTextures.find_door) albo NO_DOOR; na drzwiach lampek nie ma.
+static func detect(img: Image, kind: int, open_top: bool = true,
+		door: Vector2i = BuildingTextures.NO_DOOR) -> Array[Vector3i]:
+	var door_rect := Rect2i(door, Vector2i(2, 2)) if door != BuildingTextures.NO_DOOR else Rect2i()
 	if kind == BuildingTypes.Kind.MANOR:
-		var eave := _under_eave(img)
+		var eave := _under_eave(img, door_rect)
 		if not eave.is_empty():
 			return eave
-	return _along_top(img)
+	if not open_top:
+		return _along_side(img, door_rect)
+	return _along_top(img, door_rect)
 
 
-static func _along_top(img: Image) -> Array[Vector3i]:
+static func _along_side(img: Image, door_rect: Rect2i) -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	for y in range(0, img.get_height(), 2):
+		for x in img.get_width():
+			if img.get_pixel(x, y).a >= 1.0:
+				if _bulb_ok(img, x, y, door_rect):
+					out.append(Vector3i(x, y, y / 2))
+				break
+	return out
+
+
+static func _along_top(img: Image, door_rect: Rect2i) -> Array[Vector3i]:
 	var w := img.get_width()
 	var top: Array[int] = []
 	for x in w:
@@ -88,12 +106,12 @@ static func _along_top(img: Image) -> Array[Vector3i]:
 		var y := top[x] + 1
 		if y >= img.get_height() or img.get_pixel(x, y).a < 1.0:
 			y = top[x]
-		if _bulb_ok(img, x, y):
+		if _bulb_ok(img, x, y, door_rect):
 			out.append(Vector3i(x, y, x / 2))
 	return out
 
 
-static func _under_eave(img: Image) -> Array[Vector3i]:
+static func _under_eave(img: Image, door_rect: Rect2i) -> Array[Vector3i]:
 	var roofs := {}
 	for c in roof_colors():
 		roofs[c.to_rgba32()] = true
@@ -102,10 +120,18 @@ static func _under_eave(img: Image) -> Array[Vector3i]:
 		for y in range(img.get_height() - 2, -1, -1):
 			var below := img.get_pixel(x, y + 1)
 			if roofs.has(img.get_pixel(x, y).to_rgba32()) and below.a >= 1.0 and not roofs.has(below.to_rgba32()):
-				if _bulb_ok(img, x, y + 1):
+				if _bulb_ok(img, x, y + 1, door_rect):
 					out.append(Vector3i(x, y + 1, x / 2))
 				break
-	return out
+	# bez lampek poza linią okapu (np. przy kominie): odstające od mediany o więcej niż 1 px
+	if out.size() < 3:
+		return out
+	var ys: Array[int] = []
+	for s in out:
+		ys.append(s.y)
+	ys.sort()
+	var median := ys[ys.size() / 2]
+	return out.filter(func(s: Vector3i) -> bool: return absi(s.y - median) <= 1)
 
 
 ## Pierwszy pełny piksel kolumny od góry albo -1.
@@ -124,10 +150,10 @@ static func _spike(top: Array[int], x: int) -> bool:
 	return lowest < 0 or top[x] < lowest - SPIKE
 
 
-## Lampka tylko na pełnym pikselu, nie na proporcu ani drzwiach (TIMBER[0]).
-static func _bulb_ok(img: Image, x: int, y: int) -> bool:
+## Lampka tylko na pełnym pikselu, nie na proporcu ani drzwiach.
+static func _bulb_ok(img: Image, x: int, y: int, door_rect: Rect2i) -> bool:
 	var c := img.get_pixel(x, y)
-	return c.a >= 1.0 and c != Palette.TIMBER[0] and not Palette.BUILDING_FLAGS.has(c)
+	return c.a >= 1.0 and not door_rect.has_point(Vector2i(x, y)) and not Palette.BUILDING_FLAGS.has(c)
 
 
 ## Lampki zamku w pikselach mapy (jak _flag_spots w AmbientView): tylko całe budynki, bez ukrytych (`hidden`,
