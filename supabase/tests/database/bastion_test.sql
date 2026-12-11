@@ -1,5 +1,5 @@
 -- Testy Bastionu (#959, ADR 0137, migracja `*_bastion.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: Bastion (rodzaj 52) kosztuje i buduje się od poziomu 21 (baza [150, 120, 80, 0], 60 s), wymaga O14, stoi
+-- Kryteria: Bastion (rodzaj 52) kosztuje i buduje się od poziomu 21 (baza [150, 120, 80, 10], 60 s), wymaga O14, stoi
 -- 2×2 z grotem 0..7 w ósmym polu wpisu, a limit to 2 przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu.
 -- Te same liczby liczy `tests/test_bastion.gd`. Właściciel zapisuje swój zamek epoki V z Bastionami, obcy gracz cudzego
 -- nie zmieni, zamek epoki IV Bastionu nie postawi, a gracz nie woła funkcji serwera. Testy biegną też na projekcie
@@ -11,7 +11,7 @@ set search_path = public, extensions;
 select plan(28);
 
 -- ---- koszt i czas od poziomu 21 ----
-select is(private.build_cost(52, 21), '{35700, 28560, 19040, 0}'::bigint[], 'Bastion V.1: 23800 procent kosztu bazowego');
+select is(private.build_cost(52, 21), '{35700, 28560, 19040, 2380}'::bigint[], 'Bastion V.1: 23800 procent kosztu bazowego');
 select is(private.build_cost(52, 25), '{74100, 59280, 39520, 0}'::bigint[], 'Bastion V.5: 49400 procent');
 select is(private.build_time_ms(52, 1), 60000::bigint, 'czas poziomu bazowego: 60 s');
 select is(private.build_time_ms(51, 1), 65000::bigint, 'Odlewnia dalej 65 s');

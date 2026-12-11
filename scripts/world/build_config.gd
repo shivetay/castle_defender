@@ -77,8 +77,9 @@ const BASE_COST := {
 	K.FOUNDRY: [120, 80, 30, 0],
 	## Bastion (#959, ADR 0137): TYMCZASOWY koszt bazowy Baszty okrągłej ×2 ([260, 120, 80, 0]) z drewnem przyciętym do 150,
 	## żeby każdy poziom mieścił się w zamku z jednym Magazynem (ADR 0022); płaci się od poziomu 21, czyli
-	## V.1 = 35700/28560/19040, bez złota.
-	K.BASTION: [150, 120, 80, 0],
+	## V.1 = 35700/28560/19040. Do tego 10 złota bazowo (decyzja właścicielki, #959), czyli V.1 = 2380 złota; złoto nie ma
+	## limitu pojemności.
+	K.BASTION: [150, 120, 80, 10],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {

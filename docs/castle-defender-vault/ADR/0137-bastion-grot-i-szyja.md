@@ -36,7 +36,9 @@ zatwierdziła makietę (11.12.2026).
   (jak Basteja, #444). Symulacja zostaje deterministyczna w stałym kroku.
 - **Koszt i czas.** Baza Baszty okrągłej ×2 ([260, 120, 80, 0]) z drewnem przyciętym do 150, bo 260 drewna ×23800%
   (61880) nie mieści się w zamku z jednym Magazynem V.1 (36000, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]):
-  [150, 120, 80, 0] płacona od poziomu 21 (V.1 = 35700/28560/19040), czas bazowy 60 s. TYMCZASOWE.
+  [150, 120, 80, 10] płacona od poziomu 21 (V.1 = 35700/28560/19040 i 2380 złota), czas bazowy 60 s. Bastion ma być
+  droższy, a drewna nie da się podnieść, więc właścicielka dodała 10 złota bazowo (jak Stanica zwiadu); złoto nie ma
+  limitu pojemności. TYMCZASOWE.
 - **Wygląd.** Rysunek w kodzie (`AgeVBuildingArt.draw_bastion`), paleta AGE_V: wał z darnią, ceglana okładzina czół
   i barków, goły stok ziemny od szyi, 2 px lica skarpy pod krawędziami od południa, krótki cień. V.2 piaskowcowy gzyms,
   pomost z desek i działo przy grocie, V.3 strzelnice, V.4 piaskowcowe narożniki i dwa działa na barkach wzdłuż kurtyny,
