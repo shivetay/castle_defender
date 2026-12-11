@@ -173,11 +173,11 @@ const AGE_GOODS_COST := {
 
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny, Harcownik) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
-## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 2 (#963, decyzja właścicielki).
+## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 5 jak Hakownik (#963, decyzja właścicielki).
 ## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_musketeer.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 2]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).

@@ -60,8 +60,8 @@ func test_stats_costs_and_tech_from_note() -> bool:
 			"Muszkieter z notatki Jednostki")
 	assert_eq(UnitTypes.resource_cost(u), {R.FOOD: 24}, "24 żywności")
 	assert_eq(UnitTypes.goods_cost(u, 4), {G.MUSKET: 1, G.BULLET: 15, G.POWDER: 3}, "muszkiet, 15 kul i 3 prochu")
-	assert_eq([UnitTypes.upkeep(u), UnitTypes.carry(u), RecruitmentConfig.TRAIN_TIME_S[u]], [1, 2, 80],
-			"utrzymanie 1/h, udźwig 2, 80 s")
+	assert_eq([UnitTypes.upkeep(u), UnitTypes.carry(u), RecruitmentConfig.TRAIN_TIME_S[u]], [1, 5, 80],
+			"utrzymanie 1/h, udźwig 5 jak Hakownik, 80 s")
 	assert_eq(RecruitmentConfig.men_per_unit(u), RecruitmentConfig.MEN_PER_CLASS[C.RANGED], "ludzie jak strzelcy")
 	assert_true(UnitTypes.in_attack(u) and UnitTypes.in_defense(u), "atakuje i broni")
 	return true

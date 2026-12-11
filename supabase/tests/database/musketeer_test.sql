@@ -1,7 +1,7 @@
 -- Testy Muszkietera (#963, ADR 0135, migracja `*_musketeer.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: serwer zna 42 rodzaje jednostek, 41 towarów i 105 technologii; Muszkieter (41) to piechota strzelecka
 -- (klasa 2) epoki V z Placu łuczniczego (20) po A15 Muszkiet (epoka V, wymaga A13). Koszt 24 żywności, muszkiet (40),
--- 15 kul (34) i 3 prochu (35), udźwig 2, utrzymanie 1, szkolenie 80 s, siła obrony 20 (w garnizonie 21). Muszkiet robi
+-- 15 kul (34) i 3 prochu (35), udźwig 5, utrzymanie 1, szkolenie 80 s, siła obrony 20 (w garnizonie 21). Muszkiet robi
 -- Puszkarz (43) od poziomu 21 (V.1) z 3 żelaza i drewna, 18 na godzinę na V.1. Bez towarów zapis odpada
 -- (`unit_no_goods`), zamek epoki IV dostaje `unit_age`, a bez A15 `unit_locked`; A15 w epoce IV i bez A13 też odpada.
 -- Te same liczby liczy `tests/test_musketeer.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni, a gracz
@@ -14,7 +14,7 @@ select plan(47);
 
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 42, '42 rodzaje jednostek (Muszkieter 41)');
-select is(private.unit_carry(41), 2, 'Muszkieter: udźwig 2');
+select is(private.unit_carry(41), 5, 'Muszkieter: udźwig 5 jak Hakownik');
 select is(private.unit_upkeep(41), 1, 'Muszkieter: utrzymanie 1 żywności na godzinę');
 select is(private.unit_class(41), 2, 'Muszkieter to klasa strzelecka');
 select is(private.unit_res_cost(41), '{0, 0, 24, 0}'::bigint[], 'Muszkieter: 24 żywności');
