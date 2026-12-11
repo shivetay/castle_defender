@@ -19,8 +19,8 @@ var squads: Array = []
 var patrols: Array = []
 ## Odsłonięte pułapki: [rodzaj, kratka].
 var traps: Array = []
-## Odsłonięte budynki z serwera (zwiad na gracza): [prostokąt, rodzaj, poziom]. Przy zamku-bocie
-## puste, bo plan ma cały zamek w siatce.
+## Odsłonięte budynki z serwera (zwiad na gracza): [prostokąt, rodzaj, poziom, grot]. Grot (BuildingTypes.Facing)
+## ma tylko Bastion (#959), reszta -1. Przy zamku-bocie puste, bo plan ma cały zamek w siatce.
 var buildings: Array = []
 
 ## Najwięcej wpisów z serwera w każdej liście (zamek ma ich mniej).
@@ -153,13 +153,17 @@ static func from_server(raw: Variant) -> ScoutIntel:
 		return intel
 	intel.region = area
 	for e: Variant in _list(d.get("buildings")):
-		var b := _ints(e, 6)
+		# Bastion (#959) ma siódme pole: grot 0..7 (`private.scout_intel`); spoza zakresu albo u innych rodzajów -1
+		var b := _ints(e, 7) if e is Array and (e as Array).size() == 7 else _ints(e, 6)
 		if b.is_empty():
 			continue
 		var rect := Rect2i(b[0], b[1], b[2], b[3])
+		var facing := -1
+		if b.size() == 7 and BuildingTypes.has_facing(b[4]) and b[6] >= 0 and b[6] < BuildingTypes.FACING_DIRS.size():
+			facing = b[6]
 		if rect.size.x >= 1 and rect.size.y >= 1 and map.encloses(rect) and area.intersects(rect) \
 				and b[4] >= 0 and b[4] < BuildingTypes.count():
-			intel.buildings.append([rect, b[4], clampi(b[5], 0, Ages.MAX_TOTAL_LEVEL)])
+			intel.buildings.append([rect, b[4], clampi(b[5], 0, Ages.MAX_TOTAL_LEVEL), facing])
 	for e: Variant in _list(d.get("squads")):
 		var q := _ints(e, 3)
 		if not q.is_empty() and q[0] >= UnitTypes.ENGINEERING and q[0] < RecruitmentConfig.CLASS_NAMES.size() \

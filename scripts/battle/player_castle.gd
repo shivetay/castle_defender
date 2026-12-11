@@ -126,7 +126,7 @@ static func fog_target(seed_value: int, footprint: Array[Rect2i], keep: Rect2i, 
 		return null
 	for e: Array in scout.buildings:
 		if e[0] != keep:
-			grid.place_outline(e[0] as Rect2i, int(e[1]), int(e[2]))
+			grid.place_outline(e[0] as Rect2i, int(e[1]), int(e[2]), int(e[3]))
 	for r in footprint:
 		# zaślepka: rodzaj i tak ukryty (zarys), a plan potrzebuje tylko kratek budynku
 		grid.place_outline(r, HIDDEN_KIND, 1)
