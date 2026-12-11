@@ -214,9 +214,10 @@ begin
   from private.castle_levels(p_castle) b where b.kind = 5 order by b.id limit 1;
   v_manor := coalesce(v_manor, 1);
   -- Bastion (#959, BuildConfig.count_limit): BASTION_LIMIT_FIRST = 2 przy Dworze V.1 i o jeden więcej na każdy kolejny
-  -- poziom Dworu, z placami budowy i ruinami; przed epoką V żadnego
+  -- poziom Dworu, z placami budowy i ruinami; przed epoką V żadnego. Case w nawiasie, bo warunek `if` kończy się
+  -- na pierwszym `then` poza nawiasami
   if (select count(*) from private.castle_levels(p_castle) b where b.kind = 52)
-      > case when v_manor >= 21 then 2 + (v_manor - 21) else 0 end then
+      > (case when v_manor >= 21 then 2 + (v_manor - 21) else 0 end) then
     return 'bad_building';
   end if;
   if exists (select 1 from private.castle_levels(p_castle) b
@@ -380,7 +381,9 @@ as $$
           private.json_int(e.v -> 6, 1, 64)::integer as h,
           private.json_int(e.v -> 1, 0, 255)::integer as kind,
           least(greatest(private.json_int(e.v -> 2, -1000, 1000), 0), 5)::integer as level,
-          case when jsonb_array_length(e.v) = 8 then private.json_int(e.v -> 7, 0, 7)::integer end as facing,
+          -- zagnieżdżony case: długość tylko dla tablicy (kolejność warunków w AND nie jest pewna)
+          case when jsonb_typeof(e.v) = 'array' then
+            case when jsonb_array_length(e.v) = 8 then private.json_int(e.v -> 7, 0, 7)::integer end end as facing,
           e.ord
         from jsonb_array_elements(
             case when jsonb_typeof(p_castle -> 'grid' -> 'buildings') = 'array'
