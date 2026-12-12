@@ -53,9 +53,9 @@ select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_bu
     to_jsonb(array_fill(3, array[24])))))), 42, 'zapas starszego klienta: wszystkie towary (42 od #964)');
 select is((select array[min(rate) filter (where good = 24), min(rate) filter (where good = 25)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 13, 0, 0, 2, 2]]}}')),
-  '{10, 10}'::bigint[], 'tempo Kuźni III.3: 10 mieczy i 10 halabard na godzinę');
+  '{20, 20}'::bigint[], 'tempo Kuźni III.3 przy pełnym skupieniu (#981): 20 mieczy albo 20 halabard na godzinę');
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 11, 0, 0, 2, 2]]}}'),
-  '{32, 0, 0, 0}'::bigint[], 'zużycie Kuźni III.1: 8 drewna na miecze i 24 na halabardy na godzinę');
+  '{48, 0, 0, 0}'::bigint[], 'zużycie Kuźni III.1: halabardy (3 drewna) × 8 × 2 przy pełnym skupieniu (#981)');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.

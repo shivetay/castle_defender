@@ -185,6 +185,11 @@ const LEVEL_PERCENT: Array[int] = [100, 150, 200, 275, 350, 425, 500, 575, 650, 
 		850, 950, 1050, 1150, 1250, 1350, 1450, 1550, 1650, 1750, 1850, 1950, 2050, 2150, 2250]
 ## Puste strzały w zbrojowni zmniejszają tempo strzelania wież i strzelców do tylu procent.
 const NO_ARROWS_FIRE_PERCENT := 50
+## Skupienie produkcji (#981, ADR 0147): każdy przepis ma wagę 0–FOCUS_MAX, domyślnie FOCUS_DEFAULT. Budynek dzieli
+## swoją moc (tyle przepisów, ile ma czynnych, każdy w pełnym tempie) według wag, więc równe wagi dają dzisiejsze tempo,
+## a cała waga na jednym przepisie daje mu tyle razy więcej, ile przepisów ma budynek.
+const FOCUS_MAX := 4
+const FOCUS_DEFAULT := 2
 
 
 static func count() -> int:
@@ -209,6 +214,44 @@ static func output_factor(recipe: int, producers: Dictionary) -> int:
 	if RECIPES[recipe][0] == FOUNDRY_PRODUCER and producers.has(FOUNDRY_KEY):
 		return FOUNDRY_IRON_FACTOR
 	return 1
+
+
+## Przepisy wytwórcy `producer` czynne w budynku na poziomie `level`, w kolejności RECIPES.
+static func recipes_at(producer: String, level: int) -> Array[int]:
+	var out: Array[int] = []
+	for recipe in RECIPES.size():
+		if RECIPES[recipe][0] == producer and level >= int(RECIPES[recipe][1]):
+			out.append(recipe)
+	return out
+
+
+## Wszystkie przepisy wytwórcy `producer` (bez progu poziomu), w kolejności RECIPES.
+static func recipes_of(producer: String) -> Array[int]:
+	return recipes_at(producer, LEVEL_PERCENT.size())
+
+
+## Czy wytwórca ma co najmniej dwa przepisy, czyli czy da się skupić jego produkcję (#981).
+static func has_focus(producer: String) -> bool:
+	return recipes_of(producer).size() >= 2
+
+
+## Cykle na godzinę przepisu `recipe` w budynku na poziomie `level` przy wagach skupienia `focus` (indeks = przepis,
+## #981): udział przepisu w mocy budynku to jego waga przez sumę wag czynnych przepisów budynku, a moc to tyle pełnych
+## temp przepisu, ile przepisów jest czynnych. Pusta tablica wag albo budynek z jednym przepisem: tempo bez skupienia.
+static func focused_cycles_per_hour(recipe: int, level: int, focus: Array[int]) -> int:
+	var base := cycles_per_hour(recipe, level)
+	if base <= 0 or focus.is_empty():
+		return base
+	var active := recipes_at(RECIPES[recipe][0] as String, level)
+	if active.size() < 2:
+		return base
+	var total := 0
+	for r in active:
+		total += focus[r]
+	if total <= 0:
+		return 0
+	@warning_ignore("integer_division")
+	return base * active.size() * focus[recipe] / total
 
 
 ## Cykle na godzinę przepisu `recipe` w budynku na poziomie `level` (0, gdy poziom za niski).

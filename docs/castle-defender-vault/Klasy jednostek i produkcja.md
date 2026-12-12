@@ -103,6 +103,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 - Puklerznik ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]], #468) = 15 żywności + miecz z Kuźni + tarcza od Skórnika (1 żelazo pośrednio, liczby tymczasowe), utrzymanie 1/h, A50, Kwatery. Nowy kafelek bez ewolucji. Metalowy puklerz z Kuźni w późniejszej epoce: #534.
 - Towar trafia do magazynu zbrojowni (limit jak przy surowcach). Rekrutacja zużywa towar, np. Łucznik = 10 żywności + 1 łuk + 20 strzał, Tarczownik = 10 żywności + 1 tarcza + 1 skórzany pancerz.
 - Poziom budynku produkcyjnego przyspiesza produkcję i odblokowuje lepszy towar (np. Łukmistrz 3 → łuk refleksyjny).
+- Wytwórca z kilkoma wyrobami robi je naraz, każdy w pełnym tempie. Gracz może skupić produkcję w Statystykach Dworu (zakładka Produkcja): waga 0–4 każdego wyrobu dzieli moc budynku, więc więcej jednego to mniej pozostałych, a cała moc na jednym wyrobie daje go tyle razy więcej, ile wyrobów robi budynek. Serwer pilnuje mocy całego budynku ([[ADR/0147-skupienie-produkcji-przelewa-moc-budynku|ADR 0147]], #981).
 - Wieże i strzelcy w obronie zużywają zapas strzał. Pusty magazyn strzał = obrońcy strzelają o 50% wolniej. To daje atakującemu cel dla Żagwiarza i Sabotażu.
 - Konie ze Masztalni wracają do magazynu, jeśli jeździec przeżyje bitwę.
 - Serwer liczy zużycie towarów przy rekrutacji, pułapkach i u wytwórców: zapis z jednostką bez towarów albo z bronią bez żelaza jest odrzucany ([[ADR/0035-serwer-liczy-dolna-granice-zuzycia-towarow|ADR 0035]]).

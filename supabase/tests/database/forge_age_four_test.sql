@@ -31,12 +31,12 @@ select is((select array[min(rate) filter (where good = 31), min(rate) filter (wh
 select is((select array[min(rate) filter (where good = 31), min(rate) filter (where good = 32),
       min(rate) filter (where good = 33), min(rate) filter (where good = 34), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2], [7, 37, 16, 4, 0, 2, 2],
-      [8, 12, 16, 8, 0, 2, 2]]}}')), '{13, 13, 13, 400, 42}'::bigint[],
-  'IV.1: 13 toporów, 13 pik, 13 napierśników i 400 kul na godzinę, plan 42 towarów (od #964)');
-select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 15, 0, 0, 2, 2]]}}'), '{48, 0, 0, 0}'::bigint[],
-  'Kuźnia III.5: drewno tylko mieczy i halabard');
-select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}'), '{130, 0, 0, 0}'::bigint[],
-  'Kuźnia IV.1: 13 × (1 + 3 + 1 + 4 + 1) drewna (od #534 z puklerzem żelaznym), bez złota (ADR 0033)');
+      [8, 12, 16, 8, 0, 2, 2]]}}')), '{65, 65, 39, 1600, 42}'::bigint[],
+  'IV.1 przy pełnym skupieniu (#981): 65 toporów, 65 pik (Kuźnia ×5), 39 napierśników (×3) i 1600 kul (×4) na godzinę, plan 42 towarów');
+select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 15, 0, 0, 2, 2]]}}'), '{72, 0, 0, 0}'::bigint[],
+  'Kuźnia III.5: halabardy (3 drewna) × 12 × 2 przy pełnym skupieniu (#981), bez przepisów epoki IV');
+select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}'), '{260, 0, 0, 0}'::bigint[],
+  'Kuźnia IV.1: piki (4 drewna) × 13 × 5 przepisów przy pełnym skupieniu (#981), bez złota (ADR 0033)');
 
 -- ---- zbrojownia ----
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
@@ -122,9 +122,9 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a6211', 77, 8, pg_temp.castle(pg_temp.goods(0)))$$,
   'właściciel zakłada zamek epoki IV z Kuźnią IV.1 i 35 towarami');
-select throws_ok($$update public.castles set data = pg_temp.castle(pg_temp.goods(5))
+select throws_ok($$update public.castles set data = pg_temp.castle(pg_temp.goods(10))
   where player_id = '00000000-0000-0000-0000-0000000a6211'$$, 'PT422', 'goods_too_fast',
-  '5 pik zaraz po zapisie odrzucone');
+  '10 pik zaraz po zapisie odrzucone (do 65 na godzinę przy pełnym skupieniu, #981)');
 reset role;
 select pg_temp.age_castle('00000000-0000-0000-0000-0000000a6211', interval '1 hour');
 set local role authenticated;

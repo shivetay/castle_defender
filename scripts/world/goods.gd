@@ -12,6 +12,8 @@ const MS_PER_HOUR := 3600 * 1000
 
 var amounts: Array[int] = []
 var last_update_ms := 0
+## Wagi skupienia produkcji każdego przepisu (#981, ADR 0147), 0–GoodsConfig.FOCUS_MAX.
+var focus: Array[int] = []
 ## Ułamki cykli każdego przepisu (cykl × milisekunda).
 var _progress: Array[int] = []
 
@@ -21,6 +23,7 @@ func _init(now_ms: int = 0) -> void:
 		amounts.append(0)
 	for recipe in GoodsConfig.RECIPES.size():
 		_progress.append(0)
+		focus.append(GoodsConfig.FOCUS_DEFAULT)
 	last_update_ms = now_ms
 
 
@@ -40,6 +43,28 @@ static func producers(grid: BuildGrid) -> Dictionary:
 			out[producer] = [] as Array[int]
 		(out[producer] as Array[int]).append(grid.levels[id])
 	return out
+
+
+## Cykle na godzinę przepisu `recipe` we wszystkich budynkach wytwórcy z `producers_by_kind` (jak z producers()),
+## przy wagach skupienia zamku (#981).
+func cycles_per_hour(recipe: int, producers_by_kind: Dictionary) -> int:
+	var n := 0
+	for level: int in producers_by_kind.get(GoodsConfig.RECIPES[recipe][0], []) as Array:
+		n += GoodsConfig.focused_cycles_per_hour(recipe, level, focus)
+	return n
+
+
+## Ustawia wagę skupienia przepisu `recipe` (przycięta do 0–FOCUS_MAX). Przed zmianą naliczasz produkcję do teraz
+## (update), żeby miniony czas liczył się według starych wag.
+func set_focus(recipe: int, value: int) -> void:
+	focus[recipe] = clampi(value, 0, GoodsConfig.FOCUS_MAX)
+
+
+## Równe wagi wszystkich przepisów wytwórcy `producer` (przycisk „Równo” w statystykach, #981).
+func reset_focus(producer: String) -> void:
+	for recipe in GoodsConfig.recipes_of(producer):
+		focus[recipe] = GoodsConfig.FOCUS_DEFAULT
+
 
 
 func is_full(good: int) -> bool:
@@ -82,13 +107,10 @@ func advance(ms: int, producers_by_kind: Dictionary, economy: Economy) -> Array[
 	before.assign(amounts)
 	ms = clampi(ms, 0, EconomyConfig.MAX_CATCH_UP_MS)
 	for recipe in GoodsConfig.RECIPES.size():
-		var levels: Array = producers_by_kind.get(GoodsConfig.RECIPES[recipe][0], [])
-		if levels.is_empty():
+		if not producers_by_kind.has(GoodsConfig.RECIPES[recipe][0]):
 			continue
-		var per_hour := 0
-		for level: int in levels:
-			per_hour += GoodsConfig.cycles_per_hour(recipe, level)
-		_run(recipe, ms, per_hour, economy, GoodsConfig.output_factor(recipe, producers_by_kind))
+		_run(recipe, ms, cycles_per_hour(recipe, producers_by_kind), economy,
+				GoodsConfig.output_factor(recipe, producers_by_kind))
 	var gained: Array[int] = []
 	for good in amounts.size():
 		gained.append(amounts[good] - before[good])
@@ -148,19 +170,24 @@ func _run(recipe: int, ms: int, per_hour: int, economy: Economy, factor: int) ->
 		economy.add(res, int(res_out[res]) * n)
 
 
-## Stan do zapisu: zapasy, ułamki cykli i czas ostatniego naliczenia (liczby całkowite).
+## Stan do zapisu: zapasy, ułamki cykli, wagi skupienia i czas ostatniego naliczenia (liczby całkowite).
 func save_data() -> Dictionary:
-	return {"amounts": amounts.duplicate(), "progress": _progress.duplicate(), "last_update_ms": last_update_ms}
+	return {"amounts": amounts.duplicate(), "progress": _progress.duplicate(), "focus": focus.duplicate(),
+		"last_update_ms": last_update_ms}
 
 
 ## Wczytuje stan z save_data(). Zapasy są przycięte do pojemności zbrojowni.
 func load_data(d: Dictionary) -> void:
 	var saved_amounts: Array = d.get("amounts", []) as Array
 	var saved_progress: Array = d.get("progress", []) as Array
+	var saved_focus: Array = d.get("focus", []) as Array
 	for good in amounts.size():
 		if good < saved_amounts.size():
 			amounts[good] = clampi(int(saved_amounts[good]), 0, GoodsConfig.capacity(good))
 	for recipe in _progress.size():
 		if recipe < saved_progress.size():
 			_progress[recipe] = clampi(int(saved_progress[recipe]), 0, MS_PER_HOUR - 1)
+		# zapis sprzed #981 nie ma wag: zostają równe
+		if recipe < saved_focus.size():
+			focus[recipe] = clampi(int(saved_focus[recipe]), 0, GoodsConfig.FOCUS_MAX)
 	last_update_ms = int(d.get("last_update_ms", last_update_ms))

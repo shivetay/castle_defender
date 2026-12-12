@@ -525,7 +525,7 @@ static func limit_warning(r: Recruitment, g: BuildGrid, res: Research) -> bool:
 
 ## Teksty produkcji postawionych wytwórców cywilnych z danych gry (EconomyConfig / GoodsConfig):
 ## np. „Chata drwala ×2: +150 Dr/h”, „Drzewcarz ×1: Topór kamienny 2/h, Oszczep 6/h”.
-static func civilian_texts(g: BuildGrid) -> PackedStringArray:
+static func civilian_texts(g: BuildGrid, goods: Goods = null) -> PackedStringArray:
 	var out: PackedStringArray = []
 	if g == null:
 		return out
@@ -553,7 +553,8 @@ static func civilian_texts(g: BuildGrid) -> PackedStringArray:
 				var row: Array = GoodsConfig.RECIPES[recipe]
 				if row[0] != producer:
 					continue
-				var cph := GoodsConfig.cycles_per_hour(recipe, level)
+				var cph := GoodsConfig.focused_cycles_per_hour(recipe, level,
+						goods.focus if goods != null else ([] as Array[int]))
 				if cph <= 0:
 					continue
 				var factor := GoodsConfig.output_factor(recipe, by_producer)
@@ -579,9 +580,9 @@ static func civilian_texts(g: BuildGrid) -> PackedStringArray:
 
 
 ## Linie produkcji cywilnej [tekst, kolor, ""] pod tytułem trybu; puste, gdy brak postawionych wytwórców.
-static func civilian_lines(g: BuildGrid, width: int, room: int) -> Array:
+static func civilian_lines(g: BuildGrid, width: int, room: int, goods: Goods = null) -> Array:
 	var out: Array = []
-	var texts := civilian_texts(g)
+	var texts := civilian_texts(g, goods)
 	if texts.is_empty():
 		for l in PixelFont.wrap(Lang.t(PROD_EMPTY), width, room):
 			out.append([l, Palette.THATCH[2], ""])
@@ -931,7 +932,7 @@ func _draw_details() -> void:
 		req_at = -1
 	elif detail_mode == DetailMode.PRODUCTION:
 		lines = detail_lines(Lang.t(PROD_TITLE), Lang.t(PROD_STATE), "", "", Palette.INK, width).slice(0, 1)
-		lines.append_array(civilian_lines(grid, width, DETAIL_LINES - 1))
+		lines.append_array(civilian_lines(grid, width, DETAIL_LINES - 1, goods))
 		req_at = -1
 	elif detail_mode == DetailMode.STOCK:
 		lines = detail_lines(Lang.t(STOCK_TITLE), Lang.t(STOCK_STATE), "", "", Palette.INK, width).slice(0, 1)
