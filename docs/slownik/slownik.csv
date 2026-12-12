@@ -62,6 +62,8 @@ building.trophy,budynki,Trofeum sezonu,Trofeum,Season trophy,Trophy,OK,EN draft,
 building.bastion,budynki,Bastion,Bastion,Bastion,Bastion,OK,EN draft,32,32,,epoka V (#959)
 building.gold_mine,budynki,Kopalnia złota,Szyb złota,Gold mine,Gold mine,OK,EN draft,65,42,,#1036
 building.gold_foundry,budynki,Odlewnia złota,Sztaby,Gold foundry,Ingots,OK,EN draft,66,56,,#1038
+building.exchange,budynki,Kantor,Kantor,Exchange,Exchange,OK,EN draft,30,40,,#1040 (od poz. 13 Bank, #1041)
+building.bank,budynki,Bank,Bank,Bank,Bank,OK,EN draft,22,22,,Kantor od poz. 13 (epoka V, #1041)
 good.raw_hide,towary,Surowe skóry,,Raw hides,,OK,EN draft,57,42,,
 good.leather,towary,Wyprawiona skóra,,Tanned leather,,OK,EN draft,77,65,,
 good.bone,towary,Kość,,Bone,,OK,EN draft,19,19,,
@@ -273,8 +275,11 @@ tech.g29,badania,Powroźnictwo,,Ropemaking,,OK,EN draft,59,49,,
 tech.g31,badania,Złotnictwo,,Goldsmithing,,OK,EN draft,47,57,,#1038
 tech.g22,badania,Węglarstwo,,Charcoal burning,,OK,EN draft,50,76,,
 tech.g23,badania,Górnictwo rudy,,Ore mining,,OK,EN draft,65,46,,
+tech.g32,badania,Mennica,,Mint,,OK,EN draft,34,18,,#1039
 tech.g10,badania,Saletra,,Saltpetre,,OK,EN draft,33,42,,
 tech.g12,badania,Kopalnie,,Mines,,OK,EN draft,38,24,,
+tech.g33,badania,Bankowość,,Banking,,OK,EN draft,50,40,,#1040
+tech.g15,badania,Bank i weksle,,Bank and bills of exchange,,OK,EN draft,57,112,,#1041
 tech.g25,badania,Gospodarny,,Thrifty,,OK,EN draft,48,30,,
 tech.g26,badania,Budowniczy,,Builder,,OK,EN draft,48,33,,
 tech.g27,badania,Kupiec,,Merchant,,OK,EN draft,28,39,,
@@ -588,8 +593,10 @@ building.age.artillery_tower,budynki,Baszta artyleryjska,,Artillery tower,,OK,EN
 building.age.chapel,budynki,Kaplica,,Chapel,,OK,EN draft,33,29,,nazwa zależna od epoki / technologii
 building.age.motte_tower,budynki,Wieża na kopcu,,Motte tower,,OK,EN draft,65,51,,nazwa zależna od epoki / technologii
 building.s3.scout_house,budynki,Dom zwiadowców,,Scouts' house,,OK,EN draft,70,58,,nazwa zależna od epoki / technologii
+building.age.mint,budynki,Mennica,,Mint,,OK,EN draft,34,18,,nazwa zależna od poziomu (Odlewnia złota od 7; #1039)
 building.age.wall,budynki,,Mur,,Wall,OK,EN draft,15,20,,skrót zależny od epoki
 building.age.tower,budynki,,Baszta,,Tower,OK,EN draft,28,24,,skrót zależny od epoki
 building.age.gate,budynki,,Brama,,Gate,OK,EN draft,25,18,,skrót zależny od epoki
 building.age.rondel,budynki,,Rondel,,Rondel,OK,EN draft,29,29,,skrót zależny od epoki
 building.age.chapel,budynki,,Kaplica,,Chapel,OK,EN draft,33,29,,skrót zależny od epoki
+building.age.mint,budynki,,Mennica,,Mint,OK,EN draft,34,18,,skrót zależny od poziomu (#1039)

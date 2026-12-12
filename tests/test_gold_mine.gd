@@ -131,7 +131,8 @@ func test_cycle_and_gold() -> bool:
 	assert_eq([GoldMine.gold_per_day(1), GoldMine.gold_per_day(2), GoldMine.gold_per_day(3)], [2, 3, 6], "na dobę")
 	assert_eq([GoldMine.cycle_ms(0), GoldMine.gold_per_cycle(0)], [0, 0], "plac budowy nic")
 	assert_eq(GoldMine.MAX_LEVEL, 15, "najwyższy poziom")
-	assert_eq(GoldMine.gold_max(), 21 * 15, "pełna skrzynia na poziomie 15 z Odlewnią złota (#1038): 21 cykli po 15 zł")
+	assert_eq(GoldMine.gold_max(), 30 * 16 * 120 / 100,
+			"pełna skrzynia z Kantorem (#1040) na poziomie 15 z Mennicą (#1039): 30 cykli po 16 zł, z Bankiem (#1041) +20%")
 	return true
 
 
@@ -154,7 +155,7 @@ func test_pending_is_deterministic() -> bool:
 		var a := GoldMine.pending(3, 5 * HOUR, T0, level, T0 + 3 * DAY + level * HOUR)
 		var b := GoldMine.pending(3, 5 * HOUR, T0, level, T0 + 3 * DAY + level * HOUR)
 		assert_eq(a, b, "poziom %d" % level)
-		assert_true(a[1] <= GoldMine.CAP_MS, "poziom %d w limicie skrzyni" % level)
+		assert_true(a[1] <= GoldMine.cap_ms(false), "poziom %d w limicie skrzyni" % level)
 	return true
 
 
@@ -244,7 +245,7 @@ func test_server_knows_gold_mine() -> bool:
 	assert_true(sql.contains("MINE_CYCLE_S = [%d, %d, %d]" % [GoldMine.CYCLE_MS[0] / 1000, GoldMine.CYCLE_MS[1] / 1000,
 			GoldMine.CYCLE_MS[2] / 1000]), "cykle w komentarzu")
 	@warning_ignore("integer_division")
-	assert_true(sql.contains("MINE_CAP_S = %d" % (GoldMine.CAP_MS / 1000)), "limit skrzyni w komentarzu")
+	assert_true(sql.contains("MINE_CAP_S = %d" % (GoldMine.cap_ms(false) / 1000)), "limit skrzyni w komentarzu")
 	assert_true(sql.contains("MINE_GOLD = %d zł" % GoldMine.BASE_GOLD), "złoto za cykl w komentarzu")
 	assert_true(sql.contains("else %d + greatest(p_level - %d, 0) end" % [GoldMine.BASE_GOLD, GoldMine.BASE_LEVELS]),
 			"złoto za cykl w funkcji")

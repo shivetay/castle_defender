@@ -261,9 +261,26 @@ func test_building_entries() -> bool:
 			"Odlewnia złota: epoka II, budynek złota (#1038)")
 	assert_true(gold_foundry.contains("daje 3 zł zamiast 2") and gold_foundry.contains("zamyka cykl Kopalni"),
 			"Odlewnia złota: premia i zamknięcie cyklu")
-	assert_true(gold_foundry.contains("do poziomu II.3") and gold_foundry.contains("Wymaga badania: Złotnictwo"),
-			"Odlewnia złota: koniec epoki II i G31")
+	assert_true(gold_foundry.contains("Wymaga badania: Złotnictwo"), "Odlewnia złota: G31")
+	assert_eq(TechTree.tech_name(BuildConfig.MINT_LEVEL_TECHS[0]), BuildingTypes.MINT_NAME,
+			"hasło mówi o badaniu o tej samej nazwie co Mennica")
+	assert_true(gold_foundry.contains("Od poziomu III.1 (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie")
+			and gold_foundry.contains("Kopalnia daje 4 zł") and gold_foundry.contains("rośnie dalej z Dworem"),
+			"Odlewnia złota: Mennica z G32 i premia 2 zł (#1039)")
+	assert_true(gold_mine.contains("staje się Mennicą") and gold_mine.contains("dokłada 2 zł"), "Kopalnia złota: Mennica")
+	assert_true(gold_mine.contains("mieści 7 dób, a z gotowym Kantorem 10"), "Kopalnia złota: skrzynia z Kantorem (#1040)")
 	var collector := _text(_find(buildings, BuildingTypes.name_of(K.TAX_COLLECTOR)))
+	var exchange := _text(_find(buildings, BuildingTypes.name_of(K.EXCHANGE)))
+	assert_true(exchange.contains("Epoka IV") and exchange.contains("3 poziomy na epokę Dworu"),
+			"Kantor: epoka IV, budynek złota (#1040)")
+	assert_true(exchange.contains("z 7 do 10 dób") and exchange.contains("zostaje do odbioru"),
+			"Kantor: pojemność skrzyni i zasada zmiany")
+	assert_true(exchange.contains("Wymaga badania: Bankowość") and not exchange.contains("ostatniego w epoce IV"), "Kantor: G33")
+	assert_eq(TechTree.tech_name(BuildConfig.BANK_LEVEL_TECHS[0]), "Bank i weksle", "hasło mówi o badaniu G15")
+	for entry: String in [exchange, gold_mine, collector]:
+		assert_true(entry.contains("Od poziomu V.1 (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle")
+				and entry.contains("Bank dokłada 20% złota") and entry.contains("(+10% podatku i Bank to +30%)")
+				and entry.contains("bierze tylko 90% złota"), "Bank w hasłach Kantora, Kopalni i Poborcy (#1041)")
 	assert_true(collector.contains("0% / +5% / +10%") and collector.contains("(+10% to -10)")
 			and collector.contains("po 24 h"), "Poborca: podatek z danych (#1037)")
 	assert_true(collector.contains("przeciwnik wylosował twój zamek"), "Poborca: stawka z chwili losowania przeciwnika")

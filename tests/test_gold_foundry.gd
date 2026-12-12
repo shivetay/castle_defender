@@ -1,7 +1,7 @@
 extends TestCase
 ## Odlewnia złota (#1038, spec #1035, ADR 0148): budynek złota 2×2 od epoki II (poziom 4) z technologią G31 Złotnictwo
-## (★ II → III, wymaga G30 i G6, dopłata 50 zł), jedna na zamek, 3 poziomy na epokę Dworu, na razie do poziomu 6 (w epoce
-## III stanie się Mennicą, #1039). Gotowa podnosi złoto Kopalni złota o 1 zł na cykl, a liczy to serwer
+## (★ II → III, wymaga G30 i G6, dopłata 50 zł), jedna na zamek, 3 poziomy na epokę Dworu (od poziomu 7 Mennica z G32,
+## #1039, test_mint). Gotowa podnosi złoto Kopalni złota o 1 zł na cykl, a liczy to serwer
 ## (`*_gold_foundry.sql`: `private.mine_bonus`, `castle_tax.mine_bonus`). Te same liczby pilnuje pgTAP
 ## `gold_foundry_test.sql`.
 
@@ -116,11 +116,10 @@ func test_gold_per_level() -> bool:
 	return true
 
 
-## 3 poziomy na epokę, na razie tylko epoka II (4–6); poziom 7 to już Mennica (#1039).
+## 3 poziomy na epokę: w epoce II 4–6, a poziom 7 (epoka III) to już Mennica z G32 (#1039, test_mint).
 func test_levels() -> bool:
 	assert_eq(BuildConfig.max_level(K.GOLD_FOUNDRY, Ages.total_level(1, 5)), 6, "Dwór II: do 6")
-	assert_eq(BuildConfig.max_level(K.GOLD_FOUNDRY, Ages.total_level(2, 5)), 6, "Dwór III: dalej do 6")
-	assert_eq(BuildConfig.max_level(K.GOLD_FOUNDRY, Ages.MAX_TOTAL_LEVEL), 6, "najwyżej 6")
+	assert_eq(BuildConfig.max_level(K.GOLD_FOUNDRY, Ages.total_level(2, 5)), 9, "Dwór III: dalej do 9 (Mennica)")
 	assert_eq(BuildConfig.short_level(K.GOLD_FOUNDRY, 4), "II.1", "poziom 4 to II.1")
 	assert_eq(BuildConfig.level_status(K.GOLD_FOUNDRY, 6), "poziom 3/3, epoka II", "karta")
 	var grid := _grid(15)
@@ -130,8 +129,8 @@ func test_levels() -> bool:
 	assert_eq(q.order_upgrade(grid, _rich_economy(), id, T0, r), BuildQueue.Result.OK, "poziom 6")
 	q.update(T0 + 10 * DAY, grid, _rich_economy(), r)
 	assert_eq(grid.levels[id], 6, "poziom 6 gotowy")
-	assert_eq(q.order_upgrade(grid, _rich_economy(), id, T0 + 10 * DAY, r), BuildQueue.Result.MAX_LEVEL,
-			"poziom 7 jeszcze nie (Mennica, #1039)")
+	assert_eq(q.order_upgrade(grid, _rich_economy(), id, T0 + 10 * DAY, r), BuildQueue.Result.NEEDS_TECH,
+			"poziom 7 to Mennica: bez G32 nie (#1039)")
 	return true
 
 
@@ -182,9 +181,9 @@ func test_pending_with_bonus() -> bool:
 
 
 func test_status_and_card() -> bool:
-	var top := GoldMine.gold_per_cycle(GoldMine.MAX_LEVEL, GoldMine.FOUNDRY_GOLD)
+	var top := GoldMine.gold_per_cycle(GoldMine.MAX_LEVEL, GoldMine.MINT_GOLD)
 	assert_true(TaxNet.parse_status([{"gold": 0, "days": 0, "rate": 1, "mine_rate": top}], 0) != null,
-			"stawka najwyższego poziomu z premią przyjęta")
+			"stawka najwyższego poziomu z premią Mennicy (#1039) przyjęta")
 	assert_true(TaxNet.parse_status([{"gold": 0, "days": 0, "rate": 1, "mine_rate": top + 1}], 0) == null,
 			"ponad nią odrzucona")
 	assert_true(TaxNet.mine_card_info(null, 1, 0, true, 1).begins_with("Skrzynia: +3 zł co"), "karta przed zegarem z premią")
@@ -224,9 +223,9 @@ func test_server_knows_gold_foundry() -> bool:
 	assert_true(sql.contains("\"%d\": %s}" % [k, str(BuildConfig.BASE_COST[k])]), "koszt w `private.build_cost`")
 	assert_true(sql.contains("\"%d\": \"G31\"}" % k), "G31 w `private.locked_new_building`")
 	assert_true(sql.contains("where b.kind = %d) > 1 then" % k), "druga Odlewnia to `bad_building`")
-	var last := int(BuildConfig.LAST_LEVEL[k])
-	assert_true(sql.contains("b.kind = %d and (b.level between 1 and %d or b.level > %d)" % [k,
-			BuildConfig.start_level(k) - 1, last]), "poziomy %d–%d na serwerze" % [BuildConfig.start_level(k), last])
+	# granicę poziomu 6 zdjęła Mennica (#1039) w `*_mint.sql` (test_mint)
+	assert_true(sql.contains("b.kind = %d and (b.level between 1 and %d or b.level > 6)" % [k,
+			BuildConfig.start_level(k) - 1]), "poziomy %d–6 na serwerze" % BuildConfig.start_level(k))
 	assert_true(sql.contains("when b.kind in (%d, %d) then %d * ((v_manor - 1) / %d + 1)" % [K.GOLD_MINE, k,
 			BuildConfig.GOLD_LEVELS_PER_AGE, Ages.LEVELS_PER_AGE]), "3 poziomy na epokę jak Kopalnia")
 	assert_true(sql.contains("when b.kind = %d then %d else 1 end" % [k, BuildConfig.start_level(k)])

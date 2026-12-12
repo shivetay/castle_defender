@@ -82,8 +82,8 @@ func test_transition_needs_manor_10_and_g6() -> bool:
 	assert_eq(Ages.transition_missing(10, _research(["O1", "G1", "A7", "G6"] as Array[String])),
 			PackedStringArray(["G31 Złotnictwo"]), "Dwór II.5 bez G31")
 	assert_true(Ages.can_advance(10, _research(ALL_KEYS)), "Dwór II.5, G6 i G31: można przejść")
-	assert_eq(Ages.transition_missing(15, _research(ALL_KEYS)), PackedStringArray(["A12 Proch strzelniczy"]),
-			"z III dalej do IV przez A12 (#607)")
+	assert_eq(Ages.transition_missing(15, _research(ALL_KEYS)), PackedStringArray(["A12 Proch strzelniczy", "G32 Mennica"]),
+			"z III dalej do IV przez A12 (#607) i G32 (#1039)")
 	var grid := _manor_grid(10)
 	var q := BuildQueue.new()
 	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, no_g6), BuildQueue.Result.NEEDS_TECH,

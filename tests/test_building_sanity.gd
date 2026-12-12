@@ -7,13 +7,13 @@ const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 ## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (od #1038 z Odlewnią złota).
-const MILL_MIGRATION := "res://supabase/migrations/20270129100000_gold_foundry.sql"
+const MILL_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
 ## Najnowsze tabele Dworu i umocnień w `private.build_time_ms` (ADR 0123: jeden poziom na epokę; epoka V, ADR 0126;
-## czasy ADR 0145, od #1038 w migracji Odlewni złota).
-const MANOR_MIGRATION := "res://supabase/migrations/20270129100000_gold_foundry.sql"
-## Najnowsza wersja `private.locked_new_building` (#1038: Odlewnia złota z G31, G30 przy nowym przejściu I → II i G31
-## przy nowym przejściu II → III).
-const TECH_MIGRATION := "res://supabase/migrations/20270129100000_gold_foundry.sql"
+## czasy ADR 0145, od #1040 w migracji Kantora).
+const MANOR_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
+## Najnowsza wersja `private.locked_new_building` (#1041: Bank z G15, Kantor z G33, Mennica z G32, G30–G33 przy nowych
+## przejściach I → II, II → III, III → IV i IV → V).
+const TECH_MIGRATION := "res://supabase/migrations/20270201100000_bank.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 ## Tablica (#707): jak Targ; najnowsza wersja `private.castle_buildings_problem`.

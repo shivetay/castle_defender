@@ -87,7 +87,7 @@ select ok(not has_table_privilege('anon', 'public.castle_tax', 'SELECT'), 'anon 
 select ok(has_function_privilege('authenticated', 'public.tax_status()', 'EXECUTE'), 'gracz pyta o stan skrzyni');
 select ok(not has_function_privilege('anon', 'public.tax_status()', 'EXECUTE'), 'anon nie pyta o skrzynię');
 select ok(not has_function_privilege('authenticated', 'public.claim_tax(uuid)', 'EXECUTE'), 'gracz nie odbiera sam');
-select ok(not has_function_privilege('authenticated', 'private.mine_open_cycles(timestamptz, integer, integer, timestamptz)',
+select ok(not has_function_privilege('authenticated', 'private.mine_open_cycles(timestamptz, integer, integer, timestamptz, integer)',
   'EXECUTE'), 'gracz nie woła rachunku Kopalni');
 
 -- ---- zegar ----

@@ -83,7 +83,7 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 3
   null, 'Dwór i Wieża III.5 z G6');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2], [2, 3, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'),
   'building_over_manor', 'Wieża III.1 przy Dworze II.5');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 21, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 21, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31", "G32"]}}'),
   'age_locked', 'Dwór 21 bez O14 to epoka V bez technologii przejścia (#956)');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
