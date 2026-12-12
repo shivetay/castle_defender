@@ -35,8 +35,9 @@ const YEARS: Array[int] = [550, 1050, 1230, 1430, 1580]
 ## zamek już w epoce II nie traci jej bez G30 (serwer: `private.locked_new_building`). II → III (ADR 0022): G6 Zaprawa wapienna
 ## i G31 Złotnictwo (#1038, ADR 0148, tak samo tylko przy przejściu, którego zamek jeszcze nie zrobił). III → IV (ADR 0060): A12 Proch
 ## strzelniczy i G32 Mennica (#1039, ADR 0148, też tylko przy przejściu, którego zamek jeszcze nie zrobił).
-## IV → V (ADR 0126): tylko O14 Szkoła włoska.
-const TRANSITION_TECHS: Array = [["O1", "G1", "A7", "G30"], ["G6", "G31"], ["A12", "G32"], ["O14"]]
+## IV → V (ADR 0126): O14 Szkoła włoska i G33 Bankowość (#1040, ADR 0148, też tylko przy przejściu, którego zamek jeszcze
+## nie zrobił).
+const TRANSITION_TECHS: Array = [["O1", "G1", "A7", "G30"], ["G6", "G31"], ["A12", "G32"], ["O14", "G33"]]
 
 
 ## Epoka poziomu narastającego (0 = epoka I). Plac budowy (poziom 0) liczy się jako epoka I.

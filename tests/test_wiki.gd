@@ -268,6 +268,14 @@ func test_building_entries() -> bool:
 			and gold_foundry.contains("Kopalnia daje 4 zł") and gold_foundry.contains("rośnie dalej z Dworem"),
 			"Odlewnia złota: Mennica z G32 i premia 2 zł (#1039)")
 	assert_true(gold_mine.contains("staje się Mennicą") and gold_mine.contains("dokłada 2 zł"), "Kopalnia złota: Mennica")
+	assert_true(gold_mine.contains("mieści 7 dób, a z gotowym Kantorem 10"), "Kopalnia złota: skrzynia z Kantorem (#1040)")
+	var exchange := _text(_find(buildings, BuildingTypes.name_of(K.EXCHANGE)))
+	assert_true(exchange.contains("Epoka IV") and exchange.contains("3 poziomy na epokę Dworu"),
+			"Kantor: epoka IV, budynek złota (#1040)")
+	assert_true(exchange.contains("z 7 do 10 dób") and exchange.contains("zostaje do odbioru"),
+			"Kantor: pojemność skrzyni i zasada zmiany")
+	assert_true(exchange.contains("do poziomu IV.3") and exchange.contains("Wymaga badania: Bankowość"),
+			"Kantor: koniec epoki IV i G33")
 	var collector := _text(_find(buildings, BuildingTypes.name_of(K.TAX_COLLECTOR)))
 	assert_true(collector.contains("0% / +5% / +10%") and collector.contains("(+10% to -10)")
 			and collector.contains("po 24 h"), "Poborca: podatek z danych (#1037)")

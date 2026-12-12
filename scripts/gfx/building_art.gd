@@ -1460,6 +1460,13 @@ static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vec
 			HouseKit.stamp(img, at + Vector2i(0, 6), ["ddddd", "dGdGd", "ddddd"] as Array[String])
 			if big:
 				HouseKit.stamp(img, at + Vector2i(0, 10), ["ddddd", "dGdGd", "ddddd"] as Array[String])
+		BuildingTypes.Kind.EXCHANGE:
+			# lada kantora z wagą szalkową i stosikami monet (#1040), przed nią okuta skrzynia na złoto; na wyższych
+			# poziomach druga skrzynia
+			HouseKit.stamp(img, at, ["..O..", "GOOOg", "G.O.g", "ddddd", "dbbbd"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 6), ["kkkkk", "kGkgk", "kkkkk"] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 10), ["kkkkk", "kgkGk", "kkkkk"] as Array[String])
 		BuildingTypes.Kind.SCOUT_HOUSE:
 			# czatownia na żerdziach: pomost z rogiem sygnałowym, na wyższych poziomach z proporcem
 			HouseKit.stamp(img, at, ["ddddd", "dcccd", "dcbcd", "ddddd"] as Array[String])

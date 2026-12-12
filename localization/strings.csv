@@ -2135,7 +2135,7 @@ Skrzynia: +%d zł co %s od zapisu zamku,Chest: +%d gold every %s from castle sav
 "Z kopalni %d zł, +%d zł za %s","Mine: %d gold, +%d gold in %s"
 "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto.","Gold building: %d levels per Manor age, and every level also costs gold."
 "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku.","The server counts gold for full cycles: every 24 h on level 1, every 16 h on 2, every 8 h from 3, %d gold each, and from level 4 every level adds +%d gold per cycle. A level change closes the running cycle."
-"Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób.","Gold waits in the chest by the ruler's portrait, shared with the Tax collector: one collection takes both. The chest holds %d days."
+"Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób, a z gotowym Kantorem %d.","Gold waits in the chest by the ruler's portrait, shared with the Tax collector: one collection takes both. The chest holds %d days, and %d with a finished Exchange."
 Podatek +%d%%,Tax +%d%%
 Podatek zmienisz raz na %d h,You can change the tax once per %d h
 Taki podatek już obowiązuje,This tax is already in force
@@ -2159,3 +2159,11 @@ skrót:Mennica,Mint
 "Odlewnia złota staje się Mennicą: Kopalnia +2 zł na cykl, warunek przejścia III → IV","Gold foundry becomes the Mint: Mine +2 gold per cycle, needed for III → IV"
 "Od II, jedna na zamek; Kopalnia +1 zł na cykl, od III Mennica (G32)","From II, one per castle; Mine +1 gold per cycle, from III the Mint (G32)"
 "Od poziomu %s (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie. Mennica dokłada %d zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem.","From level %s (age III) the Foundry becomes the Mint, and the rebuild needs the research of the same name. The Mint adds %d gold to every Mine cycle, so on levels 1–3 the Mine gives %d gold. Rebuilding into the Mint also closes the Mine's running cycle. The Mint keeps growing with the Manor."
+Kantor,Exchange
+skrót:Kantor,Exchange
+Bankowość,Banking
+"budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V","building Exchange: gold chest for 10 days, needed for IV → V"
+"Od IV, jeden na zamek; skrzynia złota Poborcy i Kopalni na 10 dób","From IV, one per castle; Tax collector and Mine gold chest for 10 days"
+skrzynia %d dób,chest %d days
+"Gotowy Kantor powiększa skrzynię złota Poborcy podatkowego i Kopalni złota z %d do %d dób. Postawienie albo rozbiórka Kantora zamyka dobę Poborcy i cykl Kopalni w toku (niepełne przepadają), ale złoto, które już wpadło do skrzyni, zostaje do odbioru.","A finished Exchange enlarges the gold chest of the Tax collector and the Gold mine from %d to %d days. Building or demolishing the Exchange closes the Tax collector's running day and the Mine's running cycle (partial ones are lost), but gold already in the chest stays to collect."
+"Na razie Kantor rośnie do poziomu %s, ostatniego w epoce IV.","For now the Exchange grows to level %s, the last one in age IV."
