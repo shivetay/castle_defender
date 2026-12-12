@@ -10,9 +10,10 @@ const LOOT_LINE := "Też: łup z Wypraw i nagrody za fale Oblężenia"
 ## Okienko surowca `res`: zapas i magazyn, produkcja na godzinę z rozbiciem (gród, budynki, badania),
 ## kiedy magazyn się zapełni, skąd jest pojemność (Dwór i Magazyny) i jak zdobyć więcej.
 ## Przy żywności `upkeep` to utrzymanie armii (#214): odejmuje się od produkcji, a przy ujemnym
-## bilansie okienko mówi, kiedy zapas się skończy i że potem armia zacznie odchodzić.
+## bilansie okienko mówi, kiedy zapas się skończy i że potem armia zacznie odchodzić. Przy złocie `siege_gold` to
+## utrzymanie machin na dobę (#535, SiegeUpkeep.daily_gold), które serwer odejmuje przy zapisie zamku.
 static func resource(res: int, grid: BuildGrid, research: Research, amounts: Array[int],
-		upkeep: int = 0) -> PackedStringArray:
+		upkeep: int = 0, siege_gold: int = 0) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var have := amounts[res] if res < amounts.size() else 0
 	var cap := Economy.capacities_for(grid)[res]
@@ -53,6 +54,8 @@ static func resource(res: int, grid: BuildGrid, research: Research, amounts: Arr
 		out.append("- %s: %+d%%" % [Rulers.ruler_name(grid.ruler), innate])
 	if army > 0:
 		out.append(Lang.t("- utrzymanie armii: -%d") % army)
+	if res == EconomyConfig.Res.GOLD and siege_gold > 0:
+		out.append(Lang.t("- utrzymanie machin: -%d na dobę") % siege_gold)
 	if rate < 0 and have <= 0:
 		out.append(Lang.t("Brak żywności: z głodu odchodzą jednostki"))
 	elif rate < 0:

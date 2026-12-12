@@ -22,7 +22,7 @@ const DEFENSE_PATH := "/rest/v1/defense_layouts"
 const PLAYERS_PATH := "/rest/v1/players"
 ## Reset zamku przy „Zacznij od nowa” (#560, ADR 0050): Edge Function usuwa zamek, a gra zakłada go od nowa.
 const RESET_PATH := "/functions/v1/castle_reset"
-const SELECT_OWN := "map_seed,save_version,revision,data"
+const SELECT_OWN := "map_seed,save_version,revision,data,siege_unpaid"
 ## Sezon zamku i początek łańcucha seedów po zerowaniu przez sezon (#813, ADR 0107), z własnego wiersza `players`,
 ## oraz chwila ostatniego resetu zamku (#987).
 const SELECT_SEASON := "castle_season,season_seed,castle_reset_at"
@@ -30,7 +30,9 @@ const SELECT_SEASON := "castle_season,season_seed,castle_reset_at"
 ## Najwięcej wpisów rozliczenia strat w jednej odpowiedzi (#427): kilka ataków po 8 oddziałów.
 const MAX_ARMY_APPLIED := 64
 ## Doktryna zamku (#107): liczba płatnych zmian i chwila ostatniej zmiany według zegara serwera (blokada 8 h).
-const SELECT_PUSH := "revision,loot_applied,goods_applied,army_applied,doctrine_paid,doctrine_changed_at"
+## Utrzymanie machin (#535): nieopłacone machiny i złoto odjęte w tym zapisie (jest też w `loot_applied`).
+const SELECT_PUSH := "revision,loot_applied,goods_applied,army_applied,doctrine_paid,doctrine_changed_at," \
+		+ "siege_unpaid,siege_upkeep_charged"
 ## Kod HTTP, którym serwer odrzuca zapis zamku spoza limitów surowców (#274, SQLSTATE PT422 w wyzwalaczu
 ## `castles_resources`). Telefon przywraca wtedy zamek z serwera, zamiast ponawiać ten sam zapis.
 const REJECTED_HTTP := 422
@@ -268,6 +270,13 @@ static func doctrine_from_rows(rows: Variant) -> Array[int]:
 	return [int(paid), maxi(0, at_s)]
 
 
+## Złoto odjęte za utrzymanie machin w tym zapisie (#535, `castles.siege_upkeep_charged`); 0, gdy odpowiedź go nie
+## ma albo jest zły.
+static func siege_charged_from_rows(rows: Variant) -> int:
+	var v: Variant = first_row(rows).get("siege_upkeep_charged")
+	return maxi(0, int(v)) if _whole(v) else 0
+
+
 ## Łup PvP, który serwer scalił z zapasami przy tym zapisie (#274, `castles.loot_applied`), w kolejności
 ## EconomyConfig.Res: dodatni u atakującego, ujemny u obrońcy. Zera, gdy odpowiedź go nie ma albo jest zła.
 static func loot_from_rows(rows: Variant) -> Array[int]:
@@ -311,7 +320,8 @@ static func defense_data(save: Dictionary) -> Dictionary:
 
 
 ## Zapis lokalny (jak `SaveGame.to_dict`) z wiersza serwera albo pusty słownik, gdy wiersz się nie
-## nadaje: zły seed, wersja formatu spoza 1..`max_version` albo dane nie są obiektem.
+## nadaje: zły seed, wersja formatu spoza 1..`max_version` albo dane nie są obiektem. Z kolumną `siege_unpaid` (#535)
+## nieopłacone machiny trafiają do zapisu wojska.
 static func save_from_row(row: Dictionary, max_version: int = SaveGame.FORMAT_VERSION) -> Dictionary:
 	var map_seed := int(row.get("map_seed", 0))
 	var version := int(row.get("save_version", 0))
@@ -322,6 +332,9 @@ static func save_from_row(row: Dictionary, max_version: int = SaveGame.FORMAT_VE
 	save.erase(PROFILE_KEY)
 	save["version"] = version
 	save["world_seed"] = map_seed
+	# nieopłacone machiny (#535) stoją w osobnej kolumnie, a lokalnie w zapisie wojska
+	if row.get("siege_unpaid") is Dictionary and save.get("recruitment") is Dictionary:
+		(save["recruitment"] as Dictionary)["siege_unpaid"] = (row["siege_unpaid"] as Dictionary).duplicate()
 	return save
 
 

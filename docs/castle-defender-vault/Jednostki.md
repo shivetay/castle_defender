@@ -134,6 +134,6 @@ Odblokowuje je na stałe sezon (próg ligi ustalany na sezon, w Sezonie 1 Stalow
 
 Wymagane technologie nowych jednostek są do dopisania w [[Drzewko technologiczne]].
 
-Aktualne koszty rekrutacji, utrzymania i limity z kodu: [[Balans]]. Koszty, utrzymanie machin (Taran 5, Kot 4, Balista 3, Perriera 5, Mangonela 6, Trebusz 8, Wieża 10 żywności na godzinę) i zachowanie inżynierii i artylerii epok I–III: [[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]. Machiny kosztują też złoto na dobę: [[ADR/0045-utrzymanie-machin-w-zlocie|ADR 0045]]. Machiny w garnizonie nie walczą.
+Aktualne koszty rekrutacji, utrzymania i limity z kodu: [[Balans]]. Koszty, utrzymanie machin (Taran 5, Kot 4, Balista 3, Perriera 5, Mangonela 6, Trebusz 8, Wieża 10 żywności na godzinę) i zachowanie inżynierii i artylerii epok I–III: [[ADR/0046-inzynieria-i-artyleria-epok-i-iii|ADR 0046]]. Machiny i działa kosztują też złoto na dobę (małe 1, duże 3), a nieopłacone nie idą do ataku: [[ADR/0045-utrzymanie-machin-w-zlocie|ADR 0045]], [[ADR/0146-utrzymanie-machin-odejmuje-serwer|ADR 0146]]. Machiny w garnizonie nie walczą.
 
 Powiązane: [[Klasy jednostek i produkcja]], [[Epoki]], [[Załoga i administracja]], [[Gospodarka]], [[Balans]]

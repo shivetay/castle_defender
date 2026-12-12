@@ -289,6 +289,8 @@ const ABANDONED_MESSAGE := "Atak porzucony: ten zamek znowu po dobie"
 ## Początek komunikatu o łupie z serwera i jego wersja dla nagrody za falę PvE (#288).
 const LOOT_PREFIX := "Łup z ataku: "
 const LOSS_PREFIX := "Straty z najazdu: "
+## Komunikat po opłacie utrzymania machin przy zapisie zamku (#535).
+const SIEGE_UPKEEP_TEXT := "Utrzymanie machin: -%d złota"
 const WAVE_REWARD_PREFIX := "Nagroda za falę: "
 const GOODS_REWARD_NOTE := ", +towary"
 ## Serwer nie przyjął fali po samouczku, bo dziś nagrodził już PveWaves.ENDLESS_DAILY_REWARDS (#843).
@@ -774,6 +776,7 @@ func _ready() -> void:
 	net.goods_applied.connect(_on_goods_applied)
 	net.army_applied.connect(_on_army_applied)
 	net.doctrine_synced.connect(doctrine.apply_server)
+	net.siege_synced.connect(_on_siege_synced)
 	net.wave_started.connect(_on_wave_started)
 	net.wave_finished.connect(_on_wave_finished)
 	net.castle_rejected.connect(_on_castle_rejected)
@@ -3319,6 +3322,22 @@ func _on_pve_finished(error: String, finish: Dictionary = {}) -> void:
 		net.flush()
 
 
+## Utrzymanie machin (#535, ADR 0146): serwer odjął `charged` złota przy zapisie zamku i podał nieopłacone machiny,
+## które do opłacenia następnej doby nie idą do ataku.
+## Zapis tylko po zmianie, bo każdy zapis wraca z tą odpowiedzią.
+func _on_siege_synced(unpaid: Dictionary, charged: int) -> void:
+	if charged <= 0 and unpaid == recruitment.siege_unpaid:
+		return
+	recruitment.siege_unpaid = unpaid
+	if charged > 0:
+		_tick()
+		var delta: Array[int] = [0, 0, 0, 0]
+		delta[EconomyConfig.Res.GOLD] = -charged
+		economy.apply_delta(delta)
+		hud.message = Lang.t(SIEGE_UPKEEP_TEXT) % charged
+	_save()
+
+
 ## Serwer scalił łup z zapasami (#274, #282): łup z własnego ataku (na gracza albo zamek-bota), nagroda
 ## za falę PvE (#288) albo strata po najeździe na zamek.
 func _on_loot_applied(delta: Array[int]) -> void:
@@ -3941,7 +3960,8 @@ func _on_train_requested(unit: int, squad_id: int) -> void:
 ## Okienko surowca z górnego paska: zapas, produkcja z rozbiciem i jak zdobyć więcej.
 func _on_resource_info(res: int) -> void:
 	_tick()
-	var lines := InfoText.resource(res, grid, research, economy.amounts, recruitment.army_upkeep())
+	var lines := InfoText.resource(res, grid, research, economy.amounts, recruitment.army_upkeep(),
+			SiegeUpkeep.daily_gold(recruitment))
 	var boost_left := economy.boost_end_ms(res, economy.last_update_ms) - economy.last_update_ms
 	if boost_left > 0:
 		lines.append(Lang.t("Podwójne zbiory: jeszcze %s") % ShopNet.countdown(boost_left))

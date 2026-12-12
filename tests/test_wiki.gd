@@ -85,6 +85,24 @@ func test_start_entry() -> bool:
 	return true
 
 
+## Utrzymanie machin (#535, ADR 0146): stawki z SiegeUpkeep w haśle reguł, a w hasłach machin zdanie bez liczb.
+func test_siege_upkeep_entry() -> bool:
+	var e := _find(WikiText.entries(S.CLASSES), "Utrzymanie machin")
+	assert_true(e != null, "hasło Utrzymanie machin")
+	var text := _text(e)
+	assert_true(text.contains("1 za sztukę (Taran"), "małe po 1")
+	assert_true(text.contains("3 za sztukę (Mangonela"), "duże po 3")
+	assert_true(text.contains("najwyżej za 7 dób"), "limit dób")
+	assert_true(text.contains("nie idzie do ataku, ale broni"), "nieopłacona broni")
+	assert_eq(e.age, -1, "bez epoki")
+	var units := WikiText.entries(S.UNITS)
+	assert_true(_text(_find(units, UnitTypes.unit_name(UnitTypes.Unit.TREBUCHET))).contains(WikiText.SIEGE_UNIT_TEXT),
+			"Trebusz ma zdanie o utrzymaniu")
+	assert_true(not _text(_find(units, UnitTypes.unit_name(UnitTypes.Unit.DIGGER))).contains(WikiText.SIEGE_UNIT_TEXT),
+			"Kopacz nie płaci")
+	return true
+
+
 ## Władcy (#871, ADR 0112): Kasztelan zawsze, draft top 4 od Złotej przez 48 h, wybór do końca sezonu, perki z Rulers.
 func test_ruler_entry() -> bool:
 	var e := _find(WikiText.entries(S.CLASSES), "Władcy")

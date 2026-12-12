@@ -30,6 +30,8 @@ const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
+## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
+const SIEGE_UNIT_TEXT := "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin)."
 const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
 
 
@@ -124,6 +126,8 @@ static func unit_body(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Tylko zwiad: nie idzie do ataku i nie broni zamku."))
 	elif not UnitTypes.in_defense(unit):
 		out.append(Lang.t("Tylko w ataku: nie broni zamku."))
+	if SiegeUpkeep.rate(unit) > 0:
+		out.append(Lang.t(SIEGE_UNIT_TEXT))
 	return out
 
 
@@ -392,6 +396,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
+	out.append(siege_upkeep_entry())
 	out.append(season_entry())
 	out.append(hall_entry())
 	out.append(ruler_entry())
@@ -531,6 +536,19 @@ static func revenge_entry() -> Entry:
 	revenge.body.append(Lang.t("Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle."))
 	revenge.body.append(Lang.t("Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet."))
 	return revenge
+
+
+## Utrzymanie machin w złocie (#535, ADR 0146): stawki z SiegeUpkeep, a reguły naliczania spoza danych gry. Stoi
+## w dziale Klasy obok innych reguł; hasła machin mają tylko zdanie bez liczb (SIEGE_UNIT_TEXT).
+static func siege_upkeep_entry() -> Entry:
+	var e := Entry.new(Lang.t("Utrzymanie machin"), -1)
+	e.body.append(Lang.t("Machiny i działa kosztują złoto co dobę, także w garnizonie: %d za sztukę (%s), %d za sztukę (%s).")
+			% [SiegeUpkeep.SMALL_GOLD, _join(_names(SiegeUpkeep.SMALL)), SiegeUpkeep.BIG_GOLD, _join(_names(SiegeUpkeep.BIG))])
+	e.body.append(Lang.t("Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz i Górnik nie płacą.")
+			% SiegeUpkeep.MAX_DAYS)
+	e.body.append(Lang.t("Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku, aż opłacisz kolejną dobę."))
+	e.body.append(Lang.t("Koszt na dobę pokazuje okienko złota na górnym pasku."))
+	return e
 
 
 ## Obóz ataku (#601, #834, ADR 0110, ADR 0127, #400): reguła planu ataku spoza danych gry, w dziale Klasy obok Odwetu.
