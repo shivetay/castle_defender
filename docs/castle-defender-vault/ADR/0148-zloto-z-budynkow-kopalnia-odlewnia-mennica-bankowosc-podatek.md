@@ -53,6 +53,17 @@ Złoto jest walutą sklepu i pokrycia (`gold_unbacked`), więc klient nie może 
 - `public.tax_status` zostaje z dawnymi kolumnami Poborcy (starszy klient czyta je jak dotąd) i dostaje `mine_gold`,
   `mine_rate`, `mine_next_in_s`.
 
+**Odlewnia złota (#1038)**
+- Rodzaj `GOLD_FOUNDRY` = 54 (to nie Odlewnia dział, 51), 2×2, jedna na zamek, G31. Wchodzi na poziomie 4 (II.1)
+  i na razie rośnie do 6 (`BuildConfig.LAST_LEVEL`); Mennica (#1039) to ten sam budynek na poziomach 7–9 z technologią
+  poziomu G32 (jak Kapliczka → Kaplica), więc #1039 zdejmie granicę i doda `level_techs`.
+- Gotowa Odlewnia (poziom 1+, także ruina) dokłada `GoldMine.FOUNDRY_GOLD` = 1 zł do cyklu Kopalni. Serwer trzyma premię
+  okresu w `castle_tax.mine_bonus` (z zapisu zamku przez `private.mine_bonus`), a jej zmiana zamyka okres Kopalni jak
+  zmiana poziomu. Mennica zmieni `private.mine_bonus` i `GoldMine.bonus_of` (2 zł ponad stawkę, czyli 4 zł na cykl)
+  i poszerzy ograniczenie kolumny.
+- G31 jest drugim warunkiem przejścia II → III, sprawdzanym jak G30 tylko dla przejścia, którego zamek jeszcze nie
+  zrobił (`private.locked_new_building`, także przy pierwszym zapisie); `age_locked` zostaje przy samej G6.
+
 **Podatek Poborcy (#1037)**
 - Suwak w panelu Poborcy: 0 / +5 / +10% złota Poborcy (nie Kopalni). Każdy punkt procentowy to −1 punkt morale załogi
   na start bitwy obrony. Stawkę trzyma serwer, zmiana zamyka okres (jak zmiana epoki), kolejna zmiana po 24 h, a obrona
