@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(41);
+select plan(42);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000001036'),  -- gracz A (Kopalnia, potem też Poborca)
@@ -67,6 +67,8 @@ select ok(private.locked_new_building(pg_temp.castle('[]', 5, '["O1", "G1", "A7"
     pg_temp.castle('[]', 10, '["O1", "G1", "A7"]')), 'nowe przejście I → II bez G30 odrzucone');
 select ok(not private.locked_new_building(pg_temp.castle('[]', 5, '["G4", "G30", "O1", "G1", "A7"]'),
     pg_temp.castle('[]', 10, '["G4", "G30", "O1", "G1", "A7"]')), 'przejście I → II z G30 przechodzi');
+select ok(not private.locked_new_building(private.start_buildings(pg_temp.castle('[]', 10, '["O1", "G1", "A7"]')),
+    pg_temp.castle('[]', 10, '["O1", "G1", "A7"]')), 'pierwszy zapis zamku (INSERT) bez reguły przejścia');
 select ok(not private.locked_new_building(pg_temp.castle('[]', 10, '["O1", "G1", "A7"]'),
     pg_temp.castle('[]', 10, '["O1", "G1", "A7"]') || '{"profile": {}}'), 'zamek już w epoce II bez G30 nic nie traci');
 select is(private.castle_buildings_problem(pg_temp.castle('[]', 10, '["O1", "G1", "A7"]')), null::text,

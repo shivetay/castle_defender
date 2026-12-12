@@ -363,8 +363,10 @@ as $$
         and (p_new -> 'research' -> 'done') @> '["U3"]'::jsonb, false))
   -- Kopalnia złota (#1036, ADR 0148): G30 to warunek przejścia I → II (TRANSITION_TECHS I → II = ["O1", "G1", "A7", "G30"]),
   -- ale tylko przejścia, którego zamek jeszcze nie zrobił: nowy poziom Dworu 6+ (w zabudowie albo w kolejce), gdy stary
-  -- zapis nie miał Dworu 6+, wymaga G30. Zamek już w epoce II lub dalej nic nie traci (`age_locked` bez G30)
-  or (exists (select 1 from private.build_paid(p_new) n where n.kind = 5 and n.level >= 6)
+  -- zapis nie miał Dworu 6+, wymaga G30. Zamek już w epoce II lub dalej nic nie traci (`age_locked` bez G30).
+  -- Tylko przy zmianie zapisanego zamku (stary zapis ma `research`): pierwszy zapis (INSERT, stary zapis to
+  -- `private.start_buildings` bez badań) sprawdzają limit czasu budowy i `age_locked` jak dotąd
+  or (p_old ? 'research' and exists (select 1 from private.build_paid(p_new) n where n.kind = 5 and n.level >= 6)
     and not exists (select 1 from private.build_paid(p_old) o where o.kind = 5 and o.level >= 6)
     and not coalesce(jsonb_typeof(p_new -> 'research' -> 'done') = 'array'
       and (p_new -> 'research' -> 'done') @> '["G30"]'::jsonb, false))
