@@ -3,13 +3,13 @@
 -- poziomu 13 to Bank: poziomy 13–15 przechodzą w epoce V Dworu, a nowy poziom 13+ bez G15 jest zablokowany (także zlecenie
 -- w kolejce i pierwszy zapis zamku). Gotowy Bank daje +20% złota Poborcy i Kopalni (z podatkiem dodawanie: 100 + podatek
 -- + 20, reszty setnych dalej), a jego pojawienie się i zniknięcie zamyka okresy. Łup złota z zamku z Bankiem to 90%
--- (end_attack przycina łup z telefonu, attack_loot liczy go wprost). Gracz czyta tylko swoją skrzynię, obcy nic, a premii
+-- (end_attack przycina łup z telefonu, attack_loot liczy go wprost), także z ochroną magazynu i przed perkiem atakującego. Gracz czyta tylko swoją skrzynię, obcy nic, a premii
 -- nie ustawi nikt poza serwerem. Te same liczby pilnuje `tests/test_bank.gd`.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(42);
+select plan(48);
 
 -- skutki ataków od razu (tryb shadow), także gdy projekt w chmurze ma enforce
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
@@ -18,7 +18,9 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000001041'),  -- gracz A (Poborca, Kopalnia i Bank)
   ('00000000-0000-0000-0000-0000000010c1'),  -- gracz B (obcy)
   ('00000000-0000-0000-0000-0000000010a1'),  -- atakujący
-  ('00000000-0000-0000-0000-0000000010d1');  -- obrońca z Bankiem
+  ('00000000-0000-0000-0000-0000000010d1'),  -- obrońca z Bankiem
+  ('00000000-0000-0000-0000-0000000010e1'),  -- obrońca z Bankiem i ochroną magazynu
+  ('00000000-0000-0000-0000-0000000010f1');  -- obrońca z Bankiem, atakujący z perkiem Łupieżcy
 
 create function pg_temp.as_a() returns void language sql as $$
   select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000001041", "role": "authenticated"}', true)
@@ -184,7 +186,9 @@ alter table public.castles enable trigger user;
 set local session_replication_role = replica;
 insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000010a1', 10411, 12, pg_temp.castle(null, 1)),
-  ('00000000-0000-0000-0000-0000000010d1', 10412, 12, pg_temp.castle(13, 21, null, false, pg_temp.all_done(), 1000));
+  ('00000000-0000-0000-0000-0000000010d1', 10412, 12, pg_temp.castle(13, 21, null, false, pg_temp.all_done(), 1000)),
+  ('00000000-0000-0000-0000-0000000010e1', 10413, 12, pg_temp.castle(13, 21, null, false, pg_temp.all_done(), 1000)),
+  ('00000000-0000-0000-0000-0000000010f1', 10414, 12, pg_temp.castle(13, 21, null, false, pg_temp.all_done(), 700));
 set local session_replication_role = origin;
 insert into public.attacks (id, attacker_id, defender_id, map_seed, battle_seed, defense_snapshot, castle_snapshot,
     attacker_army)
@@ -210,6 +214,45 @@ select is((select private.attack_loot(t, true, 60, '[10, 10]') from public.attac
 select is((select private.attack_loot(jsonb_populate_record(t, jsonb_build_object('castle_snapshot',
       pg_temp.castle(12, 21, null, false, pg_temp.all_done(), 1000))), true, 60, '[10, 10]') from public.attacks t
     where t.id = '00000000-0000-0000-0000-00000104aaa1'), '{0,0,0,60}'::integer[], 'Kantor 12: zwykły łup');
+
+-- Bank i ochrona magazynu (#638): 1000 * 40 / 100 * 20 / 100 * 60 / 100 = 48, z Bankiem 48 * 90 / 100 = 43;
+-- telefon sprawdzony limitem 60 bez ochrony i Banku, potem przycięty
+insert into public.attacks (id, attacker_id, defender_id, map_seed, battle_seed, defense_snapshot, castle_snapshot,
+    attacker_army)
+  values ('00000000-0000-0000-0000-00000104aaa3', '00000000-0000-0000-0000-0000000010a1',
+    '00000000-0000-0000-0000-0000000010e1', 10413, 1, '{}', pg_temp.castle(13, 21, null, false, pg_temp.all_done(), 1000),
+    '[[0, 10], [0, 10]]');
+update public.attacks set launched_at = now(), defender_guarded = true where id = '00000000-0000-0000-0000-00000104aaa3';
+set local role service_role;
+select throws_ok($$select * from public.end_attack('00000000-0000-0000-0000-0000000010a1',
+    '00000000-0000-0000-0000-00000104aaa3', '{"won": true, "percent": 60, "stars": [false, true, true]}',
+    '[0, 0, 0, 61]', '[10, 10]')$$, 'P0001', 'loot_too_high', 'Bank i ochrona: łup z telefonu sprawdzany zwykłym limitem');
+select is((select loot from public.end_attack('00000000-0000-0000-0000-0000000010a1',
+    '00000000-0000-0000-0000-00000104aaa3', '{"won": true, "percent": 60, "stars": [false, true, true]}',
+    '[0, 0, 0, 60]', '[10, 10]')), '{0,0,0,43}'::integer[], 'Bank i ochrona: złoto przycięte do 48 × 90% = 43');
+reset role;
+
+-- Bank przed perkami i doktryną atakującego: 700 zł → 42, Bank 37, Łupieżca (115%) 42; odwrotnie byłoby 48 → 43.
+-- Telefon bez Banku: 42 × 115% = 48 przechodzi, 49 odrzucone
+insert into public.attacks (id, attacker_id, defender_id, map_seed, battle_seed, defense_snapshot, castle_snapshot,
+    attacker_army)
+  values ('00000000-0000-0000-0000-00000104aaa4', '00000000-0000-0000-0000-0000000010a1',
+    '00000000-0000-0000-0000-0000000010f1', 10414, 1, '{}', pg_temp.castle(13, 21, null, false, pg_temp.all_done(), 700),
+    '[[0, 10], [0, 10]]');
+update public.attacks set launched_at = now(), attacker_ruler_perk = 1 where id = '00000000-0000-0000-0000-00000104aaa4';
+set local role service_role;
+select throws_ok($$select * from public.end_attack('00000000-0000-0000-0000-0000000010a1',
+    '00000000-0000-0000-0000-00000104aaa4', '{"won": true, "percent": 60, "stars": [false, true, true]}',
+    '[0, 0, 0, 49]', '[10, 10]')$$, 'P0001', 'loot_too_high', 'Bank i Łupieżca: łup z telefonu sprawdzany bez Banku');
+select is((select loot from public.end_attack('00000000-0000-0000-0000-0000000010a1',
+    '00000000-0000-0000-0000-00000104aaa4', '{"won": true, "percent": 60, "stars": [false, true, true]}',
+    '[0, 0, 0, 48]', '[10, 10]')), '{0,0,0,42}'::integer[], 'Bank i Łupieżca: Bank przed perkiem (42, a nie 43)');
+reset role;
+-- te same połączenia w wyniku workera
+select is((select private.attack_loot(t, true, 60, '[10, 10]') from public.attacks t
+    where t.id = '00000000-0000-0000-0000-00000104aaa3'), '{0,0,0,43}'::integer[], 'worker: Bank i ochrona');
+select is((select private.attack_loot(t, true, 60, '[10, 10]') from public.attacks t
+    where t.id = '00000000-0000-0000-0000-00000104aaa4'), '{0,0,0,42}'::integer[], 'worker: Bank przed Łupieżcą');
 
 select * from finish();
 rollback;
