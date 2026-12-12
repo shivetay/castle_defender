@@ -864,6 +864,15 @@ static func missing_tokens(cost: Array[int], amounts: Array[int]) -> PackedStrin
 	return out
 
 
+## Ile każdego surowca brakuje do kosztu `cost` przy zapasie `amounts` (0, gdy starcza), do cost_text,
+## np. „Brakuje na zwiad: 10 Ży 15 Zł”.
+static func shortfall(cost: Array[int], amounts: Array[int]) -> Array[int]:
+	var out: Array[int] = []
+	for res in cost.size():
+		out.append(maxi(0, cost[res] - (amounts[res] if res < amounts.size() else 0)))
+	return out
+
+
 ## Rysuje tekst kolorem `col`, a fragmenty z `tokens` kolorem `hl` (każdy fragment raz, od lewej).
 static func draw_highlighted(ci: CanvasItem, pos: Vector2, text: String, col: Color, tokens: PackedStringArray,
 		hl: Color) -> void:

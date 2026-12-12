@@ -10,7 +10,8 @@ extends Node2D
 ## Planuj na karcie gracza zaczyna atak na serwerze (`start_attack`, #240) i otwiera plan na kopii
 ## jego zamku. Zwiad (#28): pierwsze kliknięcie Zwiad odsłania przycisk czasu (2, 10 albo 30 min,
 ## #317), kolejne wysyła Tropicieli na wybrany cel; pod kartami są stan i koszt zwiadu, które
-## podaje main (scout_lines). Losuj (#313) losuje inne cele za złoto (cena i dostępność od main,
+## podaje main (scout_lines, brakujące surowce na czerwono). Wyszarzony Zwiad po dotknięciu mówi na pasku, czemu
+## nie rusza (scout_blocked). Losuj (#313) losuje inne cele za złoto (cena i dostępność od main,
 ## TargetRefresh); nieudane szukanie zostawia poprzednią listę. Odwet (#41) z Historii obron otwiera ten ekran
 ## z kartą napastnika na pierwszym miejscu („Odwet:” przed nazwą zamku), a resztę zajmują boty. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
@@ -22,6 +23,8 @@ signal closed
 signal scout_requested(target: TargetSearch.Target, duration: int)
 ## Zmienił się wybrany cel albo długość zwiadu: main odświeża scout_lines.
 signal scout_changed
+## Dotknięto wyszarzonego Zwiadu: main mówi na pasku, czemu zwiad nie rusza (np. ile surowców brakuje).
+signal scout_blocked
 ## Losuj (#313): gracz chce innych celów za złoto; main sprawdza złoto i woła begin_refresh.
 signal refresh_requested
 ## Reklama talonu na zwiad (#636, ADR 0144): main puszcza reklamę za ofertę talonu.
@@ -86,6 +89,8 @@ var scout_duration := 1
 var scout_enabled := false
 var scout_time_open := false
 var scout_lines: Array[String] = []
+## Fragmenty kosztu w drugiej linii zwiadu, na które nie stać gracza (Hud.missing_tokens): na czerwono jak na karcie.
+var scout_missing: PackedStringArray = []
 ## Reklama talonu na zwiad (#636, AdNet.PvpAd): pieczęć nad czasem zwiadu po odsłonięciu Zwiadu, przy READY i SPENT;
 ## main ukrywa ją (HIDDEN) przy zamku-bocie i bez reklam, a ACTIVE (talon czeka) zastępuje ją napisem w scout_lines.
 var scout_ad: int = AdNet.PvpAd.HIDDEN
@@ -365,6 +370,8 @@ func _activate(t: int) -> void:
 			var target := selected_target()
 			if target != null and scout_enabled:
 				scout_requested.emit(target, scout_duration)
+			elif target != null:
+				scout_blocked.emit()
 	elif t == Target.PLAN:
 		var target := selected_target()
 		if target == null:
@@ -452,8 +459,10 @@ func _draw() -> void:
 		PixelFont.draw_right(self, at.x, at.y, status, Palette.WOOD[3])
 	var w := int(content_right - content_left)
 	for i in mini(scout_lines.size(), 2):
-		PixelFont.draw_text(self, Vector2(content_left, SCOUT_Y + i * (PixelFont.LINE + 1)), fit(scout_lines[i], w),
-				Palette.THATCH[2] if i == 0 else Palette.THATCH[1])
+		# brakujące surowce w koszcie zwiadu na czerwono, jak koszt ulepszenia na karcie budynku
+		Hud.draw_highlighted(self, Vector2(content_left, SCOUT_Y + i * (PixelFont.LINE + 1)), fit(scout_lines[i], w),
+				Palette.THATCH[2] if i == 0 else Palette.THATCH[1], scout_missing if i == 1 else PackedStringArray(),
+				Palette.ACCENT)
 	# Planuj i Wróć na końcu: dymek wciśniętego przycisku idzie w lewo nad sąsiada
 	PixelUi.action_button(self, plan_rect(view, content_right), PixelIcons.ACTION_PLAN, Lang.t(PLAN_LABEL), age,
 			_pressed == Target.PLAN, not plan_enabled(), true, hint_target == Target.PLAN)
