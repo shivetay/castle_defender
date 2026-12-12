@@ -113,7 +113,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.TAX_COLLECTOR: "Jeden na zamek; złoto co dobę, podatek kosztem morale",
 	BuildingTypes.Kind.GOLD_MINE: "Jedna na zamek; złoto do skrzyni Poborcy, 3 poziomy na epokę",
 	BuildingTypes.Kind.GOLD_FOUNDRY: "Od II, jedna na zamek; Kopalnia +1 zł na cykl, od III Mennica (G32)",
-	BuildingTypes.Kind.EXCHANGE: "Od IV, jeden na zamek; skrzynia złota Poborcy i Kopalni na 10 dób",
+	BuildingTypes.Kind.EXCHANGE: "Od IV, jeden na zamek; skrzynia złota na 10 dób, od V Bank (G15)",
 	BuildingTypes.Kind.KEEP: "Cel ataku. Po nagrodzie za sezon ma Kwaterę weteranów na karcie",
 	BuildingTypes.Kind.WATCHTOWER: "Oblężenie: 5 fal samouczka, potem fale bez końca z nagrodą",
 	BuildingTypes.Kind.TROPHY: "Nagroda za sezon PvP, kolor ligi; ozdoba bez premii",

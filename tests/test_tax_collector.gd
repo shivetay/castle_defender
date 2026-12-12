@@ -152,7 +152,7 @@ func test_parse_status() -> bool:
 	assert_true(TaxNet.parse_status([{"gold": 9999, "days": 3, "rate": 1}], 0) == null, "złoto ponad limit odrzucone")
 	assert_true(TaxNet.parse_status([{"gold": 3, "days": 11, "rate": 1}], 0) == null, "doby ponad limit z Kantorem odrzucone")
 	assert_true(TaxNet.parse_status("zły", 0) == null, "zła odpowiedź")
-	assert_eq(TaxNet.GOLD_MAX, 66, "10 dób z Kantorem (#1040) po 6 zł (epoka VI) z podatkiem +10% (#1037)")
+	assert_eq(TaxNet.GOLD_MAX, 78, "10 dób z Kantorem (#1040) po 6 zł (epoka VI) z podatkiem +10% (#1037) i Bankiem +20% (#1041)")
 	return true
 
 
@@ -160,7 +160,7 @@ func test_parse_claim() -> bool:
 	assert_eq(TaxNet.parse_claim({"gold": 12, "days": 7, "claimed_at": "2026-12-04T10:00:00Z"}),
 			{"gold": 12, "days": 7}, "odbiór")
 	assert_eq(TaxNet.parse_claim({"gold": 0, "days": 0}), {}, "zero złota to błąd")
-	assert_eq(TaxNet.parse_claim({"gold": 600, "days": 7}), {}, "ponad limit to błąd")
+	assert_eq(TaxNet.parse_claim({"gold": 700, "days": 7}), {}, "ponad limit to błąd")
 	assert_eq(TaxNet.error_text("tax_empty"), "Skrzynia jest pusta", "komunikat pustej skrzyni")
 	return true
 

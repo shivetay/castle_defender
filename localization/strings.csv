@@ -2163,7 +2163,12 @@ Kantor,Exchange
 skrót:Kantor,Exchange
 Bankowość,Banking
 "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V","building Exchange: gold chest for 10 days, needed for IV → V"
-"Od IV, jeden na zamek; skrzynia złota Poborcy i Kopalni na 10 dób","From IV, one per castle; Tax collector and Mine gold chest for 10 days"
+"Od IV, jeden na zamek; skrzynia złota na 10 dób, od V Bank (G15)","From IV, one per castle; gold chest for 10 days, from V the Bank (G15)"
 skrzynia %d dób,chest %d days
 "Gotowy Kantor powiększa skrzynię złota Poborcy podatkowego i Kopalni złota z %d do %d dób. Postawienie albo rozbiórka Kantora zamyka dobę Poborcy i cykl Kopalni w toku (niepełne przepadają), ale złoto, które już wpadło do skrzyni, zostaje do odbioru.","A finished Exchange enlarges the gold chest of the Tax collector and the Gold mine from %d to %d days. Building or demolishing the Exchange closes the Tax collector's running day and the Mine's running cycle (partial ones are lost), but gold already in the chest stays to collect."
-"Na razie Kantor rośnie do poziomu %s, ostatniego w epoce IV.","For now the Exchange grows to level %s, the last one in age IV."
+Bank,Bank
+skrót:Bank,Bank
+Bank i weksle,Bank and bills of exchange
+"Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10%","Exchange becomes the Bank: +20% gold from the Mine and Tax collector, gold looted from the castle −10%"
++%d%% złota,+%d%% gold
+"Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem.","From level %s (age V) the Exchange becomes the Bank, and the rebuild needs the Bank and bills of exchange research. The Bank adds %d%% to the gold of the Tax collector and the Gold mine, and it adds up with the tax (%s tax and the Bank give %s). An attacker who loots your castle takes only %d%% of the gold he would take without the Bank. Rebuilding into the Bank closes the Tax collector's running day and the Mine's running cycle. The Bank keeps growing with the Manor."

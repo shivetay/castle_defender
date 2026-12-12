@@ -93,7 +93,8 @@ enum Kind {
 	GOLD_FOUNDRY,
 	## Kantor (#1040, G33, ADR 0148): lada z wagą i okutą skrzynią, jeden na zamek, od epoki IV (poziom 10), 3 poziomy
 	## na epokę. Gotowy powiększa wspólną skrzynię Poborcy i Kopalni złota z TaxCollector.CAP_DAYS do EXCHANGE_CAP_DAYS dób
-	## (liczy serwer). Na razie do poziomu 12 (BuildConfig.LAST_LEVEL): w epoce V stanie się Bankiem (#1041, G15).
+	## (liczy serwer). Od poziomu BANK_LEVEL (13, epoka V, po G15) to Bank (#1041): +20% złota Kopalni i Poborcy
+	## i −10% łupu złota z zamku (liczy serwer).
 	EXCHANGE,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
@@ -129,6 +130,9 @@ const CHAPEL_AGE_II_NAME := "Kaplica"
 ## Odlewnia złota od poziomu MINT_LEVEL (pierwszy poziom budynku złota w epoce III, #1039, ADR 0148) to Mennica.
 const MINT_LEVEL := 7
 const MINT_NAME := "Mennica"
+## Kantor od poziomu BANK_LEVEL (pierwszy poziom budynku złota w epoce V, #1041, ADR 0148) to Bank.
+const BANK_LEVEL := 13
+const BANK_NAME := "Bank"
 ## Donżon w epoce II (od poziomu 6, ADR 0027): Wieża na kopcu. W epoce III Donżon (AGE_III_NAMES).
 const KEEP_AGE_II_NAME := "Wieża na kopcu"
 ## Budowle, które od poziomu 11 są z kamienia (ADR 0026): topór i ogień nie mają przeciw nim premii.
@@ -230,7 +234,7 @@ static func count() -> int:
 ## zwiadowców (#92), w którym szkolą się też Zwiadowcy, a od poziomu 11 (`level`, narastająco) mury, wieża,
 ## brama i donżon mają nazwy epoki III (AGE_III_NAMES), od poziomu 16 mur i Baszta okrągła nazwy epoki IV
 ## (AGE_IV_NAMES, #613, #614), a od poziomu 21 mur nazwę epoki V (AGE_V_NAMES, #958). Odlewnia złota od poziomu MINT_LEVEL
-## (w skali budynku złota) to Mennica (#1039).
+## (w skali budynku złota) to Mennica (#1039), a Kantor od poziomu BANK_LEVEL to Bank (#1041).
 ## Bez `research` i `level` nazwa z NAMES.
 static func name_of(kind: int, research: Research = null, level: int = 0) -> String:
 	if kind == Kind.SCOUT_HOUSE and research != null and research.is_done("S3"):
@@ -247,6 +251,8 @@ static func name_of(kind: int, research: Research = null, level: int = 0) -> Str
 		return Lang.t(CHAPEL_AGE_II_NAME)
 	if kind == Kind.GOLD_FOUNDRY and level >= MINT_LEVEL:
 		return Lang.t(MINT_NAME)
+	if kind == Kind.EXCHANGE and level >= BANK_LEVEL:
+		return Lang.t(BANK_NAME)
 	return Lang.t(NAMES[kind])
 
 
@@ -262,6 +268,8 @@ static func short_name_of(kind: int, level: int = 0) -> String:
 		return Lang.short(CHAPEL_AGE_II_NAME)
 	if kind == Kind.GOLD_FOUNDRY and level >= MINT_LEVEL:
 		return Lang.short(MINT_NAME)
+	if kind == Kind.EXCHANGE and level >= BANK_LEVEL:
+		return Lang.short(BANK_NAME)
 	return Lang.short(SHORT_NAMES[kind])
 
 

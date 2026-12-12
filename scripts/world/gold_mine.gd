@@ -7,7 +7,10 @@ extends RefCounted
 ## tylko pokazuje stan z serwera. Ten sam rachunek jest tu (pending), żeby testy pilnowały zgodności z funkcją serwera.
 ## Gotowa Odlewnia złota (#1038, G31) dokłada FOUNDRY_GOLD do każdego cyklu (`bonus`, serwer: `castle_tax.mine_bonus`);
 ## Mennica (#1039, G32, ta sama Odlewnia od poziomu BuildingTypes.MINT_LEVEL) dokłada MINT_GOLD. Pojawienie się albo
-## zniknięcie Odlewni i przebudowa na Mennicę zamykają okres jak zmiana poziomu. Liczby TYMCZASOWE.
+## zniknięcie Odlewni i przebudowa na Mennicę zamykają okres jak zmiana poziomu. Gotowy Bank (#1041, Kantor od poziomu
+## BuildingTypes.BANK_LEVEL) dokłada TaxCollector.BANK_PERCENT złota cykli: rachunek w setnych złotego (`cents`), wypłata
+## całe złote w dół, a resztę setnych serwer przenosi dalej (`castle_tax.mine_cents`), jak resztę podatku Poborcy. Pojawienie
+## się albo zniknięcie Banku zamyka okres jak zmiana poziomu. Liczby TYMCZASOWE.
 ## Cykl poziomów 1, 2 i 3 (ms); od poziomu 4 wzwyż cykl ostatniego wpisu (8 h).
 const CYCLE_MS: Array[int] = [24 * 3600 * 1000, 16 * 3600 * 1000, 8 * 3600 * 1000]
 ## Złoto za cykl na poziomach 1–3; każdy poziom ponad BASE_LEVELS dokłada GROWTH_GOLD.
@@ -52,11 +55,17 @@ static func gold_per_day(level: int, bonus: int = 0) -> int:
 	return gold_per_cycle(level, bonus) * DAY_MS / cycle_ms(level)
 
 
-## Najwięcej złota w pełnej skrzyni: najwyższy poziom z premią Mennicy, pełne cykle w skrzyni z Kantorem. Większa liczba
-## z serwera to błąd.
+## Najwięcej złota w pełnej skrzyni: najwyższy poziom z premią Mennicy, pełne cykle w skrzyni z Kantorem, z premią Banku
+## (#1041) i resztą setnych z wcześniejszych rachunków. Większa liczba z serwera to błąd.
 static func gold_max() -> int:
 	@warning_ignore("integer_division")
-	return cap_ms(true) / cycle_ms(MAX_LEVEL) * gold_per_cycle(MAX_LEVEL, MINT_GOLD)
+	return (cap_ms(true) / cycle_ms(MAX_LEVEL) * gold_per_cycle(MAX_LEVEL, MINT_GOLD) * (100 + TaxCollector.BANK_PERCENT) + 99) / 100
+
+
+## Złoto `open` cykli na poziomie `level` z premią `bonus` w setnych złotego, z Bankiem `bank` (#1041) większe o
+## TaxCollector.BANK_PERCENT (jak w `public.tax_status` i `public.claim_tax`).
+static func gold_cents(open: int, level: int, bonus: int, bank: bool) -> int:
+	return maxi(open, 0) * gold_per_cycle(level, bonus) * (100 + TaxCollector.bank_percent(bank))
 
 
 ## Premia do cyklu Kopalni z Odlewni złota na poziomie `level` (jak w `private.mine_bonus`): od poziomu
@@ -88,6 +97,16 @@ static func has_exchange(grid: BuildGrid) -> bool:
 	return false
 
 
+## Czy zamek ma gotowy Bank (#1041): Kantor na poziomie BuildingTypes.BANK_LEVEL+ (ruina też się liczy, jak
+## `private.bank_percent` na serwerze). Wtedy złoto Poborcy i Kopalni jest większe o TaxCollector.BANK_PERCENT, a łup złota
+## z zamku w PvP mniejszy (BattleResult.BANK_GOLD_LOOT_PERCENT).
+static func has_bank(grid: BuildGrid) -> bool:
+	for id: int in grid.kinds:
+		if grid.kinds[id] == BuildingTypes.Kind.EXCHANGE and int(grid.levels.get(id, 0)) >= BuildingTypes.BANK_LEVEL:
+			return true
+	return false
+
+
 ## Poziom gotowej Kopalni w zamku (najwyższy, ruina też się liczy, jak na serwerze); 0 bez Kopalni albo z placem budowy.
 static func level_of(grid: BuildGrid) -> int:
 	var best := 0
@@ -110,11 +129,14 @@ static func open_cycles(since_ms: int, level: int, banked_ms: int, now_ms: int, 
 
 ## Złoto Kopalni w skrzyni jak w `public.tax_status`: złoto okresów zamkniętych (`banked_gold`, po stawkach dawnych
 ## poziomów) i pełne cykle bieżącego okresu po stawce poziomu `level` z premią `bonus`, w skrzyni z Kantorem
-## `exchange` (#1040) większej. Zwraca [złoto, czas w skrzyni w ms].
+## `exchange` (#1040) większej. Z Bankiem `bank` (#1041) złoto cykli rośnie o TaxCollector.BANK_PERCENT, liczone w setnych
+## z resztą `cents` z wcześniejszych rachunków, całe złote w dół (reszta: `(cents + gold_cents(...)) % 100`). Zwraca
+## [złoto, czas w skrzyni w ms].
 static func pending(banked_gold: int, banked_ms: int, since_ms: int, level: int, now_ms: int, bonus: int = 0,
-		exchange: bool = false) -> Array[int]:
+		exchange: bool = false, bank: bool = false, cents: int = 0) -> Array[int]:
 	var open := open_cycles(since_ms, level, banked_ms, now_ms, exchange)
-	return [maxi(banked_gold, 0) + open * gold_per_cycle(level, bonus),
+	@warning_ignore("integer_division")
+	return [maxi(banked_gold, 0) + (clampi(cents, 0, 99) + gold_cents(open, level, bonus, bank)) / 100,
 			clampi(banked_ms, 0, cap_ms(true)) + open * cycle_ms(level)]
 
 

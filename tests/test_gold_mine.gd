@@ -131,7 +131,8 @@ func test_cycle_and_gold() -> bool:
 	assert_eq([GoldMine.gold_per_day(1), GoldMine.gold_per_day(2), GoldMine.gold_per_day(3)], [2, 3, 6], "na dobę")
 	assert_eq([GoldMine.cycle_ms(0), GoldMine.gold_per_cycle(0)], [0, 0], "plac budowy nic")
 	assert_eq(GoldMine.MAX_LEVEL, 15, "najwyższy poziom")
-	assert_eq(GoldMine.gold_max(), 30 * 16, "pełna skrzynia z Kantorem (#1040) na poziomie 15 z Mennicą (#1039): 30 cykli po 16 zł")
+	assert_eq(GoldMine.gold_max(), 30 * 16 * 120 / 100,
+			"pełna skrzynia z Kantorem (#1040) na poziomie 15 z Mennicą (#1039): 30 cykli po 16 zł, z Bankiem (#1041) +20%")
 	return true
 
 

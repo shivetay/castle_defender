@@ -11,9 +11,9 @@ const MILL_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
 ## Najnowsze tabele Dworu i umocnień w `private.build_time_ms` (ADR 0123: jeden poziom na epokę; epoka V, ADR 0126;
 ## czasy ADR 0145, od #1040 w migracji Kantora).
 const MANOR_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
-## Najnowsza wersja `private.locked_new_building` (#1040: Kantor z G33, Mennica z G32, G30–G33 przy nowych przejściach
-## I → II, II → III, III → IV i IV → V).
-const TECH_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
+## Najnowsza wersja `private.locked_new_building` (#1041: Bank z G15, Kantor z G33, Mennica z G32, G30–G33 przy nowych
+## przejściach I → II, II → III, III → IV i IV → V).
+const TECH_MIGRATION := "res://supabase/migrations/20270201100000_bank.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 ## Tablica (#707): jak Targ; najnowsza wersja `private.castle_buildings_problem`.
