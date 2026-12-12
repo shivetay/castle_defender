@@ -13,19 +13,19 @@ select plan(20);
 -- ---- poziom donżonu a epoka zamku ----
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 3, 30, 30, 2, 2], [2, 21, 1, 10, 10, 2, 2]]}}'),
   null, 'epoka I: donżon 1');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 5, 30, 30, 2, 2], [2, 21, 6, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 5, 30, 30, 2, 2], [2, 21, 6, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   'building_over_manor', 'Dwór I.5: donżon 6 za wysoko');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2], [2, 21, 6, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2], [2, 21, 6, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   null, 'epoka II: donżon 6');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 8, 30, 30, 2, 2], [2, 21, 1, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 8, 30, 30, 2, 2], [2, 21, 1, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   null, 'epoka II: stary zapis z donżonem 1 przechodzi');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2], [2, 21, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2], [2, 21, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'),
   'building_over_manor', 'Dwór II.5: donżon 11 za wysoko');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2], [2, 21, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2], [2, 21, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'),
   null, 'epoka III: donżon 11');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2], [2, 21, 15, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2], [2, 21, 15, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'),
   'bad_building', 'donżon 15 nie istnieje (tylko 1 / 6 / 11)');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 8, 30, 30, 2, 2], [2, 21, 7, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 8, 30, 30, 2, 2], [2, 21, 7, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   'bad_building', 'donżon 7 nie istnieje');
 
 -- ---- skok donżonu jest darmowy ----
@@ -73,15 +73,15 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a2601', 77, 8,
    '{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2], [2, 21, 1, 10, 10, 2, 2]]},
-     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7"]}}')$$,
+     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G30"]}}')$$,
   'gracz zakłada zamek epoki II ze starym donżonem 1');
 select lives_ok($$update public.castles set data =
   '{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2], [2, 21, 6, 10, 10, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7"]}, "economy": {"amounts": [0, 0, 0, 0]}}'
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G30"]}, "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a2601'$$, 'donżon rośnie do epoki II bez czasu i kosztu');
 select throws_ok($$update public.castles set data =
   '{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2], [2, 21, 11, 10, 10, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7"]}, "economy": {"amounts": [0, 0, 0, 0]}}'
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G30"]}, "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a2601'$$, 'PT422', 'building_over_manor',
   'donżon epoki III w zamku epoki II odrzucony');
 select is((select (data -> 'grid' -> 'buildings' -> 1 ->> 2)::integer from public.castles

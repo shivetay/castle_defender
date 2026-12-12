@@ -29,11 +29,11 @@ select ok(not private.locked_new_building('{}',
   'z O4 przechodzi');
 select is(private.tech_tree() -> 'O4', '[1, ["O3"]]'::jsonb, 'O4: epoka II, wymaga O3');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2], [7, 48, 5, 0, 0, 1, 1]]},
-    "research": {"done": ["O1", "G1", "A7"]}}'), 'bad_building', 'Częstokół na poziomie 5 odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'), 'bad_building', 'Częstokół na poziomie 5 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2], [7, 48, 11, 0, 0, 1, 1]]},
-    "research": {"done": ["O1", "G1", "A7", "G6"]}}'), 'bad_building', 'Częstokół na poziomie 11 odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), 'bad_building', 'Częstokół na poziomie 11 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2], [7, 48, 10, 0, 0, 1, 1]]},
-    "research": {"done": ["O1", "G1", "A7", "G6"]}}'), null, 'Częstokół II.5 w zamku epoki III przechodzi');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), null, 'Częstokół II.5 w zamku epoki III przechodzi');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
@@ -74,13 +74,13 @@ insert into public.castles (player_id, map_seed, save_version, data)
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a3901", "role": "authenticated"}', true);
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
-  ('00000000-0000-0000-0000-0000000a3901', 77, 8, pg_temp.castle('["O1", "G1", "G18", "G19", "A2", "A43", "A7", "O2", "O3"]'))$$,
+  ('00000000-0000-0000-0000-0000000a3901', 77, 8, pg_temp.castle('["O1", "G1", "G18", "G19", "A2", "A43", "A7", "O2", "O3", "G4", "G30"]'))$$,
   'PT422', 'building_locked', 'zamek z Częstokołem bez O4 odrzucony');
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
-  ('00000000-0000-0000-0000-0000000a3901', 77, 8, pg_temp.castle('["O1", "G1", "G18", "G19", "A2", "A43", "A7", "O2", "O3", "O4"]'))$$,
+  ('00000000-0000-0000-0000-0000000a3901', 77, 8, pg_temp.castle('["O1", "G1", "G18", "G19", "A2", "A43", "A7", "O2", "O3", "O4", "G4", "G30"]'))$$,
   'gracz zakłada zamek epoki II z Częstokołem po O4');
 -- nowe badanie (G2) uruchamia kontrolę zabudowy; Częstokół już stał, więc zapis przechodzi
-select lives_ok($$update public.castles set data = pg_temp.castle('["O1", "G1", "G18", "G19", "A2", "A43", "A7", "O2", "O3", "O4", "G2"]')
+select lives_ok($$update public.castles set data = pg_temp.castle('["O1", "G1", "G18", "G19", "A2", "A43", "A7", "O2", "O3", "O4", "G2", "G4", "G30"]')
   where player_id = '00000000-0000-0000-0000-0000000a3901'$$, 'właściciel zapisuje zamek z Częstokołem, który już stał');
 select is_empty($$update public.castles set data = pg_temp.castle('["O2", "O3", "O4"]')
   where player_id = '00000000-0000-0000-0000-0000000a3902' returning player_id$$, 'cudzy zamek: 0 wierszy');

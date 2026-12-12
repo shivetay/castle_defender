@@ -34,35 +34,35 @@ select ok(not private.locked_new_building('{}',
 
 -- ---- poziomy od 21, kształt 2×2, grot 0..7 i limit ----
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 20, 0, 0, 2, 2, 4]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), 'bad_building', 'Bastion na poziomie 20 odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), 'bad_building', 'Bastion na poziomie 20 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 2, 2, 8]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), 'bad_building', 'grot 8 odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), 'bad_building', 'grot 8 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 2, 2, 2.5]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), 'bad_building', 'grot ułamkowy odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), 'bad_building', 'grot ułamkowy odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), 'bad_building', 'Bastion bez grotu odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), 'bad_building', 'Bastion bez grotu odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 3, 2, 4]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), 'bad_building', 'Bastion 3×2 odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), 'bad_building', 'Bastion 3×2 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 2, 2, 4, 1]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), 'bad_building', 'Bastion z dziewiątym polem odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), 'bad_building', 'Bastion z dziewiątym polem odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [2, 52, 25, 0, 0, 2, 2, 0],
     [3, 52, 21, 3, 0, 2, 2, 1], [4, 52, 21, 6, 0, 2, 2, 2], [5, 52, 21, 9, 0, 2, 2, 3], [6, 52, 21, 12, 0, 2, 2, 7],
-    [7, 52, 0, 15, 0, 2, 2, 5]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), null,
+    [7, 52, 0, 15, 0, 2, 2, 5]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), null,
   'Dwór V.5: 6 Bastionów (z placem budowy) przechodzi');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [2, 52, 25, 0, 0, 2, 2, 0],
     [3, 52, 21, 3, 0, 2, 2, 1], [4, 52, 21, 6, 0, 2, 2, 2], [5, 52, 21, 9, 0, 2, 2, 3], [6, 52, 21, 12, 0, 2, 2, 7],
-    [7, 52, 0, 15, 0, 2, 2, 5], [8, 52, 0, 18, 0, 2, 2, 6]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
+    [7, 52, 0, 15, 0, 2, 2, 5], [8, 52, 0, 18, 0, 2, 2, 6]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'),
   'bad_building', 'siódmy Bastion ponad limit odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 21, 30, 30, 2, 2], [2, 52, 21, 0, 0, 2, 2, 0],
-    [3, 52, 21, 3, 0, 2, 2, 1], [4, 52, 0, 6, 0, 2, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
+    [3, 52, 21, 3, 0, 2, 2, 1], [4, 52, 0, 6, 0, 2, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'),
   'bad_building', 'Dwór V.1: trzeci Bastion odrzucony');
 
 -- ---- nakładanie: Bastion nie zachodzi na inny budynek ----
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 2, 2, 4],
-    [8, 1, 1, 1, 1, 1, 1]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), 'bad_building',
+    [8, 1, 1, 1, 1, 1, 1]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), 'bad_building',
   'Bastion na kratce muru odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 2, 2, 4],
-    [8, 1, 1, 2, 0, 1, 1]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'), null,
+    [8, 1, 1, 2, 0, 1, 1]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), null,
   'mur tuż obok Bastionu przechodzi');
 
 -- ---- zwiad: Bastion z grotem jako siódmym polem, inne budynki po staremu ----
@@ -95,7 +95,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 -- Zamek z Dworem `p_manor`, Bastionem na poziomie `p_level` z grotem `p_facing` i badaniami `p_done`.
 create function pg_temp.castle(p_manor integer default 25, p_level integer default 21, p_facing integer default 4,
     p_done jsonb default '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13",
-      "O14"]')
+      "O14", "G30"]')
 returns jsonb language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_array(
       jsonb_build_array(1, 5, p_manor, 30, 30, 2, 2), jsonb_build_array(2, 52, p_level, 14, 10, 2, 2, p_facing))),
@@ -118,7 +118,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a9591", "role": "authenticated"}', true);
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a9591', 77, 8, pg_temp.castle(25, 21, 4,
-    '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13"]'))$$,
+    '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "G30"]'))$$,
   'PT422', null, 'zamek z Bastionem bez O14 odrzucony');
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a9591', 77, 8, pg_temp.castle(25, 21, 9))$$,

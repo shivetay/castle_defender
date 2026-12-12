@@ -31,11 +31,11 @@ select ok(not private.locked_new_building('{}',
 
 -- ---- poziomy 1–10 nie istnieją ----
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4], [7, 41, 5, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6"]}}'), 'bad_building', 'baszta okrągła na poziomie 5 odrzucona');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), 'bad_building', 'baszta okrągła na poziomie 5 odrzucona');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4], [7, 41, 11, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6"]}}'), null::text, 'baszta okrągła III.1 przy Dworze III.1 przechodzi');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), null::text, 'baszta okrągła III.1 przy Dworze III.1 przechodzi');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4], [7, 41, 11, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7"]}}'), 'building_over_manor', 'baszta okrągła III.1 przy Dworze II.5 odrzucona');
+    "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'), 'building_over_manor', 'baszta okrągła III.1 przy Dworze II.5 odrzucona');
 
 -- ---- siła umocnień (Strength.fort_power) ----
 select is(private.defense_strength('{"grid": {"buildings": [[7, 41, 11, 0, 0, 2, 2]]}}', null), 93,
@@ -85,13 +85,13 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a4441", "role": "authenticated"}', true);
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a4441', 77, 8,
-    pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6"]'))$$, 'PT422', 'building_locked',
+    pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "G30"]'))$$, 'PT422', 'building_locked',
   'zamek z basztą okrągłą bez O8 odrzucony');
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a4441', 77, 8,
-    pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "O8"]'))$$,
+    pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "O8", "G30"]'))$$,
   'gracz zakłada zamek epoki III z Basztą okrągłą po O8');
-select throws_ok($$update public.castles set data = pg_temp.castle(3, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "O8"]')
+select throws_ok($$update public.castles set data = pg_temp.castle(3, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "O8", "G30"]')
   where player_id = '00000000-0000-0000-0000-0000000a4441'$$, 'PT422', 'bad_building', 'baszta okrągła na poziomie 3 odrzucona');
 select is_empty($$update public.castles set data = pg_temp.castle(11, '["O8"]')
   where player_id = '00000000-0000-0000-0000-0000000a4442' returning player_id$$, 'cudzy zamek: 0 wierszy');

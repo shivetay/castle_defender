@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(42);
+select plan(45);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000001036'),  -- gracz A (Kopalnia, potem też Poborca)
@@ -67,8 +67,15 @@ select ok(private.locked_new_building(pg_temp.castle('[]', 5, '["O1", "G1", "A7"
     pg_temp.castle('[]', 10, '["O1", "G1", "A7"]')), 'nowe przejście I → II bez G30 odrzucone');
 select ok(not private.locked_new_building(pg_temp.castle('[]', 5, '["G4", "G30", "O1", "G1", "A7"]'),
     pg_temp.castle('[]', 10, '["G4", "G30", "O1", "G1", "A7"]')), 'przejście I → II z G30 przechodzi');
-select ok(not private.locked_new_building(private.start_buildings(pg_temp.castle('[]', 10, '["O1", "G1", "A7"]')),
-    pg_temp.castle('[]', 10, '["O1", "G1", "A7"]')), 'pierwszy zapis zamku (INSERT) bez reguły przejścia');
+select ok(private.locked_new_building(private.start_buildings(pg_temp.castle('[]', 10, '["O1", "G1", "A7"]')),
+    pg_temp.castle('[]', 10, '["O1", "G1", "A7"]')), 'pierwszy zapis zamku (INSERT) w epoce II bez G30 odrzucony');
+select ok(not private.locked_new_building(private.start_buildings(pg_temp.castle('[]', 10, '["O1", "G1", "A7", "G4", "G30"]')),
+    pg_temp.castle('[]', 10, '["O1", "G1", "A7", "G4", "G30"]')), 'pierwszy zapis zamku (INSERT) w epoce II z G30 przechodzi');
+-- nowa Kopalnia złota bez wejścia od epoki: poziom 9 to czas wszystkich poziomów 1..9
+select is(private.new_building_ms(53, 9), (select sum(private.build_time_ms(53, l)) from generate_series(1, 9) as l)::bigint,
+  'nowa Kopalnia złota płaci czas wszystkich poziomów od 1');
+select ok(private.new_building_ms(4, 9) < (select sum(private.build_time_ms(4, l)) from generate_series(1, 9) as l)::bigint,
+  'inny nowy budynek dalej ma wejście od epoki');
 select ok(not private.locked_new_building(pg_temp.castle('[]', 10, '["O1", "G1", "A7"]'),
     pg_temp.castle('[]', 10, '["O1", "G1", "A7"]') || '{"profile": {}}'), 'zamek już w epoce II bez G30 nic nie traci');
 select is(private.castle_buildings_problem(pg_temp.castle('[]', 10, '["O1", "G1", "A7"]')), null::text,

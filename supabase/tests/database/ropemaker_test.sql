@@ -34,9 +34,9 @@ select ok(not private.locked_new_building('{}',
   'z G29 przechodzi');
 select is(private.tech_tree() -> 'G29', '[1, ["G20"]]'::jsonb, 'G29: epoka II, wymaga G20');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2], [7, 49, 5, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7"]}}'), 'bad_building', 'Powroźnik na poziomie 5 odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'), 'bad_building', 'Powroźnik na poziomie 5 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2], [7, 49, 11, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6"]}}'), null, 'Powroźnik ulepsza się dalej w epoce III');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), null, 'Powroźnik ulepsza się dalej w epoce III');
 
 -- ---- lina: przepis, zapas i bilans ----
 select is(jsonb_array_length(private.goods_recipes()), 41, '41 przepisów (od #964 z gwintówką)');
@@ -91,7 +91,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 
 -- Zamek z Dworem `p_manor`, Powroźnikiem na poziomie `p_level`, badaniami `p_done` i zapasem `p_goods`.
 create function pg_temp.castle(p_goods jsonb, p_manor integer default 6, p_level integer default 6,
-    p_done jsonb default '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G2", "G20", "G29"]')
+    p_done jsonb default '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G2", "G20", "G29", "G4", "G30"]')
 returns jsonb language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_array(
       jsonb_build_array(1, 5, p_manor, 30, 30, 2, 2), jsonb_build_array(2, 49, p_level, 10, 10, 2, 2))),
@@ -137,7 +137,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a8191", "role": "authenticated"}', true);
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a8191', 77, 8, pg_temp.castle(pg_temp.goods(0), 6, 6,
-    '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G2", "G20"]'))$$,
+    '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G2", "G20", "G4", "G30"]'))$$,
   'PT422', 'building_locked', 'zamek z Powroźnikiem bez G29 odrzucony');
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a8191', 77, 8, pg_temp.castle(pg_temp.goods(0), 6, 5))$$,

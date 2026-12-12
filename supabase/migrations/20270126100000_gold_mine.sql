@@ -337,6 +337,27 @@ as $$
 $$;
 revoke all on function private.build_time_ms(bigint, bigint) from public, anon, authenticated;
 
+-- Czas nowego budynku od wybranej epoki (#950) bez wejścia od epoki dla budynków złota (BuildConfig.GOLD_LEVEL_GOLD,
+-- dziś Kopalnia 53): klient stawia je tylko od poziomu 1, więc nowa Kopalnia na wyższym poziomie płaci czas
+-- wszystkich poziomów od 1, a nie ulgowe wejście (poziom epoki × 2).
+create or replace function private.new_building_ms(p_kind bigint, p_level bigint)
+returns bigint
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(min(case when e.lvl = s.start then private.build_time_ms(p_kind, e.lvl)
+        else private.build_time_ms(p_kind, e.lvl) * 200 / 100 end
+      + coalesce((select sum(private.build_time_ms(p_kind, l)) from generate_series(e.lvl + 1, least(p_level, 25)) as l), 0)),
+    0)::bigint
+  from (select case when p_kind in (32, 48, 49) then 6 when p_kind in (34, 35, 36, 37, 38, 39, 41) then 11
+      when p_kind in (43, 44) then 16 when p_kind in (51, 52) then 21 else 1 end as start) s
+  cross join lateral (select s.start as lvl union select a from unnest(array[6, 11, 16, 21]) a
+      where a > s.start and p_kind not in (53)) e
+  where e.lvl <= least(p_level, 25)
+$$;
+revoke all on function private.new_building_ms(bigint, bigint) from public, anon, authenticated;
+
 -- Nowy budynek bez technologii z BuildConfig.REQUIRED_TECH (Kopalnia złota po G30) i przejście I → II bez G30.
 create or replace function private.locked_new_building(p_old jsonb, p_new jsonb)
 returns boolean
@@ -364,9 +385,8 @@ as $$
   -- Kopalnia złota (#1036, ADR 0148): G30 to warunek przejścia I → II (TRANSITION_TECHS I → II = ["O1", "G1", "A7", "G30"]),
   -- ale tylko przejścia, którego zamek jeszcze nie zrobił: nowy poziom Dworu 6+ (w zabudowie albo w kolejce), gdy stary
   -- zapis nie miał Dworu 6+, wymaga G30. Zamek już w epoce II lub dalej nic nie traci (`age_locked` bez G30).
-  -- Tylko przy zmianie zapisanego zamku (stary zapis ma `research`): pierwszy zapis (INSERT, stary zapis to
-  -- `private.start_buildings` bez badań) sprawdzają limit czasu budowy i `age_locked` jak dotąd
-  or (p_old ? 'research' and exists (select 1 from private.build_paid(p_new) n where n.kind = 5 and n.level >= 6)
+  -- Także przy pierwszym zapisie (INSERT): stary zapis to `private.start_buildings` z Dworem 1
+  or (exists (select 1 from private.build_paid(p_new) n where n.kind = 5 and n.level >= 6)
     and not exists (select 1 from private.build_paid(p_old) o where o.kind = 5 and o.level >= 6)
     and not coalesce(jsonb_typeof(p_new -> 'research' -> 'done') = 'array'
       and (p_new -> 'research' -> 'done') @> '["G30"]'::jsonb, false))
