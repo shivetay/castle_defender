@@ -333,7 +333,7 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 			# Mennica (#1039): poziomy 7+ budynku złota rysują się w epoce III i dalej (make_image), a zamiast pieca
 			# i form stoją prasa menniczna i skrzynie monet
 			if age >= 2:
-				_draw_mint_press(img, Vector2i(11 + img.get_width() - 16, 2))
+				_draw_mint_press(img, _prop_anchor(img.get_size(), shape_of(kind) == Shape.LONG))
 		_:
 			_draw_workshop(img, kind, lv, ln, mirror)
 	if mirror:
@@ -1281,9 +1281,7 @@ static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.N
 	var extra := size - Vector2i(16, 16)
 	var shape := shape_of(kind)
 	var long := shape == Shape.LONG
-	var prop := Vector2i(11 + extra.x, 2)
-	if long:
-		prop = Vector2i(1, 12 + extra.y)
+	var prop := _prop_anchor(size, long)
 	var big := level >= 4
 	if level == 1:
 		_shed(img, Rect2i(1, 1, 9 + extra.x, 6 + extra.y), lean, size, mirrored)
@@ -1325,6 +1323,14 @@ static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.N
 		var shield := Vector2i(front.position.x + front.size.x / 2 + 1, front.end.y + 2)
 		if not stable and doors == 1 and shield.y + 1 < size.y:
 			PixelCanvas.rect(img, Rect2i(shield, Vector2i(2, 2)), Palette.ACCENT)
+
+
+## Lewy górny róg rekwizytu warsztatu w obrazie `size`: przy prawej krawędzi, a w długim warsztacie (`long`) pod bryłą.
+static func _prop_anchor(size: Vector2i, long: bool) -> Vector2i:
+	var extra := size - Vector2i(16, 16)
+	if long:
+		return Vector2i(1, 12 + extra.y)
+	return Vector2i(11 + extra.x, 2)
 
 
 ## Mennica (#1039): w miejscu pieca i form Odlewni złota (rekwizyt warsztatu w `at`, 5×13 px) prasa menniczna na kamiennej

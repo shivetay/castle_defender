@@ -507,6 +507,9 @@ static func building_slot_price(bought: int) -> int:
 ## Technologie wymagane do zbudowania poziomu `level` już stojącego budynku: przebudowa Dworu na nową
 ## epokę (technologie kluczowe przejścia, Ages.TRANSITION_TECHS) i przebudowa Kapliczki na Kaplicę
 ## (poziom 6, U3 Wiara, #391), a także Odlewni złota na Mennicę (poziom 7, G32 Mennica, #1039).
+## Serwer (`private.locked_new_building`) jest surowszy: G32 sprawdza przy każdym nowym poziomie Odlewni ≥ 7, a nie tylko
+## przy 7. To równoważne, bo badań się nie traci, a poziom 8+ powstaje tylko przebudową stojącej Mennicy (poziom 7 był już
+## sprawdzony). Szerszy warunek na serwerze domyka tylko zapis spoza gry (zamek wstawiony od razu z Mennicą 8+ bez G32).
 static func level_techs(kind: int, level: int) -> Array[String]:
 	# Dwór rośnie tylko przebudową na nową epokę (ADR 0123), więc każdy jego poziom ponad epoką I to przejście
 	if kind == BuildingTypes.Kind.MANOR and Ages.of_level(level) > 0:

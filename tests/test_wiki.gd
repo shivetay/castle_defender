@@ -262,7 +262,9 @@ func test_building_entries() -> bool:
 	assert_true(gold_foundry.contains("daje 3 zł zamiast 2") and gold_foundry.contains("zamyka cykl Kopalni"),
 			"Odlewnia złota: premia i zamknięcie cyklu")
 	assert_true(gold_foundry.contains("Wymaga badania: Złotnictwo"), "Odlewnia złota: G31")
-	assert_true(gold_foundry.contains("Od poziomu III.1 (epoka III, badanie Mennica) Odlewnia staje się Mennicą")
+	assert_eq(TechTree.tech_name(BuildConfig.MINT_LEVEL_TECHS[0]), BuildingTypes.MINT_NAME,
+			"hasło mówi o badaniu o tej samej nazwie co Mennica")
+	assert_true(gold_foundry.contains("Od poziomu III.1 (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie")
 			and gold_foundry.contains("Kopalnia daje 4 zł") and gold_foundry.contains("rośnie dalej z Dworem"),
 			"Odlewnia złota: Mennica z G32 i premia 2 zł (#1039)")
 	assert_true(gold_mine.contains("staje się Mennicą") and gold_mine.contains("dokłada 2 zł"), "Kopalnia złota: Mennica")
