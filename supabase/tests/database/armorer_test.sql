@@ -54,7 +54,7 @@ select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_bu
     to_jsonb(array_fill(3, array[26])))))), 42, 'zapas starszego klienta: wszystkie towary (42 od #964)');
 select is((select array[min(rate) filter (where good = 26), min(rate) filter (where good = 27)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 37, 13, 0, 0, 2, 2]]}}')),
-  '{10, 10}'::bigint[], 'tempo Płatnerza III.3: 10 kolczug i 10 zbroi na godzinę');
+  '{20, 20}'::bigint[], 'tempo Płatnerza III.3 przy pełnym skupieniu (#981): 20 kolczug albo 20 zbroi na godzinę');
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 37, 15, 0, 0, 2, 2]]}}'),
   '{0, 0, 0, 0}'::bigint[], 'Płatnerz nie zużywa surowców z paska ani złota (ADR 0033)');
 

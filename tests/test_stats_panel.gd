@@ -256,7 +256,7 @@ func test_army_rows_and_determinism() -> bool:
 	var a := StatsPanel.build(grid, null, e, Goods.new(T0), r, plan, Generals.new(), BuildQueue.new(), T0)
 	var b := StatsPanel.build(grid, null, e, Goods.new(T0), r, plan, Generals.new(), BuildQueue.new(), T0)
 	assert_eq(a, b, "te same dane, te same wiersze")
-	assert_eq(a.size(), StatsPanel.TAB_LABELS.size(), "trzy zakładki")
+	assert_eq(a.size(), StatsPanel.TAB_LABELS.size(), "cztery zakładki")
 	return true
 
 

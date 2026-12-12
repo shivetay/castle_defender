@@ -2116,3 +2116,13 @@ Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per 
 "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin).","Daily gold upkeep: without gold it does not attack, but it defends (see Siege upkeep)."
 Brakuje na zwiad: %s,Not enough to scout: %s
 Brakuje na ulepszenie: %s,Not enough to upgrade: %s
+Produkcja,Production
+Ogólne,General
+Broń,Weapons
+Pancerze,Armour
+Strzelectwo,Archery
+równo,even
+Równo,Even
+skupienie: %s,focus: %s
+Brak wytwórców z kilkoma wyrobami,No workshops with several products
+"Skupienie: w Statystykach Dworu (Produkcja) przelewasz moc budynku na wybrane wyroby. Więcej jednego, mniej pozostałych.","Focus: in the Manor statistics (Production) you shift a building's capacity to chosen products. More of one, less of the rest."

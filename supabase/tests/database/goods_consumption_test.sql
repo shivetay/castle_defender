@@ -33,7 +33,7 @@ create function pg_temp.goods(p jsonb) returns jsonb language sql as $$
 $$;
 grant execute on function pg_temp.goods(jsonb) to authenticated;
 
--- Zamek epoki I: Dwór 3, Koszary 1, Drzewcarz 1 (2 topory na godzinę), Chata myśliwego 1 (na godzinę 12 surowych
+-- Zamek epoki I: Dwór 3, Koszary 1, Drzewcarz 1 (2 topory na godzinę, do 8 przy pełnym skupieniu, #981), Chata myśliwego 1 (na godzinę 12 surowych
 -- skór, 6 kości, 6 ścięgien, 12 piór) i Strzałmistrz 1 (3 cykle na godzinę: 30 strzał z 3 kości i 6 piór);
 -- `p_axemen` toporników w oddziałach po 10 i zbrojownia `p_goods`.
 create function pg_temp.castle(p_axemen integer, p_goods jsonb) returns jsonb language sql as $$
@@ -114,10 +114,10 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 reset role;
 select pg_temp.age_castle(interval '1 hour');
 set local role authenticated;
-select throws_ok($$select pg_temp.push(8, '{}')$$, 'PT422', 'unit_no_goods',
-  '3 nowych toporników z 2 toporów z godziny odrzucone');
-select throws_ok($$select pg_temp.push(5, '{"13": 3}')$$, 'PT422', 'goods_too_fast',
-  '3 topory w zbrojowni z 2 z godziny odrzucone');
+select throws_ok($$select pg_temp.push(14, '{}')$$, 'PT422', 'unit_no_goods',
+  '9 nowych toporników z najwyżej 8 toporów z godziny (pełne skupienie Drzewcarza, #981) odrzucone');
+select throws_ok($$select pg_temp.push(5, '{"13": 9}')$$, 'PT422', 'goods_too_fast',
+  '9 toporów w zbrojowni z najwyżej 8 z godziny odrzucone');
 select lives_ok($$select pg_temp.push(7, '{}')$$, '2 nowych toporników z 2 toporów z godziny przechodzi');
 
 reset role;

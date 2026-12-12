@@ -634,6 +634,8 @@ func _ready() -> void:
 	layer.add_child(stats_panel)
 	stats_panel.closed.connect(_on_overlay_closed)
 	stats_panel.refresh_requested.connect(_refresh_stats)
+	stats_panel.focus_changed.connect(_on_focus_changed)
+	stats_panel.focus_reset.connect(_on_focus_reset)
 	hud.stats_pressed.connect(_on_stats_opened)
 	hud.help_pressed.connect(_on_card_help)
 	hud.veterans_pressed.connect(_on_veterans_opened)
@@ -3926,6 +3928,22 @@ func _on_stats_opened() -> void:
 func _refresh_stats() -> void:
 	stats_panel.set_rows(StatsPanel.build(grid, research, economy, goods, recruitment, defense, generals, queue,
 			_now_ms()))
+
+
+## Skupienie produkcji (#981): produkcja do teraz liczy się według starych wag (_tick), potem nowa waga, zapis
+## i nowe wiersze.
+func _on_focus_changed(recipe: int, value: int) -> void:
+	_tick()
+	goods.set_focus(recipe, value)
+	_save()
+	_refresh_stats()
+
+
+func _on_focus_reset(producer: String) -> void:
+	_tick()
+	goods.reset_focus(producer)
+	_save()
+	_refresh_stats()
 
 
 func _on_general_recruit(kind: int) -> void:

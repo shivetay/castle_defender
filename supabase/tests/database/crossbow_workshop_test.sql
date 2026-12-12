@@ -61,11 +61,11 @@ select is((select array[min(rate) filter (where good = 17), min(rate) filter (wh
   '{220, 0}'::bigint[], 'Strzałmistrz II.5: tylko kościane strzały, bez bełtów');
 select is((select array[min(rate) filter (where good = 17), min(rate) filter (where good = 29)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 12, 11, 0, 0, 2, 2]]}}')),
-  '{500, 250}'::bigint[], 'Strzałmistrz III.1: kościane i żelazne strzały oraz bełty');
+  '{1500, 750}'::bigint[], 'Strzałmistrz III.1 przy pełnym skupieniu (#981, ×3): kościane i żelazne strzały oraz bełty');
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 38, 15, 0, 0, 2, 2]]}}'),
   '{24, 0, 0, 0}'::bigint[], 'warsztat III.5: 12 cykli × 2 drewna, bez złota (ADR 0033)');
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 12, 11, 0, 0, 2, 2]]}}'),
-  '{75, 0, 0, 0}'::bigint[], 'Strzałmistrz III.1: 3 przepisy × 25 cykli × 1 drewno');
+  '{75, 0, 0, 0}'::bigint[], 'Strzałmistrz III.1: najdroższy przepis (1 drewno) × 25 cykli × 3 przy pełnym skupieniu (#981)');
 
 -- ---- bilans zużycia towarów (#493, `private.goods_balance`) z nowymi przepisami ----
 select is((select array_agg(b.need_all order by b.good) filter (where b.good in (14, 23))

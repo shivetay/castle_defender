@@ -10,6 +10,8 @@ enum Section { UNITS, BUILDINGS, CLASSES, GOODS, GENERALS }
 ## Ikona wiersza na liście: bez ikony, jednostka (PixelIcons.draw_unit_badge) albo towar (PixelIcons.draw_good).
 enum Icon { NONE, UNIT, GOOD }
 
+## Wytwórca z kilkoma wyrobami (#981, ADR 0147): skupienie produkcji w Statystykach Dworu.
+const FOCUS_TEXT := "Skupienie: w Statystykach Dworu (Produkcja) przelewasz moc budynku na wybrane wyroby. Więcej jednego, mniej pozostałych."
 const SECTION_NAMES: Array[String] = ["Jednostki", "Budynki", "Klasy", "Towary", "Generałowie"]
 const ENGINEERING_NAME := "inżynieria"
 ## Pusta lista (font nie ma pauzy).
@@ -313,6 +315,8 @@ static func building_body(kind: int) -> PackedStringArray:
 					inputs.append(Lang.t(GoodsConfig.NAMES[g]))
 		out.append(Lang.t("Robi: %s.") % _join(made))
 		out.append(Lang.t("Z: %s.") % _join(inputs))
+		if GoodsConfig.has_focus(producer):
+			out.append(Lang.t(FOCUS_TEXT))
 		var units: PackedStringArray = []
 		var makers: PackedStringArray = []
 		for row: Array in InfoPopup.consumer_rows(kind, Ages.COUNT - 1):
