@@ -128,12 +128,12 @@ func test_rate_by_age() -> bool:
 ## Ten sam rachunek co `public.tax_status` w pgTAP: pełne doby, reszta doby nie liczy się, limit 7 dób razem
 ## z dobami zamkniętymi po starej stawce.
 func test_pending_matches_server() -> bool:
-	assert_eq(TaxCollector.pending(0, 0, T0, 0, T0 + 2 * DAY + 5 * 3600 * 1000), [2, 2] as Array[int], "2 doby i 5 h: 2 zł")
-	assert_eq(TaxCollector.pending(0, 0, T0, 0, T0 + DAY - 1), [0, 0] as Array[int], "niepełna doba nic")
-	assert_eq(TaxCollector.pending(2, 2, T0, 1, T0 + 10 * DAY + 3600 * 1000), [12, 7] as Array[int],
+	assert_eq(TaxCollector.pending(0, 0, T0, 0, T0 + 2 * DAY + 5 * 3600 * 1000), [2, 2, 0] as Array[int], "2 doby i 5 h: 2 zł")
+	assert_eq(TaxCollector.pending(0, 0, T0, 0, T0 + DAY - 1), [0, 0, 0] as Array[int], "niepełna doba nic")
+	assert_eq(TaxCollector.pending(2, 2, T0, 1, T0 + 10 * DAY + 3600 * 1000), [12, 7, 0] as Array[int],
 			"2 doby po 1 zł i 5 po 2 zł do limitu")
-	assert_eq(TaxCollector.pending(2, 1, -1, 1, T0 + 100 * DAY), [2, 1] as Array[int], "zegar stoi: tylko zamknięte doby")
-	assert_eq(TaxCollector.pending(0, 0, T0, 0, T0 - DAY), [0, 0] as Array[int], "cofnięty zegar nic")
+	assert_eq(TaxCollector.pending(2, 1, -1, 1, T0 + 100 * DAY), [2, 1, 0] as Array[int], "zegar stoi: tylko zamknięte doby")
+	assert_eq(TaxCollector.pending(0, 0, T0, 0, T0 - DAY), [0, 0, 0] as Array[int], "cofnięty zegar nic")
 	assert_eq(TaxCollector.next_day_ms(T0, T0 + 2 * DAY + 5 * 3600 * 1000), 19 * 3600 * 1000, "następna doba za 19 h")
 	assert_eq(TaxCollector.next_day_ms(-1, T0), 0, "zegar stoi")
 	return true
@@ -152,7 +152,7 @@ func test_parse_status() -> bool:
 	assert_true(TaxNet.parse_status([{"gold": 9999, "days": 3, "rate": 1}], 0) == null, "złoto ponad limit odrzucone")
 	assert_true(TaxNet.parse_status([{"gold": 3, "days": 8, "rate": 1}], 0) == null, "doby ponad limit odrzucone")
 	assert_true(TaxNet.parse_status("zły", 0) == null, "zła odpowiedź")
-	assert_eq(TaxNet.GOLD_MAX, 42, "7 dób po 6 zł (epoka VI)")
+	assert_eq(TaxNet.GOLD_MAX, 47, "7 dób po 6 zł (epoka VI) z podatkiem +10% (#1037)")
 	return true
 
 

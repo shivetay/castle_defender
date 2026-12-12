@@ -110,12 +110,16 @@ const MORALE_U3_DEFENDERS := 10
 ## +1…+5, Kaplica II.1–II.5 +6…+10), najwyżej CHAPEL_MORALE_MAX. TYMCZASOWE.
 const CHAPEL_MORALE_PER_LEVEL := 1
 const CHAPEL_MORALE_MAX := 10
+## Podatek Poborcy (#1037, ADR 0148): tyle morale załogi mniej na start bitwy obrony za każdy punkt procentowy
+## podatku zamku (BuildGrid.tax_percent, +10% → −10). TYMCZASOWE.
+const TAX_MORALE_PER_PERCENT := 1
 
 
 ## Premia morale załogi na start bitwy (#98): U1 Wiec grodowy, U3 Wiara i Kapliczka albo Kaplica z zamku
-## `grid` (#391). Perki władcy (Ukochany władca) dolicza osobno Battle.create_squads.
+## `grid` (#391), minus kara za podatek Poborcy (#1037). Perki władcy (Ukochany władca) dolicza osobno
+## Battle.create_squads.
 static func defender_morale_bonus(research: Research, grid: BuildGrid = null) -> int:
-	var bonus := chapel_morale(grid)
+	var bonus := chapel_morale(grid) + tax_morale(grid)
 	if research != null and research.is_done("U1"):
 		bonus += MORALE_U1_DEFENDERS
 	if research != null and research.is_done("U3"):
@@ -134,6 +138,14 @@ static func chapel_morale(grid: BuildGrid) -> int:
 		if grid.kinds[id] == BuildingTypes.Kind.CHAPEL:
 			best = maxi(best, int(grid.levels.get(id, 0)))
 	return mini(best * CHAPEL_MORALE_PER_LEVEL, CHAPEL_MORALE_MAX)
+
+
+## Kara morale załogi za podatek Poborcy (#1037): −TAX_MORALE_PER_PERCENT za każdy punkt `grid.tax_percent`
+## (0 bez siatki). Cudzy zamek ma stawkę z kopii serwera (PlayerCastle.apply_launch), własny ze skrzyni (main).
+static func tax_morale(grid: BuildGrid) -> int:
+	if grid == null:
+		return 0
+	return -TaxCollector.percent_from(grid.tax_percent) * TAX_MORALE_PER_PERCENT
 
 
 ## Cechy jednostek z notatki Jednostki (#15, #92), w procentach otrzymywanych albo zadawanych obrażeń.

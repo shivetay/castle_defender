@@ -37,6 +37,8 @@ const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każd
 ## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
 const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku."
 const GOLD_CHEST_TEXT := "Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób."
+## Podatek Poborcy (#1037, ADR 0148): stawki, kara morale i blokada 24 h, czego dane nie mówią.
+const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start bitwy obrony (+10%% to %d). Stawkę trzyma serwer i liczy ją w bitwie z chwili startu ataku. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po 24 h."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
 const SIEGE_UNIT_TEXT := "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin)."
 const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
@@ -284,6 +286,12 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
 	if BuildConfig.is_gold_building(kind):
 		out.append(Lang.t(GOLD_BUILDING_TEXT) % BuildConfig.GOLD_LEVELS_PER_AGE)
+	if kind == BuildingTypes.Kind.TAX_COLLECTOR:
+		var rates: PackedStringArray = []
+		for r: int in TaxCollector.PERCENTS:
+			rates.append(Hud.tax_label(r))
+		out.append(Lang.t(TAX_RATE_TEXT) % [" / ".join(rates), BattleConfig.TAX_MORALE_PER_PERCENT,
+				-TaxCollector.MAX_PERCENT * BattleConfig.TAX_MORALE_PER_PERCENT])
 	if kind == BuildingTypes.Kind.GOLD_MINE:
 		out.append(Lang.t(GOLD_MINE_TEXT) % [GoldMine.BASE_GOLD, GoldMine.GROWTH_GOLD])
 		@warning_ignore("integer_division")

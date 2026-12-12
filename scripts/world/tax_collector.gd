@@ -10,11 +10,33 @@ extends RefCounted
 const CAP_DAYS := 7
 ## Doba w ms (pełne doby od zegara Poborcy).
 const DAY_MS := 24 * 3600 * 1000
+## Podatek Poborcy (#1037, ADR 0148): stawki w punktach procentowych złota Poborcy (TAX_PERCENTS w migracji
+## `*_tax_rate.sql`). Stawkę trzyma serwer, a zmiana najwcześniej CHANGE_COOLDOWN_MS po poprzedniej. Każdy punkt
+## to BattleConfig.TAX_MORALE_PER_PERCENT morale załogi mniej na start bitwy obrony. TYMCZASOWE.
+const PERCENTS: Array[int] = [0, 5, 10]
+const MAX_PERCENT := 10
+const CHANGE_COOLDOWN_MS := DAY_MS
 
 
 ## Złoto za dobę w epoce zamku `age` (0 = epoka I): 1 zł × numer epoki (I: 1 … IV: 4, docelowo VI: 6).
 static func rate(age: int) -> int:
 	return maxi(age, 0) + 1
+
+
+## Złoto Poborcy w setnych złotego za `days` pełnych dób w epoce `age` z podatkiem `percent` (`private.tax_gold_cents`):
+## doby × stawka epoki × (100 + podatek). Wypłata bierze całe złote w dół, a resztę setnych serwer przenosi dalej.
+static func gold_cents(days: int, age: int, percent: int) -> int:
+	return maxi(days, 0) * rate(age) * (100 + percent_from(percent))
+
+
+## Stawka podatku z danych serwera (kopia zamku obrońcy, `tax_status`): znana stawka z PERCENTS, inaczej 0.
+static func percent_from(v: Variant) -> int:
+	var n := -1
+	if v is int:
+		n = v as int
+	elif v is float and float(v) == floorf(float(v)):
+		n = int(v as float)
+	return n if PERCENTS.has(n) else 0
 
 
 ## Czy zamek ma gotowego Poborcę (poziom 1, nie plac budowy). Ruina też się liczy, jak na serwerze.
@@ -27,16 +49,19 @@ static func has_collector(grid: BuildGrid) -> bool:
 
 ## Złoto w skrzyni jak `private.tax_pending` na serwerze: doby zamknięte wcześniej (`banked_days`, `banked_gold`,
 ## po stawkach dawnych epok) i pełne doby bieżącego okresu od `since_ms` po stawce epoki `age`, razem najwyżej
-## CAP_DAYS dób. `since_ms` < 0: zegar stoi (brak Poborcy). Zwraca [złoto, doby].
-static func pending(banked_gold: int, banked_days: int, since_ms: int, age: int, now_ms: int) -> Array[int]:
+## CAP_DAYS dób. `since_ms` < 0: zegar stoi (brak Poborcy). Podatek `percent` (#1037) dolicza się do dób bieżącego
+## okresu, a `cents` to reszta setnych z wcześniejszych rachunków; złoto całe w dół. Zwraca [złoto, doby, reszta setnych].
+static func pending(banked_gold: int, banked_days: int, since_ms: int, age: int, now_ms: int, percent: int = 0,
+		cents: int = 0) -> Array[int]:
 	var days := clampi(banked_days, 0, CAP_DAYS)
 	var gold := maxi(banked_gold, 0)
+	var open := 0
 	if since_ms >= 0 and now_ms > since_ms:
 		@warning_ignore("integer_division")
-		var open := mini((now_ms - since_ms) / DAY_MS, CAP_DAYS - days)
-		days += open
-		gold += open * rate(age)
-	return [gold, days]
+		open = mini((now_ms - since_ms) / DAY_MS, CAP_DAYS - days)
+	var total := clampi(cents, 0, 99) + gold_cents(open, age, percent)
+	@warning_ignore("integer_division")
+	return [gold + total / 100, days + open, total % 100]
 
 
 ## Ile ms do kolejnej pełnej doby okresu zaczętego w `since_ms` (0, gdy zegar stoi).

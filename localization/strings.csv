@@ -811,7 +811,7 @@ Bada Specjalne (wykrywanie zwiadu wkrótce),Researches Special (scout detection 
 Morale załogi +1 za poziom; od II Kaplica (U3),Garrison morale +1 per level; Chapel from II (U3)
 Tropiciele: zwiad z ekranu Wyprawy,Trackers: scouting from the Raid screen
 Jeden na zamek; machiny wymagają swoich technologii,One per castle; engines need their own research
-Jeden na zamek; złoto co dobę,One per castle; daily gold
+"Jeden na zamek; złoto co dobę, podatek kosztem morale","One per castle; daily gold, tax at a morale cost"
 Cel ataku. Po nagrodzie za sezon ma Kwaterę weteranów na karcie,Attack target. After a season reward its card has Veterans' quarters
 "Oblężenie: 5 fal samouczka, potem fale bez końca z nagrodą","Siege: 5 tutorial waves, then endless waves with rewards"
 "Nagroda za sezon PvP, kolor ligi; ozdoba bez premii","PvP season reward in league colour; decoration, no bonus"
@@ -2136,3 +2136,14 @@ Skrzynia: +%d zł co %s od zapisu zamku,Chest: +%d gold every %s from castle sav
 "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto.","Gold building: %d levels per Manor age, and every level also costs gold."
 "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku.","The server counts gold for full cycles: every 24 h on level 1, every 16 h on 2, every 8 h from 3, %d gold each, and from level 4 every level adds +%d gold per cycle. A level change closes the running cycle."
 "Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób.","Gold waits in the chest by the ruler's portrait, shared with the Tax collector: one collection takes both. The chest holds %d days."
+Podatek +%d%%,Tax +%d%%
+Podatek zmienisz raz na 24 h,You can change the tax once per 24 h
+Taki podatek już obowiązuje,This tax is already in force
+Podatek pobiera gotowy Poborca,Tax needs a finished Tax collector
+Podatek +%d%%: morale załogi −%d,Tax +%d%%: garrison morale −%d
+Bez podatku: +5% lub +10% złota za morale,No tax: +5% or +10% gold for morale
+", zmiana za %s",", change in %s"
+Podatek zmienisz za %s,You can change the tax in %s
+Podatek %s: morale %+d. Dotknij jeszcze raz,Tax %s: morale %+d. Tap again
+"Podatek %s, następna zmiana za 24 h","Tax %s, next change in 24 h"
+"W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start bitwy obrony (+10%% to %d). Stawkę trzyma serwer i liczy ją w bitwie z chwili startu ataku. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po 24 h.","In the bottom left corner of the Tax collector card you set the tax: %s of the Tax collector's gold (not the Mine's). Each percentage point means %d less garrison morale at the start of a defence battle (+10%% means %d). The server keeps the rate and uses the one from the moment an attack starts. A change closes the running day (a partial day is lost), and you can change it again after 24 h."

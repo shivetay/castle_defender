@@ -129,6 +129,8 @@ signal mail_claimed(claim: Dictionary, error: String)
 signal tax_loaded(status: TaxNet.Status, ok: bool)
 ## Odbiór skrzyni Poborcy (#372): TaxNet.parse_claim albo kod błędu (`error`, pusty przy sukcesie).
 signal tax_claimed(claim: Dictionary, error: String)
+## Zmiana podatku Poborcy (#1037): nowa stawka (TaxNet.parse_set) albo kod błędu (`error`, pusty przy sukcesie).
+signal tax_percent_set(percent: int, error: String)
 ## Dar władcy (#49, ADR 0119): stan z serwera albo `ok` = false (brak sieci, błąd, dar niedostępny).
 signal login_reward_loaded(status: LoginRewardNet.Status, ok: bool)
 ## Odbiór Daru władcy: wynik albo kod błędu (`error`, pusty przy sukcesie).
@@ -164,7 +166,7 @@ enum AdCall { NONE, CATALOG, START, POLL, BOOSTS }
 enum MailCall { NONE, INBOX, CLAIM, READ }
 enum RulerCall { NONE, STATE, CHOOSE, PREFS }
 ## Żądanie skrzyni Poborcy w toku (#372).
-enum TaxCall { NONE, STATUS, CLAIM }
+enum TaxCall { NONE, STATUS, CLAIM, SET }
 ## Żądanie logowania Google w toku (#292): powiązanie, logowanie innym kontem, wylogowanie odrzuconego.
 enum GoogleCall { NONE, LINK, SIGN_IN, LOGOUT }
 
@@ -1534,6 +1536,14 @@ func claim_tax() -> bool:
 	return _tax_send(TaxCall.CLAIM, TaxNet.CLAIM_PATH)
 
 
+## Zmiana podatku Poborcy (#1037, Edge Function `tax_set`); odpowiedź w `tax_percent_set`. False: brak sieci, zła
+## stawka albo inne żądanie skrzyni jeszcze trwa. Stawkę i blokadę 24 h sprawdza serwer.
+func set_tax_percent(percent: int) -> bool:
+	if not TaxCollector.PERCENTS.has(percent):
+		return false
+	return _tax_send(TaxCall.SET, TaxNet.SET_PATH, JSON.stringify({"percent": percent}))
+
+
 ## Obsługa odpowiedzi skrzyni (bez sieci, wołana też z testów). Po odbiorze stan pobiera się od nowa.
 func handle_tax(call: int, result: int, code: int, body: String) -> void:
 	_tax_call = TaxCall.NONE
@@ -1551,19 +1561,26 @@ func handle_tax(call: int, result: int, code: int, body: String) -> void:
 				error = REJECTED_ERROR
 			_tax_next_ticks = 0
 			tax_claimed.emit(claim, error)
+		TaxCall.SET:
+			var set_error := edge_error(result, code, body)
+			var percent := TaxNet.parse_set(SupabaseConfig.parse_json(body)) if set_error.is_empty() else -1
+			if set_error.is_empty() and percent < 0:
+				set_error = REJECTED_ERROR
+			_tax_next_ticks = 0
+			tax_percent_set.emit(percent, set_error)
 
 
-func _tax_send(call: int, path: String) -> bool:
+func _tax_send(call: int, path: String, body: String = "{}") -> bool:
 	if _tax_call != TaxCall.NONE or not is_online() or user_id().is_empty():
 		return false
 	_tax_call = call
 	if fake_transport:
-		tax_requests.append({"call": call, "path": path})
+		tax_requests.append({"call": call, "path": path, "body": body})
 		return true
 	if _tax == null:
 		_tax_call = TaxCall.NONE
 		return false
-	var err := _tax.request(config.url + path, rest_headers(), HTTPClient.METHOD_POST, "{}")
+	var err := _tax.request(config.url + path, rest_headers(), HTTPClient.METHOD_POST, body)
 	if err != OK:
 		handle_tax(call, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
 	return true

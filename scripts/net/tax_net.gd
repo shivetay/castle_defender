@@ -8,10 +8,14 @@ extends RefCounted
 
 const STATUS_PATH := "/rest/v1/rpc/tax_status"
 const CLAIM_PATH := "/functions/v1/tax_claim"
+## Zmiana podatku Poborcy (#1037): Edge Function `tax_set` z treścią `{"percent": n}`.
+const SET_PATH := "/functions/v1/tax_set"
 ## Odświeżanie stanu skrzyni przy otwartej grze (ADR 0090: co kilka minut).
 const REFRESH_S := 300
-## Granica złota Poborcy w skrzyni: 7 dób po stawce ostatniej epoki VI (6 zł). Większa liczba z serwera to błąd.
-const GOLD_MAX := TaxCollector.CAP_DAYS * 6
+## Granica złota Poborcy w skrzyni: 7 dób po stawce ostatniej epoki VI (6 zł) z najwyższym podatkiem (#1037) i resztą
+## setnych z wcześniejszych rachunków. Większa liczba z serwera to błąd.
+@warning_ignore("integer_division")
+const GOLD_MAX := (TaxCollector.CAP_DAYS * 6 * (100 + TaxCollector.MAX_PERCENT) + 99) / 100
 const DAY_S := 24 * 3600
 
 const CLAIMED_PREFIX := "Skrzynia złota: "
@@ -19,6 +23,9 @@ const ERROR_TEXT := {
 	"tax_empty": "Skrzynia jest pusta",
 	"update_required": "Zaktualizuj grę",
 	"network": "Skrzynia czeka na gońca",
+	"tax_cooldown": "Podatek zmienisz raz na 24 h",
+	"tax_unchanged": "Taki podatek już obowiązuje",
+	"no_tax_collector": "Podatek pobiera gotowy Poborca",
 }
 
 
@@ -39,7 +46,11 @@ class Status:
 	var mine_rate := 0
 	## Sekundy do następnego cyklu Kopalni według serwera; -1: zegar stoi albo skrzynia pełna.
 	var mine_next_in_s := -1
-	## Chwila odpowiedzi (Time.get_ticks_msec), od której odlicza się `next_in_s` i `mine_next_in_s`.
+	## Podatek Poborcy w punktach procentowych (#1037, TaxCollector.PERCENTS).
+	var percent := 0
+	## Sekundy do chwili, od której wolno zmienić podatek według serwera; -1: można już teraz.
+	var change_in_s := -1
+	## Chwila odpowiedzi (Time.get_ticks_msec), od której odlicza się `next_in_s`, `mine_next_in_s` i `change_in_s`.
 	var at_ticks := 0
 
 	func is_full() -> bool:
@@ -56,6 +67,10 @@ class Status:
 	## Ile ms do następnego cyklu Kopalni w chwili `ticks` (-1, gdy zegar stoi albo skrzynia pełna).
 	func mine_next_ms(ticks: int) -> int:
 		return _left_ms(mine_next_in_s, ticks)
+
+	## Ile ms do chwili, od której wolno zmienić podatek, w chwili `ticks` (0: można już teraz).
+	func change_ms(ticks: int) -> int:
+		return maxi(_left_ms(change_in_s, ticks), 0)
 
 	func _left_ms(in_s: int, ticks: int) -> int:
 		if in_s < 0:
@@ -85,6 +100,12 @@ static func parse_status(rows: Variant, ticks: int) -> Status:
 		return null
 	var mine_next: Variant = r.get("mine_next_in_s")
 	s.mine_next_in_s = clampi(_int(mine_next, -1), 0, DAY_S) if mine_next != null else -1
+	# podatek (#1037): starszy serwer bez kolumn `tax_*` to zamek bez podatku
+	s.percent = _int(r.get("tax_percent", 0), -1)
+	if not TaxCollector.PERCENTS.has(s.percent):
+		return null
+	var change: Variant = r.get("tax_change_in_s")
+	s.change_in_s = clampi(_int(change, -1), 0, DAY_S) if change != null else -1
 	s.at_ticks = ticks
 	return s
 
@@ -101,7 +122,15 @@ static func parse_claim(data: Variant) -> Dictionary:
 	return {"gold": gold, "days": days}
 
 
-## Komunikat błędu odbioru dla gracza.
+## Odpowiedź `tax_set` (#1037): nowa stawka albo -1, gdy zła.
+static func parse_set(data: Variant) -> int:
+	if not data is Dictionary:
+		return -1
+	var p := _int((data as Dictionary).get("percent"), -1)
+	return p if TaxCollector.PERCENTS.has(p) else -1
+
+
+## Komunikat błędu odbioru albo zmiany podatku dla gracza.
 static func error_text(code: String) -> String:
 	return Lang.t(str(ERROR_TEXT.get(code, Lang.t("Nie udało się odebrać podatków")))) as String
 
@@ -116,6 +145,18 @@ static func card_info(status: Status, rate: int, ticks: int, known: bool) -> Str
 	var next := status.next_ms(ticks)
 	var wait := "" if next < 0 else Lang.t(", +%d zł za %s") % [status.rate, Hud.format_time(next)]
 	return Lang.t("W skrzyni %d zł%s") % [status.gold, wait]
+
+
+## Linia podatku na karcie Poborcy (#1037): stawka, kara morale załogi i, w trakcie blokady, czas do następnej zmiany.
+## Bez stanu z serwera pusta.
+static func tax_card_info(status: Status, ticks: int) -> String:
+	if status == null:
+		return ""
+	var text := Lang.t("Podatek +%d%%: morale załogi −%d") % [status.percent,
+			status.percent * BattleConfig.TAX_MORALE_PER_PERCENT] if status.percent > 0 \
+			else Lang.t("Bez podatku: +5% lub +10% złota za morale")
+	var wait := status.change_ms(ticks)
+	return text if wait <= 0 else text + Lang.t(", zmiana za %s") % Hud.format_time(wait)
 
 
 ## Linia karty Kopalni złota (#1036): złoto Kopalni w skrzyni i odliczanie do następnego cyklu. Bez odpowiedzi serwera

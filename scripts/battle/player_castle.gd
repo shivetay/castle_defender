@@ -168,6 +168,8 @@ func apply_launch(launch: Dictionary) -> bool:
 	if state == null or state.grid.keep_id() == 0:
 		return false
 	state.grid.ruler = Rulers.innate_id(launch.get("defender_ruler"))
+	# podatek obrońcy (#1037): serwer wpisuje go do kopii zamku przy starcie ataku (`private.attacks_tax`)
+	state.grid.tax_percent = TaxCollector.percent_from((castle as Dictionary).get("tax_percent"))
 	defense = state.defense
 	research = state.research
 	plan = server_plan

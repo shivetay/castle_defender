@@ -256,6 +256,9 @@ static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan,
 	var innate := Rulers.defense_morale(grid.ruler) if grid != null else 0
 	if innate != 0:
 		out.append([Rulers.ruler_name(grid.ruler), innate])
+	var tax := BattleConfig.tax_morale(grid)
+	if tax != 0:
+		out.append([Lang.t("Podatek +%d%%") % grid.tax_percent, tax])  # Poborca (#1037)
 	var commander := plan.commander_general(gens) if plan != null else null
 	if commander != null and commander.kind == Generals.Kind.CHIEF:
 		out.append(["Komendant: %s" % Lang.short(Generals.SHORT_NAMES[Generals.Kind.CHIEF]), Generals.CHIEF_MORALE])
