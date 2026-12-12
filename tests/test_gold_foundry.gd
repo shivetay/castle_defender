@@ -191,8 +191,10 @@ func test_status_and_card() -> bool:
 	var main: GDScript = load("res://scripts/main.gd")
 	assert_eq(main.card_output(K.GOLD_MINE, 3, null, 1, 1), [[Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+9/24 h"]],
 			"karta Kopalni z Odlewnią")
-	assert_eq(main.card_output(K.GOLD_FOUNDRY, 4), [[Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+1/cykl kopalni"]],
-			"karta Odlewni: premia")
+	assert_eq(main.card_output(K.GOLD_FOUNDRY, 4, null, 1, 1, 2),
+			[[Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+1/cykl kopalni"]], "karta Odlewni z gotową Kopalnią: premia")
+	assert_eq(main.card_output(K.GOLD_FOUNDRY, 4, null, 1, 1, 0),
+			[[Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "bez Kopalni złota"]], "karta Odlewni bez Kopalni: podpowiedź")
 	assert_eq(main.card_output(K.GOLD_FOUNDRY, 0), [], "plac budowy nic")
 	return true
 

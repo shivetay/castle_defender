@@ -5262,7 +5262,7 @@ func _refresh_card() -> void:
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
 	var length := grid.segment_ids(_selected_id).size()
 	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length, grid.ruler)
-	hud.card_output = card_output(kind, level, research, grid.age(), GoldMine.bonus_of(grid))
+	hud.card_output = card_output(kind, level, research, grid.age(), GoldMine.bonus_of(grid), GoldMine.level_of(grid))
 	hud.card_info_missing = PackedStringArray() if pending or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL) \
 			else Hud.missing_tokens(BuildConfig.segment_cost(kind, BuildConfig.next_level(kind, level), length), economy.amounts)
 	if hud.card_seal and not pending:
@@ -5317,8 +5317,10 @@ static func ruin_second(remaining_ms: int) -> int:
 ## Co budynek daje na swoim poziomie `level` (#673), do rzędu „Daje:” karty: surowiec na godzinę (z bonusem
 ## badań) z ikoną surowca albo towary wytwórcy z ikonami, a Poborca podatkowy (#372) złoto na dobę w epoce zamku
 ## `age`, Kopalnia złota (#1036) złoto na dobę swojego poziomu z premią Odlewni złota `mine_bonus` (GoldMine.bonus_of),
-## a Odlewnia złota (#1038) swoją premię na cykl Kopalni. Przed ukończeniem (poziom 0) nic.
-static func card_output(kind: int, level: int, research: Research = null, age: int = 0, mine_bonus: int = 0) -> Array:
+## a Odlewnia złota (#1038) swoją premię na cykl Kopalni, gdy zamek ma gotową Kopalnię złota (`mine_level` ≥ 1),
+## a bez niej krótką podpowiedź, że premia potrzebuje Kopalni. Przed ukończeniem (poziom 0) nic.
+static func card_output(kind: int, level: int, research: Research = null, age: int = 0, mine_bonus: int = 0,
+		mine_level: int = 0) -> Array:
 	var out: Array = []
 	if level < 1:
 		return out
@@ -5329,7 +5331,10 @@ static func card_output(kind: int, level: int, research: Research = null, age: i
 		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+%d/24 h" % GoldMine.gold_per_day(level, mine_bonus)])
 		return out
 	if kind == BuildingTypes.Kind.GOLD_FOUNDRY:
-		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("+%d/cykl kopalni") % GoldMine.FOUNDRY_GOLD])
+		if mine_level >= 1:
+			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("+%d/cykl kopalni") % GoldMine.FOUNDRY_GOLD])
+		else:
+			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("bez Kopalni złota")])
 		return out
 	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
 		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]

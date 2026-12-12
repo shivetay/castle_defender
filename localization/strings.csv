@@ -2155,3 +2155,4 @@ Złotnictwo,Goldsmithing
 +%d/cykl kopalni,+%d/mine cycle
 "Gotowa Odlewnia złota dokłada %d zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu.","A finished Gold foundry adds %d gold to every Gold mine cycle, so on levels 1–3 the Mine gives %d gold instead of %d. Building or demolishing the Foundry closes the Mine's running cycle, like a level change."
 "Na razie Odlewnia rośnie do poziomu %s, ostatniego w epoce II.","For now the Foundry grows to level %s, the last one in age II."
+bez Kopalni złota,no Gold mine
