@@ -2,7 +2,7 @@
 
 Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i-marka-dunholm|ADR 0117]] (#400).
 
-131 technologii w 5 gałęziach, rozłożonych na 6 epok. Przejście epoki wymaga konkretnych technologii oraz Dworu na ostatnim poziomie epoki ([[Progresja budowy]], #34). Technologie kluczowe (★) to warunki przejść: I → II to O1, G1 i A7 (po jednej z Obrony, Gospodarki i Ataku); II → III to sama G6 ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]); dla dalszych przejść pozostałe techy do dopięcia w drzewku.
+131 technologii w 5 gałęziach, rozłożonych na 6 epok. Przejście epoki wymaga konkretnych technologii oraz Dworu na ostatnim poziomie epoki ([[Progresja budowy]], #34). Technologie kluczowe (★) to warunki przejść: I → II to O1, G1 i A7 (po jednej z Obrony, Gospodarki i Ataku), a od #1036 także G30 Kopalnia złota, sprawdzana tylko przy przejściu, którego zamek jeszcze nie zrobił ([[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek|ADR 0148]]); II → III to sama G6 ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]); dla dalszych przejść pozostałe techy do dopięcia w drzewku.
 
 ## Zasady badań
 - Każda gałąź ma swój budynek badań: Atak — budynek główny, od epoki I Kwatery, od V Arsenał; Obrona — budynek główny; Gospodarka — budynek główny (w epoce III też Dwór; Targ nie jest budynkiem badań, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]); Użyteczne — budynek główny, od epoki II Kaplica, od IV Szpital; Specjalne — Wieża ogniowa, od epoki II Dom zwiadowców, od VI Sztab.
@@ -143,6 +143,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G21 | Rybołówstwo | I | budynek Rybak przy rzece: +żywność | — |
 | G24 | Smolarstwo | I | budynek Smolarnia (smoła) | G1 |
 | G28 | Podatki | I | budynek Poborca podatkowy: 1 zł na dobę × numer epoki zamku, odbiór ze skrzyni (#372, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni\|ADR 0090]]) | — |
+| G30 | ★ Kopalnia złota | I | budynek Kopalnia złota: złoto do skrzyni Poborcy za pełne cykle, warunek przejścia I → II (tylko dla zamków jeszcze w epoce I); kosztuje 20 zł dopłaty (#1036, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G4 |
 | G29 | Powroźnictwo | II | budynek Powroźnik: lina z lnu dla Taranu i Perriery (#819, [[ADR/0101-powroznik-i-lina\|ADR 0101]]) | G20 |
 | G22 | Węglarstwo | III | budynek Mielerz: węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni | G1 |
 | G23 | Górnictwo rudy | III | budynek Kopalnia rudy, surowiec żelazo | G4, G22 |

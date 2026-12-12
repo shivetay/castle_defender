@@ -1,0 +1,80 @@
+# ADR 0148: Złoto z budynków: kopalnia, odlewnia, mennica, bankowość i podatek Poborcy
+
+- **Status:** przyjęty
+- **Data:** 2026-12-12
+- **Issue:** #1035 (spec), #1036–#1041 (podzadania)
+
+## Kontekst
+
+Złoto ma jedno stałe źródło w zamku: Poborcę podatkowego (G28, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni|ADR 0090]],
+1 zł na dobę × numer epoki). Reszta złota idzie z PvP, fal PvE, poczty i sklepu. Właścicielka chce, żeby złoto rosło
+też z budynków, jako łańcuch technologii ★ przez epoki I–V, i żeby gracz mógł podbić podatek kosztem morale załogi.
+Złoto jest walutą sklepu i pokrycia (`gold_unbacked`), więc klient nie może go sobie dopisać.
+
+## Decyzja
+
+**Wspólne zasady (#1035)**
+- Złoto z budynków liczy i wypłaca **serwer** swoim zegarem, jak Poborcę. Skrzynia jest jedna: ikona przy portrecie
+  władcy, a jeden odbiór (`public.claim_tax`, Edge Function `tax_claim`) zbiera złoto Poborcy i budynków złota.
+  Stan w tabeli `public.castle_tax` (kolumny `mine_*`), nie w `castles`, żeby odbiór nie podbijał `castles.revision`.
+  Odebrane złoto idzie do `castle_loot_pending` i do sumy `castle_tax.paid`, którą `private.gold_budget` dolicza
+  do pokrycia złota.
+- Skrzynia mieści **7 dób**; Kantor (G33) podnosi ją do 10 dób dla Kopalni i Poborcy.
+- **Budynki złota mają 3 poziomy na epokę** Dworu (I: 1–3, II: 4–6, III: 7–9, IV: 10–12, V: 13–15), jeden na zamek,
+  i rosną dalej w kolejnych epokach. Klient: `BuildConfig.GOLD_LEVELS_PER_AGE`, `is_gold_building`, `level_age`,
+  `level_local`, `short_level`, `level_status`; serwer: `private.castle_buildings_problem`
+  (`3 * ((v_manor - 1) / 5 + 1)`).
+- **Każdy poziom budynku złota i każda technologia złota kosztują też złoto.** Technologie: dopłata
+  20 / 50 / 100 / 200 / 400 zł wg epoki technologii (`ResearchConfig.GOLD_TECH_SURCHARGE`, `GOLD_TECHS`), także
+  w epoce I; serwer ma ją w tabeli `private.research_tech`. Budynki: złoto poziomów 1–3 epoki I
+  (`BuildConfig.GOLD_LEVEL_GOLD`, Kopalnia 10 / 20 / 30), w każdej kolejnej epoce ×2,5 w dół (`GOLD_AGE_PERCENT`);
+  serwer dolicza tę tabelę w `private.build_cost`, a bilans budowy (`private.build_flow`) wymusza spadek złota.
+- Każda technologia złota wymaga poprzedniej technologii złota i innej technologii swojej epoki.
+- **Gracz po przejściu epoki nic nie traci.** Nowy wymóg ★ sprawdza się tylko przy przejściu, którego zamek jeszcze
+  nie zrobił: serwer w `private.locked_new_building` odrzuca nowy poziom Dworu tej epoki bez technologii
+  (`building_locked`), a stara lista w `age_locked` zostaje bez zmian. Technologię można dobadać później.
+
+**Łańcuch technologii (Gospodarka)**
+
+| Kod | Nazwa | Epoka | ★ | Wymaga | Efekt |
+|---|---|---|---|---|---|
+| G30 | Kopalnia złota | I | I → II | G4 | budynek Kopalnia złota (#1036) |
+| G31 | Złotnictwo | II | II → III | G30, G6 | budynek Odlewnia złota (od poz. 4): Kopalnia 3 zł na cykl (#1038) |
+| G32 | Mennica | III | III → IV | G31, G23 | Odlewnia złota staje się Mennicą (poz. 7–9): 4 zł na cykl (#1039) |
+| G33 | Bankowość | IV | IV → V | G32, G12 | budynek Kantor: skrzynia na 10 dób (#1040) |
+| G15 | Bank i weksle | V | — | G33, G13 | Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10% (#1041) |
+
+**Kopalnia złota (#1036)**
+- Cykl na poziomie 1: 24 h, na 2: 16 h, od 3: 8 h; 2 zł na cykl, od poziomu 4 +1 zł na każdy poziom ponad 3
+  (`GoldMine`, serwer `private.mine_cycle_s`, `private.mine_gold`). Premie Odlewni, Mennicy i Banku dojdą do tego.
+- Zegar rusza, gdy gotowa Kopalnia (także ruina) pojawi się w zapisie zamku. Zmiana poziomu albo wyburzenie zamyka
+  okres: pełne cykle po starej stawce idą do skrzyni (w granicy 7 dób), niepełny przepada, zegar rusza od nowa.
+  Odbiór przesuwa zegar o wszystkie pełne cykle (ponad limit przepadają).
+- `public.tax_status` zostaje z dawnymi kolumnami Poborcy (starszy klient czyta je jak dotąd) i dostaje `mine_gold`,
+  `mine_rate`, `mine_next_in_s`.
+
+**Podatek Poborcy (#1037)**
+- Suwak w panelu Poborcy: 0 / +5 / +10% złota Poborcy (nie Kopalni). Każdy punkt procentowy to −1 punkt morale załogi
+  na start bitwy obrony. Stawkę trzyma serwer, zmiana zamyka okres (jak zmiana epoki), kolejna zmiana po 24 h, a obrona
+  bierze stawkę z kopii zamku na serwerze (nowy `sim_version`).
+
+Wszystkie liczby są TYMCZASOWE (balans po playteście) i stoją w jednym miejscu: konfiguracja klienta i tabela serwera.
+
+## Konsekwencje
+
+- Kolejne podzadania korzystają z tych samych mechanizmów: tabela `BuildConfig.GOLD_LEVEL_GOLD` (nowy budynek złota
+  to nowy wpis), `ResearchConfig.GOLD_TECHS`, kolumny `castle_tax` i rachunek w `tax_status`/`claim_tax`,
+  `TaxNet.Status.total()` w HUD.
+- Przejście I → II wymaga teraz G30 dla zamków, które go jeszcze nie zrobiły (`Ages.TRANSITION_TECHS`).
+- Złoto rośnie szybciej (ryzyko inflacji wobec sklepu), dlatego liczby są tymczasowe i w jednym miejscu.
+- Klient nie dopisuje złota z budynków sam; zapis z większym złotem dalej kończy się `gold_unbacked`.
+- Kopalnia jest w bitwie zwykłym budynkiem do zburzenia, więc wydanie z nią dostaje nowy `sim_version` (ADR 0008).
+
+## Rozważone opcje
+
+- **Złoto liczone w telefonie z czasu zapisu:** odrzucone, klient niezaufany, a serwer i tak musiałby to powtórzyć.
+- **Osobna skrzynia i osobny odbiór dla Kopalni:** odrzucone, dwie ikony przy portrecie i dwa wywołania; jedna skrzynia
+  jest prostsza dla gracza.
+- **Nowa tabela na stan Kopalni:** odrzucone na rzecz kolumn w `castle_tax` (ten sam wyzwalacz, ta sama blokada
+  i to samo pokrycie `paid`).
+- **5 poziomów na epokę jak inne budynki:** odrzucone przez właścicielkę, budynki złota mają rosnąć wolniej (3 na epokę).
