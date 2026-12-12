@@ -420,11 +420,13 @@ static func age_start_level(kind: int, age: int) -> int:
 ## Pusta: budynek jeszcze nie wchodzi do gry.
 static func build_ages(kind: int, manor_level: int, research: Research) -> Array[int]:
 	var first := int(FIRST_AGE.get(kind, 0))
-	var top := Ages.of_level(clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL))))
+	var top: int
 	if is_gold_building(kind):
 		# LAST_LEVEL budynku złota (Kantor, #1040) jest w jego skali poziomów (3 na epokę)
 		top = mini(Ages.of_level(clampi(manor_level, 1, Ages.MAX_TOTAL_LEVEL)),
 				level_age(kind, int(LAST_LEVEL.get(kind, GOLD_LEVELS_PER_AGE * Ages.COUNT))))
+	else:
+		top = Ages.of_level(clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL))))
 	var out: Array[int] = []
 	if not BuildingTypes.has_levels(kind) or is_gold_building(kind):
 		if first <= top:

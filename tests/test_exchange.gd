@@ -78,6 +78,10 @@ func test_building() -> bool:
 	assert_true(BuildConfig.build_ages(K.EXCHANGE, Ages.total_level(2, 5), _research(["G33"])).is_empty(),
 			"w epoce III jeszcze nie")
 	assert_true(BuildPanel.DESCRIPTIONS.has(K.EXCHANGE), "opis w panelu budowy")
+	# stałe tabele (opis w panelu, efekt G33) nie formatują liczby: test łapie rozjazd z EXCHANGE_CAP_DAYS
+	var days := "%d dób" % TaxCollector.EXCHANGE_CAP_DAYS
+	assert_true((BuildPanel.DESCRIPTIONS[K.EXCHANGE] as String).contains(days), "opis w panelu: pojemność skrzyni")
+	assert_true(TechTree.effect("G33").contains(days), "efekt G33: pojemność skrzyni")
 	var grid := _grid(16)
 	var q := BuildQueue.new()
 	var cell := _free_cell(grid, K.EXCHANGE)

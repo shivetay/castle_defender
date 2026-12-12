@@ -79,6 +79,8 @@ static func bonus_of(grid: BuildGrid) -> int:
 
 ## Czy zamek ma gotowy Kantor (#1040, poziom 1+, ruina też się liczy, jak `private.chest_days` na serwerze): wtedy
 ## skrzynia Poborcy i Kopalni mieści TaxCollector.EXCHANGE_CAP_DAYS dób.
+## Wyrocznia testów: lustro `private.chest_days` (pojemność liczy serwer, gra bierze `cap_days` z `tax_status`),
+## bez wywołań w grze.
 static func has_exchange(grid: BuildGrid) -> bool:
 	for id: int in grid.kinds:
 		if grid.kinds[id] == BuildingTypes.Kind.EXCHANGE and int(grid.levels.get(id, 0)) >= 1:
