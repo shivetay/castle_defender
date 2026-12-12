@@ -1,5 +1,5 @@
 -- Testy Kantora (#1040, ADR 0148, migracja `*_exchange.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: Kantor (rodzaj 55) stoi od poziomu 10 (epoka IV), najwyżej jeden, na razie do poziomu 12 (Bank, #1041),
+-- Kryteria: Kantor (rodzaj 55) stoi od poziomu 10 (epoka IV), najwyżej jeden, od poziomu 13 Bank (#1041, `bank_test.sql`),
 -- 3 poziomy na epokę Dworu, każdy poziom kosztuje też złoto; G33 jest w drzewku w epoce IV z wymaganiem G32 i G12
 -- i kosztuje 200 zł dopłaty; nowe przejście IV → V bez G33 jest zablokowane (także pierwszy zapis zamku i przebudowa
 -- Dworu w kolejce), a zamek już w epoce V nic nie traci. Gotowy Kantor powiększa skrzynię Poborcy i Kopalni z 7 do 10 dób;
@@ -73,8 +73,8 @@ select is(private.castle_buildings_problem(pg_temp.castle('[[4, 10]]')), null::t
 select is(private.castle_buildings_problem(pg_temp.castle('[[4, 12]]')), null::text, 'epoka IV: Kantor 12 przechodzi');
 select is(private.castle_buildings_problem(pg_temp.castle('[[4, 0]]')), null::text, 'plac budowy przechodzi');
 select is(private.castle_buildings_problem(pg_temp.castle('[[4, 9]]')), 'bad_building', 'Kantor poniżej poziomu 10 odrzucony');
-select is(private.castle_buildings_problem(pg_temp.castle('[[4, 13]]', 21)), 'bad_building',
-  'poziom 13 (Bank, #1041) jeszcze odrzucony');
+select is(private.castle_buildings_problem(pg_temp.castle('[[4, 13]]', 21)), null::text,
+  'poziom 13 to Bank (#1041, bank_test): w epoce V przechodzi');
 select is(private.castle_buildings_problem(pg_temp.castle('[[4, 10]]', 15)), 'building_over_manor',
   'Dwór epoki III: Kantor odrzucony');
 select is(private.castle_buildings_problem(pg_temp.castle('[[4, 10], [6, 0]]')), 'bad_building', 'drugi Kantor odrzucony');
