@@ -77,6 +77,27 @@ Złoto jest walutą sklepu i pokrycia (`gold_unbacked`), więc klient nie może 
   tylko dla przejścia, którego zamek jeszcze nie zrobił; `age_locked` zostaje przy samej A12. Kantor (#1040) dołączy
   G33 tak samo do przejścia IV → V.
 
+**Kantor (#1040)**
+- Rodzaj `EXCHANGE` = 55, 2×2, jeden na zamek, G33 Bankowość (★, epoka IV, wymaga G32 i G12, 200 zł dopłaty).
+  Wchodzi na poziomie 10 (IV.1) i na razie rośnie do 12 (`BuildConfig.LAST_LEVEL`, serwer: `private.castle_buildings_problem`);
+  Bank (#1041) to ten sam budynek od poziomu 13 (V.1) z technologią poziomu G15, jak Odlewnia złota → Mennica, więc
+  #1041 zdejmie granicę i doda `level_techs` oraz nazwę. Złoto za poziom 30/60/90 w skali epoki I ×2,5 na epokę
+  (467 / 937 / 1405 zł w epoce IV), koszt surowców 100/80/40 bazowo (TYMCZASOWE).
+- Gotowy Kantor (poziom 1+, także ruina) powiększa wspólną skrzynię Poborcy i Kopalni z `TaxCollector.CAP_DAYS` = 7 do
+  `EXCHANGE_CAP_DAYS` = 10 dób (Kopalnia: 604800 → 864000 s). Serwer trzyma pojemność okresu w `castle_tax.chest_days`
+  (7 albo 10, z zapisu zamku przez `private.chest_days`), `tax_status.cap_days` ją podaje, a `tax_status`, `claim_tax`
+  i `set_tax_percent` liczą nią doby i cykle.
+- Zmiana pojemności (postawienie albo rozbiórka Kantora) zamyka okres Poborcy i Kopalni po starej pojemności: pełne
+  doby i cykle idą do skrzyni, niepełne przepadają, zegary ruszają od nowa. Po utracie Kantora złoto i czas zamknięte
+  ponad 7 dób zostają do odbioru, tylko nic nowego nie dochodzi, dlatego ograniczenia kolumn to 10 dób
+  (`banked_days` ≤ 10, `mine_banked_s` ≤ 864000). Gracz nie zyska na przełączaniu: Kantor nie dodaje złota, tylko
+  miejsce, a każde przełączenie kosztuje niepełną dobę i cykl.
+- G33 jest drugim warunkiem przejścia IV → V (`Ages.TRANSITION_TECHS` IV → V = O14, G33), sprawdzanym jak G30–G32
+  tylko dla przejścia, którego zamek jeszcze nie zrobił (`private.locked_new_building`, także zlecenie w kolejce
+  i pierwszy zapis); `age_locked` zostaje przy samej O14.
+- Nowa funkcja `private.gold_building` zbiera rodzaje budynków złota (53, 54, 55) dla czasu nowego budynku i limitu poziomu na Dworze,
+  więc kolejny budynek złota dopisuje się w jednym miejscu (koszt złota za poziom zostaje w `private.build_cost`).
+
 **Podatek Poborcy (#1037)**
 - Suwak w panelu Poborcy: 0 / +5 / +10% złota Poborcy (nie Kopalni). Każdy punkt procentowy to −1 punkt morale załogi
   na start bitwy obrony. Stawkę trzyma serwer, zmiana zamyka okres (jak zmiana epoki), kolejna zmiana po 24 h, a obrona
