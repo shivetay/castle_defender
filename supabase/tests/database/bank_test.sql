@@ -190,9 +190,6 @@ insert into public.attacks (id, attacker_id, defender_id, map_seed, battle_seed,
     attacker_army)
   values ('00000000-0000-0000-0000-00000104aaa1', '00000000-0000-0000-0000-0000000010a1',
     '00000000-0000-0000-0000-0000000010d1', 10412, 1, '{}', pg_temp.castle(13, 21, null, false, pg_temp.all_done(), 1000),
-    '[[0, 10], [0, 10]]'),
-  ('00000000-0000-0000-0000-00000104aaa2', '00000000-0000-0000-0000-0000000010a1',
-    '00000000-0000-0000-0000-0000000010d1', 10412, 1, '{}', pg_temp.castle(12, 21, null, false, pg_temp.all_done(), 1000),
     '[[0, 10], [0, 10]]');
 -- limit złota przy 60%: 1000 * 50 / 100 * 20 / 100 * 60 / 100 = 60, z Bankiem 60 * 90 / 100 = 54
 set local role service_role;
@@ -207,8 +204,10 @@ select is((select amounts from public.castle_loot_pending where player_id = '000
   '{0,0,0,-54}'::bigint[], 'obrońca z Bankiem traci 90% łupu złota');
 select is((select private.attack_loot(t, true, 60, '[10, 10]') from public.attacks t
     where t.id = '00000000-0000-0000-0000-00000104aaa1'), '{0,0,0,54}'::integer[], 'łup z wyniku workera z Bankiem');
-select is((select private.attack_loot(t, true, 60, '[10, 10]') from public.attacks t
-    where t.id = '00000000-0000-0000-0000-00000104aaa2'), '{0,0,0,60}'::integer[], 'Kantor 12: zwykły łup');
+-- ten sam atak z kopią zamku bez Banku (Kantor 12); drugiego ataku w toku na obrońcę nie da się wpisać
+select is((select private.attack_loot(jsonb_populate_record(t, jsonb_build_object('castle_snapshot',
+      pg_temp.castle(12, 21, null, false, pg_temp.all_done(), 1000))), true, 60, '[10, 10]') from public.attacks t
+    where t.id = '00000000-0000-0000-0000-00000104aaa1'), '{0,0,0,60}'::integer[], 'Kantor 12: zwykły łup');
 
 select * from finish();
 rollback;
