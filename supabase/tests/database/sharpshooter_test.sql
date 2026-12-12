@@ -58,15 +58,15 @@ select is(private.goods_recipe_inputs() -> 40, '{"23": 4}'::jsonb, 'gwintówka: 
 select is(private.goods_recipes() -> 39, '[43, 21, 1, {"40": 1}]'::jsonb, 'muszkiet bez zmian');
 select is((select array[min(rate) filter (where good = 41), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}')),
-  '{18, 42}'::bigint[], 'Puszkarz V.1: 18 gwintówek na godzinę, plan wszystkich 42 towarów');
+  '{54, 42}'::bigint[], 'Puszkarz V.1: 18 gwintówek na godzinę, ×3 przy pełnym skupieniu (#981), plan wszystkich 42 towarów');
 select is((select min(rate) filter (where good = 41)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 25, 0, 0, 2, 2]]}}')),
-  22::bigint, 'Puszkarz V.5: 22 gwintówki na godzinę');
+  66::bigint, 'Puszkarz V.5: 22 gwintówki na godzinę, ×3 przy pełnym skupieniu (#981)');
 select is((select min(rate) filter (where good = 41)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 20, 0, 0, 2, 2]]}}')),
   0::bigint, 'Puszkarz IV.5: bez gwintówek');
-select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}'), '{54, 0, 0, 0}'::bigint[],
-  'Puszkarz V.1: drewno na hakownice, muszkiety i gwintówki (18 + 18 + 18), bez złota (ADR 0033)');
+select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}'), '{162, 0, 0, 0}'::bigint[],
+  'Puszkarz V.1: drewno na hakownice, muszkiety i gwintówki (18 + 18 + 18), ×3 przy pełnym skupieniu (#981), bez złota (ADR 0033)');
 select is((select b.need_all from private.goods_balance('{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}',
       jsonb_build_object('grid', '{"buildings": [[6, 43, 21, 0, 0, 2, 2]]}'::jsonb, 'goods',
         jsonb_build_object('amounts', to_jsonb(array_fill(0, array[41]) || 5))), '[]', 3600000) b where b.good = 23),

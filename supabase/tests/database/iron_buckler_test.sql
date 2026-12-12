@@ -18,15 +18,15 @@ select is(private.goods_recipe_inputs() -> 35, '{"23": 2}'::jsonb, 'puklerz żel
 select is(private.goods_recipes() -> 34, '[44, 1, 1, {"35": 1}]'::jsonb, 'proch bez zmian');
 select is((select array[min(rate) filter (where good = 36), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}')),
-  '{13, 42}'::bigint[], 'Kuźnia IV.1: 13 puklerzy na godzinę, plan wszystkich 42 towarów (od #964)');
+  '{65, 42}'::bigint[], 'Kuźnia IV.1: 13 puklerzy na godzinę, ×5 przy pełnym skupieniu (#981), plan wszystkich 42 towarów');
 select is((select min(rate) filter (where good = 36)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 20, 0, 0, 2, 2]]}}')),
-  17::bigint, 'Kuźnia IV.5: 17 puklerzy na godzinę');
+  85::bigint, 'Kuźnia IV.5: 17 puklerzy na godzinę, ×5 przy pełnym skupieniu (#981)');
 select is((select min(rate) filter (where good = 36)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 15, 0, 0, 2, 2]]}}')),
   0::bigint, 'Kuźnia III.5: bez puklerzy');
-select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}'), '{130, 0, 0, 0}'::bigint[],
-  'Kuźnia IV.1: drewno także na puklerze (13 × 1), bez złota (ADR 0033)');
+select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}'), '{650, 0, 0, 0}'::bigint[],
+  'Kuźnia IV.1: drewno także na puklerze (13 × 1), ×5 przy pełnym skupieniu (#981), bez złota (ADR 0033)');
 select is((select b.need_all from private.goods_balance('{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}',
       jsonb_build_object('grid', '{"buildings": [[6, 36, 16, 0, 0, 2, 2]]}'::jsonb, 'goods',
         jsonb_build_object('amounts', to_jsonb(array_fill(0, array[36]) || 5))), '[]', 3600000) b where b.good = 23),
