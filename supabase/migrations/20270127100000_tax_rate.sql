@@ -164,7 +164,8 @@ as $$
     case when t.mine_since is null then 0 else m.gold end,
     case when t.mine_since is null or m.cycle = 0 or m.open >= m.room then null
       else (m.cycle - floor(extract(epoch from (now() - t.mine_since)))::bigint % m.cycle)::integer end,
-    t.tax_percent::integer,
+    -- bez gotowego Poborcy stawka nie działa (jak w private.attacks_tax): Statystyki i fale PvE bez kary
+    case when t.since is null then 0 else t.tax_percent::integer end,
     case when t.tax_changed_at is null or now() >= t.tax_changed_at + interval '86400 seconds' then null
       else ceil(extract(epoch from (t.tax_changed_at + interval '86400 seconds' - now())))::integer end
   from public.castle_tax t

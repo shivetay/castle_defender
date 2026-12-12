@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(38);
+select plan(39);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000001037a1'),  -- gracz A (Poborca)
@@ -178,6 +178,10 @@ insert into public.attacks (id, attacker_id, defender_id, map_seed, battle_seed,
     '00000000-0000-0000-0000-0000001037a1', 1, 2, '{}', '{}', '[[0, 10], [0, 10]]');
 select is((select a.castle_snapshot -> 'tax_percent' from public.attacks a where a.id = '00000000-0000-0000-0000-00001037aaa2'),
   '0'::jsonb, 'wyburzony Poborca: bez kary w bitwie');
+select pg_temp.as_a();
+set local role authenticated;
+select is((select tax_percent from public.tax_status()), 0, 'wyburzony Poborca: stan bez podatku, jak w bitwie');
+reset role;
 
 -- zamek-bot: bez kopii zamku gracza, wyzwalacz nic nie dopisuje
 insert into public.attacks (id, attacker_id, bot_idx, map_seed, battle_seed, attacker_army)
