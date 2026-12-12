@@ -65,8 +65,8 @@ func test_icon_buttons() -> bool:
 			for ch in row:
 				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w LEGEND" % ch)
 	for b in B.values():
-		# „?” i pieczęć ochrony Magazynu (#638) stoją w rogach karty, poza rzędem ikon
-		if b in [B.UPGRADE, B.DEMOLISH, B.CLOSE, B.HELP, B.GUARD]:
+		# „?”, pieczęć ochrony Magazynu (#638) i stawki podatku Poborcy (#1037) stoją w rogach karty, poza rzędem ikon
+		if b in [B.UPGRADE, B.DEMOLISH, B.CLOSE, B.HELP, B.GUARD, B.TAX_0, B.TAX_5, B.TAX_10]:
 			continue
 		assert_true(HudPainter.CARD_ICONS.has(b), "ikona dla przycisku %d" % b)
 	for l: Array in LAYOUTS:
