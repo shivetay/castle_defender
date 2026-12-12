@@ -115,7 +115,8 @@ func test_bar_slots_map_to_kinds() -> bool:
 	assert_eq(BuildingTypes.bar_kind(20), K.TAX_COLLECTOR, "Poborca podatkowy na końcu gospodarki (#372)")
 	assert_eq(BuildingTypes.bar_kind(21), K.GOLD_MINE, "za Poborcą Kopalnia złota (#1036)")
 	assert_eq(BuildingTypes.bar_kind(22), K.GOLD_FOUNDRY, "za Kopalnią złota Odlewnia złota (#1038)")
-	assert_eq(BuildingTypes.bar_kind(23), K.HUNTER, "potem pierwszy wytwórca")
+	assert_eq(BuildingTypes.bar_kind(23), K.EXCHANGE, "za Odlewnią złota Kantor (#1040)")
+	assert_eq(BuildingTypes.bar_kind(24), K.HUNTER, "potem pierwszy wytwórca")
 	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 2), K.SIGNAL_TOWER, "przedostatnia: Wieża ogniowa (#35)")
 	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 1), K.CHAPEL, "ostatnia: Kapliczka (#391)")
 	var seen := {}

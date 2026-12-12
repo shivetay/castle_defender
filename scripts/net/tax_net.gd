@@ -12,10 +12,10 @@ const CLAIM_PATH := "/functions/v1/tax_claim"
 const SET_PATH := "/functions/v1/tax_set"
 ## Odświeżanie stanu skrzyni przy otwartej grze (ADR 0090: co kilka minut).
 const REFRESH_S := 300
-## Granica złota Poborcy w skrzyni: 7 dób po stawce ostatniej epoki VI (6 zł) z najwyższym podatkiem (#1037) i resztą
-## setnych z wcześniejszych rachunków. Większa liczba z serwera to błąd.
+## Granica złota Poborcy w skrzyni: 10 dób skrzyni z Kantorem (#1040) po stawce ostatniej epoki VI (6 zł) z najwyższym
+## podatkiem (#1037), premią Banku (#1041) i resztą setnych z wcześniejszych rachunków. Większa liczba z serwera to błąd.
 @warning_ignore("integer_division")
-const GOLD_MAX := (TaxCollector.CAP_DAYS * 6 * (100 + TaxCollector.MAX_PERCENT) + 99) / 100
+const GOLD_MAX := (TaxCollector.EXCHANGE_CAP_DAYS * 6 * (100 + TaxCollector.MAX_PERCENT + TaxCollector.BANK_PERCENT) + 99) / 100
 const DAY_S := 24 * 3600
 
 const CLAIMED_PREFIX := "Skrzynia złota: "
@@ -34,8 +34,10 @@ class Status:
 	extends RefCounted
 	## Złoto Poborcy do odebrania.
 	var gold := 0
-	## Pełne doby w skrzyni (0..CAP_DAYS).
+	## Pełne doby w skrzyni (0..EXCHANGE_CAP_DAYS; po utracie Kantora może być ich więcej niż `cap_days`).
 	var days := 0
+	## Ile dób mieści skrzynia według serwera (#1040): TaxCollector.CAP_DAYS, z gotowym Kantorem EXCHANGE_CAP_DAYS.
+	var cap_days := TaxCollector.CAP_DAYS
 	## Stawka bieżącego okresu (zł na dobę).
 	var rate := 1
 	## Sekundy do następnej doby według serwera; -1: zegar stoi albo skrzynia pełna.
@@ -54,7 +56,7 @@ class Status:
 	var at_ticks := 0
 
 	func is_full() -> bool:
-		return days >= TaxCollector.CAP_DAYS
+		return days >= cap_days
 
 	## Całe złoto w skrzyni: Poborca i Kopalnia (ikona skrzyni przy portrecie).
 	func total() -> int:
@@ -88,7 +90,11 @@ static func parse_status(rows: Variant, ticks: int) -> Status:
 	s.gold = _int(r.get("gold"), -1)
 	s.days = _int(r.get("days"), -1)
 	s.rate = _int(r.get("rate"), -1)
-	if s.gold < 0 or s.gold > GOLD_MAX or s.days < 0 or s.days > TaxCollector.CAP_DAYS or s.rate < 1:
+	if s.gold < 0 or s.gold > GOLD_MAX or s.days < 0 or s.days > TaxCollector.EXCHANGE_CAP_DAYS or s.rate < 1:
+		return null
+	# pojemność skrzyni (#1040): tylko znane liczby; starszy serwer bez kolumny to skrzynia bez Kantora
+	s.cap_days = _int(r.get("cap_days", TaxCollector.CAP_DAYS), -1)
+	if s.cap_days != TaxCollector.CAP_DAYS and s.cap_days != TaxCollector.EXCHANGE_CAP_DAYS:
 		return null
 	var next: Variant = r.get("next_in_s")
 	s.next_in_s = clampi(_int(next, -1), 0, DAY_S) if next != null else -1
@@ -117,7 +123,7 @@ static func parse_claim(data: Variant) -> Dictionary:
 	var d := data as Dictionary
 	var gold := _int(d.get("gold"), -1)
 	var days := _int(d.get("days"), -1)
-	if gold < 1 or gold > GOLD_MAX + GoldMine.gold_max() or days < 0 or days > TaxCollector.CAP_DAYS:
+	if gold < 1 or gold > GOLD_MAX + GoldMine.gold_max() or days < 0 or days > TaxCollector.EXCHANGE_CAP_DAYS:
 		return {}
 	return {"gold": gold, "days": days}
 

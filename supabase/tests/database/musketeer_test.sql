@@ -40,13 +40,13 @@ select is(private.tech_tree() -> 'A57', '[4, ["A49", "A24"]]'::jsonb, 'A57 bez z
 select is(private.research_tech_cost('A15'), '{46655, 15550, 31100, 10365}'::bigint[], 'A15: koszt Ataku z drzewka');
 select is(private.research_need_ms('{}', '{A15}'), 38700000::numeric, 'A15 trwa 10 h 45 min');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "G30", "G31", "G22", "G23", "G32"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   'research_age', 'A15 w epoce IV odrzucona');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A15", "G30", "G31", "G22", "G23", "G32"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A15", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   'research_locked', 'A15 bez A13 odrzucona');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "G30", "G31", "G22", "G23", "G32"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   null, 'A15 w epoce V z A13 przechodzi');
 
 -- ---- przepis: muszkiet z Puszkarza od poziomu 21 ----
@@ -86,9 +86,9 @@ create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) retu
       jsonb_build_array(1, 5, p_manor, 30, 30, 2, 2), jsonb_build_array(2, 20, least(p_manor, 21), 10, 10, 2, 2))),
     'research', jsonb_build_object('done', p_done), 'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb))
 $$;
-select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "A13", "G4", "G30", "G31", "G22", "G23", "G32"]', '[[1, 41, 1]]')),
+select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "A13", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]', '[[1, 41, 1]]')),
   'unit_locked', 'Muszkieter bez A15 odrzucony');
-select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "A13", "A15", "G4", "G30", "G31", "G22", "G23", "G32"]', '[[1, 41, 1]]')),
+select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "A13", "A15", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]', '[[1, 41, 1]]')),
   null::text, 'Muszkieter z A15 w epoce V przechodzi');
 select is(private.castle_army_problem(pg_temp.army(20, '["O1", "G1", "A15"]', '[[1, 41, 1]]')),
   'unit_age', 'Muszkieter w epoce IV odrzucony');
@@ -120,7 +120,7 @@ create function pg_temp.castle(p_squads jsonb, p_goods jsonb, p_gunsmith boolean
       '[[1, 5, 25, 30, 30, 2, 2], [2, 20, 21, 10, 10, 2, 2]]'::jsonb
         || case when p_gunsmith then '[[3, 43, 21, 20, 20, 2, 2]]'::jsonb else '[]'::jsonb end),
     'research', jsonb_build_object('done',
-      '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A40", "A41", "A44", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "G30", "G31", "G22", "G23", "G32"]'::jsonb
+      '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A40", "A41", "A44", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]'::jsonb
         || case when p_gunsmith then '["A48", "A55"]'::jsonb else '[]'::jsonb end),
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb),

@@ -52,7 +52,7 @@ func test_parse_status_and_set() -> bool:
 	assert_eq([old.percent, old.change_ms(0)], [0, 0], "starszy serwer: bez podatku")
 	assert_true(TaxNet.parse_status([{"gold": 2, "days": 2, "rate": 1, "tax_percent": 7}], 0) == null,
 			"nieznana stawka odrzucona")
-	assert_eq(TaxNet.GOLD_MAX, 47, "7 dób po 6 zł z +10% i resztą setnych")
+	assert_eq(TaxNet.GOLD_MAX, 78, "10 dób z Kantorem (#1040) po 6 zł z +10%, Bankiem +20% (#1041) i resztą setnych")
 	assert_true(TaxNet.parse_status([{"gold": 47, "days": 7, "rate": 6, "tax_percent": 10}], 0) != null,
 			"pełna skrzynia epoki VI z podatkiem mieści się w granicy")
 	assert_eq(TaxNet.parse_set({"percent": 5, "changed_at": "2026-12-12T10:00:00Z"}), 5, "odpowiedź tax_set")

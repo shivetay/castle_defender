@@ -48,9 +48,9 @@ const COST_ROUND := 5
 ## (0 = I). Doliczana także w epoce I, w której udział złota z BRANCH_SHARE przechodzi na żywność. Serwer ma ją
 ## w tabeli `private.research_tech` (test_research_tree_cost). TYMCZASOWE.
 const GOLD_TECH_SURCHARGE: Array[int] = [20, 50, 100, 200, 400]
-## Technologie łańcucha złota z dopłatą (ADR 0148): G30 Kopalnia złota, G31 Złotnictwo (#1038), G32 Mennica (#1039); G33 i G15 dojdą
-## z podzadaniami #1035.
-const GOLD_TECHS: Array[String] = ["G30", "G31", "G32"]
+## Technologie łańcucha złota z dopłatą (ADR 0148): G30 Kopalnia złota, G31 Złotnictwo (#1038), G32 Mennica (#1039), G33 Bankowość
+## (#1040) i G15 Bank i weksle (#1041).
+const GOLD_TECHS: Array[String] = ["G30", "G31", "G32", "G33", "G15"]
 ## Jedno badanie naraz (drugie miejsce da U10 Kwatermistrzostwo w epoce V).
 const RESEARCHERS := 1
 ## Kolejka badań (#527, ADR 0102), osobna od kolejki budowy: za trwającym badaniem czeka FREE_WAITING miejsc,

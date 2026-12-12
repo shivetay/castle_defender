@@ -5318,7 +5318,8 @@ static func ruin_second(remaining_ms: int) -> int:
 ## badań) z ikoną surowca albo towary wytwórcy z ikonami, a Poborca podatkowy (#372) złoto na dobę w epoce zamku
 ## `age`, Kopalnia złota (#1036) złoto na dobę swojego poziomu z premią Odlewni złota `mine_bonus` (GoldMine.bonus_of),
 ## a Odlewnia złota (#1038, od poziomu 7 Mennica, #1039) swoją premię na cykl Kopalni, gdy zamek ma gotową Kopalnię złota (`mine_level` ≥ 1),
-## a bez niej krótką podpowiedź, że premia potrzebuje Kopalni. Przed ukończeniem (poziom 0) nic.
+## a bez niej krótką podpowiedź, że premia potrzebuje Kopalni, a Kantor (#1040) pojemność skrzyni złota w dobach, a jako Bank (#1041) też premię złota. Przed
+## ukończeniem (poziom 0) nic.
 static func card_output(kind: int, level: int, research: Research = null, age: int = 0, mine_bonus: int = 0,
 		mine_level: int = 0) -> Array:
 	var out: Array = []
@@ -5335,6 +5336,11 @@ static func card_output(kind: int, level: int, research: Research = null, age: i
 			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("+%d/cykl kopalni") % GoldMine.foundry_bonus(level)])
 		else:
 			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("bez Kopalni złota")])
+		return out
+	if kind == BuildingTypes.Kind.EXCHANGE:
+		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("skrzynia %d dób") % TaxCollector.EXCHANGE_CAP_DAYS])
+		if level >= BuildingTypes.BANK_LEVEL:
+			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("+%d%% złota") % TaxCollector.BANK_PERCENT])
 		return out
 	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
 		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]

@@ -11,14 +11,15 @@ extends RefCounted
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
 ## (docs/castle-defender-vault), w pięciu gałęziach, z epoką, oznaczeniem technologii kluczowej
-## (★, warunek przejścia do następnej epoki, #34: O1, G1, A7 i G30 (#1036) dla I → II, G6 i G31 (#1038) dla II → III, A12 i G32 (#1039) dla III → IV, O14 dla IV → V),
+## (★, warunek przejścia do następnej epoki, #34: O1, G1, A7 i G30 (#1036) dla I → II, G6 i G31 (#1038) dla II → III, A12 i G32 (#1039) dla III → IV, O14 i G33 (#1040) dla IV → V),
 ## efektem i zależnościami.
 ## Zależności są według notatki, łącznie z jej sekcją „Zmienione zależności”
 ## (A21 ← A38, A3 ← G24, a A7 Strzemię wymaga A2 i A43).
 ## Działają już efekty, które mają w grze na co wpłynąć (PRODUCTION_BONUS, bitwa, jednostki, budynki).
 ## O1, G1, A7 i G30 (#1036, tylko zamek, który jeszcze nie przeszedł) są warunkami przejścia I → II (Ages.TRANSITION_TECHS, #34), a G6 i G31 (#1038, jak G30 tylko zamek, który
 ## jeszcze nie przeszedł) przejścia II → III (ADR 0022)
-## A12 Proch strzelniczy i G32 Mennica (#1039, jak G30 tylko zamek, który jeszcze nie przeszedł) przejścia III → IV (#607, ADR 0060), a O14 Szkoła włoska przejścia IV → V (#956, ADR 0126).
+## A12 Proch strzelniczy i G32 Mennica (#1039, jak G30 tylko zamek, który jeszcze nie przeszedł) przejścia III → IV (#607, ADR 0060), a O14 Szkoła włoska i G33 Bankowość (#1040, jak G30 tylko zamek, który jeszcze nie
+## przeszedł) przejścia IV → V (#956, ADR 0126).
 ## Zwiad S1/S3 działa od #28 (Scouting). S5 Doktryna (#107, ADR 0047) daje wybór doktryny zamku (CastleDoctrine);
 ## to zwykła technologia epoki III, nie jedna z DOCTRINES. Perki władcy epoki III (#39, ADR 0054): poziom 3 linii
 ## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
@@ -31,6 +32,10 @@ extends RefCounted
 ## złota (ResearchConfig.GOLD_TECHS, dopłata w złocie). G31 Złotnictwo (#1038, epoka II, ★ II → III, wymaga G30 i G6)
 ## stawia Odlewnię złota: Kopalnia daje +1 zł na cykl (GoldMine.FOUNDRY_GOLD). G32 Mennica (#1039, epoka III, ★ III → IV,
 ## wymaga G31 i G23) pozwala przebudować Odlewnię złota na poziomie 7 w Mennicę: Kopalnia +2 zł na cykl (GoldMine.MINT_GOLD).
+## G33 Bankowość (#1040, epoka IV, ★ IV → V, wymaga G32 i G12) stawia Kantor: skrzynia złota Poborcy i Kopalni mieści
+## TaxCollector.EXCHANGE_CAP_DAYS dób zamiast CAP_DAYS.
+## G15 Bank i weksle (#1041, epoka V, bez ★, wymaga G33 i G13) pozwala przebudować Kantor na poziomie 13 w Bank:
+## +20% złota Kopalni i Poborcy (TaxCollector.BANK_PERCENT) i −10% łupu złota z zamku (BattleResult.BANK_GOLD_LOOT_PERCENT).
 ## G29 Powroźnictwo (#819, ADR 0101, epoka II, wymaga G20) stawia Powroźnika: lina dla Taranu i Perriery.
 ## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
 ## przeciw kamieniowi, BattleConfig.A14_STONE_PERCENT).
@@ -148,7 +153,9 @@ const TECHS: Array = [
 	["G32", "Mennica", Branch.ECONOMY, 2, true, ["G31", "G23"], "Odlewnia złota staje się Mennicą: Kopalnia +2 zł na cykl, warunek przejścia III → IV"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
+	["G33", "Bankowość", Branch.ECONOMY, 3, true, ["G32", "G12"], "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V"],
 	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza"],
+	["G15", "Bank i weksle", Branch.ECONOMY, 4, false, ["G33", "G13"], "Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10%"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE"],

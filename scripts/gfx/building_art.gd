@@ -235,6 +235,8 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 		_apply_state(img, kind, state, mask, level)
 		_outline_and_light(img)
 		return img
+	# Bank (#1041): Kantor w epoce V (make_image podaje poziom narastający epoki budynku złota), liczony przed przycięciem
+	var bank := kind == BuildingTypes.Kind.EXCHANGE and Ages.of_level(level) >= 4
 	if kind != BuildingTypes.Kind.MANOR:
 		level = mini(level, LAST_ART_LEVEL)
 	if AgeIvBuildingArt.draws_wall(kind, level):
@@ -334,6 +336,11 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 			# i form stoją prasa menniczna i skrzynie monet
 			if age >= 2:
 				_draw_mint_press(img, _prop_anchor(img.get_size(), shape_of(kind) == Shape.LONG))
+		BuildingTypes.Kind.EXCHANGE:
+			_draw_workshop(img, kind, lv, ln, mirror)
+			# Bank (#1041): zamiast lady kantora kamienny skarbiec z kolumnami i okutymi drzwiami, przed nim skrzynie monet
+			if bank:
+				_draw_bank_vault(img, _prop_anchor(img.get_size(), shape_of(kind) == Shape.LONG))
 		_:
 			_draw_workshop(img, kind, lv, ln, mirror)
 	if mirror:
@@ -1341,6 +1348,14 @@ static func _draw_mint_press(img: Image, at: Vector2i) -> void:
 		HouseKit.stamp(img, at + Vector2i(0, y), ["bbbbb", "bGgGb", "bbbbb"] as Array[String])
 
 
+## Bank (#1041): w miejscu lady i skrzyń Kantora (rekwizyt warsztatu w `at`, 5×13 px) kamienny skarbiec pod frontonem,
+## z kolumnami i okutymi drzwiami ze złotym zamkiem, a przed nim dwie skrzynie pełne monet. Wszystkie piksele kryją rysunek lady.
+static func _draw_bank_vault(img: Image, at: Vector2i) -> void:
+	HouseKit.stamp(img, at, ["kmmmk", "lnnnl", "lOGOl", "lOgOl", "kkkkk"] as Array[String])
+	for y: int in [6, 10]:
+		HouseKit.stamp(img, at + Vector2i(0, y), ["lllll", "lGGgl", "lllll"] as Array[String])
+
+
 ## Rekwizyt rodzaju na ziemi z góry (#667), od lewego górnego rogu `at`, zwykle 5 px szerokości. `big` to wersja
 ## dla poziomów 4–5 (więcej towaru). Rysunki z map znaków HouseKit.stamp, skupiska co najmniej 2 px.
 static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vector2i) -> void:
@@ -1460,6 +1475,13 @@ static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vec
 			HouseKit.stamp(img, at + Vector2i(0, 6), ["ddddd", "dGdGd", "ddddd"] as Array[String])
 			if big:
 				HouseKit.stamp(img, at + Vector2i(0, 10), ["ddddd", "dGdGd", "ddddd"] as Array[String])
+		BuildingTypes.Kind.EXCHANGE:
+			# lada kantora z wagą szalkową i stosikami monet (#1040), przed nią okuta skrzynia na złoto; na wyższych
+			# poziomach druga skrzynia
+			HouseKit.stamp(img, at, ["..O..", "GOOOg", "G.O.g", "ddddd", "dbbbd"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 6), ["kkkkk", "kGkgk", "kkkkk"] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 10), ["kkkkk", "kgkGk", "kkkkk"] as Array[String])
 		BuildingTypes.Kind.SCOUT_HOUSE:
 			# czatownia na żerdziach: pomost z rogiem sygnałowym, na wyższych poziomach z proporcem
 			HouseKit.stamp(img, at, ["ddddd", "dcccd", "dcbcd", "ddddd"] as Array[String])
