@@ -16,7 +16,7 @@ część kliencka). Ostatni z etapu 4 jest Dwór zmieniający się z epokami i g
 Etap 5 (#127) zaczyna badania z #12: 34 technologie z notatki Drzewko technologiczne z epokami,
 zależnościami, efektami i ekranem drzewka. Działają premie G1 i G2 oraz w bitwie A1, A2, A7 (konnica
 +25% szybkości), O2 i O3, a manewry wymagają A3–A6. Jednostki i budynki MVP mają swoje technologie.
-S1 i S3 działają w zwiadzie (#28), O1, G1 i A7 są warunkami przejścia do epoki II (#34), a G6 do epoki III (#104). Bazowe koszty badań są tymczasowe (notatka ich nie podaje).
+S1 i S3 działają w zwiadzie (#28), O1, G1, A7 i G30 (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036) są warunkami przejścia do epoki II (#34), a G6 do epoki III (#104). Bazowe koszty badań są tymczasowe (notatka ich nie podaje).
 Do tego mechanizm towarów i łańcuchów produkcji z #88 (zbrojownia, przepisy wytwórców według notatki
 Klasy jednostek i produkcja) oraz 9 budynków wytwórców z #90, które produkują towary
 i wymagają zbadania swojej technologii. Doszły też budynki gospodarcze z #122: Pole lnu i Rybak,
@@ -100,7 +100,7 @@ w sekcji „Następny etap”.
   tych samych zapasów nie da się złupić dwa razy. Łup z wyprawy na bota przychodzi tą samą drogą (#282).
   Zamek spoza limitów nie wchodzi do PvP (`castle_invalid`).
   Sanity zabudowy (etap 4, migracja `building_sanity`): zapis z budynkiem wyżej niż Dwór (donżon i strażnica
-  tylko poziom 1), z poziomem spoza 0–15, z Dworem epoki II bez O1, G1 i A7, z Dworem epoki III bez G6 albo z nowym budynkiem bez
+  tylko poziom 1), z poziomem spoza 0–15, z Dworem epoki II bez O1, G1 i A7 (a przy przejściu I → II także bez G30, #1036), z Dworem epoki III bez G6 albo z nowym budynkiem bez
   wymaganej technologii jest odrzucany, a zabudowa może urosnąć najwyżej o tyle, ile zbuduje jeden budowniczy
   na zegarze serwera. Czas sprzed zapisu na zlecenie w toku przechodzi jako kredyt (`castles.build_credit_ms`,
   najwyżej czas tego zlecenia), a tolerancja to 5 minut łącznie; pierwszy zapis liczy od założenia konta
@@ -154,7 +154,7 @@ w sekcji „Następny etap”.
   narastająco, 1–5 to epoka I, a 6–10 to poziomy 1–5 epoki II (karta: „poziom 1/5, epoka II”, kolejka:
   „poz. 5→II.1”). Epoka zamku to epoka Dworu (`BuildGrid.age`). Przejście to przebudowa Dworu z poziomu 5
   na poziom 1 epoki II: wymaga trzech zbadanych technologii kluczowych ★, po jednej z Obrony, Gospodarki
-  i Ataku: O1 Sypanie kopców, G1 Karczowanie lasu i A7 Strzemię (`Ages.TRANSITION_TECHS`), kosztuje 1000 Dr 1000 Ka
+  i Ataku: O1 Sypanie kopców, G1 Karczowanie lasu i A7 Strzemię, oraz G30 Kopalnia złota (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036) (`Ages.TRANSITION_TECHS`), kosztuje 1000 Dr 1000 Ka
   1000 Ży i trwa 14 h. Po przebudowie gra pokazuje komunikat i animację pyłu wokół Dworu, a ekrany badań
   i wojska przechodzą na epokę II. Inny budynek wchodzi w epokę II tylko ze swojego poziomu 5 i dopiero po
   przebudowie Dworu (nie może przerosnąć zamku); w nowej epoce zaczyna od poziomu 1. Koszt i czas to jedna
@@ -608,14 +608,14 @@ w sekcji „Następny etap”.
   a cała tożsamość do `castles.data.profile`, więc wraca razem z zamkiem.
 - `scripts/world/tech_tree.gd` (`TechTree`): 34 technologie MVP z notatki Drzewko technologiczne
   (`docs/castle-defender-vault/`) w gałęziach Atak (19), Obrona (3), Gospodarka (9), Użyteczne (1)
-  i Specjalne (2). Każda ma epokę, efekt, znacznik technologii kluczowej ★ (O1, G1 i A7 dla I → II, G6 dla II → III)
+  i Specjalne (2). Każda ma epokę, efekt, znacznik technologii kluczowej ★ (O1, G1, A7 i G30 dla I → II, G6 dla II → III)
   i zależności z notatki. Epoka II: A5, A6, A22, A46, A47, G4, G6. Działają premie G1 +20% drewna
   i G2 +15% żywności (`PRODUCTION_BONUS`). W bitwie (`Battle.apply_research`, osobno dla każdej strony)
   działają A1 (wojownik z toporem +15% w drewno), A2 (łuki +20% zasięgu: łucznik 6 → 7, łuk refleksyjny
   7 → 8), O2 (palisady obrońcy +20% wytrzymałości) i O3 (kolce w Fosie suchej, #35). Manewry wymagają technologii: Podpalenie A3,
   Oskrzydlenie A4, Drabiny A5, Taranowanie A6 (na liście Manewr są wyszarzone z tym, czego brakuje).
   Jednostki i budynki wymagają swoich technologii już wcześniej, także O1 Kopiec, G4 Kamieniołom
-  i S2 Wieża sygnałowa (#35). O1, G1 i A7 są warunkami przejścia do epoki II (#34), a G6 do epoki III (#104).
+  i S2 Wieża sygnałowa (#35). O1, G1, A7 i G30 (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036) są warunkami przejścia do epoki II (#34), a G6 do epoki III (#104).
 - `scripts/world/research_config.gd` (`ResearchConfig`): koszt i czas badań. Koszt jest stały w epoce,
   drożeją tylko doktryny (`TechTree.DOCTRINES`: A1, A2, G1, G2, technologie z samą procentową premią),
   ×1,6 za każdą wcześniejszą doktrynę epoki. Czas badania też jest stały w epoce. Doktryny gospodarcze
@@ -1545,7 +1545,7 @@ z zapamiętaną polityką) i odrzucanie starszych wersji przez Edge Functions i 
 Migracja `client_version` i nowe wersje wszystkich Edge Functions są na projekcie (APK z #336 może iść
 do graczy); progi podnosi się po każdym wydaniu według `docs/PO-WYDANIU.md` §6.
 Epoka II i przejście I → II (#34) są w kodzie po stronie klienta: przebudowa Dworu z poziomu 5
-z technologiami O1, G1 i A7, budynki wchodzą w epokę II z poziomu 5 i trzymają premie. Epoką gracza na serwerze
+z technologiami O1, G1, A7 i G30 (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036), budynki wchodzą w epokę II z poziomu 5 i trzymają premie. Epoką gracza na serwerze
 (`players.age`, ranking i dobór przeciwnika) zajmuje się migracja `castle_age`: po każdym zapisie zamku
 serwer podnosi epokę do II, gdy zapis ma Dwór na poziomie 6+ i zbadane O1, G1, A7. Epoka tylko
 rośnie, a klient nadal nie ma do niej uprawnień. Migracja `castle_age` jest na projekcie. Balans epoki II (#262, ADR 0009:
