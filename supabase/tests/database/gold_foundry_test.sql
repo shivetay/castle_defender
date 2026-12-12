@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(40);
+select plan(42);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000001038'),  -- gracz A (Kopalnia i Odlewnia)
@@ -73,6 +73,14 @@ select ok(private.locked_new_building(pg_temp.castle('[]', 10, null, '["O1", "G1
     pg_temp.castle('[]', 15, null, '["O1", "G1", "A7", "G4", "G30", "G6"]')), 'nowe przejście II → III bez G31 odrzucone');
 select ok(not private.locked_new_building(pg_temp.castle('[]', 10), pg_temp.castle('[]', 15)),
   'przejście II → III z G31 przechodzi');
+-- Dwór 10 z przebudową na epokę III w kolejce: zlecenie liczy się jak nowy Dwór 15 (`private.build_paid`)
+select ok(private.locked_new_building(pg_temp.castle('[]', 10, null, '["O1", "G1", "A7", "G4", "G30", "G6"]'),
+    pg_temp.castle('[]', 10, null, '["O1", "G1", "A7", "G4", "G30", "G6"]')
+      || '{"queue": {"orders": [{"building_id": 1, "level": 15}]}}'),
+  'Dwór 10 z przebudową na III w kolejce bez G31 odrzucony');
+select ok(not private.locked_new_building(pg_temp.castle('[]', 10),
+    pg_temp.castle('[]', 10) || '{"queue": {"orders": [{"building_id": 1, "level": 15}]}}'),
+  'Dwór 10 z przebudową na III w kolejce z G31 przechodzi');
 select ok(private.locked_new_building(
     private.start_buildings(pg_temp.castle('[]', 15, null, '["O1", "G1", "A7", "G4", "G30", "G6"]')),
     pg_temp.castle('[]', 15, null, '["O1", "G1", "A7", "G4", "G30", "G6"]')),
