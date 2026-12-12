@@ -40,15 +40,15 @@ select ok(private.locked_new_building('{}',
 
 -- ---- poziomy 1–10 nie istnieją ----
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4], [7, 34, 5, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6"]}}'), 'bad_building', 'Węglarz na poziomie 5 odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), 'bad_building', 'Węglarz na poziomie 5 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4], [7, 35, 10, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6"]}}'), 'bad_building', 'Kopalnia na poziomie 10 odrzucona');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), 'bad_building', 'Kopalnia na poziomie 10 odrzucona');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4], [7, 35, 11, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6"]}}'), null::text, 'Kopalnia III.1 przy Dworze III.1 przechodzi');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), null::text, 'Kopalnia III.1 przy Dworze III.1 przechodzi');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4], [7, 34, 11, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7"]}}'), 'building_over_manor', 'Węglarz III.1 przy Dworze II.5 odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'), 'building_over_manor', 'Węglarz III.1 przy Dworze II.5 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4], [7, 34, 0, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7"]}}'), null::text, 'plac budowy Węglarza (poziom 0) przechodzi');
+    "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'), null::text, 'plac budowy Węglarza (poziom 0) przechodzi');
 
 -- ---- towary ----
 select is(private.goods_recipes() -> 20, '[34, 1, 2, {"22": 1}]'::jsonb, 'Węglarz: 2 cykle po 1 węglu drzewnym');
@@ -92,7 +92,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 -- Zamek epoki III z Węglarzem III.1 i zapasem `p_goods` towarów (22 albo 24 liczby).
 create function pg_temp.castle(p_goods jsonb) returns jsonb language sql as $$
   select jsonb_build_object('grid', '{"buildings": [[1, 5, 11, 30, 30, 2, 2], [2, 34, 11, 10, 10, 2, 2]]}'::jsonb,
-    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22"]}'::jsonb,
+    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G30", "G31"]}'::jsonb,
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb, 'goods', jsonb_build_object('amounts', p_goods))
 $$;
 grant execute on function pg_temp.castle(jsonb) to authenticated;

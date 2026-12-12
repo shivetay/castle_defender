@@ -10,8 +10,8 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_ba
 const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 ## Najnowsza wersja `private.consumption_max` (#964: drewno gwintówki).
 const MILL_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
-## Najnowszy koszt budowy (`private.build_cost`, od #959 z Bastionem).
-const BUILD_MIGRATION := "res://supabase/migrations/20270116100000_bastion.sql"
+## Najnowszy koszt budowy (`private.build_cost`, od #1040 z Kantorem).
+const BUILD_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji
 ## z liczbami ADR 0145).
 const BONUS_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
@@ -19,8 +19,8 @@ const BONUS_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_n
 const PRODUCTION_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #959 w migracji Bastionu).
-const MANOR_MIGRATION := "res://supabase/migrations/20270116100000_bastion.sql"
+## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #1040 w migracji Kantora).
+const MANOR_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
 const R := EconomyConfig.Res
 
 
@@ -177,7 +177,15 @@ func test_build_cost_matches_game() -> bool:
 	assert_true(manor_sql.contains("('" + manor + "'::jsonb"), "Dwór w funkcji")
 	assert_true(manor_sql.contains("v_base := '" + costs + "'::jsonb"), "koszty innych budynków bez zmian")
 	assert_eq(BuildConfig.COST_PERCENT.size(), Ages.MAX_TOTAL_LEVEL, "krzywa przez wszystkie poziomy, jak v_lv 1..10")
-	# wzór serwera: koszt bazowy × procent poziomu z krzywej / 100, Dwór z tabeli
+	# złoto za poziom budynku złota (#1036, ADR 0148): tabela poziomów 1..15 w funkcji
+	var gold_sql := FileAccess.get_file_as_string(BUILD_MIGRATION)
+	for kind: int in BuildConfig.GOLD_LEVEL_GOLD:
+		var gold: Array[int] = []
+		for level in range(1, BuildConfig.GOLD_LEVELS_PER_AGE * Ages.COUNT + 1):
+			gold.append(BuildConfig.gold_level_cost(kind, level))
+		assert_true(gold_sql.contains("when p_kind = %d then coalesce((array%s)[v_lv], 0)" % [kind, str(gold)]),
+				"złoto za poziom rodzaju %d w funkcji" % kind)
+	# wzór serwera: koszt bazowy × procent poziomu z krzywej / 100 (plus złoto za poziom budynku złota), Dwór z tabeli
 	for kind in BuildingTypes.Kind.size():
 		for level in range(1, Ages.MAX_TOTAL_LEVEL + 1):
 			var server: Array[int] = []
@@ -188,6 +196,7 @@ func test_build_cost_matches_game() -> bool:
 				for amount: int in base:
 					@warning_ignore("integer_division")
 					server.append(amount * BuildConfig.COST_PERCENT[level - 1] / 100)
+				server[EconomyConfig.Res.GOLD] += BuildConfig.gold_level_cost(kind, level)
 			assert_eq(server, BuildConfig.cost(kind, level), "rodzaj %d poziom %d" % [kind, level])
 	return true
 

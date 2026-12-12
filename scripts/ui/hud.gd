@@ -79,9 +79,12 @@ signal stats_pressed
 signal veterans_pressed
 ## Reklama ochrony w rogu karty Magazynu (#638, ADR 0144).
 signal guard_pressed
+## Stawka podatku w lewym dolnym rogu karty Poborcy (#1037): `confirmed` przy drugim dotknięciu tej samej stawki
+## (pierwsze tylko ją uzbraja, bo zmiana blokuje następną na 24 h).
+signal tax_percent_pressed(percent: int, confirmed: bool)
 
 enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS,
-		GUARD }
+		GUARD, TAX_0, TAX_5, TAX_10 }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
 enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, GIFT = 25, AD = 26, RESOURCE = 50, CARD = 100 }
 
@@ -127,6 +130,10 @@ const CARD_BUTTON_SIZE := Vector2(20, 16)
 ## Odstęp rzędu przycisków od dolnej krawędzi karty (card_panel) i pieczęci ochrony od prawej ramki.
 const CARD_ROW_BOTTOM := 4
 const CARD_GUARD_MARGIN := 2
+## Przyciski stawki podatku na karcie Poborcy (#1037): napis i po 2 px z każdej strony, co najmniej 12 px szerokości
+## (cel dotyku), wysokość jak przyciski karty, 1 px przerwy.
+const CARD_TAX_PAD := 2
+const CARD_TAX_GAP := 1
 const ARMY_LABEL := "Wojsko"
 const CANCEL_LABEL := "Anuluj"
 ## Szybka bitwa (#260): napis przycisku i pytanie po pierwszym dotknięciu (z kosztem w złocie).
@@ -264,6 +271,12 @@ var ad_seal: int = AdSeal.HIDDEN
 ## (ACTIVE) czas do jej końca (`card_guard_text`).
 var card_guard: int = AdNet.PvpAd.HIDDEN
 var card_guard_text := ""
+## Podatek na karcie Poborcy (#1037): bieżąca stawka z serwera (TaxCollector.PERCENTS) albo -1, gdy przycisków nie ma
+## (inna karta, brak stanu z serwera); `card_tax_locked`: trwa blokada 24 h; `card_tax_armed`: stawka czekająca
+## na drugie dotknięcie (-1: żadna).
+var card_tax := -1
+var card_tax_locked := false
+var card_tax_armed := -1
 ## Napis przycisku tempa, np. „Tempo ×2”.
 var speed_label := Lang.t("Tempo ×1")
 ## Generał strony gracza w bitwie (#597, Generals.Kind; -1: bez generała): portret pod Tempem, a Pomiń pod portretem.
@@ -656,6 +669,7 @@ func show_card(title: String, status: String, can_upgrade: bool, cancel: bool, m
 func hide_card() -> void:
 	card_title = ""
 	demolish_confirm = false
+	card_tax_armed = -1
 
 
 ## Odwołuje czekającą rozbiórkę (#573), np. po zaznaczeniu innego budynku.
@@ -966,6 +980,10 @@ func _target_at(p: Vector2) -> int:
 	var view := get_viewport_rect().size
 	if shows_card_guard() and card_guard_rect(card_panel_now(view)).has_point(p):
 		return Target.CARD + CardButton.GUARD
+	if shows_card_tax():
+		var tax := hit(card_tax_rects(card_panel_now(view)), p)
+		if tax >= 0:
+			return Target.CARD + CardButton.TAX_0 + tax
 	if card_help and is_card_open() and not battle and card_help_rect(card_panel_now(view)).has_point(p):
 		return Target.CARD + CardButton.HELP
 	return target_at(p, view, content_left, content_right, building, is_card_open(), battle, card_pve,
@@ -1058,6 +1076,29 @@ static func card_guard_rect(panel: Rect2) -> Rect2:
 			size, size)
 
 
+## Napis przycisku stawki podatku (#1037): „0%”, „+5%”, „+10%”.
+static func tax_label(percent: int) -> String:
+	return "0%" if percent <= 0 else "+%d%%" % percent
+
+
+## Przyciski stawek podatku (TaxCollector.PERCENTS) w lewym dolnym rogu w ramce karty `panel` (#1037), w rzędzie
+## przycisków karty, od lewej: 0%, +5%, +10%.
+static func card_tax_rects(panel: Rect2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var x := panel.position.x + PixelUi.PANEL_BORDER + CARD_GUARD_MARGIN
+	var y := panel.end.y - CARD_ROW_BOTTOM - CARD_BUTTON_SIZE.y
+	for p: int in TaxCollector.PERCENTS:
+		var w := maxf(PixelFont.text_width(tax_label(p)) + 2 * CARD_TAX_PAD, 12.0)
+		out.append(Rect2(x, y, w, CARD_BUTTON_SIZE.y))
+		x += w + CARD_TAX_GAP
+	return out
+
+
+## Przyciski podatku widać na otwartej karcie Poborcy poza bitwą, gdy telefon zna stawkę z serwera.
+func shows_card_tax() -> bool:
+	return is_card_open() and not battle and card_tax >= 0
+
+
 ## Pieczęć ochrony widać na otwartej karcie poza bitwą, gdy reklamę da się obejrzeć albo limit doby minął.
 func shows_card_guard() -> bool:
 	return is_card_open() and not battle and (card_guard == AdNet.PvpAd.READY or card_guard == AdNet.PvpAd.SPENT)
@@ -1116,6 +1157,9 @@ func _activate(t: int) -> void:
 	demolish_confirm = false
 	var skip_confirmed := skip_confirm and t == Target.SKIP
 	skip_confirm = false
+	var tax_confirmed := card_tax_armed >= 0 \
+			and t == Target.CARD + CardButton.TAX_0 + TaxCollector.PERCENTS.find(card_tax_armed)
+	card_tax_armed = -1
 	if t >= Target.RESOURCE and t < Target.CARD:
 		resource_pressed.emit(t - Target.RESOURCE)
 	elif t >= Target.CARD:
@@ -1147,6 +1191,8 @@ func _activate(t: int) -> void:
 				veterans_pressed.emit()
 			CardButton.GUARD:
 				guard_pressed.emit()
+			CardButton.TAX_0, CardButton.TAX_5, CardButton.TAX_10:
+				tax_percent_pressed.emit(TaxCollector.PERCENTS[t - Target.CARD - CardButton.TAX_0], tax_confirmed)
 			CardButton.CHECK:
 				if not card_check_disabled:
 					check_pressed.emit()

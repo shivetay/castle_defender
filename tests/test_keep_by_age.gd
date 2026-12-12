@@ -6,7 +6,7 @@ extends TestCase
 const HOUR := 3600 * 1000
 const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
-const KEYS: Array[String] = ["O1", "G1", "A7", "G6"]
+const KEYS: Array[String] = ["O1", "G1", "A7", "G30", "G6", "G31"]
 const MAIN := preload("res://scripts/main.gd")
 
 

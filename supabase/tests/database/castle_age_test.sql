@@ -42,7 +42,7 @@ reset role;
 
 -- ---- epoka z zapisu zamku ----
 select is(private.castle_age('{}'::jsonb), 0::smallint, 'pusty zapis: epoka I');
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, 5, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, 5, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   0::smallint, 'Dwór 5 z technologiami: jeszcze epoka I');
 select is(private.castle_age('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2]]}}'),
   0::smallint, 'Dwór 6 bez badań: epoka I');
@@ -50,15 +50,15 @@ select is(private.castle_age('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2]]},
   0::smallint, 'Dwór 6 bez A7: epoka I');
 select is(private.castle_age('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2]]}, "research": {"done": ["G1", "A7", "O2"]}}'),
   0::smallint, 'Dwór 6 bez O1: epoka I');
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2]]}, "research": {"done": ["A1", "A7", "G1", "O1"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2]]}, "research": {"done": ["A1", "A7", "G1", "O1", "G4", "G30"]}}'),
   1::smallint, 'Dwór 6 i O1, G1, A7: epoka II');
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, 99, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, 99, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   1::smallint, 'poziom ponad 10 przycięty, najwyżej epoka II');
-select is(private.castle_age('{"grid": {"buildings": [[2, 5, 6, 30, 30, 2, 2], [1, 5, 3, 40, 40, 2, 2]]}, "research": {"done": ["O1", "G1", "A7"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[2, 5, 6, 30, 30, 2, 2], [1, 5, 3, 40, 40, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   0::smallint, 'liczy się Dwór o najniższym id');
-select is(private.castle_age('{"grid": {"buildings": [[1, 4, 9, 30, 30, 2, 2], [2, 5, 5, 0, 0, 2, 2]]}, "research": {"done": ["O1", "G1", "A7"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 4, 9, 30, 30, 2, 2], [2, 5, 5, 0, 0, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   0::smallint, 'inny budynek na poziomie epoki II nie zmienia epoki');
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, "6", 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, "6", 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   0::smallint, 'poziom jako napis odrzucony');
 select is(private.castle_age('{"grid": {"buildings": "x"}, "research": {"done": "O1 G1 A7"}}'),
   0::smallint, 'zły kształt zapisu: epoka I');
@@ -70,13 +70,13 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a9e01", "role": "authenticated"}', true);
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a9e01', 77, 8,
-   '{"grid": {"buildings": [[1, 5, 5, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7"]},
+   '{"grid": {"buildings": [[1, 5, 5, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G30"]},
      "queue": {"orders": [{"building_id": 1, "level": 6}]}}')$$,
   'gracz zakłada swój zamek');
 select is((select age from public.players where id = '00000000-0000-0000-0000-0000000a9e01'), 0::smallint,
   'Dwór 5: epoka I');
 select lives_ok($$update public.castles set data =
-  '{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7"]},
+  '{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G30"]},
     "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a9e01'$$, 'gracz zapisuje zamek po przebudowie Dworu');
 select is((select age from public.players where id = '00000000-0000-0000-0000-0000000a9e01'), 1::smallint,
@@ -95,7 +95,7 @@ insert into public.castles (player_id, map_seed, save_version, data)
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a9e01", "role": "authenticated"}', true);
 select is_empty($$update public.castles set data =
-  '{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7"]},
+  '{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G30"]},
     "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a9e02' returning player_id$$, 'cudzy zamek: 0 wierszy');
 reset role;

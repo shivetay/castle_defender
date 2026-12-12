@@ -28,26 +28,26 @@ select is(private.research_cost(0, 0), '{100, 50, 50, 0}'::bigint[], 'epoka I be
 select is(private.research_cost(1, 0), '{400, 300, 200, 0}'::bigint[], 'epoka II bez zmian');
 select is(private.research_cost(2, 0), '{1600, 1200, 800, 0}'::bigint[], 'epoka III: 1600/1200/800/0');
 select is(private.research_spend(
-    '{"research": {"done": ["O1", "G1", "A7", "G4", "G6"]}}',
-    '{"research": {"done": ["O1", "G1", "A7", "G4", "G6", "O6"], "active": {"code": "O8"}}}'),
+    '{"research": {"done": ["O1", "G1", "A7", "G4", "G6", "G30", "G31"]}}',
+    '{"research": {"done": ["O1", "G1", "A7", "G4", "G6", "O6", "G30", "G31"], "active": {"code": "O8"}}}'),
   '{3885, 6480, 1940, 645}'::bigint[], 'O6 zbadana i O8 w toku: koszty z drzewka (ADR 0125)');
 select is(private.research_need_ms('{}', '{O6}'), 13320000::numeric, 'O6 trwa 3,7 h');
 select is(private.research_need_ms('{}', '{O5, O6, O7}'), (2790000 + 13320000 + 17280000)::numeric, 'O5 46,5 min, O6 3,7 h, O7 4,8 h');
 select is(private.research_need_ms('{}', '{A1}'), 60000::numeric, 'epoka I bez zmian');
-select is(private.research_head_ms('{"research": {"done": ["O1", "G1", "A7", "G4", "G6"], "active": {"code": "O6"}}}'),
+select is(private.research_head_ms('{"research": {"done": ["O1", "G1", "A7", "G4", "G6", "G30", "G31"], "active": {"code": "O6"}}}'),
   13320000::bigint, 'O6 w toku: kredyt najwyżej 3,7 h');
 select is(private.research_head_ms('{"research": {"done": ["O1"], "active": {"code": "O5"}}}'),
   2790000::bigint, 'O5 w toku: 46,5 min');
 
 -- ---- epoka technologii w zapisie ----
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O5"]}}'), null, 'O5 w epoce II');
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O5", "G30", "G31"]}}'), null, 'O5 w epoce II');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6"]}}'), 'research_age', 'O6 w epoce II odrzucona');
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6", "G30", "G31"]}}'), 'research_age', 'O6 w epoce II odrzucona');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6"]}}'), null, 'O6 w epoce III');
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6", "G30", "G31"]}}'), null, 'O6 w epoce III');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6", "O9"]}}'), 'research_locked', 'O9 bez O5 odrzucona');
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6", "O9", "G30", "G31"]}}'), 'research_locked', 'O9 bez O5 odrzucona');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
@@ -97,34 +97,34 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a4201', 77, 8,
    '{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2]]},
-     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6"]},
+     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G30", "G31"]},
      "queue": {"orders": [{"building_id": 1, "level": 11}]}}')$$,
   'gracz zakłada zamek z Dworem II.5 i G6');
 select throws_ok($$update public.castles set data =
-  pg_temp.castle(10, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6"]')
+  pg_temp.castle(10, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6", "G30", "G31"]')
   where player_id = '00000000-0000-0000-0000-0000000a4201'$$, 'PT422', 'research_age', 'O6 w epoce II odrzucona');
 select lives_ok($$update public.castles set data =
-  pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6"]')
+  pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G30", "G31"]')
   where player_id = '00000000-0000-0000-0000-0000000a4201'$$, 'gracz zapisuje zamek po przebudowie Dworu na III.1');
 select throws_ok($$update public.castles set data =
-  pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6"]')
+  pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6", "G30", "G31"]')
   where player_id = '00000000-0000-0000-0000-0000000a4201'$$, 'PT422', 'research_too_fast',
   'O6 zbadana od ręki odrzucona (O6 trwa 3,7 h)');
 reset role;
 select pg_temp.age_castle(interval '1 hour');
 set local role authenticated;
 select throws_ok($$update public.castles set data =
-  pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6"]')
+  pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6", "G30", "G31"]')
   where player_id = '00000000-0000-0000-0000-0000000a4201'$$, 'PT422', 'research_too_fast',
   'O6 po godzinie odrzucona');
 reset role;
 select pg_temp.age_castle(interval '4 hours');
 set local role authenticated;
 select lives_ok($$update public.castles set data =
-  pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6"]')
+  pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6", "G30", "G31"]')
   where player_id = '00000000-0000-0000-0000-0000000a4201'$$, 'O6 po 4 h w epoce III przechodzi');
 select is_empty($$update public.castles set data =
-  pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6"]')
+  pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "O6", "G30", "G31"]')
   where player_id = '00000000-0000-0000-0000-0000000a4202' returning player_id$$, 'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.research_need_ms('{}', '{O6}')$$, '42501', null, 'gracz nie wywoła research_need_ms');
 reset role;

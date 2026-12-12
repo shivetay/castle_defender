@@ -55,6 +55,9 @@ static func art_level(level: int, kind: int = -1) -> int:
 	# Trofeum sezonu (#822): poziom rysunku niesie ligę i miejsce zwycięzcy (BuildingArt.trophy_level), bez epok
 	if kind == BuildingTypes.Kind.TROPHY:
 		return clampi(level, 0, BuildingArt.TROPHY_MAX_LEVEL)
+	# budynek złota (#1036, ADR 0148): każdy z 15 poziomów ma własny rysunek (sztaby złota poziomów epoki)
+	if BuildConfig.is_gold_building(kind):
+		return clampi(level, 0, BuildConfig.GOLD_LEVELS_PER_AGE * Ages.COUNT)
 	if AgeVBuildingArt.draws_wall(kind, lv) or AgeVBuildingArt.draws(kind, lv):
 		return lv
 	if kind != BuildingTypes.Kind.MANOR:

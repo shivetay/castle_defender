@@ -36,6 +36,10 @@ const GOLD_STEP := 10
 ## Tarcza obrońcy-gracza od tylu procent zniszczeń, na SHIELD_HOURS godzin (#25, ustawia ją serwer).
 const SHIELD_PERCENT := 30
 const SHIELD_HOURS := 8
+## Bank obrońcy (#1041, G15, ADR 0148): z zamku z gotowym Bankiem (GoldMine.has_bank) atakujący bierze BANK_GOLD_LOOT_PERCENT
+## złota z łupu (przed perkami i doktryną atakującego). Serwer liczy to samo z kopii zamku (`private.bank_percent`
+## w `public.end_attack` i `private.attack_loot`). TYMCZASOWE.
+const BANK_GOLD_LOOT_PERCENT := 90
 
 enum Star { GATE, HALF, KEEP }
 const STAR_NAMES: Array[String] = ["Brama zdobyta", "Połowa zamku", "Donżon"]
@@ -125,12 +129,15 @@ func compute_loot(i: int, repeat: bool, doctrine: int = CastleDoctrine.Doctrine.
 ## `ruler_perk`: perk władcy atakującego (#32); Łupieżca daje +15% (RulerPerks.pvp_loot, jak `end_attack`).
 ## `doctrine`: doktryna zamku atakującego (#107); Kupiecka daje kolejne +15% (CastleDoctrine.pvp_loot).
 ## `ruler`: władca sezonowy atakującego (#872); Wódz obcina łup o 10% po Łupieżcy, a przed doktryną (Rulers.pvp_loot).
+## `bank`: obrońca ma gotowy Bank (#1041); złoto łupu BANK_GOLD_LOOT_PERCENT, zanim zadziałają perki i doktryna atakującego.
 func compute_player_loot(amounts: Array, ruler_perk: int = RulerPerks.Perk.NONE,
-		doctrine: int = CastleDoctrine.Doctrine.NONE, ruler: String = "") -> void:
+		doctrine: int = CastleDoctrine.Doctrine.NONE, ruler: String = "", bank: bool = false) -> void:
 	var s: Array[int] = []
 	for res in EconomyConfig.count():
 		s.append(clampi(int(amounts[res]), 0, 10000000) if res < amounts.size() else 0)
 	_loot_from(s, false)
+	if bank:
+		loot[EconomyConfig.Res.GOLD] = loot[EconomyConfig.Res.GOLD] * BANK_GOLD_LOOT_PERCENT / 100
 	for res in loot.size():
 		loot[res] = CastleDoctrine.pvp_loot(Rulers.pvp_loot(RulerPerks.pvp_loot(loot[res], ruler_perk), ruler), doctrine)
 

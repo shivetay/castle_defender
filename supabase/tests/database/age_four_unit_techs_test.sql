@@ -28,17 +28,17 @@ select is(private.research_cost(3, 0), '{6400, 4800, 3200, 0}'::bigint[], 'koszt
 -- ---- epoka technologii w zapisie ----
 -- Dwór (rodzaj 5) na poziomie 16 z A12 to epoka IV, na poziomie 15 epoka III.
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55", "G30", "G31", "G32"]}}'),
   'research_age', 'A55 w epoce III odrzucona');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A52"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A52", "G30", "G31"]}}'),
   'research_age', 'A52 w epoce III odrzucona');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]},
     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48",
-      "A8", "A23", "G24", "A3", "A24", "A52", "A53", "A54", "A55"]}}'),
+      "A8", "A23", "G24", "A3", "A24", "A52", "A53", "A54", "A55", "G30", "G31", "G32"]}}'),
   null, 'A24, A52–A55 w epoce IV z wymaganiami przechodzą');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "A24"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "A24", "G30", "G31", "G32"]}}'),
   'research_locked', 'A24 bez A23 odrzucona');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
@@ -86,26 +86,26 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a6191', 77, 8,
    '{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2]]},
-     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48"]},
+     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G30", "G31", "G32"]},
      "queue": {"orders": [{"building_id": 1, "level": 16}]}}')$$,
   'gracz zakłada zamek z Dworem III.5, A12 i A48');
-select throws_ok($$update public.castles set data = pg_temp.castle(15, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55"]')
+select throws_ok($$update public.castles set data = pg_temp.castle(15, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55", "G30", "G31", "G32"]')
   where player_id = '00000000-0000-0000-0000-0000000a6191'$$, 'PT422', 'research_age', 'A55 w zamku epoki III odrzucona');
-select lives_ok($$update public.castles set data = pg_temp.castle(16, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48"]')
+select lives_ok($$update public.castles set data = pg_temp.castle(16, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G30", "G31", "G32"]')
   where player_id = '00000000-0000-0000-0000-0000000a6191'$$, 'gracz zapisuje zamek po przebudowie Dworu na IV.1');
-select throws_ok($$update public.castles set data = pg_temp.castle(16, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55"]')
+select throws_ok($$update public.castles set data = pg_temp.castle(16, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55", "G30", "G31", "G32"]')
   where player_id = '00000000-0000-0000-0000-0000000a6191'$$, 'PT422', 'research_too_fast',
   'A55 zbadana od ręki odrzucona (A55 trwa 11 h)');
 reset role;
 select pg_temp.age_castle(interval '12 hours');
 set local role authenticated;
-select lives_ok($$update public.castles set data = pg_temp.castle(16, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55"]')
+select lives_ok($$update public.castles set data = pg_temp.castle(16, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55", "G30", "G31", "G32"]')
   where player_id = '00000000-0000-0000-0000-0000000a6191'$$, 'właściciel zamku epoki IV zapisuje A55 po 12 h');
 select ok((select (data -> 'research' -> 'done') ? 'A55' from public.castles
     where player_id = '00000000-0000-0000-0000-0000000a6191'), 'A55 w zamku właściciela');
 select is_empty($$update public.castles set data =
   '{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55"]},
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55", "G30", "G31", "G32"]},
     "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a6192' returning player_id$$, 'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.tech_tree()$$, '42501', null, 'gracz nie wywoła tech_tree');

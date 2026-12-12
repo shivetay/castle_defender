@@ -32,6 +32,21 @@ const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
+## Budynki złota (#1036, ADR 0148): poziomy po 3 na epokę i złoto za poziom (BuildConfig.GOLD_LEVELS_PER_AGE).
+const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto."
+## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
+const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku."
+## Odlewnia złota (#1038) i Mennica (#1039): premie do cyklu Kopalni (GoldMine.FOUNDRY_GOLD, MINT_GOLD) w obu hasłach.
+const GOLD_FOUNDRY_TEXT := "Gotowa Odlewnia złota dokłada %d zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu."
+const MINT_TEXT := "Od poziomu %s (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie. Mennica dokłada %d zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem."
+const GOLD_CHEST_TEXT := "Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób, a z gotowym Kantorem %d."
+## Kantor (#1040, ADR 0148): pojemność skrzyni (TaxCollector.cap_days) i co się dzieje przy jej zmianie, w haśle Kantora.
+const EXCHANGE_TEXT := "Gotowy Kantor powiększa skrzynię złota Poborcy podatkowego i Kopalni złota z %d do %d dób. Postawienie albo rozbiórka Kantora zamyka dobę Poborcy i cykl Kopalni w toku (niepełne przepadają), ale złoto, które już wpadło do skrzyni, zostaje do odbioru."
+## Bank (#1041, ADR 0148): premia złota (TaxCollector.BANK_PERCENT, dodawana do podatku) i łup złota z zamku
+## (BattleResult.BANK_GOLD_LOOT_PERCENT), w hasłach Kantora, Poborcy i Kopalni.
+const BANK_TEXT := "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem."
+## Podatek Poborcy (#1037, ADR 0148): stawki, kara morale i blokada 24 h, czego dane nie mówią.
+const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
 const SIEGE_UNIT_TEXT := "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin)."
 const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
@@ -277,6 +292,29 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(VOUCHER_AD_TEXT))
 	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
+	if BuildConfig.is_gold_building(kind):
+		out.append(Lang.t(GOLD_BUILDING_TEXT) % BuildConfig.GOLD_LEVELS_PER_AGE)
+	if kind == BuildingTypes.Kind.TAX_COLLECTOR:
+		var rates: PackedStringArray = []
+		for r: int in TaxCollector.PERCENTS:
+			rates.append(Hud.tax_label(r))
+		out.append(Lang.t(TAX_RATE_TEXT) % [" / ".join(rates), BattleConfig.TAX_MORALE_PER_PERCENT,
+				Hud.tax_label(TaxCollector.MAX_PERCENT), -TaxCollector.MAX_PERCENT * BattleConfig.TAX_MORALE_PER_PERCENT,
+				TaxCollector.cooldown_hours()])
+	if kind == BuildingTypes.Kind.GOLD_MINE:
+		out.append(Lang.t(GOLD_MINE_TEXT) % [GoldMine.BASE_GOLD, GoldMine.GROWTH_GOLD])
+		out.append(Lang.t(GOLD_CHEST_TEXT) % [TaxCollector.cap_days(false), TaxCollector.cap_days(true)])
+	if kind == BuildingTypes.Kind.EXCHANGE:
+		out.append(Lang.t(EXCHANGE_TEXT) % [TaxCollector.cap_days(false), TaxCollector.cap_days(true)])
+	if kind == BuildingTypes.Kind.EXCHANGE or kind == BuildingTypes.Kind.TAX_COLLECTOR or kind == BuildingTypes.Kind.GOLD_MINE:
+		out.append(Lang.t(BANK_TEXT) % [BuildConfig.short_level(BuildingTypes.Kind.EXCHANGE, BuildingTypes.BANK_LEVEL),
+				TaxCollector.BANK_PERCENT, Hud.tax_label(TaxCollector.MAX_PERCENT),
+				Hud.tax_label(TaxCollector.MAX_PERCENT + TaxCollector.BANK_PERCENT), BattleResult.BANK_GOLD_LOOT_PERCENT])
+	if kind == BuildingTypes.Kind.GOLD_MINE or kind == BuildingTypes.Kind.GOLD_FOUNDRY:
+		out.append(Lang.t(GOLD_FOUNDRY_TEXT) % [GoldMine.FOUNDRY_GOLD, GoldMine.gold_per_cycle(1, GoldMine.FOUNDRY_GOLD),
+				GoldMine.gold_per_cycle(1)])
+		out.append(Lang.t(MINT_TEXT) % [BuildConfig.short_level(BuildingTypes.Kind.GOLD_FOUNDRY, BuildingTypes.MINT_LEVEL),
+				GoldMine.MINT_GOLD, GoldMine.gold_per_cycle(1, GoldMine.MINT_GOLD)])
 	if BuildingTypes.can_rotate(kind):
 		out.append(Lang.t(ROTATE_TEXT))
 	if kind == BuildingTypes.Kind.BASTION:

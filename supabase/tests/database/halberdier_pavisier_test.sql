@@ -40,15 +40,15 @@ create function pg_temp.army(p_done jsonb, p_squads jsonb) returns jsonb languag
   select jsonb_build_object('grid', '{"buildings": [[1, 5, 11, 30, 30, 2, 2], [2, 19, 1, 10, 10, 2, 2]]}'::jsonb,
     'research', jsonb_build_object('done', p_done), 'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb))
 $$;
-select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A8"]', '[[1, 17, 5]]')), 'unit_locked',
+select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A8", "G4", "G30", "G31"]', '[[1, 17, 5]]')), 'unit_locked',
   'Halabardnik bez A23 odrzucony');
-select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A8", "A23"]', '[[1, 17, 5], [2, 16, 5]]')),
+select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A8", "A23", "G4", "G30", "G31"]', '[[1, 17, 5], [2, 16, 5]]')),
   null::text, 'Halabardnik z A23 i Pawężnik z A8 w epoce III przechodzą');
-select is(private.castle_army_problem(jsonb_set(pg_temp.army('["O1", "G1", "A7", "A8", "A23"]', '[[1, 16, 5]]'),
+select is(private.castle_army_problem(jsonb_set(pg_temp.army('["O1", "G1", "A7", "A8", "A23", "G4", "G30"]', '[[1, 16, 5]]'),
     '{grid,buildings,0,2}', '10')), 'unit_age', 'Pawężnik w epoce II odrzucony');
-select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A21", "A8"]', '[[1, 3, 5]]')),
+select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A21", "A8", "G4", "G30", "G31"]', '[[1, 3, 5]]')),
   null::text, 'Tarczownik po A8 dalej przechodzi (ewolucja tylko w kliencie)');
-select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6"]', '[[1, 43, 5]]')), 'bad_army',
+select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "G4", "G30", "G31"]', '[[1, 43, 5]]')), 'bad_army',
   'rodzaj 43 nie istnieje (19 to Puklerznik, 20–22 inżynieria, 23–26 artyleria, 27–28 Wieża i Górnik, 29–30 Pikinier i Hakownik, 31 Drab, 32 Ogniomistrz, 33–35 działa, 36 Wóz bojowy, 37 Rycerz konny, 38 Harcownik, 39 Hajduk, 40 Gwardzista, 41 Muszkieter, 42 Strzelec wyborowy)');
 
 -- ---- bilans towarów (ADR 0035) ----
@@ -80,7 +80,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 -- z {towar: ilość}.
 create function pg_temp.castle(p_squads jsonb, p_goods jsonb) returns jsonb language sql as $$
   select jsonb_build_object('grid', '{"buildings": [[1, 5, 11, 30, 30, 2, 2], [2, 19, 1, 10, 10, 2, 2]]}'::jsonb,
-    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A38", "A45", "G22", "G23", "A48", "A8", "A23"]}'::jsonb,
+    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A38", "A45", "G22", "G23", "A48", "A8", "A23", "G30", "G31"]}'::jsonb,
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb),
     'goods', jsonb_build_object('amounts',
