@@ -4718,7 +4718,7 @@ func _on_tax_percent_set(percent: int, error: String) -> void:
 	if not error.is_empty():
 		hud.message = TaxNet.error_text(error)
 		return
-	hud.message = Lang.t("Podatek %s, następna zmiana za 24 h") % Hud.tax_label(percent)
+	hud.message = Lang.t("Podatek %s, następna zmiana za %d h") % [Hud.tax_label(percent), TaxCollector.cooldown_hours()]
 	if net != null:
 		net.refresh_tax()
 

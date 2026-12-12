@@ -18,6 +18,12 @@ const MAX_PERCENT := 10
 const CHANGE_COOLDOWN_MS := DAY_MS
 
 
+## Blokada zmiany podatku w pełnych godzinach, do tekstów (karta, komunikaty, Wiki).
+static func cooldown_hours() -> int:
+	@warning_ignore("integer_division")
+	return CHANGE_COOLDOWN_MS / (3600 * 1000)
+
+
 ## Złoto za dobę w epoce zamku `age` (0 = epoka I): 1 zł × numer epoki (I: 1 … IV: 4, docelowo VI: 6).
 static func rate(age: int) -> int:
 	return maxi(age, 0) + 1
@@ -25,6 +31,7 @@ static func rate(age: int) -> int:
 
 ## Złoto Poborcy w setnych złotego za `days` pełnych dób w epoce `age` z podatkiem `percent` (`private.tax_gold_cents`):
 ## doby × stawka epoki × (100 + podatek). Wypłata bierze całe złote w dół, a resztę setnych serwer przenosi dalej.
+## Wyrocznia testów: lustro rachunku w SQL (złoto liczy i wypłaca serwer), bez wywołań w grze.
 static func gold_cents(days: int, age: int, percent: int) -> int:
 	return maxi(days, 0) * rate(age) * (100 + percent_from(percent))
 
@@ -51,6 +58,7 @@ static func has_collector(grid: BuildGrid) -> bool:
 ## po stawkach dawnych epok) i pełne doby bieżącego okresu od `since_ms` po stawce epoki `age`, razem najwyżej
 ## CAP_DAYS dób. `since_ms` < 0: zegar stoi (brak Poborcy). Podatek `percent` (#1037) dolicza się do dób bieżącego
 ## okresu, a `cents` to reszta setnych z wcześniejszych rachunków; złoto całe w dół. Zwraca [złoto, doby, reszta setnych].
+## Wyrocznia testów: lustro `public.tax_status` / `public.claim_tax` (złoto liczy serwer), bez wywołań w grze.
 static func pending(banked_gold: int, banked_days: int, since_ms: int, age: int, now_ms: int, percent: int = 0,
 		cents: int = 0) -> Array[int]:
 	var days := clampi(banked_days, 0, CAP_DAYS)

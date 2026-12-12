@@ -69,7 +69,8 @@ func test_card_texts() -> bool:
 	var texts: Array[String] = [TaxNet.tax_card_info(s, 0), TaxNet.tax_card_info(free, 0)]
 	assert_true(texts[0].begins_with("Podatek +10%: morale załogi −10") and texts[0].contains("zmiana za"),
 			"stawka, kara i blokada")
-	assert_true(texts[1].begins_with("Bez podatku"), "bez podatku")
+	assert_eq(texts[1], "Bez podatku: +5% / +10% złota za morale", "bez podatku: stawki z TaxCollector.PERCENTS")
+	assert_eq(TaxCollector.cooldown_hours(), 24, "blokada w godzinach do tekstów")
 	for t in texts:
 		assert_true(PixelFont.text_width(t) <= 300, "„%s” mieści się w 320 px" % t)
 	return true

@@ -23,7 +23,7 @@ const ERROR_TEXT := {
 	"tax_empty": "Skrzynia jest pusta",
 	"update_required": "Zaktualizuj grę",
 	"network": "Skrzynia czeka na gońca",
-	"tax_cooldown": "Podatek zmienisz raz na 24 h",
+	"tax_cooldown": "Podatek zmienisz raz na %d h",
 	"tax_unchanged": "Taki podatek już obowiązuje",
 	"no_tax_collector": "Podatek pobiera gotowy Poborca",
 }
@@ -132,7 +132,8 @@ static func parse_set(data: Variant) -> int:
 
 ## Komunikat błędu odbioru albo zmiany podatku dla gracza.
 static func error_text(code: String) -> String:
-	return Lang.t(str(ERROR_TEXT.get(code, Lang.t("Nie udało się odebrać podatków")))) as String
+	var text := Lang.t(str(ERROR_TEXT.get(code, Lang.t("Nie udało się odebrać podatków")))) as String
+	return text % TaxCollector.cooldown_hours() if code == "tax_cooldown" else text
 
 
 ## Linia karty Poborcy: złoto w skrzyni i odliczanie do następnej doby. Bez odpowiedzi serwera (`known` false)
@@ -154,9 +155,18 @@ static func tax_card_info(status: Status, ticks: int) -> String:
 		return ""
 	var text := Lang.t("Podatek +%d%%: morale załogi −%d") % [status.percent,
 			status.percent * BattleConfig.TAX_MORALE_PER_PERCENT] if status.percent > 0 \
-			else Lang.t("Bez podatku: +5% lub +10% złota za morale")
+			else Lang.t("Bez podatku: %s złota za morale") % " / ".join(raise_labels())
 	var wait := status.change_ms(ticks)
 	return text if wait <= 0 else text + Lang.t(", zmiana za %s") % Hud.format_time(wait)
+
+
+## Napisy stawek powyżej zera (TaxCollector.PERCENTS), np. „+5%”, „+10%”.
+static func raise_labels() -> PackedStringArray:
+	var out := PackedStringArray()
+	for p: int in TaxCollector.PERCENTS:
+		if p > 0:
+			out.append(Hud.tax_label(p))
+	return out
 
 
 ## Linia karty Kopalni złota (#1036): złoto Kopalni w skrzyni i odliczanie do następnego cyklu. Bez odpowiedzi serwera
