@@ -53,10 +53,78 @@ Złoto jest walutą sklepu i pokrycia (`gold_unbacked`), więc klient nie może 
 - `public.tax_status` zostaje z dawnymi kolumnami Poborcy (starszy klient czyta je jak dotąd) i dostaje `mine_gold`,
   `mine_rate`, `mine_next_in_s`.
 
+**Odlewnia złota (#1038)**
+- Rodzaj `GOLD_FOUNDRY` = 54 (to nie Odlewnia dział, 51), 2×2, jedna na zamek, G31. Wchodzi na poziomie 4 (II.1)
+  i na razie rośnie do 6 (`BuildConfig.LAST_LEVEL`); Mennica (#1039) to ten sam budynek na poziomach 7–9 z technologią
+  poziomu G32 (jak Kapliczka → Kaplica), więc #1039 zdejmie granicę i doda `level_techs`.
+- Gotowa Odlewnia (poziom 1+, także ruina) dokłada `GoldMine.FOUNDRY_GOLD` = 1 zł do cyklu Kopalni. Serwer trzyma premię
+  okresu w `castle_tax.mine_bonus` (z zapisu zamku przez `private.mine_bonus`), a jej zmiana zamyka okres Kopalni jak
+  zmiana poziomu. Mennica zmieni `private.mine_bonus` i `GoldMine.bonus_of` (2 zł ponad stawkę, czyli 4 zł na cykl)
+  i poszerzy ograniczenie kolumny.
+- G31 jest drugim warunkiem przejścia II → III, sprawdzanym jak G30 tylko dla przejścia, którego zamek jeszcze nie
+  zrobił (`private.locked_new_building`, także przy pierwszym zapisie); `age_locked` zostaje przy samej G6.
+
+**Mennica (#1039)**
+- Mennica to Odlewnia złota (`GOLD_FOUNDRY` = 54) od poziomu `BuildingTypes.MINT_LEVEL` = 7 (III.1 budynku złota), jak
+  Kapliczka → Kaplica: przebudowa na poziom 7 wymaga G32 (`BuildConfig.MINT_LEVEL_TECHS`, `level_techs`; serwer:
+  `private.locked_new_building`, także zlecenie w kolejce). Granica poziomu 6 zniknęła (`BuildConfig.LAST_LEVEL`,
+  `private.castle_buildings_problem`): Mennica rośnie dalej jak każdy budynek złota, 3 poziomy na epokę Dworu, a złoto
+  za poziom to złoto Odlewni ×2,5 na epokę (125 / 250 / 375 zł w epoce III).
+- Gotowa Mennica dokłada `GoldMine.MINT_GOLD` = 2 zł do cyklu Kopalni zamiast 1 zł Odlewni (4 zł na cykl na poziomach
+  1–3). `private.mine_bonus` i `GoldMine.bonus_of` liczą premię z poziomu Odlewni (`GoldMine.foundry_bonus`),
+  `castle_tax.mine_bonus` przyjmuje 0..2, a przebudowa na Mennicę zamyka okres Kopalni jak każda zmiana premii.
+- G32 jest drugim warunkiem przejścia III → IV (`Ages.TRANSITION_TECHS` III → IV = A12, G32), sprawdzanym jak G30 i G31
+  tylko dla przejścia, którego zamek jeszcze nie zrobił; `age_locked` zostaje przy samej A12. Kantor (#1040) dołączy
+  G33 tak samo do przejścia IV → V.
+
+**Kantor (#1040)**
+- Rodzaj `EXCHANGE` = 55, 2×2, jeden na zamek, G33 Bankowość (★, epoka IV, wymaga G32 i G12, 200 zł dopłaty).
+  Wchodzi na poziomie 10 (IV.1); od poziomu 13 (V.1) to Bank (#1041, niżej), więc granicy poziomu 12 już nie ma. Złoto za poziom 30/60/90 w skali epoki I ×2,5 na epokę
+  (467 / 937 / 1405 zł w epoce IV), koszt surowców 100/80/40 bazowo (TYMCZASOWE).
+- Gotowy Kantor (poziom 1+, także ruina) powiększa wspólną skrzynię Poborcy i Kopalni z `TaxCollector.CAP_DAYS` = 7 do
+  `EXCHANGE_CAP_DAYS` = 10 dób (Kopalnia: 604800 → 864000 s). Serwer trzyma pojemność okresu w `castle_tax.chest_days`
+  (7 albo 10, z zapisu zamku przez `private.chest_days`), `tax_status.cap_days` ją podaje, a `tax_status`, `claim_tax`
+  i `set_tax_percent` liczą nią doby i cykle.
+- Zmiana pojemności (postawienie albo rozbiórka Kantora) zamyka okres Poborcy i Kopalni po starej pojemności: pełne
+  doby i cykle idą do skrzyni, niepełne przepadają, zegary ruszają od nowa. Po utracie Kantora złoto i czas zamknięte
+  ponad 7 dób zostają do odbioru, tylko nic nowego nie dochodzi, dlatego ograniczenia kolumn to 10 dób
+  (`banked_days` ≤ 10, `mine_banked_s` ≤ 864000). Gracz nie zyska na przełączaniu: Kantor nie dodaje złota, tylko
+  miejsce, a każde przełączenie kosztuje niepełną dobę i cykl.
+- G33 jest drugim warunkiem przejścia IV → V (`Ages.TRANSITION_TECHS` IV → V = O14, G33), sprawdzanym jak G30–G32
+  tylko dla przejścia, którego zamek jeszcze nie zrobił (`private.locked_new_building`, także zlecenie w kolejce
+  i pierwszy zapis); `age_locked` zostaje przy samej O14.
+- Nowa funkcja `private.gold_building` zbiera rodzaje budynków złota (53, 54, 55) dla czasu nowego budynku i limitu poziomu na Dworze,
+  więc kolejny budynek złota dopisuje się w jednym miejscu (koszt złota za poziom zostaje w `private.build_cost`).
+
+**Bank (#1041)**
+- Bank to Kantor od poziomu `BuildingTypes.BANK_LEVEL` = 13 (V.1), jak Odlewnia złota → Mennica: przebudowa na
+  poziom 13 wymaga G15 Bank i weksle (Gospodarka, epoka V, bez ★, wymaga G33 i G13, 400 zł dopłaty;
+  `BuildConfig.BANK_LEVEL_TECHS`, serwer: `private.locked_new_building`, także zlecenie w kolejce i pierwszy zapis).
+  Granica poziomu 12 zniknęła (`BuildConfig.LAST_LEVEL` bez Kantora); Bank rośnie jak każdy budynek złota, 3 poziomy na
+  epokę Dworu, złoto za poziom 1167 / 2342 / 3512 zł (TYMCZASOWE).
+- Gotowy Bank (także ruina) daje `TaxCollector.BANK_PERCENT` = 20% więcej złota Poborcy i Kopalni. Z podatkiem premia
+  się dodaje: Poborca liczy doby × stawka epoki × (100 + podatek + 20) setnych (+10% podatku i Bank to +30%), Kopalnia
+  cykle × złoto cyklu × (100 + 20) setnych; obie wypłacają całe złote w dół, a resztę setnych przenoszą dalej
+  (`castle_tax.tax_cents` i nowa `castle_tax.mine_cents`). Premię okresu serwer trzyma w `castle_tax.bank_percent`
+  (0 albo 20, z zapisu zamku przez `private.bank_percent`); przebudowa na Bank i jego utrata zamykają okres Poborcy
+  i Kopalni po starej premii, jak zmiana pojemności Kantora. `tax_status.rate` i `mine_rate` zostają stawkami bez Banku.
+- Łup złota z zamku z gotowym Bankiem to `BattleResult.BANK_GOLD_LOOT_PERCENT` = 90% zwykłego, liczone z kopii zamku
+  obrońcy z chwili startu ataku, przed perkami i doktryną atakującego (dzielenie całkowite). `public.end_attack` sprawdza
+  łup z telefonu bez Banku (starszy klient go nie zna) i przycina złoto do limitu z Bankiem, jak ochronę magazynu
+  (ADR 0144); `private.attack_loot` (wynik workera) liczy Bank wprost. Szacunek łupu na karcie celu (`match_targets`)
+  zostaje bez Banku, jak przy ochronie magazynu. Bank nie zmienia bitwy, więc sam nie wymaga nowego `sim_version`.
+
 **Podatek Poborcy (#1037)**
 - Suwak w panelu Poborcy: 0 / +5 / +10% złota Poborcy (nie Kopalni). Każdy punkt procentowy to −1 punkt morale załogi
   na start bitwy obrony. Stawkę trzyma serwer, zmiana zamyka okres (jak zmiana epoki), kolejna zmiana po 24 h, a obrona
   bierze stawkę z kopii zamku na serwerze (nowy `sim_version`).
+- Wykonanie (#1037): stawka w `castle_tax.tax_percent`, zmiana przez Edge Function `tax_set` (`public.set_tax_percent`,
+  tylko `service_role`). Złoto Poborcy liczy się w setnych złotego (doby × stawka epoki × (100 + podatek)), wypłata
+  bierze całe złote w dół, a resztę setnych (`castle_tax.tax_cents`) przenosi do następnego rachunku, żeby codzienny
+  odbiór nie zjadał podatku. Wyzwalacz `attacks_tax` wpisuje stawkę obrońcy (0 bez gotowego Poborcy) do kopii zamku
+  przy starcie ataku (`castle_snapshot.tax_percent`); bitwa czyta ją jako `BuildGrid.tax_percent`
+  (`BattleConfig.tax_morale`), także w falach PvE własnego zamku (stawka z `tax_status`). Starszy klient i pack
+  weryfikacji klucza nie znają i liczą bez kary (zgodnie ze sobą, na korzyść obrońcy).
 
 Wszystkie liczby są TYMCZASOWE (balans po playteście) i stoją w jednym miejscu: konfiguracja klienta i tabela serwera.
 

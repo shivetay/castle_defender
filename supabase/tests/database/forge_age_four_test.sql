@@ -77,7 +77,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 create function pg_temp.castle(p_goods jsonb, p_level integer default 16) returns jsonb language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_array(
       jsonb_build_array(1, 5, p_level, 30, 30, 2, 2), jsonb_build_array(2, 36, p_level, 10, 10, 2, 2))),
-    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G30"]}'::jsonb,
+    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G30", "G31", "G32"]}'::jsonb,
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb, 'goods', jsonb_build_object('amounts', p_goods))
 $$;
 grant execute on function pg_temp.castle(jsonb, integer) to authenticated;

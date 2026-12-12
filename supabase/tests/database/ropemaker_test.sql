@@ -36,7 +36,7 @@ select is(private.tech_tree() -> 'G29', '[1, ["G20"]]'::jsonb, 'G29: epoka II, w
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2], [7, 49, 5, 0, 0, 2, 2]]},
     "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'), 'bad_building', 'Powroźnik na poziomie 5 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2], [7, 49, 11, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), null, 'Powroźnik ulepsza się dalej w epoce III');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), null, 'Powroźnik ulepsza się dalej w epoce III');
 
 -- ---- lina: przepis, zapas i bilans ----
 select is(jsonb_array_length(private.goods_recipes()), 41, '41 przepisów (od #964 z gwintówką)');

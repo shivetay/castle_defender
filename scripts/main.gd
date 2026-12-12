@@ -707,6 +707,7 @@ func _ready() -> void:
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
 	hud.portrait_pressed.connect(_on_portrait_pressed)
 	hud.tax_pressed.connect(_on_tax_pressed)
+	hud.tax_percent_pressed.connect(_on_tax_percent_pressed)
 	hud.gift_pressed.connect(_open_gift)
 	hud.ad_pressed.connect(_on_ad_seal_pressed)
 	hud.guard_pressed.connect(_on_guard_ad_pressed)
@@ -795,6 +796,7 @@ func _ready() -> void:
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
 	net.tax_claimed.connect(_on_tax_claimed)
+	net.tax_percent_set.connect(_on_tax_percent_set)
 	net.login_reward_loaded.connect(_on_gift_loaded)
 	net.login_reward_claimed.connect(_on_gift_claimed)
 	net.login_reward_built.connect(_on_gift_built)
@@ -4677,6 +4679,8 @@ func _on_tax_loaded(status: TaxNet.Status, ok: bool) -> void:
 	_tax = status
 	_tax_known = true
 	hud.tax_gold = status.total() if status != null else 0
+	# podatek Poborcy (#1037): kara morale załogi w obronie własnego zamku według stawki z serwera
+	grid.tax_percent = status.percent if status != null else 0
 	if _selected_id != 0:
 		_refresh_card()
 
@@ -4685,6 +4689,38 @@ func _on_tax_loaded(status: TaxNet.Status, ok: bool) -> void:
 func _on_tax_pressed() -> void:
 	if net == null or not net.claim_tax():
 		hud.message = TaxNet.error_text("network")
+
+
+## Stawka podatku na karcie Poborcy (#1037): pierwsze dotknięcie uzbraja (zmiana blokuje następną na 24 h), drugie
+## wysyła do serwera (`tax_set`). Stawkę, blokadę i zamknięcie okresu sprawdza serwer.
+func _on_tax_percent_pressed(percent: int, confirmed: bool) -> void:
+	if _tax == null:
+		hud.message = TaxNet.error_text("network")
+		return
+	if percent == _tax.percent:
+		hud.message = TaxNet.error_text("tax_unchanged")
+		return
+	var wait := _tax.change_ms(Time.get_ticks_msec())
+	if wait > 0:
+		hud.message = Lang.t("Podatek zmienisz za %s") % Hud.format_time(wait)
+		return
+	if not confirmed:
+		hud.card_tax_armed = percent
+		hud.message = Lang.t("Podatek %s: morale %+d. Dotknij jeszcze raz") % [Hud.tax_label(percent),
+				-percent * BattleConfig.TAX_MORALE_PER_PERCENT]
+		return
+	if net == null or not net.set_tax_percent(percent):
+		hud.message = TaxNet.error_text("network")
+
+
+## Odpowiedź `tax_set` (#1037): stan skrzyni z nową stawką i blokadą przychodzi z następnym `tax_status`.
+func _on_tax_percent_set(percent: int, error: String) -> void:
+	if not error.is_empty():
+		hud.message = TaxNet.error_text(error)
+		return
+	hud.message = Lang.t("Podatek %s, następna zmiana za %d h") % [Hud.tax_label(percent), TaxCollector.cooldown_hours()]
+	if net != null:
+		net.refresh_tax()
 
 
 ## Odpowiedź `tax_claim`: złoto przychodzi z najbliższym zapisem zamku (loot_applied), więc zapis idzie od razu.
@@ -5217,12 +5253,16 @@ func _refresh_card() -> void:
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
 	hud.card_plain = plain_card(kind, pending)
 	hud.card_veterans = veteran_quarters_visible(kind, pending, net.legacy if net != null else null)
+	# podatek Poborcy (#1037): stawki w rogu karty gotowego Poborcy, gdy telefon zna stan z serwera
+	var tax_card := kind == BuildingTypes.Kind.TAX_COLLECTOR and level >= 1 and not pending and _tax != null
+	hud.card_tax = _tax.percent if tax_card else -1
+	hud.card_tax_locked = tax_card and _tax.change_ms(Time.get_ticks_msec()) > 0
 	hud.card_check_disabled = seal_check.is_busy()
 	hud.card_seal_disabled = not seal_check.has_selection()
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
 	var length := grid.segment_ids(_selected_id).size()
 	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length, grid.ruler)
-	hud.card_output = card_output(kind, level, research, grid.age())
+	hud.card_output = card_output(kind, level, research, grid.age(), GoldMine.bonus_of(grid), GoldMine.level_of(grid))
 	hud.card_info_missing = PackedStringArray() if pending or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL) \
 			else Hud.missing_tokens(BuildConfig.segment_cost(kind, BuildConfig.next_level(kind, level), length), economy.amounts)
 	if hud.card_seal and not pending:
@@ -5230,11 +5270,14 @@ func _refresh_card() -> void:
 	elif kind == BuildingTypes.Kind.TAX_COLLECTOR and level >= 1 and not pending:
 		# skrzynia Poborcy (#372): stan z serwera, odbiór przy portrecie władcy
 		hud.card_info = TaxNet.card_info(_tax, TaxCollector.rate(grid.age()), Time.get_ticks_msec(), _tax_known)
+		var tax_line := TaxNet.tax_card_info(_tax, Time.get_ticks_msec())
+		if not tax_line.is_empty():
+			hud.card_info += "\n" + tax_line
 		hud.card_info_missing = PackedStringArray()
 	elif kind == BuildingTypes.Kind.GOLD_MINE and level >= 1 and not pending:
 		# Kopalnia złota (#1036): złoto w skrzyni z serwera, pod nim koszt ulepszenia
-		hud.card_info = state_card_info(TaxNet.mine_card_info(_tax, level, Time.get_ticks_msec(), _tax_known), kind, level,
-				hud.card_info)
+		hud.card_info = state_card_info(TaxNet.mine_card_info(_tax, level, Time.get_ticks_msec(), _tax_known,
+				GoldMine.bonus_of(grid)), kind, level, hud.card_info)
 	elif kind == BuildingTypes.Kind.TROPHY:
 		hud.card_info = trophy_card_info(grid.trophies.get(_selected_id, Vector3i.ZERO) as Vector3i)
 		hud.card_info_missing = PackedStringArray()
@@ -5273,8 +5316,12 @@ static func ruin_second(remaining_ms: int) -> int:
 
 ## Co budynek daje na swoim poziomie `level` (#673), do rzędu „Daje:” karty: surowiec na godzinę (z bonusem
 ## badań) z ikoną surowca albo towary wytwórcy z ikonami, a Poborca podatkowy (#372) złoto na dobę w epoce zamku
-## `age`, Kopalnia złota (#1036) złoto na dobę swojego poziomu. Przed ukończeniem (poziom 0) nic.
-static func card_output(kind: int, level: int, research: Research = null, age: int = 0) -> Array:
+## `age`, Kopalnia złota (#1036) złoto na dobę swojego poziomu z premią Odlewni złota `mine_bonus` (GoldMine.bonus_of),
+## a Odlewnia złota (#1038, od poziomu 7 Mennica, #1039) swoją premię na cykl Kopalni, gdy zamek ma gotową Kopalnię złota (`mine_level` ≥ 1),
+## a bez niej krótką podpowiedź, że premia potrzebuje Kopalni, a Kantor (#1040) pojemność skrzyni złota w dobach, a jako Bank (#1041) też premię złota. Przed
+## ukończeniem (poziom 0) nic.
+static func card_output(kind: int, level: int, research: Research = null, age: int = 0, mine_bonus: int = 0,
+		mine_level: int = 0) -> Array:
 	var out: Array = []
 	if level < 1:
 		return out
@@ -5282,7 +5329,18 @@ static func card_output(kind: int, level: int, research: Research = null, age: i
 		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+%d/24 h" % TaxCollector.rate(age)])
 		return out
 	if kind == BuildingTypes.Kind.GOLD_MINE:
-		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+%d/24 h" % GoldMine.gold_per_day(level)])
+		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+%d/24 h" % GoldMine.gold_per_day(level, mine_bonus)])
+		return out
+	if kind == BuildingTypes.Kind.GOLD_FOUNDRY:
+		if mine_level >= 1:
+			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("+%d/cykl kopalni") % GoldMine.foundry_bonus(level)])
+		else:
+			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("bez Kopalni złota")])
+		return out
+	if kind == BuildingTypes.Kind.EXCHANGE:
+		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("skrzynia %d dób") % TaxCollector.EXCHANGE_CAP_DAYS])
+		if level >= BuildingTypes.BANK_LEVEL:
+			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("+%d%% złota") % TaxCollector.BANK_PERCENT])
 		return out
 	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
 		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]

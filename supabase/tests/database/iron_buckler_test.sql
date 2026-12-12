@@ -51,18 +51,18 @@ select is(private.unit_goods_cost_at(19, 3), '{"24": 1, "36": 1}'::jsonb, 'epoka
 select is(private.unit_goods_cost_at(17, 3), private.unit_goods_cost(17), 'Halabardnik w epoce IV bez zmian');
 select is(private.unit_goods_cost_at(99, 3), '{}'::jsonb, 'spoza tablicy: bez towarów');
 select is((select array_agg(b.need_units order by b.good) filter (where b.good in (8, 24, 36))
-    from private.goods_balance('{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30"]}}',
-      '{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30"]},
+    from private.goods_balance('{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31", "G32"]}}',
+      '{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31", "G32"]},
         "recruitment": {"squads": [[1, 19, 5]]}}', '[]', 0) b),
   '{0, 5, 5}'::bigint[], '5 Puklerzników w epoce IV: 5 mieczy i 5 puklerzy żelaznych, bez Tarcz');
 select is((select array_agg(b.need_units order by b.good) filter (where b.good in (8, 24, 36))
-    from private.goods_balance('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}',
-      '{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]},
+    from private.goods_balance('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}',
+      '{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]},
         "recruitment": {"squads": [[1, 19, 5]]}}', '[]', 0) b),
   '{5, 5, 0}'::bigint[], '5 Puklerzników w epoce III: 5 mieczy i 5 Tarcz');
 select is((select array_agg(b.need_units order by b.good) filter (where b.good in (8, 24, 36))
-    from private.goods_balance('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}',
-      '{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30"]},
+    from private.goods_balance('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}',
+      '{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31", "G32"]},
         "recruitment": {"squads": [[1, 19, 5]]}}', '[]', 0) b),
   '{0, 5, 0}'::bigint[], 'zapis z przejściem III → IV: tylko 5 mieczy');
 
@@ -91,7 +91,7 @@ create function pg_temp.castle(p_goods jsonb) returns jsonb language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_array(
       jsonb_build_array(1, 5, 16, 30, 30, 2, 2), jsonb_build_array(2, 36, 16, 10, 10, 2, 2))),
     'research', jsonb_build_object('done',
-      '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G30"]'::jsonb),
+      '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G30", "G31", "G32"]'::jsonb),
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb, 'goods', jsonb_build_object('amounts', p_goods))
 $$;
 grant execute on function pg_temp.castle(jsonb) to authenticated;

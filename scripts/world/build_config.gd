@@ -83,6 +83,12 @@ const BASE_COST := {
 	## Kopalnia złota (#1036, ADR 0148): TYMCZASOWY koszt bazowy w skali Kamieniołomu, więcej kamienia; do tego złoto
 	## każdego poziomu (GOLD_LEVEL_GOLD).
 	K.GOLD_MINE: [80, 60, 20, 0],
+	## Odlewnia złota (#1038, ADR 0148): TYMCZASOWY koszt bazowy, drożej w drewnie (opał) i żywności niż Kopalnia; stoi od
+	## poziomu 4 (×4), do tego złoto każdego poziomu (GOLD_LEVEL_GOLD).
+	K.GOLD_FOUNDRY: [90, 60, 40, 0],
+	## Kantor (#1040, ADR 0148): TYMCZASOWY koszt bazowy, więcej drewna (lada, skrzynie) i kamienia niż Odlewnia; stoi od
+	## poziomu 10 (×25), do tego złoto każdego poziomu (GOLD_LEVEL_GOLD).
+	K.EXCHANGE: [100, 80, 40, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -96,6 +102,7 @@ const BASE_TIME_S := {
 	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10, K.PLATFORM: 20, K.ROUND_TOWER: 60,
 	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65, K.SIEGE_WORKSHOP: 60,
 	K.TAX_COLLECTOR: 60, K.STAKES: 10, K.ROPEMAKER: 40, K.FOUNDRY: 65, K.BASTION: 60, K.GOLD_MINE: 50,
+	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -111,17 +118,25 @@ const REQUIRED_TECH := {
 	K.CROSSBOW_WORKSHOP: "A8", K.WATER_MOAT: "O10", K.ROUND_TOWER: "O8", K.CHAPEL: "U1",
 	K.GUNSMITH: "A55", K.POWDER_HOUSE: "G10", K.TAX_COLLECTOR: "G28", K.STAKES: "O4",
 	K.ROPEMAKER: "G29", K.FOUNDRY: "G13", K.BASTION: "O14", K.GOLD_MINE: "G30",
+	K.GOLD_FOUNDRY: "G31", K.EXCHANGE: "G33",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
+## Odlewnia złota staje się Mennicą na poziomie BuildingTypes.MINT_LEVEL (7, epoka III, #1039, ADR 0148), a ta przebudowa
+## wymaga G32 Mennica (level_techs).
+const MINT_LEVEL_TECHS: Array[String] = ["G32"]
+## Kantor staje się Bankiem na poziomie BuildingTypes.BANK_LEVEL (13, epoka V, #1041, ADR 0148), a ta przebudowa wymaga
+## G15 Bank i weksle (level_techs).
+const BANK_LEVEL_TECHS: Array[String] = ["G15"]
 ## Epoka, od której budynek wchodzi do gry (#102, ADR 0011); bez wpisu epoka I. Budynek epoki II
 ## stawia się od razu na poziomie 1 tej epoki (narastająco 6), więc nie ma poziomów 1–5; budynek epoki III
 ## (#462) na poziomie 1 epoki III (narastająco 11), a budynek epoki IV (#620) na poziomie 16. Gracz widzi go
-## jako „poziom 1/5, epoka III”.
+## jako „poziom 1/5, epoka III”. Budynek złota (ADR 0148) liczy poziomy po GOLD_LEVELS_PER_AGE: Odlewnia złota (#1038)
+## z epoki II stoi od poziomu 4 (start_level), a Kantor (#1040) z epoki IV od poziomu 10.
 const FIRST_AGE := {
 	K.MILL: 1, K.CHARCOAL_BURNER: 2, K.ORE_MINE: 2, K.FORGE: 2, K.ARMORER: 2, K.CROSSBOW_WORKSHOP: 2,
 	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1, K.ROPEMAKER: 1,
-	K.FOUNDRY: 4, K.BASTION: 4,
+	K.FOUNDRY: 4, K.BASTION: 4, K.GOLD_FOUNDRY: 1, K.EXCHANGE: 3,
 }
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.
@@ -142,10 +157,12 @@ const BUILDING_SLOT_GOLD: Array[int] = [300, 800, 1500, 2500]
 ## Budynki złota (#1035, ADR 0148): GOLD_LEVELS_PER_AGE poziomów na epokę zamiast Ages.LEVELS_PER_AGE (epoka I poz. 1–3,
 ## II 4–6, III 7–9, IV 10–12, V 13–15), a każdy poziom kosztuje też złoto: GOLD_LEVEL_GOLD to złoto poziomów 1–3 epoki I,
 ## a każda kolejna epoka ×GOLD_AGE_PERCENT / 100 (zaokrąglone w dół po każdej epoce). Kopalnia 10/20/30 zł w epoce I,
-## 25/50/75 w epoce II. Odlewnia, Mennica i Kantor dołączą do tej tabeli. Serwer liczy to samo (`private.build_cost`,
+## 25/50/75 w epoce II; Odlewnia złota (#1038, od poziomu 4) 20/40/60 w skali epoki I, czyli 50/100/150 w epoce II,
+## a jako Mennica (#1039, ten sam budynek od poziomu 7) 125/250/375 w epoce III i dalej ×2,5 na epokę. Kantor (#1040, od
+## poziomu 10) 30/60/90 w skali epoki I, czyli 467/937/1405 w epoce IV, a jako Bank (#1041, od poziomu 13) 1167/2342/3512 w epoce V. Serwer liczy to samo (`private.build_cost`,
 ## `private.castle_buildings_problem`). TYMCZASOWE.
 const GOLD_LEVELS_PER_AGE := 3
-const GOLD_LEVEL_GOLD := {K.GOLD_MINE: [10, 20, 30]}
+const GOLD_LEVEL_GOLD := {K.GOLD_MINE: [10, 20, 30], K.GOLD_FOUNDRY: [20, 40, 60], K.EXCHANGE: [30, 60, 90]}
 const GOLD_AGE_PERCENT := 250
 ## Najwyższy poziom rodzaju (narastająco), gdy kończy się przed ostatnią epoką: Częstokół (#390, ADR 0092) tylko
 ## w epoce II, do poziomu 10. Bez wpisu budynek rośnie z Dworem do Ages.MAX_TOTAL_LEVEL.
@@ -380,8 +397,11 @@ static func time_mult(kind: int, level: int) -> int:
 
 ## Najniższy poziom, na który stawia się nowy budynek `kind` (narastająco): 1, a dla budynku epoki II 6
 ## (FIRST_AGE, ADR 0011). Gracz może postawić go też od wyższej epoki (age_start_level, ADR 0064). Serwer
-## liczy koszt i czas budowy od tego samego poziomu.
+## liczy koszt i czas budowy od tego samego poziomu. Budynek złota (ADR 0148) od pierwszego ze swoich
+## GOLD_LEVELS_PER_AGE poziomów epoki rodzaju (Odlewnia złota z epoki II: 4).
 static func start_level(kind: int) -> int:
+	if is_gold_building(kind):
+		return GOLD_LEVELS_PER_AGE * int(FIRST_AGE.get(kind, 0)) + 1
 	return Ages.total_level(int(FIRST_AGE.get(kind, 0)), 1)
 
 
@@ -492,13 +512,22 @@ static func building_slot_price(bought: int) -> int:
 
 ## Technologie wymagane do zbudowania poziomu `level` już stojącego budynku: przebudowa Dworu na nową
 ## epokę (technologie kluczowe przejścia, Ages.TRANSITION_TECHS) i przebudowa Kapliczki na Kaplicę
-## (poziom 6, U3 Wiara, #391).
+## (poziom 6, U3 Wiara, #391), a także Odlewni złota na Mennicę (poziom 7, G32 Mennica, #1039)
+## i Kantoru na Bank (poziom 13, G15 Bank i weksle, #1041). Serwer (`private.locked_new_building`) jest surowszy: G32 sprawdza
+## przy każdym nowym poziomie Odlewni ≥ 7, a nie tylko przy 7. To równoważne, bo badań się nie traci, a poziom 8+ powstaje
+## tylko przebudową stojącej Mennicy (poziom 7 był już sprawdzony). Szerszy warunek na serwerze domyka tylko zapis spoza gry
+## (zamek wstawiony od razu z Mennicą 8+ bez G32). Tak samo serwer sprawdza G15 przy każdym nowym poziomie Kantoru ≥ 13
+## (Bank 14+ bez G15 tylko spoza gry).
 static func level_techs(kind: int, level: int) -> Array[String]:
 	# Dwór rośnie tylko przebudową na nową epokę (ADR 0123), więc każdy jego poziom ponad epoką I to przejście
 	if kind == BuildingTypes.Kind.MANOR and Ages.of_level(level) > 0:
 		return Ages.transition_techs(Ages.of_level(level) - 1)
 	if kind == BuildingTypes.Kind.CHAPEL and level == Ages.total_level(1, 1):
 		return CHAPEL_LEVEL_TECHS.duplicate()
+	if kind == BuildingTypes.Kind.GOLD_FOUNDRY and level == BuildingTypes.MINT_LEVEL:
+		return MINT_LEVEL_TECHS.duplicate()
+	if kind == BuildingTypes.Kind.EXCHANGE and level == BuildingTypes.BANK_LEVEL:
+		return BANK_LEVEL_TECHS.duplicate()
 	var none: Array[String] = []
 	return none
 

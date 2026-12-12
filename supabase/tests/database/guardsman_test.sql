@@ -71,9 +71,9 @@ create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) retu
       jsonb_build_array(1, 5, p_manor, 30, 30, 2, 2), jsonb_build_array(2, 19, least(p_manor, 21), 10, 10, 2, 2))),
     'research', jsonb_build_object('done', p_done), 'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb))
 $$;
-select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "G23", "A48", "A49", "A24", "G4", "G30"]', '[[1, 40, 1]]')),
+select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "G23", "A48", "A49", "A24", "G4", "G30", "G31", "G32", "G12", "G33"]', '[[1, 40, 1]]')),
   'unit_locked', 'Gwardzista bez A57 odrzucony');
-select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "G23", "A48", "A49", "A24", "A57", "G4", "G30"]', '[[1, 40, 1]]')),
+select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "G23", "A48", "A49", "A24", "A57", "G4", "G30", "G31", "G32", "G12", "G33"]', '[[1, 40, 1]]')),
   null::text, 'Gwardzista z A57 w epoce V przechodzi');
 select is(private.castle_army_problem(pg_temp.army(20, '["O1", "G1", "A57"]', '[[1, 40, 1]]')),
   'unit_age', 'Gwardzista w epoce IV odrzucony');
@@ -102,7 +102,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 create function pg_temp.castle(p_squads jsonb, p_goods jsonb) returns jsonb language sql as $$
   select jsonb_build_object('grid',
       '{"buildings": [[1, 5, 25, 30, 30, 2, 2], [2, 19, 21, 10, 10, 2, 2]]}'::jsonb,
-    'research', '{"done": ["O1", "G1", "G18", "G19", "A38", "A45", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "G22", "G23", "A48", "A49", "A8", "A23", "A24", "A57", "G30"]}'::jsonb,
+    'research', '{"done": ["O1", "G1", "G18", "G19", "A38", "A45", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "G22", "G23", "A48", "A49", "A8", "A23", "A24", "A57", "G30", "G31", "G32", "G12", "G33"]}'::jsonb,
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb),
     'goods', jsonb_build_object('amounts',

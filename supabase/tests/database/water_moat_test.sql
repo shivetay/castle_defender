@@ -32,9 +32,9 @@ select ok(not private.locked_new_building('{}',
 
 -- ---- poziomy 1–10 nie istnieją ----
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4], [7, 39, 5, 0, 0, 1, 1]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), 'bad_building', 'fosa wodna na poziomie 5 odrzucona');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), 'bad_building', 'fosa wodna na poziomie 5 odrzucona');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4], [7, 39, 11, 0, 0, 1, 1]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), null::text, 'fosa wodna III.1 przy Dworze III.1 przechodzi');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), null::text, 'fosa wodna III.1 przy Dworze III.1 przechodzi');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4], [7, 39, 11, 0, 0, 1, 1]]},
     "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'), 'building_over_manor', 'fosa wodna III.1 przy Dworze II.5 odrzucona');
 
@@ -78,13 +78,13 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a4461", "role": "authenticated"}', true);
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a4461', 77, 8,
-    pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "G30"]'))$$, 'PT422', 'building_locked',
+    pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "G30", "G31"]'))$$, 'PT422', 'building_locked',
   'zamek z fosą wodną bez O10 odrzucony');
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a4461', 77, 8,
-    pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "O10", "G30"]'))$$,
+    pg_temp.castle(11, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "O10", "G30", "G31"]'))$$,
   'gracz zakłada zamek epoki III z Fosą wodną po O10');
-select throws_ok($$update public.castles set data = pg_temp.castle(3, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "O10", "G30"]')
+select throws_ok($$update public.castles set data = pg_temp.castle(3, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "O2", "O3", "O6", "O10", "G30", "G31"]')
   where player_id = '00000000-0000-0000-0000-0000000a4461'$$, 'PT422', 'bad_building', 'fosa wodna na poziomie 3 odrzucona');
 select is_empty($$update public.castles set data = pg_temp.castle(11, '["O10"]')
   where player_id = '00000000-0000-0000-0000-0000000a4462' returning player_id$$, 'cudzy zamek: 0 wierszy');

@@ -37,13 +37,13 @@ select ok(not private.locked_new_building('{}',
 
 -- ---- poziomy 1–15 nie istnieją, zamek epoki III jej nie postawi ----
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 16, 0, 0, 4, 4], [7, 43, 15, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30"]}}'), 'bad_building', 'Rusznikarnia na poziomie 15 odrzucona');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31", "G32"]}}'), 'bad_building', 'Rusznikarnia na poziomie 15 odrzucona');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 16, 0, 0, 4, 4], [7, 43, 1, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30"]}}'), 'bad_building', 'Rusznikarnia na poziomie 1 odrzucona');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31", "G32"]}}'), 'bad_building', 'Rusznikarnia na poziomie 1 odrzucona');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 16, 0, 0, 4, 4], [7, 43, 16, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30"]}}'), null::text, 'Rusznikarnia IV.1 przy Dworze IV.1 przechodzi');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31", "G32"]}}'), null::text, 'Rusznikarnia IV.1 przy Dworze IV.1 przechodzi');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4], [7, 43, 16, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), 'building_over_manor', 'Rusznikarnia przy Dworze III.5 odrzucona');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), 'building_over_manor', 'Rusznikarnia przy Dworze III.5 odrzucona');
 
 -- ---- towary ----
 select is(jsonb_array_length(private.goods_recipes()), 41, '41 przepisów (od #964 z gwintówką)');
@@ -95,7 +95,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 
 -- Zamek z Dworem `p_manor`, Rusznikarnią na poziomie `p_gunsmith`, badaniami `p_done` i zapasem `p_goods`.
 create function pg_temp.castle(p_goods jsonb, p_manor integer default 16, p_gunsmith integer default 16,
-    p_done jsonb default '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55", "G30"]')
+    p_done jsonb default '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "A55", "G30", "G31", "G32"]')
 returns jsonb language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_array(
       jsonb_build_array(1, 5, p_manor, 30, 30, 2, 2), jsonb_build_array(2, 43, p_gunsmith, 10, 10, 2, 2))),
@@ -176,13 +176,13 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a6203", "role": "authenticated"}', true);
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a6203', 77, 8, pg_temp.castle(pg_temp.goods(0), 15, 16,
-    '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G30"]'))$$,
+    '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G30", "G31", "G32"]'))$$,
   'PT422', 'building_over_manor', 'zamek epoki III z Rusznikarnią odrzucony');
 -- zamek epoki IV bez A55 nie postawi Rusznikarni
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a6204", "role": "authenticated"}', true);
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a6204', 77, 8, pg_temp.castle(pg_temp.goods(0), 16, 16,
-    '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G30"]'))$$,
+    '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G30", "G31", "G32"]'))$$,
   'PT422', 'building_locked', 'zamek epoki IV bez A55 z Rusznikarnią odrzucony');
 reset role;
 set local role anon;
