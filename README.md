@@ -1161,6 +1161,11 @@ w sekcji „Następny etap”.
   `mine_*` w `castle_tax`) i wrzuca do tej samej skrzyni co Poborca na najwyżej 7 dób; jeden odbiór (`tax_claim`)
   zbiera oba. Karta Kopalni pokazuje jej złoto w skrzyni i czas do następnego cyklu. Migrację `gold_mine` wgrywa CI
   po merge'u, przed wydaniem klienta.
+- **Podatek Poborcy** (#1037, spec #1035, ADR 0148): w lewym dolnym rogu karty Poborcy stawki 0 / +5 / +10% złota
+  Poborcy (nie Kopalni); każdy punkt to −1 morale załogi na start bitwy obrony (liczby tymczasowe). Stawkę trzyma
+  serwer (`castle_tax.tax_percent`, Edge Function `tax_set`), zmiana raz na 24 h zamyka bieżącą dobę, a złoto liczy się
+  w setnych (całe złote w dół, reszta do następnego odbioru). Przy starcie ataku serwer wpisuje stawkę obrońcy do kopii
+  zamku (`attacks_tax`), więc atakujący, powtórka i worker liczą tę samą karę. Migrację `tax_rate` wgrywa CI po merge'u.
 - **Dar władcy** (#49, ADR 0119): nagroda za codzienne logowanie. Raz na dobę Europe/Warsaw, online, gracz odbiera dar;
   seria trwa 7 dni, opuszczony dzień cofa ją do dnia 1, po dniu 7 cykl zaczyna się od nowa, a seria przechodzi przez
   sezony. Dzień 1 to stała paczka (10 zł, 200 Dr, 200 Ka), dni 2–7 losuje serwer z puli w `login_reward_settings`

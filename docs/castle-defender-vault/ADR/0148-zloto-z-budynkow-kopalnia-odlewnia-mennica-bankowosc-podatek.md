@@ -57,6 +57,13 @@ Złoto jest walutą sklepu i pokrycia (`gold_unbacked`), więc klient nie może 
 - Suwak w panelu Poborcy: 0 / +5 / +10% złota Poborcy (nie Kopalni). Każdy punkt procentowy to −1 punkt morale załogi
   na start bitwy obrony. Stawkę trzyma serwer, zmiana zamyka okres (jak zmiana epoki), kolejna zmiana po 24 h, a obrona
   bierze stawkę z kopii zamku na serwerze (nowy `sim_version`).
+- Wykonanie (#1037): stawka w `castle_tax.tax_percent`, zmiana przez Edge Function `tax_set` (`public.set_tax_percent`,
+  tylko `service_role`). Złoto Poborcy liczy się w setnych złotego (doby × stawka epoki × (100 + podatek)), wypłata
+  bierze całe złote w dół, a resztę setnych (`castle_tax.tax_cents`) przenosi do następnego rachunku, żeby codzienny
+  odbiór nie zjadał podatku. Wyzwalacz `attacks_tax` wpisuje stawkę obrońcy (0 bez gotowego Poborcy) do kopii zamku
+  przy starcie ataku (`castle_snapshot.tax_percent`); bitwa czyta ją jako `BuildGrid.tax_percent`
+  (`BattleConfig.tax_morale`), także w falach PvE własnego zamku (stawka z `tax_status`). Starszy klient i pack
+  weryfikacji klucza nie znają i liczą bez kary (zgodnie ze sobą, na korzyść obrońcy).
 
 Wszystkie liczby są TYMCZASOWE (balans po playteście) i stoją w jednym miejscu: konfiguracja klienta i tabela serwera.
 
