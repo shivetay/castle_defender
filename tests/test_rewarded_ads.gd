@@ -5,7 +5,7 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261204170000_ad_rewards.sql"
 ## Ostatnia migracja z łącznym limitem doby (ADR 0149).
-const TOTAL_MIGRATION := "res://supabase/migrations/20270128100000_ad_daily_total_30.sql"
+const TOTAL_MIGRATION := "res://supabase/migrations/20270202100000_ad_daily_total_30.sql"
 const EDGE := "res://supabase/functions/ad_reward/index.ts"
 const UID := "00000000-0000-0000-0000-0000000033a1"
 const NONCE := "11111111-2222-4333-8444-555555555555"

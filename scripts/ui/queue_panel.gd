@@ -128,7 +128,8 @@ static func row_title(kind: int, level: int = 0) -> String:
 ## (`new_building`, #664, np. Mur kurtynowy od razu na 11).
 static func level_text(level: int, kind: int = -1, new_building: bool = false) -> String:
 	var first := BuildConfig.start_level(kind) if kind >= 0 else 1
-	return Lang.t("nowy") if new_building or level <= first else Lang.t("poz. %s→%s") % [Ages.short_level(level - 1), Ages.short_level(level)]
+	return Lang.t("nowy") if new_building or level <= first else Lang.t("poz. %s→%s") % [BuildConfig.short_level(kind, level - 1),
+			BuildConfig.short_level(kind, level)]
 
 
 ## Wiersze zakładki Jednostki: nagłówek grupy {header: true, title} i zlecenia {title, squad, time,

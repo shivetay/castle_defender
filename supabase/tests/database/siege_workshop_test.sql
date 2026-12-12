@@ -17,7 +17,7 @@ returns jsonb language sql as $$
       '[[1, 5, 6, 30, 30, 4, 4], [2, 18, 1, 50, 50, 3, 3]]'::jsonb
       || coalesce((select jsonb_agg(jsonb_build_array(w -> 0, 46, w -> 1, 10 + 3 * (w ->> 0)::integer, 10, 2, 2))
           from jsonb_array_elements(p_workshops) w), '[]'::jsonb)),
-    'research', jsonb_build_object('done', '["O1", "G1", "A7", "A1", "A6"]'::jsonb),
+    'research', jsonb_build_object('done', '["O1", "G1", "A7", "A1", "A6", "G4", "G30"]'::jsonb),
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb))
 $$;
 

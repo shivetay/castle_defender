@@ -27,6 +27,10 @@ var ruler_perk: int = RulerPerks.Perk.NONE
 ## (Economy.rates), czas budowy (BuildQueue) i bitwa w obronie (Battle.create_squads). Własny zamek dostaje go z profilu
 ## gracza (main), cudzy z odpowiedzi serwera przy ataku (PlayerCastle); nie trafia do zapisu.
 var ruler := ""
+## Podatek Poborcy zamku w punktach procentowych (#1037, TaxCollector.PERCENTS): kara morale załogi na start bitwy
+## obrony (BattleConfig.tax_morale). Stawkę trzyma serwer: własny zamek dostaje ją ze skrzyni (`tax_status`, main),
+## cudzy z kopii zamku z chwili startu ataku (PlayerCastle); nie trafia do zapisu.
+var tax_percent := 0
 ## Poziom technologii O25 Wysunięte straże (#342, DefensePlan.reach_level): poszerza strefę obrony
 ## (DefensePlan.radius). Jak perk władcy liczy się z badań: ustawiają go SaveGame.from_dict
 ## i BuildQueue.update po ukończeniu badania; nie trafia do zapisu.

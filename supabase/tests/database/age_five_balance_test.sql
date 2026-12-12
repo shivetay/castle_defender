@@ -58,25 +58,25 @@ select is(private.pve_endless_wave(9999), '{3, 80}'::integer[], 'pułap fal w ep
 select is(private.pve_wave_reward(9999), '{3200, 1920, 3200, 0}'::integer[], 'nagroda fali na pułapie: ×4 (epoka IV)');
 
 -- ---- epoka zamku i przejście IV → V ----
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   3::smallint, 'Dwór IV.5 z O14: jeszcze epoka IV');
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31", "G22", "G23", "G32"]}}'),
   3::smallint, 'Dwór 25 bez O14: epoka IV');
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   4::smallint, 'Dwór 25 i O14: epoka V');
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, 99, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, 99, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   4::smallint, 'poziom ponad 25 przycięty, najwyżej epoka V');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31", "G22", "G23", "G32"]}}'),
   'age_locked', 'Dwór 25 bez O14 odrzucony');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [2, 3, 25, 10, 10, 2, 2], [3, 21, 21, 20, 20, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [2, 3, 25, 10, 10, 2, 2], [3, 21, 21, 20, 20, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   null, 'Dwór i Wieża V.5 z O14, donżon na poziomie 21');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2], [2, 3, 21, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2], [2, 3, 21, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   'building_over_manor', 'Wieża V.1 przy Dworze IV.5');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2], [3, 21, 21, 20, 20, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2], [3, 21, 21, 20, 20, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   'building_over_manor', 'donżon 21 dopiero w epoce V');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [3, 21, 22, 20, 20, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [3, 21, 22, 20, 20, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   'bad_building', 'donżon tylko na pierwszym poziomie epoki');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 26, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 26, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   'bad_building', 'poziom 26 spoza gry');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
@@ -112,24 +112,24 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a5e01', 77, 8,
    '{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2]]},
-     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14"]},
+     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]},
      "queue": {"orders": [{"building_id": 1, "level": 25}]}}')$$,
   'gracz zakłada zamek z Dworem IV.5 i O14');
 select is((select age from public.players where id = '00000000-0000-0000-0000-0000000a5e01'), 3::smallint,
   'Dwór IV.5: epoka IV');
 select throws_ok($$update public.castles set data =
   '{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13"]},
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "G30", "G31", "G22", "G23", "G32"]},
     "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a5e01'$$, 'PT422', 'age_locked', 'Dwór V bez O14 odrzucony');
 select throws_ok($$update public.castles set data =
   '{"grid": {"buildings": [[1, 5, 26, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14"]},
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]},
     "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a5e01'$$, 'PT422', 'bad_building', 'Dwór 26 odrzucony');
 select lives_ok($$update public.castles set data =
   '{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14"]},
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]},
     "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a5e01'$$, 'gracz zapisuje zamek po przebudowie Dworu na V');
 select is((select age from public.players where id = '00000000-0000-0000-0000-0000000a5e01'), 4::smallint,
@@ -142,7 +142,7 @@ select is((select count(*)::integer from public.progress_marks
   'znacznik epoki V zapisany');
 select is_empty($$update public.castles set data =
   '{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14"]},
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]},
     "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a5e02' returning player_id$$, 'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.castle_age('{}'::jsonb)$$, '42501', null, 'gracz nie wywoła castle_age');

@@ -454,25 +454,25 @@ func upgrade_hint(grid: BuildGrid, building_id: int, research: Research = null) 
 	var kind := grid.kinds[building_id]
 	var next := BuildConfig.next_level(kind, grid.levels[building_id])
 	if has_order(building_id):
-		return Lang.t("W kolejce: poziom %s") % Ages.short_level(order_for(building_id).level)
+		return Lang.t("W kolejce: poziom %s") % BuildConfig.short_level(kind, order_for(building_id).level)
 	if kind == BuildingTypes.Kind.KEEP:
 		return Lang.t(KEEP_HINT)
 	if not BuildingTypes.has_levels(kind):
 		return Lang.t(NO_LEVELS_HINT)
 	# epoka V jeszcze zamknięta (Ages.OPEN_COUNT): ani Dwór, ani budynki przy Dworze epoki IV do niej nie wchodzą
-	if next <= Ages.MAX_TOTAL_LEVEL and Ages.of_level(next) >= Ages.OPEN_COUNT \
+	if next <= Ages.MAX_TOTAL_LEVEL and BuildConfig.level_age(kind, next) >= Ages.OPEN_COUNT \
 			and next > BuildConfig.max_level(kind, grid.manor_level()):
 		return Ages.locked_text()
 	if next > BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
 		return Lang.t(MESSAGES[Result.MAX_LEVEL])
 	# Dwór stoi na ostatnim poziomie epoki (ADR 0123), więc ponad nim jest już tylko następna epoka
 	if next > BuildConfig.max_level(kind, grid.manor_level()):
-		return Lang.t("%s: najpierw przebuduj Dwór") % Ages.age_name(Ages.of_level(next))
+		return Lang.t("%s: najpierw przebuduj Dwór") % Ages.age_name(BuildConfig.level_age(kind, next))
 	var techs := missing_techs(kind, next, research)
 	if not techs.is_empty():
-		return Lang.t("%s wymaga technologii %s") % [Ages.age_name(Ages.of_level(next)), ", ".join(techs)]
-	var new_age := Ages.of_level(next) > Ages.of_level(grid.levels[building_id])
-	var title := Ages.age_name(Ages.of_level(next)) if new_age else Lang.t("Ulepszenie")
+		return Lang.t("%s wymaga technologii %s") % [Ages.age_name(BuildConfig.level_age(kind, next)), ", ".join(techs)]
+	var new_age := BuildConfig.level_age(kind, next) > BuildConfig.level_age(kind, grid.levels[building_id])
+	var title := Ages.age_name(BuildConfig.level_age(kind, next)) if new_age else Lang.t("Ulepszenie")
 	var n := grid.segment_ids(building_id).size()
 	return "%s: %s, %s%s" % [title, Hud.cost_text(BuildConfig.segment_cost(kind, next, n)),
 			Hud.format_time(BuildConfig.time_ms(kind, next) * n), capacity_gain_text(kind, next)]

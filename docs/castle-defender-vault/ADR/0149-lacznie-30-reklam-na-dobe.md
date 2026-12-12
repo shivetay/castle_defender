@@ -17,7 +17,7 @@ Właścicielka uznała 15 za za mało. Rozważała usunięcie łącznego limitu.
 
 - **Łączny limit to 30 reklam na gracza w dobie** (AD_DAILY_TOTAL = 30). Doba, wyjątki (pieczęć, talon, ochrona)
   i limit `daily_limit` każdej oferty bez zmian.
-- Nowa migracja `20270128100000_ad_daily_total_30.sql` przepisuje trzy funkcje z tą samą sygnaturą; zmienia się tylko
+- Nowa migracja `20270202100000_ad_daily_total_30.sql` przepisuje trzy funkcje z tą samą sygnaturą; zmienia się tylko
   liczba. Klient ma tę samą liczbę w `AdNet.TOTAL_LIMIT` (zapas, gdy katalog jej nie poda).
 
 ## Konsekwencje

@@ -188,6 +188,25 @@ const LAST_ART_LEVEL := 20
 
 static func make_image(kind: int, level: int, state: int, mask: int = 0, vertical: bool = false,
 		lean: int = Lean.NONE, cells: Vector2i = Vector2i.ZERO) -> Image:
+	if level <= 0 or not BuildConfig.is_gold_building(kind):
+		return _make_image(kind, level, state, mask, vertical, lean, cells)
+	# budynek złota (#1036, ADR 0148) ma 3 poziomy na epokę: rysunek z poziomu tej samej epoki w skali 5 poziomów
+	# (w epoce I co drugi: 1, 3, 5), a w rogu tyle sztab złota, ile poziomów epoki, bo poziomy epok II–V nie różnią się
+	# rysunkiem bryły; epoka V ma bryłę IV.5 (LAST_ART_LEVEL), więc jej sztaby są wyższe
+	var local := BuildConfig.level_local(kind, level)
+	var bar: Array[String] = ["Gg", "OO"]
+	if BuildConfig.level_age(kind, level) >= 4:
+		bar.push_front("Gg")
+	var img := _make_image(kind, Ages.total_level(BuildConfig.level_age(kind, level), local * 2 - 1), state, mask,
+			vertical, lean, cells)
+	if state != BuildingTypes.State.RUBBLE:
+		for i in local:
+			HouseKit.stamp(img, Vector2i(1 + 3 * i, img.get_height() - 1 - bar.size()), bar)
+	return img
+
+
+static func _make_image(kind: int, level: int, state: int, mask: int, vertical: bool, lean: int,
+		cells: Vector2i) -> Image:
 	var v := vertical and kind == BuildingTypes.Kind.GATE
 	var sz := image_size(kind, v, cells)
 	var img := Image.create(sz.x, sz.y, false, Image.FORMAT_RGBA8)
@@ -216,6 +235,8 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		_apply_state(img, kind, state, mask, level)
 		_outline_and_light(img)
 		return img
+	# Bank (#1041): Kantor w epoce V (make_image podaje poziom narastający epoki budynku złota), liczony przed przycięciem
+	var bank := kind == BuildingTypes.Kind.EXCHANGE and Ages.of_level(level) >= 4
 	if kind != BuildingTypes.Kind.MANOR:
 		level = mini(level, LAST_ART_LEVEL)
 	if AgeIvBuildingArt.draws_wall(kind, level):
@@ -309,6 +330,17 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 		BuildingTypes.Kind.STAKES:
 			# tylko epoka II (poziomy 6–10, BuildConfig.LAST_LEVEL)
 			AgeIiBuildingArt.draw_stakes(img, Ages.local_level(level))
+		BuildingTypes.Kind.GOLD_FOUNDRY:
+			_draw_workshop(img, kind, lv, ln, mirror)
+			# Mennica (#1039): poziomy 7+ budynku złota rysują się w epoce III i dalej (make_image), a zamiast pieca
+			# i form stoją prasa menniczna i skrzynie monet
+			if age >= 2:
+				_draw_mint_press(img, _prop_anchor(img.get_size(), shape_of(kind) == Shape.LONG))
+		BuildingTypes.Kind.EXCHANGE:
+			_draw_workshop(img, kind, lv, ln, mirror)
+			# Bank (#1041): zamiast lady kantora kamienny skarbiec z kolumnami i okutymi drzwiami, przed nim skrzynie monet
+			if bank:
+				_draw_bank_vault(img, _prop_anchor(img.get_size(), shape_of(kind) == Shape.LONG))
 		_:
 			_draw_workshop(img, kind, lv, ln, mirror)
 	if mirror:
@@ -1256,9 +1288,7 @@ static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.N
 	var extra := size - Vector2i(16, 16)
 	var shape := shape_of(kind)
 	var long := shape == Shape.LONG
-	var prop := Vector2i(11 + extra.x, 2)
-	if long:
-		prop = Vector2i(1, 12 + extra.y)
+	var prop := _prop_anchor(size, long)
 	var big := level >= 4
 	if level == 1:
 		_shed(img, Rect2i(1, 1, 9 + extra.x, 6 + extra.y), lean, size, mirrored)
@@ -1300,6 +1330,30 @@ static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.N
 		var shield := Vector2i(front.position.x + front.size.x / 2 + 1, front.end.y + 2)
 		if not stable and doors == 1 and shield.y + 1 < size.y:
 			PixelCanvas.rect(img, Rect2i(shield, Vector2i(2, 2)), Palette.ACCENT)
+
+
+## Lewy górny róg rekwizytu warsztatu w obrazie `size`: przy prawej krawędzi, a w długim warsztacie (`long`) pod bryłą.
+static func _prop_anchor(size: Vector2i, long: bool) -> Vector2i:
+	var extra := size - Vector2i(16, 16)
+	if long:
+		return Vector2i(1, 12 + extra.y)
+	return Vector2i(11 + extra.x, 2)
+
+
+## Mennica (#1039): w miejscu pieca i form Odlewni złota (rekwizyt warsztatu w `at`, 5×13 px) prasa menniczna na kamiennej
+## podstawie, ze śrubą i stemplem nad monetą, a przed nią dwie okute skrzynie monet. Wszystkie piksele kryją rysunek pieca.
+static func _draw_mint_press(img: Image, at: Vector2i) -> void:
+	HouseKit.stamp(img, at, ["kdddk", "kdbdk", "kmbmk", "kmGmk", "lllll"] as Array[String])
+	for y: int in [6, 10]:
+		HouseKit.stamp(img, at + Vector2i(0, y), ["bbbbb", "bGgGb", "bbbbb"] as Array[String])
+
+
+## Bank (#1041): w miejscu lady i skrzyń Kantora (rekwizyt warsztatu w `at`, 5×13 px) kamienny skarbiec pod frontonem,
+## z kolumnami i okutymi drzwiami ze złotym zamkiem, a przed nim dwie skrzynie pełne monet. Wszystkie piksele kryją rysunek lady.
+static func _draw_bank_vault(img: Image, at: Vector2i) -> void:
+	HouseKit.stamp(img, at, ["kmmmk", "lnnnl", "lOGOl", "lOgOl", "kkkkk"] as Array[String])
+	for y: int in [6, 10]:
+		HouseKit.stamp(img, at + Vector2i(0, y), ["lllll", "lGGgl", "lllll"] as Array[String])
 
 
 ## Rekwizyt rodzaju na ziemi z góry (#667), od lewego górnego rogu `at`, zwykle 5 px szerokości. `big` to wersja
@@ -1407,6 +1461,27 @@ static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vec
 			# stół poborcy z okutą skrzynią na złoto i stosikami monet (#372), bez poziomów
 			HouseKit.stamp(img, at, ["ddddd", "dcGcd", "dbgbd", "ddddd"] as Array[String])
 			HouseKit.stamp(img, at + Vector2i(0, 5), ["g.G.g", "G.g.G", "aaaaa"] as Array[String])
+		BuildingTypes.Kind.GOLD_MINE:
+			# wylot sztolni w kamieniu z obudową z belek (#1036), przed nim taczka z urobkiem i bryłkami złota; na
+			# wyższych poziomach druga taczka
+			HouseKit.stamp(img, at, ["kdddk", "kdOdk", "mdOdm", "mlllm"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 5), ["bGGgb", "baaab", ".O.O."] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 9), ["bGgGb", "baaab", ".O.O."] as Array[String])
+		BuildingTypes.Kind.GOLD_FOUNDRY:
+			# murowany piec z żarem i tyglem płynnego złota (#1038), przed nim forma z odlanymi sztabami; na wyższych
+			# poziomach druga forma
+			HouseKit.stamp(img, at, ["k.G.k", "kmGmk", "kOrOk", "mrgrm", "lllll"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 6), ["ddddd", "dGdGd", "ddddd"] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 10), ["ddddd", "dGdGd", "ddddd"] as Array[String])
+		BuildingTypes.Kind.EXCHANGE:
+			# lada kantora z wagą szalkową i stosikami monet (#1040), przed nią okuta skrzynia na złoto; na wyższych
+			# poziomach druga skrzynia
+			HouseKit.stamp(img, at, ["..O..", "GOOOg", "G.O.g", "ddddd", "dbbbd"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 6), ["kkkkk", "kGkgk", "kkkkk"] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 10), ["kkkkk", "kgkGk", "kkkkk"] as Array[String])
 		BuildingTypes.Kind.SCOUT_HOUSE:
 			# czatownia na żerdziach: pomost z rogiem sygnałowym, na wyższych poziomach z proporcem
 			HouseKit.stamp(img, at, ["ddddd", "dcccd", "dcbcd", "ddddd"] as Array[String])

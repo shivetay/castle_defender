@@ -7,7 +7,7 @@ const HOUR := 3600 * 1000
 const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
 ## Technologie przejść I → II i II → III.
-const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6"]
+const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "G31"]
 
 
 func _grid() -> BuildGrid:
@@ -72,15 +72,18 @@ func test_age_three_labels_fit_screen() -> bool:
 
 
 func test_transition_needs_manor_10_and_g6() -> bool:
-	assert_eq(Ages.transition_techs(1), ["G6"] as Array[String], "II → III wymaga tylko G6")
+	assert_eq(Ages.transition_techs(1), ["G6", "G31"] as Array[String], "II → III wymaga G6 i G31 (#1038)")
 	assert_true(TechTree.is_key("G6") and TechTree.age("G6") == 1, "G6 to technologia kluczowa epoki II")
-	assert_eq(BuildConfig.level_techs(K.MANOR, 15), ["G6"] as Array[String], "przebudowa Dworu na epokę III wymaga G6")
+	assert_eq(BuildConfig.level_techs(K.MANOR, 15), ["G6", "G31"] as Array[String],
+			"przebudowa Dworu na epokę III wymaga G6 i G31")
 	assert_true(BuildConfig.level_techs(K.TOWER, 11).is_empty(), "inne budynki bez technologii przejścia")
-	var no_g6 := _research(["O1", "G1", "A7"] as Array[String])
+	var no_g6 := _research(["O1", "G1", "A7", "G31"] as Array[String])
 	assert_eq(Ages.transition_missing(10, no_g6), PackedStringArray(["G6 Zaprawa wapienna"]), "Dwór II.5 bez G6")
-	assert_true(Ages.can_advance(10, _research(ALL_KEYS)), "Dwór II.5 i G6: można przejść")
-	assert_eq(Ages.transition_missing(15, _research(ALL_KEYS)), PackedStringArray(["A12 Proch strzelniczy"]),
-			"z III dalej do IV przez A12 (#607)")
+	assert_eq(Ages.transition_missing(10, _research(["O1", "G1", "A7", "G6"] as Array[String])),
+			PackedStringArray(["G31 Złotnictwo"]), "Dwór II.5 bez G31")
+	assert_true(Ages.can_advance(10, _research(ALL_KEYS)), "Dwór II.5, G6 i G31: można przejść")
+	assert_eq(Ages.transition_missing(15, _research(ALL_KEYS)), PackedStringArray(["A12 Proch strzelniczy", "G32 Mennica"]),
+			"z III dalej do IV przez A12 (#607) i G32 (#1039)")
 	var grid := _manor_grid(10)
 	var q := BuildQueue.new()
 	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, no_g6), BuildQueue.Result.NEEDS_TECH,

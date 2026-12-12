@@ -16,7 +16,7 @@ część kliencka). Ostatni z etapu 4 jest Dwór zmieniający się z epokami i g
 Etap 5 (#127) zaczyna badania z #12: 34 technologie z notatki Drzewko technologiczne z epokami,
 zależnościami, efektami i ekranem drzewka. Działają premie G1 i G2 oraz w bitwie A1, A2, A7 (konnica
 +25% szybkości), O2 i O3, a manewry wymagają A3–A6. Jednostki i budynki MVP mają swoje technologie.
-S1 i S3 działają w zwiadzie (#28), O1, G1 i A7 są warunkami przejścia do epoki II (#34), a G6 do epoki III (#104). Bazowe koszty badań są tymczasowe (notatka ich nie podaje).
+S1 i S3 działają w zwiadzie (#28), O1, G1, A7 i G30 (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036) są warunkami przejścia do epoki II (#34), a G6 i G31 (G31 tylko dla zamku, który jeszcze nie przeszedł, #1038) do epoki III (#104), a A12 i G32 (G32 tylko dla zamku, który jeszcze nie przeszedł, #1039) do epoki IV (#607), a O14 i G33 (G33 tylko dla zamku, który jeszcze nie przeszedł, #1040) do epoki V. Bazowe koszty badań są tymczasowe (notatka ich nie podaje).
 Do tego mechanizm towarów i łańcuchów produkcji z #88 (zbrojownia, przepisy wytwórców według notatki
 Klasy jednostek i produkcja) oraz 9 budynków wytwórców z #90, które produkują towary
 i wymagają zbadania swojej technologii. Doszły też budynki gospodarcze z #122: Pole lnu i Rybak,
@@ -100,7 +100,7 @@ w sekcji „Następny etap”.
   tych samych zapasów nie da się złupić dwa razy. Łup z wyprawy na bota przychodzi tą samą drogą (#282).
   Zamek spoza limitów nie wchodzi do PvP (`castle_invalid`).
   Sanity zabudowy (etap 4, migracja `building_sanity`): zapis z budynkiem wyżej niż Dwór (donżon i strażnica
-  tylko poziom 1), z poziomem spoza 0–15, z Dworem epoki II bez O1, G1 i A7, z Dworem epoki III bez G6 albo z nowym budynkiem bez
+  tylko poziom 1), z poziomem spoza 0–15, z Dworem epoki II bez O1, G1 i A7 (a przy przejściu I → II także bez G30, #1036), z Dworem epoki III bez G6 (a przy przejściu II → III także bez G31, #1038), z Dworem epoki IV bez A12 (a przy przejściu III → IV także bez G32, #1039), z Dworem epoki V bez O14 (a przy przejściu IV → V także bez G33, #1040) albo z nowym budynkiem bez
   wymaganej technologii jest odrzucany, a zabudowa może urosnąć najwyżej o tyle, ile zbuduje jeden budowniczy
   na zegarze serwera. Czas sprzed zapisu na zlecenie w toku przechodzi jako kredyt (`castles.build_credit_ms`,
   najwyżej czas tego zlecenia), a tolerancja to 5 minut łącznie; pierwszy zapis liczy od założenia konta
@@ -154,7 +154,7 @@ w sekcji „Następny etap”.
   narastająco, 1–5 to epoka I, a 6–10 to poziomy 1–5 epoki II (karta: „poziom 1/5, epoka II”, kolejka:
   „poz. 5→II.1”). Epoka zamku to epoka Dworu (`BuildGrid.age`). Przejście to przebudowa Dworu z poziomu 5
   na poziom 1 epoki II: wymaga trzech zbadanych technologii kluczowych ★, po jednej z Obrony, Gospodarki
-  i Ataku: O1 Sypanie kopców, G1 Karczowanie lasu i A7 Strzemię (`Ages.TRANSITION_TECHS`), kosztuje 1000 Dr 1000 Ka
+  i Ataku: O1 Sypanie kopców, G1 Karczowanie lasu i A7 Strzemię, oraz G30 Kopalnia złota (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036) (`Ages.TRANSITION_TECHS`), kosztuje 1000 Dr 1000 Ka
   1000 Ży i trwa 14 h. Po przebudowie gra pokazuje komunikat i animację pyłu wokół Dworu, a ekrany badań
   i wojska przechodzą na epokę II. Inny budynek wchodzi w epokę II tylko ze swojego poziomu 5 i dopiero po
   przebudowie Dworu (nie może przerosnąć zamku); w nowej epoce zaczyna od poziomu 1. Koszt i czas to jedna
@@ -190,7 +190,8 @@ w sekcji „Następny etap”.
   na poziomach 16–20 do Wyprawy i doboru. Liczby epoki IV są tymczasowe.
 - Szkielet epoki V (#956, ADR 0126): poziomy 21–25 to V.1–V.5 (karta: „poziom 1/5, epoka V”, pasek: 1580 r.).
   Przejście IV → V to przebudowa Dworu z IV.5 na V (poziom 25) z technologią O14 ★ Szkoła włoska (nowa technologia
-  epoki IV w Obronie, po O11 i O13; 84 h, 148000/122000/122000). Krzywa idzie dalej (koszt 23800–49400%, czas
+  epoki IV w Obronie, po O11 i O13; 84 h, 148000/122000/122000), od #1040 także z G33 Bankowość (tylko dla zamku,
+  który jeszcze nie przeszedł). Krzywa idzie dalej (koszt 23800–49400%, czas
   ×4200–×8700), umocnienia biorą mnożnik poziomu 20 (×1795) i połowę przyrostu (×2145 … ×4395). Premie 21–25
   rosną w tempie 16–20, limit armii dostaje 4 za poziom Dworu w epoce V (do 165), baza badań epoki V to
   25600/19200/12800 i 5 h (ADR 0125), doktryny zostają do poziomu 5, a donżon skacze na poziom 21. Paleta `AGE_V`:
@@ -608,14 +609,14 @@ w sekcji „Następny etap”.
   a cała tożsamość do `castles.data.profile`, więc wraca razem z zamkiem.
 - `scripts/world/tech_tree.gd` (`TechTree`): 34 technologie MVP z notatki Drzewko technologiczne
   (`docs/castle-defender-vault/`) w gałęziach Atak (19), Obrona (3), Gospodarka (9), Użyteczne (1)
-  i Specjalne (2). Każda ma epokę, efekt, znacznik technologii kluczowej ★ (O1, G1 i A7 dla I → II, G6 dla II → III)
+  i Specjalne (2). Każda ma epokę, efekt, znacznik technologii kluczowej ★ (O1, G1, A7 i G30 dla I → II, G6 i G31 dla II → III, A12 i G32 dla III → IV, O14 i G33 dla IV → V)
   i zależności z notatki. Epoka II: A5, A6, A22, A46, A47, G4, G6. Działają premie G1 +20% drewna
   i G2 +15% żywności (`PRODUCTION_BONUS`). W bitwie (`Battle.apply_research`, osobno dla każdej strony)
   działają A1 (wojownik z toporem +15% w drewno), A2 (łuki +20% zasięgu: łucznik 6 → 7, łuk refleksyjny
   7 → 8), O2 (palisady obrońcy +20% wytrzymałości) i O3 (kolce w Fosie suchej, #35). Manewry wymagają technologii: Podpalenie A3,
   Oskrzydlenie A4, Drabiny A5, Taranowanie A6 (na liście Manewr są wyszarzone z tym, czego brakuje).
   Jednostki i budynki wymagają swoich technologii już wcześniej, także O1 Kopiec, G4 Kamieniołom
-  i S2 Wieża sygnałowa (#35). O1, G1 i A7 są warunkami przejścia do epoki II (#34), a G6 do epoki III (#104).
+  i S2 Wieża sygnałowa (#35). O1, G1, A7 i G30 (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036) są warunkami przejścia do epoki II (#34), a G6 i G31 (G31 tylko dla zamku, który jeszcze nie przeszedł, #1038) do epoki III (#104), a A12 i G32 (G32 tylko dla zamku, który jeszcze nie przeszedł, #1039) do epoki IV (#607), a O14 i G33 (G33 tylko dla zamku, który jeszcze nie przeszedł, #1040) do epoki V.
 - `scripts/world/research_config.gd` (`ResearchConfig`): koszt i czas badań. Koszt jest stały w epoce,
   drożeją tylko doktryny (`TechTree.DOCTRINES`: A1, A2, G1, G2, technologie z samą procentową premią),
   ×1,6 za każdą wcześniejszą doktrynę epoki. Czas badania też jest stały w epoce. Doktryny gospodarcze
@@ -1154,6 +1155,43 @@ w sekcji „Następny etap”.
   z najbliższym zapisem zamku (`castle_loot_pending`). Karta budynku pokazuje złoto w skrzyni i czas do następnej
   doby, a Gospodarka w statystykach Dworu stawkę na dobę. Migracja `tax_collector` i funkcja `tax_claim` są na projekcie
   `castle_defender` (4.12.2026), więc klient może wyjść po merge'u.
+- **Kopalnia złota** (#1036, spec #1035, ADR 0148): budynek Gospodarki 2×2 od epoki I z technologią G30 Kopalnia złota
+  (★, wymaga G4, warunek przejścia I → II tylko dla zamków jeszcze w epoce I), jedna na zamek, 3 poziomy na epokę Dworu.
+  Każdy poziom kosztuje też złoto (10/20/30 zł w epoce I, ×2,5 na epokę), a G30 20 zł dopłaty (liczby tymczasowe).
+  Złoto za pełne cykle (24 h, 16 h, od poziomu 3 co 8 h; 2 zł, od poziomu 4 +1 zł na poziom) liczy serwer (kolumny
+  `mine_*` w `castle_tax`) i wrzuca do tej samej skrzyni co Poborca na najwyżej 7 dób; jeden odbiór (`tax_claim`)
+  zbiera oba. Karta Kopalni pokazuje jej złoto w skrzyni i czas do następnego cyklu. Migrację `gold_mine` wgrywa CI
+  po merge'u, przed wydaniem klienta.
+- **Odlewnia złota** (#1038, spec #1035, ADR 0148): budynek Gospodarki 2×2 od epoki II (staje od razu na poziomie 4)
+  z technologią G31 Złotnictwo (★, wymaga G30 i G6, 50 zł dopłaty, warunek przejścia II → III tylko dla zamków jeszcze
+  w epoce II), jedna na zamek, w epoce II poziomy 4–6 (od poziomu 7 to Mennica, #1039). Gotowa podnosi złoto
+  Kopalni złota o 1 zł na cykl (3 zł zamiast 2 na poziomach 1–3); premię liczy serwer (`castle_tax.mine_bonus`),
+  a postawienie albo rozbiórka zamyka cykl Kopalni w toku. Każdy poziom kosztuje też złoto (50/100/150 zł, liczby
+  tymczasowe). Migrację `gold_foundry` wgrywa CI po merge'u, przed wydaniem klienta.
+- **Mennica** (#1039, spec #1035, ADR 0148): Odlewnia złota od poziomu 7 (III.1) staje się Mennicą, jak Kapliczka
+  Kaplicą: przebudowa wymaga G32 Mennica (★, epoka III, wymaga G31 i G23, 100 zł dopłaty, warunek przejścia III → IV
+  tylko dla zamków jeszcze w epoce III). Gotowa Mennica podnosi złoto Kopalni złota o 2 zł na cykl (4 zł zamiast 2 na
+  poziomach 1–3), a przebudowa zamyka cykl Kopalni w toku. Rośnie dalej jak każdy budynek złota (3 poziomy na epokę
+  Dworu, złoto za poziom 125/250/375 zł w epoce III, liczby tymczasowe). Premię liczy serwer (`castle_tax.mine_bonus`
+  0..2). Migrację `mint` wgrywa CI po merge'u, przed wydaniem klienta.
+- **Kantor** (#1040, spec #1035, ADR 0148): budynek Gospodarki 2×2 od epoki IV (staje od razu na poziomie 10)
+  z technologią G33 Bankowość (★, wymaga G32 i G12, 200 zł dopłaty, warunek przejścia IV → V tylko dla zamków jeszcze
+  w epoce IV), jeden na zamek, w epoce IV poziomy 10–12 (od poziomu 13 to Bank, #1041). Gotowy powiększa wspólną
+  skrzynię Poborcy i Kopalni złota z 7 do 10 dób; pojemność liczy serwer (`castle_tax.chest_days`), a postawienie albo
+  rozbiórka zamyka dobę Poborcy i cykl Kopalni w toku po starej pojemności (złoto już w skrzyni zostaje). Każdy poziom
+  kosztuje też złoto (467/937/1405 zł, liczby tymczasowe). Migrację `exchange` wgrywa CI po merge'u, przed wydaniem
+  klienta.
+- **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
+  i weksle (Gospodarka, epoka V, wymaga G33 i G13, 400 zł dopłaty). Gotowy Bank daje +20% złota Kopalni i Poborcy
+  (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem
+  to 90% zwykłego. Premię i łup liczy serwer (`castle_tax.bank_percent`, `end_attack`, `attack_loot`), przebudowa na Bank
+  i jego utrata zamykają dobę Poborcy i cykl Kopalni w toku. Liczby tymczasowe. Migrację `bank` wgrywa CI po merge'u,
+  przed wydaniem klienta.
+- **Podatek Poborcy** (#1037, spec #1035, ADR 0148): w lewym dolnym rogu karty Poborcy stawki 0 / +5 / +10% złota
+  Poborcy (nie Kopalni); każdy punkt to −1 morale załogi na start bitwy obrony (liczby tymczasowe). Stawkę trzyma
+  serwer (`castle_tax.tax_percent`, Edge Function `tax_set`), zmiana raz na 24 h zamyka bieżącą dobę, a złoto liczy się
+  w setnych (całe złote w dół, reszta do następnego odbioru). Przy starcie ataku serwer wpisuje stawkę obrońcy do kopii
+  zamku (`attacks_tax`), więc atakujący, powtórka i worker liczą tę samą karę. Migrację `tax_rate` wgrywa CI po merge'u.
 - **Dar władcy** (#49, ADR 0119): nagroda za codzienne logowanie. Raz na dobę Europe/Warsaw, online, gracz odbiera dar;
   seria trwa 7 dni, opuszczony dzień cofa ją do dnia 1, po dniu 7 cykl zaczyna się od nowa, a seria przechodzi przez
   sezony. Dzień 1 to stała paczka (10 zł, 200 Dr, 200 Ka), dni 2–7 losuje serwer z puli w `login_reward_settings`
@@ -1538,7 +1576,7 @@ z zapamiętaną polityką) i odrzucanie starszych wersji przez Edge Functions i 
 Migracja `client_version` i nowe wersje wszystkich Edge Functions są na projekcie (APK z #336 może iść
 do graczy); progi podnosi się po każdym wydaniu według `docs/PO-WYDANIU.md` §6.
 Epoka II i przejście I → II (#34) są w kodzie po stronie klienta: przebudowa Dworu z poziomu 5
-z technologiami O1, G1 i A7, budynki wchodzą w epokę II z poziomu 5 i trzymają premie. Epoką gracza na serwerze
+z technologiami O1, G1, A7 i G30 (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036), budynki wchodzą w epokę II z poziomu 5 i trzymają premie. Epoką gracza na serwerze
 (`players.age`, ranking i dobór przeciwnika) zajmuje się migracja `castle_age`: po każdym zapisie zamku
 serwer podnosi epokę do II, gdy zapis ma Dwór na poziomie 6+ i zbadane O1, G1, A7. Epoka tylko
 rośnie, a klient nadal nie ma do niej uprawnień. Migracja `castle_age` jest na projekcie. Balans epoki II (#262, ADR 0009:

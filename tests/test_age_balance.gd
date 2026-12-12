@@ -103,10 +103,15 @@ func test_cost_and_time_never_drop() -> bool:
 	for kind in K.size():
 		if kind == K.MANOR:
 			continue
-		for level in range(1, Ages.MAX_TOTAL_LEVEL):
+		# budynek złota (#1036, ADR 0148) kończy się na 15, a złoto za poziom zaczyna nową epokę od 1. poziomu ×2,5,
+		# więc na wejściu w epokę może być niższe niż na 3. poziomie poprzedniej (decyzja właścicielki, #1035)
+		var gold_kind := BuildConfig.is_gold_building(kind)
+		for level in range(1, BuildConfig.GOLD_LEVELS_PER_AGE * Ages.COUNT if gold_kind else Ages.MAX_TOTAL_LEVEL):
 			var now := BuildConfig.cost(kind, level)
 			var next := BuildConfig.cost(kind, level + 1)
 			for res in now.size():
+				if gold_kind and res == EconomyConfig.Res.GOLD and BuildConfig.is_age_step(kind, level + 1):
+					continue
 				assert_true(next[res] >= now[res], "rodzaj %d poziom %d → %d surowiec %d" % [kind, level, level + 1, res])
 			var t_now := BuildConfig.time_ms(kind, level)
 			var t_next := BuildConfig.time_ms(kind, level + 1)

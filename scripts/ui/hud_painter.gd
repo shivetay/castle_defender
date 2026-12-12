@@ -155,6 +155,18 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 				pressed == Hud.Target.CARD + Hud.CardButton.GUARD, hud.card_guard == AdNet.PvpAd.SPENT)
 	elif hud.card_guard == AdNet.PvpAd.ACTIVE and not hud.battle and not hud.card_guard_text.is_empty():
 		PixelFont.draw_right(hud, guard.end.x, guard.position.y + (guard.size.y - PixelFont.LINE) / 2, hud.card_guard_text, Palette.VALID, true)
+	# podatek Poborcy (#1037): bieżąca stawka wciśnięta, uzbrojona w kolorze proporca, w blokadzie 24 h reszta przygaszona
+	if hud.shows_card_tax():
+		var tax_rects := Hud.card_tax_rects(panel)
+		for i in tax_rects.size():
+			var p: int = TaxCollector.PERCENTS[i]
+			var label := Hud.tax_label(p)
+			if p == hud.card_tax_armed:
+				PixelUi.accent_button(hud, tax_rects[i], label, hud.age, pressed == Hud.Target.CARD + Hud.CardButton.TAX_0 + i)
+			else:
+				PixelUi.framed_button(hud, tax_rects[i], label, hud.age,
+						p == hud.card_tax or pressed == Hud.Target.CARD + Hud.CardButton.TAX_0 + i,
+						hud.card_tax_locked and p != hud.card_tax)
 	_output(hud, panel.position + Vector2(5, 13), rows)
 	var needs_from := lines.size() - Hud.card_needs_lines(hud.card_needs, width).size()
 	for i in lines.size():

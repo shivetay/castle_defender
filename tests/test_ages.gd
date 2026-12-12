@@ -1,6 +1,6 @@
 extends TestCase
 ## Epoka II i przejście I → II (#34): poziomy narastająco przez epoki, warunki przejścia
-## (Dwór 5 i technologie kluczowe O1, G1, A7), budynek z poziomu 5 wchodzi w epokę II od poziomu 1,
+## (Dwór 5 i technologie kluczowe O1, G1, A7, od #1036 także G30), budynek z poziomu 5 wchodzi w epokę II od poziomu 1,
 ## premie z epoki I zostają, technologie epoki II czekają na epokę i wymagania, zapis i wygląd.
 
 const HOUR := 3600 * 1000
@@ -80,22 +80,24 @@ func test_levels_count_through_ages() -> bool:
 
 
 func test_transition_needs_manor_5_and_key_technology() -> bool:
-	assert_eq(Ages.transition_techs(0), ["O1", "G1", "A7"] as Array[String], "I → II: Obrona, Gospodarka, Atak")
+	assert_eq(Ages.transition_techs(0), ["O1", "G1", "A7", "G30"] as Array[String],
+			"I → II: Obrona, Gospodarka, Atak i Kopalnia złota (#1036)")
 	var branches: Array[int] = []
 	for code in Ages.transition_techs(0):
 		assert_true(TechTree.is_key(code), "%s jest technologią kluczową" % code)
 		assert_eq(TechTree.age(code), 0, "%s z epoki I" % code)
 		branches.append(TechTree.branch(code))
-	assert_eq(branches, [TechTree.Branch.DEFENSE, TechTree.Branch.ECONOMY, TechTree.Branch.ATTACK] as Array[int],
-			"po jednej z Obrony, Gospodarki i Ataku")
+	assert_eq(branches, [TechTree.Branch.DEFENSE, TechTree.Branch.ECONOMY, TechTree.Branch.ATTACK,
+			TechTree.Branch.ECONOMY] as Array[int], "po jednej z Obrony, Gospodarki i Ataku, a G30 z Gospodarki")
 	var none := Research.new()
-	var o1 := _research(["O1", "G1", "A7"] as Array[String])
+	var o1 := _research(["O1", "G1", "A7", "G30"] as Array[String])
 	assert_true(not Ages.can_advance(5, none), "bez technologii nie wolno")
 	assert_true(not Ages.can_advance(5, _research(["O1", "G1"] as Array[String])), "bez A7 nie wolno")
 	assert_true(not Ages.can_advance(5, _research(["O1", "A7"] as Array[String])), "bez G1 nie wolno")
 	assert_true(not Ages.can_advance(5, _research(["G1", "A7"] as Array[String])), "bez O1 nie wolno")
-	assert_true(Ages.can_advance(5, o1), "Dwór 5 i trzy technologie: można przebudować")
-	assert_eq(Ages.transition_missing(5, none).size(), 3, "brak trzech technologii")
+	assert_true(not Ages.can_advance(5, _research(["O1", "G1", "A7"] as Array[String])), "bez G30 nie wolno (#1036)")
+	assert_true(Ages.can_advance(5, o1), "Dwór 5 i cztery technologie: można przebudować")
+	assert_eq(Ages.transition_missing(5, none).size(), 4, "brak czterech technologii")
 	assert_true(not Ages.can_advance(6, o1), "epoka II to ostatnia epoka MVP")
 	var c := _castle(5, 1)
 	var grid: BuildGrid = c[0]
@@ -104,12 +106,13 @@ func test_transition_needs_manor_5_and_key_technology() -> bool:
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0), BuildQueue.Result.NEEDS_TECH, "bez badań")
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, none), BuildQueue.Result.NEEDS_TECH, "bez O1")
 	assert_true(q.upgrade_hint(grid, grid.manor_id(), none).contains("O1, G1, A7"), "podpowiedź mówi o technologiach")
+	assert_true(q.upgrade_hint(grid, grid.manor_id(), none).contains("G30"), "podpowiedź mówi o Kopalni złota")
 	assert_true(PixelFont.text_width(q.upgrade_hint(grid, grid.manor_id(), none)) <= Hud.MESSAGE_MAX_WIDTH,
 			"podpowiedź mieści się w komunikacie")
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, _research(["O1", "G1"] as Array[String])),
 			BuildQueue.Result.NEEDS_TECH, "bez A7")
 	assert_eq(economy.amounts, [9000, 7600, 7600, 1000] as Array[int], "odmowa nic nie kosztuje")
-	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, o1), BuildQueue.Result.OK, "z O1, G1 i A7 przebudowa rusza")
+	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, o1), BuildQueue.Result.OK, "z O1, G1, A7 i G30 przebudowa rusza")
 	assert_eq(economy.amounts, [0, 0, 0, 1000] as Array[int], "przebudowa kosztuje sumę dawnych poziomów 6–10")
 	q.update(T0 + 4 * DAY, grid, economy, o1)
 	assert_eq(grid.manor_level(), 10, "Dwór od razu na ostatnim poziomie epoki II (ADR 0123)")
@@ -161,8 +164,9 @@ func test_age_ii_costs_and_times() -> bool:
 	assert_eq(BuildConfig.time_ms(K.MANOR, 6), 0, "środek epoki bez czasu")
 	assert_eq(BuildConfig.cost(K.MANOR, 10), [9000, 7600, 7600, 0] as Array[int], "przebudowa Dworu na epokę II")
 	assert_eq(BuildConfig.time_ms(K.MANOR, 10), 10 * 3600 * 1000, "przebudowa Dworu na epokę II: 10 h")
-	assert_eq(BuildConfig.level_techs(K.MANOR, 10), ["O1", "G1", "A7"] as Array[String], "przebudowa wymaga trzech technologii")
-	assert_eq(BuildConfig.level_techs(K.MANOR, 15), ["G6"] as Array[String], "przebudowa na III wymaga G6")
+	assert_eq(BuildConfig.level_techs(K.MANOR, 10), ["O1", "G1", "A7", "G30"] as Array[String],
+			"przebudowa wymaga czterech technologii")
+	assert_eq(BuildConfig.level_techs(K.MANOR, 15), ["G6", "G31"] as Array[String], "przebudowa na III wymaga G6 i G31 (#1038)")
 	assert_true(BuildConfig.level_techs(K.TOWER, 6).is_empty(), "inne budynki bez technologii przejścia")
 	for kind in BuildingTypes.count():
 		if not BuildingTypes.has_levels(kind) or kind == K.MANOR:
@@ -219,7 +223,7 @@ func test_transition_keeps_castle_and_survives_save() -> bool:
 	var c := _castle(5, 5)
 	var grid: BuildGrid = c[0]
 	var hut: int = c[1]
-	var o1 := _research(["O1", "G1", "A7"] as Array[String])
+	var o1 := _research(["O1", "G1", "A7", "G30"] as Array[String])
 	var before := grid.buildings.duplicate()
 	var economy := _transition_economy()
 	var q := BuildQueue.new()

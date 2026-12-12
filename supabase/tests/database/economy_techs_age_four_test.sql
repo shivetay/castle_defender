@@ -30,14 +30,14 @@ select is(private.production_max('{}',
 -- ---- epoka technologii w zapisie ----
 -- Dwór (rodzaj 5) na poziomie 16 z A12 to epoka IV, na poziomie 15 epoka III.
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G12"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G12", "G30", "G31", "G22", "G23", "G32"]}}'),
   'research_age', 'G12 w epoce III odrzucona');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "S1", "S8"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "S1", "S8", "G30", "G31", "G22", "G23", "G32"]}}'),
   'research_locked', 'S8 bez S5 odrzucona');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]},
     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "S1", "S3", "S5",
-      "G12", "S8"]}}'),
+      "G12", "S8", "G30", "G31", "G22", "G23", "G32"]}}'),
   null, 'G12 i S8 w epoce IV z wymaganiami przechodzą');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
@@ -70,7 +70,7 @@ $$;
 -- Zamek z Dworem na poziomie `p_manor` i badaniami epok I–III (z A12 i S5) oraz `p_extra`.
 create function pg_temp.castle(p_manor integer, p_extra text) returns jsonb language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_array(jsonb_build_array(1, 5, p_manor, 30, 30, 2, 2))),
-    'research', jsonb_build_object('done', '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "S1", "S3", "S5"]'::jsonb
+    'research', jsonb_build_object('done', '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "S1", "S3", "S5", "G30", "G31", "G22", "G23", "G32"]'::jsonb
       || p_extra::jsonb), 'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb)
 $$;
 

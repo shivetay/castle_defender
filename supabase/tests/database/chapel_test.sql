@@ -78,13 +78,13 @@ insert into public.castles (player_id, map_seed, save_version, data)
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000a3911", "role": "authenticated"}', true);
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
-  ('00000000-0000-0000-0000-0000000a3911', 77, 8, pg_temp.castle(6, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "U1"]'))$$,
+  ('00000000-0000-0000-0000-0000000a3911', 77, 8, pg_temp.castle(6, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "U1", "G4", "G30"]'))$$,
   'PT422', 'building_locked', 'zamek z Kaplicą bez U3 odrzucony');
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
-  ('00000000-0000-0000-0000-0000000a3911', 77, 8, pg_temp.castle(6, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "U1", "U3"]'))$$,
+  ('00000000-0000-0000-0000-0000000a3911', 77, 8, pg_temp.castle(6, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "U1", "U3", "G4", "G30"]'))$$,
   'gracz zakłada zamek epoki II z Kaplicą po U3');
 -- nowe badanie (U2) uruchamia kontrolę zabudowy; Kaplica już stała, więc zapis przechodzi
-select lives_ok($$update public.castles set data = pg_temp.castle(6, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "U1", "U3", "U2"]')
+select lives_ok($$update public.castles set data = pg_temp.castle(6, '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "U1", "U3", "U2", "G4", "G30"]')
   where player_id = '00000000-0000-0000-0000-0000000a3911'$$, 'właściciel zapisuje zamek z Kaplicą, która już stała');
 select is_empty($$update public.castles set data = pg_temp.castle(6, '["U1", "U3"]')
   where player_id = '00000000-0000-0000-0000-0000000a3912' returning player_id$$, 'cudzy zamek: 0 wierszy');
