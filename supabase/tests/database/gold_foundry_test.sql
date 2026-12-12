@@ -1,5 +1,5 @@
 -- Testy Odlewni złota (#1038, ADR 0148, migracja `*_gold_foundry.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: Odlewnia złota (rodzaj 54) wymaga G31, stoi najwyżej jedna, wchodzi na poziomie 4 (epoka II) i rośnie
+-- Kryteria: Odlewnia złota (rodzaj 54) wymaga G31, stoi najwyżej jedna, wchodzi na poziomie 4 (epoka II) i w epoce II rośnie
 -- najwyżej do 6, 3 poziomy na epokę Dworu, każdy poziom kosztuje też złoto; G31 jest w drzewku w epoce II z wymaganiem
 -- G30 i G6 i kosztuje 50 zł dopłaty; nowe przejście II → III bez G31 jest zablokowane (także pierwszy zapis zamku),
 -- a zamek już w epoce III nic nie traci. Gotowa Odlewnia podnosi złoto Kopalni o 1 zł na cykl, a jej postawienie albo
@@ -61,8 +61,8 @@ select is(private.castle_buildings_problem(pg_temp.castle('[[4, 4]]')), null::te
 select is(private.castle_buildings_problem(pg_temp.castle('[[4, 6]]')), null::text, 'epoka II: poziom 6 przechodzi');
 select is(private.castle_buildings_problem(pg_temp.castle('[[4, 0]]')), null::text, 'plac budowy przechodzi');
 select is(private.castle_buildings_problem(pg_temp.castle('[[4, 3]]')), 'bad_building', 'poziom 3 (przed epoką II) odrzucony');
-select is(private.castle_buildings_problem(pg_temp.castle('[[4, 7]]', 15)), 'bad_building',
-  'poziom 7 odrzucony także w epoce III (to już Mennica, #1039)');
+select is(private.castle_buildings_problem(pg_temp.castle('[[4, 7]]')), 'building_over_manor',
+  'poziom 7 przy Dworze epoki II odrzucony (to już Mennica epoki III, #1039)');
 select is(private.castle_buildings_problem(pg_temp.castle('[[4, 4]]', 5)), 'building_over_manor',
   'Dwór epoki I: poziom 4 odrzucony');
 select is(private.castle_buildings_problem(pg_temp.castle('[[4, 4], [5, 0]]')), 'bad_building',
