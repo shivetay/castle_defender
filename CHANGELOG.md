@@ -11,6 +11,37 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.15.0] - 2026-12-12
+
+### Dodane
+
+- Gwardzista z partyzaną: ciężka jednostka epoki V (#962) (#1000)
+- Obracanie budynków 3×2 przy stawianiu (#368) (#1003)
+- Muszkieter: strzelecka jednostka epoki V (#963) (#1002)
+- Bastion: pięciokątny budynek 2×2 z krzyżowym ogniem (#959) (#1011)
+- Wóz kupca: zapis wizyty z panelu, powtarzanie co tydzień lub co miesiąc i push o przyjeździe (#1013) (#1014)
+- Boty epoki V z Bastionami i fale PvE epoki V z prochem (#966) (#1015)
+- Samouczek: pierwsze 10 minut z obroną i pierwszą Wyprawą (#57) (#1017)
+- Karty budynków: ikony na wszystkich przyciskach i przełącznik Podpowiedzi (#758) (#1022)
+- Motyw zimy i świąt z panelu admina: ekran startowy z Mikołajem (#729) (#1018)
+- Nagrody za reklamy: wywiad i ochrona magazynu (#44) (#1016)
+- Limit budynków produkcji na epokę i miejsca za złoto (#1025) (#1026)
+- Utrzymanie machin oblężniczych w złocie (#535) (#1031)
+- Skupienie produkcji w Statystykach Dworu (#981) (#1034)
+- Kopalnia złota: złoto do skrzyni Poborcy i technologia G30 (#1036) (#1042)
+
+### Zmienione
+
+- Wydanie: tag i start po merge'u PR-a wydania (#998)
+- Reset zamku: test, że ranking i liga zostają (#999) (#1006)
+- Wydanie: AAB sam trafia na test wewnętrzny w Google Play (#1012)
+- Reklamy: łącznie 30 reklam z nagrodą na dobę (#1044)
+
+### Naprawione
+
+- Stanica zwiadu: karta pokazuje koszt ulepszenia (#1029) (#1030)
+- Zwiad i ulepszenie: widać, czego brakuje (#1032)
+
 ## [0.14.3] - 2026-12-10
 
 ### Dodane
