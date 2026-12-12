@@ -13,9 +13,9 @@ const SET_PATH := "/functions/v1/tax_set"
 ## Odświeżanie stanu skrzyni przy otwartej grze (ADR 0090: co kilka minut).
 const REFRESH_S := 300
 ## Granica złota Poborcy w skrzyni: 10 dób skrzyni z Kantorem (#1040) po stawce ostatniej epoki VI (6 zł) z najwyższym
-## podatkiem (#1037) i resztą setnych z wcześniejszych rachunków. Większa liczba z serwera to błąd.
+## podatkiem (#1037), premią Banku (#1041) i resztą setnych z wcześniejszych rachunków. Większa liczba z serwera to błąd.
 @warning_ignore("integer_division")
-const GOLD_MAX := (TaxCollector.EXCHANGE_CAP_DAYS * 6 * (100 + TaxCollector.MAX_PERCENT) + 99) / 100
+const GOLD_MAX := (TaxCollector.EXCHANGE_CAP_DAYS * 6 * (100 + TaxCollector.MAX_PERCENT + TaxCollector.BANK_PERCENT) + 99) / 100
 const DAY_S := 24 * 3600
 
 const CLAIMED_PREFIX := "Skrzynia złota: "

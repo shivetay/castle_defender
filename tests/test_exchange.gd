@@ -1,7 +1,7 @@
 extends TestCase
 ## Kantor (#1040, spec #1035, ADR 0148): budynek złota 2×2 od epoki IV (poziom 10) z technologią G33 Bankowość (★ IV → V,
-## wymaga G32 i G12, dopłata 200 zł), jeden na zamek, 3 poziomy na epokę Dworu, na razie do poziomu 12 (w epoce V stanie
-## się Bankiem, #1041). Gotowy powiększa wspólną skrzynię Poborcy i Kopalni złota z 7 do 10 dób, a liczy to serwer
+## wymaga G32 i G12, dopłata 200 zł), jeden na zamek, 3 poziomy na epokę Dworu (od poziomu 13 Bank z G15,
+## #1041, test_bank). Gotowy powiększa wspólną skrzynię Poborcy i Kopalni złota z 7 do 10 dób, a liczy to serwer
 ## (`*_exchange.sql`: `private.chest_days`, `castle_tax.chest_days`). Te same liczby pilnuje pgTAP `exchange_test.sql`.
 
 const K := BuildingTypes.Kind
@@ -92,10 +92,10 @@ func test_building() -> bool:
 	return true
 
 
-## 3 poziomy na epokę: w epoce IV 10–12, a poziom 13 (epoka V) to już Bank (#1041).
+## 3 poziomy na epokę: w epoce IV 10–12, a poziom 13 (epoka V) to już Bank z G15 (#1041, test_bank).
 func test_levels() -> bool:
 	assert_eq(BuildConfig.max_level(K.EXCHANGE, Ages.total_level(3, 5)), 12, "Dwór IV: do 12")
-	assert_eq(BuildConfig.max_level(K.EXCHANGE, Ages.MAX_TOTAL_LEVEL), 12, "na razie najwyżej 12 (Bank, #1041)")
+	assert_eq(BuildConfig.max_level(K.EXCHANGE, Ages.MAX_TOTAL_LEVEL), 15, "Dwór V: do 15 (Bank, #1041)")
 	assert_eq(BuildConfig.short_level(K.EXCHANGE, 10), "IV.1", "poziom 10 to IV.1")
 	assert_eq(BuildConfig.level_status(K.EXCHANGE, 12), "poziom 3/3, epoka IV", "karta")
 	var r := _research(["G33"])
@@ -105,8 +105,8 @@ func test_levels() -> bool:
 	assert_eq(q.order_upgrade(grid, _rich_economy(), id, T0, r), BuildQueue.Result.OK, "poziom 12")
 	q.update(T0 + 30 * DAY, grid, _rich_economy(), r)
 	assert_eq(grid.levels[id], 12, "poziom 12 gotowy")
-	assert_eq(q.order_upgrade(grid, _rich_economy(), id, T0 + 30 * DAY, r), BuildQueue.Result.MAX_LEVEL,
-			"poziom 13 jeszcze nie (Bank, #1041)")
+	assert_eq(q.order_upgrade(grid, _rich_economy(), id, T0 + 30 * DAY, r), BuildQueue.Result.NEEDS_MANOR,
+			"Dwór IV: poziom 13 (Bank) dopiero w epoce V")
 	return true
 
 
@@ -227,8 +227,9 @@ func test_server_knows_exchange() -> bool:
 	assert_true(sql.contains("\"%d\": %s}" % [k, str(BuildConfig.BASE_COST[k])]), "koszt w `private.build_cost`")
 	assert_true(sql.contains("\"%d\": \"G33\"}" % k), "G33 w `private.locked_new_building`")
 	assert_true(sql.contains("where b.kind = %d) > 1 then" % k), "drugi Kantor to `bad_building`")
-	assert_true(sql.contains("b.kind = %d and (b.level between 1 and %d or b.level > %d)" % [k,
-			BuildConfig.start_level(k) - 1, int(BuildConfig.LAST_LEVEL[k])]), "poziomy 10–12 na serwerze")
+	# granicę poziomu 12 zdjął Bank (#1041) w `*_bank.sql` (test_bank)
+	assert_true(sql.contains("b.kind = %d and (b.level between 1 and %d or b.level > 12)" % [k,
+			BuildConfig.start_level(k) - 1]), "poziomy 10–12 na serwerze")
 	assert_true(sql.contains("when private.gold_building(b.kind) then %d * ((v_manor - 1) / %d + 1)" % [
 			BuildConfig.GOLD_LEVELS_PER_AGE, Ages.LEVELS_PER_AGE]), "3 poziomy na epokę Dworu")
 	var kinds: Array = BuildConfig.GOLD_LEVEL_GOLD.keys()

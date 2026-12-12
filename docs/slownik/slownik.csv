@@ -63,6 +63,7 @@ building.bastion,budynki,Bastion,Bastion,Bastion,Bastion,OK,EN draft,32,32,,epok
 building.gold_mine,budynki,Kopalnia złota,Szyb złota,Gold mine,Gold mine,OK,EN draft,65,42,,#1036
 building.gold_foundry,budynki,Odlewnia złota,Sztaby,Gold foundry,Ingots,OK,EN draft,66,56,,#1038
 building.exchange,budynki,Kantor,Kantor,Exchange,Exchange,OK,EN draft,30,40,,#1040 (od poz. 13 Bank, #1041)
+building.bank,budynki,Bank,Bank,Bank,Bank,OK,EN draft,22,22,,Kantor od poz. 13 (epoka V, #1041)
 good.raw_hide,towary,Surowe skóry,,Raw hides,,OK,EN draft,57,42,,
 good.leather,towary,Wyprawiona skóra,,Tanned leather,,OK,EN draft,77,65,,
 good.bone,towary,Kość,,Bone,,OK,EN draft,19,19,,
@@ -278,6 +279,7 @@ tech.g32,badania,Mennica,,Mint,,OK,EN draft,34,18,,#1039
 tech.g10,badania,Saletra,,Saltpetre,,OK,EN draft,33,42,,
 tech.g12,badania,Kopalnie,,Mines,,OK,EN draft,38,24,,
 tech.g33,badania,Bankowość,,Banking,,OK,EN draft,50,40,,#1040
+tech.g15,badania,Bank i weksle,,Bank and bills of exchange,,OK,EN draft,57,112,,#1041
 tech.g25,badania,Gospodarny,,Thrifty,,OK,EN draft,48,30,,
 tech.g26,badania,Budowniczy,,Builder,,OK,EN draft,48,33,,
 tech.g27,badania,Kupiec,,Merchant,,OK,EN draft,28,39,,

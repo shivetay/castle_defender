@@ -125,6 +125,9 @@ const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
 ## Odlewnia złota staje się Mennicą na poziomie BuildingTypes.MINT_LEVEL (7, epoka III, #1039, ADR 0148), a ta przebudowa
 ## wymaga G32 Mennica (level_techs).
 const MINT_LEVEL_TECHS: Array[String] = ["G32"]
+## Kantor staje się Bankiem na poziomie BuildingTypes.BANK_LEVEL (13, epoka V, #1041, ADR 0148), a ta przebudowa wymaga
+## G15 Bank i weksle (level_techs).
+const BANK_LEVEL_TECHS: Array[String] = ["G15"]
 ## Epoka, od której budynek wchodzi do gry (#102, ADR 0011); bez wpisu epoka I. Budynek epoki II
 ## stawia się od razu na poziomie 1 tej epoki (narastająco 6), więc nie ma poziomów 1–5; budynek epoki III
 ## (#462) na poziomie 1 epoki III (narastająco 11), a budynek epoki IV (#620) na poziomie 16. Gracz widzi go
@@ -156,16 +159,14 @@ const BUILDING_SLOT_GOLD: Array[int] = [300, 800, 1500, 2500]
 ## a każda kolejna epoka ×GOLD_AGE_PERCENT / 100 (zaokrąglone w dół po każdej epoce). Kopalnia 10/20/30 zł w epoce I,
 ## 25/50/75 w epoce II; Odlewnia złota (#1038, od poziomu 4) 20/40/60 w skali epoki I, czyli 50/100/150 w epoce II,
 ## a jako Mennica (#1039, ten sam budynek od poziomu 7) 125/250/375 w epoce III i dalej ×2,5 na epokę. Kantor (#1040, od
-## poziomu 10) 30/60/90 w skali epoki I, czyli 467/937/1405 w epoce IV. Serwer liczy to samo (`private.build_cost`,
+## poziomu 10) 30/60/90 w skali epoki I, czyli 467/937/1405 w epoce IV, a jako Bank (#1041, od poziomu 13) 1167/2342/3512 w epoce V. Serwer liczy to samo (`private.build_cost`,
 ## `private.castle_buildings_problem`). TYMCZASOWE.
 const GOLD_LEVELS_PER_AGE := 3
 const GOLD_LEVEL_GOLD := {K.GOLD_MINE: [10, 20, 30], K.GOLD_FOUNDRY: [20, 40, 60], K.EXCHANGE: [30, 60, 90]}
 const GOLD_AGE_PERCENT := 250
 ## Najwyższy poziom rodzaju (narastająco), gdy kończy się przed ostatnią epoką: Częstokół (#390, ADR 0092) tylko
-## w epoce II, do poziomu 10. Bez wpisu budynek rośnie z Dworem do Ages.MAX_TOTAL_LEVEL. Kantor (#1040) do poziomu 12
-## w swojej skali budynku złota (koniec epoki IV): poziomy 13–15 to już Bank z G15 (#1041), który zdejmie ten wpis i doda
-## technologię poziomu 13 (level_techs, jak Odlewnia złota i Mennica).
-const LAST_LEVEL := {K.STAKES: 10, K.EXCHANGE: 12}
+## w epoce II, do poziomu 10. Bez wpisu budynek rośnie z Dworem do Ages.MAX_TOTAL_LEVEL.
+const LAST_LEVEL := {K.STAKES: 10}
 ## Koszt poziomu w procentach kosztu poziomu 1, jedna ciągła krzywa przez wszystkie poziomy narastająco
 ## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, epoka III ×32 … ×76 (ADR 0022), epoka IV ×93 … ×198
 ## (ADR 0060), epoka V ×238 … ×494 (ADR 0126, +20% na poziom), więc na żadnym przejściu epok nic nie tanieje.
@@ -420,13 +421,7 @@ static func age_start_level(kind: int, age: int) -> int:
 ## Pusta: budynek jeszcze nie wchodzi do gry.
 static func build_ages(kind: int, manor_level: int, research: Research) -> Array[int]:
 	var first := int(FIRST_AGE.get(kind, 0))
-	var top: int
-	if is_gold_building(kind):
-		# LAST_LEVEL budynku złota (Kantor, #1040) jest w jego skali poziomów (3 na epokę)
-		top = mini(Ages.of_level(clampi(manor_level, 1, Ages.MAX_TOTAL_LEVEL)),
-				level_age(kind, int(LAST_LEVEL.get(kind, GOLD_LEVELS_PER_AGE * Ages.COUNT))))
-	else:
-		top = Ages.of_level(clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL))))
+	var top := Ages.of_level(clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL))))
 	var out: Array[int] = []
 	if not BuildingTypes.has_levels(kind) or is_gold_building(kind):
 		if first <= top:
@@ -478,16 +473,14 @@ static func new_time_ms(kind: int, level: int) -> int:
 ## nie może przerosnąć zamku, więc do kolejnej epoki wchodzi dopiero po przebudowie Dworu i ze swojego
 ## poziomu 5 tej epoki. Sam Dwór rośnie do końca ostatniej otwartej epoki (Ages.MAX_OPEN_LEVEL, epoka V jeszcze
 ## zamknięta). Rodzaj z LAST_LEVEL (Częstokół) nie rośnie ponad swój ostatni poziom. Budynek złota (ADR 0148) rośnie
-## do ostatniego ze swoich GOLD_LEVELS_PER_AGE poziomów epoki Dworu (3 w epoce I, 6 w II … 15 w V), najwyżej do LAST_LEVEL
-## w swojej skali (Kantor do 12, #1040).
+## do ostatniego ze swoich GOLD_LEVELS_PER_AGE poziomów epoki Dworu (3 w epoce I, 6 w II … 15 w V).
 static func max_level(kind: int, manor_level: int) -> int:
 	if kind == BuildingTypes.Kind.MANOR:
 		return Ages.MAX_OPEN_LEVEL
 	if not BuildingTypes.has_levels(kind):
 		return 1
 	if is_gold_building(kind):
-		return mini(GOLD_LEVELS_PER_AGE * (Ages.of_level(clampi(manor_level, 1, Ages.MAX_TOTAL_LEVEL)) + 1),
-				int(LAST_LEVEL.get(kind, GOLD_LEVELS_PER_AGE * Ages.COUNT)))
+		return GOLD_LEVELS_PER_AGE * (Ages.of_level(clampi(manor_level, 1, Ages.MAX_TOTAL_LEVEL)) + 1)
 	return clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL)))
 
 
@@ -519,10 +512,12 @@ static func building_slot_price(bought: int) -> int:
 
 ## Technologie wymagane do zbudowania poziomu `level` już stojącego budynku: przebudowa Dworu na nową
 ## epokę (technologie kluczowe przejścia, Ages.TRANSITION_TECHS) i przebudowa Kapliczki na Kaplicę
-## (poziom 6, U3 Wiara, #391), a także Odlewni złota na Mennicę (poziom 7, G32 Mennica, #1039).
-## Serwer (`private.locked_new_building`) jest surowszy: G32 sprawdza przy każdym nowym poziomie Odlewni ≥ 7, a nie tylko
-## przy 7. To równoważne, bo badań się nie traci, a poziom 8+ powstaje tylko przebudową stojącej Mennicy (poziom 7 był już
-## sprawdzony). Szerszy warunek na serwerze domyka tylko zapis spoza gry (zamek wstawiony od razu z Mennicą 8+ bez G32).
+## (poziom 6, U3 Wiara, #391), a także Odlewni złota na Mennicę (poziom 7, G32 Mennica, #1039)
+## i Kantoru na Bank (poziom 13, G15 Bank i weksle, #1041). Serwer (`private.locked_new_building`) jest surowszy: G32 sprawdza
+## przy każdym nowym poziomie Odlewni ≥ 7, a nie tylko przy 7. To równoważne, bo badań się nie traci, a poziom 8+ powstaje
+## tylko przebudową stojącej Mennicy (poziom 7 był już sprawdzony). Szerszy warunek na serwerze domyka tylko zapis spoza gry
+## (zamek wstawiony od razu z Mennicą 8+ bez G32). Tak samo serwer sprawdza G15 przy każdym nowym poziomie Kantoru ≥ 13
+## (Bank 14+ bez G15 tylko spoza gry).
 static func level_techs(kind: int, level: int) -> Array[String]:
 	# Dwór rośnie tylko przebudową na nową epokę (ADR 0123), więc każdy jego poziom ponad epoką I to przejście
 	if kind == BuildingTypes.Kind.MANOR and Ages.of_level(level) > 0:
@@ -531,6 +526,8 @@ static func level_techs(kind: int, level: int) -> Array[String]:
 		return CHAPEL_LEVEL_TECHS.duplicate()
 	if kind == BuildingTypes.Kind.GOLD_FOUNDRY and level == BuildingTypes.MINT_LEVEL:
 		return MINT_LEVEL_TECHS.duplicate()
+	if kind == BuildingTypes.Kind.EXCHANGE and level == BuildingTypes.BANK_LEVEL:
+		return BANK_LEVEL_TECHS.duplicate()
 	var none: Array[String] = []
 	return none
 
