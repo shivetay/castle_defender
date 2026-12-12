@@ -7,7 +7,7 @@ const HOUR := 3600 * 1000
 const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
 ## Technologie przejść I → II, II → III, III → IV i IV → V.
-const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12", "O14"]
+const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12", "O14", "G33"]
 const MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 ## Najnowsze czasy Dworu w `private.build_time_ms` (ADR 0145, #1025).
 const MANOR_TIME_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
@@ -88,7 +88,7 @@ func test_o14_is_transition_tech() -> bool:
 	assert_true(TechTree.is_key("O14"), "O14 kluczowa (★)")
 	assert_eq(TechTree.branch("O14"), TechTree.Branch.DEFENSE, "gałąź Obrona")
 	assert_eq(TechTree.requires("O14"), ["O11", "O13"] as Array[String], "O14 wymaga O11 i O13")
-	assert_eq(Ages.transition_techs(3), ["O14"] as Array[String], "IV → V: tylko O14")
+	assert_eq(Ages.transition_techs(3), ["O14", "G33"] as Array[String], "IV → V: O14 i G33 (#1040)")
 	assert_true(Ages.transition_techs(4).is_empty(), "z V dalej nie ma przejścia")
 	assert_eq(TechTree.cost_factor("O14"), 1, "koszt i czas zwykłej technologii IV")
 	# koszt i czas z miejsca w drzewku (ADR 0125): ★ z d = 3 w gałęzi Obrona
@@ -103,7 +103,7 @@ func test_o14_is_transition_tech() -> bool:
 
 
 func test_transition_needs_manor_20_and_o14() -> bool:
-	assert_eq(BuildConfig.level_techs(K.MANOR, 25), ["O14"] as Array[String], "przebudowa Dworu na V wymaga O14")
+	assert_eq(BuildConfig.level_techs(K.MANOR, 25), ["O14", "G33"] as Array[String], "przebudowa Dworu na V wymaga O14 i G33")
 	assert_eq(Ages.transition_missing(25, _research(ALL_KEYS)), PackedStringArray(["Ostatnia epoka"]), "V to ostatnia epoka")
 	var grid := _manor_grid(25)
 	var copy := _grid()
@@ -248,8 +248,8 @@ func test_age_five_army_research_and_doctrines() -> bool:
 func test_server_transition_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("TRANSITION_TECHS IV → V = %s" % JSON.stringify(Ages.transition_techs(3)).replace(",", ", ")),
-			"przejście w komentarzu")
+	# w tej migracji przejście IV → V to sama O14; G33 Bankowość (#1040) doszła w `*_exchange.sql` (test_exchange)
+	assert_true(sql.contains("TRANSITION_TECHS IV → V = [\"%s\"]" % Ages.transition_techs(3)[0]), "przejście w komentarzu")
 	assert_true(sql.contains("when m.level >= 21 and m.has_done and (p_castle -> 'research' -> 'done') @> '[\"O1\", \"G1\", \"A7\", \"G6\", \"A12\", \"O14\"]'::jsonb\n      then 4::smallint"),
 			"epoka V w castle_age")
 	assert_true(sql.contains("if v_manor >= %d and not" % Ages.total_level(4, 1)), "przejście w castle_buildings_problem")

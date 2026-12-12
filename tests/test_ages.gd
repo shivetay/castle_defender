@@ -166,7 +166,7 @@ func test_age_ii_costs_and_times() -> bool:
 	assert_eq(BuildConfig.time_ms(K.MANOR, 10), 10 * 3600 * 1000, "przebudowa Dworu na epokę II: 10 h")
 	assert_eq(BuildConfig.level_techs(K.MANOR, 10), ["O1", "G1", "A7", "G30"] as Array[String],
 			"przebudowa wymaga czterech technologii")
-	assert_eq(BuildConfig.level_techs(K.MANOR, 15), ["G6"] as Array[String], "przebudowa na III wymaga G6")
+	assert_eq(BuildConfig.level_techs(K.MANOR, 15), ["G6", "G31"] as Array[String], "przebudowa na III wymaga G6 i G31 (#1038)")
 	assert_true(BuildConfig.level_techs(K.TOWER, 6).is_empty(), "inne budynki bez technologii przejścia")
 	for kind in BuildingTypes.count():
 		if not BuildingTypes.has_levels(kind) or kind == K.MANOR:

@@ -19,11 +19,11 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 6, 30
   null, 'epoka II: donżon 6');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 8, 30, 30, 2, 2], [2, 21, 1, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   null, 'epoka II: stary zapis z donżonem 1 przechodzi');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2], [2, 21, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2], [2, 21, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'),
   'building_over_manor', 'Dwór II.5: donżon 11 za wysoko');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2], [2, 21, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2], [2, 21, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'),
   null, 'epoka III: donżon 11');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2], [2, 21, 15, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2], [2, 21, 15, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'),
   'bad_building', 'donżon 15 nie istnieje (tylko 1 / 6 / 11)');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 8, 30, 30, 2, 2], [2, 21, 7, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   'bad_building', 'donżon 7 nie istnieje');

@@ -2135,7 +2135,7 @@ Skrzynia: +%d zł co %s od zapisu zamku,Chest: +%d gold every %s from castle sav
 "Z kopalni %d zł, +%d zł za %s","Mine: %d gold, +%d gold in %s"
 "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto.","Gold building: %d levels per Manor age, and every level also costs gold."
 "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku.","The server counts gold for full cycles: every 24 h on level 1, every 16 h on 2, every 8 h from 3, %d gold each, and from level 4 every level adds +%d gold per cycle. A level change closes the running cycle."
-"Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób.","Gold waits in the chest by the ruler's portrait, shared with the Tax collector: one collection takes both. The chest holds %d days."
+"Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób, a z gotowym Kantorem %d.","Gold waits in the chest by the ruler's portrait, shared with the Tax collector: one collection takes both. The chest holds %d days, and %d with a finished Exchange."
 Podatek +%d%%,Tax +%d%%
 Podatek zmienisz raz na %d h,You can change the tax once per %d h
 Taki podatek już obowiązuje,This tax is already in force
@@ -2147,3 +2147,28 @@ Podatek zmienisz za %s,You can change the tax in %s
 Podatek %s: morale %+d. Dotknij jeszcze raz,Tax %s: morale %+d. Tap again
 "Podatek %s, następna zmiana za %d h","Tax %s, next change in %d h"
 "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h.","In the bottom left corner of the Tax collector card you set the tax: %s of the Tax collector's gold (not the Mine's). Each percentage point means %d less garrison morale at the start of every defence battle (%s means %d). The server keeps the rate: a player's attack uses the rate from the moment the opponent drew your castle, and a later change does not affect that battle. A change closes the running day (a partial day is lost), and you can change it again after %d h."
+Odlewnia złota,Gold foundry
+skrót:Sztaby,Ingots
+Złotnictwo,Goldsmithing
+"budynek Odlewnia złota: Kopalnia +1 zł na cykl, warunek przejścia II → III","building Gold foundry: Mine +1 gold per cycle, needed for II → III"
++%d/cykl kopalni,+%d/mine cycle
+"Gotowa Odlewnia złota dokłada %d zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu.","A finished Gold foundry adds %d gold to every Gold mine cycle, so on levels 1–3 the Mine gives %d gold instead of %d. Building or demolishing the Foundry closes the Mine's running cycle, like a level change."
+bez Kopalni złota,no Gold mine
+Mennica,Mint
+skrót:Mennica,Mint
+"Odlewnia złota staje się Mennicą: Kopalnia +2 zł na cykl, warunek przejścia III → IV","Gold foundry becomes the Mint: Mine +2 gold per cycle, needed for III → IV"
+"Od II, jedna na zamek; Kopalnia +1 zł na cykl, od III Mennica (G32)","From II, one per castle; Mine +1 gold per cycle, from III the Mint (G32)"
+"Od poziomu %s (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie. Mennica dokłada %d zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem.","From level %s (age III) the Foundry becomes the Mint, and the rebuild needs the research of the same name. The Mint adds %d gold to every Mine cycle, so on levels 1–3 the Mine gives %d gold. Rebuilding into the Mint also closes the Mine's running cycle. The Mint keeps growing with the Manor."
+Kantor,Exchange
+skrót:Kantor,Exchange
+Bankowość,Banking
+"budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V","building Exchange: gold chest for 10 days, needed for IV → V"
+"Od IV, jeden na zamek; skrzynia złota na 10 dób, od V Bank (G15)","From IV, one per castle; gold chest for 10 days, from V the Bank (G15)"
+skrzynia %d dób,chest %d days
+"Gotowy Kantor powiększa skrzynię złota Poborcy podatkowego i Kopalni złota z %d do %d dób. Postawienie albo rozbiórka Kantora zamyka dobę Poborcy i cykl Kopalni w toku (niepełne przepadają), ale złoto, które już wpadło do skrzyni, zostaje do odbioru.","A finished Exchange enlarges the gold chest of the Tax collector and the Gold mine from %d to %d days. Building or demolishing the Exchange closes the Tax collector's running day and the Mine's running cycle (partial ones are lost), but gold already in the chest stays to collect."
+Bank,Bank
+skrót:Bank,Bank
+Bank i weksle,Bank and bills of exchange
+"Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10%","Exchange becomes the Bank: +20% gold from the Mine and Tax collector, gold looted from the castle −10%"
++%d%% złota,+%d%% gold
+"Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem.","From level %s (age V) the Exchange becomes the Bank, and the rebuild needs the Bank and bills of exchange research. The Bank adds %d%% to the gold of the Tax collector and the Gold mine, and it adds up with the tax (%s tax and the Bank give %s). An attacker who loots your castle takes only %d%% of the gold he would take without the Bank. Rebuilding into the Bank closes the Tax collector's running day and the Mine's running cycle. The Bank keeps growing with the Manor."

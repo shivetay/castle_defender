@@ -1,6 +1,6 @@
 // tax_claim (#372, ADR 0090; Kopalnia złota #1036, ADR 0148): odbiór skrzyni złota. Id gracza idzie wyłącznie
 // z tokenu, a treść żądania to pusty obiekt `{}`. Woła `public.claim_tax` (złoto Poborcy za pełne doby i Kopalni złota
-// za pełne cykle zegarem serwera, najwyżej 7 dób) i zwraca `{gold, days, claimed_at}`: `gold` to suma, `days` doby Poborcy. Złoto dopisuje serwer do zamku (`castle_loot_pending`, migracja *_tax_collector.sql);
+// za pełne cykle zegarem serwera, najwyżej 7 dób, z Kantorem 10, #1040) i zwraca `{gold, days, claimed_at}`: `gold` to suma, `days` doby Poborcy. Złoto dopisuje serwer do zamku (`castle_loot_pending`, migracja *_tax_collector.sql);
 // telefon dolicza je z odpowiedzi na najbliższy zapis zamku (`loot_applied`). Pusta skrzynia: `tax_empty`.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";

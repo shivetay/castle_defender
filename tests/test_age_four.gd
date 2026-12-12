@@ -7,7 +7,7 @@ const HOUR := 3600 * 1000
 const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
 ## Technologie przejść I → II, II → III i III → IV.
-const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12"]
+const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12", "G32"]
 const MIGRATION := "res://supabase/migrations/20261202190000_age_four_balance.sql"
 
 
@@ -79,8 +79,8 @@ func test_a12_is_transition_tech() -> bool:
 	assert_eq(TechTree.age("A12"), 2, "A12 z epoki III")
 	assert_true(TechTree.is_key("A12"), "A12 kluczowa (★)")
 	assert_eq(TechTree.requires("A12"), ["A9"] as Array[String], "A12 wymaga A9")
-	assert_eq(Ages.transition_techs(2), ["A12"] as Array[String], "III → IV: tylko A12")
-	assert_eq(Ages.transition_techs(3), ["O14"] as Array[String], "z IV dalej przez O14 (#956)")
+	assert_eq(Ages.transition_techs(2), ["A12", "G32"] as Array[String], "III → IV: A12 i G32 (#1039)")
+	assert_eq(Ages.transition_techs(3), ["O14", "G33"] as Array[String], "z IV dalej przez O14 (#956) i G33 (#1040)")
 	var r := _research(["A1", "A6", "A9"] as Array[String])
 	assert_eq(r.check("A12", 2), Research.Result.OK, "A12 do zbadania w epoce III")
 	assert_eq(r.check("A12", 1), Research.Result.WRONG_AGE, "w epoce II zablokowana")
@@ -89,9 +89,10 @@ func test_a12_is_transition_tech() -> bool:
 
 func test_transition_needs_manor_15_and_a12() -> bool:
 	var no_a12 := _research(["O1", "G1", "A7", "G6"] as Array[String])
-	assert_eq(Ages.transition_missing(15, no_a12), PackedStringArray(["A12 Proch strzelniczy"]), "Dwór III.5 bez A12")
-	assert_true(Ages.can_advance(15, _research(ALL_KEYS)), "Dwór III.5 i A12: można przejść")
-	assert_eq(BuildConfig.level_techs(K.MANOR, 25), ["O14"] as Array[String], "IV → V wymaga O14 (#956)")
+	assert_eq(Ages.transition_missing(15, no_a12), PackedStringArray(["A12 Proch strzelniczy", "G32 Mennica"]),
+			"Dwór III.5 bez A12 i G32")
+	assert_true(Ages.can_advance(15, _research(ALL_KEYS)), "Dwór III.5, A12 i G32: można przejść")
+	assert_eq(BuildConfig.level_techs(K.MANOR, 25), ["O14", "G33"] as Array[String], "IV → V wymaga O14 (#956) i G33 (#1040)")
 	var grid := _manor_grid(15)
 	var q := BuildQueue.new()
 	assert_eq(q.order_upgrade(grid, _rich_economy(), grid.manor_id(), T0, no_a12), BuildQueue.Result.NEEDS_TECH,
@@ -188,7 +189,8 @@ func test_age_four_army_research_and_doctrines() -> bool:
 func test_server_transition_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("TRANSITION_TECHS III → IV = %s" % JSON.stringify(Ages.transition_techs(2)).replace(",", ", ")),
+	# w tej migracji przejście III → IV to sama A12; G32 Mennica (#1039) doszła w `*_mint.sql` (test_mint)
+	assert_true(sql.contains("TRANSITION_TECHS III → IV = [\"%s\"]" % Ages.transition_techs(2)[0]),
 			"przejście w komentarzu")
 	assert_true(sql.contains("when m.level >= 16 and m.has_done and (p_castle -> 'research' -> 'done') @> '[\"O1\", \"G1\", \"A7\", \"G6\", \"A12\"]'::jsonb\n      then 3::smallint"),
 			"epoka IV w castle_age")

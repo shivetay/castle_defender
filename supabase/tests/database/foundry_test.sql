@@ -34,12 +34,12 @@ select ok(not private.locked_new_building('{}',
     '{"grid": {"buildings": [[7, 51, 21, 0, 0, 3, 2]]}, "research": {"done": ["G13"]}}'),
   'z G13 przechodzi');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 51, 20, 0, 0, 3, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), 'bad_building', 'Odlewnia na poziomie 20 odrzucona');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G32", "G12", "G33"]}}'), 'bad_building', 'Odlewnia na poziomie 20 odrzucona');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 51, 21, 0, 0, 3, 2],
-    [8, 51, 0, 10, 0, 3, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), 'bad_building',
+    [8, 51, 0, 10, 0, 3, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G32", "G12", "G33"]}}'), 'bad_building',
   'druga Odlewnia (plac budowy) odrzucona');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 51, 25, 0, 0, 3, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30"]}}'), null, 'jedna Odlewnia V.5 w zamku epoki V');
+    "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G32", "G12", "G33"]}}'), null, 'jedna Odlewnia V.5 w zamku epoki V');
 
 -- ---- żelazo ×2: przepisy, górna granica i bilans ----
 select is(private.goods_recipes_for('{}', '{"grid": {"buildings": [[6, 35, 21, 0, 0, 2, 2]]}}') -> 21,
@@ -88,7 +88,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 -- Zamek z Dworem `p_manor`, Kopalnią rudy V.1, Odlewnią na poziomie `p_level`, badaniami `p_done` i żelazem `p_iron`.
 create function pg_temp.castle(p_iron integer, p_manor integer default 25, p_level integer default 21,
     p_done jsonb default '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13",
-      "O14", "G22", "G23", "G10", "G13", "G30"]')
+      "O14", "G22", "G23", "G10", "G13", "G30", "G31", "G32", "G12", "G33"]')
 returns jsonb language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_array(
       jsonb_build_array(1, 5, p_manor, 30, 30, 2, 2), jsonb_build_array(2, 35, least(p_manor, 21), 10, 10, 2, 2),
@@ -131,7 +131,7 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a9601', 77, 8, pg_temp.castle(0, 25, 21,
     '["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "G22", "G23",
-      "G10", "G30"]'))$$,
+      "G10", "G30", "G31", "G32", "G12", "G33"]'))$$,
   'PT422', 'building_locked', 'zamek z Odlewnią bez G13 odrzucony');
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a9601', 77, 8, pg_temp.castle(0, 25, 20))$$,

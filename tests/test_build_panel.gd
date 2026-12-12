@@ -144,7 +144,9 @@ func test_card_shows_requirements_in_full() -> bool:
 	assert_true(main.upgrade_needs_ok(K.TOWER, 4, 5, false), "wieża 4 przy Dworze 5: zielona")
 	assert_true(not main.upgrade_needs_ok(K.TOWER, 5, 5, false), "wieża 5 przy Dworze 5: czerwona")
 	r.done["G6"] = true
-	assert_true(main.upgrade_needs_ok(K.MANOR, 10, 10, false, r), "Dwór epoki II z G6: zielona")
+	assert_true(not main.upgrade_needs_ok(K.MANOR, 10, 10, false, r), "Dwór epoki II bez G31: czerwona (#1038)")
+	r.done["G31"] = true
+	assert_true(main.upgrade_needs_ok(K.MANOR, 10, 10, false, r), "Dwór epoki II z G6 i G31: zielona")
 	assert_eq(Hud.card_lines("Ulepsz: 180 Dr 60 Ka, 3:00", "", 70),
 			PackedStringArray(["Ulepsz: 180 Dr", "60 Ka, 3:00"]), "koszt łamie się całymi parami")
 	var view := Vector2(320, 180)

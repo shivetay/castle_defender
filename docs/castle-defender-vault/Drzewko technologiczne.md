@@ -2,7 +2,7 @@
 
 Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i-marka-dunholm|ADR 0117]] (#400).
 
-131 technologii w 5 gałęziach, rozłożonych na 6 epok. Przejście epoki wymaga konkretnych technologii oraz Dworu na ostatnim poziomie epoki ([[Progresja budowy]], #34). Technologie kluczowe (★) to warunki przejść: I → II to O1, G1 i A7 (po jednej z Obrony, Gospodarki i Ataku), a od #1036 także G30 Kopalnia złota, sprawdzana tylko przy przejściu, którego zamek jeszcze nie zrobił ([[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek|ADR 0148]]); II → III to sama G6 ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]); dla dalszych przejść pozostałe techy do dopięcia w drzewku.
+131 technologii w 5 gałęziach, rozłożonych na 6 epok. Przejście epoki wymaga konkretnych technologii oraz Dworu na ostatnim poziomie epoki ([[Progresja budowy]], #34). Technologie kluczowe (★) to warunki przejść: I → II to O1, G1 i A7 (po jednej z Obrony, Gospodarki i Ataku), a od #1036 także G30 Kopalnia złota, sprawdzana tylko przy przejściu, którego zamek jeszcze nie zrobił ([[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek|ADR 0148]]); II → III to G6 ([[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), a od #1038 także G31 Złotnictwo, też tylko dla przejścia jeszcze niezrobionego; III → IV to A12 ([[ADR/0060-epoka-iv-szkielet-i-przejscie|ADR 0060]]), a od #1039 także G32 Mennica na tej samej zasadzie; IV → V to O14 ([[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]), a od #1040 także G33 Bankowość na tej samej zasadzie; dla dalszych przejść pozostałe techy do dopięcia w drzewku.
 
 ## Zasady badań
 - Każda gałąź ma swój budynek badań: Atak — budynek główny, od epoki I Kwatery, od V Arsenał; Obrona — budynek główny; Gospodarka — budynek główny (w epoce III też Dwór; Targ nie jest budynkiem badań, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]); Użyteczne — budynek główny, od epoki II Kaplica, od IV Szpital; Specjalne — Wieża ogniowa, od epoki II Dom zwiadowców, od VI Sztab.
@@ -144,13 +144,16 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G24 | Smolarstwo | I | budynek Smolarnia (smoła) | G1 |
 | G28 | Podatki | I | budynek Poborca podatkowy: 1 zł na dobę × numer epoki zamku, odbiór ze skrzyni (#372, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni\|ADR 0090]]) | — |
 | G30 | ★ Kopalnia złota | I | budynek Kopalnia złota: złoto do skrzyni Poborcy za pełne cykle, warunek przejścia I → II (tylko dla zamków jeszcze w epoce I); kosztuje 20 zł dopłaty (#1036, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G4 |
+| G31 | ★ Złotnictwo | II | budynek Odlewnia złota (od poziomu 4): Kopalnia złota +1 zł na cykl, warunek przejścia II → III (tylko dla zamków jeszcze w epoce II); kosztuje 50 zł dopłaty (#1038, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G30, G6 |
 | G29 | Powroźnictwo | II | budynek Powroźnik: lina z lnu dla Taranu i Perriery (#819, [[ADR/0101-powroznik-i-lina\|ADR 0101]]) | G20 |
 | G22 | Węglarstwo | III | budynek Mielerz: węgiel drzewny dla Kopalni rudy, Kuźni i Prochowni | G1 |
 | G23 | Górnictwo rudy | III | budynek Kopalnia rudy, surowiec żelazo | G4, G22 |
+| G32 | ★ Mennica | III | Odlewnia złota od poziomu 7 staje się Mennicą: Kopalnia złota +2 zł na cykl, warunek przejścia III → IV (tylko dla zamków jeszcze w epoce III); kosztuje 100 zł dopłaty (#1039, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G31, G23 |
 | G12 | Kopalnie | IV | +25% kamienia, zwykła technologia bez poziomów (#609) | G4 |
+| G33 | ★ Bankowość | IV | budynek Kantor: skrzynia złota Poborcy i Kopalni na 10 dób zamiast 7, warunek przejścia IV → V (tylko dla zamków jeszcze w epoce IV); kosztuje 200 zł dopłaty (#1040, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G32, G12 |
 | G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza (w drzewku od #957, efekt od #960, [[ADR/0130-odlewnia-podwaja-zelazo\|ADR 0130]]) | G10, G23 |
 | G14 | Manufaktury | V | budowa −15% czasu | G9 |
-| G15 | Bank i weksle | V | +20% złota, łup wroga z Twojego zamku −10% | G7 |
+| G15 | Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%; kosztuje 400 zł dopłaty (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13 |
 | G16 | Magazyny kazamatowe | VI | budynek Magazyn kazamatowy | G11 |
 | G17 | Intendentura | VI | oddziały uzupełniają się 30% szybciej | G14 |
 
