@@ -1,9 +1,10 @@
 class_name StatsPanel
 extends Node2D
-## Statystyki zamku z karty Dworu (#564), na przyciemnionym zamku. Trzy zakładki: Gospodarka (zapas, pojemność
+## Statystyki zamku z karty Dworu (#564), na przyciemnionym zamku. Cztery zakładki: Gospodarka (zapas, pojemność
 ## i produkcja netto na godzinę każdego surowca), Zbrojownia (towary: zapas i tempo, przepis bez wejścia z dopiskiem
-## „brak: …”) i Wojsko (żołnierze i limit, utrzymanie, siła armii i obrony z przyrostem po kolejce, morale załogi
-## z rozbiciem na źródła, jednostki). Wiersze liczą statyczne funkcje z danych zamku, bez sieci i bez nowych pól
+## „brak: …”), Wojsko (żołnierze i limit, utrzymanie, siła armii i obrony z przyrostem po kolejce, morale załogi
+## z rozbiciem na źródła, jednostki) i Produkcja (#981, ADR 0147): skupienie wytwórców z kilkoma przepisami, w podzakładkach
+## Ogólne (każdy wytwórca w linii, przycisk „Równo”) i kategoriach (waga każdego przepisu przyciskami −/+). Wiersze liczą statyczne funkcje z danych zamku, bez sieci i bez nowych pól
 ## w zapisie; main nalicza stan do bieżącej chwili przy otwarciu i co REFRESH_MS, dopóki panel jest otwarty
 ## (refresh_requested). Lista przewija się przeciąganiem o całe wiersze albo strzałkami.
 ## Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
@@ -12,17 +13,49 @@ extends Node2D
 ## Co sekundę main nalicza stan i podaje nowe wiersze (set_rows).
 signal refresh_requested
 signal closed
+## Gracz zmienił wagę skupienia przepisu `recipe` na `value` (#981): main nalicza produkcję do teraz, ustawia wagę,
+## zapisuje i odświeża wiersze.
+signal focus_changed(recipe: int, value: int)
+## Gracz przywrócił równe wagi wytwórcy `producer` (przycisk „Równo”).
+signal focus_reset(producer: String)
 
-enum Tab { ECONOMY, ARMORY, ARMY }
-enum Target { NONE = -1, ECONOMY, ARMORY, ARMY, CLOSE, UP, DOWN }
+enum Tab { ECONOMY, ARMORY, ARMY, PRODUCTION }
+enum Target { NONE = -1, ECONOMY, ARMORY, ARMY, PRODUCTION, CLOSE, UP, DOWN }
+## Podzakładki Produkcji: Ogólne i kategorie wytwórców (SUB_PRODUCERS).
+enum Sub { GENERAL, WEAPONS, ARMOR, ARCHERY }
 ## Ikona przed napisem wiersza.
 enum Icon { NONE, RES, GOOD, UNIT, MENU }
+## Przycisk w wierszu Produkcji (pole 7 wiersza, RowControl): waga przepisu albo „Równo” wytwórcy.
+enum RowControl { NONE, FOCUS, RESET }
 
 const TITLE := "Statystyki"
-const TAB_LABELS: Array[String] = ["Gospodarka", "Zbrojownia", "Wojsko"]
+const TAB_LABELS: Array[String] = ["Gospodarka", "Zbrojownia", "Wojsko", "Produkcja"]
 const CLOSE_LABEL := "Wróć"
 const MESSAGE := "Statystyki zamku: stan na teraz"
-const EMPTY_TEXTS: Array[String] = ["", "Zbrojownia pusta, żaden wytwórca nie pracuje", ""]
+const EMPTY_TEXTS: Array[String] = ["", "Zbrojownia pusta, żaden wytwórca nie pracuje", "",
+	"Brak wytwórców z kilkoma wyrobami"]
+const SUB_LABELS: Array[String] = ["Ogólne", "Broń", "Pancerze", "Strzelectwo"]
+## Wytwórcy z kilkoma przepisami w kategoriach (GoodsConfig.has_focus); Ogólne pokazuje wszystkich.
+const SUB_PRODUCERS: Array = [[], ["polearm", "forge"], ["leatherworker", "armorer", "saddler"],
+	["bowstring", "bowyer", "fletcher", "gunsmith"]]
+const EVEN_NOTE := "równo"
+const FOCUS_NOTE := "skupienie: %s"
+const RESET_LABEL := "Równo"
+## Wiersz Produkcji mieści przycisk 12×12 (cel dotyku) i 1 px odstępu; podzakładki nad listą.
+const FOCUS_ROW_H := 13
+const SUB_H := 12
+const SUB_GAP := 2
+const BUTTON := 12
+const MINUS_X := NOTE_X
+const WEIGHT_X := MINUS_X + BUTTON
+const PLUS_X := WEIGHT_X + BUTTON
+const SHARE_X := PLUS_X + BUTTON + 4
+## Dopisek w Ogólnych (wiersz bez wartości): zaraz za nazwą wytwórcy, żeby „skupienie: …” zmieściło się przed „Równo”.
+const GENERAL_NOTE_X := 72
+## Przyciski wierszy i podzakładki w numerach celu (Target ma małe liczby): podzakładka SUB_TARGET + k,
+## przycisk wiersza ROW_TARGET + 2 × wiersz + (0: „−” albo „Równo”, 1: „+”).
+const SUB_TARGET := 100
+const ROW_TARGET := 200
 const REFRESH_MS := 1000
 ## Wiersz: ikona, napis, wartość (do prawej do VALUE_RIGHT) i dopisek za nią.
 const ROW_H := 9
@@ -46,8 +79,9 @@ const ARROW := RankingPanel.ARROW
 const SCROLLBAR_W := RankingPanel.SCROLLBAR_W
 
 var tab: int = Tab.ECONOMY
-## Wiersze trzech zakładek (Tab): każdy wiersz to row().
-var tabs: Array = [[], [], []]
+var sub: int = Sub.GENERAL
+## Wiersze zakładek (Tab): każdy wiersz to row(). Zakładka Produkcja ma listę na każdą podzakładkę (Sub).
+var tabs: Array = [[], [], [], [[], [], [], []]]
 var scroll := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
@@ -60,6 +94,7 @@ var _since_ms := 0
 func open() -> void:
 	visible = true
 	tab = Tab.ECONOMY
+	sub = Sub.GENERAL
 	scroll = 0
 	_drag = 0.0
 	_pressed = Target.NONE
@@ -75,11 +110,13 @@ func close() -> void:
 ## Nowe wiersze (z build()); przewinięcie zostaje, ale nie dalej niż koniec listy.
 func set_rows(new_tabs: Array) -> void:
 	tabs = new_tabs
-	scroll = clampi(scroll, 0, max_scroll(rows().size(), visible_rows(_view())))
+	scroll = clampi(scroll, 0, max_scroll(rows().size(), visible_rows(_view(), tab)))
 	queue_redraw()
 
 
 func rows() -> Array:
+	if tab == Tab.PRODUCTION:
+		return (tabs[tab] as Array)[sub] as Array
 	return tabs[tab] as Array
 
 
@@ -103,10 +140,11 @@ func _process(delta: float) -> void:
 
 # --- Dane (bez stanu, testy) -------------------------------------------------------------------
 
-## Wiersz listy: [Icon, indeks ikony, napis, kolor napisu, wartość, dopisek, kolor dopisku].
+## Wiersz listy: [Icon, indeks ikony, napis, kolor napisu, wartość, dopisek, kolor dopisku, RowControl, cel przycisku
+## (przepis albo wytwórca), waga przepisu].
 static func row(icon: int, index: int, label: String, value: String = "", note: String = "",
 		note_col: Color = Palette.WOOD[3], label_col: Color = Palette.INK) -> Array:
-	return [icon, index, label, label_col, value, note, note_col]
+	return [icon, index, label, label_col, value, note, note_col, RowControl.NONE, null, 0]
 
 
 ## Nagłówek sekcji (bez ikony i wartości, w kolorze strzechy).
@@ -115,22 +153,23 @@ static func header(label: String) -> Array:
 
 
 ## Cykle na godzinę każdego przepisu GoodsConfig.RECIPES przy gotowych wytwórcach zamku (wszystkie budynki
-## jednego wytwórcy razem).
-static func recipe_cycles(grid: BuildGrid) -> Array[int]:
+## jednego wytwórcy razem), z wagami skupienia `goods` (#981); bez `goods` tempo bez skupienia.
+static func recipe_cycles(grid: BuildGrid, goods: Goods = null) -> Array[int]:
 	var producers := Goods.producers(grid)
+	var focus: Array[int] = goods.focus if goods != null else ([] as Array[int])
 	var out: Array[int] = []
 	for recipe in GoodsConfig.RECIPES.size():
 		var n := 0
 		for level: int in producers.get(GoodsConfig.RECIPES[recipe][0], []) as Array:
-			n += GoodsConfig.cycles_per_hour(recipe, level)
+			n += GoodsConfig.focused_cycles_per_hour(recipe, level, focus)
 		out.append(n)
 	return out
 
 
 ## Nominalne tempo towarów na godzinę: wyjścia przepisów (z mnożnikiem Odlewni dział, #960) minus zużycie przez dalsze
 ## przepisy, przy pełnych wejściach.
-static func goods_rates(grid: BuildGrid) -> Array[int]:
-	var cycles := recipe_cycles(grid)
+static func goods_rates(grid: BuildGrid, goods: Goods = null) -> Array[int]:
+	var cycles := recipe_cycles(grid, goods)
 	var producers := Goods.producers(grid)
 	var out: Array[int] = []
 	for g in GoodsConfig.count():
@@ -148,11 +187,11 @@ static func goods_rates(grid: BuildGrid) -> Array[int]:
 ## Produkcja surowców netto na godzinę: budynki z premiami, utrzymanie armii `upkeep`, okna ×2 trwające w `now_ms`
 ## i nominalny bilans wytwórców (zużywają drewno i kamień, Chata myśliwego daje żywność).
 static func resource_rates(grid: BuildGrid, research: Research, economy: Economy, upkeep: int,
-		now_ms: int) -> Array[int]:
+		now_ms: int, goods: Goods = null) -> Array[int]:
 	var out := Economy.net_rates(grid, research, upkeep)
 	if economy != null:
 		out = economy.boosted_rates(out, Economy.rates(grid, research), now_ms)
-	var cycles := recipe_cycles(grid)
+	var cycles := recipe_cycles(grid, goods)
 	for recipe in cycles.size():
 		var row_def: Array = GoodsConfig.RECIPES[recipe]
 		for res: int in row_def[3] as Dictionary:
@@ -166,7 +205,7 @@ static func resource_rates(grid: BuildGrid, research: Research, economy: Economy
 ## bez lnu się nie liczy). Wejście brakuje, gdy jego zapas nie starcza na cykl, a nic go nie dorabia (towar bez
 ## wytwórcy, surowiec bez dodatniej produkcji `res_rates`).
 static func missing_inputs(grid: BuildGrid, economy: Economy, goods: Goods, res_rates: Array[int]) -> Dictionary:
-	var cycles := recipe_cycles(grid)
+	var cycles := recipe_cycles(grid, goods)
 	var made: Array[bool] = []
 	for g in GoodsConfig.count():
 		made.append(false)
@@ -288,8 +327,8 @@ static func rate_color(rate: int) -> Color:
 ## Gospodarka: wiersz na surowiec, zapas/pojemność i produkcja netto na godzinę. Złoto z gotowym Poborcą podatkowym
 ## (#372) dostaje stawkę na dobę ze skrzyni.
 static func economy_rows(grid: BuildGrid, research: Research, economy: Economy, r: Recruitment,
-		now_ms: int) -> Array:
-	var rates := resource_rates(grid, research, economy, r.army_upkeep() if r != null else 0, now_ms)
+		now_ms: int, goods: Goods = null) -> Array:
+	var rates := resource_rates(grid, research, economy, r.army_upkeep() if r != null else 0, now_ms, goods)
 	var caps := Economy.capacities_for(grid)
 	var out: Array = []
 	for res in EconomyConfig.NAMES.size():
@@ -312,8 +351,8 @@ static func economy_rows(grid: BuildGrid, research: Research, economy: Economy, 
 ## Zbrojownia: towary z wytwórcą albo w zapasie, w kolejności GoodsConfig.
 static func armory_rows(grid: BuildGrid, research: Research, economy: Economy, goods: Goods, r: Recruitment,
 		now_ms: int) -> Array:
-	var rates := goods_rates(grid)
-	var res_rates := resource_rates(grid, research, economy, r.army_upkeep() if r != null else 0, now_ms)
+	var rates := goods_rates(grid, goods)
+	var res_rates := resource_rates(grid, research, economy, r.army_upkeep() if r != null else 0, now_ms, goods)
 	var missing := missing_inputs(grid, economy, goods, res_rates)
 	var out: Array = []
 	for g in GoodsConfig.count():
@@ -365,11 +404,98 @@ static func army_rows(grid: BuildGrid, research: Research, r: Recruitment, plan:
 	return out
 
 
-## Wiersze trzech zakładek (Tab) ze stanu zamku.
+## Wytwórcy z kilkoma czynnymi przepisami w zamku (w kolejności GoodsConfig.PRODUCERS) z listy `among` (pusta:
+## wszyscy): czynne są przepisy najwyższego gotowego budynku wytwórcy.
+static func focus_producers(producers: Dictionary, among: Array) -> Array[String]:
+	var out: Array[String] = []
+	for producer: String in GoodsConfig.PRODUCERS:
+		if not among.is_empty() and not among.has(producer):
+			continue
+		if active_recipes(producers, producer).size() >= 2:
+			out.append(producer)
+	return out
+
+
+## Przepisy wytwórcy czynne w jego najwyższym gotowym budynku (pusta lista bez budynku).
+static func active_recipes(producers: Dictionary, producer: String) -> Array[int]:
+	var top := 0
+	for level: int in producers.get(producer, []) as Array:
+		top = maxi(top, level)
+	if top <= 0:
+		return [] as Array[int]
+	return GoodsConfig.recipes_at(producer, top)
+
+
+## Napis przepisu: towar wyjścia, a gdy ten sam towar robi inny czynny przepis wytwórcy, także pierwsze wejście
+## w nawiasie, np. „Cięciwa (Len)”.
+static func recipe_label(recipe: int, active: Array[int]) -> String:
+	var row_def: Array = GoodsConfig.RECIPES[recipe]
+	var out_good: int = (row_def[5] as Dictionary).keys()[0]
+	var label := Lang.t(GoodsConfig.NAMES[out_good])
+	for other in active:
+		if other != recipe and (GoodsConfig.RECIPES[other][5] as Dictionary).has(out_good):
+			var ins: Dictionary = row_def[4]
+			if not ins.is_empty():
+				return "%s (%s)" % [label, Lang.t(GoodsConfig.NAMES[int(ins.keys()[0])])]
+			var res_in: Dictionary = row_def[3]
+			return "%s (%s)" % [label, Lang.t(EconomyConfig.NAMES[int(res_in.keys()[0])])]
+	return label
+
+
+## Udział przepisu w mocy wytwórcy w procentach (waga przez sumę wag czynnych przepisów).
+static func share_percent(goods: Goods, recipe: int, active: Array[int]) -> int:
+	var total := 0
+	for r in active:
+		total += goods.focus[r]
+	@warning_ignore("integer_division")
+	return goods.focus[recipe] * 100 / total if total > 0 else 0
+
+
+## Produkcja (#981): wiersze podzakładki `which` (Sub). Ogólne: wytwórca z podziałem i przyciskiem „Równo”;
+## kategoria: nagłówek wytwórcy, a pod nim przepisy z tempem wyjścia na godzinę, wagą i udziałem w mocy.
+static func production_rows(grid: BuildGrid, goods: Goods, which: int) -> Array:
+	var producers := Goods.producers(grid)
+	var out: Array = []
+	for producer in focus_producers(producers, SUB_PRODUCERS[which] as Array):
+		var name := Lang.t(GoodsConfig.PRODUCER_NAMES[producer] as String)
+		var active := active_recipes(producers, producer)
+		if which == Sub.GENERAL:
+			var line := row(Icon.NONE, 0, name, "", Lang.t(EVEN_NOTE))
+			if not goods.is_even(producer):
+				var top := active[0]
+				for r in active:
+					if goods.focus[r] > goods.focus[top]:
+						top = r
+				line[5] = Lang.t(FOCUS_NOTE) % recipe_label(top, active)
+				line[6] = Palette.VALID
+				line[7] = RowControl.RESET
+				line[8] = producer
+			out.append(line)
+			continue
+		out.append(header(name))
+		for recipe in active:
+			var row_def: Array = GoodsConfig.RECIPES[recipe]
+			var out_good: int = (row_def[5] as Dictionary).keys()[0]
+			var per_hour := goods.cycles_per_hour(recipe, producers) * int((row_def[5] as Dictionary)[out_good]) \
+					* GoodsConfig.output_factor(recipe, producers)
+			var line := row(Icon.GOOD, out_good, recipe_label(recipe, active), "%d%s" % [per_hour, SUFFIX_RATE],
+					"%d%%" % share_percent(goods, recipe, active))
+			line[7] = RowControl.FOCUS
+			line[8] = recipe
+			line[9] = goods.focus[recipe]
+			out.append(line)
+	return out
+
+
+## Wiersze zakładek (Tab) ze stanu zamku; Produkcja ma listę na każdą podzakładkę (Sub).
 static func build(grid: BuildGrid, research: Research, economy: Economy, goods: Goods, r: Recruitment,
 		plan: DefensePlan, gens: Generals, queue: BuildQueue, now_ms: int) -> Array:
-	return [economy_rows(grid, research, economy, r, now_ms), armory_rows(grid, research, economy, goods, r, now_ms),
-		army_rows(grid, research, r, plan, gens, queue)]
+	var production: Array = []
+	for which in SUB_LABELS.size():
+		production.append(production_rows(grid, goods, which))
+	return [economy_rows(grid, research, economy, r, now_ms, goods),
+		armory_rows(grid, research, economy, goods, r, now_ms), army_rows(grid, research, r, plan, gens, queue),
+		production]
 
 
 # --- Układ (bez stanu, testy) ------------------------------------------------------------------
@@ -382,17 +508,44 @@ static func list_bottom(view: Vector2) -> float:
 	return RankingPanel.list_bottom(view)
 
 
-static func visible_rows(view: Vector2) -> int:
+## Górna krawędź listy: w Produkcji pod podzakładkami.
+static func list_top(which_tab: int = Tab.ECONOMY) -> float:
+	return LIST_Y + (SUB_H + SUB_GAP if which_tab == Tab.PRODUCTION else 0)
+
+
+## Wysokość wiersza: w Produkcji mieści przyciski −/+.
+static func row_h(which_tab: int = Tab.ECONOMY) -> int:
+	return FOCUS_ROW_H if which_tab == Tab.PRODUCTION else ROW_H
+
+
+static func visible_rows(view: Vector2, which_tab: int = Tab.ECONOMY) -> int:
 	# 1 px powietrza nad dolną ramką: tekst ostatniego wiersza jej nie dotyka
-	return maxi(1, int((list_bottom(view) - LIST_Y - 1) / ROW_H))
+	return maxi(1, int((list_bottom(view) - list_top(which_tab) - 1) / row_h(which_tab)))
 
 
 static func max_scroll(count: int, shown: int) -> int:
 	return maxi(0, count - shown)
 
 
-static func row_rect(i: int, left: float, right: float) -> Rect2:
-	return Rect2(left + LIST_INSET, LIST_Y + i * ROW_H, right - left - 2 * LIST_INSET - ARROW - 3, ROW_H)
+static func row_rect(i: int, left: float, right: float, which_tab: int = Tab.ECONOMY) -> Rect2:
+	return Rect2(left + LIST_INSET, list_top(which_tab) + i * row_h(which_tab),
+			right - left - 2 * LIST_INSET - ARROW - 3, row_h(which_tab))
+
+
+## Podzakładka `k` Produkcji: w rzędzie od lewej krawędzi listy, nad wierszami.
+static func sub_rect(k: int, left: float) -> Rect2:
+	var x := left + LIST_INSET
+	for i in k:
+		x += PixelFont.text_width(Lang.t(SUB_LABELS[i])) + TAB_PAD + Hud.BUTTON_GAP
+	return Rect2(x, LIST_Y, PixelFont.text_width(Lang.t(SUB_LABELS[k])) + TAB_PAD, SUB_H)
+
+
+## Przycisk wiersza Produkcji w prostokącie wiersza `r`: `side` 0 to „−” (albo „Równo”), 1 to „+”.
+static func control_rect(r: Rect2, control: int, side: int) -> Rect2:
+	if control == RowControl.RESET:
+		var w := PixelFont.text_width(Lang.t(RESET_LABEL)) + 6
+		return Rect2(r.end.x - w, r.position.y, w, BUTTON)
+	return Rect2(r.position.x + (PLUS_X if side == 1 else MINUS_X), r.position.y, BUTTON, BUTTON)
 
 
 ## Zakładki na górnej krawędzi panelu, wyrównane do jego prawego rogu (jak w rankingu).
@@ -419,10 +572,25 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.right_corner_rect(view, right)
 
 
-static func target_at(p: Vector2, view: Vector2, left: float, right: float) -> int:
+## Cel dotyku w punkcie `p`; w Produkcji także podzakładki i przyciski widocznych wierszy `list` od `first`.
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, which_tab: int = Tab.ECONOMY,
+		list: Array = [], first: int = 0) -> int:
 	for k in TAB_LABELS.size():
 		if tab_rect(k, right).has_point(p):
-			return k  # Target.ECONOMY, ARMORY i ARMY mają numery Tab
+			return k  # Target.ECONOMY, ARMORY, ARMY i PRODUCTION mają numery Tab
+	if which_tab == Tab.PRODUCTION:
+		for k in SUB_LABELS.size():
+			if sub_rect(k, left).has_point(p):
+				return SUB_TARGET + k
+		for i in mini(visible_rows(view, which_tab), list.size() - first):
+			var item: Array = list[first + i]
+			var control := int(item[7])
+			if control == RowControl.NONE:
+				continue
+			var r := row_rect(i, left, right, which_tab)
+			for side in (2 if control == RowControl.FOCUS else 1):
+				if control_rect(r, control, side).has_point(p):
+					return ROW_TARGET + 2 * (first + i) + side
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
 	if up_rect(right).has_point(p):
@@ -433,38 +601,63 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float) -> i
 
 
 ## Nowe przewinięcie po przeciągnięciu o `dy` px, o całe wiersze; zwraca [przewinięcie, reszta przeciągnięcia].
-static func drag_scroll(current: int, acc: float, dy: float, count: int, shown: int) -> Array:
+static func drag_scroll(current: int, acc: float, dy: float, count: int, shown: int, h: int = ROW_H) -> Array:
 	var total := acc + dy
-	var steps := int(total / ROW_H)
+	var steps := int(total / h)
 	var next := clampi(current - steps, 0, max_scroll(count, shown))
-	return [next, total - steps * ROW_H]
+	return [next, total - steps * h]
 
 
 ## Napis wiersza przycięty tak, żeby nie wszedł na kolumnę wartości.
 static func label_text(r: Array) -> String:
-	if (r[4] as String).is_empty() and (r[5] as String).is_empty():
+	if (r[4] as String).is_empty() and (r[5] as String).is_empty() and int(r[7]) == RowControl.NONE:
 		return r[2] as String  # nagłówek bez wartości może zająć cały wiersz
 	return TargetPicker.fit(r[2] as String, VALUE_RIGHT - PixelFont.text_width(r[4] as String) - 4 - LABEL_X)
 
 
-## Dopisek wiersza przycięty do szerokości wiersza `w`.
-static func note_text(r: Array, w: int) -> String:
-	return TargetPicker.fit(r[5] as String, w - NOTE_X)
+## Dopisek wiersza od `x` przycięty do szerokości wiersza `w`.
+static func note_text(r: Array, w: int, x: int = NOTE_X) -> String:
+	return TargetPicker.fit(r[5] as String, w - x)
 
 
 func _activate(t: int) -> void:
+	if t >= ROW_TARGET:
+		_press_control((t - ROW_TARGET) / 2, (t - ROW_TARGET) % 2)
+		return
+	if t >= SUB_TARGET:
+		if t - SUB_TARGET != sub:
+			sub = t - SUB_TARGET
+			scroll = 0
+			_drag = 0.0
+		queue_redraw()
+		return
 	match t:
-		Target.ECONOMY, Target.ARMORY, Target.ARMY:
+		Target.ECONOMY, Target.ARMORY, Target.ARMY, Target.PRODUCTION:
 			if t != tab:
 				tab = t
 				scroll = 0
 				_drag = 0.0
 		Target.UP, Target.DOWN:
-			var shown := visible_rows(_view())
+			var shown := visible_rows(_view(), tab)
 			scroll = clampi(scroll + (1 if t == Target.DOWN else -1), 0, max_scroll(rows().size(), shown))
 		Target.CLOSE:
 			close()
 	queue_redraw()
+
+
+## Przycisk wiersza `index` bieżącej listy: „−”/„+” zmienia wagę przepisu o 1, „Równo” wyrównuje wagi wytwórcy.
+func _press_control(index: int, side: int) -> void:
+	var list := rows()
+	if index >= list.size():
+		return
+	var item: Array = list[index]
+	match int(item[7]):
+		RowControl.FOCUS:
+			var value := clampi(int(item[9]) + (1 if side == 1 else -1), 0, GoodsConfig.FOCUS_MAX)
+			if value != int(item[9]):
+				focus_changed.emit(int(item[8]), value)
+		RowControl.RESET:
+			focus_reset.emit(item[8] as String)
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -476,7 +669,7 @@ func _input(event: InputEvent) -> void:
 	var drag := event as InputEventScreenDrag
 	if drag != null:
 		get_viewport().set_input_as_handled()
-		var res := drag_scroll(scroll, _drag, drag.relative.y, rows().size(), visible_rows(view))
+		var res := drag_scroll(scroll, _drag, drag.relative.y, rows().size(), visible_rows(view, tab), row_h(tab))
 		_drag = res[1] as float
 		if res[0] as int != scroll:
 			scroll = res[0] as int
@@ -488,7 +681,7 @@ func _input(event: InputEvent) -> void:
 	if touch.position.y < Hud.BAR_H or touch.position.y >= view.y - Hud.BAR_H:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, view, content_left, content_right)
+	var t := target_at(touch.position, view, content_left, content_right, tab, rows(), scroll)
 	if touch.pressed:
 		_pressed = t
 		_drag = 0.0
@@ -513,20 +706,26 @@ func _draw() -> void:
 	for k in TAB_LABELS.size():
 		PixelUi.tab(self, tab_rect(k, content_right), Lang.t(TAB_LABELS[k]), ta, k == tab, _pressed == k)
 	PixelUi.ribbon(self, box, Lang.t(TITLE), ta)
+	if tab == Tab.PRODUCTION:
+		for k in SUB_LABELS.size():
+			PixelUi.framed_button(self, sub_rect(k, content_left), Lang.t(SUB_LABELS[k]), ta,
+					k == sub or _pressed == SUB_TARGET + k, false)
 	var list := rows()
-	var shown := visible_rows(view)
+	var shown := visible_rows(view, tab)
+	var top := list_top(tab)
 	if list.is_empty():
-		PixelFont.draw_centered(self, Rect2(box.position.x, LIST_Y, box.size.x, list_bottom(view) - LIST_Y),
+		PixelFont.draw_centered(self, Rect2(box.position.x, top, box.size.x, list_bottom(view) - top),
 				Lang.t(EMPTY_TEXTS[tab]), Palette.WOOD[3])
 	for i in mini(shown, list.size() - scroll):
-		_draw_row(row_rect(i, content_left, content_right), list[scroll + i] as Array)
+		_draw_row(row_rect(i, content_left, content_right, tab), list[scroll + i] as Array, scroll + i)
 	_draw_scroll(view, shown, list.size())
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)
 
 
-func _draw_row(r: Rect2, item: Array) -> void:
-	var at := r.position
+func _draw_row(r: Rect2, item: Array, at_index: int) -> void:
+	# w wysokim wierszu Produkcji tekst i ikona na środku przycisków
+	var at := r.position + Vector2(0, (r.size.y - ROW_H) / 2)
 	var icon := int(item[0])
 	var index := int(item[1])
 	match icon:
@@ -543,9 +742,25 @@ func _draw_row(r: Rect2, item: Array) -> void:
 	PixelFont.draw_text(self, at + Vector2(label_x, 0), label_text(item), item[3] as Color)
 	if not (item[4] as String).is_empty():
 		PixelFont.draw_right(self, at.x + VALUE_RIGHT, at.y, item[4] as String, Palette.INK)
-	var note := note_text(item, int(r.size.x))
+	var control := int(item[7])
+	if control == RowControl.FOCUS:
+		var ta := PixelUi.theme_age
+		PixelUi.glyph_button(self, control_rect(r, control, 0), "-", ta, _pressed == ROW_TARGET + 2 * at_index)
+		PixelFont.draw_centered(self, Rect2(r.position.x + WEIGHT_X, r.position.y, BUTTON, BUTTON), str(item[9]),
+				Palette.INK)
+		PixelUi.glyph_button(self, control_rect(r, control, 1), "+", ta, _pressed == ROW_TARGET + 2 * at_index + 1)
+		PixelFont.draw_text(self, at + Vector2(SHARE_X, 0), item[5] as String, item[6] as Color)
+		return
+	var w := int(r.size.x)
+	var note_x := GENERAL_NOTE_X if tab == Tab.PRODUCTION and sub == Sub.GENERAL else NOTE_X
+	if control == RowControl.RESET:
+		var button := control_rect(r, control, 0)
+		PixelUi.framed_button(self, button, Lang.t(RESET_LABEL), PixelUi.theme_age, _pressed == ROW_TARGET + 2 * at_index,
+				false)
+		w = int(button.position.x - r.position.x) - 2
+	var note := note_text(item, w, note_x)
 	if not note.is_empty():
-		PixelFont.draw_text(self, at + Vector2(NOTE_X, 0), note, item[6] as Color)
+		PixelFont.draw_text(self, at + Vector2(note_x, 0), note, item[6] as Color)
 
 
 func _draw_scroll(view: Vector2, shown: int, count: int) -> void:
