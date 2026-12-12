@@ -42,13 +42,13 @@ select is(private.tech_tree() -> 'A15', '[4, ["A13"]]'::jsonb, 'A15 bez zmian');
 select is(private.research_tech_cost('A58'), '{57020, 19005, 38015, 12670}'::bigint[], 'A58: koszt Ataku z drzewka');
 select is(private.research_need_ms('{}', '{A58}'), 48600000::numeric, 'A58 trwa 13 h 30 min');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "A58", "G30", "G31", "G32"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "A58", "G30", "G31", "G22", "G23", "G32"]}}'),
   'research_age', 'A58 w epoce IV odrzucona');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A58", "G30", "G31", "G32"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A58", "G30", "G31", "G22", "G23", "G32"]}}'),
   'research_locked', 'A58 bez A15 odrzucona');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "A58", "G30", "G31", "G32"]}}'),
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "A58", "G30", "G31", "G22", "G23", "G32"]}}'),
   null, 'A58 w epoce V z A15 przechodzi');
 
 -- ---- przepis: gwintówka z Puszkarza od poziomu 21 ----
@@ -88,9 +88,9 @@ create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) retu
       jsonb_build_array(1, 5, p_manor, 30, 30, 2, 2), jsonb_build_array(2, 43, least(p_manor, 21), 10, 10, 2, 2))),
     'research', jsonb_build_object('done', p_done), 'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb))
 $$;
-select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "A13", "A15", "G4", "G30", "G31", "G32"]', '[[1, 42, 1]]')),
+select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "A13", "A15", "G4", "G30", "G31", "G22", "G23", "G32"]', '[[1, 42, 1]]')),
   'unit_locked', 'Strzelec wyborowy bez A58 odrzucony');
-select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "A13", "A15", "A58", "G4", "G30", "G31", "G32"]', '[[1, 42, 1]]')),
+select is(private.castle_army_problem(pg_temp.army(21, '["O1", "G1", "A7", "G6", "A12", "O14", "A13", "A15", "A58", "G4", "G30", "G31", "G22", "G23", "G32"]', '[[1, 42, 1]]')),
   null::text, 'Strzelec wyborowy z A58 w epoce V przechodzi');
 select is(private.castle_army_problem(pg_temp.army(20, '["O1", "G1", "A58"]', '[[1, 42, 1]]')),
   'unit_age', 'Strzelec wyborowy w epoce IV odrzucony');
