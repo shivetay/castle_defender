@@ -64,6 +64,19 @@ Złoto jest walutą sklepu i pokrycia (`gold_unbacked`), więc klient nie może 
 - G31 jest drugim warunkiem przejścia II → III, sprawdzanym jak G30 tylko dla przejścia, którego zamek jeszcze nie
   zrobił (`private.locked_new_building`, także przy pierwszym zapisie); `age_locked` zostaje przy samej G6.
 
+**Mennica (#1039)**
+- Mennica to Odlewnia złota (`GOLD_FOUNDRY` = 54) od poziomu `BuildingTypes.MINT_LEVEL` = 7 (III.1 budynku złota), jak
+  Kapliczka → Kaplica: przebudowa na poziom 7 wymaga G32 (`BuildConfig.MINT_LEVEL_TECHS`, `level_techs`; serwer:
+  `private.locked_new_building`, także zlecenie w kolejce). Granica poziomu 6 zniknęła (`BuildConfig.LAST_LEVEL`,
+  `private.castle_buildings_problem`): Mennica rośnie dalej jak każdy budynek złota, 3 poziomy na epokę Dworu, a złoto
+  za poziom to złoto Odlewni ×2,5 na epokę (125 / 250 / 375 zł w epoce III).
+- Gotowa Mennica dokłada `GoldMine.MINT_GOLD` = 2 zł do cyklu Kopalni zamiast 1 zł Odlewni (4 zł na cykl na poziomach
+  1–3). `private.mine_bonus` i `GoldMine.bonus_of` liczą premię z poziomu Odlewni (`GoldMine.foundry_bonus`),
+  `castle_tax.mine_bonus` przyjmuje 0..2, a przebudowa na Mennicę zamyka okres Kopalni jak każda zmiana premii.
+- G32 jest drugim warunkiem przejścia III → IV (`Ages.TRANSITION_TECHS` III → IV = A12, G32), sprawdzanym jak G30 i G31
+  tylko dla przejścia, którego zamek jeszcze nie zrobił; `age_locked` zostaje przy samej A12. Kantor (#1040) dołączy
+  G33 tak samo do przejścia IV → V.
+
 **Podatek Poborcy (#1037)**
 - Suwak w panelu Poborcy: 0 / +5 / +10% złota Poborcy (nie Kopalni). Każdy punkt procentowy to −1 punkt morale załogi
   na start bitwy obrony. Stawkę trzyma serwer, zmiana zamyka okres (jak zmiana epoki), kolejna zmiana po 24 h, a obrona

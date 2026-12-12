@@ -273,6 +273,7 @@ tech.g29,badania,Powroźnictwo,,Ropemaking,,OK,EN draft,59,49,,
 tech.g31,badania,Złotnictwo,,Goldsmithing,,OK,EN draft,47,57,,#1038
 tech.g22,badania,Węglarstwo,,Charcoal burning,,OK,EN draft,50,76,,
 tech.g23,badania,Górnictwo rudy,,Ore mining,,OK,EN draft,65,46,,
+tech.g32,badania,Mennica,,Mint,,OK,EN draft,34,18,,#1039
 tech.g10,badania,Saletra,,Saltpetre,,OK,EN draft,33,42,,
 tech.g12,badania,Kopalnie,,Mines,,OK,EN draft,38,24,,
 tech.g25,badania,Gospodarny,,Thrifty,,OK,EN draft,48,30,,
@@ -588,8 +589,10 @@ building.age.artillery_tower,budynki,Baszta artyleryjska,,Artillery tower,,OK,EN
 building.age.chapel,budynki,Kaplica,,Chapel,,OK,EN draft,33,29,,nazwa zależna od epoki / technologii
 building.age.motte_tower,budynki,Wieża na kopcu,,Motte tower,,OK,EN draft,65,51,,nazwa zależna od epoki / technologii
 building.s3.scout_house,budynki,Dom zwiadowców,,Scouts' house,,OK,EN draft,70,58,,nazwa zależna od epoki / technologii
+building.age.mint,budynki,Mennica,,Mint,,OK,EN draft,34,18,,nazwa zależna od poziomu (Odlewnia złota od 7; #1039)
 building.age.wall,budynki,,Mur,,Wall,OK,EN draft,15,20,,skrót zależny od epoki
 building.age.tower,budynki,,Baszta,,Tower,OK,EN draft,28,24,,skrót zależny od epoki
 building.age.gate,budynki,,Brama,,Gate,OK,EN draft,25,18,,skrót zależny od epoki
 building.age.rondel,budynki,,Rondel,,Rondel,OK,EN draft,29,29,,skrót zależny od epoki
 building.age.chapel,budynki,,Kaplica,,Chapel,OK,EN draft,33,29,,skrót zależny od epoki
+building.age.mint,budynki,,Mennica,,Mint,OK,EN draft,34,18,,skrót zależny od poziomu (#1039)
