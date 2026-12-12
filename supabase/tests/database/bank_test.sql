@@ -191,6 +191,8 @@ insert into public.attacks (id, attacker_id, defender_id, map_seed, battle_seed,
   values ('00000000-0000-0000-0000-00000104aaa1', '00000000-0000-0000-0000-0000000010a1',
     '00000000-0000-0000-0000-0000000010d1', 10412, 1, '{}', pg_temp.castle(13, 21, null, false, pg_temp.all_done(), 1000),
     '[[0, 10], [0, 10]]');
+-- plan zatwierdzony (jak po `launch_attack`): koniec ataku na gracza wymaga `launched_at`
+update public.attacks set launched_at = now() where id = '00000000-0000-0000-0000-00000104aaa1';
 -- limit złota przy 60%: 1000 * 50 / 100 * 20 / 100 * 60 / 100 = 60, z Bankiem 60 * 90 / 100 = 54
 set local role service_role;
 select throws_ok($$select * from public.end_attack('00000000-0000-0000-0000-0000000010a1',
