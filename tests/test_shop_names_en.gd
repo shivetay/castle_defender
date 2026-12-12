@@ -18,7 +18,7 @@ func _ad_row(extra: Dictionary) -> Dictionary:
 	var r := {"group_id": 7, "group_name": "Reklamy", "sort_order": 100, "group_icon": null, "offer_id": 21,
 			"slot": 1, "name": "Zbiory", "icon": null, "kind": ShopNet.Kind.BOOST, "resource": R.FOOD, "amount": null,
 			"bundle": null, "build_minutes": null, "build_percent": null, "boost_minutes": 60, "daily_limit": 6,
-			"used_today": 0, "total_today": 0, "total_limit": 15, "day_ends_at": "2026-12-08T23:00:00+00:00",
+			"used_today": 0, "total_today": 0, "total_limit": 30, "day_ends_at": "2026-12-08T23:00:00+00:00",
 			"server_now": "2026-12-08T20:00:00+00:00"}
 	r.merge(extra, true)
 	return r

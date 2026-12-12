@@ -42,7 +42,7 @@ zamku (`economy_growth`), więc ×2 surowca musi znać ten bilans. Klient nie je
 6. **Skrócenie budowy** działa tylko na zlecenie w toku, przez `castle_build_bonus`; nadmiar przepada. Pozostały
    czas serwer liczy z zapisanego zamku: czas zlecenia w toku minus kredyt czasu budowy i czas od zapisu.
    Skrócenie badań to osobny ticket.
-7. **Limity**: `daily_limit` na ofertę i łącznie 15 reklam na gracza w dobie. Doba to doba kalendarzowa
+7. **Limity**: `daily_limit` na ofertę i łącznie 15 reklam na gracza w dobie (od [[ADR/0149-lacznie-30-reklam-na-dobe|ADR 0149]]: 30). Doba to doba kalendarzowa
    Europe/Warsaw na zegarze serwera. Najwyżej 10 nonce bez rozstrzygnięcia w 10 minut.
 8. **Bez górnych granic wartości** w ofertach, także zwykłych (zmiana ADR 0014 i 0053). Zostają dolne granice,
    procent 1..100, odnowienie zwykłej oferty 60..43200 minut i skrócenie zwykłej oferty nie dłuższe niż jej odnowienie.
