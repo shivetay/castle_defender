@@ -339,6 +339,19 @@ func test_picker_lines_and_buttons() -> bool:
 	assert_true(PixelFont.text_width(widest) <= 320 - 2 * Hud.CORNER_INSET, "linia talonu mieści się w 320 px: %s" % widest)
 	assert_eq(MAIN.scout_lines(bot, s, RES.OK, units, 1, false, T0, true, true)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
 			"talon nie działa na zamek-bota")
+	# brak surowców: zamiast samego „Brak surowców” koszt, a dotknięcie Zwiadu mówi, ile czego brakuje
+	assert_eq(MAIN.scout_lines(bot, s, RES.NO_RESOURCES, units, 1, false, T0)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
+			"bez surowców: koszt zamiast samego komunikatu")
+	var poor: Array[int] = []
+	poor.resize(EconomyConfig.count())
+	poor[R.FOOD] = 15
+	assert_eq(MAIN.scout_blocked_text(bot, s, RES.NO_RESOURCES, false, units, poor), "Brakuje na zwiad: 5 Ży 20 Zł",
+			"ile brakuje na zwiad")
+	assert_eq(Hud.missing_tokens(ScoutConfig.cost(2), poor), PackedStringArray(["20 Ży", "20 Zł"]), "czerwone fragmenty")
+	assert_eq(MAIN.scout_blocked_text(player, s, RES.OK, false, units, poor), "Zwiad na gracza: wymaga gońca",
+			"gracz bez sieci")
+	assert_eq(MAIN.scout_blocked_text(bot, s, RES.NO_SCOUTS, false, units, poor),
+			Scouting.MESSAGES[RES.NO_SCOUTS], "inny powód: komunikat Scouting")
 	var c := _castle()
 	_send(s, c, bot.key(), 0)
 	assert_true((MAIN.scout_lines(bot, s, RES.BUSY, units, 0, false, T0 + 1000)[0] as String).begins_with("Zwiad w drodze"),

@@ -518,6 +518,7 @@ func _ready() -> void:
 	target_picker.closed.connect(_on_overlay_closed)
 	target_picker.scout_requested.connect(_on_scout_requested)
 	target_picker.scout_changed.connect(_refresh_scout_lines)
+	target_picker.scout_blocked.connect(_on_scout_blocked)
 	target_picker.refresh_requested.connect(_on_targets_refresh)
 	target_picker.scout_ad_requested.connect(_on_scout_ad_pressed)
 	army_picker = ArmyPicker.new()
@@ -2320,11 +2321,38 @@ func _refresh_scout_lines() -> void:
 	var lines := scout_lines(t, scouting, check, Scouting.available(recruitment), target_picker.scout_duration,
 			research.is_done(Scouting.BETTER_TECH), _now_ms(), online, ad == AdNet.PvpAd.ACTIVE)
 	var enabled := (t.is_bot or online) and check == Scouting.Result.OK
-	if lines != target_picker.scout_lines or enabled != target_picker.scout_enabled or ad != target_picker.scout_ad:
+	var missing := PackedStringArray() if check != Scouting.Result.NO_RESOURCES \
+			else Hud.missing_tokens(ScoutConfig.cost(Scouting.count_of(Scouting.available(recruitment))), economy.amounts)
+	if lines != target_picker.scout_lines or enabled != target_picker.scout_enabled or ad != target_picker.scout_ad \
+			or missing != target_picker.scout_missing:
 		target_picker.scout_lines = lines
 		target_picker.scout_enabled = enabled
 		target_picker.scout_ad = ad
+		target_picker.scout_missing = missing
 		target_picker.queue_redraw()
+
+
+## Dotknięcie wyszarzonego Zwiadu: pasek mówi, czemu zwiad nie rusza, a przy braku surowców ile czego brakuje.
+func _on_scout_blocked() -> void:
+	var t := target_picker.selected_target()
+	if t == null:
+		return
+	var online := net != null and identity != null and net.is_online()
+	hud.message = scout_blocked_text(t, scouting, scouting.check(grid, research, recruitment, economy), online,
+			Scouting.available(recruitment), economy.amounts)
+
+
+## Komunikat po dotknięciu wyszarzonego Zwiadu na cel `t`, np. „Brakuje na zwiad: 10 Ży 15 Zł”.
+static func scout_blocked_text(t: TargetSearch.Target, s: Scouting, check: Scouting.Result, online: bool,
+		units: Dictionary[int, int], amounts: Array[int]) -> String:
+	if not t.is_bot and not online:
+		return Lang.t("Zwiad na gracza: wymaga gońca")
+	if check == Scouting.Result.NO_RESOURCES:
+		return Lang.t("Brakuje na zwiad: %s") % Hud.cost_text(Hud.shortfall(ScoutConfig.cost(Scouting.count_of(units)),
+				amounts))
+	if check == Scouting.Result.BUSY and s.is_busy() and s.mission.target_key != t.key():
+		return Lang.t("Zwiadowcy w drodze: %s") % s.mission.target_name
+	return Lang.t(Scouting.MESSAGES[check])
 
 
 ## Stan zwiadu na kartach celów (#576): klucz celu → (Scouting.Mark, procent zamku z raportu).
@@ -2352,7 +2380,8 @@ static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Res
 	if not t.is_bot and not online:
 		# zwiad na gracza liczy serwer (#28)
 		out.append(Lang.t("Zwiad na gracza: wymaga gońca"))
-	elif check != Scouting.Result.OK:
+	elif check != Scouting.Result.OK and check != Scouting.Result.NO_RESOURCES:
+		# brak surowców pokazuje dalej koszt, a brakujące części picker rysuje na czerwono (scout_missing)
 		if s.is_busy() and s.mission.target_key != t.key():
 			out.append(Lang.t("Zwiadowcy w drodze: %s") % s.mission.target_name)
 		else:
@@ -5405,6 +5434,12 @@ func _on_upgrade() -> void:
 		_save()
 	elif result == BuildQueue.Result.NEEDS_MANOR or result == BuildQueue.Result.NEEDS_TECH:
 		hud.message = queue.upgrade_hint(grid, _selected_id, research)
+	elif result == BuildQueue.Result.NO_RESOURCES:
+		# nie samo „za mało surowców”: ile czego brakuje do ulepszenia (całego odcinka muru, #371)
+		var kind := grid.kinds[_selected_id]
+		var cost := BuildConfig.segment_cost(kind, BuildConfig.next_level(kind, grid.levels[_selected_id]),
+				grid.segment_ids(_selected_id).size())
+		hud.message = Lang.t("Brakuje na ulepszenie: %s") % Hud.cost_text(Hud.shortfall(cost, economy.amounts))
 	else:
 		hud.message = Lang.t(BuildQueue.MESSAGES[result])
 	_refresh_card()

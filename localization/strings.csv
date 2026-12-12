@@ -2114,6 +2114,8 @@ Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per 
 "Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku, aż opłacisz kolejną dobę.","Without enough gold, small machines are paid first. An unpaid machine does not attack, but it defends the castle until the next day is paid."
 "Koszt na dobę pokazuje okienko złota na górnym pasku.","The gold window on the top bar shows the daily cost."
 "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin).","Daily gold upkeep: without gold it does not attack, but it defends (see Siege upkeep)."
+Brakuje na zwiad: %s,Not enough to scout: %s
+Brakuje na ulepszenie: %s,Not enough to upgrade: %s
 Produkcja,Production
 Ogólne,General
 Broń,Weapons
