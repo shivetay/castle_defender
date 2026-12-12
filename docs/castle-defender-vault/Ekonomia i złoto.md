@@ -53,7 +53,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Logowanie dzienne (Dar władcy) | dzień 1: 10 zł + 200 Dr + 200 Ka; dni 2–7 koło lub paczka z serwera (złoto 15–50 w polach) | raz na dobę Europe/Warsaw, seria 7 dni, przerwa cofa do dnia 1 | TYMCZASOWE pule, #49, [[ADR/0119-dar-wladcy-nagroda-za-logowanie\|ADR 0119]] |
 | Zadania dzienne i tygodniowe | 3 × 10 dziennie, 50 tygodniowo | dzienne, tygodniowe | propozycja (0.4) |
 | Osiągnięcia | 10–100 | raz | propozycja (0.4) |
-| Reklama z nagrodą | ustawia panel admina (sztywna ilość) | limit doby oferty, łącznie 15 reklam | [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]] |
+| Reklama z nagrodą | ustawia panel admina (sztywna ilość) | limit doby oferty, łącznie 30 reklam ([[ADR/0149-lacznie-30-reklam-na-dobe|ADR 0149]]) | [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]] |
 | Zakup w grze | paczki (niżej) | bez limitu ilości | propozycja |
 
 ## Na co idzie złoto
@@ -120,7 +120,7 @@ Propozycja:
 
 - [ ] Jedno saldo złota (z gry i kupione razem) czy dwie waluty? Rekomendacja: jedno saldo, ale łup PvP nie zabiera złota obrońcy.
 - [ ] Złoto z PvP: nagroda generowana przez serwer czy część złota obrońcy? Rekomendacja: generowana.
-- [ ] Wysokość dziennego limitu złota z PvP. Złoto z reklam ustawia panel admina, z limitem doby oferty i łącznym 15 reklam ([[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]]).
+- [ ] Wysokość dziennego limitu złota z PvP. Złoto z reklam ustawia panel admina, z limitem doby oferty i łącznym 30 reklam ([[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]]).
 - [ ] Czy skracanie czasu ma dzienny limit i czy działa na przebudowę Dworu przy przejściu epoki?
 - [ ] Ile ukrytych technologii na epokę i czy da się je odkryć bez złota, np. osiągnięciem?
 - [ ] Jednostki za złoto: osobne jednostki czy warianty istniejących z innym profilem?

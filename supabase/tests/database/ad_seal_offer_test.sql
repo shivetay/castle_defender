@@ -1,6 +1,6 @@
 -- Testy własnej oferty pieczęci reklamy (#33, ADR 0128, migracja `*_ad_seal_offer.sql`), pgTAP.
 -- Kryteria: `seal` tylko przy ofercie za reklamę; gracz nie zmienia `seal` (RLS admina); katalog podaje `seal`;
--- reklama z pieczęci nie zużywa limitu oferty Targu ani łącznego limitu doby (15), a łączny limit Targu nie blokuje
+-- reklama z pieczęci nie zużywa limitu oferty Targu ani łącznego limitu doby (30), a łączny limit Targu nie blokuje
 -- pieczęci (nonce i nagroda); pieczęć ma własny limit doby.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -48,7 +48,7 @@ select lives_ok($$
   with g as (insert into public.shop_groups (name, sort_order, active) values ('Reklamy', 0, true) returning id)
     insert into ids select 'g', id from g;
   with x as (insert into public.shop_offers (group_id, slot, name, kind, ad, daily_limit, resource, amount, active)
-    values ((select id from ids where name = 'g'), 1, 'Skarb', 0, true, 20, 3, 50, true) returning id)
+    values ((select id from ids where name = 'g'), 1, 'Skarb', 0, true, 50, 3, 50, true) returning id)
     insert into ids select 'o_market', id from x;
   with x as (insert into public.shop_offers (group_id, slot, name, kind, ad, seal, daily_limit, resource, amount, active)
     values ((select id from ids where name = 'g'), 2, 'Wsparcie', 0, true, true, 2, 3, 10, true) returning id)
@@ -95,12 +95,12 @@ select is((select array_agg(used_today || '/' || total_today order by slot) from
   '{0/0,1/0}'::text[], 'katalog: licznik pieczęci rośnie, Targ i łączny stoją');
 reset role;
 
--- ---- łączny limit Targu (15) nie blokuje pieczęci ----
+-- ---- łączny limit Targu (30) nie blokuje pieczęci ----
 insert into public.ad_rewards (player_id, offer_id, status, granted_at)
 select '00000000-0000-0000-0000-0000000128a1', (select id from ids where name = 'o_market'), 'granted', now()
-from generate_series(1, 15);
+from generate_series(1, 30);
 set local role service_role;
-select throws_ok($$select pg_temp.start('x', 'o_market')$$, 'P0001', 'total_limit', 'Targ po 15 reklamach stoi');
+select throws_ok($$select pg_temp.start('x', 'o_market')$$, 'P0001', 'total_limit', 'Targ po 30 reklamach stoi');
 select lives_ok($$select pg_temp.start('seal2', 'o_seal')$$, 'pieczęć mimo łącznego limitu Targu');
 select is(pg_temp.grant_ad('seal2', 'tx-seal-2'), 'granted', 'nagroda pieczęci mimo łącznego limitu Targu');
 
@@ -108,7 +108,7 @@ select is(pg_temp.grant_ad('seal2', 'tx-seal-2'), 'granted', 'nagroda pieczęci 
 select throws_ok($$select pg_temp.start('seal3', 'o_seal')$$, 'P0001', 'daily_limit', 'pieczęć po własnym limicie stoi');
 reset role;
 select is((select count(*)::integer from public.ad_rewards where player_id = '00000000-0000-0000-0000-0000000128a1'
-    and status = 'granted' and offer_id = (select id from ids where name = 'o_market')), 15,
+    and status = 'granted' and offer_id = (select id from ids where name = 'o_market')), 30,
   'reklamy z pieczęci nie dopisały się do oferty Targu');
 
 select * from finish();

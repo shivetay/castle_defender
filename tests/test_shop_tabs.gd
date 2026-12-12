@@ -96,7 +96,7 @@ func test_pin_ad_card() -> bool:
 	panel.set_groups([] as Array[ShopNet.Group], true)
 	var ads := AdNet.parse_catalog([{"group_id": 7, "group_name": "Reklamy", "sort_order": 100, "offer_id": 2004,
 			"slot": 1, "name": "", "kind": ShopNet.Kind.BUILD, "build_minutes": 30, "daily_limit": 6, "used_today": 0,
-			"total_today": 0, "total_limit": 15, "day_ends_at": "2026-12-07T23:00:00+00:00",
+			"total_today": 0, "total_limit": 30, "day_ends_at": "2026-12-07T23:00:00+00:00",
 			"server_now": "2026-12-07T20:00:00+00:00"}], 0)
 	panel.set_ads(ads, true)
 	var asked: Array = []

@@ -1,7 +1,7 @@
 -- Testy reklam z nagrodą (#33, ADR 0074, migracja `*_ad_rewards.sql`), pgTAP.
 -- Kryteria: admin dodaje oferty za reklamę (rodzaje 0..4, limit doby zamiast odnowienia), CHECK pilnuje pól;
 -- gracz nie woła ad_start ani ad_grant i nie pisze ad_rewards ani castle_boosts; zwykły sklep nie widzi ofert za
--- reklamę, a claim_offer ich nie odbiera. Nonce: flaga ads, limit doby oferty i łączny (15), budowa w toku,
+-- reklamę, a claim_offer ich nie odbiera. Nonce: flaga ads, limit doby oferty i łączny (30), budowa w toku,
 -- miejsce w magazynie, wybór surowca. Nagroda: tylko po ad_grant z nonce gracza, jeden raz na transakcję i na nonce,
 -- przeterminowany nonce bez nagrody i bez zużycia limitu, surowiec przycięty do magazynu, złoto w budżecie złota,
 -- skrócenie procentowe z minimum, okno ×2 przedłużane od końca i doliczane w bilansie zapisu zamku.
@@ -132,7 +132,7 @@ select is((select array_agg(name order by name) from public.shop_catalog()), '{Z
 select is((select array_agg(name order by sort_order, slot) from public.ad_catalog()), '{Szybciej,Zbiory,Skarb,Las}'::text[],
   'katalog reklam w kolejności grup i slotów');
 select is((select row(build_percent, build_minutes, daily_limit, used_today, total_today, total_limit)::text
-    from public.ad_catalog() where name = 'Szybciej'), '(25,15,6,0,0,15)', 'katalog reklam podaje pola i liczniki');
+    from public.ad_catalog() where name = 'Szybciej'), '(25,15,6,0,0,30)', 'katalog reklam podaje pola i liczniki');
 select ok((select day_ends_at > now() and day_ends_at <= now() + interval '25 hours' from public.ad_catalog() limit 1),
   'koniec doby po teraz');
 select throws_ok($$select * from public.ad_start('00000000-0000-0000-0000-0000000033a1', 1, null)$$, '42501', null,
@@ -292,16 +292,16 @@ set local role service_role;
 select lives_ok($q$
   do $do$
   begin
-    for i in 1..9 loop
+    for i in 1..24 loop
       perform pg_temp.start('g' || i, 'o_gold');
       perform pg_temp.grant_ad('g' || i, 'tx-g-' || i);
     end loop;
   end;
   $do$$q$, 'kolejne nagrody do łącznego limitu');
 reset role;
-select is(private.ads_used_today('00000000-0000-0000-0000-0000000033a1', null), 15, '15 nagród w dobie');
+select is(private.ads_used_today('00000000-0000-0000-0000-0000000033a1', null), 30, '30 nagród w dobie');
 set local role service_role;
-select throws_ok($$select pg_temp.start('x', 'o_gold')$$, 'P0001', 'total_limit', 'szesnasta reklama: łączny limit 15');
+select throws_ok($$select pg_temp.start('x', 'o_gold')$$, 'P0001', 'total_limit', 'trzydziesta pierwsza reklama: łączny limit 30');
 reset role;
 insert into public.ad_rewards (player_id, offer_id)
 select '00000000-0000-0000-0000-0000000033a1', (select id from ids where name = 'o_gold') from generate_series(1, 10);

@@ -4,6 +4,8 @@ extends TestCase
 ## offline, w zapisie), przebieg RewardedAds na atrapie wtyczki, karty Targu i przycisk Reklama w Kolejce.
 
 const MIGRATION := "res://supabase/migrations/20261204170000_ad_rewards.sql"
+## Ostatnia migracja z łącznym limitem doby (ADR 0149).
+const TOTAL_MIGRATION := "res://supabase/migrations/20270202100000_ad_daily_total_30.sql"
 const EDGE := "res://supabase/functions/ad_reward/index.ts"
 const UID := "00000000-0000-0000-0000-0000000033a1"
 const NONCE := "11111111-2222-4333-8444-555555555555"
@@ -58,7 +60,7 @@ func _row(offer: int, kind: int, extra: Dictionary) -> Dictionary:
 	var r := {"group_id": 7, "group_name": "Reklamy", "sort_order": 100, "group_icon": null, "offer_id": offer,
 			"slot": 1, "name": "", "icon": null, "kind": kind, "resource": null, "amount": null, "bundle": null,
 			"build_minutes": null, "build_percent": null, "boost_minutes": null, "daily_limit": 6, "used_today": 0,
-			"total_today": 2, "total_limit": 15, "day_ends_at": "2026-12-04T23:00:00+00:00",
+			"total_today": 2, "total_limit": 30, "day_ends_at": "2026-12-04T23:00:00+00:00",
 			"server_now": "2026-12-04T20:00:00+00:00"}
 	r.merge(extra, true)
 	return r
@@ -119,13 +121,13 @@ func test_catalog_counters_and_speedup() -> bool:
 	], now)
 	assert_eq(cat.groups.size(), 1, "jedna grupa")
 	assert_eq(cat.groups[0].offers.size(), 3, "trzy oferty")
-	assert_eq([cat.total_today, cat.total_limit], [2, 15], "liczniki doby")
+	assert_eq([cat.total_today, cat.total_limit], [2, 30], "liczniki doby")
 	assert_eq(cat.day_ends_ms, now + 3 * HOUR, "koniec doby z czasów serwera")
 	assert_eq(cat.speedup_offer().id, 2, "pierwsze skrócenie z wolnym limitem")
 	cat.note_granted(2, 0)
 	assert_eq([cat.groups[0].offers[1].used_today, cat.total_today], [2, 3], "licznik oferty i łączny")
 	assert_true(cat.speedup_offer() == null, "oba skrócenia wyczerpane")
-	cat.total_today = 15
+	cat.total_today = cat.total_limit
 	assert_true(cat.total_used_up(), "łączny limit")
 	assert_eq(AdNet.parse_catalog("x", now).groups.size(), 0, "zła odpowiedź")
 	return true
@@ -167,7 +169,9 @@ func test_start_poll_and_boost_parsing() -> bool:
 func test_matches_server() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(sql.contains("f.key = '%s'" % AdNet.FLAG), "flaga ads w ad_start")
-	assert_true(sql.contains("AD_DAILY_TOTAL = %d" % AdNet.TOTAL_LIMIT), "łączny limit doby")
+	var total_sql := FileAccess.get_file_as_string(TOTAL_MIGRATION)
+	assert_true(total_sql.contains("AD_DAILY_TOTAL = %d" % AdNet.TOTAL_LIMIT), "łączny limit doby")
+	assert_true(total_sql.contains("v_total >= %d then" % AdNet.TOTAL_LIMIT), "łączny limit w ad_start")
 	assert_true(sql.contains("BOOST_MIN = %d" % ShopNet.BOOST_MIN), "najkrótsze okno")
 	assert_true(sql.contains("kind between 0 and %d" % ShopNet.Kind.BOOST), "rodzaje ofert")
 	for col: String in ["nonce uuid", "status text", "reason text", "resource smallint", "claim_id bigint references public.shop_claims"]:
@@ -669,7 +673,7 @@ func test_pvp_offers_outside_market() -> bool:
 	return true
 
 
-## Nagroda PvP po SSV: licznik oferty rośnie, łączny limit stoi (poza 15), talon czeka, ochrona trwa GUARD_HOURS.
+## Nagroda PvP po SSV: licznik oferty rośnie, łączny limit stoi (poza AD_DAILY_TOTAL), talon czeka, ochrona trwa GUARD_HOURS.
 func test_pvp_grant_state() -> bool:
 	var now := 5000
 	var cat := AdNet.parse_catalog([_row(6, ShopNet.Kind.SCOUT_VOUCHER, {"daily_limit": 3}),
