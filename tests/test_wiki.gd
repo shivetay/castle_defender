@@ -246,6 +246,14 @@ func test_building_entries() -> bool:
 			"Chata tropicieli: talon na zwiad (ADR 0144)")
 	var mine := _text(_find(buildings, BuildingTypes.name_of(K.ORE_MINE)))
 	assert_true(mine.contains("Odlewnia dział podwaja"), "Kopalnia rudy: reguła Odlewni (#960)")
+	assert_true(not mine.contains("Budynek złota"), "Kopalnia rudy to nie budynek złota")
+	var gold_mine := _text(_find(buildings, BuildingTypes.name_of(K.GOLD_MINE)))
+	assert_true(gold_mine.contains("3 poziomy na epokę Dworu") and gold_mine.contains("kosztuje też złoto"),
+			"Kopalnia złota: budynek złota (#1036)")
+	assert_true(gold_mine.contains("co 24 h") and gold_mine.contains("od 3 co 8 h") and gold_mine.contains("+1 zł na cykl"),
+			"Kopalnia złota: cykle (#1036)")
+	assert_true(gold_mine.contains("wspólnej z Poborcą") and gold_mine.contains("mieści 7 dób"), "Kopalnia złota: skrzynia")
+	assert_true(gold_mine.contains("Wymaga badania: Kopalnia złota"), "Kopalnia złota: G30")
 	var trophy := _find(buildings, BuildingTypes.name_of(K.TROPHY))
 	assert_true(trophy != null, "hasło Trofeum sezonu (#822)")
 	var text := _text(trophy)

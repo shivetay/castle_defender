@@ -30,10 +30,11 @@ const MAX_OPEN_LEVEL := LEVELS_PER_AGE * OPEN_COUNT
 ## bastionowa (od 1580, ADR 0126).
 const YEARS: Array[int] = [550, 1050, 1230, 1430, 1580]
 ## Technologie kluczowe (★) wymagane do przejścia z epoki `i` do `i + 1`. I → II (decyzja właścicielki,
-## #34): trzy technologie, po jednej z Obrony, Gospodarki i Ataku: O1 Sypanie kopców, G1 Karczowanie
-## lasu i A7 Strzemię. II → III (ADR 0022): tylko G6 Zaprawa wapienna. III → IV (ADR 0060): tylko A12 Proch strzelniczy.
+## #34): po jednej z Obrony i Ataku i dwie z Gospodarki: O1 Sypanie kopców, G1 Karczowanie lasu, A7 Strzemię
+## i G30 Kopalnia złota (#1036, ADR 0148). G30 sprawdza się tylko przy przejściu, którego zamek jeszcze nie zrobił:
+## zamek już w epoce II nie traci jej bez G30 (serwer: `private.locked_new_building`). II → III (ADR 0022): tylko G6 Zaprawa wapienna. III → IV (ADR 0060): tylko A12 Proch strzelniczy.
 ## IV → V (ADR 0126): tylko O14 Szkoła włoska.
-const TRANSITION_TECHS: Array = [["O1", "G1", "A7"], ["G6"], ["A12"], ["O14"]]
+const TRANSITION_TECHS: Array = [["O1", "G1", "A7", "G30"], ["G6"], ["A12"], ["O14"]]
 
 
 ## Epoka poziomu narastającego (0 = epoka I). Plac budowy (poziom 0) liczy się jako epoka I.

@@ -11,7 +11,7 @@ extends RefCounted
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
 ## (docs/castle-defender-vault), w pięciu gałęziach, z epoką, oznaczeniem technologii kluczowej
-## (★, warunek przejścia do następnej epoki, #34: O1, G1 i A7 dla I → II, G6 dla II → III, A12 dla III → IV, O14 dla IV → V),
+## (★, warunek przejścia do następnej epoki, #34: O1, G1, A7 i G30 (#1036) dla I → II, G6 dla II → III, A12 dla III → IV, O14 dla IV → V),
 ## efektem i zależnościami.
 ## Zależności są według notatki, łącznie z jej sekcją „Zmienione zależności”
 ## (A21 ← A38, A3 ← G24, a A7 Strzemię wymaga A2 i A43).
@@ -26,6 +26,8 @@ extends RefCounted
 ## A54 Ogniomistrza (#625, ADR 0077), a Strzelec konny wejdzie w #624. G10 Saletra (epoka IV, wymaga A12) stawia
 ## Prochownię (#616, ADR 0077).
 ## G28 Podatki (#372, ADR 0090, epoka I, bez wymagań) stawia Poborcę podatkowego.
+## G30 Kopalnia złota (#1036, ADR 0148, epoka I, ★ I → II, wymaga G4) stawia Kopalnię złota; pierwsze ogniwo łańcucha
+## złota (ResearchConfig.GOLD_TECHS, dopłata w złocie).
 ## G29 Powroźnictwo (#819, ADR 0101, epoka II, wymaga G20) stawia Powroźnika: lina dla Taranu i Perriery.
 ## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
 ## przeciw kamieniowi, BattleConfig.A14_STONE_PERCENT).
@@ -133,6 +135,7 @@ const TECHS: Array = [
 	["G24", "Smolarstwo", Branch.ECONOMY, 0, false, ["G1"], "budynek Smolarnia"],
 	["G4", "Kamieniarstwo", Branch.ECONOMY, 0, false, ["G1"], "budynek Kamieniołom"],
 	["G28", "Podatki", Branch.ECONOMY, 0, false, [], "budynek Poborca podatkowy: złoto co dobę do skrzyni"],
+	["G30", "Kopalnia złota", Branch.ECONOMY, 0, true, ["G4"], "budynek Kopalnia złota: złoto do skrzyni, warunek przejścia I → II"],
 	["G5", "Młyn wodny", Branch.ECONOMY, 1, false, ["G2"], "budynek Młyn: +4–20% żywności (#388)"],
 	["G6", "Zaprawa wapienna", Branch.ECONOMY, 1, true, ["G4"], "warunek przejścia II → III"],
 	["G29", "Powroźnictwo", Branch.ECONOMY, 1, false, ["G20"], "budynek Powroźnik: lina z lnu dla Taranu i Perriery"],

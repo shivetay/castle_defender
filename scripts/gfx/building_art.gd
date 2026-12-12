@@ -188,6 +188,25 @@ const LAST_ART_LEVEL := 20
 
 static func make_image(kind: int, level: int, state: int, mask: int = 0, vertical: bool = false,
 		lean: int = Lean.NONE, cells: Vector2i = Vector2i.ZERO) -> Image:
+	if level <= 0 or not BuildConfig.is_gold_building(kind):
+		return _make_image(kind, level, state, mask, vertical, lean, cells)
+	# budynek złota (#1036, ADR 0148) ma 3 poziomy na epokę: rysunek z poziomu tej samej epoki w skali 5 poziomów
+	# (w epoce I co drugi: 1, 3, 5), a w rogu tyle sztab złota, ile poziomów epoki, bo poziomy epok II–V nie różnią się
+	# rysunkiem bryły; epoka V ma bryłę IV.5 (LAST_ART_LEVEL), więc jej sztaby są wyższe
+	var local := BuildConfig.level_local(kind, level)
+	var bar: Array[String] = ["Gg", "OO"]
+	if BuildConfig.level_age(kind, level) >= 4:
+		bar.push_front("Gg")
+	var img := _make_image(kind, Ages.total_level(BuildConfig.level_age(kind, level), local * 2 - 1), state, mask,
+			vertical, lean, cells)
+	if state != BuildingTypes.State.RUBBLE:
+		for i in local:
+			HouseKit.stamp(img, Vector2i(1 + 3 * i, img.get_height() - 1 - bar.size()), bar)
+	return img
+
+
+static func _make_image(kind: int, level: int, state: int, mask: int, vertical: bool, lean: int,
+		cells: Vector2i) -> Image:
 	var v := vertical and kind == BuildingTypes.Kind.GATE
 	var sz := image_size(kind, v, cells)
 	var img := Image.create(sz.x, sz.y, false, Image.FORMAT_RGBA8)
@@ -1407,6 +1426,13 @@ static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vec
 			# stół poborcy z okutą skrzynią na złoto i stosikami monet (#372), bez poziomów
 			HouseKit.stamp(img, at, ["ddddd", "dcGcd", "dbgbd", "ddddd"] as Array[String])
 			HouseKit.stamp(img, at + Vector2i(0, 5), ["g.G.g", "G.g.G", "aaaaa"] as Array[String])
+		BuildingTypes.Kind.GOLD_MINE:
+			# wylot sztolni w kamieniu z obudową z belek (#1036), przed nim taczka z urobkiem i bryłkami złota; na
+			# wyższych poziomach druga taczka
+			HouseKit.stamp(img, at, ["kdddk", "kdOdk", "mdOdm", "mlllm"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 5), ["bGGgb", "baaab", ".O.O."] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 9), ["bGgGb", "baaab", ".O.O."] as Array[String])
 		BuildingTypes.Kind.SCOUT_HOUSE:
 			# czatownia na żerdziach: pomost z rogiem sygnałowym, na wyższych poziomach z proporcem
 			HouseKit.stamp(img, at, ["ddddd", "dcccd", "dcbcd", "ddddd"] as Array[String])

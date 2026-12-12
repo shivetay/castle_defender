@@ -1154,6 +1154,13 @@ w sekcji „Następny etap”.
   z najbliższym zapisem zamku (`castle_loot_pending`). Karta budynku pokazuje złoto w skrzyni i czas do następnej
   doby, a Gospodarka w statystykach Dworu stawkę na dobę. Migracja `tax_collector` i funkcja `tax_claim` są na projekcie
   `castle_defender` (4.12.2026), więc klient może wyjść po merge'u.
+- **Kopalnia złota** (#1036, spec #1035, ADR 0148): budynek Gospodarki 2×2 od epoki I z technologią G30 Kopalnia złota
+  (★, wymaga G4, warunek przejścia I → II tylko dla zamków jeszcze w epoce I), jedna na zamek, 3 poziomy na epokę Dworu.
+  Każdy poziom kosztuje też złoto (10/20/30 zł w epoce I, ×2,5 na epokę), a G30 20 zł dopłaty (liczby tymczasowe).
+  Złoto za pełne cykle (24 h, 16 h, od poziomu 3 co 8 h; 2 zł, od poziomu 4 +1 zł na poziom) liczy serwer (kolumny
+  `mine_*` w `castle_tax`) i wrzuca do tej samej skrzyni co Poborca na najwyżej 7 dób; jeden odbiór (`tax_claim`)
+  zbiera oba. Karta Kopalni pokazuje jej złoto w skrzyni i czas do następnego cyklu. Migrację `gold_mine` wgrywa CI
+  po merge'u, przed wydaniem klienta.
 - **Dar władcy** (#49, ADR 0119): nagroda za codzienne logowanie. Raz na dobę Europe/Warsaw, online, gracz odbiera dar;
   seria trwa 7 dni, opuszczony dzień cofa ją do dnia 1, po dniu 7 cykl zaczyna się od nowa, a seria przechodzi przez
   sezony. Dzień 1 to stała paczka (10 zł, 200 Dr, 200 Ka), dni 2–7 losuje serwer z puli w `login_reward_settings`

@@ -1,7 +1,8 @@
 class_name TaxNet
 extends RefCounted
-## Skrzynia Poborcy podatkowego (#372, ADR 0090): kontrakt stanu (`public.tax_status`, REST RPC) i odbioru
-## (Edge Function `tax_claim`). Doby liczy serwer swoim zegarem, więc telefon tylko pokazuje stan z ostatniej
+## Skrzynia złota (#372, ADR 0090; Kopalnia złota #1036, ADR 0148): kontrakt stanu (`public.tax_status`, REST RPC)
+## i odbioru (Edge Function `tax_claim`). Skrzynia jest wspólna dla Poborcy podatkowego i Kopalni złota: jeden odbiór
+## zbiera oba złota. Doby i cykle liczy serwer swoim zegarem, więc telefon tylko pokazuje stan z ostatniej
 ## odpowiedzi i odlicza od niej czas monotoniczny. Złoto dopisuje serwer do zamku (`castle_loot_pending`
 ## → `loot_applied`), a liczby z odpowiedzi są przycinane do granic z migracji.
 
@@ -9,11 +10,11 @@ const STATUS_PATH := "/rest/v1/rpc/tax_status"
 const CLAIM_PATH := "/functions/v1/tax_claim"
 ## Odświeżanie stanu skrzyni przy otwartej grze (ADR 0090: co kilka minut).
 const REFRESH_S := 300
-## Granica złota w skrzyni: 7 dób po stawce ostatniej epoki VI (6 zł). Większa liczba z serwera to błąd.
+## Granica złota Poborcy w skrzyni: 7 dób po stawce ostatniej epoki VI (6 zł). Większa liczba z serwera to błąd.
 const GOLD_MAX := TaxCollector.CAP_DAYS * 6
 const DAY_S := 24 * 3600
 
-const CLAIMED_PREFIX := "Podatki: "
+const CLAIMED_PREFIX := "Skrzynia złota: "
 const ERROR_TEXT := {
 	"tax_empty": "Skrzynia jest pusta",
 	"update_required": "Zaktualizuj grę",
@@ -24,7 +25,7 @@ const ERROR_TEXT := {
 ## Stan skrzyni z odpowiedzi `tax_status`.
 class Status:
 	extends RefCounted
-	## Złoto do odebrania.
+	## Złoto Poborcy do odebrania.
 	var gold := 0
 	## Pełne doby w skrzyni (0..CAP_DAYS).
 	var days := 0
@@ -32,17 +33,34 @@ class Status:
 	var rate := 1
 	## Sekundy do następnej doby według serwera; -1: zegar stoi albo skrzynia pełna.
 	var next_in_s := -1
-	## Chwila odpowiedzi (Time.get_ticks_msec), od której odlicza się `next_in_s`.
+	## Złoto Kopalni złota do odebrania (#1036).
+	var mine_gold := 0
+	## Złoto Kopalni za cykl (0: bez Kopalni albo zegar stoi).
+	var mine_rate := 0
+	## Sekundy do następnego cyklu Kopalni według serwera; -1: zegar stoi albo skrzynia pełna.
+	var mine_next_in_s := -1
+	## Chwila odpowiedzi (Time.get_ticks_msec), od której odlicza się `next_in_s` i `mine_next_in_s`.
 	var at_ticks := 0
 
 	func is_full() -> bool:
 		return days >= TaxCollector.CAP_DAYS
 
+	## Całe złoto w skrzyni: Poborca i Kopalnia (ikona skrzyni przy portrecie).
+	func total() -> int:
+		return gold + mine_gold
+
 	## Ile ms do następnej doby w chwili `ticks` (-1, gdy zegar stoi albo skrzynia pełna).
 	func next_ms(ticks: int) -> int:
-		if next_in_s < 0:
+		return _left_ms(next_in_s, ticks)
+
+	## Ile ms do następnego cyklu Kopalni w chwili `ticks` (-1, gdy zegar stoi albo skrzynia pełna).
+	func mine_next_ms(ticks: int) -> int:
+		return _left_ms(mine_next_in_s, ticks)
+
+	func _left_ms(in_s: int, ticks: int) -> int:
+		if in_s < 0:
 			return -1
-		return maxi(next_in_s * 1000 - maxi(ticks - at_ticks, 0), 0)
+		return maxi(in_s * 1000 - maxi(ticks - at_ticks, 0), 0)
 
 
 ## Stan z odpowiedzi `tax_status` (tablica z jednym wierszem) albo null: brak wiersza (zamek bez Poborcy) albo zły
@@ -59,18 +77,26 @@ static func parse_status(rows: Variant, ticks: int) -> Status:
 		return null
 	var next: Variant = r.get("next_in_s")
 	s.next_in_s = clampi(_int(next, -1), 0, DAY_S) if next != null else -1
+	# Kopalnia złota (#1036): starszy serwer bez kolumn `mine_*` to zamek bez Kopalni
+	s.mine_gold = _int(r.get("mine_gold", 0), -1)
+	s.mine_rate = _int(r.get("mine_rate", 0), -1)
+	if s.mine_gold < 0 or s.mine_gold > GoldMine.gold_max() or s.mine_rate < 0 \
+			or s.mine_rate > GoldMine.gold_per_cycle(GoldMine.MAX_LEVEL):
+		return null
+	var mine_next: Variant = r.get("mine_next_in_s")
+	s.mine_next_in_s = clampi(_int(mine_next, -1), 0, DAY_S) if mine_next != null else -1
 	s.at_ticks = ticks
 	return s
 
 
-## Odpowiedź `tax_claim`: {gold, days} albo pusty słownik, gdy zła.
+## Odpowiedź `tax_claim`: {gold, days} albo pusty słownik, gdy zła. Złoto to suma Poborcy i Kopalni złota.
 static func parse_claim(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
 	var d := data as Dictionary
 	var gold := _int(d.get("gold"), -1)
 	var days := _int(d.get("days"), -1)
-	if gold < 1 or gold > GOLD_MAX or days < 0 or days > TaxCollector.CAP_DAYS:
+	if gold < 1 or gold > GOLD_MAX + GoldMine.gold_max() or days < 0 or days > TaxCollector.CAP_DAYS:
 		return {}
 	return {"gold": gold, "days": days}
 
@@ -90,6 +116,21 @@ static func card_info(status: Status, rate: int, ticks: int, known: bool) -> Str
 	var next := status.next_ms(ticks)
 	var wait := "" if next < 0 else Lang.t(", +%d zł za %s") % [status.rate, Hud.format_time(next)]
 	return Lang.t("W skrzyni %d zł%s") % [status.gold, wait]
+
+
+## Linia karty Kopalni złota (#1036): złoto Kopalni w skrzyni i odliczanie do następnego cyklu. Bez odpowiedzi serwera
+## (`known` false) prośba o sieć; serwer bez zegara Kopalni (rusza z zapisem zamku z gotową Kopalnią) daje stawkę
+## poziomu `level` i czekanie.
+static func mine_card_info(status: Status, level: int, ticks: int, known: bool) -> String:
+	if not known:
+		return Lang.t("Skrzynia czeka na gońca")
+	if status == null or status.mine_rate <= 0:
+		return Lang.t("Skrzynia: +%d zł co %s od zapisu zamku") % [GoldMine.gold_per_cycle(level),
+				Hud.format_time(GoldMine.cycle_ms(level))]
+	var next := status.mine_next_ms(ticks)
+	if next < 0:
+		return Lang.t("Skrzynia pełna: %d zł z kopalni, odbierz przy portrecie") % status.mine_gold
+	return Lang.t("Z kopalni %d zł, +%d zł za %s") % [status.mine_gold, status.mine_rate, Hud.format_time(next)]
 
 
 static func _int(v: Variant, fallback: int) -> int:

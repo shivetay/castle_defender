@@ -60,6 +60,7 @@ building.stakes,budynki,Zasieki,Zasieki,Abatis,Abatis,poprawione (PL),EN draft,3
 building.ropemaker,budynki,Powroźnik,Powroźnik,Ropemaker,Ropes,OK,EN draft,44,24,,
 building.trophy,budynki,Trofeum sezonu,Trofeum,Season trophy,Trophy,OK,EN draft,34,27,,
 building.bastion,budynki,Bastion,Bastion,Bastion,Bastion,OK,EN draft,32,32,,epoka V (#959)
+building.gold_mine,budynki,Kopalnia złota,Szyb złota,Gold mine,Gold mine,OK,EN draft,65,42,,#1036
 good.raw_hide,towary,Surowe skóry,,Raw hides,,OK,EN draft,57,42,,
 good.leather,towary,Wyprawiona skóra,,Tanned leather,,OK,EN draft,77,65,,
 good.bone,towary,Kość,,Bone,,OK,EN draft,19,19,,
@@ -264,6 +265,7 @@ tech.g21,badania,Rybołówstwo,,Fishing,,OK,EN draft,54,32,,
 tech.g24,badania,Smolarstwo,,Tar burning,,OK,EN draft,50,50,,
 tech.g4,badania,Kamieniarstwo,,Masonry,,OK,EN draft,63,34,,
 tech.g28,badania,Podatki,,Taxes,,OK,EN draft,32,23,,
+tech.g30,badania,Kopalnia złota,,Gold mine,,OK,EN draft,65,42,,#1036
 tech.g5,badania,Młyn wodny,,Watermill,,OK,EN draft,47,44,,
 tech.g6,badania,Zaprawa wapienna,,Lime mortar,,OK,EN draft,78,52,,
 tech.g29,badania,Powroźnictwo,,Ropemaking,,OK,EN draft,59,49,,

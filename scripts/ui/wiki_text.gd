@@ -32,6 +32,11 @@ const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
+## Budynki złota (#1036, ADR 0148): poziomy po 3 na epokę i złoto za poziom (BuildConfig.GOLD_LEVELS_PER_AGE).
+const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto."
+## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
+const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku."
+const GOLD_CHEST_TEXT := "Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
 const SIEGE_UNIT_TEXT := "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin)."
 const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
@@ -277,6 +282,12 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(VOUCHER_AD_TEXT))
 	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
+	if BuildConfig.is_gold_building(kind):
+		out.append(Lang.t(GOLD_BUILDING_TEXT) % BuildConfig.GOLD_LEVELS_PER_AGE)
+	if kind == BuildingTypes.Kind.GOLD_MINE:
+		out.append(Lang.t(GOLD_MINE_TEXT) % [GoldMine.BASE_GOLD, GoldMine.GROWTH_GOLD])
+		@warning_ignore("integer_division")
+		out.append(Lang.t(GOLD_CHEST_TEXT) % (GoldMine.CAP_MS / GoldMine.DAY_MS))
 	if BuildingTypes.can_rotate(kind):
 		out.append(Lang.t(ROTATE_TEXT))
 	if kind == BuildingTypes.Kind.BASTION:

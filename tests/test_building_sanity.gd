@@ -6,13 +6,13 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (od #1025 w migracji z liczbami ADR 0145).
-const MILL_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
+## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (od #1036 z Kopalnią złota).
+const MILL_MIGRATION := "res://supabase/migrations/20270126100000_gold_mine.sql"
 ## Najnowsze tabele Dworu i umocnień w `private.build_time_ms` (ADR 0123: jeden poziom na epokę; epoka V, ADR 0126;
-## od #1025 z czasami ADR 0145).
-const MANOR_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
-## Najnowsza wersja `private.locked_new_building` (#959, Bastion z O14).
-const TECH_MIGRATION := "res://supabase/migrations/20270116100000_bastion.sql"
+## czasy ADR 0145, od #1036 w migracji Kopalni złota).
+const MANOR_MIGRATION := "res://supabase/migrations/20270126100000_gold_mine.sql"
+## Najnowsza wersja `private.locked_new_building` (#1036, Kopalnia złota z G30 i G30 przy nowym przejściu I → II).
+const TECH_MIGRATION := "res://supabase/migrations/20270126100000_gold_mine.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 ## Tablica (#707): jak Targ; najnowsza wersja `private.castle_buildings_problem`.
@@ -125,11 +125,18 @@ func test_level_rules_match_game() -> bool:
 				or kind == K.TAX_COLLECTOR or kind == K.TROPHY
 		assert_eq(BuildingTypes.has_levels(kind), not flat,
 				"tylko donżon, strażnica, Targ, Tablica, Poborca podatkowy i Trofeum sezonu bez poziomów")
+		# budynek złota (#1036) ma 3 poziomy na epokę Dworu, więc przy Dworze 3 (epoka I) też do 3
 		if kind != K.MANOR:
 			assert_eq(BuildConfig.max_level(kind, 3), 1 if flat else 3, "do poziomu Dworu")
 	var techs := str(Ages.TRANSITION_TECHS[0]).replace("\"", "")
-	assert_eq(techs, "[O1, G1, A7]", "technologie przejścia I → II")
-	assert_true(sql.contains("'[\"O1\", \"G1\", \"A7\"]'"), "te same technologie w funkcji")
+	assert_eq(techs, "[O1, G1, A7, G30]", "technologie przejścia I → II")
+	assert_true(sql.contains("'[\"O1\", \"G1\", \"A7\"]'"), "O1, G1 i A7 w `age_locked`")
+	# G30 (#1036, ADR 0148) tylko przy przejściu, którego zamek jeszcze nie zrobił: `private.locked_new_building`
+	var tech_sql := FileAccess.get_file_as_string(TECH_MIGRATION)
+	assert_true(tech_sql.contains("TRANSITION_TECHS I → II = %s" % JSON.stringify(Ages.transition_techs(0)).replace(",", ", ")),
+			"przejście w komentarzu")
+	assert_true(tech_sql.contains("n.kind = %d and n.level >= %d" % [K.MANOR, Ages.total_level(1, 1)])
+			and tech_sql.contains("@> '[\"G30\"]'::jsonb"), "nowy Dwór epoki II wymaga G30")
 	return true
 
 

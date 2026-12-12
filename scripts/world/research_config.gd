@@ -44,6 +44,12 @@ const BRANCH_SHARE: Array = [
 ]
 ## Koszt zaokrąglony w dół do wielokrotności.
 const COST_ROUND := 5
+## Dopłata w złocie do technologii łańcucha złota (#1035, ADR 0148) ponad koszt z drzewka, indeks = epoka technologii
+## (0 = I). Doliczana także w epoce I, w której udział złota z BRANCH_SHARE przechodzi na żywność. Serwer ma ją
+## w tabeli `private.research_tech` (test_research_tree_cost). TYMCZASOWE.
+const GOLD_TECH_SURCHARGE: Array[int] = [20, 50, 100, 200, 400]
+## Technologie łańcucha złota z dopłatą (ADR 0148): G30 Kopalnia złota; G31, G32, G33 i G15 dojdą z podzadaniami #1035.
+const GOLD_TECHS: Array[String] = ["G30"]
 ## Jedno badanie naraz (drugie miejsce da U10 Kwatermistrzostwo w epoce V).
 const RESEARCHERS := 1
 ## Kolejka badań (#527, ADR 0102), osobna od kolejki budowy: za trwającym badaniem czeka FREE_WAITING miejsc,
@@ -88,7 +94,8 @@ static func doctrine_cost(tech_age: int, step: int) -> Array[int]:
 
 
 ## Koszt technologii `code` z drzewka (bez kroku doktryn): suma epoki razy mnożnik miejsca w drzewku,
-## w składzie gałęzi. Dla doktryny to doctrine_cost epoki z krokiem 0.
+## w składzie gałęzi, plus dopłata w złocie technologii złota (gold_surcharge). Dla doktryny to doctrine_cost
+## epoki z krokiem 0.
 static func tech_cost(code: String) -> Array[int]:
 	var a := clampi(TechTree.age(code), 0, BASE_COST.size() - 1)
 	if TechTree.is_doctrine(code):
@@ -107,7 +114,15 @@ static func tech_cost(code: String) -> Array[int]:
 	for res in share.size():
 		@warning_ignore("integer_division")
 		out.append(total * share[res] / 100 / COST_ROUND * COST_ROUND)
+	out[EconomyConfig.Res.GOLD] += gold_surcharge(code)
 	return out
+
+
+## Dopłata w złocie technologii `code` (GOLD_TECH_SURCHARGE jej epoki); 0 poza łańcuchem złota (GOLD_TECHS).
+static func gold_surcharge(code: String) -> int:
+	if not GOLD_TECHS.has(code):
+		return 0
+	return GOLD_TECH_SURCHARGE[clampi(TechTree.age(code), 0, GOLD_TECH_SURCHARGE.size() - 1)]
 
 
 ## Czas technologii `code` w milisekundach: czas epoki razy mnożnik miejsca w drzewku.

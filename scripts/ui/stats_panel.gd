@@ -64,7 +64,7 @@ const VALUE_RIGHT := 136
 const NOTE_X := 142
 const SUFFIX_RATE := "/h"
 const FULL_NOTE := "pełny"
-## Złoto z Poborcy podatkowego na dobę (#372).
+## Złoto do skrzyni na dobę: Poborca podatkowy (#372) i Kopalnia złota (#1036).
 const TAX_NOTE := "+%d/24 h"
 const MISSING_PREFIX := "brak:"
 const QUEUE_NOTE := "+%d po kolejce"
@@ -340,8 +340,11 @@ static func economy_rows(grid: BuildGrid, research: Research, economy: Economy, 
 			value = "%d/%d" % [have, caps[res]]
 			if have >= caps[res]:
 				note += " " + Lang.t(FULL_NOTE)
-		elif res == EconomyConfig.Res.GOLD and TaxCollector.has_collector(grid):
-			var tax := Lang.t(TAX_NOTE) % TaxCollector.rate(grid.age())
+		elif res == EconomyConfig.Res.GOLD and (TaxCollector.has_collector(grid) or GoldMine.level_of(grid) >= 1):
+			var daily := GoldMine.gold_per_day(GoldMine.level_of(grid))
+			if TaxCollector.has_collector(grid):
+				daily += TaxCollector.rate(grid.age())
+			var tax := Lang.t(TAX_NOTE) % daily
 			note = tax if rates[res] == 0 else "%s %s" % [note, tax]
 			col = Palette.VALID
 		out.append(row(Icon.RES, res, Lang.t(EconomyConfig.NAMES[res]), value, note, col))

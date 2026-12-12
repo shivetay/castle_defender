@@ -35,8 +35,10 @@ func test_two_by_two_art_unchanged() -> bool:
 	for kind in BuildingTypes.count():
 		if BuildingTypes.size_of(kind) != Vector2i(2, 2) and not GROWN_3X2.has(kind) and kind != K.BARRACKS:
 			continue
-		if kind == K.NOTICE_BOARD or kind == K.SIEGE_WORKSHOP or kind == K.TAX_COLLECTOR:
-			continue  # Tablica (#707), Warsztat oblężniczy (#662) i Poborca (#372) doszły po złotym hashu; rysunki mają własne testy
+		if kind == K.NOTICE_BOARD or kind == K.SIEGE_WORKSHOP or kind == K.TAX_COLLECTOR or kind == K.GOLD_MINE:
+			# Tablica (#707), Warsztat oblężniczy (#662), Poborca (#372) i Kopalnia złota (#1036) doszły po złotym hashu;
+			# rysunki mają własne testy
+			continue
 		if BuildConfig.start_level(kind) > 1:
 			continue  # budynki epoki II z #102 (Młyn, #388) doszły po złotym hashu; ich rysunki ma test_mill
 		for level in range(0, 7):

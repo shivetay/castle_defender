@@ -80,6 +80,9 @@ const BASE_COST := {
 	## V.1 = 35700/28560/19040. Do tego 10 złota bazowo (decyzja właścicielki, #959), czyli V.1 = 2380 złota; złoto nie ma
 	## limitu pojemności.
 	K.BASTION: [150, 120, 80, 10],
+	## Kopalnia złota (#1036, ADR 0148): TYMCZASOWY koszt bazowy w skali Kamieniołomu, więcej kamienia; do tego złoto
+	## każdego poziomu (GOLD_LEVEL_GOLD).
+	K.GOLD_MINE: [80, 60, 20, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -92,7 +95,7 @@ const BASE_TIME_S := {
 	K.MILL: 50, K.CHARCOAL_BURNER: 45, K.ORE_MINE: 50, K.FORGE: 55, K.ARMORER: 60,
 	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10, K.PLATFORM: 20, K.ROUND_TOWER: 60,
 	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65, K.SIEGE_WORKSHOP: 60,
-	K.TAX_COLLECTOR: 60, K.STAKES: 10, K.ROPEMAKER: 40, K.FOUNDRY: 65, K.BASTION: 60,
+	K.TAX_COLLECTOR: 60, K.STAKES: 10, K.ROPEMAKER: 40, K.FOUNDRY: 65, K.BASTION: 60, K.GOLD_MINE: 50,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -107,7 +110,7 @@ const REQUIRED_TECH := {
 	K.CHARCOAL_BURNER: "G22", K.ORE_MINE: "G23", K.FORGE: "A48", K.ARMORER: "A49",
 	K.CROSSBOW_WORKSHOP: "A8", K.WATER_MOAT: "O10", K.ROUND_TOWER: "O8", K.CHAPEL: "U1",
 	K.GUNSMITH: "A55", K.POWDER_HOUSE: "G10", K.TAX_COLLECTOR: "G28", K.STAKES: "O4",
-	K.ROPEMAKER: "G29", K.FOUNDRY: "G13", K.BASTION: "O14",
+	K.ROPEMAKER: "G29", K.FOUNDRY: "G13", K.BASTION: "O14", K.GOLD_MINE: "G30",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -136,6 +139,14 @@ const COUNT_LIMITS := {
 const MAX_BUILDING_SLOTS := 4
 ## Cena kolejnego miejsca rośnie: pierwsze 300 zł, drugie 800, trzecie 1500, czwarte 2500 (decyzja właścicielki, #1025).
 const BUILDING_SLOT_GOLD: Array[int] = [300, 800, 1500, 2500]
+## Budynki złota (#1035, ADR 0148): GOLD_LEVELS_PER_AGE poziomów na epokę zamiast Ages.LEVELS_PER_AGE (epoka I poz. 1–3,
+## II 4–6, III 7–9, IV 10–12, V 13–15), a każdy poziom kosztuje też złoto: GOLD_LEVEL_GOLD to złoto poziomów 1–3 epoki I,
+## a każda kolejna epoka ×GOLD_AGE_PERCENT / 100 (zaokrąglone w dół po każdej epoce). Kopalnia 10/20/30 zł w epoce I,
+## 25/50/75 w epoce II. Odlewnia, Mennica i Kantor dołączą do tej tabeli. Serwer liczy to samo (`private.build_cost`,
+## `private.castle_buildings_problem`). TYMCZASOWE.
+const GOLD_LEVELS_PER_AGE := 3
+const GOLD_LEVEL_GOLD := {K.GOLD_MINE: [10, 20, 30]}
+const GOLD_AGE_PERCENT := 250
 ## Najwyższy poziom rodzaju (narastająco), gdy kończy się przed ostatnią epoką: Częstokół (#390, ADR 0092) tylko
 ## w epoce II, do poziomu 10. Bez wpisu budynek rośnie z Dworem do Ages.MAX_TOTAL_LEVEL.
 const LAST_LEVEL := {K.STAKES: 10}
@@ -259,7 +270,69 @@ static func cost(kind: int, level: int) -> Array[int]:
 	for amount: int in base:
 		@warning_ignore("integer_division")
 		out.append(amount * COST_PERCENT[lv - 1] / 100)
+	out[EconomyConfig.Res.GOLD] += gold_level_cost(kind, lv)
 	return out
+
+
+## Czy `kind` to budynek złota (GOLD_LEVEL_GOLD): 3 poziomy na epokę i złoto za każdy poziom (ADR 0148).
+static func is_gold_building(kind: int) -> bool:
+	return GOLD_LEVEL_GOLD.has(kind)
+
+
+## Złoto za poziom `level` budynku złota `kind`: złoto poziomu w epoce I ×GOLD_AGE_PERCENT / 100 za każdą kolejną
+## epokę; 0 dla innych budynków i poziomów ponad ostatni (GOLD_LEVELS_PER_AGE × Ages.COUNT).
+static func gold_level_cost(kind: int, level: int) -> int:
+	if not is_gold_building(kind) or level < 1 or level > GOLD_LEVELS_PER_AGE * Ages.COUNT:
+		return 0
+	var gold := int((GOLD_LEVEL_GOLD[kind] as Array)[(level - 1) % GOLD_LEVELS_PER_AGE])
+	for i in level_age(kind, level):
+		@warning_ignore("integer_division")
+		gold = gold * GOLD_AGE_PERCENT / 100
+	return gold
+
+
+## Epoka poziomu `level` budynku `kind` (0 = I): budynek złota liczy po GOLD_LEVELS_PER_AGE poziomów, reszta jak
+## Ages.of_level. Plac budowy (poziom 0) to epoka I.
+static func level_age(kind: int, level: int) -> int:
+	if not is_gold_building(kind):
+		return Ages.of_level(level)
+	if level < 1:
+		return 0
+	@warning_ignore("integer_division")
+	return clampi((level - 1) / GOLD_LEVELS_PER_AGE, 0, Ages.COUNT - 1)
+
+
+## Poziom w obrębie epoki budynku `kind` (1–3 dla budynku złota, 1–5 dla reszty; 0 dla placu budowy).
+static func level_local(kind: int, level: int) -> int:
+	if not is_gold_building(kind):
+		return Ages.local_level(level)
+	if level < 1:
+		return 0
+	return level - level_age(kind, level) * GOLD_LEVELS_PER_AGE
+
+
+## Czy budowa poziomu `level` przenosi budynek `kind` do nowej epoki (jak Ages.is_age_step, budynek złota po 3).
+static func is_age_step(kind: int, level: int) -> bool:
+	return level_age(kind, level) > 0 and level_local(kind, level) == 1
+
+
+## Krótki poziom budynku `kind` do kolejki i list (jak Ages.short_level, np. „II.1” dla Kopalni złota na poziomie 4).
+static func short_level(kind: int, level: int) -> String:
+	if not is_gold_building(kind):
+		return Ages.short_level(level)
+	if level_age(kind, level) == 0:
+		return str(maxi(level, 0))
+	return "%s.%d" % [TechTree.AGE_NUMERALS[level_age(kind, level)], level_local(kind, level)]
+
+
+## Stan poziomu na karcie budynku `kind` (jak Ages.level_status, budynek złota „poziom 1/3, epoka II”).
+static func level_status(kind: int, level: int) -> String:
+	if not is_gold_building(kind):
+		return Ages.level_status(level)
+	var text := Lang.t("poziom %d/%d") % [level_local(kind, level), GOLD_LEVELS_PER_AGE]
+	if level_age(kind, level) > 0:
+		text += Lang.t(", epoka %s") % TechTree.AGE_NUMERALS[level_age(kind, level)]
+	return text
 
 
 ## Koszt odcinka wału albo palisady z `length` kratek (#371): koszt poziomu ×długość, a przy
@@ -316,7 +389,7 @@ static func start_level(kind: int) -> int:
 ## epoki (1, 6, 11, 16, 21), ale nie niżej niż start rodzaju (start_level). Budynek bez poziomów stoi zawsze
 ## na start_level.
 static func age_start_level(kind: int, age: int) -> int:
-	if not BuildingTypes.has_levels(kind):
+	if not BuildingTypes.has_levels(kind) or is_gold_building(kind):
 		return start_level(kind)
 	return maxi(start_level(kind), Ages.total_level(clampi(age, 0, Ages.COUNT - 1), 1))
 
@@ -324,12 +397,13 @@ static func age_start_level(kind: int, age: int) -> int:
 ## Epoki, od których gracz może postawić nowy budynek `kind` przy Dworze `manor_level` i badaniach
 ## `research` (#664, ADR 0064): od epoki rodzaju (FIRST_AGE) do epoki Dworu (najwyżej epoki LAST_LEVEL), bez epok, dla których brakuje
 ## technologii poziomów od startu rodzaju do pierwszego poziomu epoki (level_techs, np. U3 dla Kaplicy).
-## Budynek bez poziomów ma tylko epokę rodzaju. Pusta: budynek jeszcze nie wchodzi do gry.
+## Budynek bez poziomów i budynek złota (ADR 0148, rośnie od poziomu 1 po 3 na epokę) mają tylko epokę rodzaju.
+## Pusta: budynek jeszcze nie wchodzi do gry.
 static func build_ages(kind: int, manor_level: int, research: Research) -> Array[int]:
 	var first := int(FIRST_AGE.get(kind, 0))
 	var top := Ages.of_level(clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL))))
 	var out: Array[int] = []
-	if not BuildingTypes.has_levels(kind):
+	if not BuildingTypes.has_levels(kind) or is_gold_building(kind):
 		if first <= top:
 			out.append(first)
 		return out
@@ -378,12 +452,15 @@ static func new_time_ms(kind: int, level: int) -> int:
 ## Najwyższy poziom budynku `kind` przy Dworze na poziomie `manor_level` (oba narastająco). Budynek
 ## nie może przerosnąć zamku, więc do kolejnej epoki wchodzi dopiero po przebudowie Dworu i ze swojego
 ## poziomu 5 tej epoki. Sam Dwór rośnie do końca ostatniej otwartej epoki (Ages.MAX_OPEN_LEVEL, epoka V jeszcze
-## zamknięta). Rodzaj z LAST_LEVEL (Częstokół) nie rośnie ponad swój ostatni poziom.
+## zamknięta). Rodzaj z LAST_LEVEL (Częstokół) nie rośnie ponad swój ostatni poziom. Budynek złota (ADR 0148) rośnie
+## do ostatniego ze swoich GOLD_LEVELS_PER_AGE poziomów epoki Dworu (3 w epoce I, 6 w II … 15 w V).
 static func max_level(kind: int, manor_level: int) -> int:
 	if kind == BuildingTypes.Kind.MANOR:
 		return Ages.MAX_OPEN_LEVEL
 	if not BuildingTypes.has_levels(kind):
 		return 1
+	if is_gold_building(kind):
+		return GOLD_LEVELS_PER_AGE * (Ages.of_level(clampi(manor_level, 1, Ages.MAX_TOTAL_LEVEL)) + 1)
 	return clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL)))
 
 

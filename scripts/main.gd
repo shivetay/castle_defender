@@ -1444,7 +1444,8 @@ func _tick() -> void:
 	if not deserted.is_empty():
 		_save()
 	for o in done:
-		hud.message = Lang.t("Ukończono: %s, poziom %s") % [BuildingTypes.name_of(o.kind, research, o.level), Ages.short_level(o.level)]
+		hud.message = Lang.t("Ukończono: %s, poziom %s") % [BuildingTypes.name_of(o.kind, research, o.level),
+				BuildConfig.short_level(o.kind, o.level)]
 		# Dwór rośnie tylko przebudową na nową epokę (ADR 0123)
 		if o.kind == BuildingTypes.Kind.MANOR:
 			_on_new_age(now)
@@ -4668,13 +4669,14 @@ func _on_mail_claim(message_id: int) -> void:
 		mail_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
 
-## Stan skrzyni Poborcy z serwera (#372): skrzynia obok portretu od 1 zł; bez sieci zostaje ostatni znany stan.
+## Stan skrzyni złota z serwera (#372, Kopalnia złota #1036): skrzynia obok portretu od 1 zł; bez sieci zostaje ostatni
+## znany stan.
 func _on_tax_loaded(status: TaxNet.Status, ok: bool) -> void:
 	if not ok:
 		return
 	_tax = status
 	_tax_known = true
-	hud.tax_gold = status.gold if status != null else 0
+	hud.tax_gold = status.total() if status != null else 0
 	if _selected_id != 0:
 		_refresh_card()
 
@@ -5194,7 +5196,7 @@ func _refresh_card() -> void:
 	var kind := grid.kinds[_selected_id]
 	var level := grid.levels[_selected_id]
 	var pending := queue.has_order(_selected_id)
-	var status := Ages.level_status(level) if BuildingTypes.has_levels(kind) else ""
+	var status := BuildConfig.level_status(kind, level) if BuildingTypes.has_levels(kind) else ""
 	if kind == BuildingTypes.Kind.KEEP:
 		status = keep_status(level)
 	elif kind == BuildingTypes.Kind.MANOR:
@@ -5229,6 +5231,10 @@ func _refresh_card() -> void:
 		# skrzynia Poborcy (#372): stan z serwera, odbiór przy portrecie władcy
 		hud.card_info = TaxNet.card_info(_tax, TaxCollector.rate(grid.age()), Time.get_ticks_msec(), _tax_known)
 		hud.card_info_missing = PackedStringArray()
+	elif kind == BuildingTypes.Kind.GOLD_MINE and level >= 1 and not pending:
+		# Kopalnia złota (#1036): złoto w skrzyni z serwera, pod nim koszt ulepszenia
+		hud.card_info = state_card_info(TaxNet.mine_card_info(_tax, level, Time.get_ticks_msec(), _tax_known), kind, level,
+				hud.card_info)
 	elif kind == BuildingTypes.Kind.TROPHY:
 		hud.card_info = trophy_card_info(grid.trophies.get(_selected_id, Vector3i.ZERO) as Vector3i)
 		hud.card_info_missing = PackedStringArray()
@@ -5267,13 +5273,16 @@ static func ruin_second(remaining_ms: int) -> int:
 
 ## Co budynek daje na swoim poziomie `level` (#673), do rzędu „Daje:” karty: surowiec na godzinę (z bonusem
 ## badań) z ikoną surowca albo towary wytwórcy z ikonami, a Poborca podatkowy (#372) złoto na dobę w epoce zamku
-## `age`. Przed ukończeniem (poziom 0) nic.
+## `age`, Kopalnia złota (#1036) złoto na dobę swojego poziomu. Przed ukończeniem (poziom 0) nic.
 static func card_output(kind: int, level: int, research: Research = null, age: int = 0) -> Array:
 	var out: Array = []
 	if level < 1:
 		return out
 	if kind == BuildingTypes.Kind.TAX_COLLECTOR:
 		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+%d/24 h" % TaxCollector.rate(age)])
+		return out
+	if kind == BuildingTypes.Kind.GOLD_MINE:
+		out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+%d/24 h" % GoldMine.gold_per_day(level)])
 		return out
 	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
 		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
@@ -5383,8 +5392,8 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 	var verb := Lang.t("Ulepsz")
 	if kind == BuildingTypes.Kind.MANOR:
 		verb = Lang.t("Przebuduj")
-	elif Ages.is_age_step(next):
-		verb = Ages.age_name(Ages.of_level(next))
+	elif BuildConfig.is_age_step(kind, next):
+		verb = Ages.age_name(BuildConfig.level_age(kind, next))
 	return "%s: %s, %s%s" % [verb, Hud.cost_text(BuildConfig.segment_cost(kind, next, length)),
 			Hud.time_text(_build_time(kind, next, perk, ruler) * length), BuildQueue.capacity_gain_text(kind, next)]
 
@@ -5411,11 +5420,11 @@ static func upgrade_needs(kind: int, level: int, manor_level: int, pending: bool
 	var lacking := BuildQueue.missing_techs(kind, level + 1, research)
 	if not lacking.is_empty():
 		return Lang.t("Wymaga: %s %s") % [lacking[0], TechTree.tech_name(lacking[0])]
-	if level + 1 <= manor_level:
+	if level + 1 <= BuildConfig.max_level(kind, manor_level):
 		return Lang.t("Wymaga: tylko surowców")
-	if Ages.of_level(level + 1) >= Ages.OPEN_COUNT:
+	if BuildConfig.level_age(kind, level + 1) >= Ages.OPEN_COUNT:
 		return Ages.locked_text()
-	return Lang.t("Wymaga: Dwór w epoce %s") % TechTree.AGE_NUMERALS[Ages.of_level(level + 1)]
+	return Lang.t("Wymaga: Dwór w epoce %s") % TechTree.AGE_NUMERALS[BuildConfig.level_age(kind, level + 1)]
 
 
 ## Czy wymagania następnego poziomu są spełnione (kolor linii „Wymaga:”: zielony albo czerwony).
@@ -5430,7 +5439,8 @@ func _on_upgrade() -> void:
 	var result := queue.order_upgrade(grid, economy, _selected_id, _now_ms(), research)
 	if result == BuildQueue.Result.OK:
 		var o := queue.order_for(_selected_id)
-		hud.message = Lang.t("Ulepszanie do poziomu %s, %s") % [Ages.short_level(o.level), Hud.format_time(o.duration_ms)]
+		hud.message = Lang.t("Ulepszanie do poziomu %s, %s") % [BuildConfig.short_level(o.kind, o.level),
+				Hud.format_time(o.duration_ms)]
 		_save()
 	elif result == BuildQueue.Result.NEEDS_MANOR or result == BuildQueue.Result.NEEDS_TECH:
 		hud.message = queue.upgrade_hint(grid, _selected_id, research)

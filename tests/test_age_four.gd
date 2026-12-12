@@ -137,7 +137,8 @@ func test_age_four_curve() -> bool:
 func test_nothing_cheaper_or_shorter_on_15_to_16() -> bool:
 	for kind in K.size():
 		# Dwór ma jeden poziom na epokę (ADR 0123): jego przebudowy porównuje test_age_balance
-		if kind == K.MANOR:
+		# budynek złota (#1036) kończy się na poziomie 15 (3 poziomy na epokę), więc poziomu 16 nie ma
+		if kind == K.MANOR or BuildConfig.is_gold_building(kind):
 			continue
 		var a := BuildConfig.cost(kind, 15)
 		var b := BuildConfig.cost(kind, 16)
@@ -265,8 +266,9 @@ func test_other_buildings_share_one_age_four_art() -> bool:
 	for kind in BuildingTypes.count():
 		# Dwór, budowle epoki IV (Rusznikarnia, #620, AgeIvBuildingArt) i Mur obniżony (#613) mają własny rysunek
 		# na każdym poziomie (test_lowered_wall); trofeum (#822, #877) ma poziomy rysunku z ligi i miejsca, bez epok;
-		# Odlewnia dział (#960) stoi dopiero od 21 i ma rysunek epoki V (test_foundry)
-		if kind == K.MANOR or kind == K.TROPHY or AgeIvBuildingArt.draws(kind, 16) \
+		# Odlewnia dział (#960) stoi dopiero od 21 i ma rysunek epoki V (test_foundry); budynek złota (#1036) kończy się
+		# na 15 (test_gold_mine)
+		if kind == K.MANOR or kind == K.TROPHY or BuildConfig.is_gold_building(kind) or AgeIvBuildingArt.draws(kind, 16) \
 				or AgeIvBuildingArt.draws_wall(kind, 16) or AgeVBuildingArt.draws(kind, 21):
 			continue
 		var iii := BuildingArt.make_image(kind, 15, BuildingTypes.State.INTACT, 0b1010)

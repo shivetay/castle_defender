@@ -1640,7 +1640,6 @@ Kronikarz poprawił przebieg bitwy,The chronicler corrected the battle
 Kronika zaginęła: bez łupu,The chronicle was lost: no loot
 Kronikarz dokończył bitwę pod Twoją nieobecność,The chronicler finished the battle while you were away
 Bitwa przerwana: bez łupu,Battle interrupted: no loot
-Podatki:,Taxes:
 Skrzynia jest pusta,The chest is empty
 Na Tablicy nie ma jeszcze wieści,No news on the Notice board yet
 Wczytuję wyniki sezonu,Loading season results
@@ -2126,3 +2125,14 @@ Równo,Even
 skupienie: %s,focus: %s
 Brak wytwórców z kilkoma wyrobami,No workshops with several products
 "Skupienie: w Statystykach Dworu (Produkcja) przelewasz moc budynku na wybrane wyroby. Więcej jednego, mniej pozostałych.","Focus: in the Manor statistics (Production) you shift a building's capacity to chosen products. More of one, less of the rest."
+Kopalnia złota,Gold mine
+skrót:Szyb złota,Gold mine
+"budynek Kopalnia złota: złoto do skrzyni, warunek przejścia I → II","building Gold mine: gold to the chest, needed for I → II"
+"Jedna na zamek; złoto do skrzyni Poborcy, 3 poziomy na epokę","One per castle; gold to the tax chest, 3 levels per age"
+Skrzynia złota:,Gold chest:
+Skrzynia: +%d zł co %s od zapisu zamku,Chest: +%d gold every %s from castle save
+"Skrzynia pełna: %d zł z kopalni, odbierz przy portrecie","Chest full: %d gold from the mine, collect at the portrait"
+"Z kopalni %d zł, +%d zł za %s","Mine: %d gold, +%d gold in %s"
+"Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto.","Gold building: %d levels per Manor age, and every level also costs gold."
+"Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku.","The server counts gold for full cycles: every 24 h on level 1, every 16 h on 2, every 8 h from 3, %d gold each, and from level 4 every level adds +%d gold per cycle. A level change closes the running cycle."
+"Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób.","Gold waits in the chest by the ruler's portrait, shared with the Tax collector: one collection takes both. The chest holds %d days."
