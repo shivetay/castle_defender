@@ -254,6 +254,15 @@ func test_building_entries() -> bool:
 			"Kopalnia złota: cykle (#1036)")
 	assert_true(gold_mine.contains("wspólnej z Poborcą") and gold_mine.contains("mieści 7 dób"), "Kopalnia złota: skrzynia")
 	assert_true(gold_mine.contains("Wymaga badania: Kopalnia złota"), "Kopalnia złota: G30")
+	assert_true(gold_mine.contains("Odlewnia złota dokłada 1 zł") and gold_mine.contains("daje 3 zł zamiast 2"),
+			"Kopalnia złota: premia Odlewni (#1038)")
+	var gold_foundry := _text(_find(buildings, BuildingTypes.name_of(K.GOLD_FOUNDRY)))
+	assert_true(gold_foundry.contains("Epoka II") and gold_foundry.contains("3 poziomy na epokę Dworu"),
+			"Odlewnia złota: epoka II, budynek złota (#1038)")
+	assert_true(gold_foundry.contains("daje 3 zł zamiast 2") and gold_foundry.contains("zamyka cykl Kopalni"),
+			"Odlewnia złota: premia i zamknięcie cyklu")
+	assert_true(gold_foundry.contains("do poziomu II.3") and gold_foundry.contains("Wymaga badania: Złotnictwo"),
+			"Odlewnia złota: koniec epoki II i G31")
 	var collector := _text(_find(buildings, BuildingTypes.name_of(K.TAX_COLLECTOR)))
 	assert_true(collector.contains("0% / +5% / +10%") and collector.contains("(+10% to -10)")
 			and collector.contains("po 24 h"), "Poborca: podatek z danych (#1037)")

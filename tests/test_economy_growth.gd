@@ -10,8 +10,8 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_ba
 const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 ## Najnowsza wersja `private.consumption_max` (#964: drewno gwintówki).
 const MILL_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
-## Najnowszy koszt budowy (`private.build_cost`, od #1036 z Kopalnią złota).
-const BUILD_MIGRATION := "res://supabase/migrations/20270126100000_gold_mine.sql"
+## Najnowszy koszt budowy (`private.build_cost`, od #1038 z Odlewnią złota).
+const BUILD_MIGRATION := "res://supabase/migrations/20270129100000_gold_foundry.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji
 ## z liczbami ADR 0145).
 const BONUS_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
@@ -19,8 +19,8 @@ const BONUS_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_n
 const PRODUCTION_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #1036 w migracji Kopalni złota).
-const MANOR_MIGRATION := "res://supabase/migrations/20270126100000_gold_mine.sql"
+## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #1038 w migracji Odlewni złota).
+const MANOR_MIGRATION := "res://supabase/migrations/20270129100000_gold_foundry.sql"
 const R := EconomyConfig.Res
 
 

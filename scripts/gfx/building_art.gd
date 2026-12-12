@@ -1433,6 +1433,13 @@ static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vec
 			HouseKit.stamp(img, at + Vector2i(0, 5), ["bGGgb", "baaab", ".O.O."] as Array[String])
 			if big:
 				HouseKit.stamp(img, at + Vector2i(0, 9), ["bGgGb", "baaab", ".O.O."] as Array[String])
+		BuildingTypes.Kind.GOLD_FOUNDRY:
+			# murowany piec z żarem i tyglem płynnego złota (#1038), przed nim forma z odlanymi sztabami; na wyższych
+			# poziomach druga forma
+			HouseKit.stamp(img, at, ["k.G.k", "kmGmk", "kOrOk", "mrgrm", "lllll"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 6), ["ddddd", "dGdGd", "ddddd"] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(0, 10), ["ddddd", "dGdGd", "ddddd"] as Array[String])
 		BuildingTypes.Kind.SCOUT_HOUSE:
 			# czatownia na żerdziach: pomost z rogiem sygnałowym, na wyższych poziomach z proporcem
 			HouseKit.stamp(img, at, ["ddddd", "dcccd", "dcbcd", "ddddd"] as Array[String])

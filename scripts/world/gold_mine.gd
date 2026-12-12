@@ -5,7 +5,8 @@ extends RefCounted
 ## serwer swoim zegarem (`public.tax_status`, `public.claim_tax`, kolumny `mine_*` tabeli `castle_tax`, migracja
 ## `*_gold_mine.sql`); zmiana poziomu zamyka okres (pełne cykle po starej stawce do skrzyni, niepełny przepada). Telefon
 ## tylko pokazuje stan z serwera. Ten sam rachunek jest tu (pending), żeby testy pilnowały zgodności z funkcją serwera.
-## Liczby TYMCZASOWE.
+## Gotowa Odlewnia złota (#1038, G31) dokłada FOUNDRY_GOLD do każdego cyklu (`bonus`, serwer: `castle_tax.mine_bonus`);
+## pojawienie się albo zniknięcie Odlewni zamyka okres jak zmiana poziomu. Liczby TYMCZASOWE.
 
 ## Ile czasu mieści skrzynia (MINE_CAP_MS w migracji): 7 dób. Kantor (#1040) podniesie ją do 10 dób.
 const CAP_MS := 7 * 24 * 3600 * 1000
@@ -15,6 +16,9 @@ const CYCLE_MS: Array[int] = [24 * 3600 * 1000, 16 * 3600 * 1000, 8 * 3600 * 100
 const BASE_GOLD := 2
 const BASE_LEVELS := 3
 const GROWTH_GOLD := 1
+## Premia gotowej Odlewni złota (#1038): +1 zł na cykl Kopalni (3 zł zamiast 2 na poziomach 1–3). Mennica (#1039) da
+## więcej (4 zł na cykl), wtedy bonus_of rozróżni poziom Odlewni.
+const FOUNDRY_GOLD := 1
 ## Najwyższy poziom Kopalni: 3 poziomy w każdej z 5 epok (BuildConfig.GOLD_LEVELS_PER_AGE).
 const MAX_LEVEL := BuildConfig.GOLD_LEVELS_PER_AGE * Ages.COUNT
 const DAY_MS := 24 * 3600 * 1000
@@ -27,25 +31,36 @@ static func cycle_ms(level: int) -> int:
 	return CYCLE_MS[mini(level, CYCLE_MS.size()) - 1]
 
 
-## Złoto za jeden cykl na poziomie `level` (0 przed ukończeniem): 2 zł do poziomu 3, potem +1 zł na poziom.
-static func gold_per_cycle(level: int) -> int:
+## Złoto za jeden cykl na poziomie `level` (0 przed ukończeniem): 2 zł do poziomu 3, potem +1 zł na poziom, plus premia
+## budynków złota `bonus` (bonus_of, Odlewnia złota +1).
+static func gold_per_cycle(level: int, bonus: int = 0) -> int:
 	if level < 1:
 		return 0
-	return BASE_GOLD + GROWTH_GOLD * maxi(level - BASE_LEVELS, 0)
+	return BASE_GOLD + GROWTH_GOLD * maxi(level - BASE_LEVELS, 0) + maxi(bonus, 0)
 
 
-## Złoto na dobę na poziomie `level` (do karty i statystyk, zaokrąglone w dół).
-static func gold_per_day(level: int) -> int:
+## Złoto na dobę na poziomie `level` z premią `bonus` (do karty i statystyk, zaokrąglone w dół).
+static func gold_per_day(level: int, bonus: int = 0) -> int:
 	if level < 1:
 		return 0
 	@warning_ignore("integer_division")
-	return gold_per_cycle(level) * DAY_MS / cycle_ms(level)
+	return gold_per_cycle(level, bonus) * DAY_MS / cycle_ms(level)
 
 
-## Najwięcej złota w pełnej skrzyni: najwyższy poziom, pełne cykle w CAP_MS. Większa liczba z serwera to błąd.
+## Najwięcej złota w pełnej skrzyni: najwyższy poziom z premią Odlewni, pełne cykle w CAP_MS. Większa liczba z serwera
+## to błąd.
 static func gold_max() -> int:
 	@warning_ignore("integer_division")
-	return CAP_MS / cycle_ms(MAX_LEVEL) * gold_per_cycle(MAX_LEVEL)
+	return CAP_MS / cycle_ms(MAX_LEVEL) * gold_per_cycle(MAX_LEVEL, FOUNDRY_GOLD)
+
+
+## Premia do złota za cykl z budynków złota zamku (jak `private.mine_bonus`): FOUNDRY_GOLD, gdy stoi gotowa Odlewnia
+## złota (poziom 1+, ruina też się liczy, jak na serwerze), inaczej 0.
+static func bonus_of(grid: BuildGrid) -> int:
+	for id: int in grid.kinds:
+		if grid.kinds[id] == BuildingTypes.Kind.GOLD_FOUNDRY and int(grid.levels.get(id, 0)) >= 1:
+			return FOUNDRY_GOLD
+	return 0
 
 
 ## Poziom gotowej Kopalni w zamku (najwyższy, ruina też się liczy, jak na serwerze); 0 bez Kopalni albo z placem budowy.
@@ -68,10 +83,12 @@ static func open_cycles(since_ms: int, level: int, banked_ms: int, now_ms: int) 
 
 
 ## Złoto Kopalni w skrzyni jak w `public.tax_status`: złoto okresów zamkniętych (`banked_gold`, po stawkach dawnych
-## poziomów) i pełne cykle bieżącego okresu po stawce poziomu `level`. Zwraca [złoto, czas w skrzyni w ms].
-static func pending(banked_gold: int, banked_ms: int, since_ms: int, level: int, now_ms: int) -> Array[int]:
+## poziomów) i pełne cykle bieżącego okresu po stawce poziomu `level` z premią `bonus`. Zwraca [złoto, czas w skrzyni
+## w ms].
+static func pending(banked_gold: int, banked_ms: int, since_ms: int, level: int, now_ms: int, bonus: int = 0) -> Array[int]:
 	var open := open_cycles(since_ms, level, banked_ms, now_ms)
-	return [maxi(banked_gold, 0) + open * gold_per_cycle(level), clampi(banked_ms, 0, CAP_MS) + open * cycle_ms(level)]
+	return [maxi(banked_gold, 0) + open * gold_per_cycle(level, bonus),
+			clampi(banked_ms, 0, CAP_MS) + open * cycle_ms(level)]
 
 
 ## Ile ms do kolejnego cyklu okresu zaczętego w `since_ms` (0, gdy zegar stoi).

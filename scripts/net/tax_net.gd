@@ -96,7 +96,7 @@ static func parse_status(rows: Variant, ticks: int) -> Status:
 	s.mine_gold = _int(r.get("mine_gold", 0), -1)
 	s.mine_rate = _int(r.get("mine_rate", 0), -1)
 	if s.mine_gold < 0 or s.mine_gold > GoldMine.gold_max() or s.mine_rate < 0 \
-			or s.mine_rate > GoldMine.gold_per_cycle(GoldMine.MAX_LEVEL):
+			or s.mine_rate > GoldMine.gold_per_cycle(GoldMine.MAX_LEVEL, GoldMine.FOUNDRY_GOLD):
 		return null
 	var mine_next: Variant = r.get("mine_next_in_s")
 	s.mine_next_in_s = clampi(_int(mine_next, -1), 0, DAY_S) if mine_next != null else -1
@@ -171,12 +171,12 @@ static func raise_labels() -> PackedStringArray:
 
 ## Linia karty Kopalni złota (#1036): złoto Kopalni w skrzyni i odliczanie do następnego cyklu. Bez odpowiedzi serwera
 ## (`known` false) prośba o sieć; serwer bez zegara Kopalni (rusza z zapisem zamku z gotową Kopalnią) daje stawkę
-## poziomu `level` i czekanie.
-static func mine_card_info(status: Status, level: int, ticks: int, known: bool) -> String:
+## poziomu `level` z premią Odlewni złota `bonus` (#1038) i czekanie.
+static func mine_card_info(status: Status, level: int, ticks: int, known: bool, bonus: int = 0) -> String:
 	if not known:
 		return Lang.t("Skrzynia czeka na gońca")
 	if status == null or status.mine_rate <= 0:
-		return Lang.t("Skrzynia: +%d zł co %s od zapisu zamku") % [GoldMine.gold_per_cycle(level),
+		return Lang.t("Skrzynia: +%d zł co %s od zapisu zamku") % [GoldMine.gold_per_cycle(level, bonus),
 				Hud.format_time(GoldMine.cycle_ms(level))]
 	var next := status.mine_next_ms(ticks)
 	if next < 0:

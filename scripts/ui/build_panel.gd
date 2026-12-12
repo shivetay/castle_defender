@@ -112,6 +112,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.SIEGE_WORKSHOP: "Jeden na zamek; machiny wymagają swoich technologii",
 	BuildingTypes.Kind.TAX_COLLECTOR: "Jeden na zamek; złoto co dobę, podatek kosztem morale",
 	BuildingTypes.Kind.GOLD_MINE: "Jedna na zamek; złoto do skrzyni Poborcy, 3 poziomy na epokę",
+	BuildingTypes.Kind.GOLD_FOUNDRY: "Od epoki II, jedna na zamek; Kopalnia złota +1 zł na cykl",
 	BuildingTypes.Kind.KEEP: "Cel ataku. Po nagrodzie za sezon ma Kwaterę weteranów na karcie",
 	BuildingTypes.Kind.WATCHTOWER: "Oblężenie: 5 fal samouczka, potem fale bez końca z nagrodą",
 	BuildingTypes.Kind.TROPHY: "Nagroda za sezon PvP, kolor ligi; ozdoba bez premii",

@@ -344,7 +344,7 @@ static func economy_rows(grid: BuildGrid, research: Research, economy: Economy, 
 			if have >= caps[res]:
 				note += " " + Lang.t(FULL_NOTE)
 		elif res == EconomyConfig.Res.GOLD and (TaxCollector.has_collector(grid) or GoldMine.level_of(grid) >= 1):
-			var daily := GoldMine.gold_per_day(GoldMine.level_of(grid))
+			var daily := GoldMine.gold_per_day(GoldMine.level_of(grid), GoldMine.bonus_of(grid))
 			if TaxCollector.has_collector(grid):
 				daily += TaxCollector.rate(grid.age())
 			var tax := Lang.t(TAX_NOTE) % daily
