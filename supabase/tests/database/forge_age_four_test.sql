@@ -33,10 +33,10 @@ select is((select array[min(rate) filter (where good = 31), min(rate) filter (wh
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2], [7, 37, 16, 4, 0, 2, 2],
       [8, 12, 16, 8, 0, 2, 2]]}}')), '{65, 65, 39, 1600, 42}'::bigint[],
   'IV.1 przy pełnym skupieniu (#981): 65 toporów, 65 pik (Kuźnia ×5), 39 napierśników (×3) i 1600 kul (×4) na godzinę, plan 42 towarów');
-select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 15, 0, 0, 2, 2]]}}'), '{96, 0, 0, 0}'::bigint[],
-  'Kuźnia III.5: drewno tylko mieczy i halabard, ×2 przy pełnym skupieniu (#981)');
-select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}'), '{650, 0, 0, 0}'::bigint[],
-  'Kuźnia IV.1: 13 × (1 + 3 + 1 + 4 + 1) drewna (od #534 z puklerzem żelaznym), ×5 przy pełnym skupieniu (#981), bez złota (ADR 0033)');
+select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 15, 0, 0, 2, 2]]}}'), '{72, 0, 0, 0}'::bigint[],
+  'Kuźnia III.5: halabardy (3 drewna) × 12 × 2 przy pełnym skupieniu (#981), bez przepisów epoki IV');
+select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}'), '{260, 0, 0, 0}'::bigint[],
+  'Kuźnia IV.1: piki (4 drewna) × 13 × 5 przepisów przy pełnym skupieniu (#981), bez złota (ADR 0033)');
 
 -- ---- zbrojownia ----
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',

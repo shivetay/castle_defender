@@ -66,14 +66,6 @@ func reset_focus(producer: String) -> void:
 		focus[recipe] = GoodsConfig.FOCUS_DEFAULT
 
 
-## Czy wagi przepisów wytwórcy `producer` są równe (dzisiejsze tempo, bez skupienia).
-func is_even(producer: String) -> bool:
-	var recipes := GoodsConfig.recipes_of(producer)
-	for recipe in recipes:
-		if focus[recipe] != focus[recipes[0]]:
-			return false
-	return true
-
 
 func is_full(good: int) -> bool:
 	return amounts[good] >= GoodsConfig.capacity(good)

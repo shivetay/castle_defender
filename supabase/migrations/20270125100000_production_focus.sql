@@ -5,15 +5,18 @@
 -- Serwer nie czyta wag z zapisu (gracz zmienia je dowolnie między zapisami). Zamiast tego:
 -- - górna granica przyrostu każdego towaru (`private.goods_plan`) to tempo przy pełnym skupieniu: tempo przepisu w budynku
 --   razy liczba czynnych przepisów tego budynku (FOCUS_LINES). Wytwórca z jednym przepisem bez zmian;
--- - górna granica zużycia surowców (`private.consumption_max`) tak samo, bo skupienie na przepisie z większym wejściem
---   (np. pika z 4 drewna) zjada więcej niż dawne pełne tempo;
+-- - górna granica zużycia surowców (`private.consumption_max`) to w każdym budynku najdroższy przepis przy pełnym skupieniu
+--   (tempo × FOCUS_LINES × wejście), bo skupienie na przepisie z większym wejściem (np. pika z 4 drewna) zjada więcej niż
+--   dawne pełne tempo; maksimum, a nie suma, żeby nie poluzować ponad potrzebę limitu chowania surowców (`economy_hidden`);
 -- - nowy limit mocy na rodzaj wytwórcy (`private.focus_need`, wyzwalacz `castles_check_army_focus`): suma czasu pracy,
 --   jakiej wymagają towary z bilansu (`private.goods_balance`, potrzeba łącznie z rekrutacją, pułapkami i wejściami),
 --   nie przekracza czasu od poprzedniego zapisu razy liczba budynków tego rodzaju. Cykl przepisu kosztuje 3600000 /
 --   (najwyższe tempo pełnego skupienia tego przepisu w budynkach zamku) ms pracy, więc uczciwy podział zawsze się mieści,
 --   a podrobiony klient nie zrobi naraz pełnego skupienia każdego przepisu. Tolerancja jak przy towarach: 5 minut pracy
 --   każdego budynku łącznie, a kredyt (`castles.focus_credit`) najwyżej jeden cykl każdego przepisu (ułamki cykli).
---   Kod odmowy: focus_too_fast (HTTP 422, SQLSTATE PT422).
+--   Kod odmowy: focus_too_fast (HTTP 422, SQLSTATE PT422). Zamki sprzed migracji dostają na start pełny kredyt, bo telefon
+--   niesie ułamki cykli z czasu przed migracją;
+-- - wagi z zapisu (`goods.focus`) muszą być tablicą najwyżej FOCUS_RECIPES_MAX = 64 liczb 0–4, inaczej `bad_goods`.
 --
 -- Znane poluzowanie: budynki tego samego rodzaju na różnych poziomach liczą się jak najlepszy z nich (koszt cyklu z
 -- najwyższego tempa). Przy budynkach na jednym poziomie limit jest dokładny.
@@ -79,7 +82,8 @@ as $$
 $$;
 revoke all on function private.goods_plan(jsonb, jsonb) from public, anon, authenticated;
 
--- Górna granica zużycia surowców jak w `*_sharpshooter.sql`, przy pełnym skupieniu budynku (razy FOCUS_LINES).
+-- Górna granica zużycia surowców jak w `*_sharpshooter.sql`, przy pełnym skupieniu: w każdym budynku najdroższy przepis
+-- razy FOCUS_LINES (każdy podział mocy zużywa najwyżej tyle), potem suma budynków.
 create or replace function private.consumption_max(p_old jsonb, p_new jsonb)
 returns bigint[]
 language sql
@@ -92,10 +96,12 @@ as $$
     from jsonb_array_elements('[[9, 1, 3, {"0": 3, "1": 1}], [9, 1, 3, {"0": 2, "1": 1}], [9, 1, 2, {"0": 2, "1": 2}], [9, 1, 2, {"0": 5, "1": 1}], [11, 1, 2, {"0": 3}], [11, 3, 1, {"0": 4}], [12, 1, 3, {"0": 1}], [8, 1, 2, {"0": 1}], [8, 1, 2, {"0": 2}], [13, 1, 2, {"0": 1}], [14, 1, 3, {"0": 4}], [17, 1, 1, {"2": 10}], [34, 1, 2, {"0": 3}], [35, 1, 1, {"1": 2}], [36, 1, 1, {"0": 1}], [36, 1, 1, {"0": 3}], [38, 1, 1, {"0": 2}], [12, 11, 3, {"0": 1}], [12, 11, 3, {"0": 1}], [43, 1, 1, {"0": 1}], [36, 16, 1, {"0": 1}], [36, 16, 1, {"0": 4}], [12, 16, 3, {"0": 1}], [44, 1, 1, {"1": 1}], [36, 16, 1, {"0": 1}], [36, 21, 1, {"0": 4}], [43, 21, 1, {"0": 1}], [43, 21, 1, {"0": 1}]]'::jsonb) e
   )
   select array(
-    select coalesce((select sum(rec.cph * (array[100, 150, 200, 275, 350, 425, 500, 575, 650, 750, 850, 950, 1050, 1150, 1250, 1350, 1450, 1550, 1650, 1750, 1850, 1950, 2050, 2150, 2250])[b.level] / 100
-          * private.focus_lines(rec.kind, b.level) * (rec.ins ->> r::text)::bigint)
-        from rec join b on b.kind = rec.kind and b.level >= rec.min_level
-        where rec.ins ? r::text), 0)
+    select coalesce((select sum(m.top) from (
+          select max(rec.cph * (array[100, 150, 200, 275, 350, 425, 500, 575, 650, 750, 850, 950, 1050, 1150, 1250, 1350, 1450, 1550, 1650, 1750, 1850, 1950, 2050, 2150, 2250])[b.level] / 100
+            * private.focus_lines(rec.kind, b.level) * (rec.ins ->> r::text)::bigint) as top
+          from rec join b on b.kind = rec.kind and b.level >= rec.min_level
+          where rec.ins ? r::text
+          group by b.id) m), 0)
       + case when r = 2 then greatest(private.upkeep_all(p_old), private.upkeep_all(p_new)) else 0 end
     from generate_series(0, 3) r order by r)::bigint[]
 $$;
@@ -167,8 +173,15 @@ declare
   v_need bigint[];
   v_avail numeric;
   v_out jsonb := '{}';
+  v_focus jsonb := new.data -> 'goods' -> 'focus';
   r record;
 begin
+  -- wagi skupienia: tablica najwyżej FOCUS_RECIPES_MAX = 64 liczb 0..FOCUS_MAX (4); serwer ich nie liczy, ale trafiają
+  -- do zamku, który widzą inni gracze
+  if v_focus is not null and (jsonb_typeof(v_focus) <> 'array' or jsonb_array_length(v_focus) > 64
+      or exists (select 1 from jsonb_array_elements(v_focus) e where private.json_int(e, 0, 4) is null)) then
+    raise exception 'bad_goods' using errcode = 'PT422';
+  end if;
   -- serwer (service_role, migracje) pisze stan zaufany; limit dotyczy gracza
   if v_role not in ('authenticated', 'anon') then
     return new;
@@ -205,3 +218,11 @@ revoke all on function private.check_castle_army_focus() from public, anon, auth
 create trigger castles_check_army_focus
   before insert or update of data on public.castles
   for each row execute function private.check_castle_army_focus();
+
+-- Zamki sprzed migracji: pełny kredyt mocy (jeden cykl każdego przepisu), bo telefon niesie ułamki cykli z czasu przed
+-- migracją, a pierwszy zapis bez kredytu mógłby je odrzucić. Bez bump_revision, żeby telefony nie dostały konfliktu rewizji.
+alter table public.castles disable trigger castles_bump_revision;
+update public.castles c
+set focus_credit = coalesce((select jsonb_object_agg(f.kind::text, floor(f.cap_ms)::bigint)
+  from private.focus_need(c.data, c.data, array_fill(0::bigint, array[42])) f), '{}'::jsonb);
+alter table public.castles enable trigger castles_bump_revision;

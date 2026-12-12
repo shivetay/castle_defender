@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(16);
+select plan(20);
 
 -- bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt surowców bez limitu
 create function pg_temp.economy_free() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -127,6 +127,20 @@ alter table public.castles enable trigger castles_bump_revision;
 set local role authenticated;
 select throws_ok($$select pg_temp.push('{"10": 12, "13": 2}')$$, 'PT422', 'focus_too_fast',
   'po 4 minutach 2 topory (15 minut pracy) ponad tolerancję odrzucone');
+
+-- wagi z zapisu: tablica liczb 0–4, najwyżej 64
+reset role;
+select pg_temp.reset_castle(interval '1 hour', '{}');
+set local role authenticated;
+select lives_ok($$update public.castles set data = jsonb_set(pg_temp.castle('{}'), '{goods,focus}', '[0, 4, 2, 2]')
+    where player_id = '00000000-0000-0000-0000-0000000981a1'$$, 'wagi 0–4 przechodzą');
+select throws_ok($$update public.castles set data = jsonb_set(pg_temp.castle('{}'), '{goods,focus}', '[5]')
+    where player_id = '00000000-0000-0000-0000-0000000981a1'$$, 'PT422', 'bad_goods', 'waga 5 odrzucona');
+select throws_ok($$update public.castles set data = jsonb_set(pg_temp.castle('{}'), '{goods,focus}', '{"0": 1}')
+    where player_id = '00000000-0000-0000-0000-0000000981a1'$$, 'PT422', 'bad_goods', 'wagi nie w tablicy odrzucone');
+select throws_ok($$update public.castles set data = jsonb_set(pg_temp.castle('{}'), '{goods,focus}',
+    to_jsonb(array_fill(2, array[65])))
+    where player_id = '00000000-0000-0000-0000-0000000981a1'$$, 'PT422', 'bad_goods', 'ponad 64 wagi odrzucone');
 
 -- gracz nie ustawi kredytu i nie woła funkcji serwera
 select throws_ok($$update public.castles set focus_credit = '{"9": 999999999}'

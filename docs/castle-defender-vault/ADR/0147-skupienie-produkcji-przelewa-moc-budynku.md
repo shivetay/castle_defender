@@ -39,6 +39,9 @@ Właścicielka chce móc wskazać, na czym produkcja ma się skupić, i to w ekr
   na towary z bilansu (koszt cyklu: 3600000 ms / najwyższe tempo pełnego skupienia tego przepisu w zamku) najwyżej czas
   od poprzedniego zapisu razy liczba budynków tego rodzaju. Tolerancja 5 minut pracy na budynek, kredyt
   `castles.focus_credit` najwyżej jeden cykl każdego przepisu i ujemny najwyżej do tolerancji. Odmowa: `focus_too_fast`.
+  Zamki sprzed migracji dostają na start pełny kredyt (telefon niesie ułamki cykli). Górna granica zużycia surowców
+  to w każdym budynku najdroższy przepis przy pełnym skupieniu (maksimum, nie suma), żeby nie poluzować ponad
+  potrzebę limitu chowania surowców. Wagi z zapisu muszą być tablicą najwyżej 64 liczb 0–4, inaczej `bad_goods`.
 - Bez flagi z panelu admina.
 
 ## Rozważane opcje

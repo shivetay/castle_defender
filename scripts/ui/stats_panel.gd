@@ -442,6 +442,14 @@ static func recipe_label(recipe: int, active: Array[int]) -> String:
 	return label
 
 
+## Czy czynne przepisy `active` mają równe wagi (dawne tempo, bez skupienia); zablokowane przepisy się nie liczą.
+static func is_even(goods: Goods, active: Array[int]) -> bool:
+	for r in active:
+		if goods.focus[r] != goods.focus[active[0]]:
+			return false
+	return true
+
+
 ## Udział przepisu w mocy wytwórcy w procentach (waga przez sumę wag czynnych przepisów).
 static func share_percent(goods: Goods, recipe: int, active: Array[int]) -> int:
 	var total := 0
@@ -461,7 +469,7 @@ static func production_rows(grid: BuildGrid, goods: Goods, which: int) -> Array:
 		var active := active_recipes(producers, producer)
 		if which == Sub.GENERAL:
 			var line := row(Icon.NONE, 0, name, "", Lang.t(EVEN_NOTE))
-			if not goods.is_even(producer):
+			if not is_even(goods, active):
 				var top := active[0]
 				for r in active:
 					if goods.focus[r] > goods.focus[top]:

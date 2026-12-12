@@ -25,8 +25,8 @@ select is((select min(rate) filter (where good = 36)
 select is((select min(rate) filter (where good = 36)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 15, 0, 0, 2, 2]]}}')),
   0::bigint, 'Kuźnia III.5: bez puklerzy');
-select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}'), '{650, 0, 0, 0}'::bigint[],
-  'Kuźnia IV.1: drewno także na puklerze (13 × 1), ×5 przy pełnym skupieniu (#981), bez złota (ADR 0033)');
+select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}'), '{260, 0, 0, 0}'::bigint[],
+  'Kuźnia IV.1: piki (4 drewna) × 13 × 5 przepisów przy pełnym skupieniu (#981), bez złota (ADR 0033)');
 select is((select b.need_all from private.goods_balance('{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}',
       jsonb_build_object('grid', '{"buildings": [[6, 36, 16, 0, 0, 2, 2]]}'::jsonb, 'goods',
         jsonb_build_object('amounts', to_jsonb(array_fill(0, array[36]) || 5))), '[]', 3600000) b where b.good = 23),

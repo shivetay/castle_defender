@@ -142,7 +142,7 @@ func test_save_and_load_weights() -> bool:
 	assert_eq(legacy.focus[0], GoodsConfig.FOCUS_MAX, "zła waga z zapisu przycięta")
 	assert_eq(legacy.focus[1], 0, "ujemna waga z zapisu to 0")
 	g.reset_focus("bowstring")
-	assert_true(g.is_even("bowstring"), "Równo: wagi wytwórcy równe")
+	assert_true(StatsPanel.is_even(g, GoodsConfig.recipes_of("bowstring")), "Równo: wagi wytwórcy równe")
 	return true
 
 
@@ -186,6 +186,12 @@ func test_production_rows() -> bool:
 	archery = StatsPanel.production_rows(grid, goods, StatsPanel.Sub.ARCHERY)
 	assert_eq(archery[2][5], "66%", "4 z 6 wag, w dół")
 	assert_eq(archery[2][4], "%d/h" % goods.cycles_per_hour(flax, Goods.producers(grid)), "tempo z wagami")
+	# waga zablokowanego przepisu (łuk refleksyjny od poziomu 3) nie robi skupienia
+	var reflex := _recipe("bowyer", G.REFLEX_BOW)
+	goods.set_focus(reflex, 0)
+	var bowyer_active := GoodsConfig.recipes_at("bowyer", 1)
+	assert_eq(bowyer_active, [reflex - 1] as Array[int], "Łukmistrz 1: tylko łuki")
+	assert_true(StatsPanel.is_even(goods, bowyer_active), "zablokowany przepis z inną wagą nie robi skupienia")
 	# przepisy z wyższego progu poziomu pojawiają się dopiero z poziomem
 	var grid2 := _castle()
 	_put(grid2, K.BOWYER, 1)
