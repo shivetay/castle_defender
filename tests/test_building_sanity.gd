@@ -11,9 +11,9 @@ const MILL_MIGRATION := "res://supabase/migrations/20270129100000_gold_foundry.s
 ## Najnowsze tabele Dworu i umocnień w `private.build_time_ms` (ADR 0123: jeden poziom na epokę; epoka V, ADR 0126;
 ## czasy ADR 0145, od #1038 w migracji Odlewni złota).
 const MANOR_MIGRATION := "res://supabase/migrations/20270129100000_gold_foundry.sql"
-## Najnowsza wersja `private.locked_new_building` (#1038: Odlewnia złota z G31, G30 przy nowym przejściu I → II i G31
-## przy nowym przejściu II → III).
-const TECH_MIGRATION := "res://supabase/migrations/20270129100000_gold_foundry.sql"
+## Najnowsza wersja `private.locked_new_building` (#1039: Mennica z G32, G30, G31 i G32 przy nowych przejściach I → II,
+## II → III i III → IV).
+const TECH_MIGRATION := "res://supabase/migrations/20270130100000_mint.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 ## Tablica (#707): jak Targ; najnowsza wersja `private.castle_buildings_problem`.

@@ -2151,8 +2151,11 @@ Odlewnia złota,Gold foundry
 skrót:Sztaby,Ingots
 Złotnictwo,Goldsmithing
 "budynek Odlewnia złota: Kopalnia +1 zł na cykl, warunek przejścia II → III","building Gold foundry: Mine +1 gold per cycle, needed for II → III"
-"Od epoki II, jedna na zamek; Kopalnia złota +1 zł na cykl","From age II, one per castle; Gold mine +1 gold per cycle"
 +%d/cykl kopalni,+%d/mine cycle
 "Gotowa Odlewnia złota dokłada %d zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu.","A finished Gold foundry adds %d gold to every Gold mine cycle, so on levels 1–3 the Mine gives %d gold instead of %d. Building or demolishing the Foundry closes the Mine's running cycle, like a level change."
-"Na razie Odlewnia rośnie do poziomu %s, ostatniego w epoce II.","For now the Foundry grows to level %s, the last one in age II."
 bez Kopalni złota,no Gold mine
+Mennica,Mint
+skrót:Mennica,Mint
+"Odlewnia złota staje się Mennicą: Kopalnia +2 zł na cykl, warunek przejścia III → IV","Gold foundry becomes the Mint: Mine +2 gold per cycle, needed for III → IV"
+"Od II, jedna na zamek; Kopalnia +1 zł na cykl, od III Mennica (G32)","From II, one per castle; Mine +1 gold per cycle, from III the Mint (G32)"
+"Od poziomu %s (epoka III, badanie %s) Odlewnia staje się Mennicą: dokłada %d zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem.","From level %s (age III, research %s) the Foundry becomes the Mint: it adds %d gold to every Mine cycle, so on levels 1–3 the Mine gives %d gold. Rebuilding into the Mint also closes the Mine's running cycle. The Mint keeps growing with the Manor."

@@ -5317,7 +5317,7 @@ static func ruin_second(remaining_ms: int) -> int:
 ## Co budynek daje na swoim poziomie `level` (#673), do rzędu „Daje:” karty: surowiec na godzinę (z bonusem
 ## badań) z ikoną surowca albo towary wytwórcy z ikonami, a Poborca podatkowy (#372) złoto na dobę w epoce zamku
 ## `age`, Kopalnia złota (#1036) złoto na dobę swojego poziomu z premią Odlewni złota `mine_bonus` (GoldMine.bonus_of),
-## a Odlewnia złota (#1038) swoją premię na cykl Kopalni, gdy zamek ma gotową Kopalnię złota (`mine_level` ≥ 1),
+## a Odlewnia złota (#1038, od poziomu 7 Mennica, #1039) swoją premię na cykl Kopalni, gdy zamek ma gotową Kopalnię złota (`mine_level` ≥ 1),
 ## a bez niej krótką podpowiedź, że premia potrzebuje Kopalni. Przed ukończeniem (poziom 0) nic.
 static func card_output(kind: int, level: int, research: Research = null, age: int = 0, mine_bonus: int = 0,
 		mine_level: int = 0) -> Array:
@@ -5332,7 +5332,7 @@ static func card_output(kind: int, level: int, research: Research = null, age: i
 		return out
 	if kind == BuildingTypes.Kind.GOLD_FOUNDRY:
 		if mine_level >= 1:
-			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("+%d/cykl kopalni") % GoldMine.FOUNDRY_GOLD])
+			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("+%d/cykl kopalni") % GoldMine.foundry_bonus(level)])
 		else:
 			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("bez Kopalni złota")])
 		return out

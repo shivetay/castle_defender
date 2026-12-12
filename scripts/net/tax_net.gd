@@ -96,7 +96,7 @@ static func parse_status(rows: Variant, ticks: int) -> Status:
 	s.mine_gold = _int(r.get("mine_gold", 0), -1)
 	s.mine_rate = _int(r.get("mine_rate", 0), -1)
 	if s.mine_gold < 0 or s.mine_gold > GoldMine.gold_max() or s.mine_rate < 0 \
-			or s.mine_rate > GoldMine.gold_per_cycle(GoldMine.MAX_LEVEL, GoldMine.FOUNDRY_GOLD):
+			or s.mine_rate > GoldMine.gold_per_cycle(GoldMine.MAX_LEVEL, GoldMine.MINT_GOLD):
 		return null
 	var mine_next: Variant = r.get("mine_next_in_s")
 	s.mine_next_in_s = clampi(_int(mine_next, -1), 0, DAY_S) if mine_next != null else -1

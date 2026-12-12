@@ -328,6 +328,12 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 		BuildingTypes.Kind.STAKES:
 			# tylko epoka II (poziomy 6–10, BuildConfig.LAST_LEVEL)
 			AgeIiBuildingArt.draw_stakes(img, Ages.local_level(level))
+		BuildingTypes.Kind.GOLD_FOUNDRY:
+			_draw_workshop(img, kind, lv, ln, mirror)
+			# Mennica (#1039): poziomy 7+ budynku złota rysują się w epoce III i dalej (make_image), a zamiast pieca
+			# i form stoją prasa menniczna i skrzynie monet
+			if age >= 2:
+				_draw_mint_press(img, Vector2i(11 + img.get_width() - 16, 2))
 		_:
 			_draw_workshop(img, kind, lv, ln, mirror)
 	if mirror:
@@ -1319,6 +1325,14 @@ static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.N
 		var shield := Vector2i(front.position.x + front.size.x / 2 + 1, front.end.y + 2)
 		if not stable and doors == 1 and shield.y + 1 < size.y:
 			PixelCanvas.rect(img, Rect2i(shield, Vector2i(2, 2)), Palette.ACCENT)
+
+
+## Mennica (#1039): w miejscu pieca i form Odlewni złota (rekwizyt warsztatu w `at`, 5×13 px) prasa menniczna na kamiennej
+## podstawie, ze śrubą i stemplem nad monetą, a przed nią dwie okute skrzynie monet. Wszystkie piksele kryją rysunek pieca.
+static func _draw_mint_press(img: Image, at: Vector2i) -> void:
+	HouseKit.stamp(img, at, ["kdddk", "kdbdk", "kmbmk", "kmGmk", "lllll"] as Array[String])
+	for y: int in [6, 10]:
+		HouseKit.stamp(img, at + Vector2i(0, y), ["bbbbb", "bGgGb", "bbbbb"] as Array[String])
 
 
 ## Rekwizyt rodzaju na ziemi z góry (#667), od lewego górnego rogu `at`, zwykle 5 px szerokości. `big` to wersja

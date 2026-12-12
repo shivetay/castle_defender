@@ -11,14 +11,14 @@ extends RefCounted
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
 ## (docs/castle-defender-vault), w pięciu gałęziach, z epoką, oznaczeniem technologii kluczowej
-## (★, warunek przejścia do następnej epoki, #34: O1, G1, A7 i G30 (#1036) dla I → II, G6 i G31 (#1038) dla II → III, A12 dla III → IV, O14 dla IV → V),
+## (★, warunek przejścia do następnej epoki, #34: O1, G1, A7 i G30 (#1036) dla I → II, G6 i G31 (#1038) dla II → III, A12 i G32 (#1039) dla III → IV, O14 dla IV → V),
 ## efektem i zależnościami.
 ## Zależności są według notatki, łącznie z jej sekcją „Zmienione zależności”
 ## (A21 ← A38, A3 ← G24, a A7 Strzemię wymaga A2 i A43).
 ## Działają już efekty, które mają w grze na co wpłynąć (PRODUCTION_BONUS, bitwa, jednostki, budynki).
 ## O1, G1, A7 i G30 (#1036, tylko zamek, który jeszcze nie przeszedł) są warunkami przejścia I → II (Ages.TRANSITION_TECHS, #34), a G6 i G31 (#1038, jak G30 tylko zamek, który
 ## jeszcze nie przeszedł) przejścia II → III (ADR 0022)
-## A12 Proch strzelniczy przejścia III → IV (#607, ADR 0060), a O14 Szkoła włoska przejścia IV → V (#956, ADR 0126).
+## A12 Proch strzelniczy i G32 Mennica (#1039, jak G30 tylko zamek, który jeszcze nie przeszedł) przejścia III → IV (#607, ADR 0060), a O14 Szkoła włoska przejścia IV → V (#956, ADR 0126).
 ## Zwiad S1/S3 działa od #28 (Scouting). S5 Doktryna (#107, ADR 0047) daje wybór doktryny zamku (CastleDoctrine);
 ## to zwykła technologia epoki III, nie jedna z DOCTRINES. Perki władcy epoki III (#39, ADR 0054): poziom 3 linii
 ## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
@@ -29,7 +29,8 @@ extends RefCounted
 ## G28 Podatki (#372, ADR 0090, epoka I, bez wymagań) stawia Poborcę podatkowego.
 ## G30 Kopalnia złota (#1036, ADR 0148, epoka I, ★ I → II, wymaga G4) stawia Kopalnię złota; pierwsze ogniwo łańcucha
 ## złota (ResearchConfig.GOLD_TECHS, dopłata w złocie). G31 Złotnictwo (#1038, epoka II, ★ II → III, wymaga G30 i G6)
-## stawia Odlewnię złota: Kopalnia daje +1 zł na cykl (GoldMine.FOUNDRY_GOLD).
+## stawia Odlewnię złota: Kopalnia daje +1 zł na cykl (GoldMine.FOUNDRY_GOLD). G32 Mennica (#1039, epoka III, ★ III → IV,
+## wymaga G31 i G23) pozwala przebudować Odlewnię złota na poziomie 7 w Mennicę: Kopalnia +2 zł na cykl (GoldMine.MINT_GOLD).
 ## G29 Powroźnictwo (#819, ADR 0101, epoka II, wymaga G20) stawia Powroźnika: lina dla Taranu i Perriery.
 ## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
 ## przeciw kamieniowi, BattleConfig.A14_STONE_PERCENT).
@@ -144,6 +145,7 @@ const TECHS: Array = [
 	["G31", "Złotnictwo", Branch.ECONOMY, 1, true, ["G30", "G6"], "budynek Odlewnia złota: Kopalnia +1 zł na cykl, warunek przejścia II → III"],
 	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Mielerz: węgiel drzewny z drewna (#462)"],
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
+	["G32", "Mennica", Branch.ECONOMY, 2, true, ["G31", "G23"], "Odlewnia złota staje się Mennicą: Kopalnia +2 zł na cykl, warunek przejścia III → IV"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza"],

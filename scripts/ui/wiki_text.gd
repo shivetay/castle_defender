@@ -36,9 +36,9 @@ const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zw
 const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto."
 ## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
 const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku."
-## Odlewnia złota (#1038): premia do cyklu Kopalni (GoldMine.FOUNDRY_GOLD) w obu hasłach, w haśle Odlewni jej koniec.
+## Odlewnia złota (#1038) i Mennica (#1039): premie do cyklu Kopalni (GoldMine.FOUNDRY_GOLD, MINT_GOLD) w obu hasłach.
 const GOLD_FOUNDRY_TEXT := "Gotowa Odlewnia złota dokłada %d zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu."
-const GOLD_FOUNDRY_LAST_TEXT := "Na razie Odlewnia rośnie do poziomu %s, ostatniego w epoce II."
+const MINT_TEXT := "Od poziomu %s (epoka III, badanie %s) Odlewnia staje się Mennicą: dokłada %d zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem."
 const GOLD_CHEST_TEXT := "Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób."
 ## Podatek Poborcy (#1037, ADR 0148): stawki, kara morale i blokada 24 h, czego dane nie mówią.
 const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h."
@@ -303,9 +303,8 @@ static func building_body(kind: int) -> PackedStringArray:
 	if kind == BuildingTypes.Kind.GOLD_MINE or kind == BuildingTypes.Kind.GOLD_FOUNDRY:
 		out.append(Lang.t(GOLD_FOUNDRY_TEXT) % [GoldMine.FOUNDRY_GOLD, GoldMine.gold_per_cycle(1, GoldMine.FOUNDRY_GOLD),
 				GoldMine.gold_per_cycle(1)])
-	if kind == BuildingTypes.Kind.GOLD_FOUNDRY:
-		out.append(Lang.t(GOLD_FOUNDRY_LAST_TEXT) % BuildConfig.short_level(kind,
-				BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL)))
+		out.append(Lang.t(MINT_TEXT) % [BuildConfig.short_level(BuildingTypes.Kind.GOLD_FOUNDRY, BuildingTypes.MINT_LEVEL),
+				TechTree.tech_name(BuildConfig.MINT_LEVEL_TECHS[0]), GoldMine.MINT_GOLD, GoldMine.gold_per_cycle(1, GoldMine.MINT_GOLD)])
 	if BuildingTypes.can_rotate(kind):
 		out.append(Lang.t(ROTATE_TEXT))
 	if kind == BuildingTypes.Kind.BASTION:

@@ -88,8 +88,8 @@ enum Kind {
 	## (BuildConfig.GOLD_LEVELS_PER_AGE). Złoto za cykle liczy i wypłaca serwer do skrzyni Poborcy (GoldMine).
 	GOLD_MINE,
 	## Odlewnia złota (#1038, G31, ADR 0148): piec z tyglem i formami na sztaby, jedna na zamek, od epoki II (poziom 4),
-	## 3 poziomy na epokę. Gotowa podnosi złoto Kopalni złota o GoldMine.FOUNDRY_GOLD na cykl (liczy serwer). Na razie do
-	## poziomu 6 (BuildConfig.LAST_LEVEL): w epoce III stanie się Mennicą (#1039). To nie Odlewnia dział (FOUNDRY).
+	## 3 poziomy na epokę. Gotowa podnosi złoto Kopalni złota o GoldMine.FOUNDRY_GOLD na cykl (liczy serwer). Od poziomu
+	## MINT_LEVEL (7, epoka III, po G32) to Mennica (#1039): GoldMine.MINT_GOLD na cykl. To nie Odlewnia dział (FOUNDRY).
 	GOLD_FOUNDRY,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
@@ -122,6 +122,9 @@ const AGE_V_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna ziemna z o
 const AGE_V_SHORT_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna"}
 ## Kapliczka od poziomu 6 (epoka II, #391, ADR 0059) to murowana Kaplica.
 const CHAPEL_AGE_II_NAME := "Kaplica"
+## Odlewnia złota od poziomu MINT_LEVEL (pierwszy poziom budynku złota w epoce III, #1039, ADR 0148) to Mennica.
+const MINT_LEVEL := 7
+const MINT_NAME := "Mennica"
 ## Donżon w epoce II (od poziomu 6, ADR 0027): Wieża na kopcu. W epoce III Donżon (AGE_III_NAMES).
 const KEEP_AGE_II_NAME := "Wieża na kopcu"
 ## Budowle, które od poziomu 11 są z kamienia (ADR 0026): topór i ogień nie mają przeciw nim premii.
@@ -222,7 +225,8 @@ static func count() -> int:
 ## Nazwa budynku w UI z uwzględnieniem badań i poziomu: Chata tropicieli (#28) po S3 staje się Domem
 ## zwiadowców (#92), w którym szkolą się też Zwiadowcy, a od poziomu 11 (`level`, narastająco) mury, wieża,
 ## brama i donżon mają nazwy epoki III (AGE_III_NAMES), od poziomu 16 mur i Baszta okrągła nazwy epoki IV
-## (AGE_IV_NAMES, #613, #614), a od poziomu 21 mur nazwę epoki V (AGE_V_NAMES, #958).
+## (AGE_IV_NAMES, #613, #614), a od poziomu 21 mur nazwę epoki V (AGE_V_NAMES, #958). Odlewnia złota od poziomu MINT_LEVEL
+## (w skali budynku złota) to Mennica (#1039).
 ## Bez `research` i `level` nazwa z NAMES.
 static func name_of(kind: int, research: Research = null, level: int = 0) -> String:
 	if kind == Kind.SCOUT_HOUSE and research != null and research.is_done("S3"):
@@ -237,6 +241,8 @@ static func name_of(kind: int, research: Research = null, level: int = 0) -> Str
 		return Lang.t(KEEP_AGE_II_NAME)
 	if kind == Kind.CHAPEL and Ages.of_level(level) >= 1:
 		return Lang.t(CHAPEL_AGE_II_NAME)
+	if kind == Kind.GOLD_FOUNDRY and level >= MINT_LEVEL:
+		return Lang.t(MINT_NAME)
 	return Lang.t(NAMES[kind])
 
 
@@ -250,6 +256,8 @@ static func short_name_of(kind: int, level: int = 0) -> String:
 		return Lang.short(AGE_III_SHORT_NAMES[kind])
 	if kind == Kind.CHAPEL and Ages.of_level(level) >= 1:
 		return Lang.short(CHAPEL_AGE_II_NAME)
+	if kind == Kind.GOLD_FOUNDRY and level >= MINT_LEVEL:
+		return Lang.short(MINT_NAME)
 	return Lang.short(SHORT_NAMES[kind])
 
 
