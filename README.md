@@ -1181,6 +1181,12 @@ w sekcji „Następny etap”.
   rozbiórka zamyka dobę Poborcy i cykl Kopalni w toku po starej pojemności (złoto już w skrzyni zostaje). Każdy poziom
   kosztuje też złoto (467/937/1405 zł, liczby tymczasowe). Migrację `exchange` wgrywa CI po merge'u, przed wydaniem
   klienta.
+- **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
+  i weksle (Gospodarka, epoka V, wymaga G33 i G13, 400 zł dopłaty). Gotowy Bank daje +20% złota Kopalni i Poborcy
+  (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem
+  to 90% zwykłego. Premię i łup liczy serwer (`castle_tax.bank_percent`, `end_attack`, `attack_loot`), przebudowa na Bank
+  i jego utrata zamykają dobę Poborcy i cykl Kopalni w toku. Liczby tymczasowe. Migrację `bank` wgrywa CI po merge'u,
+  przed wydaniem klienta.
 - **Podatek Poborcy** (#1037, spec #1035, ADR 0148): w lewym dolnym rogu karty Poborcy stawki 0 / +5 / +10% złota
   Poborcy (nie Kopalni); każdy punkt to −1 morale załogi na start bitwy obrony (liczby tymczasowe). Stawkę trzyma
   serwer (`castle_tax.tax_percent`, Edge Function `tax_set`), zmiana raz na 24 h zamyka bieżącą dobę, a złoto liczy się
