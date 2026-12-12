@@ -67,23 +67,23 @@ select is(private.queue_head_ms('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4]]
   93600000::bigint, 'przebudowa Dworu na III w toku: 26 h (#947, ADR 0145)');
 
 -- ---- epoka zamku i przejście II → III ----
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'),
   1::smallint, 'Dwór II.5 z G6: jeszcze epoka II');
 select is(private.castle_age('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   1::smallint, 'Dwór 11 bez G6: epoka II');
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G6", "G30"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G6", "G30", "G31"]}}'),
   2::smallint, 'Dwór 11 i G6: epoka III');
-select is(private.castle_age('{"grid": {"buildings": [[1, 5, 99, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'),
+select is(private.castle_age('{"grid": {"buildings": [[1, 5, 99, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'),
   2::smallint, 'poziom ponad 15 przycięty, najwyżej epoka III');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'),
   'age_locked', 'Dwór 11 bez G6 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2]]}, "research": {"done": ["G6"]}}'),
   'age_locked', 'Dwór 11 bez technologii I → II odrzucony');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2], [2, 3, 15, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 30, 30, 2, 2], [2, 3, 15, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'),
   null, 'Dwór i Wieża III.5 z G6');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2], [2, 3, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2], [2, 3, 11, 10, 10, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'),
   'building_over_manor', 'Wieża III.1 przy Dworze II.5');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 21, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30"]}}'),
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 21, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31"]}}'),
   'age_locked', 'Dwór 21 bez O14 to epoka V bez technologii przejścia (#956)');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
@@ -119,7 +119,7 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000a3e01', 77, 8,
    '{"grid": {"buildings": [[1, 5, 10, 30, 30, 2, 2]]},
-     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G30"]},
+     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G30", "G31"]},
      "queue": {"orders": [{"building_id": 1, "level": 11}]}}')$$,
   'gracz zakłada zamek z Dworem II.5 i G6');
 select is((select age from public.players where id = '00000000-0000-0000-0000-0000000a3e01'), 1::smallint,
@@ -130,14 +130,14 @@ select throws_ok($$update public.castles set data =
   where player_id = '00000000-0000-0000-0000-0000000a3e01'$$, 'PT422', 'age_locked', 'Dwór III.1 bez G6 odrzucony');
 select lives_ok($$update public.castles set data =
   '{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G30"]},
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G30", "G31"]},
     "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a3e01'$$, 'gracz zapisuje zamek po przebudowie Dworu na III.1');
 select is((select age from public.players where id = '00000000-0000-0000-0000-0000000a3e01'), 2::smallint,
   'zapis zamku podnosi epokę do III');
 select is_empty($$update public.castles set data =
   '{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G30"]},
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G30", "G31"]},
     "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a3e02' returning player_id$$, 'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.castle_age('{}'::jsonb)$$, '42501', null, 'gracz nie wywoła castle_age');

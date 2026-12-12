@@ -31,9 +31,9 @@ select is(private.tech_tree() -> 'O4', '[1, ["O3"]]'::jsonb, 'O4: epoka II, wyma
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 6, 30, 30, 2, 2], [7, 48, 5, 0, 0, 1, 1]]},
     "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'), 'bad_building', 'Częstokół na poziomie 5 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2], [7, 48, 11, 0, 0, 1, 1]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), 'bad_building', 'Częstokół na poziomie 11 odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), 'bad_building', 'Częstokół na poziomie 11 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 2, 2], [7, 48, 10, 0, 0, 1, 1]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), null, 'Częstokół II.5 w zamku epoki III przechodzi');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), null, 'Częstokół II.5 w zamku epoki III przechodzi');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.

@@ -32,9 +32,9 @@ select ok(not private.locked_new_building('{}',
 
 -- ---- poziomy 1–10 nie istnieją ----
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4], [7, 38, 5, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), 'bad_building', 'warsztat na poziomie 5 odrzucony');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), 'bad_building', 'warsztat na poziomie 5 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4], [7, 38, 11, 0, 0, 2, 2]]},
-    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30"]}}'), null::text, 'warsztat III.1 przy Dworze III.1 przechodzi');
+    "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), null::text, 'warsztat III.1 przy Dworze III.1 przechodzi');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4], [7, 38, 11, 0, 0, 2, 2]]},
     "research": {"done": ["O1", "G1", "A7", "G4", "G30"]}}'), 'building_over_manor', 'warsztat III.1 przy Dworze II.5 odrzucony');
 
@@ -106,7 +106,7 @@ create trigger castles_economy_free_after after insert or update of data on publ
 -- Zamek epoki III z Warsztatem kuszniczym III.1 i zapasem `p_goods` towarów (28 albo 30 liczb).
 create function pg_temp.castle(p_goods jsonb) returns jsonb language sql as $$
   select jsonb_build_object('grid', '{"buildings": [[1, 5, 11, 30, 30, 2, 2], [2, 38, 11, 10, 10, 2, 2]]}'::jsonb,
-    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "G30"]}'::jsonb,
+    'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "G22", "G23", "A48", "A8", "G30", "G31"]}'::jsonb,
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb, 'goods', jsonb_build_object('amounts', p_goods))
 $$;
 grant execute on function pg_temp.castle(jsonb) to authenticated;
