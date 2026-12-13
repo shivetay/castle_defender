@@ -282,7 +282,8 @@ const ACTION: Array = [
 ## wył. (róg z czerwonym krzyżykiem), samouczek (zwój z „?”), powiadomienia (dzwon), konto Google (kształt „G”)
 ## i Discord (kształt pada), oba w INK bez kolorów marek (paleta), Zacznij od nowa (odwrócona klepsydra), zgłoś
 ## błąd (zwój z czerwonym „!”), raporty błędów (zwój z wierszami), Wiki (#803: otwarta księga w skórzanej
-## oprawie z czerwoną zakładką) i Podpowiedzi (#758: dymek z dwiema liniami tekstu i ogonkiem).
+## oprawie z czerwoną zakładką), Podpowiedzi (#758: dymek z dwiema liniami tekstu i ogonkiem) i Prywatność reklam
+## (ADR 0153: niebieska tarcza z dziurką od klucza, światło z lewej).
 const SETTINGS_SOUND_ON := 0
 const SETTINGS_SOUND_OFF := 1
 const SETTINGS_TUTORIAL := 2
@@ -294,6 +295,7 @@ const SETTINGS_BUG := 7
 const SETTINGS_REPORTS := 8
 const SETTINGS_WIKI := 9
 const SETTINGS_TOOLTIPS := 10
+const SETTINGS_PRIVACY := 11
 const SETTINGS: Array = [
 	["............", "..........i.", "......xxx..i", "xx..xxTTix.i", "xTxxTTTiTxi.", ".xTTTTTTtx.i",
 	 "..xxTTtttx.i", "....xxtttx.i", "......xxx.i.", "..........i.", "............", "............"],
@@ -317,6 +319,8 @@ const SETTINGS: Array = [
 	 "kiiiiaiiiiik", "kiTTikiTTiik", "kiiiikiiiiik", "kmmmmkmmmmmk", ".kwwwkwwwwk.", "..kkkkkkkk.."],
 	["............", ".kkkkkkkkkk.", "kTTTTTTTTTyk", "kTkkkTkkTTyk", "kTTTTTTTTTyk", "kTkkTkkkkTyk",
 	 "kTTTTTTTTyyk", ".kkkkTTykkk.", "....kTyk....", "....kyk.....", "....kk......", "............"],
+	[".xxxxxxxxxx.", "xiLLLLSSSssx", "xLLLLxxSSssx", "xLLLxxxxSssx", "xLLLxxxxSssx", "xLLLLxxSSssx",
+	 ".xLLLxxSSsx.", ".xLLLxxSSsx.", "..xLLSSSsx..", "...xLSSsx...", "....xSsx....", ".....xx....."],
 ]
 
 ## Flagi języków 10×8 (#673) w kolejności SettingsPanel.LANGUAGES: Polska (biel i czerwień), angielski

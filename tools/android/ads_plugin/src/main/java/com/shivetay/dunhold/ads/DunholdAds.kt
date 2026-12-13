@@ -27,6 +27,8 @@ import org.godotengine.godot.plugin.UsedByGodot
  *   dokłada je eksport z `config/admob.cfg`, a bez pliku testowe id Google.
  * - Kolejność: [request_consent] (formularz UMP, gdy prawo go wymaga) → [load_rewarded] → [show_rewarded].
  *   Mobile Ads startuje dopiero, gdy UMP pozwala prosić o reklamy.
+ * - Co uruchomienie gra woła [refresh_consent_info] (ADR 0153): sam stan zgód UMP, bez formularza i bez Mobile Ads,
+ *   żeby przycisk Prywatność reklam był tylko tam, gdzie prawo go wymaga ([privacy_options_required]).
  * - Nagrodę przyznaje serwer po SSV: [show_rewarded] przekazuje AdMob `user_id` (id gracza) i `custom_data`
  *   (nonce z serwera). Sygnał `reward_earned` mówi tylko, że gracz obejrzał reklamę; gra i tak czeka na serwer.
  * - Do logów idą tylko kody błędów, bez id gracza i nonce.
@@ -50,6 +52,8 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
     private var adsStarted = false
     private var loading = false
     private var rewarded: RewardedAd? = null
+    /** Rośnie po każdym pokazanym formularzu zgód: reklama wczytana przy starych zgodach przepada. */
+    private var consentEpoch = 0
 
     override fun getPluginName(): String = "DunholdAds"
 
@@ -61,6 +65,7 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
         SignalInfo("reward_earned"),
         SignalInfo("ad_closed", Boolean::class.javaObjectType),
         SignalInfo("privacy_options_closed", String::class.java),
+        SignalInfo("consent_info_updated"),
     )
 
     private fun readMeta(ctx: Context) {
@@ -123,6 +128,28 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
         }
     }
 
+    /**
+     * Odświeża stan zgód UMP (`requestConsentInfoUpdate`) bez formularza i bez startu Mobile Ads (ADR 0153). Po
+     * odpowiedzi, także po błędzie (offline: zostaje stan zapisany przez UMP), sygnał `consent_info_updated`; gra
+     * czyta wtedy [privacy_options_required].
+     */
+    @UsedByGodot
+    fun refresh_consent_info() {
+        val act = activity
+        if (act == null || !is_configured()) {
+            emitSignal("consent_info_updated")
+            return
+        }
+        act.runOnUiThread {
+            consentInfo(act).requestConsentInfoUpdate(act, ConsentRequestParameters.Builder().build(), {
+                emitSignal("consent_info_updated")
+            }, { requestError ->
+                Log.w(TAG, "consent_refresh ${requestError.errorCode}")
+                emitSignal("consent_info_updated")
+            })
+        }
+    }
+
     private fun finishConsent(ctx: Context) {
         val can = consentInfo(ctx).canRequestAds()
         if (can) {
@@ -146,7 +173,7 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
         return is_configured() && consentInfo(ctx).canRequestAds()
     }
 
-    /** Czy gra musi mieć przycisk zmiany zgód (prawo w kraju gracza). */
+    /** Czy gra musi mieć przycisk Prywatność reklam (prawo w kraju gracza; stan z ostatniego odświeżenia UMP). */
     @UsedByGodot
     fun privacy_options_required(): Boolean {
         val ctx = context ?: return false
@@ -182,6 +209,10 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
                         emitSignal("privacy_options_closed", PRIVACY_UNAVAILABLE)
                         return@showPrivacyOptionsForm
                     }
+                    // gracz mógł zmienić albo cofnąć zgodę: reklama wczytana przy starych zgodach przepada, a trwające
+                    // wczytanie odrzuci wynik (consentEpoch), więc następna próba wczyta nową
+                    rewarded = null
+                    consentEpoch++
                     if (info.canRequestAds()) {
                         startAds(act)
                     }
@@ -221,9 +252,15 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
         loading = true
         act.runOnUiThread {
             startAds(act)
+            val epoch = consentEpoch
             RewardedAd.load(act, unitId, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
                     loading = false
+                    if (epoch != consentEpoch) {
+                        // wczytana przy zgodach sprzed formularza: nowa przy obecnych zgodach (ktoś mógł już na nią czekać)
+                        load_rewarded()
+                        return
+                    }
                     rewarded = ad
                     emitSignal("ad_loaded")
                 }

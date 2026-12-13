@@ -7,8 +7,8 @@ extends Node2D
 ## powiadomienia (#30: przełączniki Ataki i Koniec budowy na osobnym ekranie), konto Google (#292: logowanie
 ## i pytanie, gdy na koncie Google jest inny zamek; bez wylogowania; tam też przełącznik raportów błędów, #500,
 ## i „Zgłoś błąd”, #452: formularz z kategorią i opisem wpisywanym klawiaturą systemową jak w onboardingu),
-## Zacznij od nowa z potwierdzeniem, link do Discorda (#360), zgody na reklamy (#33: formularz Google UMP, jak obiecuje
-## polityka prywatności), Wiki (#803: ekran WikiPanel z hasłami o grze) i wersja gry. Gra działa offline z zapisem lokalnym. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
+## Zacznij od nowa z potwierdzeniem, link do Discorda (#360), Prywatność reklam (#33: formularz Google UMP, jak obiecuje
+## polityka prywatności; ADR 0153: tylko tam, gdzie prawo go wymaga), Wiki (#803: ekran WikiPanel z hasłami o grze) i wersja gry. Gra działa offline z zapisem lokalnym. Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 
 signal closed
 signal new_game_requested
@@ -30,7 +30,8 @@ signal error_reports_changed(on: bool)
 signal bug_report_submitted(description: String, category: String)
 ## Odpowiedź na pytanie „Na tym koncie Google jest inny zamek. Wczytać go?” (#292).
 signal account_switch_answered(yes: bool)
-## Gracz chce zmienić zgody na reklamy (#33, ADR 0074): formularz Google UMP z wtyczki reklam.
+## Gracz chce zmienić zgody na reklamy (#33, ADR 0074): formularz Google UMP z wtyczki reklam; wynik wraca
+## przez show_ad_privacy_result.
 signal ad_privacy_requested
 ## Gracz otwiera Wiki (#803): main zamyka Ustawienia i pokazuje WikiPanel.
 signal wiki_requested
@@ -84,9 +85,13 @@ const SOUND_ON := "Dźwięk: wł."
 const SOUND_OFF := "Dźwięk: wył."
 const TOOLTIPS_ON := "Podpowiedzi: wł."
 const TOOLTIPS_OFF := "Podpowiedzi: wył."
-## Zgody na reklamy (#33): bez wtyczki reklam (komputer, eksport bez reklam) tylko podpowiedź.
-const AD_PRIVACY := "Zgody na reklamy"
-const AD_PRIVACY_UNAVAILABLE := "Reklamy działają w grze na Androidzie"
+## Prywatność reklam (#33, ADR 0153): przycisk tylko, gdy UMP go wymaga (`ad_privacy_shown`). Komunikaty idą do
+## podpowiedzi pod przyciskami, bo pasek HUD-u jest pod okienkiem. Bez obietnicy, że reklam nie będzie: Google może
+## dalej pokazywać reklamy ograniczone.
+const AD_PRIVACY := "Prywatność reklam"
+const AD_PRIVACY_WAIT := "Otwieram formularz..."
+const AD_PRIVACY_SAVED := "Wybór zapisany"
+const AD_PRIVACY_AD_RUNNING := "Poczekaj na koniec reklamy"
 const LABELS := {
 	Target.NEW_GAME: "Zacznij od nowa",
 	Target.DISCORD: CommunityLink.LABEL,
@@ -172,8 +177,14 @@ var push_available := false
 var account_linked := false
 ## Czy na urządzeniu działa logowanie Google (GoogleSignIn.is_available); ustawia go main.gd.
 var google_available := false
-## Czy telefon ma wtyczkę reklam (RewardedAds.available) i może pokazać formularz zgód; ustawia go main.gd.
-var ad_privacy_available := false
+## Czy pokazać przycisk Prywatność reklam (RewardedAds.privacy_required); ustawia go main.gd po każdym odświeżeniu
+## stanu zgód UMP.
+var ad_privacy_shown := false:
+	set(v):
+		ad_privacy_shown = v
+		queue_redraw()
+## Formularz zgód w drodze (od dotknięcia do wyniku): kolejne dotknięcia nic nie wysyłają.
+var ad_privacy_busy := false
 ## Czy gra wysyła raporty błędów (#500); ustawia go main.gd z profilu.
 var error_reports := true
 ## Logowanie Google trwa (od dotknięcia do odpowiedzi): drugi raz nie pytamy.
@@ -287,6 +298,13 @@ static func reset_message(error: String) -> String:
 	return Lang.t(RESET_FAILED)
 
 
+## Wynik formularza Prywatność reklam (zapis, błąd, trwająca reklama) w podpowiedzi pod przyciskami.
+func show_ad_privacy_result(message: String) -> void:
+	ad_privacy_busy = false
+	hint = message
+	queue_redraw()
+
+
 ## Wynik zgłoszenia błędu (#452, BugReport.Result). Po wysłaniu formularz się czyści i wraca na ekran Konto.
 func show_bug_result(result: int) -> void:
 	bug_busy = false
@@ -359,8 +377,8 @@ func _account_note() -> String:
 	return Lang.t(ACCOUNT_LINKED) if account_linked else Lang.t(ACCOUNT_GUEST)
 
 
-## Przyciski ekranu od góry.
-static func targets(s: int) -> Array[int]:
+## Przyciski ekranu od góry; `ad_privacy`: główny ekran z przyciskiem Prywatność reklam (ADR 0153).
+static func targets(s: int, ad_privacy: bool = false) -> Array[int]:
 	if s == Screen.CONFIRM or s == Screen.CONFIRM_TUTORIAL or s == Screen.CONFIRM_ACCOUNT:
 		return [Target.CONFIRM_YES, Target.CONFIRM_NO] as Array[int]
 	if s == Screen.NOTIFY:
@@ -369,8 +387,11 @@ static func targets(s: int) -> Array[int]:
 		return [Target.GOOGLE_SIGN_IN, Target.ERROR_REPORTS, Target.BUG_REPORT, Target.ACCOUNT_BACK] as Array[int]
 	if s == Screen.BUG_REPORT:
 		return [Target.BUG_CATEGORY, Target.BUG_FIELD, Target.BUG_SEND, Target.BUG_BACK] as Array[int]
-	return [Target.WIKI, Target.LANGUAGE, Target.SOUND, Target.TUTORIAL, Target.NOTIFY, Target.ACCOUNT, Target.DISCORD,
-			Target.AD_PRIVACY, Target.TOOLTIPS, Target.NEW_GAME, Target.CLOSE] as Array[int]
+	var out: Array[int] = [Target.WIKI, Target.LANGUAGE, Target.SOUND, Target.TUTORIAL, Target.NOTIFY, Target.ACCOUNT,
+			Target.DISCORD, Target.AD_PRIVACY, Target.TOOLTIPS, Target.NEW_GAME, Target.CLOSE]
+	if not ad_privacy:
+		out.erase(Target.AD_PRIVACY)
+	return out
 
 
 static func is_confirm(s: int) -> bool:
@@ -383,9 +404,11 @@ static func parent_screen(s: int) -> int:
 
 
 ## Miejsce przycisku `t` w siatce ekranu `s`: (kolumna, rząd). Główny ekran ma dwie kolumny: Wiki (#803) na górze
-## pierwszej, Zacznij od nowa na dole drugiej, pod Podpowiedziami (#758) i Zgodami na reklamy. Pozostałe ekrany mają jedną kolumnę.
-static func slot(s: int, t: int) -> Vector2i:
+## pierwszej, w drugiej pod Discordem Prywatność reklam (gdy `ad_privacy`), Podpowiedzi (#758) i Zacznij od nowa;
+## bez Prywatności reklam dwa ostatnie idą rząd w górę. Pozostałe ekrany mają jedną kolumnę.
+static func slot(s: int, t: int, ad_privacy: bool = false) -> Vector2i:
 	if s == Screen.SETTINGS:
+		var up := 0 if ad_privacy else 1
 		match t:
 			Target.WIKI: return Vector2i(0, 0)
 			Target.LANGUAGE: return Vector2i(0, 1)
@@ -395,8 +418,8 @@ static func slot(s: int, t: int) -> Vector2i:
 			Target.ACCOUNT: return Vector2i(1, 0)
 			Target.DISCORD: return Vector2i(1, 1)
 			Target.AD_PRIVACY: return Vector2i(1, 2)
-			Target.TOOLTIPS: return Vector2i(1, 3)
-			Target.NEW_GAME: return Vector2i(1, 4)
+			Target.TOOLTIPS: return Vector2i(1, 3 - up)
+			Target.NEW_GAME: return Vector2i(1, 4 - up)
 	var rows := targets(s).filter(func(x: int) -> bool: return not CORNER_TARGETS.has(x))
 	return Vector2i(0, rows.find(t))
 
@@ -441,8 +464,8 @@ static func corner_rect(box: Rect2, right: bool) -> Rect2:
 	return Rect2(Vector2(inner.end.x - CORNER_SIZE.x if right else inner.position.x, inner.position.y), CORNER_SIZE)
 
 
-## Prostokąt przycisku `t` na ekranie `s` (całe piksele).
-static func target_rect(view: Vector2, s: int, t: int) -> Rect2:
+## Prostokąt przycisku `t` na ekranie `s` (całe piksele); `ad_privacy` jak w targets.
+static func target_rect(view: Vector2, s: int, t: int, ad_privacy: bool = false) -> Rect2:
 	if is_confirm(s):
 		var c := confirm_rect(view)
 		var y := c.end.y - BOTTOM_PAD - CONFIRM_BUTTON.y
@@ -457,7 +480,7 @@ static func target_rect(view: Vector2, s: int, t: int) -> Rect2:
 		return bug_field_rect(view)
 	var cols := columns(s)
 	var x_left := floorf(box.get_center().x - (cols * BUTTON_SIZE.x + (cols - 1) * COL_GAP) / 2.0)
-	var at := slot(s, t)
+	var at := slot(s, t, ad_privacy)
 	var y := box.position.y + ROWS_TOP + at.y * (BUTTON_SIZE.y + GAP)
 	if t == Target.BUG_SEND:
 		y = box.position.y + BUG_SEND_Y
@@ -465,10 +488,10 @@ static func target_rect(view: Vector2, s: int, t: int) -> Rect2:
 
 
 ## Prostokąty przycisków w kolejności targets(s).
-static func button_rects(view: Vector2, s: int) -> Array[Rect2]:
+static func button_rects(view: Vector2, s: int, ad_privacy: bool = false) -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for t in targets(s):
-		out.append(target_rect(view, s, t))
+	for t in targets(s, ad_privacy):
+		out.append(target_rect(view, s, t, ad_privacy))
 	return out
 
 
@@ -482,11 +505,11 @@ static func hint_rect(view: Vector2, s: int) -> Rect2:
 	return Rect2(inner.position.x, inner.end.y - (BOTTOM_PAD - PixelUi.PANEL_BORDER) - PixelFont.LINE, inner.size.x, PixelFont.LINE)
 
 
-static func target_at(p: Vector2, view: Vector2, s: int) -> int:
-	var rects := button_rects(view, s)
+static func target_at(p: Vector2, view: Vector2, s: int, ad_privacy: bool = false) -> int:
+	var rects := button_rects(view, s, ad_privacy)
 	for i in rects.size():
 		if rects[i].has_point(p):
-			return targets(s)[i]
+			return targets(s, ad_privacy)[i]
 	return Target.NONE
 
 
@@ -503,6 +526,7 @@ func icon_of(t: int) -> int:
 		Target.BUG_REPORT: return PixelIcons.SETTINGS_BUG
 		Target.ERROR_REPORTS: return PixelIcons.SETTINGS_REPORTS
 		Target.WIKI: return PixelIcons.SETTINGS_WIKI
+		Target.AD_PRIVACY: return PixelIcons.SETTINGS_PRIVACY
 	return -1
 
 
@@ -624,10 +648,10 @@ func activate(t: int) -> void:
 		Target.WIKI:
 			wiki_requested.emit()
 		Target.AD_PRIVACY:
-			if ad_privacy_available:
+			hint = Lang.t(AD_PRIVACY_WAIT)
+			if not ad_privacy_busy:
+				ad_privacy_busy = true
 				ad_privacy_requested.emit()
-			else:
-				hint = Lang.t(AD_PRIVACY_UNAVAILABLE)
 		Target.NEW_GAME:
 			screen = Screen.CONFIRM
 			hint = Lang.t(RESET_WARNING)
@@ -718,7 +742,7 @@ func _input(event: InputEvent) -> void:
 	if touch == null:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, get_viewport_rect().size, screen)
+	var t := target_at(touch.position, get_viewport_rect().size, screen, ad_privacy_shown)
 	if touch.pressed:
 		_pressed = t
 		queue_redraw()
@@ -741,7 +765,7 @@ func _draw() -> void:
 	var box := box_rect(view, under)
 	PixelUi.panel(self, box, age)
 	PixelUi.ribbon(self, box, title_of(under), age, true)
-	for t in targets(under):
+	for t in targets(under, ad_privacy_shown):
 		_draw_target(view, under, t, not is_confirm(screen))
 	if not is_confirm(screen) and not hint.is_empty():
 		PixelFont.draw_centered(self, hint_rect(view, screen), hint, Palette.THATCH[2])
@@ -753,7 +777,7 @@ func _draw() -> void:
 
 ## Przycisk `t` ekranu `s`; `live`: wciśnięcie widać (pod okienkiem potwierdzenia nie).
 func _draw_target(view: Vector2, s: int, t: int, live: bool) -> void:
-	var r := target_rect(view, s, t)
+	var r := target_rect(view, s, t, ad_privacy_shown)
 	var age := PixelUi.theme_age
 	var pressed := live and _pressed == t
 	if t == Target.BUG_FIELD:

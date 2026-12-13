@@ -60,6 +60,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0051-obrona-do-ataku-zapisuje-serwer-z-zamkiem\|0051]] | Obronę do ataku zapisuje serwer razem z zamkiem | przyjęty | — |
 | [[ADR/0150-limit-wytworcow\|0150]] | Limit wytwórców: 4 na rodzaj w każdej epoce i te same miejsca za złoto co w gospodarce (rozszerza ADR 0145); Odlewnia dział dalej jedna na zamek | przyjęty | — |
 | [[ADR/0151-laczny-limit-reklam-z-panelu\|0151]] | Łączny limit reklam z nagrodą na dobę ustawiany w panelu admina (1–100, na start 30); zastępuje ADR 0149 | przyjęty | — |
+| [[ADR/0153-prywatnosc-reklam-tylko-gdy-wymagana\|0153]] | Prywatność reklam: stan zgód UMP przy każdym uruchomieniu bez formularza, przycisk w Ustawieniach tylko przy REQUIRED (zmienia ADR 0074) | przyjęty | — |
 | [[ADR/0052-widocznosc-tresci-do-epoki-gracza\|0052]] | Widoczność treści do epoki gracza | przyjęty | #562 |
 | [[ADR/0053-sklep-pakiety-i-skrocenie-budowy\|0053]] | Sklep: pakiet „wóz” i skrócenie budowy, rozszerzenie ADR 0014 | przyjęty | #577 |
 | [[ADR/0054-perki-wladcy-epoki-iii-i-zamiana\|0054]] | Perki władcy epoki III i zamiana perka zamiast kolejnych miejsc | przyjęty | #39 |

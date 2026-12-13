@@ -15,6 +15,9 @@ extends Node
 signal finished(offer_id: int, claim: Dictionary, error: String)
 ## Formularz zgód z Ustawień zamknięty (#945): `error` pusty, gdy był pokazany, inaczej kod z AdNet.ERROR_TEXT.
 signal privacy_finished(error: String)
+## Stan zgód UMP się odświeżył (start aplikacji, formularz przy pierwszej reklamie): `privacy_required` mógł się
+## zmienić (ADR 0153).
+signal privacy_updated
 
 enum Step { IDLE, CONSENT, LOADING, SYNCING, STARTING, SHOWING, POLLING }
 
@@ -49,6 +52,7 @@ func setup(supabase: SupabaseClient, ads_plugin: Object = null) -> void:
 		_connect_plugin("ad_failed_to_show", _on_ad_failed_to_show)
 		_connect_plugin("ad_closed", _on_ad_closed)
 		_connect_plugin("privacy_options_closed", _on_privacy_options_closed)
+		_connect_plugin("consent_info_updated", _on_consent_info_updated)
 	if client != null:
 		client.ad_started.connect(_on_ad_started)
 		client.ad_polled.connect(_on_ad_polled)
@@ -98,6 +102,22 @@ func _on_privacy_options_closed(error: String) -> void:
 	privacy_finished.emit(error)
 
 
+## Odświeża stan zgód UMP bez formularza i bez startu Mobile Ads (ADR 0153: co uruchomienie, według zaleceń Google).
+## Wynik sygnałem `privacy_updated`; offline zostaje stan zapisany przez UMP na telefonie.
+func refresh_privacy() -> void:
+	if available():
+		plugin.call("refresh_consent_info")
+
+
+## Czy prawo w kraju gracza wymaga przycisku Prywatność reklam (UMP: privacy options REQUIRED).
+func privacy_required() -> bool:
+	return available() and bool(plugin.call("privacy_options_required"))
+
+
+func _on_consent_info_updated() -> void:
+	privacy_updated.emit()
+
+
 ## Odpytywanie wyniku; `now_ms` z zegara monotonicznego (Time.get_ticks_msec).
 func tick(now_ms: int) -> void:
 	if step == Step.SYNCING:
@@ -129,6 +149,7 @@ func _load() -> void:
 
 
 func _on_consent_finished(can_request: bool) -> void:
+	privacy_updated.emit()  # po formularzu zgód przy pierwszej reklamie przycisk w Ustawieniach może być wymagany
 	if step != Step.CONSENT:
 		return
 	if can_request:
