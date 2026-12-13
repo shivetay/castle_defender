@@ -2314,6 +2314,7 @@ func _refresh_scout_lines() -> void:
 	if t == null:
 		target_picker.scout_lines = []
 		target_picker.scout_enabled = false
+		target_picker.scout_shown = true
 		target_picker.queue_redraw()
 		return
 	var check := scouting.check(grid, research, recruitment, economy)
@@ -2324,10 +2325,12 @@ func _refresh_scout_lines() -> void:
 	var lines := scout_lines(t, scouting, check, Scouting.available(recruitment), target_picker.scout_duration,
 			research.is_done(Scouting.BETTER_TECH), _now_ms(), online, ad == AdNet.PvpAd.ACTIVE)
 	var enabled := (t.is_bot or online) and check == Scouting.Result.OK
-	var missing := PackedStringArray() if check != Scouting.Result.NO_RESOURCES \
+	var shown := check != Scouting.Result.NO_RESOURCES
+	var missing := PackedStringArray() if shown \
 			else Hud.missing_tokens(ScoutConfig.cost(Scouting.count_of(Scouting.available(recruitment))), economy.amounts)
 	if lines != target_picker.scout_lines or enabled != target_picker.scout_enabled or ad != target_picker.scout_ad \
-			or missing != target_picker.scout_missing:
+			or missing != target_picker.scout_missing or shown != target_picker.scout_shown:
+		target_picker.scout_shown = shown
 		target_picker.scout_lines = lines
 		target_picker.scout_enabled = enabled
 		target_picker.scout_ad = ad
@@ -2335,24 +2338,19 @@ func _refresh_scout_lines() -> void:
 		target_picker.queue_redraw()
 
 
-## Dotknięcie wyszarzonego Zwiadu: pasek mówi, czemu zwiad nie rusza, a przy braku surowców ile czego brakuje.
+## Dotknięcie wyszarzonego Zwiadu: pasek mówi, czemu zwiad nie rusza.
 func _on_scout_blocked() -> void:
 	var t := target_picker.selected_target()
 	if t == null:
 		return
 	var online := net != null and identity != null and net.is_online()
-	hud.message = scout_blocked_text(t, scouting, scouting.check(grid, research, recruitment, economy), online,
-			Scouting.available(recruitment), economy.amounts)
+	hud.message = scout_blocked_text(t, scouting, scouting.check(grid, research, recruitment, economy), online)
 
 
-## Komunikat po dotknięciu wyszarzonego Zwiadu na cel `t`, np. „Brakuje na zwiad: 10 Ży 15 Zł”.
-static func scout_blocked_text(t: TargetSearch.Target, s: Scouting, check: Scouting.Result, online: bool,
-		units: Dictionary[int, int], amounts: Array[int]) -> String:
+## Komunikat po dotknięciu wyszarzonego Zwiadu na cel `t` (przy braku surowców Zwiadu nie ma).
+static func scout_blocked_text(t: TargetSearch.Target, s: Scouting, check: Scouting.Result, online: bool) -> String:
 	if not t.is_bot and not online:
 		return Lang.t("Zwiad na gracza: wymaga gońca")
-	if check == Scouting.Result.NO_RESOURCES:
-		return Lang.t("Brakuje na zwiad: %s") % Hud.cost_text(Hud.shortfall(ScoutConfig.cost(Scouting.count_of(units)),
-				amounts))
 	if check == Scouting.Result.BUSY and s.is_busy() and s.mission.target_key != t.key():
 		return Lang.t("Zwiadowcy w drodze: %s") % s.mission.target_name
 	return Lang.t(Scouting.MESSAGES[check])

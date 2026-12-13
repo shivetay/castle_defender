@@ -214,28 +214,38 @@ func can_place_trophy() -> bool:
 	return t.x > 0 and not placed_seasons.has(t.x)
 
 
-## Czy Postaw stawia zaznaczony budynek: odblokowany i, gdy jest jeden na zamek (BuildingTypes.one_per_castle:
-## Poborca, Warsztat oblężniczy, #980), jeszcze nie stoi ani nie jest w budowie (jak BuildQueue.Result.ONE_PER_CASTLE).
+## Czy Postaw stawia zaznaczony budynek: odblokowany i poniżej limitu (is_full; jak BuildQueue.Result.LIMIT
+## i ONE_PER_CASTLE).
 func can_place() -> bool:
-	if not BuildConfig.is_unlocked(selected, research) or at_limit():
-		return false
-	return not (BuildingTypes.one_per_castle(selected) and built_kinds.values().has(selected))
+	return BuildConfig.is_unlocked(selected, research) and not is_full(selected)
 
 
-## Limit zaznaczonego budynku przy tym Dworze z kupionymi miejscami albo -1 bez limitu (BuildConfig.count_limit).
-func selected_limit() -> int:
-	return BuildConfig.count_limit(selected, manor_level, int(building_slots.get(selected, 0)))
+## Czy nowego budynku `kind` nie da się już postawić, bo doszedł do limitu (jedyny na zamek już stoi albo jest
+## w budowie): kafelek przygaszony, Postaw wyłączone, licznik na czerwono.
+func is_full(kind: int) -> bool:
+	var limit := limit_of(kind)
+	return limit > 0 and built_count(built_kinds, kind) >= limit
 
 
-## Czy zaznaczony budynek doszedł do limitu (jak BuildQueue.Result.LIMIT): nowego się nie postawi (#959, #1025).
-func at_limit() -> bool:
-	var limit := selected_limit()
-	return limit > 0 and built_count(built_kinds, selected) >= limit
+## Ile budynków `kind` stanie na zamku: 1 przy jedynym na zamek, inaczej BuildConfig.count_limit (-1 bez limitu).
+func limit_of(kind: int) -> int:
+	if BuildingTypes.one_per_castle(kind):
+		return 1
+	return BuildConfig.count_limit(kind, manor_level, int(building_slots.get(kind, 0)))
+
+
+## Prawy napis wstęgi: przy rodzaju z limitem liczba stojących i limit („Limit 1/4”, #959, #1025), a bez limitu
+## i przed badaniem state_text.
+func title_state() -> String:
+	var limit := limit_of(selected)
+	if limit <= 0 or not (BuildConfig.is_unlocked(selected, research) or is_full(selected)):
+		return state_text(selected, research)
+	return Lang.t(LIMIT_LABEL) % [built_count(built_kinds, selected), limit]
 
 
 ## Cena miejsca ponad limit zaznaczonego budynku, gdy doszedł do limitu i można je jeszcze dokupić, inaczej -1 (#1025).
 func slot_price() -> int:
-	if not at_limit() or not BuildConfig.has_building_slots(selected):
+	if not is_full(selected) or not BuildConfig.has_building_slots(selected):
 		return -1
 	return BuildConfig.building_slot_price(int(building_slots.get(selected, 0)))
 
@@ -583,12 +593,13 @@ static func shows_count(kind: int) -> bool:
 ## z wybranej epoki (#664); nazwa, koszt (suma poziomów od startu rodzaju) i czas (poziom wejścia ×2, #950) idą za nim. 0: start rodzaju.
 ## `built`: liczba już zbudowanych na początku opisu (#672, „Zbudowane: N”); −1 bez licznika.
 static func detail_lines(kind: int, r: Research, e: Economy, width: int,
-		perk: int = RulerPerks.Perk.NONE, current_age: int = 0, level: int = 0, built: int = -1, ruler: String = "") -> Array:
+		perk: int = RulerPerks.Perk.NONE, current_age: int = 0, level: int = 0, built: int = -1, ruler: String = "",
+		shown_state: String = "") -> Array:
 	var out: Array = []
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var size := BuildingTypes.size_of(kind)
 	var title := "%s (%d×%d)" % [BuildingTypes.name_of(kind, r, lv), size.x, size.y]
-	var state := state_text(kind, r)
+	var state := shown_state if not shown_state.is_empty() else state_text(kind, r)
 	out.append([ResearchPanel.fit_text(title, width - PixelFont.text_width(state) - 6), Palette.INK, state])
 	var cost := BuildConfig.new_cost(kind, lv)
 	var missing := Hud.missing_tokens(cost, e.amounts) if e != null else PackedStringArray()
@@ -753,17 +764,20 @@ func _draw() -> void:
 	var tiles := tile_rects(left, content_right, kinds.size())
 	for i in kinds.size():
 		var locked := not BuildConfig.is_unlocked(kinds[i], research)
+		var full := is_full(kinds[i])
 		var on := kinds[i] == selected or _pressed == Target.TILE + i
 		var tile_age := build_age if kinds[i] == selected else default_age(kinds[i])
 		var label := tile_label(kinds[i], BuildConfig.age_start_level(kinds[i], tile_age))
-		if not locked:
+		if not locked and not full:
 			PixelUi.framed_button(self, tiles[i], label, theme, on, false)
 			continue
-		# zablokowany: kłódka przy lewej krawędzi, napis wyśrodkowany w reszcie kafelka
+		# zablokowany albo przy limicie: przygaszony; bez badania z kłódką przy lewej krawędzi i napisem w reszcie kafelka
 		var r := tiles[i]
 		PixelUi.frame(self, r, theme, on, not on)
-		PixelIcons.draw_lock(self, r.position + Vector2(LOCK_IN, floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)))
-		var text := Rect2(r.position.x + LOCK_W, r.position.y, r.size.x - LOCK_W, r.size.y)
+		var text := r
+		if locked:
+			PixelIcons.draw_lock(self, r.position + Vector2(LOCK_IN, floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)))
+			text = Rect2(r.position.x + LOCK_W, r.position.y, r.size.x - LOCK_W, r.size.y)
 		PixelFont.draw_centered(self, text, label, Palette.INK if on else Palette.WOOD[2], on)
 	var box := detail_box(view, content_left, content_right)
 	PixelUi.panel(self, box, theme)
@@ -773,18 +787,14 @@ func _draw() -> void:
 	var x := content_left + TEXT_IN
 	var lines := detail_lines(selected, research, economy, int(content_right - content_left) - 2 * TEXT_IN, ruler_perk, age,
 			BuildConfig.age_start_level(selected, build_age),
-			built_count(built_kinds, selected) if shows_count(selected) else -1, ruler)
+			built_count(built_kinds, selected) if shows_count(selected) else -1, ruler, title_state())
 	var y := box.position.y + BODY_Y
 	for i in lines.size():
 		var l: Array = lines[i]
 		if i == 0:
 			PixelUi.ribbon(self, box, l[0] as String, theme)
-			# rodzaj przy limicie (#959, #1025): zamiast stanu liczba stojących i limit
-			var state := l[2] as String
-			if at_limit():
-				state = Lang.t(LIMIT_LABEL) % [built_count(built_kinds, selected), selected_limit()]
-			PixelFont.draw_right(self, content_right - TEXT_IN, box.position.y + 4, state,
-					Palette.ACCENT if at_limit() else Palette.THATCH[2], true)
+			PixelFont.draw_right(self, content_right - TEXT_IN, box.position.y + 4, l[2] as String,
+					Palette.ACCENT if is_full(selected) else Palette.THATCH[2], true)
 			continue
 		var tokens: PackedStringArray = l[3] if l.size() > 3 else PackedStringArray()
 		Hud.draw_highlighted(self, Vector2(x, y), l[0] as String, l[1] as Color, tokens, Palette.ACCENT)

@@ -182,13 +182,13 @@ func test_panel_limit_and_buy_button() -> bool:
 	panel.manor_level = 1
 	panel.selected = K.LUMBER_HUT
 	panel.built_kinds = {1: K.LUMBER_HUT, 2: K.LUMBER_HUT, 3: K.LUMBER_HUT}
-	assert_true(not panel.at_limit() and panel.can_place(), "3 z 4: Postaw")
+	assert_true(not panel.is_full(panel.selected) and panel.can_place(), "3 z 4: Postaw")
 	assert_eq(panel.slot_price(), -1, "bez przycisku przed limitem")
 	panel.built_kinds[4] = K.LUMBER_HUT
-	assert_true(panel.at_limit() and not panel.can_place(), "4 z 4: limit")
+	assert_true(panel.is_full(panel.selected) and not panel.can_place(), "4 z 4: limit")
 	assert_eq(panel.slot_price(), 300, "Dokup miejsce za 300 zł")
 	panel.building_slots = {K.LUMBER_HUT: 1}
-	assert_true(not panel.at_limit(), "z kupionym miejscem: 4 z 5")
+	assert_true(not panel.is_full(panel.selected), "z kupionym miejscem: 4 z 5")
 	panel.built_kinds[5] = K.LUMBER_HUT
 	assert_eq(panel.slot_price(), 800, "drugie za 800 zł")
 	panel.building_slots = {K.LUMBER_HUT: 2}
@@ -197,10 +197,26 @@ func test_panel_limit_and_buy_button() -> bool:
 	panel.building_slots = {K.LUMBER_HUT: 4}
 	panel.built_kinds[7] = K.LUMBER_HUT
 	panel.built_kinds[8] = K.LUMBER_HUT
-	assert_true(panel.at_limit(), "8 z 8")
+	assert_true(panel.is_full(panel.selected), "8 z 8")
 	assert_eq(panel.slot_price(), -1, "po czterech bez przycisku")
 	var lines := BuildPanel.slot_confirm_lines(K.LUMBER_HUT)
 	assert_true(lines[1].contains("do końca sezonu"), "okno mówi, jak długo")
+	panel.free()
+	return true
+
+
+func test_panel_shows_count_of_limit() -> bool:
+	var panel := BuildPanel.new()
+	panel.manor_level = 1
+	panel.selected = K.LUMBER_HUT
+	assert_eq(panel.title_state(), "Limit 0/4", "licznik od zera zamiast „dostępny”")
+	panel.built_kinds = {1: K.LUMBER_HUT}
+	assert_eq(panel.title_state(), "Limit 1/4", "po postawieniu")
+	panel.selected = K.TAX_COLLECTOR
+	assert_eq(panel.title_state(), "zbadaj G28", "przed badaniem mówi, czego brakuje")
+	panel.built_kinds = {2: K.TAX_COLLECTOR}
+	assert_true(panel.is_full(K.TAX_COLLECTOR) and not panel.can_place(), "Poborca już stoi: bez Postaw")
+	assert_eq(panel.title_state(), "Limit 1/1", "jedyny na zamek")
 	panel.free()
 	return true
 
