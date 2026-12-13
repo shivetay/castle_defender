@@ -172,7 +172,7 @@ func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 	# plac budowy i ruina też się liczą: serwer przyjmie najwyżej jeden taki budynek (`bad_building`)
 	if BuildingTypes.one_per_castle(kind) and grid.kinds.values().has(kind):
 		return Result.ONE_PER_CASTLE
-	# Bastion (#959) i budynki produkcji z Magazynem (#1025): limit z poziomu Dworu, też z placami budowy i ruinami
+	# Bastion (#959), budynki produkcji z Magazynem (#1025) i wytwórcy (ADR 0150): limit z poziomu Dworu, też z placami budowy i ruinami
 	# (serwer: `bad_building` i `building_limit`); limit 0 przed epoką V to NEEDS_MANOR niżej
 	var limit := count_limit(grid, kind)
 	if limit > 0 and grid.kinds.values().count(kind) >= limit:

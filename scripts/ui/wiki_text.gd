@@ -25,8 +25,10 @@ const ROTATE_TEXT := "Przy stawianiu przycisk orientacji w kolumnie przełącza 
 ## Bastion (#959, ADR 0139): grot, szyja, limit i O17, czego dane nie mówią.
 const BASTION_TEXT := "Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej."
 const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
-## Limit budynków produkcji i Magazynu (#1025, ADR 0145): liczby z BuildConfig.COUNT_LIMITS i BUILDING_SLOT_GOLD.
+## Limit budynków produkcji i Magazynu (#1025, ADR 0145) i wytwórców (ADR 0150): liczby z BuildConfig.COUNT_LIMITS i BUILDING_SLOT_GOLD.
 const COUNT_LIMIT_TEXT := "Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do V. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce."
+## Wytwórcy (ADR 0150): ten sam limit w każdej epoce.
+const FLAT_LIMIT_TEXT := "Na zamku stanie najwyżej %d takich budynków, w każdej epoce Dworu. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce."
 const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
@@ -321,10 +323,11 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(BASTION_TEXT))
 		out.append(Lang.t(CROSSFIRE_TEXT))
 	if BuildConfig.has_building_slots(kind):
-		var limits: PackedStringArray = []
-		for n: int in BuildConfig.COUNT_LIMITS[kind] as Array:
-			limits.append(str(n))
-		out.append(Lang.t(COUNT_LIMIT_TEXT) % "/".join(limits))
+		var limits: Array = BuildConfig.COUNT_LIMITS[kind]
+		if limits.count(limits[0]) == limits.size():
+			out.append(Lang.t(FLAT_LIMIT_TEXT) % int(limits[0]))
+		else:
+			out.append(Lang.t(COUNT_LIMIT_TEXT) % "/".join(PackedStringArray(limits.map(func(n: int) -> String: return str(n)))))
 		var prices: PackedStringArray = []
 		for p in BuildConfig.BUILDING_SLOT_GOLD:
 			prices.append(Lang.t("%d zł") % p)

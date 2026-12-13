@@ -221,6 +221,7 @@ Decyzja 11.12.2026 ([[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0
 | --- | --- |
 | Limit na rodzaj (Chata drwala, Pole i spichlerz, Kamieniołom, Rybak) | 4 / 6 / 8 / 10 / 12 w epokach I–V |
 | Limit Magazynów | 5 / 6 / 7 / 8 / 9 |
+| Limit wytwórców na rodzaj ([[ADR/0150-limit-wytworcow\|ADR 0150]], bez Odlewni dział, która stoi jedna) | 4 w każdej epoce |
 | Miejsca ponad limit za złoto | najwyżej +4 na rodzaj: 300, 800, 1500 i 2500 zł; na stałe, zerowane z sezonem |
 | Przebudowa Dworu | 10 h / 26 h / 50 h / 86 h (koszt bez zmian) |
 | Produkcja tych czterech budynków | −10% na każdym poziomie (baza grodu 20/h bez zmian) |
