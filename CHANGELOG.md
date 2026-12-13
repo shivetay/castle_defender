@@ -11,6 +11,12 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.16.0] - 2026-12-13
+
+### Dodane
+
+- Wytwórcy: limit 4 budynków na rodzaj i miejsca za złoto (#1051)
+
 ## [0.15.0] - 2026-12-12
 
 ### Dodane
