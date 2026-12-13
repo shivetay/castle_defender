@@ -1,6 +1,6 @@
 # ADR 0149: Łącznie 30 reklam z nagrodą na dobę
 
-- **Status:** przyjęty
+- **Status:** zastąpiony przez [[ADR/0151-laczny-limit-reklam-z-panelu|ADR 0151]]
 - **Data:** 2026-12-12
 - **Zmienia:** [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]] (punkt 7: łączny limit 15 reklam na dobę)
 

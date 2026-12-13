@@ -4,8 +4,8 @@ extends TestCase
 ## offline, w zapisie), przebieg RewardedAds na atrapie wtyczki, karty Targu i przycisk Reklama w Kolejce.
 
 const MIGRATION := "res://supabase/migrations/20261204170000_ad_rewards.sql"
-## Ostatnia migracja z łącznym limitem doby (ADR 0149).
-const TOTAL_MIGRATION := "res://supabase/migrations/20270202100000_ad_daily_total_30.sql"
+## Migracja z łącznym limitem doby z panelu (ADR 0151).
+const TOTAL_MIGRATION := "res://supabase/migrations/20270204100000_ad_settings.sql"
 const EDGE := "res://supabase/functions/ad_reward/index.ts"
 const UID := "00000000-0000-0000-0000-0000000033a1"
 const NONCE := "11111111-2222-4333-8444-555555555555"
@@ -170,8 +170,8 @@ func test_matches_server() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(sql.contains("f.key = '%s'" % AdNet.FLAG), "flaga ads w ad_start")
 	var total_sql := FileAccess.get_file_as_string(TOTAL_MIGRATION)
-	assert_true(total_sql.contains("AD_DAILY_TOTAL = %d" % AdNet.TOTAL_LIMIT), "łączny limit doby")
-	assert_true(total_sql.contains("v_total >= %d then" % AdNet.TOTAL_LIMIT), "łączny limit w ad_start")
+	assert_true(total_sql.contains("daily_total_limit integer not null default %d" % AdNet.TOTAL_LIMIT), "łączny limit na start")
+	assert_true(total_sql.contains("v_total >= v_total_limit then"), "ad_start liczy z ad_settings")
 	assert_true(sql.contains("BOOST_MIN = %d" % ShopNet.BOOST_MIN), "najkrótsze okno")
 	assert_true(sql.contains("kind between 0 and %d" % ShopNet.Kind.BOOST), "rodzaje ofert")
 	for col: String in ["nonce uuid", "status text", "reason text", "resource smallint", "claim_id bigint references public.shop_claims"]:

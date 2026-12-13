@@ -59,6 +59,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0050-reset-zamku-na-serwerze\|0050]] | „Zacznij od nowa” resetuje zamek na serwerze | przyjęty | #560 |
 | [[ADR/0051-obrona-do-ataku-zapisuje-serwer-z-zamkiem\|0051]] | Obronę do ataku zapisuje serwer razem z zamkiem | przyjęty | — |
 | [[ADR/0150-limit-wytworcow\|0150]] | Limit wytwórców: 4 na rodzaj w każdej epoce i te same miejsca za złoto co w gospodarce (rozszerza ADR 0145); Odlewnia dział dalej jedna na zamek | przyjęty | — |
+| [[ADR/0151-laczny-limit-reklam-z-panelu\|0151]] | Łączny limit reklam z nagrodą na dobę ustawiany w panelu admina (1–100, na start 30); zastępuje ADR 0149 | przyjęty | — |
 | [[ADR/0052-widocznosc-tresci-do-epoki-gracza\|0052]] | Widoczność treści do epoki gracza | przyjęty | #562 |
 | [[ADR/0053-sklep-pakiety-i-skrocenie-budowy\|0053]] | Sklep: pakiet „wóz” i skrócenie budowy, rozszerzenie ADR 0014 | przyjęty | #577 |
 | [[ADR/0054-perki-wladcy-epoki-iii-i-zamiana\|0054]] | Perki władcy epoki III i zamiana perka zamiast kolejnych miejsc | przyjęty | #39 |
@@ -156,7 +157,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0146-utrzymanie-machin-odejmuje-serwer\|0146]] | Utrzymanie machin odejmuje serwer przy zapisie zamku (`loot_applied`), Wóz bojowy i działa epoki IV, limit 7 dób, nieopłacone nie atakują | przyjęty | #535 |
 | [[ADR/0147-skupienie-produkcji-przelewa-moc-budynku\|0147]] | Skupienie produkcji: wagi 0–4 przelewają moc budynku między wyrobami (równe = dawne tempo), zakładka Produkcja w Statystykach, serwer pilnuje mocy budynku (`focus_too_fast`) | przyjęty | #981 |
 | [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|0148]] | Złoto z budynków: łańcuch ★ G30–G33 i G15, budynki złota po 3 poziomy na epokę z kosztem w złocie, dopłata złota do technologii, wspólna skrzynia z Poborcą liczona przez serwer, podatek Poborcy z morale | przyjęty | #1035, #1036 |
-| [[ADR/0149-lacznie-30-reklam-na-dobe\|0149]] | Łącznie 30 reklam z nagrodą na dobę zamiast 15 (zmienia punkt 7 ADR 0074); limity ofert, pieczęć, talon i ochrona bez zmian | przyjęty | — |
+| [[ADR/0149-lacznie-30-reklam-na-dobe\|0149]] | Łącznie 30 reklam z nagrodą na dobę zamiast 15 (zmienia punkt 7 ADR 0074); limity ofert, pieczęć, talon i ochrona bez zmian | zastąpiony przez 0151 | — |
 | [[ADR/0152-reset-zamku-zeruje-fale\|0152]] | „Zacznij od nowa” zeruje fale Oblężenia (rozszerza ADR 0050), limity startów i nagród na dobę bez zmian | przyjęty | — |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396). Pierwszy start ataku z dołu mapy (PR #974) chciał **0126** i migracji `20270107100000` (zajęte przez epokę V, #956, PR #972): to **0127** i `20270109100000_first_start_default.sql`. Kurtyna ziemna (#958, PR #975) chciała **0127** (zajęte przez pierwszy start z dołu, PR #974), a potem **0128** (zajęte przez pieczęć reklamy, #33, PR #976): to **0129**. Powtarzanie wizyty wozu kupca i push (#1013, PR #1014) chciały **0139** i migracji `20270116100000` (zajęte przez Bastion, #959, PR #1011): to **0140** i `20270117100000_merchant_visit_repeat_push.sql`.
