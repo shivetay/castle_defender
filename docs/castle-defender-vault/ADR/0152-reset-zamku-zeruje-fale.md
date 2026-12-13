@@ -36,3 +36,4 @@ Właścicielka zgłosiła to jako błąd: po resecie fale też mają się zerowa
 ## Dotknięte notatki
 
 - [[Ekonomia i złoto]]: nagrody fal liczą się od resetu.
+- [[Serwer]]: reset zaczyna Oblężenie od pierwszej fali.

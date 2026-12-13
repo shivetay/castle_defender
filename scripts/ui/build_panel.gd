@@ -214,8 +214,8 @@ func can_place_trophy() -> bool:
 	return t.x > 0 and not placed_seasons.has(t.x)
 
 
-## Czy Postaw stawia zaznaczony budynek: odblokowany i, gdy jest jeden na zamek (BuildingTypes.one_per_castle:
-## Poborca, Warsztat oblężniczy, #980), jeszcze nie stoi ani nie jest w budowie (jak BuildQueue.Result.ONE_PER_CASTLE).
+## Czy Postaw stawia zaznaczony budynek: odblokowany i poniżej limitu (is_full; jak BuildQueue.Result.LIMIT
+## i ONE_PER_CASTLE).
 func can_place() -> bool:
 	return BuildConfig.is_unlocked(selected, research) and not is_full(selected)
 
