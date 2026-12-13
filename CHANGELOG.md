@@ -13,6 +13,14 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [0.16.0] - 2026-12-13
 
+Wszystkie zmiany od 0.14.3, także z 0.15.0:
+
+- Epoka V: Gwardzista, Muszkieter, Bastion z krzyżowym ogniem, boty i fale PvE z prochem.
+- Złoto: Kopalnia złota, utrzymanie machin w złocie.
+- Limit budynków produkcji, Magazynu i wytwórców (4 na rodzaj), miejsca ponad limit za złoto.
+- Samouczek pierwszych 10 minut, obracanie budynków 3×2, motyw zimy.
+- Za reklamy wywiad i ochrona magazynu, do 30 reklam na dobę.
+
 ### Dodane
 
 - Wytwórcy: limit 4 budynków na rodzaj i miejsca za złoto (#1051)
