@@ -28,8 +28,8 @@ Właścicielka zgłosiła to jako błąd: po resecie fale też mają się zerowa
 - Gracz może po każdym resecie zebrać nagrody pięciu fal samouczka jeszcze raz. Nie kumuluje ich: kolejny reset
   kasuje zamek z surowcami i złotem.
 - Ryzyko konta-farmy ([[ADR/0024-fale-pve-limit-ekonomiczny|ADR 0024]]): surowce z fal po resecie może złupić inne
-  konto, a reset da się powtarzać co 10 minut. Cel w PvP jest losowany, więc nie da się go wskazać wprost. Ewentualna
-  blokada (nagroda za daną falę samouczka najwyżej raz na 24 h) to osobna decyzja właścicielki.
+  konto, a reset da się powtarzać co 10 minut. Cel w PvP jest losowany, więc nie da się go wskazać wprost. Właścicielka
+  przyjęła to ryzyko: bez dodatkowej blokady nagród (13.12.2026).
 - Serwer: migracja `20270205100000_reset_waves.sql`. Przebiegi fal zostają w bazie, więc limity liczą się dalej.
   Nowych kolumn ani danych gracza nie ma.
 
