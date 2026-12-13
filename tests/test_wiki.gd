@@ -241,6 +241,11 @@ func test_building_entries() -> bool:
 	assert_true(hut.contains("najwyżej 4 miejsca") and hut.contains("300 zł, 800 zł, 1500 zł, 2500 zł") and hut.contains("do końca sezonu"),
 			"Chata drwala: miejsca za złoto (#1025)")
 	assert_true(not seal.contains("Limit tych budynków"), "budynek bez limitu bez tej reguły")
+	var forge := _text(_find(buildings, BuildingTypes.name_of(K.FORGE)))
+	assert_true(forge.contains("najwyżej 4 takich budynków, w każdej epoce") and forge.contains("300 zł, 800 zł"),
+			"Kuźnia: limit wytwórców i miejsca za złoto (ADR 0150)")
+	assert_true(not forge.contains("Limit tych budynków rośnie"), "Kuźnia: limit nie rośnie z epoką")
+	assert_true(not foundry.contains("takich budynków"), "Odlewnia dział: jedna na zamek, bez limitu wytwórców")
 	var scouts := _text(_find(buildings, BuildingTypes.name_of(K.SCOUT_HOUSE)))
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
 			"Chata tropicieli: talon na zwiad (ADR 0144)")

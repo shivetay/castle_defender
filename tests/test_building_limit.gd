@@ -1,10 +1,13 @@
 extends TestCase
 ## Limit budynków produkcji i Magazynu na epokę Dworu (#1025, ADR 0145): Chata drwala, Pole, Kamieniołom i Rybak
 ## 4/6/8/10/12, Magazyn 5/6/7/8/9, z placami budowy i ruinami, plus najwyżej 4 miejsca ponad limit za złoto (300, 800, 1500, 2500 zł).
+## Wytwórcy (ADR 0150): 4 w każdej epoce i te same miejsca za złoto, Odlewnia dział dalej jedna na zamek.
 ## Zamek już ponad limitem zostaje, ale nowego budynku ponad limit nie postawi. Te same liczby liczy serwer.
 
 const K := BuildingTypes.Kind
 const MIGRATION := "res://supabase/migrations/20270122100000_building_limits.sql"
+## Limit wytwórców (ADR 0150): ostatnia wersja listy rodzajów i limitu.
+const CRAFT_MIGRATION := "res://supabase/migrations/20270203100000_producer_limits.sql"
 const PRODUCERS: Array[int] = [K.LUMBER_HUT, K.FARM, K.QUARRY, K.FISHER]
 
 
@@ -54,6 +57,33 @@ func test_count_limit_per_age() -> bool:
 	assert_eq(store, [5, 6, 7, 8, 9] as Array[int], "Magazyn")
 	assert_eq(BuildConfig.count_limit(K.TOWER, 25), -1, "baszta bez limitu")
 	assert_eq(BuildConfig.count_limit(K.MILL, 25), -1, "Młyn bez limitu")
+	return true
+
+
+func test_craft_limit_every_age() -> bool:
+	for kind in BuildingTypes.in_category(BuildingTypes.Category.PRODUCERS):
+		if BuildingTypes.one_per_castle(kind):
+			assert_true(not BuildConfig.has_building_slots(kind), "%d: jeden na zamek, bez miejsc za złoto" % kind)
+			continue
+		assert_true(BuildConfig.has_building_slots(kind), "%d: miejsca za złoto" % kind)
+		for manor: int in [1, 6, 11, 16, 25]:
+			assert_eq(BuildConfig.count_limit(kind, manor), 4, "%d: Dwór %d" % [kind, manor])
+		assert_eq(BuildConfig.count_limit(kind, 25, 4), 8, "%d: 4 + 4 miejsca" % kind)
+	assert_true(not BuildConfig.has_building_slots(K.FOUNDRY), "Odlewnia dział")
+	return true
+
+
+func test_queue_refuses_fifth_craft() -> bool:
+	var grid := _grid(21)
+	_add(grid, K.TANNERY, 4)
+	var queue := BuildQueue.new()
+	var spot := grid.spot_near(grid.buildings[grid.manor_id()].get_center() as Vector2i - Vector2i(8, 8), K.TANNERY, 30)
+	var research := Research.new()
+	research.done[BuildConfig.required_tech(K.TANNERY)] = true
+	assert_eq(queue.check_build(grid, _gold(0), spot.position, K.TANNERY, research), BuildQueue.Result.LIMIT,
+			"piąta Garbarnia też przy Dworze V")
+	assert_eq(queue.buy_building_slot(K.TANNERY, _gold(300)), BuildQueue.Result.OK, "miejsce za 300 zł")
+	assert_eq(queue.count_limit(grid, K.TANNERY), 5, "limit 5")
 	return true
 
 
@@ -204,8 +234,15 @@ func test_server_numbers_match_game() -> bool:
 	assert_true(sql.contains("PRODUCER_LIMIT = %s" % str(BuildConfig.COUNT_LIMITS[K.LUMBER_HUT])), "znacznik limitu produkcji")
 	assert_true(sql.contains("WAREHOUSE_LIMIT = %s" % str(BuildConfig.COUNT_LIMITS[K.WAREHOUSE])), "znacznik limitu Magazynu")
 	assert_true(sql.contains("BUILDING_SLOT_GOLD = %s" % str(BuildConfig.BUILDING_SLOT_GOLD)), "znacznik cen miejsc")
+	var craft := FileAccess.get_file_as_string(CRAFT_MIGRATION)
+	assert_true(craft.contains("CRAFT_LIMIT = %s" % str(BuildConfig.CRAFT_LIMIT)), "znacznik limitu wytwórców")
+	assert_true(craft.contains("array%s::bigint[]" % str(BuildConfig.CRAFT_LIMIT)), "limity wytwórców w SQL")
 	for kind: int in BuildConfig.COUNT_LIMITS:
-		assert_true(sql.contains("'%d'" % kind), "rodzaj %d w migracji" % kind)
+		assert_true(craft.contains("'%d'" % kind), "rodzaj %d w liście rodzajów z miejscami" % kind)
+	for kind: int in BuildConfig.COUNT_LIMITS:
+		if BuildConfig.COUNT_LIMITS[kind] == BuildConfig.CRAFT_LIMIT:
+			assert_true(craft.contains(" %d," % kind) or craft.contains(" %d)" % kind), "wytwórca %d w limicie SQL" % kind)
+	assert_true(not craft.contains("'%d'" % K.FOUNDRY), "Odlewnia dział bez miejsc")
 	var sums: Array[int] = [0]
 	for p in BuildConfig.BUILDING_SLOT_GOLD:
 		sums.append(sums.back() + p)
