@@ -52,6 +52,8 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
     private var adsStarted = false
     private var loading = false
     private var rewarded: RewardedAd? = null
+    /** Rośnie po każdym pokazanym formularzu zgód: reklama wczytana przy starych zgodach przepada. */
+    private var consentEpoch = 0
 
     override fun getPluginName(): String = "DunholdAds"
 
@@ -207,6 +209,10 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
                         emitSignal("privacy_options_closed", PRIVACY_UNAVAILABLE)
                         return@showPrivacyOptionsForm
                     }
+                    // gracz mógł zmienić albo cofnąć zgodę: reklama wczytana przy starych zgodach przepada, a trwające
+                    // wczytanie odrzuci wynik (consentEpoch), więc następna próba wczyta nową
+                    rewarded = null
+                    consentEpoch++
                     if (info.canRequestAds()) {
                         startAds(act)
                     }
@@ -246,9 +252,15 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
         loading = true
         act.runOnUiThread {
             startAds(act)
+            val epoch = consentEpoch
             RewardedAd.load(act, unitId, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
                     loading = false
+                    if (epoch != consentEpoch) {
+                        // wczytana przy zgodach sprzed formularza: nowa przy obecnych zgodach (ktoś mógł już na nią czekać)
+                        load_rewarded()
+                        return
+                    }
                     rewarded = ad
                     emitSignal("ad_loaded")
                 }
