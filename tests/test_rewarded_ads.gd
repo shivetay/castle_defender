@@ -27,11 +27,14 @@ class FakeAds:
 	signal reward_earned
 	signal ad_closed(earned: bool)
 	signal privacy_options_closed(error: String)
+	signal consent_info_updated
 	var consented := false
 	var loaded := false
 	var shown: Array = []
 	var loads := 0
 	var privacy_forms := 0
+	var privacy_required := false
+	var refreshes := 0
 
 	func is_configured() -> bool:
 		return true
@@ -54,6 +57,12 @@ class FakeAds:
 
 	func show_privacy_options() -> void:
 		privacy_forms += 1
+
+	func privacy_options_required() -> bool:
+		return privacy_required
+
+	func refresh_consent_info() -> void:
+		refreshes += 1
 
 
 func _row(offer: int, kind: int, extra: Dictionary) -> Dictionary:
@@ -604,7 +613,37 @@ func test_queue_panel_ad_button() -> bool:
 	return true
 
 
-## Zgody na reklamy z Ustawień (#33): formularz UMP z wtyczki, ale nie w trakcie reklamy ani bez wtyczki.
+## Prywatność reklam (ADR 0153): stan zgód UMP odświeża się co uruchomienie bez formularza, a przycisk w Ustawieniach
+## jest tylko, gdy UMP mówi REQUIRED. Ponowna ocena po odświeżeniu, po formularzu przy pierwszej reklamie i po
+## formularzu z Ustawień (sygnał privacy_updated albo privacy_finished).
+func test_privacy_status() -> bool:
+	var plain := RewardedAds.new()
+	plain.setup(null, null)
+	plain.refresh_privacy()
+	assert_true(not plain.privacy_required(), "bez wtyczki bez przycisku")
+	plain.free()
+	var fake := FakeAds.new()
+	var ads := RewardedAds.new()
+	ads.setup(null, fake)
+	var updates: Array[int] = [0]
+	ads.privacy_updated.connect(func() -> void: updates[0] += 1)
+	assert_true(not ads.privacy_required(), "nie wymagane")
+	fake.privacy_required = true
+	assert_true(ads.privacy_required(), "wymagane według UMP")
+	ads.refresh_privacy()
+	assert_eq(fake.refreshes, 1, "odświeżenie stanu zgód")
+	assert_eq([fake.privacy_forms, fake.loads, ads.step], [0, 0, RewardedAds.Step.IDLE],
+			"odświeżenie bez formularza, bez reklamy i bez próby")
+	fake.consent_info_updated.emit()
+	assert_eq(updates[0], 1, "stan po odświeżeniu")
+	fake.consent_finished.emit(false)
+	assert_eq(updates[0], 2, "stan po formularzu przy pierwszej reklamie, także bez trwającej próby")
+	ads.free()
+	fake.free()
+	return true
+
+
+## Prywatność reklam z Ustawień (#33): formularz UMP z wtyczki, ale nie w trakcie reklamy ani bez wtyczki.
 func test_privacy_options() -> bool:
 	var plain := RewardedAds.new()
 	plain.setup(null, null)

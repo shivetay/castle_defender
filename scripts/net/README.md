@@ -34,7 +34,7 @@ Backend: `supabase/` (migracje, RLS, Edge Functions). Skille: `supabase-security
 Atak na gracza (#240): `SupabaseClient.start_attack` / `finish_attack`, cel z kopii w `scripts/battle/player_castle.gd`.
 Sklep w Targu (#408, #577): `scripts/net/shop_net.gd` (katalog `shop_catalog`, odbiór `shop_claim`; typy ofert: surowiec, pakiet, skrócenie budowy; ikony grup i ofert `group_icon`, `icon`, ADR 0066), `SupabaseClient.load_shop` / `claim_offer`.
 
-Reklamy z nagrodą (#33, ADR 0074): `scripts/net/ad_net.gd` (katalog `ad_catalog`, nonce z Edge Function `ad_reward`, odczyt własnego wiersza `ad_rewards` po nonce, okna ×2 z `castle_boosts`) i `scripts/net/rewarded_ads.gd` (przebieg zgoda UMP → wczytanie → nonce → reklama → odczyt wyniku, nad wtyczką `DunholdAds`); `SupabaseClient.load_ads` / `start_ad` / `poll_ad` / `load_boosts`. Bez górnych granic ofert: `ShopNet` niczego nie przycina.
+Reklamy z nagrodą (#33, ADR 0074): `scripts/net/ad_net.gd` (katalog `ad_catalog`, nonce z Edge Function `ad_reward`, odczyt własnego wiersza `ad_rewards` po nonce, okna ×2 z `castle_boosts`) i `scripts/net/rewarded_ads.gd` (przebieg zgoda UMP → wczytanie → nonce → reklama → odczyt wyniku, nad wtyczką `DunholdAds`; co uruchomienie `refresh_privacy` odświeża sam stan zgód UMP bez formularza, a przycisk Prywatność reklam w Ustawieniach jest tylko przy `privacy_required`, ADR 0153); `SupabaseClient.load_ads` / `start_ad` / `poll_ad` / `load_boosts`. Bez górnych granic ofert: `ShopNet` niczego nie przycina.
 
 Wieści na Tablicy (#707, ADR 0085; #761, ADR 0086): `scripts/net/news_board.gd` (parser z granicami poczty, kopia listy
 w `user://news_cache.json`, pierwsze ogłoszenie w kodzie jako zapas, obejrzane id w `user://news.json`);
