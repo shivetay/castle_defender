@@ -239,9 +239,19 @@ func test_server_numbers_match_game() -> bool:
 	assert_true(craft.contains("array%s::bigint[]" % str(BuildConfig.CRAFT_LIMIT)), "limity wytwórców w SQL")
 	for kind: int in BuildConfig.COUNT_LIMITS:
 		assert_true(craft.contains("'%d'" % kind), "rodzaj %d w liście rodzajów z miejscami" % kind)
+	# lista rodzajów z limitem wytwórców: ostatnie `when p_kind in (...)` przed CRAFT_LIMIT w SQL
+	var head := craft.rfind("when p_kind in (")
+	var tail := craft.find(")", head)
+	var sql_kinds: Array[int] = []
+	for part in craft.substr(head + 16, tail - head - 16).split(","):
+		sql_kinds.append(int(part.strip_edges()))
+	sql_kinds.sort()
+	var game_kinds: Array[int] = []
 	for kind: int in BuildConfig.COUNT_LIMITS:
 		if BuildConfig.COUNT_LIMITS[kind] == BuildConfig.CRAFT_LIMIT:
-			assert_true(craft.contains(" %d," % kind) or craft.contains(" %d)" % kind), "wytwórca %d w limicie SQL" % kind)
+			game_kinds.append(kind)
+	game_kinds.sort()
+	assert_eq(sql_kinds, game_kinds, "wytwórcy w limicie SQL jak w grze")
 	assert_true(not craft.contains("'%d'" % K.FOUNDRY), "Odlewnia dział bez miejsc")
 	var sums: Array[int] = [0]
 	for p in BuildConfig.BUILDING_SLOT_GOLD:
