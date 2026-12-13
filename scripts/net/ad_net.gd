@@ -16,7 +16,7 @@ const FLAG := "ads"
 ## Odpytywanie wyniku: co POLL_EVERY_MS przez POLL_TIMEOUT_MS (SSV przychodzi zwykle w kilka sekund).
 const POLL_EVERY_MS := 2000
 const POLL_TIMEOUT_MS := 30000
-## Łączny limit doby z migracji (AD_DAILY_TOTAL = 30, ADR 0149), gdy katalog go nie poda.
+## Łączny limit doby ustawia panel admina (`ad_settings`, ADR 0151); to zapas, gdy katalog go nie poda.
 const TOTAL_LIMIT := 30
 ## Najwięcej ofert pieczęci z katalogu (zapas na wypadek błędu panelu admina, a nie reguła).
 const SEAL_MAX := 10
