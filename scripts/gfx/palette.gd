@@ -275,6 +275,8 @@ const LOCKED: Array[Color] = [UI[4], UI[5]]
 ## Strony bitwy (#15): obrońca niebieski z UI, atakujący czerwony jak sztandary.
 const SIDE_DEFENDER: Color = UI[2]
 const SIDE_ATTACKER: Color = ACCENT
+## Zasięg strzału na śniegu (motyw zimowy): jasne kolory giną, więc dostają ciemne odpowiedniki.
+const WINTER_REACH := {INK: SHADOW, SIDE_DEFENDER: WATER[0], FIRE[2]: ACCENT}
 ## Pułapki na mapie planu (#673): pomarańcz, żeby nie myliły się z czerwonym zablokowanym miejscem.
 const TRAP: Color = UI[6]
 

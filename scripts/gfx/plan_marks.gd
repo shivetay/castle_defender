@@ -143,6 +143,7 @@ const REACH_FILL := 0.12
 static func reach(ci: CanvasItem, cells: Array[Vector2i], col: Color) -> void:
 	if cells.is_empty():
 		return
+	col = reach_color(col, GameTheme.current.has(GameTheme.Part.TERRAIN))
 	var inside: Dictionary[Vector2i, bool] = {}
 	for c in cells:
 		inside[c] = true
@@ -161,6 +162,11 @@ static func reach(ci: CanvasItem, cells: Array[Vector2i], col: Color) -> void:
 		run_len = 1
 	for p in reach_border(inside):
 		ci.draw_rect(Rect2(p.x, p.y, 1, 1), col)
+
+
+## Kolor zasięgu `col`; na zimowym podłożu (`winter`) z Palette.WINTER_REACH.
+static func reach_color(col: Color, winter: bool) -> Color:
+	return Palette.WINTER_REACH.get(col, col) as Color if winter else col
 
 
 ## Piksele przerywanego obrysu obszaru `inside` (kratki → true): krawędzie kratek bez sąsiada w obszarze,

@@ -88,6 +88,8 @@ var age: int = BotRoster.AGES - 1
 var scout_duration := 1
 var scout_enabled := false
 var scout_time_open := false
+## Bez surowców na zwiad nie ma Zwiadu, klepsydr ani pieczęci talonu (main); koszt z brakami zostaje pod kartami.
+var scout_shown := true
 var scout_lines: Array[String] = []
 ## Fragmenty kosztu w drugiej linii zwiadu, na które nie stać gracza (Hud.missing_tokens): na czerwono jak na karcie.
 var scout_missing: PackedStringArray = []
@@ -294,20 +296,20 @@ static func refresh_rect(view: Vector2, left: float) -> Rect2:
 
 
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, time_open: bool = true,
-		scout_ad_shown: bool = false) -> int:
+		scout_ad_shown: bool = false, scout_button: bool = true) -> int:
 	if plan_rect(view, right).has_point(p):
 		return Target.PLAN
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
 	if bots_rect(view, left).has_point(p):
 		return Target.BOTS
-	if time_open and scout_time_rect(view, left).has_point(p):
+	if scout_button and time_open and scout_time_rect(view, left).has_point(p):
 		return Target.SCOUT_TIME
-	if scout_rect(view, left, time_open).has_point(p):
+	if scout_button and scout_rect(view, left, time_open).has_point(p):
 		return Target.SCOUT
 	if refresh_rect(view, left).has_point(p):
 		return Target.REFRESH
-	if time_open and scout_ad_shown and scout_ad_rect(view, left).has_point(p):
+	if scout_button and time_open and scout_ad_shown and scout_ad_rect(view, left).has_point(p):
 		return Target.SCOUT_AD
 	var cards := card_rects(left, right)
 	for i in cards.size():
@@ -394,7 +396,7 @@ func _activate(t: int) -> void:
 
 ## Pieczęć talonu widać po odsłonięciu Zwiadu, gdy reklamę da się obejrzeć albo limit doby minął.
 func shows_scout_ad() -> bool:
-	return scout_time_open and (scout_ad == AdNet.PvpAd.READY or scout_ad == AdNet.PvpAd.SPENT)
+	return scout_shown and scout_time_open and (scout_ad == AdNet.PvpAd.READY or scout_ad == AdNet.PvpAd.SPENT)
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -412,7 +414,8 @@ func _input(event: InputEvent) -> void:
 	if touch.position.y < Hud.BAR_H or touch.position.y >= view.y - Hud.BAR_H:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, view, content_left, content_right, scout_time_open, shows_scout_ad())
+	var t := target_at(touch.position, view, content_left, content_right, scout_time_open, shows_scout_ad(),
+			scout_shown)
 	if touch.pressed:
 		_pressed = t
 		queue_redraw()
@@ -437,14 +440,15 @@ func _draw() -> void:
 		_draw_card(cards[i], targets[i], i)
 	PixelUi.action_button(self, bots_rect(view, content_left), PixelIcons.ACTION_MAP, Lang.t(BOTS_LABEL), age,
 			_pressed == Target.BOTS, false, false, hint_target == Target.BOTS)
-	if scout_time_open:
+	if scout_shown and scout_time_open:
 		var time_rect := scout_time_rect(view, content_left)
 		var time_active := _pressed == Target.SCOUT_TIME
 		PixelUi.frame(self, time_rect, age, time_active)
 		for at in hourglass_positions(time_rect, scout_duration, time_active):
 			PixelIcons.draw_hourglass(self, at)
-	PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT, Lang.t(SCOUT_LABEL),
-			age, _pressed == Target.SCOUT, not scout_enabled, false, hint_target == Target.SCOUT)
+	if scout_shown:
+		PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT,
+				Lang.t(SCOUT_LABEL), age, _pressed == Target.SCOUT, not scout_enabled, false, hint_target == Target.SCOUT)
 	# Losuj to dwie strzałki z ceną w złocie (prośba właścicielki), nazwa zostaje w REFRESH_LABEL dla komunikatów
 	PixelUi.icon_cost_button(self, refresh_rect(view, content_left),
 			func(at: Vector2, col: Color) -> void: PixelIcons.draw_refresh(self, at, col),

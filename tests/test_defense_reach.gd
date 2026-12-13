@@ -151,3 +151,11 @@ func test_research_panel_text() -> bool:
 	assert_eq(ResearchPanel.level_text(_research(1), DefensePlan.REACH_TECH, 0), "Strefa +1 kratka, następny poziom +2",
 			"ekran badań")
 	return true
+
+
+func test_reach_color_on_snow() -> bool:
+	for col: Color in [Palette.INK, Palette.SIDE_DEFENDER, Palette.FIRE[2]]:
+		assert_eq(PlanMarks.reach_color(col, false), col, "bez zimy kolor bez zmian")
+		assert_true(PlanMarks.reach_color(col, true) != col, "na śniegu inny kolor")
+	assert_eq(PlanMarks.reach_color(Palette.SIDE_ATTACKER, true), Palette.SIDE_ATTACKER, "czerwony widać na śniegu")
+	return true

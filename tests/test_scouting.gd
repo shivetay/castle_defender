@@ -339,18 +339,15 @@ func test_picker_lines_and_buttons() -> bool:
 	assert_true(PixelFont.text_width(widest) <= 320 - 2 * Hud.CORNER_INSET, "linia talonu mieści się w 320 px: %s" % widest)
 	assert_eq(MAIN.scout_lines(bot, s, RES.OK, units, 1, false, T0, true, true)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
 			"talon nie działa na zamek-bota")
-	# brak surowców: zamiast samego „Brak surowców” koszt, a dotknięcie Zwiadu mówi, ile czego brakuje
+	# brak surowców: zamiast samego „Brak surowców” koszt z brakami na czerwono, a Zwiadu nie ma
 	assert_eq(MAIN.scout_lines(bot, s, RES.NO_RESOURCES, units, 1, false, T0)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
 			"bez surowców: koszt zamiast samego komunikatu")
 	var poor: Array[int] = []
 	poor.resize(EconomyConfig.count())
 	poor[R.FOOD] = 15
-	assert_eq(MAIN.scout_blocked_text(bot, s, RES.NO_RESOURCES, false, units, poor), "Brakuje na zwiad: 5 Ży 20 Zł",
-			"ile brakuje na zwiad")
 	assert_eq(Hud.missing_tokens(ScoutConfig.cost(2), poor), PackedStringArray(["20 Ży", "20 Zł"]), "czerwone fragmenty")
-	assert_eq(MAIN.scout_blocked_text(player, s, RES.OK, false, units, poor), "Zwiad na gracza: wymaga gońca",
-			"gracz bez sieci")
-	assert_eq(MAIN.scout_blocked_text(bot, s, RES.NO_SCOUTS, false, units, poor),
+	assert_eq(MAIN.scout_blocked_text(player, s, RES.OK, false), "Zwiad na gracza: wymaga gońca", "gracz bez sieci")
+	assert_eq(MAIN.scout_blocked_text(bot, s, RES.NO_SCOUTS, false),
 			Scouting.MESSAGES[RES.NO_SCOUTS], "inny powód: komunikat Scouting")
 	var c := _castle()
 	_send(s, c, bot.key(), 0)
@@ -359,6 +356,10 @@ func test_picker_lines_and_buttons() -> bool:
 	assert_eq(MAIN.scout_card_info(s, T0), "Zwiad: Gród, %s" % Hud.format_time(ScoutConfig.duration_ms(0)), "karta budynku")
 	var left := float(Hud.CORNER_INSET)
 	var right := 320.0 - Hud.CORNER_INSET
+	# bez surowców (scout_button false): w miejscu Zwiadu i klepsydr nie ma czego dotknąć
+	for r: Rect2 in [TargetPicker.scout_rect(VIEW, left, true), TargetPicker.scout_time_rect(VIEW, left)]:
+		assert_eq(TargetPicker.target_at(r.get_center(), VIEW, left, right, true, false, false), TargetPicker.Target.NONE,
+				"ukryty Zwiad")
 	# przed kliknięciem Zwiad: tylko Boty i Zwiad obok siebie, bez czasu (#317)
 	var closed: Array[Rect2] = [TargetPicker.bots_rect(VIEW, left), TargetPicker.scout_rect(VIEW, left, false),
 			TargetPicker.plan_rect(VIEW, right), TargetPicker.close_rect(VIEW, right)]

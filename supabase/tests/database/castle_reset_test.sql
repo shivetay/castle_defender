@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(35);
+select plan(39);
 
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
@@ -69,6 +69,14 @@ insert into public.attacks (attacker_id, bot_idx, battle_seed, status, result, l
   values ('00000000-0000-0000-0000-0000000560a1', 0, 1, 'finished',
     '{"won": true, "percent": 60, "stars": [false, true, true]}', array[0, 0, 0, 200], now() - interval '1 hour');
 
+-- fale Oblężenia sprzed resetu (ADR 0152): pięć wygranych samouczka, jedna w toku i licznik fal po samouczku
+insert into public.pve_wave_runs (player_id, wave, status, reward, started_at, finished_at)
+  values ('00000000-0000-0000-0000-0000000560a1', 4, 'won', '{0, 0, 0, 0}', now() - interval '2 hours',
+      now() - interval '2 hours'),
+    ('00000000-0000-0000-0000-0000000560a1', 5, 'started', null, now() - interval '1 minute', null);
+insert into private.pve_endless_progress (player_id, rewarded) values ('00000000-0000-0000-0000-0000000560a1', 3);
+select is(private.pve_progress('00000000-0000-0000-0000-0000000560a1'), 5, 'przed resetem serwer pamięta fale');
+
 -- przyczyna #560: świeży zamek zwykłym zapisem na rozbudowany to spadek zapasów bez wydatków
 select pg_temp.as_player('00000000-0000-0000-0000-0000000560a1');
 set local role authenticated;
@@ -113,6 +121,12 @@ select is((select count(*)::int from private.scout_missions where attacker_id = 
   0, 'zwiad gracza usunięty');
 select is((select count(*)::int from public.attacks where attacker_id = '00000000-0000-0000-0000-0000000560a1'), 1,
   'historia ataków zostaje');
+select is(private.pve_progress('00000000-0000-0000-0000-0000000560a1'), 0, 'po resecie Oblężenie od pierwszej fali');
+select is((select count(*)::int from private.pve_endless_progress where player_id = '00000000-0000-0000-0000-0000000560a1'),
+  0, 'licznik fal po samouczku od zera');
+select is((select array_agg(status order by wave) from public.pve_wave_runs
+    where player_id = '00000000-0000-0000-0000-0000000560a1'), array['won', 'abandoned'],
+  'przebiegi zostają dla limitów, a fala w toku przepada');
 select is((select array[age, bots_beaten, attack_rating, defense_rating] from public.players where id = '00000000-0000-0000-0000-0000000560a1'),
   array[0, 0, 1200, 1200], 'epoka i kampania botów od zera, Elo ataku i obrony zostaje');
 select is((select array[attack_games, defense_games] from public.players where id = '00000000-0000-0000-0000-0000000560a1'),

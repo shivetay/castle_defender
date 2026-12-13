@@ -127,7 +127,8 @@ w sekcji „Następny etap”.
   Fale PvE na serwerze (#288, migracja `pve_wave_results`, Edge Function `pve_wave`): nagrodę za falę daje
   tylko serwer, nie licznik `pve.cleared` z zapisu. Gdy gra jest połączona, fala startuje i kończy się na serwerze
   (`WaveReport`), a nagroda za wygraną dochodzi jak łup z bota, w `loot_applied` („Nagroda za falę: …”). Każda
-  fala daje nagrodę raz na konto; serwer odrzuca start fali, którą już nagrodził, wygraną szybszą niż 5 s, wynik
+  fala daje nagrodę raz na zamek (Zacznij od nowa i start sezonu zaczynają od fali 1, ADR 0152); serwer odrzuca
+  start fali, którą już nagrodził, wygraną szybszą niż 5 s, wynik
   po 10 minutach i ponad 10 startów na 10 minut. Fala bez sieci odblokowuje następną, ale nie daje nagrody
   („Fala 1 obroniona poza serwerem: bez nagrody”), a serwer już jej później nie nagrodzi (do potwierdzenia
   przez właścicielkę).
