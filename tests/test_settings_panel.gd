@@ -11,7 +11,7 @@ const C := preload("res://scripts/net/supabase_client.gd")
 
 
 func test_buttons_and_targets() -> bool:
-	assert_eq(SettingsPanel.targets(S.SETTINGS), [T.WIKI, T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.ACCOUNT, T.DISCORD, T.AD_PRIVACY, T.TOOLTIPS, T.NEW_GAME, T.CLOSE] as Array[int], "ustawienia")
+	assert_eq(SettingsPanel.targets(S.SETTINGS), [T.WIKI, T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.ACCOUNT, T.DISCORD, T.TOOLTIPS, T.NEW_GAME, T.CLOSE] as Array[int], "ustawienia")
 	assert_eq(SettingsPanel.targets(S.CONFIRM), [T.CONFIRM_YES, T.CONFIRM_NO] as Array[int], "potwierdzenie")
 	var first := SettingsPanel.button_rects(VIEW, S.SETTINGS)[0].get_center()
 	assert_eq(SettingsPanel.target_at(first, VIEW, S.SETTINGS), T.WIKI, "na górze Wiki (#803)")
@@ -108,8 +108,9 @@ func test_layout_fits_the_screen() -> bool:
 		assert_true(box.position.x >= Hud.CORNER_INSET and box.end.x <= VIEW.x - Hud.CORNER_INSET, "okienko %d w poziomie" % s)
 		var inner := box.grow(-PixelUi.PANEL_BORDER)
 		var ribbon := PixelUi.ribbon_rect(box, SettingsPanel.title_of(s), true)
-		var rects := SettingsPanel.button_rects(VIEW, s)
-		var ts := SettingsPanel.targets(s)
+		# z przyciskiem Prywatność reklam (ADR 0153): bez niego te same miejsca, o jedno mniej
+		var rects := SettingsPanel.button_rects(VIEW, s, true)
+		var ts := SettingsPanel.targets(s, true)
 		var hint := SettingsPanel.hint_rect(VIEW, s)
 		assert_true(inner.encloses(hint), "podpowiedź w okienku %d" % s)
 		for i in rects.size():
@@ -135,15 +136,17 @@ func test_layout_fits_the_screen() -> bool:
 	var back := SettingsPanel.target_rect(VIEW, S.NOTIFY, T.NOTIFY_BACK)
 	assert_eq(back.position.x, SettingsPanel.box_rect(VIEW, S.NOTIFY).position.x + PixelUi.PANEL_BORDER + SettingsPanel.CORNER_INSET,
 			"Wróć w lewym rogu")
-	assert_eq(SettingsPanel.slot(S.SETTINGS, T.NEW_GAME), Vector2i(1, 4), "Zacznij od nowa osobno na dole drugiej kolumny")
-	assert_eq(SettingsPanel.slot(S.SETTINGS, T.TOOLTIPS), Vector2i(1, 3), "Podpowiedzi nad Zacznij od nowa (#758)")
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.NEW_GAME, true), Vector2i(1, 4), "Zacznij od nowa osobno na dole drugiej kolumny")
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.TOOLTIPS, true), Vector2i(1, 3), "Podpowiedzi nad Zacznij od nowa (#758)")
 	for t: String in [SettingsPanel.TITLE.to_upper(), SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.RESTART_HINTS[0], SettingsPanel.RESTART_HINTS[1],
 			SettingsPanel.SOUND_ON, SettingsPanel.SOUND_OFF, SettingsPanel.TOOLTIPS_ON, SettingsPanel.TOOLTIPS_OFF,
 			SettingsPanel.OFFLINE_NOTE, SettingsPanel.version_text(),
 			CommunityLink.OPENING, CommunityLink.FAILED, SettingsPanel.NOTIFY_TITLE.to_upper(),
 			SettingsPanel.PUSH_UNAVAILABLE, SettingsPanel.ACCOUNT_TITLE.to_upper(), SettingsPanel.ACCOUNT_SWITCH_TEXT,
 			SettingsPanel.ACCOUNT_SWITCH_WARNING, SettingsPanel.ACCOUNT_GUEST, SettingsPanel.ACCOUNT_LINKED,
-			SettingsPanel.GOOGLE_UNAVAILABLE, SettingsPanel.GOOGLE_WAIT, SettingsPanel.AD_PRIVACY_UNAVAILABLE, SettingsPanel.footer_text(C.State.CONNECTING)]:
+			SettingsPanel.GOOGLE_UNAVAILABLE, SettingsPanel.GOOGLE_WAIT, SettingsPanel.AD_PRIVACY_WAIT,
+			SettingsPanel.AD_PRIVACY_SAVED, AdNet.error_text("privacy_not_required"), AdNet.error_text("privacy_unavailable"),
+			Lang.t(SettingsPanel.AD_PRIVACY_AD_RUNNING), SettingsPanel.footer_text(C.State.CONNECTING)]:
 		assert_true(PixelFont.text_width(t) <= SettingsPanel.WIDTH - 2 * PixelUi.PANEL_BORDER - 4, "„%s” mieści się w okienku" % t)
 	for t: String in [SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.ACCOUNT_SWITCH_TEXT,
 			SettingsPanel.ACCOUNT_SWITCH_WARNING, SettingsPanel.RESET_WARNING, SettingsPanel.RESET_WAIT, SettingsPanel.RESET_OFFLINE,
@@ -288,7 +291,7 @@ func test_footer_in_one_line() -> bool:
 
 ## Ikony Ustawień i flagi języków (#673): wzory w rozmiarze, znaki z LEGEND, flaga na każdy język.
 func test_settings_icons_and_flags() -> bool:
-	assert_eq(PixelIcons.SETTINGS.size(), PixelIcons.SETTINGS_TOOLTIPS + 1, "ikona na każdą stałą")
+	assert_eq(PixelIcons.SETTINGS.size(), PixelIcons.SETTINGS_PRIVACY + 1, "ikona na każdą stałą")
 	for icon: Array in PixelIcons.SETTINGS:
 		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
 		for row: String in icon:
@@ -311,21 +314,47 @@ func test_settings_icons_and_flags() -> bool:
 	return true
 
 
-## Zgody na reklamy (#33): z wtyczką sygnał do gry (formularz Google UMP), bez niej podpowiedź; miejsce nad
-## Zacznij od nowa w drugiej kolumnie.
-func test_ad_privacy_button() -> bool:
+## Prywatność reklam (#33, ADR 0153): przycisk z tarczą tylko, gdy UMP go wymaga; bez niego Podpowiedzi i Zacznij
+## od nowa idą w górę drugiej kolumny bez dziury.
+func test_ad_privacy_button_only_when_required() -> bool:
+	var hidden := SettingsPanel.targets(S.SETTINGS)
+	assert_true(not hidden.has(T.AD_PRIVACY), "domyślnie bez przycisku")
+	assert_eq(SettingsPanel.targets(S.SETTINGS, true), [T.WIKI, T.LANGUAGE, T.SOUND, T.TUTORIAL, T.NOTIFY, T.ACCOUNT,
+			T.DISCORD, T.AD_PRIVACY, T.TOOLTIPS, T.NEW_GAME, T.CLOSE] as Array[int], "z przyciskiem pod Discordem")
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.AD_PRIVACY, true), Vector2i(1, 2), "pod Discordem")
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.TOOLTIPS, true), Vector2i(1, 3), "Podpowiedzi pod nim")
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.NEW_GAME, true), Vector2i(1, 4), "Zacznij od nowa na dole")
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.TOOLTIPS), Vector2i(1, 2), "bez przycisku Podpowiedzi w górę")
+	assert_eq(SettingsPanel.slot(S.SETTINGS, T.NEW_GAME), Vector2i(1, 3), "i Zacznij od nowa zaraz pod nimi")
+	assert_eq(SettingsPanel.row_count(S.SETTINGS), 5, "okienko bez zmiany wysokości (pierwsza kolumna)")
+	var spot := SettingsPanel.target_rect(VIEW, S.SETTINGS, T.AD_PRIVACY, true).get_center()
+	assert_eq(SettingsPanel.target_at(spot, VIEW, S.SETTINGS, true), T.AD_PRIVACY, "dotknięcie przycisku")
+	assert_eq(SettingsPanel.target_at(spot, VIEW, S.SETTINGS), T.TOOLTIPS, "bez przycisku tam są Podpowiedzi")
 	var m := SettingsPanel.new()
-	var asks: Array[int] = []
-	m.ad_privacy_requested.connect(func() -> void: asks.append(1))
-	assert_eq(SettingsPanel.slot(S.SETTINGS, T.AD_PRIVACY), Vector2i(1, 2), "nad Zacznij od nowa")
 	assert_eq(m.button_name(T.AD_PRIVACY), SettingsPanel.AD_PRIVACY, "nazwa")
+	assert_eq(m.icon_of(T.AD_PRIVACY), PixelIcons.SETTINGS_PRIVACY, "ikona tarczy")
+	m.free()
+	return true
+
+
+## Dotknięcie: „Otwieram formularz...” w podpowiedzi, kolejne dotknięcia czekają; wynik formularza (zapis, błąd,
+## trwająca reklama) też w podpowiedzi Ustawień, bo `hud.message` jest pod okienkiem.
+func test_ad_privacy_feedback_in_hint() -> bool:
+	var m := SettingsPanel.new()
+	var asks: Array[int] = [0]
+	m.ad_privacy_requested.connect(func() -> void: asks[0] += 1)
+	m.ad_privacy_shown = true
+	m.open()
 	m.activate(T.AD_PRIVACY)
-	assert_eq(asks.size(), 0, "bez wtyczki bez formularza")
-	assert_eq(m.hint, SettingsPanel.AD_PRIVACY_UNAVAILABLE, "podpowiedź bez wtyczki")
-	m.ad_privacy_available = true
+	assert_eq([asks[0], m.hint], [1, SettingsPanel.AD_PRIVACY_WAIT], "formularz w drodze")
 	m.activate(T.AD_PRIVACY)
-	assert_eq(asks.size(), 1, "z wtyczką formularz")
-	assert_eq(m.hint, "", "bez podpowiedzi")
+	assert_eq([asks[0], m.hint], [1, SettingsPanel.AD_PRIVACY_WAIT], "drugie dotknięcie nic nie wysyła")
+	m.show_ad_privacy_result(SettingsPanel.AD_PRIVACY_SAVED)
+	assert_eq([m.hint, m.ad_privacy_busy], [SettingsPanel.AD_PRIVACY_SAVED, false], "wybór zapisany")
+	m.activate(T.AD_PRIVACY)
+	assert_eq(asks[0], 2, "po wyniku można znowu")
+	m.show_ad_privacy_result(AdNet.error_text("privacy_unavailable"))
+	assert_eq(m.hint, AdNet.error_text("privacy_unavailable"), "błąd w podpowiedzi")
 	assert_eq(m.screen, S.SETTINGS, "zostaje na głównym ekranie")
 	m.free()
 	return true

@@ -4859,23 +4859,32 @@ func _add_rewarded() -> void:
 	rewarded.setup(net)
 	rewarded.finished.connect(_on_ad_finished)
 	rewarded.privacy_finished.connect(_on_ad_privacy_finished)
-	settings_panel.ad_privacy_available = rewarded.available()
+	rewarded.privacy_updated.connect(_refresh_ad_privacy)
 	settings_panel.ad_privacy_requested.connect(_on_ad_privacy_requested)
+	_refresh_ad_privacy()  # stan zapisany przez UMP na telefonie (offline zostaje)
+	rewarded.refresh_privacy()  # ADR 0153: co uruchomienie, bez formularza i bez Mobile Ads
 	net.ads_loaded.connect(_on_ads_loaded)
 	net.boosts_loaded.connect(_on_boosts_loaded)
 	net.flags_loaded.connect(_on_flags_for_ads)
 
 
-## Zgody na reklamy z Ustawień: formularz Google UMP (wtyczka); w trakcie reklamy tylko komunikat.
+## Przycisk Prywatność reklam w Ustawieniach tylko tam, gdzie UMP go wymaga (ADR 0153).
+func _refresh_ad_privacy() -> void:
+	settings_panel.ad_privacy_shown = rewarded.privacy_required()
+
+
+## Prywatność reklam z Ustawień: formularz Google UMP (wtyczka); w trakcie reklamy tylko komunikat. Komunikaty idą
+## do podpowiedzi Ustawień, bo `hud.message` jest pod okienkiem.
 func _on_ad_privacy_requested() -> void:
 	if not rewarded.show_privacy_options():
-		hud.message = Lang.t("Poczekaj na koniec reklamy")
+		settings_panel.show_ad_privacy_result(Lang.t(SettingsPanel.AD_PRIVACY_AD_RUNNING))
 
 
-## Formularz zgód zamknięty (#945): bez formularza (nie wymagany, błąd UMP) komunikat zamiast ciszy.
+## Formularz zgód zamknięty (#945): po pokazanym „Wybór zapisany”, bez formularza (nie wymagany, błąd UMP) kod
+## z AdNet.ERROR_TEXT. Stan zgód mógł się zmienić, więc przycisk ocenia się od nowa.
 func _on_ad_privacy_finished(error: String) -> void:
-	if not error.is_empty():
-		hud.message = AdNet.error_text(error)
+	settings_panel.show_ad_privacy_result(Lang.t(SettingsPanel.AD_PRIVACY_SAVED) if error.is_empty() else AdNet.error_text(error))
+	_refresh_ad_privacy()
 
 
 ## Czy gra pokazuje reklamy: flaga `ads` z panelu admina i wtyczka z eksportu (telefon z Androidem).
