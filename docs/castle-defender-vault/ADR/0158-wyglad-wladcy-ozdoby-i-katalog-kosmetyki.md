@@ -14,7 +14,8 @@ i jak admin widzi katalog.
 Fakty z kodu i stanu PR-ów:
 
 - Zakładka „Portret” w Skarbcu jest w PR #1072 (klient), który nie jest jeszcze scalony.
-- Serwer (`entitlements`, wybór, pole w `showcase`) jest w PR #1070 i #1071, też niescalonych. Na `main` tego nie ma.
+- Proporzec ligi jest w PR #1070, a serwer zestawów (`entitlements`, wybór, pole w `showcase`) w PR #1071. Oba są
+  niescalone, na `main` tego nie ma.
 - Portret władcy na HUD otwiera dziś okienko władcy ([[ADR/0111-liga-i-sezon-w-grze|ADR 0111]]).
 - Katalogu kosmetyki nie ma ani w sklepie (#1069), ani w panelu admina (#1068).
 
