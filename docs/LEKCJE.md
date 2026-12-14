@@ -23,6 +23,7 @@ W tym samym PR co poprawka:
 | Produkcja w grze (nowy przepis, drugie wejście, skupienie, kolejność w `RECIPES`) | Przejdź przez `goods_plan`, `goods_balance`, `consumption_max` i `focus_need`: co serwer zakłada o tym, czego użył telefon? Sprawdź skrajne wybory gracza (waga 0 i 4, brak jednego wejścia). Potem przegeneruj `goods_replay_test.sql` (`tools/make_goods_replay.gd`); nie obejmuje `consumption_max`, bo bilans surowców ma osobne testy | L1 |
 | Tolerancja i kredyt | Tolerancja jest na opóźnienia gracza. Własne przypuszczenie serwera (np. z czego powstał towar) nie może jej zużywać | L1 |
 | Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; po wciągnięciu `main` sprawdź, czy nikt nie zajął go wcześniej | L3 |
+| Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
 
 ## Wpisy
@@ -65,3 +66,14 @@ W tym samym PR co poprawka:
 - **Strażnik:** `tools/test_deploy_functions.py` (`test_repo_migration_versions_unique`), puszczany w CI
   (`run_checks.sh`) i na początku „Wdrożenia Supabase”. Pada na `main` sprzed poprawki. Poprawka: migracja
   #1095 dostała numer `20270213100000`.
+
+### L4: tag wydania bez buildu, bo `main` miał czerwony pgTAP (14.12.2026, wydanie 0.18.0)
+
+- **Objaw:** „Wydanie” z tagu `v0.18.0` padło na `army_losses_test.sql` (`bad_army`), więc nie powstał APK, pack ani AAB.
+- **Początek:** `abda6ec4` (#1095): test „powtórzone id oddziału” zapisywał zamek z dwoma oddziałami o jednym id, a taki
+  zapis serwer odrzuca od `20261124150000` (`castle_army_problem`). PR scalono z czerwonym pgTAP, potem na czerwonym CI
+  scalono też #1097 i #1098.
+- **Dlaczego przeszło:** merge nie wymaga zielonych sprawdzeń, a „Przygotuj wydanie” nie patrzy na CI `main`.
+  Testy nowego przypadku nie sprawdziły, czy taki stan zamku w ogóle da się zapisać.
+- **Strażnik:** test zamienia się w `throws_ok ... bad_army`: powtórzone id nie przechodzi zapisu. Reguła w tabeli wyżej.
+  Wymaganie zielonego CI przy merge'u (ochrona gałęzi `main`) to decyzja właścicielki.
