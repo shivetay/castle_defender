@@ -494,8 +494,8 @@ static func hint_rect(t: int, view: Vector2, left: float, right: float) -> Rect2
 func _draw_card(r: Rect2, t: TargetSearch.Target, i: int) -> void:
 	var active := i == selected or _pressed == Target.CARD + i
 	PixelUi.panel(self, r, PixelUi.theme_age, active)
-	PixelUi.crest(self, crest_rect(r), PixelUi.theme_age)
-	draw_texture(PortraitArt.ruler_texture(t.ruler), portrait_pos(r))
+	PortraitSets.draw_shield(self, crest_rect(r), t.showcase.portrait_set, PixelUi.theme_age)
+	draw_texture(PortraitSets.portrait_texture(t.ruler, t.showcase.portrait_set), portrait_pos(r))
 	var o := r.position
 	var lines := card_lines(t, int(r.size.x), scout_mark(t))
 	for k in lines.size():

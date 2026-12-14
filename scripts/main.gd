@@ -4506,6 +4506,7 @@ func _on_portrait_pressed() -> void:
 	var season: SeasonState = net.season if net != null else null
 	var league := season.badge_league(season.server_now(Time.get_ticks_msec())) if season != null else -1
 	ruler_panel.action_label = _ruler_action(net.rulers if net != null else null)
+	ruler_panel.portrait_set = _portrait_set()
 	ruler_panel.open(identity.ruler, Lang.t("Gracz: %s · Zamek: %s") % [identity.player_name, identity.castle_name],
 			research, grid.age(), league, SeasonText.league_line(season) if league >= 0 else "")
 	if net != null:
@@ -4560,6 +4561,7 @@ func _open_treasury() -> void:
 			owned.append(k)
 	treasury_panel.generals = owned
 	treasury_panel.nickname = identity.player_name if identity != null else ""
+	treasury_panel.ruler = identity.ruler if identity != null else Rulers.DEFAULT
 	var online := net != null and net.is_online()
 	treasury_panel.open(_treasury_state(), online)
 	if online and (net.load_treasury() or net.is_treasury_busy()):
@@ -4611,6 +4613,7 @@ func _on_treasury_loaded(state: TreasuryNet.State, error: String) -> void:
 		treasury_panel.set_state(state, error)
 	if ruler_panel.visible:
 		ruler_panel.treasury_news = _treasury_news()
+		ruler_panel.portrait_set = _portrait_set()
 		ruler_panel.queue_redraw()
 	if state != null:
 		queue_redraw()
@@ -4633,6 +4636,12 @@ func _banner_league() -> int:
 func _pennant_league() -> int:
 	var state := _treasury_state()
 	return Showcase.parse(state.showcase).pennant_league if state != null else -1
+
+
+## Własny zestaw portretu (#60, ADR 0157) ze stanu Skarbca, także z pliku offline; -1 bez zestawu.
+func _portrait_set() -> int:
+	var state := _treasury_state()
+	return state.shown_portrait() if state != null else -1
 
 
 ## Pokaz gracza atakowanego zamku (#832) z jego karty celu (proporce na Donżonie i Dworze); bot i cel spoza kart
@@ -5664,6 +5673,7 @@ func _draw() -> void:
 	CastleView.draw_buildings(self, grid, textures, battle_states if battle_view != null and not _on_target_map() else _ruin_states,
 			{}, _banner_league())
 	ambient.pennant_league = _pennant_league()
+	hud.portrait_set = _portrait_set()
 	if not queue.orders.is_empty():
 		_draw_progress(queue.orders[0].building_id)
 		for extra in queue.orders[0].extra_ids:

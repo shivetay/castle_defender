@@ -60,6 +60,8 @@ var league := -1
 var league_line := ""
 ## Napis przycisku władców sezonowych (#871); pusty: bez przycisku.
 var action_label := ""
+## Zestaw portretu na pokazie (#60, ADR 0157, PortraitSets); -1: bez zestawu.
+var portrait_set := -1
 var _pressed: int = Target.NONE
 
 
@@ -265,8 +267,8 @@ func _draw() -> void:
 	var perk := perk_lines(research, age)
 	var box := box_for(view)
 	PixelUi.popup(self, view, box, ruler_name)
-	PixelUi.crest(self, crest_rect(box), PixelUi.theme_age)
-	draw_texture_rect(PortraitArt.ruler_texture(ruler_id), portrait_rect(box), false)
+	PortraitSets.draw_shield(self, crest_rect(box), portrait_set, PixelUi.theme_age)
+	draw_texture_rect(PortraitSets.portrait_texture(ruler_id, portrait_set), portrait_rect(box), false)
 	_draw_lines(box, head, text_top(box))
 	if not perk.is_empty():
 		var inner := box.grow(-PAD)
