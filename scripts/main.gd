@@ -224,6 +224,8 @@ var shop_panel: ShopPanel
 var mail_panel: MailPanel
 ## Skarbiec (#832) z okienka władcy.
 var treasury_panel: TreasuryPanel
+## Ekran „Wygląd władcy” (#60, ADR 0158) z dużego portretu w okienku władcy.
+var ruler_look_panel: RulerLookPanel
 ## Stan Skarbca z pliku (offline) i konto, dla którego go wczytano.
 var _treasury_file: TreasuryNet.State = null
 var _treasury_file_user := "-"
@@ -669,6 +671,12 @@ func _ready() -> void:
 	treasury_panel.pick_requested.connect(_on_treasury_pick)
 	treasury_panel.trophy_requested.connect(_on_treasury_trophy)
 	ruler_panel.treasury_pressed.connect(_open_treasury)
+	ruler_look_panel = RulerLookPanel.new()
+	ruler_look_panel.visible = false
+	layer.add_child(ruler_look_panel)
+	ruler_look_panel.closed.connect(_on_overlay_closed)
+	ruler_look_panel.pick_requested.connect(_on_look_pick)
+	ruler_panel.look_pressed.connect(_open_ruler_look)
 	news_panel = NewsPanel.new()
 	news_panel.visible = false
 	layer.add_child(news_panel)
@@ -705,6 +713,7 @@ func _ready() -> void:
 	new_season_panel.visible = false
 	layer.add_child(new_season_panel)
 	new_season_panel.ruler_picked.connect(_on_new_season_ruler)
+	new_season_panel.look_pick_requested.connect(_on_look_pick)
 	info_popup = InfoPopup.new()
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
@@ -749,6 +758,7 @@ func _ready() -> void:
 		onboarding = OnboardingPanel.new()
 		layer.add_child(onboarding)
 		onboarding.finished.connect(_on_onboarding_finished)
+		onboarding.look_pick_requested.connect(_on_look_pick)
 		onboarding.open()
 		hud.overlay = true
 		hud.message = Lang.t("Wybierz władcę i nazwij zamek")
@@ -795,6 +805,8 @@ func _ready() -> void:
 	net.news_loaded.connect(_on_news_loaded)
 	net.trophies_loaded.connect(_on_trophies_loaded)
 	net.treasury_loaded.connect(_on_treasury_loaded)
+	if onboarding != null:
+		onboarding.look.open(_treasury_state(), net.is_online())  # krok „Wygląd” z kolekcji z pliku (#60)
 	net.legacy_loaded.connect(_on_legacy_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
@@ -4096,6 +4108,7 @@ func _on_season_reset(season: int, first_seed: int) -> void:
 	new_season_panel.get_parent().move_child(new_season_panel, -1)  # nad panelami
 	new_season_panel.open(season, net.season)
 	new_season_panel.set_rulers(net.rulers)
+	new_season_panel.look.open(_treasury_state(), net.is_online())  # strona „Wygląd” (#60)
 	new_season_panel.accepted.connect(_on_season_accepted.bind(season, first_seed), CONNECT_ONE_SHOT)
 	net.load_season()  # wynik poprzedniego sezonu i uprawnienia nowego
 	net.load_rulers()  # odblokowani władcy i wynik draftu (#871)
@@ -4510,6 +4523,7 @@ func _on_portrait_pressed() -> void:
 	var league := season.badge_league(season.server_now(Time.get_ticks_msec())) if season != null else -1
 	ruler_panel.action_label = _ruler_action(net.rulers if net != null else null)
 	ruler_panel.portrait_set = _portrait_set()
+	ruler_panel.portrait_ornament = _portrait_ornament()
 	ruler_panel.open(identity.ruler, Lang.t("Gracz: %s · Zamek: %s") % [identity.player_name, identity.castle_name],
 			research, grid.age(), league, SeasonText.league_line(season) if league >= 0 else "")
 	if net != null:
@@ -4564,7 +4578,6 @@ func _open_treasury() -> void:
 			owned.append(k)
 	treasury_panel.generals = owned
 	treasury_panel.nickname = identity.player_name if identity != null else ""
-	treasury_panel.ruler = identity.ruler if identity != null else Rulers.DEFAULT
 	var online := net != null and net.is_online()
 	treasury_panel.open(_treasury_state(), online)
 	if online and (net.load_treasury() or net.is_treasury_busy()):
@@ -4617,7 +4630,14 @@ func _on_treasury_loaded(state: TreasuryNet.State, error: String) -> void:
 	if ruler_panel.visible:
 		ruler_panel.treasury_news = _treasury_news()
 		ruler_panel.portrait_set = _portrait_set()
+		ruler_panel.portrait_ornament = _portrait_ornament()
 		ruler_panel.queue_redraw()
+	ruler_look_panel.set_state(state, error)
+	if onboarding != null:
+		onboarding.look.set_state(state, error)
+		onboarding.queue_redraw()
+	new_season_panel.look.set_state(state, error)
+	new_season_panel.queue_redraw()
 	if state != null:
 		queue_redraw()
 
@@ -4648,6 +4668,30 @@ func _pennant_league() -> int:
 func _portrait_set() -> int:
 	var state := _treasury_state()
 	return state.shown_portrait() if state != null else -1
+
+
+## Własna ozdoba pod portretem (#60, ADR 0158) ze stanu Skarbca, także z pliku offline; -1 bez ozdoby.
+func _portrait_ornament() -> int:
+	var state := _treasury_state()
+	return state.shown_ornament() if state != null else -1
+
+
+## Duży portret w okienku władcy: ekran „Wygląd władcy” z ostatnim stanem Skarbca, odświeżanym z serwera.
+func _open_ruler_look() -> void:
+	_tick()
+	hud.overlay = true
+	var online := net != null and net.is_online()
+	ruler_look_panel.open(_treasury_state(), online, identity.ruler if identity != null else Rulers.DEFAULT)
+	if online and (net.load_treasury() or net.is_treasury_busy()):
+		ruler_look_panel.look.busy = true
+	hud.message = Lang.t(RulerLookPanel.TITLE)
+
+
+## Wybór wyglądu (ekran „Wygląd władcy”, onboarding, „Nowy sezon”): jedno żądanie `showcase`, odpowiedź
+## w `_on_treasury_loaded`. Bez sieci (albo gdy żądanie Skarbca jeszcze trwa) wybór wraca z błędem gońca.
+func _on_look_pick(body: Dictionary) -> void:
+	if net == null or not net.pick_showcase(body):
+		_on_treasury_loaded(null, SupabaseClient.NETWORK_ERROR)
 
 
 ## Pokaz gracza atakowanego zamku (#832) z jego karty celu (proporce na Donżonie i Dworze); bot i cel spoza kart

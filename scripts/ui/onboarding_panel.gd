@@ -9,13 +9,18 @@ extends Node2D
 ## ekranową Androida, a tekst rysuje PixelFont. Zacznij sprawdza obie nazwy (PlayerProfile).
 ## Oba ekrany to okienko w ramce epoki (#673): wstęga z koroną, władcy na kafelkach z herbem (puste z kłódką),
 ## pola w wklęsłych ramkach, Wybierz i Zacznij w kolorze proporców, a Wróć (strzała w rogu) wraca do władcy.
+## Wygląd (#60, ADR 0158): gdy gracz ma już zestaw portretu albo ozdobę (stan Skarbca z serwera albo z pliku),
+## po wyborze władcy jest krok „Wygląd władcy” z tym samym wyborem co na ekranie wyglądu (RulerLook), a Dalej
+## przechodzi do nazw. Bez kolekcji onboarding jest jak wcześniej.
 
 signal finished(identity: PlayerProfile.Identity)
+## Wybór wyglądu do wysłania (#60, treść z TreasuryNet.portrait_request albo ornament_request).
+signal look_pick_requested(body: Dictionary)
 
-enum Screen { RULER, NAMES }
+enum Screen { RULER, NAMES, LOOK }
 enum Field { NONE = -1, PLAYER, CASTLE }
-## Miejsca władców to SLOT + numer miejsca.
-enum Target { NONE = -1, PLAYER, CASTLE, START, CHOOSE, CHANGE_RULER, SLOT = 10 }
+## Miejsca władców to SLOT + numer miejsca, kafelki wyglądu LOOK + cel RulerLook.
+enum Target { NONE = -1, PLAYER, CASTLE, START, CHOOSE, CHANGE_RULER, NEXT, SLOT = 10, LOOK = 1000 }
 
 const TITLE := "Witaj, władco"
 const SUBTITLE := "Nazwij siebie i swój gród"
@@ -53,6 +58,10 @@ const ROW_GAP := 8
 const HINT_Y := 64
 const BUTTON_SIZE := Vector2(96, 16)
 const BUTTON_Y := 80
+## Krok „Wygląd władcy”: większe okienko z RulerLook.AREA pod wstęgą i Dalej pod nim.
+const LOOK_TOP := PixelUi.RIBBON_H - PixelUi.RIBBON_RISE + 3
+const LOOK_BOX_SIZE := Vector2(RulerLook.AREA.x + 2 * (PixelUi.PANEL_BORDER + PixelUi.PANEL_PAD),
+		LOOK_TOP + RulerLook.AREA.y + 3 + BUTTON_SIZE.y + PixelUi.PANEL_BORDER + 3)
 
 var screen := Screen.RULER
 ## Dotknięte miejsce władcy (-1, gdy jeszcze żadne) i wybrany władca.
@@ -64,6 +73,8 @@ var castle_name := ""
 var focused: int = Field.NONE
 ## Błąd walidacji albo podpowiedź pod władcą.
 var hint := ""
+## Wybór wyglądu (#60): stan Skarbca, władca w podglądzie, połączenie.
+var look := RulerLook.new()
 
 var _input_box: LineEdit
 var _pressed: int = Target.NONE
@@ -111,6 +122,23 @@ static func box_rect(view: Vector2) -> Rect2:
 	return Rect2(((view - BOX_SIZE) / 2.0).floor(), BOX_SIZE)
 
 
+## Okienko kroku „Wygląd władcy”, na środku widoku.
+static func look_box_rect(view: Vector2) -> Rect2:
+	return Rect2(((view - LOOK_BOX_SIZE) / 2.0).floor(), LOOK_BOX_SIZE)
+
+
+## Treść wyboru wyglądu (RulerLook) pod wstęgą.
+static func look_area(view: Vector2) -> Rect2:
+	var box := look_box_rect(view)
+	return Rect2(box.position + Vector2(PixelUi.PANEL_BORDER + PixelUi.PANEL_PAD, LOOK_TOP), RulerLook.AREA)
+
+
+## Dalej pod wyborem wyglądu.
+static func next_rect(view: Vector2) -> Rect2:
+	var box := look_box_rect(view)
+	return Rect2(Vector2(floorf(box.get_center().x - BUTTON_SIZE.x / 2.0), look_area(view).end.y + 3), BUTTON_SIZE)
+
+
 ## Lewy brzeg rzędu tarcza + etykieta + pole na ekranie nazw (rząd wyśrodkowany w okienku).
 static func _row_x(view: Vector2) -> float:
 	var w := CREST_SIZE.x + ROW_GAP + LABEL_W + FIELD_SIZE.x
@@ -148,6 +176,8 @@ static func back_rect(view: Vector2) -> Rect2:
 
 
 static func target_at(p: Vector2, view: Vector2, s: int = Screen.NAMES) -> int:
+	if s == Screen.LOOK:
+		return Target.NEXT if next_rect(view).has_point(p) else Target.NONE
 	if s == Screen.RULER:
 		for slot in Rulers.SLOTS:
 			if slot_rect(view, slot).has_point(p):
@@ -214,15 +244,31 @@ func can_choose() -> bool:
 	return not Rulers.at_slot(selected_slot).is_empty()
 
 
-## Wybierz: zaznaczony władca przechodzi do ekranu nazw.
+## Wybierz: zaznaczony władca przechodzi do wyglądu (gdy gracz ma zestaw albo ozdobę) albo do ekranu nazw.
 func choose() -> bool:
 	if not can_choose():
 		return false
 	ruler = Rulers.at_slot(selected_slot)
-	screen = Screen.NAMES
+	look.ruler = ruler
+	look.reset_focus()
+	screen = Screen.LOOK if wants_look() else Screen.NAMES
 	hint = ""
 	queue_redraw()
 	return true
+
+
+## Czy jest krok „Wygląd władcy”: gracz ma już zestaw portretu albo ozdobę.
+func wants_look() -> bool:
+	return look.has_items()
+
+
+## Cel pod punktem `p` na obecnym ekranie, z kafelkami wyglądu.
+func target_for(p: Vector2, view: Vector2) -> int:
+	if screen == Screen.LOOK:
+		var t := look.target_at(p, look_area(view))
+		if t != RulerLook.Target.NONE:
+			return Target.LOOK + t
+	return target_at(p, view, screen)
 
 
 ## Nazwa i linie informacji o zaznaczonym miejscu; przed dotknięciem sama podpowiedź RULER_HINT.
@@ -280,12 +326,22 @@ func focus(f: int) -> void:
 
 
 func activate(t: int) -> void:
+	if t >= Target.LOOK:
+		var body := look.tap(t - Target.LOOK)
+		if not body.is_empty():
+			look_pick_requested.emit(body)
+		queue_redraw()
+		return
 	if t >= Target.SLOT:
 		select_slot(t - Target.SLOT)
 		return
 	match t:
 		Target.CHOOSE:
 			choose()
+		Target.NEXT:
+			screen = Screen.NAMES
+			hint = ""
+			queue_redraw()
 		Target.CHANGE_RULER:
 			focus(Field.NONE)
 			screen = Screen.RULER
@@ -331,7 +387,7 @@ func _input(event: InputEvent) -> void:
 	if touch == null:
 		return  # klawiatura idzie dalej, do ukrytego LineEdit
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, get_viewport_rect().size, screen)
+	var t := target_for(touch.position, get_viewport_rect().size)
 	if touch.pressed:
 		_pressed = t
 		queue_redraw()
@@ -349,8 +405,13 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	var box := box_rect(view)
 	var age := PixelUi.theme_age
+	if screen == Screen.LOOK:
+		PixelUi.popup(self, view, look_box_rect(view), Lang.t(RulerLookPanel.TITLE), PixelIcons.BATTLE_CROWN)
+		look.draw(self, look_area(view), _pressed - Target.LOOK if _pressed >= Target.LOOK else RulerLook.Target.NONE)
+		PixelUi.accent_button(self, next_rect(view), Lang.t(NewSeasonPanel.NEXT), age, _pressed == Target.NEXT)
+		return
+	var box := box_rect(view)
 	PixelUi.popup(self, view, box, Lang.t(RULER_TITLE) if screen == Screen.RULER else Lang.t(TITLE), PixelIcons.BATTLE_CROWN)
 	if screen == Screen.RULER:
 		_draw_rulers(view, box, age)

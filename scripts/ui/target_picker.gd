@@ -233,7 +233,12 @@ static func crest_rect(card: Rect2) -> Rect2:
 
 
 static func portrait_pos(card: Rect2) -> Vector2:
-	return crest_rect(card).position + PORTRAIT_INSET
+	return portrait_at(crest_rect(card))
+
+
+## Portret na tarczy `crest` (też w podglądzie ekranu „Wygląd władcy”).
+static func portrait_at(crest: Rect2) -> Vector2:
+	return crest.position + PORTRAIT_INSET
 
 
 ## Stan szukania graczy: po prawej, w rzędzie Losuj (u góry nie mieści się obok wstęgi). Zwraca
@@ -494,8 +499,8 @@ static func hint_rect(t: int, view: Vector2, left: float, right: float) -> Rect2
 func _draw_card(r: Rect2, t: TargetSearch.Target, i: int) -> void:
 	var active := i == selected or _pressed == Target.CARD + i
 	PixelUi.panel(self, r, PixelUi.theme_age, active)
-	PortraitSets.draw_shield(self, crest_rect(r), t.showcase.portrait_set, PixelUi.theme_age)
-	draw_texture(PortraitSets.portrait_texture(t.ruler, t.showcase.portrait_set), portrait_pos(r))
+	RulerLook.draw_card_crest(self, crest_rect(r), t.ruler, t.showcase.portrait_set, t.showcase.portrait_ornament,
+			PixelUi.theme_age)
 	var o := r.position
 	var lines := card_lines(t, int(r.size.x), scout_mark(t))
 	for k in lines.size():
