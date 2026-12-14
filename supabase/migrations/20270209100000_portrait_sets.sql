@@ -15,9 +15,11 @@
 -- - Pokaz: `private.player_showcase` i `public.my_showcase` dostają klucz `portrait_set` (brak klucza: bez zestawu),
 --   `public.showcase_state` listę `portrait_sets` i wybory `portrait_set`, `portrait_hidden`. Stare klienty pomijają
 --   nieznane klucze.
+-- - `private.purge_inactive_guests`: konto gościa z odblokowaniem nie znika (zakup albo nadanie przez admina).
 --
 -- Funkcje w najnowszych wersjach: `grant_season_rewards` z `20261221100000_legacy_units.sql`, `showcase_state`,
--- `showcase_pick`, `player_showcase` i `my_showcase` z `20261223100000_showcase_picks.sql`.
+-- `showcase_pick`, `player_showcase` i `my_showcase` z `20261223100000_showcase_picks.sql`, `purge_inactive_guests`
+-- z `20261125203532_purge_inactive_guests.sql`.
 -- Nowe dane gracza: odblokowane zestawy ze źródłem i wybór zestawu (bez danych osobowych), kasują się z kontem.
 -- Bez wpływu na symulację. pgTAP: `supabase/tests/database/portrait_sets_test.sql`.
 
@@ -406,3 +408,56 @@ comment on function public.my_showcase() is
   'Nagrody na pokaz (#641, #832, #60): to, co gracz z tokenu pokazuje innym; te same reguły co private.player_showcase, z RLS gracza.';
 revoke all on function public.my_showcase() from public, anon, authenticated;
 grant execute on function public.my_showcase() to authenticated, service_role;
+
+-- ---------------------------------------------------------------------------------------------
+-- Czyszczenie gości nie kasuje odblokowań
+-- ---------------------------------------------------------------------------------------------
+
+-- Jak w `20261125203532_purge_inactive_guests.sql`, plus warunek: konto z trwałym odblokowaniem zostaje. Zestaw
+-- za ligę wymaga dziś nicku, ale admin (#1068) albo sklep (#1069) mogą dać zestaw gościowi „Gracz”.
+create or replace function private.purge_inactive_guests(
+  p_idle interval default interval '7 days',
+  p_limit integer default 1000
+)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count integer;
+begin
+  if p_idle < interval '1 day' then
+    raise exception 'p_idle must be at least 1 day';
+  end if;
+  with doomed as (
+    select u.id
+    from auth.users u
+    join public.players p on p.id = u.id
+    where u.is_anonymous
+      and p.nickname = 'Gracz'
+      and greatest(
+            u.created_at, u.last_sign_in_at, u.updated_at, p.updated_at,
+            (select max(s.updated_at) from auth.sessions s where s.user_id = u.id),
+            (select max(rt.updated_at) from auth.refresh_tokens rt where rt.user_id = u.id::text)
+          ) < now() - p_idle
+      and not exists (select 1 from public.castles c where c.player_id = u.id)
+      and not exists (select 1 from public.defense_layouts d where d.player_id = u.id)
+      and not exists (select 1 from public.attacks a where a.attacker_id = u.id or a.defender_id = u.id)
+      and not exists (select 1 from public.pve_wave_runs w where w.player_id = u.id)
+      and not exists (select 1 from private.pve_awards pa where pa.player_id = u.id)
+      and not exists (select 1 from private.scout_missions m where m.attacker_id = u.id or m.defender_id = u.id)
+      and not exists (select 1 from public.shields sh where sh.player_id = u.id)
+      and not exists (select 1 from public.ad_rewards ar where ar.player_id = u.id)
+      and not exists (select 1 from public.castle_loot_pending lp where lp.player_id = u.id)
+      and not exists (select 1 from private.target_searches ts where ts.player_id = u.id)
+      and not exists (select 1 from public.entitlements e where e.player_id = u.id)
+    order by u.created_at
+    limit greatest(p_limit, 0)
+  )
+  delete from auth.users u using doomed where u.id = doomed.id;
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+revoke all on function private.purge_inactive_guests(interval, integer) from public, anon, authenticated, service_role;
