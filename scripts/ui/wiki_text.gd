@@ -621,6 +621,9 @@ static func season_entry() -> Entry:
 	season.body.append(Lang.t("Inni widzą zestaw w Rankingu i na karcie celu."))
 	season.body.append(Lang.t("Pod portretem może być ozdoba: skrzyżowane rogi, flagi albo trąby. Ozdoby są w sklepie albo"
 			+ " w nagrodę od admina, liga ich nie daje."))
+	season.body.append(Lang.t("Zestawy z postrzępionym dołem tarczy i ozdoby kupisz za złoto w Targu, w zakładce"
+			+ " Dekoracje. Każdy element kupujesz raz, na zawsze, a zakładasz go sam na ekranie %s.") % Lang.t(RulerLookPanel.TITLE))
+
 	season.body.append(Lang.t("Ozdobę widać w okienku władcy i na karcie celu. Gdy masz zestaw albo ozdobę, wybierzesz"
 			+ " wygląd też przy tworzeniu zamku i na starcie sezonu."))
 	season.body.append(Lang.t("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada."))
