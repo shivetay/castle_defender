@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(42);
+select plan(43);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -93,6 +93,9 @@ select is(public.showcase_state('00000000-0000-0000-0000-0000000060a1') -> 'port
 
 -- ---- zestaw spoza lig (przyszły sklep) i jego utrata ----
 reset role;
+-- zestaw sklepu musi najpierw być w katalogu (#60, ADR 0158: klucz obcy do public.cosmetic_items)
+insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained)
+values ('portrait_set', 7, 'Zestawy portretu', 'Sklepowe', 'Zestaw testowy', 'Test set', '{shop}');
 insert into public.entitlements (player_id, kind, item, source)
 values ('00000000-0000-0000-0000-0000000060a1', 'portrait_set', 7, 'gold');
 set local role service_role;
@@ -105,6 +108,8 @@ delete from public.entitlements where player_id = '00000000-0000-0000-0000-00000
 set local role service_role;
 select is(private.player_showcase('00000000-0000-0000-0000-0000000060a1') -> 'portrait_set', '4'::jsonb,
   'odebrany zestaw (zwrot): pokaz wraca do najwyższej ligi');
+select ok(not ((public.showcase_state('00000000-0000-0000-0000-0000000060a1') -> 'picks') ? 'portrait_set'),
+  'odebrany zestaw: stan bez wyboru zestawu');
 
 -- ---- uprawnienia ----
 select set_config('test.expect', private.player_showcase('00000000-0000-0000-0000-0000000060a1')::text, true);
