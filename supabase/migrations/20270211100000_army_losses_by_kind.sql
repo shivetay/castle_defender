@@ -1,4 +1,4 @@
--- ADR 0160: polegli ataku nie znikają, gdy oddziału o ich id nie ma albo ma za mało jednostek.
+-- ADR 0161: polegli ataku nie znikają, gdy oddziału o ich id nie ma albo ma za mało jednostek.
 --
 -- `private.castle_army_losses` (#427, ADR 0019) odejmował poległych z `private.castle_army_pending` tylko z oddziału
 -- o tym samym id, do zera, bez przenoszenia. Spreparowany klient mógł więc przed zapisem zamku przenumerować oddział
@@ -128,5 +128,5 @@ begin
 end;
 $$;
 comment on function private.castle_army_losses() is
-  'Przy zapisie zamku odejmuje poległych z castle_army_pending, resztę z oddziałów tego samego rodzaju, i zwraca rozliczenie w army_applied (#427, ADR 0019, ADR 0160).';
+  'Przy zapisie zamku odejmuje poległych z castle_army_pending, resztę z oddziałów tego samego rodzaju, i zwraca rozliczenie w army_applied (#427, ADR 0019, ADR 0161).';
 revoke all on function private.castle_army_losses() from public, anon, authenticated, service_role;

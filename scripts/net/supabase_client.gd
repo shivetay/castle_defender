@@ -58,7 +58,7 @@ signal loot_applied(delta: Array[int])
 ## Serwer dopisał towary z nagrody fali przy zapisie zamku (#843, CastleSync.goods_from_rows): {towar: liczba}.
 signal goods_applied(delta: Dictionary)
 ## Udany zapis zamku z rozliczeniem poległych (#427, CastleSync.army_from_rows) dla Recruitment.settle_losses.
-## Przychodzi po każdym udanym zapisie, także z pustą listą: gra zapomina wtedy stare `held` (ADR 0160).
+## Przychodzi po każdym udanym zapisie, także z pustą listą: gra zapomina wtedy stare `held` (ADR 0161).
 signal army_applied(applied: Array)
 ## Stan zmian doktryny zamku po zapisie (#107, CastleSync.doctrine_from_rows): płatne zmiany i chwila
 ## ostatniej zmiany według zegara serwera (unix s, 0 bez niej), do blokady zmiany (CastleDoctrine.apply_server).

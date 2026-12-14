@@ -71,7 +71,7 @@ func test_settle_losses() -> bool:
 	return true
 
 
-## Held przetrwa zapis gry, także po dobie: zapomina go dopiero expire_held po udanym zapisie zamku (ADR 0160).
+## Held przetrwa zapis gry, także po dobie: zapomina go dopiero expire_held po udanym zapisie zamku (ADR 0161).
 func test_held_round_trip_and_expiry() -> bool:
 	var r := _after_battle()
 	var back := Recruitment.new()

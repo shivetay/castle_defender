@@ -2,7 +2,7 @@
 
 Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i-marka-dunholm|ADR 0117]] (#400).
 
-63 jednostki od ok. 500 r. do 1815 r., w 6 typach: piechota, strzelcy, konnica, specjalne, inżynieria i artyleria. Piechota, strzelcy i konnica atakują i bronią. Inżynieria i artyleria polowa działają w ataku; w obronie artylerię zastępują działa w basztach i bastionach, a cieśle i pionierzy naprawiają mury w trakcie bitwy.
+Jednostka w każdej z 5 klas w każdej z 6 epok, od ok. 500 r. do 1815 r. (kryterium zamiast liczby, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]), w 6 typach: piechota, strzelcy, konnica, specjalne, inżynieria i artyleria. Piechota, strzelcy i konnica atakują i bronią. Inżynieria i artyleria polowa działają w ataku; w obronie artylerię zastępują działa w basztach i bastionach, a cieśle i pionierzy naprawiają mury w trakcie bitwy.
 
 Przewagi: piechota z włóczniami, halabardami i pikami jest silna przeciw konnicy; konnica przeciw strzelcom i artylerii; strzelcy przeciw zwykłej piechocie; artyleria przeciw murom i budynkom; inżynieria otwiera drogę (fosy, bramy, mury). HP = wytrzymałość, Atak = obrażenia na uderzenie lub strzał, Zasięg w kratkach siatki, Szybkość 1–6. Kolumna „Wymaga” to kod z [[Drzewko technologiczne]], manewry w [[Manewry i zadania]].
 

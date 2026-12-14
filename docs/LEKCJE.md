@@ -50,4 +50,4 @@ W tym samym PR co poprawka:
 - **Dlaczego przeszło:** test pgTAP „oddział, którego nie ma” utrwalał zero jako zamierzone zachowanie, bez
   scenariusza oszusta. Test telefonu sprawdzał zapominanie po dobie bez zapisu do serwera, który po nim następuje.
 - **Strażnik:** `supabase/tests/database/army_losses_test.sql` (przenumerowany oddział, brak oddziału) i
-  `tests/test_army_losses.gd` (`test_held_round_trip_and_expiry`: po dobie wczytanie nie zapomina). ADR 0160.
+  `tests/test_army_losses.gd` (`test_held_round_trip_and_expiry`: po dobie wczytanie nie zapomina). ADR 0161.

@@ -300,7 +300,7 @@ func held_for(id: int) -> int:
 ## Zapomina poległych czekających dłużej niż HELD_TTL_MS (serwer ich nie rozliczył, np. bez skutków ataku) i zwraca,
 ## czy coś zapomniał. Woła to tylko odpowiedź na udany zapis zamku (main._on_army_applied), po jej rozliczeniu: wtedy
 ## serwer odjął już wszystko, co czekało w `castle_army_pending`. Zapomniani przy wczytaniu gry, przed zapisem, nie
-## wróciliby do oddziału w server_data, a serwer odjąłby ich drugi raz (ADR 0160).
+## wróciliby do oddziału w server_data, a serwer odjąłby ich drugi raz (ADR 0161).
 func expire_held(now_ms: int) -> bool:
 	var before := held.size()
 	for h in held.duplicate():

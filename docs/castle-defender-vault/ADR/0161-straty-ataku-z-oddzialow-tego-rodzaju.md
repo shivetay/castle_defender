@@ -1,4 +1,4 @@
-# ADR 0160: Straty ataku schodzą z oddziałów tego rodzaju, gdy oddziału o ich id brakuje
+# ADR 0161: Straty ataku schodzą z oddziałów tego rodzaju, gdy oddziału o ich id brakuje
 
 - **Status:** przyjęty
 - **Data:** 2026-12-14

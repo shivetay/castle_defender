@@ -3006,7 +3006,7 @@ func _apply_losses(server: bool, attack_id: String, alive: Array[int]) -> int:
 
 
 ## Udany zapis zamku (#427, CastleSync.army_from_rows): rozliczenie poległych, a potem zapomnienie tych, którzy czekają
-## dłużej niż doba (serwer już ich nie odejmie, ADR 0160). Zapis gry tylko po zmianie, bo pusty zapis puszcza kolejny.
+## dłużej niż doba (serwer już ich nie odejmie, ADR 0161). Zapis gry tylko po zmianie, bo pusty zapis puszcza kolejny.
 func _on_army_applied(applied: Array) -> void:
 	if not applied.is_empty():
 		recruitment.settle_losses(applied)
