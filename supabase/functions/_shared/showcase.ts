@@ -1,15 +1,18 @@
 // Nagrody na pokaz (#641, ADR 0108; Skarbiec #832): pole `showcase` z `private.player_showcase` (ranking, karta celu,
 // historia obron) i odpowiedź funkcji `showcase`. Funkcje przepuszczają tylko znane klucze z liczbami w zakresie
 // i znane rodzaje odznak, więc nic więcej o graczu nie wychodzi. Liga 0 Drewniana..5 Cesarska, sezon od 1,
-// epoka 0..3, jednostka dziedzictwa: rodzaj jednostki z UnitTypes.
+// epoka 0..3, jednostka dziedzictwa: rodzaj jednostki z UnitTypes, zestaw portretu (#60): id 0..255 (0..5 ligowe).
 
 const LEAGUE_KEYS = ["crest_league", "badge_league", "pennant_league", "title_league"] as const;
 const BADGE_KINDS = new Set(["pioneer", "pve_top10"]);
 const AGE_MAX = 3;
 const UNIT_MAX = 255;
 const LEGACY_MAX = 16;
+const PORTRAIT_SET_MAX = 255;
 
-export type Showcase = Partial<Record<(typeof LEAGUE_KEYS)[number] | "crest_season" | "badge_age", number>> & {
+export type Showcase = Partial<
+  Record<(typeof LEAGUE_KEYS)[number] | "crest_season" | "badge_age" | "portrait_set", number>
+> & {
   badge_kind?: string;
   legacy?: Record<string, number>;
 };
@@ -58,6 +61,10 @@ export function cleanShowcase(raw: unknown): Showcase {
     if (Object.keys(units).length > 0) {
       out.legacy = units;
     }
+  }
+  const portrait = r.portrait_set;
+  if (Number.isInteger(portrait) && (portrait as number) >= 0 && (portrait as number) <= PORTRAIT_SET_MAX) {
+    out.portrait_set = portrait as number;
   }
   return out;
 }
