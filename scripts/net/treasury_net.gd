@@ -2,7 +2,7 @@ class_name TreasuryNet
 extends RefCounted
 ## Skarbiec (#832): kolekcja nagród sezonowych gracza i jego wybór, którą pokazuje innym (Edge Function `showcase`).
 ## Akcja `state` daje herby, odznaki (ligi, „Pionier”, top 10 PvE), tytuł, który obowiązuje, jednostki dziedzictwa,
-## wybory i pokaz; `pick` zmienia jeden wybór i odpowiada nowym stanem. Serwer odrzuca nagrodę spoza kolekcji.
+## zestawy portretu i ozdoby pod portretem (#60), wybory i pokaz; `pick` zmienia jeden wybór i odpowiada nowym stanem. Serwer odrzuca nagrodę spoza kolekcji.
 ## Trofea i władców gra ma z innych źródeł (TrophyNet, RulerNet). Ostatni stan i ostatni obejrzany sezon leżą
 ## w CACHE_PATH, żeby kolekcja była widoczna offline (ADR 0108: prawdą jest serwer). Odpowiedź przechodzi przez
 ## parse_state() z granicami jak w funkcji.
@@ -18,6 +18,8 @@ const SLOT_CREST := "crest"
 const SLOT_BADGE := "badge"
 const SLOT_TITLE := "title"
 const SLOT_PENNANT := "pennant"
+const SLOT_PORTRAIT := "portrait"
+const SLOT_ORNAMENT := "ornament"
 
 ## Rodzaje odznak (indeks = Badge.kind): odznaka ligi, „Pionier”, top 10 PvE epoki.
 enum BadgeKind { LEAGUE, PIONEER, PVE_TOP10 }
@@ -61,6 +63,15 @@ class State:
 	var title_hidden := false
 	## Wybrany wariant proporca: jednostka → sezon.
 	var legacy_picks: Dictionary[int, int] = {}
+	## Zestawy portretu w kolekcji (#60, ADR 0157): id rosnąco, bez powtórzeń.
+	var portrait_sets: Array[int] = []
+	## Wybrany zestaw portretu (-1: domyślny) i świadomy wygląd bez zestawu.
+	var portrait_pick := -1
+	var portrait_hidden := false
+	## Ozdoby pod portretem w kolekcji (#60, ADR 0158): id rosnąco, bez powtórzeń.
+	var portrait_ornaments: Array[int] = []
+	## Wybrana ozdoba (-1: bez ozdoby; ozdoba nie ma domyślnej).
+	var ornament_pick := -1
 	## Pokaz, który widzą inni (klucze jak w `_shared/showcase.ts`).
 	var showcase: Dictionary = {}
 
@@ -93,6 +104,34 @@ class State:
 			if best < 0 or v.z > legacy[best].z:
 				best = i
 		return best
+
+	## Zestaw portretu na pokazie, jak w `private.player_showcase`: bez zestawu, gdy ukryty; wybrany, gdy jest
+	## w kolekcji; inaczej najwyższy ligowy (0..PortraitSets.COUNT-1); -1: bez zestawu.
+	func shown_portrait() -> int:
+		if portrait_hidden:
+			return -1
+		if portrait_pick >= 0 and portrait_sets.has(portrait_pick):
+			return portrait_pick
+		var best := -1
+		for s in portrait_sets:
+			if s < PortraitSets.COUNT:
+				best = maxi(best, s)
+		return best
+
+	## Ozdoba pod portretem na pokazie, jak w `private.player_showcase`: wybrana, gdy jest w kolekcji; -1: bez.
+	func shown_ornament() -> int:
+		return ornament_pick if ornament_pick >= 0 and portrait_ornaments.has(ornament_pick) else -1
+
+	## Czy gracz ma coś do wyboru na ekranie „Wygląd władcy” (ADR 0158): zestaw albo ozdobę, którą klient umie
+	## narysować.
+	func has_look() -> bool:
+		for s in portrait_sets:
+			if PortraitSets.valid(s):
+				return true
+		for o in portrait_ornaments:
+			if PortraitOrnaments.valid(o):
+				return true
+		return false
 
 	## Najnowszy sezon w kolekcji (0: pusta); do kropki nowej nagrody przy Skarbcu.
 	func newest_season() -> int:
@@ -134,6 +173,20 @@ static func title_request(hidden: bool) -> Dictionary:
 ## Wariant proporca jednostki dziedzictwa z sezonu `season`.
 static func pennant_request(season: int) -> Dictionary:
 	return {"action": "pick", "slot": SLOT_PENNANT, "season": season}
+
+
+## Zestaw portretu `set_id`; -1: wygląd bez zestawu.
+static func portrait_request(set_id: int) -> Dictionary:
+	if set_id < 0:
+		return {"action": "pick", "slot": SLOT_PORTRAIT, "hidden": true}
+	return {"action": "pick", "slot": SLOT_PORTRAIT, "set": set_id}
+
+
+## Ozdoba pod portretem `ornament`; -1: bez ozdoby.
+static func ornament_request(ornament: int) -> Dictionary:
+	if ornament < 0:
+		return {"action": "pick", "slot": SLOT_ORNAMENT, "hidden": true}
+	return {"action": "pick", "slot": SLOT_ORNAMENT, "ornament": ornament}
 
 
 static func _int(v: Variant, lo: int, hi: int) -> int:
@@ -206,6 +259,20 @@ static func parse_state(data: Variant) -> State:
 			s.badge_pick_kind = kind
 			s.badge_pick_season = season
 		s.title_hidden = p.get("title_hidden") == true
+		s.portrait_hidden = p.get("portrait_hidden") == true
+		if not s.portrait_hidden:
+			s.portrait_pick = _int(p.get("portrait_set"), 0, Showcase.PORTRAIT_SET_MAX)
+		s.ornament_pick = _int(p.get("portrait_ornament"), 0, Showcase.PORTRAIT_ORNAMENT_MAX)
+	for v: Variant in _list(d.get("portrait_sets")):
+		var set_id := _int(v, 0, Showcase.PORTRAIT_SET_MAX)
+		if set_id >= 0 and not s.portrait_sets.has(set_id):
+			s.portrait_sets.append(set_id)
+	s.portrait_sets.sort()
+	for v: Variant in _list(d.get("portrait_ornaments")):
+		var ornament := _int(v, 0, Showcase.PORTRAIT_ORNAMENT_MAX)
+		if ornament >= 0 and not s.portrait_ornaments.has(ornament):
+			s.portrait_ornaments.append(ornament)
+	s.portrait_ornaments.sort()
 	if d.get("legacy_picks") is Dictionary:
 		var lp := d.get("legacy_picks") as Dictionary
 		for key: Variant in lp.keys():
@@ -234,7 +301,11 @@ static func to_data(s: State) -> Dictionary:
 	var legacy: Array = []
 	for v in s.legacy:
 		legacy.append({"season": v.x, "unit": v.y, "league": v.z})
-	var picks := {"title_hidden": s.title_hidden}
+	var picks := {"title_hidden": s.title_hidden, "portrait_hidden": s.portrait_hidden}
+	if s.portrait_pick >= 0:
+		picks["portrait_set"] = s.portrait_pick
+	if s.ornament_pick >= 0:
+		picks["portrait_ornament"] = s.ornament_pick
 	if s.crest_pick > 0:
 		picks["crest_season"] = s.crest_pick
 	if s.badge_pick_kind >= 0:
@@ -245,7 +316,8 @@ static func to_data(s: State) -> Dictionary:
 		legacy_picks[str(unit)] = s.legacy_picks[unit]
 	return {"crests": crests, "badges": badges,
 		"title": {"season": s.title.x, "league": s.title.y} if s.title.x > 0 else null, "legacy": legacy,
-		"picks": picks, "legacy_picks": legacy_picks, "showcase": s.showcase.duplicate(true)}
+		"portrait_sets": s.portrait_sets.duplicate(), "portrait_ornaments": s.portrait_ornaments.duplicate(), "picks": picks,
+		"legacy_picks": legacy_picks, "showcase": s.showcase.duplicate(true)}
 
 
 ## Plik Skarbca konta `user` (id z sesji): ostatni stan i ostatni obejrzany sezon. Inne konto albo zły plik: pusty.

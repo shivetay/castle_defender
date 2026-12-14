@@ -253,6 +253,8 @@ var goal_text := ""
 ## Władca (Rulers) z portretem w okręgu w lewym górnym rogu (#228); pusty, dopóki gracz nie przejdzie
 ## onboardingu. Portret stoi pod paskiem celu i znika w bitwie i pod ekranami na całą mapę.
 var ruler_id := ""
+## Zestaw portretu na pokazie (#60, ADR 0157): ramka portretu (PortraitSets), bez tarczy; -1: bez zestawu.
+var portrait_set := -1
 ## Zlecenia budowy i szkolenia razem (licznik na przycisku Kolejka).
 var queue_count := 0
 ## Nowe ataki na zamek od ostatniego obejrzenia Historii (#328): czerwona kropka nad Obroną.
