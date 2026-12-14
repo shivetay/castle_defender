@@ -20,10 +20,12 @@ extends Node2D
 ## Wóz kupca (#268, ADR 0120) to ten sam panel w trybie `merchant`: wstęga „Wóz kupca”, bez zakładek i pinezek,
 ## w miejscu zakładek „Odjeżdża za 2 h”, jedna grupa ofert wozu. Oferta z ceną ma „Kup 100 Zł”, a kupiona
 ## w tej wizycie przygaszone „Kupione”. Po odjeździe lista znika.
-## Kosmetyka (#1069, ADR 0159) jest w zakładce Dekoracje na podwójnej karcie: nazwa, rodzaj elementu i „Kup 250 Zł”,
-## a po prawej podgląd na portrecie gracza w rozmiarze karty celu (zestaw z jego ozdobą albo ozdoba pod jego
-## zestawem). Kupiona ma przygaszone „Kupione” i obok „Załóż”, które otwiera ekran „Wygląd władcy” (nic nie zakłada
-## się samo).
+## Kosmetyka (#1069, ADR 0159) w zakładce Dekoracje to siatka kafelków, GRID_COLS w rzędzie, ze wszystkich grup po
+## kolei (grupa ma najwyżej 3 oferty, więc grupy tylko porządkują kolejność). Kafelek ma dużą tarczę jak w okienku
+## władcy: podgląd na portrecie gracza (zestaw z jego ozdobą albo ozdoba pod jego zestawem), a pod nią przycisk
+## z ceną „250 Zł”. Kupiony ma zamiast ceny „Załóż”, które otwiera ekran „Wygląd władcy” (nic nie zakłada się samo).
+## Dotknięcie tarczy wybiera kafelek: pod siatką nazwa elementu i rodzaj, przy kupionym z dopiskiem „Kupione”.
+## Siatkę przewija się po rzędzie; kosmetyki nie przypina się pinezką.
 
 signal closed
 signal claim_requested(offer_id: int)
@@ -31,12 +33,13 @@ signal claim_requested(offer_id: int)
 signal ad_requested(offer_id: int, resource: int)
 ## Gracz przypiął albo odpiął ofertę (#860): cała lista do zapisu w profilu.
 signal pins_changed(pins: Array[int])
-## „Załóż” na karcie kupionej kosmetyki (#1069): ekran „Wygląd władcy”.
+## „Załóż” na kafelku kupionej kosmetyki (#1069): ekran „Wygląd władcy”.
 signal look_requested
 
 ## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; pin_target(pin_key): pinezka
-## karty, zawsze poniżej PIN (także ujemny klucz reklamy); WEAR: „Załóż” na karcie kupionej kosmetyki.
-enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CLOSE = 100, CARD = 1000, PIN = -1000 }
+## karty, zawsze poniżej PIN (także ujemny klucz reklamy); WEAR: „Załóż” na kafelku kupionej kosmetyki; TILE + indeks
+## w grid_offers: wybór kafelka kosmetyki.
+enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CLOSE = 100, TILE = 200, CARD = 1000, PIN = -1000 }
 enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT }
 ## Zakładki Targu (#860) od lewej; w Dekoracjach jest kosmetyka (#1069).
 enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS }
@@ -49,7 +52,8 @@ const LIMIT_LABEL := "Limit na dziś"
 const BUY_LABEL := "Kup %d Zł"
 const OWNED_LABEL := "Służy"
 const MERCHANT_TITLE := "Wóz kupca"
-## Kosmetyka (#1069): rodzaj elementu pod nazwą, „Załóż” obok „Kupione” i linia po zakupie.
+## Kosmetyka (#1069): cena na kafelku, rodzaj elementu w opisie, „Załóż” zamiast ceny i linia po zakupie.
+const PRICE_LABEL := "%d Zł"
 const COSMETIC_SET_LABEL := "Zestaw portretu"
 const COSMETIC_ORNAMENT_LABEL := "Ozdoba pod portretem"
 const WEAR_LABEL := "Załóż"
@@ -96,8 +100,20 @@ const CHOICE_W := 28
 const CLOSE_SIZE := Vector2(76, 14)
 ## Przeciągnięcie o tyle pikseli przewija o jedną grupę.
 const DRAG_STEP := 22
-## Podgląd kosmetyki (#1069): tarcza karty celu, niższa o miejsce na ozdobę pod nią, w ramce karty.
-const CREST := Vector2(TargetPicker.CREST_SIZE.x, CARD_H - 2 * PixelUi.PANEL_BORDER - PortraitOrnaments.CARD_DROP)
+## Siatka kosmetyki (#1069): GRID_COLS kafelków TILE_W×TILE_H z odstępem TILE_GAP w szerokości rzędu kart. Tarcza jak
+## w okienku władcy (TILE_CREST, portret 2×), pod nią ozdoba TILE_ORNAMENT (węższa niż LARGE, w ramce kafelka)
+## i przycisk ceny. Pod siatką DESC_H px na opis wybranego kafelka.
+const GRID_COLS := 4
+const TILE_GAP := 4
+const TILE_W := int((ShopNet.MAX_OFFERS * CARD_W + (ShopNet.MAX_OFFERS - 1) * CARD_GAP - (GRID_COLS - 1) * TILE_GAP)
+		/ float(GRID_COLS))
+const TILE_CREST := RulerPanel.CREST_SIZE
+const TILE_ORNAMENT := Vector2i(62, 26)
+const TILE_ORNAMENT_DROP := 4
+const TILE_TOP := PixelUi.PANEL_BORDER + 1
+const TILE_BUTTON_Y := TILE_TOP + int(TILE_CREST.y) + TILE_ORNAMENT_DROP + 2
+const TILE_H := TILE_BUTTON_Y + BUTTON_H + 1 + PixelUi.PANEL_BORDER
+const DESC_H := 2 * PixelFont.LINE + 2
 
 var economy: Economy
 ## Generałowie zamku i jego epoka (#599): generał ze sklepu, który już służy, i oferty z wyższej epoki.
@@ -134,6 +150,8 @@ var first := 0
 var _pressed: int = Target.NONE
 ## Gdzie palec dotknął ekranu: „Załóż” podświetla się tylko na tej karcie.
 var _press_at := Vector2(-1, -1)
+## Wybrany kafelek kosmetyki (id oferty; 0: pierwszy widoczny).
+var selected_offer := 0
 var _drag := 0.0
 var _dragged := false
 var _tick_left := 0.0
@@ -176,7 +194,7 @@ func set_groups(loaded: Array[ShopNet.Group], ok: bool) -> void:
 	if ok and not _tab_chosen:
 		tab = start_tab(groups, pins)
 		_tab_chosen = true
-	first = clampi(first, 0, max_first(shown_groups().size(), _view().y))
+	first = clampi(first, 0, _max_first())
 	queue_redraw()
 
 
@@ -198,7 +216,7 @@ func set_merchant(visit: ShopNet.Visit, ok: bool) -> void:
 ## Oferty za reklamę z serwera (#33); null albo `ok` = false chowa sekcję reklam.
 func set_ads(catalog: AdNet.Catalog, ok: bool) -> void:
 	ads = catalog if ok else null
-	first = clampi(first, 0, max_first(shown_groups().size(), _view().y))
+	first = clampi(first, 0, _max_first())
 	queue_redraw()
 
 
@@ -267,7 +285,9 @@ static func tab_groups(list: Array[ShopNet.Group], t: int, pin_keys: Array[int])
 	for g in list:
 		var kept: Array[ShopNet.Offer] = []
 		for o in g.offers:
-			var match_tab := pin_keys.has(pin_key(o)) if t == Tab.PINNED else category(o) == t
+			# kosmetyki nie przypina się (siatka Dekoracji nie ma pinezek)
+			var match_tab := pin_keys.has(pin_key(o)) and o.kind != ShopNet.Kind.COSMETIC if t == Tab.PINNED \
+					else category(o) == t
 			if match_tab:
 				kept.append(o)
 		if kept.size() == g.offers.size():
@@ -454,7 +474,7 @@ static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 		CardState.NO_BUILD:
 			return Lang.t(NO_BUILD_LABEL)
 		CardState.OWNED:
-			return Lang.t(BOUGHT_LABEL if o.kind == ShopNet.Kind.COSMETIC else OWNED_LABEL)
+			return Lang.t(OWNED_LABEL)
 		CardState.BOUGHT:
 			return Lang.t(BOUGHT_LABEL)
 	return Lang.t(CLAIM_LABEL)
@@ -502,10 +522,9 @@ static func card_rect(view: Vector2, row: int, slot_index: int, slots: int = 1) 
 			Vector2(slots * CARD_W + (slots - 1) * CARD_GAP, CARD_H))
 
 
-## Ile miejsc w rzędzie zajmuje karta: generał ze sklepu (#599) i kosmetyka (#1069) dwa, żeby zmieścić portret
-## albo podgląd obok tekstu.
+## Ile miejsc w rzędzie zajmuje karta: generał ze sklepu (#599) dwa, żeby zmieścić portret i całą premię.
 static func offer_slots(o: ShopNet.Offer) -> int:
-	return 2 if o.kind == ShopNet.Kind.GENERAL or o.kind == ShopNet.Kind.COSMETIC else 1
+	return 2 if o.kind == ShopNet.Kind.GENERAL else 1
 
 
 ## Karty ofert grupy po kolei; oferta, która nie mieści się już w rzędzie (ShopNet.MAX_OFFERS miejsc), dostaje pusty
@@ -538,21 +557,90 @@ static func general_text_w() -> int:
 	return 2 * CARD_W + CARD_GAP - 2 * CARD_PAD - PortraitArt.SIZE - 2
 
 
-## Podgląd kosmetyki (#1069): prawy górny róg karty, od ramki; ozdoba pod tarczą kończy się nad dolną ramką.
-static func crest_rect(card: Rect2) -> Rect2:
-	return Rect2(card.position + Vector2(card.size.x - CARD_PAD - CREST.x, PixelUi.PANEL_BORDER), CREST)
+# --- Siatka kosmetyki (#1069) ------------------------------------------------------------------
+
+## Ile rzędów kafelków mieści się nad opisem (co najmniej 1).
+static func grid_rows(view_h: float) -> int:
+	var v := Vector2(320, view_h)
+	return maxi(1, int((list_bottom(v) - LIST_TOP - DESC_H + TILE_GAP) / (TILE_H + TILE_GAP)))
 
 
-## Szerokość tekstu karty kosmetyki (podwójnej, obok podglądu); nazwa jest o PIN_W węższa.
-static func cosmetic_text_w() -> int:
-	return 2 * CARD_W + CARD_GAP - 2 * CARD_PAD - int(CREST.x) - 2
+## Kafelek `i`-ty od pierwszego widocznego rzędu.
+static func tile_rect(view: Vector2, i: int) -> Rect2:
+	var grid_w := GRID_COLS * TILE_W + (GRID_COLS - 1) * TILE_GAP
+	var left := cards_left(view) + floorf((row_width() - grid_w) / 2.0)
+	@warning_ignore("integer_division")
+	var row := i / GRID_COLS
+	return Rect2(left + (i % GRID_COLS) * (TILE_W + TILE_GAP), LIST_TOP + row * (TILE_H + TILE_GAP), TILE_W, TILE_H)
 
 
-## „Załóż” na karcie kupionej kosmetyki: obok przycisku „Kupione”, do podglądu.
-static func wear_rect(card: Rect2) -> Rect2:
-	var b := button_rect(card)
-	var left := b.end.x + 2
-	return Rect2(left, b.position.y, crest_rect(card).position.x - 2 - left, BUTTON_H)
+## Tarcza kafelka: na środku, od ramki.
+static func tile_crest_rect(tile: Rect2) -> Rect2:
+	return Rect2(tile.position + Vector2(floorf((TILE_W - TILE_CREST.x) / 2.0), TILE_TOP), TILE_CREST)
+
+
+## Przycisk ceny albo „Załóż” pod tarczą i ozdobą.
+static func tile_button_rect(tile: Rect2) -> Rect2:
+	var pad := PixelUi.PANEL_BORDER + 1
+	return Rect2(tile.position + Vector2(pad, TILE_BUTTON_Y), Vector2(TILE_W - 2 * pad, BUTTON_H))
+
+
+## Opis wybranego kafelka: pod widocznymi rzędami, w szerokości rzędu kart.
+static func desc_rect(view: Vector2) -> Rect2:
+	var top := LIST_TOP + grid_rows(view.y) * (TILE_H + TILE_GAP) - TILE_GAP + 2
+	return Rect2(cards_left(view), top, row_width(), DESC_H)
+
+
+## Czy lista to siatka kosmetyki (zakładka Dekoracje w Targu).
+func grid_mode() -> bool:
+	return not merchant and tab == Tab.DECOR
+
+
+## Kosmetyka siatki po kolei ze wszystkich grup zakładki.
+func grid_offers() -> Array[ShopNet.Offer]:
+	var out: Array[ShopNet.Offer] = []
+	for g in shown_groups():
+		for o in g.offers:
+			if o.kind == ShopNet.Kind.COSMETIC:
+				out.append(o)
+	return out
+
+
+## Kafelek w opisie: wybrany, a gdy nie jest widoczny, pierwszy widoczny; null bez kafelków.
+func selected_tile() -> ShopNet.Offer:
+	var list := grid_offers()
+	var start := first * GRID_COLS
+	var end := mini(list.size(), start + grid_rows(_view().y) * GRID_COLS)
+	for i in range(start, end):
+		if list[i].id == selected_offer:
+			return list[i]
+	return list[start] if start < end else null
+
+
+## Linie opisu kafelka: nazwa i rodzaj elementu, przy kupionym z „Kupione”.
+static func tile_lines(o: ShopNet.Offer) -> PackedStringArray:
+	var kind := Lang.t(COSMETIC_SET_LABEL if o.cosmetic_kind == ShopNet.COSMETIC_SET else COSMETIC_ORNAMENT_LABEL)
+	if o.owned:
+		kind += " · " + Lang.t(BOUGHT_LABEL)
+	return PackedStringArray([o.name, kind])
+
+
+## Napis przycisku kafelka: cena, „...” w trakcie zakupu, „Załóż” po zakupie.
+static func tile_label(state: int, o: ShopNet.Offer) -> String:
+	match state:
+		CardState.BUSY:
+			return "..."
+		CardState.OWNED:
+			return Lang.t(WEAR_LABEL)
+	return Lang.t(PRICE_LABEL) % o.price_gold
+
+
+## Najdalsza pierwsza grupa albo, w siatce, pierwszy rząd.
+func _max_first() -> int:
+	if grid_mode():
+		var rows := ceili(grid_offers().size() / float(GRID_COLS))
+		return maxi(0, rows - grid_rows(_view().y))
+	return max_first(shown_groups().size(), _view().y)
 
 
 ## Ikona oferty z panelu admina (12×12): prawy górny róg karty, od wiersza nazwy.
@@ -628,6 +716,8 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		for i in tabs.size():
 			if tabs[i].has_point(p):
 				return Target.TAB + i
+	if grid_mode():
+		return _grid_target(p, view)
 	var list := shown_groups()
 	var shown := visible_groups(view.y)
 	for row in shown:
@@ -642,8 +732,6 @@ func target_at(p: Vector2, view: Vector2) -> int:
 				continue
 			if not merchant and pin_rect(card).has_point(p):
 				return pin_target(pin_key(g.offers[i]))
-			if g.offers[i].kind == ShopNet.Kind.COSMETIC and g.offers[i].owned and wear_rect(card).has_point(p):
-				return Target.WEAR
 			if g.offers[i].id == choosing_offer:
 				for res in ShopNet.BOOST_RESOURCES:
 					if choice_rect(card, res).has_point(p):
@@ -651,6 +739,19 @@ func target_at(p: Vector2, view: Vector2) -> int:
 				continue
 			if button_rect(card).has_point(p):
 				return Target.CARD + g.offers[i].id
+	return Target.NONE
+
+
+## Cel w siatce kosmetyki: przycisk kafelka (CARD + id albo WEAR po zakupie) albo reszta kafelka (TILE + indeks).
+func _grid_target(p: Vector2, view: Vector2) -> int:
+	var list := grid_offers()
+	var start := first * GRID_COLS
+	for i in range(start, mini(list.size(), start + grid_rows(view.y) * GRID_COLS)):
+		var tile := tile_rect(view, i - start)
+		if tile_button_rect(tile).has_point(p):
+			return Target.WEAR if list[i].owned else Target.CARD + list[i].id
+		if tile.has_point(p):
+			return Target.TILE + i
 	return Target.NONE
 
 
@@ -663,6 +764,12 @@ func activate(t: int) -> void:
 		return
 	if t == Target.WEAR:
 		look_requested.emit()
+		return
+	if t >= Target.TILE and t < Target.CARD:
+		var list := grid_offers()
+		if t - Target.TILE < list.size():
+			selected_offer = list[t - Target.TILE].id
+			queue_redraw()
 		return
 	if t < Target.PIN:
 		toggle_pin(pin_from_target(t))
@@ -685,6 +792,8 @@ func activate(t: int) -> void:
 		return
 	var now := _now_ms()
 	var st := card_state(o, now, _amounts(), _caps(), pending_offer, _building(), _owned(o))
+	if o.kind == ShopNet.Kind.COSMETIC:
+		selected_offer = o.id
 	if st == CardState.OWNED and o.kind == ShopNet.Kind.COSMETIC:
 		status = Lang.t(ShopNet.COSMETIC_OWNED)
 		queue_redraw()
@@ -743,14 +852,15 @@ func toggle_pin(key: int) -> void:
 		return
 	else:
 		pins.append(key)
-	first = clampi(first, 0, max_first(shown_groups().size(), _view().y))
+	first = clampi(first, 0, _max_first())
 	pins_changed.emit(pins)
 	queue_redraw()
 
 
 ## Przewinięcie o `steps` grup (dodatnie: w dół listy).
 func scroll(steps: int) -> void:
-	first = clampi(first + steps, 0, max_first(shown_groups().size(), _view().y))
+	first = clampi(first + steps, 0, _max_first())
+
 	queue_redraw()
 
 
@@ -818,6 +928,8 @@ func _draw() -> void:
 			_draw_tabs(view)
 		if shown_groups().is_empty():
 			PixelFont.draw_centered(self, list, empty_text(), Palette.INK)
+		elif grid_mode():
+			_draw_grid(view)
 		else:
 			_draw_groups(view)
 	if not status.is_empty() and not offline:
@@ -901,8 +1013,6 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 					or state == CardState.BUSY else Palette.LOCKED[1])
 			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w() - PIN_W), Palette.INK)
 			PixelFont.draw_text(self, row, PixelFont._fit(Lang.t(Generals.MAIN_PERKS[o.general]), general_text_w()), Palette.THATCH[2])
-		ShopNet.Kind.COSMETIC:
-			_draw_cosmetic(r, o)
 		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST:
 			# ikona typu w prawym górnym rogu, nazwa obok niej
 			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)
@@ -936,22 +1046,44 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 		PixelUi.accent_button(self, button, label, PixelUi.theme_age, pressed)
 	else:
 		Hud.paint_button(self, button, label, pressed, true)
-	if o.kind == ShopNet.Kind.COSMETIC and state == CardState.OWNED:
-		var wear := wear_rect(r)
-		PixelUi.accent_button(self, wear, Lang.t(WEAR_LABEL), PixelUi.theme_age,
-				_pressed == Target.WEAR and wear.has_point(_press_at))
 
 
-
-## Kosmetyka (#1069): nazwa, rodzaj elementu i podgląd na portrecie gracza w rozmiarze karty celu.
-func _draw_cosmetic(r: Rect2, o: ShopNet.Offer) -> void:
-	var is_set := o.cosmetic_kind == ShopNet.COSMETIC_SET
-	PixelFont.draw_text(self, r.position + Vector2(name_left(), NAME_Y), PixelFont._fit(o.name, cosmetic_text_w() - PIN_W),
-			Palette.INK)
-	PixelFont.draw_text(self, r.position + Vector2(CARD_PAD, AMOUNT_Y), PixelFont._fit(Lang.t(COSMETIC_SET_LABEL if is_set
-			else COSMETIC_ORNAMENT_LABEL), cosmetic_text_w()), Palette.THATCH[2])
-	RulerLook.draw_card_crest(self, crest_rect(r), ruler, o.cosmetic_item if is_set else look_set,
-			look_ornament if is_set else o.cosmetic_item, PixelUi.theme_age)
+## Siatka kosmetyki (#1069): kafelki widocznych rzędów, opis wybranego pod nimi i strzałki przewijania.
+func _draw_grid(view: Vector2) -> void:
+	var now := _now_ms()
+	var none: Array[int] = []
+	var list := grid_offers()
+	var start := first * GRID_COLS
+	var chosen := selected_tile()
+	var age := PixelUi.theme_age
+	for i in range(start, mini(list.size(), start + grid_rows(view.y) * GRID_COLS)):
+		var o := list[i]
+		var tile := tile_rect(view, i - start)
+		PixelUi.panel(self, tile, age, o == chosen or _pressed == Target.TILE + i)
+		var crest := tile_crest_rect(tile)
+		var is_set := o.cosmetic_kind == ShopNet.COSMETIC_SET
+		var set_id := o.cosmetic_item if is_set else look_set
+		PortraitOrnaments.draw_under(self, crest, look_ornament if is_set else o.cosmetic_item, TILE_ORNAMENT,
+				TILE_ORNAMENT_DROP, set_id, age)
+		PortraitSets.draw_shield(self, crest, set_id, age)
+		draw_texture_rect(PortraitSets.portrait_texture(ruler, set_id), RulerPanel.portrait_in(crest), false)
+		var st := card_state(o, now, none, none, pending_offer)
+		var button := tile_button_rect(tile)
+		var pressed := _pressed == (Target.WEAR if o.owned else Target.CARD + o.id) and button.has_point(_press_at)
+		if st == CardState.BUSY:
+			Hud.paint_button(self, button, tile_label(st, o), pressed, true)
+		else:
+			PixelUi.accent_button(self, button, tile_label(st, o), age, pressed)
+	if chosen != null:
+		var desc := desc_rect(view)
+		var lines := tile_lines(chosen)
+		for j in lines.size():
+			PixelFont.draw_text(self, desc.position + Vector2(0, j * PixelFont.LINE), PixelFont._fit(lines[j], int(desc.size.x)),
+					Palette.INK if j == 0 else Palette.THATCH[2])
+	if first > 0:
+		PixelUi.arrow(self, arrow_up_rect(view), Vector2i.UP, Palette.INK)
+	if first < _max_first():
+		PixelUi.arrow(self, arrow_down_rect(view), Vector2i.DOWN, Palette.INK)
 
 
 
