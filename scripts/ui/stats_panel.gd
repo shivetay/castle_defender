@@ -6,7 +6,8 @@ extends Node2D
 ## z rozbiciem na źródła, jednostki) i Produkcja (#981, ADR 0147): skupienie wytwórców z kilkoma przepisami, w podzakładkach
 ## Ogólne (każdy wytwórca w linii, przycisk „Równo”) i kategoriach (waga każdego przepisu przyciskami −/+). Wiersze liczą statyczne funkcje z danych zamku, bez sieci i bez nowych pól
 ## w zapisie; main nalicza stan do bieżącej chwili przy otwarciu i co REFRESH_MS, dopóki panel jest otwarty
-## (refresh_requested). Lista przewija się przeciąganiem o całe wiersze albo strzałkami.
+## (refresh_requested). Lista przewija się przeciąganiem o całe wiersze albo strzałkami. Przytrzymany wiersz surowca
+## albo towaru pokazuje dymek z budynkami, z których pochodzi (#1094).
 ## Panel sam obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 @warning_ignore_start("integer_division")
 
@@ -56,6 +57,11 @@ const GENERAL_NOTE_X := 72
 ## przycisk wiersza ROW_TARGET + 2 × wiersz + (0: „−” albo „Równo”, 1: „+”).
 const SUB_TARGET := 100
 const ROW_TARGET := 200
+## Wiersz z dymkiem źródeł (#1094): TIP_TARGET + indeks wiersza. Przytrzymany pokazuje dymek, puszczony nic nie robi.
+const TIP_TARGET := 10000
+## Wysokość dymku źródeł i odstęp od wiersza.
+const TIP_H := 11
+const TIP_GAP := 1
 const REFRESH_MS := 1000
 ## Wiersz: ikona, napis, wartość (do prawej do VALUE_RIGHT) i dopisek za nią.
 const ROW_H := 9
@@ -107,9 +113,13 @@ func close() -> void:
 	closed.emit()
 
 
-## Nowe wiersze (z build()); przewinięcie zostaje, ale nie dalej niż koniec listy.
+## Nowe wiersze (z build()); przewinięcie zostaje, ale nie dalej niż koniec listy. Gdy lista zmieniła długość
+## (towar zniknął ze Zbrojowni), przytrzymany wiersz mógł się przesunąć, więc dymek się chowa.
 func set_rows(new_tabs: Array) -> void:
+	var before := rows().size()
 	tabs = new_tabs
+	if _pressed >= TIP_TARGET and rows().size() != before:
+		_pressed = Target.NONE
 	scroll = clampi(scroll, 0, max_scroll(rows().size(), visible_rows(_view(), tab)))
 	queue_redraw()
 
@@ -141,10 +151,44 @@ func _process(delta: float) -> void:
 # --- Dane (bez stanu, testy) -------------------------------------------------------------------
 
 ## Wiersz listy: [Icon, indeks ikony, napis, kolor napisu, wartość, dopisek, kolor dopisku, RowControl, cel przycisku
-## (przepis albo wytwórca), waga przepisu].
+## (przepis albo wytwórca), waga przepisu, dymek z budynkami źródłowymi (#1094, pusty: wiersz bez dymku)].
 static func row(icon: int, index: int, label: String, value: String = "", note: String = "",
 		note_col: Color = Palette.WOOD[3], label_col: Color = Palette.INK) -> Array:
-	return [icon, index, label, label_col, value, note, note_col, RowControl.NONE, null, 0]
+	return [icon, index, label, label_col, value, note, note_col, RowControl.NONE, null, 0, ""]
+
+
+## Rodzaje budynków, z których pochodzi surowiec (`icon` Icon.RES) albo towar (Icon.GOOD) o indeksie `index` (#1094):
+## budynki produkcyjne EconomyConfig, wytwórcy z przepisów GoodsConfig (wyjście towaru albo surowca, np. żywność
+## Chaty łowczego) oraz Poborca i Kopalnia złota (złoto do skrzyni). Bez powtórzeń, w kolejności tych źródeł.
+static func source_kinds(icon: int, index: int) -> Array[int]:
+	var out: Array[int] = []
+	if icon == Icon.RES:
+		for kind: int in EconomyConfig.BUILDING_PRODUCTION:
+			if int((EconomyConfig.BUILDING_PRODUCTION[kind] as Array)[0]) == index:
+				out.append(kind)
+	var out_field := 6 if icon == Icon.RES else 5
+	if icon == Icon.RES or icon == Icon.GOOD:
+		for kind: int in GoodsConfig.PRODUCER_KINDS:
+			var producer: String = GoodsConfig.PRODUCER_KINDS[kind]
+			for row_def: Array in GoodsConfig.RECIPES:
+				if row_def[0] == producer and (row_def[out_field] as Dictionary).has(index) and not out.has(kind):
+					out.append(kind)
+	if icon == Icon.RES and index == EconomyConfig.Res.GOLD:
+		out.append_array([BuildingTypes.Kind.TAX_COLLECTOR, BuildingTypes.Kind.GOLD_MINE] as Array[int])
+	return out
+
+
+## Tekst dymku: nazwy budynków źródłowych po przecinku, każda w nazwie epoki najwyższego budynku tego rodzaju w zamku.
+static func source_text(grid: BuildGrid, icon: int, index: int) -> String:
+	var names: Array[String] = []
+	for kind in source_kinds(icon, index):
+		var level := 0
+		if grid != null:
+			for id: int in grid.kinds:
+				if grid.kinds[id] == kind:
+					level = maxi(level, int(grid.levels.get(id, 0)))
+		names.append(BuildingTypes.name_of(kind, null, level))
+	return ", ".join(names)
 
 
 ## Nagłówek sekcji (bez ikony i wartości, w kolorze strzechy).
@@ -350,7 +394,9 @@ static func economy_rows(grid: BuildGrid, research: Research, economy: Economy, 
 			var tax := Lang.t(TAX_NOTE) % daily
 			note = tax if rates[res] == 0 else "%s %s" % [note, tax]
 			col = Palette.VALID
-		out.append(row(Icon.RES, res, Lang.t(EconomyConfig.NAMES[res]), value, note, col))
+		var line := row(Icon.RES, res, Lang.t(EconomyConfig.NAMES[res]), value, note, col)
+		line[10] = source_text(grid, Icon.RES, res)
+		out.append(line)
 	return out
 
 
@@ -369,7 +415,9 @@ static func armory_rows(grid: BuildGrid, research: Research, economy: Economy, g
 		if missing.has(g):
 			note = (note + " " if not note.is_empty() else "") + Lang.t(MISSING_PREFIX) + " " + str(missing[g])
 			col = Palette.ACCENT
-		out.append(row(Icon.GOOD, g, Lang.t(GoodsConfig.NAMES[g]), str(goods.amounts[g]), note, col))
+		var line := row(Icon.GOOD, g, Lang.t(GoodsConfig.NAMES[g]), str(goods.amounts[g]), note, col)
+		line[10] = source_text(grid, Icon.GOOD, g)
+		out.append(line)
 	return out
 
 
@@ -611,7 +659,22 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, whic
 		return Target.UP
 	if down_rect(view, right).has_point(p):
 		return Target.DOWN
+	if which_tab != Tab.PRODUCTION:
+		for i in mini(visible_rows(view, which_tab), list.size() - first):
+			if not (list[first + i][10] as String).is_empty() and row_rect(i, left, right, which_tab).has_point(p):
+				return TIP_TARGET + first + i
 	return Target.NONE
+
+
+## Dymek źródeł pod wierszem `r` od kolumny napisu, w ramce epoki jak dymki przycisków; przy dolnej krawędzi listy
+## (`bottom`) nad wierszem. Nie wychodzi za prawą krawędź wiersza.
+static func tip_rect(r: Rect2, text: String, bottom: float) -> Rect2:
+	var w := mini(PixelFont.text_width(text) + 8, int(r.size.x) - LABEL_X)
+	var x := minf(r.position.x + LABEL_X, r.end.x - w)
+	var y := r.end.y + TIP_GAP
+	if y + TIP_H > bottom:
+		y = r.position.y - TIP_GAP - TIP_H
+	return Rect2(x, y, w, TIP_H)
 
 
 ## Nowe przewinięcie po przeciągnięciu o `dy` px, o całe wiersze; zwraca [przewinięcie, reszta przeciągnięcia].
@@ -687,6 +750,8 @@ func _input(event: InputEvent) -> void:
 		_drag = res[1] as float
 		if res[0] as int != scroll:
 			scroll = res[0] as int
+			if _pressed >= TIP_TARGET:
+				_pressed = Target.NONE  # przewinięcie chowa dymek
 			queue_redraw()
 		return
 	var touch := event as InputEventScreenTouch
@@ -703,7 +768,8 @@ func _input(event: InputEvent) -> void:
 		return
 	var was := _pressed
 	_pressed = Target.NONE
-	if was != Target.NONE and t == was:
+	# wiersz z dymkiem nic nie robi: dymek znika z puszczeniem palca
+	if was != Target.NONE and was < TIP_TARGET and t == was:
 		SoundFx.click()
 		_activate(was)
 	queue_redraw()
@@ -735,6 +801,19 @@ func _draw() -> void:
 	_draw_scroll(view, shown, list.size())
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)
+	_draw_tip(view, list, shown)
+
+
+## Dymek źródeł przytrzymanego wiersza (#1094): zawsze, także przy wyłączonych Podpowiedziach (decyzja właścicielki).
+func _draw_tip(view: Vector2, list: Array, shown: int) -> void:
+	var i := _pressed - TIP_TARGET - scroll
+	if _pressed < TIP_TARGET or i < 0 or i >= mini(shown, list.size() - scroll):
+		return
+	var r := row_rect(i, content_left, content_right, tab)
+	var text := list[scroll + i][10] as String
+	var tip := tip_rect(r, text, list_bottom(view))
+	PixelUi.frame(self, tip, PixelUi.theme_age)
+	PixelFont.draw_centered(self, tip, TargetPicker.fit(text, int(tip.size.x) - 4), Palette.INK, true)
 
 
 func _draw_row(r: Rect2, item: Array, at_index: int) -> void:
