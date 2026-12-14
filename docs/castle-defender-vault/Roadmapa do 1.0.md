@@ -8,14 +8,14 @@ Wersja 1.0 to pełna gra na Google Play: wszystkie 6 epok, cała zawartość z t
 | 0.2 | III | żelazo z Kopalni rudy dla ciężkich jednostek, jednostki, budynki i technologie epoki III, poziom 3 perków władcy i ich zamiana ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]]), generałowie III, Odwet, Test obrony |
 | 0.3 | IV | proch, pierwsza broń palna i artyleria, wszystkie nagrody za reklamy, sezony rankingu |
 | 0.4 | V | bastiony, Odlewnia podwaja żelazo, kampania PvE, zadania dzienne, osiągnięcia |
-| 0.5 | VI | pełna lista jednostek i technologii, tryb Kronika, pogoda, weryfikacja bitew na serwerze, otwarta beta |
+| 0.5 | VI | pełna lista jednostek i technologii, weryfikacja bitew na serwerze (już wydana, [[Stan prac]]), otwarta beta |
 | 1.0 | — | premiera: balans, onboarding, wydarzenia tygodniowe, sparingi, angielska wersja, zgodność ze sklepem |
 
 ## Co dochodzi do wersji 1.0
 
 | Obszar | Zawartość |
 | --- | --- |
-| Zawartość | wszystkie epoki I–VI, 63 jednostki w 5 klasach na epokę, 101 technologii, 12 generałów z poziomami 1–5, perki władcy z technologii (1 miejsce, linie z poziomami i zamiana), wszystkie manewry i zadania obrony |
+| Zawartość | wszystkie epoki I–VI, jednostka w każdej z 5 klas w każdej epoce ([[ADR/0159-epoka-vi-szkielet-przejscie-i-zakres|ADR 0159]]), 131 technologii, 12 generałów z poziomami 1–5, perki władcy z technologii (1 miejsce, linie z poziomami i zamiana), wszystkie manewry i zadania obrony |
 | Nowe funkcje PvP | **Odwet:** raz na 24 h możesz zaatakować gracza, który Cię napadł, mimo jego tarczy ([[ADR/0105-odwet\|ADR 0105]]). **Test obrony:** wysyłasz na własny zamek bota z gotowym planem ataku i sprawdzasz obronę bez strat. **Sparing:** bitwa ze znajomym bez łupu i bez utraty rankingu |
 | Ranking | sezony po 6 tygodni z przerwą 7–14 dni, start nowego sezonu zeruje zamki (nowy teren); 6 lig (od Drewnianej do Cesarskiej) z Elo i wymogiem aktywności; miękki reset Elo; nagrody dziedzictwa: władcy z perkiem wrodzonym, jednostki dziedzictwa, skrzynia na nowy sezon, odznaki ([[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa\|ADR 0095]]); drabinka nagród lig: herb gracza, trofeum sezonu, darmowy generał, miejsce w kolejce, tytuł, Harcownik od Złotej ([[ADR/0098-drabinka-nagrod-lig\|ADR 0098]]); nagrody za ligę zapisuje serwer przy rozliczeniu, a przy nicku widać herb, odznakę i tytuł z ostatniego sezonu, do czasu Skarbca ([[ADR/0108-nagrody-lig-na-serwerze-i-przy-nicku\|ADR 0108]]); trofeum sezonu stoi na zamku przechodnie, z kolekcji zapisanej na serwerze ([[ADR/0109-trofeum-sezonu-na-zamku\|ADR 0109]]); top 4: Sala chwały, trofeum zwycięzcy i nagroda główna według planu ([[ADR/0100-nagroda-top-4-sala-chwaly\|ADR 0100]]); w grze zakładka „Sezon” na Tablicy, odznaka ligi w panelu władcy i w Rankingu oraz ekran „Nowy sezon” ([[ADR/0111-liga-i-sezon-w-grze\|ADR 0111]]) |
 | PvE | kampania z 4 lokacjami (wzgórze, wyspa, zakole rzeki, przełęcz), po 6 oblężeń na lokację, bez państw i nazw historycznych |
