@@ -11,6 +11,27 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.18.0] - 2026-12-14
+
+### Dodane
+
+- Sezony: proporzec ligi na Dworze (#60) (#1070)
+- Zestawy portretu władcy za ligę: odblokowanie i wybór na serwerze (#60) (#1071)
+- Kosmetyka w panelu admina: przyznawanie i cofanie na serwerze (#1068) (#1076)
+- Sklep z kosmetyką za złoto: zestawy i ozdoby na serwerze (#1069) (#1078)
+- Sklep z kosmetyką: zestawy portretu i ozdoby za złoto w Targu (#1069) (#1081)
+- Statystyki: dymek z budynkiem, z którego pochodzi surowiec albo towar (#1094) (#1096)
+- Wojsko: łączenie oddziałów jednego rodzaju za żywność (#1080)
+
+### Zmienione
+
+- ADR 0160: epoka VI — szkielet, przejście V → VI i zakres (#51) (#1079)
+
+### Naprawione
+
+- Straty ataku nie znikają po przenumerowaniu oddziału (#1095)
+- Wdrożenie: migracja strat ataku z własnym numerem wersji (#1095) (#1097)
+
 ## [0.17.1] - 2026-12-14
 
 ### Naprawione
