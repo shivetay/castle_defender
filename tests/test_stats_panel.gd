@@ -1,6 +1,7 @@
 extends TestCase
 ## Statystyki Dworu (#564): przycisk na karcie Dworu, produkcja surowców i towarów, braki wejść, morale załogi,
-## przyrost siły po kolejce, wiersze zakładek, determinizm i układ panelu na 320×180.
+## przyrost siły po kolejce, wiersze zakładek, dymek z budynkami źródłowymi (#1094), determinizm i układ panelu
+## na 320×180.
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
@@ -296,4 +297,55 @@ func test_layout_fits_screen() -> bool:
 		assert_true(StatsPanel.LABEL_X + PixelFont.text_width(StatsPanel.label_text(row))
 			<= StatsPanel.VALUE_RIGHT - PixelFont.text_width("1000") - 2, "napis %s przed wartością" % GoodsConfig.NAMES[g])
 		assert_true(StatsPanel.NOTE_X + PixelFont.text_width(StatsPanel.note_text(row, w)) <= w, "dopisek w wierszu")
+	return true
+
+
+func test_source_buildings_of_resources_and_goods() -> bool:
+	var I := StatsPanel.Icon
+	assert_eq(StatsPanel.source_kinds(I.RES, R.WOOD), [K.LUMBER_HUT] as Array[int], "drewno z Chaty drwala")
+	assert_eq(StatsPanel.source_kinds(I.RES, R.STONE), [K.QUARRY] as Array[int], "kamień z Kamieniołomu")
+	var food := StatsPanel.source_kinds(I.RES, R.FOOD)
+	for kind: int in [K.FISHER, K.FARM, K.HUNTER]:
+		assert_true(food.has(kind), "żywność z %s" % BuildingTypes.NAMES[kind])
+	assert_eq(StatsPanel.source_kinds(I.RES, R.GOLD), [K.TAX_COLLECTOR, K.GOLD_MINE] as Array[int],
+		"złoto z Poborcy i Kopalni")
+	assert_eq(StatsPanel.source_kinds(I.GOOD, G.LEATHER), [K.TANNERY] as Array[int], "skóra z Garbarni")
+	assert_eq(StatsPanel.source_kinds(I.GOOD, G.RAW_HIDE), [K.HUNTER] as Array[int], "skóra surowa od łowczego")
+	for g in GoodsConfig.count():
+		assert_true(not StatsPanel.source_kinds(I.GOOD, g).is_empty(), "każdy towar ma wytwórcę: %s" % GoodsConfig.NAMES[g])
+	assert_true(StatsPanel.source_kinds(I.UNIT, 0).is_empty(), "jednostka bez źródła")
+	assert_eq(StatsPanel.source_text(null, I.RES, R.GOLD), "%s, %s" % [BuildingTypes.name_of(K.TAX_COLLECTOR),
+		BuildingTypes.name_of(K.GOLD_MINE)], "nazwy po przecinku")
+	return true
+
+
+func test_resource_and_good_rows_show_source_tip() -> bool:
+	var grid := _castle()
+	_put(grid, K.HUNTER)
+	var tabs := StatsPanel.build(grid, null, Economy.new(T0), Goods.new(T0), Recruitment.new(), DefensePlan.new(),
+		Generals.new(), BuildQueue.new(), T0)
+	for item: Array in tabs[StatsPanel.Tab.ECONOMY] as Array:
+		assert_eq(item[10], StatsPanel.source_text(grid, StatsPanel.Icon.RES, int(item[1])), "dymek surowca")
+	var armory: Array = tabs[StatsPanel.Tab.ARMORY]
+	assert_true(not armory.is_empty(), "łowczy daje towary")
+	for item: Array in armory:
+		assert_eq(item[10], BuildingTypes.name_of(K.HUNTER, null, 1), "dymek towaru łowczego")
+	for item: Array in tabs[StatsPanel.Tab.ARMY] as Array:
+		assert_eq(item[10], "", "Wojsko bez dymków")
+	# dotknięcie wiersza z dymkiem, dymek w panelu i nad wierszem przy dole listy
+	var b := Hud.content_bounds(VIEW, Rect2(Vector2.ZERO, VIEW))
+	var list: Array = tabs[StatsPanel.Tab.ECONOMY]
+	var first := StatsPanel.row_rect(0, b.x, b.y)
+	assert_eq(StatsPanel.target_at(first.get_center(), VIEW, b.x, b.y, StatsPanel.Tab.ECONOMY, list, 0),
+		StatsPanel.TIP_TARGET, "wiersz pierwszego surowca")
+	assert_eq(StatsPanel.target_at(first.get_center(), VIEW, b.x, b.y, StatsPanel.Tab.ECONOMY, list, 1),
+		StatsPanel.TIP_TARGET + 1, "z przewinięciem")
+	var bottom := StatsPanel.list_bottom(VIEW)
+	var tip := StatsPanel.tip_rect(first, str(list[2][10]), bottom)
+	assert_true(tip.position.y >= first.end.y and tip.end.y <= bottom, "dymek pod wierszem")
+	assert_true(tip.position.x >= first.position.x and tip.end.x <= first.end.x, "dymek w szerokości wiersza")
+	var last := StatsPanel.row_rect(StatsPanel.visible_rows(VIEW) - 1, b.x, b.y)
+	var up := StatsPanel.tip_rect(last, "x".repeat(200), bottom)
+	assert_true(up.end.y <= last.position.y, "przy dole listy nad wierszem")
+	assert_true(up.position.x >= last.position.x and up.end.x <= last.end.x, "długi dymek przycięty do wiersza")
 	return true
