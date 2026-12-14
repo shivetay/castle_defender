@@ -41,6 +41,7 @@ class BuildNotice:
 	var body := ""
 
 var _plugin: Object
+var _asking := false
 
 
 func _ready() -> void:
@@ -85,7 +86,13 @@ func request_permission() -> void:
 	if not is_available():
 		permission_answered.emit.call_deferred(false)
 		return
+	_asking = true
 	_plugin.call("request_permission")
+
+
+## Czy systemowe pytanie o zgodę jest na ekranie (wtedy gra nie zmienia ikony, ADR 0155).
+func asking() -> bool:
+	return _asking
 
 
 ## Prośba o token urządzenia; przychodzi w `token_ready` (bez wtyczki nic nie przychodzi).
@@ -100,6 +107,7 @@ func _on_token_received(token: String) -> void:
 
 
 func _on_permission_result(granted: bool) -> void:
+	_asking = false
 	permission_answered.emit(granted)
 
 

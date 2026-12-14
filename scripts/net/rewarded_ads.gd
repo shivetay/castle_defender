@@ -29,6 +29,8 @@ var client: SupabaseClient
 ## Wtyczka Androida albo atrapa w testach (te same metody i sygnały); null: reklamy niedostępne.
 var plugin: Object
 var step: int = Step.IDLE
+## Formularz zgód z Ustawień jest otwarty (zasłania grę, jak reklama).
+var privacy_open := false
 var offer_id := 0
 var resource := -1
 var nonce := ""
@@ -68,6 +70,11 @@ func busy() -> bool:
 	return step != Step.IDLE
 
 
+## Czy reklama albo formularz zgód zasłania teraz grę (wtedy gra nie zmienia ikony, ADR 0155).
+func covers_game() -> bool:
+	return busy() or privacy_open
+
+
 ## Zaczyna próbę dla oferty `id` (`res`: surowiec ×2 wybrany przez gracza albo -1). False: inna próba trwa.
 ## Brak wtyczki kończy próbę od razu błędem `no_plugin`.
 func watch(id: int, res: int = -1) -> bool:
@@ -94,11 +101,13 @@ func watch(id: int, res: int = -1) -> bool:
 func show_privacy_options() -> bool:
 	if not available() or busy():
 		return false
+	privacy_open = true
 	plugin.call("show_privacy_options")
 	return true
 
 
 func _on_privacy_options_closed(error: String) -> void:
+	privacy_open = false
 	privacy_finished.emit(error)
 
 

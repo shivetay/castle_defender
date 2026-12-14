@@ -1,12 +1,13 @@
--- Testy motywów sezonowych z panelu admina (#729, ADR 0143, migracja `*_theme_flags.sql`), uruchamiane przez
--- `supabase test db`. Kryteria: wiersz zimy jest i jest wyłączony; admin zapisuje dobre ustawienia motywu; zły
+-- Testy motywów sezonowych z panelu admina (#729, ADR 0143, migracje `*_theme_flags.sql` i `*_theme_icon.sql`),
+-- uruchamiane przez `supabase test db`. Kryteria: wiersz zimy jest i jest wyłączony; admin zapisuje dobre ustawienia
+-- motywu, także przełącznik ikony `icon` (ADR 0155); zły
 -- `metadata` (typ przełącznika, za długi baner, znak sterujący, obcy klucz, nie obiekt) i rodzaj inny niż `event`
 -- dają `bad_theme_metadata`; inne flagi wyzwalacz przepuszcza; gracz nie zmienia motywu.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(14);
+select plan(17);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000729f1'),  -- admin
@@ -30,6 +31,13 @@ select lives_ok($$update public.feature_flags set enabled = true, starts_at = no
     metadata = '{"title": true, "terrain": true, "buildings": false, "snowfall": true, "festive": true,
       "banner_pl": "Wesołych Świąt!", "banner_en": "Merry Christmas!"}'::jsonb
     where key = 'event.theme.winter'$$, 'admin zapisuje ustawienia motywu');
+select lives_ok($$update public.feature_flags set metadata = '{"icon": false}'::jsonb where key = 'event.theme.winter'$$,
+  'przełącznik ikony wyłączony');
+select lives_ok($$update public.feature_flags set metadata = '{"title": true, "terrain": true, "buildings": true,
+    "snowfall": true, "festive": true, "icon": true}'::jsonb where key = 'event.theme.winter'$$,
+  'wszystkie przełączniki z ikoną');
+select throws_ok($$update public.feature_flags set metadata = '{"icon": "winter"}'::jsonb
+    where key = 'event.theme.winter'$$, '22023', 'bad_theme_metadata', 'przełącznik ikony nie boolean');
 select lives_ok($$update public.feature_flags set metadata = '{}'::jsonb where key = 'event.theme.winter'$$,
   'puste ustawienia są dobre');
 select lives_ok($$update public.feature_flags set metadata = '{"banner_pl": "123456789012345678901234567890123456"}'::jsonb

@@ -670,6 +670,25 @@ func test_privacy_options() -> bool:
 	return true
 
 
+## Reklama i formularz zgód zasłaniają grę od startu do końca (ADR 0155: wtedy gra nie zmienia ikony).
+func test_covers_game() -> bool:
+	var fake := FakeAds.new()
+	var ads := RewardedAds.new()
+	ads.setup(null, fake)
+	assert_true(not ads.covers_game(), "bez reklamy nic nie zasłania")
+	for s: int in RewardedAds.Step.values():
+		ads.step = s
+		assert_eq(ads.covers_game(), s != RewardedAds.Step.IDLE, "krok %d" % s)
+	ads.step = RewardedAds.Step.IDLE
+	assert_true(ads.show_privacy_options(), "formularz zgód")
+	assert_true(ads.covers_game(), "formularz zasłania grę")
+	fake.privacy_options_closed.emit("")
+	assert_true(not ads.covers_game(), "po zamknięciu formularza już nie")
+	ads.free()
+	fake.free()
+	return true
+
+
 # --- Nagrody PvP: talon na zwiad i ochrona magazynu (#636, #638, ADR 0144) ------------------------------
 
 const PVP_MIGRATION := "res://supabase/migrations/20270121100000_ad_scout_and_guard.sql"

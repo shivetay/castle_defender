@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zimowa ikona dla Androida 7 (bez ikon adaptacyjnych): cały rysunek, jak `mipmap/icon` Godota. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/dunhold_icon_winter_art" />
+</layer-list>

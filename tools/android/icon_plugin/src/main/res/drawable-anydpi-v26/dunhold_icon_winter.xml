@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zimowa ikona adaptacyjna (Android 8+, ADR 0155). Kadr jak u zwykłej ikony z eksportu Godota: cały rysunek
+     32x32 na całej warstwie 108 dp (Godot nie dodaje marginesu, export_plugin.cpp load_icon_refs). Maska launchera
+     pokazuje środkowe 72 dp (ok. 21x21 px, w najgorszym razie koło), dlatego rysunek zimy jest ułożony pod maskę.
+     Tło w kolorze nocnego nieba widać tylko przy przesunięciu warstw (paralaksa). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/dunhold_icon_winter_background" />
+    <foreground android:drawable="@drawable/dunhold_icon_winter_art" />
+</adaptive-icon>
