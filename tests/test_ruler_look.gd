@@ -14,12 +14,12 @@ static func _rgba(colors: Array) -> Array[int]:
 	return out
 
 
-## Stan Skarbca: zestawy Drewnianej, Żelaznej i zestaw sklepu, którego klient nie zna (7); ozdoby flagi i nieznana
+## Stan Skarbca: zestawy Drewnianej, Żelaznej i zestaw, którego klient nie zna (16); ozdoby flagi i nieznana
 ## (9); na pokazie najwyższy zestaw ligowy i flagi.
 func _response() -> Dictionary:
 	return {
 		"crests": [], "badges": [], "title": null, "legacy": [],
-		"portrait_sets": [2, 0, 7],
+		"portrait_sets": [2, 0, 16],
 		"portrait_ornaments": [9, 1],
 		"picks": {"title_hidden": false, "portrait_hidden": false, "portrait_ornament": 1},
 		"legacy_picks": {},
@@ -84,7 +84,8 @@ func test_shown_ornament() -> bool:
 
 func test_has_look() -> bool:
 	assert_true(_state().has_look(), "zestaw i ozdoba")
-	assert_true(not _state({"portrait_sets": [7], "portrait_ornaments": [9]}).has_look(), "tylko nieznane id: nic")
+	assert_true(not _state({"portrait_sets": [16], "portrait_ornaments": [9]}).has_look(), "tylko nieznane id: nic")
+	assert_true(_state({"portrait_sets": [6], "portrait_ornaments": []}).has_look(), "sam zestaw ze sklepu")
 	assert_true(_state({"portrait_sets": [], "portrait_ornaments": [2]}).has_look(), "sama ozdoba")
 	assert_true(_state({"portrait_sets": [5], "portrait_ornaments": []}).has_look(), "sam zestaw")
 	assert_true(not TreasuryNet.State.new().has_look(), "pusta kolekcja")
@@ -206,7 +207,7 @@ func test_ruler_panel_ornament() -> bool:
 func test_items_and_tap() -> bool:
 	var look := RulerLook.new()
 	look.open(_state(), true)
-	assert_eq(look.set_items(), [-1, 0, 2] as Array[int], "bez zestawu i ligowe, bez zestawu sklepu")
+	assert_eq(look.set_items(), [-1, 0, 2] as Array[int], "bez zestawu i ligowe, bez nieznanego zestawu")
 	assert_eq(look.ornament_items(), [-1, 1] as Array[int], "bez ozdoby i znane ozdoby")
 	assert_eq([look.focus_set, look.focus_ornament], [2, 1], "podgląd jak na serwerze")
 	assert_eq(look.detail_lines(), PackedStringArray([RulerLook.SET_NAME % "Żelaznej", "Skrzyżowane flagi"]), "opis")
@@ -232,7 +233,7 @@ func test_items_and_tap() -> bool:
 	assert_eq(look.notice, TreasuryPanel.ERROR_TEXTS["reward_not_owned"], "nagroda spoza kolekcji")
 	assert_eq(look.tap(RulerLook.Target.SET + 9), {}, "poza kafelkami nic")
 	var empty := RulerLook.new()
-	empty.open(_state({"portrait_sets": [7], "portrait_ornaments": []}), true)
+	empty.open(_state({"portrait_sets": [16], "portrait_ornaments": []}), true)
 	assert_true(not empty.has_items() and empty.set_items().is_empty() and empty.ornament_items().is_empty(),
 			"bez kolekcji bez kafelków")
 	empty.open(null, false)
@@ -240,7 +241,7 @@ func test_items_and_tap() -> bool:
 	return true
 
 
-## Układ: treść w panelu i w ekranie, kafelki (najwięcej: 7 zestawów i 4 ozdoby) w treści, bez nakładania,
+## Układ: treść w panelu i w ekranie, kafelki (rząd SET_ROW zestawów i 4 ozdoby) w treści, bez nakładania,
 ## cele ≥ 12×12, podglądy z ozdobami w treści, napisy PL i EN mieszczą się.
 func test_layout() -> bool:
 	var areas: Array[Rect2] = []
@@ -266,7 +267,7 @@ func test_layout() -> bool:
 		var card_orn := PortraitOrnaments.rect_under(card, PortraitOrnaments.CARD, PortraitOrnaments.CARD_DROP)
 		assert_true(area.encloses(card) and area.encloses(card_orn), "podgląd karty celu z ozdobą w treści")
 		var tiles: Array[Rect2] = []
-		for i in 1 + PortraitSets.COUNT:
+		for i in RulerLook.SET_ROW:
 			tiles.append(RulerLook.set_tile_rect(area, i))
 		for i in 1 + PortraitOrnaments.COUNT:
 			var r := RulerLook.ornament_tile_rect(area, i)
@@ -286,9 +287,11 @@ func test_layout() -> bool:
 		for locale: String in ["pl", "en"]:
 			if locale == "en":
 				_en()
-			for id in range(-1, PortraitSets.COUNT):
-				assert_true(PixelFont.text_width(RulerLook.set_title(id)) <= detail.size.x,
+			for id in range(-1, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT):
+				var lines := PixelFont.wrap(RulerLook.set_title(id), int(detail.size.x))
+				assert_true(lines.size() <= RulerLook.DETAIL_LINES[0] and not lines[lines.size() - 1].ends_with("..."),
 						"%s: „%s” mieści się" % [locale, RulerLook.set_title(id)])
+
 			for id in range(-1, PortraitOrnaments.COUNT):
 				assert_true(PixelFont.text_width(RulerLook.ornament_title(id)) <= detail.size.x,
 						"%s: „%s” mieści się" % [locale, RulerLook.ornament_title(id)])
@@ -311,7 +314,45 @@ func test_layout() -> bool:
 	return true
 
 
+## Zestawy ze sklepu (#1069): w kafelkach i opisie z nazwą z katalogu; gdy zestawów jest więcej niż mieści rząd,
+## strony po SET_ROW - 1 i strzałka na ostatnim miejscu, która przełącza stronę bez żądania.
+func test_set_pages() -> bool:
+	var look := RulerLook.new()
+	look.open(_state({"portrait_sets": [0, 6, 11]}), true)
+	assert_eq(look.set_items(), [-1, 0, 6, 11] as Array[int], "zestawy ze sklepu w kafelkach")
+	assert_eq(look.set_pages(), 1, "mieści się w rzędzie")
+	assert_eq(RulerLook.set_title(6), "Jaskółczy ogon, czerwień", "nazwa z katalogu")
+	assert_eq(look.tap(RulerLook.Target.SET + 3), TreasuryNet.portrait_request(11), "wybór zestawu ze sklepu")
+	var all: Array[int] = []
+	for id in PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT:
+		all.append(id)
+	var many := RulerLook.new()
+	many.open(_state({"portrait_sets": all, "picks": {"portrait_set": 15}}), true)
+	var per := RulerLook.SET_ROW - 1
+	assert_eq(many.set_items().size(), 1 + all.size(), "wszystkie zestawy")
+	assert_eq(many.set_pages(), ceili((1.0 + all.size()) / per), "strony")
+	assert_eq(many.focus_set, 15, "wybrany zestaw")
+	assert_true(many.page_sets().has(15), "strona z wybranym zestawem")
+	var area := Rect2(Vector2(10, 20), RulerLook.AREA)
+	assert_eq(many.target_at(RulerLook.set_tile_rect(area, RulerLook.SET_ROW - 1).get_center(), area),
+			RulerLook.Target.MORE, "strzałka na ostatnim miejscu")
+	var seen: Array[int] = []
+	for p in many.set_pages():
+		many.set_page = p
+		assert_true(many.page_sets().size() <= per, "strona %d mieści się przed strzałką" % p)
+		seen.append_array(many.page_sets())
+	assert_eq(seen, many.set_items(), "każdy zestaw na jednej stronie")
+	many.set_page = many.set_pages() - 1
+	assert_eq(many.tap(RulerLook.Target.MORE), {}, "strzałka bez żądania")
+	assert_eq(many.set_page, 0, "po ostatniej pierwsza")
+	assert_eq(many.tap(RulerLook.Target.SET + 2), TreasuryNet.portrait_request(1), "kafelek ze strony")
+	assert_eq(many.tap(RulerLook.Target.MORE), {}, "w trakcie wyboru strona też się zmienia")
+	assert_eq(many.set_page, 1, "druga strona")
+	return true
+
+
 # --- Ekrany ------------------------------------------------------------------------------------
+
 
 func test_panel() -> bool:
 	var p := RulerLookPanel.new()

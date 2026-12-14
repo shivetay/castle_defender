@@ -1900,11 +1900,22 @@ Ozdoba,Ornament
 Bez ozdoby,No ornament
 Bez,None
 Nie masz jeszcze zestawu ani ozdoby.,You have no set or ornament yet.
-Zestawy portretu dają ligi sezonu.,Portrait sets come from season leagues.
+Zestawy portretu dają ligi sezonu i sklep.,Portrait sets come from season leagues and the shop.
 Ozdoby są w sklepie albo w nagrodę od admina.,Ornaments come from the shop or as an admin reward.
 Skrzyżowane rogi,Crossed horns
 Skrzyżowane flagi,Crossed flags
 Skrzyżowane trąby,Crossed trumpets
+"Jaskółczy ogon, czerwień","Swallowtail, red"
+"Trzy szpice, błękit","Three spikes, blue"
+"Drobne zęby, zieleń","Fine teeth, green"
+"Rozdarta płachta, czerń","Torn cloth, black"
+"Trzy języki, piaskowa","Three tongues, sand"
+"Jaskółczy ogon, czerwień i biel","Swallowtail, red and white"
+"Trzy szpice, błękit i biel","Three spikes, blue and white"
+"Drobne zęby, zieleń i biel","Fine teeth, green and white"
+"Rozdarta płachta, czerń i biel","Torn cloth, black and white"
+"Trzy języki, piaskowa i biel","Three tongues, sand and white"
+
 Biorą jednostki: %s.,Used by units: %s.
 Biorą wytwórcy: %s.,Used by makers: %s.
 "%s, najlepszy w: %s.","%s, best at: %s."
