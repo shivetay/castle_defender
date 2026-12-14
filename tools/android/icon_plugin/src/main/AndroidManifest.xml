@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wtyczka DunholdIcon (ADR 0155): rejestracja w Godocie i druga ikona gry (zimowa) jako alias aktywności gry.
+     Bez nowych uprawnień: aplikacja włącza i wyłącza własne komponenty bez zgody.
+
+     NAZWA ALIASU JEST NA STAŁE. Telefon, który raz przełączył się na zimę, ma wyłączony GodotAppLauncher
+     (ikona z szablonu Godota). APK bez tego aliasu zostawiłby taki telefon bez ikony gry, dlatego eksport
+     bez tej wtyczki kończy się błędem w CI (.github/scripts/check_launcher_icons.sh), a nazwy nie zmieniamy.
+
+     Alias wskazuje aktywność z szablonu Godota (namespace com.godot.game, gradle_export_util.cpp). Manifest
+     biblioteki trafia w scalonym manifeście za manifestem aplikacji, więc GodotApp jest zadeklarowana przed
+     aliasem (Android tego wymaga); sprawdza to też check_launcher_icons.sh. Etykieta jak u aplikacji. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <meta-data
+            android:name="org.godotengine.plugin.v2.DunholdIcon"
+            android:value="com.shivetay.dunhold.icon.DunholdIcon" />
+
+        <activity-alias
+            android:name="com.shivetay.dunhold.icon.WinterLauncher"
+            android:targetActivity="com.godot.game.GodotApp"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/dunhold_icon_winter">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>

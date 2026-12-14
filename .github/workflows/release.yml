@@ -100,6 +100,10 @@ jobs:
       - name: Wtyczka reklam (AAR, testowe id)
         run: bash .github/scripts/build_ads_plugin.sh
 
+      # Zimowa ikona (ADR 0155): bez tego AAR telefon z zimową ikoną zostałby bez ikony gry, więc błąd przerywa job.
+      - name: Wtyczka ikony (AAR)
+        run: bash .github/scripts/build_icon_plugin.sh
+
       - name: Eksport APK
         run: |
           VERSION=$(python3 tools/version.py current)
@@ -110,6 +114,7 @@ jobs:
           godot --headless --path . --install-android-build-template \
             --export-debug "Android (debug APK)" build/castle_defender.apk
           test -s build/castle_defender.apk || { echo "Brak APK po eksporcie"; exit 1; }
+          bash .github/scripts/check_launcher_icons.sh
           mv build/castle_defender.apk "build/castle_defender-${VERSION}-debug.apk"
           ls -la build/
 
@@ -307,6 +312,10 @@ jobs:
           ADMOB_REWARDED_UNIT: ${{ vars.ADMOB_REWARDED_UNIT }}
         run: bash .github/scripts/build_ads_plugin.sh
 
+      - name: Wtyczka ikony (AAR)
+        if: steps.keys.outputs.ok == 'true'
+        run: bash .github/scripts/build_icon_plugin.sh
+
       - name: Eksport AAB
         if: steps.keys.outputs.ok == 'true'
         env:
@@ -322,6 +331,7 @@ jobs:
           godot --headless --path . --install-android-build-template \
             --export-release "Android (Google Play AAB)" "build/dunhold-${VERSION}.aab"
           test -s "build/dunhold-${VERSION}.aab" || { echo "Brak AAB po eksporcie"; exit 1; }
+          bash .github/scripts/check_launcher_icons.sh
           ls -la build/
 
       - name: Usunięcie klucza z runnera

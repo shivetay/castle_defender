@@ -32,6 +32,10 @@ build/
 /tools/android/ads_plugin/build/
 /tools/android/ads_plugin/.gradle/
 /tools/android/ads_plugin/local.properties
+# Wtyczka Android DunholdIcon (ADR 0155): wynik budowy Gradle
+/tools/android/icon_plugin/build/
+/tools/android/icon_plugin/.gradle/
+/tools/android/icon_plugin/local.properties
 
 # Python
 __pycache__/
