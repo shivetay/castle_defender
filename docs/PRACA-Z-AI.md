@@ -44,6 +44,7 @@ sam, gdy pasują do zadania.
 
 ## Źródła prawdy
 
+- **Lekcje z błędów**: `docs/LEKCJE.md` (proces i reguły przeciw regresjom).
 - **Decyzja**: ADR. **Specyfikacja gry**: vault (idzie za ADR-ami). **Stan gry**: kod na `main`
   i `README.md`.
 - Gdy vault i kod się rozjeżdżają, ADR mówi, jak ma być, a kod, jak jest teraz.

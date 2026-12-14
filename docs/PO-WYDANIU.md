@@ -342,6 +342,9 @@ select * from private.verification_by_version_in(7) order by sim_version desc;
 - Lista nie karze automatycznie. Atak z `recent_mismatch_ids` porównasz przez `claimed_result` i `verified_result`
   w `public.attacks`. Decyzja o koncie jest ręczna.
 
+Dashboard → **Logs → Postgres**, filtr `severity` ERROR: seria `goods_too_fast`, `focus_too_fast` albo podobnych
+kodów u jednego zamku to zwykle błąd limitu, nie oszust. Opisz go według [LEKCJE](LEKCJE.md).
+
 Na koniec zamknij issues, które to wydanie domknęło.
 
 ---

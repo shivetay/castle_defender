@@ -176,6 +176,9 @@ Czego nie da się sprawdzić bez telefonu (dotyk, FPS, APK), zostaje do ręczneg
 - **Flagi z panelu admina** (`public.feature_flags`, ADR 0021): nowej treści ani funkcji nie chowasz za flagą
   z własnej inicjatywy. Flagę dodajesz tylko wtedy, gdy wprost każe to zadanie albo właścicielka. Gdy nie masz
   pewności, czy zmiana ma iść za flagą (oferta, event, funkcja do wyłączania bez APK), zapytaj przed kodem.
+- **Błąd zostawia lekcję.** Przed zmianą limitów serwera, produkcji towarów, tolerancji albo kredytu przeczytaj
+  `docs/LEKCJE.md`. Poprawka błędu z produkcji, logów albo regresji dopisuje do niego strażnika i regułę według
+  procesu z tego pliku, w tym samym PR.
 - **Niejasne się grilluje.** Po przeczytaniu ticketu, przy niejasnej prośbie i przed każdą decyzją
   projektową agent uruchamia skill `grilling`: sam ustala fakty (issue, kod, vault, ADR-y), pyta
   w rundach z rekomendacją przy każdym pytaniu i nie pisze kodu przed potwierdzeniem. Przy tickecie
