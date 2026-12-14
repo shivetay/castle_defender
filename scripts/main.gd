@@ -226,6 +226,8 @@ var mail_panel: MailPanel
 var treasury_panel: TreasuryPanel
 ## Ekran „Wygląd władcy” (#60, ADR 0158) z dużego portretu w okienku władcy.
 var ruler_look_panel: RulerLookPanel
+## Wybór wyglądu złożony, gdy żądanie Skarbca było w drodze (np. okresowe odświeżenie); idzie po jego odpowiedzi.
+var _pending_look_pick: Dictionary = {}
 ## Stan Skarbca z pliku (offline) i konto, dla którego go wczytano.
 var _treasury_file: TreasuryNet.State = null
 var _treasury_file_user := "-"
@@ -4619,6 +4621,13 @@ func _on_treasury_trophy(season: int, league: int, place: int) -> void:
 
 ## Stan Skarbca z serwera: do pliku (offline), do otwartego panelu, kropka na kufrze i proporzec na Donżonie.
 func _on_treasury_loaded(state: TreasuryNet.State, error: String) -> void:
+	if not _pending_look_pick.is_empty():
+		var body := _pending_look_pick
+		_pending_look_pick = {}
+		if net != null and net.pick_showcase(body):
+			return  # nowy stan przyjdzie z odpowiedzią wyboru
+		state = null
+		error = SupabaseClient.NETWORK_ERROR
 	if state != null and net != null:
 		var seen := TreasuryNet.seen_season(TreasuryNet.CACHE_PATH, net.user_id())
 		if treasury_panel.visible:
@@ -4690,6 +4699,9 @@ func _open_ruler_look() -> void:
 ## Wybór wyglądu (ekran „Wygląd władcy”, onboarding, „Nowy sezon”): jedno żądanie `showcase`, odpowiedź
 ## w `_on_treasury_loaded`. Bez sieci (albo gdy żądanie Skarbca jeszcze trwa) wybór wraca z błędem gońca.
 func _on_look_pick(body: Dictionary) -> void:
+	if net != null and net.is_treasury_busy():
+		_pending_look_pick = body
+		return
 	if net == null or not net.pick_showcase(body):
 		_on_treasury_loaded(null, SupabaseClient.NETWORK_ERROR)
 
