@@ -65,6 +65,13 @@ var _patrols: Array[Array] = []
 ## Proporce w pikselach mapy: Vector4i(x, y, kierunek, kolor) jak w BuildingTextures.flags.
 var _flags: Array[Vector4i] = []
 var _tint: CanvasModulate
+## Liga proporca na własnym Dworze (#60, ADR 0157); -1 bez proporca.
+var pennant_league := -1:
+	set(value):
+		if value != pennant_league:
+			pennant_league = value
+			_place_pennant()
+var _pennant := LeaguePennant.new()
 var _tint_wait := 0.0
 ## Pochodnie (#850) na osobnej warstwie nad CanvasModulate, żeby nocny tint ich nie przygasił.
 var _torch_layer: CanvasLayer
@@ -112,6 +119,7 @@ func _ready() -> void:
 	add_child(_lights_layer)
 	_lights = FairyLights.new()
 	_lights_layer.add_child(_lights)
+	add_child(_pennant)
 	# śnieg na warstwie 1 jak HUD: Godot rysuje równe warstwy w kolejności drzewa, a main.gd dodaje AmbientView
 	# przed warstwą HUD-u, więc HUD (i wyższe: ładowanie, ekran startowy, aktualizacja) przykrywa płatki
 	_snow_layer = CanvasLayer.new()
@@ -267,10 +275,16 @@ func _refresh_layout() -> void:
 	_villagers = villager_routes(grid)
 	_patrols = patrol_paths(grid)
 	_flags = _flag_spots()
+	_place_pennant()
 	if _torches != null:
 		_torches.spots = TorchLights.spots_of(grid, textures, states)
 		_lights.spots = FairyLights.spots_of(grid, textures, states)
 		_lights.queue_redraw()
+
+
+func _place_pennant() -> void:
+	if grid != null:
+		_pennant.show_at(LeaguePennant.spot_of(grid, states), pennant_league)
 
 
 ## Trasy mieszkańców: Vector4i(pierwsza kratka x, ostatnia kratka x, wiersz y, hash). Dwa na trzy gotowe

@@ -6,7 +6,8 @@ extends Node2D
 ## dotkniętej nagrody, na dole podgląd „Inni widzą” (herb, odznaka, nick, tytuł z pokazu serwera) i przycisk:
 ## Wybierz albo Wybrany (herb, odznaka, proporzec), Ukryj albo Pokaż (tytuł), Postaw albo Na zamku (trofeum).
 ## Władców i generałów tylko się ogląda. Zmianę zapisuje serwer (Edge Function `showcase`); offline kolekcja jest
-## widoczna z pliku, a zmiana zablokowana. Trofeum stawia się przez zwykły tryb budowy (ADR 0109).
+## widoczna z pliku, a zmiana zablokowana. Trofeum stawia się przez zwykły tryb budowy (ADR 0109). Zestaw portretu
+## i ozdobę wybiera się na ekranie „Wygląd władcy” (RulerLookPanel, ADR 0158).
 
 signal closed
 ## Wybór do wysłania (treść z TreasuryNet.*_request).
@@ -33,6 +34,9 @@ const NO_DATA_TEXT := "Skarbiec czeka na gońca"
 const PREVIEW_LABEL := "Inni widzą:"
 const RULER_NOTE := "Władcę wybierasz na starcie sezonu"
 const GENERAL_NOTE := "Generałów wybierasz w Dworze"
+## Tarcza z portretem na kafelku władcy: PortraitArt.SIZE i CREST_PAD px tarczy z każdej strony.
+const RULER_CREST := Vector2(28, 33)
+const CREST_PAD := Vector2(3, 3)
 const EMPTY_TEXTS: Array[String] = [
 	"Herb dostajesz po sezonie z minimum udziału.",
 	"Odznakę ligi dostajesz po sezonie z minimum udziału.",
@@ -133,6 +137,11 @@ func item_count(t: int) -> int:
 		Tab.RULERS:
 			return rulers.size() + generals.size()
 	return 0
+
+
+## Własny zestaw portretu na pokazie (-1: bez), do portretów władców w Skarbcu.
+func shown_set() -> int:
+	return state.shown_portrait() if state != null else PortraitSets.NONE
 
 
 ## Czy kafelek `i` zakładki Odznaki to tytuł (za odznakami).
@@ -442,7 +451,7 @@ func _draw() -> void:
 	if state == null and tab != Tab.TROPHIES and tab != Tab.RULERS:
 		PixelFont.draw_centered(self, inner, Lang.t(LOADING_TEXT) if online else Lang.t(NO_DATA_TEXT), Palette.WOOD[3])
 	elif count == 0:
-		PixelFont.draw_centered(self, inner, EMPTY_TEXTS[tab], Palette.WOOD[3])
+		PixelFont.draw_centered(self, inner, Lang.t(EMPTY_TEXTS[tab]), Palette.WOOD[3])
 	else:
 		_draw_tiles(view, count)
 		PixelUi.divider_line(self, inner.position.x, inner.end.x, rule_y())
@@ -520,11 +529,18 @@ func _draw_item(r: Rect2, i: int) -> void:
 			var size := tex.get_size()
 			draw_texture(tex, (r.position + Vector2((r.size.x - size.x) / 2.0, r.size.y - LINE_H - 3 - size.y)).floor())
 		Tab.RULERS:
-			var tex: ImageTexture = PortraitArt.ruler_texture(rulers[i]) if i < rulers.size() \
-					else PortraitArt.general_texture(generals[i - rulers.size()])
-			var crest := Rect2(r.position + Vector2(floorf((r.size.x - 28) / 2.0), 3), Vector2(28, 33))
-			PixelUi.crest(self, crest, PixelUi.theme_age)
-			draw_texture(tex, crest.position + Vector2(3, 3))
+			var crest := Rect2(r.position + Vector2(floorf((r.size.x - RULER_CREST.x) / 2.0), 3), RULER_CREST)
+			if i < rulers.size():
+				_draw_ruler(crest, rulers[i], shown_set())
+			else:
+				PixelUi.crest(self, crest, PixelUi.theme_age)
+				draw_texture(PortraitArt.general_texture(generals[i - rulers.size()]), crest.position + CREST_PAD)
+
+
+## Portret władcy `ruler` na tarczy `crest` w zestawie `set_id` (PortraitSets; -1 bez zestawu).
+func _draw_ruler(crest: Rect2, ruler: String, set_id: int) -> void:
+	PortraitSets.draw_shield(self, crest, set_id, PixelUi.theme_age)
+	draw_texture(PortraitSets.portrait_texture(ruler, set_id), crest.position + CREST_PAD)
 
 
 ## Proporzec jednostki dziedzictwa w kolorze ligi `league` (jak na Donżonie, BuildingArt.draw_veteran_banner):

@@ -612,6 +612,17 @@ static func season_entry() -> Entry:
 	season.body.append(Lang.t("Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.") % [
 			Lang.t(SeasonLadder.NAMES_GEN[0]), Lang.t(SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE])])
 	season.body.append(Lang.t("Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig."))
+	season.body.append(Lang.t("Po sezonie z minimum udziału na Dworze powiewa proporzec w kolorze Twojej ligi."))
+	season.body.append(Lang.t("Atakujący zobaczy go po zwiadzie Dworu albo w trakcie ataku."))
+	season.body.append(Lang.t("Liga daje też zestaw portretu: kształt i kolor tarczy oraz ramkę portretu władcy."
+			+ " Wyższa liga daje też zestawy niższych."))
+	season.body.append(Lang.t("Zestaw zostaje na zawsze. Wybierasz go na ekranie %s: dotknij dużego portretu w okienku"
+			+ " władcy.") % Lang.t(RulerLookPanel.TITLE))
+	season.body.append(Lang.t("Inni widzą zestaw w Rankingu i na karcie celu."))
+	season.body.append(Lang.t("Pod portretem może być ozdoba: skrzyżowane rogi, flagi albo trąby. Ozdoby są w sklepie albo"
+			+ " w nagrodę od admina, liga ich nie daje."))
+	season.body.append(Lang.t("Ozdobę widać w okienku władcy i na karcie celu. Gdy masz zestaw albo ozdobę, wybierzesz"
+			+ " wygląd też przy tworzeniu zamku i na starcie sezonu."))
 	season.body.append(Lang.t("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada."))
 	season.body.append(Lang.t("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie."))
 	season.body.append(Lang.t("%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł"
