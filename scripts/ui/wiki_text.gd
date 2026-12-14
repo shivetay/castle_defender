@@ -612,6 +612,8 @@ static func season_entry() -> Entry:
 	season.body.append(Lang.t("Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.") % [
 			Lang.t(SeasonLadder.NAMES_GEN[0]), Lang.t(SeasonLadder.NAMES_GEN[SeasonState.TOP_LEAGUE])])
 	season.body.append(Lang.t("Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig."))
+	season.body.append(Lang.t("Po sezonie z minimum udziału na Dworze powiewa proporzec w kolorze Twojej ligi."))
+	season.body.append(Lang.t("Atakujący zobaczy go po zwiadzie Dworu albo w trakcie ataku."))
 	season.body.append(Lang.t("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada."))
 	season.body.append(Lang.t("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie."))
 	season.body.append(Lang.t("%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł"

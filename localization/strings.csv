@@ -1885,6 +1885,8 @@ W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.,At m
 W Sezonie 1 Harcownika dostają ligi %s i %s.,In Season 1 the Skirmisher goes to the %s and %s leagues.
 "Po odblokowaniu karta Donżonu ma przycisk z hełmem (%s), który otwiera szkolenie.","Once unlocked, the Keep card has a helmet button (%s) that opens training."
 "Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej.","The Keep then flies a pennant in the colour of the league chosen in the Treasury, by default the best one."
+"Po sezonie z minimum udziału na Dworze powiewa proporzec w kolorze Twojej ligi.","After a season with minimum participation, a pennant in your league colour flies over the Manor."
+"Atakujący zobaczy go po zwiadzie Dworu albo w trakcie ataku.","An attacker sees it after scouting the Manor or during the attack."
 Biorą jednostki: %s.,Used by units: %s.
 Biorą wytwórcy: %s.,Used by makers: %s.
 "%s, najlepszy w: %s.","%s, best at: %s."

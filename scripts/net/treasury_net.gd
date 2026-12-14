@@ -10,6 +10,8 @@ extends RefCounted
 const PATH := "/functions/v1/showcase"
 const CACHE_PATH := "user://treasury.json"
 const VERSION := 1
+## Co ile klient odświeża stan Skarbca (liga proporca na Dworze, ADR 0157).
+const REFRESH_S := 900
 
 ## Miejsca wyboru (`slot` w żądaniu `pick`).
 const SLOT_CREST := "crest"

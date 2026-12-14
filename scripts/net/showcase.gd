@@ -18,6 +18,8 @@ var badge_league := -1
 var badge_age := -1
 ## Tytuł „Złoty”/„Cesarski” z ligi; -1: bez albo ukryty.
 var title_league := -1
+## Proporzec ligi na Dworze (ADR 0157): liga z ostatniego sezonu z minimum udziału; -1: bez.
+var pennant_league := -1
 ## Proporzec Kwatery weteranów: jednostka dziedzictwa → liga wariantu.
 var legacy: Dictionary[int, int] = {}
 
@@ -59,6 +61,7 @@ static func parse(raw: Variant) -> Showcase:
 			if s.badge_age >= 0:
 				s.badge_kind = kind
 	s.title_league = _league(d.get("title_league"))
+	s.pennant_league = _league(d.get("pennant_league"))
 	if d.get("legacy") is Dictionary:
 		var lg := d.get("legacy") as Dictionary
 		for key: Variant in lg.keys():

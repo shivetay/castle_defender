@@ -238,6 +238,7 @@ var rulers: RulerNet.State = null
 ## Skarbiec (#832) idzie osobnym połączeniem, naraz jedno żądanie (pobranie albo wybór).
 var _treasury: HTTPRequest
 var _treasury_busy := false
+var _treasury_next_ticks := 0
 ## Ostatni stan Skarbca z serwera; null przed pierwszą odpowiedzią i po zmianie konta.
 var treasury: TreasuryNet.State = null
 ## Ostatnie obrony (#99) idą osobnym połączeniem, naraz jedno żądanie.
@@ -534,6 +535,8 @@ func _process(delta: float) -> void:
 		load_legacy()
 	if state == State.ONLINE and not _season_busy and ticks >= _season_next_ticks:
 		load_season()
+	if state == State.ONLINE and not _treasury_busy and ticks >= _treasury_next_ticks:
+		load_treasury()  # liga proporca na Dworze (ADR 0157) bez otwierania Skarbca
 	if ticks >= _errors_next_ticks:
 		send_errors()
 	if state == State.ONLINE and _mail_call == MailCall.NONE:
@@ -644,6 +647,7 @@ func accept_google_account() -> bool:
 	season = null  # stan sezonu innego konta (#640)
 	rulers = null  # i władcy (#871)
 	treasury = null  # i Skarbiec (#832)
+	_treasury_next_ticks = 0
 	_rulers_next = {}
 	_season_next_ticks = 0
 	google_switched.emit()
@@ -1047,6 +1051,7 @@ func _on_rulers_completed(result: int, code: int, _headers: PackedStringArray, b
 ## Stan Skarbca (#832, Edge Function `showcase`); wynik w `treasury_loaded`. False: brak sieci albo żądanie Skarbca
 ## jeszcze trwa.
 func load_treasury() -> bool:
+	_treasury_next_ticks = Time.get_ticks_msec() + RETRY_S[3] * 1000
 	return _treasury_send(TreasuryNet.state_request())
 
 
@@ -1072,6 +1077,7 @@ func handle_treasury(result: int, code: int, body: String) -> void:
 			error = REJECTED_ERROR
 		else:
 			treasury = state
+			_treasury_next_ticks = Time.get_ticks_msec() + TreasuryNet.REFRESH_S * 1000
 	treasury_loaded.emit(state, error)
 
 
@@ -2537,6 +2543,7 @@ func _account_lost() -> void:
 	season = null
 	rulers = null
 	treasury = null
+	_treasury_next_ticks = 0
 	_rulers_next = {}
 	_season_next_ticks = 0
 	_failures += 1
