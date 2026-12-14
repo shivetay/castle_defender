@@ -10,6 +10,8 @@ const SEASON_MAX := 100000
 const LEGACY_MAX := 16
 ## Najwyższe id zestawu portretu, jak w `_shared/showcase.ts` (0..5 ligowe, wyższe na sklep).
 const PORTRAIT_SET_MAX := 255
+## Najwyższe id ozdoby pod portretem, jak w `_shared/showcase.ts` (#60, ADR 0158).
+const PORTRAIT_ORNAMENT_MAX := 255
 
 ## Herb: sezon (od 1) i liga (0 Drewniana..5 Cesarska); liga -1: bez herbu.
 var crest_season := 0
@@ -27,6 +29,9 @@ var legacy: Dictionary[int, int] = {}
 ## Zestaw portretu władcy (#60, ADR 0157); -1: bez zestawu. Id, którego klient nie zna (PortraitSets.valid),
 ## rysuje się jak bez zestawu.
 var portrait_set := -1
+## Ozdoba pod portretem (#60, ADR 0158); -1: bez ozdoby (brak klucza). Id, którego klient nie zna
+## (PortraitOrnaments.valid), się nie rysuje.
+var portrait_ornament := -1
 
 
 static func _league(v: Variant) -> int:
@@ -68,6 +73,7 @@ static func parse(raw: Variant) -> Showcase:
 	s.title_league = _league(d.get("title_league"))
 	s.pennant_league = _league(d.get("pennant_league"))
 	s.portrait_set = _whole(d.get("portrait_set"), 0, PORTRAIT_SET_MAX)
+	s.portrait_ornament = _whole(d.get("portrait_ornament"), 0, PORTRAIT_ORNAMENT_MAX)
 	if d.get("legacy") is Dictionary:
 		var lg := d.get("legacy") as Dictionary
 		for key: Variant in lg.keys():

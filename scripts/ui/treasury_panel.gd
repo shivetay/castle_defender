@@ -1,13 +1,13 @@
 class_name TreasuryPanel
 extends Node2D
-## Skarbiec (#832) z okienka władcy: posiadane nagrody sezonowe na zakładkach Herby, Odznaki, Jednostki, Trofea,
-## Władcy i Portret (ekran na całą mapę jak Ranking: wstęga przy lewym rogu panelu, zakładki po prawej). Kafelki
-## pokazują tylko to, co gracz ma; dotknięty kafelek jest jasny, a ten na pokazie ma zielony znak. Pod listwą nazwa
-## i opis dotkniętej nagrody, na dole podgląd „Inni widzą” (herb, odznaka, nick, tytuł z pokazu serwera) i przycisk:
-## Wybierz albo Wybrany (herb, odznaka, proporzec, zestaw portretu), Ukryj albo Pokaż (tytuł), Postaw albo
-## Na zamku (trofeum). Portret (#60, ADR 0157): wygląd bez zestawu i posiadane zestawy ligowe na tarczy z ramką.
+## Skarbiec (#832) z okienka władcy: posiadane nagrody sezonowe na zakładkach Herby, Odznaki, Jednostki, Trofea
+## i Władcy (ekran na całą mapę jak Ranking: wstęga przy lewym rogu panelu, zakładki po prawej). Kafelki pokazują
+## tylko to, co gracz ma; dotknięty kafelek jest jasny, a ten na pokazie ma zielony znak. Pod listwą nazwa i opis
+## dotkniętej nagrody, na dole podgląd „Inni widzą” (herb, odznaka, nick, tytuł z pokazu serwera) i przycisk:
+## Wybierz albo Wybrany (herb, odznaka, proporzec), Ukryj albo Pokaż (tytuł), Postaw albo Na zamku (trofeum).
 ## Władców i generałów tylko się ogląda. Zmianę zapisuje serwer (Edge Function `showcase`); offline kolekcja jest
-## widoczna z pliku, a zmiana zablokowana. Trofeum stawia się przez zwykły tryb budowy (ADR 0109).
+## widoczna z pliku, a zmiana zablokowana. Trofeum stawia się przez zwykły tryb budowy (ADR 0109). Zestaw portretu
+## i ozdobę wybiera się na ekranie „Wygląd władcy” (RulerLookPanel, ADR 0158).
 
 signal closed
 ## Wybór do wysłania (treść z TreasuryNet.*_request).
@@ -15,11 +15,11 @@ signal pick_requested(body: Dictionary)
 ## Postaw trofeum (#822): jak w panelu budowy.
 signal trophy_requested(season: int, league: int, place: int)
 
-enum Tab { CRESTS, BADGES, UNITS, TROPHIES, RULERS, PORTRAIT }
+enum Tab { CRESTS, BADGES, UNITS, TROPHIES, RULERS }
 enum Target { NONE = -1, TAB = 0, TILE = 100, PREV = 200, NEXT = 201, ACTION = 202, CLOSE = 203 }
 
 const TITLE := "Skarbiec"
-const TAB_LABELS: Array[String] = ["Herby", "Odznaki", "Jednostki", "Trofea", "Władcy", "Portret"]
+const TAB_LABELS: Array[String] = ["Herby", "Odznaki", "Jednostki", "Trofea", "Władcy"]
 const CLOSE_LABEL := "Wróć"
 const PICK_LABEL := "Wybierz"
 const PICKED_LABEL := "Wybrany"
@@ -34,24 +34,15 @@ const NO_DATA_TEXT := "Skarbiec czeka na gońca"
 const PREVIEW_LABEL := "Inni widzą:"
 const RULER_NOTE := "Władcę wybierasz na starcie sezonu"
 const GENERAL_NOTE := "Generałów wybierasz w Dworze"
-## Zakładka Portret: nazwa i opis wyglądu bez zestawu, zestawu ligi i znak „na pokazie”.
-const PLAIN_SET_NAME := "Bez zestawu"
-const PLAIN_SET_TEXT := "Tarcza w barwach epoki%s"
-const SET_NAME := "Zestaw ligi %s"
-const SET_TEXT := "Tarcza i ramka portretu władcy%s"
-const PORTRAIT_SHOWN_NOTE := " · na portrecie"
-## Tarcza z portretem na kafelku władcy i zestawu: PortraitArt.SIZE i CREST_PAD px tarczy z każdej strony.
+## Tarcza z portretem na kafelku władcy: PortraitArt.SIZE i CREST_PAD px tarczy z każdej strony.
 const RULER_CREST := Vector2(28, 33)
 const CREST_PAD := Vector2(3, 3)
-## Podgląd zestawu przy opisie (Ranking i HUD obok siebie): szerokość i wysokość.
-const SET_PREVIEW := Vector2(RankingPanel.CREST_SIZE.x + 4 + PortraitArt.SIZE, RankingPanel.CREST_SIZE.y)
 const EMPTY_TEXTS: Array[String] = [
 	"Herb dostajesz po sezonie z minimum udziału.",
 	"Odznakę ligi dostajesz po sezonie z minimum udziału.",
 	"Jednostkę dziedzictwa dają najwyższe ligi sezonu.",
 	"Trofeum dostajesz po sezonie z minimum udziału.",
 	"",
-	"Zestaw portretu dostajesz po sezonie z minimum udziału.",
 ]
 ## Komunikaty błędów zmiany (kod z Edge Function).
 const ERROR_TEXTS := {
@@ -63,9 +54,7 @@ const ERROR_TEXT := "Nie udało się zmienić wyboru"
 ## Układ jak Ranking (#673): panel od PANEL_TOP do rzędu przycisków, zakładki na jego górnej krawędzi.
 const PANEL_TOP := Hud.BAR_H + 15
 const TAB_H := 12
-## Ciaśniej niż w Rankingu: sześć zakładek (z Portretem, #60) mieści się obok wstęgi w 320 px.
-const TAB_PAD := 6
-const TAB_GAP := 2
+const TAB_PAD := 8
 ## Kafelki: TILE px, TILE_GAP między nimi, pierwszy rząd TILE_TOP px pod górną krawędzią panelu.
 const TILE := Vector2(36, 40)
 const TILE_GAP := 3
@@ -87,8 +76,6 @@ var placed_seasons: Array[int] = []
 ## Władcy do pokazania (Kasztelan i odblokowani) i posiadani generałowie (Generals.Kind).
 var rulers: Array[String] = [Rulers.DEFAULT]
 var generals: Array[int] = []
-## Władca gracza: portret na kafelkach zakładki Portret.
-var ruler := Rulers.DEFAULT
 var nickname := ""
 var online := false
 ## Żądanie w drodze: przyciski zmiany nieaktywne.
@@ -149,23 +136,7 @@ func item_count(t: int) -> int:
 			return trophies.size()
 		Tab.RULERS:
 			return rulers.size() + generals.size()
-		Tab.PORTRAIT:
-			return portrait_items().size()
 	return 0
-
-
-## Kafelki zakładki Portret: wygląd bez zestawu (-1) i posiadane zestawy, które klient umie narysować; pusto
-## bez zestawów.
-func portrait_items() -> Array[int]:
-	var out: Array[int] = []
-	if state == null:
-		return out
-	for s in state.portrait_sets:
-		if PortraitSets.valid(s):
-			out.append(s)
-	if not out.is_empty():
-		out.push_front(PortraitSets.NONE)
-	return out
 
 
 ## Własny zestaw portretu na pokazie (-1: bez), do portretów władców w Skarbcu.
@@ -189,9 +160,6 @@ func is_shown(t: int, i: int) -> bool:
 			return not state.title_hidden if is_title(i) else i == state.shown_badge()
 		Tab.UNITS:
 			return i < state.legacy.size() and i == state.shown_legacy(state.legacy[i].y)
-		Tab.PORTRAIT:
-			var items := portrait_items()
-			return i < items.size() and items[i] == shown_set()
 	return false
 
 
@@ -246,12 +214,6 @@ func detail(t: int, i: int) -> PackedStringArray:
 			if i < rulers.size():
 				return PackedStringArray([Rulers.ruler_name(rulers[i]), Lang.t(RULER_NOTE)])
 			return PackedStringArray([Lang.t(Generals.NAMES[generals[i - rulers.size()]]), Lang.t(GENERAL_NOTE)])
-		Tab.PORTRAIT:
-			var set_id := portrait_items()[i]
-			var note := Lang.t(PORTRAIT_SHOWN_NOTE) if is_shown(t, i) else ""
-			if set_id < 0:
-				return PackedStringArray([Lang.t(PLAIN_SET_NAME), Lang.t(PLAIN_SET_TEXT) % note])
-			return PackedStringArray([Lang.t(SET_NAME) % Lang.t(SeasonLadder.NAMES_GEN[set_id]), Lang.t(SET_TEXT) % note])
 	return PackedStringArray()
 
 
@@ -291,8 +253,6 @@ func request(t: int, i: int) -> Dictionary:
 			return TreasuryNet.badge_request(state.badges[i].kind, state.badges[i].season)
 		Tab.UNITS:
 			return TreasuryNet.pennant_request(state.legacy[i].x)
-		Tab.PORTRAIT:
-			return TreasuryNet.portrait_request(portrait_items()[i])
 	return {}
 
 
@@ -324,7 +284,7 @@ static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
 static func tab_rect(k: int, right: float) -> Rect2:
 	var x := right - PixelUi.PANEL_BORDER
 	for i in range(TAB_LABELS.size() - 1, k - 1, -1):
-		x -= PixelFont.text_width(Lang.t(TAB_LABELS[i])) + TAB_PAD + (TAB_GAP if i < TAB_LABELS.size() - 1 else 0)
+		x -= PixelFont.text_width(Lang.t(TAB_LABELS[i])) + TAB_PAD + (Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0)
 	return Rect2(x, PANEL_TOP - TAB_H, PixelFont.text_width(Lang.t(TAB_LABELS[k])) + TAB_PAD, TAB_H)
 
 
@@ -497,17 +457,13 @@ func _draw() -> void:
 		PixelUi.divider_line(self, inner.position.x, inner.end.x, rule_y())
 		var lines := detail(tab, focus)
 		var y := detail_top()
-		var text_w := int(inner.size.x)
-		if tab == Tab.PORTRAIT:
-			text_w -= int(SET_PREVIEW.x) + 4
-			_draw_set_preview(Vector2(inner.end.x - SET_PREVIEW.x, y), portrait_items()[focus])
 		for j in lines.size():
-			PixelFont.draw_text(self, Vector2(inner.position.x, y), PixelFont._fit(lines[j], text_w),
+			PixelFont.draw_text(self, Vector2(inner.position.x, y), PixelFont._fit(lines[j], int(inner.size.x)),
 					Palette.INK if j == 0 else Palette.WOOD[3])
 			y += LINE_H
 		var status := status_line()
 		if not status.is_empty():
-			PixelFont.draw_text(self, Vector2(inner.position.x, y), PixelFont._fit(status, text_w),
+			PixelFont.draw_text(self, Vector2(inner.position.x, y), PixelFont._fit(status, int(inner.size.x)),
 					Palette.ACCENT)
 	if state != null:
 		_draw_preview(preview_rect(view, content_left, content_right))
@@ -579,16 +535,6 @@ func _draw_item(r: Rect2, i: int) -> void:
 			else:
 				PixelUi.crest(self, crest, PixelUi.theme_age)
 				draw_texture(PortraitArt.general_texture(generals[i - rulers.size()]), crest.position + CREST_PAD)
-		Tab.PORTRAIT:
-			var crest := Rect2(r.position + Vector2(floorf((r.size.x - RULER_CREST.x) / 2.0), 3), RULER_CREST)
-			_draw_ruler(crest, ruler, portrait_items()[i])
-
-
-## Podgląd zestawu `set_id` przy opisie: tarcza z portretem jak w Rankingu i sam portret z ramką jak na HUD-zie.
-func _draw_set_preview(at: Vector2, set_id: int) -> void:
-	PortraitSets.draw_shield(self, Rect2(at, RankingPanel.CREST_SIZE), set_id, PixelUi.theme_age)
-	draw_texture(PortraitSets.portrait_texture(ruler, set_id), at + Vector2(1, 0))
-	draw_texture(PortraitSets.portrait_texture(ruler, set_id), at + Vector2(SET_PREVIEW.x - PortraitArt.SIZE, 1))
 
 
 ## Portret władcy `ruler` na tarczy `crest` w zestawie `set_id` (PortraitSets; -1 bez zestawu).

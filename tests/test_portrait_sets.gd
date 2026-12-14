@@ -1,10 +1,8 @@
 extends TestCase
 ## Zestawy portretu władcy (#60, ADR 0157): pole `portrait_set` w pokazie, kolekcja i wybory w stanie Skarbca,
-## żądanie wyboru, rysunek tarczy i ramki (PortraitSets) oraz zakładka Portret w Skarbcu.
+## żądanie wyboru oraz rysunek tarczy i ramki (PortraitSets). Wybór zestawu: tests/test_ruler_look.gd.
 
 @warning_ignore_start("integer_division")
-
-const VIEW := Vector2(320, 180)
 
 
 static func _rgba(colors: Array) -> Array[int]:
@@ -155,66 +153,4 @@ func test_portrait_frame() -> bool:
 				"zestaw %d: zwykły portret" % set_id)
 	assert_true(PortraitSets.portrait_texture(Rulers.DEFAULT, 4) == PortraitSets.portrait_texture(Rulers.DEFAULT, 4),
 			"tekstura z cache")
-	return true
-
-
-## Zakładka Portret: bez zestawu i posiadane ligowe, znak pokazu, wybór; offline bez zmian.
-func test_panel_tab() -> bool:
-	var p := TreasuryPanel.new()
-	var picks: Array = []
-	p.pick_requested.connect(func(body: Dictionary) -> void: picks.append(body))
-	var tab := TreasuryPanel.Tab.PORTRAIT
-	p.open(TreasuryNet.parse_state(_response()), true)
-	assert_eq(p.portrait_items(), [-1, 0, 2] as Array[int], "bez zestawu i ligowe, bez zestawu sklepu")
-	assert_eq(p.item_count(tab), 3, "trzy kafelki")
-	assert_true(p.is_shown(tab, 2) and not p.is_shown(tab, 0), "na pokazie najwyższa liga")
-	assert_eq(p.action(tab, 2), [TreasuryPanel.PICKED_LABEL, false], "wybrany")
-	assert_eq(p.action(tab, 0), [TreasuryPanel.PICK_LABEL, true], "bez zestawu do wyboru")
-	assert_eq(p.request(tab, 0), TreasuryNet.portrait_request(-1), "żądanie bez zestawu")
-	assert_eq(p.request(tab, 1), TreasuryNet.portrait_request(0), "żądanie zestawu")
-	assert_eq(p.detail(tab, 1)[0], TreasuryPanel.SET_NAME % "Drewnianej", "nazwa zestawu")
-	assert_true(p.detail(tab, 2)[1].ends_with(TreasuryPanel.PORTRAIT_SHOWN_NOTE), "znak pokazu w opisie")
-	p.activate(TreasuryPanel.Target.TAB + tab)
-	assert_eq(p.focus, 2, "fokus na zestawie z pokazu")
-	p.activate(TreasuryPanel.Target.TILE + 1)
-	p.activate(TreasuryPanel.Target.ACTION)
-	assert_eq(picks, [TreasuryNet.portrait_request(0)], "wybór zestawu")
-	p.set_state(null, SupabaseClient.NETWORK_ERROR)
-	assert_eq(p.action(tab, 0)[1], false, "offline bez zmian")
-	p.notice = ""
-	assert_eq(p.status_line(), TreasuryPanel.OFFLINE_TEXT, "offline widać kolekcję z informacją")
-	var none := _response()
-	none["portrait_sets"] = [7]
-	p.set_state(TreasuryNet.parse_state(none), "")
-	assert_eq(p.item_count(tab), 0, "bez zestawów ligowych: pusta zakładka")
-	p.free()
-	return true
-
-
-## Układ: tarcza z portretem mieści się w kafelku, opisy i pusty tekst mieszczą się w panelu, zakładki w 320 px.
-func test_panel_layout() -> bool:
-	var left := float(Hud.CORNER_INSET)
-	var right := VIEW.x - Hud.CORNER_INSET
-	var inner := TreasuryPanel.inner_rect(VIEW, left, right)
-	assert_true(TreasuryPanel.RULER_CREST.x <= TreasuryPanel.TILE.x and TreasuryPanel.RULER_CREST.y + 3 <= TreasuryPanel.TILE.y,
-			"tarcza w kafelku")
-	assert_true(TreasuryPanel.CREST_PAD.x * 2 + PortraitArt.SIZE <= TreasuryPanel.RULER_CREST.x, "portret na tarczy")
-	var first := TreasuryPanel.tab_rect(0, right)
-	var last := TreasuryPanel.tab_rect(TreasuryPanel.TAB_LABELS.size() - 1, right)
-	var ribbon := PixelUi.ribbon_rect(TreasuryPanel.panel_rect(VIEW, left, right), TreasuryPanel.TITLE)
-	assert_true(first.position.x >= ribbon.end.x and last.end.x <= right, "zakładki między wstęgą a prawym rogiem")
-	assert_true(last.size.x >= 12 and last.size.y >= 12, "zakładka Portret cel dotyku")
-	var p := TreasuryPanel.new()
-	var r := _response()
-	r["portrait_sets"] = [0, 1, 2, 3, 4, 5]
-	p.open(TreasuryNet.parse_state(r), true)
-	var text_w := inner.size.x - TreasuryPanel.SET_PREVIEW.x - 4
-	for i in p.item_count(TreasuryPanel.Tab.PORTRAIT):
-		for line: String in p.detail(TreasuryPanel.Tab.PORTRAIT, i):
-			assert_true(PixelFont.text_width(line) <= text_w, "opis „%s” mieści się obok podglądu" % line)
-	assert_true(TreasuryPanel.detail_top() + TreasuryPanel.SET_PREVIEW.y <= TreasuryPanel.preview_rect(VIEW, left, right).position.y,
-			"podgląd zestawu nad linią „Inni widzą”")
-	assert_true(PixelFont.text_width(TreasuryPanel.EMPTY_TEXTS[TreasuryPanel.Tab.PORTRAIT]) <= inner.size.x,
-			"pusty tekst mieści się")
-	p.free()
 	return true

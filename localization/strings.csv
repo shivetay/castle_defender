@@ -1888,14 +1888,23 @@ W Sezonie 1 Harcownika dostają ligi %s i %s.,In Season 1 the Skirmisher goes to
 "Po sezonie z minimum udziału na Dworze powiewa proporzec w kolorze Twojej ligi.","After a season with minimum participation, a pennant in your league colour flies over the Manor."
 "Atakujący zobaczy go po zwiadzie Dworu albo w trakcie ataku.","An attacker sees it after scouting the Manor or during the attack."
 "Liga daje też zestaw portretu: kształt i kolor tarczy oraz ramkę portretu władcy. Wyższa liga daje też zestawy niższych.","The league also gives a portrait set: the shape and colour of the shield and a frame for the ruler portrait. A higher league also gives the sets of the lower ones."
-"Zestaw zostaje na zawsze. Wybierasz go w Skarbcu, zakładka Portret, a inni widzą go w Rankingu i na karcie celu.","A set stays forever. You choose it in the Treasury, Portrait tab, and others see it in the Ranking and on the target card."
-Portret,Portrait
 Bez zestawu,No set
-Tarcza w barwach epoki%s,Shield in the age colours%s
 Zestaw ligi %s,Set of the %s league
-Tarcza i ramka portretu władcy%s,Ruler portrait shield and frame%s
-· na portrecie,· on the portrait
-Zestaw portretu dostajesz po sezonie z minimum udziału.,You get a portrait set after a season you took part in.
+"Zestaw zostaje na zawsze. Wybierasz go na ekranie %s: dotknij dużego portretu w okienku władcy.","A set stays forever. You choose it on the %s screen: tap the large portrait in the ruler window."
+Inni widzą zestaw w Rankingu i na karcie celu.,Others see the set in the Ranking and on the target card.
+"Pod portretem może być ozdoba: skrzyżowane rogi, flagi albo trąby. Ozdoby są w sklepie albo w nagrodę od admina, liga ich nie daje.","Under the portrait you can have an ornament: crossed horns, flags or trumpets. Ornaments come from the shop or as a reward from the admin, not from leagues."
+"Ozdobę widać w okienku władcy i na karcie celu. Gdy masz zestaw albo ozdobę, wybierzesz wygląd też przy tworzeniu zamku i na starcie sezonu.","The ornament shows in the ruler window and on the target card. Once you have a set or ornament, you also choose the look when creating a castle and at the start of a season."
+Wygląd władcy,Ruler's look
+Zestaw,Set
+Ozdoba,Ornament
+Bez ozdoby,No ornament
+Bez,None
+Nie masz jeszcze zestawu ani ozdoby.,You have no set or ornament yet.
+Zestawy portretu dają ligi sezonu.,Portrait sets come from season leagues.
+Ozdoby są w sklepie albo w nagrodę od admina.,Ornaments come from the shop or as an admin reward.
+Skrzyżowane rogi,Crossed horns
+Skrzyżowane flagi,Crossed flags
+Skrzyżowane trąby,Crossed trumpets
 Biorą jednostki: %s.,Used by units: %s.
 Biorą wytwórcy: %s.,Used by makers: %s.
 "%s, najlepszy w: %s.","%s, best at: %s."
