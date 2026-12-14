@@ -199,7 +199,10 @@ func test_buy_and_wear() -> bool:
 	var buy := p.target_at(button, view)
 	assert_eq(buy, ShopPanel.Target.CARD + 7, "przycisk ceny")
 	p.activate(buy)
-	assert_eq(claims, [7] as Array[int], "zakup wysłany")
+	assert_true(claims.is_empty() and p.confirm_offer == 7, "cena najpierw pyta")
+	p.activate(p.target_at(ShopPanel.confirm_buy_rect(view).get_center(), view))
+	assert_eq(claims, [7] as Array[int], "Kup wysyła zakup")
+	assert_eq(p.confirm_offer, 0, "okienko zamknięte")
 	p.claim_done({"offer_id": 7, "kind": ShopNet.Kind.COSMETIC, "price_gold": 250, "wait_ms": 0}, NOW)
 	assert_true(s.owned and p.pending_offer == 0, "kupione")
 	assert_true(p.status.begins_with(ShopPanel.BOUGHT_STATUS) and p.status.contains(s.name), "linia z nazwą")
@@ -214,7 +217,60 @@ func test_buy_and_wear() -> bool:
 	return true
 
 
+## Potwierdzenie: Anuluj i dotknięcie poza okienkiem nic nie kupują, a pod okienko nic nie przechodzi.
+func test_confirm_cancel() -> bool:
+	var p := _panel([_shop_set()] as Array[ShopNet.Offer])
+	var claims: Array[int] = []
+	p.claim_requested.connect(func(id: int) -> void: claims.append(id))
+	var view := Vector2(320, 180)
+	var close := ShopPanel.close_rect(view).get_center()
+	var button := ShopPanel.tile_button_rect(ShopPanel.tile_rect(view, 0)).get_center()
+	p.activate(p.target_at(button, view))
+	assert_eq(p.target_at(ShopPanel.confirm_cancel_rect(view).get_center(), view), ShopPanel.Target.CONFIRM_CANCEL, "Anuluj")
+	for at: Vector2 in [button, close, Vector2(2, 2)]:
+		assert_eq(p.target_at(at, view), ShopPanel.Target.CONFIRM_OUTSIDE, "poza okienkiem %s" % at)
+	p.activate(ShopPanel.Target.CONFIRM_CANCEL)
+	assert_true(claims.is_empty() and p.confirm_offer == 0, "Anuluj zamyka bez zakupu")
+	assert_eq(p.target_at(close, view), ShopPanel.Target.CLOSE, "po zamknięciu Zamknij znów działa")
+	p.activate(p.target_at(button, view))
+	p.activate(p.target_at(button, view))
+	assert_true(claims.is_empty() and p.confirm_offer == 0, "dotknięcie poza okienkiem zamyka bez zakupu")
+	p.free()
+	return true
+
+
+## Okienko mieści się w liście, przyciski ≥12×12 w ramce, a nazwa i pytanie mieszczą się po polsku i angielsku.
+func test_confirm_layout() -> bool:
+	for view: Vector2 in [Vector2(320, 180), Vector2(400, 180), Vector2(320, 240)]:
+		var box := ShopPanel.confirm_rect(view)
+		assert_true(box.position.y >= ShopPanel.LIST_TOP and box.end.y <= ShopPanel.list_bottom(view), "w liście %s" % view)
+		assert_eq(box.position, box.position.floor(), "całe piksele")
+		var inner := box.grow(-PixelUi.PANEL_BORDER)
+		for r: Rect2 in [ShopPanel.confirm_buy_rect(view), ShopPanel.confirm_cancel_rect(view)]:
+			assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku %s" % r)
+			assert_true(inner.encloses(r), "przycisk w ramce %s" % r)
+		assert_true(not ShopPanel.confirm_buy_rect(view).intersects(ShopPanel.confirm_cancel_rect(view)), "rozłączne")
+	var text_w := int(ShopPanel.CONFIRM_SIZE.x) - 2 * (PixelUi.PANEL_BORDER + 2)
+	var was := Lang.locale
+	Lang.load_translations()
+	for lang: String in ["pl", "en"]:
+		Lang.locale = lang
+		for item in range(PortraitSets.SHOP_FIRST, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT):
+			var o := _shop_set(item)
+			o.price_gold = 9999
+			for line in ShopPanel.confirm_lines(o):
+				assert_true(PixelFont.text_width(line) <= text_w, "%s mieści się: %s" % [lang, line])
+		for label: String in [ShopPanel.CONFIRM_BUY_LABEL, ShopPanel.CONFIRM_CANCEL_LABEL]:
+			assert_true(PixelFont.text_width(Lang.t(label)) <= int(ShopPanel.CONFIRM_BUTTON.x) - 4, "%s napis %s" % [lang, label])
+	Lang.locale = "en"
+	assert_eq(ShopPanel.confirm_lines(_shop_set())[1], "Buy for 250 Gd?", "pytanie po angielsku")
+	Lang.locale = was
+	assert_eq(ShopPanel.confirm_lines(_shop_set())[1], "Kupić za 250 Zł?", "pytanie z ceną")
+	return true
+
+
 ## Błędy: `already_owned` daje „Kupione” (np. element od admina), brak złota i zniknięta oferta tylko komunikat.
+
 func test_claim_errors() -> bool:
 	var s := _shop_set()
 	var p := _panel([s] as Array[ShopNet.Offer])

@@ -25,7 +25,8 @@ extends Node2D
 ## władcy: podgląd na portrecie gracza (zestaw z jego ozdobą albo ozdoba pod jego zestawem), a pod nią przycisk
 ## z ceną „250 Zł”. Kupiony ma zamiast ceny „Załóż”, które otwiera ekran „Wygląd władcy” (nic nie zakłada się samo).
 ## Dotknięcie tarczy wybiera kafelek: pod siatką nazwa elementu i rodzaj, przy kupionym z dopiskiem „Kupione”.
-## Siatkę przewija się po rzędzie; kosmetyki nie przypina się pinezką.
+## Siatkę przewija się po rzędzie; kosmetyki nie przypina się pinezką. Cena nie kupuje od razu: okienko potwierdzenia
+## z nazwą i „Kupić za 250 Zł?” ma Kup i Anuluj, a dotknięcie poza okienkiem też anuluje (pod spód nic nie przechodzi).
 
 signal closed
 signal claim_requested(offer_id: int)
@@ -39,7 +40,9 @@ signal look_requested
 ## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; pin_target(pin_key): pinezka
 ## karty, zawsze poniżej PIN (także ujemny klucz reklamy); WEAR: „Załóż” na kafelku kupionej kosmetyki; TILE + indeks
 ## w grid_offers: wybór kafelka kosmetyki.
-enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CLOSE = 100, TILE = 200, CARD = 1000, PIN = -1000 }
+## CONFIRM_*: okienko potwierdzenia zakupu kosmetyki (Kup, Anuluj, dotknięcie poza nim).
+enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CONFIRM_BUY = 40, CONFIRM_CANCEL = 41, CONFIRM_OUTSIDE = 42,
+		CLOSE = 100, TILE = 200, CARD = 1000, PIN = -1000 }
 enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT }
 ## Zakładki Targu (#860) od lewej; w Dekoracjach jest kosmetyka (#1069).
 enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS }
@@ -54,6 +57,12 @@ const OWNED_LABEL := "Służy"
 const MERCHANT_TITLE := "Wóz kupca"
 ## Kosmetyka (#1069): cena na kafelku, rodzaj elementu w opisie, „Załóż” zamiast ceny i linia po zakupie.
 const PRICE_LABEL := "%d Zł"
+const CONFIRM_QUESTION := "Kupić za %d Zł?"
+const CONFIRM_BUY_LABEL := "Kup"
+const CONFIRM_CANCEL_LABEL := "Anuluj"
+## Okienko potwierdzenia: CONFIRM_SIZE na środku listy, dwa przyciski CONFIRM_BUTTON z odstępem 4 px.
+const CONFIRM_SIZE := Vector2(200, 50)
+const CONFIRM_BUTTON := Vector2(70, 14)
 const COSMETIC_SET_LABEL := "Zestaw portretu"
 const COSMETIC_ORNAMENT_LABEL := "Ozdoba pod portretem"
 const WEAR_LABEL := "Załóż"
@@ -152,6 +161,8 @@ var _pressed: int = Target.NONE
 var _press_at := Vector2(-1, -1)
 ## Wybrany kafelek kosmetyki (id oferty; 0: pierwszy widoczny).
 var selected_offer := 0
+## Kosmetyka czekająca na potwierdzenie zakupu (id oferty; 0: okienko zamknięte).
+var confirm_offer := 0
 var _drag := 0.0
 var _dragged := false
 var _tick_left := 0.0
@@ -161,6 +172,7 @@ func open(castle_economy: Economy, castle_queue: BuildQueue = null) -> void:
 	economy = castle_economy
 	queue = castle_queue
 	groups = []
+	confirm_offer = 0
 	ads = null
 	choosing_offer = 0
 	loading = true
@@ -707,6 +719,10 @@ static func choice_rect(card: Rect2, res: int) -> Rect2:
 
 ## Cel dotyku: przycisk karty (CARD + id oferty), wybór surowca ×2 (CHOICE + surowiec) albo Zamknij.
 func target_at(p: Vector2, view: Vector2) -> int:
+	if confirm_offer != 0:
+		if confirm_buy_rect(view).has_point(p):
+			return Target.CONFIRM_BUY
+		return Target.CONFIRM_CANCEL if confirm_cancel_rect(view).has_point(p) else Target.CONFIRM_OUTSIDE
 	if close_rect(view).has_point(p):
 		return Target.CLOSE
 	if loading or offline:
@@ -756,6 +772,16 @@ func _grid_target(p: Vector2, view: Vector2) -> int:
 
 
 func activate(t: int) -> void:
+	# okienko potwierdzenia: Kup idzie dalej jako przycisk kafelka, wszystko inne tylko je zamyka
+	var confirmed := false
+	if confirm_offer != 0:
+		var id := confirm_offer
+		confirm_offer = 0
+		queue_redraw()
+		if t != Target.CONFIRM_BUY:
+			return
+		t = Target.CARD + id
+		confirmed = true
 	if t == Target.CLOSE:
 		close()
 		return
@@ -825,6 +851,11 @@ func activate(t: int) -> void:
 		return
 	if st != CardState.READY:
 		return
+	if o.kind == ShopNet.Kind.COSMETIC and not confirmed:
+		confirm_offer = o.id
+		status = ""
+		queue_redraw()
+		return
 	pending_offer = o.id
 	status = ""
 	queue_redraw()
@@ -872,7 +903,10 @@ func _input(event: InputEvent) -> void:
 	var drag := event as InputEventScreenDrag
 	if drag != null:
 		get_viewport().set_input_as_handled()
+		if confirm_offer != 0:
+			return
 		_drag += drag.relative.y
+
 		while absf(_drag) >= DRAG_STEP:
 			# palec w górę (ujemny ruch) pokazuje dalsze grupy
 			scroll(1 if _drag < 0.0 else -1)
@@ -940,6 +974,49 @@ func _draw() -> void:
 		PixelFont.draw_right(self, close_rect(view).position.x - 4, close_rect(view).position.y + 3,
 				PixelFont._fit(status, int(close_rect(view).position.x) - 8), col)
 	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
+	var o := find_offer(groups, confirm_offer)
+	if o != null:
+		_draw_confirm(view, o)
+
+
+# --- Potwierdzenie zakupu kosmetyki (#1069) ----------------------------------------------------
+
+## Okienko potwierdzenia: na środku listy, w całych pikselach.
+static func confirm_rect(view: Vector2) -> Rect2:
+	var top := LIST_TOP + floorf((list_bottom(view) - LIST_TOP - CONFIRM_SIZE.y) / 2.0)
+	return Rect2(Vector2(floorf((view.x - CONFIRM_SIZE.x) / 2.0), top), CONFIRM_SIZE)
+
+
+## Kup (lewy) i Anuluj (prawy) przy dolnej ramce okienka, wyśrodkowane.
+static func confirm_buy_rect(view: Vector2) -> Rect2:
+	var box := confirm_rect(view)
+	return Rect2(Vector2(floorf(box.get_center().x) - 2 - CONFIRM_BUTTON.x,
+			box.end.y - PixelUi.PANEL_BORDER - 2 - CONFIRM_BUTTON.y), CONFIRM_BUTTON)
+
+
+static func confirm_cancel_rect(view: Vector2) -> Rect2:
+	return Rect2(confirm_buy_rect(view).position + Vector2(CONFIRM_BUTTON.x + 4, 0), CONFIRM_BUTTON)
+
+
+## Dwie linie okienka: nazwa elementu i pytanie z ceną.
+static func confirm_lines(o: ShopNet.Offer) -> PackedStringArray:
+	return PackedStringArray([o.name, Lang.t(CONFIRM_QUESTION) % o.price_gold])
+
+
+func _draw_confirm(view: Vector2, o: ShopNet.Offer) -> void:
+	draw_rect(Rect2(Vector2.ZERO, view), Color(Palette.SHADOW, 0.6))
+	var box := confirm_rect(view)
+	var age := PixelUi.theme_age
+	PixelUi.panel(self, box, age)
+	var lines := confirm_lines(o)
+	var text_w := int(box.size.x) - 2 * (PixelUi.PANEL_BORDER + 2)
+	for j in lines.size():
+		var line := Rect2(box.position.x, box.position.y + PixelUi.PANEL_BORDER + 4 + j * (PixelFont.LINE + 2),
+				box.size.x, PixelFont.LINE)
+		PixelFont.draw_centered(self, line, PixelFont._fit(lines[j], text_w), Palette.INK if j == 0 else Palette.THATCH[2])
+	PixelUi.accent_button(self, confirm_buy_rect(view), Lang.t(CONFIRM_BUY_LABEL), age, _pressed == Target.CONFIRM_BUY)
+	Hud.paint_button(self, confirm_cancel_rect(view), Lang.t(CONFIRM_CANCEL_LABEL), _pressed == Target.CONFIRM_CANCEL, false)
+
 
 
 ## Wóz kupca (#268): w rzędzie zakładek czas do odjazdu.
