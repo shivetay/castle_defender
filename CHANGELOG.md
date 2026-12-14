@@ -11,6 +11,12 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.17.1] - 2026-12-14
+
+### Naprawione
+
+- Zapis zamku nie odpada, gdy cięciwy powstają z lnu (#1061)
+
 ## [0.17.0] - 2026-12-14
 
 ### Dodane
