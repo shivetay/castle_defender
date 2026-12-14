@@ -112,11 +112,14 @@ select is(public.showcase_state('00000000-0000-0000-0000-0000000832a1') -> 'badg
   'stan: odznaki ligi, Pionier i top 10 PvE');
 select is(public.showcase_state('00000000-0000-0000-0000-0000000832a1') - 'crests' - 'badges' - 'showcase',
   '{"title": {"season": 2, "league": 4}, "legacy": [{"season": 2, "unit": 38, "league": 4},
-    {"season": 1, "unit": 38, "league": 3}], "picks": {"badge_kind": "league_badge", "badge_season": 1,
-    "title_hidden": false}, "legacy_picks": {"38": 1}}'::jsonb,
+    {"season": 1, "unit": 38, "league": 3}], "portrait_sets": [], "portrait_ornaments": [],
+    "picks": {"badge_kind": "league_badge",
+    "badge_season": 1, "title_hidden": false, "portrait_hidden": false}, "legacy_picks": {"38": 1}}'::jsonb,
   'stan: tytuł, który obowiązuje, jednostki dziedzictwa i wybory');
 select is(public.showcase_state('00000000-0000-0000-0000-0000000832b1') - 'crests' - 'badges' - 'showcase',
-  '{"title": null, "legacy": [], "picks": {"crest_season": 2, "title_hidden": false}, "legacy_picks": {}}'::jsonb,
+  '{"title": null, "legacy": [], "portrait_sets": [], "portrait_ornaments": [], "picks": {"crest_season": 2,
+    "title_hidden": false,
+    "portrait_hidden": false}, "legacy_picks": {}}'::jsonb,
   'stan B: bez tytułu i jednostek');
 
 -- ---- uprawnienia ----

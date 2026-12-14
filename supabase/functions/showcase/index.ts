@@ -1,12 +1,16 @@
 // showcase (Skarbiec, #832): kolekcja nagród gracza i wybór, które pokazuje innym. Id gracza zawsze z tokenu, nigdy
 // z treści żądania. Obie akcje odpowiadają stanem Skarbca (`cleanState`): herby, odznaki, tytuł, który obowiązuje,
-// jednostki dziedzictwa, wybory i pokaz.
+// jednostki dziedzictwa, zestawy portretu i ozdoby pod portretem (#60), wybory i pokaz.
 // `{"action": "state"}` → `showcase_state`.
 // `{"action": "pick", "slot": ..., ...}` → `showcase_pick`:
 // - `{"slot": "crest", "season": 2}`: herb z sezonu; bez `season` herb domyślny (ostatni);
 // - `{"slot": "badge", "kind": "league_badge" | "pioneer" | "pve_top10", "season": 1}`: odznaka; bez obu domyślna;
 // - `{"slot": "title", "hidden": true}`: ukrycie albo pokazanie tytułu;
-// - `{"slot": "pennant", "season": 1}`: wariant proporca jednostki dziedzictwa z sezonu.
+// - `{"slot": "pennant", "season": 1}`: wariant proporca jednostki dziedzictwa z sezonu;
+// - `{"slot": "portrait", "set": 3}`: zestaw portretu (#60); `{"slot": "portrait", "hidden": true}`: wygląd bez
+//   zestawu; bez obu domyślny (zestaw najwyższej ligi);
+// - `{"slot": "ornament", "ornament": 1}`: ozdoba pod portretem (#60, ADR 0158); `{"slot": "ornament", "hidden": true}`:
+//   bez ozdoby (ozdoba nie ma domyślnej).
 // Serwer odrzuca nagrodę spoza kolekcji (`reward_not_owned`). Przepuszcza tylko znane pola. Bez id gracza w logach.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -24,12 +28,16 @@ const KEYS: Record<string, Set<string>> = {
   badge: new Set(["action", "slot", "kind", "season"]),
   title: new Set(["action", "slot", "hidden"]),
   pennant: new Set(["action", "slot", "season"]),
+  portrait: new Set(["action", "slot", "set", "hidden"]),
+  ornament: new Set(["action", "slot", "ornament", "hidden"]),
 };
 
 const BADGES = new Set(["league_badge", "pioneer", "pve_top10"]);
 const SEASON_MAX = 100000;
 const UNIT_MAX = 255;
 const AGE_MAX = 3;
+const PORTRAIT_SET_MAX = 255;
+const PORTRAIT_ORNAMENT_MAX = 255;
 // najwięcej wierszy na listę (sezon co 4 tygodnie: kilkadziesiąt lat gry)
 const LIST_MAX = 200;
 
@@ -102,6 +110,14 @@ Deno.serve(async (req) => {
   if (hidden !== null && typeof hidden !== "boolean") {
     return json({ error: "bad_pick" }, 400);
   }
+  const set = b.set === undefined ? null : b.set;
+  if (set !== null && int(set, 0, PORTRAIT_SET_MAX) === null) {
+    return json({ error: "bad_pick" }, 400);
+  }
+  const ornament = b.ornament === undefined ? null : b.ornament;
+  if (ornament !== null && int(ornament, 0, PORTRAIT_ORNAMENT_MAX) === null) {
+    return json({ error: "bad_pick" }, 400);
+  }
 
   const admin = createClient(supabaseUrl, serviceKey);
   if (await clientOutdated(req, admin)) {
@@ -119,6 +135,8 @@ Deno.serve(async (req) => {
     p_kind: kind,
     p_season: season,
     p_hidden: hidden,
+    p_set: set,
+    p_ornament: ornament,
   });
   if (error) {
     return failure(slot, error);
@@ -190,6 +208,29 @@ function cleanState(raw: unknown): Obj {
     picks.badge_kind = p.badge_kind;
     picks.badge_season = badgeSeason;
   }
+  const portraitPick = int(p.portrait_set, 0, PORTRAIT_SET_MAX);
+  if (portraitPick !== null) {
+    picks.portrait_set = portraitPick;
+  }
+  picks.portrait_hidden = p.portrait_hidden === true;
+  const ornamentPick = int(p.portrait_ornament, 0, PORTRAIT_ORNAMENT_MAX);
+  if (ornamentPick !== null) {
+    picks.portrait_ornament = ornamentPick;
+  }
+  const portraitSets: number[] = [];
+  for (const v of list(d.portrait_sets)) {
+    const set = int(v, 0, PORTRAIT_SET_MAX);
+    if (set !== null) {
+      portraitSets.push(set);
+    }
+  }
+  const portraitOrnaments: number[] = [];
+  for (const v of list(d.portrait_ornaments)) {
+    const ornament = int(v, 0, PORTRAIT_ORNAMENT_MAX);
+    if (ornament !== null) {
+      portraitOrnaments.push(ornament);
+    }
+  }
   const legacyPicks: Record<string, number> = {};
   for (const [unit, season] of Object.entries(obj(d.legacy_picks) ?? {}).slice(0, LIST_MAX)) {
     const s = int(season, 1, SEASON_MAX);
@@ -202,6 +243,8 @@ function cleanState(raw: unknown): Obj {
     badges,
     title: titleSeason !== null && titleLeague !== null ? { season: titleSeason, league: titleLeague } : null,
     legacy,
+    portrait_sets: portraitSets,
+    portrait_ornaments: portraitOrnaments,
     picks,
     legacy_picks: legacyPicks,
     showcase: cleanShowcase(d.showcase),
