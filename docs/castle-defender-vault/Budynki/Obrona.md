@@ -36,7 +36,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Fort zewnętrzny (lunet) | VI | wysunięty punkt obrony | rawelin |
 | Reduta | VI | działo w zamkniętym szańcu | — |
 
-W epoce VI Dwór nazywa się Cytadela; nie ma osobnego budynku obrony o tej nazwie ([[ADR/0159-epoka-vi-szkielet-przejscie-i-zakres|ADR 0159]]).
+W epoce VI Dwór nazywa się Cytadela; nie ma osobnego budynku obrony o tej nazwie ([[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]).
 
 Wał, palisada (mur) oraz Suchy rów i Fosa zalewowa stawia się odcinkami 1, 2 albo 3 kratek jednym zleceniem: materiały i czas ×długość, dopłata 0/1/3 złota (`BuildConfig.SEGMENT_GOLD`), poziomo w prawo albo pionowo w dół od dotkniętej kratki. Odcinek ulepsza się i rozbiera w całości, ma jeden rodzaj (suchy rów nie łączy się w odcinek z wodną ani z wałem), a w bitwie każda kratka zostaje osobnym budynkiem 1×1 (#371, fosy #665).
 

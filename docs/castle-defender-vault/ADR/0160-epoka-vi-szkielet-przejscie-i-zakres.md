@@ -1,4 +1,4 @@
-# ADR 0159: Epoka VI: szkielet, przejście V → VI i zakres #51
+# ADR 0160: Epoka VI: szkielet, przejście V → VI i zakres #51
 
 - **Status:** przyjęty
 - **Data:** 2026-12-14
