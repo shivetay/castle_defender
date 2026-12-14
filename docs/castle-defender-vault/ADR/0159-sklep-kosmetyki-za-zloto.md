@@ -20,7 +20,7 @@ Druga runda ustaleń #1069 (14.12.2026) zamknęła, co trafia do sklepu, skąd b
 
 1. **Zakres.** Teraz sprzedaje się tylko za złoto z gry. Sprzedaż za gotówkę to osobny ticket po #888 (Google Play Billing).
 2. **Co w sklepie.** 5 zestawów portretu z postrzępionym dołem tarczy (id 6–10) i 3 ozdoby pod portretem (rogi, flagi, trąby).
-   W katalogu `cosmetic_items` mają sposób zdobycia `shop`. Zestawy idą do podkategorii „Sklepowe”, ozdoby do kategorii
+   W katalogu `cosmetic_items` mają sposób zdobycia `shop` i `admin` (admin może je też nadać, #1068). Zestawy idą do podkategorii „Sklepowe”, ozdoby do kategorii
    „Ozdoby pod portretem”. Zestawy ligowe (id 0–5) zostają bez zmian i nie są na sprzedaż.
    Wycięcie liczone od dołu tarczy, jako ułamek jej wysokości:
    - **Jaskółczy ogon:** jedno wcięcie na środku, 0,24.
