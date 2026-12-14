@@ -626,6 +626,7 @@ func _ready() -> void:
 	layer.add_child(recruit_panel)
 	recruit_panel.train_requested.connect(_on_train_requested)
 	recruit_panel.merge_requested.connect(_on_merge_requested)
+	recruit_panel.garrison_ids = func() -> Array[int]: return defense.garrison_ids()
 	recruit_panel.closed.connect(_on_overlay_closed)
 	generals_panel = GeneralsPanel.new()
 	generals_panel.visible = false
@@ -3900,7 +3901,6 @@ func _on_army_opened() -> void:
 	hud.hide_card()
 	_cursor = Rect2i()
 	hud.overlay = true
-	recruit_panel.garrison = defense.garrison_ids()
 	recruit_panel.open()
 	hud.message = Lang.t("Wybierz jednostkę")
 	queue_redraw()
@@ -4044,11 +4044,12 @@ func _on_train_requested(unit: int, squad_id: int) -> void:
 
 ## Połącz na ekranie Wojsko: oddziały rodzaju `unit`, które razem mieszczą się w oddziale, schodzą się w jeden
 ## (Recruitment.merge); garnizon Dworu łączy się tylko z garnizonem. Póki wynik ataku czeka na serwer, nic się nie
-## łączy, bo serwer odejmie poległych po id oddziału. Każdy wchłonięty oddział kosztuje RecruitmentConfig.MERGE_FOOD Ży.
+## łączy, bo serwer odejmie poległych po id oddziału: wynik w PendingFinish, atak w weryfikacji albo przerwana bitwa
+## (VerifyWait, #431) i straty w `held` (Recruitment.merge). Każdy wchłonięty oddział kosztuje RecruitmentConfig.MERGE_FOOD Ży.
 func _on_merge_requested(unit: int) -> void:
 	_tick()
-	if not _pending.body.is_empty():
-		hud.message = Lang.t(PendingFinish.WAIT_MESSAGE)
+	if not _pending.body.is_empty() or not _verify.entries.is_empty():
+		hud.message = Lang.t(Recruitment.MESSAGES[Recruitment.Result.LOSSES_PENDING])
 		return
 	var before := recruitment.squads_of(unit).size()
 	var cost := recruitment.merge_cost(unit, defense.garrison_ids())[EconomyConfig.Res.FOOD]

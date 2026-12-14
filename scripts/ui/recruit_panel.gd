@@ -108,8 +108,9 @@ var age := 0
 var selected := 0
 ## Oddział, do którego trafi następna jednostka (Recruitment.NEW_SQUAD = nowy).
 var target_squad := Recruitment.NEW_SQUAD
-## Oddziały garnizonu Dworu (DefensePlan.garrison_ids): łączą się tylko między sobą (Recruitment.merge).
-var garrison: Array[int] = []
+## Zwraca oddziały garnizonu Dworu (DefensePlan.garrison_ids, ustawia main): łączą się tylko między sobą
+## (Recruitment.merge). Bez niej żaden oddział nie jest w garnizonie.
+var garrison_ids := Callable()
 ## Co pokazują szczegóły: koszt, opis, produkcję cywilną albo zapas zbrojowni.
 var detail_mode := DetailMode.COST
 var content_left := float(Hud.CORNER_INSET)
@@ -823,13 +824,21 @@ func _activate(t: int) -> void:
 
 # --- Rysowanie ---------------------------------------------------------------------------------
 
-## Wynik próby szkolenia wybranej jednostki do `target_squad`, bez zmiany stanu. Przycisk Szkol
-## gaśnie przy każdej przeszkodzie: pełna armia, kolejka albo oddział, brak surowców lub towarów.
+## Oddziały garnizonu Dworu z `garrison_ids`.
+func garrison() -> Array[int]:
+	var out: Array[int] = []
+	if garrison_ids.is_valid():
+		out.assign(garrison_ids.call() as Array)
+	return out
+
+
 ## Czy pokazać Połącz: wybrana jednostka jest na liście, a jej oddziały da się połączyć.
 func can_merge() -> bool:
-	return units().has(selected) and recruitment.can_merge(selected, garrison)
+	return units().has(selected) and recruitment.can_merge(selected, garrison())
 
 
+## Wynik próby szkolenia wybranej jednostki do `target_squad`, bez zmiany stanu. Przycisk Szkol
+## gaśnie przy każdej przeszkodzie: pełna armia, kolejka albo oddział, brak surowców lub towarów.
 func train_check() -> Recruitment.Result:
 	if not units().has(selected):
 		return Recruitment.Result.NO_BUILDING
@@ -1026,6 +1035,6 @@ func _draw_squads() -> void:
 		PixelUi.framed_button(self, rects[i], squad_label(recruitment, selected, sq), PixelUi.theme_age,
 				sq == target_squad or _pressed == Target.SQUAD + i, full)
 	if merge:
-		var afford := economy.can_afford(recruitment.merge_cost(selected, garrison))
+		var afford := economy.can_afford(recruitment.merge_cost(selected, garrison()))
 		PixelUi.framed_button(self, merge_rect(content_right), Lang.t(MERGE_LABEL), PixelUi.theme_age,
 				_pressed == Target.MERGE, not afford)

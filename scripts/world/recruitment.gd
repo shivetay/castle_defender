@@ -134,9 +134,10 @@ func default_squad(unit: int) -> int:
 	return NEW_SQUAD
 
 
-## Miejsca zajęte w oddziale: wyszkoleni, szkoleni i polegli czekający na serwer (#427).
+## Miejsca zajęte w oddziale: wyszkoleni i szkoleni. Poległych czekających na serwer (`held`) nie ma, bo wtedy
+## nic się nie łączy (merge).
 func _used_in_squad(s: Squad) -> int:
-	return s.count + pending_for(s.id) + held_for(s.id)
+	return s.count + pending_for(s.id)
 
 
 ## Pary [oddział, do którego dołącza] łączenia oddziałów rodzaju `unit` (merge). Każdy oddział w kolejności założenia
@@ -177,8 +178,8 @@ func merge_cost(unit: int, apart: Array[int] = []) -> Array[int]:
 
 
 ## Łączy oddziały rodzaju `unit`, które razem mieszczą się w RecruitmentConfig.SQUAD_SIZE (_merge_pairs). Jednostki
-## i zlecenia szkolenia przechodzą do oddziału, który zostaje, a żywność (merge_cost) schodzi z `economy`; liczba jednostek w armii się nie zmienia, więc serwer
-## (liczy armię po rodzajach) widzi ten sam stan. Póki serwer nie odjął strat ataku (`held`), nic się nie łączy:
+## i zlecenia szkolenia przechodzą do oddziału, który zostaje, a żywność (merge_cost) schodzi z `economy`; liczba
+## jednostek w armii się nie zmienia, więc serwer (liczy armię po rodzajach) widzi ten sam stan. Póki serwer nie odjął strat ataku (`held`), nic się nie łączy:
 ## odejmuje je po id oddziału, a wchłonięty oddział by zniknął i polegli wróciliby do armii.
 func merge(unit: int, economy: Economy, apart: Array[int] = []) -> Result:
 	if not held.is_empty():
