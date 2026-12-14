@@ -10,7 +10,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(49);
+select plan(50);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -140,6 +140,8 @@ select ok(not (private.player_showcase('00000000-0000-0000-0000-0000000061a1') ?
   'odebrana ozdoba: pokaz bez ozdoby');
 select is(public.showcase_state('00000000-0000-0000-0000-0000000061a1') -> 'portrait_ornaments', '[0]'::jsonb,
   'stan: zostały rogi');
+select ok(not ((public.showcase_state('00000000-0000-0000-0000-0000000061a1') -> 'picks') ? 'portrait_ornament'),
+  'odebrana ozdoba: stan bez wyboru ozdoby');
 select is(public.showcase_pick('00000000-0000-0000-0000-0000000061a1', 'ornament', null, null, null, null, 0)
     -> 'showcase' -> 'portrait_ornament', '0'::jsonb, 'wybrane rogi');
 

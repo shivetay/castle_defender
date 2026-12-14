@@ -13,6 +13,8 @@
 -- - Pokaz: `private.player_showcase` i `public.my_showcase` dostają klucz `portrait_ornament` (brak klucza: bez
 --   ozdoby, także gdy odblokowanie zostało odebrane), `public.showcase_state` listę `portrait_ornaments` i wybór
 --   `portrait_ornament`. Stare klienty pomijają nieznane klucze.
+-- - `public.showcase_state` oddaje w `picks` zestaw i ozdobę tylko wtedy, gdy gracz je ma. Po odebraniu (zwrot)
+--   wybór znika także ze stanu, więc ekran wyboru nie wskazuje elementu spoza kolekcji.
 -- - `private.purge_inactive_guests` z `20270209100000_portrait_sets.sql` już chroni konto z dowolnym odblokowaniem,
 --   więc gość z samą ozdobą nie znika (bez zmian w funkcji).
 --
@@ -83,7 +85,7 @@ comment on column public.player_showcase_picks.portrait_ornament is
 -- ---------------------------------------------------------------------------------------------
 
 -- Jak w `20270209100000_portrait_sets.sql`, plus `portrait_ornaments` (id posiadanych ozdób rosnąco) i wybór
--- `portrait_ornament` w `picks`.
+-- `portrait_ornament` w `picks`. Wybór zestawu i ozdoby tylko z posiadanych (po zwrocie znika, jak w pokazie).
 create or replace function public.showcase_state(p_player uuid)
 returns jsonb
 language sql
@@ -110,8 +112,11 @@ as $$
       from public.entitlements e where e.player_id = p_player and e.kind = 'portrait_ornament'), '[]'::jsonb),
     'picks', coalesce((select jsonb_strip_nulls(jsonb_build_object('crest_season', k.crest_season,
         'badge_kind', k.badge_kind, 'badge_season', k.badge_season, 'title_hidden', k.title_hidden,
-        'portrait_set', k.portrait_set, 'portrait_hidden', k.portrait_hidden,
-        'portrait_ornament', k.portrait_ornament))
+        'portrait_set', (select e.item from public.entitlements e where e.player_id = p_player
+          and e.kind = 'portrait_set' and e.item = k.portrait_set),
+        'portrait_hidden', k.portrait_hidden,
+        'portrait_ornament', (select e.item from public.entitlements e where e.player_id = p_player
+          and e.kind = 'portrait_ornament' and e.item = k.portrait_ornament)))
       from public.player_showcase_picks k where k.player_id = p_player), '{}'::jsonb),
     'legacy_picks', coalesce((select jsonb_object_agg(lp.unit::text, lp.season)
       from public.player_legacy_picks lp where lp.player_id = p_player), '{}'::jsonb),
