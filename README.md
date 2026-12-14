@@ -1458,8 +1458,8 @@ i `CHANGELOG.md`.
 | Workflow | Kiedy | Co robi |
 |---|---|---|
 | `ci.yml` | każdy push i PR (bez budowy APK) | wersja i changelog, import, kompilacja skryptów, test dymny, testy logiki, testy bazy (pgTAP) |
-| `push-plugin.yml` | push i PR ze zmianami w `tools/android/push_plugin/`, `tools/android/google_plugin/` albo `tools/android/ads_plugin/` (albo ręcznie) | budowa AAR wtyczek push, logowania Google i reklam |
-| `release.yml` | tag `vX.Y.Z` | CI, debug APK, GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji, AAB i jego wgranie na test wewnętrzny w Google Play (ADR 0138) |
+| `push-plugin.yml` | push i PR ze zmianami w `tools/android/push_plugin/`, `tools/android/google_plugin/`, `tools/android/ads_plugin/` albo `tools/android/icon_plugin/` (albo ręcznie) | budowa AAR wtyczek push, logowania Google, reklam i zimowej ikony |
+| `release.yml` | tag `vX.Y.Z` | CI, debug APK (z wtyczką zimowej ikony i sprawdzeniem scalonego manifestu, ADR 0155: bez aliasu zimy job kończy się błędem), GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji, AAB i jego wgranie na test wewnętrzny w Google Play (ADR 0138) |
 | `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release; z zaznaczonym `play_internal` AAB idzie też na test wewnętrzny |
 | `prepare-release.yml` | Actions → Przygotuj wydanie → Run workflow | changelog z PR-ów, nowa wersja, PR „Wydanie X.Y.Z” |
 | `dependabot.yml` | co miesiąc | PR z aktualizacjami akcji |
@@ -1482,8 +1482,8 @@ scripts/ui/      HUD
 scripts/net/     klient Supabase: konto anonimowe, sesja, tryb offline
 config/          wzór konfiguracji Supabase (właściwy plik poza repo)
 tests/           testy headless (run_tests.gd, check_compile.gd, test_*.gd)
-tools/           narzędzia (version.py, changelog.py i ich testy) i wtyczki Androida (android/push_plugin, google_plugin, ads_plugin)
-addons/          wtyczka edytora dunhold_push: AAR push i konfiguracja Firebase w eksporcie Androida
+tools/           narzędzia (version.py, changelog.py i ich testy) i wtyczki Androida (android/push_plugin, google_plugin, ads_plugin, icon_plugin)
+addons/          wtyczki edytora dunhold_*: AAR wtyczek Androida w eksporcie (push z Firebase, logowanie Google, reklamy, zimowa ikona)
 supabase/        backend PvP: config.toml, migracje SQL i testy RLS (pgTAP)
 .github/         workflowy CI/CD i skrypty instalacji Godota
 .claude/skills/  skille dla agenta AI, także bezpieczeństwa i review (zob. CLAUDE.md)
