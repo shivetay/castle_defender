@@ -1,6 +1,6 @@
 # ADR 0035: Serwer liczy dolną granicę zużycia towarów
 
-- **Status:** przyjęty
+- **Status:** przyjęty, punkt „Cięciwa” zmieniony przez [[ADR/0156-towar-z-dwoch-przepisow-nie-zjada-tolerancji|ADR 0156]]
 - **Data:** 2026-11-30
 - **Issue:** #493
 
