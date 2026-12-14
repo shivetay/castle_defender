@@ -17,6 +17,7 @@ Klient sieciowy PvP (Supabase). W kliencie **tylko** klucz publishable/`anon` �
 | `push_notifications.gd` | Push (#30, ADR 0012): wtyczka Androida DunholdPush, kiedy pytać o zgodę, format tokenu i treść zapisu do `push_token`; plan lokalnych powiadomień o końcu budowy z kolejki (`build_plan`) |
 | `google_auth.gd` | Logowanie kontem Google (#292, ADR 0032): nonce, treści żądań `grant_type=id_token` (powiązanie i logowanie), konflikt `identity_already_exists`, komunikaty |
 | `google_sign_in.gd` | Wtyczka Androida DunholdGoogle (Credential Manager): token ID Google dla `SupabaseClient.link_google` |
+| `launcher_icon.gd` | Zimowa ikona gry na telefonie (ADR 0155): ikona z flag motywu w chwili wyjścia do tła (`GameTheme.winter_icon`) i wywołanie wtyczki Androida DunholdIcon |
 | `defense_log.gd` | Ostatnie obrony gracza (#99): zniszczone budynki z `attacks.destroyed` do odbudowy (`Ruins`); historia obron z Edge Function `defense_history` (#29, #328) |
 | `attack_replay.gd` | Powtórka obrony (#29): kontrakt `attack_replay`, sprawdzenie armii, seedów i wyniku z serwera |
 | `ranking_board.gd` | Rankingi PvP (#27) i PvE (#242): odpowiedź `ranking`, wiersze tabeli, liga wiersza w sezonie (#640) |

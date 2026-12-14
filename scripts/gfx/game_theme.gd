@@ -2,20 +2,21 @@ class_name GameTheme
 extends RefCounted
 ## Motyw sezonowy z panelu admina (#729, ADR 0143). Motywy są w kodzie gry, panel tylko wybiera i planuje: motyw `X`
 ## to flaga `event.theme.X` w `feature_flags` (okno czasu serwera jak każda flaga), a jego ustawienia leżą w `metadata`:
-## przełączniki części (`title`, `terrain`, `buildings`, `snowfall`, `festive`, domyślnie włączone) i baner na ekranie
-## startowym (`banner_pl`, `banner_en`). `normal` nie ma flagi: działa, gdy żaden znany motyw nie jest aktywny. Przy
-## kilku aktywnych wygrywa później rozpoczęty (bez początku = najwcześniej), przy remisie pierwszy po kluczu.
-## Treść z panelu jest niezaufana: zły przełącznik jest włączony, zły baner daje tekst domyślny.
+## przełączniki części (`title`, `terrain`, `buildings`, `snowfall`, `festive`, `icon`, domyślnie włączone) i baner
+## na ekranie startowym (`banner_pl`, `banner_en`). `normal` nie ma flagi: działa, gdy żaden znany motyw nie jest
+## aktywny. Przy kilku aktywnych wygrywa później rozpoczęty (bez początku = najwcześniej), przy remisie pierwszy
+## po kluczu. Treść z panelu jest niezaufana: zły przełącznik jest włączony, zły baner daje tekst domyślny.
 ## Motyw wybiera się raz przy starcie gry z cache flag (`current`); tylko warstwa wizualna, bez wpływu na symulację.
+## Wyjątek: ikonę gry na telefonie (`icon`, ADR 0155) LauncherIcon wybiera przy wyjściu do tła z flag w tej chwili.
 
 const NORMAL := "normal"
 const WINTER := "winter"
 ## Motywy wbudowane w grę, które panel może włączyć (`normal` nie ma flagi).
 const KNOWN: Array[String] = [WINTER]
 const FLAG_PREFIX := "event.theme."
-enum Part { TITLE, TERRAIN, BUILDINGS, SNOWFALL, FESTIVE }
+enum Part { TITLE, TERRAIN, BUILDINGS, SNOWFALL, FESTIVE, ICON }
 ## Klucze przełączników w `metadata` (indeks = Part).
-const PART_KEYS: Array[String] = ["title", "terrain", "buildings", "snowfall", "festive"]
+const PART_KEYS: Array[String] = ["title", "terrain", "buildings", "snowfall", "festive", "icon"]
 ## Najdłuższy baner (znaki); ten sam limit sprawdza baza (`*_theme_flags.sql`).
 const BANNER_MAX := 36
 const FESTIVE_BANNER := "Wesołych Świąt!"
@@ -24,7 +25,7 @@ const FESTIVE_BANNER := "Wesołych Świąt!"
 static var current := GameTheme.new()
 
 var id := NORMAL
-var _parts: Array[bool] = [true, true, true, true, true]
+var _parts: Array[bool] = [true, true, true, true, true, true]
 var _banner_pl := ""
 var _banner_en := ""
 
@@ -45,6 +46,11 @@ func winter_title() -> bool:
 ## Świąteczny ekran startowy: spokojny gród, Mikołaj, choinka i baner (ADR 0143 punkt 4).
 func festive_title() -> bool:
 	return winter_title() and has(Part.FESTIVE)
+
+
+## Zimowa ikona gry na ekranie telefonu (ADR 0155).
+func winter_icon() -> bool:
+	return id == WINTER and has(Part.ICON)
 
 
 ## Baner w bieżącym języku: tekst z panelu albo domyślny.

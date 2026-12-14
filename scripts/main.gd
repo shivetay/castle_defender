@@ -1160,9 +1160,21 @@ func _notification(what: int) -> void:
 			if net != null:
 				net.flush()
 			_schedule_build_notices()
+			if what == NOTIFICATION_APPLICATION_PAUSED:
+				_apply_launcher_icon()
 		NOTIFICATION_APPLICATION_FOCUS_IN:
 			_in_background = false
 			_cancel_build_notices()
+
+
+## Ikona gry z motywu przy wyjściu do tła (ADR 0155): flagi z sesji (mogły się odświeżyć), bez klienta sieci z cache.
+func _apply_launcher_icon() -> void:
+	var plugin := LauncherIcon.plugin()
+	if plugin == null:
+		return
+	var flags: FeatureFlags = net.flags if net != null else FeatureFlags.load_from()
+	var server_ms := flags.server_now_ms(int(Time.get_unix_time_from_system() * 1000.0), Time.get_ticks_msec())
+	LauncherIcon.apply(plugin, flags, server_ms)
 
 
 ## Nadrabia czas nieobecności i podaje w komunikacie, ile surowców przybyło.

@@ -1,10 +1,12 @@
 extends TestCase
 ## Motywy sezonowe z panelu admina (#729, ADR 0143): wybór motywu z flag `event.theme.*` (okno czasu serwera,
 ## później rozpoczęty wygrywa, nieznane pomijane), niezaufane `metadata` (przełączniki części, baner PL/EN),
-## cache flag przy starcie i migracja z walidacją w bazie.
+## cache flag przy starcie, przełącznik zimowej ikony gry (ADR 0155) i migracje z walidacją w bazie.
 
 const PATH := "user://test_game_theme_flags.json"
 const MIGRATION := "res://supabase/migrations/20270120100000_theme_flags.sql"
+## Najnowsza wersja walidacji (private.theme_flags_check) z przełącznikiem `icon`.
+const ICON_MIGRATION := "res://supabase/migrations/20270207100000_theme_icon.sql"
 ## 2026-12-11T12:00:00Z
 const NOON := 1_796_990_400_000
 const P := GameTheme.Part
@@ -27,6 +29,7 @@ func test_normal_without_theme_flags() -> bool:
 	for part: int in P.values():
 		assert_true(not t.has(part), "zwykły motyw nie włącza żadnej części")
 	assert_true(not t.winter_title() and not t.festive_title(), "zwykły ekran startowy")
+	assert_true(not t.winter_icon(), "zwykła ikona gry")
 	assert_eq(GameTheme.new().id, GameTheme.NORMAL, "nowy obiekt to zwykły motyw")
 	return true
 
@@ -35,6 +38,7 @@ func test_winter_follows_flag_window() -> bool:
 	var on := GameTheme.from_flags(_flags([_row("event.theme.winter", true)]), NOON)
 	assert_eq(on.id, GameTheme.WINTER, "włączona flaga bez okna: zima")
 	assert_true(on.winter_title() and on.festive_title(), "wszystkie części domyślnie włączone")
+	assert_true(on.winter_icon(), "zimowa ikona domyślnie włączona")
 	var off := GameTheme.from_flags(_flags([_row("event.theme.winter", false)]), NOON)
 	assert_eq(off.id, GameTheme.NORMAL, "wyłączona flaga: zwykły")
 	var later := GameTheme.from_flags(_flags([_row("event.theme.winter", true, "2026-12-11T13:00:00Z")]), NOON)
@@ -74,6 +78,20 @@ func test_metadata_parts() -> bool:
 	assert_true(not no_title.winter_title() and not no_title.festive_title(), "bez ekranu startowego nie ma też świąt")
 	var junk := GameTheme.from_flags(_flags([_row("event.theme.winter", true, null, null, "x")]), NOON)
 	assert_true(junk.festive_title(), "metadata nie jest słownikiem: wszystko domyślne")
+	return true
+
+
+## Ikona gry (ADR 0155) to osobna część: wyłącza ją tylko `icon`, inne części jej nie ruszają.
+func test_icon_part() -> bool:
+	assert_eq(GameTheme.PART_KEYS[P.ICON], "icon", "klucz przełącznika ikony")
+	var off := GameTheme.with_metadata(GameTheme.WINTER, {"icon": false})
+	assert_true(not off.winter_icon() and not off.has(P.ICON), "icon: false wyłącza ikonę")
+	assert_true(off.festive_title() and off.has(P.TERRAIN), "reszta motywu zostaje")
+	var rest_off := {"title": false, "terrain": false, "buildings": false, "snowfall": false, "festive": false}
+	assert_true(GameTheme.with_metadata(GameTheme.WINTER, rest_off).winter_icon(), "sama ikona bez reszty motywu")
+	assert_true(GameTheme.with_metadata(GameTheme.WINTER, {"icon": "nie"}).winter_icon(), "zły typ: włączona")
+	assert_true(not GameTheme.with_metadata("autumn", {}).winter_icon(), "inny motyw nie daje zimowej ikony")
+	assert_true(off.key() != GameTheme.with_metadata(GameTheme.WINTER, {}).key(), "przełącznik ikony zmienia klucz")
 	return true
 
 
@@ -139,7 +157,10 @@ func test_migration_validates_theme_metadata() -> bool:
 	assert_true(sql.contains("bad_theme_metadata"), "błąd walidacji")
 	assert_true(sql.contains("'event.theme.%'"), "wyzwalacz tylko dla motywów")
 	assert_true(sql.contains("<= %d" % GameTheme.BANNER_MAX), "limit banera jak w kliencie")
-	for k: String in GameTheme.PART_KEYS:
-		assert_true(sql.contains("'%s'" % k), "przełącznik %s" % k)
 	assert_true(sql.contains("('event.theme.winter', 'event'"), "wiersz startowy zimy")
+	var latest := FileAccess.get_file_as_string(ICON_MIGRATION)
+	assert_true(latest.contains("create or replace function private.theme_flags_check()"), "nowa walidacja")
+	assert_true(latest.contains("<= %d" % GameTheme.BANNER_MAX), "limit banera bez zmian")
+	for k: String in GameTheme.PART_KEYS:
+		assert_true(latest.contains("'%s'" % k), "przełącznik %s" % k)
 	return true
