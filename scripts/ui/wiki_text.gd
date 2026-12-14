@@ -464,6 +464,8 @@ static func squad_entry() -> Entry:
 			RecruitmentConfig.men(UnitTypes.Unit.ARCHER, RecruitmentConfig.SQUAD_SIZE),
 			RecruitmentConfig.men(UnitTypes.Unit.ARCHER, RecruitmentConfig.SQUAD_SIZE / 2)])
 	e.body.append(Lang.t("Limit armii i Garnizon liczą miejsca. Siła w bitwie zależy od miejsc, nie od liczby ludzi."))
+	e.body.append(Lang.t("Oddziały jednej jednostki, które razem mieszczą się w %d miejscach, połączysz przyciskiem %s na ekranie Wojsko, za %d żywności od każdego wchłoniętego oddziału. Garnizon Dworu łączy się tylko z garnizonem.") % [
+			RecruitmentConfig.SQUAD_SIZE, Lang.t(RecruitPanel.MERGE_LABEL), RecruitmentConfig.MERGE_FOOD])
 	e.body.append(Lang.t("Strzelcy i lekka piechota kosztują więcej, bo ich miejsce to więcej ludzi."))
 	return e
 
