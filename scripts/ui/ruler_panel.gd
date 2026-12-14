@@ -11,6 +11,8 @@ extends Node2D
 ## Władcy sezonowi (#871): na dole przycisk „Wybierz władcę” (serwer nie ma jeszcze wyboru na sezon, a gracz ma
 ## odblokowanych władców) albo tytuł draftu („Draft władców”, „Draft generałów”, #826), gdy gracz jest w trwającym
 ## drafcie top 4.
+## Wygląd (#60, ADR 0158): pod tarczą ozdoba z pokazu (PortraitOrnaments), a dotknięcie dużego portretu otwiera
+## ekran „Wygląd władcy” (RulerLookPanel).
 
 signal closed
 signal mail_pressed
@@ -20,8 +22,10 @@ signal season_pressed
 signal action_pressed
 ## Dotknięto kufra Skarbca (#832).
 signal treasury_pressed
+## Dotknięto dużego portretu (#60): ekran „Wygląd władcy”.
+signal look_pressed
 
-enum Target { NONE = -1, CLOSE = 100, MAIL = 101, SEASON = 102, ACTION = 103, TREASURY = 104 }
+enum Target { NONE = -1, CLOSE = 100, MAIL = 101, SEASON = 102, ACTION = 103, TREASURY = 104, LOOK = 105 }
 
 const CHOOSE_ACTION := "Wybierz władcę"
 const ACTION_SIZE := Vector2(76, 14)
@@ -41,6 +45,8 @@ const PORTRAIT_INSET := 4
 const CREST_SIZE := Vector2(PortraitArt.SIZE * PORTRAIT_SCALE + 2 * PORTRAIT_INSET, 64)
 ## Odstęp tekstu od ramki portretu i odstępy wokół listwy nad perkiem z badań.
 const GAP := 4
+## Z ozdobą pod tarczą (#60) linie zaczynają się o tyle px niżej: ozdoba wychodzi LARGE_DROP px pod tarczę.
+const ORNAMENT_SPACE := PortraitOrnaments.LARGE_DROP - GAP
 const RULE_GAP := 3
 const LINE_H := PixelFont.LINE
 
@@ -60,6 +66,10 @@ var league := -1
 var league_line := ""
 ## Napis przycisku władców sezonowych (#871); pusty: bez przycisku.
 var action_label := ""
+## Zestaw portretu na pokazie (#60, ADR 0157, PortraitSets); -1: bez zestawu.
+var portrait_set := -1
+## Ozdoba pod portretem na pokazie (#60, ADR 0158, PortraitOrnaments); -1: bez ozdoby.
+var portrait_ornament := -1
 var _pressed: int = Target.NONE
 
 
@@ -109,9 +119,9 @@ static func close_rect(box: Rect2) -> Rect2:
 
 ## Okienko z `head` liniami pod portretem i `perk` liniami perka z badań (0, gdy perka nie ma), wyśrodkowane
 ## nad dolnym paskiem HUD-u.
-## Z `action` na dole jest jeszcze przycisk władców sezonowych.
-static func box_rect(view: Vector2, head: int, perk: int, action: bool = false) -> Rect2:
-	var h := PAD + int(CREST_SIZE.y) + GAP + head * LINE_H + PAD
+## Z `action` na dole jest jeszcze przycisk władców sezonowych, a z `ornament` miejsce na ozdobę pod tarczą.
+static func box_rect(view: Vector2, head: int, perk: int, action: bool = false, ornament: bool = false) -> Rect2:
+	var h := PAD + int(CREST_SIZE.y) + GAP + head * LINE_H + PAD + (ORNAMENT_SPACE if ornament else 0)
 	if perk > 0:
 		h += 2 * RULE_GAP + 2 + perk * LINE_H
 	if action:
@@ -133,23 +143,28 @@ static func crest_rect(box: Rect2) -> Rect2:
 
 ## Portret 2× w górnej, prostej części tarczy.
 static func portrait_rect(box: Rect2) -> Rect2:
+	return portrait_in(crest_rect(box))
+
+
+## Portret 2× na tarczy `crest` (też w podglądzie ekranu „Wygląd władcy”).
+static func portrait_in(crest: Rect2) -> Rect2:
 	var side := float(PortraitArt.SIZE * PORTRAIT_SCALE)
-	return Rect2(crest_rect(box).position + Vector2(PORTRAIT_INSET, PORTRAIT_INSET), Vector2(side, side))
+	return Rect2(crest.position + Vector2(PORTRAIT_INSET, PORTRAIT_INSET), Vector2(side, side))
 
 
-## Pierwsza linia tekstu pod portretem.
-static func text_top(box: Rect2) -> float:
-	return crest_rect(box).end.y + GAP
+## Pierwsza linia tekstu pod portretem (z `ornament` pod ozdobą).
+static func text_top(box: Rect2, ornament: bool = false) -> float:
+	return crest_rect(box).end.y + GAP + (ORNAMENT_SPACE if ornament else 0)
 
 
 ## Wysokość listwy nad perkiem z badań (pod `head` liniami).
-static func rule_y(box: Rect2, head: int) -> float:
-	return text_top(box) + head * LINE_H + RULE_GAP
+static func rule_y(box: Rect2, head: int, ornament: bool = false) -> float:
+	return text_top(box, ornament) + head * LINE_H + RULE_GAP
 
 
 ## Pierwsza linia perka z badań.
-static func perk_top(box: Rect2, head: int) -> float:
-	return rule_y(box, head) + 2 + RULE_GAP
+static func perk_top(box: Rect2, head: int, ornament: bool = false) -> float:
+	return rule_y(box, head, ornament) + 2 + RULE_GAP
 
 
 ## Nazwa perka z technologii, który działa w zamku z epoki `castle_age`; pusta, gdy perka jeszcze nie ma.
@@ -195,7 +210,12 @@ static func info_lines(line: String, innate: String, r: Research, castle_age: in
 ## Okienko dla obecnych linii władcy na ekranie `view`.
 func box_for(view: Vector2) -> Rect2:
 	return box_rect(view, head_lines(player_line, innate_text, league_line).size(), perk_lines(research, age).size(),
-			not action_label.is_empty())
+			not action_label.is_empty(), has_ornament())
+
+
+## Czy pod tarczą jest ozdoba, którą klient umie narysować.
+func has_ornament() -> bool:
+	return PortraitOrnaments.valid(portrait_ornament)
 
 
 func target_at(p: Vector2, view: Vector2) -> int:
@@ -210,6 +230,8 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		return Target.SEASON
 	if not action_label.is_empty() and action_rect(box).has_point(p):
 		return Target.ACTION
+	if crest_rect(box).has_point(p):
+		return Target.LOOK
 	return Target.NONE
 
 
@@ -228,6 +250,9 @@ func activate(t: int) -> void:
 	elif t == Target.TREASURY:
 		visible = false
 		treasury_pressed.emit()
+	elif t == Target.LOOK:
+		visible = false
+		look_pressed.emit()
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -265,13 +290,13 @@ func _draw() -> void:
 	var perk := perk_lines(research, age)
 	var box := box_for(view)
 	PixelUi.popup(self, view, box, ruler_name)
-	PixelUi.crest(self, crest_rect(box), PixelUi.theme_age)
-	draw_texture_rect(PortraitArt.ruler_texture(ruler_id), portrait_rect(box), false)
-	_draw_lines(box, head, text_top(box))
+	var orn := has_ornament()
+	RulerLook.draw_ruler_crest(self, crest_rect(box), ruler_id, portrait_set, portrait_ornament, PixelUi.theme_age)
+	_draw_lines(box, head, text_top(box, orn))
 	if not perk.is_empty():
 		var inner := box.grow(-PAD)
-		PixelUi.divider_line(self, inner.position.x, inner.end.x, rule_y(box, head.size()))
-		_draw_lines(box, perk, perk_top(box, head.size()))
+		PixelUi.divider_line(self, inner.position.x, inner.end.x, rule_y(box, head.size(), orn))
+		_draw_lines(box, perk, perk_top(box, head.size(), orn))
 	var mail := mail_rect(box)
 	Hud.paint_button(self, mail, "", _pressed == Target.MAIL, false)
 	PixelIcons.draw_scroll(self, PixelUi.icon_pos(mail, PixelIcons.SIZE))

@@ -224,9 +224,16 @@ var shop_panel: ShopPanel
 var mail_panel: MailPanel
 ## Skarbiec (#832) z okienka władcy.
 var treasury_panel: TreasuryPanel
+## Ekran „Wygląd władcy” (#60, ADR 0158) z dużego portretu w okienku władcy.
+var ruler_look_panel: RulerLookPanel
+## Wybór wyglądu złożony, gdy żądanie Skarbca było w drodze (np. okresowe odświeżenie); idzie po jego odpowiedzi.
+var _pending_look_pick: Dictionary = {}
 ## Stan Skarbca z pliku (offline) i konto, dla którego go wczytano.
 var _treasury_file: TreasuryNet.State = null
 var _treasury_file_user := "-"
+## Liga proporca na Dworze (#60) i stan Skarbca, z którego ją wzięto: pokaz parsuje się raz na nowy stan, nie co klatkę.
+var _pennant_state: TreasuryNet.State = null
+var _pennant_cached := -1
 ## Tablica (#707, ADR 0085): Wieści; najwyższe obejrzane id z NewsBoard.PATH (herold, gdy jest nowsza).
 var news_panel: NewsPanel
 ## Ekran „Nowy sezon” (#640) po zerowaniu zamku na start sezonu.
@@ -666,6 +673,12 @@ func _ready() -> void:
 	treasury_panel.pick_requested.connect(_on_treasury_pick)
 	treasury_panel.trophy_requested.connect(_on_treasury_trophy)
 	ruler_panel.treasury_pressed.connect(_open_treasury)
+	ruler_look_panel = RulerLookPanel.new()
+	ruler_look_panel.visible = false
+	layer.add_child(ruler_look_panel)
+	ruler_look_panel.closed.connect(_on_overlay_closed)
+	ruler_look_panel.pick_requested.connect(_on_look_pick)
+	ruler_panel.look_pressed.connect(_open_ruler_look)
 	news_panel = NewsPanel.new()
 	news_panel.visible = false
 	layer.add_child(news_panel)
@@ -702,6 +715,7 @@ func _ready() -> void:
 	new_season_panel.visible = false
 	layer.add_child(new_season_panel)
 	new_season_panel.ruler_picked.connect(_on_new_season_ruler)
+	new_season_panel.look_pick_requested.connect(_on_look_pick)
 	info_popup = InfoPopup.new()
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
@@ -746,6 +760,7 @@ func _ready() -> void:
 		onboarding = OnboardingPanel.new()
 		layer.add_child(onboarding)
 		onboarding.finished.connect(_on_onboarding_finished)
+		onboarding.look_pick_requested.connect(_on_look_pick)
 		onboarding.open()
 		hud.overlay = true
 		hud.message = Lang.t("Wybierz władcę i nazwij zamek")
@@ -792,6 +807,8 @@ func _ready() -> void:
 	net.news_loaded.connect(_on_news_loaded)
 	net.trophies_loaded.connect(_on_trophies_loaded)
 	net.treasury_loaded.connect(_on_treasury_loaded)
+	if onboarding != null:
+		onboarding.look.open(_treasury_state(), net.is_online())  # krok „Wygląd” z kolekcji z pliku (#60)
 	net.legacy_loaded.connect(_on_legacy_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
@@ -2639,7 +2656,8 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	var intel := _scout_intel(bot, player, army)
 	# plan i kafelki tylko dla 1. fali, a panel mówi, ile oddziałów czeka w rezerwie (#691)
 	var front := _plan_front(army, player)
-	planner.open(bot, attack_plan, army.slice(0, front), grid.age(), intel, _target_banner(player))
+	var shown := _target_showcase(player)
+	planner.open(bot, attack_plan, army.slice(0, front), grid.age(), intel, shown.banner_league(), shown.pennant_league)
 	attack_panel.reserves = army.size() - front
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
 	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
@@ -3727,7 +3745,8 @@ func _on_replay_loaded(data: Dictionary, error: String) -> void:
 	_replay = r
 	_replaying = true
 	replay_panel.visible = false
-	planner.open(r.target(), AttackPlan.new(), r.castle.army, grid.age(), ScoutIntel.new(), _banner_league())
+	planner.open(r.target(), AttackPlan.new(), r.castle.army, grid.age(), ScoutIntel.new(), _banner_league(),
+			_pennant_league())
 	planner.show_plan = false
 	camera.look_at_world(Vector2(r.target().grid.buildings[r.target().objective].get_center() * TerrainMap.CELL))
 	_quick = false
@@ -4091,6 +4110,7 @@ func _on_season_reset(season: int, first_seed: int) -> void:
 	new_season_panel.get_parent().move_child(new_season_panel, -1)  # nad panelami
 	new_season_panel.open(season, net.season)
 	new_season_panel.set_rulers(net.rulers)
+	new_season_panel.look.open(_treasury_state(), net.is_online())  # strona „Wygląd” (#60)
 	new_season_panel.accepted.connect(_on_season_accepted.bind(season, first_seed), CONNECT_ONE_SHOT)
 	net.load_season()  # wynik poprzedniego sezonu i uprawnienia nowego
 	net.load_rulers()  # odblokowani władcy i wynik draftu (#871)
@@ -4504,6 +4524,8 @@ func _on_portrait_pressed() -> void:
 	var season: SeasonState = net.season if net != null else null
 	var league := season.badge_league(season.server_now(Time.get_ticks_msec())) if season != null else -1
 	ruler_panel.action_label = _ruler_action(net.rulers if net != null else null)
+	ruler_panel.portrait_set = _portrait_set()
+	ruler_panel.portrait_ornament = _portrait_ornament()
 	ruler_panel.open(identity.ruler, Lang.t("Gracz: %s · Zamek: %s") % [identity.player_name, identity.castle_name],
 			research, grid.age(), league, SeasonText.league_line(season) if league >= 0 else "")
 	if net != null:
@@ -4599,6 +4621,13 @@ func _on_treasury_trophy(season: int, league: int, place: int) -> void:
 
 ## Stan Skarbca z serwera: do pliku (offline), do otwartego panelu, kropka na kufrze i proporzec na Donżonie.
 func _on_treasury_loaded(state: TreasuryNet.State, error: String) -> void:
+	if not _pending_look_pick.is_empty():
+		var body := _pending_look_pick
+		_pending_look_pick = {}
+		if net != null and net.pick_showcase(body):
+			return  # nowy stan przyjdzie z odpowiedzią wyboru
+		state = null
+		error = SupabaseClient.NETWORK_ERROR
 	if state != null and net != null:
 		var seen := TreasuryNet.seen_season(TreasuryNet.CACHE_PATH, net.user_id())
 		if treasury_panel.visible:
@@ -4609,7 +4638,15 @@ func _on_treasury_loaded(state: TreasuryNet.State, error: String) -> void:
 		treasury_panel.set_state(state, error)
 	if ruler_panel.visible:
 		ruler_panel.treasury_news = _treasury_news()
+		ruler_panel.portrait_set = _portrait_set()
+		ruler_panel.portrait_ornament = _portrait_ornament()
 		ruler_panel.queue_redraw()
+	ruler_look_panel.set_state(state, error)
+	if onboarding != null:
+		onboarding.look.set_state(state, error)
+		onboarding.queue_redraw()
+	new_season_panel.look.set_state(state, error)
+	new_season_panel.queue_redraw()
 	if state != null:
 		queue_redraw()
 
@@ -4627,14 +4664,56 @@ func _banner_league() -> int:
 	return net.legacy.best_league()
 
 
-## Proporzec na Donżonie zamku gracza `player` (#832): z pokazu jego karty celu; bot i cel spoza kart bez proporca.
-func _target_banner(player: PlayerCastle) -> int:
-	if player == null:
-		return -1
-	for t in target_picker.targets:
-		if t.player_id == player.defender_id:
-			return t.showcase.banner_league()
-	return -1
+## Liga proporca na własnym Dworze (#60, ADR 0157), z pokazu w stanie Skarbca; -1 bez proporca.
+func _pennant_league() -> int:
+	var state := _treasury_state()
+	if state != _pennant_state:
+		_pennant_state = state
+		_pennant_cached = Showcase.parse(state.showcase).pennant_league if state != null else -1
+	return _pennant_cached
+
+
+## Własny zestaw portretu (#60, ADR 0157) ze stanu Skarbca, także z pliku offline; -1 bez zestawu.
+func _portrait_set() -> int:
+	var state := _treasury_state()
+	return state.shown_portrait() if state != null else -1
+
+
+## Własna ozdoba pod portretem (#60, ADR 0158) ze stanu Skarbca, także z pliku offline; -1 bez ozdoby.
+func _portrait_ornament() -> int:
+	var state := _treasury_state()
+	return state.shown_ornament() if state != null else -1
+
+
+## Duży portret w okienku władcy: ekran „Wygląd władcy” z ostatnim stanem Skarbca, odświeżanym z serwera.
+func _open_ruler_look() -> void:
+	_tick()
+	hud.overlay = true
+	var online := net != null and net.is_online()
+	ruler_look_panel.open(_treasury_state(), online, identity.ruler if identity != null else Rulers.DEFAULT)
+	if online and (net.load_treasury() or net.is_treasury_busy()):
+		ruler_look_panel.look.busy = true
+	hud.message = Lang.t(RulerLookPanel.TITLE)
+
+
+## Wybór wyglądu (ekran „Wygląd władcy”, onboarding, „Nowy sezon”): jedno żądanie `showcase`, odpowiedź
+## w `_on_treasury_loaded`. Bez sieci (albo gdy żądanie Skarbca jeszcze trwa) wybór wraca z błędem gońca.
+func _on_look_pick(body: Dictionary) -> void:
+	if net != null and net.is_treasury_busy():
+		_pending_look_pick = body
+		return
+	if net == null or not net.pick_showcase(body):
+		_on_treasury_loaded(null, SupabaseClient.NETWORK_ERROR)
+
+
+## Pokaz gracza atakowanego zamku (#832) z jego karty celu (proporce na Donżonie i Dworze); bot i cel spoza kart
+## dostają pusty pokaz.
+func _target_showcase(player: PlayerCastle) -> Showcase:
+	if player != null:
+		for t in target_picker.targets:
+			if t.player_id == player.defender_id:
+				return t.showcase
+	return Showcase.new()
 
 
 ## Poczta z panelu władcy (#411): tylko online, skrzynka z serwera. Gdy pobranie już trwa, panel dostanie je
@@ -5655,6 +5734,8 @@ func _draw() -> void:
 	# w bitwie stany z bitwy; poza nią ruiny po ataku PvP (#99)
 	CastleView.draw_buildings(self, grid, textures, battle_states if battle_view != null and not _on_target_map() else _ruin_states,
 			{}, _banner_league())
+	ambient.pennant_league = _pennant_league()
+	hud.portrait_set = _portrait_set()
 	if not queue.orders.is_empty():
 		_draw_progress(queue.orders[0].building_id)
 		for extra in queue.orders[0].extra_ids:

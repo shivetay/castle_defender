@@ -7,13 +7,17 @@ extends Node2D
 ## wczytuje wyniki. Łapie wszystkie dotknięcia, więc nic nie trafia do mapy ani HUD.
 ## Władcy (#871, ADR 0112): pod wynikami linia o drafcie poprzedniego sezonu. Gracz z odblokowanymi władcami po „Dalej”
 ## wybiera władcę na sezon (Kasztelan zaznaczony); „Zaczynam” wysyła wybór na serwer i czeka na odpowiedź.
+## Wygląd (#60, ADR 0158): gracz z zestawem portretu albo ozdobą na końcu dostaje stronę „Wygląd władcy” z tym samym
+## wyborem co na ekranie wyglądu (RulerLook); dopiero „Zaczynam” na niej zaczyna sezon.
 
 ## Gracz zaczyna sezon (po wyborze władcy, gdy był).
 signal accepted
 ## Gracz wybrał władcę na sezon; main wysyła wybór i odpowiada przez choose_done.
 signal ruler_picked(ruler: String)
+## Wybór wyglądu do wysłania (#60, treść z TreasuryNet.portrait_request albo ornament_request).
+signal look_pick_requested(body: Dictionary)
 
-enum Page { RESULTS, CHOOSE }
+enum Page { RESULTS, CHOOSE, LOOK }
 
 const WIDTH := 266
 const PANEL_TOP := Hud.BAR_H + 15
@@ -34,9 +38,12 @@ var selected := Rulers.DEFAULT
 ## Wybór czeka na serwer.
 var busy := false
 var status := ""
+## Wybór wyglądu (#60): stan Skarbca, władca w podglądzie, połączenie.
+var look := RulerLook.new()
 
 var _pressed := false
 var _pressed_pick := -1
+var _pressed_look: int = RulerLook.Target.NONE
 
 
 func open(season_number: int, season_state: SeasonState) -> void:
@@ -48,6 +55,7 @@ func open(season_number: int, season_state: SeasonState) -> void:
 	status = ""
 	_pressed = false
 	_pressed_pick = -1
+	_pressed_look = RulerLook.Target.NONE
 	visible = true
 	queue_redraw()
 
@@ -69,6 +77,11 @@ func wants_choice() -> bool:
 	return rulers != null and rulers.can_choose()
 
 
+## Czy na końcu jest strona „Wygląd władcy”: gracz ma zestaw portretu albo ozdobę.
+func wants_look() -> bool:
+	return look.has_items()
+
+
 func choices() -> Array[String]:
 	return rulers.choices() if rulers != null else [Rulers.DEFAULT] as Array[String]
 
@@ -76,15 +89,19 @@ func choices() -> Array[String]:
 func start_label() -> String:
 	if busy:
 		return BUSY
-	return Lang.t(NEXT) if page == Page.RESULTS and wants_choice() else Lang.t(SeasonText.NEW_SEASON_START)
+	var more := (page == Page.RESULTS and (wants_choice() or wants_look())) or (page == Page.CHOOSE and wants_look())
+	return Lang.t(NEXT) if more else Lang.t(SeasonText.NEW_SEASON_START)
 
 
-## Odpowiedź serwera na wybór władcy: sukces (albo wybór już zapisany wcześniej) zaczyna sezon, inny błąd zostaje
-## na ekranie i „Zaczynam” spróbuje jeszcze raz.
+## Odpowiedź serwera na wybór władcy: sukces (albo wybór już zapisany wcześniej) zaczyna sezon albo przechodzi do
+## wyglądu, inny błąd zostaje na ekranie i „Zaczynam” spróbuje jeszcze raz.
 func choose_done(error: String) -> void:
 	busy = false
 	if error.is_empty() or error == "ruler_chosen":
-		finish()
+		if wants_look():
+			_open_look(selected)
+		else:
+			finish()
 		return
 	status = RulerNet.error_text(error)
 	queue_redraw()
@@ -106,8 +123,18 @@ func _start() -> void:
 		status = ""
 		queue_redraw()
 		ruler_picked.emit(selected)
+	elif page == Page.RESULTS and wants_look():
+		_open_look(rulers.locked_fix() if rulers != null else Rulers.DEFAULT)
 	else:
 		finish()
+
+
+## Strona „Wygląd władcy” z władcą `ruler` w podglądzie.
+func _open_look(ruler: String) -> void:
+	look.ruler = ruler
+	look.reset_focus()
+	page = Page.LOOK
+	queue_redraw()
 
 
 # --- Układ (bez stanu, testy) ------------------------------------------------------------------
@@ -158,6 +185,11 @@ static func lines(season_state: SeasonState, season_number: int, rulers_state: R
 	return out
 
 
+## Treść strony „Wygląd władcy” (RulerLook.AREA) pod wstęgą, na środku panelu.
+static func look_area(view: Vector2) -> Rect2:
+	return Rect2(floorf((view.x - RulerLook.AREA.x) / 2), first_line_y(), RulerLook.AREA.x, RulerLook.AREA.y)
+
+
 ## Portrety na stronie wyboru władcy, pod linią podpowiedzi.
 static func pick_rects(view: Vector2, count: int) -> Array[Rect2]:
 	return SeasonRulerPanel.pick_rects(view.x / 2.0, first_line_y() + LINE_H + 3, count)
@@ -180,19 +212,28 @@ func _input(event: InputEvent) -> void:
 	var view := get_viewport_rect().size
 	var hit := start_rect(view).has_point(touch.position)
 	var pick := pick_at(touch.position, view)
+	var tile := look.target_at(touch.position, look_area(view)) if page == Page.LOOK else RulerLook.Target.NONE
 	if touch.pressed:
 		_pressed = hit
 		_pressed_pick = pick
+		_pressed_look = tile
 		queue_redraw()
 		return
 	var was := _pressed
 	var was_pick := _pressed_pick
+	var was_look := _pressed_look
 	_pressed = false
 	_pressed_pick = -1
+	_pressed_look = RulerLook.Target.NONE
 	queue_redraw()
 	if was and hit:
 		SoundFx.click()
 		_start()
+	elif was_look != RulerLook.Target.NONE and was_look == tile:
+		SoundFx.click()
+		var body := look.tap(tile)
+		if not body.is_empty():
+			look_pick_requested.emit(body)
 	elif was_pick >= 0 and was_pick == pick and not busy:
 		SoundFx.click()
 		selected = choices()[pick]
@@ -221,6 +262,8 @@ func _draw() -> void:
 	PixelUi.ribbon(self, box, SeasonText.new_season_title(number), ta, true)
 	if page == Page.CHOOSE:
 		_draw_choose(view)
+	elif page == Page.LOOK:
+		look.draw(self, look_area(view), _pressed_look)
 	else:
 		_draw_results(view, box)
 	PixelUi.accent_button(self, start_rect(view), start_label(), ta, _pressed)
