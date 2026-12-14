@@ -4,7 +4,8 @@
 -- o tym samym id, do zera, bez przenoszenia. Spreparowany klient mógł więc przed zapisem zamku przenumerować oddział
 -- albo przenieść jego jednostki do nowego oddziału tego samego rodzaju i polegli wracali do armii.
 --
--- Teraz reszta poległych (ponad to, co odjął oddział o ich id) schodzi z innych oddziałów tego samego rodzaju:
+-- Teraz reszta poległych (ponad to, co odjął oddział o ich id) schodzi z oddziałów tego samego rodzaju (także z drugiego
+-- wpisu o tym samym id):
 -- najpierw spoza garnizonu Dworu (zadanie GARRISON = 6), potem z garnizonu, w obu grupach w kolejności zamku.
 -- Rodzaj bierze się z wpisu armii ataku (`attacks.attacker_army`) na miejscu oddziału w `attacks.attacker_squads`;
 -- bez niego (atak sprzed tych kolumn) reszta przepada jak dotąd. Uczciwy telefon odsyła poległych w ich oddziale
@@ -80,7 +81,9 @@ begin
             if v_id <> r.squad_id then
               continue;
             end if;
-          elsif v_kind is null or v_id = r.squad_id
+          -- bez wykluczenia po id: oddział z kolejki ma już tylko to, co zostało, a powtórzone id (spreparowany
+          -- zapis, serwer ich nie odrzuca) nie chowa jednostek przed resztą poległych
+          elsif v_kind is null
               or private.json_int(v_squads -> j -> 1, 0, 1000) is distinct from v_kind
               or (v_id = any (v_garrison)) <> v_pass then
             continue;
