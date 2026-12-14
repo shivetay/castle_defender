@@ -227,6 +227,9 @@ var treasury_panel: TreasuryPanel
 ## Stan Skarbca z pliku (offline) i konto, dla którego go wczytano.
 var _treasury_file: TreasuryNet.State = null
 var _treasury_file_user := "-"
+## Liga proporca na Dworze (#60) i stan Skarbca, z którego ją wzięto: pokaz parsuje się raz na nowy stan, nie co klatkę.
+var _pennant_state: TreasuryNet.State = null
+var _pennant_cached := -1
 ## Tablica (#707, ADR 0085): Wieści; najwyższe obejrzane id z NewsBoard.PATH (herold, gdy jest nowsza).
 var news_panel: NewsPanel
 ## Ekran „Nowy sezon” (#640) po zerowaniu zamku na start sezonu.
@@ -4632,7 +4635,10 @@ func _banner_league() -> int:
 ## Liga proporca na własnym Dworze (#60, ADR 0157), z pokazu w stanie Skarbca; -1 bez proporca.
 func _pennant_league() -> int:
 	var state := _treasury_state()
-	return Showcase.parse(state.showcase).pennant_league if state != null else -1
+	if state != _pennant_state:
+		_pennant_state = state
+		_pennant_cached = Showcase.parse(state.showcase).pennant_league if state != null else -1
+	return _pennant_cached
 
 
 ## Pokaz gracza atakowanego zamku (#832) z jego karty celu (proporce na Donżonie i Dworze); bot i cel spoza kart
