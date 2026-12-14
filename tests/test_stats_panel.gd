@@ -349,3 +349,18 @@ func test_resource_and_good_rows_show_source_tip() -> bool:
 	assert_true(up.end.y <= last.position.y, "przy dole listy nad wierszem")
 	assert_true(up.position.x >= last.position.x and up.end.x <= last.end.x, "długi dymek przycięty do wiersza")
 	return true
+
+
+## Odświeżenie, które skraca listę (towar znika ze Zbrojowni), chowa dymek: przytrzymany wiersz mógł się przesunąć.
+func test_tip_hides_when_rows_change() -> bool:
+	var p := StatsPanel.new()
+	var one := StatsPanel.row(StatsPanel.Icon.RES, 0, "a")
+	var two := StatsPanel.row(StatsPanel.Icon.RES, 1, "b")
+	p.set_rows([[one, two], [], [], [[], [], [], []]])
+	p.set("_pressed", StatsPanel.TIP_TARGET + 1)
+	p.set_rows([[one, two], [], [], [[], [], [], []]])
+	assert_eq(p.get("_pressed"), StatsPanel.TIP_TARGET + 1, "ta sama lista: dymek zostaje")
+	p.set_rows([[one], [], [], [[], [], [], []]])
+	assert_eq(p.get("_pressed"), StatsPanel.Target.NONE, "krótsza lista: dymek znika")
+	p.free()
+	return true

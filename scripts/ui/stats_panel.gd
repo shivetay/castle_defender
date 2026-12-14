@@ -113,9 +113,13 @@ func close() -> void:
 	closed.emit()
 
 
-## Nowe wiersze (z build()); przewinięcie zostaje, ale nie dalej niż koniec listy.
+## Nowe wiersze (z build()); przewinięcie zostaje, ale nie dalej niż koniec listy. Gdy lista zmieniła długość
+## (towar zniknął ze Zbrojowni), przytrzymany wiersz mógł się przesunąć, więc dymek się chowa.
 func set_rows(new_tabs: Array) -> void:
+	var before := rows().size()
 	tabs = new_tabs
+	if _pressed >= TIP_TARGET and rows().size() != before:
+		_pressed = Target.NONE
 	scroll = clampi(scroll, 0, max_scroll(rows().size(), visible_rows(_view(), tab)))
 	queue_redraw()
 
