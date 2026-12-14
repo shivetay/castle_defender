@@ -19,7 +19,7 @@ Druga runda ustaleń #1069 (14.12.2026) zamknęła, co trafia do sklepu, skąd b
 ## Decyzja
 
 1. **Zakres.** Teraz sprzedaje się tylko za złoto z gry. Sprzedaż za gotówkę to osobny ticket po #888 (Google Play Billing).
-2. **Co w sklepie.** 5 zestawów portretu z postrzępionym dołem tarczy (id 6–10) i 3 ozdoby pod portretem (rogi, flagi, trąby).
+2. **Co w sklepie.** 10 zestawów portretu z postrzępionym dołem tarczy (5 kształtów w 2 wariantach barw, id 6–15) i 3 ozdoby pod portretem (rogi, flagi, trąby).
    W katalogu `cosmetic_items` mają sposób zdobycia `shop` i `admin` (admin może je też nadać, #1068). Zestawy idą do podkategorii „Sklepowe”, ozdoby do kategorii
    „Ozdoby pod portretem”. Zestawy ligowe (id 0–5) zostają bez zmian i nie są na sprzedaż.
    Wycięcie liczone od dołu tarczy, jako ułamek jej wysokości:
@@ -29,7 +29,9 @@ Druga runda ustaleń #1069 (14.12.2026) zamknęła, co trafia do sklepu, skąd b
    - **Rozdarta płachta:** 13 nierównych strzępów: 0,04; 0,14; 0,08; 0,22; 0,12; 0,02; 0,18; 0,10; 0,26; 0,06; 0,16; 0,05; 0,20.
    - **Trzy języki:** dwa wąskie wcięcia w 1/3 i 2/3 szerokości, 0,28.
 3. **Kolory, ramki i ceny.** Pole i ramka każdego zestawu są inne niż ligowe, żeby nie wyglądały na wywalczone. Najpierw
-   powstają makiety, po 2 warianty na kształt. Kod rysujący powstaje dopiero po akceptacji, a kolory idą do palety
+   powstają makiety, po 2 warianty na kształt. Po makiecie (14.12.2026) do sklepu idą oba warianty: A (id 6–10) ma
+   pole w jednej barwie i ramkę w tej barwie, B (id 11–15) pole dzielone w słup z bielą i ramkę z odcinków bieli
+   i barwy. Barwy kształtów po kolei: czerwień, błękit, zieleń, czerń, piaskowa (z palet epok, żadna ligowa). Kod rysujący powstaje dopiero po akceptacji, a kolory idą do palety
    (zasada 2 z `CLAUDE.md`). Cena zestawu to 250 zł, ozdoby 150 zł, obie TYMCZASOWE. Cena jest polem oferty w panelu admina.
 4. **Miejsce w grze.** Grupa „Kosmetyka” w sklepie w Targu. Karta pokazuje element na portrecie gracza. Po zakupie karta
    pokazuje „Kupione”.
