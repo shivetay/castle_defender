@@ -11,6 +11,19 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.17.0] - 2026-12-14
+
+### Dodane
+
+- Reklamy: łączny limit na dobę ustawiany w panelu admina (#1054)
+- Ustawienia: Prywatność reklam tylko tam, gdzie prawo jej wymaga (#1056)
+- Zimowa ikona gry na telefonie w motywie zimy (#1058)
+
+### Naprawione
+
+- Licznik limitu w budowie, zwiad bez surowców, zasięg zimą i fale od nowa po resecie (#1055)
+- Atak: gdy brakuje graczy o podobnym rankingu, gra pokazuje najbliższych (#1057)
+
 ## [0.16.0] - 2026-12-13
 
 Gra jest wciąż we wczesnym dostępie (early access).
