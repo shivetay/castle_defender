@@ -20,6 +20,10 @@ extends Node2D
 ## Wóz kupca (#268, ADR 0120) to ten sam panel w trybie `merchant`: wstęga „Wóz kupca”, bez zakładek i pinezek,
 ## w miejscu zakładek „Odjeżdża za 2 h”, jedna grupa ofert wozu. Oferta z ceną ma „Kup 100 Zł”, a kupiona
 ## w tej wizycie przygaszone „Kupione”. Po odjeździe lista znika.
+## Kosmetyka (#1069, ADR 0159) jest w zakładce Dekoracje na podwójnej karcie: nazwa, rodzaj elementu i „Kup 250 Zł”,
+## a po prawej podgląd na portrecie gracza w rozmiarze karty celu (zestaw z jego ozdobą albo ozdoba pod jego
+## zestawem). Kupiona ma przygaszone „Kupione” i obok „Załóż”, które otwiera ekran „Wygląd władcy” (nic nie zakłada
+## się samo).
 
 signal closed
 signal claim_requested(offer_id: int)
@@ -27,12 +31,14 @@ signal claim_requested(offer_id: int)
 signal ad_requested(offer_id: int, resource: int)
 ## Gracz przypiął albo odpiął ofertę (#860): cała lista do zapisu w profilu.
 signal pins_changed(pins: Array[int])
+## „Załóż” na karcie kupionej kosmetyki (#1069): ekran „Wygląd władcy”.
+signal look_requested
 
 ## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; pin_target(pin_key): pinezka
-## karty, zawsze poniżej PIN (także ujemny klucz reklamy).
-enum Target { NONE = -1, CHOICE = 10, TAB = 20, CLOSE = 100, CARD = 1000, PIN = -1000 }
+## karty, zawsze poniżej PIN (także ujemny klucz reklamy); WEAR: „Załóż” na karcie kupionej kosmetyki.
+enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CLOSE = 100, CARD = 1000, PIN = -1000 }
 enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT }
-## Zakładki Targu (#860) od lewej; Dekoracje czekają na oferty dekoracji (na razie puste).
+## Zakładki Targu (#860) od lewej; w Dekoracjach jest kosmetyka (#1069).
 enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS }
 
 const TITLE := "Targ"
@@ -43,6 +49,11 @@ const LIMIT_LABEL := "Limit na dziś"
 const BUY_LABEL := "Kup %d Zł"
 const OWNED_LABEL := "Służy"
 const MERCHANT_TITLE := "Wóz kupca"
+## Kosmetyka (#1069): rodzaj elementu pod nazwą, „Załóż” obok „Kupione” i linia po zakupie.
+const COSMETIC_SET_LABEL := "Zestaw portretu"
+const COSMETIC_ORNAMENT_LABEL := "Ozdoba pod portretem"
+const WEAR_LABEL := "Załóż"
+const BOUGHT_STATUS := "Kupiono:"
 const BOUGHT_LABEL := "Kupione"
 const LEAVES := "Odjeżdża za %s"
 const LEFT := "Wóz kupca odjechał"
@@ -85,11 +96,17 @@ const CHOICE_W := 28
 const CLOSE_SIZE := Vector2(76, 14)
 ## Przeciągnięcie o tyle pikseli przewija o jedną grupę.
 const DRAG_STEP := 22
+## Podgląd kosmetyki (#1069): tarcza karty celu, niższa o miejsce na ozdobę pod nią, w ramce karty.
+const CREST := Vector2(TargetPicker.CREST_SIZE.x, CARD_H - 2 * PixelUi.PANEL_BORDER - PortraitOrnaments.CARD_DROP)
 
 var economy: Economy
 ## Generałowie zamku i jego epoka (#599): generał ze sklepu, który już służy, i oferty z wyższej epoki.
 var generals: Generals
 var castle_age := 0
+## Wygląd gracza do podglądu kosmetyki (#1069): władca, zestaw i ozdoba na pokazie (-1: bez).
+var ruler := Rulers.DEFAULT
+var look_set := PortraitSets.NONE
+var look_ornament := PortraitOrnaments.NONE
 ## Kolejka budowy zamku: skrócenie budowy działa tylko przy zleceniu w toku.
 var queue: BuildQueue
 var groups: Array[ShopNet.Group] = []
@@ -115,6 +132,8 @@ var pending_offer := 0
 ## Pierwsza widoczna grupa.
 var first := 0
 var _pressed: int = Target.NONE
+## Gdzie palec dotknął ekranu: „Załóż” podświetla się tylko na tej karcie.
+var _press_at := Vector2(-1, -1)
 var _drag := 0.0
 var _dragged := false
 var _tick_left := 0.0
@@ -212,10 +231,13 @@ func empty_text() -> String:
 	return Lang.t(EMPTY_PINNED) if tab == Tab.PINNED else Lang.t(EMPTY_TAB)
 
 
-## Zakładka oferty (#860) z jej typu: generał ze sklepu, złoto, a reszta (surowce, wóz, skrócenie, ×2) to Surowce.
+## Zakładka oferty (#860) z jej typu: generał ze sklepu, kosmetyka w Dekoracjach, złoto, a reszta (surowce, wóz,
+## skrócenie, ×2) to Surowce.
 static func category(o: ShopNet.Offer) -> int:
 	if o.kind == ShopNet.Kind.GENERAL:
 		return Tab.GENERALS
+	if o.kind == ShopNet.Kind.COSMETIC:
+		return Tab.DECOR
 	if o.kind == ShopNet.Kind.RESOURCE and o.resource == EconomyConfig.Res.GOLD:
 		return Tab.GOLD
 	return Tab.RESOURCES
@@ -294,6 +316,12 @@ func show_offline() -> void:
 func claim_done(claim: Dictionary, now_ms: int) -> void:
 	pending_offer = 0
 	var o := find_offer(groups, int(claim.get("offer_id", 0)))
+	if o != null and o.kind == ShopNet.Kind.COSMETIC:
+		# kosmetyka (#1069): raz na zawsze, karta od razu pokazuje „Kupione” i „Załóż”
+		o.owned = true
+		status = Lang.t(BOUGHT_STATUS) + " " + o.name
+		queue_redraw()
+		return
 	if o != null and merchant:
 		o.bought = true
 	elif o != null:
@@ -304,11 +332,16 @@ func claim_done(claim: Dictionary, now_ms: int) -> void:
 
 
 ## Serwer odrzucił odbiór (kod z `shop_claim`).
+## Kosmetyka, którą gracz już ma (`already_owned`, np. nadana przez admina), dostaje „Kupione” od razu.
 func claim_failed(error: String) -> void:
+	var o := find_offer(groups, pending_offer)
 	pending_offer = 0
 	if error == SupabaseClient.NETWORK_ERROR:
 		offline = true
 	status = ShopNet.error_text(error)
+	if o != null and o.kind == ShopNet.Kind.COSMETIC and error == "already_owned":
+		o.owned = true
+		status = Lang.t(ShopNet.COSMETIC_OWNED)
 	queue_redraw()
 
 
@@ -345,6 +378,9 @@ static func card_state(o: ShopNet.Offer, now_ms: int, amounts: Array[int], caps:
 	if o.kind == ShopNet.Kind.GENERAL:
 		# generał ze sklepu: raz, bez odnowienia; miejsce i złoto sprawdza main przed zakupem, a rozstrzyga serwer
 		return CardState.OWNED if owned else CardState.READY
+	if o.kind == ShopNet.Kind.COSMETIC:
+		# kosmetyka (#1069): raz na zawsze; złoto sprawdza main przed zakupem, a rozstrzyga serwer
+		return CardState.OWNED if o.owned else CardState.READY
 	if o.ad:
 		return ad_card_state(o, amounts, caps, building)
 	if o.ready_at_ms > now_ms:
@@ -418,7 +454,7 @@ static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 		CardState.NO_BUILD:
 			return Lang.t(NO_BUILD_LABEL)
 		CardState.OWNED:
-			return Lang.t(OWNED_LABEL)
+			return Lang.t(BOUGHT_LABEL if o.kind == ShopNet.Kind.COSMETIC else OWNED_LABEL)
 		CardState.BOUGHT:
 			return Lang.t(BOUGHT_LABEL)
 	return Lang.t(CLAIM_LABEL)
@@ -466,9 +502,10 @@ static func card_rect(view: Vector2, row: int, slot_index: int, slots: int = 1) 
 			Vector2(slots * CARD_W + (slots - 1) * CARD_GAP, CARD_H))
 
 
-## Ile miejsc w rzędzie zajmuje karta: generał ze sklepu (#599) dwa, żeby zmieścić portret i całą premię.
+## Ile miejsc w rzędzie zajmuje karta: generał ze sklepu (#599) i kosmetyka (#1069) dwa, żeby zmieścić portret
+## albo podgląd obok tekstu.
 static func offer_slots(o: ShopNet.Offer) -> int:
-	return 2 if o.kind == ShopNet.Kind.GENERAL else 1
+	return 2 if o.kind == ShopNet.Kind.GENERAL or o.kind == ShopNet.Kind.COSMETIC else 1
 
 
 ## Karty ofert grupy po kolei; oferta, która nie mieści się już w rzędzie (ShopNet.MAX_OFFERS miejsc), dostaje pusty
@@ -499,6 +536,23 @@ static func portrait_pos(card: Rect2) -> Vector2:
 ## Szerokość tekstu karty generała (podwójnej, obok portretu); nazwa jest o PIN_W węższa, bo stoi za pinezką.
 static func general_text_w() -> int:
 	return 2 * CARD_W + CARD_GAP - 2 * CARD_PAD - PortraitArt.SIZE - 2
+
+
+## Podgląd kosmetyki (#1069): prawy górny róg karty, od ramki; ozdoba pod tarczą kończy się nad dolną ramką.
+static func crest_rect(card: Rect2) -> Rect2:
+	return Rect2(card.position + Vector2(card.size.x - CARD_PAD - CREST.x, PixelUi.PANEL_BORDER), CREST)
+
+
+## Szerokość tekstu karty kosmetyki (podwójnej, obok podglądu); nazwa jest o PIN_W węższa.
+static func cosmetic_text_w() -> int:
+	return 2 * CARD_W + CARD_GAP - 2 * CARD_PAD - int(CREST.x) - 2
+
+
+## „Załóż” na karcie kupionej kosmetyki: obok przycisku „Kupione”, do podglądu.
+static func wear_rect(card: Rect2) -> Rect2:
+	var b := button_rect(card)
+	var left := b.end.x + 2
+	return Rect2(left, b.position.y, crest_rect(card).position.x - 2 - left, BUTTON_H)
 
 
 ## Ikona oferty z panelu admina (12×12): prawy górny róg karty, od wiersza nazwy.
@@ -588,6 +642,8 @@ func target_at(p: Vector2, view: Vector2) -> int:
 				continue
 			if not merchant and pin_rect(card).has_point(p):
 				return pin_target(pin_key(g.offers[i]))
+			if g.offers[i].kind == ShopNet.Kind.COSMETIC and g.offers[i].owned and wear_rect(card).has_point(p):
+				return Target.WEAR
 			if g.offers[i].id == choosing_offer:
 				for res in ShopNet.BOOST_RESOURCES:
 					if choice_rect(card, res).has_point(p):
@@ -604,6 +660,9 @@ func activate(t: int) -> void:
 		return
 	if t >= Target.TAB and t < Target.TAB + Tab.size():
 		select_tab(t - Target.TAB)
+		return
+	if t == Target.WEAR:
+		look_requested.emit()
 		return
 	if t < Target.PIN:
 		toggle_pin(pin_from_target(t))
@@ -626,6 +685,10 @@ func activate(t: int) -> void:
 		return
 	var now := _now_ms()
 	var st := card_state(o, now, _amounts(), _caps(), pending_offer, _building(), _owned(o))
+	if st == CardState.OWNED and o.kind == ShopNet.Kind.COSMETIC:
+		status = Lang.t(ShopNet.COSMETIC_OWNED)
+		queue_redraw()
+		return
 	if st == CardState.OWNED or st == CardState.BOUGHT:
 		status = ShopNet.error_text("already_owned" if st == CardState.OWNED else "bought")
 		queue_redraw()
@@ -714,6 +777,7 @@ func _input(event: InputEvent) -> void:
 	var t := target_at(touch.position, _view())
 	if touch.pressed:
 		_pressed = t
+		_press_at = touch.position
 		_drag = 0.0
 		_dragged = false
 		queue_redraw()
@@ -757,7 +821,8 @@ func _draw() -> void:
 		else:
 			_draw_groups(view)
 	if not status.is_empty() and not offline:
-		var claimed := status.begins_with(Lang.t("Odebrano:")) or status == Lang.t("Odebrano nagrodę")
+		var claimed := status.begins_with(Lang.t("Odebrano:")) or status == Lang.t("Odebrano nagrodę") \
+				or status.begins_with(Lang.t(BOUGHT_STATUS))
 		var col := Palette.VALID if claimed else Palette.INK if status == Lang.t("Wybierz surowiec") \
 				else Palette.ACCENT
 		PixelFont.draw_right(self, close_rect(view).position.x - 4, close_rect(view).position.y + 3,
@@ -826,8 +891,8 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 		PixelIcons.draw_pin(self, pin_icon_pos(r), pins.has(pin_key(o)))
 	var name_at := r.position + Vector2(name_left(), NAME_Y)
 	var row := r.position + Vector2(CARD_PAD, AMOUNT_Y)
-	if o.icon >= 0 and o.kind != ShopNet.Kind.GENERAL:
-		# ikona z panelu admina (#673) w prawym górnym rogu zamiast ikony typu; generał ma tam portret
+	if o.icon >= 0 and o.kind != ShopNet.Kind.GENERAL and o.kind != ShopNet.Kind.COSMETIC:
+		# ikona z panelu admina (#673) w prawym górnym rogu zamiast ikony typu; generał ma tam portret, kosmetyka podgląd
 		PixelIcons.draw_shop(self, shop_icon_pos(r), o.icon)
 	match o.kind:
 		ShopNet.Kind.GENERAL:
@@ -836,6 +901,8 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 					or state == CardState.BUSY else Palette.LOCKED[1])
 			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w() - PIN_W), Palette.INK)
 			PixelFont.draw_text(self, row, PixelFont._fit(Lang.t(Generals.MAIN_PERKS[o.general]), general_text_w()), Palette.THATCH[2])
+		ShopNet.Kind.COSMETIC:
+			_draw_cosmetic(r, o)
 		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST:
 			# ikona typu w prawym górnym rogu, nazwa obok niej
 			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)
@@ -869,6 +936,23 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 		PixelUi.accent_button(self, button, label, PixelUi.theme_age, pressed)
 	else:
 		Hud.paint_button(self, button, label, pressed, true)
+	if o.kind == ShopNet.Kind.COSMETIC and state == CardState.OWNED:
+		var wear := wear_rect(r)
+		PixelUi.accent_button(self, wear, Lang.t(WEAR_LABEL), PixelUi.theme_age,
+				_pressed == Target.WEAR and wear.has_point(_press_at))
+
+
+
+## Kosmetyka (#1069): nazwa, rodzaj elementu i podgląd na portrecie gracza w rozmiarze karty celu.
+func _draw_cosmetic(r: Rect2, o: ShopNet.Offer) -> void:
+	var is_set := o.cosmetic_kind == ShopNet.COSMETIC_SET
+	PixelFont.draw_text(self, r.position + Vector2(name_left(), NAME_Y), PixelFont._fit(o.name, cosmetic_text_w() - PIN_W),
+			Palette.INK)
+	PixelFont.draw_text(self, r.position + Vector2(CARD_PAD, AMOUNT_Y), PixelFont._fit(Lang.t(COSMETIC_SET_LABEL if is_set
+			else COSMETIC_ORNAMENT_LABEL), cosmetic_text_w()), Palette.THATCH[2])
+	RulerLook.draw_card_crest(self, crest_rect(r), ruler, o.cosmetic_item if is_set else look_set,
+			look_ornament if is_set else o.cosmetic_item, PixelUi.theme_age)
+
 
 
 ## Wiersz pod nazwą dla skrócenia i ×2: „-30 min”, „-25% min 15 min”, „×2 Dr 1 h”.

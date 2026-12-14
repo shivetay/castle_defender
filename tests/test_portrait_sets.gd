@@ -209,7 +209,7 @@ func test_shop_shapes() -> bool:
 func test_shop_shield_layers() -> bool:
 	var leagues := _rgba(Palette.LEAGUES + Palette.LEAGUE_SHADES)
 	var sizes: Array[Vector2i] = [Vector2i(RulerPanel.CREST_SIZE), Vector2i(TargetPicker.CREST_SIZE),
-			Vector2i(RankingPanel.CREST_SIZE), Vector2i(RulerLook.SET_TILE) - Vector2i(6, 6)]
+			Vector2i(RankingPanel.CREST_SIZE), Vector2i(RulerLook.SET_TILE) - Vector2i(6, 6), Vector2i(ShopPanel.CREST)]
 	var ramp := PixelUi.frame_ramp(1)
 	for size in sizes:
 		for set_id in range(PortraitSets.SHOP_FIRST, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT):
