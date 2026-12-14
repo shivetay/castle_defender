@@ -10,18 +10,22 @@ extends Node2D
 ## przygaszona. Na końcu stoją przygaszone jednostki z bieżącej epoki, którym brakuje widocznej
 ## w drzewku technologii albo budynku (#503): stan w szczegółach mówi, co zbadać lub postawić. Dotknięcie kafelka pokazuje szczegóły: koszt z utrzymaniem, brakujące towary
 ## z budynkiem, który je robi, szkolenie, a w ostatnim rzędzie wybór oddziału: Nowy albo istniejący
-## oddział tego rodzaju z zajętymi miejscami (pełne są przygaszone).
+## oddział tego rodzaju z zajętymi miejscami (pełne są przygaszone). Gdy oddziały tego rodzaju razem mieszczą się
+## w rozmiarze oddziału, na końcu rzędu stoi Połącz (Recruitment.merge, żywność za każdy wchłonięty oddział;
+## bez niej przycisk jest przygaszony, a dotknięcie mówi koszt).
 ## Przycisk Opis przełącza szczegóły: koszt → opis jednostki → produkcja cywilna (postawieni
 ## wytwórcy: chata drwala, drzewcarz i inni) → zapas zbrojowni (towary do jednostek) → koszt.
 ## Dolne przyciski są mniejsze niż w reszcie HUD-u, a między nimi stoi pasek zapasu zbrojowni:
 ## ikona towaru i liczba sztuk (dotknięcie pokazuje zapas z nazwami w szczegółach).
 
 signal train_requested(unit: int, squad_id: int)
+## Dotknięto Połącz: łączenie oddziałów rodzaju `unit` (Recruitment.merge).
+signal merge_requested(unit: int)
 signal closed
 ## Dotknięto licznika armii w tytule (okienko z limitem, InfoText.army).
 signal limit_pressed
 
-enum Target { NONE = -1, CLOSE = 1, TRAIN = 2, INFO = 3, LIMIT = 4, STOCK = 5, TILE = 200, SQUAD = 300, ERA = 400 }
+enum Target { NONE = -1, CLOSE = 1, TRAIN = 2, INFO = 3, LIMIT = 4, STOCK = 5, MERGE = 6, TILE = 200, SQUAD = 300, ERA = 400 }
 ## Tryb szczegółów pod kafelkami: koszt, opis, produkcja cywilna albo zapas zbrojowni.
 enum DetailMode { COST, INFO, PRODUCTION, STOCK }
 
@@ -60,6 +64,7 @@ const TILE_NAME_IN := 9
 ## Wcięcie tekstu szczegółów od granicy treści, z dala od ramki panelu (#673).
 const TEXT_IN := 3
 const NEW_SQUAD_LABEL := "Nowy"
+const MERGE_LABEL := "Połącz"
 ## Dolne przyciski (Koszt/Opis, Szkol, Zamknij): mniejsze niż Hud.BUTTON_SIZE, żeby między nimi
 ## zmieścił się pasek zapasu; wciąż ponad minimum 12×12 px z CLAUDE.md.
 const BUTTON_SIZE := Vector2(40, 12)
@@ -103,6 +108,9 @@ var age := 0
 var selected := 0
 ## Oddział, do którego trafi następna jednostka (Recruitment.NEW_SQUAD = nowy).
 var target_squad := Recruitment.NEW_SQUAD
+## Zwraca oddziały garnizonu Dworu (DefensePlan.garrison_ids, ustawia main): łączą się tylko między sobą
+## (Recruitment.merge). Bez niej żaden oddział nie jest w garnizonie.
+var garrison_ids := Callable()
 ## Co pokazują szczegóły: koszt, opis, produkcję cywilną albo zapas zbrojowni.
 var detail_mode := DetailMode.COST
 var content_left := float(Hud.CORNER_INSET)
@@ -334,13 +342,20 @@ static func requirement_named(items: Array, width: int) -> bool:
 
 
 ## Miejsca w rzędzie wyboru oddziału na całej szerokości treści: pierwsze to Nowy, dalej istniejące
-## oddziały.
-static func squad_rects(left: float, right: float, count: int) -> Array[Rect2]:
+## oddziały. Z `merge` koniec rzędu zajmuje Połącz (merge_rect).
+static func squad_rects(left: float, right: float, count: int, merge: bool = false) -> Array[Rect2]:
+	if merge:
+		right = merge_rect(right).position.x - GAP
 	var fit := int((right - left + GAP) / (SQUAD_W + GAP))
 	var out: Array[Rect2] = []
 	for i in mini(count, fit):
 		out.append(Rect2(left + i * (SQUAD_W + GAP), SQUAD_Y, SQUAD_W, SQUAD_H))
 	return out
+
+
+## Przycisk Połącz na prawym końcu rzędu oddziałów.
+static func merge_rect(right: float) -> Rect2:
+	return Rect2(right - SQUAD_W, SQUAD_Y, SQUAD_W, SQUAD_H)
 
 
 ## Linie szczegółów jednostki, już zawinięte do `width` px: [tekst, kolor]. Nazwa i stan dzielą
@@ -681,7 +696,7 @@ static func hint_rect(t: int, view: Vector2, left: float, right: float, count: i
 
 
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, count: int, squad_count: int = 0,
-		eras: int = 0) -> int:
+		eras: int = 0, merge: bool = false) -> int:
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
 	var era := Hud.hit(era_rects(right, eras), p) if eras > 0 else -1
@@ -695,7 +710,9 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 		return Target.TRAIN
 	if stock_rect(view, left, right).has_point(p):
 		return Target.STOCK
-	var sq := Hud.hit(squad_rects(left, right, squad_count), p)
+	if merge and merge_rect(right).has_point(p):
+		return Target.MERGE
+	var sq := Hud.hit(squad_rects(left, right, squad_count, merge), p)
 	if sq >= 0:
 		return Target.SQUAD + sq
 	var tile := Hud.hit(tile_rects(left, right, count), p)
@@ -768,7 +785,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, units().size(),
-			squad_options(recruitment, selected).size(), era_count(age))
+			squad_options(recruitment, selected).size(), era_count(age), can_merge())
 	if touch.pressed:
 		_pressed = t
 		return
@@ -799,11 +816,26 @@ func _activate(t: int) -> void:
 		detail_mode = DetailMode.STOCK
 	elif t == Target.LIMIT:
 		limit_pressed.emit()
+	elif t == Target.MERGE:
+		merge_requested.emit(selected)
 	elif t == Target.CLOSE:
 		close()
 
 
 # --- Rysowanie ---------------------------------------------------------------------------------
+
+## Oddziały garnizonu Dworu z `garrison_ids`.
+func garrison() -> Array[int]:
+	var out: Array[int] = []
+	if garrison_ids.is_valid():
+		out.assign(garrison_ids.call() as Array)
+	return out
+
+
+## Czy pokazać Połącz: wybrana jednostka jest na liście, a jej oddziały da się połączyć.
+func can_merge() -> bool:
+	return units().has(selected) and recruitment.can_merge(selected, garrison())
+
 
 ## Wynik próby szkolenia wybranej jednostki do `target_squad`, bez zmiany stanu. Przycisk Szkol
 ## gaśnie przy każdej przeszkodzie: pełna armia, kolejka albo oddział, brak surowców lub towarów.
@@ -995,9 +1027,14 @@ static func resource_items(cost: Array[int], amounts: Array[int]) -> Array:
 ## Rząd wyboru oddziału: Nowy i oddziały wybranej jednostki; pełne są przygaszone.
 func _draw_squads() -> void:
 	var options := squad_options(recruitment, selected)
-	var rects := squad_rects(content_left, content_right, options.size())
+	var merge := can_merge()
+	var rects := squad_rects(content_left, content_right, options.size(), merge)
 	for i in rects.size():
 		var sq := options[i]
 		var full := sq != Recruitment.NEW_SQUAD and recruitment.free_in_squad(sq) <= 0
 		PixelUi.framed_button(self, rects[i], squad_label(recruitment, selected, sq), PixelUi.theme_age,
 				sq == target_squad or _pressed == Target.SQUAD + i, full)
+	if merge:
+		var afford := economy.can_afford(recruitment.merge_cost(selected, garrison()))
+		PixelUi.framed_button(self, merge_rect(content_right), Lang.t(MERGE_LABEL), PixelUi.theme_age,
+				_pressed == Target.MERGE, not afford)

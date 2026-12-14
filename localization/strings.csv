@@ -2214,3 +2214,9 @@ Za wygląd:,For the look:
 "Zestawy z postrzępionym dołem tarczy i ozdoby kupisz za złoto w Targu, w zakładce Dekoracje. Każdy element kupujesz raz, na zawsze, a zakładasz go sam na ekranie %s.","Sets with a ragged shield bottom and ornaments can be bought for gold in the Market, on the Decorations tab. You buy each once, forever, and put it on yourself on the %s screen."
 Kup,Buy
 Kupić za %d Zł?,Buy for %d Gd?
+Połącz,Merge
+Brak oddziałów do połączenia,No squads to merge
+Najpierw serwer rozliczy straty ataku,The server must settle attack losses first
+"Połączono: %s, oddziały %d → %d (−%d %s)","Merged: %s, squads %d → %d (−%d %s)"
+Łączenie kosztuje %d %s,Merging costs %d %s
+"Oddziały jednej jednostki, które razem mieszczą się w %d miejscach, połączysz przyciskiem %s na ekranie Wojsko, za %d żywności od każdego wchłoniętego oddziału. Garnizon Dworu łączy się tylko z garnizonem.","Squads of one unit that fit together in %d slots can be merged with the %s button on the Army screen, for %d food per absorbed squad. The Manor garrison merges only with the garrison."

@@ -24,12 +24,13 @@ extends RefCounted
 ## wtedy start_any() wybiera budynek danego rodzaju z najkrótszą kolejką.
 
 enum Result { OK, NO_BUILDING, NEEDS_TECH, WRONG_AGE, QUEUE_FULL, ARMY_FULL, NO_RESOURCES, NO_GOODS,
-		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP, NOT_UNLOCKED }
+		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP, NOT_UNLOCKED, NOTHING_TO_MERGE, LOSSES_PENDING }
 
 const MESSAGES: Array[String] = ["", "Brak budynku do szkolenia", "Najpierw zbadaj technologię",
 		"Wymaga późniejszej epoki", "Kolejka szkolenia pełna", "Limit armii pełny: dotknij „Wojsko … (?)”", "Brak surowców",
 		"Brak towarów", "Oddział pełny", "W oddziale jest inny rodzaj jednostek", "Tylko w epoce I",
-		"Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”", "Jednostka dziedzictwa: zdobądź ją w sezonie"]
+		"Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”", "Jednostka dziedzictwa: zdobądź ją w sezonie",
+		"Brak oddziałów do połączenia", "Najpierw serwer rozliczy straty ataku"]
 
 ## Id „nowego oddziału” przy zleceniu szkolenia.
 const NEW_SQUAD := 0
@@ -131,6 +132,74 @@ func default_squad(unit: int) -> int:
 		if free_in_squad(s.id) > 0:
 			return s.id
 	return NEW_SQUAD
+
+
+## Miejsca zajęte w oddziale: wyszkoleni i szkoleni. Poległych czekających na serwer (`held`) nie ma, bo wtedy
+## nic się nie łączy (merge).
+func _used_in_squad(s: Squad) -> int:
+	return s.count + pending_for(s.id)
+
+
+## Pary [oddział, do którego dołącza] łączenia oddziałów rodzaju `unit` (merge). Każdy oddział w kolejności założenia
+## dołącza w całości do najwcześniejszego wcześniejszego oddziału, w którym się zmieści (razem najwyżej
+## RecruitmentConfig.SQUAD_SIZE miejsc); oddziałów się nie dzieli. Oddziały z `apart` (garnizon Dworu, #81) łączą się
+## tylko między sobą, a reszta tylko z resztą, więc garnizon nie rośnie ponad Dwór.
+func _merge_pairs(unit: int, apart: Array[int]) -> Array:
+	var pairs: Array = []
+	var kept: Array[Squad] = []
+	var used := {}
+	for s in squads_of(unit):
+		var into: Squad = null
+		for k in kept:
+			if apart.has(k.id) == apart.has(s.id) and int(used[k.id]) + _used_in_squad(s) <= RecruitmentConfig.SQUAD_SIZE:
+				into = k
+				break
+		if into == null:
+			kept.append(s)
+			used[s.id] = _used_in_squad(s)
+		else:
+			used[into.id] = int(used[into.id]) + _used_in_squad(s)
+			pairs.append([s, into])
+	return pairs
+
+
+## Czy oddziały rodzaju `unit` mają co łączyć (bez kosztu); Połącz pokazuje się tylko wtedy.
+func can_merge(unit: int, apart: Array[int] = []) -> bool:
+	return held.is_empty() and not _merge_pairs(unit, apart).is_empty()
+
+
+## Koszt łączenia oddziałów rodzaju `unit` w surowcach (Economy.spend): RecruitmentConfig.MERGE_FOOD żywności za
+## każdy wchłonięty oddział.
+func merge_cost(unit: int, apart: Array[int] = []) -> Array[int]:
+	var cost: Array[int] = []
+	cost.resize(EconomyConfig.count())
+	cost[EconomyConfig.Res.FOOD] = RecruitmentConfig.MERGE_FOOD * _merge_pairs(unit, apart).size()
+	return cost
+
+
+## Łączy oddziały rodzaju `unit`, które razem mieszczą się w RecruitmentConfig.SQUAD_SIZE (_merge_pairs). Jednostki
+## i zlecenia szkolenia przechodzą do oddziału, który zostaje, a żywność (merge_cost) schodzi z `economy`; liczba
+## jednostek w armii się nie zmienia, więc serwer (liczy armię po rodzajach) widzi ten sam stan. Póki serwer nie odjął strat ataku (`held`), nic się nie łączy:
+## odejmuje je po id oddziału, a wchłonięty oddział by zniknął i rozliczenie nie trafiłoby tam, gdzie gra trzyma poległych.
+func merge(unit: int, economy: Economy, apart: Array[int] = []) -> Result:
+	if not held.is_empty():
+		return Result.LOSSES_PENDING
+	var pairs := _merge_pairs(unit, apart)
+	if pairs.is_empty():
+		return Result.NOTHING_TO_MERGE
+	if not economy.spend(merge_cost(unit, apart)):
+		return Result.NO_RESOURCES
+	for pair: Array in pairs:
+		var from := pair[0] as Squad
+		var into := pair[1] as Squad
+		into.count += from.count
+		for o in orders:
+			if o.squad_id == from.id:
+				o.squad_id = into.id
+		if last_squad == from.id:
+			last_squad = into.id
+		squads.erase(from)
+	return Result.OK
 
 
 ## Wyszkolone oddziały jako lista [rodzaj, liczba] dla Battle.create_squads (#15), w kolejności

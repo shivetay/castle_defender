@@ -54,6 +54,8 @@ const GARRISON_PER_MANOR_LEVEL := 4
 const DESERT_MS := 3600 * 1000
 ## Najwięcej jednostek w jednym oddziale (oddział ma jeden rodzaj jednostek). TYMCZASOWE.
 const SQUAD_SIZE := 10
+## Żywność za każdy oddział wchłonięty przy łączeniu (Recruitment.merge). Decyzja balansowa właścicielki.
+const MERGE_FOOD := 250
 ## Skala armii (#862, ADR 0121): jedno miejsce w oddziale to tylu ludzi, zależnie od klasy (indeks = UnitClass).
 ## To tylko prezentacja: symulacja, limity, zapis i serwer liczą miejsca, a HP i atak jednostki są siłą całej grupy.
 ## Lekka 15, ciężka 10, strzelecka 20, szybka 5, specjalna 2.

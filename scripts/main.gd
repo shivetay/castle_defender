@@ -628,6 +628,8 @@ func _ready() -> void:
 	recruit_panel.visible = false
 	layer.add_child(recruit_panel)
 	recruit_panel.train_requested.connect(_on_train_requested)
+	recruit_panel.merge_requested.connect(_on_merge_requested)
+	recruit_panel.garrison_ids = func() -> Array[int]: return defense.garrison_ids()
 	recruit_panel.closed.connect(_on_overlay_closed)
 	generals_panel = GeneralsPanel.new()
 	generals_panel.visible = false
@@ -4048,6 +4050,30 @@ func _on_train_requested(unit: int, squad_id: int) -> void:
 		hud.message = RecruitPanel.missing_text(unit, goods, grid.age())
 	else:
 		hud.message = Lang.t(Recruitment.MESSAGES[result])
+
+
+## Połącz na ekranie Wojsko: oddziały rodzaju `unit`, które razem mieszczą się w oddziale, schodzą się w jeden
+## (Recruitment.merge); garnizon Dworu łączy się tylko z garnizonem. Póki wynik ataku czeka na serwer, nic się nie
+## łączy, bo serwer odejmie poległych po id oddziału: wynik w PendingFinish, atak w weryfikacji albo przerwana bitwa
+## (VerifyWait, #431) i straty w `held` (Recruitment.merge). Każdy wchłonięty oddział kosztuje RecruitmentConfig.MERGE_FOOD Ży.
+func _on_merge_requested(unit: int) -> void:
+	_tick()
+	if not _pending.body.is_empty() or not _verify.entries.is_empty():
+		hud.message = Lang.t(Recruitment.MESSAGES[Recruitment.Result.LOSSES_PENDING])
+		return
+	var before := recruitment.squads_of(unit).size()
+	var cost := recruitment.merge_cost(unit, defense.garrison_ids())[EconomyConfig.Res.FOOD]
+	var result := recruitment.merge(unit, economy, defense.garrison_ids())
+	if result == Recruitment.Result.NO_RESOURCES:
+		hud.message = Lang.t("Łączenie kosztuje %d %s") % [cost, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.FOOD]]
+		return
+	if result != Recruitment.Result.OK:
+		hud.message = Lang.t(Recruitment.MESSAGES[result])
+		return
+	hud.message = Lang.t("Połączono: %s, oddziały %d → %d (−%d %s)") % [Lang.short(UnitTypes.SHORT_NAMES[unit]), before,
+			recruitment.squads_of(unit).size(), cost, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.FOOD]]
+	recruit_panel.select(unit)
+	_save()
 
 
 ## Okienko surowca z górnego paska: zapas, produkcja z rozbiciem i jak zdobyć więcej.
