@@ -28,11 +28,13 @@ create function pg_temp.ornaments(p_id uuid) returns integer[] language sql as $
 $$;
 
 -- ---- katalog ----
-select is((select count(*)::int from public.cosmetic_items where kind = 'portrait_set'), 6, 'katalog: 6 zestawów');
-select is((select array_agg(item::integer order by item) from public.cosmetic_items where kind = 'portrait_set'),
+-- 6 ligowych i 10 ze sklepu (#1069, `*_shop_cosmetics.sql`, test w `shop_cosmetics_test.sql`)
+select is((select count(*)::int from public.cosmetic_items where kind = 'portrait_set'), 16, 'katalog: 16 zestawów');
+select is((select array_agg(item::integer order by item) from public.cosmetic_items
+    where kind = 'portrait_set' and subcategory = 'Ligowe'),
   '{0,1,2,3,4,5}'::integer[], 'katalog: zestawy ligowe 0..5');
 select ok((select bool_and(category = 'Zestawy portretu' and subcategory = 'Ligowe'
-    and obtained = '{league,admin}'::text[]) from public.cosmetic_items where kind = 'portrait_set'),
+    and obtained = '{league,admin}'::text[]) from public.cosmetic_items where kind = 'portrait_set' and item <= 5),
   'zestawy: kategoria Zestawy portretu, podkategoria Ligowe, z ligi i od admina');
 select is((select name_pl || ' / ' || name_en from public.cosmetic_items where kind = 'portrait_set' and item = 0),
   'Zestaw ligi Drewnianej / Wooden League set', 'nazwa zestawu Drewnianej PL/EN');
@@ -71,8 +73,8 @@ select throws_ok($$insert into public.entitlements (player_id, kind, item, sourc
     values ('00000000-0000-0000-0000-0000000061a1', 'portrait_ornament', 9, 'admin')$$, '23503', null,
   'ozdoby spoza katalogu nie zapiszesz');
 select throws_ok($$insert into public.entitlements (player_id, kind, item, source)
-    values ('00000000-0000-0000-0000-0000000061a1', 'portrait_set', 6, 'gold')$$, '23503', null,
-  'zestawu sklepu bez wiersza w katalogu nie zapiszesz');
+    values ('00000000-0000-0000-0000-0000000061a1', 'portrait_set', 99, 'gold')$$, '23503', null,
+  'zestawu bez wiersza w katalogu nie zapiszesz');
 select throws_ok($$insert into public.entitlements (player_id, kind, item, source)
     values ('00000000-0000-0000-0000-0000000061a1', 'banner', 0, 'admin')$$, '23514', null,
   'nieznany rodzaj odblokowania odrzucony');
@@ -167,7 +169,7 @@ select throws_ok($$insert into public.cosmetic_items (kind, item, category, subc
     values ('portrait_ornament', 3, 'Ozdoby pod portretem', 'Rogi', 'X', 'X', '{shop}')$$, '42501', null,
   'gracz nie dopisze elementu katalogu');
 select pg_temp.as_admin();
-select is((select count(*)::int from public.cosmetic_items), 9, 'admin czyta cały katalog');
+select is((select count(*)::int from public.cosmetic_items), 19, 'admin czyta cały katalog');
 select throws_ok($$update public.cosmetic_items set name_pl = 'X'$$, '42501', null, 'admin nie zmieni katalogu');
 select throws_ok($$delete from public.cosmetic_items$$, '42501', null, 'admin nie skasuje katalogu');
 reset role;
