@@ -20,7 +20,7 @@ W tym samym PR co poprawka:
 | Obszar | Reguła | Wpis |
 |---|---|---|
 | Limit serwera liczony z zapisów (towary, surowce, czas, kredyt) | Test robi ciąg zapisów: co najmniej dwa, z krótką przerwą i kredytem po poprzednim, nie tylko jeden od zera | L1 |
-| Produkcja w grze (nowy przepis, drugie wejście, skupienie, kolejność w `RECIPES`) | Przejdź przez `goods_plan`, `goods_balance`, `consumption_max` i `focus_need`: co serwer zakłada o tym, czego użył telefon? Sprawdź skrajne wybory gracza (waga 0 i 4, brak jednego wejścia) | L1 |
+| Produkcja w grze (nowy przepis, drugie wejście, skupienie, kolejność w `RECIPES`) | Przejdź przez `goods_plan`, `goods_balance`, `consumption_max` i `focus_need`: co serwer zakłada o tym, czego użył telefon? Sprawdź skrajne wybory gracza (waga 0 i 4, brak jednego wejścia). Potem przegeneruj `goods_replay_test.sql` (`tools/make_goods_replay.gd`) | L1 |
 | Tolerancja i kredyt | Tolerancja jest na opóźnienia gracza. Własne przypuszczenie serwera (np. z czego powstał towar) nie może jej zużywać | L1 |
 
 ## Wpisy
@@ -36,3 +36,5 @@ W tym samym PR co poprawka:
   po tym, jak serwer przypisał cykle ścięgnom. #981 nie dodał testu z dwoma wejściami jednego towaru.
 - **Strażnik:** `supabase/tests/database/goods_recipe_share_test.sql`. Przed poprawką testów nie puszczono; błąd
   potwierdzono wywołaniem starej funkcji na danych z logów (tylko odczyt). ADR 0156.
+  Drugi strażnik (#1065): `supabase/tests/database/goods_replay_test.sql`, ciągi zapisów z produkcji gry
+  (`tests/goods_replay.gd`). Bez migracji `20270208100000_goods_recipe_share.sql` pada w 6 zamkach.
