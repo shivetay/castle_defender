@@ -6,25 +6,36 @@ extends RefCounted
 ## zamek bez jednego z dostawców i zamki ze wszystkimi wytwórcami.
 
 const PATH := "res://supabase/tests/database/goods_replay_test.sql"
-## Odstępy między zapisami (ms) i wagi skupienia w każdej części ciągu. 2–30 s to gra na żywo, godzina i 10 godzin
-## to powrót po nieobecności.
+## Części ciągu: [wagi skupienia, odstępy między zapisami (ms), czy telefon liczy w tym czasie co sekundę]. 2–30 s to gra
+## na żywo, godzina i 10 godzin to powrót po nieobecności. „resume” to powrót z tła: jeden skok także przy krótkiej
+## przerwie, więc dalsze ogniwo łańcucha dostaje naraz cały półprodukt (#508).
 const PHASES: Array = [
-	["even", [3600000, 6000, 30000, 6000]],
-	["no_first", [300000, 6000, 30000, 6000]],
-	["no_last", [3600000, 6000, 2000, 30000]],
-	["random", [6000, 300000, 6000, 36000000, 6000, 30000]],
+	["even", [3600000, 6000, 30000, 6000], true],
+	["only_first", [300000, 6000, 30000], true],
+	["only_last", [3600000, 6000, 2000, 30000], true],
+	["even", [90000, 240000, 6000], false],
+	["random", [6000, 300000, 36000000, 6000, 30000], true],
 ]
-## Gra na żywo nalicza produkcję co sekundę, a po dłuższej przerwie jednym skokiem.
+## Po nich przegląd: każdy badany przepis po kolei dostaje całą moc swojego wytwórcy na SWEEP_MS i krótki zapis po niej.
+const SWEEP_MS: Array = [3600000, 6000]
+## Gra na żywo nalicza produkcję co sekundę (telefon co klatkę), dłuższą przerwę jednym skokiem.
 const TICK_MS := 1000
 const ONLINE_MAX_MS := 5 * 60 * 1000
 ## Największe opóźnienie zapisu w sieci: o tyle czas serwera różni się od czasu telefonu.
 const MAX_DELAY_MS := 3000
-## Oszust: tyle produkcji zgłoszone po CHEAT_AFTER_MS.
-const CHEAT_PRODUCTION_MS := 3 * 3600 * 1000
+## Po każdej części dwie pary zapisów wokół przyrostu (dowolnego towaru, potem towaru badanego wytwórcy): jeden tuż
+## przed nim i drugi EDGE_TICK_MS później, z nowym towarem, więc niskie tempo też daje krótkie zapisy z przyrostem.
+const EDGE_TICK_MS := 4000
+const EDGE_MAX_MS := 3600 * 1000
+## Oszust towarów: tyle produkcji przy pełnym skupieniu (i dwa cykle ponad) zgłoszone po CHEAT_AFTER_MS.
+const CHEAT_PRODUCTION_MS := 10 * 60 * 1000
 const CHEAT_AFTER_MS := 6000
+## Oszust skupienia: pełne skupienie na każdym przepisie naraz przez FOCUS_CHEAT_MS.
+const FOCUS_CHEAT_MS := 30 * 60 * 1000
 
 
-## Zamki testowe: {name, buildings: [[wytwórca, poziom]]}. Wytwórca GoodsConfig.FOUNDRY_KEY to Odlewnia dział.
+## Zamki testowe: {name, buildings: [[wytwórca, poziom]], target, without}. `target` to badany wytwórca (pusty: wszyscy),
+## `without` to pominięty dostawca. Wytwórca GoodsConfig.FOUNDRY_KEY to Odlewnia dział.
 static func castles() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for producer: String in GoodsConfig.PRODUCERS:
@@ -42,13 +53,13 @@ static func castles() -> Array[Dictionary]:
 		for supplier in suppliers(producer, full):
 			out.append(_castle(producer, full, supplier))
 	for level: int in [6, 11, 16, 25]:
-		out.append({"name": "wszyscy wytwórcy, poziom %d" % level, "buildings": _everyone(level)})
+		out.append(_mixed("wszyscy wytwórcy, poziom %d" % level, _everyone(level)))
 	var foundry := _everyone(25)
 	foundry.append([GoodsConfig.FOUNDRY_KEY, 25])
-	out.append({"name": "wszyscy wytwórcy z Odlewnią dział", "buildings": foundry})
+	out.append(_mixed("wszyscy wytwórcy z Odlewnią dział", foundry))
 	var two := _everyone(25)
 	two.append_array(_everyone(11))
-	out.append({"name": "po dwa budynki na różnych poziomach", "buildings": two})
+	out.append(_mixed("po dwa budynki na różnych poziomach", two))
 	return out
 
 
@@ -89,7 +100,11 @@ static func _castle(producer: String, level: int, without: String) -> Dictionary
 	var name := "%s, poziom %d" % [GoodsConfig.PRODUCER_NAMES[producer], level]
 	if not without.is_empty():
 		name += ", bez: %s" % GoodsConfig.PRODUCER_NAMES[without]
-	return {"name": name, "buildings": buildings}
+	return {"name": name, "buildings": buildings, "target": producer, "without": without}
+
+
+static func _mixed(name: String, buildings: Array) -> Dictionary:
+	return {"name": name, "buildings": buildings, "target": "", "without": ""}
 
 
 static func _everyone(level: int) -> Array:
@@ -100,42 +115,174 @@ static func _everyone(level: int) -> Array:
 	return out
 
 
-## Ciąg zapisów zamku: {steps, spend, cheat}. Krok to [ms od poprzedniego zapisu na serwerze, towary, wagi].
-## `spend` to uczciwy zapis z pustą zbrojownią, `cheat` to 3 godziny produkcji zgłoszone 6 s po nim
-## (pusty, gdy zamek nic nie wytwarza).
+## Ciąg zapisów zamku: {steps, spend, cheat, focus_stock, focus_cheat}. Krok to [ms od poprzedniego zapisu na serwerze,
+## towary, wagi]. `spend` to uczciwy zapis z pustą zbrojownią, `cheat` to zawyżona produkcja zgłoszona 6 s po nim.
+## `focus_cheat` (pusty, gdy badany wytwórca nie robi dwóch towarów) zgłasza pełne skupienie na wszystkich przepisach
+## naraz, z wejściami zdjętymi ze zbrojowni `focus_stock`, więc odrzucić go może tylko limit mocy.
 static func replay(castle: Dictionary) -> Dictionary:
+	var producers := producers_of(castle)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (castle["name"] as String).hash()
+	var run := {"goods": Goods.new(0), "economy": Economy.new(0), "producers": producers, "rng": rng,
+			"client_ms": 0, "server_ms": 0, "saved_ms": 0, "steps": []}
+	var goods: Goods = run["goods"]
+	var every: Array[int] = []
+	for good in GoodsConfig.count():
+		every.append(good)
+	var target := target_goods(castle)
+	for phase: Array in PHASES:
+		_set_weights(goods, producers, phase[0] as String, rng)
+		_play(run, phase[1] as Array, phase[2] as bool)
+		_save_around_growth(run, every)
+		if not (castle["target"] as String).is_empty():
+			_save_around_growth(run, target)
+	for recipe in target_recipes(castle):
+		var producer: String = GoodsConfig.RECIPES[recipe][0]
+		if not GoodsConfig.has_focus(producer):
+			continue
+		_set_weights(goods, producers, "even", rng)
+		for other in GoodsConfig.recipes_of(producer):
+			goods.set_focus(other, GoodsConfig.FOCUS_MAX if other == recipe else 0)
+		_play(run, SWEEP_MS, true)
+	goods.amounts.fill(0)
+	var spend := [_step(CHEAT_AFTER_MS, goods.amounts, goods.focus)]
+	var out := {"steps": run["steps"], "spend": spend, "cheat": [_cheat(castle, producers)],
+			"focus_stock": {}, "focus_cheat": []}
+	_focus_cheat(castle, producers, out)
+	return out
+
+
+static func producers_of(castle: Dictionary) -> Dictionary:
 	var producers := {}
 	for building: Array in castle["buildings"] as Array:
 		if not producers.has(building[0]):
 			producers[building[0]] = [] as Array[int]
 		(producers[building[0]] as Array[int]).append(int(building[1]))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (castle["name"] as String).hash()
-	var goods := Goods.new(0)
-	var economy := Economy.new(0)
-	var client_ms := 0
-	var server_ms := 0
-	var steps: Array = []
-	for phase: Array in PHASES:
-		_set_weights(goods, producers, phase[0] as String, rng)
-		for interval: int in phase[1] as Array:
-			var tick := TICK_MS if interval <= ONLINE_MAX_MS else interval
-			var target := client_ms + interval
-			while client_ms < target:
-				client_ms = mini(client_ms + tick, target)
-				_refill(economy)
-				goods.update(client_ms, producers, economy)
-			var arrival := maxi(server_ms + 1, client_ms + rng.randi_range(0, MAX_DELAY_MS))
-			steps.append(_step(arrival - server_ms, goods))
-			server_ms = arrival
-	goods.amounts.fill(0)
-	var spend := [_step(CHEAT_AFTER_MS, goods)]
+	return producers
+
+
+## Przepisy czynne w badanym wytwórcy zamku (dla zamków ze wszystkimi: we wszystkich wytwórcach).
+static func target_recipes(castle: Dictionary) -> Array[int]:
+	var producers := producers_of(castle)
+	var out: Array[int] = []
+	for producer: String in GoodsConfig.PRODUCERS:
+		if producers.has(producer) and (castle["target"] == "" or castle["target"] == producer):
+			out.append_array(GoodsConfig.recipes_at(producer, (producers[producer] as Array[int]).max()))
+	return out
+
+
+static func target_goods(castle: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	for recipe in target_recipes(castle):
+		for good: int in GoodsConfig.RECIPES[recipe][5] as Dictionary:
+			if not out.has(good):
+				out.append(good)
+	return out
+
+
+## Gra przez kolejne odstępy `intervals` i zapisuje po każdym.
+static func _play(run: Dictionary, intervals: Array, ticked: bool) -> void:
+	for interval: int in intervals:
+		var until: int = run["client_ms"] + interval
+		var tick := TICK_MS if ticked and interval <= ONLINE_MAX_MS else interval
+		while int(run["client_ms"]) < until:
+			_advance(run, mini(int(run["client_ms"]) + tick, until))
+		_save(run, run["client_ms"], (run["goods"] as Goods).amounts)
+
+
+static func _advance(run: Dictionary, to_ms: int) -> void:
+	var goods: Goods = run["goods"]
+	var economy: Economy = run["economy"]
 	_refill(economy)
-	goods.advance(CHEAT_PRODUCTION_MS, producers, economy)
-	var cheat: Array = []
-	if goods.amounts.max() > 0:
-		cheat.append(_step(CHEAT_AFTER_MS, goods))
-	return {"steps": steps, "spend": spend, "cheat": cheat}
+	goods.update(to_ms, run["producers"], economy)
+	run["client_ms"] = to_ms
+
+
+## Zapis stanu `amounts` z chwili `at_ms` telefonu.
+static func _save(run: Dictionary, at_ms: int, amounts: Array) -> void:
+	var rng: RandomNumberGenerator = run["rng"]
+	var server_ms: int = run["server_ms"]
+	var arrival := maxi(server_ms + 1, at_ms + rng.randi_range(0, MAX_DELAY_MS))
+	(run["steps"] as Array).append(_step(arrival - server_ms, amounts, (run["goods"] as Goods).focus))
+	run["server_ms"] = arrival
+	run["saved_ms"] = at_ms
+
+
+## Gra do przyrostu któregoś z towarów `watched` i zapisuje parę wokół niego (nic, gdy w EDGE_MAX_MS nie przybywa:
+## brak wejścia albo pełna zbrojownia).
+static func _save_around_growth(run: Dictionary, watched: Array[int]) -> void:
+	var goods: Goods = run["goods"]
+	if watched.all(func(good: int) -> bool: return goods.is_full(good)):
+		return
+	var limit: int = run["client_ms"] + EDGE_MAX_MS
+	while int(run["client_ms"]) < limit:
+		var before_ms: int = run["client_ms"]
+		var before := goods.amounts.duplicate()
+		_advance(run, before_ms + EDGE_TICK_MS)
+		var grew := watched.any(func(good: int) -> bool: return goods.amounts[good] > before[good])
+		if grew and before_ms > int(run["saved_ms"]):
+			_save(run, before_ms, before)
+			_save(run, run["client_ms"], goods.amounts)
+			return
+
+
+## Cykle na godzinę przepisu przy całej mocy każdego budynku skupionej na nim.
+static func _full_per_hour(recipe: int, producers: Dictionary) -> int:
+	var goods := Goods.new(0)
+	goods.focus.fill(0)
+	goods.set_focus(recipe, GoodsConfig.FOCUS_MAX)
+	return goods.cycles_per_hour(recipe, producers)
+
+
+## Towar, którego serwer przyjmie najmniej, zgłoszony ponad ten limit: produkcja CHEAT_PRODUCTION_MS wszystkich
+## przepisów towaru przy pełnym skupieniu i dwa cykle ponad.
+static func _cheat(castle: Dictionary, producers: Dictionary) -> Array:
+	var rates := {}
+	var cycle := {}
+	for recipe in target_recipes(castle):
+		var outputs: Dictionary = GoodsConfig.RECIPES[recipe][5]
+		var factor := GoodsConfig.output_factor(recipe, producers)
+		for good: int in outputs:
+			rates[good] = int(rates.get(good, 0)) + _full_per_hour(recipe, producers) * int(outputs[good]) * factor
+			cycle[good] = int(cycle.get(good, 0)) + int(outputs[good]) * factor
+	var cheapest: int = rates.keys()[0]
+	for good: int in rates:
+		if int(rates[good]) < int(rates[cheapest]):
+			cheapest = good
+	var goods := Goods.new(0)
+	@warning_ignore("integer_division")
+	goods.amounts[cheapest] = int(rates[cheapest]) * CHEAT_PRODUCTION_MS / Goods.MS_PER_HOUR + 2 * int(cycle[cheapest]) + 1
+	return _step(CHEAT_AFTER_MS, goods.amounts, goods.focus)
+
+
+static func _focus_cheat(castle: Dictionary, producers: Dictionary, out: Dictionary) -> void:
+	if castle["target"] == "" or castle["without"] != "":
+		return
+	var stock := Goods.new(0)
+	var claim := Goods.new(0)
+	var spent := {}
+	var claimed: Array[int] = []
+	for recipe in target_recipes(castle):
+		var inputs: Dictionary = GoodsConfig.RECIPES[recipe][4]
+		var outputs: Dictionary = GoodsConfig.RECIPES[recipe][5]
+		for good: int in outputs:
+			var per_cycle := int(outputs[good]) * GoodsConfig.output_factor(recipe, producers)
+			@warning_ignore("integer_division")
+			var cycles := mini(_full_per_hour(recipe, producers) * FOCUS_CHEAT_MS / Goods.MS_PER_HOUR,
+					GoodsConfig.capacity(good) / per_cycle)
+			# wejścia schodzą ze zbrojowni za każdy przepis towaru, więc nie zależy to od tego, któremu serwer go przypisze
+			for input: int in inputs:
+				spent[input] = int(spent.get(input, 0)) + cycles * int(inputs[input])
+			if not claimed.has(good):
+				claimed.append(good)
+				claim.amounts[good] = cycles * per_cycle
+	if claimed.size() < 2:
+		return
+	for input: int in spent:
+		stock.amounts[input] = GoodsConfig.capacity(input)
+		claim.amounts[input] = maxi(0, GoodsConfig.capacity(input) - int(spent[input]))
+	out["focus_stock"] = _step(0, stock.amounts, stock.focus)[1]
+	out["focus_cheat"] = [_step(FOCUS_CHEAT_MS, claim.amounts, claim.focus)]
 
 
 ## Surowce nie ograniczają produkcji: ich bilans serwera sprawdzają inne testy.
@@ -150,35 +297,42 @@ static func _set_weights(goods: Goods, producers: Dictionary, phase: String, rng
 			continue
 		goods.reset_focus(producer)
 		var active := GoodsConfig.recipes_at(producer, (producers[producer] as Array[int]).max())
+		var only: int = {"only_first": 0, "only_last": active.size() - 1}.get(phase, -1)
 		for i in active.size():
-			match phase:
-				"no_first":
-					goods.set_focus(active[i], 0 if i == 0 else GoodsConfig.FOCUS_MAX)
-				"no_last":
-					goods.set_focus(active[i], 0 if i == active.size() - 1 else GoodsConfig.FOCUS_MAX)
-				"random":
-					goods.set_focus(active[i], rng.randi_range(0, GoodsConfig.FOCUS_MAX))
+			if only >= 0:
+				goods.set_focus(active[i], GoodsConfig.FOCUS_MAX if i == only else 0)
+			elif phase == "random":
+				goods.set_focus(active[i], rng.randi_range(0, GoodsConfig.FOCUS_MAX))
 
 
-static func _step(ms: int, goods: Goods) -> Array:
-	var amounts := {}
-	for good in goods.amounts.size():
-		if goods.amounts[good] > 0:
-			amounts[str(good)] = goods.amounts[good]
-	return [ms, amounts, goods.focus.duplicate()]
+static func _step(ms: int, amounts: Array, focus: Array[int]) -> Array:
+	var sparse := {}
+	for good in amounts.size():
+		if int(amounts[good]) > 0:
+			sparse[str(good)] = amounts[good]
+	return [ms, sparse, focus.duplicate()]
+
+
+static var _cache := {}
+
+
+## replay() liczony raz na zamek: test_goods_replay_fixture.gd czyta te same ciągi co sql().
+static func cached(castle: Dictionary) -> Dictionary:
+	if not _cache.has(castle["name"]):
+		_cache[castle["name"]] = replay(castle)
+	return _cache[castle["name"]]
 
 
 ## Treść pliku testu pgTAP.
 static func sql() -> String:
-	var list: Array[Dictionary] = []
+	var list := castles()
 	var runs: Array[Dictionary] = []
-	for castle in castles():
-		var run := replay(castle)
-		# brak wejścia zatrzymał cały zamek (np. Kuźnia bez węgla): nie ma czego sprawdzać
-		if not (run["cheat"] as Array).is_empty():
-			list.append(castle)
-			runs.append(run)
-	var out := PackedStringArray([_HEADER, "select plan(%d);" % (3 * list.size()), _HELPERS % GoodsConfig.count()])
+	var plan := 0
+	for castle in list:
+		var run := cached(castle)
+		runs.append(run)
+		plan += 3 if (run["focus_cheat"] as Array).is_empty() else 4
+	var out := PackedStringArray([_HEADER, "select plan(%d);" % plan, _HELPERS % GoodsConfig.count()])
 	for i in list.size():
 		var castle := list[i]
 		var run := runs[i]
@@ -190,8 +344,12 @@ static func sql() -> String:
 				% [player, _lines(run["steps"] as Array), name])
 		out.append("select is(pg_temp.replay('%s', '%s'), 'ok', '%s: pusta zbrojownia');"
 				% [player, _lines(run["spend"] as Array), name])
-		out.append("select is(pg_temp.replay('%s', '%s'), 'zapis 1 po %d ms: goods_too_fast', '%s: oszust');"
+		out.append("select is(pg_temp.replay('%s', '%s'), 'zapis 1 po %d ms: goods_too_fast', '%s: oszust towarów');"
 				% [player, _lines(run["cheat"] as Array), CHEAT_AFTER_MS, name])
+		if not (run["focus_cheat"] as Array).is_empty():
+			out.append("select pg_temp.stock('%s', '%s');" % [player, JSON.stringify(run["focus_stock"])])
+			out.append("select is(pg_temp.replay('%s', '%s'), 'zapis 1 po %d ms: focus_too_fast', '%s: oszust skupienia');"
+					% [player, _lines(run["focus_cheat"] as Array), FOCUS_CHEAT_MS, name])
 	out.append("\nselect * from finish();\nrollback;\n")
 	return "\n".join(out)
 
@@ -218,7 +376,8 @@ static func _lines(steps: Array) -> String:
 const _HEADER := """-- WYGENEROWANE przez tools/make_goods_replay.gd z tests/goods_replay.gd. Nie edytuj ręcznie:
 --   godot --headless --path . --script res://tools/make_goods_replay.gd
 -- Ciągi zapisów zamku policzone produkcją gry (Goods.update) przechodzą przez wyzwalacze serwera (docs/LEKCJE.md, L1).
--- Kryteria: uczciwe zapisy w krótkich i długich odstępach bez odmowy, a 3 godziny produkcji po 6 s dalej odrzucone.
+-- Kryteria: uczciwe zapisy w krótkich i długich odstępach bez odmowy, a zawyżona produkcja i pełne skupienie na
+-- wszystkich przepisach naraz dalej odrzucone.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -248,6 +407,16 @@ begin
   perform set_config('session_replication_role', 'replica', true);
   insert into public.castles (player_id, map_seed, save_version, data)
     values (p_player, 157, 12, pg_temp.data(p_grid, '{}', '[]'));
+  perform set_config('session_replication_role', 'origin', true);
+end;
+$$;
+
+-- Zbrojownia zapisana przez serwer (bez wyzwalaczy) z zerowymi kredytami: stan przed zapisem oszusta skupienia.
+create function pg_temp.stock(p_player uuid, p_amounts jsonb) returns void language plpgsql as $$
+begin
+  perform set_config('session_replication_role', 'replica', true);
+  update public.castles set data = pg_temp.data(data -> 'grid' -> 'buildings', p_amounts, '[]'),
+    goods_credit = '[]', focus_credit = '{}' where player_id = p_player;
   perform set_config('session_replication_role', 'origin', true);
 end;
 $$;

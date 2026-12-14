@@ -24,7 +24,7 @@ func test_castles_cover_goods_with_two_recipes() -> bool:
 			continue
 		pairs += 1
 		for row: Array in recipes[good] as Array:
-			assert_true(_has_castle(castles, row[0] as String, ""), "%s: zamek z wytwórcą" % GoodsConfig.NAMES[good])
+			assert_true(_has_castle(castles, row[0] as String, ""), "%s: zamek wytwórcy" % GoodsConfig.NAMES[good])
 			for input: int in row[4] as Dictionary:
 				for other: Array in GoodsConfig.RECIPES:
 					if (other[5] as Dictionary).has(input):
@@ -34,22 +34,39 @@ func test_castles_cover_goods_with_two_recipes() -> bool:
 	return true
 
 
-func test_replay_is_deterministic_and_produces_goods() -> bool:
-	var castles := Replay.castles()
-	for castle in castles:
-		if (castle["name"] as String).contains(", bez: "):
+## Zamki ze wszystkimi dostawcami: jest krótki zapis, w którym przybywa towaru, a w zamku wytwórcy każdy jego czynny
+## przepis coś daje (w zamkach ze wszystkimi żelaza nie starcza dla każdego), więc zmiana w produkcji nie opróżni
+## ciągu po cichu.
+func test_replay_produces_goods_in_short_saves() -> bool:
+	for castle in Replay.castles():
+		if castle["without"] != "":
 			continue
-		var steps := Replay.replay(castle)["steps"] as Array
-		var made := steps.any(func(step: Array) -> bool: return not (step[1] as Dictionary).is_empty())
-		assert_true(made, "%s: coś powstaje" % castle["name"])
-	assert_eq(Replay.replay(castles[0]), Replay.replay(castles[0]), "ten sam zamek daje ten sam ciąg")
+		var run := Replay.cached(castle)
+		var made := {}
+		var previous := {}
+		var short_growth := false
+		for step: Array in run["steps"] as Array:
+			var amounts: Dictionary = step[1]
+			for good: String in amounts:
+				made[int(good)] = true
+				if int(step[0]) <= 8000 and int(amounts[good]) > int(previous.get(good, 0)):
+					short_growth = true
+			previous = amounts
+		assert_true(short_growth, "%s: krótki zapis z nowym towarem" % castle["name"])
+		if castle["target"] == "":
+			continue
+		for good in Replay.target_goods(castle):
+			assert_true(made.has(good), "%s: powstaje %s" % [castle["name"], GoodsConfig.NAMES[good]])
 	return true
 
 
-## Czy jest zamek z wytwórcą `producer` i bez wytwórcy `without` (pusty: bez warunku).
+func test_replay_is_deterministic() -> bool:
+	var first: Dictionary = Replay.castles()[0]
+	assert_eq(Replay.replay(first), Replay.replay(first), "ten sam zamek daje ten sam ciąg")
+	return true
+
+
+## Czy jest zamek badanego wytwórcy `producer` bez dostawcy `without` (pusty: ze wszystkimi).
 func _has_castle(castles: Array[Dictionary], producer: String, without: String) -> bool:
-	for castle in castles:
-		var kinds: Array = (castle["buildings"] as Array).map(func(b: Array) -> String: return b[0])
-		if kinds.has(producer) and not kinds.has(without):
-			return true
-	return false
+	return castles.any(func(castle: Dictionary) -> bool:
+		return castle["target"] == producer and castle["without"] == without)
