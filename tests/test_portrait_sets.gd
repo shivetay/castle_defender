@@ -1,6 +1,8 @@
 extends TestCase
 ## Zestawy portretu władcy (#60, ADR 0157): pole `portrait_set` w pokazie, kolekcja i wybory w stanie Skarbca,
-## żądanie wyboru oraz rysunek tarczy i ramki (PortraitSets). Wybór zestawu: tests/test_ruler_look.gd.
+## żądanie wyboru oraz rysunek tarczy i ramki (PortraitSets), także zestawów ze sklepu (#1069, ADR 0159). Wybór
+## zestawu: tests/test_ruler_look.gd.
+
 
 @warning_ignore_start("integer_division")
 
@@ -148,9 +150,114 @@ func test_portrait_frame() -> bool:
 					assert_true(col == Palette.SHADOW.to_rgba32() or tones.has(col), "zestaw %d: obrys" % set_id)
 		assert_eq(img.get_pixel(PortraitArt.SIZE / 2, PortraitArt.SIZE / 2), plain.get_pixel(PortraitArt.SIZE / 2,
 				PortraitArt.SIZE / 2), "zestaw %d: twarz bez zmian" % set_id)
-	for set_id in [-1, 6, 200]:
+	for set_id in [-1, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT, 200]:
 		assert_true(PortraitSets.portrait_texture(Rulers.DEFAULT, set_id) == PortraitArt.ruler_texture(Rulers.DEFAULT),
 				"zestaw %d: zwykły portret" % set_id)
 	assert_true(PortraitSets.portrait_texture(Rulers.DEFAULT, 4) == PortraitSets.portrait_texture(Rulers.DEFAULT, 4),
 			"tekstura z cache")
+	return true
+
+
+## Zestawy ze sklepu (#1069): id 6..15 rysuje klient, dalsze nie; kształt i wariant z id.
+func test_shop_ids() -> bool:
+	for set_id in range(PortraitSets.SHOP_FIRST, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT):
+		assert_true(PortraitSets.valid(set_id) and PortraitSets.is_shop(set_id), "zestaw %d ze sklepu" % set_id)
+	for set_id in [-1, 0, PortraitSets.COUNT - 1, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT]:
+		assert_true(not PortraitSets.is_shop(set_id), "zestaw %d nie ze sklepu" % set_id)
+	assert_eq(PortraitSets.SHOP_FIRST, 6, "sklep od id 6 (0..5 ligowe)")
+	assert_eq(PortraitSets.SHOP_NAMES.size(), PortraitSets.SHOP_COUNT, "nazwa na zestaw")
+	assert_eq([PortraitSets.shop_shape(6), PortraitSets.shop_shape(10), PortraitSets.shop_shape(11),
+			PortraitSets.shop_shape(15)], [0, 4, 0, 4], "kształt z id")
+	assert_eq([PortraitSets.split_field(10), PortraitSets.split_field(11), PortraitSets.split_field(5)],
+			[false, true, false], "wariant B od id 11")
+	return true
+
+
+## Kształty sklepu: dół postrzępiony (góra pełna), 5 różnych obrysów, A i B tego samego kształtu ten sam obrys,
+## symetria poza Rozdartą płachtą, głębokość wycięcia jak w ADR 0159.
+func test_shop_shapes() -> bool:
+	var size := Vector2i(52, 64)
+	var masks: Array[PackedByteArray] = []
+	for set_id in range(PortraitSets.SHOP_FIRST, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT):
+		var mask := PackedByteArray()
+		var shape := PortraitSets.shop_shape(set_id)
+		for y in size.y:
+			for x in size.x:
+				var a := PortraitSets.inside(set_id, x, y, size.x, size.y)
+				mask.append(1 if a else 0)
+				if y < size.y * 0.7:
+					assert_true(a, "zestaw %d: góra pełna (%d, %d)" % [set_id, x, y])
+				if shape != 3:
+					assert_eq(a, PortraitSets.inside(set_id, size.x - 1 - x, y, size.x, size.y),
+							"zestaw %d symetryczny (%d, %d)" % [set_id, x, y])
+		masks.append(mask)
+	for a in PortraitSets.SHOP_SHAPES:
+		assert_eq(masks[a], masks[a + PortraitSets.SHOP_SHAPES], "kształt %d: A i B ten sam obrys" % a)
+		for b in range(a + 1, PortraitSets.SHOP_SHAPES):
+			assert_true(masks[a] != masks[b], "kształty %d i %d różne" % [a, b])
+	var deepest: Array[float] = [0.24, 0.20, 0.09, 0.26, 0.28]
+	for shape in PortraitSets.SHOP_SHAPES:
+		var most := 0.0
+		for i in 1000:
+			most = maxf(most, PortraitSets.shop_cut(shape, (i + 0.5) / 1000.0))
+		assert_true(absf(most - deepest[shape]) < 0.01, "kształt %d: wycięcie %.2f" % [shape, most])
+	return true
+
+
+## Warstwy tarczy sklepu: obrys, listwa epoki, pole A w barwie (jasna lewa i ciemna prawa połowa), B biel i barwa;
+## żaden kolor ligi. W każdym rozmiarze z gry (okienko władcy, karta celu, Ranking, kafelek, Targ) i powtarzalnie.
+func test_shop_shield_layers() -> bool:
+	var leagues := _rgba(Palette.LEAGUES + Palette.LEAGUE_SHADES)
+	var sizes: Array[Vector2i] = [Vector2i(RulerPanel.CREST_SIZE), Vector2i(TargetPicker.CREST_SIZE),
+			Vector2i(RankingPanel.CREST_SIZE), Vector2i(RulerLook.SET_TILE) - Vector2i(6, 6)]
+	var ramp := PixelUi.frame_ramp(1)
+	for size in sizes:
+		for set_id in range(PortraitSets.SHOP_FIRST, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT):
+			var t := PortraitSets.colors(set_id)
+			var img := PortraitSets.shield_image(set_id, size, 1)
+			assert_eq(img.get_data(), PortraitSets.shield_image(set_id, size, 1).get_data(), "zestaw %d powtarzalny" % set_id)
+			var field := _rgba([t[0], Palette.INK, Palette.STONE[2]] if PortraitSets.split_field(set_id) else t)
+			var allowed := _rgba([Palette.SHADOW, ramp[2], ramp[0]])
+			allowed.append_array(field)
+			var seen := {}
+			for y in size.y:
+				for x in size.x:
+					var col := img.get_pixel(x, y)
+					if not PortraitSets.inside(set_id, x, y, size.x, size.y):
+						assert_eq(col.a, 0.0, "zestaw %d: poza tarczą przezroczysto" % set_id)
+						continue
+					assert_true(allowed.has(col.to_rgba32()), "zestaw %d %s: kolor z palety (%d, %d)" % [set_id, size, x, y])
+
+					seen[col.to_rgba32()] = true
+			if size.x >= 20:
+				for col in field:
+					assert_true(seen.has(col), "zestaw %d %s: całe pole widoczne" % [set_id, size])
+	for set_id in range(PortraitSets.SHOP_FIRST, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT):
+		for col in PortraitSets.colors(set_id):
+			assert_true(not leagues.has(col.to_rgba32()), "zestaw %d: barwa nie ligowa" % set_id)
+	return true
+
+
+## Ramka sklepu: A w barwie (jasna w lewej górze, ciemna w prawej dole), B na zmianę biel i barwa w 8 odcinkach;
+## bez korony i nitów, twarz bez zmian.
+func test_shop_portrait_frame() -> bool:
+	var plain := PortraitArt.ruler_image(Rulers.DEFAULT)
+	var c := (PortraitArt.SIZE - 1) / 2.0
+	for set_id in range(PortraitSets.SHOP_FIRST, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT):
+		var t := PortraitSets.colors(set_id)
+		var img := PortraitSets.portrait_image(Rulers.DEFAULT, set_id)
+		var ring := _rgba([t[0], Palette.INK] if PortraitSets.split_field(set_id) else t)
+		var seen := {}
+		for y in PortraitArt.SIZE:
+			for x in PortraitArt.SIZE:
+				var d := Vector2(x - c, y - c).length()
+				var col := img.get_pixel(x, y).to_rgba32()
+				if d <= c - 1.5:
+					assert_eq(col, plain.get_pixel(x, y).to_rgba32(), "zestaw %d: środek bez ozdób" % set_id)
+				elif d <= c - 0.5:
+					assert_true(ring.has(col), "zestaw %d: pierścień w barwie" % set_id)
+					seen[col] = true
+		assert_eq(seen.size(), 2, "zestaw %d: dwa tony pierścienia" % set_id)
+		assert_true(PortraitSets.portrait_texture(Rulers.DEFAULT, set_id) == PortraitSets.portrait_texture(Rulers.DEFAULT,
+				set_id), "zestaw %d: tekstura z cache" % set_id)
 	return true
