@@ -205,13 +205,14 @@ select is(pg_temp.squads(), '[[3, 0, 10], [1, 0, 4], [8, 2, 10], [9, 0, 10]]'::j
   'garnizon i oddział innego rodzaju nietknięte');
 
 -- ---- powtórzone id oddziału (spreparowany klient, ADR 0161) ----
-update public.castles set data = jsonb_set(data, '{recruitment,squads}', '[[2, 0, 0], [2, 0, 10]]')
+update public.castles set data = jsonb_set(data, '{recruitment,squads}', '[[3, 0, 10], [2, 0, 0], [2, 0, 10]]')
 where player_id = '00000000-0000-0000-0000-0000000427a1';
 insert into private.castle_army_pending (attack_id, player_id, squad_id, fallen)
 values (pg_temp.id(2), '00000000-0000-0000-0000-0000000427a1', 2, 6);
 select is(pg_temp.save(), jsonb_build_array(jsonb_build_array(pg_temp.id(2)::text, 2, 6)),
   'dwa wpisy z id 2: polegli z drugiego, jeden wpis rozliczenia');
-select is(pg_temp.squads(), '[[2, 0, 0], [2, 0, 4]]'::jsonb, 'powtórzone id nie chowa jednostek przed stratami');
+select is(pg_temp.squads(), '[[3, 0, 10], [2, 0, 0], [2, 0, 4]]'::jsonb,
+  'powtórzone id nie chowa jednostek przed stratami, garnizon nietknięty');
 
 -- ---- PvP: tryb i wersja ----
 update private.settings set value = 'enforce' where key = 'verification_mode';
