@@ -48,9 +48,9 @@ create policy "cosmetic_items: odczyt admina" on public.cosmetic_items
 insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained) values
   ('portrait_set', 0, 'Zestawy portretu', 'Ligowe', 'Zestaw ligi Drewnianej', 'Wooden League set', '{league,admin}'),
   ('portrait_set', 1, 'Zestawy portretu', 'Ligowe', 'Zestaw ligi Kamiennej', 'Stone League set', '{league,admin}'),
-  ('portrait_set', 2, 'Zestawy portretu', 'Ligowe', 'Zestaw ligi Srebrnej', 'Silver League set', '{league,admin}'),
+  ('portrait_set', 2, 'Zestawy portretu', 'Ligowe', 'Zestaw ligi Żelaznej', 'Iron League set', '{league,admin}'),
   ('portrait_set', 3, 'Zestawy portretu', 'Ligowe', 'Zestaw ligi Stalowej', 'Steel League set', '{league,admin}'),
-  ('portrait_set', 4, 'Zestawy portretu', 'Ligowe', 'Zestaw ligi Złotej', 'Gold League set', '{league,admin}'),
+  ('portrait_set', 4, 'Zestawy portretu', 'Ligowe', 'Zestaw ligi Złotej', 'Golden League set', '{league,admin}'),
   ('portrait_set', 5, 'Zestawy portretu', 'Ligowe', 'Zestaw ligi Cesarskiej', 'Imperial League set', '{league,admin}'),
   ('portrait_ornament', 0, 'Ozdoby pod portretem', 'Rogi', 'Skrzyżowane rogi', 'Crossed horns', '{shop,admin}'),
   ('portrait_ornament', 1, 'Ozdoby pod portretem', 'Flagi', 'Skrzyżowane flagi', 'Crossed flags', '{shop,admin}'),
