@@ -17,6 +17,7 @@ const SINGLETON := "DunholdGoogle"
 
 var client_id := ""
 var _plugin: Object
+var _pending := false
 
 
 func _ready() -> void:
@@ -35,12 +36,20 @@ func sign_in(hashed_nonce: String) -> void:
 	if not is_available():
 		failed.emit(GoogleAuth.Result.UNAVAILABLE, "")
 		return
+	_pending = true
 	_plugin.call("sign_in", client_id, hashed_nonce)
 
 
+## Czy systemowy wybór konta czeka na gracza (wtedy gra nie zmienia ikony, ADR 0155).
+func pending() -> bool:
+	return _pending
+
+
 func _on_succeeded(id_token: String) -> void:
+	_pending = false
 	succeeded.emit(id_token)
 
 
 func _on_failed(raw: String) -> void:
+	_pending = false
 	failed.emit(GoogleAuth.result_from_plugin(raw), GoogleAuth.detail_from_plugin(raw))

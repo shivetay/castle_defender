@@ -1168,9 +1168,13 @@ func _notification(what: int) -> void:
 
 
 ## Ikona gry z motywu przy wyjściu do tła (ADR 0155): flagi z sesji (mogły się odświeżyć), bez klienta sieci z cache.
+## Nie przy pauzie od okienka samej gry (reklama, zgody, Google, pytanie o powiadomienia): LauncherIcon.may_switch.
 func _apply_launcher_icon() -> void:
 	var plugin := LauncherIcon.plugin()
 	if plugin == null:
+		return
+	if not LauncherIcon.may_switch(rewarded != null and rewarded.covers_game(), google != null and google.pending(),
+			push != null and push.asking()):
 		return
 	var flags: FeatureFlags = net.flags if net != null else FeatureFlags.load_from()
 	var server_ms := flags.server_now_ms(int(Time.get_unix_time_from_system() * 1000.0), Time.get_ticks_msec())

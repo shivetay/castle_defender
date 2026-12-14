@@ -6,11 +6,19 @@ extends RefCounted
 ## Gra woła `apply` tylko przy wyjściu do tła (main.gd), nie przy starcie, bo Android potrafi zamknąć aplikację przy
 ## zmianie komponentu. Decyzja idzie z flag w tej chwili (sesja mogła je odświeżyć z serwera), nie z
 ## GameTheme.current, który wybrano przy starcie. Ikona zmienia się więc po wyjściu z gry, także z powrotem po zimie.
+## Pauza od okienka samej gry (reklama z nagrodą, formularz zgód reklam, logowanie Google, pytanie o powiadomienia)
+## to nie wyjście: wyłączenie aliasu potrafi wtedy zamknąć aplikację i zgubić nagrodę albo wynik (`may_switch`).
+## Linki zewnętrzne (sklep, Discord) zmianę dopuszczają: gracz wychodzi z gry, a zapis idzie przy każdej pauzie.
 
 const SINGLETON := "DunholdIcon"
 ## Nazwy ikon we wtyczce (`set_icon`).
 const NORMAL := "normal"
 const WINTER := "winter"
+
+
+## Czy przy tej pauzie wolno zmienić ikonę: żadne okienko gry nie zasłania jej teraz i nie czeka na wynik.
+static func may_switch(ad_covers: bool, sign_in_pending: bool, permission_asking: bool) -> bool:
+	return not (ad_covers or sign_in_pending or permission_asking)
 
 
 ## Ikona, jakiej chcą flagi w chwili `server_ms`.

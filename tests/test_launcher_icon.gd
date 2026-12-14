@@ -1,6 +1,6 @@
 extends TestCase
-## Zimowa ikona gry na telefonie (ADR 0155): wybór ikony z flag w chwili wyjścia do tła, wywołanie wtyczki
-## DunholdIcon i zgodność nazw aliasów między wtyczką, manifestem, skryptem CI i wydaniem. Nazwy aliasów są
+## Zimowa ikona gry na telefonie (ADR 0155): wybór ikony z flag w chwili wyjścia do tła, brak zmiany przy pauzie
+## od okienka gry (reklama, zgody, Google, powiadomienia), wywołanie wtyczki DunholdIcon i zgodność nazw aliasów między wtyczką, manifestem, skryptem CI i wydaniem. Nazwy aliasów są
 ## na stałe: telefon z zimową ikoną ma wyłączony alias Godota, więc APK bez aliasu zimy zostawiłby go bez ikony.
 
 ## 2026-12-11T12:00:00Z
@@ -20,6 +20,16 @@ class FakePlugin:
 	func set_icon(icon_name: String) -> String:
 		asked.append(icon_name)
 		return "changed"
+
+	## Atrapa dla GoogleSignIn i PushNotifications: wywołania wtyczek bez skutku.
+	func sign_in(_client_id: String, _nonce: String) -> void:
+		pass
+
+	func is_configured() -> bool:
+		return true
+
+	func request_permission() -> void:
+		pass
 
 
 func _row(key: String, enabled: bool, ends: Variant = null, meta: Variant = {}) -> Dictionary:
@@ -62,6 +72,48 @@ func test_wanted_sees_flags_refreshed_in_session() -> bool:
 	flags.apply([_row("event.theme.winter", true)], NOON, 0)
 	assert_eq(LauncherIcon.wanted(flags, NOON), LauncherIcon.WINTER, "po odświeżeniu zima, choć motyw sesji zwykły")
 	assert_true(GameTheme.current.is_normal(), "motyw sesji się nie zmienia")
+	return true
+
+
+## Pauza od okienka samej gry to nie wyjście z gry: ikona się wtedy nie zmienia.
+func test_may_switch_only_when_nothing_covers_game() -> bool:
+	assert_true(LauncherIcon.may_switch(false, false, false), "gracz wyszedł z gry")
+	assert_true(not LauncherIcon.may_switch(true, false, false), "reklama albo formularz zgód")
+	assert_true(not LauncherIcon.may_switch(false, true, false), "logowanie Google")
+	assert_true(not LauncherIcon.may_switch(false, false, true), "pytanie o powiadomienia")
+	assert_true(not LauncherIcon.may_switch(true, true, true), "wszystko naraz")
+	return true
+
+
+## Logowanie Google czeka od prośby do wyniku z wtyczki, sukcesu albo błędu.
+func test_google_sign_in_pending() -> bool:
+	var google := GoogleSignIn.new()
+	assert_true(not google.pending(), "na start nic")
+	google.sign_in("x")
+	assert_true(not google.pending(), "bez wtyczki od razu błąd, bez czekania")
+	google._plugin = FakePlugin.new()
+	google.client_id = "web"
+	google.sign_in("x")
+	assert_true(google.pending(), "systemowy wybór konta")
+	google._on_succeeded("token")
+	assert_true(not google.pending(), "po tokenie")
+	google.sign_in("x")
+	google._on_failed("canceled")
+	assert_true(not google.pending(), "po błędzie")
+	google.free()
+	return true
+
+
+## Pytanie o zgodę na powiadomienia trwa do odpowiedzi z wtyczki.
+func test_push_permission_asking() -> bool:
+	var push := PushNotifications.new()
+	assert_true(not push.asking(), "na start nic")
+	push._plugin = FakePlugin.new()
+	push.request_permission()
+	assert_true(push.asking(), "systemowe pytanie")
+	push._on_permission_result(true)
+	assert_true(not push.asking(), "po odpowiedzi")
+	push.free()
 	return true
 
 
