@@ -1,6 +1,6 @@
 -- Testy doboru przeciwnika (#24), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: klient nie wywoła `match_targets` (czyta cudze zamki), serwer dostaje najwyżej 3 graczy
--- bez tarczy, z tej samej epoki (#383) i z Elo obrony ±100 od Elo ataku A (#811), nieatakowanych przez niego w 24 h, bez siebie samego;
+-- bez tarczy, z tej samej epoki (#383) i z Elo obrony ±100 od Elo ataku A (#811; przy 3 celach w ±100 nikt spoza, dobieranie najbliższego Elo, ADR 0154, w elo_matching_test.sql), nieatakowanych przez niego w 24 h, bez siebie samego;
 -- karta dostaje sam zarys budynków i zaokrąglony szacowany łup.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -124,7 +124,7 @@ select is_empty(
 select is_empty(
   $$select 1 from public.match_targets('00000000-0000-0000-0000-0000000000a1')
     where player_id in ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000e1')$$,
-  'bez epoki +2 i Elo obrony +200');
+  'bez epoki +2 i Elo obrony +200 (w ±100 są już 3 cele, ADR 0154)');
 select is_empty(
   $$select 1 from public.match_targets('00000000-0000-0000-0000-0000000000a1')
     where player_id = '00000000-0000-0000-0000-0000000000f1'$$,
