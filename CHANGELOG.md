@@ -11,6 +11,16 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.18.1] - 2026-12-14
+
+### Zmienione
+
+- Ogłoszenie na Discordzie dopiero po publikacji w Google Play (#1099)
+
+### Naprawione
+
+- Test strat ataku: powtórzone id oddziału odrzucone przy zapisie (#1095) (#1100)
+
 ## [0.18.0] - 2026-12-14
 
 ### Dodane
