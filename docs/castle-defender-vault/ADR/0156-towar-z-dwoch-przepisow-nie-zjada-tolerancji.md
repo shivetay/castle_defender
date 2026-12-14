@@ -15,13 +15,17 @@ aż minęło dość czasu. Tak samo działały strzały od Strzałmistrza 11 (gr
 ## Decyzja
 
 `private.goods_balance` po policzeniu potrzeb wszystkich towarów przenosi cykle z pierwszego przepisu na drugi, po
-jednym, dopóki pierwszy sięga w tolerancję, a wejścia drugiego (także węgiel pod dodatkowe żelazo) mają zapas
-bez tolerancji. Łączna liczba cykli się nie zmienia.
+jednym, dopóki pierwszy sięga w tolerancję. Warunki: zamek ma budynek dla drugiego przepisu na wymaganym poziomie,
+a jego wejścia (także węgiel pod dodatkowe żelazo) mają zapas albo sięgnęłyby w tolerancję płycej (liczone czasem
+produkcji) niż wejścia pierwszego. Łączna liczba cykli się nie zmienia.
 
 ## Rozważane opcje
 
 - **Przeniesienie po wszystkich towarach** (wybrana): łączna liczba cykli i limit (produkcja plus tolerancja) są bez
-  zmian, nic, co dotąd przechodziło, nie odpada, a inne towary nie tracą wejść.
+  zmian, ten sam zapis przy tym samym kredycie jest przyjmowany albo odrzucany jak dotąd, a inne towary nie tracą
+  wejść. Kolejny zapis startuje z inaczej rozłożonego kredytu.
+- **Przenoszenie tylko do pełnego zapasu drugiego wejścia**: gdy brakowało go o ułamek, cykl zostawał na pierwszym
+  i błąd wracał.
 - **Bez tolerancji dla pierwszego przepisu już w głównej pętli**: przy strzałach żelazo brałyby najpierw groty,
   zanim serwer policzy miecze i resztę, więc dzisiaj przyjmowany zapis mógłby odpaść.
 - **Większa tolerancja albo większy limit kredytu**: poluzowuje kontrolę dla wszystkich towarów.

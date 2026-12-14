@@ -6,7 +6,9 @@
 -- pod zerem, więc jedno ścięgno z Chaty łowczego chwilę po zapisie dawało `goods_too_fast` i cały zapis odpadał.
 --
 -- Poprawka: po policzeniu potrzeb wszystkich towarów cykle, które sięgnęły w tolerancję, przechodzą na drugi przepis,
--- o ile jego wejścia mają zapas. Łączna liczba cykli i limit (produkcja plus tolerancja) bez zmian, więc nic, co dziś przechodzi, nie odpada.
+-- jeśli zamek ma dla niego budynek na wymaganym poziomie, a jego wejścia mają zapas albo sięgnęłyby w tolerancję
+-- płycej niż wejścia pierwszego. Łączna liczba cykli i limit (produkcja plus tolerancja) bez zmian, więc ten sam zapis
+-- przy tym samym kredycie jest przyjmowany albo odrzucany jak dotąd.
 -- Zmiana tylko na serwerze, bez nowych tabel, kolumn i danych gracza. Test pgTAP:
 -- `supabase/tests/database/goods_recipe_share_test.sql`.
 
@@ -44,6 +46,8 @@ declare
   v_try bigint[];
   v_pair record;
   v_made record;
+  -- najgłębszy dług wejść pierwszego przepisu jako czas produkcji w ms (tolerancja to 5 minut)
+  v_debt numeric;
   i record;
   r record;
   d bigint;
@@ -116,14 +120,21 @@ begin
   end loop;
 
   -- towar z dwóch przepisów (cięciwy, strzały): wcześniejszy przepis bierze wyżej także tolerancję swoich wejść, więc
-  -- jeśli późniejszy ma zapas, oddaje mu po cyklu (ADR 0156). Dopiero tutaj, gdy znane są potrzeby wszystkich towarów,
-  -- żeby przeniesienie nie zabrało wejść nikomu innemu. Zbiór przyjmowanych zapisów się nie zmienia.
+  -- oddaje po cyklu późniejszemu, gdy ten ma zapas albo płytszy dług (ADR 0156). Dopiero tutaj, gdy znane są potrzeby
+  -- wszystkich towarów, żeby przeniesienie nie zabrało wejść nikomu innemu. Dla tego samego kredytu przyjmowane są te
+  -- same zapisy.
   for v_pair in
     select a.ord::integer as src, b.ord::integer as dst, a.v as src_in, b.v as dst_in
     from jsonb_array_elements(v_inputs) with ordinality as a(v, ord)
     join jsonb_array_elements(v_inputs) with ordinality as b(v, ord) on b.ord > a.ord
     where a.v <> '{}'::jsonb and b.v <> '{}'::jsonb
       and v_recipes -> (a.ord::integer - 1) -> 3 = v_recipes -> (b.ord::integer - 1) -> 3
+      -- drugi przepis tylko wtedy, gdy zamek może go używać (np. grot żelazny od Strzałmistrza 11)
+      and exists (
+        select 1 from (select * from private.castle_levels(p_old)
+          union all select * from private.castle_levels(p_new)) x
+        where x.kind = (v_recipes -> (b.ord::integer - 1) ->> 0)::bigint
+          and x.level >= (v_recipes -> (b.ord::integer - 1) ->> 1)::bigint)
     order by a.ord, b.ord
   loop
     while v_cyc[v_pair.src] > 0 loop
@@ -149,11 +160,15 @@ begin
           end loop;
         end if;
       end loop;
-      -- przenosimy tylko, gdy wcześniejszy przepis sięgnął w tolerancję, a nic nowego w nią nie wejdzie
-      exit when not exists (select 1 from generate_series(1, v_n) g
-          where v_try[g] < v_need[g] and v_need[g] * 3600000 > v_avail[g])
-        or exists (select 1 from generate_series(1, v_n) g
-          where v_try[g] > v_need[g] and v_try[g] * 3600000 > v_avail[g]);
+      -- przenosimy tylko, gdy wcześniejszy przepis sięgnął w tolerancję, a żaden towar, któremu potrzeba rośnie, nie
+      -- wyjdzie poza swoją tolerancję ani nie będzie miał długu równie głębokiego
+      select max((v_need[g] * 3600000 - v_avail[g]) / v_rate[g]) into v_debt
+      from generate_series(1, v_n) g
+      where v_try[g] < v_need[g] and v_rate[g] > 0 and v_need[g] * 3600000 > v_avail[g];
+      exit when v_debt is null or exists (select 1 from generate_series(1, v_n) g
+        where v_try[g] > v_need[g] and v_try[g] * 3600000 > v_avail[g]
+          and case when v_rate[g] = 0 then true
+            else (v_try[g] * 3600000 - v_avail[g]) / v_rate[g] >= least(v_debt, 5 * 60 * 1000 + 1) end);
       v_need := v_try;
       v_cyc[v_pair.src] := v_cyc[v_pair.src] - 1;
       v_cyc[v_pair.dst] := v_cyc[v_pair.dst] + 1;

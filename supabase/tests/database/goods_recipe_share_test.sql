@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(8);
+select plan(11);
 
 -- #282: bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt surowców bez limitu.
 create function pg_temp.economy_free() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -67,7 +67,7 @@ insert into public.castles (player_id, map_seed, save_version, data)
 
 -- ---- funkcja bilansu ----
 
--- 7 cięciw z lnu przy 8 ścięgnach przyrostu: ścięgna zostają w zapasie godziny (8 + 6 z 21), len bierze resztę
+-- 7 cięciw przy 8 ścięgnach przyrostu: potrzeba ścięgien 20 (8 + 6 cykli po 2) mieści się w 21 z godziny, 1 cykl z lnu
 select is((select array_agg(need_all order by good) from private.goods_balance('{}',
     pg_temp.castle('{"3": 8, "14": 7}'), '[]', 3600000) where good in (3, 5, 14)),
   array[20, 2, 7]::bigint[], 'cięciwy: nadwyżka ponad zapas ścięgien idzie na len');
@@ -87,6 +87,21 @@ select is((select array_agg(need_all order by good) from private.goods_balance('
       'goods', jsonb_build_object('amounts', pg_temp.goods('{"2": 8, "17": 140}'))), '[]', 3600000)
     where good in (2, 22, 23)), array[22, 0, 0]::bigint[], 'bez żelaza strzały zostają na kościach');
 
+-- Strzałmistrz 6 nie robi grotów żelaznych, więc nadwyżka zostaje na kościach mimo żelaza i węgla
+select is((select array_agg(need_all order by good) from private.goods_balance('{}',
+    jsonb_build_object('grid', '{"buildings": [[2, 6, 5, 0, 0, 2, 2], [3, 12, 6, 10, 10, 2, 2], [4, 34, 11, 20, 20, 2, 2], [5, 35, 11, 30, 30, 2, 2]]}'::jsonb,
+      'goods', jsonb_build_object('amounts', pg_temp.goods('{"2": 8, "17": 140}'))), '[]', 3600000)
+    where good in (2, 22, 23)), array[22, 0, 0]::bigint[], 'bez grotów żelaznych strzały zostają na kościach');
+-- żelazo z Kopalni bez węgla z Mielerza: dodatkowego cyklu nie ma z czego zrobić
+select is((select array_agg(need_all order by good) from private.goods_balance('{}',
+    jsonb_build_object('grid', '{"buildings": [[2, 6, 5, 0, 0, 2, 2], [3, 12, 11, 10, 10, 2, 2], [5, 35, 11, 30, 30, 2, 2]]}'::jsonb,
+      'goods', jsonb_build_object('amounts', pg_temp.goods('{"2": 8, "17": 140}'))), '[]', 3600000)
+    where good in (2, 22, 23)), array[22, 0, 0]::bigint[], 'bez węgla strzały zostają na kościach');
+-- lnu brakuje o włos (kredyt 1,9 z 2), ścięgien o 1,4: cykl idzie na len, bo jego dług jest dużo płytszy
+select is((select array_agg(need_all order by good) from private.goods_balance('{}',
+    pg_temp.castle('{"14": 1}'), '[0, 0, 0, 2160000, 0, 6840000]', 0) where good in (3, 5, 14)),
+  array[0, 2, 1]::bigint[], 'cięciwa z lnu przy lekkim niedoborze lnu nie obciąża ścięgien');
+
 -- ---- zapisy gracza ----
 
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000156a1", "role": "authenticated"}', true);
@@ -101,7 +116,7 @@ select is((select (goods_credit ->> 3)::bigint from public.castles
 select pg_temp.age_castle(interval '6 seconds');
 set local role authenticated;
 select lives_ok($$select pg_temp.push('{"3": 9, "14": 7}')$$, 'ścięgno z Chaty łowczego 6 s po zapisie przechodzi');
-select throws_ok($$select pg_temp.push('{"3": 60, "14": 7}')$$, 'PT422', 'goods_too_fast',
+select throws_ok($$select pg_temp.push('{"3": 11, "14": 7}')$$, 'PT422', 'goods_too_fast',
   'ścięgna ponad produkcję dalej odrzucone');
 
 select * from finish();
