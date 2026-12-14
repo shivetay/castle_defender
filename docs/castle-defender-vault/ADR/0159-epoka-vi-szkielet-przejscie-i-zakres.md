@@ -45,16 +45,20 @@ Zadania #52 i #55 są zamknięte. #53 (Kronika) i #54 (pogoda, animacja przebudo
     ([[ADR/0008-wersja-symulacji-ataku-z-klienta|ADR 0008]]).
 11. **Wydanie.** Cel to przerwa przed Sezonem 2, czyli premiera 1.0. Jeśli epoka nie zdąży, wychodzi jako wersja 1.x
     na start kolejnego sezonu ([[ADR/0137-wydania-epok-i-premiera-1-0-w-cyklu-sezonow|ADR 0137]]). Bez flagi.
-12. **Rozbicie na tickety** (wzorzec #956), w tej kolejności:
-    1. szkielet VI: `Ages.COUNT` = 6, paleta, Cytadela (Dwór), krzywa, przejście, technologie VI, nazwy budynków;
-    2. budynki obrony: Stok, Kazamata, Fort zewnętrzny, Reduta;
-    3. Sztab, Magazyn kazamatowy, Kontrwywiad sztabu;
-    4. piechota: Fizylier, Woltyżer, Grenadier;
-    5. jazda: Ułan, Kirasjer;
-    6. artyleria i inżynieria oraz Bombardowanie;
-    7. Dobosz i towar bęben (Rymarz);
-    8. boty i fale PvE epoki VI, jak [[ADR/0141-boty-epoki-v-z-bastionami-i-fale-z-prochem|ADR 0141]];
-    9. otwarcie epoki VI: migracja `v_ages`, progi wersji.
+12. **Rozbicie na tickety** (wzorzec #956), w tej kolejności. Artylerię i inżynierię rozdzielono przy rozbiciu, więc
+    ticketów jest 10:
+    1. #1084 szkielet VI: `Ages.COUNT` = 6, paleta, Cytadela (Dwór), krzywa, przejście z O19 i G15;
+    2. #1085 budynki obrony: Stok, Kazamata, Fort zewnętrzny, Reduta;
+    3. #1086 Sztab, Magazyn kazamatowy, Kontrwywiad sztabu, S12 i S13;
+    4. #1087 piechota: Fizylier, Woltyżer, Grenadier;
+    5. #1088 jazda: Ułan, Kirasjer;
+    6. #1089 artyleria i manewr Bombardowanie;
+    7. #1090 inżynieria: Minier, Pontonier;
+    8. #1091 Dobosz i towar bęben (Rymarz);
+    9. #1092 boty i fale PvE epoki VI, jak [[ADR/0141-boty-epoki-v-z-bastionami-i-fale-z-prochem|ADR 0141]];
+    10. #1093 otwarcie epoki VI: migracja `v_ages`, progi wersji.
+    Szkielet czeka na otwarcie epoki V (#1082) i Rawelin O16 (#112). Kontrwywiad czeka na S10 Szyfr (#1083).
+    U12 Ordre de bataille dołącza do #794 (U11, U12 i G17).
     Wiki w Ustawieniach (`scripts/ui/wiki_text.gd`) aktualizuje każdy ticket razem z treścią.
 
 ## Rozważane opcje
@@ -71,12 +75,12 @@ Zadania #52 i #55 są zamknięte. #53 (Kronika) i #54 (pogoda, animacja przebudo
 
 - **Gra i balans:** do otwarcia epoki V nic się w grze nie zmienia. Po otwarciu VI to krzywa 26–30 (TYMCZASOWA,
   ok. 140 h przejścia) i przejście przez O19 i G15.
-- **Kod:** ten ADR nic w kodzie nie zmienia. Zmiany idą dopiero w ticketach 1–9.
+- **Kod:** ten ADR nic w kodzie nie zmienia. Zmiany idą dopiero w ticketach 1–10.
 - **Serwer i dane:** epoka VI wchodzi z nowym `sim_version` ([[ADR/0008-wersja-symulacji-ataku-z-klienta|ADR 0008]])
   i migracją z testami pgTAP, jak w [[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]. Decyzja nie dodaje pól o graczu.
 - **Do ustalenia w tickecie szkieletu:** nazwa donżonu w VI (notatki piszą „donżon VI” do czasu decyzji), lata epoki VI
   na pasku (jak 1580 w V) oraz kolory palety na makiecie.
-- **Co dalej:** tickety 1–9 jak w punkcie 12. Zbiorcze #51 zostaje do ich zamknięcia.
+- **Co dalej:** tickety 1–10 jak w punkcie 12. Zbiorcze #51 zostaje do ich zamknięcia.
 
 ## Dotknięte notatki
 
