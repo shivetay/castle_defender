@@ -300,6 +300,9 @@ systemctl is-enabled castle-defender-verifier      # enabled: worker wstanie po 
 9. **Produkcja etapami:** Promuj wersję → Produkcja → *Wdrażanie etapowe* **20%**. Po 24 h bez problemów
    (krok 5: `verification_health`, `client_errors`, oceny) zwiększ do **100%**. Przy problemie
    **Zatrzymaj wdrażanie**: gracze, którzy jeszcze nie zaktualizowali, zostają na poprzedniej wersji.
+10. **Ogłoszenie na Discordzie**, gdy wersja jest na produkcji w Play: Actions → **Ogłoszenie na Discordzie** →
+    Run workflow, w „Use workflow from” zakładka **Tags** → `v$V`. Wysyła opis z `CHANGELOG.md` na #patch-notes.
+    Z tagu wydania nic nie idzie na Discord samo, żeby gracze nie czytali o wersji, której jeszcze nie pobiorą.
 
 ---
 

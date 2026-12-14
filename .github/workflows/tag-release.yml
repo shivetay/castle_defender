@@ -1,7 +1,8 @@
 name: Tag wydania
 
 # Po merge'u PR-a „Wydanie X.Y.Z” (gałąź chore/wydanie-X.Y.Z z workflow Przygotuj wydanie) do main:
-# tag vX.Y.Z na commicie z merge'a i start workflow Wydanie na tym tagu (APK, pack, Release, Discord).
+# tag vX.Y.Z na commicie z merge'a i start workflow Wydanie na tym tagu (APK, pack, Release). Ogłoszenie na Discordzie
+# idzie osobno, ręcznie po publikacji w Google Play (discord-release.yml).
 # Tag wypchnięty tokenem Actions nie uruchamia workflow z `on: push`, dlatego Wydanie startuje przez
 # workflow_dispatch na ref vX.Y.Z; tam github.ref_type == 'tag', więc przebieg robi to samo co po
 # ręcznym tagu. Merge do main robi tylko właścicielka, więc to ona decyduje o wydaniu.
