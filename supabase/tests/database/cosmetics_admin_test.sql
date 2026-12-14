@@ -65,7 +65,8 @@ reset role;
 -- ---- katalog przed przyznaniem ----
 select pg_temp.as_server();
 set local role service_role;
-select is(jsonb_array_length(public.cosmetics_catalog()), 9, 'katalog: 9 elementów');
+select is(jsonb_array_length(public.cosmetics_catalog()), (select count(*)::integer from public.cosmetic_items),
+  'katalog: wszystkie elementy (bez stałej liczby: sklep #1069 dopisuje zestawy)');
 select is(public.cosmetics_catalog() -> 0 ->> 'name_pl', 'Skrzyżowane flagi',
   'katalog po kategorii i podkategorii: najpierw Ozdoby pod portretem, Flagi');
 select ok(public.cosmetics_catalog() @> '[{"kind": "portrait_ornament", "item": 0, "category": "Ozdoby pod portretem",
