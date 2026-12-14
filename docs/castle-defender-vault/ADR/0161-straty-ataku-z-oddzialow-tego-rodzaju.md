@@ -45,7 +45,7 @@ Zmienia punkt 1 (zdanie o przenoszeniu) i ostatnie zdanie punktu 3 z [[ADR/0019-
   garnizon traci jednostki dopiero wtedy, gdy innych oddziałów tego rodzaju brakuje.
 - Łączenie oddziałów (PR #1080) jest zablokowane, dopóki straty czekają na serwer, więc uczciwy gracz nie trafia
   w regułę.
-- Nowych danych o graczu nie ma. Migracja `20270211100000_army_losses_by_kind.sql` wymienia tylko ciało funkcji.
+- Nowych danych o graczu nie ma. Migracja `20270213100000_army_losses_by_kind.sql` wymienia tylko ciało funkcji.
 - Wpisów w `army_applied` może być więcej niż oddziałów ataku. Telefon przyjmuje do `CastleSync.MAX_ARMY_APPLIED`
   (64) wpisów.
 

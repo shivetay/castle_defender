@@ -49,6 +49,12 @@ class MigrationsTest(unittest.TestCase):
         self.assertTrue(all(len(v) == 14 and v.isdigit() for v in local))
         self.assertEqual(local, sorted(local))
 
+    def test_repo_migration_versions_unique(self) -> None:
+        # historia migracji przyjmuje każdą wersję raz: druga migracja z tym samym numerem nigdy się nie wgra (L3)
+        local = df.local_migrations()
+        dupes = sorted({v for v in local if local.count(v) > 1})
+        self.assertEqual(dupes, [], "zdublowane wersje migracji")
+
 
 class RepoTest(unittest.TestCase):
     def test_functions_and_jwt(self) -> None:

@@ -22,6 +22,7 @@ W tym samym PR co poprawka:
 | Limit serwera liczony z zapisów (towary, surowce, czas, kredyt) | Test robi ciąg zapisów: co najmniej dwa, z krótką przerwą i kredytem po poprzednim, nie tylko jeden od zera | L1 |
 | Produkcja w grze (nowy przepis, drugie wejście, skupienie, kolejność w `RECIPES`) | Przejdź przez `goods_plan`, `goods_balance`, `consumption_max` i `focus_need`: co serwer zakłada o tym, czego użył telefon? Sprawdź skrajne wybory gracza (waga 0 i 4, brak jednego wejścia). Potem przegeneruj `goods_replay_test.sql` (`tools/make_goods_replay.gd`); nie obejmuje `consumption_max`, bo bilans surowców ma osobne testy | L1 |
 | Tolerancja i kredyt | Tolerancja jest na opóźnienia gracza. Własne przypuszczenie serwera (np. z czego powstał towar) nie może jej zużywać | L1 |
+| Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; po wciągnięciu `main` sprawdź, czy nikt nie zajął go wcześniej | L3 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
 
 ## Wpisy
@@ -51,3 +52,16 @@ W tym samym PR co poprawka:
   scenariusza oszusta. Test telefonu sprawdzał zapominanie po dobie bez zapisu do serwera, który po nim następuje.
 - **Strażnik:** `supabase/tests/database/army_losses_test.sql` (przenumerowany oddział, brak oddziału) i
   `tests/test_army_losses.gd` (`test_held_round_trip_and_expiry`: po dobie wczytanie nie zapomina). ADR 0161.
+
+### L3: migracja nie wgrywa się, bo inna ma ten sam numer (14.12.2026, wdrożenie na test)
+
+- **Objaw:** „Wdrożenie Supabase” na test padło po #1095: `supabase db push` żądał `--include-all` dla
+  `20270211100000_cosmetics_admin.sql`. Na projekcie testowym była wersja `20270211100000` tylko jako `cosmetics_admin`,
+  a ciało `private.castle_army_losses` z #1095 nie trafiło na bazę.
+- **Początek:** `abda6ec4` (#1095) dodał `20270211100000_army_losses_by_kind.sql`, gdy na `main` był już
+  `20270211100000_cosmetics_admin.sql` z `f9014ea8` (#1076). Obie gałęzie wzięły numer niezależnie. Nie ma go w żadnym wydaniu.
+- **Dlaczego przeszło:** pgTAP wgrywa pliki po kolei z czystej bazy, więc duplikat działa. `schema_migrations` przyjmuje
+  każdą wersję raz, a `deploy_functions.py` sprawdzał tylko, czy wersja jest na projekcie, nie czy jest jedna.
+- **Strażnik:** `tools/test_deploy_functions.py` (`test_repo_migration_versions_unique`), puszczany w CI
+  (`run_checks.sh`) i na początku „Wdrożenia Supabase”. Pada na `main` sprzed poprawki. Poprawka: migracja
+  #1095 dostała numer `20270213100000`.
