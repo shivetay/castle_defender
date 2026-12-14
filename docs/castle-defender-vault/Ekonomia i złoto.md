@@ -72,7 +72,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Dodatkowe miejsca kolejki badań | 100, 125, 156, 195, razem 576 (TYMCZASOWE), osobna pula od budowy | najwyżej 4 miejsca czekające (kolejka badań 1 → 5), na stałe, od epoki I; serwer odejmuje je od pokrycia złota ([[ADR/0102-kolejka-badan-z-miejscami-za-zloto\|ADR 0102]]) |
 | Zamiana perka władcy | 500 zł, raz (TYMCZASOWE) | tylko z S14 (koszt ×3), na A63 albo O29; serwer odejmuje ją od pokrycia złota ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana\|ADR 0054]]) |
 | Utrzymanie machin | małe 1 zł na dobę (Taran, Kot, Balista, Perriera, Wóz bojowy), duże 3 zł (Mangonela, Trebusz, Wieża oblężnicza, Taraśnica, Kolubryna, Bombarda) | odejmuje serwer przy zapisie zamku, najwyżej 7 dób naraz (TYMCZASOWE); bez długu: nieopłacona machina nie idzie do ataku, ale broni ([[ADR/0045-utrzymanie-machin-w-zlocie\|ADR 0045]], [[ADR/0146-utrzymanie-machin-odejmuje-serwer\|ADR 0146]], #535) |
-| Kosmetyka | sztandary, kolory dachów i murów, portrety | bez statystyk |
+| Kosmetyka | sztandary, kolory dachów i murów, portrety | bez statystyk; raz odblokowana zostaje na zawsze; zestawy portretu za ligę nie są na sprzedaż, sklep sprzeda inne ([[ADR/0157-kosmetyka-proporzec-ligi-i-zestawy-portretu\|ADR 0157]]) |
 
 ## Ukryte technologie: alternatywna ścieżka
 
@@ -125,7 +125,7 @@ Propozycja:
 - [ ] Ile ukrytych technologii na epokę i czy da się je odkryć bez złota, np. osiągnięciem?
 - [ ] Jednostki za złoto: osobne jednostki czy warianty istniejących z innym profilem?
 - [x] Perki za złoto: władca raz, przez zamianę na perk z S14 za 500 zł ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]]); linii nie da się zmienić.
-- [x] Kosmetyka: będzie też do kupienia za pieniądze, osobny ticket ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]). Za złoto z gry: otwarte.
+- [x] Kosmetyka: będzie też do kupienia za pieniądze, osobny ticket ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]). Za złoto z gry: też, zestawy portretu w sklepie, osobny ticket ([[ADR/0157-kosmetyka-proporzec-ligi-i-zestawy-portretu|ADR 0157]]).
 - [x] Ceny paczek: 3 paczki, TYMCZASOWE; karta miesięczna i bonus za pierwszy zakup poza planem ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
 - [x] Zwrot zakupu przy wydanym złocie: nic nie zabieramy, blokada zakupów po 3 zwrotach w sezonie ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
 - [x] UI: osobna grupa płatnych ofert w sklepie w Targu ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
