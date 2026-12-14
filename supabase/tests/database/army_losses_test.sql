@@ -2,13 +2,14 @@
 -- Kryteria: próg `army_losses_min_sim` (0 = wyłączone) i tryb weryfikacji decydują o `server_losses`, które oddaje
 -- zatwierdzenie planu (PvP i bot); start zapisuje id oddziałów ataku bez garnizonu; po wejściu skutków polegli
 -- (shadow: z telefonu, enforce: z workera, failed bez wyniku telefonu: wszyscy) czekają w castle_army_pending,
--- a najbliższy zapis zamku odejmuje ich do zera i zwraca rozliczenie w army_applied raz; oddział, którego nie ma,
--- daje 0; gracz nie czyta kolejki strat i nie ustawia army_applied.
+-- a najbliższy zapis zamku odejmuje ich do zera i zwraca rozliczenie w army_applied raz; reszta poległych (oddziału
+-- nie ma albo ma za mało) schodzi z oddziałów tego rodzaju, najpierw spoza garnizonu (ADR 0160); gracz nie czyta
+-- kolejki strat i nie ustawia army_applied.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(27);
+select plan(29);
 
 -- A atakuje, D1–D3 to cele PvP. Ranking w paśmie 64 270 (bez prawdziwych graczy), bo testy biegną też na projekcie
 -- w chmurze, w transakcji, która się cofa. Ustawienia i kolejka też wracają po rollbacku.
@@ -187,9 +188,21 @@ update public.castles set data = jsonb_set(data, '{recruitment,squads}', '[[3, 0
 where player_id = '00000000-0000-0000-0000-0000000427a1';
 create temp table s4 on commit drop as select pg_temp.save() as applied;
 select is((select army_applied from public.castles where player_id = '00000000-0000-0000-0000-0000000427a1'),
-  jsonb_build_array(jsonb_build_array(pg_temp.id(4)::text, 1, 0), jsonb_build_array(pg_temp.id(4)::text, 2, 10)),
-  'brak oddziału 1: odjęte 0, bez przenoszenia na inne oddziały');
-select is(pg_temp.squads(), '[[3, 0, 10], [2, 0, 0]]'::jsonb, 'oddział 2 do zera, garnizon bez zmian');
+  jsonb_build_array(jsonb_build_array(pg_temp.id(4)::text, 1, 0), jsonb_build_array(pg_temp.id(4)::text, 2, 10),
+    jsonb_build_array(pg_temp.id(4)::text, 3, 10)),
+  'brak oddziału 1: jego polegli z oddziału 2, a polegli oddziału 2 z garnizonu (ADR 0160)');
+select is(pg_temp.squads(), '[[3, 0, 0], [2, 0, 0]]'::jsonb, 'wszyscy polegli odjęci, nikt nie wraca do armii');
+
+-- ---- przenumerowany oddział (spreparowany klient, ADR 0160) ----
+update public.castles set data = jsonb_set(data, '{recruitment,squads}',
+  '[[3, 0, 10], [1, 0, 10], [8, 2, 10], [9, 0, 10]]')
+where player_id = '00000000-0000-0000-0000-0000000427a1';
+insert into private.castle_army_pending (attack_id, player_id, squad_id, fallen)
+values (pg_temp.id(2), '00000000-0000-0000-0000-0000000427a1', 2, 6);
+select is(pg_temp.save(), jsonb_build_array(jsonb_build_array(pg_temp.id(2)::text, 2, 0),
+  jsonb_build_array(pg_temp.id(2)::text, 1, 6)), 'oddział 2 przenumerowany: polegli z pierwszego toporników spoza garnizonu');
+select is(pg_temp.squads(), '[[3, 0, 10], [1, 0, 4], [8, 2, 10], [9, 0, 10]]'::jsonb,
+  'garnizon i oddział innego rodzaju nietknięte');
 
 -- ---- PvP: tryb i wersja ----
 update private.settings set value = 'enforce' where key = 'verification_mode';

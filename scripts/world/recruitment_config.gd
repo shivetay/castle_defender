@@ -65,7 +65,8 @@ const PIECE_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.WAGON, UnitT
 		UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
 		UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
 		UnitTypes.Unit.WAR_WAGON]
-## Jak długo gra pamięta poległych czekających na rozliczenie z serwera (#427): doba.
+## Jak długo gra pamięta poległych czekających na rozliczenie z serwera (#427): doba, licząc do pierwszego udanego
+## zapisu zamku po niej (Recruitment.expire_held, ADR 0160).
 const HELD_TTL_MS := 86400000
 
 
