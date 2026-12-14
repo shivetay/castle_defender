@@ -3,7 +3,9 @@ extends RefCounted
 ## Ozdoby pod portretem władcy (#60, ADR 0158): dwa przedmioty skrzyżowane pod ostrzem tarczy (wariant B
 ## z makiety). Rysują się za tarczą, więc górne końce wystają po bokach jej dolnej części, a dolne spod ostrza.
 ## Id: 0 rogi, 1 flagi, 2 trąby; inne id (przyszłe ze sklepu) się nie rysują. Płat flag i chorągiewka trąb mają
-## kolor ligi pokazanego zestawu portretu (Palette.LEAGUES i LEAGUE_SHADES), a bez zestawu kolor proporca epoki.
+## kolor pokazanego zestawu portretu (PortraitSets.colors: ligi albo barwa zestawu ze sklepu), a bez zestawu kolor
+## proporca epoki.
+
 ## Obrys SHADOW, światło z lewej góry. Rysunek liczy się w rozmiarze docelowym (bez skalowania) i leży w cache
 ## jako tekstura na rodzaj, rozmiar, zestaw i epokę.
 @warning_ignore_start("integer_division")
@@ -40,10 +42,11 @@ static func rect_under(crest: Rect2, size: Vector2i, drop: int) -> Rect2:
 	return Rect2(floorf(crest.get_center().x - size.x / 2.0), crest.end.y + drop - size.y, size.x, size.y)
 
 
-## Płat flagi i chorągiewki: [jasny, ciemny] w kolorach ligi zestawu `set_id`, a bez zestawu proporzec epoki `age`.
+## Płat flagi i chorągiewki: [jasny, ciemny] w kolorach zestawu `set_id` (ligi albo barwa zestawu ze sklepu), a bez
+## zestawu proporzec epoki `age`.
 static func cloth(set_id: int, age: int) -> Array[Color]:
 	if PortraitSets.valid(set_id):
-		return [Palette.LEAGUES[set_id], Palette.LEAGUE_SHADES[set_id]]
+		return PortraitSets.colors(set_id)
 	var flag: Color = Palette.FLAG_ACCENTS[clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1)]
 	return [flag, flag]
 

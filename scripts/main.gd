@@ -269,6 +269,9 @@ const SHOP_REWARD_PREFIX := "Ze sklepu: "
 ## Kupiony generał ze sklepu (#599): najbliższa strata z zapisu zamku to jego cena zdjęta przez serwer (komunikat).
 var _general_paid_due := false
 const GENERAL_PAID_PREFIX := "Za generała: "
+## Kupiona kosmetyka (#1069): najbliższa strata z zapisu zamku to jej cena zdjęta przez serwer (komunikat).
+var _cosmetic_paid_due := false
+const COSMETIC_PAID_PREFIX := "Za wygląd: "
 ## Zakup u kupca (#268): najbliższa zmiana zapasów z zapisu zamku to towar i cena z wozu (komunikat).
 var _merchant_due := false
 const MERCHANT_PREFIX := "Od kupca: "
@@ -707,6 +710,7 @@ func _ready() -> void:
 	shop_panel.ad_requested.connect(_on_ad_requested)
 	shop_panel.pins = PlayerProfile.read_shop_pins(PlayerProfile.PATH)
 	shop_panel.pins_changed.connect(_on_shop_pins_changed)
+	shop_panel.look_requested.connect(_on_shop_look)
 	season_ruler_panel = SeasonRulerPanel.new()
 	season_ruler_panel.visible = false
 	layer.add_child(season_ruler_panel)
@@ -3426,6 +3430,8 @@ func _on_loot_applied(delta: Array[int]) -> void:
 		text = Lang.t(AD_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
 	elif _general_paid_due and text.begins_with(Lang.t(LOSS_PREFIX)):
 		text = Lang.t(GENERAL_PAID_PREFIX) + text.substr(Lang.t(LOSS_PREFIX).length())
+	elif _cosmetic_paid_due and text.begins_with(Lang.t(LOSS_PREFIX)):
+		text = Lang.t(COSMETIC_PAID_PREFIX) + text.substr(Lang.t(LOSS_PREFIX).length())
 	elif _merchant_due and not text.is_empty():
 		text = Lang.t(MERCHANT_PREFIX) + text.substr(text.find(": ") + 2)
 	_merchant_due = false
@@ -3434,6 +3440,7 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	_ad_reward_due = false
 	_mail_reward_due = false
 	_general_paid_due = false
+	_cosmetic_paid_due = false
 	_tax_reward_due = false
 	_gift_reward_due = false
 	if not text.is_empty():
@@ -4879,6 +4886,7 @@ func _on_shop_pressed() -> void:
 	hud.overlay = true
 	shop_panel.generals = generals
 	shop_panel.castle_age = grid.age()
+	_shop_look()
 	shop_panel.open(economy, queue)
 	if net == null or not net.load_shop():
 		shop_panel.show_offline()
@@ -4901,6 +4909,20 @@ func _on_merchant_pressed() -> void:
 	if net == null or not net.load_merchant():
 		shop_panel.show_offline()
 	hud.message = Lang.t("Wóz kupca: oferty specjalne")
+
+
+## Wygląd gracza do podglądu kosmetyki w Targu (#1069): władca, zestaw i ozdoba z ostatniego stanu Skarbca.
+func _shop_look() -> void:
+	shop_panel.ruler = identity.ruler if identity != null else Rulers.DEFAULT
+	shop_panel.look_set = _portrait_set()
+	shop_panel.look_ornament = _portrait_ornament()
+
+
+## „Załóż” na kupionej kosmetyce (#1069): Targ chowa się bez komunikatu zamknięcia, a ekran „Wygląd władcy” przejmuje
+## nakładkę (jego Wróć wraca na mapę).
+func _on_shop_look() -> void:
+	shop_panel.visible = false
+	_open_ruler_look()
 
 
 ## Pinezka w Targu (#860): przypięte oferty tylko w profilu telefonu.
@@ -4926,7 +4948,8 @@ func _on_shop_claim(offer_id: int) -> void:
 		if net != null:
 			net.flush()
 	elif o != null and o.price_gold > 0:
-		# oferta wozu kupca z ceną (#268): złoto według telefonu, a serwer sprawdza je w zapisie sprzed zakupu
+		# oferta wozu kupca z ceną (#268) i kosmetyka (#1069): złoto według telefonu, a serwer sprawdza je w zapisie
+		# sprzed zakupu
 		_tick()
 		if economy.amounts[EconomyConfig.Res.GOLD] < o.price_gold:
 			shop_panel.claim_failed("no_gold")
@@ -4943,9 +4966,15 @@ func _on_shop_claim(offer_id: int) -> void:
 ## minuty do czasu budowy przy tym samym zapisie (`private.castle_build_bonus`).
 func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 	if not error.is_empty():
+		var cosmetic := ShopPanel.find_offer(shop_panel.groups, shop_panel.pending_offer)
 		shop_panel.claim_failed(error)
 		if error == "cooldown" and net != null:
 			net.load_shop()  # odliczanie z serwera
+		elif cosmetic != null and cosmetic.kind == ShopNet.Kind.COSMETIC and net != null:
+			if error == "already_owned":
+				net.load_treasury()  # element już w kolekcji (np. od admina): „Wygląd władcy” go pokaże
+			elif error == "offer_unavailable":
+				net.load_shop()  # oferta zniknęła z Targu
 		elif error in ["bought", "offer_unavailable"] and shop_panel.merchant and net != null:
 			net.load_merchant()  # stan wozu z serwera (kupione, odjazd)
 		return
@@ -4954,7 +4983,17 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 	shop_panel.claim_done(claim, _now_ms())
 	if from_merchant and int(claim.get("price_gold", 0)) > 0 and int(claim.get("kind", -1)) != ShopNet.Kind.GENERAL:
 		_merchant_due = true  # towar i cena przychodzą razem w zmianie zapasów
-	if int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.GENERAL:
+	if int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.COSMETIC:
+		# kosmetyka (#1069): odblokowanie zapisał serwer, więc kolekcja przychodzi ze Skarbca; cenę zdejmuje serwer
+		# przy zapisie poniżej (loot_applied), a nic nie zakłada się samo
+		_cosmetic_paid_due = true
+		hud.message = ShopNet.reward_text(claim)
+		if net != null:
+			net.load_treasury()
+			net.load_shop()  # „owned” z serwera
+
+	elif int(claim.get("kind", ShopNet.Kind.RESOURCE)) == ShopNet.Kind.GENERAL:
+
 		# generał ze sklepu (#599): gra dopisuje go, a cenę zdejmuje serwer przy zapisie poniżej (loot_applied)
 		generals.add_bought(int(claim.get("general", -1)))
 		_general_paid_due = true

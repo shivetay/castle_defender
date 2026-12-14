@@ -286,6 +286,11 @@ const TRAP: Color = UI[6]
 const IMPERIAL: Array[Color] = [Color("5a2a6e"), Color("a46ac4")]
 const LEAGUES: Array[Color] = [WOOD[3], STONE[2], PORTRAIT[2], UI[2], THATCH[2], IMPERIAL[1]]
 const LEAGUE_SHADES: Array[Color] = [WOOD[1], STONE[0], PORTRAIT[0], AWNING[4], THATCH[1], IMPERIAL[0]]
+## Barwy zestawów portretu ze sklepu (#1069, ADR 0159; indeks = kształt PortraitSets.shop_shape): jasny ton
+## (SHOP_SET_TINCTURES) i ciemny (SHOP_SET_TINCTURE_SHADES), z palet epok i żaden ligowy: czerwień, błękit, zieleń,
+## czerń, piaskowa. Biel pola dzielonego to INK z krawędzią STONE[2].
+const SHOP_SET_TINCTURES: Array[Color] = [ROOF_TILE_RED[2], WATER[2], GRASS[2], SLATE[1], SANDSTONE[1]]
+const SHOP_SET_TINCTURE_SHADES: Array[Color] = [ROOF_TILE_RED[0], WATER[0], GRASS[0], SLATE[0], SANDSTONE[0]]
 ## Pole herbu gracza według sezonu (#832, ADR 0108): 6 kolorów cyklicznie od Sezonu 1 (czerwień), z palet epok,
 ## żeby godło ligi (Palette.LEAGUES) odcinało się od pola: czerwień, błękit, zieleń, purpura, łupek, brąz.
 const SEASON_CRESTS: Array[Color] = [ROOF_TILE_RED[1], WATER[1], GRASS[1], IMPERIAL[0], SLATE[1], WOOD[1]]

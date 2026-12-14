@@ -53,6 +53,9 @@ func test_category_from_kind() -> bool:
 	boost.kind = ShopNet.Kind.BOOST
 	boost.resource = -1
 	assert_eq(ShopPanel.category(boost), T.RESOURCES, "×2 zbiorów w Surowcach")
+	var cosmetic := ShopNet.Offer.new()
+	cosmetic.kind = ShopNet.Kind.COSMETIC
+	assert_eq(ShopPanel.category(cosmetic), T.DECOR, "kosmetyka (kind 8) w Dekoracjach jak w panelu admina (#1069)")
 	return true
 
 

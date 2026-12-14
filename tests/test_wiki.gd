@@ -64,6 +64,9 @@ func test_pvp_entries() -> bool:
 	assert_true(text.contains("ozdoba") and text.contains("w sklepie") and text.contains("od admina")
 			and text.contains("liga ich nie daje"), "ozdoby: skąd są, bez ligi (#60, ADR 0158)")
 	assert_true(not text.contains("zakładka Portret"), "bez zakładki Portret w Skarbcu (ADR 0158)")
+	assert_true(text.contains("za złoto w Targu") and text.contains(ShopPanel.TAB_LABELS[ShopPanel.Tab.DECOR])
+			and text.contains("raz, na zawsze"), "kosmetyka w sklepie: za złoto, gdzie, raz na zawsze (#1069)")
+
 	assert_eq(season.age, -1, "bez epoki")
 	var hall := _find(WikiText.entries(S.CLASSES), "Sala chwały")
 	assert_true(hall != null, "hasło Sala chwały (#877)")

@@ -5,12 +5,14 @@ extends RefCounted
 ## „Wygląd władcy” (RulerLookPanel), kroku „Wygląd” w onboardingu i strony „Wygląd” na ekranie „Nowy sezon”:
 ## właściciel daje prostokąt treści (AREA), przekazuje dotyk (target_at, tap) i rysuje (draw).
 ## Kafelki: wygląd bez zestawu i posiadane zestawy, które klient umie narysować; „bez ozdoby” i posiadane ozdoby.
+## Zestawów (ligowe i ze sklepu, #1069) może być więcej niż mieści rząd: wtedy rząd ma strony po SET_ROW - 1 kafelków,
+## a ostatni kafelek ze strzałką przełącza na następną stronę (po ostatniej wraca do pierwszej).
 ## Jasny kafelek to podgląd, zielony znak to wybór na serwerze. Dotknięcie kafelka online wysyła wybór od razu
 ## (jedno żądanie na zmianę, TreasuryNet.portrait_request albo ornament_request) i do odpowiedzi blokuje kafelki;
 ## offline zmienia tylko podgląd, a linia pod opisem mówi, że zmiana wymaga gońca. Bez zestawu i ozdoby w kolekcji
 ## zamiast kafelków krótkie wyjaśnienie, skąd się biorą.
 
-enum Target { NONE = -1, SET = 0, ORNAMENT = 100 }
+enum Target { NONE = -1, SET = 0, MORE = 99, ORNAMENT = 100 }
 
 ## Prostokąt treści: tyle px zajmuje komponent.
 const AREA := Vector2(246, 102)
@@ -23,7 +25,7 @@ const NO_ORNAMENT_NAME := "Bez ozdoby"
 const NO_ORNAMENT_TILE := "Bez"
 const EMPTY_LINES: Array[String] = [
 	"Nie masz jeszcze zestawu ani ozdoby.",
-	"Zestawy portretu dają ligi sezonu.",
+	"Zestawy portretu dają ligi sezonu i sklep.",
 	"Ozdoby są w sklepie albo w nagrodę od admina.",
 ]
 const LINE_H := PixelFont.LINE
@@ -34,8 +36,13 @@ const CARD_CREST := TargetPicker.CREST_SIZE
 const COLUMN_GAP := 4
 const COLUMN := PortraitOrnaments.LARGE.x + COLUMN_GAP
 const SET_TILE := Vector2(20, 24)
+## Ile kafelków zestawów mieści rząd obok podglądu.
+const SET_ROW := int((AREA.x - COLUMN + TILE_GAP) / (SET_TILE.x + TILE_GAP))
 const ORNAMENT_TILE := Vector2(38, 22)
 const TILE_GAP := 2
+## Najwięcej linii opisu podglądu: nazwa zestawu i nazwa ozdoby.
+const DETAIL_LINES: Array[int] = [2, 1]
+
 ## Znak „na serwerze” (zielony kwadrat z obrysem).
 const MARK := 4
 
@@ -50,6 +57,8 @@ var notice := ""
 ## Podgląd: zestaw (-1 bez) i ozdoba (-1 bez).
 var focus_set := PortraitSets.NONE
 var focus_ornament := PortraitOrnaments.NONE
+## Strona rzędu zestawów (0: pierwsza), gdy zestawów jest więcej niż SET_ROW.
+var set_page := 0
 
 
 func open(s: TreasuryNet.State, is_online: bool) -> void:
@@ -80,6 +89,10 @@ func set_state(s: TreasuryNet.State, error: String) -> void:
 func reset_focus() -> void:
 	focus_set = shown_set()
 	focus_ornament = shown_ornament()
+	set_page = 0
+	if set_pages() > 1:
+		@warning_ignore("integer_division")
+		set_page = maxi(0, set_items().find(focus_set)) / (SET_ROW - 1)
 
 
 ## Zestaw na pokazie (-1: bez), tylko taki, który klient umie narysować.
@@ -111,6 +124,20 @@ func set_items() -> Array[int]:
 	return out
 
 
+## Ile stron ma rząd zestawów: jedna, gdy wszystkie mieszczą się w SET_ROW kafelkach.
+func set_pages() -> int:
+	var n := set_items().size()
+	return 1 if n <= SET_ROW else ceili(n / float(SET_ROW - 1))
+
+
+## Zestawy na bieżącej stronie rzędu (wszystkie, gdy rząd ma jedną stronę).
+func page_sets() -> Array[int]:
+	var items := set_items()
+	if set_pages() == 1:
+		return items
+	return items.slice(set_page * (SET_ROW - 1), (set_page + 1) * (SET_ROW - 1))
+
+
 ## Kafelki ozdób: bez ozdoby (-1) i posiadane, które klient umie narysować; pusto bez kolekcji.
 func ornament_items() -> Array[int]:
 	var out: Array[int] = []
@@ -126,6 +153,8 @@ func ornament_items() -> Array[int]:
 static func set_title(set_id: int) -> String:
 	if not PortraitSets.valid(set_id):
 		return Lang.t(PLAIN_SET_NAME)
+	if PortraitSets.is_shop(set_id):
+		return Lang.t(PortraitSets.SHOP_NAMES[set_id - PortraitSets.SHOP_FIRST])
 	return Lang.t(SET_NAME) % Lang.t(SeasonLadder.NAMES_GEN[set_id])
 
 
@@ -135,7 +164,7 @@ static func ornament_title(ornament: int) -> String:
 	return Lang.t(PortraitOrnaments.NAMES[ornament])
 
 
-## Opis podglądu: zestaw i ozdoba.
+## Opis podglądu: zestaw i ozdoba (nazwa zestawu ze sklepu może zająć dwie linie, DETAIL_LINES).
 func detail_lines() -> PackedStringArray:
 	return PackedStringArray([set_title(focus_set), ornament_title(focus_ornament)])
 
@@ -150,7 +179,11 @@ func status_line() -> String:
 
 
 ## Dotknięcie celu `t`: podgląd kafelka, a online i gdy to zmiana, treść żądania wyboru (pusta: bez żądania).
+## Strzałka rzędu zestawów tylko zmienia stronę.
 func tap(t: int) -> Dictionary:
+	if t == Target.MORE:
+		set_page = (set_page + 1) % set_pages()
+		return {}
 	if busy:
 		return {}
 	var body := {}
@@ -162,7 +195,7 @@ func tap(t: int) -> Dictionary:
 		if focus_ornament != shown_ornament():
 			body = TreasuryNet.ornament_request(focus_ornament)
 	elif t >= Target.SET:
-		var items := set_items()
+		var items := page_sets()
 		if t - Target.SET >= items.size():
 			return {}
 		focus_set = items[t - Target.SET]
@@ -222,9 +255,11 @@ static func column_rect(area: Rect2) -> Rect2:
 
 
 func target_at(p: Vector2, area: Rect2) -> int:
-	for i in set_items().size():
+	for i in page_sets().size():
 		if set_tile_rect(area, i).has_point(p):
 			return Target.SET + i
+	if set_pages() > 1 and set_tile_rect(area, SET_ROW - 1).has_point(p):
+		return Target.MORE
 	for i in ornament_items().size():
 		if ornament_tile_rect(area, i).has_point(p):
 			return Target.ORNAMENT + i
@@ -267,13 +302,18 @@ func draw(ci: CanvasItem, area: Rect2, pressed: int) -> void:
 			y += 2
 		return
 	PixelFont.draw_text(ci, Vector2(column.position.x, set_label_y(area)), Lang.t(SET_LABEL), Palette.THATCH[2])
-	var sets := set_items()
+	var sets := page_sets()
 	for i in sets.size():
 		var r := set_tile_rect(area, i)
 		PixelUi.panel(ci, r, age, sets[i] == focus_set or pressed == Target.SET + i)
 		PortraitSets.draw_shield(ci, r.grow(-PixelUi.PANEL_BORDER), sets[i], age)
 		if sets[i] == shown_set():
 			_mark(ci, Vector2(r.end.x - MARK - 2, r.end.y - MARK - 2))
+	if set_pages() > 1:
+		var more := set_tile_rect(area, SET_ROW - 1)
+		PixelUi.panel(ci, more, age, pressed == Target.MORE)
+		PixelUi.arrow(ci, more, Vector2i.RIGHT, Palette.INK)
+
 	PixelFont.draw_text(ci, Vector2(column.position.x, ornament_label_y(area)), Lang.t(ORNAMENT_LABEL), Palette.THATCH[2])
 	var ornaments := ornament_items()
 	for i in ornaments.size():
@@ -291,12 +331,13 @@ func draw(ci: CanvasItem, area: Rect2, pressed: int) -> void:
 	var y := detail.position.y
 	var lines := detail_lines()
 	for j in lines.size():
-		PixelFont.draw_text(ci, Vector2(detail.position.x, y), PixelFont._fit(lines[j], int(detail.size.x)),
-				Palette.INK if j == 0 else Palette.WOOD[3])
-		y += LINE_H
+		for part in PixelFont.wrap(lines[j], int(detail.size.x), DETAIL_LINES[j]):
+			PixelFont.draw_text(ci, Vector2(detail.position.x, y), part, Palette.INK if j == 0 else Palette.WOOD[3])
+			y += LINE_H
 	var status := status_line()
-	if not status.is_empty():
-		for part in PixelFont.wrap(status, int(detail.size.x), 2):
+	var room := int((detail.end.y - y) / LINE_H)
+	if not status.is_empty() and room > 0:
+		for part in PixelFont.wrap(status, int(detail.size.x), mini(2, room)):
 			PixelFont.draw_text(ci, Vector2(detail.position.x, y), part, Palette.ACCENT)
 			y += LINE_H
 

@@ -93,9 +93,7 @@ select is(public.showcase_state('00000000-0000-0000-0000-0000000060a1') -> 'port
 
 -- ---- zestaw spoza lig (przyszły sklep) i jego utrata ----
 reset role;
--- zestaw sklepu musi najpierw być w katalogu (#60, ADR 0158: klucz obcy do public.cosmetic_items)
-insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained)
-values ('portrait_set', 7, 'Zestawy portretu', 'Sklepowe', 'Zestaw testowy', 'Test set', '{shop}');
+-- zestaw sklepu 7 jest już w katalogu (#1069, `*_shop_cosmetics.sql`; klucz obcy do public.cosmetic_items, ADR 0158)
 insert into public.entitlements (player_id, kind, item, source)
 values ('00000000-0000-0000-0000-0000000060a1', 'portrait_set', 7, 'gold');
 set local role service_role;

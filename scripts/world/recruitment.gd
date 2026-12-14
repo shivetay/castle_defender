@@ -180,7 +180,7 @@ func merge_cost(unit: int, apart: Array[int] = []) -> Array[int]:
 ## Łączy oddziały rodzaju `unit`, które razem mieszczą się w RecruitmentConfig.SQUAD_SIZE (_merge_pairs). Jednostki
 ## i zlecenia szkolenia przechodzą do oddziału, który zostaje, a żywność (merge_cost) schodzi z `economy`; liczba
 ## jednostek w armii się nie zmienia, więc serwer (liczy armię po rodzajach) widzi ten sam stan. Póki serwer nie odjął strat ataku (`held`), nic się nie łączy:
-## odejmuje je po id oddziału, a wchłonięty oddział by zniknął i polegli wróciliby do armii.
+## odejmuje je po id oddziału, a wchłonięty oddział by zniknął i rozliczenie nie trafiłoby tam, gdzie gra trzyma poległych.
 func merge(unit: int, economy: Economy, apart: Array[int] = []) -> Result:
 	if not held.is_empty():
 		return Result.LOSSES_PENDING
