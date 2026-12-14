@@ -1900,11 +1900,22 @@ Ozdoba,Ornament
 Bez ozdoby,No ornament
 Bez,None
 Nie masz jeszcze zestawu ani ozdoby.,You have no set or ornament yet.
-Zestawy portretu dają ligi sezonu.,Portrait sets come from season leagues.
+Zestawy portretu dają ligi sezonu i sklep.,Portrait sets come from season leagues and the shop.
 Ozdoby są w sklepie albo w nagrodę od admina.,Ornaments come from the shop or as an admin reward.
 Skrzyżowane rogi,Crossed horns
 Skrzyżowane flagi,Crossed flags
 Skrzyżowane trąby,Crossed trumpets
+"Jaskółczy ogon, czerwień","Swallowtail, red"
+"Trzy szpice, błękit","Three spikes, blue"
+"Drobne zęby, zieleń","Fine teeth, green"
+"Rozdarta płachta, czerń","Torn cloth, black"
+"Trzy języki, piaskowa","Three tongues, sand"
+"Jaskółczy ogon, czerwień i biel","Swallowtail, red and white"
+"Trzy szpice, błękit i biel","Three spikes, blue and white"
+"Drobne zęby, zieleń i biel","Fine teeth, green and white"
+"Rozdarta płachta, czerń i biel","Torn cloth, black and white"
+"Trzy języki, piaskowa i biel","Three tongues, sand and white"
+
 Biorą jednostki: %s.,Used by units: %s.
 Biorą wytwórcy: %s.,Used by makers: %s.
 "%s, najlepszy w: %s.","%s, best at: %s."
@@ -2193,3 +2204,13 @@ Bank i weksle,Bank and bills of exchange
 "Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10%","Exchange becomes the Bank: +20% gold from the Mine and Tax collector, gold looted from the castle −10%"
 +%d%% złota,+%d%% gold
 "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem.","From level %s (age V) the Exchange becomes the Bank, and the rebuild needs the Bank and bills of exchange research. The Bank adds %d%% to the gold of the Tax collector and the Gold mine, and it adds up with the tax (%s tax and the Bank give %s). An attacker who loots your castle takes only %d%% of the gold he would take without the Bank. Rebuilding into the Bank closes the Tax collector's running day and the Mine's running cycle. The Bank keeps growing with the Manor."
+Zestaw portretu,Portrait set
+Ozdoba pod portretem,Portrait ornament
+Załóż,Wear
+Kupiono:,Bought:
+Kupiono wygląd władcy,Ruler's look bought
+Już masz ten wygląd,You already have this look
+Za wygląd:,For the look:
+"Zestawy z postrzępionym dołem tarczy i ozdoby kupisz za złoto w Targu, w zakładce Dekoracje. Każdy element kupujesz raz, na zawsze, a zakładasz go sam na ekranie %s.","Sets with a ragged shield bottom and ornaments can be bought for gold in the Market, on the Decorations tab. You buy each once, forever, and put it on yourself on the %s screen."
+Kup,Buy
+Kupić za %d Zł?,Buy for %d Gd?

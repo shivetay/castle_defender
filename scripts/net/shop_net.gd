@@ -9,6 +9,10 @@ extends RefCounted
 ## zlecenia w toku. Wiersz nieznanego typu jest pomijany, więc nowy typ z serwera nie psuje starszego klienta.
 ## Generał ze sklepu (#599, ADR 0055) to oferta z rodzajem generała ze sklepu i ceną w złocie z gry: kupuje się go
 ## raz, a generała dopisuje gra po odpowiedzi serwera (złoto i generał wchodzą do zapisu zamku).
+## Kosmetyka (#1069, ADR 0159) to oferta z elementem z katalogu `cosmetic_items` (zestaw portretu albo ozdoba pod
+## portretem) i ceną w złocie z gry: kupuje się ją raz na zawsze, a katalog mówi, czy gracz już ją ma (`owned`).
+## Odblokowanie zapisuje serwer w `entitlements`; klient tylko odświeża kolekcję (Skarbiec) i nic nie zakłada sam.
+## Element, którego klient nie umie narysować, pomija.
 ## Czas odnowienia liczy serwer: odliczanie bierze różnicę `next_available_at - server_now` z tej samej odpowiedzi,
 ## więc zegar telefonu nic nie zmienia. Nagrodę dopisuje serwer do zamku (`castle_loot_pending` → `loot_applied`).
 ## Wóz kupca (#268, ADR 0120) ma osobny katalog (`public.merchant_catalog`, tylko w czasie wizyty) i ten sam odbiór:
@@ -43,6 +47,13 @@ const SCOUT_VOUCHER_NAME := "Talon na zwiad"
 const WAREHOUSE_GUARD_NAME := "Ochrona magazynu"
 const MERCHANT_NAME := "Wóz kupca"
 const NO_BUILD_TEXT := "Nic się nie buduje"
+## Kosmetyka (#1069): rodzaje elementu z `cosmetic_items.kind` i najwyższe id (smallint w katalogu, jak Showcase).
+const COSMETIC_SET := "portrait_set"
+const COSMETIC_ORNAMENT := "portrait_ornament"
+const COSMETIC_ITEM_MAX := 255
+const COSMETIC_BOUGHT := "Kupiono wygląd władcy"
+## `already_owned` przy kosmetyce (ERROR_TEXT mówi o generale).
+const COSMETIC_OWNED := "Już masz ten wygląd"
 ## Odnowienie najdłużej 30 dni (COOLDOWN_MAX = 43200 minut).
 const MAX_WAIT_MS := 43200 * 60 * 1000
 
@@ -68,7 +79,8 @@ const ERROR_TEXT := {
 ## Typ oferty jak `shop_offers.kind` w bazie. BUILD_PERCENT i BOOST są tylko za reklamę (#33), GENERAL to generał
 ## ze sklepu za złoto (#599). SCOUT_VOUCHER (talon na zwiad) i WAREHOUSE_GUARD (ochrona magazynu) to nagrody za reklamę
 ## w PvP (#636, #638, ADR 0144) bez pól nagrody: nie idą do Targu, tylko do Wyprawy i karty Magazynu (AdNet.Catalog).
-enum Kind { RESOURCE, BUNDLE, BUILD, BUILD_PERCENT, BOOST, GENERAL, SCOUT_VOUCHER, WAREHOUSE_GUARD }
+## COSMETIC to element wyglądu władcy za złoto (#1069).
+enum Kind { RESOURCE, BUNDLE, BUILD, BUILD_PERCENT, BOOST, GENERAL, SCOUT_VOUCHER, WAREHOUSE_GUARD, COSMETIC }
 
 
 class Offer:
@@ -90,8 +102,13 @@ class Offer:
 	var boost_minutes := 0
 	## Generał ze sklepu (tylko Kind.GENERAL): rodzaj (Generals.Kind, SHOP) i cena w złocie z gry.
 	var general := -1
-	## Cena w złocie z gry: generał ze sklepu zawsze, oferta wozu kupca (#268) opcjonalnie; 0: bez ceny.
+	## Cena w złocie z gry: generał ze sklepu i kosmetyka zawsze, oferta wozu kupca (#268) opcjonalnie; 0: bez ceny.
 	var price_gold := 0
+	## Kosmetyka (tylko Kind.COSMETIC): rodzaj elementu (COSMETIC_SET albo COSMETIC_ORNAMENT), jego id i czy gracz
+	## już go ma (z katalogu, a po zakupie z odpowiedzi serwera).
+	var cosmetic_kind := ""
+	var cosmetic_item := -1
+	var owned := false
 	## Oferta wozu kupca (#268) kupiona już w tej wizycie.
 	var bought := false
 	## Oferta za reklamę (#33): limit doby i licznik dzisiejszych odbiorów zamiast odnowienia.
@@ -163,7 +180,7 @@ static func offer_from(r: Dictionary, now_ms: int) -> Offer:
 		return null
 	var o := Offer.new()
 	o.id = id
-	if not _reward_into(o, r):
+	if not _reward_into(o, r) or (o.kind == Kind.COSMETIC and not cosmetic_into(o, r)):
 		return null
 	o.slot = clampi(_int(r.get("slot"), 1), 1, MAX_OFFERS)
 	o.name = local_name(r, "name")
@@ -258,7 +275,39 @@ static func _reward_into(o: Offer, r: Dictionary, ad: bool = false) -> bool:
 			return not ad and Generals.is_shop(o.general) and o.price_gold >= 1
 		Kind.SCOUT_VOUCHER, Kind.WAREHOUSE_GUARD:
 			return ad
+		Kind.COSMETIC:
+			o.price_gold = _int(r.get("price_gold"), 0)
+			return not ad and o.price_gold >= 1
 	return false
+
+
+## Element kosmetyki z wiersza katalogu (#1069): znany rodzaj, id 0..COSMETIC_ITEM_MAX, który klient umie narysować,
+## i `owned`. False: zły albo nieznany element (wiersz jest pomijany).
+static func cosmetic_into(o: Offer, r: Dictionary) -> bool:
+	var kind: Variant = r.get("cosmetic_kind")
+	var item := _int(r.get("cosmetic_item"), -1)
+	if not kind is String or item < 0 or item > COSMETIC_ITEM_MAX:
+		return false
+	match kind as String:
+		COSMETIC_SET:
+			if not PortraitSets.valid(item):
+				return false
+		COSMETIC_ORNAMENT:
+			if not PortraitOrnaments.valid(item):
+				return false
+		_:
+			return false
+	o.cosmetic_kind = kind as String
+	o.cosmetic_item = item
+	o.owned = r.get("owned") == true
+	return true
+
+
+## Nazwa elementu kosmetyki jak na ekranie „Wygląd władcy”.
+static func cosmetic_name(o: Offer) -> String:
+	if o.cosmetic_kind == COSMETIC_ORNAMENT:
+		return RulerLook.ornament_title(o.cosmetic_item)
+	return RulerLook.set_title(o.cosmetic_item)
 
 
 ## Ilości pakietu (4, każda 0..AMOUNT_MAX) albo pusta tablica, gdy pakiet jest zły albo ma mniej niż
@@ -298,6 +347,8 @@ static func default_name(o: Offer) -> String:
 			return Lang.t(SCOUT_VOUCHER_NAME)
 		Kind.WAREHOUSE_GUARD:
 			return Lang.t(WAREHOUSE_GUARD_NAME)
+		Kind.COSMETIC:
+			return cosmetic_name(o)
 	return Lang.t(EconomyConfig.NAMES[o.resource])
 
 
@@ -369,6 +420,9 @@ static func reward_text(claim: Dictionary) -> String:
 		Kind.GENERAL:
 			var kind := int(claim.get("general", -1))
 			return Lang.t("Do służby: %s") % Generals.full_name(kind) if Generals.is_shop(kind) else Lang.t("Generał")
+		Kind.COSMETIC:
+			return Lang.t(COSMETIC_BOUGHT)
+
 	return "+%d %s" % [int(claim.get("amount", 0)), EconomyConfig.SHORT_NAMES[clampi(int(claim.get("resource", 0)), 0, 3)]]
 
 
