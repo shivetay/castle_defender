@@ -71,7 +71,7 @@ func test_settle_losses() -> bool:
 	return true
 
 
-## Held przetrwa zapis gry, a po dobie bez rozliczenia gra go zapomina.
+## Held przetrwa zapis gry, także po dobie: zapomina go dopiero expire_held po udanym zapisie zamku (ADR 0161).
 func test_held_round_trip_and_expiry() -> bool:
 	var r := _after_battle()
 	var back := Recruitment.new()
@@ -80,7 +80,12 @@ func test_held_round_trip_and_expiry() -> bool:
 	assert_eq(str(back.held[0]["attack"]), ATTACK, "id ataku")
 	var late := Recruitment.new()
 	late.load_data(r.save_data(), _grid(), NOW + RecruitmentConfig.HELD_TTL_MS + 1)
-	assert_true(late.held.is_empty(), "po dobie zapomniane")
+	assert_eq(late.held_for(2), 6, "po dobie wczytanie nie zapomina: serwer jeszcze ich nie odjął")
+	assert_eq(Recruitment.server_data(late.save_data())["squads"], [[1, U.AXE_WARRIOR, 10], [2, U.AXE_WARRIOR, 10]],
+			"do serwera idą w oddziale, więc nie zginą drugi raz")
+	assert_true(not late.expire_held(NOW + RecruitmentConfig.HELD_TTL_MS), "przed upływem doby zostają")
+	assert_true(late.expire_held(NOW + RecruitmentConfig.HELD_TTL_MS + 1), "po zapisie zamku i dobie zapomniane")
+	assert_true(late.held.is_empty(), "lista pusta")
 	var bad := r.save_data()
 	bad["held"] = [[1, 2, 0, 6, NOW], ["a", 2, 99, 6, NOW], ["a", 2, 0, 0, NOW]]
 	var none := Recruitment.new()

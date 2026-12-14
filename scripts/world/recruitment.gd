@@ -297,11 +297,16 @@ func held_for(id: int) -> int:
 	return n
 
 
-## Zapomina poległych czekających dłużej niż HELD_TTL_MS (serwer ich nie rozliczył, np. bez skutków ataku).
-func expire_held(now_ms: int) -> void:
+## Zapomina poległych czekających dłużej niż HELD_TTL_MS (serwer ich nie rozliczył, np. bez skutków ataku) i zwraca,
+## czy coś zapomniał. Woła to tylko odpowiedź na udany zapis zamku (main._on_army_applied), po jej rozliczeniu: wtedy
+## serwer odjął już wszystko, co czekało w `castle_army_pending`. Zapomniani przy wczytaniu gry, przed zapisem, nie
+## wróciliby do oddziału w server_data, a serwer odjąłby ich drugi raz (ADR 0161).
+func expire_held(now_ms: int) -> bool:
+	var before := held.size()
 	for h in held.duplicate():
 		if int(h["at_ms"]) < now_ms - RecruitmentConfig.HELD_TTL_MS:
 			held.erase(h)
+	return held.size() != before
 
 
 ## Zapis armii do `castles.data` (#427): polegli czekający na serwer wracają do swoich oddziałów (także
@@ -752,7 +757,6 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 			continue
 		held.append({"attack": str(e[0]), "squad": int(e[1]), "unit": int(e[2]),
 				"n": mini(int(e[3]), RecruitmentConfig.SQUAD_SIZE), "at_ms": int(e[4])})
-	expire_held(now_ms)
 	_drop_empty_squads()
 	return skipped
 

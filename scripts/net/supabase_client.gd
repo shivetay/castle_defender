@@ -57,8 +57,8 @@ signal replay_loaded(replay: Dictionary, error: String)
 signal loot_applied(delta: Array[int])
 ## Serwer dopisał towary z nagrody fali przy zapisie zamku (#843, CastleSync.goods_from_rows): {towar: liczba}.
 signal goods_applied(delta: Dictionary)
-## Serwer odjął poległych przy zapisie zamku (#427, CastleSync.army_from_rows): rozliczenie dla
-## Recruitment.settle_losses.
+## Udany zapis zamku z rozliczeniem poległych (#427, CastleSync.army_from_rows) dla Recruitment.settle_losses.
+## Przychodzi po każdym udanym zapisie, także z pustą listą: gra zapomina wtedy stare `held` (ADR 0161).
 signal army_applied(applied: Array)
 ## Stan zmian doktryny zamku po zapisie (#107, CastleSync.doctrine_from_rows): płatne zmiany i chwila
 ## ostatniej zmiany według zegara serwera (unix s, 0 bez niej), do blokady zmiany (CastleDoctrine.apply_server).
@@ -2304,9 +2304,7 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			var goods_delta := CastleSync.goods_from_rows(rows)
 			if not goods_delta.is_empty():
 				goods_applied.emit(goods_delta)
-			var applied := CastleSync.army_from_rows(rows)
-			if not applied.is_empty():
-				army_applied.emit(applied)
+			army_applied.emit(CastleSync.army_from_rows(rows))
 			var doctrine := CastleSync.doctrine_from_rows(rows)
 			if not doctrine.is_empty():
 				doctrine_synced.emit(doctrine[0], doctrine[1])

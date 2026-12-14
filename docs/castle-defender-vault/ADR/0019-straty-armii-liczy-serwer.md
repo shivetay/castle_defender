@@ -1,6 +1,6 @@
 # ADR 0019: Straty armii atakującego odejmuje serwer
 
-- **Status:** przyjęty
+- **Status:** przyjęty; przenoszenie strat i zapominanie po dobie zmienia [[ADR/0161-straty-ataku-z-oddzialow-tego-rodzaju|ADR 0161]]
 - **Data:** 2026-11-28
 - **Issue:** #427
 
