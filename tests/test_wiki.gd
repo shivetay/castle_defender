@@ -59,6 +59,8 @@ func test_pvp_entries() -> bool:
 	assert_true(text.contains(TreasuryPanel.TITLE) and text.contains("okienku władcy"), "gdzie jest Skarbiec (#832)")
 	assert_true(text.contains("herb, odznakę, tytuł") and text.contains("trofea"), "co wybierasz w Skarbcu")
 	assert_true(text.contains("Bez połączenia"), "Skarbiec offline")
+	assert_true(text.contains("zestaw portretu") and text.contains("zakładka Portret") and text.contains("na zawsze"),
+			"zestawy portretu: co dają, gdzie się wybiera, trwałość (#60)")
 	assert_eq(season.age, -1, "bez epoki")
 	var hall := _find(WikiText.entries(S.CLASSES), "Sala chwały")
 	assert_true(hall != null, "hasło Sala chwały (#877)")
