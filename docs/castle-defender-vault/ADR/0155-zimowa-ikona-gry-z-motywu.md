@@ -23,7 +23,11 @@ aktywnością gry, a alias musi stać w manifeście za aktywnością docelową.
    włączone (`GameTheme.winter_icon`). Baza dopuszcza klucz nową migracją `20270207100000_theme_icon.sql`.
 3. **Ikona zmienia się przy wyjściu gracza z gry** (`NOTIFICATION_APPLICATION_PAUSED`), nie przy starcie, bo
    Android potrafi zamknąć aplikację przy zmianie komponentu. Decyzja idzie z flag w tej chwili (sesja mogła je
-   odświeżyć z serwera, bez sieci cache), a nie z `GameTheme.current` wybranego przy starcie.
+   odświeżyć z serwera, bez sieci cache), a nie z `GameTheme.current` wybranego przy starcie. Pauza od okienka
+   samej gry to nie wyjście: gdy trwa reklama z nagrodą (od dotknięcia do wyniku), jest otwarty formularz zgód
+   reklam, czeka logowanie Google albo systemowe pytanie o powiadomienia, ikona się nie zmienia
+   (`LauncherIcon.may_switch`), bo wyłączenie aliasu potrafi wtedy zamknąć aplikację i zgubić nagrodę albo wynik.
+   Linki zewnętrzne (sklep, Discord) zmianę dopuszczają: gracz wychodzi z gry, a zapis idzie przy każdej pauzie.
 4. **Wtyczka Androida `DunholdIcon`** (`addons/dunhold_icon`, źródło `tools/android/icon_plugin`, AAR przez
    `.github/scripts/build_icon_plugin.sh`) jak `dunhold_push`, `dunhold_ads` i `dunhold_google`. Jej manifest
    dokłada alias `com.shivetay.dunhold.icon.WinterLauncher` (domyślnie wyłączony) na `com.godot.game.GodotApp`.
@@ -39,8 +43,10 @@ aktywnością gry, a alias musi stać w manifeście za aktywnością docelową.
    `.github/scripts/check_launcher_icons.sh` po eksporcie APK i AAB sprawdza scalony manifest (oba aliasy, cel
    aliasu zimy i kolejność) i przerywa job.
 7. **Grafika bez PNG.** Zimowa ikona to VectorDrawable (XML) z rysunku 32×32 z PR #1058: tło w kolorze nocnego
-   nieba, a cały rysunek jako warstwa przednia na 108 dp, czyli ten sam kadr co zwykła ikona z eksportu Godota
-   (maska pokazuje środek ok. 21×21 px). Na Androidzie 7 cały rysunek. Bez ikony monochromatycznej, jak zwykła.
+   nieba, a cały rysunek jako warstwa przednia na 108 dp, tak jak Godot eksportuje zwykłą ikonę. Maska launchera
+   pokazuje tylko środkowe 72 dp (ok. 21×21 px, w najgorszym razie koło), więc rysunek zimy jest ułożony pod
+   maskę: scena jest skupiona w środku, a brzegi wypełnia tło. Zwykła ikona zostaje bez zmian. Na Androidzie 7
+   cały rysunek. Bez ikony monochromatycznej, jak zwykła.
 8. **Przyjęte ograniczenia:** ikona zmienia się dopiero po uruchomieniu gry w czasie zimy (i z powrotem po
    zimie); część launcherów usuwa skrót z ekranu głównego przy zmianie; ikony w Google Play to nie zmienia.
 9. **Panel**: przełącznik „Ikona” w zakładce „Motywy” to osobny PR w `castle_defender_admin`.
@@ -54,13 +60,17 @@ aktywnością gry, a alias musi stać w manifeście za aktywnością docelową.
 - **Alias wpisany przez `_get_android_manifest_application_element_contents`**: odrzucone, Godot wstawia go
   przed aktywnością gry, a Android pomija alias zadeklarowany przed celem.
 - **Ostrzeżenie zamiast błędu przy braku AAR** (jak przy innych wtyczkach): odrzucone, zostawiłoby telefony bez ikony.
-- **Ikona z marginesem w strefie bezpiecznej**: odrzucone na razie, zimowa wyglądałaby na mniejszą od zwykłej;
-  margin dla obu ikon to zmiana presetu eksportu (zgoda właścicielki).
+- **Pierwszy rysunek zimy z PR #1058 bez zmian**: odrzucony w review, maska ucinała większość sceny.
+- **Margines dookoła rysunku (zmniejszony zamek na tle)**: odrzucony, rysunek ułożony pod maskę wykorzystuje
+  koło lepiej; margines dla zwykłej ikony to zmiana presetu eksportu (zgoda właścicielki).
+- **Zmiana ikony przy każdej pauzie**: odrzucona w review, reklama na pełnym ekranie i logowanie Google też
+  pauzują grę.
 
 ## Konsekwencje
 
-- Gra: `LauncherIcon` (wybór ikony z flag i wywołanie wtyczki), część `Part.ICON` w `GameTheme`, wywołanie
-  w `main.gd` przy wyjściu do tła. Testy: `tests/test_launcher_icon.gd`, `tests/test_game_theme.gd`.
+- Gra: `LauncherIcon` (wybór ikony z flag, `may_switch` i wywołanie wtyczki), część `Part.ICON` w `GameTheme`,
+  wywołanie w `main.gd` przy wyjściu do tła; stan okienek w `RewardedAds.covers_game`, `GoogleSignIn.pending`
+  i `PushNotifications.asking`. Testy też w `tests/test_rewarded_ads.gd`. Testy: `tests/test_launcher_icon.gd`, `tests/test_game_theme.gd`.
 - Baza: migracja `20270207100000_theme_icon.sql` (walidacja dopuszcza `icon`), testy pgTAP w
   `supabase/tests/database/theme_flags_test.sql`. Grantów, RLS i polityk nie zmienia.
 - CI: AAR ikony w `release.yml` (APK i AAB) i `push-plugin.yml`, sprawdzenie scalonego manifestu po eksporcie.
