@@ -37,6 +37,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 | Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
 | Błąd z wtyczki Androida albo usługi zewnętrznej | Kod błędu dochodzi do gracza i do raportów błędów, a awaria ma inny tekst niż wybór gracza; `Log.w` na telefonie nie wystarcza | L10 |
+| Sprawdzenie w wyzwalaczu zapisu zamku (nowy budynek, limit, reguła epoki) | Siatkę, epokę i opłacone poziomy licz raz (zmienna albo `with ... as materialized`), nigdy w warunku na każdy budynek lub technologię, i bez `private.json_int` na każdy budynek. Liczby wywołań pilnuje `faster_castle_checks_test.sql` na zamku z 500 budynkami | L13 |
 
 ## Wpisy
 
@@ -175,3 +176,21 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   gra pyta ponownie i wtedy błąd zgłasza.
 - **Strażnik:** `tests/test_rewarded_ads.gd` (`test_google_errors`), bez poprawki pada. Samej wtyczki na telefonie nie
   sprawdza.
+
+### L13: zapis zamku przekracza limit czasu, gdy gra kilkanaście osób (15.12.2026, logi produkcji)
+
+- **Objaw:** 24 zapisy (22 zamku, 2 układu obrony) przerwane po 8 sekundach (`57014`), prawie wszystkie między 19:04
+  a 19:53 UTC. Ośmiu graczy dostało błąd 500. Między 19:00 a 19:20
+  zapis trwał średnio 2,9 s i spowalniał całą bazę (14 graczy w tej godzinie).
+- **Początek:** stopniowo, bez jednego commita. Po #483 (ADR 0036) zwykły zapis był szybki na zamku ze ~100 budynkami,
+  ale każdy kolejny budynek i limit dokładał własne czytanie siatki (`private.castle_levels`), a największy zamek urósł do
+  ~520 budynków, głównie murów. Jedno czytanie wołało `private.json_int` trzy razy na budynek.
+- **Dlaczego przeszło:** benchmark `tools/bench_castle_push.sh` uruchamia się ręcznie i ma ~100 budynków. Żaden test nie
+  pilnował kosztu zapisu ani nie robił zapisu dużego zamku.
+- **Rodzeństwo:** zmierzono wszystkie funkcje sprawdzające, które biorą zapis zamku, i poprawiono wspólne czytanie siatki
+  oraz najdroższe powtórzenia. Znane wyjątki: `castle_rects` (obrona) dalej woła `json_int` na budynek, a
+  `castle_buildings_problem` czyta siatkę ponad 20 razy przy budowie (teraz ok. 4 razy taniej), bo
+  przepisanie go na jedno czytanie to większe ryzyko zmiany reguł. Mały zamek nie przyspieszył: jego czas to stały koszt
+  wszystkich wyzwalaczy.
+- **Strażnik:** `supabase/tests/database/faster_castle_checks_test.sql` liczy wywołania funkcji przy zapisie, więc nie
+  zależy od szybkości maszyny. Na starym schemacie pada. Porównuje też czytanie siatki ze wzorem na zepsutych zapisach.
