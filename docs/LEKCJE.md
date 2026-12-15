@@ -32,6 +32,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; po wciągnięciu `main` sprawdź, czy nikt nie zajął go wcześniej | L3 |
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
+| Czas z serwera (`expires_at`, `ends_at`) porównywany na telefonie | Nigdy wprost z zegarem telefonu: licz z czasu trwania (`expires_in`) albo z różnicy do `server_now`. Test przestawia zegar o kilka godzin w obie strony | L7 |
 | Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 | Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
 
@@ -102,6 +103,18 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   serwera i testu pgTAP (bez wpisu `merge` pada). Zapis zamku z łączeniem sprawdza
   `supabase/tests/database/squad_merge_test.sql`, a złoto `unseen_gold_test.sql`. Poprawka:
   `20270214100000_unseen_spend.sql`.
+
+### L7: odświeżanie sesji w kółko przy złym zegarze telefonu (14.12.2026, logi produkcji)
+
+- **Objaw:** nowy gracz wysłał ok. 80 odświeżeń tokenu w półtorej minuty, po czym Auth odpowiadał 429. Złego zegara nie
+  widać w logach wprost; to jedyna znaleziona droga w kodzie do tego objawu i test ją odtwarza.
+- **Początek:** `e8191305` (#201, od 0.7.0): `SupabaseSession` brał `expires_at` z serwera i porównywał go z zegarem
+  telefonu. Gdy zegar spieszy o godzinę (tyle żyje token), każdy świeży token jest od razu wygasły.
+- **Dlaczego przeszło:** odpowiedź w testach miała tylko `expires_in`, a prawdziwa ma też `expires_at`, więc testy szły
+  inną gałęzią niż produkcja.
+- **Rodzeństwo:** poczta, sklep, wóz kupca, flagi i sezon liczą od czasu serwera. Wyjątek: okna ×2 z reklam
+  (`AdNet.parse_boosts`) są w czasie serwera, a gra porównuje je z zegarem telefonu. Poprawione w L9.
+- **Strażnik:** `tests/test_supabase_client.gd` (`test_wrong_phone_clock_does_not_refresh_in_a_loop`), bez poprawki pada.
 
 ### L9: premia ×2 z reklamy przepada przy złym zegarze telefonu (15.12.2026, przegląd po L7)
 

@@ -57,6 +57,24 @@ func test_session_from_response_and_refresh() -> bool:
 	return true
 
 
+## Telefon z zegarem przestawionym o kilka godzin (logi produkcji 14.12.2026: ok. 80 odświeżeń w półtorej minuty i 429,
+## LEKCJE, L7): ważność liczy się od zegara telefonu, więc `expires_at` z serwera nie robi ze świeżego tokenu wygasłego.
+func test_wrong_phone_clock_does_not_refresh_in_a_loop() -> bool:
+	var now := int(Time.get_unix_time_from_system())
+	for shift: int in [-5 * 3600, 5 * 3600]:
+		var body := JSON.parse_string(_auth_body("t1", 3600)) as Dictionary
+		body["expires_at"] = now + shift + 3600  # zegar serwera różni się od telefonu o `shift`
+		var c := _client()
+		c.handle_auth(C.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify(body))
+		assert_true(not c.session.needs_refresh(now + 1), "świeży token jest ważny (%d)" % shift)
+		assert_true(c.session.needs_refresh(now + 3600), "po godzinie idzie do odświeżenia (%d)" % shift)
+		var back := SupabaseSession.load_from(PATH)
+		assert_true(back != null and back.expires_at == c.session.expires_at, "plik trzyma czas telefonu (%d)" % shift)
+		c.free()
+	SupabaseSession.clear(PATH)
+	return true
+
+
 func test_outcomes_and_backoff() -> bool:
 	assert_eq(C.outcome_of(HTTPRequest.RESULT_SUCCESS, 200), C.Outcome.OK, "200")
 	assert_eq(C.outcome_of(HTTPRequest.RESULT_SUCCESS, 400), C.Outcome.REJECTED, "400 odrzuca")
