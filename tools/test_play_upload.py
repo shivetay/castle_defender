@@ -24,6 +24,8 @@ NOTES = """### Dodane
 - Szczegóły na https://github.com/shivetay/castle_defender/pull/1010
 """
 
+PLAYER_NOTES = "## pl\n\nNaprawione\n- Zamek\n\n## en\n\nFixed\n- Castle\n"
+
 FAKE_KEY = {"type": "service_account", "client_email": "x@y.iam.gserviceaccount.com", "private_key": "SEKRET"}
 
 
@@ -74,7 +76,7 @@ FAKE_HTTP = types.SimpleNamespace(MediaFileUpload=lambda path, **kw: ("media", p
 
 class ReleaseBodyTest(unittest.TestCase):
     def test_single_release_with_polish_notes(self) -> None:
-        body = play_upload.release_body("internal", 1404, NOTES, "completed", None)
+        body = play_upload.release_body("internal", 1404, {"pl": NOTES}, "completed", None)
         self.assertEqual(body["track"], "internal")
         release = body["releases"][0]
         self.assertEqual(release["versionCodes"], ["1404"])
@@ -90,15 +92,33 @@ class ReleaseBodyTest(unittest.TestCase):
 
     def test_notes_fit_google_limit(self) -> None:
         notes = "\n".join(f"- punkt {i} z długim opisem zmiany w grze" for i in range(100))
-        text = play_upload.release_body("internal", 1, notes, "completed", None)["releases"][0]["releaseNotes"][0]["text"]
+        text = play_upload.release_body("internal", 1, {"pl": notes}, "completed", None)["releases"][0]["releaseNotes"][0]["text"]
         self.assertLessEqual(len(text), play_upload.NOTES_LIMIT)
         self.assertTrue(text.endswith("…"))
 
     def test_empty_notes_and_name(self) -> None:
-        release = play_upload.release_body("beta", 7, "", "draft", "0.14.4")["releases"][0]
+        release = play_upload.release_body("beta", 7, {"pl": ""}, "draft", "0.14.4")["releases"][0]
         self.assertNotIn("releaseNotes", release)
         self.assertEqual(release["name"], "0.14.4")
         self.assertEqual(release["status"], "draft")
+
+    def test_english_goes_to_both_store_languages(self) -> None:
+        notes = play_upload.parse_player_notes(PLAYER_NOTES)
+        release = play_upload.release_body("internal", 1, notes, "completed", None)["releases"][0]
+        self.assertEqual({n["language"]: n["text"] for n in release["releaseNotes"]},
+            {"pl-PL": "Naprawione\n- Zamek", "en-US": "Fixed\n- Castle", "en-GB": "Fixed\n- Castle"})
+
+    def test_player_notes_need_both_languages(self) -> None:
+        for text in ("", "## pl\n\nOpis\n", "## pl\n\nOpis\n\n## en\n", PLAYER_NOTES + "\n## de\n\nText\n"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                play_upload.parse_player_notes(text)
+
+    def test_player_notes_in_repo_are_valid(self) -> None:
+        for path in (Path(__file__).resolve().parents[1] / "docs" / "opisy-play").glob("[0-9]*.md"):
+            with self.subTest(path=path.name):
+                for text in play_upload.parse_player_notes(path.read_text(encoding="utf-8")).values():
+                    self.assertLessEqual(len(text), play_upload.NOTES_LIMIT)
+                    self.assertEqual(play_upload.play_notes(text), text)
 
     def test_production_track_not_allowed(self) -> None:
         self.assertNotIn("production", play_upload.TRACKS)
@@ -107,7 +127,7 @@ class ReleaseBodyTest(unittest.TestCase):
 class UploadTest(unittest.TestCase):
     def run_upload(self, edits: FakeEdits) -> int:
         with mock.patch.dict(sys.modules, {"googleapiclient.http": FAKE_HTTP}):
-            return play_upload.upload(fake_service(edits), "com.example", "a.aab", "internal", NOTES, "completed", None)
+            return play_upload.upload(fake_service(edits), "com.example", "a.aab", "internal", {"pl": NOTES}, "completed", None)
 
     def test_happy_path_commits_edit(self) -> None:
         edits = FakeEdits()
@@ -158,6 +178,28 @@ class MainTest(unittest.TestCase):
         self.assertEqual(self.up.call_args.args[5], "completed")
         self.assertIn("1404", out)
         self.assertNotIn("SEKRET", out)
+
+    def test_player_notes_replace_changelog(self) -> None:
+        path = Path(self.tmp.name) / "0.18.2.md"
+        path.write_text(PLAYER_NOTES, encoding="utf-8")
+        code, _ = self.run_main({"PLAY_SERVICE_ACCOUNT_JSON": json.dumps(FAKE_KEY)}, "--player-notes", str(path))
+        self.assertEqual(code, 0)
+        self.assertEqual(self.up.call_args.args[4], {"pl": "Naprawione\n- Zamek", "en": "Fixed\n- Castle"})
+
+    def test_missing_player_notes_warn_and_use_changelog(self) -> None:
+        with mock.patch("sys.stderr", io.StringIO()) as err:
+            code, _ = self.run_main({"PLAY_SERVICE_ACCOUNT_JSON": json.dumps(FAKE_KEY)}, "--player-notes", "brak.md")
+        self.assertEqual(code, 0)
+        self.assertIn("::warning::", err.getvalue())
+        self.assertEqual(self.up.call_args.args[4], {"pl": NOTES})
+
+    def test_broken_player_notes_stop_upload(self) -> None:
+        path = Path(self.tmp.name) / "0.18.2.md"
+        path.write_text("## pl\n\nOpis\n", encoding="utf-8")
+        code, out = self.run_main({"PLAY_SERVICE_ACCOUNT_JSON": json.dumps(FAKE_KEY)}, "--player-notes", str(path))
+        self.assertEqual(code, 1)
+        self.assertIn("::error::", out)
+        self.up.assert_not_called()
 
     def test_key_file_option(self) -> None:
         key = Path(self.tmp.name) / "key.json"

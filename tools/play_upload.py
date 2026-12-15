@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Wgranie podpisanego AAB na ścieżkę testową w Google Play (domyślnie test wewnętrzny, ADR 0138).
 
-Otwiera edycję, wgrywa pakiet, ustawia wydanie na ścieżce z opisem z changelogu (pl-PL, bez adresów
-i numerów PR-ów, do 500 znaków) i zatwierdza edycję. Przy błędzie edycja jest usuwana, więc
-w Play Console nic nie zostaje w połowie. Ścieżki produkcyjnej skrypt nie obsługuje.
+Otwiera edycję, wgrywa pakiet, ustawia wydanie na ścieżce z opisem dla graczy z docs/opisy-play/X.Y.Z.md
+(pl-PL, en-US i en-GB, do 500 znaków każdy) i zatwierdza edycję. Bez tego pliku opisem jest changelog,
+tylko pl-PL. Przy błędzie edycja jest usuwana, więc w Play Console nic nie zostaje w połowie.
+Ścieżki produkcyjnej skrypt nie obsługuje.
 
-  python3 tools/play_upload.py --aab build/dunhold-0.14.4.aab --notes build/notes.md
+  python3 tools/play_upload.py --aab build/dunhold-0.18.2.aab --notes build/notes.md \\
+    --player-notes docs/opisy-play/0.18.2.md
   python3 tools/play_upload.py ... --dry-run   # wypisuje wydanie, bez sieci i bez klucza
 
 Klucz konta usługi: zawartość JSON w zmiennej PLAY_SERVICE_ACCOUNT_JSON (sekret środowiska
@@ -18,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -28,7 +31,8 @@ from discord_release import clean_notes, truncate  # noqa: E402
 PACKAGE = "com.shivetay.dunhold"
 TRACKS = ("internal", "alpha", "beta")  # bez production: tę promujesz ręcznie w Play Console
 STATUSES = ("completed", "draft")
-NOTES_LANGUAGE = "pl-PL"
+# sekcja pliku z opisem dla graczy → języki w sklepie
+NOTES_LANGUAGES = {"pl": ("pl-PL",), "en": ("en-US", "en-GB")}
 NOTES_LIMIT = 500  # limit Google na „Co nowego” w jednym języku
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 
@@ -39,14 +43,24 @@ def play_notes(notes: str) -> str:
     return truncate("\n".join(lines).strip(), NOTES_LIMIT)
 
 
-def release_body(track: str, version_code: int, notes: str, status: str, name: str | None) -> dict[str, Any]:
-    """Treść tracks.update: jedno wydanie z jednym pakietem i opisem po polsku."""
+def parse_player_notes(text: str) -> dict[str, str]:
+    """Sekcje `## pl` i `## en` z pliku docs/opisy-play/X.Y.Z.md; ValueError, gdy którejś brakuje albo jest pusta."""
+    parts = re.split(r"^## (.+)$", text, flags=re.MULTILINE)
+    sections = {name.strip(): body.strip() for name, body in zip(parts[1::2], parts[2::2])}
+    if set(sections) != set(NOTES_LANGUAGES) or not all(sections.values()):
+        raise ValueError("opis dla graczy musi mieć niepuste sekcje ## pl i ## en")
+    return sections
+
+
+def release_body(track: str, version_code: int, notes: dict[str, str], status: str, name: str | None) -> dict[str, Any]:
+    """Treść tracks.update: jedno wydanie z jednym pakietem i opisem w każdym języku z `notes` (pl, en)."""
     release: dict[str, Any] = {"versionCodes": [str(version_code)], "status": status}
     if name:
         release["name"] = name
-    text = play_notes(notes)
-    if text:
-        release["releaseNotes"] = [{"language": NOTES_LANGUAGE, "text": text}]
+    release_notes = [{"language": language, "text": text} for section, raw in notes.items()
+        if (text := play_notes(raw)) for language in NOTES_LANGUAGES[section]]
+    if release_notes:
+        release["releaseNotes"] = release_notes
     return {"track": track, "releases": [release]}
 
 
@@ -67,7 +81,8 @@ def build_service(info: dict[str, Any]) -> Any:
     return build("androidpublisher", "v3", credentials=creds, cache_discovery=False)
 
 
-def upload(service: Any, package: str, aab: str, track: str, notes: str, status: str, name: str | None) -> int:
+def upload(service: Any, package: str, aab: str, track: str, notes: dict[str, str], status: str,
+        name: str | None) -> int:
     """Wgrywa AAB i ustawia wydanie; zwraca versionCode. Przy błędzie usuwa edycję i rzuca wyjątek dalej."""
     from googleapiclient.http import MediaFileUpload
 
@@ -101,7 +116,8 @@ def describe_error(err: Exception) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--aab", required=True, help="podpisany pakiet .aab")
-    parser.add_argument("--notes", help="plik z opisem wydania (Markdown z changelogu)")
+    parser.add_argument("--notes", help="plik z opisem wydania (Markdown z changelogu), gdy nie ma --player-notes")
+    parser.add_argument("--player-notes", help="plik z opisem dla graczy: sekcje ## pl i ## en")
     parser.add_argument("--track", choices=TRACKS, default="internal")
     parser.add_argument("--status", choices=STATUSES, default="completed")
     parser.add_argument("--name", help="nazwa wydania w Play Console (domyślnie nadaje ją Google)")
@@ -113,10 +129,19 @@ def main(argv: list[str] | None = None) -> int:
     if not Path(args.aab).is_file():
         print(f"::error::Brak pliku AAB: {args.aab}")
         return 1
-    notes = ""
-    if args.notes:
-        with open(args.notes, encoding="utf-8-sig") as f:
-            notes = f.read()
+    notes: dict[str, str] = {}
+    if args.player_notes and Path(args.player_notes).is_file():
+        try:
+            notes = parse_player_notes(Path(args.player_notes).read_text(encoding="utf-8-sig"))
+        except ValueError as err:
+            print(f"::error::{args.player_notes}: {err}")
+            return 1
+    else:
+        if args.player_notes:
+            print(f"::warning::Brak {args.player_notes}: opis w Google Play tylko po polsku, z changelogu",
+                file=sys.stderr)
+        if args.notes:
+            notes = {"pl": Path(args.notes).read_text(encoding="utf-8-sig")}
 
     if args.dry_run:
         body = release_body(args.track, 0, notes, args.status, args.name)
