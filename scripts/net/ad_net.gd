@@ -48,6 +48,7 @@ const ERROR_TEXT := {
 	"network": NO_CONNECTION,
 	"no_plugin": "Reklamy tylko na telefonie",
 	"no_consent": "Brak zgody na reklamy",
+	"consent_unavailable": "Nie wczytano zgody: sieć lub bloker",
 	"no_ad": "Brak reklamy, spróbuj później",
 	"not_watched": "Reklama przerwana, bez nagrody",
 	"timeout": "Kancelaria nie potwierdziła nagrody",
@@ -320,9 +321,15 @@ static func to_phone_clock(windows: Array[PackedInt64Array], server_ms: int, pho
 	return out
 
 
-## Tekst błędu dla gracza.
+## Kod błędu telefonu z numerem z wtyczki (Google UMP albo AdMob, ADR 0164), np. `no_ad:3`.
+static func with_number(code: String, number: int) -> String:
+	return "%s:%d" % [code, number]
+
+
+## Tekst błędu dla gracza; numer z `with_number` w nawiasie na końcu, żeby gracz mógł go podać w zgłoszeniu.
 static func error_text(code: String) -> String:
-	return str(Lang.t(str(ERROR_TEXT.get(code, Lang.t("Nagroda nieprzyznana")))))
+	var text := str(Lang.t(str(ERROR_TEXT.get(code.get_slice(":", 0), Lang.t("Nagroda nieprzyznana")))))
+	return "%s (%s)" % [text, code.get_slice(":", 1)] if code.contains(":") else text
 
 
 ## Kod z serwera tylko z małych liter i podkreślników, do 32 znaków; inaczej pusty.

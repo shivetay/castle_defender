@@ -157,14 +157,20 @@ func _load() -> void:
 		plugin.call("load_rewarded")
 
 
-func _on_consent_finished(can_request: bool) -> void:
+## Wynik zgód UMP. `error` to etap i numer błędu (`consent_update:2`, `consent_form:4`), pusty bez błędu: wtedy brak
+## pozwolenia znaczy, że formularz nie dał wyboru.
+func _on_consent_finished(can_request: bool, error: String) -> void:
 	privacy_updated.emit()  # po formularzu zgód przy pierwszej reklamie przycisk w Ustawieniach może być wymagany
 	if step != Step.CONSENT:
 		return
 	if can_request:
 		_load()
-	else:
+	elif error.is_empty():
+		_report("no_consent")
 		_finish({}, "no_consent")
+	else:
+		_report(error)
+		_finish({}, AdNet.with_number("consent_unavailable", error.get_slice(":", 1).to_int()))
 
 
 func _on_ad_loaded() -> void:
@@ -184,9 +190,10 @@ func _start() -> void:
 		_finish({}, SupabaseClient.NETWORK_ERROR)
 
 
-func _on_ad_failed_to_load(_code: int) -> void:
+func _on_ad_failed_to_load(code: int) -> void:
 	if step == Step.LOADING:
-		_finish({}, "no_ad")
+		_report(AdNet.with_number("load", code))
+		_finish({}, AdNet.with_number("no_ad", code))
 
 
 func _on_ad_started(start: Dictionary, error: String) -> void:
@@ -200,9 +207,10 @@ func _on_ad_started(start: Dictionary, error: String) -> void:
 	plugin.call("show_rewarded", str(start.get("user_id", "")), nonce)
 
 
-func _on_ad_failed_to_show(_code: int) -> void:
+func _on_ad_failed_to_show(code: int) -> void:
 	if step == Step.SHOWING:
-		_finish({}, "no_ad")
+		_report(AdNet.with_number("show", code))
+		_finish({}, AdNet.with_number("no_ad", code))
 
 
 func _on_ad_closed(earned: bool) -> void:
@@ -236,6 +244,12 @@ func _on_ad_polled(result: Dictionary, ok: bool) -> void:
 		AdNet.Status.REJECTED:
 			var reason := str(result.get("reason", ""))
 			_finish({}, reason if not reason.is_empty() else "rejected")
+
+
+## Etap i numer błędu Google do raportów błędów (ADR 0164), bez nonce i id gracza. Wyłącznik „Raporty błędów” działa.
+func _report(error: String) -> void:
+	if client != null and client.error_logger != null:
+		client.error_logger.record(Logger.ERROR_TYPE_ERROR, "DunholdAds " + error)
 
 
 func _finish(claim: Dictionary, error: String) -> void:
