@@ -33,6 +33,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Żądanie, które serwer sprawdza w zapisie zamku (atak, zwiad, zakup) | `flush()` tylko wysyła zapis, nie czeka na niego: żądanie idzie dopiero po zapisie (`CastleWait`). Stan, który idzie do bitwy, zapamiętaj przy starcie i z nim licz straty, bo szkolenie kończy się także w trakcie planu i bitwy | L6 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
+| Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 
 ## Wpisy
 
@@ -86,6 +87,20 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Strażnik:** test zamienia się w `throws_ok ... bad_army`: powtórzone id nie przechodzi zapisu. Reguła w tabeli wyżej.
   Wymaganie zielonego CI przy merge'u (ochrona gałęzi `main`) to decyzja właścicielki.
 
+### L6: „Kancelaria nie zna jeszcze Twojej armii” przy trwającym szkoleniu (15.12.2026, zgłoszenie)
+
+- **Objaw:** atak w chwili, gdy kończy się szkolenie, dostawał odmowę `army_not_owned`. Wyszkolenie jednostki podczas
+  planu ataku na gracza blokowało atak („Armia się zmieniła”), a jednostka wyszkolona w trakcie bitwy ginęła po niej,
+  choć nie walczyła.
+- **Początek:** `65bbbaaa` (#241, od 0.7.0): `start_attack` szedł zaraz po `flush()`, bez czekania na zapis, a plan
+  porównywał armię z bieżącą. Straty liczone od bieżącej liczby jednostek są od `dd94a65e` (#173).
+- **Dlaczego przeszło:** testy ataku miały stałą armię. Żaden nie kończył szkolenia między startem, planem i końcem bitwy
+  ani nie miał starszego zapisu w drodze. Odmowę odtworzono z kodu i w teście klienta, nie na produkcji.
+- **Rodzeństwo:** atak na zamek-bota i fala Oblężenia poprawione razem. Zwiad na gracza i odbiór w sklepie też wysyłały
+  żądanie zaraz po `flush()` (a skrócenie budowy ze sklepu bez zapisu); poprawione następnym PR-em, też przez `CastleWait`.
+- **Strażnik:** `tests/test_training_attack.gd` (bez czekania i bez `Recruitment.with_trained` pada) i
+  `tests/test_player_castle.gd` (`test_launch_rules`).
+
 ### L5: zamek cofa się po Połącz, bo serwer nie znał kosztu łączenia (15.12.2026, logi produkcji)
 
 - **Objaw:** po dotknięciu Połącz gra przywracała zamek z serwera. W logach zapis zamku dostał dwa razy 422
@@ -102,16 +117,15 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   `supabase/tests/database/squad_merge_test.sql`, a złoto `unseen_gold_test.sql`. Poprawka:
   `20270214100000_unseen_spend.sql`.
 
-### L6: „Kancelaria nie zna jeszcze Twojej armii” przy trwającym szkoleniu (15.12.2026, zgłoszenie)
+### L9: premia ×2 z reklamy przepada przy złym zegarze telefonu (15.12.2026, przegląd po L7)
 
-- **Objaw:** atak w chwili, gdy kończy się szkolenie, dostawał odmowę `army_not_owned`. Wyszkolenie jednostki podczas
-  planu ataku na gracza blokowało atak („Armia się zmieniła”), a jednostka wyszkolona w trakcie bitwy ginęła po niej,
-  choć nie walczyła.
-- **Początek:** `65bbbaaa` (#241, od 0.7.0): `start_attack` szedł zaraz po `flush()`, bez czekania na zapis, a plan
-  porównywał armię z bieżącą. Straty liczone od bieżącej liczby jednostek są od `dd94a65e` (#173).
-- **Dlaczego przeszło:** testy ataku miały stałą armię. Żaden nie kończył szkolenia między startem, planem i końcem bitwy
-  ani nie miał starszego zapisu w drodze. Odmowę odtworzono z kodu i w teście klienta, nie na produkcji.
-- **Rodzeństwo:** atak na zamek-bota i fala Oblężenia poprawione razem. Zwiad na gracza i odbiór w sklepie też wysyłały
-  żądanie zaraz po `flush()` (a skrócenie budowy ze sklepu bez zapisu); poprawione następnym PR-em, też przez `CastleWait`.
-- **Strażnik:** `tests/test_training_attack.gd` (bez czekania i bez `Recruitment.with_trained` pada) i
-  `tests/test_player_castle.gd` (`test_launch_rules`).
+- **Objaw:** z przeglądu kodu, bez zgłoszenia gracza. Gdy zegar spieszy o więcej niż długość okna, gra usuwa premię od
+  razu po obejrzeniu reklamy. Gdy się późni, premia działa dopiero po czasie, a serwer wtedy jej już nie uznaje.
+- **Początek:** `d1634142` (#732, od 0.12.0): okna `castle_boosts` są w czasie serwera, a `Economy` porównuje je
+  z `last_update_ms`, czyli z zegarem telefonu.
+- **Dlaczego przeszło:** testy ekonomii podawały okna i naliczanie w tym samym czasie, a test odczytu okien sprawdzał
+  tylko ich długość.
+- **Rodzeństwo:** katalog reklam, sklep i poczta liczą od `server_now`, a flagi od nagłówka `Date`.
+- **Znany wyjątek:** po zmianie zegara w trakcie gry okna poprawiają się przy następnym pobraniu. Odpowiedź bez nagłówka
+  `Date` zostawia okna bez przeliczenia.
+- **Strażnik:** `tests/test_rewarded_ads.gd` (`test_boost_window_on_wrong_phone_clock`), bez poprawki pada.

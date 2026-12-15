@@ -2126,6 +2126,7 @@ Na dziś koniec tej nagrody za reklamę,No more of this ad reward today
 Ochrona %s,Guard %s
 "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas.","When ads are on, a seal sits in the bottom-right corner of the Warehouse card: one ad a day protects, for %d h, %d%% of stock from looting instead of %d%%. The attacker does not see it, and the card shows the time left."
 "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca.","When ads are on, a seal appears in the Expedition after tapping Scout: an ad gives a voucher. Your next scout on a player is sure to succeed, and the cost paid when sending returns to the treasury."
+"Zwiad na gracza idzie tylko tam, gdzie możesz teraz zaatakować. Ostatnio zwiadowany gracz stoi pierwszy w Wyprawie, także po Losuj. Znika na czas, gdy nie możesz go zaatakować.","You can scout only a player you can attack right now. The last player you scouted comes first in the Raid list, also after Random, and is hidden while you cannot attack them."
 Ten budynek ma już wszystkie dokupione miejsca,This building already has all its extra slots
 Za mało złota na miejsce ponad limit,Not enough gold for a slot over the limit
 "Dokup miejsce, %d zł","Buy slot, %d gold"
@@ -2220,3 +2221,22 @@ Najpierw serwer rozliczy straty ataku,The server must settle attack losses first
 "Połączono: %s, oddziały %d → %d (−%d %s)","Merged: %s, squads %d → %d (−%d %s)"
 Łączenie kosztuje %d %s,Merging costs %d %s
 "Oddziały jednej jednostki, które razem mieszczą się w %d miejscach, połączysz przyciskiem %s na ekranie Wojsko, za %d żywności od każdego wchłoniętego oddziału. Garnizon Dworu łączy się tylko z garnizonem.","Squads of one unit that fit together in %d slots can be merged with the %s button on the Army screen, for %d food per absorbed squad. The Manor garrison merges only with the garrison."
+Zwiady,Scouting
+W drodze,On the way
+Raporty,Reports
+Nikt nie jest w drodze,Nobody is on the way
+Brak raportów,No reports
+wróci za %s,back in %s
+%d zwiad.,Scouts: %d
+%d%% zamku,%d%% of castle
+część: %d%%,partial: %d%%
+bez danych,no data
+wykryty,spotted
+nieudany,failed
+wrócili %d/%d,%d/%d returned
+"Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty. Gdy zwiad wróci, oko pojawia się też przy portrecie: raport z przyciskami Atakuj i Odrzuć.","The eye button on the building card opens Scouting: scouts on the way with their return time, and the latest reports. When scouts return, an eye also appears by your portrait: the report with Attack! and Dismiss."
+Raport zwiadu,Scouting report
+Odrzuć,Dismiss
+Plan ataku odsłoni tę część zamku.,The attack plan will reveal this part of the castle.
+Plan ataku pokaże zamek we mgle.,The attack plan will show the castle in fog.
+Dane starsze niż doba: plan ataku pokaże zamek we mgle.,Intel older than a day: the attack plan will show the castle in fog.

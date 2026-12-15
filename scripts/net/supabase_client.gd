@@ -1413,8 +1413,8 @@ func is_ads_pending() -> bool:
 	return _ads_call != AdCall.NONE
 
 
-## Obsługa odpowiedzi reklam (bez sieci, wołana też z testów).
-func handle_ads(call: int, result: int, code: int, body: String) -> void:
+## Obsługa odpowiedzi reklam (bez sieci, wołana też z testów). `server_ms`: czas serwera z nagłówka Date.
+func handle_ads(call: int, result: int, code: int, body: String, server_ms: int = -1) -> void:
 	_ads_call = AdCall.NONE
 	var ok := outcome_of(result, code) == Outcome.OK
 	match call:
@@ -1429,7 +1429,8 @@ func handle_ads(call: int, result: int, code: int, body: String) -> void:
 		AdCall.POLL:
 			ad_polled.emit(AdNet.parse_poll(SupabaseConfig.parse_json(body)) if ok else {}, ok)
 		AdCall.BOOSTS:
-			boosts_loaded.emit(AdNet.parse_boosts(SupabaseConfig.parse_json(body)) if ok else [] as Array[PackedInt64Array], ok)
+			var windows := AdNet.parse_boosts(SupabaseConfig.parse_json(body)) if ok else [] as Array[PackedInt64Array]
+			boosts_loaded.emit(AdNet.to_phone_clock(windows, server_ms, _now_ms()), ok)
 
 
 func _ads_send(call: int, path: String, method: int, body: Dictionary) -> bool:
@@ -1449,9 +1450,9 @@ func _ads_send(call: int, path: String, method: int, body: Dictionary) -> bool:
 	return true
 
 
-func _on_ads_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+func _on_ads_completed(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
-	handle_ads(_ads_call, result, code, body.get_string_from_utf8())
+	handle_ads(_ads_call, result, code, body.get_string_from_utf8(), FeatureFlags.date_from_headers(headers))
 
 
 ## Skrzynka poczty władcy (#411, `public.mail_inbox`); odpowiedź w `mail_loaded`. False: brak sieci albo inne

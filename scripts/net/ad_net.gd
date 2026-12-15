@@ -308,6 +308,18 @@ static func parse_boosts(rows: Variant) -> Array[PackedInt64Array]:
 	return out
 
 
+## Okna z czasu serwera na zegar telefonu: ekonomia nalicza po zegarze telefonu, więc przy złym zegarze okno
+## minęłoby od razu albo czekało (LEKCJE, L9). `server_ms`: nagłówek Date tej samej odpowiedzi, -1: bez zmian.
+static func to_phone_clock(windows: Array[PackedInt64Array], server_ms: int, phone_ms: int) -> Array[PackedInt64Array]:
+	if server_ms < 0:
+		return windows
+	var shift := phone_ms - server_ms
+	var out: Array[PackedInt64Array] = []
+	for w in windows:
+		out.append(PackedInt64Array([w[0], w[1] + shift, w[2] + shift]))
+	return out
+
+
 ## Tekst błędu dla gracza.
 static func error_text(code: String) -> String:
 	return str(Lang.t(str(ERROR_TEXT.get(code, Lang.t("Nagroda nieprzyznana")))))

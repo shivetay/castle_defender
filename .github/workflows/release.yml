@@ -323,7 +323,8 @@ jobs:
           retention-days: 30
 
   # Wgranie AAB na test wewnętrzny w Google Play (ADR 0138): z tagu zawsze, ręcznie tylko z zaznaczonym
-  # play_internal. Wydanie od razu „completed” z opisem z CHANGELOG.md (pl-PL, bez linków). Konto usługi
+  # play_internal. Wydanie od razu „completed” z opisem z docs/opisy-play/X.Y.Z.md (pl-PL, en-US, en-GB),
+  # a bez tego pliku z CHANGELOG.md (tylko pl-PL). Konto usługi
   # play-publisher nie ma uprawnień do produkcji, a skrypt nie przyjmuje tej ścieżki: produkcję
   # promujesz ręcznie w Play Console. Klucz JSON jest sekretem środowiska `google-play`, które w
   # ustawieniach repo dopuszcza tylko tagi v*, więc gałąź ani PR go nie odczyta.
@@ -363,4 +364,4 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           python3 tools/play_upload.py --aab "build/dunhold-${VERSION}.aab" --notes build/notes.md \
-            --track internal --status completed --name "$VERSION"
+            --player-notes "docs/opisy-play/${VERSION}.md" --track internal --status completed --name "$VERSION"
