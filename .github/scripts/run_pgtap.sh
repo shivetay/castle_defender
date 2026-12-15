@@ -6,6 +6,11 @@
 #
 # Wymaga: postgresql-16, postgresql-16-pgtap, postgresql-16-cron, libtap-parser-sourcehandler-pgtap-perl (pg_prove).
 # Lokalnie: bash .github/scripts/run_pgtap.sh (jako root uruchamia Postgresa przez użytkownika postgres).
+#
+# PGTAP_SHARD=k/n: CI dzieli testy na n maszyn (ci.yml). Każda robi pełne migracje na własnym klastrze i liczy
+# co n-ty plik testów, zaczynając od k-tego, więc razem pokrywają wszystkie dokładnie raz. Bez zmiennej idzie
+# cały zestaw. Testy nie dzielą bazy (pg_prove -j na jednej bazie ścigałby się o private.settings i stałe id).
+# PGTAP_LIST=1: tylko wypisuje pliki testów tej części i kończy, bez Postgresa (tools/test_pgtap_shards.py).
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -16,6 +21,34 @@ export LC_COLLATE=C  # stała kolejność globów (migracje po znaczniku czasu)
 LOG_DIR="${LOG_DIR:-build/logs}"
 mkdir -p "$LOG_DIR"
 LOG_DIR="$(cd "$LOG_DIR" && pwd)"
+
+shopt -s nullglob
+migrations=("$ROOT"/supabase/migrations/*.sql)
+tests=("$ROOT"/supabase/tests/database/*.sql)
+if [ "${#migrations[@]}" -eq 0 ] || [ "${#tests[@]}" -eq 0 ]; then
+	echo "Brak migracji albo testów w supabase/" >&2
+	exit 1
+fi
+
+SHARD="${PGTAP_SHARD:-1/1}"
+if ! [[ "$SHARD" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || ((BASH_REMATCH[1] > BASH_REMATCH[2])); then
+	echo "Zły PGTAP_SHARD=$SHARD (oczekiwane k/n, 1 <= k <= n)" >&2
+	exit 1
+fi
+shard_k="${BASH_REMATCH[1]}"
+shard_n="${BASH_REMATCH[2]}"
+mine=()
+for i in "${!tests[@]}"; do
+	if (((i % shard_n) + 1 == shard_k)); then
+		mine+=("${tests[$i]}")
+	fi
+done
+tests=("${mine[@]}")
+echo "Część $SHARD: ${#tests[@]} plików testów"
+if [ "${PGTAP_LIST:-}" = "1" ]; then
+	for f in "${tests[@]}"; do echo "${f#"$ROOT"/}"; done
+	exit 0
+fi
 
 # initdb i postgres odmawiają pracy jako root; wtedy używamy systemowego użytkownika postgres.
 as_pg=()
@@ -63,13 +96,6 @@ psql_run "$ROOT/.github/scripts/pgtap_supabase_stub.sql"
 echo "::endgroup::"
 
 echo "::group::Migracje"
-shopt -s nullglob
-migrations=("$ROOT"/supabase/migrations/*.sql)
-tests=("$ROOT"/supabase/tests/database/*.sql)
-if [ "${#migrations[@]}" -eq 0 ] || [ "${#tests[@]}" -eq 0 ]; then
-	echo "Brak migracji albo testów w supabase/" >&2
-	exit 1
-fi
 for f in "${migrations[@]}"; do  # glob sortuje po nazwie, czyli po znaczniku czasu
 	echo "-> ${f#"$ROOT"/}"
 	psql_run "$f"
