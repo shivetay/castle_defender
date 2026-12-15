@@ -2203,6 +2203,10 @@ func _attack_ids() -> Array[int]:
 func _pick_army(index: int, player: TargetSearch.Target, from_list: bool) -> void:
 	if _starting:
 		return
+	if _bot_waiting:
+		# start porzuconej wyprawy jest jeszcze w drodze: jego odpowiedź nie może trafić na nowy plan
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
+		return
 	_tick()
 	var available := recruitment.attack_ids(defense.garrison_ids())
 	if available.is_empty():
@@ -2781,6 +2785,10 @@ func _on_attack_back() -> void:
 
 ## Wróć: koniec planowania, widok własnego zamku. Plan zostaje zapisany.
 func _close_attack() -> void:
+	if _bot_waiting and _castle_wait.is_waiting():
+		# wyprawa na bota nie poszła jeszcze na serwer: wyjście z planu ją porzuca
+		_castle_wait.cancel()
+		_bot_waiting = false
 	planner.visible = false
 	attack_panel.visible = false
 	hud.overlay = false
