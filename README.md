@@ -1483,7 +1483,8 @@ scripts/net/     klient Supabase: konto anonimowe, sesja, tryb offline
 config/          wzór konfiguracji Supabase (właściwy plik poza repo)
 tests/           testy headless (run_tests.gd, check_compile.gd, test_*.gd)
 tools/           narzędzia (version.py, changelog.py i ich testy) i wtyczki Androida (android/push_plugin, google_plugin, ads_plugin, icon_plugin)
-addons/          wtyczki edytora dunhold_*: AAR wtyczek Androida w eksporcie (push z Firebase, logowanie Google, reklamy, zimowa ikona)
+addons/          wtyczki edytora dunhold_*: AAR wtyczek Androida w eksporcie (push z Firebase, logowanie Google, reklamy, zimowa ikona);
+                 GodotGooglePlayBilling: oficjalna wtyczka płatności Google Play 3.3.0 (MIT), gotowe AAR-y bez zmian (#892, ADR 0116)
 supabase/        backend PvP: config.toml, migracje SQL i testy RLS (pgTAP)
 .github/         workflowy CI/CD i skrypty instalacji Godota
 .claude/skills/  skille dla agenta AI, także bezpieczeństwa i review (zob. CLAUDE.md)
