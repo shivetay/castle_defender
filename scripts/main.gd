@@ -146,8 +146,11 @@ var _battle_wave := -1
 var _battle_ids: Array[int] = []
 ## Ranni, którzy wrócili po ostatnim _apply_losses (#108), w ludziach (#862).
 var _healed := 0
-## Skład ataku (oddziały [rodzaj, liczba]) z chwili startu bitwy, do capacity łupu (#25).
+## Skład oddziałów `_battle_ids` ([rodzaj, liczba]) z chwili startu bitwy: do strat i capacity łupu (#25). Kto wyszkoli
+## się później, w bitwie nie walczy.
 var _battle_army: Array = []
+## Ile oddziałów `_battle_army` idzie w 1. fali ataku na zamek-bota (#691).
+var _battle_front := 0
 ## Atak na zamek-cel (#17): zapisany plan, ile zamków gracz już zdobył, ekran planu i zamek-cel.
 var attack_plan := AttackPlan.new()
 var bots_beaten := 0
@@ -338,6 +341,13 @@ var _scout_poll_s := 0.0
 const SCOUT_POLL_S := 20.0
 ## Armia wysłana w ostatnim `start_attack` (do kopii celu, gdy serwer odpowie).
 var _player_army: Array = []
+## Id oddziałów `_player_army`, w tej samej kolejności (straty po bitwie).
+var _player_ids: Array[int] = []
+## Start ataku czeka, aż serwer dostanie zamek z tą armią.
+var _castle_wait := CastleWait.new()
+## Tak samo zwiad na gracza i odbiór oferty w sklepie; każde czeka osobno, bo mogą iść naraz.
+var _scout_wait := CastleWait.new()
+var _shop_wait := CastleWait.new()
 var _finish_body: Dictionary = {}
 var _finish_result: BattleResult
 var _finish_fallen := 0
@@ -1129,6 +1139,9 @@ func _on_news_seen(latest_id: int) -> void:
 
 func _process(delta: float) -> void:
 	_tick()
+	if net != null:
+		for wait: CastleWait in [_castle_wait, _scout_wait, _shop_wait]:
+			wait.tick(net, Time.get_ticks_msec())
 	_pump_ads()
 	_wagon_check_left -= delta
 	if _wagon_check_left <= 0.0:
@@ -1987,6 +2000,7 @@ func _on_siege_confirmed() -> void:
 	_cursor = Rect2i()
 	_battle_wave = pve_cleared
 	_battle_ids = recruitment.defense_ids()
+	_battle_army = recruitment.defense_squads()
 	_wave_begin(_battle_wave)
 	var b := Battle.for_castle_squads(grid, PveWaves.squads(_battle_wave), recruitment.defense_squads(), _edge_road(),
 			PveWaves.battle_seed(world_seed, _battle_wave), research,
@@ -2124,7 +2138,7 @@ func _update_battle() -> void:
 		_finish_attack(b)
 		return
 	# polegli znikają z armii, ocalali (także wycofani) wracają do swoich oddziałów (#164), a z nimi ranni (#108)
-	var survivors := b.survivors(Battle.Side.DEFENDER)
+	var survivors := recruitment.with_trained(_battle_ids, _battle_army, b.survivors(Battle.Side.DEFENDER))
 	var alive := recruitment.with_wounded(_battle_ids, survivors, research.wounded_percent())
 	var healed := recruitment.men_returned(_battle_ids, survivors, alive)
 	var fallen := recruitment.men_lost(_battle_ids, alive)
@@ -2192,10 +2206,9 @@ func _plan_front(army: Array, player: PlayerCastle) -> int:
 
 ## Fale ataku do bitwy bez serwera (#691): Vector2i(1. fala, limit epoki) albo ZERO bez rezerw.
 func _attack_waves(army: Array) -> Vector2i:
-	var front := _attack_front()
-	if front <= 0 or front >= army.size():
+	if _battle_front <= 0 or _battle_front >= army.size():
 		return Vector2i.ZERO
-	return Vector2i(front, AttackPlan.max_squads(grid.age()))
+	return Vector2i(_battle_front, AttackPlan.max_squads(grid.age()))
 
 
 ## Id oddziałów ataku w kolejności wejścia do bitwy (1. fala, potem rezerwy, #691): wybór gracza w limitach epoki,
@@ -2260,6 +2273,10 @@ func _on_attack_pressed() -> void:
 ## Ekran celów Wyprawy: z `revenge` (Odwet z Historii obron, #41) jego karta zamiast szukania graczy.
 func _open_expedition(revenge: TargetSearch.Target) -> void:
 	_tick()
+	if _starting and _castle_wait.is_waiting():
+		# gracz wyszedł z Wyprawy, zanim atak poszedł na serwer: nowe wejście nie zaczyna ataku na stary cel
+		_castle_wait.cancel()
+		_starting = false
 	if _attack_army().is_empty():
 		hud.message = _no_army_message()
 		return
@@ -2462,6 +2479,10 @@ static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Res
 ## Zwiad (#28) z ekranu celów: zwiadowcy wychodzą z armii, raport czeka w Chacie tropicieli.
 func _on_scout_requested(t: TargetSearch.Target, duration: int) -> void:
 	_tick()
+	if _scout_target != null:
+		# zwiad na gracza jest w drodze na serwer: druga misja nadpisałaby pierwszą i zgubiła jej zwiadowców
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
+		return
 	if not t.is_bot:
 		_send_player_scout(t, duration)
 		return
@@ -2476,7 +2497,7 @@ func _on_scout_requested(t: TargetSearch.Target, duration: int) -> void:
 
 
 ## Zwiad na gracza (#28): te same warunki co lokalnie, a wynik losuje i trzyma serwer. Serwer
-## sprawdza Chatę, S1 i zwiadowców z zamku na serwerze, więc najpierw idzie zaległy zapis.
+## sprawdza Chatę, S1 i zwiadowców z zamku na serwerze, więc zwiad czeka na jego zapis (CastleWait).
 func _send_player_scout(t: TargetSearch.Target, duration: int) -> void:
 	var check := scouting.check(grid, research, recruitment, economy)
 	if check != Scouting.Result.OK:
@@ -2485,13 +2506,20 @@ func _send_player_scout(t: TargetSearch.Target, duration: int) -> void:
 	if net == null or identity == null or not net.is_online():
 		hud.message = ScoutNet.error_message(SupabaseClient.NETWORK_ERROR)
 		return
-	net.flush()
-	if not net.send_scout(t.player_id, duration):
+	if net.is_scout_pending():
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 		return
 	_scout_target = t
 	_scout_duration = duration
 	hud.message = Lang.t("Wysyłam zwiad: %s") % t.castle_name
+	_save()
+	_scout_wait.start(net, Time.get_ticks_msec(), _request_player_scout)
+
+
+func _request_player_scout() -> void:
+	if not net.send_scout(_scout_target.player_id, _scout_duration):
+		_scout_target = null
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 
 
 func _on_scout_sent(send: Dictionary, error: String) -> void:
@@ -2611,14 +2639,26 @@ func _on_player_target(target: TargetSearch.Target) -> void:
 		_resume_finish()
 		hud.message = Lang.t(PendingFinish.WAIT_MESSAGE)
 		return
-	# serwer sprawdza armię z kopii zamku na serwerze: najpierw zaległy zapis (#23)
-	net.flush()
-	if not net.start_attack(target.player_id, army, _attack_front(), target.revenge_of):
+	if net.is_attack_pending():
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 		return
 	_starting = true
 	_player_army = army
+	_player_ids = _attack_ids()
 	hud.message = Lang.t("Łączę z zamkiem: %s") % target.castle_name
+	# serwer sprawdza armię z kopii zamku na serwerze: najpierw zapis z tą armią (#23)
+	_save()
+	_castle_wait.start(net, Time.get_ticks_msec(), _send_player_start.bind(target, _attack_front()))
+
+
+## Zamek z armią ataku jest na serwerze: start ataku na gracza. Gracz, który w tym czasie wyszedł z Wyprawy,
+## nie zaczyna ataku.
+func _send_player_start(target: TargetSearch.Target, front: int) -> void:
+	if not target_picker.visible:
+		_starting = false
+	elif not net.start_attack(target.player_id, _player_army, front, target.revenge_of):
+		_starting = false
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 
 
 func _on_player_attack_started(start: Dictionary, error: String) -> void:
@@ -2787,13 +2827,14 @@ func _on_battle_states(states: Dictionary) -> void:
 
 ## Atakuj: bitwa na zamku-celu według planu. Ekran planu chowa się, a mapa celu zostaje.
 func _on_attack_launched() -> void:
-	var army := _attack_army()
+	# na gracza idzie armia ze startu: kto wyszkolił się podczas planowania, zostaje w domu
+	var army := _player.army if _player != null else _attack_army()
 	# plan tylko dla 1. fali (#691): rezerwy dostają rozkazy w bitwie
 	var problem := attack_plan.problem(_plan_front(army, _player), grid.age(), research, AttackPlanner.unit_list(army))
 	if army.is_empty():
 		problem = _no_army_message()
 	if problem.is_empty() and _player != null:
-		problem = player_attack_problem(_player, army, _now_s())
+		problem = player_attack_problem(_player, recruitment, _player_ids, _now_s())
 	if not problem.is_empty():
 		hud.message = problem
 		return
@@ -2815,22 +2856,37 @@ func _on_attack_launched() -> void:
 		return
 	if _player == null and _bot_waiting:
 		return  # bitwa z botem czeka już na start na serwerze (#413)
-	_battle_ids = _attack_ids()
+	_battle_ids = _player_ids if _player != null else _attack_ids()
 	_battle_army = army
+	_battle_front = _attack_front()
 	if _player != null:
 		# seed bitwy, obrona, plan i badania z serwera (#240, #29): ta sama bitwa co powtórka u obrońcy
 		_keep_interrupted(_player.attack_id, false, -1)
 		_begin_battle(_player.create_battle())
 		return
-	if _pve_begin(army):
-		# #413: seed bitwy, plan, badania, generał i perk z serwera; worker policzy tę samą bitwę
+	if _pve_ready():
 		_bot_waiting = true
-		_bot_start_serial += 1
 		hud.message = Lang.t(PveReport.CONNECTING_MESSAGE)
+		_save()  # serwer sprawdza armię z kopii zamku (#23)
+		_castle_wait.start(net, Time.get_ticks_msec(), _send_bot_start.bind(planner.bot))
+		return
+	_begin_battle(_local_bot_battle(planner.bot, army))
+
+
+## Zamek z armią ataku jest na serwerze: start wyprawy na zamek-bota `bot`. Gracz, który w tym czasie wyszedł
+## z planu, bitwy nie dostaje.
+func _send_bot_start(bot: BotCastle) -> void:
+	if not attack_panel.visible or battle_view != null or planner.bot != bot:
+		_bot_waiting = false
+		return
+	if _pve_begin(_battle_army):
+		# #413: seed bitwy, plan, badania, generał i perk z serwera; worker policzy tę samą bitwę
+		_bot_start_serial += 1
 		get_tree().create_timer(PveReport.START_WAIT_S).timeout.connect(
 				_on_bot_start_timeout.bind(_bot_start_serial))
 		return
-	_begin_battle(_local_bot_battle(planner.bot, army))
+	_bot_waiting = false
+	_begin_battle(_local_bot_battle(bot, _battle_army))
 
 
 ## Bitwa z botem bez serwera (brak sieci, odmowa albo brak odpowiedzi): plan i badania z telefonu, lokalny seed.
@@ -2906,10 +2962,11 @@ func _on_player_launched(launch: Dictionary, error: String) -> void:
 	_on_attack_launched()
 
 
-## Czemu atak na gracza nie może ruszyć, albo pusty tekst: armia musi być ta sama co w `start_attack`
-## (serwer liczy ocalałych względem niej), a plan nie może trwać dłużej niż PlayerCastle.PLAN_LIMIT_S.
-static func player_attack_problem(player: PlayerCastle, army: Array, now_s: int) -> String:
-	if army != player.army:
+## Czemu atak na gracza nie może ruszyć, albo pusty tekst: oddziały `ids` muszą dalej mieć armię ze `start_attack`
+## (serwer liczy ocalałych względem niej; wyszkoleni później nie przeszkadzają), a plan nie może trwać dłużej
+## niż PlayerCastle.PLAN_LIMIT_S.
+static func player_attack_problem(player: PlayerCastle, recruitment: Recruitment, ids: Array[int], now_s: int) -> String:
+	if not recruitment.still_has(ids, player.army):
 		return Lang.t("Armia się zmieniła: wybierz cel jeszcze raz")
 	if not player.can_launch(now_s):
 		return Lang.t("Plan trwał za długo: wybierz cel jeszcze raz")
@@ -3026,8 +3083,9 @@ func _release_pve_unlock(apply: bool, line: String = "") -> void:
 ## policzy serwer; ilu ludzi wróciło, zostaje w `_healed`. `alive` (ocalali z bitwy) idzie do serwera bez zmian.
 ## Zwraca, ilu ludzi poległo (#862), do komunikatów i okna wyniku.
 func _apply_losses(server: bool, attack_id: String, alive: Array[int]) -> int:
-	var back := recruitment.with_wounded(_battle_ids, alive, research.wounded_percent())
-	_healed = recruitment.men_returned(_battle_ids, alive, back)
+	var left := recruitment.with_trained(_battle_ids, _battle_army, alive)
+	var back := recruitment.with_wounded(_battle_ids, left, research.wounded_percent())
+	_healed = recruitment.men_returned(_battle_ids, left, back)
 	var fallen := recruitment.men_lost(_battle_ids, back)
 	if server and not attack_id.is_empty():
 		recruitment.apply_losses_held(attack_id, _battle_ids, back, _now_ms())
@@ -3296,18 +3354,20 @@ func _verify_confirmed(e: VerifyWait.Entry, finish: Dictionary, corrected: bool)
 
 # --- Ranking PvE (#242) -----------------------------------------------------------------------------
 
+## Czy wyprawa na zamek-bota może teraz zacząć się na serwerze.
+func _pve_ready() -> bool:
+	if not _pve.is_idle() or _pve_sending or _finish_result != null or not _pending.is_empty():
+		return false
+	_pve.clear()  # nowa wyprawa: bez znacznika porażki poprzedniej
+	return net != null and identity != null and net.is_online()
+
+
 ## Start bitwy z zamkiem-botem: gdy gra jest połączona, ten sam atak zaczyna się na serwerze
 ## (`start_attack` z `bot_idx`), żeby wynik mógł dać punkty PvE. Bez sieci bitwa idzie jak dotąd.
 ## Wynik ataku na gracza czekający na serwer albo poprzednia wyprawa w drodze mają pierwszeństwo.
 ## True: start poszedł i bitwa czeka na odpowiedź (#413).
 func _pve_begin(army: Array) -> bool:
-	if not _pve.is_idle() or _pve_sending or _finish_result != null or not _pending.is_empty():
-		return false
-	_pve.clear()  # nowa wyprawa: bez znacznika porażki poprzedniej
-	if net == null or identity == null or not net.is_online():
-		return false
-	net.flush()  # serwer sprawdza armię z kopii zamku (#23)
-	if net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind, _attack_front()):
+	if _pve_ready() and net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind, _battle_front):
 		_pve.begin(attack_target, army)
 		return true
 	return false
@@ -5025,8 +5085,8 @@ func _on_shop_pins_changed(pins: Array[int]) -> void:
 
 
 ## Odbierz w sklepie: nagrodę daje dopiero serwer (`shop_claim`).
-## Generał ze sklepu (#599): miejsce i złoto według telefonu przed zakupem, a zamek zapisuje się przed odbiorem,
-## bo serwer sprawdza złoto w ostatnim zapisie.
+## Generał ze sklepu (#599): miejsce i złoto według telefonu przed zakupem. Serwer sprawdza złoto i trwającą budowę
+## w ostatnim zapisie zamku, więc odbiór czeka na ten zapis (CastleWait).
 func _on_shop_claim(offer_id: int) -> void:
 	var o := ShopPanel.find_offer(shop_panel.groups, offer_id)
 	if o != null and o.kind == ShopNet.Kind.GENERAL:
@@ -5036,9 +5096,6 @@ func _on_shop_claim(offer_id: int) -> void:
 			shop_panel.claim_failed(str({Generals.Result.TAKEN: "already_owned", Generals.Result.FULL: "roster_full"}.get(
 					problem, "no_gold")))
 			return
-		_save()
-		if net != null:
-			net.flush()
 	elif o != null and o.price_gold > 0:
 		# oferta wozu kupca z ceną (#268) i kosmetyka (#1069): złoto według telefonu, a serwer sprawdza je w zapisie
 		# sprzed zakupu
@@ -5046,10 +5103,15 @@ func _on_shop_claim(offer_id: int) -> void:
 		if economy.amounts[EconomyConfig.Res.GOLD] < o.price_gold:
 			shop_panel.claim_failed("no_gold")
 			return
-		_save()
-		if net != null:
-			net.flush()
-	if net == null or not net.claim_offer(offer_id):
+	if net == null or _shop_wait.is_waiting():
+		shop_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
+		return
+	_save()
+	_shop_wait.start(net, Time.get_ticks_msec(), _request_shop_claim.bind(offer_id))
+
+
+func _request_shop_claim(offer_id: int) -> void:
+	if not net.claim_offer(offer_id):
 		shop_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
 
