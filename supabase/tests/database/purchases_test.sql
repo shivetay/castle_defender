@@ -241,10 +241,13 @@ insert into public.purchases (player_id, product_id, gold, purchase_token, purch
 insert into public.castle_loot_pending (player_id, amounts)
 values ('00000000-0000-0000-0000-0000000893d1', '{10, 0, 0, 550}')
 on conflict (player_id) do update set amounts = excluded.amounts;
+-- z nowego złota D wydał już 100 w Targu (generał ze sklepu)
+insert into public.shop_claims (player_id, offer_id, kind, general, price_gold)
+values ('00000000-0000-0000-0000-0000000893d1', pg_temp.offer('gold_50'), 5, 3, 100);
 insert into public.seasons (starts_at, ends_at) values (now(), now() + interval '42 days');
 select private.season_tick();
 select is((select amounts from public.castle_loot_pending where player_id = '00000000-0000-0000-0000-0000000893d1'),
-  '{0, 0, 0, 150}'::bigint[], 'nowy sezon: zostaje tylko złoto kupione od jego startu');
+  '{0, 0, 0, 50}'::bigint[], 'nowy sezon: zostaje złoto kupione od jego startu bez już wydanego');
 
 -- ---- limit sezonu liczy się od końca poprzedniego ----
 alter table public.seasons disable trigger user;

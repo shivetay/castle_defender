@@ -717,9 +717,12 @@ begin
     return query select p_state, 0, false;
     return;
   end if;
-  insert into public.purchases (player_id, offer_id, product_id, gold, purchase_token, order_id, test, purchased_at)
+  -- czas po blokadzie gracza, nie z początku transakcji: reset, który ją wyprzedził, ma wcześniejszą epokę zamku,
+  -- więc `gold_budget` liczy to złoto
+  insert into public.purchases (player_id, offer_id, product_id, gold, purchase_token, order_id, test, purchased_at,
+    granted_at)
   values (i.player_id, i.offer_id, i.product_id, i.gold, p_token, p_order, coalesce(p_test, false),
-    coalesce(p_purchased_at, now()));
+    coalesce(p_purchased_at, now()), clock_timestamp());
   update private.purchase_intents t set status = 'used', purchase_token = null, updated_at = now() where t.id = i.id;
   perform private.add_loot_pending(i.player_id, array[0, 0, 0, i.gold]::bigint[]);
   return query select 'granted'::text, i.gold, true;
@@ -795,7 +798,8 @@ grant execute on function public.purchase_call(uuid), public.purchase_catalog(uu
 -- ---------------------------------------------------------------------------------------------
 
 -- Start sezonu kasuje łup czekający. Gracz z atakiem w toku jest zerowany później (`season_reset_castles`), więc złoto
--- kupione już w nowym sezonie wraca do łupu czekającego i czeka na nowy zamek. „Zacznij od nowa” złoto zabiera.
+-- kupione już w nowym sezonie wraca do łupu czekającego i czeka na nowy zamek, bez tego, co gracz zdążył wydać w Targu:
+-- `gold_budget` odejmuje te wydatki, więc zwrot całości blokowałby zapis (`gold_unbacked`). „Zacznij od nowa” złoto zabiera.
 create function private.players_keep_season_purchases()
 returns trigger
 language plpgsql
@@ -805,8 +809,10 @@ as $$
 declare
   v_gold bigint;
 begin
-  select sum(p.gold) into v_gold from public.purchases p
-  where p.player_id = new.id and p.status = 'granted' and p.granted_at >= new.castle_reset_at;
+  select coalesce((select sum(p.gold) from public.purchases p
+      where p.player_id = new.id and p.status = 'granted' and p.granted_at >= new.castle_reset_at), 0)
+    - coalesce((select sum(c.price_gold) from public.shop_claims c
+      where c.player_id = new.id and c.claimed_at >= new.castle_reset_at), 0) into v_gold;
   if v_gold > 0 then
     perform private.add_loot_pending(new.id, array[0, 0, 0, v_gold]);
   end if;
