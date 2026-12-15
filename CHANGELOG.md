@@ -11,6 +11,28 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.19.0] - 2026-12-15
+
+### Dodane
+
+- Google Play: opis wydania po polsku i angielsku (#1106)
+- Zwiad: lista w Stanicy i oko z raportem przy portrecie (#1111)
+- Wyprawa: ostatnio zwiadowany gracz zawsze na liście celów (#1109)
+- Komendant dostaje doświadczenie za obronę przed atakiem gracza (#1117)
+
+### Zmienione
+
+- Notatka z wdrożenia 0.18.2 (#1107)
+
+### Naprawione
+
+- Premia ×2 z reklamy działa też przy źle ustawionym zegarze telefonu (#1114)
+- Gra mówi, gdy serwer nie przyjął zamku, i nie pozwala wtedy kręcić Darem władcy (#1113)
+- Gra nie odświeża sesji w kółko na telefonie ze źle ustawionym zegarem (#1112)
+- Szkolące się jednostki nie biorą udziału w ataku i go nie blokują (#1108)
+- Atak na zamek-bota: jednostki wyszkolone podczas planowania zostają w domu (#1116)
+- Reklamy: jasny komunikat, gdy zgoda Google się nie wczyta, i numer błędu (#1118)
+
 ## [0.18.2] - 2026-12-15
 
 ### Zmienione
