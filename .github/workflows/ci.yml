@@ -61,8 +61,14 @@ jobs:
           retention-days: 7
 
   pgtap:
-    name: Testy bazy (pgTAP)
+    name: Testy bazy (pgTAP) ${{ matrix.shard }}/4
     runs-on: ubuntu-24.04
+    # Testy bazy podzielone na 4 maszyny (PGTAP_SHARD w run_pgtap.sh): każda robi pełne migracje na własnym
+    # klastrze i liczy co czwarty plik testów. Jedna maszyna liczyła wszystkie ok. 12 minut.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -76,11 +82,13 @@ jobs:
 
       - name: Migracje i testy pgTAP
         run: bash .github/scripts/run_pgtap.sh
+        env:
+          PGTAP_SHARD: ${{ matrix.shard }}/4
 
       - name: Logi
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: logi-pgtap
+          name: logi-pgtap-${{ matrix.shard }}
           path: build/logs/
           retention-days: 7
