@@ -129,3 +129,17 @@ func test_smaller_squad_gets_no_trained() -> bool:
 	assert_eq(r.with_trained(ids, [[U.AXE_WARRIOR, 8]], [5] as Array[int]), [5] as Array[int], "bez zmian")
 	assert_true(not r.still_has(ids, [[U.AXE_WARRIOR, 8]]), "oddział mniejszy niż w ataku")
 	return true
+
+
+## Przegląd main.gd: żądanie sprawdzane w zapisie zamku nie idzie zaraz po flush(), tylko z funkcji, którą woła
+## CastleWait.
+func test_castle_requests_go_through_wait() -> bool:
+	var src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	for entry: Array in [["net.start_attack(", "_send_player_start"], ["_pve_begin(", "_send_bot_start"],
+			["net.send_scout(", "_request_player_scout"], ["net.claim_offer(", "_request_shop_claim"]]:
+		var parts := src.split("func %s(" % entry[1])
+		assert_eq(parts.size(), 2, "jedna funkcja %s" % entry[1])
+		assert_true(parts[1].split("\nfunc ")[0].contains(str(entry[0])), "%s w %s" % entry)
+		assert_eq(src.replace("func " + str(entry[0]), "").count(str(entry[0])), 1, "%s tylko tam" % entry[0])
+		assert_true(src.contains("Time.get_ticks_msec(), %s" % entry[1]), "%s po zapisie zamku" % entry[1])
+	return true

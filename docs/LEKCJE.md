@@ -111,7 +111,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   porównywał armię z bieżącą. Straty liczone od bieżącej liczby jednostek są od `dd94a65e` (#173).
 - **Dlaczego przeszło:** testy ataku miały stałą armię. Żaden nie kończył szkolenia między startem, planem i końcem bitwy
   ani nie miał starszego zapisu w drodze. Odmowę odtworzono z kodu i w teście klienta, nie na produkcji.
-- **Rodzeństwo:** atak na zamek-bota i fala Oblężenia poprawione razem. Znane wyjątki, do osobnej zmiany: zwiad na gracza
-  (`_send_player_scout`) i zakup w sklepie za złoto też wysyłają żądanie zaraz po `flush()`.
+- **Rodzeństwo:** atak na zamek-bota i fala Oblężenia poprawione razem. Zwiad na gracza i odbiór w sklepie też wysyłały
+  żądanie zaraz po `flush()` (a skrócenie budowy ze sklepu bez zapisu); poprawione następnym PR-em, też przez `CastleWait`.
 - **Strażnik:** `tests/test_training_attack.gd` (bez czekania i bez `Recruitment.with_trained` pada) i
   `tests/test_player_castle.gd` (`test_launch_rules`).
