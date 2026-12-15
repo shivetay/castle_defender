@@ -64,6 +64,8 @@ var banner := -1
 ## Liga proporca na Dworze celu (#60, ADR 0157, z pokazu obrońcy); -1 bez proporca.
 var pennant := -1
 var _pennant := LeaguePennant.new()
+## Teren, mgła i budynki celu pod planem: przeciąganie strzałek ich nie przerysowuje.
+var _castle := CastleLayer.new()
 ## Chmury mgły (#828) liczone raz przy otwarciu planu i ich położenie na mapie w pikselach; null = bez mgły.
 var _fog_tex: ImageTexture
 var _fog_at := Vector2i.ZERO
@@ -74,6 +76,7 @@ var _lights_key := 0
 
 
 func _ready() -> void:
+	add_child(_castle)
 	add_child(_pennant)
 	add_child(_lights)
 
@@ -499,18 +502,18 @@ static func zone_rect(spawn: Vector2i, size: int) -> Rect2i:
 func _draw() -> void:
 	if bot == null:
 		return
-	draw_texture(_terrain_tex, Vector2.ZERO)
+	var under: Dictionary[Texture2D, Vector2i] = {_terrain_tex: Vector2i.ZERO}
 	if show_plan:
 		# najpierw mgła, na niej odsłonięte budynki: budynek częściowo w obszarze zwiadu widać w całości
 		if _fog_tex != null:
-			draw_texture(_fog_tex, Vector2(_fog_at))
+			under[_fog_tex] = _fog_at
 		var hidden := hidden_ids(bot.grid, intel)
-		CastleView.draw_buildings(self, bot.grid, textures, states, hidden, banner)
+		_castle.show_castle(bot.grid, textures, under, states, hidden, banner)
 		_refresh_lights(hidden)
 		_pennant.show_at(LeaguePennant.spot_of(bot.grid, states, hidden), pennant)
 		_draw_intel()
 	else:
-		CastleView.draw_buildings(self, bot.grid, textures, states, {}, banner)
+		_castle.show_castle(bot.grid, textures, under, states, {}, banner)
 		_refresh_lights({})
 		_pennant.show_at(LeaguePennant.spot_of(bot.grid, states), pennant)
 	PlanMarks.zone(self, zone_rect(bot.spawn, bot.grid.terrain.size), Palette.VALID, 0.15)

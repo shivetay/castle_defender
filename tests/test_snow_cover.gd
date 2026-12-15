@@ -146,3 +146,25 @@ func test_turf_and_grass_turn_to_snow() -> bool:
 	assert_eq(img.get_pixel(0, 2), Palette.SNOW_GROUND[3], "trawa wału jak podłoże zimą")
 	assert_eq(img.get_pixel(2, 2), Palette.SNOW_GROUND[5], "strzecha w śniegu")
 	return true
+
+
+## Fosy (Przekop i wodna) zimą: śnieg tylko na brzegach bez sąsiedniej fosy, w każdą stronę świata. Wcześniej każda
+## kratka miała pas od północy, więc pionowy rów wyglądał jak drabina.
+func test_moat_snow_follows_open_sides() -> bool:
+	var tex := BuildingTextures.new()
+	tex.winter = true
+	var edge := Palette.SNOW_GROUND[SnowCover.EDGE]
+	# punkty poza palami w dnie (ich szpice też bywają w śniegu)
+	var at := {BuildingTypes.N: Vector2i(4, 0), BuildingTypes.E: Vector2i(7, 4), BuildingTypes.S: Vector2i(4, 7),
+			BuildingTypes.W: Vector2i(0, 2)}
+	for kind: int in [K.DRY_MOAT, K.WATER_MOAT]:
+		for level: int in [11, 15]:
+			for mask in 16:
+				var img := tex.draw_building(kind, level, BuildingTypes.State.INTACT, mask).get_image()
+				for bit: int in at:
+					assert_eq(img.get_pixelv(at[bit]) == edge, mask & bit == 0,
+							"rodzaj %d, poziom %d, maska %d, bok %d" % [kind, level, mask, bit])
+	var summer := BuildingTextures.new()
+	assert_true(summer.draw_building(K.DRY_MOAT, 1, 0, 0) == summer.draw_building(K.DRY_MOAT, 1, 0, 5),
+			"latem Przekop ma jedną teksturę na poziom")
+	return true

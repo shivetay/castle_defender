@@ -56,6 +56,26 @@ static func _sky(data: PackedInt32Array, i: int, w: int, up: int, open_top: bool
 	return _alpha(data[j]) == 0
 
 
+## Śnieg na brzegach fosy (w miejscu): `thick` px (1 albo 2) przy każdym boku bez sąsiedniej fosy (bit `mask` nie
+## ustawiony), drugi rząd ciemniejszy. Fosa wypełnia całą kratkę, więc krawędź sylwetki z `apply` dawałaby pas tylko od północy.
+static func apply_rim(img: Image, mask: int, thick: int) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	for y in h:
+		for x in w:
+			var depth := thick
+			if mask & BuildingTypes.N == 0:
+				depth = mini(depth, y)
+			if mask & BuildingTypes.S == 0:
+				depth = mini(depth, h - 1 - y)
+			if mask & BuildingTypes.W == 0:
+				depth = mini(depth, x)
+			if mask & BuildingTypes.E == 0:
+				depth = mini(depth, w - 1 - x)
+			if depth < thick:
+				img.set_pixel(x, y, Palette.SNOW_GROUND[EDGE - depth])
+
+
 ## Podwórze z ubitej ziemi (Palette.YARD) jako ubity śnieg (w miejscu).
 static func apply_yard(img: Image) -> void:
 	var swap := {}
