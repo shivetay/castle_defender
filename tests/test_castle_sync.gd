@@ -413,6 +413,7 @@ func test_rejected_push_restores_from_server() -> bool:
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "zapis")
 	_reply(c, 422, {"code": "PT422", "message": "gold_unbacked"})
 	assert_eq(rejected.size(), 1, "gra dostaje sygnał")
+	assert_true(not c.is_castle_refused(), "zamek na serwerze jest, więc wróci na telefon")
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.GET, "ponowny odczyt zamku")
 	_reply(c, 200, [_row(5)])
 	assert_eq(restored.size(), 1, "zamek z serwera wraca mimo tej samej rewizji")
@@ -462,6 +463,8 @@ func test_rejected_insert_stops_sync() -> bool:
 	c.flush()
 	c._process(SupabaseClient.PUSH_INTERVAL_S + 0.1)
 	assert_eq(c.sent_requests.size(), sent, "bez ponawiania odrzuconego zamku")
+	assert_true(c.is_castle_refused(), "gra wie, że serwer nie ma zamku")
+	assert_true(c.reset_castle(), "Zacznij od nowa działa mimo odrzuconego zamku")
 	_done(c)
 	return true
 

@@ -3580,6 +3580,13 @@ func _on_wave_finished(reward: Array[int], reward_wave: int, error: String) -> v
 ## Serwer odrzucił stan zamku spoza limitów surowców (#274): zamek wraca z serwera.
 func _on_castle_rejected() -> void:
 	hud.message = Lang.t("Kancelaria odrzuciła wieści o zamku")
+	if not net.is_castle_refused():
+		return
+	# na serwerze nie ma żadnego zamku do przywrócenia (LEKCJE, L8): gracz dowiaduje się, czemu dary i ataki stoją
+	login_reward_panel.set_refused(true)
+	if not hud.battle and battle_view == null:
+		info_popup.get_parent().move_child(info_popup, -1)  # nad otwartym panelem
+		info_popup.open(Lang.t(CASTLE_REFUSED_TITLE), PackedStringArray(CASTLE_REFUSED_LINES.map(Lang.t)))
 
 
 # --- Ustawienia obrony (#19) -------------------------------------------------------------------------
@@ -4270,6 +4277,9 @@ func _on_account_switch_answered(yes: bool) -> void:
 		net.reject_google_account()
 
 
+const CASTLE_REFUSED_TITLE := "Zamek tylko na telefonie"
+const CASTLE_REFUSED_LINES: Array[String] = ["Kancelaria nie przyjęła tego zamku.",
+		"Dary i ataki na graczy nie działają.", "Nowy zamek: Ustawienia, Zacznij od nowa."]
 const ACCOUNT_LOST_TITLE := "Konto usunięte"
 const ACCOUNT_LOST_LINES: Array[String] = ["Kancelaria nie zna już Twojego konta.", "Zaczynasz od nowa."]
 
@@ -5252,6 +5262,8 @@ func _on_gift_loaded(status: LoginRewardNet.Status, ok: bool) -> void:
 func _maybe_open_gift() -> void:
 	if _gift == null or not _gift.can_claim() or _gift.day_key.is_empty() or identity == null:
 		return
+	if net != null and net.is_castle_refused():
+		return
 	if not _can_show_notice() or PlayerProfile.read_gift_day(PlayerProfile.PATH) == _gift.day_key:
 		return
 	var err := PlayerProfile.write_gift_day(PlayerProfile.PATH, _gift.day_key)
@@ -5266,6 +5278,7 @@ func _open_gift() -> void:
 	_deselect()
 	hud.overlay = true
 	var online := net != null and net.is_online()
+	login_reward_panel.set_refused(net != null and net.is_castle_refused())
 	login_reward_panel.open(_gift, online, _gift_overflow())
 	hud.message = Lang.t(LoginRewardPanel.TITLE)
 	if online:

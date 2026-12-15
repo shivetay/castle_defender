@@ -2220,3 +2220,8 @@ Najpierw serwer rozliczy straty ataku,The server must settle attack losses first
 "Połączono: %s, oddziały %d → %d (−%d %s)","Merged: %s, squads %d → %d (−%d %s)"
 Łączenie kosztuje %d %s,Merging costs %d %s
 "Oddziały jednej jednostki, które razem mieszczą się w %d miejscach, połączysz przyciskiem %s na ekranie Wojsko, za %d żywności od każdego wchłoniętego oddziału. Garnizon Dworu łączy się tylko z garnizonem.","Squads of one unit that fit together in %d slots can be merged with the %s button on the Army screen, for %d food per absorbed squad. The Manor garrison merges only with the garrison."
+Zamek tylko na telefonie,Castle on this phone only
+Kancelaria nie przyjęła tego zamku.,The chancery did not accept this castle.
+Dary i ataki na graczy nie działają.,Gifts and attacks on players do not work.
+"Nowy zamek: Ustawienia, Zacznij od nowa.","New castle: Settings, Start over."
+"Kancelaria nie przyjęła zamku, zacznij od nowa","Castle not accepted by the chancery, start over"
