@@ -264,6 +264,13 @@ func test_boost_window_on_wrong_phone_clock() -> bool:
 	return true
 
 
+## Odpowiedź bez nagłówka Date: okna zostają bez przeliczenia, zamiast przesunąć się o cały czas uniksowy.
+func test_boost_window_without_server_date() -> bool:
+	var windows: Array[PackedInt64Array] = [PackedInt64Array([R.WOOD, NOW, NOW + HOUR])]
+	assert_eq(AdNet.to_phone_clock(windows, -1, NOW + 5 * HOUR), windows, "bez zmian")
+	return true
+
+
 func _iso(ms: int) -> String:
 	@warning_ignore("integer_division")
 	return Time.get_datetime_string_from_unix_time(ms / 1000) + "+00:00"
