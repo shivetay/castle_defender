@@ -11,7 +11,7 @@ const REFRESH_MARGIN_S := 60
 
 var access_token := ""
 var refresh_token := ""
-## Chwila wygaśnięcia tokenu dostępu (sekundy uniksowe).
+## Chwila wygaśnięcia tokenu dostępu według zegara telefonu (sekundy uniksowe).
 var expires_at := 0
 var user_id := ""
 var is_anonymous := true
@@ -23,7 +23,9 @@ static func from_auth_response(d: Dictionary, now_s: int) -> SupabaseSession:
 	s.access_token = str(d.get("access_token", ""))
 	s.refresh_token = str(d.get("refresh_token", ""))
 	var expires_in := int(d.get("expires_in", 0))
-	s.expires_at = int(d.get("expires_at", now_s + expires_in))
+	# `expires_at` z serwera porównane z zegarem telefonu, który spieszy o godzinę, dawało token zawsze
+	# wygasły i odświeżanie w kółko (LEKCJE, L7). Odpowiedź Auth ma `expires_in`; plik sesji tylko `expires_at`.
+	s.expires_at = now_s + expires_in if expires_in > 0 else int(d.get("expires_at", 0))
 	var user: Variant = d.get("user", {})
 	if user is Dictionary:
 		s.user_id = str((user as Dictionary).get("id", ""))
