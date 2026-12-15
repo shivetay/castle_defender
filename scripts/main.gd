@@ -203,6 +203,7 @@ var _google_nonce := ""
 var push_prompt: PushPrompt
 ## Okno przed falą Oblężenia (#753): skład fali i nagroda, fala rusza po „Zacznij”.
 var siege_prompt: SiegePrompt
+## Ostrzeżenie przed atakiem na gracza, dopóki trwa ochrona nowego gracza (#1124).
 var attack_warning: AttackWarning
 var _push_token := ""
 ## Przełączniki znane serwerowi (push_switches: Ataki i Wóz kupca), -1: jeszcze nic nie wysłano.
@@ -2185,6 +2186,7 @@ func _update_battle() -> void:
 	if won and _battle_wave == PveWaves.COUNT - 1:
 		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
+		_give_up_protection()  # koniec samouczka kończy ochronę także po fali bez sieci (ADR 0166)
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
 		hud.message += xp_note(xp)
@@ -4658,13 +4660,20 @@ func _on_tutorial_changed(on: bool) -> void:
 	settings_panel.tutorial_on = on
 	hud.message = Lang.t("Samouczek włączony") if on else Lang.t("Samouczek wyłączony")
 	_refresh_tutorial()
-	if not on and NewcomerNet.warns(_newcomer_left) and net != null:
-		_write_given_up(NewcomerNet.given_up_by(net.user_id()))
-		net.end_newcomer_protection()
+	if not on:
+		_give_up_protection()
 
 
-## Ochrona nowego gracza (#1124): od niej zależy ostrzeżenie przy wyłączaniu samouczka. Zgoda na jej utratę czeka
-## w profilu, aż serwer ją potwierdzi, także po ponownym włączeniu samouczka, i dotyczy tylko konta, które ją dało.
+## Koniec ochrony nowego gracza (#1124) po wyłączeniu albo ukończeniu samouczka. Czeka w profilu, aż serwer go
+## potwierdzi, także po ponownym włączeniu samouczka, i dotyczy tylko konta, które było wtedy na telefonie.
+func _give_up_protection() -> void:
+	if not NewcomerNet.warns(_newcomer_left) or net == null:
+		return
+	_write_given_up(NewcomerNet.given_up_by(net.user_id()))
+	net.end_newcomer_protection()
+
+
+## Stan ochrony nowego gracza z serwera: od niego zależą ostrzeżenia, a niepotwierdzony koniec idzie ponownie.
 func _on_newcomer_loaded(left_s: int) -> void:
 	_newcomer_left = left_s
 	settings_panel.protection_left = left_s
