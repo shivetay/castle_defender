@@ -113,5 +113,6 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   ani nie miał starszego zapisu w drodze. Odmowę odtworzono z kodu i w teście klienta, nie na produkcji.
 - **Rodzeństwo:** atak na zamek-bota i fala Oblężenia poprawione razem. Zwiad na gracza i odbiór w sklepie też wysyłały
   żądanie zaraz po `flush()` (a skrócenie budowy ze sklepu bez zapisu); poprawione następnym PR-em, też przez `CastleWait`.
+  Tam też plan ataku na zamek-bota dostał armię z chwili otwarcia planu, a nie z dotknięcia „Atakuj”.
 - **Strażnik:** `tests/test_training_attack.gd` (bez czekania i bez `Recruitment.with_trained` pada) i
   `tests/test_player_castle.gd` (`test_launch_rules`).
