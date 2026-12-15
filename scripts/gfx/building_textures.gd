@@ -99,22 +99,30 @@ static func banner_of(kind: int, level: int, state: int, banner: int) -> int:
 
 
 ## Klucz cache dla wariantu po sprowadzeniu parametrów do tych, od których zależy rysunek.
-static func _key_of(kind: int, level: int, state: int, mask: int, vertical: bool, lean: int, cells: Vector2i) -> int:
-	var m := mask if BuildingTypes.has_mask(kind) else 0
+func _key_of(kind: int, level: int, state: int, mask: int, vertical: bool, lean: int, cells: Vector2i) -> int:
+	var m := _art_mask(kind, mask)
 	var v := vertical and kind == BuildingTypes.Kind.GATE
 	var lv := art_level(level, kind)
 	var ln := lean if BuildingArt.can_lean(kind) else 0
 	return key(kind, lv, state, m, v, ln, cells)
 
 
-## Tekstura budynku. Maska N/E/S/W liczy się tylko dla wału, palisady i Fosy wodnej (#446), `vertical` tylko dla bramy.
+## Maska, od której zależy rysunek. Fosa sucha latem wygląda tak samo przy każdej (jedna tekstura na poziom), zimą ma
+## śnieg na brzegach bez sąsiedniej fosy.
+func _art_mask(kind: int, mask: int) -> int:
+	if not BuildingTypes.has_mask(kind) or (kind == BuildingTypes.Kind.DRY_MOAT and not winter):
+		return 0
+	return mask
+
+
+## Tekstura budynku. Maska N/E/S/W liczy się tylko dla wału, palisady i fos (_art_mask), `vertical` tylko dla bramy.
 ## `lean`: przybudówka przy murze (BuildingArt.Lean, #149), tylko dla rodzajów z BuildingArt.can_lean.
 ## `cells`: obrys budynku w kratkach (BuildGrid.cells_of, #340); zero to rozmiar rodzaju.
 ## `banner`: liga proporca Kwatery weteranów na Donżonie (#817, banner_of); proporzec rysuje się na gotowym obrazie
 ## i ma własny wpis w cache, więc powstaje raz na ligę.
 func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTACT, mask: int = 0,
 		vertical: bool = false, lean: int = 0, cells: Vector2i = Vector2i.ZERO, banner: int = -1) -> ImageTexture:
-	var m := mask if BuildingTypes.has_mask(kind) else 0
+	var m := _art_mask(kind, mask)
 	var v := vertical and kind == BuildingTypes.Kind.GATE
 	var lv := art_level(level, kind)
 	var ln := lean if BuildingArt.can_lean(kind) else 0
@@ -132,7 +140,11 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 		var lit := festive and state == BuildingTypes.State.INTACT and FairyLights.has_lights(kind)
 		_lights[k] = FairyLights.detect(img, kind, open_top, _doors[k]) if lit else ([] as Array[Vector3i])
 		if winter:
-			SnowCover.apply(img, open_top, state == BuildingTypes.State.INTACT)
+			var intact := state == BuildingTypes.State.INTACT
+			SnowCover.apply(img, open_top and not BuildingTypes.is_moat(kind), intact)
+			if BuildingTypes.is_moat(kind) and intact:
+				# Fosa wodna ma własną skarpę 2 px: śnieg tylko na jej koronie, kamień zostaje widoczny
+				SnowCover.apply_rim(img, m, 1 if kind == BuildingTypes.Kind.WATER_MOAT else 2)
 		tex = ImageTexture.create_from_image(img)
 		_cache[k] = tex
 	return tex

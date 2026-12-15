@@ -217,7 +217,7 @@ func test_mask_joins_moats() -> bool:
 	if grid.can_place(Rect2i(c + Vector2i.UP, Vector2i.ONE), K.PALISADE):
 		grid.place(Rect2i(c + Vector2i.UP, Vector2i.ONE), K.PALISADE, 11)
 		assert_eq(grid.wall_mask(mid), BuildingTypes.E | BuildingTypes.W, "palisada nie jest sąsiednią fosą")
-	assert_true(BuildingTypes.has_mask(K.WATER_MOAT) and not BuildingTypes.has_mask(K.DRY_MOAT), "maska tylko wodnej")
+	assert_eq(grid.wall_mask(grid.building_at(c + Vector2i.LEFT)) & BuildingTypes.E, BuildingTypes.E, "sucha łączy się z wodną")
 	assert_eq(grid.wall_side(mid), [Vector2i.ZERO, Vector2i(-1, -1)], "fosa nie przykleja się do muru")
 	return true
 
