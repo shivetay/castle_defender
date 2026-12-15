@@ -6,14 +6,9 @@
 // wymieniony w oauth2.googleapis.com) trzymamy w pamięci instancji do 5 minut przed wygaśnięciem.
 // Do logów idzie tylko kod błędu: bez tokenów urządzeń, treści i id graczy.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { googleAccessToken, parseServiceAccount, type ServiceAccount } from "./google_auth.ts";
 
 const FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
-const TOKEN_URL = "https://oauth2.googleapis.com/token";
-
-type ServiceAccount = { project_id: string; client_email: string; private_key: string };
-
-let cachedToken = "";
-let cachedUntil = 0;
 
 /** Treść pusha o ataku na zamek; `won` jest z perspektywy atakującego. */
 export function attackMessage(won: boolean, percent: number): { title: string; body: string } {
@@ -79,58 +74,11 @@ function serviceAccount(): ServiceAccount | null {
   if (!raw) {
     return null;
   }
-  try {
-    const sa = JSON.parse(raw) as Partial<ServiceAccount>;
-    if (typeof sa.project_id === "string" && typeof sa.client_email === "string" &&
-        typeof sa.private_key === "string") {
-      return sa as ServiceAccount;
-    }
-  } catch {
-    // niżej
+  const sa = parseServiceAccount(raw);
+  if (!sa) {
+    console.error("fcm bad_service_account");
   }
-  console.error("fcm bad_service_account");
-  return null;
-}
-
-function b64url(bytes: Uint8Array | string): string {
-  const bin = typeof bytes === "string" ? bytes : String.fromCharCode(...bytes);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-async function accessToken(sa: ServiceAccount): Promise<string | null> {
-  const now = Math.floor(Date.now() / 1000);
-  if (cachedToken && now < cachedUntil - 300) {
-    return cachedToken;
-  }
-  const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
-  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false, ["sign"]);
-  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = b64url(JSON.stringify({
-    iss: sa.client_email, scope: FCM_SCOPE, aud: TOKEN_URL, iat: now, exp: now + 3600,
-  }));
-  const unsigned = `${header}.${claims}`;
-  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned)));
-  const res = await fetch(TOKEN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion: `${unsigned}.${b64url(sig)}`,
-    }),
-  });
-  if (!res.ok) {
-    console.error("fcm oauth", res.status);
-    return null;
-  }
-  const data = await res.json() as { access_token?: string; expires_in?: number };
-  if (typeof data.access_token !== "string") {
-    return null;
-  }
-  cachedToken = data.access_token;
-  cachedUntil = now + (Number(data.expires_in) || 3600);
-  return cachedToken;
+  return sa;
 }
 
 type PushRow = { token: string; won: boolean; percent: number };
@@ -153,8 +101,9 @@ async function sendRows<T extends { token: string }>(
   if (rows.length === 0) {
     return 0;
   }
-  const bearer = await accessToken(sa);
+  const { token: bearer, status } = await googleAccessToken(sa, FCM_SCOPE);
   if (!bearer) {
+    console.error("fcm oauth", status);
     return 0;
   }
   const url = `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(sa.project_id)}/messages:send`;
