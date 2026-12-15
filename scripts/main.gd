@@ -217,6 +217,8 @@ var doctrine := CastleDoctrine.new()
 var generals_panel: GeneralsPanel
 ## Statystyki zamku z karty Dworu (#564).
 var stats_panel: StatsPanel
+## Zwiady z karty Stanicy zwiadu: zwiad w drodze i raporty.
+var scout_panel: ScoutPanel
 var ruler_panel: RulerPanel
 ## Sklep w Targu (#408).
 var shop_panel: ShopPanel
@@ -649,6 +651,11 @@ func _ready() -> void:
 	stats_panel.focus_changed.connect(_on_focus_changed)
 	stats_panel.focus_reset.connect(_on_focus_reset)
 	hud.stats_pressed.connect(_on_stats_opened)
+	scout_panel = ScoutPanel.new()
+	scout_panel.visible = false
+	layer.add_child(scout_panel)
+	scout_panel.closed.connect(_on_overlay_closed)
+	hud.scouts_pressed.connect(_on_scouts_opened)
 	hud.help_pressed.connect(_on_card_help)
 	hud.veterans_pressed.connect(_on_veterans_opened)
 	settings_panel = SettingsPanel.new()
@@ -1499,6 +1506,8 @@ func _tick() -> void:
 		research_panel.now_ms = now
 	if queue_panel != null:
 		queue_panel.now_ms = now
+	if scout_panel != null:
+		scout_panel.now_ms = now
 	var trained := recruitment.update(now)
 	for unit in trained:
 		hud.message = Lang.t("Wyszkolono: %s") % UnitTypes.unit_name(unit)
@@ -3973,6 +3982,18 @@ func _on_stats_opened() -> void:
 	queue_redraw()
 
 
+## Zwiady z karty Stanicy zwiadu: zwiad w drodze z odliczaniem i raporty.
+func _on_scouts_opened() -> void:
+	_tick()
+	_selected_id = 0
+	hud.hide_card()
+	_cursor = Rect2i()
+	hud.overlay = true
+	scout_panel.open(scouting, _now_ms())
+	hud.message = Lang.t(SCOUT_HOUSE_INFO)
+	queue_redraw()
+
+
 func _refresh_stats() -> void:
 	stats_panel.set_rows(StatsPanel.build(grid, research, economy, goods, recruitment, defense, generals, queue,
 			_now_ms()))
@@ -5421,6 +5442,7 @@ func _refresh_card() -> void:
 	hud.card_help = level >= 1 and InfoPopup.has_help(kind, grid.age())
 	hud.card_pve = level >= 1 and kind == BuildingTypes.Kind.WATCHTOWER
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
+	hud.card_scouts = level >= 1 and kind == BuildingTypes.Kind.SCOUT_HOUSE
 	hud.card_plain = plain_card(kind, pending)
 	hud.card_veterans = veteran_quarters_visible(kind, pending, net.legacy if net != null else null)
 	# podatek Poborcy (#1037): stawki w rogu karty gotowego Poborcy, gdy telefon zna stan z serwera

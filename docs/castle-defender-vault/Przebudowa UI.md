@@ -143,6 +143,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 - **Ikony na wszystkich przyciskach kart** (#758): Oblężenie (drabina pod blankami), Wyprawa (czerwony proporzec), Ranking (złoty puchar), Sprawdź (lupa), Domknij (kłódka) i Kwatera weteranów (hełm z pióropuszem) też są ikonami 12×12 w przyciskach 20×16, nazwa w dymku po wciśnięciu; karta nie ma już przycisków z napisem (Sklep nie stoi na żadnej karcie). Szerokość karty bez zmian (`CARD_MIN_W`).
   - Przełącznik **Podpowiedzi** w Ustawieniach (ikona dymku, nad Zacznij od nowa): wyłącza dymki z nazwą pod każdym przyciskiem z ikoną (karty, kolumna HUD, Atak); domyślnie włączony, ustawienie telefonu w profilu (`tooltips`, zostaje po utracie konta).
 - **Wiki** (#803, z Ustawień): ekran `WikiPanel` jak Tablica, zakładki Jednostki, Budynki, Klasy, Towary, Generałowie; hasła liczone z danych gry przez `WikiText`, wszystkie epoki (późniejsze przygaszone), hasła jednostek bez liczb: epoka, gdzie się szkoli, ciąg produkcyjny (towar, wytwórca, z czego), kogo bije i kto kontruje.
+- **Zwiady** (z karty Stanicy zwiadu, przycisk z okiem): ekran `ScoutPanel` na układzie Statystyk, u góry zwiad w drodze (cel, zwiadowcy, czas powrotu, pasek), pod nim raporty od najnowszego. Poza budynkiem zwiad pokazuje dalej tylko Wyprawa.
 
 ## Otwarte
 

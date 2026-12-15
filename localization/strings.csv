@@ -2220,3 +2220,17 @@ Najpierw serwer rozliczy straty ataku,The server must settle attack losses first
 "Połączono: %s, oddziały %d → %d (−%d %s)","Merged: %s, squads %d → %d (−%d %s)"
 Łączenie kosztuje %d %s,Merging costs %d %s
 "Oddziały jednej jednostki, które razem mieszczą się w %d miejscach, połączysz przyciskiem %s na ekranie Wojsko, za %d żywności od każdego wchłoniętego oddziału. Garnizon Dworu łączy się tylko z garnizonem.","Squads of one unit that fit together in %d slots can be merged with the %s button on the Army screen, for %d food per absorbed squad. The Manor garrison merges only with the garrison."
+Zwiady,Scouting
+W drodze,On the way
+Raporty,Reports
+Nikt nie jest w drodze,Nobody is on the way
+Brak raportów,No reports
+wróci za %s,back in %s
+%d zwiad.,Scouts: %d
+%d%% zamku,%d%% of castle
+część: %d%%,partial: %d%%
+bez danych,no data
+wykryty,spotted
+nieudany,failed
+wrócili %d/%d,%d/%d returned
+Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty.,"The eye button on the building card opens Scouting: scouts on the way with their return time, and the latest reports."
