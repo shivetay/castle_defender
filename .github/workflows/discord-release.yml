@@ -1,12 +1,16 @@
 name: Ogłoszenie na Discordzie
 
-# Ogłoszenie wydania na #patch-notes serwera Dunholm: tytuł i opis z CHANGELOG.md bez adresów
-# i numerów PR-ów (tools/discord_release.py). Uruchamiane ręcznie po publikacji wersji w Google Play
-# (docs/PO-WYDANIU.md, krok 4), a nie z tagu: gracze dowiadują się o wersji, gdy mogą ją już pobrać.
-# Run workflow z wybranym tagiem vX.Y.Z (Use workflow from → Tags). Webhook z sekretu
-# DISCORD_RELEASE_WEBHOOK; bez niego job kończy się ostrzeżeniem.
+# Ogłoszenie wydania na #patch-notes serwera Dunholm: tytuł i angielski opis dla graczy (sekcja `## en`
+# z docs/opisy-play/X.Y.Z.md) bez adresów i numerów PR-ów (tools/discord_release.py). Uruchamiane ręcznie
+# po publikacji wersji w Google Play (docs/PO-WYDANIU.md, krok 4), a nie z tagu: gracze dowiadują się
+# o wersji, gdy mogą ją już pobrać. Run workflow na main z numerem wydanej wersji (musi mieć tag vX.Y.Z).
+# Webhook z sekretu DISCORD_RELEASE_WEBHOOK; bez niego job kończy się ostrzeżeniem.
 on:
   workflow_dispatch:
+    inputs:
+      wersja:
+        description: "Wydana wersja X.Y.Z"
+        required: true
 
 permissions:
   contents: read
@@ -14,26 +18,26 @@ permissions:
 jobs:
   discord:
     name: Ogłoszenie na Discordzie
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    env:
+      VERSION: ${{ inputs.wersja }}
     steps:
-      - name: Tylko z tagu wydania
-        if: github.ref_type != 'tag'
-        run: |
-          echo "::error::Uruchom z tagu vX.Y.Z (Use workflow from → Tags), nie z gałęzi ${GITHUB_REF_NAME}"
-          exit 1
-
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tagi
 
-      - name: Tag zgodny z wersją
-        run: python3 tools/version.py check --tag "${GITHUB_REF_NAME}"
+      - name: Wersja ma tag wydania
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || ! git rev-parse -q --verify "refs/tags/v${VERSION}" > /dev/null; then
+            echo "::error::Podaj wydaną wersję X.Y.Z, która ma tag vX.Y.Z"
+            exit 1
+          fi
 
       - name: Wysłanie ogłoszenia
         env:
           DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
         run: |
-          VERSION=$(python3 tools/version.py current)
-          mkdir -p build
-          python3 tools/version.py notes > build/notes.md
-          python3 tools/discord_release.py --title "Castle Defender ${VERSION}" --notes build/notes.md \
+          python3 tools/discord_release.py --title "Castle Defender ${VERSION}" --notes "docs/opisy-play/${VERSION}.md" \
             $([[ "$VERSION" == 0.* ]] && echo --prerelease)

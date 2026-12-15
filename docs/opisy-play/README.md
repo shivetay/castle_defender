@@ -1,7 +1,8 @@
 # Opisy wersji w Google Play
 
 Jeden plik na wydanie, `X.Y.Z.md`, z tekstem „Co nowego” dla graczy. Job `play-internal` w `release.yml`
-wysyła go razem z AAB (`tools/play_upload.py`, ADR 0138).
+wysyła go razem z AAB (`tools/play_upload.py`, ADR 0138). Sekcja `## en` idzie też jako ogłoszenie na Discordzie
+(`tools/discord_release.py`).
 
 - Plik ma dwie sekcje: `## pl` i `## en`. Angielski tekst idzie jako `en-US` i `en-GB`.
 - Każda sekcja ma najwyżej 500 znaków (limit Google). Zwykły tekst, bez linków i numerów PR-ów.

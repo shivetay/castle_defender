@@ -20,13 +20,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from discord_release import clean_notes, truncate  # noqa: E402
+from discord_release import clean_notes, parse_player_notes, truncate  # noqa: E402
 
 PACKAGE = "com.shivetay.dunhold"
 TRACKS = ("internal", "alpha", "beta")  # bez production: tę promujesz ręcznie w Play Console
@@ -41,15 +40,6 @@ def play_notes(notes: str) -> str:
     """Opis z changelogu jako zwykły tekst dla Play: bez adresów, numerów PR-ów i znaczników nagłówków."""
     lines = [line.lstrip("#").strip() if line.startswith("#") else line for line in clean_notes(notes).splitlines()]
     return truncate("\n".join(lines).strip(), NOTES_LIMIT)
-
-
-def parse_player_notes(text: str) -> dict[str, str]:
-    """Sekcje `## pl` i `## en` z pliku docs/opisy-play/X.Y.Z.md; ValueError, gdy którejś brakuje albo jest pusta."""
-    parts = re.split(r"^## (.+)$", text, flags=re.MULTILINE)
-    sections = {name.strip(): body.strip() for name, body in zip(parts[1::2], parts[2::2])}
-    if set(sections) != set(NOTES_LANGUAGES) or not all(sections.values()):
-        raise ValueError("opis dla graczy musi mieć niepuste sekcje ## pl i ## en")
-    return sections
 
 
 def release_body(track: str, version_code: int, notes: dict[str, str], status: str, name: str | None) -> dict[str, Any]:
