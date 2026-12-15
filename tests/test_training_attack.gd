@@ -89,6 +89,12 @@ func test_wait_ends_without_save() -> bool:
 	c.state = SupabaseClient.State.OFFLINE
 	w.tick(c, 1)
 	assert_eq(started.size(), 3, "bez sieci zapisu nie będzie")
+	c.state = SupabaseClient.State.ONLINE
+	w.start(c, 0, then)
+	assert_true(w.is_waiting(), "znowu czeka")
+	w.cancel()
+	w.tick(c, CastleWait.TIMEOUT_MS)
+	assert_eq(started.size(), 3, "porzucone żądanie nie idzie")
 	_done(c)
 	return true
 

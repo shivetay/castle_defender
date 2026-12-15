@@ -2252,6 +2252,10 @@ func _on_attack_pressed() -> void:
 ## Ekran celów Wyprawy: z `revenge` (Odwet z Historii obron, #41) jego karta zamiast szukania graczy.
 func _open_expedition(revenge: TargetSearch.Target) -> void:
 	_tick()
+	if _starting and _castle_wait.is_waiting():
+		# gracz wyszedł z Wyprawy, zanim atak poszedł na serwer: nowe wejście nie zaczyna ataku na stary cel
+		_castle_wait.cancel()
+		_starting = false
 	if _attack_army().is_empty():
 		hud.message = _no_army_message()
 		return
@@ -2454,6 +2458,10 @@ static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Res
 ## Zwiad (#28) z ekranu celów: zwiadowcy wychodzą z armii, raport czeka w Chacie tropicieli.
 func _on_scout_requested(t: TargetSearch.Target, duration: int) -> void:
 	_tick()
+	if _scout_target != null:
+		# zwiad na gracza jest w drodze na serwer: druga misja nadpisałaby pierwszą i zgubiła jej zwiadowców
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
+		return
 	if not t.is_bot:
 		_send_player_scout(t, duration)
 		return
@@ -2477,7 +2485,7 @@ func _send_player_scout(t: TargetSearch.Target, duration: int) -> void:
 	if net == null or identity == null or not net.is_online():
 		hud.message = ScoutNet.error_message(SupabaseClient.NETWORK_ERROR)
 		return
-	if _scout_wait.is_waiting() or net.is_scout_pending():
+	if net.is_scout_pending():
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 		return
 	_scout_target = t
@@ -2930,7 +2938,8 @@ func _on_player_launched(launch: Dictionary, error: String) -> void:
 
 
 ## Czemu atak na gracza nie może ruszyć, albo pusty tekst: oddziały `ids` muszą dalej mieć armię ze `start_attack`
-## (serwer liczy ocalałych względem niej; wyszkoleni później nie przeszkadzają), a plan nie może trwać dłużej niż PlayerCastle.PLAN_LIMIT_S.
+## (serwer liczy ocalałych względem niej; wyszkoleni później nie przeszkadzają), a plan nie może trwać dłużej
+## niż PlayerCastle.PLAN_LIMIT_S.
 static func player_attack_problem(player: PlayerCastle, recruitment: Recruitment, ids: Array[int], now_s: int) -> String:
 	if not recruitment.still_has(ids, player.army):
 		return Lang.t("Armia się zmieniła: wybierz cel jeszcze raz")

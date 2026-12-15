@@ -25,6 +25,11 @@ func start(net: SupabaseClient, now_ms: int, then: Callable) -> void:
 	tick(net, now_ms)
 
 
+## Porzuca czekanie: żądanie nie pójdzie.
+func cancel() -> void:
+	_then = Callable()
+
+
 ## Co klatkę: koniec czekania po zapisie, po TIMEOUT_MS albo gdy zapisu i tak nie będzie.
 func tick(net: SupabaseClient, now_ms: int) -> void:
 	if not is_waiting():
