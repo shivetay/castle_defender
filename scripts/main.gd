@@ -396,6 +396,8 @@ var _grid_tex: ImageTexture
 var _grid_shown := false
 ## Dym z kominów i błyski na wodzie (#150), mieszkańcy, straż, proporce i pora dnia (#36), nad budynkami.
 var ambient: AmbientView
+## Teren i budynki pod ramkami z _draw: rysują się od nowa tylko po zmianie zamku, a nie po każdym dotknięciu.
+var castle_layer: CastleLayer
 ## Pasek budowy, przebudowa Dworu i ramka samouczka: rysują się co klatkę bez przerysowania zamku.
 var animations: CastleAnimations
 var _selected_id := 0
@@ -468,6 +470,8 @@ func _ready() -> void:
 	_refresh_terrain()
 	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain))
 	textures.warm_up()
+	castle_layer = CastleLayer.new()
+	add_child(castle_layer)
 	animations = CastleAnimations.new()
 	animations.grid = grid
 	animations.queue = queue
@@ -5982,11 +5986,11 @@ func _refresh_ruins(now: int) -> void:
 
 
 func _draw() -> void:
-	draw_texture(_terrain_tex, Vector2.ZERO)
+	var under: Dictionary[Texture2D, Vector2i] = {_terrain_tex: Vector2i.ZERO}
 	if _grid_shown:
-		draw_texture(_grid_tex, Vector2.ZERO)
+		under[_grid_tex] = Vector2i.ZERO
 	# w bitwie stany z bitwy; poza nią ruiny po ataku PvP (#99)
-	CastleView.draw_buildings(self, grid, textures, battle_states if battle_view != null and not _on_target_map() else _ruin_states,
+	castle_layer.show_castle(grid, textures, under, battle_states if battle_view != null and not _on_target_map() else _ruin_states,
 			{}, _banner_league())
 	ambient.pennant_league = _pennant_league()
 	hud.portrait_set = _portrait_set()

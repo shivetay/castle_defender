@@ -186,6 +186,8 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Dlaczego przeszło:** nikt nie mierzył rysowania na dużym zamku, a na startowym koszt jest mały.
 - **Rodzeństwo:** ta sama pętla działała przy animacji nowej epoki i ramce samouczka; obie przeniesione na
   `CastleAnimations`. `BuildGrid.draw_order` sortował wszystko przy każdym wywołaniu (także dym 8 razy na sekundę),
-  teraz raz po zmianie. Znany wyjątek: pojedyncze przerysowanie po dotknięciu dużego zamku dalej trwa dłużej niż klatka.
-- **Strażnik:** `tests/test_castle_animations.gd` i `test_draw_order_is_cached_until_layout_changes` w `tests/test_buildings.gd`.
+  teraz raz po zmianie. Dotknięcie mapy i przeciąganie strzałek w planie ataku też przerysowywały cały zamek; teren
+  i budynki leżą teraz na `CastleLayer`, która rysuje się tylko po zmianie obrazu. Znany wyjątek: jedno przerysowanie po
+  zmianie dużego zamku (postawienie, koniec budowy, zniszczenia w obronie) dalej trwa dłużej niż klatka.
+- **Strażnik:** `tests/test_castle_animations.gd`, `tests/test_castle_layer.gd` i `test_draw_order_is_cached_until_layout_changes` w `tests/test_buildings.gd`.
   FPS na telefonie nie sprawdzają.
