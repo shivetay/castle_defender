@@ -20,8 +20,6 @@ extends Node2D
 ## Ile pikseli od krawędzi wolnej luki w linii umocnień dotknięcie sąsiedniego odcinka
 ## w trybie budowy nadal stawia odcinek w luce (z 8 px kratki).
 const GAP_TAP_TOLERANCE := 3
-## Czas animacji przebudowy Dworu na nową epokę (#34), ms.
-const AGE_ANIM_MS := 2400
 ## Warstwa zasłony ładowania (#316): nad całym UI i widokami bitwy.
 const LOADER_LAYER := 100
 ## Warstwa okna aktualizacji (#336): nad zasłoną ładowania.
@@ -398,13 +396,11 @@ var _grid_tex: ImageTexture
 var _grid_shown := false
 ## Dym z kominów i błyski na wodzie (#150), mieszkańcy, straż, proporce i pora dnia (#36), nad budynkami.
 var ambient: AmbientView
+## Pasek budowy, przebudowa Dworu i ramka samouczka: rysują się co klatkę bez przerysowania zamku.
+var animations: CastleAnimations
 var _selected_id := 0
-## Początek animacji przebudowy Dworu na nową epokę (ms) albo -1 (#34).
-var _age_anim_start_ms := -1
 var _cursor := Rect2i()
 var _cursor_ok := true
-## Samouczek wskazuje Stróżę na mapie (#57, TutorialHints.Step.MAP_WATCH): pulsująca ramka wokół niej.
-var _watch_hint := false
 ## Podgląd budowy w trybie budowy (#509, ADR 0040): ramka bez kosztu do Buduj; null, gdy go nie ma.
 var _preview: BuildPreview
 ## Trofeum sezonu (sezon, liga) wybrane w zakładce Trofea (#822) do postawienia w trybie budowy; (0, 0): brak.
@@ -472,6 +468,10 @@ func _ready() -> void:
 	_refresh_terrain()
 	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain))
 	textures.warm_up()
+	animations = CastleAnimations.new()
+	animations.grid = grid
+	animations.queue = queue
+	add_child(animations)
 	ambient = AmbientView.new()
 	ambient.setup(grid, textures)
 	ambient.winter = GameTheme.current.has(GameTheme.Part.TERRAIN)
@@ -1166,12 +1166,9 @@ func _process(delta: float) -> void:
 		and not is_instance_valid(_title_layer)
 	if battle_view != null:
 		_update_battle()
-	if not queue.orders.is_empty():
-		queue_redraw()
-		if _selected_id != 0:
-			_refresh_card()
-	if _age_anim_start_ms >= 0:
-		queue_redraw()
+	animations.tick(_now_ms())
+	if not queue.orders.is_empty() and _selected_id != 0:
+		_refresh_card()
 	_place_preview_controls()
 	if _shows_build_grid() != _grid_shown:
 		_grid_shown = not _grid_shown
@@ -1638,7 +1635,7 @@ func _on_new_age(now_ms: int) -> void:
 	research_panel.age = age
 	recruit_panel.age = age
 	build_panel.age = age
-	_age_anim_start_ms = now_ms
+	animations.age_start_ms = now_ms
 	hud.message = Lang.t("%s! Budynki z poz. 5 wejdą w nową epokę") % Ages.age_name(age)
 
 
@@ -4669,11 +4666,11 @@ func _refresh_tutorial() -> void:
 		attack_panel.hint_target = AttackPanel.Target.NONE
 	if not TutorialHints.active(tutorial_state, pve_cleared):
 		hud.goal_text = ""
-		_set_watch_hint(false)
+		animations.watch_hint = false
 		return
 	hud.goal_text = TutorialGoals.text(pve_cleared, grid, research, recruitment, defense, bots_beaten)
 	if build_panel == null or recruit_panel == null or target_picker == null:
-		_set_watch_hint(false)
+		animations.watch_hint = false
 		return
 	var ui := _tutorial_ui()
 	var s := TutorialHints.step(TutorialGoals.current(pve_cleared, grid, research, recruitment, defense, bots_beaten), ui)
@@ -4687,14 +4684,7 @@ func _refresh_tutorial() -> void:
 	bot_picker.hint_target = TutorialHints.bot_picker_target(s)
 	army_picker.hint_target = TutorialHints.army_picker_target(s)
 	attack_panel.hint_target = TutorialHints.attack_panel_target(s)
-	_set_watch_hint(s == TutorialHints.Step.MAP_WATCH)
-
-
-## Ramka wokół Stróży na mapie (#57): mapa przerysowuje się co klatkę, póki ramka pulsuje, i raz, gdy znika.
-func _set_watch_hint(on: bool) -> void:
-	if on or _watch_hint:
-		queue_redraw()
-	_watch_hint = on
+	animations.watch_hint = s == TutorialHints.Step.MAP_WATCH
 
 
 func _tutorial_ui() -> TutorialHints.Ui:
@@ -6000,22 +5990,13 @@ func _draw() -> void:
 			{}, _banner_league())
 	ambient.pennant_league = _pennant_league()
 	hud.portrait_set = _portrait_set()
-	if not queue.orders.is_empty():
-		_draw_progress(queue.orders[0].building_id)
-		for extra in queue.orders[0].extra_ids:
-			_draw_progress(extra)
 	_draw_seal_gaps()
-	_draw_age_rebuild()
 	var frame := grid.segment_rect(_selected_id) if _selected_id != 0 else _cursor
 	_draw_facing_ghost(frame)
 	if frame.has_area():
 		var ok := _selected_id != 0 or _cursor_ok
 		CastleView.draw_frame(self, Rect2i(frame.position * TerrainMap.CELL, frame.size * TerrainMap.CELL),
 				Palette.VALID if ok else Palette.ACCENT)
-	var watch := grid.watchtower_id()
-	if _watch_hint and watch != 0:
-		var r := grid.buildings[watch]
-		TutorialHints.draw_frame(self, Rect2(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL), Time.get_ticks_msec())
 	if defense_panel != null and defense_panel.visible:
 		_draw_defence()
 
@@ -6067,45 +6048,3 @@ func _has_ready_seal_house() -> bool:
 func _draw_defence() -> void:
 	PlanMarks.defence(self, grid, defense, defense_panel.squads, defense_panel.ids, defense_panel.selected,
 			defense_panel.research, defense_panel.show_tower_reach)
-
-
-## Pasek postępu 2 px nad kratkami budowanego budynku, w całych pikselach.
-## Animacja przebudowy Dworu na nową epokę (#34): od Dworu rozchodzą się 3 pierścienie pyłu
-## w kolorach kamienia i sztandaru nowej epoki (II albo III), w całych pikselach. Tylko wizualia, bez wpływu na grę.
-func _draw_age_rebuild() -> void:
-	if _age_anim_start_ms < 0 or grid.manor_id() == 0:
-		return
-	var t := _now_ms() - _age_anim_start_ms
-	if t < 0 or t >= AGE_ANIM_MS:
-		_age_anim_start_ms = -1
-		return
-	var r := grid.buildings[grid.manor_id()]
-	var px_rect := Rect2i(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL)
-	for ring in 3:
-		@warning_ignore("integer_division")
-		var grow := (t - ring * 300) / 60
-		if grow < 0:
-			continue
-		var fade := 1.0 - float(t) / AGE_ANIM_MS
-		var age := clampi(grid.age(), 1, Palette.FLAG_ACCENTS.size() - 1)
-		var col := Palette.FLAG_ACCENTS[age] if ring == 1 else (Palette.SANDSTONE[0] if age >= 4 else Palette.GREY_STONE[1] if age >= 3 else Palette.LIMESTONE[1] if age >= 2 else Palette.STONE[1])
-		var g := px_rect.grow(grow)
-		var a := Color(col, fade)
-		for x in range(g.position.x, g.end.x, 3):
-			draw_rect(Rect2(x, g.position.y, 1, 1), a)
-			draw_rect(Rect2(x, g.end.y - 1, 1, 1), a)
-		for y in range(g.position.y, g.end.y, 3):
-			draw_rect(Rect2(g.position.x, y, 1, 1), a)
-			draw_rect(Rect2(g.end.x - 1, y, 1, 1), a)
-
-
-func _draw_progress(id: int) -> void:
-	if not grid.buildings.has(id):
-		return
-	var r := grid.buildings[id]
-	var w := r.size.x * TerrainMap.CELL - 2
-	var at := r.position * TerrainMap.CELL + Vector2i(1, -3)
-	@warning_ignore("integer_division")
-	var fill := w * queue.progress_permille(id, _now_ms()) / 1000
-	draw_rect(Rect2(at.x, at.y, w, 2), Palette.SHADOW)
-	draw_rect(Rect2(at.x, at.y, fill, 2), Palette.VALID)
