@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Ogłoszenie wydania na kanale #patch-notes serwera Dunholm (webhook Discorda).
 
-Wysyła tytuł wydania i opis z changelogu bez żadnych adresów: znika każdy URL, linki Markdowna
+Wysyła tytuł wydania i angielski opis dla graczy (sekcja `## en` z docs/opisy-play/X.Y.Z.md)
+bez żadnych adresów: znika każdy URL, linki Markdowna
 zostają samym tekstem, a numery PR-ów i issue „(#123)” są usuwane, żeby nic nie prowadziło do repo.
 
-  python3 tools/discord_release.py --title "Castle Defender 0.14.0" --notes build/notes.md
+  python3 tools/discord_release.py --title "Castle Defender 0.19.0" --notes docs/opisy-play/0.19.0.md
   python3 tools/discord_release.py ... --dry-run   # wypisuje JSON, nic nie wysyła
 
 Adres webhooka tylko ze zmiennej DISCORD_RELEASE_WEBHOOK (sekret repozytorium), nigdy w logach.
@@ -22,6 +23,7 @@ import urllib.request
 
 EMBED_DESCRIPTION_LIMIT = 4096
 EMBED_TITLE_LIMIT = 256
+NOTES_SECTIONS = {"pl", "en"}  # sekcje pliku z opisem dla graczy
 EMBED_COLOR = 0xC9A227  # złoto roli Lord z konfiguracji serwera
 WEBHOOK_PREFIXES = ("https://discord.com/api/webhooks/", "https://discordapp.com/api/webhooks/")
 
@@ -31,6 +33,15 @@ _URL = re.compile(r"(?:https?|ftp)://\S+|\bwww\.\S+")
 _REF_GROUP = re.compile(r"\s*\((?:\s*[\w.-]+/[\w.-]+)?#\d+(?:\s*,\s*(?:[\w.-]+/[\w.-]+)?#\d+)*\s*\)")
 _REF_BARE = re.compile(r"(?<![\w#])(?:[\w.-]+/[\w.-]+)?#\d+\b")
 _SPACES = re.compile(r"[ \t]{2,}")
+
+
+def parse_player_notes(text: str) -> dict[str, str]:
+    """Sekcje `## pl` i `## en` z pliku docs/opisy-play/X.Y.Z.md; ValueError, gdy którejś brakuje albo jest pusta."""
+    parts = re.split(r"^## (.+)$", text, flags=re.MULTILINE)
+    sections = {name.strip(): body.strip() for name, body in zip(parts[1::2], parts[2::2])}
+    if set(sections) != NOTES_SECTIONS or not all(sections.values()):
+        raise ValueError("opis dla graczy musi mieć niepuste sekcje ## pl i ## en")
+    return sections
 
 
 def clean_notes(text: str) -> str:
@@ -62,7 +73,7 @@ def truncate(text: str, limit: int) -> str:
 
 
 def build_payload(title: str, notes: str, prerelease: bool) -> dict:
-    description = clean_notes(notes) or "Nowa wersja gry."
+    description = clean_notes(notes) or "A new version of the game is out."
     clean_title = clean_notes(title) or "Castle Defender"
     if prerelease:
         clean_title += " (beta)"
@@ -94,13 +105,19 @@ def post(webhook: str, payload: dict) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--title", required=True)
-    parser.add_argument("--notes", required=True, help="plik z opisem wydania (Markdown)")
+    parser.add_argument("--notes", required=True, help="plik z opisem dla graczy: sekcje ## pl i ## en, wysyłana jest en")
     parser.add_argument("--prerelease", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
     with open(args.notes, encoding="utf-8") as f:
-        payload = build_payload(args.title, f.read(), args.prerelease)
+        text = f.read()
+    try:
+        notes = parse_player_notes(text)["en"]
+    except ValueError as err:
+        print(f"::error::{args.notes}: {err}")
+        return 1
+    payload = build_payload(args.title, notes, args.prerelease)
     if args.dry_run:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0

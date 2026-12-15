@@ -30,6 +30,9 @@ NOTES = """### Zmienione
 """
 
 
+PLAYER_NOTES = "## pl\n\nNowe\n- Zwiady\n\n## en\n\nNew\n- Scouting\n"
+
+
 class CleanNotesTest(unittest.TestCase):
     def setUp(self) -> None:
         self.out = discord_release.clean_notes(NOTES)
@@ -72,10 +75,10 @@ class PayloadTest(unittest.TestCase):
 
 
 class MainTest(unittest.TestCase):
-    def run_main(self, env: dict[str, str]) -> tuple[int, str]:
+    def run_main(self, env: dict[str, str], notes: str = PLAYER_NOTES) -> tuple[int, str]:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "notes.md"
-            path.write_text(NOTES, encoding="utf-8")
+            path.write_text(notes, encoding="utf-8")
             buf = io.StringIO()
             with mock.patch.dict(os.environ, env, clear=True), redirect_stdout(buf), \
                     mock.patch.object(discord_release, "post") as post:
@@ -102,6 +105,14 @@ class MainTest(unittest.TestCase):
         self.post.assert_called_once()
         self.assertEqual(self.post.call_args.args[0], hook)
         self.assertNotIn("secret", out)
+        description = self.post.call_args.args[1]["embeds"][0]["description"]
+        self.assertEqual(description, "New\n- Scouting")
+
+    def test_missing_english_section_stops(self) -> None:
+        code, out = self.run_main({"DISCORD_RELEASE_WEBHOOK": "https://discord.com/api/webhooks/1/x"}, "## pl\n\nNowe\n")
+        self.assertEqual(code, 1)
+        self.assertIn("## en", out)
+        self.post.assert_not_called()
 
 
 if __name__ == "__main__":
