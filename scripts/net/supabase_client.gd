@@ -363,6 +363,8 @@ var _push_wait := 0.0
 var _conflicts := 0
 ## Na serwerze jest zamek z nowszej wersji gry albo zamek właśnie wraca na telefon: nic nie wysyłamy.
 var _castle_hold := false
+## Konto, któremu serwer odrzucił założenie zamku (422): na serwerze nie ma wtedy żadnego zamku.
+var _refused_user := ""
 ## Serwer odrzucił zapis zamku (#274): po odczycie zamek wraca z serwera zamiast ponawiać ten sam zapis.
 var _force_pull := false
 var _failures_castle := 0
@@ -813,6 +815,12 @@ func is_castle_unsent() -> bool:
 	if update_blocked or _castle_hold or not _can_push or not is_online():
 		return false
 	return _castle_dirty or _castle_call in [CastleCall.GET, CastleCall.INSERT, CastleCall.PUSH]
+
+
+## Czy serwer nie przyjął pierwszego zamku tego konta (LEKCJE, L8). Dar władcy wymaga zamku na serwerze, więc
+## do „Zacznij od nowa” każdy odbiór dostałby `no_castle`.
+func is_castle_refused() -> bool:
+	return not _refused_user.is_empty() and _refused_user == user_id()
 
 
 ## Szuka 3 przeciwników (#24, Edge Function `find_targets`); wynik przychodzi w `targets_found`.
@@ -2259,7 +2267,10 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			# wiersza gracza nie ma, więc żaden zapis już nie przejdzie (#501): bez pętli konfliktów
 			_account_lost()
 			return
-		if code == CastleSync.REJECTED_HTTP and call == CastleCall.PUSH and body.contains(CastleSync.RULER_LOCKED):
+		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT) \
+				and body.contains(CastleSync.RULER_LOCKED):
+			if call == CastleCall.INSERT:
+				_checked_user = ""  # zamku na serwerze nie ma: po poprawce władcy znowu odczyt i założenie
 			_castle_ruler_locked()
 			return
 		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT):
@@ -2498,6 +2509,8 @@ func _castle_rejected(call: int) -> void:
 	_failures_castle = 0
 	_conflicts = 0
 	_base_revision = -1
+	if call == CastleCall.INSERT:
+		_refused_user = user_id()
 	castle_rejected.emit()
 	if call == CastleCall.INSERT:
 		_castle_hold = true

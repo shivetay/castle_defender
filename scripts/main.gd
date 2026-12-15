@@ -259,6 +259,8 @@ var _tax_reward_due := false
 ## Dar władcy (#49, ADR 0119): okno, ostatni stan z serwera i nagroda w drodze do zapisu zamku.
 var login_reward_panel: LoginRewardPanel
 var _gift: LoginRewardNet.Status = null
+## Serwer odrzucił założenie zamku, a okienko o tym jeszcze się nie pokazało.
+var _refused_notice_due := false
 var _gift_reward_due := false
 ## Chwila (Time.get_ticks_msec) próby przyłożenia czekającego przyspieszenia daru do budowy w toku; -1: brak.
 ## Zapis zamku z nowym zleceniem musi najpierw dojść na serwer, więc próba idzie po GIFT_BUILD_DELAY_MS.
@@ -1133,6 +1135,7 @@ func _process(delta: float) -> void:
 		_wagon_check_left = WAGON_CHECK_S
 		ambient.wagon = net != null and net.is_merchant_here()
 	_pump_gift()
+	_pump_refused_notice()
 	# mieszkańcy i straż schodzą z widoku na czas bitwy na własnym zamku; flagi znikają ze zburzonych budynków
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
@@ -3602,6 +3605,19 @@ func _on_wave_finished(reward: Array[int], reward_wave: int, error: String) -> v
 ## Serwer odrzucił stan zamku spoza limitów surowców (#274): zamek wraca z serwera.
 func _on_castle_rejected() -> void:
 	hud.message = Lang.t("Kancelaria odrzuciła wieści o zamku")
+	if not net.is_castle_refused():
+		return
+	# na serwerze nie ma żadnego zamku do przywrócenia (LEKCJE, L8): gracz dowiaduje się, czemu dary i ataki stoją
+	login_reward_panel.set_refused(true)
+	_refused_notice_due = true
+
+
+## Okienko o odrzuconym zamku czeka, aż gracz zobaczy mapę: bez bitwy, panelu, ekranu tytułowego i innego okienka.
+func _pump_refused_notice() -> void:
+	if not _refused_notice_due or not _can_show_notice() or info_popup.visible or is_instance_valid(_title_layer):
+		return
+	_refused_notice_due = false
+	info_popup.open(Lang.t(CASTLE_REFUSED_TITLE), PackedStringArray(CASTLE_REFUSED_LINES.map(Lang.t)))
 
 
 # --- Ustawienia obrony (#19) -------------------------------------------------------------------------
@@ -4340,6 +4356,9 @@ func _on_account_switch_answered(yes: bool) -> void:
 		net.reject_google_account()
 
 
+const CASTLE_REFUSED_TITLE := "Zamek tylko na telefonie"
+const CASTLE_REFUSED_LINES: Array[String] = ["Kancelaria nie przyjęła tego zamku.",
+		"Dary i ataki na graczy nie działają.", "Nowy zamek: Ustawienia, Zacznij od nowa."]
 const ACCOUNT_LOST_TITLE := "Konto usunięte"
 const ACCOUNT_LOST_LINES: Array[String] = ["Kancelaria nie zna już Twojego konta.", "Zaczynasz od nowa."]
 
@@ -5322,6 +5341,8 @@ func _on_gift_loaded(status: LoginRewardNet.Status, ok: bool) -> void:
 func _maybe_open_gift() -> void:
 	if _gift == null or not _gift.can_claim() or _gift.day_key.is_empty() or identity == null:
 		return
+	if net != null and net.is_castle_refused():
+		return
 	if not _can_show_notice() or PlayerProfile.read_gift_day(PlayerProfile.PATH) == _gift.day_key:
 		return
 	var err := PlayerProfile.write_gift_day(PlayerProfile.PATH, _gift.day_key)
@@ -5336,6 +5357,7 @@ func _open_gift() -> void:
 	_deselect()
 	hud.overlay = true
 	var online := net != null and net.is_online()
+	login_reward_panel.set_refused(net != null and net.is_castle_refused())
 	login_reward_panel.open(_gift, online, _gift_overflow())
 	hud.message = Lang.t(LoginRewardPanel.TITLE)
 	if online:

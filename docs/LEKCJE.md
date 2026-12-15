@@ -33,6 +33,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
 | Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
+| Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
 
 ## Wpisy
 
@@ -114,3 +115,20 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Znany wyjątek:** po zmianie zegara w trakcie gry okna poprawiają się przy następnym pobraniu. Odpowiedź bez nagłówka
   `Date` zostawia okna bez przeliczenia.
 - **Strażnik:** `tests/test_rewarded_ads.gd` (`test_boost_window_on_wrong_phone_clock`), bez poprawki pada.
+
+### L8: gra bez zamku na serwerze i bez słowa wyjaśnienia (15.12.2026, logi produkcji)
+
+- **Objaw:** serwer odrzucił pierwszy zamek nowego konta (`economy_too_fast`, 422), a gracz w 33 sekundy dostał 32 razy
+  `no_castle` przy Darze władcy. Zamku na serwerze nie miał, a gra nie mówiła, co zrobić.
+- **Początek:** `76377e32` (#278): po odrzuconym założeniu zamku synchronizacja staje do końca sesji, a gracz widzi tylko
+  krótkie „Kancelaria odrzuciła wieści o zamku”. Dar władcy (#49) doszedł później i tego stanu nie znał.
+- **Skąd zamek na nowym koncie:** najpewniej bardzo stara wersja gry. Po martwym tokenie zakładała nowe konto ze starym
+  zamkiem; od #505 telefon go kasuje (ADR 0034). Ten sam stan może dać długa gra bez sieci przed pierwszym połączeniem.
+- **Dlaczego przeszło:** `test_rejected_insert_stops_sync` pilnował tylko braku pętli zapisów.
+- **Rodzeństwo:** atak, zwiad, sklep i poczta też wymagają zamku na serwerze i dalej odpowiadają błędem po dotknięciu;
+  okienko po odmowie mówi o tym raz na uruchomienie. Limity serwera bez zmian.
+  Odmowa `ruler_locked` przy zakładaniu zamku też zatrzymywała synchronizację, choć wystarczy poprawić władcę; teraz
+  działa jak przy kolejnych zapisach.
+- **Strażnik:** `tests/test_castle_sync.gd` (`test_rejected_insert_stops_sync`, `test_rejected_push_restores_from_server`,
+  `test_ruler_locked_insert_waits_for_fix`)
+  i `tests/test_login_reward.gd` (`test_refused_castle_disables_claim`).

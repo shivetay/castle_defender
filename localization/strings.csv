@@ -2120,7 +2120,7 @@ Talon już czeka na zwiad,A voucher is already waiting for a scout
 Ochrona magazynu już trwa,Warehouse guard is already on
 "%d zwiad., %d%%, koszt %s, talon: wróci do skarbca","%d scouts, %d%%, cost %s, voucher: refunded"
 Zwiad z talonem: koszt wróci do skarbca,Scout with voucher: cost will be refunded
-Talon na zwiad: następny zwiad pewny, koszt wróci,Scout voucher: next scout is sure to succeed and refunded
+"Talon na zwiad: następny zwiad pewny, koszt wróci",Scout voucher: next scout is sure to succeed and refunded
 Ochrona magazynu: %d%% zapasów przez %d godz.,Warehouse guard: %d%% of stock for %d h
 Na dziś koniec tej nagrody za reklamę,No more of this ad reward today
 Ochrona %s,Guard %s
@@ -2221,6 +2221,11 @@ Najpierw serwer rozliczy straty ataku,The server must settle attack losses first
 "Połączono: %s, oddziały %d → %d (−%d %s)","Merged: %s, squads %d → %d (−%d %s)"
 Łączenie kosztuje %d %s,Merging costs %d %s
 "Oddziały jednej jednostki, które razem mieszczą się w %d miejscach, połączysz przyciskiem %s na ekranie Wojsko, za %d żywności od każdego wchłoniętego oddziału. Garnizon Dworu łączy się tylko z garnizonem.","Squads of one unit that fit together in %d slots can be merged with the %s button on the Army screen, for %d food per absorbed squad. The Manor garrison merges only with the garrison."
+Zamek tylko na telefonie,Castle on this phone only
+Kancelaria nie przyjęła tego zamku.,The chancery did not accept this castle.
+Dary i ataki na graczy nie działają.,Gifts and attacks on players do not work.
+"Nowy zamek: Ustawienia, Zacznij od nowa.","New castle: Settings, Start over."
+"Kancelaria nie przyjęła zamku, zacznij od nowa","Castle not accepted by the chancery, start over"
 Zwiady,Scouting
 W drodze,On the way
 Raporty,Reports

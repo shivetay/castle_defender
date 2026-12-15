@@ -28,6 +28,7 @@ const NEXT := "Następny dar za %s"
 const PENDING := "Przyspieszenie budowy -%d%% czeka na budowę"
 const LOADING := "Wczytuję dar"
 const OFFLINE := "Dar władcy czeka na gońca"
+const REFUSED := "Kancelaria nie przyjęła zamku, zacznij od nowa"
 
 const WIDTH := 272
 const PANEL_TOP := Hud.BAR_H + 15
@@ -57,6 +58,8 @@ var busy := false
 var online := true
 ## Nagroda któregoś pola może się nie zmieścić w magazynie albo zbrojowni (main liczy przy otwarciu).
 var overflow := false
+## Serwer nie przyjął zamku tego konta, więc odbiór się nie uda (SupabaseClient.is_castle_refused).
+var refused := false
 ## Komunikat błędu odbioru.
 var error := ""
 
@@ -90,6 +93,11 @@ func set_status(state: LoginRewardNet.Status) -> void:
 	if state == null:
 		return
 	status = state
+	queue_redraw()
+
+
+func set_refused(value: bool) -> void:
+	refused = value
 	queue_redraw()
 
 
@@ -146,7 +154,7 @@ func main_label() -> String:
 
 
 func main_enabled() -> bool:
-	return online and status != null and status.can_claim() and not busy
+	return online and not refused and status != null and status.can_claim() and not busy
 
 
 # --- Animacja i teksty (bez stanu, testy) -------------------------------------------------------
@@ -429,7 +437,8 @@ func _draw() -> void:
 		var y := info_y(view)
 		if line_on_wheel:
 			y += LINE_H
-		for line: Array in info_lines(status, spinning(ticks), overflow, error, ticks, line_on_wheel):
+		for line: Array in info_lines(status, spinning(ticks), overflow,
+				Lang.t(REFUSED) if refused else error, ticks, line_on_wheel):
 			PixelFont.draw_text(self, Vector2(content_left(view), y), PixelFont._fit(line[0] as String, text_width()),
 					line[1] as Color)
 			y += LINE_H
