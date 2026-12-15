@@ -5,15 +5,21 @@ Czytają ją agenci przed zmianą w obszarze z tabeli.
 
 ## Proces (przy każdym błędzie z produkcji, logów albo regresji)
 
-W tym samym PR co poprawka:
+Uruchamiasz go sam, bez prośby: gdy poprawiasz błąd, gdy w logach widzisz odrzucony uczciwy zapis (PT422) albo gdy
+review znajduje lukę, którą powinien był złapać test. W tym samym PR co poprawka:
 
 1. **Początek.** Znajdź zmianę, która wprowadziła błąd (`git log -S`, `git tag --contains`), i zmiany, które go nasiliły.
    Gotowe, gdy podajesz commit i pierwsze wydanie z błędem.
 2. **Dlaczego przeszło.** Nazwij brakujący test albo niesprawdzone założenie, nie osobę ani „przeoczenie”.
-3. **Strażnik.** Test, który bez poprawki pada. Gdy nie da się go tak uruchomić, napisz to we wpisie i podaj,
-   czym potwierdzono błąd.
-4. **Reguła.** Jedno sprawdzalne zdanie w tabeli niżej. Gdy istnieje podobne, popraw je zamiast dodawać drugie.
-5. **Wpis** na końcu pliku: objaw, początek, dlaczego przeszło, strażnik.
+3. **Rodzeństwo.** Przeszukaj całą klasę błędu, nie tylko zgłoszone miejsce (wszystkie wydatki, wszystkie limity, wszystkie
+   funkcje o tym kształcie). Każde znalezione miejsce poprawiasz, zgłaszasz osobno albo wpisujesz jako znany wyjątek.
+4. **Strażnik.** Test, który bez poprawki pada. Najlepiej taki, który sam znajdzie następny błąd tej klasy (przegląda kod
+   albo dane), a nie tylko ten jeden przypadek. Sprawdź go: cofnij poprawkę albo usuń wpis i zobacz, że pada.
+   Gdy nie da się go tak uruchomić, napisz to we wpisie i podaj, czym potwierdzono błąd.
+5. **Reguła.** Jedno sprawdzalne zdanie w tabeli niżej. Gdy istnieje podobne, popraw je zamiast dodawać drugie.
+6. **Wpis** na końcu pliku: objaw, początek, dlaczego przeszło, rodzeństwo, strażnik.
+7. **Powtórka.** Gdy błąd pasuje do reguły, która już tu jest, reguła nie zadziałała: zamień ją w automatyczny test
+   w CI albo przenieś tam, gdzie agent ją przeczyta przed zmianą (`CLAUDE.md`, skill), zamiast dopisywać drugą.
 
 ## Zanim zmienisz
 
@@ -22,6 +28,7 @@ W tym samym PR co poprawka:
 | Limit serwera liczony z zapisów (towary, surowce, czas, kredyt) | Test robi ciąg zapisów: co najmniej dwa, z krótką przerwą i kredytem po poprzednim, nie tylko jeden od zera | L1 |
 | Produkcja w grze (nowy przepis, drugie wejście, skupienie, kolejność w `RECIPES`) | Przejdź przez `goods_plan`, `goods_balance`, `consumption_max` i `focus_need`: co serwer zakłada o tym, czego użył telefon? Sprawdź skrajne wybory gracza (waga 0 i 4, brak jednego wejścia). Potem przegeneruj `goods_replay_test.sql` (`tools/make_goods_replay.gd`); nie obejmuje `consumption_max`, bo bilans surowców ma osobne testy | L1 |
 | Tolerancja i kredyt | Tolerancja jest na opóźnienia gracza. Własne przypuszczenie serwera (np. z czego powstał towar) nie może jej zużywać | L1 |
+| Nowy koszt albo wydatek w grze (`economy.spend`), także w PR „bez zmian w `supabase/`” | Najpierw migracja: bilans serwera (`build_flow`, `research_spend`, `other_spend` albo osobna funkcja jak `merge_food_max`) zna ten wydatek, a test pgTAP robi zapis zamku z tym spadkiem zapasu i bez niego. Potem wpis w `tools/test_server_spend.py`. Migracja jest na produkcji przed wydaniem gry | L5 |
 | Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; po wciągnięciu `main` sprawdź, czy nikt nie zajął go wcześniej | L3 |
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
@@ -77,3 +84,19 @@ W tym samym PR co poprawka:
   Testy nowego przypadku nie sprawdziły, czy taki stan zamku w ogóle da się zapisać.
 - **Strażnik:** test zamienia się w `throws_ok ... bad_army`: powtórzone id nie przechodzi zapisu. Reguła w tabeli wyżej.
   Wymaganie zielonego CI przy merge'u (ochrona gałęzi `main`) to decyzja właścicielki.
+
+### L5: zamek cofa się po Połącz, bo serwer nie znał kosztu łączenia (15.12.2026, logi produkcji)
+
+- **Objaw:** po dotknięciu Połącz gra przywracała zamek z serwera. W logach zapis zamku dostał dwa razy 422
+  `economy_hidden`, po każdym telefon pobrał zamek.
+- **Początek:** `53c8127b` (#1080, od 0.18.0): `Recruitment.merge` bierze 250 żywności za wchłonięty oddział, a bilans
+  zapisu tego wydatku nie znał. Tolerancja żywności zgłoszonego zamku to ok. 117.
+- **Dlaczego przeszło:** opis PR-a sprawdzał tylko, czy serwer nie zobaczy przyrostu armii, i uznał spadek żywności za
+  bezpieczny. Spadek bez znanego wydatku serwer też odrzuca. Testy łączenia były tylko po stronie gry.
+- **Rodzeństwo:** przejrzano wszystkie wydatki w grze. Serwer nie liczył też szybkiej bitwy (5 złota) i odświeżania
+  celów (5, 5, 7, 9... złota): mieściły się tylko w zapasie 20 złota na godzinę, więc cztery odświeżenia pod rząd dawały
+  to samo. Poprawione razem. Pułapki i zwiad serwer liczył, ale bez testu; testy dopisano.
+- **Strażnik:** `tools/test_server_spend.py` szuka w kodzie gry każdego wydatku i pada, gdy któryś nie ma funkcji
+  serwera i testu pgTAP (bez wpisu `merge` pada). Zapis zamku z łączeniem sprawdza
+  `supabase/tests/database/squad_merge_test.sql`, a złoto `unseen_gold_test.sql`. Poprawka:
+  `20270214100000_unseen_spend.sql`.

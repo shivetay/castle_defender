@@ -89,7 +89,7 @@ bez otwartego PR-a CI nie uruchamia; gdy potrzebujesz wyniku przed PR-em, puść
 | Tylko `*.md`, `docs/` (vault, ADR-y), `.claude/skills/`, `.cursor/`, komentarze w `.github/` | Nic. Testy nie są potrzebne |
 | `CHANGELOG.md`, wersji w `project.godot` lub presecie | Krok 1 (`tools/version.py check`) |
 | `tools/*.py` | Testy narzędzi: `python3 -m unittest discover -s tools -p "test_*.py"` (bez Godota) |
-| `scripts/`, `scenes/` (GDScript, sceny) | Kroki 2–4, a z kroku 5 tylko testy dotkniętych klas: `run_tests.gd -- test_<a> test_<b>` |
+| `scripts/`, `scenes/` (GDScript, sceny) | Kroki 2–4, a z kroku 5 tylko testy dotkniętych klas: `run_tests.gd -- test_<a> test_<b>`. Przy zmianie kosztów także `python3 -m unittest discover -s tools -p "test_server_spend.py"` |
 | Tylko wygląd: rysowanie i układ ekranu w `scripts/ui/`, ikony i glify w `scripts/gfx/` (bez zmian logiki gry) | Kroki 2–4 i zrzut ekranu z Godota. Testów logiki (krok 5) nie puszczasz, także przy zmianie w `PixelUi`, `PixelIcons` czy `PixelFont`; całość sprawdza CI |
 | `tests/test_<nazwa>.gd` | Kroki 2–3 i ten jeden plik testów |
 | `scripts/battle/`, `server/verifier/` (symulacja, weryfikacja) | Jak wyżej plus pack weryfikacji: `build_verify_pack.sh --check build/verifier` |
@@ -176,7 +176,10 @@ Czego nie da się sprawdzić bez telefonu (dotyk, FPS, APK), zostaje do ręczneg
 - **Flagi z panelu admina** (`public.feature_flags`, ADR 0021): nowej treści ani funkcji nie chowasz za flagą
   z własnej inicjatywy. Flagę dodajesz tylko wtedy, gdy wprost każe to zadanie albo właścicielka. Gdy nie masz
   pewności, czy zmiana ma iść za flagą (oferta, event, funkcja do wyłączania bez APK), zapytaj przed kodem.
-- **Błąd zostawia lekcję.** Przed zmianą limitów serwera, produkcji towarów, tolerancji albo kredytu przeczytaj
+- **Nowy wydatek w grze wymaga serwera.** Każdy koszt w surowcach (`economy.spend`) musi znać bilans zapisu zamku
+  w `supabase/`, inaczej serwer odrzuca uczciwy zapis (`economy_hidden`) i cofa graczowi zamek. Migracja i test pgTAP idą
+  w tym samym PR; pilnuje tego `tools/test_server_spend.py` (LEKCJE, L5).
+- **Błąd zostawia lekcję.** Przed zmianą limitów serwera, kosztów, produkcji towarów, tolerancji albo kredytu przeczytaj
   `docs/LEKCJE.md`. Poprawka błędu z produkcji, logów albo regresji dopisuje do niego strażnika i regułę według
   procesu z tego pliku, w tym samym PR.
 - **Niejasne się grilluje.** Po przeczytaniu ticketu, przy niejasnej prośbie i przed każdą decyzją

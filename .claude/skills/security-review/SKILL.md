@@ -45,6 +45,8 @@ Uwagi 🔴 i 🟠 opisz konkretnie: plik i linia, scenariusz ataku („gracz B w
 - [ ] Dane zamku z klienta są walidowane, zanim trafią do innych graczy.
 - [ ] Logika bitwy pozostaje deterministyczna (test determinizmu przechodzi).
 - [ ] Powtórzone żądanie nie daje podwójnej korzyści.
+- [ ] Nowy koszt w grze (`economy.spend`) zna bilans serwera, a test pgTAP zapisuje zamek po tym wydatku. „Zapasy tylko
+      maleją” nie wystarcza: spadek bez znanego wydatku daje `economy_hidden` i cofa zamek (🟠, `docs/LEKCJE.md`, L5).
 
 ### Dane graczy
 - [ ] Nowe dane o graczu są potrzebne, opisane w PR i kasowane razem z kontem.
