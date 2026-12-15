@@ -3,7 +3,8 @@ extends RefCounted
 ## Pułapki (#100, lista zatwierdzona przez właściciela 17.11.2026, notatka Budynki/Obrona): każda wymaga
 ## technologii i (poza Kolczatką) budynku, stoi w strefie obrony na wolnej kratce, którą da się przejść,
 ## jest ukryta przed atakującym (odsłania ją dopiero zwiad, #28) i działa raz na bitwę; po bitwie odnawia
-## się za darmo. Limit: LIMIT_PER_MANOR_LEVEL pułapek na poziom Dworu. Liczby są TYMCZASOWE.
+## się za darmo. Limit: LIMIT_PER_MANOR_LEVEL pułapek na poziom Dworu i 1 na poziom Warsztatu oblężniczego, najwyżej
+## WORKSHOP_LIMIT_MAX (#1120, ADR 0165). Liczby są TYMCZASOWE.
 
 enum Kind { PIT, CALTROPS, LOGS, FIRE_ARROWS, PITCH }
 ## Gdzie stoi pułapka: na trawie, tuż przed wałem albo palisadą (od zewnątrz), przy murze albo wieży,
@@ -31,6 +32,8 @@ const COST: Array = [[30, 0, 10, 0], [20, 20, 0, 0], [50, 0, 0, 0], [20, 0, 0, 0
 const GOODS_COST: Array = [{}, {}, {}, {GoodsConfig.Good.PITCH: 1, GoodsConfig.Good.ARROW: 5},
 		{GoodsConfig.Good.PITCH: 1}]
 const LIMIT_PER_MANOR_LEVEL := 2
+## Najwięcej pułapek, które dokłada Warsztat oblężniczy (#1120). To samo liczy serwer (`private.trap_limit`).
+const WORKSHOP_LIMIT_MAX := 5
 
 ## Wilczy dół: obrażenia i ile sekund ofiara stoi (Taran dłużej).
 const PIT_DAMAGE := 60
@@ -60,9 +63,14 @@ static func count() -> int:
 	return NAMES.size()
 
 
-static func limit(manor_level: int) -> int:
-	# poziomy epoki II dokładają miejsca jak epoka I (Ages.bonus_level, #262): do 20
-	return LIMIT_PER_MANOR_LEVEL * maxi(1, Ages.bonus_level(manor_level))
+static func limit(manor_level: int, workshop_level: int = 0) -> int:
+	# poziomy kolejnych epok Dworu dokładają miejsca jak epoka I (Ages.bonus_level, #262)
+	return LIMIT_PER_MANOR_LEVEL * maxi(1, Ages.bonus_level(manor_level)) + clampi(workshop_level, 0, WORKSHOP_LIMIT_MAX)
+
+
+## Limit pułapek zamku `grid`: z Dworu i gotowego Warsztatu oblężniczego.
+static func limit_for(grid: BuildGrid) -> int:
+	return limit(grid.manor_level(), grid.top_level(BuildingTypes.Kind.SIEGE_WORKSHOP))
 
 
 ## Pusty napis, gdy pułapkę `kind` można postawić (epoka, technologia, budynki); inaczej powód.

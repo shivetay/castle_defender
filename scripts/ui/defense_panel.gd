@@ -453,7 +453,7 @@ func tap(grid: BuildGrid, cell: Vector2i) -> String:
 
 
 ## Dotknięcie kratki w trybie pułapek (#100): pułapka na kratce znika (bez zwrotu kosztu), inaczej
-## staje wybrana, gdy spełnia wymagania (epoka, technologia, budynki), limit Dworu, miejsce i koszt.
+## staje wybrana, gdy spełnia wymagania (epoka, technologia, budynki), limit zamku, miejsce i koszt.
 func tap_trap(grid: BuildGrid, cell: Vector2i) -> String:
 	var existing := plan.trap_at(cell)
 	if existing != null:
@@ -462,8 +462,10 @@ func tap_trap(grid: BuildGrid, cell: Vector2i) -> String:
 	var problem := TrapConfig.requirement_problem(trap_kind, grid, research, age)
 	if not problem.is_empty():
 		return problem
-	var limit := TrapConfig.limit(grid.manor_level())
+	var limit := TrapConfig.limit_for(grid)
 	if plan.traps.size() >= limit:
+		if grid.top_level(BuildingTypes.Kind.SIEGE_WORKSHOP) < TrapConfig.WORKSHOP_LIMIT_MAX:
+			return Lang.t("Limit pułapek: %d (więcej: Warsztat machin)") % limit
 		return Lang.t("Limit pułapek: %d (wyższy Dwór da więcej)") % limit
 	problem = plan.trap_place_problem(grid, trap_kind, cell)
 	if not problem.is_empty():
@@ -490,7 +492,7 @@ func tap_trap(grid: BuildGrid, cell: Vector2i) -> String:
 func trap_describe() -> Array[String]:
 	var left: String = Lang.t(TrapConfig.NAMES[trap_kind])
 	var problem := TrapConfig.requirement_problem(trap_kind, castle, research, age) if castle != null else ""
-	var right := "%d/%d" % [plan.traps.size(), TrapConfig.limit(castle.manor_level() if castle != null else 1)]
+	var right := "%d/%d" % [plan.traps.size(), TrapConfig.limit_for(castle) if castle != null else TrapConfig.limit(1)]
 	return [left, "zablokowana" if not problem.is_empty() else right]
 
 

@@ -9,7 +9,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | Dwór drużyny | I | rekrutacja piechoty ciężkiej |
 | Plac łuczniczy | I | rekrutacja strzelców (od V broń palna w Arsenale) |
 | Masztalnia (przeniesiona z II) | I | konie, rekrutacja konnicy, wypad konnicy |
-| Warsztat machin | I | rekrutacja machin bez prochu: Taran, Kot, Balista, Perriera, Mangonela, Trebusz, Wieża oblężnicza, Wóz wojenny; 2×2, bez technologii, nie bada; nowe pułapki w #779 ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]], #662) |
+| Warsztat machin | I | rekrutacja machin bez prochu: Taran, Kot, Balista, Perriera, Mangonela, Trebusz, Wieża oblężnicza, Wóz wojenny; 2×2, bez technologii, nie bada; +1 do limitu pułapek za poziom, najwyżej +5 ([[ADR/0165-limit-pulapek-z-warsztatu-oblezniczego\|ADR 0165]], #1120); nowe pułapki w #779 ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]], #662) |
 | Kapliczka (od poziomu 6 Kaplica) | I | morale załogi +1 za poziom (najwyżej +10), 1×1, po U1; Kaplica po U3 ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]], #391); od epoki III Cyrulik |
 | Kwatera weteranów | w Donżonie od epoki I | sekcja karty Donżonu, nie osobny budynek: szkoli jednostki dziedzictwa (sezon, kampania botów), każdą od jej epoki; widoczna tylko u gracza z odblokowaną jednostką, bez kosztu; na mapie proporzec ligi Harcownika na Donżonie ([[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa\|ADR 0095]], [[ADR/0097-harcownik-i-kwatera-weteranow\|ADR 0097]], [[ADR/0113-kwatera-w-donzonie-harcownik-trzech-lig\|ADR 0113]]) |
 | Szpital | IV | leczenie załogi |
