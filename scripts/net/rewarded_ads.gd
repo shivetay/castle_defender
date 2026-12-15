@@ -108,6 +108,8 @@ func show_privacy_options() -> bool:
 
 func _on_privacy_options_closed(error: String) -> void:
 	privacy_open = false
+	if error.begins_with("privacy_unavailable"):
+		_report(error)
 	privacy_finished.emit(error)
 
 

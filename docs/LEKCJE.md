@@ -36,6 +36,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Czas z serwera (`expires_at`, `ends_at`) porównywany na telefonie | Nigdy wprost z zegarem telefonu: licz z czasu trwania (`expires_in`) albo z różnicy do `server_now`. Test przestawia zegar o kilka godzin w obie strony | L7 |
 | Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 | Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
+| Błąd z wtyczki Androida albo usługi zewnętrznej | Kod błędu dochodzi do gracza i do raportów błędów, a awaria ma inny tekst niż wybór gracza; `Log.w` na telefonie nie wystarcza | L10 |
 
 ## Wpisy
 
@@ -161,3 +162,16 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Strażnik:** `tests/test_castle_sync.gd` (`test_rejected_insert_stops_sync`, `test_rejected_push_restores_from_server`,
   `test_ruler_locked_insert_waits_for_fix`)
   i `tests/test_login_reward.gd` (`test_refused_castle_disables_claim`).
+
+### L10: „Brak zgody na reklamy” u gracza, któremu pytanie o zgodę mogło się nie wczytać (15.12.2026, zgłoszenie)
+
+- **Objaw:** gracz w Polsce po dotknięciu pieczęci widział „Brak zgody na reklamy”, choć komunikat zgód w AdMob jest
+  opublikowany, a inni oglądali reklamy. Przyczyny na jego telefonie nie potwierdzono, bo numer błędu nie wychodził poza telefon.
+- **Początek:** `d1634142` (#732, od 0.12.0): wtyczka oddawała tylko „można prosić o reklamy” albo nie, a numery błędów UMP
+  i AdMob pisała do logu telefonu. Gra pomijała numer z `ad_failed_to_load` i `ad_failed_to_show`.
+- **Dlaczego przeszło:** atrapa wtyczki w testach znała tylko zgodę i jej brak, bez błędu sieci ani formularza.
+- **Rodzeństwo:** formularz z Ustawień (`privacy_options_closed`) też gubił numer, poprawiony tutaj. Znany wyjątek:
+  odświeżenie zgód przy starcie (`refresh_consent_info`) dalej pisze tylko do logu telefonu, bo przy pierwszej reklamie
+  gra pyta ponownie i wtedy błąd zgłasza.
+- **Strażnik:** `tests/test_rewarded_ads.gd` (`test_google_errors`), bez poprawki pada. Samej wtyczki na telefonie nie
+  sprawdza.

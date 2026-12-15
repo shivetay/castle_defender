@@ -7,6 +7,7 @@ const MIGRATION := "res://supabase/migrations/20261204170000_ad_rewards.sql"
 ## Migracja z łącznym limitem doby z panelu (ADR 0151).
 const TOTAL_MIGRATION := "res://supabase/migrations/20270204100000_ad_settings.sql"
 const EDGE := "res://supabase/functions/ad_reward/index.ts"
+const PLUGIN := "res://tools/android/ads_plugin/src/main/java/com/shivetay/dunhold/ads/DunholdAds.kt"
 const UID := "00000000-0000-0000-0000-0000000033a1"
 const NONCE := "11111111-2222-4333-8444-555555555555"
 const SESSION_PATH := "user://test_rewarded_ads_session.json"
@@ -500,6 +501,15 @@ func test_google_errors() -> bool:
 		assert_eq([e.kind, e.stack], ["error", ""], "rodzaj z bazy, bez stosu")
 	assert_eq(messages, ["DunholdAds consent_update:2", "DunholdAds consent_form:4", "DunholdAds load:3",
 			"DunholdAds show:1"] as Array[String], "etap i numer, bez nonce i id gracza")
+	ads.show_privacy_options()
+	plugin.privacy_options_closed.emit("privacy_unavailable:2")
+	plugin.privacy_options_closed.emit("privacy_not_required")
+	plugin.privacy_options_closed.emit("")
+	assert_eq(net.error_logger.take_batch().map(func(e: ErrorReports.Entry) -> String: return e.message),
+			["DunholdAds privacy_unavailable:2"], "z Ustawień tylko błąd formularza")
+	assert_eq(AdNet.error_text("privacy_unavailable:2"), AdNet.error_text("privacy_unavailable") + " (2)", "numer w Ustawieniach")
+	assert_true(FileAccess.get_file_as_string(PLUGIN).contains(
+			"SignalInfo(\"consent_finished\", Boolean::class.javaObjectType, String::class.java)"), "sygnał wtyczki jak w atrapie")
 	net.error_logger.set_enabled(false)
 	plugin.loaded = false
 	ads.watch(5)

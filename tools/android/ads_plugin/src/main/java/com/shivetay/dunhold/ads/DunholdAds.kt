@@ -186,7 +186,8 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
      * Formularz zmiany zgód (#945). UMP pokazuje go dopiero po `requestConsentInfoUpdate` w tej sesji aplikacji,
      * a gra prosi o zgody tylko przy pierwszej reklamie, więc stan zgód odświeża się tu przed formularzem.
      * Po zamknięciu sygnał `privacy_options_closed(kod)`: pusty, gdy formularz był pokazany, [PRIVACY_NOT_REQUIRED],
-     * gdy prawo w kraju gracza go nie wymaga, albo [PRIVACY_UNAVAILABLE] przy błędzie UMP.
+     * gdy prawo w kraju gracza go nie wymaga, albo [PRIVACY_UNAVAILABLE] przy błędzie UMP,
+     * z numerem po dwukropku (`privacy_unavailable:2`).
      */
     @UsedByGodot
     fun show_privacy_options() {
@@ -207,7 +208,7 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
                 UserMessagingPlatform.showPrivacyOptionsForm(act) { formError ->
                     if (formError != null) {
                         Log.w(TAG, "privacy_form ${formError.errorCode}")
-                        emitSignal("privacy_options_closed", PRIVACY_UNAVAILABLE)
+                        emitSignal("privacy_options_closed", "$PRIVACY_UNAVAILABLE:${formError.errorCode}")
                         return@showPrivacyOptionsForm
                     }
                     // gracz mógł zmienić albo cofnąć zgodę: reklama wczytana przy starych zgodach przepada, a trwające
@@ -221,7 +222,7 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
                 }
             }, { requestError ->
                 Log.w(TAG, "privacy_update ${requestError.errorCode}")
-                emitSignal("privacy_options_closed", PRIVACY_UNAVAILABLE)
+                emitSignal("privacy_options_closed", "$PRIVACY_UNAVAILABLE:${requestError.errorCode}")
             })
         }
     }

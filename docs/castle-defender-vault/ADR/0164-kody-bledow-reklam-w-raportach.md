@@ -17,7 +17,7 @@ sieciowego, a wtyczka Androida loguje poza nim.
 1. Wtyczka oddaje w `consent_finished` także etap i numer błędu UMP (`consent_update:2`, `consent_form:4`).
 2. Błąd UMP bez zapisanej zgody daje komunikat „Nie wczytano zgody: sieć lub bloker”. „Brak zgody na reklamy”
    zostaje, gdy UMP nie zgłosił błędu, ale nie pozwala prosić o reklamy.
-3. Komunikat o zgodzie i „Brak reklamy” kończy się numerem błędu w nawiasie, żeby gracz mógł go podać.
+3. Komunikat o zgodzie, „Brak reklamy” i „Formularz zgód niedostępny” w Ustawieniach kończą się numerem błędu w nawiasie, żeby gracz mógł go podać.
 4. Etap i numer (`DunholdAds load:3`) idą do raportów błędów jako rodzaj `error`. To wyjątek od ADR 0048. Obowiązują te same
    reguły: wyłącznik „Raporty błędów”, licznik zamiast powtórek, retencja 30 dni, kasowanie z kontem.
 5. Raport nie ma nonce, id reklamy ani wyboru zgody gracza. `no_consent` znaczy tylko, że UMP nie pozwala prosić o reklamy.
