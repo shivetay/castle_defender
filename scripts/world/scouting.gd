@@ -43,6 +43,8 @@ class Mission:
 	var towers := 0
 	## Id misji na serwerze (zwiad na gracza); pusty: misję rozstrzyga klient (zamek-bot).
 	var remote_id := ""
+	## Zwiad z karty Odwetu (#41): id ataku, który mści; pusty przy zwykłym celu.
+	var revenge_of := ""
 
 	func is_remote() -> bool:
 		return not remote_id.is_empty()
@@ -71,9 +73,25 @@ class Report:
 	var region_seed := 0
 	## Odsłonięte dane z serwera (zwiad na gracza, ScoutIntel.from_server); przy bocie puste.
 	var intel: Dictionary = {}
+	## Id ataku do Odwetu z misji (Mission.revenge_of), żeby Atakuj z okna raportu było Odwetem.
+	var revenge_of := ""
+	## Raport czeka na decyzję gracza (ikona oka przy portrecie, ScoutNotice): Atakuj albo Odrzuć.
+	var unseen := false
 
 	func has_intel() -> bool:
 		return percent > 0
+
+	## Cel ataku z raportu: tyle, ile trzeba do startu ataku (bot po numerze, gracz po id, nazwa i Odwet).
+	func target() -> TargetSearch.Target:
+		var t := TargetSearch.Target.new()
+		t.castle_name = target_name
+		t.revenge_of = revenge_of
+		t.is_bot = target_key.begins_with("bot:")
+		if t.is_bot:
+			t.bot_idx = int(target_key.trim_prefix("bot:"))
+		else:
+			t.player_id = target_key.trim_prefix("gracz:")
+		return t
 
 
 var mission: Mission = null
@@ -95,6 +113,14 @@ func report_for(target_key: String) -> Report:
 	for r in reports:
 		if r.target_key == target_key:
 			return r
+	return null
+
+
+## Najnowszy raport bez decyzji gracza (ikona oka przy portrecie) albo null.
+func unseen_report() -> Report:
+	for i in range(reports.size() - 1, -1, -1):
+		if reports[i].unseen:
+			return reports[i]
 	return null
 
 
@@ -263,6 +289,8 @@ func apply_reports(rows: Array[Dictionary], recruitment: Recruitment, now_ms: in
 		if ScoutIntel.from_server(rep.intel).is_empty():
 			rep.percent = 0
 			rep.intel = {}
+		rep.revenge_of = mission.revenge_of
+		rep.unseen = true
 		_return_units(recruitment, mission.units, rep.returned)
 		mission = null
 		_store(rep)
@@ -303,6 +331,7 @@ func update(now_ms: int, recruitment: Recruitment) -> Report:
 	if mission == null or mission.is_remote() or now_ms < mission.finish_ms():
 		return null
 	var rep := resolve(mission)
+	rep.unseen = true
 	_return_units(recruitment, mission.units, rep.returned)
 	mission = null
 	_store(rep)
@@ -380,7 +409,7 @@ func save_data() -> Dictionary:
 	for r in reports:
 		reps.append({"key": r.target_key, "name": r.target_name, "outcome": r.outcome, "percent": r.percent,
 				"sent": r.sent, "returned": r.returned, "at": r.finished_ms, "region": r.region_seed,
-				"intel": r.intel})
+				"intel": r.intel, "revenge": r.revenge_of, "unseen": r.unseen})
 	var d := {"sent": missions_sent, "reports": reps}
 	if mission != null:
 		var units: Array = []
@@ -388,7 +417,8 @@ func save_data() -> Dictionary:
 			units.append([u, mission.units[u]])
 		d["mission"] = {"key": mission.target_key, "name": mission.target_name, "units": units,
 				"duration": mission.duration, "start_ms": mission.start_ms, "seed": mission.seed_value,
-				"s3": mission.s3, "towers": mission.towers, "remote": mission.remote_id}
+				"s3": mission.s3, "towers": mission.towers, "remote": mission.remote_id,
+				"revenge": mission.revenge_of}
 	return d
 
 
@@ -436,6 +466,8 @@ static func _report_from(e: Variant) -> Report:
 	rep.region_seed = int(d.get("region", 0)) & 0x7fffffff
 	var intel: Variant = d.get("intel", {})
 	rep.intel = intel as Dictionary if intel is Dictionary else {}
+	rep.revenge_of = str(d.get("revenge", ""))
+	rep.unseen = bool(d.get("unseen", false))
 	return rep
 
 
@@ -463,4 +495,5 @@ static func _mission_from(d: Dictionary, now_ms: int) -> Mission:
 	m.s3 = bool(d.get("s3", false))
 	m.towers = maxi(0, int(d.get("towers", 0)))
 	m.remote_id = str(d.get("remote", ""))
+	m.revenge_of = str(d.get("revenge", ""))
 	return m

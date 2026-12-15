@@ -2233,4 +2233,8 @@ bez danych,no data
 wykryty,spotted
 nieudany,failed
 wrócili %d/%d,%d/%d returned
-Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty.,"The eye button on the building card opens Scouting: scouts on the way with their return time, and the latest reports."
+"Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty. Gdy zwiad wróci, oko pojawia się też przy portrecie: raport z przyciskami Atakuj i Odrzuć.","The eye button on the building card opens Scouting: scouts on the way with their return time, and the latest reports. When scouts return, an eye also appears by your portrait: the report with Attack! and Dismiss."
+Raport zwiadu,Scouting report
+Odrzuć,Dismiss
+Plan ataku odsłoni tę część zamku.,The attack plan will reveal this part of the castle.
+Plan ataku pokaże zamek we mgle.,The attack plan will show the castle in fog.

@@ -79,6 +79,8 @@ signal stats_pressed
 signal veterans_pressed
 ## Zwiady z karty Stanicy zwiadu: zwiad w drodze i raporty (ScoutPanel).
 signal scouts_pressed
+## Oko przy portrecie: okno nowego raportu zwiadu (ScoutNotice).
+signal scout_news_pressed
 ## Reklama ochrony w rogu karty Magazynu (#638, ADR 0144).
 signal guard_pressed
 ## Stawka podatku w lewym dolnym rogu karty Poborcy (#1037): `confirmed` przy drugim dotknięciu tej samej stawki
@@ -88,7 +90,7 @@ signal tax_percent_pressed(percent: int, confirmed: bool)
 enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS,
 		GUARD, TAX_0, TAX_5, TAX_10, SCOUTS }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
-enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, GIFT = 25, AD = 26, RESOURCE = 50, CARD = 100 }
+enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, GIFT = 25, AD = 26, SCOUT_NEWS = 27, RESOURCE = 50, CARD = 100 }
 
 const BAR_H := 12
 ## Bok skrzyni Poborcy obok portretu (#372): najmniejszy cel dotyku 12×12.
@@ -232,6 +234,8 @@ var card_plain := false
 var card_veterans := false
 ## Gotowa Stanica zwiadu: przycisk Zwiady (też w trakcie ulepszania).
 var card_scouts := false
+## Raport zwiadu czeka na decyzję gracza (Scouting.unseen_report): oko przy portrecie.
+var scout_news := false
 ## Przycisk Sprawdź niedostępny (trwa odliczanie).
 var card_check_disabled := false
 ## Przycisk Domknij niedostępny (brak wykrytych luk).
@@ -981,6 +985,9 @@ func _target_at(p: Vector2) -> int:
 		return Target.TAX
 	if shows_gift() and gift_rect(portrait_rect(content_left, not goal_text.is_empty()), shows_tax()).has_point(p):
 		return Target.GIFT
+	if shows_scout_news() and scout_news_rect(portrait_rect(content_left, not goal_text.is_empty()), shows_tax(),
+			shows_gift()).has_point(p):
+		return Target.SCOUT_NEWS
 	if shows_ad() and ad_rect(portrait_rect(content_left, not goal_text.is_empty())).has_point(p):
 		return Target.AD
 	if shows_preview():
@@ -1074,6 +1081,19 @@ static func gift_rect(portrait: Rect2, tax_shown: bool) -> Rect2:
 ## Dar widać razem z portretem, gdy telefon zna status daru z serwera.
 func shows_gift() -> bool:
 	return shows_portrait() and gift > 0
+
+
+## Oko nowego raportu zwiadu: cel 12×12 na prawo od portretu, za skrzynią Poborcy i darem, gdy stoją.
+static func scout_news_rect(portrait: Rect2, tax_shown: bool, gift_shown: bool) -> Rect2:
+	var r := gift_rect(portrait, tax_shown)
+	if gift_shown:
+		r.position.x += TAX_SIZE + 2
+	return r
+
+
+## Oko widać razem z portretem, dopóki gracz nie zaatakuje celu albo nie odrzuci raportu.
+func shows_scout_news() -> bool:
+	return shows_portrait() and scout_news
 
 
 ## Pieczęć reklamy (#33): okrąg pod portretem, wyśrodkowany na nim (cel dotyku 16×16).
@@ -1268,6 +1288,8 @@ func _activate(t: int) -> void:
 		tax_pressed.emit()
 	elif t == Target.GIFT:
 		gift_pressed.emit()
+	elif t == Target.SCOUT_NEWS:
+		scout_news_pressed.emit()
 	elif t == Target.AD:
 		ad_pressed.emit()
 
