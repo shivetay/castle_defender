@@ -810,7 +810,7 @@ Woda do gaszenia pożarów (zadanie obrony),Water to put out fires (defence task
 Bada Specjalne (wykrywanie zwiadu wkrótce),Researches Special (scout detection soon)
 Morale załogi +1 za poziom; od II Kaplica (U3),Garrison morale +1 per level; Chapel from II (U3)
 Tropiciele: zwiad z ekranu Wyprawy,Trackers: scouting from the Raid screen
-Jeden na zamek; machiny wymagają swoich technologii,One per castle; engines need their own research
+Jeden na zamek; machiny i większy limit pułapek,One per castle; engines and a higher trap limit
 "Jeden na zamek; złoto co dobę, podatek kosztem morale","One per castle; daily gold, tax at a morale cost"
 Cel ataku. Po nagrodzie za sezon ma Kwaterę weteranów na karcie,Attack target. After a season reward its card has Veterans' quarters
 "Oblężenie: 5 fal samouczka, potem fale bez końca z nagrodą","Siege: 5 tutorial waves, then endless waves with rewards"
@@ -1149,6 +1149,8 @@ przed murami,before the walls
 Oddział %d: obrona odcinka,Squad %d: hold the line
 Usunięto: %s,Removed: %s
 Limit pułapek: %d (wyższy Dwór da więcej),Trap limit: %d (a higher Manor gives more)
+Rozebrać %s? Pułapek mniej: %d,Demolish %s? Traps lost: %d
+Limit pułapek: %d (więcej: Warsztat machin),Trap limit: %d (more: Siege Workshop)
 Brak surowców: %s,Not enough resources: %s
 Brak towarów: %s,Not enough goods: %s
 Postawiono: %s (%d/%d),Placed: %s (%d/%d)
@@ -1427,6 +1429,7 @@ Dotknij czerwonej luki na mapie,Tap a red gap on the map
 "Uszczelnianie: %s, %s","Sealing: %s, %s"
 Tego budynku nie można rozebrać,This building cannot be demolished
 Rozebrano: %s,Demolished: %s
+"Rozebrano, pułapek mniej: %d (limit)","Demolished, traps lost: %d (limit)"
 Wybrano lukę: Domknij,Gap selected: Seal
 Atak trwał za długo: bez łupu,The attack took too long: no loot
 Brak gońca: wynik wyślę później,No messenger: result goes later
@@ -2169,6 +2172,7 @@ Skrzynia złota:,Gold chest:
 Skrzynia: +%d zł co %s od zapisu zamku,Chest: +%d gold every %s from castle save
 "Skrzynia pełna: %d zł z kopalni, odbierz przy portrecie","Chest full: %d gold from the mine, collect at the portrait"
 "Z kopalni %d zł, +%d zł za %s","Mine: %d gold, +%d gold in %s"
+"Każdy poziom gotowego Warsztatu machin podnosi limit pułapek w obronie o 1, najwyżej o %d. Po rozbiórce Warsztatu pułapki ponad limit znikają bez zwrotu kosztu.","Each level of a finished Siege Workshop raises the trap limit in defense by 1, up to %d. If you demolish the Workshop, traps over the limit disappear with no refund."
 "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto.","Gold building: %d levels per Manor age, and every level also costs gold."
 "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku.","The server counts gold for full cycles: every 24 h on level 1, every 16 h on 2, every 8 h from 3, %d gold each, and from level 4 every level adds +%d gold per cycle. A level change closes the running cycle."
 "Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób, a z gotowym Kantorem %d.","Gold waits in the chest by the ruler's portrait, shared with the Tax collector: one collection takes both. The chest holds %d days, and %d with a finished Exchange."

@@ -5934,7 +5934,7 @@ func _on_demolish_armed() -> void:
 		hud.cancel_demolish()
 		return
 	hud.message = Hud.demolish_confirm_text(grid.kinds[_selected_id], grid.levels[_selected_id],
-			grid.segment_ids(_selected_id).size())
+			grid.segment_ids(_selected_id).size(), defense.traps_lost_with(grid, grid.kinds[_selected_id]))
 	queue_redraw()
 
 
@@ -5964,8 +5964,12 @@ func _on_middle_button() -> void:
 		grid.remove(id)
 	# rozebrany Magazyn od razu zmniejsza pojemność (nadmiar przepada)
 	economy.refresh_capacity(grid)
+	# bez Warsztatu oblężniczego limit pułapek jest niższy (#1120)
+	var lost_traps := defense.trim_traps(grid)
 	_deselect()
 	hud.message = Lang.t(TROPHY_REMOVED_MESSAGE) if trophy else Lang.t("Rozebrano: %s") % title
+	if lost_traps > 0:
+		hud.message = Lang.t("Rozebrano, pułapek mniej: %d (limit)") % lost_traps
 	if grid.market_id() == 0:
 		_ensure_market()
 	if grid.notice_board_id() == 0:

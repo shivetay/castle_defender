@@ -694,12 +694,15 @@ func cancel_demolish() -> void:
 	demolish_confirm = false
 
 
-## Pytanie na pasku przy pierwszym dotknięciu Rozbierz (#573); `cells` > 1 to odcinek wału lub palisady.
-static func demolish_confirm_text(kind: int, level: int, cells: int) -> String:
+## Pytanie na pasku przy pierwszym dotknięciu Rozbierz (#573); `cells` > 1 to odcinek wału lub palisady,
+## a `lost_traps` > 0 to pułapki ponad limit bez tego budynku (#1120).
+static func demolish_confirm_text(kind: int, level: int, cells: int, lost_traps: int = 0) -> String:
 	if kind == BuildingTypes.Kind.TROPHY:
 		return Lang.t("Zdjąć trofeum? Wróci do kolekcji")
 	if cells > 1:
 		return Lang.t("Rozebrać cały odcinek (%d kratki)? Surowce nie wrócą") % cells
+	if lost_traps > 0:
+		return Lang.t("Rozebrać %s? Pułapek mniej: %d") % [BuildingTypes.short_name_of(kind, level), lost_traps]
 	return Lang.t("Rozebrać %s? Surowce nie wrócą") % BuildingTypes.short_name_of(kind, level)
 
 

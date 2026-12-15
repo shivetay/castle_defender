@@ -578,6 +578,15 @@ func has_built(kind: int) -> bool:
 	return false
 
 
+## Najwyższy poziom budynku rodzaju `kind` na zamku; 0, gdy go nie ma albo jest placem budowy.
+func top_level(kind: int) -> int:
+	var top := 0
+	for id: int in kinds:
+		if kinds[id] == kind:
+			top = maxi(top, levels[id])
+	return top
+
+
 func manor_level() -> int:
 	var id := manor_id()
 	return maxi(1, levels[id]) if id != 0 else 1

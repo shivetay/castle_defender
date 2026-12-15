@@ -100,6 +100,36 @@ func test_requirements_and_places() -> bool:
 	return true
 
 
+## Warsztat oblężniczy (#1120): +1 pułapka za poziom, najwyżej +5; plac budowy nie liczy się, a po rozbiórce
+## znikają ostatnio postawione pułapki ponad limit.
+func test_workshop_raises_limit() -> bool:
+	assert_eq(TrapConfig.limit(5, 5), 15, "epoka I z Warsztatem 5")
+	assert_eq(TrapConfig.limit(20, 20), 45, "epoka IV: premia najwyżej 5")
+	var g := _castle()
+	var base := TrapConfig.limit_for(g)
+	assert_eq(base, TrapConfig.limit(g.manor_level()), "bez Warsztatu sam Dwór")
+	var id := g.place(g.spot_near(Vector2i(4, 4), K.SIEGE_WORKSHOP, 40), K.SIEGE_WORKSHOP, 1)
+	g.levels[id] = 0
+	assert_eq(TrapConfig.limit_for(g), base, "plac budowy bez premii")
+	g.levels[id] = 3
+	assert_eq(TrapConfig.limit_for(g), base + 3, "poziom 3: +3")
+	var p := DefensePlan.new()
+	for i in base + 3:
+		p.add_trap(TK.CALTROPS, _spot(p, g, TK.CALTROPS))
+	var kept := p.to_dict()["traps"] as Array
+	assert_eq(p.battle_traps(g, _research_all(), 0).size(), base + 3, "w bitwie działają wszystkie")
+	assert_eq(p.trim_traps(g), 0, "w limicie nic nie znika")
+	assert_eq(p.traps_lost_with(g, K.SIEGE_WORKSHOP), 3, "pytanie przed rozbiórką: 3 pułapki")
+	assert_eq(p.traps_lost_with(g, K.HUNTER), 0, "inny budynek limitu nie zmienia")
+	g.remove(id)
+	assert_eq(p.trim_traps(g), 3, "po rozbiórce 3 ponad limit")
+	assert_eq(p.to_dict()["traps"], kept.slice(0, base), "zostają postawione najwcześniej")
+	for text: String in ["Limit pułapek: 45 (więcej: Warsztat machin)", "Rozebrano, pułapek mniej: 5 (limit)",
+			Hud.demolish_confirm_text(K.SIEGE_WORKSHOP, 20, 1, 5)]:
+		assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "mieści się: " + text)
+	return true
+
+
 func test_pit_stops_and_hurts_once() -> bool:
 	var g := _castle()
 	var p := DefensePlan.new()

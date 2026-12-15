@@ -109,7 +109,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne (wykrywanie zwiadu wkrótce)",
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3)",
 	BuildingTypes.Kind.SCOUT_HOUSE: "Tropiciele: zwiad z ekranu Wyprawy",
-	BuildingTypes.Kind.SIEGE_WORKSHOP: "Jeden na zamek; machiny wymagają swoich technologii",
+	BuildingTypes.Kind.SIEGE_WORKSHOP: "Jeden na zamek; machiny i większy limit pułapek",
 	BuildingTypes.Kind.TAX_COLLECTOR: "Jeden na zamek; złoto co dobę, podatek kosztem morale",
 	BuildingTypes.Kind.GOLD_MINE: "Jedna na zamek; złoto do skrzyni Poborcy, 3 poziomy na epokę",
 	BuildingTypes.Kind.GOLD_FOUNDRY: "Od II, jedna na zamek; Kopalnia +1 zł na cykl, od III Mennica (G32)",

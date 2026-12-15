@@ -608,6 +608,22 @@ func remove_trap(cell: Vector2i) -> bool:
 	return true
 
 
+## Usuwa ostatnio postawione pułapki ponad limit zamku `grid` (#1120: po rozbiórce Warsztatu oblężniczego), bo serwer
+## odrzuca zapis z układem ponad limit. Zwraca, ile usunięto.
+func trim_traps(grid: BuildGrid) -> int:
+	var extra := maxi(0, traps.size() - TrapConfig.limit_for(grid))
+	if extra > 0:
+		traps.resize(traps.size() - extra)
+	return extra
+
+
+## Ile pułapek zniknie po rozbiórce budynku rodzaju `kind` (#1120): tylko Warsztat oblężniczy podnosi ich limit.
+func traps_lost_with(grid: BuildGrid, kind: int) -> int:
+	if kind != BuildingTypes.Kind.SIEGE_WORKSHOP:
+		return 0
+	return maxi(0, traps.size() - TrapConfig.limit(grid.manor_level()))
+
+
 ## Przepisuje kratki pułapek do `grid.trap_cells` (#341): budynek nie stanie na pułapce.
 func mark_traps(grid: BuildGrid) -> void:
 	grid.trap_cells.clear()
@@ -653,11 +669,11 @@ func trap_place_problem(grid: BuildGrid, kind: int, cell: Vector2i) -> String:
 
 ## Pułapki do bitwy na zamku `grid` (#374): tylko te, które ekran Obrona by postawił, czyli spełnione
 ## wymagania (TrapConfig.requirement_problem z badaniami `research` i epoką `age`) i miejsce
-## (trap_place_problem), w kolejności postawienia i najwyżej TrapConfig.limit. Kopie: bitwa nie
+## (trap_place_problem), w kolejności postawienia i najwyżej TrapConfig.limit_for. Kopie: bitwa nie
 ## zmienia układu, a zapis zostaje bez zmian (np. pułapka przed zburzonym wałem wraca z wałem).
 func battle_traps(grid: BuildGrid, research: Research, age: int) -> Array[Trap]:
 	var ok := DefensePlan.new()
-	var limit := TrapConfig.limit(grid.manor_level())
+	var limit := TrapConfig.limit_for(grid)
 	for t in traps:
 		if ok.traps.size() >= limit:
 			break
