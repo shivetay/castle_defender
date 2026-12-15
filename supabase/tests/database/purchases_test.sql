@@ -264,7 +264,8 @@ select is((select amounts from public.castle_loot_pending where player_id = '000
   '{0, 0, 0, 150}'::bigint[], 'nowy sezon: zostaje tylko złoto kupione od jego startu');
 select ok(not private.season_reset_waiting('00000000-0000-0000-0000-0000000893d1'), 'po zerowaniu Targ znowu działa');
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data)
-  values ('00000000-0000-0000-0000-0000000893d1', 8932, 12, pg_temp.castle(50))$$,
+  select p.id, p.season_seed, 12, pg_temp.castle(50) from public.players p
+  where p.id = '00000000-0000-0000-0000-0000000893d1'$$,
   'nowy zamek z kupionym złotem się zapisuje');
 
 -- ---- limit sezonu liczy się od końca poprzedniego ----
