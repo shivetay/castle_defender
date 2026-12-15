@@ -258,6 +258,8 @@ select is(private.purchase_gold('00000000-0000-0000-0000-0000000893d1', private.
 alter table public.seasons enable trigger user;
 
 -- ---- zwroty i blokada ----
+-- B ma już 900 złota i świeżą zgodę: wysoki limit, żeby o odmowie decydowała tylko blokada
+update public.purchase_settings set season_gold_limit = 5000;
 update public.purchases set consumed_at = now() where purchase_token in ('b50-1', 'b50-2', 'b50-3', 'b50-5', 'b50-6', 'b150-1');
 create temp table loot_before as select pg_temp.loot('00000000-0000-0000-0000-0000000893b1') as gold;
 set local role service_role;
@@ -298,7 +300,7 @@ select is((select count(*)::int from public.purchase_blocks) + (select count(*):
     + (select count(*)::int from public.purchase_testers), 0, 'gracz nie widzi blokad, ustawień i kont testowych');
 reset role;
 select ok((select lifted_at is null from public.purchase_blocks where player_id = '00000000-0000-0000-0000-0000000893b1')
-  and (select season_gold_limit = 1050 from public.purchase_settings), 'gracz nie zdjął blokady ani nie zmienił limitu');
+  and (select season_gold_limit = 5000 from public.purchase_settings), 'gracz nie zdjął blokady ani nie zmienił limitu');
 set local role anon;
 select throws_ok($$select id from public.purchases$$, '42501', null, 'anon nie czyta zakupów');
 reset role;
