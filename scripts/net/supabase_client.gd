@@ -133,6 +133,8 @@ signal tax_loaded(status: TaxNet.Status, ok: bool)
 signal tax_claimed(claim: Dictionary, error: String)
 ## Zmiana podatku Poborcy (#1037): nowa stawka (TaxNet.parse_set) albo kod błędu (`error`, pusty przy sukcesie).
 signal tax_percent_set(percent: int, error: String)
+## Ochrona nowego gracza (#1124): sekundy do jej końca według serwera (0: nie ma jej albo właśnie się skończyła).
+signal newcomer_loaded(left_s: int)
 ## Dar władcy (#49, ADR 0119): stan z serwera albo `ok` = false (brak sieci, błąd, dar niedostępny).
 signal login_reward_loaded(status: LoginRewardNet.Status, ok: bool)
 ## Odbiór Daru władcy: wynik albo kod błędu (`error`, pusty przy sukcesie).
@@ -169,6 +171,8 @@ enum MailCall { NONE, INBOX, CLAIM, READ }
 enum RulerCall { NONE, STATE, CHOOSE, PREFS }
 ## Żądanie skrzyni Poborcy w toku (#372).
 enum TaxCall { NONE, STATUS, CLAIM, SET }
+## Żądanie ochrony nowego gracza w toku (#1124).
+enum NewcomerCall { NONE, LEFT, END }
 ## Żądanie logowania Google w toku (#292): powiązanie, logowanie innym kontem, wylogowanie odrzuconego.
 enum GoogleCall { NONE, LINK, SIGN_IN, LOGOUT }
 
@@ -272,6 +276,13 @@ var _tax: HTTPRequest
 var _tax_call: int = TaxCall.NONE
 ## Najwcześniejsze następne pobranie stanu skrzyni (Time.get_ticks_msec): po połączeniu od razu, potem co REFRESH_S.
 var _tax_next_ticks := 0
+## Ochrona nowego gracza (#1124) idzie osobnym połączeniem, naraz jedno żądanie.
+var _newcomer: HTTPRequest
+var _newcomer_call: int = NewcomerCall.NONE
+## Najwcześniejsze następne pobranie stanu ochrony (Time.get_ticks_msec): po połączeniu od razu, potem co REFRESH_S.
+var _newcomer_next_ticks := 0
+## Konto, którego ochrona już się skończyła: jej stan się nie zmieni, więc gra go nie pobiera.
+var _newcomer_ended_user := ""
 ## Dar władcy (#49) idzie osobnym połączeniem, naraz jedno żądanie (LoginRewardNet.Action).
 var _gift: HTTPRequest
 var _gift_call: int = LoginRewardNet.Action.NONE
@@ -385,6 +396,8 @@ var sent_requests: Array[Dictionary] = []
 var mail_requests: Array[Dictionary] = []
 ## Testy: żądania skrzyni Poborcy (#372) poza `sent_requests`, bo stan pobiera się sam po połączeniu.
 var tax_requests: Array[Dictionary] = []
+## Testy: ścieżki żądań ochrony nowego gracza (#1124) poza `sent_requests`, bo stan pobiera się sam po połączeniu.
+var newcomer_requests: Array[String] = []
 ## Testy: żądania Daru władcy (#49) poza `sent_requests` (action, body).
 var gift_requests: Array[Dictionary] = []
 ## Testy: pobrania flag (#280) poza `sent_requests`, żeby nie mieszały się z kolejnością synchronizacji.
@@ -489,6 +502,10 @@ func _ready() -> void:
 	_tax.timeout = TIMEOUT_S
 	add_child(_tax)
 	_tax.request_completed.connect(_on_tax_completed)
+	_newcomer = HTTPRequest.new()
+	_newcomer.timeout = TIMEOUT_S
+	add_child(_newcomer)
+	_newcomer.request_completed.connect(_on_newcomer_completed)
 	_gift = HTTPRequest.new()
 	_gift.timeout = TIMEOUT_S
 	add_child(_gift)
@@ -560,6 +577,9 @@ func _process(delta: float) -> void:
 			load_mail()
 	if state == State.ONLINE and _tax_call == TaxCall.NONE and ticks >= _tax_next_ticks:
 		load_tax()
+	if state == State.ONLINE and _newcomer_call == NewcomerCall.NONE and ticks >= _newcomer_next_ticks \
+			and _newcomer_ended_user != user_id():
+		_newcomer_send(NewcomerCall.LEFT, NewcomerNet.LEFT_PATH)
 	if state == State.ONLINE and _gift_call == LoginRewardNet.Action.NONE and ticks >= _gift_next_ticks:
 		load_login_reward()
 	if _push_wait > 0.0:
@@ -1652,6 +1672,47 @@ func _tax_send(call: int, path: String, body: String = "{}") -> bool:
 func _on_tax_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_tax(_tax_call, result, code, body.get_string_from_utf8())
+
+
+## Rezygnacja z ochrony nowego gracza (#1124) przy wyłączeniu samouczka; po sukcesie `newcomer_loaded(0)`. False: brak
+## sieci albo stan ochrony jest w drodze. Wtedy gra ponawia rezygnację po następnym `newcomer_loaded`.
+func end_newcomer_protection() -> bool:
+	return _newcomer_send(NewcomerCall.END, NewcomerNet.END_PATH)
+
+
+## Obsługa odpowiedzi ochrony (bez sieci, wołana też z testów).
+func handle_newcomer(call: int, result: int, code: int, body: String) -> void:
+	_newcomer_call = NewcomerCall.NONE
+	_newcomer_next_ticks = Time.get_ticks_msec() + NewcomerNet.REFRESH_S * 1000
+	if outcome_of(result, code) != Outcome.OK:
+		return
+	var left := 0 if call == NewcomerCall.END else NewcomerNet.parse_left(SupabaseConfig.parse_json(body))
+	if left == NewcomerNet.UNKNOWN:
+		return
+	if left == 0:
+		_newcomer_ended_user = user_id()
+	newcomer_loaded.emit(left)
+
+
+func _newcomer_send(call: int, path: String) -> bool:
+	if _newcomer_call != NewcomerCall.NONE or not is_online() or user_id().is_empty():
+		return false
+	_newcomer_call = call
+	if fake_transport:
+		newcomer_requests.append(path)
+		return true
+	if _newcomer == null:
+		_newcomer_call = NewcomerCall.NONE
+		return false
+	var err := _newcomer.request(config.url + path, rest_headers(), HTTPClient.METHOD_POST, "{}")
+	if err != OK:
+		handle_newcomer(call, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_newcomer_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_newcomer(_newcomer_call, result, code, body.get_string_from_utf8())
 
 
 ## Stan Daru władcy (#49, akcja `status`); odpowiedź w `login_reward_loaded`. False: brak sieci albo inne żądanie

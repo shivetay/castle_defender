@@ -148,7 +148,7 @@ func test_layout_fits_the_screen() -> bool:
 			SettingsPanel.AD_PRIVACY_SAVED, AdNet.error_text("privacy_not_required"), AdNet.error_text("privacy_unavailable"),
 			Lang.t(SettingsPanel.AD_PRIVACY_AD_RUNNING), SettingsPanel.footer_text(C.State.CONNECTING)]:
 		assert_true(PixelFont.text_width(t) <= SettingsPanel.WIDTH - 2 * PixelUi.PANEL_BORDER - 4, "„%s” mieści się w okienku" % t)
-	for t: String in [SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.ACCOUNT_SWITCH_TEXT,
+	for t: String in [SettingsPanel.CONFIRM_TEXT, SettingsPanel.TUTORIAL_CONFIRM_TEXT, SettingsPanel.TUTORIAL_WARNING, SettingsPanel.ACCOUNT_SWITCH_TEXT,
 			SettingsPanel.ACCOUNT_SWITCH_WARNING, SettingsPanel.RESET_WARNING, SettingsPanel.RESET_WAIT, SettingsPanel.RESET_OFFLINE,
 			SettingsPanel.RESET_BUSY, SettingsPanel.RESET_ATTACK, SettingsPanel.RESET_LIMIT, SettingsPanel.RESET_UPDATE,
 			SettingsPanel.RESET_FAILED]:

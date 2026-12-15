@@ -78,6 +78,7 @@ const RESET_LIMIT := "Od nowa najwyżej raz na 10 minut"
 const RESET_UPDATE := "Zaktualizuj grę w sklepie"
 const RESET_FAILED := "Kancelaria odmówiła, spróbuj później"
 const TUTORIAL_CONFIRM_TEXT := TutorialPrompt.QUESTION
+const TUTORIAL_WARNING := "Stracisz 24 h ochrony przed atakami"
 const TUTORIAL_ON := "Samouczek: wł."
 const TUTORIAL_OFF := "Samouczek: wył."
 const TUTORIAL_YES := "Tak, wyłącz"
@@ -163,6 +164,8 @@ var screen := Screen.SETTINGS
 var language := 0
 ## Czy samouczek jest włączony (ustawia go main.gd z profilu).
 var tutorial_on := true
+## Wyłączenie samouczka kończy ochronę nowego gracza (#1124): pytanie o nie pokazuje ostrzeżenie.
+var warn_protection := true
 ## Czy dźwięk jest włączony (#475); ustawia go main.gd z profilu.
 var sound_on := true
 ## Czy przyciski z ikoną pokazują dymek z nazwą (#758); ustawia go main.gd z profilu.
@@ -658,6 +661,7 @@ func activate(t: int) -> void:
 		Target.TUTORIAL:
 			if tutorial_on:
 				screen = Screen.CONFIRM_TUTORIAL
+				hint = Lang.t(TUTORIAL_WARNING) if warn_protection else ""
 			else:
 				tutorial_on = true
 				tutorial_changed.emit(true)

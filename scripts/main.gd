@@ -125,6 +125,8 @@ var _version_asked_s := 0
 ## Mini-samouczek UI (#251): stan z profilu (TutorialHints.State) i okno z pytaniem, póki otwarte.
 var tutorial_state: int = TutorialHints.State.ASK
 var tutorial_prompt: TutorialPrompt
+## Ochrona nowego gracza (#1124): sekundy do końca z ostatniej odpowiedzi serwera albo NewcomerNet.UNKNOWN.
+var _newcomer_left := NewcomerNet.UNKNOWN
 var build_panel: BuildPanel
 var queue_panel: QueuePanel
 ## Ile fal samouczka PvE (#16) gracz obronił; trwająca bitwa (null poza bitwą).
@@ -851,6 +853,7 @@ func _ready() -> void:
 	net.legacy_loaded.connect(_on_legacy_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
+	net.newcomer_loaded.connect(_on_newcomer_loaded)
 	net.tax_claimed.connect(_on_tax_claimed)
 	net.tax_percent_set.connect(_on_tax_percent_set)
 	net.login_reward_loaded.connect(_on_gift_loaded)
@@ -4381,6 +4384,7 @@ func _ask_tutorial() -> void:
 	if not TutorialHints.should_ask(tutorial_state, pve_cleared) or tutorial_prompt != null:
 		return
 	tutorial_prompt = TutorialPrompt.new()
+	tutorial_prompt.warn_protection = NewcomerNet.warns(_newcomer_left)
 	# ostatnie dziecko warstwy UI: Godot wywołuje _input od ostatniego węzła w drzewie, więc dotyk trafia
 	# najpierw tutaj (jak onboarding i info_popup)
 	hud.get_parent().add_child(tutorial_prompt)
@@ -4646,6 +4650,19 @@ func _on_tutorial_changed(on: bool) -> void:
 	settings_panel.tutorial_on = on
 	hud.message = Lang.t("Samouczek włączony") if on else Lang.t("Samouczek wyłączony")
 	_refresh_tutorial()
+	if not on and NewcomerNet.warns(_newcomer_left) and net != null:
+		net.end_newcomer_protection()
+
+
+## Ochrona nowego gracza (#1124): od niej zależy ostrzeżenie przy wyłączaniu samouczka. Rezygnacja, która nie doszła
+## (brak sieci), idzie ponownie, dopóki samouczek jest wyłączony, a serwer dalej chroni.
+func _on_newcomer_loaded(left_s: int) -> void:
+	_newcomer_left = left_s
+	settings_panel.warn_protection = NewcomerNet.warns(left_s)
+	if tutorial_prompt != null:
+		tutorial_prompt.warn_protection = NewcomerNet.warns(left_s)
+	if left_s > 0 and tutorial_state == TutorialHints.State.OFF:
+		net.end_newcomer_protection()
 
 
 func _set_tutorial(state: int) -> void:
