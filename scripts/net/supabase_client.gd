@@ -2266,7 +2266,10 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			# wiersza gracza nie ma, więc żaden zapis już nie przejdzie (#501): bez pętli konfliktów
 			_account_lost()
 			return
-		if code == CastleSync.REJECTED_HTTP and call == CastleCall.PUSH and body.contains(CastleSync.RULER_LOCKED):
+		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT) \
+				and body.contains(CastleSync.RULER_LOCKED):
+			if call == CastleCall.INSERT:
+				_checked_user = ""  # zamku na serwerze nie ma: po poprawce władcy znowu odczyt i założenie
 			_castle_ruler_locked()
 			return
 		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT):

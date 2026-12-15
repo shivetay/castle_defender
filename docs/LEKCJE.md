@@ -113,5 +113,8 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Dlaczego przeszło:** `test_rejected_insert_stops_sync` pilnował tylko braku pętli zapisów.
 - **Rodzeństwo:** atak, zwiad, sklep i poczta też wymagają zamku na serwerze i dalej odpowiadają błędem po dotknięciu;
   okienko po odmowie mówi o tym raz na uruchomienie. Limity serwera bez zmian.
-- **Strażnik:** `tests/test_castle_sync.gd` (`test_rejected_insert_stops_sync`, `test_rejected_push_restores_from_server`)
+  Odmowa `ruler_locked` przy zakładaniu zamku też zatrzymywała synchronizację, choć wystarczy poprawić władcę; teraz
+  działa jak przy kolejnych zapisach.
+- **Strażnik:** `tests/test_castle_sync.gd` (`test_rejected_insert_stops_sync`, `test_rejected_push_restores_from_server`,
+  `test_ruler_locked_insert_waits_for_fix`)
   i `tests/test_login_reward.gd` (`test_refused_castle_disables_claim`).

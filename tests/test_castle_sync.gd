@@ -450,6 +450,29 @@ func test_ruler_locked_push_waits_for_fix() -> bool:
 	return true
 
 
+## `ruler_locked` przy założeniu zamku (wyzwalacz działa też na INSERT): gra poprawia władcę i zakłada zamek znowu,
+## zamiast kazać graczowi zaczynać od nowa z tym samym władcą.
+func test_ruler_locked_insert_waits_for_fix() -> bool:
+	var c := _client()
+	var locked: Array = []
+	var rejected: Array = []
+	c.ruler_locked.connect(func() -> void: locked.append(true))
+	c.castle_rejected.connect(func() -> void: rejected.append(true))
+	_sync(c, 1)
+	_reply_no_castle(c)
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.INSERT, "założenie")
+	_reply(c, 422, {"code": "PT422", "message": CastleSync.RULER_LOCKED})
+	assert_eq([locked.size(), rejected.size()], [1, 0], "władca do poprawy, zamek nie odrzucony")
+	assert_true(not c.is_castle_refused(), "bez okienka o odrzuconym zamku")
+	_sync(c, 2)
+	c._process(SupabaseClient.PUSH_INTERVAL_S + 0.1)
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.GET, "odczyt po poprawce")
+	_reply(c, 200, [])
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.INSERT, "poprawiony zamek zakłada się znowu")
+	_done(c)
+	return true
+
+
 ## Odrzucone założenie zamku (na serwerze nic nie ma): synchronizacja stoi, bez pętli zapisów.
 func test_rejected_insert_stops_sync() -> bool:
 	var c := _client()

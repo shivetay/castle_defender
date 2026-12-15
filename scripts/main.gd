@@ -259,6 +259,8 @@ var _tax_reward_due := false
 ## Dar władcy (#49, ADR 0119): okno, ostatni stan z serwera i nagroda w drodze do zapisu zamku.
 var login_reward_panel: LoginRewardPanel
 var _gift: LoginRewardNet.Status = null
+## Serwer odrzucił założenie zamku, a okienko o tym jeszcze się nie pokazało.
+var _refused_notice_due := false
 var _gift_reward_due := false
 ## Chwila (Time.get_ticks_msec) próby przyłożenia czekającego przyspieszenia daru do budowy w toku; -1: brak.
 ## Zapis zamku z nowym zleceniem musi najpierw dojść na serwer, więc próba idzie po GIFT_BUILD_DELAY_MS.
@@ -1133,6 +1135,7 @@ func _process(delta: float) -> void:
 		_wagon_check_left = WAGON_CHECK_S
 		ambient.wagon = net != null and net.is_merchant_here()
 	_pump_gift()
+	_pump_refused_notice()
 	# mieszkańcy i straż schodzą z widoku na czas bitwy na własnym zamku; flagi znikają ze zburzonych budynków
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
@@ -3606,9 +3609,15 @@ func _on_castle_rejected() -> void:
 		return
 	# na serwerze nie ma żadnego zamku do przywrócenia (LEKCJE, L8): gracz dowiaduje się, czemu dary i ataki stoją
 	login_reward_panel.set_refused(true)
-	if not hud.battle and battle_view == null:
-		info_popup.get_parent().move_child(info_popup, -1)  # nad otwartym panelem
-		info_popup.open(Lang.t(CASTLE_REFUSED_TITLE), PackedStringArray(CASTLE_REFUSED_LINES.map(Lang.t)))
+	_refused_notice_due = true
+
+
+## Okienko o odrzuconym zamku czeka, aż gracz zobaczy mapę: bez bitwy, panelu, ekranu tytułowego i innego okienka.
+func _pump_refused_notice() -> void:
+	if not _refused_notice_due or not _can_show_notice() or info_popup.visible or is_instance_valid(_title_layer):
+		return
+	_refused_notice_due = false
+	info_popup.open(Lang.t(CASTLE_REFUSED_TITLE), PackedStringArray(CASTLE_REFUSED_LINES.map(Lang.t)))
 
 
 # --- Ustawienia obrony (#19) -------------------------------------------------------------------------
