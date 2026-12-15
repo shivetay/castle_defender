@@ -21,6 +21,9 @@ W Google Cloud (projekt `dunhold-game`) jest włączone Google Play Android Deve
 2. Wydanie ma status **completed** (testerzy dostają je od razu), nazwę równą wersji i opis „Co nowego”
    z `CHANGELOG.md` (`version.py notes`): język pl-PL, bez adresów, numerów PR-ów i znaczników nagłówków,
    najwyżej 500 znaków.
+   **Zmiana 2026-12-15 (decyzja właścicielki):** opis pochodzi z `docs/opisy-play/X.Y.Z.md`, pisanego dla graczy
+   po polsku i angielsku w PR-ze wydania, i idzie jako pl-PL, en-US i en-GB. Changelog (tylko pl-PL) zostaje, gdy
+   pliku nie ma.
 3. Wgrywa własny skrypt `tools/play_upload.py` z bibliotekami `google-auth` i `google-api-python-client`
    w przypiętych wersjach (`tools/requirements-play.txt`), a nie akcja z Marketplace. Skrypt nie przyjmuje
    ścieżki `production`; przy błędzie usuwa edycję, więc w Play Console nic nie zostaje w połowie.

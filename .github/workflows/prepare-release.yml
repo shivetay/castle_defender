@@ -55,6 +55,8 @@ jobs:
             echo
             echo "Po merge'u workflow Tag wydania sam utworzy tag \`v${VERSION}\` i uruchomi Wydanie (APK, pack i GitHub Release)."
             echo
+            echo "Przed merge'em dodaj w tym PR \`docs/opisy-play/${VERSION}.md\` (opis dla graczy po polsku i angielsku do Google Play)."
+            echo
             echo "---"
             echo
             cat "$RUNNER_TEMP/notes.md"
