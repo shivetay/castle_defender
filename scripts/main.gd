@@ -149,8 +149,11 @@ var _healed := 0
 ## Skład oddziałów `_battle_ids` ([rodzaj, liczba]) z chwili startu bitwy: do strat i capacity łupu (#25). Kto wyszkoli
 ## się później, w bitwie nie walczy.
 var _battle_army: Array = []
-## Ile oddziałów `_battle_army` idzie w 1. fali ataku na zamek-bota (#691).
-var _battle_front := 0
+## Armia ataku na zamek-bota z chwili otwarcia planu: skład, id oddziałów w tej samej kolejności i ile z nich idzie
+## w 1. fali (#691). Kto wyszkoli się podczas planowania, zostaje w domu.
+var _bot_army: Array = []
+var _bot_ids: Array[int] = []
+var _bot_front := 0
 ## Atak na zamek-cel (#17): zapisany plan, ile zamków gracz już zdobył, ekran planu i zamek-cel.
 var attack_plan := AttackPlan.new()
 var bots_beaten := 0
@@ -2201,14 +2204,14 @@ func _attack_front() -> int:
 func _plan_front(army: Array, player: PlayerCastle) -> int:
 	if player != null:
 		return mini(player.waves.x, army.size()) if player.waves.x > 0 else army.size()
-	return clampi(_attack_front(), mini(1, army.size()), army.size())
+	return clampi(_bot_front, mini(1, army.size()), army.size())
 
 
 ## Fale ataku do bitwy bez serwera (#691): Vector2i(1. fala, limit epoki) albo ZERO bez rezerw.
 func _attack_waves(army: Array) -> Vector2i:
-	if _battle_front <= 0 or _battle_front >= army.size():
+	if _bot_front <= 0 or _bot_front >= army.size():
 		return Vector2i.ZERO
-	return Vector2i(_battle_front, AttackPlan.max_squads(grid.age()))
+	return Vector2i(_bot_front, AttackPlan.max_squads(grid.age()))
 
 
 ## Id oddziałów ataku w kolejności wejścia do bitwy (1. fala, potem rezerwy, #691): wybór gracza w limitach epoki,
@@ -2220,6 +2223,10 @@ func _attack_ids() -> Array[int]:
 ## Planuj na ekranie celów: najpierw Skład wyprawy, potem plan (bot `index`) albo start ataku na gracza `player`.
 func _pick_army(index: int, player: TargetSearch.Target, from_list: bool) -> void:
 	if _starting:
+		return
+	if _bot_waiting:
+		# start porzuconej wyprawy jest jeszcze w drodze: jego odpowiedź nie może trafić na nowy plan
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 		return
 	_tick()
 	var available := recruitment.attack_ids(defense.garrison_ids())
@@ -2709,7 +2716,7 @@ func _open_attack(index: int) -> void:
 
 
 ## Ekran planu na zamku `bot` (zamek-bot albo kopia zamku gracza `player`). Zmiana celu czyści cele
-## i trasy oddziałów z planu. Przy graczu plan dotyczy armii wysłanej w `start_attack`.
+## i trasy oddziałów z planu. Przy graczu plan dotyczy armii wysłanej w `start_attack`, przy bocie armii z tej chwili.
 func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	if player != null:
 		for o in attack_plan.orders:
@@ -2718,7 +2725,11 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 		attack_plan.side2 = -1
 	_player = player
 	_open_sides(bot, player)
-	var army := player.army if player != null else _attack_army()
+	if player == null:
+		_bot_army = _attack_army()
+		_bot_ids = _attack_ids()
+		_bot_front = _attack_front()
+	var army := player.army if player != null else _bot_army
 	bot_picker.visible = false
 	target_picker.visible = false
 	var intel := _scout_intel(bot, player, army)
@@ -2799,6 +2810,10 @@ func _on_attack_back() -> void:
 
 ## Wróć: koniec planowania, widok własnego zamku. Plan zostaje zapisany.
 func _close_attack() -> void:
+	if _bot_waiting and _castle_wait.is_waiting():
+		# wyprawa na bota nie poszła jeszcze na serwer: wyjście z planu ją porzuca
+		_castle_wait.cancel()
+		_bot_waiting = false
 	planner.visible = false
 	attack_panel.visible = false
 	hud.overlay = false
@@ -2827,14 +2842,15 @@ func _on_battle_states(states: Dictionary) -> void:
 
 ## Atakuj: bitwa na zamku-celu według planu. Ekran planu chowa się, a mapa celu zostaje.
 func _on_attack_launched() -> void:
-	# na gracza idzie armia ze startu: kto wyszkolił się podczas planowania, zostaje w domu
-	var army := _player.army if _player != null else _attack_army()
+	# idzie armia, dla której powstał plan: kto wyszkolił się podczas planowania, zostaje w domu
+	var army := _player.army if _player != null else _bot_army
 	# plan tylko dla 1. fali (#691): rezerwy dostają rozkazy w bitwie
 	var problem := attack_plan.problem(_plan_front(army, _player), grid.age(), research, AttackPlanner.unit_list(army))
 	if army.is_empty():
 		problem = _no_army_message()
-	if problem.is_empty() and _player != null:
-		problem = player_attack_problem(_player, recruitment, _player_ids, _now_s())
+	if problem.is_empty():
+		problem = player_attack_problem(_player, recruitment, _player_ids, _now_s()) if _player != null \
+				else army_problem(recruitment, _bot_ids, army)
 	if not problem.is_empty():
 		hud.message = problem
 		return
@@ -2856,9 +2872,8 @@ func _on_attack_launched() -> void:
 		return
 	if _player == null and _bot_waiting:
 		return  # bitwa z botem czeka już na start na serwerze (#413)
-	_battle_ids = _player_ids if _player != null else _attack_ids()
+	_battle_ids = _player_ids if _player != null else _bot_ids
 	_battle_army = army
-	_battle_front = _attack_front()
 	if _player != null:
 		# seed bitwy, obrona, plan i badania z serwera (#240, #29): ta sama bitwa co powtórka u obrońcy
 		_keep_interrupted(_player.attack_id, false, -1)
@@ -2962,12 +2977,18 @@ func _on_player_launched(launch: Dictionary, error: String) -> void:
 	_on_attack_launched()
 
 
-## Czemu atak na gracza nie może ruszyć, albo pusty tekst: oddziały `ids` muszą dalej mieć armię ze `start_attack`
-## (serwer liczy ocalałych względem niej; wyszkoleni później nie przeszkadzają), a plan nie może trwać dłużej
-## niż PlayerCastle.PLAN_LIMIT_S.
+## Czemu atak z planu nie może ruszyć, albo pusty tekst: oddziały `ids` muszą dalej mieć skład `army` z planu
+## (wyszkoleni później nie przeszkadzają).
+static func army_problem(recruitment: Recruitment, ids: Array[int], army: Array) -> String:
+	return "" if recruitment.still_has(ids, army) else Lang.t("Armia się zmieniła: wybierz cel jeszcze raz")
+
+
+## To samo dla ataku na gracza: armia ze `start_attack` (serwer liczy ocalałych względem niej), a plan nie może trwać
+## dłużej niż PlayerCastle.PLAN_LIMIT_S.
 static func player_attack_problem(player: PlayerCastle, recruitment: Recruitment, ids: Array[int], now_s: int) -> String:
-	if not recruitment.still_has(ids, player.army):
-		return Lang.t("Armia się zmieniła: wybierz cel jeszcze raz")
+	var problem := army_problem(recruitment, ids, player.army)
+	if not problem.is_empty():
+		return problem
 	if not player.can_launch(now_s):
 		return Lang.t("Plan trwał za długo: wybierz cel jeszcze raz")
 	return ""
@@ -3367,7 +3388,7 @@ func _pve_ready() -> bool:
 ## Wynik ataku na gracza czekający na serwer albo poprzednia wyprawa w drodze mają pierwszeństwo.
 ## True: start poszedł i bitwa czeka na odpowiedź (#413).
 func _pve_begin(army: Array) -> bool:
-	if _pve_ready() and net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind, _battle_front):
+	if _pve_ready() and net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind, _bot_front):
 		_pve.begin(attack_target, army)
 		return true
 	return false

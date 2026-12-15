@@ -137,6 +137,42 @@ func test_smaller_squad_gets_no_trained() -> bool:
 	return true
 
 
+## Plan ataku na zamek-bota: szkolenie skończone podczas planowania nie blokuje ataku, mniejszy oddział tak.
+func test_bot_plan_keeps_army() -> bool:
+	var main := load("res://scripts/main.gd") as GDScript
+	var r := Recruitment.new()
+	var ids: Array[int] = [r.add_squad(U.AXE_WARRIOR, 8)]
+	var army := r.attack_squads()
+	r.squad(ids[0]).count = 9
+	r.add_squad(U.AXE_WARRIOR, 3)
+	assert_eq(main.army_problem(r, ids, army), "", "wyszkoleni podczas planowania nie przeszkadzają")
+	r.squad(ids[0]).count = 7
+	assert_true(not str(main.army_problem(r, ids, army)).is_empty(), "oddział mniejszy niż w planie")
+	return true
+
+
+## Przegląd main.gd: „Atakuj” nie czyta bieżącej armii zamku, tylko tę z otwarcia planu.
+func test_launch_uses_planned_army() -> bool:
+	var src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	var launch := src.split("func _on_attack_launched(")[1].split("\nfunc ")[0]
+	for call: String in ["_attack_army()", "_attack_ids()", "_attack_front()"]:
+		assert_true(not launch.contains(call), "%s dopiero po planie" % call)
+	var open := src.split("func _open_target(")[1].split("\nfunc ")[0]
+	for field: String in ["_bot_army = ", "_bot_ids = ", "_bot_front = "]:
+		assert_true(open.contains(field), "%s przy otwarciu planu" % field)
+	return true
+
+
+## Przegląd main.gd: wyjście z planu porzuca wyprawę, która czeka na zapis zamku, a start w drodze wstrzymuje nowy plan.
+func test_leaving_plan_drops_waiting_bot_start() -> bool:
+	var src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	var close := src.split("func _close_attack(")[1].split("\nfunc ")[0]
+	assert_true(close.contains("_castle_wait.cancel()") and close.contains("_bot_waiting = false"), "porzucona wyprawa")
+	var pick := src.split("func _pick_army(")[1].split("\nfunc ")[0]
+	assert_true(pick.contains("if _bot_waiting:"), "nowy plan dopiero po odpowiedzi")
+	return true
+
+
 ## Przegląd main.gd: żądanie sprawdzane w zapisie zamku nie idzie zaraz po flush(), tylko z funkcji, którą woła
 ## CastleWait.
 func test_castle_requests_go_through_wait() -> bool:
