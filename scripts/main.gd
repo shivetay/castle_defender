@@ -5934,7 +5934,7 @@ func _on_demolish_armed() -> void:
 		hud.cancel_demolish()
 		return
 	hud.message = Hud.demolish_confirm_text(grid.kinds[_selected_id], grid.levels[_selected_id],
-			grid.segment_ids(_selected_id).size())
+			grid.segment_ids(_selected_id).size(), defense.traps_lost_with(grid, grid.kinds[_selected_id]))
 	queue_redraw()
 
 

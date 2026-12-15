@@ -617,6 +617,13 @@ func trim_traps(grid: BuildGrid) -> int:
 	return extra
 
 
+## Ile pułapek zniknie po rozbiórce budynku rodzaju `kind` (#1120): tylko Warsztat oblężniczy podnosi ich limit.
+func traps_lost_with(grid: BuildGrid, kind: int) -> int:
+	if kind != BuildingTypes.Kind.SIEGE_WORKSHOP:
+		return 0
+	return maxi(0, traps.size() - TrapConfig.limit(grid.manor_level()))
+
+
 ## Przepisuje kratki pułapek do `grid.trap_cells` (#341): budynek nie stanie na pułapce.
 func mark_traps(grid: BuildGrid) -> void:
 	grid.trap_cells.clear()
