@@ -18,6 +18,8 @@ DB_TESTS = ROOT / "supabase" / "tests" / "database"
 # "plik:funkcja" w grze -> (funkcja serwera, która zna ten wydatek, test pgTAP zapisu zamku z tym wydatkiem).
 # Nowy wydatek: najpierw migracja i test pgTAP, potem wpis tutaj. Wpis bez nich tylko ukrywa błąd.
 COUNTED = {
+    "scripts/main.gd:_on_skip_pressed": ("quick_battle_gold_max", "unseen_gold_test.sql"),
+    "scripts/world/target_refresh.gd:pay": ("refresh_gold_max", "unseen_gold_test.sql"),
     "scripts/ui/defense_panel.gd:tap_trap": ("other_spend", "economy_growth_test.sql"),
     "scripts/world/build_queue.gd:buy_slot": ("build_flow", "queue_slots_test.sql"),
     "scripts/world/build_queue.gd:buy_building_slot": ("build_flow", "building_limits_test.sql"),
@@ -34,13 +36,6 @@ COUNTED = {
     "scripts/world/research.gd:buy_slot": ("research_spend", "research_queue_test.sql"),
     "scripts/world/research.gd:start": ("research_spend", "economy_growth_test.sql"),
     "scripts/world/scouting.gd:send": ("other_spend", "economy_growth_test.sql"),
-}
-
-# Serwer ich nie liczy: mieszczą się tylko w zapasie na niewidoczne wydatki (HIDE_SLACK, 20 złota odnawiane w godzinę).
-# Nie dopisuj tu nowych: kilka takich wydatków pod rząd przekracza zapas.
-ONLY_TOLERATED = {
-    "scripts/main.gd:_on_skip_pressed",  # szybka bitwa, 5 złota
-    "scripts/world/target_refresh.gd:pay",  # odświeżenie celów, 5, 5, 7, 9... złota
 }
 
 FUNC = re.compile(r"(?:static )?func (\w+)")
@@ -74,7 +69,7 @@ class ServerSpendTest(unittest.TestCase):
         found: set[str] = set()
         for path in (ROOT / "scripts").rglob("*.gd"):
             found |= spend_sites(path.read_text(encoding="utf-8"), path.relative_to(ROOT).as_posix())
-        known = set(COUNTED) | ONLY_TOLERATED
+        known = set(COUNTED)
         self.assertEqual(found - known, set(),
                          "Nowy wydatek w grze: serwer cofnie zamek (economy_hidden), póki bilans go nie zna. "
                          "Proces: docs/LEKCJE.md, L5")

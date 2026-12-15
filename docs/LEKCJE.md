@@ -28,7 +28,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Limit serwera liczony z zapisów (towary, surowce, czas, kredyt) | Test robi ciąg zapisów: co najmniej dwa, z krótką przerwą i kredytem po poprzednim, nie tylko jeden od zera | L1 |
 | Produkcja w grze (nowy przepis, drugie wejście, skupienie, kolejność w `RECIPES`) | Przejdź przez `goods_plan`, `goods_balance`, `consumption_max` i `focus_need`: co serwer zakłada o tym, czego użył telefon? Sprawdź skrajne wybory gracza (waga 0 i 4, brak jednego wejścia). Potem przegeneruj `goods_replay_test.sql` (`tools/make_goods_replay.gd`); nie obejmuje `consumption_max`, bo bilans surowców ma osobne testy | L1 |
 | Tolerancja i kredyt | Tolerancja jest na opóźnienia gracza. Własne przypuszczenie serwera (np. z czego powstał towar) nie może jej zużywać | L1 |
-| Nowy koszt albo wydatek w grze (`economy.spend`), także w PR „bez zmian w `supabase/`” | Najpierw migracja: bilans serwera (`build_flow`, `research_spend`, `other_spend`, `merge_food_max`) zna ten wydatek, a test pgTAP robi zapis zamku z tym spadkiem zapasu i bez niego. Potem wpis w `tools/test_server_spend.py`. Migracja jest na produkcji przed wydaniem gry | L5 |
+| Nowy koszt albo wydatek w grze (`economy.spend`), także w PR „bez zmian w `supabase/`” | Najpierw migracja: bilans serwera (`build_flow`, `research_spend`, `other_spend` albo osobna funkcja jak `merge_food_max`) zna ten wydatek, a test pgTAP robi zapis zamku z tym spadkiem zapasu i bez niego. Potem wpis w `tools/test_server_spend.py`. Migracja jest na produkcji przed wydaniem gry | L5 |
 | Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; po wciągnięciu `main` sprawdź, czy nikt nie zajął go wcześniej | L3 |
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
@@ -93,9 +93,10 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   zapisu tego wydatku nie znał. Tolerancja żywności zgłoszonego zamku to ok. 117.
 - **Dlaczego przeszło:** opis PR-a sprawdzał tylko, czy serwer nie zobaczy przyrostu armii, i uznał spadek żywności za
   bezpieczny. Spadek bez znanego wydatku serwer też odrzuca. Testy łączenia były tylko po stronie gry.
-- **Rodzeństwo:** przejrzano wszystkie wydatki w grze. Serwer nie liczy jeszcze szybkiej bitwy (5 złota) i odświeżania
-  celów (5, 5, 7, 9... złota): mieszczą się tylko w zapasie 20 złota na godzinę, więc kilka pod rząd może dać to samo.
-  Są w `ONLY_TOLERATED`. Pułapki i zwiad serwer liczył, ale bez testu; testy dopisano.
+- **Rodzeństwo:** przejrzano wszystkie wydatki w grze. Serwer nie liczył też szybkiej bitwy (5 złota) i odświeżania
+  celów (5, 5, 7, 9... złota): mieściły się tylko w zapasie 20 złota na godzinę, więc cztery odświeżenia pod rząd dawały
+  to samo. Poprawione razem. Pułapki i zwiad serwer liczył, ale bez testu; testy dopisano.
 - **Strażnik:** `tools/test_server_spend.py` szuka w kodzie gry każdego wydatku i pada, gdy któryś nie ma funkcji
   serwera i testu pgTAP (bez wpisu `merge` pada). Zapis zamku z łączeniem sprawdza
-  `supabase/tests/database/squad_merge_test.sql`. Poprawka: `20270214100000_squad_merge_food.sql`.
+  `supabase/tests/database/squad_merge_test.sql`, a złoto `unseen_gold_test.sql`. Poprawka:
+  `20270214100000_unseen_spend.sql`.

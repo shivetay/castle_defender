@@ -1,5 +1,7 @@
--- Łączenie oddziałów (Połącz, #1080) w bilansie zapisu zamku (docs/LEKCJE.md, L5).
+-- Wydatki gry, których bilans zapisu zamku nie znał (docs/LEKCJE.md, L5): łączenie oddziałów (Połącz, #1080),
+-- odświeżenie celów (Nowe, #313) i szybka bitwa (#260).
 --
+-- Łączenie oddziałów:
 -- Gra bierze 250 żywności za każdy wchłonięty oddział (RecruitmentConfig.MERGE_FOOD), a bilans o tym nie wiedział:
 -- spadek żywności bez widocznego wydatku dawał `economy_hidden` (PT422) i telefon przywracał zamek z serwera.
 --
@@ -12,6 +14,15 @@
 -- Oddział znika też bez łączenia (wyjście na zwiad, polegli, rozbiórka koszar), dlatego kwota tylko tłumaczy spadek
 -- żywności (`economy_hidden`). Do przyrostu (`economy_too_fast`) się nie liczy: uczciwy zapis ze zwiadem dostałby
 -- wydatek, którego nie było. Kto pominie opłatę, nic nie zyska: podział na oddziały nie zmienia liczby jednostek.
+--
+-- Odświeżenie celów i szybka bitwa mieściły się tylko w zapasie na niewidoczne wydatki (20 złota na godzinę), więc
+-- kilka pod rząd dawało to samo co łączenie. Też tylko tłumaczą spadek:
+-- - `private.refresh_gold_max`: cena odświeżeń, o które urósł licznik dnia w zapisie (`refresh`), najwyżej 20 na zapis
+--   i tylko do jutrzejszego dnia według serwera (strefy czasowe do UTC+14); licznik cofnięty o dzień nic nie daje,
+-- - `private.quick_battle_gold_max`: 5 złota za każdy atak i każdą falę, które trwały od poprzedniego zapisu. Znacznika
+--   `quick` jeszcze nie ma, bo gra zapisuje zamek przed końcem bitwy. Bitwa bez końca liczy się 10 minut, jak w
+--   `end_attack`. Górną granicę złota dalej obniża znacznik (`private.ruler_gold_left`).
+-- Złoto, które tak ubyło, nie wraca, bo kontrola przyrostu jest bez zmian.
 
 create function private.merge_food_max(p_old jsonb, p_new jsonb)
 returns bigint
@@ -57,8 +68,56 @@ comment on function private.merge_food_max(jsonb, jsonb) is
   'Najwięcej żywności, jaką mogło kosztować łączenie oddziałów między zapisami (#1080): 250 za każdy ubyły oddział rodzaju.';
 revoke all on function private.merge_food_max(jsonb, jsonb) from public, anon, authenticated;
 
+create function private.refresh_gold_max(p_old jsonb, p_new jsonb)
+returns bigint
+language plpgsql
+stable
+set search_path = ''
+as $$
+declare
+  v_old_day bigint := private.json_int(p_old -> 'refresh' -> 'day', 0, 1000000);
+  v_day bigint := private.json_int(p_new -> 'refresh' -> 'day', 0, 1000000);
+  v_count bigint := private.json_int(p_new -> 'refresh' -> 'count', 0, 1000);
+  v_from bigint := 0;
+begin
+  if v_day is null or v_count is null or v_day < coalesce(v_old_day, 0)
+      or v_day > floor(extract(epoch from now()) / 86400) + 1 then
+    return 0;
+  end if;
+  if v_day = v_old_day then
+    v_from := coalesce(private.json_int(p_old -> 'refresh' -> 'count', 0, 1000), 0);
+  end if;
+  -- TargetRefresh.cost_for: BASE_COST = 5, STEP = 2, FLAT_COUNT = 2 (5, 5, 7, 9, 11...)
+  return (select coalesce(sum(5 + 2 * greatest(n - 1, 0)), 0)
+    from generate_series(v_from, least(v_count, v_from + 20) - 1) n)::bigint;
+end;
+$$;
+
+comment on function private.refresh_gold_max(jsonb, jsonb) is
+  'Złoto za odświeżenia celów (#313) między zapisami, z licznika dnia w zapisie zamku; najwyżej 20 odświeżeń na zapis.';
+revoke all on function private.refresh_gold_max(jsonb, jsonb) from public, anon, authenticated;
+
+create function private.quick_battle_gold_max(p_player uuid, p_since timestamptz)
+returns bigint
+language sql
+stable
+set search_path = ''
+as $$
+  -- QUICK_BATTLE_GOLD = 5
+  select 5 * ((select count(*) from public.attacks a
+      where a.attacker_id = p_player and a.started_at > p_since - interval '1 hour'
+        and coalesce(a.finished_at, a.started_at + interval '10 minutes') >= p_since)
+    + (select count(*) from public.pve_wave_runs w
+      where w.player_id = p_player and w.started_at > p_since - interval '1 hour'
+        and coalesce(w.finished_at, w.started_at + interval '10 minutes') >= p_since))
+$$;
+
+comment on function private.quick_battle_gold_max(uuid, timestamptz) is
+  'Najwięcej złota, jakie mogły kosztować szybkie bitwy (#260) od p_since: 5 za każdy atak i każdą falę gracza w tym czasie.';
+revoke all on function private.quick_battle_gold_max(uuid, timestamptz) from public, anon, authenticated;
+
 -- ---------------------------------------------------------------------------------------------
--- Bilans zapisu: jak w `*_pve_endless_rewards.sql`, z `v_merge` przy spadku żywności
+-- Bilans zapisu: jak w `*_pve_endless_rewards.sql`, z `v_merge` przy spadku żywności i `v_gold` przy spadku złota
 -- ---------------------------------------------------------------------------------------------
 
 create or replace function private.check_castle_resources()
@@ -93,6 +152,7 @@ declare
   v_build_refund bigint[] := array[0, 0, 0, 0];
   v_other bigint[] := array[0, 0, 0, 0];
   v_merge bigint := 0;
+  v_gold bigint := 0;
   v_cap bigint;
   v_spend numeric;
   v_tol numeric;
@@ -170,6 +230,10 @@ begin
         v_other := private.other_spend(v_old, new.data);
         v_merge := private.merge_food_max(v_old, new.data);
       end if;
+      if v_has_old and v_new_amounts[4] < v_old_amounts[4] then
+        v_gold := private.refresh_gold_max(v_old, new.data)
+          + private.quick_battle_gold_max(new.player_id, old.updated_at);
+      end if;
       v_cap := private.castle_capacity(new.data);
       for i in 1 .. 4 loop
         v_spend := v_build_spend[i] + v_other[i] + case when i = 4 and tg_op = 'UPDATE'
@@ -203,8 +267,9 @@ begin
           v_base := case when i < 4 then least(v_old_amounts[i], v_cap) else v_old_amounts[i] end;
           v_slack := v_hide[i] + least(v_hide_tol * v_elapsed / 3600000.0, v_hide_tol)
             + v_new_amounts[i] - (v_base - v_spend - v_use[i] * v_elapsed / 3600000.0)
-            -- łączenie oddziałów (#1080) tylko tłumaczy spadek żywności; przy przyroście nie jest wymaganym wydatkiem
-            + case when i = 3 then v_merge else 0 end;
+            -- łączenie oddziałów, odświeżenie celów i szybka bitwa tylko tłumaczą spadek; przy przyroście nie są
+            -- wymaganym wydatkiem
+            + case i when 3 then v_merge when 4 then v_gold else 0 end;
           if v_slack < -v_hide_tol then
             raise exception 'economy_hidden' using errcode = 'PT422';
           end if;
