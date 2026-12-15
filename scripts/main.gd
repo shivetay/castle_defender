@@ -125,6 +125,8 @@ var _version_asked_s := 0
 ## Mini-samouczek UI (#251): stan z profilu (TutorialHints.State) i okno z pytaniem, póki otwarte.
 var tutorial_state: int = TutorialHints.State.ASK
 var tutorial_prompt: TutorialPrompt
+## Ochrona nowego gracza (#1124): sekundy do końca z ostatniej odpowiedzi serwera albo NewcomerNet.UNKNOWN.
+var _newcomer_left := NewcomerNet.UNKNOWN
 var build_panel: BuildPanel
 var queue_panel: QueuePanel
 ## Ile fal samouczka PvE (#16) gracz obronił; trwająca bitwa (null poza bitwą).
@@ -201,6 +203,8 @@ var _google_nonce := ""
 var push_prompt: PushPrompt
 ## Okno przed falą Oblężenia (#753): skład fali i nagroda, fala rusza po „Zacznij”.
 var siege_prompt: SiegePrompt
+## Ostrzeżenie przed atakiem na gracza, dopóki trwa ochrona nowego gracza (#1124).
+var attack_warning: AttackWarning
 var _push_token := ""
 ## Przełączniki znane serwerowi (push_switches: Ataki i Wóz kupca), -1: jeszcze nic nie wysłano.
 var _push_sent := -1
@@ -585,6 +589,9 @@ func _ready() -> void:
 	siege_prompt = SiegePrompt.new()
 	layer.add_child(siege_prompt)
 	siege_prompt.confirmed.connect(_on_siege_confirmed)
+	attack_warning = AttackWarning.new()
+	layer.add_child(attack_warning)
+	attack_warning.confirmed.connect(func() -> void: _on_player_target(_pick_player, true))
 
 	defense_panel = DefensePanel.new()
 	defense_panel.research = research
@@ -851,6 +858,7 @@ func _ready() -> void:
 	net.legacy_loaded.connect(_on_legacy_loaded)
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
+	net.newcomer_loaded.connect(_on_newcomer_loaded)
 	net.tax_claimed.connect(_on_tax_claimed)
 	net.tax_percent_set.connect(_on_tax_percent_set)
 	net.login_reward_loaded.connect(_on_gift_loaded)
@@ -2178,6 +2186,7 @@ func _update_battle() -> void:
 	if won and _battle_wave == PveWaves.COUNT - 1:
 		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
+		_give_up_protection()  # koniec samouczka kończy ochronę także po fali bez sieci (ADR 0166)
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
 		hud.message += xp_note(xp)
@@ -2646,7 +2655,8 @@ func _on_bot_list_closed() -> void:
 
 ## Karta gracza (#240): serwer zaczyna atak (`start_attack`) i oddaje kopię zamku i obrony gracza,
 ## a plan otwiera się dopiero z tą kopią. Do odpowiedzi ekran celów zostaje, a armia jest nietknięta.
-func _on_player_target(target: TargetSearch.Target) -> void:
+## Start kończy ochronę nowego gracza (#1124), więc chroniony gracz najpierw to potwierdza (`accepted`).
+func _on_player_target(target: TargetSearch.Target, accepted: bool = false) -> void:
 	if _starting:
 		return
 	var army := _attack_army()
@@ -2663,6 +2673,9 @@ func _on_player_target(target: TargetSearch.Target) -> void:
 		return
 	if net.is_attack_pending():
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
+		return
+	if not accepted and NewcomerNet.warns(_newcomer_left):
+		attack_warning.open(_newcomer_left)
 		return
 	_starting = true
 	_player_army = army
@@ -4381,6 +4394,7 @@ func _ask_tutorial() -> void:
 	if not TutorialHints.should_ask(tutorial_state, pve_cleared) or tutorial_prompt != null:
 		return
 	tutorial_prompt = TutorialPrompt.new()
+	tutorial_prompt.warn_protection = NewcomerNet.warns(_newcomer_left)
 	# ostatnie dziecko warstwy UI: Godot wywołuje _input od ostatniego węzła w drzewie, więc dotyk trafia
 	# najpierw tutaj (jak onboarding i info_popup)
 	hud.get_parent().add_child(tutorial_prompt)
@@ -4646,6 +4660,37 @@ func _on_tutorial_changed(on: bool) -> void:
 	settings_panel.tutorial_on = on
 	hud.message = Lang.t("Samouczek włączony") if on else Lang.t("Samouczek wyłączony")
 	_refresh_tutorial()
+	if not on:
+		_give_up_protection()
+
+
+## Koniec ochrony nowego gracza (#1124) po wyłączeniu albo ukończeniu samouczka. Czeka w profilu, aż serwer go
+## potwierdzi, także po ponownym włączeniu samouczka, i dotyczy tylko konta, które było wtedy na telefonie.
+func _give_up_protection() -> void:
+	if not NewcomerNet.warns(_newcomer_left) or net == null:
+		return
+	_write_given_up(NewcomerNet.given_up_by(net.user_id()))
+	net.end_newcomer_protection()
+
+
+## Stan ochrony nowego gracza z serwera: od niego zależą ostrzeżenia, a niepotwierdzony koniec idzie ponownie.
+func _on_newcomer_loaded(left_s: int) -> void:
+	_newcomer_left = left_s
+	settings_panel.protection_left = left_s
+	if tutorial_prompt != null:
+		tutorial_prompt.warn_protection = NewcomerNet.warns(left_s)
+	if not NewcomerNet.is_given_up(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), net.user_id()):
+		return
+	if left_s > 0:
+		net.end_newcomer_protection()
+	else:
+		_write_given_up("")
+
+
+func _write_given_up(given_up: String) -> void:
+	var err := PlayerProfile.write_protection_given_up(PlayerProfile.PATH, given_up)
+	if err != OK:
+		push_warning("Nie udało się zapisać rezygnacji z ochrony: %s" % error_string(err))
 
 
 func _set_tutorial(state: int) -> void:

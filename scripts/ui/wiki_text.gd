@@ -583,6 +583,7 @@ static func tutorial_entry() -> Entry:
 	e.body.append(Lang.t("Pasek Cel prowadzi przez pierwsze 10 minut: wojsko z Kwater, Drzewcarz i Toporniki, zadanie obrony i pierwsza fala Oblężenia."))
 	e.body.append(Lang.t("Po pierwszej fali ruszasz ze Stróży na Wyprawę na pierwszy zamek kampanii. Ramka pokazuje, czego dotknąć."))
 	e.body.append(Lang.t("Cele tylko podpowiadają i niczego nie blokują. Samouczek wyłączysz w Ustawieniach."))
+	e.body.append(Lang.t("Przez pierwszą dobę od założenia zamku inni gracze Cię nie zaatakują. Ochrona kończy się wcześniej, gdy ukończysz albo wyłączysz samouczek lub zaatakujesz gracza, i już nie wraca."))
 	return e
 
 

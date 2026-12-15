@@ -179,6 +179,7 @@ func test_english_buttons_fit() -> bool:
 		[ReplayPanel.BUTTON.x, [ReplayPanel.CLOSE_LABEL]],
 		[ResultPanel.BUTTON.x, [ResultPanel.CLOSE_LABEL, ResultPanel.DEFENSE_LABEL]],
 		[SiegePrompt.BUTTON.x, [SiegePrompt.START_LABEL, SiegePrompt.BACK_LABEL]],
+		[AttackWarning.BUTTON.x, [AttackWarning.ATTACK_LABEL, AttackWarning.BACK_LABEL]],
 		[DefenseNotice.BUTTON.x, [DefenseNotice.HISTORY_LABEL]],
 		[LoginRewardPanel.MAIN_W, [LoginRewardPanel.SPIN_LABEL, LoginRewardPanel.TAKE_LABEL, LoginRewardPanel.TAKEN_LABEL]],
 		[Hud.BUTTON_SIZE.x, [LoginRewardPanel.CLOSE_LABEL]],

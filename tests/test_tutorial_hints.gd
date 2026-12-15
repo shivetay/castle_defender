@@ -221,6 +221,7 @@ func test_prompt() -> bool:
 	var texts: Array[String] = [TutorialPrompt.QUESTION, TutorialPrompt.LATER_NOTE, TutorialHints.MAP_TIP,
 			TutorialHints.WAIT_BUILD_TIP, TutorialHints.WAIT_TRAIN_TIP]
 	texts.append_array(TutorialPrompt.LINES)
+	texts.append_array(TutorialPrompt.WARNING_LINES)
 	for t in texts:
 		assert_true(PixelFont.text_width(t) <= VIEW.x - 2 * Hud.CORNER_INSET, "„%s” mieści się na 320 px" % t)
 	var goal_w := int(Hud.goal_rect(Hud.CORNER_INSET, VIEW.x - Hud.CORNER_INSET, false).size.x) \
@@ -230,6 +231,7 @@ func test_prompt() -> bool:
 	var p := TutorialPrompt.new()
 	var got: Array[int] = []
 	p.answered.connect(func(keep: bool) -> void: got.append(1 if keep else 0))
+	p.warn_protection = false
 	p.open()
 	p.activate(TutorialPrompt.Target.TURN_OFF)
 	assert_true(not p.visible, "okno się zamyka")
@@ -237,6 +239,30 @@ func test_prompt() -> bool:
 	p.activate(TutorialPrompt.Target.KEEP)
 	assert_eq(got, [0, 1] as Array[int], "Wyłącz, potem Prowadź")
 	p.free()
+	return true
+
+
+## Ochrona nowego gracza (#1124): „Wyłącz” pokazuje ostrzeżenie, odmowa zostawia samouczek, a dopiero zgoda go wyłącza.
+func test_prompt_warns_about_protection() -> bool:
+	var T := TutorialPrompt.Target
+	var p := TutorialPrompt.new()
+	var got: Array[int] = []
+	p.answered.connect(func(keep: bool) -> void: got.append(1 if keep else 0))
+	p.open()
+	p.activate(T.TURN_OFF)
+	assert_true(p.visible and p.warning and got.is_empty(), "najpierw ostrzeżenie, bez odpowiedzi")
+	p.activate(T.KEEP)
+	assert_eq(got, [1] as Array[int], "odmowa zostawia samouczek")
+	p.open()
+	assert_true(not p.warning, "nowe otwarcie od pytania")
+	p.activate(T.TURN_OFF)
+	p.activate(T.TURN_OFF)
+	assert_eq(got, [1, 0] as Array[int], "zgoda wyłącza")
+	assert_true(not p.visible, "okno się zamyka")
+	p.free()
+	var rects := TutorialPrompt.button_rects(VIEW)
+	var off := rects[TutorialPrompt.targets().find(T.TURN_OFF)].get_center()
+	assert_eq(TutorialPrompt.target_at(off, VIEW, true), T.KEEP, "podwójne dotknięcie Wyłącz nie jest zgodą")
 	return true
 
 
@@ -251,6 +277,7 @@ func test_settings_toggle() -> bool:
 	assert_eq(m.screen, SettingsPanel.Screen.CONFIRM_TUTORIAL, "pytanie")
 	assert_eq(m.head(), TutorialPrompt.QUESTION, "nagłówek z pytaniem")
 	assert_eq(m.label(SettingsPanel.Target.CONFIRM_YES), SettingsPanel.TUTORIAL_YES, "Tak, wyłącz")
+	assert_eq(m.hint, SettingsPanel.TUTORIAL_WARNING_UNKNOWN, "bez odpowiedzi serwera ostrożnie (#1124)")
 	m.activate(SettingsPanel.Target.CONFIRM_NO)
 	assert_true(m.tutorial_on and got.is_empty(), "Nie zostawia samouczek")
 	m.activate(SettingsPanel.Target.TUTORIAL)
@@ -260,6 +287,13 @@ func test_settings_toggle() -> bool:
 	m.activate(SettingsPanel.Target.TUTORIAL)
 	assert_true(m.tutorial_on, "włączenie od razu")
 	assert_eq(got, [0, 1] as Array[int], "sygnały")
+	m.protection_left = 60
+	m.activate(SettingsPanel.Target.TUTORIAL)
+	assert_eq(m.hint, SettingsPanel.TUTORIAL_WARNING, "ostrzeżenie o ochronie (#1124)")
+	m.activate(SettingsPanel.Target.CONFIRM_NO)
+	m.protection_left = 0
+	m.activate(SettingsPanel.Target.TUTORIAL)
+	assert_eq(m.hint, "", "bez ochrony samo pytanie")
 	m.free()
 	return true
 

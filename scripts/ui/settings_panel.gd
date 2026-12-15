@@ -78,6 +78,9 @@ const RESET_LIMIT := "Od nowa najwyżej raz na 10 minut"
 const RESET_UPDATE := "Zaktualizuj grę w sklepie"
 const RESET_FAILED := "Kancelaria odmówiła, spróbuj później"
 const TUTORIAL_CONFIRM_TEXT := TutorialPrompt.QUESTION
+const TUTORIAL_WARNING := "Stracisz 24 h ochrony przed atakami"
+## Bez odpowiedzi serwera gra nie wie, czy ochrona jeszcze trwa.
+const TUTORIAL_WARNING_UNKNOWN := "Możesz stracić 24 h ochrony"
 const TUTORIAL_ON := "Samouczek: wł."
 const TUTORIAL_OFF := "Samouczek: wył."
 const TUTORIAL_YES := "Tak, wyłącz"
@@ -163,6 +166,8 @@ var screen := Screen.SETTINGS
 var language := 0
 ## Czy samouczek jest włączony (ustawia go main.gd z profilu).
 var tutorial_on := true
+## Sekundy ochrony nowego gracza (#1124), którą kończy wyłączenie samouczka; od nich zależy ostrzeżenie przy pytaniu.
+var protection_left := NewcomerNet.UNKNOWN
 ## Czy dźwięk jest włączony (#475); ustawia go main.gd z profilu.
 var sound_on := true
 ## Czy przyciski z ikoną pokazują dymek z nazwą (#758); ustawia go main.gd z profilu.
@@ -371,6 +376,12 @@ func _send_bug_report() -> void:
 		bug_busy = true
 		hint = Lang.t(BUG_WAIT)
 		bug_report_submitted.emit(BugReport.clean_description(bug_text), bug_category)
+
+
+func _tutorial_warning() -> String:
+	if not NewcomerNet.warns(protection_left):
+		return ""
+	return Lang.t(TUTORIAL_WARNING_UNKNOWN if protection_left == NewcomerNet.UNKNOWN else TUTORIAL_WARNING)
 
 
 func _account_note() -> String:
@@ -658,6 +669,7 @@ func activate(t: int) -> void:
 		Target.TUTORIAL:
 			if tutorial_on:
 				screen = Screen.CONFIRM_TUTORIAL
+				hint = _tutorial_warning()
 			else:
 				tutorial_on = true
 				tutorial_changed.emit(true)
