@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(23);
+select plan(25);
 
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
@@ -102,9 +102,14 @@ insert into runs values (14, pg_temp.attack(14, '00000000-0000-0000-0000-0000000
 select pg_temp.finish((select id from runs where n = 14), false);
 select is(pg_temp.xp((select id from runs where n = 14)), 40, 'po dobie limit się odnawia');
 
--- reset zamku: PD sprzed resetu się nie liczą
+-- reset zamku: PD sprzed resetu znikają
 update public.players set castle_reset_at = now() - interval '1 hour' where id = '00000000-0000-0000-0000-0000000163d1';
 select is(pg_temp.kept(1), 240, 'po resecie liczy się tylko obrona po nim');
+select is((select count(*) from public.defense_xp where player_id = '00000000-0000-0000-0000-0000000163d1'), 1::bigint,
+  'nowy zamek nie pobierze PD starego');
+-- usunięty atak (retencja albo konto napastnika) nie zabiera obrońcy PD
+delete from public.attacks where id = (select id from runs where n = 14);
+select is(pg_temp.kept(1), 240, 'po usunięciu ataku PD zostają');
 
 -- uprawnienia
 insert into runs values (21, pg_temp.attack(21, '00000000-0000-0000-0000-0000000163d2', '0'));

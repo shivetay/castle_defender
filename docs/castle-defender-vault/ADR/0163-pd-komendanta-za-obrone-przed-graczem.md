@@ -35,7 +35,8 @@ z ataków, w których gracz był napastnikiem (`private.checked_generals`).
 - Kod: migracja `20270216100000_defense_xp.sql` (tabela `defense_xp`, wyzwalacz `attacks_defense_xp`,
   `checked_generals`), `Generals.add_defense_xp`, `DefenseLog.parse_xp`, pole `defense_xp` w zapisie zamku.
 - Bezpieczeństwo: gracz tylko czyta swoje wiersze. Cofnięcie numeru w zapisie nic nie daje, bo PD tnie serwer.
-- Dane gracza: rodzaj generała, PD i chwila przyznania; znikają z atakiem (365 dni) i z kontem.
+- Dane gracza: rodzaj generała, PD i chwila przyznania; znikają z kontem gracza i przy resecie zamku.
+  Zostają, gdy napastnik usunie konto, bo generał mógł już za nie awansować.
 - Obrony sprzed wgrania migracji nie dają PD.
 
 ## Dotknięte notatki

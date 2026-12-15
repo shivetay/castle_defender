@@ -9,13 +9,15 @@
 -- - DEFENSE_XP_DAILY = 20 obron na dobę (24 h wstecz), żeby dwa konta nie nabijały sobie PD (TYMCZASOWE).
 -- - Gracz czyta tylko swoje wiersze i niczego nie zapisuje. Telefon dopisuje PD komendantowi raz, po numerze wiersza
 --   (`defense_xp` w zapisie zamku). Cofnięcie numeru nic nie daje: `checked_generals` tnie PD do sumy z tej tabeli.
--- - Porzucony atak i wynik, którego worker nie policzył, nie dają PD. Wiersz znika razem z atakiem (365 dni) i kontem.
+-- - Porzucony atak i wynik, którego worker nie policzył, nie dają PD. Wiersz znika z kontem
+--   gracza i przy resecie zamku. Zostaje, gdy znika atak (retencja, usunięte konto napastnika), bo generał już z niego awansował.
 -- `checked_generals`: ciało z `20261231100000_generals_gold_budget.sql`, zmiana tylko w granicach PD.
 -- Nowe dane gracza: rodzaj generała, PD i chwila przyznania. pgTAP: `supabase/tests/database/defense_xp_test.sql`.
 
 create table public.defense_xp (
   id bigint generated always as identity primary key,
-  attack_id uuid not null unique references public.attacks (id) on delete cascade,
+  -- null po usunięciu ataku; unikalny, więc atak daje PD raz
+  attack_id uuid unique references public.attacks (id) on delete set null,
   player_id uuid not null references public.players (id) on delete cascade,
   general smallint not null check (general >= 0),
   xp smallint not null check (xp between 1 and 40),
@@ -46,8 +48,12 @@ begin
   if v_general is null or private.castle_general(new.castle_snapshot, v_general) is null then
     return null;
   end if;
-  -- limit doby i rosnące numery: obrony jednego gracza rozliczają się po kolei (blokada do końca transakcji)
-  perform pg_advisory_xact_lock(hashtextextended('defense_xp:' || new.defender_id::text, 0));
+  -- limit doby i rosnące numery: obrony jednego gracza rozliczają się po kolei. Blokada obu graczy w tej samej
+  -- kolejności co w `apply_pvp_rating` (biegnie po tym wyzwalaczu), żeby wzajemne ataki się nie zakleszczyły.
+  perform 1 from public.players p
+  where p.id = new.attacker_id or p.id = new.defender_id
+  order by p.id
+  for update;
   -- DEFENSE_XP_DAILY = 20
   if (select count(*) from public.defense_xp d
       where d.player_id = new.defender_id and d.granted_at > now() - interval '24 hours') >= 20 then
@@ -71,6 +77,28 @@ create trigger attacks_defense_xp
   when (new.defender_id is not null and new.status = 'finished'
     and old.outcome_applied_at is null and new.outcome_applied_at is not null)
   execute function private.attacks_defense_xp();
+
+-- Reset zamku (gracza albo przez sezon): PD starego zamku znikają, żeby nowy zamek ich nie pobrał.
+create function private.players_clear_defense_xp()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.defense_xp d where d.player_id = new.id and d.granted_at < new.castle_reset_at;
+  return null;
+end;
+$$;
+comment on function private.players_clear_defense_xp() is
+  'Przy resecie zamku kasuje PD komendanta przyznane staremu zamkowi (ADR 0163).';
+revoke all on function private.players_clear_defense_xp() from public, anon, authenticated, service_role;
+
+create trigger players_clear_defense_xp
+  after update of castle_reset_at on public.players
+  for each row
+  when (new.castle_reset_at is distinct from old.castle_reset_at)
+  execute function private.players_clear_defense_xp();
 
 -- ---------------------------------------------------------------------------------------------
 -- Zapis zamku: PD z obron w granicach PD
@@ -117,10 +145,10 @@ begin
   into v_pvp_gold, v_battles, v_pvp_battles
   from public.attacks a
   where a.attacker_id = p_player and a.status = 'finished' and a.finished_at >= private.castle_epoch(p_player);
-  -- PD komendanta z obron przed graczami: dokładnie tyle, ile serwer przyznał (ADR 0163)
+  -- PD komendanta z obron przed graczami: dokładnie tyle, ile serwer przyznał temu zamkowi (ADR 0163)
   select coalesce(sum(d.xp), 0) into v_defense_xp
   from public.defense_xp d
-  where d.player_id = p_player and d.granted_at >= private.castle_epoch(p_player);
+  where d.player_id = p_player;
   -- #925: złoto ogółem z tego samego bilansu co `ruler_gold_left` (wpływy minus wydatki poza generałami)
   v_gold := private.gold_budget(p_player,
     coalesce((select c.ruler_perk_paid from public.castles c where c.player_id = p_player), 0));
