@@ -1,6 +1,7 @@
 # ADR 0154: Dobór przeciwnika dokłada najbliższe Elo, gdy w ±100 jest mniej niż 3 celów
 
 - **Status:** przyjęty
+- **Zmieniony przez:** [[ADR/0162-zwiad-tylko-na-dostepny-cel|ADR 0162]] (zwiad sprawdza zasięg Elo, zwiadowany ma pierwszą kartę)
 - **Data:** 2026-12-14
 - **Issue:** brak (zgłoszenie z produkcji po wydaniu 0.16.0)
 

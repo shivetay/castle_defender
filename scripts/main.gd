@@ -217,6 +217,10 @@ var doctrine := CastleDoctrine.new()
 var generals_panel: GeneralsPanel
 ## Statystyki zamku z karty Dworu (#564).
 var stats_panel: StatsPanel
+## Zwiady z karty Stanicy zwiadu: zwiad w drodze i raporty.
+var scout_panel: ScoutPanel
+## Okno nowego raportu zwiadu z oka przy portrecie (Atakuj, Odrzuć).
+var scout_notice: ScoutNotice
 var ruler_panel: RulerPanel
 ## Sklep w Targu (#408).
 var shop_panel: ShopPanel
@@ -649,6 +653,17 @@ func _ready() -> void:
 	stats_panel.focus_changed.connect(_on_focus_changed)
 	stats_panel.focus_reset.connect(_on_focus_reset)
 	hud.stats_pressed.connect(_on_stats_opened)
+	scout_panel = ScoutPanel.new()
+	scout_panel.visible = false
+	layer.add_child(scout_panel)
+	scout_panel.closed.connect(_on_overlay_closed)
+	hud.scouts_pressed.connect(_on_scouts_opened)
+	scout_notice = ScoutNotice.new()
+	layer.add_child(scout_notice)
+	scout_notice.attack_requested.connect(_on_scout_attack)
+	scout_notice.dismissed.connect(_on_scout_dismissed)
+	scout_notice.closed.connect(_on_overlay_closed)
+	hud.scout_news_pressed.connect(_on_scout_news_opened)
 	hud.help_pressed.connect(_on_card_help)
 	hud.veterans_pressed.connect(_on_veterans_opened)
 	settings_panel = SettingsPanel.new()
@@ -1499,6 +1514,8 @@ func _tick() -> void:
 		research_panel.now_ms = now
 	if queue_panel != null:
 		queue_panel.now_ms = now
+	if scout_panel != null:
+		scout_panel.now_ms = now
 	var trained := recruitment.update(now)
 	for unit in trained:
 		hud.message = Lang.t("Wyszkolono: %s") % UnitTypes.unit_name(unit)
@@ -1512,6 +1529,7 @@ func _tick() -> void:
 		_save()
 	var scouted := scouting.update(now, recruitment)
 	_poll_scout_reports(now)
+	hud.scout_news = scouting.unseen_report() != null
 	_poll_resume_finish()
 	_poll_verify()
 	if scouted != null:
@@ -2484,6 +2502,7 @@ func _on_scout_sent(send: Dictionary, error: String) -> void:
 	_tick()
 	scouting.start_remote(str(send["id"]), t.key(), t.castle_name, _scout_duration,
 			send["units"] as Dictionary[int, int], int(send["remaining_s"]) * 1000, _now_ms(), recruitment, economy)
+	scouting.mission.revenge_of = t.revenge_of
 	hud.message = Lang.t("Zwiad wyruszył: %s, %s") % [t.castle_name, Hud.format_time(int(send["remaining_s"]) * 1000)]
 	if bool(send.get("voucher", false)):
 		# talon zużyty (#636): koszt wraca z najbliższym zapisem zamku (castle_loot_pending)
@@ -2667,6 +2686,9 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	attack_panel.reserves = army.size() - front
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
 	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
+	if rep != null and rep.unseen:
+		rep.unseen = false  # atak na ten cel to decyzja: oko przy portrecie gaśnie
+		_save()
 	attack_panel.scout_note = Scouting.plan_short(intel, rep)
 	_attack_scout_note = Scouting.result_note(intel, rep)
 	attack_panel.generals = generals
@@ -3971,6 +3993,54 @@ func _on_stats_opened() -> void:
 	_refresh_stats()
 	hud.message = Lang.t(StatsPanel.MESSAGE)
 	queue_redraw()
+
+
+## Zwiady z karty Stanicy zwiadu: zwiad w drodze z odliczaniem i raporty.
+func _on_scouts_opened() -> void:
+	_tick()
+	_selected_id = 0
+	hud.hide_card()
+	_cursor = Rect2i()
+	hud.overlay = true
+	scout_panel.open(scouting, _now_ms())
+	hud.message = Lang.t(SCOUT_HOUSE_INFO)
+	queue_redraw()
+
+
+## Oko przy portrecie: okno najnowszego raportu zwiadu bez decyzji gracza.
+func _on_scout_news_opened() -> void:
+	_tick()
+	var rep := scouting.unseen_report()
+	if rep == null:
+		return
+	_selected_id = 0
+	hud.hide_card()
+	hud.set_building(false)
+	_cursor = Rect2i()
+	hud.overlay = true
+	scout_notice.open(rep, _now_ms())
+	queue_redraw()
+
+
+## Odrzuć: oko gaśnie, a raport zostaje w Zwiadach i dalej odsłania zamek w planie ataku (gracza przez Scouting.INTEL_MS).
+func _on_scout_dismissed(rep: Scouting.Report) -> void:
+	rep.unseen = false
+	_save()
+	_on_overlay_closed()
+
+
+## Atakuj z okna raportu: od razu Skład wyprawy na zwiadowany zamek (Wróć prowadzi do celów Wyprawy). Oko gaśnie
+## dopiero, gdy otworzy się plan (_open_target), więc nieudany start ataku nie gubi raportu.
+func _on_scout_attack(rep: Scouting.Report) -> void:
+	hud.overlay = false  # bez _on_overlay_closed, bo Dar władcy otworzyłby się nad Wyprawą
+	_open_expedition(null)
+	if not target_picker.visible:
+		return  # bez wojska Wyprawa się nie otwiera, komunikat mówi czemu
+	var t := rep.target()
+	if not t.is_bot:
+		_pick_army(-1, t, false)
+	elif BotRoster.is_unlocked(t.bot_idx, bots_beaten):
+		_pick_army(t.bot_idx, null, false)
 
 
 func _refresh_stats() -> void:
@@ -5421,6 +5491,7 @@ func _refresh_card() -> void:
 	hud.card_help = level >= 1 and InfoPopup.has_help(kind, grid.age())
 	hud.card_pve = level >= 1 and kind == BuildingTypes.Kind.WATCHTOWER
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
+	hud.card_scouts = level >= 1 and kind == BuildingTypes.Kind.SCOUT_HOUSE
 	hud.card_plain = plain_card(kind, pending)
 	hud.card_veterans = veteran_quarters_visible(kind, pending, net.legacy if net != null else null)
 	# podatek Poborcy (#1037): stawki w rogu karty gotowego Poborcy, gdy telefon zna stan z serwera

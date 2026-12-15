@@ -33,6 +33,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
 | Czas z serwera (`expires_at`, `ends_at`) porównywany na telefonie | Nigdy wprost z zegarem telefonu: licz z czasu trwania (`expires_in`) albo z różnicy do `server_now`. Test przestawia zegar o kilka godzin w obie strony | L7 |
+| Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 
 ## Wpisy
 
@@ -111,6 +112,18 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Dlaczego przeszło:** odpowiedź w testach miała tylko `expires_in`, a prawdziwa ma też `expires_at`, więc testy szły
   inną gałęzią niż produkcja.
 - **Rodzeństwo:** poczta, sklep, wóz kupca, flagi i sezon liczą od czasu serwera. Wyjątek: okna ×2 z reklam
-  (`AdNet.parse_boosts`) są w czasie serwera, a gra porównuje je z zegarem telefonu. Przy złym zegarze premia nie zgadza
-  się z serwerem; do osobnej poprawki.
+  (`AdNet.parse_boosts`) są w czasie serwera, a gra porównuje je z zegarem telefonu. Poprawione w L9.
 - **Strażnik:** `tests/test_supabase_client.gd` (`test_wrong_phone_clock_does_not_refresh_in_a_loop`), bez poprawki pada.
+
+### L9: premia ×2 z reklamy przepada przy złym zegarze telefonu (15.12.2026, przegląd po L7)
+
+- **Objaw:** z przeglądu kodu, bez zgłoszenia gracza. Gdy zegar spieszy o więcej niż długość okna, gra usuwa premię od
+  razu po obejrzeniu reklamy. Gdy się późni, premia działa dopiero po czasie, a serwer wtedy jej już nie uznaje.
+- **Początek:** `d1634142` (#732, od 0.12.0): okna `castle_boosts` są w czasie serwera, a `Economy` porównuje je
+  z `last_update_ms`, czyli z zegarem telefonu.
+- **Dlaczego przeszło:** testy ekonomii podawały okna i naliczanie w tym samym czasie, a test odczytu okien sprawdzał
+  tylko ich długość.
+- **Rodzeństwo:** katalog reklam, sklep i poczta liczą od `server_now`, a flagi od nagłówka `Date`.
+- **Znany wyjątek:** po zmianie zegara w trakcie gry okna poprawiają się przy następnym pobraniu. Odpowiedź bez nagłówka
+  `Date` zostawia okna bez przeliczenia.
+- **Strażnik:** `tests/test_rewarded_ads.gd` (`test_boost_window_on_wrong_phone_clock`), bez poprawki pada.
