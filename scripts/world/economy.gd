@@ -20,7 +20,8 @@ var capacities: Array[int] = []
 ## Głód (#214): ile ms żywność była na zerze przy ujemnym bilansie (armia je więcej, niż zamek
 ## produkuje), a jeszcze nie zamieniła się w dezercję (Recruitment.starve). Trafia do zapisu.
 var starved_ms := 0
-## Okna ×2 produkcji za reklamę (#33, ADR 0074): [surowiec, od ms, do ms] z serwera (`public.castle_boosts`).
+## Okna ×2 produkcji za reklamę (#33, ADR 0074): [surowiec, od ms, do ms] z serwera (`public.castle_boosts`),
+## przeliczone na zegar telefonu (AdNet.to_phone_clock), jak `last_update_ms`.
 ## W oknie surowiec dostaje swoją produkcję (bez utrzymania armii) jeszcze raz, także offline. Okna trafiają do
 ## zapisu, żeby powrót do gry naliczył je przed odpowiedzią serwera. Górną granicę i tak liczy serwer z tych samych
 ## okien (`private.check_castle_resources`), więc dopisane w telefonie okno nic nie daje.

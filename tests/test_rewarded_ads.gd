@@ -236,6 +236,47 @@ func test_client_ads_requests() -> bool:
 	return true
 
 
+## Zegar telefonu przestawiony o 5 h w obie strony (LEKCJE, L9): godzinne okno ×2 daje dokładnie godzinę premii,
+## tyle samo co przy dobrym zegarze i tyle, ile liczy serwer (`private.boost_overlap_ms`).
+func test_boost_window_on_wrong_phone_clock() -> bool:
+	for skew: int in [0, 5 * HOUR, -5 * HOUR]:
+		var net := _online_client()
+		var got: Array[PackedInt64Array] = []
+		net.boosts_loaded.connect(func(b: Array[PackedInt64Array], _ok: bool) -> void: got.assign(b))
+		@warning_ignore("integer_division")
+		var server := (int(Time.get_unix_time_from_system()) - skew / 1000) * 1000
+		var rows := [{"resource": R.WOOD, "starts_at": _iso(server), "ends_at": _iso(server + HOUR)}]
+		assert_true(net.load_boosts(), "okna ×2")
+		var headers := PackedStringArray(["Date: " + _http_date(server)])
+		net._on_ads_completed(HTTPRequest.RESULT_SUCCESS, 200, headers, JSON.stringify(rows).to_utf8_buffer())
+		net.free()
+		var now := int(Time.get_unix_time_from_system() * 1000.0)
+		var e := Economy.new(now - MIN)
+		e.capacities.assign([1_000_000, 1_000_000, 1_000_000, 0])
+		e.amounts.assign([0, 0, 0, 0])
+		e.set_boosts(got)
+		assert_eq(e.boosts.size(), 1, "okno trwa, zegar %d h" % [skew / HOUR])
+		var left := e.boost_end_ms(R.WOOD, now) - now
+		assert_true(absi(left - HOUR) <= 5000, "zostaje godzina, zegar %d h: %d ms" % [skew / HOUR, left])
+		var rates: Array[int] = [3600, 0, 0, 0]
+		e.update(now - MIN + 3 * HOUR, rates, rates)
+		assert_eq(e.amounts[R.WOOD], 4 * 3600, "3 h produkcji i godzina premii, zegar %d h" % [skew / HOUR])
+	return true
+
+
+func _iso(ms: int) -> String:
+	@warning_ignore("integer_division")
+	return Time.get_datetime_string_from_unix_time(ms / 1000) + "+00:00"
+
+
+func _http_date(ms: int) -> String:
+	@warning_ignore("integer_division")
+	var d := Time.get_datetime_dict_from_unix_time(ms / 1000)
+	var months := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+	return "Mon, %02d %s %d %02d:%02d:%02d GMT" % [d["day"], months[int(d["month"]) - 1], d["year"], d["hour"],
+			d["minute"], d["second"]]
+
+
 # --- Okna ×2 w ekonomii -----------------------------------------------------------------------------
 
 func _economy() -> Economy:
