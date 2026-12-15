@@ -26,7 +26,7 @@ static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTe
 			continue
 		var kind := grid.kinds[id]
 		var sh := textures.shadow(kind, display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
-				grid.wall_mask(id), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id))
+				grid.wall_mask(id, hidden), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id))
 		ci.draw_texture(sh, Vector2(draw_origin(grid, id)))
 	for id in grid.draw_order():
 		if hidden.has(id):
@@ -34,7 +34,7 @@ static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTe
 		var kind := grid.kinds[id]
 		draw_wall_stubs(ci, grid, textures, id, states, hidden)
 		var tex := textures.draw_building(kind, display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
-				grid.wall_mask(id), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id), banner)
+				grid.wall_mask(id, hidden), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id), banner)
 		ci.draw_texture(tex, Vector2(draw_origin(grid, id)))
 		draw_eaves(ci, grid, textures, id, states, hidden)
 

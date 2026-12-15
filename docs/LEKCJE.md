@@ -37,6 +37,8 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 | Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
 | Błąd z wtyczki Androida albo usługi zewnętrznej | Kod błędu dochodzi do gracza i do raportów błędów, a awaria ma inny tekst niż wybór gracza; `Log.w` na telefonie nie wystarcza | L10 |
+| Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleView.draw_buildings`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
+| Nakładka na obraz kratki (śnieg, obrys, światło) | Kratki, które łączą się w jeden obiekt (mur, fosa), biorą krawędź z maski sąsiadów, nie z brzegu obrazu. Sprawdź na zrzucie ciąg pionowy i poziomy | L12 |
 
 ## Wpisy
 
@@ -175,3 +177,30 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   gra pyta ponownie i wtedy błąd zgłasza.
 - **Strażnik:** `tests/test_rewarded_ads.gd` (`test_google_errors`), bez poprawki pada. Samej wtyczki na telefonie nie
   sprawdza.
+
+### L11: spadki FPS w dużym zamku podczas budowy (15.12.2026, zgłoszenie)
+
+- **Objaw:** gracz z 516 budynkami (głównie palisada i fosa po jednej kratce) zgłosił spadki FPS. Jedno przerysowanie
+  jego zamku trwa ok. 43 ms na komputerze, a klatka przy 60 FPS ma 16,7 ms. Na jego telefonie przyczyny nie potwierdzono.
+- **Początek:** `db8c8005` (#80): `main._process` przerysowywał cały zamek co klatkę, póki trwała budowa, dla paska
+  postępu. Nasiliły to odcinki wału i palisady (#371) oraz Fosa sucha (#35), bo zamki urosły do setek kratek.
+- **Dlaczego przeszło:** nikt nie mierzył rysowania na dużym zamku, a na startowym koszt jest mały.
+- **Rodzeństwo:** ta sama pętla działała przy animacji nowej epoki i ramce samouczka; obie przeniesione na
+  `CastleAnimations`. `BuildGrid.draw_order` sortował wszystko przy każdym wywołaniu (także dym 8 razy na sekundę),
+  teraz raz po zmianie. Dotknięcie mapy i przeciąganie strzałek w planie ataku też przerysowywały cały zamek; teren
+  i budynki leżą teraz na `CastleLayer`, która rysuje się tylko po zmianie obrazu. Znany wyjątek: jedno przerysowanie po
+  zmianie dużego zamku (postawienie, koniec budowy, zniszczenia w obronie) dalej trwa dłużej niż klatka.
+- **Strażnik:** `tests/test_castle_animations.gd`, `tests/test_castle_layer.gd` i `test_draw_order_is_cached_until_layout_changes` w `tests/test_buildings.gd`.
+  FPS na telefonie nie sprawdzają.
+
+### L12: Przekop zimą wyglądał jak drabina (15.12.2026, zgłoszenie)
+
+- **Objaw:** w motywie zimy każda kratka Przekopu miała pas śniegu od północy, więc pionowy rów był pocięty w paski.
+- **Początek:** `501dc763` (#1018, od 0.15.0): `SnowCover` traktuje górny brzeg obrazu jak niebo, chyba że maska mówi
+  o sąsiedzie od północy. Przekop wypełnia całą kratkę, a maski nie miał.
+- **Dlaczego przeszło:** test styku kratek (`test_closed_top_has_no_seam_stripe`) sprawdzał tylko palisadę.
+- **Rodzeństwo:** Fosa wodna miała maskę, ale śnieg tylko na brzegu północnym; poprawiona tutaj. Częstokół ma
+  przezroczyste tło, więc śnieg leży na samych palach. Wał, palisada i Pomost mają maskę. Maska fos zdradzała też
+  w planie ataku fosę ukrytą pod mgłą (wodna już wcześniej, kamienną skarpą); `BuildGrid.wall_mask` pomija ukryte kratki.
+- **Strażnik:** `tests/test_snow_cover.gd` (`test_moat_snow_follows_open_sides`): obie fosy, 16 masek, cztery boki;
+  `tests/test_water_moat.gd` (`test_mask_does_not_reveal_hidden_moat`).

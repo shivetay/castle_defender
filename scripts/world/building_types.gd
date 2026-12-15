@@ -309,10 +309,10 @@ static func is_moat(kind: int) -> bool:
 
 
 ## Czy rysunek zależy od maski (BuildGrid.wall_mask): wał, palisada i Pomost strzelecki (#389, autotiling murów)
-## oraz Fosa wodna (#446), która ma kamienną skarpę od strony bez sąsiedniej fosy, biorą maskę sąsiadów N/E/S/W,
-## a Bastion (#959) kierunek grotu (Facing).
+## oraz fosy: wodna (#446) ma skarpę od strony bez sąsiedniej fosy, a obie zimą śnieg na tym brzegu (SnowCover.apply_rim),
+## biorą maskę sąsiadów N/E/S/W, a Bastion (#959) kierunek grotu (Facing).
 static func has_mask(kind: int) -> bool:
-	return is_wall_line(kind) or kind == Kind.WATER_MOAT or kind == Kind.BASTION
+	return is_wall_line(kind) or is_moat(kind) or kind == Kind.BASTION
 
 
 ## Czy budynek stoi tylko przy wodzie: Rybak (#122) i Młyn wodny (#388).

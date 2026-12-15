@@ -292,6 +292,28 @@ func test_gate_connects_palisade_and_draw_order() -> bool:
 	return true
 
 
+## Kolejność rysowania sortuje się raz, a nie przy każdym rysowaniu (zamek z kilkuset budynkami), i odświeża
+## po postawieniu, rozbiórce i wczytaniu.
+func test_draw_order_is_cached_until_layout_changes() -> bool:
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	assert_eq(grid.draw_order().size(), 0, "pusta siatka")
+	var o := _free_area(grid, Vector2i(3, 3))
+	var low := grid.place_kind(o + Vector2i(0, 2), BuildingTypes.Kind.PALISADE)
+	var first := grid.draw_order()
+	assert_true(is_same(first, grid.draw_order()), "bez zmiany zabudowy ta sama tablica")
+	var high := grid.place_kind(o, BuildingTypes.Kind.PALISADE)
+	var expected: Array[int] = [high, low]
+	assert_eq(grid.draw_order(), expected, "nowy budynek wchodzi na swoje miejsce")
+	var loaded := BuildGrid.new(grid.terrain)
+	assert_eq(loaded.draw_order().size(), 0, "siatka przed wczytaniem")
+	loaded.load_data(grid.save_data())
+	assert_eq(loaded.draw_order(), expected, "wczytany zapis")
+	grid.remove(high)
+	expected = [low]
+	assert_eq(grid.draw_order(), expected, "rozebrany budynek znika z kolejności")
+	return true
+
+
 func _free_area(grid: BuildGrid, size: Vector2i) -> Vector2i:
 	var map := grid.terrain
 	for y in range(2, map.size - size.y - 2):
