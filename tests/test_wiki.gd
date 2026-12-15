@@ -255,9 +255,9 @@ func test_building_entries() -> bool:
 	assert_true(not forge.contains("Limit tych budynków rośnie"), "Kuźnia: limit nie rośnie z epoką")
 	assert_true(not foundry.contains("takich budynków"), "Odlewnia dział: jedna na zamek, bez limitu wytwórców")
 	var scouts := _text(_find(buildings, BuildingTypes.name_of(K.SCOUT_HOUSE)))
+	assert_true(scouts.contains("otwiera Zwiady") and scouts.contains("przy portrecie"), "Stanica zwiadu: ekran Zwiady i oko")
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
 			"Chata tropicieli: talon na zwiad (ADR 0144)")
-	assert_true(scouts.contains("otwiera Zwiady"), "Stanica zwiadu: ekran Zwiady")
 	var mine := _text(_find(buildings, BuildingTypes.name_of(K.ORE_MINE)))
 	assert_true(mine.contains("Odlewnia dział podwaja"), "Kopalnia rudy: reguła Odlewni (#960)")
 	assert_true(not mine.contains("Budynek złota"), "Kopalnia rudy to nie budynek złota")
