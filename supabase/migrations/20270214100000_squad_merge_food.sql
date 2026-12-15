@@ -5,8 +5,9 @@
 --
 -- `private.merge_food_max` liczy najwięcej żywności, jaką mogło kosztować łączenie od poprzedniego zapisu: o ile ubyło
 -- oddziałów rodzaju, razem z założonymi w tym czasie (gra bez sieci wysyła wiele działań jednym zapisem). Nowych
--- oddziałów jest najwyżej tyle, ile nowych id (`next_squad`) i ile opłaconych jednostek tego rodzaju, więc sam
--- `next_squad` z telefonu ani przenumerowanie oddziałów nic nie daje.
+-- oddziałów jest najwyżej tyle, ile nowych id (`next_squad`) i ile jednostek tego rodzaju mogło do nich trafić
+-- (nowo opłacone i wracające ze zwiadu, Scouting._return_units), więc sam `next_squad` z telefonu ani przenumerowanie
+-- oddziałów nic nie daje.
 --
 -- Oddział znika też bez łączenia (wyjście na zwiad, polegli, rozbiórka koszar), dlatego kwota tylko tłumaczy spadek
 -- żywności (`economy_hidden`). Do przyrostu (`economy_too_fast`) się nie liczy: uczciwy zapis ze zwiadem dostałby
@@ -41,7 +42,11 @@ begin
     if r.unit is not null then
       -- MERGE_FOOD = 250 za wchłonięty oddział
       v_out := v_out + 250 * greatest(r.was
-        + least(v_ids, greatest(v_new_paid[r.unit + 1] - v_old_paid[r.unit + 1], 0)) - r.now, 0);
+        + least(v_ids, greatest(v_new_paid[r.unit + 1] - v_old_paid[r.unit + 1], 0)
+          + (select coalesce(sum(private.json_int(u -> 1, 0, 10000)), 0)
+            from jsonb_array_elements(case when jsonb_typeof(p_old -> 'scout' -> 'mission' -> 'units') = 'array'
+              then p_old -> 'scout' -> 'mission' -> 'units' else '[]' end) u
+            where private.json_int(u -> 0, 0, 1000) = r.unit)) - r.now, 0);
     end if;
   end loop;
   return v_out;

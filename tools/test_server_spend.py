@@ -85,7 +85,9 @@ class ServerSpendTest(unittest.TestCase):
         for site, (function, db_test) in COUNTED.items():
             with self.subTest(site):
                 self.assertRegex(sql, rf"create (or replace )?function private\.{function}\(")
-                self.assertTrue((DB_TESTS / db_test).is_file(), db_test)
+                # test ma wołać funkcję serwera albo sprawdzać odrzucenie zapisu przez bilans
+                self.assertRegex((DB_TESTS / db_test).read_text(encoding="utf-8"),
+                                 rf"{function}\(|economy_hidden|economy_too_fast")
 
     def test_merge_food_same_on_server(self) -> None:
         config = (ROOT / "scripts/world/recruitment_config.gd").read_text(encoding="utf-8")

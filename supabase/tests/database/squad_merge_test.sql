@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(18);
+select plan(20);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000001080a1');
 update public.players set attack_rating = 108010, defense_rating = 108010, age = 0 where id = '00000000-0000-0000-0000-0000001080a1';
@@ -48,6 +48,14 @@ select is(private.merge_food_max(pg_temp.castle(0, '[[1, 13, 3]]'),
 select is(private.merge_food_max(pg_temp.castle(0, '[[1, 13, 3]]'),
     pg_temp.castle(0, '[[1, 13, 3]]', 10, '[{"unit": 13, "building_id": 4, "squad_id": 1}]')),
   0::bigint, 'szkolenie do istniejącego oddziału: zero');
+select is(private.merge_food_max(
+    pg_temp.castle(0, '[[1, 13, 3]]', 10, '[]', '{"scout": {"mission": {"units": [[13, 2]]}}}'),
+    pg_temp.castle(0, '[[1, 13, 5]]', 11)),
+  250::bigint, 'oddział założony po powrocie zwiadu i połączony między zapisami');
+select is(private.merge_food_max(
+    pg_temp.castle(0, '[[1, 13, 3]]', 10, '[]', '{"scout": {"mission": {"units": [[0, 2]]}}}'),
+    pg_temp.castle(0, '[[1, 13, 3]]', 11)),
+  0::bigint, 'zwiad innego rodzaju nic nie daje');
 select is(private.merge_food_max('{}', '{"recruitment": {"squads": "x", "next_squad": "y"}}'), 0::bigint,
   'zły kształt: zero bez błędu');
 select is((private.other_spend(pg_temp.castle(0, '[[1, 13, 3], [2, 13, 3]]'), pg_temp.castle(0, '[[1, 13, 6]]')))[3],
