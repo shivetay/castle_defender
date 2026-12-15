@@ -16,7 +16,7 @@ z ataków, w których gracz był napastnikiem (`private.checked_generals`).
 2. To PD z PvP, więc liczą się też po poziomie 2 i na poziom 3. Złoto na poziom 3 dalej daje tylko łup z PvP.
 3. Przyznaje je serwer, gdy wchodzą skutki ataku, generałowi z kopii obrony z chwili startu ataku, raz na atak.
    Porzucony atak bez wyniku nic nie daje.
-4. Najwyżej 5 obron na dobę (24 h wstecz, TYMCZASOWE), żeby dwa konta nie nabijały sobie PD.
+4. Najwyżej 20 obron na dobę (24 h wstecz, TYMCZASOWE), żeby dwa konta nie nabijały sobie PD.
 5. Telefon dopisuje przyznane PD raz, po numerze wiersza, i podaje je w okienku „Atak na zamek”. PD generała,
    którego gracz już nie ma, przepadają.
 

@@ -1596,7 +1596,7 @@ Domu zwiadowców (#392). Donżon strzela jak wieża,
 gdy stoją na nim strzelcy obrońcy, i nie ma już ulepszeń; z wieży i donżonu strzelcy sięgają dalej (#232).
 Etap 11 (#133) zaczynają generałowie (#31) w kodzie. Migracje `attack_general` i `general_budget` oraz nowe wersje Edge Functions
 `launch_attack` i `attack_replay` są na projekcie `castle_defender`. Komendant zdobywa PD w obronie fali PvE
-i przed graczem (ADR 0163, migracja `defense_xp`: 20 PD, za odpartą 40, przyznaje serwer, najwyżej 5 obron na dobę); generałowie z poziomami 4–5 i pozostała dziewiątka postaci zostają na kolejne zadania,
+i przed graczem (ADR 0163, migracja `defense_xp`: 20 PD, za odpartą 40, przyznaje serwer, najwyżej 20 obron na dobę); generałowie z poziomami 4–5 i pozostała dziewiątka postaci zostają na kolejne zadania,
 a perki władcy (#32) są w kodzie: migracja `ruler_perk` i nowe wersje Edge Functions `launch_attack`
 i `attack_replay` (pole `ruler_perk`) są na projekcie `castle_defender`. Miejsca 2 i 3 oraz
 pozostałe 13 perków zostają na kolejne zadania.

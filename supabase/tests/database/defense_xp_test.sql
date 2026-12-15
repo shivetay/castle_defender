@@ -1,13 +1,13 @@
 -- Testy PD komendanta za obronę przed graczem (ADR 0163, migracja `*_defense_xp.sql`), pgTAP.
 -- Kryteria: odparta obrona daje 40 PD, przegrana 20, raz na atak i dopiero po wejściu skutków (enforce: po workerze);
--- bez komendanta albo z komendantem spoza składu nic; najwyżej 5 obron na dobę; `checked_generals` przepuszcza
+-- bez komendanta albo z komendantem spoza składu nic; najwyżej 20 obron na dobę; `checked_generals` przepuszcza
 -- dokładnie tyle PD, ile przyznał serwer, także na poziomie 2 (PD z PvP) i tylko od początku liczenia zamku; gracz czyta
 -- tylko swoje wiersze i niczego nie zapisuje.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(23);
 
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
@@ -83,15 +83,19 @@ select is(pg_temp.kept(1), 300, 'poziom 1: 200 + 100 PD z obron');
 -- 100 z 300 ogółem idzie na awans na poziom 2, PD z PvP jest 100
 select is(pg_temp.kept(2), 100, 'poziom 2: najwyżej tyle PD, ile przyznał serwer za obrony');
 
--- limit doby: trzy obrony wyżej, dwie dopełniają pięć, szósta już nic
-insert into runs values (11, pg_temp.attack(11, '00000000-0000-0000-0000-0000000163d1', '0'));
-select pg_temp.finish((select id from runs where n = 11), false);
-insert into runs values (12, pg_temp.attack(12, '00000000-0000-0000-0000-0000000163d1', '0'));
-select pg_temp.finish((select id from runs where n = 12), false);
-insert into runs values (13, pg_temp.attack(13, '00000000-0000-0000-0000-0000000163d1', '0'));
-select pg_temp.finish((select id from runs where n = 13), false);
-select is((select count(*) from public.defense_xp where player_id = '00000000-0000-0000-0000-0000000163d1'), 5::bigint,
-  'najwyżej 5 obron na dobę');
+-- limit doby: trzy obrony wyżej, siedemnaście dopełnia dwadzieścia, kolejna już nic
+do $$
+begin
+  for n in 101 .. 117 loop
+    perform pg_temp.finish(pg_temp.attack(n, '00000000-0000-0000-0000-0000000163d1', '0'), false);
+  end loop;
+end;
+$$;
+select is((select count(*) from public.defense_xp where player_id = '00000000-0000-0000-0000-0000000163d1'), 20::bigint,
+  '20 obron na dobę daje PD');
+select pg_temp.finish(pg_temp.attack(118, '00000000-0000-0000-0000-0000000163d1', '0'), false);
+select is((select count(*) from public.defense_xp where player_id = '00000000-0000-0000-0000-0000000163d1'), 20::bigint,
+  'najwyżej 20 obron na dobę');
 update public.defense_xp set granted_at = now() - interval '25 hours'
 where player_id = '00000000-0000-0000-0000-0000000163d1';
 insert into runs values (14, pg_temp.attack(14, '00000000-0000-0000-0000-0000000163d1', '0'));

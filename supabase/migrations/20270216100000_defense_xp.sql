@@ -6,7 +6,7 @@
 -- - `public.defense_xp`: jeden wiersz na obronę, za którą komendant dostał PD. Zapisuje go wyzwalacz w chwili wejścia
 --   skutków ataku (`outcome_applied_at`, w trybie enforce po wyniku workera): XP_BATTLE = 20 i XP_WIN = 20 za odpartą.
 --   Komendant z kopii obrony z chwili startu ataku, tylko gdy był w składzie w kopii zamku (wtedy walczył).
--- - DEFENSE_XP_DAILY = 5 obron na dobę (24 h wstecz), żeby dwa konta nie nabijały sobie PD (TYMCZASOWE).
+-- - DEFENSE_XP_DAILY = 20 obron na dobę (24 h wstecz), żeby dwa konta nie nabijały sobie PD (TYMCZASOWE).
 -- - Gracz czyta tylko swoje wiersze i niczego nie zapisuje. Telefon dopisuje PD komendantowi raz, po numerze wiersza
 --   (`defense_xp` w zapisie zamku). Cofnięcie numeru nic nie daje: `checked_generals` tnie PD do sumy z tej tabeli.
 -- - Porzucony atak i wynik, którego worker nie policzył, nie dają PD. Wiersz znika razem z atakiem (365 dni) i kontem.
@@ -48,9 +48,9 @@ begin
   end if;
   -- limit doby i rosnące numery: obrony jednego gracza rozliczają się po kolei (blokada do końca transakcji)
   perform pg_advisory_xact_lock(hashtextextended('defense_xp:' || new.defender_id::text, 0));
-  -- DEFENSE_XP_DAILY = 5
+  -- DEFENSE_XP_DAILY = 20
   if (select count(*) from public.defense_xp d
-      where d.player_id = new.defender_id and d.granted_at > now() - interval '24 hours') >= 5 then
+      where d.player_id = new.defender_id and d.granted_at > now() - interval '24 hours') >= 20 then
     return null;
   end if;
   -- XP_BATTLE = 20, XP_WIN = 20; `won` to wygrana atakującego
@@ -62,7 +62,7 @@ begin
 end;
 $$;
 comment on function private.attacks_defense_xp() is
-  'Po wejściu skutków ataku na gracza przyznaje PD komendantowi obrony (ADR 0163), najwyżej 5 obron na dobę.';
+  'Po wejściu skutków ataku na gracza przyznaje PD komendantowi obrony (ADR 0163), najwyżej 20 obron na dobę.';
 revoke all on function private.attacks_defense_xp() from public, anon, authenticated, service_role;
 
 create trigger attacks_defense_xp

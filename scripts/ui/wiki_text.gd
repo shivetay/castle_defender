@@ -541,7 +541,7 @@ static func good_entries() -> Array[Entry]:
 const GENERAL_UNIQUE := "Nagroda top 4 sezonu: zdobywa się go w drafcie, na stałe."
 const GENERAL_SHOP := "Do kupienia w Targu."
 const GENERAL_RECRUIT := "Werbunek w Dworze za złoto."
-const GENERAL_XP := "Generał zdobywa doświadczenie w bitwach, także jako komendant, gdy zamek zaatakuje inny gracz. Za takie obrony dostaje je tylko kilka razy na dobę."
+const GENERAL_XP := "Generał zdobywa doświadczenie w bitwach, także jako komendant, gdy zamek zaatakuje inny gracz. Liczba takich obron na dobę ma limit."
 
 
 ## Skąd się bierze generał `kind`: draft top 4 (#826), Targ albo Dwór.
