@@ -258,6 +258,7 @@ func test_building_entries() -> bool:
 	assert_true(scouts.contains("otwiera Zwiady") and scouts.contains("przy portrecie"), "Stanica zwiadu: ekran Zwiady i oko")
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
 			"Chata tropicieli: talon na zwiad (ADR 0144)")
+	assert_true(scouts.contains("Ostatnio zwiadowany gracz stoi pierwszy"), "Chata tropicieli: cel zwiadu w Wyprawie (ADR 0162)")
 	var mine := _text(_find(buildings, BuildingTypes.name_of(K.ORE_MINE)))
 	assert_true(mine.contains("Odlewnia dział podwaja"), "Kopalnia rudy: reguła Odlewni (#960)")
 	assert_true(not mine.contains("Budynek złota"), "Kopalnia rudy to nie budynek złota")
