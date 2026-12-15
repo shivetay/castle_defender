@@ -2,6 +2,8 @@ extends TestCase
 ## Tłumaczenia (#64): klucz to polski tekst, EN z `localization/strings.csv`; po polsku bez zmian, brak EN → polski.
 ## Każda nazwa z danych gry ma tłumaczenie EN, a angielskie skróty mieszczą się tam, gdzie polskie.
 
+const MAIN := preload("res://scripts/main.gd")
+
 
 func _en() -> void:
 	Lang.load_translations()
@@ -114,6 +116,18 @@ func test_every_literal_has_english() -> bool:
 	return true
 
 
+## Przecinek w tekście bez cudzysłowu dzieli wiersz na trzy pola i tłumaczenie przepada.
+func test_csv_rows_have_two_fields() -> bool:
+	var f := FileAccess.open("res://localization/strings.csv", FileAccess.READ)
+	var row := 0
+	while not f.eof_reached():
+		var cells := f.get_csv_line()
+		row += 1
+		assert_true(cells.size() == 2 or cells == PackedStringArray([""]), "wiersz %d: %s" % [row, ",".join(cells)])
+	assert_true(row > 1000, "plik wczytany (%d)" % row)
+	return true
+
+
 func test_panel_texts_have_english() -> bool:
 	var texts: Array[String] = []
 	for v: Variant in BuildPanel.DESCRIPTIONS.values():
@@ -121,6 +135,7 @@ func test_panel_texts_have_english() -> bool:
 	for v: Variant in SettingsPanel.LABELS.values():
 		texts.append(str(v))
 	texts.append_array(UnitTypes.ROLES)
+	texts.append_array([MAIN.CASTLE_REFUSED_TITLE, MAIN.AD_VOUCHER_GRANTED, LoginRewardPanel.REFUSED])
 	texts.append_array(CastleDoctrine.EFFECTS)
 	texts.append_array(SettingsPanel.NET_NOTES)
 	for v: Variant in GoodsConfig.PRODUCER_NAMES.values():
@@ -128,7 +143,7 @@ func test_panel_texts_have_english() -> bool:
 	for row: Array in TechTree.TECHS:
 		texts.append(row[6] as String)
 	for list: Array[String] in [AttackPlan.MANOEUVRE_DESC, AttackPlan.UNIT_HINTS, DefensePlan.TASK_DESC, Generals.MAIN_PERKS,
-			Generals.PERK_DESC, ResultPanel.UNLOCK_PREFIXES]:
+			Generals.PERK_DESC, ResultPanel.UNLOCK_PREFIXES, MAIN.CASTLE_REFUSED_LINES]:
 		texts.append_array(list)
 	for list: Array[String] in [BuildQueue.MESSAGES, Research.MESSAGES, Recruitment.MESSAGES, Scouting.MESSAGES,
 			Generals.MESSAGES, RulerPerks.DESC]:

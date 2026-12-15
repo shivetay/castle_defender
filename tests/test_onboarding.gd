@@ -297,5 +297,7 @@ func test_account_lost_notice_fits() -> bool:
 	assert_eq(InfoPopup.wrapped(lines).size(), lines.size(), "bez zawijania")
 	for line: String in lines:
 		assert_true(PixelFont.text_width(line) <= InfoPopup.WIDTH - 2 * InfoPopup.PAD, line)
+	var refused := PackedStringArray(MAIN.CASTLE_REFUSED_LINES)
+	assert_eq(InfoPopup.wrapped(refused).size(), refused.size(), "odrzucony zamek bez zawijania")
 	assert_true(PixelFont.text_width(MAIN.ACCOUNT_LOST_TITLE) <= InfoPopup.WIDTH - 2 * InfoPopup.PAD, "tytuł")
 	return true

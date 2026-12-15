@@ -302,6 +302,22 @@ func test_panel_layout_fits() -> bool:
 	return true
 
 
+## Serwer nie przyjął zamku (LEKCJE, L8): odbiór jest wyłączony, a okno mówi dlaczego (PL i EN w szerokości okna).
+func test_refused_castle_disables_claim() -> bool:
+	var panel := LoginRewardPanel.new()
+	panel.open(LoginRewardNet.parse_status(_status_data(), 0), true, false)
+	assert_true(panel.main_enabled(), "dar do odebrania")
+	panel.set_refused(true)
+	assert_true(not panel.main_enabled(), "bez zamku na serwerze nie ma odbioru")
+	var room := LoginRewardPanel.WIDTH - 2 * PixelUi.PANEL_BORDER
+	for locale: String in ["pl", "en"]:
+		GameLanguage.apply(GameLanguage.CODES.find(locale))
+		assert_true(PixelFont.text_width(Lang.t(LoginRewardPanel.REFUSED)) <= room, "mieści się: " + locale)
+	GameLanguage.apply(GameLanguage.CODES.find("pl"))
+	panel.free()
+	return true
+
+
 ## Linie informacji: ostrzeżenie o serii, raz przerwana seria, pełny magazyn przed odbiorem, przyspieszenie czeka;
 ## wiersz wyniku zamiast pierwszej linii; napis wyniku: wygrana z nazwą paczki, dzisiejszy dar, paczka dnia.
 func test_info_lines() -> bool:
