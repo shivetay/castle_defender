@@ -58,7 +58,7 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
     override fun getPluginName(): String = "DunholdAds"
 
     override fun getPluginSignals(): Set<SignalInfo> = setOf(
-        SignalInfo("consent_finished", Boolean::class.javaObjectType),
+        SignalInfo("consent_finished", Boolean::class.javaObjectType, String::class.java),
         SignalInfo("ad_loaded"),
         SignalInfo("ad_failed_to_load", Integer::class.javaObjectType),
         SignalInfo("ad_failed_to_show", Integer::class.javaObjectType),
@@ -102,13 +102,14 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
 
     /**
      * Aktualizuje stan zgód UMP i pokazuje formularz, gdy jest wymagany. Wynik przychodzi sygnałem
-     * `consent_finished(can_request_ads)`. Przy błędzie UMP decyduje zapisany wcześniej stan zgód.
+     * `consent_finished(can_request_ads, błąd)`. Przy błędzie UMP decyduje zapisany wcześniej stan zgód, a `błąd` to
+     * etap i numer z UMP (`consent_update:2`, `consent_form:4`; -1: brak ekranu albo konfiguracji), pusty bez błędu.
      */
     @UsedByGodot
     fun request_consent() {
         val act = activity
         if (act == null || !is_configured()) {
-            emitSignal("consent_finished", false)
+            emitSignal("consent_finished", false, "consent_update:-1")
             return
         }
         act.runOnUiThread {
@@ -119,11 +120,11 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
                     if (formError != null) {
                         Log.w(TAG, "consent_form ${formError.errorCode}")
                     }
-                    finishConsent(act)
+                    finishConsent(act, if (formError != null) "consent_form:${formError.errorCode}" else "")
                 }
             }, { requestError ->
                 Log.w(TAG, "consent_update ${requestError.errorCode}")
-                finishConsent(act)
+                finishConsent(act, "consent_update:${requestError.errorCode}")
             })
         }
     }
@@ -150,12 +151,12 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
         }
     }
 
-    private fun finishConsent(ctx: Context) {
+    private fun finishConsent(ctx: Context, error: String) {
         val can = consentInfo(ctx).canRequestAds()
         if (can) {
             startAds(ctx)
         }
-        emitSignal("consent_finished", can)
+        emitSignal("consent_finished", can, error)
     }
 
     private fun startAds(ctx: Context) {
@@ -185,7 +186,8 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
      * Formularz zmiany zgód (#945). UMP pokazuje go dopiero po `requestConsentInfoUpdate` w tej sesji aplikacji,
      * a gra prosi o zgody tylko przy pierwszej reklamie, więc stan zgód odświeża się tu przed formularzem.
      * Po zamknięciu sygnał `privacy_options_closed(kod)`: pusty, gdy formularz był pokazany, [PRIVACY_NOT_REQUIRED],
-     * gdy prawo w kraju gracza go nie wymaga, albo [PRIVACY_UNAVAILABLE] przy błędzie UMP.
+     * gdy prawo w kraju gracza go nie wymaga, albo [PRIVACY_UNAVAILABLE] przy błędzie UMP,
+     * z numerem po dwukropku (`privacy_unavailable:2`).
      */
     @UsedByGodot
     fun show_privacy_options() {
@@ -206,7 +208,7 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
                 UserMessagingPlatform.showPrivacyOptionsForm(act) { formError ->
                     if (formError != null) {
                         Log.w(TAG, "privacy_form ${formError.errorCode}")
-                        emitSignal("privacy_options_closed", PRIVACY_UNAVAILABLE)
+                        emitSignal("privacy_options_closed", "$PRIVACY_UNAVAILABLE:${formError.errorCode}")
                         return@showPrivacyOptionsForm
                     }
                     // gracz mógł zmienić albo cofnąć zgodę: reklama wczytana przy starych zgodach przepada, a trwające
@@ -220,7 +222,7 @@ class DunholdAds(godot: Godot) : GodotPlugin(godot) {
                 }
             }, { requestError ->
                 Log.w(TAG, "privacy_update ${requestError.errorCode}")
-                emitSignal("privacy_options_closed", PRIVACY_UNAVAILABLE)
+                emitSignal("privacy_options_closed", "$PRIVACY_UNAVAILABLE:${requestError.errorCode}")
             })
         }
     }

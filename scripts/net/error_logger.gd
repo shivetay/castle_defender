@@ -70,6 +70,6 @@ func restore(batch: Array[ErrorReports.Entry]) -> void:
 	_mutex.unlock()
 
 
-## Do testów: dodaje błąd tak, jak zrobiłby to Godot (miejsce błędu `file:line` jako stos).
+## Dodaje błąd tak, jak zrobiłby to Godot (miejsce błędu `file:line` jako stos): błędy wtyczki reklam (ADR 0164) i testy.
 func record(error_type: int, message: String, file: String = "", line: int = 0) -> void:
 	_log_error("f", file, line, message, "", false, error_type, [] as Array[ScriptBacktrace])

@@ -7,6 +7,7 @@ const MIGRATION := "res://supabase/migrations/20261204170000_ad_rewards.sql"
 ## Migracja z łącznym limitem doby z panelu (ADR 0151).
 const TOTAL_MIGRATION := "res://supabase/migrations/20270204100000_ad_settings.sql"
 const EDGE := "res://supabase/functions/ad_reward/index.ts"
+const PLUGIN := "res://tools/android/ads_plugin/src/main/java/com/shivetay/dunhold/ads/DunholdAds.kt"
 const UID := "00000000-0000-0000-0000-0000000033a1"
 const NONCE := "11111111-2222-4333-8444-555555555555"
 const SESSION_PATH := "user://test_rewarded_ads_session.json"
@@ -20,7 +21,7 @@ const R := EconomyConfig.Res
 ## Atrapa wtyczki DunholdAds: te same metody i sygnały, wynik sterowany z testu.
 class FakeAds:
 	extends Object
-	signal consent_finished(can_request: bool)
+	signal consent_finished(can_request: bool, error: String)
 	signal ad_loaded
 	signal ad_failed_to_load(code: int)
 	signal ad_failed_to_show(code: int)
@@ -389,7 +390,7 @@ func test_flow_grants_only_after_server() -> bool:
 	assert_true(ads.available(), "wtyczka gotowa")
 	assert_true(ads.watch(5, R.STONE), "start")
 	assert_eq(ads.step, RewardedAds.Step.CONSENT, "najpierw zgody")
-	plugin.consent_finished.emit(true)
+	plugin.consent_finished.emit(true, "")
 	assert_eq([ads.step, plugin.loads], [RewardedAds.Step.LOADING, 1], "wczytanie reklamy")
 	assert_true(net.sent_requests.is_empty(), "nonce dopiero po wczytaniu reklamy")
 	plugin.loaded = true
@@ -452,12 +453,12 @@ func test_flow_failures() -> bool:
 	assert_eq(done[-1][2], "timeout", "serwer nie potwierdził w czasie")
 	plugin.consented = false
 	ads.watch(5)
-	plugin.consent_finished.emit(false)
+	plugin.consent_finished.emit(false, "")
 	assert_eq(done[-1][2], "no_consent", "bez zgody")
 	plugin.consented = true
 	ads.watch(5)
 	plugin.ad_failed_to_load.emit(3)
-	assert_eq(done[-1][2], "no_ad", "brak reklamy")
+	assert_eq(done[-1][2], "no_ad:3", "brak reklamy z numerem AdMob")
 	_free(f)
 	var bare := RewardedAds.new()
 	var got: Array = []
@@ -467,6 +468,56 @@ func test_flow_failures() -> bool:
 	bare.watch(1)
 	assert_eq(got, ["no_plugin"], "bez wtyczki od razu błąd")
 	bare.free()
+	return true
+
+
+## Błędy Google (ADR 0164): nieudane pytanie o zgodę to nie odmowa gracza, komunikat ma numer, a raport błędów dostaje
+## sam etap i numer. Wyłączone raporty niczego nie zbierają.
+func test_google_errors() -> bool:
+	var f := _flow()
+	var net := f[0] as SupabaseClient
+	var plugin := f[1] as FakeAds
+	var ads := f[2] as RewardedAds
+	var done := f[3] as Array
+	net.error_logger = ErrorLogger.new()
+	net._errors_pending = true  # wysyłka „w drodze”: raporty zostają w kolejce do sprawdzenia
+	for error: String in ["consent_update:2", "consent_form:4"]:
+		ads.watch(5)
+		plugin.consent_finished.emit(false, error)
+		assert_eq(done[-1][2], "consent_unavailable:" + error.get_slice(":", 1), "zgoda nie wczytana: %s" % error)
+	ads.watch(5)
+	plugin.consent_finished.emit(true, "consent_update:2")
+	assert_eq(ads.step, RewardedAds.Step.LOADING, "zapisana zgoda wystarcza mimo błędu odświeżenia")
+	plugin.ad_failed_to_load.emit(3)
+	plugin.consented = true
+	plugin.loaded = true
+	ads.watch(5)
+	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"nonce": NONCE, "user_id": UID}))
+	plugin.ad_failed_to_show.emit(1)
+	assert_eq(done[-1][2], "no_ad:1", "błąd pokazu z numerem")
+	var messages: Array[String] = []
+	for e in net.error_logger.take_batch():
+		messages.append(e.message)
+		assert_eq([e.kind, e.stack], ["error", ""], "rodzaj z bazy, bez stosu")
+	assert_eq(messages, ["DunholdAds consent_update:2", "DunholdAds consent_form:4", "DunholdAds load:3",
+			"DunholdAds show:1"] as Array[String], "etap i numer, bez nonce i id gracza")
+	ads.show_privacy_options()
+	plugin.privacy_options_closed.emit("privacy_unavailable:2")
+	plugin.privacy_options_closed.emit("privacy_not_required")
+	plugin.privacy_options_closed.emit("")
+	assert_eq(net.error_logger.take_batch().map(func(e: ErrorReports.Entry) -> String: return e.message),
+			["DunholdAds privacy_unavailable:2"], "z Ustawień tylko błąd formularza")
+	assert_eq(AdNet.error_text("privacy_unavailable:2"), AdNet.error_text("privacy_unavailable") + " (2)", "numer w Ustawieniach")
+	assert_true(FileAccess.get_file_as_string(PLUGIN).contains(
+			"SignalInfo(\"consent_finished\", Boolean::class.javaObjectType, String::class.java)"), "sygnał wtyczki jak w atrapie")
+	net.error_logger.set_enabled(false)
+	plugin.loaded = false
+	ads.watch(5)
+	plugin.ad_failed_to_load.emit(3)
+	assert_eq(net.error_logger.pending(), 0, "wyłączone raporty")
+	assert_eq(AdNet.error_text("no_ad:3"), AdNet.error_text("no_ad") + " (3)", "numer w komunikacie")
+	assert_true(PixelFont.text_width(AdNet.error_text("consent_unavailable:-1")) <= 200, "komunikat z numerem mieści się")
+	_free(f)
 	return true
 
 
@@ -684,7 +735,7 @@ func test_privacy_status() -> bool:
 			"odświeżenie bez formularza, bez reklamy i bez próby")
 	fake.consent_info_updated.emit()
 	assert_eq(updates[0], 1, "stan po odświeżeniu")
-	fake.consent_finished.emit(false)
+	fake.consent_finished.emit(false, "")
 	assert_eq(updates[0], 2, "stan po formularzu przy pierwszej reklamie, także bez trwającej próby")
 	ads.free()
 	fake.free()
