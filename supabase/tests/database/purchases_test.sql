@@ -239,10 +239,10 @@ reset role;
 insert into public.castles (player_id, map_seed, save_version, data)
 values ('00000000-0000-0000-0000-0000000893d1', 8931, 12, pg_temp.castle(50));
 insert into public.shop_offers (group_id, slot, name, kind, general, price_gold, cooldown_minutes, active)
-select group_id, 9, 'Wieszcz', 5, 3, 150, 60, true from public.shop_offers where play_product_id = 'gold_50';
+select group_id, 4, 'Wieszcz', 5, 3, 150, 60, true from public.shop_offers where play_product_id = 'gold_50';
 set local role service_role;
 select throws_ok($$select * from public.claim_offer('00000000-0000-0000-0000-0000000893d1',
-  (select id from public.shop_offers where slot = 9 and general = 3))$$, 'P0001', 'no_gold', 'przed sezonem Targ działa');
+  (select id from public.shop_offers where slot = 4 and general = 3))$$, 'P0001', 'no_gold', 'przed sezonem Targ działa');
 reset role;
 
 -- ---- start sezonu: złoto kupione w nowym sezonie zostaje, starsze przepada ----
@@ -255,7 +255,7 @@ on conflict (player_id) do update set amounts = excluded.amounts;
 insert into public.seasons (starts_at, ends_at) values (now(), now() + interval '42 days');
 set local role service_role;
 select throws_ok($$select * from public.claim_offer('00000000-0000-0000-0000-0000000893d1',
-  (select id from public.shop_offers where slot = 9 and general = 3))$$, 'P0001', 'season_reset_pending',
+  (select id from public.shop_offers where slot = 4 and general = 3))$$, 'P0001', 'season_reset_pending',
   'zamek czeka na zerowanie: bez wydatków złota w Targu');
 reset role;
 select private.season_tick();
