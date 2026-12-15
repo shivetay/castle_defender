@@ -367,6 +367,8 @@ var _push_wait := 0.0
 var _conflicts := 0
 ## Na serwerze jest zamek z nowszej wersji gry albo zamek właśnie wraca na telefon: nic nie wysyłamy.
 var _castle_hold := false
+## Konto, któremu serwer odrzucił założenie zamku (422): na serwerze nie ma wtedy żadnego zamku.
+var _refused_user := ""
 ## Serwer odrzucił zapis zamku (#274): po odczycie zamek wraca z serwera zamiast ponawiać ten sam zapis.
 var _force_pull := false
 var _failures_castle := 0
@@ -823,6 +825,12 @@ func is_castle_unsent() -> bool:
 ## Czy stan zamku o numerze `stamp` (castle_stamp) albo nowszy jest już na serwerze.
 func is_castle_saved(stamp: int) -> bool:
 	return _saved_stamp >= stamp
+
+
+## Czy serwer nie przyjął pierwszego zamku tego konta (LEKCJE, L8). Dar władcy wymaga zamku na serwerze, więc
+## do „Zacznij od nowa” każdy odbiór dostałby `no_castle`.
+func is_castle_refused() -> bool:
+	return not _refused_user.is_empty() and _refused_user == user_id()
 
 
 ## Szuka 3 przeciwników (#24, Edge Function `find_targets`); wynik przychodzi w `targets_found`.
@@ -1413,8 +1421,8 @@ func is_ads_pending() -> bool:
 	return _ads_call != AdCall.NONE
 
 
-## Obsługa odpowiedzi reklam (bez sieci, wołana też z testów).
-func handle_ads(call: int, result: int, code: int, body: String) -> void:
+## Obsługa odpowiedzi reklam (bez sieci, wołana też z testów). `server_ms`: czas serwera z nagłówka Date.
+func handle_ads(call: int, result: int, code: int, body: String, server_ms: int = -1) -> void:
 	_ads_call = AdCall.NONE
 	var ok := outcome_of(result, code) == Outcome.OK
 	match call:
@@ -1429,7 +1437,8 @@ func handle_ads(call: int, result: int, code: int, body: String) -> void:
 		AdCall.POLL:
 			ad_polled.emit(AdNet.parse_poll(SupabaseConfig.parse_json(body)) if ok else {}, ok)
 		AdCall.BOOSTS:
-			boosts_loaded.emit(AdNet.parse_boosts(SupabaseConfig.parse_json(body)) if ok else [] as Array[PackedInt64Array], ok)
+			var windows := AdNet.parse_boosts(SupabaseConfig.parse_json(body)) if ok else [] as Array[PackedInt64Array]
+			boosts_loaded.emit(AdNet.to_phone_clock(windows, server_ms, _now_ms()), ok)
 
 
 func _ads_send(call: int, path: String, method: int, body: Dictionary) -> bool:
@@ -1449,9 +1458,9 @@ func _ads_send(call: int, path: String, method: int, body: Dictionary) -> bool:
 	return true
 
 
-func _on_ads_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+func _on_ads_completed(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
-	handle_ads(_ads_call, result, code, body.get_string_from_utf8())
+	handle_ads(_ads_call, result, code, body.get_string_from_utf8(), FeatureFlags.date_from_headers(headers))
 
 
 ## Skrzynka poczty władcy (#411, `public.mail_inbox`); odpowiedź w `mail_loaded`. False: brak sieci albo inne
@@ -2268,7 +2277,10 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			# wiersza gracza nie ma, więc żaden zapis już nie przejdzie (#501): bez pętli konfliktów
 			_account_lost()
 			return
-		if code == CastleSync.REJECTED_HTTP and call == CastleCall.PUSH and body.contains(CastleSync.RULER_LOCKED):
+		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT) \
+				and body.contains(CastleSync.RULER_LOCKED):
+			if call == CastleCall.INSERT:
+				_checked_user = ""  # zamku na serwerze nie ma: po poprawce władcy znowu odczyt i założenie
 			_castle_ruler_locked()
 			return
 		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT):
@@ -2508,6 +2520,8 @@ func _castle_rejected(call: int) -> void:
 	_failures_castle = 0
 	_conflicts = 0
 	_base_revision = -1
+	if call == CastleCall.INSERT:
+		_refused_user = user_id()
 	castle_rejected.emit()
 	if call == CastleCall.INSERT:
 		_castle_hold = true

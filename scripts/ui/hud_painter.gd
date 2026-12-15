@@ -25,6 +25,13 @@ static func paint(hud: Hud) -> void:
 		PixelIcons.draw_gift(hud, gift, pressed == Hud.Target.GIFT)
 		if hud.gift == 2:
 			PixelUi.alert_dot(hud, gift)
+	if hud.shows_scout_news():
+		var eye := Hud.scout_news_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty()), hud.shows_tax(),
+				hud.shows_gift())
+		hud.draw_rect(eye, Color(Palette.SHADOW, 0.8))
+		PixelIcons.draw_action(hud, eye.position, PixelIcons.ACTION_SCOUT)
+		if pressed == Hud.Target.SCOUT_NEWS:
+			hud.draw_rect(eye, Color(Palette.SHADOW, PixelUi.DIM_TINT))
 	if hud.shows_ad():
 		var spent := hud.ad_seal == Hud.AdSeal.SPENT
 		PixelIcons.draw_ad_seal(hud, Hud.ad_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty())),
@@ -133,9 +140,9 @@ static func _preview(hud: Hud, view: Vector2, pressed: int) -> void:
 ## Karta budynku: tytuł i stan, opis z brakującymi surowcami na czerwono, „Wymaga: …”, rząd przycisków.
 static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 	var rects := Hud.card_rects(view, hud.card_pve, hud.card_seal, hud.card_plain,
-			hud.card_generals, hud.card_no_demolish, hud.card_veterans)
+			hud.card_generals, hud.card_no_demolish, hud.card_veterans, hud.card_scouts)
 	var buttons := Hud.card_buttons(hud.card_pve, hud.card_seal, hud.card_plain,
-			hud.card_generals, hud.card_no_demolish, hud.card_veterans)
+			hud.card_generals, hud.card_no_demolish, hud.card_veterans, hud.card_scouts)
 	var width := Hud.card_text_width(rects)
 	var lines := Hud.card_lines(hud.card_info, hud.card_needs, width)
 	var rows := Hud.card_output_rows(hud.card_output, width)
@@ -187,7 +194,8 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 
 
 ## Ikony przycisków kart bez osobnych stanów (#758): Generałowie (buława), Statystyki (wykres), Oblężenie (drabina
-## pod blankami), Wyprawa (proporzec), Ranking (puchar), Sprawdź (lupa), Domknij (kłódka), Kwatera weteranów (hełm).
+## pod blankami), Wyprawa (proporzec), Ranking (puchar), Sprawdź (lupa), Domknij (kłódka), Kwatera weteranów (hełm),
+## Zwiady (oko, jak Zwiad w Wyprawie).
 const CARD_ICONS := {
 	Hud.CardButton.GENERALS: PixelIcons.ACTION_GENERALS,
 	Hud.CardButton.STATS: PixelIcons.ACTION_STATS,
@@ -197,6 +205,7 @@ const CARD_ICONS := {
 	Hud.CardButton.CHECK: PixelIcons.ACTION_CHECK,
 	Hud.CardButton.SEAL: PixelIcons.ACTION_SEAL,
 	Hud.CardButton.VETERANS: PixelIcons.ACTION_VETERANS,
+	Hud.CardButton.SCOUTS: PixelIcons.ACTION_SCOUT,
 }
 
 
@@ -251,7 +260,7 @@ static func _hint(hud: Hud, view: Vector2) -> void:
 	var hint := Hud.target_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.building, hud.is_card_open(),
 			hud.battle, hud.card_pve, hud.card_seal, hud.card_plain, hud.shows_segment(),
 			hud.shows_age_switch(), hud.skip_shown, hud.card_generals, hud.card_no_demolish, hud.shows_battle_portrait(),
-			hud.card_veterans, hud.shows_rotate())
+			hud.card_veterans, hud.shows_rotate(), hud.card_scouts)
 	if hud.shows_preview() and Hud.PREVIEW_TARGETS.has(hud.hint_target):
 		hint = Hud.preview_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.preview_frame)
 	if hint.has_area():

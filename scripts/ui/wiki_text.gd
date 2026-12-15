@@ -34,8 +34,12 @@ const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
+## Ekran Zwiady (ScoutPanel) z karty Stanicy zwiadu.
+const SCOUT_LIST_TEXT := "Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty. Gdy zwiad wróci, oko pojawia się też przy portrecie: raport z przyciskami Atakuj i Odrzuć."
 ## Budynki złota (#1036, ADR 0148): poziomy po 3 na epokę i złoto za poziom (BuildConfig.GOLD_LEVELS_PER_AGE).
 const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto."
+## Cel zwiadu w Wyprawie (ADR 0162): zasady serwera, czego dane nie mówią.
+const SCOUT_TARGET_TEXT := "Zwiad na gracza idzie tylko tam, gdzie możesz teraz zaatakować. Ostatnio zwiadowany gracz stoi pierwszy w Wyprawie, także po Losuj. Znika na czas, gdy nie możesz go zaatakować."
 ## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
 const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku."
 ## Odlewnia złota (#1038) i Mennica (#1039): premie do cyklu Kopalni (GoldMine.FOUNDRY_GOLD, MINT_GOLD) w obu hasłach.
@@ -291,7 +295,9 @@ static func building_body(kind: int) -> PackedStringArray:
 	if kind == BuildingTypes.Kind.WAREHOUSE:
 		out.append(Lang.t(GUARD_AD_TEXT) % [AdNet.GUARD_HOURS, AdNet.GUARD_PROTECTED_PERCENT, BattleResult.PROTECTED_PERCENT])
 	if kind == BuildingTypes.Kind.SCOUT_HOUSE:
+		out.append(Lang.t(SCOUT_LIST_TEXT))
 		out.append(Lang.t(VOUCHER_AD_TEXT))
+		out.append(Lang.t(SCOUT_TARGET_TEXT))
 	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
 	if BuildConfig.is_gold_building(kind):

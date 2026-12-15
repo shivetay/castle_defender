@@ -84,7 +84,8 @@ działają tylko w pakiecie ze sklepu.
 
 1. **Actions → Przygotuj wydanie → Run workflow** (`patch`, `minor`, `major` albo `X.Y.Z`).
    Workflow otworzy PR „Wydanie X.Y.Z”.
-2. Przejrzyj changelog w tym PR i zmerguj go.
+2. Przejrzyj changelog w tym PR, dodaj `docs/opisy-play/X.Y.Z.md` (opis dla graczy po polsku i angielsku,
+   zasady w [README](opisy-play/README.md)) i zmerguj go.
 3. Tag robi się sam: po merge'u workflow **Tag wydania** tworzy `v$V` na commicie z merge'a i uruchamia
    **Wydanie** na tym tagu (od razu tworzy GitHub Release). Sprawdź, że Tag wydania jest zielony. Gdy padnie
    (np. tag już istnieje albo gałąź PR nie pasuje do wersji), utwórz tag ręcznie:
@@ -287,7 +288,8 @@ systemctl is-enabled castle-defender-verifier      # enabled: worker wstanie po 
    i rozpakuj z niego plik `.aab`.
 2. [Play Console](https://play.google.com/console) → **Dunhold** → **Testowanie → Test wewnętrzny**
    (albo **Test zamknięty**) → **Utwórz nową wersję** → wgraj `.aab`.
-3. **Informacje o wersji**: skrót z sekcji `## [$V]` w `CHANGELOG.md`, po polsku.
+3. **Informacje o wersji**: tekst z `docs/opisy-play/$V.md` w `pl-PL`, `en-US` i `en-GB`. Job `play-internal`
+   wpisuje go sam; przed promocją sprawdź, że są wszystkie trzy języki.
 4. Play Console sam sprawdza kod wersji: musi być wyższy niż w poprzednim AAB (`$SIM` rośnie
    z każdą wersją, więc błąd oznacza wgranie starego pliku).
 5. Jeśli wydanie dodaje nowe dane o graczu, nową usługę zewnętrzną albo uprawnienie Androida

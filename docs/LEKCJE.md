@@ -33,6 +33,9 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Żądanie, które serwer sprawdza w zapisie zamku (atak, zwiad, zakup) | `flush()` tylko wysyła zapis, nie czeka na niego: żądanie idzie dopiero po zapisie (`CastleWait`). Stan, który idzie do bitwy, zapamiętaj przy starcie i z nim licz straty, bo szkolenie kończy się także w trakcie planu i bitwy | L6 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
+| Czas z serwera (`expires_at`, `ends_at`) porównywany na telefonie | Nigdy wprost z zegarem telefonu: licz z czasu trwania (`expires_in`) albo z różnicy do `server_now`. Test przestawia zegar o kilka godzin w obie strony | L7 |
+| Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
+| Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
 
 ## Wpisy
 
@@ -86,6 +89,21 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Strażnik:** test zamienia się w `throws_ok ... bad_army`: powtórzone id nie przechodzi zapisu. Reguła w tabeli wyżej.
   Wymaganie zielonego CI przy merge'u (ochrona gałęzi `main`) to decyzja właścicielki.
 
+### L6: „Kancelaria nie zna jeszcze Twojej armii” przy trwającym szkoleniu (15.12.2026, zgłoszenie)
+
+- **Objaw:** atak w chwili, gdy kończy się szkolenie, dostawał odmowę `army_not_owned`. Wyszkolenie jednostki podczas
+  planu ataku na gracza blokowało atak („Armia się zmieniła”), a jednostka wyszkolona w trakcie bitwy ginęła po niej,
+  choć nie walczyła.
+- **Początek:** `65bbbaaa` (#241, od 0.7.0): `start_attack` szedł zaraz po `flush()`, bez czekania na zapis, a plan
+  porównywał armię z bieżącą. Straty liczone od bieżącej liczby jednostek są od `dd94a65e` (#173).
+- **Dlaczego przeszło:** testy ataku miały stałą armię. Żaden nie kończył szkolenia między startem, planem i końcem bitwy
+  ani nie miał starszego zapisu w drodze. Odmowę odtworzono z kodu i w teście klienta, nie na produkcji.
+- **Rodzeństwo:** atak na zamek-bota i fala Oblężenia poprawione razem. Zwiad na gracza i odbiór w sklepie też wysyłały
+  żądanie zaraz po `flush()` (a skrócenie budowy ze sklepu bez zapisu); poprawione następnym PR-em, też przez `CastleWait`.
+  Tam też plan ataku na zamek-bota dostał armię z chwili otwarcia planu, a nie z dotknięcia „Atakuj”.
+- **Strażnik:** `tests/test_training_attack.gd` (bez czekania i bez `Recruitment.with_trained` pada) i
+  `tests/test_player_castle.gd` (`test_launch_rules`).
+
 ### L5: zamek cofa się po Połącz, bo serwer nie znał kosztu łączenia (15.12.2026, logi produkcji)
 
 - **Objaw:** po dotknięciu Połącz gra przywracała zamek z serwera. W logach zapis zamku dostał dwa razy 422
@@ -102,17 +120,44 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   `supabase/tests/database/squad_merge_test.sql`, a złoto `unseen_gold_test.sql`. Poprawka:
   `20270214100000_unseen_spend.sql`.
 
-### L6: „Kancelaria nie zna jeszcze Twojej armii” przy trwającym szkoleniu (15.12.2026, zgłoszenie)
+### L7: odświeżanie sesji w kółko przy złym zegarze telefonu (14.12.2026, logi produkcji)
 
-- **Objaw:** atak w chwili, gdy kończy się szkolenie, dostawał odmowę `army_not_owned`. Wyszkolenie jednostki podczas
-  planu ataku na gracza blokowało atak („Armia się zmieniła”), a jednostka wyszkolona w trakcie bitwy ginęła po niej,
-  choć nie walczyła.
-- **Początek:** `65bbbaaa` (#241, od 0.7.0): `start_attack` szedł zaraz po `flush()`, bez czekania na zapis, a plan
-  porównywał armię z bieżącą. Straty liczone od bieżącej liczby jednostek są od `dd94a65e` (#173).
-- **Dlaczego przeszło:** testy ataku miały stałą armię. Żaden nie kończył szkolenia między startem, planem i końcem bitwy
-  ani nie miał starszego zapisu w drodze. Odmowę odtworzono z kodu i w teście klienta, nie na produkcji.
-- **Rodzeństwo:** atak na zamek-bota i fala Oblężenia poprawione razem. Zwiad na gracza i odbiór w sklepie też wysyłały
-  żądanie zaraz po `flush()` (a skrócenie budowy ze sklepu bez zapisu); poprawione następnym PR-em, też przez `CastleWait`.
-  Tam też plan ataku na zamek-bota dostał armię z chwili otwarcia planu, a nie z dotknięcia „Atakuj”.
-- **Strażnik:** `tests/test_training_attack.gd` (bez czekania i bez `Recruitment.with_trained` pada) i
-  `tests/test_player_castle.gd` (`test_launch_rules`).
+- **Objaw:** nowy gracz wysłał ok. 80 odświeżeń tokenu w półtorej minuty, po czym Auth odpowiadał 429. Złego zegara nie
+  widać w logach wprost; to jedyna znaleziona droga w kodzie do tego objawu i test ją odtwarza.
+- **Początek:** `e8191305` (#201, od 0.7.0): `SupabaseSession` brał `expires_at` z serwera i porównywał go z zegarem
+  telefonu. Gdy zegar spieszy o godzinę (tyle żyje token), każdy świeży token jest od razu wygasły.
+- **Dlaczego przeszło:** odpowiedź w testach miała tylko `expires_in`, a prawdziwa ma też `expires_at`, więc testy szły
+  inną gałęzią niż produkcja.
+- **Rodzeństwo:** poczta, sklep, wóz kupca, flagi i sezon liczą od czasu serwera. Wyjątek: okna ×2 z reklam
+  (`AdNet.parse_boosts`) są w czasie serwera, a gra porównuje je z zegarem telefonu. Poprawione w L9.
+- **Strażnik:** `tests/test_supabase_client.gd` (`test_wrong_phone_clock_does_not_refresh_in_a_loop`), bez poprawki pada.
+
+### L9: premia ×2 z reklamy przepada przy złym zegarze telefonu (15.12.2026, przegląd po L7)
+
+- **Objaw:** z przeglądu kodu, bez zgłoszenia gracza. Gdy zegar spieszy o więcej niż długość okna, gra usuwa premię od
+  razu po obejrzeniu reklamy. Gdy się późni, premia działa dopiero po czasie, a serwer wtedy jej już nie uznaje.
+- **Początek:** `d1634142` (#732, od 0.12.0): okna `castle_boosts` są w czasie serwera, a `Economy` porównuje je
+  z `last_update_ms`, czyli z zegarem telefonu.
+- **Dlaczego przeszło:** testy ekonomii podawały okna i naliczanie w tym samym czasie, a test odczytu okien sprawdzał
+  tylko ich długość.
+- **Rodzeństwo:** katalog reklam, sklep i poczta liczą od `server_now`, a flagi od nagłówka `Date`.
+- **Znany wyjątek:** po zmianie zegara w trakcie gry okna poprawiają się przy następnym pobraniu. Odpowiedź bez nagłówka
+  `Date` zostawia okna bez przeliczenia.
+- **Strażnik:** `tests/test_rewarded_ads.gd` (`test_boost_window_on_wrong_phone_clock`), bez poprawki pada.
+
+### L8: gra bez zamku na serwerze i bez słowa wyjaśnienia (15.12.2026, logi produkcji)
+
+- **Objaw:** serwer odrzucił pierwszy zamek nowego konta (`economy_too_fast`, 422), a gracz w 33 sekundy dostał 32 razy
+  `no_castle` przy Darze władcy. Zamku na serwerze nie miał, a gra nie mówiła, co zrobić.
+- **Początek:** `76377e32` (#278): po odrzuconym założeniu zamku synchronizacja staje do końca sesji, a gracz widzi tylko
+  krótkie „Kancelaria odrzuciła wieści o zamku”. Dar władcy (#49) doszedł później i tego stanu nie znał.
+- **Skąd zamek na nowym koncie:** najpewniej bardzo stara wersja gry. Po martwym tokenie zakładała nowe konto ze starym
+  zamkiem; od #505 telefon go kasuje (ADR 0034). Ten sam stan może dać długa gra bez sieci przed pierwszym połączeniem.
+- **Dlaczego przeszło:** `test_rejected_insert_stops_sync` pilnował tylko braku pętli zapisów.
+- **Rodzeństwo:** atak, zwiad, sklep i poczta też wymagają zamku na serwerze i dalej odpowiadają błędem po dotknięciu;
+  okienko po odmowie mówi o tym raz na uruchomienie. Limity serwera bez zmian.
+  Odmowa `ruler_locked` przy zakładaniu zamku też zatrzymywała synchronizację, choć wystarczy poprawić władcę; teraz
+  działa jak przy kolejnych zapisach.
+- **Strażnik:** `tests/test_castle_sync.gd` (`test_rejected_insert_stops_sync`, `test_rejected_push_restores_from_server`,
+  `test_ruler_locked_insert_waits_for_fix`)
+  i `tests/test_login_reward.gd` (`test_refused_castle_disables_claim`).
