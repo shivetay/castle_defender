@@ -209,17 +209,20 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 ### L13: zapis zamku przekracza limit czasu, gdy gra kilkanaście osób (15.12.2026, logi produkcji)
 
 - **Objaw:** 24 zapisy (22 zamku, 2 układu obrony) przerwane po 8 sekundach (`57014`), prawie wszystkie między 19:04
-  a 19:53 UTC. Ośmiu graczy dostało błąd 500. Między 19:00 a 19:20
-  zapis trwał średnio 2,9 s i spowalniał całą bazę (14 graczy w tej godzinie).
-- **Początek:** stopniowo, bez jednego commita. Po #483 (ADR 0036) zwykły zapis był szybki na zamku ze ~100 budynkami,
-  ale każdy kolejny budynek i limit dokładał własne czytanie siatki (`private.castle_levels`), a największy zamek urósł do
-  ~520 budynków, głównie murów. Jedno czytanie wołało `private.json_int` trzy razy na budynek.
+  a 19:53 UTC. Ośmiu graczy dostało błąd 500. Między 19:00 a 19:20 zapis trwał średnio 2,9 s i spowalniał całą bazę
+  (14 graczy w tej godzinie).
+- **Początek:** `76a783bf` (#279, od 0.7.0): `castle_levels` woła `private.json_int` trzy razy na budynek. `75450c39`
+  (#285, od 0.7.0) liczył epokę zamku przy każdej technologii. Po #483 (0.8.0, ADR 0036) zwykły zapis był szybki na
+  zamku ze ~100 budynkami. Nasiliły to: trofea sprawdzane przy każdym zapisie (`9ac14786`, #858, od 0.12.0), kolejka
+  badań (`7924c2e8`, #839, od 0.12.0) i progi Dworu, które liczyły `build_paid` od nowa w każdym warunku (`df479a53`,
+  #1042, od 0.15.0). Zamki urosły przez odcinki murów i fos; największy ma ~520 budynków.
 - **Dlaczego przeszło:** benchmark `tools/bench_castle_push.sh` uruchamia się ręcznie i ma ~100 budynków. Żaden test nie
   pilnował kosztu zapisu ani nie robił zapisu dużego zamku.
-- **Rodzeństwo:** zmierzono wszystkie funkcje sprawdzające, które biorą zapis zamku, i poprawiono wspólne czytanie siatki
-  oraz najdroższe powtórzenia. Znane wyjątki: `castle_rects` (obrona) dalej woła `json_int` na budynek, a
-  `castle_buildings_problem` czyta siatkę ponad 20 razy przy budowie (teraz ok. 4 razy taniej), bo
-  przepisanie go na jedno czytanie to większe ryzyko zmiany reguł. Mały zamek nie przyspieszył: jego czas to stały koszt
-  wszystkich wyzwalaczy.
+- **Rodzeństwo:** przejrzano wszystkie funkcje bazy, które czytają `grid.buildings` przez `json_int`. Poprawiono te od
+  zapisu zamku, także `castle_trophies` i `fixed_rect`. Znane wyjątki: `castle_buildings_problem` czyta siatkę ponad
+  20 razy przy budowie (teraz ok. 4 razy taniej), bo przepisanie go na jedno czytanie to większe ryzyko zmiany reguł;
+  `queue_head_ms` woła `json_int` raz na budynek; `castle_rects` i `scout_intel` działają tylko przy zwiadzie
+  i podglądzie ataku, nie przy zapisie. Mały zamek nie przyspieszył: jego czas to stały koszt wszystkich wyzwalaczy.
 - **Strażnik:** `supabase/tests/database/faster_castle_checks_test.sql` liczy wywołania funkcji przy zapisie, więc nie
-  zależy od szybkości maszyny. Na starym schemacie pada. Porównuje też czytanie siatki ze wzorem na zepsutych zapisach.
+  zależy od szybkości maszyny. Na starym schemacie pada. Porównuje też czytanie siatki ze wzorem na zepsutych
+  zapisach i sprawdza reguły funkcji, które liczą wspólną wartość raz.

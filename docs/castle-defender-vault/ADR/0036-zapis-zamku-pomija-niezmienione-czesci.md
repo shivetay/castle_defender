@@ -52,6 +52,13 @@ wojska 63 ms (było 165). Kredyty po serii zapisów są identyczne jak przed zmi
   i poczcie). Bez zmian.
 - **Większa instancja Supabase**: droższa i nie usuwa przyczyny.
 
+## Uzupełnienie (2026-12-15)
+
+Odrzucona wyżej opcja „szybsze funkcje pomocnicze” wróciła, bo zmieniły się dane: pomiar z #483 był na zamku ze ~100
+budynkami, a największy zamek ma dziś ~520. Migracja `20270218110000_faster_castle_checks.sql` czyta siatkę bez `json_int`
+na każdy budynek i liczy epokę oraz opłacone poziomy raz na sprawdzenie. Pomijanie niezmienionych części zostaje bez zmian.
+Refaktor `castle_buildings_problem` dalej jest odłożony. Opis i strażnik: `docs/LEKCJE.md`, L13.
+
 ## Konsekwencje
 
 - Mniej CPU bazy na zapis zamku, co daje mniejszy compute Supabase na produkcji przy tym samym ruchu.

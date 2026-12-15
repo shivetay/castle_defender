@@ -6,8 +6,8 @@
 -- ok. 350 tys. wywołań na zapis z budową.
 --
 -- Zmiany:
--- 1. `castle_levels`, `castle_buildings`, `castle_age`, `castle_manor_level` i `fixed_rect` czytają liczby prosto
---    z jsonb. Warunki są te same co w `private.json_int`: liczba całkowita w zakresie, inaczej wpis się nie liczy.
+-- 1. `castle_levels`, `castle_buildings`, `castle_age`, `castle_manor_level`, `fixed_rect` i `castle_trophies` czytają
+--    liczby albo rodzaj budynku prosto z jsonb. Warunki są te same co w `private.json_int`: liczba całkowita w zakresie, inaczej wpis się nie liczy.
 -- 2. `castle_research_problem` liczy epokę i drzewko raz, a nie przy każdej technologii.
 -- 3. `locked_new_building` i `build_flow` liczą `build_paid` raz dla każdego z dwóch zapisów.
 -- 4. `other_spend` pomija `research_spend`, gdy `research` jest takie samo w obu zapisach (wynik był wtedy zerowy).
@@ -150,6 +150,27 @@ as $$
     and p_kind >= 0 and x.e -> 1 = to_jsonb(p_kind)
   order by x.ord
   limit 1
+$$;
+
+-- Trofea (TROPHY = 50) idą przy każdym zapisie: liczby sprawdza się tylko dla trofeów, nie dla każdego budynku.
+create or replace function private.castle_trophies(p_castle jsonb)
+returns table(season bigint, league bigint, place bigint, well_formed boolean)
+language sql
+immutable
+set search_path = ''
+as $$
+  select private.json_int(x.e -> 7, 1, 2147483647),
+    private.json_int(x.e -> 8, 0, 5),
+    private.json_int(x.e -> 9, 1, 100),
+    jsonb_array_length(x.e) in (9, 10) and private.json_int(x.e -> 2, 1, 1) is not null
+      and private.json_int(x.e -> 5, 1, 1) is not null and private.json_int(x.e -> 6, 1, 1) is not null
+      and (jsonb_array_length(x.e) = 9 or private.json_int(x.e -> 9, 1, 100) is not null)
+  from jsonb_array_elements(
+      case when jsonb_typeof(p_castle -> 'grid' -> 'buildings') = 'array'
+        then p_castle -> 'grid' -> 'buildings' else '[]'::jsonb end) as x(e)
+  -- case, bo `and` w where nie gwarantuje kolejności, a jsonb_array_length na skalarze rzuca błąd
+  where case when jsonb_typeof(x.e) = 'array' then jsonb_array_length(x.e) >= 7 else false end
+    and x.e -> 1 = '50'::jsonb
 $$;
 
 -- Badania: epoka zamku raz (było: raz na każdą zbadaną technologię).
