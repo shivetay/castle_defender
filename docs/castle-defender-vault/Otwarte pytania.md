@@ -81,6 +81,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Celem ataku jest donżon (Wieża grodowa od epoki I), nie Dwór (#120).
 - Gaszenie pożarów + Studnia weszły z #35 / #20.
 - Generał nie stoi na siatce; PvE max poziom 2; awans w Dworze za PD i złoto (#31 / #273).
+- PD komendanta za obronę przed graczem (15.12.2026): 20 PD, za odpartą 40, przyznaje serwer, najwyżej 5 obron na dobę. [[ADR/0163-pd-komendanta-za-obrone-przed-graczem|ADR 0163]].
 - Przejście I → II: Dwór 5 + O1 + G1 + A7; przebudowa L6; budynki max→lvl1 z bonusami (#34 / #261). Liczby epoki II: [[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]] (#262).
 - Historia obron (26.11.2026, #328): okno po połączeniu z liczbą ataków, lista z nickiem i siłą armii atakującego z serwera; siła obrony atakującego odłożona do #293. [[ADR/0003-historia-obron-z-nickiem-i-sila-napastnika|ADR 0003]].
 - Siła celu PvP (26.11.2026, #293): serwer liczy siłę obrony z własnej kopii zamku, karta celu, karta bota i historia obron pokazują tylko przedział o stałych granicach, także po zwiadzie. [[ADR/0004-sila-celu-pvp-przedzial-z-serwera|ADR 0004]].

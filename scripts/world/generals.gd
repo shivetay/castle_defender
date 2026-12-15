@@ -167,6 +167,14 @@ class General:
 		return Generals.general_from(to_dict())
 
 
+## PD za jedną obronę przed graczem: rosnący numer z serwera, komendant z chwili ataku i liczba PD.
+class DefenseXp:
+	extends RefCounted
+	var id := 0
+	var general := -1
+	var xp := 0
+
+
 ## Generałowie w kolejności rekrutacji.
 var roster: Array[General] = []
 ## Generałowie ze sklepu zdjęci z miejsca (#788): bez limitu, nie dowodzą.
@@ -175,6 +183,8 @@ var reserve: Array[General] = []
 var attack_kind := -1
 ## Złoto z łupów PvP jeszcze niewydane na poziomy ponad PVE_LEVEL (część złota w zamku).
 var pvp_gold := 0
+## Numer ostatniej obrony przed graczem, za którą komendant dostał już PD (ADR 0163, DefenseXp).
+var defense_xp_id := 0
 
 
 static func count() -> int:
@@ -510,9 +520,27 @@ func add_battle_xp(kind: int, won: bool, pvp: bool = false) -> int:
 	var g := get_general(kind)
 	if g == null:
 		return 0
-	var before := g.xp
 	var cap := XP_MAX if pvp else (LEVEL_XP[PVE_LEVEL] if g.level < PVE_LEVEL else 0)
-	g.xp = maxi(before, mini(cap, g.xp + XP_BATTLE + (XP_WIN if won else 0)))
+	return _add_xp(g, XP_BATTLE + (XP_WIN if won else 0), cap)
+
+
+## PD z obron przed graczami (ADR 0163), które przyznał serwer: każda obrona raz, po jej numerze, dla generała,
+## który wtedy dowodził. Obrona generała, którego już nie ma, przepada. Zwraca, ile PD przybyło łącznie.
+func add_defense_xp(rows: Array[DefenseXp]) -> int:
+	var total := 0
+	for row in rows:
+		if row.id <= defense_xp_id:
+			continue
+		defense_xp_id = row.id
+		var g := get_general(row.general)
+		if g != null:
+			total += _add_xp(g, row.xp, XP_MAX)
+	return total
+
+
+static func _add_xp(g: General, amount: int, cap: int) -> int:
+	var before := g.xp
+	g.xp = maxi(before, mini(cap, before + amount))
 	return g.xp - before
 
 

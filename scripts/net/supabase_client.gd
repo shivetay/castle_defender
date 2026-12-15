@@ -48,6 +48,8 @@ signal season_loaded(state: SeasonState, ok: bool)
 ## Ostatnie obrony gracza (#99, DefenseLog.parse_response): zniszczone budynki i koniec ataku.
 ## `ok` false: błąd sieci albo serwera.
 signal defenses_loaded(rows: Array[Dictionary], ok: bool)
+## PD komendanta za obrony przed graczami (ADR 0163); `ok` = serwer odpowiedział.
+signal defense_xp_loaded(rows: Array[Generals.DefenseXp], ok: bool)
 ## Historia obron (#29, #328, DefenseLog.parse_history). `ok` false: błąd sieci albo serwera.
 signal defense_reports_loaded(reports: Array[DefenseLog.Report], ok: bool)
 ## Odpowiedź `attack_replay` (#29): AttackReplay.parse_response albo pusty słownik z kodem błędu.
@@ -244,6 +246,8 @@ var treasury: TreasuryNet.State = null
 ## Ostatnie obrony (#99) idą osobnym połączeniem, naraz jedno żądanie.
 var _defenses: HTTPRequest
 var _defenses_pending := false
+var _defense_xp: HTTPRequest
+var _defense_xp_pending := false
 ## Raporty obron (#29) idą osobnym połączeniem, naraz jedno żądanie.
 var _reports: HTTPRequest
 var _reports_pending := false
@@ -457,6 +461,10 @@ func _ready() -> void:
 	_defenses.timeout = TIMEOUT_S
 	add_child(_defenses)
 	_defenses.request_completed.connect(_on_defenses_completed)
+	_defense_xp = HTTPRequest.new()
+	_defense_xp.timeout = TIMEOUT_S
+	add_child(_defense_xp)
+	_defense_xp.request_completed.connect(_on_defense_xp_completed)
 	_reports = HTTPRequest.new()
 	_reports.timeout = TIMEOUT_S
 	add_child(_reports)
@@ -1149,6 +1157,36 @@ func handle_defenses(result: int, code: int, body: String) -> void:
 		defenses_loaded.emit([] as Array[Dictionary], false)
 		return
 	defenses_loaded.emit(DefenseLog.parse_response(SupabaseConfig.parse_json(body)), true)
+
+
+## PD komendanta za obrony przed graczami po numerze `after_id` (ADR 0163); wynik w `defense_xp_loaded`. False, gdy
+## nie ma sieci albo poprzednie żądanie jeszcze trwa.
+func load_defense_xp(after_id: int) -> bool:
+	if _defense_xp_pending or not is_online():
+		return false
+	var p := DefenseLog.xp_path(user_id(), after_id)
+	if p.is_empty():
+		return false
+	_defense_xp_pending = true
+	if fake_transport:
+		sent_requests.append({"path": p})
+		return true
+	if _defense_xp == null:
+		_defense_xp_pending = false
+		return false
+	var err := _defense_xp.request(config.url + p, rest_headers(), HTTPClient.METHOD_GET)
+	if err != OK:
+		handle_defense_xp(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+## Obsługa odpowiedzi z PD za obrony (bez sieci, wołana też z testów).
+func handle_defense_xp(result: int, code: int, body: String) -> void:
+	_defense_xp_pending = false
+	if outcome_of(result, code) != Outcome.OK:
+		defense_xp_loaded.emit([] as Array[Generals.DefenseXp], false)
+		return
+	defense_xp_loaded.emit(DefenseLog.parse_xp(SupabaseConfig.parse_json(body)), true)
 
 
 ## Historia obron gracza (#328, Edge Function `defense_history`); odpowiedź w `defense_reports_loaded`.
@@ -2233,6 +2271,11 @@ func _on_season_completed(result: int, code: int, _headers: PackedStringArray, b
 func _on_defenses_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_defenses(result, code, body.get_string_from_utf8())
+
+
+func _on_defense_xp_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_defense_xp(result, code, body.get_string_from_utf8())
 
 
 func _on_reports_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:

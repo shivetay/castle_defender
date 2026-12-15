@@ -11,7 +11,8 @@ extends RefCounted
 ## plany ataku, ustawienia obrony, sprawdzanie szczelności z Komendy umocnień, zwiad, generałów, perk władcy
 ## i dzienny licznik płatnych odświeżeń celów (#313; wpis `refresh` opcjonalny, bez podbicia wersji:
 ## brak wpisu to licznik od zera, a starsza gra go pomija). Tak samo opcjonalne są doktryna zamku
-## (#107, `doctrine` i `doctrine_at`, CastleDoctrine): brak pola to brak doktryny.
+## (#107, `doctrine` i `doctrine_at`, CastleDoctrine): brak pola to brak doktryny. `defense_xp` (ADR 0163) to numer
+## ostatniej obrony z doliczonymi PD; leży poza `generals`, bo serwer składa `generals` od nowa.
 
 const FORMAT_VERSION := 12
 const PATH := "user://castle.json"
@@ -86,6 +87,7 @@ static func to_dict(world_seed: int, grid: BuildGrid, economy: Economy, queue: B
 		"seal": seal.save_data() if seal != null else {},
 		"scout": scouting.save_data() if scouting != null else {},
 		"generals": generals.save_data() if generals != null else {},
+		"defense_xp": generals.defense_xp_id if generals != null else 0,
 		"refresh": target_refresh.save_data() if target_refresh != null else {},
 	}
 	if doctrine != null:
@@ -143,6 +145,7 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	s.skipped += s.scouting.load_data(scout as Dictionary if scout is Dictionary else {}, now_ms)
 	var gens: Variant = d.get("generals", {})
 	s.skipped += s.generals.load_data(gens as Dictionary if gens is Dictionary else {})
+	s.generals.defense_xp_id = maxi(0, Generals._int_of(d.get("defense_xp"), 0))
 	if not s.generals.has_general(s.defense.commander):
 		s.defense.commander = -1
 	s.generals.set_attack(s.generals.attack_kind, s.defense.commander)
