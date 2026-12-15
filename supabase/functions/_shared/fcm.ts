@@ -2,8 +2,7 @@
 //
 // Konto serwisowe Firebase (JSON z `project_id`, `client_email`, `private_key`) leży wyłącznie
 // w sekrecie Edge Functions `FCM_SERVICE_ACCOUNT`, nigdy w repo ani w kliencie. Bez sekretu wysyłka
-// po cichu się nie odbywa (gra działa jak przed #30). Token OAuth (JWT RS256 podpisany WebCrypto,
-// wymieniony w oauth2.googleapis.com) trzymamy w pamięci instancji do 5 minut przed wygaśnięciem.
+// po cichu się nie odbywa (gra działa jak przed #30). Token OAuth daje `google_auth.ts`.
 // Do logów idzie tylko kod błędu: bez tokenów urządzeń, treści i id graczy.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { googleAccessToken, parseServiceAccount, type ServiceAccount } from "./google_auth.ts";

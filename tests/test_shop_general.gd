@@ -36,7 +36,7 @@ func test_general_claim_response() -> bool:
 	assert_eq(int(c["price_gold"]), 150, "cena w odpowiedzi")
 	assert_eq(int(c["wait_ms"]), 0, "bez odnowienia")
 	assert_true(ShopNet.reward_text(c).contains("Dain"), "tekst nagrody z imieniem")
-	for code in ["age_locked", "already_owned", "roster_full", "no_gold"]:
+	for code in ["age_locked", "already_owned", "roster_full", "no_gold", "season_reset_pending"]:
 		assert_true(ShopNet.error_text(code) != ShopNet.error_text("nieznany"), "tekst błędu %s" % code)
 	return true
 

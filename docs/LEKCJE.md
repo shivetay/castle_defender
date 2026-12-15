@@ -36,6 +36,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Czas z serwera (`expires_at`, `ends_at`) porównywany na telefonie | Nigdy wprost z zegarem telefonu: licz z czasu trwania (`expires_in`) albo z różnicy do `server_now`. Test przestawia zegar o kilka godzin w obie strony | L7 |
 | Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 | Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
+| Wydatek zapisany przez serwer z datą i liczony od początku zamku (`castle_epoch`: cena w Targu, opłata) | Nie przechodzi, gdy zamek czeka na zerowanie na start sezonu (`private.season_reset_waiting`), bo obciążyłby nowy zamek. Test pgTAP próbuje wydać złoto między startem sezonu a zerowaniem | L13 |
 | Błąd z wtyczki Androida albo usługi zewnętrznej | Kod błędu dochodzi do gracza i do raportów błędów, a awaria ma inny tekst niż wybór gracza; `Log.w` na telefonie nie wystarcza | L10 |
 
 ## Wpisy
@@ -175,3 +176,15 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   gra pyta ponownie i wtedy błąd zgłasza.
 - **Strażnik:** `tests/test_rewarded_ads.gd` (`test_google_errors`), bez poprawki pada. Samej wtyczki na telefonie nie
   sprawdza.
+
+### L13: wydatek w Targu na początku sezonu blokował zapis nowego zamku (15.12.2026, review PR #1128)
+
+- **Objaw:** gracz z atakiem w toku na starcie sezonu, który przed zerowaniem zamku wydał w Targu ponad 125 złota, nie
+  zapisałby nowego zamku (`gold_unbacked` przy każdym zapisie). Znaleziony w review, bez zgłoszenia od graczy.
+- **Początek:** budżet złota odejmuje ceny z Targu od `castle_reset_at`, a zerowanie odłożone z powodu ataku (#813)
+  ustawia tę datę wstecz, na start sezonu. Ataki dostały wtedy odmowę `season_reset_pending`, Targ nie.
+- **Dlaczego przeszło:** testy sezonu zerowały zamek od razu po starcie albo bez wydatków w Targu pomiędzy.
+- **Rodzeństwo:** ataki już były zablokowane. Znany wyjątek: szybkie fale PvE (5 złota za falę) mieszczą się w 125 złota
+  zapasu budżetu, jeśli gracz nie rozegra w tym czasie ponad 25 fal.
+- **Strażnik:** `supabase/tests/database/purchases_test.sql` (odmowa przed zerowaniem, potem zapis nowego zamku). Przed
+  poprawką testu nie puszczono; błąd potwierdza analiza kodu.

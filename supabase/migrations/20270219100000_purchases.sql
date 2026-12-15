@@ -124,6 +124,21 @@ as $$
 $$;
 
 -- Jak w `*_shop_cosmetics.sql`; oferta za pieniądze daje `offer_unavailable`.
+-- Zamek gracza czeka na zerowanie: sezon się zaczął, a atak w toku odłożył reset. Liczy od `starts_at`, więc obejmuje
+-- też minutę przed pierwszym `season_tick`.
+create function private.season_reset_waiting(p_player uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.seasons s join public.players p on p.id = p_player
+    where s.status = 'open' and s.starts_at <= now() and p.castle_season is distinct from s.number)
+$$;
+revoke all on function private.season_reset_waiting(uuid) from public, anon, authenticated;
+grant execute on function private.season_reset_waiting(uuid) to service_role;
+
 create or replace function public.claim_offer(p_player uuid, p_offer bigint)
 returns table (
   offer_id bigint,
@@ -171,6 +186,10 @@ begin
     and (g.merchant or ((g.starts_at is null or g.starts_at <= now()) and (g.ends_at is null or g.ends_at > now())));
   if not found then
     raise exception 'offer_unavailable' using errcode = 'P0001';
+  end if;
+  -- cena zdjęta ze starego zamku obciążyłaby budżet złota nowego i żaden jego zapis by nie przeszedł (`gold_unbacked`)
+  if o.price_gold is not null and private.season_reset_waiting(p_player) then
+    raise exception 'season_reset_pending' using errcode = 'P0001';
   end if;
   select g.merchant into v_merchant from public.shop_groups g where g.id = o.group_id;
   if v_merchant then
@@ -798,8 +817,8 @@ grant execute on function public.purchase_call(uuid), public.purchase_catalog(uu
 -- ---------------------------------------------------------------------------------------------
 
 -- Start sezonu kasuje łup czekający. Gracz z atakiem w toku jest zerowany później (`season_reset_castles`), więc złoto
--- kupione już w nowym sezonie wraca do łupu czekającego i czeka na nowy zamek, bez tego, co gracz zdążył wydać w Targu:
--- `gold_budget` odejmuje te wydatki, więc zwrot całości blokowałby zapis (`gold_unbacked`). „Zacznij od nowa” złoto zabiera.
+-- kupione już w nowym sezonie wraca do łupu czekającego i czeka na nowy zamek. Do zerowania gracz nie wyda go w Targu
+-- (`season_reset_waiting`). „Zacznij od nowa” złoto zabiera.
 create function private.players_keep_season_purchases()
 returns trigger
 language plpgsql
@@ -809,10 +828,8 @@ as $$
 declare
   v_gold bigint;
 begin
-  select coalesce((select sum(p.gold) from public.purchases p
-      where p.player_id = new.id and p.status = 'granted' and p.granted_at >= new.castle_reset_at), 0)
-    - coalesce((select sum(c.price_gold) from public.shop_claims c
-      where c.player_id = new.id and c.claimed_at >= new.castle_reset_at), 0) into v_gold;
+  select sum(p.gold) into v_gold from public.purchases p
+  where p.player_id = new.id and p.status = 'granted' and p.granted_at >= new.castle_reset_at;
   if v_gold > 0 then
     perform private.add_loot_pending(new.id, array[0, 0, 0, v_gold]);
   end if;

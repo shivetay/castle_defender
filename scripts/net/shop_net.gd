@@ -71,6 +71,7 @@ const ERROR_TEXT := {
 	"roster_full": "Masz już 3 generałów",
 	"no_gold": "Brakuje złota",
 	"bought": "Już kupione u tego kupca",
+	"season_reset_pending": "Zaczyna się nowy sezon",
 	"update_required": "Zaktualizuj grę",
 	"network": NO_CONNECTION,
 }

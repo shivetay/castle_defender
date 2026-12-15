@@ -28,7 +28,8 @@ zostanie potwierdzony w 3 dni.
    pieniądze po 3 dniach; taki zwrot nie liczy się do blokady.
 4. **Złoto raz na token.** Przyznaje je telefon albo powiadomienie Google (RTDN), co pierwsze. Płatność w toku nic nie
    daje do zaksięgowania; zaksięgowana w nowym sezonie idzie do nowego zamku i nowego limitu. Złoto kupione już
-   w nowym sezonie przechodzi przez zerowanie zamku, które czekało na koniec ataku.
+   w nowym sezonie przechodzi przez zerowanie zamku, które czekało na koniec ataku. Do tego zerowania Targ nie
+   przyjmuje złota (`season_reset_pending`), bo cena obciążyłaby nowy zamek.
 5. **Zwroty.** 3 zwroty w sezonie blokują zakupy, dopóki admin nie zdejmie blokady. Zwrot za złoto nie zabiera złota.
 6. **Konta testowe.** Lista kont, którą widzi tylko admin, może kupować przy wyłączonej fladze `purchases`. Zakup testowy
    Google daje złoto i jest oznaczony jako testowy.
@@ -56,6 +57,8 @@ zostanie potwierdzony w 3 dni.
 - Na jedną paczkę jest jedna otwarta zgoda. Świeża zgoda (10 minut) na inną paczkę zajmuje limit sezonu. Kto otworzy
   kilka paczek w odstępach i zapłaci za wszystkie, może przekroczyć limit o tyle, ile kosztują otwarte zgody;
   to cena zasady „opłacony zakup zawsze daje złoto”.
+- Limity i blokada po zwrotach należą do konta gry, nie do konta Google: po usunięciu konta i założeniu nowego liczą
+  się od zera. Gracz traci przy tym cały zamek, więc godzimy się na to.
 - Nowe dane gracza: zakupy, zgody (do 30 dni), blokady, konta testowe. Usuwanie opisuje pkt 7; polityka prywatności (#65)
   musi to wymienić.
 - Sekrety funkcji: `GOOGLE_PLAY_SA`, `RTDN_AUDIENCE`, `RTDN_SERVICE_ACCOUNT` (#889).
