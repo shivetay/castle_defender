@@ -163,6 +163,16 @@ func test_launch_uses_planned_army() -> bool:
 	return true
 
 
+## Przegląd main.gd: wyjście z planu porzuca wyprawę, która czeka na zapis zamku, a start w drodze wstrzymuje nowy plan.
+func test_leaving_plan_drops_waiting_bot_start() -> bool:
+	var src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	var close := src.split("func _close_attack(")[1].split("\nfunc ")[0]
+	assert_true(close.contains("_castle_wait.cancel()") and close.contains("_bot_waiting = false"), "porzucona wyprawa")
+	var pick := src.split("func _pick_army(")[1].split("\nfunc ")[0]
+	assert_true(pick.contains("if _bot_waiting:"), "nowy plan dopiero po odpowiedzi")
+	return true
+
+
 ## Przegląd main.gd: żądanie sprawdzane w zapisie zamku nie idzie zaraz po flush(), tylko z funkcji, którą woła
 ## CastleWait.
 func test_castle_requests_go_through_wait() -> bool:
