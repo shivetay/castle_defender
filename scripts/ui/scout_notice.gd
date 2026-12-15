@@ -21,6 +21,7 @@ const ATTACK_LABEL := "Atakuj"
 const DISMISS_LABEL := "Odrzuć"
 const INTEL_NOTE := "Plan ataku odsłoni tę część zamku."
 const NO_INTEL_NOTE := "Plan ataku pokaże zamek we mgle."
+const STALE_NOTE := "Dane starsze niż doba: plan ataku pokaże zamek we mgle."
 
 var report: Scouting.Report
 var lines: PackedStringArray = []
@@ -31,9 +32,9 @@ func _init() -> void:
 	visible = false
 
 
-func open(rep: Scouting.Report) -> void:
+func open(rep: Scouting.Report, now_ms: int) -> void:
 	report = rep
-	lines = content_lines(rep)
+	lines = content_lines(rep, now_ms)
 	_pressed = Target.NONE
 	visible = true
 	queue_redraw()
@@ -54,11 +55,14 @@ func choose(t: int) -> void:
 
 
 ## Nazwa zamku (pierwsza linia), wynik i co z raportu ma plan ataku, zawinięte do szerokości okna.
-static func content_lines(rep: Scouting.Report) -> PackedStringArray:
+static func content_lines(rep: Scouting.Report, now_ms: int) -> PackedStringArray:
 	var w := int(WIDTH) - 2 * PixelUi.PANEL_PAD
 	var out: PackedStringArray = [TargetPicker.fit(rep.target_name, w)]
 	out.append_array(PixelFont.wrap(Scouting.report_text(rep), w))
-	out.append_array(PixelFont.wrap(Lang.t(INTEL_NOTE if rep.has_intel() else NO_INTEL_NOTE), w))
+	var note := NO_INTEL_NOTE
+	if rep.has_intel():
+		note = STALE_NOTE if rep.is_stale(now_ms) else INTEL_NOTE
+	out.append_array(PixelFont.wrap(Lang.t(note), w))
 	return out
 
 

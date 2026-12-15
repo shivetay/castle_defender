@@ -27,6 +27,8 @@ const BETTER_TECH := "S3"
 const MAX_REPORTS := 10
 ## Misja na gracza, której raportu serwer nie zna tyle po jej końcu, przepada (zwiadowcy wracają).
 const LOST_MISSION_MS := 24 * 3600 * 1000
+## Tyle po końcu zwiadu serwer odsłania zamek gracza w planie ataku (`start_attack`); raport o bocie się nie starzeje.
+const INTEL_MS := 24 * 3600 * 1000
 
 
 class Mission:
@@ -80,6 +82,10 @@ class Report:
 
 	func has_intel() -> bool:
 		return percent > 0
+
+	## Dane o graczu starsze niż INTEL_MS: plan ataku pokaże już tylko mgłę.
+	func is_stale(now_ms: int) -> bool:
+		return not target().is_bot and now_ms >= finished_ms + INTEL_MS
 
 	## Cel ataku z raportu: tyle, ile trzeba do startu ataku (bot po numerze, gracz po id, nazwa i Odwet).
 	func target() -> TargetSearch.Target:

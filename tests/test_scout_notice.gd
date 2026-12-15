@@ -86,6 +86,25 @@ func test_player_report_target() -> bool:
 	return true
 
 
+func test_stale_player_intel() -> bool:
+	var rep := _report(O.SUCCESS, 35)
+	rep.finished_ms = T0
+	assert_true(not rep.is_stale(T0 + 2 * Scouting.INTEL_MS), "raport o bocie się nie starzeje")
+	rep.target_key = "gracz:" + PLAYER
+	var last := T0 + Scouting.INTEL_MS - 1
+	assert_true(not rep.is_stale(last) and rep.is_stale(last + 1), "dane o graczu ważne 24 h, jak na serwerze")
+	assert_true(" ".join(ScoutNotice.content_lines(rep, last)).contains("odsłoni"), "świeże dane")
+	for lang in ["pl", "en"] as Array[String]:
+		TranslationServer.set_locale(lang)
+		var lines := ScoutNotice.content_lines(rep, last + 1)
+		for line in lines:
+			assert_true(PixelFont.text_width(line) <= ScoutNotice.WIDTH - 2 * PixelUi.PANEL_PAD, "mieści się: " + line)
+		assert_true(Rect2(0, Hud.BAR_H, 320, 180 - 2 * Hud.BAR_H).encloses(ScoutNotice.panel_rect(VIEW, lines.size())), "okno na ekranie")
+	TranslationServer.set_locale("pl")
+	assert_true(" ".join(ScoutNotice.content_lines(rep, last + 1)).contains("starsze niż doba"), "stare dane")
+	return true
+
+
 func test_eye_rect() -> bool:
 	var portrait := Hud.portrait_rect(12.0, false)
 	var taken: Array[Rect2] = [portrait, Hud.tax_rect(portrait), Hud.gift_rect(portrait, true)]
@@ -101,7 +120,7 @@ func test_notice_layout() -> bool:
 	for lang in ["pl", "en"] as Array[String]:
 		TranslationServer.set_locale(lang)
 		for o in [O.SUCCESS, O.PARTIAL, O.ESCAPED, O.FAILED] as Array[int]:
-			var lines := ScoutNotice.content_lines(_report(o, 35 if o == O.SUCCESS or o == O.PARTIAL else 0))
+			var lines := ScoutNotice.content_lines(_report(o, 35 if o == O.SUCCESS or o == O.PARTIAL else 0), T0)
 			for line in lines:
 				assert_true(PixelFont.text_width(line) <= ScoutNotice.WIDTH - 2 * PixelUi.PANEL_PAD, "mieści się: " + line)
 			var p := ScoutNotice.panel_rect(VIEW, lines.size())
@@ -122,7 +141,7 @@ func test_notice_touch() -> bool:
 	n.dismissed.connect(func(_r: Scouting.Report) -> void: got.append("odrzuć"))
 	n.closed.connect(func() -> void: got.append("zamknij"))
 	for t in [T.PANEL, T.ATTACK, T.DISMISS, T.OUTSIDE] as Array[int]:
-		n.open(_report(O.SUCCESS, 35))
+		n.open(_report(O.SUCCESS, 35), T0)
 		n.choose(t)
 	assert_eq(got, ["atak", "odrzuć", "zamknij"] as Array[String], "sygnały")
 	n.free()

@@ -4018,11 +4018,11 @@ func _on_scout_news_opened() -> void:
 	hud.set_building(false)
 	_cursor = Rect2i()
 	hud.overlay = true
-	scout_notice.open(rep)
+	scout_notice.open(rep, _now_ms())
 	queue_redraw()
 
 
-## Odrzuć: oko gaśnie, a raport zostaje w Zwiadach i dalej odsłania zamek w planie ataku.
+## Odrzuć: oko gaśnie, a raport zostaje w Zwiadach i dalej odsłania zamek w planie ataku (gracza przez Scouting.INTEL_MS).
 func _on_scout_dismissed(rep: Scouting.Report) -> void:
 	rep.unseen = false
 	_save()
