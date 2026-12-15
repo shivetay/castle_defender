@@ -339,6 +339,9 @@ var _player_army: Array = []
 var _player_ids: Array[int] = []
 ## Start ataku czeka, aż serwer dostanie zamek z tą armią.
 var _castle_wait := CastleWait.new()
+## Tak samo zwiad na gracza i odbiór oferty w sklepie; każde czeka osobno, bo mogą iść naraz.
+var _scout_wait := CastleWait.new()
+var _shop_wait := CastleWait.new()
 var _finish_body: Dictionary = {}
 var _finish_result: BattleResult
 var _finish_fallen := 0
@@ -1120,7 +1123,8 @@ func _on_news_seen(latest_id: int) -> void:
 func _process(delta: float) -> void:
 	_tick()
 	if net != null:
-		_castle_wait.tick(net, Time.get_ticks_msec())
+		for wait: CastleWait in [_castle_wait, _scout_wait, _shop_wait]:
+			wait.tick(net, Time.get_ticks_msec())
 	_pump_ads()
 	_wagon_check_left -= delta
 	if _wagon_check_left <= 0.0:
@@ -2248,6 +2252,10 @@ func _on_attack_pressed() -> void:
 ## Ekran celów Wyprawy: z `revenge` (Odwet z Historii obron, #41) jego karta zamiast szukania graczy.
 func _open_expedition(revenge: TargetSearch.Target) -> void:
 	_tick()
+	if _starting and _castle_wait.is_waiting():
+		# gracz wyszedł z Wyprawy, zanim atak poszedł na serwer: nowe wejście nie zaczyna ataku na stary cel
+		_castle_wait.cancel()
+		_starting = false
 	if _attack_army().is_empty():
 		hud.message = _no_army_message()
 		return
@@ -2450,6 +2458,10 @@ static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Res
 ## Zwiad (#28) z ekranu celów: zwiadowcy wychodzą z armii, raport czeka w Chacie tropicieli.
 func _on_scout_requested(t: TargetSearch.Target, duration: int) -> void:
 	_tick()
+	if _scout_target != null:
+		# zwiad na gracza jest w drodze na serwer: druga misja nadpisałaby pierwszą i zgubiła jej zwiadowców
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
+		return
 	if not t.is_bot:
 		_send_player_scout(t, duration)
 		return
@@ -2464,7 +2476,7 @@ func _on_scout_requested(t: TargetSearch.Target, duration: int) -> void:
 
 
 ## Zwiad na gracza (#28): te same warunki co lokalnie, a wynik losuje i trzyma serwer. Serwer
-## sprawdza Chatę, S1 i zwiadowców z zamku na serwerze, więc najpierw idzie zaległy zapis.
+## sprawdza Chatę, S1 i zwiadowców z zamku na serwerze, więc zwiad czeka na jego zapis (CastleWait).
 func _send_player_scout(t: TargetSearch.Target, duration: int) -> void:
 	var check := scouting.check(grid, research, recruitment, economy)
 	if check != Scouting.Result.OK:
@@ -2473,13 +2485,20 @@ func _send_player_scout(t: TargetSearch.Target, duration: int) -> void:
 	if net == null or identity == null or not net.is_online():
 		hud.message = ScoutNet.error_message(SupabaseClient.NETWORK_ERROR)
 		return
-	net.flush()
-	if not net.send_scout(t.player_id, duration):
+	if net.is_scout_pending():
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 		return
 	_scout_target = t
 	_scout_duration = duration
 	hud.message = Lang.t("Wysyłam zwiad: %s") % t.castle_name
+	_save()
+	_scout_wait.start(net, Time.get_ticks_msec(), _request_player_scout)
+
+
+func _request_player_scout() -> void:
+	if not net.send_scout(_scout_target.player_id, _scout_duration):
+		_scout_target = null
+		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 
 
 func _on_scout_sent(send: Dictionary, error: String) -> void:
@@ -2919,7 +2938,8 @@ func _on_player_launched(launch: Dictionary, error: String) -> void:
 
 
 ## Czemu atak na gracza nie może ruszyć, albo pusty tekst: oddziały `ids` muszą dalej mieć armię ze `start_attack`
-## (serwer liczy ocalałych względem niej; wyszkoleni później nie przeszkadzają), a plan nie może trwać dłużej niż PlayerCastle.PLAN_LIMIT_S.
+## (serwer liczy ocalałych względem niej; wyszkoleni później nie przeszkadzają), a plan nie może trwać dłużej
+## niż PlayerCastle.PLAN_LIMIT_S.
 static func player_attack_problem(player: PlayerCastle, recruitment: Recruitment, ids: Array[int], now_s: int) -> String:
 	if not recruitment.still_has(ids, player.army):
 		return Lang.t("Armia się zmieniła: wybierz cel jeszcze raz")
@@ -4976,8 +4996,8 @@ func _on_shop_pins_changed(pins: Array[int]) -> void:
 
 
 ## Odbierz w sklepie: nagrodę daje dopiero serwer (`shop_claim`).
-## Generał ze sklepu (#599): miejsce i złoto według telefonu przed zakupem, a zamek zapisuje się przed odbiorem,
-## bo serwer sprawdza złoto w ostatnim zapisie.
+## Generał ze sklepu (#599): miejsce i złoto według telefonu przed zakupem. Serwer sprawdza złoto i trwającą budowę
+## w ostatnim zapisie zamku, więc odbiór czeka na ten zapis (CastleWait).
 func _on_shop_claim(offer_id: int) -> void:
 	var o := ShopPanel.find_offer(shop_panel.groups, offer_id)
 	if o != null and o.kind == ShopNet.Kind.GENERAL:
@@ -4987,9 +5007,6 @@ func _on_shop_claim(offer_id: int) -> void:
 			shop_panel.claim_failed(str({Generals.Result.TAKEN: "already_owned", Generals.Result.FULL: "roster_full"}.get(
 					problem, "no_gold")))
 			return
-		_save()
-		if net != null:
-			net.flush()
 	elif o != null and o.price_gold > 0:
 		# oferta wozu kupca z ceną (#268) i kosmetyka (#1069): złoto według telefonu, a serwer sprawdza je w zapisie
 		# sprzed zakupu
@@ -4997,10 +5014,15 @@ func _on_shop_claim(offer_id: int) -> void:
 		if economy.amounts[EconomyConfig.Res.GOLD] < o.price_gold:
 			shop_panel.claim_failed("no_gold")
 			return
-		_save()
-		if net != null:
-			net.flush()
-	if net == null or not net.claim_offer(offer_id):
+	if net == null or _shop_wait.is_waiting():
+		shop_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
+		return
+	_save()
+	_shop_wait.start(net, Time.get_ticks_msec(), _request_shop_claim.bind(offer_id))
+
+
+func _request_shop_claim(offer_id: int) -> void:
+	if not net.claim_offer(offer_id):
 		shop_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
 

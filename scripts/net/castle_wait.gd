@@ -1,9 +1,10 @@
 class_name CastleWait
 extends RefCounted
-## Start ataku czeka na zapis zamku. Serwer sprawdza armię z kopii zamku (`begin_attack`), więc jednostka wyszkolona
-## przed chwilą musi tam być, zanim pójdzie `start_attack`; inaczej serwer odmawia (`army_not_owned`).
+## Żądanie czeka na zapis zamku: atak, zwiad na gracza, odbiór w sklepie. Serwer sprawdza armię, zwiadowców i złoto
+## z kopii zamku, więc np. jednostka wyszkolona przed chwilą musi tam być, zanim pójdzie `start_attack`; inaczej
+## serwer odmawia (`army_not_owned`).
 
-## Najdłuższe czekanie (ms). Potem start idzie mimo to, a o armii decyduje serwer.
+## Najdłuższe czekanie (ms). Potem żądanie idzie mimo to, a decyduje serwer.
 const TIMEOUT_MS := 5000
 
 var _then := Callable()
@@ -22,6 +23,11 @@ func start(net: SupabaseClient, now_ms: int, then: Callable) -> void:
 	_until_ms = now_ms + TIMEOUT_MS
 	net.flush()
 	tick(net, now_ms)
+
+
+## Porzuca czekanie: żądanie nie pójdzie.
+func cancel() -> void:
+	_then = Callable()
 
 
 ## Co klatkę: koniec czekania po zapisie, po TIMEOUT_MS albo gdy zapisu i tak nie będzie.
