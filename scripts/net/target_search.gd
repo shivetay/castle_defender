@@ -14,8 +14,8 @@ extends RefCounted
 const PATH := "/functions/v1/find_targets"
 ## Ile celów pokazuje ekran.
 const COUNT := 3
-## Najwyżej tyle prostokątów zarysu z serwera (zamek z zapisu ma ich mniej).
-const MAX_FOOTPRINT := 400
+## Najwyżej tyle prostokątów zarysu z serwera: liczba kratek mapy, jak w `private.target_card`.
+const MAX_FOOTPRINT := TerrainMap.SIZE * TerrainMap.SIZE
 ## Ranking i łup z serwera najwyżej tyle (karta i tak ich więcej nie zmieści).
 const MAX_RATING := 99999
 const MAX_LOOT := 999999

@@ -40,6 +40,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleView.draw_buildings`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
 | Nakładka na obraz kratki (śnieg, obrys, światło) | Kratki, które łączą się w jeden obiekt (mur, fosa), biorą krawędź z maski sąsiadów, nie z brzegu obrazu. Sprawdź na zrzucie ciąg pionowy i poziomy | L12 |
 | Sprawdzenie w wyzwalaczu zapisu zamku (nowy budynek, limit, reguła epoki) | Siatkę, epokę i opłacone poziomy licz raz (zmienna albo `with ... as materialized`), nigdy w warunku na każdy budynek lub technologię, i bez `private.json_int` na każdy budynek. Liczby wywołań pilnuje `faster_castle_checks_test.sql` na zamku z 500 budynkami | L13 |
+| Limit wpisów na liście z zamku (budynki, zarys, raport), na serwerze i w grze | Limit wynika z reguły gry (np. liczba kratek mapy 64×64), nie z „zamek ma ich mniej”. Po podniesieniu sprawdź limit rozmiaru kolumny, do której lista trafia. Test na zamku z ponad 500 budynkami sprawdza ostatni wpis | L14 |
 
 ## Wpisy
 
@@ -226,3 +227,17 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Strażnik:** `supabase/tests/database/faster_castle_checks_test.sql` liczy wywołania funkcji przy zapisie, więc nie
   zależy od szybkości maszyny. Na starym schemacie pada. Porównuje też czytanie siatki ze wzorem na zepsutych
   zapisach i sprawdza reguły funkcji, które liczą wspólną wartość raz.
+
+### L14: zwiad i zarys celu pomijały budynki powyżej czterechsetnego (15.12.2026, review PR #1130)
+
+- **Objaw:** w zamku z ponad 400 budynkami najnowszych nie było w zarysie na karcie celu, w planie ataku ani w raporcie
+  zwiadu, a obszar zwiadu i strony zabudowy liczyły się z niepełnego prostokąta. Największy zamek ma ~520 budynków.
+  Wynik bitwy był poprawny, bo bitwa liczy się z pełnej kopii zamku.
+- **Początek:** `4916e0a2` (#236, od 0.7.0) dla karty celu i `df9e90ae` (#259, od 0.7.0) dla zwiadu i planu: limit 400 na
+  serwerze i w grze, z założeniem „zamek ma ich mniej”. Przestało być prawdą, gdy zamki urosły przez mury i fosy.
+- **Dlaczego przeszło:** limit ucina listę bez błędu i bez logu, a testy miały po kilka budynków.
+- **Rodzeństwo:** limit był w trzech funkcjach bazy (`castle_rects`, `scout_intel`, `target_card`) i dwóch stałych w grze
+  (`ScoutIntel.MAX_ENTRIES`, `TargetSearch.MAX_FOOTPRINT`); wszystkie poprawione. Samo podniesienie zepsułoby zwiad na zamek
+  z ponad ~800 budynkami, bo raport nie mieściłby się w limicie 64 KB, więc limit raportu jest teraz taki jak zamku.
+- **Strażnik:** `supabase/tests/database/scout_large_castle_test.sql` i `tests/test_scout_server.gd`
+  (`test_large_castle_is_not_cut`); oba bez poprawki padają.
