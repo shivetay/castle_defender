@@ -1054,10 +1054,11 @@ func upgrade(id: int) -> bool:
 	return true
 
 
-## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) liczy jako
-## sąsiadów sąsiednie odcinki fosy wodnej i suchej (BuildingTypes.has_mask). Bastion (#959) zamiast maski ma kierunek
-## grotu (facing_of), od którego zależy jego rysunek.
-func wall_mask(id: int) -> int:
+## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) i sucha liczą jako
+## sąsiadów sąsiednie odcinki obu fos (BuildingTypes.has_mask). Bastion (#959) zamiast maski ma kierunek
+## grotu (facing_of), od którego zależy jego rysunek. `hidden` (id → true): budynki pod mgłą (#28); fosa nie liczy ich
+## jako sąsiadów, bo jej brzeg zdradzałby dalszy ciąg.
+func wall_mask(id: int, hidden: Dictionary = {}) -> int:
 	if not buildings.has(id) or not BuildingTypes.has_mask(kinds[id]):
 		return 0
 	if kinds[id] == BuildingTypes.Kind.BASTION:
@@ -1066,13 +1067,13 @@ func wall_mask(id: int) -> int:
 	var mask := 0
 	var bits: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]
 	var dirs: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
-	var moat := kinds[id] == BuildingTypes.Kind.WATER_MOAT
+	var moat := BuildingTypes.is_moat(kinds[id])
 	for i in dirs.size():
 		var other := building_at(c + dirs[i])
 		if other == 0:
 			continue
 		if moat:
-			if BuildingTypes.is_moat(kinds[other]):
+			if BuildingTypes.is_moat(kinds[other]) and not hidden.has(other):
 				mask |= bits[i]
 			continue
 		if not _connects_dir(kinds[id], other, dirs[i], c + dirs[i]):
