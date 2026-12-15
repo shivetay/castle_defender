@@ -203,6 +203,7 @@ var _google_nonce := ""
 var push_prompt: PushPrompt
 ## Okno przed falą Oblężenia (#753): skład fali i nagroda, fala rusza po „Zacznij”.
 var siege_prompt: SiegePrompt
+var attack_warning: AttackWarning
 var _push_token := ""
 ## Przełączniki znane serwerowi (push_switches: Ataki i Wóz kupca), -1: jeszcze nic nie wysłano.
 var _push_sent := -1
@@ -587,6 +588,9 @@ func _ready() -> void:
 	siege_prompt = SiegePrompt.new()
 	layer.add_child(siege_prompt)
 	siege_prompt.confirmed.connect(_on_siege_confirmed)
+	attack_warning = AttackWarning.new()
+	layer.add_child(attack_warning)
+	attack_warning.confirmed.connect(func() -> void: _on_player_target(_pick_player, true))
 
 	defense_panel = DefensePanel.new()
 	defense_panel.research = research
@@ -2649,7 +2653,8 @@ func _on_bot_list_closed() -> void:
 
 ## Karta gracza (#240): serwer zaczyna atak (`start_attack`) i oddaje kopię zamku i obrony gracza,
 ## a plan otwiera się dopiero z tą kopią. Do odpowiedzi ekran celów zostaje, a armia jest nietknięta.
-func _on_player_target(target: TargetSearch.Target) -> void:
+## Start kończy ochronę nowego gracza (#1124), więc chroniony gracz najpierw to potwierdza (`accepted`).
+func _on_player_target(target: TargetSearch.Target, accepted: bool = false) -> void:
 	if _starting:
 		return
 	var army := _attack_army()
@@ -2666,6 +2671,9 @@ func _on_player_target(target: TargetSearch.Target) -> void:
 		return
 	if net.is_attack_pending():
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
+		return
+	if not accepted and NewcomerNet.warns(_newcomer_left):
+		attack_warning.open(_newcomer_left)
 		return
 	_starting = true
 	_player_army = army

@@ -18,7 +18,8 @@ samouczek, wiedział, że traci ochronę, i musiał się na to zgodzić.
 3. Chroniony gracz nie jest celem doboru, zwiadu ani startu ataku. Odwet omija ochronę jak tarczę.
 4. Wyłączenie samouczka (okno po onboardingu i Ustawienia) pokazuje ostrzeżenie. Odmowa zostawia samouczek włączony.
    Ponowne włączenie nie przywraca ochrony. Ostrzeżenia nie ma, gdy serwer mówi, że ochrona już się skończyła.
-5. Gracze, którzy mieli zamek przed migracją, ochrony nie dostają.
+5. Atak na gracza (także Odwet) też najpierw ostrzega, dopóki trwa ochrona: „Wróć” niczego nie startuje i ochrona zostaje.
+6. Gracze, którzy mieli zamek przed migracją, ochrony nie dostają.
 
 ## Rozważane opcje
 
