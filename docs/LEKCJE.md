@@ -32,6 +32,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; po wciągnięciu `main` sprawdź, czy nikt nie zajął go wcześniej | L3 |
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
+| Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 | Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
 
 ## Wpisy
@@ -101,6 +102,19 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   serwera i testu pgTAP (bez wpisu `merge` pada). Zapis zamku z łączeniem sprawdza
   `supabase/tests/database/squad_merge_test.sql`, a złoto `unseen_gold_test.sql`. Poprawka:
   `20270214100000_unseen_spend.sql`.
+
+### L9: premia ×2 z reklamy przepada przy złym zegarze telefonu (15.12.2026, przegląd po L7)
+
+- **Objaw:** z przeglądu kodu, bez zgłoszenia gracza. Gdy zegar spieszy o więcej niż długość okna, gra usuwa premię od
+  razu po obejrzeniu reklamy. Gdy się późni, premia działa dopiero po czasie, a serwer wtedy jej już nie uznaje.
+- **Początek:** `d1634142` (#732, od 0.12.0): okna `castle_boosts` są w czasie serwera, a `Economy` porównuje je
+  z `last_update_ms`, czyli z zegarem telefonu.
+- **Dlaczego przeszło:** testy ekonomii podawały okna i naliczanie w tym samym czasie, a test odczytu okien sprawdzał
+  tylko ich długość.
+- **Rodzeństwo:** katalog reklam, sklep i poczta liczą od `server_now`, a flagi od nagłówka `Date`.
+- **Znany wyjątek:** po zmianie zegara w trakcie gry okna poprawiają się przy następnym pobraniu. Odpowiedź bez nagłówka
+  `Date` zostawia okna bez przeliczenia.
+- **Strażnik:** `tests/test_rewarded_ads.gd` (`test_boost_window_on_wrong_phone_clock`), bez poprawki pada.
 
 ### L8: gra bez zamku na serwerze i bez słowa wyjaśnienia (15.12.2026, logi produkcji)
 
