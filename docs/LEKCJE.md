@@ -31,6 +31,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Nowy koszt albo wydatek w grze (`economy.spend`), także w PR „bez zmian w `supabase/`” | Najpierw migracja: bilans serwera (`build_flow`, `research_spend`, `other_spend` albo osobna funkcja jak `merge_food_max`) zna ten wydatek, a test pgTAP robi zapis zamku z tym spadkiem zapasu i bez niego. Potem wpis w `tools/test_server_spend.py`. Migracja jest na produkcji przed wydaniem gry | L5 |
 | Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; po wciągnięciu `main` sprawdź, czy nikt nie zajął go wcześniej | L3 |
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
+| Żądanie, które serwer sprawdza w zapisie zamku (atak, zwiad, zakup) | `flush()` tylko wysyła zapis, nie czeka na niego: żądanie idzie dopiero po zapisie (`CastleWait`). Stan, który idzie do bitwy, zapamiętaj przy starcie i z nim licz straty, bo szkolenie kończy się także w trakcie planu i bitwy | L6 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
 
 ## Wpisy
@@ -100,3 +101,17 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   serwera i testu pgTAP (bez wpisu `merge` pada). Zapis zamku z łączeniem sprawdza
   `supabase/tests/database/squad_merge_test.sql`, a złoto `unseen_gold_test.sql`. Poprawka:
   `20270214100000_unseen_spend.sql`.
+
+### L6: „Kancelaria nie zna jeszcze Twojej armii” przy trwającym szkoleniu (15.12.2026, zgłoszenie)
+
+- **Objaw:** atak w chwili, gdy kończy się szkolenie, dostawał odmowę `army_not_owned`. Wyszkolenie jednostki podczas
+  planu ataku na gracza blokowało atak („Armia się zmieniła”), a jednostka wyszkolona w trakcie bitwy ginęła po niej,
+  choć nie walczyła.
+- **Początek:** `65bbbaaa` (#241, od 0.7.0): `start_attack` szedł zaraz po `flush()`, bez czekania na zapis, a plan
+  porównywał armię z bieżącą. Straty liczone od bieżącej liczby jednostek są od `dd94a65e` (#173).
+- **Dlaczego przeszło:** testy ataku miały stałą armię. Żaden nie kończył szkolenia między startem, planem i końcem bitwy
+  ani nie miał starszego zapisu w drodze. Odmowę odtworzono z kodu i w teście klienta, nie na produkcji.
+- **Rodzeństwo:** atak na zamek-bota i fala Oblężenia poprawione razem. Znane wyjątki, do osobnej zmiany: zwiad na gracza
+  (`_send_player_scout`) i zakup w sklepie za złoto też wysyłają żądanie zaraz po `flush()`.
+- **Strażnik:** `tests/test_training_attack.gd` (bez czekania i bez `Recruitment.with_trained` pada) i
+  `tests/test_player_castle.gd` (`test_launch_rules`).

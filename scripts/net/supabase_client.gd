@@ -342,6 +342,10 @@ var _castle_call: int = CastleCall.NONE
 var _castle_map_seed := 0
 var _castle_save_version := 0
 var _castle_data: Dictionary = {}
+## Numer stanu zamku z `sync_castle`, numer wysłanego i ostatniego zapisanego na serwerze (CastleWait).
+var castle_stamp := 0
+var _sent_stamp := 0
+var _saved_stamp := 0
 var _defense_data: Dictionary = {}
 var _nickname := ""
 ## Czy gracz ma tożsamość z onboardingu (bez niej zamek nie idzie na serwer, ale może z niego wrócić).
@@ -799,6 +803,7 @@ func sync_castle(map_seed: int, save_version: int, data: Dictionary, defense: Di
 	_castle_map_seed = map_seed
 	_castle_save_version = save_version
 	_castle_data = data
+	castle_stamp += 1
 	_defense_data = defense
 	_nickname = nickname
 	_can_push = can_push
@@ -813,6 +818,11 @@ func is_castle_unsent() -> bool:
 	if update_blocked or _castle_hold or not _can_push or not is_online():
 		return false
 	return _castle_dirty or _castle_call in [CastleCall.GET, CastleCall.INSERT, CastleCall.PUSH]
+
+
+## Czy stan zamku o numerze `stamp` (castle_stamp) albo nowszy jest już na serwerze.
+func is_castle_saved(stamp: int) -> bool:
+	return _saved_stamp >= stamp
 
 
 ## Szuka 3 przeciwników (#24, Edge Function `find_targets`); wynik przychodzi w `targets_found`.
@@ -2288,6 +2298,7 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			_failures_castle = 0
 			_conflicts = 0
 			_castle_saved(revision)
+			_saved_stamp = _sent_stamp
 			# obrona zajmuje kanał przed sygnałami (#801): zapis zamku z ich obsługi czeka na koniec łańcucha
 			# (`_castle_pump` po nicku), zamiast iść w trakcie tej odpowiedzi i zgubić odpowiedź na siebie
 			_castle_send(CastleCall.DEFENSE_PATCH, HTTPClient.METHOD_PATCH, CastleSync.defense_path(user_id()),
@@ -2579,6 +2590,7 @@ func _castle_send_nickname() -> void:
 func _capture_sent() -> void:
 	_sent_save_version = _castle_save_version
 	_sent_data = _castle_data
+	_sent_stamp = castle_stamp
 	_sent_defense = _defense_data
 	_sent_nickname = _nickname
 

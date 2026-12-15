@@ -160,9 +160,17 @@ func test_launch_rules() -> bool:
 	var pc := PlayerCastle.from_start(_start(), ARMY, 1000)
 	assert_true(pc.can_launch(1000 + PlayerCastle.PLAN_LIMIT_S), "w limicie planu")
 	assert_true(not pc.can_launch(1001 + PlayerCastle.PLAN_LIMIT_S), "za długo")
-	assert_eq(MAIN.player_attack_problem(pc, ARMY.duplicate(true), 1000), "", "ta sama armia")
-	assert_true(not MAIN.player_attack_problem(pc, [[U.AXE_WARRIOR, 10]], 1000).is_empty(), "inna armia")
-	assert_true(not MAIN.player_attack_problem(pc, ARMY, 5000).is_empty(), "plan za długi")
+	var r := Recruitment.new()
+	var ids: Array[int] = []
+	for e: Array in ARMY:
+		ids.append(r.add_squad(int(e[0]), int(e[1])))
+	assert_eq(MAIN.player_attack_problem(pc, r, ids, 1000), "", "ta sama armia")
+	assert_true(not MAIN.player_attack_problem(pc, r, ids, 5000).is_empty(), "plan za długi")
+	r.squad(ids[2]).count += 1
+	r.add_squad(U.AXE_WARRIOR, 1)
+	assert_eq(MAIN.player_attack_problem(pc, r, ids, 1000), "", "wyszkoleni podczas planowania nie blokują ataku")
+	r.squad(ids[2]).count = 4
+	assert_true(not MAIN.player_attack_problem(pc, r, ids, 1000).is_empty(), "oddział mniejszy niż w ataku")
 	return true
 
 

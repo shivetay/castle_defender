@@ -282,6 +282,29 @@ func apply_losses(ids: Array[int], alive: Array[int]) -> int:
 	return fallen
 
 
+## Ocalali `alive` powiększeni o jednostki, które doszły do oddziałów `ids` po starcie bitwy (szkolenie skończone
+## w jej trakcie). `army` to skład [rodzaj, liczba] ze startu: kto nie walczył, nie liczy się do poległych.
+func with_trained(ids: Array[int], army: Array, alive: Array[int]) -> Array[int]:
+	var out: Array[int] = alive.duplicate()
+	for i in mini(ids.size(), mini(army.size(), alive.size())):
+		var s := squad(ids[i])
+		if s != null:
+			out[i] += maxi(0, s.count - int((army[i] as Array)[1]))
+	return out
+
+
+## Czy oddziały `ids` dalej mają skład `army` ([rodzaj, liczba]); dochodzące po szkoleniu jednostki nie przeszkadzają.
+func still_has(ids: Array[int], army: Array) -> bool:
+	if ids.size() != army.size():
+		return false
+	for i in ids.size():
+		var e := army[i] as Array
+		var s := squad(ids[i])
+		if s == null or s.unit != int(e[0]) or s.count < int(e[1]):
+			return false
+	return true
+
+
 ## Ranni po bitwie (#108, ADR 0058): ocalali `alive` (jak dla apply_losses) powiększeni w każdym oddziale
 ## o rannych, którzy wracają, czyli wounded_back(polegli oddziału, `percent`). Liczy się przed stratami, bo
 ## potrzebuje liczebności oddziałów z chwili bitwy. Nieznany oddział zostaje bez zmian. Zwiad tego nie woła.
