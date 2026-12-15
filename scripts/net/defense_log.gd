@@ -71,6 +71,39 @@ static func parse_timestamp(text: String) -> int:
 	return int(base) - sign * offset_s
 
 
+# --- PD komendanta za obrony (ADR 0163) --------------------------------------------------------
+
+const XP_PATH := "/rest/v1/defense_xp"
+## Najwięcej obron w jednej odpowiedzi; reszta przychodzi przy następnym pytaniu.
+const XP_LIMIT := 100
+
+
+## Ścieżka zapytania o obrony z PD po numerze `after_id`, od najstarszej (RLS: tylko własne).
+static func xp_path(user_id: String, after_id: int) -> String:
+	if not _is_uuid(user_id):
+		return ""
+	return "%s?select=id,general,xp&player_id=eq.%s&id=gt.%d&order=id.asc&limit=%d" \
+			% [XP_PATH, user_id, maxi(0, after_id), XP_LIMIT]
+
+
+## Odpowiedź REST z PD za obrony. Złe wiersze są pomijane, a PD mają najwyżej tyle, ile daje odparta obrona.
+static func parse_xp(data: Variant) -> Array[Generals.DefenseXp]:
+	var out: Array[Generals.DefenseXp] = []
+	if not data is Array:
+		return out
+	for row: Variant in data as Array:
+		if not row is Dictionary or out.size() >= XP_LIMIT:
+			continue
+		var d := row as Dictionary
+		var x := Generals.DefenseXp.new()
+		x.id = Generals._int_of(d.get("id"), 0)
+		x.general = Generals._int_of(d.get("general"), -1)
+		x.xp = Generals._int_of(d.get("xp"), 0)
+		if x.id > 0 and x.general >= 0 and x.xp > 0 and x.xp <= Generals.XP_BATTLE + Generals.XP_WIN:
+			out.append(x)
+	return out
+
+
 # --- Historia obron (#29, #328) ----------------------------------------------------------------
 
 ## Edge Function historii obron (#328): ostatnie zakończone ataki na zamek gracza z nickiem napastnika.

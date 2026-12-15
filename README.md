@@ -56,8 +56,8 @@ w sekcji „Następny etap”.
   z zamku atakującego na serwerze (migracja `attack_general`, Edge Function `launch_attack`), a powtórka u obrońcy
   dostaje tego samego generała. Komendant jedzie w kopii obrony. Przed każdym zapisem zamku serwer sprawdza
   pokrycie (migracja `general_budget`): złoto na rekrutację i awanse najwyżej ze złota startowego, nagród
-  fal PvE i łupów z zakończonych ataków, a PD najwyżej 40 za bitwę zapisaną na serwerze i fale PvE; poziom 3
-  tylko ze złota i PD z ataków na graczy. Generał bez pokrycia traci poziomy albo znika. Koszty i progi PD są tymczasowe.
+  fal PvE i łupów z zakończonych ataków, a PD najwyżej 40 za bitwę zapisaną na serwerze i fale PvE oraz PD przyznane za obrony
+  (`defense_xp`); poziom 3 tylko ze złota z ataków na graczy i PD z PvP. Generał bez pokrycia traci poziomy albo znika. Koszty i progi PD są tymczasowe.
   Z puli notatki odpadły Weteran i Twardy (bez postaci na siatce nic nie robią), a Okrutny czeka na łup
   z generałem liczony na serwerze.
   Generała można zwolnić z panelu Generałowie (#788, ADR 0093, po potwierdzeniu): zwykły znika na dobre
@@ -1595,8 +1595,8 @@ jest w kodzie, razem z pakietami „wóz” i skróceniem budowy (#577; migracja
 Domu zwiadowców (#392). Donżon strzela jak wieża,
 gdy stoją na nim strzelcy obrońcy, i nie ma już ulepszeń; z wieży i donżonu strzelcy sięgają dalej (#232).
 Etap 11 (#133) zaczynają generałowie (#31) w kodzie. Migracje `attack_general` i `general_budget` oraz nowe wersje Edge Functions
-`launch_attack` i `attack_replay` są na projekcie `castle_defender`. Komendant zdobywa PD tylko w obronie fali PvE;
-PD z obron PvP, generałowie z poziomami 4–5 i pozostała dziewiątka postaci zostają na kolejne zadania,
+`launch_attack` i `attack_replay` są na projekcie `castle_defender`. Komendant zdobywa PD w obronie fali PvE
+i przed graczem (ADR 0163, migracja `defense_xp`: 20 PD, za odpartą 40, przyznaje serwer, najwyżej 20 obron na dobę); generałowie z poziomami 4–5 i pozostała dziewiątka postaci zostają na kolejne zadania,
 a perki władcy (#32) są w kodzie: migracja `ruler_perk` i nowe wersje Edge Functions `launch_attack`
 i `attack_replay` (pole `ruler_perk`) są na projekcie `castle_defender`. Miejsca 2 i 3 oraz
 pozostałe 13 perków zostają na kolejne zadania.

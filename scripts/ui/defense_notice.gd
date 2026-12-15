@@ -16,6 +16,8 @@ const TEXT_Y := 14
 const TEXT_GAP := 6
 const BUTTON := Vector2(64, 16)
 const TITLE := "Atak na zamek"
+## Komunikat w pasku, gdy komendant dostał PD za obronę (ADR 0163); za nim stoi dopisek z liczbą PD.
+const XP_MESSAGE := "Obrona zamku"
 const HISTORY_LABEL := "Historia"
 const OK_LABEL := "OK"
 const HISTORY := 0

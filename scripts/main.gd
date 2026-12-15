@@ -187,6 +187,8 @@ var _replay_loading := false
 ## o której okienko już mówiło w tej sesji (żeby nie wracało przy każdym powrocie do gry), i czy
 ## Historię otworzyło okienko (Wróć zamyka ją wtedy bez ustawień obrony).
 var _defense_history: Array[DefenseLog.Report] = []
+## PD komendanta z obron (ADR 0163) od ostatniego okienka o ataku, do dopisania w jego tekście.
+var _defense_xp_gain := 0
 var defense_notice: DefenseNotice
 var _noticed_s := 0
 var _history_from_notice := false
@@ -825,6 +827,7 @@ func _ready() -> void:
 	net.scout_sent.connect(_on_scout_sent)
 	net.scout_reports_loaded.connect(_on_scout_reports)
 	net.defenses_loaded.connect(_on_defenses_loaded)
+	net.defense_xp_loaded.connect(_on_defense_xp_loaded)
 	net.defense_reports_loaded.connect(_on_defense_reports)
 	net.replay_loaded.connect(_on_replay_loaded)
 	net.loot_applied.connect(_on_loot_applied)
@@ -1420,12 +1423,24 @@ func _on_net_state(st: int) -> void:
 
 
 ## Pyta serwer o obrony z czasu, w którym ruiny mogą jeszcze stać (#99), i o historię obron (#328),
-## z której wychodzi okienko o nowych atakach i kropka nad Obroną.
+## z której wychodzi okienko o nowych atakach i kropka nad Obroną. Historia idzie po PD komendanta, bo okienko je podaje.
 func _load_defenses() -> void:
 	if net != null and net.is_online():
-		net.load_defense_reports()
+		net.load_defense_xp(generals.defense_xp_id)
 		@warning_ignore("integer_division")
 		net.load_defenses(_now_s() - Ruins.rebuild_ms(grid.age()) / 1000)
+
+
+## PD komendanta za obrony przed graczami (ADR 0163): przyznaje je serwer, telefon dopisuje każdą obronę raz i zapisuje
+## zamek. Błąd (także serwer bez tej tabeli) nic nie zmienia, następne pytanie zacznie od tego samego numeru.
+func _on_defense_xp_loaded(rows: Array[Generals.DefenseXp], ok: bool) -> void:
+	if ok and not rows.is_empty():
+		var xp := generals.add_defense_xp(rows)
+		if xp > 0:
+			_defense_xp_gain += xp
+			hud.message = Lang.t(DefenseNotice.XP_MESSAGE) + xp_note(xp)
+		_save()
+	net.load_defense_reports()
 
 
 ## Obrony z serwera (#99): zniszczone budynki stają się ruinami w odbudowie. Komunikat tylko wtedy,
@@ -3781,7 +3796,8 @@ func _on_defense_reports(reports: Array[DefenseLog.Report], ok: bool) -> void:
 	var newest := DefenseLog.newest_s(fresh)
 	if newest > _noticed_s and _can_show_notice():
 		_noticed_s = newest
-		defense_notice.open(DefenseNotice.text(fresh))
+		defense_notice.open(DefenseNotice.text(fresh) + (xp_note(_defense_xp_gain) if _defense_xp_gain > 0 else ""))
+		_defense_xp_gain = 0
 		SoundFx.notify()
 		hud.overlay = true
 	hud.queue_redraw()

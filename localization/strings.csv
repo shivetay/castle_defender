@@ -1922,6 +1922,8 @@ Biorą wytwórcy: %s.,Used by makers: %s.
 Perk: %s.,Perk: %s.
 Generał wybiera jeden perk dodatkowy na poziomie %d.,A general picks one extra perk at level %d.
 Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały.,A general commands the whole attack or the whole defence; their perks work on all squads.
+Obrona zamku,Castle defence
+"Generał zdobywa doświadczenie w bitwach, także jako komendant, gdy zamek zaatakuje inny gracz. Liczba takich obron na dobę ma limit.","A general gains experience in battles, also as commander when another player attacks the castle. The number of such defences per day is limited."
 "Raz na dobę możesz zaatakować gracza, który napadł Twój zamek w ciągu ostatniej doby, nawet gdy ma tarczę.","Once a day you can attack a player who raided your castle in the last 24 hours, even if they have a shield."
 "Przycisk Odwet jest w Historii obron. Napastnik musi być w Twojej epoce, a każdy atak pomścisz raz.","The Avenge button is in the Defence log. The attacker must be in your age, and each attack can be avenged once."
 "Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.","Revenge gives wood, stone and food, but no gold. Ranking changes as usual."
