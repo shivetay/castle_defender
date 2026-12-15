@@ -200,5 +200,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   o sąsiedzie od północy. Przekop wypełnia całą kratkę, a maski nie miał.
 - **Dlaczego przeszło:** test styku kratek (`test_closed_top_has_no_seam_stripe`) sprawdzał tylko palisadę.
 - **Rodzeństwo:** Fosa wodna miała maskę, ale śnieg tylko na brzegu północnym; poprawiona tutaj. Częstokół ma
-  przezroczyste tło, więc śnieg leży na samych palach. Wał, palisada i Pomost mają maskę.
-- **Strażnik:** `tests/test_snow_cover.gd` (`test_moat_snow_follows_open_sides`): obie fosy, 16 masek, cztery boki.
+  przezroczyste tło, więc śnieg leży na samych palach. Wał, palisada i Pomost mają maskę. Maska fos zdradzała też
+  w planie ataku fosę ukrytą pod mgłą (wodna już wcześniej, kamienną skarpą); `BuildGrid.wall_mask` pomija ukryte kratki.
+- **Strażnik:** `tests/test_snow_cover.gd` (`test_moat_snow_follows_open_sides`): obie fosy, 16 masek, cztery boki;
+  `tests/test_water_moat.gd` (`test_mask_does_not_reveal_hidden_moat`).

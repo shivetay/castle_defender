@@ -275,3 +275,16 @@ func test_server_knows_water_moat() -> bool:
 			forts.append(str(kind))
 	assert_true(sql.contains("p_kind in (%s) and p_level > 10" % ", ".join(forts)), "czas jak umocnienia")
 	return true
+
+
+## Mgła w planie ataku (#28): brzeg fosy nie zdradza, że w ukrytej kratce obok jest dalszy ciąg fosy.
+func test_mask_does_not_reveal_hidden_moat() -> bool:
+	for kind: int in [K.DRY_MOAT, K.WATER_MOAT]:
+		var grid := BuildGrid.new(TerrainMap.generate(1337))
+		var left := grid.place_outline(Rect2i(20, 20, 1, 1), kind, 11)
+		var mid := grid.place_outline(Rect2i(21, 20, 1, 1), kind, 11)
+		var right := grid.place_outline(Rect2i(22, 20, 1, 1), kind, 11)
+		assert_eq(grid.wall_mask(mid), BuildingTypes.E | BuildingTypes.W, "bez mgły fosa łączy się z obu stron")
+		assert_eq(grid.wall_mask(mid, {right: true}), BuildingTypes.W, "ukryta kratka wygląda jak brak fosy")
+		assert_eq(grid.wall_mask(mid, {left: true, right: true}), 0, "obie ukryte")
+	return true

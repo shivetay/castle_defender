@@ -1056,8 +1056,9 @@ func upgrade(id: int) -> bool:
 
 ## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) i sucha liczą jako
 ## sąsiadów sąsiednie odcinki obu fos (BuildingTypes.has_mask). Bastion (#959) zamiast maski ma kierunek
-## grotu (facing_of), od którego zależy jego rysunek.
-func wall_mask(id: int) -> int:
+## grotu (facing_of), od którego zależy jego rysunek. `hidden` (id → true): budynki pod mgłą (#28); fosa nie liczy ich
+## jako sąsiadów, bo jej brzeg zdradzałby dalszy ciąg.
+func wall_mask(id: int, hidden: Dictionary = {}) -> int:
 	if not buildings.has(id) or not BuildingTypes.has_mask(kinds[id]):
 		return 0
 	if kinds[id] == BuildingTypes.Kind.BASTION:
@@ -1072,7 +1073,7 @@ func wall_mask(id: int) -> int:
 		if other == 0:
 			continue
 		if moat:
-			if BuildingTypes.is_moat(kinds[other]):
+			if BuildingTypes.is_moat(kinds[other]) and not hidden.has(other):
 				mask |= bits[i]
 			continue
 		if not _connects_dir(kinds[id], other, dirs[i], c + dirs[i]):
