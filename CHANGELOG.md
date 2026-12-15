@@ -11,6 +11,16 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.18.2] - 2026-12-15
+
+### Zmienione
+
+- CI: testy bazy w czterech równoległych częściach (#1102)
+
+### Naprawione
+
+- Zamek nie cofa się po Połącz, odświeżaniu celów i szybkiej bitwie (#1104)
+
 ## [0.18.1] - 2026-12-14
 
 ### Zmienione
