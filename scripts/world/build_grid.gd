@@ -55,6 +55,9 @@ var trophies: Dictionary[int, Vector3i] = {}
 ## ósme pole wpisu budynku; serwer przyjmuje tylko 0..7. Bastion bez wpisu (zarys z planu ataku) patrzy od Dworu.
 var facings: Dictionary[int, int] = {}
 var _next_id := 1
+## Kolejność rysowania z draw_order(), pusta po każdej zmianie `buildings`. Zmiana podstawia nową tablicę, więc
+## pętla po poprzedniej kolejności idzie dalej bezpiecznie.
+var _order: Array[int] = []
 
 
 func _init(map: TerrainMap) -> void:
@@ -168,6 +171,7 @@ func place(rect: Rect2i, kind: int = BuildingTypes.Kind.LUMBER_HUT, level: int =
 	var id := _next_id
 	_next_id += 1
 	buildings[id] = rect
+	_order = []
 	kinds[id] = kind
 	levels[id] = clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
 	if BuildingTypes.has_facing(kind):
@@ -219,6 +223,7 @@ func place_on_any_ground(rect: Rect2i, kind: int, level: int = 1) -> int:
 	var id := _next_id
 	_next_id += 1
 	buildings[id] = rect
+	_order = []
 	kinds[id] = kind
 	levels[id] = clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
 	_fill(rect, id)
@@ -239,6 +244,7 @@ func place_outline(rect: Rect2i, kind: int, level: int = 1, facing: int = -1) ->
 	var id := _next_id
 	_next_id += 1
 	buildings[id] = rect
+	_order = []
 	kinds[id] = kind
 	levels[id] = stored_level(kind, level)
 	if BuildingTypes.has_facing(kind) and facing >= 0 and facing < BuildingTypes.FACING_DIRS.size():
@@ -1048,10 +1054,11 @@ func upgrade(id: int) -> bool:
 	return true
 
 
-## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) liczy jako
-## sąsiadów sąsiednie odcinki fosy wodnej i suchej (BuildingTypes.has_mask). Bastion (#959) zamiast maski ma kierunek
-## grotu (facing_of), od którego zależy jego rysunek.
-func wall_mask(id: int) -> int:
+## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) i sucha liczą jako
+## sąsiadów sąsiednie odcinki obu fos (BuildingTypes.has_mask). Bastion (#959) zamiast maski ma kierunek
+## grotu (facing_of), od którego zależy jego rysunek. `hidden` (id → true): budynki pod mgłą (#28); fosa nie liczy ich
+## jako sąsiadów, bo jej brzeg zdradzałby dalszy ciąg.
+func wall_mask(id: int, hidden: Dictionary = {}) -> int:
 	if not buildings.has(id) or not BuildingTypes.has_mask(kinds[id]):
 		return 0
 	if kinds[id] == BuildingTypes.Kind.BASTION:
@@ -1060,13 +1067,13 @@ func wall_mask(id: int) -> int:
 	var mask := 0
 	var bits: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]
 	var dirs: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
-	var moat := kinds[id] == BuildingTypes.Kind.WATER_MOAT
+	var moat := BuildingTypes.is_moat(kinds[id])
 	for i in dirs.size():
 		var other := building_at(c + dirs[i])
 		if other == 0:
 			continue
 		if moat:
-			if BuildingTypes.is_moat(kinds[other]):
+			if BuildingTypes.is_moat(kinds[other]) and not hidden.has(other):
 				mask |= bits[i]
 			continue
 		if not _connects_dir(kinds[id], other, dirs[i], c + dirs[i]):
@@ -1103,6 +1110,7 @@ func remove(id: int) -> bool:
 	_unlink(id)
 	_fill(buildings[id], 0)
 	buildings.erase(id)
+	_order = []
 	kinds.erase(id)
 	levels.erase(id)
 	trophies.erase(id)
@@ -1125,7 +1133,10 @@ func _fill(rect: Rect2i, id: int) -> void:
 
 ## Id budynków w kolejności rysowania: od tylnych (wyżej na mapie) do przednich, żeby
 ## budynek bliżej dołu ekranu zasłaniał ten za nim. Kolejność jest zawsze ta sama.
+## Sortuje się raz po zmianie zabudowy; wynik jest wspólny, więc wywołujący go nie zmienia.
 func draw_order() -> Array[int]:
+	if not _order.is_empty():
+		return _order
 	var ids: Array[int] = []
 	ids.assign(buildings.keys())
 	ids.sort_custom(func(a: int, b: int) -> bool:
@@ -1136,6 +1147,7 @@ func draw_order() -> Array[int]:
 		if ra.position.x != rb.position.x:
 			return ra.position.x < rb.position.x
 		return a < b)
+	_order = ids
 	return ids
 
 
@@ -1200,6 +1212,7 @@ func load_data(d: Dictionary) -> int:
 				continue
 			facings[id] = facing
 		buildings[id] = rect
+		_order = []
 		kinds[id] = kind
 		levels[id] = 1 if kind == BuildingTypes.Kind.TROPHY else stored_level(kind, int(e[2]))
 		_fill(rect, id)
