@@ -277,7 +277,7 @@ func test_settings_toggle() -> bool:
 	assert_eq(m.screen, SettingsPanel.Screen.CONFIRM_TUTORIAL, "pytanie")
 	assert_eq(m.head(), TutorialPrompt.QUESTION, "nagłówek z pytaniem")
 	assert_eq(m.label(SettingsPanel.Target.CONFIRM_YES), SettingsPanel.TUTORIAL_YES, "Tak, wyłącz")
-	assert_eq(m.hint, SettingsPanel.TUTORIAL_WARNING, "ostrzeżenie o ochronie (#1124)")
+	assert_eq(m.hint, SettingsPanel.TUTORIAL_WARNING_UNKNOWN, "bez odpowiedzi serwera ostrożnie (#1124)")
 	m.activate(SettingsPanel.Target.CONFIRM_NO)
 	assert_true(m.tutorial_on and got.is_empty(), "Nie zostawia samouczek")
 	m.activate(SettingsPanel.Target.TUTORIAL)
@@ -287,7 +287,11 @@ func test_settings_toggle() -> bool:
 	m.activate(SettingsPanel.Target.TUTORIAL)
 	assert_true(m.tutorial_on, "włączenie od razu")
 	assert_eq(got, [0, 1] as Array[int], "sygnały")
-	m.warn_protection = false
+	m.protection_left = 60
+	m.activate(SettingsPanel.Target.TUTORIAL)
+	assert_eq(m.hint, SettingsPanel.TUTORIAL_WARNING, "ostrzeżenie o ochronie (#1124)")
+	m.activate(SettingsPanel.Target.CONFIRM_NO)
+	m.protection_left = 0
 	m.activate(SettingsPanel.Target.TUTORIAL)
 	assert_eq(m.hint, "", "bez ochrony samo pytanie")
 	m.free()

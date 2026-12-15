@@ -35,7 +35,8 @@ samouczek, wiedział, że traci ochronę, i musiał się na to zgodzić.
 - Kod: migracja `20270218100000_newcomer_protection.sql` (tabela, wyzwalacze na `castles`, `attacks`
   i `pve_wave_runs`, dwa RPC, `private.match_candidates`), `NewcomerNet`, `TutorialPrompt`, `SettingsPanel`.
 - Bezpieczeństwo: klient może ochronę tylko skończyć i tylko własną (polityki RLS wymagają `until <= now()`).
-- Rezygnacja bez sieci dochodzi po połączeniu, dopóki samouczek jest wyłączony.
+- Zgoda na utratę ochrony czeka w profilu telefonu z id konta, aż serwer ją potwierdzi. Nie cofa jej ponowne włączenie
+  samouczka i nie działa na inne konto na tym telefonie.
 - Migracja musi być na produkcji przed wydaniem gry: bez niej ostrzeżenie mówi o ochronie, której nie ma.
 - Dane gracza: chwila końca ochrony, znika z kontem.
 

@@ -4651,18 +4651,29 @@ func _on_tutorial_changed(on: bool) -> void:
 	hud.message = Lang.t("Samouczek włączony") if on else Lang.t("Samouczek wyłączony")
 	_refresh_tutorial()
 	if not on and NewcomerNet.warns(_newcomer_left) and net != null:
+		_write_given_up(NewcomerNet.given_up_by(net.user_id()))
 		net.end_newcomer_protection()
 
 
-## Ochrona nowego gracza (#1124): od niej zależy ostrzeżenie przy wyłączaniu samouczka. Rezygnacja, która nie doszła
-## (brak sieci), idzie ponownie, dopóki samouczek jest wyłączony, a serwer dalej chroni.
+## Ochrona nowego gracza (#1124): od niej zależy ostrzeżenie przy wyłączaniu samouczka. Zgoda na jej utratę czeka
+## w profilu, aż serwer ją potwierdzi, także po ponownym włączeniu samouczka, i dotyczy tylko konta, które ją dało.
 func _on_newcomer_loaded(left_s: int) -> void:
 	_newcomer_left = left_s
-	settings_panel.warn_protection = NewcomerNet.warns(left_s)
+	settings_panel.protection_left = left_s
 	if tutorial_prompt != null:
 		tutorial_prompt.warn_protection = NewcomerNet.warns(left_s)
-	if left_s > 0 and tutorial_state == TutorialHints.State.OFF:
+	if not NewcomerNet.is_given_up(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), net.user_id()):
+		return
+	if left_s > 0:
 		net.end_newcomer_protection()
+	else:
+		_write_given_up("")
+
+
+func _write_given_up(given_up: String) -> void:
+	var err := PlayerProfile.write_protection_given_up(PlayerProfile.PATH, given_up)
+	if err != OK:
+		push_warning("Nie udało się zapisać rezygnacji z ochrony: %s" % error_string(err))
 
 
 func _set_tutorial(state: int) -> void:

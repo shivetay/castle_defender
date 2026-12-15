@@ -8,6 +8,8 @@ const LEFT_PATH := "/rest/v1/rpc/newcomer_protection_left"
 const END_PATH := "/rest/v1/rpc/end_newcomer_protection"
 ## Stan nieznany: jeszcze bez odpowiedzi serwera.
 const UNKNOWN := -1
+## Zgoda na utratę ochrony wyrażona, zanim telefon dostał konto: dotyczy konta, które powstanie.
+const NO_ACCOUNT := "*"
 const FULL_S := 24 * 3600
 ## Odświeżanie stanu, dopóki ochrona trwa; po jej końcu stan się już nie zmieni.
 const REFRESH_S := 300
@@ -24,3 +26,13 @@ static func parse_left(data: Variant) -> int:
 ## do serwera po połączeniu.
 static func warns(left_s: int) -> bool:
 	return left_s != 0
+
+
+## Konto, które zgodziło się stracić ochronę, w postaci do zapisu w profilu.
+static func given_up_by(user: String) -> String:
+	return user if not user.is_empty() else NO_ACCOUNT
+
+
+## Czy zapisana zgoda `given_up` (pusta: brak) dotyczy konta `user`. Zgoda z innego konta na tym telefonie nie działa.
+static func is_given_up(given_up: String, user: String) -> bool:
+	return not user.is_empty() and (given_up == user or given_up == NO_ACCOUNT)

@@ -279,6 +279,8 @@ var _tax_next_ticks := 0
 ## Ochrona nowego gracza (#1124) idzie osobnym połączeniem, naraz jedno żądanie.
 var _newcomer: HTTPRequest
 var _newcomer_call: int = NewcomerCall.NONE
+## Konto, w którego imieniu idzie żądanie; odpowiedź po zmianie konta się nie liczy.
+var _newcomer_user := ""
 ## Najwcześniejsze następne pobranie stanu ochrony (Time.get_ticks_msec): po połączeniu od razu, potem co REFRESH_S.
 var _newcomer_next_ticks := 0
 ## Konto, którego ochrona już się skończyła: jej stan się nie zmieni, więc gra go nie pobiera.
@@ -1683,6 +1685,9 @@ func end_newcomer_protection() -> bool:
 ## Obsługa odpowiedzi ochrony (bez sieci, wołana też z testów).
 func handle_newcomer(call: int, result: int, code: int, body: String) -> void:
 	_newcomer_call = NewcomerCall.NONE
+	if _newcomer_user != user_id():
+		_newcomer_next_ticks = 0
+		return
 	_newcomer_next_ticks = Time.get_ticks_msec() + NewcomerNet.REFRESH_S * 1000
 	if outcome_of(result, code) != Outcome.OK:
 		return
@@ -1698,6 +1703,7 @@ func _newcomer_send(call: int, path: String) -> bool:
 	if _newcomer_call != NewcomerCall.NONE or not is_online() or user_id().is_empty():
 		return false
 	_newcomer_call = call
+	_newcomer_user = user_id()
 	if fake_transport:
 		newcomer_requests.append(path)
 		return true
@@ -2049,6 +2055,8 @@ func handle_attack(call: int, result: int, code: int, body: String) -> void:
 				var beaten := AttackStart.locked_progress(SupabaseConfig.parse_json(body))
 				if beaten >= 0:
 					start = {"bots_beaten": beaten}
+			if error.is_empty():
+				_newcomer_next_ticks = 0  # atak na gracza kończy ochronę nowego gracza (#1124)
 			attack_started.emit(start, error)
 		AttackCall.FINISH:
 			var finish := AttackFinish.parse_response(SupabaseConfig.parse_json(body)) if error.is_empty() else {}
