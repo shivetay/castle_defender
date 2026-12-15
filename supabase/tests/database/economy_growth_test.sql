@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(44);
+select plan(46);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000282a1');
 update public.players set attack_rating = 62820, defense_rating = 62820, age = 0 where id = '00000000-0000-0000-0000-0000000282a1';
@@ -60,6 +60,12 @@ select is(private.consumption_max(pg_temp.castle('[0, 0, 0, 0]'), pg_temp.castle
 select is(private.build_cost(5, 10), '{9000, 7600, 7600, 0}'::bigint[], 'koszt przebudowy Dworu na epokę II (ADR 0123)');
 select is(private.build_cost(4, 6), '{680, 0, 255, 0}'::bigint[], 'Chata drwala na poziomie 1 epoki II: 850 procent (#262)');
 select is(private.research_cost(0, 2), '{256, 128, 128, 0}'::bigint[], 'trzecia technologia epoki I: ×1,6 dwa razy');
+select is(private.other_spend(pg_temp.castle('[0, 0, 0, 0]'),
+    pg_temp.castle('[0, 0, 0, 0]', '{"defense": {"traps": [[0, 5, 5, 0], [1, 6, 6, 0]]}}')),
+  '{50, 20, 10, 0}'::bigint[], 'koszt dwóch nowych pułapek');
+select is(private.other_spend(pg_temp.castle('[0, 0, 0, 0]', '{"recruitment": {"squads": [[1, 13, 4]], "orders": []}}'),
+    pg_temp.castle('[0, 0, 0, 0]', '{"recruitment": {"squads": [[1, 13, 2]], "orders": []}, "scout": {"mission": {"units": [[13, 2]]}}}')),
+  '{0, 0, 20, 20}'::bigint[], 'koszt wyprawy dwóch zwiadowców');
 select is(private.pve_reward(0, 5), '{1250, 800, 1250, 125}'::bigint[], 'nagrody wszystkich fal PvE');
 
 -- ---- pierwszy zapis: od zapasów nowej gry ----
