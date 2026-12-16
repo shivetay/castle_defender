@@ -15,18 +15,32 @@ type ServiceAccount = { project_id: string; client_email: string; private_key: s
 let cachedToken = "";
 let cachedUntil = 0;
 
+/** Język pusha z `push_tokens.lang` (ADR 0169). */
+export type Lang = "pl" | "en";
+
+/** Język z wiersza bazy; brak albo nieznany: polski. */
+export function langOf(value: unknown): Lang {
+  return value === "en" ? "en" : "pl";
+}
+
 /** Treść pusha o ataku na zamek; `won` jest z perspektywy atakującego. */
-export function attackMessage(won: boolean, percent: number): { title: string; body: string } {
+export function attackMessage(won: boolean, percent: number, lang: Lang): { title: string; body: string } {
   const p = Math.max(0, Math.min(100, Math.trunc(percent)));
+  if (lang === "en") {
+    return {
+      title: "Your castle was attacked!",
+      body: won ? `Keep taken (${p}%)` : `Attack repelled (${p}%)`,
+    };
+  }
   return {
     title: "Twój zamek został zaatakowany!",
-    body: won ? `Donżon zdobyty (${p}%)` : `Obrona odparta (${p}%)`,
+    body: won ? `Donżon zdobyty (${p}%)` : `Atak odparty (${p}%)`,
   };
 }
 
 /** Wiadomość FCM v1: wspólny klucz i tag `attack`, więc kolejny atak zastępuje poprzednie powiadomienie. */
-export function attackPayload(token: string, won: boolean, percent: number): Record<string, unknown> {
-  const { title, body } = attackMessage(won, percent);
+export function attackPayload(token: string, won: boolean, percent: number, lang: Lang): Record<string, unknown> {
+  const { title, body } = attackMessage(won, percent, lang);
   return {
     message: {
       token,
@@ -44,15 +58,20 @@ export function attackPayload(token: string, won: boolean, percent: number): Rec
 export type MerchantKind = "arrive" | "leave";
 
 /** Treść pusha o wozie kupca (#1013): przy przyjeździe albo godzinę przed odjazdem. */
-export function merchantMessage(kind: MerchantKind): { title: string; body: string } {
+export function merchantMessage(kind: MerchantKind, lang: Lang): { title: string; body: string } {
+  if (lang === "en") {
+    return kind === "arrive"
+      ? { title: "The merchant's cart has arrived!", body: "Visit the Market: offers last only until it leaves." }
+      : { title: "The merchant's cart leaves in an hour", body: "Last chance for the Market offers." };
+  }
   return kind === "arrive"
     ? { title: "Wóz kupca przyjechał!", body: "Zajrzyj do Targu: oferty czekają tylko do odjazdu." }
     : { title: "Wóz kupca odjeżdża za godzinę", body: "Ostatnia chwila na oferty w Targu." };
 }
 
 /** Wiadomość FCM v1 o wozie: tag `merchant`, więc push przed odjazdem zastępuje ten o przyjeździe. */
-export function merchantPayload(token: string, kind: MerchantKind): Record<string, unknown> {
-  const { title, body } = merchantMessage(kind);
+export function merchantPayload(token: string, kind: MerchantKind, lang: Lang): Record<string, unknown> {
+  const { title, body } = merchantMessage(kind, lang);
   return {
     message: {
       token,
@@ -133,11 +152,11 @@ async function accessToken(sa: ServiceAccount): Promise<string | null> {
   return cachedToken;
 }
 
-type PushRow = { token: string; won: boolean; percent: number };
+type PushRow = { token: string; won: boolean; percent: number; lang: string };
 
 /** Wiadomość o ataku z wiersza `attack_push_claim` / `attack_push_due`. */
 function attackRowPayload(row: PushRow): Record<string, unknown> {
-  return attackPayload(row.token, row.won === true, Number(row.percent) || 0);
+  return attackPayload(row.token, row.won === true, Number(row.percent) || 0, langOf(row.lang));
 }
 
 /**
@@ -226,4 +245,42 @@ export async function notifyDue(admin: SupabaseClient, limit: number): Promise<{
     console.error("fcm sweep", e instanceof Error ? e.name : "error");
     return { attacks: 0, sent: 0 };
   }
+}
+
+type MerchantRow = { kind: string; token: string; lang: string };
+
+/**
+ * Push o wozie kupca (#1013, ADR 0140): partie po `batch` tokenów z `merchant_push_due`, najwyżej `batches` na
+ * wywołanie (reszta przy następnym ticku). Bez konta serwisowego nic nie oznacza, żeby push nie przepadł przed
+ * ustawieniem sekretu. Zwraca liczbę tokenów i udanych wysyłek. Nigdy nie rzuca.
+ */
+export async function notifyMerchant(
+  admin: SupabaseClient,
+  batch: number,
+  batches: number,
+): Promise<{ tokens: number; sent: number }> {
+  const total = { tokens: 0, sent: 0 };
+  try {
+    const sa = serviceAccount();
+    if (!sa) {
+      return total;
+    }
+    for (let i = 0; i < batches; i++) {
+      const { data, error } = await admin.rpc("merchant_push_due", { p_limit: batch });
+      if (error) {
+        console.error("merchant_push_due rpc", error.code);
+        break;
+      }
+      const rows = Array.isArray(data) ? data as MerchantRow[] : [];
+      if (rows.length === 0) {
+        break;
+      }
+      total.tokens += rows.length;
+      total.sent += await sendRows(admin, sa, rows,
+        (row) => merchantPayload(row.token, row.kind === "leave" ? "leave" : "arrive", langOf(row.lang)));
+    }
+  } catch (e) {
+    console.error("fcm merchant", e instanceof Error ? e.name : "error");
+  }
+  return total;
 }

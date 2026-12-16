@@ -1566,6 +1566,7 @@ Push o ataku (#30, ADR 0012), część kliencka, jest w kodzie: własna wtyczka 
 eksport w `addons/dunhold_push`), debug APK budowany przez Gradle, uprawnienie `POST_NOTIFICATIONS`,
 okienko zgody przy pierwszym wejściu na Wyprawę (po odmowie znowu po 7 dniach), token urządzenia
 wysyłany przez Edge Function `push_token` i przełączniki Ataki / Koniec budowy w Ustawieniach → Powiadomienia.
+Push o ataku i o wozie kupca przychodzi w języku gry z tego urządzenia (ADR 0169): po polsku albo po angielsku.
 Do działania potrzebny jest projekt Firebase (`config/google-services.json` poza repo, w CI sekret
 `GOOGLE_SERVICES_JSON`) (część serwerowa jest już na `main` i na projekcie). Koniec budowy to lokalne powiadomienie z tej samej
 wtyczki (AlarmManager, kanał `build`, bez serwera): przy wyjściu do tła gra planuje po jednym na każde

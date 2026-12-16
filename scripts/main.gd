@@ -193,7 +193,7 @@ var defense_notice: DefenseNotice
 var _noticed_s := 0
 var _history_from_notice := false
 ## Powiadomienia push (#30, ADR 0012): wtyczka Androida, okienko zgody przy Wyprawie, token urządzenia
-## z tej sesji (tylko w pamięci) i przełącznik Ataki, który serwer już potwierdził (-1: jeszcze nic).
+## z tej sesji (tylko w pamięci) i ustawienia, które serwer już potwierdził (-1: jeszcze nic).
 var push: PushNotifications
 ## Logowanie kontem Google (#292): wtyczka Androida i nonce trwającego logowania.
 var google: GoogleSignIn
@@ -204,7 +204,7 @@ var siege_prompt: SiegePrompt
 ## Ostrzeżenie przed atakiem na gracza, dopóki trwa ochrona nowego gracza (#1124).
 var attack_warning: AttackWarning
 var _push_token := ""
-## Przełączniki znane serwerowi (push_switches: Ataki i Wóz kupca), -1: jeszcze nic nie wysłano.
+## Ustawienia pushy znane serwerowi (push_state: Ataki, Wóz kupca i język), -1: jeszcze nic nie wysłano.
 var _push_sent := -1
 var _push_sending := -1
 var planner: AttackPlanner
@@ -4550,26 +4550,27 @@ func _on_push_token(token: String) -> void:
 	_push_sync()
 
 
-## Stan przełączników serwerowych jako liczba (bit 1: Ataki, bit 2: Wóz kupca), do porównania z wysłanym.
-static func push_switches(attacks: bool, merchant: bool) -> int:
-	return int(attacks) | (int(merchant) << 1)
+## Ustawienia pushy na serwerze jako liczba (bit 1: Ataki, bit 2: Wóz kupca, wyżej język), do porównania z wysłanym.
+static func push_state(attacks: bool, merchant: bool, language: int) -> int:
+	return int(attacks) | (int(merchant) << 1) | (language << 2)
 
 
-## Token i przełączniki Ataki i Wóz kupca idą na serwer, gdy serwer jeszcze nie zna bieżących wartości.
+## Token, przełączniki Ataki i Wóz kupca i język idą na serwer, gdy serwer jeszcze nie zna bieżących wartości.
 func _push_sync() -> void:
 	if _push_token.is_empty() or net == null:
 		return
-	var state := push_switches(settings_panel.push_attacks, settings_panel.push_merchant)
+	var state := push_state(settings_panel.push_attacks, settings_panel.push_merchant, settings_panel.language)
 	if state == _push_sent:
 		return
-	if net.save_push_token(_push_token, settings_panel.push_attacks, settings_panel.push_merchant):
+	if net.save_push_token(_push_token, settings_panel.push_attacks, settings_panel.push_merchant,
+			GameLanguage.CODES[settings_panel.language]):
 		_push_sending = state
 
 
 func _on_push_token_saved(ok: bool) -> void:
 	if ok:
 		_push_sent = _push_sending
-		_push_sync()  # przełącznik zmieniony w trakcie zapisu
+		_push_sync()  # przełącznik albo język zmieniony w trakcie zapisu
 
 
 ## Przełączniki z Ustawień. Włączenie Ataków albo Wozu kupca bez zgody systemu prosi o nią od razu.
@@ -4612,8 +4613,10 @@ func _write_push_consent(consent: int) -> void:
 
 ## Przełącznik Dźwięk w Ustawieniach (#475): zapisany w profilu, działa od razu.
 ## Wybór języka zapisuje się od razu, a działa po restarcie gry (#64): panele i tekstury nie przerysowują się w locie.
+## Push z serwera przychodzi w nowym języku od razu (ADR 0169), bo gracz może zamknąć grę bez restartu.
 func _on_language_changed(index: int) -> void:
 	GameLanguage.save_index(index)
+	_push_sync()
 
 
 func _on_tooltips_changed(on: bool) -> void:

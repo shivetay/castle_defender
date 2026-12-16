@@ -41,6 +41,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Nakładka na obraz kratki (śnieg, obrys, światło) | Kratki, które łączą się w jeden obiekt (mur, fosa), biorą krawędź z maski sąsiadów, nie z brzegu obrazu. Sprawdź na zrzucie ciąg pionowy i poziomy | L12 |
 | Sprawdzenie w wyzwalaczu zapisu zamku (nowy budynek, limit, reguła epoki) | Siatkę, epokę i opłacone poziomy licz raz (zmienna albo `with ... as materialized`), nigdy w warunku na każdy budynek lub technologię, i bez `private.json_int` na każdy budynek. Liczby wywołań pilnuje `faster_castle_checks_test.sql` na zamku z 500 budynkami | L13 |
 | Limit wpisów na liście z zamku (budynki, zarys, raport), na serwerze i w grze | Limit wynika z reguły gry (np. liczba kratek mapy 64×64), nie z „zamek ma ich mniej”. Po podniesieniu sprawdź limit rozmiaru kolumny, do której lista trafia. Test na zamku z ponad 500 budynkami sprawdza ostatni wpis | L14 |
+| Edge Function, która importuje z `_shared/` | Importowana nazwa istnieje w pliku źródłowym (`tools/test_edge_imports.py`); CI nie ma Deno, więc nie sprawdzi tego nic innego. Funkcję wołaną tylko z crona uruchom raz na projekcie testowym | L15 |
 
 ## Wpisy
 
@@ -241,3 +242,13 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   z ponad ~800 budynkami, bo raport nie mieściłby się w limicie 64 KB, więc limit raportu jest teraz taki jak zamku.
 - **Strażnik:** `supabase/tests/database/scout_large_castle_test.sql` i `tests/test_scout_server.gd`
   (`test_large_castle_is_not_cut`); oba bez poprawki padają.
+
+### L15: push o wozie kupca nie mógł się wysłać (16.12.2026, praca nad ADR 0169)
+
+- **Objaw:** `merchant_push/index.ts` importuje `notifyMerchant` z `_shared/fcm.ts`, a takiej funkcji tam nie ma. Moduł z takim
+  importem nie startuje, więc push o wozie kupca nie wychodzi. Znalezione w kodzie; logów produkcji nie sprawdzano.
+- **Początek:** `bc749056` (#1014, od 0.15.0) dodał funkcję Edge i treści pushy, ale bez `notifyMerchant`.
+- **Dlaczego przeszło:** CI nie ma Deno i nie sprawdza importów w `supabase/functions/`, a pgTAP testuje tylko bazę. Cron woła
+  funkcję w tle, więc jej błędu nie widać w grze.
+- **Rodzeństwo:** strażnik przejrzał wszystkie lokalne importy w `supabase/functions/`: brakowało tylko tego jednego.
+- **Strażnik:** `tools/test_edge_imports.py`, puszczany w CI. Pada na kodzie sprzed poprawki.
