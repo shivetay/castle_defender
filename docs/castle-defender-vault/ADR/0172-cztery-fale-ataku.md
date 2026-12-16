@@ -37,9 +37,20 @@ W praktyce wcześniej zatrzymuje limit armii (w epoce I do 100 miejsc, czyli 10 
 
 ## Pomiar
 
-Symulacja headless na dwóch najsilniejszych zamkach-botach epoki I (po 2 seedy), każda fala pełna, bez limitu armii:
-przy 2, 3 i 4 falach atak wygrał 4 z 4 bitew, a średnio weszło 10, 10,5 i 10,5 oddziału. Próba jest mała i nie mówi nic
-o atakach na graczy.
+Symulacja headless: po dwa silne zamki-boty z epok I–III, po 2 seedy, każda fala pełna, bez limitu armii i żywności, plan
+z domyślnymi manewrami. Próba jest mała (4 bitwy na wiersz) i nie mówi nic o atakach na graczy.
+
+| Epoka | Fale | Wygrane | Zniszczenia | Weszło oddziałów |
+| --- | --- | --- | --- | --- |
+| I | 2 | 4/4 | 24% | 10,0 z 10 |
+| I | 3 | 4/4 | 24% | 10,5 z 15 |
+| I | 4 | 4/4 | 21% | 10,5 z 20 |
+| II | 2 | 4/4 | 24% | 12,0 z 12 |
+| II | 3 | 4/4 | 26% | 12,8 z 18 |
+| II | 4 | 4/4 | 24% | 12,8 z 24 |
+| III | 2 | 2/4 | 15% | 13,5 z 14 |
+| III | 3 | 3/4 | 12% | 13,5 z 21 |
+| III | 4 | 2/4 | 15% | 14,0 z 28 |
 
 ## Rozważane opcje
 
