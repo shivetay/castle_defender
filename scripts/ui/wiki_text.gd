@@ -45,10 +45,10 @@ const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każd
 ## Cel zwiadu w Wyprawie (ADR 0162): zasady serwera, czego dane nie mówią.
 const SCOUT_TARGET_TEXT := "Zwiad na gracza idzie tylko tam, gdzie możesz teraz zaatakować. Ostatnio zwiadowany gracz stoi pierwszy w Wyprawie, także po Losuj. Znika na czas, gdy nie możesz go zaatakować."
 ## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
-const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku."
+const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d Zł, a od poziomu 4 każdy poziom daje +%d Zł na cykl. Zmiana poziomu zamyka cykl w toku."
 ## Odlewnia złota (#1038) i Mennica (#1039): premie do cyklu Kopalni (GoldMine.FOUNDRY_GOLD, MINT_GOLD) w obu hasłach.
-const GOLD_FOUNDRY_TEXT := "Gotowa Odlewnia złota dokłada %d zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu."
-const MINT_TEXT := "Od poziomu %s (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie. Mennica dokłada %d zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem."
+const GOLD_FOUNDRY_TEXT := "Gotowa Odlewnia złota dokłada %d Zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d Zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu."
+const MINT_TEXT := "Od poziomu %s (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie. Mennica dokłada %d Zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d Zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem."
 const GOLD_CHEST_TEXT := "Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób, a z gotowym Kantorem %d."
 ## Kantor (#1040, ADR 0148): pojemność skrzyni (TaxCollector.cap_days) i co się dzieje przy jej zmianie, w haśle Kantora.
 const EXCHANGE_TEXT := "Gotowy Kantor powiększa skrzynię złota Poborcy podatkowego i Kopalni złota z %d do %d dób. Postawienie albo rozbiórka Kantora zamyka dobę Poborcy i cykl Kopalni w toku (niepełne przepadają), ale złoto, które już wpadło do skrzyni, zostaje do odbioru."
@@ -183,8 +183,8 @@ static func cost_text(res: Dictionary, goods: Dictionary) -> String:
 static func chain_lines(unit: int) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var goods := UnitTypes.goods_cost(unit, UnitTypes.age(unit))
-	var label := "Koszt sztuki: %s." if RecruitmentConfig.PIECE_UNITS.has(unit) else "Koszt miejsca: %s."
-	out.append(Lang.t(label) % cost_text(UnitTypes.resource_cost(unit), goods))
+	var label := Lang.t("Koszt sztuki: %s.") if RecruitmentConfig.PIECE_UNITS.has(unit) else Lang.t("Koszt miejsca: %s.")
+	out.append(label % cost_text(UnitTypes.resource_cost(unit), goods))
 	if goods.is_empty():
 		out.append(Lang.t("Towary: brak."))
 	for good: int in goods:
@@ -344,7 +344,7 @@ static func building_body(kind: int) -> PackedStringArray:
 			out.append(Lang.t(COUNT_LIMIT_TEXT) % "/".join(PackedStringArray(limits.map(func(n: int) -> String: return str(n)))))
 		var prices: PackedStringArray = []
 		for p in BuildConfig.BUILDING_SLOT_GOLD:
-			prices.append(Lang.t("%d zł") % p)
+			prices.append(Lang.t("%d Zł") % p)
 		out.append(Lang.t(BUILDING_SLOT_TEXT) % [BuildConfig.MAX_BUILDING_SLOTS, ", ".join(prices)])
 	var tech: String = BuildConfig.REQUIRED_TECH.get(kind, "")
 	if not tech.is_empty():

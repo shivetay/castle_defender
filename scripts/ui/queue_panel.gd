@@ -193,7 +193,7 @@ static func footer_text(t: int, q: BuildQueue, r: Recruitment, g: BuildGrid) -> 
 ## Napis na przycisku zakupu miejsca, np. „+100 zł”; pusty, gdy kupiono już wszystkie miejsca.
 static func buy_label(q: BuildQueue) -> String:
 	var price := q.next_slot_price()
-	return "" if price < 0 else Lang.t("+%d zł") % price
+	return "" if price < 0 else Lang.t("+%d Zł") % price
 
 
 ## Komunikat przy pierwszym dotknięciu Anuluj, np. „Anulować Wieża? Zwrot: 120 Dr 40 Ka 40 Ży”.

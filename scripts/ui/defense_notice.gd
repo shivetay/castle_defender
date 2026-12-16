@@ -58,13 +58,13 @@ static func text(fresh: Array[DefenseLog.Report]) -> String:
 			held, _plural(held, "odparty", "odparte", "odpartych"), lost, _plural(lost, "zdobyty", "zdobyte", "zdobytych")]
 
 
-## Odmiana po liczebniku: 1 → `one`, 2–4 (bez 12–14) → `few`, reszta → `many`.
+## Odmiana po liczebniku: 1 → `one`, 2–4 (bez 12–14) → `few`, reszta → `many`; w bieżącym języku.
 static func _plural(n: int, one: String, few: String, many: String) -> String:
 	if n == 1:
-		return one
+		return Lang.t(one)
 	if n % 10 >= 2 and n % 10 <= 4 and (n % 100 < 12 or n % 100 > 14):
-		return few
-	return many
+		return Lang.t(few)
+	return Lang.t(many)
 
 
 ## Okienko dopasowane do `count` linii tekstu (#673): bez pustego pasa między tekstem a przyciskami.

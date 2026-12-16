@@ -376,7 +376,7 @@ func test_picker_fits_screen() -> bool:
 	assert_eq(ResearchPanel.pick_status(c, D.WALLS, T0), "Darmowy wybór", "pierwszy wybór")
 	c.active = D.KNIGHTLY
 	assert_eq(ResearchPanel.pick_status(c, D.KNIGHTLY, T0), "aktywna", "aktywna")
-	assert_eq(ResearchPanel.pick_status(c, D.WALLS, T0), "100 zł", "cena zmiany")
+	assert_eq(ResearchPanel.pick_status(c, D.WALLS, T0), "100 Zł", "cena zmiany")
 	c.changed_s = T0
 	var status := ResearchPanel.pick_status(c, D.WALLS, T0 + 60)
 	assert_eq(status, "za 7:59:00", "czas do końca blokady")

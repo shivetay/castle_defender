@@ -9,7 +9,7 @@ const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 ## Najnowszy wzór `private.army_limit`: Dwór, Kwatery i budynki klas (ADR 0168).
-const ARMY_MIGRATION := "res://supabase/migrations/20270220100000_army_limit_class_buildings.sql"
+const ARMY_MIGRATION := "res://supabase/migrations/20270222100000_army_limit_class_buildings.sql"
 ## Najnowsze utrzymanie jednostek i stawki żywności w `private.food_production` (ADR 0145, #1025).
 const UNITS_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
 const FOOD_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"

@@ -193,7 +193,7 @@ var defense_notice: DefenseNotice
 var _noticed_s := 0
 var _history_from_notice := false
 ## Powiadomienia push (#30, ADR 0012): wtyczka Androida, okienko zgody przy Wyprawie, token urządzenia
-## z tej sesji (tylko w pamięci) i przełącznik Ataki, który serwer już potwierdził (-1: jeszcze nic).
+## z tej sesji (tylko w pamięci) i ustawienia, które serwer już potwierdził (-1: jeszcze nic).
 var push: PushNotifications
 ## Logowanie kontem Google (#292): wtyczka Androida i nonce trwającego logowania.
 var google: GoogleSignIn
@@ -204,7 +204,7 @@ var siege_prompt: SiegePrompt
 ## Ostrzeżenie przed atakiem na gracza, dopóki trwa ochrona nowego gracza (#1124).
 var attack_warning: AttackWarning
 var _push_token := ""
-## Przełączniki znane serwerowi (push_switches: Ataki i Wóz kupca), -1: jeszcze nic nie wysłano.
+## Ustawienia pushy znane serwerowi (push_state: Ataki, Wóz kupca i język), -1: jeszcze nic nie wysłano.
 var _push_sent := -1
 var _push_sending := -1
 var planner: AttackPlanner
@@ -318,7 +318,7 @@ const LOSS_PREFIX := "Straty z najazdu: "
 ## Komunikat po opłacie utrzymania machin przy zapisie zamku (#535).
 const SIEGE_UPKEEP_TEXT := "Utrzymanie machin: -%d złota"
 const WAVE_REWARD_PREFIX := "Nagroda za falę: "
-const GOODS_REWARD_NOTE := ", +towary"
+const GOODS_REWARD_NOTE := "+towary"
 ## Serwer nie przyjął fali po samouczku, bo dziś nagrodził już PveWaves.ENDLESS_DAILY_REWARDS (#843).
 const WAVE_DAILY_LIMIT_ERROR := "wave_daily_limit"
 const WAVE_DAILY_LIMIT_MESSAGE := "Fala bez nagrody: dzisiejsze nagrody fal już były"
@@ -3601,8 +3601,8 @@ func _on_goods_applied(delta: Dictionary) -> void:
 ## Dopisek o towarach do komunikatu o nagrodzie, np. „Nagroda za falę: +800 Dr, +towary”.
 static func goods_note(message: String) -> String:
 	if message.is_empty():
-		return GOODS_REWARD_NOTE.trim_prefix(", ")
-	return message + GOODS_REWARD_NOTE
+		return Lang.t(GOODS_REWARD_NOTE)
+	return message + ", " + Lang.t(GOODS_REWARD_NOTE)
 
 
 ## Komunikat o łupie z serwera („Łup z ataku: +50 Dr +20 Ka”, „Straty z najazdu: -50 Dr”) albo pusty.
@@ -4013,7 +4013,7 @@ func _on_queue_buy_slot() -> void:
 	if result != BuildQueue.Result.OK:
 		hud.message = queue.message(result)
 		return
-	hud.message = Lang.t("Nowe miejsce w kolejce za %d zł, kolejka %d") % [price, queue.capacity()]
+	hud.message = Lang.t("Nowe miejsce w kolejce za %d Zł, kolejka %d") % [price, queue.capacity()]
 	_save()
 	queue_redraw()
 
@@ -4028,7 +4028,7 @@ func _on_build_slot_requested(kind: int) -> void:
 		hud.message = queue.message(result)
 		return
 	build_panel.building_slots = queue.building_slots
-	hud.message = Lang.t("Nowe miejsce za %d zł: %s, limit %d") % [price, BuildingTypes.name_of(kind),
+	hud.message = Lang.t("Nowe miejsce za %d Zł: %s, limit %d") % [price, BuildingTypes.name_of(kind),
 			queue.count_limit(grid, kind)]
 	_save()
 	queue_redraw()
@@ -4547,29 +4547,33 @@ func _on_push_permission(granted: bool) -> void:
 func _on_push_token(token: String) -> void:
 	_push_token = token
 	_push_sent = -1
+	_push_sending = -1  # trwający zapis dotyczy starego tokenu, więc nowy pójdzie po nim
 	_push_sync()
 
 
-## Stan przełączników serwerowych jako liczba (bit 1: Ataki, bit 2: Wóz kupca), do porównania z wysłanym.
-static func push_switches(attacks: bool, merchant: bool) -> int:
-	return int(attacks) | (int(merchant) << 1)
+## Ustawienia pushy na serwerze jako liczba (bit 1: Ataki, bit 2: Wóz kupca, wyżej język), do porównania z wysłanym.
+static func push_state(attacks: bool, merchant: bool, language: int) -> int:
+	return int(attacks) | (int(merchant) << 1) | (language << 2)
 
 
-## Token i przełączniki Ataki i Wóz kupca idą na serwer, gdy serwer jeszcze nie zna bieżących wartości.
+## Token, przełączniki Ataki i Wóz kupca i język idą na serwer, gdy serwer jeszcze nie zna bieżących wartości.
 func _push_sync() -> void:
 	if _push_token.is_empty() or net == null:
 		return
-	var state := push_switches(settings_panel.push_attacks, settings_panel.push_merchant)
+	var state := push_state(settings_panel.push_attacks, settings_panel.push_merchant, settings_panel.language)
 	if state == _push_sent:
 		return
-	if net.save_push_token(_push_token, settings_panel.push_attacks, settings_panel.push_merchant):
+	if net.save_push_token(_push_token, settings_panel.push_attacks, settings_panel.push_merchant,
+			GameLanguage.CODES[settings_panel.language]):
 		_push_sending = state
 
 
 func _on_push_token_saved(ok: bool) -> void:
 	if ok:
 		_push_sent = _push_sending
-		_push_sync()  # przełącznik zmieniony w trakcie zapisu
+		_push_sync()  # token, przełącznik albo język zmieniony w trakcie zapisu
+	elif _push_sending != push_state(settings_panel.push_attacks, settings_panel.push_merchant, settings_panel.language):
+		_push_sync()  # nieudany zapis dotyczył starych ustawień; tych samych nie ponawiamy w kółko
 
 
 ## Przełączniki z Ustawień. Włączenie Ataków albo Wozu kupca bez zgody systemu prosi o nią od razu.
@@ -4612,8 +4616,10 @@ func _write_push_consent(consent: int) -> void:
 
 ## Przełącznik Dźwięk w Ustawieniach (#475): zapisany w profilu, działa od razu.
 ## Wybór języka zapisuje się od razu, a działa po restarcie gry (#64): panele i tekstury nie przerysowują się w locie.
+## Push z serwera przychodzi w nowym języku od razu (ADR 0169), bo gracz może zamknąć grę bez restartu.
 func _on_language_changed(index: int) -> void:
 	GameLanguage.save_index(index)
+	_push_sync()
 
 
 func _on_tooltips_changed(on: bool) -> void:
@@ -5604,7 +5610,7 @@ func _on_research_buy_slot() -> void:
 	if result != Research.Result.OK:
 		hud.message = Lang.t(Research.MESSAGES[result])
 		return
-	hud.message = Lang.t("Nowe miejsce w kolejce badań za %d zł, czeka %d") % [price, research.waiting_capacity()]
+	hud.message = Lang.t("Nowe miejsce w kolejce badań za %d Zł, czeka %d") % [price, research.waiting_capacity()]
 	_save()
 
 
@@ -5620,7 +5626,7 @@ func _on_doctrine_requested(target: int) -> void:
 		return
 	grid.doctrine = doctrine.active
 	if price > 0:
-		hud.message += " " + Lang.t("za %d zł") % price
+		hud.message += " " + Lang.t("za %d Zł") % price
 	_save()
 	queue_redraw()
 

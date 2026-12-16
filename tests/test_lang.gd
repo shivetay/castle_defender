@@ -116,6 +116,60 @@ func test_every_literal_has_english() -> bool:
 	return true
 
 
+## Napis z gry wpisany w kod bez Lang.t zostaje po polsku, nawet gdy ma wiersz w CSV (np. `return "zablokowana"`).
+func test_no_raw_text_in_code() -> bool:
+	var literal := RegEx.create_from_string("(?:\\breturn |\\belse |\\bappend\\(\\[?|= |\\(\\[|\\[\\[)\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var polish := RegEx.create_from_string("[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
+	for path in _scripts("res://scripts"):
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			# tylko kod funkcji: stałe tłumaczy miejsce, które je pokazuje
+			if not line.begins_with("\t") or line.strip_edges().begins_with("#"):
+				continue
+			for m in literal.search_all(line):
+				var text := m.get_string(1).c_unescape().strip_edges()
+				assert_true(text.is_empty() or (not Lang.has_en(text) and polish.search(text) == null),
+						"%s: „%s” bez Lang.t" % [path.get_file(), text])
+	return true
+
+
+func test_state_words_in_english() -> bool:
+	_en()
+	assert_eq(TechTree.age_label(1), "Age II", "epoka technologii")
+	assert_eq(AttackPlanner.retreat_text(0), "never", "odwrót")
+	assert_eq(RulerPerks.perk_name(-1), "none", "bez perka")
+	assert_eq(SeasonLadder.row_text(null, 0), "chest ×1,0, badge, crest, trophy", "drabinka sezonu")
+	assert_eq(ResearchPanel.state_text(Research.new(), "A7", 0, 0), "locked", "technologia")
+	assert_eq(MAIN.goods_note("+5 Dr"), "+5 Dr, +goods", "nagroda")
+	assert_eq(NewsBoard.entries()[0].title, "Board by the Manor", "wieść z kodu")
+	var won := DefenseLog.Report.new()
+	won.result = BattleResult.new()
+	won.result.won = true
+	assert_true(DefenseNotice.text([won]).ends_with("(0 repelled, 1 taken)"), DefenseNotice.text([won]))
+	_pl()
+	return true
+
+
+## Złoto w grze to ikona („Zł” w PixelFont), nie „zł”: gracz czytałby to jak prawdziwe złotówki.
+func test_gold_is_icon_not_currency() -> bool:
+	var zl := RegEx.create_from_string("(?<!\\p{L})zł(?!\\p{L})")
+	var f := FileAccess.open("res://localization/strings.csv", FileAccess.READ)
+	while not f.eof_reached():
+		for cell in f.get_csv_line():
+			assert_true(zl.search(cell) == null, "CSV: „%s”" % cell)
+	var literal := RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"")
+	for path in _scripts("res://scripts"):
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			if line.strip_edges().begins_with("#"):
+				continue
+			for m in literal.search_all(line):
+				assert_true(zl.search(m.get_string()) == null, "%s: %s" % [path.get_file(), m.get_string()])
+	_en()
+	for text: String in [Lang.t("%d Zł") % 5, Lang.t("+%d Zł") % 5, Lang.t(Hud.SKIP_CONFIRM_LABEL) % 5, Lang.t("Skrzynia: +%d Zł/24 h od zapisu zamku") % 5]:
+		assert_true(PixelFont.tokens(text).has(PixelFont.ICON_MARK + str(EconomyConfig.Res.GOLD)), "ikona złota w „%s”" % text)
+	_pl()
+	return true
+
+
 ## Przecinek w tekście bez cudzysłowu dzieli wiersz na trzy pola i tłumaczenie przepada.
 func test_csv_rows_have_two_fields() -> bool:
 	var f := FileAccess.open("res://localization/strings.csv", FileAccess.READ)
@@ -138,6 +192,10 @@ func test_panel_texts_have_english() -> bool:
 	texts.append_array([MAIN.CASTLE_REFUSED_TITLE, MAIN.AD_VOUCHER_GRANTED, LoginRewardPanel.REFUSED])
 	texts.append_array(CastleDoctrine.EFFECTS)
 	texts.append_array(SettingsPanel.NET_NOTES)
+	texts.append_array(SeasonLadder.CRESTS)
+	texts.append(MAIN.GOODS_REWARD_NOTE)
+	for e: Dictionary in NewsBoard.ENTRIES:
+		texts.append_array([e["title"], e["body"]])
 	for v: Variant in GoodsConfig.PRODUCER_NAMES.values():
 		texts.append(str(v))
 	for row: Array in TechTree.TECHS:

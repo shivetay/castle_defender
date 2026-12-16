@@ -311,7 +311,7 @@ static func start_text(o: AttackPlan.Order) -> String:
 
 
 static func retreat_text(percent: int) -> String:
-	return "nigdy" if percent <= 0 else Lang.t("%d%% strat") % percent
+	return Lang.t("nigdy") if percent <= 0 else Lang.t("%d%% strat") % percent
 
 
 ## Opis rozkazu na pasku nad oddziałami: [manewr, start i odwrót].

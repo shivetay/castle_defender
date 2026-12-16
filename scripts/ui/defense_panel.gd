@@ -493,7 +493,7 @@ func trap_describe() -> Array[String]:
 	var left: String = Lang.t(TrapConfig.NAMES[trap_kind])
 	var problem := TrapConfig.requirement_problem(trap_kind, castle, research, age) if castle != null else ""
 	var right := "%d/%d" % [plan.traps.size(), TrapConfig.limit_for(castle) if castle != null else TrapConfig.limit(1)]
-	return [left, "zablokowana" if not problem.is_empty() else right]
+	return [left, Lang.t("zablokowana") if not problem.is_empty() else right]
 
 
 ## Zadania do wyboru dla oddziału klasy `unit_class` w epoce `current_age`, w kolejności przycisku
@@ -755,7 +755,7 @@ func activate(t: int) -> void:
 			changed.emit(next_commander(plan, generals))
 		Target.REACH:
 			show_tower_reach = not show_tower_reach
-			changed.emit(Lang.t("Zasięg wież: %s") % (Lang.t("widać") if show_tower_reach else "ukryty"))
+			changed.emit(Lang.t("Zasięg wież: %s") % (Lang.t("widać") if show_tower_reach else Lang.t("ukryty")))
 		Target.TOWERS:
 			plan.tower_priority = (plan.tower_priority + 1) % DefensePlan.TOWER_PRIORITY_NAMES.size()
 			changed.emit(tower_text(plan.tower_priority))

@@ -145,7 +145,7 @@ func test_server_constants_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261203210000_attack_waves.sql")
 	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("ATTACK_WAVES = %d" % BattleConfig.ATTACK_WAVES), "pułap fal")
-	var squads_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270220110000_attack_squads_per_wave.sql")
+	var squads_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270222110000_attack_squads_per_wave.sql")
 	assert_true(squads_sql.contains("MAX_SQUADS_BY_AGE = %s" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok")
 	assert_true(squads_sql.contains("(array%s)" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok w begin_attack")
 	assert_true(sql.contains("between 1 and %d" % AttackPlan.MAX_SQUADS_BY_AGE[-1]), "zakres kolumn fal")

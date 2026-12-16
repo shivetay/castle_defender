@@ -270,13 +270,13 @@ static func state_text(r: Research, code: String, current_age: int, now: int, gr
 	if r.is_done(code):
 		if TechTree.is_leveled(code):
 			return Lang.t("poziom %d/%d") % [r.level(code), TechTree.max_level(code, current_age)]
-		return "zbadana"
+		return Lang.t("zbadana")
 	if RulerPerks.is_locked(code, r.done, r.active):
 		return Lang.t("inna umiejętność")
 	if TechTree.age(code) > current_age:
 		return TechTree.age_label(TechTree.age(code))
 	if not r.missing(code).is_empty():
-		return "zablokowana"
+		return Lang.t("zablokowana")
 	if grid != null and not Research.has_building(code, grid):
 		return Lang.t("brak budynku")
 	return Lang.t("dostępna")
@@ -325,10 +325,10 @@ static func reach_text(r: Research, current_age: int) -> String:
 ## „kratka”, „kratki” albo „kratek” po liczbie `n`.
 static func _cells(n: int) -> String:
 	if n == 1:
-		return "kratka"
+		return Lang.t("kratka")
 	if n % 10 >= 2 and n % 10 <= 4 and (n % 100 < 12 or n % 100 > 14):
-		return "kratki"
-	return "kratek"
+		return Lang.t("kratki")
+	return Lang.t("kratek")
 
 
 ## Premia doktryny na poziomie 1 w punktach procentowych: produkcja (G1, G2) z TechTree, bitwa (A1, A2)
@@ -469,19 +469,19 @@ func _now_s() -> int:
 ## Dolna linia przycisku doktryny `d`: aktywna, cena wyboru albo czas do końca blokady zmiany.
 static func pick_status(state: CastleDoctrine, d: int, now_s: int) -> String:
 	if state.active == d:
-		return "aktywna"
+		return Lang.t("aktywna")
 	if state.price() == 0:
 		return Lang.t("Darmowy wybór")
 	var left := state.cooldown_left_s(now_s)
 	if left > 0:
 		return Lang.t("za %s") % Hud.format_time(left * 1000)
-	return Lang.t("%d zł") % state.price()
+	return Lang.t("%d Zł") % state.price()
 
 
 ## Linia szczegółów zbadanego S5 (#107): aktywna doktryna albo zachęta do wyboru.
 static func doctrine_text(state: CastleDoctrine) -> String:
 	if CastleDoctrine.is_known(state.active):
-		return Lang.t("Doktryna: %s, zmiana %d zł") % [CastleDoctrine.doctrine_name(state.active), CastleDoctrine.CHANGE_GOLD]
+		return Lang.t("Doktryna: %s, zmiana %d Zł") % [CastleDoctrine.doctrine_name(state.active), CastleDoctrine.CHANGE_GOLD]
 	return Lang.t("Doktryna: brak, pierwszy wybór darmowy")
 
 
@@ -553,7 +553,7 @@ static func start_label(r: Research, code: String) -> String:
 ## Napis na przycisku zakupu miejsca kolejki badań, np. „+100 zł”; pusty, gdy kupiono już wszystkie.
 static func buy_label(r: Research) -> String:
 	var price := r.next_slot_price()
-	return "" if price < 0 else Lang.t("+%d zł") % price
+	return "" if price < 0 else Lang.t("+%d Zł") % price
 
 
 ## Linia trwającego badania z kolejką (#527), np. „Trwa: A1 Łucznictwo 0:42; kolejka 1/2: G2”.

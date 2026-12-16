@@ -286,7 +286,7 @@ static func missing_inputs(grid: BuildGrid, economy: Economy, goods: Goods, res_
 ## Źródła morale załogi na start obrony: [napis, wartość], od startu BattleConfig.MORALE_START. Jak w bitwie:
 ## Kapliczka albo Kaplica, U1, U3, perk władcy i komendant Wódz drużyny (+10 całej załodze).
 static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan, gens: Generals) -> Array:
-	var out: Array = [["Start", BattleConfig.MORALE_START]]
+	var out: Array = [[Lang.t("Start"), BattleConfig.MORALE_START]]
 	var chapel := BattleConfig.chapel_morale(grid)
 	if chapel > 0:
 		out.append([BuildingTypes.short_name_of(BuildingTypes.Kind.CHAPEL, chapel_level(grid)), chapel])
@@ -305,7 +305,7 @@ static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan,
 		out.append([Lang.t("Podatek +%d%%") % grid.tax_percent, tax])  # Poborca (#1037)
 	var commander := plan.commander_general(gens) if plan != null else null
 	if commander != null and commander.kind == Generals.Kind.CHIEF:
-		out.append(["Komendant: %s" % Lang.short(Generals.SHORT_NAMES[Generals.Kind.CHIEF]), Generals.CHIEF_MORALE])
+		out.append([Lang.t("Komendant: %s") % Lang.short(Generals.SHORT_NAMES[Generals.Kind.CHIEF]), Generals.CHIEF_MORALE])
 	return out
 
 
