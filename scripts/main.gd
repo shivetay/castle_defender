@@ -388,13 +388,16 @@ var _pve_resumed := false
 var _pve_sending := false
 ## Fala PvE zgłoszona serwerowi (#288): start i wynik, gdy gra jest połączona; nagrodę daje tylko serwer.
 var _wave := WaveReport.new()
+## Czy zgłoszenie `_wave` dotyczy trwającej fali. False, gdy wynik poprzedniej jeszcze czeka na serwer: trwająca idzie
+## wtedy bez serwera, więc nie daje nagrody, nie da się jej pominąć za złoto i nie rusza tamtego wyniku.
+var _wave_is_current := false
 ## Wynik fali czeka na odpowiedź `pve_wave`.
 var _wave_sending := false
 ## Serwer przyjął wygraną falę: najbliższy łup z zapisu zamku to nagroda za nią (komunikat).
 var _wave_reward_due := false
 ## Serwer odmówił startu fali po samouczku z powodu limitu dziennego nagród (#843).
 var _wave_limited := false
-## Wynik ostatniej fali z dopiskiem o limicie (#1156): odmowa serwera może przyjść dopiero po bitwie.
+## Wynik ostatniej fali zgłoszonej serwerowi z dopiskiem o limicie (#1156): odmowa serwera może przyjść dopiero po bitwie.
 var _wave_limited_message := ""
 
 var _terrain_tex: ImageTexture
@@ -2109,7 +2112,7 @@ static func can_quick(online: bool, replaying: bool, tutorial: bool, running: bo
 func _battle_online() -> bool:
 	if _attacking:
 		return _player != null or _pve.state == PveReport.State.STARTED
-	return _wave.online()
+	return _wave_online()
 
 
 ## Stan przycisku Pomiń w trwającej bitwie (#260).
@@ -2182,7 +2185,8 @@ static func wave_limited_message(wave: int, won: bool, limit: int, fallen: int, 
 	return result + ". " + Lang.t(WAVE_LIMIT_NOTE) % limit
 
 
-## Komunikat z dopiskiem o PD generała, gdy razem mieszczą się w pasku: po limicie ważniejszy jest powód braku nagrody.
+## Komunikat z dopiskiem o PD generała, gdy razem mieszczą się w pasku. Ważniejszy jest wynik
+## z poległymi i nagrodą, a doświadczenie widać też na karcie generała.
 static func with_xp_if_fits(message: String, xp: int) -> String:
 	var full := message + xp_note(xp)
 	return full if PixelFont.text_width(full) <= Hud.MESSAGE_MAX_WIDTH else message
@@ -2222,23 +2226,26 @@ func _update_battle() -> void:
 	# następną, ale nic nie daje.
 	# literał `[]` w trójargumentowym `if` jest nietypowany i nie da się go przypisać do Array[int]
 	var reward: Array[int] = []
-	if won and _wave.online():
+	if won and _wave_online():
 		reward = PveWaves.reward(reward_wave_of(_battle_wave, pve_reward_wave), grid.doctrine, grid.ruler_perk)
-	_wave_send(_wave.finish(won, _quick))
+	if _wave_is_current:
+		_wave_send(_wave.finish(won, _quick))
 	if won:
 		pve_cleared = maxi(pve_cleared, _battle_wave + 1)
 	hud.message = wave_end_message(_battle_wave, won, reward, fallen, healed)
-	_wave_limited_message = wave_limited_message(_battle_wave, won, _wave_reward_limit(), fallen, healed)
+	var limited_message := wave_limited_message(_battle_wave, won, _wave_reward_limit(), fallen, healed)
 	if won and _battle_wave == PveWaves.COUNT - 1:
 		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
 		_give_up_protection()  # koniec samouczka kończy ochronę także po fali bez sieci (ADR 0166)
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
-		hud.message += xp_note(xp)
-		_wave_limited_message = with_xp_if_fits(_wave_limited_message, xp)
+		hud.message = with_xp_if_fits(hud.message, xp)
+		limited_message = with_xp_if_fits(limited_message, xp)
+	if _wave_is_current:
+		_wave_limited_message = limited_message
 	if _wave_limited:
-		hud.message = _wave_limited_message
+		hud.message = limited_message
 	battle_view.queue_free()
 	battle_view = null
 	_on_battle_states({})  # po bitwie zamek znów jest cały
@@ -3118,7 +3125,7 @@ func _finish_attack(b: Battle) -> void:
 	# łup unoszą ocaleli (#25), bez rezerw, które nie weszły (#691)
 	result.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)))
 	# łup dolicza dopiero serwer (#282): okno pokazuje łup, który czeka na przyjęcie wyniku
-	var online := not _pve.is_idle() and not _pve.failed()
+	var online := _battle_online()  # nie `_pve` w toku: to może być ponawiany wynik poprzedniej wyprawy (L17)
 	var got := PveReport.shown_loot(result.loot, online)
 	var pve_id := _pve.attack_id
 	_pve_send(_pve.finish(result, alive, _quick))  # ranking PvE (#242): punkty doda serwer
@@ -3694,6 +3701,7 @@ static func loot_message(got: Array[int]) -> String:
 ## Wynik poprzedniej fali w drodze albo czekający na ponowienie ma pierwszeństwo (review #290): wtedy nowa
 ## fala idzie bez serwera, a zgłoszenia poprzedniej nie kasujemy.
 func _wave_begin(wave: int) -> void:
+	_wave_is_current = false
 	if _wave_sending or not _wave.is_idle():
 		return
 	_wave.clear()
@@ -3703,6 +3711,12 @@ func _wave_begin(wave: int) -> void:
 		return
 	if net.start_wave(wave):
 		_wave.begin(wave)
+		_wave_is_current = true
+
+
+## Czy trwająca fala idzie przez serwer, więc może dać nagrodę.
+func _wave_online() -> bool:
+	return _wave_is_current and _wave.online()
 
 
 ## Czy fala może teraz zacząć się na serwerze (i dać nagrodę): gra połączona, a kanał fal wolny.
