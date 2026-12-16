@@ -149,6 +149,27 @@ func test_state_words_in_english() -> bool:
 	return true
 
 
+## Złoto w grze to ikona („Zł” w PixelFont), nie „zł”: gracz czytałby to jak prawdziwe złotówki.
+func test_gold_is_icon_not_currency() -> bool:
+	var zl := RegEx.create_from_string("(?<!\\p{L})zł(?!\\p{L})")
+	var f := FileAccess.open("res://localization/strings.csv", FileAccess.READ)
+	while not f.eof_reached():
+		for cell in f.get_csv_line():
+			assert_true(zl.search(cell) == null, "CSV: „%s”" % cell)
+	var literal := RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"")
+	for path in _scripts("res://scripts"):
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			if line.strip_edges().begins_with("#"):
+				continue
+			for m in literal.search_all(line):
+				assert_true(zl.search(m.get_string()) == null, "%s: %s" % [path.get_file(), m.get_string()])
+	_en()
+	for text: String in [Lang.t("%d Zł") % 5, Lang.t("+%d Zł") % 5, Lang.t(Hud.SKIP_CONFIRM_LABEL) % 5, Lang.t("Skrzynia: +%d Zł/24 h od zapisu zamku") % 5]:
+		assert_true(PixelFont.tokens(text).has(PixelFont.ICON_MARK + str(EconomyConfig.Res.GOLD)), "ikona złota w „%s”" % text)
+	_pl()
+	return true
+
+
 ## Przecinek w tekście bez cudzysłowu dzieli wiersz na trzy pola i tłumaczenie przepada.
 func test_csv_rows_have_two_fields() -> bool:
 	var f := FileAccess.open("res://localization/strings.csv", FileAccess.READ)

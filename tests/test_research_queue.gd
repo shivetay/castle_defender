@@ -150,7 +150,7 @@ func test_panel_labels() -> bool:
 	assert_eq(ResearchPanel.start_label(r, "O1"), ResearchPanel.QUEUE_LABEL, "trwa badanie: Do kolejki")
 	r.start("O1", 0, e, T0)
 	assert_eq(ResearchPanel.start_label(r, "O1"), ResearchPanel.CANCEL_LABEL, "czekające: Anuluj")
-	assert_eq(ResearchPanel.buy_label(r), "+100 zł", "cena pierwszego miejsca")
+	assert_eq(ResearchPanel.buy_label(r), "+100 Zł", "cena pierwszego miejsca")
 	assert_eq(ResearchPanel.state_text(r, "O1", 0, T0), "w kolejce 1", "stan czekającego")
 	var line := ResearchPanel.queue_text(r, T0)
 	assert_true(line.contains("kolejka 1/1: O1"), "linia kolejki: %s" % line)

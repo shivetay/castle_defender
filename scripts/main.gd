@@ -4013,7 +4013,7 @@ func _on_queue_buy_slot() -> void:
 	if result != BuildQueue.Result.OK:
 		hud.message = queue.message(result)
 		return
-	hud.message = Lang.t("Nowe miejsce w kolejce za %d zł, kolejka %d") % [price, queue.capacity()]
+	hud.message = Lang.t("Nowe miejsce w kolejce za %d Zł, kolejka %d") % [price, queue.capacity()]
 	_save()
 	queue_redraw()
 
@@ -4028,7 +4028,7 @@ func _on_build_slot_requested(kind: int) -> void:
 		hud.message = queue.message(result)
 		return
 	build_panel.building_slots = queue.building_slots
-	hud.message = Lang.t("Nowe miejsce za %d zł: %s, limit %d") % [price, BuildingTypes.name_of(kind),
+	hud.message = Lang.t("Nowe miejsce za %d Zł: %s, limit %d") % [price, BuildingTypes.name_of(kind),
 			queue.count_limit(grid, kind)]
 	_save()
 	queue_redraw()
@@ -5604,7 +5604,7 @@ func _on_research_buy_slot() -> void:
 	if result != Research.Result.OK:
 		hud.message = Lang.t(Research.MESSAGES[result])
 		return
-	hud.message = Lang.t("Nowe miejsce w kolejce badań za %d zł, czeka %d") % [price, research.waiting_capacity()]
+	hud.message = Lang.t("Nowe miejsce w kolejce badań za %d Zł, czeka %d") % [price, research.waiting_capacity()]
 	_save()
 
 
@@ -5620,7 +5620,7 @@ func _on_doctrine_requested(target: int) -> void:
 		return
 	grid.doctrine = doctrine.active
 	if price > 0:
-		hud.message += " " + Lang.t("za %d zł") % price
+		hud.message += " " + Lang.t("za %d Zł") % price
 	_save()
 	queue_redraw()
 

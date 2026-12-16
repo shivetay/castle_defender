@@ -56,7 +56,7 @@ const BUILD_AGE_W := 18
 const CLOSE_LABEL := "Zamknij"
 ## Limit budynków produkcji (#1025): przycisk zakupu miejsca ponad limit i okno potwierdzenia.
 const LIMIT_LABEL := "Limit %d/%d"
-const SLOT_LABEL := "Dokup miejsce, %d zł"
+const SLOT_LABEL := "Dokup miejsce, %d Zł"
 const SLOT_TITLE := "Dokupić miejsce: %s?"
 const SLOT_LINES: Array[String] = ["Limit +1 w każdej epoce, do końca sezonu.", "Najwyżej %d miejsca ponad limit na rodzaj."]
 const SLOT_YES_LABEL := "Kup %d Zł"
@@ -112,7 +112,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.SIEGE_WORKSHOP: "Jeden na zamek; machiny i większy limit pułapek",
 	BuildingTypes.Kind.TAX_COLLECTOR: "Jeden na zamek; złoto co dobę, podatek kosztem morale",
 	BuildingTypes.Kind.GOLD_MINE: "Jedna na zamek; złoto do skrzyni Poborcy, 3 poziomy na epokę",
-	BuildingTypes.Kind.GOLD_FOUNDRY: "Od II, jedna na zamek; Kopalnia +1 zł na cykl, od III Mennica (G32)",
+	BuildingTypes.Kind.GOLD_FOUNDRY: "Od II, jedna na zamek; Kopalnia +1 Zł na cykl, od III Mennica (G32)",
 	BuildingTypes.Kind.EXCHANGE: "Od IV, jeden na zamek; skrzynia złota na 10 dób, od V Bank (G15)",
 	BuildingTypes.Kind.KEEP: "Cel ataku. Po nagrodzie za sezon ma Kwaterę weteranów na karcie",
 	BuildingTypes.Kind.WATCHTOWER: "Oblężenie: 5 fal samouczka, potem fale bez końca z nagrodą",

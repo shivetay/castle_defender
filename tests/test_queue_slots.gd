@@ -130,7 +130,7 @@ func test_queue_panel_buy_button() -> bool:
 	var view := Vector2(320, 180)
 	var b := Hud.content_bounds(view, Rect2())
 	var q := BuildQueue.new()
-	assert_eq(QueuePanel.buy_label(q), "+100 zł", "cena na przycisku")
+	assert_eq(QueuePanel.buy_label(q), "+100 Zł", "cena na przycisku")
 	for owned in BuildConfig.MAX_EXTRA_SLOTS:
 		q.extra_slots = owned
 		assert_true(PixelFont.text_width(QueuePanel.buy_label(q)) <= Hud.BUTTON_SIZE.x - 2, "napis mieści się")

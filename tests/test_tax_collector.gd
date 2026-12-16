@@ -170,7 +170,7 @@ func test_card_texts_fit() -> bool:
 	var full := TaxNet.parse_status([{"gold": 42, "days": 7, "rate": 6, "next_in_s": null}], 0)
 	var texts: Array[String] = [TaxNet.card_info(s, 2, 0, true), TaxNet.card_info(full, 6, 0, true),
 			TaxNet.card_info(null, 4, 0, true), TaxNet.card_info(null, 4, 0, false)]
-	assert_true(texts[0].begins_with("W skrzyni 3 zł") and texts[0].contains("+2 zł za"), "stan i odliczanie")
+	assert_true(texts[0].begins_with("W skrzyni 3 Zł") and texts[0].contains("+2 Zł za"), "stan i odliczanie")
 	for t in texts:
 		assert_true(PixelFont.text_width(t) <= 300, "„%s” mieści się w 320 px" % t)
 	var main: GDScript = load("res://scripts/main.gd")

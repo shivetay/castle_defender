@@ -475,13 +475,13 @@ static func pick_status(state: CastleDoctrine, d: int, now_s: int) -> String:
 	var left := state.cooldown_left_s(now_s)
 	if left > 0:
 		return Lang.t("za %s") % Hud.format_time(left * 1000)
-	return Lang.t("%d zł") % state.price()
+	return Lang.t("%d Zł") % state.price()
 
 
 ## Linia szczegółów zbadanego S5 (#107): aktywna doktryna albo zachęta do wyboru.
 static func doctrine_text(state: CastleDoctrine) -> String:
 	if CastleDoctrine.is_known(state.active):
-		return Lang.t("Doktryna: %s, zmiana %d zł") % [CastleDoctrine.doctrine_name(state.active), CastleDoctrine.CHANGE_GOLD]
+		return Lang.t("Doktryna: %s, zmiana %d Zł") % [CastleDoctrine.doctrine_name(state.active), CastleDoctrine.CHANGE_GOLD]
 	return Lang.t("Doktryna: brak, pierwszy wybór darmowy")
 
 
@@ -553,7 +553,7 @@ static func start_label(r: Research, code: String) -> String:
 ## Napis na przycisku zakupu miejsca kolejki badań, np. „+100 zł”; pusty, gdy kupiono już wszystkie.
 static func buy_label(r: Research) -> String:
 	var price := r.next_slot_price()
-	return "" if price < 0 else Lang.t("+%d zł") % price
+	return "" if price < 0 else Lang.t("+%d Zł") % price
 
 
 ## Linia trwającego badania z kolejką (#527), np. „Trwa: A1 Łucznictwo 0:42; kolejka 1/2: G2”.
