@@ -275,12 +275,11 @@ var _gift: LoginRewardNet.Status = null
 var _refused_notice_due := false
 var _gift_reward_due := false
 ## Chwila (Time.get_ticks_msec) próby przyłożenia czekającego przyspieszenia daru do budowy w toku; -1: brak.
-## Zapis zamku z nowym zleceniem musi najpierw dojść na serwer, więc próba idzie po GIFT_BUILD_DELAY_MS.
+## Przy nowym zleceniu próba czeka na zapis zamku z nim (`_gift_build_save`).
 var _gift_build_at := -1
 ## Serwer nie widział budowy w toku (`no_build`): kolejna próba dopiero przy nowym zleceniu, nie z każdego stanu daru.
 var _gift_build_wait := false
 const GIFT_REWARD_PREFIX := "Dar władcy: "
-const GIFT_BUILD_DELAY_MS := 20000
 ## Serwer przyjął odbiór oferty: najbliższy łup z zapisu zamku to nagroda ze sklepu (komunikat).
 var _shop_reward_due := false
 const SHOP_REWARD_PREFIX := "Ze sklepu: "
@@ -357,6 +356,9 @@ var _castle_wait := CastleWait.new()
 ## Tak samo zwiad na gracza i odbiór oferty w sklepie; każde czeka osobno, bo mogą iść naraz.
 var _scout_wait := CastleWait.new()
 var _shop_wait := CastleWait.new()
+var _mail_wait := CastleWait.new()
+var _gift_claim_wait := CastleWait.new()
+var _gift_build_save := CastleWait.new()
 var _finish_body: Dictionary = {}
 var _finish_result: BattleResult
 var _finish_fallen := 0
@@ -1160,7 +1162,8 @@ func _on_news_seen(latest_id: int) -> void:
 func _process(delta: float) -> void:
 	_tick()
 	if net != null:
-		for wait: CastleWait in [_castle_wait, _scout_wait, _shop_wait]:
+		for wait: CastleWait in [_castle_wait, _scout_wait, _shop_wait, _mail_wait, _gift_claim_wait,
+				_gift_build_save]:
 			wait.tick(net, Time.get_ticks_msec())
 	_pump_ads()
 	_wagon_check_left -= delta
@@ -5043,9 +5046,19 @@ func _on_mail_read(message_id: int) -> void:
 	_update_mail_news()
 
 
-## Odbierz w poczcie: nagrodę daje dopiero serwer (`mail_claim`).
+## Odbierz w poczcie: nagrodę daje dopiero serwer (`mail_claim`). Wolne miejsce w magazynie liczy
+## z ostatniego zapisu zamku, więc odbiór czeka na ten zapis (CastleWait).
 func _on_mail_claim(message_id: int) -> void:
-	if net == null or not net.claim_mail(message_id):
+	if net == null or _mail_wait.is_waiting():
+		mail_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
+		return
+	_tick()
+	_save()
+	_mail_wait.start(net, Time.get_ticks_msec(), _request_mail_claim.bind(message_id))
+
+
+func _request_mail_claim(message_id: int) -> void:
+	if not net.claim_mail(message_id):
 		mail_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
 
@@ -5537,7 +5550,14 @@ func _gift_overflow() -> bool:
 func _on_gift_claim() -> void:
 	_tick()
 	_save()
-	if net == null or not net.claim_login_reward():
+	if net == null or _gift_claim_wait.is_waiting():
+		login_reward_panel.claim_done(null, "network")
+		return
+	_gift_claim_wait.start(net, Time.get_ticks_msec(), _request_gift_claim)
+
+
+func _request_gift_claim() -> void:
+	if not net.claim_login_reward():
 		login_reward_panel.claim_done(null, "network")
 
 
@@ -5564,11 +5584,11 @@ func _on_gift_claimed(won: LoginRewardNet.Result, error: String) -> void:
 ## Zlecona budowa: czekające przyspieszenie daru idzie do niej, gdy zapis zamku dojdzie na serwer.
 func _schedule_gift_build() -> void:
 	_gift_build_wait = false
-	if _gift != null and _gift.build_pending > 0 and _gift_build_at < 0:
-		_gift_build_at = Time.get_ticks_msec() + GIFT_BUILD_DELAY_MS
+	if net != null and _gift != null and _gift.build_pending > 0 and _gift_build_at < 0:
+		_gift_build_save.start(net, Time.get_ticks_msec(), func() -> void: _gift_build_at = Time.get_ticks_msec())
 
 
-## Co klatkę: próba przyłożenia czekającego przyspieszenia, gdy minął czas na zapis zamku.
+## Co klatkę: próba przyłożenia czekającego przyspieszenia, gdy zamek ze zleceniem jest na serwerze.
 func _pump_gift() -> void:
 	if _gift_build_at < 0 or Time.get_ticks_msec() < _gift_build_at or net == null or not net.is_online():
 		return

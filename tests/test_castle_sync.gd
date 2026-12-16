@@ -245,6 +245,8 @@ func test_nickname_failure_retries_nickname() -> bool:
 	assert_true(not c._castle_dirty, "zamek już na serwerze")
 	var sent := c.sent_requests.size()
 	c._process(float(SupabaseClient.retry_delay(1)) + 0.1)
+	assert_eq(c.sent_requests.size(), sent, "błąd nicku nie skraca przerwy między zapisami zamku")
+	c._process(SupabaseClient.PUSH_INTERVAL_S)
 	assert_eq(c.sent_requests.size(), sent + 1, "jedno żądanie")
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.NICKNAME, "ponowiony sam nick")
 	_reply(c, 204, null)

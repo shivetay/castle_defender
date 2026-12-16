@@ -18,8 +18,9 @@ szło 14–20 s po poprzednim, czyli wymuszał je odstęp 15 s. Osobny zapis obr
 ## Decyzja
 
 1. Telefon zapisuje zamek najwyżej co 45 s (`SupabaseClient.PUSH_INTERVAL_S`, było 15 s).
-2. Zapis od razu (`flush()`) zostaje bez zmian: wyjście z gry, atak, zwiad, sklep, reklamy i inne akcje, które serwer liczy
-   z kopii zamku.
+2. Zapis od razu (`flush()`) zostaje: wyjście z gry, atak, zwiad, sklep i reklamy. Dochodzą
+   odbiór poczty (serwer liczy wolne miejsce w magazynie), odbiór Daru władcy i przyspieszenie budowy z daru: żądanie
+   czeka na zapis zamku (`CastleWait`). Dar czekał dotąd stałe 20 s, co przy odstępie 45 s już nie wystarcza.
 3. Telefon nie wysyła `defense_layouts`. Po zapisie zamku idzie najwyżej nick, gdy się zmienił.
 4. Zapis wywołany w obsłudze odpowiedzi na zapis zamku (#801) czeka na jej koniec (`_castle_settling`). Wcześniej
    pilnowało tego zajęcie kanału żądaniem obrony.

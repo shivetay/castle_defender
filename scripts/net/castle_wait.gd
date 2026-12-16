@@ -1,6 +1,6 @@
 class_name CastleWait
 extends RefCounted
-## Żądanie czeka na zapis zamku: atak, zwiad na gracza, odbiór w sklepie. Serwer sprawdza armię, zwiadowców i złoto
+## Żądanie czeka na zapis zamku: atak, zwiad na gracza, odbiór w sklepie, poczcie i z Daru władcy. Serwer sprawdza armię, zwiadowców i złoto
 ## z kopii zamku, więc np. jednostka wyszkolona przed chwilą musi tam być, zanim pójdzie `start_attack`; inaczej
 ## serwer odmawia (`army_not_owned`).
 

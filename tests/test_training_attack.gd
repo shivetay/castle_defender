@@ -184,3 +184,31 @@ func test_castle_requests_go_through_wait() -> bool:
 		assert_eq(src.replace("func " + str(entry[0]), "").count(str(entry[0])), 1, "%s tylko tam" % entry[0])
 		assert_true(src.contains("Time.get_ticks_msec(), %s" % entry[1]), "%s po zapisie zamku" % entry[1])
 	return true
+
+
+## Przyspieszenie z Daru władcy idzie dopiero, gdy zamek ze zleceniem jest na serwerze (wcześniej po stałych 20 s,
+## krótszych niż przerwa między zapisami, ADR 0173; serwer odpowiadał `no_build`).
+func test_gift_build_waits_for_castle() -> bool:
+	var c := _client()
+	_sync(c, 1)
+	_reply(c, [{"map_seed": 4242, "save_version": SaveGame.FORMAT_VERSION, "revision": 5, "data": {"n": 0}}])
+	_reply(c, [{"revision": 6}])
+	var main := (load("res://scripts/main.gd") as GDScript).new() as Node
+	main.set("net", c)
+	var gift := LoginRewardNet.Status.new()
+	gift.build_pending = 10
+	main.set("_gift", gift)
+	_sync(c, 2)
+	main.call("_schedule_gift_build")
+	assert_eq(int(c.sent_requests[-1]["call"]), CALL.PUSH, "zamek ze zleceniem idzie od razu")
+	assert_eq(int(_pushed(c)["n"]), 2, "stan ze zleceniem")
+	var wait := main.get("_gift_build_save") as CastleWait
+	wait.tick(c, Time.get_ticks_msec())
+	assert_eq(int(main.get("_gift_build_at")), -1, "zapis w drodze: bez próby")
+	_reply(c, [{"revision": 7}])
+	wait.tick(c, Time.get_ticks_msec())
+	assert_true(int(main.get("_gift_build_at")) >= 0, "po zapisie próba przyspieszenia")
+	main.set("net", null)
+	main.free()
+	_done(c)
+	return true

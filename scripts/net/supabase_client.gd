@@ -2680,10 +2680,13 @@ func _castle_failed(call: int, code: int) -> void:
 		_castle_dirty = true
 	if call == CastleCall.GET or call == CastleCall.SEASON or call == CastleCall.INSERT:
 		_checked_user = ""
-	if call == CastleCall.NICKNAME:
-		_nickname_dirty = true
 	_failures_castle += 1
-	_push_wait = float(retry_delay(_failures_castle))
+	var wait := float(retry_delay(_failures_castle))
+	if call == CastleCall.NICKNAME:
+		# zamek już doszedł: odrzucany nick nie może skracać przerwy do następnego zapisu zamku
+		_nickname_dirty = true
+		wait = maxf(wait, _push_wait)
+	_push_wait = wait
 
 
 func _castle_send_nickname() -> void:
