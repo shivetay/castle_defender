@@ -158,6 +158,16 @@ func test_general_source() -> bool:
 	return true
 
 
+## Złoto z łupów PvP na poziom 3 (#1158): skąd się bierze, że pula jest wspólna i gdzie jest licznik.
+func test_general_pvp_gold() -> bool:
+	var perks := ""
+	for e in WikiText.entries(S.GENERALS):
+		perks += _text(e)
+	assert_true(perks.contains("Poziom 3 wymaga też złota z łupów w atakach na graczy"), "wymóg złota z PvP")
+	assert_true(perks.contains("wspólna pula") and perks.contains("obrona jej nie zasila"), "pula i obrona")
+	return true
+
+
 ## Jednostki od epoki I do IV, każda z treścią.
 func test_units_sorted_by_age() -> bool:
 	var last := 0

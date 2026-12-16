@@ -67,6 +67,9 @@ const RESERVE_TITLE := "Zdjąć: %s?"
 const DISMISS_LINES: Array[String] = ["Złoto i PD przepadną.", "Ponowna rekrutacja od poz. 1 za %d Zł."]
 const RESERVE_LINES: Array[String] = ["Trafi do rezerwy z poziomem, PD i perkiem.", "Powrót na miejsce: %d Zł."]
 const EMPTY_TAB := "Generałowie tej epoki wkrótce"
+## Licznik złota z łupów PvP w wierszu i w komunikacie Wyszkol (#1158): zebrane (najwyżej wymóg) / wymóg.
+const PVP_GOLD_STATUS := "łup PvP %d/%d"
+const PVP_GOLD_MISSING := "Brakuje złota z łupów PvP: %d/%d Zł"
 
 var generals: Generals
 var age := 0
@@ -243,9 +246,20 @@ static func row_status(g: Generals, kind: int) -> String:
 		return Lang.t("Specjalizacja: %s") % Generals.spec_label(kind).to_lower()
 	if gen.level >= Generals.MAX_LEVEL:
 		return Lang.t("Poz. %d · PD %d") % [gen.level, gen.xp]
-	var pvp := " " + Lang.t("z PvP") if gen.level + 1 > Generals.PVE_LEVEL else ""
-	return Lang.t("Poz. %d · PD %d/%d · %d Zł%s") % [gen.level, gen.xp, Generals.LEVEL_XP[gen.level + 1],
-			Generals.LEVEL_GOLD[gen.level + 1], pvp]
+	var text := Lang.t("Poz. %d · PD %d/%d · %d Zł") % [gen.level, gen.xp, Generals.LEVEL_XP[gen.level + 1],
+			Generals.LEVEL_GOLD[gen.level + 1]]
+	var need := g.pvp_gold_need(kind)
+	if need > 0:
+		text += " · " + Lang.t(PVP_GOLD_STATUS) % [mini(g.pvp_gold, need), need]
+	return text
+
+
+## Komunikat po Wyszkol z wynikiem `result` (bez OK): brak złota z PvP podaje licznik (#1158), reszta z Generals.MESSAGES.
+static func promote_message(g: Generals, kind: int, result: int) -> String:
+	if result == Generals.Result.NO_PVP_GOLD:
+		var need := g.pvp_gold_need(kind)
+		return Lang.t(PVP_GOLD_MISSING) % [mini(g.pvp_gold, need), need]
+	return Lang.t(Generals.MESSAGES[result])
 
 
 ## Przycisk wiersza przygaszony: najwyższy poziom albo pełny skład.
