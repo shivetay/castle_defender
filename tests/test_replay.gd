@@ -225,8 +225,7 @@ func test_replay_response_is_checked() -> bool:
 			"finished_at": "2026-11-21T10:15:00Z"}
 	assert_true(not AttackReplay.parse_response(raw).is_empty(), "kształt odpowiedzi")
 	for change: Dictionary in [{"army": []}, {"army": [[99, 1]]}, {"army": [[0, 0]]}, {"army": [[0, 1.5]]},
-			{"army": [[0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1],
-				[0, 1], [0, 1], [0, 1], [0, 1], [0, 1]]},
+			{"army": range(AttackReplay.MAX_SQUADS + 1).map(func(_i: int) -> Array: return [0, 1])},
 			{"battle_seed": -1}, {"map_seed": "5"}, {"castle": {}}, {"result": {"won": 1}},
 			{"result": {"won": true, "percent": 101, "stars": [true, true, true]}}, {"id": ""}]:
 		var d := raw.duplicate(true)

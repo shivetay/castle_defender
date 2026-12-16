@@ -65,6 +65,8 @@ var army: Array = []
 ## Fale ataku z serwera (#691, ADR 0070, AttackPlan.waves_from): Vector2i(oddziały 1. fali, limit oddziałów epoki
 ## atakującego), a Vector2i.ZERO bez rezerw (stary atak). Plan dotyczy tylko 1. fali, a bitwa wpuszcza rezerwy.
 var waves := Vector2i.ZERO
+## Wielkości fal przy 3 i 4 falach (ADR 0172, AttackPlan.sizes_from); puste: najwyżej dwie fale.
+var wave_sizes: Array[int] = []
 ## Kiedy serwer przyjął start (s, zegar telefonu), do PLAN_LIMIT_S.
 var started_s := 0
 ## Epoka do domyślnych zadań załogi (DefensePlan.default_order). Przed zatwierdzeniem epoka zamku
@@ -89,7 +91,8 @@ static func from_start(start: Dictionary, sent_army: Array, now_s: int, age: int
 	pc.map_seed = int(start.get("map_seed", 0))
 	pc.battle_seed = int(start.get("battle_seed", 0))
 	pc.army = sent_army.duplicate(true)
-	pc.waves = AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), sent_army.size())
+	pc.waves = AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), sent_army.size(), start.get("waves"))
+	pc.wave_sizes = AttackPlan.sizes_from(start.get("waves"))
 	if pc.waves.x < 0:
 		return null  # fale łamią limity: serwer by ich nie przyjął (#691)
 	pc.started_s = now_s
@@ -234,7 +237,7 @@ func create_battle() -> Battle:
 	b.set_ruler(Battle.Side.ATTACKER, attacker_ruler)
 	b.set_doctrine(Battle.Side.ATTACKER, attacker_doctrine)
 	if waves.x > 0:
-		b.set_waves(waves.x, waves.y)  # rezerwy (#691); fale sprawdził już waves_from
+		b.set_waves(waves.x, waves.y, wave_sizes)  # rezerwy (#691); fale sprawdził już waves_from
 	return b
 
 

@@ -357,7 +357,7 @@ static func fire_hold(o: AttackPlan.Order, b: BotCastle, unit: int, research: Re
 	var id := target_id(b.grid, goal) if goal != AttackPlan.NO_TARGET else 0
 	if id == 0:
 		return AttackPlan.NO_TARGET
-	return Battle.fire_hold_cell(entry_of(o, b), grid.buildings[id], r, grid.terrain.size, free,
+	return Battle.fire_hold_cell(b.spawn, grid.buildings[id], r, grid.terrain.size, free,
 			UnitTypes.min_range(unit))
 
 
@@ -424,7 +424,7 @@ static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2
 		out_hold.append_array(o.waypoints)
 		out_hold.append(goal_cell)
 		return out_hold
-	var out: Array[Vector2i] = [entry_of(o, b)]
+	var out: Array[Vector2i] = [b.spawn]
 	if o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
 		# Tabor: sama trasa, z podglądem przenoszonego postoju
 		out.append_array(o.waypoints)
@@ -434,7 +434,7 @@ static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2
 	var goal := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
 	if o.manoeuvre == AttackPlan.Manoeuvre.FLANK and o.waypoints.is_empty() and goal != AttackPlan.NO_TARGET:
 		# ten sam punkt obejścia, który wyznaczy bitwa (Battle.set_plan)
-		out.append(Battle.flank_point_between(entry_of(o, b), goal, o.flank_left, b.grid.terrain.size))
+		out.append(Battle.flank_point_between(b.spawn, goal, o.flank_left, b.grid.terrain.size))
 	out.append_array(o.waypoints)
 	if goal != AttackPlan.NO_TARGET:
 		out.append(goal)
@@ -460,12 +460,6 @@ static func line_pixels(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 			err += d.x
 			p.y += s.y
 	return out
-
-
-## Wejście oddziału z rozkazem `o` na mapie planu: drugi start (#834) dla oddziału z `second`, gdy plan go ma
-## (b.spawn2), inaczej pierwszy, jak w bitwie (Battle.start_of).
-static func entry_of(o: AttackPlan.Order, b: BotCastle) -> Vector2i:
-	return b.spawn2 if o.second and b.spawn2 != AttackSide.NONE else b.spawn
 
 
 static func cell_center_px(c: Vector2i) -> Vector2i:

@@ -13,8 +13,9 @@ func test_no_first_side_button() -> bool:
 	var above := Vector2(r.get_center().x, r.position.y - 1)
 	assert_true(AttackPanel.target_at(above, view, left, right, 3) != AttackPanel.Target.SIDE2,
 			"nad drugim startem nie ma przycisku pierwszego")
-	for text: String in [AttackPanel.SIDE2_NOTE_SCOUT, AttackPanel.SIDE2_NOTE_BOT, AttackPanel.SIDE2_NOTE_SQUADS,
-			AttackPanel.SIDE2_SPLIT]:
+	for text: String in [AttackPanel.SIDE2_NOTE_SCOUT, AttackPanel.SIDE2_NOTE_BOT, AttackPanel.SIDE2_NOTE_WAVE,
+			AttackPanel.SIDE2_OFF, AttackPanel.second_message(AttackSide.Side.SOUTH),
+			AttackPanel.second_message(AttackSide.Side.SOUTH, 4)]:
 		assert_true(PixelFont.text_width(text) <= right - left, "notka „%s” w pasku" % text)
 	return true
 
@@ -28,7 +29,7 @@ func test_first_side_is_always_default() -> bool:
 	panel.planner = planner
 	var t := planner.bot.grid.terrain
 	assert_eq(panel.current_side(), AttackSide.default_side(t), "pierwszy start: strona domyślna")
-	planner.squads = [[0, 3], [0, 3]]
+	panel.reserves = 1
 	panel.scouted = [0, 1, 2, 3] as Array[int]
 	assert_true(not panel.second_options().is_empty(), "są strony drugiego startu")
 	assert_true(not panel.second_options().has(AttackSide.default_side(t)), "drugi start nie na pierwszym")

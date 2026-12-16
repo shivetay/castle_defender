@@ -1,5 +1,5 @@
 extends TestCase
-## Ekran Skład wyprawy (#653, #659, ADR 0063) w dwóch falach (#691, ADR 0070): oddziały do fal w limitach, zakładki
+## Ekran Skład wyprawy (#653, #659, ADR 0063) w najwyżej 4 falach (#691, ADR 0070, ADR 0172): oddziały do fal w limitach, zakładki
 ## fal, licznik, strony listy i cele dotyku. Bez rysowania: sama logika panelu i układ w 320×180.
 
 const U := UnitTypes.Unit
@@ -21,10 +21,10 @@ func test_toggle_respects_limits() -> bool:
 	var ballista := rec.add_squad(U.BALLISTA, 1)
 	var p := _picker(rec, [[a, b], []], [2, 30, 60] as Array[int])
 	assert_eq(p.toggle(ballista), AttackPick.limit_message(AttackPick.Limit.AGE), "trzeci oddział ponad limit fali")
-	assert_eq(p.waves, [[a, b], []], "wybór bez zmian")
+	assert_eq(p.waves, [[a, b], [], [], []], "wybór bez zmian")
 	assert_eq(p.toggle(a), "", "odznaczenie zawsze przechodzi")
 	assert_eq(p.toggle(ballista), "", "teraz balista się mieści")
-	assert_eq(p.waves, [[b, ballista], []], "w kolejności dotknięć")
+	assert_eq(p.waves, [[b, ballista], [], [], []], "w kolejności dotknięć")
 	assert_eq(p.order_of(ballista), 2, "balista wchodzi druga")
 	p.toggle(b)
 	p.toggle(ballista)
@@ -43,15 +43,35 @@ func test_toggle_moves_between_waves() -> bool:
 	p.active = 1
 	assert_eq(p.toggle(c), "", "wolny do 2. fali")
 	assert_eq(p.toggle(a), "", "z 1. fali do 2.")
-	assert_eq(p.waves, [[b], [c, a]], "kolejność wejścia w fali")
+	assert_eq(p.waves, [[b], [c, a], [], []], "kolejność wejścia w fali")
 	assert_eq(p.wave_of(a), 1, "a w 2. fali")
 	assert_eq(p.toggle(b), AttackPick.limit_message(AttackPick.Limit.AGE), "3. oddział ponad limit 2. fali")
 	assert_eq(p.toggle(c), "", "własny wypada")
-	assert_eq(p.waves, [[b], [a]], "c wolny")
+	assert_eq(p.waves, [[b], [a], [], []], "c wolny")
 	assert_eq(p.wave_of(c), -1, "c nie idzie")
 	assert_eq(p.order_of(c), 0, "bez kolejności")
 	assert_true(p.can_confirm(), "1. fala niepusta")
 	p.free()
+	return true
+
+
+## Pusta fala w środku (ADR 0172): Dalej nie przechodzi i mówi, która fala jest pusta; puste fale na końcu są w porządku.
+func test_gap_blocks_confirm() -> bool:
+	var rec := Recruitment.new()
+	var a := rec.add_squad(U.AXE_WARRIOR, 10)
+	var b := rec.add_squad(U.AXE_WARRIOR, 5)
+	var c := rec.add_squad(U.AXE_WARRIOR, 3)
+	var got: Array = []
+	var hints: Array[String] = []
+	for w: Array in [[[a], [], [b], []], [[a], [b], [], [c]], [[], [a], [], []], [[a], [b], [c], []]]:
+		var p := _picker(rec, w, [2, 30, 60] as Array[int])
+		p.confirmed.connect(func(out: Array) -> void: got.append(out))
+		p.hint.connect(func(text: String) -> void: hints.append(text))
+		p._activate(ArmyPicker.Target.NEXT)
+		p.free()
+	assert_eq(hints, [Lang.t(ArmyPicker.GAP_HINT) % 2, Lang.t(ArmyPicker.GAP_HINT) % 3, Lang.t(ArmyPicker.EMPTY_HINT)] as Array[String],
+			"komunikat wskazuje pustą falę")
+	assert_eq(got, [[[a], [b], [c], []]], "przechodzi tylko skład bez luki")
 	return true
 
 
@@ -60,15 +80,20 @@ func test_tabs_switch_and_confirm() -> bool:
 	var rec := Recruitment.new()
 	var a := rec.add_squad(U.AXE_WARRIOR, 10)
 	var b := rec.add_squad(U.ARCHER, 5)
-	var p := _picker(rec, [[a], [b]], [3, 30, 60] as Array[int])
+	var c := rec.add_squad(U.ARCHER, 4)
+	var d := rec.add_squad(U.ARCHER, 3)
+	var p := _picker(rec, [[a], [b, d], [c]], [3, 30, 60] as Array[int])
 	var got: Array = []
 	p.confirmed.connect(func(w: Array) -> void: got.append_array(w))
 	p._activate(ArmyPicker.Target.TAB + 1)
 	assert_eq(p.active, 1, "2. fala aktywna")
 	p._activate(ArmyPicker.Target.TAB)
 	assert_eq(p.active, 0, "1. fala aktywna")
+	p._activate(ArmyPicker.Target.TAB + 3)
+	assert_eq(p.active, 3, "4. fala aktywna")
+	assert_eq(p.toggle(d), "", "z 2. fali do 4.")
 	p._activate(ArmyPicker.Target.NEXT)
-	assert_eq(got, [[a], [b]], "obie fale")
+	assert_eq(got, [[a], [b], [c], [d]], "wszystkie fale")
 	p.free()
 	return true
 
@@ -80,7 +105,7 @@ func test_counter_fits_and_counts() -> bool:
 	var text := ArmyPicker.counter_text(rec, [[a], [b]], [8, 999, 999] as Array[int])
 	assert_eq(text, "Razem: 151 ludzi, miejsca 11/999, Ży 26/999", "ludzie (#862), miejsca i żywność obu fal (ADR 0145: ×2)")
 	assert_true(PixelFont.text_width(text) <= int(RIGHT - LEFT), "licznik mieści się w 320 px")
-	for t: String in [ArmyPicker.HINT, ArmyPicker.EMPTY_HINT]:
+	for t: String in [ArmyPicker.HINT, ArmyPicker.EMPTY_HINT, ArmyPicker.GAP_HINT]:
 		assert_true(PixelFont.text_width(t) <= int(RIGHT - LEFT), "podpowiedź mieści się: %s" % t)
 	return true
 
@@ -90,17 +115,17 @@ func test_counter_fits_and_counts() -> bool:
 func test_tabs_layout() -> bool:
 	var limit := 8
 	var title_end := LEFT + PixelFont.text_width(ArmyPicker.TITLE)
-	var first := ArmyPicker.tab_rect(0, RIGHT, limit)
-	var second := ArmyPicker.tab_rect(1, RIGHT, limit)
-	for r: Rect2 in [first, second]:
+	var last_end := title_end
+	for i in BattleConfig.ATTACK_WAVES:
+		var r := ArmyPicker.tab_rect(i, RIGHT, limit)
 		assert_true(r.size.x >= 12 and r.size.y >= 12, "zakładka co najmniej 12×12")
-		assert_true(r.position.x > title_end, "zakładka za tytułem")
+		assert_true(r.position.x > last_end, "zakładka za tytułem i za poprzednią")
 		assert_true(r.end.y + PixelUi.TAB_JOIN <= ArmyPicker.row_rect(LEFT, RIGHT, 0).position.y, "nad listą")
-		assert_true(PixelFont.text_width(ArmyPicker.tab_label(1, limit, limit)) <= int(r.size.x) - 2, "napis się mieści")
-	assert_true(first.end.x <= second.position.x, "zakładki obok siebie")
-	assert_true(second.end.x <= RIGHT, "w granicach treści")
-	assert_eq(ArmyPicker.target_at(second.get_center(), VIEW, LEFT, RIGHT, 0, 1, limit), ArmyPicker.Target.TAB + 1,
-			"dotyk w 2. falę")
+		assert_true(PixelFont.text_width(ArmyPicker.tab_label(i, limit, limit)) <= int(r.size.x) - 2, "napis się mieści")
+		assert_eq(ArmyPicker.target_at(r.get_center(), VIEW, LEFT, RIGHT, 0, 1, limit), ArmyPicker.Target.TAB + i,
+				"dotyk w falę %d" % (i + 1))
+		last_end = r.end.x
+	assert_true(last_end <= RIGHT, "w granicach treści")
 	var row := ArmyPicker.row_rect(LEFT, RIGHT, 0)
 	var box := ArmyPicker.box_rect(row)
 	assert_true(row.encloses(box), "kwadrat fali w wierszu")

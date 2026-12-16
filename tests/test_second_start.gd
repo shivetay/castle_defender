@@ -1,6 +1,6 @@
 extends TestCase
-## Drugi start ataku (#834, ADR 0110): pierwsza strona bez zwiadu, drugi start tylko na stronie odsłoniętej zwiadem
-## i innej niż pierwsza, oddziały z rozkazem `second` wchodzą z niego. Plan (zapis, serwer, żądania), bitwa
+## Drugi start ataku (#834, ADR 0110, ADR 0171): tylko na stronie odsłoniętej zwiadem i innej niż pierwsza; wchodzą
+## z niego parzyste fale, a w starych atakach oddziały z rozkazem `second`. Plan (zapis, serwer, żądania), bitwa
 ## (determinizm, rozstawienie, stary przebieg bez drugiego startu), ekran planu i migracja serwera.
 
 const S := AttackSide.Side
@@ -64,11 +64,11 @@ func test_plan_round_trip() -> bool:
 	o.second = true
 	assert_true(not (p.to_server()[1] as Dictionary).has("second"), "bez drugiego startu klucza nie ma")
 	assert_true(not p.to_dict().has("side2"), "bez drugiego startu pola nie ma")
-	assert_true(not p.enters_second(2), "bez drugiego startu wszyscy z pierwszego")
+	assert_true(not p.enters_second(2, 1) and not p.enters_second(3, 2), "bez drugiego startu wszyscy z pierwszego")
 	p.side2 = S.EAST
 	assert_eq((p.to_server()[1] as Dictionary).get("second"), true, "oddział ze startu 2")
 	assert_true(not (p.to_server()[0] as Dictionary).has("second"), "oddział ze startu 1 bez klucza")
-	assert_true(p.enters_second(2) and not p.enters_second(1) and not p.enters_second(3), "kto wchodzi z drugiego")
+	assert_true(p.enters_second(2, 1) and not p.enters_second(1, 1) and not p.enters_second(3, 2), "stary atak: kto wchodzi z drugiego")
 	var back := AttackPlan.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())) as Dictionary)
 	assert_eq(back.side2, S.EAST, "drugi start w zapisie")
 	assert_true(back.order_for(2).second and not back.order_for(1).second, "rozkaz w zapisie")
@@ -83,7 +83,7 @@ func test_plan_from_server_second() -> bool:
 	var p := AttackPlan.from_server(raw, 2, S.SOUTH, S.NORTH)
 	assert_true(p != null, "plan z drugim startem")
 	assert_eq(p.side2, S.NORTH, "drugi start z serwera")
-	assert_true(p.enters_second(2) and not p.enters_second(1), "oddział 2 ze startu 2")
+	assert_true(p.enters_second(2, 1) and not p.enters_second(1, 1), "oddział 2 ze startu 2")
 	assert_eq(AttackPlan.from_server([_order(1)], 1, null, 3.0).side2, S.WEST, "liczba z JSON")
 	assert_eq(AttackPlan.from_server(raw, 2, S.SOUTH), null, "`second` bez drugiego startu")
 	assert_eq(AttackPlan.from_server([_order(1)], 1, S.NORTH, S.NORTH), null, "drugi start na pierwszym")
@@ -102,6 +102,17 @@ func test_requests_carry_side2() -> bool:
 	p.side2 = S.WEST
 	assert_eq(AttackLaunch.request("a", p).get("side2"), S.WEST, "launch z drugim startem")
 	assert_true(not AttackStart.request_bot(0, [[0, 3]], p).has("side2"), "na bota drugi start nie idzie")
+	return true
+
+
+## Fale (ADR 0171): 1 i 3 z pierwszego startu, 2 i 4 z drugiego, a bez drugiego startu wszystkie z pierwszego.
+func test_waves_alternate_camps() -> bool:
+	var p := AttackPlan.new()
+	p.add(1, AttackPlan.Manoeuvre.FRONTAL)
+	var camps := func() -> Array: return [1, 2, 3, 4].map(func(w: int) -> bool: return p.enters_second(w, w))
+	assert_eq(camps.call(), [false, false, false, false], "bez drugiego startu jeden obóz")
+	p.side2 = S.EAST
+	assert_eq(camps.call(), [false, true, false, true], "fale na przemian")
 	return true
 
 
@@ -147,6 +158,118 @@ func test_battle_places_second_start() -> bool:
 		var c := f.cell()
 		assert_true(maxi(absi(c.x - at.x), absi(c.y - at.y)) <= 3, "oddział %d przy swoim starcie" % f.squad)
 		assert_eq(f.rally, c, "kratka wycofania na miejscu startu")
+	return true
+
+
+## Bitwa z falami: 1. fala `first`, 2. fala `later`, limit oddziałów `limit`. Plan ma rozkazy tylko 1. fali.
+func _wave_battle(side2: int, first: Array, later: Array, limit: int, order: AttackPlan.Order = null) -> Battle:
+	var bot := BotRoster.generate(0)
+	var p := AttackPlan.new()
+	for i in first.size():
+		p.add(i + 1, AttackPlan.default_manoeuvre(int(first[i][0])))
+	if order != null:
+		p.orders[0] = order
+	p.side2 = side2
+	var b := Battle.create_squads(bot.grid, bot.objective, first + later, bot.defenders, bot.spawn, 77)
+	b.set_plan(p)
+	assert_true(b.set_waves(first.size(), limit), "poprawne fale")
+	return b
+
+
+func _near(b: Battle, squad: int, at: Vector2i) -> bool:
+	var seen := false
+	for f in b.fighters:
+		if f.side == Battle.Side.ATTACKER and f.squad == squad:
+			seen = true
+			if maxi(absi(f.rally.x - at.x), absi(f.rally.y - at.y)) > 4:
+				return false
+	return seen
+
+
+## 4 fale (ADR 0172): 1 i 3 z obozu 1, 2 i 4 z obozu 2, także przy falach krótszych niż limit.
+func test_four_waves_alternate_camps_in_battle() -> bool:
+	var bot := BotRoster.generate(0)
+	var side := _other_side()
+	var cell := AttackSide.edge_cell(bot.grid.terrain, side)
+	var p := AttackPlan.new()
+	p.add(1, AttackPlan.Manoeuvre.FRONTAL)
+	p.side2 = side
+	var army: Array = []
+	for i in 5:
+		army.append([UnitTypes.Unit.AXE_WARRIOR, 2])
+	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, bot.spawn, 77)
+	b.set_plan(p)
+	assert_true(b.set_waves(1, 5, [1, 2, 1, 1] as Array[int]), "poprawne fale")
+	for sq in [1, 4]:
+		assert_true(_near(b, sq, bot.spawn), "oddział %d w obozie 1" % sq)
+	for sq in [2, 3, 5]:
+		assert_true(_near(b, sq, cell), "oddział %d w obozie 2" % sq)
+	return true
+
+
+## Fala 2 wchodzi z obozu 2 (ADR 0171): od razu, gdy na polu jest wolne miejsce, i z kolejki po zwolnieniu miejsca.
+func test_second_wave_enters_from_second_camp() -> bool:
+	var side := _other_side()
+	var spawn := BotRoster.generate(0).spawn
+	var cell := AttackSide.edge_cell(BotRoster.generate(0).grid.terrain, side)
+	var axe := [UnitTypes.Unit.AXE_WARRIOR, 4]
+	var ballista := [UnitTypes.Unit.BALLISTA, 1]
+	var b := _wave_battle(side, [axe], [ballista, axe], 2)
+	assert_eq([b.wave_of(1), b.wave_of(2), b.wave_of(3)], [1, 2, 2], "numery fal")
+	assert_true(_near(b, 1, spawn), "fala 1 w obozie 1")
+	assert_true(_near(b, 2, cell), "machina fali 2 od razu w obozie 2")
+	for f in b.fighters:
+		if f.side == Battle.Side.ATTACKER and f.squad == 1:
+			f.hp = 0
+	for i in (BattleConfig.RESERVE_ENTRY_S + 1) * BattleConfig.TICK_HZ:
+		b.step()
+	assert_true(_near(b, 3, cell), "oddział z kolejki wchodzi z obozu 2")
+	var one := _wave_battle(-1, [axe], [ballista, axe], 2)
+	assert_true(_near(one, 1, spawn) and _near(one, 2, spawn), "bez obozu 2 wszyscy z pierwszego")
+	return true
+
+
+## Rezerwa z obozu 2 nie idzie trasą wyznaczoną z obozu 1 (ADR 0171), a Wóz zachowuje miejsce postoju.
+func test_second_wave_drops_first_camp_route() -> bool:
+	var points: Array[Vector2i] = [Vector2i(30, 50), Vector2i(31, 45)]
+	for c: Array in [[UnitTypes.Unit.AXE_WARRIOR, 0], [UnitTypes.Unit.WAGON, 1]]:
+		var unit := int(c[0])
+		var o := AttackPlan.Order.new()
+		o.manoeuvre = AttackPlan.default_manoeuvre(unit)
+		o.waypoints = points
+		var b := _wave_battle(_other_side(), [[unit, 2]], [[unit, 2]], 2, o)
+		b.step()
+		assert_eq(b.order_of(2).waypoints, points.slice(2 - int(c[1])), "trasa fali 2, jednostka %d" % unit)
+		var one := _wave_battle(-1, [[unit, 2]], [[unit, 2]], 2, o)
+		one.step()
+		assert_eq(one.order_of(2).waypoints, points, "z obozu 1 cała trasa")
+	return true
+
+
+## Osłona z fali 1 (ADR 0171): rezerwa z obozu 2 idzie bez partnera, a w starym ataku (`second`) z nim, jak dawniej.
+func test_second_wave_drops_first_camp_escort() -> bool:
+	var axe := [UnitTypes.Unit.AXE_WARRIOR, 4]
+	for old: bool in [false, true]:
+		var o := AttackPlan.Order.new()
+		o.manoeuvre = AttackPlan.Manoeuvre.COVER
+		o.escort = 2
+		o.second = old
+		var b := _wave_battle(_other_side(), [axe, axe], [axe], 3, o)
+		b.step()
+		assert_eq(b.order_of(3).escort, 2 if old else 0, "partner rezerwy, stary atak: %s" % old)
+		assert_eq(b.start_of(3) == BotRoster.generate(0).spawn, old, "obóz rezerwy, stary atak: %s" % old)
+	return true
+
+
+func test_second_wave_is_deterministic() -> bool:
+	var axe := [UnitTypes.Unit.AXE_WARRIOR, 4]
+	var sums: Array = []
+	for side: int in [_other_side(), _other_side(), -1]:
+		var b := _wave_battle(side, [axe], [axe, axe], 2)
+		b.run(BattleConfig.time_limit_ticks())
+		sums.append(b.checksum())
+	assert_eq(sums[0], sums[1], "ten sam przebieg")
+	assert_true(sums[0] != sums[2], "obóz 2 zmienia przebieg")
 	return true
 
 
@@ -220,7 +343,7 @@ func test_launch_and_replay_carry_side2() -> bool:
 	assert_eq(launch.get("side2"), side2, "parser niesie drugi start")
 	assert_true(pc.apply_launch(launch), "kopia z drugim startem")
 	assert_eq(pc.plan.side2, side2, "drugi start z serwera")
-	assert_true(pc.plan.enters_second(2), "oddział 2 ze startu 2")
+	assert_true(pc.plan.enters_second(2, 1), "oddział 2 ze startu 2")
 	launch.erase("side2")
 	assert_true(not pc.apply_launch(launch), "`second` bez drugiego startu: zły plan")
 	var d := {"id": "a", "map_seed": 1, "battle_seed": 1, "castle": {"grid": {}}, "army": [[0, 3]], "plan": [],
@@ -232,11 +355,11 @@ func test_launch_and_replay_carry_side2() -> bool:
 
 # --- Ekran planu --------------------------------------------------------------------------------
 
-func _panel(scouted: Array[int], on_bot: bool = false, count: int = 3) -> AttackPanel:
+func _panel(scouted: Array[int], on_bot: bool = false, reserves: int = 2) -> AttackPanel:
 	var planner := AttackPlanner.new()
 	planner.bot = BotRoster.generate(0)
 	planner.plan = AttackPlan.new()
-	for i in count:
+	for i in 3:
 		planner.plan.add(i + 1, AttackPlan.Manoeuvre.FRONTAL)
 		planner.squads.append([UnitTypes.Unit.AXE_WARRIOR, 3])
 	planner.selected = 1
@@ -244,6 +367,7 @@ func _panel(scouted: Array[int], on_bot: bool = false, count: int = 3) -> Attack
 	panel.planner = planner
 	panel.scouted = scouted
 	panel.on_bot = on_bot
+	panel.reserves = reserves
 	return panel
 
 
@@ -256,177 +380,53 @@ func test_second_button_layout() -> bool:
 	var view := Vector2(320, 180)
 	var left := float(Hud.CORNER_INSET)
 	var right := view.x - Hud.CORNER_INSET
-	var rects: Array[Rect2] = [AttackPanel.side2_rect(left), AttackPanel.entry_rect(left)]
-	for r in rects:
-		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku co najmniej 12×12")
-		assert_true(r.end.y < AttackPanel.panel_rect(view, left, right).position.y, "nad dolnym panelem")
-		for i in AttackPanel.COLUMN.size():
-			assert_true(not r.intersects(AttackPanel.column_button_rect(right, i)), "bez kolumny przycisków %d" % i)
-	assert_true(not rects[0].intersects(rects[1]), "przyciski się nie nakładają")
-	var w := rects[0].size.x - 2 * AttackPanel.SIDE_PAD - AttackPanel.SIDE_ARROW_GAP - AttackPanel.SIDE_ARROW[0].length()
+	var r := AttackPanel.side2_rect(left)
+	assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku co najmniej 12×12")
+	assert_true(r.end.y < AttackPanel.panel_rect(view, left, right).position.y, "nad dolnym panelem")
+	for i in AttackPanel.COLUMN.size():
+		assert_true(not r.intersects(AttackPanel.column_button_rect(right, i)), "bez kolumny przycisków %d" % i)
+	var w := r.size.x - 2 * AttackPanel.SIDE_PAD - AttackPanel.SIDE_ARROW_GAP - AttackPanel.SIDE_ARROW[0].length()
 	for side in range(-1, 4):
 		assert_true(PixelFont.text_width(AttackPanel.side2_label(side)) <= w, "„%s”" % AttackPanel.side2_label(side))
-	assert_true(PixelFont.text_width(AttackPanel.entry_label(true)) <= w, "napis startu oddziału")
-	assert_eq(AttackPanel.target_at(rects[0].get_center(), view, left, right, 3), AttackPanel.Target.SIDE2,
+	assert_eq(AttackPanel.target_at(r.get_center(), view, left, right, 3), AttackPanel.Target.SIDE2,
 			"dotknięcie drugiego startu")
-	assert_eq(AttackPanel.target_at(rects[1].get_center(), view, left, right, 3), AttackPanel.Target.NONE,
-			"bez drugiego startu przycisku oddziału nie ma")
-	assert_eq(AttackPanel.target_at(rects[1].get_center(), view, left, right, 3, true), AttackPanel.Target.ENTRY,
-			"dotknięcie startu oddziału")
 	return true
 
 
-func test_second_button_cycles_and_entry_toggles() -> bool:
-	var panel := _panel([0, 1, 2, 3] as Array[int])
-	var options := panel.second_options()
-	assert_true(not options.is_empty() and not options.has(panel.current_side()), "drugi start bez pierwszego")
-	assert_true(not panel.entry_shown(), "bez drugiego startu przycisku oddziału nie ma")
-	var messages: Array[String] = []
-	panel.changed.connect(func(m: String) -> void: messages.append(m))
-	panel.activate(AttackPanel.Target.SIDE2)
-	assert_eq(panel.planner.plan.side2, options[0], "pierwsza odsłonięta strona")
-	assert_eq(panel.planner.bot.spawn2, AttackSide.edge_cell(panel.planner.bot.grid.terrain, options[0]),
-			"znacznik drugiego startu na mapie")
-	assert_eq(messages[-1], AttackPanel.SIDE2_SPLIT, "pasek mówi o podziale")
-	assert_true(panel.entry_shown(), "przy drugim starcie przycisk oddziału")
-	panel.activate(AttackPanel.Target.ENTRY)
-	assert_true(panel.planner.order().second, "oddział wchodzi ze startu 2")
-	assert_eq(messages[-1], "Oddział 1: %s" % AttackPanel.entry_label(true), "pasek mówi o oddziale")
-	var o := panel.planner.order()
-	assert_eq(AttackPlanner.entry_of(o, panel.planner.bot), panel.planner.bot.spawn2, "strzałka od drugiego startu")
-	for i in options.size():
-		panel.activate(AttackPanel.Target.SIDE2)
-	assert_eq(panel.planner.plan.side2, -1, "po pełnym kole brak drugiego startu")
-	assert_eq(panel.planner.bot.spawn2, AttackSide.NONE, "i bez znacznika")
-	assert_eq(AttackPlanner.entry_of(o, panel.planner.bot), panel.planner.bot.spawn, "strzałka od pierwszego")
-	_free(panel)
-	return true
-
-
-## Podział na obozy (#1140): włączenie obozu 2 dzieli oddziały na przemian, zmiana strony zachowuje wybór gracza,
-## wyłączenie przenosi wszystkich do obozu 1.
-func test_second_camp_splits_squads() -> bool:
+## Wybór obozu 2 (ADR 0171): strony po kolei, pasek mówi, skąd wejdzie fala 2, a po pełnym kole wszyscy z obozu 1.
+func test_second_button_cycles() -> bool:
 	var panel := _panel([0, 1, 2, 3] as Array[int])
 	var plan := panel.planner.plan
+	plan.order_for(1).second = true  # stary zapis z przydziałem oddziału
 	var options := panel.second_options()
-	assert_true(options.size() >= 2, "co najmniej dwie strony do zmiany")
+	assert_true(not options.is_empty() and not options.has(panel.current_side()), "drugi start bez pierwszego")
 	var messages: Array[String] = []
 	panel.changed.connect(func(m: String) -> void: messages.append(m))
-	panel.activate(AttackPanel.Target.SIDE2)
-	assert_eq([plan.enters_second(1), plan.enters_second(2), plan.enters_second(3)], [false, true, false], "na przemian")
-	panel.activate(AttackPanel.Target.ENTRY)
-	panel.activate(AttackPanel.Target.SIDE2)
-	assert_eq(plan.side2, options[1], "następna strona")
-	assert_eq(messages[-1], AttackPanel.side2_label(options[1]), "pasek mówi, która strona")
-	assert_eq([plan.enters_second(1), plan.enters_second(2), plan.enters_second(3)], [true, true, false],
-			"zmiana strony zachowuje wybór gracza")
-	for i in options.size() - 1:
+	for side in options:
 		panel.activate(AttackPanel.Target.SIDE2)
-	assert_eq(plan.side2, -1, "obóz 2 wyłączony")
-	for o in plan.orders:
-		assert_true(not o.second, "oddział %d w obozie 1" % o.squad)
-	_free(panel)
-	return true
-
-
-## Machiny dzielą się osobno (#1140): balisty trafiają do obu obozów, a każdy obóz ma oddział.
-func test_split_spreads_siege_engines() -> bool:
-	var axe := UnitTypes.Unit.AXE_WARRIOR
-	var ballista := UnitTypes.Unit.BALLISTA
-	for c: Array in [
-		[[axe, ballista, axe, ballista], [false, false, true, true]],
-		[[axe, axe, axe, ballista, ballista], [false, true, false, true, false]],
-		[[axe, ballista], [false, true]],
-		[[axe, UnitTypes.Unit.WAGON, axe], [false, false, true]],
-		[[ballista, ballista], [false, true]],
-	]:
-		var units: Array[int] = []
-		units.assign(c[0] as Array)
-		var p := AttackPlan.new()
-		for i in units.size():
-			p.add(i + 1, AttackPlan.default_manoeuvre(units[i]))
-		p.split_camps(units)
-		assert_eq(p.orders.map(func(o: AttackPlan.Order) -> bool: return o.second), c[1], "podział %s" % [c[0]])
-	return true
-
-
-## Oddział z Osłoną albo Wieżą oblężniczą zostaje w obozie partnera (#1140), chyba że drugi obóz byłby wtedy pusty.
-func test_split_keeps_escort_pairs() -> bool:
-	var axe := UnitTypes.Unit.AXE_WARRIOR
-	var tower := UnitTypes.Unit.SIEGE_TOWER
-	for c: Array in [
-		[[axe, axe, axe, tower], AttackPlan.Manoeuvre.SIEGE, 1, 4],
-		[[axe, axe, UnitTypes.Unit.RAM], AttackPlan.Manoeuvre.COVER, 2, 3],
-	]:
-		var units: Array[int] = []
-		units.assign(c[0] as Array)
-		var p := AttackPlan.new()
-		for i in units.size():
-			p.add(i + 1, AttackPlan.default_manoeuvre(units[i]))
-		var o := p.order_for(int(c[2]))
-		o.manoeuvre = int(c[1])
-		o.escort = int(c[3])
-		p.split_camps(units)
-		assert_eq(o.second, p.order_for(o.escort).second, "para w jednym obozie %s" % [c[0]])
-		var seconds := p.orders.filter(func(x: AttackPlan.Order) -> bool: return x.second).size()
-		assert_true(seconds > 0 and seconds < units.size(), "oba obozy z oddziałem")
-	var pair := AttackPlan.new()
-	pair.add(1, AttackPlan.Manoeuvre.SIEGE).escort = 2
-	pair.add(2, AttackPlan.Manoeuvre.FRONTAL)
-	pair.split_camps([axe, tower] as Array[int])
-	assert_true(pair.order_for(1).second != pair.order_for(2).second, "sama para: oba obozy zajęte")
-	return true
-
-
-## Balista z obozu 2 stoi w bitwie przy drugim starcie (#1140).
-func test_ballista_enters_from_second_camp() -> bool:
-	var bot := BotRoster.generate(0)
-	var p := AttackPlan.new()
-	p.add(1, AttackPlan.Manoeuvre.FRONTAL)
-	p.add(2, AttackPlan.default_manoeuvre(UnitTypes.Unit.BALLISTA))
-	p.side2 = _other_side()
-	p.split_camps([UnitTypes.Unit.AXE_WARRIOR, UnitTypes.Unit.BALLISTA] as Array[int])
-	var b := Battle.create_squads(bot.grid, bot.objective, [[UnitTypes.Unit.AXE_WARRIOR, 4],
-			[UnitTypes.Unit.BALLISTA, 1]], bot.defenders, bot.spawn, 77)
-	b.set_plan(p)
-	var cell := AttackSide.edge_cell(bot.grid.terrain, p.side2)
-	var seen := 0
-	for f in b.fighters:
-		if f.side == Battle.Side.ATTACKER and f.unit == UnitTypes.Unit.BALLISTA:
-			seen += 1
-			var d := f.cell() - cell
-			assert_true(maxi(absi(d.x), absi(d.y)) <= 3, "balista przy obozie 2")
-	assert_eq(seen, 1, "jedna balista")
-	return true
-
-
-## Jeden oddział 1. fali (#1140): drugiego obozu nie ma, a notka mówi dlaczego. Dwa wystarczą.
-func test_second_camp_needs_two_squads() -> bool:
-	var panel := _panel([0, 1, 2, 3] as Array[int], false, 1)
-	var hints: Array[String] = []
-	panel.hint.connect(func(m: String) -> void: hints.append(m))
+		assert_eq(plan.side2, side, "kolejna odsłonięta strona")
+		assert_eq(panel.planner.bot.spawn2, AttackSide.edge_cell(panel.planner.bot.grid.terrain, side), "znacznik")
+		assert_eq(messages[-1], AttackPanel.second_message(side), "pasek mówi, skąd fala 2")
+	assert_true(not plan.enters_second(1, 1) and plan.enters_second(4, 2), "decyduje fala, nie stary przydział")
 	panel.activate(AttackPanel.Target.SIDE2)
-	assert_eq(panel.planner.plan.side2, -1, "bez zmiany")
-	assert_eq(hints, [AttackPanel.SIDE2_NOTE_SQUADS] as Array[String], "notka o oddziałach")
+	assert_eq(plan.side2, -1, "po pełnym kole brak drugiego startu")
+	assert_eq(panel.planner.bot.spawn2, AttackSide.NONE, "i bez znacznika")
+	assert_eq(messages[-1], AttackPanel.SIDE2_OFF, "wszystkie fale z obozu 1")
 	_free(panel)
-	var two := _panel([0, 1, 2, 3] as Array[int], false, 2)
-	assert_true(not two.second_options().is_empty(), "dwa oddziały wystarczą")
-	_free(two)
 	return true
 
 
+## Bez zwiadu, na bocie i bez fali 2 obozu 2 nie ma, a notka mówi dlaczego.
 func test_second_button_locked_explains() -> bool:
-	for on_bot: bool in [false, true]:
-		var scouted: Array[int] = []
-		if on_bot:
-			scouted.assign([0, 1, 2, 3])
-		var panel := _panel(scouted, on_bot)
+	var all: Array[int] = [0, 1, 2, 3]
+	for c: Array in [[[] as Array[int], false, 2, AttackPanel.SIDE2_NOTE_SCOUT], [all, true, 2, AttackPanel.SIDE2_NOTE_BOT],
+			[all, false, 0, AttackPanel.SIDE2_NOTE_WAVE]]:
+		var panel := _panel(c[0], c[1], c[2])
 		var hints: Array[String] = []
 		panel.hint.connect(func(m: String) -> void: hints.append(m))
 		panel.activate(AttackPanel.Target.SIDE2)
 		assert_eq(panel.planner.plan.side2, -1, "bez zmiany")
-		var want := AttackPanel.SIDE2_NOTE_BOT if on_bot else AttackPanel.SIDE2_NOTE_SCOUT
-		assert_eq(hints, [want] as Array[String], "notka zamiast zmiany")
+		assert_eq(hints, [c[3]] as Array[String], "notka zamiast zmiany")
 		_free(panel)
 	return true
 

@@ -1081,7 +1081,6 @@ Rez. %d,Res. %d
 Łup %d,Loot %d
 Obóz 2: %s,Camp 2: %s
 brak,none
-Wejście: obóz %d,Entry: camp %d
 Start: %s  Odwrót: %d%%,Start: %s  Retreat: %d%%
 Siła ataku %d,Attack power %d
 Najpierw zwerbuj generała w Dworze,First recruit a general at the Manor
@@ -1188,6 +1187,7 @@ Towary: po %d %s,Goods: %d %s each
 Skład wyprawy,Raid party
 Dotknij oddział: do fali albo z fali,Tap a squad: into or out of the wave
 Dodaj co najmniej jeden oddział do fali 1,Add at least one squad to wave 1
+Fala %d jest pusta: dodaj do niej oddział,Wave %d is empty: add a squad to it
 Manewry,Manoeuvres
 Cel i trasa wyczyszczone,Target and route cleared
 "Wyczyszczone, postój: auto","Cleared, halt: auto"
@@ -1661,8 +1661,10 @@ Draft zamknięty,Draft closed
 Kolejność zapisana,Order saved
 Drugi obóz: zwiad innej strony,Second camp: scout another side
 Na zamku-bocie jeden obóz,One camp on a bot castle
-Drugi obóz: potrzeba 2 oddziałów 1. fali,Second camp: needs 2 squads in wave 1
-Oddziały podzielone na dwa obozy,Squads split between two camps
+Drugi obóz: dodaj falę 2 w składzie,Second camp: add wave 2 to your army
+Fala 2 wejdzie z obozu 2: %s,Wave 2 enters from camp 2: %s
+Fale 2 i 4 wejdą z obozu 2: %s,Waves 2 and 4 enter from camp 2: %s
+Wszystkie fale z obozu 1,All waves from camp 1
 Wczytuję sezon,Loading the season
 Wieści o sezonie czekają na gońca,Season news awaits a messenger
 "Kancelaria milczy, spróbuj później","The chancery is silent, try later"
@@ -1936,9 +1938,10 @@ Obrona zamku,Castle defence
 "Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.","Revenge gives wood, stone and food, but no gold. Ranking changes as usual."
 "Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet.",Revenge cannot be avenged. The attacker sees in their log that it was revenge.
 "Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi.",The first camp is always at the bottom of the map by the road; the army enters from there.
-"Udany zwiad daje drugi obóz na stronie, którą odsłonił. Oddziały i machiny dzielą się na oba obozy, a każdy możesz przenieść.","A successful scout gives a second camp on the side it revealed. Squads and siege engines split between both camps, and you can move each one."
-Drugi obóz wymaga co najmniej dwóch oddziałów 1. fali.,A second camp needs at least two squads in the first wave.
-Rezerwy wchodzą z pierwszego obozu. Na zamku-bocie jest jeden obóz.,Reserves enter from the first camp. Against a bot castle there is one camp.
+"Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu.","A successful scout gives a second camp on the side it revealed. Waves 2 and 4 enter from it, while waves 1 and 3 always come from the first camp."
+"Fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają.","Waves go in order, with no empty one in between. When a wave loses all its squads, the next ones move up."
+"Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego.","Without a scout, a second wave or a chosen second camp, all waves enter from the first one."
+Na zamku-bocie jest jeden obóz.,A bot castle has a single camp.
 "Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.","A season lasts a few weeks. Your league depends on attack or defence Elo, from %s to %s."
 "Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig.","Notice board, Season tab: time left, your league, the next threshold, progress and league rewards."
 Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada.,You get league rewards after the minimum number of attacks in a season. Without attacks in the last days your league drops.
@@ -2251,7 +2254,7 @@ bez danych,no data
 wykryty,spotted
 nieudany,failed
 wrócili %d/%d,%d/%d returned
-"Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty. Gdy zwiad wróci, oko pojawia się też przy portrecie: raport z przyciskami Atakuj i Odrzuć.","The eye button on the building card opens Scouting: scouts on the way with their return time, and the latest reports. When scouts return, an eye also appears by your portrait: the report with Attack! and Dismiss."
+"Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty. Gdy zwiad wróci, oko pojawia się też przy portrecie: raport z przyciskami Atakuj i Odrzuć. Raport starcza na jeden atak: po nim zwiad na ten zamek trzeba wysłać od nowa. Raport o graczu jest ważny dobę.","The eye button on the building card opens Scouting: scouts on the way with their return time, and the latest reports. When scouts return, an eye also appears by your portrait: the report with Attack! and Dismiss. A report is good for one attack: after it, scout that castle again. A report on a player is valid for one day."
 Raport zwiadu,Scouting report
 Odrzuć,Dismiss
 Plan ataku odsłoni tę część zamku.,The attack plan will reveal this part of the castle.

@@ -88,8 +88,9 @@ func test_start_entry() -> bool:
 	assert_true(text.contains("zawsze u dołu mapy"), "pierwszy obóz bez wyboru")
 	assert_true(not text.contains("Bez zwiadu też"), "bez starej reguły wyboru")
 	assert_true(text.contains("Udany zwiad daje drugi obóz"), "drugi obóz po udanym zwiadzie")
-	assert_true(text.contains("machiny dzielą się na oba obozy") and text.contains("co najmniej dwóch oddziałów"),
-			"podział oddziałów (#1140)")
+	assert_true(text.contains("Wchodzą z niego fale 2 i 4") and text.contains("wszystkie fale wchodzą z pierwszego"),
+			"obóz zależy od fali (ADR 0171)")
+	assert_true(text.contains("bez pustej w środku"), "fale po kolei (ADR 0172)")
 	assert_true(text.contains("zamku-bocie jest jeden obóz"), "na bocie jeden obóz")
 	assert_eq(e.age, -1, "bez epoki")
 	return true
@@ -266,6 +267,8 @@ func test_building_entries() -> bool:
 	assert_true(not workshop.contains("limit armii"), "Warsztat bez miejsc w armii")
 	var scouts := _text(_find(buildings, BuildingTypes.name_of(K.SCOUT_HOUSE)))
 	assert_true(scouts.contains("otwiera Zwiady") and scouts.contains("przy portrecie"), "Stanica zwiadu: ekran Zwiady i oko")
+	assert_true(scouts.contains("Raport starcza na jeden atak"), "Stanica zwiadu: raport zużywa się w ataku")
+	assert_true(scouts.contains("Raport o graczu jest ważny dobę"), "Stanica zwiadu: ważność raportu o graczu")
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
 			"Chata tropicieli: talon na zwiad (ADR 0144)")
 	assert_true(scouts.contains("Ostatnio zwiadowany gracz stoi pierwszy"), "Chata tropicieli: cel zwiadu w Wyprawie (ADR 0162)")

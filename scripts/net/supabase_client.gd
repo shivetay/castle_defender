@@ -1289,19 +1289,22 @@ func load_replay(attack_id: String) -> bool:
 
 
 ## Start ataku na gracza `defender_id` armią `army` (oddziały [rodzaj, liczba]); odpowiedź przychodzi
-## w `attack_started`. Armia z rezerwami (#691) idzie w kolejności wejścia z `front` (oddziały 1. fali);
+## w `attack_started`. Armia z rezerwami (#691) idzie w kolejności wejścia z `front` (oddziały 1. fali),
+## a od 3 fal z ich wielkościami `sizes` (ADR 0172);
 ## `revenge_of` to id ataku przy Odwecie (#41). False: brak sieci albo inne żądanie ataku jeszcze trwa (wtedy nic nie idzie).
-func start_attack(defender_id: String, army: Array, front: int = 0, revenge_of: String = "") -> bool:
+func start_attack(defender_id: String, army: Array, front: int = 0, revenge_of: String = "",
+		sizes: Array[int] = []) -> bool:
 	return _attack_send(AttackCall.START, AttackStart.PATH,
-			AttackStart.request_player(defender_id, army, front, revenge_of))
+			AttackStart.request_player(defender_id, army, front, revenge_of, sizes))
 
 
 ## Start ataku na zamek-bota `bot_idx` (#242, ranking PvE) armią `army`, z planem `plan` i rodzajem generała
 ## `general` (#413: serwer od razu zatwierdza plan); odpowiedź w `attack_started` (z `bot_idx`, seedem bitwy
 ## i danymi bitwy z serwera). False: brak sieci albo inne żądanie ataku jeszcze trwa.
-func start_bot_attack(bot_idx: int, army: Array, plan: AttackPlan = null, general: int = -1, front: int = 0) -> bool:
+func start_bot_attack(bot_idx: int, army: Array, plan: AttackPlan = null, general: int = -1, front: int = 0,
+		sizes: Array[int] = []) -> bool:
 	return _attack_send(AttackCall.START, AttackStart.PATH,
-			AttackStart.request_bot(bot_idx, army, plan, general, front))
+			AttackStart.request_bot(bot_idx, army, plan, general, front, sizes))
 
 
 ## Wynik ataku (`AttackFinish.request` / `PlayerCastle.finish_request`); odpowiedź w `attack_finished`.

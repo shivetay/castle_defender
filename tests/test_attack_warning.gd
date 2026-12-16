@@ -13,6 +13,8 @@ class Game:
 		return [1]
 	func _attack_front() -> int:
 		return 1
+	func _attack_sizes() -> Array[int]:
+		return []
 	func _save() -> void:
 		pass
 
