@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(26);
+select plan(29);
 
 -- ---- 1. wzór: definicje sprzed zmiany ----
 create function pg_temp.ref_rows(p_castle jsonb) returns table(id bigint, kind bigint, lvl bigint, ord bigint)
@@ -168,7 +168,8 @@ create temp table cost (push text, fn text, calls bigint);
 -- Zapis gracza z podanym zamkiem; do `cost` idzie, ile razy policzyła się każda funkcja.
 create function pg_temp.push(p_name text, p_data jsonb) returns void language plpgsql as $$
 declare
-  v_fns text[] := array['castle_levels', 'json_int', 'castle_age', 'build_paid', 'research_spend'];
+  v_fns text[] := array['castle_levels', 'json_int', 'castle_age', 'build_paid', 'research_spend', 'goods_balance',
+    'castle_economy_problem', 'castle_stock_problem'];
   v_before bigint[];
 begin
   set local session_replication_role = replica;
@@ -206,6 +207,14 @@ select cmp_ok((select calls from cost where fn = 'castle_age' and push = 'budowa
   'epoka zamku nie liczy się przy każdej z 5 technologii (było 16, jest 11)');
 select is((select sum(calls) from cost where fn = 'research_spend'), 0::numeric,
   'bez zmiany badań ich koszt się nie liczy');
+
+-- te same dane dwa razy (bilans towarów dla wojska i skupienia, budżet złota przed scaleniem łupu): było po 2
+select is((select max(calls) from cost where fn = 'goods_balance'), 1::bigint,
+  'bilans towarów liczy się raz na zapis');
+select is((select max(calls) from cost where fn = 'castle_economy_problem'), 1::bigint,
+  'budżet złota liczy się raz na zapis, po scaleniu łupu');
+select is((select max(calls) from cost where fn = 'castle_stock_problem'), 2::bigint,
+  'kształt i pojemność zapasów: przed bilansem i po scaleniu łupu');
 
 select * from finish();
 rollback;
