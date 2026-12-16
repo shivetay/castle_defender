@@ -53,6 +53,10 @@ var destroyed := 0
 var total := 0
 ## Id zniszczonych budynków (bez wału, palisady i Pomostu strzeleckiego), rosnąco: z nich obrońca-gracz odbudowuje zamek (#99, Ruins).
 var destroyed_ids: Array[int] = []
+## Przyczyna końca bitwy (Battle.EndReason, #1155) do okna wyniku. Tylko z bitwy na telefonie: wynik z serwera jej
+## nie niesie (NONE) i nie trafia ona do wyniku wysyłanego na serwer ani do porównania powtórki. Odwrót bez nikogo
+## w odwrocie (walczący polegli, został Wóz albo Kot) okno pokazuje jako „wszyscy polegli” (shown_reason).
+var end_reason: int = Battle.EndReason.NONE
 ## Polegli w bitwie (jednostki, #992): obrońcy zabici przez atakującego i atakujący, którzy zginęli. Tylko do okna
 ## wyniku; serwer ich nie dostaje (to_server). Rezerwa, która nie weszła na pole (#691), nie ma strat.
 var defenders_killed := 0
@@ -62,6 +66,7 @@ var attackers_killed := 0
 static func of(b: Battle) -> BattleResult:
 	var r := BattleResult.new()
 	r.won = b.winner == Battle.Winner.ATTACKER
+	r.end_reason = shown_reason(b)
 	var gate := false
 	for id: int in b.structures:
 		var s: Battle.Structure = b.structures[id]
@@ -87,6 +92,14 @@ static func of(b: Battle) -> BattleResult:
 	r.loot.resize(EconomyConfig.count())
 	r.loot.fill(0)
 	return r
+
+
+## Przyczyna końca bitwy `b` dla gracza: koniec „nikt nie walczy” bez walczących w odwrocie znaczy, że walczący
+## polegli, a przeżyły tylko Wóz, Kot albo wieże (review #1159). Symulacja i jej suma kontrolna zostają bez zmian.
+static func shown_reason(b: Battle) -> int:
+	if b.end_reason == Battle.EndReason.ATTACKERS_ROUTED and not b.has_routed(Battle.Side.ATTACKER):
+		return Battle.EndReason.ATTACKERS_DEAD
+	return b.end_reason
 
 
 func star_count() -> int:

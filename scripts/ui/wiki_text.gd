@@ -456,6 +456,7 @@ static func class_entries() -> Array[Entry]:
 	legacy.body.append(Lang.t("Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej."))
 	legacy.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.LEGACY)))
 	out.append(legacy)
+	out.append(battle_end_entry())
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
@@ -465,6 +466,17 @@ static func class_entries() -> Array[Entry]:
 	out.append(ruler_entry())
 	out.append(gift_entry())
 	return out
+
+
+## Koniec bitwy (#1155): kiedy wygrywa atakujący, a kiedy obrońca. Przyczynę podaje też okno wyniku (ResultPanel).
+static func battle_end_entry() -> Entry:
+	var e := Entry.new(Lang.t("Koniec bitwy"), -1)
+	e.body.append(Lang.t("Atak wygrywa, gdy Donżon padnie albo piechota atakującego stoi przy nim %d s bez obrońców w pobliżu.")
+			% BattleConfig.CAPTURE_S)
+	e.body.append(Lang.t("Atak przegrywa, gdy wszyscy polegną, gdy reszta ucieka bez morale albo gdy minie limit czasu (%s).")
+			% Hud.format_time(BattleConfig.TIME_LIMIT_S * 1000))
+	e.body.append(Lang.t("Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki."))
+	return e
 
 
 ## Skala oddziału (#862, ADR 0121): miejsca w oddziale, ludzie na miejsce według klasy i co liczy limit.
