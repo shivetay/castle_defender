@@ -87,7 +87,10 @@ func test_bad_waves_reject_attack() -> bool:
 	assert_true(_attacker(plan, FRONT, null) == null, "front bez limitu")
 	var wide := REPLAY._plan(REPLAY._keep_cell())
 	wide.add(4, AttackPlan.Manoeuvre.FRONTAL)
-	assert_true(_attacker(wide) == null, "plan z rozkazem rezerwy")
+	assert_true(_attacker(wide) != null, "plan z rozkazem rezerwy (ADR 0174)")
+	wide.order_for(4).start = AttackPlan.Start.AFTER_SQUAD
+	wide.order_for(4).start_value = 1
+	assert_true(_attacker(wide) == null, "rezerwa czeka na oddział 1. fali")
 	var raw := _replay_fields(plan)
 	raw["front"] = 1
 	assert_true(BattleReplay.from_response(AttackReplay.parse_response(REPLAY._wire(raw))) == null,
@@ -165,6 +168,56 @@ func test_wave_sizes_reach_battle_replay_and_worker() -> bool:
 	assert_eq(AttackStart.parse_response(start).get("waves"), sizes, "odpowiedź startu niesie wielkości")
 	raw["waves"] = [1, 1, 1]
 	assert_true(BattleReplay.from_response(AttackReplay.parse_response(REPLAY._wire(raw))) == null, "zła suma fal")
+	return true
+
+
+## Rozkazy rezerw (ADR 0174): telefon, powtórka i worker liczą tę samą bitwę, inną niż bez nich.
+func test_reserve_orders_reach_replay_and_worker() -> bool:
+	var plan := AttackPlan.new()
+	plan.add(1, AttackPlan.Manoeuvre.FRONTAL)
+	var sums: Array = []
+	for own: bool in [false, true]:
+		if own:
+			for sq in range(2, ARMY.size() + 1):
+				var o := plan.add(sq, AttackPlan.default_manoeuvre(int(ARMY[sq - 1][0])))
+				o.waypoints.append(Vector2i(20, 40))
+				o.start = AttackPlan.Start.AFTER_SECONDS
+				o.start_value = 10
+		var raw := _replay_fields(plan)
+		raw["front"] = 1
+		raw["squad_limit"] = 2
+		raw["waves"] = [1, 2, 2]
+		var replay := BattleReplay.from_response(AttackReplay.parse_response(REPLAY._wire(raw)))
+		assert_true(replay != null, "powtórka, rozkazy rezerw: %s" % own)
+		var sum: Variant = REPLAY._trace(replay.create_battle())[-1]
+		var job := REPLAY._wire(raw) as Dictionary
+		job["sim_version"] = VerifyJob.project_sim_version()
+		var got := VerifyJob.verify(job)
+		assert_true(not got.has(VerifyJob.ERROR_KEY), "worker OK: %s" % got)
+		assert_eq(got.get("checksum"), sum, "worker jak powtórka")
+		sums.append(sum)
+	assert_true(sums[0] != sums[1], "rozkazy rezerw zmieniają bitwę")
+	return true
+
+
+func _function_body(sql: String, name: String) -> String:
+	var from := sql.find("function " + name)
+	return sql.substr(from, sql.find("$$;", from) - from)
+
+
+## Migracja rozkazów rezerw (ADR 0174): check_plan różni się od poprzedniego tylko limitem rozmiaru, więc strażniki
+## zakresów z innych testów dalej go pilnują, a oba wejścia serwera przyjmują rozkaz dla każdego oddziału armii.
+func test_wave_orders_migration() -> bool:
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20270226100000_attack_wave_orders.sql")
+	var old := FileAccess.get_file_as_string("res://supabase/migrations/20261206120000_cavalry_hunt.sql")
+	var body := _function_body(sql, "private.check_plan(")
+	assert_true(body.length() > 500, "check_plan jest w migracji")
+	assert_eq(body, _function_body(old, "private.check_plan(").replace("> 8192", "> 16384"), "zmiana tylko w rozmiarze")
+	assert_true(sql.contains("WAVE_ORDERS_SIM_VERSION = 2401") and sql.contains("< 2401"), "wersja symulacji")
+	for f: String in ["launch_attack", "start_attack"]:
+		var fn := FileAccess.get_file_as_string("res://supabase/functions/%s/index.ts" % f)
+		assert_true(fn.contains("MAX_WAVES = %d;" % BattleConfig.ATTACK_WAVES)
+				and fn.contains("b.plan.length > MAX_WAVES * MAX_ORDERS"), "%s: plan do 4 × 8 rozkazów" % f)
 	return true
 
 

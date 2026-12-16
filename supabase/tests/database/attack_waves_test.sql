@@ -1,7 +1,8 @@
 -- Testy fal ataku i rezerw (#691, ADR 0070), uruchamiane przez `supabase test db` (pgTAP). Kryteria: `begin_attack`
 -- z `front` przyjmuje 1. falę 1..limit epoki i 2. falę do limitu epoki (razem najwyżej 2 × limit), sprawdza miejsca
 -- i utrzymanie dla całej armii, zapisuje fale przy ataku i je oddaje; bez `front` cała armia w limicie epoki jak dotąd.
--- Plan z falami dotyczy tylko 1. fali i wymaga wersji symulacji z rezerwami. Job workera niesie fale, wynik workera
+-- Plan z falami wymaga wersji symulacji z rezerwami, a osłona i start po oddziale nie wychodzą poza falę (rozkazy
+-- rezerw: attack_wave_orders_test.sql). Job workera niesie fale, wynik workera
 -- `fielded`, a łup unoszą tylko oddziały, które weszły. Bez wyniku workera (shadow/off, `end_attack`) i bez `fielded`
 -- capacity łupu ataku z falami liczy najwyżej limit epoki oddziałów. Fale widzi tylko serwer (gracz nie czyta kolumn).
 begin;
@@ -124,7 +125,7 @@ select is((select count(*)::int from public.attacks
 
 -- ---- plan tylko dla 1. fali (begin_bot_attack = begin_attack + launch_attack) ----
 select is(pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1) || ', '
-    || pg_temp.order_of(3) || ']', 1001), 'bad_plan', 'rozkaz dla rezerwy');
+    || pg_temp.order_of(3) || ']', 1001), 'unsupported_version', 'rozkaz dla rezerwy ze starszym packiem (ADR 0174)');
 select is(pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1) || ']'
     , 1001) || pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1, ', "escort": 3') || ']', 1001),
   '2/5bad_plan', 'osłona rezerwy');
