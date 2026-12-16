@@ -27,7 +27,7 @@ func _client() -> SupabaseClient:
 
 
 func _sync(c: SupabaseClient, n: int) -> void:
-	c.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": n}, {}, "Mieszko", true)
+	c.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": n}, "Mieszko", true)
 
 
 func _reply(c: SupabaseClient, body: Variant) -> void:
@@ -57,7 +57,6 @@ func test_start_waits_for_castle_with_trained_unit() -> bool:
 	_reply(c, [{"revision": 6}])
 	w.tick(c, 10)
 	assert_true(started.is_empty(), "serwer ma dopiero starszy zamek")
-	_reply(c, [{"player_id": UID}])  # obrona, po niej od razu kolejny zapis
 	assert_eq(int(c.sent_requests[-1]["call"]), CALL.PUSH, "nowy zapis bez czekania na przerwę")
 	assert_eq(int(_pushed(c)["n"]), 2, "zamek z nową jednostką")
 	w.tick(c, 20)

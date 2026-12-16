@@ -1477,7 +1477,7 @@ func _sync_castle(save: Dictionary) -> void:
 	if net == null or net.state == SupabaseClient.State.DISABLED:
 		return
 	net.sync_castle(world_seed, SaveGame.FORMAT_VERSION, CastleSync.castle_data(save, identity),
-			CastleSync.defense_data(save), identity.player_name if identity != null else "", identity != null)
+			identity.player_name if identity != null else "", identity != null)
 
 
 ## Serwer ma nowszy zamek niż telefon albo telefon nie ma zapisu (reinstalacja, #23): zamek, seed

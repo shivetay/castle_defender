@@ -49,7 +49,7 @@ wojska 63 ms (było 165). Kredyty po serii zapisów są identyczne jak przed zmi
 - **Refaktor parsowania w całym łańcuchu sprawdzeń** (`castle_buildings_problem` woła `castle_levels` 8 razy):
   odłożony. Zapis z budową i tak jest szybszy niż wcześniej, a ryzyko zmiany semantyki byłoby duże.
 - **Rzadsza wysyłka z telefonu**: już jest (15 s i wysyłka od razu przy pauzie, starcie ataku, zwiadzie, końcu fali
-  i poczcie). Bez zmian.
+  i poczcie). Bez zmian. Od 16.12.2026 co 45 s: [[ADR/0173-zapis-zamku-co-45-s-bez-osobnej-obrony|ADR 0173]].
 - **Większa instancja Supabase**: droższa i nie usuwa przyczyny.
 
 ## Uzupełnienie (2026-12-15)

@@ -128,7 +128,7 @@ func test_client_reports_checked_castle() -> bool:
 	var c := _client(true)
 	var checked: Array[int] = [0]
 	c.castle_checked.connect(func() -> void: checked[0] += 1)
-	c.sync_castle(1337, SaveGame.FORMAT_VERSION, {"n": 1}, {}, "", false)
+	c.sync_castle(1337, SaveGame.FORMAT_VERSION, {"n": 1}, "", false)
 	assert_eq(checked[0], 0, "przed odpowiedzią nic")
 	_reply_last(c, HTTPRequest.RESULT_SUCCESS, 200, "[]")
 	assert_eq(checked[0], 1, "odpowiedź o zamku")
@@ -139,7 +139,7 @@ func test_client_reports_checked_castle() -> bool:
 	var restored: Array[int] = [0]
 	p.castle_checked.connect(func() -> void: checked_p[0] += 1)
 	p.castle_restored.connect(func(_s: Dictionary, _pr: Dictionary) -> void: restored[0] += 1)
-	p.sync_castle(1337, SaveGame.FORMAT_VERSION, {"n": 1}, {}, "", false)
+	p.sync_castle(1337, SaveGame.FORMAT_VERSION, {"n": 1}, "", false)
 	_reply_last(p, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify([_row(5)]))
 	assert_eq(restored[0], 1, "zamek wraca")
 	assert_eq(checked_p[0], 0, "zasłona czeka na przeładowanie")
@@ -148,7 +148,7 @@ func test_client_reports_checked_castle() -> bool:
 	var e := _client(true)
 	var checked_e: Array[int] = [0]
 	e.castle_checked.connect(func() -> void: checked_e[0] += 1)
-	e.sync_castle(1337, SaveGame.FORMAT_VERSION, {"n": 1}, {}, "", false)
+	e.sync_castle(1337, SaveGame.FORMAT_VERSION, {"n": 1}, "", false)
 	_reply_last(e, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
 	assert_eq(checked_e[0], 1, "błąd odczytu też kończy czekanie")
 	_done(e)
@@ -165,7 +165,7 @@ func test_client_with_local_save_reports_or_restores() -> bool:
 	var restored: Array[int] = [0]
 	same.castle_checked.connect(func() -> void: checked[0] += 1)
 	same.castle_restored.connect(func(_s: Dictionary, _pr: Dictionary) -> void: restored[0] += 1)
-	same.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, {}, "Gracz", true)
+	same.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, "Gracz", true)
 	_reply_last(same, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify([_row(5)]))
 	assert_eq(checked[0], 1, "ta sama rewizja: odpowiedź o zamku")
 	assert_eq(restored[0], 0, "bez przywracania")
@@ -177,7 +177,7 @@ func test_client_with_local_save_reports_or_restores() -> bool:
 	var restored_n: Array[int] = [0]
 	newer.castle_checked.connect(func() -> void: checked_n[0] += 1)
 	newer.castle_restored.connect(func(_s: Dictionary, _pr: Dictionary) -> void: restored_n[0] += 1)
-	newer.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, {}, "Gracz", true)
+	newer.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, "Gracz", true)
 	_reply_last(newer, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify([_row(7)]))
 	assert_eq(restored_n[0], 1, "serwer ma nowszy zamek: wraca")
 	assert_eq(checked_n[0], 0, "zasłona czeka na przeładowanie")

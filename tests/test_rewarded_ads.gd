@@ -532,7 +532,7 @@ func test_flow_waits_for_castle_sync() -> bool:
 	net.sync_state.player_id = UID
 	net.sync_state.revision = 5
 	net.sync_state.nickname = "Mieszko"
-	net.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, {}, "Mieszko", true)
+	net.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, "Mieszko", true)
 	assert_true(net.is_castle_unsent(), "zlecenie budowy jeszcze nie na serwerze")
 	plugin.consented = true
 	plugin.loaded = true
@@ -553,7 +553,7 @@ func test_flow_waits_for_castle_sync() -> bool:
 	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 409, "{\"error\": \"daily_limit\"}")
 	assert_eq(done[-1][2], "daily_limit", "koniec próby")
 	# zapis nie dochodzi (poprzedni w drodze): po SYNC_TIMEOUT_MS nonce idzie mimo to, decyduje serwer
-	net.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 2}, {}, "Mieszko", true)
+	net.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 2}, "Mieszko", true)
 	plugin.loaded = true
 	ads.watch(5)
 	assert_eq(ads.step, RewardedAds.Step.SYNCING, "znowu czeka")

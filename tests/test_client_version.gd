@@ -193,7 +193,7 @@ func test_blocked_client_stops_castle_push() -> bool:
 	c.note_status(V.HTTP_UPDATE_REQUIRED)
 	var before := c.sent_requests.size()
 	var save := SaveGame.to_dict(4242, BuildGrid.new(TerrainMap.generate(4242)), Economy.new(0), BuildQueue.new())
-	c.sync_castle(4242, SaveGame.FORMAT_VERSION, save, {}, "Bolko", true)
+	c.sync_castle(4242, SaveGame.FORMAT_VERSION, save, "Bolko", true)
 	assert_eq(c.sent_requests.size(), before, "zablokowany klient nie wysyła zamku")
 	SupabaseSession.clear(SESSION_PATH)
 	SaveGame.delete(SYNC_PATH)
