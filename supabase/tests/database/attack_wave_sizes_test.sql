@@ -113,18 +113,20 @@ reset role;
 -- ---- worker i powtórka ----
 create temp table size_attack on commit drop as
   select a.id from public.attacks a
-  where a.attacker_id = '00000000-0000-0000-0000-0000001147a1' and a.attacker_waves is not null and a.orders is not null
+  where a.attacker_id = '00000000-0000-0000-0000-0000001147a1' and a.attacker_waves is not null and a.sim_version = 2101
   order by a.started_at desc limit 1;
+-- porzucony atak z zatwierdzonym planem (#425) wchodzi do kolejki; inne joby czekają
+update public.attacks set status = 'abandoned' where id in (select id from size_attack);
 update private.attack_verifications set not_before = now() + interval '1 hour';
 update private.attack_verifications set not_before = now() - interval '1 minute'
 where attack_id in (select id from size_attack);
 select is((select private.claim_verification('worker-1147') -> 'waves'), '[2, 1, 3]'::jsonb, 'job workera niesie wielkości fal');
 
-insert into public.attacks (attacker_id, defender_id, map_seed, battle_seed, attacker_army, status, finished_at,
+insert into public.attacks (attacker_id, defender_id, map_seed, battle_seed, attacker_army, status, finished_at, result,
     castle_snapshot, defense_snapshot, orders, attacker_techs, attacker_front, attacker_squad_limit, attacker_waves,
     sim_version)
 values ('00000000-0000-0000-0000-0000001147a1', '00000000-0000-0000-0000-0000001147d1', 11473, 1, pg_temp.army(6),
-  'finished', now(), '{}', '{}', '[]', '{}', 2, 5, '{2,1,3}', 2101);
+  'finished', now(), '{}', '{}', '{}', '[]', '{}', 2, 5, '{2,1,3}', 2101);
 select is((select r.waves from public.attacks a,
     lateral public.attack_replay('00000000-0000-0000-0000-0000001147d1', a.id) r
     where a.defender_id = '00000000-0000-0000-0000-0000001147d1'), '{2,1,3}'::smallint[], 'powtórka niesie wielkości fal');
