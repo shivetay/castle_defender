@@ -31,6 +31,7 @@ const NEXT_LABEL := "Dalej"
 const CLOSE_LABEL := "Wróć"
 const HINT := "Dotknij oddział: do fali albo z fali"
 const EMPTY_HINT := "Dodaj co najmniej jeden oddział do fali 1"
+const GAP_HINT := "Fala %d jest pusta: dodaj do niej oddział"
 
 var recruitment: Recruitment
 ## Oddziały do wyboru (id w kolejności zamku).
@@ -225,8 +226,18 @@ func toggle(id: int) -> String:
 	return ""
 
 
+## Pierwsza pusta fala (od 0), za którą jest niepusta, a bez żadnego oddziału 0; -1, gdy fale idą po kolei. Skład
+## z luką nie przechodzi (ADR 0172): następne fale by się przesunęły i weszły z innego obozu, niż pokazuje zakładka.
+func gap() -> int:
+	var first := waves.find_custom(func(w: Array) -> bool: return w.is_empty())
+	if first < 0:
+		return -1
+	var later := waves.slice(first + 1).any(func(w: Array) -> bool: return not w.is_empty())
+	return first if first == 0 or later else -1
+
+
 func can_confirm() -> bool:
-	return not (waves[0] as Array).is_empty()
+	return gap() < 0
 
 
 func _activate(t: int) -> void:
@@ -245,7 +256,8 @@ func _activate(t: int) -> void:
 			visible = false
 			confirmed.emit(waves.duplicate(true))
 		else:
-			hint.emit(Lang.t(EMPTY_HINT))
+			var empty := gap()
+			hint.emit(Lang.t(EMPTY_HINT) if empty == 0 else Lang.t(GAP_HINT) % (empty + 1))
 	elif t == Target.CLOSE:
 		close()
 	queue_redraw()

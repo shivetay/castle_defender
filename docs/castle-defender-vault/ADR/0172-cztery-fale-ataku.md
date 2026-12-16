@@ -19,7 +19,9 @@ to 2. fala. Przy 3 i 4 nie wiadomo, gdzie kończy się 2. fala, a od tego zależ
 2. Miejsca w armii, utrzymanie, opłacone machiny i oddział dziedzictwa liczą się dla wszystkich fal razem, jak dotąd.
 3. Naraz walczy dalej najwyżej limit oddziałów epoki. Fale to jedna kolejka: następny oddział wchodzi od razu na wolne
    miejsce, a potem 6 s po zwolnieniu miejsca. Fala nie czeka na koniec poprzedniej. Bitwa trwa 180 s.
-4. Gracz ustala wielkość każdej fali. Pusta fala w środku znika, a następne się przesuwają. Bez wyboru fale wypełniają
+4. Gracz ustala wielkość każdej fali. Skład z pustą falą w środku nie przechodzi: „Dalej” mówi,
+   która fala jest pusta, bo przesunięta fala weszłaby z innego obozu, niż pokazuje zakładka. Gdy fala z zapisu straci
+   wszystkie oddziały, znika, a następne się przesuwają. Bez wyboru fale wypełniają
    się po kolei, a nowy oddział idzie do pierwszej fali od 2., w której się mieści.
 5. Plan dotyczy tylko 1. fali. Następne biorą z niej rozkazy jak w ADR 0070, a parzyste z obozu 2 jak w ADR 0171.
 6. Przy 3 i 4 falach gra wysyła też wielkości fal (`waves`). Serwer sprawdza, że każda ma 1..limit oddziałów, a razem dają

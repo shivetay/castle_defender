@@ -55,12 +55,34 @@ func test_toggle_moves_between_waves() -> bool:
 	return true
 
 
+## Pusta fala w środku (ADR 0172): Dalej nie przechodzi i mówi, która fala jest pusta; puste fale na końcu są w porządku.
+func test_gap_blocks_confirm() -> bool:
+	var rec := Recruitment.new()
+	var a := rec.add_squad(U.AXE_WARRIOR, 10)
+	var b := rec.add_squad(U.AXE_WARRIOR, 5)
+	var c := rec.add_squad(U.AXE_WARRIOR, 3)
+	var got: Array = []
+	var hints: Array[String] = []
+	for w: Array in [[[a], [], [b], []], [[a], [b], [], [c]], [[], [a], [], []], [[a], [b], [c], []]]:
+		var p := _picker(rec, w, [2, 30, 60] as Array[int])
+		p.confirmed.connect(func(out: Array) -> void: got.append(out))
+		p.hint.connect(func(text: String) -> void: hints.append(text))
+		p._activate(ArmyPicker.Target.NEXT)
+		p.free()
+	assert_eq(hints, [Lang.t(ArmyPicker.GAP_HINT) % 2, Lang.t(ArmyPicker.GAP_HINT) % 3, Lang.t(ArmyPicker.EMPTY_HINT)] as Array[String],
+			"komunikat wskazuje pustą falę")
+	assert_eq(got, [[[a], [b], [c], []]], "przechodzi tylko skład bez luki")
+	return true
+
+
 ## Zakładki fal: dotyk przełącza aktywną falę, a Dalej oddaje obie fale.
 func test_tabs_switch_and_confirm() -> bool:
 	var rec := Recruitment.new()
 	var a := rec.add_squad(U.AXE_WARRIOR, 10)
 	var b := rec.add_squad(U.ARCHER, 5)
-	var p := _picker(rec, [[a], [b]], [3, 30, 60] as Array[int])
+	var c := rec.add_squad(U.ARCHER, 4)
+	var d := rec.add_squad(U.ARCHER, 3)
+	var p := _picker(rec, [[a], [b, d], [c]], [3, 30, 60] as Array[int])
 	var got: Array = []
 	p.confirmed.connect(func(w: Array) -> void: got.append_array(w))
 	p._activate(ArmyPicker.Target.TAB + 1)
@@ -69,9 +91,9 @@ func test_tabs_switch_and_confirm() -> bool:
 	assert_eq(p.active, 0, "1. fala aktywna")
 	p._activate(ArmyPicker.Target.TAB + 3)
 	assert_eq(p.active, 3, "4. fala aktywna")
-	assert_eq(p.toggle(b), "", "z 2. fali do 4.")
+	assert_eq(p.toggle(d), "", "z 2. fali do 4.")
 	p._activate(ArmyPicker.Target.NEXT)
-	assert_eq(got, [[a], [], [], [b]], "wszystkie fale")
+	assert_eq(got, [[a], [b], [c], [d]], "wszystkie fale")
 	p.free()
 	return true
 
@@ -83,7 +105,7 @@ func test_counter_fits_and_counts() -> bool:
 	var text := ArmyPicker.counter_text(rec, [[a], [b]], [8, 999, 999] as Array[int])
 	assert_eq(text, "Razem: 151 ludzi, miejsca 11/999, Ży 26/999", "ludzie (#862), miejsca i żywność obu fal (ADR 0145: ×2)")
 	assert_true(PixelFont.text_width(text) <= int(RIGHT - LEFT), "licznik mieści się w 320 px")
-	for t: String in [ArmyPicker.HINT, ArmyPicker.EMPTY_HINT]:
+	for t: String in [ArmyPicker.HINT, ArmyPicker.EMPTY_HINT, ArmyPicker.GAP_HINT]:
 		assert_true(PixelFont.text_width(t) <= int(RIGHT - LEFT), "podpowiedź mieści się: %s" % t)
 	return true
 
