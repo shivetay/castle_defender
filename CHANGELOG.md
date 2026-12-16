@@ -11,6 +11,12 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.22.0] - 2026-12-16
+
+### Dodane
+
+- Atak: po zwiadzie fala 2 wchodzi z drugiego obozu (#1145) (#1146)
+
 ## [0.21.0] - 2026-12-16
 
 ### Dodane
