@@ -118,17 +118,17 @@ func test_recruit_panel_shows_gold() -> bool:
 	return true
 
 
-## Suma za machiny w Statystykach i w okienku limitu armii; bez machin nie ma linii.
-func test_army_screens_show_daily_gold() -> bool:
+## Suma za machiny w Statystykach; bez machin nie ma wiersza.
+func test_stats_show_daily_gold() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	var rec := Recruitment.new()
 	var label := "Utrzymanie machin"
-	assert_true(not "\n".join(InfoText.army(grid, rec)).contains(label), "okienko bez machin")
 	assert_true(not str(_army_rows(grid, rec)).contains(label), "statystyki bez machin")
 	rec.add_squad(U.BALLISTA, 2)
 	rec.add_squad(U.TREBUCHET, 1)
-	assert_true("\n".join(InfoText.army(grid, rec)).contains("Utrzymanie machin: 5 Zł/24 h"), "okienko z sumą")
-	assert_true(str(_army_rows(grid, rec)).contains(label), "statystyki z sumą")
+	var found := _army_rows(grid, rec).filter(func(r: Array) -> bool: return r.has(label))
+	assert_eq(found.size(), 1, "jeden wiersz z sumą")
+	assert_true((found[0] as Array).has("5") and (found[0] as Array).has(StatsPanel.SIEGE_NOTE), "2 × 1 + 1 × 3 na 24 h")
 	return true
 
 
