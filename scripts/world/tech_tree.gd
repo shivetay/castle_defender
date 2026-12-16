@@ -295,7 +295,7 @@ static func max_level_any(code: String) -> int:
 
 ## Napis epoki, np. „Epoka II”.
 static func age_label(tech_age: int) -> String:
-	return "Epoka %s" % AGE_NUMERALS[clampi(tech_age, 0, AGE_NUMERALS.size() - 1)]
+	return Lang.t("Epoka %s") % AGE_NUMERALS[clampi(tech_age, 0, AGE_NUMERALS.size() - 1)]
 
 
 static func _row(code: String) -> Array:

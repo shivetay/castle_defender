@@ -181,8 +181,8 @@ static func cost_text(res: Dictionary, goods: Dictionary) -> String:
 static func chain_lines(unit: int) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var goods := UnitTypes.goods_cost(unit, UnitTypes.age(unit))
-	var label := "Koszt sztuki: %s." if RecruitmentConfig.PIECE_UNITS.has(unit) else "Koszt miejsca: %s."
-	out.append(Lang.t(label) % cost_text(UnitTypes.resource_cost(unit), goods))
+	var label := Lang.t("Koszt sztuki: %s.") if RecruitmentConfig.PIECE_UNITS.has(unit) else Lang.t("Koszt miejsca: %s.")
+	out.append(label % cost_text(UnitTypes.resource_cost(unit), goods))
 	if goods.is_empty():
 		out.append(Lang.t("Towary: brak."))
 	for good: int in goods:

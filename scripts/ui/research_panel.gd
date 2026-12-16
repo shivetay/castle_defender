@@ -270,13 +270,13 @@ static func state_text(r: Research, code: String, current_age: int, now: int, gr
 	if r.is_done(code):
 		if TechTree.is_leveled(code):
 			return Lang.t("poziom %d/%d") % [r.level(code), TechTree.max_level(code, current_age)]
-		return "zbadana"
+		return Lang.t("zbadana")
 	if RulerPerks.is_locked(code, r.done, r.active):
 		return Lang.t("inna umiejętność")
 	if TechTree.age(code) > current_age:
 		return TechTree.age_label(TechTree.age(code))
 	if not r.missing(code).is_empty():
-		return "zablokowana"
+		return Lang.t("zablokowana")
 	if grid != null and not Research.has_building(code, grid):
 		return Lang.t("brak budynku")
 	return Lang.t("dostępna")
@@ -325,10 +325,10 @@ static func reach_text(r: Research, current_age: int) -> String:
 ## „kratka”, „kratki” albo „kratek” po liczbie `n`.
 static func _cells(n: int) -> String:
 	if n == 1:
-		return "kratka"
+		return Lang.t("kratka")
 	if n % 10 >= 2 and n % 10 <= 4 and (n % 100 < 12 or n % 100 > 14):
-		return "kratki"
-	return "kratek"
+		return Lang.t("kratki")
+	return Lang.t("kratek")
 
 
 ## Premia doktryny na poziomie 1 w punktach procentowych: produkcja (G1, G2) z TechTree, bitwa (A1, A2)
@@ -469,7 +469,7 @@ func _now_s() -> int:
 ## Dolna linia przycisku doktryny `d`: aktywna, cena wyboru albo czas do końca blokady zmiany.
 static func pick_status(state: CastleDoctrine, d: int, now_s: int) -> String:
 	if state.active == d:
-		return "aktywna"
+		return Lang.t("aktywna")
 	if state.price() == 0:
 		return Lang.t("Darmowy wybór")
 	var left := state.cooldown_left_s(now_s)

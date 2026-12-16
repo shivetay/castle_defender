@@ -318,7 +318,7 @@ const LOSS_PREFIX := "Straty z najazdu: "
 ## Komunikat po opłacie utrzymania machin przy zapisie zamku (#535).
 const SIEGE_UPKEEP_TEXT := "Utrzymanie machin: -%d złota"
 const WAVE_REWARD_PREFIX := "Nagroda za falę: "
-const GOODS_REWARD_NOTE := ", +towary"
+const GOODS_REWARD_NOTE := "+towary"
 ## Serwer nie przyjął fali po samouczku, bo dziś nagrodził już PveWaves.ENDLESS_DAILY_REWARDS (#843).
 const WAVE_DAILY_LIMIT_ERROR := "wave_daily_limit"
 const WAVE_DAILY_LIMIT_MESSAGE := "Fala bez nagrody: dzisiejsze nagrody fal już były"
@@ -3601,8 +3601,8 @@ func _on_goods_applied(delta: Dictionary) -> void:
 ## Dopisek o towarach do komunikatu o nagrodzie, np. „Nagroda za falę: +800 Dr, +towary”.
 static func goods_note(message: String) -> String:
 	if message.is_empty():
-		return GOODS_REWARD_NOTE.trim_prefix(", ")
-	return message + GOODS_REWARD_NOTE
+		return Lang.t(GOODS_REWARD_NOTE)
+	return message + ", " + Lang.t(GOODS_REWARD_NOTE)
 
 
 ## Komunikat o łupie z serwera („Łup z ataku: +50 Dr +20 Ka”, „Straty z najazdu: -50 Dr”) albo pusty.

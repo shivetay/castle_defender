@@ -2261,3 +2261,28 @@ Ochrona nowego gracza,New player protection
 Atak zakończy Twoją 24 h ochronę,Attacking ends your 24 h protection
 Atak może zakończyć Twoją 24 h ochronę,Attacking may end your 24 h protection
 i inni gracze będą mogli Cię atakować.,and other players can then attack you.
+Epoka %s,Age %s
+%s: postaw %s,%s: build %s
++towary,+goods
+nigdy,never
+zdobyty,taken
+zdobyte,taken
+zdobytych,taken
+odparty,repelled
+odparte,repelled
+odpartych,repelled
+cel,target
+zablokowany,locked
+zablokowana,locked
+ukryty,hidden
+zbadana,researched
+kratka,tile
+kratki,tiles
+kratek,tiles
+aktywna,active
+herb,crest
+odznaka,badge
+trofeum,trophy
+skrzynia %s,chest %s
+Tablica przy Dworze,Board by the Manor
+"Przy Dworze stanęła Tablica. Tu przeczytasz wieści o zmianach w grze. Gdy pojawi się nowa, przy Tablicy stanie herold i odczyta ją na głos. Poczta władcy zostaje przy portrecie.","A Notice board now stands by the Manor. Read news about game changes here. When there is a new post, a herald stands by the board and reads it aloud. The ruler's mail stays by the portrait."
