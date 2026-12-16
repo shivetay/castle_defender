@@ -4,7 +4,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 
 Bitwą nikt nie steruje. Plan ataku i obrona składają się z zapisanych zadań, które oddziały wykonują same.
 
-Kto idzie do ataku, wybiera gracz przed planem na ekranie Skład wyprawy, w limitach oddziałów epoki, miejsc i utrzymania; wybór zostaje w zapisie ([[ADR/0063-gracz-wybiera-sklad-wyprawy|ADR 0063]]). Skład ma najwyżej 2 fale po limit epoki oddziałów; 2. fala to rezerwa, która wchodzi z punktu startu (po 6 s), gdy oddział z pola zginie albo się wycofa, i dziedziczy rozkaz pierwszego oddziału 1. fali tego samego rodzaju (albo klasy, albo domyślny) ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]).
+Kto idzie do ataku, wybiera gracz przed planem na ekranie Skład wyprawy, w limitach oddziałów epoki, miejsc i utrzymania; wybór zostaje w zapisie ([[ADR/0063-gracz-wybiera-sklad-wyprawy|ADR 0063]]). Skład ma najwyżej 2 fale po limit epoki oddziałów; 2. fala to rezerwa, która wchodzi z punktu startu (po 6 s), gdy oddział z pola zginie albo się wycofa, i dziedziczy rozkaz pierwszego oddziału 1. fali tego samego rodzaju (albo klasy, albo domyślny) ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]). Gdy gracz wybrał obóz 2, 2. fala wchodzi z niego i idzie prosto na cel, bez trasy 1. fali ([[ADR/0171-oboz-ataku-wedlug-fali|ADR 0171]]).
 
 ## Manewry ataku
 

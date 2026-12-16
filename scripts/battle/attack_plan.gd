@@ -36,10 +36,10 @@ extends RefCounted
 ## domyślna (droga wejścia u dołu mapy). Gracz jej nie wybiera, więc plan z gry ma zawsze -1; inną stronę mają tylko
 ## stare ataki z serwera (from_server), które powtórka i weryfikacja muszą odtworzyć bez zmian.
 ##
-## Drugi start (#834, ADR 0110): `side2` to druga krawędź, z której wchodzą oddziały z rozkazem `second`, tylko na
-## stronie odsłoniętej zwiadem (na zamku-bocie go nie ma); -1: bez drugiego startu. `side2` idzie w osobnym kluczu
-## żądania `launch_attack` (put_second), a `second` w rozkazie tylko przy oddziale ze startu 2 i tylko z `side2`.
-## Rezerwy (#691) wchodzą zawsze z pierwszego startu.
+## Drugi start (#834, ADR 0110, ADR 0171): `side2` to druga krawędź, z której wchodzą parzyste fale ataku (#691),
+## tylko na stronie odsłoniętej zwiadem (na zamku-bocie go nie ma); -1: wszystkie fale z pierwszego startu. `side2`
+## idzie w osobnym kluczu żądania `launch_attack` (put_second). Rozkaz z `second` mają tylko stare ataki z serwera:
+## wtedy o starcie decyduje oddział, a rezerwy wchodzą z pierwszego, żeby powtórka odtworzyła je jak dawniej.
 ##
 ## Na machiny (#692, ADR 0087): konnica bije najbliższy oddział machin obrońcy (BattleConfig.HUNT_TARGETS), a bez
 ## machin najbliższego obrońcę, do którego dojedzie; nie burzy murów ani budynków. Gdy nie ma ani machin, ani
@@ -124,7 +124,7 @@ class Order:
 	var escort := 0
 	## Ostrzał (#730): ręczny postój strzelców; NO_TARGET = postój liczy bitwa (#314).
 	var hold := Vector2i(-1, -1)
-	## Drugi start (#834): oddział wchodzi ze strony `side2` planu (bez niej z pierwszego startu).
+	## Stary atak (#834, przed ADR 0171): oddział wchodzi ze strony `side2` planu. Gra już tego nie ustawia.
 	var second := false
 
 
@@ -370,7 +370,7 @@ func to_dict() -> Dictionary:
 		if o.manoeuvre == Manoeuvre.RANGED and o.hold != NO_TARGET:
 			d["hold"] = [o.hold.x, o.hold.y]  # tylko Ostrzał z ręcznym postojem (#730)
 		if o.second and side2 >= 0:
-			d[SECOND_KEY] = true  # tylko oddział ze startu 2 (#834), i tylko gdy plan ma drugi start
+			d[SECOND_KEY] = true  # tylko stary atak (#834), i tylko gdy plan ma drugi start
 		list.append(d)
 	var out := {"orders": list}
 	if side2 >= 0:
@@ -390,56 +390,19 @@ func put_second(d: Dictionary) -> void:
 		d["side2"] = side2
 
 
-## Czy oddział `squad` wchodzi z drugiego startu (#834): ma rozkaz `second`, a plan drugi start.
-func enters_second(squad: int) -> bool:
-	var o := order_for(squad)
-	return side2 >= 0 and o != null and o.second
+## Czy oddział `squad` z fali `wave` (od 1) wchodzi z drugiego startu (ADR 0171): fale 1 i 3 z pierwszego, 2 i 4
+## z drugiego. W starym ataku (rozkazy z `second`) decyduje rozkaz oddziału.
+func enters_second(squad: int, wave: int) -> bool:
+	if side2 < 0:
+		return false
+	if orders.any(func(o: Order) -> bool: return o.second):
+		var own := order_for(squad)
+		return own != null and own.second
+	return wave % 2 == 0
 
 
-## Dzieli oddziały na oba obozy na przemian (#1140): najpierw wojsko, potem dalej machiny i inżynieria, na końcu
-## Wozy, które nie walczą (`units`: rodzaje jednostek oddziałów), żeby np. obie balisty nie trafiły do jednego obozu.
-func split_camps(units: Array[int]) -> void:
-	var second := false
-	for rank in 3:
-		for i in units.size():
-			if _camp_rank(units[i]) != rank:
-				continue
-			var o := order_for(i + 1)
-			if o != null:
-				o.second = second
-				second = not second
-	_join_escorts()
-
-
-## Kolejność podziału na obozy (split_camps): wojsko, machiny i inżynieria, Wozy.
-static func _camp_rank(unit: int) -> int:
-	if unit == UnitTypes.Unit.WAGON:
-		return 2
-	return 1 if UnitTypes.unit_class(unit) == UnitTypes.ENGINEERING else 0
-
-
-## Oddział z Osłoną albo Wieżą oblężniczą przechodzi do obozu swojego partnera (`escort`), a gdy jest ostatni
-## w swoim obozie, partner przechodzi do niego. Żaden obóz nie zostaje pusty, więc sama para stoi osobno. Powtórzenia dla
-## łańcuchów (oddział osłania oddział, który też kogoś osłania).
-func _join_escorts() -> void:
-	for pass_index in orders.size():
-		for o in orders:
-			var lead := order_for(o.escort) if uses_escort(o.manoeuvre) else null
-			if lead == null or lead.second == o.second:
-				continue
-			if _camp_size(o.second) > 1:
-				o.second = lead.second
-			elif _camp_size(lead.second) > 1:
-				lead.second = o.second
-
-
-## Ile oddziałów planu wchodzi z obozu 2 (`second`) albo z obozu 1.
-func _camp_size(second: bool) -> int:
-	return orders.filter(func(o: Order) -> bool: return o.second == second).size()
-
-
-## Wszystkie oddziały wchodzą z pierwszego obozu (#1140), po wyłączeniu drugiego.
-func join_first_camp() -> void:
+## Zdejmuje przydział oddziałów do obozów ze starego zapisu planu, żeby o obozie decydowała fala (ADR 0171).
+func clear_squad_camps() -> void:
 	for o in orders:
 		o.second = false
 

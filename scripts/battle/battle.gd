@@ -267,7 +267,7 @@ var rulers: Dictionary[int, String] = {}
 ## a Murów tylko u obrońcy.
 var doctrines: Dictionary[int, int] = {}
 var _spawn := Vector2i.ZERO
-## Drugi start (#834, set_plan): kratka wejścia oddziałów z rozkazem `second` albo AttackSide.NONE.
+## Drugi start (#834, set_plan): kratka wejścia parzystych fal (ADR 0171) albo AttackSide.NONE.
 var _spawn2 := AttackSide.NONE
 ## Fale ataku (#691, ADR 0070, set_waves): liczba oddziałów 1. fali (0: bez rezerw, stary przebieg) i limit oddziałów
 ## epoki, które walczą naraz. Oddziały za 1. falą to rezerwy w kolejności armii.
@@ -2134,31 +2134,46 @@ func set_plan(p: AttackPlan) -> void:
 	_place_second_start(p)
 
 
-## Drugi start (#834, ADR 0110): oddziały planu z rozkazem `second` przechodzą z pierwszego startu na wolne kratki
-## przy kratce drugiej strony (AttackSide.second_cell), w kolejności jednostek. Bez drugiego startu (albo gdy jego
-## kratka to pierwszy start lub woda) nic się nie zmienia, więc stare plany liczą się jak dotąd. Losowanie bitwy
-## się nie zmienia: przestawienie nie losuje. Wnętrze murów, jeśli już policzone, liczy się od obu startów.
+## Drugi start (#834, ADR 0171): ustawia kratkę drugiej strony (AttackSide.second_cell) i przestawia na nią oddziały,
+## które z niej wchodzą. Bez drugiego startu (albo gdy jego kratka to pierwszy start lub woda) nic się nie zmienia.
 func _place_second_start(p: AttackPlan) -> void:
 	_spawn2 = AttackSide.second_cell(_terrain, p.side2, _spawn)
 	if _spawn2 == AttackSide.NONE:
 		return
+	_move_to_second(1)
+	if _inside_ready:
+		_mark_inside()
+
+
+## Oddziały na polu od numeru `first`, które wchodzą z drugiego startu, stają na wolnych kratkach przy nim,
+## w kolejności jednostek. Przestawienie nie losuje, więc losowanie bitwy się nie zmienia.
+func _move_to_second(first: int) -> void:
 	var n := 0
 	for f in fighters:
-		if f.side != Side.ATTACKER or not p.enters_second(f.squad):
+		if f.side != Side.ATTACKER or f.squad < first or not _from_second(f.squad):
 			continue
 		var cell := _free_cell_near(_spawn2, n)
 		n += 1
 		_put(f, cell)
 		f.post = cell
 		f.rally = cell
-	if _inside_ready:
-		_mark_inside()
 
 
-## Kratka wejścia oddziału atakującego `squad`: drugi start dla oddziału z rozkazem `second` (#834), inaczej
-## pierwszy (także rezerwy, #691).
+## Kratka wejścia oddziału atakującego `squad`: pierwszy albo drugi start, zależnie od fali (ADR 0171).
 func start_of(squad: int) -> Vector2i:
-	return _spawn2 if _spawn2 != AttackSide.NONE and plan != null and plan.enters_second(squad) else _spawn
+	return _spawn2 if _from_second(squad) else _spawn
+
+
+func _from_second(squad: int) -> bool:
+	return _spawn2 != AttackSide.NONE and plan != null and plan.enters_second(squad, wave_of(squad))
+
+
+## Fala oddziału atakującego `squad` (od 1): 1. fala ma `front` oddziałów, następne po `field_limit`. Bez rezerw 1.
+func wave_of(squad: int) -> int:
+	if front <= 0 or squad <= front:
+		return 1
+	@warning_ignore("integer_division")
+	return 2 + (squad - front - 1) / field_limit
 
 
 # --- Fale ataku i rezerwy (#691, ADR 0070) ---------------------------------------------------------------
@@ -2166,7 +2181,7 @@ func start_of(squad: int) -> Vector2i:
 ## Dzieli armię atakującego na fale (wołać po create_squads, przed pierwszym krokiem): `front_count` oddziałów
 ## 1. fali, a reszta to rezerwa w kolejności armii. Naraz walczy najwyżej `limit` oddziałów (limit epoki,
 ## AttackPlan.max_squads); gdy 1. fala jest krótsza, rezerwa od razu zajmuje wolne miejsca. Oddział, który
-## zginie w całości albo się wycofa, zwalnia swoje miejsce raz, a następna rezerwa wchodzi w punkcie startu
+## zginie w całości albo się wycofa, zwalnia swoje miejsce raz, a następna rezerwa wchodzi w starcie swojej fali
 ## po BattleConfig.RESERVE_ENTRY_S sekundach. Rezerwa dostaje rozkaz wyprowadzony z planu 1. fali (_derive_order).
 ## Bez wywołania (albo bez rezerw przy pełnej 1. fali) bitwa idzie jak dotąd.
 ## False, gdy skład łamie limity fal (1. fala poza 1..limit, 2. fala ponad limit, armia ponad ATTACK_WAVES ×
@@ -2199,6 +2214,7 @@ func set_waves(front_count: int, limit: int) -> bool:
 		_field[sq] = true
 	for sq in range(active + 1, mini(squads, cap) + 1):
 		_queue.append(sq)
+	_move_to_second(front + 1)  # rezerwy, które od razu stoją na polu
 	return ok
 
 
@@ -2241,15 +2257,17 @@ func _waves_free() -> void:
 		_entries.append(tick + BattleConfig.RESERVE_ENTRY_S * BattleConfig.TICK_HZ)
 
 
-## Oddział `squad` z rezerwy wchodzi na pole: jego jednostki stają na wolnych kratkach przy punkcie startu.
+## Oddział `squad` z rezerwy wchodzi na pole: jego jednostki stają na wolnych kratkach przy starcie
+## swojej fali (start_of).
 func _enter(squad: int) -> void:
+	var start := start_of(squad)
 	var n := 0
 	for f: Fighter in _waiting[squad]:
-		var cell := _free_cell_near(_spawn, n)
+		var cell := _free_cell_near(start, n)
 		n += 1
 		var tries := 0
 		while _occupied(cell, null) and tries < BattleConfig.SPAWN_RETRIES:
-			cell = _free_cell_near(_spawn, n)
+			cell = _free_cell_near(start, n)
 			n += 1
 			tries += 1
 		_put(f, cell)
@@ -2265,7 +2283,8 @@ func _enter(squad: int) -> void:
 ## jednostek (z kratką celu), inaczej pierwszego tej samej klasy, którego manewr rezerwa umie wykonać
 ## (AttackPlan.unit_can), a w ostateczności AttackPlan.default_manoeuvre. Start zawsze od razu. Osłona
 ## i Wieża oblężnicza idą przy oddziale z rozkazu, jeśli on jeszcze walczy, a inaczej bez niego. Bez planu
-## rezerwa walczy jak 1. fala bez planu.
+## rezerwa walczy jak 1. fala bez planu. Rezerwa z drugiego startu (ADR 0171) nie bierze trasy, postoju ani partnera
+## z pierwszego obozu, bo prowadziłyby ją dookoła zamku; Wóz zachowuje ostatni punkt trasy, na którym staje.
 func _derive_order(squad: int) -> void:
 	if plan == null:
 		return
@@ -2296,6 +2315,10 @@ func _derive_order(squad: int) -> void:
 		r.flank_left = src.flank_left
 		r.escort = src.escort
 		r.hold = src.hold  # ręczny postój Ostrzału (#730) jak u oddziału, od którego rezerwa bierze rozkaz
+	if _from_second(squad):
+		r.escort = 0
+		r.hold = AttackPlan.NO_TARGET
+		r.waypoints = r.waypoints.slice(-1) if r.manoeuvre == AttackPlan.Manoeuvre.CONVOY else ([] as Array[Vector2i])
 	r.start = AttackPlan.Start.NOW
 	r.start_value = 0
 	if r.escort != 0 and (not AttackPlan.uses_escort(r.manoeuvre) or r.escort == squad \
