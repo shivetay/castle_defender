@@ -2034,7 +2034,12 @@ Tego trofeum nie ma w kolekcji,This trophy is not in your collection
 Sprawdź szczelność umocnień,Check your defences for gaps
 Zwiad wysyłasz z ekranu Wyprawy,Send scouts from the Raid screen
 Wybrana luka: Domknij ją,Gap selected: Seal it
-Fala bez nagrody: dzisiejsze nagrody fal już były,No wave reward: today's wave rewards are taken
+Limit nagród: %d/24 h,Reward limit: %d/24 h
+Fala %d obroniona,Wave %d held
+Fala %d przegrana,Wave %d lost
+Nagrody fal: %d/%d,Wave rewards: %d/%d
+"Fala bez nagrody, następna za %s","No reward this wave, next in %s"
+"Po samouczku nagrodę daje tylko część wygranych fal w ciągu doby. Okno Oblężenia pokazuje, ile nagród już było i za ile wróci następna. Bez nagrody też możesz walczyć dalej.","After the tutorial only some of the waves you win in a day give a reward. The Siege window shows how many rewards you have had and when the next one is back. You can keep fighting without a reward."
 Powtórka różni się od wyniku,The replay differs from the result
 Konto usunięte,Account removed
 Zaczynasz od nowa.,You start anew.
