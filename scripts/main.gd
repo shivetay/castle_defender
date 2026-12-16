@@ -2422,7 +2422,7 @@ func _on_targets_found(players: Array[TargetSearch.Target], ok: bool, limited: b
 
 
 func _refresh_scout_lines() -> void:
-	var marks := scout_marks(target_picker.targets, scouting)
+	var marks := scout_marks(target_picker.targets, scouting, _now_ms())
 	if marks != target_picker.scout_marks:
 		target_picker.scout_marks = marks
 		target_picker.queue_redraw()
@@ -2473,11 +2473,11 @@ static func scout_blocked_text(t: TargetSearch.Target, s: Scouting, check: Scout
 
 
 ## Stan zwiadu na kartach celów (#576): klucz celu → (Scouting.Mark, procent zamku z raportu).
-static func scout_marks(targets: Array[TargetSearch.Target], s: Scouting) -> Dictionary[String, Vector2i]:
+static func scout_marks(targets: Array[TargetSearch.Target], s: Scouting, now_ms: int) -> Dictionary[String, Vector2i]:
 	var out: Dictionary[String, Vector2i] = {}
 	for t in targets:
-		var rep := s.report_for(t.key())
-		out[t.key()] = Vector2i(s.mark_for(t.key()), rep.percent if rep != null else 0)
+		var rep := s.current_report(t.key(), now_ms)
+		out[t.key()] = Vector2i(s.mark_for(t.key(), now_ms), rep.percent if rep != null else 0)
 	return out
 
 
@@ -2486,7 +2486,7 @@ static func scout_marks(targets: Array[TargetSearch.Target], s: Scouting) -> Dic
 static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Result, units: Dictionary[int, int],
 		duration: int, s3: bool, now_ms: int, online: bool = false, voucher: bool = false) -> Array[String]:
 	var out: Array[String] = []
-	var rep := s.report_for(t.key())
+	var rep := s.current_report(t.key(), now_ms)
 	if s.is_busy() and s.mission.target_key == t.key():
 		var left := s.remaining_ms(now_ms)
 		out.append(Lang.t("Zwiad w drodze: %s") % Hud.format_time(left) if left > 0 else Lang.t("Zwiad wrócił: czekam na raport"))
@@ -2777,10 +2777,12 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	attack_panel.reserves = army.size() - front
 	attack_panel.wave_count = maxi(2, (player.wave_sizes if player != null else _bot_sizes).size())
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
-	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
+	var rep := scouting.report_for(_target_key(bot, player))
 	if rep != null and rep.unseen:
 		rep.unseen = false  # atak na ten cel to decyzja: oko przy portrecie gaśnie
 		_save()
+	if rep != null and rep.is_stale(_now_ms()):
+		rep = null  # dane starsze niż doba: plan jest we mgle, więc napis mówi „Bez zwiadu”
 	attack_panel.scout_note = Scouting.plan_short(intel, rep)
 	_attack_scout_note = Scouting.result_note(intel, rep)
 	attack_panel.generals = generals
@@ -2796,6 +2798,11 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	else:
 		hud.message = Lang.t("W ataku %d z %d oddziałów") % [army.size(), all]
 	queue_redraw()
+
+
+## Klucz celu ataku w raportach zwiadu (jak TargetSearch.Target.key).
+static func _target_key(bot: BotCastle, player: PlayerCastle) -> String:
+	return "gracz:" + player.defender_id if player != null else "bot:%d" % bot.index
 
 
 ## Strony startu ataku: pierwszy start zawsze domyślny, z drogi u dołu mapy (gracz go nie wybiera), drugi (#834)
@@ -2978,9 +2985,10 @@ func _on_bot_start_timeout(serial: int) -> void:
 	_on_bot_started({})
 
 
-## Bitwa na mapie celu: ekran planu się chowa, a mapa celu zostaje.
+## Bitwa na mapie celu: ekran planu się chowa, a mapa celu zostaje. Raport zwiadu na ten cel jest zużyty.
 func _begin_battle(b: Battle) -> void:
 	var army := _battle_army
+	scouting.use_report(_target_key(planner.bot, _player))
 	_attacking = true
 	attack_panel.visible = false
 	planner.show_plan = false
