@@ -29,7 +29,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Produkcja w grze (nowy przepis, drugie wejście, skupienie, kolejność w `RECIPES`) | Przejdź przez `goods_plan`, `goods_balance`, `consumption_max` i `focus_need`: co serwer zakłada o tym, czego użył telefon? Sprawdź skrajne wybory gracza (waga 0 i 4, brak jednego wejścia). Potem przegeneruj `goods_replay_test.sql` (`tools/make_goods_replay.gd`); nie obejmuje `consumption_max`, bo bilans surowców ma osobne testy | L1 |
 | Tolerancja i kredyt | Tolerancja jest na opóźnienia gracza. Własne przypuszczenie serwera (np. z czego powstał towar) nie może jej zużywać | L1 |
 | Nowy koszt albo wydatek w grze (`economy.spend`), także w PR „bez zmian w `supabase/`” | Najpierw migracja: bilans serwera (`build_flow`, `research_spend`, `other_spend` albo osobna funkcja jak `merge_food_max`) zna ten wydatek, a test pgTAP robi zapis zamku z tym spadkiem zapasu i bez niego. Potem wpis w `tools/test_server_spend.py`. Migracja jest na produkcji przed wydaniem gry | L5 |
-| Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; po wciągnięciu `main` sprawdź, czy nikt nie zajął go wcześniej | L3 |
+| Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; pilnuje tego CI w PR-ze (`tools/check_migration_order.py`). Gdy po ostatnim CI na `main` weszła inna migracja, puść CI ponownie przed merge'em | L3, L18 |
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Żądanie, które serwer sprawdza w zapisie zamku (atak, zwiad, zakup) | `flush()` tylko wysyła zapis, nie czeka na niego: żądanie idzie dopiero po zapisie (`CastleWait`). Stan, który idzie do bitwy, zapamiętaj przy starcie i z nim licz straty, bo szkolenie kończy się także w trakcie planu i bitwy | L6 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
@@ -284,3 +284,17 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   generała wychodził poza pasek, bo testy mierzyły sam komunikat; dopisek pojawia się tylko, gdy się mieści.
 - **Strażnik:** `tests/test_pve_wave.gd` (`test_queued_result_is_kept`, `test_next_wave_does_not_use_previous_report`,
   `test_next_raid_does_not_use_previous_report`, `test_result_with_xp_fits`). Pierwszy padł na kodzie sprzed poprawki.
+
+### L18: migracja nie wgrywa się, bo na `main` jest już wyższy numer (16.12.2026, wdrożenie na test)
+
+- **Objaw:** „Wdrożenie Supabase” na test padło po #1160: `supabase db push` żądał `--include-all` dla
+  `20270225100000_cheaper_castle_save.sql`, bo na projekcie była już `20270225110000`. Edge Functions też się nie wgrały.
+- **Początek:** `fbd1c028` (#1160), scalony po `ccd673cd` (#1164) z wyższym numerem. Tag `v0.24.0` ma stary numer; gry to nie
+  dotyczy, bo migracje wgrywa się z `main`.
+- **Dlaczego przeszło:** reguła z L3 była tylko w tabeli, a test z L3 szuka powtórzonych numerów, nie kolejności. CI w #1160
+  skończyło się przed merge'em #1164, a pgTAP wgrywa pliki po kolei z czystej bazy.
+- **Rodzeństwo:** pozostałe migracje na `main` są na projekcie testowym; `db push` wskazał tylko tę jedną.
+- **Strażnik:** `tools/check_migration_order.py` w CI każdego PR-a porównuje nowe migracje z aktualnym `main`
+  (`tools/test_check_migration_order.py`). Na stanie z #1160 pada. Nie złapie migracji scalonej po ostatnim CI; to zamknęłoby
+  dopiero wymaganie aktualnej gałęzi przy merge'u (ochrona `main`), czyli decyzja właścicielki.
+  Poprawka: migracja dostała numer `20270225120000`.

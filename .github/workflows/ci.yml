@@ -38,6 +38,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Tylko w PR-ze i z aktualnym main: starszego numeru `supabase db push` nie wgra (docs/LEKCJE.md, L18).
+      - name: Kolejność migracji
+        if: github.event_name == 'pull_request' && matrix.shard == 1
+        run: |
+          git fetch --depth=1 origin main
+          python3 tools/check_migration_order.py FETCH_HEAD
+
       - name: Cache Godota
         uses: actions/cache@v6
         with:

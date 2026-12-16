@@ -62,7 +62,7 @@ Refaktor `castle_buildings_problem` dalej jest odłożony. Opis i strażnik: `do
 ## Uzupełnienie (2026-12-16)
 
 Pomiar na projekcie testowym (zamek z 5 budynkami, same funkcje sprawdzeń): 39 ms na rozgrzanym połączeniu, 89 ms na nowym.
-Dwa kroki liczyły się podwójnie z tymi samymi danymi, więc migracja `20270225100000_cheaper_castle_save.sql` je usuwa:
+Dwa kroki liczyły się podwójnie z tymi samymi danymi, więc migracja `20270225120000_cheaper_castle_save.sql` je usuwa:
 bilans towarów (`goods_balance`, ~7 ms) dla wojska i dla skupienia liczy się raz w `check_castle_army`, a pierwsze
 sprawdzenie zapasów (`castle_stock_problem`) nie liczy budżetu złota (~6 ms), którego wynik i tak był pomijany. Reguły
 i kody odmowy się nie zmieniają. Strażnik: `faster_castle_checks_test.sql` liczy wywołania.
