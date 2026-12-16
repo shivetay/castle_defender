@@ -43,14 +43,16 @@ static func from_start(bot: BotCastle, army: Array, start: Dictionary) -> Battle
 	var waves := AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), army.size(), start.get("waves"))
 	if waves.x < 0:
 		return null
-	var plan := AttackPlan.from_server(start.get("plan"), AttackPlan.plan_squads(army.size(), waves), start.get("side"))
+	var sizes := AttackPlan.sizes_from(start.get("waves"))
+	var plan := AttackPlan.from_server(start.get("plan"), army.size(), start.get("side"), null,
+			AttackPlan.wave_list(army.size(), waves.x, sizes))
 	if plan == null:
 		return null
 	var techs: Array[String] = AttackLaunch.parse_techs(start.get("techs"))
 	return create(bot, army, int(start.get("battle_seed", 0)), plan, AttackLaunch.research_of(techs),
 			Generals.general_from(start.get("general")), PlayerCastle.ruler_perk_from(start.get("ruler_perk")),
 			PlayerCastle.doctrine_from(start.get("doctrine")), waves, Rulers.innate_id(start.get("attacker_ruler")),
-			AttackPlan.sizes_from(start.get("waves")))
+			sizes)
 
 
 ## Seed bitwy bez sieci (jak przed #413): z seeda zamku i numeru celu.

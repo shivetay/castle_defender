@@ -185,10 +185,38 @@ static func sizes_ok(sizes: Array[int], front: int, limit: int, squads: int) -> 
 	return sum == squads
 
 
-## Ile oddziałów armii z `squads` oddziałów ma plan ataku przy falach `waves` (waves_from): tylko 1. fala (#691),
-## a bez fal cała armia.
-static func plan_squads(squads: int, waves: Vector2i) -> int:
-	return waves.x if waves.x > 0 else squads
+## Wielkości wszystkich fal armii z `squads` oddziałów (ADR 0174): `sizes` przy 3 i 4 falach, inaczej 1. fala `front`
+## i reszta, a bez rezerw (`front` 0 albo cała armia) jedna fala.
+static func wave_list(squads: int, front: int, sizes: Array[int] = []) -> Array[int]:
+	if not sizes.is_empty():
+		return sizes
+	if front <= 0 or front >= squads:
+		return [squads] as Array[int]
+	return [front, squads - front] as Array[int]
+
+
+## Fala (od 1) oddziału `squad` przy wielkościach fal `waves` (wave_list); poza armią 0.
+static func wave_at(waves: Array[int], squad: int) -> int:
+	var last := 0
+	for i in waves.size():
+		last += waves[i]
+		if squad >= 1 and squad <= last:
+			return i + 1
+	return 0
+
+
+## Pierwszy i ostatni oddział fali `wave` (od 1) przy wielkościach fal `waves`.
+static func wave_span(waves: Array[int], wave: int) -> Vector2i:
+	var first := 1
+	for i in wave - 1:
+		first += waves[i]
+	return Vector2i(first, first + waves[wave - 1] - 1)
+
+
+## Numer oddziału `squad` w jego fali (od 1), taki jak na kafelku planu (ADR 0174).
+static func local_number(waves: Array[int], squad: int) -> int:
+	var wave := wave_at(waves, squad)
+	return squad - wave_span(waves, wave).x + 1 if wave > 0 else squad
 
 
 ## Dodaje (albo zastępuje) rozkaz oddziału `squad` i go zwraca, żeby ustawić resztę parametrów.
@@ -203,6 +231,46 @@ func add(squad: int, manoeuvre: int, target: Vector2i = NO_TARGET) -> Order:
 	if manoeuvre != Manoeuvre.RANGED:
 		o.hold = NO_TARGET  # ręczny postój ma tylko Ostrzał (#730)
 	return o
+
+
+## Oddział 1. fali (numery 1..`front`), po którym rezerwa `squad` bez własnego rozkazu bierze rozkaz (ADR 0070): pierwszy
+## z tym samym rodzajem jednostek, inaczej pierwszy tej samej klasy, którego manewr umie wykonać (unit_can); 0 bez
+## takiego. `units`: rodzaj jednostek każdego oddziału armii, od oddziału 1.
+func source_for(squad: int, units: Array[int], front: int) -> int:
+	var unit := units[squad - 1]
+	for sq in range(1, front + 1):
+		if order_for(sq) != null and units[sq - 1] == unit:
+			return sq
+	for sq in range(1, front + 1):
+		var o := order_for(sq)
+		if o != null and UnitTypes.unit_class(units[sq - 1]) == UnitTypes.unit_class(unit) and unit_can(o.manoeuvre, unit):
+			return sq
+	return 0
+
+
+## Rozkaz rezerwy `squad` bez własnego rozkazu (ADR 0070): kopia rozkazu oddziału z source_for, a bez niego
+## default_manoeuvre. Start zawsze od razu. Rezerwa z drugiego startu (`second`, ADR 0171) nie bierze trasy, postoju
+## ani partnera z pierwszego obozu, bo prowadziłyby ją dookoła zamku; Wóz zachowuje ostatni punkt trasy, na którym staje.
+func derived_order(squad: int, units: Array[int], front: int, second: bool) -> Order:
+	var r := Order.new()
+	r.squad = squad
+	var from := source_for(squad, units, front)
+	if from == 0:
+		r.manoeuvre = default_manoeuvre(units[squad - 1])
+		return r
+	var src := order_for(from)
+	r.manoeuvre = src.manoeuvre
+	r.target = src.target
+	r.waypoints = src.waypoints.duplicate()
+	r.retreat_percent = src.retreat_percent
+	r.flank_left = src.flank_left
+	r.escort = src.escort if uses_escort(src.manoeuvre) else 0
+	r.hold = src.hold  # ręczny postój Ostrzału (#730)
+	if second:
+		r.escort = 0
+		r.hold = NO_TARGET
+		r.waypoints = r.waypoints.slice(-1) if r.manoeuvre == Manoeuvre.CONVOY else ([] as Array[Vector2i])
+	return r
 
 
 func order_for(squad: int) -> Order:
@@ -289,60 +357,79 @@ static func missing(m: int, unit: int, age: int, research: Research = null) -> S
 	return ", ".join(parts)
 
 
-## Pusty napis, gdy plan jest poprawny dla armii z `squad_count` oddziałów w epoce `age` (z falami ataku, #691:
-## oddziałów 1. fali; rozkazy rezerw wyprowadza bitwa, więc rozkaz, osłona albo start po rezerwie to błąd);
-## inaczej powód po polsku (dla ekranu planu, #17).
+## Pusty napis, gdy plan jest poprawny dla armii z `squad_count` oddziałów w epoce `age`; inaczej powód po polsku
+## (dla ekranu planu, #17), od 2. fali z numerem fali. `waves` to wielkości fal (wave_list, ADR 0174), bez nich cała
+## armia to jedna fala: limit oddziałów epoki liczy się na falę, a osłona i start po oddziale działają tylko w tej
+## samej fali. Oddział rezerwy bez rozkazu jest poprawny (derived_order).
 ## Z `research` (badania atakującego) sprawdza też technologie manewrów (#12); bez badań je pomija.
 ## Z `units` (rodzaj jednostek każdego oddziału, od oddziału 1) sprawdza też, czy oddział umie
 ## wykonać swój manewr, i limit oddziałów dziedzictwa (#817, UnitTypes.MAX_LEGACY_SQUADS).
-func problem(squad_count: int, age: int, research: Research = null, units: Array[int] = []) -> String:
-	if squad_count > max_squads(age):
-		return Lang.t("Za dużo oddziałów: najwyżej %d") % max_squads(age)
+func problem(squad_count: int, age: int, research: Research = null, units: Array[int] = [], waves: Array[int] = []) -> String:
+	var sizes := waves if not waves.is_empty() else ([squad_count] as Array[int])
+	for n in sizes:
+		if n > max_squads(age):
+			return Lang.t("Za dużo oddziałów: najwyżej %d") % max_squads(age)
 	var legacy := 0
 	for unit in units:
 		legacy += 1 if UnitTypes.is_legacy(unit) else 0
 	if legacy > UnitTypes.MAX_LEGACY_SQUADS:
 		return Lang.t("Najwyżej %d oddział dziedzictwa") % UnitTypes.MAX_LEGACY_SQUADS
 	for o in orders:
-		if o.squad < 1 or o.squad > squad_count:
+		var wave := wave_at(sizes, o.squad)
+		if wave == 0:
 			return Lang.t("Rozkaz dla nieistniejącego oddziału")
-		if o.manoeuvre < 0 or o.manoeuvre >= MANOEUVRE_NAMES.size():
-			return Lang.t("Nieznany manewr")
-		if MANOEUVRE_AGE[o.manoeuvre] > age:
-			return Lang.t("%s: wymaga późniejszej epoki") % Lang.t(MANOEUVRE_NAMES[o.manoeuvre])
-		var unit := units[o.squad - 1] if o.squad >= 1 and o.squad <= units.size() else -1
-		if research != null and not manoeuvre_unlocked(o.manoeuvre, research, unit):
-			return tech_hint(o.manoeuvre, unit)
-		if o.squad <= units.size() and not unit_can(o.manoeuvre, units[o.squad - 1]):
-			return Lang.t("Oddział %d, %s: %s") % [o.squad, Lang.t(MANOEUVRE_NAMES[o.manoeuvre]), Lang.t(UNIT_HINTS[o.manoeuvre])]
-		if o.manoeuvre == Manoeuvre.COVER and (o.escort < 1 or o.escort > squad_count or o.escort == o.squad):
-			return Lang.t("Oddział %d: wskaż oddział do osłony") % o.squad
-		if o.manoeuvre == Manoeuvre.SIEGE and (o.escort < 1 or o.escort > squad_count or o.escort == o.squad \
-				or (o.escort <= units.size() and not escort_fits(o.manoeuvre, units[o.escort - 1]))):
-			return Lang.t("Oddział %d: wskaż oddział z Wieżą oblężniczą") % o.squad
-		# Wybicie wyłomu (#459): rodzaju budynku na kratce plan nie sprawdza, bo poza zwiadem gracz go nie zna
-		# (#28); bitwa bez odcinka muru na celu prowadzi oddział jak Szturm frontalny.
-		if o.manoeuvre == Manoeuvre.BREACH and o.target == NO_TARGET:
-			return Lang.t("Oddział %d: wskaż odcinek muru lub bramę") % o.squad
-		if o.manoeuvre == Manoeuvre.MINE and o.target == NO_TARGET:
-			return Lang.t("Oddział %d: wskaż odcinek muru") % o.squad  # Podkop (#460): rodzaj sprawdza bitwa, jak wyżej
-		if o.manoeuvre == Manoeuvre.CONVOY and o.waypoints.is_empty():
-			return Lang.t("Oddział %d: wyznacz trasę Wozu") % o.squad
-		if o.waypoints.size() > MAX_WAYPOINTS:
-			return Lang.t("Najwyżej %d punkty trasy") % MAX_WAYPOINTS
-		if o.retreat_percent < 0 or o.retreat_percent > 100:
-			return Lang.t("Odwrót: od 0 do 100% strat")
-		if o.start == Start.AFTER_SECONDS and o.start_value < 0:
-			return Lang.t("Start: czas nie może być ujemny")
-		if o.start == Start.AFTER_SQUAD:
-			if o.start_value < 1 or o.start_value > squad_count or o.start_value == o.squad:
-				return Lang.t("Start: wskaż inny oddział")
-			if _waits_in_cycle(o.squad):
-				return Lang.t("Start: oddziały czekają na siebie nawzajem")
-	for i in mini(units.size(), squad_count):  # rezerwy (#691) za 1. falą dostają rozkaz w bitwie
+		var why := _order_problem(o, wave_span(sizes, wave), age, research, units)
+		if not why.is_empty():
+			return why if wave == 1 else Lang.t("Fala %d: %s") % [wave, why]
+	for i in mini(units.size(), sizes[0]):
 		if units[i] == UnitTypes.Unit.WAGON and order_for(i + 1) == null:
 			return Lang.t("Oddział %d: wyznacz trasę Wozu") % (i + 1)
 	return ""
+
+
+## Powód, dla którego rozkaz `o` jest zły (problem), albo pusty napis. `span`: pierwszy i ostatni oddział jego fali
+## (wave_span); numery oddziałów w tekście są liczone w fali, jak na kafelkach planu.
+func _order_problem(o: Order, span: Vector2i, age: int, research: Research, units: Array[int]) -> String:
+	var n := o.squad - span.x + 1
+	if o.manoeuvre < 0 or o.manoeuvre >= MANOEUVRE_NAMES.size():
+		return Lang.t("Nieznany manewr")
+	if MANOEUVRE_AGE[o.manoeuvre] > age:
+		return Lang.t("%s: wymaga późniejszej epoki") % Lang.t(MANOEUVRE_NAMES[o.manoeuvre])
+	var unit := units[o.squad - 1] if o.squad <= units.size() else -1
+	if research != null and not manoeuvre_unlocked(o.manoeuvre, research, unit):
+		return tech_hint(o.manoeuvre, unit)
+	if o.squad <= units.size() and not unit_can(o.manoeuvre, unit):
+		return Lang.t("Oddział %d, %s: %s") % [n, Lang.t(MANOEUVRE_NAMES[o.manoeuvre]), Lang.t(UNIT_HINTS[o.manoeuvre])]
+	if o.manoeuvre == Manoeuvre.COVER and not _other_in(o.escort, o.squad, span):
+		return Lang.t("Oddział %d: wskaż oddział do osłony") % n
+	if o.manoeuvre == Manoeuvre.SIEGE and (not _other_in(o.escort, o.squad, span) \
+			or (o.escort <= units.size() and not escort_fits(o.manoeuvre, units[o.escort - 1]))):
+		return Lang.t("Oddział %d: wskaż oddział z Wieżą oblężniczą") % n
+	# Wybicie wyłomu (#459): rodzaju budynku na kratce plan nie sprawdza, bo poza zwiadem gracz go nie zna
+	# (#28); bitwa bez odcinka muru na celu prowadzi oddział jak Szturm frontalny.
+	if o.manoeuvre == Manoeuvre.BREACH and o.target == NO_TARGET:
+		return Lang.t("Oddział %d: wskaż odcinek muru lub bramę") % n
+	if o.manoeuvre == Manoeuvre.MINE and o.target == NO_TARGET:
+		return Lang.t("Oddział %d: wskaż odcinek muru") % n  # Podkop (#460): rodzaj sprawdza bitwa, jak wyżej
+	if o.manoeuvre == Manoeuvre.CONVOY and o.waypoints.is_empty():
+		return Lang.t("Oddział %d: wyznacz trasę Wozu") % n
+	if o.waypoints.size() > MAX_WAYPOINTS:
+		return Lang.t("Najwyżej %d punkty trasy") % MAX_WAYPOINTS
+	if o.retreat_percent < 0 or o.retreat_percent > 100:
+		return Lang.t("Odwrót: od 0 do 100% strat")
+	if o.start == Start.AFTER_SECONDS and o.start_value < 0:
+		return Lang.t("Start: czas nie może być ujemny")
+	if o.start == Start.AFTER_SQUAD:
+		if not _other_in(o.start_value, o.squad, span):
+			return Lang.t("Start: wskaż inny oddział")
+		if _waits_in_cycle(o.squad):
+			return Lang.t("Start: oddziały czekają na siebie nawzajem")
+	return ""
+
+
+## Czy `other` to inny niż `squad` oddział z zakresu `span` (jednej fali).
+static func _other_in(other: int, squad: int, span: Vector2i) -> bool:
+	return other >= span.x and other <= span.y and other != squad
 
 
 ## Czy łańcuch „czeka na oddział” zaczęty od `squad` wraca do niego.
@@ -446,12 +533,13 @@ static func side_from(raw: Variant) -> int:
 
 ## Plan z serwera (#29): rozkazy zapisane przy zatwierdzeniu, które przyszły z klienta atakującego, więc
 ## sprawdzone jak w `private.check_plan`: tablica 1..`squads` rozkazów, oddziały 1..`squads` bez powtórek,
-## osłona i start po oddziale tylko w 1..`squads` (z falami ataku `squads` to 1. fala, plan_squads, #691),
+## osłona i start po oddziale tylko w tej samej fali (`waves` z wave_list, ADR 0174; bez nich cała armia to jedna fala),
 ## liczby całkowite w zakresach gry, bez obcych kluczy. Null, gdy coś się nie zgadza (bez wyjątków
 ## i bez częściowego planu: powtórka z innego planu wyglądałaby inaczej niż bitwa atakującego).
 ## `side_raw`: strona startu zapisana na serwerze (#601, side_from), osobno od rozkazów; `side2_raw` to drugi
 ## start (#834, tak samo). Rozkaz z `second` bez drugiego startu albo drugi start równy pierwszemu to zły plan.
-static func from_server(raw: Variant, squads: int, side_raw: Variant = null, side2_raw: Variant = null) -> AttackPlan:
+static func from_server(raw: Variant, squads: int, side_raw: Variant = null, side2_raw: Variant = null,
+		waves: Array[int] = []) -> AttackPlan:
 	if not raw is Array or (raw as Array).is_empty() or (raw as Array).size() > squads:
 		return null
 	var p := AttackPlan.new()
@@ -474,7 +562,11 @@ static func from_server(raw: Variant, squads: int, side_raw: Variant = null, sid
 		var target := _cell(d.get("target"), true)
 		var flank: Variant = d.get("flank_left")
 		var wps: Variant = d.get("waypoints")
-		var escort := _int_in(d.get("escort"), 1, squads) if d.has("escort") else 0
+		var wave := wave_at(waves, squad) if not waves.is_empty() else 1
+		if squad < 0 or wave == 0:
+			return null
+		var span := wave_span(waves, wave) if not waves.is_empty() else Vector2i(1, squads)
+		var escort := _int_in(d.get("escort"), span.x, span.y) if d.has("escort") else 0
 		# ręczny postój (#730): kratka na mapie i tylko przy Ostrzale
 		var hold := _cell(d.get("hold"), false) if d.has("hold") else NO_TARGET
 		if d.has("hold") and (hold.x < 0 or m != Manoeuvre.RANGED):
@@ -482,9 +574,8 @@ static func from_server(raw: Variant, squads: int, side_raw: Variant = null, sid
 		# drugi start (#834): tylko `true` i tylko w planie z drugim startem
 		if d.has(SECOND_KEY) and (not d.get(SECOND_KEY) is bool or not d.get(SECOND_KEY) or p.side2 < 0):
 			return null
-		# start po oddziale tylko po oddziale planu (#691: nie po rezerwie, która jest poza planem)
-		var waits := start_kind == Start.AFTER_SQUAD and (start_value < 1 or start_value > squads)
-		if squad < 0 or m < 0 or start_kind < 0 or start_value < 0 or retreat < 0 or escort < 0 or target.x < -1 \
+		var waits := start_kind == Start.AFTER_SQUAD and (start_value < span.x or start_value > span.y)
+		if m < 0 or start_kind < 0 or start_value < 0 or retreat < 0 or escort < 0 or target.x < -1 \
 				or waits or not flank is bool or not wps is Array or (wps as Array).size() > MAX_WAYPOINTS \
 				or p.order_for(squad) != null:
 			return null
