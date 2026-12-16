@@ -396,6 +396,26 @@ func enters_second(squad: int) -> bool:
 	return side2 >= 0 and o != null and o.second
 
 
+## Dzieli oddziały na oba obozy na przemian (#1140): najpierw wojsko, potem dalej machiny i inżynieria (`units`:
+## rodzaje jednostek oddziałów), żeby np. obie balisty nie trafiły do jednego obozu.
+func split_camps(units: Array[int]) -> void:
+	var second := false
+	for engineering: bool in [false, true]:
+		for i in units.size():
+			if (UnitTypes.unit_class(units[i]) == UnitTypes.ENGINEERING) != engineering:
+				continue
+			var o := order_for(i + 1)
+			if o != null:
+				o.second = second
+				second = not second
+
+
+## Wszystkie oddziały wchodzą z pierwszego obozu (#1140), po wyłączeniu drugiego.
+func join_first_camp() -> void:
+	for o in orders:
+		o.second = false
+
+
 ## Strona startu z serwera (#601): brak pola (null) to -1 (domyślna), liczba 0..3 to strona, a coś innego -2.
 static func side_from(raw: Variant) -> int:
 	if raw == null:

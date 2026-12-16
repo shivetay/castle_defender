@@ -1662,6 +1662,8 @@ Draft zamknięty,Draft closed
 Kolejność zapisana,Order saved
 Drugi obóz: zwiad innej strony,Second camp: scout another side
 Na zamku-bocie jeden obóz,One camp on a bot castle
+Drugi obóz: potrzeba 2 oddziałów 1. fali,Second camp: needs 2 squads in wave 1
+Oddziały podzielone na dwa obozy,Squads split between two camps
 Wczytuję sezon,Loading the season
 Wieści o sezonie czekają na gońca,Season news awaits a messenger
 "Kancelaria milczy, spróbuj później","The chancery is silent, try later"
@@ -1935,7 +1937,8 @@ Obrona zamku,Castle defence
 "Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.","Revenge gives wood, stone and food, but no gold. Ranking changes as usual."
 "Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet.",Revenge cannot be avenged. The attacker sees in their log that it was revenge.
 "Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi.",The first camp is always at the bottom of the map by the road; the army enters from there.
-"Udany zwiad daje drugi obóz na stronie, którą odsłonił. Przy każdym oddziale wybierasz obóz 1 albo 2.",A successful scout gives a second camp on the side it revealed. For each squad you choose camp 1 or 2.
+"Udany zwiad daje drugi obóz na stronie, którą odsłonił. Oddziały i machiny dzielą się na oba obozy, a każdy możesz przenieść.","A successful scout gives a second camp on the side it revealed. Squads and siege engines split between both camps, and you can move each one."
+Drugi obóz wymaga co najmniej dwóch oddziałów 1. fali.,A second camp needs at least two squads in the first wave.
 Rezerwy wchodzą z pierwszego obozu. Na zamku-bocie jest jeden obóz.,Reserves enter from the first camp. Against a bot castle there is one camp.
 "Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.","A season lasts a few weeks. Your league depends on attack or defence Elo, from %s to %s."
 "Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig.","Notice board, Season tab: time left, your league, the next threshold, progress and league rewards."

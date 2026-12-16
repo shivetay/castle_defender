@@ -88,6 +88,8 @@ func test_start_entry() -> bool:
 	assert_true(text.contains("zawsze u dołu mapy"), "pierwszy obóz bez wyboru")
 	assert_true(not text.contains("Bez zwiadu też"), "bez starej reguły wyboru")
 	assert_true(text.contains("Udany zwiad daje drugi obóz"), "drugi obóz po udanym zwiadzie")
+	assert_true(text.contains("machiny dzielą się na oba obozy") and text.contains("co najmniej dwóch oddziałów"),
+			"podział oddziałów (#1140)")
 	assert_true(text.contains("zamku-bocie jest jeden obóz"), "na bocie jeden obóz")
 	assert_eq(e.age, -1, "bez epoki")
 	return true
