@@ -32,8 +32,8 @@ select is(private.build_time_ms(5, 10), 36000000::bigint, 'przebudowa Dworu na e
 -- ---- premie poziomów 6–10 ----
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 6, 0, 0, 4, 4]]}}'), 58, 'Dwór II.1: 50 + 8');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4]]}}'), 90, 'Dwór II.5: 50 + 40');
-select is(private.army_limit('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4], [2, 18, 10, 0, 0, 3, 3]]}}'), 110,
-  'Koszary II.5: 2 za każdy z 10 poziomów');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 10, 0, 0, 4, 4], [2, 18, 10, 0, 0, 3, 3]]}}'), 130,
+  'Kwatery II.5: 4 za każdy z 10 poziomów (ADR 0168)');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 165, 'poziom Dworu przycięty do 25 (#956)');
 select is(private.food_production('{"grid": {"buildings": [[1, 16, 10, 0, 0, 2, 2], [2, 28, 10, 0, 0, 2, 2]]}}'), 695,
   'Rybak i Pole II.5: 20 + 279 + 396 (ADR 0145: −10%)');

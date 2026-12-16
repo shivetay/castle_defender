@@ -689,7 +689,8 @@ w sekcji „Następny etap”.
 - `scripts/world/recruitment.gd` (`Recruitment`): armia w oddziałach i kolejki szkolenia (#89). Oddział ma
   jeden rodzaj jednostek i najwyżej 10 jednostek (tymczasowe); nowa jednostka idzie do wskazanego oddziału
   tego rodzaju albo do nowego. Globalny limit armii to tyle, ile zamek może teraz utrzymać: 10 za poziom
-  Dworu w epoce I, 8 za poziom Dworu w epoce II i 2 za poziom Koszar (tymczasowe, #262); limit i miejsca w oddziale liczą też szkolonych. Niezależnie
+  Dworu w epoce I, 8 za poziom Dworu w epoce II i w dalszych epokach mniej, 4 za poziom Kwater oraz 2 za poziom Dworu drużyny,
+  Placu łuczniczego i Masztalni (`RecruitmentConfig.ARMY_PER_LEVEL`, ADR 0168, tymczasowe); limit i miejsca w oddziale liczą też szkolonych. Niezależnie
   od miejsc działa limit utrzymania (#214): każda jednostka zajmuje `UnitTypes.UPKEEP` Ży/h (piechota 1,
   konnica 2, Taran 0, tymczasowe), a suma armii i szkolonych (także garnizonu) nie może przekroczyć
   produkcji żywności z `Economy.rates`. Wyszkolona armia je: `Economy.net_rates` odejmuje jej utrzymanie
@@ -1251,8 +1252,8 @@ w sekcji „Następny etap”.
   Ulepsz, Rozbierz lub Anuluj, Zamknij). Dotknięcie surowca na górnym pasku otwiera okienko z informacją
   (`InfoPopup`, treść z `InfoText`): zapas i magazyn, produkcja na godzinę z rozbiciem na gród, budynki
   i badania, kiedy magazyn się zapełni i jak zdobyć więcej. Na ekranie Wojsko dotknięcie licznika
-  „Wojsko 12/12 Ży 12/20 (?)” mówi, skąd jest limit armii (Dwór i każde Koszary), ile żywności zjada armia
-  względem produkcji i jak podnieść oba limity (Koszary zliczone w jednej linii); pełny licznik
+  „Wojsko 12/12 Ży 12/20 (?)” mówi, skąd jest limit armii (Dwór, Kwatery i inne budynki klas), ile żywności zjada armia
+  względem produkcji i jak podnieść oba limity (Kwatery w jednej linii, reszta w drugiej); pełny licznik
   jest czerwony. Tryb budowy: Gotowe i Zmień (wraca do panelu budowy), koszt
   wybranego budynku w komunikacie; dotknięcia mapy tylko stawiają, niczego nie zaznaczają.
 - `scripts/ui/title_screen.gd` (`TitleScreen`, #360) i `scripts/gfx/title_art.gd` (`TitleArt`): przy uruchomieniu

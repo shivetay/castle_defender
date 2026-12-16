@@ -34,8 +34,8 @@ select is(private.build_time_ms(3, 26), 0::bigint, 'poziomu 26 nie ma (epoka V, 
 -- ---- premie poziomów 16–20 ----
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 16, 0, 0, 4, 4]]}}'), 125, 'Dwór IV.1: 120 + 5');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 20, 0, 0, 4, 4]]}}'), 145, 'Dwór IV.5: 120 + 25');
-select is(private.army_limit('{"grid": {"buildings": [[1, 5, 20, 0, 0, 4, 4], [2, 18, 20, 0, 0, 3, 3]]}}'), 185,
-  'Koszary IV.5: 2 za każdy z 20 poziomów');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 20, 0, 0, 4, 4], [2, 18, 20, 0, 0, 3, 3]]}}'), 225,
+  'Kwatery IV.5: 4 za każdy z 20 poziomów (ADR 0168)');
 select is(private.castle_capacity('{"grid": {"buildings": [[1, 5, 20, 0, 0, 4, 4], [2, 25, 20, 0, 0, 3, 2]]}}'), 30500,
   'Magazyn IV.5: 1000 + 29500');
 select is(private.mill_food_percent(16), 44, 'Młyn IV.1: +44');

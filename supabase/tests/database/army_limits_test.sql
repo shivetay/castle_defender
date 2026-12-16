@@ -1,12 +1,12 @@
 -- Testy limitu armii i utrzymania przy starcie ataku (#249), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: `begin_attack` odrzuca armię ponad limit miejsc (Dwór i Koszary) i ponad produkcję żywności
+-- Kryteria: `begin_attack` odrzuca armię ponad limit miejsc (Dwór i budynki klas, ADR 0168) i ponad produkcję żywności
 -- (Rybacy, premia G2), liczonych z kopii zamku na serwerze, a odrzucony start niczego nie zapisuje.
 -- Klient nie woła funkcji pomocniczych.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(24);
+select plan(28);
 
 -- S = a1 (20 toporników, bez budynków), K = a2 (20 jeźdźców, Dwór 2), R = a3 (20 jeźdźców, Dwór 3
 -- i Rybak 3), T = a4 (50 taranów i 10 toporników, Dwór 6: epoka II, bo taran wymaga A6, #281; od #105 taran je 5 Ży/h,
@@ -56,12 +56,20 @@ set local role service_role;
 -- ---- limit miejsc (Recruitment.army_limit) ----
 select is(private.army_limit('{}'::jsonb), 10, 'bez Dworu w zapisie: poziom 1, 10 miejsc');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 3, 0, 0, 4, 4], [2, 18, 2, 0, 0, 3, 3], [3, 18, 3, 0, 0, 3, 3]]}}'),
-  40, 'Dwór 3 i Koszary 2 + 3: 30 + 10');
+  50, 'Dwór 3 i Kwatery 2 + 3: 30 + 4 × 5');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 5, 0, 0, 4, 4], [2, 18, 5, 0, 0, 3, 3], [3, 19, 5, 0, 0, 3, 3], [4, 20, 5, 0, 0, 3, 3], [5, 17, 5, 0, 0, 3, 3]]}}'),
+  100, 'ADR 0168: Dwór 50, Kwatery 20, Dwór drużyny, Plac łuczniczy i Masztalnia po 10');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 5, 0, 0, 4, 4], [2, 17, 5, 0, 0, 3, 3], [3, 17, 3, 0, 0, 3, 3]]}}'),
+  66, 'każda Masztalnia liczy się osobno');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 5, 0, 0, 4, 4], [2, 18, 0, 0, 0, 3, 3], [3, 19, 0, 0, 0, 3, 3]]}}'),
+  50, 'place budowy bez miejsc');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 5, 0, 0, 4, 4], [2, 46, 5, 0, 0, 2, 2], [3, 16, 5, 0, 0, 2, 2]]}}'),
+  50, 'Warsztat machin i Rybak bez miejsc');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 0, 0, 0, 4, 4]]}}'), 10, 'Dwór na poziomie 0 liczy się jak 1');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 9, 0, 0, 4, 4], [2, 18, 99, 0, 0, 3, 3]]}}'),
-  132, 'Dwór 9: 50 + 4 × 8, Koszary przycięte do 25 (#956)');
+  182, 'Dwór 9: 50 + 4 × 8, Kwatery przycięte do 25 (#956): 100');
 select is(private.army_limit('{"grid": {"buildings": [[1, 18, 5, 0, 0, 3, 3], [1, 18, 5, 0, 0, 3, 3], [0, 18, 5, 0, 0, 3, 3], [-4, 18, 5, 0, 0, 3, 3]]}}'),
-  20, 'powtórzone id i id <= 0 się nie liczą');
+  30, 'powtórzone id i id <= 0 się nie liczą');
 select is(private.army_limit('{"grid": {"buildings": [[2, 5, 5, 0, 0, 4, 4], [1, 5, 1, 0, 0, 4, 4]]}}'),
   10, 'liczy się Dwór o najniższym id');
 select is(private.army_limit('{"grid": {"buildings": [[1, 18, 5], "zły", [2, 18, 2.5, 0, 0, 3, 3]]}}'),
