@@ -99,13 +99,12 @@ func test_game_save_has_server_shape() -> bool:
 	return true
 
 
-## Zapis zamku i obrony z gry to ten sam słownik obrony, więc `defense_layouts` = `castles.data.defense`.
-func test_castle_and_layout_carry_same_defense() -> bool:
+## Układ obrony do ataku serwer bierze z `castles.data.defense` (ADR 0051), więc zapis zamku niesie obronę z gry.
+func test_castle_carries_defense() -> bool:
 	var plan := DefensePlan.new()
 	plan.set_post(4, Vector2i(30, 30))
 	plan.add_trap(TrapConfig.Kind.CALTROPS, Vector2i(5, 6))
-	var save := {"defense": plan.to_dict()}
-	assert_eq(CastleSync.defense_data(save), CastleSync.castle_data(save, null).get("defense"), "ta sama obrona")
+	assert_eq(CastleSync.castle_data({"defense": plan.to_dict()}, null).get("defense"), plan.to_dict(), "obrona w zamku")
 	return true
 
 

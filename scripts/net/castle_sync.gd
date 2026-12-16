@@ -1,6 +1,6 @@
 class_name CastleSync
 extends RefCounted
-## Synchronizacja zamku i obrony z serwerem (#23, seed terenu z #166). Logika bez sieci: treści
+## Synchronizacja zamku (razem z obroną) z serwerem (#23, seed terenu z #166). Logika bez sieci: treści
 ## żądań, decyzja po odczycie wiersza z serwera i stan rewizji na telefonie. Sieć prowadzi
 ## `SupabaseClient`.
 ##
@@ -18,7 +18,6 @@ extends RefCounted
 ## z serwera razem z seedem terenu i tożsamością z onboardingu (#228).
 
 const CASTLES_PATH := "/rest/v1/castles"
-const DEFENSE_PATH := "/rest/v1/defense_layouts"
 const PLAYERS_PATH := "/rest/v1/players"
 ## Reset zamku przy „Zacznij od nowa” (#560, ADR 0050): Edge Function usuwa zamek, a gra zakłada go od nowa.
 const RESET_PATH := "/functions/v1/castle_reset"
@@ -182,15 +181,6 @@ static func insert_path() -> String:
 	return "%s?select=%s" % [CASTLES_PATH, SELECT_PUSH]
 
 
-## Zapis układu obrony (wiersz w `defense_layouts`, z którego `start_attack` robi kopię dla ataku).
-static func defense_path(player_id: String) -> String:
-	return "%s?player_id=eq.%s&select=player_id" % [DEFENSE_PATH, player_id]
-
-
-static func defense_insert_body(player_id: String, save_version: int, defense: Dictionary) -> Dictionary:
-	return {"player_id": player_id, "save_version": save_version, "data": defense}
-
-
 static func nickname_path(player_id: String) -> String:
 	return "%s?id=eq.%s" % [PLAYERS_PATH, player_id]
 
@@ -311,12 +301,6 @@ static func castle_data(save: Dictionary, identity: PlayerProfile.Identity = nul
 	if identity != null:
 		out[PROFILE_KEY] = identity.to_dict()
 	return out
-
-
-## Układ obrony do `defense_layouts.data`: zadania oddziałów, pułapki i priorytet wież (#19, #20, #100).
-static func defense_data(save: Dictionary) -> Dictionary:
-	var d: Variant = save.get("defense", {})
-	return (d as Dictionary).duplicate(true) if d is Dictionary else {}
 
 
 ## Zapis lokalny (jak `SaveGame.to_dict`) z wiersza serwera albo pusty słownik, gdy wiersz się nie

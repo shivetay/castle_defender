@@ -67,7 +67,7 @@ test (`test-env up`, nowy APK i poprzedni APK na serwerze testowym) → serwer n
 | `supabase/tests/database/` | pgTAP (RLS i sanity); CI job „Testy bazy” |
 
 Zapis zamku (`UPDATE castles`) pomija przy zapisie gracza sprawdzenia części `data`, które się nie zmieniły
-(zwykły zapis co 15 s zmienia tylko `economy` i `goods`), a bilans surowców, towary, rate limit i łup liczą się
+(zwykły zapis, najwyżej co 45 s według [[ADR/0173-zapis-zamku-co-45-s-bez-osobnej-obrony|ADR 0173]], zmienia tylko `economy` i `goods`), a bilans surowców, towary, rate limit i łup liczą się
 zawsze ([[ADR/0036-zapis-zamku-pomija-niezmienione-czesci|ADR 0036]]). Koszt zapisu mierzy `tools/bench_castle_push.sh`
 (lokalny klaster, porównanie wersji przez `BENCH_UNTIL`).
 

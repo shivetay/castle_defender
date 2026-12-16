@@ -966,11 +966,12 @@ w sekcji „Następny etap”.
     tylko `save_version` i `data`. Edge Function `start_attack` zwraca `map_seed`
     obrońcy osobno od `battle_seed`; atakujący buduje teren z `AttackStart.terrain_map`.
   - **Synchronizacja zamku (#23, `CastleSync`):** zamek (budynki, ekonomia, kolejka, badania, towary,
-    armia, plan ataku, tożsamość w `profile`) idzie do `castles.data`, a układ obrony (zadania, pułapki,
-    priorytet wież) także do `defense_layouts`, z którego `start_attack` robi kopię. Przy połączeniu klient
-    raz czyta swój zamek, potem zapisuje najwyżej co 15 s (przy wyjściu z gry od razu) z filtrem
+    armia, plan ataku, tożsamość w `profile`) i układ obrony idą do `castles.data`. Obronę do
+    `defense_layouts`, z którego `start_attack` robi kopię, przepisuje serwer przy zapisie zamku (ADR 0051).
+    Przy połączeniu klient raz czyta swój zamek, potem zapisuje najwyżej co 45 s (ADR 0173; przy wyjściu
+    z gry, ataku i zakupach od razu) z filtrem
     `revision=eq.<znana rewizja>`; rewizję zna telefon z `user://sync.json`. Serwer przy zapisie gracza
-    pomija sprawdzenia części, które się nie zmieniły (#483, ADR 0036), więc zwykły zapis co 15 s kosztuje
+    pomija sprawdzenia części, które się nie zmieniły (#483, ADR 0036), więc zwykły zapis kosztuje
     bazę ~25 ms zamiast ~190 ms (benchmark `tools/bench_castle_push.sh`).
   - **Konflikty:** zapis, który nie trafił w wiersz (ktoś zapisał w międzyczasie), czyta zamek od nowa.
     Serwer wygrywa, gdy ma nowszą rewizję niż ta, od której zaczął stan na telefonie (kopia zapasowa,

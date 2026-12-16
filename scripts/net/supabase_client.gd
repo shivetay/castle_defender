@@ -6,7 +6,7 @@ extends Node
 ## mieć w kliencie) stoi w stanie DISABLED i nie wysyła niczego.
 ## Klient nie jest zaufany (skill `pvp-anti-cheat`): to konto służy tylko do zapisu własnych danych
 ## przez RLS, a wynik ataku, łup i ranking liczy serwer. Tokenów i odpowiedzi API nie logujemy.
-## W ONLINE synchronizuje zamek i obronę z serwerem (#23, logika w `CastleSync`): przy połączeniu czyta
+## W ONLINE synchronizuje zamek (razem z obroną) z serwerem (#23, logika w `CastleSync`): przy połączeniu czyta
 ## własny zamek, potem zapisuje zmiany najwyżej co `PUSH_INTERVAL_S` z kontrolą rewizji, a po reinstalacji
 ## przywraca zamek z serwera (`castle_restored`).
 
@@ -159,7 +159,7 @@ enum State { DISABLED, CONNECTING, ONLINE, OFFLINE }
 enum Outcome { OK, REJECTED, NETWORK }
 enum Call { NONE, SIGNUP, REFRESH }
 ## Kroki synchronizacji zamku (#23): odczyt, założenie, zapis z rewizją, obrona i nick.
-enum CastleCall { NONE, GET, INSERT, PUSH, DEFENSE_PATCH, DEFENSE_INSERT, NICKNAME, SEASON }
+enum CastleCall { NONE, GET, INSERT, PUSH, NICKNAME, SEASON }
 ## Żądanie ataku na gracza w toku (#240).
 enum AttackCall { NONE, START, FINISH, LAUNCH, REPLAY, WAVE_START, WAVE_FINISH }
 ## Żądanie zwiadu w toku (#28).
@@ -191,8 +191,8 @@ const TIMEOUT_S := 15.0
 const SIGNUP_PATH := "/auth/v1/signup"
 const REFRESH_PATH := "/auth/v1/token?grant_type=refresh_token"
 ## Zamek idzie na serwer najwyżej raz na tyle sekund (zapis lokalny jest dużo częstszy);
-## przy wyjściu z gry `flush()` wysyła od razu.
-const PUSH_INTERVAL_S := 15.0
+## przy wyjściu z gry i przed akcją, która liczy się z kopii na serwerze, `flush()` wysyła od razu (ADR 0173).
+const PUSH_INTERVAL_S := 45.0
 ## Ile razy z rzędu zapis może trafić na konflikt rewizji, zanim klient poczeka na nowy zapis.
 const MAX_CONFLICTS := 3
 ## Kod Postgresa w odpowiedzi PostgREST (409) przy naruszeniu klucza obcego: wiersza gracza już nie ma.
@@ -375,14 +375,15 @@ var _castle_data: Dictionary = {}
 var castle_stamp := 0
 var _sent_stamp := 0
 var _saved_stamp := 0
-var _defense_data: Dictionary = {}
 var _nickname := ""
 ## Czy gracz ma tożsamość z onboardingu (bez niej zamek nie idzie na serwer, ale może z niego wrócić).
 var _can_push := false
 ## Najnowszy stan nie jest jeszcze na serwerze. Gdy żądanie trwa, nowy zapis tylko podmienia dane.
 var _castle_dirty := false
-## Zamek jest na serwerze, ale obrona albo nick nie doszły (błąd po udanym zapisie zamku): ponowić je.
-var _defense_dirty := false
+## Zamek jest na serwerze, ale nick nie doszedł (błąd po udanym zapisie zamku): ponowić go.
+var _nickname_dirty := false
+## Trwa obsługa odpowiedzi na zapis zamku (#801): zapis z niej czeka na jej koniec.
+var _castle_settling := false
 ## Rewizja zamku, który właśnie wraca na telefon; trafia do `sync.json` dopiero po `confirm_restore`.
 var _pull_revision := -1
 ## Konto, dla którego w tej sesji odczytano zamek z serwera (pusty: trzeba odczytać).
@@ -432,7 +433,6 @@ var ruler_requests: Array[Dictionary] = []
 var treasury_requests: Array[Dictionary] = []
 var _sent_save_version := 0
 var _sent_data: Dictionary = {}
-var _sent_defense: Dictionary = {}
 var _sent_nickname := ""
 
 
@@ -848,7 +848,7 @@ func clear_update_block() -> void:
 ## woła to też po wejściu w ONLINE). Zapis idzie najwyżej co `PUSH_INTERVAL_S`; w trakcie żądania
 ## nowy stan tylko podmienia poprzedni, więc częsty zapis lokalny niczego nie gubi.
 ## `nickname` pusty i `can_push` false: gracz bez tożsamości, zamek może tylko wrócić z serwera.
-func sync_castle(map_seed: int, save_version: int, data: Dictionary, defense: Dictionary = {},
+func sync_castle(map_seed: int, save_version: int, data: Dictionary,
 		nickname: String = "", can_push: bool = true) -> void:
 	if not CastleSync.is_valid_map_seed(map_seed):
 		return
@@ -856,7 +856,6 @@ func sync_castle(map_seed: int, save_version: int, data: Dictionary, defense: Di
 	_castle_save_version = save_version
 	_castle_data = data
 	castle_stamp += 1
-	_defense_data = defense
 	_nickname = nickname
 	_can_push = can_push
 	_castle_dirty = true
@@ -2236,7 +2235,7 @@ func _forget_castle() -> void:
 	sync_state.season = season
 	sync_state.save(sync_path)
 	_castle_dirty = false
-	_defense_dirty = false
+	_nickname_dirty = false
 	_force_pull = false
 	_base_revision = -1
 
@@ -2454,7 +2453,7 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 		return
 	var outcome := outcome_of(result, code)
 	if outcome != Outcome.OK:
-		if (call == CastleCall.INSERT or call == CastleCall.DEFENSE_INSERT) and player_missing(code, body):
+		if call == CastleCall.INSERT and player_missing(code, body):
 			# wiersza gracza nie ma, więc żaden zapis już nie przejdzie (#501): bez pętli konfliktów
 			_account_lost()
 			return
@@ -2466,12 +2465,6 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			return
 		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT):
 			_castle_rejected(call)
-			return
-		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.DEFENSE_PATCH or call == CastleCall.DEFENSE_INSERT):
-			# obrona inna niż w zamku na serwerze (#421, `defense_mismatch`): ta sama nie przejdzie, więc jak
-			# przy konflikcie czytamy zamek od nowa i zapisujemy go razem z obroną
-			_defense_dirty = false
-			_castle_conflict()
 			return
 		_castle_failed(call, code)
 		if call == CastleCall.GET:
@@ -2492,10 +2485,9 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			_conflicts = 0
 			_castle_saved(revision)
 			_saved_stamp = _sent_stamp
-			# obrona zajmuje kanał przed sygnałami (#801): zapis zamku z ich obsługi czeka na koniec łańcucha
-			# (`_castle_pump` po nicku), zamiast iść w trakcie tej odpowiedzi i zgubić odpowiedź na siebie
-			_castle_send(CastleCall.DEFENSE_PATCH, HTTPClient.METHOD_PATCH, CastleSync.defense_path(user_id()),
-					CastleSync.update_body(_sent_save_version, _sent_defense), true)
+			# zapis zamku z obsługi sygnałów czeka na jej koniec (#801), zamiast iść w trakcie tej odpowiedzi; układ
+			# obrony zapisuje serwer razem z zamkiem (ADR 0051)
+			_castle_settling = true
 			var delta := CastleSync.loot_from_rows(rows)
 			# utrzymanie machin (#535) idzie osobnym sygnałem z własnym komunikatem, a nie jako strata w łupie
 			var charged := CastleSync.siege_charged_from_rows(rows)
@@ -2512,13 +2504,7 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			var doctrine := CastleSync.doctrine_from_rows(rows)
 			if not doctrine.is_empty():
 				doctrine_synced.emit(doctrine[0], doctrine[1])
-		CastleCall.DEFENSE_PATCH:
-			if CastleSync.first_row(rows).is_empty():
-				_castle_send(CastleCall.DEFENSE_INSERT, HTTPClient.METHOD_POST, CastleSync.DEFENSE_PATH,
-						CastleSync.defense_insert_body(user_id(), _sent_save_version, _sent_defense), false)
-			else:
-				_castle_send_nickname()
-		CastleCall.DEFENSE_INSERT:
+			_castle_settling = false
 			_castle_send_nickname()
 		CastleCall.SEASON:
 			_castle_on_season(CastleSync.first_row(rows))
@@ -2533,7 +2519,8 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 func _castle_pump() -> void:
 	if update_blocked:
 		return
-	if _castle_call != CastleCall.NONE or _castle_hold or not (_castle_dirty or _defense_dirty):
+	if _castle_call != CastleCall.NONE or _castle_settling or _castle_hold \
+			or not (_castle_dirty or _nickname_dirty):
 		return
 	if not is_online() or (_rest == null and not fake_transport) or user_id().is_empty():
 		return
@@ -2545,7 +2532,9 @@ func _castle_pump() -> void:
 	if _castle_dirty:
 		_castle_push()
 	else:
-		_defense_push()
+		_nickname_dirty = false
+		_sent_nickname = _nickname
+		_castle_send_nickname()
 
 
 ## Decyzja po odczycie zamku; true, gdy zamek wraca z serwera (`castle_restored`).
@@ -2585,7 +2574,7 @@ func _castle_on_get(row: Dictionary) -> bool:
 			# znacznik restore_pending nie pozwala nadpisać serwera starym zamkiem z telefonu
 			_castle_hold = true
 			_castle_dirty = false
-			_defense_dirty = false
+			_nickname_dirty = false
 			_pull_revision = int(row.get("revision", 0))
 			if sync_state.player_id != uid:
 				sync_state.player_id = uid
@@ -2618,7 +2607,7 @@ func _castle_on_season(row: Dictionary) -> void:
 	if not reset.is_empty():
 		_castle_hold = true
 		_castle_dirty = false
-		_defense_dirty = false
+		_nickname_dirty = false
 		season_reset.emit(int(reset[0]), int(reset[1]))
 		return
 	if CastleSync.reset_unseen(row, sync_state.revision_for(uid), sync_state.force_push):
@@ -2654,20 +2643,11 @@ func _castle_push() -> void:
 	if _base_revision < 0:
 		_base_revision = sync_state.revision_for(user_id())
 	_castle_dirty = false
-	_defense_dirty = false
+	_nickname_dirty = false
 	_capture_sent()
 	_push_wait = PUSH_INTERVAL_S
 	_castle_send(CastleCall.PUSH, HTTPClient.METHOD_PATCH, CastleSync.push_path(user_id(), _base_revision),
 			CastleSync.update_body(_sent_save_version, _sent_data), true)
-
-
-## Ponawia samą obronę i nick (zamek już jest na serwerze), z najnowszego stanu z gry.
-func _defense_push() -> void:
-	_defense_dirty = false
-	_capture_sent()
-	_push_wait = PUSH_INTERVAL_S
-	_castle_send(CastleCall.DEFENSE_PATCH, HTTPClient.METHOD_PATCH, CastleSync.defense_path(user_id()),
-			CastleSync.update_body(_sent_save_version, _sent_defense), true)
 
 
 ## Zamek na serwerze ma rewizję `revision` i jest zgodny z telefonem.
@@ -2734,7 +2714,7 @@ func _account_lost() -> void:
 	_checked_user = ""
 	_castle_hold = true
 	_castle_dirty = false
-	_defense_dirty = false
+	_nickname_dirty = false
 	_force_pull = false
 	_push_wait = 0.0
 	_base_revision = -1
@@ -2766,11 +2746,13 @@ func _castle_failed(call: int, code: int) -> void:
 		_castle_dirty = true
 	if call == CastleCall.GET or call == CastleCall.SEASON or call == CastleCall.INSERT:
 		_checked_user = ""
-	if call == CastleCall.DEFENSE_PATCH or call == CastleCall.DEFENSE_INSERT or call == CastleCall.NICKNAME:
-		# zamek już jest na serwerze, a start_attack kopiuje obronę z defense_layouts: ponowić obronę
-		_defense_dirty = true
 	_failures_castle += 1
-	_push_wait = float(retry_delay(_failures_castle))
+	var wait := float(retry_delay(_failures_castle))
+	if call == CastleCall.NICKNAME:
+		# zamek już doszedł: odrzucany nick nie może skracać przerwy do następnego zapisu zamku
+		_nickname_dirty = true
+		wait = maxf(wait, _push_wait)
+	_push_wait = wait
 
 
 func _castle_send_nickname() -> void:
@@ -2786,7 +2768,6 @@ func _capture_sent() -> void:
 	_sent_save_version = _castle_save_version
 	_sent_data = _castle_data
 	_sent_stamp = castle_stamp
-	_sent_defense = _defense_data
 	_sent_nickname = _nickname
 
 
