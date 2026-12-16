@@ -10,6 +10,9 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 const FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
+/** Przerwy przed ponowieniem wysyłki (ms): push jest już oznaczony jako wysłany, więc inny tick go nie powtórzy. */
+const RETRY_DELAYS_MS = [1000, 3000];
+
 type ServiceAccount = { project_id: string; client_email: string; private_key: string };
 
 let cachedToken = "";
@@ -169,6 +172,26 @@ function attackRowPayload(row: PushRow): Record<string, unknown> {
 }
 
 /**
+ * Jedna wysyłka do FCM; chwilową awarię (błąd sieci, 5xx) ponawia po `RETRY_DELAYS_MS`. Powtórzony push zastępuje
+ * poprzedni (ten sam tag), więc ponowienie nie daje dwóch powiadomień. Po ostatniej próbie błąd sieci rzuca dalej.
+ */
+async function sendWithRetry(url: string, init: RequestInit): Promise<Response> {
+  for (const delay of RETRY_DELAYS_MS) {
+    try {
+      const res = await fetch(url, init);
+      if (res.status < 500) {
+        return res;
+      }
+      await res.body?.cancel();
+    } catch {
+      // błąd sieci: ponowienie niżej
+    }
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+  return await fetch(url, init);
+}
+
+/**
  * Wysyła do tokenu każdego wiersza wiadomość z `payload(wiersz)`; martwe tokeny usuwa `push_token_drop`.
  * Błąd sieci przy jednym tokenie nie przerywa pozostałych. Zwraca liczbę udanych wysyłek.
  */
@@ -188,7 +211,7 @@ async function sendRows<T extends { token: string }>(
   const url = `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(sa.project_id)}/messages:send`;
   const sent = await Promise.all(rows.map(async (row): Promise<number> => {
     try {
-      const res = await fetch(url, {
+      const res = await sendWithRetry(url, {
         method: "POST",
         headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
         body: JSON.stringify(payload(row)),
