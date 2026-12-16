@@ -21,8 +21,10 @@ to 2. fala. Przy 3 i 4 nie wiadomo, gdzie kończy się 2. fala, a od tego zależ
    miejsce, a potem 6 s po zwolnieniu miejsca. Fala nie czeka na koniec poprzedniej. Bitwa trwa 180 s.
 4. Gracz ustala wielkość każdej fali. Skład z pustą falą w środku nie przechodzi: „Dalej” mówi,
    która fala jest pusta, bo przesunięta fala weszłaby z innego obozu, niż pokazuje zakładka. Gdy fala z zapisu straci
-   wszystkie oddziały, znika, a następne się przesuwają. Bez wyboru fale wypełniają
-   się po kolei, a nowy oddział idzie do pierwszej fali od 2., w której się mieści.
+   wszystkie oddziały, znika, a następne się przesuwają. Bez wyboru wypełnia się
+   tylko fala 1, a resztę gracz przydziela sam (zmiana właścicielki z 16.12.2026 po teście na 0.22.0: wcześniej
+   wypełniały się wszystkie po kolei i do pełnej fali 3 nie dało się nic dodać). Nowy oddział idzie do pierwszej
+   fali od 2., w której się mieści.
 5. Plan dotyczy tylko 1. fali. Następne biorą z niej rozkazy jak w ADR 0070, a parzyste z obozu 2 jak w ADR 0171.
 6. Przy 3 i 4 falach gra wysyła też wielkości fal (`waves`). Serwer sprawdza, że każda ma 1..limit oddziałów, a razem dają
    całą armię, i zapisuje je w `attacks.attacker_waves`. Worker i powtórka dostają je z ataku. Atak z najwyżej dwiema
@@ -69,7 +71,7 @@ z domyślnymi manewrami. Próba jest mała (4 bitwy na wiersz) i nie mówi nic o
   ([[ADR/0008-wersja-symulacji-ataku-z-klienta|ADR 0008]]).
 - Limit ataku przestaje hamować dużą armię, więc atak od epoki II może być liczniejszy. Do sprawdzenia przy pomiarze
   wygranych (#723).
-- Bez wyboru gracza gra wysyła całą armię, która mieści się w 4 falach, a nie w 2.
+- Kto od razu kliknie „Dalej”, wysyła tylko falę 1, a nie całą armię.
 
 ## Dotknięte notatki
 

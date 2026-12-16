@@ -20,7 +20,7 @@ func test_toggle_respects_limits() -> bool:
 	var b := rec.add_squad(U.AXE_WARRIOR, 5)
 	var ballista := rec.add_squad(U.BALLISTA, 1)
 	var p := _picker(rec, [[a, b], []], [2, 30, 60] as Array[int])
-	assert_eq(p.toggle(ballista), AttackPick.limit_message(AttackPick.Limit.AGE), "trzeci oddział ponad limit fali")
+	assert_eq(p.toggle(ballista), Lang.t(ArmyPicker.FULL_HINT) % 1, "trzeci oddział ponad limit fali")
 	assert_eq(p.waves, [[a, b], [], [], []], "wybór bez zmian")
 	assert_eq(p.toggle(a), "", "odznaczenie zawsze przechodzi")
 	assert_eq(p.toggle(ballista), "", "teraz balista się mieści")
@@ -45,7 +45,7 @@ func test_toggle_moves_between_waves() -> bool:
 	assert_eq(p.toggle(a), "", "z 1. fali do 2.")
 	assert_eq(p.waves, [[b], [c, a], [], []], "kolejność wejścia w fali")
 	assert_eq(p.wave_of(a), 1, "a w 2. fali")
-	assert_eq(p.toggle(b), AttackPick.limit_message(AttackPick.Limit.AGE), "3. oddział ponad limit 2. fali")
+	assert_eq(p.toggle(b), Lang.t(ArmyPicker.FULL_HINT) % 2, "3. oddział ponad limit 2. fali")
 	assert_eq(p.toggle(c), "", "własny wypada")
 	assert_eq(p.waves, [[b], [a], [], []], "c wolny")
 	assert_eq(p.wave_of(c), -1, "c nie idzie")
@@ -72,6 +72,33 @@ func test_gap_blocks_confirm() -> bool:
 	assert_eq(hints, [Lang.t(ArmyPicker.GAP_HINT) % 2, Lang.t(ArmyPicker.GAP_HINT) % 3, Lang.t(ArmyPicker.EMPTY_HINT)] as Array[String],
 			"komunikat wskazuje pustą falę")
 	assert_eq(got, [[[a], [b], [c], []]], "przechodzi tylko skład bez luki")
+	return true
+
+
+## Repro z zamku test10 (0.22.0): 15 oddziałów przy limicie 5 na falę. Na początku wypełniona jest tylko fala 1, więc
+## wolny oddział od razu wchodzi do fali 3; lista zaczyna się od oddziałów wybranej fali, potem wolne, potem reszta.
+func test_fresh_army_fills_third_wave() -> bool:
+	var rec := Recruitment.new()
+	for i in 15:
+		rec.add_squad(U.AXE_WARRIOR, 4)
+	var caps: Array[int] = [5, 100, 999]
+	var p := _picker(rec, AttackPick.new().resolve_waves(rec, [] as Array[int], caps), caps)
+	assert_eq(p.waves, [[1, 2, 3, 4, 5], [], [], []], "na początku tylko fala 1")
+	p._activate(ArmyPicker.Target.TAB + 1)
+	assert_eq(p.page_ids(), [6, 7, 8, 9, 10, 11] as Array[int], "pusta fala: najpierw wolne")
+	p._activate(ArmyPicker.Target.ROW)
+	assert_eq(p.page_ids()[0], 6, "wiersze nie skaczą po dotknięciu")
+	p.page = 1
+	p._activate(ArmyPicker.Target.TAB + 2)
+	assert_eq(p.page, 0, "zakładka wraca na 1. stronę")
+	p._activate(ArmyPicker.Target.ROW + 1)
+	p._activate(ArmyPicker.Target.ROW)
+	assert_eq(p.waves, [[1, 2, 3, 4, 5], [6], [8, 7], []], "wolne oddziały w fali 3")
+	p._activate(ArmyPicker.Target.TAB + 2)
+	assert_eq(p.rows_order, [8, 7, 9, 10, 11, 12, 13, 14, 15, 1, 2, 3, 4, 5, 6] as Array[int], "fala 3, wolne, inne fale")
+	p._activate(ArmyPicker.Target.TAB)
+	assert_eq(p.toggle(9), Lang.t(ArmyPicker.FULL_HINT) % 1, "pełna fala mówi, co zrobić")
+	p.free()
 	return true
 
 
@@ -105,7 +132,7 @@ func test_counter_fits_and_counts() -> bool:
 	var text := ArmyPicker.counter_text(rec, [[a], [b]], [8, 999, 999] as Array[int])
 	assert_eq(text, "Razem: 151 ludzi, miejsca 11/999, Ży 26/999", "ludzie (#862), miejsca i żywność obu fal (ADR 0145: ×2)")
 	assert_true(PixelFont.text_width(text) <= int(RIGHT - LEFT), "licznik mieści się w 320 px")
-	for t: String in [ArmyPicker.HINT, ArmyPicker.EMPTY_HINT, ArmyPicker.GAP_HINT]:
+	for t: String in [ArmyPicker.HINT, ArmyPicker.EMPTY_HINT, ArmyPicker.GAP_HINT, ArmyPicker.FULL_HINT]:
 		assert_true(PixelFont.text_width(t) <= int(RIGHT - LEFT), "podpowiedź mieści się: %s" % t)
 	return true
 
@@ -141,7 +168,7 @@ func test_pages_and_touch_targets() -> bool:
 	assert_eq(ArmyPicker.page_count(p.ids.size()), 2, "8 oddziałów na 2 stronach")
 	assert_eq(p.page_ids().size(), ArmyPicker.ROWS, "pełna pierwsza strona")
 	p.page = 1
-	assert_eq(p.page_ids(), p.ids.slice(ArmyPicker.ROWS), "reszta na drugiej")
+	assert_eq(p.page_ids(), p.rows_order.slice(ArmyPicker.ROWS), "reszta na drugiej")
 	var row := ArmyPicker.row_rect(LEFT, RIGHT, ArmyPicker.ROWS - 1)
 	assert_true(row.size.y >= 12, "wiersz co najmniej 12 px")
 	assert_true(row.end.y < ArmyPicker.counter_y(VIEW), "lista nad licznikiem")
