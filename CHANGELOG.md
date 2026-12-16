@@ -11,6 +11,12 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.23.0] - 2026-12-16
+
+### Naprawione
+
+- Skład wyprawy: na początku wypełniona tylko fala 1, a pełna fala mówi, co zrobić (#1147) (#1152)
+
 ## [0.22.0] - 2026-12-16
 
 ### Dodane
