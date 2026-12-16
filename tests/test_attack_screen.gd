@@ -99,6 +99,23 @@ func test_map_taps_set_target_and_route() -> bool:
 	return true
 
 
+## Nowy cel (L19): z planu na poprzedni zamek zostają tylko manewry.
+func test_new_target_resets_the_plan() -> bool:
+	var p := AttackPlan.new()
+	var o := p.add(1, M.RANGED, Vector2i(30, 30))
+	o.waypoints.append(Vector2i(20, 20))
+	o.hold = Vector2i(21, 21)
+	o.start = AttackPlan.Start.AFTER_SECONDS
+	o.start_value = 10
+	o.retreat_percent = 50
+	p.side2 = AttackSide.Side.EAST
+	AttackPlanner.new_target(p)
+	var fresh := AttackPlan.new()
+	fresh.add(1, M.RANGED)
+	assert_eq(p.to_dict(), fresh.to_dict(), "jak nowy plan z tym samym manewrem")
+	return true
+
+
 ## Koniec strzałki (domyślnie donżon) da się przenieść na inny budynek; trawa nie zmienia celu.
 func test_end_point_can_be_repositioned() -> bool:
 	var bot := BotCastle.generate(BotCastle.seed_for(1337, 0), 0)

@@ -44,6 +44,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Edge Function, która importuje z `_shared/` | Importowana nazwa istnieje w pliku źródłowym (`tools/test_edge_imports.py`); CI nie ma Deno, więc nie sprawdzi tego nic innego. Funkcję wołaną tylko z crona uruchom raz na projekcie testowym | L15 |
 | Wysyłka, którą serwer oznacza jako zrobioną (push), albo stan „wysłano” w grze | Najpierw sprawdź, że da się wysłać (token OAuth), potem oznaczaj. Chwilową awarię ponów na miejscu, a błąd jednego odbiorcy nie przerywa reszty. Zmiana w trakcie zapisu idzie po nim, także po nieudanym | L16 |
 | Stan zgłoszenia do serwera (fala, atak), gdy gracz może zacząć następną bitwę przed odpowiedzią | Pytaj o zgłoszenie tej bitwy, a nie o „jakieś w toku”: nagroda, opłata i wysłany wynik zależą od tego, czyje ono jest. Wynik, który czeka, jest nienadpisywalny. Test zaczyna drugą bitwę przed odpowiedzią o pierwszej | L17 |
+| Stan, który przechodzi na następny cel, bitwę albo ekran (plan ataku, wybór gracza) | Czyści go jedna funkcja dla całego stanu, a test porównuje wynik ze świeżym obiektem, nie pole po polu | L19 |
 
 ## Wpisy
 
@@ -298,3 +299,13 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   (`tools/test_check_migration_order.py`). Na stanie z #1160 pada. Nie złapie migracji scalonej po ostatnim CI; to zamknęłoby
   dopiero wymaganie aktualnej gałęzi przy merge'u (ochrona `main`), czyli decyzja właścicielki.
   Poprawka: migracja dostała numer `20270225120000`.
+
+### L19: start „po 10 s” z poprzedniego planu zatrzymywał oddział w następnym ataku (16.12.2026, atak na produkcji)
+
+- **Objaw:** 5 Toporników z obozu 1 stało 10 s i nie zdążyło do walki, choć gracz planował nowy zamek. Start „po 10 s” mieli
+  też w dwóch poprzednich atakach.
+- **Początek:** `2a92d8c6` (#176, 17.11.2026), pierwszy ekran planu: zmiana celu czyściła cel i trasę, ale nie start i odwrót.
+- **Dlaczego przeszło:** test sprawdzał tylko cel i trasę po „Wyczyść”. Nikt nie sprawdzał, co zostaje po zmianie celu.
+- **Rodzeństwo:** cztery miejsca w `main.gd` czyściły plan osobno, dwa z nich bez stron startu. Wszystkie wołają teraz
+  `AttackPlanner.new_target`. Przycisk „Wyczyść” dalej czyści tylko cel i trasę, jak mówi jego komunikat.
+- **Strażnik:** `tests/test_attack_screen.gd` (`test_new_target_resets_the_plan`) porównuje plan ze świeżym.

@@ -2800,21 +2800,15 @@ func _open_attack(index: int) -> void:
 	var changed := index != attack_target or _player != null
 	attack_target = index
 	if changed:
-		for o in attack_plan.orders:
-			AttackPlanner.clear(o)
-		attack_plan.side = -1  # strona startu (#601) i drugi start (#834) dotyczą tamtego zamku
-		attack_plan.side2 = -1
+		AttackPlanner.new_target(attack_plan)
 	_open_target(_bot(), null)
 
 
-## Ekran planu na zamku `bot` (zamek-bot albo kopia zamku gracza `player`). Zmiana celu czyści cele
-## i trasy oddziałów z planu. Przy graczu plan dotyczy armii wysłanej w `start_attack`, przy bocie armii z tej chwili.
+## Ekran planu na zamku `bot` (zamek-bot albo kopia zamku gracza `player`). Zmiana celu czyści plan
+## (AttackPlanner.new_target). Przy graczu plan dotyczy armii wysłanej w `start_attack`, przy bocie armii z tej chwili.
 func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	if player != null:
-		for o in attack_plan.orders:
-			AttackPlanner.clear(o)  # cele i trasy z innego zamku nie pasują do tej mapy
-		attack_plan.side = -1
-		attack_plan.side2 = -1
+		AttackPlanner.new_target(attack_plan)
 	_player = player
 	_open_sides(bot, player)
 	if player == null:
@@ -3180,8 +3174,7 @@ func _unlock_bot(bot: int) -> void:
 	bots_beaten += 1
 	if bots_beaten < BotRoster.COUNT:
 		attack_target = bots_beaten
-		for o in attack_plan.orders:
-			AttackPlanner.clear(o)  # cel i trasa dotyczyły zdobytego zamku
+		AttackPlanner.new_target(attack_plan)
 
 
 ## Odblokowanie wstrzymane do odpowiedzi serwera (#417) wchodzi teraz (`apply`) albo przepada; linia w oknie
@@ -3509,14 +3502,13 @@ func _apply_server_bots(beaten: int) -> void:
 	_save()
 
 
-## Cel Wyprawy poza postępem kampanii wraca na najwyższy odblokowany zamek (bez celów i tras z planu).
+## Cel Wyprawy poza postępem kampanii wraca na najwyższy odblokowany zamek (z czystym planem).
 func _fit_attack_target() -> void:
 	var target := BotRoster.unlocked_target(attack_target, bots_beaten)
 	if target == attack_target:
 		return
 	attack_target = target
-	for o in attack_plan.orders:
-		AttackPlanner.clear(o)
+	AttackPlanner.new_target(attack_plan)
 
 
 ## Wysyła wynik wyprawy (pusta treść: nie ma czego wysyłać albo czekamy na start). Treść czeka w pliku

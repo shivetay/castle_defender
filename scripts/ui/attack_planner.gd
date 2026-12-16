@@ -298,6 +298,18 @@ static func clear(o: AttackPlan.Order) -> void:
 	o.hold = AttackPlan.NO_TARGET  # postój znów liczy bitwa (#730)
 
 
+## Plan `p` na nowy zamek-cel: znika wszystko, co dotyczyło poprzedniego (cele, trasy, postoje, start i odwrót
+## oddziałów oraz strony startu, #601, #834). Manewry zostają.
+static func new_target(p: AttackPlan) -> void:
+	for o in p.orders:
+		clear(o)
+		o.start = AttackPlan.Start.NOW
+		o.start_value = 0
+		o.retreat_percent = 0
+	p.side = -1
+	p.side2 = -1
+
+
 ## Start rozkazu na pasku. Wóz (#235) rusza najwcześniej po AttackPlan.WAGON_DELAY_S sekundach,
 ## więc krótszy czas pokazuje się jako to opóźnienie.
 static func start_text(o: AttackPlan.Order) -> String:
