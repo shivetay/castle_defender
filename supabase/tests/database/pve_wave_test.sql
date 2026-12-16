@@ -78,7 +78,7 @@ select is(private.pve_progress('00000000-0000-0000-0000-0000000288a1'), 0, 'licz
 -- ---- gracz nie dotyka przebiegów fal ----
 select pg_temp.as_a();
 set local role authenticated;
-select throws_ok($$select * from public.pve_wave_runs$$, '42501', null, 'gracz nie czyta przebiegów fal');
+select throws_ok($$select * from public.pve_wave_runs$$, '42501', null, 'gracz nie czyta całych wierszy fal (tylko kolumny licznika, #1156)');
 select throws_ok($$insert into public.pve_wave_runs (player_id, wave, status, reward, finished_at)
     values ('00000000-0000-0000-0000-0000000288a1', 4, 'won', '{500, 300, 500, 50}', now())$$,
   '42501', null, 'gracz nie wpisze wygranej fali');

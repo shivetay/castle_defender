@@ -135,6 +135,8 @@ signal tax_claimed(claim: Dictionary, error: String)
 signal tax_percent_set(percent: int, error: String)
 ## Ochrona nowego gracza (#1124): sekundy do jej końca według serwera (0: nie ma jej albo właśnie się skończyła).
 signal newcomer_loaded(left_s: int)
+## Licznik nagród za fale Oblężenia (#1156) dotarł z serwera: `wave_rewards()`.
+signal wave_rewards_loaded
 ## Dar władcy (#49, ADR 0119): stan z serwera albo `ok` = false (brak sieci, błąd, dar niedostępny).
 signal login_reward_loaded(status: LoginRewardNet.Status, ok: bool)
 ## Odbiór Daru władcy: wynik albo kod błędu (`error`, pusty przy sukcesie).
@@ -285,6 +287,16 @@ var _newcomer_user := ""
 var _newcomer_next_ticks := 0
 ## Konto, którego ochrona już się skończyła: jej stan się nie zmieni, więc gra go nie pobiera.
 var _newcomer_ended_user := ""
+## Licznik nagród za fale (#1156) idzie osobnym połączeniem, naraz jedno żądanie.
+var _wave_rewards_http: HTTPRequest
+var _wave_rewards_busy := false
+## Ostatni licznik z serwera (null: nieznany) i konto, którego dotyczy żądanie i licznik.
+var _wave_rewards: WaveRewards = null
+var _wave_rewards_user := ""
+## Najwcześniejsze następne pobranie licznika (Time.get_ticks_msec): po połączeniu i po fali od razu, potem co REFRESH_S.
+var _wave_rewards_next_ticks := 0
+## Licznik zmienił się, gdy żądanie było w drodze: odpowiedź może być stara, więc po niej idzie następne.
+var _wave_rewards_again := false
 ## Dar władcy (#49) idzie osobnym połączeniem, naraz jedno żądanie (LoginRewardNet.Action).
 var _gift: HTTPRequest
 var _gift_call: int = LoginRewardNet.Action.NONE
@@ -400,6 +412,8 @@ var mail_requests: Array[Dictionary] = []
 var tax_requests: Array[Dictionary] = []
 ## Testy: ścieżki żądań ochrony nowego gracza (#1124) poza `sent_requests`, bo stan pobiera się sam po połączeniu.
 var newcomer_requests: Array[String] = []
+## Testy: ile razy gra pytała o licznik nagród za fale (#1156), poza `sent_requests`, bo pobiera się sam.
+var wave_rewards_requests := 0
 ## Testy: żądania Daru władcy (#49) poza `sent_requests` (action, body).
 var gift_requests: Array[Dictionary] = []
 ## Testy: pobrania flag (#280) poza `sent_requests`, żeby nie mieszały się z kolejnością synchronizacji.
@@ -508,6 +522,10 @@ func _ready() -> void:
 	_newcomer.timeout = TIMEOUT_S
 	add_child(_newcomer)
 	_newcomer.request_completed.connect(_on_newcomer_completed)
+	_wave_rewards_http = HTTPRequest.new()
+	_wave_rewards_http.timeout = TIMEOUT_S
+	add_child(_wave_rewards_http)
+	_wave_rewards_http.request_completed.connect(_on_wave_rewards_completed)
 	_gift = HTTPRequest.new()
 	_gift.timeout = TIMEOUT_S
 	add_child(_gift)
@@ -582,6 +600,8 @@ func _process(delta: float) -> void:
 	if state == State.ONLINE and _newcomer_call == NewcomerCall.NONE and ticks >= _newcomer_next_ticks \
 			and _newcomer_ended_user != user_id():
 		_newcomer_send(NewcomerCall.LEFT, NewcomerNet.LEFT_PATH)
+	if state == State.ONLINE and not _wave_rewards_busy and ticks >= _wave_rewards_next_ticks:
+		_wave_rewards_send()
 	if state == State.ONLINE and _gift_call == LoginRewardNet.Action.NONE and ticks >= _gift_next_ticks:
 		load_login_reward()
 	if _push_wait > 0.0:
@@ -1722,6 +1742,52 @@ func _newcomer_send(call: int, path: String) -> bool:
 func _on_newcomer_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_newcomer(_newcomer_call, result, code, body.get_string_from_utf8())
+
+
+## Ostatni licznik nagród za fale (#1156) obecnego konta albo null, gdy gra go jeszcze nie zna.
+func wave_rewards() -> WaveRewards:
+	return _wave_rewards if _wave_rewards_user == user_id() else null
+
+
+## Świeży licznik nagród za fale przy następnej klatce (otwarcie okna Oblężenia, koniec fali, powrót do gry).
+func refresh_wave_rewards() -> void:
+	_wave_rewards_next_ticks = 0
+	_wave_rewards_again = _wave_rewards_busy
+
+
+## Obsługa odpowiedzi licznika (bez sieci, wołana też z testów). Przy błędzie zostaje poprzedni licznik.
+func handle_wave_rewards(result: int, code: int, body: String) -> void:
+	_wave_rewards_busy = false
+	var again := _wave_rewards_again or _wave_rewards_user != user_id()
+	_wave_rewards_again = false
+	_wave_rewards_next_ticks = 0 if again else Time.get_ticks_msec() + WaveRewards.REFRESH_S * 1000
+	if again or outcome_of(result, code) != Outcome.OK:
+		return
+	var loaded := WaveRewards.parse(SupabaseConfig.parse_json(body), Time.get_ticks_msec())
+	if loaded == null:
+		return
+	_wave_rewards = loaded
+	wave_rewards_loaded.emit()
+
+
+func _wave_rewards_send() -> void:
+	if not is_online() or user_id().is_empty() or (_wave_rewards_http == null and not fake_transport):
+		return
+	_wave_rewards_busy = true
+	if _wave_rewards_user != user_id():
+		_wave_rewards = null
+		_wave_rewards_user = user_id()
+	if fake_transport:
+		wave_rewards_requests += 1
+		return
+	var err := _wave_rewards_http.request(config.url + WaveRewards.STATUS_PATH, rest_headers(), HTTPClient.METHOD_POST, "{}")
+	if err != OK:
+		handle_wave_rewards(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+
+
+func _on_wave_rewards_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_wave_rewards(result, code, body.get_string_from_utf8())
 
 
 ## Stan Daru władcy (#49, akcja `status`); odpowiedź w `login_reward_loaded`. False: brak sieci albo inne żądanie

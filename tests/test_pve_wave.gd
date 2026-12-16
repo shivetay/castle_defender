@@ -50,6 +50,66 @@ func test_finish_before_start() -> bool:
 	return true
 
 
+## Wynik, który czeka na odpowiedź na start, zostaje: koniec następnej bitwy go nie nadpisuje.
+func test_queued_result_is_kept() -> bool:
+	var w := WaveReport.new()
+	w.begin(6)
+	w.finish(true)
+	assert_true(w.finish(false).is_empty(), "drugi koniec nic nie wysyła")
+	assert_eq(w.on_started(_start(6), ""), {"wave_id": WAVE_ID, "won": true}, "na serwer idzie pierwszy wynik")
+	return true
+
+
+## Fala zaczęta, gdy wynik poprzedniej czeka na serwer, idzie bez niego: bez nagrody i bez Pomiń za złoto.
+func test_next_wave_does_not_use_previous_report() -> bool:
+	var main: Node2D = MAIN.new()
+	for started: bool in [false, true]:
+		main._wave.begin(6)
+		main._wave_is_current = true
+		assert_true(main._wave_online() and main._battle_online(), "zgłoszona fala idzie przez serwer")
+		main._wave.finish(true)
+		if started:
+			main._wave.on_started(_start(6), "")
+		main._wave_begin(7)
+		assert_true(main._wave.online(), "poprzednie zgłoszenie trwa")
+		assert_true(not main._wave_online(), "następna fala nie obiecuje nagrody")
+		assert_true(not main._battle_online(), "i nie da się jej pominąć za złoto")
+		assert_eq(main._wave.wave, 6, "zgłoszenie dalej dotyczy poprzedniej fali")
+	main.free()
+	return true
+
+
+## Wyprawa bez serwera, gdy wynik poprzedniej jest ponawiany: nie liczy się jako wyprawa przez serwer.
+func test_next_raid_does_not_use_previous_report() -> bool:
+	var main: Node2D = MAIN.new()
+	main._attacking = true
+	main._pve.begin(0, [])
+	main._pve.on_started({"id": WAVE_ID, "bot_idx": 0}, "")
+	assert_true(main._battle_online(), "wyprawa przyjęta przez serwer")
+	main._pve.resume({"attack_id": WAVE_ID})
+	assert_true(not main._pve.is_idle(), "poprzedni wynik w drodze")
+	assert_true(not main._battle_online(), "następna wyprawa nie obiecuje łupu")
+	main.free()
+	return true
+
+
+## Wynik fali z dopiskiem o doświadczeniu generała mieści się w pasku po polsku i po angielsku.
+func test_result_with_xp_fits() -> bool:
+	Lang.load_translations()
+	for locale: String in ["pl", "en"]:
+		Lang.locale = locale
+		for wave: int in [0, 4, 9, 26, PveWaves.MAX_WAVE]:
+			for fallen: int in [0, 80]:
+				for t: String in [MAIN.wave_end_message(wave, true, PveWaves.reward(wave), fallen),
+						MAIN.wave_end_message(wave, false, [] as Array[int], fallen),
+						TutorialGoals.done_message(PveWaves.reward(wave), fallen)]:
+					var full: String = MAIN.with_xp_if_fits(t, 20)
+					assert_true(full.begins_with(t), "wynik zostaje cały")
+					assert_true(PixelFont.text_width(full) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % full)
+	Lang.locale = "pl"
+	return true
+
+
 ## Odmowa startu albo odpowiedź o inną falę: bez wyniku na serwer i ze znacznikiem porażki.
 func test_start_rejected() -> bool:
 	var w := WaveReport.new()

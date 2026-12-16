@@ -321,9 +321,10 @@ const LOSS_PREFIX := "Straty z najazdu: "
 const SIEGE_UPKEEP_TEXT := "Utrzymanie machin: -%d złota"
 const WAVE_REWARD_PREFIX := "Nagroda za falę: "
 const GOODS_REWARD_NOTE := "+towary"
-## Serwer nie przyjął fali po samouczku, bo dziś nagrodził już PveWaves.ENDLESS_DAILY_REWARDS (#843).
+## Serwer nie przyjął fali po samouczku, bo w ostatnich 24 h nagrodził już tyle, ile pozwala limit (#843).
 const WAVE_DAILY_LIMIT_ERROR := "wave_daily_limit"
-const WAVE_DAILY_LIMIT_MESSAGE := "Fala bez nagrody: dzisiejsze nagrody fal już były"
+## Dopisek do wyniku fali bez nagrody przez limit (#1156), po wygranej i po przegranej.
+const WAVE_LIMIT_NOTE := "Limit nagród: %d/24 h"
 ## Serwer nie przyjął fali albo jej wyniku (#288): nagrody nie ma.
 const WAVE_FAILED_MESSAGE := "Fala bez gońca: bez nagrody"
 ## Czy trwająca bitwa to atak (inaczej fala PvE).
@@ -387,12 +388,17 @@ var _pve_resumed := false
 var _pve_sending := false
 ## Fala PvE zgłoszona serwerowi (#288): start i wynik, gdy gra jest połączona; nagrodę daje tylko serwer.
 var _wave := WaveReport.new()
+## Czy zgłoszenie `_wave` dotyczy trwającej fali. False, gdy wynik poprzedniej jeszcze czeka na serwer: trwająca idzie
+## wtedy bez serwera, więc nie daje nagrody, nie da się jej pominąć za złoto i nie rusza tamtego wyniku.
+var _wave_is_current := false
 ## Wynik fali czeka na odpowiedź `pve_wave`.
 var _wave_sending := false
 ## Serwer przyjął wygraną falę: najbliższy łup z zapisu zamku to nagroda za nią (komunikat).
 var _wave_reward_due := false
 ## Serwer odmówił startu fali po samouczku z powodu limitu dziennego nagród (#843).
 var _wave_limited := false
+## Wynik ostatniej fali zgłoszonej serwerowi z dopiskiem o limicie (#1156): odmowa serwera może przyjść dopiero po bitwie.
+var _wave_limited_message := ""
 
 var _terrain_tex: ImageTexture
 ## Epoka zamku, w której narysowano _terrain_tex (#667); -1 = jeszcze nie narysowano.
@@ -850,6 +856,7 @@ func _ready() -> void:
 	net.siege_synced.connect(_on_siege_synced)
 	net.wave_started.connect(_on_wave_started)
 	net.wave_finished.connect(_on_wave_finished)
+	net.wave_rewards_loaded.connect(_on_wave_rewards_loaded)
 	net.castle_rejected.connect(_on_castle_rejected)
 	net.push_token_saved.connect(_on_push_token_saved)
 	net.shop_loaded.connect(shop_panel.set_groups)
@@ -1222,6 +1229,7 @@ func _notification(what: int) -> void:
 			if net != null:
 				net.refresh_tax()
 				net.refresh_login_reward()
+				net.refresh_wave_rewards()
 			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0023)
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			# Android potrafi zabić aplikację w tle bez ostrzeżenia, więc zapis idzie przy wyjściu
@@ -2000,14 +2008,33 @@ func _on_siege_pressed() -> void:
 	if not problem.is_empty():
 		hud.message = problem
 		return
-	# nagroda tylko za falę, którą przyjmie serwer (#288); bez niego okno mówi, że nagroda jest tylko z siecią
-	var reward: Array[int] = []
-	var goods := {}
-	if _wave_can_go_online():
-		reward = PveWaves.reward(reward_wave_of(pve_cleared, pve_reward_wave), grid.doctrine, grid.ruler_perk)
-		goods = PveWaves.goods_reward(reward_wave_of(pve_cleared, pve_reward_wave))
 	siege_prompt.hint = TutorialHints.active(tutorial_state, pve_cleared)
-	siege_prompt.open(pve_cleared, reward, goods)
+	siege_prompt.open(pve_cleared, _siege_reward(), _siege_goods(), _known_wave_rewards())
+	if net != null:
+		net.refresh_wave_rewards()
+
+
+## Nagroda w oknie Oblężenia: tylko za falę, którą przyjmie serwer (#288); bez niego pusta, a okno mówi, że nagroda
+## jest tylko z siecią.
+func _siege_reward() -> Array[int]:
+	if not _wave_can_go_online():
+		return []
+	return PveWaves.reward(reward_wave_of(pve_cleared, pve_reward_wave), grid.doctrine, grid.ruler_perk)
+
+
+func _siege_goods() -> Dictionary:
+	return PveWaves.goods_reward(reward_wave_of(pve_cleared, pve_reward_wave)) if _wave_can_go_online() else {}
+
+
+## Licznik nagród za fale z serwera (#1156) albo null, gdy gra go nie zna.
+func _known_wave_rewards() -> WaveRewards:
+	return net.wave_rewards() if net != null else null
+
+
+## Nowy licznik z serwera: otwarte okno Oblężenia od razu go pokazuje.
+func _on_wave_rewards_loaded() -> void:
+	if siege_prompt.visible:
+		siege_prompt.show_wave(pve_cleared, _siege_reward(), _siege_goods(), _known_wave_rewards())
 
 
 ## Fala, z której serwer policzy nagrodę za falę `wave`: w samouczku ta sama, po nim kolejna z licznika serwera
@@ -2085,7 +2112,7 @@ static func can_quick(online: bool, replaying: bool, tutorial: bool, running: bo
 func _battle_online() -> bool:
 	if _attacking:
 		return _player != null or _pve.state == PveReport.State.STARTED
-	return _wave.online()
+	return _wave_online()
 
 
 ## Stan przycisku Pomiń w trwającej bitwie (#260).
@@ -2150,6 +2177,27 @@ static func wave_end_message(wave: int, won: bool, reward: Array[int], fallen: i
 	return Lang.t("Fala %d przegrana: wzmocnij obronę") % (wave + 1)
 
 
+## Wynik fali po wyczerpaniu limitu nagród `limit` na 24 h (#1156): ten sam po wygranej i po przegranej, z poległymi.
+static func wave_limited_message(wave: int, won: bool, limit: int, fallen: int, healed: int = 0) -> String:
+	var result := (Lang.t("Fala %d obroniona") if won else Lang.t("Fala %d przegrana")) % (wave + 1)
+	if fallen > 0:
+		result += ", " + Hud.fallen_text(fallen, healed)
+	return result + ". " + Lang.t(WAVE_LIMIT_NOTE) % limit
+
+
+## Komunikat z dopiskiem o PD generała, gdy razem mieszczą się w pasku. Ważniejszy jest wynik
+## z poległymi i nagrodą, a doświadczenie widać też na karcie generała.
+static func with_xp_if_fits(message: String, xp: int) -> String:
+	var full := message + xp_note(xp)
+	return full if PixelFont.text_width(full) <= Hud.MESSAGE_MAX_WIDTH else message
+
+
+## Limit nagród za fale z serwera, a gdy gra go jeszcze nie zna, ten z danych gry.
+func _wave_reward_limit() -> int:
+	var rewards := _known_wave_rewards()
+	return rewards.limit if rewards != null and rewards.limit > 0 else PveWaves.ENDLESS_DAILY_REWARDS
+
+
 func _update_battle() -> void:
 	var b := battle_view.battle
 	_update_skip()
@@ -2178,21 +2226,26 @@ func _update_battle() -> void:
 	# następną, ale nic nie daje.
 	# literał `[]` w trójargumentowym `if` jest nietypowany i nie da się go przypisać do Array[int]
 	var reward: Array[int] = []
-	if won and _wave.online():
+	if won and _wave_online():
 		reward = PveWaves.reward(reward_wave_of(_battle_wave, pve_reward_wave), grid.doctrine, grid.ruler_perk)
-	_wave_send(_wave.finish(won, _quick))
+	if _wave_is_current:
+		_wave_send(_wave.finish(won, _quick))
 	if won:
 		pve_cleared = maxi(pve_cleared, _battle_wave + 1)
 	hud.message = wave_end_message(_battle_wave, won, reward, fallen, healed)
-	if won and _wave_limited:
-		hud.message = Lang.t(WAVE_DAILY_LIMIT_MESSAGE)
+	var limited_message := wave_limited_message(_battle_wave, won, _wave_reward_limit(), fallen, healed)
 	if won and _battle_wave == PveWaves.COUNT - 1:
 		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
 		_give_up_protection()  # koniec samouczka kończy ochronę także po fali bez sieci (ADR 0166)
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
-		hud.message += xp_note(xp)
+		hud.message = with_xp_if_fits(hud.message, xp)
+		limited_message = with_xp_if_fits(limited_message, xp)
+	if _wave_is_current:
+		_wave_limited_message = limited_message
+	if _wave_limited:
+		hud.message = limited_message
 	battle_view.queue_free()
 	battle_view = null
 	_on_battle_states({})  # po bitwie zamek znów jest cały
@@ -3072,7 +3125,7 @@ func _finish_attack(b: Battle) -> void:
 	# łup unoszą ocaleli (#25), bez rezerw, które nie weszły (#691)
 	result.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)))
 	# łup dolicza dopiero serwer (#282): okno pokazuje łup, który czeka na przyjęcie wyniku
-	var online := not _pve.is_idle() and not _pve.failed()
+	var online := _battle_online()  # nie `_pve` w toku: to może być ponawiany wynik poprzedniej wyprawy (L17)
 	var got := PveReport.shown_loot(result.loot, online)
 	var pve_id := _pve.attack_id
 	_pve_send(_pve.finish(result, alive, _quick))  # ranking PvE (#242): punkty doda serwer
@@ -3648,6 +3701,7 @@ static func loot_message(got: Array[int]) -> String:
 ## Wynik poprzedniej fali w drodze albo czekający na ponowienie ma pierwszeństwo (review #290): wtedy nowa
 ## fala idzie bez serwera, a zgłoszenia poprzedniej nie kasujemy.
 func _wave_begin(wave: int) -> void:
+	_wave_is_current = false
 	if _wave_sending or not _wave.is_idle():
 		return
 	_wave.clear()
@@ -3657,6 +3711,12 @@ func _wave_begin(wave: int) -> void:
 		return
 	if net.start_wave(wave):
 		_wave.begin(wave)
+		_wave_is_current = true
+
+
+## Czy trwająca fala idzie przez serwer, więc może dać nagrodę.
+func _wave_online() -> bool:
+	return _wave_is_current and _wave.online()
 
 
 ## Czy fala może teraz zacząć się na serwerze (i dać nagrodę): gra połączona, a kanał fal wolny.
@@ -3687,11 +3747,13 @@ static func wave_wait_ms(body: Dictionary, wave: int, started_ms: int, now_ms: i
 func _on_wave_started(start: Dictionary, error: String) -> void:
 	_wave_started_ms = Time.get_ticks_msec() if error.is_empty() else -1
 	_wave_limited = error == WAVE_DAILY_LIMIT_ERROR
+	if _wave_limited and net != null:
+		net.refresh_wave_rewards()
 	_wave_send(_wave.on_started(start, error))
 	if _wave.failed() and _battle_wave < 0:
 		hud.message = Lang.t(WAVE_FAILED_MESSAGE)  # fala już się skończyła z obiecaną nagrodą
 		if _wave_limited:
-			hud.message = Lang.t(WAVE_DAILY_LIMIT_MESSAGE)
+			hud.message = _wave_limited_message
 
 
 ## Wysyła wynik fali (pusta treść: nie ma czego wysyłać albo czekamy na start).
@@ -3725,6 +3787,7 @@ func _on_wave_finished(reward: Array[int], reward_wave: int, error: String) -> v
 	if error.is_empty() and reward_wave >= 0:
 		pve_reward_wave = clampi(reward_wave + 1, PveWaves.COUNT, PveWaves.MAX_WAVE)
 	if error.is_empty() and net != null:
+		net.refresh_wave_rewards()
 		_wave_reward_due = reward.any(func(v: int) -> bool: return v > 0)
 		_save()
 		net.flush()

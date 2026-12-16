@@ -57,6 +57,17 @@ Fakty z kodu:
   Na projekt w chmurze trzeba ją wgrać razem z Edge Function `pve_wave`; starszy klient dalej działa (pola są opcjonalne).
 - Dalej: ticket na weryfikację fal przez workera, gdy limit dzienny przestanie wystarczać.
 
+## Uzupełnienie (2026-12-16, #1156)
+
+- Limit to kroczące 24 h, a nie doba kalendarzowa: każda nagroda wraca 24 h po swojej wygranej.
+- Gracz widzi limit w oknie Oblężenia („Nagrody fal: 3/5”, po wyczerpaniu czas do następnej nagrody). Stan, limit i czas
+  daje serwer (`public.wave_rewards_status`, migracja `20270225110000_wave_rewards_status.sql`), a egzekwują go dalej tylko
+  `begin_wave` i `end_wave`. `daily_limit` null znaczy „bez limitu” i chowa licznik, więc zmiana limitu nie wymaga nowego APK.
+  Liczba stoi w trzech funkcjach (`begin_wave`, `end_wave`, `wave_rewards_status`) i zmienia się we wszystkich naraz.
+- Gracz dostał odczyt własnych wierszy `pve_wave_runs` (RLS), tylko kolumn `player_id`, `reward_wave` i `finished_at`.
+- Zamki-boty pozostają źródłem do farmienia bez limitu dobowego (decyzja właścicielki). Limit dotyczy tylko fal Oblężenia;
+  jego zniesienie wymaga najpierw weryfikacji fal przez workera.
+
 ## Dotknięte notatki
 
 - [[Serwer]]: fale PvE po samouczku z limitem dziennym i licznikiem serwera.

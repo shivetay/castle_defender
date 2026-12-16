@@ -114,7 +114,8 @@ func test_labels_and_siege_rules() -> bool:
 	for t: String in [MAIN.wave_end_message(PveWaves.MAX_WAVE, true, [] as Array[int], 80),
 			MAIN.wave_end_message(PveWaves.MAX_WAVE, true, top, 80),
 			MAIN.goods_note(MAIN.WAVE_REWARD_PREFIX + "+%s" % Hud.cost_text(top)),
-			MAIN.WAVE_DAILY_LIMIT_MESSAGE, MAIN.wave_start_message(PveWaves.MAX_WAVE), MAIN.wave_start_message(0)]:
+			MAIN.wave_limited_message(PveWaves.MAX_WAVE, true, PveWaves.ENDLESS_DAILY_REWARDS, 80, 12),
+			MAIN.wave_limited_message(PveWaves.MAX_WAVE, false, PveWaves.ENDLESS_DAILY_REWARDS, 80, 12), MAIN.wave_start_message(PveWaves.MAX_WAVE), MAIN.wave_start_message(0)]:
 		assert_true(PixelFont.text_width(t) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % t)
 	return true
 

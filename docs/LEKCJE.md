@@ -43,6 +43,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Limit wpisów na liście z zamku (budynki, zarys, raport), na serwerze i w grze | Limit wynika z reguły gry (np. liczba kratek mapy 64×64), nie z „zamek ma ich mniej”. Po podniesieniu sprawdź limit rozmiaru kolumny, do której lista trafia. Test na zamku z ponad 500 budynkami sprawdza ostatni wpis | L14 |
 | Edge Function, która importuje z `_shared/` | Importowana nazwa istnieje w pliku źródłowym (`tools/test_edge_imports.py`); CI nie ma Deno, więc nie sprawdzi tego nic innego. Funkcję wołaną tylko z crona uruchom raz na projekcie testowym | L15 |
 | Wysyłka, którą serwer oznacza jako zrobioną (push), albo stan „wysłano” w grze | Najpierw sprawdź, że da się wysłać (token OAuth), potem oznaczaj. Chwilową awarię ponów na miejscu, a błąd jednego odbiorcy nie przerywa reszty. Zmiana w trakcie zapisu idzie po nim, także po nieudanym | L16 |
+| Stan zgłoszenia do serwera (fala, atak), gdy gracz może zacząć następną bitwę przed odpowiedzią | Pytaj o zgłoszenie tej bitwy, a nie o „jakieś w toku”: nagroda, opłata i wysłany wynik zależą od tego, czyje ono jest. Wynik, który czeka, jest nienadpisywalny. Test zaczyna drugą bitwę przed odpowiedzią o pierwszej | L17 |
 
 ## Wpisy
 
@@ -265,3 +266,20 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Rodzeństwo:** poprawione wszystkie trzy wysyłki w `_shared/fcm.ts` (`notifyDefender`, `notifyDue`, `notifyMerchant`).
 - **Strażnik:** `tests/test_push_notifications.gd` (`test_changes_during_save_are_sent`) dla gry. Dla `_shared/fcm.ts` nie ma testu
   w CI (brak Deno): awarię OAuth, zerwane połączenie i ponowienia sprawdzono ręcznie w Node z podstawionym FCM.
+
+### L17: wynik następnej fali mieszał się z czekającym wynikiem poprzedniej (16.12.2026, review PR #1164)
+
+- **Objaw:** gdy gracz zaczął kolejną falę Oblężenia, zanim serwer odpowiedział o poprzedniej, gra brała jej zgłoszenie za
+  swoje. Komunikat obiecywał nagrodę, której nie było, a Pomiń brał złoto za falę nieznaną serwerowi. Przy bardzo wolnej
+  odpowiedzi na start wynik drugiej fali nadpisywał czekający wynik pierwszej, więc wygrana mogła pójść jako przegrana.
+  Znalezione w kodzie, bez zgłoszeń od graczy.
+- **Początek:** `9b250e4d` (#290, od 0.7.0). Nasiliły go fale po samouczku (#843): ich wygrana czeka z wysłaniem do 30 s
+  od startu, więc przy tempie ×4 i po Pomiń łatwo zacząć następną falę przed końcem zgłoszenia.
+- **Dlaczego przeszło:** testy sprawdzały jedną falę naraz, a review #290 zadbało tylko o to, żeby nowa fala nie kasowała
+  poprzedniego zgłoszenia.
+- **Rodzeństwo:** wszystkie miejsca, które pytały `_wave.online()` (nagroda w komunikacie, Pomiń) i wysyłały wynik, pytają teraz
+  o trwającą falę (`_wave_online`). Wyprawa na zamek bota miała to samo tylko bez sieci, gdy wynik poprzedniej był ponawiany:
+  okno wyniku pokazywało łup, którego nie będzie; pyta teraz o `_battle_online`. Przy okazji: wynik fali z dopiskiem o PD
+  generała wychodził poza pasek, bo testy mierzyły sam komunikat; dopisek pojawia się tylko, gdy się mieści.
+- **Strażnik:** `tests/test_pve_wave.gd` (`test_queued_result_is_kept`, `test_next_wave_does_not_use_previous_report`,
+  `test_next_raid_does_not_use_previous_report`, `test_result_with_xp_fits`). Pierwszy padł na kodzie sprzed poprawki.
