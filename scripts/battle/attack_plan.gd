@@ -142,18 +142,47 @@ static func max_squads(age: int) -> int:
 ## Fale ataku z odpowiedzi serwera albo joba workera (#691, ADR 0070): Vector2i(front, limit), czyli liczba
 ## oddziałów 1. fali i limit oddziałów epoki atakującego, dla armii z `squads` oddziałów. Bez obu pól (stary serwer
 ## albo atak sprzed fal) Vector2i.ZERO: bitwa bez rezerw, jak dotąd. Vector2i(-1, -1), gdy pola są złe albo armia
-## łamie limity fal (1. fala 1..limit i nie większa niż armia, 2. fala do limitu), jak Battle.set_waves.
-static func waves_from(front_raw: Variant, limit_raw: Variant, squads: int) -> Vector2i:
-	if front_raw == null and limit_raw == null:
-		return Vector2i.ZERO
+## łamie limity fal (1. fala 1..limit i nie większa niż armia, 2. fala do limitu), jak Battle.set_waves. Atak z 3
+## albo 4 falami ma też wielkości fal `sizes_raw` (ADR 0172, sizes_ok); bez nich fale są najwyżej dwie.
+static func waves_from(front_raw: Variant, limit_raw: Variant, squads: int, sizes_raw: Variant = null) -> Vector2i:
 	var bad := Vector2i(-1, -1)
+	if front_raw == null and limit_raw == null:
+		return Vector2i.ZERO if sizes_raw == null else bad
 	var lim := _int_in(limit_raw, 1, MAX_SQUADS_BY_AGE[-1])
 	if lim < 1:
 		return bad
 	var front := _int_in(front_raw, 1, lim)
-	if front < 1 or squads < front or squads > front + (BattleConfig.ATTACK_WAVES - 1) * lim:
+	if front < 1 or squads < front:
 		return bad
-	return Vector2i(front, lim)
+	if sizes_raw != null:
+		return Vector2i(front, lim) if sizes_ok(sizes_from(sizes_raw), front, lim, squads) else bad
+	return Vector2i(front, lim) if squads <= front + lim else bad
+
+
+## Wielkości fal z serwera (ADR 0172): liczby oddziałów w kolejnych falach, pusta lista bez nich albo gdy są złe.
+static func sizes_from(raw: Variant) -> Array[int]:
+	var out: Array[int] = []
+	if not raw is Array or (raw as Array).size() > BattleConfig.ATTACK_WAVES:
+		return out
+	for v: Variant in raw as Array:
+		var n := _int_in(v, 1, MAX_SQUADS_BY_AGE[-1])
+		if n < 1:
+			return [] as Array[int]
+		out.append(n)
+	return out
+
+
+## Czy wielkości fal `sizes` (ADR 0172) pasują do armii z `squads` oddziałów: 3..ATTACK_WAVES fal po 1..`limit`
+## oddziałów, pierwsza ma `front`, a razem dają całą armię. Dwie fale opisuje sam `front`.
+static func sizes_ok(sizes: Array[int], front: int, limit: int, squads: int) -> bool:
+	if sizes.size() < 3 or sizes.size() > BattleConfig.ATTACK_WAVES or sizes[0] != front:
+		return false
+	var sum := 0
+	for n in sizes:
+		if n < 1 or n > limit:
+			return false
+		sum += n
+	return sum == squads
 
 
 ## Ile oddziałów armii z `squads` oddziałów ma plan ataku przy falach `waves` (waves_from): tylko 1. fala (#691),

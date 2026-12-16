@@ -619,7 +619,7 @@ static func siege_upkeep_entry() -> Entry:
 static func start_entry() -> Entry:
 	var start := Entry.new(Lang.t("Obóz ataku"), -1)
 	start.body.append(Lang.t("Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi."))
-	start.body.append(Lang.t("Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wejdzie z niego fala 2, a fala 1 zawsze idzie z pierwszego obozu."))
+	start.body.append(Lang.t("Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu."))
 	start.body.append(Lang.t("Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego."))
 	start.body.append(Lang.t("Na zamku-bocie jest jeden obóz."))
 	return start

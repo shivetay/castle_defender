@@ -1662,6 +1662,7 @@ Drugi obóz: zwiad innej strony,Second camp: scout another side
 Na zamku-bocie jeden obóz,One camp on a bot castle
 Drugi obóz: dodaj falę 2 w składzie,Second camp: add wave 2 to your army
 Fala 2 wejdzie z obozu 2: %s,Wave 2 enters from camp 2: %s
+Fale 2 i 4 wejdą z obozu 2: %s,Waves 2 and 4 enter from camp 2: %s
 Wszystkie fale z obozu 1,All waves from camp 1
 Wczytuję sezon,Loading the season
 Wieści o sezonie czekają na gońca,Season news awaits a messenger
@@ -1936,7 +1937,7 @@ Obrona zamku,Castle defence
 "Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.","Revenge gives wood, stone and food, but no gold. Ranking changes as usual."
 "Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet.",Revenge cannot be avenged. The attacker sees in their log that it was revenge.
 "Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi.",The first camp is always at the bottom of the map by the road; the army enters from there.
-"Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wejdzie z niego fala 2, a fala 1 zawsze idzie z pierwszego obozu.","A successful scout gives a second camp on the side it revealed. Wave 2 enters from it, while wave 1 always comes from the first camp."
+"Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu.","A successful scout gives a second camp on the side it revealed. Waves 2 and 4 enter from it, while waves 1 and 3 always come from the first camp."
 "Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego.","Without a scout, a second wave or a chosen second camp, all waves enter from the first one."
 Na zamku-bocie jest jeden obóz.,A bot castle has a single camp.
 "Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.","A season lasts a few weeks. Your league depends on attack or defence Elo, from %s to %s."

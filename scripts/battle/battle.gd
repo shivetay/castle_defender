@@ -273,6 +273,8 @@ var _spawn2 := AttackSide.NONE
 ## epoki, które walczą naraz. Oddziały za 1. falą to rezerwy w kolejności armii.
 var front := 0
 var field_limit := 0
+## Wielkości fal przy 3 i 4 falach (ADR 0172, AttackPlan.sizes_ok); puste: najwyżej dwie fale.
+var _wave_sizes: Array[int] = []
 ## Jednostki rezerw, które jeszcze nie weszły (oddział → jednostki), także oddziały ponad pułap fal (nie wejdą).
 var _waiting: Dictionary[int, Array] = {}
 ## Kolejka oddziałów rezerwy, które wejdą, gdy zwolni się miejsce.
@@ -2168,12 +2170,17 @@ func _from_second(squad: int) -> bool:
 	return _spawn2 != AttackSide.NONE and plan != null and plan.enters_second(squad, wave_of(squad))
 
 
-## Fala oddziału atakującego `squad` (od 1): 1. fala ma `front` oddziałów, następne po `field_limit`. Bez rezerw 1.
+## Fala oddziału atakującego `squad` (od 1) w kolejności armii: 1. fala ma `front` oddziałów, następne według
+## `_wave_sizes`, a bez nich cała reszta to 2. fala. Bez rezerw 1.
 func wave_of(squad: int) -> int:
 	if front <= 0 or squad <= front:
 		return 1
-	@warning_ignore("integer_division")
-	return 2 + (squad - front - 1) / field_limit
+	var last := front
+	for i in range(1, _wave_sizes.size()):
+		last += _wave_sizes[i]
+		if squad <= last:
+			return i + 1
+	return 2
 
 
 # --- Fale ataku i rezerwy (#691, ADR 0070) ---------------------------------------------------------------
@@ -2184,10 +2191,11 @@ func wave_of(squad: int) -> int:
 ## zginie w całości albo się wycofa, zwalnia swoje miejsce raz, a następna rezerwa wchodzi w starcie swojej fali
 ## po BattleConfig.RESERVE_ENTRY_S sekundach. Rezerwa dostaje rozkaz wyprowadzony z planu 1. fali (_derive_order).
 ## Bez wywołania (albo bez rezerw przy pełnej 1. fali) bitwa idzie jak dotąd.
-## False, gdy skład łamie limity fal (1. fala poza 1..limit, 2. fala ponad limit, armia ponad ATTACK_WAVES ×
-## limit): bitwa przycina go wtedy sama (oddziały ponad pułap nie wchodzą i nie mają strat), a wołający
+## `sizes`: wielkości fal przy 3 i 4 falach (ADR 0172); bez nich fale są najwyżej dwie.
+## False, gdy skład łamie limity fal (1. fala poza 1..limit, 2. fala ponad limit, `sizes` niezgodne z armią):
+## bitwa przycina go wtedy sama do dwóch fal (oddziały ponad pułap nie wchodzą i nie mają strat), a wołający
 ## powinien taki atak odrzucić.
-func set_waves(front_count: int, limit: int) -> bool:
+func set_waves(front_count: int, limit: int, sizes: Array[int] = []) -> bool:
 	var squads := 0
 	for f in fighters:
 		if f.side == Side.ATTACKER:
@@ -2195,8 +2203,15 @@ func set_waves(front_count: int, limit: int) -> bool:
 	var lim := maxi(1, limit)
 	front = clampi(front_count, 1, mini(lim, maxi(1, squads)))
 	field_limit = lim
-	var cap := front + (BattleConfig.ATTACK_WAVES - 1) * lim
-	var ok := limit >= 1 and front_count == front and squads <= cap
+	var cap := front + lim
+	var ok := limit >= 1 and front_count == front
+	if sizes.is_empty():
+		ok = ok and squads <= cap
+	elif ok and AttackPlan.sizes_ok(sizes, front, lim, squads):
+		_wave_sizes = sizes.duplicate()
+		cap = squads
+	else:
+		ok = false
 	if squads <= front:
 		front = 0  # bez rezerw: dokładnie stary przebieg
 		return ok

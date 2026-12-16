@@ -8,11 +8,12 @@ extends RefCounted
 
 ## Bitwa z botem `bot` armią `army` ([rodzaj, liczba]): zamek z BotRoster, plan (kopia: bitwa nie zmienia
 ## zapisanego planu), badania, generał, perk władcy i doktryna zamku atakującego (#107). Fale ataku `waves`
-## (#691, AttackPlan.waves_from; ZERO bez rezerw) wpuszczają rezerwy; null, gdy łamią limity (Battle.set_waves).
+## (#691, AttackPlan.waves_from; ZERO bez rezerw) i ich wielkości `sizes` przy 3 i 4 falach (ADR 0172) wpuszczają
+## rezerwy; null, gdy łamią limity (Battle.set_waves).
 ## `ruler`: władca sezonowy atakującego (#872, Wódz: morale na start).
 static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPlan, research: Research,
 		general: Generals.General, ruler_perk: int, doctrine: int = CastleDoctrine.Doctrine.NONE,
-		waves: Vector2i = Vector2i.ZERO, ruler: String = "") -> Battle:
+		waves: Vector2i = Vector2i.ZERO, ruler: String = "", sizes: Array[int] = []) -> Battle:
 	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, spawn_of(bot, plan), battle_seed)
 	var copy := AttackPlan.from_dict(plan.to_dict())
 	copy.side2 = -1  # na zamku-bocie drugiego startu nie ma (#834, ADR 0110)
@@ -22,7 +23,7 @@ static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPl
 	b.set_ruler_perk(Battle.Side.ATTACKER, ruler_perk)  # Zdobywca (#32)
 	b.set_ruler(Battle.Side.ATTACKER, ruler)  # Wódz (#872)
 	b.set_doctrine(Battle.Side.ATTACKER, doctrine)  # Rycerska (#107)
-	if waves.x > 0 and not b.set_waves(waves.x, waves.y):
+	if waves.x > 0 and not b.set_waves(waves.x, waves.y, sizes):
 		return null
 	return b
 
@@ -35,11 +36,11 @@ static func spawn_of(bot: BotCastle, plan: AttackPlan) -> Vector2i:
 
 ## Bitwa z danych serwera: odpowiedź `start_attack` (AttackStart.parse_response) albo job workera
 ## w tym samym kształcie. Null, gdy dane dotyczą innego bota, plan nie pasuje do armii (z falami ataku, #691,
-## tylko do 1. fali), fale (`front`, `squad_limit`) łamią limity albo strona startu (`side`, #601) jest zła.
+## tylko do 1. fali), fale (`front`, `squad_limit`, `waves`) łamią limity albo strona startu (`side`, #601) jest zła.
 static func from_start(bot: BotCastle, army: Array, start: Dictionary) -> Battle:
 	if bot == null or army.is_empty() or int(start.get("bot_idx", -1)) != bot.index:
 		return null
-	var waves := AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), army.size())
+	var waves := AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), army.size(), start.get("waves"))
 	if waves.x < 0:
 		return null
 	var plan := AttackPlan.from_server(start.get("plan"), AttackPlan.plan_squads(army.size(), waves), start.get("side"))
@@ -48,7 +49,8 @@ static func from_start(bot: BotCastle, army: Array, start: Dictionary) -> Battle
 	var techs: Array[String] = AttackLaunch.parse_techs(start.get("techs"))
 	return create(bot, army, int(start.get("battle_seed", 0)), plan, AttackLaunch.research_of(techs),
 			Generals.general_from(start.get("general")), PlayerCastle.ruler_perk_from(start.get("ruler_perk")),
-			PlayerCastle.doctrine_from(start.get("doctrine")), waves, Rulers.innate_id(start.get("attacker_ruler")))
+			PlayerCastle.doctrine_from(start.get("doctrine")), waves, Rulers.innate_id(start.get("attacker_ruler")),
+			AttackPlan.sizes_from(start.get("waves")))
 
 
 ## Seed bitwy bez sieci (jak przed #413): z seeda zamku i numeru celu.

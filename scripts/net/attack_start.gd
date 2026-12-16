@@ -26,11 +26,12 @@ const SEASON_RESET_PENDING := "season_reset_pending"
 ## poziom generała i perk władcy z zamku na serwerze, a odpowiedź je oddaje (BotBattle.from_start).
 ## Wtedy worker weryfikacji może policzyć tę bitwę jeszcze raz.
 ## Armia z rezerwami (#691, ADR 0070) idzie w kolejności wejścia z `front` (liczba oddziałów 1. fali); bez rezerw
-## (`front` 0 albo cała armia) pola nie ma, więc żądanie przejdzie też przez starszy serwer.
+## (`front` 0 albo cała armia) pola nie ma, więc żądanie przejdzie też przez starszy serwer. Przy 3 i 4 falach
+## (ADR 0172) idą też wielkości wszystkich fal `sizes` w polu `waves`.
 static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null, general: int = -1,
-		front: int = 0) -> Dictionary:
+		front: int = 0, sizes: Array[int] = []) -> Dictionary:
 	var d := {"bot_idx": bot_idx, "army": army}
-	_add_front(d, army, front)
+	_add_waves(d, army, front, sizes)
 	if plan != null:
 		d["plan"] = plan.to_server()
 		d["sim_version"] = VerifyJob.project_sim_version()
@@ -39,20 +40,23 @@ static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null,
 	return d
 
 
-## Treść żądania ataku na gracza (`defender_id` = uuid konta), z `front` jak w request_bot. Odwet (#41, ADR 0105):
+## Treść żądania ataku na gracza (`defender_id` = uuid konta), z `front` i `sizes` jak w request_bot. Odwet (#41, ADR 0105):
 ## `revenge_of` to id ataku tego gracza na mój zamek; serwer sprawdza, że to ten napastnik, i omija jego tarczę.
-static func request_player(defender_id: String, army: Array = [], front: int = 0, revenge_of: String = "") -> Dictionary:
+static func request_player(defender_id: String, army: Array = [], front: int = 0, revenge_of: String = "",
+		sizes: Array[int] = []) -> Dictionary:
 	var d := {"defender_id": defender_id, "army": army}
-	_add_front(d, army, front)
+	_add_waves(d, army, front, sizes)
 	if not revenge_of.is_empty():
 		d["revenge_of"] = revenge_of
 	return d
 
 
-## Pole `front` (#691) tylko przy rezerwach: 1. fala krótsza niż armia.
-static func _add_front(d: Dictionary, army: Array, front: int) -> void:
+## Pole `front` (#691) tylko przy rezerwach: 1. fala krótsza niż armia; `waves` (ADR 0172) tylko od 3 fal.
+static func _add_waves(d: Dictionary, army: Array, front: int, sizes: Array[int]) -> void:
 	if front > 0 and front < army.size():
 		d["front"] = front
+		if not sizes.is_empty():
+			d["waves"] = sizes
 
 
 ## Czy wartość nadaje się na seed terenu albo bitwy (0..2^31-1; 0 tylko dla botów w bazie).
@@ -98,6 +102,7 @@ static func parse_response(data: Variant) -> Dictionary:
 		if d.has("front"):
 			out["front"] = d.get("front")
 			out["squad_limit"] = d.get("squad_limit")
+			out["waves"] = d.get("waves")
 	var defender: Variant = d.get("defender_id")
 	if defender is String and not (defender as String).is_empty():
 		out["defender_id"] = defender as String
@@ -111,6 +116,7 @@ static func parse_response(data: Variant) -> Dictionary:
 		if d.has("front"):
 			out["front"] = d.get("front")  # fale ataku (#691), sprawdza PlayerCastle.from_start
 			out["squad_limit"] = d.get("squad_limit")
+			out["waves"] = d.get("waves")
 	return out
 
 

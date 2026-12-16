@@ -154,6 +154,8 @@ var _battle_army: Array = []
 var _bot_army: Array = []
 var _bot_ids: Array[int] = []
 var _bot_front := 0
+## Wielkości fal ataku na bota przy 3 i 4 falach (ADR 0172, AttackPick.sizes).
+var _bot_sizes: Array[int] = []
 ## Atak na zamek-cel (#17): zapisany plan, ile zamków gracz już zdobył, ekran planu i zamek-cel.
 var attack_plan := AttackPlan.new()
 var bots_beaten := 0
@@ -2224,6 +2226,11 @@ func _attack_front() -> int:
 	return attack_pick.front(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
 
 
+## Wielkości fal ataku przy 3 i 4 falach (ADR 0172), inaczej pusta lista.
+func _attack_sizes() -> Array[int]:
+	return attack_pick.sizes(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
+
+
 ## Ile oddziałów armii `army` ma plan ataku (#691): 1. fala. Przy graczu `player` fale z serwera, a bez nich (starszy
 ## serwer) cała armia walczy od razu, więc plan dotyczy całej armii.
 func _plan_front(army: Array, player: PlayerCastle) -> int:
@@ -2684,15 +2691,15 @@ func _on_player_target(target: TargetSearch.Target, accepted: bool = false) -> v
 	hud.message = Lang.t("Łączę z zamkiem: %s") % target.castle_name
 	# serwer sprawdza armię z kopii zamku na serwerze: najpierw zapis z tą armią (#23)
 	_save()
-	_castle_wait.start(net, Time.get_ticks_msec(), _send_player_start.bind(target, _attack_front()))
+	_castle_wait.start(net, Time.get_ticks_msec(), _send_player_start.bind(target, _attack_front(), _attack_sizes()))
 
 
 ## Zamek z armią ataku jest na serwerze: start ataku na gracza. Gracz, który w tym czasie wyszedł z Wyprawy,
 ## nie zaczyna ataku.
-func _send_player_start(target: TargetSearch.Target, front: int) -> void:
+func _send_player_start(target: TargetSearch.Target, front: int, sizes: Array[int]) -> void:
 	if not target_picker.visible:
 		_starting = false
-	elif not net.start_attack(target.player_id, _player_army, front, target.revenge_of):
+	elif not net.start_attack(target.player_id, _player_army, front, target.revenge_of, sizes):
 		_starting = false
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 
@@ -2758,6 +2765,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 		_bot_army = _attack_army()
 		_bot_ids = _attack_ids()
 		_bot_front = _attack_front()
+		_bot_sizes = _attack_sizes()
 	var army := player.army if player != null else _bot_army
 	bot_picker.visible = false
 	target_picker.visible = false
@@ -2767,6 +2775,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	var shown := _target_showcase(player)
 	planner.open(bot, attack_plan, army.slice(0, front), grid.age(), intel, shown.banner_league(), shown.pennant_league)
 	attack_panel.reserves = army.size() - front
+	attack_panel.wave_count = maxi(2, (player.wave_sizes if player != null else _bot_sizes).size())
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
 	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
 	if rep != null and rep.unseen:
@@ -2937,7 +2946,7 @@ func _send_bot_start(bot: BotCastle) -> void:
 func _local_bot_battle(bot: BotCastle, army: Array) -> Battle:
 	return BotBattle.create(bot, army, BotBattle.local_seed(bot, attack_target),
 			AttackPlan.from_dict(attack_plan.to_dict()), research, generals.attack_general(), grid.ruler_perk,
-			grid.doctrine, _attack_waves(army), grid.ruler)
+			grid.doctrine, _attack_waves(army), grid.ruler, _bot_sizes)
 
 
 ## Odpowiedź startu wyprawy (#413): bitwa z danych serwera, a gdy start nie przeszedł, bez serwera. Gracz,
@@ -3417,7 +3426,8 @@ func _pve_ready() -> bool:
 ## Wynik ataku na gracza czekający na serwer albo poprzednia wyprawa w drodze mają pierwszeństwo.
 ## True: start poszedł i bitwa czeka na odpowiedź (#413).
 func _pve_begin(army: Array) -> bool:
-	if _pve_ready() and net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind, _bot_front):
+	if _pve_ready() and net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind, _bot_front,
+			_bot_sizes):
 		_pve.begin(attack_target, army)
 		return true
 	return false

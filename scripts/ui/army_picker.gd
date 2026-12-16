@@ -1,12 +1,12 @@
 class_name ArmyPicker
 extends Node2D
-## Skład wyprawy (#653, #659, ADR 0063) w dwóch falach (#691, ADR 0070, makieta z issue): po „Planuj” na ekranie
+## Skład wyprawy (#653, #659, ADR 0063) w najwyżej 4 falach (#691, ADR 0070, ADR 0172, makieta z issue): po „Planuj” na ekranie
 ## celów gracz układa oddziały w falach ataku. Lista ma wszystkie oddziały poza garnizonem Dworu i zwiadem, wiersz to
 ## kwadrat z numerem fali, rodzaj i liczba jednostek oraz kolejność wejścia w fali („1.”, „2.” …). Zakładki „Fala 1”
-## i „Fala 2” z licznikiem oddziałów względem limitu epoki wybierają aktywną falę. Dotknięcie wolnego oddziału dodaje
-## go na koniec aktywnej fali, oddziału z aktywnej fali go wyjmuje, a oddziału z drugiej fali przenosi go do aktywnej.
+## do „Fala 4” z licznikiem oddziałów względem limitu epoki wybierają aktywną falę. Dotknięcie wolnego oddziału dodaje
+## go na koniec aktywnej fali, oddziału z aktywnej fali go wyjmuje, a oddziału z innej fali przenosi go do aktywnej.
 ## Ruch ponad limit epoki, armii albo żywności (AttackPick.waves_limit) nie przechodzi i daje komunikat. Licznik pod
-## listą pokazuje jednostki i żywność obu fal względem limitów. Dalej oddaje fale (w PvP dopiero wtedy rusza start
+## listą pokazuje jednostki i żywność wszystkich fal względem limitów. Dalej oddaje fale (w PvP dopiero wtedy rusza start
 ## ataku na serwerze), Wróć wraca do wyboru celu. Przy wielu oddziałach lista ma strony. Panel sam obsługuje dotyk,
 ## więc nic nie trafia do kamery ani do HUD.
 
@@ -36,7 +36,7 @@ var recruitment: Recruitment
 ## Oddziały do wyboru (id w kolejności zamku).
 var ids: Array[int] = []
 ## Fale (#691): ATTACK_WAVES list id w kolejności dotknięć (kolejność wejścia w fali).
-var waves: Array = [[] as Array[int], [] as Array[int]]
+var waves: Array = AttackPick.empty_waves()
 ## Fala, do której trafia dotknięty oddział (0: 1. fala).
 var active := 0
 ## Limity zamku: AttackPick.caps.
@@ -55,8 +55,8 @@ var _pressed: int = Target.NONE
 func open(rec: Recruitment, available: Array[int], selected: Array, caps: Array[int]) -> void:
 	recruitment = rec
 	ids = available.duplicate()
-	waves = [[] as Array[int], [] as Array[int]]
-	for i in mini(selected.size(), 2):
+	waves = AttackPick.empty_waves()
+	for i in mini(selected.size(), waves.size()):
 		for id: int in selected[i] as Array:
 			if ids.has(id) and wave_of(id) < 0:
 				(waves[i] as Array).append(id)
@@ -126,7 +126,8 @@ static func tab_label(i: int, count: int, limit: int) -> String:
 ## więc zakładki nie skaczą przy dotknięciach.
 static func tab_rect(i: int, right: float, limit: int) -> Rect2:
 	var w := PixelFont.text_width(tab_label(1, limit, limit)) + TAB_PAD
-	var x := right - (2 - i) * w - (1 - i) * Hud.BUTTON_GAP
+	var after := BattleConfig.ATTACK_WAVES - 1 - i
+	var x := right - (after + 1) * w - after * Hud.BUTTON_GAP
 	return Rect2(x, Hud.BAR_H, w, TAB_H)
 
 
@@ -148,7 +149,7 @@ static func counter_y(view: Vector2) -> float:
 ## Cel dotyku w punkcie `p` przy `rows` wierszach na stronie, `pages` stronach i limicie epoki `limit` (zakładki).
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, rows: int, pages: int,
 		limit: int = 1) -> int:
-	for i in 2:
+	for i in BattleConfig.ATTACK_WAVES:
 		if tab_rect(i, right, limit).has_point(p):
 			return Target.TAB + i
 	if next_rect(view, right).has_point(p):
@@ -168,7 +169,7 @@ static func row_text(unit: int, count: int) -> String:
 	return "%s: %d" % [UnitTypes.unit_name(unit), count]
 
 
-## Licznik pod listą dla obu fal `w`, np. „Razem: 225 ludzi, miejsca 15/20, Ży 15/20”: ludzie (#862), miejsca
+## Licznik pod listą dla wszystkich fal `w`, np. „Razem: 225 ludzi, miejsca 15/20, Ży 15/20”: ludzie (#862), miejsca
 ## i żywność względem limitów.
 ## PixelFont rysuje skrót „Ży” ikoną żywności.
 static func counter_text(rec: Recruitment, w: Array, caps: Array[int]) -> String:
@@ -192,9 +193,9 @@ func page_ids() -> Array[int]:
 	return ids.slice(from, mini(from + ROWS, ids.size()))
 
 
-## Fala oddziału `id` (0 albo 1) albo -1, gdy nie idzie.
+## Fala oddziału `id` (od 0) albo -1, gdy nie idzie.
 func wave_of(id: int) -> int:
-	for i in 2:
+	for i in waves.size():
 		if (waves[i] as Array).has(id):
 			return i
 	return -1
@@ -206,14 +207,14 @@ func order_of(id: int) -> int:
 	return (waves[i] as Array).find(id) + 1 if i >= 0 else 0
 
 
-## Dotknięcie oddziału `id`: wolny idzie na koniec aktywnej fali, z aktywnej fali wypada, a z drugiej fali przechodzi
+## Dotknięcie oddziału `id`: wolny idzie na koniec aktywnej fali, z aktywnej fali wypada, a z innej fali przechodzi
 ## na koniec aktywnej. Ruch ponad limit nie przechodzi: zwraca komunikat.
 func toggle(id: int) -> String:
 	var at := wave_of(id)
 	if at == active:
 		(waves[active] as Array).erase(id)
 		return ""
-	var trial: Array = [(waves[0] as Array).duplicate(), (waves[1] as Array).duplicate()]
+	var trial := waves.duplicate(true)
 	if at >= 0:
 		(trial[at] as Array).erase(id)
 	(trial[active] as Array).append(id)
@@ -235,14 +236,14 @@ func _activate(t: int) -> void:
 		if i < rows.size():
 			var why := toggle(rows[i])
 			hint.emit(why if not why.is_empty() else Lang.t(HINT))
-	elif t == Target.TAB or t == Target.TAB + 1:
+	elif t >= Target.TAB and t < Target.TAB + waves.size():
 		active = t - Target.TAB
 	elif t == Target.PAGE:
 		page = (page + 1) % page_count(ids.size())
 	elif t == Target.NEXT:
 		if can_confirm():
 			visible = false
-			confirmed.emit([(waves[0] as Array).duplicate(), (waves[1] as Array).duplicate()])
+			confirmed.emit(waves.duplicate(true))
 		else:
 			hint.emit(Lang.t(EMPTY_HINT))
 	elif t == Target.CLOSE:
@@ -285,7 +286,7 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 	draw_rect(Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H), Color(Palette.SHADOW, PixelUi.DIM_PANEL))
 	PixelFont.draw_text(self, Vector2(content_left, Hud.BAR_H + 2), Lang.t(TITLE), Palette.THATCH[2])
-	for i in 2:
+	for i in waves.size():
 		PixelUi.tab(self, tab_rect(i, content_right, limits[0]), tab_label(i, (waves[i] as Array).size(), limits[0]),
 				PixelUi.theme_age, i == active, _pressed == Target.TAB + i)
 	var rows := page_ids()
@@ -310,20 +311,20 @@ func _draw() -> void:
 static func hint_rect(t: int, view: Vector2, left: float, right: float, limit: int, rows: int) -> Rect2:
 	if t == Target.NEXT:
 		return next_rect(view, right)
-	if t == Target.TAB or t == Target.TAB + 1:
+	if t >= Target.TAB and t < Target.TAB + BattleConfig.ATTACK_WAVES:
 		return tab_rect(t - Target.TAB, right, limit)
 	if t >= Target.ROW and t - Target.ROW < rows:
 		return row_rect(left, right, t - Target.ROW)
 	return Rect2()
 
 
-## Wiersz oddziału `id` (makieta #691): w aktywnej fali zielony z numerem fali w kwadracie VALID, w drugiej fali
+## Wiersz oddziału `id` (makieta #691): w aktywnej fali zielony z numerem fali w kwadracie VALID, w innej fali
 ## przygaszony z numerem INK na ciemnym kwadracie, wolny z pustym kwadratem; po prawej kolejność wejścia w fali.
 func _draw_row(r: Rect2, id: int, s: Recruitment.Squad, pressed: bool) -> void:
 	var at := wave_of(id)
 	var mine := at >= 0 and at == active
 	var other := at >= 0 and not mine
-	var text_col := Palette.WOOD[3] if other else Palette.INK  # druga fala: przygaszony napis (makieta)
+	var text_col := Palette.WOOD[3] if other else Palette.INK  # inna fala: przygaszony napis (makieta)
 	draw_rect(r, ResearchPanel.tile_color(mine, pressed))
 	var box := box_rect(r)
 	draw_rect(box, Palette.WOOD[0])

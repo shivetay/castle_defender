@@ -14,7 +14,7 @@ extends Control
 ## Pierwszy start ataku jest zawsze domyślny, z drogi u dołu mapy (AttackSide.default_side): gracz go nie wybiera.
 ## Pod kartą przycisk „Obóz 2: <strona>/brak ▸” (#834) przełącza drugi start wśród stron odsłoniętych udanym zwiadem
 ## (`scouted`) innych niż pierwszy; bez takich stron (i na zamku-bocie) jest wyszarzony z notką.
-## Z obozu 2 wchodzi fala 2 (ADR 0171), więc bez rezerw przycisk też jest wyszarzony, a wszyscy idą z obozu 1.
+## Z obozu 2 wchodzą fale 2 i 4 (ADR 0171, ADR 0172), więc bez rezerw przycisk też jest wyszarzony, a wszyscy idą z obozu 1.
 
 signal attack_requested
 signal back_requested
@@ -92,6 +92,7 @@ const SIDE2_NOTE_BOT := "Na zamku-bocie jeden obóz"
 const SIDE2_NOTE_WAVE := "Drugi obóz: dodaj falę 2 w składzie"
 ## Pasek po wyborze i po wyłączeniu drugiego obozu (ADR 0171).
 const SIDE2_WAVE := "Fala 2 wejdzie z obozu 2: %s"
+const SIDE2_WAVES := "Fale 2 i 4 wejdą z obozu 2: %s"
 const SIDE2_OFF := "Wszystkie fale z obozu 1"
 
 var planner: AttackPlanner
@@ -102,6 +103,8 @@ var commander := -1
 var scout_note := ""
 ## Oddziały w rezerwie za 1. falą (#691, ADR 0070): plan ich nie ma, panel pokazuje „Rezerwa: M oddz.”.
 var reserves := 0
+## Liczba fal ataku (ADR 0172): z obozu 2 wchodzą parzyste.
+var wave_count := 2
 ## Strony odsłonięte zwiadem (#834, PlayerCastle.scouted_sides; ustawia main): drugi start tylko na nich.
 var scouted: Array[int] = []
 ## Cel to zamek-bot (#834): drugiego startu nie ma.
@@ -700,12 +703,14 @@ func next_second() -> void:
 	planner.plan.clear_squad_camps()
 	planner.plan.side2 = AttackSide.next_second(options, planner.plan.side2)
 	fit_second()
-	changed.emit(second_message(planner.plan.side2))
+	changed.emit(second_message(planner.plan.side2, wave_count))
 
 
 ## Pasek po zmianie drugiego startu, np. „Fala 2 wejdzie z obozu 2: Wschód”.
-static func second_message(side2: int) -> String:
-	return Lang.t(SIDE2_WAVE) % Lang.t(AttackSide.NAMES[side2]) if side2 >= 0 else Lang.t(SIDE2_OFF)
+static func second_message(side2: int, waves: int = 2) -> String:
+	if side2 < 0:
+		return Lang.t(SIDE2_OFF)
+	return Lang.t(SIDE2_WAVES if waves >= 4 else SIDE2_WAVE) % Lang.t(AttackSide.NAMES[side2])
 
 
 ## Czego brakuje oddziałowi wybranemu w planie do manewru `m` (pusty napis: dostępny).
