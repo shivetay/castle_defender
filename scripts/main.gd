@@ -1671,7 +1671,7 @@ func _on_tapped(world_pos: Vector2) -> void:
 	if battle_view != null:
 		return  # w trakcie fali tylko tempo (#16)
 	if planner.visible:
-		_on_plan_changed(AttackPlanner.tap(planner.order(), planner.bot.grid, Vector2i((world_pos / TerrainMap.CELL).floor()),
+		_on_plan_changed(AttackPlanner.tap(planner.edit(), planner.bot.grid, Vector2i((world_pos / TerrainMap.CELL).floor()),
 				planner.intel))
 		return
 	if defense_panel.visible:
@@ -2287,14 +2287,6 @@ func _attack_sizes() -> Array[int]:
 	return attack_pick.sizes(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
 
 
-## Ile oddziałów armii `army` ma plan ataku (#691): 1. fala. Przy graczu `player` fale z serwera, a bez nich (starszy
-## serwer) cała armia walczy od razu, więc plan dotyczy całej armii.
-func _plan_front(army: Array, player: PlayerCastle) -> int:
-	if player != null:
-		return mini(player.waves.x, army.size()) if player.waves.x > 0 else army.size()
-	return clampi(_bot_front, mini(1, army.size()), army.size())
-
-
 ## Fale ataku do bitwy bez serwera (#691): Vector2i(1. fala, limit epoki) albo ZERO bez rezerw.
 func _attack_waves(army: Array) -> Vector2i:
 	if _bot_front <= 0 or _bot_front >= army.size():
@@ -2820,12 +2812,10 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	bot_picker.visible = false
 	target_picker.visible = false
 	var intel := _scout_intel(bot, player, army)
-	# plan i kafelki tylko dla 1. fali, a panel mówi, ile oddziałów czeka w rezerwie (#691)
-	var front := _plan_front(army, player)
+	# przy graczu fale z serwera, a bez nich (starszy serwer) cała armia walczy od razu
+	var waves := player.wave_list() if player != null else AttackPlan.wave_list(army.size(), _bot_front, _bot_sizes)
 	var shown := _target_showcase(player)
-	planner.open(bot, attack_plan, army.slice(0, front), grid.age(), intel, shown.banner_league(), shown.pennant_league)
-	attack_panel.reserves = army.size() - front
-	attack_panel.wave_count = maxi(2, (player.wave_sizes if player != null else _bot_sizes).size())
+	planner.open(bot, attack_plan, army, waves, grid.age(), intel, shown.banner_league(), shown.pennant_league)
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
 	var rep := scouting.report_for(_target_key(bot, player))
 	if rep != null and rep.unseen:
@@ -2887,6 +2877,7 @@ func _scout_intel(bot: BotCastle, player: PlayerCastle, army: Array) -> ScoutInt
 
 
 func _on_plan_changed(message: String) -> void:
+	planner.settle()
 	hud.message = message
 	planner.queue_redraw()
 	_save()
@@ -2939,8 +2930,7 @@ func _on_battle_states(states: Dictionary) -> void:
 func _on_attack_launched() -> void:
 	# idzie armia, dla której powstał plan: kto wyszkolił się podczas planowania, zostaje w domu
 	var army := _player.army if _player != null else _bot_army
-	# plan tylko dla 1. fali (#691): rezerwy dostają rozkazy w bitwie
-	var problem := attack_plan.problem(_plan_front(army, _player), grid.age(), research, AttackPlanner.unit_list(army))
+	var problem := attack_plan.problem(army.size(), grid.age(), research, AttackPlanner.unit_list(army), planner.waves)
 	if army.is_empty():
 		problem = _no_army_message()
 	if problem.is_empty():
@@ -3982,7 +3972,7 @@ func _on_replay_loaded(data: Dictionary, error: String) -> void:
 	_replay = r
 	_replaying = true
 	replay_panel.visible = false
-	planner.open(r.target(), AttackPlan.new(), r.castle.army, grid.age(), ScoutIntel.new(), _banner_league(),
+	planner.open(r.target(), AttackPlan.new(), r.castle.army, [], grid.age(), ScoutIntel.new(), _banner_league(),
 			_pennant_league())
 	planner.show_plan = false
 	camera.look_at_world(Vector2(r.target().grid.buildings[r.target().objective].get_center() * TerrainMap.CELL))

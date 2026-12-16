@@ -76,19 +76,25 @@ func test_squad_tile_label_fits() -> bool:
 	return true
 
 
-## „Rezerwa: M oddz.” (#691) w wierszu kafelków 1. fali: przy 4 oddziałach pełny napis obok kafelków, w epoce I (5)
-## bez „oddz.”, od II skrót, zawsze w ramce panelu i za kafelkami.
-func test_reserve_line_fits() -> bool:
+## Zakładki fal (ADR 0174): cel dotyku co najmniej 12×12, obok siebie na górnej krawędzi panelu, bez zachodzenia na
+## kolumnę przycisków, drugi obóz i kafelki; napis się mieści, a kafelki najliczniejszej fali stoją w panelu.
+func test_wave_tabs_fit() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
-	var inner := AttackPanel.panel_rect(VIEW, b.x, b.y).grow(-PixelUi.PANEL_BORDER)
+	var panel := AttackPanel.panel_rect(VIEW, b.x, b.y)
+	for i in BattleConfig.ATTACK_WAVES:
+		var r := AttackPanel.tab_rect(VIEW, b.x, b.y, i)
+		assert_true(r.size.x >= 12 and r.size.y >= 12, "zakładka %d: cel dotyku" % i)
+		assert_eq(r.end.y, panel.position.y, "zakładka %d: na krawędzi panelu" % i)
+		assert_true(PixelFont.text_width(AttackPanel.tab_label(i)) <= r.size.x - 4, "zakładka %d: napis" % i)
+		assert_true(not r.intersects(AttackPanel.side2_rect(b.x)), "zakładka %d: pod drugim obozem" % i)
+		for k in AttackPanel.COLUMN.size():
+			assert_true(not r.intersects(AttackPanel.column_button_rect(b.y, k)), "zakładka %d: kolumna %d" % [i, k])
+		if i > 0:
+			assert_true(not r.intersects(AttackPanel.tab_rect(VIEW, b.x, b.y, i - 1)), "zakładka %d: obok poprzedniej" % i)
+		assert_eq(AttackPanel.target_at(r.get_center(), VIEW, b.x, b.y, 3, 4), AttackPanel.Target.WAVE + i, "dotknięcie")
+		assert_eq(AttackPanel.target_at(r.get_center(), VIEW, b.x, b.y, 3, 1), AttackPanel.Target.NONE, "jedna fala: bez zakładek")
 	for age in Ages.COUNT:
 		var tiles := AttackPlan.max_squads(age)
-		var m := tiles
-		var text := AttackPanel.reserve_fit(VIEW, b.x, b.y, tiles, m)
-		assert_eq(text, ("Rezerwa: %d" if age == 0 else "Rez. %d") % m, "epoka %d: napis" % age)
-		var r := AttackPanel.reserve_rect(VIEW, b.y, text)
-		assert_true(r.position.x > AttackPanel.squad_rect(VIEW, b.x, tiles - 1, AttackPanel.squad_step(b.x, b.y, tiles)).end.x, "epoka %d: za kafelkami" % age)
-		assert_true(inner.encloses(r), "epoka %d: w ramce panelu" % age)
-	assert_eq(AttackPanel.reserve_fit(VIEW, b.x, b.y, 4, 4), AttackPanel.reserve_text(4), "4 oddziały: pełny napis")
-	assert_eq(AttackPanel.reserve_text(2), "Rezerwa: 2 oddz.", "napis")
+		var last := AttackPanel.squad_rect(VIEW, b.x, tiles - 1, AttackPanel.squad_step(b.x, b.y, tiles))
+		assert_true(panel.encloses(last), "epoka %d: kafelki w panelu" % age)
 	return true

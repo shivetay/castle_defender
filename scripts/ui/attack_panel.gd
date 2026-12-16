@@ -25,8 +25,8 @@ signal hint(message: String)
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
 ## GENERAL: okrąg generała na karcie, CHANGE: Zmień w dymku premii (#597).
-## SIDE2: drugi start (#834).
-enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, CHANGE, SIDE2, PANEL = 40,
+## SIDE2: drugi start (#834). WAVE + numer od 0: zakładka fali (ADR 0174).
+enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, CHANGE, SIDE2, PANEL = 40, WAVE = 60,
 		SQUAD = 100,
 		PICK = 200 }
 const COLUMN: Array[int] = [Target.MANOEUVRE, Target.START, Target.RETREAT, Target.CLEAR, Target.ATTACK, Target.BACK]
@@ -39,8 +39,9 @@ const SQUAD_TILE := Vector2(44, 16)
 ## Co ile px stoją kafelki oddziałów i najwęższy kafelek, w którym mieści się „8×10” ze znakiem klasy i znacznikiem.
 const SQUAD_STEP := int(SQUAD_TILE.x) + Hud.BUTTON_GAP
 const SQUAD_TILE_MIN := 32
-## Miejsce na skrót rezerwy „Rez. 8” za kafelkami.
-const RESERVE_W := 23
+## Zakładki fal nad dolnym panelem (ADR 0174): wysokość celu dotyku i margines napisu.
+const TAB_H := 14
+const TAB_PAD := 12
 ## Pasek opisu rozkazu nad oddziałami.
 const INFO_H := 10
 ## Wiersz listy manewrów: nazwa i pod nią opis albo powód, dlaczego niedostępny.
@@ -101,10 +102,6 @@ var generals: Generals
 var commander := -1
 ## Linia zwiadu na karcie generała (#576, #673: Scouting.plan_short; ustawia main); pusty: bez linii.
 var scout_note := ""
-## Oddziały w rezerwie za 1. falą (#691, ADR 0070): plan ich nie ma, panel pokazuje „Rezerwa: M oddz.”.
-var reserves := 0
-## Liczba fal ataku (ADR 0172): z obozu 2 wchodzą parzyste.
-var wave_count := 2
 ## Strony odsłonięte zwiadem (#834, PlayerCastle.scouted_sides; ustawia main): drugi start tylko na nich.
 var scouted: Array[int] = []
 ## Cel to zamek-bot (#834): drugiego startu nie ma.
@@ -160,31 +157,21 @@ static func squad_rect(view: Vector2, left: float, i: int, step: int = SQUAD_STE
 	return Rect2(left + i * step, Hud.row_y(view), w, SQUAD_TILE.y)
 
 
-## Odstęp kafelków (początek do początku), przy którym `count` oddziałów 1. fali i skrót rezerwy mieszczą się między
-## `left` i `right`: do 5 oddziałów zwykły kafelek, od 6 (epoka II) węższy, 8 (od epoki IV) to najwięcej.
+## Odstęp kafelków (początek do początku), przy którym `count` oddziałów fali mieści się między `left` i `right`:
+## do 6 oddziałów zwykły kafelek, potem węższy, 8 (od epoki IV) to najwięcej.
 static func squad_step(left: float, right: float, count: int) -> int:
-	return clampi(int((right - left - RESERVE_W) / maxi(1, count)), SQUAD_TILE_MIN + 2, SQUAD_STEP)
+	return clampi(int((right - left + Hud.BUTTON_GAP) / maxi(1, count)), SQUAD_TILE_MIN + 2, SQUAD_STEP)
 
 
-## Napis rezerwy za 1. falą (#691): „Rezerwa: M oddz.”.
-static func reserve_text(m: int) -> String:
-	return Lang.t("Rezerwa: %d oddz.") % m
+## Napis zakładki fali `i` (od 0).
+static func tab_label(i: int) -> String:
+	return Lang.t("Fala %d") % (i + 1)
 
 
-## Napis rezerwy, który mieści się za kafelkami `tiles` oddziałów 1. fali: pełny, bez „oddz.”
-## (5 oddziałów, epoka I) albo skrót „Rez. M”, gdy kafelków jest dużo (od epoki II).
-static func reserve_fit(view: Vector2, left: float, right: float, tiles: int, m: int) -> String:
-	var from := squad_rect(view, left, tiles, squad_step(left, right, tiles)).position.x
-	for text: String in [reserve_text(m), Lang.t("Rezerwa: %d") % m]:
-		if from + PixelFont.text_width(text) <= right:
-			return text
-	return Lang.t("Rez. %d") % m
-
-
-## Miejsce napisu `text` rezerwy w wierszu kafelków, dosunięte do prawej krawędzi treści.
-static func reserve_rect(view: Vector2, right: float, text: String) -> Rect2:
-	var w := PixelFont.text_width(text)
-	return Rect2(right - w, Hud.row_y(view) + floorf((SQUAD_TILE.y - PixelFont.LINE) / 2.0), w, PixelFont.LINE)
+## Zakładka fali `i` na górnej krawędzi dolnego panelu, od lewej (ADR 0174).
+static func tab_rect(view: Vector2, left: float, right: float, i: int) -> Rect2:
+	var w := PixelFont.text_width(tab_label(BattleConfig.ATTACK_WAVES - 1)) + TAB_PAD
+	return Rect2(left + i * (w + Hud.BUTTON_GAP), panel_rect(view, left, right).position.y - TAB_H, w, TAB_H)
 
 
 static func info_rect(view: Vector2, left: float, right: float) -> Rect2:
@@ -292,27 +279,30 @@ static func column_button_rect(right: float, i: int) -> Rect2:
 	return r
 
 
-## Opis wybranego oddziału w dolnym panelu (#673): numer, nazwa jednostki i manewr, np. „1. Topornik: Szturm
-## frontalny”. Liczbę jednostek pokazuje kafelek.
-static func info_title(o: AttackPlan.Order, squads: Array) -> String:
-	var manoeuvre: String = AttackPlanner.describe(o)[0]
+## Opis wybranego oddziału w dolnym panelu (#673): numer w fali (`first`: jej pierwszy oddział), nazwa jednostki
+## i manewr, np. „1. Topornik: Szturm frontalny”. Liczbę jednostek pokazuje kafelek. `inherited`: opis zamiast manewru
+## dla oddziału rezerwy bez własnego rozkazu (AttackPlanner.inherited_text).
+static func info_title(o: AttackPlan.Order, squads: Array, first: int = 1, inherited: String = "") -> String:
+	var manoeuvre: String = inherited if not inherited.is_empty() else AttackPlanner.describe(o, first)[0]
+	var n := o.squad - first + 1
 	if o.squad < 1 or o.squad > squads.size():
-		return "%d. %s" % [o.squad, manoeuvre]
+		return "%d. %s" % [n, manoeuvre]
 	var unit := int((squads[o.squad - 1] as Array)[0])
-	return "%d. %s: %s" % [o.squad, Lang.short(UnitTypes.SHORT_NAMES[unit]), manoeuvre]
+	return "%d. %s: %s" % [n, Lang.short(UnitTypes.SHORT_NAMES[unit]), manoeuvre]
 
 
 ## Start i odwrót po prawej w opisie; gdy nie mieszczą się w `room` px obok nazwy, odwrót bez słowa „strat”.
-static func info_right(o: AttackPlan.Order, room: int) -> String:
-	var full: String = AttackPlanner.describe(o)[1]
+static func info_right(o: AttackPlan.Order, room: int, first: int = 1) -> String:
+	var full: String = AttackPlanner.describe(o, first)[1]
 	if PixelFont.text_width(full) <= room or o.retreat_percent <= 0:
 		return full
-	return Lang.t("Start: %s  Odwrót: %d%%") % [AttackPlanner.start_text(o), o.retreat_percent]
+	return Lang.t("Start: %s  Odwrót: %d%%") % [AttackPlanner.start_text(o, first), o.retreat_percent]
 
 
 ## Stan rozkazu oddziału `squad` na kafelku (#673): 1 gotowy (ma cel i nie ma problemu), -1 problem
-## planu tego oddziału, 0 bez celu.
-static func order_state(o: AttackPlan.Order, squad_count: int, age: int, research: Research, units: Array[int]) -> int:
+## planu tego oddziału, 0 bez celu albo bez własnego rozkazu.
+static func order_state(o: AttackPlan.Order, squad_count: int, age: int, research: Research, units: Array[int],
+		waves: Array[int] = []) -> int:
 	if o == null:
 		return 0
 	var one := AttackPlan.new()
@@ -321,7 +311,7 @@ static func order_state(o: AttackPlan.Order, squad_count: int, age: int, researc
 	var own: Array[int] = []
 	for i in units.size():
 		own.append(units[i] if i == o.squad - 1 else -1)
-	if not one.problem(squad_count, age, research, own).is_empty():
+	if not one.problem(squad_count, age, research, own, waves).is_empty():
 		return -1
 	return 1 if o.target != AttackPlan.NO_TARGET else 0
 
@@ -432,8 +422,9 @@ func _all_picks() -> Array[int]:
 	return pick_list(planner.unit_of(o.squad) if o != null else -1)
 
 
-## Cel pod punktem: przycisk kolumny, oddział (SQUAD + numer od 0) albo NONE.
-static func target_at(p: Vector2, view: Vector2, left: float, right: float, squad_count: int) -> int:
+## Cel pod punktem: przycisk kolumny, oddział wybranej fali (SQUAD + numer od 0, `squad_count` kafelków), zakładka
+## fali (WAVE + numer od 0, przy więcej niż jednej z `waves`) albo NONE.
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, squad_count: int, waves: int = 1) -> int:
 	for i in COLUMN.size():
 		if column_button_rect(right, i).has_point(p):
 			return COLUMN[i]
@@ -441,6 +432,10 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 	for i in squad_count:
 		if squad_rect(view, left, i, step).has_point(p):
 			return Target.SQUAD + i
+	if waves > 1:
+		for i in waves:
+			if tab_rect(view, left, right, i).has_point(p):
+				return Target.WAVE + i
 	if portrait_rect(left).has_point(p):
 		return Target.GENERAL
 	if card_rect(left).has_point(p):
@@ -450,6 +445,16 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 	if panel_rect(view, left, right).has_point(p):
 		return Target.PANEL
 	return Target.NONE
+
+
+func _target_under(at: Vector2) -> int:
+	return target_at(at, get_viewport_rect().size, content_left, content_right, _wave_squads().size(), planner.wave_count())
+
+
+## Oddziały wybranej fali: kafelki panelu oraz siła i łup na karcie.
+func _wave_squads() -> Array:
+	var span := planner.wave_span(planner.wave())
+	return planner.squads.slice(span.x - 1, span.y)
 
 
 func _input(event: InputEvent) -> void:
@@ -498,14 +503,14 @@ func _input(event: InputEvent) -> void:
 		# poza listą: zamyka ją, a przycisk albo oddział pod palcem działa od razu; mapa i sam Manewr
 		# tylko zamykają listę (puszczenie palca nie stawia punktu trasy ani nie otwiera listy znowu)
 		picking = false
-		var under := target_at(touch.position, get_viewport_rect().size, content_left, content_right, planner.squads.size())
+		var under := _target_under(touch.position)
 		if under == Target.NONE or under == Target.MANOEUVRE:
 			get_viewport().set_input_as_handled()
 			_pressed = Target.NONE
 			_swallow_release = true
 			hint.emit(Lang.t(AttackPlanner.HINT))
 			return
-	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, planner.squads.size())
+	var t := _target_under(touch.position)
 	if touch.pressed:
 		_pressed = t
 		if t != Target.NONE:
@@ -522,8 +527,8 @@ func _input(event: InputEvent) -> void:
 			hint.emit(Lang.t("Przenieś koniec: upuść na budynek"))
 			return
 		# obszar postoju Ostrzału (#730): przeciągnięcie ustawia ręczny postój
-		var hold := AttackPlanner.fire_hold(o, planner.bot, planner.unit_of(o.squad), planner.research) \
-				if o != null else AttackPlan.NO_TARGET
+		var hold := AttackPlanner.fire_hold(o, planner.bot, planner.unit_of(o.squad), planner.research,
+				AttackPlan.NO_TARGET, AttackPlan.NO_TARGET, planner.camp_of(o.squad)) if o != null else AttackPlan.NO_TARGET
 		if AttackPlanner.hit_hold(hold, planner.bot.grid.terrain.size, _world_of(touch.position)):
 			get_viewport().set_input_as_handled()
 			_drag_end = true
@@ -597,8 +602,8 @@ func _finish_end_drag(screen: Vector2) -> void:
 	_drag_index = -1
 	planner.drag_end_cell = AttackPlan.NO_TARGET
 	planner.drag_hold_cell = AttackPlan.NO_TARGET
-	var o := planner.order()
-	if o == null or planner.bot == null:
+	var o := planner.edit() if planner.bot != null else null
+	if o == null:
 		planner.queue_redraw()
 		return
 	var cell := Vector2i((_world_of(screen) / TerrainMap.CELL).floor())
@@ -614,8 +619,15 @@ func activate(t: int) -> void:
 	var o := planner.order() if planner != null else null
 	if t >= Target.SQUAD:
 		picking = false
-		planner.selected = t - Target.SQUAD + 1
-		changed.emit(Lang.t("Oddział %d: %s") % [planner.selected, Lang.t(AttackPlanner.HINT)])
+		var n := t - Target.SQUAD + 1
+		planner.selected = planner.wave_span(planner.wave()).x + n - 1
+		changed.emit(Lang.t("Oddział %d: %s") % [n, Lang.t(AttackPlanner.HINT)])
+		return
+	if t >= Target.WAVE:
+		picking = false
+		var wave := t - Target.WAVE + 1
+		planner.selected = planner.wave_span(wave).x
+		changed.emit(Lang.t("Fala %d wchodzi z obozu %d") % [wave, 2 if planner.from_second(planner.selected) else 1])
 		return
 	match t:
 		Target.ATTACK:
@@ -638,19 +650,25 @@ func activate(t: int) -> void:
 			return
 	if o == null:
 		return
+	var span := planner.wave_span(planner.wave())
 	match t:
 		Target.MANOEUVRE:
 			picking = not picking
 			pick_page = 0
-			hint.emit(Lang.t("Oddział %d: wybierz manewr") % o.squad if picking else Lang.t(AttackPlanner.HINT))
+			hint.emit(Lang.t("Oddział %d: wybierz manewr") % (o.squad - span.x + 1) if picking else Lang.t(AttackPlanner.HINT))
 		Target.START:
-			AttackPlanner.next_start(o, planner.squads.size())
-			changed.emit(Lang.t("Start: %s") % AttackPlanner.start_text(o))
+			o = planner.edit()
+			AttackPlanner.next_start(o, span.y, span.x)
+			changed.emit(Lang.t("Start: %s") % AttackPlanner.start_text(o, span.x))
 		Target.RETREAT:
+			o = planner.edit()
 			o.retreat_percent = AttackPlanner.next_retreat(o.retreat_percent)
 			changed.emit(Lang.t("Odwrót: %s") % AttackPlanner.retreat_text(o.retreat_percent))
 		Target.CLEAR:
-			AttackPlanner.clear(o)
+			planner.clear_selected()
+			if planner.inherits(planner.selected):
+				changed.emit(planner.inherited_text(planner.selected))
+				return
 			changed.emit(Lang.t(CLEARED_RANGED) if o.manoeuvre == AttackPlan.Manoeuvre.RANGED else Lang.t(CLEARED))
 
 
@@ -662,9 +680,9 @@ func current_side() -> int:
 
 
 ## Strony drugiego startu do wyboru (#834): odsłonięte zwiadem, z lądem, inne niż pierwszy start; na bocie
-## i bez fali 2 (`reserves`) żadna.
+## i bez fali 2 żadna.
 func second_options() -> Array[int]:
-	return _open_sides() if reserves > 0 else ([] as Array[int])
+	return _open_sides() if planner != null and planner.wave_count() > 1 else ([] as Array[int])
 
 
 ## Strony drugiego startu bez względu na fale.
@@ -703,7 +721,7 @@ func next_second() -> void:
 	planner.plan.clear_squad_camps()
 	planner.plan.side2 = AttackSide.next_second(options, planner.plan.side2)
 	fit_second()
-	changed.emit(second_message(planner.plan.side2, wave_count))
+	changed.emit(second_message(planner.plan.side2, planner.wave_count()))
 
 
 ## Pasek po zmianie drugiego startu, np. „Fala 2 wejdzie z obozu 2: Wschód”.
@@ -741,16 +759,19 @@ func choose(m: int) -> void:
 	if not why.is_empty():
 		hint.emit("%s: %s" % [Lang.t(AttackPlan.MANOEUVRE_NAMES[m]), why])
 		return
+	o = planner.edit()
 	if AttackPlan.uses_escort(m):
+		var span := planner.wave_span(planner.wave())
 		var units := AttackPlanner.unit_list(planner.squads)
 		var was := o.manoeuvre
 		var was_escort := o.escort
 		o.manoeuvre = m
-		if was == m or not AttackPlanner.escort_ok(o, planner.squads.size(), units):
-			AttackPlanner.next_escort(o, planner.squads.size(), units)
+		if was == m or not AttackPlanner.escort_ok(o, span.y, units, span.x):
+			AttackPlanner.next_escort(o, span.y, units, span.x)
 		if o.escort == 0:
 			o.manoeuvre = was  # rozkaz bez zmian
 			o.escort = was_escort
+			planner.settle()
 			hint.emit(Lang.t("Osłona: potrzebny drugi oddział") if m == AttackPlan.Manoeuvre.COVER \
 					else Lang.t("Wieża oblężnicza: potrzebny oddział z Wieżą"))
 			return
@@ -760,7 +781,7 @@ func choose(m: int) -> void:
 	if m != AttackPlan.Manoeuvre.RANGED:
 		o.hold = AttackPlan.NO_TARGET  # ręczny postój ma tylko Ostrzał (#730)
 	picking = false
-	changed.emit(AttackPlanner.describe(o)[0])
+	changed.emit(AttackPlanner.describe(o, planner.wave_span(planner.wave()).x)[0])
 
 
 func _draw() -> void:
@@ -777,25 +798,30 @@ func _draw() -> void:
 		_draw_card()
 		_draw_side()
 	var o := planner.order()
+	var span := planner.wave_span(planner.wave())
 	PixelUi.panel(self, panel_rect(view, content_left, content_right), PixelUi.theme_age)
+	if planner.wave_count() > 1:
+		for i in planner.wave_count():
+			PixelUi.tab(self, tab_rect(view, content_left, content_right, i), tab_label(i), PixelUi.theme_age,
+					planner.wave() == i + 1, _pressed == Target.WAVE + i)
 	if o != null:
 		var info := info_rect(view, content_left, content_right)
-		var title := info_title(o, planner.squads)
+		var inherited := planner.inherited_text(o.squad) if planner.inherits(o.squad) else ""
+		var title := info_title(o, planner.squads, span.x, inherited)
 		PixelFont.draw_text(self, info.position + Vector2(2, 1), title, Palette.INK)
-		PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1,
-				info_right(o, int(info.size.x) - INFO_GAP - PixelFont.text_width(title)), Palette.THATCH[2])
+		if inherited.is_empty():
+			PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1,
+					info_right(o, int(info.size.x) - INFO_GAP - PixelFont.text_width(title), span.x), Palette.THATCH[2])
 	var units := AttackPlanner.unit_list(planner.squads)
-	var step := squad_step(content_left, content_right, planner.squads.size())
-	for i in planner.squads.size():
-		var sq: Array = planner.squads[i]
-		var state := order_state(planner.plan.order_for(i + 1) if planner.plan != null else null, planner.squads.size(),
-				planner.age, planner.research, units)
+	var tiles := _wave_squads()
+	var step := squad_step(content_left, content_right, tiles.size())
+	for i in tiles.size():
+		var sq: Array = tiles[i]
+		var state := order_state(planner.plan.order_for(span.x + i) if planner.plan != null else null, planner.squads.size(),
+				planner.age, planner.research, units, planner.waves)
 		draw_squad_tile(self, squad_rect(view, content_left, i, step), int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
-				_pressed == Target.SQUAD + i or planner.selected == i + 1, state != 0,
+				_pressed == Target.SQUAD + i or planner.selected == span.x + i, state != 0,
 				Palette.VALID if state > 0 else Palette.ACCENT)
-	if reserves > 0:
-		var text := reserve_fit(view, content_left, content_right, planner.squads.size(), reserves)
-		PixelFont.draw_text(self, reserve_rect(view, content_right, text).position, text, Palette.THATCH[2])
 	if picking:
 		_draw_picker()
 	elif bubble:
@@ -810,8 +836,8 @@ func _draw() -> void:
 func _draw_card() -> void:
 	GeneralCard.draw_portrait(self, portrait_rect(content_left), generals, attack_kind_of(generals))
 	var w := card_text_w(content_left)
-	var lines: Array = [[strength_text(planner.squads), -1], [scout_note, UnitTypes.Unit.SCOUT],
-			[card_loot(planner.squads), UnitTypes.Unit.WAGON]]
+	var lines: Array = [[strength_text(_wave_squads()), -1], [scout_note, UnitTypes.Unit.SCOUT],
+			[card_loot(_wave_squads()), UnitTypes.Unit.WAGON]]
 	var widest := 0
 	for line: Array in lines:
 		widest = maxi(widest, PixelFont.text_width(ResearchPanel.fit_text(line[0] as String, w - CARD_ICON_W)))
@@ -869,7 +895,7 @@ func _draw_picker() -> void:
 	var box := picker_box(content_left, content_right, picks.size())
 	var unit := planner.unit_of(o.squad)
 	PixelUi.panel(self, box, theme)
-	PixelUi.ribbon(self, box, picker_title(o.squad, unit), theme)
+	PixelUi.ribbon(self, box, picker_title(AttackPlan.local_number(planner.waves, o.squad), unit), theme)
 	var pages := page_count(_all_picks().size())
 	for row in picks.size():
 		var m := picks[row]

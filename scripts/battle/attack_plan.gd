@@ -127,6 +127,13 @@ class Order:
 	## Stary atak (#834, przed ADR 0171): oddział wchodzi ze strony `side2` planu. Gra już tego nie ustawia.
 	var second := false
 
+	## Czy rozkaz `other` niczym się nie różni.
+	func same_as(other: Order) -> bool:
+		return squad == other.squad and manoeuvre == other.manoeuvre and target == other.target \
+				and waypoints == other.waypoints and start == other.start and start_value == other.start_value \
+				and retreat_percent == other.retreat_percent and flank_left == other.flank_left \
+				and escort == other.escort and hold == other.hold and second == other.second
+
 
 var orders: Array[Order] = []
 ## Strona startu (AttackSide.Side) albo -1: domyślna (stare ataki z serwera mogą mieć inną).

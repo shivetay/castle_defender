@@ -63,7 +63,7 @@ var defender_goods: Goods
 ## bo serwer sprawdza ocalałych względem armii zapisanej przy starcie.
 var army: Array = []
 ## Fale ataku z serwera (#691, ADR 0070, AttackPlan.waves_from): Vector2i(oddziały 1. fali, limit oddziałów epoki
-## atakującego), a Vector2i.ZERO bez rezerw (stary atak). Plan dotyczy tylko 1. fali, a bitwa wpuszcza rezerwy.
+## atakującego), a Vector2i.ZERO bez rezerw (stary atak). Bitwa wpuszcza rezerwy za 1. falą.
 var waves := Vector2i.ZERO
 ## Wielkości fal przy 3 i 4 falach (ADR 0172, AttackPlan.sizes_from); puste: najwyżej dwie fale.
 var wave_sizes: Array[int] = []
