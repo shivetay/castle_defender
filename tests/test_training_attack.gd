@@ -177,7 +177,8 @@ func test_leaving_plan_drops_waiting_bot_start() -> bool:
 func test_castle_requests_go_through_wait() -> bool:
 	var src := FileAccess.get_file_as_string("res://scripts/main.gd")
 	for entry: Array in [["net.start_attack(", "_send_player_start"], ["_pve_begin(", "_send_bot_start"],
-			["net.send_scout(", "_request_player_scout"], ["net.claim_offer(", "_request_shop_claim"]]:
+			["net.send_scout(", "_request_player_scout"], ["net.claim_offer(", "_request_shop_claim"],
+			["net.claim_mail(", "_request_mail_claim"], ["net.claim_login_reward(", "_request_gift_claim"]]:
 		var parts := src.split("func %s(" % entry[1])
 		assert_eq(parts.size(), 2, "jedna funkcja %s" % entry[1])
 		assert_true(parts[1].split("\nfunc ")[0].contains(str(entry[0])), "%s w %s" % entry)
