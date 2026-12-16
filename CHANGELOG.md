@@ -11,6 +11,23 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.20.0] - 2026-12-16
+
+### Dodane
+
+- Ogłoszenie wydania na Discordzie po angielsku (#1122)
+- Warsztat machin zwiększa limit pułapek, do 5 więcej (#1120) (#1121)
+- Samouczek: 24 h ochrony nowego gracza i ostrzeżenie przy wyłączaniu (#1124) (#1126)
+
+### Zmienione
+
+- Baza: usunięcie nieużywanej funkcji market_rect (#1132)
+
+### Naprawione
+
+- Duży zamek: płynna gra podczas budowy (#1123)
+- Zapis dużego zamku nie przekracza już limitu czasu serwera (#1130)
+
 ## [0.19.0] - 2026-12-15
 
 ### Dodane
