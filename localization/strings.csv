@@ -714,14 +714,13 @@ Kolejka: %d/%d,Queue: %d/%d
 +%d Zł,+%d Zł
 Anulować %s? Zwrot: %s,Cancel %s? Refund: %s
 czeka %s,waits %s
-Wojsko %d (%d/%d) Ży %d/%d (?),Army %d (%d/%d) Ży %d/%d (?)
-Siła %d,Power %d
 tylko epoka I,Age I only
 brak: %s,missing: %s
 budynku,building
 1 → %s,1 → %s
 Brak:,Missing:
 "%s, utrzym. %d Ży/h","%s, upkeep %d Ży/h"
+"%s, utrzym. %d Ży/h, %d Zł/24 h","%s, upkeep %d Ży/h, %d Zł/24 h"
 W szkoleniu: %d,Training: %d
 w toku %s,running %s
 w kolejce %d,queued %d
@@ -1781,12 +1780,12 @@ za długie (maks. %d znaków),too long (max. %d characters)
 Brak budynku do szkolenia,No building to train in
 Wymaga późniejszej epoki,Needs a later age
 Kolejka szkolenia pełna,Training queue full
-Limit armii pełny: dotknij „Wojsko … (?)”,"Army limit full: tap ""Army … (?)"""
+Limit armii pełny: dotknij „♞ … (?)”,"Army limit full: tap ""♞ … (?)"""
 Brak towarów,Not enough goods
 Oddział pełny,Squad full
 W oddziale jest inny rodzaj jednostek,The squad holds another unit type
 Tylko w epoce I,Age I only
-Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”,"Not enough food for upkeep: tap ""Army … (?)"""
+Za mało żywności na utrzymanie: dotknij „♞ … (?)”,"Not enough food for upkeep: tap ""♞ … (?)"""
 Jednostka dziedzictwa: zdobądź ją w sezonie,Legacy unit: earn it in a season
 "Szkolenie -20% czasu, żywność armii +15%","Training -20% time, army food +15%"
 "Drewno i kamień +15%, morale obrony -10","Wood and stone +15%, defence morale -10"
@@ -2153,7 +2152,7 @@ Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per 
 "Machiny i działa kosztują złoto co dobę, także w garnizonie: %d za sztukę (%s), %d za sztukę (%s).","Siege engines and guns cost gold every day, also in the garrison: %d each (%s), %d each (%s)."
 "Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz i Górnik nie płacą.","Gold is taken when the castle is saved, for full days, at most %d days at once. Digger, Carpenter, Ladderman and Miner do not pay."
 "Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku, aż opłacisz kolejną dobę.","Without enough gold, small machines are paid first. An unpaid machine does not attack, but it defends the castle until the next day is paid."
-"Koszt na dobę pokazuje okienko złota na górnym pasku.","The gold window on the top bar shows the daily cost."
+"Koszt sztuki na dobę widać w panelu Wojsko, a sumę w okienku złota na górnym pasku.","The Army panel shows the daily cost of one machine, and the gold window on the top bar shows the total."
 "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin).","Daily gold upkeep: without gold it does not attack, but it defends (see Siege upkeep)."
 Brakuje na ulepszenie: %s,Not enough to upgrade: %s
 Produkcja,Production

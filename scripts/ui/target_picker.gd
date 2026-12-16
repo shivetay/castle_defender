@@ -450,7 +450,7 @@ func _draw() -> void:
 		var time_active := _pressed == Target.SCOUT_TIME
 		PixelUi.frame(self, time_rect, age, time_active)
 		for at in hourglass_positions(time_rect, scout_duration, time_active):
-			PixelIcons.draw_hourglass(self, at)
+			PixelIcons.draw_mark(self, at, PixelFont.MARKS.find(PixelFont.TIME_MARK))
 	if scout_shown:
 		PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT,
 				Lang.t(SCOUT_LABEL), age, _pressed == Target.SCOUT, not scout_enabled, false, hint_target == Target.SCOUT)

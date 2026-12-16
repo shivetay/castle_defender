@@ -108,6 +108,34 @@ func test_info_line_for_gold() -> bool:
 	return true
 
 
+## Panel Wojsko pokazuje przy machinie złoto na dobę obok żywności na godzinę, w jednej linii szczegółów.
+func test_recruit_panel_shows_gold() -> bool:
+	assert_true(RecruitPanel.time_upkeep_text(U.BALLISTA).ends_with("Ży/h, 1 Zł/24 h"), "Balista: 1 złota na dobę")
+	assert_true(RecruitPanel.time_upkeep_text(U.TREBUCHET).ends_with("Ży/h, 3 Zł/24 h"), "Trebusz: 3 złota na dobę")
+	assert_true(not RecruitPanel.time_upkeep_text(U.AXE_WARRIOR).contains("Zł"), "piechota bez złota")
+	for unit in SiegeUpkeep.SMALL + SiegeUpkeep.BIG:
+		assert_true(PixelFont.text_width(RecruitPanel.time_upkeep_text(unit)) <= 200, "%s: koszt w linii" % UnitTypes.unit_name(unit))
+	return true
+
+
+## Suma za machiny w Statystykach; bez machin nie ma wiersza.
+func test_stats_show_daily_gold() -> bool:
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var rec := Recruitment.new()
+	var label := "Utrzymanie machin"
+	assert_true(not str(_army_rows(grid, rec)).contains(label), "statystyki bez machin")
+	rec.add_squad(U.BALLISTA, 2)
+	rec.add_squad(U.TREBUCHET, 1)
+	var found := _army_rows(grid, rec).filter(func(r: Array) -> bool: return r.has(label))
+	assert_eq(found.size(), 1, "jeden wiersz z sumą")
+	assert_true((found[0] as Array).has("5") and (found[0] as Array).has(StatsPanel.SIEGE_NOTE), "2 × 1 + 1 × 3 na 24 h")
+	return true
+
+
+func _army_rows(grid: BuildGrid, rec: Recruitment) -> Array:
+	return StatsPanel.army_rows(grid, Research.new(), rec, DefensePlan.new(), Generals.new(), BuildQueue.new())
+
+
 func test_attack_error_message() -> bool:
 	assert_true(AttackStart.error_message("army_siege_unpaid").contains("bez opłaty"), "odmowa serwera po polsku")
 	return true
