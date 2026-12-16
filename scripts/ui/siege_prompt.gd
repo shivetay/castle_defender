@@ -24,6 +24,12 @@ var lines: PackedStringArray = []
 ## Ramka podpowiedzi samouczka na „Zacznij”.
 var hint := false
 var _pressed := -1
+## Pokazana fala, jej nagroda i licznik: czas do następnej nagrody odlicza się w otwartym oknie (#1156).
+var _wave := 0
+var _reward: Array[int] = []
+var _goods := {}
+var _rewards: WaveRewards = null
+var _shown_wait_s := 0
 
 
 func _init() -> void:
@@ -41,8 +47,18 @@ func open(wave: int, reward: Array[int], goods: Dictionary = {}, rewards: WaveRe
 
 ## Treść okna; także odświeżenie otwartego, gdy licznik przyszedł z serwera.
 func show_wave(wave: int, reward: Array[int], goods: Dictionary, rewards: WaveRewards) -> void:
+	_wave = wave
+	_reward = reward
+	_goods = goods
+	_rewards = rewards
 	title = title_text(wave)
-	lines = content_lines(wave, reward, goods, rewards, Time.get_ticks_msec())
+	tick(Time.get_ticks_msec())
+
+
+## Linie treści w chwili `ticks`: gdy czas oczekiwania minie, wraca nagroda.
+func tick(ticks: int) -> void:
+	_shown_wait_s = _rewards.wait_s(ticks) if _rewards != null else 0
+	lines = content_lines(_wave, _reward, _goods, _rewards, ticks)
 	queue_redraw()
 
 
@@ -138,6 +154,8 @@ static func target_at(p: Vector2, view: Vector2) -> int:
 
 
 func _process(_delta: float) -> void:
+	if visible and _rewards != null and _rewards.wait_s(Time.get_ticks_msec()) != _shown_wait_s:
+		tick(Time.get_ticks_msec())
 	if visible and hint:
 		queue_redraw()  # ramka podpowiedzi pulsuje
 

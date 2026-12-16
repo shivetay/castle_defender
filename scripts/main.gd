@@ -2182,6 +2182,12 @@ static func wave_limited_message(wave: int, won: bool, limit: int, fallen: int, 
 	return result + ". " + Lang.t(WAVE_LIMIT_NOTE) % limit
 
 
+## Komunikat z dopiskiem o PD generała, gdy razem mieszczą się w pasku: po limicie ważniejszy jest powód braku nagrody.
+static func with_xp_if_fits(message: String, xp: int) -> String:
+	var full := message + xp_note(xp)
+	return full if PixelFont.text_width(full) <= Hud.MESSAGE_MAX_WIDTH else message
+
+
 ## Limit nagród za fale z serwera, a gdy gra go jeszcze nie zna, ten z danych gry.
 func _wave_reward_limit() -> int:
 	var rewards := _known_wave_rewards()
@@ -2223,8 +2229,6 @@ func _update_battle() -> void:
 		pve_cleared = maxi(pve_cleared, _battle_wave + 1)
 	hud.message = wave_end_message(_battle_wave, won, reward, fallen, healed)
 	_wave_limited_message = wave_limited_message(_battle_wave, won, _wave_reward_limit(), fallen, healed)
-	if _wave_limited:
-		hud.message = _wave_limited_message
 	if won and _battle_wave == PveWaves.COUNT - 1:
 		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
@@ -2232,7 +2236,9 @@ func _update_battle() -> void:
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
 		hud.message += xp_note(xp)
-		_wave_limited_message += xp_note(xp)
+		_wave_limited_message = with_xp_if_fits(_wave_limited_message, xp)
+	if _wave_limited:
+		hud.message = _wave_limited_message
 	battle_view.queue_free()
 	battle_view = null
 	_on_battle_states({})  # po bitwie zamek znów jest cały

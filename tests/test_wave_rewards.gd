@@ -73,6 +73,19 @@ func test_window_lines() -> bool:
 	return true
 
 
+## Otwarte okno odlicza samo: po minięciu czasu znów pokazuje nagrodę.
+func test_open_window_counts_down() -> bool:
+	var p := SiegePrompt.new()
+	var now := Time.get_ticks_msec()
+	p.open(9, PveWaves.reward(9), PveWaves.goods_reward(9), _status(5, 5, 60, now))
+	assert_true(p.lines.has("Fala bez nagrody, następna za 1 min"), "limit")
+	p.tick(now + 60000)
+	assert_true(p.lines.has(SiegePrompt.reward_text(PveWaves.reward(9))), "nagroda wróciła")
+	assert_eq(p.lines[-1], "Nagrody fal: 4/5", "licznik")
+	p.free()
+	return true
+
+
 func test_window_fits() -> bool:
 	var view := Vector2(320, 180)
 	var w := int(SiegePrompt.SIZE.x) - 2 * PixelUi.PANEL_PAD
@@ -88,7 +101,8 @@ func test_window_fits() -> bool:
 					assert_true(PixelFont.text_width(line) <= w, "„%s” mieści się" % line)
 		for won: bool in [true, false]:
 			var t: String = MAIN.wave_limited_message(PveWaves.MAX_WAVE, won, 5, 80, 12)
-			assert_true(PixelFont.text_width(t) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % t)
+			for text: String in [t, MAIN.with_xp_if_fits(t, 20)]:
+				assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % text)
 	Lang.locale = "pl"
 	return true
 
@@ -97,6 +111,7 @@ func test_result_message() -> bool:
 	assert_eq(MAIN.wave_limited_message(9, true, 5, 30, 3), "Fala 10 obroniona, polegli: 30 (+3). Limit nagród: 5/24 h", "wygrana")
 	assert_eq(MAIN.wave_limited_message(9, false, 5, 30), "Fala 10 przegrana, polegli: 30. Limit nagród: 5/24 h", "przegrana")
 	assert_eq(MAIN.wave_limited_message(9, true, 5, 0), "Fala 10 obroniona. Limit nagród: 5/24 h", "bez strat")
+	assert_eq(MAIN.with_xp_if_fits("Krótko", 20), "Krótko" + MAIN.xp_note(20), "PD, gdy się mieszczą")
 	return true
 
 
