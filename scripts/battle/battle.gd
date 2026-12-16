@@ -25,6 +25,11 @@ const FX_GUN := -2
 ## Brak zagrożenia dla Rezerwy (#106).
 const NO_THREAT := Vector2i(-1, -1)
 
+## Siatka szukania wroga (_near_refresh): bok pola w kratkach i o ile podjednostek jednostka może się przesunąć w jednym
+## kroku, zanim siatka się unieważni.
+const NEAR_CELLS := 4
+const NEAR_MARGIN := BattleConfig.SUB
+
 
 class Fighter:
 	extends RefCounted
@@ -189,6 +194,17 @@ var _rider_astar := AStarGrid2D.new()
 ## Drogi wycofania (#98): każdy żywy budynek jest nieprzechodni, więc wycofany oddział omija mury
 ## i wraca przez bramy wyłomów, zamiast stać w murze.
 var _retreat_astar := AStarGrid2D.new()
+## Siatka szukania wroga (_enemy_for): żywe jednostki z początku kroku w polach NEAR_CELLS × NEAR_CELLS kratek, osobno
+## dla stron, i prostokąt zajętych pól strony. Nieaktualna po przeskoku jednostki (_put; jadących w Wieży
+## oblężniczej nikt nie szuka, więc ich jazda jej nie zmienia); poza krokiem (testy, widok)
+## liczy się przy każdym pytaniu. Nie należy do stanu bitwy: wynik jest ten sam co przy przejrzeniu wszystkich.
+var _near: Array = []
+var _near_width := 0
+var _near_area: Array[Rect2i] = [Rect2i(), Rect2i()]
+## Żywe jednostki stron z początku kroku, w kolejności jednostek.
+var _live: Array = [[], []]
+var _near_stale := true
+var _stepping := false
 var _rng: BattleRng
 var _next_id := 1
 ## Czy zapisywać zdarzenia dla efektów (#101). Włącza je tylko widok; symulacja ich nie czyta
@@ -719,6 +735,8 @@ func step() -> void:
 		_refresh_threat(false)
 	if _has_retreat and not _walls_fallen:
 		_check_walls_fallen()
+	_near_stale = true
+	_stepping = true
 	for f in fighters:
 		if f.alive():
 			_act(f)
@@ -739,6 +757,7 @@ func step() -> void:
 				_gun_act(s)
 		if s.hp > 0 and s.burning > 0:
 			_burn(s)
+	_stepping = false
 	if front > 0:
 		_waves_free()
 	_check_end()
@@ -1126,8 +1145,7 @@ func _spawn_squads(squads: Array, side: int, at: Vector2i, anchors: Array[Vector
 ## Stawia jednostkę `f` na kratce `cell`: posterunek, kratka wycofania (przy `at`, gdy oddział ma
 ## własne miejsce `anchor`), rozrzut gotowości do ataku i morale oddziału.
 func _place_fighter(f: Fighter, cell: Vector2i, at: Vector2i, anchor: Vector2i, rally_n: int) -> void:
-	f.x = cell.x * BattleConfig.SUB + BattleConfig.SUB / 2
-	f.y = cell.y * BattleConfig.SUB + BattleConfig.SUB / 2
+	_put(f, cell)
 	f.post = cell
 	f.rally = cell
 	if anchor != at:
@@ -1322,8 +1340,8 @@ func _skirmish_act(f: Fighter) -> bool:
 func _skirmish_target(f: Fighter) -> Fighter:
 	var best: Fighter = null
 	var best_d := 0
-	for o in fighters:
-		if o.side == f.side or not o.alive() or o.aboard != 0:
+	for o: Fighter in _foes(f.side):
+		if not o.alive() or o.aboard != 0:
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
 		if best == null or d < best_d:
@@ -1376,8 +1394,8 @@ func _melee_near(f: Fighter) -> Fighter:
 	var r := BattleConfig.SKIRMISH_TRIGGER_CELLS * BattleConfig.SUB
 	var best: Fighter = null
 	var best_d := 0
-	for o in fighters:
-		if o.side == f.side or not o.alive() or o.aboard != 0 or o.wall != 0 or UnitTypes.attack(o.unit) <= 0 \
+	for o: Fighter in _foes(f.side):
+		if not o.alive() or o.aboard != 0 or o.wall != 0 or UnitTypes.attack(o.unit) <= 0 \
 				or range_of(o) >= BattleConfig.RANGED_MIN_RANGE:
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
@@ -1444,6 +1462,47 @@ func _default_act(f: Fighter) -> void:
 	_advance(f)
 
 
+## Stawia jednostkę na środku kratki `cell`. Każdy przeskok (nie krok z _move_toward) idzie tędy, bo unieważnia siatkę
+## szukania wroga.
+func _put(f: Fighter, cell: Vector2i) -> void:
+	f.x = cell.x * BattleConfig.SUB + BattleConfig.SUB / 2
+	f.y = cell.y * BattleConfig.SUB + BattleConfig.SUB / 2
+	_near_stale = true
+
+
+## Liczy siatkę szukania wroga od nowa, gdy jest nieaktualna.
+func _near_refresh() -> void:
+	if _stepping and not _near_stale:
+		return
+	_near_stale = false
+	var field := NEAR_CELLS * BattleConfig.SUB
+	@warning_ignore("integer_division")
+	_near_width = _terrain.size / NEAR_CELLS + 1
+	_near = []
+	_near.resize(2 * _near_width * _near_width)
+	_live = [[], []]
+	_near_area = [Rect2i(), Rect2i()]
+	for f in fighters:
+		if f.hp <= 0:
+			continue
+		@warning_ignore("integer_division")
+		var c := Vector2i(f.x / field, f.y / field)
+		var i := (f.side * _near_width + c.y) * _near_width + c.x
+		if _near[i] == null:
+			_near[i] = []
+			var box := Rect2i(c, Vector2i.ONE)
+			_near_area[f.side] = _near_area[f.side].merge(box) if _near_area[f.side].has_area() else box
+		(_near[i] as Array).append(f)
+		(_live[f.side] as Array).append(f)
+
+
+## Jednostki wroga strony `side` do przejrzenia, w kolejności jednostek: żywe na początku kroku, więc w trakcie kroku
+## mogą już nie żyć.
+func _foes(side: int) -> Array:
+	_near_refresh()
+	return _live[1 - side]
+
+
 ## Najbliższy żywy wróg w zasięgu wzroku (zasięg + AGGRO_EXTRA); przy remisie niższe id.
 ## Jednostka bez ataku (Tropiciel) nie wdaje się w walkę. Strzelec wyborowy (BattleConfig.SNIPER_UNITS, #964) bierze
 ## najpierw machinę, potem strzelca w swoim zasięgu (_sniper_rank), a bez nich najbliższego wroga jak inni.
@@ -1451,40 +1510,77 @@ func _default_act(f: Fighter) -> void:
 func _enemy_for(f: Fighter, prioritize: bool = true) -> Fighter:
 	if UnitTypes.attack(f.unit) <= 0 or BattleConfig.WALL_ONLY.has(f.unit):
 		return null  # Trebusz (#105) nie bije jednostek
+	_near_refresh()
+	var area := _near_area[1 - f.side]
+	if not area.has_area():
+		return null
 	var best: Fighter = null
 	var best_d := 0
+	var cells := range_of(f)
 	var extra := BattleConfig.DEFENDER_AGGRO_EXTRA if f.side == Side.DEFENDER else BattleConfig.AGGRO_EXTRA
-	var sight := (range_of(f) + extra) * BattleConfig.SUB
+	var sight := (cells + extra) * BattleConfig.SUB
+	var blind := min_range_of(f) * BattleConfig.SUB
 	var rider := f.unit == UnitTypes.Unit.RIDER
-	var reach_walls := f.climbed or range_of(f) >= BattleConfig.RANGED_MIN_RANGE
+	var reach_walls := f.climbed or cells >= BattleConfig.RANGED_MIN_RANGE
 	var sniper := prioritize and BattleConfig.SNIPER_UNITS.has(f.unit)
-	var reach := maxi(1, range_of(f)) * BattleConfig.SUB
+	var reach := maxi(1, cells) * BattleConfig.SUB
 	var aimed: Fighter = null
 	var aimed_rank := 0
 	var aimed_d := 0
-	for o in fighters:
-		if o.side == f.side or not o.alive() or o.aboard != 0:
-			continue
-		# obrońcę na murze i wieży (#20) wręcz dosięgnie tylko ten, kto wszedł po drabinie; załogę donżonu
-		# bije też piechota spod donżonu, bo wchodzi się do niego bez drabiny (balans, #232)
-		if o.wall != 0 and not reach_walls and not _on_keep(o):
-			continue
-		var d := _dist2(f.x, f.y, o.x, o.y)
-		if d > sight * sight or _too_close(f, d):
-			continue  # dalej niż wzrok albo w martwej strefie artylerii (#751)
-		# Jeździec omija wolne cele, chyba że stoją tuż obok (#15)
-		if rider and UnitTypes.speed(o.unit) <= BattleConfig.RIDER_IGNORES_SPEED \
-				and d > BattleConfig.SUB * BattleConfig.SUB * 2:
-			continue
-		if sniper and d <= reach * reach:
-			var rank := _sniper_rank(o.unit)
-			if rank >= 0 and (aimed == null or rank < aimed_rank or (rank == aimed_rank and d < aimed_d)):
-				aimed = o
-				aimed_rank = rank
-				aimed_d = d
-		if best == null or d < best_d:
-			best = o
-			best_d = d
+	# pola siatki pierścieniami od pola jednostki: `gap` to najmniejsza odległość do jednostek z pierścienia i dalszych
+	var field := NEAR_CELLS * BattleConfig.SUB
+	@warning_ignore("integer_division")
+	var at := Vector2i(f.x / field, f.y / field)
+	var ox := f.x - at.x * field
+	var oy := f.y - at.y * field
+	var edge := mini(mini(ox, field - ox), mini(oy, field - oy)) - NEAR_MARGIN
+	var base := (1 - f.side) * _near_width * _near_width
+	var ring := maxi(0, maxi(maxi(area.position.x - at.x, at.x - area.end.x + 1), maxi(area.position.y - at.y, at.y - area.end.y + 1)))
+	while true:
+		var gap := (ring - 1) * field + edge
+		if gap > sight or (best != null and not sniper and gap > 0 and gap * gap > best_d):
+			break
+		var x0 := at.x - ring
+		var x1 := at.x + ring
+		var y0 := at.y - ring
+		var y1 := at.y + ring
+		for y in range(maxi(y0, area.position.y), mini(y1 + 1, area.end.y)):
+			var whole := y == y0 or y == y1
+			var x := maxi(x0, area.position.x) if whole else x0
+			while x <= x1 and x < area.end.x:
+				var pool: Variant = _near[base + y * _near_width + x] if x >= area.position.x else null
+				x += 1 if whole or ring == 0 else 2 * ring
+				if pool == null:
+					continue
+				for o: Fighter in pool:
+					if o.hp <= 0 or o.aboard != 0:
+						continue
+					var dx := o.x - f.x
+					var dy := o.y - f.y
+					var d := dx * dx + dy * dy
+					if d > sight * sight or d < blind * blind:
+						continue  # dalej niż wzrok albo w martwej strefie artylerii (#751)
+					if best != null and not sniper and d > best_d:
+						continue
+					# obrońcę na murze i wieży (#20) wręcz dosięgnie tylko ten, kto wszedł po drabinie; załogę donżonu
+					# bije też piechota spod donżonu, bo wchodzi się do niego bez drabiny (balans, #232)
+					if o.wall != 0 and not reach_walls and not _on_keep(o):
+						continue
+					# Jeździec omija wolne cele, chyba że stoją tuż obok (#15)
+					if rider and UnitTypes.speed(o.unit) <= BattleConfig.RIDER_IGNORES_SPEED \
+							and d > BattleConfig.SUB * BattleConfig.SUB * 2:
+						continue
+					if sniper and d <= reach * reach:
+						var rank := _sniper_rank(o.unit)
+						if rank >= 0 and (aimed == null or rank < aimed_rank or (rank == aimed_rank \
+								and (d < aimed_d or (d == aimed_d and o.id < aimed.id)))):
+							aimed = o
+							aimed_rank = rank
+							aimed_d = d
+					if best == null or d < best_d or (d == best_d and o.id < best.id):
+						best = o
+						best_d = d
+		ring += 1
 	return aimed if aimed != null else best
 
 
@@ -1583,6 +1679,8 @@ func _move_toward(f: Fighter, tx: int, ty: int) -> void:
 		# Częstokół (#390): konnica atakującego wolniej, razem z kolczatkami (50% × 50%)
 		@warning_ignore("integer_division")
 		step_len = maxi(1, step_len * BattleConfig.STAKES_SPEED_PERCENT / 100)
+	if step_len > NEAR_MARGIN:
+		_near_stale = true
 	var dx := clampi(tx - f.x, -step_len, step_len)
 	var dy := clampi(ty - f.y, -step_len, step_len)
 	# woda jest nieprzechodnia (#248): krok, który kończy się w wodzie, idzie drugą osią albo wcale
@@ -2050,8 +2148,7 @@ func _place_second_start(p: AttackPlan) -> void:
 			continue
 		var cell := _free_cell_near(_spawn2, n)
 		n += 1
-		f.x = cell.x * BattleConfig.SUB + BattleConfig.SUB / 2
-		f.y = cell.y * BattleConfig.SUB + BattleConfig.SUB / 2
+		_put(f, cell)
 		f.post = cell
 		f.rally = cell
 	if _inside_ready:
@@ -2155,8 +2252,7 @@ func _enter(squad: int) -> void:
 			cell = _free_cell_near(_spawn, n)
 			n += 1
 			tries += 1
-		f.x = cell.x * BattleConfig.SUB + BattleConfig.SUB / 2
-		f.y = cell.y * BattleConfig.SUB + BattleConfig.SUB / 2
+		_put(f, cell)
 		f.post = cell
 		f.rally = cell
 		fighters.append(f)
@@ -2747,8 +2843,7 @@ func _order_ladders(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		if land.x < 0:
 			_strike_structure(f, wall)
 			return
-		f.x = land.x * BattleConfig.SUB + BattleConfig.SUB / 2
-		f.y = land.y * BattleConfig.SUB + BattleConfig.SUB / 2
+		_put(f, land)
 		f.climbed = true
 		f.path.clear()
 		_sq_done[key] = true
@@ -3305,8 +3400,7 @@ func _fall_back_act(f: Fighter) -> void:
 		var slot := _keep_slot(keep)
 		if slot.x >= 0:
 			f.wall = keep.id
-			f.x = slot.x * BattleConfig.SUB + BattleConfig.SUB / 2
-			f.y = slot.y * BattleConfig.SUB + BattleConfig.SUB / 2
+			_put(f, slot)
 			f.path.clear()
 			f.target = 0
 			return
@@ -3525,6 +3619,7 @@ func _ride(f: Fighter) -> void:
 		if tower != null:
 			f.x = tower.x
 			f.y = tower.y
+			_near_stale = true
 		return
 	f.x = tower.x
 	f.y = tower.y
@@ -3547,8 +3642,7 @@ func _unload(f: Fighter, tower: Fighter, wall: Structure) -> bool:
 	if land.x < 0:
 		return false
 	f.aboard = 0
-	f.x = land.x * BattleConfig.SUB + BattleConfig.SUB / 2
-	f.y = land.y * BattleConfig.SUB + BattleConfig.SUB / 2
+	_put(f, land)
 	f.climbed = true
 	f.path.clear()
 	_sq_done[_squad_key(f.side, f.squad)] = true
@@ -3761,8 +3855,8 @@ func _climber_for(f: Fighter) -> Fighter:
 		return null
 	var best: Fighter = null
 	var best_d := 0
-	for o in fighters:
-		if o.side == f.side or not o.alive() or not o.climbed or not _in_range(f, o.x, o.y, range_of(f)):
+	for o: Fighter in _foes(f.side):
+		if not o.alive() or not o.climbed or not _in_range(f, o.x, o.y, range_of(f)):
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
 		if best == null or d < best_d:
@@ -3801,8 +3895,7 @@ func _step_down(f: Fighter) -> void:
 			best = c
 			best_d = d
 	if best.x >= 0:
-		f.x = best.x * BattleConfig.SUB + BattleConfig.SUB / 2
-		f.y = best.y * BattleConfig.SUB + BattleConfig.SUB / 2
+		_put(f, best)
 	f.path.clear()
 
 
@@ -3832,8 +3925,8 @@ func _sortie_act(f: Fighter) -> void:
 	var area := base.grow(BattleConfig.SORTIE_REACH)
 	var enemy: Fighter = null
 	var best_d := 0
-	for o in fighters:
-		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
+	for o: Fighter in _foes(f.side):
+		if not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
 		if enemy == null or d < best_d:
@@ -3858,8 +3951,8 @@ func _field_act(f: Fighter) -> void:
 	var area := Rect2i(f.post, Vector2i.ONE).grow(BattleConfig.FIELD_RADIUS)
 	var enemy: Fighter = null
 	var best_d := 0
-	for o in fighters:
-		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
+	for o: Fighter in _foes(f.side):
+		if not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
 		if enemy == null or d < best_d:
@@ -4191,8 +4284,8 @@ func _tower_act(s: Structure) -> void:
 	var pref_d := 0
 	var foot: Fighter = null
 	var foot_d := 0
-	for f in fighters:
-		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0:
+	for f: Fighter in _foes(Side.DEFENDER):
+		if not f.alive() or f.aboard != 0:
 			continue
 		var d := _dist2(cx, cy, f.x, f.y)
 		if d > r * r:

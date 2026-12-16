@@ -48,6 +48,8 @@ miał jak powiększyć armii.
   wzmacnia głównie obronę. Do sprawdzenia przy pomiarze wygranych (#723).
 - Kafelki oddziałów na ekranie planu są węższe od 6 oddziałów w 1. fali, żeby zmieściło się ich 8.
 - Pełną armię ogranicza też utrzymanie w żywności, które się nie zmienia.
+- Większe bitwy liczyły się za wolno, bo każda jednostka co krok przeglądała wszystkie inne. Szukanie wroga idzie
+  teraz po siatce pól (`Battle._enemy_for`) i daje te same cele, więc przebieg bitew się nie zmienił.
 - Budynki wojska nie mają limitu liczby, więc hamulcem są miejsce na mapie, koszt i żywność.
 
 ## Dotknięte notatki

@@ -798,7 +798,7 @@ w sekcji „Następny etap”.
     nie ma celu ani wroga; bez trasy po zburzeniu celu stoi na postoju.
   - **Parametry:** cel (kratka budynku), trasa (0–3 punkty), start (od razu, po X s, po zadaniu innego
     oddziału) i odwrót (przy X% strat).
-  - **Limit:** plan mieści 3 oddziały w epoce I, do 8 w epoce VI.
+  - **Limit:** plan mieści 5 oddziałów w epoce I, do 8 od epoki IV.
   - `Battle.set_plan()` przyjmuje plan; bez planu wszyscy idą jak dotąd, czyli Szturmem frontalnym
     na donżon. Plan to liczby całkowite z zapisem do słownika, więc przebieg jest powtarzalny.
   - Czas wspinaczki po drabinie, odsunięcie obejścia i promień osłony taranu są tymczasowe.
