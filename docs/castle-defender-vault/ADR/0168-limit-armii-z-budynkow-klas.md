@@ -32,7 +32,8 @@ miał jak powiększyć armii.
 
 ## Konsekwencje
 
-- Migracja musi być na produkcji przed wydaniem gry: bez niej serwer odrzuci większy atak (`army_over_limit`).
+- Migracja musi być na produkcji przed wydaniem gry: bez niej serwer odrzuci zapis zamku z większą armią
+  i większy atak (`army_over_limit`).
 - Atak dalej ogranicza liczba oddziałów epoki w dwóch falach (60 miejsc w epoce I, 140 w epoce V), więc większa armia
   wzmacnia głównie obronę. Do sprawdzenia przy pomiarze wygranych (#723).
 - Pełną armię ogranicza też utrzymanie w żywności, które się nie zmienia.

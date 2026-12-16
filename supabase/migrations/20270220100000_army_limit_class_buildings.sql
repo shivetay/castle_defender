@@ -3,7 +3,7 @@
 --   RecruitmentConfig.ARMY_PER_LEVEL za każdy poziom każdego budynku: Kwatery (18) 4 zamiast 2, a Masztalnia (17),
 --   Dwór drużyny (19) i Plac łuczniczy (20) po 2. Plac budowy (poziom 0) nic nie daje.
 -- Limit tylko rośnie, więc starsze wersje gry przechodzą jak dotąd. Uprawnienia bez zmian: funkcję woła `begin_attack`
--- jako service_role, a gracz nie.
+-- jako service_role i wyzwalacz zapisu zamku (`army_over_limit`, gdy armia rośnie), a gracz nie.
 create or replace function private.army_limit(p_castle jsonb)
 returns integer
 language sql
