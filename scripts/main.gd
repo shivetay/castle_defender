@@ -4220,6 +4220,8 @@ func _on_general_promote(kind: int) -> void:
 	var r := generals.promote(kind, economy)
 	var g := generals.get_general(kind)
 	_general_done(r, Lang.t("%s wyszkolony: poziom %d") % [Generals.full_name(kind), g.level if g != null else 1])
+	if r != Generals.Result.OK:
+		hud.message = GeneralsPanel.promote_message(generals, kind, r)  # licznik złota z PvP (#1158)
 
 
 func _on_general_perk(kind: int, perk: int) -> void:

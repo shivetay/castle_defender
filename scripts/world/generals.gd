@@ -544,6 +544,15 @@ static func _add_xp(g: General, amount: int, cap: int) -> int:
 	return g.xp - before
 
 
+## Złoto z łupów PvP, którego wymaga następny awans generała `kind` (#1158): koszt poziomu ponad PVE_LEVEL,
+## 0 bez generała, na najwyższym poziomie i przy awansie, który PvP nie wymaga.
+func pvp_gold_need(kind: int) -> int:
+	var g := get_general(kind)
+	if g == null or g.level >= MAX_LEVEL or g.level + 1 <= PVE_LEVEL:
+		return 0
+	return LEVEL_GOLD[g.level + 1]
+
+
 ## Złoto z łupu PvP (z odpowiedzi serwera) do puli na poziomy ponad PVE_LEVEL.
 func add_pvp_gold(amount: int) -> void:
 	pvp_gold = clampi(pvp_gold + maxi(0, amount), 0, 10000000)
