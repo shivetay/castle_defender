@@ -164,7 +164,7 @@ func test_general_pvp_gold() -> bool:
 	for e in WikiText.entries(S.GENERALS):
 		perks += _text(e)
 	assert_true(perks.contains("Poziom 3 wymaga też złota z łupów w atakach na graczy"), "wymóg złota z PvP")
-	assert_true(perks.contains("wspólna pula") and perks.contains("obrona go nie daje"), "pula i obrona")
+	assert_true(perks.contains("wspólna pula") and perks.contains("obrona jej nie zasila"), "pula i obrona")
 	return true
 
 

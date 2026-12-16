@@ -455,7 +455,7 @@ func promote_problem(kind: int, economy: Economy) -> int:
 		return Result.NO_XP
 	if not economy.can_afford(level_cost(g.level + 1)):
 		return Result.NO_GOLD
-	if g.level + 1 > PVE_LEVEL and pvp_gold < LEVEL_GOLD[g.level + 1]:
+	if pvp_gold < pvp_gold_need(kind):
 		return Result.NO_PVP_GOLD
 	return Result.OK
 
@@ -466,8 +466,7 @@ func promote(kind: int, economy: Economy) -> int:
 		return problem
 	var g := get_general(kind)
 	economy.spend(level_cost(g.level + 1))
-	if g.level + 1 > PVE_LEVEL:
-		pvp_gold -= LEVEL_GOLD[g.level + 1]
+	pvp_gold -= pvp_gold_need(kind)
 	g.xp -= LEVEL_XP[g.level + 1]
 	g.level += 1
 	return Result.OK

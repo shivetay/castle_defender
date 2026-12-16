@@ -2307,4 +2307,4 @@ Koniec bitwy,End of battle
 Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki.,The result window shows the reason next to Victory or Defeat.
 łup PvP %d/%d,PvP loot %d/%d
 Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
-"Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Wydaje się ją razem ze złotem ze skarbca, a obrona go nie daje.","Level 3 also needs gold looted in attacks on players: it is one pool shared by all generals, and the counter is in the general's row. It is spent together with gold from the treasury, and defending does not add to it."
+"Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila.","Level 3 also needs gold looted in attacks on players: it is one pool shared by all generals, and the counter is in the general's row. The pool is spent together with gold from the treasury, and defending does not add to it."
