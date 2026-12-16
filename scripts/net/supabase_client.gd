@@ -1244,16 +1244,16 @@ func handle_reports(result: int, code: int, body: String) -> void:
 	defense_reports_loaded.emit(DefenseLog.parse_history(SupabaseConfig.parse_json(body)), true)
 
 
-## Zapis tokenu push urządzenia z przełącznikami „Ataki” i „Wóz kupca” (#30, #1013, Edge Function `push_token`); odpowiedź
+## Zapis tokenu push urządzenia z przełącznikami „Ataki” i „Wóz kupca” i językiem (#30, #1013, ADR 0169, Edge Function `push_token`); odpowiedź
 ## w `push_token_saved`. Id gracza serwer bierze z tokenu konta. False: brak sieci, zły token albo
 ## poprzedni zapis jeszcze trwa.
-func save_push_token(token: String, attacks: bool, merchant: bool) -> bool:
+func save_push_token(token: String, attacks: bool, merchant: bool, lang: String) -> bool:
 	if _push_pending or not is_online() or user_id().is_empty() or not PushNotifications.is_valid_token(token):
 		return false
 	if not fake_transport and _push == null:
 		return false
 	_push_pending = true
-	_send_push(PushNotifications.save_request(token, attacks, merchant))
+	_send_push(PushNotifications.save_request(token, attacks, merchant, lang))
 	return true
 
 
@@ -1269,12 +1269,12 @@ func _send_push(body: Dictionary) -> void:
 
 
 ## Obsługa odpowiedzi zapisu tokenu (bez sieci, wołana też z testów). Treści nie logujemy.
-## Serwer sprzed #1013 nie zna pola `merchant` (400 `invalid_body`): wtedy raz ponawiamy zapis bez niego, żeby
-## token i Ataki zapisały się mimo to (przełącznik wozu i tak nic tam nie robi).
+## Serwer sprzed ADR 0169 nie zna pola `lang` (400 `invalid_body`): wtedy raz ponawiamy zapis bez niego, żeby
+## token i przełączniki zapisały się mimo to (pushe są tam tylko po polsku).
 func handle_push(result: int, code: int, body: String) -> void:
-	if code == 400 and _push_body.has("merchant") and edge_error(result, code, body) == "invalid_body":
+	if code == 400 and _push_body.has("lang") and edge_error(result, code, body) == "invalid_body":
 		var legacy := _push_body.duplicate()
-		legacy.erase("merchant")
+		legacy.erase("lang")
 		_send_push(legacy)
 		return
 	_push_pending = false

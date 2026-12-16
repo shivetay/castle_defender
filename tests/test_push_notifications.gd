@@ -73,34 +73,95 @@ func test_client_saves_token() -> bool:
 		"url": "https://abc.supabase.co", "publishable_key": "sb_publishable_test123",
 	})), SESSION_PATH, SYNC_PATH)
 	c.fake_transport = true
-	assert_true(not c.save_push_token(TOKEN, true, true), "offline nic nie idzie")
+	assert_true(not c.save_push_token(TOKEN, true, true, "en"), "offline nic nie idzie")
 	c.handle_auth(SupabaseClient.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({
 		"access_token": "t1", "refresh_token": "r1", "expires_in": 3600,
 		"user": {"id": UID, "is_anonymous": true},
 	}))
-	assert_true(not c.save_push_token("zły token", true, true), "zły token nie idzie")
+	assert_true(not c.save_push_token("zły token", true, true, "en"), "zły token nie idzie")
 	var got: Array[bool] = []
 	c.push_token_saved.connect(func(ok: bool) -> void: got.append(ok))
-	assert_true(c.save_push_token(TOKEN, false, true), "token idzie")
+	assert_true(c.save_push_token(TOKEN, false, true, "en"), "token idzie")
 	assert_eq(c.sent_requests[-1]["path"], PushNotifications.PATH, "Edge Function push_token")
-	assert_eq(c.sent_requests[-1]["body"], {"token": TOKEN, "attacks": false, "merchant": true}, "token i przełączniki, bez id gracza")
-	assert_true(not c.save_push_token(TOKEN, true, true), "naraz jeden zapis")
+	assert_eq(c.sent_requests[-1]["body"], {"token": TOKEN, "attacks": false, "merchant": true, "lang": "en"},
+			"token, przełączniki i język, bez id gracza")
+	assert_true(not c.save_push_token(TOKEN, true, true, "en"), "naraz jeden zapis")
 	c.handle_push(HTTPRequest.RESULT_SUCCESS, 200, "{\"ok\": true}")
-	assert_true(c.save_push_token(TOKEN, true, false), "kolejny zapis")
+	assert_true(c.save_push_token(TOKEN, true, false, "en"), "kolejny zapis")
 	c.handle_push(HTTPRequest.RESULT_SUCCESS, 400, "{\"error\": \"bad_token\"}")
 	assert_eq(c.sent_requests.size(), 2, "zły token bez ponowienia")
 	assert_eq(got, [true, false] as Array[bool], "wynik zapisu")
-	# serwer sprzed #1013 nie zna przełącznika wozu: jedno ponowienie bez niego, Ataki i token i tak się zapisują
-	assert_true(c.save_push_token(TOKEN, true, false), "zapis na starym serwerze")
+	# serwer sprzed ADR 0169 nie zna języka: jedno ponowienie bez niego, token i przełączniki i tak się zapisują
+	assert_true(c.save_push_token(TOKEN, true, false, "en"), "zapis na starym serwerze")
 	c.handle_push(HTTPRequest.RESULT_SUCCESS, 400, "{\"error\": \"invalid_body\"}")
-	assert_eq(c.sent_requests[-1]["body"], {"token": TOKEN, "attacks": true}, "ponowienie bez przełącznika wozu")
-	assert_true(not c.save_push_token(TOKEN, true, false), "ponowienie trwa: drugi zapis czeka")
+	assert_eq(c.sent_requests[-1]["body"], {"token": TOKEN, "attacks": true, "merchant": false}, "ponowienie bez języka")
+	assert_true(not c.save_push_token(TOKEN, true, false, "en"), "ponowienie trwa: drugi zapis czeka")
 	c.handle_push(HTTPRequest.RESULT_SUCCESS, 400, "{\"error\": \"invalid_body\"}")
 	assert_eq(c.sent_requests.size(), 4, "najwyżej jedno ponowienie")
 	assert_eq(got, [true, false, false] as Array[bool], "odrzucone ponowienie to błąd zapisu")
 	c.free()
 	SupabaseSession.clear(SESSION_PATH)
 	SaveGame.delete(SYNC_PATH)
+	return true
+
+
+## Zmiana języka albo przełącznika zmienia stan, więc gra wysyła go na serwer (ADR 0169).
+func test_push_state_tells_settings_apart() -> bool:
+	var main := preload("res://scripts/main.gd")
+	var seen: Dictionary[int, bool] = {}
+	for attacks: bool in [false, true]:
+		for merchant: bool in [false, true]:
+			for language in GameLanguage.CODES.size():
+				seen[main.push_state(attacks, merchant, language)] = true
+	assert_eq(seen.size(), 4 * GameLanguage.CODES.size(), "każde ustawienie ma własny stan")
+	assert_true(not seen.has(-1), "-1 znaczy: nic nie wysłano")
+	return true
+
+
+## Nowy token albo język w trakcie zapisu idzie na serwer po nim, także gdy ten zapis się nie uda (LEKCJE, L16).
+func test_changes_during_save_are_sent() -> bool:
+	SupabaseSession.clear(SESSION_PATH)
+	SaveGame.delete(SYNC_PATH)
+	var c := SupabaseClient.new()
+	c.setup(SupabaseConfig.parse(JSON.stringify({
+		"url": "https://abc.supabase.co", "publishable_key": "sb_publishable_test123",
+	})), SESSION_PATH, SYNC_PATH)
+	c.fake_transport = true
+	c.handle_auth(SupabaseClient.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({
+		"access_token": "t1", "refresh_token": "r1", "expires_in": 3600,
+		"user": {"id": UID, "is_anonymous": true},
+	}))
+	var main: Node = preload("res://scripts/main.gd").new()
+	var panel := SettingsPanel.new()
+	main.set("settings_panel", panel)
+	main.set("net", c)
+	c.push_token_saved.connect(Callable(main, "_on_push_token_saved"))
+	panel.language = GameLanguage.PL
+	main.call("_on_push_token", TOKEN)
+	main.call("_on_push_token", TOKEN + "b")
+	c.handle_push(HTTPRequest.RESULT_SUCCESS, 200, "{\"ok\": true}")
+	assert_eq(c.sent_requests[-1]["body"]["token"], TOKEN + "b", "nowy token po zapisie starego")
+	panel.language = GameLanguage.EN
+	c.handle_push(HTTPRequest.RESULT_SUCCESS, 500, "{}")
+	assert_eq(c.sent_requests[-1]["body"]["lang"], "en", "nowy język po nieudanym zapisie")
+	var sent := c.sent_requests.size()
+	c.handle_push(HTTPRequest.RESULT_SUCCESS, 500, "{}")
+	assert_eq(c.sent_requests.size(), sent, "tych samych ustawień gra nie ponawia w kółko")
+	main.free()
+	panel.free()
+	c.free()
+	SupabaseSession.clear(SESSION_PATH)
+	SaveGame.delete(SYNC_PATH)
+	return true
+
+
+## Języki gry to te, które przyjmuje serwer: kolumna `lang` i Edge Function `push_token`.
+func test_languages_match_server() -> bool:
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20270221100000_push_token_lang.sql")
+	assert_true(sql.contains("check (lang in ('%s'))" % "', '".join(GameLanguage.CODES)), "języki jak w migracji")
+	var edge := FileAccess.get_file_as_string("res://supabase/functions/push_token/index.ts")
+	for code in GameLanguage.CODES:
+		assert_true(edge.contains("b.lang === \"%s\"" % code), "push_token przyjmuje %s" % code)
 	return true
 
 
