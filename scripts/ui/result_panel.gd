@@ -54,6 +54,12 @@ const DEFENSE_LABEL := "Do obrony"
 ## Linia pod wstęgą: wynik z perspektywy gracza (atakującego albo obrońcy).
 const GOOD_TEXT := "Zwycięstwo"
 const BAD_TEXT := "Porażka"
+## Przyczyna końca bitwy za wynikiem (#1155), po Battle.EndReason; „%s” to limit czasu bitwy (m:ss).
+const REASON_SEPARATOR := " · "
+const ATTACK_REASONS: Array[String] = ["", "donżon zburzony", "donżon zdobyty", "wszyscy polegli",
+		"koniec czasu (%s)", "wojsko w odwrocie (morale)"]
+const DEFENSE_REASONS: Array[String] = ["", "donżon zburzony", "donżon zdobyty", "wróg wybity",
+		"wróg nie zdążył (%s)", "wróg w odwrocie"]
 ## Początek linii odblokowania (BotPicker.unlock_text) i koniec kampanii: wiersz z ikoną mapy kampanii.
 const UNLOCK_PREFIXES: Array[String] = ["Odblokowany", "Wszystkie zamki"]
 
@@ -75,6 +81,8 @@ var scout_text := ""
 ## wiersza (wynik bez bitwy na telefonie, np. poprawka z serwera).
 var killed := 0
 var lost := 0
+## Przyczyna końca bitwy (Battle.EndReason, #1155); NONE: sam wynik (np. wynik z serwera).
+var reason: int = Battle.EndReason.NONE
 
 var _pressed := false
 
@@ -90,6 +98,7 @@ func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock:
 	scout_text = scout
 	killed = r.defenders_killed
 	lost = r.attackers_killed
+	reason = r.end_reason
 	defender = false
 	visible = true
 	_pressed = false
@@ -98,12 +107,14 @@ func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock:
 
 ## Raport obrony po powtórce (#29): wynik i łup z serwera, `note` np. o niezgodnej powtórce, `general_kind`:
 ## komendant gracza (#597), `replay`: wynik powtórki na telefonie, z którego są straty obu stron (#992; null: bez nich).
+## Przyczyna końca (#1155) też jest z powtórki, ale tylko bez `note`: notka mówi, że powtórka różni się od serwera.
 func show_defense(r: BattleResult, lost_loot: Array[int], note: String = "", general_kind: int = -1,
 		replay: BattleResult = null) -> void:
 	show_result(r, lost_loot, 0, note, "", 0, general_kind)
 	defender = true
 	killed = replay.attackers_killed if replay != null else 0
 	lost = replay.defenders_killed if replay != null else 0
+	reason = replay.end_reason if replay != null and note.is_empty() else Battle.EndReason.NONE
 
 
 func close() -> void:
@@ -127,6 +138,19 @@ static func title(r: BattleResult, as_defender: bool) -> String:
 	if as_defender:
 		return Lang.t(DEFENSE_WIN_TITLE) if r.won else Lang.t(DEFENSE_LOSS_TITLE)
 	return Lang.t(WIN_TITLE) if r.won else Lang.t(LOSS_TITLE)
+
+
+## Linia pod wstęgą: Zwycięstwo albo Porażka z perspektywy gracza, a za nią przyczyna końca bitwy `end_reason`
+## (#1155), np. „Porażka · koniec czasu (3:00)”. Bez przyczyny (NONE) sam wynik.
+static func result_text(r: BattleResult, end_reason: int, as_defender: bool) -> String:
+	var text := Lang.t(GOOD_TEXT) if good_for(r, as_defender) else Lang.t(BAD_TEXT)
+	var reasons := DEFENSE_REASONS if as_defender else ATTACK_REASONS
+	if end_reason <= Battle.EndReason.NONE or end_reason >= reasons.size():
+		return text
+	var why := Lang.t(reasons[end_reason])
+	if end_reason == Battle.EndReason.TIME_LIMIT:
+		why = why % Hud.format_time(BattleConfig.TIME_LIMIT_S * 1000)
+	return text + REASON_SEPARATOR + why
 
 
 ## Czy bitwa poszła dobrze dla gracza: atakujący wygrał albo obrońca się obronił.
@@ -261,7 +285,7 @@ func _draw() -> void:
 	if with_general:
 		GeneralCard.draw_medal(self, portrait_rect(p), general)
 	PixelFont.draw_centered(self, result_rect(p, with_general),
-			Lang.t(GOOD_TEXT) if good else Lang.t(BAD_TEXT), Palette.THATCH[2] if good else Palette.ACCENT, true)
+			result_text(result, reason, defender), Palette.THATCH[2] if good else Palette.ACCENT, true)
 	_draw_bar(p, age)
 	for i in 3:
 		_draw_goal(goal_rect(p, i), i, result.stars[i], age)

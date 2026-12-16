@@ -2294,3 +2294,15 @@ trofeum,trophy
 skrzynia %s,chest %s
 Tablica przy Dworze,Board by the Manor
 "Przy Dworze stanęła Tablica. Tu przeczytasz wieści o zmianach w grze. Gdy pojawi się nowa, przy Tablicy stanie herold i odczyta ją na głos. Poczta władcy zostaje przy portrecie.","A Notice board now stands by the Manor. Read news about game changes here. When there is a new post, a herald stands by the board and reads it aloud. The ruler's mail stays by the portrait."
+donżon zburzony,keep destroyed
+donżon zdobyty,keep captured
+wszyscy polegli,all troops fell
+koniec czasu (%s),time ran out (%s)
+wojsko w odwrocie (morale),troops routed (morale)
+wróg wybity,enemy wiped out
+wróg nie zdążył (%s),enemy ran out of time (%s)
+wróg w odwrocie,enemy routed
+Koniec bitwy,End of battle
+"Atak wygrywa, gdy Donżon padnie albo piechota atakującego stoi przy nim %d s bez obrońców w pobliżu.","The attack wins when the Keep falls, or when the attacker's infantry stands by it for %d s with no defenders nearby."
+"Atak przegrywa, gdy wszyscy polegną, gdy reszta ucieka bez morale albo gdy minie limit czasu (%s).","The attack fails when all troops fall, when the rest flee without morale, or when the time limit (%s) runs out."
+Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki.,The result window shows the reason next to Victory or Defeat.
