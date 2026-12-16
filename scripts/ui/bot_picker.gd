@@ -157,9 +157,9 @@ static func unlock_text(i: int) -> String:
 ## (zawinięta do `width` px, najwyżej 2 wiersze). Gdy kampania czeka na epokę gracza `player_age`
 ## (#562), ostatni wiersz mówi, od której epoki są kolejne zamki.
 static func detail_lines(i: int, beaten_count: int, width: int, player_age: int = BotRoster.AGES - 1) -> Array:
-	var state := "zdobyty" if BotRoster.is_beaten(i, beaten_count) else "cel"
+	var state := Lang.t("zdobyty") if BotRoster.is_beaten(i, beaten_count) else Lang.t("cel")
 	if not BotRoster.is_unlocked(i, beaten_count):
-		state = "zablokowany"
+		state = Lang.t("zablokowany")
 	var out: Array = [
 		[BotRoster.title(i), Palette.INK],
 		[Lang.t("Trudność %d/%d, epoka %s, %s") % [BotRoster.rank_of(i) + 1, BotRoster.COUNT_PER_AGE,

@@ -357,7 +357,7 @@ func _draw_message(view: Vector2, m: MailNet.Message) -> void:
 	if m.left_ms > 0 and not m.claimed:
 		PixelFont.draw_right(self, left + w, info, Lang.t(EXPIRES) % ShopNet.countdown(m.left_ms), Palette.WOOD[3])
 	if not status.is_empty():
-		var col := Palette.VALID if status.begins_with("Odebrano") else Palette.ACCENT
+		var col := Palette.VALID if status.begins_with(Lang.t("Odebrano:")) else Palette.ACCENT
 		PixelFont.draw_centered(self, Rect2(0, info + 9, view.x, 10), PixelFont._fit(status, w), col)
 	Hud.paint_button(self, close_rect(view, has_second(m)), Lang.t(BACK_LABEL), _pressed == Target.BACK, false)
 	if has_draft_button(m):

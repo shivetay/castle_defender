@@ -44,10 +44,10 @@ static func multiplier_text(percent: int) -> String:
 static func extras(state: SeasonState, league: int) -> PackedStringArray:
 	var out := PackedStringArray()
 	if league == 0:
-		out.append("odznaka")
+		out.append(Lang.t("odznaka"))
 	out.append(Lang.t(CRESTS[clampi(league, 0, CRESTS.size() - 1)]))
 	if league == 0:
-		out.append("trofeum")
+		out.append(Lang.t("trofeum"))
 	var general := state.general_league if state != null and state.has_season else 2
 	var slot := state.slot_league if state != null and state.has_season else 3
 	if league == general:
@@ -63,7 +63,7 @@ static func extras(state: SeasonState, league: int) -> PackedStringArray:
 
 ## Wiersz drabinki w zakładce „Sezon”: skrzynia i to, co liga dokłada.
 static func row_text(state: SeasonState, league: int) -> String:
-	var parts := PackedStringArray(["skrzynia " + multiplier_text(chest_percent(state, league))])
+	var parts := PackedStringArray([Lang.t("skrzynia %s") % multiplier_text(chest_percent(state, league))])
 	parts.append_array(extras(state, league))
 	return ", ".join(parts)
 

@@ -109,7 +109,7 @@ const TECHS: Array = [
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "umiejętność władcy: +10% obrażeń w ataku, wyklucza inne umiejętności"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "umiejętność władcy: Zdobywca i +15% łupu z PvP"],
 	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "umiejętność władcy: Łupieżca i machiny +15% HP w ataku"],
-	["A63", "Wódz-uzdrowiciel", Branch.ATTACK, 2, false, ["S14"], "umiejętność władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana umiejętności za 500 zł"],
+	["A63", "Wódz-uzdrowiciel", Branch.ATTACK, 2, false, ["S14"], "umiejętność władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana umiejętności za 500 Zł"],
 	["O1", "Sypanie kopców", Branch.DEFENSE, 0, true, [], "budynek Gródek stożkowaty, warunek przejścia I → II"],
 	["O2", "Zaostrzone pale", Branch.DEFENSE, 0, false, [], "ostrokół +20% wytrzymałości, budynek Kasztelania"],
 	["O3", "Fosa z kolcami", Branch.DEFENSE, 0, false, ["O2"], "suchy rów rani wrogów"],
@@ -117,7 +117,7 @@ const TECHS: Array = [
 	["O23", "Gospodarz grodu", Branch.DEFENSE, 0, false, [], "umiejętność władcy: budynki +10% wytrzymałości, wyklucza inne umiejętności"],
 	["O24", "Gospodarz grodu II", Branch.DEFENSE, 1, false, ["O23"], "umiejętność władcy: budynki +15% wytrzymałości"],
 	["O28", "Gospodarz grodu III", Branch.DEFENSE, 2, false, ["O24"], "umiejętność władcy: budynki +20% wytrzymałości"],
-	["O29", "Pan na zamku", Branch.DEFENSE, 2, false, ["S14"], "umiejętność władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana umiejętności za 500 zł"],
+	["O29", "Pan na zamku", Branch.DEFENSE, 2, false, ["S14"], "umiejętność władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana umiejętności za 500 Zł"],
 	["O4", "Zasieki", Branch.DEFENSE, 1, false, ["O3"], "budynek Zasieki: rani i spowalnia konnicę"],
 	["O5", "Hurdycje", Branch.DEFENSE, 1, false, ["O1"], "drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał"],
 	["O30", "Wycieczki na machiny", Branch.DEFENSE, 1, false, ["O1"], "zadanie konnicy Na machiny"],
@@ -147,10 +147,10 @@ const TECHS: Array = [
 	["G5", "Młyn wodny", Branch.ECONOMY, 1, false, ["G2"], "budynek Młyn: +4–20% żywności (#388)"],
 	["G6", "Zaprawa wapienna", Branch.ECONOMY, 1, true, ["G4"], "warunek przejścia II → III"],
 	["G29", "Powroźnictwo", Branch.ECONOMY, 1, false, ["G20"], "budynek Powroźnik: lina z lnu dla Taranu i Perriery"],
-	["G31", "Złotnictwo", Branch.ECONOMY, 1, true, ["G30", "G6"], "budynek Odlewnia złota: Kopalnia +1 zł na cykl, warunek przejścia II → III"],
+	["G31", "Złotnictwo", Branch.ECONOMY, 1, true, ["G30", "G6"], "budynek Odlewnia złota: Kopalnia +1 Zł na cykl, warunek przejścia II → III"],
 	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Mielerz: węgiel drzewny z drewna (#462)"],
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
-	["G32", "Mennica", Branch.ECONOMY, 2, true, ["G31", "G23"], "Odlewnia złota staje się Mennicą: Kopalnia +2 zł na cykl, warunek przejścia III → IV"],
+	["G32", "Mennica", Branch.ECONOMY, 2, true, ["G31", "G23"], "Odlewnia złota staje się Mennicą: Kopalnia +2 Zł na cykl, warunek przejścia III → IV"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G33", "Bankowość", Branch.ECONOMY, 3, true, ["G32", "G12"], "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V"],
@@ -295,7 +295,7 @@ static func max_level_any(code: String) -> int:
 
 ## Napis epoki, np. „Epoka II”.
 static func age_label(tech_age: int) -> String:
-	return "Epoka %s" % AGE_NUMERALS[clampi(tech_age, 0, AGE_NUMERALS.size() - 1)]
+	return Lang.t("Epoka %s") % AGE_NUMERALS[clampi(tech_age, 0, AGE_NUMERALS.size() - 1)]
 
 
 static func _row(code: String) -> Array:

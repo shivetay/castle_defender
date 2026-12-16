@@ -246,11 +246,11 @@ func test_building_entries() -> bool:
 	assert_true(store.contains("5/6/7/8/9 w epokach od I do V") and store.contains("ruiny"), "Magazyn: limit (#1025)")
 	var hut := _text(_find(buildings, BuildingTypes.name_of(K.LUMBER_HUT)))
 	assert_true(hut.contains("4/6/8/10/12") and hut.contains("rozbiórka zwalnia"), "Chata drwala: limit (#1025)")
-	assert_true(hut.contains("najwyżej 4 miejsca") and hut.contains("300 zł, 800 zł, 1500 zł, 2500 zł") and hut.contains("do końca sezonu"),
+	assert_true(hut.contains("najwyżej 4 miejsca") and hut.contains("300 Zł, 800 Zł, 1500 Zł, 2500 Zł") and hut.contains("do końca sezonu"),
 			"Chata drwala: miejsca za złoto (#1025)")
 	assert_true(not seal.contains("Limit tych budynków"), "budynek bez limitu bez tej reguły")
 	var forge := _text(_find(buildings, BuildingTypes.name_of(K.FORGE)))
-	assert_true(forge.contains("najwyżej 4 takich budynków, w każdej epoce") and forge.contains("300 zł, 800 zł"),
+	assert_true(forge.contains("najwyżej 4 takich budynków, w każdej epoce") and forge.contains("300 Zł, 800 Zł"),
 			"Kuźnia: limit wytwórców i miejsca za złoto (ADR 0150)")
 	assert_true(not forge.contains("Limit tych budynków rośnie"), "Kuźnia: limit nie rośnie z epoką")
 	assert_true(not foundry.contains("takich budynków"), "Odlewnia dział: jedna na zamek, bez limitu wytwórców")
@@ -267,24 +267,24 @@ func test_building_entries() -> bool:
 	var gold_mine := _text(_find(buildings, BuildingTypes.name_of(K.GOLD_MINE)))
 	assert_true(gold_mine.contains("3 poziomy na epokę Dworu") and gold_mine.contains("kosztuje też złoto"),
 			"Kopalnia złota: budynek złota (#1036)")
-	assert_true(gold_mine.contains("co 24 h") and gold_mine.contains("od 3 co 8 h") and gold_mine.contains("+1 zł na cykl"),
+	assert_true(gold_mine.contains("co 24 h") and gold_mine.contains("od 3 co 8 h") and gold_mine.contains("+1 Zł na cykl"),
 			"Kopalnia złota: cykle (#1036)")
 	assert_true(gold_mine.contains("wspólnej z Poborcą") and gold_mine.contains("mieści 7 dób"), "Kopalnia złota: skrzynia")
 	assert_true(gold_mine.contains("Wymaga badania: Kopalnia złota"), "Kopalnia złota: G30")
-	assert_true(gold_mine.contains("Odlewnia złota dokłada 1 zł") and gold_mine.contains("daje 3 zł zamiast 2"),
+	assert_true(gold_mine.contains("Odlewnia złota dokłada 1 Zł") and gold_mine.contains("daje 3 Zł zamiast 2"),
 			"Kopalnia złota: premia Odlewni (#1038)")
 	var gold_foundry := _text(_find(buildings, BuildingTypes.name_of(K.GOLD_FOUNDRY)))
 	assert_true(gold_foundry.contains("Epoka II") and gold_foundry.contains("3 poziomy na epokę Dworu"),
 			"Odlewnia złota: epoka II, budynek złota (#1038)")
-	assert_true(gold_foundry.contains("daje 3 zł zamiast 2") and gold_foundry.contains("zamyka cykl Kopalni"),
+	assert_true(gold_foundry.contains("daje 3 Zł zamiast 2") and gold_foundry.contains("zamyka cykl Kopalni"),
 			"Odlewnia złota: premia i zamknięcie cyklu")
 	assert_true(gold_foundry.contains("Wymaga badania: Złotnictwo"), "Odlewnia złota: G31")
 	assert_eq(TechTree.tech_name(BuildConfig.MINT_LEVEL_TECHS[0]), BuildingTypes.MINT_NAME,
 			"hasło mówi o badaniu o tej samej nazwie co Mennica")
 	assert_true(gold_foundry.contains("Od poziomu III.1 (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie")
-			and gold_foundry.contains("Kopalnia daje 4 zł") and gold_foundry.contains("rośnie dalej z Dworem"),
-			"Odlewnia złota: Mennica z G32 i premia 2 zł (#1039)")
-	assert_true(gold_mine.contains("staje się Mennicą") and gold_mine.contains("dokłada 2 zł"), "Kopalnia złota: Mennica")
+			and gold_foundry.contains("Kopalnia daje 4 Zł") and gold_foundry.contains("rośnie dalej z Dworem"),
+			"Odlewnia złota: Mennica z G32 i premia 2 Zł (#1039)")
+	assert_true(gold_mine.contains("staje się Mennicą") and gold_mine.contains("dokłada 2 Zł"), "Kopalnia złota: Mennica")
 	assert_true(gold_mine.contains("mieści 7 dób, a z gotowym Kantorem 10"), "Kopalnia złota: skrzynia z Kantorem (#1040)")
 	var collector := _text(_find(buildings, BuildingTypes.name_of(K.TAX_COLLECTOR)))
 	var exchange := _text(_find(buildings, BuildingTypes.name_of(K.EXCHANGE)))
@@ -434,12 +434,15 @@ func test_english_wiki() -> bool:
 	Lang.load_translations()
 	Lang.locale = "en"
 	var polish := RegEx.create_from_string("[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
+	var gold := RegEx.create_from_string("(?<!\\p{L})Zł(?!\\p{L})")
 	for section in WikiText.SECTION_NAMES.size():
 		assert_true(polish.search(Lang.t(WikiText.SECTION_NAMES[section])) == null, "zakładka %d" % section)
 		for e in WikiText.entries(section):
 			assert_true(polish.search(e.title) == null, "tytuł %s" % e.title)
-			var m := polish.search(_text(e))
-			assert_true(m == null, "%s: %s" % [e.title, _text(e) if m == null else _text(e).substr(maxi(0, m.get_start() - 30), 60)])
+			# „Zł” jako osobne słowo to ikona złota (PixelFont), nie polski tekst
+			var text := gold.sub(_text(e), "", true)
+			var m := polish.search(text)
+			assert_true(m == null, "%s: %s" % [e.title, text if m == null else text.substr(maxi(0, m.get_start() - 30), 60)])
 	assert_true(WikiPanel.tab_rect(0, RIGHT).position.x > LEFT, "zakładki EN w panelu")
 	Lang.locale = "pl"
 	return true

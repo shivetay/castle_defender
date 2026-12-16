@@ -79,10 +79,10 @@ static func requirement_problem(kind: int, grid: BuildGrid, research: Research, 
 		return "%s: %s" % [Lang.t(NAMES[kind]), TechTree.age_label(AGE[kind])]
 	var tech := TECH[kind]
 	if research == null or not research.is_done(tech):
-		return "%s: zbadaj %s %s" % [Lang.t(NAMES[kind]), tech, TechTree.tech_name(tech)]
+		return Lang.t("%s: zbadaj %s %s") % [Lang.t(NAMES[kind]), tech, TechTree.tech_name(tech)]
 	for b: int in BUILDINGS[kind]:
 		if not grid.has_built(b):
-			return "%s: postaw %s" % [Lang.t(NAMES[kind]), Lang.t(BuildingTypes.NAMES[b])]
+			return Lang.t("%s: postaw %s") % [Lang.t(NAMES[kind]), Lang.t(BuildingTypes.NAMES[b])]
 	return ""
 
 

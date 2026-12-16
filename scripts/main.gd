@@ -318,7 +318,7 @@ const LOSS_PREFIX := "Straty z najazdu: "
 ## Komunikat po opłacie utrzymania machin przy zapisie zamku (#535).
 const SIEGE_UPKEEP_TEXT := "Utrzymanie machin: -%d złota"
 const WAVE_REWARD_PREFIX := "Nagroda za falę: "
-const GOODS_REWARD_NOTE := ", +towary"
+const GOODS_REWARD_NOTE := "+towary"
 ## Serwer nie przyjął fali po samouczku, bo dziś nagrodził już PveWaves.ENDLESS_DAILY_REWARDS (#843).
 const WAVE_DAILY_LIMIT_ERROR := "wave_daily_limit"
 const WAVE_DAILY_LIMIT_MESSAGE := "Fala bez nagrody: dzisiejsze nagrody fal już były"
@@ -3601,8 +3601,8 @@ func _on_goods_applied(delta: Dictionary) -> void:
 ## Dopisek o towarach do komunikatu o nagrodzie, np. „Nagroda za falę: +800 Dr, +towary”.
 static func goods_note(message: String) -> String:
 	if message.is_empty():
-		return GOODS_REWARD_NOTE.trim_prefix(", ")
-	return message + GOODS_REWARD_NOTE
+		return Lang.t(GOODS_REWARD_NOTE)
+	return message + ", " + Lang.t(GOODS_REWARD_NOTE)
 
 
 ## Komunikat o łupie z serwera („Łup z ataku: +50 Dr +20 Ka”, „Straty z najazdu: -50 Dr”) albo pusty.
@@ -4013,7 +4013,7 @@ func _on_queue_buy_slot() -> void:
 	if result != BuildQueue.Result.OK:
 		hud.message = queue.message(result)
 		return
-	hud.message = Lang.t("Nowe miejsce w kolejce za %d zł, kolejka %d") % [price, queue.capacity()]
+	hud.message = Lang.t("Nowe miejsce w kolejce za %d Zł, kolejka %d") % [price, queue.capacity()]
 	_save()
 	queue_redraw()
 
@@ -4028,7 +4028,7 @@ func _on_build_slot_requested(kind: int) -> void:
 		hud.message = queue.message(result)
 		return
 	build_panel.building_slots = queue.building_slots
-	hud.message = Lang.t("Nowe miejsce za %d zł: %s, limit %d") % [price, BuildingTypes.name_of(kind),
+	hud.message = Lang.t("Nowe miejsce za %d Zł: %s, limit %d") % [price, BuildingTypes.name_of(kind),
 			queue.count_limit(grid, kind)]
 	_save()
 	queue_redraw()
@@ -5604,7 +5604,7 @@ func _on_research_buy_slot() -> void:
 	if result != Research.Result.OK:
 		hud.message = Lang.t(Research.MESSAGES[result])
 		return
-	hud.message = Lang.t("Nowe miejsce w kolejce badań za %d zł, czeka %d") % [price, research.waiting_capacity()]
+	hud.message = Lang.t("Nowe miejsce w kolejce badań za %d Zł, czeka %d") % [price, research.waiting_capacity()]
 	_save()
 
 
@@ -5620,7 +5620,7 @@ func _on_doctrine_requested(target: int) -> void:
 		return
 	grid.doctrine = doctrine.active
 	if price > 0:
-		hud.message += " " + Lang.t("za %d zł") % price
+		hud.message += " " + Lang.t("za %d Zł") % price
 	_save()
 	queue_redraw()
 
