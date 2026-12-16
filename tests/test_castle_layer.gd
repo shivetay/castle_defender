@@ -43,10 +43,42 @@ func test_redraws_only_when_picture_changes() -> bool:
 	return true
 
 
-## Zamek rysuje tylko warstwa: main i plan ataku nie wołają CastleView.draw_buildings wprost ze swojego _draw.
+## Zamek rysuje tylko warstwa: main i plan ataku nie wołają CastleView.draw_all wprost ze swojego _draw.
 func test_screens_draw_castle_through_layer() -> bool:
 	for path: String in ["res://scripts/main.gd", "res://scripts/ui/attack_planner.gd"]:
 		var src := FileAccess.get_file_as_string(path)
-		assert_true(not src.contains("CastleView.draw_buildings("), "%s: zamek przez CastleLayer" % path)
+		assert_true(not src.contains("CastleView.draw_all("), "%s: zamek przez CastleLayer" % path)
 		assert_true(src.contains(".show_castle("), "%s: woła warstwę" % path)
+	return true
+
+
+func _same(a: CastleView.Drawing, b: CastleView.Drawing) -> bool:
+	return a.yard == b.yard and a.shadow == b.shadow and a.at == b.at and a.body == b.body and a.points == b.points
+
+
+## #1157: po zmianie zniszczeń warstwa liczy od nowa tylko zmienione budynki i ich sąsiadów, a obraz jest taki sam jak
+## z pełnego przeliczenia. Zamek bota ma wpusty palisady i przybudówki, które zależą od stanu sąsiada.
+func test_damage_recomputes_only_changed_buildings() -> bool:
+	var g := BotCastle.generate(BotCastle.seed_for(1337, 0), 0).grid
+	var tex := BuildingTextures.new()
+	var layer := CastleLayer.new()
+	var under: Dictionary[Texture2D, Vector2i] = {}
+	var order := g.draw_order()
+	layer.show_castle(g, tex, under)
+	var last := layer.drawings()
+	var states := {}
+	for step in range(0, order.size(), 3):
+		states[order[step]] = BuildingTypes.State.RUBBLE
+		if step > 0 and step % 2 == 0:
+			states.erase(order[step / 2])  # ugaszony i odbudowany też wraca do całego
+		assert_true(layer.show_castle(g, tex, under, states), "krok %d: nowy stan" % step)
+		var now := layer.drawings()
+		var fresh := 0
+		for i in order.size():
+			assert_true(_same(now[i], CastleView.drawing_of(g, tex, order[i], states)), "krok %d, budynek %d" % [step, i])
+			if now[i] != last[i]:
+				fresh += 1
+		assert_true(fresh > 0 and fresh < order.size() / 2, "krok %d: przeliczone %d z %d" % [step, fresh, order.size()])
+		last = now
+	layer.free()
 	return true

@@ -107,7 +107,7 @@ func state_of(id: int, now_ms: int) -> int:
 	return [BuildingTypes.State.RUBBLE, BuildingTypes.State.BREACHED, BuildingTypes.State.CRACKED][clampi(third, 0, 2)]
 
 
-## Stany wszystkich ruin w chwili `now_ms` (id → BuildingTypes.State), jak CastleView.draw_buildings.
+## Stany wszystkich ruin w chwili `now_ms` (id → BuildingTypes.State), jak w CastleView.drawing_of.
 func states(now_ms: int) -> Dictionary:
 	var out := {}
 	for id: int in ends:
