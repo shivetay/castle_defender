@@ -2777,7 +2777,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	attack_panel.reserves = army.size() - front
 	attack_panel.wave_count = maxi(2, (player.wave_sizes if player != null else _bot_sizes).size())
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
-	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
+	var rep := scouting.report_for(_target_key(bot, player))
 	if rep != null and rep.unseen:
 		rep.unseen = false  # atak na ten cel to decyzja: oko przy portrecie gaśnie
 		_save()
@@ -2796,6 +2796,11 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	else:
 		hud.message = Lang.t("W ataku %d z %d oddziałów") % [army.size(), all]
 	queue_redraw()
+
+
+## Klucz celu ataku w raportach zwiadu (jak TargetSearch.Target.key).
+static func _target_key(bot: BotCastle, player: PlayerCastle) -> String:
+	return "gracz:" + player.defender_id if player != null else "bot:%d" % bot.index
 
 
 ## Strony startu ataku: pierwszy start zawsze domyślny, z drogi u dołu mapy (gracz go nie wybiera), drugi (#834)
@@ -2978,9 +2983,10 @@ func _on_bot_start_timeout(serial: int) -> void:
 	_on_bot_started({})
 
 
-## Bitwa na mapie celu: ekran planu się chowa, a mapa celu zostaje.
+## Bitwa na mapie celu: ekran planu się chowa, a mapa celu zostaje. Raport zwiadu na ten cel jest zużyty.
 func _begin_battle(b: Battle) -> void:
 	var army := _battle_army
+	scouting.use_report(_target_key(planner.bot, _player))
 	_attacking = true
 	attack_panel.visible = false
 	planner.show_plan = false

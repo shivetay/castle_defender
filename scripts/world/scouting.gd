@@ -122,6 +122,13 @@ func report_for(target_key: String) -> Report:
 	return null
 
 
+## Atak na cel `target_key` ruszył: raport jest zużyty, a następny atak wymaga nowego zwiadu. Misja w drodze zostaje.
+func use_report(target_key: String) -> void:
+	var rep := report_for(target_key)
+	if rep != null:
+		reports.erase(rep)
+
+
 ## Najnowszy raport bez decyzji gracza (ikona oka przy portrecie) albo null.
 func unseen_report() -> Report:
 	for i in range(reports.size() - 1, -1, -1):

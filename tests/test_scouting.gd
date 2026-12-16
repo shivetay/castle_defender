@@ -447,6 +447,30 @@ func test_scout_marks_per_target() -> bool:
 	return true
 
 
+## Atak zużywa raport na swój cel: karta celu wraca do „Bez zwiadu”, także po wczytaniu zapisu. Raporty na inne cele
+## i misja w drodze zostają.
+func test_attack_uses_up_report() -> bool:
+	var s := Scouting.new()
+	for key: String in ["bot:2", "gracz:x"]:
+		var rep := Scouting.Report.new()
+		rep.target_key = key
+		rep.outcome = O.SUCCESS
+		rep.percent = 70
+		s.reports.append(rep)
+	s.use_report("gracz:x")
+	assert_eq(s.mark_for("gracz:x"), Scouting.Mark.NONE, "po ataku bez zwiadu")
+	assert_eq(s.mark_for("bot:2"), Scouting.Mark.INTEL, "raport na inny cel zostaje")
+	var copy := Scouting.new()
+	copy.load_data(s.save_data(), 0)
+	assert_eq(copy.mark_for("gracz:x"), Scouting.Mark.NONE, "po wczytaniu zapisu dalej bez zwiadu")
+	s.use_report("bot:9")
+	assert_eq(s.reports.size(), 1, "atak bez zwiadu niczego nie usuwa")
+	_send(s, _castle(), "bot:2", 0)
+	s.use_report("bot:2")
+	assert_eq(s.mark_for("bot:2"), Scouting.Mark.BUSY, "misja w drodze zostaje")
+	return true
+
+
 func test_scout_plan_and_result_notes() -> bool:
 	var area := ScoutIntel.new()
 	area.region = Rect2i(10, 10, 4, 3)
