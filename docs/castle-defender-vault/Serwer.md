@@ -150,7 +150,8 @@ Ryzyka: testowy worker piszący do prod (blokuje to `test-env`); pack bez wiersz
 **Najpierw serwer, potem telefony.** Pełna lista: `docs/PO-WYDANIU.md`.
 
 1. Tag / Release w GitHubie (CI zielone, pack `verify_$SIM.pck` w Release).
-2. Staging: migracje + EF + smoke na debug APK.
+2. Staging: migracje + EF + smoke na debug APK (GitHub Release albo, po zatwierdzeniu joba `drive-debug-apk`, Dysk Google:
+   [[ADR/0170-debug-apk-na-dysku-google|ADR 0170]]).
 3. Prod (gdy istnieje): te same migracje → EF → VPS pack + `sim_versions` + restart workera.
 4. Dopiero potem AAB / Play z kluczem **prod**: zatwierdzasz job `play-internal` w przebiegu `Wydanie`,
    który wgrywa AAB na test wewnętrzny ([[ADR/0138-automatyczne-wgrywanie-aab-na-test-wewnetrzny|ADR 0138]]).

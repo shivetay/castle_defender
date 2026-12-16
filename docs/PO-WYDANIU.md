@@ -100,6 +100,8 @@ działają tylko w pakiecie ze sklepu.
    - **Pack weryfikacji (Verifier)**: `verify_$SIM.pck` i `.sha256` w GitHub Release;
    - **AAB do Google Play**: artefakt `dunhold-$V-google-play-aab`. Ostrzeżenie „Brak sekretów”
      oznacza, że w repo brakuje sekretów klucza wysyłania i AAB nie powstał.
+   - **Debug APK na Dysk Google**: czeka na Twoje zatwierdzenie (Review deployments → `google-drive`); odrzucenie
+     albo brak decyzji nie psuje wydania, APK i tak jest w GitHub Release.
 
 Co się zmieniło po stronie serwera od poprzedniego wydania:
 
@@ -108,6 +110,24 @@ git diff --stat "$PREV" "v$V" -- supabase/ server/verifier/
 ```
 
 Puste wyjście: kroki 2 i część kroku 3 (build obrazu) możesz pominąć.
+
+### Debug APK na Dysku Google (konfiguracja, raz)
+
+1. **Google Cloud** (projekt `dunhold-game`): włącz **Google Drive API** i **Google Picker API**. W **Google Auth
+   platform** ustaw status **In production** (w „Testing” dostęp wygasa po 7 dniach) i utwórz klienta OAuth typu
+   **Desktop app**; pobierz jego JSON poza repo.
+2. Na komputerze, w katalogu repo: zaloguj się i wybierz folder na APK. Skrypt sprawdzi próbny zapis.
+
+   ```bash
+   python3 -m pip install -r tools/requirements-play.txt
+   python3 tools/drive_upload.py --login ~/.secrets/client_secret.json
+   ```
+
+3. **GitHub → Settings → Environments → `google-drive`**: Required reviewers: Ty; Deployment branches and tags:
+   `main` i tagi `v*`; sekret `DRIVE_OAUTH_JSON` z zawartością `~/.secrets/drive-debug-apk.json`.
+   Środowisko utwórz **przed** pierwszym przebiegiem: inaczej GitHub założy je sam, bez zatwierdzania.
+
+Gdy job pokaże `RefreshError`, powtórz krok 2 i podmień sekret.
 
 ---
 
