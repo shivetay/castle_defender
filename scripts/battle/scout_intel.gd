@@ -23,8 +23,8 @@ var traps: Array = []
 ## ma tylko Bastion (#959), reszta -1. Przy zamku-bocie puste, bo plan ma cały zamek w siatce.
 var buildings: Array = []
 
-## Najwięcej wpisów z serwera w każdej liście (zamek ma ich mniej).
-const MAX_ENTRIES := 400
+## Najwięcej wpisów z serwera w każdej liście: liczba kratek mapy, jak w `private.scout_intel`.
+const MAX_ENTRIES := TerrainMap.SIZE * TerrainMap.SIZE
 
 
 func is_empty() -> bool:
