@@ -37,7 +37,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 | Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
 | Błąd z wtyczki Androida albo usługi zewnętrznej | Kod błędu dochodzi do gracza i do raportów błędów, a awaria ma inny tekst niż wybór gracza; `Log.w` na telefonie nie wystarcza | L10 |
-| Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleView.draw_buildings`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
+| Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleLayer`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
 | Nakładka na obraz kratki (śnieg, obrys, światło) | Kratki, które łączą się w jeden obiekt (mur, fosa), biorą krawędź z maski sąsiadów, nie z brzegu obrazu. Sprawdź na zrzucie ciąg pionowy i poziomy | L12 |
 | Sprawdzenie w wyzwalaczu zapisu zamku (nowy budynek, limit, reguła epoki) | Siatkę, epokę i opłacone poziomy licz raz (zmienna albo `with ... as materialized`), nigdy w warunku na każdy budynek lub technologię, i bez `private.json_int` na każdy budynek. Liczby wywołań pilnuje `faster_castle_checks_test.sql` na zamku z 500 budynkami | L13 |
 | Limit wpisów na liście z zamku (budynki, zarys, raport), na serwerze i w grze | Limit wynika z reguły gry (np. liczba kratek mapy 64×64), nie z „zamek ma ich mniej”. Po podniesieniu sprawdź limit rozmiaru kolumny, do której lista trafia. Test na zamku z ponad 500 budynkami sprawdza ostatni wpis | L14 |
@@ -193,8 +193,9 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Rodzeństwo:** ta sama pętla działała przy animacji nowej epoki i ramce samouczka; obie przeniesione na
   `CastleAnimations`. `BuildGrid.draw_order` sortował wszystko przy każdym wywołaniu (także dym 8 razy na sekundę),
   teraz raz po zmianie. Dotknięcie mapy i przeciąganie strzałek w planie ataku też przerysowywały cały zamek; teren
-  i budynki leżą teraz na `CastleLayer`, która rysuje się tylko po zmianie obrazu. Znany wyjątek: jedno przerysowanie po
-  zmianie dużego zamku (postawienie, koniec budowy, zniszczenia w obronie) dalej trwa dłużej niż klatka.
+  i budynki leżą teraz na `CastleLayer`, która rysuje się tylko po zmianie obrazu. Zniszczenia
+  w bitwie przeliczają od #1157 tylko zmienione budynki i ich sąsiadów. Znany wyjątek: jedno przerysowanie po zmianie
+  zabudowy dużego zamku (postawienie, koniec budowy) dalej trwa dłużej niż klatka.
 - **Strażnik:** `tests/test_castle_animations.gd`, `tests/test_castle_layer.gd` i `test_draw_order_is_cached_until_layout_changes` w `tests/test_buildings.gd`.
   FPS na telefonie nie sprawdzają.
 

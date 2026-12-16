@@ -91,3 +91,29 @@ func test_unit_dot_is_pixel_aligned() -> bool:
 	var at := BattleView.dot_origin(5 * BattleConfig.SUB + BattleConfig.SUB / 2, 3 * BattleConfig.SUB + BattleConfig.SUB / 2)
 	assert_eq(at, Vector2i(5 * TerrainMap.CELL + TerrainMap.CELL / 2 - 1, 3 * TerrainMap.CELL + TerrainMap.CELL / 2 - 1), "środek kratki")
 	return true
+
+
+## #1157: gdy klatka nie ma już czasu, reszta kroków przepada (bitwa zwalnia), także w kolejnych wywołaniach fizyki tej
+## samej klatki. Wynik bitwy jest ten sam co bez widoku.
+func test_step_budget_slows_battle_without_changing_it() -> bool:
+	var army := [[U.AXE_WARRIOR, 5], [U.ARCHER, 3]]
+	var plain := _bot_battle(army)
+	plain.run()
+	var view := BattleView.new()
+	view.battle = _bot_battle(army)
+	view.speed = 4
+	view.step_budget_us = 0
+	for i in 8:
+		view._physics_process(1.0 / 60.0)
+	assert_eq(view.battle.tick, 1, "bez budżetu jeden krok na klatkę obrazu")
+	view.step_budget_us = 1 << 40
+	view._physics_process(1.0 / 60.0)
+	assert_eq(view.battle.tick, 3, "zaległość przepadła, x4 to 2 kroki na 1/60 s")
+	while view.battle.winner == Battle.Winner.NONE:
+		view._budget_frame = -1  # nowa klatka obrazu
+		view.step_budget_us = view.battle.tick % 3
+		view._physics_process(0.1)
+	assert_eq(view.battle.checksum(), plain.checksum(), "ten sam przebieg")
+	assert_eq(view.battle.winner, plain.winner, "ten sam wynik")
+	view.free()
+	return true
