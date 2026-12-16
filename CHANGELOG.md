@@ -11,6 +11,24 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.21.0] - 2026-12-16
+
+### Dodane
+
+- Powiadomienia push w języku gracza i działający push o wozie kupca (#1138)
+- Większy limit armii z budynków wojska i większe fale ataku (#1136)
+- Atak: po zwiadzie oddziały i machiny od razu dzielą się na dwa obozy (#1140) (#1142)
+
+### Zmienione
+
+- Notatka z wdrożenia 0.20.0 (#1134)
+- Wydanie: debug APK na Dysk Google po zatwierdzeniu (#1139)
+
+### Naprawione
+
+- Brakujące tłumaczenia na angielski i ikona złota zamiast „zł” (#1137)
+- Wojsko: koszt machin w złocie na 24 h (#535) (#1141)
+
 ## [0.20.0] - 2026-12-16
 
 ### Dodane
