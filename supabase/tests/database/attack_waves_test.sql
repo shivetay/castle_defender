@@ -11,7 +11,7 @@ set search_path = public, extensions;
 select plan(39);
 
 -- Ranking w paśmie 66 900 (bez prawdziwych graczy), bo testy biegną też na projekcie w chmurze, w transakcji,
--- która się cofa. W1: 7 oddziałów po 3 toporniki (Dwór 3, Rybak). W2: 4 × 3 toporniki bez budynków (10 miejsc).
+-- która się cofa. W1: 8 oddziałów po 3 toporniki (Dwór 3, Rybak). W2: 4 × 3 toporniki bez budynków (10 miejsc).
 -- W3: 4 × 3 jeźdźców przy Dworze 2 bez Rybaka (20 Ży/h, jeździec je 4). Obcy: gracz bez ataków. Wszyscy w epoce I.
 create temp table wave_ids (id uuid primary key) on commit drop;
 insert into wave_ids values
@@ -26,11 +26,11 @@ insert into private.sim_versions (version, supported) values (1000, true), (1001
 insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000000691a1', 6911, 8, jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Fale'),
-    'grid', jsonb_build_object('buildings', '[[1, 5, 3, 30, 30, 2, 2], [2, 18, 3, 36, 30, 2, 2], [3, 16, 1, 40, 30, 2, 2]]'::jsonb),
+    'grid', jsonb_build_object('buildings', '[[1, 5, 3, 30, 30, 2, 2], [2, 18, 3, 36, 30, 2, 2], [3, 16, 3, 40, 30, 2, 2]]'::jsonb),
     'economy', jsonb_build_object('amounts', jsonb_build_array(1000, 1000, 1000, 100)),
     'research', jsonb_build_object('done', '["A1", "A2", "G18", "G19", "A43", "A7"]'::jsonb),
     'recruitment', jsonb_build_object('squads',
-      '[[1, 0, 3], [2, 0, 3], [3, 0, 3], [4, 0, 3], [5, 0, 3], [6, 0, 3], [7, 0, 3]]'::jsonb))),
+      '[[1, 0, 3], [2, 0, 3], [3, 0, 3], [4, 0, 3], [5, 0, 3], [6, 0, 3], [7, 0, 3], [8, 0, 3]]'::jsonb))),
   ('00000000-0000-0000-0000-0000000691a2', 6912, 8, jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Ciasny'),
     'recruitment', jsonb_build_object('squads', '[[1, 0, 3], [2, 0, 3], [3, 0, 3], [4, 0, 3]]'::jsonb))),
@@ -90,28 +90,28 @@ grant execute on function pg_temp.order_of(int, text) to service_role;
 set local role service_role;
 
 -- ---- limity fal w begin_attack ----
-select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3), '3/3',
-  '3 + 3 przy limicie epoki I: przyjęte, fale w odpowiedzi');
+select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 4), '4/4',
+  '4 + 4 przy limicie epoki I: przyjęte, fale w odpowiedzi');
 select is((select array[a.attacker_front, a.attacker_squad_limit] from public.attacks a
     where a.attacker_id = '00000000-0000-0000-0000-0000000691a1' order by a.started_at desc limit 1),
-  array[3, 3]::smallint[], 'fale zapisane przy ataku');
-select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 2), '2/3', '2 + 3: krótsza 1. fala');
-select is(pg_temp.start('[[0, 3], [0, 3], [0, 3]]', 3), '3/3', 'z frontem bez rezerw też przyjęte');
-select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3), 'bad_army',
-  '7 oddziałów ponad 2 × limit epoki');
-select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 4), 'bad_army', '1. fala ponad limit epoki');
-select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 2), 'bad_army', '2. fala ponad limit epoki');
+  array[4, 4]::smallint[], 'fale zapisane przy ataku');
+select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 2), '2/4', '2 + 4: krótsza 1. fala');
+select is(pg_temp.start('[[0, 3], [0, 3], [0, 3]]', 3), '3/4', 'z frontem bez rezerw też przyjęte');
+select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 4), 'bad_army',
+  '9 oddziałów ponad 2 × limit epoki');
+select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 5), 'bad_army', '1. fala ponad limit epoki');
+select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 2), 'bad_army', '2. fala ponad limit epoki');
 select is(pg_temp.start('[[0, 3], [0, 3]]', 3), 'bad_army', '1. fala większa niż armia');
 select is(pg_temp.start('[[0, 3], [0, 3], [0, 3]]', 0), 'bad_army', 'pusta 1. fala');
-select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3]]', null), 'bad_army',
+select is(pg_temp.start('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', null), 'bad_army',
   'bez frontu (starszy klient) cała armia w limicie epoki');
 select is(pg_temp.start('[[0, 3], [0, 3], [0, 3]]', null), 'null/null', 'bez frontu w limicie: jak dotąd, bez fal');
 select is((select a.attacker_front from public.attacks a
     where a.attacker_id = '00000000-0000-0000-0000-0000000691a1' order by a.started_at desc limit 1),
   null::smallint, 'bez frontu fal nie ma');
 select is(pg_temp.err($$select * from public.begin_attack('00000000-0000-0000-0000-0000000691a1', null, 0::smallint,
-    '[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 1, 3::smallint)$$), 'bad_army',
-  'więcej oddziałów niż zamek: odrzucone przed zapisem');
+    '[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 1, 4::smallint)$$), 'bad_army',
+  'więcej oddziałów niż pozwalają fale: odrzucone przed zapisem');
 select is(pg_temp.err($$select * from public.begin_attack('00000000-0000-0000-0000-0000000691a2', null, 0::smallint,
     '[[0, 3], [0, 3], [0, 3], [0, 3]]', 1, 2::smallint)$$), 'army_over_limit',
   '12 toporników w dwóch falach przy 10 miejscach: miejsca liczą się dla obu fal');
@@ -127,13 +127,13 @@ select is(pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.orde
     || pg_temp.order_of(3) || ']', 1001), 'bad_plan', 'rozkaz dla rezerwy');
 select is(pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1) || ']'
     , 1001) || pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1, ', "escort": 3') || ']', 1001),
-  '2/3bad_plan', 'osłona rezerwy');
+  '2/4bad_plan', 'osłona rezerwy');
 select is(pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2,
     '[' || replace(pg_temp.order_of(1), '"start": 0, "start_value": 0', '"start": 2, "start_value": 3') || ']', 1001),
   'bad_plan', 'start po rezerwie');
-select is(pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1) || ', '
+select is(pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1) || ', '
     || replace(pg_temp.order_of(2), '"start": 0, "start_value": 0', '"start": 2, "start_value": 1') || ']', 1001),
-  '2/3', 'plan 1. fali ze startem po oddziale 1: przyjęty, fale w odpowiedzi');
+  '2/4', 'plan 1. fali ze startem po oddziale 1: przyjęty, fale w odpowiedzi');
 select is(pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1) || ']', 1000),
   'unsupported_version', 'fale wymagają symulacji z rezerwami');
 select is(pg_temp.bot('[[0, 3], [0, 3]]', null, '[' || pg_temp.order_of(1) || ']', 1000),
@@ -149,43 +149,43 @@ create temp table wave_attack on commit drop as
 update private.attack_verifications set not_before = now() - interval '1 minute'
 where attack_id in (select id from wave_attack);
 select is((select array[(j ->> 'front')::int, (j ->> 'squad_limit')::int]
-    from (select private.claim_verification('worker-691') as j) q), array[2, 3], 'job workera niesie fale');
+    from (select private.claim_verification('worker-691') as j) q), array[2, 4], 'job workera niesie fale');
 
 select is((select private.checked_verified_result(t, '{"won": true, "percent": 100, "stars": [true, true, true],
-    "destroyed_ids": [], "survivors": [3, 3, 3, 3], "ticks": 10, "checksum": 1, "sim_version": 1001, "fielded": 2}') ->> 'fielded'
+    "destroyed_ids": [], "survivors": [3, 3, 3, 3, 3], "ticks": 10, "checksum": 1, "sim_version": 1001, "fielded": 2}') ->> 'fielded'
     from public.attacks t where t.id = (select id from wave_attack)), '2', 'wynik workera zachowuje fielded');
 select is((select private.checked_verified_result(t, '{"won": true, "percent": 100, "stars": [true, true, true],
-    "destroyed_ids": [], "survivors": [3, 3, 3, 3], "ticks": 10, "checksum": 1, "sim_version": 1001, "fielded": 5}')
+    "destroyed_ids": [], "survivors": [3, 3, 3, 3, 3], "ticks": 10, "checksum": 1, "sim_version": 1001, "fielded": 6}')
     from public.attacks t where t.id = (select id from wave_attack)), null, 'fielded ponad armię: zły wynik');
 
--- CARRY toporka = 5: 4 oddziały po 3 unoszą 60, 2 oddziały na polu 30 (łup zamku-bota 0 jest większy)
+-- CARRY toporka = 5: 5 oddziałów po 3 unosi 75, 2 oddziały na polu 30 (łup zamku-bota 0 jest większy)
 select cmp_ok((select (l[1] + l[2] + l[3] + l[4])::int from (select private.attack_loot(
       jsonb_populate_record(t, jsonb_build_object('verified_result', '{"fielded": 2}'::jsonb)),
-      true, 100, '[3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
+      true, 100, '[3, 3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
   '<=', 30, 'rezerwy, które nie weszły, nie unoszą łupu');
 select cmp_ok((select (l[1] + l[2] + l[3] + l[4])::int from (select private.attack_loot(
       jsonb_populate_record(t, jsonb_build_object('verified_result', '{"fielded": 4}'::jsonb)),
-      true, 100, '[3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
+      true, 100, '[3, 3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
   '>', 30, 'rezerwy na polu unoszą łup');
 
--- bez `fielded` (wynik starszego packa) atak z falami liczy najwyżej limit epoki (3) oddziałów: 45, a nie całą armię
+-- bez `fielded` (wynik starszego packa) atak z falami liczy najwyżej limit epoki (4) oddziałów: 60, a nie całą armię
 select cmp_ok((select (l[1] + l[2] + l[3] + l[4])::int from (select private.attack_loot(
       jsonb_populate_record(t, jsonb_build_object('verified_result', '{}'::jsonb)),
-      true, 100, '[3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
-  '<=', 45, 'brak fielded przy falach: capacity z limitu epoki oddziałów');
+      true, 100, '[3, 3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
+  '<=', 60, 'brak fielded przy falach: capacity z limitu epoki oddziałów');
 select cmp_ok((select (l[1] + l[2] + l[3] + l[4])::int from (select private.attack_loot(
       jsonb_populate_record(t, jsonb_build_object('verified_result', '{}'::jsonb)),
-      true, 100, '[3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
-  '>', 30, 'brak fielded przy falach: limit epoki oddziałów unosi łup');
+      true, 100, '[3, 3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
+  '>', 45, 'brak fielded przy falach: limit epoki oddziałów unosi łup');
 select cmp_ok((select (l[1] + l[2] + l[3] + l[4])::int from (select private.attack_loot(
       jsonb_populate_record(t, jsonb_build_object('verified_result', '{}'::jsonb, 'attacker_front', null,
         'attacker_squad_limit', null)),
-      true, 100, '[3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
-  '>', 45, 'atak bez fal bez fielded: cała armia jak dotąd');
+      true, 100, '[3, 3, 3, 3, 3]') as l from public.attacks t where t.id = (select id from wave_attack)) q),
+  '>', 60, 'atak bez fal bez fielded: cała armia jak dotąd');
 
 -- ---- end_attack (shadow/off, łup z telefonu): capacity najwyżej z limitu epoki oddziałów ----
 -- start i koniec ataku W1 na bota 0 (wygrana 100%): suma łupu przyjętego przez serwer albo komunikat błędu.
--- Bot 0 daje najwyżej 100 drewna, kamienia i żywności; 6 × 3 toporniki unoszą 90, 3 oddziały (limit epoki I) 45.
+-- Bot 0 daje najwyżej 100 drewna, kamienia i żywności; 6 × 3 toporniki unoszą 90, 4 oddziały (limit epoki I) 60.
 create function pg_temp.finish(army text, front int, survivors text, loot text, no_front boolean default false)
 returns text language plpgsql as $$
 declare
@@ -210,7 +210,7 @@ grant execute on function pg_temp.finish(text, int, text, text, boolean) to serv
 
 set local role service_role;
 select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3, '[3, 3, 3, 3, 3, 3]',
-    '[30, 30, 30, 0]'), 'finished 45 45', 'shadow: rezerwy spoza pola w survivors nie podbijają łupu');
+    '[30, 30, 30, 0]'), 'finished 60 60', 'shadow: rezerwy spoza pola w survivors nie podbijają łupu');
 select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3, '[0, 0, 0, 3, 3, 3]',
     '[15, 15, 15, 0]'), 'finished 45 45', 'shadow: uczciwy wynik (1. fala zginęła, rezerwy weszły) bez zmian');
 select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3, '[0, 0, 0, 3, 3, 3]',
@@ -224,7 +224,7 @@ select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3, 
 update private.settings set value = 'off' where key = 'bot_verification_mode';
 set local role service_role;
 select is(pg_temp.finish('[[0, 3], [0, 3], [0, 3], [0, 3], [0, 3], [0, 3]]', 3, '[3, 3, 3, 3, 3, 3]',
-    '[30, 30, 30, 0]'), 'finished 45 45', 'off: rezerwy spoza pola w survivors nie podbijają łupu');
+    '[30, 30, 30, 0]'), 'finished 60 60', 'off: rezerwy spoza pola w survivors nie podbijają łupu');
 reset role;
 
 -- ---- gracz nie widzi fal ani nie woła funkcji ----

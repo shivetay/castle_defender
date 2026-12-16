@@ -108,7 +108,7 @@ select throws_ok(
   $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000c2', null, 3::smallint, '[[0, 11]]', 1)$$,
   'P0001', 'bad_army', 'oddział ponad 10 jednostek odrzucony');
 select throws_ok(
-  $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000c2', null, 3::smallint, '[[0, 1], [0, 1], [0, 1], [6, 1]]', 1)$$,
+  $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000c2', null, 3::smallint, '[[0, 1], [0, 1], [0, 1], [0, 1], [6, 1]]', 1)$$,
   'P0001', 'bad_army', 'więcej oddziałów niż pozwala epoka I odrzucone');
 select throws_ok(
   $$select * from public.begin_attack('00000000-0000-0000-0000-0000000000c2', null, 3::smallint, '[[0, 2.5]]', 1)$$,

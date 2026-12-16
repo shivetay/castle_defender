@@ -17,11 +17,19 @@ miał jak powiększyć armii.
 3. Liczy się każdy gotowy budynek, także kolejny tego samego rodzaju. Plac budowy nic nie daje.
 4. Miejsca z Dworu i garnizon zostają bez zmian. Liczby są tymczasowe.
 5. Ten sam limit liczy serwer (`private.army_limit`).
+6. Każda fala ataku ma o 1 oddział więcej: `AttackPlan.MAX_SQUADS_BY_AGE` = 4, 5, 6, 7, 8 w epokach I–V (było
+   3, 4, 5, 6, 7). Epoka VI, której jeszcze nie ma, zostaje przy 8. Fale dalej są dwie
+   ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]). Ten sam limit sprawdza serwer (`begin_attack`).
 
 | Zamek z jednym budynkiem każdego rodzaju | Było | Jest |
 | --- | --- | --- |
 | Epoka I, wszystko na poziomie 5 | 60 | 100 |
 | Epoka V, wszystko na poziomie 25 | 215 | 415 |
+
+| Najwięcej miejsc w ataku (2 fale) | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Było | 60 | 80 | 100 | 120 | 140 |
+| Jest | 80 | 100 | 120 | 140 | 160 |
 
 ## Rozważane opcje
 
@@ -29,13 +37,15 @@ miał jak powiększyć armii.
 - **Także Warsztat machin i Chata tropicieli**: odrzucone, Warsztat podnosi już limit pułapek
   ([[ADR/0165-limit-pulapek-z-warsztatu-oblezniczego|ADR 0165]]).
 - **Tylko najlepszy budynek danego rodzaju**: odrzucone, inna reguła niż w Kwaterach.
+- **Atak proporcjonalny do obrony (ok. 5–13 oddziałów na falę)**: nie mieści się na ekranie planu (najwięcej 8).
 
 ## Konsekwencje
 
 - Migracja musi być na produkcji przed wydaniem gry: bez niej serwer odrzuci zapis zamku z większą armią
   i większy atak (`army_over_limit`).
-- Atak dalej ogranicza liczba oddziałów epoki w dwóch falach (60 miejsc w epoce I, 140 w epoce V), więc większa armia
+- Limit ataku rośnie wolniej niż limit armii (w epoce V 160 miejsc przy armii 415), więc większa armia
   wzmacnia głównie obronę. Do sprawdzenia przy pomiarze wygranych (#723).
+- Kafelki oddziałów na ekranie planu są węższe od 6 oddziałów w 1. fali, żeby zmieściło się ich 8.
 - Pełną armię ogranicza też utrzymanie w żywności, które się nie zmienia.
 - Budynki wojska nie mają limitu liczby, więc hamulcem są miejsce na mapie, koszt i żywność.
 

@@ -36,6 +36,11 @@ const LABELS: Array[String] = ["Manewr", "Start", "Odwrót", "Wyczyść", "Ataku
 const ARMY_ICON := 2
 const DEFENCE_ICON := 3
 const SQUAD_TILE := Vector2(44, 16)
+## Co ile px stoją kafelki oddziałów i najwęższy kafelek, w którym mieści się „8×10” ze znakiem klasy i znacznikiem.
+const SQUAD_STEP := int(SQUAD_TILE.x) + Hud.BUTTON_GAP
+const SQUAD_TILE_MIN := 32
+## Miejsce na skrót rezerwy „Rez. 8” za kafelkami.
+const RESERVE_W := 23
 ## Pasek opisu rozkazu nad oddziałami.
 const INFO_H := 10
 ## Wiersz listy manewrów: nazwa i pod nią opis albo powód, dlaczego niedostępny.
@@ -142,8 +147,15 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-static func squad_rect(view: Vector2, left: float, i: int) -> Rect2:
-	return Rect2(Vector2(left + i * (SQUAD_TILE.x + Hud.BUTTON_GAP), Hud.row_y(view)), SQUAD_TILE)
+static func squad_rect(view: Vector2, left: float, i: int, step: int = SQUAD_STEP) -> Rect2:
+	var w := maxi(SQUAD_TILE_MIN, step - Hud.BUTTON_GAP)
+	return Rect2(left + i * step, Hud.row_y(view), w, SQUAD_TILE.y)
+
+
+## Odstęp kafelków (początek do początku), przy którym `count` oddziałów 1. fali i skrót rezerwy mieszczą się między
+## `left` i `right`: do 5 oddziałów zwykły kafelek, od 6 (epoka III) węższy, 8 (epoka V) to najwięcej.
+static func squad_step(left: float, right: float, count: int) -> int:
+	return clampi(int((right - left - RESERVE_W) / maxi(1, count)), SQUAD_TILE_MIN + 2, SQUAD_STEP)
 
 
 ## Napis rezerwy za 1. falą (#691): „Rezerwa: M oddz.”.
@@ -151,10 +163,10 @@ static func reserve_text(m: int) -> String:
 	return Lang.t("Rezerwa: %d oddz.") % m
 
 
-## Napis rezerwy, który mieści się za kafelkami `tiles` oddziałów 1. fali: pełny, bez „oddz.” (epoka III) albo
-## skrót „Rez. M”, gdy kafelków jest dużo (epoki IV–VI).
+## Napis rezerwy, który mieści się za kafelkami `tiles` oddziałów 1. fali: pełny, bez „oddz.” (epoka II) albo
+## skrót „Rez. M”, gdy kafelków jest dużo (od epoki III).
 static func reserve_fit(view: Vector2, left: float, right: float, tiles: int, m: int) -> String:
-	var from := squad_rect(view, left, tiles).position.x
+	var from := squad_rect(view, left, tiles, squad_step(left, right, tiles)).position.x
 	for text: String in [reserve_text(m), Lang.t("Rezerwa: %d") % m]:
 		if from + PixelFont.text_width(text) <= right:
 			return text
@@ -431,8 +443,9 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 	for i in COLUMN.size():
 		if column_button_rect(right, i).has_point(p):
 			return COLUMN[i]
+	var step := squad_step(left, right, squad_count)
 	for i in squad_count:
-		if squad_rect(view, left, i).has_point(p):
+		if squad_rect(view, left, i, step).has_point(p):
 			return Target.SQUAD + i
 	if portrait_rect(left).has_point(p):
 		return Target.GENERAL
@@ -769,11 +782,12 @@ func _draw() -> void:
 		PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1,
 				info_right(o, int(info.size.x) - INFO_GAP - PixelFont.text_width(title)), Palette.THATCH[2])
 	var units := AttackPlanner.unit_list(planner.squads)
+	var step := squad_step(content_left, content_right, planner.squads.size())
 	for i in planner.squads.size():
 		var sq: Array = planner.squads[i]
 		var state := order_state(planner.plan.order_for(i + 1) if planner.plan != null else null, planner.squads.size(),
 				planner.age, planner.research, units)
-		draw_squad_tile(self, squad_rect(view, content_left, i), int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
+		draw_squad_tile(self, squad_rect(view, content_left, i, step), int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
 				_pressed == Target.SQUAD + i or planner.selected == i + 1, state != 0,
 				Palette.VALID if state > 0 else Palette.ACCENT)
 	if reserves > 0:

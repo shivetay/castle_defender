@@ -148,10 +148,13 @@ func test_layout_fits_and_targets() -> bool:
 		assert_true(r.end.y < AttackPanel.info_rect(VIEW, left, right).position.y, "kolumna nad opisem rozkazu")
 		assert_true(PixelFont.text_width(AttackPanel.LABELS[i]) <= Hud.BUTTON_SIZE.x - 2, "„%s” na przycisku" % AttackPanel.LABELS[i])
 		assert_eq(AttackPanel.target_at(r.get_center(), VIEW, left, right, 3), AttackPanel.COLUMN[i], "przycisk %d" % i)
-	var max_tiles := AttackPlan.max_squads(0)
-	var last := AttackPanel.squad_rect(VIEW, left, max_tiles - 1)
-	assert_true(last.end.x <= right, "pasek oddziałów mieści się w epoce I")
-	assert_true(last.end.y <= VIEW.y - Hud.BAR_H, "nad paskiem komunikatu")
+	for age in Ages.COUNT:
+		var n := AttackPlan.max_squads(age)
+		var last := AttackPanel.squad_rect(VIEW, left, n - 1, AttackPanel.squad_step(left, right, n))
+		assert_true(last.end.x <= right, "pasek oddziałów mieści się w epoce %d" % (age + 1))
+		assert_true(last.end.y <= VIEW.y - Hud.BAR_H, "nad paskiem komunikatu")
+		assert_eq(AttackPanel.target_at(last.get_center(), VIEW, left, right, n), AttackPanel.Target.SQUAD + n - 1,
+				"ostatni oddział w epoce %d" % (age + 1))
 	assert_eq(AttackPanel.target_at(AttackPanel.squad_rect(VIEW, left, 1).get_center(), VIEW, left, right, 3),
 			AttackPanel.Target.SQUAD + 1, "drugi oddział")
 	assert_eq(AttackPanel.target_at(Vector2(100, 60), VIEW, left, right, 3), AttackPanel.Target.NONE, "mapa wolna")
