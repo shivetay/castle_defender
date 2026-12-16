@@ -269,10 +269,9 @@ var doctrines: Dictionary[int, int] = {}
 var _spawn := Vector2i.ZERO
 ## Drugi start (#834, set_plan): kratka wejścia parzystych fal (ADR 0171) albo AttackSide.NONE.
 var _spawn2 := AttackSide.NONE
-## Fale ataku (#691, ADR 0070, set_waves): liczba oddziałów 1. fali (0: bez rezerw, stary przebieg) i limit oddziałów
-## epoki, które walczą naraz. Oddziały za 1. falą to rezerwy w kolejności armii.
+## Fale ataku (#691, ADR 0070, set_waves): liczba oddziałów 1. fali (0: bez rezerw, stary przebieg).
+## Oddziały za 1. falą to rezerwy w kolejności armii.
 var front := 0
-var field_limit := 0
 ## Wielkości fal przy 3 i 4 falach (ADR 0172, AttackPlan.sizes_ok); puste: najwyżej dwie fale.
 var _wave_sizes: Array[int] = []
 ## Jednostki rezerw, które jeszcze nie weszły (oddział → jednostki), także oddziały ponad pułap fal (nie wejdą).
@@ -2202,7 +2201,6 @@ func set_waves(front_count: int, limit: int, sizes: Array[int] = []) -> bool:
 			squads = maxi(squads, f.squad)
 	var lim := maxi(1, limit)
 	front = clampi(front_count, 1, mini(lim, maxi(1, squads)))
-	field_limit = lim
 	var cap := front + lim
 	var ok := limit >= 1 and front_count == front
 	if sizes.is_empty():
