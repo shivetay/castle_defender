@@ -9,13 +9,14 @@ extends RefCounted
 ## przypisuje wpis armii pierwszemu wolnemu takiemu oddziałowi (straty po bitwie).
 ## Wybór zostaje w zapisie gry (`waves`; stary `chosen` to 1. fala). Oddział z wyboru, którego już nie ma albo
 ## stoi w garnizonie, wypada; oddział, którego gracz na ekranie jeszcze nie widział (np. świeżo wyszkolona
-## balista), dochodzi na koniec pierwszej fali od 2., w której się mieści. Pusta fala w środku znika. Bez wyboru fale wypełniają się w kolejności zamku.
+## balista), dochodzi na koniec pierwszej fali od 2., w której się mieści. Pusta fala w środku znika. Bez wyboru
+## oddziały w kolejności zamku wypełniają tylko 1. falę, a resztę gracz przydziela sam.
 
 enum Limit { OK, AGE, ARMY, FOOD, LEGACY, UNPAID }
 
-## Komunikaty, gdy zaznaczenie kolejnego oddziału przekroczyłoby limit (pasek HUD, font 8 px).
+## Komunikaty, gdy zaznaczenie kolejnego oddziału przekroczyłoby limit (pasek HUD, font 8 px). O pełnej fali
+## (Limit.AGE) mówi ArmyPicker.FULL_HINT z jej numerem.
 const LIMIT_MESSAGES: Dictionary = {
-	Limit.AGE: "Fala pełna: limit oddziałów epoki",
 	Limit.ARMY: "Limit armii: odznacz inny oddział",
 	Limit.FOOD: "Brak żywności: odznacz inny oddział",
 	Limit.LEGACY: "Najwyżej 1 oddział dziedzictwa",
@@ -119,7 +120,7 @@ func has_choice() -> bool:
 ## Fale do ataku (ATTACK_WAVES list id, puste na końcu) bez garnizonu `skip` i zwiadu, w limitach `limits`. Najpierw
 ## wybór gracza (po kolei, póki się mieści; pusta fala znika, a następne się przesuwają), potem oddziały, których
 ## jeszcze nie widział, do pierwszej fali od 2., w której się mieszczą. Bez wyboru (albo gdy z wyboru nic nie
-## zostało) kolejne oddziały zamku wypełniają fale po kolei do limitu epoki.
+## zostało) kolejne oddziały zamku wypełniają tylko 1. falę: fale 2–4 układa gracz (ADR 0172).
 func resolve_waves(recruitment: Recruitment, skip: Array[int], limits: Array[int]) -> Array:
 	var avail := recruitment.attack_ids(skip)
 	var w := empty_waves()
@@ -131,17 +132,16 @@ func resolve_waves(recruitment: Recruitment, skip: Array[int], limits: Array[int
 		if not (w[0] as Array).is_empty():
 			for id in avail:
 				if not offered.has(id):
-					_add_from(recruitment, avail, w, 1, id, limits)
+					_add_reserve(recruitment, avail, w, id, limits)
 	if (w[0] as Array).is_empty():
 		for id in avail:
-			_add_from(recruitment, avail, w, 0, id, limits)
+			_try_add(recruitment, avail, w, 0, id, limits)
 	return w
 
 
-## Dodaje oddział `id` do pierwszej fali od `first`, w której się mieści.
-static func _add_from(recruitment: Recruitment, avail: Array[int], w: Array, first: int, id: int,
-		limits: Array[int]) -> void:
-	for i in range(first, w.size()):
+## Dodaje oddział `id` do pierwszej fali od 2., w której się mieści.
+static func _add_reserve(recruitment: Recruitment, avail: Array[int], w: Array, id: int, limits: Array[int]) -> void:
+	for i in range(1, w.size()):
 		if _try_add(recruitment, avail, w, i, id, limits):
 			return
 

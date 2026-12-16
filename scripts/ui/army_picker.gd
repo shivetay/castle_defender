@@ -5,6 +5,7 @@ extends Node2D
 ## kwadrat z numerem fali, rodzaj i liczba jednostek oraz kolejność wejścia w fali („1.”, „2.” …). Zakładki „Fala 1”
 ## do „Fala 4” z licznikiem oddziałów względem limitu epoki wybierają aktywną falę. Dotknięcie wolnego oddziału dodaje
 ## go na koniec aktywnej fali, oddziału z aktywnej fali go wyjmuje, a oddziału z innej fali przenosi go do aktywnej.
+## Po przełączeniu zakładki jej oddziały są na górze listy, potem wolne, a na końcu z innych fal.
 ## Ruch ponad limit epoki, armii albo żywności (AttackPick.waves_limit) nie przechodzi i daje komunikat. Licznik pod
 ## listą pokazuje jednostki i żywność wszystkich fal względem limitów. Dalej oddaje fale (w PvP dopiero wtedy rusza start
 ## ataku na serwerze), Wróć wraca do wyboru celu. Przy wielu oddziałach lista ma strony. Panel sam obsługuje dotyk,
@@ -32,10 +33,13 @@ const CLOSE_LABEL := "Wróć"
 const HINT := "Dotknij oddział: do fali albo z fali"
 const EMPTY_HINT := "Dodaj co najmniej jeden oddział do fali 1"
 const GAP_HINT := "Fala %d jest pusta: dodaj do niej oddział"
+const FULL_HINT := "Fala %d pełna: najpierw wyjmij z niej oddział"
 
 var recruitment: Recruitment
 ## Oddziały do wyboru (id w kolejności zamku).
 var ids: Array[int] = []
+## Te same oddziały w kolejności wierszy (_select_wave).
+var rows_order: Array[int] = []
 ## Fale (#691): ATTACK_WAVES list id w kolejności dotknięć (kolejność wejścia w fali).
 var waves: Array = AttackPick.empty_waves()
 ## Fala, do której trafia dotknięty oddział (0: 1. fala).
@@ -62,8 +66,7 @@ func open(rec: Recruitment, available: Array[int], selected: Array, caps: Array[
 			if ids.has(id) and wave_of(id) < 0:
 				(waves[i] as Array).append(id)
 	limits = caps.duplicate()
-	active = 0
-	page = 0
+	_select_wave(0)
 	visible = true
 	_pressed = Target.NONE
 	if is_inside_tree():
@@ -188,10 +191,23 @@ static func counter_text(rec: Recruitment, w: Array, caps: Array[int]) -> String
 			caps[2]]
 
 
+## Przełącza aktywną falę i układa od nowa listę od pierwszej strony: najpierw oddziały tej fali w kolejności
+## wejścia, potem wolne, na końcu z innych fal. Dotknięcie oddziału nie zmienia kolejności, więc wiersze nie
+## skaczą pod palcem.
+func _select_wave(wave: int) -> void:
+	active = wave
+	page = 0
+	rows_order.assign(waves[active] as Array)
+	rows_order.append_array(ids.filter(func(id: int) -> bool: return wave_of(id) < 0))
+	for i in waves.size():
+		if i != active:
+			rows_order.append_array(waves[i] as Array)
+
+
 ## Oddziały na bieżącej stronie.
 func page_ids() -> Array[int]:
 	var from := clampi(page, 0, page_count(ids.size()) - 1) * ROWS
-	return ids.slice(from, mini(from + ROWS, ids.size()))
+	return rows_order.slice(from, mini(from + ROWS, rows_order.size()))
 
 
 ## Fala oddziału `id` (od 0) albo -1, gdy nie idzie.
@@ -220,6 +236,8 @@ func toggle(id: int) -> String:
 		(trial[at] as Array).erase(id)
 	(trial[active] as Array).append(id)
 	var limit := AttackPick.waves_limit(recruitment, trial, limits)
+	if limit == AttackPick.Limit.AGE:
+		return Lang.t(FULL_HINT) % (active + 1)
 	if limit != AttackPick.Limit.OK:
 		return AttackPick.limit_message(limit)
 	waves = trial
@@ -248,7 +266,7 @@ func _activate(t: int) -> void:
 			var why := toggle(rows[i])
 			hint.emit(why if not why.is_empty() else Lang.t(HINT))
 	elif t >= Target.TAB and t < Target.TAB + waves.size():
-		active = t - Target.TAB
+		_select_wave(t - Target.TAB)
 	elif t == Target.PAGE:
 		page = (page + 1) % page_count(ids.size())
 	elif t == Target.NEXT:
