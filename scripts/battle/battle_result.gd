@@ -53,6 +53,9 @@ var destroyed := 0
 var total := 0
 ## Id zniszczonych budynków (bez wału, palisady i Pomostu strzeleckiego), rosnąco: z nich obrońca-gracz odbudowuje zamek (#99, Ruins).
 var destroyed_ids: Array[int] = []
+## Przyczyna końca bitwy (Battle.EndReason, #1155) do okna wyniku. Tylko z bitwy na telefonie: wynik z serwera jej
+## nie niesie (NONE) i nie trafia ona do wyniku wysyłanego na serwer ani do porównania powtórki.
+var end_reason: int = Battle.EndReason.NONE
 ## Polegli w bitwie (jednostki, #992): obrońcy zabici przez atakującego i atakujący, którzy zginęli. Tylko do okna
 ## wyniku; serwer ich nie dostaje (to_server). Rezerwa, która nie weszła na pole (#691), nie ma strat.
 var defenders_killed := 0
@@ -62,6 +65,7 @@ var attackers_killed := 0
 static func of(b: Battle) -> BattleResult:
 	var r := BattleResult.new()
 	r.won = b.winner == Battle.Winner.ATTACKER
+	r.end_reason = b.end_reason
 	var gate := false
 	for id: int in b.structures:
 		var s: Battle.Structure = b.structures[id]

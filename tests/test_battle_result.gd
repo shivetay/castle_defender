@@ -261,3 +261,66 @@ func test_result_window_general_portrait() -> bool:
 	assert_eq(panel.general, Generals.Kind.MOUND_BUILDER, "komendant w raporcie obrony")
 	panel.free()
 	return true
+
+
+## Przyczyna końca bitwy (#1155): wynik niesie ją z symulacji; wygrana to donżon, porażka to polegli, odwrót albo czas.
+func test_end_reason_from_battle() -> bool:
+	var win := _battle([[U.AXE_WARRIOR, 12], [U.ARCHER, 8]])
+	win.run()
+	var rw := BattleResult.of(win)
+	assert_eq(rw.end_reason, win.end_reason, "wygrana: przyczyna z bitwy")
+	assert_true(rw.end_reason in [Battle.EndReason.DESTROYED, Battle.EndReason.CAPTURED], "wygrana przez donżon")
+	var loss := _battle([[U.PEASANT, 1]], 10)
+	loss.run()
+	var rl := BattleResult.of(loss)
+	assert_eq(rl.end_reason, loss.end_reason, "porażka: przyczyna z bitwy")
+	assert_true(rl.end_reason in [Battle.EndReason.ATTACKERS_DEAD, Battle.EndReason.ATTACKERS_ROUTED,
+			Battle.EndReason.TIME_LIMIT], "porażka: polegli, odwrót albo czas")
+	assert_eq(BattleResult.new().end_reason, Battle.EndReason.NONE, "wynik spoza bitwy (serwer) bez przyczyny")
+	return true
+
+
+## Linia wyniku z przyczyną (#1155), z perspektywy atakującego i obrońcy; bez przyczyny sam wynik.
+func test_result_line_with_reason() -> bool:
+	var r := BattleResult.new()
+	var e := Battle.EndReason
+	var cases := [
+		[false, e.ATTACKERS_ROUTED, false, "Porażka · wojsko w odwrocie (morale)"],
+		[false, e.TIME_LIMIT, false, "Porażka · koniec czasu (3:00)"],
+		[false, e.ATTACKERS_DEAD, false, "Porażka · wszyscy polegli"],
+		[true, e.DESTROYED, false, "Zwycięstwo · donżon zburzony"],
+		[true, e.CAPTURED, false, "Zwycięstwo · donżon zdobyty"],
+		[false, e.ATTACKERS_ROUTED, true, "Zwycięstwo · wróg w odwrocie"],
+		[false, e.TIME_LIMIT, true, "Zwycięstwo · wróg nie zdążył (3:00)"],
+		[false, e.ATTACKERS_DEAD, true, "Zwycięstwo · wróg wybity"],
+		[true, e.DESTROYED, true, "Porażka · donżon zburzony"],
+		[true, e.CAPTURED, true, "Porażka · donżon zdobyty"],
+		[false, e.NONE, false, "Porażka"],
+		[true, e.NONE, true, "Porażka"],
+	]
+	var p := ResultPanel.panel_rect(VIEW)
+	var room := ResultPanel.result_rect(p, true).size.x
+	for c: Array in cases:
+		r.won = c[0]
+		var text := ResultPanel.result_text(r, int(c[1]), bool(c[2]))
+		assert_eq(text, c[3] as String, "linia wyniku")
+		assert_true(PixelFont.text_width(text) <= room, "mieści się obok generała: %s" % text)
+	return true
+
+
+## Okno wyniku bierze przyczynę z wyniku ataku, a raport obrony z powtórki, tylko gdy zgadza się z serwerem (#1155).
+func test_panel_reason() -> bool:
+	var panel := ResultPanel.new()
+	var r := BattleResult.new()
+	r.end_reason = Battle.EndReason.TIME_LIMIT
+	panel.show_result(r, [], 0, "")
+	assert_eq(panel.reason, Battle.EndReason.TIME_LIMIT, "atak: przyczyna z wyniku")
+	var server := BattleResult.new()
+	panel.show_defense(server, [], "", -1, r)
+	assert_eq(panel.reason, Battle.EndReason.TIME_LIMIT, "obrona: przyczyna z powtórki")
+	panel.show_defense(server, [], "Kronikarz: inny przebieg", -1, r)
+	assert_eq(panel.reason, Battle.EndReason.NONE, "powtórka niezgodna: bez przyczyny")
+	panel.show_defense(server, [])
+	assert_eq(panel.reason, Battle.EndReason.NONE, "bez powtórki: bez przyczyny")
+	panel.free()
+	return true
