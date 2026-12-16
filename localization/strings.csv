@@ -1171,8 +1171,7 @@ Specjalizacja: %s,Speciality: %s
 Werbuj %d Zł,Recruit %d Zł
 Wybierz perk,Pick a perk
 Poz. %d · PD %d,Lvl %d · XP %d
-z PvP,from PvP
-Poz. %d · PD %d/%d · %d Zł%s,Lvl %d · XP %d/%d · %d Zł%s
+Poz. %d · PD %d/%d · %d Zł,Lvl %d · XP %d/%d · %d Zł
 za %dh,in %dh
 %s  Siła %d  %s,%s  Power %d  %s
 Zniszczenia: %d%%,Damage: %d%%
@@ -2306,3 +2305,6 @@ Koniec bitwy,End of battle
 "Atak wygrywa, gdy Donżon padnie albo piechota atakującego stoi przy nim %d s bez obrońców w pobliżu.","The attack wins when the Keep falls, or when the attacker's infantry stands by it for %d s with no defenders nearby."
 "Atak przegrywa, gdy wszyscy polegną, gdy reszta ucieka bez morale albo gdy minie limit czasu (%s).","The attack fails when all troops fall, when the rest flee without morale, or when the time limit (%s) runs out."
 Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki.,The result window shows the reason next to Victory or Defeat.
+łup PvP %d/%d,PvP loot %d/%d
+Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
+"Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila.","Level 3 also needs gold looted in attacks on players: it is one pool shared by all generals, and the counter is in the general's row. The pool is spent together with gold from the treasury, and defending does not add to it."

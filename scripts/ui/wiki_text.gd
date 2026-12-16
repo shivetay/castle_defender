@@ -561,6 +561,8 @@ static func good_entries() -> Array[Entry]:
 const GENERAL_UNIQUE := "Nagroda top 4 sezonu: zdobywa się go w drafcie, na stałe."
 const GENERAL_SHOP := "Do kupienia w Targu."
 const GENERAL_RECRUIT := "Werbunek w Dworze za złoto."
+## Złoto na poziom 3 (#1158): tylko z łupów w atakach na graczy (Generals.pvp_gold), licznik w panelu Generałowie.
+const GENERAL_PVP_GOLD := "Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila."
 const GENERAL_XP := "Generał zdobywa doświadczenie w bitwach, także jako komendant, gdy zamek zaatakuje inny gracz. Liczba takich obron na dobę ma limit."
 
 
@@ -589,6 +591,7 @@ static func general_entries() -> Array[Entry]:
 				Lang.t(Generals.PERK_DESC[p])])
 	perks.body.append(Lang.t("Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały."))
 	perks.body.append(Lang.t(GENERAL_XP))
+	perks.body.append(Lang.t(GENERAL_PVP_GOLD))
 	out.append(perks)
 	return out
 

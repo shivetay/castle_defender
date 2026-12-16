@@ -4219,7 +4219,8 @@ func _on_general_promote(kind: int) -> void:
 	_tick()
 	var r := generals.promote(kind, economy)
 	var g := generals.get_general(kind)
-	_general_done(r, Lang.t("%s wyszkolony: poziom %d") % [Generals.full_name(kind), g.level if g != null else 1])
+	_general_done(r, Lang.t("%s wyszkolony: poziom %d") % [Generals.full_name(kind), g.level if g != null else 1],
+			GeneralsPanel.promote_message(generals, kind, r) if r != Generals.Result.OK else "")  # licznik złota z PvP (#1158)
 
 
 func _on_general_perk(kind: int, perk: int) -> void:
@@ -4242,8 +4243,12 @@ func _on_general_restore(kind: int) -> void:
 	_general_done(r, Lang.t("Wraca do służby: %s") % Generals.full_name(kind))
 
 
-func _general_done(result: int, ok_message: String) -> void:
-	hud.message = ok_message if result == Generals.Result.OK else Lang.t(Generals.MESSAGES[result])
+## Komunikat po akcji w panelu Generałowie: `ok_message` po sukcesie, a po błędzie `fail_message` albo tekst z Generals.MESSAGES.
+func _general_done(result: int, ok_message: String, fail_message: String = "") -> void:
+	if result == Generals.Result.OK:
+		hud.message = ok_message
+	else:
+		hud.message = fail_message if not fail_message.is_empty() else Lang.t(Generals.MESSAGES[result])
 	if result == Generals.Result.OK:
 		_save()
 	generals_panel.queue_redraw()
