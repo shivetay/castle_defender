@@ -280,6 +280,19 @@ func test_end_reason_from_battle() -> bool:
 	return true
 
 
+## Wóz przeżył, a walczący polegli (review #1159): bitwa kończy się jako odwrót (wóz nie walczy), ale nikt nie
+## uciekał, więc okno wyniku mówi „wszyscy polegli”. Bez wozu ta sama armia też ginie cała.
+func test_end_reason_wagon_survivor() -> bool:
+	var b := _battle([[U.PEASANT, 2], [U.WAGON, 1]], 10)
+	b.run()
+	assert_eq(b.end_reason, Battle.EndReason.ATTACKERS_ROUTED, "symulacja: bez walczących to odwrót")
+	assert_eq(BattleResult.of(b).end_reason, Battle.EndReason.ATTACKERS_DEAD, "okno: walczący polegli, został wóz")
+	var plain := _battle([[U.PEASANT, 2]], 10)
+	plain.run()
+	assert_eq(BattleResult.of(plain).end_reason, Battle.EndReason.ATTACKERS_DEAD, "bez wozu: wszyscy polegli")
+	return true
+
+
 ## Linia wyniku z przyczyną (#1155), z perspektywy atakującego i obrońcy; bez przyczyny sam wynik.
 func test_result_line_with_reason() -> bool:
 	var r := BattleResult.new()
@@ -305,6 +318,15 @@ func test_result_line_with_reason() -> bool:
 		var text := ResultPanel.result_text(r, int(c[1]), bool(c[2]))
 		assert_eq(text, c[3] as String, "linia wyniku")
 		assert_true(PixelFont.text_width(text) <= room, "mieści się obok generała: %s" % text)
+	Lang.load_translations()
+	Lang.locale = "en"
+	for c: Array in cases:
+		r.won = c[0]
+		var en := ResultPanel.result_text(r, int(c[1]), bool(c[2]))
+		assert_true(PixelFont.text_width(en) <= room, "EN mieści się obok generała: %s" % en)
+	r.won = false
+	assert_eq(ResultPanel.result_text(r, Battle.EndReason.TIME_LIMIT, false), "Defeat · time ran out (3:00)", "EN z czasem")
+	Lang.locale = "pl"
 	return true
 
 

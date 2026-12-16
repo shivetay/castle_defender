@@ -781,10 +781,22 @@ func _record(kind: int, who: int, x0: int, y0: int, x1: int, y1: int) -> void:
 func fighting_count(side: int) -> int:
 	var n := 0
 	for f in fighters:
-		if f.side == side and f.alive() and not routed(f) and f.unit != UnitTypes.Unit.WAGON \
-				and f.unit != UnitTypes.Unit.MANTLET and not BattleConfig.SIEGE_TOWERS.has(f.unit):
+		if f.side == side and f.alive() and not routed(f) and is_combatant(f.unit):
 			n += 1
 	return n
+
+
+## Czy jednostka walczy: Wóz, Kot i wieże oblężnicze nie, więc same nie przedłużają bitwy (fighting_count).
+static func is_combatant(unit: int) -> bool:
+	return unit != UnitTypes.Unit.WAGON and unit != UnitTypes.Unit.MANTLET and not BattleConfig.SIEGE_TOWERS.has(unit)
+
+
+## Czy po stronie `side` żyje walcząca jednostka w odwrocie (is_combatant, routed).
+func has_routed(side: int) -> bool:
+	for f in fighters:
+		if f.side == side and f.alive() and routed(f) and is_combatant(f.unit):
+			return true
+	return false
 
 
 # --- Morale (#98) ----------------------------------------------------------------------------------

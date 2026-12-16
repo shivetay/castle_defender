@@ -469,7 +469,7 @@ static func battle_end_entry() -> Entry:
 	var e := Entry.new(Lang.t("Koniec bitwy"), -1)
 	e.body.append(Lang.t("Atak wygrywa, gdy Donżon padnie albo piechota atakującego stoi przy nim %d s bez obrońców w pobliżu.")
 			% BattleConfig.CAPTURE_S)
-	e.body.append(Lang.t("Atak przegrywa, gdy wszyscy polegną, gdy nikt już nie walczy (reszta ucieka bez morale) albo gdy minie %s.")
+	e.body.append(Lang.t("Atak przegrywa, gdy wszyscy polegną, gdy reszta ucieka bez morale albo gdy minie limit czasu (%s).")
 			% Hud.format_time(BattleConfig.TIME_LIMIT_S * 1000))
 	e.body.append(Lang.t("Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki."))
 	return e
