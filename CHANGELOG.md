@@ -11,6 +11,24 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.24.0] - 2026-12-16
+
+### Dodane
+
+- Panel admina: liczniki i lista aktywnych graczy (#1154)
+- Wynik bitwy: przyczyna porażki i zwycięstwa (#1155) (#1159)
+- Generałowie: licznik złota z łupów PvP przy generale (#1158) (#1163)
+- Oblężenie: licznik nagród za fale i czas do następnej (#1156) (#1164)
+
+### Zmienione
+
+- Rzadszy zapis zamku na serwerze: co 45 s i bez osobnego zapisu obrony (#1161)
+
+### Naprawione
+
+- Oblężenie dużego zamku nie zamraża obrazu przy ×4 (#1157) (#1162)
+- Szybszy zapis zamku: serwer nie liczy dwa razy tych samych sprawdzeń (#1160)
+
 ## [0.23.0] - 2026-12-16
 
 ### Naprawione
