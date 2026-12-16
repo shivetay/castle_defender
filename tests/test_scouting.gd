@@ -423,7 +423,7 @@ func test_mission_survives_restore_from_server() -> bool:
 ## pierwszeństwo przed starym raportem, a raport na inny cel nie liczy się dla tego celu.
 func test_scout_marks_per_target() -> bool:
 	var s := Scouting.new()
-	assert_eq(s.mark_for("bot:2"), Scouting.Mark.NONE, "bez zwiadu")
+	assert_eq(s.mark_for("bot:2", 0), Scouting.Mark.NONE, "bez zwiadu")
 	var rep := Scouting.Report.new()
 	rep.target_key = "bot:2"
 	rep.outcome = O.SUCCESS
@@ -433,13 +433,13 @@ func test_scout_marks_per_target() -> bool:
 	dud.target_key = "gracz:x"
 	dud.outcome = O.ESCAPED
 	s.reports.append(dud)
-	assert_eq(s.mark_for("bot:2"), Scouting.Mark.INTEL, "raport z danymi")
-	assert_eq(s.mark_for("gracz:x"), Scouting.Mark.NO_INTEL, "raport bez danych")
-	assert_eq(s.mark_for("bot:3"), Scouting.Mark.NONE, "raport na inny cel się nie liczy")
+	assert_eq(s.mark_for("bot:2", 0), Scouting.Mark.INTEL, "raport z danymi")
+	assert_eq(s.mark_for("gracz:x", 0), Scouting.Mark.NO_INTEL, "raport bez danych")
+	assert_eq(s.mark_for("bot:3", 0), Scouting.Mark.NONE, "raport na inny cel się nie liczy")
 	var c := _castle()
 	_send(s, c, "bot:2", 0)
-	assert_eq(s.mark_for("bot:2"), Scouting.Mark.BUSY, "misja w drodze przed starym raportem")
-	assert_eq(s.mark_for("gracz:x"), Scouting.Mark.NO_INTEL, "misja na inny cel nie zmienia znacznika")
+	assert_eq(s.mark_for("bot:2", 0), Scouting.Mark.BUSY, "misja w drodze przed starym raportem")
+	assert_eq(s.mark_for("gracz:x", 0), Scouting.Mark.NO_INTEL, "misja na inny cel nie zmienia znacznika")
 	assert_eq(Scouting.card_text(Scouting.Mark.NONE, 0), "Bez zwiadu", "karta: bez zwiadu")
 	assert_eq(Scouting.card_text(Scouting.Mark.BUSY, 0), "Zwiad w drodze", "karta: w drodze")
 	assert_eq(Scouting.card_text(Scouting.Mark.INTEL, 35), "Zwiad: 35% zamku", "karta: z danymi")
@@ -458,16 +458,45 @@ func test_attack_uses_up_report() -> bool:
 		rep.percent = 70
 		s.reports.append(rep)
 	s.use_report("gracz:x")
-	assert_eq(s.mark_for("gracz:x"), Scouting.Mark.NONE, "po ataku bez zwiadu")
-	assert_eq(s.mark_for("bot:2"), Scouting.Mark.INTEL, "raport na inny cel zostaje")
+	assert_eq(s.mark_for("gracz:x", 0), Scouting.Mark.NONE, "po ataku bez zwiadu")
+	assert_eq(s.mark_for("bot:2", 0), Scouting.Mark.INTEL, "raport na inny cel zostaje")
 	var copy := Scouting.new()
 	copy.load_data(s.save_data(), 0)
-	assert_eq(copy.mark_for("gracz:x"), Scouting.Mark.NONE, "po wczytaniu zapisu dalej bez zwiadu")
+	assert_eq(copy.mark_for("gracz:x", 0), Scouting.Mark.NONE, "po wczytaniu zapisu dalej bez zwiadu")
 	s.use_report("bot:9")
 	assert_eq(s.reports.size(), 1, "atak bez zwiadu niczego nie usuwa")
 	_send(s, _castle(), "bot:2", 0)
 	s.use_report("bot:2")
-	assert_eq(s.mark_for("bot:2"), Scouting.Mark.BUSY, "misja w drodze zostaje")
+	assert_eq(s.mark_for("bot:2", 0), Scouting.Mark.BUSY, "misja w drodze zostaje")
+	return true
+
+
+## Raport o graczu starszy niż doba nie liczy się na karcie celu ani pod kartami (serwer da już tylko mgłę);
+## raport o zamku-bocie się nie starzeje.
+func test_stale_player_report_is_no_scout() -> bool:
+	var s := Scouting.new()
+	var player := TargetSearch.Target.new()
+	player.player_id = "x"
+	var bot := TargetSearch.Target.new()
+	bot.is_bot = true
+	bot.bot_idx = 2
+	var targets: Array[TargetSearch.Target] = [player, bot]
+	for t in targets:
+		var rep := Scouting.Report.new()
+		rep.target_key = t.key()
+		rep.outcome = O.SUCCESS
+		rep.percent = 70
+		rep.finished_ms = T0
+		s.reports.append(rep)
+	var stale := T0 + Scouting.INTEL_MS
+	var fresh_marks: Dictionary[String, Vector2i] = MAIN.scout_marks(targets, s, stale - 1)
+	assert_eq(fresh_marks[player.key()], Vector2i(Scouting.Mark.INTEL, 70), "do doby: procent")
+	var marks: Dictionary[String, Vector2i] = MAIN.scout_marks(targets, s, stale)
+	assert_eq(marks[player.key()], Vector2i(Scouting.Mark.NONE, 0), "po dobie: bez zwiadu")
+	assert_eq(marks[bot.key()], Vector2i(Scouting.Mark.INTEL, 70), "bot bez zmian")
+	var units: Dictionary[int, int] = {}
+	assert_eq(MAIN.scout_lines(player, s, Scouting.Result.OK, units, 1, false, stale)[0],
+			"Bez zwiadu: zamek zakryje mgła", "linia pod kartami")
 	return true
 
 
