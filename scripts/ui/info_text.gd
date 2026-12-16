@@ -171,6 +171,9 @@ static func upkeep(grid: BuildGrid, recruitment: Recruitment, research: Research
 		out.append(Lang.t("Utrzymanie pełne: nikogo więcej nie wyszkolisz"))
 	out.append(Lang.t("Jednostka je %d Ży/h, konna %d, taran %d") % [UnitTypes.upkeep(UnitTypes.Unit.AXE_WARRIOR),
 			UnitTypes.upkeep(UnitTypes.Unit.RIDER), UnitTypes.upkeep(UnitTypes.Unit.RAM)])
+	var siege_gold := SiegeUpkeep.daily_gold(recruitment)
+	if siege_gold > 0:
+		out.append(Lang.t("Utrzymanie machin: %d Zł/24 h") % siege_gold)
 	var names: PackedStringArray = []
 	for kind in producers(EconomyConfig.Res.FOOD):
 		names.append(Lang.t(BuildingTypes.NAMES[kind]))

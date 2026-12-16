@@ -383,6 +383,15 @@ static func detail_lines(name: String, state: String, cost: String, extra: Strin
 	return out
 
 
+## Czas szkolenia i utrzymanie jednej jednostki: żywność na godzinę, a przy machinie także złoto na dobę (#535).
+static func time_upkeep_text(unit: int, ruler: String = "") -> String:
+	var time := Hud.time_text(Rulers.train_ms(RecruitmentConfig.train_ms(unit, 1), ruler))
+	var gold := SiegeUpkeep.rate(unit)
+	if gold > 0:
+		return Lang.t("%s, utrzym. %d Ży/h, %d Zł/24 h") % [time, UnitTypes.upkeep(unit), gold]
+	return Lang.t("%s, utrzym. %d Ży/h") % [time, UnitTypes.upkeep(unit)]
+
+
 ## Oddziały do wyboru dla jednostki: NEW_SQUAD, a za nim jej oddziały w kolejności założenia.
 static func squad_options(r: Recruitment, unit: int) -> Array[int]:
 	var out: Array[int] = [Recruitment.NEW_SQUAD]
@@ -947,8 +956,7 @@ func _draw_details() -> void:
 	var right := content_right - TEXT_IN
 	var width := int(right - left)
 	var ruler := recruitment.ruler if recruitment != null else ""
-	var cost := Lang.t("%s, utrzym. %d Ży/h") % [Hud.time_text(Rulers.train_ms(RecruitmentConfig.train_ms(selected, 1), ruler)),
-			UnitTypes.upkeep(selected)]
+	var cost := time_upkeep_text(selected, ruler)
 	var extra := missing_text(selected, goods, age)
 	var extra_col: Color = Palette.ACCENT
 	var queued := recruitment.orders.size()

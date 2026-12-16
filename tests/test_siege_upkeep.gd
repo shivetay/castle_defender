@@ -108,6 +108,34 @@ func test_info_line_for_gold() -> bool:
 	return true
 
 
+## Panel Wojsko pokazuje przy machinie złoto na dobę obok żywności na godzinę, w jednej linii szczegółów.
+func test_recruit_panel_shows_gold() -> bool:
+	assert_true(RecruitPanel.time_upkeep_text(U.BALLISTA).ends_with("Ży/h, 1 Zł/24 h"), "Balista: 1 złota na dobę")
+	assert_true(RecruitPanel.time_upkeep_text(U.TREBUCHET).ends_with("Ży/h, 3 Zł/24 h"), "Trebusz: 3 złota na dobę")
+	assert_true(not RecruitPanel.time_upkeep_text(U.AXE_WARRIOR).contains("Zł"), "piechota bez złota")
+	for unit in SiegeUpkeep.SMALL + SiegeUpkeep.BIG:
+		assert_true(PixelFont.text_width(RecruitPanel.time_upkeep_text(unit)) <= 200, "%s: koszt w linii" % UnitTypes.unit_name(unit))
+	return true
+
+
+## Suma za machiny w Statystykach i w okienku limitu armii; bez machin nie ma linii.
+func test_army_screens_show_daily_gold() -> bool:
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var rec := Recruitment.new()
+	var label := "Utrzymanie machin"
+	assert_true(not "\n".join(InfoText.army(grid, rec)).contains(label), "okienko bez machin")
+	assert_true(not str(_army_rows(grid, rec)).contains(label), "statystyki bez machin")
+	rec.add_squad(U.BALLISTA, 2)
+	rec.add_squad(U.TREBUCHET, 1)
+	assert_true("\n".join(InfoText.army(grid, rec)).contains("Utrzymanie machin: 5 Zł/24 h"), "okienko z sumą")
+	assert_true(str(_army_rows(grid, rec)).contains(label), "statystyki z sumą")
+	return true
+
+
+func _army_rows(grid: BuildGrid, rec: Recruitment) -> Array:
+	return StatsPanel.army_rows(grid, Research.new(), rec, DefensePlan.new(), Generals.new(), BuildQueue.new())
+
+
 func test_attack_error_message() -> bool:
 	assert_true(AttackStart.error_message("army_siege_unpaid").contains("bez opłaty"), "odmowa serwera po polsku")
 	return true

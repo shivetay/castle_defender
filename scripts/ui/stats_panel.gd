@@ -72,6 +72,8 @@ const SUFFIX_RATE := "/h"
 const FULL_NOTE := "pełny"
 ## Złoto do skrzyni na dobę: Poborca podatkowy (#372) i Kopalnia złota (#1036).
 const TAX_NOTE := "+%d/24 h"
+## Złoto za machiny na dobę (#535).
+const SIEGE_NOTE := "/24 h"
 const MISSING_PREFIX := "brak:"
 const QUEUE_NOTE := "+%d po kolejce"
 const TRAINING_NOTE := "+%d w szkoleniu"
@@ -434,6 +436,9 @@ static func army_rows(grid: BuildGrid, research: Research, r: Recruitment, plan:
 	var upkeep_limit := Recruitment.upkeep_limit(grid, research)
 	out.append(row(Icon.RES, EconomyConfig.Res.FOOD, Lang.t("Utrzymanie"), "%d/%d" % [r.upkeep_used(), upkeep_limit],
 			Lang.t("żywność") + SUFFIX_RATE, Palette.ACCENT if r.upkeep_used() > upkeep_limit else Palette.WOOD[3]))
+	var siege_gold := SiegeUpkeep.daily_gold(r)
+	if siege_gold > 0:
+		out.append(row(Icon.RES, EconomyConfig.Res.GOLD, Lang.t("Utrzymanie machin"), str(siege_gold), SIEGE_NOTE))
 	var army_gain := army_growth(r)
 	out.append(row(Icon.MENU, AttackPanel.ARMY_ICON, Lang.t("Siła armii"), str(Strength.army(r)),
 			Lang.t(QUEUE_NOTE) % army_gain if army_gain > 0 else "", Palette.VALID))
