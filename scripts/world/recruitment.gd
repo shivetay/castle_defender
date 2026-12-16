@@ -27,9 +27,9 @@ enum Result { OK, NO_BUILDING, NEEDS_TECH, WRONG_AGE, QUEUE_FULL, ARMY_FULL, NO_
 		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP, NOT_UNLOCKED, NOTHING_TO_MERGE, LOSSES_PENDING }
 
 const MESSAGES: Array[String] = ["", "Brak budynku do szkolenia", "Najpierw zbadaj technologię",
-		"Wymaga późniejszej epoki", "Kolejka szkolenia pełna", "Limit armii pełny: dotknij „Wojsko … (?)”", "Brak surowców",
+		"Wymaga późniejszej epoki", "Kolejka szkolenia pełna", "Limit armii pełny: dotknij „♞ … (?)”", "Brak surowców",
 		"Brak towarów", "Oddział pełny", "W oddziale jest inny rodzaj jednostek", "Tylko w epoce I",
-		"Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”", "Jednostka dziedzictwa: zdobądź ją w sezonie",
+		"Za mało żywności na utrzymanie: dotknij „♞ … (?)”", "Jednostka dziedzictwa: zdobądź ją w sezonie",
 		"Brak oddziałów do połączenia", "Najpierw serwer rozliczy straty ataku"]
 
 ## Id „nowego oddziału” przy zleceniu szkolenia.

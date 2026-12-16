@@ -521,17 +521,17 @@ static func limit_rect(left: float, right: float) -> Rect2:
 	return Rect2(left, TITLE_Y - 2, floorf((right - left) / 2.0), 12)
 
 
-## Tytuł ekranu z licznikiem armii i utrzymaniem w żywności (#214), np. „Wojsko 180 (12/12) Ży 12/20 (?)”:
+## Tytuł ekranu z licznikiem armii i utrzymaniem w żywności (#214), np. „♞ 180 (12/12) Ży 12/20 (?)” z ikoną rycerza:
 ## ludzie wyszkoleni i w szkoleniu (#862), w nawiasie zajęte miejsca względem limitu i utrzymanie (Ży/h)
 ## względem produkcji żywności. Znak zapytania mówi, że licznik da się dotknąć.
 static func title_text(r: Recruitment, g: BuildGrid, res: Research = null) -> String:
-	return Lang.t("Wojsko %d (%d/%d) Ży %d/%d (?)") % [r.army_men() + r.training_men(), r.army_size() + r.orders.size(),
+	return PixelFont.KNIGHT_MARK + " %d (%d/%d) Ży %d/%d (?)" % [r.army_men() + r.training_men(), r.army_size() + r.orders.size(),
 			Recruitment.army_limit(g), r.upkeep_used(), Recruitment.upkeep_limit(g, res)]
 
 
-## Wskaźnik siły armii (#263), np. „Siła 145”: suma sił wyszkolonych jednostek (Strength.army).
+## Wskaźnik siły armii (#263), np. „⚔ 145” z ikoną miecza: suma sił wyszkolonych jednostek (Strength.army).
 static func strength_text(r: Recruitment) -> String:
-	return Lang.t("Siła %d") % Strength.army(r)
+	return PixelFont.SWORD_MARK + " %d" % Strength.army(r)
 
 
 ## Lewy górny róg wskaźnika siły: tuż za połową wiersza tytułu (licznik armii), albo Vector2(-1, -1),

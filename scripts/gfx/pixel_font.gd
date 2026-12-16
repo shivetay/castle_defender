@@ -91,6 +91,11 @@ static var _index: Dictionary[String, int] = {}
 const ICON_MARK := "@"
 ## Znak klepsydry (#673): w tekście rysuje się ikoną PixelIcons.HOURGLASS 7×7, np. Hud.time_text przed czasem budowy.
 const TIME_MARK := "⧗"
+## Miecz (siła armii) i rycerz (liczebność armii) w tytule ekranu Wojsko, rysowane jak klepsydra.
+const SWORD_MARK := "⚔"
+const KNIGHT_MARK := "♞"
+## Znaki rysowane ikoną 7×7 z PixelIcons.TEXT_MARKS, w tej samej kolejności.
+const MARKS: Array[String] = [TIME_MARK, SWORD_MARK, KNIGHT_MARK]
 
 
 ## Szerokość tekstu w pikselach (odstęp 1 px między znakami, bez odstępu na końcu).
@@ -108,7 +113,7 @@ static func glyph_width(ch: String) -> int:
 
 ## Szerokość tokenu z `tokens`: glifu albo ikony surowca.
 static func token_width(tok: String) -> int:
-	return PixelIcons.RES_SIZE if tok.begins_with(ICON_MARK) or tok == TIME_MARK else glyph_width(tok)
+	return PixelIcons.RES_SIZE if tok.begins_with(ICON_MARK) or MARKS.has(tok) else glyph_width(tok)
 
 
 ## Górna krawędź ikony o wysokości `size` w linii tekstu: dół ikony na linii bazowej liter.
@@ -122,8 +127,8 @@ static func tokens(text: String) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var i := 0
 	while i < text.length():
-		if text[i] == TIME_MARK:
-			out.append(TIME_MARK)
+		if MARKS.has(text[i]):
+			out.append(text[i])
 			i += 1
 			continue
 		var res := _resource_at(text, i)
@@ -168,9 +173,9 @@ static func draw_text(ci: CanvasItem, pos: Vector2, text: String, col: Color, sh
 static func _draw_glyphs(ci: CanvasItem, x: float, y: float, text: String, atlas: ImageTexture, icons: bool) -> void:
 	for tok in tokens(text):
 		var w := token_width(tok)
-		if tok == TIME_MARK:
+		if MARKS.has(tok):
 			if icons:
-				PixelIcons.draw_hourglass(ci, Vector2(x, y + icon_top(PixelIcons.RES_SIZE)))
+				PixelIcons.draw_mark(ci, Vector2(x, y + icon_top(PixelIcons.RES_SIZE)), MARKS.find(tok))
 		elif tok.begins_with(ICON_MARK):
 			if icons:
 				PixelIcons.draw_resource(ci, Vector2(x, y + icon_top(PixelIcons.RES_SIZE)), tok.substr(1).to_int())
@@ -232,9 +237,9 @@ static func draw_right(ci: CanvasItem, right_x: float, y: float, text: String, c
 static func render(img: Image, pos: Vector2i, text: String, col: Color) -> void:
 	var x := pos.x
 	for tok in tokens(text):
-		if tok == TIME_MARK:
+		if MARKS.has(tok):
 			var hs := PixelIcons.RES_SIZE
-			img.blend_rect(PixelIcons.make_atlas(PixelIcons.HOURGLASS, hs), Rect2i(0, 0, hs, hs), Vector2i(x, pos.y + icon_top(hs)))
+			img.blend_rect(PixelIcons.make_atlas([PixelIcons.TEXT_MARKS[MARKS.find(tok)]], hs), Rect2i(0, 0, hs, hs), Vector2i(x, pos.y + icon_top(hs)))
 		elif tok.begins_with(ICON_MARK):
 			var s := PixelIcons.RES_SIZE
 			img.blend_rect(PixelIcons.make_atlas(PixelIcons.RESOURCES, s), Rect2i(tok.substr(1).to_int() * s, 0, s, s),
