@@ -714,8 +714,6 @@ Kolejka: %d/%d,Queue: %d/%d
 +%d Zł,+%d Zł
 Anulować %s? Zwrot: %s,Cancel %s? Refund: %s
 czeka %s,waits %s
-Wojsko %d (%d/%d) Ży %d/%d (?),Army %d (%d/%d) Ży %d/%d (?)
-Siła %d,Power %d
 tylko epoka I,Age I only
 brak: %s,missing: %s
 budynku,building
@@ -1782,12 +1780,12 @@ za długie (maks. %d znaków),too long (max. %d characters)
 Brak budynku do szkolenia,No building to train in
 Wymaga późniejszej epoki,Needs a later age
 Kolejka szkolenia pełna,Training queue full
-Limit armii pełny: dotknij „Wojsko … (?)”,"Army limit full: tap ""Army … (?)"""
+Limit armii pełny: dotknij „♞ … (?)”,"Army limit full: tap ""♞ … (?)"""
 Brak towarów,Not enough goods
 Oddział pełny,Squad full
 W oddziale jest inny rodzaj jednostek,The squad holds another unit type
 Tylko w epoce I,Age I only
-Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”,"Not enough food for upkeep: tap ""Army … (?)"""
+Za mało żywności na utrzymanie: dotknij „♞ … (?)”,"Not enough food for upkeep: tap ""♞ … (?)"""
 Jednostka dziedzictwa: zdobądź ją w sezonie,Legacy unit: earn it in a season
 "Szkolenie -20% czasu, żywność armii +15%","Training -20% time, army food +15%"
 "Drewno i kamień +15%, morale obrony -10","Wood and stone +15%, defence morale -10"

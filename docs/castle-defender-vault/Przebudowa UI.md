@@ -144,6 +144,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - Przełącznik **Podpowiedzi** w Ustawieniach (ikona dymku, nad Zacznij od nowa): wyłącza dymki z nazwą pod każdym przyciskiem z ikoną (karty, kolumna HUD, Atak); domyślnie włączony, ustawienie telefonu w profilu (`tooltips`, zostaje po utracie konta).
 - **Wiki** (#803, z Ustawień): ekran `WikiPanel` jak Tablica, zakładki Jednostki, Budynki, Klasy, Towary, Generałowie; hasła liczone z danych gry przez `WikiText`, wszystkie epoki (późniejsze przygaszone), hasła jednostek bez liczb: epoka, gdzie się szkoli, ciąg produkcyjny (towar, wytwórca, z czego), kogo bije i kto kontruje.
 - **Zwiady** (z karty Stanicy zwiadu, przycisk z okiem): ekran `ScoutPanel` na układzie Statystyk, u góry zwiad w drodze (cel, zwiadowcy, czas powrotu, pasek), pod nim raporty od najnowszego. Zwiad w drodze poza budynkiem pokazuje dalej tylko Wyprawa. Po powrocie zwiadu oko staje przy portrecie (za skrzynią Poborcy i darem) i otwiera `ScoutNotice`: cel, wynik, Atakuj (od razu Skład wyprawy na ten zamek) i Odrzuć (oko gaśnie, raport zostaje w Zwiadach). Dane o graczu serwer odsłania w planie 24 h od końca zwiadu, potem okno mówi, że plan pokaże mgłę. Dotknięcie obok okna tylko je zamyka.
+- **Tytuł ekranu Wojsko**: ikona rycerza zamiast słowa „Wojsko” przy liczebności i miecz zamiast „Siła” przy sile armii; ikony 7×7 w tekście (`PixelFont.MARKS`), bez tłumaczeń.
 
 ## Otwarte
 

@@ -66,7 +66,7 @@ func test_popup_and_touch_targets_fit() -> bool:
 	for line in army:
 		barracks_lines += int(line.begins_with("- Kwatery"))
 	assert_eq(barracks_lines, 1, "12 Kwater w jednej linii")
-	assert_true(Recruitment.MESSAGES[Recruitment.Result.ARMY_FULL].contains("Wojsko"), "komunikat wskazuje licznik Wojsko")
+	assert_true(Recruitment.MESSAGES[Recruitment.Result.ARMY_FULL].contains(PixelFont.KNIGHT_MARK), "komunikat wskazuje licznik armii")
 	var huge := InfoPopup.box_rect(VIEW, 100)
 	assert_true(huge.position.y >= Hud.BAR_H and huge.end.y <= VIEW.y - Hud.BAR_H, "100 linii: okienko dalej między paskami")
 	var amounts: Array[int] = [999, 1000, 50, 99999]

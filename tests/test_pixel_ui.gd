@@ -146,7 +146,21 @@ func test_popups_fit_their_text() -> bool:
 	return true
 
 
-## Klepsydra przy czasie (#673): znak TIME_MARK to jeden token o szerokości ikony 7×7, wzór ze znaków legendy.
+## Każdy znak z ikoną w tekście to jeden token 7×7 z własnym wzorem ze znaków legendy.
+func test_text_marks_have_icons() -> bool:
+	assert_eq(PixelFont.MARKS.size(), PixelIcons.TEXT_MARKS.size(), "ikona dla każdego znaku")
+	for i in PixelFont.MARKS.size():
+		assert_eq(PixelFont.text_width(PixelFont.MARKS[i]), PixelIcons.RES_SIZE, "szerokość ikony %d" % i)
+		var rows: Array = PixelIcons.TEXT_MARKS[i]
+		assert_eq(rows.size(), PixelIcons.RES_SIZE, "wiersze ikony %d" % i)
+		for row: String in rows:
+			assert_eq(row.length(), PixelIcons.RES_SIZE, "szerokość wiersza ikony %d" % i)
+			for ch in row:
+				assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak %s w legendzie" % ch)
+	return true
+
+
+## Klepsydra przy czasie (#673): znak TIME_MARK to jeden token o szerokości ikony 7×7.
 func test_hourglass_in_text() -> bool:
 	var text := Hud.time_text(450000)
 	assert_eq(text, PixelFont.TIME_MARK + Hud.format_time(450000), "klepsydra przed czasem")
@@ -154,10 +168,4 @@ func test_hourglass_in_text() -> bool:
 	assert_eq(toks[0], PixelFont.TIME_MARK, "jeden token klepsydry")
 	assert_eq(PixelFont.token_width(toks[0]), PixelIcons.RES_SIZE, "szerokość ikony")
 	assert_eq(PixelFont.text_width(text), PixelIcons.RES_SIZE + 1 + PixelFont.text_width(Hud.format_time(450000)), "szerokość tekstu")
-	var rows: Array = PixelIcons.HOURGLASS[0]
-	assert_eq(rows.size(), PixelIcons.RES_SIZE, "7 wierszy")
-	for row: String in rows:
-		assert_eq(row.length(), PixelIcons.RES_SIZE, "7 kolumn")
-		for ch in row:
-			assert_true(ch == "." or PixelIcons.LEGEND.has(ch), "znak „%s” w legendzie" % ch)
 	return true
