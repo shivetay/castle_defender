@@ -471,6 +471,45 @@ func test_attack_uses_up_report() -> bool:
 	return true
 
 
+## Gra bez sceny: zapis jest podstawiony, start bitwy idzie prawdziwym kodem.
+class Game:
+	extends "res://scripts/main.gd"
+	func _save() -> void:
+		pass
+
+
+## Start bitwy w Wyprawie zużywa raport na atakowany cel: gracza albo zamek-bota.
+func test_battle_start_uses_up_report() -> bool:
+	for key: String in ["bot:0", "gracz:x"]:
+		var game := Game.new()
+		game.hud = Hud.new()
+		game.planner = AttackPlanner.new()
+		game.attack_panel = AttackPanel.new()
+		game.planner.bot = BotCastle.generate(BotCastle.seed_for(1337, 0), 0)
+		if key == "gracz:x":
+			game._player = PlayerCastle.new()
+			game._player.defender_id = "x"
+		for k: String in ["bot:0", "gracz:x"]:
+			var rep := Scouting.Report.new()
+			rep.target_key = k
+			rep.percent = 70
+			game.scouting.reports.append(rep)
+		game._battle_army = [[UnitTypes.Unit.PEASANT, 1]]
+		game._begin_battle(Battle.create_squads(game.planner.bot.grid, game.planner.bot.objective, game._battle_army,
+				game.planner.bot.defenders, game.planner.bot.spawn, 1))
+		assert_true(game.scouting.report_for(key) == null, "%s: raport zużyty" % key)
+		assert_eq(game.scouting.reports.size(), 1, "%s: raport na drugi cel zostaje" % key)
+		# planer poza drzewem sceny nie ma jeszcze tych węzłów jako dzieci
+		game.planner._pennant.free()
+		game.planner._castle.free()
+		game.planner._lights.free()
+		game.planner.free()
+		game.attack_panel.free()
+		game.hud.free()
+		game.free()
+	return true
+
+
 ## Raport o graczu starszy niż doba nie liczy się na karcie celu ani pod kartami (serwer da już tylko mgłę);
 ## raport o zamku-bocie się nie starzeje.
 func test_stale_player_report_is_no_scout() -> bool:
