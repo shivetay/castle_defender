@@ -396,18 +396,46 @@ func enters_second(squad: int) -> bool:
 	return side2 >= 0 and o != null and o.second
 
 
-## Dzieli oddziały na oba obozy na przemian (#1140): najpierw wojsko, potem dalej machiny i inżynieria (`units`:
-## rodzaje jednostek oddziałów), żeby np. obie balisty nie trafiły do jednego obozu.
+## Dzieli oddziały na oba obozy na przemian (#1140): najpierw wojsko, potem dalej machiny i inżynieria, na końcu
+## Wozy, które nie walczą (`units`: rodzaje jednostek oddziałów), żeby np. obie balisty nie trafiły do jednego obozu.
 func split_camps(units: Array[int]) -> void:
 	var second := false
-	for engineering: bool in [false, true]:
+	for rank in 3:
 		for i in units.size():
-			if (UnitTypes.unit_class(units[i]) == UnitTypes.ENGINEERING) != engineering:
+			if _camp_rank(units[i]) != rank:
 				continue
 			var o := order_for(i + 1)
 			if o != null:
 				o.second = second
 				second = not second
+	_join_escorts()
+
+
+## Kolejność podziału na obozy (split_camps): wojsko, machiny i inżynieria, Wozy.
+static func _camp_rank(unit: int) -> int:
+	if unit == UnitTypes.Unit.WAGON:
+		return 2
+	return 1 if UnitTypes.unit_class(unit) == UnitTypes.ENGINEERING else 0
+
+
+## Oddział z Osłoną albo Wieżą oblężniczą przechodzi do obozu swojego partnera (`escort`), a gdy jest ostatni
+## w swoim obozie, partner przechodzi do niego. Żaden obóz nie zostaje pusty, więc sama para stoi osobno. Powtórzenia dla
+## łańcuchów (oddział osłania oddział, który też kogoś osłania).
+func _join_escorts() -> void:
+	for pass_index in orders.size():
+		for o in orders:
+			var lead := order_for(o.escort) if uses_escort(o.manoeuvre) else null
+			if lead == null or lead.second == o.second:
+				continue
+			if _camp_size(o.second) > 1:
+				o.second = lead.second
+			elif _camp_size(lead.second) > 1:
+				lead.second = o.second
+
+
+## Ile oddziałów planu wchodzi z obozu 2 (`second`) albo z obozu 1.
+func _camp_size(second: bool) -> int:
+	return orders.filter(func(o: Order) -> bool: return o.second == second).size()
 
 
 ## Wszystkie oddziały wchodzą z pierwszego obozu (#1140), po wyłączeniu drugiego.

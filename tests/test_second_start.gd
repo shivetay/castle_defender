@@ -337,6 +337,7 @@ func test_split_spreads_siege_engines() -> bool:
 		[[axe, ballista, axe, ballista], [false, false, true, true]],
 		[[axe, axe, axe, ballista, ballista], [false, true, false, true, false]],
 		[[axe, ballista], [false, true]],
+		[[axe, UnitTypes.Unit.WAGON, axe], [false, false, true]],
 		[[ballista, ballista], [false, true]],
 	]:
 		var units: Array[int] = []
@@ -346,6 +347,34 @@ func test_split_spreads_siege_engines() -> bool:
 			p.add(i + 1, AttackPlan.default_manoeuvre(units[i]))
 		p.split_camps(units)
 		assert_eq(p.orders.map(func(o: AttackPlan.Order) -> bool: return o.second), c[1], "podział %s" % [c[0]])
+	return true
+
+
+## Oddział z Osłoną albo Wieżą oblężniczą zostaje w obozie partnera (#1140), chyba że drugi obóz byłby wtedy pusty.
+func test_split_keeps_escort_pairs() -> bool:
+	var axe := UnitTypes.Unit.AXE_WARRIOR
+	var tower := UnitTypes.Unit.SIEGE_TOWER
+	for c: Array in [
+		[[axe, axe, axe, tower], AttackPlan.Manoeuvre.SIEGE, 1, 4],
+		[[axe, axe, UnitTypes.Unit.RAM], AttackPlan.Manoeuvre.COVER, 2, 3],
+	]:
+		var units: Array[int] = []
+		units.assign(c[0] as Array)
+		var p := AttackPlan.new()
+		for i in units.size():
+			p.add(i + 1, AttackPlan.default_manoeuvre(units[i]))
+		var o := p.order_for(int(c[2]))
+		o.manoeuvre = int(c[1])
+		o.escort = int(c[3])
+		p.split_camps(units)
+		assert_eq(o.second, p.order_for(o.escort).second, "para w jednym obozie %s" % [c[0]])
+		var seconds := p.orders.filter(func(x: AttackPlan.Order) -> bool: return x.second).size()
+		assert_true(seconds > 0 and seconds < units.size(), "oba obozy z oddziałem")
+	var pair := AttackPlan.new()
+	pair.add(1, AttackPlan.Manoeuvre.SIEGE).escort = 2
+	pair.add(2, AttackPlan.Manoeuvre.FRONTAL)
+	pair.split_camps([axe, tower] as Array[int])
+	assert_true(pair.order_for(1).second != pair.order_for(2).second, "sama para: oba obozy zajęte")
 	return true
 
 
