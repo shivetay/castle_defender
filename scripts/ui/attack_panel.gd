@@ -85,9 +85,15 @@ const SIDE_GAP := 3
 const SIDE_PAD := 4
 const SIDE_ARROW_GAP := 2
 const SIDE_ARROW: Array[String] = ["X..", "XX.", "XXX", "XX.", "X.."]
-## Notki wyszarzonego drugiego startu (#834): na gracza bez zwiadu innej strony i na zamku-bocie.
+## Najmniej oddziałów 1. fali, żeby rozbić drugi obóz (#1140): po jednym na obóz.
+const SIDE2_MIN_SQUADS := 2
+## Notki wyszarzonego drugiego startu (#834): na gracza bez zwiadu innej strony, na zamku-bocie i przy jednym
+## oddziale 1. fali (#1140).
 const SIDE2_NOTE_SCOUT := "Drugi obóz: zwiad innej strony"
 const SIDE2_NOTE_BOT := "Na zamku-bocie jeden obóz"
+const SIDE2_NOTE_SQUADS := "Drugi obóz: potrzeba 2 oddziałów 1. fali"
+## Pasek po włączeniu drugiego obozu (#1140).
+const SIDE2_SPLIT := "Oddziały podzielone na dwa obozy"
 
 var planner: AttackPlanner
 ## Generałowie gracza (#31) i komendant obrony (nie dowodzi też atakiem); ustawia je main.gd.
@@ -675,8 +681,14 @@ func current_side() -> int:
 	return AttackSide.default_side(planner.bot.grid.terrain)
 
 
-## Strony drugiego startu do wyboru (#834): odsłonięte zwiadem, z lądem, inne niż pierwszy start; na bocie żadna.
+## Strony drugiego startu do wyboru (#834): odsłonięte zwiadem, z lądem, inne niż pierwszy start; na bocie
+## i przy mniej niż SIDE2_MIN_SQUADS oddziałach 1. fali żadna.
 func second_options() -> Array[int]:
+	return _open_sides() if planner != null and planner.squads.size() >= SIDE2_MIN_SQUADS else ([] as Array[int])
+
+
+## Strony drugiego startu bez względu na liczbę oddziałów.
+func _open_sides() -> Array[int]:
 	if on_bot or planner == null or planner.plan == null or planner.bot == null:
 		return [] as Array[int]
 	return AttackSide.second_options(planner.bot.grid.terrain, scouted, current_side())
@@ -692,16 +704,32 @@ func fit_second() -> void:
 	planner.bot.spawn2 = AttackSide.second_cell(planner.bot.grid.terrain, planner.plan.side2, planner.bot.spawn)
 
 
+## Notka wyszarzonego drugiego startu: dlaczego nie ma stron do wyboru.
+func _side2_note() -> String:
+	if on_bot:
+		return Lang.t(SIDE2_NOTE_BOT)
+	return Lang.t(SIDE2_NOTE_SCOUT) if _open_sides().is_empty() else Lang.t(SIDE2_NOTE_SQUADS)
+
+
 ## Następny drugi start (#834): brak, strony z listy po kolei i znów brak. Bez stron do wyboru tylko notka.
+## Włączenie drugiego obozu dzieli oddziały na oba (#1140), zmiana strony zachowuje podział, a wyłączenie
+## przenosi wszystkich do pierwszego.
 func next_second() -> void:
 	if planner == null or planner.plan == null or planner.bot == null:
 		return
 	var options := second_options()
 	if options.is_empty():
-		hint.emit(Lang.t(SIDE2_NOTE_BOT) if on_bot else Lang.t(SIDE2_NOTE_SCOUT))
+		hint.emit(_side2_note())
 		return
+	var had := planner.plan.side2 >= 0
 	planner.plan.side2 = AttackSide.next_second(options, planner.plan.side2)
 	fit_second()
+	if planner.plan.side2 < 0:
+		planner.plan.join_first_camp()
+	elif not had:
+		planner.plan.split_camps(AttackPlanner.unit_list(planner.squads))
+		changed.emit(Lang.t(SIDE2_SPLIT))
+		return
 	changed.emit(side2_label(planner.plan.side2))
 
 
