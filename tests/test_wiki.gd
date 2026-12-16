@@ -256,6 +256,12 @@ func test_building_entries() -> bool:
 	assert_true(not foundry.contains("takich budynków"), "Odlewnia dział: jedna na zamek, bez limitu wytwórców")
 	var workshop := _text(_find(buildings, BuildingTypes.name_of(K.SIEGE_WORKSHOP)))
 	assert_true(workshop.contains("limit pułapek w obronie o 1, najwyżej o 5"), "Warsztat: limit pułapek (#1120)")
+	var quarters := _text(_find(buildings, BuildingTypes.name_of(K.BARRACKS)))
+	assert_true(quarters.contains("podnosi limit armii o 4 miejsca"), "Kwatery: miejsca w armii (ADR 0168)")
+	for kind: int in [K.WARBAND_HOUSE, K.ARCHERY_RANGE, K.STABLE]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(kind))).contains("podnosi limit armii o 2 miejsca"),
+				"%s: miejsca w armii" % BuildingTypes.name_of(kind))
+	assert_true(not workshop.contains("limit armii"), "Warsztat bez miejsc w armii")
 	var scouts := _text(_find(buildings, BuildingTypes.name_of(K.SCOUT_HOUSE)))
 	assert_true(scouts.contains("otwiera Zwiady") and scouts.contains("przy portrecie"), "Stanica zwiadu: ekran Zwiady i oko")
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),

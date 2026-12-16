@@ -12,9 +12,9 @@ Powiązane: [[Jednostki]], [[Klasy jednostek i produkcja]], [[Progresja budowy]]
 
 ### 1.1 Jednostki — rekrutacja i utrzymanie
 
-Skala armii (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): jedno miejsce w oddziale to kilku ludzi (strzelcy 20, lekka 15, ciężka 10, szybka 5, specjalni i inżynierowie 2, machiny 1 sztuka), tylko w UI; z tej skali koszty strzelców ×1,5 i lekkiej piechoty ×1,25 (żywność, towary, utrzymanie). Koszt rekrutacji = surowce + towary ze zbrojowni. **Nie ma osobnego złota za żołnierza** (złoto idzie na generałów). Utrzymanie (#214 / #247): Ży/h na jednostkę; suma ≤ produkcja żywności zamku. Limit miejsc (Dwór + Koszary) działa osobno.
+Skala armii (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): jedno miejsce w oddziale to kilku ludzi (strzelcy 20, lekka 15, ciężka 10, szybka 5, specjalni i inżynierowie 2, machiny 1 sztuka), tylko w UI; z tej skali koszty strzelców ×1,5 i lekkiej piechoty ×1,25 (żywność, towary, utrzymanie). Koszt rekrutacji = surowce + towary ze zbrojowni. **Nie ma osobnego złota za żołnierza** (złoto idzie na generałów). Utrzymanie (#214 / #247): Ży/h na jednostkę; suma ≤ produkcja żywności zamku. Limit miejsc (Dwór + budynki klas, [[ADR/0168-limit-armii-z-budynkow-klas|ADR 0168]]) działa osobno.
 
-**Atak a obrona (#691, [[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]):** limit oddziałów epoki (3–6) dawał atakowi ok. 36% liczebności obrońcy od epoki II. Atak może wysłać 2 fale po limit epoki (rezerwa wchodzi na miejsce rozbitego lub wycofanego oddziału), więc liczebnością dochodzi do obrońcy; przewaga obrony zostaje w umocnieniach. Cel: pełna armia z dobrym planem wygrywa ~40–50% (TYMCZASOWE, do pomiaru).
+**Atak a obrona (#691, [[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]):** limit oddziałów epoki (wtedy 3–6, od [[ADR/0168-limit-armii-z-budynkow-klas|ADR 0168]] 5–8) dawał atakowi ok. 36% liczebności obrońcy od epoki II. Atak może wysłać 2 fale po limit epoki (rezerwa wchodzi na miejsce rozbitego lub wycofanego oddziału), więc liczebnością dochodzi do obrońcy; przewaga obrony zostaje w umocnieniach. Cel: pełna armia z dobrym planem wygrywa ~40–50% (TYMCZASOWE, do pomiaru).
 
 | Jednostka | Epoka | Surowce | Towary | Utrzym. Ży/h (×2 od [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki\|ADR 0145]]) | Czas szkol. poz.1 | Vault vs kod |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Skala armii (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): jedno m
 
 \*Chłop: tylko epoka I (`ERA_I_ONLY`). Carry łupu: piechota 5, konnica/zwiadowca 10, taran 0, wóz 50.
 
-**Limity armii (kod):** `ARMY_PER_MANOR_LEVEL = 10`, `ARMY_PER_BARRACKS_LEVEL = 2` (premie od `Ages.bonus_level`); od #262 Dwór w epoce II +8 za poziom (do 90), Koszary 2 za każdy z 10 poziomów ([[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]]). Głód: 1 jednostka / `DESERT_MS` = 1 h na zerze Ży. Oddział max 10.
+**Limity armii (kod):** `ARMY_PER_MANOR_LEVEL = 10`, `ARMY_PER_LEVEL`: Kwatery 4, Dwór drużyny, Plac łuczniczy i Masztalnia po 2 za poziom każdego budynku ([[ADR/0168-limit-armii-z-budynkow-klas|ADR 0168]], TYMCZASOWE; premie od `Ages.bonus_level`); od #262 Dwór w epoce II +8 za poziom (do 90) ([[ADR/0009-model-balansu-epok-ciagla-krzywa|ADR 0009]]). Głód: 1 jednostka / `DESERT_MS` = 1 h na zerze Ży. Oddział max 10.
 
 ### 1.2 Budynki — budowa poziomu 1 (epoka I)
 
@@ -146,7 +146,7 @@ Tymczasowe liczby z ustaleń 27.11.2026 ([[ADR/0009-model-balansu-epok-ciagla-kr
 | Kolce w Fosie suchej (HP/s, ADR 0013) | 7 | 8 | 9 | 10 | 11 |
 | Zasięg z Kopca (kratki, ADR 0013) | +2 | +2 | +2 | +3 | +3 |
 
-Koszary dają 2 miejsca za każdy poziom 1–10. Strefa obrony rośnie z Dworem i O25 ([[ADR/0007-strefa-obrony-z-dworu-i-technologii|ADR 0007]]); wzór bierze `bonus_level` do 10. Badania epoki II i rok na pasku bez zmian względem ADR 0009. Szkolenie, kolce w fosie i Kopiec rosną dalej od #387 ([[ADR/0013-premie-szkolenia-fosy-i-kopca-w-epoce-ii|ADR 0013]]).
+Kwatery dają 4 miejsca za każdy poziom, a Dwór drużyny, Plac łuczniczy i Masztalnia po 2 ([[ADR/0168-limit-armii-z-budynkow-klas|ADR 0168]]). Strefa obrony rośnie z Dworem i O25 ([[ADR/0007-strefa-obrony-z-dworu-i-technologii|ADR 0007]]); wzór bierze `bonus_level` do 10. Badania epoki II i rok na pasku bez zmian względem ADR 0009. Szkolenie, kolce w fosie i Kopiec rosną dalej od #387 ([[ADR/0013-premie-szkolenia-fosy-i-kopca-w-epoce-ii|ADR 0013]]).
 
 ### 1.8 Młyn (#388 / #396)
 
@@ -236,7 +236,7 @@ a notatka do wydania o tym ostrzega (decyzja po review PR #1027).
 
 Fakty z kodu — stan po #384 / #396:
 
-1. **Armia vs żywność.** Limit utrzymania działa (#247), ale piechota kosztowała tylko **1 Ży/h** (od [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]] 2 Ży/h, a produkcja Pola −10%) przy produkcji Pola 60–200/h (i 240–440 w epoce II) + Rybak + baza 20 + opcjonalnie Młyn. Dwór 5 + Koszary 5 ≈ **60 miejsc** — spożywanie nadal nie jest wąskim gardłem przy spamie taniej piechoty.
+1. **Armia vs żywność.** Limit utrzymania działa (#247), ale piechota kosztowała tylko **1 Ży/h** (od [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]] 2 Ży/h, a produkcja Pola −10%) przy produkcji Pola 60–200/h (i 240–440 w epoce II) + Rybak + baza 20 + opcjonalnie Młyn. Dwór 5 + Koszary 5 ≈ **60 miejsc** (od [[ADR/0168-limit-armii-z-budynkow-klas|ADR 0168]] 70, a z trzema budynkami klas na 5 100) — spożywanie nadal nie jest wąskim gardłem przy spamie taniej piechoty.
 2. **Złoto prawie nie hamuje armii.** Żołnierze nie biorą Zł; 50 start + łup. Generałowie są tani (50 / 80 / 150). Tempo złota zależy od PvP/PvE, nie od produkcji.
 3. **Epoka II ma ciągłą krzywą i premie** (#262 / #384). Przebudowa 1000/1000/1000 + 14 h; budynki droższe i dłuższe niż I.5; premie 6–10 rosną. Liczby nadal tymczasowe — kolejna passa po playteście.
 4. **Skala czasów = kod.** Vault ([[Progresja budowy]]) idzie za `TIME_MULT` / umocnieniami II (×110…255). Wieża L5 = 90 min; Wieża II.1 = 2 h 10 min.
@@ -317,7 +317,7 @@ Cel: komfortowy F2P bez poczucia głodu i bez spamu taniej piechoty; wąskie gar
 
 1. Utrzymanie Ży/h **nie rośnie** — gracz z Polem L3+ komfortowo trzyma pełny limit miejsc.
 2. Spam Chłopami / tanią piechotą hamują: wyższy koszt Ży Chłopa (8), dłuższe szkolenie tanich trzech, oraz **łańcuch towarów** dla reszty (bez zmian przepisów).
-3. Limit miejsc (Dwór 10 + Koszary 2/poziom) zostaje — nie dokręcamy slotów jak w B.
+3. Limit miejsc (Dwór 10 + Koszary 2/poziom) zostaje — nie dokręcamy slotów jak w B. Od [[ADR/0168-limit-armii-z-budynkow-klas|ADR 0168]] limit jest wyższy.
 4. Epoka II: przebudowa osiągalna z magazynu grodu (800 < 1000); Magazyn nadal potrzebny na L8–L10 (1500+).
 
 #### Monetizacja w Opcji C (zasada)

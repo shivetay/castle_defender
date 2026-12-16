@@ -689,7 +689,8 @@ w sekcji „Następny etap”.
 - `scripts/world/recruitment.gd` (`Recruitment`): armia w oddziałach i kolejki szkolenia (#89). Oddział ma
   jeden rodzaj jednostek i najwyżej 10 jednostek (tymczasowe); nowa jednostka idzie do wskazanego oddziału
   tego rodzaju albo do nowego. Globalny limit armii to tyle, ile zamek może teraz utrzymać: 10 za poziom
-  Dworu w epoce I, 8 za poziom Dworu w epoce II i 2 za poziom Koszar (tymczasowe, #262); limit i miejsca w oddziale liczą też szkolonych. Niezależnie
+  Dworu w epoce I, 8 za poziom Dworu w epoce II i w dalszych epokach mniej, 4 za poziom Kwater oraz 2 za poziom Dworu drużyny,
+  Placu łuczniczego i Masztalni (`RecruitmentConfig.ARMY_PER_LEVEL`, ADR 0168, tymczasowe); limit i miejsca w oddziale liczą też szkolonych. Niezależnie
   od miejsc działa limit utrzymania (#214): każda jednostka zajmuje `UnitTypes.UPKEEP` Ży/h (piechota 1,
   konnica 2, Taran 0, tymczasowe), a suma armii i szkolonych (także garnizonu) nie może przekroczyć
   produkcji żywności z `Economy.rates`. Wyszkolona armia je: `Economy.net_rates` odejmuje jej utrzymanie
@@ -797,7 +798,7 @@ w sekcji „Następny etap”.
     nie ma celu ani wroga; bez trasy po zburzeniu celu stoi na postoju.
   - **Parametry:** cel (kratka budynku), trasa (0–3 punkty), start (od razu, po X s, po zadaniu innego
     oddziału) i odwrót (przy X% strat).
-  - **Limit:** plan mieści 3 oddziały w epoce I, do 8 w epoce VI.
+  - **Limit:** plan mieści 5 oddziałów w epoce I, do 8 od epoki IV.
   - `Battle.set_plan()` przyjmuje plan; bez planu wszyscy idą jak dotąd, czyli Szturmem frontalnym
     na donżon. Plan to liczby całkowite z zapisem do słownika, więc przebieg jest powtarzalny.
   - Czas wspinaczki po drabinie, odsunięcie obejścia i promień osłony taranu są tymczasowe.
@@ -860,7 +861,7 @@ w sekcji „Następny etap”.
     od strony drogi, chaty, wieże i budynki rekrutacji poza pierścieniem oraz załogę. Pierścień jest
     szczelny: tam, gdzie przecina go droga, stoi odcinek muru (bez drugiej bramy).
   - **Ekran:** strefa rozstawienia przy wejściu, strzałki planu i pasek oddziałów (w ataku pierwsze
-    3 oddziały armii, limit epoki I). Przyciski: Manewr, Start (od razu, po 10/20/30 s, po oddziale),
+    5 oddziałów armii, limit epoki I). Przyciski: Manewr, Start (od razu, po 10/20/30 s, po oddziale),
     Odwrót (nigdy, 30/50/70% strat), Wyczyść, Atakuj i Wróć. Manewr otwiera listę 6 manewrów:
     dostępne z krótkim opisem, niedostępne wyszarzone z tym, czego brakuje (jednostka, epoka, badanie).
   - **Dotyk mapy:** budynek to cel, trawa to punkt trasy (do 3).
@@ -1251,8 +1252,8 @@ w sekcji „Następny etap”.
   Ulepsz, Rozbierz lub Anuluj, Zamknij). Dotknięcie surowca na górnym pasku otwiera okienko z informacją
   (`InfoPopup`, treść z `InfoText`): zapas i magazyn, produkcja na godzinę z rozbiciem na gród, budynki
   i badania, kiedy magazyn się zapełni i jak zdobyć więcej. Na ekranie Wojsko dotknięcie licznika
-  „Wojsko 12/12 Ży 12/20 (?)” mówi, skąd jest limit armii (Dwór i każde Koszary), ile żywności zjada armia
-  względem produkcji i jak podnieść oba limity (Koszary zliczone w jednej linii); pełny licznik
+  „Wojsko 12/12 Ży 12/20 (?)” mówi, skąd jest limit armii (Dwór, Kwatery i inne budynki klas), ile żywności zjada armia
+  względem produkcji i jak podnieść oba limity (Kwatery w jednej linii, reszta w drugiej); pełny licznik
   jest czerwony. Tryb budowy: Gotowe i Zmień (wraca do panelu budowy), koszt
   wybranego budynku w komunikacie; dotknięcia mapy tylko stawiają, niczego nie zaznaczają.
 - `scripts/ui/title_screen.gd` (`TitleScreen`, #360) i `scripts/gfx/title_art.gd` (`TitleArt`): przy uruchomieniu

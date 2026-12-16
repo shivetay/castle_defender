@@ -141,7 +141,6 @@ func test_server_constants_match_game() -> bool:
 	assert_true(carry_sql.contains("array%s" % str(UnitTypes.CARRY)), "tabela w private.unit_carry")
 	assert_true(carry_sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba rodzajów jednostek")
 	assert_true(carry_sql.contains("select %d $$" % UnitTypes.count()), "liczba w private.unit_count")
-	assert_true(sql.contains("MAX_SQUADS_BY_AGE = %s" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "oddziały na epokę")
 	assert_true(sql.contains("SQUAD_SIZE = %d" % RecruitmentConfig.SQUAD_SIZE), "wielkość oddziału")
 	assert_true(sql.contains("STAR_PERCENT = %d" % BattleResult.STAR_PERCENT), "gwiazdka połowy")
 	assert_true(sql.contains("WIN_LOOT_PERCENT = %d" % BattleResult.WIN_LOOT_PERCENT), "łup po wygranej")

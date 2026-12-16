@@ -478,13 +478,13 @@ func training_men() -> int:
 	return n
 
 
-## Globalny limit armii, czyli ile zamek może teraz utrzymać: Dwór i Koszary (#81, #89).
+## Globalny limit armii, czyli ile zamek może teraz utrzymać: Dwór i budynki klas (#81, #89, ADR 0168).
 ## Poziomy epoki II dokładają miejsca (RecruitmentConfig.manor_army, #262), tak jak liczy serwer.
 static func army_limit(grid: BuildGrid) -> int:
 	var limit := RecruitmentConfig.manor_army(grid.manor_level())
 	for id: int in grid.buildings:
-		if grid.kinds[id] == BuildingTypes.Kind.BARRACKS:
-			limit += RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL * Ages.bonus_level(grid.levels[id])
+		var per_level := int(RecruitmentConfig.ARMY_PER_LEVEL.get(grid.kinds[id], 0))
+		limit += per_level * Ages.bonus_level(grid.levels[id])
 	return limit
 
 

@@ -36,8 +36,8 @@ select is(private.new_building_ms(3, 21), 504000000::bigint, 'nowa Wieża od epo
 -- ---- premie poziomów 21–25 ----
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 21, 0, 0, 4, 4]]}}'), 149, 'Dwór V.1: 145 + 4');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 25, 0, 0, 4, 4]]}}'), 165, 'Dwór V.5: 145 + 20');
-select is(private.army_limit('{"grid": {"buildings": [[1, 5, 25, 0, 0, 4, 4], [2, 18, 25, 0, 0, 3, 3]]}}'), 215,
-  'Koszary V.5: 2 za każdy z 25 poziomów');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 25, 0, 0, 4, 4], [2, 18, 25, 0, 0, 3, 3]]}}'), 265,
+  'Kwatery V.5: 4 za każdy z 25 poziomów (ADR 0168)');
 select is(private.castle_capacity('{"grid": {"buildings": [[1, 5, 25, 0, 0, 4, 4], [2, 25, 25, 0, 0, 3, 2]]}}'), 75000,
   'Magazyn V.5: 1000 + 74000');
 select is(private.mill_food_percent(21), 64, 'Młyn V.1: +64');

@@ -41,7 +41,14 @@ func test_army_info_explains_limit() -> bool:
 	assert_true(text.contains("- Dwór, Epoka I: +10") and text.contains("- Kwatery: brak"), "bez Kwater: %s" % text)
 	grid.place_kind(_spot(grid, K.BARRACKS), K.BARRACKS, 1)
 	text = " | ".join(InfoText.army(grid, rec))
-	assert_true(text.contains("Miejsca: 0 z 12") and text.contains("- Kwatery ×1 (poziomy razem 1): +2"), "Dwór i Kwatery: %s" % text)
+	assert_true(text.contains("Miejsca: 0 z 14") and text.contains("- Kwatery ×1 (poziomy razem 1): +4"), "Dwór i Kwatery: %s" % text)
+	assert_true(not text.contains("Inne budynki wojska"), "bez budynków klas bez ich linii")
+	grid.place_kind(_spot(grid, K.ARCHERY_RANGE), K.ARCHERY_RANGE, 2)
+	grid.place_kind(_spot(grid, K.STABLE), K.STABLE, 1)
+	text = " | ".join(InfoText.army(grid, rec))
+	assert_true(text.contains("Miejsca: 0 z 20") and text.contains("- Inne budynki wojska ×2 (poziomy razem 3): +6"),
+			"Plac łuczniczy i Masztalnia: %s" % text)
+	assert_true(text.contains("Masztalnia: +2 za poziom"), "ile daje poziom")
 	assert_true(text.contains("przebuduj Dwór") and text.contains("Kwatery"), "jak podnieść")
 	return true
 
@@ -53,6 +60,7 @@ func test_popup_and_touch_targets_fit() -> bool:
 	grid.place_kind(_spot(grid, K.MANOR), K.MANOR, 1)
 	for i in 12:
 		grid.place_kind(_spot(grid, K.BARRACKS), K.BARRACKS, 5)
+	grid.place_kind(_spot(grid, K.STABLE), K.STABLE, 5)
 	var army := InfoText.army(grid, Recruitment.new())
 	var barracks_lines := 0
 	for line in army:

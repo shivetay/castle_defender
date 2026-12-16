@@ -694,9 +694,11 @@ Limit to suma:,The limit adds up:
 "- Dwór, %s: +%d","- Manor, %s: +%d"
 - Kwatery: brak,- Quarters: none
 - Kwatery ×%d (poziomy razem %d): +%d,- Quarters ×%d (levels total %d): +%d
+- Inne budynki wojska ×%d (poziomy razem %d): +%d,- Other army buildings ×%d (levels total %d): +%d
 Więcej miejsc: przebuduj Dwór (+%d za epokę),More room: rebuild the Manor (+%d per age)
 albo postaw i ulepszaj Kwatery (+%d za poziom),or build and upgrade Quarters (+%d per level)
 Więcej miejsc: ulepszaj Kwatery (+%d za poziom),More room: upgrade Quarters (+%d per level)
+"Drużyna, Strzelnica i Masztalnia: +%d za poziom","Retinue, Archery and Horses: +%d per level"
 Utrzymanie: %d z %d Ży/h produkcji,Upkeep: %d of %d Ży/h produced
 "Za mało żywności: nie wyszkolisz nikogo, armia","Too little food: you cannot train, the army"
 "je zapas, a gdy go zabraknie, odchodzi",eats the stock and deserts when it runs out
@@ -2172,6 +2174,7 @@ Skrzynia złota:,Gold chest:
 Skrzynia: +%d Zł co %s od zapisu zamku,Chest: +%d Zł every %s from castle save
 "Skrzynia pełna: %d Zł z kopalni, odbierz przy portrecie","Chest full: %d Zł from the mine, collect at the portrait"
 "Z kopalni %d Zł, +%d Zł za %s","Mine: %d Zł, +%d Zł in %s"
+Każdy poziom gotowego budynku podnosi limit armii o %d miejsca. Liczy się każdy taki budynek na zamku.,Each level of the finished building raises the army limit by %d slots. Every such building in the castle counts.
 "Każdy poziom gotowego Warsztatu machin podnosi limit pułapek w obronie o 1, najwyżej o %d. Po rozbiórce Warsztatu pułapki ponad limit znikają bez zwrotu kosztu.","Each level of a finished Siege Workshop raises the trap limit in defense by 1, up to %d. If you demolish the Workshop, traps over the limit disappear with no refund."
 "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto.","Gold building: %d levels per Manor age, and every level also costs gold."
 "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d Zł, a od poziomu 4 każdy poziom daje +%d Zł na cykl. Zmiana poziomu zamyka cykl w toku.","The server counts gold for full cycles: every 24 h on level 1, every 16 h on 2, every 8 h from 3, %d Zł each, and from level 4 every level adds +%d Zł per cycle. A level change closes the running cycle."

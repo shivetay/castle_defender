@@ -127,8 +127,8 @@ func test_army_limit_counts_training_units() -> bool:
 	var grid: BuildGrid = c["grid"]
 	var rec := Recruitment.new()
 	var limit := Recruitment.army_limit(grid)
-	assert_eq(limit, RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0] * 5 + RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL,
-			"Dwór 5 i Kwatery 1")
+	assert_eq(limit, RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0] * 5 + RecruitmentConfig.ARMY_PER_LEVEL[K.BARRACKS]
+			+ 2 * RecruitmentConfig.ARMY_PER_LEVEL[K.ARCHERY_RANGE], "Dwór 5, Kwatery 1 i dwa Place łucznicze 1")
 	# Rybak daje żywność na całą armię (#214), więc test sprawdza sam limit miejsc (od #105 każda jednostka je)
 	grid.place_kind(_free_cell(grid, K.FISHER), K.FISHER, 5)
 	assert_true(Recruitment.upkeep_limit(grid, c["r"]) >= limit, "żywności na całą armię")

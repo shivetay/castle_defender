@@ -37,8 +37,8 @@ select is(private.build_time_ms(3, 26), 0::bigint, 'poziomu 26 nie ma (epoka V, 
 -- ---- premie poziomów 11–15 ----
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 11, 0, 0, 4, 4]]}}'), 96, 'Dwór III.1: 90 + 6');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4]]}}'), 120, 'Dwór III.5: 90 + 30');
-select is(private.army_limit('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4], [2, 18, 15, 0, 0, 3, 3]]}}'), 150,
-  'Koszary III.5: 2 za każdy z 15 poziomów');
+select is(private.army_limit('{"grid": {"buildings": [[1, 5, 15, 0, 0, 4, 4], [2, 18, 15, 0, 0, 3, 3]]}}'), 180,
+  'Kwatery III.5: 4 za każdy z 15 poziomów (ADR 0168)');
 select is(private.army_limit('{"grid": {"buildings": [[1, 5, 50, 0, 0, 4, 4]]}}'), 165, 'poziom Dworu przycięty do 25 (#956)');
 select is(private.food_production('{"grid": {"buildings": [[1, 16, 15, 0, 0, 2, 2], [2, 28, 15, 0, 0, 2, 2]]}}'), 1253,
   'Rybak i Pole III.5: 20 + 513 + 720 (ADR 0145: −10%)');
