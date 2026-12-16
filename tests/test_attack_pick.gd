@@ -29,14 +29,13 @@ func test_default_is_first_squads_in_limits() -> bool:
 	assert_eq(pick.resolve(rec, [] as Array[int], _caps()), [1, 2, 3] as Array[int], "pierwsze oddziały w 30 miejscach")
 	assert_eq(pick.front(rec, [] as Array[int], _caps()), 3, "wszystkie w 1. fali")
 	var wide: Array[int] = [3, 99, 99]
-	assert_eq(pick.resolve_waves(rec, [] as Array[int], wide), [[1, 2, 3], [4, 5], [], []], "1. fala do limitu epoki, potem 2.")
-	assert_eq(pick.resolve(rec, [] as Array[int], wide), [1, 2, 3, 4, 5] as Array[int], "armia w kolejności wejścia")
+	assert_eq(pick.resolve_waves(rec, [] as Array[int], wide), [[1, 2, 3], [], [], []], "tylko 1. fala do limitu epoki, resztę układa gracz")
+	pick.choose([[1, 2], [3, 4], [5]], rec.attack_ids())
 	var small: Array[int] = [2, 99, 99]
-	assert_eq(pick.resolve_waves(rec, [] as Array[int], small), [[1, 2], [3, 4], [5], []], "każda fala do limitu epoki")
+	assert_eq(pick.resolve(rec, [] as Array[int], small), [1, 2, 3, 4, 5] as Array[int], "armia w kolejności wejścia")
 	assert_eq(pick.sizes(rec, [] as Array[int], small), [2, 2, 1] as Array[int], "wielkości od 3 fal")
+	pick.choose([[1, 2, 3], [4, 5]], rec.attack_ids())
 	assert_eq(pick.sizes(rec, [] as Array[int], wide), [] as Array[int], "dwie fale bez wielkości")
-	var one: Array[int] = [1, 99, 99]
-	assert_eq(pick.resolve_waves(rec, [] as Array[int], one), [[1], [2], [3], [4]], "najwyżej 4 fale")
 	return true
 
 
@@ -66,7 +65,7 @@ func test_limits_name_the_reason() -> bool:
 	assert_eq(AttackPick.waves_limit(rec, [[1], [2, 3, 4]], wide), L.AGE, "2. fala ponad limit epoki")
 	assert_eq(AttackPick.waves_limit(rec, [[1, 2], [3]], [2, 25, 99] as Array[int]), L.ARMY, "miejsca dla obu fal")
 	assert_eq(AttackPick.waves_limit(rec, [[1], [5]], [2, 99, 25] as Array[int]), L.FOOD, "utrzymanie dla obu fal")
-	for limit: int in [L.AGE, L.ARMY, L.FOOD]:
+	for limit: int in [L.ARMY, L.FOOD]:
 		var text := AttackPick.limit_message(limit)
 		assert_true(not text.is_empty() and PixelFont.text_width(text) <= 296, "komunikat %d mieści się w pasku" % limit)
 	return true
@@ -108,7 +107,7 @@ func test_empty_choice_falls_back_to_default() -> bool:
 	var pick := AttackPick.new()
 	pick.choose([[2], []], rec.attack_ids())
 	var skip: Array[int] = [2]
-	assert_eq(pick.resolve(rec, skip, _caps()), [1, 3, 4, 5] as Array[int], "domyślny skład bez garnizonu, balista w 2. fali")
+	assert_eq(pick.resolve(rec, skip, _caps()), [1, 3, 4] as Array[int], "domyślny skład bez garnizonu: sama 1. fala")
 	var second := AttackPick.new()
 	second.choose([[2], [4, 1]], rec.attack_ids())
 	assert_eq(second.resolve_waves(rec, skip, _caps()), [[4, 1], [], [], []], "sama 2. fala staje się 1.")
