@@ -63,6 +63,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if battle == null or not running:
 		return
+	queue_redraw()  # także bez kroku: układ odznak odlicza SETTLE_FRAMES w rysowaniach
 	_acc_us += int(delta * 1000000.0) * speed
 	var tick_us := 1000000 / BattleConfig.TICK_HZ
 	if _acc_us < tick_us:
@@ -85,7 +86,6 @@ func _physics_process(delta: float) -> void:
 	if now != states:
 		states = now
 		states_changed.emit(states)
-	queue_redraw()
 
 
 ## Jeden krok bitwy, jeśli klatka obrazu ma jeszcze na niego czas; pierwszy krok w klatce idzie zawsze. Godot przy
