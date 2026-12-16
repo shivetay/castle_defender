@@ -39,6 +39,8 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Błąd z wtyczki Androida albo usługi zewnętrznej | Kod błędu dochodzi do gracza i do raportów błędów, a awaria ma inny tekst niż wybór gracza; `Log.w` na telefonie nie wystarcza | L10 |
 | Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleView.draw_buildings`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
 | Nakładka na obraz kratki (śnieg, obrys, światło) | Kratki, które łączą się w jeden obiekt (mur, fosa), biorą krawędź z maski sąsiadów, nie z brzegu obrazu. Sprawdź na zrzucie ciąg pionowy i poziomy | L12 |
+| Sprawdzenie w wyzwalaczu zapisu zamku (nowy budynek, limit, reguła epoki) | Siatkę, epokę i opłacone poziomy licz raz (zmienna albo `with ... as materialized`), nigdy w warunku na każdy budynek lub technologię, i bez `private.json_int` na każdy budynek. Liczby wywołań pilnuje `faster_castle_checks_test.sql` na zamku z 500 budynkami | L13 |
+| Limit wpisów na liście z zamku (budynki, zarys, raport), na serwerze i w grze | Limit wynika z reguły gry (np. liczba kratek mapy 64×64), nie z „zamek ma ich mniej”. Po podniesieniu sprawdź limit rozmiaru kolumny, do której lista trafia. Test na zamku z ponad 500 budynkami sprawdza ostatni wpis | L14 |
 
 ## Wpisy
 
@@ -204,3 +206,38 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   w planie ataku fosę ukrytą pod mgłą (wodna już wcześniej, kamienną skarpą); `BuildGrid.wall_mask` pomija ukryte kratki.
 - **Strażnik:** `tests/test_snow_cover.gd` (`test_moat_snow_follows_open_sides`): obie fosy, 16 masek, cztery boki;
   `tests/test_water_moat.gd` (`test_mask_does_not_reveal_hidden_moat`).
+
+### L13: zapis zamku przekracza limit czasu, gdy gra kilkanaście osób (15.12.2026, logi produkcji)
+
+- **Objaw:** 24 zapisy (22 zamku, 2 układu obrony) przerwane po 8 sekundach (`57014`), prawie wszystkie między 19:04
+  a 19:53 UTC. Ośmiu graczy dostało błąd 500. Między 19:00 a 19:20 zapis trwał średnio 2,9 s i spowalniał całą bazę
+  (14 graczy w tej godzinie).
+- **Początek:** `76a783bf` (#279, od 0.7.0): `castle_levels` woła `private.json_int` trzy razy na budynek. `75450c39`
+  (#285, od 0.7.0) liczył epokę zamku przy każdej technologii. Po #483 (0.8.0, ADR 0036) zwykły zapis był szybki na
+  zamku ze ~100 budynkami. Nasiliły to: trofea sprawdzane przy każdym zapisie (`9ac14786`, #858, od 0.12.0), kolejka
+  badań (`7924c2e8`, #839, od 0.12.0) i progi Dworu, które liczyły `build_paid` od nowa w każdym warunku (`df479a53`,
+  #1042, od 0.15.0). Zamki urosły przez odcinki murów i fos; największy ma ~520 budynków.
+- **Dlaczego przeszło:** benchmark `tools/bench_castle_push.sh` uruchamia się ręcznie i ma ~100 budynków. Żaden test nie
+  pilnował kosztu zapisu ani nie robił zapisu dużego zamku.
+- **Rodzeństwo:** przejrzano wszystkie funkcje bazy, które czytają `grid.buildings` przez `json_int`. Poprawiono te od
+  zapisu zamku, także `castle_trophies` i `fixed_rect`. Znane wyjątki: `castle_buildings_problem` czyta siatkę ponad
+  20 razy przy budowie (teraz ok. 4 razy taniej), bo przepisanie go na jedno czytanie to większe ryzyko zmiany reguł;
+  `queue_head_ms` woła `json_int` raz na budynek; `castle_rects` i `scout_intel` działają tylko przy zwiadzie
+  i podglądzie ataku, nie przy zapisie. Mały zamek nie przyspieszył: jego czas to stały koszt wszystkich wyzwalaczy.
+- **Strażnik:** `supabase/tests/database/faster_castle_checks_test.sql` liczy wywołania funkcji przy zapisie, więc nie
+  zależy od szybkości maszyny. Na starym schemacie pada. Porównuje też czytanie siatki ze wzorem na zepsutych
+  zapisach i sprawdza reguły funkcji, które liczą wspólną wartość raz.
+
+### L14: zwiad i zarys celu pomijały budynki powyżej czterechsetnego (15.12.2026, review PR #1130)
+
+- **Objaw:** w zamku z ponad 400 budynkami najnowszych nie było w zarysie na karcie celu, w planie ataku ani w raporcie
+  zwiadu, a obszar zwiadu i strony zabudowy liczyły się z niepełnego prostokąta. Największy zamek ma ~520 budynków.
+  Wynik bitwy był poprawny, bo bitwa liczy się z pełnej kopii zamku.
+- **Początek:** `4916e0a2` (#236, od 0.7.0) dla karty celu i `df9e90ae` (#259, od 0.7.0) dla zwiadu i planu: limit 400 na
+  serwerze i w grze, z założeniem „zamek ma ich mniej”. Przestało być prawdą, gdy zamki urosły przez mury i fosy.
+- **Dlaczego przeszło:** limit ucina listę bez błędu i bez logu, a testy miały po kilka budynków.
+- **Rodzeństwo:** limit był w trzech funkcjach bazy (`castle_rects`, `scout_intel`, `target_card`) i dwóch stałych w grze
+  (`ScoutIntel.MAX_ENTRIES`, `TargetSearch.MAX_FOOTPRINT`); wszystkie poprawione. Samo podniesienie zepsułoby zwiad na zamek
+  z ponad ~800 budynkami, bo raport nie mieściłby się w limicie 64 KB, więc limit raportu jest teraz taki jak zamku.
+- **Strażnik:** `supabase/tests/database/scout_large_castle_test.sql` i `tests/test_scout_server.gd`
+  (`test_large_castle_is_not_cut`); oba bez poprawki padają.
