@@ -14,7 +14,8 @@ func test_no_first_side_button() -> bool:
 	assert_true(AttackPanel.target_at(above, view, left, right, 3) != AttackPanel.Target.SIDE2,
 			"nad drugim startem nie ma przycisku pierwszego")
 	for text: String in [AttackPanel.SIDE2_NOTE_SCOUT, AttackPanel.SIDE2_NOTE_BOT, AttackPanel.SIDE2_NOTE_WAVE,
-			AttackPanel.SIDE2_OFF, AttackPanel.second_message(AttackSide.Side.SOUTH)]:
+			AttackPanel.SIDE2_OFF, AttackPanel.second_message(AttackSide.Side.SOUTH),
+			AttackPanel.second_message(AttackSide.Side.SOUTH, 4)]:
 		assert_true(PixelFont.text_width(text) <= right - left, "notka „%s” w pasku" % text)
 	return true
 

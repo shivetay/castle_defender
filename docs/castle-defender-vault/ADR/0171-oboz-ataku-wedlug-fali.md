@@ -14,8 +14,8 @@ przypisać, „domyślnie wszystkie startują z jednego miejsca”.
 
 ## Decyzja
 
-1. Nieparzyste fale wchodzą z obozu 1, parzyste z obozu 2. Dziś atak ma najwyżej 2 fale
-   ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]); więcej fal to osobna decyzja.
+1. Nieparzyste fale wchodzą z obozu 1, parzyste z obozu 2. Atak miał wtedy najwyżej 2 fale
+   ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]); fale 3 i 4 dodał [[ADR/0172-cztery-fale-ataku|ADR 0172]].
 2. Obóz 2 gracz wybiera w planie po udanym zwiadzie, jak dotąd. Bez wyboru, bez zwiadu, bez fali 2 i na zamku-bocie
    wszystkie fale wchodzą z obozu 1.
 3. Kiedy wchodzi fala 2, się nie zmienia: od razu na wolne miejsca limitu epoki, a dalej 6 s po zwolnieniu miejsca.

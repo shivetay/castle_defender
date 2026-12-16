@@ -186,6 +186,27 @@ func _near(b: Battle, squad: int, at: Vector2i) -> bool:
 	return seen
 
 
+## 4 fale (ADR 0172): 1 i 3 z obozu 1, 2 i 4 z obozu 2, także przy falach krótszych niż limit.
+func test_four_waves_alternate_camps_in_battle() -> bool:
+	var bot := BotRoster.generate(0)
+	var side := _other_side()
+	var cell := AttackSide.edge_cell(bot.grid.terrain, side)
+	var p := AttackPlan.new()
+	p.add(1, AttackPlan.Manoeuvre.FRONTAL)
+	p.side2 = side
+	var army: Array = []
+	for i in 5:
+		army.append([UnitTypes.Unit.AXE_WARRIOR, 2])
+	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, bot.spawn, 77)
+	b.set_plan(p)
+	assert_true(b.set_waves(1, 5, [1, 2, 1, 1] as Array[int]), "poprawne fale")
+	for sq in [1, 4]:
+		assert_true(_near(b, sq, bot.spawn), "oddział %d w obozie 1" % sq)
+	for sq in [2, 3, 5]:
+		assert_true(_near(b, sq, cell), "oddział %d w obozie 2" % sq)
+	return true
+
+
 ## Fala 2 wchodzi z obozu 2 (ADR 0171): od razu, gdy na polu jest wolne miejsce, i z kolejki po zwolnieniu miejsca.
 func test_second_wave_enters_from_second_camp() -> bool:
 	var side := _other_side()

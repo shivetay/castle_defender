@@ -249,10 +249,10 @@ const FEINT_S := 15
 ## Rezerwa: co tyle ticków bitwa szuka zagrożenia od nowa (wyłom, wróg na murze albo pod murem).
 const THREAT_TICKS := 10
 
-## Fale ataku (#691, ADR 0070). TYMCZASOWE.
+## Fale ataku (#691, ADR 0070, ADR 0172). TYMCZASOWE.
 ## Najwięcej fal w składzie wyprawy: każda ma najwyżej limit oddziałów epoki (AttackPlan.max_squads), więc armia
 ## ma razem najwyżej ATTACK_WAVES × limit oddziałów, a na polu walczy naraz najwyżej limit.
-const ATTACK_WAVES := 2
+const ATTACK_WAVES := 4
 ## Oddział z rezerwy wchodzi w punkcie startu atakującego tyle sekund po zwolnieniu miejsca na polu.
 ## TYMCZASOWE: 6 s (decyzja właścicielki 04.12.2026, wcześniej 3 s), do korekty po pomiarze balansu (#691).
 const RESERVE_ENTRY_S := 6

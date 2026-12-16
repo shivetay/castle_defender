@@ -1,6 +1,6 @@
 extends TestCase
-## Skład wyprawy (#653, #659, ADR 0063) w dwóch falach (#691, ADR 0070): gracz wybiera przed bitwą, które oddziały
-## idą do ataku i w której fali. Limity zostają (oddziały epoki na falę, miejsca i utrzymanie dla obu fal), a wynik
+## Skład wyprawy (#653, #659, ADR 0063) w najwyżej 4 falach (#691, ADR 0070, ADR 0172): gracz wybiera przed bitwą, które oddziały
+## idą do ataku i w której fali. Limity zostają (oddziały epoki na falę, miejsca i utrzymanie dla wszystkich fal), a wynik
 ## jest w kolejności wejścia, bo oddział bitwy i to i-te id z listy (straty, serwer).
 
 const U := UnitTypes.Unit
@@ -29,10 +29,14 @@ func test_default_is_first_squads_in_limits() -> bool:
 	assert_eq(pick.resolve(rec, [] as Array[int], _caps()), [1, 2, 3] as Array[int], "pierwsze oddziały w 30 miejscach")
 	assert_eq(pick.front(rec, [] as Array[int], _caps()), 3, "wszystkie w 1. fali")
 	var wide: Array[int] = [3, 99, 99]
-	assert_eq(pick.resolve_waves(rec, [] as Array[int], wide), [[1, 2, 3], [4, 5]], "1. fala do limitu epoki, potem 2.")
+	assert_eq(pick.resolve_waves(rec, [] as Array[int], wide), [[1, 2, 3], [4, 5], [], []], "1. fala do limitu epoki, potem 2.")
 	assert_eq(pick.resolve(rec, [] as Array[int], wide), [1, 2, 3, 4, 5] as Array[int], "armia w kolejności wejścia")
 	var small: Array[int] = [2, 99, 99]
-	assert_eq(pick.resolve_waves(rec, [] as Array[int], small), [[1, 2], [3, 4]], "każda fala do limitu epoki")
+	assert_eq(pick.resolve_waves(rec, [] as Array[int], small), [[1, 2], [3, 4], [5], []], "każda fala do limitu epoki")
+	assert_eq(pick.sizes(rec, [] as Array[int], small), [2, 2, 1] as Array[int], "wielkości od 3 fal")
+	assert_eq(pick.sizes(rec, [] as Array[int], wide), [] as Array[int], "dwie fale bez wielkości")
+	var one: Array[int] = [1, 99, 99]
+	assert_eq(pick.resolve_waves(rec, [] as Array[int], one), [[1], [2], [3], [4]], "najwyżej 4 fale")
 	return true
 
 
@@ -84,17 +88,17 @@ func test_choice_skips_missing_and_adds_new_squads() -> bool:
 	var pick := AttackPick.new()
 	pick.choose([[1, 4], []], [1, 2, 3, 4] as Array[int])
 	var skip: Array[int] = [4]
-	assert_eq(pick.resolve_waves(rec, skip, _caps()), [[1], [5]], "4 w garnizonie, nowa balista 5 na koniec 2. fali")
+	assert_eq(pick.resolve_waves(rec, skip, _caps()), [[1], [5], [], []], "4 w garnizonie, nowa balista 5 na koniec 2. fali")
 	assert_eq(pick.resolve(rec, skip, _caps()), [1, 5] as Array[int], "armia: 1. fala, potem 2.")
 	assert_eq(pick.front(rec, skip, _caps()), 1, "w 1. fali jeden oddział")
 	rec.apply_losses([1] as Array[int], [0] as Array[int])
-	assert_eq(pick.resolve_waves(rec, [] as Array[int], _caps()), [[4], [5]], "polegli toporników 1")
+	assert_eq(pick.resolve_waves(rec, [] as Array[int], _caps()), [[4], [5], [], []], "polegli toporników 1")
 	var full := AttackPick.new()
 	full.choose([[1, 2], [3]], [1, 2, 3, 4] as Array[int])
-	assert_eq(full.resolve_waves(_army(), [] as Array[int], [2, 99, 99] as Array[int]), [[1, 2], [3, 5]],
-			"nowy oddział tylko, gdy mieści się w 2. fali")
-	assert_eq(full.resolve_waves(_army(), [] as Array[int], [1, 99, 99] as Array[int]), [[1], [3]],
-			"fale przycięte do limitu epoki, nowy oddział się nie mieści")
+	assert_eq(full.resolve_waves(_army(), [] as Array[int], [2, 99, 99] as Array[int]), [[1, 2], [3, 5], [], []],
+			"nowy oddział do fali, w której się mieści")
+	assert_eq(full.resolve_waves(_army(), [] as Array[int], [1, 99, 99] as Array[int]), [[1], [3], [5], []],
+			"fale przycięte do limitu epoki, nowy oddział w następnej fali")
 	return true
 
 
@@ -107,7 +111,10 @@ func test_empty_choice_falls_back_to_default() -> bool:
 	assert_eq(pick.resolve(rec, skip, _caps()), [1, 3, 4, 5] as Array[int], "domyślny skład bez garnizonu, balista w 2. fali")
 	var second := AttackPick.new()
 	second.choose([[2], [4, 1]], rec.attack_ids())
-	assert_eq(second.resolve_waves(rec, skip, _caps()), [[4, 1], []], "sama 2. fala staje się 1.")
+	assert_eq(second.resolve_waves(rec, skip, _caps()), [[4, 1], [], [], []], "sama 2. fala staje się 1.")
+	var gap := AttackPick.new()
+	gap.choose([[1], [2], [3], [4]], rec.attack_ids())
+	assert_eq(gap.resolve_waves(rec, skip, [3, 99, 99] as Array[int]), [[1], [3], [4], []], "pusta fala w środku znika")
 	assert_eq(AttackPick.new().resolve(Recruitment.new(), [] as Array[int], _caps()), [] as Array[int], "bez armii pusto")
 	return true
 
@@ -133,11 +140,13 @@ func test_save_roundtrip_and_bad_data() -> bool:
 	assert_eq(back.offered, pick.offered, "pokazane oddziały po zapisie")
 	assert_eq(back.resolve(rec, [] as Array[int], _caps()), pick.resolve(rec, [] as Array[int], _caps()), "ten sam skład")
 	var bad := AttackPick.from_dict({"chosen": [-1, "x", 2, 2, 0], "offered": "nie lista"})
-	assert_eq(bad.waves, [[2], []], "stary zapis: chosen to 1. fala, złe id i powtórki pominięte")
+	assert_eq(bad.waves, [[2], [], [], []], "stary zapis: chosen to 1. fala, złe id i powtórki pominięte")
 	assert_eq(bad.offered, [] as Array[int], "zły typ pominięty")
 	assert_eq(AttackPick.from_dict({}).has_choice(), false, "stary zapis: brak wyboru")
-	assert_eq(AttackPick.from_dict({"waves": [[1, 2], [2, 3, "x"]]}).waves, [[1, 2], [3]], "oddział tylko w jednej fali")
-	assert_eq(AttackPick.from_dict({"waves": "zły", "chosen": [3]}).waves, [[3], []], "złe fale: chosen")
+	assert_eq(AttackPick.from_dict({"waves": [[1, 2], [2, 3, "x"]]}).waves, [[1, 2], [3], [], []], "zapis z dwiema falami, oddział tylko w jednej fali")
+	pick.choose([[4], [5], [1], [2]], rec.attack_ids())
+	assert_eq(AttackPick.from_dict(JSON.parse_string(JSON.stringify(pick.to_dict()))).waves, [[4], [5], [1], [2]], "cztery fale po zapisie")
+	assert_eq(AttackPick.from_dict({"waves": "zły", "chosen": [3]}).waves, [[3], [], [], []], "złe fale: chosen")
 	return true
 
 
