@@ -42,6 +42,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Sprawdzenie w wyzwalaczu zapisu zamku (nowy budynek, limit, reguła epoki) | Siatkę, epokę i opłacone poziomy licz raz (zmienna albo `with ... as materialized`), nigdy w warunku na każdy budynek lub technologię, i bez `private.json_int` na każdy budynek. Liczby wywołań pilnuje `faster_castle_checks_test.sql` na zamku z 500 budynkami | L13 |
 | Limit wpisów na liście z zamku (budynki, zarys, raport), na serwerze i w grze | Limit wynika z reguły gry (np. liczba kratek mapy 64×64), nie z „zamek ma ich mniej”. Po podniesieniu sprawdź limit rozmiaru kolumny, do której lista trafia. Test na zamku z ponad 500 budynkami sprawdza ostatni wpis | L14 |
 | Edge Function, która importuje z `_shared/` | Importowana nazwa istnieje w pliku źródłowym (`tools/test_edge_imports.py`); CI nie ma Deno, więc nie sprawdzi tego nic innego. Funkcję wołaną tylko z crona uruchom raz na projekcie testowym | L15 |
+| Wysyłka, którą serwer oznacza jako zrobioną (push), albo stan „wysłano” w grze | Najpierw sprawdź, że da się wysłać (token OAuth), potem oznaczaj. Błąd jednego odbiorcy nie przerywa reszty. Zmiana w trakcie zapisu idzie po nim, także po nieudanym | L16 |
 
 ## Wpisy
 
@@ -252,3 +253,14 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   funkcję w tle, więc jej błędu nie widać w grze.
 - **Rodzeństwo:** strażnik przejrzał wszystkie lokalne importy w `supabase/functions/`: brakowało tylko tego jednego.
 - **Strażnik:** `tools/test_edge_imports.py`, puszczany w CI. Pada na kodzie sprzed poprawki.
+
+### L16: push przepadał po awarii logowania do Google albo przy zmianie w trakcie zapisu (16.12.2026, review PR #1138)
+
+- **Objaw:** gdy logowanie do Google (OAuth) nie odpowiadało, atak albo wizyta wozu były już oznaczone jako powiadomione, więc
+  push nie wychodził nigdy. Błąd sieci przy jednym telefonie przerywał całą partię. W grze nowy token albo język zmieniony
+  w trakcie zapisu mógł nie trafić na serwer do następnego uruchomienia. Znalezione w kodzie, bez zgłoszeń od graczy.
+- **Początek:** wysyłka i token: `2cf0cfc9` (#402, od 0.7.0); wóz: PR #1138, przed wydaniem.
+- **Dlaczego przeszło:** testy sprawdzały tylko udaną wysyłkę i jeden zapis naraz, a kod Edge Functions nie ma testów w CI.
+- **Rodzeństwo:** poprawione wszystkie trzy wysyłki w `_shared/fcm.ts` (`notifyDefender`, `notifyDue`, `notifyMerchant`).
+- **Strażnik:** `tests/test_push_notifications.gd` (`test_changes_during_save_are_sent`) dla gry. Dla `_shared/fcm.ts` nie ma testu
+  w CI (brak Deno): awarię OAuth i zerwane połączenie sprawdzono ręcznie w Node z podstawionym FCM.

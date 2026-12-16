@@ -152,6 +152,15 @@ async function accessToken(sa: ServiceAccount): Promise<string | null> {
   return cachedToken;
 }
 
+/**
+ * Konto serwisowe z ważnym tokenem OAuth albo null. Wołane przed `*_push_claim` i `*_push_due`, bo one oznaczają push
+ * jako wysłany: przy awarii logowania Google push czeka na następny tick, zamiast przepaść.
+ */
+async function readyAccount(): Promise<ServiceAccount | null> {
+  const sa = serviceAccount();
+  return sa && await accessToken(sa) ? sa : null;
+}
+
 type PushRow = { token: string; won: boolean; percent: number; lang: string };
 
 /** Wiadomość o ataku z wiersza `attack_push_claim` / `attack_push_due`. */
@@ -161,7 +170,7 @@ function attackRowPayload(row: PushRow): Record<string, unknown> {
 
 /**
  * Wysyła do tokenu każdego wiersza wiadomość z `payload(wiersz)`; martwe tokeny usuwa `push_token_drop`.
- * Zwraca liczbę udanych wysyłek.
+ * Błąd sieci przy jednym tokenie nie przerywa pozostałych. Zwraca liczbę udanych wysyłek.
  */
 async function sendRows<T extends { token: string }>(
   admin: SupabaseClient,
@@ -178,23 +187,27 @@ async function sendRows<T extends { token: string }>(
   }
   const url = `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(sa.project_id)}/messages:send`;
   const sent = await Promise.all(rows.map(async (row): Promise<number> => {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
-      body: JSON.stringify(payload(row)),
-    });
-    if (res.ok) {
-      await res.body?.cancel();
-      return 1;
-    }
-    const text = await res.text();
-    if (isDeadToken(res.status, text)) {
-      const { error: dropErr } = await admin.rpc("push_token_drop", { p_token: row.token });
-      if (dropErr) {
-        console.error("push_token_drop rpc", dropErr.code);
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
+        body: JSON.stringify(payload(row)),
+      });
+      if (res.ok) {
+        await res.body?.cancel();
+        return 1;
       }
-    } else {
-      console.error("fcm send", res.status);
+      const text = await res.text();
+      if (isDeadToken(res.status, text)) {
+        const { error: dropErr } = await admin.rpc("push_token_drop", { p_token: row.token });
+        if (dropErr) {
+          console.error("push_token_drop rpc", dropErr.code);
+        }
+      } else {
+        console.error("fcm send", res.status);
+      }
+    } catch (e) {
+      console.error("fcm send", e instanceof Error ? e.name : "error");
     }
     return 0;
   }));
@@ -207,7 +220,7 @@ async function sendRows<T extends { token: string }>(
  */
 export async function notifyDefender(admin: SupabaseClient, attacker: string, attack: string): Promise<void> {
   try {
-    const sa = serviceAccount();
+    const sa = await readyAccount();
     if (!sa) {
       return;
     }
@@ -224,12 +237,12 @@ export async function notifyDefender(admin: SupabaseClient, attacker: string, at
 
 /**
  * Sweep po wyniku workera (#457, ADR 0029): `attack_push_due` jednorazowo oznacza do `limit` ataków na gracza
- * ze skutkami z ostatnich 6 h i oddaje tokeny ich obrońców. Bez konta serwisowego nic nie oznacza, żeby push
- * nie przepadł przed ustawieniem sekretu. Zwraca liczbę ataków i udanych wysyłek. Nigdy nie rzuca.
+ * ze skutkami z ostatnich 6 h i oddaje tokeny ich obrońców. Bez konta serwisowego albo tokenu OAuth nic nie oznacza,
+ * żeby push nie przepadł. Zwraca liczbę ataków i udanych wysyłek. Nigdy nie rzuca.
  */
 export async function notifyDue(admin: SupabaseClient, limit: number): Promise<{ attacks: number; sent: number }> {
   try {
-    const sa = serviceAccount();
+    const sa = await readyAccount();
     if (!sa) {
       return { attacks: 0, sent: 0 };
     }
@@ -251,8 +264,8 @@ type MerchantRow = { kind: string; token: string; lang: string };
 
 /**
  * Push o wozie kupca (#1013, ADR 0140): partie po `batch` tokenów z `merchant_push_due`, najwyżej `batches` na
- * wywołanie (reszta przy następnym ticku). Bez konta serwisowego nic nie oznacza, żeby push nie przepadł przed
- * ustawieniem sekretu. Zwraca liczbę tokenów i udanych wysyłek. Nigdy nie rzuca.
+ * wywołanie (reszta przy następnym ticku). Bez konta serwisowego albo tokenu OAuth nic nie oznacza, żeby push
+ * nie przepadł. Zwraca liczbę tokenów i udanych wysyłek. Nigdy nie rzuca.
  */
 export async function notifyMerchant(
   admin: SupabaseClient,
@@ -261,7 +274,7 @@ export async function notifyMerchant(
 ): Promise<{ tokens: number; sent: number }> {
   const total = { tokens: 0, sent: 0 };
   try {
-    const sa = serviceAccount();
+    const sa = await readyAccount();
     if (!sa) {
       return total;
     }

@@ -4547,6 +4547,7 @@ func _on_push_permission(granted: bool) -> void:
 func _on_push_token(token: String) -> void:
 	_push_token = token
 	_push_sent = -1
+	_push_sending = -1  # trwający zapis dotyczy starego tokenu, więc nowy pójdzie po nim
 	_push_sync()
 
 
@@ -4570,7 +4571,9 @@ func _push_sync() -> void:
 func _on_push_token_saved(ok: bool) -> void:
 	if ok:
 		_push_sent = _push_sending
-		_push_sync()  # przełącznik albo język zmieniony w trakcie zapisu
+		_push_sync()  # token, przełącznik albo język zmieniony w trakcie zapisu
+	elif _push_sending != push_state(settings_panel.push_attacks, settings_panel.push_merchant, settings_panel.language):
+		_push_sync()  # nieudany zapis dotyczył starych ustawień; tych samych nie ponawiamy w kółko
 
 
 ## Przełączniki z Ustawień. Włączenie Ataków albo Wozu kupca bez zgody systemu prosi o nią od razu.

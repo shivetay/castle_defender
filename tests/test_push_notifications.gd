@@ -118,6 +118,43 @@ func test_push_state_tells_settings_apart() -> bool:
 	return true
 
 
+## Nowy token albo język w trakcie zapisu idzie na serwer po nim, także gdy ten zapis się nie uda (LEKCJE, L16).
+func test_changes_during_save_are_sent() -> bool:
+	SupabaseSession.clear(SESSION_PATH)
+	SaveGame.delete(SYNC_PATH)
+	var c := SupabaseClient.new()
+	c.setup(SupabaseConfig.parse(JSON.stringify({
+		"url": "https://abc.supabase.co", "publishable_key": "sb_publishable_test123",
+	})), SESSION_PATH, SYNC_PATH)
+	c.fake_transport = true
+	c.handle_auth(SupabaseClient.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({
+		"access_token": "t1", "refresh_token": "r1", "expires_in": 3600,
+		"user": {"id": UID, "is_anonymous": true},
+	}))
+	var main: Node = preload("res://scripts/main.gd").new()
+	var panel := SettingsPanel.new()
+	main.set("settings_panel", panel)
+	main.set("net", c)
+	c.push_token_saved.connect(Callable(main, "_on_push_token_saved"))
+	panel.language = GameLanguage.PL
+	main.call("_on_push_token", TOKEN)
+	main.call("_on_push_token", TOKEN + "b")
+	c.handle_push(HTTPRequest.RESULT_SUCCESS, 200, "{\"ok\": true}")
+	assert_eq(c.sent_requests[-1]["body"]["token"], TOKEN + "b", "nowy token po zapisie starego")
+	panel.language = GameLanguage.EN
+	c.handle_push(HTTPRequest.RESULT_SUCCESS, 500, "{}")
+	assert_eq(c.sent_requests[-1]["body"]["lang"], "en", "nowy język po nieudanym zapisie")
+	var sent := c.sent_requests.size()
+	c.handle_push(HTTPRequest.RESULT_SUCCESS, 500, "{}")
+	assert_eq(c.sent_requests.size(), sent, "tych samych ustawień gra nie ponawia w kółko")
+	main.free()
+	panel.free()
+	c.free()
+	SupabaseSession.clear(SESSION_PATH)
+	SaveGame.delete(SYNC_PATH)
+	return true
+
+
 ## Języki gry to te, które przyjmuje serwer: kolumna `lang` i Edge Function `push_token`.
 func test_languages_match_server() -> bool:
 	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20270221100000_push_token_lang.sql")
