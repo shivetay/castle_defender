@@ -1,5 +1,5 @@
--- Limit oddziałów na falę ataku o 1 większy w każdej epoce (decyzja właścicielki 16.12.2026, ADR 0168):
--- MAX_SQUADS_BY_AGE = [4, 5, 6, 7, 8, 8] (AttackPlan.MAX_SQUADS_BY_AGE), wcześniej [3, 4, 5, 6, 7, 8]. Epoki VI jeszcze
+-- Limit oddziałów na falę ataku o 2 większy w epokach I–IV i o 1 w epoce V (najwyżej 8; decyzja właścicielki 16.12.2026, ADR 0168):
+-- MAX_SQUADS_BY_AGE = [5, 6, 7, 8, 8, 8] (AttackPlan.MAX_SQUADS_BY_AGE), wcześniej [3, 4, 5, 6, 7, 8]. Epoki VI jeszcze
 -- nie ma, jej limit zostaje 8: tyle kafelków mieści ekran planu, a kolumny fal i Edge Functions przyjmują 1..8.
 -- ATTACK_WAVES = 2, limity miejsc i żywności bez zmian. Reszta funkcji jak w 20270206100000_match_nearest_elo.sql.
 -- Ataki już zaczęte mają limit zapisany w attacker_squad_limit, więc ich bitwa i powtórka się nie zmieniają.
@@ -91,13 +91,13 @@ begin
     raise exception 'rate_limited' using errcode = 'P0001';
   end if;
 
-  -- armia: [[rodzaj, liczba], ...] w kolejności wejścia; MAX_SQUADS_BY_AGE = [4, 5, 6, 7, 8, 8], SQUAD_SIZE = 10.
+  -- armia: [[rodzaj, liczba], ...] w kolejności wejścia; MAX_SQUADS_BY_AGE = [5, 6, 7, 8, 8, 8], SQUAD_SIZE = 10.
   -- #691 (ADR 0070): z `p_front` armia ma najwyżej ATTACK_WAVES = 2 fale, 1. fala to `p_front` pierwszych oddziałów
   -- (1..limit epoki), a 2. fala reszta (do limitu epoki). Bez `p_front` (starszy klient) cała armia w limicie epoki.
   if p_army is null or jsonb_typeof(p_army) <> 'array' then
     raise exception 'bad_army' using errcode = 'P0001';
   end if;
-  v_limit := (array[4, 5, 6, 7, 8, 8])[least(greatest(v_age, 0), 5) + 1];
+  v_limit := (array[5, 6, 7, 8, 8, 8])[least(greatest(v_age, 0), 5) + 1];
   v_squads := jsonb_array_length(p_army);
   if v_squads < 1 or (p_front is null and v_squads > v_limit)
       or (p_front is not null and (p_front < 1 or p_front > v_limit or p_front > v_squads

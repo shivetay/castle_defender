@@ -153,7 +153,7 @@ static func squad_rect(view: Vector2, left: float, i: int, step: int = SQUAD_STE
 
 
 ## Odstęp kafelków (początek do początku), przy którym `count` oddziałów 1. fali i skrót rezerwy mieszczą się między
-## `left` i `right`: do 5 oddziałów zwykły kafelek, od 6 (epoka III) węższy, 8 (epoka V) to najwięcej.
+## `left` i `right`: do 5 oddziałów zwykły kafelek, od 6 (epoka II) węższy, 8 (od epoki IV) to najwięcej.
 static func squad_step(left: float, right: float, count: int) -> int:
 	return clampi(int((right - left - RESERVE_W) / maxi(1, count)), SQUAD_TILE_MIN + 2, SQUAD_STEP)
 
@@ -163,8 +163,8 @@ static func reserve_text(m: int) -> String:
 	return Lang.t("Rezerwa: %d oddz.") % m
 
 
-## Napis rezerwy, który mieści się za kafelkami `tiles` oddziałów 1. fali: pełny, bez „oddz.” (epoka II) albo
-## skrót „Rez. M”, gdy kafelków jest dużo (od epoki III).
+## Napis rezerwy, który mieści się za kafelkami `tiles` oddziałów 1. fali: pełny, bez „oddz.”
+## (5 oddziałów, epoka I) albo skrót „Rez. M”, gdy kafelków jest dużo (od epoki II).
 static func reserve_fit(view: Vector2, left: float, right: float, tiles: int, m: int) -> String:
 	var from := squad_rect(view, left, tiles, squad_step(left, right, tiles)).position.x
 	for text: String in [reserve_text(m), Lang.t("Rezerwa: %d") % m]:

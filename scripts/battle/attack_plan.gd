@@ -86,10 +86,10 @@ const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiar
 ## TYMCZASOWE). Dłuższe opóźnienie albo czekanie na oddział ustawia się w planie jak zwykle.
 const WAGON_DELAY_S := 20
 const MAX_WAYPOINTS := 3
-## Ile oddziałów mieści plan (i każda fala ataku) w epokach I–VI: 4 w epoce I, 8 od epoki V (ADR 0168, decyzja
+## Ile oddziałów mieści plan (i każda fala ataku) w epokach I–VI: 5 w epoce I, 8 od epoki IV (ADR 0168, decyzja
 ## właścicielki; serwer: `begin_attack`). Ósemka to najwięcej kafelków na ekranie planu. Technologia U12
 ## i generałowie dodadzą po +1 później.
-const MAX_SQUADS_BY_AGE: Array[int] = [4, 5, 6, 7, 8, 8]
+const MAX_SQUADS_BY_AGE: Array[int] = [5, 6, 7, 8, 8, 8]
 const NO_TARGET := Vector2i(-1, -1)
 ## Zakresy planu z serwera (#29), te same co w `private.check_plan` (migracja *_attack_replay.sql):
 ## START_VALUE_MAX = 600, RETREAT_MAX = 100, CELL_MAX = 63.

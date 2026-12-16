@@ -17,8 +17,8 @@ miał jak powiększyć armii.
 3. Liczy się każdy gotowy budynek, także kolejny tego samego rodzaju. Plac budowy nic nie daje.
 4. Miejsca z Dworu i garnizon zostają bez zmian. Liczby są tymczasowe.
 5. Ten sam limit liczy serwer (`private.army_limit`).
-6. Każda fala ataku ma o 1 oddział więcej: `AttackPlan.MAX_SQUADS_BY_AGE` = 4, 5, 6, 7, 8 w epokach I–V (było
-   3, 4, 5, 6, 7). Epoka VI, której jeszcze nie ma, zostaje przy 8. Fale dalej są dwie
+6. Każda fala ataku ma o 2 oddziały więcej, najwyżej 8: `AttackPlan.MAX_SQUADS_BY_AGE` = 5, 6, 7, 8, 8 w epokach I–V
+   (było 3, 4, 5, 6, 7). Epoka VI, której jeszcze nie ma, zostaje przy 8. Fale dalej są dwie
    ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]). Ten sam limit sprawdza serwer (`begin_attack`).
 
 | Zamek z jednym budynkiem każdego rodzaju | Było | Jest |
@@ -29,7 +29,7 @@ miał jak powiększyć armii.
 | Najwięcej miejsc w ataku (2 fale) | I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- |
 | Było | 60 | 80 | 100 | 120 | 140 |
-| Jest | 80 | 100 | 120 | 140 | 160 |
+| Jest | 100 | 120 | 140 | 160 | 160 |
 
 ## Rozważane opcje
 
@@ -37,6 +37,7 @@ miał jak powiększyć armii.
 - **Także Warsztat machin i Chata tropicieli**: odrzucone, Warsztat podnosi już limit pułapek
   ([[ADR/0165-limit-pulapek-z-warsztatu-oblezniczego|ADR 0165]]).
 - **Tylko najlepszy budynek danego rodzaju**: odrzucone, inna reguła niż w Kwaterach.
+- **O 1 oddział na falę więcej**: odrzucone, w symulacji epoki I atak wygrał 0 z 10 bitew, a przy +2 oddziałach 4 z 10.
 - **Atak proporcjonalny do obrony (ok. 5–13 oddziałów na falę)**: nie mieści się na ekranie planu (najwięcej 8).
 
 ## Konsekwencje
