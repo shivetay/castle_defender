@@ -10,8 +10,8 @@ const ATTACK := "00000000-0000-0000-0000-0000000029aa"
 const DEFENDER := "00000000-0000-0000-0000-0000000029bb"
 const UID := "00000000-0000-0000-0000-0000000029cc"
 const MIGRATION := "res://supabase/migrations/20261121224223_attack_replay.sql"
-## Najnowsza wersja `private.check_plan` (#460: manewry 0..11, klucz `escort` z #106).
-const PLAN_MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
+## Najnowsza wersja `private.check_plan` (#1089: manewry 0..13, klucz `escort` z #106).
+const PLAN_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
 const ARMY := [[U.AXE_WARRIOR, 10], [U.AXE_WARRIOR, 8], [U.RIDER, 5]]
 const SESSION_PATH := "user://test_replay_session.json"
 const SYNC_PATH := "user://test_replay_sync.json"

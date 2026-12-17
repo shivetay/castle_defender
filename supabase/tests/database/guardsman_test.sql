@@ -16,13 +16,13 @@ select plan(41);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 46, '46 rodzajów jednostek (Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #1087 piechota epoki VI 43–45)');
+select is(private.unit_count(), 50, '50 rodzajów jednostek (Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #1087 piechota epoki VI 43–45)');
 select is(private.unit_carry(40), 5, 'Gwardzista: udźwig 5 jak piechota');
 select is(private.unit_upkeep(40), 2, 'Gwardzista: utrzymanie 2 żywności na godzinę');
 select is(private.unit_class(40), 1, 'Gwardzista to klasa ciężka');
 select is(private.unit_res_cost(40), '{0, 0, 20, 0}'::bigint[], 'Gwardzista: 20 żywności');
 select is(private.unit_goods_cost(40), '{"38": 1, "39": 1}'::jsonb, 'Gwardzista: kirys i partyzana');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(29), '{"32": 1, "33": 1}'::jsonb, 'Pikinier bez zmian: pika i napierśnik');
 select is(private.unit_goods_cost_at(40, 4), '{"38": 1, "39": 1}'::jsonb,
   'Gwardzista w epoce V: koszt z tabeli (bez AGE_GOODS_COST)');

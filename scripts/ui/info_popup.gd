@@ -39,6 +39,8 @@ const UNIT_ROW_H := PixelFont.LINE + 1
 const GOOD_ICON_W := PixelIcons.SIZE + 2
 const GOOD_GAP := 4
 const NAME_GAP := 6
+## Tyle wierszy odbiorców mieści okienko w jednej kolumnie (consumer_layout).
+const CONSUMER_ROWS := 12
 ## Rodzaje pozycji okienka odbiorców: jednostka (ikona i nazwa), wytwórca (nazwa) i towar (ikona i napis).
 enum Item { UNIT, BUILDING, GOOD }
 
@@ -179,11 +181,17 @@ static func _producer_kind(producer: String) -> int:
 	return -1
 
 
-## Szerokość nazwy odbiorcy: jednostka z ikoną albo sama nazwa wytwórcy.
-static func consumer_name_width(row: Array) -> int:
+## Nazwa odbiorcy `row` (consumer_rows); `short`: skrót do układu w dwóch kolumnach.
+static func consumer_name(row: Array, short: bool = false) -> String:
+	var id := int(row[1])
 	if int(row[0]) == Item.UNIT:
-		return unit_width(int(row[1]))
-	return PixelFont.text_width(BuildingTypes.name_of(int(row[1])))
+		return Lang.short(UnitTypes.SHORT_NAMES[id]) if short else UnitTypes.unit_name(id)
+	return BuildingTypes.short_name_of(id) if short else BuildingTypes.name_of(id)
+
+
+## Szerokość nazwy odbiorcy: jednostka z ikoną albo sama nazwa wytwórcy.
+static func consumer_name_width(row: Array, short: bool = false) -> int:
+	return (UNIT_ICON_W if int(row[0]) == Item.UNIT else 0) + PixelFont.text_width(consumer_name(row, short))
 
 
 ## Napis towaru w okienku odbiorców, np. „20 Strzały”, a bez liczby (wejście wytwórcy) sama nazwa.
@@ -197,34 +205,51 @@ static func good_width(good: int, count: int) -> int:
 
 
 ## Pozycje wierszy `rows` (consumer_rows) w szerokości `width`: [Item, jednostka albo rodzaj budynku albo towar, x,
-## wiersz, sztuk]. Nazwa odbiorcy stoi od lewej, a jego towary w kolumnie za najdłuższą nazwą (najdalej w 2/5
-## szerokości; dłuższa nazwa przesuwa towary swojego wiersza za siebie); towar, który się nie mieści, schodzi wiersz
-## niżej do początku kolumny.
+## wiersz, napis]. Więcej niż CONSUMER_ROWS odbiorców (Prochownia i Kopalnia rudy epoki VI, #1089) staje w dwóch
+## kolumnach ze skrótami nazw.
 static func consumer_layout(rows: Array, width: int) -> Array:
+	if rows.size() <= CONSUMER_ROWS:
+		return _consumer_column(rows, 0, width, false)
+	@warning_ignore("integer_division")
+	var half := (width - NAME_GAP) / 2
+	@warning_ignore("integer_division")
+	var split := (rows.size() + 1) / 2
+	return _consumer_column(rows.slice(0, split), 0, half, true) \
+			+ _consumer_column(rows.slice(split), width - half, half, true)
+
+
+## Kolumna odbiorców od `left`. Nazwa stoi od lewej, a towary w kolumnie za najdłuższą nazwą (w jednej kolumnie okienka
+## najdalej w 2/5 szerokości; dłuższa nazwa przesuwa towary swojego wiersza za siebie); towar, który się nie mieści,
+## schodzi wiersz niżej do początku kolumny towarów.
+static func _consumer_column(rows: Array, left: int, width: int, short: bool) -> Array:
 	var out: Array = []
 	var column := 0
 	for r: Array in rows:
-		column = maxi(column, consumer_name_width(r) + NAME_GAP)
-	@warning_ignore("integer_division")
-	column = mini(column, width * 2 / 5)
+		column = maxi(column, consumer_name_width(r, short) + NAME_GAP)
+	if not short:
+		@warning_ignore("integer_division")
+		column = mini(column, width * 2 / 5)
 	var line := -1
 	for r: Array in rows:
 		line += 1
-		out.append([int(r[0]), int(r[1]), 0, line, 0])
-		var x := maxi(column, consumer_name_width(r) + NAME_GAP)
+		out.append([int(r[0]), int(r[1]), left, line, consumer_name(r, short)])
+		var x := maxi(column, consumer_name_width(r, short) + NAME_GAP)
 		for g: Array in r[2] as Array:
 			var w := good_width(int(g[0]), int(g[1]))
 			if x > column and x + w > width:
 				line += 1
 				x = column
-			out.append([Item.GOOD, int(g[0]), x, line, int(g[1])])
+			out.append([Item.GOOD, int(g[0]), left + x, line, good_label(int(g[0]), int(g[1]))])
 			x += w + GOOD_GAP
 	return out
 
 
 ## Liczba wierszy pozycji okienka odbiorców `layout`.
 static func consumer_layout_rows(layout: Array) -> int:
-	return 0 if layout.is_empty() else int((layout[-1] as Array)[3]) + 1
+	var rows := 0
+	for item: Array in layout:
+		rows = maxi(rows, int(item[3]) + 1)
+	return rows
 
 
 ## Szerokość pozycji jednostki: ikona i nazwa.
@@ -355,12 +380,11 @@ func _draw_consumers(view: Vector2) -> void:
 		match int(item[0]):
 			Item.UNIT:
 				PixelIcons.draw_unit_badge(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), int(item[1]))
-				PixelFont.draw_text(self, at + Vector2(UNIT_ICON_W, 0), UnitTypes.unit_name(int(item[1])), Palette.INK)
+				PixelFont.draw_text(self, at + Vector2(UNIT_ICON_W, 0), str(item[4]), Palette.INK)
 			Item.BUILDING:
-				PixelFont.draw_text(self, at, BuildingTypes.name_of(int(item[1])), Palette.INK)
+				PixelFont.draw_text(self, at, str(item[4]), Palette.INK)
 			Item.GOOD:
 				PixelIcons.draw_good(self, at + Vector2(0, PixelFont.icon_top(PixelIcons.SIZE)), int(item[1]))
-				PixelFont.draw_text(self, at + Vector2(GOOD_ICON_W, 0), good_label(int(item[1]), int(item[4])),
-						Palette.WOOD[3])
+				PixelFont.draw_text(self, at + Vector2(GOOD_ICON_W, 0), str(item[4]), Palette.WOOD[3])
 	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),
 			Lang.t(HINT), Palette.WOOD[2])
