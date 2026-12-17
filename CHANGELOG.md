@@ -11,6 +11,13 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.24.1] - 2026-12-17
+
+### Naprawione
+
+- Wdrożenie bazy: migracja zapisu zamku ma numer wyższy niż poprzednia, a CI pilnuje kolejności (#1167)
+- Badania bez złota: tylko technologie przejścia epoki kosztują 5–15 zł (#1171)
+
 ## [0.24.0] - 2026-12-16
 
 ### Dodane
