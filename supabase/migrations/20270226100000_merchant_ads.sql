@@ -209,10 +209,10 @@ begin
     v_reason := 'expired';
   elsif v_castle is null then
     v_reason := 'no_castle';
-  -- wóz kupca (ADR 0174): raz na wizytę. Odbiory od początku wizyty do nonce sprawdził ad_start, więc tu wystarczą
-  -- odbiory od nonce; reklama obejrzana po odjeździe wozu (nonce z wizyty) nagrodę dostaje, ale tylko jedną.
+  -- wóz kupca (ADR 0174): raz na wizytę, od jej początku. Reklama obejrzana po odjeździe wozu (nonce z wizyty) nagrodę
+  -- dostaje, ale tylko jedną: wtedy liczą się odbiory od nonce, bo wcześniejsze sprawdził ad_start.
   elsif v_merchant and exists (select 1 from public.shop_claims sc where sc.player_id = p_player and sc.offer_id = o.id
-      and sc.claimed_at >= r.created_at) then
+      and sc.claimed_at >= least(r.created_at, (select v.starts_at from private.merchant_visit() v))) then
     v_reason := 'bought';
   elsif not v_merchant and private.ads_used_today(p_player, o.id) >= o.daily_limit then
     v_reason := 'daily_limit';

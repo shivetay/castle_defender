@@ -90,6 +90,10 @@ select throws_ok($$select * from public.claim_offer('00000000-0000-0000-0000-000
 select lives_ok($$select pg_temp.start('n1', 'ad')$$, 'nonce w czasie wizyty');
 select lives_ok($$select pg_temp.start('n2', 'ad')$$, 'drugi nonce przed nagrodą');
 select is(pg_temp.grant_ad('n1', 'tx-wagon-1'), 'granted', 'SSV daje nagrodę');
+reset role;
+-- wyścig: ad_start wyprzedził blokadą ad_grant, który zaczął się wcześniej, więc nonce jest młodszy niż odbiór
+update public.ad_rewards set created_at = now() + interval '1 second' where nonce = (select nonce from nonces where name = 'n2');
+set local role service_role;
 select is(pg_temp.grant_ad('n2', 'tx-wagon-2'), 'rejected:bought', 'drugi nonce nie daje drugiej nagrody');
 select throws_ok($$select pg_temp.start('n3', 'ad')$$, 'P0001', 'bought', 'po nagrodzie nie ma nonce w tej wizycie');
 reset role;
