@@ -8,8 +8,9 @@
 -- (żywność) albo `economy_hidden` (złoto) i telefon cofnąłby zamek. Dopóki `client_versions.min_code` wpuszcza taką grę
 -- (OLD_PRICE_CODE = 2400), bilans przyjmuje też starą cenę nowej technologii, ale mniejszą ilość żywności tylko za złoto,
 -- które w tym zapisie naprawdę ubyło ponad znane wydatki. Bez tego warunku zmodyfikowana gra brałaby badanie za starą
--- żywność i nowe złoto, a anulowaniem po nowej cenie dopisywałaby sobie różnicę. Podniesienie `min_code` ponad 2400
--- kończy ulgę bez kolejnej migracji. G6 była tańsza o 5 zł: w czasie ulgi wolno jej nie zapłacić, ale zwrotu złota
+-- żywność i nowe złoto, a anulowaniem po nowej cenie dopisywałaby sobie różnicę. Ulga kończy się 2 dni po
+-- podniesieniu `min_code` ponad 2400, bez kolejnej migracji: gracz po wymuszonej aktualizacji wysyła zamek z badaniami
+-- opłaconymi jeszcze po starych cenach. G6 była tańsza o 5 zł: w czasie ulgi wolno jej nie zapłacić, ale zwrotu złota
 -- za jej anulowanie serwer wtedy nie uznaje.
 
 -- Tabela badań z gry (ResearchConfig.tech_cost i tech_time_ms dla każdego kodu z TechTree.TECHS).
@@ -32,7 +33,26 @@ as $$
   select '{"A5": [-135, 135], "A6": [-125, 125], "A22": [-160, 160], "A46": [-155, 150], "A47": [-125, 125], "A36": [-135, 135], "A64": [-160, 160], "A48": [-830, 825], "A49": [-865, 860], "A50": [-865, 860], "A51": [-1045, 1040], "A8": [-900, 900], "A23": [-935, 935], "A11": [-650, 645], "A9": [-540, 540], "A12": [-1025, 1015], "A10": [-575, 575], "A30": [-540, 540], "A24": [-3025, 3020], "A52": [-2590, 2590], "A53": [-3310, 3310], "A54": [-2880, 2880], "A55": [-3170, 3165], "A13": [-2450, 2445], "A14": [-3025, 3020], "A25": [-2450, 2445], "A56": [-13250, 13245], "A57": [-13250, 13245], "A15": [-10370, 10365], "A58": [-12670, 12670], "A61": [-125, 125], "A62": [-540, 540], "A63": [-830, 825], "O24": [-65, 60], "O28": [-270, 270], "O29": [-415, 410], "O4": [-70, 65], "O5": [-65, 60], "O30": [-65, 60], "O6": [-290, 285], "O7": [-360, 360], "O8": [-360, 360], "O9": [-395, 395], "O10": [-395, 395], "O26": [-360, 360], "O27": [-430, 430], "O11": [-1225, 1220], "O12": [-1295, 1295], "O13": [-1510, 1510], "O14": [-2700, 2685], "O15": [-5760, 5760], "O17": [-5760, 5760], "G30": [0, 20], "G6": [0, -5], "G31": [0, 45], "G32": [0, 90], "G33": [0, 185], "G15": [0, 400], "U3": [-185, 185], "U13": [-860, 860], "U15": [-185, 185], "U16": [-810, 810], "S3": [-380, 375], "S5": [-1620, 1620], "S14": [-6155, 6155], "S8": [-6910, 6910]}'::jsonb
 $$;
 
--- Czy serwer przyjmuje jeszcze stare ceny: dopóki minimalna wersja gry ich nie odcina.
+-- Koniec ulgi: 2 dni od chwili, gdy `min_code` pierwszy raz odcina starą grę. Kolejne podniesienia jej nie wznawiają.
+create function private.start_research_price_grace()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into private.settings (key, value) values ('research_old_price_until', (now() + interval '2 days')::text)
+  on conflict (key) do update set value = excluded.value;
+  return null;
+end;
+$$;
+
+create trigger client_versions_research_price_grace
+  after update of min_code on public.client_versions
+  for each row when (old.min_code <= 2400 and new.min_code > 2400)
+  execute function private.start_research_price_grace();
+
+-- Czy serwer przyjmuje jeszcze stare ceny: dopóki `min_code` wpuszcza starą grę i 2 dni dłużej.
 create function private.research_old_price_ok()
 returns boolean
 language sql
@@ -40,6 +60,8 @@ stable
 set search_path = ''
 as $$
   select private.client_min_code() <= 2400
+    or now() < coalesce((select s.value::timestamptz from private.settings s where s.key = 'research_old_price_until'),
+      '-infinity'::timestamptz)
 $$;
 
 -- Różnica starej i nowej ceny badań między zapisami: [o ile mniej żywności, o ile więcej złota, korekta złota].
@@ -60,7 +82,27 @@ as $$
     from jsonb_each(private.research_old_price()) p) d
 $$;
 
--- Bilans zapisu: jak w `*_cheaper_castle_save.sql`, ze starą ceną badań w czasie przejścia.
+-- Zwrot za badania anulowane między zapisami (jak `Research.cancel`): wydatek na przejście od starego zapisu do tego
+-- samego zapisu bez anulowanych w kolejce, ze zmienionym znakiem.
+create function private.research_refund(p_old jsonb, p_new jsonb)
+returns bigint[]
+language sql
+immutable
+set search_path = ''
+as $$
+  with kept as (
+    select coalesce(jsonb_agg(q.code order by q.o), '[]'::jsonb) as queue
+    from unnest(private.research_queue(p_old)) with ordinality q(code, o)
+    where private.research_paid_level(p_new, q.code) >= private.research_paid_level(p_old, q.code)
+  )
+  select array(select greatest(-s.n, 0)
+    from unnest(private.research_spend(p_old, jsonb_set(p_old, '{research,queue}', kept.queue))) with ordinality s(n, i)
+    order by s.i)::bigint[]
+  from kept
+$$;
+
+-- Bilans zapisu: jak w `*_cheaper_castle_save.sql`, ze starą ceną badań w czasie przejścia i ze zwrotem za anulowane
+-- badanie uciętym do pojemności, jak w grze (`Economy.add`).
 create or replace function private.check_castle_resources()
 returns trigger
 language plpgsql
@@ -95,6 +137,7 @@ declare
   v_merge bigint := 0;
   v_old_price bigint[] := array[0, 0, 0];
   v_old_food bigint := 0;
+  v_refund bigint[] := array[0, 0, 0, 0];
   v_paid_gold bigint := 0;
   v_gold bigint := 0;
   v_cap bigint;
@@ -173,6 +216,9 @@ begin
           array['research', 'recruitment', 'defense', 'scout', 'generals'])) then
         v_other := private.other_spend(v_old, new.data);
         v_merge := private.merge_food_max(v_old, new.data);
+        if v_has_old and cardinality(private.research_queue(v_old)) > 0 then
+          v_refund := private.research_refund(v_old, new.data);
+        end if;
         -- ADR 0175: gra 0.24.0 i starsza płaci za badania po starych cenach (mniej żywności, więcej złota)
         if private.research_old_price_ok() then
           v_old_price := private.research_old_price_diff(v_old, new.data);
@@ -229,7 +275,9 @@ begin
             + v_new_amounts[i] - (v_base - v_spend - v_use[i] * v_elapsed / 3600000.0)
             -- łączenie oddziałów, odświeżenie celów i szybka bitwa tylko tłumaczą spadek; przy przyroście nie są
             -- wymaganym wydatkiem
-            + case i when 3 then v_merge when 4 then v_gold + v_old_price[2] else 0 end;
+            + case i when 3 then v_merge when 4 then v_gold + v_old_price[2] else 0 end
+            -- zwrot za anulowane badanie ponad pojemność przepada w grze, więc nie jest ukrytym spadkiem
+            + case when i < 4 then greatest(least(v_refund[i], v_base + v_refund[i] - v_cap), 0) else 0 end;
           if v_slack < -v_hide_tol then
             raise exception 'economy_hidden' using errcode = 'PT422';
           end if;
@@ -287,6 +335,8 @@ $$;
 
 revoke all on function private.research_tech() from public, anon, authenticated;
 revoke all on function private.research_old_price() from public, anon, authenticated;
+revoke all on function private.start_research_price_grace() from public, anon, authenticated;
+revoke all on function private.research_refund(jsonb, jsonb) from public, anon, authenticated;
 revoke all on function private.research_old_price_ok() from public, anon, authenticated;
 revoke all on function private.research_old_price_diff(jsonb, jsonb) from public, anon, authenticated;
 revoke all on function private.check_castle_resources() from public, anon, authenticated;

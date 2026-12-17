@@ -23,7 +23,8 @@ epoki i technologie ★ da się zdobyć bez płacenia.
 - Dopłata łańcucha złota znika. Poziomy budynków złota dalej kosztują złoto (ADR 0148).
 - Technologie po drodze do wymaganej (A9, O11, O13) liczą się jak zwykłe i złota nie kosztują.
 - Czasy, drewno, kamień, doktryny i opłata 500 zł za zamianę perka władcy zostają bez zmian.
-- Serwer przyjmuje stare i nowe ceny, dopóki `client_versions.min_code` nie przekracza 2400 (0.24.0). Potem tylko nowe.
+- Serwer przyjmuje stare i nowe ceny, dopóki `client_versions.min_code` nie przekracza 2400 (0.24.0), i 2 dni po
+  jego podniesieniu, bo gracz po wymuszonej aktualizacji wysyła badania opłacone po starych cenach. Potem tylko nowe.
 
 ## Rozważane opcje
 
@@ -33,6 +34,7 @@ epoki i technologie ★ da się zdobyć bez płacenia.
 - **Nowe ceny na serwerze bez przejścia**: odrzucone, bo uczciwy zapis starej gry dostałby `economy_too_fast` albo
   `economy_hidden` i telefon cofnąłby zamek.
 - **Przejście na stałą liczbę dni**: odrzucone, bo nie wiadomo, kiedy gracze zaktualizują grę; `min_code` mówi to wprost.
+- **Koniec przejścia razem z `min_code`, bez 2 dni**: odrzucony, bo niezapisany postęp gracza po aktualizacji by przepadał.
 
 ## Konsekwencje
 
@@ -47,6 +49,9 @@ epoki i technologie ★ da się zdobyć bez płacenia.
   który anuluje czekające badanie ze złotem w cenie, dostanie odmowę zapisu i stan zamku z serwera. Badanie opłacone
   po starej cenie i anulowane w nowej grze oddaje żywność zamiast złota.
 - Kolejność: migracja na produkcji, potem wydanie gry, potem `min_code` (`docs/PO-WYDANIU.md`, krok 6).
+- Zwrot za anulowane badanie ponad pojemność magazynu przepada w grze, a serwer już to uwzględnia (`private.research_refund`).
+- Kto gra bez sieci i zaktualizuje grę później niż 2 dni po podniesieniu `min_code`, może stracić postęp z badaniem
+  opłaconym po starej cenie.
 - Złota wydanego już na badania nie zwracamy.
 
 ## Dotknięte notatki

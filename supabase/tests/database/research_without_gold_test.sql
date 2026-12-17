@@ -1,11 +1,12 @@
 -- Testy badań bez złota (migracja `*_research_without_gold.sql`, ADR 0175), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: złoto kosztują tylko technologie przejścia (5/10/15 zł), zapis z nową ceną przechodzi, zapis starej gry ze
--- starą ceną przechodzi tylko do podniesienia `min_code` ponad 2400, a zwrot po starej cenie nie dopisuje złota.
+-- starą ceną przechodzi do 2 dni po podniesieniu `min_code` ponad 2400, zwrot po starej cenie nie dopisuje złota,
+-- a zwrot ucięty do pojemności magazynu nie jest ukrytym spadkiem.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(19);
+select plan(37);
 
 -- ---- cennik ----
 select results_eq($$select t.key, (t.value ->> 3)::integer from jsonb_each(private.research_tech()) t
@@ -54,7 +55,7 @@ grant execute on function pg_temp.push(jsonb) to authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000174a1", "role": "authenticated"}', true);
 
 -- zapis niesie wersję gry: bez nagłówka `min_code` odrzuca go jako `update_required`, zanim policzy bilans
-select set_config('request.headers', '{"x-client-version": "2401"}', true);
+select set_config('request.headers', '{"x-client-version": "9999"}', true);
 update public.client_versions set min_code = 2400, recommended_code = 2400;
 select pg_temp.start(pg_temp.castle(null, '[]', '[1000, 1000, 1000, 170]'));
 set local role authenticated;
@@ -81,17 +82,75 @@ select throws_ok($$select pg_temp.push(pg_temp.castle('A39', '[]', '[965, 985, 1
 select lives_ok($$select pg_temp.push(pg_temp.castle('A39', '[]', '[965, 985, 1000, 45]'))$$, 'zwrot po nowej cenie przechodzi');
 reset role;
 
--- po podniesieniu min_code ulga znika
+-- ---- ciąg zapisów: stara cena, zapis bez zmian, anulowanie, ponowne dodanie ----
+select pg_temp.start(pg_temp.castle('A39', '[]', '[1000, 1000, 1000, 170]'));
+set local role authenticated;
+select lives_ok($$select pg_temp.push(pg_temp.castle('A39', '["A6"]', '[435, 815, 625, 45]'))$$, 'ciąg: A6 do kolejki po starej cenie');
+select lives_ok($$select pg_temp.push(pg_temp.castle('A39', '["A6"]', '[435, 815, 625, 45]'))$$, 'ciąg: następny zapis bez zmian');
+select lives_ok($$select pg_temp.push(pg_temp.castle('A39', '[]', '[1000, 1000, 1000, 45]'))$$, 'ciąg: anulowanie po nowej cenie, żywność ucięta do pojemności');
+select throws_ok($$select pg_temp.push(pg_temp.castle('A39', '["A6"]', '[435, 815, 625, 45]'))$$,
+  'PT422', 'economy_too_fast', 'ciąg: drugi raz stara żywność bez złota odrzucona, pętla nic nie dopisuje');
+select lives_ok($$select pg_temp.push(pg_temp.castle('A39', '["A6"]', '[435, 815, 500, 45]'))$$, 'ciąg: drugi raz po nowej cenie');
+reset role;
+
+-- ---- dwa badania w jednym zapisie: A6 po starej cenie, O5 po nowej ----
+select pg_temp.start(pg_temp.castle(null, '[]', '[1000, 1000, 1000, 170]'));
+set local role authenticated;
+select throws_ok($$select pg_temp.push(pg_temp.castle('A6', '["O5"]', '[60, 185, 440, 45]'))$$,
+  'PT422', 'economy_too_fast', 'złoto za A6 nie obniża żywności O5');
+select lives_ok($$select pg_temp.push(pg_temp.castle('A6', '["O5"]', '[60, 185, 375, 45]'))$$, 'A6 po starej i O5 po nowej cenie');
+reset role;
+
+-- ---- G6: dotąd bez złota, teraz 5 zł ----
+select pg_temp.start(pg_temp.castle(null, '[]', '[1100, 1000, 1000, 170]'));
+set local role authenticated;
+select lives_ok($$select pg_temp.push(pg_temp.castle('G6', '[]', '[90, 495, 495, 170]'))$$, 'stara gra: G6 bez złota');
+reset role;
+select pg_temp.start(pg_temp.castle(null, '[]', '[1100, 1000, 1000, 170]'));
+set local role authenticated;
+select lives_ok($$select pg_temp.push(pg_temp.castle('G6', '[]', '[90, 495, 495, 165]'))$$, 'nowa gra: G6 za 5 zł');
+reset role;
+select pg_temp.start(pg_temp.castle('A39', '["G6"]', '[0, 400, 400, 100]'));
+set local role authenticated;
+select throws_ok($$select pg_temp.push(pg_temp.castle('A39', '[]', '[1000, 905, 905, 105]'))$$,
+  'PT422', 'economy_too_fast', 'G6 anulowana w czasie ulgi: 5 zł nie wraca');
+reset role;
+
+-- ---- zwrot ponad pojemność (1000) ----
+select is(private.research_refund(pg_temp.castle('A39', '["A6"]', '[0, 0, 0, 0]'), pg_temp.castle('A39', '[]', '[0, 0, 0, 0]')),
+  '{565, 185, 500, 0}'::bigint[], 'zwrot za anulowane A6');
+select is(private.research_refund(pg_temp.castle('A39', '["A6"]', '[0, 0, 0, 0]'), pg_temp.castle('A6', '[]', '[0, 0, 0, 0]')),
+  '{0, 0, 0, 0}'::bigint[], 'start z kolejki to nie zwrot');
+select pg_temp.start(pg_temp.castle('A39', '["A6"]', '[900, 900, 900, 45]'));
+set local role authenticated;
+select throws_ok($$select pg_temp.push(pg_temp.castle('A39', '[]', '[1000, 1000, 600, 45]'))$$,
+  'PT422', 'economy_hidden', 'zwrot nie ukrywa większego spadku żywności');
+select lives_ok($$select pg_temp.push(pg_temp.castle('A39', '[]', '[1000, 1000, 1000, 45]'))$$,
+  'anulowanie przy pełnym magazynie: zwrot ucięty do pojemności przechodzi');
+reset role;
+
+-- ---- koniec ulgi: 2 dni po podniesieniu min_code ----
 update public.client_versions set min_code = 2401, recommended_code = 2401;
+select is((select value::timestamptz from private.settings where key = 'research_old_price_until'), now() + interval '2 days',
+  'podniesienie min_code zapisuje koniec ulgi za 2 dni');
+select pg_temp.start(pg_temp.castle(null, '[]', '[1000, 1000, 1000, 170]'));
+set local role authenticated;
+select lives_ok($$select pg_temp.push(pg_temp.castle('A6', '[]', '[435, 815, 625, 45]'))$$,
+  'gracz po wymuszonej aktualizacji: badanie opłacone po starej cenie przechodzi');
+reset role;
+update private.settings set value = (now() - interval '1 minute')::text where key = 'research_old_price_until';
+update public.client_versions set min_code = 2500, recommended_code = 2500;
+select is(private.research_old_price_ok(), false, 'kolejne podniesienie min_code nie wznawia ulgi');
 select pg_temp.start(pg_temp.castle(null, '[]', '[1000, 1000, 1000, 170]'));
 set local role authenticated;
 select throws_ok($$select pg_temp.push(pg_temp.castle('A6', '[]', '[435, 815, 625, 45]'))$$,
-  'PT422', 'economy_too_fast', 'stara cena odrzucona, gdy min_code nie wpuszcza starej gry');
+  'PT422', 'economy_too_fast', 'po 2 dniach stara cena odrzucona');
 select lives_ok($$select pg_temp.push(pg_temp.castle('A6', '[]', '[435, 815, 500, 170]'))$$, 'nowa cena dalej przechodzi');
 
 -- ---- uprawnienia ----
 select throws_ok($$select private.research_old_price()$$, '42501', null, 'gracz nie woła research_old_price');
 select throws_ok($$select private.research_old_price_ok()$$, '42501', null, 'gracz nie woła research_old_price_ok');
+select throws_ok($$select private.research_refund('{}', '{}')$$, '42501', null, 'gracz nie woła research_refund');
 select throws_ok($$select private.research_old_price_diff('{}', '{}')$$, '42501', null, 'gracz nie woła research_old_price_diff');
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000174a2", "role": "authenticated"}', true);
 select is_empty($$update public.castles set data = '{}' where player_id = '00000000-0000-0000-0000-0000000174a1' returning player_id$$,
