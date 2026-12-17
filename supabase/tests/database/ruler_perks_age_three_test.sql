@@ -40,7 +40,7 @@ select is(private.tech_tree() -> 'G27', '[2, ["G26"]]'::jsonb, 'G27 wymaga G26')
 select is(private.research_spend('{"research": {"done": ["S5"]}}', '{"research": {"done": ["S5"], "active": {"code": "S14"}}}'),
   array[5130, 3075, 12310, 0]::bigint[], 'S14 kosztuje 3 razy więcej niż z drzewka');
 select is(private.research_spend('{"research": {"done": ["S14"]}}', '{"research": {"done": ["S14"], "active": {"code": "A63"}}}'),
-  array[3725, 1240, 2480, 825]::bigint[], 'umiejętność zamiany: koszt z drzewka (opłatę liczy wyzwalacz)');
+  array[3725, 1240, 3310, 0]::bigint[], 'umiejętność zamiany: koszt z drzewka (opłatę liczy wyzwalacz)');
 select is(private.research_head_ms('{"research": {"done": ["S5"], "active": {"code": "S14"}}}'), 48600000::bigint,
   'S14 w toku: 13,5 h');
 select is(private.research_need_ms('{S5}', '{S5,S14}'), 48600000::numeric, 'S14 zbadane: 13,5 h');

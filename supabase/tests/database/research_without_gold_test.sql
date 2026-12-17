@@ -53,6 +53,8 @@ grant execute on function pg_temp.push(jsonb) to authenticated;
 
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000174a1", "role": "authenticated"}', true);
 
+-- zapis niesie wersję gry: bez nagłówka `min_code` odrzuca go jako `update_required`, zanim policzy bilans
+select set_config('request.headers', '{"x-client-version": "2401"}', true);
 update public.client_versions set min_code = 2400, recommended_code = 2400;
 select pg_temp.start(pg_temp.castle(null, '[]', '[1000, 1000, 1000, 170]'));
 set local role authenticated;
