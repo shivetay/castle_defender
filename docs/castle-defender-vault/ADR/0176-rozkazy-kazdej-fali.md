@@ -39,7 +39,7 @@ tylko oddziałami z pierwszego. Wyglądało to jak błąd.
 - Rozkazy rezerw działają online dopiero od pierwszego wydania po 0.24.1 z packiem weryfikacji. Wersja 0.24.1 bez
   nowego wydania (np. testowa z `main`) dostanie przy nich `unsupported_version`. Gdyby wcześniej wyszło wydanie bez tej zmiany,
   trzeba podnieść próg w migracji.
-- Wpływ na wygrane z botami: zmierzone 17.12.2026 na mocnych botach (19. zamek epok I–III, 17. epoki III; 3 fale, bez badań i generała, armia na granicy wygranej). Epoki I–II: bez wyraźnej różnicy. Epoka III, zamek 19: strzelcy dalszych fal ze startem 10 s po wejściu podnoszą wygrane z 2/10 do 9/10 (oddziały po 11), a przy oddziałach po 10 z 0/4 do 4/4; bez rozkazów rezerw pewna wygrana wymagała oddziałów po 12. Zamek 17 epoki III: 0 wygranych z rozkazami i bez (oddziały po 10–12).
+- Wpływ na wygrane z botami: zmierzone 17.12.2026 na mocnych botach (19. zamek epok I–III, 17. epoki III; 3 fale, bez badań i generała, armia na granicy wygranej). Epoki I–II: bez wyraźnej różnicy. Epoka III, zamek 19: strzelcy dalszych fal ze startem 10 s po wejściu podnoszą wygrane z 2/10 do 9/10 (oddziały po 11), a przy oddziałach po 10 z 0/4 do 4/4; bez rozkazów rezerw pewna wygrana wymagała oddziałów po 12. Zamek 17 epoki III: 0 wygranych z rozkazami i bez (oddziały po 10–12). Decyzja właścicielki (17.12.2026): balans bez zmian, bo przewagę daje dobry plan.
 
 ## Dotknięte notatki
 
